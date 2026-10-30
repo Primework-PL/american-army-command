@@ -25,3 +25,10 @@ Original MSVCR71 _setjmp3 is translated as a leaf from the local DLL by build-se
 sprintf reuses the bounded vsprintf adapter with arguments read from the guest cdecl stack. General finite floating-point formatting (%g/%G, precision 1–17) is supported, including legacy three-digit exponents. Nonfinite values and other unsupported formats fail explicitly. Tests cover rounding, sign, width, precision, exponent thresholds and a following integer argument after the double. Historical behavior reference: https://devblogs.microsoft.com/cppblog/c-runtime-crt-features-fixes-and-breaking-changes-in-visual-studio-14-ctp1/ .
 
 All 50 selected Core vector, matrix and coordinate methods have translation coverage. Further native calls are still being discovered. No rendering, player controls, multiplayer or FPS claim follows from this checkpoint.
+
+
+## Actor callback coverage checkpoint
+
+The local Engine rebuild covers all 772 unique executable targets in 40 relocated pointer-table runs containing the original AActor GetAPawn slot. Runs may span adjacent tables; this is not a claim of exact class boundaries. The builder now checks those targets and ten original copy jump-table destinations explicitly. Engine-extra contains 10,075 translated functions at this checkpoint.
+
+A fresh Node run reached Bridge GameInfo::InitGame and stopped at the untranslated original address 0x3198a01. Original context saves executed 431 times, garbage collection returned once, and Entry remains the only verified LoadMap return. An earlier run hit the 45-second guard during loading; rerunning without changing that guard progressed further. No browser rendering, controls, gameplay or FPS is verified by this checkpoint.

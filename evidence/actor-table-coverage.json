@@ -1,0 +1,15 @@
+{
+  "scope": "Translation coverage, not game runtime verification",
+  "tableTargets": 772,
+  "covered": 772,
+  "engineExtraFunctions": 10075,
+  "runtimeStop": "UNTRANSLATED_GUEST_FUNCTION at 0x3198a01",
+  "contextSaveCount": 431,
+  "garbageCollectionReturns": 1,
+  "completedLevels": [
+    "Entry"
+  ],
+  "lastBridgePhase": "GameInfo::InitGame; Not initing Stats Object",
+  "browserGameplayVerified": false,
+  "fpsMeasured": false
+}
