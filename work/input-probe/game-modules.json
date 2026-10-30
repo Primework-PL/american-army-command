@@ -1,0 +1,28 @@
+[
+  {
+    "name": "AGP_Gameplay",
+    "base": 287309824,
+    "initializersStart": 16384,
+    "initializersEnd": 16404,
+    "includeExports": true
+  },
+  {
+    "name": "AGP",
+    "base": 275775488,
+    "initializersStart": 528384,
+    "initializersEnd": 529104
+  },
+  {
+    "name": "AGP_UI",
+    "base": 288358400,
+    "initializersStart": 16384,
+    "initializersEnd": 16404,
+    "includeExports": true
+  },
+  {
+    "name": "IpDrv",
+    "base": 289406976,
+    "initializersStart": 286720,
+    "initializersEnd": 287264
+  }
+]

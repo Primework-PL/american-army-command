@@ -1,5 +1,7 @@
 # LipSinc controllers and entry into LoadMap — 2026-10-30
 
+Historical checkpoint. Subsequent work is recorded in [native game modules](NATIVE-GAME-MODULES.md).
+
 ## Verified result
 
 Original startup fully reads and closes all 47 staged LipSinc controller files, totaling 19439364 bytes. The original Karma loader still returns 1 and closes its file. Original UGameEngine::LoadMap is entered once and reads 5990 bytes in 20 reads from the 347806-byte Entry.aao package. Neither full map deserialization nor speech playback/facial animation has been demonstrated.

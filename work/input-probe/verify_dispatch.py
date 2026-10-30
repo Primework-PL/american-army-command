@@ -1,0 +1,26 @@
+"""Verify dispatch coverage and non-overlapping address routing before linking."""
+import re
+from pathlib import Path
+
+def case_targets(path, stack=()):
+ path=Path(path).resolve()
+ if path in stack:raise ValueError('Recursive dispatch include: '+str(path))
+ text=path.read_text();targets=[int(x,16) for x in re.findall(r'case 0x([0-9a-f]+)u:',text)]
+ for include in re.findall(r'^\s*#include "([^"]+)"',text,re.M):targets.extend(case_targets(path.parent/include,(*stack,path)))
+ return targets
+
+def verify_dispatch(out,sources):
+ text=(out/'harness.c').read_text();ranges={'core':(0x01000000,0x01400000),'engine':(0x03000000,0x04000000),'platform':(0x10000000,0x14000000)};all_targets=[]
+ for group,(low,high) in ranges.items():
+  match=re.search(r'int dispatch_'+group+r'\(.*?default:return 0;}}',text,re.S)
+  assert match,'Missing dispatch group '+group
+  targets=[]
+  for include in re.findall(r'^#include "([^"]+)"',match[0],re.M):targets.extend(case_targets(out/include))
+  assert targets and all(low<=x<high for x in targets),'Wrong address range: '+group
+  all_targets.extend(targets)
+ assert len(set(all_targets))==len(all_targets),'Duplicate dispatch targets across groups'
+ expected=[]
+ for src in sources:
+  if src.name=='functions.c':expected.extend(case_targets(src.parent/'dispatch.inc'))
+ assert set(all_targets)==set(expected),'Dispatch does not cover linked translation units'
+ print('Dispatch coverage verified:',len(all_targets),'targets')

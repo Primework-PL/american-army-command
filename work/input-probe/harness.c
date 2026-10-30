@@ -14,20 +14,34 @@ void sub_01073ee4(CPU*);
 #include "window/decls.inc"
 #include "windrv/decls.inc"
 #include "d3d9drv/decls.inc"
+#include "game-modules-decls.inc"
 #include "../constructor-probe/decls.inc"
-static int guest_dispatch(CPU*c,uint32_t target){switch(target){
-#include "dispatch.inc"
+/* Keep dispatch groups separate: a single growing switch triggered a native
+ * V8 optimizing-compiler abort. No target or fallback behavior is changed. */
+static __attribute__((noinline)) int dispatch_core(CPU*c,uint32_t target){switch(target){
 #include "core-extra/dispatch.inc"
 #include "reader/dispatch.inc"
 #include "names/dispatch.inc"
 #include "paths/dispatch.inc"
-#include "launch/dispatch.inc"
+#include "../constructor-probe/dispatch.inc"
+default:return 0;}}
+static __attribute__((noinline)) int dispatch_engine(CPU*c,uint32_t target){switch(target){
+#include "dispatch.inc"
 #include "engine-extra/dispatch.inc"
+default:return 0;}}
+static __attribute__((noinline)) int dispatch_platform(CPU*c,uint32_t target){switch(target){
+#include "launch/dispatch.inc"
 #include "window/dispatch.inc"
 #include "windrv/dispatch.inc"
 #include "d3d9drv/dispatch.inc"
-#include "../constructor-probe/dispatch.inc"
+#include "game-modules-dispatch.inc"
 default:return 0;}}
+static int guest_dispatch(CPU*c,uint32_t target){
+ if(target>=0x01000000u && target<0x01400000u)return dispatch_core(c,target);
+ if(target>=0x03000000u && target<0x04000000u)return dispatch_engine(c,target);
+ if(target>=0x10000000u && target<0x14000000u)return dispatch_platform(c,target);
+ return 0;
+}
 void dispatch_indirect(CPU*c,uint32_t target){if(!guest_dispatch(c,target))host_dispatch(target);}
 void dispatch_tail(CPU*c){host_dispatch(c->eip);}
 #define EX(n) __attribute__((export_name(n)))
