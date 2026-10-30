@@ -1,0 +1,16 @@
+{
+  "scope": "Original engine response to unavailable socket transport; not networking or gameplay validation",
+  "startup": {
+    "requestedVersion": 257,
+    "result": 10091,
+    "transportAvailable": false
+  },
+  "nextBoundary": "UNIMPLEMENTED_IMPORT: WSOCK32.dll!inet_addr",
+  "bridgeLoadReturned": true,
+  "renderingVerified": false,
+  "gameplayVerified": false,
+  "reference": "https://learn.microsoft.com/en-us/windows/win32/api/winsock/nf-winsock-wsastartup",
+  "originalScriptLog": "HttpLink Entry.HttpLink (Function IpDrv.HttpLink.Connect:000E) BindPort: IpDrv is not initialized",
+  "dispatchTargets": 27019,
+  "engineFunctions": 10502
+}
