@@ -1,0 +1,15 @@
+{
+  "descriptionFiles": 12,
+  "descriptionBytes": 3404,
+  "dynamicContentFiles": 125,
+  "dynamicContentBytes": 1835292,
+  "scope": "Local original assets only; no assets uploaded",
+  "boundary": "UNTRANSLATED_GUEST_FUNCTION at 0x1150ecd0",
+  "symbols": [
+    "?InternalConstructor@ADCDS@@SAXPAX@Z"
+  ],
+  "bridgeRenderingVerified": false,
+  "controlsVerified": false,
+  "listMethodsAdded": 18,
+  "fpsMeasured": false
+}
