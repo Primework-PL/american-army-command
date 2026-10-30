@@ -1,0 +1,8 @@
+{
+  "adapterTests": "PASS",
+  "engineBoundary": "UNTRANSLATED_GUEST_FUNCTION at 0x100f210",
+  "bridgeLoadReturned": true,
+  "renderingVerified": false,
+  "gameplayVerified": false,
+  "networkTransportAvailable": false
+}

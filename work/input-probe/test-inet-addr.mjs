@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import {inetAddrXP} from './inet-addr.mjs';
+const view=new DataView(new ArrayBuffer(256));
+const run=s=>{new Uint8Array(view.buffer).fill(0);new Uint8Array(view.buffer).set(new TextEncoder().encode(s),8);return inetAddrXP(view,8);};
+for(const s of ['127.0.0.1','127.1','127.0.1','2130706433','0x7f000001','0177.0.0.01'])assert.equal(run(s),0x0100007f,s);
+for(const s of ['4.3.2.16','004.003.002.020','0x4.0x3.0x2.0x10','4.003.002.0x10'])assert.equal(run(s),0x10020304,s);
+assert.equal(run('192.168.16.34'),0x2210a8c0);
+for(const s of ['',' ','0','0.0.0.0'])assert.equal(run(s),0);
+for(const s of ['256.0.0.1','1.16777216','1.2.65536','4294967296','1.2.3.4.5','1..2','08.0.0.1','0x','localhost','-1','1.2.3.x','255.255.255.255'])assert.equal(run(s),0xffffffff,s);
+assert.equal(inetAddrXP(view,0),0xffffffff);
+view.setUint8(255,49);assert.throws(()=>inetAddrXP(view,255),/BOUNDS/);
+assert.throws(()=>inetAddrXP(view,256),/BOUNDS/);
+console.log('PASS inet_addr: XP empty/null, byte order, abbreviated/base formats, overflow and memory bounds');

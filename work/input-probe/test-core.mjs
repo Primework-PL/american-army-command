@@ -1,3 +1,4 @@
+import {inetAddrXP} from './inet-addr.mjs';
 import {sortGuestRecords} from './guest-sort.mjs';
 import {swprintfStrings} from './swprintf.mjs';
 import {vsprintfBytes} from './vsprintf.mjs';
@@ -217,6 +218,7 @@ export async function testEngine(read, clock={unixMs:()=>Date.now(),monotonicMs:
    if(symbol==='QueryPerformanceCounter'){view.setBigInt64(arg(0),BigInt(Math.floor(clock.monotonicMs()*1000)),true);e.ret_std(1,4);return;}
    if(symbol==='QueryPerformanceFrequency'){view.setBigInt64(arg(0),1000000n,true);e.ret_std(1,4);return;}
   }
+  if(['wsock32.dll','ws2_32.dll'].includes(dll.toLowerCase())&&symbol==='inet_addr'){e.ret_std(inetAddrXP(view,arg(0)),4);return;}
   // No socket transport is attached yet. Report the documented startup failure,
   // leaving the original engine to choose its own offline/error path.
   if(['wsock32.dll','ws2_32.dll'].includes(dll.toLowerCase())&&symbol==='WSAStartup'){

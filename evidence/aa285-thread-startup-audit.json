@@ -1,0 +1,8 @@
+{
+  "boundary": "KERNEL32.dll!CreateThread",
+  "caller": "0x1140e181",
+  "entry": "0x11425690",
+  "purpose": "Hostname resolution via gethostbyname; original thread has retry and synchronization logic",
+  "implemented": false,
+  "bridgeRenderingVerified": false
+}
