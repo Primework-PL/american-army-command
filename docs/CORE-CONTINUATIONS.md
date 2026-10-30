@@ -62,3 +62,10 @@ The source snapshot adds AGP_Interface (73 initializer entries, 31 native classe
 DirectInput now implements bounded event buffers, buffer-size get/set, relative mouse axis properties and empty game-controller enumeration for this mouse/keyboard-only backend. GetDeviceData supports 16/20-byte records, peek, partial reads, flush, overflow signaling, timestamps and sequence numbers. Focus loss and acquisition boundaries discard stale events; invalid writes are rejected before mutation. Unsupported absolute axes and other enumeration classes remain explicit. Default application data is unset (0xffffffff).
 
 All 24 JS adapter suites passed. Original startup accepted mouse buffer size 1024 and relative mode, and enumerated zero game controllers; see evidence/buffered-input-startup.json. This verifies startup configuration and synthetic event delivery, not actual player movement or browser gameplay. References: https://learn.microsoft.com/en-us/previous-versions/windows/desktop/ee416239(v=vs.85), https://learn.microsoft.com/en-us/previous-versions/windows/desktop/ee416611(v=vs.85).
+
+
+## Vehicle dependency and incremental generation
+
+Original startup requested AGP_Vehicles after loading the armory interface. Its original initializer range is 0x3c000..0x3c0d4 (52 nonzero entries), with 20 native classes; relocated base is 0x12600000. Translation reached 706 functions including the observed indirect target 0x12621300. Startup then requested its original animation and collision assets, which were staged locally with SHA-256 verification. This is dependency-loading progress, not evidence of simulated vehicles or gameplay.
+
+Module generation preserves identical C and declaration/dispatch include files instead of rewriting them. Contents and modification times were verified unchanged for existing AGP_Interface inputs; adding Vehicles compiled only its unit plus the harness. advance.py now recognizes exact missing-resource failures and invokes the existing guarded staging helper for the original local installation, then retries within its six-iteration bound. Other errors still stop the helper.

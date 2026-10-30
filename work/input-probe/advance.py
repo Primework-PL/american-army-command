@@ -6,6 +6,12 @@ ex={**json.loads((root/'core-exports.json').read_text()),**json.loads((root/'eng
 for _ in range(6):
  r=subprocess.run(['node',str(root/'test.mjs')],capture_output=True,text=True)
  (root/'latest-error.txt').write_text(r.stderr)
+ missing_file=re.search(r'Error: (?:Engine init|Engine creation|Window bootstrap) boundary: File content not loaded: ([A-Za-z0-9_./ -]+?) (?:baseReturns|selectedClass)=',r.stderr)
+ if missing_file:
+  name=missing_file[1]
+  print('Stage original requested asset:',name,flush=True)
+  subprocess.run(['python3',str(root/'stage-requested-file.py'),'/Users/pracaai/Desktop/AA285/AA285_non_installer',name],check=True)
+  continue
  m=re.search(r'Error: (?:Engine init|Engine creation|Window bootstrap) boundary: .*?UNTRANSLATED_GUEST_FUNCTION at (0x[0-9a-f]+)',r.stderr)
  if not m:
   print('Node exit code',r.returncode,flush=True)

@@ -117,5 +117,11 @@
     "initializersStart": 16384,
     "initializersEnd": 16404,
     "includeExports": true
+  },
+  {
+    "name": "AGP_Vehicles",
+    "base": 308281344,
+    "initializersStart": 245760,
+    "initializersEnd": 245972
   }
 ]

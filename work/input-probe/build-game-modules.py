@@ -1,6 +1,9 @@
 from pathlib import Path
 import sys,os,json,re,struct,pefile
 root=Path.cwd();parent=Path(__file__).parent
+def write_if_changed(path,text):
+ if not path.exists() or path.read_text()!=text:path.write_text(text)
+
 os.environ['FLAGOPT']='0';os.environ['FTOL2INL']='0'
 sys.path.insert(0,str(root/'work/nfsu2-web/tools'));import lift
 lift._retpast=lambda:set()
@@ -53,11 +56,11 @@ uint64_t rdtsc_shim(void);
 #define DISPATCH_CALL(c,t) dispatch_indirect(c,t)
 #define DISPATCH_TAIL(c,t) {dispatch_indirect(c,t);return;}
 '''
- (out/'functions.c').write_text(prefix+'\n'.join(f'void sub_{a:08x}(CPU*);' for a in bodies)+'\n'+'\n'.join(bodies.values()))
- (out/'dispatch.inc').write_text('\n'.join(f'case 0x{a:x}u:sub_{a:08x}(c);return 1;' for a in bodies))
- (out/'decls.inc').write_text('\n'.join(f'void sub_{a:08x}(CPU*);' for a in bodies))
+ write_if_changed(out/'functions.c',prefix+'\n'.join(f'void sub_{a:08x}(CPU*);' for a in bodies)+'\n'+'\n'.join(bodies.values()))
+ write_if_changed(out/'dispatch.inc','\n'.join(f'case 0x{a:x}u:sub_{a:08x}(c);return 1;' for a in bodies))
+ write_if_changed(out/'decls.inc','\n'.join(f'void sub_{a:08x}(CPU*);' for a in bodies))
  (out/'metadata.json').write_text(json.dumps({'name':name,'initializerStyle':spec.get('initializerStyle','initterm'),'base':base,'preferredBase':preferred,'relocations':relocations,'size':len(data),'entry':entry,'imports':imports,'functions':list(map(hex,bodies)),'initializers':list(map(hex,initializers))},indent=2))
  print(name,len(bodies),'functions',len(initializers),'initializers')
 
 for suffix in ["decls", "dispatch"]:
- (parent/("game-modules-"+suffix+".inc")).write_text("\n".join('#include "'+m["name"].lower()+"/"+suffix+'.inc"' for m in json.loads((parent/"game-modules.json").read_text()) if suffix=="decls" or m["name"]!="Editor")+"\n")
+ write_if_changed(parent/("game-modules-"+suffix+".inc"),"\n".join('#include "'+m["name"].lower()+"/"+suffix+'.inc"' for m in json.loads((parent/"game-modules.json").read_text()) if suffix=="decls" or m["name"]!="Editor")+"\n")
