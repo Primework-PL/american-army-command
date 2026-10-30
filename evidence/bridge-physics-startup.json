@@ -1,0 +1,19 @@
+{
+  "scope": "Incomplete Bridge initialization, actual failure checkpoint",
+  "boundary": "Error: Engine init boundary: UNTRANSLATED_GUEST_FUNCTION at 0x32ff303",
+  "garbageCollectionReturns": 1,
+  "contextSaveCount": 1,
+  "recentLogs": [
+    "Still no game class, now trying ini:Engine.Engine.DefaultServerGame",
+    "Game class is 'AGP_GameSinglePlayer'",
+    "Initializing map features",
+    "Bringing Level Bridge.myLevel up for play (0) appSeconds: 41.251000...",
+    "Initialize touching actors",
+    "Initialize scripting",
+    "(Karma): Autodetecting CPU for SSE",
+    "(Karma): Using x86 Optimizations"
+  ],
+  "bridgeCompleted": false,
+  "renderingVerified": false,
+  "fpsMeasured": false
+}

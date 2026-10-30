@@ -16,3 +16,23 @@ run('%.3s',[0],'(nu');
 for(const format of ['%n','%f','%ls','%9000d','%']){string(16,format);const before=bytes.slice(1024);assert.throws(()=>vsprintfBytes(view,1024,16,256));assert.deepEqual(bytes.slice(1024),before);}
 string(16,'text');assert.throws(()=>vsprintfBytes(view,2045,16,256),RangeError);
 console.log('vsprintf literal/integer/string formatting, guards and unsupported formats PASS');
+function general(format,n,expected){
+ const b=new ArrayBuffer(8),v=new DataView(b);v.setFloat64(0,n,true);
+ run(format+'|%d',[v.getUint32(0,true),v.getUint32(4,true),37],expected+'|37');
+}
+general('%2.2g',1.25,'1.3');
+general('%2.2g',-1.25,'-1.3');
+general('%.2g',99.9,'1e+002');
+general('%.3g',0.0001,'0.0001');
+general('%.3g',0.00001,'1e-005');
+general('%#.3g',12,'12.0');
+general('%#.3G',1000,'1.00E+003');
+general('%+08.2g',1.25,'+00001.3');
+general('%g',-0,'-0');
+general('%.0g',12,'1e+001');
+general('%.3g',12000,'1.2e+004');
+general('%.6g',12000,'12000');
+general('%.2g',Number.MIN_VALUE,'4.9e-324');
+general('%.2g',Number.MAX_VALUE,'1.8e+308');
+for(const value of [Infinity,NaN]){string(16,'%g');view.setFloat64(256,value,true);assert.throws(()=>vsprintfBytes(view,1024,16,256),/non-finite/);}
+console.log('general floats: double varargs, legacy exponent width, precision, rounding, signs and guards PASS');

@@ -1,7 +1,11 @@
 from pathlib import Path
 import subprocess,hashlib,json,re,time
 root=Path.cwd();out=Path(__file__).parent;clang=root/'work/wasi-sdk-34.0-arm64-macos/bin/clang';obj=out/'objects';obj.mkdir(exist_ok=True)
-sources=[root/'work/constructor-probe/functions.c']+[out/x/'functions.c' for x in ['core-extra','reader','names','paths','launch','engine-extra','window','windrv','d3d9drv']+[m['name'].lower() for m in json.loads((out/'game-modules.json').read_text())]]+[out/'functions.c',out/'harness.c']
+sources=[root/'work/constructor-probe/functions.c']+[out/x/'functions.c' for x in ['core-extra','reader','names','paths','launch','engine-extra','window','windrv','d3d9drv']+[m['name'].lower() for m in json.loads((out/'game-modules.json').read_text())]]+[out/'functions.c',out/'setjmp3-native.c',out/'harness.c']
+setjmp_source=out/'setjmp3-native.c'
+setjmp_builder=out/'build-setjmp3.py'
+if not setjmp_source.exists() or setjmp_source.stat().st_mtime<setjmp_builder.stat().st_mtime:
+ subprocess.run([str(root/'work/aa-tools/bin/python'),str(setjmp_builder)],check=True)
 from verify_dispatch import verify_dispatch
 from dispatch_lookup import build_lookup
 lookup_counts=build_lookup(out)

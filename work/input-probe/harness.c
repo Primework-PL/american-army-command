@@ -108,3 +108,6 @@ EX("cpu_edi") uint32_t cpu_edi(void){return state.edi;}
 
 #include "nested-compare.h"
 EX("compare_nested") uint32_t compare_callback(uint32_t target,uint32_t left,uint32_t right){return compare_nested(&state,target,left,right);}
+
+void sub_7c3435cb(CPU*);
+EX("crt_setjmp3") void crt_setjmp3(void){sub_7c3435cb(&state);}

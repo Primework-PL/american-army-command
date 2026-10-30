@@ -15,3 +15,13 @@ No Bridge rendering, playable controls, multiplayer or FPS result is verified. T
 ## Lifecycle translation follow-up
 
 All 63 exported Core destructors, seven Core Destroy callbacks and 51 Engine Destroy callbacks now have translation coverage. Runtime-discovered internal functions were added as well. The current build contains 1,910 Core continuation functions and 7,996 entry/resume routes, with 8,708 Engine-extra functions. Compilation and dispatch coverage checks pass. Further startup tests are in progress; these counts do not establish Bridge completion.
+
+## Bridge scripting and physics initialization
+
+An actual return marker now confirms original UObject::CollectGarbage completed once. Original logs identify Bridge.myLevel being brought up for play, followed by touching-actor, scripting and Karma initialization. LoadMap has not yet returned a Bridge Level, so these messages are not proof of a playable map.
+
+Original MSVCR71 _setjmp3 is translated as a leaf from the local DLL by build-setjmp3.py. Its generated C remains local. A dedicated WASM test checks saved nonvolatile registers, ESP/EIP, cdecl return, SEH/no-SEH fields, optional data, six-word clamp and buffer guards. One actual game call completed with ABI assertions. longjmp and exception unwinding remain unsupported.
+
+sprintf reuses the bounded vsprintf adapter with arguments read from the guest cdecl stack. General finite floating-point formatting (%g/%G, precision 1–17) is supported, including legacy three-digit exponents. Nonfinite values and other unsupported formats fail explicitly. Tests cover rounding, sign, width, precision, exponent thresholds and a following integer argument after the double. Historical behavior reference: https://devblogs.microsoft.com/cppblog/c-runtime-crt-features-fixes-and-breaking-changes-in-visual-studio-14-ctp1/ .
+
+All 50 selected Core vector, matrix and coordinate methods have translation coverage. Further native calls are still being discovered. No rendering, player controls, multiplayer or FPS claim follows from this checkpoint.
