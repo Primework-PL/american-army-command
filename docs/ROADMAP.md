@@ -13,3 +13,5 @@ Current next startup boundary: `Module not loaded: C:\AA285\System\Editor`. Curr
 Current autonomous checkpoint: AGP_Characters and AGP_Game initialize; Entry reads 7117 bytes. Next translate Core 0x1007fd0. Continue until playable browser Bridge; no user continue prompt required. See LEVEL-LOADING.md.
 
 Current checkpoint: all 279 exported Engine constructors translated; Entry reads 16345 bytes. Next original TLazyArray helper 0x0304eed0. See LEVEL-GEOMETRY.md. Goal remains playable browser Bridge, not just loading.
+
+Current checkpoint: unique file-read coverage spans all 347806 Entry bytes (124 calls, repeated reads total417117). Deserialization/rendering unproven. Next Core0x010028d0. See ASSET-READ.md.

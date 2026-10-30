@@ -1,0 +1,9 @@
+# Entry file byte coverage and original asset deserialization
+
+Default Node fixed/live/tick-wrap checks pass at `UNTRANSLATED_GUEST_FUNCTION at 0x10028d0`. File-read offsets are now recorded, allowing union coverage to distinguish repeated reads from unique data. Entry has 124 reads totaling 417117 bytes; the unique byte coverage is 347806, equal to the original file size. This proves file reads cover Entry, not completed deserialization, rendering or Bridge gameplay.
+
+All 66 exported Engine Serialize and TLazyArray entry points were seeded from the original export table and verified translated. Build assertions preserve this coverage alongside all 279 exported constructors. Engine-extra has 7047 functions under the unchanged 8000 discovery bound. Core internal destructor discovery now handles observed addresses inside the known Core text range even without export names. Paths has 593 functions; XInterface has 1304. Dispatch coverage verifies 20627 targets.
+
+Additional observed calls include Core text export, a destructor, FName comparison and TArray operations, Engine FSoundData::Load and an XInterface function. No new Windows stubs or runtime bound changes were introduced. Startup reaches 80786136 diagnostic entries under the unchanged 100-million/45-second limits; this is not FPS. All fourteen modules and 193 native classes, Karma and 47 LipSinc checks remain verified. All 15 independent adapter suites pass.
+
+Next translate Core 0x010028d0 and continue original startup. Autonomous goal remains active until playable original Bridge in a browser, with actual rendering/input/gameplay evidence and measured FPS. Latest browser verification remains pending. Reproduction requires the staged original assets and existing builders; generated binary-derived artifacts and game assets remain excluded from GitHub. See [evidence](../evidence/asset-read-node.json).

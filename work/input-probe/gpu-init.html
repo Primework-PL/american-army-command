@@ -1,5 +1,5 @@
 <!doctype html><html lang="pl"><meta charset="utf-8"><title>AA — adapter Direct3D w przeglądarce</title><style>body{font:18px system-ui;background:#111922;color:#eef5fa;margin:40px}canvas{width:384px}pre{white-space:pre-wrap;font-size:14px}</style><h1>Połączenie oryginalnego renderera z adapterem przeglądarki</h1><p>Trójkąt jest osobnym testem WebGL2. Gra nie rysuje jeszcze mapy.</p><canvas aria-label="Test WebGL2"></canvas><pre id="status">Testowanie grafiki i inicjalizacji gry…</pre><script type="module">
-import{probeGraphics}from'./gpu-backend.mjs';import{testEngine}from'./test-core.mjs?checkpoint=level-geometry';
+import{probeGraphics}from'./gpu-backend.mjs';import{testEngine}from'./test-core.mjs?checkpoint=asset-read';
 try{const canvas=document.querySelector('canvas'),probe=probeGraphics(canvas),gl=canvas.getContext('webgl2');
 const graphicsBackend={source:'Live browser WebGL2 context after verified draw/readback',available:()=>!gl.isContextLost()};
 const read=async n=>{const r=await fetch('./'+n,{cache:'no-store'});if(!r.ok)throw new Error('Missing '+n);return r.arrayBuffer();};

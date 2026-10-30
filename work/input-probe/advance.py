@@ -12,7 +12,7 @@ for _ in range(6):
   print(r.stderr[-2400:]);break
  addr=int(m[1],16);names=[k for k,v in ex.items() if v==addr and not k.startswith('#')];print(m[1],names,flush=True)
  if any(m['base']<=addr<m['base']+m['size'] for m in game_units.values()):unit=next(k for k,m in game_units.items() if m['base']<=addr<m['base']+m['size'])
- elif 0x1000000<=addr<0x1075000 and names:unit='paths'
+ elif 0x1001000<=addr<0x1075000:unit='paths'
  elif 0x10001000<=addr<0x100bb000:unit='d3d9drv'
  elif 0x10901000<=addr<0x10920000:unit='launch'
  elif 0x11200000<=addr<0x11206000:unit='agp_gameplay'
