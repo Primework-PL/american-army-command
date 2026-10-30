@@ -51,5 +51,11 @@
     "initializersStart": 16384,
     "initializersEnd": 16404,
     "includeExports": true
+  },
+  {
+    "name": "Gameplay",
+    "base": 298844160,
+    "initializersStart": 36864,
+    "initializersEnd": 37396
   }
 ]
