@@ -1,0 +1,105 @@
+{
+  "files": [
+    {
+      "file": "System/AAEditor.int",
+      "bytes": 242,
+      "sha256": "2aa68876bea7e882d4181a2e1a52ea46e3002b6c267d408d44dcfc70b572a86b"
+    },
+    {
+      "file": "System/AGP.int",
+      "bytes": 103,
+      "sha256": "0647942d1ace97fff2e5fd232a148b4ed5dea32c8782b7d68d3be8f90433f425"
+    },
+    {
+      "file": "System/AGP_Interface.int",
+      "bytes": 61308,
+      "sha256": "a48b78739a63a4e35acad337ebe4d0cf4799d1edbe79854e61e6dca77a713da2"
+    },
+    {
+      "file": "System/AGP_Vehicles.int",
+      "bytes": 5357,
+      "sha256": "de2c52c40dcec590d2c04b3d9c5357e45dd2b6828230e8e58be1a96009a993fa"
+    },
+    {
+      "file": "System/ALAudio.int",
+      "bytes": 260,
+      "sha256": "1a81c18860653022dc4053ff023ad2552554cb960c31d95b8f6b7b56bcdbb1fb"
+    },
+    {
+      "file": "System/Core.int",
+      "bytes": 3726,
+      "sha256": "025be4591542e3e7e737d6737c6b6dd90f9c1e0862e40f9bc3d67e5ea9c368a4"
+    },
+    {
+      "file": "System/D3DDrv.int",
+      "bytes": 367,
+      "sha256": "1f7468af67719319203c4a8cb6c9c57465010137196b143ab0dde22b2ad7b1be"
+    },
+    {
+      "file": "System/Editor.int",
+      "bytes": 9530,
+      "sha256": "332f77c96508b31c06819cbd60fa9b757725acc72f2d62f9a7f06ec83899d2ec"
+    },
+    {
+      "file": "System/Engine.int",
+      "bytes": 19730,
+      "sha256": "abd2b3562618af556c594d421533dcb7f8fb27b5a1e6ed06e082bf132dd5ff8f"
+    },
+    {
+      "file": "System/GamePlay.int",
+      "bytes": 7814,
+      "sha256": "da065df7be1c1f11a106d937f1a16a772304e58c605b863abe80449a0342d03c"
+    },
+    {
+      "file": "System/IpDrv.int",
+      "bytes": 1564,
+      "sha256": "67d76c9f8113836347d1317a0f1dd4e4b35046e956ea9515df8f87a734ec98b8"
+    },
+    {
+      "file": "System/Setup.int",
+      "bytes": 9019,
+      "sha256": "42a7ced6195db9011016bbff13bc5571c6e7c8d0bb2319693c051fbf0d103632"
+    },
+    {
+      "file": "System/Skins.int",
+      "bytes": 11630,
+      "sha256": "01713aed816ac6a057d60bf8d9db8d137fea21a35665052481421f4fb5bec242"
+    },
+    {
+      "file": "System/SoftDrv.int",
+      "bytes": 329,
+      "sha256": "0bc6a91285ecb27c06dc1c1289f05e305304224694730ad7274fccb4a666040d"
+    },
+    {
+      "file": "System/Startup.int",
+      "bytes": 4002,
+      "sha256": "bc8fe083f96b72573a3ea6e569e954f0dabdb4a65973b14bcc6f8180e956bc6f"
+    },
+    {
+      "file": "System/UWeb.int",
+      "bytes": 127,
+      "sha256": "a64d4165173b3dcb0701b9017b1d60db87955219569428638ac3d56a43a0db40"
+    },
+    {
+      "file": "System/Vehicles.int",
+      "bytes": 204,
+      "sha256": "86982e2492a058abc57efab8b9d103098161e11f3682c58605174a05ebb5f4d7"
+    },
+    {
+      "file": "System/WinDrv.int",
+      "bytes": 701,
+      "sha256": "1a778f94176e8bf5b2661deed7485f1138b5da77ade4b17762204d14a75c2efe"
+    },
+    {
+      "file": "System/Window.int",
+      "bytes": 2404,
+      "sha256": "a91455b8aeb80157dc8bde09aff8996d15d5f7a799d1ad0a1abb2bdef10d52b2"
+    },
+    {
+      "file": "System/XInterface.int",
+      "bytes": 51911,
+      "sha256": "035523a136450de1aa43b1d206d6f5fe9c56c877998d7363107cbc09f58039a3"
+    }
+  ],
+  "totalBytes": 190328
+}

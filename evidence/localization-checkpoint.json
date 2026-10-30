@@ -1,0 +1,1371 @@
+{
+  "verificationStatus": "PASS",
+  "loadMapReturns": [
+    {
+      "level": 170018880,
+      "className": "Level",
+      "outerName": "Entry",
+      "registryMatch": true
+    },
+    {
+      "level": 234163600,
+      "className": "Level",
+      "outerName": "Bridge",
+      "registryMatch": true
+    }
+  ],
+  "staticLoadObjectRequests": [
+    {
+      "classPointer": 17866848,
+      "outer": 0,
+      "name": "AGP_Inventory.Throw_M67_Frag",
+      "filename": null,
+      "flags": 2
+    },
+    {
+      "classPointer": 17866848,
+      "outer": 0,
+      "name": "AGP_Inventory.Throw_M83_Smoke",
+      "filename": null,
+      "flags": 2
+    },
+    {
+      "classPointer": 17866848,
+      "outer": 0,
+      "name": "AGP_Inventory.Throw_M84_Stun",
+      "filename": null,
+      "flags": 2
+    },
+    {
+      "classPointer": 17866848,
+      "outer": 0,
+      "name": "AGP_Inventory.Throw_M84_Stun",
+      "filename": null,
+      "flags": 2
+    },
+    {
+      "classPointer": 17866848,
+      "outer": 0,
+      "name": "AGP_Inventory.Weapon_M16A2_Rifle",
+      "filename": null,
+      "flags": 2
+    },
+    {
+      "classPointer": 17866848,
+      "outer": 0,
+      "name": "AGP_Inventory.Ammo_556mm_30_Mag",
+      "filename": null,
+      "flags": 2
+    },
+    {
+      "classPointer": 17866848,
+      "outer": 0,
+      "name": "AGP_Inventory.Ammo_556mm_30_Mag",
+      "filename": null,
+      "flags": 2
+    },
+    {
+      "classPointer": 17866848,
+      "outer": 0,
+      "name": "AGP_Inventory.Ammo_556mm_30_Mag",
+      "filename": null,
+      "flags": 2
+    },
+    {
+      "classPointer": 17866848,
+      "outer": 0,
+      "name": "AGP_Inventory.Ammo_556mm_30_Mag",
+      "filename": null,
+      "flags": 2
+    },
+    {
+      "classPointer": 17866848,
+      "outer": 0,
+      "name": "AGP_Inventory.Ammo_556mm_30_Mag",
+      "filename": null,
+      "flags": 2
+    },
+    {
+      "classPointer": 17866848,
+      "outer": 0,
+      "name": "AGP_Inventory.Ammo_556mm_30_Mag",
+      "filename": null,
+      "flags": 2
+    },
+    {
+      "classPointer": 17866848,
+      "outer": 0,
+      "name": "AGP_Inventory.Throw_M67_Frag",
+      "filename": null,
+      "flags": 2
+    },
+    {
+      "classPointer": 17866848,
+      "outer": 0,
+      "name": "AGP_Inventory.Throw_M67_Frag",
+      "filename": null,
+      "flags": 2
+    },
+    {
+      "classPointer": 17866848,
+      "outer": 0,
+      "name": "AGP_Inventory.Throw_M67_Frag",
+      "filename": null,
+      "flags": 2
+    },
+    {
+      "classPointer": 17866848,
+      "outer": 0,
+      "name": "AGP_Inventory.Throw_M67_Frag",
+      "filename": null,
+      "flags": 2
+    },
+    {
+      "classPointer": 17866848,
+      "outer": 0,
+      "name": "AGP_Inventory.Throw_M83_Smoke",
+      "filename": null,
+      "flags": 2
+    },
+    {
+      "classPointer": 17866848,
+      "outer": 0,
+      "name": "AGP_Inventory.Throw_M84_Stun",
+      "filename": null,
+      "flags": 2
+    },
+    {
+      "classPointer": 17866848,
+      "outer": 0,
+      "name": "AGP_Inventory.Throw_M84_Stun",
+      "filename": null,
+      "flags": 2
+    },
+    {
+      "classPointer": 17866848,
+      "outer": 0,
+      "name": "AGP_Inventory.Weapon_M82_Sniper",
+      "filename": null,
+      "flags": 2
+    },
+    {
+      "classPointer": 17866848,
+      "outer": 0,
+      "name": "AGP_Inventory.Weapon_M9_Pistol",
+      "filename": null,
+      "flags": 2
+    },
+    {
+      "classPointer": 17866848,
+      "outer": 0,
+      "name": "AGP_Inventory.Ammo_127mm_10_Mag",
+      "filename": null,
+      "flags": 2
+    },
+    {
+      "classPointer": 17866848,
+      "outer": 0,
+      "name": "AGP_Inventory.Ammo_127mm_10_Mag",
+      "filename": null,
+      "flags": 2
+    },
+    {
+      "classPointer": 17866848,
+      "outer": 0,
+      "name": "AGP_Inventory.Ammo_127mm_10_Mag",
+      "filename": null,
+      "flags": 2
+    },
+    {
+      "classPointer": 17866848,
+      "outer": 0,
+      "name": "AGP_Inventory.Ammo_127mm_10_Mag",
+      "filename": null,
+      "flags": 2
+    },
+    {
+      "classPointer": 17866848,
+      "outer": 0,
+      "name": "AGP_Inventory.Throw_M83_Smoke",
+      "filename": null,
+      "flags": 2
+    },
+    {
+      "classPointer": 17866848,
+      "outer": 0,
+      "name": "AGP_Inventory.Throw_M83_Smoke",
+      "filename": null,
+      "flags": 2
+    },
+    {
+      "classPointer": 17866848,
+      "outer": 0,
+      "name": "AGP_Inventory.Throw_M83_Smoke",
+      "filename": null,
+      "flags": 2
+    },
+    {
+      "classPointer": 17866848,
+      "outer": 0,
+      "name": "AGP_Inventory.Ammo_9x19mm_15_Mag",
+      "filename": null,
+      "flags": 2
+    },
+    {
+      "classPointer": 17866848,
+      "outer": 0,
+      "name": "AGP_Inventory.Ammo_9x19mm_15_Mag",
+      "filename": null,
+      "flags": 2
+    },
+    {
+      "classPointer": 17866848,
+      "outer": 0,
+      "name": "AGP_Inventory.Weapon_M16A2_Rifle",
+      "filename": null,
+      "flags": 2
+    },
+    {
+      "classPointer": 17866848,
+      "outer": 0,
+      "name": "AGP_Inventory.Ammo_556mm_30_Mag",
+      "filename": null,
+      "flags": 2
+    },
+    {
+      "classPointer": 17866848,
+      "outer": 0,
+      "name": "AGP_Inventory.Ammo_556mm_30_Mag",
+      "filename": null,
+      "flags": 2
+    },
+    {
+      "classPointer": 17866848,
+      "outer": 0,
+      "name": "AGP_Inventory.Ammo_556mm_30_Mag",
+      "filename": null,
+      "flags": 2
+    },
+    {
+      "classPointer": 17866848,
+      "outer": 0,
+      "name": "AGP_Inventory.Ammo_556mm_30_Mag",
+      "filename": null,
+      "flags": 2
+    },
+    {
+      "classPointer": 17866848,
+      "outer": 0,
+      "name": "AGP_Inventory.Ammo_556mm_30_Mag",
+      "filename": null,
+      "flags": 2
+    },
+    {
+      "classPointer": 17866848,
+      "outer": 0,
+      "name": "AGP_Inventory.Ammo_556mm_30_Mag",
+      "filename": null,
+      "flags": 2
+    },
+    {
+      "classPointer": 17866848,
+      "outer": 0,
+      "name": "AGP_Inventory.Throw_M67_Frag",
+      "filename": null,
+      "flags": 2
+    },
+    {
+      "classPointer": 17866848,
+      "outer": 0,
+      "name": "AGP_Inventory.Throw_M67_Frag",
+      "filename": null,
+      "flags": 2
+    },
+    {
+      "classPointer": 17866848,
+      "outer": 0,
+      "name": "AGP_Inventory.Throw_M67_Frag",
+      "filename": null,
+      "flags": 2
+    },
+    {
+      "classPointer": 17866848,
+      "outer": 0,
+      "name": "AGP_Inventory.Throw_M67_Frag",
+      "filename": null,
+      "flags": 2
+    },
+    {
+      "classPointer": 17866848,
+      "outer": 0,
+      "name": "AGP_Inventory.Throw_M83_Smoke",
+      "filename": null,
+      "flags": 2
+    },
+    {
+      "classPointer": 17866848,
+      "outer": 0,
+      "name": "AGP_Inventory.Throw_M84_Stun",
+      "filename": null,
+      "flags": 2
+    },
+    {
+      "classPointer": 17866848,
+      "outer": 0,
+      "name": "AGP_Inventory.Throw_M84_Stun",
+      "filename": null,
+      "flags": 2
+    },
+    {
+      "classPointer": 17866848,
+      "outer": 0,
+      "name": "AGP_Inventory.Weapon_M16A2_Rifle",
+      "filename": null,
+      "flags": 2
+    },
+    {
+      "classPointer": 17866848,
+      "outer": 0,
+      "name": "AGP_Inventory.Ammo_556mm_30_Mag",
+      "filename": null,
+      "flags": 2
+    },
+    {
+      "classPointer": 17866848,
+      "outer": 0,
+      "name": "AGP_Inventory.Ammo_556mm_30_Mag",
+      "filename": null,
+      "flags": 2
+    },
+    {
+      "classPointer": 17866848,
+      "outer": 0,
+      "name": "AGP_Inventory.Ammo_556mm_30_Mag",
+      "filename": null,
+      "flags": 2
+    },
+    {
+      "classPointer": 17866848,
+      "outer": 0,
+      "name": "AGP_Inventory.Ammo_556mm_30_Mag",
+      "filename": null,
+      "flags": 2
+    },
+    {
+      "classPointer": 17866848,
+      "outer": 0,
+      "name": "AGP_Inventory.Ammo_556mm_30_Mag",
+      "filename": null,
+      "flags": 2
+    },
+    {
+      "classPointer": 17866848,
+      "outer": 0,
+      "name": "AGP_Inventory.Ammo_556mm_30_Mag",
+      "filename": null,
+      "flags": 2
+    },
+    {
+      "classPointer": 17866848,
+      "outer": 0,
+      "name": "AGP_Inventory.Throw_M67_Frag",
+      "filename": null,
+      "flags": 2
+    },
+    {
+      "classPointer": 17866848,
+      "outer": 0,
+      "name": "AGP_Inventory.Throw_M67_Frag",
+      "filename": null,
+      "flags": 2
+    },
+    {
+      "classPointer": 17866848,
+      "outer": 0,
+      "name": "AGP_Inventory.Throw_M67_Frag",
+      "filename": null,
+      "flags": 2
+    },
+    {
+      "classPointer": 17866848,
+      "outer": 0,
+      "name": "AGP_Inventory.Throw_M67_Frag",
+      "filename": null,
+      "flags": 2
+    },
+    {
+      "classPointer": 17866848,
+      "outer": 0,
+      "name": "AGP_Inventory.Throw_M83_Smoke",
+      "filename": null,
+      "flags": 2
+    },
+    {
+      "classPointer": 17866848,
+      "outer": 0,
+      "name": "AGP_Inventory.Throw_M84_Stun",
+      "filename": null,
+      "flags": 2
+    },
+    {
+      "classPointer": 17866848,
+      "outer": 0,
+      "name": "AGP_Inventory.Throw_M84_Stun",
+      "filename": null,
+      "flags": 2
+    },
+    {
+      "classPointer": 17866848,
+      "outer": 0,
+      "name": "engine.InteractionMaster",
+      "filename": null,
+      "flags": 9
+    },
+    {
+      "classPointer": 17866848,
+      "outer": 0,
+      "name": "ini:Engine.Engine.Canvas",
+      "filename": null,
+      "flags": 9
+    },
+    {
+      "classPointer": 55824416,
+      "outer": 0,
+      "name": "T_AA2_Fonts.Arial10",
+      "filename": null,
+      "flags": 2
+    },
+    {
+      "classPointer": 55824416,
+      "outer": 0,
+      "name": "T_AA2_Fonts.Arial14",
+      "filename": null,
+      "flags": 2
+    },
+    {
+      "classPointer": 55824416,
+      "outer": 0,
+      "name": "T_AA2_Fonts.Arial18",
+      "filename": null,
+      "flags": 2
+    },
+    {
+      "classPointer": 55824416,
+      "outer": 0,
+      "name": "T_AA2_Fonts.Arial14",
+      "filename": null,
+      "flags": 2
+    },
+    {
+      "classPointer": 17866848,
+      "outer": 0,
+      "name": "ini:Engine.Engine.Input",
+      "filename": null,
+      "flags": 9
+    }
+  ],
+  "garbageCollectionReturns": 1,
+  "startupWork": {
+    "loadMapEntries": 2,
+    "entryCalls": 575301868,
+    "entryLimit": 600000000,
+    "timeLimitMs": 45000,
+    "scope": "Diagnostic call count, not CPU instructions or FPS"
+  },
+  "engineInitReport": {
+    "status": "PARTIAL",
+    "prefixVerification": "PASS",
+    "originalUGameEngineInitEntered": true,
+    "originalUGameEngineInitReturned": false,
+    "baseUEngineInitReturned": true,
+    "baseInitReturns": 1,
+    "cache": {
+      "initialized": true,
+      "bytes": 67108864,
+      "bufferAddress": 69730656,
+      "guestHeapStart": 67108864,
+      "guestHeapLimit": 268435456
+    },
+    "originalFunctionCalls": {
+      "0x10031e0": 25,
+      "0x1003a50": 4,
+      "0x1003cc0": 4,
+      "0x10265d0": 1,
+      "0x1037580": 7710,
+      "0x30e7000": 7730,
+      "0x31162c0": 1,
+      "0x313fe50": 1,
+      "0x3149e00": 5,
+      "0x3152940": 1,
+      "0x31552c0": 2,
+      "0x3168170": 1542,
+      "0x3168a00": 9,
+      "0x3204570": 1542,
+      "0x32649a0": 105,
+      "0x3265560": 598,
+      "0x3266d30": 1139,
+      "0x100112b0": 1,
+      "0x11019f90": 19,
+      "0x1110c7d0": 1
+    },
+    "boundary": "UNTRANSLATED_GUEST_FUNCTION at 0x3160f00",
+    "nextModule": "Direct3D9 interface and browser GPU backend",
+    "viewportCreated": false,
+    "renderDeviceCreated": true,
+    "rendererStarted": false,
+    "bridgeMapLoaded": false,
+    "fpsMeasured": false,
+    "cacheSearches": [
+      {
+        "operation": "find",
+        "pattern": "../System/*.u",
+        "handle": 23055352,
+        "result": 36864,
+        "error": 0,
+        "matches": 26,
+        "name": "Core.u"
+      },
+      {
+        "operation": "find",
+        "pattern": "../Maps/*.aao",
+        "handle": 23055352,
+        "result": 36865,
+        "error": 0,
+        "matches": 71,
+        "name": "Medic_Training1.aao"
+      },
+      {
+        "operation": "find",
+        "pattern": "../Textures/*.utx",
+        "handle": 23055352,
+        "result": 36866,
+        "error": 0,
+        "matches": 67,
+        "name": "T_AAO_Maps.utx"
+      },
+      {
+        "operation": "find",
+        "pattern": "../Sounds/*.uax",
+        "handle": 23055352,
+        "result": 36867,
+        "error": 0,
+        "matches": 57,
+        "name": "S_AA2_Material.uax"
+      },
+      {
+        "operation": "find",
+        "pattern": "../Music/*.umx",
+        "handle": 23055352,
+        "result": 4294967295,
+        "error": 2,
+        "matches": 0
+      },
+      {
+        "operation": "find",
+        "pattern": "../StaticMeshes/*.usx",
+        "handle": 23055352,
+        "result": 36868,
+        "error": 0,
+        "matches": 60,
+        "name": "M_AA2_Packbot.usx"
+      },
+      {
+        "operation": "find",
+        "pattern": "../Animations/*.ukx",
+        "handle": 23055352,
+        "result": 36869,
+        "error": 0,
+        "matches": 17,
+        "name": "A_AA2_CharactersCiv.ukx"
+      },
+      {
+        "operation": "find",
+        "pattern": "../Saves/*.uvx",
+        "handle": 23055352,
+        "result": 4294967295,
+        "error": 3,
+        "matches": 0
+      },
+      {
+        "operation": "find",
+        "pattern": "../Cache\\*.tmp",
+        "handle": 67665984,
+        "result": 4294967295,
+        "error": 2,
+        "matches": 0
+      },
+      {
+        "operation": "find",
+        "pattern": "../Cache\\*.uxx",
+        "handle": 67665984,
+        "result": 4294967295,
+        "error": 2,
+        "matches": 0
+      },
+      {
+        "operation": "find",
+        "pattern": "../System/*.u",
+        "handle": 23055340,
+        "result": 36870,
+        "error": 0,
+        "matches": 26,
+        "name": "Core.u"
+      },
+      {
+        "operation": "find",
+        "pattern": "../Maps/*.aao",
+        "handle": 23055340,
+        "result": 36871,
+        "error": 0,
+        "matches": 71,
+        "name": "Medic_Training1.aao"
+      },
+      {
+        "operation": "find",
+        "pattern": "../Textures/*.utx",
+        "handle": 23055340,
+        "result": 36872,
+        "error": 0,
+        "matches": 67,
+        "name": "T_AAO_Maps.utx"
+      },
+      {
+        "operation": "find",
+        "pattern": "../Sounds/*.uax",
+        "handle": 23055340,
+        "result": 36873,
+        "error": 0,
+        "matches": 57,
+        "name": "S_AA2_Material.uax"
+      },
+      {
+        "operation": "find",
+        "pattern": "../Music/*.umx",
+        "handle": 23055340,
+        "result": 4294967295,
+        "error": 2,
+        "matches": 0
+      },
+      {
+        "operation": "find",
+        "pattern": "../StaticMeshes/*.usx",
+        "handle": 23055340,
+        "result": 36874,
+        "error": 0,
+        "matches": 60,
+        "name": "M_AA2_Packbot.usx"
+      },
+      {
+        "operation": "find",
+        "pattern": "../Animations/*.ukx",
+        "handle": 23055340,
+        "result": 36875,
+        "error": 0,
+        "matches": 17,
+        "name": "A_AA2_CharactersCiv.ukx"
+      },
+      {
+        "operation": "find",
+        "pattern": "../Saves/*.uvx",
+        "handle": 23055340,
+        "result": 4294967295,
+        "error": 3,
+        "matches": 0
+      },
+      {
+        "operation": "find",
+        "pattern": "../System/*.u",
+        "handle": 23055340,
+        "result": 36876,
+        "error": 0,
+        "matches": 26,
+        "name": "Core.u"
+      },
+      {
+        "operation": "find",
+        "pattern": "../Maps/*.aao",
+        "handle": 23055340,
+        "result": 36877,
+        "error": 0,
+        "matches": 71,
+        "name": "Medic_Training1.aao"
+      },
+      {
+        "operation": "find",
+        "pattern": "../Textures/*.utx",
+        "handle": 23055340,
+        "result": 36878,
+        "error": 0,
+        "matches": 67,
+        "name": "T_AAO_Maps.utx"
+      },
+      {
+        "operation": "find",
+        "pattern": "../Sounds/*.uax",
+        "handle": 23055340,
+        "result": 36879,
+        "error": 0,
+        "matches": 57,
+        "name": "S_AA2_Material.uax"
+      },
+      {
+        "operation": "find",
+        "pattern": "../Music/*.umx",
+        "handle": 23055340,
+        "result": 4294967295,
+        "error": 2,
+        "matches": 0
+      },
+      {
+        "operation": "find",
+        "pattern": "../StaticMeshes/*.usx",
+        "handle": 23055340,
+        "result": 36880,
+        "error": 0,
+        "matches": 60,
+        "name": "M_AA2_Packbot.usx"
+      },
+      {
+        "operation": "find",
+        "pattern": "../Animations/*.ukx",
+        "handle": 23055340,
+        "result": 36881,
+        "error": 0,
+        "matches": 17,
+        "name": "A_AA2_CharactersCiv.ukx"
+      },
+      {
+        "operation": "find",
+        "pattern": "../Saves/*.uvx",
+        "handle": 23055340,
+        "result": 4294967295,
+        "error": 3,
+        "matches": 0
+      },
+      {
+        "operation": "find",
+        "pattern": "../KarmaData\\*.ka",
+        "handle": 141833200,
+        "result": 36882,
+        "error": 0,
+        "matches": 1,
+        "name": "AAKarmaCharacters.ka"
+      },
+      {
+        "operation": "find",
+        "pattern": ".\\LIPSincData\\Controllers\\*.lad",
+        "handle": 54090584,
+        "result": 36883,
+        "error": 0,
+        "matches": 47,
+        "name": "Drill_Sergeant_Moore.lad"
+      }
+    ],
+    "playlistBytesRead": 61,
+    "warningCounts": {
+      "NotInDll": 0
+    },
+    "scope": "Original UGameEngine::Init loads Window and WinDrv, creates WindowsClient, executes UClient::Init and creates DirectInput8W, completes WindowsClient Init and constructs D3D9RenderDevice and stops at the recorded graphics-adapter boundary. No missing module or graphical operation is simulated as successful. Interrupted call is not resumed; each test uses a fresh instance."
+  },
+  "clockVariants": [
+    {
+      "label": "live",
+      "status": "PARTIAL",
+      "engineInit": {
+        "status": "PARTIAL",
+        "prefixVerification": "PASS",
+        "originalUGameEngineInitEntered": true,
+        "originalUGameEngineInitReturned": false,
+        "baseUEngineInitReturned": true,
+        "baseInitReturns": 1,
+        "cache": {
+          "initialized": true,
+          "bytes": 67108864,
+          "bufferAddress": 69730656,
+          "guestHeapStart": 67108864,
+          "guestHeapLimit": 268435456
+        },
+        "originalFunctionCalls": {
+          "0x10031e0": 25,
+          "0x1003a50": 4,
+          "0x1003cc0": 4,
+          "0x10265d0": 1,
+          "0x1037580": 7710,
+          "0x30e7000": 7730,
+          "0x31162c0": 1,
+          "0x313fe50": 1,
+          "0x3149e00": 5,
+          "0x3152940": 1,
+          "0x31552c0": 2,
+          "0x3168170": 1542,
+          "0x3168a00": 9,
+          "0x3204570": 1542,
+          "0x32649a0": 105,
+          "0x3265560": 598,
+          "0x3266d30": 1139,
+          "0x100112b0": 1,
+          "0x11019f90": 19,
+          "0x1110c7d0": 1
+        },
+        "boundary": "UNTRANSLATED_GUEST_FUNCTION at 0x3160f00",
+        "nextModule": "Direct3D9 interface and browser GPU backend",
+        "viewportCreated": false,
+        "renderDeviceCreated": true,
+        "rendererStarted": false,
+        "bridgeMapLoaded": false,
+        "fpsMeasured": false,
+        "cacheSearches": [
+          {
+            "operation": "find",
+            "pattern": "../System/*.u",
+            "handle": 23055352,
+            "result": 36864,
+            "error": 0,
+            "matches": 26,
+            "name": "Core.u"
+          },
+          {
+            "operation": "find",
+            "pattern": "../Maps/*.aao",
+            "handle": 23055352,
+            "result": 36865,
+            "error": 0,
+            "matches": 71,
+            "name": "Medic_Training1.aao"
+          },
+          {
+            "operation": "find",
+            "pattern": "../Textures/*.utx",
+            "handle": 23055352,
+            "result": 36866,
+            "error": 0,
+            "matches": 67,
+            "name": "T_AAO_Maps.utx"
+          },
+          {
+            "operation": "find",
+            "pattern": "../Sounds/*.uax",
+            "handle": 23055352,
+            "result": 36867,
+            "error": 0,
+            "matches": 57,
+            "name": "S_AA2_Material.uax"
+          },
+          {
+            "operation": "find",
+            "pattern": "../Music/*.umx",
+            "handle": 23055352,
+            "result": 4294967295,
+            "error": 2,
+            "matches": 0
+          },
+          {
+            "operation": "find",
+            "pattern": "../StaticMeshes/*.usx",
+            "handle": 23055352,
+            "result": 36868,
+            "error": 0,
+            "matches": 60,
+            "name": "M_AA2_Packbot.usx"
+          },
+          {
+            "operation": "find",
+            "pattern": "../Animations/*.ukx",
+            "handle": 23055352,
+            "result": 36869,
+            "error": 0,
+            "matches": 17,
+            "name": "A_AA2_CharactersCiv.ukx"
+          },
+          {
+            "operation": "find",
+            "pattern": "../Saves/*.uvx",
+            "handle": 23055352,
+            "result": 4294967295,
+            "error": 3,
+            "matches": 0
+          },
+          {
+            "operation": "find",
+            "pattern": "../Cache\\*.tmp",
+            "handle": 67665984,
+            "result": 4294967295,
+            "error": 2,
+            "matches": 0
+          },
+          {
+            "operation": "find",
+            "pattern": "../Cache\\*.uxx",
+            "handle": 67665984,
+            "result": 4294967295,
+            "error": 2,
+            "matches": 0
+          },
+          {
+            "operation": "find",
+            "pattern": "../System/*.u",
+            "handle": 23055340,
+            "result": 36870,
+            "error": 0,
+            "matches": 26,
+            "name": "Core.u"
+          },
+          {
+            "operation": "find",
+            "pattern": "../Maps/*.aao",
+            "handle": 23055340,
+            "result": 36871,
+            "error": 0,
+            "matches": 71,
+            "name": "Medic_Training1.aao"
+          },
+          {
+            "operation": "find",
+            "pattern": "../Textures/*.utx",
+            "handle": 23055340,
+            "result": 36872,
+            "error": 0,
+            "matches": 67,
+            "name": "T_AAO_Maps.utx"
+          },
+          {
+            "operation": "find",
+            "pattern": "../Sounds/*.uax",
+            "handle": 23055340,
+            "result": 36873,
+            "error": 0,
+            "matches": 57,
+            "name": "S_AA2_Material.uax"
+          },
+          {
+            "operation": "find",
+            "pattern": "../Music/*.umx",
+            "handle": 23055340,
+            "result": 4294967295,
+            "error": 2,
+            "matches": 0
+          },
+          {
+            "operation": "find",
+            "pattern": "../StaticMeshes/*.usx",
+            "handle": 23055340,
+            "result": 36874,
+            "error": 0,
+            "matches": 60,
+            "name": "M_AA2_Packbot.usx"
+          },
+          {
+            "operation": "find",
+            "pattern": "../Animations/*.ukx",
+            "handle": 23055340,
+            "result": 36875,
+            "error": 0,
+            "matches": 17,
+            "name": "A_AA2_CharactersCiv.ukx"
+          },
+          {
+            "operation": "find",
+            "pattern": "../Saves/*.uvx",
+            "handle": 23055340,
+            "result": 4294967295,
+            "error": 3,
+            "matches": 0
+          },
+          {
+            "operation": "find",
+            "pattern": "../System/*.u",
+            "handle": 23055340,
+            "result": 36876,
+            "error": 0,
+            "matches": 26,
+            "name": "Core.u"
+          },
+          {
+            "operation": "find",
+            "pattern": "../Maps/*.aao",
+            "handle": 23055340,
+            "result": 36877,
+            "error": 0,
+            "matches": 71,
+            "name": "Medic_Training1.aao"
+          },
+          {
+            "operation": "find",
+            "pattern": "../Textures/*.utx",
+            "handle": 23055340,
+            "result": 36878,
+            "error": 0,
+            "matches": 67,
+            "name": "T_AAO_Maps.utx"
+          },
+          {
+            "operation": "find",
+            "pattern": "../Sounds/*.uax",
+            "handle": 23055340,
+            "result": 36879,
+            "error": 0,
+            "matches": 57,
+            "name": "S_AA2_Material.uax"
+          },
+          {
+            "operation": "find",
+            "pattern": "../Music/*.umx",
+            "handle": 23055340,
+            "result": 4294967295,
+            "error": 2,
+            "matches": 0
+          },
+          {
+            "operation": "find",
+            "pattern": "../StaticMeshes/*.usx",
+            "handle": 23055340,
+            "result": 36880,
+            "error": 0,
+            "matches": 60,
+            "name": "M_AA2_Packbot.usx"
+          },
+          {
+            "operation": "find",
+            "pattern": "../Animations/*.ukx",
+            "handle": 23055340,
+            "result": 36881,
+            "error": 0,
+            "matches": 17,
+            "name": "A_AA2_CharactersCiv.ukx"
+          },
+          {
+            "operation": "find",
+            "pattern": "../Saves/*.uvx",
+            "handle": 23055340,
+            "result": 4294967295,
+            "error": 3,
+            "matches": 0
+          },
+          {
+            "operation": "find",
+            "pattern": "../KarmaData\\*.ka",
+            "handle": 141833200,
+            "result": 36882,
+            "error": 0,
+            "matches": 1,
+            "name": "AAKarmaCharacters.ka"
+          },
+          {
+            "operation": "find",
+            "pattern": ".\\LIPSincData\\Controllers\\*.lad",
+            "handle": 54090584,
+            "result": 36883,
+            "error": 0,
+            "matches": 47,
+            "name": "Drill_Sergeant_Moore.lad"
+          }
+        ],
+        "playlistBytesRead": 61,
+        "warningCounts": {
+          "NotInDll": 0
+        },
+        "scope": "Original UGameEngine::Init loads Window and WinDrv, creates WindowsClient, executes UClient::Init and creates DirectInput8W, completes WindowsClient Init and constructs D3D9RenderDevice and stops at the recorded graphics-adapter boundary. No missing module or graphical operation is simulated as successful. Interrupted call is not resumed; each test uses a fresh instance."
+      }
+    },
+    {
+      "label": "tick-wrap",
+      "status": "PARTIAL",
+      "engineInit": {
+        "status": "PARTIAL",
+        "prefixVerification": "PASS",
+        "originalUGameEngineInitEntered": true,
+        "originalUGameEngineInitReturned": false,
+        "baseUEngineInitReturned": true,
+        "baseInitReturns": 1,
+        "cache": {
+          "initialized": true,
+          "bytes": 67108864,
+          "bufferAddress": 69730656,
+          "guestHeapStart": 67108864,
+          "guestHeapLimit": 268435456
+        },
+        "originalFunctionCalls": {
+          "0x10031e0": 25,
+          "0x1003a50": 4,
+          "0x1003cc0": 4,
+          "0x10265d0": 1,
+          "0x1037580": 7710,
+          "0x30e7000": 7730,
+          "0x31162c0": 1,
+          "0x313fe50": 1,
+          "0x3149e00": 5,
+          "0x3152940": 1,
+          "0x31552c0": 2,
+          "0x3168170": 1542,
+          "0x3168a00": 9,
+          "0x3204570": 1542,
+          "0x32649a0": 105,
+          "0x3265560": 598,
+          "0x3266d30": 1139,
+          "0x100112b0": 1,
+          "0x11019f90": 19,
+          "0x1110c7d0": 1
+        },
+        "boundary": "UNTRANSLATED_GUEST_FUNCTION at 0x3160f00",
+        "nextModule": "Direct3D9 interface and browser GPU backend",
+        "viewportCreated": false,
+        "renderDeviceCreated": true,
+        "rendererStarted": false,
+        "bridgeMapLoaded": false,
+        "fpsMeasured": false,
+        "cacheSearches": [
+          {
+            "operation": "find",
+            "pattern": "../System/*.u",
+            "handle": 23055352,
+            "result": 36864,
+            "error": 0,
+            "matches": 26,
+            "name": "Core.u"
+          },
+          {
+            "operation": "find",
+            "pattern": "../Maps/*.aao",
+            "handle": 23055352,
+            "result": 36865,
+            "error": 0,
+            "matches": 71,
+            "name": "Medic_Training1.aao"
+          },
+          {
+            "operation": "find",
+            "pattern": "../Textures/*.utx",
+            "handle": 23055352,
+            "result": 36866,
+            "error": 0,
+            "matches": 67,
+            "name": "T_AAO_Maps.utx"
+          },
+          {
+            "operation": "find",
+            "pattern": "../Sounds/*.uax",
+            "handle": 23055352,
+            "result": 36867,
+            "error": 0,
+            "matches": 57,
+            "name": "S_AA2_Material.uax"
+          },
+          {
+            "operation": "find",
+            "pattern": "../Music/*.umx",
+            "handle": 23055352,
+            "result": 4294967295,
+            "error": 2,
+            "matches": 0
+          },
+          {
+            "operation": "find",
+            "pattern": "../StaticMeshes/*.usx",
+            "handle": 23055352,
+            "result": 36868,
+            "error": 0,
+            "matches": 60,
+            "name": "M_AA2_Packbot.usx"
+          },
+          {
+            "operation": "find",
+            "pattern": "../Animations/*.ukx",
+            "handle": 23055352,
+            "result": 36869,
+            "error": 0,
+            "matches": 17,
+            "name": "A_AA2_CharactersCiv.ukx"
+          },
+          {
+            "operation": "find",
+            "pattern": "../Saves/*.uvx",
+            "handle": 23055352,
+            "result": 4294967295,
+            "error": 3,
+            "matches": 0
+          },
+          {
+            "operation": "find",
+            "pattern": "../Cache\\*.tmp",
+            "handle": 67665984,
+            "result": 4294967295,
+            "error": 2,
+            "matches": 0
+          },
+          {
+            "operation": "find",
+            "pattern": "../Cache\\*.uxx",
+            "handle": 67665984,
+            "result": 4294967295,
+            "error": 2,
+            "matches": 0
+          },
+          {
+            "operation": "find",
+            "pattern": "../System/*.u",
+            "handle": 23055340,
+            "result": 36870,
+            "error": 0,
+            "matches": 26,
+            "name": "Core.u"
+          },
+          {
+            "operation": "find",
+            "pattern": "../Maps/*.aao",
+            "handle": 23055340,
+            "result": 36871,
+            "error": 0,
+            "matches": 71,
+            "name": "Medic_Training1.aao"
+          },
+          {
+            "operation": "find",
+            "pattern": "../Textures/*.utx",
+            "handle": 23055340,
+            "result": 36872,
+            "error": 0,
+            "matches": 67,
+            "name": "T_AAO_Maps.utx"
+          },
+          {
+            "operation": "find",
+            "pattern": "../Sounds/*.uax",
+            "handle": 23055340,
+            "result": 36873,
+            "error": 0,
+            "matches": 57,
+            "name": "S_AA2_Material.uax"
+          },
+          {
+            "operation": "find",
+            "pattern": "../Music/*.umx",
+            "handle": 23055340,
+            "result": 4294967295,
+            "error": 2,
+            "matches": 0
+          },
+          {
+            "operation": "find",
+            "pattern": "../StaticMeshes/*.usx",
+            "handle": 23055340,
+            "result": 36874,
+            "error": 0,
+            "matches": 60,
+            "name": "M_AA2_Packbot.usx"
+          },
+          {
+            "operation": "find",
+            "pattern": "../Animations/*.ukx",
+            "handle": 23055340,
+            "result": 36875,
+            "error": 0,
+            "matches": 17,
+            "name": "A_AA2_CharactersCiv.ukx"
+          },
+          {
+            "operation": "find",
+            "pattern": "../Saves/*.uvx",
+            "handle": 23055340,
+            "result": 4294967295,
+            "error": 3,
+            "matches": 0
+          },
+          {
+            "operation": "find",
+            "pattern": "../System/*.u",
+            "handle": 23055340,
+            "result": 36876,
+            "error": 0,
+            "matches": 26,
+            "name": "Core.u"
+          },
+          {
+            "operation": "find",
+            "pattern": "../Maps/*.aao",
+            "handle": 23055340,
+            "result": 36877,
+            "error": 0,
+            "matches": 71,
+            "name": "Medic_Training1.aao"
+          },
+          {
+            "operation": "find",
+            "pattern": "../Textures/*.utx",
+            "handle": 23055340,
+            "result": 36878,
+            "error": 0,
+            "matches": 67,
+            "name": "T_AAO_Maps.utx"
+          },
+          {
+            "operation": "find",
+            "pattern": "../Sounds/*.uax",
+            "handle": 23055340,
+            "result": 36879,
+            "error": 0,
+            "matches": 57,
+            "name": "S_AA2_Material.uax"
+          },
+          {
+            "operation": "find",
+            "pattern": "../Music/*.umx",
+            "handle": 23055340,
+            "result": 4294967295,
+            "error": 2,
+            "matches": 0
+          },
+          {
+            "operation": "find",
+            "pattern": "../StaticMeshes/*.usx",
+            "handle": 23055340,
+            "result": 36880,
+            "error": 0,
+            "matches": 60,
+            "name": "M_AA2_Packbot.usx"
+          },
+          {
+            "operation": "find",
+            "pattern": "../Animations/*.ukx",
+            "handle": 23055340,
+            "result": 36881,
+            "error": 0,
+            "matches": 17,
+            "name": "A_AA2_CharactersCiv.ukx"
+          },
+          {
+            "operation": "find",
+            "pattern": "../Saves/*.uvx",
+            "handle": 23055340,
+            "result": 4294967295,
+            "error": 3,
+            "matches": 0
+          },
+          {
+            "operation": "find",
+            "pattern": "../KarmaData\\*.ka",
+            "handle": 141833200,
+            "result": 36882,
+            "error": 0,
+            "matches": 1,
+            "name": "AAKarmaCharacters.ka"
+          },
+          {
+            "operation": "find",
+            "pattern": ".\\LIPSincData\\Controllers\\*.lad",
+            "handle": 54090584,
+            "result": 36883,
+            "error": 0,
+            "matches": 47,
+            "name": "Drill_Sergeant_Moore.lad"
+          }
+        ],
+        "playlistBytesRead": 61,
+        "warningCounts": {
+          "NotInDll": 0
+        },
+        "scope": "Original UGameEngine::Init loads Window and WinDrv, creates WindowsClient, executes UClient::Init and creates DirectInput8W, completes WindowsClient Init and constructs D3D9RenderDevice and stops at the recorded graphics-adapter boundary. No missing module or graphical operation is simulated as successful. Interrupted call is not resumed; each test uses a fresh instance."
+      }
+    }
+  ],
+  "scope": "Three-clock Node control-flow checkpoint; no live renderer, gameplay or FPS measurement"
+}

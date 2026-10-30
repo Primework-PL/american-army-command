@@ -44,3 +44,12 @@ The eight original destinations at Engine table 0x3198b4c are now translated, wi
 A local Node run returned from the original UGameEngine::LoadMap for both Entry and Bridge. Bridge returned a nonzero Level pointer (233795776), its outer name resolved to Bridge, and the object matched the original registry. The run then stopped at the unimplemented WinDrv native address 0x1110cd80. It recorded 431 original context saves and one garbage collection return. Evidence: `evidence/bridge-loadmap-return.json`. This is a single control-flow run, not yet a three-clock regression checkpoint and not live rendering, controls, gameplay or FPS evidence.
 
 The next build includes all 36 original Core StaticClass exports, discovered from the original DLL export table, to cover script reflection accessors. Coverage is asserted by the builder.
+
+
+## Localization and viewport checkpoint
+
+Fixed a missing launcher lifecycle step: the harness now mirrors the original GIsStarted=1 write before appInit, checking the loaded original instruction bytes at 0x1090d877 and the linked Core export first. Previously Localize returned the key directly, causing Canvas to try loading TinyFontName. The original 20 System/*.int localization files (190,328 bytes) are staged locally using stage-localization.py; only provenance, never resource contents, is included here.
+
+Fixed, live and tick-wrap Node runs passed the reviewed boundary at 0x3160f00. Each run validates registered Entry and Bridge LoadMap returns. The fixed run records font requests T_AA2_Fonts.Arial10, Arial14, Arial18 and Arial14. All 44 original UViewport exports are translated. Canvas expansion is queued in the builder but not yet fully compiled at this checkpoint. Engine-extra has 10,122 functions and Core paths 1,270. Exception diagnostics now capture the requested object and localization lookups instead of hiding original throws.
+
+PASS describes this bounded control-flow checkpoint only; no live Bridge renderer, controls, gameplay or FPS measurement is verified.
