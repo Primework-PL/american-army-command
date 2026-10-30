@@ -44,5 +44,12 @@
     "base": 290455552,
     "initializersStart": 241664,
     "initializersEnd": 242260
+  },
+  {
+    "name": "AGP_Effects",
+    "base": 297795584,
+    "initializersStart": 16384,
+    "initializersEnd": 16404,
+    "includeExports": true
   }
 ]
