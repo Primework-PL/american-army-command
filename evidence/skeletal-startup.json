@@ -1,0 +1,21 @@
+{
+  "status": "PARTIAL",
+  "test": "Node control-flow fixture; no live GPU",
+  "testExitCode": 1,
+  "verified": [
+    "Original Entry and Bridge LoadMap return registered Level objects",
+    "Startup passes SetMesh, ActualizeAnimLinkups, SetActor, MeshToWorld, GetMesh and GetActor boundaries",
+    "WASM compilation has 28008 dispatch targets"
+  ],
+  "boundary": {
+    "address": "0x3219e50",
+    "symbol": "USkeletalMeshInstance::GetRenderBoundingSphere"
+  },
+  "notVerified": [
+    "Bridge rendering",
+    "Player movement",
+    "120 FPS",
+    "Audio playback",
+    "Online authentication and multiplayer"
+  ]
+}
