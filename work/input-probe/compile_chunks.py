@@ -3,6 +3,9 @@ import re
 from collections import defaultdict
 
 def partition(source):
+    # Lifter banners precede definitions; never attach the next banner to a
+    # previous body or the first banner to every chunk's shared prefix.
+    source=re.sub(r'^/\* ===== sub_[0-9a-f]{8} .*? ===== \*/\n','',source,flags=re.M)
     starts=list(re.finditer(r'^void sub_([0-9a-f]{8})\(CPU \*restrict c\) \{',source,re.M))
     if not starts:
         raise ValueError('No generated function definitions')

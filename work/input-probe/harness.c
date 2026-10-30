@@ -114,3 +114,6 @@ EX("attach_nested") uint32_t attach_nested(uint32_t target,uint32_t base){
 EX("cpu_esp") uint32_t cpu_esp(void){return state.esp;}
 
 EX("cpu_edi") uint32_t cpu_edi(void){return state.edi;}
+
+#include "nested-compare.h"
+EX("compare_nested") uint32_t compare_callback(uint32_t target,uint32_t left,uint32_t right){return compare_nested(&state,target,left,right);}

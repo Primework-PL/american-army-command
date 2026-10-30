@@ -17,10 +17,9 @@ for i,src in enumerate(sources):
  dest=obj/(hashlib.sha256(str(src).encode()).hexdigest()[:12]+'.o');objects.append(str(dest))
  deps=[src,root/'work/nfsu2-web/runtime/cpu.h']
  if src.name=='harness.c':deps+=list(out.rglob('*.inc'))
- else:
-  for include in re.findall(r'^#include "([^"]+)"',src.read_text(),re.M):
-   header=src.parent/include
-   if header.exists():deps.append(header)
+ for include in re.findall(r'^#include "([^"]+)"',src.read_text(),re.M):
+  header=src.parent/include
+  if header.exists():deps.append(header)
  if not dest.exists() or max(p.stat().st_mtime for p in deps)>dest.stat().st_mtime:
   compiled.append(str(src.relative_to(root)))
   subprocess.run([str(clang),'-O2','-fno-delete-null-pointer-checks','-I'+str(root/'work/nfsu2-web/runtime'),'-c',str(src),'-o',str(dest)],check=True)
