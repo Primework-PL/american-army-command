@@ -1,0 +1,9 @@
+# Further Entry deserialization and exported constructor coverage
+
+Default Node fixed/live/tick-wrap checks pass at `UNTRANSLATED_GUEST_FUNCTION at 0x304eed0` (exported TLazyArray<unsigned char> helper, symbol ??_F?$TLazyArray@E@@QAEXXZ). Entry reads increase from 21/7117 bytes to 24/16345 bytes of the 347806-byte original package. This is partial loading, not completed map deserialization or rendering.
+
+All 279 original exported Engine InternalConstructor entry points were added as translation seeds and verified present in generated functions. A build assertion preserves that coverage. This batches real original constructors rather than substituting successful return values. It does not claim every constructor executed in this test. The unchanged Engine translation discovery limit remains 8000 functions; runtime count/time bounds remain unchanged.
+
+Observed additional calls include APlayerStart, AActor and ATrigger constructors, UModel::Serialize and UPolys::Serialize, plus Core calls including UProperty::DestroyValue. Engine-extra has 6762 translated functions and Paths 586. Dispatch coverage verifies 20334 targets. All fourteen game modules and 193 native classes still pass initialization checks. Karma and all 47 LipSinc checks remain passing; all 15 independent adapter suites pass.
+
+Next translate the observed TLazyArray helper at 0x0304eed0 and continue original level loading. Autonomous goal remains active until actual playable original Bridge in a browser; no continue prompt is needed. Latest browser verification is pending. No rendered Bridge, gameplay, multiplayer or FPS claim is made. Reproduction uses saved constructor seeds and existing local engine-extra/build.py, paths/build.py, build-wasm.py and test.mjs with original assets supplied separately. Original game assets and generated binary-derived artifacts remain excluded from GitHub. See [evidence](../evidence/level-geometry-node.json).

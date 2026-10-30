@@ -11,3 +11,5 @@
 Current next startup boundary: `Module not loaded: C:\AA285\System\Editor`. Current Node evidence reports renderer initialization as PARTIAL and gpuDeviceCreated/drawingStarted as false. Final browser verification of this new checkpoint is pending; browser control became unavailable after a cache-refresh fix.
 
 Current autonomous checkpoint: AGP_Characters and AGP_Game initialize; Entry reads 7117 bytes. Next translate Core 0x1007fd0. Continue until playable browser Bridge; no user continue prompt required. See LEVEL-LOADING.md.
+
+Current checkpoint: all 279 exported Engine constructors translated; Entry reads 16345 bytes. Next original TLazyArray helper 0x0304eed0. See LEVEL-GEOMETRY.md. Goal remains playable browser Bridge, not just loading.
