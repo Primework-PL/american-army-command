@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import {createGuestHeap} from './guest-heap.mjs';
+const memory=new Uint8Array(0x400);memory.fill(0xa5,0x140,0x300);
+const h=createGuestHeap({start:0x100,end:0x140,extraRanges:[{start:0x300,end:0x400}],memory:()=>memory});
+const a=h.allocate(48);memory.fill(0x7b,a,a+48);
+const b=h.reallocate(a,96);assert.equal(b,0x300);assert.deepEqual([...memory.slice(b,b+48)],Array(48).fill(0x7b));
+assert.deepEqual([...memory.slice(0x140,0x300)],Array(0x1c0).fill(0xa5));
+h.free(b);assert.deepEqual(h.ranges(),[{address:0x100,size:64},{address:0x300,size:256}]);
+assert.equal(h.stats().freeBytes,320);assert.throws(()=>h.allocate(272),/exhausted/);
+assert.throws(()=>createGuestHeap({start:0x100,end:0x140,extraRanges:[{start:0x130,end:0x200}],memory:()=>memory}),/arenas/);
+console.log('PASS: disjoint heap arenas preserve reserved gap, realloc data, free accounting and reject overlap');

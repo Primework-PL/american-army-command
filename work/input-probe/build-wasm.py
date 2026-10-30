@@ -23,7 +23,7 @@ for i,src in enumerate(sources):
  if not dest.exists() or max(p.stat().st_mtime for p in deps)>dest.stat().st_mtime:
   compiled.append(str(src.relative_to(root)))
   subprocess.run([str(clang),'-O2','-fno-delete-null-pointer-checks','-I'+str(root/'work/nfsu2-web/runtime'),'-c',str(src),'-o',str(dest)],check=True)
-subprocess.run([str(clang),'-nostartfiles',*objects,'-Wl,--no-entry','-Wl,--export-memory','-Wl,--initial-memory=335544320','-o',str(out/'startup.wasm')],check=True)
+subprocess.run([str(clang),'-nostartfiles',*objects,'-Wl,--no-entry','-Wl,--export-memory','-Wl,--initial-memory=603979776','-o',str(out/'startup.wasm')],check=True)
 
 (out/'last-build.json').write_text(json.dumps({'compiled':compiled,'engineChunks':len(chunks),'engineFunctions':len(addresses),'elapsedSeconds':time.monotonic()-started},indent=2)+'\n')
 print('Compiled',len(compiled),'sources; Engine chunks',len(chunks),'functions',len(addresses),flush=True)

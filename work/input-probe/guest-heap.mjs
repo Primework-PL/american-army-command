@@ -1,7 +1,10 @@
 // Bounded 16-byte-aligned guest heap. Released ranges are coalesced and reused.
-export function createGuestHeap({start,end,maxAllocation=0x4000000,memory}) {
+export function createGuestHeap({start,end,maxAllocation=0x4000000,memory,extraRanges=[]}) {
  if(!Number.isSafeInteger(start)||!Number.isSafeInteger(end)||start<0||end<=start||start%16||end%16)throw Error('Invalid guest heap range');
- const allocations=new Map(),blocks=new Map(),freeRanges=[{address:start,size:end-start}];
+ const arenas=[{start,end},...extraRanges.map(r=>({...r}))].sort((a,b)=>a.start-b.start);
+ for(let i=0;i<arenas.length;i++){const r=arenas[i];if(!Number.isSafeInteger(r.start)||!Number.isSafeInteger(r.end)||r.start<0||r.end<=r.start||r.start%16||r.end%16||(i&&arenas[i-1].end>r.start))throw Error('Invalid guest heap arenas');}
+ const capacity=arenas.reduce((n,r)=>n+r.end-r.start,0),backingEnd=Math.max(...arenas.map(r=>r.end));
+ const allocations=new Map(),blocks=new Map(),freeRanges=arenas.map(r=>({address:r.start,size:r.end-r.start}));
  let liveBytes=0,reservedBytes=0,peakReservedBytes=0,reusedAllocations=0,highWater=start;
  const align=n=>Math.ceil(Math.max(n,1)/16)*16;
  const validate=n=>{if(!Number.isSafeInteger(n)||n<0||n>maxAllocation)throw Error('Guest allocation size out of bounds: '+n);};
@@ -13,7 +16,7 @@ export function createGuestHeap({start,end,maxAllocation=0x4000000,memory}) {
  }
  function allocate(n){
   validate(n);const size=align(n),i=freeRanges.findIndex(r=>r.size>=size);
-  if(i<0)throw Error('Guest allocator exhausted '+JSON.stringify({size:n,liveBytes,reservedBytes,freeBytes:end-start-reservedBytes}));
+  if(i<0)throw Error('Guest allocator exhausted '+JSON.stringify({size:n,liveBytes,reservedBytes,freeBytes:capacity-reservedBytes}));
   const range=freeRanges[i],address=range.address;range.address+=size;range.size-=size;if(!range.size)freeRanges.splice(i,1);
   if(address<highWater)reusedAllocations++;highWater=Math.max(highWater,address+size);
   allocations.set(address,n);blocks.set(address,size);liveBytes+=n;reservedBytes+=size;peakReservedBytes=Math.max(peakReservedBytes,reservedBytes);return address;
@@ -31,8 +34,8 @@ export function createGuestHeap({start,end,maxAllocation=0x4000000,memory}) {
   const i=freeRanges.findIndex(r=>r.address===address+size),extra=nextSize-size;
   if(i>=0&&freeRanges[i].size>=extra){const range=freeRanges[i];range.address+=extra;range.size-=extra;if(!range.size)freeRanges.splice(i,1);allocations.set(address,n);blocks.set(address,nextSize);liveBytes+=n-old;reservedBytes+=extra;peakReservedBytes=Math.max(peakReservedBytes,reservedBytes);highWater=Math.max(highWater,address+nextSize);return address;}
   // Validate the backing view before mutating the heap; failure leaves old data live.
-  const bytes=memory();if(!(bytes instanceof Uint8Array)||bytes.length<end)throw Error('Guest heap backing memory out of bounds');
+  const bytes=memory();if(!(bytes instanceof Uint8Array)||bytes.length<backingEnd)throw Error('Guest heap backing memory out of bounds');
   const next=allocate(n);bytes.copyWithin(next,address,address+Math.min(old,n));free(address);return next;
  }
- return {allocate,reallocate,free,allocations,stats:()=>({start,end,liveBytes,reservedBytes,peakReservedBytes,freeBytes:end-start-reservedBytes,freeRanges:freeRanges.length,reusedAllocations,highWater,liveAllocations:allocations.size}),ranges:()=>freeRanges.map(r=>({...r}))};
+ return {allocate,reallocate,free,allocations,stats:()=>({start,end,capacity,arenas:arenas.map(r=>({...r})),liveBytes,reservedBytes,peakReservedBytes,freeBytes:capacity-reservedBytes,freeRanges:freeRanges.length,reusedAllocations,highWater,liveAllocations:allocations.size}),ranges:()=>freeRanges.map(r=>({...r}))};
 }

@@ -90,5 +90,12 @@
     "initializersStart": 16384,
     "initializersEnd": 16404,
     "includeExports": true
+  },
+  {
+    "name": "AGP_Inventory",
+    "base": 304087040,
+    "initializersStart": 16384,
+    "initializersEnd": 16404,
+    "includeExports": true
   }
 ]

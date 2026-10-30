@@ -1,0 +1,1472 @@
+{
+  "entries": 300000001,
+  "samples": [
+    {
+      "entries": 10000000,
+      "address": 16894144,
+      "ecx": 67992736,
+      "edi": 24,
+      "fileReadCount": 21692,
+      "heap": {
+        "start": 67108864,
+        "end": 268435456,
+        "capacity": 469762048,
+        "arenas": [
+          {
+            "start": 67108864,
+            "end": 268435456
+          },
+          {
+            "start": 335544320,
+            "end": 603979776
+          }
+        ],
+        "liveBytes": 71487636,
+        "reservedBytes": 71703280,
+        "peakReservedBytes": 71959584,
+        "freeBytes": 398058768,
+        "freeRanges": 21,
+        "reusedAllocations": 46325,
+        "highWater": 139068528,
+        "liveAllocations": 35427
+      }
+    },
+    {
+      "entries": 20000000,
+      "address": 16904880,
+      "ecx": 142624992,
+      "edi": 142624992,
+      "fileReadCount": 45698,
+      "heap": {
+        "start": 67108864,
+        "end": 268435456,
+        "capacity": 469762048,
+        "arenas": [
+          {
+            "start": 67108864,
+            "end": 268435456
+          },
+          {
+            "start": 335544320,
+            "end": 603979776
+          }
+        ],
+        "liveBytes": 75605061,
+        "reservedBytes": 75948976,
+        "peakReservedBytes": 75948976,
+        "freeBytes": 393813072,
+        "freeRanges": 3,
+        "reusedAllocations": 91026,
+        "highWater": 143057856,
+        "liveAllocations": 60705
+      }
+    },
+    {
+      "entries": 30000000,
+      "address": 16904880,
+      "ecx": 153264880,
+      "edi": 5,
+      "fileReadCount": 56371,
+      "heap": {
+        "start": 67108864,
+        "end": 268435456,
+        "capacity": 469762048,
+        "arenas": [
+          {
+            "start": 67108864,
+            "end": 268435456
+          },
+          {
+            "start": 335544320,
+            "end": 603979776
+          }
+        ],
+        "liveBytes": 87893593,
+        "reservedBytes": 88442128,
+        "peakReservedBytes": 88442128,
+        "freeBytes": 381319920,
+        "freeRanges": 2,
+        "reusedAllocations": 95212,
+        "highWater": 155550992,
+        "liveAllocations": 121168
+      }
+    },
+    {
+      "entries": 40000000,
+      "address": 16926800,
+      "ecx": 69395260,
+      "edi": 23047316,
+      "fileReadCount": 64161,
+      "heap": {
+        "start": 67108864,
+        "end": 268435456,
+        "capacity": 469762048,
+        "arenas": [
+          {
+            "start": 67108864,
+            "end": 268435456
+          },
+          {
+            "start": 335544320,
+            "end": 603979776
+          }
+        ],
+        "liveBytes": 97875837,
+        "reservedBytes": 98596336,
+        "peakReservedBytes": 98596432,
+        "freeBytes": 371165712,
+        "freeRanges": 3,
+        "reusedAllocations": 111614,
+        "highWater": 165705312,
+        "liveAllocations": 162868
+      }
+    },
+    {
+      "entries": 50000000,
+      "address": 16927968,
+      "ecx": 23041908,
+      "edi": 23042580,
+      "fileReadCount": 66205,
+      "heap": {
+        "start": 67108864,
+        "end": 268435456,
+        "capacity": 469762048,
+        "arenas": [
+          {
+            "start": 67108864,
+            "end": 268435456
+          },
+          {
+            "start": 335544320,
+            "end": 603979776
+          }
+        ],
+        "liveBytes": 99439591,
+        "reservedBytes": 100266912,
+        "peakReservedBytes": 100267072,
+        "freeBytes": 369495136,
+        "freeRanges": 3,
+        "reusedAllocations": 159069,
+        "highWater": 167375952,
+        "liveAllocations": 178244
+      }
+    },
+    {
+      "entries": 60000000,
+      "address": 17055200,
+      "ecx": 23052380,
+      "edi": 164730800,
+      "fileReadCount": 77637,
+      "heap": {
+        "start": 67108864,
+        "end": 268435456,
+        "capacity": 469762048,
+        "arenas": [
+          {
+            "start": 67108864,
+            "end": 268435456
+          },
+          {
+            "start": 335544320,
+            "end": 603979776
+          }
+        ],
+        "liveBytes": 102452815,
+        "reservedBytes": 103396560,
+        "peakReservedBytes": 103400192,
+        "freeBytes": 366365488,
+        "freeRanges": 15,
+        "reusedAllocations": 208885,
+        "highWater": 170517072,
+        "liveAllocations": 195631
+      }
+    },
+    {
+      "entries": 70000000,
+      "address": 16927840,
+      "ecx": 174963817,
+      "edi": 174960208,
+      "fileReadCount": 112616,
+      "heap": {
+        "start": 67108864,
+        "end": 268435456,
+        "capacity": 469762048,
+        "arenas": [
+          {
+            "start": 67108864,
+            "end": 268435456
+          },
+          {
+            "start": 335544320,
+            "end": 603979776
+          }
+        ],
+        "liveBytes": 106835378,
+        "reservedBytes": 107862608,
+        "peakReservedBytes": 107862608,
+        "freeBytes": 361899440,
+        "freeRanges": 5,
+        "reusedAllocations": 220158,
+        "highWater": 174971536,
+        "liveAllocations": 209385
+      }
+    },
+    {
+      "entries": 80000000,
+      "address": 16894144,
+      "ecx": 166602512,
+      "edi": 809,
+      "fileReadCount": 133045,
+      "heap": {
+        "start": 67108864,
+        "end": 268435456,
+        "capacity": 469762048,
+        "arenas": [
+          {
+            "start": 67108864,
+            "end": 268435456
+          },
+          {
+            "start": 335544320,
+            "end": 603979776
+          }
+        ],
+        "liveBytes": 113580992,
+        "reservedBytes": 114659760,
+        "peakReservedBytes": 114659760,
+        "freeBytes": 355102288,
+        "freeRanges": 7,
+        "reusedAllocations": 228039,
+        "highWater": 181771712,
+        "liveAllocations": 217996
+      }
+    },
+    {
+      "entries": 90000000,
+      "address": 17028288,
+      "ecx": 167351672,
+      "edi": 16927904,
+      "fileReadCount": 144816,
+      "heap": {
+        "start": 67108864,
+        "end": 268435456,
+        "capacity": 469762048,
+        "arenas": [
+          {
+            "start": 67108864,
+            "end": 268435456
+          },
+          {
+            "start": 335544320,
+            "end": 603979776
+          }
+        ],
+        "liveBytes": 116969152,
+        "reservedBytes": 118076688,
+        "peakReservedBytes": 118076688,
+        "freeBytes": 351685360,
+        "freeRanges": 31,
+        "reusedAllocations": 233831,
+        "highWater": 185186064,
+        "liveAllocations": 224004
+      }
+    },
+    {
+      "entries": 100000000,
+      "address": 16894144,
+      "ecx": 166602512,
+      "edi": 4063,
+      "fileReadCount": 148109,
+      "heap": {
+        "start": 67108864,
+        "end": 268435456,
+        "capacity": 469762048,
+        "arenas": [
+          {
+            "start": 67108864,
+            "end": 268435456
+          },
+          {
+            "start": 335544320,
+            "end": 603979776
+          }
+        ],
+        "liveBytes": 125508008,
+        "reservedBytes": 126619680,
+        "peakReservedBytes": 126619680,
+        "freeBytes": 343142368,
+        "freeRanges": 34,
+        "reusedAllocations": 234068,
+        "highWater": 193734752,
+        "liveAllocations": 224764
+      }
+    },
+    {
+      "entries": 110000000,
+      "address": 16894144,
+      "ecx": 166825536,
+      "edi": 3771,
+      "fileReadCount": 152683,
+      "heap": {
+        "start": 67108864,
+        "end": 268435456,
+        "capacity": 469762048,
+        "arenas": [
+          {
+            "start": 67108864,
+            "end": 268435456
+          },
+          {
+            "start": 335544320,
+            "end": 603979776
+          }
+        ],
+        "liveBytes": 134911587,
+        "reservedBytes": 136028560,
+        "peakReservedBytes": 136028560,
+        "freeBytes": 333733488,
+        "freeRanges": 30,
+        "reusedAllocations": 234594,
+        "highWater": 203138512,
+        "liveAllocations": 225788
+      }
+    },
+    {
+      "entries": 120000000,
+      "address": 16894144,
+      "ecx": 166602512,
+      "edi": 2041,
+      "fileReadCount": 157702,
+      "heap": {
+        "start": 67108864,
+        "end": 268435456,
+        "capacity": 469762048,
+        "arenas": [
+          {
+            "start": 67108864,
+            "end": 268435456
+          },
+          {
+            "start": 335544320,
+            "end": 603979776
+          }
+        ],
+        "liveBytes": 143707188,
+        "reservedBytes": 144840400,
+        "peakReservedBytes": 144840400,
+        "freeBytes": 324921648,
+        "freeRanges": 5,
+        "reusedAllocations": 236396,
+        "highWater": 211949616,
+        "liveAllocations": 228257
+      }
+    },
+    {
+      "entries": 130000000,
+      "address": 16894144,
+      "ecx": 166764320,
+      "edi": 1226,
+      "fileReadCount": 168400,
+      "heap": {
+        "start": 67108864,
+        "end": 268435456,
+        "capacity": 469762048,
+        "arenas": [
+          {
+            "start": 67108864,
+            "end": 268435456
+          },
+          {
+            "start": 335544320,
+            "end": 603979776
+          }
+        ],
+        "liveBytes": 152214426,
+        "reservedBytes": 153374944,
+        "peakReservedBytes": 153374944,
+        "freeBytes": 316387104,
+        "freeRanges": 18,
+        "reusedAllocations": 238577,
+        "highWater": 220484320,
+        "liveAllocations": 232531
+      }
+    },
+    {
+      "entries": 140000000,
+      "address": 16927840,
+      "ecx": 23052720,
+      "edi": 16927840,
+      "fileReadCount": 171246,
+      "heap": {
+        "start": 67108864,
+        "end": 268435456,
+        "capacity": 469762048,
+        "arenas": [
+          {
+            "start": 67108864,
+            "end": 268435456
+          },
+          {
+            "start": 335544320,
+            "end": 603979776
+          }
+        ],
+        "liveBytes": 161876786,
+        "reservedBytes": 163038832,
+        "peakReservedBytes": 163038832,
+        "freeBytes": 306723216,
+        "freeRanges": 3,
+        "reusedAllocations": 238842,
+        "highWater": 230147712,
+        "liveAllocations": 232812
+      }
+    },
+    {
+      "entries": 150000000,
+      "address": 16789312,
+      "ecx": 23051125,
+      "edi": 1763,
+      "fileReadCount": 173399,
+      "heap": {
+        "start": 67108864,
+        "end": 268435456,
+        "capacity": 469762048,
+        "arenas": [
+          {
+            "start": 67108864,
+            "end": 268435456
+          },
+          {
+            "start": 335544320,
+            "end": 603979776
+          }
+        ],
+        "liveBytes": 169131868,
+        "reservedBytes": 170381808,
+        "peakReservedBytes": 170381808,
+        "freeBytes": 299380240,
+        "freeRanges": 2,
+        "reusedAllocations": 351341,
+        "highWater": 237490672,
+        "liveAllocations": 248759
+      }
+    },
+    {
+      "entries": 160000000,
+      "address": 16789312,
+      "ecx": 240513204,
+      "edi": 2223,
+      "fileReadCount": 175891,
+      "heap": {
+        "start": 67108864,
+        "end": 268435456,
+        "capacity": 469762048,
+        "arenas": [
+          {
+            "start": 67108864,
+            "end": 268435456
+          },
+          {
+            "start": 335544320,
+            "end": 603979776
+          }
+        ],
+        "liveBytes": 173528590,
+        "reservedBytes": 174794944,
+        "peakReservedBytes": 174794944,
+        "freeBytes": 294967104,
+        "freeRanges": 10,
+        "reusedAllocations": 353058,
+        "highWater": 241907040,
+        "liveAllocations": 252542
+      }
+    },
+    {
+      "entries": 170000000,
+      "address": 16894144,
+      "ecx": 231304336,
+      "edi": 1338,
+      "fileReadCount": 177942,
+      "heap": {
+        "start": 67108864,
+        "end": 268435456,
+        "capacity": 469762048,
+        "arenas": [
+          {
+            "start": 67108864,
+            "end": 268435456
+          },
+          {
+            "start": 335544320,
+            "end": 603979776
+          }
+        ],
+        "liveBytes": 175245581,
+        "reservedBytes": 176521120,
+        "peakReservedBytes": 176521120,
+        "freeBytes": 293240928,
+        "freeRanges": 79,
+        "reusedAllocations": 355581,
+        "highWater": 243633024,
+        "liveAllocations": 255102
+      }
+    },
+    {
+      "entries": 180000000,
+      "address": 16789312,
+      "ecx": 23051160,
+      "edi": 39,
+      "fileReadCount": 179022,
+      "heap": {
+        "start": 67108864,
+        "end": 268435456,
+        "capacity": 469762048,
+        "arenas": [
+          {
+            "start": 67108864,
+            "end": 268435456
+          },
+          {
+            "start": 335544320,
+            "end": 603979776
+          }
+        ],
+        "liveBytes": 178045885,
+        "reservedBytes": 179330000,
+        "peakReservedBytes": 179330144,
+        "freeBytes": 290432048,
+        "freeRanges": 4,
+        "reusedAllocations": 355921,
+        "highWater": 246439024,
+        "liveAllocations": 256526
+      }
+    },
+    {
+      "entries": 190000000,
+      "address": 16894144,
+      "ecx": 169460192,
+      "edi": 1715,
+      "fileReadCount": 179947,
+      "heap": {
+        "start": 67108864,
+        "end": 268435456,
+        "capacity": 469762048,
+        "arenas": [
+          {
+            "start": 67108864,
+            "end": 268435456
+          },
+          {
+            "start": 335544320,
+            "end": 603979776
+          }
+        ],
+        "liveBytes": 180777523,
+        "reservedBytes": 182063984,
+        "peakReservedBytes": 182063984,
+        "freeBytes": 287698064,
+        "freeRanges": 5,
+        "reusedAllocations": 355995,
+        "highWater": 249172912,
+        "liveAllocations": 256963
+      }
+    },
+    {
+      "entries": 200000000,
+      "address": 16894144,
+      "ecx": 231304336,
+      "edi": 75,
+      "fileReadCount": 182942,
+      "heap": {
+        "start": 67108864,
+        "end": 268435456,
+        "capacity": 469762048,
+        "arenas": [
+          {
+            "start": 67108864,
+            "end": 268435456
+          },
+          {
+            "start": 335544320,
+            "end": 603979776
+          }
+        ],
+        "liveBytes": 184144976,
+        "reservedBytes": 185441920,
+        "peakReservedBytes": 185441920,
+        "freeBytes": 284320128,
+        "freeRanges": 24,
+        "reusedAllocations": 356423,
+        "highWater": 252551360,
+        "liveAllocations": 259380
+      }
+    },
+    {
+      "entries": 210000000,
+      "address": 16894144,
+      "ecx": 169311616,
+      "edi": 16928064,
+      "fileReadCount": 184665,
+      "heap": {
+        "start": 67108864,
+        "end": 268435456,
+        "capacity": 469762048,
+        "arenas": [
+          {
+            "start": 67108864,
+            "end": 268435456
+          },
+          {
+            "start": 335544320,
+            "end": 603979776
+          }
+        ],
+        "liveBytes": 187770066,
+        "reservedBytes": 189156800,
+        "peakReservedBytes": 189156800,
+        "freeBytes": 280605248,
+        "freeRanges": 2,
+        "reusedAllocations": 356995,
+        "highWater": 256265664,
+        "liveAllocations": 277276
+      }
+    },
+    {
+      "entries": 220000000,
+      "address": 16789312,
+      "ecx": 259687484,
+      "edi": 1200,
+      "fileReadCount": 185415,
+      "heap": {
+        "start": 67108864,
+        "end": 268435456,
+        "capacity": 469762048,
+        "arenas": [
+          {
+            "start": 67108864,
+            "end": 268435456
+          },
+          {
+            "start": 335544320,
+            "end": 603979776
+          }
+        ],
+        "liveBytes": 191082530,
+        "reservedBytes": 192578688,
+        "peakReservedBytes": 192578688,
+        "freeBytes": 277183360,
+        "freeRanges": 2,
+        "reusedAllocations": 356995,
+        "highWater": 259687552,
+        "liveAllocations": 299765
+      }
+    },
+    {
+      "entries": 230000000,
+      "address": 16894144,
+      "ecx": 169311616,
+      "edi": 169315808,
+      "fileReadCount": 186165,
+      "heap": {
+        "start": 67108864,
+        "end": 268435456,
+        "capacity": 469762048,
+        "arenas": [
+          {
+            "start": 67108864,
+            "end": 268435456
+          },
+          {
+            "start": 335544320,
+            "end": 603979776
+          }
+        ],
+        "liveBytes": 194454890,
+        "reservedBytes": 196062080,
+        "peakReservedBytes": 196062080,
+        "freeBytes": 273699968,
+        "freeRanges": 2,
+        "reusedAllocations": 356995,
+        "highWater": 263170944,
+        "liveAllocations": 322259
+      }
+    },
+    {
+      "entries": 240000000,
+      "address": 16894144,
+      "ecx": 169311616,
+      "edi": 16928064,
+      "fileReadCount": 186935,
+      "heap": {
+        "start": 67108864,
+        "end": 268435456,
+        "capacity": 469762048,
+        "arenas": [
+          {
+            "start": 67108864,
+            "end": 268435456
+          },
+          {
+            "start": 335544320,
+            "end": 603979776
+          }
+        ],
+        "liveBytes": 197669154,
+        "reservedBytes": 199304304,
+        "peakReservedBytes": 199304304,
+        "freeBytes": 270457744,
+        "freeRanges": 2,
+        "reusedAllocations": 356995,
+        "highWater": 266413168,
+        "liveAllocations": 327927
+      }
+    },
+    {
+      "entries": 250000000,
+      "address": 16894144,
+      "ecx": 169311616,
+      "edi": 16928064,
+      "fileReadCount": 187690,
+      "heap": {
+        "start": 67108864,
+        "end": 268435456,
+        "capacity": 469762048,
+        "arenas": [
+          {
+            "start": 67108864,
+            "end": 268435456
+          },
+          {
+            "start": 335544320,
+            "end": 603979776
+          }
+        ],
+        "liveBytes": 200962202,
+        "reservedBytes": 202688176,
+        "peakReservedBytes": 202688176,
+        "freeBytes": 267073872,
+        "freeRanges": 1,
+        "reusedAllocations": 357001,
+        "highWater": 336905904,
+        "liveAllocations": 346815
+      }
+    },
+    {
+      "entries": 260000000,
+      "address": 17028288,
+      "ecx": 169310488,
+      "edi": 16928064,
+      "fileReadCount": 188448,
+      "heap": {
+        "start": 67108864,
+        "end": 268435456,
+        "capacity": 469762048,
+        "arenas": [
+          {
+            "start": 67108864,
+            "end": 268435456
+          },
+          {
+            "start": 335544320,
+            "end": 603979776
+          }
+        ],
+        "liveBytes": 204236526,
+        "reservedBytes": 206036944,
+        "peakReservedBytes": 206036944,
+        "freeBytes": 263725104,
+        "freeRanges": 1,
+        "reusedAllocations": 357001,
+        "highWater": 340254672,
+        "liveAllocations": 362554
+      }
+    },
+    {
+      "entries": 270000000,
+      "address": 16894144,
+      "ecx": 169311616,
+      "edi": 1140,
+      "fileReadCount": 189203,
+      "heap": {
+        "start": 67108864,
+        "end": 268435456,
+        "capacity": 469762048,
+        "arenas": [
+          {
+            "start": 67108864,
+            "end": 268435456
+          },
+          {
+            "start": 335544320,
+            "end": 603979776
+          }
+        ],
+        "liveBytes": 207533734,
+        "reservedBytes": 209420384,
+        "peakReservedBytes": 209420384,
+        "freeBytes": 260341664,
+        "freeRanges": 1,
+        "reusedAllocations": 357001,
+        "highWater": 343638112,
+        "liveAllocations": 381344
+      }
+    },
+    {
+      "entries": 280000000,
+      "address": 17028288,
+      "ecx": 169310488,
+      "edi": 16928064,
+      "fileReadCount": 189957,
+      "heap": {
+        "start": 67108864,
+        "end": 268435456,
+        "capacity": 469762048,
+        "arenas": [
+          {
+            "start": 67108864,
+            "end": 268435456
+          },
+          {
+            "start": 335544320,
+            "end": 603979776
+          }
+        ],
+        "liveBytes": 210826426,
+        "reservedBytes": 212805136,
+        "peakReservedBytes": 212805136,
+        "freeBytes": 256956912,
+        "freeRanges": 1,
+        "reusedAllocations": 357001,
+        "highWater": 347022864,
+        "liveAllocations": 400792
+      }
+    },
+    {
+      "entries": 290000000,
+      "address": 16894144,
+      "ecx": 169311616,
+      "edi": 357,
+      "fileReadCount": 190723,
+      "heap": {
+        "start": 67108864,
+        "end": 268435456,
+        "capacity": 469762048,
+        "arenas": [
+          {
+            "start": 67108864,
+            "end": 268435456
+          },
+          {
+            "start": 335544320,
+            "end": 603979776
+          }
+        ],
+        "liveBytes": 214061150,
+        "reservedBytes": 216083600,
+        "peakReservedBytes": 216083600,
+        "freeBytes": 253678448,
+        "freeRanges": 1,
+        "reusedAllocations": 357001,
+        "highWater": 350301328,
+        "liveAllocations": 409648
+      }
+    },
+    {
+      "entries": 300000000,
+      "address": 16894144,
+      "ecx": 169311616,
+      "edi": 169315808,
+      "fileReadCount": 191475,
+      "heap": {
+        "start": 67108864,
+        "end": 268435456,
+        "capacity": 469762048,
+        "arenas": [
+          {
+            "start": 67108864,
+            "end": 268435456
+          },
+          {
+            "start": 335544320,
+            "end": 603979776
+          }
+        ],
+        "liveBytes": 217369050,
+        "reservedBytes": 219488864,
+        "peakReservedBytes": 219488864,
+        "freeBytes": 250273184,
+        "freeRanges": 1,
+        "reusedAllocations": 357001,
+        "highWater": 353706592,
+        "liveAllocations": 430694
+      }
+    }
+  ],
+  "heap": {
+    "start": 67108864,
+    "end": 268435456,
+    "capacity": 469762048,
+    "arenas": [
+      {
+        "start": 67108864,
+        "end": 268435456
+      },
+      {
+        "start": 335544320,
+        "end": 603979776
+      }
+    ],
+    "liveBytes": 217369050,
+    "reservedBytes": 219488864,
+    "peakReservedBytes": 219488864,
+    "freeBytes": 250273184,
+    "freeRanges": 1,
+    "reusedAllocations": 357001,
+    "highWater": 353706592,
+    "liveAllocations": 430694
+  },
+  "cpu": {
+    "ecx": 169311616,
+    "eax": 2395,
+    "esp": 23051212,
+    "stack": [
+      16896890,
+      16928064,
+      169310488,
+      169310488,
+      1,
+      23051212,
+      4,
+      23051216,
+      23051296,
+      17258488,
+      0,
+      23051308
+    ]
+  },
+  "deadlineExceeded": false,
+  "lastEntries": [
+    "0x101c8c0",
+    "0x1002f40",
+    "0x1024d40",
+    "0x103d4c0",
+    "0x101d2b0",
+    "0x101c8c0",
+    "0x101c8c0",
+    "0x101c8c0",
+    "0x101c8c0",
+    "0x101c8c0",
+    "0x101c8c0",
+    "0x101c8c0",
+    "0x101c8c0",
+    "0x1002f40",
+    "0x1024d40",
+    "0x103d4c0",
+    "0x101d2b0",
+    "0x101c8c0",
+    "0x101c8c0",
+    "0x101c8c0",
+    "0x101c8c0",
+    "0x101c8c0",
+    "0x101c8c0",
+    "0x101c8c0",
+    "0x101c8c0",
+    "0x1002f40",
+    "0x1024d40",
+    "0x103d4c0",
+    "0x101d2b0",
+    "0x101c8c0",
+    "0x101c8c0",
+    "0x101c8c0"
+  ],
+  "openFiles": [
+    {
+      "file": "System/Engine.u",
+      "position": 2468882
+    },
+    {
+      "file": "System/Core.u",
+      "position": 63641
+    },
+    {
+      "file": "System/Packages.md5",
+      "position": 68
+    },
+    {
+      "file": "Maps/Entry.aao",
+      "position": 347806
+    },
+    {
+      "file": "System/AGP_Gameplay.u",
+      "position": 575315
+    },
+    {
+      "file": "System/AGP.u",
+      "position": 2764578
+    },
+    {
+      "file": "System/AGP_UI.u",
+      "position": 312501
+    },
+    {
+      "file": "System/IpDrv.u",
+      "position": 125422
+    },
+    {
+      "file": "Textures/T_AA2_UI.utx",
+      "position": 22681826
+    },
+    {
+      "file": "Sounds/S_AA2_PlayerCommo.uax",
+      "position": 8355120
+    },
+    {
+      "file": "System/DBAuth.u",
+      "position": 88413
+    },
+    {
+      "file": "Sounds/S_AAO_NPC.uax",
+      "position": 61250074
+    },
+    {
+      "file": "Sounds/S_AAO_NPCCiv.uax",
+      "position": 6779510
+    },
+    {
+      "file": "Sounds/S_AA2_AircraftRadio.uax",
+      "position": 12399039
+    },
+    {
+      "file": "System/AGP_Effects.u",
+      "position": 207785
+    },
+    {
+      "file": "Textures/T_AA2_FX.utx",
+      "position": 107051492
+    },
+    {
+      "file": "StaticMeshes/M_AA2_FX.usx",
+      "position": 909608
+    },
+    {
+      "file": "Textures/T_AA2_Skins.utx",
+      "position": 51039145
+    },
+    {
+      "file": "Textures/T_AA2_Equipment.utx",
+      "position": 39088735
+    },
+    {
+      "file": "Textures/T_AA2_Metal.utx",
+      "position": 12367287
+    },
+    {
+      "file": "Textures/T_AA2_Liquids.utx",
+      "position": 16002944
+    },
+    {
+      "file": "Textures/T_AA2_Vehicles.utx",
+      "position": 61353022
+    },
+    {
+      "file": "Textures/T_AA2_Foliage.utx",
+      "position": 30756910
+    },
+    {
+      "file": "Textures/T_AAO_FX.utx",
+      "position": 22360819
+    },
+    {
+      "file": "Textures/T_AA2_Windows.utx",
+      "position": 11782202
+    },
+    {
+      "file": "Sounds/S_AA2_WeaponFX.uax",
+      "position": 2904500
+    },
+    {
+      "file": "Sounds/S_AA2_Foley.uax",
+      "position": 15889102
+    },
+    {
+      "file": "Sounds/S_AA2_Explosions.uax",
+      "position": 7579986
+    },
+    {
+      "file": "StaticMeshes/M_AA2_Weapons.usx",
+      "position": 12857242
+    },
+    {
+      "file": "Textures/T_AA2_Weapons.utx",
+      "position": 373025
+    },
+    {
+      "file": "Textures/T_AA2_Editor.utx",
+      "position": 1555926
+    },
+    {
+      "file": "Sounds/S_AA2_SpotterCalls.uax",
+      "position": 3255185
+    },
+    {
+      "file": "Sounds/S_AA2_WeaponsUS.uax",
+      "position": 17940316
+    },
+    {
+      "file": "Textures/T_AAO_Characters.utx",
+      "position": 46884651
+    },
+    {
+      "file": "Sounds/S_AA2_Human.uax",
+      "position": 1317761
+    },
+    {
+      "file": "Textures/T_AA2_Characters.utx",
+      "position": 129224980
+    },
+    {
+      "file": "System/GamePlay.u",
+      "position": 155791
+    },
+    {
+      "file": "StaticMeshes/M_AAO_AttachmentsNPC.usx",
+      "position": 879241
+    },
+    {
+      "file": "Textures/T_AA2_Attachments.utx",
+      "position": 7488730
+    },
+    {
+      "file": "Textures/T_AAO_Attachments.utx",
+      "position": 2830640
+    },
+    {
+      "file": "System/XInterface.u",
+      "position": 935519
+    },
+    {
+      "file": "Textures/InterfaceContent.utx",
+      "position": 162859
+    },
+    {
+      "file": "System/Fire.u",
+      "position": 9934
+    },
+    {
+      "file": "Sounds/S_AAO_Lvl_MedicTraining.uax",
+      "position": 63859685
+    },
+    {
+      "file": "Textures/T_AAO_UI.utx",
+      "position": 19258884
+    },
+    {
+      "file": "Sounds/S_AA2_Airborne.uax",
+      "position": 4161903
+    },
+    {
+      "file": "StaticMeshes/M_AAO_Weapons.usx",
+      "position": 1865458
+    },
+    {
+      "file": "Textures/T_AAO_Weapons.utx",
+      "position": 3358969
+    },
+    {
+      "file": "Textures/T_AAO_Skins.utx",
+      "position": 5885683
+    },
+    {
+      "file": "Textures/T_AAO_Vehicles.utx",
+      "position": 37927339
+    },
+    {
+      "file": "System/Editor.u",
+      "position": 434073
+    },
+    {
+      "file": "Sounds/S_AA2_Objective.uax",
+      "position": 2711665
+    },
+    {
+      "file": "Sounds/S_AAO_Lvl_MedicField.uax",
+      "position": 2788080
+    },
+    {
+      "file": "StaticMeshes/M_AAO_Attachments.usx",
+      "position": 866485
+    },
+    {
+      "file": "Sounds/S_AA2_ESSAudio.uax",
+      "position": 5954941
+    },
+    {
+      "file": "Textures/T_AA2_Misc.utx",
+      "position": 3314114
+    },
+    {
+      "file": "Sounds/S_AAO_Armory.uax",
+      "position": 8944019
+    },
+    {
+      "file": "Textures/T_AA2_SpotterTools.utx",
+      "position": 132148
+    },
+    {
+      "file": "StaticMeshes/M_AA2_Character.usx",
+      "position": 2753898
+    },
+    {
+      "file": "Animations/A_AA2_ModsUS.ukx",
+      "position": 2046087
+    },
+    {
+      "file": "StaticMeshes/M_AA2_NPCDebugTools.usx",
+      "position": 6909
+    },
+    {
+      "file": "StaticMeshes/M_AAO_Vehicles.usx",
+      "position": 18497193
+    },
+    {
+      "file": "Textures/T_AA2_Doors.utx",
+      "position": 8837448
+    },
+    {
+      "file": "Textures/T_AAO_Equipment.utx",
+      "position": 5653318
+    },
+    {
+      "file": "Textures/T_AA2_UAVS.utx",
+      "position": 2972362
+    },
+    {
+      "file": "StaticMeshes/M_AA2_Attachments.usx",
+      "position": 3078363
+    },
+    {
+      "file": "Textures/T_AA2_ES2.utx",
+      "position": 15618167
+    },
+    {
+      "file": "StaticMeshes/M_AA2_ES2.usx",
+      "position": 23103124
+    },
+    {
+      "file": "Textures/T_AA2_Concrete.utx",
+      "position": 38414078
+    },
+    {
+      "file": "Textures/T_AA2_Wood.utx",
+      "position": 15291403
+    },
+    {
+      "file": "Textures/T_AAO_Misc.utx",
+      "position": 3570769
+    },
+    {
+      "file": "Textures/T_AA2_Brick.utx",
+      "position": 15760274
+    },
+    {
+      "file": "Textures/T_AA2_Fonts.utx",
+      "position": 7315155
+    },
+    {
+      "file": "StaticMeshes/M_AA2_Equipment.usx",
+      "position": 24696785
+    },
+    {
+      "file": "Textures/T_AA2_Fabric.utx",
+      "position": 3020630
+    },
+    {
+      "file": "Textures/T_AA2_Lights.utx",
+      "position": 1773381
+    },
+    {
+      "file": "Textures/T_AAO_SAI.utx",
+      "position": 3942040
+    },
+    {
+      "file": "System/AGP_Characters.u",
+      "position": 196580
+    },
+    {
+      "file": "Animations/A_AA2_CharactersUS.ukx",
+      "position": 10861299
+    },
+    {
+      "file": "Animations/A_AA2_AnimationsMil.ukx",
+      "position": 30184172
+    },
+    {
+      "file": "Animations/A_BCT_Characters.ukx",
+      "position": 24349473
+    },
+    {
+      "file": "Textures/T_AAO_MedicTraining.utx",
+      "position": 1504873
+    },
+    {
+      "file": "Animations/A_AA2_AnimationsCiv.ukx",
+      "position": 16208549
+    },
+    {
+      "file": "Sounds/S_AA2_Amb_Misc.uax",
+      "position": 58418058
+    },
+    {
+      "file": "Animations/A_AA2_CharactersCiv.ukx",
+      "position": 16034782
+    },
+    {
+      "file": "Animations/A_AA2_CharactersOpfor.ukx",
+      "position": 4939402
+    },
+    {
+      "file": "System/AGP_Game.u",
+      "position": 83688
+    },
+    {
+      "file": "Sounds/S_AA2_Amb_Aircraft.uax",
+      "position": 22898490
+    },
+    {
+      "file": "Animations/A_AA2_Objects.ukx",
+      "position": 4433882
+    },
+    {
+      "file": "StaticMeshes/M_AA2_Lights.usx",
+      "position": 2678070
+    },
+    {
+      "file": "Textures/T_AA2_Signs.utx",
+      "position": 10691075
+    },
+    {
+      "file": "StaticMeshes/M_AA2_Vehicles.usx",
+      "position": 91351481
+    },
+    {
+      "file": "Animations/A_AA2_Weapons3P.ukx",
+      "position": 3615356
+    },
+    {
+      "file": "Maps/Bridge.aao",
+      "position": 8194731
+    },
+    {
+      "file": "Textures/T_AA2_Stone.utx",
+      "position": 9121079
+    },
+    {
+      "file": "StaticMeshes/M_AA2_Foliage.usx",
+      "position": 6800995
+    },
+    {
+      "file": "StaticMeshes/M_AA2_Bridge.usx",
+      "position": 1745088
+    },
+    {
+      "file": "Textures/T_AA2_Terrain.utx",
+      "position": 31114237
+    },
+    {
+      "file": "System/AGP_Inventory.u",
+      "position": 1012650
+    },
+    {
+      "file": "Sounds/S_AA2_WeaponsOPFOR.uax",
+      "position": 6878829
+    },
+    {
+      "file": "Animations/A_AA2_WeaponsUS.ukx",
+      "position": 28499939
+    },
+    {
+      "file": "Animations/A_AA2_ModsOpfor.ukx",
+      "position": 842874
+    },
+    {
+      "file": "Animations/A_AA2_WeaponsOpfor.ukx",
+      "position": 12031975
+    },
+    {
+      "file": "StaticMeshes/M_AAO_Equipment.usx",
+      "position": 3782939
+    },
+    {
+      "file": "Textures/T_AAO_Signs.utx",
+      "position": 15579266
+    },
+    {
+      "file": "Textures/T_AAO_Architectural.utx",
+      "position": 2517463
+    },
+    {
+      "file": "Textures/T_AAO_Wood.utx",
+      "position": 614976
+    },
+    {
+      "file": "Textures/T_AAO_Movies.utx",
+      "position": 12063111
+    },
+    {
+      "file": "Textures/T_AAO_Metal.utx",
+      "position": 842822
+    },
+    {
+      "file": "Textures/T_AAO_NPC_Skins.utx",
+      "position": 9576520
+    },
+    {
+      "file": "Textures/T_AA2_Sky.utx",
+      "position": 35701575
+    },
+    {
+      "file": "StaticMeshes/M_AA2_Architectural.usx",
+      "position": 48940413
+    },
+    {
+      "file": "Textures/T_AA2_Tile.utx",
+      "position": 8897115
+    },
+    {
+      "file": "StaticMeshes/M_AA2_Furniture.usx",
+      "position": 7026803
+    },
+    {
+      "file": "StaticMeshes/M_AA2_Pipeline.usx",
+      "position": 4469814
+    },
+    {
+      "file": "StaticMeshes/M_AA2_Doors.usx",
+      "position": 1998365
+    },
+    {
+      "file": "Textures/T_AAO_Maps.utx",
+      "position": 8660706
+    }
+  ],
+  "recentReads": [
+    {
+      "operation": "read",
+      "file": "Animations/A_AA2_AnimationsMil.ukx",
+      "offset": 30171884,
+      "bytes": 4096
+    },
+    {
+      "operation": "read",
+      "file": "Animations/A_AA2_AnimationsMil.ukx",
+      "offset": 30175980,
+      "bytes": 4096
+    },
+    {
+      "operation": "read",
+      "file": "Animations/A_AA2_AnimationsMil.ukx",
+      "offset": 30180076,
+      "bytes": 4096
+    }
+  ]
+}

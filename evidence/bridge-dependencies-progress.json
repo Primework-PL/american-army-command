@@ -1,0 +1,106 @@
+{
+  "scope": "Original Bridge dependency staging, not gameplay verification",
+  "assets": [
+    {
+      "file": "Sounds/S_AA2_WeaponsOPFOR.uax",
+      "bytes": 6878829,
+      "sha256": "a2e667f330a081d3b9966a1fbc05dd01fca03d47843c93660e857f94ee69176d"
+    },
+    {
+      "file": "Animations/A_AA2_WeaponsUS.ukx",
+      "bytes": 28499939,
+      "sha256": "f1bcd3003fe4f35200bde3825b0a051393056cef1afeb8a8d3a5cfbe9cc74cf1"
+    },
+    {
+      "file": "Animations/A_AA2_ModsOpfor.ukx",
+      "bytes": 842874,
+      "sha256": "e9e415d0a9629df93896cc07895869dccfb09d6d17c4e2f232e37e1796d24f31"
+    },
+    {
+      "file": "Animations/A_AA2_WeaponsOpfor.ukx",
+      "bytes": 12031975,
+      "sha256": "66c46b9a06c91873bcf660ea5109431d3f4e5f3c91c8a47c1dd4bf1ff5805a8b"
+    },
+    {
+      "file": "StaticMeshes/M_AAO_Equipment.usx",
+      "bytes": 3782939,
+      "sha256": "a8e5bf504f93228ac8085ceba46a2b55b50e9b695e8d517bee2f54cd48eae5e9"
+    },
+    {
+      "file": "Textures/T_AAO_Signs.utx",
+      "bytes": 15579266,
+      "sha256": "4a72cbbab68441b1fa86b7d88123fd87a40f97f704bd6a6746f7e4899753484b"
+    },
+    {
+      "file": "Textures/T_AAO_Architectural.utx",
+      "bytes": 2517463,
+      "sha256": "de01f07fe54831062ef635cece7ad9a8f4d77d928d96ec151f6a03a21b8a7a9f"
+    },
+    {
+      "file": "Textures/T_AAO_Wood.utx",
+      "bytes": 614976,
+      "sha256": "579aa0df7ab9ef177335a7c6eb1dfaded3cc2af0966f6903b0f1c1ead9635e39"
+    },
+    {
+      "file": "Textures/T_AAO_Movies.utx",
+      "bytes": 12063111,
+      "sha256": "4d4df6d863091f54c23cda3c3f6563d53c42b6e09ad1974ee8af89e4d58f7020"
+    },
+    {
+      "file": "Textures/T_AAO_Metal.utx",
+      "bytes": 842822,
+      "sha256": "ef865743c52718a8125983c90cd94090f0ac95350241181b39222bdb0d81c0b0"
+    },
+    {
+      "file": "Textures/T_AAO_NPC_Skins.utx",
+      "bytes": 9576520,
+      "sha256": "b3ce3fe629267ae1910d656dfcc916c01ce4dbf51fa8012cdd97be0f79b10f20"
+    },
+    {
+      "file": "Textures/T_AA2_Sky.utx",
+      "bytes": 35701575,
+      "sha256": "e24fd4fa1894af2fe802c45047efe44361dc583bd22f1808547a65c67a787b1f"
+    },
+    {
+      "file": "StaticMeshes/M_AA2_Architectural.usx",
+      "bytes": 48940413,
+      "sha256": "5260083ea79bb4ec081a1747f87837953f00fdc9f575eed4b47c1f0caaaa5ff1"
+    },
+    {
+      "file": "Textures/T_AA2_Tile.utx",
+      "bytes": 8897115,
+      "sha256": "a8c6ec9426ee4fac294654c050b18ad7948cec8b0de2adaddb9699576ca4e00a"
+    },
+    {
+      "file": "StaticMeshes/M_AA2_Furniture.usx",
+      "bytes": 7026803,
+      "sha256": "914b2637331e05e1da663798f4f18dd4e5789ea3b0520be4b3788385f509bdf3"
+    },
+    {
+      "file": "StaticMeshes/M_AA2_Pipeline.usx",
+      "bytes": 4469814,
+      "sha256": "f5c05d2f678d402929f7a05c51ffafa1f48d273adbb0d159a016e8c8cce3b8c9"
+    },
+    {
+      "file": "StaticMeshes/M_AA2_Doors.usx",
+      "bytes": 1998365,
+      "sha256": "eaa7d59cf1f5bdf4465d1cf68f929db421a0d18bf659c851c3a316fbf783cc1e"
+    },
+    {
+      "file": "Textures/T_AAO_Maps.utx",
+      "bytes": 8660706,
+      "sha256": "a7c5de4bc2d23247f959b511e50de5acf863d0105f6bb689fb9208ac6b4c80b1"
+    }
+  ],
+  "assetCount": 18,
+  "bytes": 208925505,
+  "inventoryPackage": {
+    "path": "System/AGP_Inventory.u",
+    "bytes": 1012650,
+    "sha256": "b7d769b6f0fb2351b78666b55ecaa7703b76434b8f7c8fd21fa0f0d326c3d71d"
+  },
+  "lastObservedMissingFunction": "0x324fc80",
+  "bridgeRendered": false,
+  "playable": false,
+  "fpsMeasured": false
+}
