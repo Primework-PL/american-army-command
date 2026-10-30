@@ -1,0 +1,1129 @@
+{
+  "verificationStatus": "PASS",
+  "probe": {
+    "status": "PASS",
+    "api": "WebGL2",
+    "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+    "shadingLanguage": "WebGL GLSL ES 3.00 (OpenGL ES GLSL ES 3.0 Chromium)",
+    "renderer": "WebKit WebGL",
+    "limits": {
+      "maxTextureSize": 16384,
+      "maxVertexAttributes": 16,
+      "maxTextureImageUnits": 16
+    },
+    "contextAttributes": {
+      "alpha": false,
+      "antialias": false,
+      "depth": true,
+      "desynchronized": false,
+      "failIfMajorPerformanceCaveat": false,
+      "powerPreference": "default",
+      "premultipliedAlpha": true,
+      "preserveDrawingBuffer": true,
+      "stencil": false,
+      "xrCompatible": false
+    },
+    "checks": [
+      {
+        "width": 256,
+        "height": 256,
+        "center": [
+          0,
+          255,
+          0,
+          255
+        ],
+        "corner": [
+          0,
+          0,
+          0,
+          255
+        ],
+        "error": 0,
+        "status": "PASS"
+      },
+      {
+        "width": 384,
+        "height": 192,
+        "center": [
+          0,
+          255,
+          0,
+          255
+        ],
+        "corner": [
+          0,
+          0,
+          0,
+          255
+        ],
+        "error": 0,
+        "status": "PASS"
+      }
+    ],
+    "scope": "Standalone real browser draw/readback probe. Not original game rendering, not a D3D9 device, not an FPS benchmark. Renderer identification may be generic; hardware acceleration is not asserted."
+  },
+  "karma": {
+    "status": "LOADER_RETURNED_SUCCESS",
+    "opened": true,
+    "readCalls": 57,
+    "nonemptyReads": 56,
+    "emptyReads": 1,
+    "bytesRead": 229169,
+    "decimalConversions": 10592,
+    "integerConversions": 372,
+    "crtDataImports": 2,
+    "openHandles": 0,
+    "closeCalls": 1,
+    "loaderReturns": [
+      1
+    ],
+    "parserCompleted": true,
+    "scope": "Original loader return values and text reads; no physics simulation or map rendering implied"
+  },
+  "lipSinc": {
+    "status": "FILE_ACCESS_ONLY",
+    "stagedFiles": 47,
+    "filesRead": 47,
+    "fullyReadAndClosed": 47,
+    "bytesRead": 19439364,
+    "files": [
+      {
+        "file": "System/LipSincData/Controllers/COGGruntMesh.lad",
+        "sourceBytes": 43740,
+        "readCalls": 43,
+        "bytesRead": 43740,
+        "closeCalls": 1,
+        "openHandles": 0
+      },
+      {
+        "file": "System/LipSincData/Controllers/CivA.lad",
+        "sourceBytes": 121043,
+        "readCalls": 119,
+        "bytesRead": 121043,
+        "closeCalls": 1,
+        "openHandles": 0
+      },
+      {
+        "file": "System/LipSincData/Controllers/CivDoc_3P.lad",
+        "sourceBytes": 53162,
+        "readCalls": 52,
+        "bytesRead": 53162,
+        "closeCalls": 1,
+        "openHandles": 0
+      },
+      {
+        "file": "System/LipSincData/Controllers/DI-oc3entver.lad",
+        "sourceBytes": 51924,
+        "readCalls": 51,
+        "bytesRead": 51924,
+        "closeCalls": 1,
+        "openHandles": 0
+      },
+      {
+        "file": "System/LipSincData/Controllers/DocF_Nurse.lad",
+        "sourceBytes": 599806,
+        "readCalls": 586,
+        "bytesRead": 599806,
+        "closeCalls": 1,
+        "openHandles": 0
+      },
+      {
+        "file": "System/LipSincData/Controllers/DocM_Labcoat.lad",
+        "sourceBytes": 420491,
+        "readCalls": 411,
+        "bytesRead": 420491,
+        "closeCalls": 1,
+        "openHandles": 0
+      },
+      {
+        "file": "System/LipSincData/Controllers/Drill_Sergeant_Acosta.lad",
+        "sourceBytes": 220751,
+        "readCalls": 216,
+        "bytesRead": 220751,
+        "closeCalls": 1,
+        "openHandles": 0
+      },
+      {
+        "file": "System/LipSincData/Controllers/Drill_Sergeant_Baker.lad",
+        "sourceBytes": 358906,
+        "readCalls": 351,
+        "bytesRead": 358906,
+        "closeCalls": 1,
+        "openHandles": 0
+      },
+      {
+        "file": "System/LipSincData/Controllers/Drill_Sergeant_Johnson.lad",
+        "sourceBytes": 240278,
+        "readCalls": 235,
+        "bytesRead": 240278,
+        "closeCalls": 1,
+        "openHandles": 0
+      },
+      {
+        "file": "System/LipSincData/Controllers/Drill_Sergeant_Johnson_vest.lad",
+        "sourceBytes": 278877,
+        "readCalls": 273,
+        "bytesRead": 278877,
+        "closeCalls": 1,
+        "openHandles": 0
+      },
+      {
+        "file": "System/LipSincData/Controllers/Drill_Sergeant_Kelly.lad",
+        "sourceBytes": 224660,
+        "readCalls": 220,
+        "bytesRead": 224660,
+        "closeCalls": 1,
+        "openHandles": 0
+      },
+      {
+        "file": "System/LipSincData/Controllers/Drill_Sergeant_Kelly_vest.lad",
+        "sourceBytes": 230823,
+        "readCalls": 226,
+        "bytesRead": 230823,
+        "closeCalls": 1,
+        "openHandles": 0
+      },
+      {
+        "file": "System/LipSincData/Controllers/Drill_Sergeant_Koch.lad",
+        "sourceBytes": 392290,
+        "readCalls": 384,
+        "bytesRead": 392290,
+        "closeCalls": 1,
+        "openHandles": 0
+      },
+      {
+        "file": "System/LipSincData/Controllers/Drill_Sergeant_Land.lad",
+        "sourceBytes": 369619,
+        "readCalls": 361,
+        "bytesRead": 369619,
+        "closeCalls": 1,
+        "openHandles": 0
+      },
+      {
+        "file": "System/LipSincData/Controllers/Drill_Sergeant_Lang.lad",
+        "sourceBytes": 281743,
+        "readCalls": 276,
+        "bytesRead": 281743,
+        "closeCalls": 1,
+        "openHandles": 0
+      },
+      {
+        "file": "System/LipSincData/Controllers/Drill_Sergeant_Mateo.lad",
+        "sourceBytes": 302147,
+        "readCalls": 296,
+        "bytesRead": 302147,
+        "closeCalls": 1,
+        "openHandles": 0
+      },
+      {
+        "file": "System/LipSincData/Controllers/Drill_Sergeant_Moore.lad",
+        "sourceBytes": 189550,
+        "readCalls": 186,
+        "bytesRead": 189550,
+        "closeCalls": 1,
+        "openHandles": 0
+      },
+      {
+        "file": "System/LipSincData/Controllers/George_FlakVest.lad",
+        "sourceBytes": 42293,
+        "readCalls": 42,
+        "bytesRead": 42293,
+        "closeCalls": 1,
+        "openHandles": 0
+      },
+      {
+        "file": "System/LipSincData/Controllers/InfantryBasicACU.lad",
+        "sourceBytes": 1504084,
+        "readCalls": 1469,
+        "bytesRead": 1504084,
+        "closeCalls": 1,
+        "openHandles": 0
+      },
+      {
+        "file": "System/LipSincData/Controllers/InfantryBasicACUb.lad",
+        "sourceBytes": 423629,
+        "readCalls": 414,
+        "bytesRead": 423629,
+        "closeCalls": 1,
+        "openHandles": 0
+      },
+      {
+        "file": "System/LipSincData/Controllers/NCO_Davidson.lad",
+        "sourceBytes": 31074,
+        "readCalls": 31,
+        "bytesRead": 31074,
+        "closeCalls": 1,
+        "openHandles": 0
+      },
+      {
+        "file": "System/LipSincData/Controllers/NCO_Frank.lad",
+        "sourceBytes": 165942,
+        "readCalls": 163,
+        "bytesRead": 165942,
+        "closeCalls": 1,
+        "openHandles": 0
+      },
+      {
+        "file": "System/LipSincData/Controllers/OverWatchGunner02.lad",
+        "sourceBytes": 23470,
+        "readCalls": 23,
+        "bytesRead": 23470,
+        "closeCalls": 1,
+        "openHandles": 0
+      },
+      {
+        "file": "System/LipSincData/Controllers/RealHeroesAmerine.lad",
+        "sourceBytes": 147392,
+        "readCalls": 144,
+        "bytesRead": 147392,
+        "closeCalls": 1,
+        "openHandles": 0
+      },
+      {
+        "file": "System/LipSincData/Controllers/RealHeroesNeil.lad",
+        "sourceBytes": 13230,
+        "readCalls": 13,
+        "bytesRead": 13230,
+        "closeCalls": 1,
+        "openHandles": 0
+      },
+      {
+        "file": "System/LipSincData/Controllers/RealHeroesNien.lad",
+        "sourceBytes": 13230,
+        "readCalls": 13,
+        "bytesRead": 13230,
+        "closeCalls": 1,
+        "openHandles": 0
+      },
+      {
+        "file": "System/LipSincData/Controllers/RealHeroesRieman.lad",
+        "sourceBytes": 65324,
+        "readCalls": 64,
+        "bytesRead": 65324,
+        "closeCalls": 1,
+        "openHandles": 0
+      },
+      {
+        "file": "System/LipSincData/Controllers/RealHeroesWolford.lad",
+        "sourceBytes": 160556,
+        "readCalls": 157,
+        "bytesRead": 160556,
+        "closeCalls": 1,
+        "openHandles": 0
+      },
+      {
+        "file": "System/LipSincData/Controllers/RealHeroesZedwick.lad",
+        "sourceBytes": 92122,
+        "readCalls": 90,
+        "bytesRead": 92122,
+        "closeCalls": 1,
+        "openHandles": 0
+      },
+      {
+        "file": "System/LipSincData/Controllers/Rieman.lad",
+        "sourceBytes": 41138,
+        "readCalls": 41,
+        "bytesRead": 41138,
+        "closeCalls": 1,
+        "openHandles": 0
+      },
+      {
+        "file": "System/LipSincData/Controllers/SF_3P.lad",
+        "sourceBytes": 89311,
+        "readCalls": 88,
+        "bytesRead": 89311,
+        "closeCalls": 1,
+        "openHandles": 0
+      },
+      {
+        "file": "System/LipSincData/Controllers/SoldierF_Infantry_ClassB.lad",
+        "sourceBytes": 464629,
+        "readCalls": 454,
+        "bytesRead": 464629,
+        "closeCalls": 1,
+        "openHandles": 0
+      },
+      {
+        "file": "System/LipSincData/Controllers/SoldierM_Infantry_ClassB.lad",
+        "sourceBytes": 3341635,
+        "readCalls": 3264,
+        "bytesRead": 3341635,
+        "closeCalls": 1,
+        "openHandles": 0
+      },
+      {
+        "file": "System/LipSincData/Controllers/SoldierM_Instr_AA.lad",
+        "sourceBytes": 110076,
+        "readCalls": 108,
+        "bytesRead": 110076,
+        "closeCalls": 1,
+        "openHandles": 0
+      },
+      {
+        "file": "System/LipSincData/Controllers/SoldierM_Pilot.lad",
+        "sourceBytes": 67132,
+        "readCalls": 66,
+        "bytesRead": 67132,
+        "closeCalls": 1,
+        "openHandles": 0
+      },
+      {
+        "file": "System/LipSincData/Controllers/SoldierM_SF_RBA_AdvMarksman.lad",
+        "sourceBytes": 2296341,
+        "readCalls": 2243,
+        "bytesRead": 2296341,
+        "closeCalls": 1,
+        "openHandles": 0
+      },
+      {
+        "file": "System/LipSincData/Controllers/SoldierM_SF_RBA_Rifleman.lad",
+        "sourceBytes": 2296341,
+        "readCalls": 2243,
+        "bytesRead": 2296341,
+        "closeCalls": 1,
+        "openHandles": 0
+      },
+      {
+        "file": "System/LipSincData/Controllers/SoldierM_SF_RBA_Saw.lad",
+        "sourceBytes": 2296341,
+        "readCalls": 2243,
+        "bytesRead": 2296341,
+        "closeCalls": 1,
+        "openHandles": 0
+      },
+      {
+        "file": "System/LipSincData/Controllers/SpecialForcesACU.lad",
+        "sourceBytes": 1177583,
+        "readCalls": 1150,
+        "bytesRead": 1177583,
+        "closeCalls": 1,
+        "openHandles": 0
+      },
+      {
+        "file": "System/LipSincData/Controllers/UT-Ref-maya.lad",
+        "sourceBytes": 12529,
+        "readCalls": 13,
+        "bytesRead": 12529,
+        "closeCalls": 1,
+        "openHandles": 0
+      },
+      {
+        "file": "System/LipSincData/Controllers/VAE_Gunner01.lad",
+        "sourceBytes": 27526,
+        "readCalls": 27,
+        "bytesRead": 27526,
+        "closeCalls": 1,
+        "openHandles": 0
+      },
+      {
+        "file": "System/LipSincData/Controllers/VAE_Gunner02.lad",
+        "sourceBytes": 19800,
+        "readCalls": 20,
+        "bytesRead": 19800,
+        "closeCalls": 1,
+        "openHandles": 0
+      },
+      {
+        "file": "System/LipSincData/Controllers/VAE_Gunner04.lad",
+        "sourceBytes": 29504,
+        "readCalls": 29,
+        "bytesRead": 29504,
+        "closeCalls": 1,
+        "openHandles": 0
+      },
+      {
+        "file": "System/LipSincData/Controllers/VAE_grayshirt.lad",
+        "sourceBytes": 22642,
+        "readCalls": 23,
+        "bytesRead": 22642,
+        "closeCalls": 1,
+        "openHandles": 0
+      },
+      {
+        "file": "System/LipSincData/Controllers/VAE_gunner03.lad",
+        "sourceBytes": 30158,
+        "readCalls": 30,
+        "bytesRead": 30158,
+        "closeCalls": 1,
+        "openHandles": 0
+      },
+      {
+        "file": "System/LipSincData/Controllers/VAE_gunner05.lad",
+        "sourceBytes": 30398,
+        "readCalls": 30,
+        "bytesRead": 30398,
+        "closeCalls": 1,
+        "openHandles": 0
+      },
+      {
+        "file": "System/LipSincData/Controllers/VAEemployee_ACU.lad",
+        "sourceBytes": 24124,
+        "readCalls": 24,
+        "bytesRead": 24124,
+        "closeCalls": 1,
+        "openHandles": 0
+      }
+    ],
+    "scope": "Original file access evidence only; no speech playback or visible facial animation proven"
+  },
+  "startupWork": {
+    "loadMapEntries": 1,
+    "entryCalls": 37100502,
+    "entryLimit": 100000000,
+    "timeLimitMs": 45000,
+    "scope": "Diagnostic call count, not CPU instructions or FPS"
+  },
+  "entryMap": {
+    "readCalls": 20,
+    "bytesRead": 5990,
+    "sourceBytes": 347806,
+    "scope": "Original Entry package file reads only; not complete map deserialization or rendering"
+  },
+  "crtDataImports": [
+    {
+      "module": "Engine",
+      "symbol": "_pctype",
+      "address": 53943936,
+      "pointer": 22020608
+    },
+    {
+      "module": "Engine",
+      "symbol": "__mb_cur_max",
+      "address": 53943940,
+      "pointer": 22020612
+    }
+  ],
+  "crtTextReads": [
+    {
+      "operation": "fread",
+      "file": "KarmaData/AAKarmaCharacters.ka",
+      "bytes": 4096,
+      "text": true
+    },
+    {
+      "operation": "fread",
+      "file": "KarmaData/AAKarmaCharacters.ka",
+      "bytes": 4096,
+      "text": true
+    },
+    {
+      "operation": "fread",
+      "file": "KarmaData/AAKarmaCharacters.ka",
+      "bytes": 4096,
+      "text": true
+    },
+    {
+      "operation": "fread",
+      "file": "KarmaData/AAKarmaCharacters.ka",
+      "bytes": 4096,
+      "text": true
+    },
+    {
+      "operation": "fread",
+      "file": "KarmaData/AAKarmaCharacters.ka",
+      "bytes": 4096,
+      "text": true
+    },
+    {
+      "operation": "fread",
+      "file": "KarmaData/AAKarmaCharacters.ka",
+      "bytes": 4096,
+      "text": true
+    },
+    {
+      "operation": "fread",
+      "file": "KarmaData/AAKarmaCharacters.ka",
+      "bytes": 4096,
+      "text": true
+    },
+    {
+      "operation": "fread",
+      "file": "KarmaData/AAKarmaCharacters.ka",
+      "bytes": 4096,
+      "text": true
+    },
+    {
+      "operation": "fread",
+      "file": "KarmaData/AAKarmaCharacters.ka",
+      "bytes": 4096,
+      "text": true
+    },
+    {
+      "operation": "fread",
+      "file": "KarmaData/AAKarmaCharacters.ka",
+      "bytes": 4096,
+      "text": true
+    },
+    {
+      "operation": "fread",
+      "file": "KarmaData/AAKarmaCharacters.ka",
+      "bytes": 4096,
+      "text": true
+    },
+    {
+      "operation": "fread",
+      "file": "KarmaData/AAKarmaCharacters.ka",
+      "bytes": 4096,
+      "text": true
+    },
+    {
+      "operation": "fread",
+      "file": "KarmaData/AAKarmaCharacters.ka",
+      "bytes": 4096,
+      "text": true
+    },
+    {
+      "operation": "fread",
+      "file": "KarmaData/AAKarmaCharacters.ka",
+      "bytes": 4096,
+      "text": true
+    },
+    {
+      "operation": "fread",
+      "file": "KarmaData/AAKarmaCharacters.ka",
+      "bytes": 4096,
+      "text": true
+    },
+    {
+      "operation": "fread",
+      "file": "KarmaData/AAKarmaCharacters.ka",
+      "bytes": 4096,
+      "text": true
+    },
+    {
+      "operation": "fread",
+      "file": "KarmaData/AAKarmaCharacters.ka",
+      "bytes": 4096,
+      "text": true
+    },
+    {
+      "operation": "fread",
+      "file": "KarmaData/AAKarmaCharacters.ka",
+      "bytes": 4096,
+      "text": true
+    },
+    {
+      "operation": "fread",
+      "file": "KarmaData/AAKarmaCharacters.ka",
+      "bytes": 4096,
+      "text": true
+    },
+    {
+      "operation": "fread",
+      "file": "KarmaData/AAKarmaCharacters.ka",
+      "bytes": 4096,
+      "text": true
+    },
+    {
+      "operation": "fread",
+      "file": "KarmaData/AAKarmaCharacters.ka",
+      "bytes": 4096,
+      "text": true
+    },
+    {
+      "operation": "fread",
+      "file": "KarmaData/AAKarmaCharacters.ka",
+      "bytes": 4096,
+      "text": true
+    },
+    {
+      "operation": "fread",
+      "file": "KarmaData/AAKarmaCharacters.ka",
+      "bytes": 4096,
+      "text": true
+    },
+    {
+      "operation": "fread",
+      "file": "KarmaData/AAKarmaCharacters.ka",
+      "bytes": 4096,
+      "text": true
+    },
+    {
+      "operation": "fread",
+      "file": "KarmaData/AAKarmaCharacters.ka",
+      "bytes": 4096,
+      "text": true
+    },
+    {
+      "operation": "fread",
+      "file": "KarmaData/AAKarmaCharacters.ka",
+      "bytes": 4096,
+      "text": true
+    },
+    {
+      "operation": "fread",
+      "file": "KarmaData/AAKarmaCharacters.ka",
+      "bytes": 4096,
+      "text": true
+    },
+    {
+      "operation": "fread",
+      "file": "KarmaData/AAKarmaCharacters.ka",
+      "bytes": 4096,
+      "text": true
+    },
+    {
+      "operation": "fread",
+      "file": "KarmaData/AAKarmaCharacters.ka",
+      "bytes": 4096,
+      "text": true
+    },
+    {
+      "operation": "fread",
+      "file": "KarmaData/AAKarmaCharacters.ka",
+      "bytes": 4096,
+      "text": true
+    },
+    {
+      "operation": "fread",
+      "file": "KarmaData/AAKarmaCharacters.ka",
+      "bytes": 4096,
+      "text": true
+    },
+    {
+      "operation": "fread",
+      "file": "KarmaData/AAKarmaCharacters.ka",
+      "bytes": 4096,
+      "text": true
+    },
+    {
+      "operation": "fread",
+      "file": "KarmaData/AAKarmaCharacters.ka",
+      "bytes": 4096,
+      "text": true
+    },
+    {
+      "operation": "fread",
+      "file": "KarmaData/AAKarmaCharacters.ka",
+      "bytes": 4096,
+      "text": true
+    },
+    {
+      "operation": "fread",
+      "file": "KarmaData/AAKarmaCharacters.ka",
+      "bytes": 4096,
+      "text": true
+    },
+    {
+      "operation": "fread",
+      "file": "KarmaData/AAKarmaCharacters.ka",
+      "bytes": 4096,
+      "text": true
+    },
+    {
+      "operation": "fread",
+      "file": "KarmaData/AAKarmaCharacters.ka",
+      "bytes": 4096,
+      "text": true
+    },
+    {
+      "operation": "fread",
+      "file": "KarmaData/AAKarmaCharacters.ka",
+      "bytes": 4096,
+      "text": true
+    },
+    {
+      "operation": "fread",
+      "file": "KarmaData/AAKarmaCharacters.ka",
+      "bytes": 4096,
+      "text": true
+    },
+    {
+      "operation": "fread",
+      "file": "KarmaData/AAKarmaCharacters.ka",
+      "bytes": 4096,
+      "text": true
+    },
+    {
+      "operation": "fread",
+      "file": "KarmaData/AAKarmaCharacters.ka",
+      "bytes": 4096,
+      "text": true
+    },
+    {
+      "operation": "fread",
+      "file": "KarmaData/AAKarmaCharacters.ka",
+      "bytes": 4096,
+      "text": true
+    },
+    {
+      "operation": "fread",
+      "file": "KarmaData/AAKarmaCharacters.ka",
+      "bytes": 4096,
+      "text": true
+    },
+    {
+      "operation": "fread",
+      "file": "KarmaData/AAKarmaCharacters.ka",
+      "bytes": 4096,
+      "text": true
+    },
+    {
+      "operation": "fread",
+      "file": "KarmaData/AAKarmaCharacters.ka",
+      "bytes": 4096,
+      "text": true
+    },
+    {
+      "operation": "fread",
+      "file": "KarmaData/AAKarmaCharacters.ka",
+      "bytes": 4096,
+      "text": true
+    },
+    {
+      "operation": "fread",
+      "file": "KarmaData/AAKarmaCharacters.ka",
+      "bytes": 4096,
+      "text": true
+    },
+    {
+      "operation": "fread",
+      "file": "KarmaData/AAKarmaCharacters.ka",
+      "bytes": 4096,
+      "text": true
+    },
+    {
+      "operation": "fread",
+      "file": "KarmaData/AAKarmaCharacters.ka",
+      "bytes": 4096,
+      "text": true
+    },
+    {
+      "operation": "fread",
+      "file": "KarmaData/AAKarmaCharacters.ka",
+      "bytes": 4096,
+      "text": true
+    },
+    {
+      "operation": "fread",
+      "file": "KarmaData/AAKarmaCharacters.ka",
+      "bytes": 4096,
+      "text": true
+    },
+    {
+      "operation": "fread",
+      "file": "KarmaData/AAKarmaCharacters.ka",
+      "bytes": 4096,
+      "text": true
+    },
+    {
+      "operation": "fread",
+      "file": "KarmaData/AAKarmaCharacters.ka",
+      "bytes": 4096,
+      "text": true
+    },
+    {
+      "operation": "fread",
+      "file": "KarmaData/AAKarmaCharacters.ka",
+      "bytes": 4096,
+      "text": true
+    },
+    {
+      "operation": "fread",
+      "file": "KarmaData/AAKarmaCharacters.ka",
+      "bytes": 4096,
+      "text": true
+    },
+    {
+      "operation": "fread",
+      "file": "KarmaData/AAKarmaCharacters.ka",
+      "bytes": 3889,
+      "text": true
+    },
+    {
+      "operation": "fread",
+      "file": "KarmaData/AAKarmaCharacters.ka",
+      "bytes": 0,
+      "text": true
+    }
+  ],
+  "crtOpenRequests": [
+    {
+      "path": "../System/Engine.u",
+      "mode": "rb"
+    },
+    {
+      "path": "../System/Engine.DLL",
+      "mode": "rb"
+    },
+    {
+      "path": "../System/Core.DLL",
+      "mode": "rb"
+    },
+    {
+      "path": "../System/D3DDrv.DLL",
+      "mode": "rb"
+    },
+    {
+      "path": "../System/D3D9Drv.DLL",
+      "mode": "rb"
+    },
+    {
+      "path": "../System/IpDrv.DLL",
+      "mode": "rb"
+    },
+    {
+      "path": "../System/Window.DLL",
+      "mode": "rb"
+    },
+    {
+      "path": "../System/AGP.DLL",
+      "mode": "rb"
+    },
+    {
+      "path": "../System/AGP_Utils.DLL",
+      "mode": "rb"
+    },
+    {
+      "path": "../System/Fire.DLL",
+      "mode": "rb"
+    },
+    {
+      "path": "../System/WinDrv.DLL",
+      "mode": "rb"
+    },
+    {
+      "path": "../System/XInterface.DLL",
+      "mode": "rb"
+    },
+    {
+      "path": "../System/ALAudio.DLL",
+      "mode": "rb"
+    },
+    {
+      "path": "../System/DBMBS.DLL",
+      "mode": "rb"
+    },
+    {
+      "path": "../System/AGP_Interface.DLL",
+      "mode": "rb"
+    },
+    {
+      "path": "../System/AGP_Vehicles.DLL",
+      "mode": "rb"
+    },
+    {
+      "path": "../System/Core.u",
+      "mode": "rb"
+    },
+    {
+      "path": "../KarmaData\\AAKarmaCharacters.ka",
+      "mode": "r"
+    },
+    {
+      "path": "Packages.md5",
+      "mode": "rb"
+    },
+    {
+      "path": "../Maps/Entry.aao",
+      "mode": "rb"
+    }
+  ],
+  "comparisonEvents": [
+    {
+      "operation": "strncmp",
+      "count": 0,
+      "value": 0
+    },
+    {
+      "operation": "strncat",
+      "count": 260
+    }
+  ],
+  "conversionEvents": [
+    {
+      "operation": "wcstombs",
+      "count": 512,
+      "value": 33,
+      "bytesWritten": 34,
+      "terminated": true,
+      "sizeQuery": false
+    }
+  ],
+  "stringAccessorChecks": [
+    {
+      "empty": true,
+      "arrayReferenceMatches": true,
+      "dataPointerMatches": true,
+      "memoryUnchanged": true,
+      "abiBalanced": true
+    },
+    {
+      "empty": false,
+      "arrayReferenceMatches": true,
+      "dataPointerMatches": true,
+      "memoryUnchanged": true,
+      "abiBalanced": true
+    }
+  ],
+  "renderer": {
+    "formatQueriesVerified": 5,
+    "getDeviceCapsCompleted": true,
+    "adapterDiscovery": {
+      "backendSource": "Live browser WebGL2 context after verified draw/readback",
+      "events": [
+        {
+          "method": "Direct3DCreate9",
+          "sdkVersion": 31,
+          "backend": "Live browser WebGL2 context after verified draw/readback"
+        },
+        {
+          "method": "GetAdapterCount"
+        },
+        {
+          "method": "GetAdapterIdentifier",
+          "adapter": 0
+        },
+        {
+          "method": "GetDeviceCaps",
+          "adapter": 0,
+          "result": 0,
+          "profile": {
+            "DeviceType": 1,
+            "AdapterOrdinal": 0,
+            "ZCmpCaps": 10,
+            "SrcBlendCaps": 51,
+            "DestBlendCaps": 51,
+            "MaxPrimitiveCount": 4096,
+            "NumberOfAdaptersInGroup": 1,
+            "NumSimultaneousRTs": 1
+          },
+          "bytesWritten": 304
+        },
+        {
+          "method": "CheckDeviceFormat",
+          "adapter": 0,
+          "request": {
+            "adapter": 0,
+            "deviceType": 1,
+            "adapterFormat": 22,
+            "usage": 0,
+            "resourceType": 3,
+            "checkFormat": 827611204
+          },
+          "result": 2289436778,
+          "reason": "guest resource format not implemented"
+        },
+        {
+          "method": "CheckDeviceFormat",
+          "adapter": 0,
+          "request": {
+            "adapter": 0,
+            "deviceType": 1,
+            "adapterFormat": 22,
+            "usage": 0,
+            "resourceType": 3,
+            "checkFormat": 861165636
+          },
+          "result": 2289436778,
+          "reason": "guest resource format not implemented"
+        },
+        {
+          "method": "CheckDeviceFormat",
+          "adapter": 0,
+          "request": {
+            "adapter": 0,
+            "deviceType": 1,
+            "adapterFormat": 22,
+            "usage": 0,
+            "resourceType": 3,
+            "checkFormat": 894720068
+          },
+          "result": 2289436778,
+          "reason": "guest resource format not implemented"
+        },
+        {
+          "method": "CheckDeviceFormat",
+          "adapter": 0,
+          "request": {
+            "adapter": 0,
+            "deviceType": 1,
+            "adapterFormat": 22,
+            "usage": 1,
+            "resourceType": 3,
+            "checkFormat": 21
+          },
+          "result": 2289436778,
+          "reason": "guest resource format not implemented"
+        },
+        {
+          "method": "CheckDeviceFormat",
+          "adapter": 0,
+          "request": {
+            "adapter": 0,
+            "deviceType": 1,
+            "adapterFormat": 22,
+            "usage": 1,
+            "resourceType": 3,
+            "checkFormat": 23
+          },
+          "result": 2289436778,
+          "reason": "guest resource format not implemented"
+        }
+      ],
+      "root": 44040260,
+      "adapterCount": 1,
+      "gpuDeviceCreated": false
+    },
+    "display": {
+      "queries": [
+        {
+          "operation": "GetDC",
+          "window": 0,
+          "handle": 3489660943
+        },
+        {
+          "operation": "GetDesktopWindow",
+          "handle": 3489660928
+        },
+        {
+          "operation": "GetDC",
+          "window": 3489660928,
+          "handle": 3489660945
+        },
+        {
+          "operation": "GetDeviceCaps",
+          "handle": 3489660945,
+          "index": 12,
+          "value": 32,
+          "scope": "virtual 32-bit pixel format; not host GPU capabilities"
+        }
+      ],
+      "rendererPixelBits": 32,
+      "source": "Session-local virtual 32-bit pixel format, not detected monitor or GPU capability"
+    },
+    "d3dRequests": [
+      {
+        "operation": "Direct3DCreate9",
+        "sdkVersion": 31,
+        "implemented": true
+      }
+    ],
+    "status": "PARTIAL",
+    "verificationStatus": "PASS",
+    "module": "D3D9Drv",
+    "base": 268435456,
+    "processAttach": {
+      "name": "D3D9Drv",
+      "status": "PASS",
+      "returnValue": 1,
+      "abiBalanced": true,
+      "initializers": 3
+    },
+    "classRegistered": true,
+    "className": "D3D9RenderDevice",
+    "instance": 201052288,
+    "objectIndex": 20424,
+    "objectRegistryMatch": true,
+    "engineRenderDeviceLinkMatch": true,
+    "constructorReturned": true,
+    "originalInitEntered": true,
+    "originalInitReturned": false,
+    "direct3DCreate9Calls": 1,
+    "gpuDeviceCreated": false,
+    "drawingStarted": false,
+    "boundary": "Module not loaded: C:\\AA285\\System\\AGP_Gameplay",
+    "scope": "Original module attaches through the nested WASM loader with linked Core/Engine imports. Render-device object constructed by original game code; Init consumes virtual display pixel format. With an explicit graphics backend it creates the bounded IDirect3D9 interface and queries adapter identity; GetDeviceCaps returns a conservative 304-byte capability structure; CheckDeviceFormat rejects five unimplemented texture/render-target formats with NOTAVAILABLE; original execution continues through FString/FArray accessors and array copying through bounded ASCII wcstombs conversion through original path assembly through full text-mode Karma reads and successful original loader return through LipSinc controller reads into LoadMap and the recorded AGP_Gameplay module boundary. Without a backend it stops at Direct3DCreate9. No simulated GPU success."
+  }
+}

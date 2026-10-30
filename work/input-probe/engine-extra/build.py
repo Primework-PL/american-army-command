@@ -29,7 +29,7 @@ lift.Lifter.discover=discover
 l=lift.Lifter(str(out/'core-relocated.dll'));entry=0x3000000+p.OPTIONAL_HEADER.AddressOfEntryPoint
 existing={int(x,16) for x in json.loads((out.parent/'metadata.json').read_text())['functions']}
 iat={i.address for d in p.DIRECTORY_ENTRY_IMPORT for i in d.imports}
-pending=[0x3331ad0,0x332c280,0x332c2e2,0x332c28e,0x332c272,0x332c264,0x332be49,0x33253d0,0x3325390,0x3330960,0x30d3410,0x3331df0,0x3332cf0,0x3332c50,0x3333720,0x3331b80,0x3331af0,0x3333ce0,0x3333bc0,0x33318e0,0x3331850,0x33316e0,0x3332d50,0x332584f,0x3321c40,0x30d3450,0x30d34b0,0x30d33f0,0x30064a0,0x3001e80,0x300ca30,0x3033cd0,0x300c8c0,0x3116500,0x313b5c0,0x31156d0,0x31162c0,0x3116c00,0x302af10,0x302b3a0,0x302b4a0,0x3265560,0x32649a0,0x3149e00,0x300d850,0x3266d30,0x300de60,0x300da30,0x3152940,0x302a780,0x31130e0,0x302a6b0,0x3029e40,0x30e33c0,0x313b970,0x313b960,0x313b940,0x313b930]+[0x3000000+n for n in range(0x1000,0x370000-6) if data[n:n+2]==b'\xff\x25' and struct.unpack_from('<I',data,n+2)[0] in iat]+[51019760, 51367168, 51600800, 51468304, 51019616, 51590816, 51591552, 51599520, 51618816, 51019904, 51775136, 51997776, 51245216, 51456080, 52671664, 51020048];bodies={}
+pending=[0x314de40,0x31552c0,0x3331ad0,0x332c280,0x332c2e2,0x332c28e,0x332c272,0x332c264,0x332be49,0x33253d0,0x3325390,0x3330960,0x30d3410,0x3331df0,0x3332cf0,0x3332c50,0x3333720,0x3331b80,0x3331af0,0x3333ce0,0x3333bc0,0x33318e0,0x3331850,0x33316e0,0x3332d50,0x332584f,0x3321c40,0x30d3450,0x30d34b0,0x30d33f0,0x30064a0,0x3001e80,0x300ca30,0x3033cd0,0x300c8c0,0x3116500,0x313b5c0,0x31156d0,0x31162c0,0x3116c00,0x302af10,0x302b3a0,0x302b4a0,0x3265560,0x32649a0,0x3149e00,0x300d850,0x3266d30,0x300de60,0x300da30,0x3152940,0x302a780,0x31130e0,0x302a6b0,0x3029e40,0x30e33c0,0x313b970,0x313b960,0x313b940,0x313b930]+[0x3000000+n for n in range(0x1000,0x370000-6) if data[n:n+2]==b'\xff\x25' and struct.unpack_from('<I',data,n+2)[0] in iat]+[51019760, 51367168, 51600800, 51468304, 51019616, 51590816, 51591552, 51599520, 51618816, 51019904, 51775136, 51997776, 51245216, 51456080, 52671664, 51020048];bodies={}
 # Original sub_0332c250 bounds its index to 0x19 before this 26-entry jump table.
 # Include every verified target; indirect branch discovery otherwise misses the cases.
 karma_property_cases=struct.unpack_from('<26I',data,0x32c3e4)
@@ -42,7 +42,7 @@ pending.extend(karma_default_cases)
 while pending:
  a=pending.pop(0)
  if a in bodies or a in existing:continue
- if len(bodies)>6000:raise RuntimeError('scope exceeded')
+ if len(bodies)>8000:raise RuntimeError('scope exceeded: LoadMap translation budget 8000')
  code,targets=l.lift(a)
  assert 'unsupported_insn(' not in code
  labels=re.findall(r'^L_([0-9a-f]+):',code,re.M);assert len(labels)==len(set(labels))

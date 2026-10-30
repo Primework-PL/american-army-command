@@ -1,5 +1,7 @@
 # Karma text and parser progress — 2026-10-30
 
+This checkpoint is retained as history. The subsequent startup work is recorded in [LipSinc and Entry](LIPSINC-ENTRY.md).
+
 The original game now opens the locally supplied KarmaData/AAKarmaCharacters.ka for text reading. The file remains outside GitHub. To reproduce the local experiment, add this original file to the staged raw-files/KarmaData directory and its path to the local raw-files.json manifest; no distributable game package is included here.
 
 ## Implemented and tested
