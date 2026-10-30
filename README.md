@@ -8,13 +8,13 @@ Research prototype for running original America’s Army 2.8.5 in a browser, wit
 
 - Original Core/Engine initialization and registration of 341 native classes in a local x86-to-WebAssembly experiment.
 - Original renderer object construction and entry into its initialization routine.
-- Conservative 304-byte Direct3D9 GetDeviceCaps result consumed by original renderer code. Five CheckDeviceFormat queries return NOTAVAILABLE and original execution continues to untranslated Engine function 0x332584f after bounded ASCII wcstombs conversion.
+- Conservative 304-byte Direct3D9 GetDeviceCaps result consumed by original renderer code. Five CheckDeviceFormat queries return NOTAVAILABLE and original execution continues to CRT text-mode fopen for AAKarmaCharacters.ka after original path assembly.
 - Separate browser WebGL2 drawing diagnostics and a restricted diagnostic D3D device. The original game does not yet create that device or draw a map.
 - Input and Windows API adapters with bounded behavior and explicit failures for unsupported operations.
 
 ## Run independent tests
 
-Install Node.js with support for ES modules, then run `npm test`. No npm dependencies or game files are required for these seven adapter test suites.
+Install Node.js with support for ES modules, then run `npm test`. No npm dependencies or game files are required for these nine adapter test suites.
 
 For independent graphics diagnostics, serve `work/input-probe` with a local HTTP server and open `gpu-probe.html` or `gpu-capabilities.html`. Other pages and `test.mjs` require local game data and generated WASM that are deliberately excluded.
 
@@ -24,4 +24,4 @@ This is the first source snapshot, **not yet a self-contained, reproducible game
 
 Original game assets, binaries and generated code derived from game binaries are not included. Do not upload them to this repository. Browser delivery and authorization to distribute game assets must be handled separately.
 
-See [roadmap](docs/ROADMAP.md), [architecture](docs/ARCHITECTURE.md), [provenance](docs/PROVENANCE.md) and the [browser evidence](evidence/wcstombs-browser.json).
+See [roadmap](docs/ROADMAP.md), [architecture](docs/ARCHITECTURE.md), [provenance](docs/PROVENANCE.md) and the [browser evidence](evidence/karma-path-browser.json).
