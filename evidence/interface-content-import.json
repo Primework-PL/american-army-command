@@ -1,0 +1,14 @@
+{
+  "boundary": "UNTRANSLATED_GUEST_FUNCTION at 0x13003640",
+  "addedOriginalFunctions": [
+    "UFloatProperty::CopySingleValue",
+    "UFactory::StaticImportObject",
+    "UTextureFactory::InternalConstructor"
+  ],
+  "localAssetStaged": "System/DynamicContent/NML/x_rbrief_news.nml",
+  "assetUploaded": false,
+  "bridgeLoadReturned": true,
+  "renderingVerified": false,
+  "controlsVerified": false,
+  "fpsMeasured": false
+}
