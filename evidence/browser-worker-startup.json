@@ -1,0 +1,78 @@
+{
+  "browserStartupRunId": "82f38869-9fee-4e5f-bb41-b031ede4d035",
+  "browserWorkerExecuted": true,
+  "browserBoundary": "UNTRANSLATED_GUEST_FUNCTION at 0x11e1ea60",
+  "laterNodeBoundaryAfter114GUIComponentSeeds": "UNTRANSLATED_GUEST_FUNCTION at 0x1066210",
+  "originalResolverThreadReturned": true,
+  "originalLoadMapReturned": [
+    "Entry",
+    "Bridge"
+  ],
+  "graphicsProbeRunId": "f76fc50f-fe9d-4279-bd16-5229038e68f7",
+  "graphicsProbe": {
+    "status": "PASS",
+    "api": "WebGL2",
+    "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+    "shadingLanguage": "WebGL GLSL ES 3.00 (OpenGL ES GLSL ES 3.0 Chromium)",
+    "renderer": "WebKit WebGL",
+    "limits": {
+      "maxTextureSize": 16384,
+      "maxVertexAttributes": 16,
+      "maxTextureImageUnits": 16
+    },
+    "contextAttributes": {
+      "alpha": false,
+      "antialias": false,
+      "depth": true,
+      "desynchronized": false,
+      "failIfMajorPerformanceCaveat": false,
+      "powerPreference": "default",
+      "premultipliedAlpha": true,
+      "preserveDrawingBuffer": true,
+      "stencil": false,
+      "xrCompatible": false
+    },
+    "checks": [
+      {
+        "width": 256,
+        "height": 256,
+        "center": [
+          0,
+          255,
+          0,
+          255
+        ],
+        "corner": [
+          0,
+          0,
+          0,
+          255
+        ],
+        "error": 0,
+        "status": "PASS"
+      },
+      {
+        "width": 384,
+        "height": 192,
+        "center": [
+          0,
+          255,
+          0,
+          255
+        ],
+        "corner": [
+          0,
+          0,
+          0,
+          255
+        ],
+        "error": 0,
+        "status": "PASS"
+      }
+    ],
+    "scope": "Standalone real browser draw/readback probe. Not original game rendering, not a D3D9 device, not an FPS benchmark. Renderer identification may be generic; hardware acceleration is not asserted."
+  },
+  "bridgeRenderingVerified": false,
+  "controlsVerified": false,
+  "fpsMeasured": false
+}
