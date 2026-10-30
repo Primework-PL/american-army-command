@@ -1,0 +1,10 @@
+{
+  "engineBoundary": "UNTRANSLATED_GUEST_FUNCTION at 0x11e1f940",
+  "addedGUIControllerMethods": 66,
+  "workerSyntax": "PASS",
+  "serverHeaderAndMimeUnitCheck": "PASS",
+  "listeningServerTest": "NOT_RUN: socket bind permission denied",
+  "browserExecutionVerified": false,
+  "renderingVerified": false,
+  "gameplayVerified": false
+}
