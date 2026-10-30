@@ -56,7 +56,7 @@ uint64_t rdtsc_shim(void);
  (out/'functions.c').write_text(prefix+'\n'.join(f'void sub_{a:08x}(CPU*);' for a in bodies)+'\n'+'\n'.join(bodies.values()))
  (out/'dispatch.inc').write_text('\n'.join(f'case 0x{a:x}u:sub_{a:08x}(c);return 1;' for a in bodies))
  (out/'decls.inc').write_text('\n'.join(f'void sub_{a:08x}(CPU*);' for a in bodies))
- (out/'metadata.json').write_text(json.dumps({'name':name,'base':base,'preferredBase':preferred,'relocations':relocations,'size':len(data),'entry':entry,'imports':imports,'functions':list(map(hex,bodies)),'initializers':list(map(hex,initializers))},indent=2))
+ (out/'metadata.json').write_text(json.dumps({'name':name,'initializerStyle':spec.get('initializerStyle','initterm'),'base':base,'preferredBase':preferred,'relocations':relocations,'size':len(data),'entry':entry,'imports':imports,'functions':list(map(hex,bodies)),'initializers':list(map(hex,initializers))},indent=2))
  print(name,len(bodies),'functions',len(initializers),'initializers')
 
 for suffix in ["decls", "dispatch"]:

@@ -1,5 +1,7 @@
 # Native game-module initialization — 2026-10-30
 
+Historical checkpoint. See [DBAuth startup](DBAUTH-STARTUP.md) for subsequent progress.
+
 ## Verified in Node
 
 The original process-attach code returns 1 with balanced stack/register/SEH state for all four modules. Each reported native class is checked against the original object registry.

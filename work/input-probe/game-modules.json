@@ -24,5 +24,25 @@
     "base": 289406976,
     "initializersStart": 286720,
     "initializersEnd": 287264
+  },
+  {
+    "name": "libgmp",
+    "base": 296747008,
+    "initializersStart": 158292,
+    "initializersEnd": 158296,
+    "initializerStyle": "entry-trace"
+  },
+  {
+    "name": "libdbauth",
+    "base": 291504128,
+    "initializersStart": 1102388,
+    "initializersEnd": 1102392,
+    "initializerStyle": "entry-trace"
+  },
+  {
+    "name": "DBAuth",
+    "base": 290455552,
+    "initializersStart": 241664,
+    "initializersEnd": 242260
   }
 ]

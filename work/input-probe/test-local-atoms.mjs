@@ -1,0 +1,17 @@
+import assert from 'node:assert/strict';
+import {createAtomTable,getAtomNameAscii} from './atoms.mjs';
+const local=createAtomTable(),global=createAtomTable();
+assert.equal(local.find('missing').atom,0);assert.equal(local.entries.size,0);
+const atom=local.add('Gcc_Shared_State').atom;
+assert.equal(local.find('GCC_SHARED_STATE').atom,atom);assert.equal(local.entries.get(atom).references,1);
+assert.equal(global.find('gcc_shared_state').atom,0);
+const bytes=new Uint8Array(40).fill(0xcc),view=new DataView(bytes.buffer);
+assert.equal(getAtomNameAscii(local,view,atom,4,30).value,16);
+assert.equal(new TextDecoder().decode(bytes.slice(4,20)),'Gcc_Shared_State');
+assert.equal(bytes[20],0);assert.equal(bytes[3],0xcc);assert.equal(bytes[21],0xcc);
+assert.equal(local.name(12),'#12');assert.equal(local.find('#12').atom,12);
+const before=bytes.slice();assert.throws(()=>getAtomNameAscii(local,view,atom,4,4),/truncation/);assert.deepEqual(bytes,before);
+assert.throws(()=>getAtomNameAscii(local,view,atom,39,8),/bounds/);assert.deepEqual(bytes,before);
+assert.deepEqual(getAtomNameAscii(local,view,0xffff,4,30),{value:0,error:6});assert.deepEqual(bytes,before);
+assert.throws(()=>local.find('ż'),/Non-ASCII/);
+console.log('PASS: local/global isolation, non-mutating lookup, name/NUL/guards, integer atoms and rejected truncation/bounds');
