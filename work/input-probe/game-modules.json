@@ -57,5 +57,11 @@
     "base": 298844160,
     "initializersStart": 36864,
     "initializersEnd": 37396
+  },
+  {
+    "name": "XInterface",
+    "base": 299892736,
+    "initializersStart": 471040,
+    "initializersEnd": 472340
   }
 ]
