@@ -1,3 +1,4 @@
+import {swprintfStrings} from './swprintf.mjs';
 import {vsprintfBytes} from './vsprintf.mjs';
 import {createEntryTrace} from './entry-trace.mjs';
 import {writeLocalSystemTime} from './system-time.mjs';
@@ -245,6 +246,7 @@ export async function testEngine(read, clock={unixMs:()=>Date.now(),monotonicMs:
    if(symbol==='ftell'){e.ret(h.text?h.text.tell():h.position);return;}if(symbol==='fclose'){fileEvents.push({operation:'fclose',file:h.file,text:!!h.text});crtFiles.delete(handle);e.ret(0);return;}e.ret(symbol==='feof'&&(h.text?h.text.eof:h.eof)?1:0);return;
   }
 
+  if(symbol==='swprintf'){const n=swprintfStrings(view,arg(0),arg(1),e.cpu_esp()+12);printfEvents.push({operation:symbol,format:wide(arg(1)),characters:n});e.ret(n);return;}
   if(symbol==='vsprintf'){const n=vsprintfBytes(view,arg(0),arg(1),arg(2));printfEvents.push({format:ansi(arg(1)),bytes:n});e.ret(n);return;}
   if(symbol==='strncpy'){const dst=arg(0),src=arg(1),n=arg(2),mem=new Uint8Array(e.memory.buffer);if(n>1048576||dst+n>mem.length||src+n>mem.length)throw new Error('strncpy bounds');let ended=false;for(let i=0;i<n;i++){const ch=ended?0:mem[src+i];if(!ch)ended=true;mem[dst+i]=ch;}e.ret(dst);return;}
   if(symbol==='wcscmp'){const a=wide(arg(0)),b=wide(arg(1));e.ret(a===b?0:a<b?-1:1);return;}
@@ -430,7 +432,7 @@ export async function testEngine(read, clock={unixMs:()=>Date.now(),monotonicMs:
  const gameEngineReport={status:'PASS',selector:'ini:Engine.Engine.GameEngine',selectedClass:wide(get(get(0x1218dfc)+get(selectedEngineClass+0x24)*4)+12),instanceName:wide(get(get(0x1218dfc)+get(gameEngineResult+0x24)*4)+12),instanceAddress:gameEngineResult,objectIndex:engineIndex,objectRegistryMatch:true,inheritsEngine:true,outerIsTransientPackage:true,originalConstructorReturned:true,engineInitCalled:false,rendererStarted:false,openPackageReaders:[...fileHandles.values()].map(h=>h.file),crtFilesClosed:true,nextOriginalInitAddress:'0x'+get(get(gameEngineResult)+0x80).toString(16),scope:'Harness reproduces ArmyOps.exe engine-selection and construction calls at 0x10906b2b..0x10906bcc after original appInit. Windows wizard/launcher UI and UGameEngine::Init are not executed.'};
  let engineInitStop,engineInitReturned=false;
  try{e.method(get(get(gameEngineResult)+0x80),gameEngineResult,0,0,0,0,0);engineInitReturned=true;}catch(err){if(err.message.includes('memory access'))console.error('TRAP',err.stack,JSON.stringify({recentEntries:recentEntries.snapshot().map(a=>'0x'+a.toString(16)),files:fileEvents.slice(-8),eax:e.cpu_eax?.(),ecx:e.cpu_ecx?.()}));engineInitStop=err.message+(err.target!==undefined?' at 0x'+err.target.toString(16):'');}
- const expectedBoundary=options.graphicsBackend?"UNTRANSLATED_GUEST_FUNCTION at 0x30d35b0":'UNIMPLEMENTED_IMPORT: d3d9.dll!Direct3DCreate9';
+ const expectedBoundary=options.graphicsBackend?"UNTRANSLATED_GUEST_FUNCTION at 0x316c6d0":'UNIMPLEMENTED_IMPORT: d3d9.dll!Direct3DCreate9';
  const cacheAddress=engineExports['?GCache@@3VFMemCache@@A'],cacheBuffer=get(cacheAddress+0x10024),cacheBytes=guestAllocations.get(cacheBuffer);
  if(engineInitStop!==expectedBoundary||engineInitReturned||baseEngineInitReturns!==1||get(cacheAddress)!==1||cacheBytes!==67108864)throw new Error('Engine init boundary: '+engineInitStop+' baseReturns='+baseEngineInitReturns+' cacheBytes='+cacheBytes+' karmaProgress='+JSON.stringify({returns:karmaLoaderReturns,readBytes:fileEvents.filter(x=>x.file==='KarmaData/AAKarmaCharacters.ka'&&x.operation==='fread').reduce((n,x)=>n+x.bytes,0),numbers:decimalConversions.length,integers:integerConversions.length})+' d3dEvents='+JSON.stringify(d3d?.events)+' recentCalls='+JSON.stringify(recentCalls)+' recentLogs='+JSON.stringify(logs.slice(-8)));
  const windowsClient=get(gameEngineResult+0x40),windowsClientClass=get(windowsClient+0x28),windowsClientIndex=get(windowsClient+4);
