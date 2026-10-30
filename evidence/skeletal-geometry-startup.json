@@ -1,0 +1,19 @@
+{
+  "status": "PARTIAL",
+  "test": "Node control-flow fixture; no live GPU",
+  "testExitCode": 1,
+  "verified": [
+    "Original Entry and Bridge LoadMap return registered Level objects",
+    "Added 98 executable skeletal mesh instance export seeds with original implementation and dependencies",
+    "Startup passes render sphere, sphere transformation, array shrinking and scale construction boundaries",
+    "WASM compilation has 28129 dispatch targets"
+  ],
+  "boundary": "UNTRANSLATED_GUEST_FUNCTION at 0x100a160",
+  "notVerified": [
+    "Bridge rendering",
+    "Player movement",
+    "120 FPS",
+    "Audio playback",
+    "Online authentication and multiplayer"
+  ]
+}
