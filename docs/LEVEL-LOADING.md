@@ -1,0 +1,9 @@
+# Character/game modules and further Entry loading
+
+Default Node fixed/live/tick-wrap checks pass at `UNTRANSLATED_GUEST_FUNCTION at 0x1007fd0`. AGP_Characters (0x12000000) and AGP_Game (0x12100000) each initialize with four original callbacks, original DLL return 1, balanced ABI and one registered native class. Their original CRT ranges were checked at RVA 0x4000–0x4014. Fourteen game modules now initialize with 193 native classes registered.
+
+Observed original calls added Engine ULevel constructor/serialization, ALevelInfo constructor, another level-related function and ADefaultPhysicsVolume constructor, plus Core UBoolProperty::CopySingleValue. Engine-extra has 6375 functions; Paths has 584. Dispatch coverage verifies 19945 targets. Entry reads increased from 20/5990 bytes to 21/7117 bytes of a 347806-byte package; the test asserts the new exact checkpoint. This remains partial Entry loading, not completed deserialization or Bridge rendering.
+
+Additional originals were staged only following actual missing-file requests, with matching SHA-256 verification. Paths, source sizes, hashes and partial reads appear in [evidence](../evidence/level-loading-node.json). Existing module, dependency, Karma and LipSinc assertions remain active. All 15 independent adapter suites pass. Runtime limits remain unchanged.
+
+Next translate original Core function 0x1007fd0 and continue the observed path. User explicitly requested uninterrupted autonomous progress to playable browser Bridge; an active goal tracks that work. Do not ask for another continue message at checkpoints. Latest browser verification is pending, and no gameplay, multiplayer or FPS result is claimed. Original assets and generated binary-derived outputs remain excluded from GitHub; this source snapshot requires the staged experiment.

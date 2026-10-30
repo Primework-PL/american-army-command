@@ -76,5 +76,19 @@
     "initializersStart": 1073152,
     "initializersEnd": 1074008,
     "maxFunctions": 5000
+  },
+  {
+    "name": "AGP_Characters",
+    "base": 301989888,
+    "initializersStart": 16384,
+    "initializersEnd": 16404,
+    "includeExports": true
+  },
+  {
+    "name": "AGP_Game",
+    "base": 303038464,
+    "initializersStart": 16384,
+    "initializersEnd": 16404,
+    "includeExports": true
   }
 ]

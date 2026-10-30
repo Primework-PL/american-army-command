@@ -9,7 +9,7 @@ Research prototype for running original America’s Army 2.8.5 in a browser, wit
 - Original Core/Engine initialization and registration of 341 native classes in a local x86-to-WebAssembly experiment.
 - Original renderer object construction and entry into its initialization routine.
 - Conservative 304-byte Direct3D9 GetDeviceCaps result consumed by original renderer code. Five CheckDeviceFormat queries return NOTAVAILABLE and original execution continues to the next sound-package boundary after DBAuth initialization after Karma loading, 47 LipSinc controller reads and entry into original LoadMap.
-- Original LoadMap entered once and read 5990 bytes from Entry.aao. This is partial package loading, not a rendered map. Twelve additional original modules initialize and 191 native classes register in Node tests; the final browser rerun is pending. See [current checkpoint](docs/ANIMATION-PACKAGES.md).
+- Original LoadMap entered once and read 5990 bytes from Entry.aao. This is partial package loading, not a rendered map. Fourteen additional original modules initialize and 193 native classes register in Node tests; the final browser rerun is pending. See [current checkpoint](docs/LEVEL-LOADING.md).
 - Separate browser WebGL2 drawing diagnostics and a restricted diagnostic D3D device. The original game does not yet create that device or draw a map.
 - Input and Windows API adapters with bounded behavior and explicit failures for unsupported operations.
 
@@ -25,6 +25,6 @@ This is the first source snapshot, **not yet a self-contained, reproducible game
 
 Original game assets, binaries and generated code derived from game binaries are not included. Do not upload them to this repository. Browser delivery and authorization to distribute game assets must be handled separately.
 
-See [roadmap](docs/ROADMAP.md), [architecture](docs/ARCHITECTURE.md), [provenance](docs/PROVENANCE.md) and the [current Node evidence](evidence/animation-packages-node.json). The [prior browser evidence](evidence/lipsinc-entry-browser.json) predates the new native modules.
+See [roadmap](docs/ROADMAP.md), [architecture](docs/ARCHITECTURE.md), [provenance](docs/PROVENANCE.md) and the [current Node evidence](evidence/level-loading-node.json). The [prior browser evidence](evidence/lipsinc-entry-browser.json) predates the new native modules.
 
 Editor DLL attach and all 40 native class registrations now complete. See current checkpoint.
