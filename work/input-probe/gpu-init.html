@@ -3,6 +3,6 @@ import{probeGraphics}from'./gpu-backend.mjs';import{testEngine}from'./test-core.
 try{const canvas=document.querySelector('canvas'),probe=probeGraphics(canvas),gl=canvas.getContext('webgl2');
 const graphicsBackend={source:'Live browser WebGL2 context after verified draw/readback',available:()=>!gl.isContextLost()};
 const read=async n=>{const r=await fetch('./'+n);if(!r.ok)throw new Error('Missing '+n);return r.arrayBuffer();};
-const r=await testEngine(read,undefined,{graphicsBackend});document.querySelector('#status').textContent=JSON.stringify({verificationStatus:r.verificationStatus,probe,stringAccessorChecks:r.stringAccessorChecks,renderer:r.rendererReport},null,2);
+const r=await testEngine(read,undefined,{graphicsBackend});document.querySelector('#status').textContent=JSON.stringify({verificationStatus:r.verificationStatus,probe,conversionEvents:r.conversionEvents,stringAccessorChecks:r.stringAccessorChecks,renderer:r.rendererReport},null,2);
 }catch(e){document.querySelector('#status').textContent=JSON.stringify({status:'FAIL',error:e.message});}
 </script></html>
