@@ -1,0 +1,11 @@
+{
+  "compiled": [
+    "work/input-probe/paths/compile-0106.c",
+    "work/input-probe/harness.c"
+  ],
+  "engineChunks": 54,
+  "engineFunctions": 8608,
+  "pathsChunks": 9,
+  "pathsFunctions": 1142,
+  "elapsedSeconds": 12.74809625
+}

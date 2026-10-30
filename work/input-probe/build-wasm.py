@@ -9,7 +9,12 @@ engine_source=out/'engine-extra/functions.c'
 chunks,addresses=write_chunks(engine_source)
 expected={int(x,16) for x in json.loads((out/'engine-extra/metadata.json').read_text())['functions']}
 assert addresses==expected, 'Engine compile partition coverage mismatch'
-sources=[part for src in sources for part in (chunks if src==engine_source else [src])]
+paths_source=out/'paths/functions.c'
+paths_chunks,paths_addresses=write_chunks(paths_source)
+paths_expected={int(x,16) for x in json.loads((out/'paths/metadata.json').read_text())['functions']}
+assert paths_addresses==paths_expected, 'Core paths compile partition coverage mismatch'
+partitions={engine_source:chunks,paths_source:paths_chunks}
+sources=[part for src in sources for part in partitions.get(src,[src])]
 objects=[]
 compiled=[]
 started=time.monotonic()
@@ -25,5 +30,5 @@ for i,src in enumerate(sources):
   subprocess.run([str(clang),'-O2','-fno-delete-null-pointer-checks','-I'+str(root/'work/nfsu2-web/runtime'),'-c',str(src),'-o',str(dest)],check=True)
 subprocess.run([str(clang),'-nostartfiles',*objects,'-Wl,--no-entry','-Wl,--export-memory','-Wl,--initial-memory=603979776','-o',str(out/'startup.wasm')],check=True)
 
-(out/'last-build.json').write_text(json.dumps({'compiled':compiled,'engineChunks':len(chunks),'engineFunctions':len(addresses),'elapsedSeconds':time.monotonic()-started},indent=2)+'\n')
+(out/'last-build.json').write_text(json.dumps({'compiled':compiled,'engineChunks':len(chunks),'engineFunctions':len(addresses),'pathsChunks':len(paths_chunks),'pathsFunctions':len(paths_addresses),'elapsedSeconds':time.monotonic()-started},indent=2)+'\n')
 print('Compiled',len(compiled),'sources; Engine chunks',len(chunks),'functions',len(addresses),flush=True)
