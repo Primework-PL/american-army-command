@@ -1,0 +1,18 @@
+{
+  "status": "PARTIAL",
+  "test": "Node control-flow fixture; not a browser rendering or gameplay test",
+  "boundary": "UNTRANSLATED_GUEST_FUNCTION at 0x3221780",
+  "verified": [
+    "Original Entry and Bridge LoadMap returns retain registered Level objects",
+    "Startup progresses beyond primitive collision extent/center, coordinate transforms, mesh instance retrieval and skeletal mesh instance class lookup",
+    "WASM compilation completed with 28001 dispatch targets"
+  ],
+  "notVerified": [
+    "Bridge rendering",
+    "Player movement",
+    "120 FPS",
+    "Audio playback",
+    "Online authentication and multiplayer"
+  ],
+  "testExitCode": 1
+}
