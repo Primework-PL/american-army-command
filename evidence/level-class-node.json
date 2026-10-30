@@ -1,0 +1,1709 @@
+{
+  "verificationStatus": "PASS",
+  "status": "PARTIAL",
+  "gameModulesReport": [
+    {
+      "name": "AGP_Gameplay",
+      "base": 287309824,
+      "preferredBase": 268435456,
+      "size": 24576,
+      "relocations": 202,
+      "translatedFunctions": 81,
+      "attached": true,
+      "processAttach": {
+        "name": "AGP_Gameplay",
+        "status": "PASS",
+        "returnValue": 1,
+        "abiBalanced": true,
+        "initializers": 4,
+        "initializerVerification": "initterm callbacks completed"
+      },
+      "nativeClasses": [
+        {
+          "symbol": "?PrivateStaticClass@UAGP_Gameplay_PBVerification@@0VUClass@@A",
+          "address": 287326336,
+          "registered": true,
+          "name": "AGP_Gameplay_PBVerification"
+        }
+      ],
+      "scope": "Original module initialization and class registry evidence; no gameplay or anti-cheat service compatibility claim"
+    },
+    {
+      "name": "AGP",
+      "base": 275775488,
+      "preferredBase": 275775488,
+      "size": 851968,
+      "relocations": 20495,
+      "translatedFunctions": 1852,
+      "attached": true,
+      "processAttach": {
+        "name": "AGP",
+        "status": "PASS",
+        "returnValue": 1,
+        "abiBalanced": true,
+        "initializers": 179,
+        "initializerVerification": "initterm callbacks completed"
+      },
+      "nativeClasses": [
+        {
+          "symbol": "?PrivateStaticClass@AAGP_GameInfo@@0VUClass@@A",
+          "address": 276307512,
+          "registered": true,
+          "name": "AGP_GameInfo"
+        },
+        {
+          "symbol": "?PrivateStaticClass@AAGP_HUD@@0VUClass@@A",
+          "address": 276308848,
+          "registered": true,
+          "name": "AGP_HUD"
+        },
+        {
+          "symbol": "?PrivateStaticClass@AAGP_Pawn@@0VUClass@@A",
+          "address": 276310192,
+          "registered": true,
+          "name": "AGP_Pawn"
+        },
+        {
+          "symbol": "?PrivateStaticClass@AAGP_VehicleReplicationInfo@@0VUClass@@A",
+          "address": 276311528,
+          "registered": true,
+          "name": "AGP_VehicleReplicationInfo"
+        },
+        {
+          "symbol": "?PrivateStaticClass@AAGP_Weapon@@0VUClass@@A",
+          "address": 276312864,
+          "registered": true,
+          "name": "AGP_Weapon"
+        },
+        {
+          "symbol": "?PrivateStaticClass@AAgentController@@0VUClass@@A",
+          "address": 276306176,
+          "registered": true,
+          "name": "AgentController"
+        },
+        {
+          "symbol": "?PrivateStaticClass@ABaseScope@@0VUClass@@A",
+          "address": 276314200,
+          "registered": true,
+          "name": "BaseScope"
+        },
+        {
+          "symbol": "?PrivateStaticClass@ABodyPanel@@0VUClass@@A",
+          "address": 276315536,
+          "registered": true,
+          "name": "BodyPanel"
+        },
+        {
+          "symbol": "?PrivateStaticClass@AHumanController@@0VUClass@@A",
+          "address": 276317032,
+          "registered": true,
+          "name": "HumanController"
+        },
+        {
+          "symbol": "?PrivateStaticClass@AInfantryHUD@@0VUClass@@A",
+          "address": 276318472,
+          "registered": true,
+          "name": "InfantryHUD"
+        },
+        {
+          "symbol": "?PrivateStaticClass@ALaserProjector@@0VUClass@@A",
+          "address": 276319808,
+          "registered": true,
+          "name": "LaserProjector"
+        },
+        {
+          "symbol": "?PrivateStaticClass@ANPCAICombatController@@0VUClass@@A",
+          "address": 276534168,
+          "registered": true,
+          "name": "NPCAICombatController"
+        },
+        {
+          "symbol": "?PrivateStaticClass@ANPCAlamoFirePositionPathNode@@0VUClass@@A",
+          "address": 276535504,
+          "registered": true,
+          "name": "NPCAlamoFirePositionPathNode"
+        },
+        {
+          "symbol": "?PrivateStaticClass@ANPCBaseController@@0VUClass@@A",
+          "address": 276536848,
+          "registered": true,
+          "name": "NPCBaseController"
+        },
+        {
+          "symbol": "?PrivateStaticClass@ANPCBaseSoldierController@@0VUClass@@A",
+          "address": 276538184,
+          "registered": true,
+          "name": "NPCBaseSoldierController"
+        },
+        {
+          "symbol": "?PrivateStaticClass@ANPCCamperFirePositionPathNode@@0VUClass@@A",
+          "address": 276539520,
+          "registered": true,
+          "name": "NPCCamperFirePositionPathNode"
+        },
+        {
+          "symbol": "?PrivateStaticClass@ANPCCommandoController@@0VUClass@@A",
+          "address": 276540856,
+          "registered": true,
+          "name": "NPCCommandoController"
+        },
+        {
+          "symbol": "?PrivateStaticClass@ANPCCoverPositionPathNode@@0VUClass@@A",
+          "address": 276542192,
+          "registered": true,
+          "name": "NPCCoverPositionPathNode"
+        },
+        {
+          "symbol": "?PrivateStaticClass@ANPCDoorEntryPathNode@@0VUClass@@A",
+          "address": 276543528,
+          "registered": true,
+          "name": "NPCDoorEntryPathNode"
+        },
+        {
+          "symbol": "?PrivateStaticClass@ANPCDuckAndCoverPathNode@@0VUClass@@A",
+          "address": 276544864,
+          "registered": true,
+          "name": "NPCDuckAndCoverPathNode"
+        },
+        {
+          "symbol": "?PrivateStaticClass@ANPCFirePositionPathNode@@0VUClass@@A",
+          "address": 276546200,
+          "registered": true,
+          "name": "NPCFirePositionPathNode"
+        },
+        {
+          "symbol": "?PrivateStaticClass@ANPCLadderPathNode@@0VUClass@@A",
+          "address": 276547536,
+          "registered": true,
+          "name": "NPCLadderPathNode"
+        },
+        {
+          "symbol": "?PrivateStaticClass@ANPCMortarSpotterController@@0VUClass@@A",
+          "address": 276548872,
+          "registered": true,
+          "name": "NPCMortarSpotterController"
+        },
+        {
+          "symbol": "?PrivateStaticClass@ANPCNCOController@@0VUClass@@A",
+          "address": 276550208,
+          "registered": true,
+          "name": "NPCNCOController"
+        },
+        {
+          "symbol": "?PrivateStaticClass@ANPCPathNode@@0VUClass@@A",
+          "address": 276551544,
+          "registered": true,
+          "name": "NPCPathNode"
+        },
+        {
+          "symbol": "?PrivateStaticClass@ANPCPathNodeBuilder@@0VUClass@@A",
+          "address": 276552880,
+          "registered": true,
+          "name": "NPCPathNodeBuilder"
+        },
+        {
+          "symbol": "?PrivateStaticClass@ANPCPlayerStart@@0VUClass@@A",
+          "address": 276554216,
+          "registered": true,
+          "name": "NPCPlayerStart"
+        },
+        {
+          "symbol": "?PrivateStaticClass@ANPCPlayerStartCivilian@@0VUClass@@A",
+          "address": 276555552,
+          "registered": true,
+          "name": "NPCPlayerStartCivilian"
+        },
+        {
+          "symbol": "?PrivateStaticClass@ANPCPlayerStartCommando@@0VUClass@@A",
+          "address": 276556888,
+          "registered": true,
+          "name": "NPCPlayerStartCommando"
+        },
+        {
+          "symbol": "?PrivateStaticClass@ANPCPlayerStartGrunt@@0VUClass@@A",
+          "address": 276558224,
+          "registered": true,
+          "name": "NPCPlayerStartGrunt"
+        },
+        {
+          "symbol": "?PrivateStaticClass@ANPCPlayerStartMortarSpotter@@0VUClass@@A",
+          "address": 276559560,
+          "registered": true,
+          "name": "NPCPlayerStartMortarSpotter"
+        },
+        {
+          "symbol": "?PrivateStaticClass@ANPCPlayerStartNCO@@0VUClass@@A",
+          "address": 276560896,
+          "registered": true,
+          "name": "NPCPlayerStartNCO"
+        },
+        {
+          "symbol": "?PrivateStaticClass@ANPCPlayerStartOfficer@@0VUClass@@A",
+          "address": 276562232,
+          "registered": true,
+          "name": "NPCPlayerStartOfficer"
+        },
+        {
+          "symbol": "?PrivateStaticClass@ANPCPlayerStartSoldier@@0VUClass@@A",
+          "address": 276563568,
+          "registered": true,
+          "name": "NPCPlayerStartSoldier"
+        },
+        {
+          "symbol": "?PrivateStaticClass@ANPCRestStopPathNode@@0VUClass@@A",
+          "address": 276564904,
+          "registered": true,
+          "name": "NPCRestStopPathNode"
+        },
+        {
+          "symbol": "?PrivateStaticClass@ANPCRoadPathNode@@0VUClass@@A",
+          "address": 276566240,
+          "registered": true,
+          "name": "NPCRoadPathNode"
+        },
+        {
+          "symbol": "?PrivateStaticClass@ANPCWaypointPathNode@@0VUClass@@A",
+          "address": 276567576,
+          "registered": true,
+          "name": "NPCWaypointPathNode"
+        },
+        {
+          "symbol": "?PrivateStaticClass@ANavigationMapImageVolume@@0VUClass@@A",
+          "address": 276321152,
+          "registered": true,
+          "name": "NavigationMapImageVolume"
+        },
+        {
+          "symbol": "?PrivateStaticClass@AStudentController@@0VUClass@@A",
+          "address": 276568912,
+          "registered": true,
+          "name": "StudentController"
+        },
+        {
+          "symbol": "?PrivateStaticClass@UCamEffect_BlurOut@@0VUClass@@A",
+          "address": 276570248,
+          "registered": true,
+          "name": "CamEffect_BlurOut"
+        },
+        {
+          "symbol": "?PrivateStaticClass@UCamEffect_FlashBang@@0VUClass@@A",
+          "address": 276571784,
+          "registered": true,
+          "name": "CamEffect_FlashBang"
+        },
+        {
+          "symbol": "?PrivateStaticClass@URopeBeamEmitter@@0VUClass@@A",
+          "address": 276573176,
+          "registered": true,
+          "name": "RopeBeamEmitter"
+        }
+      ],
+      "scope": "Original module initialization and class registry evidence; no gameplay or anti-cheat service compatibility claim"
+    },
+    {
+      "name": "AGP_UI",
+      "base": 288358400,
+      "preferredBase": 268435456,
+      "size": 24576,
+      "relocations": 202,
+      "translatedFunctions": 81,
+      "attached": true,
+      "processAttach": {
+        "name": "AGP_UI",
+        "status": "PASS",
+        "returnValue": 1,
+        "abiBalanced": true,
+        "initializers": 4,
+        "initializerVerification": "initterm callbacks completed"
+      },
+      "nativeClasses": [
+        {
+          "symbol": "?PrivateStaticClass@UAGP_UI_PBVerification@@0VUClass@@A",
+          "address": 288374888,
+          "registered": true,
+          "name": "AGP_UI_PBVerification"
+        }
+      ],
+      "scope": "Original module initialization and class registry evidence; no gameplay or anti-cheat service compatibility claim"
+    },
+    {
+      "name": "IpDrv",
+      "base": 289406976,
+      "preferredBase": 275775488,
+      "size": 339968,
+      "relocations": 10421,
+      "translatedFunctions": 1034,
+      "attached": true,
+      "processAttach": {
+        "name": "IpDrv",
+        "status": "PASS",
+        "returnValue": 1,
+        "abiBalanced": true,
+        "initializers": 135,
+        "initializerVerification": "initterm callbacks completed"
+      },
+      "nativeClasses": [
+        {
+          "symbol": "?PrivateStaticClass@AGameSpyQR@@0VUClass@@A",
+          "address": 289696688,
+          "registered": true,
+          "name": "GameSpyQR"
+        },
+        {
+          "symbol": "?PrivateStaticClass@AGameSpyServerList@@0VUClass@@A",
+          "address": 289698040,
+          "registered": true,
+          "name": "GameSpyServerList"
+        },
+        {
+          "symbol": "?PrivateStaticClass@AHttpLink@@0VUClass@@A",
+          "address": 289699376,
+          "registered": true,
+          "name": "HttpLink"
+        },
+        {
+          "symbol": "?PrivateStaticClass@AInternetLink@@0VUClass@@A",
+          "address": 289702064,
+          "registered": true,
+          "name": "InternetLink"
+        },
+        {
+          "symbol": "?PrivateStaticClass@AMasterServerClient@@0VUClass@@A",
+          "address": 289706320,
+          "registered": true,
+          "name": "MasterServerClient"
+        },
+        {
+          "symbol": "?PrivateStaticClass@AMasterServerGameStats@@0VUClass@@A",
+          "address": 289708992,
+          "registered": true,
+          "name": "MasterServerGameStats"
+        },
+        {
+          "symbol": "?PrivateStaticClass@AMasterServerLink@@0VUClass@@A",
+          "address": 289704984,
+          "registered": true,
+          "name": "MasterServerLink"
+        },
+        {
+          "symbol": "?PrivateStaticClass@AMasterServerUplink@@0VUClass@@A",
+          "address": 289707656,
+          "registered": true,
+          "name": "MasterServerUplink"
+        },
+        {
+          "symbol": "?PrivateStaticClass@AServerBrowserBase@@0VUClass@@A",
+          "address": 289700712,
+          "registered": true,
+          "name": "ServerBrowserBase"
+        },
+        {
+          "symbol": "?PrivateStaticClass@AServerQueryClient@@0VUClass@@A",
+          "address": 289703648,
+          "registered": true,
+          "name": "ServerQueryClient"
+        },
+        {
+          "symbol": "?PrivateStaticClass@ATcpLink@@0VUClass@@A",
+          "address": 289710912,
+          "registered": true,
+          "name": "TcpLink"
+        },
+        {
+          "symbol": "?PrivateStaticClass@ATcpLinkBigBinary@@0VUClass@@A",
+          "address": 289712248,
+          "registered": true,
+          "name": "TcpLinkBigBinary"
+        },
+        {
+          "symbol": "?PrivateStaticClass@AUdpLink@@0VUClass@@A",
+          "address": 289718944,
+          "registered": true,
+          "name": "UdpLink"
+        },
+        {
+          "symbol": "?PrivateStaticClass@UTcpNetDriver@@0VUClass@@A",
+          "address": 289714928,
+          "registered": true,
+          "name": "TcpNetDriver"
+        },
+        {
+          "symbol": "?PrivateStaticClass@UTcpipConnection@@0VUClass@@A",
+          "address": 289713592,
+          "registered": true,
+          "name": "TcpipConnection"
+        }
+      ],
+      "scope": "Original module initialization and class registry evidence; no gameplay or anti-cheat service compatibility claim"
+    },
+    {
+      "name": "libgmp",
+      "base": 296747008,
+      "preferredBase": 1726218240,
+      "size": 716800,
+      "relocations": 1032,
+      "translatedFunctions": 46,
+      "attached": true,
+      "processAttach": {
+        "name": "libgmp",
+        "status": "PASS",
+        "returnValue": 1,
+        "abiBalanced": true,
+        "initializers": 1,
+        "initializerVerification": "constructor entries plus successful original process attach"
+      },
+      "nativeClasses": [],
+      "scope": "Original module initialization and class registry evidence; no gameplay or anti-cheat service compatibility claim"
+    },
+    {
+      "name": "libdbauth",
+      "base": 291504128,
+      "preferredBase": 1843134464,
+      "size": 5148672,
+      "relocations": 17313,
+      "translatedFunctions": 157,
+      "attached": true,
+      "processAttach": {
+        "name": "libdbauth",
+        "status": "PASS",
+        "returnValue": 1,
+        "abiBalanced": true,
+        "initializers": 1,
+        "initializerVerification": "constructor entries plus successful original process attach"
+      },
+      "nativeClasses": [],
+      "scope": "Original module initialization and class registry evidence; no gameplay or anti-cheat service compatibility claim"
+    },
+    {
+      "name": "DBAuth",
+      "base": 290455552,
+      "preferredBase": 275775488,
+      "size": 311296,
+      "relocations": 9407,
+      "translatedFunctions": 924,
+      "attached": true,
+      "processAttach": {
+        "name": "DBAuth",
+        "status": "PASS",
+        "returnValue": 1,
+        "abiBalanced": true,
+        "initializers": 148,
+        "initializerVerification": "initterm callbacks completed"
+      },
+      "nativeClasses": [
+        {
+          "symbol": "?PrivateStaticClass@AAuthorizeServerRequestAdapter@@0VUClass@@A",
+          "address": 290703184,
+          "registered": true,
+          "name": "AuthorizeServerRequestAdapter"
+        },
+        {
+          "symbol": "?PrivateStaticClass@AAuthorizeUserRequestAdapter@@0VUClass@@A",
+          "address": 290701848,
+          "registered": true,
+          "name": "AuthorizeUserRequestAdapter"
+        },
+        {
+          "symbol": "?PrivateStaticClass@ACommunicationRequestAdapter@@0VUClass@@A",
+          "address": 290699176,
+          "registered": true,
+          "name": "CommunicationRequestAdapter"
+        },
+        {
+          "symbol": "?PrivateStaticClass@ADBMBS@@0VUClass@@A",
+          "address": 290716008,
+          "registered": true,
+          "name": "DBMBS"
+        },
+        {
+          "symbol": "?PrivateStaticClass@ADCDS@@0VUClass@@A",
+          "address": 290717344,
+          "registered": true,
+          "name": "DCDS"
+        },
+        {
+          "symbol": "?PrivateStaticClass@AGetFavoritesRequestAdapter@@0VUClass@@A",
+          "address": 290719792,
+          "registered": true,
+          "name": "GetFavoritesRequestAdapter"
+        },
+        {
+          "symbol": "?PrivateStaticClass@AGetNewsRequestAdapter@@0VUClass@@A",
+          "address": 290700512,
+          "registered": true,
+          "name": "GetNewsRequestAdapter"
+        },
+        {
+          "symbol": "?PrivateStaticClass@AGetRecordBriefRequestAdapter@@0VUClass@@A",
+          "address": 290709864,
+          "registered": true,
+          "name": "GetRecordBriefRequestAdapter"
+        },
+        {
+          "symbol": "?PrivateStaticClass@AMBSGetServerInfoRequestAdapter@@0VUClass@@A",
+          "address": 290731816,
+          "registered": true,
+          "name": "MBSGetServerInfoRequestAdapter"
+        },
+        {
+          "symbol": "?PrivateStaticClass@AMBSGetServerListRequestAdapter@@0VUClass@@A",
+          "address": 290730480,
+          "registered": true,
+          "name": "MBSGetServerListRequestAdapter"
+        },
+        {
+          "symbol": "?PrivateStaticClass@AMBSPingMBSServerRequestAdapter@@0VUClass@@A",
+          "address": 290729144,
+          "registered": true,
+          "name": "MBSPingMBSServerRequestAdapter"
+        },
+        {
+          "symbol": "?PrivateStaticClass@AMBSPingServerRequestAdapter@@0VUClass@@A",
+          "address": 290733152,
+          "registered": true,
+          "name": "MBSPingServerRequestAdapter"
+        },
+        {
+          "symbol": "?PrivateStaticClass@AMBSServerLoginRequestAdapter@@0VUClass@@A",
+          "address": 290726472,
+          "registered": true,
+          "name": "MBSServerLoginRequestAdapter"
+        },
+        {
+          "symbol": "?PrivateStaticClass@AMBSUpdateServerStateRequestAdapter@@0VUClass@@A",
+          "address": 290727808,
+          "registered": true,
+          "name": "MBSUpdateServerStateRequestAdapter"
+        },
+        {
+          "symbol": "?PrivateStaticClass@AMissionCompleteRequestAdapter@@0VUClass@@A",
+          "address": 290705856,
+          "registered": true,
+          "name": "MissionCompleteRequestAdapter"
+        },
+        {
+          "symbol": "?PrivateStaticClass@ASTSRequestAdapter@@0VUClass@@A",
+          "address": 290708528,
+          "registered": true,
+          "name": "STSRequestAdapter"
+        },
+        {
+          "symbol": "?PrivateStaticClass@AServerBrowserDBMBS@@0VUClass@@A",
+          "address": 290734488,
+          "registered": true,
+          "name": "ServerBrowserDBMBS"
+        },
+        {
+          "symbol": "?PrivateStaticClass@AUpdateFavoritesRequestAdapter@@0VUClass@@A",
+          "address": 290721128,
+          "registered": true,
+          "name": "UpdateFavoritesRequestAdapter"
+        },
+        {
+          "symbol": "?PrivateStaticClass@AUpdateTournamentResultsRequestAdapter@@0VUClass@@A",
+          "address": 290707192,
+          "registered": true,
+          "name": "UpdateTournamentResultsRequestAdapter"
+        },
+        {
+          "symbol": "?PrivateStaticClass@AUpdateTrustAndExperienceRequestAdapter@@0VUClass@@A",
+          "address": 290704520,
+          "registered": true,
+          "name": "UpdateTrustAndExperienceRequestAdapter"
+        },
+        {
+          "symbol": "?PrivateStaticClass@UDBAuth@@0VUClass@@A",
+          "address": 290712384,
+          "registered": true,
+          "name": "DBAuth"
+        },
+        {
+          "symbol": "?PrivateStaticClass@UGenerateKey@@0VUClass@@A",
+          "address": 290722464,
+          "registered": true,
+          "name": "GenerateKey"
+        },
+        {
+          "symbol": "?PrivateStaticClass@UKeyGenerator@@0VUClass@@A",
+          "address": 290723800,
+          "registered": true,
+          "name": "KeyGenerator"
+        },
+        {
+          "symbol": "?PrivateStaticClass@UServerListSorter@@0VUClass@@A",
+          "address": 290735824,
+          "registered": true,
+          "name": "ServerListSorter"
+        },
+        {
+          "symbol": "?PrivateStaticClass@UTimeLimitedKeyGenerator@@0VUClass@@A",
+          "address": 290725136,
+          "registered": true,
+          "name": "TimeLimitedKeyGenerator"
+        },
+        {
+          "symbol": "?PrivateStaticClass@UTimeLimitedKeyGeneratorCommandlet@@0VUClass@@A",
+          "address": 290737168,
+          "registered": true,
+          "name": "TimeLimitedKeyGeneratorCommandlet"
+        }
+      ],
+      "scope": "Original module initialization and class registry evidence; no gameplay or anti-cheat service compatibility claim"
+    },
+    {
+      "name": "AGP_Effects",
+      "base": 297795584,
+      "preferredBase": 268435456,
+      "size": 24576,
+      "relocations": 202,
+      "translatedFunctions": 81,
+      "attached": true,
+      "processAttach": {
+        "name": "AGP_Effects",
+        "status": "PASS",
+        "returnValue": 1,
+        "abiBalanced": true,
+        "initializers": 4,
+        "initializerVerification": "initterm callbacks completed"
+      },
+      "nativeClasses": [
+        {
+          "symbol": "?PrivateStaticClass@UAGP_Effects_PBVerification@@0VUClass@@A",
+          "address": 297812088,
+          "registered": true,
+          "name": "AGP_Effects_PBVerification"
+        }
+      ],
+      "scope": "Original module initialization and class registry evidence; no gameplay or anti-cheat service compatibility claim"
+    },
+    {
+      "name": "Gameplay",
+      "base": 298844160,
+      "preferredBase": 268435456,
+      "size": 57344,
+      "relocations": 400,
+      "translatedFunctions": 170,
+      "attached": true,
+      "processAttach": {
+        "name": "Gameplay",
+        "status": "PASS",
+        "returnValue": 1,
+        "abiBalanced": true,
+        "initializers": 3,
+        "initializerVerification": "initterm callbacks completed"
+      },
+      "nativeClasses": [
+        {
+          "symbol": "?PrivateStaticClass@AScriptedController@@0VUClass@@A",
+          "address": 298882640,
+          "registered": true,
+          "name": "ScriptedController"
+        }
+      ],
+      "scope": "Original module initialization and class registry evidence; no gameplay or anti-cheat service compatibility claim"
+    },
+    {
+      "name": "XInterface",
+      "base": 299892736,
+      "preferredBase": 268435456,
+      "size": 589824,
+      "relocations": 16061,
+      "translatedFunctions": 1303,
+      "attached": true,
+      "processAttach": {
+        "name": "XInterface",
+        "status": "PASS",
+        "returnValue": 1,
+        "abiBalanced": true,
+        "initializers": 324,
+        "initializerVerification": "initterm callbacks completed"
+      },
+      "nativeClasses": [
+        {
+          "symbol": "?PrivateStaticClass@AHudBase@@0VUClass@@A",
+          "address": 300366072,
+          "registered": true,
+          "name": "HudBase"
+        },
+        {
+          "symbol": "?PrivateStaticClass@UCoolImage@@0VUClass@@A",
+          "address": 300426208,
+          "registered": true,
+          "name": "CoolImage"
+        },
+        {
+          "symbol": "?PrivateStaticClass@UGUI@@0VUClass@@A",
+          "address": 300434232,
+          "registered": true,
+          "name": "GUI"
+        },
+        {
+          "symbol": "?PrivateStaticClass@UGUIBorder@@0VUClass@@A",
+          "address": 300396816,
+          "registered": true,
+          "name": "GUIBorder"
+        },
+        {
+          "symbol": "?PrivateStaticClass@UGUIButton@@0VUClass@@A",
+          "address": 300404832,
+          "registered": true,
+          "name": "GUIButton"
+        },
+        {
+          "symbol": "?PrivateStaticClass@UGUICharacterList@@0VUClass@@A",
+          "address": 300386128,
+          "registered": true,
+          "name": "GUICharacterList"
+        },
+        {
+          "symbol": "?PrivateStaticClass@UGUICheckBoxButton@@0VUClass@@A",
+          "address": 300407504,
+          "registered": true,
+          "name": "GUICheckBoxButton"
+        },
+        {
+          "symbol": "?PrivateStaticClass@UGUICircularImageList@@0VUClass@@A",
+          "address": 300390136,
+          "registered": true,
+          "name": "GUICircularImageList"
+        },
+        {
+          "symbol": "?PrivateStaticClass@UGUICircularList@@0VUClass@@A",
+          "address": 300384792,
+          "registered": true,
+          "name": "GUICircularList"
+        },
+        {
+          "symbol": "?PrivateStaticClass@UGUIComboBox@@0VUClass@@A",
+          "address": 300419528,
+          "registered": true,
+          "name": "GUIComboBox"
+        },
+        {
+          "symbol": "?PrivateStaticClass@UGUIComponent@@0VUClass@@A",
+          "address": 300438240,
+          "registered": true,
+          "name": "GUIComponent"
+        },
+        {
+          "symbol": "?PrivateStaticClass@UGUIContextMenu@@0VUClass@@A",
+          "address": 300428880,
+          "registered": true,
+          "name": "GUIContextMenu"
+        },
+        {
+          "symbol": "?PrivateStaticClass@UGUIController@@0VUClass@@A",
+          "address": 300432896,
+          "registered": true,
+          "name": "GUIController"
+        },
+        {
+          "symbol": "?PrivateStaticClass@UGUIEditBox@@0VUClass@@A",
+          "address": 300410176,
+          "registered": true,
+          "name": "GUIEditBox"
+        },
+        {
+          "symbol": "?PrivateStaticClass@UGUIFloatEdit@@0VUClass@@A",
+          "address": 300412848,
+          "registered": true,
+          "name": "GUIFloatEdit"
+        },
+        {
+          "symbol": "?PrivateStaticClass@UGUIFont@@0VUClass@@A",
+          "address": 300435568,
+          "registered": true,
+          "name": "GUIFont"
+        },
+        {
+          "symbol": "?PrivateStaticClass@UGUIGFXButton@@0VUClass@@A",
+          "address": 300406168,
+          "registered": true,
+          "name": "GUIGFXButton"
+        },
+        {
+          "symbol": "?PrivateStaticClass@UGUIGripButtonBase@@0VUClass@@A",
+          "address": 300418192,
+          "registered": true,
+          "name": "GUIGripButtonBase"
+        },
+        {
+          "symbol": "?PrivateStaticClass@UGUIHorzList@@0VUClass@@A",
+          "address": 300383456,
+          "registered": true,
+          "name": "GUIHorzList"
+        },
+        {
+          "symbol": "?PrivateStaticClass@UGUIImage@@0VUClass@@A",
+          "address": 300394144,
+          "registered": true,
+          "name": "GUIImage"
+        },
+        {
+          "symbol": "?PrivateStaticClass@UGUILabel@@0VUClass@@A",
+          "address": 300395480,
+          "registered": true,
+          "name": "GUILabel"
+        },
+        {
+          "symbol": "?PrivateStaticClass@UGUIList@@0VUClass@@A",
+          "address": 300376776,
+          "registered": true,
+          "name": "GUIList"
+        },
+        {
+          "symbol": "?PrivateStaticClass@UGUIListBase@@0VUClass@@A",
+          "address": 300374104,
+          "registered": true,
+          "name": "GUIListBase"
+        },
+        {
+          "symbol": "?PrivateStaticClass@UGUIListBox@@0VUClass@@A",
+          "address": 300368760,
+          "registered": true,
+          "name": "GUIListBox"
+        },
+        {
+          "symbol": "?PrivateStaticClass@UGUIListBoxBase@@0VUClass@@A",
+          "address": 300367424,
+          "registered": true,
+          "name": "GUIListBoxBase"
+        },
+        {
+          "symbol": "?PrivateStaticClass@UGUIMenuOption@@0VUClass@@A",
+          "address": 300420864,
+          "registered": true,
+          "name": "GUIMenuOption"
+        },
+        {
+          "symbol": "?PrivateStaticClass@UGUIMultiColumnList@@0VUClass@@A",
+          "address": 300382120,
+          "registered": true,
+          "name": "GUIMultiColumnList"
+        },
+        {
+          "symbol": "?PrivateStaticClass@UGUIMultiColumnListBox@@0VUClass@@A",
+          "address": 300371432,
+          "registered": true,
+          "name": "GUIMultiColumnListBox"
+        },
+        {
+          "symbol": "?PrivateStaticClass@UGUIMultiColumnListHeader@@0VUClass@@A",
+          "address": 300387464,
+          "registered": true,
+          "name": "GUIMultiColumnListHeader"
+        },
+        {
+          "symbol": "?PrivateStaticClass@UGUIMultiComponent@@0VUClass@@A",
+          "address": 300439576,
+          "registered": true,
+          "name": "GUIMultiComponent"
+        },
+        {
+          "symbol": "?PrivateStaticClass@UGUIMultiOptionList@@0VUClass@@A",
+          "address": 300379448,
+          "registered": true,
+          "name": "GUIMultiOptionList"
+        },
+        {
+          "symbol": "?PrivateStaticClass@UGUINumericEdit@@0VUClass@@A",
+          "address": 300411512,
+          "registered": true,
+          "name": "GUINumericEdit"
+        },
+        {
+          "symbol": "?PrivateStaticClass@UGUIPage@@0VUClass@@A",
+          "address": 300392808,
+          "registered": true,
+          "name": "GUIPage"
+        },
+        {
+          "symbol": "?PrivateStaticClass@UGUIPanel@@0VUClass@@A",
+          "address": 300399488,
+          "registered": true,
+          "name": "GUIPanel"
+        },
+        {
+          "symbol": "?PrivateStaticClass@UGUIProgressBar@@0VUClass@@A",
+          "address": 300427544,
+          "registered": true,
+          "name": "GUIProgressBar"
+        },
+        {
+          "symbol": "?PrivateStaticClass@UGUIScrollBarBase@@0VUClass@@A",
+          "address": 300414184,
+          "registered": true,
+          "name": "GUIScrollBarBase"
+        },
+        {
+          "symbol": "?PrivateStaticClass@UGUIScrollButtonBase@@0VUClass@@A",
+          "address": 300415520,
+          "registered": true,
+          "name": "GUIScrollButtonBase"
+        },
+        {
+          "symbol": "?PrivateStaticClass@UGUIScrollText@@0VUClass@@A",
+          "address": 300378112,
+          "registered": true,
+          "name": "GUIScrollText"
+        },
+        {
+          "symbol": "?PrivateStaticClass@UGUIScrollTextBox@@0VUClass@@A",
+          "address": 300370096,
+          "registered": true,
+          "name": "GUIScrollTextBox"
+        },
+        {
+          "symbol": "?PrivateStaticClass@UGUIScrollZoneBase@@0VUClass@@A",
+          "address": 300416856,
+          "registered": true,
+          "name": "GUIScrollZoneBase"
+        },
+        {
+          "symbol": "?PrivateStaticClass@UGUISectionBackground@@0VUClass@@A",
+          "address": 300424872,
+          "registered": true,
+          "name": "GUISectionBackground"
+        },
+        {
+          "symbol": "?PrivateStaticClass@UGUISlider@@0VUClass@@A",
+          "address": 300423536,
+          "registered": true,
+          "name": "GUISlider"
+        },
+        {
+          "symbol": "?PrivateStaticClass@UGUISpinnerButton@@0VUClass@@A",
+          "address": 300408840,
+          "registered": true,
+          "name": "GUISpinnerButton"
+        },
+        {
+          "symbol": "?PrivateStaticClass@UGUISplitter@@0VUClass@@A",
+          "address": 300422200,
+          "registered": true,
+          "name": "GUISplitter"
+        },
+        {
+          "symbol": "?PrivateStaticClass@UGUIStyles@@0VUClass@@A",
+          "address": 300436904,
+          "registered": true,
+          "name": "GUIStyles"
+        },
+        {
+          "symbol": "?PrivateStaticClass@UGUITabButton@@0VUClass@@A",
+          "address": 300402160,
+          "registered": true,
+          "name": "GUITabButton"
+        },
+        {
+          "symbol": "?PrivateStaticClass@UGUITabControl@@0VUClass@@A",
+          "address": 300400824,
+          "registered": true,
+          "name": "GUITabControl"
+        },
+        {
+          "symbol": "?PrivateStaticClass@UGUITabPanel@@0VUClass@@A",
+          "address": 300403496,
+          "registered": true,
+          "name": "GUITabPanel"
+        },
+        {
+          "symbol": "?PrivateStaticClass@UGUITitleBar@@0VUClass@@A",
+          "address": 300398152,
+          "registered": true,
+          "name": "GUITitleBar"
+        },
+        {
+          "symbol": "?PrivateStaticClass@UGUIToolTip@@0VUClass@@A",
+          "address": 300430216,
+          "registered": true,
+          "name": "GUIToolTip"
+        },
+        {
+          "symbol": "?PrivateStaticClass@UGUITreeList@@0VUClass@@A",
+          "address": 300380784,
+          "registered": true,
+          "name": "GUITreeList"
+        },
+        {
+          "symbol": "?PrivateStaticClass@UGUITreeListBox@@0VUClass@@A",
+          "address": 300372768,
+          "registered": true,
+          "name": "GUITreeListBox"
+        },
+        {
+          "symbol": "?PrivateStaticClass@UGUIVertImageList@@0VUClass@@A",
+          "address": 300391472,
+          "registered": true,
+          "name": "GUIVertImageList"
+        },
+        {
+          "symbol": "?PrivateStaticClass@UGUIVertList@@0VUClass@@A",
+          "address": 300375440,
+          "registered": true,
+          "name": "GUIVertList"
+        },
+        {
+          "symbol": "?PrivateStaticClass@UMultiSelectList@@0VUClass@@A",
+          "address": 300388800,
+          "registered": true,
+          "name": "MultiSelectList"
+        },
+        {
+          "symbol": "?PrivateStaticClass@UPropertyManagerBase@@0VUClass@@A",
+          "address": 300440912,
+          "registered": true,
+          "name": "PropertyManagerBase"
+        },
+        {
+          "symbol": "?PrivateStaticClass@UStateButton@@0VUClass@@A",
+          "address": 300431552,
+          "registered": true,
+          "name": "StateButton"
+        }
+      ],
+      "scope": "Original module initialization and class registry evidence; no gameplay or anti-cheat service compatibility claim"
+    },
+    {
+      "name": "Fire",
+      "base": 300941312,
+      "preferredBase": 273678336,
+      "size": 102400,
+      "relocations": 1970,
+      "translatedFunctions": 132,
+      "attached": true,
+      "processAttach": {
+        "name": "Fire",
+        "status": "PASS",
+        "returnValue": 1,
+        "abiBalanced": true,
+        "initializers": 14,
+        "initializerVerification": "initterm callbacks completed"
+      },
+      "nativeClasses": [
+        {
+          "symbol": "?PrivateStaticClass@UFireTexture@@0VUClass@@A",
+          "address": 301024792,
+          "registered": true,
+          "name": "FireTexture"
+        },
+        {
+          "symbol": "?PrivateStaticClass@UFluidTexture@@0VUClass@@A",
+          "address": 301030112,
+          "registered": true,
+          "name": "FluidTexture"
+        },
+        {
+          "symbol": "?PrivateStaticClass@UFractalTexture@@0VUClass@@A",
+          "address": 301028784,
+          "registered": true,
+          "name": "FractalTexture"
+        },
+        {
+          "symbol": "?PrivateStaticClass@UIceTexture@@0VUClass@@A",
+          "address": 301032776,
+          "registered": true,
+          "name": "IceTexture"
+        },
+        {
+          "symbol": "?PrivateStaticClass@UWaterTexture@@0VUClass@@A",
+          "address": 301026120,
+          "registered": true,
+          "name": "WaterTexture"
+        },
+        {
+          "symbol": "?PrivateStaticClass@UWaveTexture@@0VUClass@@A",
+          "address": 301031440,
+          "registered": true,
+          "name": "WaveTexture"
+        },
+        {
+          "symbol": "?PrivateStaticClass@UWetTexture@@0VUClass@@A",
+          "address": 301027456,
+          "registered": true,
+          "name": "WetTexture"
+        }
+      ],
+      "scope": "Original module initialization and class registry evidence; no gameplay or anti-cheat service compatibility claim"
+    },
+    {
+      "name": "Editor",
+      "base": 318767104,
+      "preferredBase": 270532608,
+      "size": 1433600,
+      "relocations": 42090,
+      "translatedFunctions": 2978,
+      "attached": true,
+      "processAttach": {
+        "name": "Editor",
+        "status": "PASS",
+        "returnValue": 1,
+        "abiBalanced": true,
+        "initializers": 213,
+        "initializerVerification": "initterm callbacks completed"
+      },
+      "nativeClasses": [
+        {
+          "symbol": "?PrivateStaticClass@UAnimNotifyProps@@0VUClass@@A",
+          "address": 320065752,
+          "registered": false,
+          "name": null
+        },
+        {
+          "symbol": "?PrivateStaticClass@UBitArray@@0VUClass@@A",
+          "address": 320081096,
+          "registered": false,
+          "name": null
+        },
+        {
+          "symbol": "?PrivateStaticClass@UBitMatrix@@0VUClass@@A",
+          "address": 320082432,
+          "registered": false,
+          "name": null
+        },
+        {
+          "symbol": "?PrivateStaticClass@UBrushBuilder@@0VUClass@@A",
+          "address": 319851736,
+          "registered": false,
+          "name": null
+        },
+        {
+          "symbol": "?PrivateStaticClass@UClassExporterH@@0VUClass@@A",
+          "address": 320032312,
+          "registered": false,
+          "name": null
+        },
+        {
+          "symbol": "?PrivateStaticClass@UClassExporterUC@@0VUClass@@A",
+          "address": 320033648,
+          "registered": false,
+          "name": null
+        },
+        {
+          "symbol": "?PrivateStaticClass@UClassFactoryNew@@0VUClass@@A",
+          "address": 320043008,
+          "registered": false,
+          "name": null
+        },
+        {
+          "symbol": "?PrivateStaticClass@UClassFactoryUC@@0VUClass@@A",
+          "address": 320045680,
+          "registered": false,
+          "name": null
+        },
+        {
+          "symbol": "?PrivateStaticClass@UEditInfo@@0VUClass@@A",
+          "address": 320077056,
+          "registered": false,
+          "name": null
+        },
+        {
+          "symbol": "?PrivateStaticClass@UEditorEngine@@0VUClass@@A",
+          "address": 320064416,
+          "registered": false,
+          "name": null
+        },
+        {
+          "symbol": "?PrivateStaticClass@UFontFactory@@0VUClass@@A",
+          "address": 320061712,
+          "registered": false,
+          "name": null
+        },
+        {
+          "symbol": "?PrivateStaticClass@ULevelExporterOBJ@@0VUClass@@A",
+          "address": 320099920,
+          "registered": true,
+          "name": "LevelExporterOBJ"
+        },
+        {
+          "symbol": "?PrivateStaticClass@ULevelExporterSTL@@0VUClass@@A",
+          "address": 320038992,
+          "registered": false,
+          "name": null
+        },
+        {
+          "symbol": "?PrivateStaticClass@ULevelExporterT3D@@0VUClass@@A",
+          "address": 320037656,
+          "registered": false,
+          "name": null
+        },
+        {
+          "symbol": "?PrivateStaticClass@ULevelFactory@@0VUClass@@A",
+          "address": 320047016,
+          "registered": false,
+          "name": null
+        },
+        {
+          "symbol": "?PrivateStaticClass@ULevelFactoryNew@@0VUClass@@A",
+          "address": 320041672,
+          "registered": false,
+          "name": null
+        },
+        {
+          "symbol": "?PrivateStaticClass@UMaterialFactory@@0VUClass@@A",
+          "address": 320063048,
+          "registered": false,
+          "name": null
+        },
+        {
+          "symbol": "?PrivateStaticClass@UModelExporterT3D@@0VUClass@@A",
+          "address": 320036320,
+          "registered": false,
+          "name": null
+        },
+        {
+          "symbol": "?PrivateStaticClass@UModelFactory@@0VUClass@@A",
+          "address": 320049688,
+          "registered": false,
+          "name": null
+        },
+        {
+          "symbol": "?PrivateStaticClass@UPolysExporterOBJ@@0VUClass@@A",
+          "address": 320101256,
+          "registered": true,
+          "name": "PolysExporterOBJ"
+        },
+        {
+          "symbol": "?PrivateStaticClass@UPolysExporterT3D@@0VUClass@@A",
+          "address": 320034984,
+          "registered": false,
+          "name": null
+        },
+        {
+          "symbol": "?PrivateStaticClass@UPolysFactory@@0VUClass@@A",
+          "address": 320048352,
+          "registered": false,
+          "name": null
+        },
+        {
+          "symbol": "?PrivateStaticClass@UPrefab@@0VUClass@@A",
+          "address": 320075712,
+          "registered": false,
+          "name": null
+        },
+        {
+          "symbol": "?PrivateStaticClass@UPrefabExporterT3D@@0VUClass@@A",
+          "address": 320040328,
+          "registered": false,
+          "name": null
+        },
+        {
+          "symbol": "?PrivateStaticClass@UPrefabFactory@@0VUClass@@A",
+          "address": 320052360,
+          "registered": false,
+          "name": null
+        },
+        {
+          "symbol": "?PrivateStaticClass@USoundExporterWAV@@0VUClass@@A",
+          "address": 320030976,
+          "registered": false,
+          "name": null
+        },
+        {
+          "symbol": "?PrivateStaticClass@USoundFactory@@0VUClass@@A",
+          "address": 320051024,
+          "registered": false,
+          "name": null
+        },
+        {
+          "symbol": "?PrivateStaticClass@UStaticMeshExporterT3D@@0VUClass@@A",
+          "address": 320079752,
+          "registered": false,
+          "name": null
+        },
+        {
+          "symbol": "?PrivateStaticClass@UStaticMeshFactory@@0VUClass@@A",
+          "address": 320078416,
+          "registered": false,
+          "name": null
+        },
+        {
+          "symbol": "?PrivateStaticClass@UTextBufferExporterTXT@@0VUClass@@A",
+          "address": 320029640,
+          "registered": false,
+          "name": null
+        },
+        {
+          "symbol": "?PrivateStaticClass@UTextureExporterBMP@@0VUClass@@A",
+          "address": 320056368,
+          "registered": false,
+          "name": null
+        },
+        {
+          "symbol": "?PrivateStaticClass@UTextureExporterDDS@@0VUClass@@A",
+          "address": 320060376,
+          "registered": false,
+          "name": null
+        },
+        {
+          "symbol": "?PrivateStaticClass@UTextureExporterPCX@@0VUClass@@A",
+          "address": 320055032,
+          "registered": false,
+          "name": null
+        },
+        {
+          "symbol": "?PrivateStaticClass@UTextureExporterTGA@@0VUClass@@A",
+          "address": 320057704,
+          "registered": false,
+          "name": null
+        },
+        {
+          "symbol": "?PrivateStaticClass@UTextureExporterUPT@@0VUClass@@A",
+          "address": 320059040,
+          "registered": false,
+          "name": null
+        },
+        {
+          "symbol": "?PrivateStaticClass@UTextureFactory@@0VUClass@@A",
+          "address": 320053696,
+          "registered": false,
+          "name": null
+        },
+        {
+          "symbol": "?PrivateStaticClass@UTextureFactoryNew@@0VUClass@@A",
+          "address": 320044344,
+          "registered": false,
+          "name": null
+        },
+        {
+          "symbol": "?PrivateStaticClass@UTransBuffer@@0VUClass@@A",
+          "address": 320071352,
+          "registered": false,
+          "name": null
+        },
+        {
+          "symbol": "?PrivateStaticClass@UTransactor@@0VUClass@@A",
+          "address": 320072688,
+          "registered": false,
+          "name": null
+        },
+        {
+          "symbol": "?PrivateStaticClass@UTrueTypeFontFactory@@0VUClass@@A",
+          "address": 319845056,
+          "registered": false,
+          "name": null
+        }
+      ],
+      "scope": "Original module initialization and class registry evidence; no gameplay or anti-cheat service compatibility claim"
+    }
+  ],
+  "packageReadReport": [
+    {
+      "file": "System/AGP_Gameplay.u",
+      "bytesRead": 238007,
+      "sourceBytes": 575315,
+      "scope": "Partial original package reads; not decoded/rendered assets"
+    },
+    {
+      "file": "System/AGP.u",
+      "bytesRead": 938814,
+      "sourceBytes": 2764578,
+      "scope": "Partial original package reads; not decoded/rendered assets"
+    },
+    {
+      "file": "System/AGP_UI.u",
+      "bytesRead": 120878,
+      "sourceBytes": 312501,
+      "scope": "Partial original package reads; not decoded/rendered assets"
+    },
+    {
+      "file": "System/IpDrv.u",
+      "bytesRead": 65137,
+      "sourceBytes": 125422,
+      "scope": "Partial original package reads; not decoded/rendered assets"
+    },
+    {
+      "file": "Textures/T_AA2_UI.utx",
+      "bytesRead": 41997,
+      "sourceBytes": 22681826,
+      "scope": "Partial original package reads; not decoded/rendered assets"
+    },
+    {
+      "file": "Sounds/S_AA2_PlayerCommo.uax",
+      "bytesRead": 26748,
+      "sourceBytes": 8355120,
+      "scope": "Partial original package reads; not decoded/rendered assets"
+    },
+    {
+      "file": "System/DBAuth.u",
+      "bytesRead": 53799,
+      "sourceBytes": 88413,
+      "scope": "Partial original package reads; not decoded/rendered assets"
+    },
+    {
+      "file": "Sounds/S_AAO_NPC.uax",
+      "bytesRead": 43290,
+      "sourceBytes": 61250074,
+      "scope": "Partial original package reads; not decoded/rendered assets"
+    },
+    {
+      "file": "Sounds/S_AAO_NPCCiv.uax",
+      "bytesRead": 14720,
+      "sourceBytes": 6779510,
+      "scope": "Partial original package reads; not decoded/rendered assets"
+    },
+    {
+      "file": "Sounds/S_AA2_AircraftRadio.uax",
+      "bytesRead": 6404,
+      "sourceBytes": 12399039,
+      "scope": "Partial original package reads; not decoded/rendered assets"
+    },
+    {
+      "file": "System/AGP_Effects.u",
+      "bytesRead": 48010,
+      "sourceBytes": 207785,
+      "scope": "Partial original package reads; not decoded/rendered assets"
+    },
+    {
+      "file": "System/GamePlay.u",
+      "bytesRead": 70826,
+      "sourceBytes": 155791,
+      "scope": "Partial original package reads; not decoded/rendered assets"
+    },
+    {
+      "file": "StaticMeshes/M_AAO_AttachmentsNPC.usx",
+      "bytesRead": 12464,
+      "sourceBytes": 879241,
+      "scope": "Partial original package reads; not decoded/rendered assets"
+    },
+    {
+      "file": "Textures/T_AA2_Attachments.utx",
+      "bytesRead": 12876,
+      "sourceBytes": 7488730,
+      "scope": "Partial original package reads; not decoded/rendered assets"
+    },
+    {
+      "file": "Textures/T_AAO_Attachments.utx",
+      "bytesRead": 6382,
+      "sourceBytes": 2830640,
+      "scope": "Partial original package reads; not decoded/rendered assets"
+    },
+    {
+      "file": "System/XInterface.u",
+      "bytesRead": 379002,
+      "sourceBytes": 935519,
+      "scope": "Partial original package reads; not decoded/rendered assets"
+    },
+    {
+      "file": "Textures/InterfaceContent.utx",
+      "bytesRead": 5788,
+      "sourceBytes": 162859,
+      "scope": "Partial original package reads; not decoded/rendered assets"
+    },
+    {
+      "file": "System/Fire.u",
+      "bytesRead": 12593,
+      "sourceBytes": 9934,
+      "scope": "Partial original package reads; not decoded/rendered assets"
+    },
+    {
+      "file": "Sounds/S_AAO_Lvl_MedicTraining.uax",
+      "bytesRead": 17288,
+      "sourceBytes": 63859685,
+      "scope": "Partial original package reads; not decoded/rendered assets"
+    },
+    {
+      "file": "Textures/T_AAO_UI.utx",
+      "bytesRead": 35670,
+      "sourceBytes": 19258884,
+      "scope": "Partial original package reads; not decoded/rendered assets"
+    },
+    {
+      "file": "Sounds/S_AA2_Airborne.uax",
+      "bytesRead": 5484,
+      "sourceBytes": 4161903,
+      "scope": "Partial original package reads; not decoded/rendered assets"
+    },
+    {
+      "file": "StaticMeshes/M_AAO_Weapons.usx",
+      "bytesRead": 5118,
+      "sourceBytes": 1865458,
+      "scope": "Partial original package reads; not decoded/rendered assets"
+    },
+    {
+      "file": "Textures/T_AAO_Weapons.utx",
+      "bytesRead": 5332,
+      "sourceBytes": 3358969,
+      "scope": "Partial original package reads; not decoded/rendered assets"
+    },
+    {
+      "file": "Textures/T_AAO_Skins.utx",
+      "bytesRead": 5176,
+      "sourceBytes": 5885683,
+      "scope": "Partial original package reads; not decoded/rendered assets"
+    },
+    {
+      "file": "Textures/T_AAO_Vehicles.utx",
+      "bytesRead": 27970,
+      "sourceBytes": 37927339,
+      "scope": "Partial original package reads; not decoded/rendered assets"
+    },
+    {
+      "file": "Textures/T_AA2_FX.utx",
+      "bytesRead": 57598,
+      "sourceBytes": 107051492,
+      "scope": "Partial original package reads; not decoded/rendered assets"
+    },
+    {
+      "file": "StaticMeshes/M_AA2_FX.usx",
+      "bytesRead": 6811,
+      "sourceBytes": 909608,
+      "scope": "Partial original package reads; not decoded/rendered assets"
+    },
+    {
+      "file": "Textures/T_AA2_Skins.utx",
+      "bytesRead": 49686,
+      "sourceBytes": 51039145,
+      "scope": "Partial original package reads; not decoded/rendered assets"
+    },
+    {
+      "file": "Textures/T_AA2_Equipment.utx",
+      "bytesRead": 55525,
+      "sourceBytes": 39088735,
+      "scope": "Partial original package reads; not decoded/rendered assets"
+    },
+    {
+      "file": "Textures/T_AA2_Metal.utx",
+      "bytesRead": 33145,
+      "sourceBytes": 12367287,
+      "scope": "Partial original package reads; not decoded/rendered assets"
+    },
+    {
+      "file": "Textures/T_AA2_Liquids.utx",
+      "bytesRead": 11933,
+      "sourceBytes": 16002944,
+      "scope": "Partial original package reads; not decoded/rendered assets"
+    },
+    {
+      "file": "Textures/T_AA2_Vehicles.utx",
+      "bytesRead": 32794,
+      "sourceBytes": 61353022,
+      "scope": "Partial original package reads; not decoded/rendered assets"
+    },
+    {
+      "file": "Textures/T_AA2_Foliage.utx",
+      "bytesRead": 26008,
+      "sourceBytes": 30756910,
+      "scope": "Partial original package reads; not decoded/rendered assets"
+    },
+    {
+      "file": "Textures/T_AAO_FX.utx",
+      "bytesRead": 26851,
+      "sourceBytes": 22360819,
+      "scope": "Partial original package reads; not decoded/rendered assets"
+    },
+    {
+      "file": "Textures/T_AA2_Windows.utx",
+      "bytesRead": 20094,
+      "sourceBytes": 11782202,
+      "scope": "Partial original package reads; not decoded/rendered assets"
+    },
+    {
+      "file": "Sounds/S_AA2_WeaponFX.uax",
+      "bytesRead": 6408,
+      "sourceBytes": 2904500,
+      "scope": "Partial original package reads; not decoded/rendered assets"
+    },
+    {
+      "file": "Sounds/S_AA2_Foley.uax",
+      "bytesRead": 8780,
+      "sourceBytes": 15889102,
+      "scope": "Partial original package reads; not decoded/rendered assets"
+    },
+    {
+      "file": "Sounds/S_AA2_Explosions.uax",
+      "bytesRead": 5300,
+      "sourceBytes": 7579986,
+      "scope": "Partial original package reads; not decoded/rendered assets"
+    },
+    {
+      "file": "StaticMeshes/M_AA2_Weapons.usx",
+      "bytesRead": 28291,
+      "sourceBytes": 12857242,
+      "scope": "Partial original package reads; not decoded/rendered assets"
+    },
+    {
+      "file": "Textures/T_AA2_Weapons.utx",
+      "bytesRead": 4480,
+      "sourceBytes": 373025,
+      "scope": "Partial original package reads; not decoded/rendered assets"
+    },
+    {
+      "file": "Textures/T_AA2_Editor.utx",
+      "bytesRead": 8700,
+      "sourceBytes": 1555926,
+      "scope": "Partial original package reads; not decoded/rendered assets"
+    },
+    {
+      "file": "Sounds/S_AA2_SpotterCalls.uax",
+      "bytesRead": 5838,
+      "sourceBytes": 3255185,
+      "scope": "Partial original package reads; not decoded/rendered assets"
+    },
+    {
+      "file": "Sounds/S_AA2_WeaponsUS.uax",
+      "bytesRead": 14056,
+      "sourceBytes": 17940316,
+      "scope": "Partial original package reads; not decoded/rendered assets"
+    },
+    {
+      "file": "Textures/T_AAO_Characters.utx",
+      "bytesRead": 19290,
+      "sourceBytes": 46884651,
+      "scope": "Partial original package reads; not decoded/rendered assets"
+    },
+    {
+      "file": "Sounds/S_AA2_Human.uax",
+      "bytesRead": 5606,
+      "sourceBytes": 1317761,
+      "scope": "Partial original package reads; not decoded/rendered assets"
+    },
+    {
+      "file": "Textures/T_AA2_Characters.utx",
+      "bytesRead": 32715,
+      "sourceBytes": 129224980,
+      "scope": "Partial original package reads; not decoded/rendered assets"
+    }
+  ],
+  "startupWork": {
+    "loadMapEntries": 1,
+    "entryCalls": 53930627,
+    "entryLimit": 100000000,
+    "timeLimitMs": 45000,
+    "scope": "Diagnostic call count, not CPU instructions or FPS"
+  },
+  "moduleMemorySha256": {
+    "Core": "bed9fb330c2c94c05b440a5c2c9f2db951bbe70a108ee4627f62caa894ec231c",
+    "Engine": "5a5b721b4b4fd6c55d9fe8c38f19164fd6ad4c6598211c7cd3c295ff73198c0b",
+    "Window": "11e6fbb8bb4e0f9628bd9953d7592ad97e8860b4628e33cb3296d55ffaebbb1f",
+    "WinDrv": "6ebb5e80d81878baf74b6a07ffc4d769ac5f21bd2c321d5034e6787946a95f34",
+    "D3D9Drv": "192da7f4847a59de480b4e6ce1d69b51ffdb648c325f9966e74b079ecedc5628",
+    "AGP_Gameplay": "b2990754d729b57b5831f0e5ee305cec0d4bf3af91b5480964d6c629b24f931b",
+    "AGP": "3b4894eb0bc07b22b23ef2dfbf89b0aad9bea8e4b256d66e24986d39366e83ff",
+    "AGP_UI": "f6f522abf98f6c2d162003280b099f46ec45a6a8bf0ca5fd5cced0cc19d9b1b3",
+    "IpDrv": "f83f24c0cf4416dac344d1bc028f5f8a12dc1d11a28ead9465e82bf5c5846f97",
+    "libgmp": "9c4e315051c407a065a63e90df2ebc8d1d820f76bca6462d8f7433258e08a302",
+    "libdbauth": "2b539dd5780a4427c746c6b98edabe1109ef4f8881f9953da432d865ae935dab",
+    "DBAuth": "cd76a9eecaf9329b466a863a466ea28d9223a16ed177c9f631c214501cfa2cfc",
+    "AGP_Effects": "3f2dc04c9ab5e1bc89a821120033ca8e9ca2fe1226032fcb82607265db2825d0",
+    "Gameplay": "17464ace6b8da0e62c9fc88300f4aa733976fc75b9849d665ca2f0ad814b2e77",
+    "XInterface": "e8e39e340bc6b24d874fca9a7b197a6c33363858992d5a8c5c52027f1239b932",
+    "Fire": "6c276d562ac522f5ed28bfc8e7491820becb8671679c6be17d4bac1f96a4533f",
+    "Editor": "2f83c2735e27d831b6cbfd13e8541a27ef581e0fa9e7932b460ebed0426d96c4"
+  },
+  "boundary": "UNTRANSLATED_GUEST_FUNCTION at 0x13098110",
+  "browserVerification": "PENDING",
+  "scope": "Editor registration remains partial (2/40); no rendering or FPS.",
+  "clockVariants": [
+    {
+      "label": "live",
+      "boundary": "UNTRANSLATED_GUEST_FUNCTION at 0x13098110",
+      "abiBalanced": true
+    },
+    {
+      "label": "tick-wrap",
+      "boundary": "UNTRANSLATED_GUEST_FUNCTION at 0x13098110",
+      "abiBalanced": true
+    }
+  ]
+}
