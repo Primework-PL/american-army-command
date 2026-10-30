@@ -1,0 +1,7 @@
+# Editor DLL initialization and class registration complete
+
+Default Node fixed/live/tick-wrap checks pass at `File content not loaded: System/Editor.u`. All 40 exported Editor native classes are now registered, up from 34. Original DLL attach returns 1 with balanced ABI after 213 callbacks. Together with the previous eleven modules, all twelve modules initialize and 191 native classes are registered. This is DLL/class initialization, not a running editor or gameplay.
+
+Eight observed original Editor functions and Core UTextBuffer::StaticClass were translated in this checkpoint. Editor has 3050 functions; Paths has 583; Engine-extra remains 6347. Dispatch coverage verifies 19754 targets. The harness now requires every Editor class to be registered, without a partial-count override. No new compatibility stubs or runtime bound changes were introduced. Earlier module, package, Karma and LipSinc checks remain enabled. All 15 independent adapter suites pass.
+
+Next stage the requested original System/Editor.u and continue actual package loading. Latest browser verification remains pending; no rendered menus, Bridge gameplay, multiplayer or FPS result is established. Reproduction uses saved seeds and existing paths/build.py, build-game-modules.py, build-wasm.py and test.mjs with separately staged originals. Original assets and generated binary-derived artifacts remain excluded. See [evidence](../evidence/editor-registration40-node.json).
