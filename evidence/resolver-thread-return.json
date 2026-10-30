@@ -1,0 +1,17 @@
+{
+  "originalThreadReturned": true,
+  "networkTransportAvailable": false,
+  "resolverAttempts": 3,
+  "sleepMilliseconds": [
+    1000,
+    1000,
+    1000
+  ],
+  "threadExitCode": 0,
+  "boundary": "UNTRANSLATED_GUEST_FUNCTION at 0x11e22a30",
+  "renderingVerified": false,
+  "gameplayVerified": false,
+  "sleepScope": "Atomics.wait in Node or isolated browser worker; UI-thread execution explicitly unsupported",
+  "abiTests": "PASS",
+  "sleepTests": "PASS"
+}
