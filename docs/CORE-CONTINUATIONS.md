@@ -37,3 +37,10 @@ A fresh Node run reached Bridge GameInfo::InitGame and stopped at the untranslat
 ## Collision branch checkpoint
 
 The eight original destinations at Engine table 0x3198b4c are now translated, with a build assertion against the relocated original image and explicit coverage checks. Native dispatch at 0x31988d9 is bounded by the original comparison against seven at 0x31988d0. A subsequent startup run passed these branches and reached the untranslated Core FMatrix multiplication export at 0x100adf0. Engine-extra had 10,084 functions at that run. This remains a Node control-flow test, not rendering or gameplay evidence.
+
+
+## First verified Bridge LoadMap return
+
+A local Node run returned from the original UGameEngine::LoadMap for both Entry and Bridge. Bridge returned a nonzero Level pointer (233795776), its outer name resolved to Bridge, and the object matched the original registry. The run then stopped at the unimplemented WinDrv native address 0x1110cd80. It recorded 431 original context saves and one garbage collection return. Evidence: `evidence/bridge-loadmap-return.json`. This is a single control-flow run, not yet a three-clock regression checkpoint and not live rendering, controls, gameplay or FPS evidence.
+
+The next build includes all 36 original Core StaticClass exports, discovered from the original DLL export table, to cover script reflection accessors. Coverage is asserted by the builder.

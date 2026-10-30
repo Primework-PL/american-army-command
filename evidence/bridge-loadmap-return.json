@@ -1,0 +1,30 @@
+{
+  "scope": "Node original LoadMap return evidence, no live GPU or gameplay",
+  "stop": "0x1110cd80",
+  "loadMapReturns": [
+    {
+      "level": 169684512,
+      "className": "Level",
+      "outerName": "Entry",
+      "registryMatch": true
+    },
+    {
+      "level": 233795776,
+      "className": "Level",
+      "outerName": "Bridge",
+      "registryMatch": true
+    }
+  ],
+  "contextSaveCount": 431,
+  "garbageCollectionReturns": 1,
+  "recentLogs": [
+    "Not initing Stats Object",
+    "Initialize relevant actors",
+    "Sorting actors",
+    "sorting net actors",
+    "sorting dynamic actors",
+    "Processing antiportals",
+    "matching viewports to actors",
+    "completed loading"
+  ]
+}
