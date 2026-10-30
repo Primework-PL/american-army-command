@@ -32,3 +32,8 @@ All 50 selected Core vector, matrix and coordinate methods have translation cove
 The local Engine rebuild covers all 772 unique executable targets in 40 relocated pointer-table runs containing the original AActor GetAPawn slot. Runs may span adjacent tables; this is not a claim of exact class boundaries. The builder now checks those targets and ten original copy jump-table destinations explicitly. Engine-extra contains 10,075 translated functions at this checkpoint.
 
 A fresh Node run reached Bridge GameInfo::InitGame and stopped at the untranslated original address 0x3198a01. Original context saves executed 431 times, garbage collection returned once, and Entry remains the only verified LoadMap return. An earlier run hit the 45-second guard during loading; rerunning without changing that guard progressed further. No browser rendering, controls, gameplay or FPS is verified by this checkpoint.
+
+
+## Collision branch checkpoint
+
+The eight original destinations at Engine table 0x3198b4c are now translated, with a build assertion against the relocated original image and explicit coverage checks. Native dispatch at 0x31988d9 is bounded by the original comparison against seven at 0x31988d0. A subsequent startup run passed these branches and reached the untranslated Core FMatrix multiplication export at 0x100adf0. Engine-extra had 10,084 functions at that run. This remains a Node control-flow test, not rendering or gameplay evidence.

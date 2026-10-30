@@ -1,0 +1,26 @@
+{
+  "scope": "Original binary branch discovery; not gameplay verification",
+  "dispatchAddress": "0x31988d9",
+  "boundsCheckAddress": "0x31988d0",
+  "maximumIndex": 7,
+  "tableAddress": "0x3198b4c",
+  "targets": [
+    52005088,
+    52005147,
+    52005250,
+    52005315,
+    52005377,
+    52005442,
+    52005504,
+    52005572
+  ],
+  "observedMissingTargets": [
+    "0x3198a01",
+    "0x3198a42"
+  ],
+  "coveredTargets": 8,
+  "engineExtraFunctions": 10084,
+  "nextObservedBoundary": "UNTRANSLATED_GUEST_FUNCTION at 0x100adf0",
+  "nextOriginalExport": "FMatrix::operator*",
+  "gameplayVerified": false
+}
