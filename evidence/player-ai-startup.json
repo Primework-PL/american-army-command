@@ -1,0 +1,18 @@
+{
+  "boundary": "UNTRANSLATED_GUEST_FUNCTION at 0x1071bc30",
+  "AGP_AI": {
+    "base": "0x12800000",
+    "functions": 81,
+    "initializers": 4,
+    "localPackageStaged": true
+  },
+  "userIniWrites": "session memory only",
+  "originalAssetsUploaded": false,
+  "scriptWarnings": [
+    "AccessControl unavailable in local login path",
+    "myHUD unavailable during ClientCloseMenu"
+  ],
+  "bridgeRenderingVerified": false,
+  "controlsVerified": false,
+  "fpsMeasured": false
+}
