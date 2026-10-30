@@ -36,10 +36,14 @@ static __attribute__((noinline)) int dispatch_platform(CPU*c,uint32_t target){sw
 #include "d3d9drv/dispatch.inc"
 #include "game-modules-dispatch.inc"
 default:return 0;}}
+static __attribute__((noinline)) int dispatch_editor(CPU*c,uint32_t target){switch(target){
+#include "editor/dispatch.inc"
+default:return 0;}}
 static int guest_dispatch(CPU*c,uint32_t target){
  if(target>=0x01000000u && target<0x01400000u)return dispatch_core(c,target);
  if(target>=0x03000000u && target<0x04000000u)return dispatch_engine(c,target);
- if(target>=0x10000000u && target<0x14000000u)return dispatch_platform(c,target);
+ if(target>=0x10000000u && target<0x13000000u)return dispatch_platform(c,target);
+ if(target>=0x13000000u && target<0x14000000u)return dispatch_editor(c,target);
  return 0;
 }
 void dispatch_indirect(CPU*c,uint32_t target){if(!guest_dispatch(c,target))host_dispatch(target);}

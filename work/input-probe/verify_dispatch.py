@@ -10,7 +10,7 @@ def case_targets(path, stack=()):
  return targets
 
 def verify_dispatch(out,sources):
- text=(out/'harness.c').read_text();ranges={'core':(0x01000000,0x01400000),'engine':(0x03000000,0x04000000),'platform':(0x10000000,0x14000000)};all_targets=[]
+ text=(out/'harness.c').read_text();ranges={'core':(0x01000000,0x01400000),'engine':(0x03000000,0x04000000),'platform':(0x10000000,0x13000000),'editor':(0x13000000,0x14000000)};all_targets=[]
  for group,(low,high) in ranges.items():
   match=re.search(r'int dispatch_'+group+r'\(.*?default:return 0;}}',text,re.S)
   assert match,'Missing dispatch group '+group

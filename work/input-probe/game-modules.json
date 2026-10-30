@@ -69,5 +69,12 @@
     "base": 300941312,
     "initializersStart": 81920,
     "initializersEnd": 81980
+  },
+  {
+    "name": "Editor",
+    "base": 318767104,
+    "initializersStart": 1073152,
+    "initializersEnd": 1074008,
+    "maxFunctions": 5000
   }
 ]

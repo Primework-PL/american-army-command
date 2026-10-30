@@ -37,7 +37,7 @@ for spec in json.loads((parent/'game-modules.json').read_text()):
  while pending:
   a=pending.pop(0)
   if a in bodies:continue
-  if len(bodies)>2500:raise RuntimeError('scope exceeded')
+  if len(bodies)>spec.get('maxFunctions',2500):raise RuntimeError('scope exceeded for '+name)
   code,targets=l.lift(a);assert 'unsupported_insn(' not in code,hex(a)
   labels=re.findall(r'^L_([0-9a-f]+):',code,re.M);assert len(labels)==len(set(labels)),hex(a)
   if a==0x1110c7d0:code=code.replace('POP32(c->eip); c->esp += 4u; return;', 'record_entry(0xee100006u); POP32(c->eip); c->esp += 4u; return;')
@@ -60,4 +60,4 @@ uint64_t rdtsc_shim(void);
  print(name,len(bodies),'functions',len(initializers),'initializers')
 
 for suffix in ["decls", "dispatch"]:
- (parent/("game-modules-"+suffix+".inc")).write_text("\n".join('#include "'+m["name"].lower()+"/"+suffix+'.inc"' for m in json.loads((parent/"game-modules.json").read_text()))+"\n")
+ (parent/("game-modules-"+suffix+".inc")).write_text("\n".join('#include "'+m["name"].lower()+"/"+suffix+'.inc"' for m in json.loads((parent/"game-modules.json").read_text()) if suffix=="decls" or m["name"]!="Editor")+"\n")
