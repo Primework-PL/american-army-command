@@ -8,7 +8,7 @@ Research prototype for running original America’s Army 2.8.5 in a browser, wit
 
 - Original Core/Engine initialization and registration of 341 native classes in a local x86-to-WebAssembly experiment.
 - Original renderer object construction and entry into its initialization routine.
-- Conservative 304-byte Direct3D9 GetDeviceCaps result consumed by original renderer code. Five CheckDeviceFormat queries return NOTAVAILABLE and original execution continues to untranslated Engine callback 0x3332c50 after text reads and numeric parsing.
+- Conservative 304-byte Direct3D9 GetDeviceCaps result consumed by original renderer code. Five CheckDeviceFormat queries return NOTAVAILABLE and original execution continues to the LipSinc asset-loading boundary after successful original Karma loading.
 - Separate browser WebGL2 drawing diagnostics and a restricted diagnostic D3D device. The original game does not yet create that device or draw a map.
 - Input and Windows API adapters with bounded behavior and explicit failures for unsupported operations.
 
@@ -24,4 +24,4 @@ This is the first source snapshot, **not yet a self-contained, reproducible game
 
 Original game assets, binaries and generated code derived from game binaries are not included. Do not upload them to this repository. Browser delivery and authorization to distribute game assets must be handled separately.
 
-See [roadmap](docs/ROADMAP.md), [architecture](docs/ARCHITECTURE.md), [provenance](docs/PROVENANCE.md) and the [browser evidence](evidence/karma-parser-browser.json).
+See [roadmap](docs/ROADMAP.md), [architecture](docs/ARCHITECTURE.md), [provenance](docs/PROVENANCE.md) and the [browser evidence](evidence/karma-loader-browser.json).

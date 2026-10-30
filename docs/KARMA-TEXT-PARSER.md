@@ -22,6 +22,12 @@ References: https://learn.microsoft.com/en-us/cpp/c-runtime-library/file-transla
 
 ## Verified checkpoint
 
-Node fixed/live/tick-wrap and live-browser startup agree: 4 original reads totaling 16384 translated bytes, 895 decimal conversions, 21 integer conversions, 2 CRT data imports linked, 1 file handle still open at interruption. Parser completion remains false. Next boundary: UNTRANSLATED_GUEST_FUNCTION at 0x3332c50. The Engine translated-function count increased from 5408 to 5423 (15 functions including discovered callees).
+Node fixed/live/tick-wrap and live-browser startup agree: 57 original fread calls (56 nonempty, one final empty read), 229169 translated bytes, 10592 decimal conversions, 372 integer conversions, 2 CRT data imports linked, one fclose and no remaining Karma handle. The original loader at 0x332e790 returns 1. All four original return sites are instrumented without changing their return values; build-time coverage is asserted. This proves successful original loading for this supplied file, not simulation correctness or all possible Karma assets.
+
+125 additional Engine functions/blocks were included (5423 to 5548). Two original bounded indirect jump tables are explicitly included: 26 entries at 0x332c3e4 and 10 at 0x332bf88, with target-range assertions. No case is replaced with a stub success.
+
+The next observed stop is `File content not loaded: System/LipSincData/Controllers/Drill_Sergeant_Moore.lad`. That original file exists in the user's local game installation but is not yet staged for the browser runtime. Next: stage it locally, preserve original file behavior, and continue from a fresh startup. No additional files need to be requested from the user for this known boundary.
+
+The 14 independent adapter suites remain passing. Browser evidence is in `evidence/karma-loader-browser.json`; earlier parser evidence is retained as historical progress.
 
 strtol supports signed 32-bit ASCII conversion with bases 2–36 and base-0 prefix detection, and updates end pointers. Overflow is explicitly unsupported until errno semantics are implemented.

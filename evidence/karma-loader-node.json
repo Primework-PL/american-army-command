@@ -1,0 +1,2840 @@
+{
+  "verificationStatus": "PASS",
+  "status": "PARTIAL",
+  "karmaReport": {
+    "status": "LOADER_RETURNED_SUCCESS",
+    "opened": true,
+    "readCalls": 57,
+    "nonemptyReads": 56,
+    "emptyReads": 1,
+    "bytesRead": 229169,
+    "decimalConversions": 10592,
+    "integerConversions": 372,
+    "crtDataImports": 2,
+    "openHandles": 0,
+    "closeCalls": 1,
+    "loaderReturns": [
+      1
+    ],
+    "parserCompleted": true,
+    "scope": "Original loader return values and text reads; no physics simulation or map rendering implied"
+  },
+  "compiledFunctions": {
+    "Core": 1266,
+    "ArmyOps": 64,
+    "Engine": 7074
+  },
+  "clockVariants": [
+    {
+      "label": "live",
+      "renderer": {
+        "formatQueriesVerified": 5,
+        "getDeviceCapsCompleted": true,
+        "adapterDiscovery": {
+          "backendSource": "Node control-flow fixture; no live GPU",
+          "events": [
+            {
+              "method": "Direct3DCreate9",
+              "sdkVersion": 31,
+              "backend": "Node control-flow fixture; no live GPU"
+            },
+            {
+              "method": "GetAdapterCount"
+            },
+            {
+              "method": "GetAdapterIdentifier",
+              "adapter": 0
+            },
+            {
+              "method": "GetDeviceCaps",
+              "adapter": 0,
+              "result": 0,
+              "profile": {
+                "DeviceType": 1,
+                "AdapterOrdinal": 0,
+                "ZCmpCaps": 10,
+                "SrcBlendCaps": 51,
+                "DestBlendCaps": 51,
+                "MaxPrimitiveCount": 4096,
+                "NumberOfAdaptersInGroup": 1,
+                "NumSimultaneousRTs": 1
+              },
+              "bytesWritten": 304
+            },
+            {
+              "method": "CheckDeviceFormat",
+              "adapter": 0,
+              "request": {
+                "adapter": 0,
+                "deviceType": 1,
+                "adapterFormat": 22,
+                "usage": 0,
+                "resourceType": 3,
+                "checkFormat": 827611204
+              },
+              "result": 2289436778,
+              "reason": "guest resource format not implemented"
+            },
+            {
+              "method": "CheckDeviceFormat",
+              "adapter": 0,
+              "request": {
+                "adapter": 0,
+                "deviceType": 1,
+                "adapterFormat": 22,
+                "usage": 0,
+                "resourceType": 3,
+                "checkFormat": 861165636
+              },
+              "result": 2289436778,
+              "reason": "guest resource format not implemented"
+            },
+            {
+              "method": "CheckDeviceFormat",
+              "adapter": 0,
+              "request": {
+                "adapter": 0,
+                "deviceType": 1,
+                "adapterFormat": 22,
+                "usage": 0,
+                "resourceType": 3,
+                "checkFormat": 894720068
+              },
+              "result": 2289436778,
+              "reason": "guest resource format not implemented"
+            },
+            {
+              "method": "CheckDeviceFormat",
+              "adapter": 0,
+              "request": {
+                "adapter": 0,
+                "deviceType": 1,
+                "adapterFormat": 22,
+                "usage": 1,
+                "resourceType": 3,
+                "checkFormat": 21
+              },
+              "result": 2289436778,
+              "reason": "guest resource format not implemented"
+            },
+            {
+              "method": "CheckDeviceFormat",
+              "adapter": 0,
+              "request": {
+                "adapter": 0,
+                "deviceType": 1,
+                "adapterFormat": 22,
+                "usage": 1,
+                "resourceType": 3,
+                "checkFormat": 23
+              },
+              "result": 2289436778,
+              "reason": "guest resource format not implemented"
+            }
+          ],
+          "root": 44040260,
+          "adapterCount": 1,
+          "gpuDeviceCreated": false
+        },
+        "display": {
+          "queries": [
+            {
+              "operation": "GetDC",
+              "window": 0,
+              "handle": 3489660943
+            },
+            {
+              "operation": "GetDesktopWindow",
+              "handle": 3489660928
+            },
+            {
+              "operation": "GetDC",
+              "window": 3489660928,
+              "handle": 3489660945
+            },
+            {
+              "operation": "GetDeviceCaps",
+              "handle": 3489660945,
+              "index": 12,
+              "value": 32,
+              "scope": "virtual 32-bit pixel format; not host GPU capabilities"
+            }
+          ],
+          "rendererPixelBits": 32,
+          "source": "Session-local virtual 32-bit pixel format, not detected monitor or GPU capability"
+        },
+        "d3dRequests": [
+          {
+            "operation": "Direct3DCreate9",
+            "sdkVersion": 31,
+            "implemented": true
+          }
+        ],
+        "status": "PARTIAL",
+        "verificationStatus": "PASS",
+        "module": "D3D9Drv",
+        "base": 268435456,
+        "processAttach": {
+          "name": "D3D9Drv",
+          "status": "PASS",
+          "returnValue": 1,
+          "abiBalanced": true,
+          "initializers": 3
+        },
+        "classRegistered": true,
+        "className": "D3D9RenderDevice",
+        "instance": 201052288,
+        "objectIndex": 20424,
+        "objectRegistryMatch": true,
+        "engineRenderDeviceLinkMatch": true,
+        "constructorReturned": true,
+        "originalInitEntered": true,
+        "originalInitReturned": false,
+        "direct3DCreate9Calls": 1,
+        "gpuDeviceCreated": false,
+        "drawingStarted": false,
+        "boundary": "File content not loaded: System/LipSincData/Controllers/Drill_Sergeant_Moore.lad",
+        "scope": "Original module attaches through the nested WASM loader with linked Core/Engine imports. Render-device object constructed by original game code; Init consumes virtual display pixel format. With an explicit graphics backend it creates the bounded IDirect3D9 interface and queries adapter identity; GetDeviceCaps returns a conservative 304-byte capability structure; CheckDeviceFormat rejects five unimplemented texture/render-target formats with NOTAVAILABLE; original execution continues through FString/FArray accessors and array copying through bounded ASCII wcstombs conversion through original path assembly through full text-mode Karma reads and successful original loader return to the recorded missing LipSinc asset boundary. Without a backend it stops at Direct3DCreate9. No simulated GPU success."
+      },
+      "input": {
+        "status": "PASS",
+        "checks": [
+          "original game created root",
+          "QueryInterface",
+          "same COM identity",
+          "Release reference",
+          "keyboard CreateDevice",
+          "keyboard unacquired",
+          "keyboard rejects bad format",
+          "keyboard format",
+          "keyboard exclusive unsupported",
+          "keyboard foreground shared",
+          "keyboard acquired",
+          "keyboard already acquired",
+          "keyboard acquired format protected",
+          "mouse CreateDevice",
+          "mouse unacquired",
+          "mouse rejects bad format",
+          "mouse format",
+          "mouse exclusive unsupported",
+          "mouse foreground shared",
+          "mouse acquired",
+          "mouse already acquired",
+          "mouse acquired format protected",
+          "keyboard read",
+          "W scan code",
+          "W release",
+          "mouse read",
+          "relative X",
+          "relative Y",
+          "wheel",
+          "right button mapping",
+          "motion consumed once",
+          "wrong state size",
+          "focus loss",
+          "lost focus clears keys",
+          "lost focus clears buttons",
+          "background acquire rejected",
+          "reacquire",
+          "no stuck W",
+          "buffered input explicitly unsupported",
+          "unacquire 41943216",
+          "release 41943216",
+          "unacquire 41943220",
+          "release 41943220"
+        ],
+        "abi": "Each COM call traversed the WASM dispatcher; stack, callee-saved registers, SEH and x87 balance checked by harness.",
+        "rootCreatedByOriginalGame": true,
+        "events": [
+          {
+            "operation": "DirectInput8Create",
+            "interface": "IDirectInput8W",
+            "instance": 285212672,
+            "pointer": 41943212
+          },
+          {
+            "operation": "CreateDevice",
+            "kind": "keyboard",
+            "pointer": 41943216
+          },
+          {
+            "operation": "CreateDevice",
+            "kind": "mouse",
+            "pointer": 41943220
+          }
+        ],
+        "scope": "Synthetic state source and harness-owned surface; DOM events and game polling are not connected or verified. Immediate keyboard and relative mouse state only. No exclusive capture, buffered events or joystick support."
+      },
+      "engineInit": {
+        "status": "PARTIAL",
+        "prefixVerification": "PASS",
+        "originalUGameEngineInitEntered": true,
+        "originalUGameEngineInitReturned": false,
+        "baseUEngineInitReturned": true,
+        "baseInitReturns": 1,
+        "cache": {
+          "initialized": true,
+          "bytes": 67108864,
+          "bufferAddress": 71275008,
+          "guestHeapStart": 67108864,
+          "guestHeapLimit": 268435456
+        },
+        "originalFunctionCalls": {
+          "0x1003a50": 4,
+          "0x1003cc0": 4,
+          "0x10265d0": 1,
+          "0x31162c0": 1,
+          "0x313fe50": 1,
+          "0x3149e00": 1,
+          "0x3152940": 1,
+          "0x32649a0": 26,
+          "0x3265560": 57,
+          "0x3266d30": 57,
+          "0x100112b0": 1,
+          "0x11019f90": 19,
+          "0x1110c7d0": 1
+        },
+        "boundary": "File content not loaded: System/LipSincData/Controllers/Drill_Sergeant_Moore.lad",
+        "nextModule": "Direct3D9 interface and browser GPU backend",
+        "viewportCreated": false,
+        "renderDeviceCreated": true,
+        "rendererStarted": false,
+        "bridgeMapLoaded": false,
+        "fpsMeasured": false,
+        "cacheSearches": [
+          {
+            "operation": "find",
+            "pattern": "../System/*.u",
+            "handle": 23055352,
+            "result": 36864,
+            "error": 0,
+            "matches": 26,
+            "name": "Core.u"
+          },
+          {
+            "operation": "find",
+            "pattern": "../Maps/*.aao",
+            "handle": 23055352,
+            "result": 36865,
+            "error": 0,
+            "matches": 71,
+            "name": "Medic_Training1.aao"
+          },
+          {
+            "operation": "find",
+            "pattern": "../Textures/*.utx",
+            "handle": 23055352,
+            "result": 36866,
+            "error": 0,
+            "matches": 67,
+            "name": "T_AAO_Maps.utx"
+          },
+          {
+            "operation": "find",
+            "pattern": "../Sounds/*.uax",
+            "handle": 23055352,
+            "result": 36867,
+            "error": 0,
+            "matches": 57,
+            "name": "S_AA2_Material.uax"
+          },
+          {
+            "operation": "find",
+            "pattern": "../Music/*.umx",
+            "handle": 23055352,
+            "result": 4294967295,
+            "error": 2,
+            "matches": 0
+          },
+          {
+            "operation": "find",
+            "pattern": "../StaticMeshes/*.usx",
+            "handle": 23055352,
+            "result": 36868,
+            "error": 0,
+            "matches": 60,
+            "name": "M_AA2_Packbot.usx"
+          },
+          {
+            "operation": "find",
+            "pattern": "../Animations/*.ukx",
+            "handle": 23055352,
+            "result": 36869,
+            "error": 0,
+            "matches": 17,
+            "name": "A_AA2_CharactersCiv.ukx"
+          },
+          {
+            "operation": "find",
+            "pattern": "../Saves/*.uvx",
+            "handle": 23055352,
+            "result": 4294967295,
+            "error": 3,
+            "matches": 0
+          },
+          {
+            "operation": "find",
+            "pattern": "../Cache\\*.tmp",
+            "handle": 200265104,
+            "result": 4294967295,
+            "error": 2,
+            "matches": 0
+          },
+          {
+            "operation": "find",
+            "pattern": "../Cache\\*.uxx",
+            "handle": 200265440,
+            "result": 4294967295,
+            "error": 2,
+            "matches": 0
+          },
+          {
+            "operation": "find",
+            "pattern": "../System/*.u",
+            "handle": 23055340,
+            "result": 36870,
+            "error": 0,
+            "matches": 26,
+            "name": "Core.u"
+          },
+          {
+            "operation": "find",
+            "pattern": "../Maps/*.aao",
+            "handle": 23055340,
+            "result": 36871,
+            "error": 0,
+            "matches": 71,
+            "name": "Medic_Training1.aao"
+          },
+          {
+            "operation": "find",
+            "pattern": "../Textures/*.utx",
+            "handle": 23055340,
+            "result": 36872,
+            "error": 0,
+            "matches": 67,
+            "name": "T_AAO_Maps.utx"
+          },
+          {
+            "operation": "find",
+            "pattern": "../Sounds/*.uax",
+            "handle": 23055340,
+            "result": 36873,
+            "error": 0,
+            "matches": 57,
+            "name": "S_AA2_Material.uax"
+          },
+          {
+            "operation": "find",
+            "pattern": "../Music/*.umx",
+            "handle": 23055340,
+            "result": 4294967295,
+            "error": 2,
+            "matches": 0
+          },
+          {
+            "operation": "find",
+            "pattern": "../StaticMeshes/*.usx",
+            "handle": 23055340,
+            "result": 36874,
+            "error": 0,
+            "matches": 60,
+            "name": "M_AA2_Packbot.usx"
+          },
+          {
+            "operation": "find",
+            "pattern": "../Animations/*.ukx",
+            "handle": 23055340,
+            "result": 36875,
+            "error": 0,
+            "matches": 17,
+            "name": "A_AA2_CharactersCiv.ukx"
+          },
+          {
+            "operation": "find",
+            "pattern": "../Saves/*.uvx",
+            "handle": 23055340,
+            "result": 4294967295,
+            "error": 3,
+            "matches": 0
+          },
+          {
+            "operation": "find",
+            "pattern": "../System/*.u",
+            "handle": 23055340,
+            "result": 36876,
+            "error": 0,
+            "matches": 26,
+            "name": "Core.u"
+          },
+          {
+            "operation": "find",
+            "pattern": "../Maps/*.aao",
+            "handle": 23055340,
+            "result": 36877,
+            "error": 0,
+            "matches": 71,
+            "name": "Medic_Training1.aao"
+          },
+          {
+            "operation": "find",
+            "pattern": "../Textures/*.utx",
+            "handle": 23055340,
+            "result": 36878,
+            "error": 0,
+            "matches": 67,
+            "name": "T_AAO_Maps.utx"
+          },
+          {
+            "operation": "find",
+            "pattern": "../Sounds/*.uax",
+            "handle": 23055340,
+            "result": 36879,
+            "error": 0,
+            "matches": 57,
+            "name": "S_AA2_Material.uax"
+          },
+          {
+            "operation": "find",
+            "pattern": "../Music/*.umx",
+            "handle": 23055340,
+            "result": 4294967295,
+            "error": 2,
+            "matches": 0
+          },
+          {
+            "operation": "find",
+            "pattern": "../StaticMeshes/*.usx",
+            "handle": 23055340,
+            "result": 36880,
+            "error": 0,
+            "matches": 60,
+            "name": "M_AA2_Packbot.usx"
+          },
+          {
+            "operation": "find",
+            "pattern": "../Animations/*.ukx",
+            "handle": 23055340,
+            "result": 36881,
+            "error": 0,
+            "matches": 17,
+            "name": "A_AA2_CharactersCiv.ukx"
+          },
+          {
+            "operation": "find",
+            "pattern": "../Saves/*.uvx",
+            "handle": 23055340,
+            "result": 4294967295,
+            "error": 3,
+            "matches": 0
+          },
+          {
+            "operation": "find",
+            "pattern": "../KarmaData\\*.ka",
+            "handle": 201392144,
+            "result": 36882,
+            "error": 0,
+            "matches": 1,
+            "name": "AAKarmaCharacters.ka"
+          },
+          {
+            "operation": "find",
+            "pattern": ".\\LIPSincData\\Controllers\\*.lad",
+            "handle": 54090584,
+            "result": 36883,
+            "error": 0,
+            "matches": 47,
+            "name": "Drill_Sergeant_Moore.lad"
+          }
+        ],
+        "playlistBytesRead": 61,
+        "warningCounts": {
+          "NotInDll": 360
+        },
+        "scope": "Original UGameEngine::Init loads Window and WinDrv, creates WindowsClient, executes UClient::Init and creates DirectInput8W, completes WindowsClient Init and constructs D3D9RenderDevice and stops at the recorded graphics-adapter boundary. No missing module or graphical operation is simulated as successful. Interrupted call is not resumed; each test uses a fresh instance."
+      },
+      "platform": {
+        "windowBootstrapCalled": true,
+        "scope": "Window attaches before appInit; original InitWindowing runs after appInit and before GameEngine construction/Init. Window resources and class metadata exist in a session-local adapter; no native widgets or input dispatch implemented.",
+        "status": "PARTIAL",
+        "verificationStatus": "PASS",
+        "dllAttach": [
+          {
+            "name": "Window",
+            "status": "PASS",
+            "returnValue": 1,
+            "abiBalanced": true,
+            "initializers": 6
+          },
+          {
+            "name": "WinDrv",
+            "status": "PASS",
+            "returnValue": 1,
+            "abiBalanced": true,
+            "initializers": 7
+          },
+          {
+            "name": "D3D9Drv",
+            "status": "PASS",
+            "returnValue": 1,
+            "abiBalanced": true,
+            "initializers": 3
+          }
+        ],
+        "windowsClasses": [
+          "WindowsViewport",
+          "WindowsClient"
+        ],
+        "client": {
+          "class": "WindowsClient",
+          "instance": 200327296,
+          "index": 20403,
+          "objectRegistryMatch": true,
+          "engineLinkMatch": true,
+          "constructorReturned": true,
+          "baseUClientInitReturned": true,
+          "windowsClientInitEntered": true,
+          "windowsClientInitReturned": true,
+          "windowsClientInitReturnCount": 1
+        },
+        "atomEvents": [
+          {
+            "value": "UnrealAltEsc",
+            "atom": 49152,
+            "error": 0
+          },
+          {
+            "value": "UnrealAltTab",
+            "atom": 49153,
+            "error": 0
+          },
+          {
+            "value": "UnrealCtrlEsc",
+            "atom": 49154,
+            "error": 0
+          },
+          {
+            "value": "UnrealCtrlTab",
+            "atom": 49155,
+            "error": 0
+          }
+        ],
+        "windowRequests": [
+          {
+            "operation": "SystemParametersInfoW",
+            "action": 58,
+            "result": 0,
+            "error": 120
+          },
+          {
+            "operation": "SystemParametersInfoW",
+            "action": 59,
+            "result": 0,
+            "error": 120
+          },
+          {
+            "operation": "CoInitialize",
+            "result": 2147500033
+          },
+          {
+            "operation": "CoCreateInstance",
+            "result": 2147746288,
+            "reason": "COM not initialized"
+          }
+        ],
+        "directorySearches": [
+          {
+            "pattern": "../System/*.u",
+            "matches": 26,
+            "error": 0
+          },
+          {
+            "pattern": "../Maps/*.aao",
+            "matches": 71,
+            "error": 0
+          },
+          {
+            "pattern": "../Textures/*.utx",
+            "matches": 67,
+            "error": 0
+          },
+          {
+            "pattern": "../Sounds/*.uax",
+            "matches": 57,
+            "error": 0
+          },
+          {
+            "pattern": "../Music/*.umx",
+            "matches": 0,
+            "error": 2
+          },
+          {
+            "pattern": "../StaticMeshes/*.usx",
+            "matches": 60,
+            "error": 0
+          },
+          {
+            "pattern": "../Animations/*.ukx",
+            "matches": 17,
+            "error": 0
+          },
+          {
+            "pattern": "../Saves/*.uvx",
+            "matches": 0,
+            "error": 3
+          },
+          {
+            "pattern": "../Cache\\*.tmp",
+            "matches": 0,
+            "error": 2
+          },
+          {
+            "pattern": "../Cache\\*.uxx",
+            "matches": 0,
+            "error": 2
+          },
+          {
+            "pattern": "../System/*.u",
+            "matches": 26,
+            "error": 0
+          },
+          {
+            "pattern": "../Maps/*.aao",
+            "matches": 71,
+            "error": 0
+          },
+          {
+            "pattern": "../Textures/*.utx",
+            "matches": 67,
+            "error": 0
+          },
+          {
+            "pattern": "../Sounds/*.uax",
+            "matches": 57,
+            "error": 0
+          },
+          {
+            "pattern": "../Music/*.umx",
+            "matches": 0,
+            "error": 2
+          },
+          {
+            "pattern": "../StaticMeshes/*.usx",
+            "matches": 60,
+            "error": 0
+          },
+          {
+            "pattern": "../Animations/*.ukx",
+            "matches": 17,
+            "error": 0
+          },
+          {
+            "pattern": "../Saves/*.uvx",
+            "matches": 0,
+            "error": 3
+          },
+          {
+            "pattern": "../System/*.u",
+            "matches": 26,
+            "error": 0
+          },
+          {
+            "pattern": "../Maps/*.aao",
+            "matches": 71,
+            "error": 0
+          },
+          {
+            "pattern": "../Textures/*.utx",
+            "matches": 67,
+            "error": 0
+          },
+          {
+            "pattern": "../Sounds/*.uax",
+            "matches": 57,
+            "error": 0
+          },
+          {
+            "pattern": "../Music/*.umx",
+            "matches": 0,
+            "error": 2
+          },
+          {
+            "pattern": "../StaticMeshes/*.usx",
+            "matches": 60,
+            "error": 0
+          },
+          {
+            "pattern": "../Animations/*.ukx",
+            "matches": 17,
+            "error": 0
+          },
+          {
+            "pattern": "../Saves/*.uvx",
+            "matches": 0,
+            "error": 3
+          },
+          {
+            "pattern": "../KarmaData\\*.ka",
+            "matches": 1,
+            "error": 0
+          },
+          {
+            "pattern": ".\\LIPSincData\\Controllers\\*.lad",
+            "matches": 47,
+            "error": 0
+          }
+        ],
+        "searchHandlesClosed": true,
+        "windowCreated": false,
+        "rendererStarted": false,
+        "boundary": "File content not loaded: System/LipSincData/Controllers/Drill_Sergeant_Moore.lad"
+      },
+      "bootstrap": {
+        "status": "PASS",
+        "originalFunction": "0x1101e600",
+        "originalReturned": true,
+        "abiBalanced": true,
+        "windowAttachedBeforeAppInit": true,
+        "calledBeforeGameEngineConstruction": true,
+        "managerClass": "WindowManager",
+        "managerAddress": 68473184,
+        "managerRegistered": true,
+        "managerRooted": true,
+        "hInstanceWindow": 285212672,
+        "registeredWindowClasses": [
+          "ArmyOpsUnrealWListBox",
+          "ArmyOpsUnrealWItemBox",
+          "ArmyOpsUnrealWCheckListBox",
+          "ArmyOpsUnrealWBitmapButton",
+          "ArmyOpsUnrealWColorButton",
+          "ArmyOpsUnrealWTabControl",
+          "ArmyOpsUnrealWLabel",
+          "ArmyOpsUnrealWGroupBox",
+          "ArmyOpsUnrealWCustomLabel",
+          "ArmyOpsUnrealWListView",
+          "ArmyOpsUnrealWEdit",
+          "ArmyOpsUnrealWRichEdit",
+          "ArmyOpsUnrealWComboBox",
+          "ArmyOpsUnrealWEditTerminal",
+          "ArmyOpsUnrealWButton",
+          "ArmyOpsUnrealWPropertySheet",
+          "ArmyOpsUnrealWToolTip",
+          "ArmyOpsUnrealWCoolButton",
+          "ArmyOpsUnrealWUrlButton",
+          "ArmyOpsUnrealWCheckBox",
+          "ArmyOpsUnrealWScrollBar",
+          "ArmyOpsUnrealWTreeView",
+          "ArmyOpsUnrealWTrackBar",
+          "ArmyOpsUnrealWProgressBar",
+          "ArmyOpsUnrealWTerminal",
+          "ArmyOpsUnrealWLog",
+          "ArmyOpsUnrealWCrashBoxDialog",
+          "ArmyOpsUnrealWProperties",
+          "ArmyOpsUnrealWObjectProperties",
+          "ArmyOpsUnrealWConfigProperties",
+          "ArmyOpsUnrealWClassProperties",
+          "ArmyOpsUnrealWWizardDialog",
+          "ArmyOpsUnrealWWizardPage",
+          "ArmyOpsUnrealWDragInterceptor",
+          "ArmyOpsUnrealWPictureButton",
+          "ArmyOpsUnrealWUDNWindow",
+          "ArmyOpsUnrealWThinScrollBar",
+          "ArmyOpsUnrealWTimeScrollBar",
+          "ArmyOpsUnrealWPropertyPage",
+          "ArmyOpsUnrealWSplitter",
+          "ArmyOpsUnrealWSplitterPane",
+          "ArmyOpsUnrealWSplitterContainer"
+        ],
+        "resourceObjects": [
+          {
+            "type": "desktop",
+            "scope": "virtual browser display",
+            "bitsPerPixel": 32
+          },
+          {
+            "type": "icon",
+            "module": "Window",
+            "id": 128,
+            "rva": 339000,
+            "size": 20,
+            "entries": 1
+          },
+          {
+            "type": "brush",
+            "colorRef": 0
+          },
+          {
+            "type": "brush",
+            "colorRef": 16777215
+          },
+          {
+            "type": "brush",
+            "colorRef": 14737632
+          },
+          {
+            "type": "brush",
+            "colorRef": 13158600
+          },
+          {
+            "type": "brush",
+            "colorRef": 10526880
+          },
+          {
+            "type": "brush",
+            "colorRef": 4210752
+          },
+          {
+            "type": "brush",
+            "colorRef": 8421504
+          },
+          {
+            "type": "brush",
+            "colorRef": 15790320
+          },
+          {
+            "type": "brush",
+            "colorRef": 10526880
+          },
+          {
+            "type": "brush",
+            "colorRef": 11842740
+          },
+          {
+            "type": "brush",
+            "colorRef": 12961221
+          },
+          {
+            "type": "brush",
+            "colorRef": 13158400
+          },
+          {
+            "type": "brush",
+            "colorRef": 9210880
+          },
+          {
+            "type": "font",
+            "css": "13px system-ui",
+            "stockId": 17
+          }
+        ],
+        "messages": {
+          "UnrealOpen": 49152,
+          "MSWHEEL_ROLLMSG": 49153
+        },
+        "events": [
+          {
+            "operation": "InitCommonControls",
+            "scope": "class metadata only"
+          },
+          {
+            "operation": "GetProcAddress",
+            "name": "Shell_NotifyIconW",
+            "available": false
+          },
+          {
+            "operation": "GetProcAddress",
+            "name": "SHGetSpecialFolderPathW",
+            "available": false
+          },
+          {
+            "operation": "LoadLibrary",
+            "name": "riched32.dll",
+            "scope": "metadata adapter; no native system DLL executed"
+          },
+          {
+            "operation": "RegisterClassExW",
+            "name": "ArmyOpsUnrealWListBox",
+            "instance": 285212672,
+            "procedure": 285318496
+          },
+          {
+            "operation": "RegisterClassExW",
+            "name": "ArmyOpsUnrealWItemBox",
+            "instance": 285212672,
+            "procedure": 285318496
+          },
+          {
+            "operation": "RegisterClassExW",
+            "name": "ArmyOpsUnrealWCheckListBox",
+            "instance": 285212672,
+            "procedure": 285318496
+          },
+          {
+            "operation": "RegisterClassExW",
+            "name": "ArmyOpsUnrealWBitmapButton",
+            "instance": 285212672,
+            "procedure": 285318496
+          },
+          {
+            "operation": "RegisterClassExW",
+            "name": "ArmyOpsUnrealWColorButton",
+            "instance": 285212672,
+            "procedure": 285318496
+          },
+          {
+            "operation": "RegisterClassExW",
+            "name": "ArmyOpsUnrealWTabControl",
+            "instance": 285212672,
+            "procedure": 285318496
+          },
+          {
+            "operation": "RegisterClassExW",
+            "name": "ArmyOpsUnrealWLabel",
+            "instance": 285212672,
+            "procedure": 285318496
+          },
+          {
+            "operation": "RegisterClassExW",
+            "name": "ArmyOpsUnrealWGroupBox",
+            "instance": 285212672,
+            "procedure": 285318496
+          },
+          {
+            "operation": "RegisterClassExW",
+            "name": "ArmyOpsUnrealWCustomLabel",
+            "instance": 285212672,
+            "procedure": 285318496
+          },
+          {
+            "operation": "RegisterClassExW",
+            "name": "ArmyOpsUnrealWListView",
+            "instance": 285212672,
+            "procedure": 285318496
+          },
+          {
+            "operation": "RegisterClassExW",
+            "name": "ArmyOpsUnrealWEdit",
+            "instance": 285212672,
+            "procedure": 285318496
+          },
+          {
+            "operation": "RegisterClassExW",
+            "name": "ArmyOpsUnrealWRichEdit",
+            "instance": 285212672,
+            "procedure": 285318496
+          },
+          {
+            "operation": "RegisterClassExW",
+            "name": "ArmyOpsUnrealWComboBox",
+            "instance": 285212672,
+            "procedure": 285318496
+          },
+          {
+            "operation": "RegisterClassExW",
+            "name": "ArmyOpsUnrealWEditTerminal",
+            "instance": 285212672,
+            "procedure": 285318496
+          },
+          {
+            "operation": "RegisterClassExW",
+            "name": "ArmyOpsUnrealWButton",
+            "instance": 285212672,
+            "procedure": 285318496
+          },
+          {
+            "operation": "RegisterClassExW",
+            "name": "ArmyOpsUnrealWPropertySheet",
+            "instance": 285212672,
+            "procedure": 285318496
+          },
+          {
+            "operation": "RegisterClassExW",
+            "name": "ArmyOpsUnrealWToolTip",
+            "instance": 285212672,
+            "procedure": 285318496
+          },
+          {
+            "operation": "RegisterClassExW",
+            "name": "ArmyOpsUnrealWCoolButton",
+            "instance": 285212672,
+            "procedure": 285318496
+          },
+          {
+            "operation": "RegisterClassExW",
+            "name": "ArmyOpsUnrealWUrlButton",
+            "instance": 285212672,
+            "procedure": 285318496
+          },
+          {
+            "operation": "RegisterClassExW",
+            "name": "ArmyOpsUnrealWCheckBox",
+            "instance": 285212672,
+            "procedure": 285318496
+          },
+          {
+            "operation": "RegisterClassExW",
+            "name": "ArmyOpsUnrealWScrollBar",
+            "instance": 285212672,
+            "procedure": 285318496
+          },
+          {
+            "operation": "RegisterClassExW",
+            "name": "ArmyOpsUnrealWTreeView",
+            "instance": 285212672,
+            "procedure": 285318496
+          },
+          {
+            "operation": "RegisterClassExW",
+            "name": "ArmyOpsUnrealWTrackBar",
+            "instance": 285212672,
+            "procedure": 285318496
+          },
+          {
+            "operation": "RegisterClassExW",
+            "name": "ArmyOpsUnrealWProgressBar",
+            "instance": 285212672,
+            "procedure": 285318496
+          },
+          {
+            "operation": "LoadIconW",
+            "instance": 285212672,
+            "id": 128,
+            "handle": 3489660929
+          },
+          {
+            "operation": "LoadIconW",
+            "instance": 285212672,
+            "id": 128,
+            "handle": 3489660929
+          },
+          {
+            "operation": "RegisterClassExW",
+            "name": "ArmyOpsUnrealWTerminal",
+            "instance": 285212672,
+            "procedure": 285318496
+          },
+          {
+            "operation": "LoadIconW",
+            "instance": 285212672,
+            "id": 128,
+            "handle": 3489660929
+          },
+          {
+            "operation": "LoadIconW",
+            "instance": 285212672,
+            "id": 128,
+            "handle": 3489660929
+          },
+          {
+            "operation": "RegisterClassExW",
+            "name": "ArmyOpsUnrealWLog",
+            "instance": 285212672,
+            "procedure": 285318496
+          },
+          {
+            "operation": "LoadIconW",
+            "instance": 285212672,
+            "id": 128,
+            "handle": 3489660929
+          },
+          {
+            "operation": "LoadIconW",
+            "instance": 285212672,
+            "id": 128,
+            "handle": 3489660929
+          },
+          {
+            "operation": "RegisterClassExW",
+            "name": "ArmyOpsUnrealWCrashBoxDialog",
+            "instance": 285212672,
+            "procedure": 285318496
+          },
+          {
+            "operation": "LoadIconW",
+            "instance": 285212672,
+            "id": 128,
+            "handle": 3489660929
+          },
+          {
+            "operation": "LoadIconW",
+            "instance": 285212672,
+            "id": 128,
+            "handle": 3489660929
+          },
+          {
+            "operation": "RegisterClassExW",
+            "name": "ArmyOpsUnrealWProperties",
+            "instance": 285212672,
+            "procedure": 285318496
+          },
+          {
+            "operation": "LoadIconW",
+            "instance": 285212672,
+            "id": 128,
+            "handle": 3489660929
+          },
+          {
+            "operation": "LoadIconW",
+            "instance": 285212672,
+            "id": 128,
+            "handle": 3489660929
+          },
+          {
+            "operation": "RegisterClassExW",
+            "name": "ArmyOpsUnrealWObjectProperties",
+            "instance": 285212672,
+            "procedure": 285318496
+          },
+          {
+            "operation": "LoadIconW",
+            "instance": 285212672,
+            "id": 128,
+            "handle": 3489660929
+          },
+          {
+            "operation": "LoadIconW",
+            "instance": 285212672,
+            "id": 128,
+            "handle": 3489660929
+          },
+          {
+            "operation": "RegisterClassExW",
+            "name": "ArmyOpsUnrealWConfigProperties",
+            "instance": 285212672,
+            "procedure": 285318496
+          },
+          {
+            "operation": "LoadIconW",
+            "instance": 285212672,
+            "id": 128,
+            "handle": 3489660929
+          },
+          {
+            "operation": "LoadIconW",
+            "instance": 285212672,
+            "id": 128,
+            "handle": 3489660929
+          },
+          {
+            "operation": "RegisterClassExW",
+            "name": "ArmyOpsUnrealWClassProperties",
+            "instance": 285212672,
+            "procedure": 285318496
+          },
+          {
+            "operation": "LoadIconW",
+            "instance": 285212672,
+            "id": 128,
+            "handle": 3489660929
+          },
+          {
+            "operation": "LoadIconW",
+            "instance": 285212672,
+            "id": 128,
+            "handle": 3489660929
+          },
+          {
+            "operation": "RegisterClassExW",
+            "name": "ArmyOpsUnrealWWizardDialog",
+            "instance": 285212672,
+            "procedure": 285318496
+          },
+          {
+            "operation": "LoadIconW",
+            "instance": 285212672,
+            "id": 128,
+            "handle": 3489660929
+          },
+          {
+            "operation": "LoadIconW",
+            "instance": 285212672,
+            "id": 128,
+            "handle": 3489660929
+          },
+          {
+            "operation": "RegisterClassExW",
+            "name": "ArmyOpsUnrealWWizardPage",
+            "instance": 285212672,
+            "procedure": 285318496
+          },
+          {
+            "operation": "LoadIconW",
+            "instance": 285212672,
+            "id": 128,
+            "handle": 3489660929
+          },
+          {
+            "operation": "LoadIconW",
+            "instance": 285212672,
+            "id": 128,
+            "handle": 3489660929
+          },
+          {
+            "operation": "RegisterClassExW",
+            "name": "ArmyOpsUnrealWDragInterceptor",
+            "instance": 285212672,
+            "procedure": 285318496
+          },
+          {
+            "operation": "LoadIconW",
+            "instance": 285212672,
+            "id": 128,
+            "handle": 3489660929
+          },
+          {
+            "operation": "LoadIconW",
+            "instance": 285212672,
+            "id": 128,
+            "handle": 3489660929
+          },
+          {
+            "operation": "RegisterClassExW",
+            "name": "ArmyOpsUnrealWPictureButton",
+            "instance": 285212672,
+            "procedure": 285318496
+          },
+          {
+            "operation": "LoadIconW",
+            "instance": 285212672,
+            "id": 128,
+            "handle": 3489660929
+          },
+          {
+            "operation": "LoadIconW",
+            "instance": 285212672,
+            "id": 128,
+            "handle": 3489660929
+          },
+          {
+            "operation": "RegisterClassExW",
+            "name": "ArmyOpsUnrealWUDNWindow",
+            "instance": 285212672,
+            "procedure": 285318496
+          },
+          {
+            "operation": "LoadIconW",
+            "instance": 285212672,
+            "id": 128,
+            "handle": 3489660929
+          },
+          {
+            "operation": "LoadIconW",
+            "instance": 285212672,
+            "id": 128,
+            "handle": 3489660929
+          },
+          {
+            "operation": "RegisterClassExW",
+            "name": "ArmyOpsUnrealWThinScrollBar",
+            "instance": 285212672,
+            "procedure": 285318496
+          },
+          {
+            "operation": "LoadIconW",
+            "instance": 285212672,
+            "id": 128,
+            "handle": 3489660929
+          },
+          {
+            "operation": "LoadIconW",
+            "instance": 285212672,
+            "id": 128,
+            "handle": 3489660929
+          },
+          {
+            "operation": "RegisterClassExW",
+            "name": "ArmyOpsUnrealWTimeScrollBar",
+            "instance": 285212672,
+            "procedure": 285318496
+          },
+          {
+            "operation": "LoadIconW",
+            "instance": 285212672,
+            "id": 128,
+            "handle": 3489660929
+          },
+          {
+            "operation": "LoadIconW",
+            "instance": 285212672,
+            "id": 128,
+            "handle": 3489660929
+          },
+          {
+            "operation": "RegisterClassExW",
+            "name": "ArmyOpsUnrealWPropertyPage",
+            "instance": 285212672,
+            "procedure": 285318496
+          },
+          {
+            "operation": "LoadIconW",
+            "instance": 285212672,
+            "id": 128,
+            "handle": 3489660929
+          },
+          {
+            "operation": "LoadIconW",
+            "instance": 285212672,
+            "id": 128,
+            "handle": 3489660929
+          },
+          {
+            "operation": "RegisterClassExW",
+            "name": "ArmyOpsUnrealWSplitter",
+            "instance": 285212672,
+            "procedure": 285318496
+          },
+          {
+            "operation": "LoadIconW",
+            "instance": 285212672,
+            "id": 128,
+            "handle": 3489660929
+          },
+          {
+            "operation": "LoadIconW",
+            "instance": 285212672,
+            "id": 128,
+            "handle": 3489660929
+          },
+          {
+            "operation": "RegisterClassExW",
+            "name": "ArmyOpsUnrealWSplitterPane",
+            "instance": 285212672,
+            "procedure": 285318496
+          },
+          {
+            "operation": "LoadIconW",
+            "instance": 285212672,
+            "id": 128,
+            "handle": 3489660929
+          },
+          {
+            "operation": "LoadIconW",
+            "instance": 285212672,
+            "id": 128,
+            "handle": 3489660929
+          },
+          {
+            "operation": "RegisterClassExW",
+            "name": "ArmyOpsUnrealWSplitterContainer",
+            "instance": 285212672,
+            "procedure": 285318496
+          },
+          {
+            "operation": "GetDC",
+            "window": 0,
+            "handle": 3489660943
+          }
+        ],
+        "scope": "Initialization and metadata only; no window creation, widgets, control procedures, drawing or input implemented."
+      },
+      "gameEngineCreated": true,
+      "objectRegistryMatch": true,
+      "appInitReturned": true,
+      "abiBalanced": true,
+      "tickReads": 7,
+      "status": "PARTIAL",
+      "registeredObjects": 341,
+      "securityCookie": 2867854544
+    },
+    {
+      "label": "tick-wrap",
+      "renderer": {
+        "formatQueriesVerified": 5,
+        "getDeviceCapsCompleted": true,
+        "adapterDiscovery": {
+          "backendSource": "Node control-flow fixture; no live GPU",
+          "events": [
+            {
+              "method": "Direct3DCreate9",
+              "sdkVersion": 31,
+              "backend": "Node control-flow fixture; no live GPU"
+            },
+            {
+              "method": "GetAdapterCount"
+            },
+            {
+              "method": "GetAdapterIdentifier",
+              "adapter": 0
+            },
+            {
+              "method": "GetDeviceCaps",
+              "adapter": 0,
+              "result": 0,
+              "profile": {
+                "DeviceType": 1,
+                "AdapterOrdinal": 0,
+                "ZCmpCaps": 10,
+                "SrcBlendCaps": 51,
+                "DestBlendCaps": 51,
+                "MaxPrimitiveCount": 4096,
+                "NumberOfAdaptersInGroup": 1,
+                "NumSimultaneousRTs": 1
+              },
+              "bytesWritten": 304
+            },
+            {
+              "method": "CheckDeviceFormat",
+              "adapter": 0,
+              "request": {
+                "adapter": 0,
+                "deviceType": 1,
+                "adapterFormat": 22,
+                "usage": 0,
+                "resourceType": 3,
+                "checkFormat": 827611204
+              },
+              "result": 2289436778,
+              "reason": "guest resource format not implemented"
+            },
+            {
+              "method": "CheckDeviceFormat",
+              "adapter": 0,
+              "request": {
+                "adapter": 0,
+                "deviceType": 1,
+                "adapterFormat": 22,
+                "usage": 0,
+                "resourceType": 3,
+                "checkFormat": 861165636
+              },
+              "result": 2289436778,
+              "reason": "guest resource format not implemented"
+            },
+            {
+              "method": "CheckDeviceFormat",
+              "adapter": 0,
+              "request": {
+                "adapter": 0,
+                "deviceType": 1,
+                "adapterFormat": 22,
+                "usage": 0,
+                "resourceType": 3,
+                "checkFormat": 894720068
+              },
+              "result": 2289436778,
+              "reason": "guest resource format not implemented"
+            },
+            {
+              "method": "CheckDeviceFormat",
+              "adapter": 0,
+              "request": {
+                "adapter": 0,
+                "deviceType": 1,
+                "adapterFormat": 22,
+                "usage": 1,
+                "resourceType": 3,
+                "checkFormat": 21
+              },
+              "result": 2289436778,
+              "reason": "guest resource format not implemented"
+            },
+            {
+              "method": "CheckDeviceFormat",
+              "adapter": 0,
+              "request": {
+                "adapter": 0,
+                "deviceType": 1,
+                "adapterFormat": 22,
+                "usage": 1,
+                "resourceType": 3,
+                "checkFormat": 23
+              },
+              "result": 2289436778,
+              "reason": "guest resource format not implemented"
+            }
+          ],
+          "root": 44040260,
+          "adapterCount": 1,
+          "gpuDeviceCreated": false
+        },
+        "display": {
+          "queries": [
+            {
+              "operation": "GetDC",
+              "window": 0,
+              "handle": 3489660943
+            },
+            {
+              "operation": "GetDesktopWindow",
+              "handle": 3489660928
+            },
+            {
+              "operation": "GetDC",
+              "window": 3489660928,
+              "handle": 3489660945
+            },
+            {
+              "operation": "GetDeviceCaps",
+              "handle": 3489660945,
+              "index": 12,
+              "value": 32,
+              "scope": "virtual 32-bit pixel format; not host GPU capabilities"
+            }
+          ],
+          "rendererPixelBits": 32,
+          "source": "Session-local virtual 32-bit pixel format, not detected monitor or GPU capability"
+        },
+        "d3dRequests": [
+          {
+            "operation": "Direct3DCreate9",
+            "sdkVersion": 31,
+            "implemented": true
+          }
+        ],
+        "status": "PARTIAL",
+        "verificationStatus": "PASS",
+        "module": "D3D9Drv",
+        "base": 268435456,
+        "processAttach": {
+          "name": "D3D9Drv",
+          "status": "PASS",
+          "returnValue": 1,
+          "abiBalanced": true,
+          "initializers": 3
+        },
+        "classRegistered": true,
+        "className": "D3D9RenderDevice",
+        "instance": 201052288,
+        "objectIndex": 20424,
+        "objectRegistryMatch": true,
+        "engineRenderDeviceLinkMatch": true,
+        "constructorReturned": true,
+        "originalInitEntered": true,
+        "originalInitReturned": false,
+        "direct3DCreate9Calls": 1,
+        "gpuDeviceCreated": false,
+        "drawingStarted": false,
+        "boundary": "File content not loaded: System/LipSincData/Controllers/Drill_Sergeant_Moore.lad",
+        "scope": "Original module attaches through the nested WASM loader with linked Core/Engine imports. Render-device object constructed by original game code; Init consumes virtual display pixel format. With an explicit graphics backend it creates the bounded IDirect3D9 interface and queries adapter identity; GetDeviceCaps returns a conservative 304-byte capability structure; CheckDeviceFormat rejects five unimplemented texture/render-target formats with NOTAVAILABLE; original execution continues through FString/FArray accessors and array copying through bounded ASCII wcstombs conversion through original path assembly through full text-mode Karma reads and successful original loader return to the recorded missing LipSinc asset boundary. Without a backend it stops at Direct3DCreate9. No simulated GPU success."
+      },
+      "input": {
+        "status": "PASS",
+        "checks": [
+          "original game created root",
+          "QueryInterface",
+          "same COM identity",
+          "Release reference",
+          "keyboard CreateDevice",
+          "keyboard unacquired",
+          "keyboard rejects bad format",
+          "keyboard format",
+          "keyboard exclusive unsupported",
+          "keyboard foreground shared",
+          "keyboard acquired",
+          "keyboard already acquired",
+          "keyboard acquired format protected",
+          "mouse CreateDevice",
+          "mouse unacquired",
+          "mouse rejects bad format",
+          "mouse format",
+          "mouse exclusive unsupported",
+          "mouse foreground shared",
+          "mouse acquired",
+          "mouse already acquired",
+          "mouse acquired format protected",
+          "keyboard read",
+          "W scan code",
+          "W release",
+          "mouse read",
+          "relative X",
+          "relative Y",
+          "wheel",
+          "right button mapping",
+          "motion consumed once",
+          "wrong state size",
+          "focus loss",
+          "lost focus clears keys",
+          "lost focus clears buttons",
+          "background acquire rejected",
+          "reacquire",
+          "no stuck W",
+          "buffered input explicitly unsupported",
+          "unacquire 41943216",
+          "release 41943216",
+          "unacquire 41943220",
+          "release 41943220"
+        ],
+        "abi": "Each COM call traversed the WASM dispatcher; stack, callee-saved registers, SEH and x87 balance checked by harness.",
+        "rootCreatedByOriginalGame": true,
+        "events": [
+          {
+            "operation": "DirectInput8Create",
+            "interface": "IDirectInput8W",
+            "instance": 285212672,
+            "pointer": 41943212
+          },
+          {
+            "operation": "CreateDevice",
+            "kind": "keyboard",
+            "pointer": 41943216
+          },
+          {
+            "operation": "CreateDevice",
+            "kind": "mouse",
+            "pointer": 41943220
+          }
+        ],
+        "scope": "Synthetic state source and harness-owned surface; DOM events and game polling are not connected or verified. Immediate keyboard and relative mouse state only. No exclusive capture, buffered events or joystick support."
+      },
+      "engineInit": {
+        "status": "PARTIAL",
+        "prefixVerification": "PASS",
+        "originalUGameEngineInitEntered": true,
+        "originalUGameEngineInitReturned": false,
+        "baseUEngineInitReturned": true,
+        "baseInitReturns": 1,
+        "cache": {
+          "initialized": true,
+          "bytes": 67108864,
+          "bufferAddress": 71275008,
+          "guestHeapStart": 67108864,
+          "guestHeapLimit": 268435456
+        },
+        "originalFunctionCalls": {
+          "0x1003a50": 4,
+          "0x1003cc0": 4,
+          "0x10265d0": 1,
+          "0x31162c0": 1,
+          "0x313fe50": 1,
+          "0x3149e00": 1,
+          "0x3152940": 1,
+          "0x32649a0": 26,
+          "0x3265560": 57,
+          "0x3266d30": 57,
+          "0x100112b0": 1,
+          "0x11019f90": 19,
+          "0x1110c7d0": 1
+        },
+        "boundary": "File content not loaded: System/LipSincData/Controllers/Drill_Sergeant_Moore.lad",
+        "nextModule": "Direct3D9 interface and browser GPU backend",
+        "viewportCreated": false,
+        "renderDeviceCreated": true,
+        "rendererStarted": false,
+        "bridgeMapLoaded": false,
+        "fpsMeasured": false,
+        "cacheSearches": [
+          {
+            "operation": "find",
+            "pattern": "../System/*.u",
+            "handle": 23055352,
+            "result": 36864,
+            "error": 0,
+            "matches": 26,
+            "name": "Core.u"
+          },
+          {
+            "operation": "find",
+            "pattern": "../Maps/*.aao",
+            "handle": 23055352,
+            "result": 36865,
+            "error": 0,
+            "matches": 71,
+            "name": "Medic_Training1.aao"
+          },
+          {
+            "operation": "find",
+            "pattern": "../Textures/*.utx",
+            "handle": 23055352,
+            "result": 36866,
+            "error": 0,
+            "matches": 67,
+            "name": "T_AAO_Maps.utx"
+          },
+          {
+            "operation": "find",
+            "pattern": "../Sounds/*.uax",
+            "handle": 23055352,
+            "result": 36867,
+            "error": 0,
+            "matches": 57,
+            "name": "S_AA2_Material.uax"
+          },
+          {
+            "operation": "find",
+            "pattern": "../Music/*.umx",
+            "handle": 23055352,
+            "result": 4294967295,
+            "error": 2,
+            "matches": 0
+          },
+          {
+            "operation": "find",
+            "pattern": "../StaticMeshes/*.usx",
+            "handle": 23055352,
+            "result": 36868,
+            "error": 0,
+            "matches": 60,
+            "name": "M_AA2_Packbot.usx"
+          },
+          {
+            "operation": "find",
+            "pattern": "../Animations/*.ukx",
+            "handle": 23055352,
+            "result": 36869,
+            "error": 0,
+            "matches": 17,
+            "name": "A_AA2_CharactersCiv.ukx"
+          },
+          {
+            "operation": "find",
+            "pattern": "../Saves/*.uvx",
+            "handle": 23055352,
+            "result": 4294967295,
+            "error": 3,
+            "matches": 0
+          },
+          {
+            "operation": "find",
+            "pattern": "../Cache\\*.tmp",
+            "handle": 200265104,
+            "result": 4294967295,
+            "error": 2,
+            "matches": 0
+          },
+          {
+            "operation": "find",
+            "pattern": "../Cache\\*.uxx",
+            "handle": 200265440,
+            "result": 4294967295,
+            "error": 2,
+            "matches": 0
+          },
+          {
+            "operation": "find",
+            "pattern": "../System/*.u",
+            "handle": 23055340,
+            "result": 36870,
+            "error": 0,
+            "matches": 26,
+            "name": "Core.u"
+          },
+          {
+            "operation": "find",
+            "pattern": "../Maps/*.aao",
+            "handle": 23055340,
+            "result": 36871,
+            "error": 0,
+            "matches": 71,
+            "name": "Medic_Training1.aao"
+          },
+          {
+            "operation": "find",
+            "pattern": "../Textures/*.utx",
+            "handle": 23055340,
+            "result": 36872,
+            "error": 0,
+            "matches": 67,
+            "name": "T_AAO_Maps.utx"
+          },
+          {
+            "operation": "find",
+            "pattern": "../Sounds/*.uax",
+            "handle": 23055340,
+            "result": 36873,
+            "error": 0,
+            "matches": 57,
+            "name": "S_AA2_Material.uax"
+          },
+          {
+            "operation": "find",
+            "pattern": "../Music/*.umx",
+            "handle": 23055340,
+            "result": 4294967295,
+            "error": 2,
+            "matches": 0
+          },
+          {
+            "operation": "find",
+            "pattern": "../StaticMeshes/*.usx",
+            "handle": 23055340,
+            "result": 36874,
+            "error": 0,
+            "matches": 60,
+            "name": "M_AA2_Packbot.usx"
+          },
+          {
+            "operation": "find",
+            "pattern": "../Animations/*.ukx",
+            "handle": 23055340,
+            "result": 36875,
+            "error": 0,
+            "matches": 17,
+            "name": "A_AA2_CharactersCiv.ukx"
+          },
+          {
+            "operation": "find",
+            "pattern": "../Saves/*.uvx",
+            "handle": 23055340,
+            "result": 4294967295,
+            "error": 3,
+            "matches": 0
+          },
+          {
+            "operation": "find",
+            "pattern": "../System/*.u",
+            "handle": 23055340,
+            "result": 36876,
+            "error": 0,
+            "matches": 26,
+            "name": "Core.u"
+          },
+          {
+            "operation": "find",
+            "pattern": "../Maps/*.aao",
+            "handle": 23055340,
+            "result": 36877,
+            "error": 0,
+            "matches": 71,
+            "name": "Medic_Training1.aao"
+          },
+          {
+            "operation": "find",
+            "pattern": "../Textures/*.utx",
+            "handle": 23055340,
+            "result": 36878,
+            "error": 0,
+            "matches": 67,
+            "name": "T_AAO_Maps.utx"
+          },
+          {
+            "operation": "find",
+            "pattern": "../Sounds/*.uax",
+            "handle": 23055340,
+            "result": 36879,
+            "error": 0,
+            "matches": 57,
+            "name": "S_AA2_Material.uax"
+          },
+          {
+            "operation": "find",
+            "pattern": "../Music/*.umx",
+            "handle": 23055340,
+            "result": 4294967295,
+            "error": 2,
+            "matches": 0
+          },
+          {
+            "operation": "find",
+            "pattern": "../StaticMeshes/*.usx",
+            "handle": 23055340,
+            "result": 36880,
+            "error": 0,
+            "matches": 60,
+            "name": "M_AA2_Packbot.usx"
+          },
+          {
+            "operation": "find",
+            "pattern": "../Animations/*.ukx",
+            "handle": 23055340,
+            "result": 36881,
+            "error": 0,
+            "matches": 17,
+            "name": "A_AA2_CharactersCiv.ukx"
+          },
+          {
+            "operation": "find",
+            "pattern": "../Saves/*.uvx",
+            "handle": 23055340,
+            "result": 4294967295,
+            "error": 3,
+            "matches": 0
+          },
+          {
+            "operation": "find",
+            "pattern": "../KarmaData\\*.ka",
+            "handle": 201392144,
+            "result": 36882,
+            "error": 0,
+            "matches": 1,
+            "name": "AAKarmaCharacters.ka"
+          },
+          {
+            "operation": "find",
+            "pattern": ".\\LIPSincData\\Controllers\\*.lad",
+            "handle": 54090584,
+            "result": 36883,
+            "error": 0,
+            "matches": 47,
+            "name": "Drill_Sergeant_Moore.lad"
+          }
+        ],
+        "playlistBytesRead": 61,
+        "warningCounts": {
+          "NotInDll": 360
+        },
+        "scope": "Original UGameEngine::Init loads Window and WinDrv, creates WindowsClient, executes UClient::Init and creates DirectInput8W, completes WindowsClient Init and constructs D3D9RenderDevice and stops at the recorded graphics-adapter boundary. No missing module or graphical operation is simulated as successful. Interrupted call is not resumed; each test uses a fresh instance."
+      },
+      "platform": {
+        "windowBootstrapCalled": true,
+        "scope": "Window attaches before appInit; original InitWindowing runs after appInit and before GameEngine construction/Init. Window resources and class metadata exist in a session-local adapter; no native widgets or input dispatch implemented.",
+        "status": "PARTIAL",
+        "verificationStatus": "PASS",
+        "dllAttach": [
+          {
+            "name": "Window",
+            "status": "PASS",
+            "returnValue": 1,
+            "abiBalanced": true,
+            "initializers": 6
+          },
+          {
+            "name": "WinDrv",
+            "status": "PASS",
+            "returnValue": 1,
+            "abiBalanced": true,
+            "initializers": 7
+          },
+          {
+            "name": "D3D9Drv",
+            "status": "PASS",
+            "returnValue": 1,
+            "abiBalanced": true,
+            "initializers": 3
+          }
+        ],
+        "windowsClasses": [
+          "WindowsViewport",
+          "WindowsClient"
+        ],
+        "client": {
+          "class": "WindowsClient",
+          "instance": 200327296,
+          "index": 20403,
+          "objectRegistryMatch": true,
+          "engineLinkMatch": true,
+          "constructorReturned": true,
+          "baseUClientInitReturned": true,
+          "windowsClientInitEntered": true,
+          "windowsClientInitReturned": true,
+          "windowsClientInitReturnCount": 1
+        },
+        "atomEvents": [
+          {
+            "value": "UnrealAltEsc",
+            "atom": 49152,
+            "error": 0
+          },
+          {
+            "value": "UnrealAltTab",
+            "atom": 49153,
+            "error": 0
+          },
+          {
+            "value": "UnrealCtrlEsc",
+            "atom": 49154,
+            "error": 0
+          },
+          {
+            "value": "UnrealCtrlTab",
+            "atom": 49155,
+            "error": 0
+          }
+        ],
+        "windowRequests": [
+          {
+            "operation": "SystemParametersInfoW",
+            "action": 58,
+            "result": 0,
+            "error": 120
+          },
+          {
+            "operation": "SystemParametersInfoW",
+            "action": 59,
+            "result": 0,
+            "error": 120
+          },
+          {
+            "operation": "CoInitialize",
+            "result": 2147500033
+          },
+          {
+            "operation": "CoCreateInstance",
+            "result": 2147746288,
+            "reason": "COM not initialized"
+          }
+        ],
+        "directorySearches": [
+          {
+            "pattern": "../System/*.u",
+            "matches": 26,
+            "error": 0
+          },
+          {
+            "pattern": "../Maps/*.aao",
+            "matches": 71,
+            "error": 0
+          },
+          {
+            "pattern": "../Textures/*.utx",
+            "matches": 67,
+            "error": 0
+          },
+          {
+            "pattern": "../Sounds/*.uax",
+            "matches": 57,
+            "error": 0
+          },
+          {
+            "pattern": "../Music/*.umx",
+            "matches": 0,
+            "error": 2
+          },
+          {
+            "pattern": "../StaticMeshes/*.usx",
+            "matches": 60,
+            "error": 0
+          },
+          {
+            "pattern": "../Animations/*.ukx",
+            "matches": 17,
+            "error": 0
+          },
+          {
+            "pattern": "../Saves/*.uvx",
+            "matches": 0,
+            "error": 3
+          },
+          {
+            "pattern": "../Cache\\*.tmp",
+            "matches": 0,
+            "error": 2
+          },
+          {
+            "pattern": "../Cache\\*.uxx",
+            "matches": 0,
+            "error": 2
+          },
+          {
+            "pattern": "../System/*.u",
+            "matches": 26,
+            "error": 0
+          },
+          {
+            "pattern": "../Maps/*.aao",
+            "matches": 71,
+            "error": 0
+          },
+          {
+            "pattern": "../Textures/*.utx",
+            "matches": 67,
+            "error": 0
+          },
+          {
+            "pattern": "../Sounds/*.uax",
+            "matches": 57,
+            "error": 0
+          },
+          {
+            "pattern": "../Music/*.umx",
+            "matches": 0,
+            "error": 2
+          },
+          {
+            "pattern": "../StaticMeshes/*.usx",
+            "matches": 60,
+            "error": 0
+          },
+          {
+            "pattern": "../Animations/*.ukx",
+            "matches": 17,
+            "error": 0
+          },
+          {
+            "pattern": "../Saves/*.uvx",
+            "matches": 0,
+            "error": 3
+          },
+          {
+            "pattern": "../System/*.u",
+            "matches": 26,
+            "error": 0
+          },
+          {
+            "pattern": "../Maps/*.aao",
+            "matches": 71,
+            "error": 0
+          },
+          {
+            "pattern": "../Textures/*.utx",
+            "matches": 67,
+            "error": 0
+          },
+          {
+            "pattern": "../Sounds/*.uax",
+            "matches": 57,
+            "error": 0
+          },
+          {
+            "pattern": "../Music/*.umx",
+            "matches": 0,
+            "error": 2
+          },
+          {
+            "pattern": "../StaticMeshes/*.usx",
+            "matches": 60,
+            "error": 0
+          },
+          {
+            "pattern": "../Animations/*.ukx",
+            "matches": 17,
+            "error": 0
+          },
+          {
+            "pattern": "../Saves/*.uvx",
+            "matches": 0,
+            "error": 3
+          },
+          {
+            "pattern": "../KarmaData\\*.ka",
+            "matches": 1,
+            "error": 0
+          },
+          {
+            "pattern": ".\\LIPSincData\\Controllers\\*.lad",
+            "matches": 47,
+            "error": 0
+          }
+        ],
+        "searchHandlesClosed": true,
+        "windowCreated": false,
+        "rendererStarted": false,
+        "boundary": "File content not loaded: System/LipSincData/Controllers/Drill_Sergeant_Moore.lad"
+      },
+      "bootstrap": {
+        "status": "PASS",
+        "originalFunction": "0x1101e600",
+        "originalReturned": true,
+        "abiBalanced": true,
+        "windowAttachedBeforeAppInit": true,
+        "calledBeforeGameEngineConstruction": true,
+        "managerClass": "WindowManager",
+        "managerAddress": 68473184,
+        "managerRegistered": true,
+        "managerRooted": true,
+        "hInstanceWindow": 285212672,
+        "registeredWindowClasses": [
+          "ArmyOpsUnrealWListBox",
+          "ArmyOpsUnrealWItemBox",
+          "ArmyOpsUnrealWCheckListBox",
+          "ArmyOpsUnrealWBitmapButton",
+          "ArmyOpsUnrealWColorButton",
+          "ArmyOpsUnrealWTabControl",
+          "ArmyOpsUnrealWLabel",
+          "ArmyOpsUnrealWGroupBox",
+          "ArmyOpsUnrealWCustomLabel",
+          "ArmyOpsUnrealWListView",
+          "ArmyOpsUnrealWEdit",
+          "ArmyOpsUnrealWRichEdit",
+          "ArmyOpsUnrealWComboBox",
+          "ArmyOpsUnrealWEditTerminal",
+          "ArmyOpsUnrealWButton",
+          "ArmyOpsUnrealWPropertySheet",
+          "ArmyOpsUnrealWToolTip",
+          "ArmyOpsUnrealWCoolButton",
+          "ArmyOpsUnrealWUrlButton",
+          "ArmyOpsUnrealWCheckBox",
+          "ArmyOpsUnrealWScrollBar",
+          "ArmyOpsUnrealWTreeView",
+          "ArmyOpsUnrealWTrackBar",
+          "ArmyOpsUnrealWProgressBar",
+          "ArmyOpsUnrealWTerminal",
+          "ArmyOpsUnrealWLog",
+          "ArmyOpsUnrealWCrashBoxDialog",
+          "ArmyOpsUnrealWProperties",
+          "ArmyOpsUnrealWObjectProperties",
+          "ArmyOpsUnrealWConfigProperties",
+          "ArmyOpsUnrealWClassProperties",
+          "ArmyOpsUnrealWWizardDialog",
+          "ArmyOpsUnrealWWizardPage",
+          "ArmyOpsUnrealWDragInterceptor",
+          "ArmyOpsUnrealWPictureButton",
+          "ArmyOpsUnrealWUDNWindow",
+          "ArmyOpsUnrealWThinScrollBar",
+          "ArmyOpsUnrealWTimeScrollBar",
+          "ArmyOpsUnrealWPropertyPage",
+          "ArmyOpsUnrealWSplitter",
+          "ArmyOpsUnrealWSplitterPane",
+          "ArmyOpsUnrealWSplitterContainer"
+        ],
+        "resourceObjects": [
+          {
+            "type": "desktop",
+            "scope": "virtual browser display",
+            "bitsPerPixel": 32
+          },
+          {
+            "type": "icon",
+            "module": "Window",
+            "id": 128,
+            "rva": 339000,
+            "size": 20,
+            "entries": 1
+          },
+          {
+            "type": "brush",
+            "colorRef": 0
+          },
+          {
+            "type": "brush",
+            "colorRef": 16777215
+          },
+          {
+            "type": "brush",
+            "colorRef": 14737632
+          },
+          {
+            "type": "brush",
+            "colorRef": 13158600
+          },
+          {
+            "type": "brush",
+            "colorRef": 10526880
+          },
+          {
+            "type": "brush",
+            "colorRef": 4210752
+          },
+          {
+            "type": "brush",
+            "colorRef": 8421504
+          },
+          {
+            "type": "brush",
+            "colorRef": 15790320
+          },
+          {
+            "type": "brush",
+            "colorRef": 10526880
+          },
+          {
+            "type": "brush",
+            "colorRef": 11842740
+          },
+          {
+            "type": "brush",
+            "colorRef": 12961221
+          },
+          {
+            "type": "brush",
+            "colorRef": 13158400
+          },
+          {
+            "type": "brush",
+            "colorRef": 9210880
+          },
+          {
+            "type": "font",
+            "css": "13px system-ui",
+            "stockId": 17
+          }
+        ],
+        "messages": {
+          "UnrealOpen": 49152,
+          "MSWHEEL_ROLLMSG": 49153
+        },
+        "events": [
+          {
+            "operation": "InitCommonControls",
+            "scope": "class metadata only"
+          },
+          {
+            "operation": "GetProcAddress",
+            "name": "Shell_NotifyIconW",
+            "available": false
+          },
+          {
+            "operation": "GetProcAddress",
+            "name": "SHGetSpecialFolderPathW",
+            "available": false
+          },
+          {
+            "operation": "LoadLibrary",
+            "name": "riched32.dll",
+            "scope": "metadata adapter; no native system DLL executed"
+          },
+          {
+            "operation": "RegisterClassExW",
+            "name": "ArmyOpsUnrealWListBox",
+            "instance": 285212672,
+            "procedure": 285318496
+          },
+          {
+            "operation": "RegisterClassExW",
+            "name": "ArmyOpsUnrealWItemBox",
+            "instance": 285212672,
+            "procedure": 285318496
+          },
+          {
+            "operation": "RegisterClassExW",
+            "name": "ArmyOpsUnrealWCheckListBox",
+            "instance": 285212672,
+            "procedure": 285318496
+          },
+          {
+            "operation": "RegisterClassExW",
+            "name": "ArmyOpsUnrealWBitmapButton",
+            "instance": 285212672,
+            "procedure": 285318496
+          },
+          {
+            "operation": "RegisterClassExW",
+            "name": "ArmyOpsUnrealWColorButton",
+            "instance": 285212672,
+            "procedure": 285318496
+          },
+          {
+            "operation": "RegisterClassExW",
+            "name": "ArmyOpsUnrealWTabControl",
+            "instance": 285212672,
+            "procedure": 285318496
+          },
+          {
+            "operation": "RegisterClassExW",
+            "name": "ArmyOpsUnrealWLabel",
+            "instance": 285212672,
+            "procedure": 285318496
+          },
+          {
+            "operation": "RegisterClassExW",
+            "name": "ArmyOpsUnrealWGroupBox",
+            "instance": 285212672,
+            "procedure": 285318496
+          },
+          {
+            "operation": "RegisterClassExW",
+            "name": "ArmyOpsUnrealWCustomLabel",
+            "instance": 285212672,
+            "procedure": 285318496
+          },
+          {
+            "operation": "RegisterClassExW",
+            "name": "ArmyOpsUnrealWListView",
+            "instance": 285212672,
+            "procedure": 285318496
+          },
+          {
+            "operation": "RegisterClassExW",
+            "name": "ArmyOpsUnrealWEdit",
+            "instance": 285212672,
+            "procedure": 285318496
+          },
+          {
+            "operation": "RegisterClassExW",
+            "name": "ArmyOpsUnrealWRichEdit",
+            "instance": 285212672,
+            "procedure": 285318496
+          },
+          {
+            "operation": "RegisterClassExW",
+            "name": "ArmyOpsUnrealWComboBox",
+            "instance": 285212672,
+            "procedure": 285318496
+          },
+          {
+            "operation": "RegisterClassExW",
+            "name": "ArmyOpsUnrealWEditTerminal",
+            "instance": 285212672,
+            "procedure": 285318496
+          },
+          {
+            "operation": "RegisterClassExW",
+            "name": "ArmyOpsUnrealWButton",
+            "instance": 285212672,
+            "procedure": 285318496
+          },
+          {
+            "operation": "RegisterClassExW",
+            "name": "ArmyOpsUnrealWPropertySheet",
+            "instance": 285212672,
+            "procedure": 285318496
+          },
+          {
+            "operation": "RegisterClassExW",
+            "name": "ArmyOpsUnrealWToolTip",
+            "instance": 285212672,
+            "procedure": 285318496
+          },
+          {
+            "operation": "RegisterClassExW",
+            "name": "ArmyOpsUnrealWCoolButton",
+            "instance": 285212672,
+            "procedure": 285318496
+          },
+          {
+            "operation": "RegisterClassExW",
+            "name": "ArmyOpsUnrealWUrlButton",
+            "instance": 285212672,
+            "procedure": 285318496
+          },
+          {
+            "operation": "RegisterClassExW",
+            "name": "ArmyOpsUnrealWCheckBox",
+            "instance": 285212672,
+            "procedure": 285318496
+          },
+          {
+            "operation": "RegisterClassExW",
+            "name": "ArmyOpsUnrealWScrollBar",
+            "instance": 285212672,
+            "procedure": 285318496
+          },
+          {
+            "operation": "RegisterClassExW",
+            "name": "ArmyOpsUnrealWTreeView",
+            "instance": 285212672,
+            "procedure": 285318496
+          },
+          {
+            "operation": "RegisterClassExW",
+            "name": "ArmyOpsUnrealWTrackBar",
+            "instance": 285212672,
+            "procedure": 285318496
+          },
+          {
+            "operation": "RegisterClassExW",
+            "name": "ArmyOpsUnrealWProgressBar",
+            "instance": 285212672,
+            "procedure": 285318496
+          },
+          {
+            "operation": "LoadIconW",
+            "instance": 285212672,
+            "id": 128,
+            "handle": 3489660929
+          },
+          {
+            "operation": "LoadIconW",
+            "instance": 285212672,
+            "id": 128,
+            "handle": 3489660929
+          },
+          {
+            "operation": "RegisterClassExW",
+            "name": "ArmyOpsUnrealWTerminal",
+            "instance": 285212672,
+            "procedure": 285318496
+          },
+          {
+            "operation": "LoadIconW",
+            "instance": 285212672,
+            "id": 128,
+            "handle": 3489660929
+          },
+          {
+            "operation": "LoadIconW",
+            "instance": 285212672,
+            "id": 128,
+            "handle": 3489660929
+          },
+          {
+            "operation": "RegisterClassExW",
+            "name": "ArmyOpsUnrealWLog",
+            "instance": 285212672,
+            "procedure": 285318496
+          },
+          {
+            "operation": "LoadIconW",
+            "instance": 285212672,
+            "id": 128,
+            "handle": 3489660929
+          },
+          {
+            "operation": "LoadIconW",
+            "instance": 285212672,
+            "id": 128,
+            "handle": 3489660929
+          },
+          {
+            "operation": "RegisterClassExW",
+            "name": "ArmyOpsUnrealWCrashBoxDialog",
+            "instance": 285212672,
+            "procedure": 285318496
+          },
+          {
+            "operation": "LoadIconW",
+            "instance": 285212672,
+            "id": 128,
+            "handle": 3489660929
+          },
+          {
+            "operation": "LoadIconW",
+            "instance": 285212672,
+            "id": 128,
+            "handle": 3489660929
+          },
+          {
+            "operation": "RegisterClassExW",
+            "name": "ArmyOpsUnrealWProperties",
+            "instance": 285212672,
+            "procedure": 285318496
+          },
+          {
+            "operation": "LoadIconW",
+            "instance": 285212672,
+            "id": 128,
+            "handle": 3489660929
+          },
+          {
+            "operation": "LoadIconW",
+            "instance": 285212672,
+            "id": 128,
+            "handle": 3489660929
+          },
+          {
+            "operation": "RegisterClassExW",
+            "name": "ArmyOpsUnrealWObjectProperties",
+            "instance": 285212672,
+            "procedure": 285318496
+          },
+          {
+            "operation": "LoadIconW",
+            "instance": 285212672,
+            "id": 128,
+            "handle": 3489660929
+          },
+          {
+            "operation": "LoadIconW",
+            "instance": 285212672,
+            "id": 128,
+            "handle": 3489660929
+          },
+          {
+            "operation": "RegisterClassExW",
+            "name": "ArmyOpsUnrealWConfigProperties",
+            "instance": 285212672,
+            "procedure": 285318496
+          },
+          {
+            "operation": "LoadIconW",
+            "instance": 285212672,
+            "id": 128,
+            "handle": 3489660929
+          },
+          {
+            "operation": "LoadIconW",
+            "instance": 285212672,
+            "id": 128,
+            "handle": 3489660929
+          },
+          {
+            "operation": "RegisterClassExW",
+            "name": "ArmyOpsUnrealWClassProperties",
+            "instance": 285212672,
+            "procedure": 285318496
+          },
+          {
+            "operation": "LoadIconW",
+            "instance": 285212672,
+            "id": 128,
+            "handle": 3489660929
+          },
+          {
+            "operation": "LoadIconW",
+            "instance": 285212672,
+            "id": 128,
+            "handle": 3489660929
+          },
+          {
+            "operation": "RegisterClassExW",
+            "name": "ArmyOpsUnrealWWizardDialog",
+            "instance": 285212672,
+            "procedure": 285318496
+          },
+          {
+            "operation": "LoadIconW",
+            "instance": 285212672,
+            "id": 128,
+            "handle": 3489660929
+          },
+          {
+            "operation": "LoadIconW",
+            "instance": 285212672,
+            "id": 128,
+            "handle": 3489660929
+          },
+          {
+            "operation": "RegisterClassExW",
+            "name": "ArmyOpsUnrealWWizardPage",
+            "instance": 285212672,
+            "procedure": 285318496
+          },
+          {
+            "operation": "LoadIconW",
+            "instance": 285212672,
+            "id": 128,
+            "handle": 3489660929
+          },
+          {
+            "operation": "LoadIconW",
+            "instance": 285212672,
+            "id": 128,
+            "handle": 3489660929
+          },
+          {
+            "operation": "RegisterClassExW",
+            "name": "ArmyOpsUnrealWDragInterceptor",
+            "instance": 285212672,
+            "procedure": 285318496
+          },
+          {
+            "operation": "LoadIconW",
+            "instance": 285212672,
+            "id": 128,
+            "handle": 3489660929
+          },
+          {
+            "operation": "LoadIconW",
+            "instance": 285212672,
+            "id": 128,
+            "handle": 3489660929
+          },
+          {
+            "operation": "RegisterClassExW",
+            "name": "ArmyOpsUnrealWPictureButton",
+            "instance": 285212672,
+            "procedure": 285318496
+          },
+          {
+            "operation": "LoadIconW",
+            "instance": 285212672,
+            "id": 128,
+            "handle": 3489660929
+          },
+          {
+            "operation": "LoadIconW",
+            "instance": 285212672,
+            "id": 128,
+            "handle": 3489660929
+          },
+          {
+            "operation": "RegisterClassExW",
+            "name": "ArmyOpsUnrealWUDNWindow",
+            "instance": 285212672,
+            "procedure": 285318496
+          },
+          {
+            "operation": "LoadIconW",
+            "instance": 285212672,
+            "id": 128,
+            "handle": 3489660929
+          },
+          {
+            "operation": "LoadIconW",
+            "instance": 285212672,
+            "id": 128,
+            "handle": 3489660929
+          },
+          {
+            "operation": "RegisterClassExW",
+            "name": "ArmyOpsUnrealWThinScrollBar",
+            "instance": 285212672,
+            "procedure": 285318496
+          },
+          {
+            "operation": "LoadIconW",
+            "instance": 285212672,
+            "id": 128,
+            "handle": 3489660929
+          },
+          {
+            "operation": "LoadIconW",
+            "instance": 285212672,
+            "id": 128,
+            "handle": 3489660929
+          },
+          {
+            "operation": "RegisterClassExW",
+            "name": "ArmyOpsUnrealWTimeScrollBar",
+            "instance": 285212672,
+            "procedure": 285318496
+          },
+          {
+            "operation": "LoadIconW",
+            "instance": 285212672,
+            "id": 128,
+            "handle": 3489660929
+          },
+          {
+            "operation": "LoadIconW",
+            "instance": 285212672,
+            "id": 128,
+            "handle": 3489660929
+          },
+          {
+            "operation": "RegisterClassExW",
+            "name": "ArmyOpsUnrealWPropertyPage",
+            "instance": 285212672,
+            "procedure": 285318496
+          },
+          {
+            "operation": "LoadIconW",
+            "instance": 285212672,
+            "id": 128,
+            "handle": 3489660929
+          },
+          {
+            "operation": "LoadIconW",
+            "instance": 285212672,
+            "id": 128,
+            "handle": 3489660929
+          },
+          {
+            "operation": "RegisterClassExW",
+            "name": "ArmyOpsUnrealWSplitter",
+            "instance": 285212672,
+            "procedure": 285318496
+          },
+          {
+            "operation": "LoadIconW",
+            "instance": 285212672,
+            "id": 128,
+            "handle": 3489660929
+          },
+          {
+            "operation": "LoadIconW",
+            "instance": 285212672,
+            "id": 128,
+            "handle": 3489660929
+          },
+          {
+            "operation": "RegisterClassExW",
+            "name": "ArmyOpsUnrealWSplitterPane",
+            "instance": 285212672,
+            "procedure": 285318496
+          },
+          {
+            "operation": "LoadIconW",
+            "instance": 285212672,
+            "id": 128,
+            "handle": 3489660929
+          },
+          {
+            "operation": "LoadIconW",
+            "instance": 285212672,
+            "id": 128,
+            "handle": 3489660929
+          },
+          {
+            "operation": "RegisterClassExW",
+            "name": "ArmyOpsUnrealWSplitterContainer",
+            "instance": 285212672,
+            "procedure": 285318496
+          },
+          {
+            "operation": "GetDC",
+            "window": 0,
+            "handle": 3489660943
+          }
+        ],
+        "scope": "Initialization and metadata only; no window creation, widgets, control procedures, drawing or input implemented."
+      },
+      "gameEngineCreated": true,
+      "objectRegistryMatch": true,
+      "appInitReturned": true,
+      "abiBalanced": true,
+      "tickReads": 7,
+      "status": "PARTIAL",
+      "registeredObjects": 341,
+      "securityCookie": 3567461699
+    }
+  ],
+  "moduleMemorySha256": {
+    "Core": "fceb6ffd21f73f4d4ae1cb459ed6b9da58118bf5fa10e374c6741a9db776a6f2",
+    "Engine": "d1bf338b113fcfa94077b0d9e6a6547878dc0080f66ee15dd37964bcd462514c",
+    "Window": "0a3f329a993f8ec91a7b1e9214c97cff4c8b6dff400dcf3bfdc4a8294e39e31a",
+    "WinDrv": "492ded7cf96915db6d57d581aff26eefc1440fb859760df10d81f39aabf22d7e",
+    "D3D9Drv": "45ada0deacc03dd6cb365d68febbc1d9795c79b2a535aeb24d104d32e34b9af0"
+  },
+  "boundary": "File content not loaded: System/LipSincData/Controllers/Drill_Sergeant_Moore.lad",
+  "scope": "Original Karma loader success only; no Bridge rendering, physics simulation or FPS measurement."
+}
