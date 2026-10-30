@@ -63,5 +63,11 @@
     "base": 299892736,
     "initializersStart": 471040,
     "initializersEnd": 472340
+  },
+  {
+    "name": "Fire",
+    "base": 300941312,
+    "initializersStart": 81920,
+    "initializersEnd": 81980
   }
 ]
