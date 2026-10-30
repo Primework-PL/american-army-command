@@ -1,0 +1,13 @@
+{
+  "boundary": "UNTRANSLATED_GUEST_FUNCTION at 0x3064400",
+  "symbols": [
+    "??1UAudioSubsystem@@UAE@XZ"
+  ],
+  "originalLog": "Audio initialization failed.",
+  "OpenALLibraryAvailable": false,
+  "audioPlaybackVerified": false,
+  "bridgeRenderingVerified": false,
+  "controlsVerified": false,
+  "fpsMeasured": false,
+  "scope": "Original audio failure path executed; browser audio adapter still required for sound"
+}
