@@ -1,0 +1,78 @@
+{
+  "verificationStatus": "PASS",
+  "loadMapReturns": [
+    {
+      "level": 169684512,
+      "className": "Level",
+      "outerName": "Entry",
+      "registryMatch": true
+    }
+  ],
+  "bridgeMapReadReport": {
+    "readCalls": 6101,
+    "bytesRead": 24916988,
+    "sourceBytes": 8194731,
+    "scope": "Original Bridge package reading started; not complete deserialization, rendering or gameplay"
+  },
+  "startupWork": {
+    "loadMapEntries": 2,
+    "entryCalls": 521281017,
+    "entryLimit": 600000000,
+    "timeLimitMs": 45000,
+    "scope": "Diagnostic call count, not CPU instructions or FPS"
+  },
+  "guestHeapReport": {
+    "start": 67108864,
+    "end": 268435456,
+    "capacity": 469762048,
+    "arenas": [
+      {
+        "start": 67108864,
+        "end": 268435456
+      },
+      {
+        "start": 335544320,
+        "end": 603979776
+      }
+    ],
+    "liveBytes": 269689506,
+    "reservedBytes": 272798352,
+    "peakReservedBytes": 272825616,
+    "freeBytes": 196963696,
+    "freeRanges": 98,
+    "reusedAllocations": 369601,
+    "highWater": 407046384,
+    "liveAllocations": 631454
+  },
+  "compiledFunctions": {
+    "Core": 1844,
+    "ArmyOps": 65,
+    "Engine": 10134
+  },
+  "clockVariants": [
+    {
+      "label": "live",
+      "boundary": "UNTRANSLATED_GUEST_FUNCTION at 0x313fc00"
+    },
+    {
+      "label": "tick-wrap",
+      "boundary": "UNTRANSLATED_GUEST_FUNCTION at 0x313fc00"
+    }
+  ],
+  "build": {
+    "compiled": [
+      "work/input-probe/harness.c"
+    ],
+    "engineChunks": 54,
+    "engineFunctions": 8608,
+    "pathsChunks": 9,
+    "pathsFunctions": 1142,
+    "continuations": {
+      "functions": 1844,
+      "routes": 7751
+    },
+    "elapsedSeconds": 16.027688917
+  },
+  "scope": "Default Node stack; incomplete original startup, no rendering/gameplay/FPS",
+  "boundary": "UNTRANSLATED_GUEST_FUNCTION at 0x313fc00"
+}

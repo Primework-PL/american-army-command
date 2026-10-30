@@ -10,12 +10,14 @@ def case_targets(path, stack=()):
  return targets
 
 def verify_dispatch(out,sources):
- text=(out/'harness.c').read_text();ranges={'core':(0x01000000,0x01400000),'engine':(0x03000000,0x04000000),'platform':(0x10000000,0x13000000),'editor':(0x13000000,0x14000000)};all_targets=[]
+ text=(out/'dispatch-lookup.inc').read_text();harness=(out/'harness.c').read_text();ranges={'core':(0x01000000,0x01400000),'engine':(0x03000000,0x04000000),'platform':(0x10000000,0x13000000),'editor':(0x13000000,0x14000000)};all_targets=[]
  for group,(low,high) in ranges.items():
-  match=re.search(r'int dispatch_'+group+r'\(.*?default:return 0;}}',text,re.S)
+  match=re.search(r'GuestFunction lookup_'+group+r'\(.*?default:return 0;}}',text,re.S)
   assert match,'Missing dispatch group '+group
-  targets=[]
-  for include in re.findall(r'^#include "([^"]+)"',match[0],re.M):targets.extend(case_targets(out/include))
+  pairs=re.findall(r'case 0x([0-9a-f]+)u:return sub_([0-9a-f]+);',match[0])
+  assert all(int(a,16)==int(b,16) for a,b in pairs),'Wrong dispatch function: '+group
+  targets=[int(a,16) for a,b in pairs]
+  assert f'target>=0x{low:08x}u && target<0x{high:08x}u)return lookup_{group}(target)' in harness,'Missing address routing: '+group
   assert targets and all(low<=x<high for x in targets),'Wrong address range: '+group
   all_targets.extend(targets)
  assert len(set(all_targets))==len(all_targets),'Duplicate dispatch targets across groups'

@@ -16,37 +16,28 @@ void sub_01073ee4(CPU*);
 #include "d3d9drv/decls.inc"
 #include "game-modules-decls.inc"
 #include "../constructor-probe/decls.inc"
-/* Keep dispatch groups separate: a single growing switch triggered a native
- * V8 optimizing-compiler abort. No target or fallback behavior is changed. */
-static __attribute__((noinline)) int dispatch_core(CPU*c,uint32_t target){switch(target){
-#include "core-extra/dispatch.inc"
-#include "reader/dispatch.inc"
-#include "names/dispatch.inc"
-#include "paths/dispatch.inc"
-#include "../constructor-probe/dispatch.inc"
-default:return 0;}}
-static __attribute__((noinline)) int dispatch_engine(CPU*c,uint32_t target){switch(target){
-#include "dispatch.inc"
-#include "engine-extra/dispatch.inc"
-default:return 0;}}
-static __attribute__((noinline)) int dispatch_platform(CPU*c,uint32_t target){switch(target){
-#include "launch/dispatch.inc"
-#include "window/dispatch.inc"
-#include "windrv/dispatch.inc"
-#include "d3d9drv/dispatch.inc"
-#include "game-modules-dispatch.inc"
-default:return 0;}}
-static __attribute__((noinline)) int dispatch_editor(CPU*c,uint32_t target){switch(target){
-#include "editor/dispatch.inc"
-default:return 0;}}
-static int guest_dispatch(CPU*c,uint32_t target){
- if(target>=0x01000000u && target<0x01400000u)return dispatch_core(c,target);
- if(target>=0x03000000u && target<0x04000000u)return dispatch_engine(c,target);
- if(target>=0x10000000u && target<0x13000000u)return dispatch_platform(c,target);
- if(target>=0x13000000u && target<0x14000000u)return dispatch_editor(c,target);
+/* Resolve the original target before calling it, so routing frames do not
+ * remain on the host stack throughout recursive guest object traversal. */
+#include "dispatch-lookup.inc"
+static GuestFunction lookup_guest(uint32_t target){
+ if(target>=0x01000000u && target<0x01400000u)return lookup_core(target);
+ if(target>=0x03000000u && target<0x04000000u)return lookup_engine(target);
+ if(target>=0x10000000u && target<0x13000000u)return lookup_platform(target);
+ if(target>=0x13000000u && target<0x14000000u)return lookup_editor(target);
  return 0;
 }
-void dispatch_indirect(CPU*c,uint32_t target){if(!guest_dispatch(c,target))host_dispatch(target);}
+static int guest_dispatch(CPU*c,uint32_t target){GuestFunction f=lookup_guest(target);if(!f)return 0;f(c);return 1;}
+void dispatch_indirect(CPU*c,uint32_t target){GuestFunction f=lookup_guest(target);if(f)f(c);else host_dispatch(target);}
+#include "continuation-lookup.inc"
+void run_continuation(CPU*c,uint32_t target){
+ uint32_t return_address=MR32(c->esp),entry_sp=c->esp;
+ c->eip=target;
+ for(;;){
+  GuestFunction step=lookup_continuation(c->eip);
+  if(step)step(c);else dispatch_indirect(c,c->eip);
+  if(c->eip==return_address && c->esp>=entry_sp+4u)return;
+ }
+}
 void dispatch_tail(CPU*c){host_dispatch(c->eip);}
 #define EX(n) __attribute__((export_name(n)))
 EX("setup") void setup(uint32_t base,uint32_t reason){

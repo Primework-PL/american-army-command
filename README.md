@@ -6,9 +6,9 @@ Research prototype for running original America's Army 2.8.5 in a browser, with 
 
 ## Current evidence
 
-See the [Entry completion and Bridge browse checkpoint](docs/BRIDGE-BROWSE.md) and [Node evidence](evidence/bridge-browse-node.json).
+See the [Core continuation checkpoint](docs/CORE-CONTINUATIONS.md) and [Node evidence](evidence/core-continuations-node.json).
 
-- Original Core/Engine startup registers 341 native classes; fourteen additional modules register 193 classes.
+- Original Core/Engine startup registers 341 native classes; fifteen additional modules register 194 classes.
 - Original LoadMap returns a registered Entry Level, then begins reading Bridge. Bridge loading is incomplete and no map is rendered.
 - All 478 exported Engine native script entries and 354 Core script entries are translated. Windows/CRT adapters remain bounded and fail explicitly for missing behavior.
 - Original D3D9 renderer object construction and conservative GetDeviceCaps queries work. The original game does not yet create a drawing device or render a map. Separate WebGL2 diagnostics do not prove game rendering.
@@ -16,7 +16,7 @@ See the [Entry completion and Bridge browse checkpoint](docs/BRIDGE-BROWSE.md) a
 
 ## Tests and repository scope
 
-Run npm test with Node.js supporting ES modules for 21 independent JavaScript adapter suites. These do not require game assets. Additional local translator/build checks are described in the current checkpoint.
+Run npm test with Node.js supporting ES modules for 22 independent JavaScript adapter suites. These do not require game assets. Additional local translator/build checks are described in the current checkpoint.
 
 This source snapshot is **not a self-contained, reproducible game build**. The build scripts depend on the staged local experiment, original binaries, Python pefile/Capstone, the upstream lifter and a WASI SDK. Some paths are machine-specific. They are preserved for audit and migration, not presented as a one-command game build.
 

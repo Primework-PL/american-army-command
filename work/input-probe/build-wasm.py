@@ -3,6 +3,8 @@ import subprocess,hashlib,json,re,time
 root=Path.cwd();out=Path(__file__).parent;clang=root/'work/wasi-sdk-34.0-arm64-macos/bin/clang';obj=out/'objects';obj.mkdir(exist_ok=True)
 sources=[root/'work/constructor-probe/functions.c']+[out/x/'functions.c' for x in ['core-extra','reader','names','paths','launch','engine-extra','window','windrv','d3d9drv']+[m['name'].lower() for m in json.loads((out/'game-modules.json').read_text())]]+[out/'functions.c',out/'harness.c']
 from verify_dispatch import verify_dispatch
+from dispatch_lookup import build_lookup
+lookup_counts=build_lookup(out)
 verify_dispatch(out,sources)
 from compile_chunks import write_chunks
 engine_source=out/'engine-extra/functions.c'
@@ -15,11 +17,14 @@ paths_expected={int(x,16) for x in json.loads((out/'paths/metadata.json').read_t
 assert paths_addresses==paths_expected, 'Core paths compile partition coverage mismatch'
 partitions={engine_source:chunks,paths_source:paths_chunks}
 sources=[part for src in sources for part in partitions.get(src,[src])]
+from build_continuations import prepare_continuations
+sources,continuation_counts=prepare_continuations(sources,out)
 objects=[]
 compiled=[]
 started=time.monotonic()
 for i,src in enumerate(sources):
- dest=obj/(hashlib.sha256(str(src).encode()).hexdigest()[:12]+'.o');objects.append(str(dest))
+ flags=[]
+ dest=obj/(hashlib.sha256((str(src)+(repr(flags) if flags else '')).encode()).hexdigest()[:12]+'.o');objects.append(str(dest))
  deps=[src,root/'work/nfsu2-web/runtime/cpu.h']
  if src.name=='harness.c':deps+=list(out.rglob('*.inc'))
  for include in re.findall(r'^#include "([^"]+)"',src.read_text(),re.M):
@@ -27,8 +32,8 @@ for i,src in enumerate(sources):
   if header.exists():deps.append(header)
  if not dest.exists() or max(p.stat().st_mtime for p in deps)>dest.stat().st_mtime:
   compiled.append(str(src.relative_to(root)))
-  subprocess.run([str(clang),'-O2','-fno-delete-null-pointer-checks','-I'+str(root/'work/nfsu2-web/runtime'),'-c',str(src),'-o',str(dest)],check=True)
+  subprocess.run([str(clang),*flags,'-O2','-fno-delete-null-pointer-checks','-I'+str(root/'work/nfsu2-web/runtime'),'-c',str(src),'-o',str(dest)],check=True)
 subprocess.run([str(clang),'-nostartfiles',*objects,'-Wl,--no-entry','-Wl,--export-memory','-Wl,--initial-memory=603979776','-o',str(out/'startup.wasm')],check=True)
 
-(out/'last-build.json').write_text(json.dumps({'compiled':compiled,'engineChunks':len(chunks),'engineFunctions':len(addresses),'pathsChunks':len(paths_chunks),'pathsFunctions':len(paths_addresses),'elapsedSeconds':time.monotonic()-started},indent=2)+'\n')
+(out/'last-build.json').write_text(json.dumps({'compiled':compiled,'engineChunks':len(chunks),'engineFunctions':len(addresses),'pathsChunks':len(paths_chunks),'pathsFunctions':len(paths_addresses),'continuations':continuation_counts,'elapsedSeconds':time.monotonic()-started},indent=2)+'\n')
 print('Compiled',len(compiled),'sources; Engine chunks',len(chunks),'functions',len(addresses),flush=True)
