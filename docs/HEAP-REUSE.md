@@ -1,0 +1,11 @@
+# Reusable bounded guest heap
+
+The prior FMalloc adapter used a bump pointer and discarded allocation records on Free/Realloc without reclaiming address space. Startup exhausted its 192 MiB region. The replacement reuses and coalesces free ranges, maintains 16-byte alignment, handles in-place shrink/growth and copying reallocations, and keeps old allocations intact when growth fails. Region 0x04000000–0x10000000 and per-allocation cap 64 MiB are unchanged. GlobalMemoryStatus now reports actual free heap capacity. Reused blocks retain prior bytes, consistent with uninitialized allocation; no fabricated zeroing is added.
+
+Independent tests cover alignment, coalescing, data-preserving growth/shrink/moves, zero sizes, unknown pointers, atomic exhaustion and 1500 deterministic allocation operations with byte-content and complete non-overlapping range checks. All 16 adapter suites pass.
+
+Default Node fixed/live/tick-wrap startup checks pass at `UNTRANSLATED_GUEST_FUNCTION at 0x11e1da20`. Final live bytes are 161974406; reserved 163138176; peak reserved 163632240; free 38188416; 239200 allocations reuse earlier address space. Entry file byte coverage and all 14 modules/193 classes remain verified.
+
+The 100-million diagnostic call cap was reached in the original byte-processing loop after heap repair. Investigation identified repeated Tell calls from the file processing loop. Sampling was added and the call cap increased to 200 million while retaining the 45-second deadline. The run progresses to a new untranslated function at 140420526 calls; it does not time out. Samples show changed execution/file/heap state. These counts are instrumentation, not FPS.
+
+All 30 exported Core wide-character TArray entry points are now translated and build-asserted. Paths has 617 functions; XInterface 1311; dispatch coverage verifies 20658 targets. CPU stack/EDI diagnostics support bounded-loop investigation. Next inspect original XInterface 0x11e1da20 and continue. Autonomous goal remains actual playable browser Bridge; latest browser verification is pending. No renderer/gameplay/FPS success is claimed. Source snapshot excludes original game assets and generated binary-derived artifacts. See [evidence](../evidence/heap-reuse-node.json).

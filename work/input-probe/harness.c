@@ -110,3 +110,7 @@ EX("attach_nested") uint32_t attach_nested(uint32_t target,uint32_t base){
  if(c->esp!=sp||c->eip!=0xd11a77ac||c->ebp!=saved.ebp||c->ebx!=saved.ebx||c->esi!=saved.esi||c->edi!=saved.edi||c->top!=saved.top||MR32(c->fs_base)!=seh)__builtin_trap();
  state=saved;return result;
 }
+
+EX("cpu_esp") uint32_t cpu_esp(void){return state.esp;}
+
+EX("cpu_edi") uint32_t cpu_edi(void){return state.edi;}
