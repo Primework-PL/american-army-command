@@ -1,3 +1,5 @@
+Current checkpoint: [level post-load and collision](docs/LEVEL-COLLISION.md). Browser gameplay remains unverified.
+
 # American Army Command
 
 Research prototype for running original America’s Army 2.8.5 in a browser, with a future shared server directory and optional desktop launcher.
