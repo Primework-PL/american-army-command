@@ -25,7 +25,14 @@ export function createDirect3D9({view,registerMethod,backend,arenaStart=0x2a0000
    // Driver/hardware/WHQL identifiers stay zero: this is not a native certified GPU.
    return result(0,slot);
   }
-  if(slot===10)events[events.length-1].request={adapter:a(1),deviceType:a(2),adapterFormat:a(3),usage:a(4),resourceType:a(5),checkFormat:a(6)};
+  if(slot===10){
+   const request={adapter:a(1),deviceType:a(2),adapterFormat:a(3),usage:a(4),resourceType:a(5),checkFormat:a(6)};
+   // No guest texture/surface resource implementation exists yet. A host GL
+   // format alone is not evidence that the D3D resource contract is supported.
+   const value=request.adapter!==0||request.deviceType!==1?0x8876086c:0x8876086a;
+   Object.assign(events[events.length-1],{request,result:value,reason:value===0x8876086c?'unsupported adapter/device':'guest resource format not implemented'});
+   return result(value,slot);
+  }
   if(slot===14){const value=writeDeviceCaps(view,a(3),a(1),a(2));events[events.length-1].result=value;events[events.length-1].profile=CAPS_PROFILE;events[events.length-1].bytesWritten=value===0?304:0;return result(value,slot);}
   throw new Error('UNIMPLEMENTED_D3D9_METHOD: '+names[slot]);
  })));
