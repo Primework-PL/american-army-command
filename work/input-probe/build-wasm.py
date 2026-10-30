@@ -32,6 +32,7 @@ for i,src in enumerate(sources):
   if header.exists():deps.append(header)
  if not dest.exists() or max(p.stat().st_mtime for p in deps)>dest.stat().st_mtime:
   compiled.append(str(src.relative_to(root)))
+  print("Compiling",str(src.relative_to(root)),flush=True)
   subprocess.run([str(clang),*flags,'-O2','-fno-delete-null-pointer-checks','-I'+str(root/'work/nfsu2-web/runtime'),'-c',str(src),'-o',str(dest)],check=True)
 subprocess.run([str(clang),'-nostartfiles',*objects,'-Wl,--no-entry','-Wl,--export-memory','-Wl,--initial-memory=603979776','-o',str(out/'startup.wasm')],check=True)
 
