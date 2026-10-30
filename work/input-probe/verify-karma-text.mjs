@@ -1,0 +1,10 @@
+import {readFile} from 'node:fs/promises';
+import {createHash} from 'node:crypto';
+import assert from 'node:assert/strict';
+import {createTextReader} from './crt-text.mjs';
+if(!process.argv[2])throw Error('Supply the local AAKarmaCharacters.ka path');
+const raw=await readFile(process.argv[2]),stream=createTextReader(raw),parts=[];
+while(!stream.eof)parts.push(stream.read(4096));
+const actual=Buffer.concat(parts),expected=Buffer.from(raw.toString('latin1').split('\x1a')[0].replaceAll('\r\n','\n'),'latin1');
+assert.deepEqual(actual,expected);
+console.log(JSON.stringify({status:'PASS',scope:'Independent text adapter; not original parser completion',rawBytes:raw.length,translatedBytes:actual.length,chunks:parts.length,sha256:createHash('sha256').update(actual).digest('hex')},null,2));

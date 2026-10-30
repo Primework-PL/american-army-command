@@ -1,0 +1,2 @@
+import assert from 'node:assert/strict';import{strchr}from'./strchr.mjs';
+const b=Uint8Array.from([0,65,255,65,0,66]),v=new DataView(b.buffer),before=b.slice();assert.equal(strchr(v,1,65),1);assert.equal(strchr(v,1,255),2);assert.equal(strchr(v,1,-1),2);assert.equal(strchr(v,1,0),4);assert.equal(strchr(v,1,66),0);assert.throws(()=>strchr(v,5,0),/UNTERMINATED/);assert.deepEqual(b,before);console.log('PASS: first match, unsigned character, NUL, absence, bounds and unchanged memory');
