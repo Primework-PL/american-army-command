@@ -97,5 +97,25 @@
     "initializersStart": 16384,
     "initializersEnd": 16404,
     "includeExports": true
+  },
+  {
+    "name": "AGP_Interface",
+    "base": 305135616,
+    "initializersStart": 221184,
+    "initializersEnd": 222052
+  },
+  {
+    "name": "AGP_Script",
+    "base": 306184192,
+    "initializersStart": 16384,
+    "initializersEnd": 16404,
+    "includeExports": true
+  },
+  {
+    "name": "AGP_Armory",
+    "base": 307232768,
+    "initializersStart": 16384,
+    "initializersEnd": 16404,
+    "includeExports": true
   }
 ]

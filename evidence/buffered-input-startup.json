@@ -1,0 +1,31 @@
+{
+  "scope": "Original game startup input configuration, not playable controls",
+  "events": [
+    {
+      "operation": "DirectInput8Create",
+      "interface": "IDirectInput8W",
+      "instance": 285212672,
+      "pointer": 41943212
+    },
+    {
+      "operation": "CreateDevice",
+      "kind": "mouse",
+      "pointer": 41943216
+    },
+    {
+      "operation": "SetBufferSize",
+      "kind": "mouse",
+      "size": 1024
+    },
+    {
+      "operation": "SetRelativeAxisMode",
+      "kind": "mouse"
+    },
+    {
+      "operation": "EnumDevices",
+      "deviceClass": 4,
+      "devices": 0,
+      "flags": 1
+    }
+  ]
+}

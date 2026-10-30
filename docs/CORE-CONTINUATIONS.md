@@ -53,3 +53,12 @@ Fixed a missing launcher lifecycle step: the harness now mirrors the original GI
 Fixed, live and tick-wrap Node runs passed the reviewed boundary at 0x3160f00. Each run validates registered Entry and Bridge LoadMap returns. The fixed run records font requests T_AA2_Fonts.Arial10, Arial14, Arial18 and Arial14. All 44 original UViewport exports are translated. Canvas expansion is queued in the builder but not yet fully compiled at this checkpoint. Engine-extra has 10,122 functions and Core paths 1,270. Exception diagnostics now capture the requested object and localization lookups instead of hiding original throws.
 
 PASS describes this bounded control-flow checkpoint only; no live Bridge renderer, controls, gameplay or FPS measurement is verified.
+
+
+## Buffered mouse and interface modules
+
+The source snapshot adds AGP_Interface (73 initializer entries, 31 native classes), AGP_Script and AGP_Armory (four initializers and one class each). Original startup progressed through these modules to a missing T_AAO_Armory.utx resource, which was subsequently staged locally. Module registration regression checks remain required at the next bounded full checkpoint.
+
+DirectInput now implements bounded event buffers, buffer-size get/set, relative mouse axis properties and empty game-controller enumeration for this mouse/keyboard-only backend. GetDeviceData supports 16/20-byte records, peek, partial reads, flush, overflow signaling, timestamps and sequence numbers. Focus loss and acquisition boundaries discard stale events; invalid writes are rejected before mutation. Unsupported absolute axes and other enumeration classes remain explicit. Default application data is unset (0xffffffff).
+
+All 24 JS adapter suites passed. Original startup accepted mouse buffer size 1024 and relative mode, and enumerated zero game controllers; see evidence/buffered-input-startup.json. This verifies startup configuration and synthetic event delivery, not actual player movement or browser gameplay. References: https://learn.microsoft.com/en-us/previous-versions/windows/desktop/ee416239(v=vs.85), https://learn.microsoft.com/en-us/previous-versions/windows/desktop/ee416611(v=vs.85).
