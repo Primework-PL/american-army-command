@@ -1,0 +1,14 @@
+{
+  "boundary": "UNTRANSLATED_GUEST_FUNCTION at 0x1042f10",
+  "nextSymbols": [
+    "?appCeilLogTwo@@YAEK@Z"
+  ],
+  "originalTextureImporterEntered": true,
+  "originalTextureInitReached": true,
+  "textureImportCompleted": false,
+  "localTextureStaged": true,
+  "originalAssetsUploaded": false,
+  "bridgeRenderingVerified": false,
+  "controlsVerified": false,
+  "fpsMeasured": false
+}
