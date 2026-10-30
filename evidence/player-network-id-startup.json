@@ -1,0 +1,11 @@
+{
+  "boundary": "UNTRANSLATED_GUEST_FUNCTION at 0x10709670",
+  "adapterInfoResult": 232,
+  "hostMACQueried": false,
+  "wcsncmpTests": "PASS",
+  "humanControllerMethodsAdded": 30,
+  "audioPlaybackAvailable": false,
+  "bridgeRenderingVerified": false,
+  "controlsVerified": false,
+  "fpsMeasured": false
+}
