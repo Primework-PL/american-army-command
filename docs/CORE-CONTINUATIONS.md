@@ -69,3 +69,8 @@ All 24 JS adapter suites passed. Original startup accepted mouse buffer size 102
 Original startup requested AGP_Vehicles after loading the armory interface. Its original initializer range is 0x3c000..0x3c0d4 (52 nonzero entries), with 20 native classes; relocated base is 0x12600000. Translation reached 706 functions including the observed indirect target 0x12621300. Startup then requested its original animation and collision assets, which were staged locally with SHA-256 verification. This is dependency-loading progress, not evidence of simulated vehicles or gameplay.
 
 Module generation preserves identical C and declaration/dispatch include files instead of rewriting them. Contents and modification times were verified unchanged for existing AGP_Interface inputs; adding Vehicles compiled only its unit plus the harness. advance.py now recognizes exact missing-resource failures and invokes the existing guarded staging helper for the original local installation, then retries within its six-iteration bound. Other errors still stop the helper.
+
+
+## Expanded startup diagnostic budget
+
+Replaced an array allocation and linear function-address search on every traced native entry with one shared Set. After adding vehicle resources, the old 45-second guard still stopped an actively progressing startup at 581,728,256 entries. The last five samples increased file reads from 209,675 to 215,020 and live memory from 280,271,021 to 298,296,501 bytes, with new Armory texture reads. The bounded diagnostic budget is now 60 seconds and 900 million entries; see evidence/expanded-startup-budget.json. A subsequent run advanced to requesting A_AA2_Packbot.ukx. These figures describe instrumentation and loading work, not frame rate or finished gameplay.

@@ -1,0 +1,56 @@
+{
+  "scope": "Startup diagnostic budget evidence, not FPS",
+  "entriesAtTimeGuard": 581728256,
+  "deadlineExceeded": true,
+  "lastSamples": [
+    {
+      "entries": 540000000,
+      "fileReadCount": 209675,
+      "liveBytes": 280271021
+    },
+    {
+      "entries": 550000000,
+      "fileReadCount": 211274,
+      "liveBytes": 284788428
+    },
+    {
+      "entries": 560000000,
+      "fileReadCount": 212936,
+      "liveBytes": 289363910
+    },
+    {
+      "entries": 570000000,
+      "fileReadCount": 214191,
+      "liveBytes": 293297963
+    },
+    {
+      "entries": 580000000,
+      "fileReadCount": 215020,
+      "liveBytes": 298296501
+    }
+  ],
+  "recentReads": [
+    {
+      "operation": "read",
+      "file": "Textures/T_AAO_Armory.utx",
+      "offset": 60,
+      "bytes": 4
+    },
+    {
+      "operation": "read",
+      "file": "Textures/T_AAO_Armory.utx",
+      "offset": 64,
+      "bytes": 4
+    },
+    {
+      "operation": "read",
+      "file": "Textures/T_AAO_Armory.utx",
+      "offset": 68,
+      "bytes": 4096
+    }
+  ],
+  "oldTimeLimitMs": 45000,
+  "newTimeLimitMs": 60000,
+  "oldEntryLimit": 600000000,
+  "newEntryLimit": 900000000
+}
