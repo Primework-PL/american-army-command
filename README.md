@@ -1,3 +1,5 @@
+Current checkpoint: [original script startup](docs/SCRIPT-STARTUP.md). Browser gameplay remains unverified.
+
 Current checkpoint: [level initialization and SpawnActor](docs/LEVEL-SPAWN.md). Browser gameplay remains unverified.
 
 Current checkpoint: [level post-load and collision](docs/LEVEL-COLLISION.md). Browser gameplay remains unverified.
