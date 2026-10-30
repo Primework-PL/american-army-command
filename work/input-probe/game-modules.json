@@ -125,5 +125,11 @@
     "base": 308281344,
     "initializersStart": 245760,
     "initializersEnd": 245972
+  },
+  {
+    "name": "ALAudio",
+    "base": 309329920,
+    "initializersStart": 159744,
+    "initializersEnd": 159756
   }
 ]

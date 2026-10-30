@@ -29,7 +29,7 @@ lift.Lifter.discover=discover
 l=lift.Lifter(str(out/'core-relocated.dll'));entry=0x10900000+p.OPTIONAL_HEADER.AddressOfEntryPoint
 constructors=[]
 existing=set()
-pending=[0x1090b9d0,0x1090a370,0x1090bc80,0x109093f0,0x10909490,0x10909550,0x10906640,0x1090bb60,0x10909320,0x1090c280,0x10909210,0x1090b8c0];bodies={}
+pending=[0x1090c080,0x1090b9d0,0x1090a370,0x1090bc80,0x109093f0,0x10909490,0x10909550,0x10906640,0x1090bb60,0x10909320,0x1090c280,0x10909210,0x1090b8c0];bodies={}
 while pending:
  a=pending.pop(0)
  if a in bodies or a in existing:continue
