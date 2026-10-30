@@ -111,3 +111,6 @@ EX("compare_nested") uint32_t compare_callback(uint32_t target,uint32_t left,uin
 
 void sub_7c3435cb(CPU*);
 EX("crt_setjmp3") void crt_setjmp3(void){sub_7c3435cb(&state);}
+
+#include "guest-thread.h"
+EX("thread_run") uint32_t thread_run(uint32_t target,uint32_t parameter,uint32_t stack_top,uint32_t teb){return run_guest_thread(&state,target,parameter,stack_top,teb);}

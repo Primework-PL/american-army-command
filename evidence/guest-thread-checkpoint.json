@@ -1,0 +1,12 @@
+{
+  "scope": "Serial guest thread execution; no parallel or blocking scheduler support",
+  "abiTests": "PASS: separate stack/TEB, args/result, full CPU restore and invalid return checks",
+  "originalThreadEntered": true,
+  "originalThreadReturned": false,
+  "boundary": "UNIMPLEMENTED_IMPORT: WSOCK32.dll!gethostbyname",
+  "threadId": 2,
+  "entry": "0x11425690",
+  "criticalSectionLockExecuted": true,
+  "renderingVerified": false,
+  "gameplayVerified": false
+}
