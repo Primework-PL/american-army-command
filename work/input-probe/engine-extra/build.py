@@ -1,0 +1,69 @@
+from pathlib import Path
+import sys,os,json,re
+import pefile,struct
+root=Path.cwd();out=Path(__file__).parent
+os.environ['FLAGOPT']='0';os.environ['FTOL2INL']='0'
+sys.path.insert(0,str(root/'work/nfsu2-web/tools'));import lift
+lift._retpast=lambda:set()
+src=Path('/Users/pracaai/Desktop/AA285/AA285_non_installer/System/Engine.dll')
+p=pefile.PE(str(src));raw=bytearray(src.read_bytes());delta=0x3000000-p.OPTIONAL_HEADER.ImageBase
+for block in p.DIRECTORY_ENTRY_BASERELOC:
+ for r in block.entries:
+  if r.type==0:continue
+  assert r.type==3
+  off=p.get_offset_from_rva(r.rva);v=struct.unpack_from('<I',raw,off)[0];struct.pack_into('<I',raw,off,(v+delta)&0xffffffff)
+struct.pack_into('<I',raw,p.OPTIONAL_HEADER.get_field_absolute_offset('ImageBase'),0x3000000)
+(out/'core-relocated.dll').write_bytes(raw)
+p=pefile.PE(str(out/'core-relocated.dll'));data=bytearray(p.get_memory_mapped_image());data.extend(b'\0'*(p.OPTIONAL_HEADER.SizeOfImage-len(data)));(out/'core.bin').write_bytes(data)
+# Split discovery blocks at every discovered leader so one instruction is emitted once per function.
+original=lift.Lifter.discover
+splits=[]
+def discover(self,*args,**kwargs):
+ blocks,calls=original(self,*args,**kwargs);leaders=set(blocks)
+ for start,ins in blocks.items():
+  for k,i in enumerate(ins):
+   if k and i.address in leaders:
+    splits.append({'block':hex(start),'split':hex(i.address)});blocks[start]=ins[:k];break
+ return blocks,calls
+lift.Lifter.discover=discover
+l=lift.Lifter(str(out/'core-relocated.dll'));entry=0x3000000+p.OPTIONAL_HEADER.AddressOfEntryPoint
+existing={int(x,16) for x in json.loads((out.parent/'metadata.json').read_text())['functions']}
+iat={i.address for d in p.DIRECTORY_ENTRY_IMPORT for i in d.imports}
+pending=[0x30064a0,0x3001e80,0x300ca30,0x3033cd0,0x300c8c0,0x3116500,0x313b5c0,0x31156d0,0x31162c0,0x3116c00,0x302af10,0x302b3a0,0x302b4a0,0x3265560,0x32649a0,0x3149e00,0x300d850,0x3266d30,0x300de60,0x300da30,0x3152940,0x302a780,0x31130e0,0x302a6b0,0x3029e40,0x30e33c0,0x313b970,0x313b960,0x313b940,0x313b930]+[0x3000000+n for n in range(0x1000,0x370000-6) if data[n:n+2]==b'\xff\x25' and struct.unpack_from('<I',data,n+2)[0] in iat]+[51019760, 51367168, 51600800, 51468304, 51019616, 51590816, 51591552, 51599520, 51618816, 51019904, 51775136, 51997776, 51245216, 51456080, 52671664, 51020048];bodies={}
+while pending:
+ a=pending.pop(0)
+ if a in bodies or a in existing:continue
+ if len(bodies)>6000:raise RuntimeError('scope exceeded')
+ code,targets=l.lift(a)
+ assert 'unsupported_insn(' not in code
+ labels=re.findall(r'^L_([0-9a-f]+):',code,re.M);assert len(labels)==len(set(labels))
+ code=code.replace('    goto L_',f'    record_entry(0x{a:x}u);\n    goto L_',1)
+ if a==0x31162c0:code=code.replace('POP32(c->eip); c->esp += 4u; return;', 'record_entry(0xee100005u); POP32(c->eip); c->esp += 4u; return;')
+ if a==0x313fe50:code=code.replace('POP32(c->eip); return;', 'record_entry(0xee100004u); POP32(c->eip); return;')
+ if a==0x3196c50:code=code.replace('POP32(c->eip); return;', 'record_entry(0xee100003u); POP32(c->eip); return;')
+ if a==0x323b4b0:code=code.replace('POP32(c->eip); return;', 'record_entry(0xee100002u); POP32(c->eip); return;')
+ bodies[a]=code
+ pending.extend(t for t in targets if l.in_text(t) and t not in bodies)
+imports={hex(i.address):{'dll':d.dll.decode(),'symbol':i.name.decode() if i.name else '#'+str(i.ordinal)} for d in p.DIRECTORY_ENTRY_IMPORT for i in d.imports}
+meta={'entry':entry,'base':0x3000000,'size':len(data),'functions':[hex(a) for a in bodies],'cfgSplits':splits,'imports':imports}
+(out/'metadata.json').write_text(json.dumps(meta,indent=2))
+prefix='''#include "cpu.h"
+#include "../decls.inc"
+#include "../core-extra/decls.inc"
+#include "../reader/decls.inc"
+#include "../names/decls.inc"
+void dispatch_indirect(CPU*,uint32_t);
+void dispatch_tail(CPU*);
+void record_entry(uint32_t);
+uint64_t rdtsc_shim(void);
+void cpuid_shim(CPU*);
+#undef DISPATCH_CALL
+#undef DISPATCH_TAIL
+#define DISPATCH_CALL(c,t) dispatch_indirect(c,t)
+#define DISPATCH_TAIL(c,t) {dispatch_indirect(c,t);return;}
+'''
+(out/'functions.c').write_text(prefix+'\n'.join(f'void sub_{a:08x}(CPU*);' for a in bodies)+'\n'+'\n'.join(bodies.values()))
+print('functions',len(bodies),'split count',len(splits))
+
+(out/'dispatch.inc').write_text('\n'.join(f'case 0x{a:x}u:sub_{a:08x}(c);return 1;' for a in bodies))
+(out/'decls.inc').write_text('\n'.join(f'void sub_{a:08x}(CPU*);' for a in bodies))

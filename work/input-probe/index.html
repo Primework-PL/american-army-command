@@ -1,0 +1,15 @@
+<!doctype html><html lang="pl"><meta charset="utf-8"><title>AA — test sterowania przeglądarką</title>
+<style>body{font:18px system-ui;background:#111922;color:#e3edf7;max-width:1000px;margin:40px auto;padding:20px}#surface{padding:50px;border:3px solid #547283;border-radius:12px;margin:24px 0;outline:none}#surface:focus{border-color:#70e3aa;background:#193b35}pre{font-size:14px;white-space:pre-wrap}button{padding:12px}</style>
+<h1>America’s Army 2.8.5 — test sterowania</h1><p>To panel diagnostyczny. Oryginalna mapa 3D i rozgrywka nie są jeszcze uruchomione.</p>
+<p id="status">Uruchamianie oryginalnego kodu…</p>
+<div id="surface" tabindex="0" role="application" aria-label="Pole testu klawiatury i myszy">Kliknij tutaj, następnie użyj W, A, S, D, myszy i kółka.</div>
+<button id="outside">Opuść pole testowe</button><pre id="events">Oczekiwanie na inicjalizację.</pre>
+<script type="module">
+import {testEngine} from './test-core.mjs';import {bindBrowserInput} from './browser-input.mjs';
+const status=document.querySelector('#status'),events=document.querySelector('#events'),surface=document.querySelector('#surface');let session;const samples=[];
+try{let tick=123456.789;const report=await testEngine(async n=>{const r=await fetch('./'+n);if(!r.ok)throw new Error('Brak pliku '+n);return r.arrayBuffer();},{unixMs:()=>1793318400000,monotonicMs:()=>tick++},{onInputSession:s=>session=s});
+if(report.verificationStatus!=='PASS')throw new Error('Test inicjalizacji nie przeszedł');
+bindBrowserInput(surface,session,s=>{samples.push(s);if(samples.length>16)samples.shift();events.textContent=JSON.stringify(samples,null,2);});
+status.textContent='Gotowe: 43 kontrole adaptera zaliczone. Zdarzenia poniżej są odczytywane przez interfejs DirectInput w WASM.';events.textContent='Kliknij pole testowe.';
+}catch(e){status.textContent='Błąd: '+e.message;}
+</script></html>

@@ -1,0 +1,416 @@
+import {createDirect3D9} from './direct3d9.mjs';
+import {checkInput} from './input-checks.mjs';
+import {createDirectInput,createInputSource} from './direct-input.mjs';
+import {createWindowSystem} from './window-system.mjs';
+import {createAtomTable} from './atoms.mjs';
+import {createFileSearch,writeFindData} from './find-files.mjs';
+import {formatWide} from './format-wide.mjs';
+export async function testEngine(read, clock={unixMs:()=>Date.now(),monotonicMs:()=>performance.now()},options={}){
+ const json=async n=>JSON.parse(new TextDecoder().decode(await read(n)));
+ const engineExports=await json('engine-exports.json'),moduleEvents=[],moduleRefs=new Map([[0x1000000,1],[0x3000000,1]]);
+ const core=await json('core-metadata.json'),engine=await json('metadata.json'),exports=await json('core-exports.json');
+ const extraFiles=new Map();for(const name of ['Build.ini','User.ini','Engine.u','Engine.dll','Core.dll','Core.u'])extraFiles.set('System/'+name,new Uint8Array(await read(name)));
+ for(const path of await json('raw-files.json'))extraFiles.set(path,new Uint8Array(await read('raw-files/'+path)));
+ const defaultIni=new Uint8Array(await read('Default.ini'));const fileManifest=await json('files.json'),fileHandles=new Map(),fileEvents=[];const overlay=new Map();let nextHandle=0x5000,writeIntent=null;
+ const launch={...await json('launch/metadata.json'),image:await read('launch/core.bin')};
+ const bridge=new Uint8Array(await read('Bridge.aao'));let filePosition=0,fileOpen=true,readCalls=0,seekCalls=0;
+ const modules=[{...core,name:'Core',image:await read('core.bin')},{...engine,name:'Engine',image:await read('engine.bin')}];
+ let ui,di,d3d;const inputSource=createInputSource();const windowResources=await json('window/resources.json');const platformModules=[];for(const name of ['window','windrv','d3d9drv'])platformModules.push({...await json(name+'/metadata.json'),image:await read(name+'/image.bin'),exports:await json(name+'/exports.json'),attached:false});
+ const d3dRequests=[];let d3dFactoryCalls=0;let windowsClientInitReturns=0;let clientInitReturns=0;const windowRequests=[];const atomTable=createAtomTable(),atomEvents=[];const platformAttachReports=[];
+ let netConstructorObject=0,netConstructorCompletions=0,meshConstructorObject=0,meshConstructorCompletions=0;let tickReads=0,lastTicks=-1,executionCount=0;let executionDeadline=performance.now()+15000;const mutexes=new Map(),mutexEvents=[];let nextMutex=0x6000;const crtFiles=new Map();let nextCrtFile=0x8000;let baseEngineInitReturns=0;const initFunctionCounts={};const recentCalls=[];const recentEntries=[];const packageProgress=[];const cpuQueries=[],consoleRequests=[];const pendingClasses=[],completedClasses=[];let e,view,heap=0x1800000,rng=1,current,linkedEngineImports=0,linkedImports=0;const timerRequests=[];const allocations=new Map(),locks=new Map(),targets=new Map(),results=[],allEntries=[];
+ let guestHeap=0x4000000,allocatorReady=false;const guestAllocations=new Map(),logs=[];
+ const wide=p=>{let s='';for(let n=0;n<65536;n++){const c=view.getUint16(p+n*2,true);if(!c)return s;s+=String.fromCharCode(c);}throw new Error('Unterminated wide string');};
+ const writeWide=(p,s)=>{for(let n=0;n<=s.length;n++)view.setUint16(p+n*2,n<s.length?s.charCodeAt(n):0,true);};
+ const allocate=n=>{if(!allocatorReady||n>0x4000000||guestHeap+n>0x10000000)throw new Error('Guest allocator bounds '+JSON.stringify({size:n,heap:guestHeap,ready:allocatorReady}));const p=guestHeap;guestHeap=(guestHeap+Math.max(n,1)+15)&~15;guestAllocations.set(p,n);return p;};
+
+ const sep=String.fromCharCode(92),gameRoot=['C:','AA285'].join(sep);let cwd=gameRoot+sep+'System',lastError=0;const pathEvents=[];
+ const directories=['','System','Maps','Textures','Sounds','StaticMeshes','Animations','Cache'].map(x=>gameRoot+(x?sep+x:''));
+ for(const file of Object.keys(fileManifest)){const parts=file.split('/');parts.pop();while(parts.length){const directory=gameRoot+sep+parts.join(sep);if(!directories.some(d=>d.toLowerCase()===directory.toLowerCase()))directories.push(directory);parts.pop();}}
+ const ansi=p=>{let s='';for(let n=0;n<65536;n++){const c=new Uint8Array(e.memory.buffer)[p+n];if(!c)return s;s+=String.fromCharCode(c);}throw new Error('Unterminated ANSI string');};
+ const writeAnsi=(p,s)=>new Uint8Array(e.memory.buffer).set(Uint8Array.from(s+'\0',c=>c.charCodeAt(0)),p);
+ const resolvePath=path=>{let value=path.replaceAll('/',sep);let parts=value.length>2&&value[1]===':'?[]:cwd.split(sep);for(const p of value.split(sep)){if(!p||p==='.')continue;if(p==='..'){if(parts.length<=2)return null;parts.pop();}else parts.push(p);}const key=parts.join(sep).toLowerCase();return directories.find(d=>d.toLowerCase()===key)||null;};
+ const resolveFile=path=>{const value=path.replaceAll('/',sep);const parts=value.length>2&&value[1]===':'?[]:cwd.split(sep);for(const p of value.split(sep)){if(!p||p==='.')continue;if(p==='..'){if(parts.length<=2)return null;parts.pop();}else parts.push(p);}const full=parts.join(sep).toLowerCase(),prefix=(gameRoot+sep).toLowerCase();if(!full.startsWith(prefix))return null;const relative=full.slice(prefix.length).split(sep).join('/');return Object.keys(fileManifest).find(k=>k.toLowerCase()===relative)||null;};
+ const get=a=>view.getUint32(a,true),put=(a,v)=>view.setUint32(a,v>>>0,true);
+ let findDestination=0;const searches=createFileSearch({manifest:fileManifest,directories,root:gameRoot,resolveDirectory:resolvePath,writeData:item=>writeFindData(view,findDestination,item)});
+ function attachPlatform(m){
+  if(m.attached)return;
+  if(m.name==='WinDrv')attachPlatform(platformModules.find(x=>x.name==='Window'));
+  const previous=current;current={module:m.name,completedInitializers:[],importCalls:[],entries:[]};
+  try{m.attaching=true;const result=e.attach_nested(m.entry,m.base);if(result!==1||current.completedInitializers.length!==m.initializers.length)throw new Error('Platform attach verification failed: '+m.name);m.attached=true;moduleRefs.set(m.base,1);platformAttachReports.push({name:m.name,status:'PASS',returnValue:result,abiBalanced:true,initializers:current.completedInitializers.length});}
+  catch(err){err.message=m.name+' process attach: '+err.message;throw err;}
+  finally{m.attaching=false;current=previous;}
+ }
+ function dispatch(raw){
+  const target=raw>>>0,imp=targets.get(target);recentCalls.push(imp?imp.dll+'!'+imp.symbol:'0x'+target.toString(16));if(recentCalls.length>32)recentCalls.shift();if(current.importCalls.length<100000)current.importCalls.push(imp?imp.dll+'!'+imp.symbol:'0x'+target.toString(16));
+  if(target===0xee000bae){const leaf=e.cpu_eax()>>>0;let answer=[0,0,0,0];if(leaf===0)answer=[1,0x61574141,0x20202055,0x50436d73];else if(leaf===1)answer=[0x600,0,0,17];else if(leaf===0x80000000)answer=[0x80000000,0,0,0];cpuQueries.push({leaf,answer});e.cpuid_result(...answer);return;}
+  if(!imp){if(target===0)throw new Error('Null callback '+JSON.stringify({caller:e.arg(0xffffffff)>>>0,thisObject:e.cpu_ecx()>>>0,args:[e.arg(0),e.arg(1),e.arg(2)]}));if(target===0x101e2c0)writeIntent={path:wide(e.arg(0)),flags:e.arg(1)>>>0};const err=new Error('UNTRANSLATED_GUEST_FUNCTION');err.target=target;err.symbol=Object.keys(exports).find(k=>exports[k]===target&&!k.startsWith('#'));throw err;}
+  const {symbol,dll}=imp,arg=n=>e.arg(n)>>>0;
+  if(dll.toLowerCase()==='d3d9.dll'&&symbol==='Direct3DCreate9'){d3dFactoryCalls++;d3dRequests.push({operation:symbol,sdkVersion:arg(0),implemented:!!options.graphicsBackend});if(options.graphicsBackend){e.ret_std(d3d.create(arg(0)),4);return;}}
+  if(imp.call){const result=imp.call(arg);e.ret_std(result.value,result.bytes);return;}
+  if(dll.toLowerCase()==='dinput8.dll'&&symbol==='DirectInput8Create'){const result=di.create(arg);e.ret_std(result.value,result.bytes);return;}
+  if(dll.toLowerCase()==='user32.dll'&&symbol==='SystemParametersInfoW'){
+   if(![0x3a,0x3b].includes(arg(0))||arg(1)!==8)throw new Error('Unexpected SystemParametersInfo request');
+   windowRequests.push({operation:symbol,action:arg(0),result:0,error:120});lastError=120;e.ret_std(0,16);return;
+  }
+  if(dll.toLowerCase()==='ole32.dll'&&symbol==='CoInitialize'){if(arg(0))throw new Error('Unexpected COM initialization');windowRequests.push({operation:symbol,result:0x80004001});e.ret_std(0x80004001,4);return;}
+  if(dll.toLowerCase()==='ole32.dll'&&symbol==='CoCreateInstance'){
+   const hex=p=>Array.from(new Uint8Array(view.buffer,p,16),x=>x.toString(16).padStart(2,'0')).join('');
+   if(hex(arg(0))!=='779374969133d2119ee300c04f797396'||hex(arg(3))!=='74df446cb9729249a1ecef996e0422d4'||arg(1)!==0||arg(2)!==7)throw new Error('Unsupported COM class');
+   put(arg(4),0);windowRequests.push({operation:symbol,result:0x800401f0,reason:'COM not initialized'});e.ret_std(0x800401f0,20);return;
+  }
+  if(ui){const result=ui.call(dll,symbol,arg);if(result.handled){if(result.error)lastError=result.error;e.ret_std(result.value,result.bytes);return;}}
+  if(dll==='guest'){
+   if(symbol==='AllocInit'){allocatorReady=true;e.ret_std(0,0);return;}
+   if(symbol==='Malloc'){e.ret_std(allocate(arg(0)),8);return;}
+   if(symbol==='Realloc'){const old=arg(0),size=arg(1);if(old&&!guestAllocations.has(old))throw new Error('Unknown realloc pointer');let next=0;if(size){next=allocate(size);if(old)new Uint8Array(e.memory.buffer).copyWithin(next,old,old+Math.min(size,guestAllocations.get(old)));}if(old)guestAllocations.delete(old);e.ret_std(next,12);return;}
+   if(symbol==='Free'){const p=arg(0);if(p&&!guestAllocations.delete(p))throw new Error('Unknown free pointer');e.ret_std(0,4);return;}
+   if(symbol==='StatusUpdatef'){packageProgress.push({format:wide(arg(3)),detail:wide(arg(4))});e.ret(1);return;}
+   if(symbol==='Log'){logs.push(wide(arg(0)));e.ret_std(0,8);return;}
+   throw new Error('UNIMPLEMENTED_SERVICE: '+symbol);
+  }
+
+  if(dll.toLowerCase()==='msvcr71.dll'&&symbol==='toupper'){const ch=arg(0)|0;if(ch!==-1&&(ch<0||ch>127))throw new Error('Non-ASCII toupper');e.ret(ch>=97&&ch<=122?ch-32:ch);return;}
+  if(dll.toLowerCase()==='winmm.dll'&&(symbol==='timeBeginPeriod'||symbol==='timeEndPeriod')){timerRequests.push({symbol,milliseconds:arg(0),result:97});e.ret_std(97,4);return;}
+  if(dll.toLowerCase()==='winmm.dll'&&symbol==='timeGetTime'){e.ret_std(Math.floor(clock.monotonicMs())>>>0,0);return;}
+  if(dll.toLowerCase()==='advapi32.dll'&&symbol==='GetUserNameW'){const name='AAPlayer',capacity=get(arg(1));put(arg(1),name.length+1);if(capacity<=name.length){lastError=122;e.ret_std(0,8);}else{writeWide(arg(0),name);e.ret_std(1,8);}return;}
+  if(dll.toLowerCase()==='kernel32.dll'){
+   if(symbol==='GlobalAddAtomW'||symbol==='GlobalAddAtomA'){
+    const value=arg(0)<=0xffff?arg(0):symbol.endsWith('W')?wide(arg(0)):ansi(arg(0)),result=atomTable.add(value);
+    if(result.error)lastError=result.error;atomEvents.push({value,...result});e.ret_std(result.atom,4);return;
+   }
+
+   if(symbol==='FindFirstFileW'||symbol==='FindNextFileW'||symbol==='FindClose'){
+    findDestination=symbol==='FindClose'?0:arg(1);const pattern=symbol==='FindFirstFileW'?wide(arg(0)):null;
+    const result=symbol==='FindFirstFileW'?searches.first(pattern):symbol==='FindNextFileW'?searches.next(arg(0)):searches.close(arg(0));
+    if(result.error)lastError=result.error;
+    fileEvents.push({operation:symbol==='FindFirstFileW'?'find':symbol,pattern,handle:arg(0),result:result.value,error:result.error,matches:result.matches,name:result.item?.name});
+    e.ret_std(result.value,symbol==='FindClose'?4:8);return;
+   }
+   if(symbol==='SetFileAttributesW'){
+    const path=wide(arg(0)),file=resolveFile(path),attributes=arg(1);if(file==='System/ArmyOps.ini'&&overlay.has(file)&&attributes===128){fileEvents.push({operation:'setAttributes',file,attributes,scope:'session overlay'});e.ret_std(1,8);return;}
+    fileEvents.push({operation:'setAttributes',path,file,attributes,result:0,error:120});lastError=120;e.ret_std(0,8);return;
+   }
+   if(symbol==='CreateFileA'||symbol==='CreateFileW'){
+    const path=symbol.endsWith('W')?wide(arg(0)):ansi(arg(0));if(arg(1)===0x40000000&&arg(4)===2){if(path!=='ArmyOps.ini')throw new Error('Unexpected write path '+path);const file='System/ArmyOps.ini';overlay.set(file,new Uint8Array());fileManifest[file]=0;writeIntent={path,flags:0};const handle=nextHandle++;fileHandles.set(handle,{file,position:0,writable:true});fileEvents.push({operation:'create',file});e.ret_std(handle,28);return;}if(arg(4)!==3||arg(1)!==0x80000000)throw new Error('Unsupported file access mode '+arg(1)+'/'+arg(4));
+    const file=resolveFile(path);fileEvents.push({operation:'open',path,resolved:file});if(!file){lastError=2;e.ret_std(0xffffffff,28);return;}
+    const handle=nextHandle++;fileHandles.set(handle,{file,position:0});e.ret_std(handle,28);return;
+   }
+   if(symbol==='WriteFile'){
+    const h=fileHandles.get(arg(0));if(!h?.writable||arg(4))throw new Error('Unsupported write');const n=arg(2),old=overlay.get(h.file),end=h.position+n;if(end>1048576)throw new Error('Overlay limit');const data=new Uint8Array(Math.max(old.length,end));data.set(old);data.set(new Uint8Array(e.memory.buffer,arg(1),n),h.position);overlay.set(h.file,data);h.position=end;fileManifest[h.file]=data.length;put(arg(3),n);fileEvents.push({operation:'write',file:h.file,bytes:n});e.ret_std(1,20);return;
+   }
+   if(symbol==='GetFileSize'){
+    const h=fileHandles.get(arg(0));if(!h){lastError=6;e.ret_std(0xffffffff,8);return;}
+    const size=fileManifest[h.file];if(arg(1))put(arg(1),Math.floor(size/4294967296));e.ret_std(size>>>0,8);return;
+   }
+   if(symbol==='LoadLibraryW'||symbol==='LoadLibraryA'){
+    const path=symbol.endsWith('W')?wide(arg(0)):ansi(arg(0)),key=path.replaceAll('/',sep).toLowerCase();
+    const m=[...modules,...platformModules].find(m=>[m.name.toLowerCase(),m.name.toLowerCase()+'.dll',(gameRoot+sep+'System'+sep+m.name).toLowerCase(),(gameRoot+sep+'System'+sep+m.name+'.dll').toLowerCase()].includes(key));
+    if(!m)throw new Error('Module not loaded: '+path);if(platformModules.includes(m))attachPlatform(m);moduleRefs.set(m.base,(moduleRefs.get(m.base)||1)+1);moduleEvents.push({operation:'load',path,base:m.base});e.ret_std(m.base,4);return;
+   }
+   if(symbol==='FreeLibrary'){const base=arg(0),refs=moduleRefs.get(base);if(!refs){lastError=6;e.ret_std(0,4);return;}if(refs<=1)throw new Error('Unloading pinned base module unsupported');moduleRefs.set(base,refs-1);moduleEvents.push({operation:'release',base,remainingReferences:refs-1});e.ret_std(1,4);return;}
+   if(symbol==='GetProcAddress'){
+    const base=arg(0),key=arg(1)<=65535?'#'+arg(1):ansi(arg(1)),table=base===0x1000000?exports:base===0x3000000?engineExports:platformModules.find(m=>m.base===base)?.exports;if(!table)throw new Error('Unknown module handle');const address=table[key]||0;if(!address)lastError=127;moduleEvents.push({operation:'symbol',base,key,address});e.ret_std(address,8);return;
+   }
+
+   if(symbol==='SetConsoleCtrlHandler'){consoleRequests.push({handler:arg(0),add:arg(1),result:0,error:120});lastError=120;e.ret_std(0,8);return;}
+   if(symbol==='GetComputerNameW'){const name='AA-BROWSER',capacity=get(arg(1));if(capacity<=name.length){put(arg(1),name.length+1);lastError=111;e.ret_std(0,8);}else{writeWide(arg(0),name);put(arg(1),name.length);e.ret_std(1,8);}return;}
+   if(symbol==='GetSystemInfo'){const p=arg(0);new Uint8Array(e.memory.buffer).fill(0,p,p+36);put(p+4,4096);put(p+8,65536);put(p+12,e.memory.buffer.byteLength-1);put(p+16,1);put(p+20,1);put(p+24,586);put(p+28,65536);view.setUint16(p+32,6,true);e.ret_std(0,4);return;}
+   if(symbol==='GlobalMemoryStatus'){const p=arg(0),total=e.memory.buffer.byteLength,available=0x10000000-guestHeap;[32,Math.floor(100*(total-available)/total),total,available,total,available,total,available].forEach((v,i)=>put(p+i*4,v));e.ret_std(0,4);return;}
+   if(symbol==='GetCurrentProcess'){e.ret_std(0xffffffff,0);return;}
+   if(symbol==='GetProcessWorkingSetSize'){lastError=120;e.ret_std(0,12);return;}
+   if(symbol==='CreateMutexW'||symbol==='CreateMutexA'){if(arg(0))throw new Error('Mutex security attributes unsupported');const name=arg(2)?(symbol.endsWith('W')?wide(arg(2)):ansi(arg(2))):null;let mutex=name?[...mutexes.values()].find(m=>m.name===name):null;const existing=!!mutex;if(!mutex){mutex={handle:nextMutex++,name,refs:0,owned:!!arg(1)};mutexes.set(mutex.handle,mutex);}mutex.refs++;lastError=existing?183:0;mutexEvents.push({name,existing,handle:mutex.handle});e.ret_std(mutex.handle,12);return;}
+   if(symbol==='GetLastError'){e.ret_std(lastError,0);return;}
+   if(symbol==='SetLastError'){lastError=arg(0);e.ret_std(0,4);return;}
+   if(symbol==='GetModuleFileNameA'||symbol==='GetModuleFileNameW'){
+    const handle=arg(0),dst=arg(1),capacity=arg(2),name=handle===0?'ArmyOps.exe':handle===0x1000000?'Core.dll':handle===0x3000000?'Engine.dll':null;
+    if(!name){lastError=126;e.ret_std(0,12);return;}
+    const value=gameRoot+sep+'System'+sep+name,wideMode=symbol.endsWith('W');
+    if(!capacity){lastError=122;e.ret_std(0,12);return;}
+    const clipped=value.slice(0,capacity-1);if(wideMode)writeWide(dst,clipped);else writeAnsi(dst,clipped);
+    if(value.length>=capacity){lastError=122;e.ret_std(capacity,12);}else e.ret_std(value.length,12);return;
+   }
+   if(symbol==='SetCurrentDirectoryA'||symbol==='SetCurrentDirectoryW'){
+    const path=symbol.endsWith('W')?wide(arg(0)):ansi(arg(0));const normalized=resolvePath(path);
+    if(!normalized){lastError=3;e.ret_std(0,4);return;}cwd=normalized;pathEvents.push({operation:symbol,path:cwd});e.ret_std(1,4);return;
+   }
+   if(symbol==='GetCurrentDirectoryA'||symbol==='GetCurrentDirectoryW'){
+    const capacity=arg(0),dst=arg(1);if(capacity<=cwd.length){e.ret_std(cwd.length+1,8);return;}
+    if(symbol.endsWith('W'))writeWide(dst,cwd);else writeAnsi(dst,cwd);e.ret_std(cwd.length,8);return;
+   }
+   if(symbol==='MultiByteToWideChar'){
+    const cp=arg(0),flags=arg(1),src=arg(2),len=arg(3)|0,dst=arg(4),capacity=arg(5);
+    if(cp!==0||flags!==0)throw new Error('Unsupported code page');let value=len===-1?ansi(src)+'\0':String.fromCharCode(...new Uint8Array(e.memory.buffer,src,len));
+    if([...value].some(c=>c.charCodeAt(0)>127))throw new Error('Non-ASCII ACP conversion not implemented');
+    if(!capacity){e.ret_std(value.length,24);return;}if(capacity<value.length){lastError=122;e.ret_std(0,24);return;}
+    for(let i=0;i<value.length;i++)view.setUint16(dst+i*2,value.charCodeAt(i),true);e.ret_std(value.length,24);return;
+   }
+   if(symbol==='WideCharToMultiByte'){
+    const cp=arg(0),flags=arg(1),src=arg(2),len=arg(3)|0,dst=arg(4),capacity=arg(5),used=arg(7);
+    if(cp!==0||flags!==0)throw new Error('Unsupported code page');let value=len===-1?wide(src)+'\0':Array.from({length:len},(_,i)=>String.fromCharCode(view.getUint16(src+i*2,true))).join('');
+    if([...value].some(c=>c.charCodeAt(0)>127))throw new Error('Non-ASCII ACP conversion not implemented');if(used)put(used,0);
+    if(!capacity){e.ret_std(value.length,32);return;}if(capacity<value.length){lastError=122;e.ret_std(0,32);return;}
+    new Uint8Array(e.memory.buffer).set(Uint8Array.from(value,c=>c.charCodeAt(0)),dst);e.ret_std(value.length,32);return;
+   }
+
+   if(symbol==='ReadFile'&&fileHandles.has(arg(0))){
+    const h=fileHandles.get(arg(0)),dst=arg(1),n=arg(2),readPtr=arg(3);if(arg(4))throw new Error('Async read not implemented');
+    const data=overlay.get(h.file)||extraFiles.get(h.file)||(h.file==='System/Default.ini'?defaultIni:h.file==='Maps/Bridge.aao'?bridge:null);if(!data)throw new Error('File content not loaded: '+h.file);
+    const count=Math.min(n,data.length-h.position);new Uint8Array(e.memory.buffer).set(data.subarray(h.position,h.position+count),dst);h.position+=count;put(readPtr,count);fileEvents.push({operation:'read',file:h.file,bytes:count});e.ret_std(1,20);return;
+   }
+   if(symbol==='SetFilePointer'&&fileHandles.has(arg(0))){const h=fileHandles.get(arg(0));if(arg(2))throw new Error('64-bit seek not implemented');const origin=arg(3)===0?0:arg(3)===1?h.position:arg(3)===2?fileManifest[h.file]:NaN;const next=origin+(arg(1)|0);if(!Number.isInteger(next)||next<0||next>fileManifest[h.file])throw new Error('Seek bounds');h.position=next;e.ret_std(next,16);return;}
+   if(symbol==='ReadFile'){
+    const handle=arg(0),dst=arg(1),n=arg(2),readPtr=arg(3),overlap=arg(4);
+    if(handle!==0x4242||!fileOpen||overlap)throw new Error('Unsupported file read');
+    if(dst+n>e.memory.buffer.byteLength)throw new Error('Read buffer bounds');
+    const count=Math.min(n,bridge.length-filePosition);new Uint8Array(e.memory.buffer).set(bridge.subarray(filePosition,filePosition+count),dst);filePosition+=count;put(readPtr,count);readCalls++;e.ret_std(1,20);return;
+   }
+   if(symbol==='SetFilePointer'){
+    const handle=arg(0),low=arg(1)|0,high=arg(2),mode=arg(3);if(handle!==0x4242||!fileOpen){lastError=6;e.ret_std(0xffffffff,16);return;}if(high)throw new Error('Unsupported 64-bit Bridge seek');
+    const origin=mode===0?0:mode===1?filePosition:mode===2?bridge.length:NaN;const next=origin+low;
+    if(!Number.isInteger(next)||next<0||next>bridge.length)throw new Error('Seek bounds');filePosition=next;seekCalls++;e.ret_std(next,16);return;
+   }
+   if(symbol==='CloseHandle'){if(mutexes.has(arg(0))){const m=mutexes.get(arg(0));if(!--m.refs)mutexes.delete(arg(0));e.ret_std(1,4);return;}if(fileHandles.delete(arg(0))){e.ret_std(1,4);return;}if(arg(0)!==0x4242||!fileOpen)throw new Error('Invalid close');fileOpen=false;e.ret_std(1,4);return;}
+
+   if(['InitializeCriticalSection','EnterCriticalSection','LeaveCriticalSection','DeleteCriticalSection'].includes(symbol)){
+    const p=arg(0);if(p+24>e.memory.buffer.byteLength)throw new Error('Critical section bounds');
+    if(symbol==='InitializeCriticalSection'){if(locks.has(p))throw new Error('Critical section already initialized');locks.set(p,0);new Uint8Array(e.memory.buffer).fill(0,p,p+24);put(p+4,0xffffffff);}
+    else{if(!locks.has(p))throw new Error('Uninitialized critical section');let depth=locks.get(p);
+     if(symbol==='EnterCriticalSection'){depth++;locks.set(p,depth);put(p+4,depth-1);put(p+8,depth);put(p+12,1);}
+     if(symbol==='LeaveCriticalSection'){if(!depth)throw new Error('Unowned critical section');depth--;locks.set(p,depth);put(p+4,depth-1);put(p+8,depth);put(p+12,depth?1:0);}
+     if(symbol==='DeleteCriticalSection'){if(depth)throw new Error('Deleting locked critical section');locks.delete(p);}
+    }e.ret_std(0,4);return;
+   }
+   if(symbol==='GetVersionExA'){
+    const p=arg(0),size=get(p);if(size!==148&&size!==156){e.ret_std(0,4);return;}
+    new Uint8Array(e.memory.buffer).fill(0,p+4,p+size);put(p+4,5);put(p+8,1);put(p+12,2600);put(p+16,2);
+    new Uint8Array(e.memory.buffer).set(new TextEncoder().encode('Service Pack 3'),p+20);
+    if(size===156){view.setUint16(p+148,3,true);new Uint8Array(e.memory.buffer)[p+154]=1;}
+    e.ret_std(1,4);return;
+   }
+   if(symbol==='GetSystemTimeAsFileTime'){const t=(BigInt(Math.floor(clock.unixMs()))+11644473600000n)*10000n;view.setBigUint64(arg(0),t,true);e.ret_std(0,4);return;}
+   if(symbol==='GetCurrentProcessId'||symbol==='GetCurrentThreadId'){e.ret_std(1,0);return;}
+   if(symbol==='GetTickCount'){e.ret_std(Math.floor(clock.monotonicMs())>>>0,0);return;}
+   if(symbol==='QueryPerformanceCounter'){view.setBigInt64(arg(0),BigInt(Math.floor(clock.monotonicMs()*1000)),true);e.ret_std(1,4);return;}
+   if(symbol==='QueryPerformanceFrequency'){view.setBigInt64(arg(0),1000000n,true);e.ret_std(1,4);return;}
+  }
+  if(dll.toLowerCase()==='user32.dll'&&symbol==='LoadIconW')windowRequests.push({operation:symbol,instance:arg(0),resource:arg(1)<=65535?arg(1):wide(arg(1)),implemented:false});
+  if(dll.toLowerCase()!=='msvcr71.dll')throw new Error('UNIMPLEMENTED_IMPORT: '+dll+'!'+symbol);
+  if(symbol==='wcslen'){e.ret(wide(arg(0)).length);return;}
+  if(symbol==='_wcsicmp'){const a=wide(arg(0)).toUpperCase(),b=wide(arg(1)).toUpperCase();e.ret(a===b?0:a<b?-1:1);return;}
+  if(symbol==='_vsnwprintf'){const dst=arg(0),limit=arg(1),format=wide(arg(2));const unsupported=format.replace(/%([-+ #0]*)(\d+)?(?:\.(\d+))?(h|l|I64)?([%diuxXpscfgeE])/g,'');if(unsupported.includes('%'))throw new Error('Unsupported format: '+format);const text=formatWide(format,arg(3),view,wide,ansi);if(text.length>=limit){for(let i=0;i<limit;i++)view.setUint16(dst+i*2,text.charCodeAt(i),true);e.ret(0xffffffff);}else{writeWide(dst,text);e.ret(text.length);}return;}
+  if(symbol==='wcscpy'){
+   const dst=arg(0),src=arg(1);let n=0;
+   for(;;n+=2){if(src+n+2>e.memory.buffer.byteLength||dst+n+2>e.memory.buffer.byteLength)throw new Error('Wide string bounds');const ch=view.getUint16(src+n,true);view.setUint16(dst+n,ch,true);if(ch===0)break;}
+   e.ret(dst);return;
+  }
+  if(symbol==='_wcsnicmp'){const n=arg(2);if(n>1048576)throw new Error('Compare bounds');let result=0;for(let i=0;i<n;i++){let a=view.getUint16(arg(0)+i*2,true),b=view.getUint16(arg(1)+i*2,true);if(a>127||b>127)throw new Error('Non-ASCII comparison');a=a>=65&&a<=90?a+32:a;b=b>=65&&b<=90?b+32:b;if(a!==b){result=a<b?-1:1;break;}if(!a)break;}e.ret(result);return;}
+  if(dll.toLowerCase()==='msvcr71.dll'&&symbol==='time'){const seconds=Math.floor(clock.unixMs()/1000);if(seconds<0||seconds>2147483647)throw new Error('time_t outside signed 32-bit range');if(arg(0))put(arg(0),seconds);e.ret(seconds);return;}
+  if(symbol==='_wtof'){const text=wide(arg(0)),match=text.match(/^[ \t\n\v\f\r]*([+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?)/);if(!match&&/inf|nan/i.test(text))throw new Error('Non-finite _wtof unsupported');const value=match?Number(match[1]):0;if(!Number.isFinite(value))throw new Error('_wtof overflow');e.ret_double(value);return;}
+  if(symbol==='_wtoi'){const match=wide(arg(0)).match(/^[ \t\n\v\f\r]*([+-]?\d+)/);const value=match?BigInt(match[1]):0n;if(value< -2147483648n||value>2147483647n)throw new Error('_wtoi overflow unsupported');e.ret(Number(value));return;}
+  if(symbol==='_stricmp'){const a=ansi(arg(0)),b=ansi(arg(1));if(/[^\x00-\x7f]/.test(a+b))throw new Error('Non-ASCII _stricmp unsupported');const x=a.toLowerCase(),y=b.toLowerCase();e.ret(x===y?0:x<y?-1:1);return;}
+  if(symbol==='fopen'){const path=ansi(arg(0)),mode=ansi(arg(1));if(mode!=='rb')throw new Error('CRT write not implemented');const file=resolveFile(path),data=overlay.get(file)||extraFiles.get(file)||(file==='System/Default.ini'?defaultIni:file==='Maps/Bridge.aao'?bridge:null);if(!file){e.ret(0);return;}if(!data)throw new Error('CRT file data not loaded: '+file);const handle=nextCrtFile++;crtFiles.set(handle,{file,data,position:0,eof:false});fileEvents.push({operation:'fopen',file});e.ret(handle);return;}
+  if(['fread','fseek','ftell','fclose','feof','ferror'].includes(symbol)){
+   const handle=arg(symbol==='fread'?3:0),h=crtFiles.get(handle);if(!h)throw new Error('Invalid CRT file');
+   if(symbol==='fread'){const size=arg(1),count=arg(2),n=size*count;if(!Number.isSafeInteger(n)||n>e.memory.buffer.byteLength)throw new Error('fread bounds');const take=Math.min(n,Math.max(0,h.data.length-h.position));if(take)new Uint8Array(e.memory.buffer).set(h.data.subarray(h.position,h.position+take),arg(0));h.position+=take;h.eof=take<n;fileEvents.push({operation:'fread',file:h.file,bytes:take});e.ret(size?Math.floor(take/size):0);return;}
+   if(symbol==='fseek'){const mode=arg(2),base=mode===0?0:mode===1?h.position:mode===2?h.data.length:NaN,next=base+(arg(1)|0);if(!Number.isSafeInteger(next)||next<0||next>0x7fffffff){e.ret(-1);return;}h.position=next;h.eof=false;e.ret(0);return;}
+   if(symbol==='ftell'){e.ret(h.position);return;}if(symbol==='fclose'){crtFiles.delete(handle);e.ret(0);return;}e.ret(symbol==='feof'&&h.eof?1:0);return;
+  }
+
+  if(symbol==='strncpy'){const dst=arg(0),src=arg(1),n=arg(2),mem=new Uint8Array(e.memory.buffer);if(n>1048576||dst+n>mem.length||src+n>mem.length)throw new Error('strncpy bounds');let ended=false;for(let i=0;i<n;i++){const ch=ended?0:mem[src+i];if(!ch)ended=true;mem[dst+i]=ch;}e.ret(dst);return;}
+  if(symbol==='wcscmp'){const a=wide(arg(0)),b=wide(arg(1));e.ret(a===b?0:a<b?-1:1);return;}
+  if(symbol==='wcscat'){const dst=arg(0),value=wide(dst)+wide(arg(1));if(dst+(value.length+1)*2>e.memory.buffer.byteLength)throw new Error('wcscat bounds');writeWide(dst,value);e.ret(dst);return;}
+  if(symbol==='wcsncpy'){const dst=arg(0),src=arg(1),n=arg(2);if(n>1048576||dst+n*2>e.memory.buffer.byteLength)throw new Error('wcsncpy bounds');let ended=false;for(let i=0;i<n;i++){const ch=ended?0:view.getUint16(src+i*2,true);if(!ch)ended=true;view.setUint16(dst+i*2,ch,true);}e.ret(dst);return;}
+  if(symbol==='wcschr'){const str=wide(arg(0)),ch=arg(1)&65535,i=ch===0?str.length:str.indexOf(String.fromCharCode(ch));e.ret(i<0?0:arg(0)+i*2);return;}
+  if(symbol==='wcsstr'){const i=wide(arg(0)).indexOf(wide(arg(1)));e.ret(i<0?0:arg(0)+i*2);return;}
+  if(symbol==='floor'){e.ret_double(Math.floor(e.double_arg(0)));return;}
+  if(symbol==='_CIsqrt'){e.ci_sqrt();return;}
+  if(symbol==='_CIpow'){e.ci_pow();return;}
+  if(symbol==='_isnan'){e.ret(Number.isNaN(e.double_arg(0))?1:0);return;}
+  if(symbol==='_finite'){e.ret(Number.isFinite(e.double_arg(0))?1:0);return;}
+  if(symbol==='memset'){
+   const dst=arg(0),value=arg(1)&255,n=arg(2);if(dst+n>e.memory.buffer.byteLength)throw new Error('memset bounds');
+   new Uint8Array(e.memory.buffer).fill(value,dst,dst+n);e.ret(dst);return;
+  }
+  if(symbol==='memcpy'||symbol==='memmove'){
+   const dst=arg(0),src=arg(1),n=arg(2);if(dst+n>e.memory.buffer.byteLength||src+n>e.memory.buffer.byteLength)throw new Error('copy bounds');
+   new Uint8Array(e.memory.buffer).copyWithin(dst,src,src+n);e.ret(dst);return;
+  }
+  if(symbol==='srand'){rng=arg(0);e.ret(0);return;}
+  if(symbol==='rand'){rng=(Math.imul(rng,214013)+2531011)>>>0;e.ret((rng>>>16)&32767);return;}
+  if(symbol==='malloc'){
+   const n=arg(0);if(n>0x100000||heap+n>0x1f00000)throw new Error('Heap limit');
+   const ptr=heap;heap=(heap+n+15)&~15;allocations.set(ptr,n);e.ret(ptr);return;
+  }
+  if(symbol==='__dllonexit'){
+   const fn=arg(0),pbegin=arg(1),pend=arg(2);let begin=get(pbegin),end=get(pend);
+   if(!allocations.has(begin)||end<begin||end>begin+allocations.get(begin))throw new Error('Exit table bounds');
+   if(end+4>begin+allocations.get(begin)){
+    const size=allocations.get(begin)*2,used=end-begin,newBase=heap;if(heap+size>0x1f00000)throw new Error('Heap limit');
+    heap=(heap+size+15)&~15;allocations.set(newBase,size);new Uint8Array(e.memory.buffer).copyWithin(newBase,begin,end);allocations.delete(begin);
+    begin=newBase;end=newBase+used;put(pbegin,begin);
+   }
+   put(end,fn);put(pend,end+4);e.ret(fn);return;
+  }
+  if(symbol==='_initterm'){
+   const start=arg(0),end=arg(1);if(end<start||(end-start)%4||end-start>65536)throw new Error('Initializer bounds');
+   for(let p=start;p<end;p+=4){const fn=get(p);if(fn){if(!e.invoke(fn)){const err=new Error('UNTRANSLATED_INITIALIZER');err.target=fn;throw err;}current.completedInitializers.push('0x'+fn.toString(16));}}
+   e.ret(0);return;
+  }
+  throw new Error('UNIMPLEMENTED_IMPORT: '+dll+'!'+symbol);
+ }
+ const {instance}=await WebAssembly.instantiate(await read('startup.wasm'),{host:{dispatch,ticks:()=>{if(++tickReads>20000000)throw new Error('Clock calibration read limit');const ticks=Math.floor(clock.monotonicMs()*1000000);if(!Number.isSafeInteger(ticks)||ticks<lastTicks)throw new Error('Invalid virtual tick counter');lastTicks=ticks;return ticks;},entry:a=>{a>>>=0;if(a===0xee100006){windowsClientInitReturns++;return;}if(a===0xee100005){clientInitReturns++;return;}if([0x100112b0,0x1110c200,0x1110c7d0,0x11019f90,0x31162c0,0x3152940,0x313fe50,0x10265d0,0x3266d30,0x32649a0,0x3149e00,0x3265560].includes(a))initFunctionCounts[a]=(initFunctionCounts[a]||0)+1;recentEntries.push(a);if(recentEntries.length>32)recentEntries.shift();if(a===0xee100004){baseEngineInitReturns++;return;}if(a===0x3196c50)netConstructorObject=e.cpu_ecx()>>>0;if(a===0xee100003){netConstructorCompletions++;return;}if(a===0x323b4b0)meshConstructorObject=e.cpu_ecx()>>>0;if(a===0xee100002){meshConstructorCompletions++;return;}if(a===0x1028130)pendingClasses.push(e.cpu_ecx()>>>0);if(a===0xee100001){completedClasses.push(pendingClasses.pop());return;}if(allEntries.length<100000)allEntries.push(a);if(current.entries.length<100000)current.entries.push(a);if(++executionCount>20000000||(executionCount%1024===0&&performance.now()>executionDeadline))throw new Error('Execution limit');}}});
+ e=instance.exports;view=new DataView(e.memory.buffer);let token=0xf0000000;
+ for(const m of [...modules,launch,...platformModules]){new Uint8Array(e.memory.buffer).set(new Uint8Array(m.image),m.base);for(const [address,imp] of Object.entries(m.imports)){
+  if(['core.dll','engine.dll','window.dll','windrv.dll'].includes(imp.dll.toLowerCase())){
+   const target=(imp.dll.toLowerCase()==='core.dll'?exports:imp.dll.toLowerCase()==='engine.dll'?engineExports:platformModules.find(x=>x.name.toLowerCase()+'.dll'===imp.dll.toLowerCase()).exports)[imp.symbol];if(target===undefined)throw new Error('Missing Core export '+imp.symbol);put(Number(address),target);if(imp.dll.toLowerCase()==='core.dll')linkedImports++;else linkedEngineImports++;
+  }else if(imp.dll.toLowerCase()==='msvcr71.dll'&&imp.symbol==='_adjust_fdiv'){put(Number(address),0x1500100);put(0x1500100,0);}
+  else{targets.set(token,imp);put(Number(address),token);token+=8;}
+ }}
+ d3d=createDirect3D9({view,backend:options.graphicsBackend,registerMethod:(name,call)=>{const address=token;targets.set(token,{dll:'browser-d3d9',symbol:name,call});token+=8;return address;}});
+ di=createDirectInput({view,source:inputSource,registerMethod:(name,call)=>{const address=token;targets.set(token,{dll:'direct-input',symbol:name,call});token+=8;return address;}});
+ ui=createWindowSystem({view,wide,writeWide,ansi,resources:windowResources,modules:[...modules,...platformModules],registerProc:name=>{const address=token;targets.set(token,{dll:'virtual-control',symbol:name});token+=8;return address;}});
+ for(const m of modules){
+  current={module:m.name,completedInitializers:[],importCalls:[],entries:[]};e.setup(m.base,1);
+  try{current.returnValue=e.run(m.entry);current.balanced=!!e.balanced();}catch(err){current.stop={reason:err.message,target:err.target?'0x'+err.target.toString(16):null,symbol:err.symbol||null};}
+  current.uniqueExecutedFunctions=new Set(current.entries).size;current.coreFunctionsCalled=new Set(current.entries.filter(a=>a>=core.base&&a<core.base+core.size)).size;
+  current.expectedInitializers=m.name==='Core'?475:engine.initializers.length;
+  current.pass=!current.stop&&current.returnValue===1&&current.balanced&&current.completedInitializers.length===current.expectedInitializers;
+  results.push(current);if(!current.pass)break;
+ }
+ attachPlatform(platformModules.find(m=>m.name==='Window'));
+ const registered=[];let ptr=get(0x121ce34);while(ptr){if(registered.includes(ptr)||![...modules,...platformModules].some(m=>ptr>=m.base&&ptr+44<=m.base+m.size))throw new Error('Invalid registration chain');registered.push(ptr);ptr=get(ptr+20);}
+ if(registered.length!==allEntries.filter(a=>a===0x1059e90).length)throw new Error('Registration count mismatch');
+ if(results.length!==2||results.some(x=>!x.pass))throw new Error('DLL startup failed before file test');
+ current={module:'BridgeReader',entries:[],importCalls:[]};
+ const object=0x2000000,path=0x2001000,destination=0x2100000;const text='Bridge.aao';
+ for(let i=0;i<=text.length;i++)view.setUint16(path+i*2,i<text.length?text.charCodeAt(i):0,true);
+ const call=(target,...args)=>e.method(target,object,args.length,...args,...Array(4-args.length).fill(0))>>>0;
+ if(call(0x101dc10,0x4242,0,bridge.length,path)!==object)throw new Error('Reader constructor result');
+ if(call(0x101de70)!==bridge.length||call(0x101de60)!==0)throw new Error('Reader initial size/position');
+ const collected=new Uint8Array(bridge.length);let offset=0,checks=0;
+ const sizes=[1,31,2047,2048,8192,65536];
+ while(offset<bridge.length){const n=Math.min(sizes[checks%sizes.length],bridge.length-offset);call(0x101f2b0,destination,n);const got=new Uint8Array(e.memory.buffer,destination,n);
+  for(let j=0;j<n;j++)if(got[j]!==bridge[offset+j])throw new Error('Read mismatch at '+(offset+j));collected.set(got,offset);offset+=n;checks++;if(call(0x101de60)!==offset)throw new Error('Tell mismatch');}
+ const randomOffsets=[0,1,1023,1024,2047,2048,4095,8191,bridge.length-17,123456,42,bridge.length];
+ for(const pos of randomOffsets){call(0x101dd20,pos);if(call(0x101de60)!==pos)throw new Error('Seek/Tell mismatch');const n=Math.min(17,bridge.length-pos);call(0x101f2b0,destination,n);for(let j=0;j<n;j++)if(new Uint8Array(e.memory.buffer)[destination+j]!==bridge[pos+j])throw new Error('Random read mismatch');checks++;}
+ if(call(0x101de80)!==1||fileOpen)throw new Error('Reader close failed');
+ const bridgeDigest=await crypto.subtle.digest('SHA-256',collected);const readerReport={status:'PASS',bytesCompared:bridge.length,checks,randomSeeks:randomOffsets.length,hostReadCalls:readCalls,hostSeekCalls:seekCalls,sha256:Array.from(new Uint8Array(bridgeDigest),b=>b.toString(16).padStart(2,'0')).join(''),uniqueOriginalFunctions:new Set(current.entries).size,scope:'Original file-reader constructor, Serialize, Seek, Tell, TotalSize and Close execute in WASM against read-only preloaded file handle. Does not execute CreateFileReader, appInit, UObject StaticInit, package deserialization or rendering.'};
+
+ current={module:'NameSystem',entries:[],importCalls:[]};
+ const argbuf=0x2200000,app=0x2200100,cmd=0x2200200,allocObj=0x2201000,allocVt=0x2201100,logObj=0x2201200,logVt=0x2201300,fileObj=0x2201400,fileVt=0x2201500;
+ const bind=(address,symbol)=>{const token=0xef000000+targets.size*8;targets.set(token,{dll:'guest',symbol});put(address,token);};
+ put(allocObj,allocVt);['Malloc','Realloc','Free','Dump','HeapCheck','AllocInit','AllocExit'].forEach((n,i)=>bind(allocVt+i*4,n));
+ put(logObj,logVt);bind(logVt,'Log');bind(logVt+0x14,'StatusUpdatef');e.method(0x101f800,fileObj,0,0,0,0,0);
+ writeWide(app,'ArmyOps');writeWide(cmd,'ArmyOps.exe Bridge');
+ const ccall=(address,...args)=>{args.forEach((a,i)=>put(argbuf+i*4,a));return e.cdecl_call(address,args.length,argbuf)>>>0;};
+ let appInitStop,appInitReturned=false;try{ccall(0x1048400,app,cmd,allocObj,logObj,logObj,logObj,fileObj,0x1090c280,1);appInitReturned=true;}catch(err){appInitStop=err.message+(err.target!==undefined?' at 0x'+err.target.toString(16):'');}
+ if(!appInitReturned||appInitStop||!allocatorReady)throw new Error('Unexpected appInit prefix stop: '+appInitStop+' classes='+JSON.stringify({netConstructorCompletions,meshConstructorCompletions,completed:completedClasses.length,pending:pendingClasses.length})+' modules='+JSON.stringify(moduleEvents));
+ const configurationOpenHandlesAfterInit=fileHandles.size;
+ // Client flags mirror the normal non-editor launcher branch after appInit.
+ put(exports['?GIsClient@@3HA'],1);put(exports['?GIsEditor@@3HA'],0);put(exports['?GIsScriptable@@3HA'],1);put(exports['?GLazyLoad@@3HA'],0);
+ if(!get(0x1218df8))ccall(0x104b850);else if(!logs.includes('Name subsystem initialized'))throw new Error('Partial name init at '+appInitStop);
+ if(get(0x1218df8)!==1)throw new Error('Names not initialized');
+ const nameObj=0x2202000,nameText=0x2202100;
+ const nameIndex=(name,mode)=>{writeWide(nameText,name);e.method(0x104b680,nameObj,2,nameText,mode,0,0);return get(nameObj);};
+ const none=nameIndex('None',0),missing=nameIndex('Bridge_Port_Probe_Not_Present',0),before=get(0x1218e00),nameId=nameIndex('Bridge_Port_Probe',1),duplicate=nameIndex('bridge_port_probe',1),found=nameIndex('BRIDGE_PORT_PROBE',0),after=get(0x1218e00);
+ if(none!==0||missing!==0||nameId===0||nameId!==duplicate||nameId!==found||after!==before+1)throw new Error(JSON.stringify({none,missing,before,nameId,duplicate,found,after}));
+ const entry=ccall(0x100f590,nameId);if(wide(entry+12).toUpperCase()!=='BRIDGE_PORT_PROBE')throw new Error('Name entry string mismatch');
+ const mapNames=await json('bridge-names.json'),indices=[];
+ for(const name of mapNames)indices.push(nameIndex(name,1));
+ const sizeAfterImport=get(0x1218e00);
+ for(let i=0;i<mapNames.length;i++){const idx=nameIndex(mapNames[i],0);if(idx!==indices[i])throw new Error('Package name lookup mismatch');const p=ccall(0x100f590,idx);if(wide(p+12).toUpperCase()!==mapNames[i].toUpperCase())throw new Error('Package name entry mismatch');}
+ if(get(0x1218e00)!==sizeAfterImport)throw new Error('Lookup unexpectedly added names');
+ const pathChecks=[];const stringResult=0x2204000,pathText=0x2204100;
+ for(const [path,ok,leaf] of [['../Maps',1,'Maps'],['../System',1,'System'],['MissingDirectory',0,'System'],['../Textures',1,'Textures'],['../System',1,'System'],['../mApS',1,'Maps'],['../System',1,'System']]){
+  const prior=cwd;writeWide(pathText,path);const result=e.method(0x101ec50,fileObj,1,pathText,0,0,0)>>>0;
+  if(result!==ok||cwd!==gameRoot+sep+leaf||(!ok&&cwd!==prior))throw new Error('SetDefaultDirectory mismatch');
+  put(stringResult,0);put(stringResult+4,0);put(stringResult+8,0);
+  e.method(0x1020530,fileObj,1,stringResult,0,0,0);const returned=wide(get(stringResult));
+  if(returned!==cwd)throw new Error('GetDefaultDirectory mismatch '+returned+' vs '+cwd);
+  pathChecks.push({input:path,success:!!result,directory:returned});
+ }
+ const baseDirectory=wide(ccall(0x106d360));if(baseDirectory!==gameRoot+sep+'System'+sep)throw new Error('Base directory mismatch');
+ if(fileEvents.filter(x=>x.operation==='read'&&x.file==='System/Default.ini').reduce((n,x)=>n+x.bytes,0)!==defaultIni.length||configurationOpenHandlesAfterInit!==0||writeIntent?.path!=='ArmyOps.ini')throw new Error('Configuration boundary regression: '+JSON.stringify({writeIntent,handles:fileHandles.size}));
+ const savedIni=overlay.get('System/ArmyOps.ini');if(!savedIni||savedIni.length!==defaultIni.length||savedIni.some((b,i)=>b!==defaultIni[i]))throw new Error('Saved config differs from Default.ini');
+ const config=get(0x10d8a94);if(!config||get(config)!==0x10913ca8)throw new Error('Original config object missing');
+ const configChecks=[];const queryBase=0x2400000,queryArgs=queryBase+0x4000,queryOutput=queryBase+0x5000;
+ for(const [section,key,filename,expected] of [['URL','Map',null,'Entry.aao'],['URL','Protocol',null,'armyops'],['URL','Port',null,'1716'],['Engine.Engine','RenderDevice',null,'D3D9Drv.D3D9RenderDevice'],['BuildVersion','Label','Build.ini','AmericasArmy[BuildDate:2009-04-22_BuildVersion:2.8.5]'],['URL','CodexMissingKey',null,null]]){
+  writeWide(queryBase,section);writeWide(queryBase+0x400,key);if(filename)writeWide(queryBase+0x800,filename);writeWide(queryOutput,'unchanged');
+  [queryBase,queryBase+0x400,queryOutput,256,filename?queryBase+0x800:0].forEach((v,i)=>put(queryArgs+i*4,v));
+  const found=e.method_args(0x1090b8c0,config,5,queryArgs)>>>0,value=found?wide(queryOutput):null;
+  if(value!==expected||!!found!==(expected!==null))throw new Error('Config lookup mismatch '+key+': '+value);
+  configChecks.push({section,key,filename:filename||'ArmyOps.ini',found:!!found,value});
+ }
+ const objectName=ptr=>{const id=get(ptr+0x24);if(id>=get(0x1218e00))throw new Error('Invalid object name');return wide(get(get(0x1218dfc)+id*4)+12);};
+ const meshClass=[...pendingClasses,...completedClasses].find(p=>objectName(p)==='StaticMesh');if(!meshClass||get(meshClass+0x4f8)!==meshConstructorObject)throw new Error('StaticMesh constructor verification failed '+JSON.stringify({meshClass,meshConstructorCompletions,meshConstructorObject,defaultObject:meshClass?get(meshClass+0x4f8):null,names:pendingClasses.map(objectName)}));
+ const properties=[];const seenProperties=new Set();for(let p=get(meshClass+0x4c);p;p=get(p+0x3c)){if(seenProperties.has(p)||seenProperties.size>128)throw new Error('Property list invalid');seenProperties.add(p);properties.push(objectName(p));}
+ for(const name of ['UseSimpleLineCollision','UseSimpleBoxCollision','UseSimpleKarmaCollision','UseVertexColor','Materials'])if(!properties.includes(name))throw new Error('Missing StaticMesh property '+name);
+ if(pendingClasses.length||new Set(completedClasses).size!==341||meshConstructorCompletions!==1||netConstructorCompletions!==1)throw new Error('Registration completion mismatch '+JSON.stringify({pending:pendingClasses.length,completed:completedClasses.length,meshConstructorCompletions,netConstructorCompletions}));
+ if(new Set(completedClasses).size!==completedClasses.length||registered.some(p=>!completedClasses.includes(p))||!logs.includes('Object subsystem initialized'))throw new Error('Native class registry mismatch');
+ const netClass=completedClasses.find(p=>objectName(p)==='NetDriver');if(!netClass||get(netClass+0x4f8)!==netConstructorObject)throw new Error('NetDriver default object mismatch');
+ const netProperties=[];const netSeen=new Set();for(let p=get(netClass+0x4c);p;p=get(p+0x3c)){if(netSeen.has(p)||netSeen.size>128)throw new Error('NetDriver property list invalid');netSeen.add(p);netProperties.push(objectName(p));}
+ for(const name of ['ConnectionTimeout','InitialConnectTimeout','KeepAliveTime','RelevantTimeout','SpawnPrioritySeconds','ServerTravelPause','MaxClientRate','MaxInternetClientRate','NetServerMaxTickRate','LanServerMaxTickRate'])if(!netProperties.includes(name))throw new Error('Missing NetDriver property '+name);
+ const objectReport={status:'PASS',objectSubsystemInitialized:true,registryMatchesDllInitializers:true,netDriverConstructorReturns:netConstructorCompletions,netDriverProperties:netProperties,staticMeshConstructor:'PASS',staticMeshConstructorReturns:meshConstructorCompletions,staticMeshPropertyDefinitions:'PASS',staticMeshProperties:properties,classesWithRegistrationStarted:new Set([...completedClasses,...pendingClasses]).size,classesWithRegistrationCompleted:completedClasses.length,nextBoundary:'UGameEngine::Init after successful GameEngine construction',stop:appInitStop,moduleEvents,scope:'All 341 native class Register calls returned; StaticMesh and NetDriver constructors returned. Original appInit returned with verified stack/register/SEH balance. No mesh assets loaded or rendered.'};
+ const configurationReport={bytesWritten:savedIni.length,byteExactCopy:true,writeCalls:fileEvents.filter(x=>x.operation==='write').length,persistence:'session memory only',configChecks,originalFactory:'0x1090c280',nextBoundary:'UGameEngine::Init after successful GameEngine construction',status:'PASS',appInitStatus:'PASS',defaultIniBytesRead:defaultIni.length,openHandlesAfterAppInit:configurationOpenHandlesAfterInit,writeIntent,writeImplemented:true,stop:appInitStop};
+ const directoryReport={status:'PASS',baseDirectory,currentDirectory:cwd,pathChecks,pathEvents,appInitStop,namesInitializedByAppInit:logs.includes('Name subsystem initialized'),scope:'Original FFileManagerWindows constructor, inherited Init, SetDefaultDirectory, GetDefaultDirectory and appBaseDir over virtual read-only game directories. Host OS working directory unchanged. appInit continues through Default.ini read and creates ArmyOps.ini and creates the original configuration cache and completes native class registration and returns from appInit.'};
+ const nameReport={status:'PASS',bridgeNamesRegisteredAndVerified:mapNames.length,nameSlotsAfterBridge:sizeAfterImport,appInitStatus:'PASS',appInitStop,staticNamesBefore:before,namesAfter:after,addedIndex:nameId,caseInsensitiveLookup:true,missingLookupReturnsNone:true,entryText:wide(entry+12),guestAllocations:guestAllocations.size,logs,scope:'Original appInit completed through original file-manager initialization. Original appInit now invokes FName::StaticInit itself with a bounded FMalloc-compatible adapter. Original appInit and UObject initialization completed; full game engine initialization not executed.'};
+ executionCount=0;executionDeadline=performance.now()+15000;
+ let windowBootstrapReturned=false;
+ try{attachPlatform(platformModules.find(m=>m.name==='Window'));ccall(0x1101e600);if(!get(get(0x1102d268)))throw new Error('InitWindowing returned without creating subsystem');windowBootstrapReturned=true;}catch(err){throw new Error('Window bootstrap boundary: '+err.message+(err.target!==undefined?' at 0x'+err.target.toString(16):'')+' recentCalls='+JSON.stringify(recentCalls));}
+ const windowManager=get(get(0x1102d268)),windowManagerIndex=get(windowManager+4);
+ if(!windowBootstrapReturned||!windowManager||get(get(0x121ce98)+windowManagerIndex*4)!==windowManager||get(0x1104e1f8)!==0x11000000)throw new Error('Window bootstrap state invalid');
+ const rootCount=get(0x121cec0),rootArray=get(0x121cebc);if(rootCount>10000||!Array.from({length:rootCount},(_,i)=>get(rootArray+i*4)).includes(windowManager))throw new Error('WindowManager not rooted');
+ const bootstrapReport={status:'PASS',originalFunction:'0x1101e600',originalReturned:true,abiBalanced:true,windowAttachedBeforeAppInit:true,calledBeforeGameEngineConstruction:true,managerClass:objectName(get(windowManager+0x28)),managerAddress:windowManager,managerRegistered:true,managerRooted:true,hInstanceWindow:get(0x1104e1f8),registeredWindowClasses:[...ui.classes.values()].filter(c=>!c.builtin).map(c=>c.name),resourceObjects:[...ui.objects.values()],messages:Object.fromEntries(ui.messages),events:[...ui.events],scope:'Initialization and metadata only; no window creation, widgets, control procedures, drawing or input implemented.'};
+ if([...ui.objects.values()].some(x=>x.type==='dc')||!bootstrapReport.registeredWindowClasses.length||!ui.objects.has(get(0x1104e2c0)))throw new Error('Window bootstrap resources invalid');
+ // Reproduce the engine-creation calls at ArmyOps.exe 0x10906b2b..0x10906bcc.
+ // The native Windows wizard and launcher windows are not executed in this harness.
+ let engineStop,gameEngineResult,selectedEngineClass,engineBaseClass,gameClass,transientPackage;
+ try{
+  gameClass=ccall(engineExports['?StaticClass@UGameEngine@@SAPAVUClass@@XZ']);
+  engineBaseClass=ccall(engineExports['?StaticClass@UEngine@@SAPAVUClass@@XZ']);
+  const selector=0x2500000;writeWide(selector,'ini:Engine.Engine.GameEngine');
+  selectedEngineClass=ccall(0x10615a0,gameClass,0,selector,0,1,0);
+  if(!selectedEngineClass)throw new Error('GameEngine class not found');
+  transientPackage=ccall(exports['?GetTransientPackage@UObject@@SAPAVUPackage@@XZ']);
+  gameEngineResult=ccall(0x105e960,selectedEngineClass,transientPackage,0,0,0,logObj,0);
+ }catch(err){engineStop=err.message+(err.target!==undefined?' at 0x'+err.target.toString(16):'');}
+ if(engineStop||!gameEngineResult)throw new Error('Engine creation boundary: '+engineStop+' selectedClass='+selectedEngineClass+' result='+gameEngineResult+' lastCalls='+JSON.stringify(current.importCalls.slice(-15))+' files='+JSON.stringify(fileEvents.slice(-8)));
+ const engineIndex=get(gameEngineResult+4),objectsBase=get(0x121ce98),objectsCount=get(0x121ce9c);
+ if(selectedEngineClass!==gameClass||get(gameEngineResult+0x28)!==selectedEngineClass||get(gameEngineResult+0x1c)!==transientPackage||engineIndex>=objectsCount||get(objectsBase+engineIndex*4)!==gameEngineResult)throw new Error('GameEngine identity/registry mismatch');
+ if(e.method(0x100f690,selectedEngineClass,1,engineBaseClass,0,0,0)!==1)throw new Error('GameEngine is not an Engine subclass');
+ if(crtFiles.size)throw new Error('CRT file handles leaked');
+ const gameEngineReport={status:'PASS',selector:'ini:Engine.Engine.GameEngine',selectedClass:wide(get(get(0x1218dfc)+get(selectedEngineClass+0x24)*4)+12),instanceName:wide(get(get(0x1218dfc)+get(gameEngineResult+0x24)*4)+12),instanceAddress:gameEngineResult,objectIndex:engineIndex,objectRegistryMatch:true,inheritsEngine:true,outerIsTransientPackage:true,originalConstructorReturned:true,engineInitCalled:false,rendererStarted:false,openPackageReaders:[...fileHandles.values()].map(h=>h.file),crtFilesClosed:true,nextOriginalInitAddress:'0x'+get(get(gameEngineResult)+0x80).toString(16),scope:'Harness reproduces ArmyOps.exe engine-selection and construction calls at 0x10906b2b..0x10906bcc after original appInit. Windows wizard/launcher UI and UGameEngine::Init are not executed.'};
+ let engineInitStop,engineInitReturned=false;
+ try{e.method(get(get(gameEngineResult)+0x80),gameEngineResult,0,0,0,0,0);engineInitReturned=true;}catch(err){engineInitStop=err.message+(err.target!==undefined?' at 0x'+err.target.toString(16):'');}
+ const expectedBoundary=options.graphicsBackend?'UNIMPLEMENTED_D3D9_METHOD: CheckDeviceFormat':'UNIMPLEMENTED_IMPORT: d3d9.dll!Direct3DCreate9';
+ const cacheAddress=engineExports['?GCache@@3VFMemCache@@A'],cacheBuffer=get(cacheAddress+0x10024),cacheBytes=guestAllocations.get(cacheBuffer);
+ if(engineInitStop!==expectedBoundary||engineInitReturned||baseEngineInitReturns!==1||get(cacheAddress)!==1||cacheBytes!==67108864)throw new Error('Engine init boundary: '+engineInitStop+' baseReturns='+baseEngineInitReturns+' cacheBytes='+cacheBytes+' recentCalls='+JSON.stringify(recentCalls));
+ const windowsClient=get(gameEngineResult+0x40),windowsClientClass=get(windowsClient+0x28),windowsClientIndex=get(windowsClient+4);
+ if(!windowsClient||objectName(windowsClientClass)!=='WindowsClient'||get(get(0x121ce98)+windowsClientIndex*4)!==windowsClient||get(windowsClient+0x38)!==gameEngineResult)throw new Error('WindowsClient identity/registry/engine link mismatch');
+ if(windowsClientInitReturns!==1)throw new Error('WindowsClient Init did not return exactly once');
+ if(platformAttachReports.length!==3||!platformModules.every(m=>m.attached)||clientInitReturns!==1||searches.handles.size!==0)throw new Error('Platform initialization verification failed');
+ const windowsClasses=completedClasses.filter(p=>['WindowsClient','WindowsViewport'].includes(objectName(p))).map(objectName);
+ if(new Set(windowsClasses).size!==2)throw new Error('Windows classes not registered');
+ const platformReport={windowBootstrapCalled:true,scope:'Window attaches before appInit; original InitWindowing runs after appInit and before GameEngine construction/Init. Window resources and class metadata exist in a session-local adapter; no native widgets or input dispatch implemented.',status:'PARTIAL',verificationStatus:'PASS',dllAttach:platformAttachReports,windowsClasses,client:{class:objectName(windowsClientClass),instance:windowsClient,index:windowsClientIndex,objectRegistryMatch:true,engineLinkMatch:true,constructorReturned:true,baseUClientInitReturned:true,windowsClientInitEntered:true,windowsClientInitReturned:true,windowsClientInitReturnCount:windowsClientInitReturns},atomEvents,windowRequests,directorySearches:fileEvents.filter(x=>x.operation==='find').map(({pattern,matches,error})=>({pattern,matches,error})),searchHandlesClosed:true,windowCreated:false,rendererStarted:false,boundary:engineInitStop};
+
+ const engineInitReport={status:'PARTIAL',prefixVerification:'PASS',originalUGameEngineInitEntered:true,originalUGameEngineInitReturned:false,baseUEngineInitReturned:true,baseInitReturns:baseEngineInitReturns,cache:{initialized:true,bytes:cacheBytes,bufferAddress:cacheBuffer,guestHeapStart:0x4000000,guestHeapLimit:0x10000000},originalFunctionCalls:Object.fromEntries(Object.entries(initFunctionCounts).map(([a,n])=>['0x'+Number(a).toString(16),n])),boundary:engineInitStop,nextModule:'Direct3D9 interface and browser GPU backend',viewportCreated:false,renderDeviceCreated:true,rendererStarted:false,bridgeMapLoaded:false,fpsMeasured:false,cacheSearches:fileEvents.filter(x=>x.operation==='find'),playlistBytesRead:fileEvents.filter(x=>x.operation==='read'&&x.file==='System/UPlaylists.ini').reduce((n,x)=>n+x.bytes,0),warningCounts:{NotInDll:logs.filter(x=>x==='NotInDll').length},scope:'Original UGameEngine::Init loads Window and WinDrv, creates WindowsClient, executes UClient::Init and creates DirectInput8W, completes WindowsClient Init and constructs D3D9RenderDevice and stops at the recorded graphics-adapter boundary. No missing module or graphical operation is simulated as successful. Interrupted call is not resumed; each test uses a fresh instance.'};
+ gameEngineReport.engineInitCalled=true;gameEngineReport.scope='Original GameEngine construction verified before original Init attempt; see engineInitReport for partial initialization.';
+ objectReport.nextBoundary=configurationReport.nextBoundary='Implement Direct3D9 interface with a real browser graphics backend';
+ nameReport.logs=logs.slice(0,100).map(x=>x.slice(0,500));nameReport.logCount=logs.length;
+ const renderer=get(gameEngineResult+0x48),rendererClass=get(renderer+0x28),rendererIndex=get(renderer+4);
+ if(!renderer||rendererClass!==0x100e54b0||objectName(rendererClass)!=='D3D9RenderDevice'||get(get(0x121ce98)+rendererIndex*4)!==renderer||!completedClasses.includes(rendererClass)||initFunctionCounts[0x100112b0]!==1||d3dFactoryCalls!==1)throw new Error('Renderer construction or boundary verification failed');
+  const displayQueries=ui.events.filter(x=>['GetDesktopWindow','GetDC','GetDeviceCaps'].includes(x.operation));
+ const pixelQuery=displayQueries.filter(x=>x.operation==='GetDeviceCaps');
+ if(pixelQuery.length!==1||pixelQuery[0].value!==32||get(renderer+0x4748)!==32)throw new Error('Original renderer did not consume display pixel format');
+ if(options.graphicsBackend&&(!d3d.objects.has(get(renderer+0x474c))||get(renderer+0x471c)!==1||d3d.events.filter(x=>x.method==='GetAdapterIdentifier').length!==1))throw new Error('D3D interface discovery mismatch');
+ const capsEvents=d3d.events.filter(x=>x.method==='GetDeviceCaps');if(options.graphicsBackend&&(capsEvents.length!==1||capsEvents[0].result!==0||capsEvents[0].bytesWritten!==304||get(renderer+0x416c)!==1))throw new Error('GetDeviceCaps regression');
+ const rendererReport={getDeviceCapsCompleted:options.graphicsBackend?true:false,adapterDiscovery:options.graphicsBackend?{backendSource:options.graphicsBackend.source,events:d3d.events,root:get(renderer+0x474c),adapterCount:get(renderer+0x471c),gpuDeviceCreated:false}:null,display:{queries:displayQueries,rendererPixelBits:get(renderer+0x4748),source:'Session-local virtual 32-bit pixel format, not detected monitor or GPU capability'},d3dRequests,status:'PARTIAL',verificationStatus:'PASS',module:'D3D9Drv',base:0x10000000,processAttach:platformAttachReports.find(x=>x.name==='D3D9Drv'),classRegistered:true,className:objectName(rendererClass),instance:renderer,objectIndex:rendererIndex,objectRegistryMatch:true,engineRenderDeviceLinkMatch:true,constructorReturned:true,originalInitEntered:true,originalInitReturned:false,direct3DCreate9Calls:d3dFactoryCalls,gpuDeviceCreated:false,drawingStarted:false,boundary:engineInitStop,scope:'Original module attaches through the nested WASM loader with linked Core/Engine imports. Render-device object constructed by original game code; Init consumes virtual display pixel format. With an explicit graphics backend it creates the bounded IDirect3D9 interface and queries adapter identity; GetDeviceCaps returns a conservative 304-byte capability structure; CheckDeviceFormat is the next unsupported method. Without a backend it stops at Direct3DCreate9. No simulated GPU success.'};
+ const clientConfigBytes=overlay.get('System/ArmyOps.ini');
+ const clientConfigText=new TextDecoder(clientConfigBytes[0]===255&&clientConfigBytes[1]===254?'utf-16le':'windows-1252').decode(clientConfigBytes);
+ const writableHandles=[...fileHandles.values()].filter(h=>h.writable);
+ if(writableHandles.length||!clientConfigText.includes('[WinDrv.WindowsClient]')||!clientConfigText.includes('D3D9Drv.D3D9RenderDevice'))throw new Error('Client config preservation failed');
+ configurationReport.afterWindowsClientInit={bytes:clientConfigBytes.length,writeCalls:fileEvents.filter(x=>x.operation==='write').length,closedWritableHandles:true,windowsClientSectionPresent:true,renderDevicePreserved:true,persistence:'session memory only',attributesRequests:fileEvents.filter(x=>x.operation==='setAttributes')};
+ const inputReport=checkInput(e,view,di,options.onInputSession);
+ const hashes={};for(const m of [...modules,...platformModules]){const hash=await crypto.subtle.digest('SHA-256',new Uint8Array(e.memory.buffer,m.base,m.size));hashes[m.name]=Array.from(new Uint8Array(hash),v=>v.toString(16).padStart(2,'0')).join('');}
+ return {rendererReport,inputReport,status:'PARTIAL',verificationStatus:results.length===2&&results.every(r=>r.pass)?'PASS':'FAIL',engineInitReport,platformReport,bootstrapReport,platformAttachReports,appInitReport:{status:'PASS',returned:true,abiBalanced:true,cpuQueries,consoleRequests,virtualCpu:'AAWasmCPU; x87 and virtual TSC only; no MMX/SSE',virtualTicksHz:1000000000,tickReads,virtualMemoryBytes:e.memory.buffer.byteLength,clockNote:'Counter units are virtual ticks, not host CPU cycles or FPS. Fixed-clock test fixtures advance 1 ms per sample.',unsupportedPlatformServices:['Console control handler (error 120)','Process working-set query (error 120)','1 ms Windows timer period (error 97)']},gameEngineReport,packageProgress,objectReport,configurationReport,fileEvents,timerRequests,directoryReport,nameReport,readerReport,linkedCoreImports:linkedImports,linkedEngineImports,compiledFunctions:{Core:core.functions.length+(await json('core-extra/metadata.json')).functions.length+(await json('reader/metadata.json')).functions.length+(await json('names/metadata.json')).functions.length+(await json('paths/metadata.json')).functions.length,ArmyOps:launch.functions.length,Engine:engine.functions.length+(await json('engine-extra/metadata.json')).functions.length},results,registeredObjects:registered.length,criticalSections:locks.size,engineAttachCounter:get(0x367cbac),engineModuleHandle:get(0x34c9d50),securityCookie:get(0x34c1940),moduleMemorySha256:hashes,scope:'Sequential original DLL process-attach code in WASM with linked Core exports and bounded single-thread CRT adapters. Original appInit and UEngine::Init completed with bounded adapters; UGameEngine::Init completes WindowsClient initialization and constructs D3D9RenderDevice and stops at the recorded graphics-adapter boundary. No renderer, Bridge map load or FPS measurement.'};
+}

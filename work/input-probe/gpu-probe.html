@@ -1,0 +1,4 @@
+<!doctype html><html lang="pl"><meta charset="utf-8"><title>AA — test grafiki przeglądarki</title>
+<style>body{font:18px system-ui;background:#111922;color:#eef5fa;margin:40px;max-width:1000px}canvas{width:768px;max-width:100%;height:auto;border:1px solid #6d889a}pre{white-space:pre-wrap;font-size:14px}</style>
+<h1>Test grafiki przeglądarki</h1><p>Trójkąt testuje prawdziwe rysowanie i odczyt pikseli. To jeszcze nie mapa Bridge ani obraz z gry.</p><canvas width="256" height="256" aria-label="Obraz testowy renderera"></canvas><pre id="result">Testowanie…</pre>
+<script type="module">import{probeGraphics}from'./gpu-backend.mjs';try{document.querySelector('#result').textContent=JSON.stringify(probeGraphics(document.querySelector('canvas')),null,2);}catch(e){document.querySelector('#result').textContent=JSON.stringify({status:'FAIL',error:e.message});}</script></html>

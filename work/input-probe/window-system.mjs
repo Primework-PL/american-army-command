@@ -1,0 +1,89 @@
+// Session-local window-class/resource metadata. Widget creation and message dispatch
+// are intentionally NOT implemented; invoking a control procedure must stop.
+export function createWindowSystem({view,wide,writeWide,ansi,registerProc,resources,modules,arenaStart=0x2600000,arenaEnd=0x2800000}){
+ const classes=new Map(),objects=new Map(),messages=new Map(),events=[];let arena=arenaStart,nextHandle=0xd0000000,nextClass=0xc000;
+ const get=p=>view.getUint32(p,true),put=(p,v)=>view.setUint32(p,v>>>0,true);
+ const keep=s=>{const p=arena;arena+=(s.length+1)*2;if(arena>arenaEnd)throw new Error('UI string arena exhausted');writeWide(p,s);return p;};
+ const key=(name,instance)=>instance+':'+name.toLowerCase();
+ const object=(type,properties)=>{const h=nextHandle++;objects.set(h,{type,...properties});return h;};
+ const desktop=object('desktop',{scope:'virtual browser display',bitsPerPixel:32});
+ const stock=new Map(),shared=new Map();const virtualModules=new Map([['shell32.dll',{handle:0xe1000001,refs:1}],['riched32.dll',{handle:0xe1000002,refs:0}]]);
+ function install(names,group){for(const name of names){const k=key(name,0);if(classes.has(k))continue;classes.set(k,{name,atom:nextClass++,fields:[48,0,registerProc(name),0,0,0,0,0,0,0,keep(name),0],builtin:true,group});}}
+ install(['BUTTON','COMBOBOX','EDIT','LISTBOX','SCROLLBAR','STATIC'],'system');
+ const out=(value,bytes,error=0)=>({handled:true,value:value>>>0,bytes,error});
+ const moduleKey=s=>s.replaceAll('\\','/').split('/').pop().toLowerCase();
+ function resource(type,instance,id){
+  const k=type+':'+instance+':'+id;if(shared.has(k))return shared.get(k);
+  let data;
+  if(type==='cursor'&&instance===0&&id===32512)data={css:'default',id};
+  else{
+   const m=modules.find(m=>m.base===instance),entry=resources.find(r=>r.module===m?.name&&r.type===(type==='icon'?14:12)&&r.id===id);
+   if(!entry)return 0;
+   const offset=m.base+entry.rva;
+   if(offset+entry.size>view.byteLength||entry.size<6)throw new Error('Invalid PE image resource');
+   data={module:m.name,id,rva:entry.rva,size:entry.size,entries:view.getUint16(offset+4,true)};
+  }
+  const h=object(type,data);shared.set(k,h);return h;
+ }
+ function call(dll,symbol,a){
+  dll=dll.toLowerCase();
+  if(dll==='comctl32.dll'&&symbol==='#17'){
+   install(['SysTabControl32','SysListView32','tooltips_class32','SysTreeView32','msctls_trackbar32','msctls_progress32'],'common');events.push({operation:'InitCommonControls',scope:'class metadata only'});return out(0,0);
+  }
+  if(dll==='kernel32.dll'){
+   if(symbol==='GetModuleHandleW'||symbol==='GetModuleHandleA'){
+    if(!a(0))return out(0x10900000,4);
+    const name=moduleKey(symbol.endsWith('W')?wide(a(0)):ansi(a(0)));if(name==='armyops.exe'||name==='armyops')return out(0x10900000,4);
+    const m=modules.find(m=>(m.name.toLowerCase()+'.dll'===name||m.name.toLowerCase()===name)&&(['Core','Engine'].includes(m.name)||m.attached||m.attaching));
+    const virtual=virtualModules.get(name);const value=m?.base||(virtual?.refs?virtual.handle:0);return out(value,4,value?0:126);
+   }
+   if(symbol==='LoadLibraryW'||symbol==='LoadLibraryA'){
+    const name=moduleKey(symbol.endsWith('W')?wide(a(0)):ansi(a(0))),m=virtualModules.get(name);
+    if(m){m.refs++;if(name==='riched32.dll')install(['RICHEDIT'],'rich-edit');events.push({operation:'LoadLibrary',name,scope:'metadata adapter; no native system DLL executed'});return out(m.handle,4);}
+   }
+   if(symbol==='GetProcAddress'&&[...virtualModules.values()].some(m=>m.handle===a(0))){events.push({operation:'GetProcAddress',name:ansi(a(1)),available:false});return out(0,8,127);}
+  }
+  if(dll==='user32.dll'){
+   if(symbol==='GetClassInfoExW'){
+    if(get(a(2))!==48)return out(0,12,87);const name=a(1)<=0xffff?a(1):wide(a(1));
+    const c=typeof name==='number'?[...classes.values()].find(c=>c.atom===name):classes.get(key(name,a(0)))||classes.get(key(name,0));
+    if(!c)return out(0,12,1411);c.fields.forEach((v,i)=>put(a(2)+i*4,v));return out(1,12);
+   }
+   if(symbol==='RegisterClassExW'){
+    const f=Array.from({length:12},(_,i)=>get(a(0)+i*4));
+    if(f[0]!==48||!f[2]||f[3]>4096||f[4]>4096||!f[10])return out(0,4,87);
+    const name=wide(f[10]);if(!name||name.length>255)return out(0,4,87);
+    const k=key(name,f[5]);if(classes.has(k))return out(0,4,1410);
+    if(f[9]>65535)throw new Error('String menu resource not implemented');
+    if(nextClass>65535)return out(0,4,8);
+    f[10]=keep(name);const atom=nextClass++;classes.set(k,{name,atom,fields:f,builtin:false});events.push({operation:symbol,name,instance:f[5],procedure:f[2]});return out(atom,4);
+   }
+   if(symbol==='LoadIconW'||symbol==='LoadCursorW'){
+    const id=a(1)<=65535?a(1):wide(a(1)),type=symbol==='LoadIconW'?'icon':'cursor',handle=resource(type,a(0),id);
+    events.push({operation:symbol,instance:a(0),id,handle});return out(handle,8,handle?0:1814);
+   }
+   if(symbol==='GetSysColor'){if(a(0)!==15)throw new Error('Unsupported virtual system color '+a(0));return out(0xf0f0f0,4);}
+   if(symbol==='GetDesktopWindow'){events.push({operation:symbol,handle:desktop});return out(desktop,0);}
+   if(symbol==='GetDC'){if(a(0)!==0&&a(0)!==desktop)throw new Error('Window DC requires created window');const handle=object('dc',{window:a(0),bitsPerPixel:32});events.push({operation:symbol,window:a(0),handle});return out(handle,4);}
+   if(symbol==='ReleaseDC'){const d=objects.get(a(1));if(!d||d.type!=='dc'||d.window!==a(0))return out(0,8);objects.delete(a(1));return out(1,8);}
+   if(symbol==='RegisterWindowMessageW'||symbol==='RegisterWindowMessageA'){
+    const name=symbol.endsWith('W')?wide(a(0)):ansi(a(0));if(!name)return out(0,4,87);
+    if(!messages.has(name)){const id=0xc000+messages.size;if(id>65535)return out(0,4,8);messages.set(name,id);}return out(messages.get(name),4);
+   }
+  }
+  if(dll==='gdi32.dll'){
+   if(symbol==='GetDeviceCaps'){
+    const d=objects.get(a(0));if(!d||d.type!=='dc')return out(0,8,6);
+    if(a(1)!==12)throw new Error('Unsupported display capability '+a(1));
+    events.push({operation:symbol,handle:a(0),index:a(1),value:d.bitsPerPixel,scope:'virtual 32-bit pixel format; not host GPU capabilities'});return out(d.bitsPerPixel,8);
+   }
+   if(symbol==='CreateSolidBrush')return out(object('brush',{colorRef:a(0)}),4);
+   if(symbol==='GetStockObject'){
+    if(a(0)!==17)throw new Error('Unsupported stock object '+a(0));
+    if(!stock.has(17))stock.set(17,object('font',{css:'13px system-ui',stockId:17}));return out(stock.get(17),4);
+   }
+  }
+  return {handled:false};
+ }
+ return {call,classes,objects,messages,events};
+}

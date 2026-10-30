@@ -1,2 +1,27 @@
-# american-army-command
-America’s Army 2.8.5 browser-runtime research, graphics adapters, tests and shared server-discovery architecture.
+# American Army Command
+
+Research prototype for running original America’s Army 2.8.5 in a browser, with a future shared server directory and optional desktop launcher.
+
+**Status on 2026-10-30: engine initialization research. Bridge is not rendered, multiplayer is not connected, and 120 FPS has not been measured.** A passing test means the explicitly bounded initialization stage passed, not that the game is playable.
+
+## What is verified
+
+- Original Core/Engine initialization and registration of 341 native classes in a local x86-to-WebAssembly experiment.
+- Original renderer object construction and entry into its initialization routine.
+- Conservative 304-byte Direct3D9 GetDeviceCaps result consumed by original renderer code. Next unsupported call: CheckDeviceFormat.
+- Separate browser WebGL2 drawing diagnostics and a restricted diagnostic D3D device. The original game does not yet create that device or draw a map.
+- Input and Windows API adapters with bounded behavior and explicit failures for unsupported operations.
+
+## Run independent tests
+
+Install Node.js with support for ES modules, then run `npm test`. No npm dependencies or game files are required for these six adapter test suites.
+
+For independent graphics diagnostics, serve `work/input-probe` with a local HTTP server and open `gpu-probe.html` or `gpu-capabilities.html`. Other pages and `test.mjs` require local game data and generated WASM that are deliberately excluded.
+
+## Repository scope
+
+This is the first source snapshot, **not yet a self-contained, reproducible game build**. The archived build scripts depend on the existing staged experiment directories, original game binaries, Python pefile/Capstone, the upstream lifter and a WASI SDK. Some paths are machine-specific. They are preserved for audit and migration, not presented as a one-command build.
+
+Original game assets, binaries and generated code derived from game binaries are not included. Do not upload them to this repository. Browser delivery and authorization to distribute game assets must be handled separately.
+
+See [roadmap](docs/ROADMAP.md), [architecture](docs/ARCHITECTURE.md), [provenance](docs/PROVENANCE.md) and the [browser evidence](evidence/getdevicecaps-browser.json).
