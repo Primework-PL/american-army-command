@@ -1,0 +1,15 @@
+{
+  "scope": "Original UI translation coverage, not UI display verification",
+  "modules": {
+    "agp_interface": {
+      "functions": 1062,
+      "constructors": 76,
+      "allConstructorsCovered": true
+    },
+    "xinterface": {
+      "functions": 1525,
+      "constructors": 136,
+      "allConstructorsCovered": true
+    }
+  }
+}

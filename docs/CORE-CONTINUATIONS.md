@@ -74,3 +74,8 @@ Module generation preserves identical C and declaration/dispatch include files i
 ## Expanded startup diagnostic budget
 
 Replaced an array allocation and linear function-address search on every traced native entry with one shared Set. After adding vehicle resources, the old 45-second guard still stopped an actively progressing startup at 581,728,256 entries. The last five samples increased file reads from 209,675 to 215,020 and live memory from 280,271,021 to 298,296,501 bytes, with new Armory texture reads. The bounded diagnostic budget is now 60 seconds and 900 million entries; see evidence/expanded-startup-budget.json. A subsequent run advanced to requesting A_AA2_Packbot.ukx. These figures describe instrumentation and loading work, not frame rate or finished gameplay.
+
+
+## Original UI constructor expansion
+
+AGP_Interface now includes all exported executable methods, reaching 1,062 functions and covering all 76 exported constructors. XInterface can selectively include original exported constructors through includeConstructors; all 136 constructors are covered, with 1,525 functions at this checkpoint. The observed XInterface constructor UGUITabControl (0x11e1d590) is included. The rebuild completed successfully. Translation coverage does not prove that the UI is displayed or that Bridge gameplay is running.

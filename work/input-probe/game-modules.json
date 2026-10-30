@@ -62,7 +62,8 @@
     "name": "XInterface",
     "base": 299892736,
     "initializersStart": 471040,
-    "initializersEnd": 472340
+    "initializersEnd": 472340,
+    "includeConstructors": true
   },
   {
     "name": "Fire",
@@ -102,7 +103,8 @@
     "name": "AGP_Interface",
     "base": 305135616,
     "initializersStart": 221184,
-    "initializersEnd": 222052
+    "initializersEnd": 222052,
+    "includeExports": true
   },
   {
     "name": "AGP_Script",

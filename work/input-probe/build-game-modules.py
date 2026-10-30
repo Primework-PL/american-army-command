@@ -36,7 +36,7 @@ for spec in json.loads((parent/'game-modules.json').read_text()):
   exports['#'+str(x.ordinal)]=base+x.address
   if x.name:exports[x.name.decode()]=base+x.address
  (out/'exports.json').write_text(json.dumps(exports,indent=2))
- l=lift.Lifter(str(relocated));iat={int(x,16) for x in imports};trampolines=[base+n for sec in p.sections if sec.Characteristics&0x20000000 for n in range(sec.VirtualAddress,sec.VirtualAddress+sec.Misc_VirtualSize-6) if data[n:n+2]==b'\xff\x25' and struct.unpack_from('<I',data,n+2)[0] in iat];pending=[entry]+initializers+trampolines+[address for address in exports.values() if spec.get('includeExports',False) and l.in_text(address)]+json.loads((out/'seeds.json').read_text() if (out/'seeds.json').exists() else '[]');bodies={}
+ l=lift.Lifter(str(relocated));iat={int(x,16) for x in imports};trampolines=[base+n for sec in p.sections if sec.Characteristics&0x20000000 for n in range(sec.VirtualAddress,sec.VirtualAddress+sec.Misc_VirtualSize-6) if data[n:n+2]==b'\xff\x25' and struct.unpack_from('<I',data,n+2)[0] in iat];pending=[entry]+initializers+trampolines+[address for symbol,address in exports.items() if (spec.get('includeExports',False) or (spec.get('includeConstructors',False) and symbol.startswith('??0'))) and l.in_text(address)]+json.loads((out/'seeds.json').read_text() if (out/'seeds.json').exists() else '[]');bodies={}
  while pending:
   a=pending.pop(0)
   if a in bodies:continue
