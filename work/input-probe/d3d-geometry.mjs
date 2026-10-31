@@ -101,16 +101,18 @@ void main(){
   const fs=`#version 300 es
 precision highp float;in vec4 vDiffuse;in vec4 vSpecular;in vec2 vTexcoord0;in vec2 vTexcoord1;in vec2 vTexcoord2;in vec2 vTexcoord3;in vec3 vCameraPosition;in vec3 vCameraNormal;
 uniform sampler2D uTexture0;uniform sampler2D uTexture1;uniform sampler2D uTexture2;uniform sampler2D uTexture3;uniform mat4 uTextureMatrix0;uniform mat4 uTextureMatrix1;uniform mat4 uTextureMatrix2;uniform mat4 uTextureMatrix3;
-uniform vec4 uFactor;uniform int uAlphaFunc;uniform float uAlphaRef;out vec4 oColor;
+uniform vec4 uFactor;uniform int uAlphaFunc;uniform float uAlphaRef;uniform int uFogMode;uniform vec4 uFogColor;uniform vec3 uFogParams;out vec4 oColor;
 void main(){vec4 cur=vDiffuse;
 ${combinerSource(stages,problems)}
  if(uAlphaFunc==1)discard;if(uAlphaFunc==2&&!(cur.a<uAlphaRef))discard;if(uAlphaFunc==3&&!(cur.a==uAlphaRef))discard;if(uAlphaFunc==4&&!(cur.a<=uAlphaRef))discard;
  if(uAlphaFunc==5&&!(cur.a>uAlphaRef))discard;if(uAlphaFunc==6&&!(cur.a!=uAlphaRef))discard;if(uAlphaFunc==7&&!(cur.a>=uAlphaRef))discard;
+ // D3DRS_FOGENABLE with linear (3), exp (1) or exp2 (2) mode on camera-space depth; fog colour replaces the RGB, alpha is kept.
+ if(uFogMode!=0){float depth=length(vCameraPosition);float f=uFogMode==3?clamp((uFogParams.y-depth)/max(uFogParams.y-uFogParams.x,1e-6),0.0,1.0):uFogMode==1?exp(-uFogParams.z*depth):exp(-uFogParams.z*uFogParams.z*depth*depth);cur=vec4(mix(uFogColor.rgb,cur.rgb,clamp(f,0.0,1.0)),cur.a);}
  oColor=cur;}`;
   if(problems.length)return null;
   const p=gl.createProgram();const v=compile(gl.VERTEX_SHADER,vs),f=compile(gl.FRAGMENT_SHADER,fs);gl.attachShader(p,v);gl.attachShader(p,f);gl.linkProgram(p);gl.deleteShader(v);gl.deleteShader(f);
   if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error('Program link failed: '+gl.getProgramInfoLog(p));
-  const entry={program:p,uniforms:Object.fromEntries(['uLighting','uGlobalAmbient','uMaterialDiffuse','uMaterialAmbient','uMaterialEmissive','uDiffuseSource','uAmbientSource','uLightCount','uLightType','uLightDiffuse','uLightAmbient','uLightPosition','uLightDirection','uLightAttenuation','uMatrix','uModelView','uTargetSize','uFactor','uAlphaFunc','uAlphaRef','uTexture0','uTexture1','uTexture2','uTexture3','uTextureMatrix0','uTextureMatrix1','uTextureMatrix2','uTextureMatrix3'].map(n=>[n,gl.getUniformLocation(p,n)]))};
+  const entry={program:p,uniforms:Object.fromEntries(['uFogMode','uFogColor','uFogParams','uLighting','uGlobalAmbient','uMaterialDiffuse','uMaterialAmbient','uMaterialEmissive','uDiffuseSource','uAmbientSource','uLightCount','uLightType','uLightDiffuse','uLightAmbient','uLightPosition','uLightDirection','uLightAttenuation','uMatrix','uModelView','uTargetSize','uFactor','uAlphaFunc','uAlphaRef','uTexture0','uTexture1','uTexture2','uTexture3','uTextureMatrix0','uTextureMatrix1','uTextureMatrix2','uTextureMatrix3'].map(n=>[n,gl.getUniformLocation(p,n)]))};
   programs.set(key,entry);return entry;
  }
  function buffer(kind,resource,heap){
@@ -165,7 +167,7 @@ ${combinerSource(stages,problems)}
   const prim=PRIMITIVES[payload.type];if(!prim)problems.push('primitive type '+payload.type);
   const rs=payload.renderStates;const alphaFunc=rs[15]?(rs[25]??8):8;
   const key=JSON.stringify([layout.attributes.map(a=>a.name),stages.map(s=>[s.colorOp,s.colorArg0,s.colorArg1,s.colorArg2,s.alphaOp,s.alphaArg0,s.alphaArg1,s.alphaArg2,s.coordIndex,s.transform,s.bound]),positionT]);
-  if(rs[28])record.fog='fog ignored';
+
   if(rs[60]!==undefined&&rs[60]!==0xffffffff)record.factor=rs[60]>>>0;
   const entry=problems.length?null:program(key,layout.attributes,stages.length,stages,positionT,alphaFunc,problems);
   if(problems.length){record.skipped=true;events.push(record);return record;}
@@ -183,7 +185,11 @@ ${combinerSource(stages,problems)}
   bindAttributes(0);record.streams=[...new Set(layout.attributes.map(a=>a.stream))].length;
   const t=payload.transforms;const modelView=multiply(t.world||IDENTITY,t.view||IDENTITY),combined=multiply(modelView,t.projection||IDENTITY);
   gl.uniformMatrix4fv(entry.uniforms.uMatrix,false,combined);gl.uniformMatrix4fv(entry.uniforms.uModelView,false,modelView);
-  applyLighting(entry,payload,rs,t.view||IDENTITY,layout.attributes.some(a=>a.name==='diffuse'),record);gl.uniform2f(entry.uniforms.uTargetSize,width,height);
+  applyLighting(entry,payload,rs,t.view||IDENTITY,layout.attributes.some(a=>a.name==='diffuse'),record);
+  // Fog: table mode (35) wins over vertex mode (140); start/end/density arrive as raw float bits in the render-state values.
+  const bits=v=>{const b=new DataView(new ArrayBuffer(4));b.setUint32(0,v>>>0,true);return b.getFloat32(0,true);};
+  const fogMode=rs[28]?((rs[35]??0)||(rs[140]??0)):0;gl.uniform1i(entry.uniforms.uFogMode,fogMode);
+  if(fogMode){gl.uniform4fv(entry.uniforms.uFogColor,argb(rs[34]??0));gl.uniform3f(entry.uniforms.uFogParams,bits(rs[36]??0),bits(rs[37]??0x3f800000),bits(rs[38]??0x3f800000));record.fog={mode:fogMode,start:bits(rs[36]??0),end:bits(rs[37]??0x3f800000)};}gl.uniform2f(entry.uniforms.uTargetSize,width,height);
   const factor=(rs[60]??0xffffffff)>>>0;gl.uniform4f(entry.uniforms.uFactor,((factor>>16)&255)/255,((factor>>8)&255)/255,(factor&255)/255,(factor>>>24)/255);
   gl.uniform1i(entry.uniforms.uAlphaFunc,alphaFunc);gl.uniform1f(entry.uniforms.uAlphaRef,((rs[24]??0)&255)/255);
   for(let s=0;s<4;s++){const tex=payload.textures[s];gl.activeTexture(gl.TEXTURE0+s);if(tex){if(!texture(tex.resource,tex.sampler,payload.heap,problems)){record.skipped=true;events.push(record);return record;}}else gl.bindTexture(gl.TEXTURE_2D,null);
