@@ -18,7 +18,7 @@ export function checkInput(e,view,di,onSession){
   formats[kind]=fmt;put(fmt,23);equal(kind+' rejects bad format',call(p,11,fmt),HR.INVALID);put(fmt,24);
   equal(kind+' format',call(p,11,fmt),0);
   di.source.surfaces.add(0x70000001);
-  equal(kind+' exclusive unsupported',call(p,13,0x70000001,5),HR.NOTIMPL);
+  equal(kind+' exclusive foreground',call(p,13,0x70000001,5),0);equal(kind+' background unsupported',call(p,13,0x70000001,9),HR.NOTIMPL);equal(kind+' unknown surface',call(p,13,0x70000009,6),HR.INVALID);
   equal(kind+' foreground shared',call(p,13,0x70000001,6),0);
   di.source.focus(true);equal(kind+' acquired',call(p,7),0);equal(kind+' already acquired',call(p,7),1);
   equal(kind+' acquired format protected',call(p,11,fmt),HR.ACQUIRED);

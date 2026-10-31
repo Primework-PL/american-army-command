@@ -4,7 +4,8 @@ const view=new DataView(new ArrayBuffer(65536)),objects=new Map(),events=[],call
 let tick=1000;
 const procs=new Map();
 const invokeProc=(proc,hwnd,message,wparam,lparam)=>{calls.push([hwnd,message,wparam,lparam]);return procs.get(proc)?.(hwnd,message,wparam,lparam)??0;};
-const session=createWindowSession({view,objects,events,invokeProc,display:{width:1280,height:720},now:()=>tick++,threadId:0x77,processId:5});
+const lifecycle=[];
+const session=createWindowSession({view,objects,events,invokeProc,display:{width:1280,height:720},now:()=>tick++,threadId:0x77,processId:5,onWindow:(h,state)=>lifecycle.push([h,state])});
 const call=(dll,symbol,...args)=>session.call(dll.toLowerCase(),symbol,i=>(args[i]??0)>>>0);
 const insets={left:4,right:4,top:27,bottom:4};
 const makeWindow=(h,proc,extra={})=>{objects.set(h,{type:'window',procedure:proc,x:10,y:20,width:1032,height:799,insets,clientRect:[0,0,1024,768],focused:false,visible:false,invalid:false,enabled:true,extra:new Uint8Array(0),...extra});return h;};
@@ -23,6 +24,7 @@ assert.equal(call('USER32.dll','SetActiveWindow',A).value,0);assert.deepEqual(me
 assert.equal(call('USER32.dll','GetForegroundWindow').value,A);assert.equal(call('USER32.dll','GetForegroundWindow').bytes,0);
 assert.equal(call('USER32.dll','SetForegroundWindow',B).value,1);assert.equal(call('USER32.dll','GetActiveWindow').value,B);assert.deepEqual(messagesFor(A).slice(3),[0x86,6,8]);
 assert.equal(call('USER32.dll','SetActiveWindow',0xd0000099).error,1400);
+assert.deepEqual(lifecycle.slice(0,3),[[A,'focused'],[A,'unfocused'],[B,'focused']]);session.created(A);assert.deepEqual(lifecycle.at(-1),[A,'created']);
 console.log('PASS focus/activation: previous handles, kill/set focus order, activation messages and invalid handles');
 
 // Show, size, move, paint
@@ -84,6 +86,8 @@ assert.equal(call('USER32.dll','IsIconic',A).value,0);assert.equal(call('USER32.
 assert.equal(call('USER32.dll','IsWindowEnabled',A).value,1);assert.equal(call('USER32.dll','EnableWindow',A,0).value,0);assert.equal(call('USER32.dll','IsWindowEnabled',A).value,0);assert.equal(call('USER32.dll','EnableWindow',A,1).value,1);
 assert.equal(call('USER32.dll','GetParent',A).value,0);assert.equal(call('USER32.dll','GetWindow',A,4).value,0);assert.throws(()=>call('USER32.dll','GetWindow',A,0),/Unsupported GetWindow relationship/);
 assert.equal(call('USER32.dll','GetWindowThreadProcessId',A,4096).value,0x77);assert.equal(view.getUint32(4096,true),5);assert.equal(call('USER32.dll','GetWindowThreadProcessId',A,0).value,0x77);
+assert.equal(call('USER32.dll','GetMenu',A).value,0);assert.equal(call('USER32.dll','SetMenu',A,0).value,1);assert.equal(call('USER32.dll','SetMenu',0xd0000099,0).error,1400);assert.throws(()=>call('USER32.dll','SetMenu',A,0xd0000050),/Menu bars unsupported/);
+{const w=objects.get(A);session.restyle(A,0x80000000,0);assert.deepEqual(w.insets,{left:0,right:0,top:0,bottom:0});assert.deepEqual(w.clientRect,[0,0,1032,799]);assert.equal(w.style,0x80000000);assert.equal(events.at(-1).operation,'restyle');session.restyle(A,0x10cf0000,0);assert.deepEqual(w.insets,{left:4,right:4,top:27,bottom:4});assert.deepEqual(w.clientRect,[0,0,1024,768]);assert.throws(()=>session.restyle(0xd0000099,0,0),/Restyle requires a window/);}
 console.log('PASS state queries: iconic/zoomed, enable toggling, parent/owner and thread identity');
 
 // Message queue
@@ -105,8 +109,8 @@ console.log('PASS message queue: empty peek, filters, remove/no-remove, message 
 assert.equal(call('USER32.dll','PostMessageW',A,0x403,0,0).value,1);call('USER32.dll','SetCapture',A);call('USER32.dll','SetFocus',A);call('USER32.dll','SetActiveWindow',A);
 calls.length=0;assert.equal(call('USER32.dll','DestroyWindow',A).value,1);assert.equal(objects.has(A),false);assert.equal(session.queue.length,0);assert.equal(session.state().active,0);assert.equal(session.state().capture,0);
 assert.deepEqual(messagesFor(A).slice(-2),[2,0x82]);assert.ok(messagesFor(A).includes(0x18));assert.ok(messagesFor(A).includes(8));
-assert.equal(call('USER32.dll','DestroyWindow',A).error,1400);
+assert.equal(call('USER32.dll','DestroyWindow',A).error,1400);assert.deepEqual(lifecycle.at(-1),[A,'destroyed']);
 assert.throws(()=>call('USER32.dll','MessageBoxW',0,0,0,0),/message box/);
 assert.equal(call('USER32.dll','UnknownSymbol').handled,false);assert.equal(call('gdi32.dll','SetFocus').handled,false);
-assert.equal(session.defaultMessage(objects.get(B),0x86,0,0),1);assert.equal(session.defaultMessage(objects.get(B),0x14,0,0),1);assert.equal(session.defaultMessage(objects.get(B),5,0,0),0);assert.equal(session.defaultMessage(objects.get(B),0x999,0,0),undefined);
+assert.equal(session.defaultMessage(objects.get(B),0x86,0,0),1);assert.equal(session.defaultMessage(objects.get(B),0x14,0,0),1);assert.equal(session.defaultMessage(objects.get(B),5,0,0),0);assert.equal(session.defaultMessage(objects.get(B),0x999,0,0),undefined);assert.equal(session.defaultMessage(objects.get(B),0x0b,0,0),0);assert.equal(session.defaultMessage(objects.get(B),0x281,1,0),0);
 console.log('PASS destroy/defaults: lifecycle messages, queue purge, state reset, explicit message-box boundary and default message results');

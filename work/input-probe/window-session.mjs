@@ -1,7 +1,8 @@
 // Session-local window activation, geometry, cursor and message-queue adapter for guest top-level windows.
 // Values describe a virtual display; nothing here measures or drives the host desktop.
 export const messageNames=Object.freeze({3:'WM_MOVE',5:'WM_SIZE',6:'WM_ACTIVATE',7:'WM_SETFOCUS',8:'WM_KILLFOCUS',0x0f:'WM_PAINT',0x14:'WM_ERASEBKGND',0x18:'WM_SHOWWINDOW',0x1c:'WM_ACTIVATEAPP',0x46:'WM_WINDOWPOSCHANGING',0x47:'WM_WINDOWPOSCHANGED',0x85:'WM_NCPAINT',0x86:'WM_NCACTIVATE'});
-export function createWindowSession({view,objects,events,invokeProc,display={width:1920,height:1080},now=()=>0,threadId=0x1000,processId=0x800}){
+import {windowInsets} from './window-geometry.mjs';
+export function createWindowSession({view,objects,events,invokeProc,display={width:1920,height:1080},now=()=>0,threadId=0x1000,processId=0x800,onWindow=()=>{}}){
  const get=p=>view.getUint32(p,true),put=(p,v)=>view.setUint32(p,v>>>0,true),putInt=(p,v)=>view.setInt32(p,v|0,true),getInt=p=>view.getInt32(p,true);
  const out=(value,bytes,error=0)=>({handled:true,value:value>>>0,bytes,error});
  const queue=[];let active=0,capture=0,cursorShown=0,cursor=0,clip=null,position={x:display.width>>1,y:display.height>>1},nextPaint=0xdc000000;
@@ -16,8 +17,8 @@ export function createWindowSession({view,objects,events,invokeProc,display={wid
   const previous=[...objects].find(([,o])=>o.type==='window'&&o.focused)?.[0]||0;
   if(h&&!window(h))return {previous:0,error:1400};
   if(previous===h)return {previous};
-  if(previous&&window(previous)){objects.get(previous).focused=false;send(previous,8,h,0);}
-  if(h){objects.get(h).focused=true;send(h,7,previous,0);}
+  if(previous&&window(previous)){objects.get(previous).focused=false;onWindow(previous,'unfocused');send(previous,8,h,0);}
+  if(h){objects.get(h).focused=true;onWindow(h,'focused');send(h,7,previous,0);}
   return {previous};
  }
  function activate(h){
@@ -32,6 +33,11 @@ export function createWindowSession({view,objects,events,invokeProc,display={wid
   w.visible=visible;send(h,0x18,visible?1:0,0);
   if(visible){w.invalid=true;if(activateWindow)activate(h);sizeMessage(h,w);moveMessage(h,w);}
   else if(active===h)activate(0);
+ }
+ function restyle(h,w,style,exStyle){
+  w.style=style>>>0;w.exStyle=exStyle>>>0;w.insets=windowInsets(w.style,!!w.menu);const c=clientSize(w);
+  if(c.width<0||c.height<0)throw Error('Window decorations exceed window size');
+  w.clientRect=[0,0,c.width,c.height];w.invalid=true;events.push({operation:'restyle',handle:h,style:w.style,exStyle:w.exStyle,client:[c.width,c.height]});
  }
  function reposition(h,w,x,y,width,height){
   const moved=x!==w.x||y!==w.y,resized=width!==w.width||height!==w.height;
@@ -65,6 +71,8 @@ export function createWindowSession({view,objects,events,invokeProc,display={wid
     return out((dx&0xffff)|((dy&0xffff)<<16),16);
    }
    if(symbol==='AttachThreadInput'){if(a(0)===a(1))return out(0,12,87);events.push({operation:symbol,attach:a(0),to:a(1),attached:!!a(2),scope:'single virtual input queue; no thread separation'});return out(1,12);}
+   if(symbol==='SetMenu'){const h=a(0),w=window(h);if(!w)return out(0,8,1400);if(a(1))throw Error('Menu bars unsupported on guest windows');const had=!!w.menu;w.menu=0;if(had)restyle(h,w,w.style,w.exStyle);return out(1,8);}
+   if(symbol==='GetMenu'){const w=window(a(0));return out(w?w.menu||0:0,4,w?0:1400);}
    if(symbol==='SetWindowPos'){const h=a(0),w=window(h);if(!w)return out(0,28,1400);const flags=a(6);if(flags&~0x3f7)throw Error('Unsupported SetWindowPos flags 0x'+flags.toString(16));const x=flags&2?w.x:a(2)|0,y=flags&2?w.y:a(3)|0,width=flags&1?w.width:a(4)|0,height=flags&1?w.height:a(5)|0;if(!reposition(h,w,x,y,width,height))return out(0,28,87);if(flags&0x40)show(h,w,true);if(flags&0x80)show(h,w,false);if(flags&0x20)w.invalid=true;return out(1,28);}
    if(symbol==='MoveWindow'){const h=a(0),w=window(h);if(!w)return out(0,24,1400);if(!reposition(h,w,a(1)|0,a(2)|0,a(3)|0,a(4)|0))return out(0,24,87);if(a(5))w.invalid=true;return out(1,24);}
    if(symbol==='GetSystemMetrics'){const i=a(0)|0,values={0:display.width,1:display.height,4:23,5:1,6:1,7:3,8:3,15:19,16:display.width,17:display.height-23,19:1,32:4,33:4,43:3,76:0,77:0,78:display.width,79:display.height,80:1};if(!(i in values))throw Error('Unsupported system metric '+i);return out(values[i],4);}
@@ -92,17 +100,17 @@ export function createWindowSession({view,objects,events,invokeProc,display={wid
    if(symbol==='TranslateMessage'){const p=a(0);if(!p||p+28>view.byteLength)return out(0,4,87);const message=get(p+4);if([0x100,0x101,0x104,0x105].includes(message))throw Error('Keyboard message translation unsupported');return out(0,4);}
    if(symbol==='DispatchMessageW'||symbol==='DispatchMessageA'){const p=a(0);if(!p||p+28>view.byteLength)return out(0,4,87);const h=get(p);if(!window(h))return out(0,4,1400);return out(send(h,get(p+4),get(p+8),get(p+12)),4);}
    if(symbol==='GetMessageTime')return out(now()>>>0,0);
-   if(symbol==='DestroyWindow'){const h=a(0),w=window(h);if(!w)return out(0,4,1400);if(w.visible)show(h,w,false);if(active===h)activate(0);if(w.focused)focus(0);if(capture===h)capture=0;send(h,2,0,0);send(h,0x82,0,0);objects.delete(h);for(let i=queue.length-1;i>=0;i--)if(queue[i].handle===h)queue.splice(i,1);events.push({operation:symbol,handle:h});return out(1,4);}
+   if(symbol==='DestroyWindow'){const h=a(0),w=window(h);if(!w)return out(0,4,1400);if(w.visible)show(h,w,false);if(active===h)activate(0);if(w.focused)focus(0);if(capture===h)capture=0;send(h,2,0,0);send(h,0x82,0,0);objects.delete(h);onWindow(h,'destroyed');for(let i=queue.length-1;i>=0;i--)if(queue[i].handle===h)queue.splice(i,1);events.push({operation:symbol,handle:h});return out(1,4);}
    if(symbol==='MessageBoxW'||symbol==='MessageBoxA')throw Error('Guest requested a message box; original error path reached');
   }
   return {handled:false};
  }
  function defaultMessage(w,message,wparam,lparam){
-  if([3,5,6,7,8,0x18,0x1c,0x46,0x47,0x85,0x20,0x24,0x112].includes(message))return 0;
+  if([3,5,6,7,8,0x0b,0x18,0x1a,0x1c,0x2b,0x46,0x47,0x7f,0x85,0x20,0x24,0x112,0x210,0x281,0x282,0x31f].includes(message))return 0;
   if(message===0x86)return 1;
   if(message===0x14)return 1;
   if(message===0x0f){w.invalid=false;return 0;}
   return undefined;
  }
- return {call,defaultMessage,queue,show:(h,visible)=>{const w=window(h);if(!w)throw Error('Show requires a window');show(h,w,visible);},state:()=>({active,capture,cursorShown,cursor,clip,position})};
+ return {call,defaultMessage,queue,created:h=>onWindow(h,'created'),restyle:(h,style,exStyle)=>{const w=window(h);if(!w)throw Error('Restyle requires a window');restyle(h,w,style,exStyle);},show:(h,visible)=>{const w=window(h);if(!w)throw Error('Show requires a window');show(h,w,visible);},state:()=>({active,capture,cursorShown,cursor,clip,position})};
 }

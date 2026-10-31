@@ -1,6 +1,6 @@
-import {readFile,writeFile} from 'node:fs/promises';import {testEngine} from './test-core.mjs';
+import {readFile,writeFile} from 'node:fs/promises';import {testEngine} from './test-core.mjs';import {createFixtureDevice} from './d3d-fixture.mjs';
 const read=async n=>{const b=await readFile(new URL(n,import.meta.url));return b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength)};
-const graphicsBackend={source:'Node control-flow fixture; no live GPU',available:()=>true};
+const graphicsBackend={source:'Node control-flow fixture; no live GPU',available:()=>true,createDevice:parameters=>createFixtureDevice(parameters)};
 const executionBudgetNow=()=>{const t=process.cpuUsage();return (t.user+t.system)/1000};
 const diagnosticOptions={graphicsBackend,executionBudgetNow,executionBudgetClock:'Node process CPU time; excludes host suspension'};
 let fixedTick=123456.789,wrapTick=4294967301;

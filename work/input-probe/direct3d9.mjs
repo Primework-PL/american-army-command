@@ -1,9 +1,16 @@
 import {writeDeviceCaps,CAPS_PROFILE} from './d3d-caps.mjs';
+import {createDeviceInterface} from './d3d-device.mjs';
 // Interface discovery only. No IDirect3DDevice9 or drawing success is provided.
-export function createDirect3D9({view,registerMethod,backend,arenaStart=0x2a00000}){
- const objects=new Map(),events=[];let cursor=arenaStart;
+export function createDirect3D9({view,registerMethod,backend,arenaStart=0x2a00000,arenaSize=65536,resourceArena={start:0x2c00000,end:0x3000000},display={width:1920,height:1080,refreshRate:60}}){
+ const objects=new Map(),events=[],devices=new Map();let cursor=arenaStart,resourceCursor=resourceArena.start;
+ const allocate=n=>{const p=(resourceCursor+15)&~15;if(p+n>resourceArena.end)throw new Error('D3D resource arena exhausted');resourceCursor=p+n;new Uint8Array(view.buffer,p,n).fill(0);return p;};
+ // Virtual display modes offered to the original SetRes. X8R8G8B8 (22) only; the current mode is the virtual display itself.
+ const DISPLAY_FORMAT=22,NOTAVAILABLE=0x8876086a,INVALIDCALL=0x8876086c;
+ const modes=[[640,480],[800,600],[1024,768],[1280,720],[1280,800],[1280,960],[1280,1024],[1440,900],[1600,900],[1600,1200],[1680,1050],[1920,1080]].filter(([w,h])=>w<=display.width&&h<=display.height).map(([w,h])=>({width:w,height:h,refreshRate:display.refreshRate,format:DISPLAY_FORMAT}));
+ const writeMode=(p,m)=>{if(!valid(p,16))return false;[m.width,m.height,m.refreshRate,m.format].forEach((v,i)=>put(p+i*4,v));return true;};
+ const backBufferFormats=[DISPLAY_FORMAT,21],depthFormats=[80,75,77,71];
  const put=(p,v)=>view.setUint32(p,v>>>0,true),valid=(p,n)=>Number.isInteger(p)&&p>0&&p+n<=view.byteLength;
- const alloc=n=>{const p=cursor;cursor+=n;if(cursor>arenaStart+4096)throw new Error('D3D interface arena exhausted');new Uint8Array(view.buffer,p,n).fill(0);return p;};
+ const alloc=n=>{const p=cursor;cursor+=n;if(cursor>arenaStart+arenaSize)throw new Error('D3D interface arena exhausted');new Uint8Array(view.buffer,p,n).fill(0);return p;};
  const counts=[3,1,1,2,1,4,3,5,3,6,7,7,6,5,4,2,7];
  const names=['QueryInterface','AddRef','Release','RegisterSoftwareDevice','GetAdapterCount','GetAdapterIdentifier','GetAdapterModeCount','EnumAdapterModes','GetAdapterDisplayMode','CheckDeviceType','CheckDeviceFormat','CheckDeviceMultiSampleType','CheckDepthStencilMatch','CheckDeviceFormatConversion','GetDeviceCaps','GetAdapterMonitor','CreateDevice'];
  const table=alloc(68),result=(value,slot)=>({value:value>>>0,bytes:counts[slot]*4});
@@ -25,16 +32,48 @@ export function createDirect3D9({view,registerMethod,backend,arenaStart=0x2a0000
    // Driver/hardware/WHQL identifiers stay zero: this is not a native certified GPU.
    return result(0,slot);
   }
+  if(slot===6){const value=a(1)===0&&a(2)===DISPLAY_FORMAT?modes.length:0;events[events.length-1].result=value;return result(value,slot);}
+  if(slot===7){const m=modes[a(3)];if(a(1)!==0||a(2)!==DISPLAY_FORMAT||!m||!writeMode(a(4),m))return result(INVALIDCALL,slot);Object.assign(events[events.length-1],{mode:a(3),width:m.width,height:m.height});return result(0,slot);}
+  if(slot===8){if(a(1)!==0)return result(INVALIDCALL,slot);const m={width:display.width,height:display.height,refreshRate:display.refreshRate,format:DISPLAY_FORMAT};if(!writeMode(a(2),m))return result(INVALIDCALL,slot);Object.assign(events[events.length-1],m);return result(0,slot);}
+  if(slot===9){const request={adapter:a(1),deviceType:a(2),adapterFormat:a(3),backBufferFormat:a(4),windowed:a(5)};const value=request.adapter!==0||request.deviceType!==1?INVALIDCALL:request.adapterFormat===DISPLAY_FORMAT&&backBufferFormats.includes(request.backBufferFormat)?0:NOTAVAILABLE;Object.assign(events[events.length-1],{request,result:value});return result(value,slot);}
+  if(slot===11){const request={adapter:a(1),deviceType:a(2),surfaceFormat:a(3),windowed:a(4),multiSampleType:a(5)};if(request.adapter!==0||request.deviceType!==1)return result(INVALIDCALL,slot);const supported=request.multiSampleType===0&&[...backBufferFormats,...depthFormats].includes(request.surfaceFormat);if(a(6)){if(!valid(a(6),4))return result(INVALIDCALL,slot);put(a(6),supported?1:0);}Object.assign(events[events.length-1],{request,result:supported?0:NOTAVAILABLE,scope:'no multisampling; WebGL2 backbuffer is single-sampled'});return result(supported?0:NOTAVAILABLE,slot);}
+  if(slot===12){const request={adapter:a(1),deviceType:a(2),adapterFormat:a(3),renderTargetFormat:a(4),depthStencilFormat:a(5)};const value=request.adapter!==0||request.deviceType!==1?INVALIDCALL:request.adapterFormat===DISPLAY_FORMAT&&backBufferFormats.includes(request.renderTargetFormat)&&depthFormats.includes(request.depthStencilFormat)?0:NOTAVAILABLE;Object.assign(events[events.length-1],{request,result:value});return result(value,slot);}
   if(slot===10){
    const request={adapter:a(1),deviceType:a(2),adapterFormat:a(3),usage:a(4),resourceType:a(5),checkFormat:a(6)};
    // No guest texture/surface resource implementation exists yet. A host GL
    // format alone is not evidence that the D3D resource contract is supported.
-   const value=request.adapter!==0||request.deviceType!==1?0x8876086c:0x8876086a;
-   Object.assign(events[events.length-1],{request,result:value,reason:value===0x8876086c?'unsupported adapter/device':'guest resource format not implemented'});
+   let value,reason;
+   if(request.adapter!==0||request.deviceType!==1){value=INVALIDCALL;reason='unsupported adapter/device';}
+   else if(request.adapterFormat!==DISPLAY_FORMAT){value=NOTAVAILABLE;reason='adapter format other than X8R8G8B8';}
+   else if(request.resourceType===1&&request.usage===1&&backBufferFormats.includes(request.checkFormat)){value=0;reason='render-target surface matches the backbuffer formats the device backend provides';}
+   else if(request.resourceType===1&&request.usage===2&&depthFormats.includes(request.checkFormat)){value=0;reason='depth/stencil surface matches the device backend depth buffer';}
+   else{value=NOTAVAILABLE;reason='guest resource format not implemented';}
+   Object.assign(events[events.length-1],{request,result:value,reason});
    return result(value,slot);
+  }
+  if(slot===16){
+   const request={adapter:a(1),deviceType:a(2),focusWindow:a(3),behaviorFlags:a(4),parameters:a(5),output:a(6)};
+   if(!valid(request.output,4))return result(INVALIDCALL,slot);put(request.output,0);
+   if(request.adapter!==0||request.deviceType!==1||!valid(request.parameters,56)){Object.assign(events[events.length-1],{request,result:INVALIDCALL});return result(INVALIDCALL,slot);}
+   const f=['width','height','backBufferFormat','backBufferCount','multiSampleType','multiSampleQuality','swapEffect','deviceWindow','windowed','enableAutoDepthStencil','autoDepthStencilFormat','flags','refreshRate','presentationInterval'],pp=Object.fromEntries(f.map((k,i)=>[k,view.getUint32(request.parameters+i*4,true)]));
+   const problems=[];
+   if(!backBufferFormats.includes(pp.backBufferFormat))problems.push('backbuffer format');
+   if(pp.multiSampleType!==0)problems.push('multisampling');
+   if(pp.enableAutoDepthStencil&&!depthFormats.includes(pp.autoDepthStencilFormat))problems.push('depth format');
+   if(pp.backBufferCount>3)problems.push('backbuffer count');
+   if(pp.width===0||pp.height===0){if(pp.windowed){pp.width=pp.width||display.width;pp.height=pp.height||display.height;}else problems.push('fullscreen size');}
+   if(!pp.windowed&&!modes.some(m=>m.width===pp.width&&m.height===pp.height))problems.push('fullscreen mode');
+   if(problems.length){Object.assign(events[events.length-1],{request,parameters:pp,result:NOTAVAILABLE,problems});return result(NOTAVAILABLE,slot);}
+   if(typeof backend.createDevice!=='function')throw new Error('UNIMPLEMENTED_D3D9_METHOD: CreateDevice (backend has no device factory)');
+   const deviceBackend=backend.createDevice({...pp});
+   const device=createDeviceInterface({view,registerMethod,backend:deviceBackend,base:alloc(480),parent:ptr,parameters:{...pp},creation:{adapter:request.adapter,deviceType:request.deviceType,focusWindow:request.focusWindow,behaviorFlags:request.behaviorFlags},allocate,tableArena:alloc});o.refs++;
+   if(pp.windowed)[pp.width,pp.height].forEach((v,i)=>put(request.parameters+i*4,v));
+   devices.set(device.pointer,device);put(request.output,device.pointer);
+   Object.assign(events[events.length-1],{request,parameters:pp,result:0,devicePointer:device.pointer,backendSource:deviceBackend.source||backend.source,scope:'original CreateDevice served by the adapter device subset; unimplemented device methods fail explicitly'});
+   return result(0,slot);
   }
   if(slot===14){const value=writeDeviceCaps(view,a(3),a(1),a(2));events[events.length-1].result=value;events[events.length-1].profile=CAPS_PROFILE;events[events.length-1].bytesWritten=value===0?304:0;return result(value,slot);}
   throw new Error('UNIMPLEMENTED_D3D9_METHOD: '+names[slot]);
  })));
- return {events,objects,create(sdkVersion){events.push({method:'Direct3DCreate9',sdkVersion,backend:backend?.source||'unavailable'});if(sdkVersion!==31||!backend?.available())return 0;const ptr=alloc(4);put(ptr,table);objects.set(ptr,{refs:1});return ptr;}};
+ return {events,objects,modes,devices,create(sdkVersion){events.push({method:'Direct3DCreate9',sdkVersion,backend:backend?.source||'unavailable'});if(sdkVersion!==31||!backend?.available())return 0;const ptr=alloc(4);put(ptr,table);objects.set(ptr,{refs:1});return ptr;}};
 }

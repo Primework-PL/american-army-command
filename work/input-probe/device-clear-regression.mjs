@@ -7,7 +7,7 @@ export async function probeDevice(canvas){
  const call=(slot,...args)=>{[device.pointer,...args].forEach((v,i)=>put(0x2b01000+i*4,v));return e.method_args(get(get(device.pointer)+slot*4),0,args.length+1,0x2b01000)>>>0;};
  const eq=(name,actual,expected)=>{if(JSON.stringify(actual)!==JSON.stringify(expected))throw new Error(name+': '+JSON.stringify(actual));checks.push({name,actual,status:'PASS'});};
  eq('cooperative level',call(3),0);eq('set depth write false',call(57,14,0),0);eq('get depth write',call(58,14,0x2b02000),0);eq('guest output',get(0x2b02000),0);
- eq('reject unsupported state',call(57,999,1),0x8876086c);eq('reject null state output',call(58,14,0),0x8876086c);
+ eq('reject out-of-range state',call(57,999,1),0x8876086c);eq('record untranslated state',call(57,137,1),0);eq('reject invalid translated value',call(57,14,5),0x8876086c);eq('reject null state output',call(58,14,0),0x8876086c);
  eq('begin scene',call(41),0);eq('reject nested scene',call(41),0x8876086c);eq('end scene',call(42),0);eq('reject unmatched end',call(42),0x8876086c);
  eq('reject stencil clear',call(43,0,0,4,0,0x3f800000,0),0x8876086c);
  eq('clear color and depth through WASM',call(43,0,0,3,0xff204080,0x3f800000,0),0);eq('actual framebuffer pixel',backend.pixel(),[32,64,128,255]);

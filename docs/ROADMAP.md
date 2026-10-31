@@ -19,3 +19,5 @@ Current checkpoint: unique file-read coverage spans all 347806 Entry bytes (124 
 Current checkpoint: bounded guest heap now reuses Free/Realloc ranges; 16 adapter suites pass. Startup proceeds beyond old 100m cap with bounded200m/45s diagnostics. Next XInterface0x11e1da20. See HEAP-REUSE.md.
 
 Current checkpoint (2026-10-31): original viewport window opens with activation, focus, show, size, move, paint and cursor clipping; original SetRes entered. Next IDirect3D9 display-mode enumeration and CreateDevice against the WebGL2 backend. See CORE-CONTINUATIONS.md (Window session checkpoint).
+
+Current checkpoint (2026-10-31, later): original SetRes creates a device on the adapter, UGameEngine::Init returns, bounded original Tick calls run and stop at untranslated particle/rotation math. Next: finish the first-tick call graph, then verify original Clear/Draw/Present on the WebGL2 device. See CORE-CONTINUATIONS.md (Device creation and first original Tick).

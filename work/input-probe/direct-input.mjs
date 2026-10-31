@@ -87,7 +87,7 @@ export function createDirectInput({view,registerMethod,source,arenaStart=0x28000
    }
    o.format=size;return done(0);
   }
-  if(slot===13){if(o.acquired&&o.generation===source.generation)return done(HR.ACQUIRED);if(!source.surfaces.has(a(1)))return done(HR.INVALID);if(a(2)!==6)return unsupported();o.cooperative=a(1);return done(0);}
+  if(slot===13){if(o.acquired&&o.generation===source.generation)return done(HR.ACQUIRED);if(!source.surfaces.has(a(1)))return done(HR.INVALID);if(a(2)!==6&&a(2)!==5)return unsupported();o.cooperative=a(1);o.exclusive=a(2)===5;events.push({operation:'SetCooperativeLevel',kind:o.kind,window:a(1),exclusive:o.exclusive,scope:o.exclusive?'exclusive foreground maps to browser pointer lock; no system-wide capture':'shared foreground'});return done(0);}
   if(slot===7){if(!o.format||!o.cooperative)return done(HR.INVALID);if(!source.focused)return done(HR.ACCESS);if(o.acquired&&o.generation===source.generation)return done(1);o.acquired=true;o.queue=[];o.overflow=false;o.generation=source.generation;o.last=[...source.motion];return done(0);}
   if(slot===8){o.acquired=false;o.queue=[];o.overflow=false;return done(0);}
   if(slot===9||slot===25){

@@ -1,0 +1,29 @@
+{
+  "status": "PARTIAL",
+  "checkpoint": "Original UGameEngine::Init returned; original Direct3D device created; original Tick entered",
+  "date": "2026-10-31",
+  "verified": [
+    "RUNTIME VERIFIED in Node: original UD3D9RenderDevice::SetRes enumerated 11 virtual X8R8G8B8 display modes, checked render-target/depth formats, matched depth 77 and created a device through the adapter (logs: \"Using back-buffer format 22(32-bit)\", \"Using depth-buffer format 77(32-bit)\", \"Creating device\", \"xD3D9Helper::Init (QuadEmulation)\")",
+    "RUNTIME VERIFIED in Node: original renderer initialised the device with 30+ SetRenderState calls, SetMaterial, 11 SetTransform calls, SetFVF, SetVertexShader(0), 16 SetStreamSource(null) and SetIndices(null); untranslated render states are recorded, translated ones reach the state translator",
+    "RUNTIME VERIFIED in Node: fullscreen window switch (SetMenu(NULL), WS_POPUP restyle, cursor clipped to 1032x799), DirectInput SetCooperativeLevel on the guest window, IME context creation and DirectX version lookup through the virtual registry",
+    "RUNTIME VERIFIED in Node: original UGameEngine::Init returned for the first time (previous checkpoints always stopped inside it); the harness now runs bounded original UGameEngine::Tick calls",
+    "IMPLEMENTED with unit tests: IDirect3D9 mode enumeration/device checks/CreateDevice (test-direct3d9.mjs), IDirect3DDevice9 adapter with backbuffer/depth surfaces, vertex/index buffers, viewport/transform/material/light/clip state, gamma, cursor and render-state recording (test-d3d-device.mjs, test-d3d-fixture.mjs), virtual registry (test-registry.mjs), wide ctype (test-wide-ctype.mjs), window session extensions (test-window-session.mjs); npm test runs 36 suites",
+    "Translation coverage now: Window 510, WinDrv 656, D3D9Drv 538, Engine-extra 10760, Core paths 1346 functions; UGameEngine::Tick, UObject::StaticTick, FMemCache::Tick, USpriteEmitter::UpdateParticles among the newly translated entries"
+  ],
+  "boundary": "Engine tick boundary: untranslated Core/Engine functions reached by the first original Tick (particle update, FRotator/FPlane math); ticksCompleted=0 at this snapshot",
+  "next": "Keep translating the first-tick call graph until one original Tick returns, then verify that the original Draw path issues Clear/BeginScene/DrawIndexedPrimitive/Present on the adapter device; implement texture and vertex-declaration objects when the renderer requests them",
+  "limitations": [
+    "Node runs use the control-flow fixture device: no pixels are produced; the browser worker now creates a WebGL2 device backend through the same CreateDevice path but has not been re-verified at this checkpoint",
+    "CheckDeviceFormat still reports texture formats (DXT1/3/5, A8R8G8B8 textures) as unavailable because no texture objects exist yet",
+    "\"Could not open menu AGP_Interface.AAServerLoading\" is logged: the loading-screen menu class failed to load; cause not yet investigated",
+    "Audio initialisation fails explicitly; network transport remains unavailable"
+  ],
+  "notVerified": [
+    "Bridge rendering",
+    "Player movement",
+    "Multiplayer",
+    "120 FPS"
+  ],
+  "evidenceSource": "work/input-probe/latest-error.txt boundary diagnostics (recentLogs, d3dEvents, deviceEvents, uiEvents, registryEvents) from node work/input-probe/test.mjs in the local experiment; advance-session*.log translation logs",
+  "exportScope": "Custom source, tests, function address seeds and compact report only; original assets and generated translations stay local"
+}

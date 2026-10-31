@@ -1,4 +1,6 @@
 import {createKeyState} from './key-state.mjs';
+import {createRegistry} from './registry.mjs';
+import {iswspace,wcsupr} from './wide-ctype.mjs';
 import {inspectPointerCatch} from './exception-plan.mjs';
 import {wcsncmp16} from './wcsncmp.mjs';
 import {sleepGuest} from './guest-sleep.mjs';
@@ -35,7 +37,7 @@ export async function testEngine(read, clock={unixMs:()=>Date.now(),monotonicMs:
  const launch={...await json('launch/metadata.json'),image:await read('launch/core.bin')};
  const bridge=new Uint8Array(await read('Bridge.aao'));let filePosition=0,fileOpen=true,readCalls=0,seekCalls=0;
  const modules=[{...core,name:'Core',image:await read('core.bin')},{...engine,name:'Engine',image:await read('engine.bin')}];
- let ui,di,d3d;const inputSource=createInputSource();const keyState=createKeyState(inputSource);const windowResources=await json('window/resources.json');const platformModules=[];for(const name of ['window','windrv','d3d9drv',...(await json('game-modules.json')).map(m=>m.name.toLowerCase())])platformModules.push({...await json(name+'/metadata.json'),image:await read(name+'/image.bin'),exports:await json(name+'/exports.json'),attached:false});
+ let ui,di,d3d,registry;const inputSource=createInputSource();const keyState=createKeyState(inputSource);const windowResources=await json('window/resources.json');const platformModules=[];for(const name of ['window','windrv','d3d9drv',...(await json('game-modules.json')).map(m=>m.name.toLowerCase())])platformModules.push({...await json(name+'/metadata.json'),image:await read(name+'/image.bin'),exports:await json(name+'/exports.json'),attached:false});
  const karmaLoaderReturns=[];const integerConversions=[];const decimalConversions=[];const crtOpenRequests=[];const comparisonEvents=[];const conversionEvents=[];const d3dRequests=[];let d3dFactoryCalls=0;let windowsClientInitReturns=0;let clientInitReturns=0;const windowRequests=[];const atomTable=createAtomTable(),localAtoms=createAtomTable(),atomEvents=[];const platformAttachReports=[];
  let netConstructorObject=0,netConstructorCompletions=0,meshConstructorObject=0,meshConstructorCompletions=0;let tickReads=0,lastTicks=-1,executionCount=0;const executionBudgetNow=options.executionBudgetNow||(()=>performance.now());let executionDeadline=executionBudgetNow()+60000;const mutexes=new Map(),mutexEvents=[];let nextMutex=0x6000;const crtFiles=new Map();let nextCrtFile=0x8000;let baseEngineInitReturns=0;const initFunctionCounts={};const trackedInitFunctions=new Set([0x1037580,0x3204570,0x3168170,0x3168a00,0x30e7000,0x10031e0,0x1003cc0,0x1003a50,0x100112b0,0x1110c200,0x1110c7d0,0x11019f90,0x31162c0,0x3152940,0x313fe50,0x10265d0,0x3266d30,0x32649a0,0x3149e00,0x3265560,0x31552c0]);const recentCalls=[];const recentEntries=createEntryTrace();const executionSamples=[];const systemTimeEvents=[];const printfEvents=[];const sortEvents=[];const contextSaveEvents=[];const loadMapReturns=[];let garbageCollectionReturns=0;const packageProgress=[];let lastStaticLoadObject=null;const staticLoadObjectRequests=[];const localizationRequests=[];const cpuQueries=[],consoleRequests=[];const pendingClasses=[],completedClasses=[];let e,view,heap=0x1800000,rng=1,current,linkedEngineImports=0,linkedImports=0;let currentThreadId=1,nextThreadId=2;const threadHandles=new Map(),threadEvents=[];const adapterInfoEvents=[];const socketErrors=new Map(),resolverEvents=[];const networkStartupEvents=[];const timerRequests=[];const allocations=new Map(),locks=new Map(),lockOwners=new Map(),targets=new Map(),results=[],allEntries=[];
  let allocatorReady=false;const guestMemory=createGuestHeap({start:0x4000000,end:0x10000000,extraRanges:[{start:0x14000000,end:0x24000000}],memory:()=>new Uint8Array(e.memory.buffer)}),guestAllocations=guestMemory.allocations,logs=[];
@@ -139,7 +141,7 @@ export async function testEngine(read, clock={unixMs:()=>Date.now(),monotonicMs:
     fileEvents.push({operation:'setAttributes',path,file,attributes,result:0,error:120});lastError=120;e.ret_std(0,8);return;
    }
    if(symbol==='CreateFileA'||symbol==='CreateFileW'){
-    const path=symbol.endsWith('W')?wide(arg(0)):ansi(arg(0));if(arg(1)===0x40000000&&arg(4)===2){const sessionPath=path.replaceAll('\\','/');if(!['ArmyOps.ini','User.ini','save/UserName.dat'].includes(sessionPath))throw new Error('Unexpected write path '+path);const file='System/'+sessionPath;overlay.set(file,new Uint8Array());fileManifest[file]=0;writeIntent={path,flags:0};const handle=nextHandle++;fileHandles.set(handle,{file,position:0,writable:true});fileEvents.push({operation:'create',file});e.ret_std(handle,28);return;}if(arg(4)!==3||arg(1)!==0x80000000)throw new Error('Unsupported file access mode '+arg(1)+'/'+arg(4));
+    const path=symbol.endsWith('W')?wide(arg(0)):ansi(arg(0));if(arg(1)===0x40000000&&(arg(4)===2||arg(4)===4)){const sessionPath=path.replaceAll('\\','/');if(!['ArmyOps.ini','User.ini','save/UserName.dat'].includes(sessionPath)&&!/^\.\.\/Speech\/[A-Za-z0-9_]+\.xml$/.test(sessionPath))throw new Error('Unexpected write path '+path);const file=sessionPath.startsWith('../')?sessionPath.slice(3):'System/'+sessionPath;const existed=overlay.has(file);if(arg(4)===4&&!existed&&file in fileManifest)throw new Error('OPEN_ALWAYS on staged original file unsupported: '+file);if(arg(4)===2||!existed){overlay.set(file,new Uint8Array());fileManifest[file]=0;}lastError=arg(4)===4&&existed?183:0;writeIntent={path,flags:0};const handle=nextHandle++;fileHandles.set(handle,{file,position:0,writable:true});fileEvents.push({operation:arg(4)===2?'create':existed?'open-write':'create',file});e.ret_std(handle,28);return;}if(arg(4)!==3||arg(1)!==0x80000000)throw new Error('Unsupported file access mode '+arg(1)+'/'+arg(4));
     const file=resolveFile(path);fileEvents.push({operation:'open',path,resolved:file});if(!file){lastError=2;e.ret_std(0xffffffff,28);return;}
     const handle=nextHandle++;fileHandles.set(handle,{file,position:0});e.ret_std(handle,28);return;
    }
@@ -262,7 +264,7 @@ export async function testEngine(read, clock={unixMs:()=>Date.now(),monotonicMs:
    e.ret_std(result,8);return;
   }
   if(dll.toLowerCase()==='user32.dll'&&symbol==='LoadIconW')windowRequests.push({operation:symbol,instance:arg(0),resource:arg(1)<=65535?arg(1):wide(arg(1)),implemented:false});
-  if(dll.toLowerCase()==='advapi32.dll'&&symbol==='RegOpenKeyW'){const root=arg(0),subkey=arg(1)?wide(arg(1)):null;if(root===0x80000002&&subkey==='Software\\Unreal Technology\\Installed Apps\\ArmyOps'){e.ret_std(2,12);return;}throw new Error('REGISTRY_OPEN_UNSUPPORTED: '+JSON.stringify({root,subkey,resultPointer:arg(2)}));}
+  if(dll.toLowerCase()==='advapi32.dll'){const result=registry.call(dll,symbol,arg);if(result.handled){e.ret_std(result.value,result.bytes);return;}}
   if(dll.toLowerCase()!=='msvcr71.dll'&&!(dll.toLowerCase()==='msvcrt.dll'&&['malloc','free','__dllonexit','memset','memcpy'].includes(symbol)))throw new Error('UNIMPLEMENTED_IMPORT: '+dll+'!'+symbol);
   if(symbol==='wcstombs'){const r=wcstombsAscii(view,arg(0),arg(1),arg(2));conversionEvents.push({operation:symbol,count:arg(2),...r});e.ret(r.value);return;}
   if(symbol==='strtol'){const r=strtol32(view,arg(0),arg(1),arg(2));integerConversions.push(r);e.ret(r.value);return;}
@@ -272,6 +274,8 @@ export async function testEngine(read, clock={unixMs:()=>Date.now(),monotonicMs:
   if(symbol==='strncat'){const result=strncat(view,arg(0),arg(1),arg(2));comparisonEvents.push({operation:symbol,count:arg(2)});e.ret(result);return;}
   if(symbol==='strncmp'){const count=arg(2),value=strncmp(view,arg(0),arg(1),count);comparisonEvents.push({operation:symbol,count,value});e.ret(value);return;}
   if(symbol==='wcslen'){e.ret(wide(arg(0)).length);return;}
+  if(symbol==='iswspace'){e.ret(iswspace(arg(0)));return;}
+  if(symbol==='_wcsupr'){e.ret(wcsupr(view,arg(0)));return;}
   if(symbol==='wcsncmp'){e.ret(wcsncmp16(view,arg(0),arg(1),arg(2)));return;}
   if(symbol==='_wcsicmp'){const a=wide(arg(0)).toUpperCase(),b=wide(arg(1)).toUpperCase();e.ret(a===b?0:a<b?-1:1);return;}
   if(symbol==='_vsnwprintf'){const dst=arg(0),limit=arg(1),format=wide(arg(2));const unsupported=format.replace(/%([-+ #0]*)(\d+)?(?:\.(\d+))?(h|l|I64)?([%diuxXpscfgeE])/g,'');if(unsupported.includes('%'))throw new Error('Unsupported format: '+format);const text=formatWide(format,arg(3),view,wide,ansi);if(text.length>=limit){for(let i=0;i<limit;i++)view.setUint16(dst+i*2,text.charCodeAt(i),true);e.ret(0xffffffff);}else{writeWide(dst,text);e.ret(text.length);}return;}
@@ -314,6 +318,33 @@ export async function testEngine(read, clock={unixMs:()=>Date.now(),monotonicMs:
   if(symbol==='wcschr'){const str=wide(arg(0)),ch=arg(1)&65535,i=ch===0?str.length:str.indexOf(String.fromCharCode(ch));e.ret(i<0?0:arg(0)+i*2);return;}
   if(symbol==='wcsstr'){const i=wide(arg(0)).indexOf(wide(arg(1)));e.ret(i<0?0:arg(0)+i*2);return;}
   if(symbol==='floor'){e.ret_double(Math.floor(e.double_arg(0)));return;}
+  if(symbol==='_CIfmod'){e.ci_math(0);return;}
+  if(symbol==='_CIasin'){e.ci_math(1);return;}
+  if(symbol==='_CIacos'){e.ci_math(2);return;}
+  if(symbol==='_CIexp'){e.ci_math(3);return;}
+  if(symbol==='_CIsinh'){e.ci_math(4);return;}
+  if(symbol==='_CIcosh'){e.ci_math(5);return;}
+  if(symbol==='_CItanh'){e.ci_math(6);return;}
+  if(symbol==='_CIlog'){e.ci_math(8);return;}
+  if(symbol==='_CIlog10'){e.ci_math(9);return;}
+  if(symbol==='_CIsin'){e.ci_math(10);return;}
+  if(symbol==='_CIcos'){e.ci_math(11);return;}
+  if(symbol==='_CItan'){e.ci_math(12);return;}
+  if(symbol==='_CIatan'){e.ci_math(13);return;}
+  if(symbol==='_CIatan2'){e.ci_math(14);return;}
+  if(symbol==='ceil'){e.ret_double(Math.ceil(e.double_arg(0)));return;}
+  if(symbol==='modf'){const v=e.double_arg(0),p=arg(2);if(!p||p+8>view.byteLength)throw new Error('modf output pointer out of bounds');const whole=Number.isFinite(v)?Math.trunc(v):v;view.setFloat64(p,whole,true);e.ret_double(Number.isFinite(v)?v-whole:(Number.isNaN(v)?v:0*Math.sign(v)));return;}
+  if(symbol==='_ftol'){e.ftol();return;}
+  if(symbol==='atoi'||symbol==='atol'){const m=/^[ \t\n\v\f\r]*([+-]?\d+)/.exec(ansi(arg(0)));let v=m?Number(m[1]):0;v=Math.max(-2147483648,Math.min(2147483647,v));e.ret(v|0);return;}
+  if(symbol==='atof'){e.ret_double(strtodDecimal(view,arg(0),0).value);return;}
+  if(symbol==='tolower'){const ch=arg(0)|0;e.ret(ch>=65&&ch<=90?ch+32:ch);return;}
+  if(['isdigit','isalpha','isspace','isalnum','isxdigit'].includes(symbol)){const ch=arg(0)|0,flags=ch===-1?0:asciiCtype(ch),mask={isdigit:4,isalpha:3,isspace:8,isalnum:7,isxdigit:128}[symbol];e.ret(flags&mask?1:0);return;}
+  if(symbol==='strrchr'){const s=ansi(arg(0)),ch=arg(1)&255,i=ch===0?s.length:s.lastIndexOf(String.fromCharCode(ch));e.ret(i<0?0:arg(0)+i);return;}
+  if(symbol==='strstr'){const h=ansi(arg(0)),n=ansi(arg(1)),i=h.indexOf(n);e.ret(i<0?0:arg(0)+i);return;}
+  if(symbol==='_strlwr'){const p=arg(0);for(let q=p;;q++){const ch=view.getUint8(q);if(!ch)break;if(ch>=65&&ch<=90)view.setUint8(q,ch+32);}e.ret(p);return;}
+  if(symbol==='_strnicmp'){const n=arg(2),a=ansi(arg(0)).slice(0,n).toLowerCase(),b=ansi(arg(1)).slice(0,n).toLowerCase();e.ret(a===b?0:a<b?-1:1);return;}
+  if(symbol==='difftime'){e.ret_double((arg(0)|0)-(arg(1)|0));return;}
+  if(symbol==='clock'){e.ret(Math.floor(clock.monotonicMs())>>>0);return;}
   if(symbol==='_CIsqrt'){e.ci_sqrt();return;}
   if(symbol==='_CIpow'){e.ci_pow();return;}
   if(symbol==='_isnan'){e.ret(Number.isNaN(e.double_arg(0))?1:0);return;}
@@ -368,7 +399,7 @@ export async function testEngine(read, clock={unixMs:()=>Date.now(),monotonicMs:
  if(get(ctype._pctype)!==ctype.table||get(ctype.__mb_cur_max)!==1)throw Error('CRT C locale data regression');
  d3d=createDirect3D9({view,backend:options.graphicsBackend,registerMethod:(name,call)=>{const address=token;targets.set(token,{dll:'browser-d3d9',symbol:name,call});token+=8;return address;}});
  di=createDirectInput({view,source:inputSource,registerMethod:(name,call)=>{const address=token;targets.set(token,{dll:'direct-input',symbol:name,call});token+=8;return address;}});
- ui=createWindowSystem({invokeProc:(...args)=>e.window_proc(...args),view,wide,writeWide,ansi,resources:windowResources,modules:[...modules,...platformModules],now:()=>Math.floor(clock.monotonicMs()),threadId:currentThreadId,processId:1,registerProc:name=>{const address=token;targets.set(token,{dll:'virtual-control',symbol:name});token+=8;return address;}});
+ registry=createRegistry({view,wide,ansi,writeWide});ui=createWindowSystem({invokeProc:(...args)=>e.window_proc(...args),view,wide,writeWide,ansi,resources:windowResources,modules:[...modules,...platformModules],now:()=>Math.floor(clock.monotonicMs()),threadId:currentThreadId,processId:1,onWindow:(handle,state)=>{if(state==='created')inputSource.surfaces.add(handle);if(state==='destroyed'){inputSource.surfaces.delete(handle);inputSource.focus(false);}if(state==='focused'&&!options.onInputSession)inputSource.focus(true);if(state==='unfocused'&&!options.onInputSession)inputSource.focus(false);},registerProc:name=>{const address=token;targets.set(token,{dll:'virtual-control',symbol:name});token+=8;return address;}});
  for(const m of modules){
   current={module:m.name,completedInitializers:[],importCalls:[],entries:[]};e.setup(m.base,1);
   try{current.returnValue=e.run(m.entry);current.balanced=!!e.balanced();}catch(err){current.stop={reason:err.message,target:err.target?'0x'+err.target.toString(16):null,symbol:err.symbol||null};}
@@ -497,9 +528,22 @@ export async function testEngine(read, clock={unixMs:()=>Date.now(),monotonicMs:
  const gameEngineReport={status:'PASS',selector:'ini:Engine.Engine.GameEngine',selectedClass:wide(get(get(0x1218dfc)+get(selectedEngineClass+0x24)*4)+12),instanceName:wide(get(get(0x1218dfc)+get(gameEngineResult+0x24)*4)+12),instanceAddress:gameEngineResult,objectIndex:engineIndex,objectRegistryMatch:true,inheritsEngine:true,outerIsTransientPackage:true,originalConstructorReturned:true,engineInitCalled:false,rendererStarted:false,openPackageReaders:[...fileHandles.values()].map(h=>h.file),crtFilesClosed:true,nextOriginalInitAddress:'0x'+get(get(gameEngineResult)+0x80).toString(16),scope:'Harness reproduces ArmyOps.exe engine-selection and construction calls at 0x10906b2b..0x10906bcc after original appInit. Windows wizard/launcher UI and UGameEngine::Init are not executed.'};
  let engineInitStop,engineInitReturned=false;
  try{e.method(get(get(gameEngineResult)+0x80),gameEngineResult,0,0,0,0,0);engineInitReturned=true;}catch(err){if(err.message.includes('memory access')||err.message.includes('call stack'))console.error('TRAP',err.stack,JSON.stringify({recentEntries:recentEntries.snapshot().map(a=>'0x'+a.toString(16)),files:fileEvents.slice(-8),eax:e.cpu_eax?.(),ecx:e.cpu_ecx?.(),esp:e.cpu_esp?.(),ebp:e.cpu_ebp?.()}));engineInitStop=err.message+(err.target!==undefined?' at 0x'+err.target.toString(16):'');}
- const expectedBoundary=options.graphicsBackend?"UNTRANSLATED_GUEST_FUNCTION at 0x3160f00":'UNIMPLEMENTED_IMPORT: d3d9.dll!Direct3DCreate9';
  const cacheAddress=engineExports['?GCache@@3VFMemCache@@A'],cacheBuffer=get(cacheAddress+0x10024),cacheBytes=guestAllocations.get(cacheBuffer);
- if(engineInitStop!==expectedBoundary||engineInitReturned||baseEngineInitReturns!==1||get(cacheAddress)!==1||cacheBytes!==67108864)throw new Error('Engine init boundary: '+engineInitStop+' baseReturns='+baseEngineInitReturns+' cacheBytes='+cacheBytes+' contextSaveCount='+contextSaveEvents.length+' garbageCollectionReturns='+garbageCollectionReturns+' loadMapReturns='+JSON.stringify(loadMapReturns)+' karmaProgress='+JSON.stringify({returns:karmaLoaderReturns,readBytes:fileEvents.filter(x=>x.file==='KarmaData/AAKarmaCharacters.ka'&&x.operation==='fread').reduce((n,x)=>n+x.bytes,0),numbers:decimalConversions.length,integers:integerConversions.length})+' adapterInfoEvents='+JSON.stringify(adapterInfoEvents)+' failedModuleLoads='+JSON.stringify(moduleEvents.filter(x=>x.operation==='load-failed'))+' resolverEvents='+JSON.stringify(resolverEvents)+' threadEvents='+JSON.stringify(threadEvents)+' networkStartupEvents='+JSON.stringify(networkStartupEvents)+' uiEvents='+JSON.stringify(ui.events.slice(-40))+' inputEvents='+JSON.stringify(di.events.slice(-16))+' d3dEvents='+JSON.stringify(d3d?.events)+' recentCalls='+JSON.stringify(recentCalls)+' recentLogs='+JSON.stringify(logs.slice(-8)));
+ const diagnostics=()=>' baseReturns='+baseEngineInitReturns+' cacheBytes='+cacheBytes+' contextSaveCount='+contextSaveEvents.length+' garbageCollectionReturns='+garbageCollectionReturns+' loadMapReturns='+JSON.stringify(loadMapReturns)+' adapterInfoEvents='+JSON.stringify(adapterInfoEvents)+' failedModuleLoads='+JSON.stringify(moduleEvents.filter(x=>x.operation==='load-failed'))+' uiEvents='+JSON.stringify(ui.events.slice(-40))+' registryEvents='+JSON.stringify(registry.events.slice(-20))+' inputEvents='+JSON.stringify(di.events.slice(-16))+' d3dEvents='+JSON.stringify(d3d?.events.slice(-12))+' deviceEvents='+JSON.stringify([...(d3d?.devices?.values()||[])].flatMap(x=>x.events.slice(-40)))+' recentCalls='+JSON.stringify(recentCalls.slice(-40))+' recentLogs='+JSON.stringify(logs.slice(-12));
+ // Original main loop: once UGameEngine::Init returns, run bounded original Tick calls (ArmyOps.exe WinMain loop body) and stop at the first explicit boundary.
+ const mainLoop={ticksRequested:options.ticks??3,ticksCompleted:0,stop:null,tickSlot:null,deltaSeconds:1/60};
+ if(engineInitReturned){
+  const vtable=get(gameEngineResult),tickAddress=engineExports['?Tick@UGameEngine@@UAEXM@Z'];
+  for(let i=0;i<96;i++)if(get(vtable+i*4)===tickAddress){mainLoop.tickSlot=i;break;}
+  if(mainLoop.tickSlot===null)throw new Error('UGameEngine::Tick not found in the original vtable');
+  const delta=new DataView(new ArrayBuffer(4));delta.setFloat32(0,mainLoop.deltaSeconds,true);const deltaBits=delta.getUint32(0,true);
+  for(let i=0;i<mainLoop.ticksRequested;i++){
+   try{e.method(tickAddress,gameEngineResult,1,deltaBits,0,0,0);mainLoop.ticksCompleted++;}
+   catch(err){if(err.message.includes('memory access')||err.message.includes('call stack'))console.error('TRAP',err.stack,JSON.stringify({recentEntries:recentEntries.snapshot().map(a=>'0x'+a.toString(16)),files:fileEvents.slice(-8),eax:e.cpu_eax?.(),ecx:e.cpu_ecx?.(),esp:e.cpu_esp?.(),ebp:e.cpu_ebp?.()}));mainLoop.stop=err.message+(err.target!==undefined?' at 0x'+err.target.toString(16):'');break;}
+  }
+  if(mainLoop.stop)throw new Error('Engine tick boundary: '+mainLoop.stop+' ticksCompleted='+mainLoop.ticksCompleted+diagnostics());
+ }
+ if(!engineInitReturned||baseEngineInitReturns!==1||get(cacheAddress)!==1||cacheBytes!==67108864)throw new Error('Engine init boundary: '+engineInitStop+' baseReturns='+baseEngineInitReturns+' cacheBytes='+cacheBytes+' contextSaveCount='+contextSaveEvents.length+' garbageCollectionReturns='+garbageCollectionReturns+' loadMapReturns='+JSON.stringify(loadMapReturns)+' karmaProgress='+JSON.stringify({returns:karmaLoaderReturns,readBytes:fileEvents.filter(x=>x.file==='KarmaData/AAKarmaCharacters.ka'&&x.operation==='fread').reduce((n,x)=>n+x.bytes,0),numbers:decimalConversions.length,integers:integerConversions.length})+' adapterInfoEvents='+JSON.stringify(adapterInfoEvents)+' failedModuleLoads='+JSON.stringify(moduleEvents.filter(x=>x.operation==='load-failed'))+' resolverEvents='+JSON.stringify(resolverEvents)+' threadEvents='+JSON.stringify(threadEvents)+' networkStartupEvents='+JSON.stringify(networkStartupEvents)+' uiEvents='+JSON.stringify(ui.events.slice(-40))+' registryEvents='+JSON.stringify(registry.events.slice(-20))+' inputEvents='+JSON.stringify(di.events.slice(-16))+' d3dEvents='+JSON.stringify(d3d?.events)+' deviceEvents='+JSON.stringify([...(d3d?.devices?.values()||[])].flatMap(x=>x.events.slice(-40)))+' recentCalls='+JSON.stringify(recentCalls)+' recentLogs='+JSON.stringify(logs.slice(-8)));
  const windowsClient=get(gameEngineResult+0x40),windowsClientClass=get(windowsClient+0x28),windowsClientIndex=get(windowsClient+4);
  if(!windowsClient||objectName(windowsClientClass)!=='WindowsClient'||get(get(0x121ce98)+windowsClientIndex*4)!==windowsClient||get(windowsClient+0x38)!==gameEngineResult)throw new Error('WindowsClient identity/registry/engine link mismatch');
  if(windowsClientInitReturns!==1)throw new Error('WindowsClient Init did not return exactly once');

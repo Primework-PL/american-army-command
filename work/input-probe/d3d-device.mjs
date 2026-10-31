@@ -1,4 +1,6 @@
 import {createRenderStateTranslator} from './d3d-render-states.mjs';
+import {writeDeviceCaps} from './d3d-caps.mjs';
+import {createResourceFactory} from './d3d-resources.mjs';
 export function createDeviceBackend(canvas){
  const gl=canvas.getContext('webgl2',{alpha:false,antialias:false,depth:true,preserveDrawingBuffer:true});if(!gl)throw new Error('WebGL2 unavailable');
  const states=createRenderStateTranslator(gl);let disposed=false;
@@ -31,33 +33,85 @@ export function createDeviceBackend(canvas){
   dispose(){if(disposed)return;gl.bindFramebuffer(gl.FRAMEBUFFER,null);if(pipeline){gl.bindVertexArray(null);gl.useProgram(null);gl.deleteVertexArray(pipeline.vao);gl.deleteBuffer(pipeline.buffer);gl.deleteProgram(pipeline.program);}gl.deleteFramebuffer(framebuffer);gl.deleteTexture(color);gl.deleteRenderbuffer(depth);disposed=true;}
  };
 }
-// Diagnostic subset of IDirect3DDevice9. Original CreateDevice stays unavailable.
-export function createDeviceInterface({view,registerMethod,backend,base=0x2b00000}){
- const INVALID=0x8876086c,LOST=0x88760868;let refs=1,inScene=false,fvf=0;const events=[];
- const put=(p,v)=>view.setUint32(p,v>>>0,true),valid=p=>p>0&&p+4<=view.byteLength;
- const sizes={0:3,1:1,2:1,3:1,17:5,41:1,42:1,43:7,57:3,58:3,83:5,89:2,90:2};
+// IDirect3DDevice9 adapter. Implemented methods are bounded; every other slot fails explicitly.
+export function createDeviceInterface({view,registerMethod,backend,base=0x2b00000,parent=0,parameters={width:0,height:0,backBufferFormat:22,autoDepthStencilFormat:0,enableAutoDepthStencil:0,refreshRate:0},creation={adapter:0,deviceType:1,focusWindow:0,behaviorFlags:0},allocate=()=>{throw new Error('D3D resource memory unavailable');},tableArena}){
+ const INVALID=0x8876086c,LOST=0x88760868,POINTER=0x80004003;let refs=1,inScene=false,fvf=0,cursorShown=0,softwareVertexProcessing=!!(creation.behaviorFlags&0x20);const events=[];
+ const put=(p,v)=>view.setUint32(p,v>>>0,true),get=p=>view.getUint32(p,true),valid=(p,n=4)=>Number.isInteger(p)&&p>0&&p+n<=view.byteLength;
+ const sizes={0:3,1:1,2:1,3:1,4:1,5:1,6:2,7:2,8:3,9:2,10:4,11:4,12:2,15:1,17:5,18:5,19:3,20:2,21:4,22:3,26:7,27:7,37:3,38:3,39:2,40:2,41:1,42:1,43:7,44:3,45:3,47:2,48:2,49:2,50:2,51:3,52:3,53:3,54:3,55:3,56:3,57:3,58:3,64:3,65:3,66:4,67:4,68:4,69:4,70:2,75:2,76:2,77:2,78:1,83:5,89:2,90:2,92:2,100:5,104:2,107:2};
+ const names={10:'SetCursorProperties',11:'SetCursorPosition',19:'GetRasterStatus',20:'SetDialogBoxMode',49:'SetMaterial',50:'GetMaterial',51:'SetLight',52:'GetLight',53:'LightEnable',54:'GetLightEnable',55:'SetClipPlane',56:'GetClipPlane',70:'ValidateDevice',4:'GetAvailableTextureMem',5:'EvictManagedResources',6:'GetDirect3D',7:'GetDeviceCaps',8:'GetDisplayMode',9:'GetCreationParameters',12:'ShowCursor',15:'GetNumberOfSwapChains',17:'Present',18:'GetBackBuffer',21:'SetGammaRamp',22:'GetGammaRamp',26:'CreateVertexBuffer',27:'CreateIndexBuffer',37:'SetRenderTarget',38:'GetRenderTarget',39:'SetDepthStencilSurface',40:'GetDepthStencilSurface',41:'BeginScene',42:'EndScene',43:'Clear',44:'SetTransform',45:'GetTransform',47:'SetViewport',48:'GetViewport',57:'SetRenderState',58:'GetRenderState',64:'GetTexture',65:'SetTexture',66:'GetTextureStageState',67:'SetTextureStageState',68:'GetSamplerState',69:'SetSamplerState',75:'SetScissorRect',76:'GetScissorRect',77:'SetSoftwareVertexProcessing',78:'GetSoftwareVertexProcessing',83:'DrawPrimitiveUP',89:'SetFVF',90:'GetFVF',92:'SetVertexShader',100:'SetStreamSource',104:'SetIndices',107:'SetPixelShader'};
  const ptr=base+119*4;put(ptr,base);
+ let arenaCursor=ptr+4;const localTable=n=>{if(tableArena)return tableArena(n);const p=arenaCursor;arenaCursor+=n;return p;};
+ const resources=createResourceFactory({view,registerMethod,allocate,events,devicePointer:ptr,tableArena:localTable});
+ const backBuffer=resources.surface({width:parameters.width,height:parameters.height,format:parameters.backBufferFormat,usage:1,role:'backbuffer'});
+ const depthSurface=parameters.enableAutoDepthStencil?resources.surface({width:parameters.width,height:parameters.height,format:parameters.autoDepthStencilFormat,usage:2,role:'auto depth stencil'}):null;
+ const state={renderTarget:backBuffer.pointer,depthStencil:depthSurface?depthSurface.pointer:0,viewport:{x:0,y:0,width:parameters.width,height:parameters.height,minZ:0,maxZ:1},scissor:[0,0,parameters.width,parameters.height],transforms:new Map(),textures:new Map(),stageStates:new Map(),samplerStates:new Map(),streams:new Map(),indices:0,vertexShader:0,pixelShader:0,gammaRamp:null,material:null,lights:new Map(),lightsEnabled:new Map(),clipPlanes:new Map(),cursor:{x:0,y:0,hotspot:null,surface:0},dialogBoxMode:false,renderStates:new Map()};
+ const identity=[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1];
  for(let slot=0;slot<119;slot++)put(base+slot*4,registerMethod('Device9.'+slot,a=>{
   if(sizes[slot]===undefined)throw new Error('UNIMPLEMENTED_DEVICE9_METHOD: '+slot);
-  const done=value=>({value:value>>>0,bytes:sizes[slot]*4});
-  if(a(0)!==ptr||refs===0)return done(0x80004003);
-  events.push({slot});
-  if(slot===0){if(!valid(a(2)))return done(0x80004003);put(a(2),0);if(!a(1)||a(1)+16>view.byteLength)return done(0x80004002);const guid=Array.from(new Uint8Array(view.buffer,a(1),16),x=>x.toString(16).padStart(2,'0')).join('');if(!['0000000000000000c000000000000046','963b22d07abffd4392bda43b0d82b9eb'].includes(guid))return done(0x80004002);refs++;put(a(2),ptr);return done(0);}
+  const done=value=>{const event=events[events.length-1];if(event&&event.slot===slot&&event.result===undefined){event.result=value>>>0;event.args=Array.from({length:sizes[slot]-1},(_,i)=>a(i+1));}return {value:value>>>0,bytes:sizes[slot]*4};};
+  if(a(0)!==ptr||refs===0)return done(POINTER);
+  events.push({slot,method:names[slot]});
+  if(slot===0){if(!valid(a(2)))return done(POINTER);put(a(2),0);if(!a(1)||a(1)+16>view.byteLength)return done(0x80004002);const guid=Array.from(new Uint8Array(view.buffer,a(1),16),x=>x.toString(16).padStart(2,'0')).join('');if(!['0000000000000000c000000000000046','963b22d07abffd4392bda43b0d82b9eb'].includes(guid))return done(0x80004002);refs++;put(a(2),ptr);return done(0);}
   if(slot===1)return done(++refs);
   if(slot===2){if(--refs===0)backend.dispose();return done(refs);}
   if(!backend.ready())return done(LOST);
   if(slot===3)return done(0);
+  if(slot===4)return done(268435456);
+  if(slot===5)return done(0);
+  if(slot===6){if(!valid(a(1)))return done(POINTER);if(!parent)return done(INVALID);put(a(1),parent);return done(0);}
+  if(slot===7)return done(writeDeviceCaps(view,a(1),creation.adapter,creation.deviceType));
+  if(slot===8){if(a(1)!==0)return done(INVALID);if(!valid(a(2),16))return done(POINTER);[parameters.width,parameters.height,parameters.refreshRate||0,parameters.backBufferFormat].forEach((v,i)=>put(a(2)+i*4,v));return done(0);}
+  if(slot===9){if(!valid(a(1),16))return done(POINTER);[creation.adapter,creation.deviceType,creation.focusWindow,creation.behaviorFlags].forEach((v,i)=>put(a(1)+i*4,v));return done(0);}
+  if(slot===10){if(a(3)){const o=resources.get(a(3));if(!o||o.kind!=='surface')return done(INVALID);}state.cursor={...state.cursor,hotspot:[a(1),a(2)],surface:a(3)};events[events.length-1].scope='hardware cursor image recorded; browser cursor unchanged';return done(0);}
+  if(slot===11){state.cursor={...state.cursor,x:a(1)|0,y:a(2)|0};return done(0);}
+  if(slot===12){const previous=cursorShown;cursorShown=a(1)?1:0;return done(previous);}
+  if(slot===19){if(a(1)!==0)return done(INVALID);if(!valid(a(2),8))return done(POINTER);put(a(2),0);put(a(2)+4,0);events[events.length-1].scope='raster status reports scanline 0 outside vblank; no real beam position';return done(0);}
+  if(slot===20){state.dialogBoxMode=!!a(1);return done(0);}
+  if(slot===49){if(!valid(a(1),68))return done(POINTER);state.material=Array.from({length:17},(_,i)=>view.getFloat32(a(1)+i*4,true));return done(0);}
+  if(slot===50){if(!valid(a(1),68))return done(POINTER);(state.material||[1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0]).forEach((v,i)=>view.setFloat32(a(1)+i*4,v,true));return done(0);}
+  if(slot===51){if(!valid(a(2),104))return done(POINTER);const type=get(a(2));if(a(1)>7||type<1||type>3)return done(INVALID);state.lights.set(a(1),Array.from({length:26},(_,i)=>i===0?type:view.getFloat32(a(2)+i*4,true)));return done(0);}
+  if(slot===52){if(!valid(a(2),104))return done(POINTER);const light=state.lights.get(a(1));if(!light)return done(INVALID);light.forEach((v,i)=>i===0?put(a(2),v):view.setFloat32(a(2)+i*4,v,true));return done(0);}
+  if(slot===53){if(a(1)>7)return done(INVALID);state.lightsEnabled.set(a(1),!!a(2));events[events.length-1].scope='fixed-function light state recorded; not applied to WebGL2';return done(0);}
+  if(slot===54){if(!valid(a(2)))return done(POINTER);if(a(1)>7)return done(INVALID);put(a(2),state.lightsEnabled.get(a(1))?1:0);return done(0);}
+  if(slot===55){if(!valid(a(2),16))return done(POINTER);if(a(1)>5)return done(INVALID);state.clipPlanes.set(a(1),Array.from({length:4},(_,i)=>view.getFloat32(a(2)+i*4,true)));return done(0);}
+  if(slot===56){if(!valid(a(2),16))return done(POINTER);if(a(1)>5)return done(INVALID);(state.clipPlanes.get(a(1))||[0,0,0,0]).forEach((v,i)=>view.setFloat32(a(2)+i*4,v,true));return done(0);}
+  if(slot===70){if(!valid(a(1)))return done(POINTER);put(a(1),1);events[events.length-1].scope='single pass reported; no stage validation';return done(0);}
+  if(slot===15)return done(1);
+  if(slot===18){if(!valid(a(4)))return done(POINTER);put(a(4),0);if(a(1)!==0||a(2)!==0||a(3)!==0)return done(INVALID);backBuffer.refs++;put(a(4),backBuffer.pointer);return done(0);}
+  if(slot===21){if(a(1)!==0||!valid(a(3),1536))return done(0);state.gammaRamp=new Uint16Array(view.buffer.slice(a(3),a(3)+1536));events[events.length-1].scope='gamma ramp recorded; browser output is not gamma-adjusted';return done(0);}
+  if(slot===22){if(a(1)!==0||!valid(a(2),1536))return done(0);const ramp=state.gammaRamp||Uint16Array.from({length:768},(_,i)=>(i%256)*257);new Uint8Array(view.buffer,a(2),1536).set(new Uint8Array(ramp.buffer,ramp.byteOffset,1536));return done(0);}
+  if(slot===26||slot===27){const output=a(5);if(!valid(output))return done(POINTER);put(output,0);const size=a(1),usage=a(2),pool=a(4);if(size===0||size>0x1000000||a(6)!==0||pool>3)return done(INVALID);const o=slot===26?resources.vertexBuffer({size,usage,fvf:a(3),pool}):resources.indexBuffer({size,usage,format:a(3),pool});if(slot===27&&![101,102].includes(a(3)))return done(INVALID);put(output,o.pointer);return done(0);}
+  if(slot===37){if(a(1)!==0)return done(INVALID);const o=resources.get(a(2));if(!o||o.kind!=='surface'||o.usage!==1)return done(INVALID);state.renderTarget=a(2);return done(0);}
+  if(slot===38){if(!valid(a(2)))return done(POINTER);put(a(2),0);if(a(1)!==0)return done(INVALID);const o=resources.get(state.renderTarget);if(!o)return done(0x88760869);o.refs++;put(a(2),state.renderTarget);return done(0);}
+  if(slot===39){if(a(1)){const o=resources.get(a(1));if(!o||o.kind!=='surface'||o.usage!==2)return done(INVALID);}state.depthStencil=a(1);return done(0);}
+  if(slot===40){if(!valid(a(1)))return done(POINTER);put(a(1),0);const o=resources.get(state.depthStencil);if(!o)return done(0x88760869);o.refs++;put(a(1),state.depthStencil);return done(0);}
   if(slot===41){if(inScene)return done(INVALID);inScene=true;return done(0);}
   if(slot===42){if(!inScene)return done(INVALID);inScene=false;return done(0);}
   if(slot===43){const raw=new DataView(new ArrayBuffer(4));raw.setUint32(0,a(5),true);const z=raw.getFloat32(0,true),flags=a(3);if(a(1)||a(2)||!flags||(flags&~3)||!Number.isFinite(z)||z<0||z>1)return done(INVALID);backend.clear(flags,a(4),z);return done(0);}
-  if(slot===89){if(a(1)!==0x44)return done(INVALID);fvf=a(1);return done(0);}
+  if(slot===44){if(!valid(a(2),64))return done(POINTER);const kind=a(1);if(!(kind===2||kind===3||(kind>=16&&kind<=23)||(kind>=256&&kind<256+8)))return done(INVALID);state.transforms.set(kind,Array.from({length:16},(_,i)=>view.getFloat32(a(2)+i*4,true)));return done(0);}
+  if(slot===45){if(!valid(a(2),64))return done(POINTER);(state.transforms.get(a(1))||identity).forEach((v,i)=>view.setFloat32(a(2)+i*4,v,true));return done(0);}
+  if(slot===47){if(!valid(a(1),24))return done(POINTER);const v={x:get(a(1)),y:get(a(1)+4),width:get(a(1)+8),height:get(a(1)+12),minZ:view.getFloat32(a(1)+16,true),maxZ:view.getFloat32(a(1)+20,true)};const target=resources.get(state.renderTarget);if(!target||v.width===0||v.height===0||v.x+v.width>target.width||v.y+v.height>target.height||!(v.minZ>=0&&v.maxZ<=1&&v.minZ<=v.maxZ))return done(INVALID);state.viewport=v;backend.viewport?.(v);return done(0);}
+  if(slot===48){if(!valid(a(1),24))return done(POINTER);const v=state.viewport;[v.x,v.y,v.width,v.height].forEach((x,i)=>put(a(1)+i*4,x));view.setFloat32(a(1)+16,v.minZ,true);view.setFloat32(a(1)+20,v.maxZ,true);return done(0);}
+  if(slot===57){if(a(1)===0||a(1)>209)return done(INVALID);try{backend.states.set(a(1),a(2));}catch(err){if(!err.message.startsWith('Unsupported'))throw err;if(err.message.includes('render state '+a(1))){state.renderStates.set(a(1),a(2));events[events.length-1].recorded={state:a(1),value:a(2),scope:'render state stored for GetRenderState; no WebGL2 translation yet'};return done(0);}events[events.length-1].rejected={state:a(1),value:a(2),reason:err.message};return done(INVALID);}return done(0);}
+  if(slot===58){if(!valid(a(2)))return done(INVALID);const translated=backend.states.snapshot()[a(1)];const value=translated!==undefined?translated:state.renderStates.get(a(1));if(value===undefined)return done(INVALID);put(a(2),value);return done(0);}
+  if(slot===64){if(!valid(a(2)))return done(POINTER);put(a(2),state.textures.get(a(1))||0);return done(0);}
+  if(slot===65){if(a(1)>15)return done(INVALID);if(a(2)!==0)throw new Error('UNIMPLEMENTED_DEVICE9_METHOD: 65 (SetTexture with a texture object)');state.textures.set(a(1),0);return done(0);}
+  if(slot===66||slot===68){const map=slot===66?state.stageStates:state.samplerStates;if(!valid(a(3)))return done(POINTER);const key=a(1)+':'+a(2);if(!map.has(key))return done(INVALID);put(a(3),map.get(key));return done(0);}
+  if(slot===67||slot===69){const map=slot===67?state.stageStates:state.samplerStates;if(a(1)>15||a(2)===0||a(2)>(slot===67?32:13))return done(INVALID);map.set(a(1)+':'+a(2),a(3));events[events.length-1].recorded={stage:a(1),type:a(2),value:a(3),scope:'recorded for later translation; not applied to WebGL2'};return done(0);}
+  if(slot===75){if(!valid(a(1),16))return done(POINTER);const r=Array.from({length:4},(_,i)=>view.getInt32(a(1)+i*4,true));if(r[2]<r[0]||r[3]<r[1])return done(INVALID);state.scissor=r;return done(0);}
+  if(slot===76){if(!valid(a(1),16))return done(POINTER);state.scissor.forEach((v,i)=>view.setInt32(a(1)+i*4,v,true));return done(0);}
+  if(slot===77){if(!(creation.behaviorFlags&0x80)&&!!a(1)!==softwareVertexProcessing)return done(INVALID);softwareVertexProcessing=!!a(1);return done(0);}
+  if(slot===78)return done(softwareVertexProcessing?1:0);
+  if(slot===89){const code=a(1);if(code&~0x0fffffff)return done(INVALID);const position=code&0xe;if(![0,2,4,6,8,0xa,0xc,0xe].includes(position))return done(INVALID);fvf=code;events[events.length-1].fvf=code;return done(0);}
   if(slot===90){if(!valid(a(1)))return done(INVALID);put(a(1),fvf);return done(0);}
+  if(slot===92||slot===107){if(a(1)!==0)throw new Error('UNIMPLEMENTED_DEVICE9_METHOD: '+slot+' (shader object)');if(slot===92)state.vertexShader=0;else state.pixelShader=0;return done(0);}
+  if(slot===100){if(a(1)>15)return done(INVALID);if(a(2)){const o=resources.get(a(2));if(!o||o.kind!=='vertexBuffer')return done(INVALID);}state.streams.set(a(1),{buffer:a(2),offset:a(3),stride:a(4)});return done(0);}
+  if(slot===104){if(a(1)){const o=resources.get(a(1));if(!o||o.kind!=='indexBuffer')return done(INVALID);}state.indices=a(1);return done(0);}
   if(slot===83){const count=a(2),start=a(3),stride=a(4);if(!inScene||fvf!==0x44||a(1)!==4||count<1||count>4096||stride!==20||!start||start+count*3*stride>view.byteLength)return done(INVALID);
    const vertices=[];for(let i=0;i<count*3;i++){const p=start+i*stride,x=view.getFloat32(p,true),y=view.getFloat32(p+4,true),z=view.getFloat32(p+8,true),rhw=view.getFloat32(p+12,true);if(![x,y,z].every(Number.isFinite)||z<0||z>1||rhw!==1)return done(INVALID);vertices.push({x,y,z,color:view.getUint32(p+16,true)});}backend.draw(vertices);return done(0);
   }
-  if(slot===57){try{backend.states.set(a(1),a(2));}catch(err){if(err.message.startsWith('Unsupported'))return done(INVALID);throw err;}return done(0);}
-  if(slot===58){const state=backend.states.snapshot()[a(1)];if(state===undefined||!valid(a(2)))return done(INVALID);put(a(2),state);return done(0);}
   if(slot===17){if(inScene||[1,2,3,4].some(i=>a(i)))return done(INVALID);backend.present();return done(0);}
+  throw new Error('UNIMPLEMENTED_DEVICE9_METHOD: '+slot);
  }));
- return {pointer:ptr,events};
+ return {pointer:ptr,events,state,resources,backBuffer,depthSurface};
 }

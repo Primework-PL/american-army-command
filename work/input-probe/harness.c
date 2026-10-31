@@ -70,6 +70,16 @@ EX("invoke") int invoke(uint32_t target){
 EX("ret_std") void ret_std(uint32_t value,uint32_t bytes){ret(value);state.esp+=bytes;}
 EX("ci_pow") void ci_pow(void){CPU*c=&state;double value=pow(ST(1),ST(0));FPOP();FPOP();FPUSH(value);POP32(c->eip);}
 EX("double_arg") double double_arg(uint32_t offset){return MRF64(state.esp+4+offset);}
+/* x87 intrinsic imports (_CI*): operands on the FPU stack, result replaces them in ST(0). */
+EX("ci_math") void ci_math(uint32_t op){CPU*c=&state;double a=ST(0),b=ST(1),v;
+ switch(op){
+  case 0:v=fmod(b,a);FPOP();FPOP();break;case 14:v=atan2(b,a);FPOP();FPOP();break;
+  case 1:v=asin(a);FPOP();break;case 2:v=acos(a);FPOP();break;case 3:v=exp(a);FPOP();break;case 4:v=sinh(a);FPOP();break;case 5:v=cosh(a);FPOP();break;case 6:v=tanh(a);FPOP();break;
+  case 7:v=sqrt(a);FPOP();break;case 8:v=log(a);FPOP();break;case 9:v=log10(a);FPOP();break;case 10:v=sin(a);FPOP();break;case 11:v=cos(a);FPOP();break;case 12:v=tan(a);FPOP();break;case 13:v=atan(a);FPOP();break;
+  default:__builtin_trap();}
+ FPUSH(v);POP32(c->eip);}
+/* _ftol: truncate ST(0) to a 64-bit integer in EDX:EAX; out-of-range and NaN give the x87 indefinite value. */
+EX("ftol") void ftol(void){CPU*c=&state;double v=ST(0);FPOP();long long r=(v>=-9223372036854775808.0&&v<9223372036854775808.0)?(long long)v:(long long)0x8000000000000000ull;c->eax=(uint32_t)r;c->edx=(uint32_t)((unsigned long long)r>>32);POP32(c->eip);}
 EX("method") uint32_t method(uint32_t target,uint32_t object,uint32_t count,uint32_t a,uint32_t b,uint32_t d,uint32_t f){
  if(count>4)__builtin_trap();setup(0x1000000,0);CPU*c=&state;uint32_t args[4]={a,b,d,f};
  uint32_t sp=c->esp,bp=c->ebp,bx=c->ebx,si=c->esi,di=c->edi;c->ecx=object;
