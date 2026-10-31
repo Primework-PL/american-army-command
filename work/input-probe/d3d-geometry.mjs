@@ -6,14 +6,14 @@ export const PRIMITIVES={1:{mode:'POINTS',count:n=>n},2:{mode:'LINES',count:n=>n
 const DECL_TYPES={0:{size:1,type:'FLOAT'},1:{size:2,type:'FLOAT'},2:{size:3,type:'FLOAT'},3:{size:4,type:'FLOAT'},4:{size:4,type:'UNSIGNED_BYTE',normalized:true,bgra:true},5:{size:4,type:'UNSIGNED_BYTE'},6:{size:2,type:'SHORT'},7:{size:4,type:'SHORT'},8:{size:4,type:'UNSIGNED_BYTE',normalized:true},9:{size:2,type:'SHORT',normalized:true},10:{size:4,type:'SHORT',normalized:true}};
 const USAGES={0:'position',3:'normal',4:'positionT',5:'texcoord',10:'color'};
 // Attribute list for one vertex stream. FVF texcoord sizes come from the two-bit fields above bit 16 (0=2 floats, 1=3, 2=4, 3=1).
-export function vertexLayout({fvf=0,elements=null,stride}){
- const attributes=[];const problems=[];
+export function vertexLayout({fvf=0,elements=null,stride,strides=null}){
+ const attributes=[];const problems=[];const strideOf=stream=>strides?strides[stream]:stream===0?stride:undefined;
  if(elements){
   for(const e of elements){const t=DECL_TYPES[e.type],usage=USAGES[e.usage];
    if(!t||!usage){problems.push('vertex element usage '+e.usage+' type '+e.type);continue;}
-   if(e.stream!==0){problems.push('vertex stream '+e.stream);continue;}
+   if(strideOf(e.stream)===undefined){problems.push('vertex stream '+e.stream+' not bound');continue;}
    if(usage==='color'&&e.usageIndex>1){problems.push('colour set '+e.usageIndex);continue;}
-   attributes.push({name:usage==='color'?(e.usageIndex?'specular':'diffuse'):usage==='texcoord'?'texcoord'+e.usageIndex:usage,offset:e.offset,...t});}
+   attributes.push({name:usage==='color'?(e.usageIndex?'specular':'diffuse'):usage==='texcoord'?'texcoord'+e.usageIndex:usage,offset:e.offset,stream:e.stream,...t});}
  }else{
   let offset=0;const position=fvf&0xe;
   if(position===0x2){attributes.push({name:'position',offset,size:3,type:'FLOAT'});offset+=12;}
@@ -29,7 +29,7 @@ export function vertexLayout({fvf=0,elements=null,stride}){
   if(offset>stride)problems.push('FVF needs '+offset+' bytes but stride is '+stride);
  }
  if(!attributes.some(a=>a.name==='position'||a.name==='positionT'))problems.push('no position attribute');
- for(const a of attributes)if(a.offset+a.size*(a.type==='FLOAT'?4:a.type==='SHORT'?2:1)>stride)problems.push(a.name+' exceeds stride');
+ for(const a of attributes){a.stream??=0;const s=strideOf(a.stream);if(s!==undefined&&a.offset+a.size*(a.type==='FLOAT'?4:a.type==='SHORT'?2:1)>s)problems.push(a.name+' exceeds stride of stream '+a.stream);}
  return {attributes,problems};
 }
 // Decode one texture level from guest memory into something texImage2D/compressedTexImage2D accepts.
@@ -60,8 +60,11 @@ export function combinerSource(stages,problems){
   if(colorOp===1)break;
   if(!OPS[colorOp]){problems.push('stage '+s+' colour op '+colorOp);break;}
   if(!OPS[alphaOp]||alphaOp===1&&s===0){problems.push('stage '+s+' alpha op '+alphaOp);break;}
-  if(st.coordIndex>7){problems.push('stage '+s+' generated texture coordinates 0x'+st.coordIndex.toString(16));break;}
-  const sample=st.bound?'texture(uTexture'+s+', '+(st.transform?'(uTextureMatrix'+s+'*vec4(vTexcoord'+Math.min(st.coordIndex,3)+',0.0,1.0)).xy':'vTexcoord'+Math.min(st.coordIndex,3))+')':'vec4(0.0)';
+  const generated=st.coordIndex&0xffff0000,set=st.coordIndex&0xffff;
+  // D3DTSS_TCI_*: 0x10000 camera-space normal, 0x20000 camera-space position, 0x30000 camera-space reflection vector; anything else stops here.
+  const source=generated===0?'vec4(vTexcoord'+Math.min(set,3)+',0.0,1.0)':generated===0x10000?'vec4(normalize(vCameraNormal),1.0)':generated===0x20000?'vec4(vCameraPosition,1.0)':generated===0x30000?'vec4(reflect(normalize(vCameraPosition),normalize(vCameraNormal)),1.0)':null;
+  if(!source){problems.push('stage '+s+' generated texture coordinates 0x'+st.coordIndex.toString(16));break;}
+  const sample=st.bound?'texture(uTexture'+s+', '+(st.transform?'(uTextureMatrix'+s+'*'+source+').xy':'('+source+').xy')+')':'vec4(0.0)';
   src+=' { vec4 tex='+sample+';vec4 a1='+argExpression(st.colorArg1,problems)+';vec4 a2='+argExpression(st.colorArg2,problems)+';vec4 c=('+OPS[colorOp]+');';
   src+='a1='+argExpression(st.alphaArg1,problems)+';a2='+argExpression(st.alphaArg2,problems)+';vec4 al='+(alphaOp===1?'cur':'('+OPS[alphaOp]+')')+';cur=vec4(c.rgb,al.a); }\n';
  }
@@ -77,13 +80,14 @@ export function createGeometryRenderer(gl,{framebuffer,width,height,events=[]}){
   const vs=`#version 300 es
 layout(location=0) in vec4 aPosition;layout(location=1) in vec3 aNormal;layout(location=2) in vec4 aDiffuse;layout(location=3) in vec4 aSpecular;
 layout(location=4) in vec4 aTexcoord0;layout(location=5) in vec4 aTexcoord1;layout(location=6) in vec4 aTexcoord2;layout(location=7) in vec4 aTexcoord3;
-uniform mat4 uMatrix;uniform vec2 uTargetSize;out vec4 vDiffuse;out vec4 vSpecular;out vec2 vTexcoord0;out vec2 vTexcoord1;out vec2 vTexcoord2;out vec2 vTexcoord3;
+uniform mat4 uMatrix;uniform mat4 uModelView;uniform vec2 uTargetSize;out vec4 vDiffuse;out vec4 vSpecular;out vec2 vTexcoord0;out vec2 vTexcoord1;out vec2 vTexcoord2;out vec2 vTexcoord3;out vec3 vCameraPosition;out vec3 vCameraNormal;
 void main(){
+ vCameraPosition=(uModelView*vec4(aPosition.xyz,1.0)).xyz;vCameraNormal=mat3(uModelView)*${names.has('normal')?'aNormal':'vec3(0.0,0.0,1.0)'};
  ${positionT?'float w=aPosition.w>0.0?1.0/aPosition.w:1.0;vec2 ndc=vec2(aPosition.x/uTargetSize.x*2.0-1.0,1.0-aPosition.y/uTargetSize.y*2.0);gl_Position=vec4(ndc*w,(aPosition.z*2.0-1.0)*w,w);':'vec4 p=uMatrix*vec4(aPosition.xyz,1.0);gl_Position=vec4(p.x,p.y,2.0*p.z-p.w,p.w);'}
  vDiffuse=${names.has('diffuse')?'aDiffuse':'vec4(1.0)'};vSpecular=${names.has('specular')?'aSpecular':'vec4(0.0)'};
  vTexcoord0=aTexcoord0.xy;vTexcoord1=aTexcoord1.xy;vTexcoord2=aTexcoord2.xy;vTexcoord3=aTexcoord3.xy;}`;
   const fs=`#version 300 es
-precision highp float;in vec4 vDiffuse;in vec4 vSpecular;in vec2 vTexcoord0;in vec2 vTexcoord1;in vec2 vTexcoord2;in vec2 vTexcoord3;
+precision highp float;in vec4 vDiffuse;in vec4 vSpecular;in vec2 vTexcoord0;in vec2 vTexcoord1;in vec2 vTexcoord2;in vec2 vTexcoord3;in vec3 vCameraPosition;in vec3 vCameraNormal;
 uniform sampler2D uTexture0;uniform sampler2D uTexture1;uniform sampler2D uTexture2;uniform sampler2D uTexture3;uniform mat4 uTextureMatrix0;uniform mat4 uTextureMatrix1;uniform mat4 uTextureMatrix2;uniform mat4 uTextureMatrix3;
 uniform vec4 uFactor;uniform int uAlphaFunc;uniform float uAlphaRef;out vec4 oColor;
 void main(){vec4 cur=vDiffuse;
@@ -94,7 +98,7 @@ ${combinerSource(stages,problems)}
   if(problems.length)return null;
   const p=gl.createProgram();const v=compile(gl.VERTEX_SHADER,vs),f=compile(gl.FRAGMENT_SHADER,fs);gl.attachShader(p,v);gl.attachShader(p,f);gl.linkProgram(p);gl.deleteShader(v);gl.deleteShader(f);
   if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error('Program link failed: '+gl.getProgramInfoLog(p));
-  const entry={program:p,uniforms:Object.fromEntries(['uMatrix','uTargetSize','uFactor','uAlphaFunc','uAlphaRef','uTexture0','uTexture1','uTexture2','uTexture3','uTextureMatrix0','uTextureMatrix1','uTextureMatrix2','uTextureMatrix3'].map(n=>[n,gl.getUniformLocation(p,n)]))};
+  const entry={program:p,uniforms:Object.fromEntries(['uMatrix','uModelView','uTargetSize','uFactor','uAlphaFunc','uAlphaRef','uTexture0','uTexture1','uTexture2','uTexture3','uTextureMatrix0','uTextureMatrix1','uTextureMatrix2','uTextureMatrix3'].map(n=>[n,gl.getUniformLocation(p,n)]))};
   programs.set(key,entry);return entry;
  }
  function buffer(kind,resource,heap){
@@ -127,7 +131,8 @@ ${combinerSource(stages,problems)}
  function draw(payload){
   const problems=[];const record={type:payload.type,primitives:payload.primitives,problems};
   if(payload.shaders&&(payload.shaders.vertex||payload.shaders.pixel))problems.push('programmable shaders bound');
-  const layout=vertexLayout({fvf:payload.fvf,elements:payload.elements,stride:payload.stride});problems.push(...layout.problems);
+  const streams=payload.streams||[{buffer:payload.vertexBuffer,offset:payload.vertexOffset||0,stride:payload.stride}];
+  const layout=vertexLayout({fvf:payload.fvf,elements:payload.elements,stride:payload.stride,strides:streams.map(st=>st&&st.buffer?st.stride:undefined)});problems.push(...layout.problems);
   const positionT=layout.attributes.some(a=>a.name==='positionT');
   const stages=[];for(let s=0;s<4;s++){const st=payload.stages[s]||{};const bound=!!payload.textures[s];stages.push({colorOp:st[1]??(s===0?4:1),colorArg1:st[2]??2,colorArg2:st[3]??1,alphaOp:st[4]??(s===0?2:1),alphaArg1:st[5]??2,alphaArg2:st[6]??1,coordIndex:st[11]??s,transform:(st[24]??0)!==0,bound});}
   const prim=PRIMITIVES[payload.type];if(!prim)problems.push('primitive type '+payload.type);
@@ -140,15 +145,17 @@ ${combinerSource(stages,problems)}
   gl.bindFramebuffer(gl.FRAMEBUFFER,framebuffer);
   const vp=payload.viewport;gl.viewport(vp.x,height-vp.y-vp.height,vp.width,vp.height);gl.depthRange(vp.minZ,vp.maxZ);
   gl.useProgram(entry.program);
-  const vertexHandle=buffer('vertex',payload.vertexBuffer,payload.heap);
   const slots={position:0,positionT:0,normal:1,diffuse:2,specular:3,texcoord0:4,texcoord1:5,texcoord2:6,texcoord3:7};
   for(let i=0;i<8;i++)gl.disableVertexAttribArray(i);
-  gl.bindBuffer(gl.ARRAY_BUFFER,vertexHandle);
-  for(const a of layout.attributes){const slot=slots[a.name];if(slot===undefined)continue;gl.enableVertexAttribArray(slot);
-   if(a.bgra){gl.vertexAttribPointer(slot,4,gl.UNSIGNED_BYTE,true,payload.stride,payload.vertexOffset+a.offset);record.bgra=true;}
-   else gl.vertexAttribPointer(slot,a.size,typeOf(a.type),!!a.normalized,payload.stride,payload.vertexOffset+a.offset);}
-  const t=payload.transforms;const combined=multiply(multiply(t.world||IDENTITY,t.view||IDENTITY),t.projection||IDENTITY);
-  gl.uniformMatrix4fv(entry.uniforms.uMatrix,false,combined);gl.uniform2f(entry.uniforms.uTargetSize,width,height);
+  const bindAttributes=baseVertex=>{let bound=-1;
+   for(const a of layout.attributes){const slot=slots[a.name];if(slot===undefined)continue;const st=streams[a.stream];
+    if(bound!==a.stream){gl.bindBuffer(gl.ARRAY_BUFFER,buffer('vertex',st.buffer,payload.heap));bound=a.stream;}
+    gl.enableVertexAttribArray(slot);const at=st.offset+a.offset+baseVertex*st.stride;
+    if(a.bgra){gl.vertexAttribPointer(slot,4,gl.UNSIGNED_BYTE,true,st.stride,at);record.bgra=true;}
+    else gl.vertexAttribPointer(slot,a.size,typeOf(a.type),!!a.normalized,st.stride,at);}};
+  bindAttributes(0);record.streams=[...new Set(layout.attributes.map(a=>a.stream))].length;
+  const t=payload.transforms;const modelView=multiply(t.world||IDENTITY,t.view||IDENTITY),combined=multiply(modelView,t.projection||IDENTITY);
+  gl.uniformMatrix4fv(entry.uniforms.uMatrix,false,combined);gl.uniformMatrix4fv(entry.uniforms.uModelView,false,modelView);gl.uniform2f(entry.uniforms.uTargetSize,width,height);
   const factor=(rs[60]??0xffffffff)>>>0;gl.uniform4f(entry.uniforms.uFactor,((factor>>16)&255)/255,((factor>>8)&255)/255,(factor&255)/255,(factor>>>24)/255);
   gl.uniform1i(entry.uniforms.uAlphaFunc,alphaFunc);gl.uniform1f(entry.uniforms.uAlphaRef,((rs[24]??0)&255)/255);
   for(let s=0;s<4;s++){const tex=payload.textures[s];gl.activeTexture(gl.TEXTURE0+s);if(tex){if(!texture(tex.resource,tex.sampler,payload.heap,problems)){record.skipped=true;events.push(record);return record;}}else gl.bindTexture(gl.TEXTURE_2D,null);
@@ -159,10 +166,8 @@ ${combinerSource(stages,problems)}
   const count=prim.count(payload.primitives);
   if(payload.indexBuffer){const handle=buffer('index',payload.indexBuffer,payload.heap);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,handle);
    const wide=payload.indexBuffer.format===102;
-   if(payload.baseVertex){
-    // D3D adds BaseVertexIndex to every index; WebGL2 has no base-vertex draw, so re-point the vertex attributes instead.
-    for(const a of layout.attributes){const slot=slots[a.name];if(slot===undefined)continue;gl.vertexAttribPointer(slot,a.bgra?4:a.size,a.bgra?gl.UNSIGNED_BYTE:typeOf(a.type),!!(a.normalized||a.bgra),payload.stride,payload.vertexOffset+a.offset+payload.baseVertex*payload.stride);}
-   }
+   // D3D adds BaseVertexIndex to every index; WebGL2 has no base-vertex draw, so re-point the vertex attributes instead.
+   if(payload.baseVertex)bindAttributes(payload.baseVertex);
    gl.drawElements(gl[prim.mode],count,wide?gl.UNSIGNED_INT:gl.UNSIGNED_SHORT,payload.startIndex*(wide?4:2));
   }else gl.drawArrays(gl[prim.mode],payload.startVertex||0,count);
   const error=gl.getError();if(error){record.glError=error;record.skipped=true;}else record.drawn=count;
