@@ -1,6 +1,7 @@
 import {createRenderStateTranslator} from './d3d-render-states.mjs';
 import {writeDeviceCaps} from './d3d-caps.mjs';
 import {createResourceFactory,TEXTURE_FORMATS} from './d3d-resources.mjs';
+import {createGeometryRenderer} from './d3d-geometry.mjs';
 export function createDeviceBackend(canvas){
  const gl=canvas.getContext('webgl2',{alpha:false,antialias:false,depth:true,preserveDrawingBuffer:true});if(!gl)throw new Error('WebGL2 unavailable');
  const states=createRenderStateTranslator(gl);let disposed=false;
@@ -10,7 +11,7 @@ export function createDeviceBackend(canvas){
  gl.bindFramebuffer(gl.FRAMEBUFFER,framebuffer);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,color,0);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,depth);
  if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE){gl.deleteFramebuffer(framebuffer);gl.deleteTexture(color);gl.deleteRenderbuffer(depth);throw new Error('Backbuffer unavailable');}
  gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT);
- let pipeline;
+ let pipeline;const geometry=createGeometryRenderer(gl,{framebuffer,width:canvas.width,height:canvas.height});
  function getPipeline(){
   if(pipeline)return pipeline;const shaders=[];
   const compile=(type,src)=>{const shader=gl.createShader(type);shaders.push(shader);gl.shaderSource(shader,src);gl.compileShader(shader);if(!gl.getShaderParameter(shader,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(shader));return shader;};
@@ -23,14 +24,16 @@ export function createDeviceBackend(canvas){
   }catch(err){gl.deleteProgram(program);throw err;}finally{shaders.forEach(x=>gl.deleteShader(x));}
  }
  const ready=()=>!disposed&&!gl.isContextLost();
- return {ready,states,
+ return {ready,states,geometry,
+  drawBuffers(payload){if(!ready())throw new Error('Device lost');gl.bindVertexArray(null);return geometry.draw(payload);},
+  releaseResource(resource){geometry.release(resource);},
   draw(vertices){if(!ready())throw new Error('Device lost');const data=new Float32Array(vertices.length*7);vertices.forEach((v,i)=>data.set([(v.x+.5)/canvas.width*2-1,1-(v.y+.5)/canvas.height*2,v.z*2-1,((v.color>>>16)&255)/255,((v.color>>>8)&255)/255,(v.color&255)/255,(v.color>>>24)/255],i*7));
    const p=getPipeline();gl.bindFramebuffer(gl.FRAMEBUFFER,framebuffer);gl.viewport(0,0,canvas.width,canvas.height);gl.useProgram(p.program);gl.bindVertexArray(p.vao);gl.bindBuffer(gl.ARRAY_BUFFER,p.buffer);gl.bufferData(gl.ARRAY_BUFFER,data,gl.STREAM_DRAW);gl.disable(gl.CULL_FACE);gl.drawArrays(gl.TRIANGLES,0,vertices.length);if(gl.getError())throw new Error('DrawPrimitiveUP failed');
   },
   clear(flags,color,z){if(!ready())throw new Error('Device lost');gl.bindFramebuffer(gl.FRAMEBUFFER,framebuffer);gl.disable(gl.SCISSOR_TEST);gl.colorMask(true,true,true,true);gl.clearColor(((color>>>16)&255)/255,((color>>>8)&255)/255,(color&255)/255,(color>>>24)/255);gl.clearDepth(z);const mask=states.snapshot()[14];if(flags&2)gl.depthMask(true);gl.clear((flags&1?gl.COLOR_BUFFER_BIT:0)|(flags&2?gl.DEPTH_BUFFER_BIT:0));if(flags&2)gl.depthMask(!!mask);if(gl.getError())throw new Error('GL clear failed');},
   present(){if(!ready())throw new Error('Device lost');gl.bindFramebuffer(gl.READ_FRAMEBUFFER,framebuffer);gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,null);gl.blitFramebuffer(0,0,canvas.width,canvas.height,0,0,canvas.width,canvas.height,gl.COLOR_BUFFER_BIT,gl.NEAREST);gl.flush();if(gl.getError())throw new Error('GL present failed');},
   pixel(presented=false,x=0,y=0){gl.bindFramebuffer(gl.FRAMEBUFFER,presented?null:framebuffer);const data=new Uint8Array(4);gl.readPixels(x,y,1,1,gl.RGBA,gl.UNSIGNED_BYTE,data);if(gl.getError())throw new Error('Readback failed');return [...data];},
-  dispose(){if(disposed)return;gl.bindFramebuffer(gl.FRAMEBUFFER,null);if(pipeline){gl.bindVertexArray(null);gl.useProgram(null);gl.deleteVertexArray(pipeline.vao);gl.deleteBuffer(pipeline.buffer);gl.deleteProgram(pipeline.program);}gl.deleteFramebuffer(framebuffer);gl.deleteTexture(color);gl.deleteRenderbuffer(depth);disposed=true;}
+  dispose(){if(disposed)return;gl.bindFramebuffer(gl.FRAMEBUFFER,null);geometry.dispose();if(pipeline){gl.bindVertexArray(null);gl.useProgram(null);gl.deleteVertexArray(pipeline.vao);gl.deleteBuffer(pipeline.buffer);gl.deleteProgram(pipeline.program);}gl.deleteFramebuffer(framebuffer);gl.deleteTexture(color);gl.deleteRenderbuffer(depth);disposed=true;}
  };
 }
 // IDirect3DDevice9 adapter. Implemented methods are bounded; every other slot fails explicitly.
@@ -41,7 +44,7 @@ export function createDeviceInterface({view,registerMethod,backend,base=0x2b0000
  const names={10:'SetCursorProperties',11:'SetCursorPosition',19:'GetRasterStatus',20:'SetDialogBoxMode',49:'SetMaterial',50:'GetMaterial',51:'SetLight',52:'GetLight',53:'LightEnable',54:'GetLightEnable',55:'SetClipPlane',56:'GetClipPlane',70:'ValidateDevice',4:'GetAvailableTextureMem',5:'EvictManagedResources',6:'GetDirect3D',7:'GetDeviceCaps',8:'GetDisplayMode',9:'GetCreationParameters',12:'ShowCursor',15:'GetNumberOfSwapChains',17:'Present',18:'GetBackBuffer',21:'SetGammaRamp',22:'GetGammaRamp',23:'CreateTexture',26:'CreateVertexBuffer',27:'CreateIndexBuffer',81:'DrawPrimitive',82:'DrawIndexedPrimitive',86:'CreateVertexDeclaration',87:'SetVertexDeclaration',88:'GetVertexDeclaration',91:'CreateVertexShader',93:'GetVertexShader',94:'SetVertexShaderConstantF',95:'GetVertexShaderConstantF',96:'SetVertexShaderConstantI',97:'GetVertexShaderConstantI',98:'SetVertexShaderConstantB',99:'GetVertexShaderConstantB',106:'CreatePixelShader',108:'GetPixelShader',109:'SetPixelShaderConstantF',110:'GetPixelShaderConstantF',111:'SetPixelShaderConstantI',112:'GetPixelShaderConstantI',113:'SetPixelShaderConstantB',114:'GetPixelShaderConstantB',37:'SetRenderTarget',38:'GetRenderTarget',39:'SetDepthStencilSurface',40:'GetDepthStencilSurface',41:'BeginScene',42:'EndScene',43:'Clear',44:'SetTransform',45:'GetTransform',47:'SetViewport',48:'GetViewport',57:'SetRenderState',58:'GetRenderState',64:'GetTexture',65:'SetTexture',66:'GetTextureStageState',67:'SetTextureStageState',68:'GetSamplerState',69:'SetSamplerState',75:'SetScissorRect',76:'GetScissorRect',77:'SetSoftwareVertexProcessing',78:'GetSoftwareVertexProcessing',83:'DrawPrimitiveUP',89:'SetFVF',90:'GetFVF',92:'SetVertexShader',100:'SetStreamSource',104:'SetIndices',107:'SetPixelShader'};
  const ptr=base+119*4;put(ptr,base);
  let arenaCursor=ptr+4;const localTable=n=>{if(tableArena)return tableArena(n);const p=arenaCursor;arenaCursor+=n;return p;};
- const resources=createResourceFactory({view,registerMethod,allocate,free,events,devicePointer:ptr,tableArena:localTable});
+ const resources=createResourceFactory({view,registerMethod,allocate,free,events,devicePointer:ptr,tableArena:localTable,onRelease:o=>backend.releaseResource?.(o)});
  const backBuffer=resources.surface({width:parameters.width,height:parameters.height,format:parameters.backBufferFormat,usage:1,role:'backbuffer'});
  const depthSurface=parameters.enableAutoDepthStencil?resources.surface({width:parameters.width,height:parameters.height,format:parameters.autoDepthStencilFormat,usage:2,role:'auto depth stencil'}):null;
  const state={renderTarget:backBuffer.pointer,depthStencil:depthSurface?depthSurface.pointer:0,viewport:{x:0,y:0,width:parameters.width,height:parameters.height,minZ:0,maxZ:1},scissor:[0,0,parameters.width,parameters.height],transforms:new Map(),textures:new Map(),stageStates:new Map(),samplerStates:new Map(),streams:new Map(),indices:0,vertexShader:0,pixelShader:0,vertexDeclaration:0,constants:{vertexF:new Map(),vertexI:new Map(),vertexB:new Map(),pixelF:new Map(),pixelI:new Map(),pixelB:new Map()},gammaRamp:null,material:null,lights:new Map(),lightsEnabled:new Map(),clipPlanes:new Map(),cursor:{x:0,y:0,hotspot:null,surface:0},dialogBoxMode:false,renderStates:new Map()};
@@ -106,7 +109,15 @@ export function createDeviceInterface({view,registerMethod,backend,base=0x2b0000
    const buffer=resources.get(stream.buffer);if(!buffer||buffer.kind!=='vertexBuffer')return done(INVALID);
    if(!fvf&&!state.vertexDeclaration)return done(INVALID);const draw={type,primitives,fvf,declaration:state.vertexDeclaration?resources.get(state.vertexDeclaration)?.summary:null,shaders:{vertex:state.vertexShader,pixel:state.pixelShader},stride:stream.stride,vertexBuffer:stream.buffer,textures:[...state.textures.entries()].filter(([,t])=>t).map(([stage])=>stage)};
    if(slot===82){const indices=resources.get(state.indices);if(!indices||indices.kind!=='indexBuffer')return done(INVALID);Object.assign(draw,{indexBuffer:state.indices,baseVertex:a(2)|0,minIndex:a(3),vertices:a(4),startIndex:a(5)});}else draw.startVertex=a(2);
-   if(backend.drawBuffers)backend.drawBuffers(draw);else draw.scope='geometry draw recorded on the adapter; backend has no stream/texture rasterisation yet';
+   if(backend.drawBuffers){
+    const declaration=state.vertexDeclaration?resources.get(state.vertexDeclaration):null;const sampler=(s,t,d)=>state.samplerStates.has(s+':'+t)?state.samplerStates.get(s+':'+t):d;
+    const payload={...draw,elements:declaration?declaration.elements:null,vertexBuffer:buffer,vertexOffset:stream.offset,indexBuffer:slot===82?resources.get(state.indices):null,heap:view.buffer,
+     transforms:{world:state.transforms.get(256),view:state.transforms.get(2),projection:state.transforms.get(3),texture0:state.transforms.get(16),texture1:state.transforms.get(17),texture2:state.transforms.get(18),texture3:state.transforms.get(19)},
+     textures:[0,1,2,3].map(s=>{const t=state.textures.get(s);return t?{resource:resources.get(t),sampler:{addressU:sampler(s,1,1),addressV:sampler(s,2,1),magFilter:sampler(s,5,1),minFilter:sampler(s,6,1),mipFilter:sampler(s,7,0)}}:null;}),
+     stages:[0,1,2,3].map(s=>{const o={};for(const [k,v] of state.stageStates)if(k.startsWith(s+':'))o[k.slice(k.indexOf(':')+1)]=v;return o;}),
+     renderStates:{...backend.states.snapshot(),...Object.fromEntries(state.renderStates)},viewport:state.viewport,scissor:state.scissor};
+    const record=backend.drawBuffers(payload,draw);if(record)draw.result=record;
+   }else draw.scope='geometry draw recorded on the adapter; backend has no stream/texture rasterisation yet';
    own.draw=draw;return done(0);}
   if(slot===66||slot===68){const map=slot===66?state.stageStates:state.samplerStates;if(!valid(a(3)))return done(POINTER);const key=a(1)+':'+a(2);if(!map.has(key))return done(INVALID);put(a(3),map.get(key));return done(0);}
   if(slot===67||slot===69){const map=slot===67?state.stageStates:state.samplerStates;if(a(1)>15||a(2)===0||a(2)>(slot===67?32:13))return done(INVALID);map.set(a(1)+':'+a(2),a(3));own.recorded={stage:a(1),type:a(2),value:a(3),scope:'recorded for later translation; not applied to WebGL2'};return done(0);}

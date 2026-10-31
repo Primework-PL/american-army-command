@@ -1,0 +1,174 @@
+// Fixed-function Direct3D 9 geometry on WebGL2: vertex layouts (FVF or declarations), guest-memory textures,
+// texture-stage combiners, alpha test, cull mode and the world/view/projection chain.
+// Anything outside the translated subset is reported in the draw record and the draw is skipped: no pixels are invented.
+import {TEXTURE_FORMATS} from './d3d-resources.mjs';
+export const PRIMITIVES={1:{mode:'POINTS',count:n=>n},2:{mode:'LINES',count:n=>n*2},3:{mode:'LINE_STRIP',count:n=>n+1},4:{mode:'TRIANGLES',count:n=>n*3},5:{mode:'TRIANGLE_STRIP',count:n=>n+2},6:{mode:'TRIANGLE_FAN',count:n=>n+2}};
+const DECL_TYPES={0:{size:1,type:'FLOAT'},1:{size:2,type:'FLOAT'},2:{size:3,type:'FLOAT'},3:{size:4,type:'FLOAT'},4:{size:4,type:'UNSIGNED_BYTE',normalized:true,bgra:true},5:{size:4,type:'UNSIGNED_BYTE'},6:{size:2,type:'SHORT'},7:{size:4,type:'SHORT'},8:{size:4,type:'UNSIGNED_BYTE',normalized:true},9:{size:2,type:'SHORT',normalized:true},10:{size:4,type:'SHORT',normalized:true}};
+const USAGES={0:'position',3:'normal',4:'positionT',5:'texcoord',10:'color'};
+// Attribute list for one vertex stream. FVF texcoord sizes come from the two-bit fields above bit 16 (0=2 floats, 1=3, 2=4, 3=1).
+export function vertexLayout({fvf=0,elements=null,stride}){
+ const attributes=[];const problems=[];
+ if(elements){
+  for(const e of elements){const t=DECL_TYPES[e.type],usage=USAGES[e.usage];
+   if(!t||!usage){problems.push('vertex element usage '+e.usage+' type '+e.type);continue;}
+   if(e.stream!==0){problems.push('vertex stream '+e.stream);continue;}
+   if(usage==='color'&&e.usageIndex>1){problems.push('colour set '+e.usageIndex);continue;}
+   attributes.push({name:usage==='color'?(e.usageIndex?'specular':'diffuse'):usage==='texcoord'?'texcoord'+e.usageIndex:usage,offset:e.offset,...t});}
+ }else{
+  let offset=0;const position=fvf&0xe;
+  if(position===0x2){attributes.push({name:'position',offset,size:3,type:'FLOAT'});offset+=12;}
+  else if(position===0x4){attributes.push({name:'positionT',offset,size:4,type:'FLOAT'});offset+=16;}
+  else if(position>=0x6){const blends=(position-0x6)/2+1;attributes.push({name:'position',offset,size:3,type:'FLOAT'});offset+=12+blends*4;problems.push('vertex blend weights ignored');}
+  else problems.push('FVF without position');
+  if(fvf&0x10){attributes.push({name:'normal',offset,size:3,type:'FLOAT'});offset+=12;}
+  if(fvf&0x20){offset+=4;}
+  if(fvf&0x40){attributes.push({name:'diffuse',offset,size:4,type:'UNSIGNED_BYTE',normalized:true,bgra:true});offset+=4;}
+  if(fvf&0x80){attributes.push({name:'specular',offset,size:4,type:'UNSIGNED_BYTE',normalized:true,bgra:true});offset+=4;}
+  const sets=(fvf>>8)&0xf;
+  for(let i=0;i<sets;i++){const code=(fvf>>(16+i*2))&3,size=[2,3,4,1][code];attributes.push({name:'texcoord'+i,offset,size,type:'FLOAT'});offset+=size*4;}
+  if(offset>stride)problems.push('FVF needs '+offset+' bytes but stride is '+stride);
+ }
+ if(!attributes.some(a=>a.name==='position'||a.name==='positionT'))problems.push('no position attribute');
+ for(const a of attributes)if(a.offset+a.size*(a.type==='FLOAT'?4:a.type==='SHORT'?2:1)>stride)problems.push(a.name+' exceeds stride');
+ return {attributes,problems};
+}
+// Decode one texture level from guest memory into something texImage2D/compressedTexImage2D accepts.
+export function decodeLevel(format,level,heap){
+ const f=TEXTURE_FORMATS[format];if(!f)return null;
+ const bytes=new Uint8Array(heap,level.memory,level.size);
+ if(f.block)return {compressed:true,name:f.name,data:bytes};
+ const count=level.width*level.height;
+ if(format===21||format===22){const out=new Uint8Array(count*4);for(let i=0;i<count;i++){out[i*4]=bytes[i*4+2];out[i*4+1]=bytes[i*4+1];out[i*4+2]=bytes[i*4];out[i*4+3]=format===22?255:bytes[i*4+3];}return {name:f.name,data:out,channels:4};}
+ if(format===23){const out=new Uint8Array(count*4);for(let i=0;i<count;i++){const v=bytes[i*2]|(bytes[i*2+1]<<8);out[i*4]=((v>>11)&31)*255/31;out[i*4+1]=((v>>5)&63)*255/63;out[i*4+2]=(v&31)*255/31;out[i*4+3]=255;}return {name:f.name,data:out,channels:4};}
+ if(format===25){const out=new Uint8Array(count*4);for(let i=0;i<count;i++){const v=bytes[i*2]|(bytes[i*2+1]<<8);out[i*4]=((v>>10)&31)*255/31;out[i*4+1]=((v>>5)&31)*255/31;out[i*4+2]=(v&31)*255/31;out[i*4+3]=v&0x8000?255:0;}return {name:f.name,data:out,channels:4};}
+ if(format===26){const out=new Uint8Array(count*4);for(let i=0;i<count;i++){const v=bytes[i*2]|(bytes[i*2+1]<<8);out[i*4]=((v>>8)&15)*17;out[i*4+1]=((v>>4)&15)*17;out[i*4+2]=(v&15)*17;out[i*4+3]=(v>>12)*17;}return {name:f.name,data:out,channels:4};}
+ if(format===28){const out=new Uint8Array(count*4);for(let i=0;i<count;i++){out[i*4]=out[i*4+1]=out[i*4+2]=255;out[i*4+3]=bytes[i];}return {name:f.name,data:out,channels:4};}
+ if(format===50){const out=new Uint8Array(count*4);for(let i=0;i<count;i++){out[i*4]=out[i*4+1]=out[i*4+2]=bytes[i];out[i*4+3]=255;}return {name:f.name,data:out,channels:4};}
+ if(format===51){const out=new Uint8Array(count*4);for(let i=0;i<count;i++){out[i*4]=out[i*4+1]=out[i*4+2]=bytes[i*2];out[i*4+3]=bytes[i*2+1];}return {name:f.name,data:out,channels:4};}
+ return null;
+}
+// Row-vector D3D matrices: result = a * b, both stored row-major as 16 floats.
+export function multiply(a,b){const r=new Float32Array(16);for(let i=0;i<4;i++)for(let j=0;j<4;j++){let s=0;for(let k=0;k<4;k++)s+=a[i*4+k]*b[k*4+j];r[i*4+j]=s;}return r;}
+const IDENTITY=Object.freeze([1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]);
+const OPS={1:'disable',2:'a1',3:'a2',4:'a1*a2',5:'a1*a2*2.0',6:'a1*a2*4.0',7:'a1+a2',8:'a1+a2-0.5',9:'(a1+a2-0.5)*2.0',10:'a1-a2',11:'a1+a2-a1*a2',12:'mix(a2,a1,vDiffuse.a)',13:'mix(a2,a1,tex.a)',14:'mix(a2,a1,uFactor.a)',16:'mix(a2,a1,cur.a)',24:'vec4(vec3(4.0*dot(a1.rgb-0.5,a2.rgb-0.5)),4.0*dot(a1.rgb-0.5,a2.rgb-0.5))'};
+const ARGS={0:'vDiffuse',1:'cur',2:'tex',3:'uFactor',4:'vSpecular',6:'uFactor'};
+function argExpression(code,problems){const base=ARGS[code&0xf];if(base===undefined){problems.push('texture stage argument '+code);return 'cur';}let e=base;if(code&0x10)e='(1.0-'+e+')';if(code&0x20)e=e+'.aaaa';return e;}
+// Per-stage combiner source. Stage states default to MODULATE(texture,current)/SELECTARG1(texture) on stage 0 and DISABLE above.
+export function combinerSource(stages,problems){
+ let src='';
+ for(let s=0;s<stages.length;s++){const st=stages[s];const colorOp=st.colorOp,alphaOp=st.alphaOp;
+  if(colorOp===1)break;
+  if(!OPS[colorOp]){problems.push('stage '+s+' colour op '+colorOp);break;}
+  if(!OPS[alphaOp]||alphaOp===1&&s===0){problems.push('stage '+s+' alpha op '+alphaOp);break;}
+  if(st.coordIndex>7){problems.push('stage '+s+' generated texture coordinates 0x'+st.coordIndex.toString(16));break;}
+  const sample=st.bound?'texture(uTexture'+s+', '+(st.transform?'(uTextureMatrix'+s+'*vec4(vTexcoord'+Math.min(st.coordIndex,3)+',0.0,1.0)).xy':'vTexcoord'+Math.min(st.coordIndex,3))+')':'vec4(0.0)';
+  src+=' { vec4 tex='+sample+';vec4 a1='+argExpression(st.colorArg1,problems)+';vec4 a2='+argExpression(st.colorArg2,problems)+';vec4 c=('+OPS[colorOp]+');';
+  src+='a1='+argExpression(st.alphaArg1,problems)+';a2='+argExpression(st.alphaArg2,problems)+';vec4 al='+(alphaOp===1?'cur':'('+OPS[alphaOp]+')')+';cur=vec4(c.rgb,al.a); }\n';
+ }
+ return src;
+}
+export function createGeometryRenderer(gl,{framebuffer,width,height,events=[]}){
+ const programs=new Map(),buffers=new Map(),textures=new Map();
+ const s3tc=gl.getExtension('WEBGL_compressed_texture_s3tc');
+ const compile=(type,src)=>{const shader=gl.createShader(type);gl.shaderSource(shader,src);gl.compileShader(shader);if(!gl.getShaderParameter(shader,gl.COMPILE_STATUS)){const log=gl.getShaderInfoLog(shader);gl.deleteShader(shader);throw new Error('Shader compile failed: '+log+'\n'+src);}return shader;};
+ function program(key,attributes,stageCount,stages,positionT,alphaTest,problems){
+  if(programs.has(key))return programs.get(key);
+  const names=new Set(attributes.map(a=>a.name));
+  const vs=`#version 300 es
+layout(location=0) in vec4 aPosition;layout(location=1) in vec3 aNormal;layout(location=2) in vec4 aDiffuse;layout(location=3) in vec4 aSpecular;
+layout(location=4) in vec4 aTexcoord0;layout(location=5) in vec4 aTexcoord1;layout(location=6) in vec4 aTexcoord2;layout(location=7) in vec4 aTexcoord3;
+uniform mat4 uMatrix;uniform vec2 uTargetSize;out vec4 vDiffuse;out vec4 vSpecular;out vec2 vTexcoord0;out vec2 vTexcoord1;out vec2 vTexcoord2;out vec2 vTexcoord3;
+void main(){
+ ${positionT?'float w=aPosition.w>0.0?1.0/aPosition.w:1.0;vec2 ndc=vec2(aPosition.x/uTargetSize.x*2.0-1.0,1.0-aPosition.y/uTargetSize.y*2.0);gl_Position=vec4(ndc*w,(aPosition.z*2.0-1.0)*w,w);':'vec4 p=uMatrix*vec4(aPosition.xyz,1.0);gl_Position=vec4(p.x,p.y,2.0*p.z-p.w,p.w);'}
+ vDiffuse=${names.has('diffuse')?'aDiffuse':'vec4(1.0)'};vSpecular=${names.has('specular')?'aSpecular':'vec4(0.0)'};
+ vTexcoord0=aTexcoord0.xy;vTexcoord1=aTexcoord1.xy;vTexcoord2=aTexcoord2.xy;vTexcoord3=aTexcoord3.xy;}`;
+  const fs=`#version 300 es
+precision highp float;in vec4 vDiffuse;in vec4 vSpecular;in vec2 vTexcoord0;in vec2 vTexcoord1;in vec2 vTexcoord2;in vec2 vTexcoord3;
+uniform sampler2D uTexture0;uniform sampler2D uTexture1;uniform sampler2D uTexture2;uniform sampler2D uTexture3;uniform mat4 uTextureMatrix0;uniform mat4 uTextureMatrix1;uniform mat4 uTextureMatrix2;uniform mat4 uTextureMatrix3;
+uniform vec4 uFactor;uniform int uAlphaFunc;uniform float uAlphaRef;out vec4 oColor;
+void main(){vec4 cur=vDiffuse;
+${combinerSource(stages,problems)}
+ if(uAlphaFunc==1)discard;if(uAlphaFunc==2&&!(cur.a<uAlphaRef))discard;if(uAlphaFunc==3&&!(cur.a==uAlphaRef))discard;if(uAlphaFunc==4&&!(cur.a<=uAlphaRef))discard;
+ if(uAlphaFunc==5&&!(cur.a>uAlphaRef))discard;if(uAlphaFunc==6&&!(cur.a!=uAlphaRef))discard;if(uAlphaFunc==7&&!(cur.a>=uAlphaRef))discard;
+ oColor=cur;}`;
+  if(problems.length)return null;
+  const p=gl.createProgram();const v=compile(gl.VERTEX_SHADER,vs),f=compile(gl.FRAGMENT_SHADER,fs);gl.attachShader(p,v);gl.attachShader(p,f);gl.linkProgram(p);gl.deleteShader(v);gl.deleteShader(f);
+  if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error('Program link failed: '+gl.getProgramInfoLog(p));
+  const entry={program:p,uniforms:Object.fromEntries(['uMatrix','uTargetSize','uFactor','uAlphaFunc','uAlphaRef','uTexture0','uTexture1','uTexture2','uTexture3','uTextureMatrix0','uTextureMatrix1','uTextureMatrix2','uTextureMatrix3'].map(n=>[n,gl.getUniformLocation(p,n)]))};
+  programs.set(key,entry);return entry;
+ }
+ function buffer(kind,resource,heap){
+  const target=kind==='vertex'?gl.ARRAY_BUFFER:gl.ELEMENT_ARRAY_BUFFER;let entry=buffers.get(resource.pointer);
+  const version=resource.writes||0;
+  if(!entry){entry={handle:gl.createBuffer(),version:-1};buffers.set(resource.pointer,entry);}
+  gl.bindBuffer(target,entry.handle);
+  if(entry.version!==version){gl.bufferData(target,new Uint8Array(heap,resource.memory,resource.size),gl.STATIC_DRAW);entry.version=version;}
+  return entry.handle;
+ }
+ function texture(resource,sampler,heap,problems){
+  let entry=textures.get(resource.pointer);const version=resource.levels.reduce((n,l)=>n+(l.writes||0),0);
+  if(!entry){entry={handle:gl.createTexture(),version:-1};textures.set(resource.pointer,entry);}
+  gl.bindTexture(gl.TEXTURE_2D,entry.handle);
+  if(entry.version!==version){
+   gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);
+   for(let i=0;i<resource.levels.length;i++){const level=resource.levels[i],decoded=decodeLevel(resource.format,level,heap);if(!decoded){problems.push('texture format '+resource.format);return null;}
+    if(decoded.compressed){if(!s3tc){problems.push('S3TC extension unavailable for '+decoded.name);return null;}const fmt={DXT1:s3tc.COMPRESSED_RGBA_S3TC_DXT1_EXT,DXT3:s3tc.COMPRESSED_RGBA_S3TC_DXT3_EXT,DXT5:s3tc.COMPRESSED_RGBA_S3TC_DXT5_EXT}[decoded.name];gl.compressedTexImage2D(gl.TEXTURE_2D,i,fmt,level.width,level.height,0,decoded.data);}
+    else gl.texImage2D(gl.TEXTURE_2D,i,gl.RGBA8,level.width,level.height,0,gl.RGBA,gl.UNSIGNED_BYTE,decoded.data);}
+   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAX_LEVEL,resource.levels.length-1);entry.version=version;
+  }
+  const wrap={1:gl.REPEAT,2:gl.MIRRORED_REPEAT,3:gl.CLAMP_TO_EDGE,4:gl.CLAMP_TO_EDGE};
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,wrap[sampler.addressU]||gl.REPEAT);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,wrap[sampler.addressV]||gl.REPEAT);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,sampler.magFilter>=2?gl.LINEAR:gl.NEAREST);
+  const mip=resource.levels.length>1?sampler.mipFilter:0;
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,mip===0?(sampler.minFilter>=2?gl.LINEAR:gl.NEAREST):mip===1?(sampler.minFilter>=2?gl.LINEAR_MIPMAP_NEAREST:gl.NEAREST_MIPMAP_NEAREST):(sampler.minFilter>=2?gl.LINEAR_MIPMAP_LINEAR:gl.NEAREST_MIPMAP_LINEAR));
+  return entry.handle;
+ }
+ const typeOf=t=>gl[t];
+ function draw(payload){
+  const problems=[];const record={type:payload.type,primitives:payload.primitives,problems};
+  if(payload.shaders&&(payload.shaders.vertex||payload.shaders.pixel))problems.push('programmable shaders bound');
+  const layout=vertexLayout({fvf:payload.fvf,elements:payload.elements,stride:payload.stride});problems.push(...layout.problems);
+  const positionT=layout.attributes.some(a=>a.name==='positionT');
+  const stages=[];for(let s=0;s<4;s++){const st=payload.stages[s]||{};const bound=!!payload.textures[s];stages.push({colorOp:st[1]??(s===0?4:1),colorArg1:st[2]??2,colorArg2:st[3]??1,alphaOp:st[4]??(s===0?2:1),alphaArg1:st[5]??2,alphaArg2:st[6]??1,coordIndex:st[11]??s,transform:(st[24]??0)!==0,bound});}
+  const prim=PRIMITIVES[payload.type];if(!prim)problems.push('primitive type '+payload.type);
+  const rs=payload.renderStates;const alphaFunc=rs[15]?(rs[25]??8):8;
+  const key=JSON.stringify([layout.attributes.map(a=>a.name),stages.map(s=>[s.colorOp,s.colorArg1,s.colorArg2,s.alphaOp,s.alphaArg1,s.alphaArg2,s.coordIndex,s.transform,s.bound]),positionT]);
+  if(rs[28])record.fog='fog ignored';if(rs[137]&&!layout.attributes.some(a=>a.name==='diffuse'))record.lighting='fixed-function lighting ignored; white vertex colour';
+  if(rs[60]!==undefined&&rs[60]!==0xffffffff)record.factor=rs[60]>>>0;
+  const entry=problems.length?null:program(key,layout.attributes,stages.length,stages,positionT,alphaFunc,problems);
+  if(problems.length){record.skipped=true;events.push(record);return record;}
+  gl.bindFramebuffer(gl.FRAMEBUFFER,framebuffer);
+  const vp=payload.viewport;gl.viewport(vp.x,height-vp.y-vp.height,vp.width,vp.height);gl.depthRange(vp.minZ,vp.maxZ);
+  gl.useProgram(entry.program);
+  const vertexHandle=buffer('vertex',payload.vertexBuffer,payload.heap);
+  const slots={position:0,positionT:0,normal:1,diffuse:2,specular:3,texcoord0:4,texcoord1:5,texcoord2:6,texcoord3:7};
+  for(let i=0;i<8;i++)gl.disableVertexAttribArray(i);
+  gl.bindBuffer(gl.ARRAY_BUFFER,vertexHandle);
+  for(const a of layout.attributes){const slot=slots[a.name];if(slot===undefined)continue;gl.enableVertexAttribArray(slot);
+   if(a.bgra){gl.vertexAttribPointer(slot,4,gl.UNSIGNED_BYTE,true,payload.stride,payload.vertexOffset+a.offset);record.bgra=true;}
+   else gl.vertexAttribPointer(slot,a.size,typeOf(a.type),!!a.normalized,payload.stride,payload.vertexOffset+a.offset);}
+  const t=payload.transforms;const combined=multiply(multiply(t.world||IDENTITY,t.view||IDENTITY),t.projection||IDENTITY);
+  gl.uniformMatrix4fv(entry.uniforms.uMatrix,false,combined);gl.uniform2f(entry.uniforms.uTargetSize,width,height);
+  const factor=(rs[60]??0xffffffff)>>>0;gl.uniform4f(entry.uniforms.uFactor,((factor>>16)&255)/255,((factor>>8)&255)/255,(factor&255)/255,(factor>>>24)/255);
+  gl.uniform1i(entry.uniforms.uAlphaFunc,alphaFunc);gl.uniform1f(entry.uniforms.uAlphaRef,((rs[24]??0)&255)/255);
+  for(let s=0;s<4;s++){const tex=payload.textures[s];gl.activeTexture(gl.TEXTURE0+s);if(tex){if(!texture(tex.resource,tex.sampler,payload.heap,problems)){record.skipped=true;events.push(record);return record;}}else gl.bindTexture(gl.TEXTURE_2D,null);
+   gl.uniform1i(entry.uniforms['uTexture'+s],s);if(stages[s].transform)gl.uniformMatrix4fv(entry.uniforms['uTextureMatrix'+s],false,t['texture'+s]||IDENTITY);}
+  const cull=rs[22]??3;if(cull===1)gl.disable(gl.CULL_FACE);else{gl.enable(gl.CULL_FACE);gl.cullFace(gl.BACK);gl.frontFace(cull===2?gl.CCW:gl.CW);}
+  const mask=rs[168]??15;gl.colorMask(!!(mask&1),!!(mask&2),!!(mask&4),!!(mask&8));
+  if(rs[174]&&payload.scissor){gl.enable(gl.SCISSOR_TEST);const [l,tp,r,b]=payload.scissor;gl.scissor(l,height-b,r-l,b-tp);}else gl.disable(gl.SCISSOR_TEST);
+  const count=prim.count(payload.primitives);
+  if(payload.indexBuffer){const handle=buffer('index',payload.indexBuffer,payload.heap);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,handle);
+   const wide=payload.indexBuffer.format===102;
+   if(payload.baseVertex){
+    // D3D adds BaseVertexIndex to every index; WebGL2 has no base-vertex draw, so re-point the vertex attributes instead.
+    for(const a of layout.attributes){const slot=slots[a.name];if(slot===undefined)continue;gl.vertexAttribPointer(slot,a.bgra?4:a.size,a.bgra?gl.UNSIGNED_BYTE:typeOf(a.type),!!(a.normalized||a.bgra),payload.stride,payload.vertexOffset+a.offset+payload.baseVertex*payload.stride);}
+   }
+   gl.drawElements(gl[prim.mode],count,wide?gl.UNSIGNED_INT:gl.UNSIGNED_SHORT,payload.startIndex*(wide?4:2));
+  }else gl.drawArrays(gl[prim.mode],payload.startVertex||0,count);
+  const error=gl.getError();if(error){record.glError=error;record.skipped=true;}else record.drawn=count;
+  events.push(record);return record;
+ }
+ function release(resource){const map=resource.kind==='texture'?textures:buffers;const entry=map.get(resource.pointer);if(!entry)return;if(resource.kind==='texture')gl.deleteTexture(entry.handle);else gl.deleteBuffer(entry.handle);map.delete(resource.pointer);}
+ function dispose(){for(const e of programs.values())gl.deleteProgram(e.program);for(const e of buffers.values())gl.deleteBuffer(e.handle);for(const e of textures.values())gl.deleteTexture(e.handle);programs.clear();buffers.clear();textures.clear();}
+ return {draw,release,dispose,events,caches:()=>({programs:programs.size,buffers:buffers.size,textures:textures.size})};
+}
