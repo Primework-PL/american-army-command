@@ -50,7 +50,7 @@ export function decodeLevel(format,level,heap){
 // Row-vector D3D matrices: result = a * b, both stored row-major as 16 floats.
 export function multiply(a,b){const r=new Float32Array(16);for(let i=0;i<4;i++)for(let j=0;j<4;j++){let s=0;for(let k=0;k<4;k++)s+=a[i*4+k]*b[k*4+j];r[i*4+j]=s;}return r;}
 const IDENTITY=Object.freeze([1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]);
-const OPS={1:'disable',2:'a1',3:'a2',4:'a1*a2',5:'a1*a2*2.0',6:'a1*a2*4.0',7:'a1+a2',8:'a1+a2-0.5',9:'(a1+a2-0.5)*2.0',10:'a1-a2',11:'a1+a2-a1*a2',12:'mix(a2,a1,vDiffuse.a)',13:'mix(a2,a1,tex.a)',14:'mix(a2,a1,uFactor.a)',16:'mix(a2,a1,cur.a)',24:'vec4(vec3(4.0*dot(a1.rgb-0.5,a2.rgb-0.5)),4.0*dot(a1.rgb-0.5,a2.rgb-0.5))'};
+const OPS={1:'disable',2:'a1',3:'a2',4:'a1*a2',5:'a1*a2*2.0',6:'a1*a2*4.0',7:'a1+a2',8:'a1+a2-0.5',9:'(a1+a2-0.5)*2.0',10:'a1-a2',11:'a1+a2-a1*a2',12:'mix(a2,a1,vDiffuse.a)',13:'mix(a2,a1,tex.a)',14:'mix(a2,a1,uFactor.a)',16:'mix(a2,a1,cur.a)',18:'vec4(a1.rgb+a1.a*a2.rgb,a1.a)',19:'vec4(a1.rgb*a2.rgb+a1.a,a1.a)',20:'vec4(a1.rgb+(1.0-a1.a)*a2.rgb,a1.a)',21:'vec4((1.0-a1.rgb)*a2.rgb+a1.a,a1.a)',24:'vec4(vec3(4.0*dot(a1.rgb-0.5,a2.rgb-0.5)),4.0*dot(a1.rgb-0.5,a2.rgb-0.5))',25:'a1*a2+a0',26:'a0*a1+(1.0-a0)*a2'};
 const ARGS={0:'vDiffuse',1:'cur',2:'tex',3:'uFactor',4:'vSpecular',6:'uFactor'};
 function argExpression(code,problems){const base=ARGS[code&0xf];if(base===undefined){problems.push('texture stage argument '+code);return 'cur';}let e=base;if(code&0x10)e='(1.0-'+e+')';if(code&0x20)e=e+'.aaaa';return e;}
 // Per-stage combiner source. Stage states default to MODULATE(texture,current)/SELECTARG1(texture) on stage 0 and DISABLE above.
@@ -65,8 +65,8 @@ export function combinerSource(stages,problems){
   const source=generated===0?'vec4(vTexcoord'+Math.min(set,3)+',0.0,1.0)':generated===0x10000?'vec4(normalize(vCameraNormal),1.0)':generated===0x20000?'vec4(vCameraPosition,1.0)':generated===0x30000?'vec4(reflect(normalize(vCameraPosition),normalize(vCameraNormal)),1.0)':null;
   if(!source){problems.push('stage '+s+' generated texture coordinates 0x'+st.coordIndex.toString(16));break;}
   const sample=st.bound?'texture(uTexture'+s+', '+(st.transform?'(uTextureMatrix'+s+'*'+source+').xy':'('+source+').xy')+')':'vec4(0.0)';
-  src+=' { vec4 tex='+sample+';vec4 a1='+argExpression(st.colorArg1,problems)+';vec4 a2='+argExpression(st.colorArg2,problems)+';vec4 c=('+OPS[colorOp]+');';
-  src+='a1='+argExpression(st.alphaArg1,problems)+';a2='+argExpression(st.alphaArg2,problems)+';vec4 al='+(alphaOp===1?'cur':'('+OPS[alphaOp]+')')+';cur=vec4(c.rgb,al.a); }\n';
+  src+=' { vec4 tex='+sample+';vec4 a0='+argExpression(st.colorArg0,problems)+';vec4 a1='+argExpression(st.colorArg1,problems)+';vec4 a2='+argExpression(st.colorArg2,problems)+';vec4 c=('+OPS[colorOp]+');';
+  src+='a0='+argExpression(st.alphaArg0,problems)+';a1='+argExpression(st.alphaArg1,problems)+';a2='+argExpression(st.alphaArg2,problems)+';vec4 al='+(alphaOp===1?'cur':'('+OPS[alphaOp]+')')+';cur=vec4(c.rgb,al.a); }\n';
  }
  return src;
 }
@@ -134,10 +134,10 @@ ${combinerSource(stages,problems)}
   const streams=payload.streams||[{buffer:payload.vertexBuffer,offset:payload.vertexOffset||0,stride:payload.stride}];
   const layout=vertexLayout({fvf:payload.fvf,elements:payload.elements,stride:payload.stride,strides:streams.map(st=>st&&st.buffer?st.stride:undefined)});problems.push(...layout.problems);
   const positionT=layout.attributes.some(a=>a.name==='positionT');
-  const stages=[];for(let s=0;s<4;s++){const st=payload.stages[s]||{};const bound=!!payload.textures[s];stages.push({colorOp:st[1]??(s===0?4:1),colorArg1:st[2]??2,colorArg2:st[3]??1,alphaOp:st[4]??(s===0?2:1),alphaArg1:st[5]??2,alphaArg2:st[6]??1,coordIndex:st[11]??s,transform:(st[24]??0)!==0,bound});}
+  const stages=[];for(let s=0;s<4;s++){const st=payload.stages[s]||{};const bound=!!payload.textures[s];stages.push({colorOp:st[1]??(s===0?4:1),colorArg1:st[2]??2,colorArg2:st[3]??1,colorArg0:st[26]??1,alphaOp:st[4]??(s===0?2:1),alphaArg1:st[5]??2,alphaArg2:st[6]??1,alphaArg0:st[27]??1,coordIndex:st[11]??s,transform:(st[24]??0)!==0,bound});}
   const prim=PRIMITIVES[payload.type];if(!prim)problems.push('primitive type '+payload.type);
   const rs=payload.renderStates;const alphaFunc=rs[15]?(rs[25]??8):8;
-  const key=JSON.stringify([layout.attributes.map(a=>a.name),stages.map(s=>[s.colorOp,s.colorArg1,s.colorArg2,s.alphaOp,s.alphaArg1,s.alphaArg2,s.coordIndex,s.transform,s.bound]),positionT]);
+  const key=JSON.stringify([layout.attributes.map(a=>a.name),stages.map(s=>[s.colorOp,s.colorArg0,s.colorArg1,s.colorArg2,s.alphaOp,s.alphaArg0,s.alphaArg1,s.alphaArg2,s.coordIndex,s.transform,s.bound]),positionT]);
   if(rs[28])record.fog='fog ignored';if(rs[137]&&!layout.attributes.some(a=>a.name==='diffuse'))record.lighting='fixed-function lighting ignored; white vertex colour';
   if(rs[60]!==undefined&&rs[60]!==0xffffffff)record.factor=rs[60]>>>0;
   const entry=problems.length?null:program(key,layout.attributes,stages.length,stages,positionT,alphaFunc,problems);
