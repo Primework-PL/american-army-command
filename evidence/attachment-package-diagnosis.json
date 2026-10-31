@@ -1,0 +1,22 @@
+{
+  "status": "PARTIAL",
+  "test": "Original package table inspection plus Node guest object registry",
+  "verified": [
+    "Parsed and validated all 51 exports of local T_AAO_Attachments.utx",
+    "Requested t_atta_us-soldier_michhelmet_acu1b_Arc is absent from package export table",
+    "Base t_atta_us-soldier_michhelmet_acu1b is present and loaded as Texture",
+    "Package content is read by the guest engine"
+  ],
+  "packageSha256": "299c9d3a14d16e1a42348b0e6ec07f135ba58a38e7819fd4429ab57c66105631",
+  "unresolved": [
+    "Determine original handling of optional missing variant versus incomplete asset set",
+    "Implement required original exception behavior without substituting assets"
+  ],
+  "notVerified": [
+    "Bridge rendering",
+    "Player movement",
+    "120 FPS",
+    "Audio playback",
+    "Online authentication and multiplayer"
+  ]
+}
