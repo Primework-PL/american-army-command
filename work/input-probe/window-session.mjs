@@ -97,7 +97,10 @@ export function createWindowSession({view,objects,events,invokeProc,display={wid
     const index=queue.findIndex(m=>(!filter||m.handle===filter)&&(!(low||high)||(m.message>=low&&m.message<=high)));if(index<0)return out(0,20);
     const m=flags&1?queue.splice(index,1)[0]:queue[index];[m.handle,m.message,m.wparam,m.lparam,m.time,m.x,m.y].forEach((v,i)=>put(p+i*4,v));return out(1,20);
    }
-   if(symbol==='TranslateMessage'){const p=a(0);if(!p||p+28>view.byteLength)return out(0,4,87);const message=get(p+4);if([0x100,0x101,0x104,0x105].includes(message))throw Error('Keyboard message translation unsupported');return out(0,4);}
+   if(symbol==='TranslateMessage'){const p=a(0);if(!p||p+28>view.byteLength)return out(0,4,87);const message=get(p+4),vk=get(p+8),lparam=get(p+12);
+    // WM_KEYDOWN of a printable key posts WM_CHAR (US layout, no shift state tracking); other keys translate to nothing.
+    if(message===0x100||message===0x104){const ch=vk>=0x30&&vk<=0x39?vk:vk>=0x41&&vk<=0x5a?vk+32:vk===0x20?0x20:vk===0x0d?0x0d:vk===0x1b?0x1b:vk===0x08?0x08:vk===0x09?0x09:0;if(!ch)return out(0,4);queue.push({handle:get(p),message:message===0x104?0x106:0x102,wparam:ch,lparam,time:get(p+16),x:position.x,y:position.y});return out(1,4);}
+    return out(0,4);}
    if(symbol==='DispatchMessageW'||symbol==='DispatchMessageA'){const p=a(0);if(!p||p+28>view.byteLength)return out(0,4,87);const h=get(p);if(!window(h))return out(0,4,1400);return out(send(h,get(p+4),get(p+8),get(p+12)),4);}
    if(symbol==='GetMessageTime')return out(now()>>>0,0);
    if(symbol==='DestroyWindow'){const h=a(0),w=window(h);if(!w)return out(0,4,1400);if(w.visible)show(h,w,false);if(active===h)activate(0);if(w.focused)focus(0);if(capture===h)capture=0;send(h,2,0,0);send(h,0x82,0,0);objects.delete(h);onWindow(h,'destroyed');for(let i=queue.length-1;i>=0;i--)if(queue[i].handle===h)queue.splice(i,1);events.push({operation:symbol,handle:h});return out(1,4);}
