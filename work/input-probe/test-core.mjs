@@ -256,6 +256,10 @@ export async function testEngine(read, clock={unixMs:()=>Date.now(),monotonicMs:
    // WSAStartup has never succeeded: do not send DNS or invent a host address.
    socketErrors.set(currentThreadId,10093);resolverEvents.push({threadId:currentThreadId,name:arg(0)?ansi(arg(0)):null,error:10093});e.ret_std(0,4);return;
   }
+  if(['wsock32.dll','ws2_32.dll'].includes(dll.toLowerCase())&&['htonl','ntohl','htons','ntohs'].includes(symbol)){
+   // Pure byte-order helpers (x86 guest is little-endian); no transport involved.
+   const v=arg(0)>>>0;const swapped=symbol.endsWith('l')?(((v&0xff)<<24)|((v&0xff00)<<8)|((v>>>8)&0xff00)|(v>>>24))>>>0:(((v&0xff)<<8)|((v>>>8)&0xff))&0xffff;e.ret_std(swapped,4);return;
+  }
   if(['wsock32.dll','ws2_32.dll'].includes(dll.toLowerCase())&&symbol==='gethostname'){
    // The guest has a fixed virtual host name; no host machine name is exposed.
    const buffer=arg(0),length=arg(1),name='aa285-guest';if(!buffer||length<=name.length){socketErrors.set(currentThreadId,10014);e.ret_std(0xffffffff,8);return;}
