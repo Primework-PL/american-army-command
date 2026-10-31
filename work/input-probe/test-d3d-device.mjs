@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import {createDirect3D9} from './direct3d9.mjs';
 import {createFixtureDevice} from './d3d-fixture.mjs';
-const view=new DataView(new ArrayBuffer(0x40000)),callbacks=new Map();let token=100;const created=[];
-const d3d=createDirect3D9({view,arenaStart:0x1000,arenaSize:0x4000,resourceArena:{start:0x10000,end:0x20000},backend:{source:'unit fixture',available:()=>true,createDevice:p=>{const d=createFixtureDevice(p);d.viewport=v=>d.calls.push({operation:'viewport',...v});created.push(d);return d;}},registerMethod:(n,fn)=>{callbacks.set(++token,fn);return token;}});
+const view=new DataView(new ArrayBuffer(0x410000)),callbacks=new Map();let token=100;const created=[];
+const d3d=createDirect3D9({view,arenaStart:0x1000,arenaSize:0x4000,resourceArena:{start:0x10000,end:0x400000},backend:{source:'unit fixture',available:()=>true,createDevice:p=>{const d=createFixtureDevice(p);d.viewport=v=>d.calls.push({operation:'viewport',...v});created.push(d);return d;}},registerMethod:(n,fn)=>{callbacks.set(++token,fn);return token;}});
 const get=p=>view.getUint32(p,true),put=(p,v)=>view.setUint32(p,v>>>0,true),call=(obj,slot,...rest)=>callbacks.get(get(get(obj)+slot*4))(i=>[obj,...rest][i]??0);
 const root=d3d.create(31);const lastMethod=()=>d3d.devices.get(dev).events.findLast(e=>e.slot!==undefined);const pp=0x8000,out=0x8100,scratch=0x9000;
 [1024,768,22,1,0,0,1,0xd0000001,0,1,77,1,0,1].forEach((v,i)=>put(pp+i*4,v));
@@ -22,7 +22,8 @@ assert.equal(call(back,3,scratch).value,0);assert.equal(get(scratch),dev);
 assert.equal(call(dev,40,scratch).value,0);const depth=get(scratch);assert.ok(depth&&depth!==back);assert.equal(call(depth,12,scratch).value,0);assert.deepEqual([get(scratch),get(scratch+8)],[77,2]);
 assert.equal(call(dev,38,0,scratch).value,0);assert.equal(get(scratch),back);assert.equal(call(dev,38,1,scratch).value,0x8876086c);
 assert.equal(call(dev,37,0,depth).value,0x8876086c);assert.equal(call(dev,37,0,back).value,0);assert.equal(call(dev,39,back).value,0x8876086c);assert.equal(call(dev,39,0).value,0);assert.equal(call(dev,40,scratch).value,0x88760869);assert.equal(call(dev,39,depth).value,0);
-assert.equal(call(back,2).value,2);assert.equal(call(back,2).value,1);assert.throws(()=>call(back,13,scratch,0,0),/Surface locking unsupported/);assert.equal(call(back,14).value,0x8876086c);
+assert.equal(call(back,2).value,2);assert.equal(call(back,2).value,1);assert.equal(call(back,14).value,0x8876086c);assert.equal(call(back,13,scratch,0,0x10).value,0);assert.equal(get(scratch),1024*4);const copy=get(scratch+4);assert.ok(copy);assert.deepEqual(created[0].calls.at(-1),{operation:'readback',x:0,y:0,width:1024,height:768});assert.equal(d3d.devices.get(dev).events.at(-1).source,'no pixels');assert.equal(call(back,13,scratch,0,0).value,0x8876086c);assert.equal(call(back,14).value,0);
+[10,20,30,40].forEach((v,i)=>put(scratch+0x20+i*4,v));assert.equal(call(back,13,scratch,scratch+0x20,0).value,0);assert.equal(get(scratch+4),copy+20*4096+10*4);assert.equal(call(back,14).value,0);assert.ok(d3d.devices.get(dev).events.at(-1).scope.includes('write-back'));[0,0,2000,10].forEach((v,i)=>put(scratch+0x20+i*4,v));assert.equal(call(back,13,scratch,scratch+0x20,0).value,0x8876086c);assert.throws(()=>call(depth,13,scratch,0,0),/Surface locking unsupported/);
 assert.equal(call(back,7,5).value,0);assert.equal(call(back,8).value,5);assert.equal(call(back,9).value,0);
 console.log('PASS surfaces: backbuffer and depth descriptors, device link, render target and depth binding rules, reference counts and explicit lock boundary');
 
@@ -41,14 +42,14 @@ console.log('PASS viewport/transform/scissor/vertex processing: validation, stor
 
 assert.equal(call(dev,27,600,8,101,1,scratch,0).value,0);const ib=get(scratch);assert.ok(ib);assert.equal(call(ib,10).value,7);
 assert.equal(call(ib,13,scratch).value,0);assert.deepEqual([0,4,8,12,16].map(o=>get(scratch+o)),[101,7,8,1,600]);
-assert.equal(call(ib,11,0,0,scratch,0).value,0);const data=get(scratch);assert.ok(data>=0x10000&&data+600<=0x20000);assert.equal(call(ib,11,0,0,scratch,0).value,0x8876086c);assert.equal(call(ib,12).value,0);assert.equal(call(ib,12).value,0x8876086c);
+assert.equal(call(ib,11,0,0,scratch,0).value,0);const data=get(scratch);assert.ok(data>=0x10000&&data+600<=0x400000);assert.equal(call(ib,11,0,0,scratch,0).value,0x8876086c);assert.equal(call(ib,12).value,0);assert.equal(call(ib,12).value,0x8876086c);
 assert.equal(call(ib,11,100,600,scratch,0).value,0x8876086c);assert.equal(call(ib,11,100,100,scratch,0).value,0);assert.equal(get(scratch),data+100);assert.equal(call(ib,12).value,0);
 assert.equal(call(dev,27,600,8,99,1,scratch,0).value,0x8876086c);assert.equal(call(dev,27,0,8,101,1,scratch,0).value,0x8876086c);assert.equal(call(dev,27,600,8,101,1,scratch,7).value,0x8876086c);
 assert.equal(call(dev,26,2000,8,0x112,1,scratch,0).value,0);const vb=get(scratch);assert.equal(call(vb,10).value,6);assert.equal(call(vb,13,scratch).value,0);assert.deepEqual([0,4,8,12,16,20].map(o=>get(scratch+o)),[0,6,8,1,2000,0x112]);
 assert.equal(call(vb,11,0,0,scratch,0).value,0);const vdata=get(scratch);assert.ok(vdata>=data+600);assert.equal(call(vb,12).value,0);
 assert.equal(call(dev,100,0,vb,0,32).value,0);assert.equal(call(dev,100,0,ib,0,32).value,0x8876086c);assert.equal(call(dev,100,0,0,0,0).value,0);assert.equal(call(dev,104,ib).value,0);assert.equal(call(dev,104,vb).value,0x8876086c);assert.equal(call(dev,104,0).value,0);
 assert.equal(call(ib,2).value,0);assert.equal(d3d.devices.get(dev).events.filter(e=>e.resource==='indexBuffer'&&e.operation==='release').length,1);assert.equal(call(ib,10).value,0x80004003);
-assert.throws(()=>call(dev,27,0x30000,8,101,1,scratch,0),/resource arena exhausted/);
+assert.throws(()=>call(dev,27,0x3f0000,8,101,1,scratch,0),/resource arena exhausted/);
 console.log('PASS buffers: creation validation, descriptors, lock/unlock bounds, stream and index binding, release and arena exhaustion');
 
 assert.equal(call(dev,65,0,0).value,0);assert.equal(call(dev,64,0,scratch).value,0);assert.equal(get(scratch),0);assert.equal(call(dev,65,0,vb).value,0x8876086c);assert.equal(call(dev,65,16,0).value,0x8876086c);

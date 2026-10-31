@@ -109,3 +109,12 @@ The adapter grew texture objects with mip chains in guest heap memory (lock/unlo
 
 The first original Tick exceeded the previous 60 s CPU budget while reading Maps/Bridge.aao with steadily growing allocations; the budget is now configurable (default 240 s). Nothing in this section claims a rendered frame: RUNTIME VERIFIED covers the device calls listed above, IMPLEMENTED covers the renderer and tests (38 suites), and Bridge rendering remains unverified.
 
+
+## Original main loop returns; Bridge drawn through the adapter (2026-10-31, late night)
+
+Three things blocked the first complete Tick. The adapter's D3DCAPS9 was almost all zero, so the original material handler found no texture stage and logged "Texture Engine.DefaultTexture was not renderable" for every material (180 s per tick); the caps now describe the implemented subset exactly (`d3d-caps.mjs`). Switch jump tables in D3D9Drv and WinDrv were still dispatched dynamically (`JTSWITCH=1` is now set in every builder, and `cpuid_shim` is declared for the renderer unit). The D3D9Drv render-state handler array in `.data` was mistaken for a switch table by the sibling finder; it now classifies pointer runs by address span. `IsProcessorFeaturePresent` answers "absent" so the original uses its portable code paths.
+
+With these in place `node work/input-probe/test.mjs` exits 0: `mainLoop.ticksCompleted=3`, 4004 frame calls (Clear 7, BeginScene/EndScene 4, Present 2, DrawIndexedPrimitive 3891, DrawPrimitive 96), 257 textures, 247 vertex buffers, 109 index buffers, 6 declarations, and the engine logs "Finished precaching geometry in 52.503 seconds" / "Finished precaching textures in 45.259 seconds". The original also locks the backbuffer after EndScene; `LockRect` on the backbuffer now returns a guest copy filled by the backend readback (fixture: zero pixels, reported as such). The harness gained `AA_TICKS`, per-tick CPU timings, `AA_STOP_ON_LOG` and CPU-time samples.
+
+Scope: RUNTIME VERIFIED covers the recorded device calls in Node. No pixel has been verified yet; the browser run through the WebGL2 geometry renderer is the next evidence item.
+

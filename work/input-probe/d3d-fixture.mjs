@@ -15,6 +15,7 @@ export function createFixtureDevice(parameters={}){
   drawBuffers(payload,summary){guard();calls.push({operation:'drawBuffers',...(summary||payload),streams:payload.vertexBuffer?.size,indices:payload.indexBuffer?.size});return {recorded:true,scope:'fixture records draws; nothing rasterised'};},
   releaseResource(resource){calls.push({operation:'release',kind:resource.kind,pointer:resource.pointer});},
   present(){guard();calls.push({operation:'present'});},
+  readback(region){guard();calls.push({operation:'readback',...region});return null;},
   pixel(){throw new Error('Fixture device has no pixels');},
   dispose(){if(disposed)return;disposed=true;calls.push({operation:'dispose'});}
  };

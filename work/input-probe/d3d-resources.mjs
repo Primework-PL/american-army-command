@@ -10,7 +10,7 @@ export function levelLayout(format,width,height){
 }
 const INVALIDCALL=0x8876086c,NOINTERFACE=0x80004002,POINTER=0x80004003;
 const IID_UNKNOWN='0000000000000000c000000000000046';
-export function createResourceFactory({view,registerMethod,allocate,free=null,events,devicePointer=0,tableArena,onRelease=null}){
+export function createResourceFactory({view,registerMethod,allocate,free=null,events,devicePointer=0,tableArena,onRelease=null,readback=null}){
  const put=(p,v)=>view.setUint32(p,v>>>0,true),get=p=>view.getUint32(p,true),valid=(p,n=4)=>Number.isInteger(p)&&p>0&&p+n<=view.byteLength;
  const guid=p=>valid(p,16)?Array.from(new Uint8Array(view.buffer,p,16),v=>v.toString(16).padStart(2,'0')).join(''):'';
  const objects=new Map();
@@ -43,8 +43,19 @@ export function createResourceFactory({view,registerMethod,allocate,free=null,ev
  const surfaceTable=define('surface',17,'0cfbaf3a9ff64429999948d8cb8e0a08',{...common('surface','0cfbaf3a9ff64429999948d8cb8e0a08'),
   GetContainer:()=>{throw new Error('Surface container lookup unsupported');},
   GetDesc:(o,a)=>{if(!valid(a(1),32))return done(POINTER,1);[o.format,o.type,o.usage,o.pool,0,0,o.width,o.height].forEach((v,i)=>put(a(1)+i*4,v));return done(0,1);},
-  LockRect:(o,a)=>{if(!o.level)throw new Error('Surface locking unsupported');return lockLevel(o.level,a(1),a(2),a(3),3);},
-  UnlockRect:o=>{if(!o.level)return done(INVALIDCALL,0);return unlockLevel(o.level,0);},
+  LockRect:(o,a)=>{if(o.level)return lockLevel(o.level,a(1),a(2),a(3),3);
+   if(o.role!=='backbuffer'||!readback)throw new Error('Surface locking unsupported for '+o.role);
+   // Backbuffer lock: the backend reads its pixels into a guest copy (X8R8G8B8, top-down) so the original can read them.
+   if(!valid(a(1),8))return done(POINTER,3);put(a(1),0);put(a(1)+4,0);if(o.locked)return done(INVALIDCALL,3);
+   if(!o.memory){o.memory=allocate(o.width*o.height*4);o.pitch=o.width*4;}
+   let rect=null;if(a(2)){if(!valid(a(2),16))return done(POINTER,3);rect=Array.from({length:4},(_,i)=>view.getInt32(a(2)+i*4,true));if(rect[0]<0||rect[1]<0||rect[2]>o.width||rect[3]>o.height||rect[0]>=rect[2]||rect[1]>=rect[3])return done(INVALIDCALL,3);}
+   const region=rect?{x:rect[0],y:rect[1],width:rect[2]-rect[0],height:rect[3]-rect[1]}:{x:0,y:0,width:o.width,height:o.height};
+   const pixels=readback(region);const target=new Uint8Array(view.buffer,o.memory,o.width*o.height*4);
+   if(pixels){for(let row=0;row<region.height;row++){const src=row*region.width*4,dst=(region.y+row)*o.pitch+region.x*4;for(let x=0;x<region.width;x++){target[dst+x*4]=pixels.data[src+x*4+2];target[dst+x*4+1]=pixels.data[src+x*4+1];target[dst+x*4+2]=pixels.data[src+x*4];target[dst+x*4+3]=255;}}}
+   o.locked={flags:a(3),region,source:pixels?pixels.source:'no pixels'};events.push({resource:'surface',operation:'lock',pointer:o.pointer,role:o.role,region,flags:a(3),source:o.locked.source});
+   put(a(1),o.pitch);put(a(1)+4,o.memory+region.y*o.pitch+region.x*4);return done(0,3);},
+  UnlockRect:o=>{if(o.level)return unlockLevel(o.level,0);if(!o.locked)return done(INVALIDCALL,0);const lock=o.locked;o.locked=null;
+   if(!(lock.flags&0x10))events.push({resource:'surface',operation:'unlock',pointer:o.pointer,role:o.role,scope:'guest writes to the locked backbuffer copy are not uploaded; write-back not implemented'});return done(0,0);},
   GetDC:()=>{throw new Error('Surface device context unsupported');},
   ReleaseDC:()=>done(INVALIDCALL,1)
  });

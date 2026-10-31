@@ -32,7 +32,7 @@ export function checkInput(e,view,di,onSession){
  equal('wrong state size',call(devices.mouse,9,16,mouse),HR.INVALID);
  source.key('KeyW',true);source.focus(false);equal('focus loss',call(devices.keyboard,9,256,kb),HR.INPUTLOST);equal('lost focus clears keys',source.keys[17],0);equal('lost focus clears buttons',source.buttons[1],0);
  equal('background acquire rejected',call(devices.keyboard,7),HR.ACCESS);source.focus(true);equal('reacquire',call(devices.keyboard,7),0);call(devices.keyboard,9,256,kb);equal('no stuck W',view.getUint8(kb+17),0);
- equal('buffered input explicitly unsupported',call(devices.keyboard,10,16,0,0,0),HR.NOTIMPL);
+ equal('buffered input rejects a null count pointer',call(devices.keyboard,10,16,0,0,0),HR.INVALID);
  for(const p of Object.values(devices)){equal('unacquire '+p,call(p,8),0);equal('release '+p,call(p,2),0);}
  source.focus(false);
  if(onSession){
