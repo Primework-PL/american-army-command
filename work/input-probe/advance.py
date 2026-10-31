@@ -15,6 +15,12 @@ for _ in range(10):
   continue
  m=re.search(r'Error: (?:Engine init|Engine tick|Engine creation|Window bootstrap) boundary: .*?UNTRANSLATED_GUEST_FUNCTION at (0x[0-9a-f]+)',r.stderr)
  if not m:
+  # A C++ exception whose catch landing is not a translated continuation entry: seed the landing address like a function.
+  c=re.search(r'ORIGINAL_CPP_EXCEPTION: \{"exceptionBoundary":\d+,"exceptionPlan":\{[^}]*"catchAddress":(\d+)',r.stderr)
+  if c:
+   addr=int(c[1]);print('catch landing',hex(addr),flush=True)
+   m=type('M',(),{'__getitem__':lambda self,i:hex(addr)})()
+ if not m:
   print('Node exit code',r.returncode,flush=True)
   print(r.stderr[-2400:]);break
  addr=int(m[1],16);names=[k for k,v in ex.items() if v==addr and not k.startswith('#')];print(m[1],names,flush=True)
