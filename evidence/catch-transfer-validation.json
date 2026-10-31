@@ -1,0 +1,20 @@
+{
+  "status": "PARTIAL",
+  "verified": [
+    "Two original pointer exceptions transferred to original catch 0x105fb70",
+    "Startup progressed beyond missing attachment material exception",
+    "Scheduler tests passed for transfer, stack/state restoration, rejected request immutability, nested/invalid/outside-boundary rejection and corrupt-return trap"
+  ],
+  "boundary": "UNTRANSLATED_GUEST_FUNCTION at 0x10709650",
+  "limitations": [
+    "Only top-frame simple pointer catches with no unwind actions at scheduler host boundary supported",
+    "Client Restart Failed and missing myHUD warnings remain"
+  ],
+  "notVerified": [
+    "Bridge rendering",
+    "Player movement",
+    "120 FPS",
+    "Audio playback",
+    "Online authentication and multiplayer"
+  ]
+}

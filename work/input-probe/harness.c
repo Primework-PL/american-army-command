@@ -29,13 +29,22 @@ static GuestFunction lookup_guest(uint32_t target){
 static int guest_dispatch(CPU*c,uint32_t target){GuestFunction f=lookup_guest(target);if(!f)return 0;f(c);return 1;}
 void dispatch_indirect(CPU*c,uint32_t target){GuestFunction f=lookup_guest(target);if(f)f(c);else host_dispatch(target);}
 #include "continuation-lookup.inc"
+static uint32_t continuation_entry_sp,continuation_host_boundary;
+static uint32_t catch_frame,catch_stack,catch_target_state;
+#define CATCH_RETURN 0xeecc0001u
 void run_continuation(CPU*c,uint32_t target){
+ uint32_t previous_entry_sp=continuation_entry_sp,previous_boundary=continuation_host_boundary;
+ continuation_entry_sp=c->esp;continuation_host_boundary=0;
  uint32_t return_address=MR32(c->esp),entry_sp=c->esp;
  c->eip=target;
  for(;;){
+  if(c->eip==CATCH_RETURN){
+   if(!catch_frame||c->esp!=catch_stack||c->ebp!=catch_frame+12u||MR32(c->fs_base)!=catch_frame||!lookup_continuation(c->eax))__builtin_trap();
+   MR32(catch_frame+8u)=catch_target_state;catch_frame=0;c->eip=c->eax;
+  }
   GuestFunction step=lookup_continuation(c->eip);
-  if(step)step(c);else dispatch_indirect(c,c->eip);
-  if(c->eip==return_address && c->esp>=entry_sp+4u)return;
+  if(step)step(c);else {GuestFunction f=lookup_guest(c->eip);if(f)f(c);else{continuation_host_boundary=1;host_dispatch(c->eip);continuation_host_boundary=0;}}
+  if(c->eip==return_address && c->esp>=entry_sp+4u){continuation_entry_sp=previous_entry_sp;continuation_host_boundary=previous_boundary;return;}
  }
 }
 void dispatch_tail(CPU*c){host_dispatch(c->eip);}
@@ -104,6 +113,18 @@ EX("attach_nested") uint32_t attach_nested(uint32_t target,uint32_t base){
 
 EX("cpu_esp") uint32_t cpu_esp(void){return state.esp;}
 EX("cpu_seh") uint32_t cpu_seh(void){return MR32(state.fs_base);}
+EX("exception_boundary") uint32_t exception_boundary(void){return continuation_host_boundary?continuation_entry_sp:0;}
+EX("begin_pointer_catch") uint32_t begin_pointer_catch(uint32_t frame,uint32_t target,int32_t offset,uint32_t value,uint32_t active_state,uint32_t target_state){
+ CPU*c=&state;
+ if(!continuation_host_boundary||catch_frame||MR32(c->fs_base)!=frame||frame<c->esp||frame+16u>continuation_entry_sp||!lookup_continuation(target))return 0;
+ uint32_t bp=frame+12u,sp=MR32(frame-4u),slot=bp+offset;
+ if(sp<c->esp||sp>=frame||offset>=0||slot<sp||slot+4u>frame||c->top!=0)return 0;
+ catch_frame=frame;catch_stack=sp;catch_target_state=target_state;
+ MR32(slot)=value;MR32(frame+8u)=active_state;
+ c->ebp=bp;c->esp=sp;MR32(c->esp-4u)=CATCH_RETURN;c->esp-=4u;c->eip=target;
+ return 1;
+}
+
 
 EX("cpu_edi") uint32_t cpu_edi(void){return state.edi;}
 
