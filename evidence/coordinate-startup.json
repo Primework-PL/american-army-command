@@ -1,0 +1,28 @@
+{
+  "status": "PARTIAL",
+  "test": "Node control-flow fixture; no live GPU",
+  "testExitCode": 1,
+  "verified": [
+    "Original Entry and Bridge LoadMap return registered Level objects",
+    "Added 36 coordinate-related export seeds; compilation has 28143 dispatch targets",
+    "Startup passes previous coordinate transform boundary"
+  ],
+  "boundary": "UNTRANSLATED_GUEST_FUNCTION at 0x303eaf0",
+  "diagnosticBudget": {
+    "node": "60 seconds process CPU time per configured phase; 900 million entry limit retained",
+    "browser": "60 seconds wall time retained",
+    "reason": "Measured stalled wall-time run: real 2032.40s, user 7.53s, system 1.64s",
+    "latestRun": {
+      "realSeconds": 55.92,
+      "userSeconds": 57.46,
+      "systemSeconds": 2.36
+    }
+  },
+  "notVerified": [
+    "Bridge rendering",
+    "Player movement",
+    "120 FPS",
+    "Audio playback",
+    "Online authentication and multiplayer"
+  ]
+}

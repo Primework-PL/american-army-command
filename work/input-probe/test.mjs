@@ -1,11 +1,13 @@
 import {readFile,writeFile} from 'node:fs/promises';import {testEngine} from './test-core.mjs';
 const read=async n=>{const b=await readFile(new URL(n,import.meta.url));return b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength)};
 const graphicsBackend={source:'Node control-flow fixture; no live GPU',available:()=>true};
+const executionBudgetNow=()=>{const t=process.cpuUsage();return (t.user+t.system)/1000};
+const diagnosticOptions={graphicsBackend,executionBudgetNow,executionBudgetClock:'Node process CPU time; excludes host suspension'};
 let fixedTick=123456.789,wrapTick=4294967301;
-const r=await testEngine(read,{unixMs:()=>1793318400000,monotonicMs:()=>fixedTick++},{graphicsBackend});if(r.verificationStatus!=='PASS'||r.engineAttachCounter!==1||r.engineModuleHandle!==0x3000000)throw new Error('Sequential startup failed');
+const r=await testEngine(read,{unixMs:()=>1793318400000,monotonicMs:()=>fixedTick++},diagnosticOptions);if(r.verificationStatus!=='PASS'||r.engineAttachCounter!==1||r.engineModuleHandle!==0x3000000)throw new Error('Sequential startup failed');
 const otherRuns=[];
 for(const [label,clock] of [['live',undefined],['tick-wrap',{unixMs:()=>0,monotonicMs:()=>wrapTick++}]]){
- const test=await testEngine(read,clock,{graphicsBackend});if(test.verificationStatus!=='PASS'||test.registeredObjects!==341||test.engineAttachCounter!==1)throw new Error('Clock variant failed: '+label);
+ const test=await testEngine(read,clock,diagnosticOptions);if(test.verificationStatus!=='PASS'||test.registeredObjects!==341||test.engineAttachCounter!==1)throw new Error('Clock variant failed: '+label);
  otherRuns.push({label,renderer:test.rendererReport,input:test.inputReport,engineInit:test.engineInitReport,platform:test.platformReport,bootstrap:test.bootstrapReport,gameEngineCreated:test.gameEngineReport.originalConstructorReturned,objectRegistryMatch:test.gameEngineReport.objectRegistryMatch,appInitReturned:test.appInitReport.returned,abiBalanced:test.appInitReport.abiBalanced,tickReads:test.appInitReport.tickReads,status:test.status,registeredObjects:test.registeredObjects,securityCookie:test.securityCookie});
 }
 r.clockVariants=otherRuns;
