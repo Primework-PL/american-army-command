@@ -1,0 +1,19 @@
+{
+  "status": "PARTIAL",
+  "test": "Node control-flow fixture; no live GPU",
+  "testExitCode": 1,
+  "verified": [
+    "Original Entry and Bridge LoadMap return registered Level objects",
+    "Added executable exports for UMeshAnimation (13), primitive classes (21) and AAGP_Pawn (37)",
+    "Startup passes movement lookup, animation sequence lookup, projector collision selection and pawn rotation boundaries",
+    "WASM compilation has 28231 dispatch targets"
+  ],
+  "boundary": "UNTRANSLATED_GUEST_FUNCTION at 0x1065690",
+  "notVerified": [
+    "Bridge rendering",
+    "Player movement",
+    "120 FPS",
+    "Audio playback",
+    "Online authentication and multiplayer"
+  ]
+}
