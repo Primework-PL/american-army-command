@@ -75,6 +75,29 @@ export function createResourceFactory({view,registerMethod,allocate,free=null,ev
   UnlockRect:(o,a)=>{const level=o.levels[a(1)];if(!level)return done(INVALIDCALL,1);return unlockLevel(level,1);},
   AddDirtyRect:(o,a)=>{if(a(1)&&!valid(a(1),16))return done(POINTER,1);o.dirty=(o.dirty||0)+1;return done(0,1);}
  });
+ // D3DVERTEXELEMENT9: {WORD Stream; WORD Offset; BYTE Type; BYTE Method; BYTE Usage; BYTE UsageIndex}, terminated by D3DDECL_END (stream 0xff, type 17).
+ const DECL_TYPE_SIZES={0:4,1:8,2:12,3:16,4:4,5:4,6:4,7:8,8:4,9:4,10:4,11:8,12:4,13:4,14:4,15:8,16:4};
+ function parseElements(pointer){
+  const elements=[];
+  for(let i=0;i<=64;i++){const at=pointer+i*8;if(!valid(at,8))return null;const stream=view.getUint16(at,true),offset=view.getUint16(at+2,true),type=view.getUint8(at+4),method=view.getUint8(at+5),usage=view.getUint8(at+6),usageIndex=view.getUint8(at+7);
+   if(stream===0xff&&type===17)return elements;
+   if(stream>15||!(type in DECL_TYPE_SIZES)||method>6||usage>13)return null;elements.push({stream,offset,type,method,usage,usageIndex,size:DECL_TYPE_SIZES[type]});}
+  return null;
+ }
+ const declarationTable=define('vertexDeclaration',5,'f2a9cec9b1f4714e8d7ed9bdcf3a6d4a',{
+  QueryInterface:common('vertexDeclaration','f2a9cec9b1f4714e8d7ed9bdcf3a6d4a').QueryInterface,AddRef:o=>done(++o.refs,0),Release:common('vertexDeclaration','').Release,GetDevice:common('vertexDeclaration','').GetDevice,
+  GetDeclaration:(o,a)=>{if(!valid(a(2)))return done(POINTER,2);put(a(2),o.elements.length+1);if(!a(1))return done(0,2);if(!valid(a(1),(o.elements.length+1)*8))return done(POINTER,2);
+   o.elements.forEach((e,i)=>{const at=a(1)+i*8;view.setUint16(at,e.stream,true);view.setUint16(at+2,e.offset,true);[e.type,e.method,e.usage,e.usageIndex].forEach((v,k)=>view.setUint8(at+4+k,v));});const end=a(1)+o.elements.length*8;view.setUint16(end,0xff,true);view.setUint16(end+2,0,true);[17,0,0,0].forEach((v,k)=>view.setUint8(end+4+k,v));return done(0,2);}
+ });
+ // Shader bytecode: version token 0xFFFE#### (vertex) or 0xFFFF#### (pixel) ... 0x0000FFFF end token.
+ function parseShader(pointer,kind){
+  if(!valid(pointer,8))return null;const version=get(pointer),major=(version>>8)&0xff,minor=version&0xff,expected=kind==='vertexShader'?0xfffe:0xffff;if((version>>>16)!==expected)return null;
+  let tokens=1;while(tokens<4096){const at=pointer+tokens*4;if(!valid(at))return null;tokens++;if(get(at)===0x0000ffff)return {version:major+'.'+minor,major,minor,bytes:tokens*4,tokens,data:new Uint8Array(view.buffer.slice(pointer,pointer+tokens*4))};}
+  return null;
+ }
+ const shaderHandlers=kind=>({QueryInterface:common(kind,'').QueryInterface,AddRef:o=>done(++o.refs,0),Release:common(kind,'').Release,GetDevice:common(kind,'').GetDevice,
+  GetFunction:(o,a)=>{if(!valid(a(2)))return done(POINTER,2);put(a(2),o.bytes);if(!a(1))return done(0,2);if(!valid(a(1),o.bytes))return done(POINTER,2);new Uint8Array(view.buffer,a(1),o.bytes).set(o.data);return done(0,2);}});
+ const vertexShaderTable=define('vertexShader',5,'',shaderHandlers('vertexShader')),pixelShaderTable=define('pixelShader',5,'',shaderHandlers('pixelShader'));
  const bufferHandlers=(kind,iid,descWriter)=>({...common(kind,iid),
   Lock:(o,a)=>{const offset=a(1),size=a(2)||o.size-offset,output=a(3);if(!valid(output))return done(POINTER,4);put(output,0);if(o.locked||offset>o.size||offset+size>o.size)return done(INVALIDCALL,4);o.locked={offset,size,flags:a(4)};put(output,o.memory+offset);return done(0,4);},
   Unlock:o=>{if(!o.locked)return done(INVALIDCALL,0);o.locked=null;return done(0,0);},
@@ -84,7 +107,7 @@ export function createResourceFactory({view,registerMethod,allocate,free=null,ev
  const indexTable=define('indexBuffer',14,'87b4e5dc1a58df454c41a51f3b3a09a1',bufferHandlers('indexBuffer','87b4e5dc1a58df454c41a51f3b3a09a1',(o,a)=>{if(!valid(a(1),20))return done(POINTER,1);[o.format,o.type,o.usage,o.pool,o.size].forEach((v,i)=>put(a(1)+i*4,v));return done(0,1);}));
  function instantiate(kind,table,properties){
   const pointer=tableArena(4);put(pointer,table);
-  const o={kind,pointer,refs:1,...properties};objects.set(pointer,o);const {levels,level,...summary}=properties;events.push({resource:kind,operation:'create',pointer,...summary});return o;
+  const o={kind,pointer,refs:1,...properties};objects.set(pointer,o);const {levels,level,data,...summary}=properties;events.push({resource:kind,operation:'create',pointer,...summary});return o;
  }
  return {
   objects,
@@ -97,6 +120,8 @@ export function createResourceFactory({view,registerMethod,allocate,free=null,ev
    for(const level of chain)level.memory=allocate(level.size);
    return instantiate('texture',textureTable,{type:RESOURCE_TYPES.texture,width,height,format,usage,pool,levelCount:chain.length,bytes:chain.reduce((n,l)=>n+l.size,0),levels:chain,lod:0,autoGenFilter:1});
   },
+  vertexDeclaration:pointer=>{const elements=parseElements(pointer);if(!elements)return null;return instantiate('vertexDeclaration',declarationTable,{type:0,elements,streams:[...new Set(elements.map(e=>e.stream))],summary:elements.map(e=>'s'+e.stream+'@'+e.offset+' t'+e.type+' u'+e.usage+'.'+e.usageIndex).join(', ')});},
+  shader:(kind,pointer)=>{const parsed=parseShader(pointer,kind);if(!parsed)return null;const {data,...summary}=parsed;return instantiate(kind,kind==='vertexShader'?vertexShaderTable:pixelShaderTable,{type:0,...summary,data});},
   get:pointer=>objects.get(pointer)
  };
 }
