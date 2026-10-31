@@ -6,11 +6,14 @@ export function createFileSearch({manifest,directories,root,resolveDirectory,wri
   handles,
   first(pattern){
    const parts=pattern.replaceAll('\\','/').split('/'),mask=parts.pop(),directory=resolveDirectory(parts.join('/')||'.');
-   if(!mask||! /^(?:\*|\*\.\*|\*\.[A-Za-z0-9_]+|[^*?]+)$/.test(mask)||mask.endsWith('.'))throw new Error('Unsupported search mask: '+mask);
+   if(!mask||! /^(?:\*|\*\.\*|\*\.[A-Za-z0-9_]+|[^*?]+\.\*|[^*?]+)$/.test(mask)||mask.endsWith('.'))throw new Error('Unsupported search mask: '+mask);
    if(!directory)return {value:0xffffffff,error:3,matches:0};
    const normalized=directory.replaceAll('\\','/'),prefix=normalized===root.replaceAll('\\','/')?'':normalized.slice(root.length+1)+'/';
    const escaped=(mask==='*.*'?'*':mask).split('*').map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('.*');
-   const rx=new RegExp('^'+escaped+'$','i');const items=[];
+   // A literal stem followed by .* also matches the extensionless stem.
+   const stemMask=mask.endsWith('.*')&&!mask.slice(0,-2).includes('*');
+   const source=stemMask?mask.slice(0,-2).replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?:\\..*)?':escaped;
+   const rx=new RegExp('^'+source+'$','i');const items=[];
    for(const [path,size] of Object.entries(manifest)){
     if(!path.toLowerCase().startsWith(prefix.toLowerCase()))continue;
     const name=path.slice(prefix.length);if(!name.includes('/')&&rx.test(name))items.push({name,size,directory:false});

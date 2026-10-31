@@ -1,0 +1,20 @@
+{
+  "status": "PARTIAL",
+  "test": "Node control-flow fixture; no live GPU",
+  "testExitCode": 1,
+  "verified": [
+    "Original Entry and Bridge LoadMap return registered Level objects",
+    "Original property copy and object registry calls progress",
+    "Virtual file search supports literal stem wildcard Core.*",
+    "File search tests pass for case, extensionless stem, multiple extensions, literal regex characters and directory isolation",
+    "Startup passes previous unsupported Core.* search boundary"
+  ],
+  "boundary": "UNTRANSLATED_GUEST_FUNCTION at 0x100f340",
+  "notVerified": [
+    "Bridge rendering",
+    "Player movement",
+    "120 FPS",
+    "Audio playback",
+    "Online authentication and multiplayer"
+  ]
+}

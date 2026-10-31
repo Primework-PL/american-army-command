@@ -11,3 +11,8 @@ assert.equal(s.first('C:/AA285/Cache/*.tmp').error,2);assert.equal(s.first('C:/o
 const c=s.first('C:/AA285/*.*');assert.equal(c.matches,2);assert.equal(c.item.directory,true);assert.equal(view.getUint32(16,true),0x10);s.close(c.value);
 assert.throws(()=>s.first('C:/AA285/System/?.u'),/Unsupported/);assert.equal(s.handles.size,0);
 console.log('PASS: enumeration, case, Unicode, 64-bit sizes, independent cursors, close, exhaustion, empty/missing directories and rejected unsupported masks');
+
+const names=[];const stemSearch=createFileSearch({manifest:{'System/Core.u':1,'System/CORE.dll':2,'System/Core':0,'System/Core.extra.int':3,'System/CoreOther.u':4,'System/sub/Core.u':5,'System/A+B.int':6,'System/AAAB.int':7},directories,root,resolveDirectory:()=>root+'\\System',writeData:item=>names.push(item.name)});
+const stem=stemSearch.first('Core.*');assert.equal(stem.matches,4);while(stemSearch.next(stem.value).error===0){}assert.deepEqual(names,['Core.u','CORE.dll','Core','Core.extra.int']);assert.equal(stemSearch.close(stem.value).value,1);
+assert.equal(stemSearch.first('A+B.*').item.name,'A+B.int');
+console.log('PASS: literal stem wildcard, extensionless stem, multiple extensions, case, literal regex characters and directory isolation');
