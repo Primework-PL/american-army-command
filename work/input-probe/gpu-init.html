@@ -1,13 +1,30 @@
-<!doctype html><html lang="pl"><meta charset="utf-8"><title>AA — adapter Direct3D w przeglądarce</title><style>body{font:18px system-ui;background:#111922;color:#eef5fa;margin:40px}canvas{width:384px}pre{white-space:pre-wrap;font-size:14px}</style><h1>Połączenie oryginalnego renderera z adapterem przeglądarki</h1><p>Trójkąt jest osobnym testem WebGL2. Gra nie rysuje jeszcze mapy.</p><canvas aria-label="Test WebGL2"></canvas><pre id="status">Testowanie grafiki i inicjalizacji gry…</pre><script type="module">
-const status=document.querySelector('#status');
+<!doctype html><html lang="pl"><meta charset="utf-8"><title>America's Army 2.8.5 — start w przeglądarce</title>
+<style>body{font:16px system-ui;background:#0e141b;color:#eef5fa;margin:0;padding:20px}h1{font-size:20px;margin:0 0 8px}canvas{width:1024px;max-width:100%;background:#000;display:block;border:1px solid #2a3540}#bar{display:flex;gap:24px;margin:8px 0;font-size:14px;color:#9fb3c8}#log{background:#06090d;color:#b8f5c4;font:13px ui-monospace,Menlo,monospace;height:220px;overflow:auto;padding:8px;white-space:pre-wrap;border:1px solid #2a3540}#status{white-space:pre-wrap;font:12px ui-monospace,Menlo,monospace;color:#9fb3c8;max-height:260px;overflow:auto}</style>
+<h1>America's Army 2.8.5 — oryginalny silnik w przeglądarce (WebGL2)</h1>
+<div id="bar"><span id="phase">Pobieranie plików gry…</span><span id="clock">0 s</span><span id="lines"></span></div>
+<canvas width="1024" height="768" aria-label="Obraz gry"></canvas>
+<div id="log"></div>
+<pre id="status"></pre>
+<script type="module">
+const status=document.querySelector('#status'),log=document.querySelector('#log'),phase=document.querySelector('#phase'),clock=document.querySelector('#clock'),lines=document.querySelector('#lines');
+const started=performance.now();setInterval(()=>{clock.textContent=Math.round((performance.now()-started)/1000)+' s';},500);
 try{
  if(!crossOriginIsolated)throw Error('Wymagana izolacja przeglądarki COOP/COEP. Uruchom serwer projektu serve-isolated.py.');
  const canvas=document.querySelector('canvas');
  if(!canvas.transferControlToOffscreen)throw Error('Ta przeglądarka nie obsługuje przekazania grafiki do workera.');
  const worker=new Worker('./gpu-init-worker.mjs',{type:'module'});
- worker.onmessage=({data})=>{status.textContent=JSON.stringify(data,null,2);};
- worker.onerror=event=>{status.textContent=JSON.stringify({status:'FAIL',error:event.message});};
- const offscreen=canvas.transferControlToOffscreen();const params=new URLSearchParams(location.search);worker.postMessage({canvas:offscreen,ticks:Number(params.get('ticks'))||undefined},[offscreen]);
+ let count=0;
+ worker.onmessage=({data})=>{
+  if(data.status==='LOG'){count=data.count;lines.textContent=count+' linii logu silnika';const row=document.createElement('div');row.textContent=data.line;log.appendChild(row);while(log.childNodes.length>400)log.removeChild(log.firstChild);log.scrollTop=log.scrollHeight;
+   if(/^Bringing Level /.test(data.line))phase.textContent='Ładowanie poziomu: '+data.line.replace('Bringing Level ','').split(' up')[0];
+   else if(/^Precaching/.test(data.line))phase.textContent='Precache zasobów…';else if(/Finished precaching textures/.test(data.line))phase.textContent='Gra działa: oryginalne Ticki i rysowanie';
+   return;}
+  if(data.status==='RUNNING'){phase.textContent='Inicjalizacja silnika…';}
+  else phase.textContent=data.status==='FAIL'?'Zatrzymano: '+String(data.error||'').slice(0,120):'Zakończono zaplanowaną liczbę Ticków ('+(data.mainLoop?.ticksCompleted??'?')+')';
+  status.textContent=JSON.stringify({status:data.status,ticks:data.mainLoop?.ticksCompleted,tickCpuMs:data.mainLoop?.tickCpuMs?.slice(0,12),draws:data.deviceSummary?.geometryDraws,results:data.deviceSummary?.geometryResults,error:data.error},null,1);
+ };
+ worker.onerror=event=>{status.textContent=JSON.stringify({status:'FAIL',error:event.message});phase.textContent='Błąd workera';};
+ const offscreen=canvas.transferControlToOffscreen();const params=new URLSearchParams(location.search);worker.postMessage({canvas:offscreen,ticks:Number(params.get('ticks'))||600},[offscreen]);
  window.addEventListener('pagehide',()=>worker.terminate(),{once:true});
-}catch(error){status.textContent=JSON.stringify({status:'FAIL',error:error.message});}
+}catch(error){status.textContent=JSON.stringify({status:'FAIL',error:error.message});phase.textContent='Błąd';}
 </script></html>

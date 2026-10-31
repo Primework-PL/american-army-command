@@ -94,7 +94,7 @@ export async function testEngine(read, clock={unixMs:()=>Date.now(),monotonicMs:
    if(symbol==='Realloc'){if(!allocatorReady)throw Error('Guest allocator not initialized');e.ret_std(guestMemory.reallocate(arg(0),arg(1)),12);return;}
    if(symbol==='Free'){guestMemory.free(arg(0));e.ret_std(0,4);return;}
    if(symbol==='StatusUpdatef'){packageProgress.push({format:wide(arg(3)),detail:wide(arg(4))});e.ret(1);return;}
-   if(symbol==='Log'){const line=wide(arg(0));logs.push(line);if(stopOnLog&&stopOnLog.test(line))throw new Error('Log boundary: '+line+' lastEntries='+JSON.stringify(recentEntries.snapshot().map(x=>'0x'+x.toString(16)))+diagnostics());e.ret_std(0,8);return;}
+   if(symbol==='Log'){const line=wide(arg(0));logs.push(line);options.onLog?.(line);if(stopOnLog&&stopOnLog.test(line))throw new Error('Log boundary: '+line+' lastEntries='+JSON.stringify(recentEntries.snapshot().map(x=>'0x'+x.toString(16)))+diagnostics());e.ret_std(0,8);return;}
    throw new Error('UNIMPLEMENTED_SERVICE: '+symbol);
   }
 
