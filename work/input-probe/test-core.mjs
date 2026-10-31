@@ -368,7 +368,7 @@ export async function testEngine(read, clock={unixMs:()=>Date.now(),monotonicMs:
  if(get(ctype._pctype)!==ctype.table||get(ctype.__mb_cur_max)!==1)throw Error('CRT C locale data regression');
  d3d=createDirect3D9({view,backend:options.graphicsBackend,registerMethod:(name,call)=>{const address=token;targets.set(token,{dll:'browser-d3d9',symbol:name,call});token+=8;return address;}});
  di=createDirectInput({view,source:inputSource,registerMethod:(name,call)=>{const address=token;targets.set(token,{dll:'direct-input',symbol:name,call});token+=8;return address;}});
- ui=createWindowSystem({view,wide,writeWide,ansi,resources:windowResources,modules:[...modules,...platformModules],registerProc:name=>{const address=token;targets.set(token,{dll:'virtual-control',symbol:name});token+=8;return address;}});
+ ui=createWindowSystem({invokeProc:(...args)=>e.window_proc(...args),view,wide,writeWide,ansi,resources:windowResources,modules:[...modules,...platformModules],registerProc:name=>{const address=token;targets.set(token,{dll:'virtual-control',symbol:name});token+=8;return address;}});
  for(const m of modules){
   current={module:m.name,completedInitializers:[],importCalls:[],entries:[]};e.setup(m.base,1);
   try{current.returnValue=e.run(m.entry);current.balanced=!!e.balanced();}catch(err){current.stop={reason:err.message,target:err.target?'0x'+err.target.toString(16):null,symbol:err.symbol||null};}

@@ -1,0 +1,19 @@
+{
+  "status": "PARTIAL",
+  "verified": [
+    "Nested stdcall window callback tests pass for argument ABI, shared writes, CPU restore and corrupt stack/register/SEH rejection",
+    "Custom-window creation tests pass for CREATESTRUCT, message sequence and rejection cleanup",
+    "Original registered window procedure executes during creation and requests GetWindowLongW"
+  ],
+  "boundary": "UNIMPLEMENTED_IMPORT: USER32.dll!GetWindowLongW",
+  "limitations": [
+    "Only custom top-level windows without menu and supported extended style handled",
+    "Actual game window creation has not completed",
+    "No render surface exists"
+  ],
+  "notVerified": [
+    "Bridge rendering",
+    "Player movement",
+    "120 FPS"
+  ]
+}

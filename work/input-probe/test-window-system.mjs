@@ -8,7 +8,7 @@ view.setUint16(65536+0x104,2,true);
 const ui=createWindowSystem({view,wide,writeWide,ansi,registerProc:()=>proc++,resources:[{module:'Window',type:14,id:128,rva:0x100,size:34}],modules,arenaStart:0x1a000,arenaEnd:0x1f000});
 const call=(dll,symbol,...args)=>ui.call(dll,symbol,i=>args[i]??0);
 const str=s=>{writeWide(0x18000,s);return 0x18000;};
-assert.equal(call('USER32.dll','CreateWindowExW').handled,false);
+assert.equal(call('USER32.dll','CreateWindowExW').error,1407);
 assert.equal(call('KERNEL32.dll','GetModuleHandleW',str('Window.dll')).value,65536);
 assert.equal(call('KERNEL32.dll','GetModuleHandleW',str('WinDrv.dll')).error,126);
 assert.equal(call('KERNEL32.dll','GetModuleHandleW',0).value,0x10900000);

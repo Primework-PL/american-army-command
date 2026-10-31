@@ -48,7 +48,9 @@ void run_continuation(CPU*c,uint32_t target){
  }
 }
 void dispatch_tail(CPU*c){host_dispatch(c->eip);}
+#include "window-callback.h"
 #define EX(n) __attribute__((export_name(n)))
+EX("window_proc") uint32_t window_proc(uint32_t target,uint32_t hwnd,uint32_t message,uint32_t wparam,uint32_t lparam){return call_window_proc(&state,target,hwnd,message,wparam,lparam);}
 EX("setup") void setup(uint32_t base,uint32_t reason){
  memset(&state,0,sizeof state);state.esp=0x1600000;state.fs_base=0x1500000;state.fcw=0x37f;
  state.ebp=0x11223344;state.ebx=0x55667788;state.esi=0x12345678;state.edi=0x87654321;
