@@ -1,0 +1,23 @@
+{
+  "status": "PARTIAL",
+  "checkpoint": "User-requested save of current work",
+  "verified": [
+    "Window data storage tests pass: previous values, pointer bits, invalid handles and offsets",
+    "Default creation and nonclient geometry handlers integrated",
+    "Window creation lifecycle and callback ABI tests pass",
+    "Original window procedure progresses through additional native message branches"
+  ],
+  "boundary": "UNTRANSLATED_GUEST_FUNCTION at 0x1110cf30",
+  "next": "Inspect and include next original WinDrv function; complete actual window creation before renderer integration",
+  "limitations": [
+    "Window creation not yet verified complete",
+    "Client Restart Failed remains unresolved",
+    "Audio and network transport not available"
+  ],
+  "notVerified": [
+    "Bridge rendering",
+    "Player movement",
+    "120 FPS"
+  ],
+  "exportScope": "Custom source, tests, function address seeds and compact report only; original assets and profile data remain local"
+}

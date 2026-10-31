@@ -45,6 +45,24 @@ export function createWindowSystem({view,wide,writeWide,ansi,registerProc,resour
    if(symbol==='GetProcAddress'&&[...virtualModules.values()].some(m=>m.handle===a(0))){events.push({operation:'GetProcAddress',name:ansi(a(1)),available:false});return out(0,8,127);}
   }
   if(dll==='user32.dll'){
+   if(symbol==='DefWindowProcW'){
+    const w=objects.get(a(0)),message=a(1);if(!w||w.type!=='window')return out(0,16,1400);
+    if(message===0x81)return out(1,16);
+    if(message===0x83){if(a(2)!==0)throw Error('Extended nonclient calculation unsupported');const p=a(3);if(!p||p+16>view.byteLength)return out(0,16,87);const b=w.insets,r=Array.from({length:4},(_,i)=>view.getInt32(p+4*i,true));const client=[r[0]+b.left,r[1]+b.top,r[2]-b.right,r[3]-b.bottom];if(client[2]<client[0]||client[3]<client[1]||client.some(v=>v< -2147483648||v>2147483647))throw Error('Invalid client rectangle');client.forEach((v,i)=>view.setInt32(p+4*i,v,true));w.clientRect=client;return out(0,16);}
+    if([1,2,0x82].includes(message))return out(0,16);
+    throw Error('Unsupported default window message '+message);
+   }
+
+   if(symbol==='GetWindowLongW'||symbol==='SetWindowLongW'){
+    const w=objects.get(a(0)),setting=symbol==='SetWindowLongW',bytes=setting?12:8,index=a(1)|0;
+    if(!w||w.type!=='window')return out(0,bytes,1400);
+    if(index>=0){if(index+4>w.extra.length)return out(0,bytes,1413);const data=new DataView(w.extra.buffer,w.extra.byteOffset,w.extra.byteLength),old=data.getUint32(index,true);if(setting)data.setUint32(index,a(2)>>>0,true);return out(old,bytes);}
+    const field=({'-4':'procedure','-6':'instance','-8':'parent','-12':'id','-16':'style','-20':'exStyle','-21':'userData'})[index];
+    if(!field)return out(0,bytes,1413);const old=w[field]||0;
+    if(setting){if(['parent','style','exStyle'].includes(field))throw Error('Window relationship/style mutation requires lifecycle support');w[field]=a(2)>>>0;}
+    return out(old,bytes);
+   }
+
    if(symbol==='CreateWindowExW'){
     const name=a(1)<=65535?a(1):wide(a(1)),cls=typeof name==='number'?[...classes.values()].find(c=>c.atom===name):classes.get(key(name,a(10)))||classes.get(key(name,0));
     if(!cls)return out(0,48,1407);
@@ -54,7 +72,7 @@ export function createWindowSystem({view,wide,writeWide,ansi,registerProc,resour
     const x=(a(4)>>>0)===0x80000000?0:a(4)|0,y=(a(5)>>>0)===0x80000000?0:a(5)|0,style=a(3)>>>0,insets=windowInsets(style,false);
     if(width<insets.left+insets.right||height<insets.top+insets.bottom)return out(0,48,87);
     const handle=object('window',{className:cls.name,procedure:cls.fields[2],instance:a(10),style,exStyle:a(0),title:a(2)?wide(a(2)):'',x,y,width,height,insets,focused:false,phase:'creating',extra:new Uint8Array(cls.fields[4])});
-    const send=(message,wparam=0,lparam=0)=>{const result=invokeProc(cls.fields[2],handle,message,wparam,lparam);events.push({operation:'window-message',handle,message,result});return result|0;};
+    const send=(message,wparam=0,lparam=0)=>{const result=invokeProc(objects.get(handle).procedure,handle,message,wparam,lparam);events.push({operation:'window-message',handle,message,result});return result|0;};
     arena=(arena+3)&~3;const create=arena;arena+=48;if(arena>arenaEnd)throw Error('UI creation arena exhausted');
     [a(11),a(10),a(9),a(8),height,width,y,x,style,a(2),a(1),a(0)].forEach((v,i)=>put(create+i*4,v));
     if(!send(0x81,0,create)){send(0x82);objects.delete(handle);return out(0,48);}
