@@ -12,9 +12,14 @@ def case_targets(path, stack=()):
 def verify_dispatch(out,sources):
  text=(out/'dispatch-lookup.inc').read_text();harness=(out/'harness.c').read_text();ranges={'core':(0x01000000,0x01400000),'engine':(0x03000000,0x04000000),'platform':(0x10000000,0x13000000),'editor':(0x13000000,0x14000000)};all_targets=[]
  for group,(low,high) in ranges.items():
-  match=re.search(r'GuestFunction lookup_'+group+r'\(.*?default:return 0;}}',text,re.S)
-  assert match,'Missing dispatch group '+group
-  pairs=re.findall(r'case 0x([0-9a-f]+)u:return sub_([0-9a-f]+);',match[0])
+  # Hash-table layout (hash_lookup.py): parallel key/value arrays; empty slots hold key 0 and value 0.
+  keys=re.search(r'static const uint32_t lookup_'+group+r'_keys\[\d+\]=\{([^}]*)\};',text)
+  values=re.search(r'static GuestFunction const lookup_'+group+r'_values\[\d+\]=\{([^}]*)\};',text)
+  assert keys and values,'Missing dispatch group '+group
+  key_list=[int(x.strip().rstrip('u'),16) for x in keys[1].split(',')];value_list=[x.strip() for x in values[1].split(',')]
+  assert len(key_list)==len(value_list),'Dispatch table shape: '+group
+  pairs=[(f'{k:x}',v[4:]) for k,v in zip(key_list,value_list) if v!='0']
+  assert all(v.startswith('sub_') for v in value_list if v!='0'),'Dispatch value naming: '+group
   assert all(int(a,16)==int(b,16) for a,b in pairs),'Wrong dispatch function: '+group
   targets=[int(a,16) for a,b in pairs]
   assert f'target>=0x{low:08x}u && target<0x{high:08x}u)return lookup_{group}(target)' in harness,'Missing address routing: '+group

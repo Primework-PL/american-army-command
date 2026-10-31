@@ -562,7 +562,7 @@ export async function testEngine(read, clock={unixMs:()=>Date.now(),monotonicMs:
    const commands=options.execCommands??(globalThis.process?.env?.AA_EXEC?globalThis.process.env.AA_EXEC.split(';'):['GETALL PlayerController Pawn','GETALL Pawn Location','GETALL Pawn Physics','GETALL GameInfo GameName']);
    const strict=options.execStrict??globalThis.process?.env?.AA_EXEC_STRICT;
    const query=command=>{const text=allocate((command.length+1)*2);writeWide(text,command);lines.length=0;
-    try{const result=e.method(execAddress,gameEngineResult,2,text,outputObject,0,0);const record={command,result,lines:lines.slice(0,60)};execReport.push(record);return record;}
+    try{const result=e.method(execAddress,gameEngineResult,2,text,outputObject,0,0);const record={command,result,lines:lines.slice(0,600)};execReport.push(record);return record;}
     catch(err){const where=err.target!==undefined?' at 0x'+err.target.toString(16):'';const record={command,error:err.message.slice(0,200)+where};execReport.push(record);if(strict)throw new Error('Engine tick boundary: exec '+command+': '+err.message+where+' ticksCompleted='+mainLoop.ticksCompleted+diagnostics());return record;}};
    for(const command of commands){if(query(command).error)break;}
    // Movement experiment: hold W through original ticks and read the player pawn location through the original GETALL before and after.
@@ -572,10 +572,13 @@ export async function testEngine(read, clock={unixMs:()=>Date.now(),monotonicMs:
     // UE2 WinDrv reads the keyboard from WM_KEYDOWN/WM_KEYUP on the viewport window (DirectInput only serves the mouse), so the key goes through the window message queue.
     const viewportHandle=[...ui.objects.entries()].filter(([,w])=>/Viewport/i.test(w.className||'')||/Viewport/i.test(w.title||'')).map(([h])=>h).pop()??[...inputSource.surfaces].pop();
     const keyMessage=(down,vk,scan)=>ui.session.queue.push({handle:viewportHandle,message:down?0x100:0x101,wparam:vk,lparam:(1|(scan<<16)|(down?0:(1<<30)|(1<<31)))>>>0,time:0,x:0,y:0});
-    const before=locate();inputSource.focus?.(true);const accepted=inputSource.key('KeyW',true);keyMessage(true,0x57,0x11);const tickErrors=[];
+    // Warm-up: AGP_GameSinglePlayer delays the round start (iDelayedRoundStartTimeSeconds=10) and the controller stays bFrozen until then.
+    const warmupTicks=options.warmupTicks??(Number(globalThis.process?.env?.AA_WARMUP_TICKS)||0);const tickErrors=[];const frozenBefore=query('GETALL PlayerController bFrozen').lines?.filter(l=>!/^\d+\) Class /.test(l));
+    for(let i=0;i<warmupTicks;i++){try{e.method(tickAddress,gameEngineResult,1,deltaBits,0,0,0);mainLoop.ticksCompleted++;}catch(err){const where=err.target!==undefined?' at 0x'+err.target.toString(16):'';tickErrors.push('warmup '+i+': '+err.message.slice(0,200)+where);if(strict)throw new Error('Engine tick boundary: warmup tick '+i+': '+err.message+where+' ticksCompleted='+mainLoop.ticksCompleted+diagnostics());break;}}
+    const before=locate();inputSource.focus?.(true);const accepted=inputSource.key('KeyW',true);keyMessage(true,0x57,0x11);
     for(let i=0;i<moveTicks;i++){try{e.method(tickAddress,gameEngineResult,1,deltaBits,0,0,0);mainLoop.ticksCompleted++;}catch(err){const where=err.target!==undefined?' at 0x'+err.target.toString(16):'';tickErrors.push(err.message.slice(0,200)+where);if(strict)throw new Error('Engine tick boundary: movement tick '+i+': '+err.message+where+' ticksCompleted='+mainLoop.ticksCompleted+diagnostics());break;}}
     inputSource.key('KeyW',false);keyMessage(false,0x57,0x11);const after=locate();const velocity=query('GETALL Pawn Velocity').lines?.find(l=>/\.AGP_Character\.Velocity/.test(l));const frozen=query('GETALL PlayerController bFrozen').lines?.filter(l=>!/^\d+\) Class /.test(l));const waiting=query('GETALL GameInfo bWaitingToStartMatch').lines?.filter(l=>!/^\d+\) Class /.test(l));
-    movementReport={ticks:moveTicks,keyAccepted:accepted,viewportHandle,velocity,frozen,waiting,before,after,delta:before&&after?{x:after.x-before.x,y:after.y-before.y,z:after.z-before.z}:null,tickErrors,scope:'DirectInput W held through original Tick calls; player pawn location read through original GETALL; no rendering claim'};
+    movementReport={warmupTicks,ticks:moveTicks,keyAccepted:accepted,viewportHandle,frozenBefore,velocity,frozen,waiting,before,after,delta:before&&after?{x:after.x-before.x,y:after.y-before.y,z:after.z-before.z}:null,tickErrors,scope:'DirectInput W held through original Tick calls; player pawn location read through original GETALL; no rendering claim'};
    }
   }
  }

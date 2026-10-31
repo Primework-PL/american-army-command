@@ -118,3 +118,12 @@ With these in place `node work/input-probe/test.mjs` exits 0: `mainLoop.ticksCom
 
 Scope: RUNTIME VERIFIED covers the recorded device calls in Node. No pixel has been verified yet; the browser run through the WebGL2 geometry renderer is the next evidence item.
 
+
+## First Bridge frame in Chrome (2026-10-31, 22:28)
+
+Both browser runs of the day stalled silently after loading `startup.wasm`; the headless Chrome log showed the cause: `V8 process OOM (Too many phi inputs)`. The guest address lookups (`lookup_core/engine/platform/editor` and `lookup_continuation`) were switch statements with up to 13 000 cases each, which TurboFan turns into one merge with as many phi inputs; Node's V8 tolerated it, Chrome's did not. `hash_lookup.py` now emits open-addressing hash tables (keys/values arrays, multiplicative hash, linear probing) for every lookup, and `verify_dispatch.py` checks coverage against that layout.
+
+With that change headless Chrome (ANGLE Metal, `--headless=new`, DevTools port) completed the same run as Node: `ticksCompleted=3`, 4004 frame calls, and the WebGL2 geometry renderer rasterised 3919 of the 3987 original draws. The 68 skipped draws are reported by cause: 24 use vertex streams 1-3 (terrain layers) and 44 request camera-space texture-coordinate generation (0x20000). `Page.captureScreenshot` produced `evidence/bridge-first-frame-chrome.png`: Bridge trees and the bridge structure, the HUD compass, the objective text "A: Cross bridge and escape", the match timer and weapon icons. Browser per-tick CPU after the precache tick: 58 and 57 ms.
+
+Not verified: lighting (ignored, so surfaces look flat), fog, sky and terrain streams, player movement (StudentController.bFrozen stays True until AGP_GameSinglePlayer's delayed round start; a warm-up experiment is running), audio, multiplayer, frame rate.
+

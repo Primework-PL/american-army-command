@@ -53,8 +53,8 @@ def prepare_continuations(sources,out):
         if not target.exists() or target.read_text()!=content:target.write_text(content)
         result.append(target)
     content='\n'.join(f'void {name}(CPU*);' for name in sorted(declarations))
-    content+='\nstatic GuestFunction lookup_continuation(uint32_t target){switch(target){\n'
-    content+='\n'.join(f'case 0x{a:x}u:return {name};' for a,name in sorted(routes.items()))+'\ndefault:return 0;}}\n'
+    from hash_lookup import emit_hash_lookup
+    content+='\n'+emit_hash_lookup('lookup_continuation',routes)
     target=out/'continuation-lookup.inc'
     if not target.exists() or target.read_text()!=content:target.write_text(content)
     return result,{'functions':converted,'routes':len(routes)}
