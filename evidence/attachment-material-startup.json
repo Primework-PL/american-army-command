@@ -1,0 +1,24 @@
+{
+  "status": "PARTIAL",
+  "test": "Node control-flow fixture; no live GPU",
+  "testExitCode": 1,
+  "verified": [
+    "Original Entry and Bridge LoadMap return registered Level objects",
+    "Startup passes FString::InStr and ULodMeshInstance::GetStatus boundaries",
+    "Original code reaches attachment material lookup",
+    "Original texture package is staged locally and guest reads its contents"
+  ],
+  "boundary": "ORIGINAL_CPP_EXCEPTION: missing requested attachment material",
+  "requestedObject": "T_AAO_Attachments.us-soldier.t_atta_us-soldier_michhelmet_acu1b_Arc",
+  "unresolved": [
+    "Determine why requested material lookup fails",
+    "Original C++ exception propagation is not implemented"
+  ],
+  "notVerified": [
+    "Bridge rendering",
+    "Player movement",
+    "120 FPS",
+    "Audio playback",
+    "Online authentication and multiplayer"
+  ]
+}
