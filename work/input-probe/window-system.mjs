@@ -1,10 +1,12 @@
 import {adjustWindowRect,windowInsets} from './window-geometry.mjs';
 import {createWindowSession} from './window-session.mjs';
+import {createGdi} from './gdi.mjs';
 // Session-local window metadata and original custom-window creation callbacks.
 // Builtin controls and render surfaces require separate adapters.
-export function createWindowSystem({view,wide,writeWide,ansi,registerProc,resources,modules,invokeProc,arenaStart=0x2600000,arenaEnd=0x2800000,display,now,threadId,processId,onWindow}){
+export function createWindowSystem({view,wide,writeWide,ansi,registerProc,resources,modules,invokeProc,arenaStart=0x2600000,arenaEnd=0x2800000,display,now,threadId,processId,onWindow,allocate=()=>{throw new Error('GDI surface memory unavailable');},free}){
  const classes=new Map(),objects=new Map(),messages=new Map(),events=[];
- const session=createWindowSession({view,objects,events,invokeProc,display,now,threadId,processId,onWindow});let arena=arenaStart,nextHandle=0xd0000000,nextClass=0xc000;
+ const session=createWindowSession({view,objects,events,invokeProc,display,now,threadId,processId,onWindow});
+ const gdi=createGdi({view,objects,events,allocate,free,wide,newObject:(type,properties)=>object(type,properties)});let arena=arenaStart,nextHandle=0xd0000000,nextClass=0xc000;
  const get=p=>view.getUint32(p,true),put=(p,v)=>view.setUint32(p,v>>>0,true);
  const keep=s=>{const p=arena;arena+=(s.length+1)*2;if(arena>arenaEnd)throw new Error('UI string arena exhausted');writeWide(p,s);return p;};
  const key=(name,instance)=>instance+':'+name.toLowerCase();
@@ -142,7 +144,8 @@ export function createWindowSystem({view,wide,writeWide,ansi,registerProc,resour
     if(!stock.has(17))stock.set(17,object('font',{css:'13px system-ui',stockId:17}));return out(stock.get(17),4);
    }
   }
+  const gdiResult=gdi.call(dll,symbol,a);if(gdiResult.handled)return gdiResult;
   return {handled:false};
  }
- return {call,classes,objects,messages,events,session};
+ return {call,classes,objects,messages,events,session,gdi};
 }

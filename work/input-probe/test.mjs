@@ -4,7 +4,7 @@ const graphicsBackend={source:'Node control-flow fixture; no live GPU',available
 const executionBudgetNow=()=>{const t=process.cpuUsage();return (t.user+t.system)/1000};
 const diagnosticOptions={graphicsBackend,executionBudgetNow,executionBudgetClock:'Node process CPU time; excludes host suspension'};
 let fixedTick=123456.789,wrapTick=4294967301;
-const r=await testEngine(read,{unixMs:()=>1793318400000,monotonicMs:()=>fixedTick++},diagnosticOptions);if(r.verificationStatus!=='PASS'||r.engineAttachCounter!==1||r.engineModuleHandle!==0x3000000)throw new Error('Sequential startup failed');
+const r=await testEngine(read,{unixMs:()=>1793318400000,monotonicMs:()=>fixedTick++},diagnosticOptions);console.error('MAINLOOP',JSON.stringify({mainLoop:r.mainLoop,deviceSummary:r.deviceSummary,regressionNotes:r.regressionNotes.map(x=>x.slice(0,160))},null,1));if(r.verificationStatus!=='PASS'||r.engineAttachCounter!==1||r.engineModuleHandle!==0x3000000)throw new Error('Sequential startup failed: verificationStatus='+r.verificationStatus);
 const otherRuns=[];
 for(const [label,clock] of [['live',undefined],['tick-wrap',{unixMs:()=>0,monotonicMs:()=>wrapTick++}]]){
  const test=await testEngine(read,clock,diagnosticOptions);if(test.verificationStatus!=='PASS'||test.registeredObjects!==341||test.engineAttachCounter!==1)throw new Error('Clock variant failed: '+label);
