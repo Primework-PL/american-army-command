@@ -1,9 +1,10 @@
 import {writeDeviceCaps,CAPS_PROFILE} from './d3d-caps.mjs';
 import {createDeviceInterface} from './d3d-device.mjs';
+import {TEXTURE_FORMATS} from './d3d-resources.mjs';
 // Interface discovery only. No IDirect3DDevice9 or drawing success is provided.
-export function createDirect3D9({view,registerMethod,backend,arenaStart=0x2a00000,arenaSize=65536,resourceArena={start:0x2c00000,end:0x3000000},display={width:1920,height:1080,refreshRate:60}}){
+export function createDirect3D9({view,registerMethod,backend,arenaStart=0x2a00000,arenaSize=65536,resourceArena={start:0x2c00000,end:0x3000000},display={width:1920,height:1080,refreshRate:60},allocate:heapAllocate=null,free=null}){
  const objects=new Map(),events=[],devices=new Map();let cursor=arenaStart,resourceCursor=resourceArena.start;
- const allocate=n=>{const p=(resourceCursor+15)&~15;if(p+n>resourceArena.end)throw new Error('D3D resource arena exhausted');resourceCursor=p+n;new Uint8Array(view.buffer,p,n).fill(0);return p;};
+ const allocate=heapAllocate||(n=>{const p=(resourceCursor+15)&~15;if(p+n>resourceArena.end)throw new Error('D3D resource arena exhausted');resourceCursor=p+n;new Uint8Array(view.buffer,p,n).fill(0);return p;});
  // Virtual display modes offered to the original SetRes. X8R8G8B8 (22) only; the current mode is the virtual display itself.
  const DISPLAY_FORMAT=22,NOTAVAILABLE=0x8876086a,INVALIDCALL=0x8876086c;
  const modes=[[640,480],[800,600],[1024,768],[1280,720],[1280,800],[1280,960],[1280,1024],[1440,900],[1600,900],[1600,1200],[1680,1050],[1920,1080]].filter(([w,h])=>w<=display.width&&h<=display.height).map(([w,h])=>({width:w,height:h,refreshRate:display.refreshRate,format:DISPLAY_FORMAT}));
@@ -47,6 +48,7 @@ export function createDirect3D9({view,registerMethod,backend,arenaStart=0x2a0000
    else if(request.adapterFormat!==DISPLAY_FORMAT){value=NOTAVAILABLE;reason='adapter format other than X8R8G8B8';}
    else if(request.resourceType===1&&request.usage===1&&backBufferFormats.includes(request.checkFormat)){value=0;reason='render-target surface matches the backbuffer formats the device backend provides';}
    else if(request.resourceType===1&&request.usage===2&&depthFormats.includes(request.checkFormat)){value=0;reason='depth/stencil surface matches the device backend depth buffer';}
+   else if(request.resourceType===3&&(request.usage&~0x210)===0&&TEXTURE_FORMATS[request.checkFormat]){value=0;reason='texture format has a guest memory layout ('+TEXTURE_FORMATS[request.checkFormat].name+'); sampling in the backend is not yet implemented';}
    else{value=NOTAVAILABLE;reason='guest resource format not implemented';}
    Object.assign(events[events.length-1],{request,result:value,reason});
    return result(value,slot);
@@ -66,7 +68,7 @@ export function createDirect3D9({view,registerMethod,backend,arenaStart=0x2a0000
    if(problems.length){Object.assign(events[events.length-1],{request,parameters:pp,result:NOTAVAILABLE,problems});return result(NOTAVAILABLE,slot);}
    if(typeof backend.createDevice!=='function')throw new Error('UNIMPLEMENTED_D3D9_METHOD: CreateDevice (backend has no device factory)');
    const deviceBackend=backend.createDevice({...pp});
-   const device=createDeviceInterface({view,registerMethod,backend:deviceBackend,base:alloc(480),parent:ptr,parameters:{...pp},creation:{adapter:request.adapter,deviceType:request.deviceType,focusWindow:request.focusWindow,behaviorFlags:request.behaviorFlags},allocate,tableArena:alloc});o.refs++;
+   const device=createDeviceInterface({view,registerMethod,backend:deviceBackend,base:alloc(480),parent:ptr,parameters:{...pp},creation:{adapter:request.adapter,deviceType:request.deviceType,focusWindow:request.focusWindow,behaviorFlags:request.behaviorFlags},allocate,free,tableArena:alloc});o.refs++;
    if(pp.windowed)[pp.width,pp.height].forEach((v,i)=>put(request.parameters+i*4,v));
    devices.set(device.pointer,device);put(request.output,device.pointer);
    Object.assign(events[events.length-1],{request,parameters:pp,result:0,devicePointer:device.pointer,backendSource:deviceBackend.source||backend.source,scope:'original CreateDevice served by the adapter device subset; unimplemented device methods fail explicitly'});

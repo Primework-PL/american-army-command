@@ -51,7 +51,7 @@ assert.equal(call(ib,2).value,0);assert.equal(d3d.devices.get(dev).events.filter
 assert.throws(()=>call(dev,27,0x30000,8,101,1,scratch,0),/resource arena exhausted/);
 console.log('PASS buffers: creation validation, descriptors, lock/unlock bounds, stream and index binding, release and arena exhaustion');
 
-assert.equal(call(dev,65,0,0).value,0);assert.equal(call(dev,64,0,scratch).value,0);assert.equal(get(scratch),0);assert.throws(()=>call(dev,65,0,vb),/SetTexture with a texture object/);assert.equal(call(dev,65,16,0).value,0x8876086c);
+assert.equal(call(dev,65,0,0).value,0);assert.equal(call(dev,64,0,scratch).value,0);assert.equal(get(scratch),0);assert.equal(call(dev,65,0,vb).value,0x8876086c);assert.equal(call(dev,65,16,0).value,0x8876086c);
 assert.equal(call(dev,67,0,1,2).value,0);assert.equal(call(dev,66,0,1,scratch).value,0);assert.equal(get(scratch),2);assert.equal(call(dev,66,0,2,scratch).value,0x8876086c);assert.equal(call(dev,67,0,0,2).value,0x8876086c);
 assert.equal(call(dev,69,0,1,3).value,0);assert.equal(call(dev,68,0,1,scratch).value,0);assert.equal(get(scratch),3);assert.equal(call(dev,69,0,14,3).value,0x8876086c);
 assert.equal(call(dev,92,0).value,0);assert.equal(call(dev,107,0).value,0);assert.throws(()=>call(dev,92,vb),/shader object/);
@@ -66,6 +66,20 @@ const ramp=scratch+0x400;for(let i=0;i<768;i++)view.setUint16(ramp+i*2,i*7&0xfff
  assert.equal(call(dev,70,m).value,0);assert.equal(get(m),1);assert.equal(call(dev,70,0).value,0x80004003);
  assert.equal(call(dev,10,1,2,0).value,0);assert.equal(call(dev,10,1,2,vb).value,0x8876086c);assert.equal(call(dev,11,5,6,0).value,0);assert.equal(call(dev,20,1).value,0);assert.equal(call(dev,19,0,m).value,0);assert.deepEqual([get(m),get(m+4)],[0,0]);assert.equal(call(dev,19,1,m).value,0x8876086c);
  console.log('PASS fixed-function state: material, lights, clip planes, validate, cursor properties, dialog mode and raster status');}
-assert.throws(()=>call(dev,23),/UNIMPLEMENTED_DEVICE9_METHOD: 23/);assert.throws(()=>call(dev,81),/UNIMPLEMENTED_DEVICE9_METHOD: 81/);
+{const t=scratch+0x2000;
+ assert.equal(call(dev,23,8,4,0,0,21,1,t,0).value,0);const tex=get(t);assert.ok(tex);const create=d3d.devices.get(dev).events.at(-1);assert.deepEqual([create.texture.levels,create.texture.format,create.texture.bytes],[4,'A8R8G8B8',8*4*4+4*2*4+2*1*4+1*1*4]);
+ assert.equal(call(tex,10).value,3);assert.equal(call(tex,13).value,4);assert.equal(call(tex,12).value,0);assert.equal(call(tex,11,2).value,0);assert.equal(call(tex,12).value,2);assert.equal(call(tex,11,9).value,2);assert.equal(call(tex,12).value,3);
+ assert.equal(call(tex,17,0,t+0x10).value,0);assert.deepEqual([0,4,8,12,24,28].map(o=>get(t+0x10+o)),[21,1,0,1,8,4]);assert.equal(call(tex,17,1,t+0x10).value,0);assert.deepEqual([get(t+0x10+24),get(t+0x10+28)],[4,2]);assert.equal(call(tex,17,4,t+0x10).value,0x8876086c);
+ assert.equal(call(tex,19,0,t+0x40,0,0).value,0);assert.equal(get(t+0x40),32);const bits=get(t+0x44);assert.ok(bits);assert.equal(call(tex,19,0,t+0x40,0,0).value,0x8876086c);put(bits+4,0xffff0000);assert.equal(call(tex,20,0).value,0);assert.equal(call(tex,20,0).value,0x8876086c);
+ [2,1,6,3].forEach((v,i)=>put(t+0x50+i*4,v));assert.equal(call(tex,19,0,t+0x40,t+0x50,0x10).value,0);assert.equal(get(t+0x44),bits+1*32+2*4);assert.equal(call(tex,20,0).value,0);
+ [0,0,9,1].forEach((v,i)=>put(t+0x50+i*4,v));assert.equal(call(tex,19,0,t+0x40,t+0x50,0).value,0x8876086c);assert.equal(call(tex,19,7,t+0x40,0,0).value,0x8876086c);
+ assert.equal(call(tex,18,1,t+0x60).value,0);const level1=get(t+0x60);assert.ok(level1);assert.equal(call(level1,12,t+0x10).value,0);assert.deepEqual([get(t+0x10+24),get(t+0x10+28)],[4,2]);assert.equal(call(level1,13,t+0x40,0,0).value,0);assert.equal(get(t+0x40),16);assert.equal(call(tex,19,1,t+0x40,0,0).value,0x8876086c);assert.equal(call(level1,14).value,0);assert.equal(call(tex,18,1,t+0x60).value,0);assert.equal(get(t+0x60),level1);assert.equal(call(level1,2).value,1);
+ assert.equal(call(tex,21,0).value,0);assert.equal(call(tex,16).bytes,0);assert.equal(call(tex,14,2).value,0);assert.equal(call(tex,15).value,2);assert.equal(call(tex,14,0).value,0x8876086c);
+ assert.equal(call(dev,65,0,tex).value,0);assert.equal(call(dev,64,0,t).value,0);assert.equal(get(t),tex);assert.equal(call(tex,2).value,1);
+ assert.equal(call(dev,23,4,4,1,0,0x31545844,1,t,0).value,0);const dxt=get(t);assert.equal(call(dxt,19,0,t+0x40,0,0).value,0);assert.equal(get(t+0x40),8);assert.equal(call(dxt,20,0).value,0);assert.equal(call(dev,23,0,4,1,0,21,1,t,0).value,0x8876086c);assert.equal(call(dev,23,4,4,1,0,99,1,t,0).value,0x8876086c);assert.throws(()=>call(dev,23,4,4,1,1,21,0,t,0),/render-target/);
+ assert.equal(call(dev,81,4,0,1).value,0x8876086c);assert.equal(call(dev,41).value,0);assert.equal(call(dev,100,0,vb,0,32).value,0);assert.equal(call(dev,81,4,0,2).value,0);assert.deepEqual(created[0].calls.at(-1).operation,'drawBuffers');assert.deepEqual([created[0].calls.at(-1).primitives,created[0].calls.at(-1).stride,created[0].calls.at(-1).textures],[2,32,[0]]);
+ assert.equal(call(dev,82,4,0,0,4,0,2).value,0x8876086c);assert.equal(call(dev,27,12,0,101,0,t,0).value,0);const ib=get(t);assert.equal(call(dev,104,ib).value,0);assert.equal(call(dev,82,4,0,0,4,0,2).value,0);assert.deepEqual([created[0].calls.at(-1).indexBuffer,created[0].calls.at(-1).vertices],[ib,4]);assert.equal(call(dev,81,7,0,2).value,0x8876086c);assert.equal(call(dev,42).value,0);
+ assert.equal(call(tex,2).value,0);assert.ok(d3d.devices.get(dev).events.at(-1).operation==='release');assert.equal(call(tex,13).value,0x80004003);
+ console.log('PASS textures: creation with mip chain, descriptors, level locks with rects and pitch, surface levels, LOD/filter, binding, DXT layout, rejected formats, explicit render-target boundary and recorded geometry draws');}
 assert.equal(call(dev,2).value,0);assert.equal(created[0].ready(),false);assert.equal(call(dev,3).value,0x80004003);
 console.log('PASS textures/states/shaders/gamma: null bindings accepted, objects and other FVFs fail explicitly, recorded stage and sampler states, gamma round trip, release');

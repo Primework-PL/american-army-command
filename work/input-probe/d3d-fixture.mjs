@@ -12,6 +12,7 @@ export function createFixtureDevice(parameters={}){
   source:'Node control-flow fixture; no live GPU',parameters,calls,ready,states,
   clear(flags,color,z){guard();calls.push({operation:'clear',flags,color:color>>>0,z});},
   draw(vertices){guard();calls.push({operation:'draw',vertices:vertices.length});},
+  drawBuffers(draw){guard();calls.push({operation:'drawBuffers',...draw});},
   present(){guard();calls.push({operation:'present'});},
   pixel(){throw new Error('Fixture device has no pixels');},
   dispose(){if(disposed)return;disposed=true;calls.push({operation:'dispose'});}

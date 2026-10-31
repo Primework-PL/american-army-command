@@ -7,7 +7,9 @@ assert.equal(call(root,5,0,0,8192).value,0);assert.equal(call(root,5,0,0,8192).b
 assert.equal(call(root,5,1,0,8192).value,0x8876086c);assert(new Uint8Array(view.buffer,8192,1100).every(x=>x===0));assert.equal(call(root,5,0,0,16000).value,0x8876086c);
 new Uint8Array(view.buffer,100,16).set('cacbbd81d4646d42ae8dad0147f4275c'.match(/../g).map(x=>parseInt(x,16)));assert.equal(call(root,0,100,200).value,0);assert.equal(get(200),root);assert.equal(call(root,2).value,1);
 assert.equal(call(root,14,0,1,8192).value,0);assert.equal(call(root,14,0,1,8192).bytes,16);assert.equal(get(8192),1);const beforeFormats=new Uint8Array(view.buffer).slice();
-for(const format of [21,22,827611204,861165636,894720068,0,0xffffffff]){const r=call(root,10,0,1,22,0,3,format);assert.equal(r.value,0x8876086a);assert.equal(r.bytes,28);}
+for(const format of [21,22,827611204,861165636,894720068,23,25,26,28,50,51]){const r=call(root,10,0,1,22,0,3,format);assert.equal(r.value,0);assert.equal(r.bytes,28);assert.ok(adapter.events.at(-1).reason.includes('guest memory layout'));}
+for(const format of [0,0xffffffff,60,63,113]){const r=call(root,10,0,1,22,0,3,format);assert.equal(r.value,0x8876086a);}
+assert.equal(call(root,10,0,1,22,0x200,3,21).value,0);assert.equal(call(root,10,0,1,22,0x10,3,21).value,0);
 for(const [usage,type] of [[1,3],[2,1],[0,1],[0,4],[0,5],[0x400,3],[0xffffffff,3]])assert.equal(call(root,10,0,1,22,usage,type,21).value,0x8876086a);
 assert.equal(call(root,10,1,1,22,0,3,21).value,0x8876086c);assert.equal(call(root,10,0,2,22,0,3,21).value,0x8876086c);
 assert.equal(call(root,10,0,1,22,1,1,22).value,0);assert.equal(call(root,10,0,1,22,1,1,21).value,0);assert.equal(call(root,10,0,1,22,2,1,80).value,0);assert.equal(call(root,10,0,1,22,2,1,75).value,0);
