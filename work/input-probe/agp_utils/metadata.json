@@ -1,0 +1,536 @@
+{
+  "name": "AGP_Utils",
+  "initializerStyle": "initterm",
+  "base": 314572800,
+  "preferredBase": 268435456,
+  "relocations": 603,
+  "size": 32768,
+  "entry": 314586549,
+  "imports": {
+    "0x12c04000": {
+      "dll": "Core.dll",
+      "symbol": "?GMalloc@@3PAVFMalloc@@A"
+    },
+    "0x12c04004": {
+      "dll": "Core.dll",
+      "symbol": "??0FString@@QAE@PBG@Z"
+    },
+    "0x12c04008": {
+      "dll": "Core.dll",
+      "symbol": "?appFromAnsi@@YAPBGPBDPAGH@Z"
+    },
+    "0x12c0400c": {
+      "dll": "Core.dll",
+      "symbol": "??1FString@@QAE@XZ"
+    },
+    "0x12c04010": {
+      "dll": "Core.dll",
+      "symbol": "??0FString@@QAE@ABV0@@Z"
+    },
+    "0x12c04014": {
+      "dll": "Core.dll",
+      "symbol": "??YFString@@QAEAAV0@PBG@Z"
+    },
+    "0x12c04018": {
+      "dll": "Core.dll",
+      "symbol": "??YFString@@QAEAAV0@ABV0@@Z"
+    },
+    "0x12c0401c": {
+      "dll": "Core.dll",
+      "symbol": "?Add@FArray@@QAEHHH@Z"
+    },
+    "0x12c04020": {
+      "dll": "Core.dll",
+      "symbol": "?GObjObjects@UObject@@0V?$TArray@PAVUObject@@@@A"
+    },
+    "0x12c04024": {
+      "dll": "Core.dll",
+      "symbol": "?appStrncpy@@YAPAGPAGPBGH@Z"
+    },
+    "0x12c04028": {
+      "dll": "Core.dll",
+      "symbol": "?appStricmp@@YAHPBG0@Z"
+    },
+    "0x12c0402c": {
+      "dll": "Core.dll",
+      "symbol": "??DFString@@QBEPBGXZ"
+    },
+    "0x12c04030": {
+      "dll": "Core.dll",
+      "symbol": "?AllowGarbageCollection@UObject@@UAEHXZ"
+    },
+    "0x12c04034": {
+      "dll": "Core.dll",
+      "symbol": "?ExecutingBadStateCode@UObject@@UAEXAAUFFrame@@@Z"
+    },
+    "0x12c04038": {
+      "dll": "Core.dll",
+      "symbol": "?NetDirty@UObject@@UAEXPAVUProperty@@@Z"
+    },
+    "0x12c0403c": {
+      "dll": "Core.dll",
+      "symbol": "?Rename@UObject@@UAEXPBGPAV1@@Z"
+    },
+    "0x12c04040": {
+      "dll": "Core.dll",
+      "symbol": "?DumpRecursionErrorInfo@UObject@@UAEXAAUFFrame@@@Z"
+    },
+    "0x12c04044": {
+      "dll": "Core.dll",
+      "symbol": "?LanguageChange@UObject@@UAEXXZ"
+    },
+    "0x12c04048": {
+      "dll": "Core.dll",
+      "symbol": "?Register@UObject@@UAEXXZ"
+    },
+    "0x12c0404c": {
+      "dll": "Core.dll",
+      "symbol": "?ScriptConsoleExec@UObject@@UAEHPBGAAVFOutputDevice@@PAV1@@Z"
+    },
+    "0x12c04050": {
+      "dll": "Core.dll",
+      "symbol": "?CallFunction@UObject@@UAEXAAUFFrame@@QAXPAVUFunction@@@Z"
+    },
+    "0x12c04054": {
+      "dll": "Core.dll",
+      "symbol": "?PostEditUndo@UObject@@UAEXXZ"
+    },
+    "0x12c04058": {
+      "dll": "Core.dll",
+      "symbol": "?PreEditUndo@UObject@@UAEXXZ"
+    },
+    "0x12c0405c": {
+      "dll": "Core.dll",
+      "symbol": "?PostEditChange@UObject@@UAEXXZ"
+    },
+    "0x12c04060": {
+      "dll": "Core.dll",
+      "symbol": "?ShutdownAfterError@UObject@@UAEXXZ"
+    },
+    "0x12c04064": {
+      "dll": "Core.dll",
+      "symbol": "?InitExecution@UObject@@UAEXXZ"
+    },
+    "0x12c04068": {
+      "dll": "Core.dll",
+      "symbol": "?ScriptInit@UObject@@UAEXPAVALevelInfo@@@Z"
+    },
+    "0x12c0406c": {
+      "dll": "Core.dll",
+      "symbol": "?GotoLabel@UObject@@UAEHVFName@@@Z"
+    },
+    "0x12c04070": {
+      "dll": "Core.dll",
+      "symbol": "?GotoState@UObject@@UAE?AW4EGotoState@@VFName@@@Z"
+    },
+    "0x12c04074": {
+      "dll": "Core.dll",
+      "symbol": "?IsPendingKill@UObject@@UAEHXZ"
+    },
+    "0x12c04078": {
+      "dll": "Core.dll",
+      "symbol": "?Serialize@UObject@@UAEXAAVFArchive@@@Z"
+    },
+    "0x12c0407c": {
+      "dll": "Core.dll",
+      "symbol": "?Destroy@UObject@@UAEXXZ"
+    },
+    "0x12c04080": {
+      "dll": "Core.dll",
+      "symbol": "?PostLoad@UObject@@UAEXXZ"
+    },
+    "0x12c04084": {
+      "dll": "Core.dll",
+      "symbol": "?Modify@UObject@@UAEXXZ"
+    },
+    "0x12c04088": {
+      "dll": "Core.dll",
+      "symbol": "?ProcessRemoteFunction@UObject@@UAEHPAVUFunction@@PAXPAUFFrame@@@Z"
+    },
+    "0x12c0408c": {
+      "dll": "Core.dll",
+      "symbol": "?ProcessState@UObject@@UAEXM@Z"
+    },
+    "0x12c04090": {
+      "dll": "Core.dll",
+      "symbol": "?ProcessDelegate@UObject@@UAEXVFName@@PAUFScriptDelegate@@PAX2@Z"
+    },
+    "0x12c04094": {
+      "dll": "Core.dll",
+      "symbol": "?ProcessEvent@UObject@@UAEXPAVUFunction@@PAX1@Z"
+    },
+    "0x12c04098": {
+      "dll": "Core.dll",
+      "symbol": "?Release@UObject@@UAGKXZ"
+    },
+    "0x12c0409c": {
+      "dll": "Core.dll",
+      "symbol": "?AddRef@UObject@@UAGKXZ"
+    },
+    "0x12c040a0": {
+      "dll": "Core.dll",
+      "symbol": "?QueryInterface@UObject@@UAGKABVFGuid@@PAPAX@Z"
+    },
+    "0x12c040a4": {
+      "dll": "Core.dll",
+      "symbol": "??0UCommandlet@@QAE@XZ"
+    },
+    "0x12c040a8": {
+      "dll": "Core.dll",
+      "symbol": "??3UObject@@SAXPAXI@Z"
+    },
+    "0x12c040ac": {
+      "dll": "Core.dll",
+      "symbol": "??1UCommandlet@@UAE@XZ"
+    },
+    "0x12c040b0": {
+      "dll": "Core.dll",
+      "symbol": "?ConditionalDestroy@UObject@@QAEHXZ"
+    },
+    "0x12c040b4": {
+      "dll": "Core.dll",
+      "symbol": "??4FString@@QAEAAV0@ABV0@@Z"
+    },
+    "0x12c040b8": {
+      "dll": "Core.dll",
+      "symbol": "?Remove@FArray@@QAEXHHH@Z"
+    },
+    "0x12c040bc": {
+      "dll": "Core.dll",
+      "symbol": "?appFailAssert@@YAXPBD0H@Z"
+    },
+    "0x12c040c0": {
+      "dll": "Core.dll",
+      "symbol": "?Realloc@FArray@@IAEXH@Z"
+    },
+    "0x12c040c4": {
+      "dll": "Core.dll",
+      "symbol": "?appUnwindf@@YAXPBGZZ"
+    },
+    "0x12c040c8": {
+      "dll": "Core.dll",
+      "symbol": "?GetFullName@UObject@@QBEPBGPAG@Z"
+    },
+    "0x12c040cc": {
+      "dll": "Core.dll",
+      "symbol": "??1FArray@@QAE@XZ"
+    },
+    "0x12c040d0": {
+      "dll": "Core.dll",
+      "symbol": "?GWarn@@3PAVFFeedbackContext@@A"
+    },
+    "0x12c040d4": {
+      "dll": "Core.dll",
+      "symbol": "?Logf@FOutputDevice@@QAAXW4EName@@PBGZZ"
+    },
+    "0x12c040d8": {
+      "dll": "Core.dll",
+      "symbol": "?PrivateStaticClass@UObject@@0VUClass@@A"
+    },
+    "0x12c040dc": {
+      "dll": "Core.dll",
+      "symbol": "?LoadPackage@UObject@@SAPAV1@PAV1@PBGK@Z"
+    },
+    "0x12c040e0": {
+      "dll": "Core.dll",
+      "symbol": "??0FString@@QAE@XZ"
+    },
+    "0x12c040e4": {
+      "dll": "Core.dll",
+      "symbol": "?CollectGarbage@UObject@@SAXK@Z"
+    },
+    "0x12c040e8": {
+      "dll": "Core.dll",
+      "symbol": "?appStrfind@@YAPBGPBG0@Z"
+    },
+    "0x12c040ec": {
+      "dll": "Core.dll",
+      "symbol": "?Left@FString@@QBE?AV1@H@Z"
+    },
+    "0x12c040f0": {
+      "dll": "Core.dll",
+      "symbol": "?InStr@FString@@QBEHPBGH@Z"
+    },
+    "0x12c040f4": {
+      "dll": "Core.dll",
+      "symbol": "?GFileManager@@3PAVFFileManager@@A"
+    },
+    "0x12c040f8": {
+      "dll": "Core.dll",
+      "symbol": "??9FString@@QBEHPBG@Z"
+    },
+    "0x12c040fc": {
+      "dll": "Core.dll",
+      "symbol": "?Right@FString@@QBE?AV1@H@Z"
+    },
+    "0x12c04100": {
+      "dll": "Core.dll",
+      "symbol": "?appStrlen@@YAHPBG@Z"
+    },
+    "0x12c04104": {
+      "dll": "Core.dll",
+      "symbol": "??HFString@@QAE?AV0@ABV0@@Z"
+    },
+    "0x12c04108": {
+      "dll": "Core.dll",
+      "symbol": "?appBaseDir@@YAPBGXZ"
+    },
+    "0x12c0410c": {
+      "dll": "Core.dll",
+      "symbol": "?GSys@@3PAVUSystem@@A"
+    },
+    "0x12c04110": {
+      "dll": "Core.dll",
+      "symbol": "?Log@FOutputDevice@@QAEXW4EName@@PBG@Z"
+    },
+    "0x12c04114": {
+      "dll": "Core.dll",
+      "symbol": "?GIsRequestingExit@@3HA"
+    },
+    "0x12c04118": {
+      "dll": "Core.dll",
+      "symbol": "?StaticLoadClass@UObject@@SAPAVUClass@@PAV2@PAV1@PBG2KPAVUPackageMap@@@Z"
+    },
+    "0x12c0411c": {
+      "dll": "Core.dll",
+      "symbol": "?StaticConstructObject@UObject@@SAPAV1@PAVUClass@@PAV1@VFName@@K1PAVFOutputDevice@@1@Z"
+    },
+    "0x12c04120": {
+      "dll": "Core.dll",
+      "symbol": "?GError@@3PAVFOutputDeviceError@@A"
+    },
+    "0x12c04124": {
+      "dll": "Core.dll",
+      "symbol": "?GetTransientPackage@UObject@@SAPAVUPackage@@XZ"
+    },
+    "0x12c04128": {
+      "dll": "Core.dll",
+      "symbol": "??0UClass@@QAE@W4ENativeConstructor@@KKPAV0@1VFGuid@@PBG33KP6AXPAX@ZP8UObject@@AEXXZ@Z"
+    },
+    "0x12c0412c": {
+      "dll": "Core.dll",
+      "symbol": "?StaticConfigName@UObject@@SAPBGXZ"
+    },
+    "0x12c04130": {
+      "dll": "Core.dll",
+      "symbol": "?PrivateStaticClass@UCommandlet@@0VUClass@@A"
+    },
+    "0x12c04134": {
+      "dll": "Core.dll",
+      "symbol": "??1UClass@@UAE@XZ"
+    },
+    "0x12c0414c": {
+      "dll": "Engine.dll",
+      "symbol": "?PrivateStaticClass@AActor@@0VUClass@@A"
+    },
+    "0x12c04150": {
+      "dll": "Engine.dll",
+      "symbol": "?GetLevelInfo@ULevel@@QAEPAVALevelInfo@@XZ"
+    },
+    "0x12c04154": {
+      "dll": "Engine.dll",
+      "symbol": "?eventBroadcast@AGameInfo@@QAEXPAVAActor@@ABVFString@@VFName@@@Z"
+    },
+    "0x12c0413c": {
+      "dll": "Editor.dll",
+      "symbol": "?PrivateStaticClass@UEditorEngine@@0VUClass@@A"
+    },
+    "0x12c04140": {
+      "dll": "Editor.dll",
+      "symbol": "?GEditor@@3PAVUEditorEngine@@A"
+    },
+    "0x12c04144": {
+      "dll": "Editor.dll",
+      "symbol": "?InitEditor@UEditorEngine@@QAEXXZ"
+    },
+    "0x12c0415c": {
+      "dll": "MSVCR71.dll",
+      "symbol": "floor"
+    },
+    "0x12c04160": {
+      "dll": "MSVCR71.dll",
+      "symbol": "__CxxFrameHandler"
+    },
+    "0x12c04164": {
+      "dll": "MSVCR71.dll",
+      "symbol": "_CxxThrowException"
+    },
+    "0x12c04168": {
+      "dll": "MSVCR71.dll",
+      "symbol": "??1type_info@@UAE@XZ"
+    },
+    "0x12c0416c": {
+      "dll": "MSVCR71.dll",
+      "symbol": "__dllonexit"
+    },
+    "0x12c04170": {
+      "dll": "MSVCR71.dll",
+      "symbol": "_onexit"
+    },
+    "0x12c04174": {
+      "dll": "MSVCR71.dll",
+      "symbol": "free"
+    },
+    "0x12c04178": {
+      "dll": "MSVCR71.dll",
+      "symbol": "_initterm"
+    },
+    "0x12c0417c": {
+      "dll": "MSVCR71.dll",
+      "symbol": "malloc"
+    },
+    "0x12c04180": {
+      "dll": "MSVCR71.dll",
+      "symbol": "_adjust_fdiv"
+    },
+    "0x12c04184": {
+      "dll": "MSVCR71.dll",
+      "symbol": "__CppXcptFilter"
+    },
+    "0x12c04188": {
+      "dll": "MSVCR71.dll",
+      "symbol": "_except_handler3"
+    },
+    "0x12c0418c": {
+      "dll": "MSVCR71.dll",
+      "symbol": "?terminate@@YAXXZ"
+    },
+    "0x12c04190": {
+      "dll": "MSVCR71.dll",
+      "symbol": "_ltoa"
+    }
+  },
+  "functions": [
+    "0x12c035b5",
+    "0x12c03ac0",
+    "0x12c03ae0",
+    "0x12c03b70",
+    "0x12c03228",
+    "0x12c0322e",
+    "0x12c03234",
+    "0x12c0323a",
+    "0x12c03240",
+    "0x12c03246",
+    "0x12c0324c",
+    "0x12c03252",
+    "0x12c03258",
+    "0x12c0325e",
+    "0x12c03264",
+    "0x12c0326a",
+    "0x12c03270",
+    "0x12c03276",
+    "0x12c0327c",
+    "0x12c03282",
+    "0x12c03288",
+    "0x12c0328e",
+    "0x12c03294",
+    "0x12c0329a",
+    "0x12c032a0",
+    "0x12c032a6",
+    "0x12c032ac",
+    "0x12c032b2",
+    "0x12c032b8",
+    "0x12c032be",
+    "0x12c032c4",
+    "0x12c032ca",
+    "0x12c032d0",
+    "0x12c032d6",
+    "0x12c032dc",
+    "0x12c032e2",
+    "0x12c032e8",
+    "0x12c032ee",
+    "0x12c032f4",
+    "0x12c032fa",
+    "0x12c03300",
+    "0x12c03306",
+    "0x12c0330c",
+    "0x12c03312",
+    "0x12c03318",
+    "0x12c0331e",
+    "0x12c03324",
+    "0x12c0332a",
+    "0x12c03330",
+    "0x12c03336",
+    "0x12c0333c",
+    "0x12c03342",
+    "0x12c03348",
+    "0x12c0334e",
+    "0x12c03354",
+    "0x12c0335a",
+    "0x12c03360",
+    "0x12c03366",
+    "0x12c0336c",
+    "0x12c03372",
+    "0x12c03378",
+    "0x12c0337e",
+    "0x12c03384",
+    "0x12c0338a",
+    "0x12c03390",
+    "0x12c03396",
+    "0x12c0339c",
+    "0x12c033a2",
+    "0x12c033a8",
+    "0x12c033ae",
+    "0x12c033b4",
+    "0x12c033ba",
+    "0x12c033c0",
+    "0x12c033c6",
+    "0x12c033cc",
+    "0x12c033d2",
+    "0x12c033d8",
+    "0x12c033e0",
+    "0x12c0345e",
+    "0x12c034c8",
+    "0x12c0376a",
+    "0x12c03770",
+    "0x12c03776",
+    "0x12c0377c",
+    "0x12c0380a",
+    "0x12c03810",
+    "0x12c03864",
+    "0x12c0386a",
+    "0x12c03870",
+    "0x12c03883",
+    "0x12c0389c",
+    "0x12c038b3",
+    "0x12c038bc",
+    "0x12c038c5",
+    "0x12c038ce",
+    "0x12c038e7",
+    "0x12c03903",
+    "0x12c03923",
+    "0x12c03943",
+    "0x12c03963",
+    "0x12c0396c",
+    "0x12c03975",
+    "0x12c0397e",
+    "0x12c03993",
+    "0x12c039b3",
+    "0x12c039d3",
+    "0x12c03a13",
+    "0x12c03a33",
+    "0x12c03a44",
+    "0x12c03a4d",
+    "0x12c03a56",
+    "0x12c03a5f",
+    "0x12c03a68",
+    "0x12c03a79",
+    "0x12c03a82",
+    "0x12c03a8b",
+    "0x12c03a94",
+    "0x12c03b85",
+    "0x12c015f0",
+    "0x12c03853",
+    "0x12c034f7",
+    "0x12c03818",
+    "0x12c01870",
+    "0x12c034e5",
+    "0x12c03782",
+    "0x12c034bf"
+  ],
+  "initializers": [
+    "0x12c03ac0",
+    "0x12c03ae0",
+    "0x12c03b70"
+  ]
+}

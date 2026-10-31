@@ -1,0 +1,12 @@
+{
+  "#2": 315625504,
+  "DBMBSDefaultHandleMessage": 315625504,
+  "#1": 315625488,
+  "DBMBSFree": 315625488,
+  "#4": 315625968,
+  "DBMBSHandleGameClientGetServerInfo": 315625968,
+  "#5": 315626864,
+  "DBMBSHandleGameClientPing": 315626864,
+  "#3": 315625472,
+  "DBMBSInit": 315625472
+}

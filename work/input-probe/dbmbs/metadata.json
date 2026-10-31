@@ -1,0 +1,119 @@
+{
+  "name": "DBMBS",
+  "initializerStyle": "initterm",
+  "base": 315621376,
+  "preferredBase": 275775488,
+  "relocations": 136,
+  "size": 20480,
+  "entry": 315627558,
+  "imports": {
+    "0x12d02000": {
+      "dll": "Core.dll",
+      "symbol": "?Add@FArray@@QAEHHH@Z"
+    },
+    "0x12d02004": {
+      "dll": "Core.dll",
+      "symbol": "?GMalloc@@3PAVFMalloc@@A"
+    },
+    "0x12d02048": {
+      "dll": "libdbauth.dll",
+      "symbol": "#1016"
+    },
+    "0x12d0204c": {
+      "dll": "libdbauth.dll",
+      "symbol": "#1018"
+    },
+    "0x12d02050": {
+      "dll": "libdbauth.dll",
+      "symbol": "#1021"
+    },
+    "0x12d02054": {
+      "dll": "libdbauth.dll",
+      "symbol": "#1020"
+    },
+    "0x12d02058": {
+      "dll": "libdbauth.dll",
+      "symbol": "#1019"
+    },
+    "0x12d0205c": {
+      "dll": "libdbauth.dll",
+      "symbol": "#1015"
+    },
+    "0x12d0200c": {
+      "dll": "DBAuth.dll",
+      "symbol": "??0ScopedLock@DBAuth@@QAE@PAVMutex@1@@Z"
+    },
+    "0x12d02010": {
+      "dll": "DBAuth.dll",
+      "symbol": "??1ScopedLock@DBAuth@@QAE@XZ"
+    },
+    "0x12d02020": {
+      "dll": "MSVCR71.dll",
+      "symbol": "_onexit"
+    },
+    "0x12d02024": {
+      "dll": "MSVCR71.dll",
+      "symbol": "__dllonexit"
+    },
+    "0x12d02028": {
+      "dll": "MSVCR71.dll",
+      "symbol": "_except_handler3"
+    },
+    "0x12d0202c": {
+      "dll": "MSVCR71.dll",
+      "symbol": "__CppXcptFilter"
+    },
+    "0x12d02030": {
+      "dll": "MSVCR71.dll",
+      "symbol": "sprintf"
+    },
+    "0x12d02034": {
+      "dll": "MSVCR71.dll",
+      "symbol": "free"
+    },
+    "0x12d02038": {
+      "dll": "MSVCR71.dll",
+      "symbol": "_initterm"
+    },
+    "0x12d0203c": {
+      "dll": "MSVCR71.dll",
+      "symbol": "malloc"
+    },
+    "0x12d02040": {
+      "dll": "MSVCR71.dll",
+      "symbol": "_adjust_fdiv"
+    },
+    "0x12d02018": {
+      "dll": "KERNEL32.dll",
+      "symbol": "DisableThreadLibraryCalls"
+    }
+  },
+  "functions": [
+    "0x12d01826",
+    "0x12d0172c",
+    "0x12d01732",
+    "0x12d01738",
+    "0x12d0173e",
+    "0x12d01744",
+    "0x12d0174a",
+    "0x12d01750",
+    "0x12d01756",
+    "0x12d0175c",
+    "0x12d01762",
+    "0x12d0190a",
+    "0x12d01910",
+    "0x12d0191f",
+    "0x12d019d6",
+    "0x12d019dc",
+    "0x12d01a50",
+    "0x12d01a56",
+    "0x12d019e2",
+    "0x12d01a04",
+    "0x12d01768",
+    "0x12d01a3f",
+    "0x12d0193c",
+    "0x12d0194e",
+    "0x12d01916"
+  ],
+  "initializers": []
+}

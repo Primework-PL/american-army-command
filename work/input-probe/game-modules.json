@@ -1,142 +1,182 @@
 [
-  {
-    "name": "AGP_Gameplay",
-    "base": 287309824,
-    "initializersStart": 16384,
-    "initializersEnd": 16404,
-    "includeExports": true
-  },
-  {
-    "name": "AGP",
-    "base": 275775488,
-    "initializersStart": 528384,
-    "initializersEnd": 529104
-  },
-  {
-    "name": "AGP_UI",
-    "base": 288358400,
-    "initializersStart": 16384,
-    "initializersEnd": 16404,
-    "includeExports": true
-  },
-  {
-    "name": "IpDrv",
-    "base": 289406976,
-    "initializersStart": 286720,
-    "initializersEnd": 287264
-  },
-  {
-    "name": "libgmp",
-    "base": 296747008,
-    "initializersStart": 158292,
-    "initializersEnd": 158296,
-    "initializerStyle": "entry-trace"
-  },
-  {
-    "name": "libdbauth",
-    "base": 291504128,
-    "initializersStart": 1102388,
-    "initializersEnd": 1102392,
-    "initializerStyle": "entry-trace"
-  },
-  {
-    "name": "DBAuth",
-    "base": 290455552,
-    "initializersStart": 241664,
-    "initializersEnd": 242260
-  },
-  {
-    "name": "AGP_Effects",
-    "base": 297795584,
-    "initializersStart": 16384,
-    "initializersEnd": 16404,
-    "includeExports": true
-  },
-  {
-    "name": "Gameplay",
-    "base": 298844160,
-    "initializersStart": 36864,
-    "initializersEnd": 37396
-  },
-  {
-    "name": "XInterface",
-    "base": 299892736,
-    "initializersStart": 471040,
-    "initializersEnd": 472340,
-    "includeConstructors": true
-  },
-  {
-    "name": "Fire",
-    "base": 300941312,
-    "initializersStart": 81920,
-    "initializersEnd": 81980
-  },
-  {
-    "name": "Editor",
-    "base": 318767104,
-    "initializersStart": 1073152,
-    "initializersEnd": 1074008,
-    "maxFunctions": 5000
-  },
-  {
-    "name": "AGP_Characters",
-    "base": 301989888,
-    "initializersStart": 16384,
-    "initializersEnd": 16404,
-    "includeExports": true
-  },
-  {
-    "name": "AGP_Game",
-    "base": 303038464,
-    "initializersStart": 16384,
-    "initializersEnd": 16404,
-    "includeExports": true
-  },
-  {
-    "name": "AGP_Inventory",
-    "base": 304087040,
-    "initializersStart": 16384,
-    "initializersEnd": 16404,
-    "includeExports": true
-  },
-  {
-    "name": "AGP_Interface",
-    "base": 305135616,
-    "initializersStart": 221184,
-    "initializersEnd": 222052,
-    "includeExports": true
-  },
-  {
-    "name": "AGP_Script",
-    "base": 306184192,
-    "initializersStart": 16384,
-    "initializersEnd": 16404,
-    "includeExports": true
-  },
-  {
-    "name": "AGP_Armory",
-    "base": 307232768,
-    "initializersStart": 16384,
-    "initializersEnd": 16404,
-    "includeExports": true
-  },
-  {
-    "name": "AGP_Vehicles",
-    "base": 308281344,
-    "initializersStart": 245760,
-    "initializersEnd": 245972
-  },
-  {
-    "name": "ALAudio",
-    "base": 309329920,
-    "initializersStart": 159744,
-    "initializersEnd": 159756
-  },
-  {
-    "name": "AGP_AI",
-    "base": 310378496,
-    "initializersStart": 16384,
-    "initializersEnd": 16404,
-    "includeExports": true
-  }
+ {
+  "name": "AGP_Gameplay",
+  "base": 287309824,
+  "initializersStart": 16384,
+  "initializersEnd": 16404,
+  "includeExports": true
+ },
+ {
+  "name": "AGP",
+  "base": 275775488,
+  "initializersStart": 528384,
+  "initializersEnd": 529104
+ },
+ {
+  "name": "AGP_UI",
+  "base": 288358400,
+  "initializersStart": 16384,
+  "initializersEnd": 16404,
+  "includeExports": true
+ },
+ {
+  "name": "IpDrv",
+  "base": 289406976,
+  "initializersStart": 286720,
+  "initializersEnd": 287264
+ },
+ {
+  "name": "libgmp",
+  "base": 296747008,
+  "initializersStart": 158292,
+  "initializersEnd": 158296,
+  "initializerStyle": "entry-trace"
+ },
+ {
+  "name": "libdbauth",
+  "base": 291504128,
+  "initializersStart": 1102388,
+  "initializersEnd": 1102392,
+  "initializerStyle": "entry-trace"
+ },
+ {
+  "name": "DBAuth",
+  "base": 290455552,
+  "initializersStart": 241664,
+  "initializersEnd": 242260
+ },
+ {
+  "name": "AGP_Effects",
+  "base": 297795584,
+  "initializersStart": 16384,
+  "initializersEnd": 16404,
+  "includeExports": true
+ },
+ {
+  "name": "Gameplay",
+  "base": 298844160,
+  "initializersStart": 36864,
+  "initializersEnd": 37396
+ },
+ {
+  "name": "XInterface",
+  "base": 299892736,
+  "initializersStart": 471040,
+  "initializersEnd": 472340,
+  "includeConstructors": true
+ },
+ {
+  "name": "Fire",
+  "base": 300941312,
+  "initializersStart": 81920,
+  "initializersEnd": 81980
+ },
+ {
+  "name": "Editor",
+  "base": 318767104,
+  "initializersStart": 1073152,
+  "initializersEnd": 1074008,
+  "maxFunctions": 5000
+ },
+ {
+  "name": "AGP_Characters",
+  "base": 301989888,
+  "initializersStart": 16384,
+  "initializersEnd": 16404,
+  "includeExports": true
+ },
+ {
+  "name": "AGP_Game",
+  "base": 303038464,
+  "initializersStart": 16384,
+  "initializersEnd": 16404,
+  "includeExports": true
+ },
+ {
+  "name": "AGP_Inventory",
+  "base": 304087040,
+  "initializersStart": 16384,
+  "initializersEnd": 16404,
+  "includeExports": true
+ },
+ {
+  "name": "AGP_Interface",
+  "base": 305135616,
+  "initializersStart": 221184,
+  "initializersEnd": 222052,
+  "includeExports": true
+ },
+ {
+  "name": "AGP_Script",
+  "base": 306184192,
+  "initializersStart": 16384,
+  "initializersEnd": 16404,
+  "includeExports": true
+ },
+ {
+  "name": "AGP_Armory",
+  "base": 307232768,
+  "initializersStart": 16384,
+  "initializersEnd": 16404,
+  "includeExports": true
+ },
+ {
+  "name": "AGP_Vehicles",
+  "base": 308281344,
+  "initializersStart": 245760,
+  "initializersEnd": 245972
+ },
+ {
+  "name": "ALAudio",
+  "base": 309329920,
+  "initializersStart": 159744,
+  "initializersEnd": 159756
+ },
+ {
+  "name": "AGP_AI",
+  "base": 310378496,
+  "initializersStart": 16384,
+  "initializersEnd": 16404,
+  "includeExports": true
+ },
+ {
+  "name": "FSTS",
+  "base": 311427072,
+  "initializersStart": 16384,
+  "initializersEnd": 16404,
+  "includeExports": true
+ },
+ {
+  "name": "AGP_Objects",
+  "base": 312475648,
+  "initializersStart": 16384,
+  "initializersEnd": 16404,
+  "includeExports": true
+ },
+ {
+  "name": "AGP_Security",
+  "base": 313524224,
+  "initializersStart": 16384,
+  "initializersEnd": 16404,
+  "includeExports": true
+ },
+ {
+  "name": "AGP_Utils",
+  "base": 314572800,
+  "initializersStart": 24576,
+  "initializersEnd": 24592,
+  "includeExports": true
+ },
+ {
+  "name": "DBMBS",
+  "base": 315621376,
+  "initializersStart": 12288,
+  "initializersEnd": 12304
+ },
+ {
+  "name": "UTelnet",
+  "base": 316669952,
+  "initializersStart": 16384,
+  "initializersEnd": 16404
+ }
 ]
