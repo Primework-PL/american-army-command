@@ -7,17 +7,24 @@
     "RUNTIME VERIFIED in Node: original renderer created 257 textures (DXT1, DXT5, A8R8G8B8 from 16x128 to 512x512), 247 vertex buffers, 109 index buffers and 6 vertex declarations; 3404 SetRenderState, 1070 SetTexture, 357 SetTextureStageState, 180 SetSamplerState, 99 SetTransform calls; engine logs \"Finished precaching geometry in 52.503 seconds\" and \"Finished precaching textures in 45.259 seconds\"",
     "RUNTIME VERIFIED in Node: all 3987 geometry draws were accepted by the adapter (geometryResults.skipped=0, no layout/stage problems) and recorded by the Node fixture; the loading screen/menu draws textured quads with DrawPrimitive, the level draws indexed static-mesh/BSP batches",
     "RUNTIME VERIFIED in Node: the original locks the backbuffer after EndScene (GetBackBuffer, GetDesc, LockRect); the adapter hands out a guest copy filled by the backend readback (fixture: no pixels)",
-    "Causes fixed on the way: near-empty D3DCAPS9 (0 texture stages) made every texture \"not renderable\"; dynamic dispatch of MSVC switch tables overflowed the host stack in per-pixel loops (JTSWITCH=1 in all builders); vtable/handler-table seeding made indirect-call boundaries translate per class instead of per method; IsProcessorFeaturePresent answered explicitly"
+    "Causes fixed on the way: near-empty D3DCAPS9 (0 texture stages) made every texture \"not renderable\"; dynamic dispatch of MSVC switch tables overflowed the host stack in per-pixel loops (JTSWITCH=1 in all builders); vtable/handler-table seeding made indirect-call boundaries translate per class instead of per method; IsProcessorFeaturePresent answered explicitly",
+    "PERFORMANCE VERIFIED (Node fixture, no rasterisation, Apple Silicon): AA_TICKS=10 run exits 0 with ticksCompleted=10, 9 Presents, 5450 recorded draws; per-tick CPU ms = [3196, 28, 40, 35, 28, 28, 19, 21, 21, 49] (first tick includes precache); this is engine CPU in translated code only, not a frame rate"
   ],
   "boundary": "None in Node for 3 ticks. Browser (WebGL2 geometry renderer) run in progress; its drawn/skipped counts and pixels are not yet recorded",
   "next": "Read the browser result (outputs/browser-init-*.json): if draws are rasterised, capture a screenshot and compare against the expected loading screen; then run more ticks (AA_TICKS), measure per-tick CPU (tickCpuMs), wire input to the original viewport and verify player movement; afterwards verify every original map loads",
   "limitations": [
     "Node records draws; no pixel exists in Node. Browser rendering is unverified at this checkpoint",
-    "Precache takes ~100 s of CPU in translated code (52 s geometry + 45 s textures); no FPS number exists",
+    "First tick ≈ 3.2 s CPU (precache), later ticks 19-49 ms CPU in Node with draws recorded only; no browser frame time exists yet",
     "Programmable shaders are stored, not executed; fixed-function lighting and fog are ignored by the WebGL2 renderer; render-to-texture draws are skipped and reported",
     "Audio and network remain unavailable; buffered DirectInput is implemented but no original input has been exercised in the tick loop"
   ],
-  "notVerified": ["Bridge pixels", "Player movement", "Multiplayer", "120 FPS", "Other maps"],
+  "notVerified": [
+    "Bridge pixels",
+    "Player movement",
+    "Multiplayer",
+    "120 FPS",
+    "Other maps"
+  ],
   "evidenceSource": "MAINLOOP report on stderr of node work/input-probe/test.mjs (mainLoop, deviceSummary.byMethod, geometryResults, textures) in the local experiment; advance-session52..60.log",
   "exportScope": "Custom source, tests, function address seeds and compact report only; original assets and generated translations stay local"
 }
