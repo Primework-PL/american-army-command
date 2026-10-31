@@ -2,7 +2,7 @@
 
 Research prototype for running original America's Army 2.8.5 in a browser, with a future shared server directory and optional desktop launcher.
 
-**Status on 2026-10-31 (night): Bridge renders in Chrome. The original engine runs its main loop in the browser worker (3 original Ticks, 2 Presents) and all 3987 original draws of the first frames are rasterised by the WebGL2 fixed-function renderer (snow terrain, trees, bridge, HUD with compass, objective text and timer). Screenshot: evidence/bridge-frame-chrome-all-draws.png. The player pawn exists (AGP_Character, PHYS_Walking, Health 100) but StudentController.bFrozen stays True after 11.7 s of level time, so no movement is verified yet. Not yet: movement, lighting/fog, sky, audio, multiplayer, FPS measurement.** Passing tests verify explicitly bounded behaviour, not a working game.
+**Status on 2026-10-31 (night): Bridge renders in Chrome. The original engine runs its main loop in the browser worker (3 original Ticks, 2 Presents) and all 3987 original draws of the first frames are rasterised by the WebGL2 fixed-function renderer (snow terrain, trees, bridge, HUD with compass, objective text and timer). Screenshots: evidence/bridge-frame-chrome-fog.png (lighting and distance fog applied), evidence/bridge-frame-chrome-all-draws.png. The player pawn exists (AGP_Character, PHYS_Walking, Health 100) but StudentController.bFrozen stays True after 11.7 s of level time, so no movement is verified yet. Not yet: movement, sky box, audio, multiplayer, FPS measurement.** Passing tests verify explicitly bounded behaviour, not a working game.
 
 ## Current evidence
 
