@@ -10,10 +10,11 @@ assert.equal(call(root,14,0,1,8192).value,0);assert.equal(call(root,14,0,1,8192)
 for(const format of [21,22,827611204,861165636,894720068,23,25,26,28,50,51]){const r=call(root,10,0,1,22,0,3,format);assert.equal(r.value,0);assert.equal(r.bytes,28);assert.ok(adapter.events.at(-1).reason.includes('guest memory layout'));}
 for(const format of [0,0xffffffff,60,63,113]){const r=call(root,10,0,1,22,0,3,format);assert.equal(r.value,0x8876086a);}
 assert.equal(call(root,10,0,1,22,0x200,3,21).value,0);assert.equal(call(root,10,0,1,22,0x10,3,21).value,0);
-for(const [usage,type] of [[1,3],[2,1],[0,1],[0,4],[0,5],[0x400,3],[0xffffffff,3]])assert.equal(call(root,10,0,1,22,usage,type,21).value,0x8876086a);
+for(const [usage,type] of [[2,1],[0,1],[0,4],[0,5],[0x400,3],[0xffffffff,3]])assert.equal(call(root,10,0,1,22,usage,type,21).value,0x8876086a);
+for(const format of [21,22,23])assert.equal(call(root,10,0,1,22,1,3,format).value,0);assert.equal(call(root,10,0,1,22,1,3,827611204).value,0x8876086a);
 assert.equal(call(root,10,1,1,22,0,3,21).value,0x8876086c);assert.equal(call(root,10,0,2,22,0,3,21).value,0x8876086c);
 assert.equal(call(root,10,0,1,22,1,1,22).value,0);assert.equal(call(root,10,0,1,22,1,1,21).value,0);assert.equal(call(root,10,0,1,22,2,1,80).value,0);assert.equal(call(root,10,0,1,22,2,1,75).value,0);
-assert.equal(call(root,10,0,1,22,1,1,23).value,0x8876086a);assert.equal(call(root,10,0,1,22,2,1,22).value,0x8876086a);assert.equal(call(root,10,0,1,22,0,1,22).value,0x8876086a);assert.equal(call(root,10,0,1,21,1,1,22).value,0x8876086a);assert.equal(call(root,10,0,1,22,1,3,22).value,0x8876086a);
+assert.equal(call(root,10,0,1,22,1,1,23).value,0x8876086a);assert.equal(call(root,10,0,1,22,2,1,22).value,0x8876086a);assert.equal(call(root,10,0,1,22,0,1,22).value,0x8876086a);assert.equal(call(root,10,0,1,21,1,1,22).value,0x8876086a);assert.equal(call(root,10,0,1,22,1,3,50).value,0x8876086a);
 assert.deepEqual(new Uint8Array(view.buffer),beforeFormats);assert.throws(()=>call(root,15,0),/UNIMPLEMENTED_D3D9_METHOD/);
 {const count=call(root,6,0,22);assert.equal(count.value,adapter.modes.length);assert.equal(count.bytes,12);assert.ok(count.value>=7);assert.equal(call(root,6,0,21).value,0);assert.equal(call(root,6,1,22).value,0);
  assert.ok(adapter.modes.some(m=>m.width===1024&&m.height===768));assert.ok(adapter.modes.every(m=>m.width<=1920&&m.height<=1080&&m.format===22&&m.refreshRate===60));

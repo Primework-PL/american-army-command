@@ -49,6 +49,7 @@ export function createDirect3D9({view,registerMethod,backend,arenaStart=0x2a0000
    else if(request.resourceType===1&&request.usage===1&&backBufferFormats.includes(request.checkFormat)){value=0;reason='render-target surface matches the backbuffer formats the device backend provides';}
    else if(request.resourceType===1&&request.usage===2&&depthFormats.includes(request.checkFormat)){value=0;reason='depth/stencil surface matches the device backend depth buffer';}
    else if(request.resourceType===3&&(request.usage&~0x210)===0&&TEXTURE_FORMATS[request.checkFormat]){value=0;reason='texture format has a guest memory layout ('+TEXTURE_FORMATS[request.checkFormat].name+'); sampling in the backend is not yet implemented';}
+   else if(request.resourceType===3&&request.usage===1&&[21,22,23].includes(request.checkFormat)){value=0;reason='render-target texture format ('+TEXTURE_FORMATS[request.checkFormat].name+'): texture objects accept the usage; drawing into them is reported and skipped until render-to-texture exists';}
    else{value=NOTAVAILABLE;reason='guest resource format not implemented';}
    Object.assign(events[events.length-1],{request,result:value,reason});
    return result(value,slot);

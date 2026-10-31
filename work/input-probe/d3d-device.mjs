@@ -90,7 +90,7 @@ export function createDeviceInterface({view,registerMethod,backend,base=0x2b0000
   if(slot===40){if(!valid(a(1)))return done(POINTER);put(a(1),0);const o=resources.get(state.depthStencil);if(!o)return done(0x88760869);o.refs++;put(a(1),state.depthStencil);return done(0);}
   if(slot===41){if(inScene)return done(INVALID);inScene=true;return done(0);}
   if(slot===42){if(!inScene)return done(INVALID);inScene=false;return done(0);}
-  if(slot===43){const raw=new DataView(new ArrayBuffer(4));raw.setUint32(0,a(5),true);const z=raw.getFloat32(0,true),flags=a(3);if(a(1)||a(2)||!flags||(flags&~3)||!Number.isFinite(z)||z<0||z>1)return done(INVALID);backend.clear(flags,a(4),z);return done(0);}
+  if(slot===43){const raw=new DataView(new ArrayBuffer(4));raw.setUint32(0,a(5),true);const z=raw.getFloat32(0,true),flags=a(3);if(a(1)||a(2)||!flags||(flags&~3)||!Number.isFinite(z)||z<0||z>1)return done(INVALID);if(state.renderTarget!==backBuffer.pointer){own.skipped='clear of a render-target texture; render-to-texture not implemented';return done(0);}backend.clear(flags,a(4),z);return done(0);}
   if(slot===44){if(!valid(a(2),64))return done(POINTER);const kind=a(1);if(!(kind===2||kind===3||(kind>=16&&kind<=23)||(kind>=256&&kind<256+8)))return done(INVALID);state.transforms.set(kind,Array.from({length:16},(_,i)=>view.getFloat32(a(2)+i*4,true)));return done(0);}
   if(slot===45){if(!valid(a(2),64))return done(POINTER);(state.transforms.get(a(1))||identity).forEach((v,i)=>view.setFloat32(a(2)+i*4,v,true));return done(0);}
   if(slot===47){if(!valid(a(1),24))return done(POINTER);const v={x:get(a(1)),y:get(a(1)+4),width:get(a(1)+8),height:get(a(1)+12),minZ:view.getFloat32(a(1)+16,true),maxZ:view.getFloat32(a(1)+20,true)};const target=resources.get(state.renderTarget);if(!target||v.width===0||v.height===0||v.x+v.width>target.width||v.y+v.height>target.height||!(v.minZ>=0&&v.maxZ<=1&&v.minZ<=v.maxZ))return done(INVALID);state.viewport=v;backend.viewport?.(v);return done(0);}
@@ -100,12 +100,14 @@ export function createDeviceInterface({view,registerMethod,backend,base=0x2b0000
   if(slot===23){const output=a(7);if(!valid(output))return done(POINTER);put(output,0);const [width,height,levels,usage,format,pool]=[a(1),a(2),a(3),a(4),a(5),a(6)];
    if(!width||!height||width>4096||height>4096||levels>16||pool>3||a(8)!==0)return done(INVALID);
    if(!TEXTURE_FORMATS[format]){own.rejected={format,reason:'texture format without guest layout'};return done(INVALID);}
-   if(usage&~0x610){throw new Error('UNIMPLEMENTED_DEVICE9_METHOD: 23 (CreateTexture usage 0x'+usage.toString(16)+': render-target/depth textures are not implemented)');}
-   const o=resources.texture({width,height,levels,usage,format,pool});own.texture={pointer:o.pointer,width,height,levels:o.levelCount,format:TEXTURE_FORMATS[format].name,bytes:o.bytes,scope:'guest memory texture; no GPU upload until a draw consumes it'};put(output,o.pointer);return done(0);}
+   if(usage&~0x611){throw new Error('UNIMPLEMENTED_DEVICE9_METHOD: 23 (CreateTexture usage 0x'+usage.toString(16)+': depth-stencil textures are not implemented)');}
+   if((usage&1)&&![21,22,23].includes(format))return done(INVALID);
+   const o=resources.texture({width,height,levels,usage,format,pool});own.texture={pointer:o.pointer,width,height,levels:o.levelCount,format:TEXTURE_FORMATS[format].name,bytes:o.bytes,renderTarget:!!(usage&1),scope:usage&1?'render-target texture; draws into it are recorded and skipped':'guest memory texture; no GPU upload until a draw consumes it'};put(output,o.pointer);return done(0);}
   if(slot===64){if(!valid(a(2)))return done(POINTER);const bound=state.textures.get(a(1))||0;const o=bound?resources.get(bound):null;if(o)o.refs++;put(a(2),o?bound:0);return done(0);}
   if(slot===65){if(a(1)>15)return done(INVALID);if(a(2)){const o=resources.get(a(2));if(!o||o.kind!=='texture')return done(INVALID);}state.textures.set(a(1),a(2));return done(0);}
   if(slot===81||slot===82){const type=a(1);const primitives=slot===81?a(3):a(6);const stream=state.streams.get(0);
    if(!inScene||type<1||type>6||primitives<1||!stream||!stream.buffer||!stream.stride)return done(INVALID);
+   if(state.renderTarget!==backBuffer.pointer){own.draw={type,primitives,skipped:'render-target texture bound; render-to-texture not implemented'};return done(0);}
    const buffer=resources.get(stream.buffer);if(!buffer||buffer.kind!=='vertexBuffer')return done(INVALID);
    if(!fvf&&!state.vertexDeclaration)return done(INVALID);const draw={type,primitives,fvf,declaration:state.vertexDeclaration?resources.get(state.vertexDeclaration)?.summary:null,shaders:{vertex:state.vertexShader,pixel:state.pixelShader},stride:stream.stride,vertexBuffer:stream.buffer,textures:[...state.textures.entries()].filter(([,t])=>t).map(([stage])=>stage)};
    if(slot===82){const indices=resources.get(state.indices);if(!indices||indices.kind!=='indexBuffer')return done(INVALID);Object.assign(draw,{indexBuffer:state.indices,baseVertex:a(2)|0,minIndex:a(3),vertices:a(4),startIndex:a(5)});}else draw.startVertex=a(2);
