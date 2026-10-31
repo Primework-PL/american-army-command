@@ -103,6 +103,7 @@ EX("attach_nested") uint32_t attach_nested(uint32_t target,uint32_t base){
 }
 
 EX("cpu_esp") uint32_t cpu_esp(void){return state.esp;}
+EX("cpu_seh") uint32_t cpu_seh(void){return MR32(state.fs_base);}
 
 EX("cpu_edi") uint32_t cpu_edi(void){return state.edi;}
 

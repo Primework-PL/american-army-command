@@ -1,0 +1,25 @@
+{
+  "status": "PARTIAL",
+  "verified": [
+    "Original StaticLoadObject has typed exception catch for wide-character pointer",
+    "Live top exception frame matches StaticLoadObject handler and active try state 1",
+    "Original catch calls error policy with load flags 8194, then supplies return continuation"
+  ],
+  "topFrame": {
+    "handler": "0x107871c",
+    "state": 1
+  },
+  "originalCatch": "0x105fb70",
+  "returnContinuation": "0x105fb5c",
+  "unresolved": [
+    "Implement exception transfer and original catch execution with correct stack and register restoration",
+    "Verify resulting original loader return and caller behavior"
+  ],
+  "notVerified": [
+    "Bridge rendering",
+    "Player movement",
+    "120 FPS",
+    "Audio playback",
+    "Online authentication and multiplayer"
+  ]
+}
