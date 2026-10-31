@@ -79,3 +79,12 @@ Replaced an array allocation and linear function-address search on every traced 
 ## Original UI constructor expansion
 
 AGP_Interface now includes all exported executable methods, reaching 1,062 functions and covering all 76 exported constructors. XInterface can selectively include original exported constructors through includeConstructors; all 136 constructors are covered, with 1,525 functions at this checkpoint. The observed XInterface constructor UGUITabControl (0x11e1d590) is included. The rebuild completed successfully. Translation coverage does not prove that the UI is displayed or that Bridge gameplay is running.
+
+
+## Window session checkpoint (2026-10-31)
+
+Original window startup was blocked on missing host imports rather than untranslated code. The session adapter (`window-session.mjs`) now implements focus and activation (SetFocus, SetActiveWindow, SetForegroundWindow, AttachThreadInput), visibility (ShowWindow including no-activate variants, UpdateWindow, Begin/EndPaint, Invalidate/ValidateRect), geometry (GetClientRect, GetWindowRect, SetWindowPos, MoveWindow, ClientToScreen, MapWindowPoints, GetSystemMetrics against a virtual 1920x1080 display), cursor state (ClipCursor, Get/SetCursorPos, ShowCursor, SetCursor, capture) and a bounded message queue (PostMessage, PeekMessage, TranslateMessage, DispatchMessage, GetMessageTime). IMM32 ImmAssociateContext reports no IME context. Standard system cursors map to CSS cursor names; a missing cursor previously triggered the original `check(hCursor)` at WinViewport.cpp:1484.
+
+With these adapters a Node run creates the original `ArmyOpsUnrealWWindowsViewportWindow`, delivers the activation, focus, show, size, move and paint messages to the original window procedure, clips the cursor to the 1024x768 client area and logs "Opened viewport" followed by "Enter SetRes: 1024x768 Fullscreen 1". Startup then stops at the unimplemented IDirect3D9::GetAdapterModeCount call inside the original SetRes. Evidence: `evidence/window-session-checkpoint.json`.
+
+Advance iterations added 12 WinDrv and 6 D3D9Drv seed addresses plus three Engine functions (edcamMouseControl, edcamMode, UMaterial::ClearFallbacks); the local build now holds 629 WinDrv, 535 D3D9Drv and 10735 Engine-extra functions. The `npm test` list now runs 32 suites. This is RUNTIME VERIFIED window creation in Node only; no render device exists yet, and Bridge rendering, controls, multiplayer and FPS remain unverified.

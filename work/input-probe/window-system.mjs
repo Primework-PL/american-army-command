@@ -1,8 +1,10 @@
 import {adjustWindowRect,windowInsets} from './window-geometry.mjs';
+import {createWindowSession} from './window-session.mjs';
 // Session-local window metadata and original custom-window creation callbacks.
 // Builtin controls and render surfaces require separate adapters.
-export function createWindowSystem({view,wide,writeWide,ansi,registerProc,resources,modules,invokeProc,arenaStart=0x2600000,arenaEnd=0x2800000}){
- const classes=new Map(),objects=new Map(),messages=new Map(),events=[];let arena=arenaStart,nextHandle=0xd0000000,nextClass=0xc000;
+export function createWindowSystem({view,wide,writeWide,ansi,registerProc,resources,modules,invokeProc,arenaStart=0x2600000,arenaEnd=0x2800000,display,now,threadId,processId}){
+ const classes=new Map(),objects=new Map(),messages=new Map(),events=[];
+ const session=createWindowSession({view,objects,events,invokeProc,display,now,threadId,processId});let arena=arenaStart,nextHandle=0xd0000000,nextClass=0xc000;
  const get=p=>view.getUint32(p,true),put=(p,v)=>view.setUint32(p,v>>>0,true);
  const keep=s=>{const p=arena;arena+=(s.length+1)*2;if(arena>arenaEnd)throw new Error('UI string arena exhausted');writeWide(p,s);return p;};
  const key=(name,instance)=>instance+':'+name.toLowerCase();
@@ -16,7 +18,9 @@ export function createWindowSystem({view,wide,writeWide,ansi,registerProc,resour
  function resource(type,instance,id){
   const k=type+':'+instance+':'+id;if(shared.has(k))return shared.get(k);
   let data;
-  if(type==='cursor'&&instance===0&&id===32512)data={css:'default',id};
+  const systemCursors={32512:'default',32513:'text',32514:'wait',32515:'crosshair',32516:'n-resize',32642:'nwse-resize',32643:'nesw-resize',32644:'ew-resize',32645:'ns-resize',32646:'move',32648:'not-allowed',32649:'pointer',32650:'progress',32651:'help'};
+  if(type==='cursor'&&instance===0&&typeof id==='number'&&systemCursors[id])data={css:systemCursors[id],id,scope:'standard system cursor mapped to a CSS cursor name'};
+  else if(type==='cursor'&&instance===0)return 0;
   else{
    const m=modules.find(m=>m.base===instance),entry=resources.find(r=>r.module===m?.name&&r.type===(type==='icon'?14:12)&&r.id===id);
    if(!entry)return 0;
@@ -45,11 +49,16 @@ export function createWindowSystem({view,wide,writeWide,ansi,registerProc,resour
    if(symbol==='GetProcAddress'&&[...virtualModules.values()].some(m=>m.handle===a(0))){events.push({operation:'GetProcAddress',name:ansi(a(1)),available:false});return out(0,8,127);}
   }
   if(dll==='user32.dll'){
+   if(symbol==='SendMessageW'){if(a(0)===0xffff)throw Error('Broadcast window messages unsupported');const w=objects.get(a(0));if(!w||w.type!=='window')return out(0,16,1400);if(!invokeProc)throw Error('Window procedure execution unavailable');const result=invokeProc(w.procedure,a(0),a(1),a(2),a(3));events.push({operation:symbol,handle:a(0),message:a(1),result});return out(result,16);}
+   if(symbol==='IsWindow')return out(['window','desktop'].includes(objects.get(a(0))?.type)?1:0,4);
+   if(symbol==='SetWindowTextW'){const w=objects.get(a(0));if(!w||w.type!=='window')return out(0,8,1400);if(!invokeProc)throw Error('Window procedure execution unavailable');return out(invokeProc(w.procedure,a(0),0x0c,0,a(1)),8);}
    if(symbol==='DefWindowProcW'){
     const w=objects.get(a(0)),message=a(1);if(!w||w.type!=='window')return out(0,16,1400);
     if(message===0x81)return out(1,16);
+    if(message===0x0c){w.title=a(3)?wide(a(3)):'';return out(1,16);}
     if(message===0x83){if(a(2)!==0)throw Error('Extended nonclient calculation unsupported');const p=a(3);if(!p||p+16>view.byteLength)return out(0,16,87);const b=w.insets,r=Array.from({length:4},(_,i)=>view.getInt32(p+4*i,true));const client=[r[0]+b.left,r[1]+b.top,r[2]-b.right,r[3]-b.bottom];if(client[2]<client[0]||client[3]<client[1]||client.some(v=>v< -2147483648||v>2147483647))throw Error('Invalid client rectangle');client.forEach((v,i)=>view.setInt32(p+4*i,v,true));w.clientRect=client;return out(0,16);}
     if([1,2,0x82].includes(message))return out(0,16);
+    const handled=session.defaultMessage(w,message,a(2),a(3));if(handled!==undefined)return out(handled,16);
     throw Error('Unsupported default window message '+message);
    }
 
@@ -71,14 +80,14 @@ export function createWindowSystem({view,wide,writeWide,ansi,registerProc,resour
     const width=a(6)|0,height=a(7)|0;if(width<=0||height<=0)return out(0,48,87);
     const x=(a(4)>>>0)===0x80000000?0:a(4)|0,y=(a(5)>>>0)===0x80000000?0:a(5)|0,style=a(3)>>>0,insets=windowInsets(style,false);
     if(width<insets.left+insets.right||height<insets.top+insets.bottom)return out(0,48,87);
-    const handle=object('window',{className:cls.name,procedure:cls.fields[2],instance:a(10),style,exStyle:a(0),title:a(2)?wide(a(2)):'',x,y,width,height,insets,focused:false,phase:'creating',extra:new Uint8Array(cls.fields[4])});
+    const handle=object('window',{className:cls.name,procedure:cls.fields[2],instance:a(10),style,exStyle:a(0),title:a(2)?wide(a(2)):'',x,y,width,height,insets,focused:false,visible:false,invalid:false,enabled:true,phase:'creating',extra:new Uint8Array(cls.fields[4])});
     const send=(message,wparam=0,lparam=0)=>{const result=invokeProc(objects.get(handle).procedure,handle,message,wparam,lparam);events.push({operation:'window-message',handle,message,result});return result|0;};
     arena=(arena+3)&~3;const create=arena;arena+=48;if(arena>arenaEnd)throw Error('UI creation arena exhausted');
     [a(11),a(10),a(9),a(8),height,width,y,x,style,a(2),a(1),a(0)].forEach((v,i)=>put(create+i*4,v));
     if(!send(0x81,0,create)){send(0x82);objects.delete(handle);return out(0,48);}
     const rect=arena;arena+=16;if(arena>arenaEnd)throw Error('UI rectangle arena exhausted');[x,y,x+width,y+height].forEach((v,i)=>put(rect+i*4,v));send(0x83,0,rect);
     if(send(1,0,create)===-1){send(2);send(0x82);objects.delete(handle);return out(0,48);}
-    objects.get(handle).phase='created';events.push({operation:symbol,handle,className:cls.name,width,height,scope:'guest window; no render surface yet'});return out(handle,48);
+    objects.get(handle).phase='created';events.push({operation:symbol,handle,className:cls.name,width,height,scope:'guest window; no render surface yet'});if(style&0x10000000)session.show(handle,true);return out(handle,48);
    }
    if(symbol==='AdjustWindowRect'){const ok=adjustWindowRect(view,a(0),a(1),!!a(2));events.push({operation:symbol,style:a(1)>>>0,menu:!!a(2),success:ok,scope:'virtual decoration metrics'});return out(ok?1:0,12,ok?0:87);}
    if(symbol==='GetFocus'){const focused=[...objects].filter(([h,o])=>o.type==='window'&&o.focused);if(focused.length>1)throw Error('Multiple focused guest windows');const handle=focused[0]?.[0]||0;events.push({operation:symbol,handle});return out(handle,0);}
@@ -96,8 +105,8 @@ export function createWindowSystem({view,wide,writeWide,ansi,registerProc,resour
     if(nextClass>65535)return out(0,4,8);
     f[10]=keep(name);const atom=nextClass++;classes.set(k,{name,atom,fields:f,builtin:false});events.push({operation:symbol,name,instance:f[5],procedure:f[2]});return out(atom,4);
    }
-   if(symbol==='LoadIconW'||symbol==='LoadCursorW'){
-    const id=a(1)<=65535?a(1):wide(a(1)),type=symbol==='LoadIconW'?'icon':'cursor',handle=resource(type,a(0),id);
+   if(symbol==='LoadIconW'||symbol==='LoadCursorW'||symbol==='LoadIconA'||symbol==='LoadCursorA'){
+    const id=a(1)<=65535?a(1):symbol.endsWith('W')?wide(a(1)):ansi(a(1)),type=symbol.startsWith('LoadIcon')?'icon':'cursor',handle=resource(type,a(0),id);
     events.push({operation:symbol,instance:a(0),id,handle});return out(handle,8,handle?0:1814);
    }
    if(symbol==='GetSysColor'){if(a(0)!==15)throw new Error('Unsupported virtual system color '+a(0));return out(0xf0f0f0,4);}
@@ -108,6 +117,11 @@ export function createWindowSystem({view,wide,writeWide,ansi,registerProc,resour
     const name=symbol.endsWith('W')?wide(a(0)):ansi(a(0));if(!name)return out(0,4,87);
     if(!messages.has(name)){const id=0xc000+messages.size;if(id>65535)return out(0,4,8);messages.set(name,id);}return out(messages.get(name),4);
    }
+  }
+  const sessionResult=session.call(dll,symbol,a);if(sessionResult.handled)return sessionResult;
+  if(dll==='imm32.dll'){
+   // Input Method Editor association: the virtual display has no IME, so a window never carries a context.
+   if(symbol==='ImmAssociateContext'){const w=objects.get(a(0));if(!w||w.type!=='window')return out(0,8,1400);if(a(1)!==0)throw Error('IME context association unsupported');const previous=w.imeContext||0;w.imeContext=0;events.push({operation:symbol,handle:a(0),context:0,previous,scope:'IME disabled for guest window; no input method available'});return out(previous,8);}
   }
   if(dll==='gdi32.dll'){
    if(symbol==='GetDeviceCaps'){
@@ -123,5 +137,5 @@ export function createWindowSystem({view,wide,writeWide,ansi,registerProc,resour
   }
   return {handled:false};
  }
- return {call,classes,objects,messages,events};
+ return {call,classes,objects,messages,events,session};
 }

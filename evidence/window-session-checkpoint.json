@@ -1,0 +1,27 @@
+{
+  "status": "PARTIAL",
+  "checkpoint": "Original viewport window opened; original SetRes entered",
+  "date": "2026-10-31",
+  "verified": [
+    "IMM32 ImmAssociateContext, USER32 focus/activation/show/geometry/cursor/message-queue/paint adapters and standard system cursors are IMPLEMENTED with unit tests (test-window-session.mjs, test-window-system.mjs, test-window-create.mjs); 32 Node adapter suites pass",
+    "RUNTIME VERIFIED in Node: original WinDrv creates ArmyOpsUnrealWWindowsViewportWindow (1032x799 outer, 1024x768 client), associates no IME context, receives WM_NCACTIVATE/WM_ACTIVATE/WM_SETFOCUS/WM_SHOWWINDOW/WM_SIZE/WM_MOVE/WM_PAINT, clips the cursor to the client rectangle [4,27,1028,795] and loads the system cross cursor",
+    "Original log lines reached: \"Opened viewport\" and \"Enter SetRes: 1024x768 Fullscreen 1\"",
+    "Translation coverage after this cycle: WinDrv 629 functions (12 new seed addresses), D3D9Drv 535 functions (6 new seed addresses), Engine-extra 10735 functions (edcamMouseControl, edcamMode, UMaterial::ClearFallbacks added)"
+  ],
+  "boundary": "UNIMPLEMENTED_D3D9_METHOD: GetAdapterModeCount (IDirect3D9 slot 6) during original UD3D9RenderDevice::SetRes",
+  "next": "Implement IDirect3D9 display-mode enumeration (GetAdapterModeCount, EnumAdapterModes, GetAdapterDisplayMode, CheckDeviceType) against the virtual display, then connect original CreateDevice to the WebGL2 device backend",
+  "limitations": [
+    "Node run uses the control-flow graphics fixture; browser verification of this checkpoint is pending",
+    "Assertion \"hCursor\" at WinViewport.cpp:1484 was observed before standard cursors were mapped; the subsequent run no longer logs it",
+    "Keyboard message translation (WM_KEYDOWN -> WM_CHAR) and minimized/maximized window states fail explicitly",
+    "Audio and network transport remain unavailable"
+  ],
+  "notVerified": [
+    "Bridge rendering",
+    "Player movement",
+    "Multiplayer",
+    "120 FPS"
+  ],
+  "evidenceSource": "work/input-probe/latest-error.txt boundary diagnostics (uiEvents, d3dEvents, recentLogs) from node work/input-probe/test.mjs in the local experiment; original assets and generated translations stay local",
+  "exportScope": "Custom source, tests, function address seeds and compact report only"
+}

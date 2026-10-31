@@ -17,3 +17,5 @@ Current checkpoint: all 279 exported Engine constructors translated; Entry reads
 Current checkpoint: unique file-read coverage spans all 347806 Entry bytes (124 calls, repeated reads total417117). Deserialization/rendering unproven. Next Core0x010028d0. See ASSET-READ.md.
 
 Current checkpoint: bounded guest heap now reuses Free/Realloc ranges; 16 adapter suites pass. Startup proceeds beyond old 100m cap with bounded200m/45s diagnostics. Next XInterface0x11e1da20. See HEAP-REUSE.md.
+
+Current checkpoint (2026-10-31): original viewport window opens with activation, focus, show, size, move, paint and cursor clipping; original SetRes entered. Next IDirect3D9 display-mode enumeration and CreateDevice against the WebGL2 backend. See CORE-CONTINUATIONS.md (Window session checkpoint).
