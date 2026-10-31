@@ -1,0 +1,17 @@
+{
+  "status": "PARTIAL",
+  "verified": [
+    "Read-only MSVC pointer catch selector identifies original live handler 0x105fb70",
+    "Live state 1 selects typed .PAG catch with local offset -32 and target unwind state 0",
+    "Live unwind action list is empty",
+    "Tests pass for read-only selection, offsets, action preservation, inactive try, unsupported copy, cycle, counts and bounds"
+  ],
+  "notImplemented": [
+    "Exception control transfer and catch execution"
+  ],
+  "notVerified": [
+    "Bridge rendering",
+    "Player movement",
+    "120 FPS"
+  ]
+}
