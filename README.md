@@ -2,7 +2,7 @@
 
 Research prototype for running original America's Army 2.8.5 in a browser, with a future shared server directory and optional desktop launcher.
 
-**Status on 2026-10-31: experimental engine initialization. In Node the original viewport window opens, the original renderer creates a Direct3D device through the adapter, UGameEngine::Init returns and the first original Tick is being translated. No frame has been drawn. Bridge is not rendered or playable, multiplayer is not connected, and 120 FPS has not been measured.** Passing tests verify explicitly bounded initialization, not a working game.
+**Status on 2026-10-31 (late): experimental first frame. In Node the original viewport window opens, the original renderer creates a Direct3D device through the adapter, UGameEngine::Init returns, the original Tick precaches Bridge and the original Draw issues BeginScene, Clear, a vertex declaration and a static-mesh vertex buffer on the adapter device. No pixel from original geometry has been produced yet. Bridge is not rendered or playable, multiplayer is not connected, and 120 FPS has not been measured.** Passing tests verify explicitly bounded initialization, not a working game.
 
 ## Current evidence
 
@@ -16,7 +16,7 @@ See the [Core continuation checkpoint](docs/CORE-CONTINUATIONS.md) and [Node evi
 
 ## Tests and repository scope
 
-Run npm test with Node.js supporting ES modules for 36 independent JavaScript adapter suites. These do not require game assets. Additional local translator/build checks are described in the current checkpoint.
+Run npm test with Node.js supporting ES modules for 38 independent JavaScript adapter suites. These do not require game assets. Additional local translator/build checks are described in the current checkpoint.
 
 This source snapshot is **not a self-contained, reproducible game build**. The build scripts depend on the staged local experiment, original binaries, Python pefile/Capstone, the upstream lifter and a WASI SDK. Some paths are machine-specific. They are preserved for audit and migration, not presented as a one-command game build.
 

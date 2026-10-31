@@ -1,0 +1,24 @@
+{
+  "status": "PARTIAL",
+  "checkpoint": "Original Draw reaches BeginScene/Clear/CreateVertexDeclaration/CreateVertexBuffer on the adapter device; first Tick precaches Bridge",
+  "date": "2026-10-31",
+  "verified": [
+    "RUNTIME VERIFIED in Node: with Core GIsRunning=1 the original UGameEngine::Draw proceeds; device events after Init: SetViewport, BeginScene, GetRenderTarget, GetDepthStencilSurface, Clear(flags=1), CreateVertexDeclaration (stream 0: position float3 @0, normal float3 @12, further elements), CreateVertexBuffer(2359080 bytes, usage 24, pool 0)",
+    "RUNTIME VERIFIED in Node: engine logs \"Precaching: Bridge.LevelInfo0\" and \"Static mesh batches: 15399576 vertex bytes, 1778124 index bytes\" during the first original Tick; the run reads Maps/Bridge.aao sequentially while live allocations grow (772k to 897k objects over the sampled window), so the long first tick is progress, not a hang",
+    "RUNTIME VERIFIED in Node: the per-pixel switch loop in UTexture::Clear overflowed the host stack when its jump table was dispatched dynamically; with JTSWITCH=1 (static MSVC jump-table resolution) in the Engine and Core builders the same path runs without recursion",
+    "IMPLEMENTED with unit tests: IDirect3DTexture9 with mip chains in guest memory and level locks (test-d3d-device.mjs), vertex declarations and shader objects with constant registers, DrawPrimitive/DrawIndexedPrimitive payloads, WebGL2 fixed-function geometry renderer (test-d3d-geometry.mjs on a recording GL), GDI DIB sections (test-gdi.mjs); npm test runs 38 suites",
+    "Translation coverage now: Engine-extra 11223 (all StaticClass accessors seeded), Core paths 1357+, WinDrv 694, D3D9Drv 860 (UD3D9RenderDevice vtable seeded), Window 510 functions; advance.py seeds whole vtables around an untranslated boundary"
+  ],
+  "boundary": "Engine tick boundary: the first original Tick exceeded the 60 s CPU execution budget while precaching Bridge (691 M translated function entries); budget raised to 240 s and the loop continues",
+  "next": "Let the first Tick finish under the larger budget, then verify Present and the first DrawIndexedPrimitive payload on the Node fixture; run gpu-init.html in Chrome so the WebGL2 geometry renderer draws the recorded static-mesh batches; afterwards verify loading of every original map, not only Bridge",
+  "limitations": [
+    "No pixel has been produced by original geometry yet: the Node fixture records draws, and the browser renderer has not run against an original draw",
+    "Programmable shaders are stored but not translated to GLSL; draws with shaders bound are skipped and reported",
+    "Fixed-function lighting and fog are ignored in the WebGL2 renderer (reported per draw)",
+    "Texture formats without a guest layout, render-target textures and generated texture coordinates stop explicitly",
+    "Audio and network transport remain unavailable; \"Could not open menu AGP_Interface.AAServerLoading\" is still uninvestigated"
+  ],
+  "notVerified": ["Bridge rendering", "Player movement", "Multiplayer", "120 FPS", "Other maps"],
+  "evidenceSource": "work/input-probe/latest-error.txt boundary diagnostics (deviceEvents, recentLogs, Execution limit samples) from node work/input-probe/test.mjs in the local experiment; advance-session39..49.log",
+  "exportScope": "Custom source, tests, function address seeds and compact report only; original assets and generated translations stay local"
+}
