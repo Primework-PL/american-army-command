@@ -256,6 +256,11 @@ export async function testEngine(read, clock={unixMs:()=>Date.now(),monotonicMs:
    // WSAStartup has never succeeded: do not send DNS or invent a host address.
    socketErrors.set(currentThreadId,10093);resolverEvents.push({threadId:currentThreadId,name:arg(0)?ansi(arg(0)):null,error:10093});e.ret_std(0,4);return;
   }
+  if(['wsock32.dll','ws2_32.dll'].includes(dll.toLowerCase())&&symbol==='gethostname'){
+   // The guest has a fixed virtual host name; no host machine name is exposed.
+   const buffer=arg(0),length=arg(1),name='aa285-guest';if(!buffer||length<=name.length){socketErrors.set(currentThreadId,10014);e.ret_std(0xffffffff,8);return;}
+   for(let i=0;i<=name.length;i++)view.setUint8(buffer+i,i<name.length?name.charCodeAt(i):0);resolverEvents.push({threadId:currentThreadId,operation:'gethostname',name});e.ret_std(0,8);return;
+  }
   if(['wsock32.dll','ws2_32.dll'].includes(dll.toLowerCase())&&symbol==='WSAGetLastError'){e.ret_std(socketErrors.get(currentThreadId)||0,0);return;}
   if(['wsock32.dll','ws2_32.dll'].includes(dll.toLowerCase())&&symbol==='inet_addr'){e.ret_std(inetAddrXP(view,arg(0)),4);return;}
   // No socket transport is attached yet. Report the documented startup failure,
