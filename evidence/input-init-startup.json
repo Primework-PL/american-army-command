@@ -1,0 +1,17 @@
+{
+  "status": "PARTIAL",
+  "verified": [
+    "Original UInput initialization and reset functions execute beyond previous boundaries",
+    "Included 29 UInput executable exports",
+    "Original UWindowsViewport::UpdateInput reaches USER32 GetKeyState"
+  ],
+  "boundary": "UNIMPLEMENTED_IMPORT: USER32.dll!GetKeyState",
+  "next": "Connect virtual-key state to existing input source and verify key transitions",
+  "notVerified": [
+    "Bridge rendering",
+    "Player movement",
+    "120 FPS",
+    "Audio playback",
+    "Online authentication and multiplayer"
+  ]
+}
