@@ -1,0 +1,21 @@
+{
+  "status": "PARTIAL",
+  "verified": [
+    "Original HUD constructor included and startup passes it",
+    "Startup passes Bridge briefing and GettingStarted text requests",
+    "191 briefing text files staged locally, 275244 bytes",
+    "Exact save/UserName.dat write path supported in session memory only; startup passes write request"
+  ],
+  "boundary": "UNTRANSLATED_GUEST_FUNCTION at 0x1019130",
+  "limitations": [
+    "Client Restart Failed remains unresolved",
+    "No profile contents or game assets exported"
+  ],
+  "notVerified": [
+    "Bridge rendering",
+    "Player movement",
+    "120 FPS",
+    "Audio playback",
+    "Online authentication and multiplayer"
+  ]
+}

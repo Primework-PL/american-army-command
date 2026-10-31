@@ -136,7 +136,7 @@ export async function testEngine(read, clock={unixMs:()=>Date.now(),monotonicMs:
     fileEvents.push({operation:'setAttributes',path,file,attributes,result:0,error:120});lastError=120;e.ret_std(0,8);return;
    }
    if(symbol==='CreateFileA'||symbol==='CreateFileW'){
-    const path=symbol.endsWith('W')?wide(arg(0)):ansi(arg(0));if(arg(1)===0x40000000&&arg(4)===2){if(!['ArmyOps.ini','User.ini'].includes(path))throw new Error('Unexpected write path '+path);const file='System/'+path;overlay.set(file,new Uint8Array());fileManifest[file]=0;writeIntent={path,flags:0};const handle=nextHandle++;fileHandles.set(handle,{file,position:0,writable:true});fileEvents.push({operation:'create',file});e.ret_std(handle,28);return;}if(arg(4)!==3||arg(1)!==0x80000000)throw new Error('Unsupported file access mode '+arg(1)+'/'+arg(4));
+    const path=symbol.endsWith('W')?wide(arg(0)):ansi(arg(0));if(arg(1)===0x40000000&&arg(4)===2){const sessionPath=path.replaceAll('\\','/');if(!['ArmyOps.ini','User.ini','save/UserName.dat'].includes(sessionPath))throw new Error('Unexpected write path '+path);const file='System/'+sessionPath;overlay.set(file,new Uint8Array());fileManifest[file]=0;writeIntent={path,flags:0};const handle=nextHandle++;fileHandles.set(handle,{file,position:0,writable:true});fileEvents.push({operation:'create',file});e.ret_std(handle,28);return;}if(arg(4)!==3||arg(1)!==0x80000000)throw new Error('Unsupported file access mode '+arg(1)+'/'+arg(4));
     const file=resolveFile(path);fileEvents.push({operation:'open',path,resolved:file});if(!file){lastError=2;e.ret_std(0xffffffff,28);return;}
     const handle=nextHandle++;fileHandles.set(handle,{file,position:0});e.ret_std(handle,28);return;
    }
