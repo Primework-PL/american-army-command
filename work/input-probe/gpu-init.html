@@ -7,7 +7,7 @@ try{
  const worker=new Worker('./gpu-init-worker.mjs',{type:'module'});
  worker.onmessage=({data})=>{status.textContent=JSON.stringify(data,null,2);};
  worker.onerror=event=>{status.textContent=JSON.stringify({status:'FAIL',error:event.message});};
- const offscreen=canvas.transferControlToOffscreen();worker.postMessage({canvas:offscreen},[offscreen]);
+ const offscreen=canvas.transferControlToOffscreen();const params=new URLSearchParams(location.search);worker.postMessage({canvas:offscreen,ticks:Number(params.get('ticks'))||undefined},[offscreen]);
  window.addEventListener('pagehide',()=>worker.terminate(),{once:true});
 }catch(error){status.textContent=JSON.stringify({status:'FAIL',error:error.message});}
 </script></html>
