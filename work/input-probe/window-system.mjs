@@ -1,3 +1,4 @@
+import {adjustWindowRect} from './window-geometry.mjs';
 // Session-local window-class/resource metadata. Widget creation and message dispatch
 // are intentionally NOT implemented; invoking a control procedure must stop.
 export function createWindowSystem({view,wide,writeWide,ansi,registerProc,resources,modules,arenaStart=0x2600000,arenaEnd=0x2800000}){
@@ -44,6 +45,7 @@ export function createWindowSystem({view,wide,writeWide,ansi,registerProc,resour
    if(symbol==='GetProcAddress'&&[...virtualModules.values()].some(m=>m.handle===a(0))){events.push({operation:'GetProcAddress',name:ansi(a(1)),available:false});return out(0,8,127);}
   }
   if(dll==='user32.dll'){
+   if(symbol==='AdjustWindowRect'){const ok=adjustWindowRect(view,a(0),a(1),!!a(2));events.push({operation:symbol,style:a(1)>>>0,menu:!!a(2),success:ok,scope:'virtual decoration metrics'});return out(ok?1:0,12,ok?0:87);}
    if(symbol==='GetFocus'){const focused=[...objects].filter(([h,o])=>o.type==='window'&&o.focused);if(focused.length>1)throw Error('Multiple focused guest windows');const handle=focused[0]?.[0]||0;events.push({operation:symbol,handle});return out(handle,0);}
    if(symbol==='GetClassInfoExW'){
     if(get(a(2))!==48)return out(0,12,87);const name=a(1)<=0xffff?a(1):wide(a(1));

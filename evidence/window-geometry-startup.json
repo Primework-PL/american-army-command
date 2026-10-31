@@ -1,0 +1,18 @@
+{
+  "status": "PARTIAL",
+  "verified": [
+    "Original requested client rectangle is 1024 by 768",
+    "AdjustWindowRect uses explicit virtual decoration metrics",
+    "Geometry tests pass for client size preservation, borders, menu, negative position, invalid rectangles, overflow and bounds",
+    "Original window creation wrapper and class-name lookup execute",
+    "Startup reaches CreateWindowExW"
+  ],
+  "boundary": "UNIMPLEMENTED_IMPORT: USER32.dll!CreateWindowExW",
+  "notVerified": [
+    "Created game window",
+    "Original renderer surface",
+    "Bridge rendering",
+    "Player movement",
+    "120 FPS"
+  ]
+}
