@@ -1,0 +1,16 @@
+{
+  "status": "PARTIAL",
+  "verified": [
+    "GetKeyState reads existing guest input source including mouse and modifier aliases",
+    "SetKeyboardState updates virtual state without changing DirectInput or host OS",
+    "Tests pass for transitions, repeat, toggles, mouse mapping, focus loss, copied state, event updates and bounds",
+    "Original startup passes GetKeyState and SetKeyboardState"
+  ],
+  "boundary": "UNIMPLEMENTED_IMPORT: USER32.dll!GetFocus",
+  "notVerified": [
+    "Browser keyboard event delivery to running game",
+    "Bridge rendering",
+    "Player movement",
+    "120 FPS"
+  ]
+}

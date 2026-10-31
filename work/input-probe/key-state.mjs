@@ -1,0 +1,20 @@
+// Guest keyboard state is based on delivered input events, never host OS polling.
+export function createKeyState(source){
+ const keys={8:[14],9:[15],13:[28,156],16:[42,54],17:[29,157],18:[56,184],20:[58],27:[1],32:[57],33:[201],34:[209],35:[207],36:[199],37:[203],38:[200],39:[205],40:[208],45:[210],46:[211],144:[69],145:[70],160:[42],161:[54],162:[29],163:[157],164:[56],165:[184],186:[39],187:[13],188:[51],189:[12],190:[52],191:[53],192:[41],219:[26],220:[43],221:[27],222:[40]};
+ const letters=[30,48,46,32,18,33,34,35,23,36,37,38,50,49,24,25,16,19,31,20,22,47,17,45,21,44];letters.forEach((scan,i)=>keys[65+i]=[scan]);
+ [11,2,3,4,5,6,7,8,9,10].forEach((scan,i)=>keys[48+i]=[scan]);
+ for(let i=0;i<12;i++)keys[112+i]=[i<10?59+i:i===10?87:88];
+ const toggles=new Map([[58,0],[69,0],[70,0]]);
+ const overrides=new Map();let generation=source.generation;
+ const unsubscribe=source.subscribe(e=>{for(const [vk,scans] of Object.entries(keys))if(e.kind==='keyboard'&&scans.includes(e.offset))overrides.delete(Number(vk));if(e.kind==='mouse')for(const [vk,button] of Object.entries(mouse))if(e.offset===12+button)overrides.delete(Number(vk));if(e.kind==='keyboard'&&e.data&&toggles.has(e.offset))toggles.set(e.offset,toggles.get(e.offset)^1)});
+ const mouse={1:0,2:1,4:2,5:3,6:4};
+ return {dispose:unsubscribe,set(bytes){if(!(bytes instanceof Uint8Array)||bytes.length!==256)throw Error('Keyboard state requires 256 bytes');for(let vk=0;vk<256;vk++)overrides.set(vk,bytes[vk]&129);for(const [scan] of toggles){const vk=Object.keys(keys).find(v=>keys[v].length===1&&keys[v][0]===scan);toggles.set(scan,bytes[vk]&1)}generation=source.generation;},get(vk){
+  if(generation!==source.generation){for(const [vk,value] of overrides)overrides.set(vk,value&1);generation=source.generation;}
+  if(!Number.isInteger(vk)||vk<0||vk>255)return 0;
+  if(overrides.has(vk)){const value=overrides.get(vk);return (value&128?-32768:0)|(value&1)}
+  const scans=keys[vk]||[],down=vk in mouse?!!source.buttons[mouse[vk]]:scans.some(scan=>source.keys[scan]&128);
+  const toggle=scans.length===1?(toggles.get(scans[0])||0):0;
+  // GetKeyState returns a signed SHORT with the pressed bit in bit 15.
+  return (down?-32768:0)|toggle;
+ }};
+}
