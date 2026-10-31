@@ -2,6 +2,8 @@ from pathlib import Path
 import sys,os,json,re,struct,pefile
 root=Path.cwd();parent=Path(__file__).parent
 os.environ['FLAGOPT']='0';os.environ['FTOL2INL']='0'
+# Resolve MSVC switch jump tables statically (see engine-extra/build.py).
+os.environ['JTSWITCH']='1'
 sys.path.insert(0,str(root/'work/nfsu2-web/tools'));import lift
 lift._retpast=lambda:set()
 original=lift.Lifter.discover
@@ -38,6 +40,7 @@ void dispatch_indirect(CPU*,uint32_t);
 void dispatch_tail(CPU*);
 void record_entry(uint32_t);
 uint64_t rdtsc_shim(void);
+void cpuid_shim(CPU*);
 #undef DISPATCH_CALL
 #undef DISPATCH_TAIL
 #define DISPATCH_CALL(c,t) dispatch_indirect(c,t)

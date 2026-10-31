@@ -24,7 +24,9 @@ def siblings(unit,addr,limit=256):
    hi=pos+4
    while hi+4<=len(data) and in_text(struct.unpack_from('<I',data,hi)[0]):hi+=4
    entries=[struct.unpack_from('<I',data,i)[0] for i in range(lo,hi,4)]
-   if 2<=len(entries)<=limit:found.update(entries)
+   # Switch jump tables are also runs of code pointers, but their targets sit inside one function (a few KB apart);
+   # function-pointer tables (vtables, handler arrays) span much more of the image.
+   if 2<=len(entries)<=limit and max(entries)-min(entries)>0x2000:found.update(entries)
   pos=data.find(needle,pos+1)
  return sorted(v for v in found if v!=addr and v not in done)
 if __name__=='__main__':
