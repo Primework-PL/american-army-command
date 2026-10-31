@@ -259,6 +259,7 @@ export async function testEngine(read, clock={unixMs:()=>Date.now(),monotonicMs:
    e.ret_std(result,8);return;
   }
   if(dll.toLowerCase()==='user32.dll'&&symbol==='LoadIconW')windowRequests.push({operation:symbol,instance:arg(0),resource:arg(1)<=65535?arg(1):wide(arg(1)),implemented:false});
+  if(dll.toLowerCase()==='advapi32.dll'&&symbol==='RegOpenKeyW'){const root=arg(0),subkey=arg(1)?wide(arg(1)):null;if(root===0x80000002&&subkey==='Software\\Unreal Technology\\Installed Apps\\ArmyOps'){e.ret_std(2,12);return;}throw new Error('REGISTRY_OPEN_UNSUPPORTED: '+JSON.stringify({root,subkey,resultPointer:arg(2)}));}
   if(dll.toLowerCase()!=='msvcr71.dll'&&!(dll.toLowerCase()==='msvcrt.dll'&&['malloc','free','__dllonexit','memset','memcpy'].includes(symbol)))throw new Error('UNIMPLEMENTED_IMPORT: '+dll+'!'+symbol);
   if(symbol==='wcstombs'){const r=wcstombsAscii(view,arg(0),arg(1),arg(2));conversionEvents.push({operation:symbol,count:arg(2),...r});e.ret(r.value);return;}
   if(symbol==='strtol'){const r=strtol32(view,arg(0),arg(1),arg(2));integerConversions.push(r);e.ret(r.value);return;}

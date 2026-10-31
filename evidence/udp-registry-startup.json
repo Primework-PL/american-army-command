@@ -1,0 +1,21 @@
+{
+  "status": "PARTIAL",
+  "verified": [
+    "Original interpolation curve constructor and UDP class functions included",
+    "Startup passes UDP initialization calls without claiming network availability",
+    "ArmyOps installed-app registry lookup returns missing-key error 2 for absent virtual registration",
+    "Startup progresses beyond registry lookup"
+  ],
+  "boundary": "UNTRANSLATED_GUEST_FUNCTION at 0x3160700",
+  "limitations": [
+    "Only exact ArmyOps HKLM key query supported",
+    "Client Restart Failed remains unresolved"
+  ],
+  "notVerified": [
+    "Bridge rendering",
+    "Player movement",
+    "120 FPS",
+    "Audio playback",
+    "Online authentication and multiplayer"
+  ]
+}
