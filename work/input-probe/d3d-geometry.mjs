@@ -81,10 +81,22 @@ export function createGeometryRenderer(gl,{framebuffer,width,height,events=[]}){
 layout(location=0) in vec4 aPosition;layout(location=1) in vec3 aNormal;layout(location=2) in vec4 aDiffuse;layout(location=3) in vec4 aSpecular;
 layout(location=4) in vec4 aTexcoord0;layout(location=5) in vec4 aTexcoord1;layout(location=6) in vec4 aTexcoord2;layout(location=7) in vec4 aTexcoord3;
 uniform mat4 uMatrix;uniform mat4 uModelView;uniform vec2 uTargetSize;out vec4 vDiffuse;out vec4 vSpecular;out vec2 vTexcoord0;out vec2 vTexcoord1;out vec2 vTexcoord2;out vec2 vTexcoord3;out vec3 vCameraPosition;out vec3 vCameraNormal;
+// Fixed-function lighting: D3DLIGHT9 records in camera space (type, diffuse, ambient, position, direction, range, attenuation), material and global ambient.
+uniform int uLighting;uniform vec4 uGlobalAmbient;uniform vec4 uMaterialDiffuse;uniform vec4 uMaterialAmbient;uniform vec4 uMaterialEmissive;uniform int uDiffuseSource;uniform int uAmbientSource;uniform int uLightCount;
+uniform vec4 uLightType[8];uniform vec4 uLightDiffuse[8];uniform vec4 uLightAmbient[8];uniform vec4 uLightPosition[8];uniform vec4 uLightDirection[8];uniform vec4 uLightAttenuation[8];
+vec4 lit(vec3 n,vec3 p,vec4 colour0){
+ vec4 materialDiffuse=uDiffuseSource==1?colour0:uMaterialDiffuse;vec4 materialAmbient=uAmbientSource==1?colour0:uMaterialAmbient;
+ vec3 c=uMaterialEmissive.rgb+uGlobalAmbient.rgb*materialAmbient.rgb;
+ for(int i=0;i<8;i++){if(i>=uLightCount)break;float type=uLightType[i].x;if(type<0.5)continue;vec3 l;float att=1.0;
+  if(type>2.5){l=-normalize(uLightDirection[i].xyz);}
+  else{vec3 d=uLightPosition[i].xyz-p;float dist=length(d);if(dist>uLightPosition[i].w)continue;l=d/max(dist,1e-6);att=1.0/max(uLightAttenuation[i].x+uLightAttenuation[i].y*dist+uLightAttenuation[i].z*dist*dist,1e-6);
+   if(type>1.5){float cosA=dot(-l,normalize(uLightDirection[i].xyz));float cosPhi=uLightAttenuation[i].w,cosTheta=uLightDirection[i].w;if(cosA<cosPhi)continue;if(cosA<cosTheta)att*=(cosA-cosPhi)/max(cosTheta-cosPhi,1e-6);}}
+  c+=att*(uLightAmbient[i].rgb*materialAmbient.rgb+uLightDiffuse[i].rgb*materialDiffuse.rgb*max(dot(n,l),0.0));}
+ return vec4(clamp(c,0.0,1.0),materialDiffuse.a);}
 void main(){
  vCameraPosition=(uModelView*vec4(aPosition.xyz,1.0)).xyz;vCameraNormal=mat3(uModelView)*${names.has('normal')?'aNormal':'vec3(0.0,0.0,1.0)'};
  ${positionT?'float w=aPosition.w>0.0?1.0/aPosition.w:1.0;vec2 ndc=vec2(aPosition.x/uTargetSize.x*2.0-1.0,1.0-aPosition.y/uTargetSize.y*2.0);gl_Position=vec4(ndc*w,(aPosition.z*2.0-1.0)*w,w);':'vec4 p=uMatrix*vec4(aPosition.xyz,1.0);gl_Position=vec4(p.x,p.y,2.0*p.z-p.w,p.w);'}
- vDiffuse=${names.has('diffuse')?'aDiffuse':'vec4(1.0)'};vSpecular=${names.has('specular')?'aSpecular':'vec4(0.0)'};
+ vec4 colour0=${names.has('diffuse')?'aDiffuse':'vec4(1.0)'};vDiffuse=uLighting==1?lit(normalize(vCameraNormal),vCameraPosition,colour0):colour0;vSpecular=${names.has('specular')?'aSpecular':'vec4(0.0)'};
  vTexcoord0=aTexcoord0.xy;vTexcoord1=aTexcoord1.xy;vTexcoord2=aTexcoord2.xy;vTexcoord3=aTexcoord3.xy;}`;
   const fs=`#version 300 es
 precision highp float;in vec4 vDiffuse;in vec4 vSpecular;in vec2 vTexcoord0;in vec2 vTexcoord1;in vec2 vTexcoord2;in vec2 vTexcoord3;in vec3 vCameraPosition;in vec3 vCameraNormal;
@@ -98,7 +110,7 @@ ${combinerSource(stages,problems)}
   if(problems.length)return null;
   const p=gl.createProgram();const v=compile(gl.VERTEX_SHADER,vs),f=compile(gl.FRAGMENT_SHADER,fs);gl.attachShader(p,v);gl.attachShader(p,f);gl.linkProgram(p);gl.deleteShader(v);gl.deleteShader(f);
   if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error('Program link failed: '+gl.getProgramInfoLog(p));
-  const entry={program:p,uniforms:Object.fromEntries(['uMatrix','uModelView','uTargetSize','uFactor','uAlphaFunc','uAlphaRef','uTexture0','uTexture1','uTexture2','uTexture3','uTextureMatrix0','uTextureMatrix1','uTextureMatrix2','uTextureMatrix3'].map(n=>[n,gl.getUniformLocation(p,n)]))};
+  const entry={program:p,uniforms:Object.fromEntries(['uLighting','uGlobalAmbient','uMaterialDiffuse','uMaterialAmbient','uMaterialEmissive','uDiffuseSource','uAmbientSource','uLightCount','uLightType','uLightDiffuse','uLightAmbient','uLightPosition','uLightDirection','uLightAttenuation','uMatrix','uModelView','uTargetSize','uFactor','uAlphaFunc','uAlphaRef','uTexture0','uTexture1','uTexture2','uTexture3','uTextureMatrix0','uTextureMatrix1','uTextureMatrix2','uTextureMatrix3'].map(n=>[n,gl.getUniformLocation(p,n)]))};
   programs.set(key,entry);return entry;
  }
  function buffer(kind,resource,heap){
@@ -128,6 +140,21 @@ ${combinerSource(stages,problems)}
   return entry.handle;
  }
  const typeOf=t=>gl[t];
+ const transformPoint=(m,v)=>[v[0]*m[0]+v[1]*m[4]+v[2]*m[8]+m[12],v[0]*m[1]+v[1]*m[5]+v[2]*m[9]+m[13],v[0]*m[2]+v[1]*m[6]+v[2]*m[10]+m[14]];
+ const transformDirection=(m,v)=>[v[0]*m[0]+v[1]*m[4]+v[2]*m[8],v[0]*m[1]+v[1]*m[5]+v[2]*m[9],v[0]*m[2]+v[1]*m[6]+v[2]*m[10]];
+ const argb=v=>[((v>>>16)&255)/255,((v>>>8)&255)/255,(v&255)/255,(v>>>24)/255];
+ // D3DRS_LIGHTING(137) with D3DLIGHT9 records in world space; the view matrix (row-vector) moves them into camera space.
+ function applyLighting(entry,payload,rs,view,hasDiffuse,record){
+  const lighting=rs[137]!==undefined?!!rs[137]:true;gl.uniform1i(entry.uniforms.uLighting,lighting?1:0);if(!lighting)return;
+  const material=payload.material||[1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0];const colourVertex=rs[145]!==undefined?!!rs[145]:true;
+  const source=(state,fallback)=>colourVertex&&hasDiffuse?(rs[state]??fallback):0;
+  gl.uniform1i(entry.uniforms.uDiffuseSource,source(148,1));gl.uniform1i(entry.uniforms.uAmbientSource,source(150,0));
+  gl.uniform4fv(entry.uniforms.uGlobalAmbient,argb(rs[139]??0));gl.uniform4fv(entry.uniforms.uMaterialDiffuse,material.slice(0,4));gl.uniform4fv(entry.uniforms.uMaterialAmbient,material.slice(4,8));gl.uniform4fv(entry.uniforms.uMaterialEmissive,material.slice(12,16));
+  const lights=(payload.lights||[]).slice(0,8);const type=new Float32Array(32),diffuse=new Float32Array(32),ambient=new Float32Array(32),position=new Float32Array(32),direction=new Float32Array(32),attenuation=new Float32Array(32);
+  lights.forEach((l,i)=>{if(!l||!l.enabled)return;const d=l.data;type[i*4]=d[0];diffuse.set(d.slice(1,5),i*4);ambient.set(d.slice(9,13),i*4);const p=transformPoint(view,d.slice(13,16));position.set([p[0],p[1],p[2],d[19]],i*4);const dir=transformDirection(view,d.slice(16,19));direction.set([dir[0],dir[1],dir[2],Math.cos(d[24]/2)],i*4);attenuation.set([d[21],d[22],d[23],Math.cos(d[25]/2)],i*4);});
+  gl.uniform1i(entry.uniforms.uLightCount,lights.length);gl.uniform4fv(entry.uniforms.uLightType,type);gl.uniform4fv(entry.uniforms.uLightDiffuse,diffuse);gl.uniform4fv(entry.uniforms.uLightAmbient,ambient);gl.uniform4fv(entry.uniforms.uLightPosition,position);gl.uniform4fv(entry.uniforms.uLightDirection,direction);gl.uniform4fv(entry.uniforms.uLightAttenuation,attenuation);
+  record.lighting={lights:lights.filter(l=>l&&l.enabled).length,ambient:rs[139]??0,diffuseSource:source(148,1)};
+ }
  function draw(payload){
   const problems=[];const record={type:payload.type,primitives:payload.primitives,problems};
   if(payload.shaders&&(payload.shaders.vertex||payload.shaders.pixel))problems.push('programmable shaders bound');
@@ -138,7 +165,7 @@ ${combinerSource(stages,problems)}
   const prim=PRIMITIVES[payload.type];if(!prim)problems.push('primitive type '+payload.type);
   const rs=payload.renderStates;const alphaFunc=rs[15]?(rs[25]??8):8;
   const key=JSON.stringify([layout.attributes.map(a=>a.name),stages.map(s=>[s.colorOp,s.colorArg0,s.colorArg1,s.colorArg2,s.alphaOp,s.alphaArg0,s.alphaArg1,s.alphaArg2,s.coordIndex,s.transform,s.bound]),positionT]);
-  if(rs[28])record.fog='fog ignored';if(rs[137]&&!layout.attributes.some(a=>a.name==='diffuse'))record.lighting='fixed-function lighting ignored; white vertex colour';
+  if(rs[28])record.fog='fog ignored';
   if(rs[60]!==undefined&&rs[60]!==0xffffffff)record.factor=rs[60]>>>0;
   const entry=problems.length?null:program(key,layout.attributes,stages.length,stages,positionT,alphaFunc,problems);
   if(problems.length){record.skipped=true;events.push(record);return record;}
@@ -155,7 +182,8 @@ ${combinerSource(stages,problems)}
     else gl.vertexAttribPointer(slot,a.size,typeOf(a.type),!!a.normalized,st.stride,at);}};
   bindAttributes(0);record.streams=[...new Set(layout.attributes.map(a=>a.stream))].length;
   const t=payload.transforms;const modelView=multiply(t.world||IDENTITY,t.view||IDENTITY),combined=multiply(modelView,t.projection||IDENTITY);
-  gl.uniformMatrix4fv(entry.uniforms.uMatrix,false,combined);gl.uniformMatrix4fv(entry.uniforms.uModelView,false,modelView);gl.uniform2f(entry.uniforms.uTargetSize,width,height);
+  gl.uniformMatrix4fv(entry.uniforms.uMatrix,false,combined);gl.uniformMatrix4fv(entry.uniforms.uModelView,false,modelView);
+  applyLighting(entry,payload,rs,t.view||IDENTITY,layout.attributes.some(a=>a.name==='diffuse'),record);gl.uniform2f(entry.uniforms.uTargetSize,width,height);
   const factor=(rs[60]??0xffffffff)>>>0;gl.uniform4f(entry.uniforms.uFactor,((factor>>16)&255)/255,((factor>>8)&255)/255,(factor&255)/255,(factor>>>24)/255);
   gl.uniform1i(entry.uniforms.uAlphaFunc,alphaFunc);gl.uniform1f(entry.uniforms.uAlphaRef,((rs[24]??0)&255)/255);
   for(let s=0;s<4;s++){const tex=payload.textures[s];gl.activeTexture(gl.TEXTURE0+s);if(tex){if(!texture(tex.resource,tex.sampler,payload.heap,problems)){record.skipped=true;events.push(record);return record;}}else gl.bindTexture(gl.TEXTURE_2D,null);

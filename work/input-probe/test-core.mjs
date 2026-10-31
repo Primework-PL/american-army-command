@@ -575,10 +575,21 @@ export async function testEngine(read, clock={unixMs:()=>Date.now(),monotonicMs:
     // Warm-up: AGP_GameSinglePlayer delays the round start (iDelayedRoundStartTimeSeconds=10) and the controller stays bFrozen until then.
     const warmupTicks=options.warmupTicks??(Number(globalThis.process?.env?.AA_WARMUP_TICKS)||0);const tickErrors=[];const frozenBefore=query('GETALL PlayerController bFrozen').lines?.filter(l=>!/^\d+\) Class /.test(l));
     for(let i=0;i<warmupTicks;i++){try{e.method(tickAddress,gameEngineResult,1,deltaBits,0,0,0);mainLoop.ticksCompleted++;}catch(err){const where=err.target!==undefined?' at 0x'+err.target.toString(16):'';tickErrors.push('warmup '+i+': '+err.message.slice(0,200)+where);if(strict)throw new Error('Engine tick boundary: warmup tick '+i+': '+err.message+where+' ticksCompleted='+mainLoop.ticksCompleted+diagnostics());break;}}
-    const before=locate();inputSource.focus?.(true);const accepted=inputSource.key('KeyW',true);keyMessage(true,0x57,0x11);
+    // Optional start sequence (AA_PRESS=fire,space,enter,escape,...): each press is held for 10 ticks with 20 idle ticks after it.
+    const presses=(options.press??globalThis.process?.env?.AA_PRESS??'').split(',').map(x=>x.trim()).filter(Boolean);const pressLog=[];
+    const vkeys={space:[0x20,0x39],enter:[0x0d,0x1c],escape:[0x1b,0x01],f:[0x46,0x21],e:[0x45,0x12],tab:[0x09,0x0f]};
+    const runTicks=(n,label)=>{for(let i=0;i<n;i++){try{e.method(tickAddress,gameEngineResult,1,deltaBits,0,0,0);mainLoop.ticksCompleted++;}catch(err){const where=err.target!==undefined?' at 0x'+err.target.toString(16):'';tickErrors.push(label+' '+i+': '+err.message.slice(0,200)+where);if(strict)throw new Error('Engine tick boundary: '+label+' tick '+i+': '+err.message+where+' ticksCompleted='+mainLoop.ticksCompleted+diagnostics());return false;}}return true;};
+    inputSource.focus?.(true);
+    for(const name of presses){
+     if(name==='fire'||name==='altfire'){const b=name==='fire'?1:2;inputSource.button(b,true);runTicks(10,name);inputSource.button(b,false);}
+     else if(vkeys[name]){const [vk,scan]=vkeys[name];keyMessage(true,vk,scan);runTicks(10,name);keyMessage(false,vk,scan);}
+     else {pressLog.push('unknown press '+name);continue;}
+     runTicks(20,name+' idle');pressLog.push({name,frozen:query('GETALL PlayerController bFrozen').lines?.filter(l=>!/^\d+\) Class /.test(l)),unlocked:query('GETALL LevelInfo bSinglePlayerStartUnlocked').lines?.filter(l=>!/^\d+\) Class /.test(l))});
+    }
+    const before=locate();const accepted=inputSource.key('KeyW',true);keyMessage(true,0x57,0x11);
     for(let i=0;i<moveTicks;i++){try{e.method(tickAddress,gameEngineResult,1,deltaBits,0,0,0);mainLoop.ticksCompleted++;}catch(err){const where=err.target!==undefined?' at 0x'+err.target.toString(16):'';tickErrors.push(err.message.slice(0,200)+where);if(strict)throw new Error('Engine tick boundary: movement tick '+i+': '+err.message+where+' ticksCompleted='+mainLoop.ticksCompleted+diagnostics());break;}}
     inputSource.key('KeyW',false);keyMessage(false,0x57,0x11);const after=locate();const velocity=query('GETALL Pawn Velocity').lines?.find(l=>/\.AGP_Character\.Velocity/.test(l));const frozen=query('GETALL PlayerController bFrozen').lines?.filter(l=>!/^\d+\) Class /.test(l));const waiting=query('GETALL GameInfo bWaitingToStartMatch').lines?.filter(l=>!/^\d+\) Class /.test(l));
-    movementReport={warmupTicks,ticks:moveTicks,keyAccepted:accepted,viewportHandle,frozenBefore,velocity,frozen,waiting,before,after,delta:before&&after?{x:after.x-before.x,y:after.y-before.y,z:after.z-before.z}:null,tickErrors,scope:'DirectInput W held through original Tick calls; player pawn location read through original GETALL; no rendering claim'};
+    movementReport={warmupTicks,presses:pressLog,ticks:moveTicks,keyAccepted:accepted,viewportHandle,frozenBefore,velocity,frozen,waiting,before,after,delta:before&&after?{x:after.x-before.x,y:after.y-before.y,z:after.z-before.z}:null,tickErrors,scope:'DirectInput W held through original Tick calls; player pawn location read through original GETALL; no rendering claim'};
    }
   }
  }

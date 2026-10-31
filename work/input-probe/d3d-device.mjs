@@ -119,7 +119,7 @@ export function createDeviceInterface({view,registerMethod,backend,base=0x2b0000
      transforms:{world:state.transforms.get(256),view:state.transforms.get(2),projection:state.transforms.get(3),texture0:state.transforms.get(16),texture1:state.transforms.get(17),texture2:state.transforms.get(18),texture3:state.transforms.get(19)},
      textures:[0,1,2,3].map(s=>{const t=state.textures.get(s);return t?{resource:resources.get(t),sampler:{addressU:sampler(s,1,1),addressV:sampler(s,2,1),magFilter:sampler(s,5,1),minFilter:sampler(s,6,1),mipFilter:sampler(s,7,0)}}:null;}),
      stages:[0,1,2,3].map(s=>{const o={};for(const [k,v] of state.stageStates)if(k.startsWith(s+':'))o[k.slice(k.indexOf(':')+1)]=v;return o;}),
-     renderStates:{...backend.states.snapshot(),...Object.fromEntries(state.renderStates)},viewport:state.viewport,scissor:state.scissor};
+     renderStates:{...backend.states.snapshot(),...Object.fromEntries(state.renderStates)},viewport:state.viewport,scissor:state.scissor,material:state.material,lights:Array.from({length:8},(_,i)=>state.lights.has(i)?{enabled:!!state.lightsEnabled.get(i),data:state.lights.get(i)}:null)};
     const record=backend.drawBuffers(payload,draw);if(record)draw.result=record;
    }else draw.scope='geometry draw recorded on the adapter; backend has no stream/texture rasterisation yet';
    own.draw=draw;return done(0);}
