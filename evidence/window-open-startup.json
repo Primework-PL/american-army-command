@@ -1,0 +1,16 @@
+{
+  "status": "PARTIAL",
+  "verified": [
+    "GetFocus queries guest window records; null when no focused window exists",
+    "Focus tests pass for empty state, focused record, duplicate rejection and focus loss",
+    "Original UWindowsViewport::OpenWindow and numeric Parse execute beyond previous boundaries"
+  ],
+  "boundary": "UNIMPLEMENTED_IMPORT: USER32.dll!AdjustWindowRect",
+  "notVerified": [
+    "Created game window",
+    "Original renderer surface",
+    "Bridge rendering",
+    "Player movement",
+    "120 FPS"
+  ]
+}

@@ -36,3 +36,5 @@ assert.equal(call('USER32.dll','ReleaseDC',desktop,displayDC).value,1);
 assert.equal(call('GDI32.dll','GetDeviceCaps',displayDC,12).error,6);
 assert.throws(()=>call('GDI32.dll','GetDeviceCaps',call('USER32.dll','GetDC',0).value,999));
 console.log('Display context: PASS');
+
+assert.equal(call('USER32.dll','GetFocus').value,0);ui.objects.set(0xd1000000,{type:'window',focused:true});assert.equal(call('USER32.dll','GetFocus').value,0xd1000000);ui.objects.set(0xd1000001,{type:'window',focused:true});assert.throws(()=>call('USER32.dll','GetFocus'),/Multiple focused/);ui.objects.delete(0xd1000001);ui.objects.get(0xd1000000).focused=false;assert.equal(call('USER32.dll','GetFocus').value,0);ui.objects.delete(0xd1000000);console.log('Focus lookup: PASS empty, focused window, duplicate rejection and focus loss');

@@ -44,6 +44,7 @@ export function createWindowSystem({view,wide,writeWide,ansi,registerProc,resour
    if(symbol==='GetProcAddress'&&[...virtualModules.values()].some(m=>m.handle===a(0))){events.push({operation:'GetProcAddress',name:ansi(a(1)),available:false});return out(0,8,127);}
   }
   if(dll==='user32.dll'){
+   if(symbol==='GetFocus'){const focused=[...objects].filter(([h,o])=>o.type==='window'&&o.focused);if(focused.length>1)throw Error('Multiple focused guest windows');const handle=focused[0]?.[0]||0;events.push({operation:symbol,handle});return out(handle,0);}
    if(symbol==='GetClassInfoExW'){
     if(get(a(2))!==48)return out(0,12,87);const name=a(1)<=0xffff?a(1):wide(a(1));
     const c=typeof name==='number'?[...classes.values()].find(c=>c.atom===name):classes.get(key(name,a(0)))||classes.get(key(name,0));
