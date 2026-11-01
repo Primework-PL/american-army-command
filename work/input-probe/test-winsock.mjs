@@ -1,0 +1,27 @@
+import assert from 'node:assert/strict';
+import {createWinsock,closedNetwork,WSA} from './winsock.mjs';
+const view=new DataView(new ArrayBuffer(65536));let lastError=0,heap=40000;
+const scratch={ansi:p=>{let s='';for(;view.getUint8(p);p++)s+=String.fromCharCode(view.getUint8(p));return s;},allocate:n=>{const p=heap;heap+=n+15&~15;return p;},copyString:s=>{const p=scratch.allocate(s.length+1);for(let i=0;i<=s.length;i++)view.setUint8(p+i,i<s.length?s.charCodeAt(i):0);return p;}};
+const events=[];const ws=createWinsock({view,network:closedNetwork(events),events,threadError:c=>lastError=c});
+const call=(sym,...args)=>ws.call(sym,i=>(args[i]??0)>>>0,scratch);
+const writeStr=(p,s)=>{for(let i=0;i<=s.length;i++)view.setUint8(p+i,i<s.length?s.charCodeAt(i):0);};
+assert.equal(call('socket',2,1,6).value,0xffffffff);assert.equal(lastError,WSA.NOTINITIALISED);
+assert.deepEqual(call('WSAStartup',0x0202,1000),{value:0,bytes:8});assert.equal(view.getUint16(1000,true),0x202);assert.equal(call('WSAStartup',0x0101,1000).value,0);assert.equal(view.getUint16(1000,true),0x101);
+const tcp=call('socket',2,1,6).value;assert.ok(tcp>0&&tcp!==0xffffffff);assert.equal(call('socket',23,1,6).value,0xffffffff);assert.equal(lastError,WSA.EAFNOSUPPORT);
+view.setUint32(2000,1,true);assert.equal(call('ioctlsocket',tcp,0x8004667e,2000).value,0);assert.equal(ws.sockets.get(tcp).nonBlocking,true);assert.equal(call('ioctlsocket',tcp,0x1234,2000).value,0xffffffff);
+view.setUint16(3000,2,true);view.setUint8(3002,0x1f);view.setUint8(3003,0x90);view.setUint32(3004,0x0100007f,true);
+assert.equal(call('connect',tcp,3000,16).value,0xffffffff);assert.equal(lastError,WSA.ECONNREFUSED);assert.deepEqual(events.at(-1).to,{family:2,port:8080,address:[127,0,0,1]});
+writeStr(4000,'dms1.americasarmy.com');assert.equal(call('gethostbyname',4000).value,0);assert.equal(lastError,WSA.HOST_NOT_FOUND);
+const udp=call('socket',2,2,17).value;view.setUint16(3100,2,true);view.setUint16(3102,0,true);view.setUint32(3104,0,true);assert.equal(call('bind',udp,3100,16).value,0);assert.ok(ws.sockets.get(udp).local.port>=49152);
+const udp2=call('socket',2,2,17).value;view.setUint8(3102,ws.sockets.get(udp).local.port>>8);view.setUint8(3103,ws.sockets.get(udp).local.port&255);assert.equal(call('bind',udp2,3100,16).value,0xffffffff);assert.equal(lastError,WSA.EADDRINUSE);
+assert.equal(call('sendto',udp,5000,10,0,3000,16).value,10);assert.equal(events.at(-1).result,'dropped: no route');assert.equal(call('recvfrom',udp,5000,100,0,6000,6100).value,0xffffffff);assert.equal(lastError,WSA.EWOULDBLOCK);
+view.setUint32(7000,2,true);view.setUint32(7004,tcp,true);view.setUint32(7008,udp,true);assert.equal(call('select',0,0,7000,0,0).value,1);assert.equal(view.getUint32(7000,true),1);assert.equal(view.getUint32(7004,true),udp);assert.equal(call('__WSAFDIsSet',udp,7000).value,1);assert.equal(call('__WSAFDIsSet',tcp,7000).value,0);
+assert.equal(scratch.ansi(call('inet_ntoa',0x0100007f).value),'127.0.0.1');
+assert.equal(call('closesocket',tcp).value,0);assert.equal(call('closesocket',tcp).value,0xffffffff);assert.equal(lastError,WSA.ENOTSOCK);assert.equal(call('htonl',1),null);
+console.log('PASS winsock: startup versions, socket families, FIONBIO, refused connect with recorded address, unresolved names, UDP bind/ports/EADDRINUSE, dropped sendto, would-block recvfrom, select/FD_ISSET, inet_ntoa, close');
+// A connected backend: one TCP echo peer and UDP loop-back by address.
+const queue=[];const live={name:'test',resolve:n=>n==='auth.local'?[10,0,0,9]:null,connect:()=>({ok:true}),send:(s,b)=>{queue.push(b);return b.length;},available:()=>queue.reduce((n,b)=>n+b.length,0),receive:(s,max)=>queue.length?queue.shift().slice(0,max):null,sendTo:()=>0,receiveFrom:()=>null};
+const ws2=createWinsock({view,network:live,threadError:c=>lastError=c});const c2=(sym,...args)=>ws2.call(sym,i=>(args[i]??0)>>>0,scratch);
+c2('WSAStartup',0x202,1000);const t2=c2('socket',2,1,6).value;writeStr(4000,'auth.local');const he=c2('gethostbyname',4000).value;assert.ok(he);assert.equal(view.getUint32(view.getUint32(view.getUint32(he+12,true),true),true),0x0900000a);
+assert.equal(c2('connect',t2,3000,16).value,0);writeStr(5000,'hello');assert.equal(c2('send',t2,5000,5,0).value,5);view.setUint32(7000,1,true);view.setUint32(7004,t2,true);assert.equal(c2('select',0,7000,0,0,0).value,1);assert.equal(c2('recv',t2,8000,64,0).value,5);assert.equal(scratch.ansi(8000).slice(0,5),'hello');assert.equal(c2('recv',t2,8000,64,0).value,0xffffffff);assert.equal(lastError,WSA.EWOULDBLOCK);
+console.log('PASS winsock backend: name resolution into a hostent, connect, send/select/recv through a live backend, would-block when empty');

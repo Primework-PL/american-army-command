@@ -2,7 +2,7 @@
 
 Research prototype for running original America's Army 2.8.5 in a browser, with a future shared server directory and optional desktop launcher.
 
-**Status on 2026-11-01: the original game boots to its splash screen in Chrome.** Normal startup (no map argument) loads Entry, opens the original intro page (the original binkw32 is translated and reads the intro movie; frames are not yet shown) and Escape, delivered through the original window procedure, moves to the AASplashPage, rendered by the original engine through WebGL2 (evidence/splash-screen-chrome.png). Bridge renders in-game (evidence/bridge-frame-chrome-fog.png); 7 of 71 maps start fully. Not yet: main menu/login, player movement, audio, multiplayer, 120 FPS.
+**Status on 2026-11-01: the original game boots to its login screen in Chrome.** Normal startup loads Entry, plays the intro page (original binkw32 translated; frames and sound not yet shown), Escape moves to the splash screen and the original AAPreLoginPage opens: User Name, Password, LAN PLAY, LOGIN, NEW ACCOUNT (evidence/login-screen-chrome.png). Winsock now starts through winsock.mjs on a closed virtual network: LAN beacons on port 8777 and the americasarmy.com lookups are recorded, nothing leaves the browser. Bridge renders in-game; 7 of 71 maps start fully. Not yet: our account/login service, server browser and test server, player movement, audio, 120 FPS.
 
 ## Current evidence
 
