@@ -542,7 +542,7 @@ function setGameStatus(fps){const st=$('#gameStatus');st.classList.remove('stopp
  if(fps&&localSettings().fpsBar!==false){st.append(' · ');const f=document.createElement('span');f.className='fps';f.textContent=fps+' fps';st.appendChild(f);}}
 function showGame(){if(gameRunning)return;gameRunning=true;closeAll();stopDownloadTimer();$('#download').classList.add('hidden');document.body.classList.add('playing');$('#home').classList.add('hidden');$('#game').classList.remove('hidden');$('#screen').focus();
  const srv=servers.find(x=>x.id===selectedServer);$('#gameServer').textContent=srv?srv.name+' · '+srv.map:'';setGameStatus(0);
- $('#gameHint').innerHTML=t('mouseHint');enterCount=2;}
+ $('#gameHint').innerHTML=t('mouseHint');enterCount=2;setTimeout(()=>{$('#gameHint').textContent='';},8000);}
 // Opening intro and menu music (owner's decision). The engine's own Bink intro (Movies/m_bink_aasf_intro.bik) does not
 // render yet, so the launcher plays the opening (owner's recording, 0:01-0:20) over the loading game, skips the engine's
 // intro with one Enter, then plays the original menu theme (Music/USArmyMainThemeBoostEQ256.ogg, falling back to the
@@ -577,6 +577,8 @@ document.addEventListener('visibilitychange',()=>{if(!menuMusic||!menuMusic.mute
 // Console commands for development and tests: aaConsole('GETALL Pawn Location') -> result arrives in window.aaExec.
 window.aaConsole=command=>{if(worker)worker.postMessage({kind:'exec',command,id:Date.now()});};
 window.aaSockets=()=>{if(worker)worker.postMessage({kind:'sockets',id:Date.now()});};
+// Tests: raw input to the game worker, e.g. aaInput({kind:'move',dx,dy,x,y}).
+window.aaInput=m=>send(m);
 window.aaProps=(className,pattern)=>{if(worker)worker.postMessage({kind:'props',className,pattern,id:Date.now()});};
 $('#exitGame').onclick=()=>{location.reload();};
 // Lock browser shortcuts (Chrome and Edge): in fullscreen, Ctrl+W/Ctrl+T go to the game; holding Esc leaves fullscreen.

@@ -46,6 +46,9 @@ if(live){
   else if(kind==='click'){const [x,y]=arg.split(',').map(Number);const [px,py]=await toPage(x,y);await send('Input.dispatchMouseEvent',{type:'mouseMoved',x:px,y:py},sessionId);await sleep(200);
    await send('Input.dispatchMouseEvent',{type:'mousePressed',x:px,y:py,button:'left',clickCount:1},sessionId);await sleep(150);await send('Input.dispatchMouseEvent',{type:'mouseReleased',x:px,y:py,button:'left',clickCount:1},sessionId);step(action,{});}
   else if(kind==='sockets'){const r=await ev(`(async()=>{const n=(window.aaExec||[]).length;aaSockets();for(let i=0;i<50;i++){await new Promise(r=>setTimeout(r,100));if((window.aaExec||[]).length>n)return window.aaExec[window.aaExec.length-1].lines[0];}return null;})()`);step(action,{lines:[r]});}
+  // gclick:x,y clicks the original menu cursor at game coordinates (the cursor follows mouse deltas x MenuMouseSens 1.25):
+  // push it into the top-left corner, move to the target, press and release in separate frames.
+  else if(kind==='gclick'){const [x,y]=arg.split(',').map(Number);await ev(`(async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms));aaInput({kind:'move',dx:-4000,dy:-4000,x:0,y:0});await w(300);aaInput({kind:'move',dx:Math.round(${x}/1.25),dy:Math.round(${y}/1.25),x:${x},y:${y}});await w(400);aaInput({kind:'button',button:0,down:true});await w(250);aaInput({kind:'button',button:0,down:false});})()`);step(action,{});}
   else if(kind==='wait')await sleep(Number(arg)*1000);
   else if(kind==='shot'){await shot(arg);step(action,{});}
  }
