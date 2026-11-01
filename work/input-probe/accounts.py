@@ -16,6 +16,12 @@ PRESENCE_SECONDS=60
 MAX_INI=256*1024
 MAX_AVATAR=200*1024
 DEFAULT_SETTINGS={'language':'en','resolution':'1024x768','displayMode':'window','fpsLimit':'auto','textureQuality':'high','ini':{}}
+# Launcher settings (design settings tabs, README section 6): allowed values per key.
+SETTING_CHOICES={'language':{'pl','en'},'displayMode':{'window','fullscreen'},'fpsLimit':{'auto','30','60','90','120','144'},
+ 'textureQuality':{'high','medium','low'},'speakerLayout':{'stereo','hrtf','quad','surround51'},'sampleRate':{'auto','44100','48000'},
+ 'audioLatency':{'balanced','low'},'serverRefresh':{'1','2','5','manual'},'networkSpeed':{'standard','high'}}
+SETTING_RANGES={'brightness':(0.5,1.5),'contrast':(0.5,1.5),'gamma':(0.5,2.5),'masterVolume':(0,2),'effectsVolume':(0,1),'musicVolume':(0,1),'mouseSensitivity':(0.5,10)}
+SETTING_FLAGS={'muteInBackground','invertMouse','rawMouse','lockKeys','fpsBar'}
 class AccountError(Exception):
  def __init__(self,status,message):super().__init__(message);self.status=status
 class Accounts:
@@ -103,14 +109,24 @@ class Accounts:
  def update_settings(self,token,settings):
   user=self.user(token)
   if not isinstance(settings,dict):raise AccountError(400,'Nieprawidłowe ustawienia')
-  allowed={'language':{'pl','en'},'displayMode':{'window','fullscreen'},'fpsLimit':{'auto','30','60','120'},'textureQuality':{'high','medium','low'}}
   merged=dict(user['settings'])
   for k,v in settings.items():
-   if k in allowed:
-    if v not in allowed[k]:raise AccountError(400,'Nieprawidłowa wartość '+k)
+   if k in SETTING_CHOICES:
+    if v not in SETTING_CHOICES[k]:raise AccountError(400,'Nieprawidłowa wartość '+k)
+    merged[k]=v
+   elif k in SETTING_RANGES:
+    lo,hi=SETTING_RANGES[k]
+    if isinstance(v,bool) or not isinstance(v,(int,float)) or not lo<=v<=hi:raise AccountError(400,'Nieprawidłowa wartość '+k)
+    merged[k]=v
+   elif k in SETTING_FLAGS:
+    if not isinstance(v,bool):raise AccountError(400,'Nieprawidłowa wartość '+k)
+    merged[k]=v
+   elif k=='audioDevice':
+    # Opaque per-site device id from the browser (AudioContext.setSinkId); empty means the system default.
+    if not isinstance(v,str) or len(v)>256 or not re.match(r'^[A-Za-z0-9+/=_\-]*$',v):raise AccountError(400,'Nieprawidłowe urządzenie audio')
     merged[k]=v
    elif k=='resolution':
-    if not re.match(r'^\d{3,4}x\d{3,4}$',str(v)):raise AccountError(400,'Nieprawidłowa rozdzielczość')
+    if v!='ini' and not re.match(r'^\d{3,4}x\d{3,4}$',str(v)):raise AccountError(400,'Nieprawidłowa rozdzielczość')
     merged[k]=v
    elif k=='ini':
     if not isinstance(v,dict) or set(v)-{'ArmyOps.ini','User.ini'}:raise AccountError(400,'Dozwolone pliki: ArmyOps.ini, User.ini')
