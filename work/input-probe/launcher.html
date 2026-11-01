@@ -59,6 +59,26 @@
   </div>
 </main>
 
+<!-- Downloading game files (design 06): files come on demand, the first time the engine opens them -->
+<main id="download" class="download hidden">
+  <section id="progress" class="window dl" aria-labelledby="progressText">
+    <div class="dl-head">
+      <div class="dl-title"><span class="label" id="dlServer"></span><h2 id="progressText" data-i18n="downloading_game_files">Downloading game files</h2></div>
+      <span class="dl-pct mono" id="dlPct"></span>
+    </div>
+    <div class="dl-track" id="progressTrack" role="progressbar" aria-valuemin="0" aria-valuemax="100" data-i18n-aria="download_progress"><div id="progressBar"></div></div>
+    <div class="dl-figures">
+      <div><span class="label" data-i18n="downloaded">Downloaded</span><span class="mono" id="dlBytes">0 MB</span></div>
+      <div><span class="label" data-i18n="speed">Speed</span><span class="mono" id="dlSpeed">-</span></div>
+      <div><span class="label" data-i18n="remaining">Remaining</span><span class="mono" id="dlLeft">-</span></div>
+    </div>
+    <p class="dl-file mono" id="dlFile"></p>
+    <p class="dl-error hidden" id="progressDetail" role="alert"></p>
+    <div class="dl-foot"><p data-i18n="files_are_stored_in_your_browser_next_launch_wil">Files are stored in your browser. Next launch will be much faster.</p>
+      <button type="button" class="btn btn-outline" id="dlCancel" data-i18n="cancel">Cancel</button></div>
+  </section>
+</main>
+
 <!-- Sign in / register (design 02, 03) -->
 <div class="overlay hidden" id="authOverlay">
   <section id="auth" class="window w480" role="dialog" aria-modal="true" aria-labelledby="authTitle">
@@ -154,7 +174,6 @@
         <div class="detail-players" id="sdPlayerList"></div>
         <div class="field hidden" id="sdPasswordField"><label class="label" for="srvPassword" data-i18n="server_password">Server password</label><input class="input" id="srvPassword" type="password" autocomplete="off"></div>
         <label class="check" for="srvSpec"><input id="srvSpec" type="checkbox"><span data-i18n="join_as_spectator_admin">Join as spectator (admin)</span></label>
-        <div id="progress" class="progress hidden"><div id="progressText"></div><div class="bar"><div id="progressBar"></div></div><div class="hint" id="progressDetail"></div></div>
         <div class="actions detail-actions"><button type="button" class="btn btn-ghost" id="playBack" data-i18n="back">Back</button><button type="button" class="btn btn-primary" id="playGo" data-i18n="join_game">Join game</button></div>
       </aside>
     </div>

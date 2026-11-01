@@ -190,11 +190,32 @@ button.srow:focus-visible{outline:2px solid var(--aac-gold);outline-offset:2px}
 .server-detail .check{height:44px}
 .server-detail .check input:disabled+span{opacity:.5}
 .detail-actions{margin-top:auto;gap:8px}
-.progress{display:flex;flex-direction:column;gap:8px;font-size:14px}
-.progress .bar{height:6px;border-radius:3px;background:rgba(255,255,255,.09);overflow:hidden}
-#progressBar{height:100%;width:0;background:var(--aac-gold);transition:width .3s}
 @media (max-width:1180px){.srow{grid-template-columns:88px 22px minmax(0,1fr) 92px 52px}.srow .smap,.srow-head>:nth-child(4){display:none}.server-detail{flex-basis:340px}}
 @media (max-width:900px){.browser-body{flex-direction:column;overflow:auto}.server-detail{flex:none}.server-rows{overflow:visible}}
+
+/* Downloading game files (design 06): a glass panel where the home copy sits */
+.download{position:fixed;left:0;right:0;bottom:0;z-index:2;display:flex;align-items:flex-end;padding:0 40px 52px;transition:opacity .15s}
+body.dimmed .download{opacity:0;pointer-events:none}
+.window.dl{max-width:760px;padding:32px 36px 34px;gap:22px}
+.dl-head{display:flex;align-items:flex-end;justify-content:space-between;gap:24px}
+.dl-title{display:flex;flex-direction:column;gap:8px;min-width:0}
+.dl-title .label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.window.dl h2{font-size:44px}
+.dl-pct{min-height:44px;font-weight:600;font-size:44px;line-height:1;color:var(--aac-gold)}
+.dl-track{position:relative;height:14px;background:var(--aac-field);border-radius:var(--aac-radius-control);overflow:hidden}
+#progressBar{height:100%;width:0;background:var(--aac-gold);transition:width .3s}
+/* Size unknown (first start, files on demand): a moving segment instead of a percentage */
+.dl-track.indeterminate #progressBar{position:absolute;width:28%;transition:none;animation:dl-sweep 1.6s ease-in-out infinite}
+@keyframes dl-sweep{0%{left:-28%}100%{left:100%}}
+@media (prefers-reduced-motion:reduce){.dl-track.indeterminate #progressBar{animation:none;left:0;width:100%;opacity:.35}}
+.dl-figures{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.dl-figures>div{display:flex;flex-direction:column;gap:6px}
+.dl-figures .label{font-size:12px}
+.dl-figures .mono{font-size:18px}
+.dl-file{margin:0;font-size:13px;color:var(--aac-faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:1.3em}
+.dl-error{margin:0;font-size:14px;line-height:1.5;color:var(--aac-error-text)}
+.dl-foot{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.dl-foot p{margin:0;font-size:14px;line-height:1.5;color:var(--aac-muted);max-width:440px}
 
 /* Game running (design 07) */
 body.playing .topbar,body.playing #bg,body.playing .home,body.playing .menu{display:none!important}

@@ -15,8 +15,8 @@ const EXTRA={
  create_a_player_account:{en:'Create a player account',pl:'Załóż konto gracza'},
  noServer:{en:'No servers right now.',pl:'Brak serwerów.'},noFriends:{en:'No friends yet.',pl:'Nie masz jeszcze znajomych.'},
  online:{en:'Online',pl:'Online'},offline:{en:'Offline',pl:'Offline'},remove:{en:'Remove',pl:'Usuń'},
- loadingFiles:{en:'Downloading game files',pl:'Pobieranie plików gry'},startingEngine:{en:'Starting the game engine',pl:'Uruchamianie silnika gry'},
- ready:{en:'Game running',pl:'Gra działa'},stopped:{en:'Game stopped',pl:'Gra zatrzymana'},files:{en:'files',pl:'plików'},downloaded:{en:'downloaded',pl:'pobrano'},
+ firstStart:{en:'First start',pl:'Pierwszy start'},startingEngine:{en:'Starting the game engine',pl:'Uruchamianie silnika gry'},
+ ready:{en:'Game running',pl:'Gra działa'},stopped:{en:'Game stopped',pl:'Gra zatrzymana'},
  noIsolation:{en:'The server does not send COOP/COEP headers. Run serve-isolated.py.',pl:'Serwer nie wysyła nagłówków COOP/COEP. Uruchom serve-isolated.py.'},
  server:{en:'Server',pl:'Serwer'},ping:{en:'Ping',pl:'Ping'},kia:{en:'KIA',pl:'KIA'},test:{en:'Test',pl:'Test'},demo:{en:'Demo',pl:'Demo'},
  modeStandard:{en:'Standard',pl:'Standard'},modeCOOP:{en:'COOP',pl:'COOP'},
@@ -245,28 +245,54 @@ $('#playBack').onclick=closeAll;
 let worker=null,gameRunning=false,gameSize={width:1024,height:768},enterCount=0;
 $('#playGo').onclick=async()=>{const srv=servers.find(x=>x.id===selectedServer);if(!srv||srv.demo||srv.players>=srv.maxPlayers)return;
  if(srv.password&&!$('#srvPassword').value){$('#sdStatus').textContent=t('enterPassword');$('#sdStatus').className='detail-status bad';$('#srvPassword').focus();return;}const s={...DEFAULTS,...localSettings()};
- if(!crossOriginIsolated){$('#progress').classList.remove('hidden');$('#progressText').textContent=t('noIsolation');return;}
- running=true;$('#playGo').disabled=true;$('#progress').classList.remove('hidden');$('#progressText').textContent=t('loadingFiles');
- const expected=Number(localStorage.getItem('aaLoadBytes'))||0;let bytes=0;
+ if(!crossOriginIsolated){$('#sdStatus').textContent=t('noIsolation');$('#sdStatus').className='detail-status bad';return;}
+ running=true;$('#playGo').disabled=true;
  if(s.displayMode==='fullscreen')$('#game').requestFullscreen?.().catch(()=>{});
- const ini=await iniOverrides(s);
+ startDownload(srv);
+ const ini=await iniOverrides(s);if(!running)return;
  const sens=Number(/^MenuMouseSens=([0-9.]+)/m.exec(ini['User.ini']||'')?.[1]);if(sens>0)menuMouseSens=sens;
- const canvas=$('#screen');const offscreen=canvas.transferControlToOffscreen();
+ const offscreen=screen.transferControlToOffscreen();
  worker=new Worker(new URL('../gpu-init-worker.mjs',import.meta.url),{type:'module'});
  worker.onmessage=({data})=>{
   if(data.status==='LOG'){(window.aaLog||=[]).push(data.line);if(window.aaLog.length>2000)window.aaLog.shift();if(/^AAPreLoginPage\.Opened\(\)/.test(data.line))lanPlay();return;}
-  if(data.status==='FILES'){bytes=data.bytes;$('#progressDetail').textContent=data.files+' '+t('files')+', '+t('downloaded')+' '+(bytes/1048576).toFixed(1)+' MB';
-   $('#progressBar').style.width=(expected?Math.min(96,bytes/expected*100):Math.min(90,10+data.files))+'%';return;}
+  if(data.status==='FILES'){dl.bytes=data.bytes;dl.file=data.name;dl.samples.push([performance.now(),data.bytes]);if(!gameRunning)renderDownload();return;}
   if(data.status==='EXEC'){(window.aaExec||=[]).push(data);return;}
   if(data.status==='RUNNING'){$('#progressText').textContent=t('startingEngine');return;}
   if(data.status==='SIZE'){gameSize={width:data.width,height:data.height};$('#screen').style.aspectRatio=data.width+'/'+data.height;showGame();return;}
-  if(data.status==='LIVE'){if(!gameRunning)showGame();if(bytes)localStorage.setItem('aaLoadBytes',String(bytes));setGameStatus(data.ticksPerSecond);return;}
-  if(data.status==='LIVE_STOPPED'||data.status==='FAIL'){$('#gameStatus').classList.add('stopped');$('#gameStatus').textContent=t('stopped')+': '+String(data.error||'').slice(0,120);$('#progressText').textContent=t('stopped')+': '+String(data.error||'').slice(0,200);}
+  if(data.status==='LIVE'){if(!gameRunning)showGame();if(dl.bytes)localStorage.setItem('aaLoadBytes',String(dl.bytes));setGameStatus(data.ticksPerSecond);return;}
+  if(data.status==='LIVE_STOPPED'||data.status==='FAIL'){const msg=t('stopped')+': '+String(data.error||'');$('#gameStatus').classList.add('stopped');$('#gameStatus').textContent=msg.slice(0,120);
+   stopDownloadTimer();$('#progressText').textContent=t('stopped');$('#progressDetail').textContent=msg.slice(0,300);$('#progressDetail').classList.remove('hidden');}
  };
  // Development only: launcher.html?map=Urban_Assault?listen starts straight on a map instead of the original menu.
  const devMap=new URLSearchParams(location.search).get('map')||'';
  worker.postMessage({canvas:offscreen,live:true,map:devMap,ini,fpsLimit:s.fpsLimit==='auto'?0:Number(s.fpsLimit)},[offscreen]);
  presence('game');};
+
+// Download panel (design 06). Files are fetched the first time the engine opens them, so the total is unknown up front:
+// the bar is determinate only when the previous successful start recorded its size (localStorage aaLoadBytes).
+const dl={bytes:0,file:'',samples:[],expected:0,timer:0};
+const nf=(v,d=0)=>new Intl.NumberFormat(lang==='pl'?'pl-PL':'en-US',{minimumFractionDigits:d,maximumFractionDigits:d}).format(v);
+const mb=b=>{const m=b/1048576;return nf(m,m<100?1:0);};
+function startDownload(srv){Object.assign(dl,{bytes:0,file:'',samples:[[performance.now(),0]],expected:Number(localStorage.getItem('aaLoadBytes'))||0});
+ closeAll();$('#home').classList.add('hidden');$('#download').classList.remove('hidden');
+ $('#dlServer').textContent=srv.name+' · '+srv.map;$('#progressText').textContent=t('downloading_game_files');
+ $('#progressDetail').classList.add('hidden');$('#progressTrack').classList.toggle('indeterminate',!dl.expected);
+ stopDownloadTimer();dl.timer=setInterval(renderDownload,500);renderDownload();$('#dlCancel').focus();}
+function stopDownloadTimer(){clearInterval(dl.timer);dl.timer=0;}
+function renderDownload(){const now=performance.now();while(dl.samples.length>2&&now-dl.samples[1][0]>3000)dl.samples.shift();
+ const [t0,b0]=dl.samples[0],span=(now-t0)/1000,speed=span>0.4?(dl.bytes-b0)/span:0;
+ const track=$('#progressTrack');
+ if(dl.expected){const pct=Math.min(99,Math.floor(dl.bytes/dl.expected*100));$('#dlPct').textContent=pct+'%';$('#progressBar').style.width=pct+'%';track.setAttribute('aria-valuenow',String(pct));
+  $('#dlBytes').textContent=mb(dl.bytes)+' / '+mb(Math.max(dl.expected,dl.bytes))+' MB';
+  const left=Math.max(0,dl.expected-dl.bytes);$('#dlLeft').textContent=speed>1024&&left?t('about')+Math.max(1,Math.round(left/speed))+' s':'-';}
+ else{$('#dlPct').textContent='';track.removeAttribute('aria-valuenow');$('#dlBytes').textContent=mb(dl.bytes)+' MB';$('#dlLeft').textContent=t('firstStart');}
+ $('#dlSpeed').textContent=nf(speed/1048576,1)+' MB/s';
+ $('#dlFile').textContent=dl.file?String(dl.file).replace(/^(\.\.?\/)+/,'').replace(/^.*?\b(Maps|System|Textures|StaticMeshes|Sounds|Music|Animations|Karma|Help)\//i,'$1/'):'';}
+// Cancel: stop the worker and go back to the server browser. The canvas was handed to the worker, so it is replaced.
+$('#dlCancel').onclick=()=>{stopDownloadTimer();if(worker){worker.terminate();worker=null;}running=false;lanPlayed=false;enterCount=0;
+ if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
+ const fresh=screen.cloneNode(false);screen.replaceWith(fresh);bindScreen(fresh);
+ $('#download').classList.add('hidden');$('#home').classList.remove('hidden');presence('launcher');open('play');refreshServers();};
 // The player is already signed in by the launcher, so the original pre-login page continues through its own LAN PLAY
 // button. The menu cursor follows mouse deltas: push it into the top-left corner (it clamps there), then move it onto
 // the button (AAPreLoginPage LAN PLAY at 709,341 in the 1024x768 menu) and click in separate frames.
@@ -279,7 +305,7 @@ async function lanPlay(){if(lanPlayed||!worker)return;lanPlayed=true;const wait=
 // Game bar (design 07): "Game running · N fps", server · map, Fullscreen, Exit.
 function setGameStatus(fps){const st=$('#gameStatus');st.classList.remove('stopped');st.textContent=t('ready');
  if(fps){st.append(' · ');const f=document.createElement('span');f.className='fps';f.textContent=fps+' fps';st.appendChild(f);}}
-function showGame(){if(gameRunning)return;gameRunning=true;closeAll();document.body.classList.add('playing');$('#home').classList.add('hidden');$('#game').classList.remove('hidden');$('#screen').focus();
+function showGame(){if(gameRunning)return;gameRunning=true;closeAll();stopDownloadTimer();$('#download').classList.add('hidden');document.body.classList.add('playing');$('#home').classList.add('hidden');$('#game').classList.remove('hidden');$('#screen').focus();
  const srv=servers.find(x=>x.id===selectedServer);$('#gameServer').textContent=srv?srv.name+' · '+srv.map:'';setGameStatus(0);
  $('#gameHint').textContent=t('enterHint');}
 // Console commands for development and tests: aaConsole('GETALL Pawn Location') -> result arrives in window.aaExec.
@@ -287,21 +313,23 @@ window.aaConsole=command=>{if(worker)worker.postMessage({kind:'exec',command,id:
 $('#exitGame').onclick=()=>{location.reload();};
 $('#fullscreenBtn').onclick=()=>{document.fullscreenElement?document.exitFullscreen():$('#game').requestFullscreen?.();$('#screen').focus();};
 
-// Input to the original game window
-const screen=$('#screen');const send=m=>worker&&worker.postMessage(m);
-screen.addEventListener('keydown',ev=>{if(ev.metaKey)return;ev.preventDefault();send({kind:'key',code:ev.code,down:true,repeat:ev.repeat});
- if(ev.code==='Enter'&&!ev.repeat&&enterCount<2){enterCount++;if(enterCount>=2)$('#gameHint').innerHTML=t('mouseHint');else $('#gameHint').textContent=t('enterHint2');}});
-screen.addEventListener('keyup',ev=>{ev.preventDefault();send({kind:'key',code:ev.code,down:false});});
+// Input to the original game window. The canvas is replaced after a cancelled start, so listeners are bound per canvas.
+let screen=$('#screen');const send=m=>worker&&worker.postMessage(m);
 const toGame=ev=>{const r=screen.getBoundingClientRect();return {x:(ev.clientX-r.left)*gameSize.width/r.width,y:(ev.clientY-r.top)*gameSize.height/r.height};};
-screen.addEventListener('mousemove',ev=>{const p=toGame(ev);send({kind:'move',dx:ev.movementX,dy:ev.movementY,x:p.x,y:p.y});});
 // Click captures the mouse (pointer lock, raw input where the browser offers it); Esc releases it (browser rule).
 function captureMouse(){if(document.pointerLockElement===screen||!screen.requestPointerLock)return;
  try{const r=screen.requestPointerLock({unadjustedMovement:true});if(r?.catch)r.catch(()=>{try{screen.requestPointerLock()?.catch?.(()=>{});}catch{}});}catch{try{screen.requestPointerLock();}catch{}}}
 document.addEventListener('pointerlockchange',()=>{const locked=document.pointerLockElement===screen;if(locked&&enterCount>=2)$('#gameHint').textContent='';else if(!locked&&gameRunning&&enterCount>=2)$('#gameHint').innerHTML=t('mouseHint');});
-screen.addEventListener('mousedown',ev=>{screen.focus();ev.preventDefault();captureMouse();send({kind:'button',button:ev.button,down:true});});
-screen.addEventListener('mouseup',ev=>{ev.preventDefault();send({kind:'button',button:ev.button,down:false});});
-screen.addEventListener('contextmenu',ev=>ev.preventDefault());
-screen.addEventListener('wheel',ev=>{ev.preventDefault();send({kind:'wheel',delta:ev.deltaY<0?120:-120});},{passive:false});
+function bindScreen(c){screen=c;
+ c.addEventListener('keydown',ev=>{if(ev.metaKey)return;ev.preventDefault();send({kind:'key',code:ev.code,down:true,repeat:ev.repeat});
+  if(ev.code==='Enter'&&!ev.repeat&&enterCount<2){enterCount++;if(enterCount>=2)$('#gameHint').innerHTML=t('mouseHint');else $('#gameHint').textContent=t('enterHint2');}});
+ c.addEventListener('keyup',ev=>{ev.preventDefault();send({kind:'key',code:ev.code,down:false});});
+ c.addEventListener('mousemove',ev=>{const p=toGame(ev);send({kind:'move',dx:ev.movementX,dy:ev.movementY,x:p.x,y:p.y});});
+ c.addEventListener('mousedown',ev=>{c.focus();ev.preventDefault();captureMouse();send({kind:'button',button:ev.button,down:true});});
+ c.addEventListener('mouseup',ev=>{ev.preventDefault();send({kind:'button',button:ev.button,down:false});});
+ c.addEventListener('contextmenu',ev=>ev.preventDefault());
+ c.addEventListener('wheel',ev=>{ev.preventDefault();send({kind:'wheel',delta:ev.deltaY<0?120:-120});},{passive:false});}
+bindScreen(screen);
 
 // Presence: real online count from heartbeats.
 let where='launcher';function presence(w){if(w)where=w;if(me)api('presence',{where}).then(d=>{$('#onlineCount').textContent=d.online;}).catch(()=>{});}
