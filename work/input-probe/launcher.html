@@ -29,11 +29,24 @@
     </span>
   </nav>
 </header>
+<!-- Menu after sign-in: sections on the left, as in the original AA2 menu (owner's decision); content to the right -->
+<nav id="hubNav" class="hub-nav hidden" aria-label="Menu">
+  <a class="hub-logo" href="#" id="hubHome" aria-label="America's Army, home"><img src="launcher/assets/img/aa-logo.png" alt="America's Army"></a>
+  <div class="hub-items">
+    <button type="button" class="hub-item" data-hub="play" data-i18n="servers">Servers</button>
+    <button type="button" class="hub-item" data-hub="settings" data-i18n="settings">Settings</button>
+    <button type="button" class="hub-item" data-hub="ranking" data-i18n="ranking">Ranking</button>
+    <button type="button" class="hub-item" data-hub="supportModal" data-i18n="support">Support</button>
+    <button type="button" class="hub-item" data-hub="helpModal" data-i18n="help">Help</button>
+    <button type="button" class="hub-item" data-hub="discordModal">Discord</button>
+  </div>
+  <p class="hub-foot" data-i18n="fan_project_not_affiliated_with_the_u_s_army_ame">Fan project, not affiliated with the U.S. Army.</p>
+</nav>
 <div id="userMenu" class="menu hidden" role="menu" aria-label="Account">
   <div class="menu-head"><span class="avatar s44" id="menuAvatar"></span><div><div class="n" id="menuName"></div><div class="s" id="menuSince"></div></div></div>
   <button type="button" class="menu-item" role="menuitem" data-open="profile" data-i18n="profile">Profile</button>
   <button type="button" class="menu-item" role="menuitem" data-open="friends" data-i18n="friends">Friends</button>
-  <button type="button" class="menu-item" role="menuitem" data-open="settings" data-i18n="settings">Settings</button>
+  <button type="button" class="menu-item" role="menuitem" data-open="profileSettings" data-i18n="profileSettings">Profile settings</button>
   <button type="button" class="menu-item" role="menuitem" id="avatarPick" data-i18n="change_profile_picture">Change profile picture</button>
   <button type="button" class="menu-item danger" role="menuitem" id="logout" data-i18n="sign_out">Sign out</button>
 </div>
@@ -241,6 +254,26 @@
   <main id="clan" class="page hidden" aria-label="Clan profile"></main>
 </div>
 <!-- Friends (design modal-friends) -->
+<!-- Profile settings (account menu): picture, player name, country, password, linked sign-in -->
+<div class="overlay hidden" id="profileSettingsOverlay"><section id="profileSettings" class="window w560" role="dialog" aria-modal="true" aria-labelledby="psTitle">
+  <h2 id="psTitle" data-i18n="profileSettings">Profile settings</h2>
+  <div class="alert ok-alert hidden" id="psOk" role="status"><span class="d" id="psOkText"></span></div>
+  <div class="alert hidden" id="psAlert" role="alert"><span class="t" data-i18n="notSaved">Not saved</span><span class="d" id="psError"></span></div>
+  <div class="ps-row"><span class="avatar s120" id="psAvatar"></span>
+    <div class="ps-col"><span class="label" data-i18n="profilePicture">Profile picture</span>
+      <div class="actions"><button type="button" class="btn btn-outline" id="psAvatarPick" data-i18n="change_profile_picture">Change profile picture</button><button type="button" class="btn btn-outline" id="psAvatarRemove" data-i18n="removePicture">Remove</button></div></div></div>
+  <form id="psNameForm" class="field ps-inline" novalidate><label class="label" for="psName" data-i18n="player_name">Player name</label>
+    <div class="actions"><input class="input" id="psName" name="username" maxlength="19" spellcheck="false" autocomplete="nickname"><button type="submit" class="btn btn-outline" data-i18n="save">Save</button></div>
+    <span class="hint" data-i18n="nameChangeHint">Your previous names stay in your name history.</span></form>
+  <form id="psCountryForm" class="field ps-inline" novalidate><label class="label" for="psCountry" data-i18n="country">Country</label>
+    <div class="actions"><select class="input" id="psCountry" name="country"></select><button type="submit" class="btn btn-outline" data-i18n="save">Save</button></div></form>
+  <form id="psPasswordForm" class="field" novalidate><span class="label" id="psPasswordLabel" data-i18n="changePassword">Change password</span>
+    <input class="input" id="psCurrent" name="current" type="password" autocomplete="current-password" data-i18n-placeholder="currentPassword">
+    <div class="actions"><input class="input" id="psNew" name="password" type="password" minlength="8" autocomplete="new-password" data-i18n-placeholder="newPassword"><button type="submit" class="btn btn-outline" data-i18n="save">Save</button></div></form>
+  <div class="field"><span class="label" data-i18n="linkedAccounts">Sign-in</span><p class="hint" id="psLinked"></p></div>
+  <div class="actions"><button type="button" class="btn btn-ghost" data-close data-i18n="close">Close</button></div>
+</section></div>
+
 <div class="overlay hidden" id="friendsOverlay"><section id="friends" class="window w640 modal" role="dialog" aria-modal="true" aria-labelledby="friendsTitle">
   <div class="modal-head"><div><h2 id="friendsTitle" data-i18n="friends">Friends</h2><p class="sub" id="friendCount"></p></div><button type="button" class="btn btn-outline" data-close data-i18n="close">Close</button></div>
   <form id="friendForm" class="field" novalidate><label class="label" for="friendName" data-i18n="add_a_friend">Add a friend</label>

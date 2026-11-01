@@ -42,6 +42,19 @@ class Accounts:
   """Current name first, then earlier names with the dates they were used (README section 7)."""
   cur={'name':user['username'],'from':user.get('nameSince') or user['created'],'to':None,'current':True}
   return [cur]+[{**h,'current':False} for h in reversed(user.get('nameHistory',[]))]
+ def set_country(self,token,country):
+  """Profile settings: the player's country (ISO code, shown as a flag)."""
+  user=self.user(token)
+  if not isinstance(country,str) or not COUNTRY.match(country):raise AccountError(400,'Nieprawidłowy kraj')
+  with self.lock:user['country']=country;self._save()
+  return country
+ def change_password(self,token,current,new):
+  """Profile settings: change the password. Accounts made with Google/Discord have none yet and may set one."""
+  user=self.user(token)
+  if not isinstance(new,str) or len(new)<8:raise AccountError(400,'Hasło musi mieć co najmniej 8 znaków')
+  if user.get('hash') and not hmac.compare_digest(user['hash'],self._hash(str(current or ''),user['salt'])):raise AccountError(401,'Obecne hasło jest nieprawidłowe')
+  salt=secrets.token_hex(16)
+  with self.lock:user['salt']=salt;user['hash']=self._hash(new,salt);self._save()
  def rename(self,token,new_name):
   """Change the player name; the old one goes to nameHistory with its dates. Stats stay on the account id."""
   user=self.user(token);old=user['username']

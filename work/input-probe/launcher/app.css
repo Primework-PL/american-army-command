@@ -470,3 +470,38 @@ body.playing{background:#000}
 .intro{position:fixed;inset:0;z-index:100;background:#000;display:flex;align-items:center;justify-content:center;cursor:pointer}
 .intro video{width:100%;height:100%;object-fit:contain;background:#000}
 .intro-skip{position:absolute;right:28px;bottom:22px;margin:0;font-size:13px;color:rgba(233,236,239,.55)}
+
+/* Menu after sign-in (owner's decision): sections on the left as in the original AA2 menu, content to the right */
+:root{--hub-w:272px}
+.hub-nav{position:fixed;left:0;top:0;bottom:0;z-index:35;width:var(--hub-w);display:flex;flex-direction:column;gap:28px;padding:28px 20px 24px;background:var(--aac-glass);-webkit-backdrop-filter:var(--aac-blur);backdrop-filter:var(--aac-blur);box-shadow:inset -1px 0 0 var(--aac-edge-glass)}
+.hub-logo{align-self:center}.hub-logo img{display:block;width:120px;height:110px;object-fit:contain}
+.hub-items{display:flex;flex-direction:column;gap:6px}
+.hub-item{display:flex;align-items:center;height:52px;padding:0 18px;border:0;border-radius:var(--aac-radius-control);background:transparent;color:var(--aac-text-2);cursor:pointer;text-align:left;font-family:var(--aac-font-display);font-weight:700;font-size:19px;letter-spacing:.14em;text-transform:uppercase}
+.hub-item:hover{background:rgba(255,255,255,.06);color:var(--aac-text)}
+.hub-item[aria-current="page"]{background:rgba(217,164,65,.14);color:var(--aac-gold-text)}
+.hub-item:focus-visible{outline:2px solid var(--aac-gold);outline-offset:2px}
+.hub-foot{margin:auto 0 0;font-size:12px;line-height:1.5;color:var(--aac-faint)}
+body.hub .home{display:none}
+body.hub .topbar{left:var(--hub-w)}
+body.hub .topbar .logo,body.hub .topbar [data-open="ranking"],body.hub #support,body.hub #help,body.hub #discord{display:none}
+body.hub .topbar nav{margin-left:auto}
+body.hub .overlay,body.hub .page-view{left:var(--hub-w)}
+body.hub.playing .hub-nav{display:none}
+@media (max-width:900px){:root{--hub-w:200px}.hub-item{font-size:16px;padding:0 12px}.hub-logo img{width:80px;height:74px}}
+/* Profile settings */
+.ps-row{display:flex;align-items:center;gap:20px}
+.ps-col{display:flex;flex-direction:column;gap:10px}
+.ps-inline .actions .input{flex:1}
+#profileSettings .actions .btn-outline{flex:none}
+.ok-alert{background:rgba(163,191,107,.12)}.ok-alert .d{color:var(--aac-online)}
+/* Settings: the tab panels scroll inside the window so the footer (Restore defaults, Cancel, Save) stays below them */
+.window.settings .settings-body{flex:1 1 auto;overflow-y:auto;overscroll-behavior:contain;padding-right:6px}
+/* Narrower content next to the menu: the map column goes (the map is on the thumbnail and in the details) */
+body.hub .srow{grid-template-columns:88px 22px minmax(0,1fr) 92px 52px}
+body.hub .srow .smap,body.hub .srow-head>:nth-child(4){display:none}
+body.hub .server-detail{flex-basis:340px}
+/* Compact server browser next to the menu: one header row, filters in one row, Back / Join game always visible */
+body.hub #sbSearch{width:200px}body.hub #sbMap{width:170px}
+@media (max-width:1500px){body.hub .browser-head p{display:none}body.hub .figures{gap:16px}}
+.server-detail .detail-actions{position:sticky;bottom:-16px;margin-bottom:-16px;padding:12px 0 16px;background:linear-gradient(180deg,rgba(13,14,16,0) 0%,rgba(13,14,16,.92) 35%)}
+@media (max-width:1360px){body.hub .seg button{padding:0 10px}body.hub .filters{gap:8px}body.hub .browser .figure .label{font-size:11px}}

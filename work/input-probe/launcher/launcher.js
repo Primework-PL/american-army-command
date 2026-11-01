@@ -87,6 +87,10 @@ const EXTRA={
  oauth_failed:{en:'The service did not confirm the sign-in. Try again.',pl:'Serwis nie potwierdził logowania. Spróbuj ponownie.'},
  mouseHint:{en:'Click the screen to capture the mouse. <b>Esc</b> releases it.',pl:'Kliknij w ekran, aby przechwycić mysz. <b>Esc</b> ją zwalnia.'},
  introSkip:{en:'Enter, Esc or click to skip',pl:'Enter, Esc lub kliknięcie: pomiń'},
+ profileSettings:{en:'Profile settings',pl:'Ustawienia profilu'},profilePicture:{en:'Profile picture',pl:'Zdjęcie profilowe'},removePicture:{en:'Remove',pl:'Usuń'},
+ notSaved:{en:'Not saved',pl:'Nie zapisano'},saved:{en:'Saved.',pl:'Zapisano.'},nameChangeHint:{en:'4 to 19 characters. Your previous names stay in your name history.',pl:'Od 4 do 19 znaków. Poprzednie nazwy zostają w historii nazw.'},
+ changePassword:{en:'Change password',pl:'Zmień hasło'},setPassword:{en:'Set a password (optional)',pl:'Ustaw hasło (opcjonalnie)'},currentPassword:{en:'Current password',pl:'Obecne hasło'},newPassword:{en:'New password, at least 8 characters',pl:'Nowe hasło, co najmniej 8 znaków'},
+ passwordChanged:{en:'Password changed.',pl:'Hasło zmienione.'},linkedAccounts:{en:'Sign-in',pl:'Logowanie'},linkedWith:{en:'Player name and password{p}.',pl:'Nazwa gracza i hasło{p}.'},linkedOnly:{en:'Signed in with {p}. You can also set a password above.',pl:'Logujesz się przez {p}. Możesz też ustawić hasło powyżej.'},
  enterHint:{en:'Enter skips the intro',pl:'Enter pomija intro'},enterHint2:{en:'Enter goes to the menu',pl:'Enter przechodzi do menu'}};
 let lang=localStorage.getItem('aaLang')||'en',me=null,servers=[],selectedServer=null,online=0,friendsInGame=0;
 // Example servers and players from the design screens (owner's choice until the multiplayer servers run), tagged Demo.
@@ -211,15 +215,29 @@ $('#setupCancel').onclick=()=>{pendingInfo=null;closeAll();};
 
 // Modals: each window sits in an overlay with id <window>Overlay; the photo is dimmed while one is open.
 const overlays=()=>$$('.overlay');
-function open(id){if(PAGES[id])return go(id==='profile'?'#/player/'+encodeURIComponent(me.username):'#/'+id);
- overlays().forEach(m=>m.classList.add('hidden'));$('#userMenu').classList.add('hidden');const m=$('#'+id+'Overlay');if(!m)return;
+// After sign-in the launcher is a menu like the original AA2 one: sections on the left (Servers, Settings, Ranking,
+// Support, Help, Discord), the open section on the right. Small windows (friends, profile settings) open over it.
+const HUB_SECTIONS=['play','settings','ranking','supportModal','helpModal','discordModal'];let hubOn=false,hubSection=null;
+function setHub(on){hubOn=on;document.body.classList.toggle('hub',on);$('#hubNav').classList.toggle('hidden',!on);if(on)document.body.classList.add('dimmed');}
+function markHub(id){if(HUB_SECTIONS.includes(id))hubSection=id;$$('#hubNav [data-hub]').forEach(b=>{if(b.dataset.hub===hubSection)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});}
+const hideOverlays=()=>overlays().forEach(m=>m.classList.add('hidden'));
+function open(id){if(me&&(HUB_SECTIONS.includes(id)||hubOn)){setHub(true);markHub(id);}
+ if(PAGES[id])return go(id==='profile'?'#/player/'+encodeURIComponent(me.username):'#/'+id);
+ if(hubOn&&!$('#pageView').classList.contains('hidden')){$('#pageView').classList.add('hidden');document.body.classList.remove('paging');}
+ hideOverlays();$('#userMenu').classList.add('hidden');const m=$('#'+id+'Overlay');if(!m)return;
+ if(id==='profileSettings')loadProfileSettings();
  if(id==='settings')loadSettingsForm();if(id==='friends'){$('#friendError').classList.add('hidden');$('#friendForm').classList.remove('error');renderFriends();}if(id==='supportModal'||id==='discordModal')renderLinks();if(id==='auth')resetAuthError();
  m.classList.remove('hidden');document.body.classList.add('dimmed');(m.querySelector('input:not([type=checkbox]):not([type=file]),select,textarea')||m.querySelector('button'))?.focus();}
-function closeAll(){overlays().forEach(m=>m.classList.add('hidden'));document.body.classList.remove('dimmed');}
-document.addEventListener('click',e=>{const o=e.target.closest('[data-open]');if(o){e.preventDefault();if(['profile','friends','settings'].includes(o.dataset.open)&&!me){afterAuth=o.dataset.open;return open('auth');}open(o.dataset.open);return;}
- if(e.target.closest('[data-close]'))closeAll();if(e.target.classList.contains('overlay')&&!gameRunning)closeAll();
+// Closing a window inside the menu goes back to Servers; closing Servers (Back) leaves the menu for the start page.
+function closeAll(){const shown=overlays().find(o=>!o.classList.contains('hidden'));const id=shown?shown.id.replace(/Overlay$/,''):null;hideOverlays();
+ if(hubOn&&!gameRunning){if(id&&!HUB_SECTIONS.includes(id))return open(hubSection||'play');if(id&&id!=='play')return open('play');if(id==='play')leaveHub();return;}
+ document.body.classList.remove('dimmed');}
+function leaveHub(){setHub(false);hubSection=null;hideOverlays();$('#pageView').classList.add('hidden');document.body.classList.remove('paging','dimmed');if(location.hash.startsWith('#/'))history.replaceState(null,'',location.pathname+location.search);if(!running)$('#home').classList.remove('hidden');}
+document.addEventListener('click',e=>{const hb=e.target.closest('[data-hub]');if(hb){e.preventDefault();open(hb.dataset.hub);return;}if(e.target.closest('#hubHome')){e.preventDefault();leaveHub();return;}
+ const o=e.target.closest('[data-open]');if(o){e.preventDefault();if(['profile','friends','settings'].includes(o.dataset.open)&&!me){afterAuth=o.dataset.open;return open('auth');}open(o.dataset.open);return;}
+ if(e.target.closest('[data-close]'))closeAll();if(e.target.classList.contains('overlay')&&!gameRunning&&!(hubOn&&HUB_SECTIONS.includes(e.target.id.replace(/Overlay$/,''))))closeAll();
  if(!e.target.closest('#userMenu')&&!e.target.closest('#userButton'))$('#userMenu').classList.add('hidden');});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!gameRunning){closeAll();$('#userMenu').classList.add('hidden');}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!gameRunning){if(hubOn&&hubSection==='play'&&overlays().every(o=>o.classList.contains('hidden')||o.id==='playOverlay'))return;closeAll();$('#userMenu').classList.add('hidden');}});
 $('#userButton').onclick=()=>{const m=$('#userMenu');m.classList.toggle('hidden');$('#userButton').setAttribute('aria-expanded',String(!m.classList.contains('hidden')));};
 $$('#language [data-lang]').forEach(b=>b.onclick=()=>{lang=b.dataset.lang;localStorage.setItem('aaLang',lang);applyLanguage();if(me)api('settings',{language:lang}).catch(()=>{});});
 $('#homeServer').onclick=()=>$('#playOnline').click();
@@ -574,6 +592,21 @@ for(const type of ['pointerdown','keydown'])document.addEventListener(type,()=>{
 window.aaMusicState=()=>menuMusic?{src:menuMusic.currentSrc.split('/').pop(),paused:menuMusic.paused,time:+menuMusic.currentTime.toFixed(1),volume:menuMusic.volume}:null;
 document.addEventListener('visibilitychange',()=>{if(!menuMusic||!menuMusic.muteInBackground)return;if(document.hidden)menuMusic.pause();else menuMusic.play().catch(()=>{});});
 
+// Profile settings (account menu): picture, player name, country, password; game settings live in the menu on the left.
+function psMessage(ok,text){$('#psOk').classList.toggle('hidden',!ok);$('#psAlert').classList.toggle('hidden',ok);if(ok)$('#psOkText').textContent=text;else $('#psError').textContent=text;}
+function loadProfileSettings(){if(!me)return;$('#psOk').classList.add('hidden');$('#psAlert').classList.add('hidden');paintAvatar($('#psAvatar'),me);$('#psName').value=me.username;
+ fillCountries($('#psCountry'),me.country||'',false);$('#psCurrent').value='';$('#psNew').value='';$('#psCurrent').classList.toggle('hidden',!me.hasPassword);
+ $('#psPasswordLabel').textContent=t(me.hasPassword?'changePassword':'setPassword');const names=(me.linked||[]).map(p=>p==='google'?'Google':p==='discord'?'Discord':p);
+ $('#psLinked').textContent=me.hasPassword?t('linkedWith',{p:names.length?' + '+names.join(', '):''}):t('linkedOnly',{p:names.join(', ')||'-'});$('#psAvatarRemove').disabled=!me.avatar;}
+$('#psAvatarPick').onclick=()=>$('#avatarFile').click();
+$('#psAvatarRemove').onclick=async()=>{try{await api('avatar',{avatar:null});await refreshMe();loadProfileSettings();psMessage(true,t('saved'));}catch(err){psMessage(false,err.message);}};
+$('#psNameForm').onsubmit=async e=>{e.preventDefault();const name=$('#psName').value.trim();if(name===me.username)return;if(!NAME_RE.test(name))return psMessage(false,t('nameRule'));
+ try{await api('rename',{username:name});await refreshMe();loadProfileSettings();psMessage(true,t('saved'));}catch(err){psMessage(false,nameError(err));}};
+$('#psCountryForm').onsubmit=async e=>{e.preventDefault();const c=$('#psCountry').value;if(!c)return psMessage(false,t('countryRequired'));
+ try{await api('country',{country:c});await refreshMe();psMessage(true,t('saved'));}catch(err){psMessage(false,err.message);}};
+$('#psPasswordForm').onsubmit=async e=>{e.preventDefault();const n=$('#psNew').value;if(n.length<8)return psMessage(false,t('at_least_8_characters'));
+ try{await api('password',{current:$('#psCurrent').value,password:n});await refreshMe();loadProfileSettings();psMessage(true,t('passwordChanged'));}catch(err){psMessage(false,err.status===401?t('wrong_player_name_or_password_check_your_details'):err.message);}};
+
 // Console commands for development and tests: aaConsole('GETALL Pawn Location') -> result arrives in window.aaExec.
 window.aaConsole=command=>{if(worker)worker.postMessage({kind:'exec',command,id:Date.now()});};
 window.aaSockets=()=>{if(worker)worker.postMessage({kind:'sockets',id:Date.now()});};
@@ -622,7 +655,7 @@ const panel=(cls,title,...kids)=>{const s=el('section','panel '+(cls||''));if(ti
 function showPage(id){$('#home').classList.add('hidden');$('#download').classList.add('hidden');$('#pageView').classList.remove('hidden');document.body.classList.add('paging');
  for(const p of Object.keys(PAGES))$('#'+p).classList.toggle('hidden',p!==id);$('#pageView').scrollTop=0;}
 function hidePages(){$('#pageView').classList.add('hidden');document.body.classList.remove('paging');if(!running)$('#home').classList.remove('hidden');}
-function route(){closeAll();renderRoute();}
+function route(){hideOverlays();renderRoute();}
 async function renderRoute(){const h=decodeURIComponent(location.hash||'');let m;
  if((m=/^#\/player\/(.+)$/.exec(h)))return renderJacket(m[1]);
  if(h==='#/ranking')return renderRanking();

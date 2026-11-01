@@ -53,4 +53,12 @@ for bad in ({'masterVolume':2.5},{'gamma':'1'},{'brightness':True},{'invertMouse
  except AccountError as e:assert e.status==400
 assert b.update_settings(st,{'ini':{'User.ini':'[Engine.PlayerInput]\nMouseSensitivity=3.2\n','ArmyOps.ini':'  '}})['ini']=={'User.ini':'[Engine.PlayerInput]\nMouseSensitivity=3.2\n'}
 assert Accounts(os.path.join(d,'a.json')).user(st)['settings']['networkSpeed']=='high'
+# Profile settings: country and password
+pt2=b.login('=PL=Sarge^','haslo1234');assert b.set_country(pt2,'de')=='de' and b.user(pt2)['country']=='de'
+try:b.set_country(pt2,'xyz');raise SystemExit('bad country accepted')
+except AccountError as e:assert e.status==400
+try:b.change_password(pt2,'zle-haslo','nowehaslo1');raise SystemExit('wrong current password accepted')
+except AccountError as e:assert e.status==401
+b.change_password(pt2,'haslo1234','nowehaslo1');assert b.login('=PL=Sarge^','nowehaslo1')
+og=b.oauth_login('google','1234567890')[1];b.change_password(og,None,'googlehaslo1');assert b.login('NowyGracz','googlehaslo1')
 print('PASS accounts: names 4-19 with clan tags, country, Google/Discord first sign-in -> profile setup -> session; registration, duplicate names, password check, sessions, settings/ini validation, friends, presence count, one-use game tickets, persistence, last seen, settings tabs')

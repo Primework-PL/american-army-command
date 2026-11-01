@@ -71,7 +71,7 @@ class Handler(SimpleHTTPRequestHandler):
   try:
    if method=='GET' and path=='/api/oauth/providers':return self._json(200,OAUTH.enabled())
    if method=='GET' and path=='/api/oauth/pending':return self._json(200,ACCOUNTS.pending(self._cookie('aa_pending')))
-   if method=='GET' and path=='/api/me':u=ACCOUNTS.user(t);return self._json(200,{**ACCOUNTS.public(u),'email':u['email'],'settings':u['settings']})
+   if method=='GET' and path=='/api/me':u=ACCOUNTS.user(t);return self._json(200,{**ACCOUNTS.public(u),'email':u['email'],'hasPassword':bool(u.get('hash')),'linked':sorted(u.get('identities',{})),'settings':u['settings']})
    if method=='GET' and path=='/api/servers':return self._json(200,{'servers':ACCOUNTS.servers(),'online':ACCOUNTS.online()})
    if method=='GET' and path.startswith('/api/stats/'):return self._json(*STATS.handle(path,urllib.parse.urlsplit(self.path).query,t))
    if method=='GET' and path.startswith('/api/profile/'):return self._json(200,ACCOUNTS.profile(path.rsplit('/',1)[1]))
@@ -86,6 +86,8 @@ class Handler(SimpleHTTPRequestHandler):
    if path=='/api/logout':ACCOUNTS.logout(t);return self._json(200,{'ok':True},cookie='')
    if path=='/api/settings':return self._json(200,{'settings':ACCOUNTS.update_settings(t,b)})
    if path=='/api/rename':ACCOUNTS.rename(t,b.get('username'));return self._json(200,{'ok':True})
+   if path=='/api/country':return self._json(200,{'country':ACCOUNTS.set_country(t,b.get('country'))})
+   if path=='/api/password':ACCOUNTS.change_password(t,b.get('current'),b.get('password'));return self._json(200,{'ok':True})
    if path=='/api/avatar':ACCOUNTS.set_avatar(t,b.get('avatar'));return self._json(200,{'ok':True})
    if path=='/api/friends/add':ACCOUNTS.add_friend(t,b.get('username'));return self._json(200,{'ok':True})
    if path=='/api/friends/remove':ACCOUNTS.remove_friend(t,b.get('username'));return self._json(200,{'ok':True})
