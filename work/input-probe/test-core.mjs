@@ -38,7 +38,7 @@ export async function testEngine(read, clock={unixMs:()=>Date.now(),monotonicMs:
  // time the engine opens it (the original game reads only what the current menu or map needs).
  const rawFiles=await json('raw-files.json'),rawFileSet=new Set(rawFiles),lazyFiles={loaded:0,bytes:0};
  if(!options.readSync)for(const path of rawFiles)extraFiles.set(path,new Uint8Array(await read('raw-files/'+path)));
- const extraFilesGet=path=>{let data=extraFilesGet(path);if(data||!options.readSync||!rawFileSet.has(path))return data;
+ const extraFilesGet=path=>{let data=extraFiles.get(path);if(data||!options.readSync||!rawFileSet.has(path))return data;
   data=new Uint8Array(options.readSync('raw-files/'+path));extraFiles.set(path,data);lazyFiles.loaded++;lazyFiles.bytes+=data.length;options.onFileLoaded?.(path,data.length,lazyFiles);return data;};
  const defaultIni=new Uint8Array(await read('Default.ini'));const fileManifest=await json('files.json'),fileHandles=new Map(),fileEvents=[];const overlay=new Map();for(const [name,text] of Object.entries(options.iniOverrides||{})){if(!['ArmyOps.ini','User.ini'].includes(name)||typeof text!=='string')throw new Error('Unsupported ini override '+name);const bytes=new TextEncoder().encode(text.replace(/\r?\n/g,'\r\n'));overlay.set('System/'+name,bytes);fileManifest['System/'+name]=bytes.length;}let nextHandle=0x5000,writeIntent=null;
  const launch={...await json('launch/metadata.json'),image:await read('launch/core.bin')};
