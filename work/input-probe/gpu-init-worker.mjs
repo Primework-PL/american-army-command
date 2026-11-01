@@ -1,5 +1,5 @@
 import {probeGraphics} from './gpu-backend.mjs';import {createDeviceBackend} from './d3d-device.mjs';
-import {testEngine} from './test-core.mjs';import {virtualNetwork} from './virtual-network.mjs';
+import {testEngine} from './test-core.mjs';import {virtualNetwork,udpRelayLink} from './virtual-network.mjs';
 let started=false;
 const runId=crypto.randomUUID();
 async function report(result){
@@ -34,7 +34,9 @@ self.onmessage=async ({data})=>{
   const readSync=n=>{const x=new XMLHttpRequest();x.open('GET',new URL(n,import.meta.url),false);x.responseType='arraybuffer';x.send();if(x.status!==200)throw Error('Missing '+n);loadedFiles++;loadedBytes+=x.response.byteLength;self.postMessage({status:'FILES',files:loadedFiles,bytes:loadedBytes,name:n,lazy:true});return x.response;};
   let logCount=0;const onLog=line=>{logCount++;self.postMessage({status:'LOG',line,count:logCount});};
   // Live sessions get the virtual network: the guest's own host name resolves; americasarmy.com names stay unknown.
-  const network=data.live?virtualNetwork({log:onLog}):undefined;
+  // Game traffic (UDP) goes through the launcher's relay: the session gets its own virtual address for other players.
+  let datagrams=null;if(data.live){try{const u=new URL('/net',self.location.href);u.protocol=u.protocol==='https:'?'wss:':'ws:';datagrams=await udpRelayLink(u.href,{log:onLog});}catch(error){onLog('[net] relay not available: '+error.message);}}
+  const network=data.live?virtualNetwork({log:onLog,datagrams,...(datagrams?{guestAddress:datagrams.address}:{})}):undefined;
   const r=await testEngine(read,undefined,{network,graphicsBackend,readSync:data.preload?undefined:readSync,ticks:data.ticks,map:data.map,press:data.press,moveTicks:data.after,interactive:!!data.live,onLog,iniOverrides:data.ini||{}});
   if(r.interactive){self.postMessage({status:'LIVE',message:'Silnik działa na żywo; sterowanie z klawiatury i myszy.'});runLive(r.interactive,Number(data.fpsLimit)||0);return;}
   await report({status:r.status,verificationStatus:r.verificationStatus,scope:'Test inicjalizacji; brak potwierdzonego renderowania Bridge i sterowania grą',completedMapReturns:r.loadMapReturns,probe,renderer:r.rendererReport,mainLoop:r.mainLoop,deviceSummary:r.deviceSummary,regressionNotes:r.regressionNotes});

@@ -5,11 +5,13 @@ from pathlib import Path
 import argparse,json,os,re
 from accounts import Accounts,AccountError
 from oauth import OAuth,OAuthError
+from udp_relay import Relay
 import html,urllib.parse
 ROOT=Path(__file__).resolve().parent
 ACCOUNTS=Accounts(ROOT.parents[1]/'outputs'/'aa-accounts.json')
 COOKIE='aa_session'
 GAME_ROOT=os.path.realpath(os.environ['AAC_GAME_ROOT']) if os.environ.get('AAC_GAME_ROOT') else ''
+RELAY=Relay()
 OAUTH=OAuth(str(ROOT.parents[1]/'outputs'/'oauth.json'))
 # Cookies: the session stays SameSite=Strict; the OAuth state and the pending sign-up must survive the redirect back
 # from Google/Discord (a cross-site top-level GET), so they are SameSite=Lax, HttpOnly and short-lived.
@@ -87,7 +89,11 @@ class Handler(SimpleHTTPRequestHandler):
    raise AccountError(404,'Nieznany adres API')
   except AccountError as e:return self._json(e.status,{'error':str(e)})
   except (ValueError,TypeError) as e:return self._json(400,{'error':'Nieprawidłowe dane: '+str(e)})
+ def end_headers_plain(self):super().end_headers()
  def do_GET(self):
+  # Game traffic: the browser's UDP datagrams travel over this WebSocket (see udp_relay.py).
+  if self.path.split('?')[0]=='/net':self.close_connection=True;return RELAY.serve(self)
+  if self.path=='/api/net/status':return self._json(200,RELAY.status())
   if self.path.startswith('/api/'):return self._api('GET')
   # Account data never leaves through the static file handler.
   if 'aa-accounts' in self.path or 'oauth.json' in self.path:return self.send_error(404)
