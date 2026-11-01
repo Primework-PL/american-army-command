@@ -13,10 +13,12 @@ let liveSession=null;const pendingInput=[];
 function applyInput(m){if(!liveSession)return pendingInput.push(m);if(m.kind==='exec'){const r=liveSession.exec?liveSession.exec(String(m.command||'')):{ok:false,error:'exec unavailable'};self.postMessage({status:'EXEC',id:m.id,command:m.command,...r});return;}if(m.kind==='key')liveSession.key(m.code,m.down,m.repeat);else if(m.kind==='move')liveSession.mouseMove(m.dx,m.dy,m.x,m.y);else if(m.kind==='button')liveSession.mouseButton(m.button,m.down);else if(m.kind==='wheel')liveSession.wheel(m.delta);}
 function runLive(session,fpsLimit){
  const minFrameMs=fpsLimit>0?1000/fpsLimit:0;
- liveSession=session;pendingInput.splice(0).forEach(applyInput);let last=performance.now(),second=last,frames=0,failed=null;
+ liveSession=session;pendingInput.splice(0).forEach(applyInput);let heapReports=0;let last=performance.now(),second=last,frames=0,failed=null;
  const frame=()=>{const now=performance.now();const r=session.tick((now-last)/1000);last=now;frames++;
   if(!r.ok){failed=r.error;self.postMessage({status:'LIVE_STOPPED',error:r.error,state:session.state()});return;}
-  if(now-second>=1000){self.postMessage({status:'LIVE',ticksPerSecond:Math.round(frames*1000/(now-second)),state:session.state()});second=now;frames=0;}
+  if(now-second>=1000){self.postMessage({status:'LIVE',ticksPerSecond:Math.round(frames*1000/(now-second)),state:session.state()});second=now;frames=0;
+   // Every 10 s a heap line in the game log (realloc moves and copies, fragmentation) for performance checks.
+   if(session.heap&&++heapReports%10===0){const h=session.heap();self.postMessage({status:'LOG',line:`[heap] live ${h.liveAllocations} blocks ${(h.liveBytes/1048576).toFixed(1)} MB, free ranges ${h.freeRanges}, realloc moves ${h.reallocMoves}, copied ${(h.reallocCopiedBytes/1048576).toFixed(1)} MB, reused ${h.reusedAllocations}, realloc calls ${h.reallocCalls} (null ${h.reallocNullCalls}, free ${h.reallocFreeCalls})`});}}
   setTimeout(frame,Math.max(0,minFrameMs-(performance.now()-now)));};
  setTimeout(frame,0);
 }

@@ -71,6 +71,7 @@ export function combinerSource(stages,problems){
  return src;
 }
 export function createGeometryRenderer(gl,{framebuffer,width,height,events=[]}){
+ let errorChecks=0;
  const programs=new Map(),buffers=new Map(),textures=new Map();
  const s3tc=gl.getExtension('WEBGL_compressed_texture_s3tc');
  const compile=(type,src)=>{const shader=gl.createShader(type);gl.shaderSource(shader,src);gl.compileShader(shader);if(!gl.getShaderParameter(shader,gl.COMPILE_STATUS)){const log=gl.getShaderInfoLog(shader);gl.deleteShader(shader);throw new Error('Shader compile failed: '+log+'\n'+src);}return shader;};
@@ -204,7 +205,9 @@ ${combinerSource(stages,problems)}
    if(payload.baseVertex)bindAttributes(payload.baseVertex);
    gl.drawElements(gl[prim.mode],count,wide?gl.UNSIGNED_INT:gl.UNSIGNED_SHORT,payload.startIndex*(wide?4:2));
   }else gl.drawArrays(gl[prim.mode],payload.startVertex||0,count);
-  const error=gl.getError();if(error){record.glError=error;record.skipped=true;}else record.drawn=count;
+  // gl.getError() waits for the GPU in Chrome; it is checked on the first 256 draws and then every 256th draw.
+  // WebGL errors stay latched until read, so a failure is still reported (attributed to the checked draw).
+  const checkError=errorChecks++<256||(errorChecks&255)===0;const error=checkError?gl.getError():0;if(error){record.glError=error;record.skipped=true;}else record.drawn=count;
   events.push(record);return record;
  }
  function release(resource){const map=resource.kind==='texture'?textures:buffers;const entry=map.get(resource.pointer);if(!entry)return;if(resource.kind==='texture')gl.deleteTexture(entry.handle);else gl.deleteBuffer(entry.handle);map.delete(resource.pointer);}
