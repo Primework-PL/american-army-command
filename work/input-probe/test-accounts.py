@@ -39,4 +39,7 @@ kind,st2=b.oauth_login('google','1234567890');assert kind=='session' and b.user(
 assert b.oauth_login('discord','1234567890')[0]=='pending'
 try:b.login('NowyGracz','');raise SystemExit('password login on a Google account')
 except AccountError as e:assert e.status==401
-print('PASS accounts: names 4-19 with clan tags, country, Google/Discord first sign-in -> profile setup -> session; registration, duplicate names, password check, sessions, settings/ini validation, friends, presence count, one-use game tickets, persistence')
+# Friends list: last seen comes from presence and is kept on the account
+ta=b.register('Kowal','haslo1234');b.heartbeat(ta,'launcher');pk=b.profile('kowal');assert pk['online'] and not pk['inGame'] and pk['lastSeen']
+assert Accounts(os.path.join(d,'a.json')).profile('Kowal')['lastSeen']==pk['lastSeen']
+print('PASS accounts: names 4-19 with clan tags, country, Google/Discord first sign-in -> profile setup -> session; registration, duplicate names, password check, sessions, settings/ini validation, friends, presence count, one-use game tickets, persistence, last seen')

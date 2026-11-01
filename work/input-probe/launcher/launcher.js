@@ -1,19 +1,26 @@
 // America's Army Command launcher: account service, server list, settings with per-player ini files, and the game view.
 // Look and copy follow design/ (source of truth: design/README.md); UI text comes from strings.json (EN default, PL second).
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+// Owner placeholders from design/README.md section 8. Replace them here when the real values exist; a value that still
+// contains [BRACKETS] is shown as text and its button stays disabled.
+const PROJECT_LINKS={
+ supportGoal:'[AMOUNT]€',              // Support modal: this month's goal
+ supportUrl:'[SUPPORT_URL]',           // Support the project: donation page
+ discordInvite:'discord.gg/[INVITE]',  // Discord modal: invite shown and opened
+};
 const STRINGS=await (await fetch(new URL('strings.json',import.meta.url))).json();
 // Texts the launcher needs that are not on the design screens (messages and states).
 const EXTRA={
  ranking:{en:'Ranking',pl:'Ranking'},honor:{en:'Honor',pl:'Honor'},
  honorN:{en:'Honor {n}',pl:'Honor {n}'},memberSince:{en:'Member since {d}',pl:'Gracz od {d}'},
- helpBody:{en:'<p>Click <b>Play online</b>, sign in or create an account, pick a server and join.</p><p>In game: Enter skips the intro, a second Enter skips the soldiers screen. Click the game to capture the mouse, Esc releases it.</p>',
-  pl:'<p>Kliknij <b>Graj online</b>, zaloguj się albo załóż konto, wybierz serwer i dołącz.</p><p>W grze: Enter pomija intro, drugi Enter pomija ekran z żołnierzami. Kliknij w grę, aby przechwycić mysz, Esc ją zwalnia.</p>'},
- supportBody:{en:'Project support is not set up yet. The link will appear here.',pl:'Wsparcie projektu nie jest jeszcze uruchomione. Link pojawi się tutaj.'},
- discordBody:{en:'The community Discord server is not connected yet. The link will appear here.',pl:'Serwer Discord społeczności nie jest jeszcze podłączony. Link pojawi się tutaj.'},
+ friendsOnline:{en:'{n} of {total} online',pl:'{n} z {total} online'},onlineInGame:{en:'Online · in game',pl:'Online · w grze'},
+ onlineLauncher:{en:'Online · in the launcher',pl:'Online · w launcherze'},lastSeen:{en:'Offline · last seen {t}',pl:'Offline · ostatnio {t}'},
+ noSuchPlayer:{en:'There is no player with this name.',pl:'Nie ma gracza o tej nazwie.'},cantAddSelf:{en:'You cannot add yourself.',pl:'Nie możesz dodać siebie.'},
+ alreadyFriend:{en:'Already on your friends list.',pl:'Ten gracz jest już na liście znajomych.'},notSetUp:{en:'Not set up yet',pl:'Jeszcze nieustawione'},
  registerFailed:{en:'Registration failed',pl:'Nie udało się założyć konta'},
  create_account_and_play:{en:'Create account and play',pl:'Załóż konto i graj'},
  create_a_player_account:{en:'Create a player account',pl:'Załóż konto gracza'},
- noServer:{en:'No servers right now.',pl:'Brak serwerów.'},noFriends:{en:'No friends yet.',pl:'Nie masz jeszcze znajomych.'},
+ noServer:{en:'No servers right now.',pl:'Brak serwerów.'},noFriends:{en:'No friends yet. Add a player by name to see when they are online.',pl:'Nie masz jeszcze znajomych. Dodaj gracza po nazwie, aby widzieć, kiedy jest online.'},
  online:{en:'Online',pl:'Online'},offline:{en:'Offline',pl:'Offline'},remove:{en:'Remove',pl:'Usuń'},
  firstStart:{en:'First start',pl:'Pierwszy start'},startingEngine:{en:'Starting the game engine',pl:'Uruchamianie silnika gry'},
  ready:{en:'Game running',pl:'Gra działa'},stopped:{en:'Game stopped',pl:'Gra zatrzymana'},
@@ -159,7 +166,7 @@ $('#setupCancel').onclick=()=>{pendingInfo=null;closeAll();};
 // Modals: each window sits in an overlay with id <window>Overlay; the photo is dimmed while one is open.
 const overlays=()=>$$('.overlay');
 function open(id){overlays().forEach(m=>m.classList.add('hidden'));$('#userMenu').classList.add('hidden');const m=$('#'+id+'Overlay');if(!m)return;
- if(id==='settings')loadSettingsForm();if(id==='profile')renderProfile();if(id==='friends')renderFriends();if(id==='auth')resetAuthError();
+ if(id==='settings')loadSettingsForm();if(id==='profile')renderProfile();if(id==='friends'){$('#friendError').classList.add('hidden');$('#friendForm').classList.remove('error');renderFriends();}if(id==='supportModal'||id==='discordModal')renderLinks();if(id==='auth')resetAuthError();
  m.classList.remove('hidden');document.body.classList.add('dimmed');(m.querySelector('input:not([type=checkbox]):not([type=file]),select,textarea')||m.querySelector('button'))?.focus();}
 function closeAll(){overlays().forEach(m=>m.classList.add('hidden'));document.body.classList.remove('dimmed');}
 document.addEventListener('click',e=>{const o=e.target.closest('[data-open]');if(o){e.preventDefault();if(['profile','friends','settings'].includes(o.dataset.open)&&!me){afterAuth=o.dataset.open;return open('auth');}open(o.dataset.open);return;}
@@ -200,11 +207,29 @@ $('#avatarFile').onchange=async e=>{const file=e.target.files[0];e.target.value=
 function renderProfile(){if(!me)return;paintAvatar($('#profileAvatar'),me);$('#profileName').textContent=me.username;
  $('#profileSince').textContent=t('memberSince',{d:monthYear(me.created)});
  $('#statRounds').textContent=me.stats.rounds;$('#statHonor').textContent=me.stats.honor;$('#statKills').textContent=me.stats.kills;$('#statLast').textContent=me.stats.lastPlayed?new Date(me.stats.lastPlayed*1000).toLocaleDateString(lang):'–';}
-async function renderFriends(){const list=$('#friendList');list.innerHTML='';if(!me)return;if(!me.friends.length){const li=document.createElement('li');li.textContent=t('noFriends');list.appendChild(li);return;}
- for(const name of me.friends){const li=document.createElement('li');const label=document.createElement('span');label.textContent=name;li.appendChild(label);
-  api('profile/'+encodeURIComponent(name)).then(p=>{label.textContent=name+' · '+t(p.online?'online':'offline');}).catch(()=>{});
-  const rm=document.createElement('button');rm.textContent=t('remove');rm.onclick=async()=>{await api('friends/remove',{username:name});await refreshMe();renderFriends();};li.appendChild(rm);list.appendChild(li);}}
-$('#friendForm').onsubmit=async e=>{e.preventDefault();$('#friendError').textContent='';try{await api('friends/add',{username:e.target.username.value.trim()});e.target.reset();await refreshMe();renderFriends();}catch(err){$('#friendError').textContent=err.message;}};
+const isPlaceholder=v=>/\[[A-Z_]+\]/.test(v);
+function renderLinks(){$('#supportGoal').textContent=PROJECT_LINKS.supportGoal;$('#discordInvite').textContent=PROJECT_LINKS.discordInvite;
+ for(const [id,url] of [['#supportLink',PROJECT_LINKS.supportUrl],['#discordLink',PROJECT_LINKS.discordInvite]]){const a=$(id),off=isPlaceholder(url);
+  if(off){a.removeAttribute('href');a.setAttribute('aria-disabled','true');a.title=t('notSetUp');}else{a.href=/^https?:/.test(url)?url:'https://'+url;a.removeAttribute('aria-disabled');a.title='';}}}
+// Friends (design modal-friends): state from /api/profile/<name> (online, inGame, lastSeen); Join opens the server browser.
+const ago=ts=>{const s=Math.max(0,Date.now()/1000-ts),rtf=new Intl.RelativeTimeFormat(lang,{numeric:'auto',style:'short'});
+ return s<3600?rtf.format(-Math.max(1,Math.round(s/60)),'minute'):s<86400?rtf.format(-Math.round(s/3600),'hour'):rtf.format(-Math.round(s/86400),'day');};
+async function renderFriends(){const list=$('#friendList');if(!me)return;
+ if(!me.friends.length){list.replaceChildren(el('p','empty-state',t('noFriends')));$('#friendCount').textContent='';return;}
+ const ps=await Promise.all(me.friends.map(n=>api('profile/'+encodeURIComponent(n)).catch(()=>({username:n}))));
+ $('#friendCount').textContent=t('friendsOnline',{n:ps.filter(p=>p.online).length,total:ps.length});
+ // Online first (in game, then launcher), then by name.
+ ps.sort((a,b)=>(+!!b.inGame-+!!a.inGame)||(+!!b.online-+!!a.online)||a.username.localeCompare(b.username));
+ list.replaceChildren(...ps.map(p=>{const row=el('div','friend'+(p.inGame?' game':p.online?' on':''));const av=el('span','avatar');av.setAttribute('aria-hidden','true');paintAvatar(av,p);
+  const who=el('div','who');who.append(el('span','n',p.username),el('span','s',p.inGame?t('onlineInGame'):p.online?t('onlineLauncher'):p.lastSeen?t('lastSeen',{t:ago(p.lastSeen)}):t('offline')));
+  row.append(av,who);
+  if(p.inGame){const j=el('button','btn btn-row',t('join'));j.type='button';j.onclick=()=>{open('play');refreshServers();};row.appendChild(j);}
+  const rm=el('button','btn btn-outline',t('remove'));rm.type='button';rm.setAttribute('aria-label',t('remove_x_from_friends').replace('{{f.name}}',p.username));
+  rm.onclick=async()=>{rm.disabled=true;await api('friends/remove',{username:p.username}).catch(()=>{});await refreshMe();renderFriends();};row.appendChild(rm);return row;}));}
+$('#friendForm').onsubmit=async e=>{e.preventDefault();const f=e.target,err=$('#friendError'),name=f.username.value.trim();err.classList.add('hidden');f.classList.remove('error');if(!name)return f.username.focus();
+ const fail=m=>{err.textContent=m;err.classList.remove('hidden');f.classList.add('error');};
+ if(me.friends.some(x=>x.toLowerCase()===name.toLowerCase()))return fail(t('alreadyFriend'));
+ try{await api('friends/add',{username:name});f.reset();await refreshMe();renderFriends();}catch(x){fail(x.status===404?t('noSuchPlayer'):x.status===400?t('cantAddSelf'):x.message);}};
 
 // Settings
 const DEFAULTS={resolution:'1024x768',displayMode:'window',fpsLimit:'auto',textureQuality:'high'};

@@ -203,15 +203,37 @@
   <div class="between"><div style="display:flex;gap:16px;align-items:center"><span class="avatar s120" id="profileAvatar"></span><div><h2 id="profileName"></h2><p class="hint" id="profileSince"></p></div></div><button type="button" class="btn btn-ghost btn-small" data-close data-i18n="close">Close</button></div>
   <div class="between"><span class="label" data-i18n="rounds_played">Rounds</span><b class="mono" id="statRounds">0</b><span class="label" data-i18n="honor">Honor</span><b class="mono" id="statHonor">0</b><span class="label" data-i18n="kills">Kills</span><b class="mono" id="statKills">0</b><span class="label">Last</span><b class="mono" id="statLast">-</b></div>
 </section></div>
-<div class="overlay hidden" id="friendsOverlay"><section id="friends" class="window w560" role="dialog" aria-modal="true" aria-labelledby="friendsTitle">
-  <h2 id="friendsTitle" data-i18n="friends">Friends</h2>
-  <form id="friendForm" class="actions"><input class="input" name="username" required><button class="btn btn-primary" data-i18n="add_friend">Add friend</button></form>
-  <p class="hint" id="friendError" role="alert"></p><ul id="friendList"></ul>
-  <div class="actions"><button type="button" class="btn btn-ghost" data-close data-i18n="close">Close</button></div>
+<!-- Friends (design modal-friends) -->
+<div class="overlay hidden" id="friendsOverlay"><section id="friends" class="window w640 modal" role="dialog" aria-modal="true" aria-labelledby="friendsTitle">
+  <div class="modal-head"><div><h2 id="friendsTitle" data-i18n="friends">Friends</h2><p class="sub" id="friendCount"></p></div><button type="button" class="btn btn-outline" data-close data-i18n="close">Close</button></div>
+  <form id="friendForm" class="field" novalidate><label class="label" for="friendName" data-i18n="add_a_friend">Add a friend</label>
+    <div class="friend-add"><input class="input" id="friendName" name="username" required autocomplete="off" spellcheck="false" data-i18n-placeholder="player_name" placeholder="Player name">
+    <button class="btn btn-secondary btn-add" data-i18n="add">Add</button></div>
+    <p class="field-error hidden" id="friendError" role="alert"></p></form>
+  <div id="friendList" class="friend-list"></div>
 </section></div>
-<div class="overlay hidden" id="helpModalOverlay"><section id="helpModal" class="window w560" role="dialog" aria-modal="true"><h2 data-i18n="help">Help</h2><div class="note" data-i18n-html="helpBody"></div><div class="actions"><button type="button" class="btn btn-ghost" data-close data-i18n="close">Close</button></div></section></div>
-<div class="overlay hidden" id="supportModalOverlay"><section id="supportModal" class="window w560" role="dialog" aria-modal="true"><h2 data-i18n="support_the_project">Support the project</h2><div class="note" data-i18n="supportBody"></div><div class="actions"><button type="button" class="btn btn-ghost" data-close data-i18n="close">Close</button></div></section></div>
-<div class="overlay hidden" id="discordModalOverlay"><section id="discordModal" class="window w560" role="dialog" aria-modal="true"><h2>Discord</h2><div class="note" data-i18n="discordBody"></div><div class="actions"><button type="button" class="btn btn-ghost" data-close data-i18n="close">Close</button></div></section></div>
+<!-- Help, Support, Discord (design modal-help-support-discord) -->
+<div class="overlay hidden" id="helpModalOverlay"><section id="helpModal" class="window w440 modal" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+  <div class="modal-head"><h2 id="helpTitle" data-i18n="help">Help</h2><button type="button" class="btn btn-outline" data-close data-i18n="close">Close</button></div>
+  <div class="faq">
+    <div class="tile"><span class="q" data-i18n="the_game_won_t_start">The game won't start</span><span class="a" data-i18n="you_need_a_browser_with_webgl2_for_example_an_up"></span></div>
+    <div class="tile"><span class="q" data-i18n="the_game_runs_slowly">The game runs slowly</span><span class="a" data-i18n="lower_resolution_and_texture_quality_in_settings"></span></div>
+    <div class="tile"><span class="q" data-i18n="i_forgot_my_password">I forgot my password</span><span class="a" data-i18n="if_you_added_an_email_when_registering_we_ll_sen"></span></div>
+  </div>
+  <button type="button" class="btn btn-secondary" data-open="discordModal" data-i18n="report_a_problem">Report a problem</button>
+</section></div>
+<div class="overlay hidden" id="supportModalOverlay"><section id="supportModal" class="window w440 modal" role="dialog" aria-modal="true" aria-labelledby="supportTitle">
+  <div class="modal-head"><h2 id="supportTitle" data-i18n="support">Support</h2><button type="button" class="btn btn-outline" data-close data-i18n="close">Close</button></div>
+  <p class="body" data-i18n="servers_bandwidth_and_further_work_on_the_port_a"></p>
+  <div class="tile"><span class="label" data-i18n="this_month_s_goal">This month's goal</span><span class="mono big" id="supportGoal"></span><span class="hint" data-i18n="server_and_game_file_hosting_costs"></span></div>
+  <a class="btn btn-primary" id="supportLink" target="_blank" rel="noopener" data-i18n="support_the_project">Support the project</a>
+</section></div>
+<div class="overlay hidden" id="discordModalOverlay"><section id="discordModal" class="window w440 modal" role="dialog" aria-modal="true" aria-labelledby="discordTitle">
+  <div class="modal-head"><h2 id="discordTitle">Discord</h2><button type="button" class="btn btn-outline" data-close data-i18n="close">Close</button></div>
+  <p class="body" data-i18n="set_up_matches_report_bugs_and_follow_progress_o"></p>
+  <div class="tile"><span class="label" data-i18n="invite">Invite</span><span class="mono invite" id="discordInvite"></span></div>
+  <a class="btn btn-primary btn-discord-big" id="discordLink" target="_blank" rel="noopener" data-i18n="open_discord">Open Discord</a>
+</section></div>
 <div class="overlay hidden" id="rankingOverlay"><section id="ranking" class="window w720" role="dialog" aria-modal="true"><h2 data-i18n="ranking">Ranking</h2><div class="note">-</div><div class="actions"><button type="button" class="btn btn-ghost" data-close data-i18n="close">Close</button></div></section></div>
 
 <!-- Game running (design 07): thin top bar, the original game below -->

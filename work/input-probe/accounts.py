@@ -99,7 +99,7 @@ class Accounts:
   if not s or s['expires']<time.time():raise AccountError(401,'Nie zalogowano')
   return self.data['users'][s['user']]
  def public(self,user):
-  return {'username':user['username'],'created':user['created'],'avatar':user['avatar'],'friends':user['friends'],'stats':user['stats'],'country':user.get('country'),'online':self.is_online(user['username']),'inGame':self.is_online(user['username'],'game')}
+  return {'username':user['username'],'created':user['created'],'avatar':user['avatar'],'friends':user['friends'],'stats':user['stats'],'country':user.get('country'),'online':self.is_online(user['username']),'inGame':self.is_online(user['username'],'game'),'lastSeen':self.last_seen(user)}
  def update_settings(self,token,settings):
   user=self.user(token)
   if not isinstance(settings,dict):raise AccountError(400,'Nieprawidłowe ustawienia')
@@ -137,7 +137,12 @@ class Accounts:
   if not user:raise AccountError(404,'Nie ma gracza o tej nazwie')
   return self.public(user)
  def heartbeat(self,token,where):
-  user=self.user(token);self.presence[user['username']]={'at':time.time(),'where':where if where in ('launcher','game') else 'launcher'}
+  user=self.user(token);now=time.time();self.presence[user['username']]={'at':now,'where':where if where in ('launcher','game') else 'launcher'}
+  # Last seen for the friends list survives a restart; written at most every 10 minutes per player.
+  if now-(user.get('lastSeen') or 0)>600:
+   with self.lock:user['lastSeen']=int(now);self._save()
+ def last_seen(self,user):
+  p=self.presence.get(user['username']);at=max(p['at'] if p else 0,user.get('lastSeen') or 0);return int(at) or None
  def is_online(self,username,where=None):
   p=self.presence.get(username);return bool(p and time.time()-p['at']<PRESENCE_SECONDS and (where is None or p['where']==where))
  def online(self,where=None):
