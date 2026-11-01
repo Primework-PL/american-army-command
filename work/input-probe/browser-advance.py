@@ -30,7 +30,13 @@ for i in range(iters):
  if unit in ('paths','engine-extra'):
   p=root/unit/'build.py';text=p.read_text()
   if hex(addr)+',' in text:print('already seeded',hex(addr),unit,flush=True);break
-  p.write_text(text.replace('pending=[','pending=['+hex(addr)+',',1));builder=p
+  extra=[a for a in siblings(unit,addr) if hex(a)+',' not in text]
+  p.write_text(text.replace('pending=[','pending=['+','.join(hex(a) for a in [addr]+extra)+',',1));print('seed',unit,hex(addr),'vtable siblings',len(extra),flush=True)
+  try:subprocess.run([str(codex/'work/aa-tools/bin/python'),str(p)],cwd=codex,check=True,capture_output=True);builder=None
+  except subprocess.CalledProcessError:
+   if not extra:raise
+   print('sibling seeding failed; retrying with the boundary address only',flush=True)
+   p.write_text(text.replace('pending=[','pending=['+hex(addr)+',',1));builder=p
  else:
   p=root/unit/'seeds.json';seeds=json.loads(p.read_text()) if p.exists() else []
   if addr in seeds:print('already seeded',hex(addr),unit,flush=True);break
