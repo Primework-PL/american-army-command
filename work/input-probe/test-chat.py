@@ -13,4 +13,5 @@ try:c.post(u,'sixth',now=106);raise SystemExit('rate limit (5/10s) not applied')
 except ChatError as e:assert e.status==429
 assert [x['text'] for x in c.since(3)]==['m2','m3']
 c2=Chat(p);assert c2.since(0)[-1]['text']=='m3' and c2.post(v,'hi',now=300)['id']==6
+w={'username':'Donor','vip':True};assert c2.post(w,'vip here',now=400)['vip'] is True and 'vip' not in c2.post(v,'plain',now=500)
 print('PASS chat: account name as sender, cleaning and length, rate limits, since(), persistence')

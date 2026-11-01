@@ -7,6 +7,7 @@ from accounts import Accounts,AccountError
 from oauth import OAuth,OAuthError
 from udp_relay import Relay
 from chat import Chat,ChatError
+from reports import Reports,ReportError
 from stats_api import Stats
 import html,urllib.parse
 ROOT=Path(__file__).resolve().parent
@@ -15,6 +16,7 @@ COOKIE='aa_session'
 GAME_ROOT=os.path.realpath(os.environ['AAC_GAME_ROOT']) if os.environ.get('AAC_GAME_ROOT') else ''
 RELAY=Relay()
 CHAT=Chat(str(ROOT.parents[1]/'outputs'/'aa-chat.json'))
+REPORTS=Reports(str(ROOT.parents[1]/'outputs'/'aa-reports.json'))
 STATS=Stats(ROOT.parents[1]/'outputs'/'aa-stats.json',ACCOUNTS)
 OAUTH=OAuth(str(ROOT.parents[1]/'outputs'/'oauth.json'))
 # Cookies: the session stays SameSite=Strict; the OAuth state and the pending sign-up must survive the redirect back
@@ -92,8 +94,12 @@ class Handler(SimpleHTTPRequestHandler):
    if path=='/api/settings':return self._json(200,{'settings':ACCOUNTS.update_settings(t,b)})
    if path=='/api/rename':ACCOUNTS.rename(t,b.get('username'));return self._json(200,{'ok':True})
    if path=='/api/chat':
-    try:return self._json(200,CHAT.post(ACCOUNTS.user(t),b.get('text')))
+    try:u=ACCOUNTS.user(t);return self._json(200,CHAT.post({**u,'vip':ACCOUNTS.is_vip(u)},b.get('text')))
     except ChatError as e:return self._json(e.status,{'error':str(e)})
+   if path=='/api/report':
+    u=ACCOUNTS.user(t);target=ACCOUNTS.data['users'].get(ACCOUNTS._key(str(b.get('player',''))))
+    try:return self._json(200,REPORTS.submit(u,target,b.get('category'),b.get('kind'),b.get('details','')))
+    except ReportError as e:return self._json(e.status,{'error':str(e)})
    if path=='/api/country':return self._json(200,{'country':ACCOUNTS.set_country(t,b.get('country'))})
    if path=='/api/password':ACCOUNTS.change_password(t,b.get('current'),b.get('password'));return self._json(200,{'ok':True})
    if path=='/api/avatar':ACCOUNTS.set_avatar(t,b.get('avatar'));return self._json(200,{'ok':True})

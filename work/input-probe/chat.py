@@ -26,7 +26,9 @@ class Chat:
    recent=[t for t in self.sent.get(key,[]) if now-t<10]
    if recent and now-recent[-1]<1 or len(recent)>=5:raise ChatError(429,'Too many messages, wait a moment')
    recent.append(now);self.sent[key]=recent
-   m={'id':self.next,'at':int(now),'name':user['username'],'country':user.get('country'),'text':text};self.next+=1
+   m={'id':self.next,'at':int(now),'name':user['username'],'country':user.get('country'),'text':text}
+   if user.get('vip'):m['vip']=True
+   self.next+=1
    self.messages.append(m);self.messages=self.messages[-KEEP:];self._save()
   return m
  def since(self,last_id,limit=100):

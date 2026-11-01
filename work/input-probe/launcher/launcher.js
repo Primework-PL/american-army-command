@@ -4,13 +4,34 @@ const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 // Owner placeholders from design/README.md section 8. Replace them here when the real values exist; a value that still
 // contains [BRACKETS] is shown as text and its button stays disabled.
 const PROJECT_LINKS={
- supportGoal:'[AMOUNT]€',              // Support modal: this month's goal
- supportUrl:'[SUPPORT_URL]',           // Support the project: donation page
+ supportGoal:'[AMOUNT]€',              // Donate panel: this month's goal
+ vipPrice:'[AMOUNT]€',                 // Donate panel: monthly VIP donation
+ supportUrl:'[SUPPORT_URL]',           // Donate button: donation page (PayPal, Patronite, Ko-fi...)
  discordInvite:'discord.gg/[INVITE]',  // Discord modal: invite shown and opened
 };
 const STRINGS=await (await fetch(new URL('strings.json',import.meta.url))).json();
 // Texts the launcher needs that are not on the design screens (messages and states).
 const EXTRA={
+ donate:{en:'Donate',pl:'Wesprzyj'},perMonth:{en:'per month',pl:'miesięcznie'},
+ donateIntro:{en:'The servers and the work on the game are paid for by players. Donate monthly and become a VIP: a thank-you you can see, never an advantage in the game.',pl:'Serwery i prace nad grą opłacają gracze. Wspieraj co miesiąc i zostań VIP-em: to widoczne podziękowanie, nigdy przewaga w grze.'},
+ perkBadge:{en:'VIP badge next to your name in the chat, the online list and your Personnel Jacket',pl:'Odznaka VIP obok nicku w czacie, na liście online i w Personnel Jacket'},
+ perkChat:{en:'Highlighted messages in the chat',pl:'Podświetlone wiadomości w czacie'},
+ perkDiscord:{en:'VIP role and a private VIP channel on our Discord',pl:'Ranga VIP i prywatny kanał VIP na naszym Discordzie'},
+ perkEarly:{en:'Early access to new maps and test servers',pl:'Wcześniejszy dostęp do nowych map i serwerów testowych'},
+ vipFair:{en:'No in-game advantage: same weapons, same rules, fair play for everyone.',pl:'Bez przewagi w grze: te same bronie, te same zasady, uczciwa gra dla wszystkich.'},
+ vipHow:{en:'After donating, send your player name to an admin on Discord. VIP is switched on within 24 hours.',pl:'Po wpłacie wyślij nazwę gracza adminowi na Discordzie. VIP zostanie włączony w ciągu 24 godzin.'},
+ vipActive:{en:'You are a VIP until {d}. Thank you for keeping the servers running!',pl:'Jesteś VIP-em do {d}. Dzięki, że utrzymujesz serwery!'},
+ reportPlayer:{en:'Report player',pl:'Zgłoś gracza'},reporting:{en:'Reporting',pl:'Zgłaszasz'},reportReason:{en:'Reason',pl:'Powód'},
+ rCheating:{en:'Cheating',pl:'Oszukiwanie (cheater)'},rGriefing:{en:'Griefing, team killing',pl:'Griefing, zabijanie swoich'},rTrolling:{en:'Trolling',pl:'Trollowanie'},
+ rAbuse:{en:'Offensive chat or name',pl:'Obraźliwy czat lub nick'},rOther:{en:'Other',pl:'Inne'},
+ kWallhack:{en:'Wallhack',pl:'Wallhack'},kAimbot:{en:'Aimbot',pl:'Aimbot'},kGhosting:{en:'Ghosting (passing info as dead or spectator)',pl:'Ghosting (podpowiadanie jako martwy lub widz)'},
+ kSpeedhack:{en:'Speed hack or teleport',pl:'Speed hack lub teleport'},kOther:{en:'Other cheat',pl:'Inny cheat'},
+ reportDetails:{en:'Details',pl:'Szczegóły'},reportDetailsHint:{en:'Server, map, time, what you saw (optional, required for Other)',pl:'Serwer, mapa, godzina, co widziałeś (opcjonalnie, wymagane przy Inne)'},
+ sendReport:{en:'Send report',pl:'Wyślij zgłoszenie'},reportSent:{en:'Report sent. Admins will review it.',pl:'Zgłoszenie wysłane. Admini je sprawdzą.'},
+ reportPickReason:{en:'Choose a reason.',pl:'Wybierz powód.'},reportPickKind:{en:'Choose the type of cheat.',pl:'Wybierz rodzaj cheata.'},reportNeedDetails:{en:'Describe what happened.',pl:'Opisz, co się stało.'},
+ reportAgain:{en:'You already reported this player today.',pl:'Ten gracz był już dziś przez Ciebie zgłoszony.'},reportTooMany:{en:'Too many reports, try again later.',pl:'Za dużo zgłoszeń, spróbuj później.'},
+ helpReportQ:{en:'How do I report a cheater?',pl:'Jak zgłosić cheatera?'},
+ helpReportA:{en:'Open the player\'s Personnel Jacket (click their name in the chat or the ranking) and choose Report player.',pl:'Otwórz Personnel Jacket gracza (kliknij jego nick w czacie albo w rankingu) i wybierz Zgłoś gracza.'},
  ranking:{en:'Ranking',pl:'Ranking'},honor:{en:'Honor',pl:'Honor'},
  honorN:{en:'Honor {n}',pl:'Honor {n}'},memberSince:{en:'Member since {d}',pl:'Gracz od {d}'},
  friendsOnline:{en:'{n} of {total} online',pl:'{n} z {total} online'},onlineInGame:{en:'Online · in game',pl:'Online · w grze'},
@@ -243,6 +264,7 @@ function open(id){if(me&&(HUB_SECTIONS.includes(id)||hubOn)){setHub(true);markHu
  m.classList.remove('hidden');document.body.classList.add('dimmed');(m.querySelector('input:not([type=checkbox]):not([type=file]),select,textarea')||m.querySelector('button'))?.focus();}
 // Closing a window inside the menu goes back to Servers; closing Servers (Back) leaves the menu for the start page.
 function closeAll(){const shown=overlays().find(o=>!o.classList.contains('hidden'));const id=shown?shown.id.replace(/Overlay$/,''):null;hideOverlays();
+ if(id==='reportModal'){document.body.classList.remove('dimmed');return;}
  if(hubOn&&!gameRunning){if(id&&!HUB_SECTIONS.includes(id))return open(hubSection||'play');if(id&&id!=='play')return open('play');if(id==='play')leaveHub();return;}
  document.body.classList.remove('dimmed');}
 function leaveHub(){stopChat();setHub(false);hubSection=null;hideOverlays();$('#pageView').classList.add('hidden');document.body.classList.remove('paging','dimmed');if(location.hash.startsWith('#/'))history.replaceState(null,'',location.pathname+location.search);if(!running)$('#home').classList.remove('hidden');}
@@ -287,9 +309,23 @@ $('#avatarFile').onchange=async e=>{const file=e.target.files[0];e.target.value=
 
 // Friends, help, support, Discord
 const isPlaceholder=v=>/\[[A-Z_]+\]/.test(v);
-function renderLinks(){$('#supportGoal').textContent=PROJECT_LINKS.supportGoal;$('#discordInvite').textContent=PROJECT_LINKS.discordInvite;
+function renderLinks(){$('#supportGoal').textContent=PROJECT_LINKS.supportGoal;$('#vipPrice').textContent=PROJECT_LINKS.vipPrice;
+ const vs=$('#vipStatus');vs.classList.toggle('hidden',!me?.vip);if(me?.vip)vs.textContent=t('vipActive',{d:dateStr(me.vipUntil)});$('#discordInvite').textContent=PROJECT_LINKS.discordInvite;
  for(const [id,url] of [['#supportLink',PROJECT_LINKS.supportUrl],['#discordLink',PROJECT_LINKS.discordInvite]]){const a=$(id),off=isPlaceholder(url);
   if(off){a.removeAttribute('href');a.setAttribute('aria-disabled','true');a.title=t('notSetUp');}else{a.href=/^https?:/.test(url)?url:'https://'+url;a.removeAttribute('aria-disabled');a.title='';}}}
+const vipBadge=(cls='')=>{const b=el('span','vip-badge'+(cls?' '+cls:''),'\u2605 VIP');b.title='VIP';return b;};
+// Report a player: opened over the Personnel Jacket (the page stays behind it); reasons and cheat types match reports.py.
+let reportTarget=null;
+function openReport(name){reportTarget=name;const f=$('#reportForm');f.reset();$('#reportName').textContent=name;$('#reportKinds').classList.add('hidden');
+ for(const id of ['#reportError','#reportOk'])$(id).classList.add('hidden');$('#reportSubmit').disabled=false;
+ $('#reportModalOverlay').classList.remove('hidden');document.body.classList.add('dimmed');f.querySelector('input').focus();}
+$('#reportForm').addEventListener('change',e=>{if(e.target.name==='category')$('#reportKinds').classList.toggle('hidden',e.target.value!=='cheating');});
+$('#reportForm').onsubmit=async e=>{e.preventDefault();const f=e.target,err=$('#reportError'),category=f.category.value,kind=f.kind.value,details=f.details.value.trim();
+ const fail=k=>{err.textContent=k;err.classList.remove('hidden');};err.classList.add('hidden');
+ if(!category)return fail(t('reportPickReason'));if(category==='cheating'&&!kind)return fail(t('reportPickKind'));if(category==='other'&&!details)return fail(t('reportNeedDetails'));
+ $('#reportSubmit').disabled=true;
+ try{await api('report',{player:reportTarget,category,kind:category==='cheating'?kind:null,details});$('#reportOk').classList.remove('hidden');setTimeout(()=>{if(!$('#reportModalOverlay').classList.contains('hidden'))closeAll();},1800);}
+ catch(x){$('#reportSubmit').disabled=false;fail(x.status===429?t(/today/.test(x.message)?'reportAgain':'reportTooMany'):x.message);}};
 // Friends (design modal-friends): state from /api/profile/<name> (online, inGame, lastSeen); Join opens the server browser.
 const ago=ts=>{const s=Math.max(0,Date.now()/1000-ts),rtf=new Intl.RelativeTimeFormat(lang,{numeric:'auto',style:'short'});
  return s<3600?rtf.format(-Math.max(1,Math.round(s/60)),'minute'):s<86400?rtf.format(-Math.round(s/3600),'hour'):rtf.format(-Math.round(s/86400),'day');};
@@ -686,11 +722,11 @@ function updateChatBadge(){if(chat.open){chat.seen=chat.last;localStorage.setIte
 function renderChatLog(){const log=$('#chatLog');const atBottom=log.scrollHeight-log.scrollTop-log.clientHeight<40;log.replaceChildren();
  if(!chat.msgs.length){log.appendChild(el('p','chat-empty',t('chatEmpty')));return;}let day='';
  for(const m of chat.msgs){const d=new Date(m.at*1000);const dk=d.toDateString();if(dk!==day){day=dk;log.appendChild(el('p','chat-day',dk===new Date().toDateString()?t('today'):d.toLocaleDateString(lang==='pl'?'pl-PL':'en-US',{day:'numeric',month:'long'})));}
-  const row=el('div','chat-msg'+(m.name===me?.username?' own':''));const time=el('time','',d.toLocaleTimeString(lang==='pl'?'pl-PL':'en-US',{hour:'2-digit',minute:'2-digit'}));
+  const row=el('div','chat-msg'+(m.name===me?.username?' own':'')+(m.vip?' vip':''));const time=el('time','',d.toLocaleTimeString(lang==='pl'?'pl-PL':'en-US',{hour:'2-digit',minute:'2-digit'}));
   const who=el('a','who',m.name);who.href='#/player/'+encodeURIComponent(m.name);who.style.color=nameColor(m.name);
-  row.append(time,m.country?flagImg(m.country,countryName(m.country)):el('span'),who,el('span','txt',m.text));log.appendChild(row);}
+  const whoBox=el('span','who-box');whoBox.append(who);if(m.vip)whoBox.append(vipBadge());row.append(time,m.country?flagImg(m.country,countryName(m.country)):el('span'),whoBox,el('span','txt',m.text));log.appendChild(row);}
  if(atBottom||chat.justOpened){log.scrollTop=log.scrollHeight;chat.justOpened=false;}}
-function renderChatOnline(list){const ul=$('#chatOnline');ul.replaceChildren(...(list||[]).map(p=>{const li=el('li');const n=el('span','n',p.name);n.style.color=nameColor(p.name);
+function renderChatOnline(list){const ul=$('#chatOnline');ul.replaceChildren(...(list||[]).map(p=>{const li=el('li');const n=el('span','n',p.name);n.style.color=nameColor(p.name);if(p.vip)n.append(' ',vipBadge());
  li.append(p.country?flagImg(p.country,countryName(p.country)):el('span'),n,el('span','w'+(p.where==='game'?' game':''),t(p.where==='game'?'inGame':'inLauncher')));return li;}));}
 function startChat(){chat.open=true;chat.justOpened=true;renderChatLog();pollChat();clearInterval(chat.timer);chat.timer=setInterval(pollChat,2000);setTimeout(()=>$('#chatInput').focus(),50);}
 function stopChat(){if(!chat.open)return;chat.open=false;clearInterval(chat.timer);}
@@ -765,7 +801,7 @@ async function renderJacket(name){const req=++jacketReq;showPage('profile');cons
  // Header: avatar, rank, name + name history, country, clan, status, actions
  const av=el('span','avatar s128');paintAvatar(av,{username:p.name,avatar:p.avatar});
  const rankRow=el('div','rank-row');rankRow.append(insignia(s.rank,40),el('span','rank-name',s.rank.name+' · '+s.rank.abbr));
- const nameRow=el('div','name-row');nameRow.appendChild(el('h1','jacket-name',p.name));
+ const nameRow=el('div','name-row');nameRow.appendChild(el('h1','jacket-name',p.name));if(p.vip)nameRow.appendChild(vipBadge('big'));
  const histWrap=el('div','hist-wrap'),histBtn=btnEl('btn-outline btn-small-h','name_history');histBtn.setAttribute('aria-expanded','false');
  const pop=el('div','hist-pop glass hidden');pop.setAttribute('role','dialog');pop.appendChild(i18nEl('span','label','player_name_history'));
  for(const h of p.nameHistory){const it=el('div','hist-item'),top=el('span','hist-top');top.appendChild(el('span','hn',h.name));if(h.current)top.appendChild(i18nEl('span','tag tag-current','current'));
@@ -780,6 +816,7 @@ async function renderJacket(name){const req=++jacketReq;showPage('profile');cons
  const acts=el('div','jacket-actions');
  if(me&&!own&&!me.friends.some(f=>f.toLowerCase()===p.name.toLowerCase())){const b=btnEl('btn-row','add_friend',async()=>{b.disabled=true;try{await api('friends/add',{username:p.name});await refreshMe();b.textContent=t('friendAdded');}catch(err){b.disabled=false;b.textContent=err.message;}});acts.appendChild(b);}
  if(p.clan)acts.appendChild(btnEl('btn-outline','open_clan',()=>go('#/clan/'+encodeURIComponent(p.clan.tag))));
+ if(me&&!own)acts.appendChild(btnEl('btn-outline btn-report','reportPlayer',()=>openReport(p.name)));
  const share=btnEl('btn-outline','share_profile',()=>copyText(share,location.origin+location.pathname+'#/player/'+encodeURIComponent(p.name)));acts.appendChild(share);
  const who=el('div','jacket-who');who.append(rankRow,nameRow,meta,acts);
  const left=el('div','jacket-id');left.append(av,who);

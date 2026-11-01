@@ -624,3 +624,48 @@ button.tr-card:focus-visible{outline:2px solid var(--aac-gold);outline-offset:2p
 .chat-online .n{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .chat-online .w{font-size:12px;color:var(--aac-muted)}.chat-online .w.game{color:var(--aac-online)}
 .hub-badge{margin-left:auto;min-width:22px;height:22px;padding:0 6px;border-radius:4px;background:var(--aac-gold);color:var(--aac-on-gold);font-family:var(--aac-font-data);font-size:12px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;letter-spacing:0}
+/* Donate (green, replaces Support) and VIP */
+.hub-item.hub-donate{gap:12px;margin-top:8px;background:#2f8f4e;color:#fff;justify-content:flex-start}
+.hub-item.hub-donate:hover{background:#38a85c;color:#fff}
+.hub-item.hub-donate[aria-current="page"]{background:#277a42;color:#fff;box-shadow:none}
+.hub-item.hub-donate svg,.btn-donate svg,.btn-donate-big svg{width:20px;height:20px;flex:none}
+.hub-item.hub-donate+.hub-discord{margin-top:8px}
+.btn-top.btn-donate{background:#2f8f4e;color:#fff;gap:8px}.btn-top.btn-donate:hover{background:#38a85c}
+.btn-donate-big{height:var(--aac-h-control,52px);gap:10px;background:#2f8f4e;color:#fff;font-size:18px}
+.btn-donate-big:hover:not([aria-disabled="true"]){background:#38a85c}
+.btn-donate-big[aria-disabled="true"]{opacity:.55;cursor:not-allowed}
+.vip-badge{display:inline-flex;align-items:center;gap:3px;padding:1px 6px;border-radius:4px;background:linear-gradient(180deg,#f0c75e,#c9932c);color:#1b1608;font-family:var(--aac-font-display);font-size:11px;font-weight:700;letter-spacing:.08em;line-height:1.5;white-space:nowrap;vertical-align:middle}
+.vip-badge.big{font-size:15px;padding:3px 10px}
+.vip-card{display:flex;flex-direction:column;gap:14px;padding:20px 22px;border-radius:var(--aac-radius-control);background:linear-gradient(135deg,rgba(217,164,65,.14),rgba(217,164,65,.03));border:1px solid rgba(217,164,65,.35)}
+.vip-top{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.vip-price{display:flex;flex-direction:column;align-items:flex-end}.vip-price .mono{font-size:28px;font-weight:600;color:var(--aac-gold-text)}
+.vip-perks{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.vip-perks li{display:grid;grid-template-columns:64px 1fr;align-items:center;gap:12px;font-size:15px}
+.vip-perks li>:first-child{justify-self:center}
+.perk-ico{width:26px;height:26px;border-radius:6px;background:rgba(255,255,255,.08) center/16px no-repeat}
+.perk-ico.chat{background-color:rgba(217,164,65,.22);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23f0c75e' d='M4 4h16v12H8l-4 4z'/%3E%3C/svg%3E")}
+.perk-ico.discord{background-color:#5865f2;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='white' d='M12 2l8 3v6c0 5-3.4 9.4-8 11-4.6-1.6-8-6-8-11V5z'/%3E%3C/svg%3E")}
+.perk-ico.early{background-color:rgba(163,191,107,.25);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23a3bf6b' d='M12 2l3 7h7l-5.6 4.3L18.5 21 12 16.6 5.5 21l2.1-7.7L2 9h7z'/%3E%3C/svg%3E")}
+.vip-fair{margin:0;color:var(--aac-muted)}
+.vip-status{margin:0;padding:10px 14px;border-radius:var(--aac-radius-control);background:rgba(163,191,107,.12);color:var(--aac-online);font-weight:600}
+.window.donate{max-height:calc(100vh - 48px);overflow:auto;gap:18px}.window.donate>*{flex-shrink:0}
+.window.donate .vip-perks li{font-size:14px}.window.donate .vip-card{padding:16px 20px;gap:12px}
+.donate-foot{display:grid;grid-template-columns:1fr auto;align-items:center;gap:18px}.donate-foot .tile{margin:0}
+.donate-foot .btn-donate-big{padding:0 34px}
+.chat-msg .who-box{display:inline-flex;align-items:baseline;gap:6px;white-space:nowrap}
+.chat-msg.vip{background:linear-gradient(90deg,rgba(217,164,65,.16),rgba(217,164,65,.04));box-shadow:inset 3px 0 0 #e0b04f}
+.chat-msg.vip .txt{color:#f6e7c1}
+.chat-online .n .vip-badge{font-size:9px;padding:0 4px}
+.jacket-name+.vip-badge{margin-left:4px}
+/* Report a player */
+.report-form{display:flex;flex-direction:column;gap:12px}
+.report-reasons{border:0;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.report-reasons legend{margin-bottom:6px}
+.report-reasons label{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:var(--aac-radius-control);background:rgba(255,255,255,.04);cursor:pointer;font-size:15px}
+.report-reasons label:has(input:checked){background:rgba(217,164,65,.14);outline:1px solid rgba(217,164,65,.45)}
+.report-reasons input{accent-color:var(--aac-gold)}
+.report-kinds{display:flex;flex-direction:column;gap:4px;margin:0 0 4px 28px}
+.report-kinds label{padding:6px 10px;font-size:14px}
+.report-form textarea{resize:vertical;min-height:72px;font:inherit;padding:10px 12px}
+.ok-msg{margin:0;color:var(--aac-online);font-weight:600}
+.btn-report{color:var(--aac-error-text)}

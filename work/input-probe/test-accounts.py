@@ -61,4 +61,8 @@ try:b.change_password(pt2,'zle-haslo','nowehaslo1');raise SystemExit('wrong curr
 except AccountError as e:assert e.status==401
 b.change_password(pt2,'haslo1234','nowehaslo1');assert b.login('=PL=Sarge^','nowehaslo1')
 og=b.oauth_login('google','1234567890')[1];b.change_password(og,None,'googlehaslo1');assert b.login('NowyGracz','googlehaslo1')
-print('PASS accounts: names 4-19 with clan tags, country, Google/Discord first sign-in -> profile setup -> session; registration, duplicate names, password check, sessions, settings/ini validation, friends, presence count, one-use game tickets, persistence, last seen, settings tabs')
+# VIP (donor): off by default, granted for days, extends an active period, removed with 0, shown in public profile and online list
+assert b.profile('NowyGracz')['vip'] is False
+u1=b.set_vip('NowyGracz',30);assert b.profile('NowyGracz')['vip'] and b.profile('NowyGracz')['vipUntil']==u1
+assert b.set_vip('nowygracz',1)-u1==86400 and b.set_vip('NowyGracz',0) is None and not b.profile('NowyGracz')['vip']
+print('PASS accounts: names 4-19 with clan tags, country, Google/Discord first sign-in -> profile setup -> session; registration, duplicate names, password check, sessions, settings/ini validation, friends, presence count, one-use game tickets, persistence, last seen, settings tabs, VIP status')

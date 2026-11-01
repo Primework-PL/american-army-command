@@ -151,8 +151,18 @@ class Accounts:
   s=self.data['sessions'].get(token or '')
   if not s or s['expires']<time.time():raise AccountError(401,'Nie zalogowano')
   return self.data['users'][s['user']]
+ def is_vip(self,user):
+  """VIP (donor) status: granted by an admin for a number of days after a donation; no gameplay advantage."""
+  until=user.get('vipUntil');return bool(until and until>time.time())
+ def set_vip(self,name,days):
+  user=self.data['users'].get(self._key(str(name)))
+  if not user:raise AccountError(404,'Nie ma gracza o tej nazwie')
+  with self.lock:
+   now=int(time.time());base=max(now,int(user.get('vipUntil') or 0))
+   user['vipUntil']=base+int(days*86400) if days>0 else None;self._save()
+  return user.get('vipUntil')
  def public(self,user):
-  return {'username':user['username'],'created':user['created'],'avatar':user['avatar'],'friends':user['friends'],'stats':user['stats'],'country':user.get('country'),'online':self.is_online(user['username']),'inGame':self.is_online(user['username'],'game'),'lastSeen':self.last_seen(user)}
+  return {'vip':self.is_vip(user),'vipUntil':user.get('vipUntil') if self.is_vip(user) else None,'username':user['username'],'created':user['created'],'avatar':user['avatar'],'friends':user['friends'],'stats':user['stats'],'country':user.get('country'),'online':self.is_online(user['username']),'inGame':self.is_online(user['username'],'game'),'lastSeen':self.last_seen(user)}
  def update_settings(self,token,settings):
   user=self.user(token)
   if not isinstance(settings,dict):raise AccountError(400,'Nieprawidłowe ustawienia')
@@ -212,7 +222,7 @@ class Accounts:
   """Players seen in the last minute, with where they are (launcher or game) and their country, for the chat list."""
   now=time.time();out=[]
   for name,p in list(self.presence.items()):
-   if now-p['at']<PRESENCE_SECONDS:u=self.data['users'].get(self._key(name),{});out.append({'name':u.get('username',name),'where':p['where'],'country':u.get('country')})
+   if now-p['at']<PRESENCE_SECONDS:u=self.data['users'].get(self._key(name),{});out.append({'name':u.get('username',name),'where':p['where'],'country':u.get('country'),'vip':self.is_vip(u)})
   return sorted(out,key=lambda x:x['name'].lower())
  def online(self,where=None):
   now=time.time();return sum(1 for p in self.presence.values() if now-p['at']<PRESENCE_SECONDS and (where is None or p['where']==where))

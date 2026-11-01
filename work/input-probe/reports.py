@@ -1,0 +1,39 @@
+"""Player reports from the Personnel Jacket: cheating (wallhack, aimbot, ghosting, speed hack, other), trolling, griefing,
+offensive chat or name, other. The reporter is always the signed-in account. Limits: no self-reports, one open report per
+reporter and player per 24 hours, at most 5 reports per reporter per hour. Reports persist in a JSON file for the admins."""
+import json,os,threading,time,unicodedata
+CATEGORIES={'cheating':{'wallhack','aimbot','ghosting','speedhack','other'},'trolling':set(),'griefing':set(),'abuse':set(),'other':set()}
+MAX_DETAILS=500
+class ReportError(Exception):
+ def __init__(self,status,message):super().__init__(message);self.status=status
+class Reports:
+ def __init__(self,path):
+  self.path=path;self.lock=threading.Lock()
+  self.items=json.load(open(path))['reports'] if path and os.path.exists(path) else []
+ def _save(self):
+  if not self.path:return
+  tmp=self.path+'.tmp'
+  with open(tmp,'w') as f:json.dump({'reports':self.items},f,indent=1)
+  os.replace(tmp,self.path)
+ def submit(self,reporter,target,category,kind=None,details='',now=None):
+  """reporter: account dict; target: account dict of the reported player (None if no such player)."""
+  now=now or time.time()
+  if not target:raise ReportError(404,'No such player')
+  if target['username'].lower()==reporter['username'].lower():raise ReportError(400,'You cannot report yourself')
+  if category not in CATEGORIES:raise ReportError(400,'Choose a reason')
+  kinds=CATEGORIES[category]
+  if kinds and kind not in kinds:raise ReportError(400,'Choose the type of cheat')
+  if not kinds:kind=None
+  if not isinstance(details,str):details=''
+  details=''.join(c for c in details if unicodedata.category(c)[0]!='C' or c in ' \n').strip()
+  if len(details)>MAX_DETAILS:raise ReportError(400,f'Details longer than {MAX_DETAILS} characters')
+  if category=='other' and not details:raise ReportError(400,'Describe what happened')
+  rid=reporter.get('id') or reporter['username'].lower();tid=target.get('id') or target['username'].lower()
+  with self.lock:
+   mine=[r for r in self.items if r['reporterId']==rid]
+   if any(r['targetId']==tid and now-r['at']<86400 for r in mine):raise ReportError(429,'You already reported this player today')
+   if sum(1 for r in mine if now-r['at']<3600)>=5:raise ReportError(429,'Too many reports, try again later')
+   r={'id':1+max([x['id'] for x in self.items] or [0]),'at':int(now),'reporter':reporter['username'],'reporterId':rid,
+      'target':target['username'],'targetId':tid,'category':category,'kind':kind,'details':details,'status':'open'}
+   self.items.append(r);self._save()
+  return {'id':r['id'],'status':'open'}
