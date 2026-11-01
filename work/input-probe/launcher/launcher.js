@@ -1,22 +1,73 @@
 // America's Army Command launcher: account service, server list, settings with per-player ini files, and the game view.
 // Look and copy follow design/ (source of truth: design/README.md); UI text comes from strings.json (EN default, PL second).
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+// Owner placeholders from design/README.md section 8. Replace them here when the real values exist; a value that still
+// contains [BRACKETS] is shown as text and its button stays disabled.
+const PROJECT_LINKS={
+ supportGoal:'[AMOUNT]€',              // Support modal: this month's goal
+ supportUrl:'[SUPPORT_URL]',           // Support the project: donation page
+ discordInvite:'discord.gg/[INVITE]',  // Discord modal: invite shown and opened
+};
 const STRINGS=await (await fetch(new URL('strings.json',import.meta.url))).json();
 // Texts the launcher needs that are not on the design screens (messages and states).
 const EXTRA={
  ranking:{en:'Ranking',pl:'Ranking'},honor:{en:'Honor',pl:'Honor'},
  honorN:{en:'Honor {n}',pl:'Honor {n}'},memberSince:{en:'Member since {d}',pl:'Gracz od {d}'},
- helpBody:{en:'<p>Click <b>Play online</b>, sign in or create an account, pick a server and join.</p><p>In game: Enter skips the intro, a second Enter skips the soldiers screen. Click the game to capture the mouse, Esc releases it.</p>',
-  pl:'<p>Kliknij <b>Graj online</b>, zaloguj się albo załóż konto, wybierz serwer i dołącz.</p><p>W grze: Enter pomija intro, drugi Enter pomija ekran z żołnierzami. Kliknij w grę, aby przechwycić mysz, Esc ją zwalnia.</p>'},
- supportBody:{en:'Project support is not set up yet. The link will appear here.',pl:'Wsparcie projektu nie jest jeszcze uruchomione. Link pojawi się tutaj.'},
- discordBody:{en:'The community Discord server is not connected yet. The link will appear here.',pl:'Serwer Discord społeczności nie jest jeszcze podłączony. Link pojawi się tutaj.'},
+ friendsOnline:{en:'{n} of {total} online',pl:'{n} z {total} online'},onlineInGame:{en:'Online · in game',pl:'Online · w grze'},
+ onlineLauncher:{en:'Online · in the launcher',pl:'Online · w launcherze'},lastSeen:{en:'Offline · last seen {t}',pl:'Offline · ostatnio {t}'},
+ noSuchPlayer:{en:'There is no player with this name.',pl:'Nie ma gracza o tej nazwie.'},cantAddSelf:{en:'You cannot add yourself.',pl:'Nie możesz dodać siebie.'},
+ alreadyFriend:{en:'Already on your friends list.',pl:'Ten gracz jest już na liście znajomych.'},notSetUp:{en:'Not set up yet',pl:'Jeszcze nieustawione'},
+ rendererInfo:{en:'The game draws with WebGL2 today. WebGPU follows once the renderer supports it.',pl:'Gra rysuje dziś przez WebGL2. WebGPU dojdzie, gdy obsłuży go renderer.'},
+ resolutionHint:{en:'Size the game renders at (viewport keys in ArmyOps.ini). Lower values give more FPS on weaker hardware.',pl:'Rozmiar obrazu, w którym gra renderuje (klucze viewport w ArmyOps.ini). Niższe wartości dają więcej FPS na słabszym sprzęcie.'},
+ resolutionDefault:{en:'1024 × 768 (default)',pl:'1024 × 768 (domyślnie)'},gammaLabel:{en:'Gamma',pl:'Gamma'},Stereo:{en:'Stereo',pl:'Stereo'},Standard:{en:'Standard',pl:'Standard'},
+ sampleRateAuto:{en:'Automatic',pl:'Automatycznie'},sampleRateAutoN:{en:'Automatic ({r} Hz)',pl:'Automatycznie ({r} Hz)'},showDevices:{en:'Show devices',pl:'Pokaż urządzenia'},
+ detectedAudio:{en:'Detected: {c} channels, {r} Hz',pl:'Wykryto: {c} kanały, {r} Hz'},channelsRate:{en:'{c} channels, {r} Hz',pl:'{c} kanały, {r} Hz'},
+ launcherH:{en:'Launcher',pl:'Launcher'},fpsBarLabel:{en:'FPS in the top bar',pl:'FPS w górnym pasku'},fpsBarHint:{en:'Shows FPS in the top bar while playing.',pl:'Pokazuje FPS w górnym pasku podczas gry.'},
+ iniClear:{en:'Clear',pl:'Wyczyść'},iniEmptyNote:{en:'An empty file means the game uses its original file with the options from the other tabs.',pl:'Pusty plik oznacza, że gra używa oryginalnego pliku z opcjami z pozostałych zakładek.'},
+ optionsTagged:{en:'Options tagged',pl:'Opcje oznaczone'},iniSync:{en:"Files are saved to {name}'s account and loaded on any computer after sign-in.",pl:'Pliki zapisują się na koncie {name} i wczytują na każdym komputerze po zalogowaniu.'},
+ iniSaved:{en:'Saved with Save below',pl:'Zapisywane przyciskiem Zapisz'},iniContents:{en:'{f} contents',pl:'Zawartość {f}'},iniMissing:{en:'The original {f} is not available on this server.',pl:'Oryginalny {f} nie jest dostępny na tym serwerze.'},
+ lastStart:{en:'{n} MB at the last start',pl:'{n} MB przy ostatnim starcie'},filesOnDemand:{en:'Files download when the game needs them',pl:'Pliki pobierają się, gdy gra ich potrzebuje'},
+ someFeaturesChrome:{en:'Some options need Chrome or Edge',pl:'Część opcji wymaga Chrome lub Edge'},storageOf:{en:'{u} of {q} available',pl:'{u} z {q} dostępnych'},
+ deleted:{en:'Deleted',pl:'Usunięto'},copied:{en:'Copied',pl:'Skopiowano'},copyFailed:{en:'Copy failed',pl:'Nie skopiowano'},
+ jacketEyebrow:{en:'Personnel jacket · Service no. {n}',pl:'Teczka personalna · Nr służbowy {n}'},america_s_army_2_8_5:{en:"America's Army 2.8.5",pl:"America's Army 2.8.5"},
+ name_history:{en:'Name history',pl:'Historia nazw'},hide_name_history:{en:'Hide name history',pl:'Ukryj historię nazw'},player_name_history:{en:'Player name history',pl:'Historia nazwy gracza'},
+ current:{en:'Current',pl:'Obecna'},to:{en:'to',pl:'do'},today:{en:'today',pl:'dziś'},
+ stats_stay_on_one_account_name_changes_are_logge:{en:'Stats stay on one account. Name changes are logged with the date.',pl:'Statystyki zostają na jednym koncie. Zmiany nazwy są zapisywane z datą.'},
+ noClan:{en:'No clan yet',pl:'Bez klanu'},onlineInGameC:{en:'Online, in game',pl:'Online, w grze'},friendAdded:{en:'Friend added',pl:'Dodano do znajomych'},open_clan:{en:'Open clan',pl:'Otwórz klan'},
+ positions:{en:'#{g} global · #{c} in {n}',pl:'#{g} globalnie · #{c} w kraju {n}'},notRankedYet:{en:'Not ranked yet',pl:'Jeszcze bez pozycji'},
+ honorNeed:{en:'{p}% · {n} score needed',pl:'{p}% · brakuje {n} pkt'},maxHonor:{en:'Highest honor reached',pl:'Najwyższy honor'},
+ promotion:{en:'Rank: {r}. Promotion to {n}: {s} score to go.',pl:'Stopień: {r}. Awans na {n}: brakuje {s} pkt wyniku.'},topRank:{en:'Rank: {r}. Highest rank.',pl:'Stopień: {r}. Najwyższy stopień.'},
+ kdLabel:{en:'K/D',pl:'K/D'},perHour:{en:'{n} per hour',pl:'{n} na godzinę'},underHour:{en:'Less than an hour played',pl:'Mniej niż godzina gry'},roundsN:{en:'{n} rounds',pl:'Rund: {n}'},
+ noRoundsShort:{en:'No rounds tracked yet',pl:'Brak rozegranych rund'},noRoundsShortFull:{en:'No rounds tracked yet.',pl:'Brak rozegranych rund.'},
+ noRoundsYet:{en:'No rounds tracked yet. Stats appear here after the first ranked round on a multiplayer server.',pl:'Brak rozegranych rund. Statystyki pojawią się po pierwszej rundzie rankingowej na serwerze gry.'},
+ popularityHint:{en:'Friends and profile views in the last 30 days.',pl:'Znajomi i wyświetlenia profilu w ostatnich 30 dniach.'},
+ bestDay:{en:'Last 30 days · best day {n} pts',pl:'Ostatnie 30 dni · najlepszy dzień {n} pkt'},last30:{en:'Last 30 days',pl:'Ostatnie 30 dni'},
+ mapsN:{en:'Maps ({n})',pl:'Mapy ({n})'},enter_a_map_name:{en:'Enter a map name',pl:'Wpisz nazwę mapy'},noMapsYet:{en:'No maps played on ranked servers yet.',pl:'Brak map rozegranych na serwerach rankingowych.'},
+ noMapMatch:{en:'No map matches this name.',pl:'Żadna mapa nie pasuje do tej nazwy.'},details:{en:'Details',pl:'Szczegóły'},hide:{en:'Hide',pl:'Ukryj'},
+ last_seen:{en:'Last seen',pl:'Ostatnio'},time_played:{en:'Time played',pl:'Czas gry'},match_history:{en:'Match history',pl:'Historia meczów'},
+ filterWith:{en:'Filter matches played with...',pl:'Filtruj mecze z graczem...'},noMatchesYet:{en:'No matches tracked yet. A round enters history when at least 3 people are playing.',pl:'Brak zapisanych meczów. Runda trafia do historii, gdy grają co najmniej 3 osoby.'},
+ noMatchMatch:{en:'No match with this player.',pl:'Brak meczu z tym graczem.'},server_and_map:{en:'Server and map',pl:'Serwer i mapa'},played:{en:'Played',pl:'Rozegrano'},
+ kdPair:{en:'K / D',pl:'K / D'},kdr:{en:'KDR',pl:'KDR'},length:{en:'Length',pl:'Długość'},withN:{en:'With {n}',pl:'Z: {n}'},load_more_matches:{en:'Load more matches',pl:'Wczytaj więcej meczów'},
+ lastTracked:{en:'Last tracked: {s}, {d}',pl:'Ostatni zapis: {s}, {d}'},playtimeDay:{en:'{h} h ({d} h/day)',pl:'{h} h ({d} h/dzień)'},
+ noFriendsOnline:{en:'No friends online right now.',pl:'Nikt ze znajomych nie jest teraz online.'},bannerHint:{en:'Paste it on a forum or in your signature.',pl:'Wklej na forum albo w podpisie.'},
+ statsUnavailable:{en:'Stats are not available right now. Try again in a moment.',pl:'Statystyki są teraz niedostępne. Spróbuj za chwilę.'},
+ trackingN:{en:'Tracking {p} players with {k} kills. Only ranked servers count.',pl:'Śledzimy {p} graczy i {k} zabójstw. Liczą się tylko serwery rankingowe.'},
+ trackingNone:{en:'The ranking fills in from ranked servers once the multiplayer servers run. Only ranked servers count.',pl:'Ranking wypełni się z serwerów rankingowych, gdy ruszą serwery gry. Liczą się tylko serwery rankingowe.'},
+ noRankingYet:{en:'No ranked rounds yet. Players appear here after their first round on a ranked server.',pl:'Brak rund rankingowych. Gracze pojawią się tu po pierwszej rundzie na serwerze rankingowym.'},
+ noClansYet:{en:'No clans yet. Clan stats are the sum of their members.',pl:'Brak klanów. Statystyki klanu to suma jego członków.'},noClansMatch:{en:'No clan matches these filters.',pl:'Żaden klan nie pasuje do filtrów.'},
+ searchClan:{en:'Search clan',pl:'Szukaj klanu'},pageInfo:{en:'Page {p} of {n} · {k} per page',pl:'Strona {p} z {n} · {k} na stronę'},killsKd:{en:'{k} kills · K/D {d}',pl:'{k} zabójstw · K/D {d}'},
+ clanCol:{en:'Clan',pl:'Klan'},scoreNeeded:{en:'Score from',pl:'Wynik od'},
+ rankingClans:{en:'Ranking · Clans',pl:'Ranking · Klany'},noSuchClan:{en:'There is no clan with this tag.',pl:'Nie ma klanu z tym tagiem.'},clan_profile:{en:'Clan profile',pl:'Profil klanu'},
+ registered:{en:'Registered {d}',pl:'Założony {d}'},clanPos:{en:'#{n} in clan ranking',pl:'#{n} w rankingu klanów'},clan_discord:{en:'Clan Discord',pl:'Discord klanu'},share:{en:'Share',pl:'Udostępnij'},
+ online_now:{en:'Online now',pl:'Teraz online'},total_kills:{en:'Total kills',pl:'Zabójstwa razem'},total_deaths:{en:'Total deaths',pl:'Zgony razem'},sumOf:{en:'Sum of {n} members',pl:'Suma {n} członków'},
+ clan_average:{en:'Clan average',pl:'Średnia klanu'},membersN:{en:'Members ({n})',pl:'Członkowie ({n})'},member:{en:'Member',pl:'Członek'},joined:{en:'Joined',pl:'Dołączył'},
  registerFailed:{en:'Registration failed',pl:'Nie udało się założyć konta'},
  create_account_and_play:{en:'Create account and play',pl:'Załóż konto i graj'},
  create_a_player_account:{en:'Create a player account',pl:'Załóż konto gracza'},
- noServer:{en:'No servers right now.',pl:'Brak serwerów.'},noFriends:{en:'No friends yet.',pl:'Nie masz jeszcze znajomych.'},
+ noServer:{en:'No servers right now.',pl:'Brak serwerów.'},noFriends:{en:'No friends yet. Add a player by name to see when they are online.',pl:'Nie masz jeszcze znajomych. Dodaj gracza po nazwie, aby widzieć, kiedy jest online.'},
  online:{en:'Online',pl:'Online'},offline:{en:'Offline',pl:'Offline'},remove:{en:'Remove',pl:'Usuń'},
- loadingFiles:{en:'Downloading game files',pl:'Pobieranie plików gry'},startingEngine:{en:'Starting the game engine',pl:'Uruchamianie silnika gry'},
- ready:{en:'Game running',pl:'Gra działa'},stopped:{en:'Game stopped',pl:'Gra zatrzymana'},files:{en:'files',pl:'plików'},downloaded:{en:'downloaded',pl:'pobrano'},
+ firstStart:{en:'First start',pl:'Pierwszy start'},startingEngine:{en:'Starting the game engine',pl:'Uruchamianie silnika gry'},
+ ready:{en:'Game running',pl:'Gra działa'},stopped:{en:'Game stopped',pl:'Gra zatrzymana'},
  noIsolation:{en:'The server does not send COOP/COEP headers. Run serve-isolated.py.',pl:'Serwer nie wysyła nagłówków COOP/COEP. Uruchom serve-isolated.py.'},
  server:{en:'Server',pl:'Serwer'},ping:{en:'Ping',pl:'Ping'},kia:{en:'KIA',pl:'KIA'},test:{en:'Test',pl:'Test'},demo:{en:'Demo',pl:'Demo'},
  modeStandard:{en:'Standard',pl:'Standard'},modeCOOP:{en:'COOP',pl:'COOP'},
@@ -42,7 +93,7 @@ const SAMPLES=await (await fetch(new URL('design-samples.json',import.meta.url))
 const t=(k,vars)=>{const e=EXTRA[k]||STRINGS[k];let v=e?(e[lang]??e.en):k;if(vars)for(const [a,b] of Object.entries(vars))v=v.replace('{'+a+'}',b);return v;};
 function applyLanguage(){document.documentElement.lang=lang;$$('#language [data-lang]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lang===lang)));
  $$('[data-i18n]').forEach(el=>el.textContent=t(el.dataset.i18n));$$('[data-i18n-html]').forEach(el=>el.innerHTML=t(el.dataset.i18nHtml));
- $$('[data-i18n-placeholder]').forEach(el=>{el.placeholder=t(el.dataset.i18nPlaceholder);el.setAttribute('aria-label',el.placeholder);});$$('[data-i18n-aria]').forEach(el=>el.setAttribute('aria-label',t(el.dataset.i18nAria)));setAuthMode(authMode);renderMe();renderServers();}
+ $$('[data-i18n-placeholder]').forEach(el=>{el.placeholder=t(el.dataset.i18nPlaceholder);el.setAttribute('aria-label',el.placeholder);});$$('[data-i18n-aria]').forEach(el=>el.setAttribute('aria-label',t(el.dataset.i18nAria)));setAuthMode(authMode);renderMe();renderServers();if(!$('#pageView').classList.contains('hidden'))renderRoute();}
 
 async function api(path,body){const r=await fetch('/api/'+path,body===undefined?{credentials:'same-origin'}:{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
  const data=await r.json().catch(()=>({error:'HTTP '+r.status}));if(!r.ok)throw Object.assign(new Error(data.error||'HTTP '+r.status),{status:r.status});return data;}
@@ -52,6 +103,7 @@ function paintAvatar(el,user){el.textContent='';if(user?.avatar){const i=documen
 const monthYear=ts=>lang==='pl'?new Date(ts*1000).toLocaleDateString('pl-PL',{day:'numeric',month:'long',year:'numeric'}).replace(/^\d+\s+/,''):new Date(ts*1000).toLocaleDateString('en-US',{month:'long',year:'numeric'});
 
 async function refreshMe(){try{me=await api('me');}catch{me=null;}
+ if(me)try{const p=await api('stats/player/'+encodeURIComponent(me.username));me.stats={...me.stats,honor:p.stats.honor.level};}catch{}
  if(me?.settings?.language&&me.settings.language!==lang){lang=me.settings.language;localStorage.setItem('aaLang',lang);applyLanguage();}else renderMe();}
 function renderMe(){$('#guest').classList.toggle('hidden',!!me);$('#account').classList.toggle('hidden',!me);if(!me)return $('#userMenu').classList.add('hidden');
  for(const el of [$('#userAvatar'),$('#menuAvatar')])paintAvatar(el,me);
@@ -158,8 +210,9 @@ $('#setupCancel').onclick=()=>{pendingInfo=null;closeAll();};
 
 // Modals: each window sits in an overlay with id <window>Overlay; the photo is dimmed while one is open.
 const overlays=()=>$$('.overlay');
-function open(id){overlays().forEach(m=>m.classList.add('hidden'));$('#userMenu').classList.add('hidden');const m=$('#'+id+'Overlay');if(!m)return;
- if(id==='settings')loadSettingsForm();if(id==='profile')renderProfile();if(id==='friends')renderFriends();if(id==='auth')resetAuthError();
+function open(id){if(PAGES[id])return go(id==='profile'?'#/player/'+encodeURIComponent(me.username):'#/'+id);
+ overlays().forEach(m=>m.classList.add('hidden'));$('#userMenu').classList.add('hidden');const m=$('#'+id+'Overlay');if(!m)return;
+ if(id==='settings')loadSettingsForm();if(id==='friends'){$('#friendError').classList.add('hidden');$('#friendForm').classList.remove('error');renderFriends();}if(id==='supportModal'||id==='discordModal')renderLinks();if(id==='auth')resetAuthError();
  m.classList.remove('hidden');document.body.classList.add('dimmed');(m.querySelector('input:not([type=checkbox]):not([type=file]),select,textarea')||m.querySelector('button'))?.focus();}
 function closeAll(){overlays().forEach(m=>m.classList.add('hidden'));document.body.classList.remove('dimmed');}
 document.addEventListener('click',e=>{const o=e.target.closest('[data-open]');if(o){e.preventDefault();if(['profile','friends','settings'].includes(o.dataset.open)&&!me){afterAuth=o.dataset.open;return open('auth');}open(o.dataset.open);return;}
@@ -196,47 +249,223 @@ $('#avatarFile').onchange=async e=>{const file=e.target.files[0];e.target.value=
  const img=await createImageBitmap(file);const c=document.createElement('canvas');c.width=c.height=256;const s=Math.min(img.width,img.height);c.getContext('2d').drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,256,256);
  try{await api('avatar',{avatar:c.toDataURL('image/jpeg',.85)});await refreshMe();}catch(err){console.warn(err);}};
 
-// Profile and friends
-function renderProfile(){if(!me)return;paintAvatar($('#profileAvatar'),me);$('#profileName').textContent=me.username;
- $('#profileSince').textContent=t('memberSince',{d:monthYear(me.created)});
- $('#statRounds').textContent=me.stats.rounds;$('#statHonor').textContent=me.stats.honor;$('#statKills').textContent=me.stats.kills;$('#statLast').textContent=me.stats.lastPlayed?new Date(me.stats.lastPlayed*1000).toLocaleDateString(lang):'–';}
-async function renderFriends(){const list=$('#friendList');list.innerHTML='';if(!me)return;if(!me.friends.length){const li=document.createElement('li');li.textContent=t('noFriends');list.appendChild(li);return;}
- for(const name of me.friends){const li=document.createElement('li');const label=document.createElement('span');label.textContent=name;li.appendChild(label);
-  api('profile/'+encodeURIComponent(name)).then(p=>{label.textContent=name+' · '+t(p.online?'online':'offline');}).catch(()=>{});
-  const rm=document.createElement('button');rm.textContent=t('remove');rm.onclick=async()=>{await api('friends/remove',{username:name});await refreshMe();renderFriends();};li.appendChild(rm);list.appendChild(li);}}
-$('#friendForm').onsubmit=async e=>{e.preventDefault();$('#friendError').textContent='';try{await api('friends/add',{username:e.target.username.value.trim()});e.target.reset();await refreshMe();renderFriends();}catch(err){$('#friendError').textContent=err.message;}};
+// Friends, help, support, Discord
+const isPlaceholder=v=>/\[[A-Z_]+\]/.test(v);
+function renderLinks(){$('#supportGoal').textContent=PROJECT_LINKS.supportGoal;$('#discordInvite').textContent=PROJECT_LINKS.discordInvite;
+ for(const [id,url] of [['#supportLink',PROJECT_LINKS.supportUrl],['#discordLink',PROJECT_LINKS.discordInvite]]){const a=$(id),off=isPlaceholder(url);
+  if(off){a.removeAttribute('href');a.setAttribute('aria-disabled','true');a.title=t('notSetUp');}else{a.href=/^https?:/.test(url)?url:'https://'+url;a.removeAttribute('aria-disabled');a.title='';}}}
+// Friends (design modal-friends): state from /api/profile/<name> (online, inGame, lastSeen); Join opens the server browser.
+const ago=ts=>{const s=Math.max(0,Date.now()/1000-ts),rtf=new Intl.RelativeTimeFormat(lang,{numeric:'auto',style:'short'});
+ return s<3600?rtf.format(-Math.max(1,Math.round(s/60)),'minute'):s<86400?rtf.format(-Math.round(s/3600),'hour'):rtf.format(-Math.round(s/86400),'day');};
+async function renderFriends(){const list=$('#friendList');if(!me)return;
+ if(!me.friends.length){list.replaceChildren(el('p','empty-state',t('noFriends')));$('#friendCount').textContent='';return;}
+ const ps=await Promise.all(me.friends.map(n=>api('profile/'+encodeURIComponent(n)).catch(()=>({username:n}))));
+ $('#friendCount').textContent=t('friendsOnline',{n:ps.filter(p=>p.online).length,total:ps.length});
+ // Online first (in game, then launcher), then by name.
+ ps.sort((a,b)=>(+!!b.inGame-+!!a.inGame)||(+!!b.online-+!!a.online)||a.username.localeCompare(b.username));
+ list.replaceChildren(...ps.map(p=>{const row=el('div','friend'+(p.inGame?' game':p.online?' on':''));const av=el('span','avatar');av.setAttribute('aria-hidden','true');paintAvatar(av,p);
+  const who=el('div','who');who.append(el('span','n',p.username),el('span','s',p.inGame?t('onlineInGame'):p.online?t('onlineLauncher'):p.lastSeen?t('lastSeen',{t:ago(p.lastSeen)}):t('offline')));
+  row.append(av,who);
+  if(p.inGame){const j=el('button','btn btn-row',t('join'));j.type='button';j.onclick=()=>{open('play');refreshServers();};row.appendChild(j);}
+  const rm=el('button','btn btn-outline',t('remove'));rm.type='button';rm.setAttribute('aria-label',t('remove_x_from_friends').replace('{{f.name}}',p.username));
+  rm.onclick=async()=>{rm.disabled=true;await api('friends/remove',{username:p.username}).catch(()=>{});await refreshMe();renderFriends();};row.appendChild(rm);return row;}));}
+$('#friendForm').onsubmit=async e=>{e.preventDefault();const f=e.target,err=$('#friendError'),name=f.username.value.trim();err.classList.add('hidden');f.classList.remove('error');if(!name)return f.username.focus();
+ const fail=m=>{err.textContent=m;err.classList.remove('hidden');f.classList.add('error');};
+ if(me.friends.some(x=>x.toLowerCase()===name.toLowerCase()))return fail(t('alreadyFriend'));
+ try{await api('friends/add',{username:name});f.reset();await refreshMe();renderFriends();}catch(x){fail(x.status===404?t('noSuchPlayer'):x.status===400?t('cantAddSelf'):x.message);}};
 
-// Settings
-const DEFAULTS={resolution:'1024x768',displayMode:'window',fpsLimit:'auto',textureQuality:'high'};
+// Settings (design settings-*.html, README section 6). Saved to the account (POST /api/settings) and handed to the game
+// through iniOverrides(). Only options the original game or the browser can really apply are shown.
+const DEFAULTS={resolution:'1024x768',displayMode:'window',fpsLimit:'auto',textureQuality:'high',brightness:1,contrast:1,gamma:1,
+ audioDevice:'',speakerLayout:'stereo',sampleRate:'auto',audioLatency:'balanced',masterVolume:1,effectsVolume:1,musicVolume:1,muteInBackground:true,
+ mouseSensitivity:3,invertMouse:false,rawMouse:true,lockKeys:true,serverRefresh:'1',fpsBar:true,networkSpeed:'standard'};
+const LAUNCHER_VERSION='0.1';
+const CAN_SINK=typeof AudioContext!=='undefined'&&'setSinkId' in AudioContext.prototype;
+const CAN_KB_LOCK=!!navigator.keyboard?.lock;
+const fix=(d)=>v=>Number(v).toFixed(d),pct=v=>Math.round(v*100)+'%';
+// Row types: select, seg (segmented buttons), range, check, info, device (sound card picker). Labels are strings.json/EXTRA keys.
+const SETTINGS_TABS=[
+ {id:'video',label:'video',groups:[
+  {h:'display',rows:[
+   {k:'renderer',type:'info',label:'graphics_engine',hint:'rendererInfo'},
+   {k:'displayMode',type:'seg',label:'display_mode',hint:'fullscreen_turns_on_when_you_click_play_the_brow',opts:[['window','window'],['fullscreen','fullscreen']]},
+   {k:'resolution',type:'select',label:'render_resolution',hint:'resolutionHint',opts:[['800x600','800 × 600'],['1024x768','resolutionDefault'],['1280x960','1280 × 960'],['1280x1024','1280 × 1024'],['1600x1200','1600 × 1200'],['1280x720','1280 × 720'],['1600x900','1600 × 900'],['1920x1080','1920 × 1080'],['ini','from_armyops_ini']]},
+   {k:'fpsLimit',type:'select',label:'frame_limit',hint:'the_browser_can_t_show_more_frames_than_your_mon',opts:[['auto','match_display_default'],['30','30 FPS'],['60','60 FPS'],['90','90 FPS'],['120','120 FPS'],['144','144 FPS']]}]},
+  {h:'quality',rows:[
+   {k:'textureQuality',type:'seg',label:'texture_quality',hint:'low_and_medium_load_smaller_textures_which_saves',opts:[['low','low'],['medium','medium'],['high','high']]}]},
+  {h:'video',rows:[
+   {k:'brightness',type:'range',label:'brightness',hint:'helps_on_dark_maps_and_night_missions',min:.5,max:1.5,step:.05,fmt:fix(2)},
+   {k:'contrast',type:'range',label:'contrast',hint:'how_punchy_the_in_game_image_looks',min:.5,max:1.5,step:.05,fmt:fix(2)},
+   {k:'gamma',type:'range',label:'gammaLabel',hint:'only_affects_the_game_window_not_your_monitor_se',min:.5,max:2.5,step:.05,fmt:fix(2)}]}]},
+ {id:'audio',label:'audio',groups:[
+  {h:'device',rows:[
+   ...(CAN_SINK?[{k:'audioDevice',type:'device',label:'sound_card',hint:'pick_the_device_the_game_plays_on_the_list_needs',chrome:true}]:[]),
+   {k:'speakerLayout',type:'seg',label:'speaker_layout',hint:'4_0_and_5_1_work_when_the_card_reports_that_many',opts:[['stereo','Stereo'],['hrtf','3d_phones'],['quad','4.0'],['surround51','5.1']]},
+   {k:'sampleRate',type:'select',label:'sample_rate',hint:'change_only_if_you_hear_crackling_or_sound_plays',opts:[['auto','sampleRateAuto'],['44100','44,100 Hz'],['48000','48,000 Hz']]},
+   {k:'audioLatency',type:'seg',label:'audio_latency',hint:'low_reacts_faster_but_may_crackle_on_weaker_hard',opts:[['low','low'],['balanced','balanced']]}]},
+  {h:'volume',rows:[
+   {k:'masterVolume',type:'range',label:'master_volume',hint:'above_1_0_sound_is_amplified_like_in_the_old_lau',min:0,max:2,step:.1,fmt:fix(1)},
+   {k:'effectsVolume',type:'range',label:'effects_and_weapons',hint:'shots_footsteps_explosions_and_radio_calls',min:0,max:1,step:.05,fmt:pct},
+   {k:'musicVolume',type:'range',label:'music',hint:'music_in_menus_and_loading_screens',min:0,max:1,step:.05,fmt:pct},
+   {k:'muteInBackground',type:'check',label:'mute_in_background',hint:'when_you_switch_browser_tabs_or_minimize_the_win'}]}]},
+ {id:'controls',label:'controls',groups:[
+  {h:'mouse',rows:[
+   {k:'mouseSensitivity',type:'range',label:'mouse_sensitivity',hint:'the_mousesensitivity_value_from_user_ini',min:.5,max:10,step:.1,fmt:fix(1)},
+   {k:'invertMouse',type:'check',label:'invert_y_axis',hint:'moving_the_mouse_up_looks_down'},
+   {k:'rawMouse',type:'check',label:'raw_mouse_input',hint:'skips_system_mouse_acceleration_so_aim_is_more_p',chrome:true},
+   {k:'lockKeys',type:'check',label:'lock_browser_shortcuts',hint:'in_fullscreen_ctrl_w_ctrl_t_and_similar_shortcut',chrome:true}]}]},
+ {id:'game',label:'game_network',groups:[
+  {h:'launcherH',rows:[
+   {k:'serverRefresh',type:'select',label:'refresh_server_list',hint:'how_often_the_launcher_fetches_a_new_list_of_ser',opts:[['1','every_minute'],['2','every_2_minutes'],['5','every_5_minutes'],['manual','manual_only']]},
+   {k:'fpsBar',type:'check',label:'fpsBarLabel',hint:'fpsBarHint'}]},
+  {h:'network',rows:[
+   {k:'networkSpeed',type:'seg',label:'network_speed',hint:'high_sends_more_updates_per_second_pick_it_on_a_',opts:[['standard','Standard'],['high','high']],note:v=>'ConfiguredInternetSpeed='+(v==='high'?20000:10000)}]}]},
+ {id:'ini',label:'ini_files'},{id:'files',label:'game_files'}];
+const ROW_BY_KEY={};
+function i18nEl(tag,cls,key){const e=el(tag,cls,t(key));e.dataset.i18n=key;return e;}
+function buildSettings(){const nav=$('#settingsNav'),panels=$('#settingsPanels');
+ for(const tab of SETTINGS_TABS){const b=i18nEl('button','btn',tab.label);b.type='button';b.setAttribute('role','tab');b.dataset.tab=tab.id;b.onclick=()=>showSettingsTab(tab.id);nav.appendChild(b);
+  if(!tab.groups)continue;const panel=el('div','settings-panel hidden');panel.id='setPanel-'+tab.id;panel.setAttribute('role','tabpanel');
+  for(const g of tab.groups){panel.appendChild(i18nEl('h3','set-h',g.h));const box=el('div','set-group');
+   for(const r of g.rows){ROW_BY_KEY[r.k]=r;const row=el('div','srow-set');row.dataset.key=r.k;const text=el('div','set-text'),title=el('div','set-title');
+    const lab=i18nEl(r.type==='select'||r.type==='range'||r.type==='device'?'label':'span','set-label',r.label);if(lab.tagName==='LABEL')lab.htmlFor=r.k;title.appendChild(lab);
+    if(r.chrome)title.appendChild(i18nEl('span','tag tag-chrome','chrome_and_edge'));text.append(title,i18nEl('span','set-hint',r.hint));
+    const c=el('div','set-control');
+    if(r.type==='select'||r.type==='device'){const s=el('select','input');s.id=r.k;for(const [v,l] of r.opts||[['','system_default']]){const o=i18nEl('option','',l);o.value=v;s.appendChild(o);}c.appendChild(s);
+     if(r.type==='device'){const sub=el('div','set-sub');const det=el('span','mono');det.id='audioDetected';const test=i18nEl('button','btn btn-outline','test_sound');test.type='button';test.id='audioTest';
+      const allow=i18nEl('button','btn btn-outline hidden','showDevices');allow.type='button';allow.id='audioAllow';sub.append(det,allow,test);c.appendChild(sub);}}
+    else if(r.type==='seg'){const s=el('div','seg seg-wide');s.id=r.k;s.setAttribute('role','group');s.setAttribute('aria-label',t(r.label));
+     for(const [v,l] of r.opts){const o=i18nEl('button','btn',l);o.type='button';o.dataset.v=v;o.setAttribute('aria-pressed','false');o.onclick=()=>{setField(r.k,v);};s.appendChild(o);}c.appendChild(s);
+     if(r.note){const n=el('p','set-note');n.id=r.k+'Note';c.appendChild(n);}}
+    else if(r.type==='range'){const w=el('div','range'),i=el('input');i.type='range';i.id=r.k;i.min=r.min;i.max=r.max;i.step=r.step;const v=el('span','mono');v.id=r.k+'Value';i.oninput=()=>{v.textContent=r.fmt(i.value);};w.append(i,v);c.appendChild(w);}
+    else if(r.type==='check'){const l=el('label','check'),i=el('input'),s=el('span');i.type='checkbox';i.id=r.k;i.setAttribute('aria-label',t(r.label));i.onchange=()=>{s.textContent=t(i.checked?'on':'off');};l.append(i,s);c.appendChild(l);}
+    else if(r.type==='info'){const v=el('span','set-value');v.id=r.k;c.appendChild(v);}
+    row.append(text,c);box.appendChild(row);}
+   panel.appendChild(box);}
+  panels.insertBefore(panel,$('#setPanel-ini'));}
+ if(CAN_SINK){$('#audioDevice').onchange=()=>probeAudioDevice();$('#audioTest').onclick=testSound;$('#audioAllow').onclick=allowDeviceList;}}
+function getField(k){const e=$('#'+k),r=ROW_BY_KEY[k];if(!e)return DEFAULTS[k];if(r.type==='seg')return e.querySelector('[aria-pressed="true"]')?.dataset.v??DEFAULTS[k];
+ if(r.type==='check')return e.checked;if(r.type==='range')return Number(e.value);return e.value;}
+function setField(k,v){const e=$('#'+k),r=ROW_BY_KEY[k];if(!e||!r)return;
+ if(r.type==='seg'){const btns=[...e.querySelectorAll('button')];if(!btns.some(b=>b.dataset.v===v&&!b.disabled))v=DEFAULTS[k];btns.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===v)));if(r.note)$('#'+k+'Note').textContent=r.note(v);}
+ else if(r.type==='check'){e.checked=!!v;e.onchange();}
+ else if(r.type==='range'){e.value=v;e.oninput();}
+ else if(r.type==='select'||r.type==='device'){if(![...e.options].some(o=>o.value===String(v)))v=r.type==='device'?'':DEFAULTS[k];e.value=String(v);}}
+const FIELD_KEYS=Object.keys(DEFAULTS);
+let settingsTab='video';
+function showSettingsTab(id){settingsTab=id;$$('#settingsNav [data-tab]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===id)));
+ $$('#settingsPanels .settings-panel').forEach(p=>p.classList.toggle('hidden',p.id!=='setPanel-'+id));if(id==='files')renderGameFiles();}
+
 let iniDraft={},iniTab='ArmyOps.ini';
-function localSettings(){return me?.settings||{...DEFAULTS,...JSON.parse(localStorage.getItem('aaSettings')||'{}')};}
-function loadSettingsForm(){const s={...DEFAULTS,...localSettings()};for(const k of Object.keys(DEFAULTS))$('#'+k).value=s[k];iniDraft={...(s.ini||{})};showIni('ArmyOps.ini');$('#settingsError').textContent='';}
-function showIni(name){if(iniTab)iniDraft[iniTab]=$('#iniText').value;iniTab=name;$('#iniText').value=iniDraft[name]||'';$$('.ini-tabs [data-ini]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.ini===name)));}
+function localSettings(){return {...DEFAULTS,...(me?.settings||JSON.parse(localStorage.getItem('aaSettings')||'{}'))};}
+async function loadSettingsForm(){const s=localSettings();for(const k of FIELD_KEYS)setField(k,s[k]);iniDraft={...(s.ini||{})};iniTab=null;showIni('ArmyOps.ini');$('#settingsError').textContent='';
+ $('#iniSyncNote').textContent=t('iniSync',{name:me?.username||''});$('#iniSyncState').textContent=me?t('iniSaved'):'';
+ $('#renderer').replaceChildren('WebGL2',...(gpuName?[el('small','',gpuName)]:[]));showSettingsTab(settingsTab);
+ if(CAN_SINK){await listAudioDevices(s.audioDevice);probeAudioDevice();}else probeAudioDevice();}
+function showIni(name){if(iniTab)iniDraft[iniTab]=$('#iniText').value;iniTab=name;$('#iniText').value=iniDraft[name]||'';$('#iniLabel').textContent=t('iniContents',{f:name});
+ $$('.ini-tabs [data-ini]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.ini===name)));}
 $$('.ini-tabs [data-ini]').forEach(b=>b.onclick=()=>showIni(b.dataset.ini));
 $('#iniImport').onclick=()=>$('#iniFile').click();
 $('#iniFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(f)$('#iniText').value=await f.text();};
-$('#iniDefault').onclick=async()=>{const r=await fetch(iniTab==='ArmyOps.ini'?'/Default.ini':'/User.ini');$('#iniText').value=await r.text();};
+$('#iniExport').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([$('#iniText').value],{type:'text/plain'}));a.download=iniTab;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);};
+$('#iniDefault').onclick=async()=>{const r=await fetch(iniTab==='ArmyOps.ini'?'/Default.ini':'/User.ini');if(r.ok)$('#iniText').value=await r.text();else $('#settingsError').textContent=t('iniMissing',{f:iniTab});};
 $('#iniClear').onclick=()=>{$('#iniText').value='';};
-$('#settingsReset').onclick=()=>{for(const [k,v] of Object.entries(DEFAULTS))$('#'+k).value=v;iniDraft={};$('#iniText').value='';};
-$('#settingsSave').onclick=async()=>{iniDraft[iniTab]=$('#iniText').value;const s={};for(const k of Object.keys(DEFAULTS))s[k]=$('#'+k).value;s.ini=Object.fromEntries(Object.entries(iniDraft).filter(([,v])=>v.trim()));
- try{if(me){await api('settings',s);await refreshMe();}else localStorage.setItem('aaSettings',JSON.stringify(s));closeAll();}catch(err){$('#settingsError').textContent=err.message;}};
+$('#settingsReset').onclick=()=>{for(const k of FIELD_KEYS)setField(k,DEFAULTS[k]);iniDraft={};$('#iniText').value='';};
+$('#settingsSave').onclick=async()=>{iniDraft[iniTab]=$('#iniText').value;const s={};for(const k of FIELD_KEYS)s[k]=getField(k);s.ini=Object.fromEntries(Object.entries(iniDraft).filter(([,v])=>v.trim()));
+ try{if(me){await api('settings',s);await refreshMe();}else localStorage.setItem('aaSettings',JSON.stringify(s));applyLiveSettings();closeAll();}catch(err){$('#settingsError').textContent=err.message;}};
 
-// Ini files handed to the game: a custom ArmyOps.ini wins; otherwise the launcher options are written into the original Default.ini keys.
+// Sound card (owner request, README section 6): AudioContext.setSinkId in Chrome and Edge. Device names need a one-time
+// permission; the speaker layout offers only as many channels as the chosen device reports (destination.maxChannelCount).
+let audioProbe=null;
+async function listAudioDevices(want){const sel=$('#audioDevice');let devs=[];try{devs=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='audiooutput'&&d.deviceId&&d.deviceId!=='default');}catch{}
+ const named=devs.filter(d=>d.label);sel.replaceChildren(Object.assign(i18nEl('option','','system_default'),{value:''}));
+ for(const d of named)sel.appendChild(Object.assign(el('option','',d.label),{value:d.deviceId}));
+ $('#audioAllow').classList.toggle('hidden',named.length>0||!navigator.mediaDevices);setField('audioDevice',want??sel.value);}
+async function allowDeviceList(){try{if(navigator.mediaDevices.selectAudioOutput){const d=await navigator.mediaDevices.selectAudioOutput();await listAudioDevices(d.deviceId);}
+ else{const st=await navigator.mediaDevices.getUserMedia({audio:true});st.getTracks().forEach(x=>x.stop());await listAudioDevices(getField('audioDevice'));}probeAudioDevice();}catch{}}
+function audioOptions(){const rate=getField('sampleRate');return {latencyHint:getField('audioLatency')==='low'?'interactive':'balanced',...(rate!=='auto'?{sampleRate:Number(rate)}:{})};}
+async function openAudio(){const ctx=new AudioContext(audioOptions());const id=CAN_SINK?getField('audioDevice'):'';if(id)await ctx.setSinkId(id);return ctx;}
+async function probeAudioDevice(){let ch=2,rate=0;try{audioProbe?.close();audioProbe=await openAudio();ch=audioProbe.destination.maxChannelCount||2;rate=audioProbe.sampleRate;}catch{}
+ audioInfo={channels:ch,rate};if($('#audioDetected'))$('#audioDetected').textContent=rate?t('detectedAudio',{c:ch,r:nf(rate)}):'';
+ const seg=$('#speakerLayout');for(const b of seg.querySelectorAll('button'))b.disabled=(b.dataset.v==='quad'&&ch<4)||(b.dataset.v==='surround51'&&ch<6);
+ setField('speakerLayout',getField('speakerLayout'));
+ const autoOpt=$('#sampleRate option[value="auto"]');if(autoOpt&&rate)autoOpt.textContent=t('sampleRateAutoN',{r:nf(rate)});}
+let audioInfo={channels:0,rate:0};
+async function testSound(){try{const ctx=await openAudio();const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=660;g.gain.value=0.15*getField('masterVolume')*getField('effectsVolume');
+ o.connect(g).connect(ctx.destination);o.start();o.stop(ctx.currentTime+0.35);o.onended=()=>ctx.close();}catch(err){$('#settingsError').textContent=err.message;}}
+
+// Game files tab: real status of this browser and the account server.
+let gpuName='';
+(async()=>{try{const gl=document.createElement('canvas').getContext('webgl2');const ext=gl?.getExtension('WEBGL_debug_renderer_info');gpuName=ext?gl.getParameter(ext.UNMASKED_RENDERER_WEBGL):'';}catch{}
+ // "ANGLE (Vendor, ANGLE Metal Renderer: Apple M2 Pro, Unspecified Version)" -> "Apple M2 Pro"
+ const m=/^ANGLE \((?:[^,]*), (.*?)(?:, [^,]*)?\)$/.exec(gpuName);if(m)gpuName=m[1].replace(/^ANGLE \w+ Renderer: /,'').replace(/ Direct3D.*$/,'').replace(/ \(0x[0-9A-Fa-f]+\)/,'');
+ if(!gpuName&&navigator.gpu)try{const a=await navigator.gpu.requestAdapter();gpuName=a?.info?.description||a?.info?.vendor||'';}catch{}})();
+function browserName(){const b=navigator.userAgentData?.brands?.find(x=>!/Not.?A.?Brand|Chromium/i.test(x.brand))||navigator.userAgentData?.brands?.find(x=>/Chromium/.test(x.brand));
+ if(b)return b.brand.replace('Google ','')+' '+b.version;const m=/(Firefox|Version)\/(\d+)/.exec(navigator.userAgent);return m?(m[1]==='Version'?'Safari':m[1])+' '+m[2]:navigator.userAgent.slice(0,40);}
+async function diagnostics(){const t0=performance.now();let server=false;try{await fetch('/api/servers',{cache:'no-store'});server=true;}catch{}const ping=Math.round(performance.now()-t0);
+ const est=await navigator.storage?.estimate?.().catch(()=>null);const persisted=await navigator.storage?.persisted?.().catch(()=>false);
+ return {launcher:LAUNCHER_VERSION,browser:browserName(),userAgent:navigator.userAgent,gpu:gpuName,renderer:'WebGL2',webgpu:!!navigator.gpu,crossOriginIsolated,
+  audio:audioInfo,setSinkId:CAN_SINK,keyboardLock:CAN_KB_LOCK,server,ping,lastStartBytes:Number(localStorage.getItem('aaLoadBytes'))||0,
+  storageUsed:est?.usage??null,storageQuota:est?.quota??null,persisted:!!persisted,display:window.screen.width+'x'+window.screen.height+'@'+devicePixelRatio};}
+let lastDiag=null;
+async function renderGameFiles(){const d=lastDiag=await diagnostics();const box=$('#statusTiles');
+ const tile=(label,v,s,ok)=>{const x=el('div','tile');x.append(i18nEl('span','label',label),el('span','v',v),el('span','s'+(ok?' ok':''),s||''));return x;};
+ const devLabel=CAN_SINK&&getField('audioDevice')?$('#audioDevice').selectedOptions[0]?.textContent:t('system_default');
+ const allFeatures=CAN_SINK&&CAN_KB_LOCK;
+ box.replaceChildren(
+  tile('game',"America's Army 2.8.5",d.lastStartBytes?t('lastStart',{n:mb(d.lastStartBytes)}):t('filesOnDemand'),!!d.lastStartBytes),
+  tile('account_server',t(d.server?'online':'offline'),d.server?d.ping+' ms':'',d.server),
+  tile('launcher_version',LAUNCHER_VERSION,''),
+  tile('graphics_engine','WebGL2',d.gpu),
+  tile('audio',devLabel,d.audio.rate?t('channelsRate',{c:d.audio.channels,r:nf(d.audio.rate)}):''),
+  tile('browser',d.browser,t(allFeatures?'all_features_available':'someFeaturesChrome'),allFeatures));
+ if(d.storageQuota){const p=Math.max(1,Math.round(100*d.storageUsed/d.storageQuota));$('#storageBar').style.width=p+'%';$('#storageText').textContent=t('storageOf',{u:mb(d.storageUsed)+' MB',q:nf(d.storageQuota/1073741824,1)+' GB'});}
+ const ps=$('#persistStorage');ps.checked=d.persisted;ps.disabled=d.persisted||!navigator.storage?.persist;$('#persistState').textContent=t(d.persisted?'on':'off');}
+$('#persistStorage').onchange=async e=>{const ok=await navigator.storage.persist().catch(()=>false);e.target.checked=ok;e.target.disabled=ok;$('#persistState').textContent=t(ok?'on':'off');};
+$('#deleteFiles').onclick=async()=>{try{for(const k of await caches.keys())await caches.delete(k);}catch{}
+ try{const root=await navigator.storage.getDirectory();for await (const name of root.keys())await root.removeEntry(name,{recursive:true});}catch{}
+ localStorage.removeItem('aaLoadBytes');$('#deleteFiles').textContent=t('deleted');setTimeout(()=>{$('#deleteFiles').textContent=t('delete_game_files');},2500);renderGameFiles();};
+$('#copyDiag').onclick=async()=>{const d=lastDiag||await diagnostics();try{await navigator.clipboard.writeText(JSON.stringify(d,null,1));$('#copyDiag').textContent=t('copied');}catch{$('#copyDiag').textContent=t('copyFailed');}
+ setTimeout(()=>{$('#copyDiag').textContent=t('copy_data');},2500);};
+
+// Settings that act in the launcher itself: picture filters on the game window, FPS in the bar, server list refresh.
+function applyLiveSettings(){const s=localSettings();const g=1/Number(s.gamma||1);for(const id of ['gammaR','gammaG','gammaB'])$('#'+id).setAttribute('exponent',String(g));
+ $('#game').style.setProperty('--game-filter',`brightness(${s.brightness}) contrast(${s.contrast})${s.gamma!=1?' url(#gammaFilter)':''}`);
+ clearInterval(serverTimer);serverTimer=0;if(s.serverRefresh!=='manual')serverTimer=setInterval(()=>{if(!gameRunning)refreshServers();},Number(s.serverRefresh||1)*60000);}
+let serverTimer=0;
+
+// Ini files handed to the game. The player's own ArmyOps.ini/User.ini (or the originals) are the base; options from the
+// other tabs are written into their keys, and keys added by hand stay. "From ArmyOps.ini" leaves the resolution alone.
 const TEXTURE_LEVEL={high:null,medium:'Lower',low:'Low'};
+function setIniKey(text,section,key,value){const re=new RegExp('^'+key+'=.*$','m');if(re.test(text))return text.replace(re,key+'='+value);
+ const head=new RegExp('^\\['+section.replace(/\./g,'\\.')+'\\]\\s*$','m');return head.test(text)?text.replace(head,'$&\n'+key+'='+value):text.replace(/\s*$/,'\n\n['+section+']\n'+key+'='+value+'\n');}
 // The launcher signs the player in on our account service; the original game then continues through its own LAN PLAY
 // path (americasarmy.com login servers no longer exist). [AGP.HumanController] gets the player's name so the original
 // pre-login page shows it and the profile file becomes save\<name>.dat; no password and no auto-login are stored.
 function lanUserIni(text,name){const set=(k,v)=>{const re=new RegExp('^'+k+'=.*$','m');text=re.test(text)?text.replace(re,k+'='+v):text.replace(/^\[AGP\.HumanController\]\s*$/m,'$&\n'+k+'='+v);};
  set('sSavedUserName',name);set('sSavedUserPassword','');set('bDontRememberUsernameAndPassword','False');set('bAutoLoad','False');return text;}
-async function iniOverrides(s){const out={};
- if(me){const base=s.ini?.['User.ini']||await (await fetch('/User.ini')).text();out['User.ini']=lanUserIni(base,me.username);}
- else if(s.ini?.['User.ini'])out['User.ini']=s.ini['User.ini'];
- if(s.ini?.['ArmyOps.ini']){out['ArmyOps.ini']=s.ini['ArmyOps.ini'];return out;}
- const [w,h]=(s.resolution||'1024x768').split('x');const level=TEXTURE_LEVEL[s.textureQuality||'high'];if(s.resolution==='1024x768'&&!level)return out;
- let text=await (await fetch('/Default.ini')).text();
- for(const key of ['WindowedViewportX','FullscreenViewportX','MenuViewportX'])text=text.replace(new RegExp('^'+key+'=.*$','m'),key+'='+w);
- for(const key of ['WindowedViewportY','FullscreenViewportY','MenuViewportY'])text=text.replace(new RegExp('^'+key+'=.*$','m'),key+'='+h);
+const fetchText=async u=>{try{const r=await fetch(u);return r.ok?await r.text():null;}catch{return null;}};
+async function iniOverrides(s){const out={},D=DEFAULTS;
+ // User.ini: player name, mouse and network options.
+ const userChanged=s.mouseSensitivity!=D.mouseSensitivity||s.invertMouse!==D.invertMouse||s.networkSpeed!==D.networkSpeed;
+ let user=s.ini?.['User.ini']||((me||userChanged)?await fetchText('/User.ini'):null);
+ if(user!=null){if(me)user=lanUserIni(user,me.username);
+  if(s.mouseSensitivity!=D.mouseSensitivity)user=setIniKey(user,'Engine.PlayerInput','MouseSensitivity',Number(s.mouseSensitivity).toFixed(6));
+  if(s.invertMouse!==D.invertMouse)user=setIniKey(user,'Engine.PlayerInput','bInvertMouse',s.invertMouse?'True':'False');
+  if(s.networkSpeed!==D.networkSpeed)user=setIniKey(user,'Engine.Player','ConfiguredInternetSpeed',s.networkSpeed==='high'?'20000':'10000');
+  out['User.ini']=user;}
+ // ArmyOps.ini: resolution, textures, volumes.
+ const res=s.resolution||D.resolution,level=TEXTURE_LEVEL[s.textureQuality||'high'];
+ const vol=s.masterVolume!=D.masterVolume||s.effectsVolume!=D.effectsVolume||s.musicVolume!=D.musicVolume;
+ const armyChanged=(res!=='ini'&&res!==D.resolution)||level||vol||s.speakerLayout==='hrtf';
+ if(!s.ini?.['ArmyOps.ini']&&!armyChanged)return out;
+ let text=s.ini?.['ArmyOps.ini']||await fetchText('/Default.ini');if(text==null)return out;
+ if(res!=='ini'&&res!==D.resolution){const [w,h]=res.split('x');
+  for(const key of ['WindowedViewportX','FullscreenViewportX','MenuViewportX'])text=text.replace(new RegExp('^'+key+'=.*$','m'),key+'='+w);
+  for(const key of ['WindowedViewportY','FullscreenViewportY','MenuViewportY'])text=text.replace(new RegExp('^'+key+'=.*$','m'),key+'='+h);}
  if(level)text=text.replace(/^(TextureDetail(?!Lightmap)\w*)=.*$/mg,'$1='+level);
+ if(vol){text=setIniKey(text,'ALAudio.ALAudioSubsystem','SoundVolume',(s.masterVolume*s.effectsVolume).toFixed(6));text=setIniKey(text,'ALAudio.ALAudioSubsystem','MusicVolume',(s.masterVolume*s.musicVolume).toFixed(6));}
+ if(s.speakerLayout==='hrtf')text=setIniKey(text,'ALAudio.ALAudioSubsystem','Use3DSound','True');
  out['ArmyOps.ini']=text;return out;}
 
 // Play flow
@@ -245,28 +474,54 @@ $('#playBack').onclick=closeAll;
 let worker=null,gameRunning=false,gameSize={width:1024,height:768},enterCount=0;
 $('#playGo').onclick=async()=>{const srv=servers.find(x=>x.id===selectedServer);if(!srv||srv.demo||srv.players>=srv.maxPlayers)return;
  if(srv.password&&!$('#srvPassword').value){$('#sdStatus').textContent=t('enterPassword');$('#sdStatus').className='detail-status bad';$('#srvPassword').focus();return;}const s={...DEFAULTS,...localSettings()};
- if(!crossOriginIsolated){$('#progress').classList.remove('hidden');$('#progressText').textContent=t('noIsolation');return;}
- running=true;$('#playGo').disabled=true;$('#progress').classList.remove('hidden');$('#progressText').textContent=t('loadingFiles');
- const expected=Number(localStorage.getItem('aaLoadBytes'))||0;let bytes=0;
+ if(!crossOriginIsolated){$('#sdStatus').textContent=t('noIsolation');$('#sdStatus').className='detail-status bad';return;}
+ running=true;$('#playGo').disabled=true;
  if(s.displayMode==='fullscreen')$('#game').requestFullscreen?.().catch(()=>{});
- const ini=await iniOverrides(s);
+ startDownload(srv);
+ const ini=await iniOverrides(s);if(!running)return;
  const sens=Number(/^MenuMouseSens=([0-9.]+)/m.exec(ini['User.ini']||'')?.[1]);if(sens>0)menuMouseSens=sens;
- const canvas=$('#screen');const offscreen=canvas.transferControlToOffscreen();
+ const offscreen=screen.transferControlToOffscreen();
  worker=new Worker(new URL('../gpu-init-worker.mjs',import.meta.url),{type:'module'});
  worker.onmessage=({data})=>{
   if(data.status==='LOG'){(window.aaLog||=[]).push(data.line);if(window.aaLog.length>2000)window.aaLog.shift();if(/^AAPreLoginPage\.Opened\(\)/.test(data.line))lanPlay();return;}
-  if(data.status==='FILES'){bytes=data.bytes;$('#progressDetail').textContent=data.files+' '+t('files')+', '+t('downloaded')+' '+(bytes/1048576).toFixed(1)+' MB';
-   $('#progressBar').style.width=(expected?Math.min(96,bytes/expected*100):Math.min(90,10+data.files))+'%';return;}
+  if(data.status==='FILES'){dl.bytes=data.bytes;dl.file=data.name;dl.samples.push([performance.now(),data.bytes]);if(!gameRunning)renderDownload();return;}
   if(data.status==='EXEC'){(window.aaExec||=[]).push(data);return;}
   if(data.status==='RUNNING'){$('#progressText').textContent=t('startingEngine');return;}
   if(data.status==='SIZE'){gameSize={width:data.width,height:data.height};$('#screen').style.aspectRatio=data.width+'/'+data.height;showGame();return;}
-  if(data.status==='LIVE'){if(!gameRunning)showGame();if(bytes)localStorage.setItem('aaLoadBytes',String(bytes));setGameStatus(data.ticksPerSecond);return;}
-  if(data.status==='LIVE_STOPPED'||data.status==='FAIL'){$('#gameStatus').classList.add('stopped');$('#gameStatus').textContent=t('stopped')+': '+String(data.error||'').slice(0,120);$('#progressText').textContent=t('stopped')+': '+String(data.error||'').slice(0,200);}
+  if(data.status==='LIVE'){if(!gameRunning)showGame();if(dl.bytes)localStorage.setItem('aaLoadBytes',String(dl.bytes));setGameStatus(data.ticksPerSecond);return;}
+  if(data.status==='LIVE_STOPPED'||data.status==='FAIL'){const msg=t('stopped')+': '+String(data.error||'');$('#gameStatus').classList.add('stopped');$('#gameStatus').textContent=msg.slice(0,120);
+   stopDownloadTimer();$('#progressText').textContent=t('stopped');$('#progressDetail').textContent=msg.slice(0,300);$('#progressDetail').classList.remove('hidden');}
  };
  // Development only: launcher.html?map=Urban_Assault?listen starts straight on a map instead of the original menu.
  const devMap=new URLSearchParams(location.search).get('map')||'';
  worker.postMessage({canvas:offscreen,live:true,map:devMap,ini,fpsLimit:s.fpsLimit==='auto'?0:Number(s.fpsLimit)},[offscreen]);
  presence('game');};
+
+// Download panel (design 06). Files are fetched the first time the engine opens them, so the total is unknown up front:
+// the bar is determinate only when the previous successful start recorded its size (localStorage aaLoadBytes).
+const dl={bytes:0,file:'',samples:[],expected:0,timer:0};
+const nf=(v,d=0)=>new Intl.NumberFormat(lang==='pl'?'pl-PL':'en-US',{minimumFractionDigits:d,maximumFractionDigits:d}).format(v);
+const mb=b=>{const m=b/1048576;return nf(m,m<100?1:0);};
+function startDownload(srv){Object.assign(dl,{bytes:0,file:'',samples:[[performance.now(),0]],expected:Number(localStorage.getItem('aaLoadBytes'))||0});
+ closeAll();$('#home').classList.add('hidden');$('#pageView').classList.add('hidden');document.body.classList.remove('paging');$('#download').classList.remove('hidden');
+ $('#dlServer').textContent=srv.name+' · '+srv.map;$('#progressText').textContent=t('downloading_game_files');
+ $('#progressDetail').classList.add('hidden');$('#progressTrack').classList.toggle('indeterminate',!dl.expected);
+ stopDownloadTimer();dl.timer=setInterval(renderDownload,500);renderDownload();$('#dlCancel').focus();}
+function stopDownloadTimer(){clearInterval(dl.timer);dl.timer=0;}
+function renderDownload(){const now=performance.now();while(dl.samples.length>2&&now-dl.samples[1][0]>3000)dl.samples.shift();
+ const [t0,b0]=dl.samples[0],span=(now-t0)/1000,speed=span>0.4?(dl.bytes-b0)/span:0;
+ const track=$('#progressTrack');
+ if(dl.expected){const pct=Math.min(99,Math.floor(dl.bytes/dl.expected*100));$('#dlPct').textContent=pct+'%';$('#progressBar').style.width=pct+'%';track.setAttribute('aria-valuenow',String(pct));
+  $('#dlBytes').textContent=mb(dl.bytes)+' / '+mb(Math.max(dl.expected,dl.bytes))+' MB';
+  const left=Math.max(0,dl.expected-dl.bytes);$('#dlLeft').textContent=speed>1024&&left?t('about')+Math.max(1,Math.round(left/speed))+' s':'-';}
+ else{$('#dlPct').textContent='';track.removeAttribute('aria-valuenow');$('#dlBytes').textContent=mb(dl.bytes)+' MB';$('#dlLeft').textContent=t('firstStart');}
+ $('#dlSpeed').textContent=nf(speed/1048576,1)+' MB/s';
+ $('#dlFile').textContent=dl.file?String(dl.file).replace(/^(\.\.?\/)+/,'').replace(/^.*?\b(Maps|System|Textures|StaticMeshes|Sounds|Music|Animations|Karma|Help)\//i,'$1/'):'';}
+// Cancel: stop the worker and go back to the server browser. The canvas was handed to the worker, so it is replaced.
+$('#dlCancel').onclick=()=>{stopDownloadTimer();if(worker){worker.terminate();worker=null;}running=false;lanPlayed=false;enterCount=0;
+ if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
+ const fresh=screen.cloneNode(false);screen.replaceWith(fresh);bindScreen(fresh);
+ $('#download').classList.add('hidden');$('#home').classList.remove('hidden');presence('launcher');open('play');refreshServers();};
 // The player is already signed in by the launcher, so the original pre-login page continues through its own LAN PLAY
 // button. The menu cursor follows mouse deltas: push it into the top-left corner (it clamps there), then move it onto
 // the button (AAPreLoginPage LAN PLAY at 709,341 in the 1024x768 menu) and click in separate frames.
@@ -278,33 +533,245 @@ async function lanPlay(){if(lanPlayed||!worker)return;lanPlayed=true;const wait=
  send({kind:'button',button:0,down:true});await wait(250);send({kind:'button',button:0,down:false});}
 // Game bar (design 07): "Game running · N fps", server · map, Fullscreen, Exit.
 function setGameStatus(fps){const st=$('#gameStatus');st.classList.remove('stopped');st.textContent=t('ready');
- if(fps){st.append(' · ');const f=document.createElement('span');f.className='fps';f.textContent=fps+' fps';st.appendChild(f);}}
-function showGame(){if(gameRunning)return;gameRunning=true;closeAll();document.body.classList.add('playing');$('#home').classList.add('hidden');$('#game').classList.remove('hidden');$('#screen').focus();
+ if(fps&&localSettings().fpsBar!==false){st.append(' · ');const f=document.createElement('span');f.className='fps';f.textContent=fps+' fps';st.appendChild(f);}}
+function showGame(){if(gameRunning)return;gameRunning=true;closeAll();stopDownloadTimer();$('#download').classList.add('hidden');document.body.classList.add('playing');$('#home').classList.add('hidden');$('#game').classList.remove('hidden');$('#screen').focus();
  const srv=servers.find(x=>x.id===selectedServer);$('#gameServer').textContent=srv?srv.name+' · '+srv.map:'';setGameStatus(0);
  $('#gameHint').textContent=t('enterHint');}
 // Console commands for development and tests: aaConsole('GETALL Pawn Location') -> result arrives in window.aaExec.
 window.aaConsole=command=>{if(worker)worker.postMessage({kind:'exec',command,id:Date.now()});};
 $('#exitGame').onclick=()=>{location.reload();};
+// Lock browser shortcuts (Chrome and Edge): in fullscreen, Ctrl+W/Ctrl+T go to the game; holding Esc leaves fullscreen.
+document.addEventListener('fullscreenchange',()=>{if(!CAN_KB_LOCK)return;if(document.fullscreenElement&&gameRunning&&localSettings().lockKeys)navigator.keyboard.lock().catch(()=>{});else navigator.keyboard.unlock();});
 $('#fullscreenBtn').onclick=()=>{document.fullscreenElement?document.exitFullscreen():$('#game').requestFullscreen?.();$('#screen').focus();};
 
-// Input to the original game window
-const screen=$('#screen');const send=m=>worker&&worker.postMessage(m);
-screen.addEventListener('keydown',ev=>{if(ev.metaKey)return;ev.preventDefault();send({kind:'key',code:ev.code,down:true,repeat:ev.repeat});
- if(ev.code==='Enter'&&!ev.repeat&&enterCount<2){enterCount++;if(enterCount>=2)$('#gameHint').innerHTML=t('mouseHint');else $('#gameHint').textContent=t('enterHint2');}});
-screen.addEventListener('keyup',ev=>{ev.preventDefault();send({kind:'key',code:ev.code,down:false});});
+// Input to the original game window. The canvas is replaced after a cancelled start, so listeners are bound per canvas.
+let screen=$('#screen');const send=m=>worker&&worker.postMessage(m);
 const toGame=ev=>{const r=screen.getBoundingClientRect();return {x:(ev.clientX-r.left)*gameSize.width/r.width,y:(ev.clientY-r.top)*gameSize.height/r.height};};
-screen.addEventListener('mousemove',ev=>{const p=toGame(ev);send({kind:'move',dx:ev.movementX,dy:ev.movementY,x:p.x,y:p.y});});
 // Click captures the mouse (pointer lock, raw input where the browser offers it); Esc releases it (browser rule).
 function captureMouse(){if(document.pointerLockElement===screen||!screen.requestPointerLock)return;
+ if(localSettings().rawMouse===false){try{screen.requestPointerLock()?.catch?.(()=>{});}catch{}return;}
  try{const r=screen.requestPointerLock({unadjustedMovement:true});if(r?.catch)r.catch(()=>{try{screen.requestPointerLock()?.catch?.(()=>{});}catch{}});}catch{try{screen.requestPointerLock();}catch{}}}
 document.addEventListener('pointerlockchange',()=>{const locked=document.pointerLockElement===screen;if(locked&&enterCount>=2)$('#gameHint').textContent='';else if(!locked&&gameRunning&&enterCount>=2)$('#gameHint').innerHTML=t('mouseHint');});
-screen.addEventListener('mousedown',ev=>{screen.focus();ev.preventDefault();captureMouse();send({kind:'button',button:ev.button,down:true});});
-screen.addEventListener('mouseup',ev=>{ev.preventDefault();send({kind:'button',button:ev.button,down:false});});
-screen.addEventListener('contextmenu',ev=>ev.preventDefault());
-screen.addEventListener('wheel',ev=>{ev.preventDefault();send({kind:'wheel',delta:ev.deltaY<0?120:-120});},{passive:false});
+function bindScreen(c){screen=c;
+ c.addEventListener('keydown',ev=>{if(ev.metaKey)return;ev.preventDefault();send({kind:'key',code:ev.code,down:true,repeat:ev.repeat});
+  if(ev.code==='Enter'&&!ev.repeat&&enterCount<2){enterCount++;if(enterCount>=2)$('#gameHint').innerHTML=t('mouseHint');else $('#gameHint').textContent=t('enterHint2');}});
+ c.addEventListener('keyup',ev=>{ev.preventDefault();send({kind:'key',code:ev.code,down:false});});
+ c.addEventListener('mousemove',ev=>{const p=toGame(ev);send({kind:'move',dx:ev.movementX,dy:ev.movementY,x:p.x,y:p.y});});
+ c.addEventListener('mousedown',ev=>{c.focus();ev.preventDefault();captureMouse();send({kind:'button',button:ev.button,down:true});});
+ c.addEventListener('mouseup',ev=>{ev.preventDefault();send({kind:'button',button:ev.button,down:false});});
+ c.addEventListener('contextmenu',ev=>ev.preventDefault());
+ c.addEventListener('wheel',ev=>{ev.preventDefault();send({kind:'wheel',delta:ev.deltaY<0?120:-120});},{passive:false});}
+bindScreen(screen);
+
+// Stats pages (design profile.html, toplist.html, clan-profile.html; README sections 5 and 7). Routes: #/player/<name>,
+// #/ranking, #/clan/<tag>. Data comes from /api/stats/*; empty data shows empty states, never invented numbers.
+const PAGES={profile:1,ranking:1,clan:1};
+const fmtN=v=>v==null?'-':nf(v);
+const fmtKD=v=>v==null?'-':nf(v,2);
+const hm=(sec,sep='h ')=>{const m=Math.round((sec||0)/60);return Math.floor(m/60)+sep+String(m%60).padStart(2,'0')+'m';};
+const hours=sec=>nf(Math.round((sec||0)/3600))+' h';
+const dateStr=ts=>ts?new Date(ts*1000).toLocaleDateString(lang==='pl'?'pl-PL':'en-US',{day:'numeric',month:'short',year:'numeric'}):'-';
+const dateTime=ts=>ts?new Date(ts*1000).toLocaleString(lang==='pl'?'pl-PL':'en-US',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}):'-';
+const playerLink=(name,cls='plink')=>{const a=el('a',cls,name);a.href='#/player/'+encodeURIComponent(name);return a;};
+const clanLink=(tag,text)=>{const a=el('a','plink',text);a.href='#/clan/'+encodeURIComponent(tag);return a;};
+const insignia=(r,size=24)=>{const i=el('img','insignia');i.src='launcher/assets/ranks/'+r.icon+'.svg';i.alt=r.name;i.title=r.name;i.width=i.height=size;return i;};
+const meterEl=(p,color)=>{const m=el('span','meter');const b=el('span');b.style.width=Math.max(0,Math.min(100,p||0))+'%';if(color)b.style.background=color;m.appendChild(b);return m;};
+const emptyEl=key=>el('p','empty-state',t(key));
+const panel=(cls,title,...kids)=>{const s=el('section','panel '+(cls||''));if(title){const h=el('div','panel-head');h.appendChild(typeof title==='string'?el('h2','',title):title);s.appendChild(h);}s.append(...kids);return s;};
+function showPage(id){$('#home').classList.add('hidden');$('#download').classList.add('hidden');$('#pageView').classList.remove('hidden');document.body.classList.add('paging');
+ for(const p of Object.keys(PAGES))$('#'+p).classList.toggle('hidden',p!==id);$('#pageView').scrollTop=0;}
+function hidePages(){$('#pageView').classList.add('hidden');document.body.classList.remove('paging');if(!running)$('#home').classList.remove('hidden');}
+function route(){closeAll();renderRoute();}
+async function renderRoute(){const h=decodeURIComponent(location.hash||'');let m;
+ if((m=/^#\/player\/(.+)$/.exec(h)))return renderJacket(m[1]);
+ if(h==='#/ranking')return renderRanking();
+ if((m=/^#\/clan\/(.+)$/.exec(h)))return renderClan(m[1]);
+ if(h.startsWith('#/')||h==='#'||h==='')hidePages();}
+window.addEventListener('hashchange',route);
+function go(hash){if(location.hash===hash)route();else location.hash=hash;}
+async function copyText(btn,text){try{await navigator.clipboard.writeText(text);btn.textContent=t('copied');}catch{btn.textContent=t('copyFailed');}const k=btn.dataset.i18n;setTimeout(()=>{btn.textContent=t(k);},2000);}
+const btnEl=(cls,key,onclick)=>{const b=i18nEl('button','btn '+cls,key);b.type='button';if(onclick)b.onclick=onclick;return b;};
+
+// Player profile: personnel jacket
+let jacketReq=0;
+async function renderJacket(name){const req=++jacketReq;showPage('profile');const box=$('#profile');
+ let p;try{p=await api('stats/player/'+encodeURIComponent(name));}catch(err){if(req!==jacketReq)return;box.replaceChildren(el('p','eyebrow',t('ranking')),panel('','',emptyEl(err.status===404?'noSuchPlayer':'statsUnavailable')));return;}
+ if(req!==jacketReq)return;const s=p.stats,own=me&&me.username===p.name;
+ // Header: avatar, rank, name + name history, country, clan, status, actions
+ const av=el('span','avatar s128');paintAvatar(av,{username:p.name,avatar:p.avatar});
+ const rankRow=el('div','rank-row');rankRow.append(insignia(s.rank,40),el('span','rank-name',s.rank.name+' · '+s.rank.abbr));
+ const nameRow=el('div','name-row');nameRow.appendChild(el('h1','jacket-name',p.name));
+ const histWrap=el('div','hist-wrap'),histBtn=btnEl('btn-outline btn-small-h','name_history');histBtn.setAttribute('aria-expanded','false');
+ const pop=el('div','hist-pop glass hidden');pop.setAttribute('role','dialog');pop.appendChild(i18nEl('span','label','player_name_history'));
+ for(const h of p.nameHistory){const it=el('div','hist-item'),top=el('span','hist-top');top.appendChild(el('span','hn',h.name));if(h.current)top.appendChild(i18nEl('span','tag tag-current','current'));
+  it.append(top,el('span','hd',dateStr(h.from)+' '+t('to')+' '+(h.to?dateStr(h.to):t('today'))));pop.appendChild(it);}
+ pop.appendChild(i18nEl('span','hist-note','stats_stay_on_one_account_name_changes_are_logge'));
+ histBtn.onclick=()=>{const openNow=pop.classList.toggle('hidden');histBtn.setAttribute('aria-expanded',String(!openNow));histBtn.textContent=t(openNow?'name_history':'hide_name_history');histBtn.dataset.i18n=openNow?'name_history':'hide_name_history';};
+ histWrap.append(histBtn,pop);nameRow.appendChild(histWrap);
+ const meta=el('div','jacket-meta');
+ if(p.country){const c=el('span','with-flag');c.append(flagImg(p.country),countryName(p.country));meta.appendChild(c);}
+ const clanSpan=el('span');if(p.clan)clanSpan.append(t('clan_2')+' ',clanLink(p.clan.tag,'['+p.clan.tag+'] '+p.clan.name));else clanSpan.append(t('noClan'));meta.appendChild(clanSpan);
+ meta.appendChild(el('span',p.online?'status-on':'status-off',p.inGame?t('onlineInGameC'):p.online?t('online_in_the_launcher'):p.lastSeen?t('lastSeen',{t:ago(p.lastSeen)}):t('offline')));
+ const acts=el('div','jacket-actions');
+ if(me&&!own&&!me.friends.some(f=>f.toLowerCase()===p.name.toLowerCase())){const b=btnEl('btn-row','add_friend',async()=>{b.disabled=true;try{await api('friends/add',{username:p.name});await refreshMe();b.textContent=t('friendAdded');}catch(err){b.disabled=false;b.textContent=err.message;}});acts.appendChild(b);}
+ if(p.clan)acts.appendChild(btnEl('btn-outline','open_clan',()=>go('#/clan/'+encodeURIComponent(p.clan.tag))));
+ const share=btnEl('btn-outline','share_profile',()=>copyText(share,location.origin+location.pathname+'#/player/'+encodeURIComponent(p.name)));acts.appendChild(share);
+ const who=el('div','jacket-who');who.append(rankRow,nameRow,meta,acts);
+ const left=el('div','jacket-id');left.append(av,who);
+ // Honor box
+ const hb=el('div','honor-box'),hh=el('div','between');hh.append(i18nEl('span','label','honor'),el('span','label',p.positions?t('positions',{g:nf(p.positions.global),c:p.positions.country?nf(p.positions.country):'-',n:p.country?countryName(p.country):''}):t('notRankedYet')));
+ const hl=el('div','honor-line');const nb=el('div','honor-bar');nb.append(meterEl(s.honor.percent,'var(--aac-honor)'),el('span','hint',s.honor.need?t('honorNeed',{p:Math.floor(s.honor.percent),n:nf(s.honor.toGo)}):t('maxHonor')));
+ hl.append(el('span','honor-now mono',String(s.honor.level)),nb,el('span','honor-next mono',s.honor.need?String(s.honor.level+1):''));
+ const promo=s.rank.next!=null?t('promotion',{r:s.rank.name,n:s.rank.nextName,s:nf(s.rank.next-s.score)}):t('topRank',{r:s.rank.name});
+ hb.append(hh,hl,el('span','hint faint',promo),meterEl(s.rank.percent,'var(--aac-gold)'));
+ const head=el('section','panel jacket-head');head.append(left,hb);
+ // Headline stats
+ const tile=(label,val,cls,sub)=>{const x=el('div','stat-tile');x.append(i18nEl('span','label',label),el('span','big mono '+cls,val),el('span','hint',sub));return x;};
+ const per=v=>v==null?(p.tracked?t('underHour'):t('noRoundsShort')):t('perHour',{n:nf(v)});
+ const tiles=el('div','stat-tiles');tiles.append(tile('kills',fmtN(s.kills),'k',per(s.killsPerHour)),tile('deaths',fmtN(s.deaths),'d',per(s.deathsPerHour)),
+  tile('kdLabel',p.tracked?fmtKD(s.kd):'-','',p.tracked?t('roundsN',{n:nf(s.rounds)}):t('noRoundsShort')),tile('score',fmtN(s.score),'sc',per(s.scorePerHour)));
+ // Indicators
+ const ind=el('div','ind-tiles');
+ for(const [k,label,hint,color] of [['activity','activity','hours_played_in_the_last_30_days_100_at_30_h','var(--aac-activity)'],['popularity','popularity','popularityHint','var(--aac-popularity)'],['experience','experience','total_playtime_100_at_400_h','var(--aac-experience)']]){
+  const x=el('div','ind-tile'),ic=el('span','ind-icon'),img=el('img');img.src='launcher/assets/icons/'+k+'.svg';img.alt='';ic.appendChild(img);
+  const body=el('div','ind-body'),top=el('div','between');top.append(i18nEl('span','ind-name',label),el('span','mono ind-pct',nf(s.indicators[k],0)+'%'));top.lastChild.style.color=color;
+  body.append(top,meterEl(s.indicators[k],color),i18nEl('span','hint',hint));x.append(ic,body);ind.appendChild(x);}
+ // Daily score
+ const daily=el('div','daily');const best=Math.max(...p.daily.map(d=>d.score));
+ if(best>0){const bars=el('div','bars');for(const d of p.daily){const b=el('span','bar');b.style.height=Math.max(2,Math.round(100*d.score/best))+'%';b.title=d.day+': '+nf(d.score);bars.appendChild(b);}
+  const axis=el('div','axis');axis.append(el('span','',p.daily[0].day.slice(5)),el('span','',p.daily[15].day.slice(5)),el('span','',p.daily[29].day.slice(5)));daily.append(bars,axis);}
+ else daily.appendChild(emptyEl('noRoundsYet'));
+ const dHead=el('div','panel-head');dHead.append(i18nEl('h2','','daily_score'),el('span','hint',best>0?t('bestDay',{n:nf(best)}):t('last30')));
+ const dailyPanel=el('section','panel');dailyPanel.append(dHead,daily);
+ // Maps
+ const mapsPanel=el('section','panel'),mHead=el('div','panel-head'),mSearch=el('input','input input-s');mSearch.type='search';mSearch.placeholder=t('enter_a_map_name');mSearch.setAttribute('aria-label',mSearch.placeholder);
+ mHead.append(el('h2','',t('mapsN',{n:p.maps.length})),mSearch);const mList=el('div','maps-list');mapsPanel.append(mHead,mList);let openMap=null;
+ const drawMaps=()=>{const q=mSearch.value.trim().toLowerCase();const list=p.maps.filter(m=>!q||m.map.toLowerCase().includes(q));
+  if(!p.maps.length)return mList.replaceChildren(emptyEl('noMapsYet'));if(!list.length)return mList.replaceChildren(emptyEl('noMapMatch'));
+  const head=el('div','mrow mrow-head');head.append(i18nEl('span','label','map_2'),el('span'),i18nEl('span','label r','score'),i18nEl('span','label r','kills'),i18nEl('span','label r','kdLabel'),i18nEl('span','label r','time'),el('span'));
+  mList.replaceChildren(head,...list.map(m=>{const wrap=el('div','map-item'+(openMap===m.map?' open':''));const row=el('div','mrow');
+   const det=btnEl('btn-link',openMap===m.map?'hide':'details',()=>{openMap=openMap===m.map?null:m.map;drawMaps();});
+   row.append(thumbEl({map:m.map,thumb:MAP_THUMBS.has(slug(m.map))?slug(m.map):null}),el('span','mname',m.map),el('span','mono r sc',fmtN(m.score)),el('span','mono r',fmtN(m.kills)),el('span','mono r',fmtKD(m.kd)),el('span','mono r',hm(m.seconds)),det);wrap.appendChild(row);
+   if(openMap===m.map){const g=el('div','map-detail');const cell=(l,v,c)=>{const x=el('div','cell');x.append(i18nEl('span','label',l),el('span','mono '+(c||''),v));return x;};
+    const last=el('div','cell');last.append(i18nEl('span','label','last_seen'),el('span','v',m.lastServer||'-'),el('span','hint',dateTime(m.lastAt)));
+    g.append(cell('kills',fmtN(m.kills),'k'),cell('deaths',fmtN(m.deaths),'d'),cell('kdLabel',fmtKD(m.kd)),cell('time_played',hm(m.seconds)),cell('score',fmtN(m.score),'sc'),last);
+    const bars=el('div','map-ind');for(const [k,c] of [['activity','var(--aac-activity)'],['popularity','var(--aac-popularity)'],['experience','var(--aac-experience)']]){const x=el('div');x.append(i18nEl('span','label',k),meterEl(m.indicators[k],c));bars.appendChild(x);}
+    wrap.append(g,bars);}
+   return wrap;}));};
+ mSearch.oninput=drawMaps;drawMaps();
+ // Match history
+ const mhPanel=el('section','panel'),mhHead=el('div','panel-head'),mhFilter=el('input','input input-s');mhFilter.type='search';mhFilter.placeholder=t('filterWith');mhFilter.setAttribute('aria-label',mhFilter.placeholder);
+ mhHead.append(i18nEl('h2','','match_history'),mhFilter);const mhList=el('div','match-list'),mhFoot=el('div','panel-foot');mhPanel.append(mhHead,mhList,mhFoot);let shown=10;
+ const drawMatches=()=>{const q=mhFilter.value.trim().toLowerCase();const list=p.matches.filter(m=>!q||(m.with||[]).some(n=>n.toLowerCase().includes(q)));
+  if(!p.matches.length)mhList.replaceChildren(emptyEl('noMatchesYet'));else if(!list.length)mhList.replaceChildren(emptyEl('noMatchMatch'));
+  else{const head=el('div','hrow hrow-head');for(const [k,c] of [['server_and_map',''],['played',''],['score','r'],['kdPair','r'],['kdr','r'],['length','r']])head.appendChild(i18nEl('span','label '+c,k));head.prepend(el('span'));
+   mhList.replaceChildren(head,...list.slice(0,shown).map(m=>{const r=el('div','hrow'),w=el('div','who');const sm=el('span','sm',m.server+' · '+m.map);w.append(sm,el('span','hint',(m.with||[]).length?t('withN',{n:m.with.join(', ')}):''));
+    r.append(thumbEl({map:m.map,thumb:MAP_THUMBS.has(slug(m.map))?slug(m.map):null}),w,el('span','hint',dateTime(m.at)),el('span','mono r sc',fmtN(m.score)),el('span','mono r',m.kills+' / '+m.deaths),el('span','mono r',fmtKD(m.deaths?m.kills/m.deaths:m.kills)),el('span','mono r',hm(m.seconds)));return r;}));}
+  mhFoot.replaceChildren();if(list.length>shown){mhFoot.appendChild(btnEl('btn-outline','load_more_matches',()=>{shown+=10;drawMatches();}));}
+  const lt=el('span','hint');lt.textContent=p.lastTracked?t('lastTracked',{s:p.lastTracked.server+' · '+p.lastTracked.map,d:dateTime(p.lastTracked.at)}):'';mhFoot.appendChild(lt);};
+ mhFilter.oninput=()=>{shown=10;drawMatches();};drawMatches();
+ // Side column
+ const kv=(rows)=>{const box=el('div','kv');for(const [k,v,link] of rows){const r=el('div','kv-row');r.appendChild(i18nEl('span','k',k));const val=el('span','v');if(link)val.appendChild(link);else val.textContent=v;r.appendChild(val);box.appendChild(r);}return box;};
+ const days=Math.max(1,(Date.now()/1000-p.created)/86400);
+ const service=panel('',i18nEl('h2','','service_record'),kv([['in_service_since',dateStr(p.created)],['playtime',p.tracked?t('playtimeDay',{h:nf(Math.round(s.hours)),d:nf(s.hours/days,2)}):'0 h'],
+  ['longest_session',p.longestSession?hm(p.longestSession,':').replace('m',''):'-'],['rounds_played',nf(s.rounds)],['last_online',p.online?t('online'):p.lastSeen?dateTime(p.lastSeen):'-'],['last_server',p.lastTracked?.server||'-']]));
+ const side=el('aside','jacket-side');side.appendChild(service);
+ if(own){const fo=panel('',i18nEl('h2','','friends_online'));const list=el('div','fo-list');fo.appendChild(list);side.appendChild(fo);
+  Promise.all(p.friends.map(n=>api('profile/'+encodeURIComponent(n)).catch(()=>null))).then(ps=>{const on=ps.filter(x=>x?.online);if(!on.length)return list.replaceChildren(emptyEl('noFriendsOnline'));
+   list.replaceChildren(...on.map(f=>{const r=el('div','friend fo'+(f.inGame?' game':' on'));const a=el('span','avatar');paintAvatar(a,f);const w=el('div','who');w.append(playerLink(f.username,'n'),el('span','s',t(f.inGame?'onlineInGame':'onlineLauncher')));r.append(a,w);
+    if(f.inGame)r.appendChild(btnEl('btn-row btn-xs','join',()=>{go('#');open('play');refreshServers();}));return r;}));});}
+ for(const [key,data] of [['coop_missions',p.coop],['community_maps',p.community]])side.appendChild(panel('',i18nEl('h2','',key),data?kv([['playtime',hm(data.hours*3600)],['kills',nf(data.kills)],['deaths',nf(data.deaths)],['kdLabel',fmtKD(data.kd)],['score',nf(data.score)]]):emptyEl('noRoundsShortFull')));
+ const url=location.origin+location.pathname+'#/player/'+encodeURIComponent(p.name);
+ const banner=el('div','banner');const bi=el('div','bi');bi.append(insignia(s.rank,28));const bt=el('div','bt');bt.append(el('span','bn',p.name),el('span','bs',s.rank.name+' · '+t('honorN',{n:s.honor.level})));
+ const bk=el('div','bk mono');bk.append(el('span','',p.tracked?'K/D '+fmtKD(s.kd):''),el('span','',nf(Math.round(s.hours))+' h'+(p.positions?' · #'+p.positions.global:'')));banner.append(bi,bt,bk);
+ const bbBtn=btnEl('btn-outline btn-xs','copy_bbcode',()=>copyText(bbBtn,'[url='+url+']'+p.name+' · '+s.rank.name+' · '+t('honorN',{n:s.honor.level})+'[/url]'));
+ const lnBtn=btnEl('btn-outline btn-xs','copy_link',()=>copyText(lnBtn,url));const bRow=el('div','btn-line');bRow.append(bbBtn,lnBtn);
+ side.appendChild(panel('',i18nEl('h2','','player_banner'),banner,i18nEl('p','hint','bannerHint'),bRow));
+ const main=el('div','jacket-main');main.append(dailyPanel,mapsPanel,mhPanel);const cols=el('div','jacket-cols');cols.append(main,side);
+ box.replaceChildren(el('p','eyebrow',t('jacketEyebrow',{n:p.serviceNo})),head,tiles,ind,cols);}
+
+// Ranking: Players / Ranks / Clans
+const rk={tab:'players',period:'all',country:'',map:'',q:'',page:1,sort:null};let rkReq=0,rkData=null;
+async function renderRanking(){showPage('ranking');const box=$('#ranking');
+ if(!box.dataset.built){box.dataset.built='1';
+  const head=el('div','rank-head'),title=el('div');title.append(i18nEl('p','eyebrow','america_s_army_2_8_5'),i18nEl('h1','page-title','ranking'),el('p','lead-s'));title.lastChild.id='rkLead';
+  const tabs=el('div','seg seg-lg');tabs.setAttribute('role','tablist');for(const [k,l] of [['players','players_2'],['ranks','ranks'],['clans','clans']]){const b=i18nEl('button','btn',l);b.type='button';b.dataset.tab=k;b.setAttribute('role','tab');b.onclick=()=>{rk.tab=k;rk.page=1;rk.sort=null;loadRanking();};tabs.appendChild(b);}
+  head.append(title,tabs);const podium=el('div','podium');podium.id='rkPodium';
+  const pan=el('section','panel rank-panel'),f=el('div','filters');
+  const q=el('input','input');q.type='search';q.id='rkSearch';q.dataset.i18nPlaceholder='search_player';q.placeholder=t('search_player');let tm=0;q.oninput=()=>{clearTimeout(tm);tm=setTimeout(()=>{rk.q=q.value.trim();rk.page=1;loadRanking();},250);};
+  const c=el('select','input');c.id='rkCountry';c.setAttribute('aria-label',t('country'));c.onchange=()=>{rk.country=c.value;rk.page=1;loadRanking();};
+  const m=el('select','input');m.id='rkMap';m.setAttribute('aria-label',t('map_2'));m.onchange=()=>{rk.map=m.value;rk.page=1;loadRanking();};
+  const per=el('div','seg');per.id='rkPeriod';for(const [k,l] of [['all','all_time'],['30d','30_days'],['7d','7_days']]){const b=i18nEl('button','btn',l);b.type='button';b.dataset.v=k;b.onclick=()=>{rk.period=k;rk.page=1;loadRanking();};per.appendChild(b);}
+  const info=el('span','hint rk-info');info.id='rkInfo';f.append(q,c,m,per,info);
+  const table=el('div','rk-table');table.id='rkTable';const foot=el('div','rk-foot');foot.id='rkFoot';pan.append(f,table,foot);box.append(head,podium,pan);}
+ loadRanking();}
+async function loadRanking(){const req=++rkReq;const qs=new URLSearchParams({tab:rk.tab,period:rk.period,country:rk.country,map:rk.map,q:rk.q,page:rk.page});
+ let d;try{d=await api('stats/ranking?'+qs);}catch{d=null;}if(req!==rkReq)return;rkData=d;drawRanking();}
+function drawRanking(){const d=rkData;
+ $$('#ranking .seg-lg [data-tab]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===rk.tab)));$$('#rkPeriod [data-v]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===rk.period)));
+ $('#rkLead').textContent=d?(d.totals.players?t('trackingN',{p:nf(d.totals.players),k:nf(d.totals.kills)}):t('trackingNone')):t('statsUnavailable');
+ const cSel=$('#rkCountry');if(!cSel.options.length){fillCountries(cSel,rk.country,false);cSel.options[0].textContent=t('all_countries');}
+ const mSel=$('#rkMap');mSel.replaceChildren(Object.assign(el('option','',t('all_maps')),{value:''}),...(d?.maps||[]).map(x=>Object.assign(el('option','',x),{value:x})));mSel.value=rk.map;
+ const players=rk.tab==='players';$('#rkSearch').placeholder=t(rk.tab==='clans'?'searchClan':'search_player');
+ for(const id of ['#rkSearch','#rkCountry','#rkMap','#rkPeriod'])$(id).classList.toggle('hidden',rk.tab==='ranks');
+ $('#rkInfo').textContent=players&&d?t('pageInfo',{p:d.page,n:d.pages,k:d.perPage}):'';
+ const table=$('#rkTable'),foot=$('#rkFoot'),pod=$('#rkPodium');foot.replaceChildren();pod.replaceChildren();
+ if(!d)return table.replaceChildren(emptyEl('statsUnavailable'));
+ const cols=rk.tab==='players'?[['#','pos',''],['player','name',''],['honor','honor','r h'],['kills','kills','r k'],['deaths','deaths','r d'],['kdLabel','kd','r'],['score','score','r sc'],['time_played','seconds','r']]
+  :rk.tab==='clans'?[['#','position',''],['clanCol','tag',''],['members','members','r'],['avg_honor','avgHonor','r h'],['kills','kills','r k'],['deaths','deaths','r d'],['kdLabel','kd','r'],['score','score','r sc'],['time','seconds','r']]
+  :[['rank_2','score',''],['','name',''],['scoreNeeded','score','r sc'],['players_2','players','r'],['activity','a','r'],['popularity','p','r'],['experience','e','r']];
+ let rows=[...d.rows];if(rk.sort&&rk.tab!=='ranks'){const [k,dir]=rk.sort;rows.sort((a,b)=>((a[k]>b[k])-(a[k]<b[k]))*dir);}
+ const head=el('div','rk-row rk-'+rk.tab+' rk-hd');for(const [l,k,c] of cols){const b=el('button','label '+c.split(' ')[0],l==='#'?'#':l?t(l):'');b.type='button';
+  if(rk.tab!=='ranks'&&k!=='name'){b.onclick=()=>{rk.sort=[k==='pos'?'position':k,rk.sort?.[0]===k&&rk.sort[1]===-1?1:-1];drawRanking();};}else b.disabled=true;head.appendChild(b);}
+ if(!rows.length){table.replaceChildren(head,emptyEl(rk.tab==='clans'?(d.totals.players?'noClansMatch':'noClansYet'):(d.totals.players?'no_players_match_these_filters':'noRankingYet')));}
+ else table.replaceChildren(head,...rows.map(r=>{const row=el('div','rk-row rk-'+rk.tab);
+  if(rk.tab==='players'){const n=el('span','pl');if(r.country)n.appendChild(flagImg(r.country,countryName(r.country)));n.append(insignia(r.rank,22),playerLink(r.name));if(me?.username===r.name)row.classList.add('me');
+   row.append(el('span','mono pos'+(r.position<=3?' top':''),String(r.position)),n,el('span','mono r h',String(r.honor)),el('span','mono r k',nf(r.kills)),el('span','mono r d',nf(r.deaths)),el('span','mono r',fmtKD(r.kd)),el('span','mono r sc',nf(r.score)),el('span','mono r',hm(r.seconds,'h')));}
+  else if(rk.tab==='clans'){const n=el('span','pl');if(r.country)n.appendChild(flagImg(r.country,countryName(r.country)));n.appendChild(clanLink(r.tag,'['+r.tag+'] '+r.name));
+   row.append(el('span','mono pos',String(r.position)),n,el('span','mono r',String(r.members)),el('span','mono r h',String(r.avgHonor)),el('span','mono r k',nf(r.kills)),el('span','mono r d',nf(r.deaths)),el('span','mono r',fmtKD(r.kd)),el('span','mono r sc',nf(r.score)),el('span','mono r',hours(r.seconds)));}
+  else{const ind=k=>{const w=el('span','r ind');if(r.indicators[k]==null)w.textContent='-';else w.appendChild(meterEl(r.indicators[k],'var(--aac-'+k+')'));return w;};
+   row.append(insignia(r,28),el('span','pl',r.name+' · '+r.abbr),el('span','mono r sc',nf(r.score)),el('span','mono r',nf(r.players)),ind('activity'),ind('popularity'),ind('experience'));}
+  return row;}));
+ // Podium: top 3 of the players ranking
+ if(players&&rk.page===1&&!rk.q&&d.rows.length)for(const r of d.rows.slice(0,3)){const c=el('div','pod pod'+r.position);const w=el('div','pw');const nm=el('div','pn');if(r.country)nm.appendChild(flagImg(r.country));nm.appendChild(playerLink(r.name));
+  w.append(nm,el('span','hint',r.rank.name+' · '+t('honorN',{n:r.honor})),el('span','mono',t('killsKd',{k:nf(r.kills),d:fmtKD(r.kd)})));c.append(el('span','pod-n mono',String(r.position)),insignia(r.rank,36),w);pod.appendChild(c);}
+ // Pager and Show me
+ if(players&&d.pages>1){const pg=el('div','pager');const add=(label,page,cur)=>{const b=el('button','btn btn-page'+(cur?' cur':''),label);b.type='button';b.disabled=page<1||page>d.pages;b.onclick=()=>{rk.page=page;loadRanking();};pg.appendChild(b);};
+  add(t('previous'),d.page-1);const pages=[...new Set([1,d.page-1,d.page,d.page+1,d.pages])].filter(x=>x>=1&&x<=d.pages).sort((a,b)=>a-b);let prev=0;
+  for(const x of pages){if(x-prev>1)pg.appendChild(el('span','hint','...'));add(String(x),x,x===d.page);prev=x;}add(t('next'),d.page+1);foot.appendChild(pg);}
+ if(players&&d.me){const sm=el('div','show-me');sm.append(el('span','mono pos top','#'+d.me.position),insignia(d.me.rank,24),el('span','n',d.me.name),el('span','mono hint',t('killsKd',{k:nf(d.me.kills),d:fmtKD(d.me.kd)})));
+  if(d.me.page)sm.appendChild(btnEl('btn-link','show_me',()=>{rk.page=d.me.page;loadRanking();}));foot.appendChild(sm);}}
+
+// Clan profile
+let clanReq=0;
+async function renderClan(tag){const req=++clanReq;showPage('clan');const box=$('#clan');let c;
+ try{c=await api('stats/clan/'+encodeURIComponent(tag));}catch(err){if(req!==clanReq)return;box.replaceChildren(i18nEl('p','eyebrow','rankingClans'),panel('','',emptyEl(err.status===404?'noSuchClan':'statsUnavailable')));return;}
+ if(req!==clanReq)return;
+ const badge=el('span','clan-badge mono','['+c.tag+']');const info=el('div','clan-info');const meta=el('div','jacket-meta');
+ if(c.country){const x=el('span','with-flag');x.append(flagImg(c.country),countryName(c.country));meta.appendChild(x);}
+ const tg=el('span');tg.append(t('tag')+' ',el('b','gold mono','['+c.tag+']'));meta.append(tg,el('span','',t('registered',{d:dateStr(c.created)})));if(c.position)meta.appendChild(el('span','',t('clanPos',{n:c.position})));
+ const acts=el('div','jacket-actions');if(c.discord)acts.appendChild(Object.assign(i18nEl('a','btn btn-outline','clan_discord'),{href:c.discord,target:'_blank',rel:'noopener'}));
+ const share=btnEl('btn-outline','share',()=>copyText(share,location.origin+location.pathname+'#/clan/'+encodeURIComponent(c.tag)));acts.appendChild(share);
+ info.append(i18nEl('span','label','clan_profile'),el('h1','jacket-name',c.name),meta,acts);
+ const figs=el('div','clan-figs');const fig=(l,v,cls)=>{const x=el('div','tile');x.append(i18nEl('span','label',l),el('span','mono big '+(cls||''),v));return x;};
+ figs.append(fig('members',String(c.members.length)),fig('avg_honor',String(c.avgHonor),'h'),fig('online_now',String(c.online),'k'),fig('time_played',hours(c.totals.seconds)));
+ const head=el('section','panel clan-head');const l=el('div','jacket-id');l.append(badge,info);head.append(l,figs);
+ const tot=el('div','stat-tiles');const n=c.members.length;
+ const tile=(label,val,cls,sub)=>{const x=el('div','stat-tile');x.append(i18nEl('span','label',label),el('span','big mono '+cls,val),el('span','hint',sub));return x;};
+ tot.append(tile('total_kills',nf(c.totals.kills),'k',t('sumOf',{n})),tile('total_deaths',nf(c.totals.deaths),'d',t('sumOf',{n})),tile('kdLabel',fmtKD(c.totals.kd),'',t('clan_average')),tile('total_score',nf(c.totals.score),'sc',c.position?t('clanPos',{n:c.position}):''));
+ const pan=el('section','panel'),tabs=el('div','seg seg-lg'),body=el('div','rk-table');let tab='members';
+ const draw=()=>{tabs.querySelectorAll('button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===tab)));
+  if(tab==='members'){const hd=el('div','rk-row rk-members rk-hd');for(const [k,cl] of [['member',''],['honor','r'],['kills','r'],['deaths','r'],['kdLabel','r'],['score','r'],['joined',''],['time','r'],['status','']])hd.appendChild(i18nEl('span','label '+cl,k));
+   body.replaceChildren(hd,...c.members.map(m=>{const r=el('div','rk-row rk-members'),nm=el('span','pl');if(m.country)nm.appendChild(flagImg(m.country));nm.append(insignia(m.rank,22),playerLink(m.name));if(m.leader)nm.appendChild(i18nEl('span','tag tag-official','leader'));
+    r.append(nm,el('span','mono r h',String(m.honor)),el('span','mono r k',nf(m.kills)),el('span','mono r d',nf(m.deaths)),el('span','mono r',fmtKD(m.kd)),el('span','mono r sc',nf(m.score)),el('span','hint',dateStr(m.joined)),el('span','mono r',hours(m.seconds)),el('span',m.online?'status-on':'hint',t(m.online?'online':'offline')));return r;}));}
+  else{if(!c.maps.length)return body.replaceChildren(emptyEl('noMapsYet'));const hd=el('div','rk-row rk-cmaps rk-hd');for(const [k,cl] of [['map_2',''],['kills','r'],['deaths','r'],['kdLabel','r'],['score','r'],['time','r']])hd.appendChild(i18nEl('span','label '+cl,k));hd.prepend(el('span'));
+   body.replaceChildren(hd,...c.maps.map(m=>{const r=el('div','rk-row rk-cmaps');r.append(thumbEl({map:m.map,thumb:MAP_THUMBS.has(slug(m.map))?slug(m.map):null}),el('span','pl',m.map),el('span','mono r k',nf(m.kills)),el('span','mono r d',nf(m.deaths)),el('span','mono r',fmtKD(m.kd)),el('span','mono r sc',nf(m.score)),el('span','mono r',hours(m.seconds)));return r;}));}};
+ for(const [k,l] of [['members',t('membersN',{n})],['maps',t('map_stats')]]){const b=el('button','btn',l);b.type='button';b.dataset.tab=k;b.setAttribute('role','tab');b.onclick=()=>{tab=k;draw();};tabs.appendChild(b);}
+ pan.append(tabs,body);draw();
+ box.replaceChildren(i18nEl('p','eyebrow','rankingClans'),head,tot,pan);}
 
 // Presence: real online count from heartbeats.
 let where='launcher';function presence(w){if(w)where=w;if(me)api('presence',{where}).then(d=>{$('#onlineCount').textContent=d.online;}).catch(()=>{});}
-setInterval(()=>{presence();if(!gameRunning)refreshServers();},30000);
+setInterval(()=>presence(),30000);
 
-applyLanguage();await refreshMe();await refreshServers();presence();checkOAuthReturn();
+buildSettings();applyLanguage();await refreshMe();applyLiveSettings();route();await refreshServers();presence();checkOAuthReturn();

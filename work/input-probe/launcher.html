@@ -59,6 +59,26 @@
   </div>
 </main>
 
+<!-- Downloading game files (design 06): files come on demand, the first time the engine opens them -->
+<main id="download" class="download hidden">
+  <section id="progress" class="window dl" aria-labelledby="progressText">
+    <div class="dl-head">
+      <div class="dl-title"><span class="label" id="dlServer"></span><h2 id="progressText" data-i18n="downloading_game_files">Downloading game files</h2></div>
+      <span class="dl-pct mono" id="dlPct"></span>
+    </div>
+    <div class="dl-track" id="progressTrack" role="progressbar" aria-valuemin="0" aria-valuemax="100" data-i18n-aria="download_progress"><div id="progressBar"></div></div>
+    <div class="dl-figures">
+      <div><span class="label" data-i18n="downloaded">Downloaded</span><span class="mono" id="dlBytes">0 MB</span></div>
+      <div><span class="label" data-i18n="speed">Speed</span><span class="mono" id="dlSpeed">-</span></div>
+      <div><span class="label" data-i18n="remaining">Remaining</span><span class="mono" id="dlLeft">-</span></div>
+    </div>
+    <p class="dl-file mono" id="dlFile"></p>
+    <p class="dl-error hidden" id="progressDetail" role="alert"></p>
+    <div class="dl-foot"><p data-i18n="files_are_stored_in_your_browser_next_launch_wil">Files are stored in your browser. Next launch will be much faster.</p>
+      <button type="button" class="btn btn-outline" id="dlCancel" data-i18n="cancel">Cancel</button></div>
+  </section>
+</main>
+
 <!-- Sign in / register (design 02, 03) -->
 <div class="overlay hidden" id="authOverlay">
   <section id="auth" class="window w480" role="dialog" aria-modal="true" aria-labelledby="authTitle">
@@ -154,7 +174,6 @@
         <div class="detail-players" id="sdPlayerList"></div>
         <div class="field hidden" id="sdPasswordField"><label class="label" for="srvPassword" data-i18n="server_password">Server password</label><input class="input" id="srvPassword" type="password" autocomplete="off"></div>
         <label class="check" for="srvSpec"><input id="srvSpec" type="checkbox"><span data-i18n="join_as_spectator_admin">Join as spectator (admin)</span></label>
-        <div id="progress" class="progress hidden"><div id="progressText"></div><div class="bar"><div id="progressBar"></div></div><div class="hint" id="progressDetail"></div></div>
         <div class="actions detail-actions"><button type="button" class="btn btn-ghost" id="playBack" data-i18n="back">Back</button><button type="button" class="btn btn-primary" id="playGo" data-i18n="join_game">Join game</button></div>
       </aside>
     </div>
@@ -162,38 +181,96 @@
   </section>
 </div>
 
-<!-- Settings (rebuilt in the settings step) -->
-<div class="overlay hidden" id="settingsOverlay">
-  <section id="settings" class="window w720" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
-    <h2 id="settingsTitle" data-i18n="settings">Settings</h2>
-    <div class="field"><label class="label" for="resolution">Resolution</label><select class="input" id="resolution"><option>800x600</option><option>1024x768</option><option>1280x960</option><option>1280x1024</option><option>1600x1200</option></select></div>
-    <div class="field"><label class="label" for="displayMode">Display mode</label><select class="input" id="displayMode"><option value="window">Window</option><option value="fullscreen">Fullscreen</option></select></div>
-    <div class="field"><label class="label" for="fpsLimit">Frame limit</label><select class="input" id="fpsLimit"><option value="auto">Auto</option><option>30</option><option>60</option><option>120</option></select></div>
-    <div class="field"><label class="label" for="textureQuality">Texture quality</label><select class="input" id="textureQuality"><option value="high">High</option><option value="medium">Medium</option><option value="low">Low</option></select></div>
-    <div class="field"><div class="tabs ini-tabs"><button type="button" class="btn" data-ini="ArmyOps.ini" aria-selected="true">ArmyOps.ini</button><button type="button" class="btn" data-ini="User.ini" aria-selected="false">User.ini</button></div>
-      <textarea class="input" id="iniText" spellcheck="false" style="height:180px;padding:12px;font-family:var(--aac-font-data);font-size:13px"></textarea>
-      <div class="actions"><button type="button" class="btn btn-ghost btn-small" id="iniImport">Import</button><button type="button" class="btn btn-ghost btn-small" id="iniDefault">Default</button><button type="button" class="btn btn-ghost btn-small" id="iniClear">Clear</button></div>
-      <input type="file" id="iniFile" accept=".ini,text/plain" hidden></div>
-    <p class="hint" id="settingsError" role="alert"></p>
-    <div class="actions"><button type="button" class="btn btn-ghost" id="settingsReset">Restore defaults</button><button type="button" class="btn btn-primary" id="settingsSave">Save</button></div>
+<!-- Settings (design settings-*.html, README section 6): one modal, six tabs; rows of the first four tabs are built
+     from SETTINGS_TABS in launcher.js, the .ini files and Game files tabs are below. -->
+<div class="overlay overlay-top hidden" id="settingsOverlay">
+  <section id="settings" class="window settings" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="modal-head"><div><h2 id="settingsTitle" data-i18n="settings">Settings</h2><p class="sub" data-i18n="saved_to_your_account_and_loaded_on_any_computer"></p></div>
+      <button type="button" class="btn btn-outline" data-close data-i18n="close">Close</button></div>
+    <div class="settings-body">
+      <nav class="settings-nav" role="tablist" aria-label="Settings sections" id="settingsNav"></nav>
+      <div class="settings-panels" id="settingsPanels">
+        <div class="settings-panel hidden" id="setPanel-ini" role="tabpanel">
+          <div class="srow-set"><div class="set-text"><span class="set-label" data-i18n="sync_with_account">Sync with account</span><span class="set-hint" id="iniSyncNote"></span></div>
+            <div class="set-control"><span class="set-ok" id="iniSyncState"></span></div></div>
+          <div class="ini-grid">
+            <div class="ini-main">
+              <div class="seg seg-wide ini-tabs" role="group"><button type="button" class="btn" data-ini="ArmyOps.ini" aria-pressed="true">ArmyOps.ini</button><button type="button" class="btn" data-ini="User.ini" aria-pressed="false">User.ini</button></div>
+              <label class="label" for="iniText" id="iniLabel"></label>
+              <textarea class="input ini-text" id="iniText" spellcheck="false"></textarea>
+              <div class="ini-actions"><button type="button" class="btn btn-row" id="iniImport" data-i18n="import_from_file">Import from file</button><button type="button" class="btn btn-outline" id="iniExport" data-i18n="export">Export</button><button type="button" class="btn btn-outline" id="iniDefault" data-i18n="restore_defaults">Restore defaults</button><button type="button" class="btn btn-outline" id="iniClear" data-i18n="iniClear">Clear</button></div>
+              <input type="file" id="iniFile" accept=".ini,text/plain" hidden>
+            </div>
+            <aside class="ini-side"><p class="set-hint" data-i18n="changes_from_the_video_audio_and_controls_tabs_g"></p><p class="set-hint" data-i18n="iniEmptyNote"></p></aside>
+          </div>
+        </div>
+        <div class="settings-panel hidden" id="setPanel-files" role="tabpanel">
+          <h3 class="set-h" data-i18n="status">Status</h3>
+          <div class="status-tiles" id="statusTiles"></div>
+          <h3 class="set-h" data-i18n="browser_storage">Browser storage</h3>
+          <div class="set-group">
+            <div class="srow-set"><div class="set-text"><span class="set-label" data-i18n="game_files_in_browser"></span><span class="set-hint" data-i18n="the_game_keeps_files_locally_so_later_launches_d"></span></div>
+              <div class="set-control"><div class="storage"><span class="meter"><span id="storageBar"></span></span><span class="mono" id="storageText">-</span></div></div></div>
+            <div class="srow-set"><div class="set-text"><span class="set-label" data-i18n="persistent_storage"></span><span class="set-hint" data-i18n="the_browser_won_t_delete_game_files_during_autom"></span></div>
+              <div class="set-control"><label class="check"><input type="checkbox" id="persistStorage"><span id="persistState"></span></label></div></div>
+          </div>
+          <h3 class="set-h" data-i18n="repair">Repair</h3>
+          <div class="set-group">
+            <div class="srow-set"><div class="set-text"><span class="set-label" data-i18n="delete_game_files_from_browser"></span><span class="set-hint" data-i18n="frees_disk_space_the_game_downloads_again_on_nex"></span></div>
+              <div class="set-control"><button type="button" class="btn btn-danger" id="deleteFiles" data-i18n="delete_game_files">Delete game files</button></div></div>
+            <div class="srow-set"><div class="set-text"><span class="set-label" data-i18n="diagnostic_data"></span><span class="set-hint" data-i18n="copy_and_paste_it_on_discord_when_you_report_a_p"></span></div>
+              <div class="set-control"><button type="button" class="btn btn-row btn-block" id="copyDiag" data-i18n="copy_data">Copy data</button></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="settings-foot">
+      <p class="set-hint"><span data-i18n="optionsTagged">Options tagged</span> <span class="tag tag-chrome" data-i18n="chrome_and_edge">Chrome and Edge</span> <span data-i18n="only_work_in_those_browsers">only work in those browsers.</span></p>
+      <p class="field-error" id="settingsError" role="alert"></p>
+      <div class="actions"><button type="button" class="btn btn-ghost" id="settingsReset" data-i18n="restore_defaults">Restore defaults</button><button type="button" class="btn btn-ghost" data-close data-i18n="cancel">Cancel</button><button type="button" class="btn btn-primary" id="settingsSave" data-i18n="save">Save</button></div>
+    </div>
   </section>
 </div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="gammaFilter"><feComponentTransfer><feFuncR type="gamma" id="gammaR" exponent="1"/><feFuncG type="gamma" id="gammaG" exponent="1"/><feFuncB type="gamma" id="gammaB" exponent="1"/></feComponentTransfer></filter></svg>
 
-<!-- Profile, friends, help/support/discord, ranking: rebuilt in later steps -->
-<div class="overlay hidden" id="profileOverlay"><section id="profile" class="window w720" role="dialog" aria-modal="true">
-  <div class="between"><div style="display:flex;gap:16px;align-items:center"><span class="avatar s120" id="profileAvatar"></span><div><h2 id="profileName"></h2><p class="hint" id="profileSince"></p></div></div><button type="button" class="btn btn-ghost btn-small" data-close data-i18n="close">Close</button></div>
-  <div class="between"><span class="label" data-i18n="rounds_played">Rounds</span><b class="mono" id="statRounds">0</b><span class="label" data-i18n="honor">Honor</span><b class="mono" id="statHonor">0</b><span class="label" data-i18n="kills">Kills</span><b class="mono" id="statKills">0</b><span class="label">Last</span><b class="mono" id="statLast">-</b></div>
+<!-- Stats pages (design profile.html, toplist.html, clan-profile.html): full pages under the top bar, filled by launcher.js
+     from /api/stats/*. Until the multiplayer server runs they show empty states, never invented numbers. -->
+<div id="pageView" class="page-view hidden">
+  <main id="profile" class="page hidden" aria-label="Personnel jacket"></main>
+  <main id="ranking" class="page hidden" aria-label="Ranking"></main>
+  <main id="clan" class="page hidden" aria-label="Clan profile"></main>
+</div>
+<!-- Friends (design modal-friends) -->
+<div class="overlay hidden" id="friendsOverlay"><section id="friends" class="window w640 modal" role="dialog" aria-modal="true" aria-labelledby="friendsTitle">
+  <div class="modal-head"><div><h2 id="friendsTitle" data-i18n="friends">Friends</h2><p class="sub" id="friendCount"></p></div><button type="button" class="btn btn-outline" data-close data-i18n="close">Close</button></div>
+  <form id="friendForm" class="field" novalidate><label class="label" for="friendName" data-i18n="add_a_friend">Add a friend</label>
+    <div class="friend-add"><input class="input" id="friendName" name="username" required autocomplete="off" spellcheck="false" data-i18n-placeholder="player_name" placeholder="Player name">
+    <button class="btn btn-secondary btn-add" data-i18n="add">Add</button></div>
+    <p class="field-error hidden" id="friendError" role="alert"></p></form>
+  <div id="friendList" class="friend-list"></div>
 </section></div>
-<div class="overlay hidden" id="friendsOverlay"><section id="friends" class="window w560" role="dialog" aria-modal="true" aria-labelledby="friendsTitle">
-  <h2 id="friendsTitle" data-i18n="friends">Friends</h2>
-  <form id="friendForm" class="actions"><input class="input" name="username" required><button class="btn btn-primary" data-i18n="add_friend">Add friend</button></form>
-  <p class="hint" id="friendError" role="alert"></p><ul id="friendList"></ul>
-  <div class="actions"><button type="button" class="btn btn-ghost" data-close data-i18n="close">Close</button></div>
+<!-- Help, Support, Discord (design modal-help-support-discord) -->
+<div class="overlay hidden" id="helpModalOverlay"><section id="helpModal" class="window w440 modal" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+  <div class="modal-head"><h2 id="helpTitle" data-i18n="help">Help</h2><button type="button" class="btn btn-outline" data-close data-i18n="close">Close</button></div>
+  <div class="faq">
+    <div class="tile"><span class="q" data-i18n="the_game_won_t_start">The game won't start</span><span class="a" data-i18n="you_need_a_browser_with_webgl2_for_example_an_up"></span></div>
+    <div class="tile"><span class="q" data-i18n="the_game_runs_slowly">The game runs slowly</span><span class="a" data-i18n="lower_resolution_and_texture_quality_in_settings"></span></div>
+    <div class="tile"><span class="q" data-i18n="i_forgot_my_password">I forgot my password</span><span class="a" data-i18n="if_you_added_an_email_when_registering_we_ll_sen"></span></div>
+  </div>
+  <button type="button" class="btn btn-secondary" data-open="discordModal" data-i18n="report_a_problem">Report a problem</button>
 </section></div>
-<div class="overlay hidden" id="helpModalOverlay"><section id="helpModal" class="window w560" role="dialog" aria-modal="true"><h2 data-i18n="help">Help</h2><div class="note" data-i18n-html="helpBody"></div><div class="actions"><button type="button" class="btn btn-ghost" data-close data-i18n="close">Close</button></div></section></div>
-<div class="overlay hidden" id="supportModalOverlay"><section id="supportModal" class="window w560" role="dialog" aria-modal="true"><h2 data-i18n="support_the_project">Support the project</h2><div class="note" data-i18n="supportBody"></div><div class="actions"><button type="button" class="btn btn-ghost" data-close data-i18n="close">Close</button></div></section></div>
-<div class="overlay hidden" id="discordModalOverlay"><section id="discordModal" class="window w560" role="dialog" aria-modal="true"><h2>Discord</h2><div class="note" data-i18n="discordBody"></div><div class="actions"><button type="button" class="btn btn-ghost" data-close data-i18n="close">Close</button></div></section></div>
-<div class="overlay hidden" id="rankingOverlay"><section id="ranking" class="window w720" role="dialog" aria-modal="true"><h2 data-i18n="ranking">Ranking</h2><div class="note">-</div><div class="actions"><button type="button" class="btn btn-ghost" data-close data-i18n="close">Close</button></div></section></div>
+<div class="overlay hidden" id="supportModalOverlay"><section id="supportModal" class="window w440 modal" role="dialog" aria-modal="true" aria-labelledby="supportTitle">
+  <div class="modal-head"><h2 id="supportTitle" data-i18n="support">Support</h2><button type="button" class="btn btn-outline" data-close data-i18n="close">Close</button></div>
+  <p class="body" data-i18n="servers_bandwidth_and_further_work_on_the_port_a"></p>
+  <div class="tile"><span class="label" data-i18n="this_month_s_goal">This month's goal</span><span class="mono big" id="supportGoal"></span><span class="hint" data-i18n="server_and_game_file_hosting_costs"></span></div>
+  <a class="btn btn-primary" id="supportLink" target="_blank" rel="noopener" data-i18n="support_the_project">Support the project</a>
+</section></div>
+<div class="overlay hidden" id="discordModalOverlay"><section id="discordModal" class="window w440 modal" role="dialog" aria-modal="true" aria-labelledby="discordTitle">
+  <div class="modal-head"><h2 id="discordTitle">Discord</h2><button type="button" class="btn btn-outline" data-close data-i18n="close">Close</button></div>
+  <p class="body" data-i18n="set_up_matches_report_bugs_and_follow_progress_o"></p>
+  <div class="tile"><span class="label" data-i18n="invite">Invite</span><span class="mono invite" id="discordInvite"></span></div>
+  <a class="btn btn-primary btn-discord-big" id="discordLink" target="_blank" rel="noopener" data-i18n="open_discord">Open Discord</a>
+</section></div>
 
 <!-- Game running (design 07): thin top bar, the original game below -->
 <section id="game" class="hidden" aria-label="America's Army">

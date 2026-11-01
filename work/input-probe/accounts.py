@@ -16,12 +16,51 @@ PRESENCE_SECONDS=60
 MAX_INI=256*1024
 MAX_AVATAR=200*1024
 DEFAULT_SETTINGS={'language':'en','resolution':'1024x768','displayMode':'window','fpsLimit':'auto','textureQuality':'high','ini':{}}
+# Launcher settings (design settings tabs, README section 6): allowed values per key.
+SETTING_CHOICES={'language':{'pl','en'},'displayMode':{'window','fullscreen'},'fpsLimit':{'auto','30','60','90','120','144'},
+ 'textureQuality':{'high','medium','low'},'speakerLayout':{'stereo','hrtf','quad','surround51'},'sampleRate':{'auto','44100','48000'},
+ 'audioLatency':{'balanced','low'},'serverRefresh':{'1','2','5','manual'},'networkSpeed':{'standard','high'}}
+SETTING_RANGES={'brightness':(0.5,1.5),'contrast':(0.5,1.5),'gamma':(0.5,2.5),'masterVolume':(0,2),'effectsVolume':(0,1),'musicVolume':(0,1),'mouseSensitivity':(0.5,10)}
+SETTING_FLAGS={'muteInBackground','invertMouse','rawMouse','lockKeys','fpsBar'}
 class AccountError(Exception):
  def __init__(self,status,message):super().__init__(message);self.status=status
 class Accounts:
  def __init__(self,path):
   self.path=Path(path);self.lock=threading.Lock();self.presence={}
   self.data=json.loads(self.path.read_text()) if self.path.exists() else {'users':{},'sessions':{}}
+  # Stable account id (stats key, survives name changes), service number for the personnel jacket, name history.
+  changed=False
+  for u in sorted(self.data['users'].values(),key=lambda u:(u.get('created',0),u['username'].lower())):
+   if not u.get('id'):u['id']=secrets.token_hex(8);changed=True
+   if not u.get('serviceNo'):u['serviceNo']=self._next_service_no();changed=True
+   if 'nameHistory' not in u:u['nameHistory']=[];changed=True
+  if changed and self.path.parent.exists():self._save()
+ def _next_service_no(self):return 1+max([u.get('serviceNo') or 0 for u in self.data['users'].values()] or [0])
+ def account_id(self,user):return user['id']
+ def service_number(self,user):return user['serviceNo']
+ def name_history(self,user):
+  """Current name first, then earlier names with the dates they were used (README section 7)."""
+  cur={'name':user['username'],'from':user.get('nameSince') or user['created'],'to':None,'current':True}
+  return [cur]+[{**h,'current':False} for h in reversed(user.get('nameHistory',[]))]
+ def rename(self,token,new_name):
+  """Change the player name; the old one goes to nameHistory with its dates. Stats stay on the account id."""
+  user=self.user(token);old=user['username']
+  if new_name==old:return user
+  if not isinstance(new_name,str) or not USERNAME.match(new_name):raise AccountError(400,NAME_RULE)
+  if self._key(new_name)!=self._key(old) and self._key(new_name) in self.data['users']:raise AccountError(409,'Ta nazwa gracza jest już zajęta')
+  now=int(time.time())
+  with self.lock:
+   user['nameHistory'].append({'name':old,'from':user.get('nameSince') or user['created'],'to':now})
+   user['username']=new_name;user['nameSince']=now
+   self.data['users'].pop(self._key(old));self.data['users'][self._key(new_name)]=user
+   for s in self.data['sessions'].values():
+    if s['user']==self._key(old):s['user']=self._key(new_name)
+   for t in self.data.get('tickets',{}).values():
+    if t['user']==self._key(old):t['user']=self._key(new_name)
+   for u in self.data['users'].values():u['friends']=[new_name if f.lower()==old.lower() else f for f in u.get('friends',[])]
+   if old in self.presence:self.presence[new_name]=self.presence.pop(old)
+   self._save()
+  return user
  def _save(self):
   tmp=self.path.with_suffix('.tmp');tmp.write_text(json.dumps(self.data,indent=1));os.replace(tmp,self.path)
  @staticmethod
@@ -42,7 +81,8 @@ class Accounts:
   with self.lock:
    if self._key(username) in self.data['users']:raise AccountError(409,'Ta nazwa gracza jest już zajęta')
    user={'username':username,'email':'','salt':None,'hash':None,'identities':{},'country':country or None,'created':int(time.time()),'avatar':None,'friends':[],
-    'settings':json.loads(json.dumps(DEFAULT_SETTINGS)),'stats':{'rounds':0,'kills':0,'deaths':0,'honor':0,'lastPlayed':None},'nameHistory':[]}
+    'settings':json.loads(json.dumps(DEFAULT_SETTINGS)),'stats':{'rounds':0,'kills':0,'deaths':0,'honor':0,'lastPlayed':None},'nameHistory':[],
+    'id':secrets.token_hex(8),'serviceNo':self._next_service_no()}
    user.update(fields);self.data['users'][self._key(username)]=user;self._save()
   return user
  def _session(self,key):
@@ -99,18 +139,28 @@ class Accounts:
   if not s or s['expires']<time.time():raise AccountError(401,'Nie zalogowano')
   return self.data['users'][s['user']]
  def public(self,user):
-  return {'username':user['username'],'created':user['created'],'avatar':user['avatar'],'friends':user['friends'],'stats':user['stats'],'country':user.get('country'),'online':self.is_online(user['username']),'inGame':self.is_online(user['username'],'game')}
+  return {'username':user['username'],'created':user['created'],'avatar':user['avatar'],'friends':user['friends'],'stats':user['stats'],'country':user.get('country'),'online':self.is_online(user['username']),'inGame':self.is_online(user['username'],'game'),'lastSeen':self.last_seen(user)}
  def update_settings(self,token,settings):
   user=self.user(token)
   if not isinstance(settings,dict):raise AccountError(400,'Nieprawidłowe ustawienia')
-  allowed={'language':{'pl','en'},'displayMode':{'window','fullscreen'},'fpsLimit':{'auto','30','60','120'},'textureQuality':{'high','medium','low'}}
   merged=dict(user['settings'])
   for k,v in settings.items():
-   if k in allowed:
-    if v not in allowed[k]:raise AccountError(400,'Nieprawidłowa wartość '+k)
+   if k in SETTING_CHOICES:
+    if v not in SETTING_CHOICES[k]:raise AccountError(400,'Nieprawidłowa wartość '+k)
+    merged[k]=v
+   elif k in SETTING_RANGES:
+    lo,hi=SETTING_RANGES[k]
+    if isinstance(v,bool) or not isinstance(v,(int,float)) or not lo<=v<=hi:raise AccountError(400,'Nieprawidłowa wartość '+k)
+    merged[k]=v
+   elif k in SETTING_FLAGS:
+    if not isinstance(v,bool):raise AccountError(400,'Nieprawidłowa wartość '+k)
+    merged[k]=v
+   elif k=='audioDevice':
+    # Opaque per-site device id from the browser (AudioContext.setSinkId); empty means the system default.
+    if not isinstance(v,str) or len(v)>256 or not re.match(r'^[A-Za-z0-9+/=_\-]*$',v):raise AccountError(400,'Nieprawidłowe urządzenie audio')
     merged[k]=v
    elif k=='resolution':
-    if not re.match(r'^\d{3,4}x\d{3,4}$',str(v)):raise AccountError(400,'Nieprawidłowa rozdzielczość')
+    if v!='ini' and not re.match(r'^\d{3,4}x\d{3,4}$',str(v)):raise AccountError(400,'Nieprawidłowa rozdzielczość')
     merged[k]=v
    elif k=='ini':
     if not isinstance(v,dict) or set(v)-{'ArmyOps.ini','User.ini'}:raise AccountError(400,'Dozwolone pliki: ArmyOps.ini, User.ini')
@@ -137,7 +187,12 @@ class Accounts:
   if not user:raise AccountError(404,'Nie ma gracza o tej nazwie')
   return self.public(user)
  def heartbeat(self,token,where):
-  user=self.user(token);self.presence[user['username']]={'at':time.time(),'where':where if where in ('launcher','game') else 'launcher'}
+  user=self.user(token);now=time.time();self.presence[user['username']]={'at':now,'where':where if where in ('launcher','game') else 'launcher'}
+  # Last seen for the friends list survives a restart; written at most every 10 minutes per player.
+  if now-(user.get('lastSeen') or 0)>600:
+   with self.lock:user['lastSeen']=int(now);self._save()
+ def last_seen(self,user):
+  p=self.presence.get(user['username']);at=max(p['at'] if p else 0,user.get('lastSeen') or 0);return int(at) or None
  def is_online(self,username,where=None):
   p=self.presence.get(username);return bool(p and time.time()-p['at']<PRESENCE_SECONDS and (where is None or p['where']==where))
  def online(self,where=None):

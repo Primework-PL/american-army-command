@@ -6,12 +6,14 @@ import argparse,json,os,re
 from accounts import Accounts,AccountError
 from oauth import OAuth,OAuthError
 from udp_relay import Relay
+from stats_api import Stats
 import html,urllib.parse
 ROOT=Path(__file__).resolve().parent
 ACCOUNTS=Accounts(ROOT.parents[1]/'outputs'/'aa-accounts.json')
 COOKIE='aa_session'
 GAME_ROOT=os.path.realpath(os.environ['AAC_GAME_ROOT']) if os.environ.get('AAC_GAME_ROOT') else ''
 RELAY=Relay()
+STATS=Stats(ROOT.parents[1]/'outputs'/'aa-stats.json',ACCOUNTS)
 OAUTH=OAuth(str(ROOT.parents[1]/'outputs'/'oauth.json'))
 # Cookies: the session stays SameSite=Strict; the OAuth state and the pending sign-up must survive the redirect back
 # from Google/Discord (a cross-site top-level GET), so they are SameSite=Lax, HttpOnly and short-lived.
@@ -71,6 +73,7 @@ class Handler(SimpleHTTPRequestHandler):
    if method=='GET' and path=='/api/oauth/pending':return self._json(200,ACCOUNTS.pending(self._cookie('aa_pending')))
    if method=='GET' and path=='/api/me':u=ACCOUNTS.user(t);return self._json(200,{**ACCOUNTS.public(u),'email':u['email'],'settings':u['settings']})
    if method=='GET' and path=='/api/servers':return self._json(200,{'servers':ACCOUNTS.servers(),'online':ACCOUNTS.online()})
+   if method=='GET' and path.startswith('/api/stats/'):return self._json(*STATS.handle(path,urllib.parse.urlsplit(self.path).query,t))
    if method=='GET' and path.startswith('/api/profile/'):return self._json(200,ACCOUNTS.profile(path.rsplit('/',1)[1]))
    if method!='POST':raise AccountError(404,'Nieznany adres API')
    b=self._body()
@@ -82,6 +85,7 @@ class Handler(SimpleHTTPRequestHandler):
    if path=='/api/game-ticket':return self._json(200,{'ticket':ACCOUNTS.game_ticket(t)})
    if path=='/api/logout':ACCOUNTS.logout(t);return self._json(200,{'ok':True},cookie='')
    if path=='/api/settings':return self._json(200,{'settings':ACCOUNTS.update_settings(t,b)})
+   if path=='/api/rename':ACCOUNTS.rename(t,b.get('username'));return self._json(200,{'ok':True})
    if path=='/api/avatar':ACCOUNTS.set_avatar(t,b.get('avatar'));return self._json(200,{'ok':True})
    if path=='/api/friends/add':ACCOUNTS.add_friend(t,b.get('username'));return self._json(200,{'ok':True})
    if path=='/api/friends/remove':ACCOUNTS.remove_friend(t,b.get('username'));return self._json(200,{'ok':True})

@@ -39,4 +39,18 @@ kind,st2=b.oauth_login('google','1234567890');assert kind=='session' and b.user(
 assert b.oauth_login('discord','1234567890')[0]=='pending'
 try:b.login('NowyGracz','');raise SystemExit('password login on a Google account')
 except AccountError as e:assert e.status==401
-print('PASS accounts: names 4-19 with clan tags, country, Google/Discord first sign-in -> profile setup -> session; registration, duplicate names, password check, sessions, settings/ini validation, friends, presence count, one-use game tickets, persistence')
+# Friends list: last seen comes from presence and is kept on the account
+ta=b.register('Kowal','haslo1234');b.heartbeat(ta,'launcher');pk=b.profile('kowal');assert pk['online'] and not pk['inGame'] and pk['lastSeen']
+assert Accounts(os.path.join(d,'a.json')).profile('Kowal')['lastSeen']==pk['lastSeen']
+# Settings tabs: new keys are validated by kind; unknown keys are ignored; ini handling is unchanged
+st=b.login('Kowal','haslo1234')
+full={'resolution':'ini','fpsLimit':'144','textureQuality':'low','brightness':1.2,'contrast':0.8,'gamma':2.2,'audioDevice':'a1B2-c3_d4=','speakerLayout':'surround51',
+ 'sampleRate':'48000','audioLatency':'low','masterVolume':1.6,'effectsVolume':0.5,'musicVolume':0,'muteInBackground':False,'mouseSensitivity':3.2,'invertMouse':True,
+ 'rawMouse':False,'lockKeys':True,'serverRefresh':'manual','fpsBar':False,'networkSpeed':'high','junk':'x'}
+saved=b.update_settings(st,full);assert all(saved[k]==v for k,v in full.items() if k!='junk') and 'junk' not in saved and saved['language']=='en'
+for bad in ({'masterVolume':2.5},{'gamma':'1'},{'brightness':True},{'invertMouse':'yes'},{'speakerLayout':'7.1'},{'serverRefresh':'10'},{'audioDevice':'<x>'},{'resolution':'big'},{'fpsLimit':'75'}):
+ try:b.update_settings(st,bad);raise SystemExit('bad setting accepted: '+str(bad))
+ except AccountError as e:assert e.status==400
+assert b.update_settings(st,{'ini':{'User.ini':'[Engine.PlayerInput]\nMouseSensitivity=3.2\n','ArmyOps.ini':'  '}})['ini']=={'User.ini':'[Engine.PlayerInput]\nMouseSensitivity=3.2\n'}
+assert Accounts(os.path.join(d,'a.json')).user(st)['settings']['networkSpeed']=='high'
+print('PASS accounts: names 4-19 with clan tags, country, Google/Discord first sign-in -> profile setup -> session; registration, duplicate names, password check, sessions, settings/ini validation, friends, presence count, one-use game tickets, persistence, last seen, settings tabs')

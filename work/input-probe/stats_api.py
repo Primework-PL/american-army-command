@@ -1,0 +1,189 @@
+"""Stats API for the launcher: personnel jacket, ranking (players / ranks / clans) and clan profiles.
+
+Data comes only from the tracker (design/README.md section 7): the game server reports score, kills, deaths, leader,
+ROE, time and map per player, and the tracker writes them here per account. Until the multiplayer server runs the store
+is empty, so every endpoint answers with real, empty data and the launcher shows empty states. Nothing is invented.
+
+Store layout (JSON, keyed by the account id so name changes never split stats):
+ players: {id: {totals: {score,kills,deaths,leader,roe,seconds,rounds},
+                days: {'YYYY-MM-DD': {score,kills,deaths,seconds,rounds}},
+                maps: {map: {score,kills,deaths,seconds,rounds,lastAt,lastServer,days:{date: seconds}}},
+                coop: totals, community: totals, longest: seconds,
+                matches: [{at,server,map,with:[names],score,kills,deaths,seconds}], lastTracked: {at,server,map}}}
+ clans:   {TAG: {tag,name,country,created,leader:id,members:{id: joinedTs},discord}}"""
+import json,threading,time,datetime,urllib.parse
+from pathlib import Path
+import aac_stats
+
+PER_PAGE=25
+PERIOD_DAYS={'all':None,'30d':30,'7d':7}
+TOTAL_KEYS=('score','kills','deaths','leader','roe','seconds','rounds')
+
+def _zero():return {k:0 for k in TOTAL_KEYS}
+def _add(a,b):
+    for k in TOTAL_KEYS:a[k]=a.get(k,0)+int(b.get(k,0) or 0)
+    return a
+def _day(ts):return datetime.datetime.fromtimestamp(ts,datetime.timezone.utc).strftime('%Y-%m-%d')
+
+class StatsError(Exception):
+    def __init__(self,status,message):super().__init__(message);self.status=status
+
+class Stats:
+    def __init__(self,path,accounts):
+        self.path=Path(path);self.accounts=accounts;self.lock=threading.Lock()
+        self.data=json.loads(self.path.read_text()) if self.path.exists() else {'players':{},'clans':{}}
+        self.data.setdefault('players',{});self.data.setdefault('clans',{})
+
+    # Accounts: one launcher account = one player; the stats key is the account id.
+    def _users(self):return self.accounts.data['users'].values()
+    def _user(self,name):
+        u=self.accounts.data['users'].get(str(name).lower())
+        if not u:raise StatsError(404,'No player with this name')
+        return u
+    def _by_id(self,pid):return next((u for u in self._users() if self.accounts.account_id(u)==pid),None)
+    def _rec(self,u):return self.data['players'].get(self.accounts.account_id(u))
+    def _clan_of(self,pid):return next((c for c in self.data['clans'].values() if pid in c.get('members',{})),None)
+
+    def _totals(self,rec,days=None,map_name=None,now=None):
+        """Totals for a period (None = all time) and optionally one map."""
+        if not rec:return _zero()
+        if map_name:
+            m=rec.get('maps',{}).get(map_name)
+            if not m:return _zero()
+            if days is None:return _add(_zero(),m)
+            src=m.get('days',{})
+            cut=_day((now or time.time())-days*86400)
+            return _add(_zero(),{'seconds':sum(v for d,v in src.items() if d>cut)})
+        if days is None:return _add(_zero(),rec.get('totals',{}))
+        cut=_day((now or time.time())-days*86400);t=_zero()
+        for d,v in rec.get('days',{}).items():
+            if d>cut:_add(t,v)
+        return t
+
+    def _hours_30d(self,rec,now):return self._totals(rec,30,now=now)['seconds']/3600
+
+    def _ranked(self,days=None,map_name=None,now=None):
+        """Every account with at least one tracked round in the period, sorted by kills (AATracker order)."""
+        rows=[]
+        for u in self._users():
+            t=self._totals(self._rec(u),days,map_name,now)
+            if t['rounds']>0 or t['seconds']>0:rows.append((u,t))
+        rows.sort(key=lambda x:(-x[1]['kills'],-x[1]['score'],x[0]['username'].lower()))
+        return rows
+
+    def _honor_points(self,t):return aac_stats.honor_points(t['score'],t['leader'],t['roe'])
+
+    def _positions(self,u):
+        rows=self._ranked();rows.sort(key=lambda x:-self._honor_points(x[1]))
+        ids=[self.accounts.account_id(x[0]) for x in rows];pid=self.accounts.account_id(u)
+        if pid not in ids:return None
+        same=[self.accounts.account_id(x[0]) for x in rows if x[0].get('country')==u.get('country')]
+        return {'global':ids.index(pid)+1,'country':same.index(pid)+1 if u.get('country') else None}
+
+    def _row(self,u,t,now):
+        s=aac_stats.summary(t,friends=len(u.get('friends',[])),hours_30d=self._hours_30d(self._rec(u),now))
+        clan=self._clan_of(self.accounts.account_id(u))
+        return {'name':u['username'],'country':u.get('country'),'clan':clan['tag'] if clan else None,'honor':s['honor']['level'],
+                'rank':{k:s['rank'][k] for k in ('name','abbr','icon')},'kills':t['kills'],'deaths':t['deaths'],'kd':s['kd'],
+                'score':t['score'],'seconds':t['seconds'],'indicators':s['indicators']}
+
+    def player(self,name,now=None):
+        now=now or time.time();u=self._user(name);rec=self._rec(u) or {};t=self._totals(rec)
+        pid=self.accounts.account_id(u);clan=self._clan_of(pid)
+        s=aac_stats.summary(t,friends=len(u.get('friends',[])),hours_30d=self._hours_30d(rec,now))
+        top_rounds=max([m.get('rounds',0) for m in rec.get('maps',{}).values()] or [0])
+        maps=[]
+        for name_,m in rec.get('maps',{}).items():
+            h30=sum(v for d,v in m.get('days',{}).items() if d>_day(now-30*86400))/3600
+            maps.append({'map':name_,'score':m.get('score',0),'kills':m.get('kills',0),'deaths':m.get('deaths',0),'kd':aac_stats.kd(m.get('kills',0),m.get('deaths',0)),
+                'seconds':m.get('seconds',0),'rounds':m.get('rounds',0),'lastAt':m.get('lastAt'),'lastServer':m.get('lastServer'),
+                'indicators':aac_stats.map_indicators(h30,m.get('rounds',0),top_rounds,m.get('seconds',0)/3600)})
+        maps.sort(key=lambda m:-m['score'])
+        daily=[]
+        for i in range(29,-1,-1):
+            d=_day(now-i*86400);daily.append({'day':d,'score':int(rec.get('days',{}).get(d,{}).get('score',0))})
+        side=lambda k:aac_stats.summary(_add(_zero(),rec[k])) if rec.get(k) else None
+        return {'name':u['username'],'serviceNo':'AAC-%06d'%self.accounts.service_number(u),'country':u.get('country'),'avatar':u.get('avatar'),
+            'created':u['created'],'online':self.accounts.is_online(u['username']),'inGame':self.accounts.is_online(u['username'],'game'),
+            'lastSeen':self.accounts.last_seen(u),'nameHistory':self.accounts.name_history(u),
+            'clan':{'tag':clan['tag'],'name':clan['name']} if clan else None,'friends':list(u.get('friends',[])),
+            'tracked':bool(t['rounds'] or t['seconds']),'stats':s,'positions':self._positions(u),
+            'longestSession':rec.get('longest',0),'lastTracked':rec.get('lastTracked'),
+            'daily':daily,'maps':maps,'matches':sorted(rec.get('matches',[]),key=lambda m:-m.get('at',0))[:50],
+            'coop':side('coop'),'community':side('community')}
+
+    def ranking(self,tab='players',period='all',country='',map_name='',q='',page=1,me=None,now=None):
+        now=now or time.time()
+        if period not in PERIOD_DAYS:raise StatsError(400,'Unknown period')
+        days=PERIOD_DAYS[period];rows=self._ranked(days,map_name or None,now)
+        everyone=self._ranked(now=now)
+        totals={'players':len(everyone),'kills':sum(t['kills'] for _,t in everyone)}
+        maps=sorted({m for u in self._users() for m in (self._rec(u) or {}).get('maps',{})})
+        if tab=='ranks':
+            out=[]
+            for i,(name,abbr,icon,at) in enumerate(aac_stats.RANKS):
+                nxt=aac_stats.RANKS[i+1][3] if i+1<len(aac_stats.RANKS) else None
+                members=[(u,t) for u,t in everyone if t['score']>=at and (nxt is None or t['score']<nxt)]
+                ind=[aac_stats.summary(t,friends=len(u.get('friends',[])),hours_30d=self._hours_30d(self._rec(u),now))['indicators'] for u,t in members]
+                avg=(lambda k:round(sum(x[k] for x in ind)/len(ind),1)) if ind else (lambda k:None)
+                out.append({'name':name,'abbr':abbr,'icon':icon,'score':at,'players':len(members),
+                            'indicators':{k:avg(k) for k in ('activity','popularity','experience')}})
+            return {'tab':'ranks','totals':totals,'rows':out,'maps':maps}
+        if tab=='clans':
+            out=[]
+            for c in self.data['clans'].values():
+                mem=[(self._by_id(pid),pid) for pid in c.get('members',{})];mem=[(u,pid) for u,pid in mem if u]
+                ts=[self._totals(self.data['players'].get(pid),days,map_name or None,now) for _,pid in mem]
+                t=_zero()
+                for x in ts:_add(t,x)
+                if c.get('country') and country and c['country']!=country:continue
+                if q and q.lower() not in (c['tag']+' '+c['name']).lower():continue
+                honors=[aac_stats.honor(self._honor_points(x))['level'] for x in ts]
+                out.append({'tag':c['tag'],'name':c['name'],'country':c.get('country'),'members':len(mem),'avgHonor':round(sum(honors)/len(honors)) if honors else 0,
+                    'kills':t['kills'],'deaths':t['deaths'],'kd':aac_stats.kd(t['kills'],t['deaths']),'score':t['score'],'seconds':t['seconds']})
+            out.sort(key=lambda c:(-c['score'],c['tag']))
+            for i,c in enumerate(out):c['position']=i+1
+            return {'tab':'clans','totals':totals,'rows':out,'maps':maps}
+        if tab!='players':raise StatsError(400,'Unknown ranking')
+        listed=[(i+1,u,t) for i,(u,t) in enumerate(rows)]
+        if country:listed=[x for x in listed if x[1].get('country')==country]
+        if q:listed=[x for x in listed if q.lower() in x[1]['username'].lower()]
+        pages=max(1,-(-len(listed)//PER_PAGE));page=max(1,min(int(page),pages))
+        mine=None
+        if me:
+            hit=next((x for x in listed if x[1] is me),None) or next(((i+1,u,t) for i,(u,t) in enumerate(rows) if u is me),None)
+            if hit:mine={'position':hit[0],'page':(listed.index(hit)//PER_PAGE+1) if hit in listed else None,**self._row(hit[1],hit[2],now)}
+        out=[{'position':p,**self._row(u,t,now)} for p,u,t in listed[(page-1)*PER_PAGE:page*PER_PAGE]]
+        return {'tab':'players','totals':totals,'rows':out,'page':page,'pages':pages,'perPage':PER_PAGE,'count':len(listed),'me':mine,'maps':maps}
+
+    def clan(self,tag,now=None):
+        now=now or time.time();c=self.data['clans'].get(str(tag).upper())
+        if not c:raise StatsError(404,'No clan with this tag')
+        members=[];total=_zero();maps={}
+        for pid,joined in c.get('members',{}).items():
+            u=self._by_id(pid)
+            if not u:continue
+            rec=self.data['players'].get(pid) or {};t=self._totals(rec);_add(total,t)
+            for m,v in rec.get('maps',{}).items():_add(maps.setdefault(m,_zero()),v)
+            members.append({**self._row(u,t,now),'joined':joined,'leader':pid==c.get('leader'),'online':self.accounts.is_online(u['username'])})
+        members.sort(key=lambda m:(not m['leader'],-m['score']))
+        ranking=self.ranking('clans',now=now)['rows'];pos=next((r['position'] for r in ranking if r['tag']==c['tag']),None)
+        honors=[m['honor'] for m in members]
+        return {'tag':c['tag'],'name':c['name'],'country':c.get('country'),'created':c.get('created'),'discord':c.get('discord'),'position':pos,
+            'members':members,'online':sum(1 for m in members if m['online']),'avgHonor':round(sum(honors)/len(honors)) if honors else 0,
+            'totals':{'kills':total['kills'],'deaths':total['deaths'],'kd':aac_stats.kd(total['kills'],total['deaths']),'score':total['score'],'seconds':total['seconds']},
+            'maps':sorted([{'map':m,'kills':v['kills'],'deaths':v['deaths'],'kd':aac_stats.kd(v['kills'],v['deaths']),'score':v['score'],'seconds':v['seconds'],'rounds':v['rounds']} for m,v in maps.items()],key=lambda m:-m['score'])}
+
+    def handle(self,path,query='',token=None):
+        """Routes GET /api/stats/... -> (status, body). The session token only marks the viewer's own row (Show me)."""
+        try:me=self.accounts.user(token)
+        except Exception:me=None
+        q=dict(urllib.parse.parse_qsl(query or ''));parts=[urllib.parse.unquote(p) for p in path.split('/')[3:]]
+        try:
+            if len(parts)==2 and parts[0]=='player':return 200,self.player(parts[1])
+            if len(parts)==2 and parts[0]=='clan':return 200,self.clan(parts[1])
+            if len(parts)==1 and parts[0]=='ranking':
+                return 200,self.ranking(q.get('tab','players'),q.get('period','all'),q.get('country',''),q.get('map',''),q.get('q',''),int(q.get('page','1') or 1),me)
+            raise StatsError(404,'Unknown stats address')
+        except StatsError as e:return e.status,{'error':str(e)}
+        except ValueError as e:return 400,{'error':str(e)}
