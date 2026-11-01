@@ -24,3 +24,4 @@ work/nfsu2-web/
 work/aa-tools/
 work/wasi-sdk*/
 .claude/worktrees/
+work/input-probe/launcher/local-media/

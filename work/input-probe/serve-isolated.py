@@ -94,6 +94,18 @@ class Handler(SimpleHTTPRequestHandler):
   except AccountError as e:return self._json(e.status,{'error':str(e)})
   except (ValueError,TypeError) as e:return self._json(400,{'error':'Nieprawidłowe dane: '+str(e)})
  def end_headers_plain(self):super().end_headers()
+ def send_head(self):
+  # Byte ranges (206) for static files: browsers need them to seek in video and audio.
+  rng=self.headers.get('Range','')
+  m=re.fullmatch(r'bytes=(\d*)-(\d*)',rng.strip()) if rng else None
+  path=self.translate_path(self.path)
+  if not m or os.path.isdir(path) or not os.path.isfile(path):return super().send_head()
+  size=os.path.getsize(path);a,b=m.group(1),m.group(2)
+  start=int(a) if a else max(0,size-int(b or 0));end=int(b) if a and b else size-1;end=min(end,size-1)
+  if start>end or start>=size:self.send_response(416);self.send_header('Content-Range',f'bytes */{size}');self.end_headers();return None
+  f=open(path,'rb');f.seek(start);self.send_response(206);self.send_header('Content-Type',self.guess_type(path));self.send_header('Accept-Ranges','bytes')
+  self.send_header('Content-Range',f'bytes {start}-{end}/{size}');self.send_header('Content-Length',str(end-start+1));self.end_headers()
+  import io;data=f.read(end-start+1);f.close();return io.BytesIO(data)
  def do_GET(self):
   # Game traffic: the browser's UDP datagrams travel over this WebSocket (see udp_relay.py).
   if self.path.split('?')[0]=='/net':self.close_connection=True;return RELAY.serve(self)

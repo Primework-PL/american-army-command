@@ -86,6 +86,7 @@ const EXTRA={
  oauth_state:{en:'Sign-in expired. Try again.',pl:'Logowanie wygasło. Spróbuj ponownie.'},
  oauth_failed:{en:'The service did not confirm the sign-in. Try again.',pl:'Serwis nie potwierdził logowania. Spróbuj ponownie.'},
  mouseHint:{en:'Click the screen to capture the mouse. <b>Esc</b> releases it.',pl:'Kliknij w ekran, aby przechwycić mysz. <b>Esc</b> ją zwalnia.'},
+ introSkip:{en:'Enter, Esc or click to skip',pl:'Enter, Esc lub kliknięcie: pomiń'},
  enterHint:{en:'Enter skips the intro',pl:'Enter pomija intro'},enterHint2:{en:'Enter goes to the menu',pl:'Enter przechodzi do menu'}};
 let lang=localStorage.getItem('aaLang')||'en',me=null,servers=[],selectedServer=null,online=0,friendsInGame=0;
 // Example servers and players from the design screens (owner's choice until the multiplayer servers run), tagged Demo.
@@ -479,18 +480,18 @@ $('#playGo').onclick=async()=>{const srv=servers.find(x=>x.id===selectedServer);
  if(!crossOriginIsolated){$('#sdStatus').textContent=t('noIsolation');$('#sdStatus').className='detail-status bad';return;}
  running=true;$('#playGo').disabled=true;
  if(s.displayMode==='fullscreen')$('#game').requestFullscreen?.().catch(()=>{});
- startDownload(srv);
+ startDownload(srv);startIntro(s);
  const ini=await iniOverrides(s);if(!running)return;
  const sens=Number(/^MenuMouseSens=([0-9.]+)/m.exec(ini['User.ini']||'')?.[1]);if(sens>0)menuMouseSens=sens;
  const offscreen=screen.transferControlToOffscreen();
  worker=new Worker(new URL('../gpu-init-worker.mjs',import.meta.url),{type:'module'});
  worker.onmessage=({data})=>{
-  if(data.status==='LOG'){(window.aaLog||=[]).push(data.line);if(window.aaLog.length>2000)window.aaLog.shift();if(/^AAPreLoginPage\.Opened\(\)/.test(data.line))lanPlay();return;}
+  if(data.status==='LOG'){const lvl=/^Bringing Level (\w+)\.myLevel up for play/.exec(data.line);if(lvl&&lvl[1].toLowerCase()!=='entry')stopMenuMusic();(window.aaLog||=[]).push(data.line);if(window.aaLog.length>2000)window.aaLog.shift();if(/^AAPreLoginPage\.Opened\(\)/.test(data.line))lanPlay();return;}
   if(data.status==='FILES'){dl.bytes=data.bytes;dl.file=data.name;dl.samples.push([performance.now(),data.bytes]);if(!gameRunning)renderDownload();return;}
   if(data.status==='EXEC'){(window.aaExec||=[]).push(data);return;}
   if(data.status==='RUNNING'){$('#progressText').textContent=t('startingEngine');return;}
   if(data.status==='SIZE'){gameSize={width:data.width,height:data.height};$('#screen').style.aspectRatio=data.width+'/'+data.height;showGame();return;}
-  if(data.status==='LIVE'){if(!gameRunning)showGame();if(dl.bytes)localStorage.setItem('aaLoadBytes',String(dl.bytes));setGameStatus(data.ticksPerSecond);return;}
+  if(data.status==='LIVE'){if(!gameRunning)showGame();trySkipEngineIntro();if(dl.bytes)localStorage.setItem('aaLoadBytes',String(dl.bytes));setGameStatus(data.ticksPerSecond);return;}
   if(data.status==='LIVE_STOPPED'||data.status==='FAIL'){const msg=t('stopped')+': '+String(data.error||'');$('#gameStatus').classList.add('stopped');$('#gameStatus').textContent=msg.slice(0,120);
    stopDownloadTimer();$('#progressText').textContent=t('stopped');$('#progressDetail').textContent=msg.slice(0,300);$('#progressDetail').classList.remove('hidden');}
  };
@@ -520,7 +521,7 @@ function renderDownload(){const now=performance.now();while(dl.samples.length>2&
  $('#dlSpeed').textContent=nf(speed/1048576,1)+' MB/s';
  $('#dlFile').textContent=dl.file?String(dl.file).replace(/^(\.\.?\/)+/,'').replace(/^.*?\b(Maps|System|Textures|StaticMeshes|Sounds|Music|Animations|Karma|Help)\//i,'$1/'):'';}
 // Cancel: stop the worker and go back to the server browser. The canvas was handed to the worker, so it is replaced.
-$('#dlCancel').onclick=()=>{stopDownloadTimer();if(worker){worker.terminate();worker=null;}running=false;lanPlayed=false;enterCount=0;
+$('#dlCancel').onclick=()=>{stopDownloadTimer();stopMenuMusic();if(introState==='playing'){introState='done';$('#introVideo').pause();$('#introOverlay').classList.add('hidden');}if(worker){worker.terminate();worker=null;}running=false;lanPlayed=false;enterCount=0;
  if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
  const fresh=screen.cloneNode(false);screen.replaceWith(fresh);bindScreen(fresh);
  $('#download').classList.add('hidden');$('#home').classList.remove('hidden');presence('launcher');open('play');refreshServers();};
@@ -539,6 +540,35 @@ function setGameStatus(fps){const st=$('#gameStatus');st.classList.remove('stopp
 function showGame(){if(gameRunning)return;gameRunning=true;closeAll();stopDownloadTimer();$('#download').classList.add('hidden');document.body.classList.add('playing');$('#home').classList.add('hidden');$('#game').classList.remove('hidden');$('#screen').focus();
  const srv=servers.find(x=>x.id===selectedServer);$('#gameServer').textContent=srv?srv.name+' · '+srv.map:'';setGameStatus(0);
  $('#gameHint').textContent=t('enterHint');}
+// Opening intro and menu music (owner's decision). The engine's own Bink intro (Movies/m_bink_aasf_intro.bik) does not
+// render yet, so the launcher plays the opening (owner's recording, 0:01-0:20) over the loading game, skips the engine's
+// intro with one Enter, then plays the original menu theme (Music/USArmyMainThemeBoostEQ256.ogg, falling back to the
+// owner's mp3) from the splash through the menus until a map is entered. Media files stay out of git (local-media).
+const INTRO={src:'launcher/local-media/intro.mp4',start:1,end:20};
+const MENU_MUSIC=['raw-files/Music/USArmyMainThemeBoostEQ256.ogg','launcher/local-media/theme.mp3'];
+let introState='none',menuMusic=null,engineIntroSkip='none';
+const devMapMode=()=>!!new URLSearchParams(location.search).get('map');
+const musicVolume=s=>Math.max(0,Math.min(1,Number(s.masterVolume??1)*Number(s.musicVolume??1)));
+function startIntro(s){if(devMapMode())return;const o=$('#introOverlay'),v=$('#introVideo');introState='playing';o.classList.remove('hidden');
+ v.muted=false;v.volume=musicVolume(s);v.src=INTRO.src+'#t='+INTRO.start+','+INTRO.end;
+ const done=()=>endIntro(s);v.ontimeupdate=()=>{if(v.currentTime>=INTRO.end-0.05)done();};v.onended=done;v.onerror=done;v.onpause=()=>{if(v.currentTime>=INTRO.end-0.3)done();};
+ o.onclick=done;v.play().catch(()=>{v.muted=true;v.play().catch(done);});}
+function endIntro(s){if(introState!=='playing')return;introState='done';const v=$('#introVideo');v.onpause=null;v.pause();v.removeAttribute('src');v.load();
+ $('#introOverlay').classList.add('hidden');startMenuMusic(s);skipEngineIntro();}
+document.addEventListener('keydown',e=>{if(introState==='playing'&&['Enter','Escape','Space'].includes(e.code)){e.preventDefault();e.stopImmediatePropagation();endIntro({...DEFAULTS,...localSettings()});}},true);
+// One Enter to the game skips its intro page once the engine runs (only if the player has not pressed Enter yet).
+function skipEngineIntro(){if(engineIntroSkip!=='none'||enterCount>0)return;engineIntroSkip='pending';trySkipEngineIntro();}
+function trySkipEngineIntro(){if(engineIntroSkip!=='pending'||!worker||!gameRunning)return;engineIntroSkip='done';
+ setTimeout(()=>{if(enterCount>0)return;send({kind:'key',code:'Enter',down:true,repeat:false});setTimeout(()=>send({kind:'key',code:'Enter',down:false}),120);enterCount=1;$('#gameHint').textContent=t('enterHint2');},4000);}
+function startMenuMusic(s){if(menuMusic||devMapMode())return;const a=new Audio();a.loop=true;a.volume=musicVolume(s);let i=0;
+ const next=()=>{if(i>=MENU_MUSIC.length)return;a.src=MENU_MUSIC[i++];a.play().catch(()=>{});};a.onerror=next;next();menuMusic=a;
+ menuMusic.muteInBackground=s.muteInBackground!==false;}
+function stopMenuMusic(){if(!menuMusic)return;const a=menuMusic;menuMusic=null;let v=a.volume;const timer=setInterval(()=>{v=Math.max(0,v-0.06);a.volume=v;if(v<=0){clearInterval(timer);a.pause();a.removeAttribute('src');}},80);}
+// If the browser blocked playback (no user gesture yet), the next click or key starts the music.
+for(const type of ['pointerdown','keydown'])document.addEventListener(type,()=>{if(menuMusic&&menuMusic.paused&&!document.hidden)menuMusic.play().catch(()=>{});},true);
+window.aaMusicState=()=>menuMusic?{src:menuMusic.currentSrc.split('/').pop(),paused:menuMusic.paused,time:+menuMusic.currentTime.toFixed(1),volume:menuMusic.volume}:null;
+document.addEventListener('visibilitychange',()=>{if(!menuMusic||!menuMusic.muteInBackground)return;if(document.hidden)menuMusic.pause();else menuMusic.play().catch(()=>{});});
+
 // Console commands for development and tests: aaConsole('GETALL Pawn Location') -> result arrives in window.aaExec.
 window.aaConsole=command=>{if(worker)worker.postMessage({kind:'exec',command,id:Date.now()});};
 window.aaSockets=()=>{if(worker)worker.postMessage({kind:'sockets',id:Date.now()});};

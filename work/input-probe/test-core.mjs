@@ -637,6 +637,9 @@ export async function testEngine(read, clock={unixMs:()=>Date.now(),monotonicMs:
  const lanMode=options.lan??(/\?listen\b/i.test(startupMap||'')||/^\d{1,3}(\.\d{1,3}){3}/.test(startupMap||''));
  if(lanMode){const reset=exports['?G_AGPResetFlagsMask@@3KA'],flags=exports['?G_AGPFlags@@3KA'],flags4=exports['?G_AGPFlags4@@3KA'];if(!reset||!flags||!flags4)throw new Error('AGP LAN flag exports missing');
   put(reset,0x88);put(flags,get(flags)|0x80);put(flags4,get(flags4)|0x80);logs.push('[launcher] LAN mode flags set (Server.exe LAN token equivalent)');}
+ // The 2.8.5 client never hosts: only Server.exe sets GIsServer=1 (GIsClient stays 1 here, a listen host). Without it
+ // LoadMap does not call Listen and no game socket is opened. Set for sessions that start with ?listen.
+ if(/\?listen\b/i.test(startupMap||'')){put(exports['?GIsServer@@3HA'],1);logs.push('[launcher] GIsServer=1 for a listen host (as Server.exe sets it)');}
  if(!get(0x1218df8))ccall(0x104b850);else if(!logs.includes('Name subsystem initialized'))throw new Error('Partial name init at '+appInitStop);
  if(get(0x1218df8)!==1)throw new Error('Names not initialized');
  const nameObj=0x2202000,nameText=0x2202100;
@@ -754,7 +757,7 @@ export async function testEngine(read, clock={unixMs:()=>Date.now(),monotonicMs:
      catch(err){const where=err.target!==undefined?' at 0x'+err.target.toString(16):'';return {ok:false,error:err.message.slice(0,300)+where};}},
     heap:()=>guestMemory.stats(),
     // Guest sockets and their last operations (bind/connect/sendto...), for multiplayer diagnostics.
-    sockets:()=>({sockets:winsock?[...winsock.sockets.values()].map(o=>({handle:o.handle,type:o.type,local:o.local&&o.local.address.join('.')+':'+o.local.port,remote:o.remote&&o.remote.address?.join('.')+':'+o.remote.port,nonBlocking:o.nonBlocking})):[],events:winsock?winsock.events.filter(x=>x.operation!=='sendto'&&x.operation!=='recvfrom').slice(-30):[],udp:options.network?.udpStats?.()}),
+    sockets:()=>({flags:{GIsServer:get(exports['?GIsServer@@3HA']),GIsClient:get(exports['?GIsClient@@3HA']),GIsEditor:get(exports['?GIsEditor@@3HA'])},sockets:winsock?[...winsock.sockets.values()].map(o=>({handle:o.handle,type:o.type,local:o.local&&o.local.address.join('.')+':'+o.local.port,remote:o.remote&&o.remote.address?.join('.')+':'+o.remote.port,nonBlocking:o.nonBlocking})):[],events:winsock?winsock.events.filter(x=>x.operation!=='sendto'&&x.operation!=='recvfrom').slice(-30):[],udp:options.network?.udpStats?.()}),
     // Declared properties of a loaded class (name, property class) from the original object table, e.g. to find where
     // the player profile keeps training and tour progress.
     properties(className,pattern){const filter=pattern?new RegExp(pattern,'i'):null;const objects=get(0x121ce98),count=get(0x121ce9c);const safe=p=>{try{return p?objectName(p):null;}catch{return null;}};const out=[];

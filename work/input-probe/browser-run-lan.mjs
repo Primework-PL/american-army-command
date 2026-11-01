@@ -25,6 +25,6 @@ for(let i=0;i<40;i++){if(await ev("(window.aaLog||[]).some(l=>/AAPreLoginPage.Op
 await sleep(3000);await shot('lan-0-login');
 for(const t of [5,15,30]){await sleep(t===5?5000:(t===15?10000:15000));await shot('lan-'+t+'s');}
 await shot('fast-final');
-const logs=await ev('(window.aaLog||[]).slice(-40)');const netLogs=await ev('(window.aaLog||[]).filter(l=>/^\[net\]/.test(l)).slice(-40)');
-console.log(JSON.stringify({user,live,status:await status(),logs,netLogs}));
+const music=await ev('window.aaMusicState?aaMusicState():null');const logs=await ev('(window.aaLog||[]).slice(-40)');const netLogs=await ev('(window.aaLog||[]).filter(l=>/^\[net\]/.test(l)).slice(-40)');
+console.log(JSON.stringify({user,live,status:await status(),music,logs,netLogs}));
 await send('Target.closeTarget',{targetId});ws.close();process.exit(0);

@@ -291,6 +291,12 @@
   </div>
 </section>
 
+<!-- Opening intro over the loading game (the engine's own Bink intro does not render yet) -->
+<div id="introOverlay" class="intro hidden" aria-label="Intro">
+  <video id="introVideo" playsinline preload="auto"></video>
+  <p class="intro-skip" data-i18n="introSkip">Enter, Esc or click to skip</p>
+</div>
+
 <script type="module" src="launcher/launcher.js"></script>
 </body>
 </html>

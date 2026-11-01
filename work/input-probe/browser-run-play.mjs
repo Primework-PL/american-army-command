@@ -45,6 +45,7 @@ if(live){
   else if(kind==='key'){await ev(`document.querySelector('#screen').focus()`);await tap(arg,arg.replace(/^Key|^Digit/,'').toLowerCase(),VK[arg]||0,150);step(action,{});}
   else if(kind==='click'){const [x,y]=arg.split(',').map(Number);const [px,py]=await toPage(x,y);await send('Input.dispatchMouseEvent',{type:'mouseMoved',x:px,y:py},sessionId);await sleep(200);
    await send('Input.dispatchMouseEvent',{type:'mousePressed',x:px,y:py,button:'left',clickCount:1},sessionId);await sleep(150);await send('Input.dispatchMouseEvent',{type:'mouseReleased',x:px,y:py,button:'left',clickCount:1},sessionId);step(action,{});}
+  else if(kind==='sockets'){const r=await ev(`(async()=>{const n=(window.aaExec||[]).length;aaSockets();for(let i=0;i<50;i++){await new Promise(r=>setTimeout(r,100));if((window.aaExec||[]).length>n)return window.aaExec[window.aaExec.length-1].lines[0];}return null;})()`);step(action,{lines:[r]});}
   else if(kind==='wait')await sleep(Number(arg)*1000);
   else if(kind==='shot'){await shot(arg);step(action,{});}
  }
@@ -55,6 +56,7 @@ if(live){
  await send('Input.dispatchMouseEvent',{type:'mousePressed',x:720,y:470,button:'left',clickCount:1},sessionId);await sleep(400);await send('Input.dispatchMouseEvent',{type:'mouseReleased',x:720,y:470,button:'left',clickCount:1},sessionId);await sleep(1500);
  step('fire',{ammo:lines(await exec('GETALL Weapon AmmoAmount')),status:(await status()).slice(0,200)});await shot('play-fired');
 }
+if(process.env.AAC_GREP)report.grep=await ev(`(window.aaLog||[]).filter(l=>new RegExp(${JSON.stringify(process.env.AAC_GREP)},'i').test(l)).slice(-60)`);
 report.status=await status();report.logs=await ev('(window.aaLog||[]).slice(-40)');
 console.log(JSON.stringify(report));
 await send('Target.closeTarget',{targetId});ws.close();process.exit(0);
