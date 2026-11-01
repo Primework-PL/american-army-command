@@ -12,6 +12,8 @@ const PROJECT_LINKS={
 const STRINGS=await (await fetch(new URL('strings.json',import.meta.url))).json();
 // Texts the launcher needs that are not on the design screens (messages and states).
 const EXTRA={
+ adminLogin:{en:'Log in as administrator',pl:'Zaloguj jako administrator'},adminPassword:{en:'Admin password',pl:'Hasło administratora'},joinSpectator:{en:'Join as spectator',pl:'Dołącz jako widz'},
+ enterAdminPassword:{en:'Enter the admin password.',pl:'Wpisz hasło administratora.'},passwordProtected:{en:'Password required',pl:'Wymagane hasło'},
  donate:{en:'Donate',pl:'Wesprzyj'},perMonth:{en:'per month',pl:'miesięcznie'},
  donateIntro:{en:'The servers and the work on the game are paid for by players. Donate monthly and become a VIP: a thank-you you can see, never an advantage in the game.',pl:'Serwery i prace nad grą opłacają gracze. Wspieraj co miesiąc i zostań VIP-em: to widoczne podziękowanie, nigdy przewaga w grze.'},
  perkBadge:{en:'VIP badge next to your name in the chat, the online list and your Personnel Jacket',pl:'Odznaka VIP obok nicku w czacie, na liście online i w Personnel Jacket'},
@@ -175,12 +177,14 @@ function thumbEl(s){const th=el('span','thumb');th.setAttribute('aria-hidden','t
  if(s.thumb){const i=el('img');i.src='launcher/assets/maps/'+s.thumb+'.jpg';i.alt='';th.appendChild(i);}
  else{th.style.background=PH_TONES[[...s.map].reduce((a,c)=>a+c.charCodeAt(0),0)%PH_TONES.length];th.appendChild(el('span','ph',placeholder(s.map)));}return th;}
 const pingClass=p=>p<60?'good':p<150?'mid':'bad';
-function serverTags(s){const out=[];if(s.test)out.push(['tag-test','test']);if(s.official)out.push(['tag-official','official']);if(s.password)out.push(['tag-password','password']);if(s.demo)out.push(['tag-demo','demo']);return out;}
+const LOCK_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5zm-3 8V7a3 3 0 1 1 6 0v3H9zm3 4a2 2 0 0 1 1 3.7V19h-2v-1.3A2 2 0 0 1 12 14z"/></svg>';
+function serverTags(s){const out=[];if(s.test)out.push(['tag-test','test']);if(s.official)out.push(['tag-official','official']);if(s.demo)out.push(['tag-demo','demo']);return out;}
 function renderServers(){const home=servers.find(s=>!s.demo);if(home){$('#homeServerMap').textContent=home.map;$('#homeServerName').textContent=home.name;$('#homeServerPlayers').textContent=home.players+' / '+home.maxPlayers;}
  const box=$('#serverList');if(!box)return;renderHeader();renderMapOptions();box.innerHTML='';const list=visibleServers();
  if(!list.length)box.appendChild(el('div','empty',t(servers.length?'no_server_matches_the_filters':'noServer')));
  for(const s of list){const b=el('button','srow');b.type='button';b.setAttribute('role','row');b.setAttribute('aria-selected',String(s.id===selectedServer));
   const who=el('span','who'),line=el('span','line');line.appendChild(el('span','sname',s.name));
+  if(s.password){const lk=el('span','lock');lk.innerHTML=LOCK_SVG;lk.title=t('passwordProtected');lk.setAttribute('role','img');lk.setAttribute('aria-label',t('passwordProtected'));line.appendChild(lk);}
   for(const [cls,k] of serverTags(s))line.appendChild(el('span','tag '+cls,t(k)));
   who.append(line);
   const full=s.players>=s.maxPlayers,fill=el('span','fill'),meter=el('span','meter'+(full?' full':'')),bar=el('span');
@@ -206,10 +210,9 @@ function renderDetail(){const s=servers.find(x=>x.id===selectedServer);$('#serve
   for(const p of s.playerList){const r=el('div','prow');r.append(flagImg(p.country),el('span','pn',p.name),el('span','mono h',String(p.honor)),el('span','mono k',String(p.kills)),el('span','mono d',String(p.kia)));pl.appendChild(r);}
   if(s.morePlayers)pl.appendChild(el('span','more',t('and_x_more_players').replace('{{sel.more}}',s.morePlayers)));}
  else if(s.players===0)pl.appendChild(el('span','empty',t('server_is_empty_be_the_first_to_start_a_round')));
- $('#sdPasswordField').classList.toggle('hidden',!s.password||s.demo);
- $('#srvSpec').disabled=!me?.admin;
+ $('#sdName').classList.toggle('locked',!!s.password);$('#sdPasswordField').classList.toggle('hidden',!s.password);
  $('#playGo').disabled=s.demo||full||running;}
-let running=false;
+let running=false,pendingAdminLogin='';
 $$('#play .seg [data-type]').forEach(b=>b.onclick=()=>{sbFilter.type=b.dataset.type;$$('#play .seg [data-type]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));renderServers();});
 $('#sbSearch').oninput=e=>{sbFilter.q=e.target.value;renderServers();};
 $('#sbMap').onchange=e=>{sbFilter.map=e.target.value;renderServers();};
@@ -547,9 +550,13 @@ $('#playOnline').onclick=()=>{if(!me){afterAuth='play';return open('auth');}refr
 $('#playBack').onclick=closeAll;
 let worker=null,gameRunning=false,gameSize={width:1024,height:768},enterCount=0;
 $('#playGo').onclick=()=>{const srv=servers.find(x=>x.id===selectedServer);if(!srv||srv.demo||srv.players>=srv.maxPlayers)return;
+ if($('#srvAdmin').checked&&!$('#srvAdminPass').value){$('#sdStatus').textContent=t('enterAdminPassword');$('#sdStatus').className='detail-status bad';$('#srvAdminPass').focus();return;}
  if(srv.password&&!$('#srvPassword').value){$('#sdStatus').textContent=t('enterPassword');$('#sdStatus').className='detail-status bad';$('#srvPassword').focus();return;}
  if(!crossOriginIsolated){$('#sdStatus').textContent=t('noIsolation');$('#sdStatus').className='detail-status bad';return;}
- launchGame(srv);};
+ const admin=$('#srvAdmin').checked;
+ launchGame({...srv,joinPassword:srv.password?$('#srvPassword').value:'',adminPassword:admin?$('#srvAdminPass').value:'',spectator:admin&&$('#srvSpec').checked});
+ $('#srvPassword').value='';$('#srvAdminPass').value='';};
+$('#srvAdmin').onchange=e=>{$('#sdAdminFields').classList.toggle('hidden',!e.target.checked);if(e.target.checked)$('#srvAdminPass').focus();else $('#srvSpec').checked=false;};
 // Starts the game for a server or a training mission: {name, map, mapPackage, gameClass, listen}. Join game and the
 // training missions use the same path (download panel, menu theme, then straight into the map).
 async function launchGame(srv){const s={...DEFAULTS,...localSettings()};if(running||!crossOriginIsolated)return;selectedTarget=srv;
@@ -561,7 +568,7 @@ async function launchGame(srv){const s={...DEFAULTS,...localSettings()};if(runni
  const offscreen=screen.transferControlToOffscreen();
  worker=new Worker(new URL('../gpu-init-worker.mjs',import.meta.url),{type:'module'});
  worker.onmessage=({data})=>{
-  if(data.status==='LOG'){const lvl=/^Bringing Level (\w+)\.myLevel up for play/.exec(data.line);if(lvl&&lvl[1].toLowerCase()!=='entry'){stopMenuMusic();mapEntered=true;}if(lvl&&lvl[1].toLowerCase()==='entry'&&mapEntered)toOriginalMenu();(window.aaLog||=[]).push(data.line);if(window.aaLog.length>2000)window.aaLog.shift();if(/^AAPreLoginPage\.Opened\(\)/.test(data.line))lanPlay();return;}
+  if(data.status==='LOG'){const lvl=/^Bringing Level (\w+)\.myLevel up for play/.exec(data.line);if(lvl&&lvl[1].toLowerCase()!=='entry'){stopMenuMusic();mapEntered=true;if(pendingAdminLogin){const pw=pendingAdminLogin;pendingAdminLogin='';setTimeout(()=>window.aaConsole?.('AdminLogin '+pw),3000);}}if(lvl&&lvl[1].toLowerCase()==='entry'&&mapEntered)toOriginalMenu();(window.aaLog||=[]).push(data.line);if(window.aaLog.length>2000)window.aaLog.shift();if(/^AAPreLoginPage\.Opened\(\)/.test(data.line))lanPlay();return;}
   if(data.status==='FILES'){dl.bytes=data.bytes;dl.file=data.name;dl.samples.push([performance.now(),data.bytes]);if(!gameRunning)renderDownload();return;}
   if(data.status==='EXEC'){(window.aaExec||=[]).push(data);return;}
   if(data.status==='RUNNING'){$('#progressText').textContent=t('startingEngine');return;}
@@ -575,7 +582,10 @@ async function launchGame(srv){const s={...DEFAULTS,...localSettings()};if(runni
  // dedicated server runs, the test server's map starts here as a local 2.8.5 Team Objective game; later this becomes
  // the server's address. Development: launcher.html?map=... overrides it.
  const devMap=new URLSearchParams(location.search).get('map')||(srv.mapPackage?srv.mapPackage+(srv.gameClass?'?game='+srv.gameClass:'')+(srv.listen===false?'':'?listen'):'');
- worker.postMessage({canvas:offscreen,live:true,map:devMap,ini,fpsLimit:s.fpsLimit==='auto'?0:Number(s.fpsLimit)},[offscreen]);
+ // Join options as the original client sends them: server password and spectator slot in the URL; admin login runs the
+ // engine's AdminLogin command once the map is up (the password stays in memory only).
+ const joinOptions=(srv.joinPassword?'?password='+srv.joinPassword.replace(/[?#\s]/g,''):'')+(srv.spectator?'?SpectatorOnly=1':'');pendingAdminLogin=srv.adminPassword||'';
+ worker.postMessage({canvas:offscreen,live:true,map:devMap?devMap+joinOptions:devMap,ini,fpsLimit:s.fpsLimit==='auto'?0:Number(s.fpsLimit)},[offscreen]);
  presence('game');}
 let selectedTarget=null;
 

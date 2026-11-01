@@ -669,3 +669,10 @@ button.tr-card:focus-visible{outline:2px solid var(--aac-gold);outline-offset:2p
 .report-form textarea{resize:vertical;min-height:72px;font:inherit;padding:10px 12px}
 .ok-msg{margin:0;color:var(--aac-online);font-weight:600}
 .btn-report{color:var(--aac-error-text)}
+/* Password-protected servers and admin login */
+.line .lock{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:5px;background:rgba(217,164,65,.16);color:var(--aac-gold-text);flex:none}
+.line .lock svg{width:14px;height:14px}
+#sdName.locked::after{content:"";display:inline-block;width:16px;height:16px;margin-left:8px;vertical-align:-2px;background:var(--aac-gold-text);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5zm-3 8V7a3 3 0 1 1 6 0v3H9z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5zm-3 8V7a3 3 0 1 1 6 0v3H9z'/%3E%3C/svg%3E") center/contain no-repeat}
+.icon-label{display:inline-flex;align-items:center;gap:8px}.icon-label svg{width:16px;height:16px;flex:none;color:var(--aac-gold-text)}
+.admin-box{display:flex;flex-direction:column;gap:10px}
+.admin-fields{display:flex;flex-direction:column;gap:10px;padding:12px;border-radius:var(--aac-radius-control);background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08)}

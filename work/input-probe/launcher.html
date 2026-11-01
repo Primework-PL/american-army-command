@@ -193,8 +193,14 @@
         </div>
         <span class="detail-status" role="status" id="sdStatus"></span>
         <div class="detail-players" id="sdPlayerList"></div>
-        <div class="field hidden" id="sdPasswordField"><label class="label" for="srvPassword" data-i18n="server_password">Server password</label><input class="input" id="srvPassword" type="password" autocomplete="off"></div>
-        <label class="check" for="srvSpec"><input id="srvSpec" type="checkbox"><span data-i18n="join_as_spectator_admin">Join as spectator (admin)</span></label>
+        <div class="field hidden" id="sdPasswordField"><label class="label icon-label" for="srvPassword"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5zm-3 8V7a3 3 0 1 1 6 0v3H9zm3 4a2 2 0 0 1 1 3.7V19h-2v-1.3A2 2 0 0 1 12 14z"/></svg><span data-i18n="server_password">Server password</span></label><input class="input" id="srvPassword" type="password" autocomplete="off"></div>
+        <div class="admin-box">
+          <label class="check" for="srvAdmin"><input id="srvAdmin" type="checkbox"><span class="icon-label"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5l-8-3zm0 4.2 1.4 2.9 3.2.4-2.3 2.2.6 3.1L12 13.3l-2.9 1.5.6-3.1-2.3-2.2 3.2-.4L12 6.2z"/></svg><span data-i18n="adminLogin">Log in as administrator</span></span></label>
+          <div class="admin-fields hidden" id="sdAdminFields">
+            <div class="field"><label class="label" for="srvAdminPass" data-i18n="adminPassword">Admin password</label><input class="input" id="srvAdminPass" type="password" autocomplete="off"></div>
+            <label class="check" for="srvSpec"><input id="srvSpec" type="checkbox"><span data-i18n="joinSpectator">Join as spectator</span></label>
+          </div>
+        </div>
         <div class="actions detail-actions"><button type="button" class="btn btn-ghost" id="playBack" data-i18n="back">Back</button><button type="button" class="btn btn-primary" id="playGo" data-i18n="join_game">Join game</button></div>
       </aside>
     </div>
