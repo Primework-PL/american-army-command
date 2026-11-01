@@ -22,11 +22,23 @@ const EXTRA={
  modeStandard:{en:'Standard',pl:'Standard'},modeCOOP:{en:'COOP',pl:'COOP'},
  demoServer:{en:'Sample server from the design. Joining opens when the multiplayer servers run.',pl:'Przykładowy serwer z projektu. Dołączanie ruszy, gdy wystartują serwery gry.'},
  enterPassword:{en:'Enter the server password.',pl:'Wpisz hasło serwera.'},
+ orSignInWith:{en:'Or sign in with',pl:'Albo zaloguj się przez'},
+ setupTitle:{en:'Set up your profile',pl:'Ustaw swój profil'},setupFailed:{en:'Profile not saved',pl:'Nie zapisano profilu'},saveAndPlay:{en:'Save and play',pl:'Zapisz i graj'},
+ setupNote:{en:'Signed in with {p}{e}. Pick the name you will play under and your country. This starts your personnel jacket: the name shows in game, in the ranking and on your profile.',
+  pl:'Zalogowano przez {p}{e}. Wybierz nazwę, pod którą będziesz grać, i swój kraj. Od tego zaczyna się Twoja teczka: nazwa jest widoczna w grze, w rankingu i na profilu.'},
+ this_is_your_name_in_game_3_to_20_characters:{en:'This is your name in game. 4 to 19 characters, no spaces. Clan tags like =PL= or [SF] are fine.',pl:'To Twoja nazwa w grze. Od 4 do 19 znaków, bez spacji. Tagi klanowe, np. =PL= albo [SF], są dozwolone.'},
+ nameRule:{en:'Player name: 4 to 19 characters, letters, digits and _ . - = [ ] { } ( ) | ^ ~ ! * +, no spaces.',pl:'Nazwa gracza: od 4 do 19 znaków, litery, cyfry i _ . - = [ ] { } ( ) | ^ ~ ! * +, bez spacji.'},
+ nameTaken:{en:'This player name is already taken.',pl:'Ta nazwa gracza jest już zajęta.'},
+ chooseCountry:{en:'Choose a country',pl:'Wybierz kraj'},countryRequired:{en:'Choose your country.',pl:'Wybierz swój kraj.'},
+ oauth_not_configured:{en:'Sign-in with this service is not set up on this server yet.',pl:'Logowanie przez ten serwis nie jest jeszcze skonfigurowane na tym serwerze.'},
+ oauth_cancelled:{en:'Sign-in was cancelled.',pl:'Logowanie zostało anulowane.'},
+ oauth_state:{en:'Sign-in expired. Try again.',pl:'Logowanie wygasło. Spróbuj ponownie.'},
+ oauth_failed:{en:'The service did not confirm the sign-in. Try again.',pl:'Serwis nie potwierdził logowania. Spróbuj ponownie.'},
  enterHint:{en:'Enter skips the intro',pl:'Enter pomija intro'},enterHint2:{en:'Enter goes to the menu',pl:'Enter przechodzi do menu'}};
 let lang=localStorage.getItem('aaLang')||'en',me=null,servers=[],selectedServer=null,online=0,friendsInGame=0;
 // Example servers and players from the design screens (owner's choice until the multiplayer servers run), tagged Demo.
 const SAMPLES=await (await fetch(new URL('design-samples.json',import.meta.url))).json().catch(()=>({servers:[]}));
-const t=(k,vars)=>{const e=STRINGS[k]||EXTRA[k];let v=e?(e[lang]??e.en):k;if(vars)for(const [a,b] of Object.entries(vars))v=v.replace('{'+a+'}',b);return v;};
+const t=(k,vars)=>{const e=EXTRA[k]||STRINGS[k];let v=e?(e[lang]??e.en):k;if(vars)for(const [a,b] of Object.entries(vars))v=v.replace('{'+a+'}',b);return v;};
 function applyLanguage(){document.documentElement.lang=lang;$$('#language [data-lang]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lang===lang)));
  $$('[data-i18n]').forEach(el=>el.textContent=t(el.dataset.i18n));$$('[data-i18n-html]').forEach(el=>el.innerHTML=t(el.dataset.i18nHtml));
  $$('[data-i18n-placeholder]').forEach(el=>{el.placeholder=t(el.dataset.i18nPlaceholder);el.setAttribute('aria-label',el.placeholder);});$$('[data-i18n-aria]').forEach(el=>el.setAttribute('aria-label',t(el.dataset.i18nAria)));setAuthMode(authMode);renderMe();renderServers();}
@@ -115,6 +127,34 @@ $('#sbRefresh').onclick=()=>refreshServers();
 $('#serverList').addEventListener('keydown',e=>{if(!['ArrowDown','ArrowUp'].includes(e.key))return;e.preventDefault();const rows=$$('#serverList .srow');const i=rows.findIndex(r=>r===document.activeElement);
  const n=rows[Math.max(0,Math.min(rows.length-1,i+(e.key==='ArrowDown'?1:-1)))];if(n){n.click();$$('#serverList .srow')[rows.indexOf(n)]?.focus();}});
 
+// Countries for the profile: ISO codes with names in the current language; the default guess comes from the browser.
+const NAME_RE=/^[A-Za-z0-9_.\-=\[\]{}()|^~!*+]{4,19}$/;
+const NOT_COUNTRIES=new Set(['EU','EZ','UN','QO','XA','XB','ZZ','AC','CP','DG','EA','IC','TA','CQ']);
+function fillCountries(sel,value,required){let names;try{names=new Intl.DisplayNames([lang],{type:'region',fallback:'none'});}catch{return;}
+ const list=[];for(let a=65;a<91;a++)for(let b=65;b<91;b++){const c=String.fromCharCode(a,b);if(NOT_COUNTRIES.has(c))continue;const n=names.of(c);if(n&&n!==c)list.push([c.toLowerCase(),n]);}
+ list.sort((x,y)=>x[1].localeCompare(y[1],lang));const cur=value??sel.value;sel.innerHTML='';
+ sel.appendChild(Object.assign(document.createElement('option'),{value:'',textContent:t('chooseCountry'),disabled:!!required}));
+ for(const [c,n] of list)sel.appendChild(Object.assign(document.createElement('option'),{value:c,textContent:n}));sel.value=cur||'';}
+const browserCountry=()=>(navigator.languages||[navigator.language]).map(l=>/-([A-Za-z]{2})$/.exec(l||'')?.[1]?.toLowerCase()).find(Boolean)||'';
+const nameError=(err)=>err.status===409?t('nameTaken'):/Nazwa gracza/.test(err.message)?t('nameRule'):err.message;
+
+// Sign in with Google / Discord: the server answers with a session (known account) or a pending sign-up,
+// which opens the profile setup (player name + country) before anything else.
+let pendingInfo=null;
+async function checkOAuthReturn(){const q=new URLSearchParams(location.search);const err=q.get('oauth_error');
+ if(err){history.replaceState(null,'',location.pathname);open('auth');
+  $('#authAlert .t').textContent=t('sign_in_failed');$('#authError').textContent=t(['not_configured','cancelled','state'].includes(err)?'oauth_'+err:'oauth_failed');$('#authAlert').classList.remove('hidden');return;}
+ if(me)return;try{pendingInfo=await api('oauth/pending');}catch{pendingInfo=null;return;}openSetup();}
+function openSetup(){if(!pendingInfo)return;open('setup');const p=pendingInfo.provider==='google'?'Google':'Discord';
+ $('#setupNote').textContent=t('setupNote',{p,e:pendingInfo.email?' ('+pendingInfo.email+')':''});
+ const f=$('#setupForm');if(!f.username.value)f.username.value=pendingInfo.suggestedName||'';fillCountries(f.country,f.country.value||browserCountry(),true);
+ $('#setupAlert').classList.add('hidden');f.classList.remove('error');f.username.focus();}
+$('#setupForm').onsubmit=async e=>{e.preventDefault();const f=e.target,fail=m=>{$('#setupError').textContent=m;$('#setupAlert').classList.remove('hidden');f.classList.add('error');};
+ const name=f.username.value.trim();if(!NAME_RE.test(name))return fail(t('nameRule'));if(!f.country.value)return fail(t('countryRequired'));
+ try{await api('oauth/complete',{username:name,country:f.country.value});await api('settings',{language:lang}).catch(()=>{});pendingInfo=null;await refreshMe();open('play');refreshServers();}
+ catch(err){fail(err.status===401?t('oauth_state'):nameError(err));}};
+$('#setupCancel').onclick=()=>{pendingInfo=null;closeAll();};
+
 // Modals: each window sits in an overlay with id <window>Overlay; the photo is dimmed while one is open.
 const overlays=()=>$$('.overlay');
 function open(id){overlays().forEach(m=>m.classList.add('hidden'));$('#userMenu').classList.add('hidden');const m=$('#'+id+'Overlay');if(!m)return;
@@ -135,15 +175,17 @@ function setAuthMode(mode){authMode=mode;$$('#auth [role=tab]').forEach(b=>b.set
  $$('#auth .reg-only').forEach(el=>el.classList.toggle('hidden',mode!=='register'));$$('#auth .login-only').forEach(el=>el.classList.toggle('hidden',mode==='register'));
  $('#authTitle').textContent=t(mode==='login'?'sign_in_to_play':'create_a_player_account');$('#authSubmit').textContent=t(mode==='login'?'sign_in_and_play':'create_account_and_play');
  $('#authPass').autocomplete=mode==='login'?'current-password':'new-password';$('#authPass').placeholder=mode==='register'?t('at_least_8_characters'):'';
- $('#authName').placeholder=mode==='register'?t('e_g_sierra_7'):'';}
+ $('#authName').placeholder=mode==='register'?t('e_g_sierra_7'):'';
+ if(mode==='register'){const c=$('#authCountry');fillCountries(c,c.value||browserCountry(),false);}}
 function resetAuthError(){$('#authAlert').classList.add('hidden');$('#authForm').classList.remove('error');}
 $$('#auth [role=tab]').forEach(b=>b.onclick=()=>{setAuthMode(b.dataset.tab);resetAuthError();});
 $('#authForm').onsubmit=async e=>{e.preventDefault();const f=e.target;resetAuthError();
- try{await api(authMode,{username:f.username.value.trim(),password:f.password.value,email:f.email.value.trim()});f.password.value='';
+ if(authMode==='register'&&!NAME_RE.test(f.username.value.trim())){$('#authAlert .t').textContent=t('registerFailed');$('#authError').textContent=t('nameRule');$('#authAlert').classList.remove('hidden');$('#authForm').classList.add('error');return;}
+ try{await api(authMode,{username:f.username.value.trim(),password:f.password.value,email:f.email.value.trim(),country:f.country.value||undefined});f.password.value='';
   if(authMode==='register')await api('settings',{language:lang}).catch(()=>{});// a new account keeps the language picked in the launcher
   await refreshMe();const next=afterAuth;afterAuth=null;open(next||'play');refreshServers();}
  catch(err){$('#authAlert .t').textContent=t(authMode==='login'?'sign_in_failed':'registerFailed');
-  $('#authError').textContent=err.status===401?t('wrong_player_name_or_password_check_your_details'):err.message;$('#authAlert').classList.remove('hidden');$('#authForm').classList.add('error');}};
+  $('#authError').textContent=err.status===401?t('wrong_player_name_or_password_check_your_details'):authMode==='register'?nameError(err):err.message;$('#authAlert').classList.remove('hidden');$('#authForm').classList.add('error');}};
 async function doLogout(){await api('logout',{}).catch(()=>{});me=null;await refreshMe();closeAll();}
 $('#logout').onclick=doLogout;$('#playLogout').onclick=doLogout;
 
@@ -251,4 +293,4 @@ screen.addEventListener('wheel',ev=>{ev.preventDefault();send({kind:'wheel',delt
 let where='launcher';function presence(w){if(w)where=w;if(me)api('presence',{where}).then(d=>{$('#onlineCount').textContent=d.online;}).catch(()=>{});}
 setInterval(()=>{presence();if(!gameRunning)refreshServers();},30000);
 
-applyLanguage();await refreshMe();await refreshServers();presence();
+applyLanguage();await refreshMe();await refreshServers();presence();checkOAuthReturn();

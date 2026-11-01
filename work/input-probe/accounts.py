@@ -4,7 +4,13 @@ Stores players in a JSON file next to the evidence outputs. Passwords use PBKDF2
 sessions are random tokens in an HttpOnly cookie. Presence heartbeats give the real online count."""
 import hashlib,hmac,json,os,re,secrets,threading,time
 from pathlib import Path
-USERNAME=re.compile(r'^[A-Za-z0-9_.\-]{3,20}$')
+# Player name rules. The original 2.8.5 login page asks for at least 4 characters (AGP_Interface.int InvalidWarning);
+# the owner set the maximum to 19. Clan-tag characters (=PL=, [SF], {SF}, -=Viper=-, Sarge^) are allowed, spaces are not.
+NAME_MIN,NAME_MAX=4,19
+USERNAME=re.compile(r'^[A-Za-z0-9_.\-=\[\]{}()|^~!*+]{%d,%d}$'%(NAME_MIN,NAME_MAX))
+NAME_RULE='Nazwa gracza: %d-%d znaków, litery, cyfry i znaki klanowe _ . - = [ ] { } ( ) | ^ ~ ! * +, bez spacji'%(NAME_MIN,NAME_MAX)
+COUNTRY=re.compile(r'^[a-z]{2}$')
+PENDING_SECONDS=1800
 SESSION_DAYS=30
 PRESENCE_SECONDS=60
 MAX_INI=256*1024
@@ -21,25 +27,57 @@ class Accounts:
  @staticmethod
  def _hash(password,salt):return hashlib.pbkdf2_hmac("sha256",password.encode(),bytes.fromhex(salt),600000).hex()
  def _key(self,username):return username.lower()
- def register(self,username,password,email=''):
-  if not isinstance(username,str) or not USERNAME.match(username):raise AccountError(400,'Nazwa gracza: 3-20 znaków, litery, cyfry, _ . -')
+ def register(self,username,password,email='',country=None):
   if not isinstance(password,str) or len(password)<8:raise AccountError(400,'Hasło musi mieć co najmniej 8 znaków')
   if email and not re.match(r'^[^@\s]+@[^@\s]+\.[^@\s]+$',email):raise AccountError(400,'Nieprawidłowy adres e-mail')
+  salt=secrets.token_hex(16)
+  self._create(username,country,email=email,salt=salt,hash=self._hash(password,salt))
+  return self.login(username,password)
+ def _check_name(self,username):
+  if not isinstance(username,str) or not USERNAME.match(username):raise AccountError(400,NAME_RULE)
+  if self._key(username) in self.data['users']:raise AccountError(409,'Ta nazwa gracza jest już zajęta')
+ def _create(self,username,country,**fields):
+  self._check_name(username)
+  if country and not COUNTRY.match(str(country)):raise AccountError(400,'Nieprawidłowy kraj')
   with self.lock:
    if self._key(username) in self.data['users']:raise AccountError(409,'Ta nazwa gracza jest już zajęta')
-   salt=secrets.token_hex(16)
-   self.data['users'][self._key(username)]={'username':username,'email':email,'salt':salt,'hash':self._hash(password,salt),'created':int(time.time()),
-    'avatar':None,'friends':[],'settings':json.loads(json.dumps(DEFAULT_SETTINGS)),'stats':{'rounds':0,'kills':0,'deaths':0,'honor':0,'lastPlayed':None}}
-   self._save()
-  return self.login(username,password)
- def login(self,username,password):
-  user=self.data['users'].get(self._key(str(username)))
-  if not user or not hmac.compare_digest(user['hash'],self._hash(str(password),user['salt'])):raise AccountError(401,'Nieprawidłowa nazwa gracza lub hasło')
+   user={'username':username,'email':'','salt':None,'hash':None,'identities':{},'country':country or None,'created':int(time.time()),'avatar':None,'friends':[],
+    'settings':json.loads(json.dumps(DEFAULT_SETTINGS)),'stats':{'rounds':0,'kills':0,'deaths':0,'honor':0,'lastPlayed':None},'nameHistory':[]}
+   user.update(fields);self.data['users'][self._key(username)]=user;self._save()
+  return user
+ def _session(self,key):
   token=secrets.token_urlsafe(32)
   with self.lock:
    now=int(time.time());self.data['sessions']={t:s for t,s in self.data['sessions'].items() if s['expires']>now}
-   self.data['sessions'][token]={'user':self._key(username),'expires':now+SESSION_DAYS*86400};self._save()
+   self.data['sessions'][token]={'user':key,'expires':now+SESSION_DAYS*86400};self._save()
   return token
+ # Sign-in with Google or Discord. The provider proves who the person is; the player name is always chosen here, so a
+ # first sign-in leaves a pending sign-up (provider, subject) until the player picks a name and country.
+ def oauth_login(self,provider,subject,email='',suggested=''):
+  """Returns ('session', token) for a known identity, otherwise ('pending', token) for the profile setup step."""
+  for key,u in self.data['users'].items():
+   if u.get('identities',{}).get(provider)==str(subject):return 'session',self._session(key)
+  token=secrets.token_urlsafe(32);now=int(time.time())
+  name=re.sub(r'[^A-Za-z0-9_.\-=\[\]{}()|^~!*+]','',str(suggested or ''))[:NAME_MAX]
+  with self.lock:
+   self.data.setdefault('pending',{});self.data['pending']={t:x for t,x in self.data['pending'].items() if x['expires']>now}
+   self.data['pending'][token]={'provider':provider,'subject':str(subject),'email':email or '','suggested':name,'expires':now+PENDING_SECONDS};self._save()
+  return 'pending',token
+ def pending(self,token):
+  x=self.data.get('pending',{}).get(token or '')
+  if not x or x['expires']<time.time():raise AccountError(401,'Logowanie wygasło, zaloguj się ponownie')
+  return {'provider':x['provider'],'email':x['email'],'suggestedName':x['suggested'],'nameMin':NAME_MIN,'nameMax':NAME_MAX}
+ def complete_oauth(self,token,username,country):
+  info=self.pending(token);x=self.data['pending'][token]
+  if not country or not COUNTRY.match(str(country)):raise AccountError(400,'Wybierz kraj')
+  self._create(username,country,email=x['email'],identities={x['provider']:x['subject']})
+  with self.lock:self.data['pending'].pop(token,None);self._save()
+  return self._session(self._key(username))
+ def login(self,username,password):
+  user=self.data['users'].get(self._key(str(username)))
+  # Accounts made with Google or Discord have no password and can only sign in through that provider.
+  if not user or not user.get('hash') or not hmac.compare_digest(user['hash'],self._hash(str(password),user['salt'])):raise AccountError(401,'Nieprawidłowa nazwa gracza lub hasło')
+  return self._session(self._key(username))
  def game_ticket(self,token):
   """Short-lived one-use ticket the game carries in place of the password (sSavedUserPassword); the real password never enters the game files."""
   user=self.user(token);ticket=secrets.token_hex(16)
@@ -61,7 +99,7 @@ class Accounts:
   if not s or s['expires']<time.time():raise AccountError(401,'Nie zalogowano')
   return self.data['users'][s['user']]
  def public(self,user):
-  return {'username':user['username'],'created':user['created'],'avatar':user['avatar'],'friends':user['friends'],'stats':user['stats'],'online':self.is_online(user['username']),'inGame':self.is_online(user['username'],'game')}
+  return {'username':user['username'],'created':user['created'],'avatar':user['avatar'],'friends':user['friends'],'stats':user['stats'],'country':user.get('country'),'online':self.is_online(user['username']),'inGame':self.is_online(user['username'],'game')}
  def update_settings(self,token,settings):
   user=self.user(token)
   if not isinstance(settings,dict):raise AccountError(400,'Nieprawidłowe ustawienia')

@@ -4,9 +4,16 @@ from http.cookies import SimpleCookie
 from pathlib import Path
 import argparse,json,re
 from accounts import Accounts,AccountError
+from oauth import OAuth,OAuthError
+import html,urllib.parse
 ROOT=Path(__file__).resolve().parent
 ACCOUNTS=Accounts(ROOT.parents[1]/'outputs'/'aa-accounts.json')
 COOKIE='aa_session'
+OAUTH=OAuth(str(ROOT.parents[1]/'outputs'/'oauth.json'))
+# Cookies: the session stays SameSite=Strict; the OAuth state and the pending sign-up must survive the redirect back
+# from Google/Discord (a cross-site top-level GET), so they are SameSite=Lax, HttpOnly and short-lived.
+def cookie_header(name,value,max_age,same_site='Strict',path='/'):
+ return f'{name}={value}; Path={path}; HttpOnly; SameSite={same_site}; Max-Age={max_age if value else 0}'
 class Handler(SimpleHTTPRequestHandler):
  def __init__(self,*args,**kwargs):super().__init__(*args,directory=str(ROOT),**kwargs)
  def _token(self):
@@ -15,19 +22,52 @@ class Handler(SimpleHTTPRequestHandler):
   data=json.dumps(body).encode();self.send_response(status);self.send_header('Content-Type','application/json; charset=utf-8');self.send_header('Content-Length',str(len(data)))
   if cookie is not None:self.send_header('Set-Cookie',f'{COOKIE}={cookie}; Path=/; HttpOnly; SameSite=Strict; Max-Age={30*86400 if cookie else 0}')
   self.end_headers();self.wfile.write(data)
+ def _cookie(self,name):
+  c=SimpleCookie(self.headers.get('Cookie',''));return c[name].value if name in c else None
+ def _send(self,status,body,ctype,cookies=(),headers=()):
+  data=body.encode() if isinstance(body,str) else body;self.send_response(status);self.send_header('Content-Type',ctype);self.send_header('Content-Length',str(len(data)))
+  for c in cookies:self.send_header('Set-Cookie',c)
+  for k,v in headers:self.send_header(k,v)
+  self.end_headers();self.wfile.write(data)
+ def _back_to_launcher(self,cookies=(),error=None):
+  # A same-origin page that moves on to the launcher, so the Strict session cookie is sent on that navigation.
+  url='/launcher.html'+('?oauth_error='+urllib.parse.quote(error) if error else '')
+  self._send(200,f'<!doctype html><meta charset="utf-8"><title>America\'s Army Command</title><script>location.replace({json.dumps(url)})</script><a href="{html.escape(url)}">Continue</a>','text/html; charset=utf-8',cookies)
+ def _oauth(self,path,query):
+  parts=path.split('/');provider=parts[3] if len(parts)>4 else '';step=parts[4] if len(parts)>4 else ''
+  host=self.headers.get('Host','127.0.0.1')
+  if step=='start':
+   try:url,state=OAUTH.start(provider,host)
+   except OAuthError as e:return self._back_to_launcher(error=str(e))
+   return self._send(302,'','text/plain',[cookie_header('aa_oauth',state,600,'Lax','/api/oauth')],[('Location',url)])
+  if step=='callback':
+   clear=cookie_header('aa_oauth','',0,'Lax','/api/oauth')
+   try:subject,email,suggested=OAUTH.finish(provider,host,query,self._cookie('aa_oauth'))
+   except OAuthError as e:return self._back_to_launcher([clear],str(e))
+   kind,token=ACCOUNTS.oauth_login(provider,subject,email,suggested)
+   if kind=='session':return self._back_to_launcher([clear,cookie_header(COOKIE,token,30*86400),cookie_header('aa_pending','',0,'Lax')])
+   return self._back_to_launcher([clear,cookie_header('aa_pending',token,1800,'Lax')])
+  self.send_error(404)
  def _body(self):
   length=int(self.headers.get('Content-Length','0'))
   if not 0<=length<=1048576:raise AccountError(413,'Za duże żądanie')
   return json.loads(self.rfile.read(length) or b'{}')
  def _api(self,method):
   path=self.path.split('?')[0];t=self._token()
+  if method=='GET' and path.startswith('/api/oauth/') and path.count('/')==4:
+   return self._oauth(path,dict(urllib.parse.parse_qsl(urllib.parse.urlsplit(self.path).query)))
   try:
+   if method=='GET' and path=='/api/oauth/providers':return self._json(200,OAUTH.enabled())
+   if method=='GET' and path=='/api/oauth/pending':return self._json(200,ACCOUNTS.pending(self._cookie('aa_pending')))
    if method=='GET' and path=='/api/me':u=ACCOUNTS.user(t);return self._json(200,{**ACCOUNTS.public(u),'email':u['email'],'settings':u['settings']})
    if method=='GET' and path=='/api/servers':return self._json(200,{'servers':ACCOUNTS.servers(),'online':ACCOUNTS.online()})
    if method=='GET' and path.startswith('/api/profile/'):return self._json(200,ACCOUNTS.profile(path.rsplit('/',1)[1]))
    if method!='POST':raise AccountError(404,'Nieznany adres API')
    b=self._body()
-   if path=='/api/register':return self._json(200,{'ok':True},cookie=ACCOUNTS.register(b.get('username'),b.get('password'),b.get('email','')))
+   if path=='/api/register':return self._json(200,{'ok':True},cookie=ACCOUNTS.register(b.get('username'),b.get('password'),b.get('email',''),b.get('country') or None))
+   if path=='/api/oauth/complete':
+    token=ACCOUNTS.complete_oauth(self._cookie('aa_pending'),b.get('username'),b.get('country'))
+    return self._send(200,json.dumps({'ok':True}),'application/json; charset=utf-8',[cookie_header(COOKIE,token,30*86400),cookie_header('aa_pending','',0,'Lax')])
    if path=='/api/login':return self._json(200,{'ok':True},cookie=ACCOUNTS.login(b.get('username'),b.get('password')))
    if path=='/api/game-ticket':return self._json(200,{'ticket':ACCOUNTS.game_ticket(t)})
    if path=='/api/logout':ACCOUNTS.logout(t);return self._json(200,{'ok':True},cookie='')
@@ -42,7 +82,7 @@ class Handler(SimpleHTTPRequestHandler):
  def do_GET(self):
   if self.path.startswith('/api/'):return self._api('GET')
   # Account data never leaves through the static file handler.
-  if 'aa-accounts' in self.path:return self.send_error(404)
+  if 'aa-accounts' in self.path or 'oauth.json' in self.path:return self.send_error(404)
   super().do_GET()
  def do_POST(self):
   if self.path.startswith('/api/'):return self._api('POST')

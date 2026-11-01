@@ -71,10 +71,12 @@
     <form id="authForm" class="form" autocomplete="on" novalidate>
       <div class="alert hidden" id="authAlert" role="alert"><span class="t" data-i18n="sign_in_failed">Sign-in failed</span><span class="d" id="authError"></span></div>
       <div class="field"><label class="label" for="authName" data-i18n="player_name">Player name</label>
-        <input class="input" id="authName" name="username" required minlength="3" maxlength="20" autocomplete="username">
+        <input class="input" id="authName" name="username" required minlength="4" maxlength="19" autocomplete="username" spellcheck="false">
         <span class="hint reg-only hidden" data-i18n="this_is_your_name_in_game_3_to_20_characters">This is your name in game. 3 to 20 characters.</span></div>
       <div class="field"><label class="label" for="authPass" data-i18n="password">Password</label>
         <input class="input" id="authPass" name="password" type="password" required minlength="8" autocomplete="current-password"></div>
+      <div class="field reg-only hidden"><label class="label" for="authCountry" data-i18n="country">Country</label>
+        <select class="input" id="authCountry" name="country"></select></div>
       <div class="field reg-only hidden"><label class="label" for="authEmail" data-i18n="email_optional">Email (optional)</label>
         <input class="input" id="authEmail" name="email" type="email" autocomplete="email" placeholder="you@example.com">
         <span class="hint" data-i18n="only_for_password_recovery_no_marketing_emails">Only for password recovery. No marketing emails.</span></div>
@@ -82,6 +84,32 @@
         <a href="#" data-open="helpModal" data-i18n="forgot_your_password">Forgot your password?</a></div>
       <div class="actions"><button type="button" class="btn btn-ghost" data-close data-i18n="back">Back</button>
         <button type="submit" class="btn btn-primary" id="authSubmit" data-i18n="sign_in_and_play">Sign in and play</button></div>
+    </form>
+    <div class="providers" aria-labelledby="providersLabel">
+      <span class="label" id="providersLabel" data-i18n="orSignInWith">Or sign in with</span>
+      <div class="provider-row">
+        <a class="btn btn-provider" id="authGoogle" href="/api/oauth/google/start"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/><path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/></svg><span>Google</span></a>
+        <a class="btn btn-provider" id="authDiscord" href="/api/oauth/discord/start"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#5865f2" d="M20.317 4.37a19.79 19.79 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.211.375-.445.865-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.618-1.25.077.077 0 0 0-.079-.037A19.74 19.74 0 0 0 3.677 4.37a.07.07 0 0 0-.032.028C.533 9.046-.32 13.58.099 18.058a.082.082 0 0 0 .031.056 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.873-1.295 1.226-1.994a.076.076 0 0 0-.042-.106 13.1 13.1 0 0 1-1.872-.892.077.077 0 0 1-.008-.128c.126-.094.252-.192.372-.291a.074.074 0 0 1 .078-.011c3.928 1.793 8.18 1.793 12.061 0a.074.074 0 0 1 .079.01c.12.099.246.198.373.292a.077.077 0 0 1-.007.128 12.3 12.3 0 0 1-1.873.891.077.077 0 0 0-.041.107c.36.698.772 1.363 1.225 1.993a.076.076 0 0 0 .084.029 19.84 19.84 0 0 0 6.002-3.03.077.077 0 0 0 .032-.055c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.029zM8.02 15.331c-1.183 0-2.157-1.086-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.095 2.157 2.42 0 1.332-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.086-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.095 2.157 2.42 0 1.332-.946 2.418-2.157 2.418z"/></svg><span>Discord</span></a>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- Profile setup after the first Google/Discord sign-in: the player name and country start everything -->
+<div class="overlay hidden" id="setupOverlay">
+  <section id="setup" class="window w480" role="dialog" aria-modal="true" aria-labelledby="setupTitle">
+    <h2 id="setupTitle" data-i18n="setupTitle">Set up your profile</h2>
+    <p class="note" id="setupNote"></p>
+    <form id="setupForm" class="form" novalidate>
+      <div class="alert hidden" id="setupAlert" role="alert"><span class="t" data-i18n="setupFailed">Profile not saved</span><span class="d" id="setupError"></span></div>
+      <div class="field"><label class="label" for="setupName" data-i18n="player_name">Player name</label>
+        <input class="input" id="setupName" name="username" required minlength="4" maxlength="19" autocomplete="nickname" spellcheck="false">
+        <span class="hint" data-i18n="this_is_your_name_in_game_3_to_20_characters">This is your name in game.</span></div>
+      <div class="field"><label class="label" for="setupCountry" data-i18n="country">Country</label>
+        <select class="input" id="setupCountry" name="country" required></select>
+        <span class="hint" data-i18n="set_in_the_profile_shown_as_a_flag_in_rankings_a">Shown as a flag in rankings and the server list.</span></div>
+      <div class="actions"><button type="button" class="btn btn-ghost" id="setupCancel" data-i18n="back">Back</button>
+        <button type="submit" class="btn btn-primary" data-i18n="saveAndPlay">Save and play</button></div>
     </form>
   </section>
 </div>

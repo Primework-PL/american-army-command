@@ -20,4 +20,23 @@ a.logout(t)
 try:a.user(t);raise SystemExit('session survived logout')
 except AccountError:pass
 b=Accounts(os.path.join(d,'a.json'));assert b.login('Sgt_Test','haslo1234')
-print('PASS accounts: registration, duplicate names, password check, sessions, settings/ini validation, friends, presence count, one-use game tickets, persistence')
+# Name rules: 4-19 characters, clan tags allowed, no spaces
+for bad in ('abc','x'*20,'two words'):
+ try:b.register(bad,'haslo1234');raise SystemExit('bad name accepted: '+bad)
+ except AccountError as e:assert e.status==400
+assert b.user(b.register('=PL=Sarge^','haslo1234',country='pl'))['country']=='pl'
+# Google/Discord: first sign-in leaves a pending sign-up; the name and country complete it; next sign-in is a session
+kind,pt=b.oauth_login('google','1234567890','gracz@example.com','Jan Kowalski');assert kind=='pending'
+assert b.pending(pt)['suggestedName']=='JanKowalski'
+try:b.complete_oauth(pt,'Sgt_Test','pl');raise SystemExit('taken name accepted')
+except AccountError as e:assert e.status==409
+try:b.complete_oauth(pt,'NowyGracz',None);raise SystemExit('missing country accepted')
+except AccountError as e:assert e.status==400
+st=b.complete_oauth(pt,'NowyGracz','pl');u=b.user(st);assert u['identities']=={'google':'1234567890'} and u['email']=='gracz@example.com' and not u['hash']
+try:b.pending(pt);raise SystemExit('pending reused')
+except AccountError as e:assert e.status==401
+kind,st2=b.oauth_login('google','1234567890');assert kind=='session' and b.user(st2)['username']=='NowyGracz'
+assert b.oauth_login('discord','1234567890')[0]=='pending'
+try:b.login('NowyGracz','');raise SystemExit('password login on a Google account')
+except AccountError as e:assert e.status==401
+print('PASS accounts: names 4-19 with clan tags, country, Google/Discord first sign-in -> profile setup -> session; registration, duplicate names, password check, sessions, settings/ini validation, friends, presence count, one-use game tickets, persistence')
