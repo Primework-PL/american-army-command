@@ -86,13 +86,50 @@
   </section>
 </div>
 
-<!-- Play panel (server browser is rebuilt in the next step) -->
-<div class="overlay hidden" id="playOverlay">
-  <section id="play" class="window w720" role="dialog" aria-modal="true" aria-labelledby="playTitle">
-    <h2 id="playTitle" data-i18n="servers">Servers</h2>
-    <div id="serverList" class="servers"></div>
-    <div id="progress" class="progress hidden"><div id="progressText"></div><div class="bar"><div id="progressBar"></div></div><div class="hint" id="progressDetail"></div></div>
-    <div class="actions"><button type="button" class="btn btn-ghost" id="playBack" data-i18n="back">Back</button><button type="button" class="btn btn-primary" id="playGo" data-i18n="join_game">Join game</button></div>
+<!-- Server browser (design 05) -->
+<div class="overlay overlay-wide hidden" id="playOverlay">
+  <section id="play" class="window browser" role="dialog" aria-modal="true" aria-labelledby="playTitle">
+    <div class="browser-head">
+      <div class="title"><h2 id="playTitle" data-i18n="servers">Servers</h2><p data-i18n="pick_a_server_from_the_list_and_click_join_game">Pick a server from the list and click Join game.</p></div>
+      <div class="figures">
+        <div class="figure"><span class="label" data-i18n="players_online_2">Players online</span><span class="mono" id="sbOnline">0</span></div>
+        <div class="figure"><span class="label" data-i18n="servers">Servers</span><span class="mono" id="sbServers">0</span></div>
+        <div class="figure"><span class="label" data-i18n="friends_in_game">Friends in game</span><span class="mono" id="sbFriends">0</span></div>
+        <button type="button" class="btn btn-outline" id="sbRefresh" data-i18n="refresh_list">Refresh list</button>
+      </div>
+    </div>
+    <div class="filters">
+      <div class="seg" role="group" aria-label="Server type" data-i18n-aria="server_type">
+        <button type="button" class="btn" data-type="all" aria-pressed="true" data-i18n="all">All</button>
+        <button type="button" class="btn" data-type="official" aria-pressed="false" data-i18n="official">Official</button>
+        <button type="button" class="btn" data-type="community" aria-pressed="false" data-i18n="community">Community</button>
+      </div>
+      <input type="search" class="input" id="sbSearch" data-i18n-placeholder="search_server_or_map" placeholder="Search server or map" aria-label="Search server or map">
+      <select class="input" id="sbMap" aria-label="Map"><option value="" data-i18n="all_maps">All maps</option></select>
+      <label class="check" for="hideEmpty"><input id="hideEmpty" type="checkbox"><span data-i18n="hide_empty">Hide empty</span></label>
+      <label class="check" for="hideFull"><input id="hideFull" type="checkbox"><span data-i18n="hide_full">Hide full</span></label>
+    </div>
+    <div class="browser-body">
+      <div class="server-table" role="table" aria-label="Server list">
+        <div class="srow srow-head" role="row"><span class="label" role="columnheader" data-i18n="map_2">Map</span><span role="columnheader"></span><span class="label" role="columnheader" data-i18n="server">Server</span><span role="columnheader"></span><span class="label" role="columnheader" data-i18n="players_2">Players</span><span class="label num" role="columnheader" data-i18n="ping">Ping</span></div>
+        <div id="serverList" class="server-rows"></div>
+      </div>
+      <aside class="server-detail" aria-label="Server details" id="serverDetail">
+        <div class="detail-map" id="sdMap"><span class="map-name" id="sdMapName"></span></div>
+        <div class="detail-name"><div class="row"><img id="sdFlag" class="flag" alt=""><span id="sdName"></span></div><span class="mono addr" id="sdAddr"></span></div>
+        <div class="detail-figures">
+          <div><span class="label" data-i18n="players_2">Players</span><span class="mono" id="sdPlayers">-</span></div>
+          <div><span class="label" data-i18n="round">Round</span><span class="mono" id="sdRound">-</span></div>
+          <div><span class="label" data-i18n="time">Time</span><span class="mono" id="sdTime">-</span></div>
+        </div>
+        <span class="detail-status" role="status" id="sdStatus"></span>
+        <div class="detail-players" id="sdPlayerList"></div>
+        <div class="field hidden" id="sdPasswordField"><label class="label" for="srvPassword" data-i18n="server_password">Server password</label><input class="input" id="srvPassword" type="password" autocomplete="off"></div>
+        <label class="check" for="srvSpec"><input id="srvSpec" type="checkbox"><span data-i18n="join_as_spectator_admin">Join as spectator (admin)</span></label>
+        <div id="progress" class="progress hidden"><div id="progressText"></div><div class="bar"><div id="progressBar"></div></div><div class="hint" id="progressDetail"></div></div>
+        <div class="actions detail-actions"><button type="button" class="btn btn-ghost" id="playBack" data-i18n="back">Back</button><button type="button" class="btn btn-primary" id="playGo" data-i18n="join_game">Join game</button></div>
+      </aside>
+    </div>
     <button type="button" class="hidden" id="playLogout"></button>
   </section>
 </div>

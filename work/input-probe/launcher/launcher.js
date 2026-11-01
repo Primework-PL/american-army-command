@@ -18,11 +18,18 @@ const EXTRA={
  loadingFiles:{en:'Downloading game files',pl:'Pobieranie plików gry'},startingEngine:{en:'Starting the game engine',pl:'Uruchamianie silnika gry'},
  ready:{en:'Game running',pl:'Gra działa'},stopped:{en:'Game stopped',pl:'Gra zatrzymana'},files:{en:'files',pl:'plików'},downloaded:{en:'downloaded',pl:'pobrano'},
  noIsolation:{en:'The server does not send COOP/COEP headers. Run serve-isolated.py.',pl:'Serwer nie wysyła nagłówków COOP/COEP. Uruchom serve-isolated.py.'},
+ server:{en:'Server',pl:'Serwer'},ping:{en:'Ping',pl:'Ping'},kia:{en:'KIA',pl:'KIA'},test:{en:'Test',pl:'Test'},demo:{en:'Demo',pl:'Demo'},
+ modeStandard:{en:'Standard',pl:'Standard'},modeCOOP:{en:'COOP',pl:'COOP'},
+ demoServer:{en:'Sample server from the design. Joining opens when the multiplayer servers run.',pl:'Przykładowy serwer z projektu. Dołączanie ruszy, gdy wystartują serwery gry.'},
+ enterPassword:{en:'Enter the server password.',pl:'Wpisz hasło serwera.'},
  enterHint:{en:'Enter skips the intro',pl:'Enter pomija intro'},enterHint2:{en:'Enter goes to the menu',pl:'Enter przechodzi do menu'}};
-let lang=localStorage.getItem('aaLang')||'en',me=null,servers=[],selectedServer=null;
+let lang=localStorage.getItem('aaLang')||'en',me=null,servers=[],selectedServer=null,online=0,friendsInGame=0;
+// Example servers and players from the design screens (owner's choice until the multiplayer servers run), tagged Demo.
+const SAMPLES=await (await fetch(new URL('design-samples.json',import.meta.url))).json().catch(()=>({servers:[]}));
 const t=(k,vars)=>{const e=STRINGS[k]||EXTRA[k];let v=e?(e[lang]??e.en):k;if(vars)for(const [a,b] of Object.entries(vars))v=v.replace('{'+a+'}',b);return v;};
 function applyLanguage(){document.documentElement.lang=lang;$$('#language [data-lang]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lang===lang)));
- $$('[data-i18n]').forEach(el=>el.textContent=t(el.dataset.i18n));$$('[data-i18n-html]').forEach(el=>el.innerHTML=t(el.dataset.i18nHtml));setAuthMode(authMode);renderMe();renderServers();}
+ $$('[data-i18n]').forEach(el=>el.textContent=t(el.dataset.i18n));$$('[data-i18n-html]').forEach(el=>el.innerHTML=t(el.dataset.i18nHtml));
+ $$('[data-i18n-placeholder]').forEach(el=>{el.placeholder=t(el.dataset.i18nPlaceholder);el.setAttribute('aria-label',el.placeholder);});$$('[data-i18n-aria]').forEach(el=>el.setAttribute('aria-label',t(el.dataset.i18nAria)));setAuthMode(authMode);renderMe();renderServers();}
 
 async function api(path,body){const r=await fetch('/api/'+path,body===undefined?{credentials:'same-origin'}:{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
  const data=await r.json().catch(()=>({error:'HTTP '+r.status}));if(!r.ok)throw Object.assign(new Error(data.error||'HTTP '+r.status),{status:r.status});return data;}
@@ -37,14 +44,76 @@ function renderMe(){$('#guest').classList.toggle('hidden',!!me);$('#account').cl
  for(const el of [$('#userAvatar'),$('#menuAvatar')])paintAvatar(el,me);
  $('#userName').textContent=me.username;$('#menuName').textContent=me.username;$('#userHonor').textContent=t('honorN',{n:me.stats?.honor??0});
  $('#menuSince').textContent=t('memberSince',{d:monthYear(me.created)});}
-async function refreshServers(){try{const d=await api('servers');servers=d.servers;$('#onlineCount').textContent=d.online;}catch{servers=[];}
- if(!selectedServer&&servers[0])selectedServer=servers[0].id;renderServers();}
-function renderServers(){const home=servers[0];if(home){$('#homeServerMap').textContent=home.map;$('#homeServerName').textContent=home.name;$('#homeServerPlayers').textContent=home.players+' / '+home.maxPlayers;}
- const box=$('#serverList');if(!box)return;box.innerHTML='';if(!servers.length){box.textContent=t('noServer');return;}
- for(const s of servers){const b=document.createElement('button');b.type='button';b.className='server-card'+(s.id===selectedServer?' selected':'');
-  b.innerHTML='<span class="row"><span class="label"></span><span class="tag tag-official"></span></span><span class="map"></span><span class="meta"></span>';
-  b.querySelector('.label').textContent=s.name;b.querySelector('.tag').textContent=t('official');b.querySelector('.map').textContent=s.map;b.querySelector('.meta').textContent=s.players+' / '+s.maxPlayers+' '+t('players');
-  b.onclick=()=>{selectedServer=s.id;renderServers();};box.appendChild(b);}}
+// Server browser (design 05). Real servers come from /api/servers; the design's example servers follow, tagged Demo.
+const MAP_THUMBS=new Set(['urban-assault','pipeline']);const slug=m=>m.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const PH_TONES=['#2b3138','#2a2f37','#352e23','#2b3440','#30332b','#2e2a33'];
+const placeholder=m=>{const w=m.split(/\s+/).filter(x=>x!=='SF');return (w.length>1?w[0][0]+w[1][0]:w[0].slice(0,2)).toUpperCase();};
+const countryName=c=>{try{return new Intl.DisplayNames([lang],{type:'region'}).of(c.toUpperCase());}catch{return c.toUpperCase();}};
+const sbFilter={type:'all',q:'',map:'',hideEmpty:false,hideFull:false};
+function demoServers(){const real=new Set(servers.filter(s=>!s.demo).map(s=>s.name));
+ return (SAMPLES.servers||[]).filter(s=>!real.has(s.name)).map(s=>{const d=SAMPLES.serverDetail?.server===s.name?SAMPLES.serverDetail:null;
+  return {id:'demo:'+s.name,name:s.name,map:s.map,mode:s.mode,country:s.country,official:s.tags.includes('official'),test:s.tags.includes('test'),password:s.tags.includes('password'),
+   players:s.players,maxPlayers:s.maxPlayers,ping:s.ping,thumb:s.thumb,demo:true,address:d?.address,round:d?.round,timeLeft:d?.timeLeft,playerList:d?.players,morePlayers:d?.morePlayers};});}
+async function refreshServers(){const t0=performance.now();let real=[];
+ try{const d=await api('servers');const rtt=Math.round(performance.now()-t0);real=d.servers.map(s=>({...s,ping:s.ping??rtt,thumb:MAP_THUMBS.has(slug(s.map))?slug(s.map):null}));online=d.online;$('#onlineCount').textContent=d.online;}catch{}
+ servers=real;servers=[...real,...demoServers()];
+ if(!servers.some(s=>s.id===selectedServer))selectedServer=servers[0]?.id??null;
+ renderServers();refreshFriendsInGame();}
+async function refreshFriendsInGame(){if(!me?.friends?.length){friendsInGame=0;return renderHeader();}
+ const ps=await Promise.all(me.friends.map(n=>api('profile/'+encodeURIComponent(n)).catch(()=>null)));friendsInGame=ps.filter(p=>p?.inGame).length;renderHeader();}
+function renderHeader(){$('#sbOnline').textContent=online;$('#sbServers').textContent=servers.length;$('#sbFriends').textContent=friendsInGame;}
+function visibleServers(){const q=sbFilter.q.trim().toLowerCase();return servers.filter(s=>
+ (sbFilter.type==='all'||(sbFilter.type==='official')===!!s.official)&&(!q||s.name.toLowerCase().includes(q)||s.map.toLowerCase().includes(q))&&
+ (!sbFilter.map||s.map===sbFilter.map)&&!(sbFilter.hideEmpty&&s.players===0)&&!(sbFilter.hideFull&&s.players>=s.maxPlayers));}
+function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;}
+function flagImg(c,alt=''){const i=el('img','flag');i.src='launcher/assets/flags/'+c+'.svg';i.alt=alt;return i;}
+function thumbEl(s){const th=el('span','thumb');th.setAttribute('aria-hidden','true');
+ if(s.thumb){const i=el('img');i.src='launcher/assets/maps/'+s.thumb+'.jpg';i.alt='';th.appendChild(i);}
+ else{th.style.background=PH_TONES[[...s.map].reduce((a,c)=>a+c.charCodeAt(0),0)%PH_TONES.length];th.appendChild(el('span','ph',placeholder(s.map)));}return th;}
+const pingClass=p=>p<60?'good':p<150?'mid':'bad';
+function serverTags(s){const out=[];if(s.test)out.push(['tag-test','test']);if(s.official)out.push(['tag-official','official']);if(s.password)out.push(['tag-password','password']);if(s.demo)out.push(['tag-demo','demo']);return out;}
+function renderServers(){const home=servers.find(s=>!s.demo);if(home){$('#homeServerMap').textContent=home.map;$('#homeServerName').textContent=home.name;$('#homeServerPlayers').textContent=home.players+' / '+home.maxPlayers;}
+ const box=$('#serverList');if(!box)return;renderHeader();renderMapOptions();box.innerHTML='';const list=visibleServers();
+ if(!list.length)box.appendChild(el('div','empty',t(servers.length?'no_server_matches_the_filters':'noServer')));
+ for(const s of list){const b=el('button','srow');b.type='button';b.setAttribute('role','row');b.setAttribute('aria-selected',String(s.id===selectedServer));
+  const who=el('span','who'),line=el('span','line');line.appendChild(el('span','sname',s.name));
+  for(const [cls,k] of serverTags(s))line.appendChild(el('span','tag '+cls,t(k)));
+  who.append(line,el('span','sub',t('mode'+s.mode)+' · '+countryName(s.country)));
+  const full=s.players>=s.maxPlayers,fill=el('span','fill'),meter=el('span','meter'+(full?' full':'')),bar=el('span');
+  bar.style.width=Math.round(Math.min(1,s.players/s.maxPlayers)*100)+'%';meter.appendChild(bar);fill.append(el('span','mono',s.players+' / '+s.maxPlayers),meter);
+  b.append(thumbEl(s),flagImg(s.country,countryName(s.country)),who,el('span','smap',s.map),fill,el('span','ping '+pingClass(s.ping),String(s.ping)));
+  b.onclick=()=>{selectedServer=s.id;renderServers();};b.ondblclick=()=>{selectedServer=s.id;renderServers();if(!$('#playGo').disabled)$('#playGo').click();};
+  box.appendChild(b);}
+ renderDetail();}
+function renderMapOptions(){const sel=$('#sbMap');const maps=[...new Set(servers.map(s=>s.map))].sort();const cur=sbFilter.map;
+ sel.innerHTML='';sel.appendChild(Object.assign(el('option','',t('all_maps')),{value:''}));for(const m of maps)sel.appendChild(Object.assign(el('option','',m),{value:m}));
+ sel.value=maps.includes(cur)?cur:'';sbFilter.map=sel.value;}
+function renderDetail(){const s=servers.find(x=>x.id===selectedServer);$('#serverDetail').classList.toggle('hidden',!s);if(!s)return;
+ const mapBox=$('#sdMap');mapBox.querySelector('img')?.remove();mapBox.style.background='';
+ if(s.thumb){const i=el('img');i.src='launcher/assets/maps/'+s.thumb+'.jpg';i.alt=t('map_thumbnail')+' '+s.map;mapBox.prepend(i);}
+ else mapBox.style.background=PH_TONES[[...s.map].reduce((a,c)=>a+c.charCodeAt(0),0)%PH_TONES.length];
+ $('#sdMapName').textContent=s.map;const flag=$('#sdFlag');flag.src='launcher/assets/flags/'+s.country+'.svg';flag.alt=countryName(s.country);
+ $('#sdName').textContent=s.name;$('#sdAddr').textContent=s.address||'';$('#sdAddr').classList.toggle('hidden',!s.address);
+ $('#sdPlayers').textContent=s.players+' / '+s.maxPlayers;$('#sdRound').textContent=s.round||'-';$('#sdTime').textContent=s.timeLeft||'-';
+ const full=s.players>=s.maxPlayers,st=$('#sdStatus');
+ [st.textContent,st.className]=s.demo?[t('demoServer'),'detail-status info']:full?[t('server_full'),'detail-status bad']:s.password?[t('password_required'),'detail-status warn']:[t('ready_to_join'),'detail-status'];
+ const pl=$('#sdPlayerList');pl.innerHTML='';
+ if(s.playerList?.length){const h=el('div','prow head');h.setAttribute('aria-hidden','true');h.append(el('span'),el('span','label',t('player')),el('span','label r',t('honor')),el('span','label r',t('kills')),el('span','label r',t('kia')));pl.appendChild(h);
+  for(const p of s.playerList){const r=el('div','prow');r.append(flagImg(p.country),el('span','pn',p.name),el('span','mono h',String(p.honor)),el('span','mono k',String(p.kills)),el('span','mono d',String(p.kia)));pl.appendChild(r);}
+  if(s.morePlayers)pl.appendChild(el('span','more',t('and_x_more_players').replace('{{sel.more}}',s.morePlayers)));}
+ else if(s.players===0)pl.appendChild(el('span','empty',t('server_is_empty_be_the_first_to_start_a_round')));
+ $('#sdPasswordField').classList.toggle('hidden',!s.password||s.demo);
+ $('#srvSpec').disabled=!me?.admin;
+ $('#playGo').disabled=s.demo||full||running;}
+let running=false;
+$$('#play .seg [data-type]').forEach(b=>b.onclick=()=>{sbFilter.type=b.dataset.type;$$('#play .seg [data-type]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));renderServers();});
+$('#sbSearch').oninput=e=>{sbFilter.q=e.target.value;renderServers();};
+$('#sbMap').onchange=e=>{sbFilter.map=e.target.value;renderServers();};
+$('#hideEmpty').onchange=e=>{sbFilter.hideEmpty=e.target.checked;renderServers();};
+$('#hideFull').onchange=e=>{sbFilter.hideFull=e.target.checked;renderServers();};
+$('#sbRefresh').onclick=()=>refreshServers();
+$('#serverList').addEventListener('keydown',e=>{if(!['ArrowDown','ArrowUp'].includes(e.key))return;e.preventDefault();const rows=$$('#serverList .srow');const i=rows.findIndex(r=>r===document.activeElement);
+ const n=rows[Math.max(0,Math.min(rows.length-1,i+(e.key==='ArrowDown'?1:-1)))];if(n){n.click();$$('#serverList .srow')[rows.indexOf(n)]?.focus();}});
 
 // Modals: each window sits in an overlay with id <window>Overlay; the photo is dimmed while one is open.
 const overlays=()=>$$('.overlay');
@@ -70,7 +139,9 @@ function setAuthMode(mode){authMode=mode;$$('#auth [role=tab]').forEach(b=>b.set
 function resetAuthError(){$('#authAlert').classList.add('hidden');$('#authForm').classList.remove('error');}
 $$('#auth [role=tab]').forEach(b=>b.onclick=()=>{setAuthMode(b.dataset.tab);resetAuthError();});
 $('#authForm').onsubmit=async e=>{e.preventDefault();const f=e.target;resetAuthError();
- try{await api(authMode,{username:f.username.value.trim(),password:f.password.value,email:f.email.value.trim()});f.password.value='';await refreshMe();const next=afterAuth;afterAuth=null;open(next||'play');refreshServers();}
+ try{await api(authMode,{username:f.username.value.trim(),password:f.password.value,email:f.email.value.trim()});f.password.value='';
+  if(authMode==='register')await api('settings',{language:lang}).catch(()=>{});// a new account keeps the language picked in the launcher
+  await refreshMe();const next=afterAuth;afterAuth=null;open(next||'play');refreshServers();}
  catch(err){$('#authAlert .t').textContent=t(authMode==='login'?'sign_in_failed':'registerFailed');
   $('#authError').textContent=err.status===401?t('wrong_player_name_or_password_check_your_details'):err.message;$('#authAlert').classList.remove('hidden');$('#authForm').classList.add('error');}};
 async function doLogout(){await api('logout',{}).catch(()=>{});me=null;await refreshMe();closeAll();}
@@ -129,9 +200,10 @@ async function iniOverrides(s){const out={};
 $('#playOnline').onclick=()=>{if(!me){afterAuth='play';return open('auth');}refreshServers();open('play');};
 $('#playBack').onclick=closeAll;
 let worker=null,gameRunning=false,gameSize={width:1024,height:768},enterCount=0;
-$('#playGo').onclick=async()=>{if(!selectedServer)return;const s={...DEFAULTS,...localSettings()};
+$('#playGo').onclick=async()=>{const srv=servers.find(x=>x.id===selectedServer);if(!srv||srv.demo||srv.players>=srv.maxPlayers)return;
+ if(srv.password&&!$('#srvPassword').value){$('#sdStatus').textContent=t('enterPassword');$('#sdStatus').className='detail-status bad';$('#srvPassword').focus();return;}const s={...DEFAULTS,...localSettings()};
  if(!crossOriginIsolated){$('#progress').classList.remove('hidden');$('#progressText').textContent=t('noIsolation');return;}
- $('#playGo').disabled=true;$('#progress').classList.remove('hidden');$('#progressText').textContent=t('loadingFiles');
+ running=true;$('#playGo').disabled=true;$('#progress').classList.remove('hidden');$('#progressText').textContent=t('loadingFiles');
  const expected=Number(localStorage.getItem('aaLoadBytes'))||0;let bytes=0;
  if(s.displayMode==='fullscreen')$('#game').requestFullscreen?.().catch(()=>{});
  const ini=await iniOverrides(s);

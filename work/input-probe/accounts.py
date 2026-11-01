@@ -9,7 +9,7 @@ SESSION_DAYS=30
 PRESENCE_SECONDS=60
 MAX_INI=256*1024
 MAX_AVATAR=200*1024
-DEFAULT_SETTINGS={'language':'pl','resolution':'1024x768','displayMode':'window','fpsLimit':'auto','textureQuality':'high','ini':{}}
+DEFAULT_SETTINGS={'language':'en','resolution':'1024x768','displayMode':'window','fpsLimit':'auto','textureQuality':'high','ini':{}}
 class AccountError(Exception):
  def __init__(self,status,message):super().__init__(message);self.status=status
 class Accounts:
@@ -61,7 +61,7 @@ class Accounts:
   if not s or s['expires']<time.time():raise AccountError(401,'Nie zalogowano')
   return self.data['users'][s['user']]
  def public(self,user):
-  return {'username':user['username'],'created':user['created'],'avatar':user['avatar'],'friends':user['friends'],'stats':user['stats'],'online':self.is_online(user['username'])}
+  return {'username':user['username'],'created':user['created'],'avatar':user['avatar'],'friends':user['friends'],'stats':user['stats'],'online':self.is_online(user['username']),'inGame':self.is_online(user['username'],'game')}
  def update_settings(self,token,settings):
   user=self.user(token)
   if not isinstance(settings,dict):raise AccountError(400,'Nieprawidłowe ustawienia')
@@ -100,8 +100,8 @@ class Accounts:
   return self.public(user)
  def heartbeat(self,token,where):
   user=self.user(token);self.presence[user['username']]={'at':time.time(),'where':where if where in ('launcher','game') else 'launcher'}
- def is_online(self,username):
-  p=self.presence.get(username);return bool(p and time.time()-p['at']<PRESENCE_SECONDS)
+ def is_online(self,username,where=None):
+  p=self.presence.get(username);return bool(p and time.time()-p['at']<PRESENCE_SECONDS and (where is None or p['where']==where))
  def online(self,where=None):
   now=time.time();return sum(1 for p in self.presence.values() if now-p['at']<PRESENCE_SECONDS and (where is None or p['where']==where))
  def servers(self):
