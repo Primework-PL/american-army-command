@@ -34,3 +34,25 @@ def install_lock_prefix(lift):
         return original(self, instruction, targets)
     lift.Lifter.insn = insn
     lift.Lifter._aa_lock_prefix = True
+
+
+# MinGW ___chkstk / _alloca probe: 51 89 e1 83 c1 08 3d 00 10 00 00 ... 89 e0 89 cc 8b 08 8b 40 04 ff e0
+# It probes the pages, moves ESP down by EAX and returns with "jmp eax" instead of "ret". Lifted as a callee that
+# jumps would re-enter the caller's tail as a separate function, so the call is replaced by its net effect.
+ALLOCA_PROBE_PREFIX = bytes.fromhex('5189e183c1083d00100000')
+def install_alloca_probe(lift):
+    if getattr(lift.Lifter, '_aa_alloca_probe', False):
+        return
+    original = lift.Lifter.insn
+    def insn(self, instruction, targets):
+        if instruction.mnemonic == 'call' and instruction.operands and instruction.operands[0].type == lift.X86_OP_IMM:
+            t = instruction.operands[0].imm & 0xffffffff
+            if self.in_text(t):
+                off = t - self.TVA
+                if self.TDATA[off:off + len(ALLOCA_PROBE_PREFIX)] == ALLOCA_PROBE_PREFIX:
+                    ret = (instruction.address + instruction.size) & 0xffffffff
+                    return [f"/* call ___chkstk (alloca probe): ESP -= EAX, EAX = return address */",
+                            f"c->esp = c->esp - c->eax; c->eax = 0x{ret:x}u;"]
+        return original(self, instruction, targets)
+    lift.Lifter.insn = insn
+    lift.Lifter._aa_alloca_probe = True

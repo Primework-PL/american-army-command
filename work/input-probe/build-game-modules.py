@@ -15,7 +15,7 @@ def discover(self,*args,**kwargs):
    if k and i.address in leaders:blocks[start]=ins[:k];break
  return blocks,calls
 lift.Lifter.discover=discover
-sys.path.insert(0,str(parent));from lift_extensions import install,install_lock_prefix;install(lift);install_lock_prefix(lift)
+sys.path.insert(0,str(parent));from lift_extensions import install,install_lock_prefix,install_alloca_probe;install(lift);install_lock_prefix(lift);install_alloca_probe(lift)
 for spec in json.loads((parent/'game-modules.json').read_text()):
  name,start,end=spec['name'],spec['initializersStart'],spec['initializersEnd']
  out=parent/name.lower();out.mkdir(exist_ok=True);src=Path('/Users/pracaai/Desktop/AA285/AA285_non_installer/System')/(name+'.dll');p=pefile.PE(str(src),max_symbol_exports=65536);preferred=p.OPTIONAL_HEADER.ImageBase;base=spec['base'];delta=base-preferred

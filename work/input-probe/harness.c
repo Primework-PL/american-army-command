@@ -166,6 +166,11 @@ EX("pointer_catch_diagnose") uint32_t pointer_catch_diagnose(uint32_t frame,uint
 }
 EX("is_continuation") uint32_t is_continuation(uint32_t target){return lookup_continuation(target)!=0;}
 EX("continuation_boundary") uint32_t continuation_boundary(void){return continuation_host_boundary;}
+EX("cpu_esi") uint32_t cpu_esi(void){return state.esi;}
+EX("cpu_ebx") uint32_t cpu_ebx(void){return state.ebx;}
+EX("cpu_ebp") uint32_t cpu_ebp(void){return state.ebp;}
+EX("cpu_edx") uint32_t cpu_edx(void){return state.edx;}
+EX("cpu_eip") uint32_t cpu_eip(void){return state.eip;}
 EX("cpu_edi") uint32_t cpu_edi(void){return state.edi;}
 
 #include "nested-compare.h"
