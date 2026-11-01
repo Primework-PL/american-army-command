@@ -91,6 +91,10 @@ const EXTRA={
  notSaved:{en:'Not saved',pl:'Nie zapisano'},saved:{en:'Saved.',pl:'Zapisano.'},nameChangeHint:{en:'4 to 19 characters. Your previous names stay in your name history.',pl:'Od 4 do 19 znaków. Poprzednie nazwy zostają w historii nazw.'},
  changePassword:{en:'Change password',pl:'Zmień hasło'},setPassword:{en:'Set a password (optional)',pl:'Ustaw hasło (opcjonalnie)'},currentPassword:{en:'Current password',pl:'Obecne hasło'},newPassword:{en:'New password, at least 8 characters',pl:'Nowe hasło, co najmniej 8 znaków'},
  passwordChanged:{en:'Password changed.',pl:'Hasło zmienione.'},linkedAccounts:{en:'Sign-in',pl:'Logowanie'},linkedWith:{en:'Player name and password{p}.',pl:'Nazwa gracza i hasło{p}.'},linkedOnly:{en:'Signed in with {p}. You can also set a password above.',pl:'Logujesz się przez {p}. Możesz też ustawić hasło powyżej.'},
+ training:{en:'Training',pl:'Trening'},trainingOverview:{en:'Overview',pl:'Przegląd'},
+ trainingQualified:{en:'You are fully qualified. Every player starts with all training completed, so every map and server is open. You can still play the training missions whenever you like.',pl:'Masz wszystkie kwalifikacje. Każdy gracz zaczyna z ukończonymi treningami, więc każda mapa i serwer są otwarte. Misje treningowe możesz zagrać, kiedy tylko chcesz.'},
+ trainingCompleted:{en:'Completed',pl:'Ukończone'},trainingPlay:{en:'Play',pl:'Zagraj'},trainingMissions:{en:'{n} missions, all completed.',pl:'Misje: {n}, wszystkie ukończone.'},
+ trainingUnavailable:{en:'The training list comes from the game files and is not available right now.',pl:'Lista treningów pochodzi z plików gry i jest teraz niedostępna.'},
  enterHint:{en:'Enter skips the intro',pl:'Enter pomija intro'},enterHint2:{en:'Enter goes to the menu',pl:'Enter przechodzi do menu'}};
 let lang=localStorage.getItem('aaLang')||'en',me=null,servers=[],selectedServer=null,online=0,friendsInGame=0;
 // Example servers and players from the design screens (owner's choice until the multiplayer servers run), tagged Demo.
@@ -117,7 +121,7 @@ function renderMe(){$('#guest').classList.toggle('hidden',!!me);$('#account').cl
 // Server browser (design 05). Real servers come from /api/servers; the design's example servers follow, tagged Demo.
 const MAP_THUMBS=new Set(['urban-assault','pipeline']);const slug=m=>m.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const PH_TONES=['#2b3138','#2a2f37','#352e23','#2b3440','#30332b','#2e2a33'];
-const placeholder=m=>{const w=m.split(/\s+/).filter(x=>x!=='SF');return (w.length>1?w[0][0]+w[1][0]:w[0].slice(0,2)).toUpperCase();};
+const placeholder=m=>{const w=m.replace(/[^A-Za-z0-9 ]+/g,' ').trim().split(/\s+/).filter(x=>x&&x!=='SF');return (w.length>1?w[0][0]+w[1][0]:w[0].slice(0,2)).toUpperCase();};
 const countryName=c=>{try{return new Intl.DisplayNames([lang],{type:'region'}).of(c.toUpperCase());}catch{return c.toUpperCase();}};
 const sbFilter={type:'all',q:'',map:'',hideEmpty:false,hideFull:false};
 function demoServers(){const real=new Set(servers.filter(s=>!s.demo).map(s=>s.name));
@@ -217,7 +221,7 @@ $('#setupCancel').onclick=()=>{pendingInfo=null;closeAll();};
 const overlays=()=>$$('.overlay');
 // After sign-in the launcher is a menu like the original AA2 one: sections on the left (Servers, Settings, Ranking,
 // Support, Help, Discord), the open section on the right. Small windows (friends, profile settings) open over it.
-const HUB_SECTIONS=['play','settings','ranking','supportModal','helpModal','discordModal'];let hubOn=false,hubSection=null;
+const HUB_SECTIONS=['play','training','settings','ranking','supportModal','helpModal','discordModal'];let hubOn=false,hubSection=null;
 function setHub(on){hubOn=on;document.body.classList.toggle('hub',on);$('#hubNav').classList.toggle('hidden',!on);if(on)document.body.classList.add('dimmed');}
 function markHub(id){if(HUB_SECTIONS.includes(id))hubSection=id;$$('#hubNav [data-hub]').forEach(b=>{if(b.dataset.hub===hubSection)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});}
 const hideOverlays=()=>overlays().forEach(m=>m.classList.add('hidden'));
@@ -225,7 +229,7 @@ function open(id){if(me&&(HUB_SECTIONS.includes(id)||hubOn)){setHub(true);markHu
  if(PAGES[id])return go(id==='profile'?'#/player/'+encodeURIComponent(me.username):'#/'+id);
  if(hubOn&&!$('#pageView').classList.contains('hidden')){$('#pageView').classList.add('hidden');document.body.classList.remove('paging');}
  hideOverlays();$('#userMenu').classList.add('hidden');const m=$('#'+id+'Overlay');if(!m)return;
- if(id==='profileSettings')loadProfileSettings();
+ if(id==='profileSettings')loadProfileSettings();if(id==='training')renderTraining();
  if(id==='settings')loadSettingsForm();if(id==='friends'){$('#friendError').classList.add('hidden');$('#friendForm').classList.remove('error');renderFriends();}if(id==='supportModal'||id==='discordModal')renderLinks();if(id==='auth')resetAuthError();
  m.classList.remove('hidden');document.body.classList.add('dimmed');(m.querySelector('input:not([type=checkbox]):not([type=file]),select,textarea')||m.querySelector('button'))?.focus();}
 // Closing a window inside the menu goes back to Servers; closing Servers (Back) leaves the menu for the start page.
@@ -493,9 +497,13 @@ async function iniOverrides(s){const out={},D=DEFAULTS;
 $('#playOnline').onclick=()=>{if(!me){afterAuth='play';return open('auth');}refreshServers();open('play');};
 $('#playBack').onclick=closeAll;
 let worker=null,gameRunning=false,gameSize={width:1024,height:768},enterCount=0;
-$('#playGo').onclick=async()=>{const srv=servers.find(x=>x.id===selectedServer);if(!srv||srv.demo||srv.players>=srv.maxPlayers)return;
- if(srv.password&&!$('#srvPassword').value){$('#sdStatus').textContent=t('enterPassword');$('#sdStatus').className='detail-status bad';$('#srvPassword').focus();return;}const s={...DEFAULTS,...localSettings()};
+$('#playGo').onclick=()=>{const srv=servers.find(x=>x.id===selectedServer);if(!srv||srv.demo||srv.players>=srv.maxPlayers)return;
+ if(srv.password&&!$('#srvPassword').value){$('#sdStatus').textContent=t('enterPassword');$('#sdStatus').className='detail-status bad';$('#srvPassword').focus();return;}
  if(!crossOriginIsolated){$('#sdStatus').textContent=t('noIsolation');$('#sdStatus').className='detail-status bad';return;}
+ launchGame(srv);};
+// Starts the game for a server or a training mission: {name, map, mapPackage, gameClass, listen}. Join game and the
+// training missions use the same path (download panel, menu theme, then straight into the map).
+async function launchGame(srv){const s={...DEFAULTS,...localSettings()};if(running||!crossOriginIsolated)return;selectedTarget=srv;
  running=true;$('#playGo').disabled=true;
  if(s.displayMode==='fullscreen')$('#game').requestFullscreen?.().catch(()=>{});
  startDownload(srv);startIntro(s);
@@ -504,7 +512,7 @@ $('#playGo').onclick=async()=>{const srv=servers.find(x=>x.id===selectedServer);
  const offscreen=screen.transferControlToOffscreen();
  worker=new Worker(new URL('../gpu-init-worker.mjs',import.meta.url),{type:'module'});
  worker.onmessage=({data})=>{
-  if(data.status==='LOG'){const lvl=/^Bringing Level (\w+)\.myLevel up for play/.exec(data.line);if(lvl&&lvl[1].toLowerCase()!=='entry')stopMenuMusic();(window.aaLog||=[]).push(data.line);if(window.aaLog.length>2000)window.aaLog.shift();if(/^AAPreLoginPage\.Opened\(\)/.test(data.line))lanPlay();return;}
+  if(data.status==='LOG'){const lvl=/^Bringing Level (\w+)\.myLevel up for play/.exec(data.line);if(lvl&&lvl[1].toLowerCase()!=='entry'){stopMenuMusic();mapEntered=true;}if(lvl&&lvl[1].toLowerCase()==='entry'&&mapEntered)toOriginalMenu();(window.aaLog||=[]).push(data.line);if(window.aaLog.length>2000)window.aaLog.shift();if(/^AAPreLoginPage\.Opened\(\)/.test(data.line))lanPlay();return;}
   if(data.status==='FILES'){dl.bytes=data.bytes;dl.file=data.name;dl.samples.push([performance.now(),data.bytes]);if(!gameRunning)renderDownload();return;}
   if(data.status==='EXEC'){(window.aaExec||=[]).push(data);return;}
   if(data.status==='RUNNING'){$('#progressText').textContent=t('startingEngine');return;}
@@ -517,9 +525,10 @@ $('#playGo').onclick=async()=>{const srv=servers.find(x=>x.id===selectedServer);
  // Join game starts straight on the server's map (owner's decision: no splash or menu on the way in). Until the
  // dedicated server runs, the test server's map starts here as a local 2.8.5 Team Objective game; later this becomes
  // the server's address. Development: launcher.html?map=... overrides it.
- const devMap=new URLSearchParams(location.search).get('map')||(srv.mapPackage?srv.mapPackage+(srv.gameClass?'?game='+srv.gameClass:'')+'?listen':'');
+ const devMap=new URLSearchParams(location.search).get('map')||(srv.mapPackage?srv.mapPackage+(srv.gameClass?'?game='+srv.gameClass:'')+(srv.listen===false?'':'?listen'):'');
  worker.postMessage({canvas:offscreen,live:true,map:devMap,ini,fpsLimit:s.fpsLimit==='auto'?0:Number(s.fpsLimit)},[offscreen]);
- presence('game');};
+ presence('game');}
+let selectedTarget=null;
 
 // Download panel (design 06). Files are fetched the first time the engine opens them, so the total is unknown up front:
 // the bar is determinate only when the previous successful start recorded its size (localStorage aaLoadBytes).
@@ -527,7 +536,7 @@ const dl={bytes:0,file:'',samples:[],expected:0,timer:0};
 const nf=(v,d=0)=>new Intl.NumberFormat(lang==='pl'?'pl-PL':'en-US',{minimumFractionDigits:d,maximumFractionDigits:d}).format(v);
 const mb=b=>{const m=b/1048576;return nf(m,m<100?1:0);};
 function startDownload(srv){Object.assign(dl,{bytes:0,file:'',samples:[[performance.now(),0]],expected:Number(localStorage.getItem('aaLoadBytes'))||0});
- closeAll();$('#home').classList.add('hidden');$('#pageView').classList.add('hidden');document.body.classList.remove('paging');$('#download').classList.remove('hidden');
+ if(hubOn)leaveHub();else closeAll();$('#home').classList.add('hidden');$('#pageView').classList.add('hidden');document.body.classList.remove('paging');$('#download').classList.remove('hidden');
  $('#dlServer').textContent=srv.name+' · '+srv.map;$('#progressText').textContent=t('downloading_game_files');
  $('#progressDetail').classList.add('hidden');$('#progressTrack').classList.toggle('indeterminate',!dl.expected);
  stopDownloadTimer();dl.timer=setInterval(renderDownload,500);renderDownload();$('#dlCancel').focus();}
@@ -559,7 +568,7 @@ async function lanPlay(){if(lanPlayed||!worker)return;lanPlayed=true;const wait=
 function setGameStatus(fps){const st=$('#gameStatus');st.classList.remove('stopped');st.textContent=t('ready');
  if(fps&&localSettings().fpsBar!==false){st.append(' · ');const f=document.createElement('span');f.className='fps';f.textContent=fps+' fps';st.appendChild(f);}}
 function showGame(){if(gameRunning)return;gameRunning=true;closeAll();stopDownloadTimer();$('#download').classList.add('hidden');document.body.classList.add('playing');$('#home').classList.add('hidden');$('#game').classList.remove('hidden');$('#screen').focus();
- const srv=servers.find(x=>x.id===selectedServer);$('#gameServer').textContent=srv?srv.name+' · '+srv.map:'';setGameStatus(0);
+ const srv=selectedTarget||servers.find(x=>x.id===selectedServer);$('#gameServer').textContent=srv?srv.name+' · '+srv.map:'';setGameStatus(0);
  $('#gameHint').innerHTML=t('mouseHint');enterCount=2;setTimeout(()=>{$('#gameHint').textContent='';},8000);}
 // Opening intro and menu music (owner's decision). The engine's own Bink intro (Movies/m_bink_aasf_intro.bik) does not
 // render yet, so the launcher plays the opening (owner's recording, 0:01-0:20) over the loading game, skips the engine's
@@ -606,6 +615,37 @@ $('#psCountryForm').onsubmit=async e=>{e.preventDefault();const c=$('#psCountry'
  try{await api('country',{country:c});await refreshMe();psMessage(true,t('saved'));}catch(err){psMessage(false,err.message);}};
 $('#psPasswordForm').onsubmit=async e=>{e.preventDefault();const n=$('#psNew').value;if(n.length<8)return psMessage(false,t('at_least_8_characters'));
  try{await api('password',{current:$('#psCurrent').value,password:n});await refreshMe();loadProfileSettings();psMessage(true,t('passwordChanged'));}catch(err){psMessage(false,err.status===401?t('wrong_player_name_or_password_check_your_details'):err.message);}};
+
+// Leaving a map (Leave Mission / Disconnect) brings the original AA2 menu (owner's decision): the engine returns to
+// its Entry level with the intro and splash pages, which take an Enter each; LAN PLAY on the login page is clicked
+// by lanPlay() as on a normal start, so the player lands in the AA2 menu (AA Browser, Settings, Training ...).
+let mapEntered=false;
+function toOriginalMenu(){mapEntered=false;lanPlayed=false;const press=()=>{send({kind:'key',code:'Enter',down:true,repeat:false});setTimeout(()=>send({kind:'key',code:'Enter',down:false}),120);};
+ setTimeout(press,4000);setTimeout(press,12000);}
+
+// Training section: training tours and missions read from the original System/tours.ini (IsTraining=1). Everyone is
+// qualified (iCompleted is set in the engine); Play starts the mission's map like Join game starts a server's map.
+const TRAINING_ORDER=['Basic Training','Airborne School','Medic Training','Adv. Marksmanship','SF Training','Advanced Training'];
+const TRAINING_PL={'Basic Training':'Szkolenie podstawowe','Airborne School':'Szkoła spadochronowa','Medic Training':'Szkolenie medyczne','Adv. Marksmanship':'Strzelec wyborowy','SF Training':'Szkolenie sił specjalnych','Advanced Training':'Szkolenie zaawansowane'};
+let trainingTours=null,trainingPick='overview';
+async function loadTrainingTours(){if(trainingTours)return trainingTours;const text=await (await fetch('raw-files/System/tours.ini')).text();
+ const tours=[];for(const [,i,name] of text.matchAll(/^Tour\((\d+)\)=(.+)$/gm)){if(!new RegExp('^IsTraining\\('+i+'\\)=1','m').test(text))continue;const n=name.trim();
+  const sec=new RegExp('^\\['+n.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\]\\s*$([\\s\\S]*?)(?=^\\[|$(?![\\s\\S]))','m').exec(text);const body=sec?sec[1]:'';const missions=[];
+  for(const [,k,title] of body.matchAll(/^MissionTitle\((\d+)\)=(.+)$/gm)){const map=new RegExp('^MissionMapFilename\\('+k+'\\)=(.+)$','m').exec(body)?.[1]?.trim();const short=new RegExp('^MissionMBSTitle\\('+k+'\\)=(.+)$','m').exec(body)?.[1]?.trim();
+   if(map)missions.push({title:title.trim().replace(/^[^-]+ - /,''),short:short||'',map});}
+  tours.push({name:n,missions});}
+ tours.sort((a,b)=>TRAINING_ORDER.indexOf(a.name)-TRAINING_ORDER.indexOf(b.name));return trainingTours=tours;}
+const tourName=n=>lang==='pl'?(TRAINING_PL[n]||n):n;
+async function renderTraining(){const nav=$('#trainingNav'),main=$('#trainingMain');let tours;
+ try{tours=await loadTrainingTours();}catch{main.replaceChildren(el('p','lead-s',t('trainingUnavailable')));nav.replaceChildren();return;}
+ const pick=k=>{trainingPick=k;renderTraining();};nav.replaceChildren(...[['overview',t('trainingOverview')],...tours.map(x=>[x.name,tourName(x.name)])].map(([k,label])=>{const b=el('button','btn',label);b.type='button';b.setAttribute('aria-selected',String(k===trainingPick));b.onclick=()=>pick(k);return b;}));
+ if(trainingPick==='overview'){const levels=el('div','tr-levels');tours.forEach((x,i)=>{const r=el('div','tr-level');r.append(el('span','',(lang==='pl'?'Poziom ':'Level ')+(i+1)+' '+tourName(x.name)),meterEl(100));levels.appendChild(r);});
+  main.replaceChildren(el('h3','',t('trainingOverview')),el('p','lead-s',t('trainingQualified')),levels);return;}
+ const tour=tours.find(x=>x.name===trainingPick);if(!tour){trainingPick='overview';return renderTraining();}
+ const rows=tour.missions.map(m=>{const r=el('div','tr-mission');const tt=el('span','tt');tt.append(el('b','',m.title));if(m.short&&m.short!==m.title)tt.append(el('span','',m.short));const b=el('button','btn btn-outline',t('trainingPlay'));b.type='button';
+  b.onclick=()=>launchGame({id:'training',name:t('training')+': '+tourName(tour.name),map:m.title,mapPackage:m.map,gameClass:null,listen:false,players:0,maxPlayers:1});
+  r.append(thumbEl({map:m.title,thumb:null}),tt,el('span','tag tag-done',t('trainingCompleted')),b);return r;});
+ main.replaceChildren(el('h3','',tourName(tour.name)),el('p','lead-s',t('trainingMissions',{n:tour.missions.length})),...rows);}
 
 // Console commands for development and tests: aaConsole('GETALL Pawn Location') -> result arrives in window.aaExec.
 window.aaConsole=command=>{if(worker)worker.postMessage({kind:'exec',command,id:Date.now()});};

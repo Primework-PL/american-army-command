@@ -505,3 +505,19 @@ body.hub #sbSearch{width:200px}body.hub #sbMap{width:170px}
 @media (max-width:1500px){body.hub .browser-head p{display:none}body.hub .figures{gap:16px}}
 .server-detail .detail-actions{position:sticky;bottom:-16px;margin-bottom:-16px;padding:12px 0 16px;background:linear-gradient(180deg,rgba(13,14,16,0) 0%,rgba(13,14,16,.92) 35%)}
 @media (max-width:1360px){body.hub .seg button{padding:0 10px}body.hub .filters{gap:8px}body.hub .browser .figure .label{font-size:11px}}
+
+/* Training (Assist 2.5 / AA2 style): sub-sections on the left, missions with status and Play */
+.window.training{max-width:none;height:100%;padding:22px 24px;gap:16px;overflow:hidden}
+.training-body{flex:1 1 auto;min-height:0;display:flex;gap:28px}
+.training-nav{flex:0 0 220px}
+.training-main{flex:1 1 auto;min-width:0;overflow-y:auto;display:flex;flex-direction:column;gap:14px;padding-right:6px}
+.training-main h3{margin:0;font-family:var(--aac-font-display);font-weight:700;font-size:26px;letter-spacing:.04em;text-transform:uppercase}
+.training-main .lead-s{margin:0;color:var(--aac-muted);font-size:14px;line-height:1.55}
+.tr-levels{display:flex;flex-direction:column;gap:12px;max-width:760px;margin-top:6px}
+.tr-level{display:grid;grid-template-columns:260px 1fr;align-items:center;gap:20px;font-size:15px;color:var(--aac-text-2)}
+.tr-level .meter{height:10px;border-radius:5px}.tr-level .meter>span{background:var(--aac-honor)}
+.tr-mission{display:grid;grid-template-columns:120px minmax(0,1fr) auto auto;align-items:center;gap:18px;padding:10px 14px 10px 10px;border-radius:var(--aac-radius-row);background:rgba(255,255,255,.035)}
+.tr-mission .thumb{width:120px;height:68px}
+.tr-mission .tt{display:flex;flex-direction:column;gap:4px;min-width:0}
+.tr-mission .tt b{font-size:16px}.tr-mission .tt span{font-size:13px;color:var(--aac-muted)}
+.tag-done{background:rgba(163,191,107,.16);color:var(--aac-online)}

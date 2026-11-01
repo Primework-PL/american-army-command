@@ -34,6 +34,7 @@
   <a class="hub-logo" href="#" id="hubHome" aria-label="America's Army, home"><img src="launcher/assets/img/aa-logo.png" alt="America's Army"></a>
   <div class="hub-items">
     <button type="button" class="hub-item" data-hub="play" data-i18n="servers">Servers</button>
+    <button type="button" class="hub-item" data-hub="training" data-i18n="training">Training</button>
     <button type="button" class="hub-item" data-hub="settings" data-i18n="settings">Settings</button>
     <button type="button" class="hub-item" data-hub="ranking" data-i18n="ranking">Ranking</button>
     <button type="button" class="hub-item" data-hub="supportModal" data-i18n="support">Support</button>
@@ -254,6 +255,17 @@
   <main id="clan" class="page hidden" aria-label="Clan profile"></main>
 </div>
 <!-- Friends (design modal-friends) -->
+<!-- Training: every player is fully qualified (owner's decision); training missions can still be played for fun -->
+<div class="overlay overlay-wide hidden" id="trainingOverlay">
+  <section id="training" class="window training" role="dialog" aria-modal="true" aria-labelledby="trainingTitle">
+    <div class="browser-head"><div class="title"><h2 id="trainingTitle" data-i18n="training">Training</h2></div></div>
+    <div class="training-body">
+      <nav class="settings-nav training-nav" id="trainingNav" aria-label="Training"></nav>
+      <div class="training-main" id="trainingMain"></div>
+    </div>
+  </section>
+</div>
+
 <!-- Profile settings (account menu): picture, player name, country, password, linked sign-in -->
 <div class="overlay hidden" id="profileSettingsOverlay"><section id="profileSettings" class="window w560" role="dialog" aria-modal="true" aria-labelledby="psTitle">
   <h2 id="psTitle" data-i18n="profileSettings">Profile settings</h2>
