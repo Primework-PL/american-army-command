@@ -3,7 +3,7 @@
 // Prints one JSON line with both tabs' status, network log lines and the relay status; screenshots go to <out dir>.
 // Usage: node browser-run-mp.mjs <out dir> [map] [seconds per side]
 import fs from 'node:fs';
-const out=process.argv[2]||'.';const map=process.argv[3]||'Urban_Assault';const wait=Number(process.argv[4]||420);
+const out=process.argv[2]||'.';const map=process.argv[3]||process.env.AAC_MAP||'Urban_Assault';const wait=Number(process.argv[4]||420);
 const page=process.env.AAC_LAUNCHER_URL||'http://127.0.0.1:8767/launcher.html';const origin=new URL(page).origin;
 const v=await (await fetch('http://127.0.0.1:9333/json/version')).json();
 const ws=new WebSocket(v.webSocketDebuggerUrl);let id=0;const pending=new Map();
