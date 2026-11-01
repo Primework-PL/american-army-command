@@ -1,149 +1,140 @@
 <!doctype html>
-<html lang="pl">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>America's Army 2.8.5 — Online</title>
-<link rel="stylesheet" href="launcher/launcher.css">
+<title>America's Army Command</title>
+<link rel="stylesheet" href="launcher/app.css">
 </head>
 <body>
-<div id="bg" aria-hidden="true"></div>
+<div id="bg" aria-hidden="true"><img src="launcher/assets/img/winter-fortress.jpg" alt=""></div>
 
 <header class="topbar">
-  <div id="guest" class="hidden"><button class="ghost" data-open="auth" data-i18n="signIn">Zaloguj się</button></div>
-  <div id="account" class="hidden">
-    <button id="userButton" class="ghost user" aria-haspopup="menu" aria-expanded="false">
-      <img id="userAvatar" class="avatar small" alt=""><span id="userName"></span><span class="chev">▾</span>
-    </button>
-    <div id="userMenu" class="menu hidden" role="menu">
-      <div class="menu-head"><img id="menuAvatar" class="avatar small" alt=""><span><span data-i18n="signedInAs">Zalogowano jako</span> <b id="menuName"></b></span></div>
-      <button role="menuitem" data-open="profile" data-i18n="profile">Profil</button>
-      <button role="menuitem" data-open="friends" data-i18n="friends">Znajomi</button>
-      <button role="menuitem" data-open="settings" data-i18n="settings">Ustawienia</button>
-      <button role="menuitem" id="avatarPick" data-i18n="changeAvatar">Zmień zdjęcie profilowe</button>
-      <button role="menuitem" id="logout" data-i18n="logout">Wyloguj się</button>
+  <a class="logo" href="#" aria-label="America's Army, home"><img src="launcher/assets/img/aa-logo.png" alt="America's Army"></a>
+  <nav aria-label="Launcher">
+    <div id="language" class="lang" role="group" aria-label="Language">
+      <button type="button" class="btn" data-lang="en" aria-pressed="true"><svg viewBox="0 0 60 40" aria-hidden="true"><rect width="60" height="40" fill="#012169"/><path d="M0 0L60 40M60 0L0 40" stroke="#fff" stroke-width="8"/><path d="M0 0L60 40M60 0L0 40" stroke="#c8102e" stroke-width="3"/><path d="M30 0V40M0 20H60" stroke="#fff" stroke-width="12"/><path d="M30 0V40M0 20H60" stroke="#c8102e" stroke-width="7"/></svg>EN</button>
+      <button type="button" class="btn" data-lang="pl" aria-pressed="false"><svg viewBox="0 0 20 13" aria-hidden="true"><rect width="20" height="6.5" fill="#fff"/><rect y="6.5" width="20" height="6.5" fill="#dc143c"/></svg>PL</button>
     </div>
-  </div>
-  <button class="ghost icon" data-open="settings" aria-label="Ustawienia" title="Ustawienia">⚙</button>
-  <input type="file" id="avatarFile" accept="image/png,image/jpeg,image/webp" hidden>
+    <button type="button" class="btn btn-top" data-open="ranking" data-i18n="ranking">Ranking</button>
+    <button type="button" id="support" class="btn btn-top" data-open="supportModal" data-i18n="support">Support</button>
+    <button type="button" id="help" class="btn btn-top" data-open="helpModal" data-i18n="help">Help</button>
+    <button type="button" id="discord" class="btn btn-top btn-discord" data-open="discordModal">Discord</button>
+    <span id="guest"><button type="button" class="btn btn-top btn-signin" data-open="auth" data-i18n="sign_in">Sign in</button></span>
+    <span id="account" class="hidden">
+      <button id="userButton" type="button" class="btn account-btn" aria-haspopup="menu" aria-expanded="false">
+        <span class="avatar s32" id="userAvatar"></span>
+        <span class="who"><span class="name" id="userName"></span><span class="sub" id="userHonor"></span></span>
+      </button>
+    </span>
+  </nav>
 </header>
+<div id="userMenu" class="menu hidden" role="menu" aria-label="Account">
+  <div class="menu-head"><span class="avatar s44" id="menuAvatar"></span><div><div class="n" id="menuName"></div><div class="s" id="menuSince"></div></div></div>
+  <button type="button" class="menu-item" role="menuitem" data-open="profile" data-i18n="profile">Profile</button>
+  <button type="button" class="menu-item" role="menuitem" data-open="friends" data-i18n="friends">Friends</button>
+  <button type="button" class="menu-item" role="menuitem" data-open="settings" data-i18n="settings">Settings</button>
+  <button type="button" class="menu-item" role="menuitem" id="avatarPick" data-i18n="change_profile_picture">Change profile picture</button>
+  <button type="button" class="menu-item danger" role="menuitem" id="logout" data-i18n="sign_out">Sign out</button>
+</div>
+<input type="file" id="avatarFile" accept="image/png,image/jpeg,image/webp" hidden>
 
-<main id="home">
-  <h1 class="brand"><span class="brand-top">AMERICA'S</span><span class="brand-main">ARMY</span><span class="brand-ver">2.8.5 · ONLINE</span></h1>
-  <p class="tagline" data-i18n="tagline">Zagraj w America's Army 2.8.5 ze znajomymi — bez instalacji, prosto w przeglądarce.</p>
-  <div class="actions">
-    <button id="playOnline" class="primary" data-i18n="playOnline">GRAJ ONLINE</button>
-    <div class="row">
-      <label class="select"><span class="flag" id="flag">🇵🇱</span>
-        <select id="language" aria-label="Język"><option value="pl">Polski</option><option value="en">English</option></select></label>
-      <button class="support" data-open="support" data-i18n="support">Wesprzyj</button>
-      <button class="dark" data-open="help" data-i18n="help">Pomoc</button>
+<main id="home" class="home">
+  <div class="copy">
+    <p class="eyebrow" data-i18n="america_s_army_2_8_5_in_your_browser">America's Army 2.8.5 in your browser</p>
+    <h1 class="hero" data-i18n-html="the_original_game_zero_installs">The original game.<br>Zero installs.</h1>
+    <p class="lead" data-i18n="classic_america_s_army_running_right_in_your_bro">Classic America's Army, running right in your browser. One account, your name in game, and community servers.</p>
+    <div class="play-row">
+      <button id="playOnline" type="button" class="btn btn-play" data-i18n="play_online">Play online</button>
+      <p class="online"><span class="num" id="onlineCount">0</span><span class="label" data-i18n="players_online">players online</span></p>
     </div>
-    <button class="discord" data-open="discord">Discord</button>
   </div>
-  <p class="online-line"><span class="dot"></span><span id="onlineCount">–</span> <span data-i18n="playersOnline">graczy online</span></p>
+  <div class="side">
+    <button type="button" class="server-card" id="homeServer">
+      <span class="row"><span class="label" data-i18n="test_server">Test server</span><span class="tag tag-official" data-i18n="official">Official</span></span>
+      <span class="map" id="homeServerMap">Urban Assault</span>
+      <span class="meta"><span id="homeServerName">AAC Test #1</span> · <span class="mono" id="homeServerPlayers">0 / 24</span> <span data-i18n="players">players</span></span>
+    </button>
+    <p class="disclaimer" data-i18n="fan_project_not_affiliated_with_the_u_s_army_ame">Fan project, not affiliated with the U.S. Army. America's Army is a trademark of the U.S. Army.</p>
+  </div>
 </main>
 
-<!-- Play panel -->
-<div class="modal hidden" id="play" role="dialog" aria-modal="true" aria-labelledby="playTitle">
-  <div class="panel">
-    <h2 id="playTitle" class="panel-title"><span class="badge">AA</span> America's Army Online</h2>
-    <p class="muted"><span data-i18n="signedInAs">Zalogowano jako</span> <b class="who"></b> <button class="link" id="playLogout" data-i18n="logout">Wyloguj się</button></p>
-    <div id="serverList" class="servers"></div>
-    <div id="progress" class="progress hidden">
-      <div class="progress-label"><span class="spinner"></span><span id="progressText"></span></div>
-      <div class="bar"><div id="progressBar"></div></div>
-      <div class="muted small" id="progressDetail"></div>
+<!-- Sign in / register (design 02, 03) -->
+<div class="overlay hidden" id="authOverlay">
+  <section id="auth" class="window w480" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+    <h2 id="authTitle" data-i18n="sign_in_to_play">Sign in to play</h2>
+    <div class="tabs" role="tablist" aria-label="Account">
+      <button type="button" class="btn" role="tab" data-tab="login" aria-selected="true" data-i18n="sign_in">Sign in</button>
+      <button type="button" class="btn" role="tab" data-tab="register" aria-selected="false" data-i18n="register">Register</button>
     </div>
-    <div class="buttons"><button class="dark" id="playBack" data-i18n="back">Wstecz</button><button class="primary" id="playGo" data-i18n="play">Graj</button></div>
-  </div>
-</div>
-
-<!-- Sign in / register -->
-<div class="modal hidden" id="auth" role="dialog" aria-modal="true" aria-labelledby="authTitle">
-  <div class="panel narrow">
-    <h2 id="authTitle" class="panel-title" data-i18n="accountTitle">Konto America's Army</h2>
-    <div class="tabs"><button class="tab active" data-tab="login" data-i18n="signIn">Zaloguj się</button><button class="tab" data-tab="register" data-i18n="register">Załóż konto</button></div>
-    <form id="authForm" autocomplete="on">
-      <label><span data-i18n="username">Nazwa gracza</span><input name="username" required minlength="3" maxlength="20" pattern="[A-Za-z0-9_.\-]{3,20}" autocomplete="username"></label>
-      <label class="reg-only hidden"><span data-i18n="email">E-mail (opcjonalnie)</span><input name="email" type="email" autocomplete="email"></label>
-      <label><span data-i18n="password">Hasło</span><input name="password" type="password" required minlength="8" autocomplete="current-password"></label>
-      <p class="error" id="authError" role="alert"></p>
-      <div class="buttons"><button type="button" class="dark" data-close data-i18n="cancel">Anuluj</button><button type="submit" class="primary" id="authSubmit" data-i18n="signIn">Zaloguj się</button></div>
+    <p class="note" data-i18n="player_accounts_run_on_our_own_server_old_americ">Player accounts run on our own server. Old americasarmy.com accounts won't work, because those servers no longer exist. Sign in once and the game starts with your name already set.</p>
+    <form id="authForm" class="form" autocomplete="on" novalidate>
+      <div class="alert hidden" id="authAlert" role="alert"><span class="t" data-i18n="sign_in_failed">Sign-in failed</span><span class="d" id="authError"></span></div>
+      <div class="field"><label class="label" for="authName" data-i18n="player_name">Player name</label>
+        <input class="input" id="authName" name="username" required minlength="3" maxlength="20" autocomplete="username">
+        <span class="hint reg-only hidden" data-i18n="this_is_your_name_in_game_3_to_20_characters">This is your name in game. 3 to 20 characters.</span></div>
+      <div class="field"><label class="label" for="authPass" data-i18n="password">Password</label>
+        <input class="input" id="authPass" name="password" type="password" required minlength="8" autocomplete="current-password"></div>
+      <div class="field reg-only hidden"><label class="label" for="authEmail" data-i18n="email_optional">Email (optional)</label>
+        <input class="input" id="authEmail" name="email" type="email" autocomplete="email" placeholder="you@example.com">
+        <span class="hint" data-i18n="only_for_password_recovery_no_marketing_emails">Only for password recovery. No marketing emails.</span></div>
+      <div class="between login-only"><label class="check"><input type="checkbox" name="remember" checked><span data-i18n="remember_me">Remember me</span></label>
+        <a href="#" data-open="helpModal" data-i18n="forgot_your_password">Forgot your password?</a></div>
+      <div class="actions"><button type="button" class="btn btn-ghost" data-close data-i18n="back">Back</button>
+        <button type="submit" class="btn btn-primary" id="authSubmit" data-i18n="sign_in_and_play">Sign in and play</button></div>
     </form>
-    <p class="muted small" data-i18n="accountNote">Konta działają na naszym serwerze. americasarmy.com nie jest używane.</p>
-  </div>
+  </section>
 </div>
 
-<!-- Settings -->
-<div class="modal hidden" id="settings" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
-  <div class="panel wide">
-    <h2 id="settingsTitle" class="panel-title" data-i18n="settings">Ustawienia</h2>
-    <div class="setting"><label for="resolution" data-i18n="resolution">Rozdzielczość gry</label>
-      <select id="resolution"><option>800x600</option><option>1024x768</option><option>1280x960</option><option>1280x1024</option><option>1600x1200</option></select>
-      <p class="muted small" data-i18n="resolutionNote">Zapisywana w ArmyOps.ini gry (WindowedViewportX/Y, FullscreenViewportX/Y). Obraz jest skalowany do okna przeglądarki.</p></div>
-    <div class="setting"><label for="displayMode" data-i18n="displayMode">Tryb wyświetlania</label>
-      <select id="displayMode"><option value="window" data-i18n="window">W oknie przeglądarki</option><option value="fullscreen" data-i18n="fullscreen">Pełny ekran</option></select></div>
-    <div class="setting"><label for="fpsLimit" data-i18n="fps">Liczba klatek na sekundę</label>
-      <select id="fpsLimit"><option value="auto" data-i18n="fpsAuto">Bez limitu (domyślnie)</option><option>30</option><option>60</option><option>120</option></select></div>
-    <div class="setting"><label for="textureQuality" data-i18n="textures">Jakość tekstur</label>
-      <select id="textureQuality"><option value="high" data-i18n="high">Wysoka</option><option value="medium" data-i18n="medium">Średnia</option><option value="low" data-i18n="low">Niska</option></select>
-      <p class="muted small" data-i18n="texturesNote">Ustawia TextureDetail* w ArmyOps.ini, jak opcje w oryginalnej grze.</p></div>
-    <div class="setting ini">
-      <div class="ini-head"><span data-i18n="iniFiles">Własne pliki konfiguracyjne</span>
-        <div class="ini-tabs"><button class="tab active" data-ini="ArmyOps.ini">ArmyOps.ini</button><button class="tab" data-ini="User.ini">User.ini</button></div></div>
-      <textarea id="iniText" spellcheck="false" placeholder="Wklej tutaj swój plik albo wczytaj go z dysku. Pusty = ustawienia domyślne."></textarea>
-      <div class="ini-actions"><button class="dark" id="iniImport" data-i18n="iniImport">Wczytaj z pliku…</button><button class="dark" id="iniDefault" data-i18n="iniDefault">Wstaw domyślny</button><button class="dark" id="iniClear" data-i18n="iniClear">Wyczyść</button><input type="file" id="iniFile" accept=".ini,text/plain" hidden></div>
-      <p class="muted small" data-i18n="iniNote">Pliki są zapisywane na Twoim koncie i wczytywane przy każdym uruchomieniu gry. Własny ArmyOps.ini ma pierwszeństwo przed rozdzielczością i jakością tekstur powyżej.</p>
-    </div>
-    <p class="error" id="settingsError" role="alert"></p>
-    <div class="buttons"><button class="dark" id="settingsReset" data-i18n="restore">Przywróć domyślne</button><button class="accent" id="settingsSave" data-i18n="done">Gotowe</button></div>
-  </div>
+<!-- Play panel (server browser is rebuilt in the next step) -->
+<div class="overlay hidden" id="playOverlay">
+  <section id="play" class="window w720" role="dialog" aria-modal="true" aria-labelledby="playTitle">
+    <h2 id="playTitle" data-i18n="servers">Servers</h2>
+    <div id="serverList" class="servers"></div>
+    <div id="progress" class="progress hidden"><div id="progressText"></div><div class="bar"><div id="progressBar"></div></div><div class="hint" id="progressDetail"></div></div>
+    <div class="actions"><button type="button" class="btn btn-ghost" id="playBack" data-i18n="back">Back</button><button type="button" class="btn btn-primary" id="playGo" data-i18n="join_game">Join game</button></div>
+    <button type="button" class="hidden" id="playLogout"></button>
+  </section>
 </div>
 
-<!-- Profile -->
-<div class="modal hidden" id="profile" role="dialog" aria-modal="true" aria-labelledby="profileName">
-  <div class="panel wide">
-    <div class="profile-head"><img id="profileAvatar" class="avatar big" alt=""><div><h2 id="profileName"></h2><p class="muted" id="profileSince"></p></div>
-      <button class="ghost close" data-close aria-label="Zamknij">✕</button></div>
-    <div class="stats">
-      <div><span data-i18n="rounds">Rozegrane rundy</span><b id="statRounds">0</b></div>
-      <div><span data-i18n="honor">Honor</span><b id="statHonor">0</b></div>
-      <div><span data-i18n="kills">Eliminacje</span><b id="statKills">0</b></div>
-      <div><span data-i18n="lastPlayed">Ostatnia gra</span><b id="statLast">–</b></div>
-    </div>
-    <p class="muted small" data-i18n="statsNote">Statystyki będą zapisywane, gdy ruszy rozgrywka na serwerze testowym.</p>
-  </div>
+<!-- Settings (rebuilt in the settings step) -->
+<div class="overlay hidden" id="settingsOverlay">
+  <section id="settings" class="window w720" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <h2 id="settingsTitle" data-i18n="settings">Settings</h2>
+    <div class="field"><label class="label" for="resolution">Resolution</label><select class="input" id="resolution"><option>800x600</option><option>1024x768</option><option>1280x960</option><option>1280x1024</option><option>1600x1200</option></select></div>
+    <div class="field"><label class="label" for="displayMode">Display mode</label><select class="input" id="displayMode"><option value="window">Window</option><option value="fullscreen">Fullscreen</option></select></div>
+    <div class="field"><label class="label" for="fpsLimit">Frame limit</label><select class="input" id="fpsLimit"><option value="auto">Auto</option><option>30</option><option>60</option><option>120</option></select></div>
+    <div class="field"><label class="label" for="textureQuality">Texture quality</label><select class="input" id="textureQuality"><option value="high">High</option><option value="medium">Medium</option><option value="low">Low</option></select></div>
+    <div class="field"><div class="tabs ini-tabs"><button type="button" class="btn" data-ini="ArmyOps.ini" aria-selected="true">ArmyOps.ini</button><button type="button" class="btn" data-ini="User.ini" aria-selected="false">User.ini</button></div>
+      <textarea class="input" id="iniText" spellcheck="false" style="height:180px;padding:12px;font-family:var(--aac-font-data);font-size:13px"></textarea>
+      <div class="actions"><button type="button" class="btn btn-ghost btn-small" id="iniImport">Import</button><button type="button" class="btn btn-ghost btn-small" id="iniDefault">Default</button><button type="button" class="btn btn-ghost btn-small" id="iniClear">Clear</button></div>
+      <input type="file" id="iniFile" accept=".ini,text/plain" hidden></div>
+    <p class="hint" id="settingsError" role="alert"></p>
+    <div class="actions"><button type="button" class="btn btn-ghost" id="settingsReset">Restore defaults</button><button type="button" class="btn btn-primary" id="settingsSave">Save</button></div>
+  </section>
 </div>
 
-<!-- Friends -->
-<div class="modal hidden" id="friends" role="dialog" aria-modal="true" aria-labelledby="friendsTitle">
-  <div class="panel narrow">
-    <h2 id="friendsTitle" class="panel-title" data-i18n="friends">Znajomi</h2>
-    <form id="friendForm" class="inline"><input name="username" required placeholder="Nazwa gracza"><button class="accent" data-i18n="add">Dodaj</button></form>
-    <p class="error" id="friendError" role="alert"></p>
-    <ul id="friendList" class="friend-list"></ul>
-    <div class="buttons"><button class="dark" data-close data-i18n="close">Zamknij</button></div>
-  </div>
-</div>
-
-<!-- Simple info dialogs -->
-<div class="modal hidden" id="help" role="dialog" aria-modal="true"><div class="panel narrow"><h2 class="panel-title" data-i18n="help">Pomoc</h2>
-  <ul class="help-list" data-i18n-html="helpBody"></ul><div class="buttons"><button class="dark" data-close data-i18n="close">Zamknij</button></div></div></div>
-<div class="modal hidden" id="support" role="dialog" aria-modal="true"><div class="panel narrow"><h2 class="panel-title" data-i18n="support">Wesprzyj</h2>
-  <p data-i18n="supportBody">Wsparcie projektu nie jest jeszcze uruchomione. Link pojawi się tutaj.</p><div class="buttons"><button class="dark" data-close data-i18n="close">Zamknij</button></div></div></div>
-<div class="modal hidden" id="discord" role="dialog" aria-modal="true"><div class="panel narrow"><h2 class="panel-title">Discord</h2>
-  <p data-i18n="discordBody">Serwer Discord społeczności nie jest jeszcze podłączony. Link pojawi się tutaj.</p><div class="buttons"><button class="dark" data-close data-i18n="close">Zamknij</button></div></div></div>
+<!-- Profile, friends, help/support/discord, ranking: rebuilt in later steps -->
+<div class="overlay hidden" id="profileOverlay"><section id="profile" class="window w720" role="dialog" aria-modal="true">
+  <div class="between"><div style="display:flex;gap:16px;align-items:center"><span class="avatar s120" id="profileAvatar"></span><div><h2 id="profileName"></h2><p class="hint" id="profileSince"></p></div></div><button type="button" class="btn btn-ghost btn-small" data-close data-i18n="close">Close</button></div>
+  <div class="between"><span class="label" data-i18n="rounds_played">Rounds</span><b class="mono" id="statRounds">0</b><span class="label" data-i18n="honor">Honor</span><b class="mono" id="statHonor">0</b><span class="label" data-i18n="kills">Kills</span><b class="mono" id="statKills">0</b><span class="label">Last</span><b class="mono" id="statLast">-</b></div>
+</section></div>
+<div class="overlay hidden" id="friendsOverlay"><section id="friends" class="window w560" role="dialog" aria-modal="true" aria-labelledby="friendsTitle">
+  <h2 id="friendsTitle" data-i18n="friends">Friends</h2>
+  <form id="friendForm" class="actions"><input class="input" name="username" required><button class="btn btn-primary" data-i18n="add_friend">Add friend</button></form>
+  <p class="hint" id="friendError" role="alert"></p><ul id="friendList"></ul>
+  <div class="actions"><button type="button" class="btn btn-ghost" data-close data-i18n="close">Close</button></div>
+</section></div>
+<div class="overlay hidden" id="helpModalOverlay"><section id="helpModal" class="window w560" role="dialog" aria-modal="true"><h2 data-i18n="help">Help</h2><div class="note" data-i18n-html="helpBody"></div><div class="actions"><button type="button" class="btn btn-ghost" data-close data-i18n="close">Close</button></div></section></div>
+<div class="overlay hidden" id="supportModalOverlay"><section id="supportModal" class="window w560" role="dialog" aria-modal="true"><h2 data-i18n="support_the_project">Support the project</h2><div class="note" data-i18n="supportBody"></div><div class="actions"><button type="button" class="btn btn-ghost" data-close data-i18n="close">Close</button></div></section></div>
+<div class="overlay hidden" id="discordModalOverlay"><section id="discordModal" class="window w560" role="dialog" aria-modal="true"><h2>Discord</h2><div class="note" data-i18n="discordBody"></div><div class="actions"><button type="button" class="btn btn-ghost" data-close data-i18n="close">Close</button></div></section></div>
+<div class="overlay hidden" id="rankingOverlay"><section id="ranking" class="window w720" role="dialog" aria-modal="true"><h2 data-i18n="ranking">Ranking</h2><div class="note">-</div><div class="actions"><button type="button" class="btn btn-ghost" data-close data-i18n="close">Close</button></div></section></div>
 
 <!-- Game -->
 <section id="game" class="hidden" aria-label="America's Army">
   <canvas id="screen" width="1024" height="768" tabindex="0"></canvas>
-  <div id="gameBar">
-    <span id="gameStatus"></span>
-    <button class="ghost" id="fullscreenBtn" data-i18n="fullscreen">Pełny ekran</button>
-    <button class="ghost" id="exitGame" data-i18n="exit">Wyjdź</button>
-  </div>
-  <div id="gameHint" class="hint" data-i18n="enterHint">Enter — pomiń intro</div>
+  <div id="gameBar"><span id="gameStatus"></span><button type="button" class="btn btn-top" id="fullscreenBtn" data-i18n="fullscreen">Fullscreen</button><button type="button" class="btn btn-top" id="exitGame" data-i18n="exit">Exit</button></div>
+  <div id="gameHint" class="hint"></div>
 </section>
 
 <script type="module" src="launcher/launcher.js"></script>

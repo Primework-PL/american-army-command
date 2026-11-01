@@ -106,5 +106,5 @@ class Accounts:
   now=time.time();return sum(1 for p in self.presence.values() if now-p['at']<PRESENCE_SECONDS and (where is None or p['where']==where))
  def servers(self):
   # The only server that exists today is the local test server; its player count is real presence, not a placeholder.
-  return [{'id':'aa-test-1','name':'AA Test Server','map':'Urban Assault (planowana)','mode':'Test','players':self.online('game'),'maxPlayers':26,'status':'test',
-   'note':'Serwer testowy naszej sieci. Rozgrywka sieciowa jeszcze nie działa; gra uruchamia się lokalnie w przeglądarce.'}]
+  return [{'id':'aa-test-1','name':'AAC Test #1','map':'Urban Assault','mode':'Standard','country':'pl','official':True,'test':True,'password':False,
+   'players':self.online('game'),'maxPlayers':24,'status':'test'}]

@@ -1,0 +1,2354 @@
+{
+ "0_100_indicators_defined_below": {
+  "en": "0–100% indicators, defined below.",
+  "pl": "Wskaźniki 0–100%, definicje niżej."
+ },
+ "0_41_h_day": {
+  "en": "(0.41 h/day)",
+  "pl": "(0,41 h/dzień)"
+ },
+ "0_41_h_per_day_since_mar_12_2026": {
+  "en": "0.41 h per day since Mar 12, 2026",
+  "pl": "0,41 h dziennie od 12.03.2026"
+ },
+ "100_1920_1080_default": {
+  "en": "100% · 1920 × 1080 (default)",
+  "pl": "100% · 1920 × 1080 (domyślnie)"
+ },
+ "100_hours_in_game": {
+  "en": "100 hours in game",
+  "pl": "100 godzin w grze"
+ },
+ "102_per_hour": {
+  "en": "102 per hour",
+  "pl": "102 na godzinę"
+ },
+ "10_000_leader_points": {
+  "en": "10,000 leader points",
+  "pl": "10 000 punktów lidera"
+ },
+ "13_per_hour": {
+  "en": "13 per hour",
+  "pl": "13 na godzinę"
+ },
+ "1_how_a_point_travels": {
+  "en": "1. How a point travels",
+  "pl": "1. Droga punktu"
+ },
+ "1_on_coop_maps": {
+  "en": "+1 on COOP maps.",
+  "pl": "Na mapach COOP +1."
+ },
+ "20_ranks_by_total_score_on_ranked_servers_the_in": {
+  "en": "20 ranks by total score on ranked servers. The insignia are our own military-style drawings, not official marks. Thresholds are a proposal: top Battletracker players had 5 to 9 million points, so General of the Army starts at 7.5 million.",
+  "pl": "20 stopni według łącznego wyniku z serwerów rankingowych. Insygnia są nasze, w stylu wojskowym, bez oficjalnych znaków. Progi to propozycja: najlepsi gracze Battletrackera mieli 5 do 9 mln punktów, więc Generał armii zaczyna się od 7,5 mln."
+ },
+ "220_per_hour": {
+  "en": "220 per hour",
+  "pl": "220 na godzinę"
+ },
+ "22_per_hour": {
+  "en": "22 per hour",
+  "pl": "22 na godzinę"
+ },
+ "234_days": {
+  "en": "(234 days)",
+  "pl": "(234 dni)"
+ },
+ "25_000_objective_points": {
+  "en": "25,000 objective points",
+  "pl": "25 000 punktów celu"
+ },
+ "25_rounds_in_a_row_without_roe": {
+  "en": "25 rounds in a row without ROE",
+  "pl": "25 rund z rzędu bez ROE"
+ },
+ "2_points_in_a_round": {
+  "en": "2. Points in a round",
+  "pl": "2. Punkty w rundzie"
+ },
+ "30_days": {
+  "en": "30 days",
+  "pl": "30 dni"
+ },
+ "35_per_hour": {
+  "en": "35 per hour",
+  "pl": "35 na godzinę"
+ },
+ "3_310_4_000_pts_to_honor_33": {
+  "en": "3,310 / 4,000 pts to Honor 33",
+  "pl": "3 310 / 4 000 pkt do Honoru 33"
+ },
+ "3d_image_size_relative_to_the_window_lower_value": {
+  "en": "3D image size relative to the window. Lower values give more FPS on weaker hardware.",
+  "pl": "Rozmiar obrazu 3D względem okna. Niższa wartość daje więcej FPS na słabszym sprzęcie."
+ },
+ "3d_phones": {
+  "en": "3D phones",
+  "pl": "Słuch. 3D"
+ },
+ "412_global_27_in_poland": {
+  "en": "#412 global · #27 in Poland",
+  "pl": "#412 globalnie · #27 w Polsce"
+ },
+ "41_580_score_to_go": {
+  "en": ": 41,580 score to go.",
+  "pl": ": 41 580 pkt wyniku."
+ },
+ "4_035_players_ranked_only_ranked_servers_count": {
+  "en": "4,035 players ranked. Only ranked servers count.",
+  "pl": "W rankingu jest 4 035 graczy. Liczą się tylko serwery rankingowe."
+ },
+ "4_0_and_5_1_work_when_the_card_reports_that_many": {
+  "en": "4.0 and 5.1 work when the card reports that many channels. 3D headphones (HRTF) help you hear where steps and shots come from.",
+  "pl": "4.0 i 5.1 działają, gdy karta zgłasza tyle kanałów. Słuchawki 3D (HRTF) pomagają usłyszeć, skąd idą kroki i strzały."
+ },
+ "4_indicators_0_100": {
+  "en": "4. Indicators 0–100%",
+  "pl": "4. Wskaźniki 0–100%"
+ },
+ "4_on_coop_maps_does_not_lower_honor": {
+  "en": "−4 on COOP maps. Does not lower Honor.",
+  "pl": "Na mapach COOP −4. Nie obniża Honoru."
+ },
+ "5_ranks": {
+  "en": "5. Ranks",
+  "pl": "5. Stopnie"
+ },
+ "602_per_hour": {
+  "en": "602 per hour",
+  "pl": "602 na godzinę"
+ },
+ "6_channels_48_000_hz": {
+  "en": "6 channels, 48,000 Hz",
+  "pl": "6 kanałów, 48 000 Hz"
+ },
+ "6_fair_play_rules": {
+  "en": "6. Fair play rules",
+  "pl": "6. Zasady uczciwości"
+ },
+ "7_days": {
+  "en": "7 days",
+  "pl": "7 dni"
+ },
+ "a_2002_legend_back_on_the_front": {
+  "en": "A 2002 legend.<br>Back on the front.",
+  "pl": "Legenda z 2002.<br>Znowu na froncie."
+ },
+ "a_round_enters_history_when_at_least_3_people_ar": {
+  "en": "A round enters history when at least 3 people are playing. Shorter sessions still add playtime to the profile.",
+  "pl": "Runda trafia do historii, gdy na serwerze grają co najmniej 3 osoby. Krótsze sesje nadal dodają czas gry do profilu."
+ },
+ "aac_america_1": {
+  "en": "AAC America #1",
+  "pl": "AAC Ameryka #1"
+ },
+ "about": {
+  "en": "about ",
+  "pl": "ok. "
+ },
+ "above_1_0_sound_is_amplified_like_in_the_old_lau": {
+  "en": "Above 1.0 sound is amplified, like in the old launcher.",
+  "pl": "Powyżej 1.0 dźwięk jest wzmacniany, jak w starym launcherze."
+ },
+ "account": {
+  "en": "Account",
+  "pl": "Konto"
+ },
+ "account_server": {
+  "en": "Account server",
+  "pl": "Serwer kont"
+ },
+ "active": {
+  "en": "Active",
+  "pl": "Aktywne"
+ },
+ "activity": {
+  "en": "Activity",
+  "pl": "Aktywność"
+ },
+ "activity_popularity_experience": {
+  "en": "Activity / Popularity / Experience",
+  "pl": "Aktywność / Popularność / Doświadczenie"
+ },
+ "activity_popularity_experience_in_battletracker": {
+  "en": "Activity, popularity, experience in Battletracker",
+  "pl": "Aktywność, popularność, doświadczenie w Battletrackerze"
+ },
+ "activity_profile": {
+  "en": "Activity (profile)",
+  "pl": "Aktywność (profil)"
+ },
+ "add": {
+  "en": "Add",
+  "pl": "Dodaj"
+ },
+ "add_a_friend": {
+  "en": "Add a friend",
+  "pl": "Dodaj znajomego"
+ },
+ "add_friend": {
+  "en": "Add friend",
+  "pl": "Dodaj do znajomych"
+ },
+ "aim": {
+  "en": "Aim",
+  "pl": "Celowanie"
+ },
+ "all": {
+  "en": "All",
+  "pl": "Wszystkie"
+ },
+ "all_countries": {
+  "en": "All countries",
+  "pl": "Wszystkie kraje"
+ },
+ "all_features_available": {
+  "en": "All features available",
+  "pl": "Wszystkie funkcje dostępne"
+ },
+ "all_maps": {
+  "en": "All maps",
+  "pl": "Wszystkie mapy"
+ },
+ "all_time": {
+  "en": "All time",
+  "pl": "Cały czas"
+ },
+ "america_s_army_2_8_5_in_your_browser": {
+  "en": "America's Army 2.8.5 in your browser",
+  "pl": "America's Army 2.8.5 w przeglądarce"
+ },
+ "america_s_army_2_8_5_in_your_browser_2": {
+  "en": "America's Army 2.8.5 · in your browser",
+  "pl": "America's Army 2.8.5 · w przeglądarce"
+ },
+ "america_s_army_home": {
+  "en": "America's Army, home",
+  "pl": "America's Army, strona główna"
+ },
+ "amount": {
+  "en": "[AMOUNT]€",
+  "pl": "[KWOTA]€"
+ },
+ "and_x_more_players": {
+  "en": "and {{sel.more}} more players",
+  "pl": "i {{sel.more}} innych graczy"
+ },
+ "armyops_ini_contents": {
+  "en": "ArmyOps.ini contents",
+  "pl": "Zawartość ArmyOps.ini"
+ },
+ "at_least_8_characters": {
+  "en": "At least 8 characters",
+  "pl": "Minimum 8 znaków"
+ },
+ "audio": {
+  "en": "Audio",
+  "pl": "Dźwięk"
+ },
+ "audio_latency": {
+  "en": "Audio latency",
+  "pl": "Opóźnienie dźwięku"
+ },
+ "automatic_48_000_hz": {
+  "en": "Automatic (48,000 Hz)",
+  "pl": "Automatycznie (48 000 Hz)"
+ },
+ "automatic_nearest": {
+  "en": "Automatic (nearest)",
+  "pl": "Automatycznie (najbliższy)"
+ },
+ "automatic_webgpu": {
+  "en": "Automatic (WebGPU)",
+  "pl": "Automatycznie (WebGPU)"
+ },
+ "avatar_and_language": {
+  "en": "Avatar and language",
+  "pl": "Avatar i język"
+ },
+ "avg_honor": {
+  "en": "Avg. honor",
+  "pl": "Śr. honor"
+ },
+ "back": {
+  "en": "Back",
+  "pl": "Wstecz"
+ },
+ "balanced": {
+  "en": "Balanced",
+  "pl": "Zrównoważone"
+ },
+ "barlow_condensed_headings_buttons_labels_always_": {
+  "en": "Barlow Condensed: headings, buttons, labels (always uppercase). Inter: body copy. IBM Plex Mono: numbers that change.",
+  "pl": "Barlow Condensed: nagłówki, przyciski, etykiety (zawsze wersaliki). Inter: treść. IBM Plex Mono: liczby, które się zmieniają."
+ },
+ "base_under_the_image": {
+  "en": "Base under the image",
+  "pl": "Podkład pod obrazem"
+ },
+ "battletracker_columns_and_ours": {
+  "en": "Battletracker columns and ours",
+  "pl": "Kolumny Battletrackera i nasze"
+ },
+ "belgium": {
+  "en": "Belgium",
+  "pl": "Belgia"
+ },
+ "body_copy": {
+  "en": "Body copy",
+  "pl": "Treść"
+ },
+ "brazil": {
+  "en": "Brazil",
+  "pl": "Brazylia"
+ },
+ "brightness": {
+  "en": "Brightness",
+  "pl": "Jasność"
+ },
+ "browser": {
+  "en": "Browser",
+  "pl": "Przeglądarka"
+ },
+ "browser_storage": {
+  "en": "Browser storage",
+  "pl": "Pamięć przeglądarki"
+ },
+ "buttons": {
+  "en": "Buttons",
+  "pl": "Przyciski"
+ },
+ "calculated_from_honor_points_using_the_threshold": {
+  "en": "Calculated from honor points using the thresholds alongside.",
+  "pl": "Liczony z punktów honoru według progów obok."
+ },
+ "cancel": {
+  "en": "Cancel",
+  "pl": "Anuluj"
+ },
+ "card_states_selected_2_px_gold_ring_default_full": {
+  "en": "Card states: selected (2 px gold ring), default, full (55% opacity, not clickable).",
+  "pl": "Stany karty: wybrana (złoty obrys 2 px), zwykła, pełna (55% krycia, nieklikalna)."
+ },
+ "centurion": {
+  "en": "Centurion",
+  "pl": "Setka"
+ },
+ "change_key": {
+  "en": "Change key: ",
+  "pl": "Zmień klawisz: "
+ },
+ "change_only_if_you_hear_crackling_or_sound_plays": {
+  "en": "Change only if you hear crackling or sound plays too fast.",
+  "pl": "Zmień tylko, gdy słyszysz trzaski albo dźwięk jest przyspieszony."
+ },
+ "change_picture": {
+  "en": "Change picture",
+  "pl": "Zmień zdjęcie"
+ },
+ "change_profile_picture": {
+  "en": "Change profile picture",
+  "pl": "Zmień zdjęcie profilowe"
+ },
+ "changes_from_the_video_audio_and_controls_tabs_g": {
+  "en": "Changes from the Video, Audio and Controls tabs go into these files automatically. Keys you add by hand stay as they are.",
+  "pl": "Zmiany z zakładek Obraz, Dźwięk i Sterowanie trafiają do tych plików automatycznie. Klucze dopisane ręcznie zostają bez zmian."
+ },
+ "chat": {
+  "en": "Chat",
+  "pl": "Czat"
+ },
+ "chrome_and_edge": {
+  "en": "Chrome and Edge",
+  "pl": "Chrome i Edge"
+ },
+ "clan": {
+  "en": "Clan ",
+  "pl": "Klan "
+ },
+ "clan_2": {
+  "en": "Clan",
+  "pl": "Klan"
+ },
+ "clan_ranking": {
+  "en": "Clan ranking",
+  "pl": "Ranking klanów"
+ },
+ "clans": {
+  "en": "Clans",
+  "pl": "Klany"
+ },
+ "classic_america_s_army_running_right_in_your_bro": {
+  "en": "Classic America's Army, running right in your browser. One account, your name in game, and community servers.",
+  "pl": "Klasyczne America's Army uruchamiane prosto w przeglądarce. Jedno konto, Twoja nazwa w grze i serwery społeczności."
+ },
+ "clean_hands": {
+  "en": "Clean hands",
+  "pl": "Czyste ręce"
+ },
+ "click_a_header_to_sort_8_of_31_maps": {
+  "en": "Click a header to sort. 8 of 31 maps.",
+  "pl": "Kliknij nagłówek, aby sortować. 8 z 31 map."
+ },
+ "click_the_screen_to_capture_the_mouse": {
+  "en": "Click the screen to capture the mouse.",
+  "pl": "Kliknij w ekran, aby przechwycić mysz."
+ },
+ "close": {
+  "en": "Close",
+  "pl": "Zamknij"
+ },
+ "colors": {
+  "en": "Colors",
+  "pl": "Kolory"
+ },
+ "column": {
+  "en": "Column",
+  "pl": "Kolumna"
+ },
+ "community": {
+  "en": "Community",
+  "pl": "Społeczność"
+ },
+ "community_maps": {
+  "en": "Community maps",
+  "pl": "Mapy społeczności"
+ },
+ "compares_files_with_the_server_and_downloads_onl": {
+  "en": "Compares files with the server and downloads only damaged ones.",
+  "pl": "Porównuje pliki z serwerem i pobiera tylko te uszkodzone."
+ },
+ "contrast": {
+  "en": "Contrast",
+  "pl": "Kontrast"
+ },
+ "controls": {
+  "en": "Controls",
+  "pl": "Sterowanie"
+ },
+ "coop_missions": {
+  "en": "COOP missions",
+  "pl": "Misje COOP"
+ },
+ "coop_ranking": {
+  "en": "COOP ranking",
+  "pl": "Ranking COOP"
+ },
+ "copy_and_paste_it_on_discord_when_you_report_a_p": {
+  "en": "Copy and paste it on Discord when you report a problem.",
+  "pl": "Skopiuj i wklej na Discordzie, gdy zgłaszasz problem."
+ },
+ "copy_bbcode": {
+  "en": "Copy BBCode",
+  "pl": "Kopiuj BBCode"
+ },
+ "copy_data": {
+  "en": "Copy data",
+  "pl": "Kopiuj dane"
+ },
+ "copy_link": {
+  "en": "Copy link",
+  "pl": "Kopiuj link"
+ },
+ "corners_windows_14_px_menus_cards_and_rows_10_px": {
+  "en": "Corners: windows 14 px, menus, cards and rows 10 px, buttons and fields 6 px, tags 4 px. Glass: rgba(18,20,23,0.58), 24 px blur, 140% saturation, 1 px white outline at 9%. Background behind a window darkened by 40%.",
+  "pl": "Narożniki: okna 14 px, menu, karty i wiersze 10 px, przyciski i pola 6 px, znaczniki 4 px. Szkło: rgba(18,20,23,0.58), rozmycie 24 px, nasycenie 140%, obrys 1 px biały 9%. Pod oknem tło przyciemnione o 40%."
+ },
+ "country": {
+  "en": "Country",
+  "pl": "Kraj"
+ },
+ "create_a_player_account": {
+  "en": "Create a player account",
+  "pl": "Załóż konto gracza"
+ },
+ "create_account_and_play": {
+  "en": "Create account and play",
+  "pl": "Załóż konto i graj"
+ },
+ "crouch": {
+  "en": "Crouch",
+  "pl": "Kucnij"
+ },
+ "czechia": {
+  "en": "Czechia",
+  "pl": "Czechy"
+ },
+ "daily_score": {
+  "en": "Daily score",
+  "pl": "Wynik dzienny"
+ },
+ "daily_score_over_the_last_30_days_best_3_410_poi": {
+  "en": "Daily score over the last 30 days, best 3,410 points",
+  "pl": "Wynik dzienny z ostatnich 30 dni, najwyżej 3 410 punktów"
+ },
+ "data_30_and_18": {
+  "en": "Data 30 and 18",
+  "pl": "Dane 30 i 18"
+ },
+ "death": {
+  "en": "Death",
+  "pl": "Śmierć"
+ },
+ "deaths": {
+  "en": "Deaths",
+  "pl": "Zgony"
+ },
+ "decorations": {
+  "en": "Decorations",
+  "pl": "Odznaczenia"
+ },
+ "default": {
+  "en": "Default",
+  "pl": "Domyślne"
+ },
+ "default_version": {
+  "en": "Default version",
+  "pl": "Wersja domyślna"
+ },
+ "definitions_unknown": {
+  "en": "definitions unknown",
+  "pl": "definicje nieznane"
+ },
+ "delete_game_files": {
+  "en": "Delete game files",
+  "pl": "Usuń pliki gry"
+ },
+ "delete_game_files_from_browser": {
+  "en": "Delete game files from browser",
+  "pl": "Usuń pliki gry z przeglądarki"
+ },
+ "depends_on_map": {
+  "en": "depends on map",
+  "pl": "zależy od mapy"
+ },
+ "descending": {
+  "en": "descending",
+  "pl": "malejąco"
+ },
+ "design_system": {
+  "en": "Design system",
+  "pl": "System projektu"
+ },
+ "detected_6_channels_48_000_hz": {
+  "en": "Detected: 6 channels, 48,000 Hz",
+  "pl": "Wykryto: 6 kanałów, 48 000 Hz"
+ },
+ "device": {
+  "en": "Device",
+  "pl": "Urządzenie"
+ },
+ "diagnostic_data": {
+  "en": "Diagnostic data",
+  "pl": "Dane diagnostyczne"
+ },
+ "differences_between_reads_are_added_to_the_playe": {
+  "en": "Differences between reads are added to the player's session. Saved on disconnect, map change, crash.",
+  "pl": "Różnice między odczytami dopisuje do sesji gracza. Zapis przy wyjściu, zmianie mapy, awarii."
+ },
+ "discord_button_only": {
+  "en": "Discord button only",
+  "pl": "Tylko przycisk Discord"
+ },
+ "discord_gg_invite": {
+  "en": "discord.gg/[INVITE]",
+  "pl": "discord.gg/[ZAPROSZENIE]"
+ },
+ "display": {
+  "en": "Display",
+  "pl": "Ekran"
+ },
+ "display_mode": {
+  "en": "Display mode",
+  "pl": "Tryb wyświetlania"
+ },
+ "domain_com_public_website_this_hero_nplay_play_i": {
+  "en": "[domain].com = public website (this hero).\\nPLAY / Play in browser -> web.[domain].com = the launcher below (artboard 1).\\nSame account, same language switch (EN default, PL second). Ranking and Servers on the website link straight into the app screens.",
+  "pl": "[domena].com = public website (this hero).\\nGRAJ / Graj w przeglądarce -> web.[domena].com = the launcher below (artboard 1).\\nSame account, same top-bar language switch. Ranking and Serwery on the website link straight into the app screens."
+ },
+ "download_progress": {
+  "en": "Download progress",
+  "pl": "Postęp pobierania"
+ },
+ "download_server": {
+  "en": "Download server",
+  "pl": "Serwer pobierania"
+ },
+ "downloaded": {
+  "en": "Downloaded",
+  "pl": "Pobrano"
+ },
+ "downloading_game_files": {
+  "en": "Downloading game files",
+  "pl": "Pobieranie plików gry"
+ },
+ "e_g_sierra_7": {
+  "en": "e.g. Sierra_7",
+  "pl": "Np. Sierra_7"
+ },
+ "earned": {
+  "en": "Earned",
+  "pl": "Zdobyte"
+ },
+ "edge": {
+  "en": "Edge",
+  "pl": "Krawędź"
+ },
+ "effects_and_weapons": {
+  "en": "Effects and weapons",
+  "pl": "Efekty i broń"
+ },
+ "email_optional": {
+  "en": "Email (optional)",
+  "pl": "E-mail (opcjonalnie)"
+ },
+ "enemy_kill": {
+  "en": "Enemy kill",
+  "pl": "Zabójstwo przeciwnika"
+ },
+ "error": {
+  "en": "Error",
+  "pl": "Błąd"
+ },
+ "error_field_outline": {
+  "en": "Error field outline",
+  "pl": "Obrys pól z błędem"
+ },
+ "error_message": {
+  "en": "Error message",
+  "pl": "Komunikat błędu"
+ },
+ "error_message_exit": {
+  "en": "Error message, Exit",
+  "pl": "Komunikat błędu, Wyjdź"
+ },
+ "error_text": {
+  "en": "Error text",
+  "pl": "Błąd tekst"
+ },
+ "europe": {
+  "en": "Europe",
+  "pl": "Europa"
+ },
+ "event": {
+  "en": "Event",
+  "pl": "Zdarzenie"
+ },
+ "every_15_s_it_queries_the_server_gamespy_protoco": {
+  "en": "Every 15 s it queries the server (GameSpy protocol, like Battletracker) for players and their counters.",
+  "pl": "Co 15 s pyta serwer (protokół GameSpy, jak Battletracker) o listę graczy i ich liczniki."
+ },
+ "every_2_minutes": {
+  "en": "Every 2 minutes",
+  "pl": "Co 2 minuty"
+ },
+ "every_5_minutes": {
+  "en": "Every 5 minutes",
+  "pl": "Co 5 minut"
+ },
+ "every_minute": {
+  "en": "Every minute",
+  "pl": "Co 1 minutę"
+ },
+ "exit": {
+  "en": "Exit",
+  "pl": "Wyjdź"
+ },
+ "experience": {
+  "en": "Experience",
+  "pl": "Doświadczenie"
+ },
+ "experience_profile": {
+  "en": "Experience (profile)",
+  "pl": "Doświadczenie (profil)"
+ },
+ "export": {
+  "en": "Export",
+  "pl": "Eksportuj"
+ },
+ "fan_project_not_affiliated_with_the_u_s_army_ame": {
+  "en": "Fan project, not affiliated with the U.S. Army. America's Army is a trademark of the U.S. Army.",
+  "pl": "Projekt fanowski, niezwiązany z U.S. Army. America's Army jest znakiem towarowym U.S. Army."
+ },
+ "field": {
+  "en": "Field",
+  "pl": "Pole"
+ },
+ "field_and_button_outlines": {
+  "en": "Field and button outlines",
+  "pl": "Obrys pól i przycisków"
+ },
+ "files_are_saved_to_konrad_s_account_and_loaded_o": {
+  "en": "Files are saved to Konrad's account and loaded on any computer after sign-in.",
+  "pl": "Pliki zapisują się na koncie Konrad i wczytują na każdym komputerze po zalogowaniu."
+ },
+ "files_are_stored_in_your_browser_next_launch_wil": {
+  "en": "Files are stored in your browser. Next launch will be much faster.",
+  "pl": "Pliki zapisują się w przeglądarce. Następne uruchomienie będzie dużo szybsze."
+ },
+ "files_verified": {
+  "en": "Files verified",
+  "pl": "Pliki zweryfikowane"
+ },
+ "finland": {
+  "en": "Finland",
+  "pl": "Finlandia"
+ },
+ "fire": {
+  "en": "Fire",
+  "pl": "Strzał"
+ },
+ "fire_mode": {
+  "en": "Fire mode",
+  "pl": "Tryb ognia"
+ },
+ "first_blood": {
+  "en": "First blood",
+  "pl": "Pierwsza krew"
+ },
+ "first_kill_on_a_ranked_server": {
+  "en": "First kill on a ranked server",
+  "pl": "Pierwsze zabójstwo na serwerze rankingowym"
+ },
+ "fixes_image_proportions_on_16_9_and_21_9_monitor": {
+  "en": "Fixes image proportions on 16:9 and 21:9 monitors (WideScreen FOV).",
+  "pl": "Poprawia proporcje obrazu na monitorach 16:9 i 21:9 (WideScreen FOV)."
+ },
+ "forgot_your_password": {
+  "en": "Forgot your password?",
+  "pl": "Nie pamiętasz hasła?"
+ },
+ "form_fields": {
+  "en": "Form fields",
+  "pl": "Pola formularza"
+ },
+ "fps_and_ping_bar": {
+  "en": "FPS and ping bar",
+  "pl": "Pasek FPS i ping"
+ },
+ "frame_limit": {
+  "en": "Frame limit",
+  "pl": "Limit klatek"
+ },
+ "france": {
+  "en": "France",
+  "pl": "Francja"
+ },
+ "frees_disk_space_the_game_downloads_again_on_nex": {
+  "en": "Frees disk space. The game downloads again on next launch.",
+  "pl": "Zwalnia miejsce na dysku. Przy następnym uruchomieniu gra pobierze się ponownie."
+ },
+ "friends": {
+  "en": "Friends",
+  "pl": "Znajomi"
+ },
+ "friends_5_views_in_30_days_500": {
+  "en": "(friends × 5 + views in 30 days) / 500",
+  "pl": "(znajomi × 5 + wyświetlenia z 30 dni) / 500"
+ },
+ "friends_in_game": {
+  "en": "Friends in game",
+  "pl": "Znajomi w grze"
+ },
+ "friends_online": {
+  "en": "Friends online",
+  "pl": "Znajomi online"
+ },
+ "from_armyops_ini": {
+  "en": "From ArmyOps.ini",
+  "pl": "Według ArmyOps.ini"
+ },
+ "from_the_server_k_d_kills_deaths": {
+  "en": "From the server, K/D = kills / deaths.",
+  "pl": "Z serwera, K/D = zabójstwa / zgony."
+ },
+ "from_the_server_summed_from_every_round": {
+  "en": "From the server, summed from every round.",
+  "pl": "Z serwera, sumowane z każdej rundy."
+ },
+ "full": {
+  "en": "Full",
+  "pl": "Pełny"
+ },
+ "fullscreen": {
+  "en": "Fullscreen",
+  "pl": "Pełny ekran"
+ },
+ "fullscreen_turns_on_when_you_click_play_the_brow": {
+  "en": "Fullscreen turns on when you click Play. The browser requires a click from the player.",
+  "pl": "Pełny ekran włącza się po kliknięciu Graj. Przeglądarka wymaga, żeby zrobił to gracz."
+ },
+ "game": {
+  "en": "Game",
+  "pl": "Gra"
+ },
+ "game_files": {
+  "en": "Game files",
+  "pl": "Pliki gry"
+ },
+ "game_files_in_browser": {
+  "en": "Game files in browser",
+  "pl": "Pliki gry w przeglądarce"
+ },
+ "game_network": {
+  "en": "Game & network",
+  "pl": "Gra i sieć"
+ },
+ "game_running": {
+  "en": "Game running · ",
+  "pl": "Gra działa · "
+ },
+ "game_running_2": {
+  "en": "Game running",
+  "pl": "Gra uruchomiona"
+ },
+ "game_screen_rendered_with_webgl2": {
+  "en": "Game screen, rendered with WebGL2",
+  "pl": "Ekran gry, renderowany przez WebGL2"
+ },
+ "game_server": {
+  "en": "Game server",
+  "pl": "Serwer gry"
+ },
+ "germany": {
+  "en": "Germany",
+  "pl": "Niemcy"
+ },
+ "glass": {
+  "en": "Glass",
+  "pl": "Szkło"
+ },
+ "global": {
+  "en": "Global",
+  "pl": "Globalny"
+ },
+ "global_ranking": {
+  "en": "Global ranking",
+  "pl": "Ranking globalny"
+ },
+ "globetrotter": {
+  "en": "Globetrotter",
+  "pl": "Globtroter"
+ },
+ "gold": {
+  "en": "Gold",
+  "pl": "Złoty"
+ },
+ "graphics_detail": {
+  "en": "Graphics detail",
+  "pl": "Szczegółowość grafiki"
+ },
+ "graphics_engine": {
+  "en": "Graphics engine",
+  "pl": "Silnik grafiki"
+ },
+ "grenade": {
+  "en": "Grenade",
+  "pl": "Granat"
+ },
+ "ground": {
+  "en": "Ground",
+  "pl": "Tło"
+ },
+ "handy_when_you_wait_for_a_round_in_another_tab": {
+  "en": "Handy when you wait for a round in another tab.",
+  "pl": "Przydaje się, gdy czekasz na rundę w innej karcie."
+ },
+ "heading_38": {
+  "en": "Heading 38",
+  "pl": "Nagłówek 38"
+ },
+ "headphones_usb_audio": {
+  "en": "Headphones (USB Audio)",
+  "pl": "Słuchawki (USB Audio)"
+ },
+ "heights_68_main_action_52_panel_actions_44_top_b": {
+  "en": "Heights: 68 (main action), 52 (panel actions), 44 (top bar, row actions). 6 px corners.",
+  "pl": "Wysokości: 68 (główna akcja), 52 (akcje w panelach), 44 (pasek górny, akcje w wierszach). Narożnik 6 px."
+ },
+ "help": {
+  "en": "Help",
+  "pl": "Pomoc"
+ },
+ "help_support_discord": {
+  "en": "Help, Support, Discord",
+  "pl": "Pomoc, Wesprzyj, Discord"
+ },
+ "helps_on_dark_maps_and_night_missions": {
+  "en": "Helps on dark maps and night missions.",
+  "pl": "Pomaga na ciemnych mapach i w nocnych misjach."
+ },
+ "hide_empty": {
+  "en": "Hide empty",
+  "pl": "Ukryj puste"
+ },
+ "hide_full": {
+  "en": "Hide full",
+  "pl": "Ukryj pełne"
+ },
+ "high": {
+  "en": "High",
+  "pl": "Wysoka"
+ },
+ "high_2": {
+  "en": "High\"]",
+  "pl": "Wysoka\"]"
+ },
+ "high_sends_more_updates_per_second_pick_it_on_a_": {
+  "en": "High sends more updates per second. Pick it on a stable connection.",
+  "pl": "Wysoka wysyła więcej aktualizacji na sekundę. Wybierz ją przy stabilnym łączu."
+ },
+ "home_screen_guest": {
+  "en": "Home screen, guest",
+  "pl": "Ekran startowy, gość"
+ },
+ "home_screen_signed_in": {
+  "en": "Home screen, signed in",
+  "pl": "Ekran startowy, zalogowany"
+ },
+ "honor_grows_from_honor_points_each_level_costs_t": {
+  "en": "Honor grows from honor points. Each level costs the points in the table. Leader points don't count, ROE subtracts.",
+  "pl": "Honor rośnie z punktów honoru. Każdy kolejny poziom kosztuje tyle punktów, ile podaje tabela. Punkty lidera się nie liczą, ROE odejmuje."
+ },
+ "honor_points": {
+  "en": "Honor points",
+  "pl": "Punkty honoru"
+ },
+ "honor_ranks_and_map_stats_are_tracked_like_in_th": {
+  "en": "Honor, ranks and map stats are tracked like in the Battletracker days. Every round goes into your personnel jacket.",
+  "pl": "Honor, stopnie i statystyki map liczymy jak za czasów Battletrackera. Każda runda trafia do Twojej teczki."
+ },
+ "honor_thresholds": {
+  "en": "Honor thresholds",
+  "pl": "Progi Honoru"
+ },
+ "hours": {
+  "en": "Hours",
+  "pl": "Godziny"
+ },
+ "hours_in_30_days_30_h": {
+  "en": "hours in 30 days / 30 h",
+  "pl": "godziny z 30 dni / 30 h"
+ },
+ "hours_played_in_the_last_30_days_100_at_30_h": {
+  "en": "Hours played in the last 30 days. 100% at 30 h.",
+  "pl": "Godziny gry w ostatnich 30 dniach. 100% od 30 h."
+ },
+ "how_many_players_added_you_as_a_friend_and_view_": {
+  "en": "How many players added you as a friend and view your profile.",
+  "pl": "Ilu graczy dodało Cię do znajomych i ogląda Twój profil."
+ },
+ "how_much_others_follow_the_player_per_map_rounds": {
+  "en": "How much others follow the player. Per map: rounds on that map / rounds on the most played map.",
+  "pl": "Jak bardzo inni śledzą gracza. Na mapie: rundy na tej mapie / rundy na najczęstszej mapie."
+ },
+ "how_often_the_launcher_fetches_a_new_list_of_ser": {
+  "en": "How often the launcher fetches a new list of servers and players.",
+  "pl": "Jak często launcher pobiera nową listę serwerów i graczy."
+ },
+ "how_punchy_the_in_game_image_looks": {
+  "en": "How punchy the in-game image looks.",
+  "pl": "Wyrazistość obrazu w grze."
+ },
+ "how_to_play": {
+  "en": "How to play",
+  "pl": "Jak grać"
+ },
+ "how_we_collect_points": {
+  "en": "How we collect points",
+  "pl": "Jak zbieramy punkty"
+ },
+ "hungary": {
+  "en": "Hungary",
+  "pl": "Węgry"
+ },
+ "hurting_a_teammate_or_civilian": {
+  "en": "Hurting a teammate or civilian",
+  "pl": "Ranienie sojusznika lub cywila"
+ },
+ "i_forgot_my_password": {
+  "en": "I forgot my password",
+  "pl": "Nie pamiętam hasła"
+ },
+ "if_you_added_an_email_when_registering_we_ll_sen": {
+  "en": "If you added an email when registering, we'll send a reset link. If not, message us on Discord.",
+  "pl": "Jeśli podałeś e-mail przy rejestracji, wyślemy link do zmiany hasła. Jeśli nie, napisz do nas na Discordzie."
+ },
+ "import_from_file": {
+  "en": "Import from file",
+  "pl": "Importuj z pliku"
+ },
+ "imported_from_file": {
+  "en": "Imported from file",
+  "pl": "Import z pliku"
+ },
+ "in_fullscreen_ctrl_w_ctrl_t_and_similar_shortcut": {
+  "en": "In fullscreen, Ctrl+W, Ctrl+T and similar shortcuts go to the game. Hold Esc to exit.",
+  "pl": "W pełnym ekranie Ctrl+W, Ctrl+T i podobne skróty trafiają do gry. Aby wyjść, przytrzymaj Esc."
+ },
+ "in_service_since": {
+  "en": "In service since",
+  "pl": "W służbie od"
+ },
+ "in_the_launcher": {
+  "en": "in the launcher",
+  "pl": "w launcherze"
+ },
+ "in_the_launcher_2": {
+  "en": "In the launcher",
+  "pl": "W launcherze"
+ },
+ "indicator_size_on_screen": {
+  "en": "Indicator size on screen.",
+  "pl": "Wielkość wskaźnika na ekranie."
+ },
+ "indicators": {
+  "en": "Indicators",
+  "pl": "Wskaźniki"
+ },
+ "indicators_0_100": {
+  "en": "Indicators 0–100%",
+  "pl": "Wskaźniki 0–100%"
+ },
+ "ini_files": {
+  "en": ".ini files",
+  "pl": "Pliki .ini"
+ },
+ "inputs_bar_tracks": {
+  "en": "Inputs, bar tracks",
+  "pl": "Inputy, tory pasków"
+ },
+ "insignia": {
+  "en": "Insignia: ",
+  "pl": "Insygnia: "
+ },
+ "inter_for_body_copy_and_descriptions_player_acco": {
+  "en": "Inter for body copy and descriptions. Player accounts run on our own server.",
+  "pl": "Inter do treści i opisów. Konta graczy działają na naszym własnym serwerze."
+ },
+ "invert_y_axis": {
+  "en": "Invert Y axis",
+  "pl": "Odwróć oś Y"
+ },
+ "invite": {
+  "en": "Invite",
+  "pl": "Zaproszenie"
+ },
+ "invite_sent": {
+  "en": "invite sent",
+  "pl": "zaproszenie wysłane"
+ },
+ "italy": {
+  "en": "Italy",
+  "pl": "Włochy"
+ },
+ "join": {
+  "en": "Join",
+  "pl": "Dołącz"
+ },
+ "join_as_spectator_admin": {
+  "en": "Join as spectator (admin)",
+  "pl": "Dołącz jako obserwator (admin)"
+ },
+ "join_game": {
+  "en": "Join game",
+  "pl": "Dołącz do gry"
+ },
+ "jump": {
+  "en": "Jump",
+  "pl": "Skok"
+ },
+ "keys": {
+  "en": "Keys",
+  "pl": "Klawisze"
+ },
+ "keys_are_saved_to_user_ini_on_your_account_esc_a": {
+  "en": "Keys are saved to User.ini on your account. Esc always releases the mouse from the game window.",
+  "pl": "Klawisze zapisują się w User.ini na Twoim koncie. Esc zawsze zwalnia mysz z okna gry."
+ },
+ "kills": {
+  "en": "Kills",
+  "pl": "Zab."
+ },
+ "kills_deaths_k_d": {
+  "en": "Kills / Deaths / K/D",
+  "pl": "Zabójstwa / Zgony / K/D"
+ },
+ "kills_k_d_1_57": {
+  "en": "kills · K/D 1.57",
+  "pl": "zab. · K/D 1.57"
+ },
+ "kills_k_d_x": {
+  "en": "kills · K/D {{p.kdF}}",
+  "pl": "zab. · K/D {{p.kdF}}"
+ },
+ "label_14_0_16em": {
+  "en": "Label 14 / +0.16em",
+  "pl": "Etykieta 14 / +0.16em"
+ },
+ "labels_descriptions": {
+  "en": "Labels, descriptions",
+  "pl": "Etykiety, opisy"
+ },
+ "language": {
+  "en": "Language",
+  "pl": "Język"
+ },
+ "last_30_days_best_day_3_410_pts": {
+  "en": "Last 30 days · best day 3,410 pts",
+  "pl": "Ostatnie 30 dni · najlepszy dzień 3 410 pkt"
+ },
+ "last_online": {
+  "en": "Last online",
+  "pl": "Ostatnio online"
+ },
+ "last_seen_2_h_ago": {
+  "en": "last seen 2 h ago",
+  "pl": "ostatnio 2 godz. temu"
+ },
+ "last_seen_3_days_ago": {
+  "en": "last seen 3 days ago",
+  "pl": "ostatnio 3 dni temu"
+ },
+ "last_server": {
+  "en": "Last server",
+  "pl": "Ostatni serwer"
+ },
+ "launcher_system_glass_panels_with_background_blu": {
+  "en": "Launcher system. Glass panels with background blur over a vignetted photo, one gold action color, lightly rounded corners, uppercase headings and buttons. No divider lines: sections are separated by spacing and tone.",
+  "pl": "System launchera. Szklane panele z rozmyciem tła na zdjęciu z winietą, jeden złoty kolor akcji, lekko zaokrąglone narożniki, wersaliki w nagłówkach i przyciskach. Bez linii dzielących: sekcje oddziela odstęp i ton."
+ },
+ "launcher_version": {
+  "en": "Launcher version",
+  "pl": "Wersja launchera"
+ },
+ "leader": {
+  "en": "Leader",
+  "pl": "Lider"
+ },
+ "leader_points": {
+  "en": "Leader points",
+  "pl": "Punkty lidera"
+ },
+ "lighter_glass_16_px_blur_test_server_card_top_ba": {
+  "en": "Lighter glass, 16 px blur. Test server card, top-bar buttons.",
+  "pl": "Lżejsze szkło, rozmycie 16 px. Karta serwera testowego, przyciski paska."
+ },
+ "list": {
+  "en": "List",
+  "pl": "Lista"
+ },
+ "lithuania": {
+  "en": "Lithuania",
+  "pl": "Litwa"
+ },
+ "lmb": {
+  "en": "LMB",
+  "pl": "LPM"
+ },
+ "lock_browser_shortcuts": {
+  "en": "Lock browser shortcuts",
+  "pl": "Blokada skrótów przeglądarki"
+ },
+ "longest_session": {
+  "en": "Longest session",
+  "pl": "Najdłuższa sesja"
+ },
+ "low": {
+  "en": "Low",
+  "pl": "Niska"
+ },
+ "low_and_medium_load_smaller_textures_which_saves": {
+  "en": "Low and Medium load smaller textures, which saves graphics memory.",
+  "pl": "Niska i Średnia wczytują tekstury w mniejszym rozmiarze, co oszczędza pamięć karty."
+ },
+ "low_reacts_faster_but_may_crackle_on_weaker_hard": {
+  "en": "Low reacts faster, but may crackle on weaker hardware.",
+  "pl": "Niskie daje szybszą reakcję, ale na słabszym sprzęcie dźwięk może trzeszczeć."
+ },
+ "lower_resolution_and_texture_quality_in_settings": {
+  "en": "Lower resolution and texture quality in Settings, or set a 60 FPS limit.",
+  "pl": "Obniż rozdzielczość i jakość tekstur w Ustawieniach albo ustaw limit 60 FPS."
+ },
+ "main_action_selection_progress": {
+  "en": "Main action, selection, progress",
+  "pl": "Główna akcja, wybór, postęp"
+ },
+ "manual_only": {
+  "en": "Manual only",
+  "pl": "Tylko ręcznie"
+ },
+ "map": {
+  "en": "Map:",
+  "pl": "Mapa:"
+ },
+ "map_2": {
+  "en": "Map",
+  "pl": "Mapa"
+ },
+ "map_stats": {
+  "en": "Map stats",
+  "pl": "Statystyki map"
+ },
+ "map_thumbnail": {
+  "en": "Map thumbnail",
+  "pl": "Miniatura mapy"
+ },
+ "mar_12_2026": {
+  "en": "Mar 12, 2026",
+  "pl": "12.03.2026"
+ },
+ "master_volume": {
+  "en": "Master volume",
+  "pl": "Głośność ogólna"
+ },
+ "match_display_default": {
+  "en": "Match display (default)",
+  "pl": "Zgodnie z ekranem (domyślnie)"
+ },
+ "medium": {
+  "en": "Medium",
+  "pl": "Średnia"
+ },
+ "member_since_march_2026": {
+  "en": "Member since March 2026",
+  "pl": "Gracz od marca 2026"
+ },
+ "members": {
+  "en": "Members",
+  "pl": "Członkowie"
+ },
+ "minimap_with_team_positions_z_marks_an_enemy_f4_": {
+  "en": "Minimap with team positions. Z marks an enemy, F4 toggles the fullscreen view.",
+  "pl": "Mini mapa z pozycjami drużyny. Z oznacza wroga, F4 przełącza widok pełnoekranowy."
+ },
+ "mission_objective": {
+  "en": "Mission objective",
+  "pl": "Cel misji"
+ },
+ "modal_window": {
+  "en": "Modal window",
+  "pl": "Okno modalne"
+ },
+ "mouse": {
+  "en": "Mouse",
+  "pl": "Mysz"
+ },
+ "mouse_sensitivity": {
+  "en": "Mouse sensitivity",
+  "pl": "Czułość myszy"
+ },
+ "moving_the_mouse_up_looks_down": {
+  "en": "Moving the mouse up looks down.",
+  "pl": "Ruch myszy w górę obraca widok w dół."
+ },
+ "music": {
+  "en": "Music",
+  "pl": "Muzyka"
+ },
+ "music_in_menus_and_loading_screens": {
+  "en": "Music in menus and loading screens.",
+  "pl": "Muzyka w menu i na ekranach ładowania."
+ },
+ "mute_in_background": {
+  "en": "Mute in background",
+  "pl": "Wycisz grę w tle"
+ },
+ "muted": {
+  "en": "Muted",
+  "pl": "Przygaszony"
+ },
+ "name_from_the_launcher_account_not_the_game_nobo": {
+  "en": "Name from the launcher account, not the game: nobody can impersonate a player by changing nick.",
+  "pl": "Nazwa z konta launchera, nie z gry: nie da się podszyć pod kogoś zmianą nicku."
+ },
+ "names_on_the_indicator_toggle_in_game_with_the_s": {
+  "en": "Names on the indicator. Toggle in game with the semicolon key.",
+  "pl": "Nazwy na wskaźniku. W grze przełączasz je klawiszem średnika."
+ },
+ "netherlands": {
+  "en": "Netherlands",
+  "pl": "Holandia"
+ },
+ "network": {
+  "en": "Network",
+  "pl": "Sieć"
+ },
+ "network_speed": {
+  "en": "Network speed",
+  "pl": "Prędkość sieci"
+ },
+ "next": {
+  "en": "Next",
+  "pl": "Następna"
+ },
+ "no_players_match_these_filters": {
+  "en": "No players match these filters.",
+  "pl": "Brak graczy dla tych filtrów."
+ },
+ "no_server_matches_the_filters": {
+  "en": "No server matches the filters.",
+  "pl": "Żaden serwer nie pasuje do filtrów."
+ },
+ "normal": {
+  "en": "Normal",
+  "pl": "Normalna"
+ },
+ "north_america": {
+  "en": "North America",
+  "pl": "Ameryka Północna"
+ },
+ "notes": {
+  "en": "Notes",
+  "pl": "Uwagi"
+ },
+ "nothing_gets_lost": {
+  "en": "Nothing gets lost",
+  "pl": "Zapis bez strat"
+ },
+ "objective_points": {
+  "en": "Objective points",
+  "pl": "Punkty celu"
+ },
+ "objective_taker": {
+  "en": "Objective taker",
+  "pl": "Zdobywca celów"
+ },
+ "objectives": {
+  "en": "Objectives",
+  "pl": "Cele"
+ },
+ "oct_26_20_15": {
+  "en": "Oct 26, 20:15",
+  "pl": "26.10, 20:15"
+ },
+ "oct_27_18_30": {
+  "en": "Oct 27, 18:30",
+  "pl": "27.10, 18:30"
+ },
+ "oct_28": {
+  "en": "Oct 28",
+  "pl": "28 października"
+ },
+ "oct_29_22_01": {
+  "en": "Oct 29, 22:01",
+  "pl": "29.10, 22:01"
+ },
+ "oct_30_19_40": {
+  "en": "Oct 30, 19:40",
+  "pl": "30.10, 19:40"
+ },
+ "of_12_4_gb_available": {
+  "en": "of 12.4 GB available",
+  "pl": "z 12,4 GB dostępnych"
+ },
+ "of_list_length_online": {
+  "en": "of \" + list.length + \" online",
+  "pl": "z \" + list.length + \" online"
+ },
+ "off": {
+  "en": "Off",
+  "pl": "Wyłączone"
+ },
+ "official": {
+  "en": "Official",
+  "pl": "Oficjalny"
+ },
+ "olive": {
+  "en": "Olive",
+  "pl": "Oliwkowy"
+ },
+ "on": {
+  "en": "On",
+  "pl": "Włączone"
+ },
+ "on_the_front_now": {
+  "en": "On the front now",
+  "pl": "Na froncie teraz"
+ },
+ "one_account_one_player": {
+  "en": "One account, one player",
+  "pl": "Jedno konto, jeden gracz"
+ },
+ "online_in_the_launcher": {
+  "en": "Online, in the launcher",
+  "pl": "Online, w launcherze"
+ },
+ "online_in_the_launcher_2": {
+  "en": "Online in the launcher",
+  "pl": "Online w launcherze"
+ },
+ "online_status_good_ping": {
+  "en": "Online status, good ping",
+  "pl": "Status online, dobry ping"
+ },
+ "only_affects_the_game_window_not_your_monitor_se": {
+  "en": "Only affects the game window, not your monitor settings.",
+  "pl": "Działa tylko w oknie gry, nie zmienia ustawień monitora."
+ },
+ "only_for_password_recovery_no_marketing_emails": {
+  "en": "Only for password recovery. No marketing emails.",
+  "pl": "Tylko do odzyskania hasła. Nie wysyłamy reklam."
+ },
+ "only_work_in_those_browsers": {
+  "en": "only work in those browsers.",
+  "pl": "działają tylko w tych przeglądarkach."
+ },
+ "open_discord": {
+  "en": "Open Discord",
+  "pl": "Otwórz Discord"
+ },
+ "options_tagged": {
+  "en": "Options tagged ",
+  "pl": "Opcje z etykietą "
+ },
+ "our_20_rank_ladder_based_on_total_score": {
+  "en": "Our 20-rank ladder based on total score.",
+  "pl": "Nasza drabina 20 stopni według łącznego wyniku."
+ },
+ "ours": {
+  "en": "Ours",
+  "pl": "U nas"
+ },
+ "page_1_of_202_20_players_per_page": {
+  "en": "Page 1 of 202 · 20 players per page",
+  "pl": "Strona 1 z 202 · 20 graczy na stronę"
+ },
+ "panel_on_background": {
+  "en": "Panel on background",
+  "pl": "Panel na tle"
+ },
+ "panels_and_corners": {
+  "en": "Panels and corners",
+  "pl": "Panele i narożniki"
+ },
+ "password": {
+  "en": "Password",
+  "pl": "Hasło"
+ },
+ "password_required": {
+  "en": "Password required",
+  "pl": "Wymaga hasła"
+ },
+ "paste_it_on_a_forum_or_in_your_signature_updates": {
+  "en": "Paste it on a forum or in your signature. Updates every hour.",
+  "pl": "Wklej na forum lub w podpisie. Odświeża się co godzinę."
+ },
+ "per_map_hours_on_that_map_50_h": {
+  "en": "Per map: hours on that map / 50 h.",
+  "pl": "Na mapie: godziny na tej mapie / 50 h."
+ },
+ "period": {
+  "en": "Period",
+  "pl": "Okres"
+ },
+ "persistent_storage": {
+  "en": "Persistent storage",
+  "pl": "Trwałe przechowywanie"
+ },
+ "personnel_jacket_global_coop_rank_and_clan_ranki": {
+  "en": "Personnel jacket, global, COOP, rank and clan rankings. Refreshed every minute.",
+  "pl": "Teczka personalna, ranking globalny, COOP, stopni i klanów. Odświeżane co minutę."
+ },
+ "personnel_jacket_service_no_aac_004127": {
+  "en": "Personnel jacket · Service no. AAC-004127",
+  "pl": "Teczka personalna · Nr ewid. AAC-004127"
+ },
+ "pick_a_server_from_the_list_and_click_join_game": {
+  "en": "Pick a server from the list and click Join game.",
+  "pl": "Wybierz serwer z listy i kliknij Dołącz do gry."
+ },
+ "pick_the_device_the_game_plays_on_the_list_needs": {
+  "en": "Pick the device the game plays on. The list needs one-time browser permission. Other browsers use the default device.",
+  "pl": "Wybierz urządzenie, na którym gra ma grać. Lista wymaga jednorazowej zgody przeglądarki. W innych przeglądarkach gra używa urządzenia domyślnego."
+ },
+ "play": {
+  "en": "Play",
+  "pl": "Graj"
+ },
+ "play_100_rounds": {
+  "en": "Play 100 rounds",
+  "pl": "Rozegraj 100 rund"
+ },
+ "play_15_different_maps": {
+  "en": "Play 15 different maps",
+  "pl": "Zagraj na 15 różnych mapach"
+ },
+ "play_in_browser": {
+  "en": "Play in browser",
+  "pl": "Graj w przeglądarce"
+ },
+ "play_online": {
+  "en": "Play online",
+  "pl": "Graj online"
+ },
+ "player": {
+  "en": "Player",
+  "pl": "Gracz"
+ },
+ "player_accounts_run_on_our_own_server_old_americ": {
+  "en": "Player accounts run on our own server. Old americasarmy.com accounts won't work, because those servers no longer exist. ",
+  "pl": "Konta graczy działają na naszym własnym serwerze. Stare konta americasarmy.com nie zadziałają, bo tamte serwery już nie istnieją. "
+ },
+ "player_banner": {
+  "en": "Player banner",
+  "pl": "Baner gracza"
+ },
+ "player_banner_konrad": {
+  "en": "Player banner Konrad: ",
+  "pl": "Baner gracza Konrad: "
+ },
+ "player_name": {
+  "en": "Player name",
+  "pl": "Nazwa gracza"
+ },
+ "player_personnel_jacket": {
+  "en": "Player personnel jacket",
+  "pl": "Teczka personalna gracza"
+ },
+ "player_ranking": {
+  "en": "Player ranking",
+  "pl": "Ranking graczy"
+ },
+ "players": {
+  "en": "players",
+  "pl": "graczy"
+ },
+ "players_2": {
+  "en": "Players",
+  "pl": "Gracze"
+ },
+ "players_can_hide_their_profile_they_leave_the_ra": {
+  "en": "Players can hide their profile. They leave the ranking, but stats keep recording.",
+  "pl": "Gracz może ukryć profil. Wtedy znika z rankingu, ale jego statystyki nadal się zapisują."
+ },
+ "players_online": {
+  "en": "players online",
+  "pl": "graczy online"
+ },
+ "players_online_2": {
+  "en": "Players online",
+  "pl": "Gracze online"
+ },
+ "players_sign_in_through_the_launcher_so_the_serv": {
+  "en": "Players sign in through the launcher, so the server knows who is playing. Changing nick doesn't split stats.",
+  "pl": "Gracz loguje się w launcherze, więc serwer wie, kto gra. Zmiana nicku nie rozdziela statystyk."
+ },
+ "playing_urban_assault": {
+  "en": "playing Urban Assault",
+  "pl": "gra na Urban Assault"
+ },
+ "playing_urban_assault_aac_test_1": {
+  "en": "Playing Urban Assault, AAC Test #1",
+  "pl": "Gra na Urban Assault, AAC Test #1"
+ },
+ "playtime": {
+  "en": "Playtime",
+  "pl": "Czas gry"
+ },
+ "points": {
+  "en": "Points",
+  "pl": "Punkty"
+ },
+ "points_in_a_round": {
+  "en": "Points in a round",
+  "pl": "Punkty w rundzie"
+ },
+ "poland": {
+  "en": "Poland",
+  "pl": "Polska"
+ },
+ "polish_squad": {
+  "en": "Polish Squad",
+  "pl": "Polska Drużyna"
+ },
+ "popularity": {
+  "en": "Popularity",
+  "pl": "Popularność"
+ },
+ "popularity_profile": {
+  "en": "Popularity (profile)",
+  "pl": "Popularność (profil)"
+ },
+ "portugal": {
+  "en": "Portugal",
+  "pl": "Portugalia"
+ },
+ "press_a_key": {
+  "en": "Press a key…",
+  "pl": "Naciśnij klawisz…"
+ },
+ "previous": {
+  "en": "Previous",
+  "pl": "Poprzednia"
+ },
+ "previous_versions": {
+  "en": "Previous versions",
+  "pl": "Poprzednie wersje"
+ },
+ "privacy": {
+  "en": "Privacy",
+  "pl": "Prywatność"
+ },
+ "profile": {
+  "en": "Profile",
+  "pl": "Profil"
+ },
+ "profile_and_ranking": {
+  "en": "Profile and ranking",
+  "pl": "Profil i ranking"
+ },
+ "progress_bar": {
+  "en": "Progress bar",
+  "pl": "Pasek postępu"
+ },
+ "project_website": {
+  "en": "Project website",
+  "pl": "Strona główna projektu"
+ },
+ "promotion_to": {
+  "en": ". Promotion to ",
+  "pl": ". Do awansu na "
+ },
+ "prone": {
+  "en": "Prone",
+  "pl": "Połóż się"
+ },
+ "pts_per_level": {
+  "en": "Pts per level",
+  "pl": "Pkt na poziom"
+ },
+ "quality": {
+  "en": "Quality",
+  "pl": "Jakość"
+ },
+ "rank": {
+  "en": "Rank: ",
+  "pl": "Stopień: "
+ },
+ "rank_2": {
+  "en": "Rank",
+  "pl": "Stopień"
+ },
+ "rank_ranking": {
+  "en": "Rank ranking",
+  "pl": "Ranking stopni"
+ },
+ "ranked_players": {
+  "en": "ranked players",
+  "pl": "graczy w rankingu"
+ },
+ "ranked_servers_only": {
+  "en": "Ranked servers only",
+  "pl": "Tylko serwery rankingowe"
+ },
+ "ranked_servers_only_deaths_lower_score_but_don_t": {
+  "en": "Ranked servers only. Deaths lower score but don't take Honor separately.",
+  "pl": "Tylko z serwerów rankingowych. Śmierć obniża wynik, ale nie zabiera Honoru osobno."
+ },
+ "ranking_pages": {
+  "en": "Ranking pages",
+  "pl": "Strony rankingu"
+ },
+ "ranking_type": {
+  "en": "Ranking type",
+  "pl": "Rodzaj rankingu"
+ },
+ "rankings_count_official_servers_and_verified_com": {
+  "en": "Rankings count official servers and verified community servers with cheats disabled. The test server keeps separate stats.",
+  "pl": "Ranking liczą serwery oficjalne i zweryfikowane serwery społeczności z wyłączonymi cheatami. Serwer testowy ma osobne statystyki."
+ },
+ "ranks": {
+  "en": "Ranks",
+  "pl": "Stopnie"
+ },
+ "raw_mouse_input": {
+  "en": "Raw mouse input",
+  "pl": "Surowe wejście myszy"
+ },
+ "ready_to_join": {
+  "en": "Ready to join",
+  "pl": "Gotowy do dołączenia"
+ },
+ "recruit": {
+  "en": "Recruit",
+  "pl": "Rekrut"
+ },
+ "refresh_list": {
+  "en": "Refresh list",
+  "pl": "Odśwież listę"
+ },
+ "refresh_server_list": {
+  "en": "Refresh server list",
+  "pl": "Odświeżaj listę serwerów"
+ },
+ "register": {
+  "en": "Register",
+  "pl": "Rejestracja"
+ },
+ "regular_players_fill_the_bar_per_map_hours_on_th": {
+  "en": "Regular players fill the bar. Per map: hours on that map in 30 days / 10 h.",
+  "pl": "Kto gra regularnie, ma pełny pasek. Na mapie: godziny na tej mapie z 30 dni / 10 h."
+ },
+ "releases_it": {
+  "en": "releases it.",
+  "pl": "zwalnia kursor."
+ },
+ "reload": {
+  "en": "Reload",
+  "pl": "Przeładuj"
+ },
+ "remaining": {
+  "en": "Remaining",
+  "pl": "Zostało"
+ },
+ "remember_me": {
+  "en": "Remember me",
+  "pl": "Zapamiętaj mnie"
+ },
+ "remove": {
+  "en": "Remove",
+  "pl": "Usuń"
+ },
+ "remove_x_from_friends": {
+  "en": "Remove {{f.name}} from friends",
+  "pl": "Usuń {{f.name}} ze znajomych"
+ },
+ "render_resolution": {
+  "en": "Render resolution",
+  "pl": "Rozdzielczość renderowania"
+ },
+ "repair": {
+  "en": "Repair",
+  "pl": "Naprawa"
+ },
+ "repair_and_re_download": {
+  "en": "Repair and re-download",
+  "pl": "Napraw i pobierz ponownie"
+ },
+ "report_a_problem": {
+  "en": "Report a problem",
+  "pl": "Zgłoś problem"
+ },
+ "resets_game_settings_to_default_and_downloads_ev": {
+  "en": "Resets game settings to default and downloads every file again. The .ini files on your account stay.",
+  "pl": "Przywraca domyślne ustawienia gry i pobiera wszystkie pliki od nowa. Pliki .ini na koncie zostają."
+ },
+ "resolution_change": {
+  "en": "Resolution change",
+  "pl": "Zmiana rozdzielczości"
+ },
+ "restore": {
+  "en": "Restore",
+  "pl": "Przywróć"
+ },
+ "restore_default_keys": {
+  "en": "Restore default keys",
+  "pl": "Przywróć domyślne klawisze"
+ },
+ "restore_defaults": {
+  "en": "Restore defaults",
+  "pl": "Przywróć domyślne"
+ },
+ "result_checks": {
+  "en": "Result checks",
+  "pl": "Kontrola wyników"
+ },
+ "rmb": {
+  "en": "RMB",
+  "pl": "PPM"
+ },
+ "roe_penalty": {
+  "en": "ROE penalty",
+  "pl": "kara ROE"
+ },
+ "romania": {
+  "en": "Romania",
+  "pl": "Rumunia"
+ },
+ "round": {
+  "en": "Round",
+  "pl": "Runda"
+ },
+ "rounds_need_3_players": {
+  "en": "Rounds need 3 players",
+  "pl": "Rundy od 3 graczy"
+ },
+ "rounds_played": {
+  "en": "Rounds played",
+  "pl": "Rozegrane rundy"
+ },
+ "rounds_today": {
+  "en": "rounds today",
+  "pl": "rund dziś"
+ },
+ "rows_and_cards_on_glass": {
+  "en": "Rows and cards on glass",
+  "pl": "Wiersze i karty na szkle"
+ },
+ "sai": {
+  "en": "SAI",
+  "pl": "Wskaźnik SAI"
+ },
+ "sai_size": {
+  "en": "SAI size",
+  "pl": "Rozmiar SAI"
+ },
+ "same_as_the_in_game_graphics_detail_option": {
+  "en": "Same as the in-game Graphics Detail option.",
+  "pl": "Odpowiada opcji Graphics Detail z gry."
+ },
+ "sample_rate": {
+  "en": "Sample rate",
+  "pl": "Częstotliwość próbkowania"
+ },
+ "save": {
+  "en": "Save",
+  "pl": "Zapisz"
+ },
+ "saved_to_your_account_and_loaded_on_any_computer": {
+  "en": "Saved to your account and loaded on any computer you sign in on.",
+  "pl": "Zapisują się na Twoim koncie i wczytują na każdym komputerze po zalogowaniu."
+ },
+ "score": {
+  "en": "Score",
+  "pl": "Wynik"
+ },
+ "score_deaths": {
+  "en": "Score, Deaths",
+  "pl": "Wynik, Zgony"
+ },
+ "score_kills": {
+  "en": "Score, Kills",
+  "pl": "Wynik, Zabójstwa"
+ },
+ "score_leader_objectives_roe": {
+  "en": "Score / Leader / Objectives / ROE",
+  "pl": "Wynik / Lider / Cele / ROE"
+ },
+ "score_leader_roe": {
+  "en": "Score − Leader − ROE",
+  "pl": "Wynik − Lider − ROE"
+ },
+ "search_player": {
+  "en": "Search player",
+  "pl": "Szukaj gracza"
+ },
+ "search_server_or_map": {
+  "en": "Search server or map",
+  "pl": "Szukaj serwera lub mapy"
+ },
+ "server_and_game_file_hosting_costs": {
+  "en": "Server and game-file hosting costs",
+  "pl": "Koszt serwerów i hostingu plików gry"
+ },
+ "server_average_1_08": {
+  "en": "Server average: 1.08",
+  "pl": "Średnia na serwerach: 1.08"
+ },
+ "server_browser": {
+  "en": "Server browser",
+  "pl": "Przeglądarka serwerów"
+ },
+ "server_card_and_state_elements": {
+  "en": "Server card and state elements",
+  "pl": "Karta serwera i elementy stanu"
+ },
+ "server_details": {
+  "en": "Server details",
+  "pl": "Szczegóły serwera"
+ },
+ "server_full": {
+  "en": "Server full",
+  "pl": "Serwer pełny"
+ },
+ "server_is_empty_be_the_first_to_start_a_round": {
+  "en": "Server is empty. Be the first to start a round.",
+  "pl": "Serwer jest pusty. Zacznij rundę jako pierwszy."
+ },
+ "server_list": {
+  "en": "Server list",
+  "pl": "Lista serwerów"
+ },
+ "server_password": {
+  "en": "Server password",
+  "pl": "Hasło serwera"
+ },
+ "server_type": {
+  "en": "Server type",
+  "pl": "Rodzaj serwerów"
+ },
+ "servers": {
+  "en": "Servers",
+  "pl": "Serwery"
+ },
+ "servers_2": {
+  "en": "servers",
+  "pl": "serwerów"
+ },
+ "servers_bandwidth_and_further_work_on_the_port_a": {
+  "en": "Servers, bandwidth and further work on the port are funded by voluntary donations from players. Every amount helps keep servers online.",
+  "pl": "Serwery, przepustowość i dalsze prace nad portem utrzymujemy z dobrowolnych wpłat graczy. Każda kwota pomaga utrzymać serwery online."
+ },
+ "service_record": {
+  "en": "Service record",
+  "pl": "Teczka"
+ },
+ "session": {
+  "en": "Session",
+  "pl": "Sesja"
+ },
+ "session_history": {
+  "en": "Session history",
+  "pl": "Historia sesji"
+ },
+ "sessions_add_up_into_the_profile_overall_per_map": {
+  "en": "Sessions add up into the profile: overall, per map, per mode (standard, COOP, community maps), per day.",
+  "pl": "Sesje sumują się w profil: łącznie, na mapę, na tryb (standard, COOP, mapy społeczności), na dzień."
+ },
+ "set_in_the_profile_shown_as_a_flag_in_rankings_a": {
+  "en": "Set in the profile, shown as a flag in rankings and the server list.",
+  "pl": "Wybierany w profilu, flaga w rankingu i na liście serwerów."
+ },
+ "set_up_matches_report_bugs_and_follow_progress_o": {
+  "en": "Set up matches, report bugs and follow progress on the port. New servers are announced there first.",
+  "pl": "Umawiaj mecze, zgłaszaj błędy i śledź postęp prac nad portem. Ogłoszenia o nowych serwerach pojawiają się najpierw tam."
+ },
+ "settings": {
+  "en": "Settings",
+  "pl": "Ustawienia"
+ },
+ "settings_audio": {
+  "en": "Settings: Audio",
+  "pl": "Ustawienia: Dźwięk"
+ },
+ "settings_controls": {
+  "en": "Settings: Controls",
+  "pl": "Ustawienia: Sterowanie"
+ },
+ "settings_game_files": {
+  "en": "Settings: Game files",
+  "pl": "Ustawienia: Pliki gry"
+ },
+ "settings_game_network": {
+  "en": "Settings: Game & network",
+  "pl": "Ustawienia: Gra i sieć"
+ },
+ "settings_ini_files": {
+  "en": "Settings: .ini files",
+  "pl": "Ustawienia: Pliki .ini"
+ },
+ "settings_row": {
+  "en": "Settings row",
+  "pl": "Wiersz ustawienia"
+ },
+ "settings_sections": {
+  "en": "Settings sections",
+  "pl": "Sekcje ustawień"
+ },
+ "settings_video": {
+  "en": "Settings: Video",
+  "pl": "Ustawienia: Obraz"
+ },
+ "share_profile": {
+  "en": "Share profile",
+  "pl": "Udostępnij profil"
+ },
+ "shots_footsteps_explosions_and_radio_calls": {
+  "en": "Shots, footsteps, explosions and radio calls.",
+  "pl": "Strzały, kroki, wybuchy i komunikaty radiowe."
+ },
+ "show_me": {
+  "en": "Show me",
+  "pl": "Pokaż mnie"
+ },
+ "show_player_names": {
+  "en": "Show player names",
+  "pl": "Pokazuj nazwy graczy"
+ },
+ "shows_fps_and_ping_in_the_top_bar_while_playing": {
+  "en": "Shows FPS and ping in the top bar while playing.",
+  "pl": "Pokazuje FPS i ping w górnym pasku podczas gry."
+ },
+ "sign_in": {
+  "en": "Sign in",
+  "pl": "Logowanie"
+ },
+ "sign_in_and_play": {
+  "en": "Sign in and play",
+  "pl": "Zaloguj i graj"
+ },
+ "sign_in_and_register": {
+  "en": "Sign in and register",
+  "pl": "Logowanie i rejestracja"
+ },
+ "sign_in_error": {
+  "en": "Sign-in error",
+  "pl": "Błąd logowania"
+ },
+ "sign_in_failed": {
+  "en": "Sign-in failed",
+  "pl": "Nie udało się zalogować"
+ },
+ "sign_in_once_and_the_game_starts_with_your_name_": {
+  "en": "Sign in once and the game starts with your name already set.",
+  "pl": "Logujesz się raz, a gra startuje od razu z Twoją nazwą."
+ },
+ "sign_in_to_play": {
+  "en": "Sign in to play",
+  "pl": "Zaloguj się, aby grać"
+ },
+ "sign_out": {
+  "en": "Sign out",
+  "pl": "Wyloguj"
+ },
+ "situational_awareness_indicator_sai": {
+  "en": "Situational Awareness Indicator (SAI)",
+  "pl": "Wskaźnik sytuacyjny (SAI)"
+ },
+ "size_depends_on_damage_and_time_since_round_star": {
+  "en": "Size depends on damage and time since round start. About 400 ROE in a match, or badly wounding a teammate in the first 30 s, gets you kicked.",
+  "pl": "Wysokość zależy od obrażeń i czasu od startu rundy. Około 400 ROE w meczu albo ciężkie zranienie sojusznika w pierwszych 30 s to wyrzucenie z serwera."
+ },
+ "skips_system_mouse_acceleration_so_aim_is_more_p": {
+  "en": "Skips system mouse acceleration, so aim is more predictable.",
+  "pl": "Pomija przyspieszenie myszy z systemu, celowanie jest bardziej przewidywalne."
+ },
+ "sound_at_round_end": {
+  "en": "Sound at round end",
+  "pl": "Dźwięk na koniec rundy"
+ },
+ "sound_card": {
+  "en": "Sound card",
+  "pl": "Karta dźwiękowa"
+ },
+ "source": {
+  "en": "Source",
+  "pl": "Skąd"
+ },
+ "space": {
+  "en": "Space",
+  "pl": "Spacja"
+ },
+ "space_used": {
+  "en": "Space used",
+  "pl": "Zajęte miejsce"
+ },
+ "speaker_layout": {
+  "en": "Speaker layout",
+  "pl": "Układ głośników"
+ },
+ "speakers_sound_blaster_z": {
+  "en": "Speakers (Sound Blaster Z)",
+  "pl": "Głośniki (Sound Blaster Z)"
+ },
+ "speed": {
+  "en": "Speed",
+  "pl": "Prędkość"
+ },
+ "sprint": {
+  "en": "Sprint",
+  "pl": "Bieg"
+ },
+ "squad_and_fireteam_leaders_gain_on_a_win_and_los": {
+  "en": "Squad and fireteam leaders gain on a win and lose on a loss. Does not count toward Honor.",
+  "pl": "Dowódca drużyny i lider sekcji zyskują przy wygranej, tracą przy przegranej. Nie liczy się do Honoru."
+ },
+ "squad_leader": {
+  "en": "Squad leader",
+  "pl": "Lider drużyny"
+ },
+ "stats_are_saved_on_disconnect_map_change_and_ser": {
+  "en": "Stats are saved on disconnect, map change and server crash. Rejoining within 3 minutes merges into the previous session.",
+  "pl": "Statystyki zapisują się przy wyjściu z serwera, zmianie mapy i awarii serwera. Powrót w ciągu 3 minut łączy się z poprzednią sesją."
+ },
+ "stats_model": {
+  "en": "Stats model",
+  "pl": "Model statystyk"
+ },
+ "status": {
+  "en": "Status",
+  "pl": "Stan"
+ },
+ "support": {
+  "en": "Support",
+  "pl": "Wesprzyj"
+ },
+ "support_the_project": {
+  "en": "Support the project",
+  "pl": "Wesprzyj projekt"
+ },
+ "sweden": {
+  "en": "Sweden",
+  "pl": "Szwecja"
+ },
+ "sync_with_account": {
+  "en": "Sync with account",
+  "pl": "Synchronizacja z kontem"
+ },
+ "synced_today_12_41": {
+  "en": "Synced today, 12:41",
+  "pl": "Zsynchronizowano dziś, 12:41"
+ },
+ "system_default": {
+  "en": "System default",
+  "pl": "Domyślne systemowe"
+ },
+ "tag": {
+  "en": "Tag",
+  "pl": "Znacznik"
+ },
+ "taking_or_holding_a_point_extraction_demolition_": {
+  "en": "Taking or holding a point, extraction, demolition. The map sets the values.",
+  "pl": "Zajęcie lub obrona punktu, ewakuacja, ładunek. Wartości ustala mapa."
+ },
+ "team_chat": {
+  "en": "Team chat",
+  "pl": "Czat drużyny"
+ },
+ "team_result_for_leaders": {
+  "en": "Team result for leaders",
+  "pl": "Wynik drużyny dla dowódcy"
+ },
+ "test_server": {
+  "en": "Test server",
+  "pl": "Serwer testowy"
+ },
+ "test_sound": {
+  "en": "Test sound",
+  "pl": "Testuj dźwięk"
+ },
+ "test_tag_avatar": {
+  "en": "TEST tag, avatar",
+  "pl": "Znacznik TEST, avatar"
+ },
+ "text": {
+  "en": "Text",
+  "pl": "Tekst"
+ },
+ "text_17_and_15": {
+  "en": "Text 17 and 15",
+  "pl": "Tekst 17 i 15"
+ },
+ "texture_quality": {
+  "en": "Texture quality",
+  "pl": "Jakość tekstur"
+ },
+ "the_archive_gives_no_formulas_so_this_is_our_pro": {
+  "en": "The archive gives no formulas, so this is our proposal for approval. Thresholds are easy to change.",
+  "pl": "Archiwum nie podaje wzorów, więc to nasza propozycja do akceptacji. Progi łatwo zmienić."
+ },
+ "the_browser_can_t_show_more_frames_than_your_mon": {
+  "en": "The browser can't show more frames than your monitor refreshes.",
+  "pl": "Przeglądarka nie wyświetli więcej klatek, niż odświeża Twój monitor."
+ },
+ "the_browser_won_t_delete_game_files_during_autom": {
+  "en": "The browser won't delete game files during automatic cleanup.",
+  "pl": "Przeglądarka nie usunie plików gry przy automatycznym czyszczeniu pamięci."
+ },
+ "the_game_keeps_files_locally_so_later_launches_d": {
+  "en": "The game keeps files locally so later launches don't download them again.",
+  "pl": "Gra trzyma pliki lokalnie, żeby kolejne uruchomienia nie pobierały ich od nowa."
+ },
+ "the_game_runs_slowly": {
+  "en": "The game runs slowly",
+  "pl": "Gra działa wolno"
+ },
+ "the_game_server_itself_counts_points_just_like_t": {
+  "en": "The game server itself counts points, just like the original. Our tracker recalculates nothing: it records what the server reports for each player (score, kills, deaths, objectives, leader, ROE) and sums it in the profile.",
+  "pl": "Punkty liczy sam serwer gry, tak jak w oryginale. Nasz tracker niczego nie przelicza od nowa: zapisuje wartości, które serwer raportuje dla każdego gracza (wynik, zabójstwa, zgony, cele, lider, ROE), i sumuje je w profilu."
+ },
+ "the_game_won_t_start": {
+  "en": "The game won't start",
+  "pl": "Gra się nie uruchamia"
+ },
+ "the_mousesensitivity_value_from_user_ini": {
+  "en": "The MouseSensitivity value from User.ini.",
+  "pl": "Wartość MouseSensitivity z User.ini."
+ },
+ "the_original_aa_2_8_5_server_counts_points_in_a_": {
+  "en": "The original AA 2.8.5 server counts points in a round exactly as it did in 2008.",
+  "pl": "Oryginalny serwer AA 2.8.5 liczy punkty w rundzie dokładnie jak w 2008 roku."
+ },
+ "the_original_america_s_army_runs_in_your_browser": {
+  "en": "The original America's Army runs in your browser. Create an account, pick a server and you're in a squad moments later. No installs, no patches, no hunting for old files.",
+  "pl": "Oryginalne America's Army działa w przeglądarce. Zakładasz konto, wybierasz serwer i po chwili jesteś w drużynie. Bez instalacji, bez łatek, bez szukania starych plików."
+ },
+ "the_original_game_zero_installs": {
+  "en": "The original game.<br>Zero installs.",
+  "pl": "Oryginalna gra.<br>Zero instalacji."
+ },
+ "the_same_data_battletracker_collected_score_lead": {
+  "en": "The same data Battletracker collected: score, leader, objectives, ROE, kills, deaths, time, map by map. The difference: we run our own servers and accounts, so data is exact rather than guessed from nicknames.",
+  "pl": "Ten sam zestaw danych, który zbierał Battletracker: wynik, lider, cele, ROE, zabójstwa, zgony, czas, mapa po mapie. Różnica: mamy własne serwery i konta, więc dane są dokładne, a nie zgadywane z nicku."
+ },
+ "this_is_your_name_in_game_3_to_20_characters": {
+  "en": "This is your name in game. 3 to 20 characters.",
+  "pl": "Ta nazwa pojawi się w grze. 3 do 20 znaków."
+ },
+ "this_month_s_goal": {
+  "en": "This month's goal",
+  "pl": "Cel na ten miesiąc"
+ },
+ "thresholds_from_the_original_aa_2_x_players_with": {
+  "en": "Thresholds from the original AA 2.x. Players with old Honor can restore it after verifying their old account.",
+  "pl": "Progi z oryginalnego AA 2.x. Gracze z dawnym Honorem mogą go odzyskać po weryfikacji starego konta."
+ },
+ "tile": {
+  "en": "Tile",
+  "pl": "Kafelek"
+ },
+ "time": {
+  "en": "Time",
+  "pl": "Czas"
+ },
+ "time_spent_on_ranked_servers": {
+  "en": "Time spent on ranked servers.",
+  "pl": "Czas obecności na serwerze rankingowym."
+ },
+ "today_12_41": {
+  "en": "Today, 12:41",
+  "pl": "Dziś, 12:41"
+ },
+ "today_20_05": {
+  "en": "Today, 20:05",
+  "pl": "Dziś, 20:05"
+ },
+ "today_21_40": {
+  "en": "today, 21:40",
+  "pl": "dziś, 21:40"
+ },
+ "total_after_range": {
+  "en": "Total after range",
+  "pl": "Łącznie po przedziale"
+ },
+ "total_hours_400_h": {
+  "en": "total hours / 400 h",
+  "pl": "łączne godziny / 400 h"
+ },
+ "total_playtime_100_at_400_h": {
+  "en": "Total playtime. 100% at 400 h.",
+  "pl": "Łączny czas gry. 100% od 400 h."
+ },
+ "total_score": {
+  "en": "Total score",
+  "pl": "Wynik łączny"
+ },
+ "totals": {
+  "en": "Totals",
+  "pl": "Agregaty"
+ },
+ "typography": {
+  "en": "Typography",
+  "pl": "Typografia"
+ },
+ "ukraine": {
+  "en": "Ukraine",
+  "pl": "Ukraina"
+ },
+ "united_kingdom": {
+  "en": "United Kingdom",
+  "pl": "Wielka Brytania"
+ },
+ "unnatural_streaks_e_g_k_d_above_15_on_a_public_s": {
+  "en": "Unnatural streaks (e.g. K/D above 15 on a public server) go to manual review before entering the ranking.",
+  "pl": "Nienaturalne serie (np. K/D powyżej 15 na serwerze publicznym) trafiają do ręcznej weryfikacji, zanim wejdą do rankingu."
+ },
+ "up_to_date": {
+  "en": "Up to date",
+  "pl": "Aktualna"
+ },
+ "use": {
+  "en": "Use",
+  "pl": "Użyj"
+ },
+ "user_ini_contents": {
+  "en": "User.ini contents",
+  "pl": "Zawartość User.ini"
+ },
+ "verify_files": {
+  "en": "Verify files",
+  "pl": "Sprawdź pliki"
+ },
+ "verify_game_files": {
+  "en": "Verify game files",
+  "pl": "Sprawdź pliki gry"
+ },
+ "veteran": {
+  "en": "Veteran",
+  "pl": "Weteran"
+ },
+ "video": {
+  "en": "Video",
+  "pl": "Obraz"
+ },
+ "view_ranking": {
+  "en": "View ranking",
+  "pl": "Zobacz ranking"
+ },
+ "volume": {
+  "en": "Volume",
+  "pl": "Głośność"
+ },
+ "webgl2_compatibility": {
+  "en": "WebGL2 (compatibility)",
+  "pl": "WebGL2 (zgodność)"
+ },
+ "webgpu_is_fastest_pick_webgl2_if_the_game_won_t_": {
+  "en": "WebGPU is fastest. Pick WebGL2 if the game won't start or the picture flickers.",
+  "pl": "WebGPU działa najszybciej. WebGL2 wybierz, gdy gra się nie uruchamia albo obraz migocze."
+ },
+ "website": {
+  "en": "Website",
+  "pl": "Strona"
+ },
+ "website_domain_com_play_opens_the_launcher": {
+  "en": "Website ([domain].com): PLAY opens the launcher",
+  "pl": "Website ([domena].com): GRAJ opens the launcher"
+ },
+ "when_you_switch_browser_tabs_or_minimize_the_win": {
+  "en": "When you switch browser tabs or minimize the window.",
+  "pl": "Gdy przełączysz kartę przeglądarki albo zminimalizujesz okno."
+ },
+ "where_to_download_game_files_on_first_launch_and": {
+  "en": "Where to download game files on first launch and for updates.",
+  "pl": "Skąd pobierać pliki gry przy pierwszym uruchomieniu i przy aktualizacjach."
+ },
+ "widescreen_field_of_view": {
+  "en": "Widescreen field of view",
+  "pl": "Szeroki kąt widzenia"
+ },
+ "window": {
+  "en": "Window",
+  "pl": "Okno"
+ },
+ "windows_menus_panels_24_px_blur": {
+  "en": "Windows, menus, panels. 24 px blur",
+  "pl": "Okna, menu, panele. Rozmycie 24 px"
+ },
+ "works_in_chrome_edge_and_firefox_with_webgpu_or_": {
+  "en": "Works in Chrome, Edge and Firefox with WebGPU or WebGL2. Fan project, not affiliated with the U.S. Army.",
+  "pl": "Działa w Chrome, Edge i Firefoksie z WebGPU lub WebGL2. Projekt fanowski, niezwiązany z U.S. Army."
+ },
+ "wrong_player_name_or_password": {
+  "en": "Wrong player name or password.",
+  "pl": "Nieprawidłowa nazwa gracza lub hasło."
+ },
+ "wrong_player_name_or_password_check_your_details": {
+  "en": "Wrong player name or password. Check your details and try again.",
+  "pl": "Nieprawidłowa nazwa gracza lub hasło. Sprawdź dane i spróbuj ponownie."
+ },
+ "yesterday_21_12": {
+  "en": "Yesterday, 21:12",
+  "pl": "Wczoraj, 21:12"
+ },
+ "you_example_com": {
+  "en": "you@example.com",
+  "pl": "ty@example.com"
+ },
+ "you_need_a_browser_with_webgl2_for_example_an_up": {
+  "en": "You need a browser with WebGL2, for example an up-to-date Chrome, Edge or Firefox.",
+  "pl": "Potrzebujesz przeglądarki z obsługą WebGL2, np. aktualnego Chrome, Edge lub Firefoksa."
+ }
+}

@@ -1,0 +1,265 @@
+{
+ "source": "design/*.html (Claude design canvas export, 2026-11-01)",
+ "servers": [
+  {
+   "name": "AAC Test #1",
+   "country": "pl",
+   "countryName": "Poland",
+   "tags": [
+    "test",
+    "official"
+   ],
+   "mode": "Standard",
+   "map": "Urban Assault",
+   "thumb": "urban-assault",
+   "players": 3,
+   "maxPlayers": 24,
+   "ping": 28
+  },
+  {
+   "name": "AAC Europe #1",
+   "country": "de",
+   "countryName": "Germany",
+   "tags": [
+    "official"
+   ],
+   "mode": "Standard",
+   "map": "Pipeline",
+   "thumb": "pipeline",
+   "players": 21,
+   "maxPlayers": 26,
+   "ping": 31
+  },
+  {
+   "name": "AAC Europe #2",
+   "country": "nl",
+   "countryName": "Netherlands",
+   "tags": [
+    "official"
+   ],
+   "mode": "Standard",
+   "map": "Bridge Crossing",
+   "thumb": null,
+   "players": 16,
+   "maxPlayers": 24,
+   "ping": 34
+  },
+  {
+   "name": "=PL= Urban Assault 24/7",
+   "country": "pl",
+   "countryName": "Poland",
+   "tags": [],
+   "mode": "Standard",
+   "map": "Urban Assault",
+   "thumb": "urban-assault",
+   "players": 24,
+   "maxPlayers": 24,
+   "ping": 22
+  },
+  {
+   "name": "[SF] Hospital Only",
+   "country": "de",
+   "countryName": "Germany",
+   "tags": [],
+   "mode": "Standard",
+   "map": "SF Hospital",
+   "thumb": null,
+   "players": 12,
+   "maxPlayers": 26,
+   "ping": 39
+  },
+  {
+   "name": "Oldschool Pipeline",
+   "country": "hu",
+   "countryName": "Hungary",
+   "tags": [],
+   "mode": "Standard",
+   "map": "Pipeline",
+   "thumb": "pipeline",
+   "players": 9,
+   "maxPlayers": 24,
+   "ping": 41
+  },
+  {
+   "name": "Weekend Warriors",
+   "country": "gb",
+   "countryName": "United Kingdom",
+   "tags": [],
+   "mode": "Standard",
+   "map": "Insurgent Camp",
+   "thumb": null,
+   "players": 7,
+   "maxPlayers": 26,
+   "ping": 48
+  },
+  {
+   "name": "Bridge Crossing Classic",
+   "country": "fr",
+   "countryName": "France",
+   "tags": [],
+   "mode": "Standard",
+   "map": "Bridge Crossing",
+   "thumb": null,
+   "players": 4,
+   "maxPlayers": 24,
+   "ping": 45
+  },
+  {
+   "name": "Mountain Pass 24/7",
+   "country": "cz",
+   "countryName": "Czechia",
+   "tags": [
+    "password"
+   ],
+   "mode": "Standard",
+   "map": "Mountain Pass",
+   "thumb": null,
+   "players": 2,
+   "maxPlayers": 16,
+   "ping": 37
+  },
+  {
+   "name": "AAC America #1",
+   "country": "us",
+   "countryName": "USA",
+   "tags": [
+    "official"
+   ],
+   "mode": "Standard",
+   "map": "Weapons Cache",
+   "thumb": null,
+   "players": 14,
+   "maxPlayers": 26,
+   "ping": 118
+  },
+  {
+   "name": "Brasil Tático",
+   "country": "br",
+   "countryName": "Brazil",
+   "tags": [],
+   "mode": "Standard",
+   "map": "River Basin",
+   "thumb": null,
+   "players": 18,
+   "maxPlayers": 26,
+   "ping": 214
+  },
+  {
+   "name": "Clan Wars Scrim",
+   "country": "ro",
+   "countryName": "Romania",
+   "tags": [
+    "password"
+   ],
+   "mode": "Standard",
+   "map": "Collapsed Tunnel",
+   "thumb": null,
+   "players": 10,
+   "maxPlayers": 10,
+   "ping": 52
+  },
+  {
+   "name": "Coop Training",
+   "country": "it",
+   "countryName": "Italy",
+   "tags": [],
+   "mode": "COOP",
+   "map": "Interdiction",
+   "thumb": null,
+   "players": 1,
+   "maxPlayers": 12,
+   "ping": 44
+  },
+  {
+   "name": "Night Ops Dusk",
+   "country": "se",
+   "countryName": "Sweden",
+   "tags": [],
+   "mode": "Standard",
+   "map": "Dusk",
+   "thumb": null,
+   "players": 0,
+   "maxPlayers": 24,
+   "ping": 55
+  }
+ ],
+ "serverDetail": {
+  "server": "AAC Europe #1",
+  "address": "203.0.113.11:1716",
+  "round": "10 / 16",
+  "timeLeft": "2:14",
+  "players": [
+   {
+    "country": "nl",
+    "name": "NightOwl",
+    "honor": 73,
+    "kills": 3,
+    "kia": 1
+   },
+   {
+    "country": "gb",
+    "name": "Rook",
+    "honor": 37,
+    "kills": 10,
+    "kia": 6
+   },
+   {
+    "country": "hu",
+    "name": "-=Viper=-",
+    "honor": 95,
+    "kills": 17,
+    "kia": 0
+   },
+   {
+    "country": "us",
+    "name": "Gunny.Bravo",
+    "honor": 59,
+    "kills": 5,
+    "kia": 5
+   },
+   {
+    "country": "de",
+    "name": "{SF}Wraith",
+    "honor": 81,
+    "kills": 12,
+    "kia": 10
+   },
+   {
+    "country": "fi",
+    "name": "Ice_Breaker",
+    "honor": 22,
+    "kills": 0,
+    "kia": 4
+   },
+   {
+    "country": "cz",
+    "name": "Tango-6",
+    "honor": 47,
+    "kills": 7,
+    "kia": 9
+   },
+   {
+    "country": "hu",
+    "name": "Zoli.HU",
+    "honor": 66,
+    "kills": 14,
+    "kia": 3
+   },
+   {
+    "country": "fr",
+    "name": "Medic_Martin",
+    "honor": 18,
+    "kills": 2,
+    "kia": 8
+   },
+   {
+    "country": "pl",
+    "name": "Sarge^",
+    "honor": 90,
+    "kills": 9,
+    "kia": 2
+   }
+  ],
+  "morePlayers": 11
+ }
+}
