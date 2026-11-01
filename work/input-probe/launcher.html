@@ -33,15 +33,23 @@
 <nav id="hubNav" class="hub-nav hidden" aria-label="Menu">
   <a class="hub-logo" href="#" id="hubHome" aria-label="America's Army, home"><img src="launcher/assets/img/aa-logo.png" alt="America's Army"></a>
   <div class="hub-items">
+    <button type="button" class="hub-item" id="hubHomeItem" data-i18n="home">Home</button>
     <button type="button" class="hub-item" data-hub="play" data-i18n="servers">Servers</button>
+    <button type="button" class="hub-item" data-hub="profile" data-i18n="personnelJacket">Personnel Jacket</button>
     <button type="button" class="hub-item" data-hub="training" data-i18n="training">Training</button>
-    <button type="button" class="hub-item" data-hub="settings" data-i18n="settings">Settings</button>
     <button type="button" class="hub-item" data-hub="ranking" data-i18n="ranking">Ranking</button>
+    <button type="button" class="hub-item" data-hub="friends" data-i18n="friends">Friends</button>
+    <button type="button" class="hub-item" data-hub="chat"><span data-i18n="chat">Chat</span><span class="hub-badge hidden" id="chatBadge"></span></button>
+    <button type="button" class="hub-item" data-hub="settings" data-i18n="settings">Settings</button>
     <button type="button" class="hub-item" data-hub="supportModal" data-i18n="support">Support</button>
     <button type="button" class="hub-item" data-hub="helpModal" data-i18n="help">Help</button>
-    <button type="button" class="hub-item" data-hub="discordModal">Discord</button>
+    <button type="button" class="hub-item hub-discord" data-hub="discordModal"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.317 4.37a19.79 19.79 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.211.375-.445.865-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.618-1.25.077.077 0 0 0-.079-.037A19.74 19.74 0 0 0 3.677 4.37a.07.07 0 0 0-.032.028C.533 9.046-.32 13.58.099 18.058a.082.082 0 0 0 .031.056 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.873-1.295 1.226-1.994a.076.076 0 0 0-.042-.106 13.1 13.1 0 0 1-1.872-.892.077.077 0 0 1-.008-.128c.126-.094.252-.192.372-.291a.074.074 0 0 1 .078-.011c3.928 1.793 8.18 1.793 12.061 0a.074.074 0 0 1 .079.01c.12.099.246.198.373.292a.077.077 0 0 1-.007.128 12.3 12.3 0 0 1-1.873.891.077.077 0 0 0-.041.107c.36.698.772 1.363 1.225 1.993a.076.076 0 0 0 .084.029 19.84 19.84 0 0 0 6.002-3.03.077.077 0 0 0 .032-.055c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.029zM8.02 15.331c-1.183 0-2.157-1.086-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.095 2.157 2.42 0 1.332-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.086-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.095 2.157 2.42 0 1.332-.946 2.418-2.157 2.418z"/></svg><span>Discord</span></button>
   </div>
-  <p class="hub-foot" data-i18n="fan_project_not_affiliated_with_the_u_s_army_ame">Fan project, not affiliated with the U.S. Army.</p>
+  <div class="hub-bottom">
+    <p class="hub-online"><span class="num" id="hubOnline">0</span><span class="label" data-i18n="players_online_2">Players online</span></p>
+    <button type="button" class="btn hub-signout" id="hubSignOut" data-i18n="sign_out">Sign out</button>
+    <p class="hub-version">Game client 2.8.5</p>
+  </div>
 </nav>
 <div id="userMenu" class="menu hidden" role="menu" aria-label="Account">
   <div class="menu-head"><span class="avatar s44" id="menuAvatar"></span><div><div class="n" id="menuName"></div><div class="s" id="menuSince"></div></div></div>
@@ -258,10 +266,23 @@
 <!-- Training: every player is fully qualified (owner's decision); training missions can still be played for fun -->
 <div class="overlay overlay-wide hidden" id="trainingOverlay">
   <section id="training" class="window training" role="dialog" aria-modal="true" aria-labelledby="trainingTitle">
-    <div class="browser-head"><div class="title"><h2 id="trainingTitle" data-i18n="training">Training</h2></div></div>
-    <div class="training-body">
-      <nav class="settings-nav training-nav" id="trainingNav" aria-label="Training"></nav>
-      <div class="training-main" id="trainingMain"></div>
+    <div class="browser-head"><div class="title"><h2 id="trainingTitle" data-i18n="training">Training</h2><p data-i18n="trainingSubtitle">All courses are completed for every player. Play any mission for fun.</p></div></div>
+    <div class="tr-tabs" id="trainingNav" role="tablist" aria-label="Training"></div>
+    <div class="training-main" id="trainingMain"></div>
+  </section>
+</div>
+
+<!-- Chat: lobby for signed-in players; the name is the account's player name, the same as in game -->
+<div class="overlay overlay-wide hidden" id="chatOverlay">
+  <section id="chat" class="window chat-window" role="dialog" aria-modal="true" aria-labelledby="chatTitle">
+    <div class="browser-head"><div class="title"><h2 id="chatTitle" data-i18n="chat">Chat</h2><p data-i18n="chatSubtitle">Lobby for all players. Your name here is your name in game.</p></div></div>
+    <div class="chat-body">
+      <div class="chat-main">
+        <div class="chat-log" id="chatLog" role="log" aria-live="polite"></div>
+        <form id="chatForm" class="chat-form" autocomplete="off"><input class="input" id="chatInput" name="text" maxlength="300" data-i18n-placeholder="chatPlaceholder" placeholder="Write a message"><button type="submit" class="btn btn-primary" data-i18n="send">Send</button></form>
+        <p class="chat-error hidden" id="chatError" role="alert"></p>
+      </div>
+      <aside class="chat-side"><span class="label" data-i18n="onlineNow">Online now</span><ul id="chatOnline" class="chat-online"></ul></aside>
     </div>
   </section>
 </div>

@@ -93,8 +93,13 @@ const EXTRA={
  passwordChanged:{en:'Password changed.',pl:'Hasło zmienione.'},linkedAccounts:{en:'Sign-in',pl:'Logowanie'},linkedWith:{en:'Player name and password{p}.',pl:'Nazwa gracza i hasło{p}.'},linkedOnly:{en:'Signed in with {p}. You can also set a password above.',pl:'Logujesz się przez {p}. Możesz też ustawić hasło powyżej.'},
  training:{en:'Training',pl:'Trening'},trainingOverview:{en:'Overview',pl:'Przegląd'},
  trainingQualified:{en:'You are fully qualified. Every player starts with all training completed, so every map and server is open. You can still play the training missions whenever you like.',pl:'Masz wszystkie kwalifikacje. Każdy gracz zaczyna z ukończonymi treningami, więc każda mapa i serwer są otwarte. Misje treningowe możesz zagrać, kiedy tylko chcesz.'},
- trainingCompleted:{en:'Completed',pl:'Ukończone'},trainingPlay:{en:'Play',pl:'Zagraj'},trainingMissions:{en:'{n} missions, all completed.',pl:'Misje: {n}, wszystkie ukończone.'},
+ trainingCompleted:{en:'Completed',pl:'Ukończone'},trainingCourses:{en:'Courses',pl:'Kursy'},trainingMissionsLabel:{en:'Missions',pl:'Misje'},
+ trainingHeroEyebrow:{en:'Fully qualified',pl:'Pełne kwalifikacje'},trainingHeroTitle:{en:'All training completed',pl:'Wszystkie szkolenia ukończone'},
+ trainingMissionCount:{en:'{n} missions',pl:'Misje: {n}'},trainingSubtitle:{en:'All courses are completed for every player. Play any mission for fun.',pl:'Każdy gracz ma ukończone wszystkie kursy. Każdą misję możesz zagrać dla przyjemności.'},trainingPlay:{en:'Play',pl:'Zagraj'},trainingMissions:{en:'{n} missions, all completed.',pl:'Misje: {n}, wszystkie ukończone.'},
  trainingUnavailable:{en:'The training list comes from the game files and is not available right now.',pl:'Lista treningów pochodzi z plików gry i jest teraz niedostępna.'},
+ personnelJacket:{en:'Personnel Jacket',pl:'Teczka'},chatSubtitle:{en:'Lobby for all players. Your name here is your name in game.',pl:'Lobby wszystkich graczy. Twój nick tutaj to Twój nick w grze.'},
+ chatPlaceholder:{en:'Write a message',pl:'Napisz wiadomość'},send:{en:'Send',pl:'Wyślij'},onlineNow:{en:'Online now',pl:'Teraz online'},inGame:{en:'in game',pl:'w grze'},inLauncher:{en:'in launcher',pl:'w launcherze'},
+ chatEmpty:{en:'No messages yet. Say hello!',pl:'Jeszcze nikt nic nie napisał. Przywitaj się!'},chatTooFast:{en:'Too many messages, wait a moment.',pl:'Za dużo wiadomości, poczekaj chwilę.'},today:{en:'Today',pl:'Dzisiaj'},home:{en:'Home',pl:'Start'},chat:{en:'Chat',pl:'Czat'},
  enterHint:{en:'Enter skips the intro',pl:'Enter pomija intro'},enterHint2:{en:'Enter goes to the menu',pl:'Enter przechodzi do menu'}};
 let lang=localStorage.getItem('aaLang')||'en',me=null,servers=[],selectedServer=null,online=0,friendsInGame=0;
 // Example servers and players from the design screens (owner's choice until the multiplayer servers run), tagged Demo.
@@ -129,7 +134,7 @@ function demoServers(){const real=new Set(servers.filter(s=>!s.demo).map(s=>s.na
   return {id:'demo:'+s.name,name:s.name,map:s.map,mode:s.mode,country:s.country,official:s.tags.includes('official'),test:s.tags.includes('test'),password:s.tags.includes('password'),
    players:s.players,maxPlayers:s.maxPlayers,ping:s.ping,thumb:s.thumb,demo:true,address:d?.address,round:d?.round,timeLeft:d?.timeLeft,playerList:d?.players,morePlayers:d?.morePlayers};});}
 async function refreshServers(){const t0=performance.now();let real=[];
- try{const d=await api('servers');const rtt=Math.round(performance.now()-t0);real=d.servers.map(s=>({...s,ping:s.ping??rtt,thumb:MAP_THUMBS.has(slug(s.map))?slug(s.map):null}));online=d.online;$('#onlineCount').textContent=d.online;}catch{}
+ try{const d=await api('servers');const rtt=Math.round(performance.now()-t0);real=d.servers.map(s=>({...s,ping:s.ping??rtt,thumb:MAP_THUMBS.has(slug(s.map))?slug(s.map):null}));online=d.online;$('#onlineCount').textContent=d.online;$('#hubOnline').textContent=d.online;}catch{}
  servers=real;servers=[...real,...demoServers()];
  if(!servers.some(s=>s.id===selectedServer))selectedServer=servers[0]?.id??null;
  renderServers();refreshFriendsInGame();}
@@ -221,7 +226,7 @@ $('#setupCancel').onclick=()=>{pendingInfo=null;closeAll();};
 const overlays=()=>$$('.overlay');
 // After sign-in the launcher is a menu like the original AA2 one: sections on the left (Servers, Settings, Ranking,
 // Support, Help, Discord), the open section on the right. Small windows (friends, profile settings) open over it.
-const HUB_SECTIONS=['play','training','settings','ranking','supportModal','helpModal','discordModal'];let hubOn=false,hubSection=null;
+const HUB_SECTIONS=['profile','play','training','friends','chat','settings','ranking','supportModal','helpModal','discordModal'];let hubOn=false,hubSection=null;
 function setHub(on){hubOn=on;document.body.classList.toggle('hub',on);$('#hubNav').classList.toggle('hidden',!on);if(on)document.body.classList.add('dimmed');}
 function markHub(id){if(HUB_SECTIONS.includes(id))hubSection=id;$$('#hubNav [data-hub]').forEach(b=>{if(b.dataset.hub===hubSection)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});}
 const hideOverlays=()=>overlays().forEach(m=>m.classList.add('hidden'));
@@ -229,15 +234,19 @@ function open(id){if(me&&(HUB_SECTIONS.includes(id)||hubOn)){setHub(true);markHu
  if(PAGES[id])return go(id==='profile'?'#/player/'+encodeURIComponent(me.username):'#/'+id);
  if(hubOn&&!$('#pageView').classList.contains('hidden')){$('#pageView').classList.add('hidden');document.body.classList.remove('paging');}
  hideOverlays();$('#userMenu').classList.add('hidden');const m=$('#'+id+'Overlay');if(!m)return;
- if(id==='profileSettings')loadProfileSettings();if(id==='training')renderTraining();
+ if(id==='profileSettings')loadProfileSettings();if(id==='chat')startChat();else stopChat();if(id==='training')renderTraining();
  if(id==='settings')loadSettingsForm();if(id==='friends'){$('#friendError').classList.add('hidden');$('#friendForm').classList.remove('error');renderFriends();}if(id==='supportModal'||id==='discordModal')renderLinks();if(id==='auth')resetAuthError();
  m.classList.remove('hidden');document.body.classList.add('dimmed');(m.querySelector('input:not([type=checkbox]):not([type=file]),select,textarea')||m.querySelector('button'))?.focus();}
 // Closing a window inside the menu goes back to Servers; closing Servers (Back) leaves the menu for the start page.
 function closeAll(){const shown=overlays().find(o=>!o.classList.contains('hidden'));const id=shown?shown.id.replace(/Overlay$/,''):null;hideOverlays();
  if(hubOn&&!gameRunning){if(id&&!HUB_SECTIONS.includes(id))return open(hubSection||'play');if(id&&id!=='play')return open('play');if(id==='play')leaveHub();return;}
  document.body.classList.remove('dimmed');}
-function leaveHub(){setHub(false);hubSection=null;hideOverlays();$('#pageView').classList.add('hidden');document.body.classList.remove('paging','dimmed');if(location.hash.startsWith('#/'))history.replaceState(null,'',location.pathname+location.search);if(!running)$('#home').classList.remove('hidden');}
-document.addEventListener('click',e=>{const hb=e.target.closest('[data-hub]');if(hb){e.preventDefault();open(hb.dataset.hub);return;}if(e.target.closest('#hubHome')){e.preventDefault();leaveHub();return;}
+function leaveHub(){stopChat();setHub(false);hubSection=null;hideOverlays();$('#pageView').classList.add('hidden');document.body.classList.remove('paging','dimmed');if(location.hash.startsWith('#/'))history.replaceState(null,'',location.pathname+location.search);if(!running)$('#home').classList.remove('hidden');}
+document.addEventListener('click',e=>{if(e.target.closest('#hubSignOut')){e.preventDefault();leaveHub();doLogout();return;}if(e.target.closest('#hubHomeItem')){e.preventDefault();leaveHub();return;}
+ const hb=e.target.closest('[data-hub]');if(hb){e.preventDefault();
+  // Discord opens our server straight away once the invite link is set; until then the Discord window explains it.
+  if(hb.dataset.hub==='discordModal'&&!isPlaceholder(PROJECT_LINKS.discordInvite)){const u=PROJECT_LINKS.discordInvite;window.open(/^https?:/.test(u)?u:'https://'+u,'_blank','noopener');return;}
+  open(hb.dataset.hub);return;}if(e.target.closest('#hubHome')){e.preventDefault();leaveHub();return;}
  const o=e.target.closest('[data-open]');if(o){e.preventDefault();if(['profile','friends','settings'].includes(o.dataset.open)&&!me){afterAuth=o.dataset.open;return open('auth');}open(o.dataset.open);return;}
  if(e.target.closest('[data-close]'))closeAll();if(e.target.classList.contains('overlay')&&!gameRunning&&!(hubOn&&HUB_SECTIONS.includes(e.target.id.replace(/Overlay$/,''))))closeAll();
  if(!e.target.closest('#userMenu')&&!e.target.closest('#userButton'))$('#userMenu').classList.add('hidden');});
@@ -638,14 +647,52 @@ async function loadTrainingTours(){if(trainingTours)return trainingTours;const t
 const tourName=n=>lang==='pl'?(TRAINING_PL[n]||n):n;
 async function renderTraining(){const nav=$('#trainingNav'),main=$('#trainingMain');let tours;
  try{tours=await loadTrainingTours();}catch{main.replaceChildren(el('p','lead-s',t('trainingUnavailable')));nav.replaceChildren();return;}
- const pick=k=>{trainingPick=k;renderTraining();};nav.replaceChildren(...[['overview',t('trainingOverview')],...tours.map(x=>[x.name,tourName(x.name)])].map(([k,label])=>{const b=el('button','btn',label);b.type='button';b.setAttribute('aria-selected',String(k===trainingPick));b.onclick=()=>pick(k);return b;}));
- if(trainingPick==='overview'){const levels=el('div','tr-levels');tours.forEach((x,i)=>{const r=el('div','tr-level');r.append(el('span','',(lang==='pl'?'Poziom ':'Level ')+(i+1)+' '+tourName(x.name)),meterEl(100));levels.appendChild(r);});
-  main.replaceChildren(el('h3','',t('trainingOverview')),el('p','lead-s',t('trainingQualified')),levels);return;}
- const tour=tours.find(x=>x.name===trainingPick);if(!tour){trainingPick='overview';return renderTraining();}
- const rows=tour.missions.map(m=>{const r=el('div','tr-mission');const tt=el('span','tt');tt.append(el('b','',m.title));if(m.short&&m.short!==m.title)tt.append(el('span','',m.short));const b=el('button','btn btn-outline',t('trainingPlay'));b.type='button';
-  b.onclick=()=>launchGame({id:'training',name:t('training')+': '+tourName(tour.name),map:m.title,mapPackage:m.map,gameClass:null,listen:false,players:0,maxPlayers:1});
-  r.append(thumbEl({map:m.title,thumb:null}),tt,el('span','tag tag-done',t('trainingCompleted')),b);return r;});
- main.replaceChildren(el('h3','',tourName(tour.name)),el('p','lead-s',t('trainingMissions',{n:tour.missions.length})),...rows);}
+ const pick=k=>{trainingPick=k;renderTraining();main.scrollTop=0;};
+ nav.replaceChildren(...[['overview',t('trainingOverview')],...tours.map(x=>[x.name,tourName(x.name)])].map(([k,label])=>{const b=el('button','btn',label);b.type='button';b.setAttribute('role','tab');b.setAttribute('aria-selected',String(k===trainingPick));b.onclick=()=>pick(k);return b;}));
+ const missions=tours.reduce((n,x)=>n+x.missions.length,0);
+ const stat=(value,key,cls='')=>{const d=el('div');d.append(el('span','mono '+cls,value),el('span','label',t(key)));return d;};
+ const pic=(i,...kids)=>{const p=el('div','tr-pic v'+(i%6));p.append(...kids);return p;};
+ if(trainingPick==='overview'){
+  const hero=el('section','tr-hero tr-pic');const body=el('div','tr-hero-body');const stats=el('div','tr-stats');
+  stats.append(stat(String(tours.length),'trainingCourses'),stat(String(missions),'trainingMissionsLabel'),stat('100%','trainingCompleted','done'));
+  body.append(el('p','eyebrow',t('trainingHeroEyebrow')),el('h3','',t('trainingHeroTitle')),el('p','',t('trainingQualified')),stats);hero.appendChild(body);
+  const grid=el('div','tr-grid');tours.forEach((x,i)=>{const c=el('button','tr-card');c.type='button';c.onclick=()=>pick(x.name);
+   const b=el('div','tr-card-body');const foot=el('div','tr-card-foot');foot.append(el('span','',t('trainingMissionCount',{n:x.missions.length})),el('span','tag tag-done',t('trainingCompleted')));
+   b.append(el('span','label',(lang==='pl'?'Kurs ':'Course ')+(i+1)),el('b','',tourName(x.name)),foot);c.append(pic(i),b);grid.appendChild(c);});
+  main.replaceChildren(hero,grid);return;}
+ const ti=tours.findIndex(x=>x.name===trainingPick),tour=tours[ti];if(!tour){trainingPick='overview';return renderTraining();}
+ const hero=el('section','tr-hero tr-pic v'+(ti%6));const body=el('div','tr-hero-body');
+ body.append(el('p','eyebrow',(lang==='pl'?'Kurs ':'Course ')+(ti+1)+' · '+t('trainingCompleted')),el('h3','',tourName(tour.name)),el('p','',t('trainingMissions',{n:tour.missions.length})));hero.appendChild(body);
+ const grid=el('div','tr-grid');tour.missions.forEach((m,i)=>{const c=el('div','tr-card');const b=el('div','tr-card-body');const foot=el('div','tr-card-foot');
+  const play=el('button','btn btn-primary',t('trainingPlay'));play.type='button';
+  play.onclick=()=>launchGame({id:'training',name:t('training')+': '+tourName(tour.name),map:m.title,mapPackage:m.map,gameClass:null,listen:false,players:0,maxPlayers:1});
+  foot.append(el('span','tag tag-done',t('trainingCompleted')),play);b.append(el('b','',m.title));if(m.short&&m.short!==m.title)b.append(el('span','',m.short));b.appendChild(foot);
+  c.append(pic(ti+i+1,el('span','tr-num',(lang==='pl'?'Misja ':'Mission ')+(i+1))),b);grid.appendChild(c);});
+ main.replaceChildren(hero,grid);}
+
+// Chat: lobby polled every 2 s while open, every 20 s in the background for the unread badge. A player's colour comes
+// from their name, so it is the same for everyone and everywhere. Names link to the personnel jacket.
+const CHAT_COLORS=['#e8bd68','#a3bf6b','#6fa8dc','#f07a74','#c79bf0','#5fc8c0','#f0a35e','#9fb6ff','#e88fc0','#cfd86a'];
+const nameColor=n=>{let h=0;for(const c of n.toLowerCase())h=(h*31+c.charCodeAt(0))>>>0;return CHAT_COLORS[h%CHAT_COLORS.length];};
+const chat={last:0,msgs:[],timer:0,bg:0,seen:Number(localStorage.getItem('aaChatSeen'))||0,open:false};
+async function pollChat(){if(!me)return;try{const d=await api('chat?since='+chat.last);if(d.messages.length){chat.msgs.push(...d.messages);chat.msgs=chat.msgs.slice(-300);chat.last=chat.msgs[chat.msgs.length-1].id;if(chat.open)renderChatLog();}
+  if(chat.open)renderChatOnline(d.online);updateChatBadge();}catch{}}
+function updateChatBadge(){if(chat.open){chat.seen=chat.last;localStorage.setItem('aaChatSeen',String(chat.seen));}const n=chat.msgs.filter(m=>m.id>chat.seen&&m.name!==me?.username).length;
+ const b=$('#chatBadge');b.textContent=n>99?'99+':String(n);b.classList.toggle('hidden',!n||chat.open);}
+function renderChatLog(){const log=$('#chatLog');const atBottom=log.scrollHeight-log.scrollTop-log.clientHeight<40;log.replaceChildren();
+ if(!chat.msgs.length){log.appendChild(el('p','chat-empty',t('chatEmpty')));return;}let day='';
+ for(const m of chat.msgs){const d=new Date(m.at*1000);const dk=d.toDateString();if(dk!==day){day=dk;log.appendChild(el('p','chat-day',dk===new Date().toDateString()?t('today'):d.toLocaleDateString(lang==='pl'?'pl-PL':'en-US',{day:'numeric',month:'long'})));}
+  const row=el('div','chat-msg'+(m.name===me?.username?' own':''));const time=el('time','',d.toLocaleTimeString(lang==='pl'?'pl-PL':'en-US',{hour:'2-digit',minute:'2-digit'}));
+  const who=el('a','who',m.name);who.href='#/player/'+encodeURIComponent(m.name);who.style.color=nameColor(m.name);
+  row.append(time,m.country?flagImg(m.country,countryName(m.country)):el('span'),who,el('span','txt',m.text));log.appendChild(row);}
+ if(atBottom||chat.justOpened){log.scrollTop=log.scrollHeight;chat.justOpened=false;}}
+function renderChatOnline(list){const ul=$('#chatOnline');ul.replaceChildren(...(list||[]).map(p=>{const li=el('li');const n=el('span','n',p.name);n.style.color=nameColor(p.name);
+ li.append(p.country?flagImg(p.country,countryName(p.country)):el('span'),n,el('span','w'+(p.where==='game'?' game':''),t(p.where==='game'?'inGame':'inLauncher')));return li;}));}
+function startChat(){chat.open=true;chat.justOpened=true;renderChatLog();pollChat();clearInterval(chat.timer);chat.timer=setInterval(pollChat,2000);setTimeout(()=>$('#chatInput').focus(),50);}
+function stopChat(){if(!chat.open)return;chat.open=false;clearInterval(chat.timer);}
+chat.bg=setInterval(()=>{if(!chat.open&&me&&!gameRunning)pollChat();},20000);
+$('#chatForm').onsubmit=async e=>{e.preventDefault();const input=$('#chatInput'),text=input.value.trim();if(!text)return;$('#chatError').classList.add('hidden');
+ try{await api('chat',{text});input.value='';await pollChat();}catch(err){$('#chatError').textContent=err.status===429?t('chatTooFast'):err.message;$('#chatError').classList.remove('hidden');}};
 
 // Console commands for development and tests: aaConsole('GETALL Pawn Location') -> result arrives in window.aaExec.
 window.aaConsole=command=>{if(worker)worker.postMessage({kind:'exec',command,id:Date.now()});};
@@ -885,7 +932,7 @@ async function renderClan(tag){const req=++clanReq;showPage('clan');const box=$(
  box.replaceChildren(i18nEl('p','eyebrow','rankingClans'),head,tot,pan);}
 
 // Presence: real online count from heartbeats.
-let where='launcher';function presence(w){if(w)where=w;if(me)api('presence',{where}).then(d=>{$('#onlineCount').textContent=d.online;}).catch(()=>{});}
+let where='launcher';function presence(w){if(w)where=w;if(me)api('presence',{where}).then(d=>{$('#onlineCount').textContent=d.online;$('#hubOnline').textContent=d.online;}).catch(()=>{});}
 setInterval(()=>presence(),30000);
 
 buildSettings();applyLanguage();await refreshMe();applyLiveSettings();route();await refreshServers();presence();checkOAuthReturn();

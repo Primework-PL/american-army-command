@@ -1,0 +1,33 @@
+"""Launcher chat: one lobby channel for signed-in players. The sender is always the account's player name (the same
+name the game uses), never a name sent by the client. Messages: 1-300 characters, control characters removed;
+rate limit 1 per second and 5 per 10 seconds per player; the last 200 messages persist in a JSON file."""
+import json,os,threading,time,unicodedata
+MAX_LEN=300;KEEP=200
+class ChatError(Exception):
+ def __init__(self,status,message):super().__init__(message);self.status=status
+class Chat:
+ def __init__(self,path):
+  self.path=path;self.lock=threading.Lock();self.sent={}
+  data=json.load(open(path)) if path and os.path.exists(path) else {'messages':[],'next':1}
+  self.messages=data['messages'][-KEEP:];self.next=data.get('next',len(self.messages)+1)
+ def _save(self):
+  if not self.path:return
+  tmp=self.path+'.tmp'
+  with open(tmp,'w') as f:json.dump({'messages':self.messages[-KEEP:],'next':self.next},f)
+  os.replace(tmp,self.path)
+ def post(self,user,text,now=None):
+  now=now or time.time()
+  if not isinstance(text,str):raise ChatError(400,'Empty message')
+  text=''.join(c for c in text if unicodedata.category(c)[0]!='C' or c==' ').strip()
+  if not text:raise ChatError(400,'Empty message')
+  if len(text)>MAX_LEN:raise ChatError(400,f'Message longer than {MAX_LEN} characters')
+  key=user['username'].lower()
+  with self.lock:
+   recent=[t for t in self.sent.get(key,[]) if now-t<10]
+   if recent and now-recent[-1]<1 or len(recent)>=5:raise ChatError(429,'Too many messages, wait a moment')
+   recent.append(now);self.sent[key]=recent
+   m={'id':self.next,'at':int(now),'name':user['username'],'country':user.get('country'),'text':text};self.next+=1
+   self.messages.append(m);self.messages=self.messages[-KEEP:];self._save()
+  return m
+ def since(self,last_id,limit=100):
+  return [m for m in self.messages if m['id']>last_id][-limit:]

@@ -1,0 +1,16 @@
+"""Chat: sender from the account, length and control characters, rate limit, since(), persistence."""
+import os,sys,tempfile;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+from chat import Chat,ChatError
+d=tempfile.mkdtemp();p=os.path.join(d,'c.json');c=Chat(p);u={'username':'Sarge','country':'pl'};v={'username':'Rook'}
+m=c.post(u,'  hello\x07 world ',now=100);assert m['text']=='hello world' and m['name']=='Sarge' and m['country']=='pl' and m['id']==1
+for bad in ['','   ','x'*301,None]:
+ try:c.post(v,bad,now=200);raise SystemExit('bad message accepted: '+repr(bad))
+ except ChatError as e:assert e.status==400
+try:c.post(u,'again',now=100.5);raise SystemExit('rate limit (1/s) not applied')
+except ChatError as e:assert e.status==429
+for i in range(4):c.post(u,'m%d'%i,now=101+i*1.1)
+try:c.post(u,'sixth',now=106);raise SystemExit('rate limit (5/10s) not applied')
+except ChatError as e:assert e.status==429
+assert [x['text'] for x in c.since(3)]==['m2','m3']
+c2=Chat(p);assert c2.since(0)[-1]['text']=='m3' and c2.post(v,'hi',now=300)['id']==6
+print('PASS chat: account name as sender, cleaning and length, rate limits, since(), persistence')

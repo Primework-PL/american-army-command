@@ -208,6 +208,12 @@ class Accounts:
   p=self.presence.get(user['username']);at=max(p['at'] if p else 0,user.get('lastSeen') or 0);return int(at) or None
  def is_online(self,username,where=None):
   p=self.presence.get(username);return bool(p and time.time()-p['at']<PRESENCE_SECONDS and (where is None or p['where']==where))
+ def online_players(self):
+  """Players seen in the last minute, with where they are (launcher or game) and their country, for the chat list."""
+  now=time.time();out=[]
+  for name,p in list(self.presence.items()):
+   if now-p['at']<PRESENCE_SECONDS:u=self.data['users'].get(self._key(name),{});out.append({'name':u.get('username',name),'where':p['where'],'country':u.get('country')})
+  return sorted(out,key=lambda x:x['name'].lower())
  def online(self,where=None):
   now=time.time();return sum(1 for p in self.presence.values() if now-p['at']<PRESENCE_SECONDS and (where is None or p['where']==where))
  def servers(self):

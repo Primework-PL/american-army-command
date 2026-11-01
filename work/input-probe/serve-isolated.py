@@ -6,6 +6,7 @@ import argparse,json,os,re
 from accounts import Accounts,AccountError
 from oauth import OAuth,OAuthError
 from udp_relay import Relay
+from chat import Chat,ChatError
 from stats_api import Stats
 import html,urllib.parse
 ROOT=Path(__file__).resolve().parent
@@ -13,6 +14,7 @@ ACCOUNTS=Accounts(ROOT.parents[1]/'outputs'/'aa-accounts.json')
 COOKIE='aa_session'
 GAME_ROOT=os.path.realpath(os.environ['AAC_GAME_ROOT']) if os.environ.get('AAC_GAME_ROOT') else ''
 RELAY=Relay()
+CHAT=Chat(str(ROOT.parents[1]/'outputs'/'aa-chat.json'))
 STATS=Stats(ROOT.parents[1]/'outputs'/'aa-stats.json',ACCOUNTS)
 OAUTH=OAuth(str(ROOT.parents[1]/'outputs'/'oauth.json'))
 # Cookies: the session stays SameSite=Strict; the OAuth state and the pending sign-up must survive the redirect back
@@ -69,6 +71,9 @@ class Handler(SimpleHTTPRequestHandler):
   if method=='GET' and path.startswith('/api/oauth/') and path.count('/')==4:
    return self._oauth(path,dict(urllib.parse.parse_qsl(urllib.parse.urlsplit(self.path).query)))
   try:
+   if method=='GET' and path=='/api/chat':
+    ACCOUNTS.user(t);q=dict(urllib.parse.parse_qsl(urllib.parse.urlsplit(self.path).query));since=int(q.get('since','0') or 0)
+    return self._json(200,{'messages':CHAT.since(since),'online':ACCOUNTS.online_players()})
    if method=='GET' and path=='/api/oauth/providers':return self._json(200,OAUTH.enabled())
    if method=='GET' and path=='/api/oauth/pending':return self._json(200,ACCOUNTS.pending(self._cookie('aa_pending')))
    if method=='GET' and path=='/api/me':u=ACCOUNTS.user(t);return self._json(200,{**ACCOUNTS.public(u),'email':u['email'],'hasPassword':bool(u.get('hash')),'linked':sorted(u.get('identities',{})),'settings':u['settings']})
@@ -86,6 +91,9 @@ class Handler(SimpleHTTPRequestHandler):
    if path=='/api/logout':ACCOUNTS.logout(t);return self._json(200,{'ok':True},cookie='')
    if path=='/api/settings':return self._json(200,{'settings':ACCOUNTS.update_settings(t,b)})
    if path=='/api/rename':ACCOUNTS.rename(t,b.get('username'));return self._json(200,{'ok':True})
+   if path=='/api/chat':
+    try:return self._json(200,CHAT.post(ACCOUNTS.user(t),b.get('text')))
+    except ChatError as e:return self._json(e.status,{'error':str(e)})
    if path=='/api/country':return self._json(200,{'country':ACCOUNTS.set_country(t,b.get('country'))})
    if path=='/api/password':ACCOUNTS.change_password(t,b.get('current'),b.get('password'));return self._json(200,{'ok':True})
    if path=='/api/avatar':ACCOUNTS.set_avatar(t,b.get('avatar'));return self._json(200,{'ok':True})

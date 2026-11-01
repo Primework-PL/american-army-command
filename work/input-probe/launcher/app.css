@@ -521,3 +521,96 @@ body.hub #sbSearch{width:200px}body.hub #sbMap{width:170px}
 .tr-mission .tt{display:flex;flex-direction:column;gap:4px;min-width:0}
 .tr-mission .tt b{font-size:16px}.tr-mission .tt span{font-size:13px;color:var(--aac-muted)}
 .tag-done{background:rgba(163,191,107,.16);color:var(--aac-online)}
+
+/* Left column: Discord in Discord colours with its logo, sign out at the bottom */
+.hub-nav{overflow-y:auto}
+.hub-discord{gap:12px;margin-top:8px;background:#5865f2;color:#fff;justify-content:flex-start}
+.hub-discord:hover{background:#6a76f4;color:#fff}
+.hub-discord svg{width:24px;height:24px;flex:none}
+.hub-discord[aria-current="page"]{background:#4752c4;color:#fff}
+.hub-signout{margin-top:auto;color:var(--aac-error-text)}
+.hub-signout:hover{background:rgba(224,96,90,.1);color:var(--aac-error-text)}
+.hub-signout+.hub-foot{margin-top:4px}
+.hub-items{gap:4px}.hub-item{height:46px}
+/* Settings: section tabs on top (owner's decision) */
+.window.settings .settings-body{flex-direction:column;gap:18px}
+.window.settings .settings-nav{flex:none;flex-direction:row;flex-wrap:wrap;gap:4px;padding:4px;background:var(--aac-field);border-radius:8px;position:sticky;top:0;z-index:3;align-self:stretch;-webkit-backdrop-filter:var(--aac-blur);backdrop-filter:var(--aac-blur)}
+.window.settings .settings-nav button{height:40px;padding:0 18px;font-size:15px}
+.window.settings .settings-panels{width:100%;flex:none}
+
+/* Left column as in the owner's Claude Design reference: each section a dark tile, the open one gold-outlined */
+.hub-nav{gap:22px;padding:24px 18px 18px}
+.hub-logo img{width:104px;height:96px}
+.hub-items{gap:8px}
+.hub-item{height:44px;padding:0 18px;background:rgba(255,255,255,.035);color:var(--aac-text);font-size:17px;letter-spacing:.12em}
+.hub-item:hover{background:rgba(255,255,255,.07)}
+.hub-item[aria-current="page"]{background:rgba(217,164,65,.12);color:var(--aac-gold);box-shadow:inset 0 0 0 1px rgba(217,164,65,.55)}
+.hub-discord{margin-top:4px}
+.hub-bottom{margin-top:auto;display:flex;flex-direction:column;gap:10px}
+.hub-online{margin:0;display:flex;flex-direction:column;gap:2px}
+.hub-online .num{font-family:var(--aac-font-data);font-weight:600;font-size:26px;line-height:1;color:var(--aac-online)}
+.hub-signout{height:44px;background:transparent;color:var(--aac-error-text);font-size:16px;letter-spacing:.14em;box-shadow:inset 0 0 0 1px rgba(224,96,90,.45)}
+.hub-signout:hover{background:rgba(224,96,90,.1)}
+.hub-version{margin:0;text-align:center;font-family:var(--aac-font-data);font-size:12px;color:var(--aac-faint)}
+@media (max-height:860px){.hub-item{height:38px;font-size:15px}.hub-logo img{width:80px;height:74px}.hub-nav{gap:14px}}
+
+/* Training v2: course tabs on top, hero banner, course and mission cards with pictures (winter photo for now) */
+.window.training{gap:14px}
+.tr-tabs{display:flex;flex-wrap:wrap;gap:4px;padding:4px;background:var(--aac-field);border-radius:8px;align-self:flex-start}
+.tr-tabs button{height:40px;padding:0 16px;background:transparent;color:var(--aac-muted);font-size:15px;font-weight:600;letter-spacing:.1em}
+.tr-tabs button[aria-selected="true"]{background:rgba(255,255,255,.14);color:var(--aac-text)}
+.training-main{gap:18px}
+.tr-pic{background-image:linear-gradient(0deg,rgba(8,9,11,.82) 0%,rgba(8,9,11,.15) 60%),url('assets/img/winter-fortress.jpg');background-size:cover,230%;background-repeat:no-repeat}
+.tr-hero{position:relative;flex:none;min-height:210px;border-radius:12px;overflow:hidden;display:flex;align-items:flex-end;padding:26px 28px;background-size:cover,140%;background-position:center,50% 38%}
+.tr-hero::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(8,9,11,.88) 0%,rgba(8,9,11,.55) 50%,rgba(8,9,11,.1) 100%)}
+.tr-hero>*{position:relative}
+.tr-hero-body{display:flex;flex-direction:column;gap:10px;max-width:640px}
+.tr-hero .eyebrow{font-size:14px}
+.tr-hero h3{font-size:40px!important;line-height:1}
+.tr-hero p{margin:0;color:var(--aac-text-body);font-size:15px;line-height:1.55}
+.tr-stats{display:flex;gap:28px;margin-top:6px}
+.tr-stats div{display:flex;flex-direction:column;gap:4px}
+.tr-stats .mono{font-weight:600;font-size:26px;line-height:1}
+.tr-stats .done{color:var(--aac-online)}
+.tr-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.tr-card{display:flex;flex-direction:column;border-radius:var(--aac-radius-row);overflow:hidden;background:rgba(255,255,255,.04);border:0;padding:0;text-align:left;color:var(--aac-text);cursor:pointer;font:inherit}
+button.tr-card:hover{background:rgba(255,255,255,.07)}
+button.tr-card:focus-visible{outline:2px solid var(--aac-gold);outline-offset:2px}
+.tr-card .tr-pic{position:relative;aspect-ratio:16/9;display:flex;align-items:flex-end;justify-content:space-between;padding:12px}
+.tr-card .tr-pic .tag{align-self:flex-start}
+.tr-card .tr-pic .tr-num{font-family:var(--aac-font-display);font-weight:700;font-size:15px;letter-spacing:.14em;text-transform:uppercase;color:var(--aac-text-2)}
+.tr-card-body{display:flex;flex-direction:column;gap:6px;padding:14px 16px 16px}
+.tr-card-body b{font-family:var(--aac-font-display);font-weight:700;font-size:20px;letter-spacing:.04em;text-transform:uppercase;line-height:1.1}
+.tr-card-body span{font-size:13px;color:var(--aac-muted)}
+.tr-card-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px}
+.tr-card-foot .btn-primary{height:40px;padding:0 20px;font-size:16px}
+.tr-pic.v0{background-position:center,50% 40%}.tr-pic.v1{background-position:center,12% 70%}.tr-pic.v2{background-position:center,88% 35%}
+.tr-pic.v3{background-position:center,35% 85%}.tr-pic.v4{background-position:center,68% 60%}.tr-pic.v5{background-position:center,0% 25%}
+.hub-item.hub-discord{background:#5865f2;color:#fff}
+.hub-item.hub-discord:hover{background:#6a76f4;color:#fff}
+.hub-item.hub-discord[aria-current="page"]{background:#4752c4;color:#fff;box-shadow:none}
+
+/* Chat */
+.window.chat-window{max-width:none;height:100%;padding:22px 24px;gap:14px;overflow:hidden}
+.chat-body{flex:1 1 auto;min-height:0;display:flex;gap:16px}
+.chat-main{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:10px;min-height:0}
+.chat-log{flex:1 1 auto;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:2px;padding:12px;border-radius:12px;background:rgba(8,9,11,.35)}
+.chat-msg{display:grid;grid-template-columns:68px 20px auto minmax(0,1fr);align-items:baseline;gap:8px;padding:5px 8px;border-radius:var(--aac-radius-control);font-size:14px;line-height:1.45}
+.chat-msg:hover{background:rgba(255,255,255,.03)}
+.chat-msg.own{background:rgba(217,164,65,.06)}
+.chat-msg time{font-family:var(--aac-font-data);font-size:12px;color:var(--aac-faint)}
+.chat-msg .flag{width:18px;height:12px;align-self:center}
+.chat-msg .who{font-weight:700;white-space:nowrap;cursor:pointer;text-decoration:none}
+.chat-msg .who:hover{text-decoration:underline}
+.chat-msg .txt{color:var(--aac-text);overflow-wrap:anywhere}
+.chat-day{align-self:center;margin:8px 0 4px;font-family:var(--aac-font-display);font-weight:600;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--aac-faint)}
+.chat-empty{margin:auto;color:var(--aac-muted);font-size:14px}
+.chat-form{display:flex;gap:10px}.chat-form .input{flex:1}.chat-form .btn-primary{flex:none;height:48px}
+.chat-error{margin:0;font-size:13px;color:var(--aac-error-text)}
+.chat-side{flex:0 0 260px;display:flex;flex-direction:column;gap:10px;padding:16px;border-radius:12px;background:rgba(8,9,11,.35);overflow-y:auto}
+.chat-online{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+.chat-online li{display:grid;grid-template-columns:20px minmax(0,1fr) auto;align-items:center;gap:8px;padding:6px 8px;border-radius:var(--aac-radius-control);background:rgba(255,255,255,.03);font-size:14px}
+.chat-online .flag{width:18px;height:12px}
+.chat-online .n{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chat-online .w{font-size:12px;color:var(--aac-muted)}.chat-online .w.game{color:var(--aac-online)}
+.hub-badge{margin-left:auto;min-width:22px;height:22px;padding:0 6px;border-radius:4px;background:var(--aac-gold);color:var(--aac-on-gold);font-family:var(--aac-font-data);font-size:12px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;letter-spacing:0}
