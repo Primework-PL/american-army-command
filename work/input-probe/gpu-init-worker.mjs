@@ -9,7 +9,18 @@ async function report(result){
   if(!response.ok)self.postMessage({status:'REPORT_ERROR',error:'Nie udało się zapisać wyniku testu: HTTP '+response.status,result});
  }catch(error){self.postMessage({status:'REPORT_ERROR',error:error.message,result});}
 }
+let liveSession=null;const pendingInput=[];
+function applyInput(m){if(!liveSession)return pendingInput.push(m);if(m.kind==='key')liveSession.key(m.code,m.down,m.repeat);else if(m.kind==='move')liveSession.mouseMove(m.dx,m.dy,m.x,m.y);else if(m.kind==='button')liveSession.mouseButton(m.button,m.down);else if(m.kind==='wheel')liveSession.wheel(m.delta);}
+function runLive(session){
+ liveSession=session;pendingInput.splice(0).forEach(applyInput);let last=performance.now(),second=last,frames=0,failed=null;
+ const frame=()=>{const now=performance.now();const r=session.tick((now-last)/1000);last=now;frames++;
+  if(!r.ok){failed=r.error;self.postMessage({status:'LIVE_STOPPED',error:r.error,state:session.state()});return;}
+  if(now-second>=1000){self.postMessage({status:'LIVE',ticksPerSecond:Math.round(frames*1000/(now-second)),state:session.state()});second=now;frames=0;}
+  setTimeout(frame,0);};
+ setTimeout(frame,0);
+}
 self.onmessage=async ({data})=>{
+ if(data&&data.kind){applyInput(data);return;}
  if(started)return;started=true;
  let probe=null;
  try{
@@ -19,7 +30,8 @@ self.onmessage=async ({data})=>{
   const graphicsBackend={source:'Live worker WebGL2 context after verified draw/readback',available:()=>!gl.isContextLost(),createDevice:parameters=>{canvas.width=parameters.width;canvas.height=parameters.height;return createDeviceBackend(canvas);}};
   const read=async n=>{const response=await fetch(new URL(n,import.meta.url),{cache:'no-store'});if(!response.ok)throw Error('Missing '+n);return response.arrayBuffer();};
   let logCount=0;const onLog=line=>{logCount++;self.postMessage({status:'LOG',line,count:logCount});};
-  const r=await testEngine(read,undefined,{graphicsBackend,ticks:data.ticks,map:data.map,press:data.press,moveTicks:data.after,onLog});
+  const r=await testEngine(read,undefined,{graphicsBackend,ticks:data.ticks,map:data.map,press:data.press,moveTicks:data.after,interactive:!!data.live,onLog});
+  if(r.interactive){self.postMessage({status:'LIVE',message:'Silnik działa na żywo; sterowanie z klawiatury i myszy.'});runLive(r.interactive);return;}
   await report({status:r.status,verificationStatus:r.verificationStatus,scope:'Test inicjalizacji; brak potwierdzonego renderowania Bridge i sterowania grą',completedMapReturns:r.loadMapReturns,probe,renderer:r.rendererReport,mainLoop:r.mainLoop,deviceSummary:r.deviceSummary,regressionNotes:r.regressionNotes});
  }catch(error){await report({status:'FAIL',error:error.message,probe});}
 };

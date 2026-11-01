@@ -1,0 +1,38 @@
+<!doctype html><html lang="pl"><meta charset="utf-8"><title>America's Army 2.8.5 — gra w przeglądarce</title>
+<style>html,body{margin:0;background:#000;color:#cfd8e3;font:14px system-ui;height:100%}#wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100%}
+canvas{width:min(100vw,133.33vh);height:min(75vw,100vh);background:#000;display:block;outline:none;cursor:none}
+#hud{position:fixed;left:8px;top:6px;font:12px ui-monospace,Menlo,monospace;color:#7f8c99;pointer-events:none;white-space:pre}
+#start{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.85);font-size:20px;cursor:pointer}
+#log{position:fixed;left:8px;bottom:6px;right:8px;max-height:28vh;overflow:hidden;font:11px ui-monospace,Menlo,monospace;color:#5f8f6f;pointer-events:none;white-space:pre-wrap;display:none}</style>
+<div id="wrap"><canvas width="1024" height="768" tabindex="0" aria-label="America's Army"></canvas></div>
+<div id="hud">Ładowanie…</div><div id="log"></div>
+<div id="start">Kliknij, aby uruchomić America's Army</div>
+<script type="module">
+const canvas=document.querySelector('canvas'),hud=document.querySelector('#hud'),logBox=document.querySelector('#log'),start=document.querySelector('#start');
+const params=new URLSearchParams(location.search);if(params.has('log'))logBox.style.display='block';
+let worker=null;const t0=performance.now();let phase='Ładowanie plików gry…',rate='';
+setInterval(()=>{hud.textContent=phase+'  '+Math.round((performance.now()-t0)/1000)+' s'+(rate?'  '+rate:'');},500);
+start.addEventListener('click',()=>{
+ start.remove();canvas.focus();
+ if(!crossOriginIsolated){phase='Błąd: serwer musi wysyłać nagłówki COOP/COEP (serve-isolated.py).';return;}
+ worker=new Worker('./gpu-init-worker.mjs',{type:'module'});
+ worker.onmessage=({data})=>{
+  if(data.status==='LOG'){const row=document.createElement('div');row.textContent=data.line;logBox.appendChild(row);while(logBox.childNodes.length>40)logBox.removeChild(logBox.firstChild);
+   if(/^Bringing Level /.test(data.line))phase='Ładowanie poziomu…';return;}
+  if(data.status==='LIVE'){phase='Gra działa';if(data.ticksPerSecond)rate=data.ticksPerSecond+' klatek/s';return;}
+  if(data.status==='LIVE_STOPPED'||data.status==='FAIL'){phase='Zatrzymano: '+String(data.error||'').slice(0,160);return;}
+  if(data.status==='RUNNING')phase='Uruchamianie silnika…';
+ };
+ const offscreen=canvas.transferControlToOffscreen();worker.postMessage({canvas:offscreen,live:true,map:params.has('map')?params.get('map'):''},[offscreen]);
+},{once:true});
+// Keyboard: keep browser shortcuts out of the way while the game has focus.
+const send=m=>worker&&worker.postMessage(m);
+canvas.addEventListener('keydown',ev=>{if(ev.metaKey)return;ev.preventDefault();send({kind:'key',code:ev.code,down:true,repeat:ev.repeat});});
+canvas.addEventListener('keyup',ev=>{ev.preventDefault();send({kind:'key',code:ev.code,down:false});});
+const toGame=ev=>{const r=canvas.getBoundingClientRect();return {x:(ev.clientX-r.left)*1024/r.width,y:(ev.clientY-r.top)*768/r.height};};
+canvas.addEventListener('mousemove',ev=>{const p=toGame(ev);send({kind:'move',dx:ev.movementX,dy:ev.movementY,x:p.x,y:p.y});});
+canvas.addEventListener('mousedown',ev=>{canvas.focus();ev.preventDefault();send({kind:'button',button:ev.button,down:true});});
+canvas.addEventListener('mouseup',ev=>{ev.preventDefault();send({kind:'button',button:ev.button,down:false});});
+canvas.addEventListener('contextmenu',ev=>ev.preventDefault());
+canvas.addEventListener('wheel',ev=>{ev.preventDefault();send({kind:'wheel',delta:ev.deltaY<0?120:-120});},{passive:false});
+</script></html>

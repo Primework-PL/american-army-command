@@ -9,6 +9,7 @@ import {sortGuestRecords} from './guest-sort.mjs';
 import {swprintfStrings} from './swprintf.mjs';
 import {vsprintfBytes} from './vsprintf.mjs';
 import {createWinsock,closedNetwork} from './winsock.mjs';
+import {KEYS,keyLParam,MOUSE} from './live-input.mjs';
 import {createEntryTrace} from './entry-trace.mjs';
 import {writeLocalSystemTime} from './system-time.mjs';
 import {createGuestHeap} from './guest-heap.mjs';
@@ -680,6 +681,23 @@ export async function testEngine(read, clock={unixMs:()=>Date.now(),monotonicMs:
   for(let i=0;i<96;i++)if(get(vtable+i*4)===tickAddress){mainLoop.tickSlot=i;break;}
   if(mainLoop.tickSlot===null)throw new Error('UGameEngine::Tick not found in the original vtable');
   const delta=new DataView(new ArrayBuffer(4));delta.setFloat32(0,mainLoop.deltaSeconds,true);const deltaBits=delta.getUint32(0,true);
+  if(options.interactive){
+   // Live mode: the caller drives original ticks in real time and feeds browser input through the WinMain-style message pump
+   // (keyboard: WM_KEYDOWN/WM_KEYUP + DirectInput state; mouse: DirectInput deltas + WM_MOUSEMOVE/WM_*BUTTON* in client coordinates).
+   const viewport=()=>[...ui.objects.entries()].filter(([,w])=>/Viewport/i.test(w.className||'')).map(([h])=>h).pop()??[...inputSource.surfaces].pop();
+   const deltaBitsFor=seconds=>{const d=new DataView(new ArrayBuffer(4));d.setFloat32(0,seconds,true);return d.getUint32(0,true);};
+   // A live session runs for as long as the player keeps the tab open: no diagnostic CPU or entry budget applies.
+   executionDeadline=Infinity;options.entryLimit=Infinity;
+   let cursor={x:512,y:384},buttons=0;inputSource.focus?.(true);const live={ticks:0,errors:[]};
+   return {interactive:{
+    tick(seconds=1/60){try{pumpedMessages+=ui.session.pump();e.method(tickAddress,gameEngineResult,1,deltaBitsFor(Math.min(Math.max(seconds,0.001),0.1)),0,0,0);live.ticks++;return {ok:true};}catch(err){const where=err.target!==undefined?' at 0x'+err.target.toString(16):'';live.errors.push(err.message.slice(0,200)+where);return {ok:false,error:err.message.slice(0,300)+where};}},
+    key(code,down,repeat=false){const k=KEYS[code];if(!k)return false;inputSource.key(code,down);ui.session.queue.push({handle:viewport(),message:down?0x100:0x101,wparam:k[0],lparam:keyLParam(k[1],down,repeat),time:Math.floor(clock.monotonicMs())>>>0,x:cursor.x,y:cursor.y});return true;},
+    mouseMove(dx,dy,x,y){inputSource.move(dx,dy);cursor={x:Math.round(x),y:Math.round(y)};ui.session.queue.push({handle:viewport(),message:0x200,wparam:buttons,lparam:((cursor.y&0xffff)<<16|(cursor.x&0xffff))>>>0,time:Math.floor(clock.monotonicMs())>>>0,x:cursor.x,y:cursor.y});},
+    mouseButton(button,down){const m=MOUSE[button];if(!m)return;inputSource.button(button,down);buttons=down?buttons|m.mk:buttons&~m.mk;ui.session.queue.push({handle:viewport(),message:down?m.down:m.up,wparam:buttons,lparam:((cursor.y&0xffff)<<16|(cursor.x&0xffff))>>>0,time:Math.floor(clock.monotonicMs())>>>0,x:cursor.x,y:cursor.y});},
+    wheel(delta){inputSource.move(0,0,delta);},
+    logs:()=>logs,state:()=>({ticks:live.ticks,errors:live.errors.slice(-5),activePage:null})
+   }};
+  }
   for(let i=0;i<mainLoop.ticksRequested;i++){
    try{const startedMs=executionBudgetNow();(pumpedMessages+=ui.session.pump(),e.method(tickAddress,gameEngineResult,1,deltaBits,0,0,0));mainLoop.ticksCompleted++;(mainLoop.tickCpuMs??=[]).push(Math.round(executionBudgetNow()-startedMs));}
    catch(err){if(err.message.includes('memory access')||err.message.includes('call stack'))console.error('TRAP',err.stack,JSON.stringify({recentEntries:recentEntries.snapshot().map(a=>'0x'+a.toString(16)),files:fileEvents.slice(-8),eax:e.cpu_eax?.(),ecx:e.cpu_ecx?.(),esp:e.cpu_esp?.(),ebp:e.cpu_ebp?.()}));mainLoop.stop=err.message+(err.target!==undefined?' at 0x'+err.target.toString(16):'');break;}
@@ -702,6 +720,11 @@ export async function testEngine(read, clock={unixMs:()=>Date.now(),monotonicMs:
    const objects=get(0x121ce98),count=get(0x121ce9c);
    for(let i=0;i<count&&stateReport.length<40;i++){const o=get(objects+i*4);if(!o)continue;const name=safeName(o);if(!stateNames.includes(name))continue;const frame=get(o+0x0c);
     stateReport.push({object:name,outer:safeName(get(o+0x18)),className:safeName(get(o+0x28)),address:'0x'+o.toString(16),stateFrame:frame?'0x'+frame.toString(16):null,node:frame?safeName(get(frame+4)):null,stateNode:frame?safeName(get(frame+0x18)):null,word6b8:'0x'+(get(o+0x6b8)>>>0).toString(16)});}
+   // Property layout probe: AA_PROPS=Class1,Class2 lists each declared property with raw words, so offsets and bool masks can be matched to native field reads.
+   const propClasses=(globalThis.process?.env?.AA_PROPS||'').split(',').filter(Boolean);
+   for(let i=0;i<count&&propClasses.length;i++){const o=get(objects+i*4);if(!o||!propClasses.includes(safeName(o))||safeName(get(o+0x28))!=='Class')continue;const props=[];const seen=new Set();
+    for(let p=get(o+0x4c);p&&!seen.has(p)&&seen.size<400;p=get(p+0x3c)){seen.add(p);props.push({name:safeName(p),cls:safeName(get(p+0x28)),words:Array.from({length:12},(_,k)=>(get(p+0x40+k*4)>>>0).toString(16)).join(' ')});}
+    stateReport.push({propertyLayout:safeName(o),props});}
    // Movement experiment: hold W through original ticks and read the player pawn location through the original GETALL before and after.
    const moveTicks=options.moveTicks??(Number(globalThis.process?.env?.AA_MOVE_TICKS)||0);
    if(moveTicks){
