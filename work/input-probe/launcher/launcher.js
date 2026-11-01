@@ -8,10 +8,18 @@ const PROJECT_LINKS={
  vipPrice:'[AMOUNT]€',                 // Donate panel: monthly VIP donation
  supportUrl:'[SUPPORT_URL]',           // Donate button: donation page (PayPal, Patronite, Ko-fi...)
  discordInvite:'discord.gg/[INVITE]',  // Discord modal: invite shown and opened
+ desktopLauncher:'[DESKTOP_LAUNCHER_URL]', // Downloads: Windows installer of the desktop launcher
+ desktopLauncherMeta:'',               // Downloads: e.g. 'v1.0 · 4 MB · SHA-256 …'
 };
 const STRINGS=await (await fetch(new URL('strings.json',import.meta.url))).json();
 // Texts the launcher needs that are not on the design screens (messages and states).
 const EXTRA={
+ downloads:{en:'Downloads',pl:'Pobieranie'},downloadsSubtitle:{en:'Two ways to play. Same account, servers, friends and chat.',pl:'Dwa sposoby gry. To samo konto, serwery, znajomi i czat.'},
+ dlOption1:{en:'Option 1',pl:'Opcja 1'},dlOption2:{en:'Option 2',pl:'Opcja 2'},comingSoon:{en:'Coming soon',pl:'Wkrótce'},
+ dlBrowserTitle:{en:'Play in the browser',pl:'Graj w przeglądarce'},dlBrowserText:{en:'Nothing to install. The original game runs in Chrome, Edge or Firefox; files load as you play and stay cached.',pl:'Bez instalacji. Oryginalna gra działa w Chrome, Edge lub Firefoksie; pliki ładują się w trakcie gry i zostają w pamięci przeglądarki.'},
+ dlBrowserF1:{en:'Windows, macOS and Linux',pl:'Windows, macOS i Linux'},dlBrowserF2:{en:'Browser with WebGL 2',pl:'Przeglądarka z WebGL 2'},dlBrowserF3:{en:'Starts in under a minute',pl:'Start w mniej niż minutę'},dlBrowserGo:{en:'Play now',pl:'Graj teraz'},
+ dlDesktopTitle:{en:'Desktop launcher',pl:'Launcher na komputer'},dlDesktopText:{en:'Download our launcher, install the full America\'s Army 2.8.5 on your PC and play straight from your computer: full native performance and offline LAN.',pl:'Pobierz nasz launcher, zainstaluj pełne America\'s Army 2.8.5 na komputerze i graj bezpośrednio z PC: pełna wydajność i LAN bez internetu.'},
+ dlDesktopF1:{en:'Windows 10 and 11, 64-bit',pl:'Windows 10 i 11, 64-bit'},dlDesktopF2:{en:'About 2.5 GB of disk space',pl:'Około 2,5 GB na dysku'},dlDesktopF3:{en:'Installs and updates the game for you',pl:'Instaluje i aktualizuje grę za Ciebie'},dlDesktopGo:{en:'Download for Windows',pl:'Pobierz na Windows'},
  adminLogin:{en:'Log in as administrator',pl:'Zaloguj jako administrator'},adminPassword:{en:'Admin password',pl:'Hasło administratora'},joinSpectator:{en:'Join as spectator',pl:'Dołącz jako widz'},
  enterAdminPassword:{en:'Enter the admin password.',pl:'Wpisz hasło administratora.'},passwordProtected:{en:'Password required',pl:'Wymagane hasło'},
  donate:{en:'Donate',pl:'Wesprzyj'},perMonth:{en:'per month',pl:'miesięcznie'},
@@ -254,7 +262,7 @@ $('#setupCancel').onclick=()=>{pendingInfo=null;closeAll();};
 const overlays=()=>$$('.overlay');
 // After sign-in the launcher is a menu like the original AA2 one: sections on the left (Servers, Settings, Ranking,
 // Support, Help, Discord), the open section on the right. Small windows (friends, profile settings) open over it.
-const HUB_SECTIONS=['profile','play','training','friends','chat','settings','ranking','supportModal','helpModal','discordModal'];let hubOn=false,hubSection=null;
+const HUB_SECTIONS=['profile','play','training','downloads','friends','chat','settings','ranking','supportModal','helpModal','discordModal'];let hubOn=false,hubSection=null;
 function setHub(on){hubOn=on;document.body.classList.toggle('hub',on);$('#hubNav').classList.toggle('hidden',!on);if(on)document.body.classList.add('dimmed');}
 function markHub(id){if(HUB_SECTIONS.includes(id))hubSection=id;$$('#hubNav [data-hub]').forEach(b=>{if(b.dataset.hub===hubSection)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});}
 const hideOverlays=()=>overlays().forEach(m=>m.classList.add('hidden'));
@@ -263,7 +271,7 @@ function open(id){if(me&&(HUB_SECTIONS.includes(id)||hubOn)){setHub(true);markHu
  if(hubOn&&!$('#pageView').classList.contains('hidden')){$('#pageView').classList.add('hidden');document.body.classList.remove('paging');}
  hideOverlays();$('#userMenu').classList.add('hidden');const m=$('#'+id+'Overlay');if(!m)return;
  if(id==='profileSettings')loadProfileSettings();if(id==='chat')startChat();else stopChat();if(id==='training')renderTraining();
- if(id==='settings')loadSettingsForm();if(id==='friends'){$('#friendError').classList.add('hidden');$('#friendForm').classList.remove('error');renderFriends();}if(id==='supportModal'||id==='discordModal')renderLinks();if(id==='auth')resetAuthError();
+ if(id==='settings')loadSettingsForm();if(id==='friends'){$('#friendError').classList.add('hidden');$('#friendForm').classList.remove('error');renderFriends();}if(id==='supportModal'||id==='discordModal'||id==='downloads')renderLinks();if(id==='auth')resetAuthError();
  m.classList.remove('hidden');document.body.classList.add('dimmed');(m.querySelector('input:not([type=checkbox]):not([type=file]),select,textarea')||m.querySelector('button'))?.focus();}
 // Closing a window inside the menu goes back to Servers; closing Servers (Back) leaves the menu for the start page.
 function closeAll(){const shown=overlays().find(o=>!o.classList.contains('hidden'));const id=shown?shown.id.replace(/Overlay$/,''):null;hideOverlays();
@@ -314,7 +322,8 @@ $('#avatarFile').onchange=async e=>{const file=e.target.files[0];e.target.value=
 const isPlaceholder=v=>/\[[A-Z_]+\]/.test(v);
 function renderLinks(){$('#supportGoal').textContent=PROJECT_LINKS.supportGoal;$('#vipPrice').textContent=PROJECT_LINKS.vipPrice;
  const vs=$('#vipStatus');vs.classList.toggle('hidden',!me?.vip);if(me?.vip)vs.textContent=t('vipActive',{d:dateStr(me.vipUntil)});$('#discordInvite').textContent=PROJECT_LINKS.discordInvite;
- for(const [id,url] of [['#supportLink',PROJECT_LINKS.supportUrl],['#discordLink',PROJECT_LINKS.discordInvite]]){const a=$(id),off=isPlaceholder(url);
+ $('#dlSoon').classList.toggle('hidden',!isPlaceholder(PROJECT_LINKS.desktopLauncher));$('#dlDesktopMeta').textContent=PROJECT_LINKS.desktopLauncherMeta||'';
+ for(const [id,url] of [['#supportLink',PROJECT_LINKS.supportUrl],['#discordLink',PROJECT_LINKS.discordInvite],['#dlDesktopLink',PROJECT_LINKS.desktopLauncher]]){const a=$(id),off=isPlaceholder(url);
   if(off){a.removeAttribute('href');a.setAttribute('aria-disabled','true');a.title=t('notSetUp');}else{a.href=/^https?:/.test(url)?url:'https://'+url;a.removeAttribute('aria-disabled');a.title='';}}}
 const vipBadge=(cls='')=>{const b=el('span','vip-badge'+(cls?' '+cls:''),'\u2605 VIP');b.title='VIP';return b;};
 // Report a player: opened over the Personnel Jacket (the page stays behind it); reasons and cheat types match reports.py.
@@ -548,6 +557,7 @@ async function iniOverrides(s){const out={},D=DEFAULTS;
 // Play flow
 $('#playOnline').onclick=()=>{if(!me){afterAuth='play';return open('auth');}refreshServers();open('play');};
 $('#playBack').onclick=closeAll;
+$('#dlPlayBrowser').onclick=()=>{refreshServers();open('play');};
 let worker=null,gameRunning=false,gameSize={width:1024,height:768},enterCount=0;
 $('#playGo').onclick=()=>{const srv=servers.find(x=>x.id===selectedServer);if(!srv||srv.demo||srv.players>=srv.maxPlayers)return;
  if($('#srvAdmin').checked&&!$('#srvAdminPass').value){$('#sdStatus').textContent=t('enterAdminPassword');$('#sdStatus').className='detail-status bad';$('#srvAdminPass').focus();return;}

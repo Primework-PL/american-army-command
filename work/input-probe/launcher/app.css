@@ -676,3 +676,18 @@ button.tr-card:focus-visible{outline:2px solid var(--aac-gold);outline-offset:2p
 .icon-label{display:inline-flex;align-items:center;gap:8px}.icon-label svg{width:16px;height:16px;flex:none;color:var(--aac-gold-text)}
 .admin-box{display:flex;flex-direction:column;gap:10px}
 .admin-fields{display:flex;flex-direction:column;gap:10px;padding:12px;border-radius:var(--aac-radius-control);background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08)}
+/* Downloads: browser or desktop launcher */
+.window.downloads{max-width:none;height:100%;padding:22px 24px;gap:18px;overflow:auto}
+.dl-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:18px}
+.dl-card{display:flex;flex-direction:column;border-radius:12px;overflow:hidden;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08)}
+.dl-pic{height:170px;background:linear-gradient(180deg,rgba(11,12,14,0) 40%,rgba(11,12,14,.85)),url(assets/img/winter-fortress.jpg) center/cover}
+.dl-pic.desktop{background:linear-gradient(180deg,rgba(11,12,14,0) 40%,rgba(11,12,14,.85)),url(assets/img/winter-fortress.jpg) 20% 60%/180%}
+.dl-body{display:flex;flex-direction:column;gap:10px;padding:18px 22px 22px;flex:1}
+.dl-body h3{margin:0;font-family:var(--aac-font-display);font-size:28px;text-transform:uppercase;letter-spacing:.02em}
+.dl-body p{margin:0;color:var(--aac-text-2);line-height:1.5}
+.dl-facts{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px;font-size:14px}
+.dl-facts li{display:flex;align-items:center;gap:8px}.dl-facts li::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--aac-online)}
+.dl-body .btn{margin-top:auto;align-self:flex-start;padding:0 26px}
+.dl-win{gap:10px}.dl-win svg{width:20px;height:20px}
+.dl-win[aria-disabled="true"]{opacity:.55;cursor:not-allowed}
+.tag-soon{background:rgba(217,164,65,.16);color:var(--aac-gold-text);font-size:11px;padding:2px 6px;border-radius:4px;margin-left:6px}
