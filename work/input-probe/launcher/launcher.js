@@ -430,7 +430,9 @@ $('#copyDiag').onclick=async()=>{const d=lastDiag||await diagnostics();try{await
 
 // Settings that act in the launcher itself: picture filters on the game window, FPS in the bar, server list refresh.
 function applyLiveSettings(){const s=localSettings();const g=1/Number(s.gamma||1);for(const id of ['gammaR','gammaG','gammaB'])$('#'+id).setAttribute('exponent',String(g));
- $('#game').style.setProperty('--game-filter',`brightness(${s.brightness}) contrast(${s.contrast})${s.gamma!=1?' url(#gammaFilter)':''}`);
+ // A CSS filter costs an extra compositing pass on every game frame: only set it when the player changed a value.
+ const neutral=Number(s.brightness??1)===1&&Number(s.contrast??1)===1&&Number(s.gamma??1)===1;
+ $('#game').style.setProperty('--game-filter',neutral?'none':`brightness(${s.brightness}) contrast(${s.contrast})${s.gamma!=1?' url(#gammaFilter)':''}`);
  clearInterval(serverTimer);serverTimer=0;if(s.serverRefresh!=='manual')serverTimer=setInterval(()=>{if(!gameRunning)refreshServers();},Number(s.serverRefresh||1)*60000);}
 let serverTimer=0;
 
