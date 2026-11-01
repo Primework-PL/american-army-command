@@ -17,7 +17,15 @@ export function createKeyState(source){
   if(type===1||type===3){const vk=vkOf(code&0xff);if(type===3&&vk===16)return code===54?0xa1:0xa0;if(type===3&&vk===17)return 0xa2;if(type===3&&vk===18)return 0xa4;return vk;}
   if(type===2){if(code>=65&&code<=90||code>=48&&code<=57||code===32||code===8||code===9||code===13||code===27)return code;return oem[code]?oem[code][1].charCodeAt(0):0;}
   return 0;}
- return {mapVirtualKey,dispose:unsubscribe,set(bytes){if(!(bytes instanceof Uint8Array)||bytes.length!==256)throw Error('Keyboard state requires 256 bytes');for(let vk=0;vk<256;vk++)overrides.set(vk,bytes[vk]&129);for(const [scan] of toggles){const vk=Object.keys(keys).find(v=>keys[v].length===1&&keys[v][0]===scan);toggles.set(scan,bytes[vk]&1)}generation=source.generation;},get(vk){
+ // GetKeyNameText (US English names): lParam bits 16-23 scan code, bit 24 extended key.
+ const names={8:'Backspace',9:'Tab',13:'Enter',16:'Shift',17:'Ctrl',18:'Alt',20:'Caps Lock',27:'Esc',32:'Space',33:'Page Up',34:'Page Down',35:'End',36:'Home',37:'Left',38:'Up',39:'Right',40:'Down',45:'Insert',46:'Delete',144:'Num Lock',145:'Scroll Lock'};
+ const numpad={71:'Num 7',72:'Num 8',73:'Num 9',74:'Num -',75:'Num 4',76:'Num 5',77:'Num 6',78:'Num +',79:'Num 1',80:'Num 2',81:'Num 3',82:'Num 0',83:'Num Del',55:'Num *'};
+ function keyName(lParam){const scan=(lParam>>>16)&0xff,extended=(lParam>>>24)&1;
+  if(!extended&&numpad[scan])return numpad[scan];if(extended&&scan===28)return 'Num Enter';if(extended&&scan===53)return 'Num /';
+  const vk=vkOf(scan)||vkOf(scan|0x80);if(!vk)return '';if(vk>=112&&vk<=123)return 'F'+(vk-111);
+  if(vk===17&&extended)return 'Right Ctrl';if(vk===18&&extended)return 'Right Alt';if(vk===16&&scan===54)return 'Right Shift';
+  if(names[vk])return names[vk];const c=mapVirtualKey(vk,2);return c?String.fromCharCode(c):'';}
+ return {keyName,mapVirtualKey,dispose:unsubscribe,set(bytes){if(!(bytes instanceof Uint8Array)||bytes.length!==256)throw Error('Keyboard state requires 256 bytes');for(let vk=0;vk<256;vk++)overrides.set(vk,bytes[vk]&129);for(const [scan] of toggles){const vk=Object.keys(keys).find(v=>keys[v].length===1&&keys[v][0]===scan);toggles.set(scan,bytes[vk]&1)}generation=source.generation;},get(vk){
   if(generation!==source.generation){for(const [vk,value] of overrides)overrides.set(vk,value&1);generation=source.generation;}
   if(!Number.isInteger(vk)||vk<0||vk>255)return 0;
   if(overrides.has(vk)){const value=overrides.get(vk);return (value&128?-32768:0)|(value&1)}

@@ -98,6 +98,7 @@ export async function testEngine(read, clock={unixMs:()=>Date.now(),monotonicMs:
   if(dll.toLowerCase()==='user32.dll'&&symbol==='SetKeyboardState'){const p=arg(0);if(!p||p+256>view.byteLength){lastError=87;e.ret_std(0,4);return;}keyState.set(new Uint8Array(view.buffer,p,256));e.ret_std(1,4);return;}
   if(dll.toLowerCase()==='user32.dll'&&symbol==='GetKeyState'){e.ret_std(keyState.get(arg(0)|0),4);return;}
   if(dll.toLowerCase()==='user32.dll'&&(symbol==='MapVirtualKeyW'||symbol==='MapVirtualKeyA')){e.ret_std(keyState.mapVirtualKey(arg(0),arg(1)),8);return;}
+  if(dll.toLowerCase()==='user32.dll'&&symbol==='GetKeyNameTextW'){const name=keyState.keyName(arg(0)),buffer=arg(1),size=arg(2)|0;if(size<=0||!buffer){e.ret_std(0,12);return;}const text=name.slice(0,size-1);writeWide(buffer,text);e.ret_std(text.length,12);return;}
   if(dll.toLowerCase()==='user32.dll'&&symbol==='SystemParametersInfoW'){
    if(![0x3a,0x3b].includes(arg(0))||arg(1)!==8)throw new Error('Unexpected SystemParametersInfo request');
    windowRequests.push({operation:symbol,action:arg(0),result:0,error:120});lastError=120;e.ret_std(0,16);return;
