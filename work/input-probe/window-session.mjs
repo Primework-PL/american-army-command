@@ -93,15 +93,15 @@ export function createWindowSession({view,objects,events,invokeProc,display={wid
    if(symbol==='GetWindowThreadProcessId'){const w=window(a(0));if(!w)return out(0,8,1400);if(a(1)){if(a(1)+4>view.byteLength)return out(0,8,87);put(a(1),processId);}return out(threadId,8);}
    if(symbol==='PostMessageW'||symbol==='PostMessageA'){if(a(0)===0xffff)throw Error('Broadcast window messages unsupported');if(a(0)&&!window(a(0)))return out(0,16,1400);if(queue.length>=10000)return out(0,16,1816);queue.push({handle:a(0),message:a(1),wparam:a(2),lparam:a(3),time:now()>>>0,x:position.x,y:position.y});return out(1,16);}
    if(symbol==='PeekMessageW'||symbol==='PeekMessageA'){
-    const p=a(0),filter=a(1),low=a(2),high=a(3),flags=a(4);if(!p||p+28>view.byteLength)return out(0,20,87);if(flags&~1)throw Error('Unsupported PeekMessage flags 0x'+flags.toString(16));
+    const p=a(0),filter=a(1),low=a(2),high=a(3),flags=a(4);peekStats.calls++;if(queue.length)peekStats.withQueue.push({filter,low,high,flags,first:queue[0].message});if(peekStats.withQueue.length>20)peekStats.withQueue.shift();if(!p||p+28>view.byteLength)return out(0,20,87);if(flags&~1)throw Error('Unsupported PeekMessage flags 0x'+flags.toString(16));
     const index=queue.findIndex(m=>(!filter||m.handle===filter)&&(!(low||high)||(m.message>=low&&m.message<=high)));if(index<0)return out(0,20);
-    const m=flags&1?queue.splice(index,1)[0]:queue[index];[m.handle,m.message,m.wparam,m.lparam,m.time,m.x,m.y].forEach((v,i)=>put(p+i*4,v));return out(1,20);
+    const m=flags&1?queue.splice(index,1)[0]:queue[index];[m.handle,m.message,m.wparam,m.lparam,m.time,m.x,m.y].forEach((v,i)=>put(p+i*4,v));if(m.message>=0x100&&m.message<=0x10f)events.push({operation:'peek-key',message:m.message,handle:m.handle,removed:!!(flags&1)});return out(1,20);
    }
    if(symbol==='TranslateMessage'){const p=a(0);if(!p||p+28>view.byteLength)return out(0,4,87);const message=get(p+4),vk=get(p+8),lparam=get(p+12);
     // WM_KEYDOWN of a printable key posts WM_CHAR (US layout, no shift state tracking); other keys translate to nothing.
     if(message===0x100||message===0x104){const ch=vk>=0x30&&vk<=0x39?vk:vk>=0x41&&vk<=0x5a?vk+32:vk===0x20?0x20:vk===0x0d?0x0d:vk===0x1b?0x1b:vk===0x08?0x08:vk===0x09?0x09:0;if(!ch)return out(0,4);queue.push({handle:get(p),message:message===0x104?0x106:0x102,wparam:ch,lparam,time:get(p+16),x:position.x,y:position.y});return out(1,4);}
     return out(0,4);}
-   if(symbol==='DispatchMessageW'||symbol==='DispatchMessageA'){const p=a(0);if(!p||p+28>view.byteLength)return out(0,4,87);const h=get(p);if(!window(h))return out(0,4,1400);return out(send(h,get(p+4),get(p+8),get(p+12)),4);}
+   if(symbol==='DispatchMessageW'||symbol==='DispatchMessageA'){const p=a(0);if(!p||p+28>view.byteLength)return out(0,4,87);const h=get(p);if(get(p+4)>=0x100&&get(p+4)<=0x10f)events.push({operation:'dispatch-key',message:get(p+4),handle:h,known:!!window(h)});if(!window(h))return out(0,4,1400);return out(send(h,get(p+4),get(p+8),get(p+12)),4);}
    if(symbol==='GetMessageTime')return out(now()>>>0,0);
    if(symbol==='DestroyWindow'){const h=a(0),w=window(h);if(!w)return out(0,4,1400);if(w.visible)show(h,w,false);if(active===h)activate(0);if(w.focused)focus(0);if(capture===h)capture=0;send(h,2,0,0);send(h,0x82,0,0);objects.delete(h);onWindow(h,'destroyed');for(let i=queue.length-1;i>=0;i--)if(queue[i].handle===h)queue.splice(i,1);events.push({operation:symbol,handle:h});return out(1,4);}
    if(symbol==='MessageBoxW'||symbol==='MessageBoxA')throw Error('Guest requested a message box; original error path reached');
@@ -116,9 +116,10 @@ export function createWindowSession({view,objects,events,invokeProc,display={wid
   return undefined;
  }
   // Message pump as in the original WinMain loop: PeekMessage(PM_REMOVE) / TranslateMessage / DispatchMessage until the queue is empty.
+ const peekStats={calls:0,withQueue:[]};
  function pump(limit=256){let n=0;while(queue.length&&n<limit){const m=queue.shift();n++;
   if((m.message===0x100||m.message===0x104)){const vk=m.wparam;const ch=vk>=0x30&&vk<=0x39?vk:vk>=0x41&&vk<=0x5a?vk+32:vk===0x20?0x20:vk===0x0d?0x0d:vk===0x1b?0x1b:vk===0x08?0x08:vk===0x09?0x09:0;if(ch)queue.unshift({...m,message:m.message===0x104?0x106:0x102,wparam:ch});}
   if(m.handle&&window(m.handle))send(m.handle,m.message,m.wparam,m.lparam);}
   return n;}
- return {call,defaultMessage,queue,pump,created:h=>onWindow(h,'created'),restyle:(h,style,exStyle)=>{const w=window(h);if(!w)throw Error('Restyle requires a window');restyle(h,w,style,exStyle);},show:(h,visible)=>{const w=window(h);if(!w)throw Error('Show requires a window');show(h,w,visible);},state:()=>({active,capture,cursorShown,cursor,clip,position})};
+ return {call,defaultMessage,queue,pump,peekStats,created:h=>onWindow(h,'created'),restyle:(h,style,exStyle)=>{const w=window(h);if(!w)throw Error('Restyle requires a window');restyle(h,w,style,exStyle);},show:(h,visible)=>{const w=window(h);if(!w)throw Error('Show requires a window');show(h,w,visible);},state:()=>({active,capture,cursorShown,cursor,clip,position})};
 }

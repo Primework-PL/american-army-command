@@ -15,6 +15,7 @@ def discover(self,*args,**kwargs):
    if k and i.address in leaders:blocks[start]=ins[:k];break
  return blocks,calls
 lift.Lifter.discover=discover
+sys.path.insert(0,str(parent));from lift_extensions import install,install_lock_prefix;install(lift);install_lock_prefix(lift)
 for spec in json.loads((parent/'game-modules.json').read_text()):
  name,start,end=spec['name'],spec['initializersStart'],spec['initializersEnd']
  out=parent/name.lower();out.mkdir(exist_ok=True);src=Path('/Users/pracaai/Desktop/AA285/AA285_non_installer/System')/(name+'.dll');p=pefile.PE(str(src),max_symbol_exports=65536);preferred=p.OPTIONAL_HEADER.ImageBase;base=spec['base'];delta=base-preferred
@@ -36,7 +37,12 @@ for spec in json.loads((parent/'game-modules.json').read_text()):
   exports['#'+str(x.ordinal)]=base+x.address
   if x.name:exports[x.name.decode()]=base+x.address
  (out/'exports.json').write_text(json.dumps(exports,indent=2))
- l=lift.Lifter(str(relocated));iat={int(x,16) for x in imports};trampolines=[base+n for sec in p.sections if sec.Characteristics&0x20000000 for n in range(sec.VirtualAddress,sec.VirtualAddress+sec.Misc_VirtualSize-6) if data[n:n+2]==b'\xff\x25' and struct.unpack_from('<I',data,n+2)[0] in iat];pending=[entry]+initializers+trampolines+[address for symbol,address in exports.items() if (spec.get('includeExports',False) or (spec.get('includeConstructors',False) and symbol.startswith('??0'))) and l.in_text(address)]+json.loads((out/'seeds.json').read_text() if (out/'seeds.json').exists() else '[]');bodies={}
+ l=lift.Lifter(str(relocated))
+ if spec.get('codeSpan'):
+  # Code split over many executable sections (binkw32: one per pixel format): treat the contiguous span of all of them as text.
+  spans=[(base+s.VirtualAddress,base+s.VirtualAddress+s.Misc_VirtualSize) for s in p.sections if s.Characteristics&0x20000000]
+  lo,hi=min(a for a,b in spans),max(b for a,b in spans);l.TVA,l.TSZ,l.TDATA=lo,hi-lo,bytes(data[lo-base:hi-base])
+ iat={int(x,16) for x in imports};trampolines=[base+n for sec in p.sections if sec.Characteristics&0x20000000 for n in range(sec.VirtualAddress,sec.VirtualAddress+sec.Misc_VirtualSize-6) if data[n:n+2]==b'\xff\x25' and struct.unpack_from('<I',data,n+2)[0] in iat];pending=[entry]+initializers+trampolines+[address for symbol,address in exports.items() if (spec.get('includeExports',False) or (spec.get('includeConstructors',False) and symbol.startswith('??0'))) and l.in_text(address)]+json.loads((out/'seeds.json').read_text() if (out/'seeds.json').exists() else '[]');bodies={}
  while pending:
   a=pending.pop(0)
   if a in bodies:continue
@@ -51,6 +57,7 @@ void dispatch_indirect(CPU*,uint32_t);
 void dispatch_tail(CPU*);
 void record_entry(uint32_t);
 uint64_t rdtsc_shim(void);
+void cpuid_shim(CPU*);
 #undef DISPATCH_CALL
 #undef DISPATCH_TAIL
 #define DISPATCH_CALL(c,t) dispatch_indirect(c,t)

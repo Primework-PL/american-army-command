@@ -180,5 +180,15 @@
   "base": 316669952,
   "initializersStart": 16384,
   "initializersEnd": 16404
+ },
+ {
+  "name": "binkw32",
+  "base": 317718528,
+  "initializersStart": 323584,
+  "initializersEnd": 323608,
+  "initializerStyle": "entry-trace",
+  "includeExports": true,
+  "codeSpan": true,
+  "maxFunctions": 4000
  }
 ]

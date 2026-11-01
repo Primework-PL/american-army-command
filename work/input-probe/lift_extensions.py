@@ -18,3 +18,19 @@ def install(lift):
         return [self.wr(operands[0], value)]
     lift.Lifter.insn = insn
     lift.Lifter._aa_movmskps = True
+
+
+def install_lock_prefix(lift):
+    """Guest code runs on one host thread, so a LOCK prefix changes nothing: lift 'lock add' as 'add'."""
+    if getattr(lift.Lifter, '_aa_lock_prefix', False):
+        return
+    original = lift.Lifter.insn
+    class Unlocked:
+        def __init__(self, inner): self._inner = inner; self.mnemonic = inner.mnemonic[5:]
+        def __getattr__(self, name): return getattr(self._inner, name)
+    def insn(self, instruction, targets):
+        if instruction.mnemonic.startswith('lock '):
+            return [f"/* lock prefix: single guest thread */"] + original(self, Unlocked(instruction), targets)
+        return original(self, instruction, targets)
+    lift.Lifter.insn = insn
+    lift.Lifter._aa_lock_prefix = True

@@ -7,7 +7,7 @@ ex={**json.loads((root/'core-exports.json').read_text()),**json.loads((root/'eng
 for _ in range(10):
  r=subprocess.run(['node',str(root/'test.mjs')],capture_output=True,text=True)
  (root/'latest-error.txt').write_text(r.stderr)
- missing_file=re.search(r'Error: (?:Engine init|Engine tick|Engine creation|Window bootstrap) boundary: File content not loaded: ([A-Za-z0-9_./ -]+?) (?:baseReturns|selectedClass)=',r.stderr)
+ missing_file=re.search(r'Error: (?:Engine init|Engine tick|Engine creation|Window bootstrap) boundary: File content not loaded: ([A-Za-z0-9_./ -]+?) (?:baseReturns|selectedClass|ticksCompleted)=',r.stderr)
  if missing_file:
   name=missing_file[1]
   print('Stage original requested asset:',name,flush=True)
