@@ -125,9 +125,19 @@ body.dimmed #bg::after{background:radial-gradient(ellipse 85% 78% at 56% 44%,rgb
 .browser-head h2{font-size:36px}
 .browser-head p{margin:0;font-size:14px;color:var(--aac-muted)}
 .browser .label{font-size:12px;letter-spacing:.14em}
-.figures{display:flex;align-items:center;gap:22px}
-.figure{display:flex;flex-direction:column;gap:4px;padding:0 4px}
-.figure .mono{font-weight:600;font-size:22px;line-height:1}
+.figures{display:flex;align-items:center;gap:10px}
+.figure{display:flex;align-items:center;gap:8px;height:40px;padding:0 14px;border-radius:var(--aac-radius-control);background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);white-space:nowrap}
+.figure .mono{font-weight:600;font-size:20px;line-height:1;min-width:1ch;text-align:right}
+.figure .label{font-size:12px;line-height:1}
+.figure .dot{width:8px;height:8px;border-radius:50%;background:var(--aac-muted);flex:none}
+.figure.up .mono{color:var(--aac-online)}.figure.up .dot{background:var(--aac-online);box-shadow:0 0 8px var(--aac-online)}
+.figure.down .mono{color:var(--aac-error-text)}.figure.down .dot{background:var(--aac-error-text)}
+.icon-refresh{width:40px;height:40px;flex:none;display:inline-grid;place-items:center;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.04);color:var(--aac-gold-text);cursor:pointer;transition:background .15s,border-color .15s}
+.icon-refresh:hover{background:rgba(255,255,255,.1);border-color:var(--aac-gold-text)}
+.icon-refresh:focus-visible{outline:2px solid var(--aac-gold-text);outline-offset:2px}
+.icon-refresh.spin svg{animation:aacSpin .8s linear infinite}
+@keyframes aacSpin{to{transform:rotate(360deg)}}
+.hub-online.up .num{color:var(--aac-online)}.hub-online:not(.up) .num{color:inherit}
 .btn-outline{height:var(--aac-h-small);padding:0 16px;background:transparent;color:var(--aac-text-2);font-size:15px;letter-spacing:.12em;box-shadow:inset 0 0 0 1px var(--aac-edge)}
 .btn-outline:hover{color:var(--aac-text);box-shadow:inset 0 0 0 1px #3a3f45}
 .filters{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
@@ -504,7 +514,7 @@ body.hub .server-detail{flex-basis:340px}
 body.hub #sbSearch{width:200px}body.hub #sbMap{width:170px}
 @media (max-width:1500px){body.hub .browser-head p{display:none}body.hub .figures{gap:16px}}
 .server-detail .detail-actions{position:sticky;bottom:-16px;margin-bottom:-16px;padding:12px 0 16px;background:linear-gradient(180deg,rgba(13,14,16,0) 0%,rgba(13,14,16,.92) 35%)}
-@media (max-width:1360px){body.hub .seg button{padding:0 10px}body.hub .filters{gap:8px}body.hub .browser .figure .label{font-size:11px}}
+@media (max-width:1360px){body.hub .seg button{padding:0 10px}body.hub .filters{gap:8px}body.hub .browser .figure .label{font-size:11px}body.hub .figure{padding:0 10px}}
 
 /* Training (Assist 2.5 / AA2 style): sub-sections on the left, missions with status and Play */
 .window.training{max-width:none;height:100%;padding:22px 24px;gap:16px;overflow:hidden}

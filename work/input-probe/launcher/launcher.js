@@ -107,7 +107,7 @@ const SAMPLES=await (await fetch(new URL('design-samples.json',import.meta.url))
 const t=(k,vars)=>{const e=EXTRA[k]||STRINGS[k];let v=e?(e[lang]??e.en):k;if(vars)for(const [a,b] of Object.entries(vars))v=v.replace('{'+a+'}',b);return v;};
 function applyLanguage(){document.documentElement.lang=lang;$$('#language [data-lang]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lang===lang)));
  $$('[data-i18n]').forEach(el=>el.textContent=t(el.dataset.i18n));$$('[data-i18n-html]').forEach(el=>el.innerHTML=t(el.dataset.i18nHtml));
- $$('[data-i18n-placeholder]').forEach(el=>{el.placeholder=t(el.dataset.i18nPlaceholder);el.setAttribute('aria-label',el.placeholder);});$$('[data-i18n-aria]').forEach(el=>el.setAttribute('aria-label',t(el.dataset.i18nAria)));setAuthMode(authMode);renderMe();renderServers();if(!$('#pageView').classList.contains('hidden'))renderRoute();}
+ $$('[data-i18n-placeholder]').forEach(el=>{el.placeholder=t(el.dataset.i18nPlaceholder);el.setAttribute('aria-label',el.placeholder);});$$('[data-i18n-aria]').forEach(el=>{el.setAttribute('aria-label',t(el.dataset.i18nAria));if(el.hasAttribute('title'))el.title=t(el.dataset.i18nAria);});setAuthMode(authMode);renderMe();renderServers();if(!$('#pageView').classList.contains('hidden'))renderRoute();}
 
 async function api(path,body){const r=await fetch('/api/'+path,body===undefined?{credentials:'same-origin'}:{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
  const data=await r.json().catch(()=>({error:'HTTP '+r.status}));if(!r.ok)throw Object.assign(new Error(data.error||'HTTP '+r.status),{status:r.status});return data;}
@@ -140,7 +140,11 @@ async function refreshServers(){const t0=performance.now();let real=[];
  renderServers();refreshFriendsInGame();}
 async function refreshFriendsInGame(){if(!me?.friends?.length){friendsInGame=0;return renderHeader();}
  const ps=await Promise.all(me.friends.map(n=>api('profile/'+encodeURIComponent(n)).catch(()=>null)));friendsInGame=ps.filter(p=>p?.inGame).length;renderHeader();}
-function renderHeader(){$('#sbOnline').textContent=online;$('#sbServers').textContent=servers.length;$('#sbFriends').textContent=friendsInGame;}
+function renderHeader(){$('#sbOnline').textContent=online;$('#sbServers').textContent=servers.length;$('#sbFriends').textContent=friendsInGame;
+ // Players online: green when anyone is on, neutral otherwise. Servers and friends: green when there are some, red when none.
+ const mark=(id,n,redWhenZero)=>{const el=$(id);el.classList.toggle('up',n>0);el.classList.toggle('down',redWhenZero&&!(n>0));};
+ mark('#figOnline',online,false);mark('#figServers',servers.length,true);mark('#figFriends',friendsInGame,true);
+ document.querySelector('.hub-online')?.classList.toggle('up',online>0);}
 function visibleServers(){const q=sbFilter.q.trim().toLowerCase();return servers.filter(s=>
  (sbFilter.type==='all'||(sbFilter.type==='official')===!!s.official)&&(!q||s.name.toLowerCase().includes(q)||s.map.toLowerCase().includes(q))&&
  (!sbFilter.map||s.map===sbFilter.map)&&!(sbFilter.hideEmpty&&s.players===0)&&!(sbFilter.hideFull&&s.players>=s.maxPlayers));}
@@ -190,7 +194,7 @@ $('#sbSearch').oninput=e=>{sbFilter.q=e.target.value;renderServers();};
 $('#sbMap').onchange=e=>{sbFilter.map=e.target.value;renderServers();};
 $('#hideEmpty').onchange=e=>{sbFilter.hideEmpty=e.target.checked;renderServers();};
 $('#hideFull').onchange=e=>{sbFilter.hideFull=e.target.checked;renderServers();};
-$('#sbRefresh').onclick=()=>refreshServers();
+$('#sbRefresh').onclick=async()=>{const b=$('#sbRefresh');if(b.classList.contains('spin'))return;b.classList.add('spin');const t=Date.now();try{await refreshServers();}finally{setTimeout(()=>b.classList.remove('spin'),Math.max(0,600-(Date.now()-t)));}};
 $('#serverList').addEventListener('keydown',e=>{if(!['ArrowDown','ArrowUp'].includes(e.key))return;e.preventDefault();const rows=$$('#serverList .srow');const i=rows.findIndex(r=>r===document.activeElement);
  const n=rows[Math.max(0,Math.min(rows.length-1,i+(e.key==='ArrowDown'?1:-1)))];if(n){n.click();$$('#serverList .srow')[rows.indexOf(n)]?.focus();}});
 
@@ -932,7 +936,7 @@ async function renderClan(tag){const req=++clanReq;showPage('clan');const box=$(
  box.replaceChildren(i18nEl('p','eyebrow','rankingClans'),head,tot,pan);}
 
 // Presence: real online count from heartbeats.
-let where='launcher';function presence(w){if(w)where=w;if(me)api('presence',{where}).then(d=>{$('#onlineCount').textContent=d.online;$('#hubOnline').textContent=d.online;}).catch(()=>{});}
+let where='launcher';function presence(w){if(w)where=w;if(me)api('presence',{where}).then(d=>{$('#onlineCount').textContent=d.online;$('#hubOnline').textContent=d.online;online=d.online;renderHeader();}).catch(()=>{});}
 setInterval(()=>presence(),30000);
 
 buildSettings();applyLanguage();await refreshMe();applyLiveSettings();route();await refreshServers();presence();checkOAuthReturn();

@@ -160,12 +160,12 @@
 <div class="overlay overlay-wide hidden" id="playOverlay">
   <section id="play" class="window browser" role="dialog" aria-modal="true" aria-labelledby="playTitle">
     <div class="browser-head">
-      <div class="title"><h2 id="playTitle" data-i18n="servers">Servers</h2><p data-i18n="pick_a_server_from_the_list_and_click_join_game">Pick a server from the list and click Join game.</p></div>
+      <div class="title"><h2 id="playTitle" data-i18n="servers">Servers</h2></div>
       <div class="figures">
-        <div class="figure"><span class="label" data-i18n="players_online_2">Players online</span><span class="mono" id="sbOnline">0</span></div>
-        <div class="figure"><span class="label" data-i18n="servers">Servers</span><span class="mono" id="sbServers">0</span></div>
-        <div class="figure"><span class="label" data-i18n="friends_in_game">Friends in game</span><span class="mono" id="sbFriends">0</span></div>
-        <button type="button" class="btn btn-outline" id="sbRefresh" data-i18n="refresh_list">Refresh list</button>
+        <div class="figure" id="figOnline"><i class="dot" aria-hidden="true"></i><span class="mono" id="sbOnline">0</span><span class="label" data-i18n="players_online_2">Players online</span></div>
+        <div class="figure" id="figServers"><i class="dot" aria-hidden="true"></i><span class="mono" id="sbServers">0</span><span class="label" data-i18n="servers">Servers</span></div>
+        <div class="figure" id="figFriends"><i class="dot" aria-hidden="true"></i><span class="mono" id="sbFriends">0</span><span class="label" data-i18n="friends_in_game">Friends in game</span></div>
+        <button type="button" class="icon-refresh" id="sbRefresh" data-i18n-aria="refresh_list" aria-label="Refresh list" title="Refresh list"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       </div>
     </div>
     <div class="filters">
