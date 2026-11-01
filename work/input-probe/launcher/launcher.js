@@ -496,7 +496,10 @@ $('#playGo').onclick=async()=>{const srv=servers.find(x=>x.id===selectedServer);
    stopDownloadTimer();$('#progressText').textContent=t('stopped');$('#progressDetail').textContent=msg.slice(0,300);$('#progressDetail').classList.remove('hidden');}
  };
  // Development only: launcher.html?map=Urban_Assault?listen starts straight on a map instead of the original menu.
- const devMap=new URLSearchParams(location.search).get('map')||'';
+ // Join game starts straight on the server's map (owner's decision: no splash or menu on the way in). Until the
+ // dedicated server runs, the test server's map starts here as a local 2.8.5 Team Objective game; later this becomes
+ // the server's address. Development: launcher.html?map=... overrides it.
+ const devMap=new URLSearchParams(location.search).get('map')||(srv.mapPackage?srv.mapPackage+(srv.gameClass?'?game='+srv.gameClass:'')+'?listen':'');
  worker.postMessage({canvas:offscreen,live:true,map:devMap,ini,fpsLimit:s.fpsLimit==='auto'?0:Number(s.fpsLimit)},[offscreen]);
  presence('game');};
 
@@ -539,17 +542,19 @@ function setGameStatus(fps){const st=$('#gameStatus');st.classList.remove('stopp
  if(fps&&localSettings().fpsBar!==false){st.append(' · ');const f=document.createElement('span');f.className='fps';f.textContent=fps+' fps';st.appendChild(f);}}
 function showGame(){if(gameRunning)return;gameRunning=true;closeAll();stopDownloadTimer();$('#download').classList.add('hidden');document.body.classList.add('playing');$('#home').classList.add('hidden');$('#game').classList.remove('hidden');$('#screen').focus();
  const srv=servers.find(x=>x.id===selectedServer);$('#gameServer').textContent=srv?srv.name+' · '+srv.map:'';setGameStatus(0);
- $('#gameHint').textContent=t('enterHint');}
+ $('#gameHint').innerHTML=t('mouseHint');enterCount=2;}
 // Opening intro and menu music (owner's decision). The engine's own Bink intro (Movies/m_bink_aasf_intro.bik) does not
 // render yet, so the launcher plays the opening (owner's recording, 0:01-0:20) over the loading game, skips the engine's
 // intro with one Enter, then plays the original menu theme (Music/USArmyMainThemeBoostEQ256.ogg, falling back to the
 // owner's mp3) from the splash through the menus until a map is entered. Media files stay out of git (local-media).
+// The intro is switched off (owner's decision, 2026-11-01); files and code stay ready in case it is wanted again.
+const INTRO_ENABLED=false;
 const INTRO={src:'launcher/local-media/intro.mp4',start:1,end:20};
 const MENU_MUSIC=['raw-files/Music/USArmyMainThemeBoostEQ256.ogg','launcher/local-media/theme.mp3'];
 let introState='none',menuMusic=null,engineIntroSkip='none';
 const devMapMode=()=>!!new URLSearchParams(location.search).get('map');
 const musicVolume=s=>Math.max(0,Math.min(1,Number(s.masterVolume??1)*Number(s.musicVolume??1)));
-function startIntro(s){if(devMapMode())return;const o=$('#introOverlay'),v=$('#introVideo');introState='playing';o.classList.remove('hidden');
+function startIntro(s){if(!INTRO_ENABLED){startMenuMusic(s);return;}if(devMapMode())return;const o=$('#introOverlay'),v=$('#introVideo');introState='playing';o.classList.remove('hidden');
  v.muted=false;v.volume=musicVolume(s);v.src=INTRO.src+'#t='+INTRO.start+','+INTRO.end;
  const done=()=>endIntro(s);v.ontimeupdate=()=>{if(v.currentTime>=INTRO.end-0.05)done();};v.onended=done;v.onerror=done;v.onpause=()=>{if(v.currentTime>=INTRO.end-0.3)done();};
  o.onclick=done;v.play().catch(()=>{v.muted=true;v.play().catch(done);});}
@@ -560,7 +565,7 @@ document.addEventListener('keydown',e=>{if(introState==='playing'&&['Enter','Esc
 function skipEngineIntro(){if(engineIntroSkip!=='none'||enterCount>0)return;engineIntroSkip='pending';trySkipEngineIntro();}
 function trySkipEngineIntro(){if(engineIntroSkip!=='pending'||!worker||!gameRunning)return;engineIntroSkip='done';
  setTimeout(()=>{if(enterCount>0)return;send({kind:'key',code:'Enter',down:true,repeat:false});setTimeout(()=>send({kind:'key',code:'Enter',down:false}),120);enterCount=1;$('#gameHint').textContent=t('enterHint2');},4000);}
-function startMenuMusic(s){if(menuMusic||devMapMode())return;const a=new Audio();a.loop=true;a.volume=musicVolume(s);let i=0;
+function startMenuMusic(s){if(menuMusic)return;const a=new Audio();a.loop=true;a.volume=musicVolume(s);let i=0;
  const next=()=>{if(i>=MENU_MUSIC.length)return;a.src=MENU_MUSIC[i++];a.play().catch(()=>{});};a.onerror=next;next();menuMusic=a;
  menuMusic.muteInBackground=s.muteInBackground!==false;}
 function stopMenuMusic(){if(!menuMusic)return;const a=menuMusic;menuMusic=null;let v=a.volume;const timer=setInterval(()=>{v=Math.max(0,v-0.06);a.volume=v;if(v<=0){clearInterval(timer);a.pause();a.removeAttribute('src');}},80);}
