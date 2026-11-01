@@ -618,6 +618,12 @@ export async function testEngine(read, clock={unixMs:()=>Date.now(),monotonicMs:
  const configurationOpenHandlesAfterInit=fileHandles.size;
  // Client flags mirror the normal non-editor launcher branch after appInit.
  put(exports['?GIsClient@@3HA'],1);put(exports['?GIsEditor@@3HA'],0);put(exports['?GIsScriptable@@3HA'],1);put(exports['?GLazyLoad@@3HA'],0);
+ // LAN mode, as Server.exe sets it for its "LAN" token after appInit (G_AGPResetFlagsMask=0x88, G_AGPFlags|=0x80,
+ // G_AGPFlags4|=0x80): without it a listen server is "global" and requires americasarmy.com authorization, which no
+ // longer exists. Used when the session starts straight into a listen game or joins a server address (options.lan).
+ const lanMode=options.lan??(/\?listen\b/i.test(startupMap||'')||/^\d{1,3}(\.\d{1,3}){3}/.test(startupMap||''));
+ if(lanMode){const reset=exports['?G_AGPResetFlagsMask@@3KA'],flags=exports['?G_AGPFlags@@3KA'],flags4=exports['?G_AGPFlags4@@3KA'];if(!reset||!flags||!flags4)throw new Error('AGP LAN flag exports missing');
+  put(reset,0x88);put(flags,get(flags)|0x80);put(flags4,get(flags4)|0x80);logs.push('[launcher] LAN mode flags set (Server.exe LAN token equivalent)');}
  if(!get(0x1218df8))ccall(0x104b850);else if(!logs.includes('Name subsystem initialized'))throw new Error('Partial name init at '+appInitStop);
  if(get(0x1218df8)!==1)throw new Error('Names not initialized');
  const nameObj=0x2202000,nameText=0x2202100;

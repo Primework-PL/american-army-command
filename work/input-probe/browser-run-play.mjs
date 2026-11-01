@@ -34,6 +34,19 @@ if(live){
  for(const s of [10,30,60]){await sleep(s===10?10000:(s===30?20000:30000));await shot('play-'+s+'s');step('wait '+s+'s',{fps:await fps(),status:(await status()).slice(0,200)});}
  for(const q of ['GETALL GameInfo Class','GETALL LevelInfo Title','GETALL PlayerController bFrozen','GETALL PlayerController Pawn','GETALL Pawn Location','GETALL GameReplicationInfo bMatchHasBegun'])step(q,{lines:lines(await exec(q))});
  await ev(`document.querySelector('#screen').focus()`);
+ // Optional scripted steps (AAC_ACTIONS, ';'-separated): exec:<console command> | key:<KeyboardEvent.code> |
+ // click:<x>,<y> (game coordinates of the 1024x768 screen) | wait:<seconds> | shot:<name> | q:<console query>
+ const toPage=async(x,y)=>ev(`(()=>{const r=document.querySelector('#screen').getBoundingClientRect();return [r.left+${x}*r.width/1024,r.top+${y}*r.height/768];})()`);
+ const VK={Enter:13,Escape:27,Space:32,F1:112,F2:113,F3:114,F4:115,KeyW:87,KeyA:65,KeyS:83,KeyD:68,KeyR:82,KeyG:71,Digit1:49,Digit2:50,Digit3:51,Digit4:52,Tab:9};
+ for(const action of (process.env.AAC_ACTIONS||'').split(';').map(x=>x.trim()).filter(Boolean)){
+  const [kind,...rest]=action.split(':');const arg=rest.join(':');
+  if(kind==='exec'||kind==='q')step(action,{lines:(await exec(arg))?.lines?.slice(0,8)});
+  else if(kind==='key'){await ev(`document.querySelector('#screen').focus()`);await tap(arg,arg.replace(/^Key|^Digit/,'').toLowerCase(),VK[arg]||0,150);step(action,{});}
+  else if(kind==='click'){const [x,y]=arg.split(',').map(Number);const [px,py]=await toPage(x,y);await send('Input.dispatchMouseEvent',{type:'mouseMoved',x:px,y:py},sessionId);await sleep(200);
+   await send('Input.dispatchMouseEvent',{type:'mousePressed',x:px,y:py,button:'left',clickCount:1},sessionId);await sleep(150);await send('Input.dispatchMouseEvent',{type:'mouseReleased',x:px,y:py,button:'left',clickCount:1},sessionId);step(action,{});}
+  else if(kind==='wait')await sleep(Number(arg)*1000);
+  else if(kind==='shot'){await shot(arg);step(action,{});}
+ }
  // Hold W for 3 s, then compare the pawn location.
  const before=lines(await exec('GETALL Pawn Location'));await key('keyDown','KeyW','w',87);await sleep(3000);await key('keyUp','KeyW','w',87);await sleep(500);
  const after=lines(await exec('GETALL Pawn Location'));step('move forward',{before,after});await shot('play-moved');
