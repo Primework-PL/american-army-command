@@ -8,7 +8,16 @@ export function createKeyState(source){
  const overrides=new Map();let generation=source.generation;
  const unsubscribe=source.subscribe(e=>{for(const [vk,scans] of Object.entries(keys))if(e.kind==='keyboard'&&scans.includes(e.offset))overrides.delete(Number(vk));if(e.kind==='mouse')for(const [vk,button] of Object.entries(mouse))if(e.offset===12+button)overrides.delete(Number(vk));if(e.kind==='keyboard'&&e.data&&toggles.has(e.offset))toggles.set(e.offset,toggles.get(e.offset)^1)});
  const mouse={1:0,2:1,4:2,5:3,6:4};
- return {dispose:unsubscribe,set(bytes){if(!(bytes instanceof Uint8Array)||bytes.length!==256)throw Error('Keyboard state requires 256 bytes');for(let vk=0;vk<256;vk++)overrides.set(vk,bytes[vk]&129);for(const [scan] of toggles){const vk=Object.keys(keys).find(v=>keys[v].length===1&&keys[v][0]===scan);toggles.set(scan,bytes[vk]&1)}generation=source.generation;},get(vk){
+ // MapVirtualKey (US layout): 0 VK->scan, 1 scan->VK, 2 VK->unshifted character, 3 scan->VK (left/right as in _EX).
+ const oem={0xba:[39,';'],0xbb:[13,'='],0xbc:[51,','],0xbd:[12,'-'],0xbe:[52,'.'],0xbf:[53,'/'],0xc0:[41,'`'],0xdb:[26,'['],0xdc:[43,'\\'],0xdd:[27,']'],0xde:[40,"'"]};
+ const scanOf=vk=>keys[vk]?.[0]??oem[vk]?.[0]??0;
+ const vkOf=scan=>{for(const [vk,scans] of Object.entries(keys))if(scans.includes(scan))return Number(vk);for(const [vk,[sc]] of Object.entries(oem))if(sc===scan)return Number(vk);return 0;};
+ function mapVirtualKey(code,type){code>>>=0;
+  if(type===0)return scanOf(code)&0xff;
+  if(type===1||type===3){const vk=vkOf(code&0xff);if(type===3&&vk===16)return code===54?0xa1:0xa0;if(type===3&&vk===17)return 0xa2;if(type===3&&vk===18)return 0xa4;return vk;}
+  if(type===2){if(code>=65&&code<=90||code>=48&&code<=57||code===32||code===8||code===9||code===13||code===27)return code;return oem[code]?oem[code][1].charCodeAt(0):0;}
+  return 0;}
+ return {mapVirtualKey,dispose:unsubscribe,set(bytes){if(!(bytes instanceof Uint8Array)||bytes.length!==256)throw Error('Keyboard state requires 256 bytes');for(let vk=0;vk<256;vk++)overrides.set(vk,bytes[vk]&129);for(const [scan] of toggles){const vk=Object.keys(keys).find(v=>keys[v].length===1&&keys[v][0]===scan);toggles.set(scan,bytes[vk]&1)}generation=source.generation;},get(vk){
   if(generation!==source.generation){for(const [vk,value] of overrides)overrides.set(vk,value&1);generation=source.generation;}
   if(!Number.isInteger(vk)||vk<0||vk>255)return 0;
   if(overrides.has(vk)){const value=overrides.get(vk);return (value&128?-32768:0)|(value&1)}
