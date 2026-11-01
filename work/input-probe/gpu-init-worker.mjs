@@ -10,7 +10,7 @@ async function report(result){
  }catch(error){self.postMessage({status:'REPORT_ERROR',error:error.message,result});}
 }
 let liveSession=null;const pendingInput=[];
-function applyInput(m){if(!liveSession)return pendingInput.push(m);if(m.kind==='key')liveSession.key(m.code,m.down,m.repeat);else if(m.kind==='move')liveSession.mouseMove(m.dx,m.dy,m.x,m.y);else if(m.kind==='button')liveSession.mouseButton(m.button,m.down);else if(m.kind==='wheel')liveSession.wheel(m.delta);}
+function applyInput(m){if(!liveSession)return pendingInput.push(m);if(m.kind==='exec'){const r=liveSession.exec?liveSession.exec(String(m.command||'')):{ok:false,error:'exec unavailable'};self.postMessage({status:'EXEC',id:m.id,command:m.command,...r});return;}if(m.kind==='key')liveSession.key(m.code,m.down,m.repeat);else if(m.kind==='move')liveSession.mouseMove(m.dx,m.dy,m.x,m.y);else if(m.kind==='button')liveSession.mouseButton(m.button,m.down);else if(m.kind==='wheel')liveSession.wheel(m.delta);}
 function runLive(session,fpsLimit){
  const minFrameMs=fpsLimit>0?1000/fpsLimit:0;
  liveSession=session;pendingInput.splice(0).forEach(applyInput);let last=performance.now(),second=last,frames=0,failed=null;
@@ -30,10 +30,12 @@ self.onmessage=async ({data})=>{
   await report({status:'RUNNING',message:'Test grafiki przeszedł. Trwa inicjalizacja oryginalnego silnika w workerze.',probe});
   const graphicsBackend={source:'Live worker WebGL2 context after verified draw/readback',available:()=>!gl.isContextLost(),createDevice:parameters=>{canvas.width=parameters.width;canvas.height=parameters.height;self.postMessage({status:'SIZE',width:parameters.width,height:parameters.height});return createDeviceBackend(canvas);}};
   let loadedFiles=0,loadedBytes=0;const read=async n=>{const response=await fetch(new URL(n,import.meta.url),{cache:'no-store'});if(!response.ok)throw Error('Missing '+n);const buffer=await response.arrayBuffer();loadedFiles++;loadedBytes+=buffer.byteLength;self.postMessage({status:'FILES',files:loadedFiles,bytes:loadedBytes,name:n});return buffer;};
+  // Game files are fetched when the engine first opens them (synchronous requests are allowed in workers).
+  const readSync=n=>{const x=new XMLHttpRequest();x.open('GET',new URL(n,import.meta.url),false);x.responseType='arraybuffer';x.send();if(x.status!==200)throw Error('Missing '+n);loadedFiles++;loadedBytes+=x.response.byteLength;self.postMessage({status:'FILES',files:loadedFiles,bytes:loadedBytes,name:n,lazy:true});return x.response;};
   let logCount=0;const onLog=line=>{logCount++;self.postMessage({status:'LOG',line,count:logCount});};
   // Live sessions get the virtual network: the guest's own host name resolves; americasarmy.com names stay unknown.
   const network=data.live?virtualNetwork({log:onLog}):undefined;
-  const r=await testEngine(read,undefined,{network,graphicsBackend,ticks:data.ticks,map:data.map,press:data.press,moveTicks:data.after,interactive:!!data.live,onLog,iniOverrides:data.ini||{}});
+  const r=await testEngine(read,undefined,{network,graphicsBackend,readSync:data.preload?undefined:readSync,ticks:data.ticks,map:data.map,press:data.press,moveTicks:data.after,interactive:!!data.live,onLog,iniOverrides:data.ini||{}});
   if(r.interactive){self.postMessage({status:'LIVE',message:'Silnik działa na żywo; sterowanie z klawiatury i myszy.'});runLive(r.interactive,Number(data.fpsLimit)||0);return;}
   await report({status:r.status,verificationStatus:r.verificationStatus,scope:'Test inicjalizacji; brak potwierdzonego renderowania Bridge i sterowania grą',completedMapReturns:r.loadMapReturns,probe,renderer:r.rendererReport,mainLoop:r.mainLoop,deviceSummary:r.deviceSummary,regressionNotes:r.regressionNotes});
  }catch(error){await report({status:'FAIL',error:error.message,probe});}

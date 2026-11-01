@@ -195,11 +195,23 @@
 <div class="overlay hidden" id="discordModalOverlay"><section id="discordModal" class="window w560" role="dialog" aria-modal="true"><h2>Discord</h2><div class="note" data-i18n="discordBody"></div><div class="actions"><button type="button" class="btn btn-ghost" data-close data-i18n="close">Close</button></div></section></div>
 <div class="overlay hidden" id="rankingOverlay"><section id="ranking" class="window w720" role="dialog" aria-modal="true"><h2 data-i18n="ranking">Ranking</h2><div class="note">-</div><div class="actions"><button type="button" class="btn btn-ghost" data-close data-i18n="close">Close</button></div></section></div>
 
-<!-- Game -->
+<!-- Game running (design 07): thin top bar, the original game below -->
 <section id="game" class="hidden" aria-label="America's Army">
-  <canvas id="screen" width="1024" height="768" tabindex="0"></canvas>
-  <div id="gameBar"><span id="gameStatus"></span><button type="button" class="btn btn-top" id="fullscreenBtn" data-i18n="fullscreen">Fullscreen</button><button type="button" class="btn btn-top" id="exitGame" data-i18n="exit">Exit</button></div>
-  <div id="gameHint" class="hint"></div>
+  <div class="game-bar" id="gameBar">
+    <div class="game-left">
+      <img class="game-logo" src="launcher/assets/img/aa-logo.png" alt="America's Army">
+      <p id="gameStatus" role="status"></p>
+      <p id="gameServer" class="game-server"></p>
+    </div>
+    <div class="game-right">
+      <button type="button" class="btn btn-bar" id="fullscreenBtn" data-i18n="fullscreen">Fullscreen</button>
+      <button type="button" class="btn btn-bar btn-exit" id="exitGame" data-i18n="exit">Exit</button>
+    </div>
+  </div>
+  <div class="game-stage">
+    <canvas id="screen" width="1024" height="768" tabindex="0" aria-label="Game screen"></canvas>
+    <p id="gameHint" class="game-hint"></p>
+  </div>
 </section>
 
 <script type="module" src="launcher/launcher.js"></script>

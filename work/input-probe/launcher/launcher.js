@@ -34,6 +34,7 @@ const EXTRA={
  oauth_cancelled:{en:'Sign-in was cancelled.',pl:'Logowanie zostało anulowane.'},
  oauth_state:{en:'Sign-in expired. Try again.',pl:'Logowanie wygasło. Spróbuj ponownie.'},
  oauth_failed:{en:'The service did not confirm the sign-in. Try again.',pl:'Serwis nie potwierdził logowania. Spróbuj ponownie.'},
+ mouseHint:{en:'Click the screen to capture the mouse. <b>Esc</b> releases it.',pl:'Kliknij w ekran, aby przechwycić mysz. <b>Esc</b> ją zwalnia.'},
  enterHint:{en:'Enter skips the intro',pl:'Enter pomija intro'},enterHint2:{en:'Enter goes to the menu',pl:'Enter przechodzi do menu'}};
 let lang=localStorage.getItem('aaLang')||'en',me=null,servers=[],selectedServer=null,online=0,friendsInGame=0;
 // Example servers and players from the design screens (owner's choice until the multiplayer servers run), tagged Demo.
@@ -256,12 +257,15 @@ $('#playGo').onclick=async()=>{const srv=servers.find(x=>x.id===selectedServer);
   if(data.status==='LOG'){(window.aaLog||=[]).push(data.line);if(window.aaLog.length>2000)window.aaLog.shift();if(/^AAPreLoginPage\.Opened\(\)/.test(data.line))lanPlay();return;}
   if(data.status==='FILES'){bytes=data.bytes;$('#progressDetail').textContent=data.files+' '+t('files')+', '+t('downloaded')+' '+(bytes/1048576).toFixed(1)+' MB';
    $('#progressBar').style.width=(expected?Math.min(96,bytes/expected*100):Math.min(90,10+data.files))+'%';return;}
+  if(data.status==='EXEC'){(window.aaExec||=[]).push(data);return;}
   if(data.status==='RUNNING'){$('#progressText').textContent=t('startingEngine');return;}
-  if(data.status==='SIZE'){gameSize={width:data.width,height:data.height};showGame();return;}
-  if(data.status==='LIVE'){if(!gameRunning)showGame();if(bytes)localStorage.setItem('aaLoadBytes',String(bytes));$('#gameStatus').textContent=t('ready')+(data.ticksPerSecond?' · '+data.ticksPerSecond+' fps':'');return;}
-  if(data.status==='LIVE_STOPPED'||data.status==='FAIL'){$('#gameStatus').textContent=t('stopped')+': '+String(data.error||'').slice(0,120);$('#progressText').textContent=t('stopped')+': '+String(data.error||'').slice(0,200);}
+  if(data.status==='SIZE'){gameSize={width:data.width,height:data.height};$('#screen').style.aspectRatio=data.width+'/'+data.height;showGame();return;}
+  if(data.status==='LIVE'){if(!gameRunning)showGame();if(bytes)localStorage.setItem('aaLoadBytes',String(bytes));setGameStatus(data.ticksPerSecond);return;}
+  if(data.status==='LIVE_STOPPED'||data.status==='FAIL'){$('#gameStatus').classList.add('stopped');$('#gameStatus').textContent=t('stopped')+': '+String(data.error||'').slice(0,120);$('#progressText').textContent=t('stopped')+': '+String(data.error||'').slice(0,200);}
  };
- worker.postMessage({canvas:offscreen,live:true,map:'',ini,fpsLimit:s.fpsLimit==='auto'?0:Number(s.fpsLimit)},[offscreen]);
+ // Development only: launcher.html?map=Urban_Assault?listen starts straight on a map instead of the original menu.
+ const devMap=new URLSearchParams(location.search).get('map')||'';
+ worker.postMessage({canvas:offscreen,live:true,map:devMap,ini,fpsLimit:s.fpsLimit==='auto'?0:Number(s.fpsLimit)},[offscreen]);
  presence('game');};
 // The player is already signed in by the launcher, so the original pre-login page continues through its own LAN PLAY
 // button. The menu cursor follows mouse deltas: push it into the top-left corner (it clamps there), then move it onto
@@ -272,19 +276,29 @@ async function lanPlay(){if(lanPlayed||!worker)return;lanPlayed=true;const wait=
  // The menu cursor moves by delta*MenuMouseSens (User.ini, default 1.25).
  send({kind:'move',dx:Math.round(LAN_PLAY.x/menuMouseSens),dy:Math.round(LAN_PLAY.y/menuMouseSens),x:LAN_PLAY.x,y:LAN_PLAY.y});await wait(400);
  send({kind:'button',button:0,down:true});await wait(250);send({kind:'button',button:0,down:false});}
-function showGame(){if(gameRunning)return;gameRunning=true;closeAll();$('#home').classList.add('hidden');$('#game').classList.remove('hidden');$('#screen').focus();
+// Game bar (design 07): "Game running · N fps", server · map, Fullscreen, Exit.
+function setGameStatus(fps){const st=$('#gameStatus');st.classList.remove('stopped');st.textContent=t('ready');
+ if(fps){st.append(' · ');const f=document.createElement('span');f.className='fps';f.textContent=fps+' fps';st.appendChild(f);}}
+function showGame(){if(gameRunning)return;gameRunning=true;closeAll();document.body.classList.add('playing');$('#home').classList.add('hidden');$('#game').classList.remove('hidden');$('#screen').focus();
+ const srv=servers.find(x=>x.id===selectedServer);$('#gameServer').textContent=srv?srv.name+' · '+srv.map:'';setGameStatus(0);
  $('#gameHint').textContent=t('enterHint');}
+// Console commands for development and tests: aaConsole('GETALL Pawn Location') -> result arrives in window.aaExec.
+window.aaConsole=command=>{if(worker)worker.postMessage({kind:'exec',command,id:Date.now()});};
 $('#exitGame').onclick=()=>{location.reload();};
 $('#fullscreenBtn').onclick=()=>{document.fullscreenElement?document.exitFullscreen():$('#game').requestFullscreen?.();$('#screen').focus();};
 
 // Input to the original game window
 const screen=$('#screen');const send=m=>worker&&worker.postMessage(m);
 screen.addEventListener('keydown',ev=>{if(ev.metaKey)return;ev.preventDefault();send({kind:'key',code:ev.code,down:true,repeat:ev.repeat});
- if(ev.code==='Enter'&&!ev.repeat&&enterCount<2){enterCount++;$('#gameHint').textContent=t('enterHint2');if(enterCount>=2)$('#gameHint').classList.add('hidden');}});
+ if(ev.code==='Enter'&&!ev.repeat&&enterCount<2){enterCount++;if(enterCount>=2)$('#gameHint').innerHTML=t('mouseHint');else $('#gameHint').textContent=t('enterHint2');}});
 screen.addEventListener('keyup',ev=>{ev.preventDefault();send({kind:'key',code:ev.code,down:false});});
 const toGame=ev=>{const r=screen.getBoundingClientRect();return {x:(ev.clientX-r.left)*gameSize.width/r.width,y:(ev.clientY-r.top)*gameSize.height/r.height};};
 screen.addEventListener('mousemove',ev=>{const p=toGame(ev);send({kind:'move',dx:ev.movementX,dy:ev.movementY,x:p.x,y:p.y});});
-screen.addEventListener('mousedown',ev=>{screen.focus();ev.preventDefault();send({kind:'button',button:ev.button,down:true});});
+// Click captures the mouse (pointer lock, raw input where the browser offers it); Esc releases it (browser rule).
+function captureMouse(){if(document.pointerLockElement===screen||!screen.requestPointerLock)return;
+ try{const r=screen.requestPointerLock({unadjustedMovement:true});if(r?.catch)r.catch(()=>{try{screen.requestPointerLock()?.catch?.(()=>{});}catch{}});}catch{try{screen.requestPointerLock();}catch{}}}
+document.addEventListener('pointerlockchange',()=>{const locked=document.pointerLockElement===screen;if(locked&&enterCount>=2)$('#gameHint').textContent='';else if(!locked&&gameRunning&&enterCount>=2)$('#gameHint').innerHTML=t('mouseHint');});
+screen.addEventListener('mousedown',ev=>{screen.focus();ev.preventDefault();captureMouse();send({kind:'button',button:ev.button,down:true});});
 screen.addEventListener('mouseup',ev=>{ev.preventDefault();send({kind:'button',button:ev.button,down:false});});
 screen.addEventListener('contextmenu',ev=>ev.preventDefault());
 screen.addEventListener('wheel',ev=>{ev.preventDefault();send({kind:'wheel',delta:ev.deltaY<0?120:-120});},{passive:false});

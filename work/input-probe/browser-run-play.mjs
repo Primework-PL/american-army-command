@@ -1,0 +1,46 @@
+// Gameplay check in headless Chrome: launcher.html?map=<map> -> register -> Play -> original map loads in the worker.
+// Then screenshots, engine console queries (pawn location, frozen state, game type), hold W, fire, and report one JSON line.
+// Usage: node browser-run-play.mjs <out dir> [map, e.g. Urban_Assault or Urban_Assault?listen] [seconds to wait for the map]
+// Needs headless Chrome with DevTools on 127.0.0.1:9333 and serve-isolated.py (AAC_LAUNCHER_URL, default port 8767).
+import fs from 'node:fs';
+const out=process.argv[2]||'.';const map=process.argv[3]||'Urban_Assault';const waitMap=Number(process.argv[4]||420);
+const base=process.env.AAC_LAUNCHER_URL||'http://127.0.0.1:8767/launcher.html';
+const v=await (await fetch('http://127.0.0.1:9333/json/version')).json();
+const ws=new WebSocket(v.webSocketDebuggerUrl);let id=0;const pending=new Map();
+const send=(method,params={},sessionId)=>new Promise(res=>{const n=++id;pending.set(n,res);ws.send(JSON.stringify({id:n,method,params,sessionId}));});
+await new Promise(r=>ws.onopen=r);ws.onmessage=ev=>{const m=JSON.parse(ev.data);if(m.id&&pending.has(m.id)){pending.get(m.id)(m.result??m.error);pending.delete(m.id);}};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const {targetId}=await send('Target.createTarget',{url:'about:blank'});const {sessionId}=await send('Target.attachToTarget',{targetId,flatten:true});
+await send('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false},sessionId);
+const ev=async e=>{const r=await send('Runtime.evaluate',{expression:e,awaitPromise:true,returnByValue:true},sessionId);return r.result?.value??r.exceptionDetails?.exception?.description??r.exceptionDetails?.text;};
+const shot=async name=>{const s=await send('Page.captureScreenshot',{format:'png'},sessionId);if(s?.data)fs.writeFileSync(`${out}/${name}.png`,Buffer.from(s.data,'base64'));};
+const key=async(type,code,key,vk)=>send('Input.dispatchKeyEvent',{type,code,key,windowsVirtualKeyCode:vk},sessionId);
+const tap=async(code,k,vk,ms=120)=>{await key('keyDown',code,k,vk);await sleep(ms);await key('keyUp',code,k,vk);};
+const exec=async command=>ev(`(async()=>{const n=(window.aaExec||[]).length;aaConsole(${JSON.stringify(command)});for(let i=0;i<200;i++){await new Promise(r=>setTimeout(r,100));if((window.aaExec||[]).length>n)return window.aaExec[window.aaExec.length-1];}return {ok:false,error:'timeout'};})()`);
+const lines=r=>(r?.lines||[]).filter(l=>!/^\d+\) Class /.test(l)).slice(0,6);
+const fps=()=>ev(`(document.querySelector('#gameStatus .fps')?.textContent||'')`);
+const status=()=>ev(`document.querySelector('#gameStatus').textContent`);
+const report={map,steps:[]};const step=(name,data)=>{report.steps.push({name,t:Math.round(performance.now()/1000),...data});};
+await send('Page.navigate',{url:base+'?map='+encodeURIComponent(map)},sessionId);await sleep(2500);
+await ev("localStorage.setItem('aaLang','en')");
+const user='P_'+Math.random().toString(36).slice(2,9),pass=Math.random().toString(36).slice(2)+'Aa1!';
+await ev(`document.querySelector('#playOnline').click()`);await sleep(400);
+await ev(`(async()=>{document.querySelector('[data-tab=register]').click();const f=document.querySelector('#authForm');f.username.value=${JSON.stringify(user)};f.password.value=${JSON.stringify(pass)};f.requestSubmit();await new Promise(r=>setTimeout(r,2500));})()`);
+await ev(`document.querySelector('#playGo').click()`);
+let live=false;for(let i=0;i<waitMap/2&&!live;i++){await sleep(2000);live=/fps/.test(await status());if(/stopped|zatrzymana/i.test(await status()))break;}
+step('live',{live,status:await status()});
+if(live){
+ // Give the level time to load and the round to start (AGP delays the round start), sampling fps on the way.
+ for(const s of [10,30,60]){await sleep(s===10?10000:(s===30?20000:30000));await shot('play-'+s+'s');step('wait '+s+'s',{fps:await fps(),status:(await status()).slice(0,200)});}
+ for(const q of ['GETALL GameInfo Class','GETALL LevelInfo Title','GETALL PlayerController bFrozen','GETALL PlayerController Pawn','GETALL Pawn Location','GETALL GameReplicationInfo bMatchHasBegun'])step(q,{lines:lines(await exec(q))});
+ await ev(`document.querySelector('#screen').focus()`);
+ // Hold W for 3 s, then compare the pawn location.
+ const before=lines(await exec('GETALL Pawn Location'));await key('keyDown','KeyW','w',87);await sleep(3000);await key('keyUp','KeyW','w',87);await sleep(500);
+ const after=lines(await exec('GETALL Pawn Location'));step('move forward',{before,after});await shot('play-moved');
+ // Fire: press the left button on the canvas.
+ await send('Input.dispatchMouseEvent',{type:'mousePressed',x:720,y:470,button:'left',clickCount:1},sessionId);await sleep(400);await send('Input.dispatchMouseEvent',{type:'mouseReleased',x:720,y:470,button:'left',clickCount:1},sessionId);await sleep(1500);
+ step('fire',{ammo:lines(await exec('GETALL Weapon AmmoAmount')),status:(await status()).slice(0,200)});await shot('play-fired');
+}
+report.status=await status();report.logs=await ev('(window.aaLog||[]).slice(-40)');
+console.log(JSON.stringify(report));
+await send('Target.closeTarget',{targetId});ws.close();process.exit(0);

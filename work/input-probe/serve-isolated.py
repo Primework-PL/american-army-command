@@ -2,13 +2,14 @@
 from http.server import ThreadingHTTPServer,SimpleHTTPRequestHandler
 from http.cookies import SimpleCookie
 from pathlib import Path
-import argparse,json,re
+import argparse,json,os,re
 from accounts import Accounts,AccountError
 from oauth import OAuth,OAuthError
 import html,urllib.parse
 ROOT=Path(__file__).resolve().parent
 ACCOUNTS=Accounts(ROOT.parents[1]/'outputs'/'aa-accounts.json')
 COOKIE='aa_session'
+GAME_ROOT=os.path.realpath(os.environ['AAC_GAME_ROOT']) if os.environ.get('AAC_GAME_ROOT') else ''
 OAUTH=OAuth(str(ROOT.parents[1]/'outputs'/'oauth.json'))
 # Cookies: the session stays SameSite=Strict; the OAuth state and the pending sign-up must survive the redirect back
 # from Google/Discord (a cross-site top-level GET), so they are SameSite=Lax, HttpOnly and short-lived.
@@ -16,6 +17,13 @@ def cookie_header(name,value,max_age,same_site='Strict',path='/'):
  return f'{name}={value}; Path={path}; HttpOnly; SameSite={same_site}; Max-Age={max_age if value else 0}'
 class Handler(SimpleHTTPRequestHandler):
  def __init__(self,*args,**kwargs):super().__init__(*args,directory=str(ROOT),**kwargs)
+ def translate_path(self,path):
+  # Optional second root for game build outputs (startup.wasm, worker, staged files) kept outside this checkout.
+  own=super().translate_path(path)
+  if GAME_ROOT and not os.path.exists(own):
+   alt=os.path.realpath(os.path.join(GAME_ROOT,os.path.relpath(own,str(ROOT))))
+   if alt.startswith(GAME_ROOT+os.sep) and os.path.exists(alt):return alt
+  return own
  def _token(self):
   c=SimpleCookie(self.headers.get('Cookie',''));return c[COOKIE].value if COOKIE in c else None
  def _json(self,status,body,cookie=None):
