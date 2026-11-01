@@ -596,7 +596,7 @@ export async function testEngine(read, clock={unixMs:()=>Date.now(),monotonicMs:
  const bind=(address,symbol)=>{const token=0xef000000+targets.size*8;targets.set(token,{dll:'guest',symbol});put(address,token);};
  put(allocObj,allocVt);['Malloc','Realloc','Free','Dump','HeapCheck','AllocInit','AllocExit'].forEach((n,i)=>bind(allocVt+i*4,n));
  put(logObj,logVt);bind(logVt,'Log');put(logVt+4,exports['?Flush@FOutputDevice@@UAEXXZ']);bind(logVt+0x14,'StatusUpdatef');e.method(0x101f800,fileObj,0,0,0,0,0);
- const startupMap=options.map??(globalThis.process?.env?.AA_MAP??'Bridge');const startupPackage=startupMap?startupMap.split('?')[0].replace(/\.aao$/i,''):'';if(startupMap&&!/^[A-Za-z0-9_]+(\.aao)?(\?[A-Za-z0-9_.]+(=[A-Za-z0-9_.,\-]*)?)*$/.test(startupMap))throw new Error('Startup map must be a bare package name with optional ?key=value options');writeWide(app,'ArmyOps');writeWide(cmd,startupMap?'ArmyOps.exe '+startupMap:'ArmyOps.exe');
+ const startupMap=options.map??(globalThis.process?.env?.AA_MAP??'Bridge');const startupPackage=startupMap?startupMap.split('?')[0].replace(/\.aao$/i,''):'';if(startupMap&&!/^([A-Za-z0-9_]+(\.aao)?|\d{1,3}(\.\d{1,3}){3}(:\d{1,5})?)(\?[A-Za-z0-9_.]+(=[A-Za-z0-9_.,\-]*)?)*$/.test(startupMap))throw new Error('Startup map must be a bare package name or a server address (a.b.c.d[:port]) with optional ?key=value options');writeWide(app,'ArmyOps');writeWide(cmd,startupMap?'ArmyOps.exe '+startupMap:'ArmyOps.exe');
  const stringAccessorChecks=[];
  const stringProbe=0x2206000,stringData=0x2206100;
  for(const data of [0,stringData]){
