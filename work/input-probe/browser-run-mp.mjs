@@ -43,6 +43,8 @@ if(address&&!stopped(report.A.status)){
  report.A.after={status:await a.status(),net:await a.net(),logs:await a.logs(40)};
 }
 report.relay=await (await fetch(origin+'/api/net/status')).json().catch(()=>null);
+// For browser-advance.py: the joining side decides the boundary (the host's status if no client started).
+report.status=report.B?.status&&/stopped/i.test(report.B.status)?report.B.status:(/stopped/i.test(report.A.status||'')?report.A.status:(report.B?.status||report.A.status));report.logs=report.B?.logs||report.A.after?.logs||[];
 console.log(JSON.stringify(report));
 // Close only the tabs this run opened (run it when no other launcher test is running).
 for(const t of opened)await send('Target.closeTarget',{targetId:t});

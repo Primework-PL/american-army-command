@@ -3,7 +3,7 @@
 // Usage: node browser-run-play.mjs <out dir> [map, e.g. Urban_Assault or Urban_Assault?listen] [seconds to wait for the map]
 // Needs headless Chrome with DevTools on 127.0.0.1:9333 and serve-isolated.py (AAC_LAUNCHER_URL, default port 8767).
 import fs from 'node:fs';
-const out=process.argv[2]||'.';const map=process.argv[3]||'Urban_Assault';const waitMap=Number(process.argv[4]||420);
+const out=process.argv[2]||'.';const map=process.argv[3]||process.env.AAC_MAP||'Urban_Assault';const waitMap=Number(process.argv[4]||420);
 const base=process.env.AAC_LAUNCHER_URL||'http://127.0.0.1:8767/launcher.html';
 const v=await (await fetch('http://127.0.0.1:9333/json/version')).json();
 const ws=new WebSocket(v.webSocketDebuggerUrl);let id=0;const pending=new Map();
