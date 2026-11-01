@@ -388,7 +388,11 @@ export async function testEngine(read, clock={unixMs:()=>Date.now(),monotonicMs:
   if(symbol==='_wcsnicmp'){const n=arg(2);if(n>1048576)throw new Error('Compare bounds');let result=0;for(let i=0;i<n;i++){let a=view.getUint16(arg(0)+i*2,true),b=view.getUint16(arg(1)+i*2,true);if(a>127||b>127)throw new Error('Non-ASCII comparison');a=a>=65&&a<=90?a+32:a;b=b>=65&&b<=90?b+32:b;if(a!==b){result=a<b?-1:1;break;}if(!a)break;}e.ret(result);return;}
   if(dll.toLowerCase()==='msvcr71.dll'&&symbol==='time'){const seconds=Math.floor(clock.unixMs()/1000);if(seconds<0||seconds>2147483647)throw new Error('time_t outside signed 32-bit range');if(arg(0))put(arg(0),seconds);e.ret(seconds);return;}
   if(symbol==='_wtof'){const text=wide(arg(0)),match=text.match(/^[ \t\n\v\f\r]*([+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?)/);if(!match&&/inf|nan/i.test(text))throw new Error('Non-finite _wtof unsupported');const value=match?Number(match[1]):0;if(!Number.isFinite(value))throw new Error('_wtof overflow');e.ret_double(value);return;}
-  if(symbol==='_wtoi'){const match=wide(arg(0)).match(/^[ \t\n\v\f\r]*([+-]?\d+)/);const value=match?BigInt(match[1]):0n;if(value< -2147483648n||value>2147483647n)throw new Error('_wtoi overflow unsupported');e.ret(Number(value));return;}
+  // _itow/_itoa/_ltow/_ltoa/_ultow/_ultoa (cdecl value, buffer, radix -> buffer): MSVCRT signs only radix 10, digits lower case.
+   if(['_itow','_itoa','_ltow','_ltoa','_ultow','_ultoa'].includes(symbol)){const raw=arg(0)>>>0,buffer=arg(1),radix=arg(2);if(radix<2||radix>36)throw new Error(symbol+' radix unsupported: '+radix);
+    const signed=!symbol.startsWith('_ul')&&radix===10&&(raw|0)<0;const text=(signed?'-':'')+(signed?(-(raw|0)):raw).toString(radix);
+    if(symbol.endsWith('w'))writeWide(buffer,text);else writeAnsi(buffer,text);e.ret(buffer);return;}
+   if(symbol==='_wtoi'){const match=wide(arg(0)).match(/^[ \t\n\v\f\r]*([+-]?\d+)/);const value=match?BigInt(match[1]):0n;if(value< -2147483648n||value>2147483647n)throw new Error('_wtoi overflow unsupported');e.ret(Number(value));return;}
   if(symbol==='_stricmp'){const a=ansi(arg(0)),b=ansi(arg(1));if(/[^\x00-\x7f]/.test(a+b))throw new Error('Non-ASCII _stricmp unsupported');const x=a.toLowerCase(),y=b.toLowerCase();e.ret(x===y?0:x<y?-1:1);return;}
   if(symbol==='fopen'){const path=ansi(arg(0)),mode=ansi(arg(1));crtOpenRequests.push({path,mode});if(/^[wa]b?\+?$|^[wa]\+?b$|^r\+b?$|^rb\+$/.test(mode)){
      // Session-memory write: the file lives in the overlay for this run only; the host file system is never touched.
