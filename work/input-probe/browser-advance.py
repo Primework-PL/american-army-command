@@ -41,7 +41,7 @@ for i in range(iters):
   p=root/unit/'seeds.json';seeds=json.loads(p.read_text()) if p.exists() else []
   if addr in seeds:print('already seeded',hex(addr),unit,flush=True);break
   previous=p.read_text() if p.exists() else None;extra=[a for a in siblings(unit,addr) if a not in seeds]
-  seeds.extend([addr]+extra);p.write_text(json.dumps(seeds));builder=root/('build-game-modules.py' if unit in units else 'build-platform.py')
+  seeds.extend([addr]+extra);p.write_text(json.dumps(seeds));builder=root/('build-game-modules.py' if unit in units else 'build-renderer.py' if unit=='d3d9drv' else 'build-platform.py')  # the D3D9 renderer has its own builder
   print('seed',unit,hex(addr),'vtable siblings',len(extra),flush=True)
   try:subprocess.run([str(codex/'work/aa-tools/bin/python'),str(builder)],cwd=codex,check=True,capture_output=True);builder=None
   except subprocess.CalledProcessError:
