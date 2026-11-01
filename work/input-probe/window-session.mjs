@@ -115,5 +115,10 @@ export function createWindowSession({view,objects,events,invokeProc,display={wid
   if(message===0x0f){w.invalid=false;return 0;}
   return undefined;
  }
- return {call,defaultMessage,queue,created:h=>onWindow(h,'created'),restyle:(h,style,exStyle)=>{const w=window(h);if(!w)throw Error('Restyle requires a window');restyle(h,w,style,exStyle);},show:(h,visible)=>{const w=window(h);if(!w)throw Error('Show requires a window');show(h,w,visible);},state:()=>({active,capture,cursorShown,cursor,clip,position})};
+  // Message pump as in the original WinMain loop: PeekMessage(PM_REMOVE) / TranslateMessage / DispatchMessage until the queue is empty.
+ function pump(limit=256){let n=0;while(queue.length&&n<limit){const m=queue.shift();n++;
+  if((m.message===0x100||m.message===0x104)){const vk=m.wparam;const ch=vk>=0x30&&vk<=0x39?vk:vk>=0x41&&vk<=0x5a?vk+32:vk===0x20?0x20:vk===0x0d?0x0d:vk===0x1b?0x1b:vk===0x08?0x08:vk===0x09?0x09:0;if(ch)queue.unshift({...m,message:m.message===0x104?0x106:0x102,wparam:ch});}
+  if(m.handle&&window(m.handle))send(m.handle,m.message,m.wparam,m.lparam);}
+  return n;}
+ return {call,defaultMessage,queue,pump,created:h=>onWindow(h,'created'),restyle:(h,style,exStyle)=>{const w=window(h);if(!w)throw Error('Restyle requires a window');restyle(h,w,style,exStyle);},show:(h,visible)=>{const w=window(h);if(!w)throw Error('Show requires a window');show(h,w,visible);},state:()=>({active,capture,cursorShown,cursor,clip,position})};
 }
