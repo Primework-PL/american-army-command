@@ -8,7 +8,7 @@ GUID='258EAFA5-E914-47DA-95CA-C5AB0DC85B11'
 MAX_FRAME=65536+8
 class Relay:
  def __init__(self,prefix=(10,88)):
-  self.prefix=prefix;self.clients={};self.lock=threading.Lock();self.next=1;self.stats={'frames':0,'bytes':0,'broadcasts':0,'dropped':0}
+  self.prefix=prefix;self.clients={};self.lock=threading.Lock();self.next=1;self.stats={'frames':0,'bytes':0,'broadcasts':0,'dropped':0};self.pairs={}
  def _assign(self):
   with self.lock:
    for _ in range(65000):
@@ -50,9 +50,10 @@ class Relay:
    self.stats['broadcasts']+=1;targets=[s for a,s in list(self.clients.items()) if a!=src]
   else:
    s=self.clients.get(dst);targets=[s] if s else []
+   key='.'.join(map(str,src))+'->'+'.'.join(map(str,dst))+':'+str(int.from_bytes(frame[4:6],'big'));self.pairs[key]=self.pairs.get(key,0)+1
    if not s:self.stats['dropped']+=1
   for s in targets:
    try:s(2,out)
    except OSError:pass
  def status(self):
-  with self.lock:return {'players':len(self.clients),'addresses':['.'.join(map(str,a)) for a in self.clients],**self.stats}
+  with self.lock:return {'players':len(self.clients),'addresses':['.'.join(map(str,a)) for a in self.clients],**self.stats,'unicast':dict(sorted(self.pairs.items(),key=lambda x:-x[1])[:20])}

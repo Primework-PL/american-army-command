@@ -213,6 +213,13 @@ export async function testEngine(read, clock={unixMs:()=>Date.now(),monotonicMs:
    if(symbol==='GetCurrentProcess'){e.ret_std(0xffffffff,0);return;}
    if(symbol==='GetProcessWorkingSetSize'){lastError=120;e.ret_std(0,12);return;}
    if(symbol==='CreateMutexW'||symbol==='CreateMutexA'){if(arg(0))throw new Error('Mutex security attributes unsupported');const name=arg(2)?(symbol.endsWith('W')?wide(arg(2)):ansi(arg(2))):null;let mutex=name?[...mutexes.values()].find(m=>m.name===name):null;const existing=!!mutex;if(!mutex){mutex={handle:nextMutex++,name,refs:0,owned:!!arg(1)};mutexes.set(mutex.handle,mutex);}mutex.refs++;lastError=existing?183:0;mutexEvents.push({name,existing,handle:mutex.handle});e.ret_std(mutex.handle,12);return;}
+   // FormatMessageW (stdcall, 7 args): system messages become "Windows error N."; FORMAT_MESSAGE_ALLOCATE_BUFFER (0x100)
+   // returns a guest allocation (LocalFree releases it); messages from a module or string source are not supported.
+   if(symbol==='FormatMessageW'){const flags=arg(0)>>>0,id=arg(2)>>>0,out=arg(4),size=arg(5)>>>0;
+    if(!(flags&0x1000)){lastError=317;e.ret_std(0,28);return;}
+    const text='Windows error '+id+'.\r\n';if(flags&0x100){const p=allocate((text.length+1)*2);writeWide(p,text);put(out,p);e.ret_std(text.length,28);return;}
+    if(!out||size<=text.length){lastError=122;e.ret_std(0,28);return;}writeWide(out,text);e.ret_std(text.length,28);return;}
+   if(symbol==='LocalFree'){const p=arg(0);if(p&&guestMemory.allocations.has(p))guestMemory.free(p);e.ret_std(0,4);return;}
    if(symbol==='GetLastError'){e.ret_std(lastError,0);return;}
    if(symbol==='SetLastError'){lastError=arg(0);e.ret_std(0,4);return;}
    if(symbol==='GetModuleFileNameA'||symbol==='GetModuleFileNameW'){
@@ -746,6 +753,8 @@ export async function testEngine(read, clock={unixMs:()=>Date.now(),monotonicMs:
      try{const result=e.method(execAddress,gameEngineResult,2,text,live.out.obj,0,0);return {ok:true,result,lines:live.out.lines.slice(0,200)};}
      catch(err){const where=err.target!==undefined?' at 0x'+err.target.toString(16):'';return {ok:false,error:err.message.slice(0,300)+where};}},
     heap:()=>guestMemory.stats(),
+    // Guest sockets and their last operations (bind/connect/sendto...), for multiplayer diagnostics.
+    sockets:()=>({sockets:winsock?[...winsock.sockets.values()].map(o=>({handle:o.handle,type:o.type,local:o.local&&o.local.address.join('.')+':'+o.local.port,remote:o.remote&&o.remote.address?.join('.')+':'+o.remote.port,nonBlocking:o.nonBlocking})):[],events:winsock?winsock.events.filter(x=>x.operation!=='sendto'&&x.operation!=='recvfrom').slice(-30):[],udp:options.network?.udpStats?.()}),
     // Declared properties of a loaded class (name, property class) from the original object table, e.g. to find where
     // the player profile keeps training and tour progress.
     properties(className,pattern){const filter=pattern?new RegExp(pattern,'i'):null;const objects=get(0x121ce98),count=get(0x121ce9c);const safe=p=>{try{return p?objectName(p):null;}catch{return null;}};const out=[];

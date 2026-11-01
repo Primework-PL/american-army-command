@@ -25,10 +25,10 @@ async function tab(name,target){
  return {name,user,targetId,sessionId,ev,
   status:()=>ev(`document.querySelector('#gameStatus').textContent`),
   logs:(n=60)=>ev(`(window.aaLog||[]).slice(-${n})`),
-  net:()=>ev(`(window.aaLog||[]).filter(l=>/^\\[net\\]|Connect|connect|Join|Welcome|Login|Listen|listen|NetDriver|Pending|Server/.test(l)).slice(-40)`),
+  net:()=>ev(`(window.aaLog||[]).filter(l=>/^\\[net\\]|Connect|connect|Join|Welcome|Login|Listen|listen|NetDriver|Pending|Server|DevNet|Channel|Challenge|Hello|Netspeed|Close|closed|Timed|timed/.test(l)).slice(-60)`),
   shot:async file=>{const s=await send('Page.captureScreenshot',{format:'png'},sessionId);if(s?.data)fs.writeFileSync(`${out}/${file}.png`,Buffer.from(s.data,'base64'));}};
 }
-const opened=[];
+const opened=[];let bTab=null;
 const stopped=s=>/stopped|zatrzymana/i.test(s||'');
 const report={map};
 const a=await tab('A',map+'?listen');
@@ -36,12 +36,14 @@ let address=null;for(let i=0;i<wait/2;i++){await sleep(2000);const l=await a.log
 await sleep(15000);await a.shot('mp-A-host');
 report.A={user:a.user,address,status:await a.status(),net:await a.net()};
 if(address&&!stopped(report.A.status)){
- const b=await tab('B',address);
+ const b=await tab('B',address);bTab=b;
  for(let i=0;i<wait/2;i++){await sleep(2000);const st=await b.status();if(stopped(st))break;if(/fps/.test(st)&&i>20)break;}
  await sleep(20000);await b.shot('mp-B-client');await a.shot('mp-A-after');
  report.B={user:b.user,status:await b.status(),net:await b.net(),logs:await b.logs(40)};
  report.A.after={status:await a.status(),net:await a.net(),logs:await a.logs(40)};
 }
+const sockets=async t=>t.ev(`(async()=>{const n=(window.aaExec||[]).length;aaSockets();for(let i=0;i<50;i++){await new Promise(r=>setTimeout(r,100));if((window.aaExec||[]).length>n)return JSON.parse(window.aaExec[window.aaExec.length-1].lines[0]);}return null;})()`);
+report.A.sockets=await sockets(a);if(report.B&&bTab)report.B.sockets=await sockets(bTab);
 report.relay=await (await fetch(origin+'/api/net/status')).json().catch(()=>null);
 // For browser-advance.py: the joining side decides the boundary (the host's status if no client started).
 report.status=report.B?.status&&/stopped/i.test(report.B.status)?report.B.status:(/stopped/i.test(report.A.status||'')?report.A.status:(report.B?.status||report.A.status));report.logs=report.B?.logs||report.A.after?.logs||[];
