@@ -5,6 +5,9 @@ def write_if_changed(path,text):
  if not path.exists() or path.read_text()!=text:path.write_text(text)
 
 os.environ['FLAGOPT']='0';os.environ['FTOL2INL']='0'
+# Resolve MSVC switch jump tables statically (as engine-extra/paths do); otherwise switch cases surface as
+# untranslated mid-function addresses at run time.
+os.environ['JTSWITCH']='1'
 sys.path.insert(0,str(root/'work/nfsu2-web/tools'));import lift
 lift._retpast=lambda:set()
 original=lift.Lifter.discover

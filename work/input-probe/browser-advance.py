@@ -19,7 +19,11 @@ for i in range(iters):
  print(f'[{i}] {time.time()-t:.0f}s',res['status'][:300],flush=True)
  m=re.search(r'UNTRANSLATED_GUEST_FUNCTION at (0x[0-9a-f]+)',res['status'])
  if not m:print('no untranslated boundary; last logs:',json.dumps(res['logs'][-15:]),flush=True);break
- addr=int(m[1],16);unit=next((k for k,u in units.items() if u['base']<=addr<u['base']+u['size']),None)
+ addr=int(m[1],16)
+ # MSVC function entries are 16-byte aligned; anything else is a mid-function target (switch case, continuation)
+ # and must not be seeded as a function: stop for investigation instead.
+ if addr%16:print('mid-function boundary, not seeding',hex(addr),flush=True);break
+ unit=next((k for k,u in units.items() if u['base']<=addr<u['base']+u['size']),None)
  fixed=[('paths',0x1001000,0x1075000),('d3d9drv',0x10001000,0x100bb000),('launch',0x10901000,0x10920000),('agp_gameplay',0x11200000,0x11206000),('agp',0x10700000,0x107d0000),('engine-extra',0x3001000,0x3370000),('window',0x11001000,0x1102d000),('windrv',0x11101000,0x11126000)]
  if not unit:unit=next((n for n,a,b in fixed if a<=addr<b),None)
  if not unit:print('address outside known units',hex(addr),flush=True);break
