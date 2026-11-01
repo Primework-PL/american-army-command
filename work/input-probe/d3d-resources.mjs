@@ -10,7 +10,7 @@ export function levelLayout(format,width,height){
 }
 const INVALIDCALL=0x8876086c,NOINTERFACE=0x80004002,POINTER=0x80004003;
 const IID_UNKNOWN='0000000000000000c000000000000046';
-export function createResourceFactory({view,registerMethod,allocate,free=null,events,devicePointer=0,tableArena,onRelease=null,readback=null}){
+export function createResourceFactory({view,registerMethod,allocate,free=null,events,devicePointer=0,tableArena,onRelease=null,readback=null,writeback=null}){
  const put=(p,v)=>view.setUint32(p,v>>>0,true),get=p=>view.getUint32(p,true),valid=(p,n=4)=>Number.isInteger(p)&&p>0&&p+n<=view.byteLength;
  const guid=p=>valid(p,16)?Array.from(new Uint8Array(view.buffer,p,16),v=>v.toString(16).padStart(2,'0')).join(''):'';
  const objects=new Map();
@@ -55,7 +55,12 @@ export function createResourceFactory({view,registerMethod,allocate,free=null,ev
    o.locked={flags:a(3),region,source:pixels?pixels.source:'no pixels'};events.push({resource:'surface',operation:'lock',pointer:o.pointer,role:o.role,region,flags:a(3),source:o.locked.source});
    put(a(1),o.pitch);put(a(1)+4,o.memory+region.y*o.pitch+region.x*4);return done(0,3);},
   UnlockRect:o=>{if(o.level)return unlockLevel(o.level,0);if(!o.locked)return done(INVALIDCALL,0);const lock=o.locked;o.locked=null;
-   if(!(lock.flags&0x10))events.push({resource:'surface',operation:'unlock',pointer:o.pointer,role:o.role,scope:'guest writes to the locked backbuffer copy are not uploaded; write-back not implemented'});return done(0,0);},
+   if(!(lock.flags&0x10)){const r=lock.region;
+    if(writeback){const source=new Uint8Array(view.buffer,o.memory,o.width*o.height*4),rgba=new Uint8Array(r.width*r.height*4);
+     for(let row=0;row<r.height;row++){const s0=(r.y+row)*o.pitch+r.x*4,d0=row*r.width*4;for(let x=0;x<r.width;x++){rgba[d0+x*4]=source[s0+x*4+2];rgba[d0+x*4+1]=source[s0+x*4+1];rgba[d0+x*4+2]=source[s0+x*4];rgba[d0+x*4+3]=255;}}
+     writeback(r,rgba);o.writebacks=(o.writebacks||0)+1;if(o.writebacks<=4)events.push({resource:'surface',operation:'unlock',pointer:o.pointer,role:o.role,region:r,scope:'guest writes uploaded to the WebGL2 framebuffer'});}
+    else events.push({resource:'surface',operation:'unlock',pointer:o.pointer,role:o.role,scope:'guest writes to the locked backbuffer copy are not uploaded; backend has no write-back'});}
+   return done(0,0);},
   GetDC:()=>{throw new Error('Surface device context unsupported');},
   ReleaseDC:()=>done(INVALIDCALL,1)
  });
