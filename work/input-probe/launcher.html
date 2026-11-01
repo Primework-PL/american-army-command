@@ -233,11 +233,13 @@
 </div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="gammaFilter"><feComponentTransfer><feFuncR type="gamma" id="gammaR" exponent="1"/><feFuncG type="gamma" id="gammaG" exponent="1"/><feFuncB type="gamma" id="gammaB" exponent="1"/></feComponentTransfer></filter></svg>
 
-<!-- Profile, friends, help/support/discord, ranking: rebuilt in later steps -->
-<div class="overlay hidden" id="profileOverlay"><section id="profile" class="window w720" role="dialog" aria-modal="true">
-  <div class="between"><div style="display:flex;gap:16px;align-items:center"><span class="avatar s120" id="profileAvatar"></span><div><h2 id="profileName"></h2><p class="hint" id="profileSince"></p></div></div><button type="button" class="btn btn-ghost btn-small" data-close data-i18n="close">Close</button></div>
-  <div class="between"><span class="label" data-i18n="rounds_played">Rounds</span><b class="mono" id="statRounds">0</b><span class="label" data-i18n="honor">Honor</span><b class="mono" id="statHonor">0</b><span class="label" data-i18n="kills">Kills</span><b class="mono" id="statKills">0</b><span class="label">Last</span><b class="mono" id="statLast">-</b></div>
-</section></div>
+<!-- Stats pages (design profile.html, toplist.html, clan-profile.html): full pages under the top bar, filled by launcher.js
+     from /api/stats/*. Until the multiplayer server runs they show empty states, never invented numbers. -->
+<div id="pageView" class="page-view hidden">
+  <main id="profile" class="page hidden" aria-label="Personnel jacket"></main>
+  <main id="ranking" class="page hidden" aria-label="Ranking"></main>
+  <main id="clan" class="page hidden" aria-label="Clan profile"></main>
+</div>
 <!-- Friends (design modal-friends) -->
 <div class="overlay hidden" id="friendsOverlay"><section id="friends" class="window w640 modal" role="dialog" aria-modal="true" aria-labelledby="friendsTitle">
   <div class="modal-head"><div><h2 id="friendsTitle" data-i18n="friends">Friends</h2><p class="sub" id="friendCount"></p></div><button type="button" class="btn btn-outline" data-close data-i18n="close">Close</button></div>
@@ -269,7 +271,6 @@
   <div class="tile"><span class="label" data-i18n="invite">Invite</span><span class="mono invite" id="discordInvite"></span></div>
   <a class="btn btn-primary btn-discord-big" id="discordLink" target="_blank" rel="noopener" data-i18n="open_discord">Open Discord</a>
 </section></div>
-<div class="overlay hidden" id="rankingOverlay"><section id="ranking" class="window w720" role="dialog" aria-modal="true"><h2 data-i18n="ranking">Ranking</h2><div class="note">-</div><div class="actions"><button type="button" class="btn btn-ghost" data-close data-i18n="close">Close</button></div></section></div>
 
 <!-- Game running (design 07): thin top bar, the original game below -->
 <section id="game" class="hidden" aria-label="America's Army">

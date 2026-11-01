@@ -28,6 +28,39 @@ class Accounts:
  def __init__(self,path):
   self.path=Path(path);self.lock=threading.Lock();self.presence={}
   self.data=json.loads(self.path.read_text()) if self.path.exists() else {'users':{},'sessions':{}}
+  # Stable account id (stats key, survives name changes), service number for the personnel jacket, name history.
+  changed=False
+  for u in sorted(self.data['users'].values(),key=lambda u:(u.get('created',0),u['username'].lower())):
+   if not u.get('id'):u['id']=secrets.token_hex(8);changed=True
+   if not u.get('serviceNo'):u['serviceNo']=self._next_service_no();changed=True
+   if 'nameHistory' not in u:u['nameHistory']=[];changed=True
+  if changed and self.path.parent.exists():self._save()
+ def _next_service_no(self):return 1+max([u.get('serviceNo') or 0 for u in self.data['users'].values()] or [0])
+ def account_id(self,user):return user['id']
+ def service_number(self,user):return user['serviceNo']
+ def name_history(self,user):
+  """Current name first, then earlier names with the dates they were used (README section 7)."""
+  cur={'name':user['username'],'from':user.get('nameSince') or user['created'],'to':None,'current':True}
+  return [cur]+[{**h,'current':False} for h in reversed(user.get('nameHistory',[]))]
+ def rename(self,token,new_name):
+  """Change the player name; the old one goes to nameHistory with its dates. Stats stay on the account id."""
+  user=self.user(token);old=user['username']
+  if new_name==old:return user
+  if not isinstance(new_name,str) or not USERNAME.match(new_name):raise AccountError(400,NAME_RULE)
+  if self._key(new_name)!=self._key(old) and self._key(new_name) in self.data['users']:raise AccountError(409,'Ta nazwa gracza jest już zajęta')
+  now=int(time.time())
+  with self.lock:
+   user['nameHistory'].append({'name':old,'from':user.get('nameSince') or user['created'],'to':now})
+   user['username']=new_name;user['nameSince']=now
+   self.data['users'].pop(self._key(old));self.data['users'][self._key(new_name)]=user
+   for s in self.data['sessions'].values():
+    if s['user']==self._key(old):s['user']=self._key(new_name)
+   for t in self.data.get('tickets',{}).values():
+    if t['user']==self._key(old):t['user']=self._key(new_name)
+   for u in self.data['users'].values():u['friends']=[new_name if f.lower()==old.lower() else f for f in u.get('friends',[])]
+   if old in self.presence:self.presence[new_name]=self.presence.pop(old)
+   self._save()
+  return user
  def _save(self):
   tmp=self.path.with_suffix('.tmp');tmp.write_text(json.dumps(self.data,indent=1));os.replace(tmp,self.path)
  @staticmethod
@@ -48,7 +81,8 @@ class Accounts:
   with self.lock:
    if self._key(username) in self.data['users']:raise AccountError(409,'Ta nazwa gracza jest już zajęta')
    user={'username':username,'email':'','salt':None,'hash':None,'identities':{},'country':country or None,'created':int(time.time()),'avatar':None,'friends':[],
-    'settings':json.loads(json.dumps(DEFAULT_SETTINGS)),'stats':{'rounds':0,'kills':0,'deaths':0,'honor':0,'lastPlayed':None},'nameHistory':[]}
+    'settings':json.loads(json.dumps(DEFAULT_SETTINGS)),'stats':{'rounds':0,'kills':0,'deaths':0,'honor':0,'lastPlayed':None},'nameHistory':[],
+    'id':secrets.token_hex(8),'serviceNo':self._next_service_no()}
    user.update(fields);self.data['users'][self._key(username)]=user;self._save()
   return user
  def _session(self,key):

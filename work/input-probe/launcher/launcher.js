@@ -29,6 +29,38 @@ const EXTRA={
  lastStart:{en:'{n} MB at the last start',pl:'{n} MB przy ostatnim starcie'},filesOnDemand:{en:'Files download when the game needs them',pl:'Pliki pobierają się, gdy gra ich potrzebuje'},
  someFeaturesChrome:{en:'Some options need Chrome or Edge',pl:'Część opcji wymaga Chrome lub Edge'},storageOf:{en:'{u} of {q} available',pl:'{u} z {q} dostępnych'},
  deleted:{en:'Deleted',pl:'Usunięto'},copied:{en:'Copied',pl:'Skopiowano'},copyFailed:{en:'Copy failed',pl:'Nie skopiowano'},
+ jacketEyebrow:{en:'Personnel jacket · Service no. {n}',pl:'Teczka personalna · Nr służbowy {n}'},america_s_army_2_8_5:{en:"America's Army 2.8.5",pl:"America's Army 2.8.5"},
+ name_history:{en:'Name history',pl:'Historia nazw'},hide_name_history:{en:'Hide name history',pl:'Ukryj historię nazw'},player_name_history:{en:'Player name history',pl:'Historia nazwy gracza'},
+ current:{en:'Current',pl:'Obecna'},to:{en:'to',pl:'do'},today:{en:'today',pl:'dziś'},
+ stats_stay_on_one_account_name_changes_are_logge:{en:'Stats stay on one account. Name changes are logged with the date.',pl:'Statystyki zostają na jednym koncie. Zmiany nazwy są zapisywane z datą.'},
+ noClan:{en:'No clan yet',pl:'Bez klanu'},onlineInGameC:{en:'Online, in game',pl:'Online, w grze'},friendAdded:{en:'Friend added',pl:'Dodano do znajomych'},open_clan:{en:'Open clan',pl:'Otwórz klan'},
+ positions:{en:'#{g} global · #{c} in {n}',pl:'#{g} globalnie · #{c} w kraju {n}'},notRankedYet:{en:'Not ranked yet',pl:'Jeszcze bez pozycji'},
+ honorNeed:{en:'{p}% · {n} score needed',pl:'{p}% · brakuje {n} pkt'},maxHonor:{en:'Highest honor reached',pl:'Najwyższy honor'},
+ promotion:{en:'Rank: {r}. Promotion to {n}: {s} score to go.',pl:'Stopień: {r}. Awans na {n}: brakuje {s} pkt wyniku.'},topRank:{en:'Rank: {r}. Highest rank.',pl:'Stopień: {r}. Najwyższy stopień.'},
+ kdLabel:{en:'K/D',pl:'K/D'},perHour:{en:'{n} per hour',pl:'{n} na godzinę'},underHour:{en:'Less than an hour played',pl:'Mniej niż godzina gry'},roundsN:{en:'{n} rounds',pl:'Rund: {n}'},
+ noRoundsShort:{en:'No rounds tracked yet',pl:'Brak rozegranych rund'},noRoundsShortFull:{en:'No rounds tracked yet.',pl:'Brak rozegranych rund.'},
+ noRoundsYet:{en:'No rounds tracked yet. Stats appear here after the first ranked round on a multiplayer server.',pl:'Brak rozegranych rund. Statystyki pojawią się po pierwszej rundzie rankingowej na serwerze gry.'},
+ popularityHint:{en:'Friends and profile views in the last 30 days.',pl:'Znajomi i wyświetlenia profilu w ostatnich 30 dniach.'},
+ bestDay:{en:'Last 30 days · best day {n} pts',pl:'Ostatnie 30 dni · najlepszy dzień {n} pkt'},last30:{en:'Last 30 days',pl:'Ostatnie 30 dni'},
+ mapsN:{en:'Maps ({n})',pl:'Mapy ({n})'},enter_a_map_name:{en:'Enter a map name',pl:'Wpisz nazwę mapy'},noMapsYet:{en:'No maps played on ranked servers yet.',pl:'Brak map rozegranych na serwerach rankingowych.'},
+ noMapMatch:{en:'No map matches this name.',pl:'Żadna mapa nie pasuje do tej nazwy.'},details:{en:'Details',pl:'Szczegóły'},hide:{en:'Hide',pl:'Ukryj'},
+ last_seen:{en:'Last seen',pl:'Ostatnio'},time_played:{en:'Time played',pl:'Czas gry'},match_history:{en:'Match history',pl:'Historia meczów'},
+ filterWith:{en:'Filter matches played with...',pl:'Filtruj mecze z graczem...'},noMatchesYet:{en:'No matches tracked yet. A round enters history when at least 3 people are playing.',pl:'Brak zapisanych meczów. Runda trafia do historii, gdy grają co najmniej 3 osoby.'},
+ noMatchMatch:{en:'No match with this player.',pl:'Brak meczu z tym graczem.'},server_and_map:{en:'Server and map',pl:'Serwer i mapa'},played:{en:'Played',pl:'Rozegrano'},
+ kdPair:{en:'K / D',pl:'K / D'},kdr:{en:'KDR',pl:'KDR'},length:{en:'Length',pl:'Długość'},withN:{en:'With {n}',pl:'Z: {n}'},load_more_matches:{en:'Load more matches',pl:'Wczytaj więcej meczów'},
+ lastTracked:{en:'Last tracked: {s}, {d}',pl:'Ostatni zapis: {s}, {d}'},playtimeDay:{en:'{h} h ({d} h/day)',pl:'{h} h ({d} h/dzień)'},
+ noFriendsOnline:{en:'No friends online right now.',pl:'Nikt ze znajomych nie jest teraz online.'},bannerHint:{en:'Paste it on a forum or in your signature.',pl:'Wklej na forum albo w podpisie.'},
+ statsUnavailable:{en:'Stats are not available right now. Try again in a moment.',pl:'Statystyki są teraz niedostępne. Spróbuj za chwilę.'},
+ trackingN:{en:'Tracking {p} players with {k} kills. Only ranked servers count.',pl:'Śledzimy {p} graczy i {k} zabójstw. Liczą się tylko serwery rankingowe.'},
+ trackingNone:{en:'The ranking fills in from ranked servers once the multiplayer servers run. Only ranked servers count.',pl:'Ranking wypełni się z serwerów rankingowych, gdy ruszą serwery gry. Liczą się tylko serwery rankingowe.'},
+ noRankingYet:{en:'No ranked rounds yet. Players appear here after their first round on a ranked server.',pl:'Brak rund rankingowych. Gracze pojawią się tu po pierwszej rundzie na serwerze rankingowym.'},
+ noClansYet:{en:'No clans yet. Clan stats are the sum of their members.',pl:'Brak klanów. Statystyki klanu to suma jego członków.'},noClansMatch:{en:'No clan matches these filters.',pl:'Żaden klan nie pasuje do filtrów.'},
+ searchClan:{en:'Search clan',pl:'Szukaj klanu'},pageInfo:{en:'Page {p} of {n} · {k} per page',pl:'Strona {p} z {n} · {k} na stronę'},killsKd:{en:'{k} kills · K/D {d}',pl:'{k} zabójstw · K/D {d}'},
+ clanCol:{en:'Clan',pl:'Klan'},scoreNeeded:{en:'Score from',pl:'Wynik od'},
+ rankingClans:{en:'Ranking · Clans',pl:'Ranking · Klany'},noSuchClan:{en:'There is no clan with this tag.',pl:'Nie ma klanu z tym tagiem.'},clan_profile:{en:'Clan profile',pl:'Profil klanu'},
+ registered:{en:'Registered {d}',pl:'Założony {d}'},clanPos:{en:'#{n} in clan ranking',pl:'#{n} w rankingu klanów'},clan_discord:{en:'Clan Discord',pl:'Discord klanu'},share:{en:'Share',pl:'Udostępnij'},
+ online_now:{en:'Online now',pl:'Teraz online'},total_kills:{en:'Total kills',pl:'Zabójstwa razem'},total_deaths:{en:'Total deaths',pl:'Zgony razem'},sumOf:{en:'Sum of {n} members',pl:'Suma {n} członków'},
+ clan_average:{en:'Clan average',pl:'Średnia klanu'},membersN:{en:'Members ({n})',pl:'Członkowie ({n})'},member:{en:'Member',pl:'Członek'},joined:{en:'Joined',pl:'Dołączył'},
  registerFailed:{en:'Registration failed',pl:'Nie udało się założyć konta'},
  create_account_and_play:{en:'Create account and play',pl:'Załóż konto i graj'},
  create_a_player_account:{en:'Create a player account',pl:'Załóż konto gracza'},
@@ -61,7 +93,7 @@ const SAMPLES=await (await fetch(new URL('design-samples.json',import.meta.url))
 const t=(k,vars)=>{const e=EXTRA[k]||STRINGS[k];let v=e?(e[lang]??e.en):k;if(vars)for(const [a,b] of Object.entries(vars))v=v.replace('{'+a+'}',b);return v;};
 function applyLanguage(){document.documentElement.lang=lang;$$('#language [data-lang]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lang===lang)));
  $$('[data-i18n]').forEach(el=>el.textContent=t(el.dataset.i18n));$$('[data-i18n-html]').forEach(el=>el.innerHTML=t(el.dataset.i18nHtml));
- $$('[data-i18n-placeholder]').forEach(el=>{el.placeholder=t(el.dataset.i18nPlaceholder);el.setAttribute('aria-label',el.placeholder);});$$('[data-i18n-aria]').forEach(el=>el.setAttribute('aria-label',t(el.dataset.i18nAria)));setAuthMode(authMode);renderMe();renderServers();}
+ $$('[data-i18n-placeholder]').forEach(el=>{el.placeholder=t(el.dataset.i18nPlaceholder);el.setAttribute('aria-label',el.placeholder);});$$('[data-i18n-aria]').forEach(el=>el.setAttribute('aria-label',t(el.dataset.i18nAria)));setAuthMode(authMode);renderMe();renderServers();if(!$('#pageView').classList.contains('hidden'))renderRoute();}
 
 async function api(path,body){const r=await fetch('/api/'+path,body===undefined?{credentials:'same-origin'}:{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
  const data=await r.json().catch(()=>({error:'HTTP '+r.status}));if(!r.ok)throw Object.assign(new Error(data.error||'HTTP '+r.status),{status:r.status});return data;}
@@ -71,6 +103,7 @@ function paintAvatar(el,user){el.textContent='';if(user?.avatar){const i=documen
 const monthYear=ts=>lang==='pl'?new Date(ts*1000).toLocaleDateString('pl-PL',{day:'numeric',month:'long',year:'numeric'}).replace(/^\d+\s+/,''):new Date(ts*1000).toLocaleDateString('en-US',{month:'long',year:'numeric'});
 
 async function refreshMe(){try{me=await api('me');}catch{me=null;}
+ if(me)try{const p=await api('stats/player/'+encodeURIComponent(me.username));me.stats={...me.stats,honor:p.stats.honor.level};}catch{}
  if(me?.settings?.language&&me.settings.language!==lang){lang=me.settings.language;localStorage.setItem('aaLang',lang);applyLanguage();}else renderMe();}
 function renderMe(){$('#guest').classList.toggle('hidden',!!me);$('#account').classList.toggle('hidden',!me);if(!me)return $('#userMenu').classList.add('hidden');
  for(const el of [$('#userAvatar'),$('#menuAvatar')])paintAvatar(el,me);
@@ -177,8 +210,9 @@ $('#setupCancel').onclick=()=>{pendingInfo=null;closeAll();};
 
 // Modals: each window sits in an overlay with id <window>Overlay; the photo is dimmed while one is open.
 const overlays=()=>$$('.overlay');
-function open(id){overlays().forEach(m=>m.classList.add('hidden'));$('#userMenu').classList.add('hidden');const m=$('#'+id+'Overlay');if(!m)return;
- if(id==='settings')loadSettingsForm();if(id==='profile')renderProfile();if(id==='friends'){$('#friendError').classList.add('hidden');$('#friendForm').classList.remove('error');renderFriends();}if(id==='supportModal'||id==='discordModal')renderLinks();if(id==='auth')resetAuthError();
+function open(id){if(PAGES[id])return go(id==='profile'?'#/player/'+encodeURIComponent(me.username):'#/'+id);
+ overlays().forEach(m=>m.classList.add('hidden'));$('#userMenu').classList.add('hidden');const m=$('#'+id+'Overlay');if(!m)return;
+ if(id==='settings')loadSettingsForm();if(id==='friends'){$('#friendError').classList.add('hidden');$('#friendForm').classList.remove('error');renderFriends();}if(id==='supportModal'||id==='discordModal')renderLinks();if(id==='auth')resetAuthError();
  m.classList.remove('hidden');document.body.classList.add('dimmed');(m.querySelector('input:not([type=checkbox]):not([type=file]),select,textarea')||m.querySelector('button'))?.focus();}
 function closeAll(){overlays().forEach(m=>m.classList.add('hidden'));document.body.classList.remove('dimmed');}
 document.addEventListener('click',e=>{const o=e.target.closest('[data-open]');if(o){e.preventDefault();if(['profile','friends','settings'].includes(o.dataset.open)&&!me){afterAuth=o.dataset.open;return open('auth');}open(o.dataset.open);return;}
@@ -215,10 +249,7 @@ $('#avatarFile').onchange=async e=>{const file=e.target.files[0];e.target.value=
  const img=await createImageBitmap(file);const c=document.createElement('canvas');c.width=c.height=256;const s=Math.min(img.width,img.height);c.getContext('2d').drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,256,256);
  try{await api('avatar',{avatar:c.toDataURL('image/jpeg',.85)});await refreshMe();}catch(err){console.warn(err);}};
 
-// Profile and friends
-function renderProfile(){if(!me)return;paintAvatar($('#profileAvatar'),me);$('#profileName').textContent=me.username;
- $('#profileSince').textContent=t('memberSince',{d:monthYear(me.created)});
- $('#statRounds').textContent=me.stats.rounds;$('#statHonor').textContent=me.stats.honor;$('#statKills').textContent=me.stats.kills;$('#statLast').textContent=me.stats.lastPlayed?new Date(me.stats.lastPlayed*1000).toLocaleDateString(lang):'–';}
+// Friends, help, support, Discord
 const isPlaceholder=v=>/\[[A-Z_]+\]/.test(v);
 function renderLinks(){$('#supportGoal').textContent=PROJECT_LINKS.supportGoal;$('#discordInvite').textContent=PROJECT_LINKS.discordInvite;
  for(const [id,url] of [['#supportLink',PROJECT_LINKS.supportUrl],['#discordLink',PROJECT_LINKS.discordInvite]]){const a=$(id),off=isPlaceholder(url);
@@ -472,7 +503,7 @@ const dl={bytes:0,file:'',samples:[],expected:0,timer:0};
 const nf=(v,d=0)=>new Intl.NumberFormat(lang==='pl'?'pl-PL':'en-US',{minimumFractionDigits:d,maximumFractionDigits:d}).format(v);
 const mb=b=>{const m=b/1048576;return nf(m,m<100?1:0);};
 function startDownload(srv){Object.assign(dl,{bytes:0,file:'',samples:[[performance.now(),0]],expected:Number(localStorage.getItem('aaLoadBytes'))||0});
- closeAll();$('#home').classList.add('hidden');$('#download').classList.remove('hidden');
+ closeAll();$('#home').classList.add('hidden');$('#pageView').classList.add('hidden');document.body.classList.remove('paging');$('#download').classList.remove('hidden');
  $('#dlServer').textContent=srv.name+' · '+srv.map;$('#progressText').textContent=t('downloading_game_files');
  $('#progressDetail').classList.add('hidden');$('#progressTrack').classList.toggle('indeterminate',!dl.expected);
  stopDownloadTimer();dl.timer=setInterval(renderDownload,500);renderDownload();$('#dlCancel').focus();}
@@ -532,8 +563,215 @@ function bindScreen(c){screen=c;
  c.addEventListener('wheel',ev=>{ev.preventDefault();send({kind:'wheel',delta:ev.deltaY<0?120:-120});},{passive:false});}
 bindScreen(screen);
 
+// Stats pages (design profile.html, toplist.html, clan-profile.html; README sections 5 and 7). Routes: #/player/<name>,
+// #/ranking, #/clan/<tag>. Data comes from /api/stats/*; empty data shows empty states, never invented numbers.
+const PAGES={profile:1,ranking:1,clan:1};
+const fmtN=v=>v==null?'-':nf(v);
+const fmtKD=v=>v==null?'-':nf(v,2);
+const hm=(sec,sep='h ')=>{const m=Math.round((sec||0)/60);return Math.floor(m/60)+sep+String(m%60).padStart(2,'0')+'m';};
+const hours=sec=>nf(Math.round((sec||0)/3600))+' h';
+const dateStr=ts=>ts?new Date(ts*1000).toLocaleDateString(lang==='pl'?'pl-PL':'en-US',{day:'numeric',month:'short',year:'numeric'}):'-';
+const dateTime=ts=>ts?new Date(ts*1000).toLocaleString(lang==='pl'?'pl-PL':'en-US',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}):'-';
+const playerLink=(name,cls='plink')=>{const a=el('a',cls,name);a.href='#/player/'+encodeURIComponent(name);return a;};
+const clanLink=(tag,text)=>{const a=el('a','plink',text);a.href='#/clan/'+encodeURIComponent(tag);return a;};
+const insignia=(r,size=24)=>{const i=el('img','insignia');i.src='launcher/assets/ranks/'+r.icon+'.svg';i.alt=r.name;i.title=r.name;i.width=i.height=size;return i;};
+const meterEl=(p,color)=>{const m=el('span','meter');const b=el('span');b.style.width=Math.max(0,Math.min(100,p||0))+'%';if(color)b.style.background=color;m.appendChild(b);return m;};
+const emptyEl=key=>el('p','empty-state',t(key));
+const panel=(cls,title,...kids)=>{const s=el('section','panel '+(cls||''));if(title){const h=el('div','panel-head');h.appendChild(typeof title==='string'?el('h2','',title):title);s.appendChild(h);}s.append(...kids);return s;};
+function showPage(id){$('#home').classList.add('hidden');$('#download').classList.add('hidden');$('#pageView').classList.remove('hidden');document.body.classList.add('paging');
+ for(const p of Object.keys(PAGES))$('#'+p).classList.toggle('hidden',p!==id);$('#pageView').scrollTop=0;}
+function hidePages(){$('#pageView').classList.add('hidden');document.body.classList.remove('paging');if(!running)$('#home').classList.remove('hidden');}
+function route(){closeAll();renderRoute();}
+async function renderRoute(){const h=decodeURIComponent(location.hash||'');let m;
+ if((m=/^#\/player\/(.+)$/.exec(h)))return renderJacket(m[1]);
+ if(h==='#/ranking')return renderRanking();
+ if((m=/^#\/clan\/(.+)$/.exec(h)))return renderClan(m[1]);
+ if(h.startsWith('#/')||h==='#'||h==='')hidePages();}
+window.addEventListener('hashchange',route);
+function go(hash){if(location.hash===hash)route();else location.hash=hash;}
+async function copyText(btn,text){try{await navigator.clipboard.writeText(text);btn.textContent=t('copied');}catch{btn.textContent=t('copyFailed');}const k=btn.dataset.i18n;setTimeout(()=>{btn.textContent=t(k);},2000);}
+const btnEl=(cls,key,onclick)=>{const b=i18nEl('button','btn '+cls,key);b.type='button';if(onclick)b.onclick=onclick;return b;};
+
+// Player profile: personnel jacket
+let jacketReq=0;
+async function renderJacket(name){const req=++jacketReq;showPage('profile');const box=$('#profile');
+ let p;try{p=await api('stats/player/'+encodeURIComponent(name));}catch(err){if(req!==jacketReq)return;box.replaceChildren(el('p','eyebrow',t('ranking')),panel('','',emptyEl(err.status===404?'noSuchPlayer':'statsUnavailable')));return;}
+ if(req!==jacketReq)return;const s=p.stats,own=me&&me.username===p.name;
+ // Header: avatar, rank, name + name history, country, clan, status, actions
+ const av=el('span','avatar s128');paintAvatar(av,{username:p.name,avatar:p.avatar});
+ const rankRow=el('div','rank-row');rankRow.append(insignia(s.rank,40),el('span','rank-name',s.rank.name+' · '+s.rank.abbr));
+ const nameRow=el('div','name-row');nameRow.appendChild(el('h1','jacket-name',p.name));
+ const histWrap=el('div','hist-wrap'),histBtn=btnEl('btn-outline btn-small-h','name_history');histBtn.setAttribute('aria-expanded','false');
+ const pop=el('div','hist-pop glass hidden');pop.setAttribute('role','dialog');pop.appendChild(i18nEl('span','label','player_name_history'));
+ for(const h of p.nameHistory){const it=el('div','hist-item'),top=el('span','hist-top');top.appendChild(el('span','hn',h.name));if(h.current)top.appendChild(i18nEl('span','tag tag-current','current'));
+  it.append(top,el('span','hd',dateStr(h.from)+' '+t('to')+' '+(h.to?dateStr(h.to):t('today'))));pop.appendChild(it);}
+ pop.appendChild(i18nEl('span','hist-note','stats_stay_on_one_account_name_changes_are_logge'));
+ histBtn.onclick=()=>{const openNow=pop.classList.toggle('hidden');histBtn.setAttribute('aria-expanded',String(!openNow));histBtn.textContent=t(openNow?'name_history':'hide_name_history');histBtn.dataset.i18n=openNow?'name_history':'hide_name_history';};
+ histWrap.append(histBtn,pop);nameRow.appendChild(histWrap);
+ const meta=el('div','jacket-meta');
+ if(p.country){const c=el('span','with-flag');c.append(flagImg(p.country),countryName(p.country));meta.appendChild(c);}
+ const clanSpan=el('span');if(p.clan)clanSpan.append(t('clan_2')+' ',clanLink(p.clan.tag,'['+p.clan.tag+'] '+p.clan.name));else clanSpan.append(t('noClan'));meta.appendChild(clanSpan);
+ meta.appendChild(el('span',p.online?'status-on':'status-off',p.inGame?t('onlineInGameC'):p.online?t('online_in_the_launcher'):p.lastSeen?t('lastSeen',{t:ago(p.lastSeen)}):t('offline')));
+ const acts=el('div','jacket-actions');
+ if(me&&!own&&!me.friends.some(f=>f.toLowerCase()===p.name.toLowerCase())){const b=btnEl('btn-row','add_friend',async()=>{b.disabled=true;try{await api('friends/add',{username:p.name});await refreshMe();b.textContent=t('friendAdded');}catch(err){b.disabled=false;b.textContent=err.message;}});acts.appendChild(b);}
+ if(p.clan)acts.appendChild(btnEl('btn-outline','open_clan',()=>go('#/clan/'+encodeURIComponent(p.clan.tag))));
+ const share=btnEl('btn-outline','share_profile',()=>copyText(share,location.origin+location.pathname+'#/player/'+encodeURIComponent(p.name)));acts.appendChild(share);
+ const who=el('div','jacket-who');who.append(rankRow,nameRow,meta,acts);
+ const left=el('div','jacket-id');left.append(av,who);
+ // Honor box
+ const hb=el('div','honor-box'),hh=el('div','between');hh.append(i18nEl('span','label','honor'),el('span','label',p.positions?t('positions',{g:nf(p.positions.global),c:p.positions.country?nf(p.positions.country):'-',n:p.country?countryName(p.country):''}):t('notRankedYet')));
+ const hl=el('div','honor-line');const nb=el('div','honor-bar');nb.append(meterEl(s.honor.percent,'var(--aac-honor)'),el('span','hint',s.honor.need?t('honorNeed',{p:Math.floor(s.honor.percent),n:nf(s.honor.toGo)}):t('maxHonor')));
+ hl.append(el('span','honor-now mono',String(s.honor.level)),nb,el('span','honor-next mono',s.honor.need?String(s.honor.level+1):''));
+ const promo=s.rank.next!=null?t('promotion',{r:s.rank.name,n:s.rank.nextName,s:nf(s.rank.next-s.score)}):t('topRank',{r:s.rank.name});
+ hb.append(hh,hl,el('span','hint faint',promo),meterEl(s.rank.percent,'var(--aac-gold)'));
+ const head=el('section','panel jacket-head');head.append(left,hb);
+ // Headline stats
+ const tile=(label,val,cls,sub)=>{const x=el('div','stat-tile');x.append(i18nEl('span','label',label),el('span','big mono '+cls,val),el('span','hint',sub));return x;};
+ const per=v=>v==null?(p.tracked?t('underHour'):t('noRoundsShort')):t('perHour',{n:nf(v)});
+ const tiles=el('div','stat-tiles');tiles.append(tile('kills',fmtN(s.kills),'k',per(s.killsPerHour)),tile('deaths',fmtN(s.deaths),'d',per(s.deathsPerHour)),
+  tile('kdLabel',p.tracked?fmtKD(s.kd):'-','',p.tracked?t('roundsN',{n:nf(s.rounds)}):t('noRoundsShort')),tile('score',fmtN(s.score),'sc',per(s.scorePerHour)));
+ // Indicators
+ const ind=el('div','ind-tiles');
+ for(const [k,label,hint,color] of [['activity','activity','hours_played_in_the_last_30_days_100_at_30_h','var(--aac-activity)'],['popularity','popularity','popularityHint','var(--aac-popularity)'],['experience','experience','total_playtime_100_at_400_h','var(--aac-experience)']]){
+  const x=el('div','ind-tile'),ic=el('span','ind-icon'),img=el('img');img.src='launcher/assets/icons/'+k+'.svg';img.alt='';ic.appendChild(img);
+  const body=el('div','ind-body'),top=el('div','between');top.append(i18nEl('span','ind-name',label),el('span','mono ind-pct',nf(s.indicators[k],0)+'%'));top.lastChild.style.color=color;
+  body.append(top,meterEl(s.indicators[k],color),i18nEl('span','hint',hint));x.append(ic,body);ind.appendChild(x);}
+ // Daily score
+ const daily=el('div','daily');const best=Math.max(...p.daily.map(d=>d.score));
+ if(best>0){const bars=el('div','bars');for(const d of p.daily){const b=el('span','bar');b.style.height=Math.max(2,Math.round(100*d.score/best))+'%';b.title=d.day+': '+nf(d.score);bars.appendChild(b);}
+  const axis=el('div','axis');axis.append(el('span','',p.daily[0].day.slice(5)),el('span','',p.daily[15].day.slice(5)),el('span','',p.daily[29].day.slice(5)));daily.append(bars,axis);}
+ else daily.appendChild(emptyEl('noRoundsYet'));
+ const dHead=el('div','panel-head');dHead.append(i18nEl('h2','','daily_score'),el('span','hint',best>0?t('bestDay',{n:nf(best)}):t('last30')));
+ const dailyPanel=el('section','panel');dailyPanel.append(dHead,daily);
+ // Maps
+ const mapsPanel=el('section','panel'),mHead=el('div','panel-head'),mSearch=el('input','input input-s');mSearch.type='search';mSearch.placeholder=t('enter_a_map_name');mSearch.setAttribute('aria-label',mSearch.placeholder);
+ mHead.append(el('h2','',t('mapsN',{n:p.maps.length})),mSearch);const mList=el('div','maps-list');mapsPanel.append(mHead,mList);let openMap=null;
+ const drawMaps=()=>{const q=mSearch.value.trim().toLowerCase();const list=p.maps.filter(m=>!q||m.map.toLowerCase().includes(q));
+  if(!p.maps.length)return mList.replaceChildren(emptyEl('noMapsYet'));if(!list.length)return mList.replaceChildren(emptyEl('noMapMatch'));
+  const head=el('div','mrow mrow-head');head.append(i18nEl('span','label','map_2'),el('span'),i18nEl('span','label r','score'),i18nEl('span','label r','kills'),i18nEl('span','label r','kdLabel'),i18nEl('span','label r','time'),el('span'));
+  mList.replaceChildren(head,...list.map(m=>{const wrap=el('div','map-item'+(openMap===m.map?' open':''));const row=el('div','mrow');
+   const det=btnEl('btn-link',openMap===m.map?'hide':'details',()=>{openMap=openMap===m.map?null:m.map;drawMaps();});
+   row.append(thumbEl({map:m.map,thumb:MAP_THUMBS.has(slug(m.map))?slug(m.map):null}),el('span','mname',m.map),el('span','mono r sc',fmtN(m.score)),el('span','mono r',fmtN(m.kills)),el('span','mono r',fmtKD(m.kd)),el('span','mono r',hm(m.seconds)),det);wrap.appendChild(row);
+   if(openMap===m.map){const g=el('div','map-detail');const cell=(l,v,c)=>{const x=el('div','cell');x.append(i18nEl('span','label',l),el('span','mono '+(c||''),v));return x;};
+    const last=el('div','cell');last.append(i18nEl('span','label','last_seen'),el('span','v',m.lastServer||'-'),el('span','hint',dateTime(m.lastAt)));
+    g.append(cell('kills',fmtN(m.kills),'k'),cell('deaths',fmtN(m.deaths),'d'),cell('kdLabel',fmtKD(m.kd)),cell('time_played',hm(m.seconds)),cell('score',fmtN(m.score),'sc'),last);
+    const bars=el('div','map-ind');for(const [k,c] of [['activity','var(--aac-activity)'],['popularity','var(--aac-popularity)'],['experience','var(--aac-experience)']]){const x=el('div');x.append(i18nEl('span','label',k),meterEl(m.indicators[k],c));bars.appendChild(x);}
+    wrap.append(g,bars);}
+   return wrap;}));};
+ mSearch.oninput=drawMaps;drawMaps();
+ // Match history
+ const mhPanel=el('section','panel'),mhHead=el('div','panel-head'),mhFilter=el('input','input input-s');mhFilter.type='search';mhFilter.placeholder=t('filterWith');mhFilter.setAttribute('aria-label',mhFilter.placeholder);
+ mhHead.append(i18nEl('h2','','match_history'),mhFilter);const mhList=el('div','match-list'),mhFoot=el('div','panel-foot');mhPanel.append(mhHead,mhList,mhFoot);let shown=10;
+ const drawMatches=()=>{const q=mhFilter.value.trim().toLowerCase();const list=p.matches.filter(m=>!q||(m.with||[]).some(n=>n.toLowerCase().includes(q)));
+  if(!p.matches.length)mhList.replaceChildren(emptyEl('noMatchesYet'));else if(!list.length)mhList.replaceChildren(emptyEl('noMatchMatch'));
+  else{const head=el('div','hrow hrow-head');for(const [k,c] of [['server_and_map',''],['played',''],['score','r'],['kdPair','r'],['kdr','r'],['length','r']])head.appendChild(i18nEl('span','label '+c,k));head.prepend(el('span'));
+   mhList.replaceChildren(head,...list.slice(0,shown).map(m=>{const r=el('div','hrow'),w=el('div','who');const sm=el('span','sm',m.server+' · '+m.map);w.append(sm,el('span','hint',(m.with||[]).length?t('withN',{n:m.with.join(', ')}):''));
+    r.append(thumbEl({map:m.map,thumb:MAP_THUMBS.has(slug(m.map))?slug(m.map):null}),w,el('span','hint',dateTime(m.at)),el('span','mono r sc',fmtN(m.score)),el('span','mono r',m.kills+' / '+m.deaths),el('span','mono r',fmtKD(m.deaths?m.kills/m.deaths:m.kills)),el('span','mono r',hm(m.seconds)));return r;}));}
+  mhFoot.replaceChildren();if(list.length>shown){mhFoot.appendChild(btnEl('btn-outline','load_more_matches',()=>{shown+=10;drawMatches();}));}
+  const lt=el('span','hint');lt.textContent=p.lastTracked?t('lastTracked',{s:p.lastTracked.server+' · '+p.lastTracked.map,d:dateTime(p.lastTracked.at)}):'';mhFoot.appendChild(lt);};
+ mhFilter.oninput=()=>{shown=10;drawMatches();};drawMatches();
+ // Side column
+ const kv=(rows)=>{const box=el('div','kv');for(const [k,v,link] of rows){const r=el('div','kv-row');r.appendChild(i18nEl('span','k',k));const val=el('span','v');if(link)val.appendChild(link);else val.textContent=v;r.appendChild(val);box.appendChild(r);}return box;};
+ const days=Math.max(1,(Date.now()/1000-p.created)/86400);
+ const service=panel('',i18nEl('h2','','service_record'),kv([['in_service_since',dateStr(p.created)],['playtime',p.tracked?t('playtimeDay',{h:nf(Math.round(s.hours)),d:nf(s.hours/days,2)}):'0 h'],
+  ['longest_session',p.longestSession?hm(p.longestSession,':').replace('m',''):'-'],['rounds_played',nf(s.rounds)],['last_online',p.online?t('online'):p.lastSeen?dateTime(p.lastSeen):'-'],['last_server',p.lastTracked?.server||'-']]));
+ const side=el('aside','jacket-side');side.appendChild(service);
+ if(own){const fo=panel('',i18nEl('h2','','friends_online'));const list=el('div','fo-list');fo.appendChild(list);side.appendChild(fo);
+  Promise.all(p.friends.map(n=>api('profile/'+encodeURIComponent(n)).catch(()=>null))).then(ps=>{const on=ps.filter(x=>x?.online);if(!on.length)return list.replaceChildren(emptyEl('noFriendsOnline'));
+   list.replaceChildren(...on.map(f=>{const r=el('div','friend fo'+(f.inGame?' game':' on'));const a=el('span','avatar');paintAvatar(a,f);const w=el('div','who');w.append(playerLink(f.username,'n'),el('span','s',t(f.inGame?'onlineInGame':'onlineLauncher')));r.append(a,w);
+    if(f.inGame)r.appendChild(btnEl('btn-row btn-xs','join',()=>{go('#');open('play');refreshServers();}));return r;}));});}
+ for(const [key,data] of [['coop_missions',p.coop],['community_maps',p.community]])side.appendChild(panel('',i18nEl('h2','',key),data?kv([['playtime',hm(data.hours*3600)],['kills',nf(data.kills)],['deaths',nf(data.deaths)],['kdLabel',fmtKD(data.kd)],['score',nf(data.score)]]):emptyEl('noRoundsShortFull')));
+ const url=location.origin+location.pathname+'#/player/'+encodeURIComponent(p.name);
+ const banner=el('div','banner');const bi=el('div','bi');bi.append(insignia(s.rank,28));const bt=el('div','bt');bt.append(el('span','bn',p.name),el('span','bs',s.rank.name+' · '+t('honorN',{n:s.honor.level})));
+ const bk=el('div','bk mono');bk.append(el('span','',p.tracked?'K/D '+fmtKD(s.kd):''),el('span','',nf(Math.round(s.hours))+' h'+(p.positions?' · #'+p.positions.global:'')));banner.append(bi,bt,bk);
+ const bbBtn=btnEl('btn-outline btn-xs','copy_bbcode',()=>copyText(bbBtn,'[url='+url+']'+p.name+' · '+s.rank.name+' · '+t('honorN',{n:s.honor.level})+'[/url]'));
+ const lnBtn=btnEl('btn-outline btn-xs','copy_link',()=>copyText(lnBtn,url));const bRow=el('div','btn-line');bRow.append(bbBtn,lnBtn);
+ side.appendChild(panel('',i18nEl('h2','','player_banner'),banner,i18nEl('p','hint','bannerHint'),bRow));
+ const main=el('div','jacket-main');main.append(dailyPanel,mapsPanel,mhPanel);const cols=el('div','jacket-cols');cols.append(main,side);
+ box.replaceChildren(el('p','eyebrow',t('jacketEyebrow',{n:p.serviceNo})),head,tiles,ind,cols);}
+
+// Ranking: Players / Ranks / Clans
+const rk={tab:'players',period:'all',country:'',map:'',q:'',page:1,sort:null};let rkReq=0,rkData=null;
+async function renderRanking(){showPage('ranking');const box=$('#ranking');
+ if(!box.dataset.built){box.dataset.built='1';
+  const head=el('div','rank-head'),title=el('div');title.append(i18nEl('p','eyebrow','america_s_army_2_8_5'),i18nEl('h1','page-title','ranking'),el('p','lead-s'));title.lastChild.id='rkLead';
+  const tabs=el('div','seg seg-lg');tabs.setAttribute('role','tablist');for(const [k,l] of [['players','players_2'],['ranks','ranks'],['clans','clans']]){const b=i18nEl('button','btn',l);b.type='button';b.dataset.tab=k;b.setAttribute('role','tab');b.onclick=()=>{rk.tab=k;rk.page=1;rk.sort=null;loadRanking();};tabs.appendChild(b);}
+  head.append(title,tabs);const podium=el('div','podium');podium.id='rkPodium';
+  const pan=el('section','panel rank-panel'),f=el('div','filters');
+  const q=el('input','input');q.type='search';q.id='rkSearch';q.dataset.i18nPlaceholder='search_player';q.placeholder=t('search_player');let tm=0;q.oninput=()=>{clearTimeout(tm);tm=setTimeout(()=>{rk.q=q.value.trim();rk.page=1;loadRanking();},250);};
+  const c=el('select','input');c.id='rkCountry';c.setAttribute('aria-label',t('country'));c.onchange=()=>{rk.country=c.value;rk.page=1;loadRanking();};
+  const m=el('select','input');m.id='rkMap';m.setAttribute('aria-label',t('map_2'));m.onchange=()=>{rk.map=m.value;rk.page=1;loadRanking();};
+  const per=el('div','seg');per.id='rkPeriod';for(const [k,l] of [['all','all_time'],['30d','30_days'],['7d','7_days']]){const b=i18nEl('button','btn',l);b.type='button';b.dataset.v=k;b.onclick=()=>{rk.period=k;rk.page=1;loadRanking();};per.appendChild(b);}
+  const info=el('span','hint rk-info');info.id='rkInfo';f.append(q,c,m,per,info);
+  const table=el('div','rk-table');table.id='rkTable';const foot=el('div','rk-foot');foot.id='rkFoot';pan.append(f,table,foot);box.append(head,podium,pan);}
+ loadRanking();}
+async function loadRanking(){const req=++rkReq;const qs=new URLSearchParams({tab:rk.tab,period:rk.period,country:rk.country,map:rk.map,q:rk.q,page:rk.page});
+ let d;try{d=await api('stats/ranking?'+qs);}catch{d=null;}if(req!==rkReq)return;rkData=d;drawRanking();}
+function drawRanking(){const d=rkData;
+ $$('#ranking .seg-lg [data-tab]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===rk.tab)));$$('#rkPeriod [data-v]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===rk.period)));
+ $('#rkLead').textContent=d?(d.totals.players?t('trackingN',{p:nf(d.totals.players),k:nf(d.totals.kills)}):t('trackingNone')):t('statsUnavailable');
+ const cSel=$('#rkCountry');if(!cSel.options.length){fillCountries(cSel,rk.country,false);cSel.options[0].textContent=t('all_countries');}
+ const mSel=$('#rkMap');mSel.replaceChildren(Object.assign(el('option','',t('all_maps')),{value:''}),...(d?.maps||[]).map(x=>Object.assign(el('option','',x),{value:x})));mSel.value=rk.map;
+ const players=rk.tab==='players';$('#rkSearch').placeholder=t(rk.tab==='clans'?'searchClan':'search_player');
+ for(const id of ['#rkSearch','#rkCountry','#rkMap','#rkPeriod'])$(id).classList.toggle('hidden',rk.tab==='ranks');
+ $('#rkInfo').textContent=players&&d?t('pageInfo',{p:d.page,n:d.pages,k:d.perPage}):'';
+ const table=$('#rkTable'),foot=$('#rkFoot'),pod=$('#rkPodium');foot.replaceChildren();pod.replaceChildren();
+ if(!d)return table.replaceChildren(emptyEl('statsUnavailable'));
+ const cols=rk.tab==='players'?[['#','pos',''],['player','name',''],['honor','honor','r h'],['kills','kills','r k'],['deaths','deaths','r d'],['kdLabel','kd','r'],['score','score','r sc'],['time_played','seconds','r']]
+  :rk.tab==='clans'?[['#','position',''],['clanCol','tag',''],['members','members','r'],['avg_honor','avgHonor','r h'],['kills','kills','r k'],['deaths','deaths','r d'],['kdLabel','kd','r'],['score','score','r sc'],['time','seconds','r']]
+  :[['rank_2','score',''],['','name',''],['scoreNeeded','score','r sc'],['players_2','players','r'],['activity','a','r'],['popularity','p','r'],['experience','e','r']];
+ let rows=[...d.rows];if(rk.sort&&rk.tab!=='ranks'){const [k,dir]=rk.sort;rows.sort((a,b)=>((a[k]>b[k])-(a[k]<b[k]))*dir);}
+ const head=el('div','rk-row rk-'+rk.tab+' rk-hd');for(const [l,k,c] of cols){const b=el('button','label '+c.split(' ')[0],l==='#'?'#':l?t(l):'');b.type='button';
+  if(rk.tab!=='ranks'&&k!=='name'){b.onclick=()=>{rk.sort=[k==='pos'?'position':k,rk.sort?.[0]===k&&rk.sort[1]===-1?1:-1];drawRanking();};}else b.disabled=true;head.appendChild(b);}
+ if(!rows.length){table.replaceChildren(head,emptyEl(rk.tab==='clans'?(d.totals.players?'noClansMatch':'noClansYet'):(d.totals.players?'no_players_match_these_filters':'noRankingYet')));}
+ else table.replaceChildren(head,...rows.map(r=>{const row=el('div','rk-row rk-'+rk.tab);
+  if(rk.tab==='players'){const n=el('span','pl');if(r.country)n.appendChild(flagImg(r.country,countryName(r.country)));n.append(insignia(r.rank,22),playerLink(r.name));if(me?.username===r.name)row.classList.add('me');
+   row.append(el('span','mono pos'+(r.position<=3?' top':''),String(r.position)),n,el('span','mono r h',String(r.honor)),el('span','mono r k',nf(r.kills)),el('span','mono r d',nf(r.deaths)),el('span','mono r',fmtKD(r.kd)),el('span','mono r sc',nf(r.score)),el('span','mono r',hm(r.seconds,'h')));}
+  else if(rk.tab==='clans'){const n=el('span','pl');if(r.country)n.appendChild(flagImg(r.country,countryName(r.country)));n.appendChild(clanLink(r.tag,'['+r.tag+'] '+r.name));
+   row.append(el('span','mono pos',String(r.position)),n,el('span','mono r',String(r.members)),el('span','mono r h',String(r.avgHonor)),el('span','mono r k',nf(r.kills)),el('span','mono r d',nf(r.deaths)),el('span','mono r',fmtKD(r.kd)),el('span','mono r sc',nf(r.score)),el('span','mono r',hours(r.seconds)));}
+  else{const ind=k=>{const w=el('span','r ind');if(r.indicators[k]==null)w.textContent='-';else w.appendChild(meterEl(r.indicators[k],'var(--aac-'+k+')'));return w;};
+   row.append(insignia(r,28),el('span','pl',r.name+' · '+r.abbr),el('span','mono r sc',nf(r.score)),el('span','mono r',nf(r.players)),ind('activity'),ind('popularity'),ind('experience'));}
+  return row;}));
+ // Podium: top 3 of the players ranking
+ if(players&&rk.page===1&&!rk.q&&d.rows.length)for(const r of d.rows.slice(0,3)){const c=el('div','pod pod'+r.position);const w=el('div','pw');const nm=el('div','pn');if(r.country)nm.appendChild(flagImg(r.country));nm.appendChild(playerLink(r.name));
+  w.append(nm,el('span','hint',r.rank.name+' · '+t('honorN',{n:r.honor})),el('span','mono',t('killsKd',{k:nf(r.kills),d:fmtKD(r.kd)})));c.append(el('span','pod-n mono',String(r.position)),insignia(r.rank,36),w);pod.appendChild(c);}
+ // Pager and Show me
+ if(players&&d.pages>1){const pg=el('div','pager');const add=(label,page,cur)=>{const b=el('button','btn btn-page'+(cur?' cur':''),label);b.type='button';b.disabled=page<1||page>d.pages;b.onclick=()=>{rk.page=page;loadRanking();};pg.appendChild(b);};
+  add(t('previous'),d.page-1);const pages=[...new Set([1,d.page-1,d.page,d.page+1,d.pages])].filter(x=>x>=1&&x<=d.pages).sort((a,b)=>a-b);let prev=0;
+  for(const x of pages){if(x-prev>1)pg.appendChild(el('span','hint','...'));add(String(x),x,x===d.page);prev=x;}add(t('next'),d.page+1);foot.appendChild(pg);}
+ if(players&&d.me){const sm=el('div','show-me');sm.append(el('span','mono pos top','#'+d.me.position),insignia(d.me.rank,24),el('span','n',d.me.name),el('span','mono hint',t('killsKd',{k:nf(d.me.kills),d:fmtKD(d.me.kd)})));
+  if(d.me.page)sm.appendChild(btnEl('btn-link','show_me',()=>{rk.page=d.me.page;loadRanking();}));foot.appendChild(sm);}}
+
+// Clan profile
+let clanReq=0;
+async function renderClan(tag){const req=++clanReq;showPage('clan');const box=$('#clan');let c;
+ try{c=await api('stats/clan/'+encodeURIComponent(tag));}catch(err){if(req!==clanReq)return;box.replaceChildren(i18nEl('p','eyebrow','rankingClans'),panel('','',emptyEl(err.status===404?'noSuchClan':'statsUnavailable')));return;}
+ if(req!==clanReq)return;
+ const badge=el('span','clan-badge mono','['+c.tag+']');const info=el('div','clan-info');const meta=el('div','jacket-meta');
+ if(c.country){const x=el('span','with-flag');x.append(flagImg(c.country),countryName(c.country));meta.appendChild(x);}
+ const tg=el('span');tg.append(t('tag')+' ',el('b','gold mono','['+c.tag+']'));meta.append(tg,el('span','',t('registered',{d:dateStr(c.created)})));if(c.position)meta.appendChild(el('span','',t('clanPos',{n:c.position})));
+ const acts=el('div','jacket-actions');if(c.discord)acts.appendChild(Object.assign(i18nEl('a','btn btn-outline','clan_discord'),{href:c.discord,target:'_blank',rel:'noopener'}));
+ const share=btnEl('btn-outline','share',()=>copyText(share,location.origin+location.pathname+'#/clan/'+encodeURIComponent(c.tag)));acts.appendChild(share);
+ info.append(i18nEl('span','label','clan_profile'),el('h1','jacket-name',c.name),meta,acts);
+ const figs=el('div','clan-figs');const fig=(l,v,cls)=>{const x=el('div','tile');x.append(i18nEl('span','label',l),el('span','mono big '+(cls||''),v));return x;};
+ figs.append(fig('members',String(c.members.length)),fig('avg_honor',String(c.avgHonor),'h'),fig('online_now',String(c.online),'k'),fig('time_played',hours(c.totals.seconds)));
+ const head=el('section','panel clan-head');const l=el('div','jacket-id');l.append(badge,info);head.append(l,figs);
+ const tot=el('div','stat-tiles');const n=c.members.length;
+ const tile=(label,val,cls,sub)=>{const x=el('div','stat-tile');x.append(i18nEl('span','label',label),el('span','big mono '+cls,val),el('span','hint',sub));return x;};
+ tot.append(tile('total_kills',nf(c.totals.kills),'k',t('sumOf',{n})),tile('total_deaths',nf(c.totals.deaths),'d',t('sumOf',{n})),tile('kdLabel',fmtKD(c.totals.kd),'',t('clan_average')),tile('total_score',nf(c.totals.score),'sc',c.position?t('clanPos',{n:c.position}):''));
+ const pan=el('section','panel'),tabs=el('div','seg seg-lg'),body=el('div','rk-table');let tab='members';
+ const draw=()=>{tabs.querySelectorAll('button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===tab)));
+  if(tab==='members'){const hd=el('div','rk-row rk-members rk-hd');for(const [k,cl] of [['member',''],['honor','r'],['kills','r'],['deaths','r'],['kdLabel','r'],['score','r'],['joined',''],['time','r'],['status','']])hd.appendChild(i18nEl('span','label '+cl,k));
+   body.replaceChildren(hd,...c.members.map(m=>{const r=el('div','rk-row rk-members'),nm=el('span','pl');if(m.country)nm.appendChild(flagImg(m.country));nm.append(insignia(m.rank,22),playerLink(m.name));if(m.leader)nm.appendChild(i18nEl('span','tag tag-official','leader'));
+    r.append(nm,el('span','mono r h',String(m.honor)),el('span','mono r k',nf(m.kills)),el('span','mono r d',nf(m.deaths)),el('span','mono r',fmtKD(m.kd)),el('span','mono r sc',nf(m.score)),el('span','hint',dateStr(m.joined)),el('span','mono r',hours(m.seconds)),el('span',m.online?'status-on':'hint',t(m.online?'online':'offline')));return r;}));}
+  else{if(!c.maps.length)return body.replaceChildren(emptyEl('noMapsYet'));const hd=el('div','rk-row rk-cmaps rk-hd');for(const [k,cl] of [['map_2',''],['kills','r'],['deaths','r'],['kdLabel','r'],['score','r'],['time','r']])hd.appendChild(i18nEl('span','label '+cl,k));hd.prepend(el('span'));
+   body.replaceChildren(hd,...c.maps.map(m=>{const r=el('div','rk-row rk-cmaps');r.append(thumbEl({map:m.map,thumb:MAP_THUMBS.has(slug(m.map))?slug(m.map):null}),el('span','pl',m.map),el('span','mono r k',nf(m.kills)),el('span','mono r d',nf(m.deaths)),el('span','mono r',fmtKD(m.kd)),el('span','mono r sc',nf(m.score)),el('span','mono r',hours(m.seconds)));return r;}));}};
+ for(const [k,l] of [['members',t('membersN',{n})],['maps',t('map_stats')]]){const b=el('button','btn',l);b.type='button';b.dataset.tab=k;b.setAttribute('role','tab');b.onclick=()=>{tab=k;draw();};tabs.appendChild(b);}
+ pan.append(tabs,body);draw();
+ box.replaceChildren(i18nEl('p','eyebrow','rankingClans'),head,tot,pan);}
+
 // Presence: real online count from heartbeats.
 let where='launcher';function presence(w){if(w)where=w;if(me)api('presence',{where}).then(d=>{$('#onlineCount').textContent=d.online;}).catch(()=>{});}
 setInterval(()=>presence(),30000);
 
-buildSettings();applyLanguage();await refreshMe();applyLiveSettings();await refreshServers();presence();checkOAuthReturn();
+buildSettings();applyLanguage();await refreshMe();applyLiveSettings();route();await refreshServers();presence();checkOAuthReturn();
