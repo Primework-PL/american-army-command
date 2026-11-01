@@ -19,7 +19,7 @@ self.onmessage=async ({data})=>{
   const graphicsBackend={source:'Live worker WebGL2 context after verified draw/readback',available:()=>!gl.isContextLost(),createDevice:parameters=>{canvas.width=parameters.width;canvas.height=parameters.height;return createDeviceBackend(canvas);}};
   const read=async n=>{const response=await fetch(new URL(n,import.meta.url),{cache:'no-store'});if(!response.ok)throw Error('Missing '+n);return response.arrayBuffer();};
   let logCount=0;const onLog=line=>{logCount++;self.postMessage({status:'LOG',line,count:logCount});};
-  const r=await testEngine(read,undefined,{graphicsBackend,ticks:data.ticks,map:data.map,onLog});
+  const r=await testEngine(read,undefined,{graphicsBackend,ticks:data.ticks,map:data.map,press:data.press,moveTicks:data.after,onLog});
   await report({status:r.status,verificationStatus:r.verificationStatus,scope:'Test inicjalizacji; brak potwierdzonego renderowania Bridge i sterowania grą',completedMapReturns:r.loadMapReturns,probe,renderer:r.rendererReport,mainLoop:r.mainLoop,deviceSummary:r.deviceSummary,regressionNotes:r.regressionNotes});
  }catch(error){await report({status:'FAIL',error:error.message,probe});}
 };

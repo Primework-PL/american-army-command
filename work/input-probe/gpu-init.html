@@ -24,7 +24,7 @@ try{
   status.textContent=JSON.stringify({status:data.status,ticks:data.mainLoop?.ticksCompleted,tickCpuMs:data.mainLoop?.tickCpuMs?.slice(0,12),draws:data.deviceSummary?.geometryDraws,results:data.deviceSummary?.geometryResults,error:data.error},null,1);
  };
  worker.onerror=event=>{status.textContent=JSON.stringify({status:'FAIL',error:event.message});phase.textContent='Błąd workera';};
- const offscreen=canvas.transferControlToOffscreen();const params=new URLSearchParams(location.search);worker.postMessage({canvas:offscreen,ticks:Number(params.get('ticks'))||600,map:params.has('map')?params.get('map'):undefined},[offscreen]);
+ const offscreen=canvas.transferControlToOffscreen();const params=new URLSearchParams(location.search);worker.postMessage({canvas:offscreen,ticks:Number(params.get('ticks'))||600,map:params.has('map')?params.get('map'):undefined,press:params.get('press')||undefined,after:Number(params.get('after'))||undefined},[offscreen]);
  window.addEventListener('pagehide',()=>worker.terminate(),{once:true});
 }catch(error){status.textContent=JSON.stringify({status:'FAIL',error:error.message});phase.textContent='Błąd';}
 </script></html>

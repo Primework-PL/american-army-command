@@ -2,7 +2,7 @@
 
 Research prototype for running original America's Army 2.8.5 in a browser, with a future shared server directory and optional desktop launcher.
 
-**Status on 2026-10-31 (night): Bridge renders in Chrome. The original engine runs its main loop in the browser worker (3 original Ticks, 2 Presents) and all 3987 original draws of the first frames are rasterised by the WebGL2 fixed-function renderer (snow terrain, trees, bridge, HUD with compass, objective text and timer). Screenshots: evidence/bridge-frame-chrome-fog.png (lighting and distance fog applied), evidence/bridge-frame-chrome-all-draws.png. The player pawn exists (AGP_Character, PHYS_Walking, Health 100) but StudentController.bFrozen stays True after 11.7 s of level time, so no movement is verified yet. Measured: 60 ticks in Chrome at a median 35 ms worker CPU per tick (about 28 ticks/s of engine+render work, evidence/bridge-60-ticks-chrome.json); 120 FPS is not reached. Not yet: movement, sky box, audio, multiplayer, real-time frame pacing.** Passing tests verify explicitly bounded behaviour, not a working game.
+**Status on 2026-11-01: the original game boots to its splash screen in Chrome.** Normal startup (no map argument) loads Entry, opens the original intro page (the original binkw32 is translated and reads the intro movie; frames are not yet shown) and Escape, delivered through the original window procedure, moves to the AASplashPage, rendered by the original engine through WebGL2 (evidence/splash-screen-chrome.png). Bridge renders in-game (evidence/bridge-frame-chrome-fog.png); 7 of 71 maps start fully. Not yet: main menu/login, player movement, audio, multiplayer, 120 FPS.
 
 ## Current evidence
 
