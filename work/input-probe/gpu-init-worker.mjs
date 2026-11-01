@@ -10,7 +10,7 @@ async function report(result){
  }catch(error){self.postMessage({status:'REPORT_ERROR',error:error.message,result});}
 }
 let liveSession=null;const pendingInput=[];
-function applyInput(m){if(!liveSession)return pendingInput.push(m);if(m.kind==='exec'){const r=liveSession.exec?liveSession.exec(String(m.command||'')):{ok:false,error:'exec unavailable'};self.postMessage({status:'EXEC',id:m.id,command:m.command,...r});return;}if(m.kind==='key')liveSession.key(m.code,m.down,m.repeat);else if(m.kind==='move')liveSession.mouseMove(m.dx,m.dy,m.x,m.y);else if(m.kind==='button')liveSession.mouseButton(m.button,m.down);else if(m.kind==='wheel')liveSession.wheel(m.delta);}
+function applyInput(m){if(!liveSession)return pendingInput.push(m);if(m.kind==='props'){self.postMessage({status:'EXEC',id:m.id,command:'props '+m.className,ok:true,lines:liveSession.properties?liveSession.properties(String(m.className||''),m.pattern?String(m.pattern):''):[]});return;}if(m.kind==='exec'){const r=liveSession.exec?liveSession.exec(String(m.command||'')):{ok:false,error:'exec unavailable'};self.postMessage({status:'EXEC',id:m.id,command:m.command,...r});return;}if(m.kind==='key')liveSession.key(m.code,m.down,m.repeat);else if(m.kind==='move')liveSession.mouseMove(m.dx,m.dy,m.x,m.y);else if(m.kind==='button')liveSession.mouseButton(m.button,m.down);else if(m.kind==='wheel')liveSession.wheel(m.delta);}
 function runLive(session,fpsLimit){
  const minFrameMs=fpsLimit>0?1000/fpsLimit:0;
  liveSession=session;pendingInput.splice(0).forEach(applyInput);let heapReports=0;let last=performance.now(),second=last,frames=0,failed=null;

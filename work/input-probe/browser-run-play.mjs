@@ -41,6 +41,7 @@ if(live){
  for(const action of (process.env.AAC_ACTIONS||'').split(';').map(x=>x.trim()).filter(Boolean)){
   const [kind,...rest]=action.split(':');const arg=rest.join(':');
   if(kind==='exec'||kind==='q')step(action,{lines:(await exec(arg))?.lines?.slice(0,8)});
+  else if(kind==='props'){const r=await ev(`(async()=>{const n=(window.aaExec||[]).length;aaProps(...${JSON.stringify(arg.split('~'))});for(let i=0;i<100;i++){await new Promise(r=>setTimeout(r,100));if((window.aaExec||[]).length>n)return window.aaExec[window.aaExec.length-1];}return null;})()`);step(action,{lines:r?.lines||[]});}
   else if(kind==='key'){await ev(`document.querySelector('#screen').focus()`);await tap(arg,arg.replace(/^Key|^Digit/,'').toLowerCase(),VK[arg]||0,150);step(action,{});}
   else if(kind==='click'){const [x,y]=arg.split(',').map(Number);const [px,py]=await toPage(x,y);await send('Input.dispatchMouseEvent',{type:'mouseMoved',x:px,y:py},sessionId);await sleep(200);
    await send('Input.dispatchMouseEvent',{type:'mousePressed',x:px,y:py,button:'left',clickCount:1},sessionId);await sleep(150);await send('Input.dispatchMouseEvent',{type:'mouseReleased',x:px,y:py,button:'left',clickCount:1},sessionId);step(action,{});}

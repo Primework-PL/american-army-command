@@ -719,8 +719,16 @@ export async function testEngine(read, clock={unixMs:()=>Date.now(),monotonicMs:
    // A live session runs for as long as the player keeps the tab open: no diagnostic CPU or entry budget applies.
    executionDeadline=Infinity;options.entryLimit=Infinity;tickReadLimit=Infinity;
    let cursor={x:512,y:384},buttons=0;inputSource.focus?.(true);const live={ticks:0,errors:[]};
+   // Owner decision: every player has all training completed, so every map, mode and server is open to everyone.
+   // PlayerController.iCompleted is int[33] at +0xcec (completed missions as bits, from the original property table);
+   // all bits are set on every player controller on this machine (client and server side) every ~2 s.
+   const unlockTraining=options.unlockTraining??true;let trainingControllers=[],trainingScanTick=-1;
+   const completeAllTraining=()=>{const objects=get(0x121ce98),count=get(0x121ce9c);
+    if(trainingScanTick<0||live.ticks-trainingScanTick>600){trainingScanTick=live.ticks;trainingControllers=[];
+     for(let i=0;i<count;i++){const o=get(objects+i*4);if(!o)continue;let c;try{c=objectName(get(o+0x28));}catch{continue;}if(c==='StudentController'||c==='HumanController')trainingControllers.push(o);}}
+    for(const o of trainingControllers){if(get(objects+get(o+4)*4)!==o)continue;for(let k=0;k<33;k++)put(o+0xcec+k*4,0xffffffff);}};
    return {interactive:{
-    tick(seconds=1/60){try{pumpedMessages+=ui.session.pump();e.method(tickAddress,gameEngineResult,1,deltaBitsFor(Math.min(Math.max(seconds,0.001),0.1)),0,0,0);live.ticks++;return {ok:true};}catch(err){const where=err.target!==undefined?' at 0x'+err.target.toString(16):'';live.errors.push(err.message.slice(0,200)+where);return {ok:false,error:err.message.slice(0,300)+where};}},
+    tick(seconds=1/60){try{pumpedMessages+=ui.session.pump();e.method(tickAddress,gameEngineResult,1,deltaBitsFor(Math.min(Math.max(seconds,0.001),0.1)),0,0,0);live.ticks++;if(unlockTraining&&live.ticks%120===1)completeAllTraining();return {ok:true};}catch(err){const where=err.target!==undefined?' at 0x'+err.target.toString(16):'';live.errors.push(err.message.slice(0,200)+where);return {ok:false,error:err.message.slice(0,300)+where};}},
     key(code,down,repeat=false){const k=KEYS[code];if(!k)return false;inputSource.key(code,down);ui.session.queue.push({handle:viewport(),message:down?0x100:0x101,wparam:k[0],lparam:keyLParam(k[1],down,repeat),time:Math.floor(clock.monotonicMs())>>>0,x:cursor.x,y:cursor.y});return true;},
     mouseMove(dx,dy,x,y){inputSource.move(dx,dy);cursor={x:Math.round(x),y:Math.round(y)};ui.session.queue.push({handle:viewport(),message:0x200,wparam:buttons,lparam:((cursor.y&0xffff)<<16|(cursor.x&0xffff))>>>0,time:Math.floor(clock.monotonicMs())>>>0,x:cursor.x,y:cursor.y});},
     mouseButton(button,down){const m=MOUSE[button];if(!m)return;inputSource.button(button,down);buttons=down?buttons|m.mk:buttons&~m.mk;ui.session.queue.push({handle:viewport(),message:down?m.down:m.up,wparam:buttons,lparam:((cursor.y&0xffff)<<16|(cursor.x&0xffff))>>>0,time:Math.floor(clock.monotonicMs())>>>0,x:cursor.x,y:cursor.y});},
@@ -732,6 +740,12 @@ export async function testEngine(read, clock={unixMs:()=>Date.now(),monotonicMs:
      try{const result=e.method(execAddress,gameEngineResult,2,text,live.out.obj,0,0);return {ok:true,result,lines:live.out.lines.slice(0,200)};}
      catch(err){const where=err.target!==undefined?' at 0x'+err.target.toString(16):'';return {ok:false,error:err.message.slice(0,300)+where};}},
     heap:()=>guestMemory.stats(),
+    // Declared properties of a loaded class (name, property class) from the original object table, e.g. to find where
+    // the player profile keeps training and tour progress.
+    properties(className,pattern){const filter=pattern?new RegExp(pattern,'i'):null;const objects=get(0x121ce98),count=get(0x121ce9c);const safe=p=>{try{return p?objectName(p):null;}catch{return null;}};const out=[];
+     for(let i=0;i<count;i++){const o=get(objects+i*4);if(!o||safe(o)!==className||safe(get(o+0x28))!=='Class')continue;const seen=new Set();
+      for(let p=get(o+0x4c);p&&!seen.has(p)&&seen.size<1500;p=get(p+0x3c)){seen.add(p);const n=safe(p);if(filter&&!filter.test(n))continue;out.push(n+':'+safe(get(p+0x28))+(filter?' '+Array.from({length:8},(_,k)=>(get(p+0x40+k*4)>>>0).toString(16)).join(' '):''));}break;}
+     return out;},
     logs:()=>logs,state:()=>({ticks:live.ticks,errors:live.errors.slice(-5),activePage:null})
    }};
   }

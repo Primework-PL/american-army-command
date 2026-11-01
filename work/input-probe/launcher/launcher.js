@@ -541,6 +541,7 @@ function showGame(){if(gameRunning)return;gameRunning=true;closeAll();stopDownlo
  $('#gameHint').textContent=t('enterHint');}
 // Console commands for development and tests: aaConsole('GETALL Pawn Location') -> result arrives in window.aaExec.
 window.aaConsole=command=>{if(worker)worker.postMessage({kind:'exec',command,id:Date.now()});};
+window.aaProps=(className,pattern)=>{if(worker)worker.postMessage({kind:'props',className,pattern,id:Date.now()});};
 $('#exitGame').onclick=()=>{location.reload();};
 // Lock browser shortcuts (Chrome and Edge): in fullscreen, Ctrl+W/Ctrl+T go to the game; holding Esc leaves fullscreen.
 document.addEventListener('fullscreenchange',()=>{if(!CAN_KB_LOCK)return;if(document.fullscreenElement&&gameRunning&&localSettings().lockKeys)navigator.keyboard.lock().catch(()=>{});else navigator.keyboard.unlock();});
