@@ -1,0 +1,824 @@
+{
+ "Bridge": {
+  "exit": 0,
+  "seconds": 119,
+  "ticks": 3,
+  "tickCpuMs": [
+   3397,
+   39,
+   33
+  ],
+  "draws": 3987,
+  "presents": 2,
+  "lastLogs": [
+   "MOTD[2] is: ",
+   "MOTD[3] is: ",
+   "Finished precaching geometry in 52.503 seconds",
+   "Finished precaching textures in 45.259 seconds"
+  ]
+ },
+ "Bridge_SE": {
+  "exit": 0,
+  "seconds": 131,
+  "ticks": 3,
+  "tickCpuMs": [
+   3782,
+   40,
+   65
+  ],
+  "draws": 5289,
+  "presents": 2,
+  "lastLogs": [
+   "MOTD[2] is: ",
+   "MOTD[3] is: ",
+   "Finished precaching geometry in 67.521 seconds",
+   "Finished precaching textures in 60.251 seconds"
+  ]
+ },
+ "Entry": {
+  "exit": 0,
+  "seconds": 108,
+  "lastLogs": [
+   "MOTD[2] is: ",
+   "MOTD[3] is: ",
+   "Finished precaching geometry in 0.391 seconds",
+   "Finished precaching textures in 0.607 seconds"
+  ]
+ },
+ "Mountain_Pass": {
+  "exit": 0,
+  "seconds": 136,
+  "ticks": 3,
+  "tickCpuMs": [
+   3915,
+   78,
+   71
+  ],
+  "draws": 3305,
+  "presents": 2,
+  "lastLogs": [
+   "MOTD[2] is: ",
+   "MOTD[3] is: ",
+   "Finished precaching geometry in 37.333 seconds",
+   "Finished precaching textures in 35.083 seconds"
+  ]
+ },
+ "Woodland_Outpost": {
+  "exit": 0,
+  "seconds": 122,
+  "ticks": 3,
+  "tickCpuMs": [
+   3257,
+   42,
+   50
+  ],
+  "draws": 10245,
+  "presents": 2,
+  "lastLogs": [
+   "MOTD[2] is: ",
+   "MOTD[3] is: ",
+   "Finished precaching geometry in 83.065 seconds",
+   "Finished precaching textures in 82.759 seconds"
+  ]
+ },
+ "BRM_Range": {
+  "exit": 1,
+  "seconds": 34,
+  "boundary": "Engine init boundary: ORIGINAL_CPP_EXCEPTION: {\"exceptionBoundary\":23038948,\"exceptionPlan\":{\"frame\":23036448,\"handler\":17267258,\"info\":17444808,\"state\":0,\"tryLow\":0,\"tryHigh\":0,\"catchHigh\":1,\"typeName\":\".PAG\",\"catchAddr",
+  "lastLogs": [
+   "MOTD[2] is: ",
+   "MOTD[3] is: ",
+   "Finished precaching geometry in 83.065 seconds",
+   "Finished precaching textures in 82.759 seconds"
+  ]
+ },
+ "Border": {
+  "exit": 1,
+  "seconds": 28,
+  "boundary": "Engine init boundary: UNTRANSLATED_GUEST_FUNCTION at 0x103fab0 baseReturns=1 cacheBytes=67108864 contextSaveCount=0 garbageCollectionReturns=0 loadMapReturns=[{\"level\":170018880,\"className\":\"Level\",\"outerName\":\"Entry\",\"r",
+  "lastLogs": [
+   "MOTD[2] is: ",
+   "MOTD[3] is: ",
+   "Finished precaching geometry in 83.065 seconds",
+   "Finished precaching textures in 82.759 seconds"
+  ]
+ },
+ "Canyon": {
+  "exit": 1,
+  "seconds": 26,
+  "boundary": "Engine init boundary: UNTRANSLATED_GUEST_FUNCTION at 0x3321cb0 baseReturns=1 cacheBytes=67108864 contextSaveCount=891 garbageCollectionReturns=1 loadMapReturns=[{\"level\":170018880,\"className\":\"Level\",\"outerName\":\"Entry\",",
+  "lastLogs": [
+   "MOTD[2] is: ",
+   "MOTD[3] is: ",
+   "Finished precaching geometry in 83.065 seconds",
+   "Finished precaching textures in 82.759 seconds"
+  ]
+ },
+ "District": {
+  "exit": 1,
+  "seconds": 28,
+  "boundary": "Engine init boundary: UNTRANSLATED_GUEST_FUNCTION at 0x30691f0 baseReturns=1 cacheBytes=67108864 contextSaveCount=0 garbageCollectionReturns=0 loadMapReturns=[{\"level\":170018880,\"className\":\"Level\",\"outerName\":\"Entry\",\"r",
+  "lastLogs": [
+   "MOTD[2] is: ",
+   "MOTD[3] is: ",
+   "Finished precaching geometry in 83.065 seconds",
+   "Finished precaching textures in 82.759 seconds"
+  ]
+ },
+ "Dusk": {
+  "exit": 1,
+  "seconds": 27,
+  "boundary": "Engine init boundary: UNTRANSLATED_GUEST_FUNCTION at 0x30691f0 baseReturns=1 cacheBytes=67108864 contextSaveCount=0 garbageCollectionReturns=0 loadMapReturns=[{\"level\":170018880,\"className\":\"Level\",\"outerName\":\"Entry\",\"r",
+  "lastLogs": [
+   "MOTD[2] is: ",
+   "MOTD[3] is: ",
+   "Finished precaching geometry in 83.065 seconds",
+   "Finished precaching textures in 82.759 seconds"
+  ]
+ },
+ "ES2Border": {
+  "exit": 1,
+  "seconds": 14,
+  "boundary": "Engine init boundary: UNTRANSLATED_GUEST_FUNCTION at 0x10709450 baseReturns=1 cacheBytes=67108864 contextSaveCount=0 garbageCollectionReturns=0 loadMapReturns=[{\"level\":170018880,\"className\":\"Level\",\"outerName\":\"Entry\",\"",
+  "lastLogs": [
+   "MOTD[2] is: ",
+   "MOTD[3] is: ",
+   "Finished precaching geometry in 83.065 seconds",
+   "Finished precaching textures in 82.759 seconds"
+  ]
+ },
+ "ES2Bridge": {
+  "exit": 1,
+  "seconds": 25,
+  "boundary": "Engine init boundary: UNTRANSLATED_GUEST_FUNCTION at 0x103fab0 baseReturns=1 cacheBytes=67108864 contextSaveCount=0 garbageCollectionReturns=0 loadMapReturns=[{\"level\":170018880,\"className\":\"Level\",\"outerName\":\"Entry\",\"r",
+  "lastLogs": [
+   "MOTD[2] is: ",
+   "MOTD[3] is: ",
+   "Finished precaching geometry in 83.065 seconds",
+   "Finished precaching textures in 82.759 seconds"
+  ]
+ },
+ "ES2McKenna": {
+  "exit": 1,
+  "seconds": 29,
+  "boundary": "Engine init boundary: UNTRANSLATED_GUEST_FUNCTION at 0x30691f0 baseReturns=1 cacheBytes=67108864 contextSaveCount=0 garbageCollectionReturns=0 loadMapReturns=[{\"level\":170018880,\"className\":\"Level\",\"outerName\":\"Entry\",\"r",
+  "lastLogs": [
+   "MOTD[2] is: ",
+   "MOTD[3] is: ",
+   "Finished precaching geometry in 83.065 seconds",
+   "Finished precaching textures in 82.759 seconds"
+  ]
+ },
+ "Eagle_Tower": {
+  "exit": 1,
+  "seconds": 35,
+  "boundary": "Engine tick boundary: UNTRANSLATED_GUEST_FUNCTION at 0x11402370 ticksCompleted=0 baseReturns=1 cacheBytes=67108864 contextSaveCount=235 garbageCollectionReturns=1 loadMapReturns=[{\"level\":170018880,\"className\":\"Level\",\"o",
+  "lastLogs": [
+   "MOTD[2] is: ",
+   "MOTD[3] is: ",
+   "Finished precaching geometry in 83.065 seconds",
+   "Finished precaching textures in 82.759 seconds"
+  ]
+ },
+ "EandE": {
+  "exit": 1,
+  "seconds": 26,
+  "boundary": "Engine init boundary: UNTRANSLATED_GUEST_FUNCTION at 0x30691f0 baseReturns=1 cacheBytes=67108864 contextSaveCount=0 garbageCollectionReturns=0 loadMapReturns=[{\"level\":170018880,\"className\":\"Level\",\"outerName\":\"Entry\",\"r",
+  "lastLogs": [
+   "MOTD[2] is: ",
+   "MOTD[3] is: ",
+   "Finished precaching geometry in 83.065 seconds",
+   "Finished precaching textures in 82.759 seconds"
+  ]
+ },
+ "Entry2": {
+  "exit": 1,
+  "seconds": 31,
+  "boundary": "Engine tick boundary: UNTRANSLATED_GUEST_FUNCTION at 0x11e10bd0 ticksCompleted=1 baseReturns=1 cacheBytes=67108864 contextSaveCount=0 garbageCollectionReturns=1 loadMapReturns=[{\"level\":170018880,\"className\":\"Level\",\"out",
+  "lastLogs": [
+   "MOTD[2] is: ",
+   "MOTD[3] is: ",
+   "Finished precaching geometry in 83.065 seconds",
+   "Finished precaching textures in 82.759 seconds"
+  ]
+ },
+ "FLS": {
+  "exit": 1,
+  "seconds": 36,
+  "boundary": "Engine tick boundary: UNTRANSLATED_GUEST_FUNCTION at 0x1024610 ticksCompleted=0 baseReturns=1 cacheBytes=67108864 contextSaveCount=166 garbageCollectionReturns=1 loadMapReturns=[{\"level\":170018880,\"className\":\"Level\",\"ou",
+  "lastLogs": [
+   "MOTD[2] is: ",
+   "MOTD[3] is: ",
+   "Finished precaching geometry in 83.065 seconds",
+   "Finished precaching textures in 82.759 seconds"
+  ]
+ },
+ "HQ_Raid": {
+  "exit": 1,
+  "seconds": 35,
+  "boundary": "Engine tick boundary: UNTRANSLATED_GUEST_FUNCTION at 0x3217d80 ticksCompleted=0 baseReturns=1 cacheBytes=67108864 contextSaveCount=218 garbageCollectionReturns=1 loadMapReturns=[{\"level\":170018880,\"className\":\"Level\",\"ou",
+  "lastLogs": [
+   "MOTD[2] is: ",
+   "MOTD[3] is: ",
+   "Finished precaching geometry in 83.065 seconds",
+   "Finished precaching textures in 82.759 seconds"
+  ]
+ },
+ "Insurgent_Camp": {
+  "exit": 1,
+  "seconds": 39,
+  "boundary": "Engine tick boundary: UNTRANSLATED_GUEST_FUNCTION at 0x1024610 ticksCompleted=0 baseReturns=1 cacheBytes=67108864 contextSaveCount=515 garbageCollectionReturns=1 loadMapReturns=[{\"level\":170018880,\"className\":\"Level\",\"ou",
+  "lastLogs": [
+   "MOTD[2] is: ",
+   "MOTD[3] is: ",
+   "Finished precaching geometry in 83.065 seconds",
+   "Finished precaching textures in 82.759 seconds"
+  ]
+ },
+ "Interdiction": {
+  "exit": 1,
+  "seconds": 13,
+  "boundary": "Engine init boundary: UNTRANSLATED_GUEST_FUNCTION at 0x1071bc40 baseReturns=1 cacheBytes=67108864 contextSaveCount=0 garbageCollectionReturns=0 loadMapReturns=[{\"level\":170018880,\"className\":\"Level\",\"outerName\":\"Entry\",\"",
+  "lastLogs": [
+   "MOTD[2] is: ",
+   "MOTD[3] is: ",
+   "Finished precaching geometry in 83.065 seconds",
+   "Finished precaching textures in 82.759 seconds"
+  ]
+ },
+ "JRTC_Farm": {
+  "exit": 1,
+  "seconds": 44,
+  "boundary": "Engine tick boundary: UNTRANSLATED_GUEST_FUNCTION at 0x31d4230 ticksCompleted=0 baseReturns=1 cacheBytes=67108864 contextSaveCount=801 garbageCollectionReturns=1 loadMapReturns=[{\"level\":170018880,\"className\":\"Level\",\"ou",
+  "lastLogs": [
+   "MOTD[2] is: ",
+   "MOTD[3] is: ",
+   "Finished precaching geometry in 83.065 seconds",
+   "Finished precaching textures in 82.759 seconds"
+  ]
+ },
+ "JavelinTraining": {
+  "exit": 1,
+  "seconds": 12,
+  "boundary": "Engine init boundary: UNTRANSLATED_GUEST_FUNCTION at 0x10709420 baseReturns=1 cacheBytes=67108864 contextSaveCount=0 garbageCollectionReturns=0 loadMapReturns=[{\"level\":170018880,\"className\":\"Level\",\"outerName\":\"Entry\",\"",
+  "lastLogs": [
+   "MOTD[2] is: ",
+   "MOTD[3] is: ",
+   "Finished precaching geometry in 83.065 seconds",
+   "Finished precaching textures in 82.759 seconds"
+  ]
+ },
+ "Jump_Tower": {
+  "exit": 1,
+  "seconds": 24,
+  "boundary": "Engine init boundary: UNIMPLEMENTED_IMPORT: MSVCR71.dll!longjmp baseReturns=1 cacheBytes=67108864 contextSaveCount=212 garbageCollectionReturns=1 loadMapReturns=[{\"level\":170018880,\"className\":\"Level\",\"outerName\":\"Entry\"",
+  "lastLogs": [
+   "MOTD[2] is: ",
+   "MOTD[3] is: ",
+   "Finished precaching geometry in 83.065 seconds",
+   "Finished precaching textures in 82.759 seconds"
+  ]
+ },
+ "Leavenworth": {
+  "exit": 1,
+  "seconds": 35,
+  "boundary": "Engine tick boundary: UNTRANSLATED_GUEST_FUNCTION at 0x3217d80 ticksCompleted=0 baseReturns=1 cacheBytes=67108864 contextSaveCount=62 garbageCollectionReturns=1 loadMapReturns=[{\"level\":170018880,\"className\":\"Level\",\"out",
+  "lastLogs": [
+   "MOTD[2] is: ",
+   "MOTD[3] is: ",
+   "Finished precaching geometry in 83.065 seconds",
+   "Finished precaching textures in 82.759 seconds"
+  ]
+ },
+ "Live_Jump": {
+  "exit": 1,
+  "seconds": 26,
+  "boundary": "Engine init boundary: ORIGINAL_CPP_EXCEPTION: {\"exceptionBoundary\":23034204,\"catchDiagnosis\":null,\"thrownText\":\"Can't resolve package name\",\"exceptionPlan\":{\"frame\":23031704,\"handler\":17267258,\"info\":17444808,\"state\":0,\"",
+  "lastLogs": [
+   "MOTD[2] is: ",
+   "MOTD[3] is: ",
+   "Finished precaching geometry in 83.065 seconds",
+   "Finished precaching textures in 82.759 seconds"
+  ]
+ },
+ "M24_Range": {
+  "exit": 1,
+  "seconds": 34,
+  "boundary": "Engine init boundary: UNTRANSLATED_GUEST_FUNCTION at 0x1071bcf0 baseReturns=1 cacheBytes=67108864 contextSaveCount=177 garbageCollectionReturns=1 loadMapReturns=[{\"level\":170018880,\"className\":\"Level\",\"outerName\":\"Entry\"",
+  "lastLogs": [
+   "MOTD[2] is: ",
+   "MOTD[3] is: ",
+   "Finished precaching geometry in 83.065 seconds",
+   "Finished precaching textures in 82.759 seconds"
+  ]
+ },
+ "M82_Range": {
+  "exit": 1,
+  "seconds": 38,
+  "boundary": "Engine init boundary: UNTRANSLATED_GUEST_FUNCTION at 0x1071bcf0 baseReturns=1 cacheBytes=67108864 contextSaveCount=176 garbageCollectionReturns=1 loadMapReturns=[{\"level\":170018880,\"className\":\"Level\",\"outerName\":\"Entry\"",
+  "lastLogs": [
+   "MOTD[2] is: ",
+   "MOTD[3] is: ",
+   "Finished precaching geometry in 83.065 seconds",
+   "Finished precaching textures in 82.759 seconds"
+  ]
+ },
+ "MOUT_McKenna": {
+  "exit": 1,
+  "seconds": 36,
+  "boundary": "Engine tick boundary: UNTRANSLATED_GUEST_FUNCTION at 0x1024610 ticksCompleted=0 baseReturns=1 cacheBytes=67108864 contextSaveCount=2486 garbageCollectionReturns=1 loadMapReturns=[{\"level\":170018880,\"className\":\"Level\",\"o",
+  "lastLogs": [
+   "MOTD[2] is: ",
+   "MOTD[3] is: ",
+   "Finished precaching geometry in 83.065 seconds",
+   "Finished precaching textures in 82.759 seconds"
+  ]
+ },
+ "Medic_Field": {
+  "exit": 1,
+  "seconds": 37,
+  "boundary": "Engine tick boundary: UNTRANSLATED_GUEST_FUNCTION at 0x11402370 ticksCompleted=0 baseReturns=1 cacheBytes=67108864 contextSaveCount=358 garbageCollectionReturns=1 loadMapReturns=[{\"level\":170018880,\"className\":\"Level\",\"o",
+  "lastLogs": [
+   "MOTD[2] is: ",
+   "MOTD[3] is: ",
+   "Finished precaching geometry in 83.065 seconds",
+   "Finished precaching textures in 82.759 seconds"
+  ]
+ },
+ "Medic_Training1": {
+  "exit": 1,
+  "seconds": 36,
+  "boundary": "Engine tick boundary: UNTRANSLATED_GUEST_FUNCTION at 0x11402370 ticksCompleted=0 baseReturns=1 cacheBytes=67108864 contextSaveCount=217 garbageCollectionReturns=1 loadMapReturns=[{\"level\":170018880,\"className\":\"Level\",\"o",
+  "lastLogs": [
+   "MOTD[2] is: ",
+   "MOTD[3] is: ",
+   "Finished precaching geometry in 83.065 seconds",
+   "Finished precaching textures in 82.759 seconds"
+  ]
+ },
+ "Medic_Training2": {
+  "exit": 1,
+  "seconds": 38,
+  "boundary": "Engine tick boundary: UNTRANSLATED_GUEST_FUNCTION at 0x11402370 ticksCompleted=0 baseReturns=1 cacheBytes=67108864 contextSaveCount=217 garbageCollectionReturns=1 loadMapReturns=[{\"level\":170018880,\"className\":\"Level\",\"o",
+  "lastLogs": [
+   "MOTD[2] is: ",
+   "MOTD[3] is: ",
+   "Finished precaching geometry in 83.065 seconds",
+   "Finished precaching textures in 82.759 seconds"
+  ]
+ },
+ "Medic_Training3": {
+  "exit": 1,
+  "seconds": 37,
+  "boundary": "Engine tick boundary: UNTRANSLATED_GUEST_FUNCTION at 0x11402370 ticksCompleted=0 baseReturns=1 cacheBytes=67108864 contextSaveCount=216 garbageCollectionReturns=1 loadMapReturns=[{\"level\":170018880,\"className\":\"Level\",\"o",
+  "lastLogs": [
+   "MOTD[2] is: ",
+   "MOTD[3] is: ",
+   "Finished precaching geometry in 83.065 seconds",
+   "Finished precaching textures in 82.759 seconds"
+  ]
+ },
+ "Mountain_Ambush": {
+  "exit": 1,
+  "seconds": 38,
+  "boundary": "Engine tick boundary: UNTRANSLATED_GUEST_FUNCTION at 0x1024610 ticksCompleted=0 baseReturns=1 cacheBytes=67108864 contextSaveCount=408 garbageCollectionReturns=1 loadMapReturns=[{\"level\":170018880,\"className\":\"Level\",\"ou",
+  "lastLogs": [
+   "MOTD[2] is: ",
+   "MOTD[3] is: ",
+   "Finished precaching geometry in 83.065 seconds",
+   "Finished precaching textures in 82.759 seconds"
+  ]
+ },
+ "Mountain_Pass_SE": {
+  "exit": 0,
+  "seconds": 125,
+  "ticks": 3,
+  "tickCpuMs": [
+   4566,
+   163,
+   242
+  ],
+  "draws": 3413,
+  "presents": 2,
+  "lastLogs": [
+   "MOTD[2] is: ",
+   "MOTD[3] is: ",
+   "Finished precaching geometry in 40.907 seconds",
+   "Finished precaching textures in 38.303 seconds"
+  ]
+ },
+ "Pipeline": {
+  "exit": 1,
+  "seconds": 25,
+  "boundary": "Engine init boundary: UNTRANSLATED_GUEST_FUNCTION at 0x30691f0 baseReturns=1 cacheBytes=67108864 contextSaveCount=0 garbageCollectionReturns=0 loadMapReturns=[{\"level\":170018880,\"className\":\"Level\",\"outerName\":\"Entry\",\"r",
+  "lastLogs": [
+   "MOTD[2] is: ",
+   "MOTD[3] is: ",
+   "Finished precaching geometry in 40.907 seconds",
+   "Finished precaching textures in 38.303 seconds"
+  ]
+ },
+ "Pipeline_SF": {
+  "exit": 1,
+  "seconds": 24,
+  "boundary": "Engine init boundary: UNTRANSLATED_GUEST_FUNCTION at 0x30691f0 baseReturns=1 cacheBytes=67108864 contextSaveCount=0 garbageCollectionReturns=0 loadMapReturns=[{\"level\":170018880,\"className\":\"Level\",\"outerName\":\"Entry\",\"r",
+  "lastLogs": [
+   "MOTD[2] is: ",
+   "MOTD[3] is: ",
+   "Finished precaching geometry in 40.907 seconds",
+   "Finished precaching textures in 38.303 seconds"
+  ]
+ },
+ "Radio_Tower": {
+  "exit": 1,
+  "seconds": 25,
+  "boundary": "Engine init boundary: UNTRANSLATED_GUEST_FUNCTION at 0x30691f0 baseReturns=1 cacheBytes=67108864 contextSaveCount=0 garbageCollectionReturns=0 loadMapReturns=[{\"level\":170018880,\"className\":\"Level\",\"outerName\":\"Entry\",\"r",
+  "lastLogs": [
+   "MOTD[2] is: ",
+   "MOTD[3] is: ",
+   "Finished precaching geometry in 40.907 seconds",
+   "Finished precaching textures in 38.303 seconds"
+  ]
+ },
+ "Recruiting_Station": {
+  "exit": 1,
+  "seconds": 10,
+  "boundary": "Engine init boundary: UNTRANSLATED_GUEST_FUNCTION at 0x10709430 baseReturns=1 cacheBytes=67108864 contextSaveCount=0 garbageCollectionReturns=0 loadMapReturns=[{\"level\":170018880,\"className\":\"Level\",\"outerName\":\"Entry\",\"",
+  "lastLogs": [
+   "MOTD[2] is: ",
+   "MOTD[3] is: ",
+   "Finished precaching geometry in 40.907 seconds",
+   "Finished precaching textures in 38.303 seconds"
+  ]
+ },
+ "River_Basin": {
+  "exit": 1,
+  "seconds": 24,
+  "boundary": "Engine init boundary: UNIMPLEMENTED_IMPORT: MSVCR71.dll!longjmp baseReturns=1 cacheBytes=67108864 contextSaveCount=65 garbageCollectionReturns=1 loadMapReturns=[{\"level\":170018880,\"className\":\"Level\",\"outerName\":\"Entry\",",
+  "lastLogs": [
+   "MOTD[2] is: ",
+   "MOTD[3] is: ",
+   "Finished precaching geometry in 40.907 seconds",
+   "Finished precaching textures in 38.303 seconds"
+  ]
+ },
+ "Rummage": {
+  "exit": 1,
+  "seconds": 24,
+  "boundary": "Engine init boundary: UNTRANSLATED_GUEST_FUNCTION at 0x103fab0 baseReturns=1 cacheBytes=67108864 contextSaveCount=0 garbageCollectionReturns=0 loadMapReturns=[{\"level\":170018880,\"className\":\"Level\",\"outerName\":\"Entry\",\"r",
+  "lastLogs": [
+   "MOTD[2] is: ",
+   "MOTD[3] is: ",
+   "Finished precaching geometry in 40.907 seconds",
+   "Finished precaching textures in 38.303 seconds"
+  ]
+ },
+ "SFCourtyard": {
+  "exit": 1,
+  "seconds": 31,
+  "boundary": "Engine init boundary: UNTRANSLATED_GUEST_FUNCTION at 0x103fab0 baseReturns=1 cacheBytes=67108864 contextSaveCount=0 garbageCollectionReturns=0 loadMapReturns=[{\"level\":170018880,\"className\":\"Level\",\"outerName\":\"Entry\",\"r",
+  "lastLogs": [
+   "MOTD[2] is: ",
+   "MOTD[3] is: ",
+   "Finished precaching geometry in 40.907 seconds",
+   "Finished precaching textures in 38.303 seconds"
+  ]
+ },
+ "SFDockside": {
+  "exit": 1,
+  "seconds": 35,
+  "boundary": "Engine tick boundary: UNTRANSLATED_GUEST_FUNCTION at 0x1008240 ticksCompleted=0 baseReturns=1 cacheBytes=67108864 contextSaveCount=608 garbageCollectionReturns=1 loadMapReturns=[{\"level\":170018880,\"className\":\"Level\",\"ou",
+  "lastLogs": [
+   "MOTD[2] is: ",
+   "MOTD[3] is: ",
+   "Finished precaching geometry in 40.907 seconds",
+   "Finished precaching textures in 38.303 seconds"
+  ]
+ },
+ "SFHospitalSE": {
+  "exit": 1,
+  "seconds": 11,
+  "boundary": "Engine init boundary: UNTRANSLATED_GUEST_FUNCTION at 0x10709430 baseReturns=1 cacheBytes=67108864 contextSaveCount=0 garbageCollectionReturns=0 loadMapReturns=[{\"level\":170018880,\"className\":\"Level\",\"outerName\":\"Entry\",\"",
+  "lastLogs": [
+   "MOTD[2] is: ",
+   "MOTD[3] is: ",
+   "Finished precaching geometry in 40.907 seconds",
+   "Finished precaching textures in 38.303 seconds"
+  ]
+ },
+ "SFPCR": {
+  "exit": 1,
+  "seconds": 42,
+  "boundary": "Engine tick boundary: UNTRANSLATED_GUEST_FUNCTION at 0x31d4230 ticksCompleted=0 baseReturns=1 cacheBytes=67108864 contextSaveCount=827 garbageCollectionReturns=1 loadMapReturns=[{\"level\":170018880,\"className\":\"Level\",\"ou",
+  "lastLogs": [
+   "MOTD[2] is: ",
+   "MOTD[3] is: ",
+   "Finished precaching geometry in 40.907 seconds",
+   "Finished precaching textures in 38.303 seconds"
+  ]
+ },
+ "SFSnakePlain": {
+  "exit": 1,
+  "seconds": 12,
+  "boundary": "Engine init boundary: UNTRANSLATED_GUEST_FUNCTION at 0x1071bc40 baseReturns=1 cacheBytes=67108864 contextSaveCount=0 garbageCollectionReturns=0 loadMapReturns=[{\"level\":170018880,\"className\":\"Level\",\"outerName\":\"Entry\",\"",
+  "lastLogs": [
+   "MOTD[2] is: ",
+   "MOTD[3] is: ",
+   "Finished precaching geometry in 40.907 seconds",
+   "Finished precaching textures in 38.303 seconds"
+  ]
+ },
+ "SFWaterTreatment": {
+  "exit": 1,
+  "seconds": 27,
+  "boundary": "Engine init boundary: UNTRANSLATED_GUEST_FUNCTION at 0x30691f0 baseReturns=1 cacheBytes=67108864 contextSaveCount=0 garbageCollectionReturns=0 loadMapReturns=[{\"level\":170018880,\"className\":\"Level\",\"outerName\":\"Entry\",\"r",
+  "lastLogs": [
+   "MOTD[2] is: ",
+   "MOTD[3] is: ",
+   "Finished precaching geometry in 40.907 seconds",
+   "Finished precaching textures in 38.303 seconds"
+  ]
+ },
+ "SFarctic": {
+  "exit": 1,
+  "seconds": 39,
+  "boundary": "Engine tick boundary: UNTRANSLATED_GUEST_FUNCTION at 0x1024610 ticksCompleted=0 baseReturns=1 cacheBytes=67108864 contextSaveCount=1275 garbageCollectionReturns=1 loadMapReturns=[{\"level\":170018880,\"className\":\"Level\",\"o",
+  "lastLogs": [
+   "MOTD[2] is: ",
+   "MOTD[3] is: ",
+   "Finished precaching geometry in 40.907 seconds",
+   "Finished precaching textures in 38.303 seconds"
+  ]
+ },
+ "SFblizzard": {
+  "exit": 1,
+  "seconds": 26,
+  "boundary": "Engine init boundary: UNTRANSLATED_GUEST_FUNCTION at 0x103fab0 baseReturns=1 cacheBytes=67108864 contextSaveCount=0 garbageCollectionReturns=0 loadMapReturns=[{\"level\":170018880,\"className\":\"Level\",\"outerName\":\"Entry\",\"r",
+  "lastLogs": [
+   "MOTD[2] is: ",
+   "MOTD[3] is: ",
+   "Finished precaching geometry in 40.907 seconds",
+   "Finished precaching textures in 38.303 seconds"
+  ]
+ },
+ "SFcsar": {
+  "exit": 1,
+  "seconds": 40,
+  "boundary": "Engine tick boundary: UNTRANSLATED_GUEST_FUNCTION at 0x3217d80 ticksCompleted=0 baseReturns=1 cacheBytes=67108864 contextSaveCount=1059 garbageCollectionReturns=1 loadMapReturns=[{\"level\":170018880,\"className\":\"Level\",\"o",
+  "lastLogs": [
+   "MOTD[2] is: ",
+   "MOTD[3] is: ",
+   "Finished precaching geometry in 40.907 seconds",
+   "Finished precaching textures in 38.303 seconds"
+  ]
+ },
+ "SFextraction": {
+  "exit": 1,
+  "seconds": 26,
+  "boundary": "Engine init boundary: UNTRANSLATED_GUEST_FUNCTION at 0x103fab0 baseReturns=1 cacheBytes=67108864 contextSaveCount=0 garbageCollectionReturns=0 loadMapReturns=[{\"level\":170018880,\"className\":\"Level\",\"outerName\":\"Entry\",\"r",
+  "lastLogs": [
+   "MOTD[2] is: ",
+   "MOTD[3] is: ",
+   "Finished precaching geometry in 40.907 seconds",
+   "Finished precaching textures in 38.303 seconds"
+  ]
+ },
+ "SFhospital": {
+  "exit": 1,
+  "seconds": 29,
+  "boundary": "Engine init boundary: UNTRANSLATED_GUEST_FUNCTION at 0x103fab0 baseReturns=1 cacheBytes=67108864 contextSaveCount=0 garbageCollectionReturns=0 loadMapReturns=[{\"level\":170018880,\"className\":\"Level\",\"outerName\":\"Entry\",\"r",
+  "lastLogs": [
+   "MOTD[2] is: ",
+   "MOTD[3] is: ",
+   "Finished precaching geometry in 40.907 seconds",
+   "Finished precaching textures in 38.303 seconds"
+  ]
+ },
+ "SFoasis": {
+  "exit": 1,
+  "seconds": 23,
+  "boundary": "Engine init boundary: UNTRANSLATED_GUEST_FUNCTION at 0x30691f0 baseReturns=1 cacheBytes=67108864 contextSaveCount=0 garbageCollectionReturns=0 loadMapReturns=[{\"level\":170018880,\"className\":\"Level\",\"outerName\":\"Entry\",\"r",
+  "lastLogs": [
+   "MOTD[2] is: ",
+   "MOTD[3] is: ",
+   "Finished precaching geometry in 40.907 seconds",
+   "Finished precaching textures in 38.303 seconds"
+  ]
+ },
+ "SFrecon": {
+  "exit": 1,
+  "seconds": 27,
+  "boundary": "Engine init boundary: UNTRANSLATED_GUEST_FUNCTION at 0x30691f0 baseReturns=1 cacheBytes=67108864 contextSaveCount=0 garbageCollectionReturns=0 loadMapReturns=[{\"level\":170018880,\"className\":\"Level\",\"outerName\":\"Entry\",\"r",
+  "lastLogs": [
+   "MOTD[2] is: ",
+   "MOTD[3] is: ",
+   "Finished precaching geometry in 40.907 seconds",
+   "Finished precaching textures in 38.303 seconds"
+  ]
+ },
+ "SFsandstorm": {
+  "exit": 1,
+  "seconds": 36,
+  "boundary": "Engine tick boundary: UNTRANSLATED_GUEST_FUNCTION at 0x1024610 ticksCompleted=0 baseReturns=1 cacheBytes=67108864 contextSaveCount=1281 garbageCollectionReturns=1 loadMapReturns=[{\"level\":170018880,\"className\":\"Level\",\"o",
+  "lastLogs": [
+   "MOTD[2] is: ",
+   "MOTD[3] is: ",
+   "Finished precaching geometry in 40.907 seconds",
+   "Finished precaching textures in 38.303 seconds"
+  ]
+ },
+ "SFtaiga": {
+  "exit": 1,
+  "seconds": 41,
+  "boundary": "Engine tick boundary: UNTRANSLATED_GUEST_FUNCTION at 0x31eafb0 ticksCompleted=0 baseReturns=1 cacheBytes=67108864 contextSaveCount=277 garbageCollectionReturns=1 loadMapReturns=[{\"level\":170018880,\"className\":\"Level\",\"ou",
+  "lastLogs": [
+   "MOTD[2] is: ",
+   "MOTD[3] is: ",
+   "Finished precaching geometry in 40.907 seconds",
+   "Finished precaching textures in 38.303 seconds"
+  ]
+ },
+ "SFvillage": {
+  "exit": 1,
+  "seconds": 29,
+  "boundary": "Engine init boundary: UNTRANSLATED_GUEST_FUNCTION at 0x30691f0 baseReturns=1 cacheBytes=67108864 contextSaveCount=0 garbageCollectionReturns=0 loadMapReturns=[{\"level\":170018880,\"className\":\"Level\",\"outerName\":\"Entry\",\"r",
+  "lastLogs": [
+   "MOTD[2] is: ",
+   "MOTD[3] is: ",
+   "Finished precaching geometry in 40.907 seconds",
+   "Finished precaching textures in 38.303 seconds"
+  ]
+ },
+ "SMU_GH_RiverVillage": {
+  "exit": 1,
+  "seconds": 35,
+  "boundary": "Engine tick boundary: UNTRANSLATED_GUEST_FUNCTION at 0x3144ec0 ticksCompleted=0 baseReturns=1 cacheBytes=67108864 contextSaveCount=839 garbageCollectionReturns=1 loadMapReturns=[{\"level\":170018880,\"className\":\"Level\",\"ou",
+  "lastLogs": [
+   "MOTD[2] is: ",
+   "MOTD[3] is: ",
+   "Finished precaching geometry in 40.907 seconds",
+   "Finished precaching textures in 38.303 seconds"
+  ]
+ },
+ "SMU_GH_SFFloodgate": {
+  "exit": 1,
+  "seconds": 26,
+  "boundary": "Engine init boundary: UNTRANSLATED_GUEST_FUNCTION at 0x30691f0 baseReturns=1 cacheBytes=67108864 contextSaveCount=0 garbageCollectionReturns=0 loadMapReturns=[{\"level\":170018880,\"className\":\"Level\",\"outerName\":\"Entry\",\"r",
+  "lastLogs": [
+   "MOTD[2] is: ",
+   "MOTD[3] is: ",
+   "Finished precaching geometry in 40.907 seconds",
+   "Finished precaching textures in 38.303 seconds"
+  ]
+ },
+ "SMU_GH_SFOldTown": {
+  "exit": 1,
+  "seconds": 28,
+  "boundary": "Engine init boundary: UNTRANSLATED_GUEST_FUNCTION at 0x3321cb0 baseReturns=1 cacheBytes=67108864 contextSaveCount=678 garbageCollectionReturns=1 loadMapReturns=[{\"level\":170018880,\"className\":\"Level\",\"outerName\":\"Entry\",",
+  "lastLogs": [
+   "MOTD[2] is: ",
+   "MOTD[3] is: ",
+   "Finished precaching geometry in 40.907 seconds",
+   "Finished precaching textures in 38.303 seconds"
+  ]
+ },
+ "SMU_GH_SFRefinery": {
+  "exit": 1,
+  "seconds": 27,
+  "boundary": "Engine init boundary: UNTRANSLATED_GUEST_FUNCTION at 0x10717c10 baseReturns=1 cacheBytes=67108864 contextSaveCount=0 garbageCollectionReturns=0 loadMapReturns=[{\"level\":170018880,\"className\":\"Level\",\"outerName\":\"Entry\",\"",
+  "lastLogs": [
+   "MOTD[2] is: ",
+   "MOTD[3] is: ",
+   "Finished precaching geometry in 40.907 seconds",
+   "Finished precaching textures in 38.303 seconds"
+  ]
+ },
+ "ShootHouse": {
+  "exit": 1,
+  "seconds": 11,
+  "boundary": "Engine init boundary: UNTRANSLATED_GUEST_FUNCTION at 0x10709430 baseReturns=1 cacheBytes=67108864 contextSaveCount=0 garbageCollectionReturns=0 loadMapReturns=[{\"level\":170018880,\"className\":\"Level\",\"outerName\":\"Entry\",\"",
+  "lastLogs": [
+   "MOTD[2] is: ",
+   "MOTD[3] is: ",
+   "Finished precaching geometry in 40.907 seconds",
+   "Finished precaching textures in 38.303 seconds"
+  ]
+ },
+ "Steamroller": {
+  "exit": 1,
+  "seconds": 27,
+  "boundary": "Engine init boundary: UNIMPLEMENTED_IMPORT: MSVCR71.dll!longjmp baseReturns=1 cacheBytes=67108864 contextSaveCount=2130 garbageCollectionReturns=1 loadMapReturns=[{\"level\":170018880,\"className\":\"Level\",\"outerName\":\"Entry",
+  "lastLogs": [
+   "MOTD[2] is: ",
+   "MOTD[3] is: ",
+   "Finished precaching geometry in 40.907 seconds",
+   "Finished precaching textures in 38.303 seconds"
+  ]
+ },
+ "Swamp_Raid": {
+  "exit": 1,
+  "seconds": 23,
+  "boundary": "Engine init boundary: UNTRANSLATED_GUEST_FUNCTION at 0x309e110 baseReturns=1 cacheBytes=67108864 contextSaveCount=0 garbageCollectionReturns=0 loadMapReturns=[{\"level\":170018880,\"className\":\"Level\",\"outerName\":\"Entry\",\"r",
+  "lastLogs": [
+   "MOTD[2] is: ",
+   "MOTD[3] is: ",
+   "Finished precaching geometry in 40.907 seconds",
+   "Finished precaching textures in 38.303 seconds"
+  ]
+ },
+ "Tunnel": {
+  "exit": 0,
+  "seconds": 115,
+  "ticks": 3,
+  "tickCpuMs": [
+   3776,
+   17,
+   41
+  ],
+  "draws": 6209,
+  "presents": 2,
+  "lastLogs": [
+   "MOTD[2] is: ",
+   "MOTD[3] is: ",
+   "Finished precaching geometry in 58.181 seconds",
+   "Finished precaching textures in 46.083 seconds"
+  ]
+ },
+ "Urban_Assault": {
+  "exit": 1,
+  "seconds": 24,
+  "boundary": "Engine init boundary: UNTRANSLATED_GUEST_FUNCTION at 0x30691f0 baseReturns=1 cacheBytes=67108864 contextSaveCount=0 garbageCollectionReturns=0 loadMapReturns=[{\"level\":170018880,\"className\":\"Level\",\"outerName\":\"Entry\",\"r",
+  "lastLogs": [
+   "MOTD[2] is: ",
+   "MOTD[3] is: ",
+   "Finished precaching geometry in 58.181 seconds",
+   "Finished precaching textures in 46.083 seconds"
+  ]
+ },
+ "Vehicle_Training_Driver": {
+  "exit": 1,
+  "seconds": 45,
+  "boundary": "Engine init boundary: UNTRANSLATED_GUEST_FUNCTION at 0x12611690 baseReturns=1 cacheBytes=67108864 contextSaveCount=1035 garbageCollectionReturns=1 loadMapReturns=[{\"level\":170018880,\"className\":\"Level\",\"outerName\":\"Entry",
+  "lastLogs": [
+   "MOTD[2] is: ",
+   "MOTD[3] is: ",
+   "Finished precaching geometry in 58.181 seconds",
+   "Finished precaching textures in 46.083 seconds"
+  ]
+ },
+ "Vehicle_Training_Gunner": {
+  "exit": 1,
+  "seconds": 54,
+  "boundary": "Engine tick boundary: UNTRANSLATED_GUEST_FUNCTION at 0x11402370 ticksCompleted=0 baseReturns=1 cacheBytes=67108864 contextSaveCount=1028 garbageCollectionReturns=1 loadMapReturns=[{\"level\":170018880,\"className\":\"Level\",\"",
+  "lastLogs": [
+   "MOTD[2] is: ",
+   "MOTD[3] is: ",
+   "Finished precaching geometry in 58.181 seconds",
+   "Finished precaching textures in 46.083 seconds"
+  ]
+ },
+ "Weapons_Cache": {
+  "exit": 1,
+  "seconds": 22,
+  "boundary": "Engine init boundary: UNTRANSLATED_GUEST_FUNCTION at 0x103fab0 baseReturns=1 cacheBytes=67108864 contextSaveCount=0 garbageCollectionReturns=0 loadMapReturns=[{\"level\":170018880,\"className\":\"Level\",\"outerName\":\"Entry\",\"r",
+  "lastLogs": [
+   "MOTD[2] is: ",
+   "MOTD[3] is: ",
+   "Finished precaching geometry in 58.181 seconds",
+   "Finished precaching textures in 46.083 seconds"
+  ]
+ },
+ "Weapons_Cache_SE": {
+  "exit": 1,
+  "seconds": 24,
+  "boundary": "Engine init boundary: UNTRANSLATED_GUEST_FUNCTION at 0x103fab0 baseReturns=1 cacheBytes=67108864 contextSaveCount=0 garbageCollectionReturns=0 loadMapReturns=[{\"level\":170018880,\"className\":\"Level\",\"outerName\":\"Entry\",\"r",
+  "lastLogs": [
+   "MOTD[2] is: ",
+   "MOTD[3] is: ",
+   "Finished precaching geometry in 58.181 seconds",
+   "Finished precaching textures in 46.083 seconds"
+  ]
+ },
+ "Weapons_Fam": {
+  "exit": 1,
+  "seconds": 37,
+  "boundary": "Engine tick boundary: UNTRANSLATED_GUEST_FUNCTION at 0x11402370 ticksCompleted=0 baseReturns=1 cacheBytes=67108864 contextSaveCount=153 garbageCollectionReturns=1 loadMapReturns=[{\"level\":170018880,\"className\":\"Level\",\"o",
+  "lastLogs": [
+   "MOTD[2] is: ",
+   "MOTD[3] is: ",
+   "Finished precaching geometry in 58.181 seconds",
+   "Finished precaching textures in 46.083 seconds"
+  ]
+ },
+ "camp_mackall": {
+  "exit": 1,
+  "seconds": 36,
+  "boundary": "Engine tick boundary: UNTRANSLATED_GUEST_FUNCTION at 0x11402370 ticksCompleted=0 baseReturns=1 cacheBytes=67108864 contextSaveCount=30 garbageCollectionReturns=1 loadMapReturns=[{\"level\":170018880,\"className\":\"Level\",\"ou",
+  "lastLogs": [
+   "MOTD[2] is: ",
+   "MOTD[3] is: ",
+   "Finished precaching geometry in 58.181 seconds",
+   "Finished precaching textures in 46.083 seconds"
+  ]
+ }
+}

@@ -10,7 +10,9 @@
   "name": "AGP",
   "base": 275775488,
   "initializersStart": 528384,
-  "initializersEnd": 529104
+  "initializersEnd": 529104,
+  "includeExports": true,
+  "maxFunctions": 6000
  },
  {
   "name": "AGP_UI",
