@@ -182,7 +182,7 @@ function renderServers(){const home=servers.find(s=>!s.demo);if(home){$('#homeSe
  for(const s of list){const b=el('button','srow');b.type='button';b.setAttribute('role','row');b.setAttribute('aria-selected',String(s.id===selectedServer));
   const who=el('span','who'),line=el('span','line');line.appendChild(el('span','sname',s.name));
   for(const [cls,k] of serverTags(s))line.appendChild(el('span','tag '+cls,t(k)));
-  who.append(line,el('span','sub',t('mode'+s.mode)+' · '+countryName(s.country)));
+  who.append(line);
   const full=s.players>=s.maxPlayers,fill=el('span','fill'),meter=el('span','meter'+(full?' full':'')),bar=el('span');
   bar.style.width=Math.round(Math.min(1,s.players/s.maxPlayers)*100)+'%';meter.appendChild(bar);fill.append(el('span','mono',s.players+' / '+s.maxPlayers),meter);
   b.append(thumbEl(s),flagImg(s.country,countryName(s.country)),who,el('span','smap',s.map),fill,el('span','ping '+pingClass(s.ping),String(s.ping)));
