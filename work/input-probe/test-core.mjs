@@ -346,6 +346,11 @@ export async function testEngine(read, clock={unixMs:()=>Date.now(),monotonicMs:
    if(symbol==='QueryPerformanceCounter'){view.setBigInt64(arg(0),BigInt(Math.floor(clock.monotonicMs()*1000)),true);e.ret_std(1,4);return;}
    if(symbol==='QueryPerformanceFrequency'){view.setBigInt64(arg(0),1000000n,true);e.ret_std(1,4);return;}
   }
+  // Netbios(PNCB), consistent with GetAdaptersInfo: no adapters. NCBENUM (0x37) returns an empty LANA_ENUM; any other
+  // command gets NRC_BRIDGE (0x23, invalid LANA). The host MAC address is never queried.
+  if(dll.toLowerCase()==='netapi32.dll'&&symbol==='Netbios'){const ncb=arg(0);const command=view.getUint8(ncb)&0x7f;let code=0x23;
+   if(command===0x37){const buffer=get(ncb+4),length=view.getUint16(ncb+8,true);if(buffer&&length>=1){view.setUint8(buffer,0);code=0;}else code=0x01;}
+   view.setUint8(ncb+1,code);adapterInfoEvents.push({netbios:'0x'+command.toString(16),result:code});e.ret_std(code,4);return;}
   if(dll.toLowerCase()==='iphlpapi.dll'&&symbol==='GetAdaptersInfo'){
    const buffer=arg(0),sizePointer=arg(1),result=!sizePointer||sizePointer+4>view.byteLength?87:232;
    adapterInfoEvents.push({buffer,sizePointer,result,scope:'Guest runtime exposes no network adapters; host MAC not queried'});e.ret_std(result,8);return;
