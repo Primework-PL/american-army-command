@@ -3,6 +3,13 @@ import subprocess,re,json,sys,time,os
 from pathlib import Path
 codex=Path('/Users/pracaai/Documents/Codex/2026-10-30/lovable-plugin-lovable-openai-curated-remote-2');root=codex/'work/input-probe'
 SP=Path(sys.argv[1]) if len(sys.argv)>1 else codex/'outputs';iters=int(sys.argv[2]) if len(sys.argv)>2 else 8
+# Whole vtables around a boundary are seeded at once (indirect calls are invisible to static discovery), as advance.py
+# does; game modules keep their original image in <unit>/image.bin. A failed build falls back to the boundary alone.
+sys.path.insert(0,str(root));from importlib import import_module;_vt=import_module('vtable-siblings')
+def siblings(unit,addr):
+ if unit not in _vt.IMAGES:_vt.IMAGES[unit]='image.bin'
+ try:return _vt.siblings(unit,addr,limit=64)[:64]
+ except Exception as error:print('siblings failed',unit,hex(addr),error,flush=True);return []
 units={m['name'].lower():json.loads((root/m['name'].lower()/'metadata.json').read_text()) for m in json.loads((root/'game-modules.json').read_text())}
 for i in range(iters):
  t=time.time();r=subprocess.run(['node',os.environ.get('BROWSER_RUNNER',str(root/'browser-run.mjs')),str(SP)],capture_output=True,text=True)
@@ -23,8 +30,16 @@ for i in range(iters):
  else:
   p=root/unit/'seeds.json';seeds=json.loads(p.read_text()) if p.exists() else []
   if addr in seeds:print('already seeded',hex(addr),unit,flush=True);break
-  seeds.append(addr);p.write_text(json.dumps(seeds));builder=root/('build-game-modules.py' if unit in units else 'build-platform.py')
- print('seed',unit,hex(addr),flush=True)
- subprocess.run([str(codex/'work/aa-tools/bin/python'),str(builder)],cwd=codex,check=True,capture_output=True)
+  previous=p.read_text() if p.exists() else None;extra=[a for a in siblings(unit,addr) if a not in seeds]
+  seeds.extend([addr]+extra);p.write_text(json.dumps(seeds));builder=root/('build-game-modules.py' if unit in units else 'build-platform.py')
+  print('seed',unit,hex(addr),'vtable siblings',len(extra),flush=True)
+  try:subprocess.run([str(codex/'work/aa-tools/bin/python'),str(builder)],cwd=codex,check=True,capture_output=True);builder=None
+  except subprocess.CalledProcessError:
+   if not extra:raise
+   print('sibling seeding failed; retrying with the boundary address only',flush=True)
+   p.write_text(previous if previous is not None else '[]');seeds=json.loads(p.read_text());seeds.append(addr);p.write_text(json.dumps(seeds))
+ if builder is not None:
+  print('seed',unit,hex(addr),flush=True)
+  subprocess.run([str(codex/'work/aa-tools/bin/python'),str(builder)],cwd=codex,check=True,capture_output=True)
  subprocess.run(['python3',str(root/'build-wasm.py')],cwd=codex,check=True,capture_output=True)
  print(f'    rebuilt in {time.time()-t:.0f}s total',flush=True)
