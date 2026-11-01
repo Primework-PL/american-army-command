@@ -1,11 +1,11 @@
 """Browser counterpart of advance.py for paths Node cannot reach (login/auth after the splash)."""
-import subprocess,re,json,sys,time
+import subprocess,re,json,sys,time,os
 from pathlib import Path
 codex=Path('/Users/pracaai/Documents/Codex/2026-10-30/lovable-plugin-lovable-openai-curated-remote-2');root=codex/'work/input-probe'
 SP=Path(sys.argv[1]) if len(sys.argv)>1 else codex/'outputs';iters=int(sys.argv[2]) if len(sys.argv)>2 else 8
 units={m['name'].lower():json.loads((root/m['name'].lower()/'metadata.json').read_text()) for m in json.loads((root/'game-modules.json').read_text())}
 for i in range(iters):
- t=time.time();r=subprocess.run(['node',str(root/'browser-run.mjs'),str(SP)],capture_output=True,text=True)
+ t=time.time();r=subprocess.run(['node',os.environ.get('BROWSER_RUNNER',str(root/'browser-run.mjs')),str(SP)],capture_output=True,text=True)
  line=(r.stdout.strip().splitlines() or ['{}'])[-1]
  try:res=json.loads(line)
  except Exception:print('runner output',r.stdout[-800:],r.stderr[-800:],flush=True);break

@@ -21,6 +21,6 @@ let live=false;for(let i=0;i<150&&!live;i++){await sleep(2000);live=await ev(`/f
 if(live){await sleep(5000);await ev(`document.querySelector('#screen').focus()`);await key('Enter','Enter',13);await sleep(8000);await key('Enter','Enter',13);
  for(let i=0;i<waitAfter/2;i++){await sleep(2000);if(/zatrzymana/.test(await status()))break;}}
 await shot('fast-final');
-const logs=await ev('(window.aaLog||[]).slice(-40)');
-console.log(JSON.stringify({user,live,status:await status(),logs}));
+const logs=await ev('(window.aaLog||[]).slice(-40)');const netLogs=await ev('(window.aaLog||[]).filter(l=>/^\[net\]/.test(l)).slice(-40)');
+console.log(JSON.stringify({user,live,status:await status(),logs,netLogs}));
 await send('Target.closeTarget',{targetId});ws.close();process.exit(0);

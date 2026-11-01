@@ -98,12 +98,13 @@ $('#settingsSave').onclick=async()=>{iniDraft[iniTab]=$('#iniText').value;const 
 
 // Ini files handed to the game: a custom ArmyOps.ini wins; otherwise the launcher options are written into the original Default.ini keys.
 const TEXTURE_LEVEL={high:null,medium:'Lower',low:'Low'};
-// The launcher signs the player in, so the original game skips its pre-login page: [AGP.HumanController] gets the
-// player's name with bAutoLoad=True (the original "remember me" auto-login), and the profile file becomes save\<name>.dat.
-function autoLoginUserIni(text,name,ticket){const set=(k,v)=>{const re=new RegExp('^'+k+'=.*$','m');text=re.test(text)?text.replace(re,k+'='+v):text.replace(/^\[AGP\.HumanController\]\s*$/m,'$&\n'+k+'='+v);};
- set('sSavedUserName',name);set('sSavedUserPassword',ticket);set('bDontRememberUsernameAndPassword','False');set('bAutoLoad','True');return text;}
+// The launcher signs the player in on our account service; the original game then continues through its own LAN PLAY
+// path (americasarmy.com login servers no longer exist). [AGP.HumanController] gets the player's name so the original
+// pre-login page shows it and the profile file becomes save\<name>.dat; no password and no auto-login are stored.
+function lanUserIni(text,name){const set=(k,v)=>{const re=new RegExp('^'+k+'=.*$','m');text=re.test(text)?text.replace(re,k+'='+v):text.replace(/^\[AGP\.HumanController\]\s*$/m,'$&\n'+k+'='+v);};
+ set('sSavedUserName',name);set('sSavedUserPassword','');set('bDontRememberUsernameAndPassword','False');set('bAutoLoad','False');return text;}
 async function iniOverrides(s){const out={};
- if(me){const base=s.ini?.['User.ini']||await (await fetch('/User.ini')).text();const {ticket}=await api('game-ticket',{});out['User.ini']=autoLoginUserIni(base,me.username,ticket);}
+ if(me){const base=s.ini?.['User.ini']||await (await fetch('/User.ini')).text();out['User.ini']=lanUserIni(base,me.username);}
  else if(s.ini?.['User.ini'])out['User.ini']=s.ini['User.ini'];
  if(s.ini?.['ArmyOps.ini']){out['ArmyOps.ini']=s.ini['ArmyOps.ini'];return out;}
  const [w,h]=(s.resolution||'1024x768').split('x');const level=TEXTURE_LEVEL[s.textureQuality||'high'];if(s.resolution==='1024x768'&&!level)return out;
@@ -123,10 +124,11 @@ $('#playGo').onclick=async()=>{if(!selectedServer)return;const s={...DEFAULTS,..
  const expected=Number(localStorage.getItem('aaLoadBytes'))||0;let bytes=0;
  if(s.displayMode==='fullscreen')$('#game').requestFullscreen?.().catch(()=>{});
  const ini=await iniOverrides(s);
+ const sens=Number(/^MenuMouseSens=([0-9.]+)/m.exec(ini['User.ini']||'')?.[1]);if(sens>0)menuMouseSens=sens;
  const canvas=$('#screen');const offscreen=canvas.transferControlToOffscreen();
  worker=new Worker(new URL('../gpu-init-worker.mjs',import.meta.url),{type:'module'});
  worker.onmessage=({data})=>{
-  if(data.status==='LOG'){(window.aaLog||=[]).push(data.line);if(window.aaLog.length>400)window.aaLog.shift();return;}
+  if(data.status==='LOG'){(window.aaLog||=[]).push(data.line);if(window.aaLog.length>2000)window.aaLog.shift();if(/^AAPreLoginPage\.Opened\(\)/.test(data.line))lanPlay();return;}
   if(data.status==='FILES'){bytes=data.bytes;$('#progressDetail').textContent=data.files+' '+t('files')+', '+t('downloaded')+' '+(bytes/1048576).toFixed(1)+' MB';
    $('#progressBar').style.width=(expected?Math.min(96,bytes/expected*100):Math.min(90,10+data.files))+'%';return;}
   if(data.status==='RUNNING'){$('#progressText').textContent=t('startingEngine');return;}
@@ -136,6 +138,15 @@ $('#playGo').onclick=async()=>{if(!selectedServer)return;const s={...DEFAULTS,..
  };
  worker.postMessage({canvas:offscreen,live:true,map:'',ini,fpsLimit:s.fpsLimit==='auto'?0:Number(s.fpsLimit)},[offscreen]);
  presence('game');};
+// The player is already signed in by the launcher, so the original pre-login page continues through its own LAN PLAY
+// button. The menu cursor follows mouse deltas: push it into the top-left corner (it clamps there), then move it onto
+// the button (AAPreLoginPage LAN PLAY at 709,341 in the 1024x768 menu) and click in separate frames.
+let lanPlayed=false,menuMouseSens=1.25;const LAN_PLAY={x:709,y:341};
+async function lanPlay(){if(lanPlayed||!worker)return;lanPlayed=true;const wait=ms=>new Promise(r=>setTimeout(r,ms));
+ await wait(1500);send({kind:'move',dx:-4000,dy:-4000,x:0,y:0});await wait(300);
+ // The menu cursor moves by delta*MenuMouseSens (User.ini, default 1.25).
+ send({kind:'move',dx:Math.round(LAN_PLAY.x/menuMouseSens),dy:Math.round(LAN_PLAY.y/menuMouseSens),x:LAN_PLAY.x,y:LAN_PLAY.y});await wait(400);
+ send({kind:'button',button:0,down:true});await wait(250);send({kind:'button',button:0,down:false});}
 function showGame(){if(gameRunning)return;gameRunning=true;closeAll();$('#home').classList.add('hidden');$('#game').classList.remove('hidden');$('#screen').focus();
  $('#gameHint').textContent=t('enterHint');}
 $('#exitGame').onclick=()=>{location.reload();};

@@ -121,6 +121,16 @@ EX("cpuid_result") void cpuid_result(uint32_t a,uint32_t b,uint32_t d,uint32_t f
 EX("ci_sqrt") void ci_sqrt(void){CPU*c=&state;ST(0)=sqrt(ST(0));POP32(c->eip);}
 
 // Nested stdcall from inside a host import: runs below the current guest stack and restores the interrupted CPU state.
+// Nested cdecl call from inside a host import (caller pops the arguments). Runs 64 KB below the interrupted guest stack,
+// which may be a worker-thread stack, and restores the interrupted CPU state afterwards.
+EX("cdecl_nested") uint32_t cdecl_nested(uint32_t target,uint32_t count,uint32_t argptr){
+ CPU saved=state;CPU*c=&state;uint32_t seh=MR32(c->fs_base);uint32_t sp=(c->esp-0x10000)&~15u;
+ if(count>16||sp<0x10000)__builtin_trap();c->esp=sp;
+ for(uint32_t n=count;n;n--)PUSH32(MR32(argptr+(n-1)*4));PUSH32(0x57dca12u);
+ dispatch_indirect(c,target);uint32_t result=c->eax;c->esp+=count*4;
+ if(c->esp!=sp||c->eip!=0x57dca12u||c->ebp!=saved.ebp||c->ebx!=saved.ebx||c->esi!=saved.esi||c->edi!=saved.edi||c->top!=saved.top||MR32(c->fs_base)!=seh)__builtin_trap();
+ state=saved;return result;
+}
 EX("stdcall_nested") uint32_t stdcall_nested(uint32_t target,uint32_t count,uint32_t argptr){
  CPU saved=state;CPU*c=&state;uint32_t seh=MR32(c->fs_base);uint32_t sp=c->esp-0x10000;
  if(count>16||sp<0x1510000)__builtin_trap();c->esp=sp;

@@ -1,5 +1,5 @@
 import {probeGraphics} from './gpu-backend.mjs';import {createDeviceBackend} from './d3d-device.mjs';
-import {testEngine} from './test-core.mjs';
+import {testEngine} from './test-core.mjs';import {virtualNetwork} from './virtual-network.mjs';
 let started=false;
 const runId=crypto.randomUUID();
 async function report(result){
@@ -31,7 +31,9 @@ self.onmessage=async ({data})=>{
   const graphicsBackend={source:'Live worker WebGL2 context after verified draw/readback',available:()=>!gl.isContextLost(),createDevice:parameters=>{canvas.width=parameters.width;canvas.height=parameters.height;self.postMessage({status:'SIZE',width:parameters.width,height:parameters.height});return createDeviceBackend(canvas);}};
   let loadedFiles=0,loadedBytes=0;const read=async n=>{const response=await fetch(new URL(n,import.meta.url),{cache:'no-store'});if(!response.ok)throw Error('Missing '+n);const buffer=await response.arrayBuffer();loadedFiles++;loadedBytes+=buffer.byteLength;self.postMessage({status:'FILES',files:loadedFiles,bytes:loadedBytes,name:n});return buffer;};
   let logCount=0;const onLog=line=>{logCount++;self.postMessage({status:'LOG',line,count:logCount});};
-  const r=await testEngine(read,undefined,{graphicsBackend,ticks:data.ticks,map:data.map,press:data.press,moveTicks:data.after,interactive:!!data.live,onLog,iniOverrides:data.ini||{}});
+  // Live sessions get the virtual network: the guest's own host name resolves; americasarmy.com names stay unknown.
+  const network=data.live?virtualNetwork({log:onLog}):undefined;
+  const r=await testEngine(read,undefined,{network,graphicsBackend,ticks:data.ticks,map:data.map,press:data.press,moveTicks:data.after,interactive:!!data.live,onLog,iniOverrides:data.ini||{}});
   if(r.interactive){self.postMessage({status:'LIVE',message:'Silnik działa na żywo; sterowanie z klawiatury i myszy.'});runLive(r.interactive,Number(data.fpsLimit)||0);return;}
   await report({status:r.status,verificationStatus:r.verificationStatus,scope:'Test inicjalizacji; brak potwierdzonego renderowania Bridge i sterowania grą',completedMapReturns:r.loadMapReturns,probe,renderer:r.rendererReport,mainLoop:r.mainLoop,deviceSummary:r.deviceSummary,regressionNotes:r.regressionNotes});
  }catch(error){await report({status:'FAIL',error:error.message,probe});}

@@ -62,6 +62,11 @@ export function createWindowSystem({view,wide,writeWide,ansi,registerProc,resour
     if(message===0x0d){const max=a(2)|0,p=a(3);if(max<=0||!p||p+max*2>view.byteLength)return out(0,16);const text=(w.title||'').slice(0,max-1);writeWide(p,text);return out(text.length,16);}
     if(message===0x83){if(a(2)!==0)throw Error('Extended nonclient calculation unsupported');const p=a(3);if(!p||p+16>view.byteLength)return out(0,16,87);const b=w.insets,r=Array.from({length:4},(_,i)=>view.getInt32(p+4*i,true));const client=[r[0]+b.left,r[1]+b.top,r[2]-b.right,r[3]-b.bottom];if(client[2]<client[0]||client[3]<client[1]||client.some(v=>v< -2147483648||v>2147483647))throw Error('Invalid client rectangle');client.forEach((v,i)=>view.setInt32(p+4*i,v,true));w.clientRect=client;return out(0,16);}
     if([1,2,0x82].includes(message))return out(0,16);
+    // Mouse messages: DefWindowProc does nothing for client-area mouse input and returns 0; WM_MOUSEACTIVATE activates (MA_ACTIVATE),
+    // WM_NCHITTEST reports the client area (the game window has no visible frame in the browser).
+    if((message>=0x200&&message<=0x20e)||message===0x215||message===0x2a3||message===0x20)return out(0,16);
+    if(message===0x21)return out(1,16);
+    if(message===0x84)return out(1,16);
     const handled=session.defaultMessage(w,message,a(2),a(3));if(handled!==undefined)return out(handled,16);
     throw Error('Unsupported default window message '+message);
    }
