@@ -403,6 +403,10 @@ export async function testEngine(read, clock={unixMs:()=>Date.now(),monotonicMs:
    e.ret(dst);return;
   }
   if(symbol==='_wcsnicmp'){const n=arg(2);if(n>1048576)throw new Error('Compare bounds');let result=0;for(let i=0;i<n;i++){let a=view.getUint16(arg(0)+i*2,true),b=view.getUint16(arg(1)+i*2,true);if(a>127||b>127)throw new Error('Non-ASCII comparison');a=a>=65&&a<=90?a+32:a;b=b>=65&&b<=90?b+32:b;if(a!==b){result=a<b?-1:1;break;}if(!a)break;}e.ret(result);return;}
+  // _strdate/_strtime and wide variants: 'MM/DD/YY' and 'HH:MM:SS' of the host's local time into the caller's buffer (9 chars + NUL).
+  if(dll.toLowerCase()==='msvcr71.dll'&&/^_w?str(date|time)$/.test(symbol)){const p=arg(0);const d=new Date(clock.unixMs());const two=n=>String(n).padStart(2,'0');
+   const text=/date$/.test(symbol)?two(d.getMonth()+1)+'/'+two(d.getDate())+'/'+two(d.getFullYear()%100):two(d.getHours())+':'+two(d.getMinutes())+':'+two(d.getSeconds());
+   if(p){if(symbol.startsWith('_w'))writeWide(p,text);else{for(let i=0;i<text.length;i++)view.setUint8(p+i,text.charCodeAt(i));view.setUint8(p+text.length,0);}}e.ret(p);return;}
   // localtime/gmtime(const time_t*): the CRT's static struct tm (9 ints), filled from the host clock's time zone (localtime) or UTC.
   if(dll.toLowerCase()==='msvcr71.dll'&&(symbol==='localtime'||symbol==='gmtime')){const p=arg(0);if(!p){e.ret(0);return;}const t=get(p)|0;if(t<0){e.ret(0);return;}
    const d=new Date(t*1000),utc=symbol==='gmtime';tmBuffer??=allocate(64);const f=utc?[d.getUTCSeconds(),d.getUTCMinutes(),d.getUTCHours(),d.getUTCDate(),d.getUTCMonth(),d.getUTCFullYear()-1900,d.getUTCDay()]:[d.getSeconds(),d.getMinutes(),d.getHours(),d.getDate(),d.getMonth(),d.getFullYear()-1900,d.getDay()];

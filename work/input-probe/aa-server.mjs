@@ -23,7 +23,8 @@ const relay=arg('relay','ws://127.0.0.1:8767/net');
 const tickRate=Math.max(5,Math.min(120,Number(arg('tickrate','30'))||30));
 if(!/^[A-Za-z0-9_]+$/.test(map)||!/^[A-Za-z0-9_.]+$/.test(game)||!/^(\?[A-Za-z0-9_.]+(=[A-Za-z0-9_.,\-]*)?)*$/.test(extra)){console.error('invalid --map, --game or --options');process.exit(2);}
 const stamp=()=>new Date().toISOString().slice(11,19);
-const log=line=>console.log(`[${stamp()}] ${line}`);
+// The engine prints the server status ('<map>: <file> (N players)') every second; repeat it only when it changes.
+let lastStatus='';const log=line=>{if(/\(\d+ players?\)$/.test(line)){if(line===lastStatus)return;lastStatus=line;}console.log(`[${stamp()}] ${line}`);};
 
 // Files: async reads for startup, synchronous reads when the engine opens a file later (as the browser worker does).
 // Same lookup order as the launcher server: this directory first, then the game root.

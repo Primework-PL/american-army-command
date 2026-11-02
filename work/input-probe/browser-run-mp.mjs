@@ -31,7 +31,8 @@ async function tab(name,target){
 const opened=[];let bTab=null;
 const stopped=s=>/stopped|zatrzymana/i.test(s||'');
 const report={map};
-const a=await tab('A',map+'?listen');
+// AAC_HOST_SUFFIX: '?listen' (default) or e.g. '?game=AGP_Gameplay.AGP_GameTeamObjective?dedicated' for a dedicated server.
+const a=await tab('A',map+(process.env.AAC_HOST_SUFFIX??'?listen'));
 let address=null;for(let i=0;i<wait/2;i++){await sleep(2000);const l=await a.logs(400);const m=(l||[]).map(x=>/guest address (\d+\.\d+\.\d+\.\d+)/.exec(x)).find(Boolean);if(m)address=m[1];const st=await a.status();if(stopped(st))break;if(address&&/fps/.test(st)&&(l||[]).some(x=>/Bringing Level .* up for play/.test(x)))break;}
 await sleep(15000);await a.shot('mp-A-host');
 report.A={user:a.user,address,status:await a.status(),net:await a.net()};
