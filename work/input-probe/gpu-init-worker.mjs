@@ -21,8 +21,11 @@ function runLive(session,fpsLimit){
   if(now-second>=1000){self.postMessage({status:'LIVE',ticksPerSecond:Math.round(frames*1000/(now-second)),state:session.state()});second=now;frames=0;
    // Every 10 s a heap line in the game log (realloc moves and copies, fragmentation) for performance checks.
    if(session.heap&&++heapReports%10===0){const h=session.heap();self.postMessage({status:'LOG',line:`[heap] live ${h.liveAllocations} blocks ${(h.liveBytes/1048576).toFixed(1)} MB, free ranges ${h.freeRanges}, realloc moves ${h.reallocMoves}, copied ${(h.reallocCopiedBytes/1048576).toFixed(1)} MB, reused ${h.reusedAllocations}, realloc calls ${h.reallocCalls} (null ${h.reallocNullCalls}, free ${h.reallocFreeCalls})`});}}
-  setTimeout(frame,Math.max(0,minFrameMs-(performance.now()-now)));};
- setTimeout(frame,0);
+  const wait=minFrameMs-(performance.now()-now);if(wait>0)setTimeout(frame,wait);else next.port2.postMessage(0);};
+ // Unlimited fps: the next frame comes from a MessageChannel task. Chained setTimeout(0) is clamped to 4 ms by browsers
+ // (Safari too), which cost ~16% of every 25 ms frame; a message still lets input and network messages run in between.
+ const next=new MessageChannel();next.port1.onmessage=frame;
+ next.port2.postMessage(0);
 }
 self.onmessage=async ({data})=>{
  if(data&&data.kind){applyInput(data);return;}
