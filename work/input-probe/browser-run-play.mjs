@@ -44,7 +44,8 @@ if(live){
  const VK={Enter:13,Escape:27,Space:32,F1:112,F2:113,F3:114,F4:115,KeyW:87,KeyA:65,KeyS:83,KeyD:68,KeyR:82,KeyG:71,Digit1:49,Digit2:50,Digit3:51,Digit4:52,Tab:9};
  for(const action of (process.env.AAC_ACTIONS||'').split(';').map(x=>x.trim()).filter(Boolean)){
   const [kind,...rest]=action.split(':');const arg=rest.join(':');
-  if(kind==='exec'||kind==='q'){const r=await exec(arg);step(action,{lines:r?.lines?.slice(0,8),...(r&&r.ok===false?{error:r.error}:{})});}
+  // q:<command>~<regex> keeps only matching output lines (e.g. one actor out of hundreds)
+  if(kind==='exec'||kind==='q'){const [cmd,filter]=arg.split('~');const r=await exec(cmd);const lines=(r?.lines||[]).filter(l=>!filter||new RegExp(filter,'i').test(l));step(action,{lines:lines.slice(0,filter?40:8),...(r&&r.ok===false?{error:r.error}:{})});}
   else if(kind==='props'){const r=await ev(`(async()=>{const n=(window.aaExec||[]).length;aaProps(...${JSON.stringify(arg.split('~'))});for(let i=0;i<100;i++){await new Promise(r=>setTimeout(r,100));if((window.aaExec||[]).length>n)return window.aaExec[window.aaExec.length-1];}return null;})()`);step(action,{lines:r?.lines||[]});}
   else if(kind==='key'){await ev(`document.querySelector('#screen').focus()`);await tap(arg,arg.replace(/^Key|^Digit/,'').toLowerCase(),VK[arg]||0,150);step(action,{});}
   else if(kind==='click'){const [x,y]=arg.split(',').map(Number);const [px,py]=await toPage(x,y);await send('Input.dispatchMouseEvent',{type:'mouseMoved',x:px,y:py},sessionId);await sleep(200);
@@ -54,6 +55,8 @@ if(live){
   // push it into the top-left corner, move to the target, press and release in separate frames.
   else if(kind==='gclick'){const [x,y]=arg.split(',').map(Number);await ev(`(async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms));aaInput({kind:'move',dx:-4000,dy:-4000,x:0,y:0});await w(300);aaInput({kind:'move',dx:Math.round(${x}/1.25),dy:Math.round(${y}/1.25),x:${x},y:${y}});await w(400);aaInput({kind:'button',button:0,down:true});await w(250);aaInput({kind:'button',button:0,down:false});})()`);step(action,{});}
   else if(kind==='input'){const r=await ev(`(async()=>{const n=(window.aaExec||[]).length;aaInput({kind:'input',id:Date.now()});for(let i=0;i<50;i++){await new Promise(r=>setTimeout(r,100));if((window.aaExec||[]).length>n)return window.aaExec[window.aaExec.length-1].lines[0];}return null;})()`);step(action,{lines:[r]});}
+  // hold:<code>:<seconds> keeps a key down (movement), e.g. hold:KeyW:3
+  else if(kind==='hold'){const [code,secs]=arg.split(':');await ev(`document.querySelector('#screen').focus()`);await key('keyDown',code,code.replace(/^Key|^Digit/,'').toLowerCase(),VK[code]||0);await sleep(Number(secs||2)*1000);await key('keyUp',code,code.replace(/^Key|^Digit/,'').toLowerCase(),VK[code]||0);step(action,{});}
   else if(kind==='audio')step(action,{state:await ev(`window.aaAudioState?.()`)});
   else if(kind==='wait')await sleep(Number(arg)*1000);
   else if(kind==='shot'){await shot(arg);step(action,{});}
