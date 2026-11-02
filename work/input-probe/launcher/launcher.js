@@ -159,7 +159,7 @@ async function refreshMe(){try{me=await api('me');}catch{me=null;}
  if(me?.settings?.language&&me.settings.language!==lang){lang=me.settings.language;localStorage.setItem('aaLang',lang);applyLanguage();}else renderMe();}
 function renderMe(){$('#guest').classList.toggle('hidden',!!me);$('#account').classList.toggle('hidden',!me);if(!me)return $('#userMenu').classList.add('hidden');
  for(const el of [$('#userAvatar'),$('#menuAvatar')])paintAvatar(el,me);
- $('#userName').textContent=me.username;$('#menuName').textContent=me.username;$('#userHonor').textContent=t('honorN',{n:me.stats?.honor??0});
+ $('#userName').textContent=me.username;$('#menuName').textContent=me.username;$('#userHonor').textContent=t('honorN',{n:me.stats?.honor??10});
  $('#menuSince').textContent=t('memberSince',{d:monthYear(me.created)});}
 // Server browser (design 05). Real servers come from /api/servers; the design's example servers follow, tagged Demo.
 // Map pictures: original AA level shots (launcher/assets/maps, from the AA developer build's T_Maps.utx) plus our own shots.

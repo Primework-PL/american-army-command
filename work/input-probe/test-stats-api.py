@@ -6,7 +6,7 @@ tk=a.register('Konrad','haslo1234',country='pl');a.register('Sierra_7','haslo123
 
 # Empty store: real, empty answers (the launcher shows empty states, never invented numbers)
 p=st.player('konrad');assert p['name']=='Konrad' and not p['tracked'] and p['positions'] is None and p['maps']==[] and p['matches']==[]
-assert p['stats']['kills']==0 and p['stats']['rank']['abbr']=='RCT' and p['stats']['honor']['level']==0 and len(p['daily'])==30 and not any(x['score'] for x in p['daily'])
+assert p['stats']['kills']==0 and p['stats']['rank']['abbr']=='RCT' and p['stats']['honor']['level']==10 and len(p['daily'])==30 and not any(x['score'] for x in p['daily'])
 assert p['serviceNo']=='AAC-000001' and p['nameHistory'][0]['current'] and p['coop'] is None and p['clan'] is None
 r=st.ranking();assert r['rows']==[] and r['totals']=={'players':0,'kills':0} and r['pages']==1 and r['me'] is None
 rk=st.ranking('ranks');assert len(rk['rows'])==13 and all(x['players']==0 and x['indicators']['activity'] is None for x in rk['rows'])

@@ -94,7 +94,7 @@ class Accounts:
   with self.lock:
    if self._key(username) in self.data['users']:raise AccountError(409,'Ta nazwa gracza jest już zajęta')
    user={'username':username,'email':'','salt':None,'hash':None,'identities':{},'country':country or None,'created':int(time.time()),'avatar':None,'friends':[],
-    'settings':json.loads(json.dumps(DEFAULT_SETTINGS)),'stats':{'rounds':0,'kills':0,'deaths':0,'honor':0,'lastPlayed':None},'nameHistory':[],
+    'settings':json.loads(json.dumps(DEFAULT_SETTINGS)),'stats':{'rounds':0,'kills':0,'deaths':0,'honor':10,'lastPlayed':None},'nameHistory':[],
     'id':secrets.token_hex(8),'serviceNo':self._next_service_no()}
    user.update(fields);self.data['users'][self._key(username)]=user;self._save()
   return user
