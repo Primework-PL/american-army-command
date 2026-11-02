@@ -623,7 +623,10 @@ export async function testEngine(read, clock={unixMs:()=>Date.now(),monotonicMs:
  const bind=(address,symbol)=>{const token=0xef000000+targets.size*8;targets.set(token,{dll:'guest',symbol});put(address,token);};
  put(allocObj,allocVt);['Malloc','Realloc','Free','Dump','HeapCheck','AllocInit','AllocExit'].forEach((n,i)=>bind(allocVt+i*4,n));
  put(logObj,logVt);bind(logVt,'Log');put(logVt+4,exports['?Flush@FOutputDevice@@UAEXXZ']);bind(logVt+0x14,'StatusUpdatef');e.method(0x101f800,fileObj,0,0,0,0,0);
- const startupMap=options.map??(globalThis.process?.env?.AA_MAP??'Bridge');const startupPackage=startupMap?startupMap.split('?')[0].replace(/\.aao$/i,''):'';if(startupMap&&!/^([A-Za-z0-9_]+(\.aao)?|\d{1,3}(\.\d{1,3}){3}(:\d{1,5})?)(\?[A-Za-z0-9_.]+(=[A-Za-z0-9_.,\-]*)?)*$/.test(startupMap))throw new Error('Startup map must be a bare package name or a server address (a.b.c.d[:port]) with optional ?key=value options');writeWide(app,'ArmyOps');writeWide(cmd,startupMap?'ArmyOps.exe '+startupMap:'ArmyOps.exe');
+ const requestedMap=options.map??(globalThis.process?.env?.AA_MAP??'Bridge');
+ // Dedicated server (Server.exe equivalent): '?dedicated' in the map URL or options.dedicated; the option itself is not
+ // passed to the engine. GIsClient=0, GIsServer=1 and LAN flags are set after appInit as Server.exe does for 'LAN'.
+ const dedicated=!!options.dedicated||/\?dedicated\b/i.test(requestedMap||'');const startupMap=(requestedMap||'').replace(/\?dedicated\b/ig,'')||requestedMap;const startupPackage=startupMap?startupMap.split('?')[0].replace(/\.aao$/i,''):'';if(startupMap&&!/^([A-Za-z0-9_]+(\.aao)?|\d{1,3}(\.\d{1,3}){3}(:\d{1,5})?)(\?[A-Za-z0-9_.]+(=[A-Za-z0-9_.,\-]*)?)*$/.test(startupMap))throw new Error('Startup map must be a bare package name or a server address (a.b.c.d[:port]) with optional ?key=value options');writeWide(app,'ArmyOps');writeWide(cmd,startupMap?'ArmyOps.exe '+startupMap:'ArmyOps.exe');
  const stringAccessorChecks=[];
  const stringProbe=0x2206000,stringData=0x2206100;
  for(const data of [0,stringData]){
@@ -644,11 +647,11 @@ export async function testEngine(read, clock={unixMs:()=>Date.now(),monotonicMs:
  const startupCommandLine=wide(ccall(exports['?appCmdLine@@YAPBGXZ']));if(startupCommandLine!==startupMap)throw new Error('Startup map argument mismatch: '+JSON.stringify(startupCommandLine));
  const configurationOpenHandlesAfterInit=fileHandles.size;
  // Client flags mirror the normal non-editor launcher branch after appInit.
- put(exports['?GIsClient@@3HA'],1);put(exports['?GIsEditor@@3HA'],0);put(exports['?GIsScriptable@@3HA'],1);put(exports['?GLazyLoad@@3HA'],0);
+ put(exports['?GIsClient@@3HA'],dedicated?0:1);put(exports['?GIsEditor@@3HA'],0);if(dedicated){put(exports['?GIsServer@@3HA'],1);logs.push('[server] dedicated: GIsClient=0, GIsServer=1');}put(exports['?GIsScriptable@@3HA'],1);put(exports['?GLazyLoad@@3HA'],0);
  // LAN mode, as Server.exe sets it for its "LAN" token after appInit (G_AGPResetFlagsMask=0x88, G_AGPFlags|=0x80,
  // G_AGPFlags4|=0x80): without it a listen server is "global" and requires americasarmy.com authorization, which no
  // longer exists. Used when the session starts straight into a listen game or joins a server address (options.lan).
- const lanMode=options.lan??(/\?listen\b/i.test(startupMap||'')||/^\d{1,3}(\.\d{1,3}){3}/.test(startupMap||''));
+ const lanMode=options.lan??(dedicated||/\?listen\b/i.test(startupMap||'')||/^\d{1,3}(\.\d{1,3}){3}/.test(startupMap||''));
  if(lanMode){const reset=exports['?G_AGPResetFlagsMask@@3KA'],flags=exports['?G_AGPFlags@@3KA'],flags4=exports['?G_AGPFlags4@@3KA'];if(!reset||!flags||!flags4)throw new Error('AGP LAN flag exports missing');
   put(reset,0x88);put(flags,get(flags)|0x80);put(flags4,get(flags4)|0x80);logs.push('[launcher] LAN mode flags set (Server.exe LAN token equivalent)');}
  // The 2.8.5 client never hosts: only Server.exe sets GIsServer=1 (GIsClient stays 1 here, a listen host). Without it
