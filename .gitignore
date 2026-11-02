@@ -25,3 +25,6 @@ work/aa-tools/
 work/wasi-sdk*/
 .claude/worktrees/
 work/input-probe/launcher/local-media/
+
+# Local list of community maps added for the game (not in git)
+work/input-probe/files-extra.json
