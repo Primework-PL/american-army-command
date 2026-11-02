@@ -1,6 +1,7 @@
 // America's Army Command launcher: account service, server list, settings with per-player ini files, and the game view.
 // Look and copy follow design/ (source of truth: design/README.md); UI text comes from strings.json (EN default, PL second).
 import {createAudioPlayer} from './audio-player.mjs';
+import {attachTouchControls,wantsTouchControls} from './touch-controls.mjs';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 // Owner placeholders from design/README.md section 8. Replace them here when the real values exist; a value that still
 // contains [BRACKETS] is shown as text and its button stays disabled.
@@ -15,6 +16,8 @@ const PROJECT_LINKS={
 const STRINGS=await (await fetch(new URL('strings.json',import.meta.url))).json();
 // Texts the launcher needs that are not on the design screens (messages and states).
 const EXTRA={
+ touchMenu:{en:'Menu',pl:'Menu'},touchScore:{en:'Score',pl:'Wyniki'},touchReload:{en:'Reload',pl:'Przeład.'},touchUse:{en:'Use',pl:'Użyj'},touchProne:{en:'Prone',pl:'Leżeć'},
+ touchCrouch:{en:'Crouch',pl:'Kucnij'},touchJump:{en:'Jump',pl:'Skok'},touchAim:{en:'Aim',pl:'Celuj'},touchFire:{en:'Fire',pl:'Ognia'},touchRotate:{en:'Turn your phone sideways to play',pl:'Obróć telefon poziomo, aby grać'},
  downloads:{en:'Downloads',pl:'Pobieranie'},downloadsSubtitle:{en:'Two ways to play. Same account, servers, friends and chat.',pl:'Dwa sposoby gry. To samo konto, serwery, znajomi i czat.'},
  dlOption1:{en:'Option 1',pl:'Opcja 1'},dlOption2:{en:'Option 2',pl:'Opcja 2'},comingSoon:{en:'Coming soon',pl:'Wkrótce'},
  dlBrowserTitle:{en:'Play in the browser',pl:'Graj w przeglądarce'},dlBrowserText:{en:'Nothing to install. The original game runs in Chrome, Edge or Firefox; files load as you play and stay cached.',pl:'Bez instalacji. Oryginalna gra działa w Chrome, Edge lub Firefoksie; pliki ładują się w trakcie gry i zostają w pamięci przeglądarki.'},
@@ -646,7 +649,13 @@ async function lanPlay(){if(lanPlayed||!worker)return;lanPlayed=true;const wait=
 // Game bar (design 07): "Game running · N fps", server · map, Fullscreen, Exit.
 function setGameStatus(fps){const st=$('#gameStatus');st.classList.remove('stopped');st.textContent=t('ready');
  if(fps&&localSettings().fpsBar!==false){st.append(' · ');const f=document.createElement('span');f.className='fps';f.textContent=fps+' fps';st.appendChild(f);}}
-function showGame(){if(gameRunning)return;gameRunning=true;closeAll();stopDownloadTimer();$('#download').classList.add('hidden');document.body.classList.add('playing');$('#home').classList.add('hidden');$('#game').classList.remove('hidden');$('#screen').focus();
+let touchUI=null;
+// Phones and tablets: on-screen stick, look area and buttons press the game's own bindings.
+function startTouchControls(){if(touchUI||!wantsTouchControls())return;document.body.classList.add('touch-play');
+ touchUI=attachTouchControls({host:$('.game-stage'),send:m=>send(m),lookSensitivity:Number(localSettings().mouseSensitivity??3)/3,
+  labels:{menu:t('touchMenu'),score:t('touchScore'),reload:t('touchReload'),use:t('touchUse'),prone:t('touchProne'),crouch:t('touchCrouch'),jump:t('touchJump'),aim:t('touchAim'),fire:t('touchFire'),rotate:t('touchRotate')}});
+ document.documentElement.requestFullscreen?.().catch(()=>{});window.screen.orientation?.lock?.('landscape').catch(()=>{});}
+function showGame(){if(gameRunning)return;gameRunning=true;startTouchControls();closeAll();stopDownloadTimer();$('#download').classList.add('hidden');document.body.classList.add('playing');$('#home').classList.add('hidden');$('#game').classList.remove('hidden');$('#screen').focus();
  const srv=selectedTarget||servers.find(x=>x.id===selectedServer);$('#gameServer').textContent=srv?srv.name+' · '+srv.map:'';setGameStatus(0);
  $('#gameHint').innerHTML=t('mouseHint');enterCount=2;setTimeout(()=>{$('#gameHint').textContent='';},8000);}
 // Opening intro and menu music (owner's decision). The engine's own Bink intro (Movies/m_bink_aasf_intro.bik) does not

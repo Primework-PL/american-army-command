@@ -410,6 +410,9 @@ export async function testEngine(read, clock={unixMs:()=>Date.now(),monotonicMs:
    e.ret(dst);return;
   }
   if(symbol==='_wcsnicmp'){const n=arg(2);if(n>1048576)throw new Error('Compare bounds');let result=0;for(let i=0;i<n;i++){let a=view.getUint16(arg(0)+i*2,true),b=view.getUint16(arg(1)+i*2,true);if(a>127||b>127)throw new Error('Non-ASCII comparison');a=a>=65&&a<=90?a+32:a;b=b>=65&&b<=90?b+32:b;if(a!==b){result=a<b?-1:1;break;}if(!a)break;}e.ret(result);return;}
+  // DSOUND #6 DirectSoundCaptureCreate(guid, out, outer): ALAudio's voice-chat microphone. No capture device here yet:
+  // DSERR_NODRIVER and a null interface, which ALAudio treats as 'voice capture unavailable'.
+  if(dll.toLowerCase()==='dsound.dll'&&(symbol==='#6'||symbol==='DirectSoundCaptureCreate'||symbol==='#12'||symbol==='DirectSoundCaptureCreate8')){if(arg(1))put(arg(1),0);e.ret_std(0x88780078,12);return;}
   // _strdate/_strtime and wide variants: 'MM/DD/YY' and 'HH:MM:SS' of the host's local time into the caller's buffer (9 chars + NUL).
   if(dll.toLowerCase()==='msvcr71.dll'&&/^_w?str(date|time)$/.test(symbol)){const p=arg(0);const d=new Date(clock.unixMs());const two=n=>String(n).padStart(2,'0');
    const text=/date$/.test(symbol)?two(d.getMonth()+1)+'/'+two(d.getDate())+'/'+two(d.getFullYear()%100):two(d.getHours())+':'+two(d.getMinutes())+':'+two(d.getSeconds());
