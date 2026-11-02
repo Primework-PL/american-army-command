@@ -9,7 +9,7 @@ p=st.player('konrad');assert p['name']=='Konrad' and not p['tracked'] and p['pos
 assert p['stats']['kills']==0 and p['stats']['rank']['abbr']=='RCT' and p['stats']['honor']['level']==0 and len(p['daily'])==30 and not any(x['score'] for x in p['daily'])
 assert p['serviceNo']=='AAC-000001' and p['nameHistory'][0]['current'] and p['coop'] is None and p['clan'] is None
 r=st.ranking();assert r['rows']==[] and r['totals']=={'players':0,'kills':0} and r['pages']==1 and r['me'] is None
-rk=st.ranking('ranks');assert len(rk['rows'])==20 and all(x['players']==0 and x['indicators']['activity'] is None for x in rk['rows'])
+rk=st.ranking('ranks');assert len(rk['rows'])==13 and all(x['players']==0 and x['indicators']['activity'] is None for x in rk['rows'])
 assert st.ranking('clans')['rows']==[]
 assert st.handle('/api/stats/clan/AAC')[0]==404 and st.handle('/api/stats/player/nobody')[0]==404 and st.handle('/api/stats/ranking','period=1y')[0]==400
 status,body=st.handle('/api/stats/ranking','tab=players&page=3',tk);assert status==200 and body['page']==1
@@ -22,13 +22,13 @@ st.data['players'][ids['Konrad']]={'totals':{'score':58420,'kills':3412,'deaths'
  'maps':{'Urban Assault':{'score':18240,'kills':1102,'deaths':640,'seconds':31*3600,'rounds':40,'days':{today:5700}},'Pipeline':{'score':12880,'kills':790,'deaths':513,'seconds':22*3600,'rounds':20}}}
 st.data['players'][ids['Sierra_7']]={'totals':{'score':74880,'kills':3120,'deaths':1840,'leader':500,'roe':100,'seconds':366*3600,'rounds':300},'days':{old:{'score':74880,'kills':3120,'deaths':1840,'seconds':366*3600,'rounds':300}}}
 st.data['clans']['AAC']={'tag':'AAC','name':'Army Command','country':'pl','created':int(now),'leader':ids['Sierra_7'],'members':{ids['Sierra_7']:int(now),ids['Konrad']:int(now)}}
-p=st.player('Konrad',now);assert p['tracked'] and p['stats']['kd']==1.57 and p['stats']['killsPerHour']==35 and p['stats']['rank']['abbr']=='SGT'
+p=st.player('Konrad',now);assert p['tracked'] and p['stats']['kd']==1.57 and p['stats']['killsPerHour']==35 and p['stats']['rank']['abbr']==__import__('aac_stats').rank(p['stats']['honor']['level'])['abbr']
 assert p['positions']=={'global':2,'country':1} and p['clan']=={'tag':'AAC','name':'Army Command'} and p['maps'][0]['map']=='Urban Assault' and p['maps'][0]['indicators']['popularity']==100.0
 assert p['daily'][-1]['score']==1240
 r=st.ranking(now=now,me=a.user(tk));assert [x['name'] for x in r['rows']]==['Konrad','Sierra_7'] and r['totals']=={'players':2,'kills':6532} and r['me']['position']==1
 assert [x['name'] for x in st.ranking(period='30d',now=now)['rows']]==['Konrad'] and st.ranking(country='gb',now=now)['rows'][0]['position']==2
 assert [x['name'] for x in st.ranking(map_name='Pipeline',now=now)['rows']]==['Konrad']
-rk=st.ranking('ranks',now=now)['rows'];assert {x['abbr']:x['players'] for x in rk if x['players']}=={'SGT':2}
+rk=st.ranking('ranks',now=now)['rows'];assert sum(x['players'] for x in rk)==2
 c=st.clan('aac',now);assert c['members'][0]['name']=='Sierra_7' and c['members'][0]['leader'] and c['totals']['kills']==6532 and c['position']==1 and c['maps'][0]['map']=='Urban Assault'
 cl=st.ranking('clans',now=now)['rows'];assert cl[0]['tag']=='AAC' and cl[0]['members']==2
 

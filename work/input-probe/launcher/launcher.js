@@ -16,6 +16,7 @@ const PROJECT_LINKS={
 const STRINGS=await (await fetch(new URL('strings.json',import.meta.url))).json();
 // Texts the launcher needs that are not on the design screens (messages and states).
 const EXTRA={
+ promotionHonor:{en:'Rank: {r}. Promotion to {n} at honor {h}.',pl:'Stopień: {r}. Awans na {n} przy honorze {h}.'},
  fromAATracker:{en:'History from AATracker.net (tracked since {d})',pl:'Historia z AATracker.net (od {d})'},
  allCountries:{en:'All countries',pl:'Wszystkie kraje'},sortDefault:{en:'Default order (fullest first)',pl:'Domyślna kolejność (najpełniejsze na górze)'},
  touchMenu:{en:'Menu',pl:'Menu'},touchScore:{en:'Score',pl:'Wyniki'},touchReload:{en:'Reload',pl:'Przeład.'},touchUse:{en:'Use',pl:'Użyj'},touchProne:{en:'Prone',pl:'Leżeć'},
@@ -914,7 +915,7 @@ async function renderJacket(name){const req=++jacketReq;showPage('profile');cons
  const hb=el('div','honor-box'),hh=el('div','between');hh.append(i18nEl('span','label','honor'),el('span','label',p.positions?t('positions',{g:nf(p.positions.global),c:p.positions.country?nf(p.positions.country):'-',n:p.country?countryName(p.country):''}):t('notRankedYet')));
  const hl=el('div','honor-line');const nb=el('div','honor-bar');nb.append(meterEl(s.honor.percent,'var(--aac-honor)'),el('span','hint',s.honor.need?t('honorNeed',{p:Math.floor(s.honor.percent),n:nf(s.honor.toGo)}):t('maxHonor')));
  hl.append(el('span','honor-now mono',String(s.honor.level)),nb,el('span','honor-next mono',s.honor.need?String(s.honor.level+1):''));
- const promo=s.rank.next!=null?t('promotion',{r:s.rank.name,n:s.rank.nextName,s:nf(s.rank.next-s.score)}):t('topRank',{r:s.rank.name});
+ const promo=s.rank.next!=null?t('promotionHonor',{r:s.rank.name,n:s.rank.nextName,h:s.rank.next}):t('topRank',{r:s.rank.name});
  hb.append(hh,hl,el('span','hint faint',promo),meterEl(s.rank.percent,'var(--aac-gold)'));
  const head=el('section','panel jacket-head');head.append(left,hb);
  // Headline stats

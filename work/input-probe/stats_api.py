@@ -79,6 +79,7 @@ class Stats:
         if lg and lg.get('honor') is not None:
             s['honor']={**s['honor'],'level':lg['honor'],'percent':lg.get('honorProgress') if lg.get('honorProgress') is not None else s['honor'].get('percent'),
                         'need':lg.get('scoreNeeded') or s['honor'].get('need'),'toGo':lg.get('scoreNeeded') or s['honor'].get('toGo')}
+            s['rank']=aac_stats.rank(lg['honor'],lg.get('honorProgress') or 0)
             s['imported']={'source':lg.get('source'),'vHonor':lg.get('vHonor'),'trackedSince':lg.get('trackedSince'),'badges':lg.get('badges',[])}
         return s
 
@@ -132,7 +133,8 @@ class Stats:
             out=[]
             for i,(name,abbr,icon,at) in enumerate(aac_stats.RANKS):
                 nxt=aac_stats.RANKS[i+1][3] if i+1<len(aac_stats.RANKS) else None
-                members=[(u,t) for u,t in everyone if t['score']>=at and (nxt is None or t['score']<nxt)]
+                lvl=lambda u,t:self._legacy(aac_stats.summary(t),self._rec(u))['honor']['level']
+                members=[(u,t) for u,t in everyone if lvl(u,t)>=at and (nxt is None or lvl(u,t)<nxt)]
                 ind=[aac_stats.summary(t,friends=len(u.get('friends',[])),hours_30d=self._hours_30d(self._rec(u),now))['indicators'] for u,t in members]
                 avg=(lambda k:round(sum(x[k] for x in ind)/len(ind),1)) if ind else (lambda k:None)
                 out.append({'name':name,'abbr':abbr,'icon':icon,'score':at,'players':len(members),
