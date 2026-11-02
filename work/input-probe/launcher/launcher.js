@@ -62,7 +62,7 @@ const EXTRA={
  resolutionDefault:{en:'1024 × 768 (default)',pl:'1024 × 768 (domyślnie)'},gammaLabel:{en:'Gamma',pl:'Gamma'},Stereo:{en:'Stereo',pl:'Stereo'},Standard:{en:'Standard',pl:'Standard'},
  sampleRateAuto:{en:'Automatic',pl:'Automatycznie'},sampleRateAutoN:{en:'Automatic ({r} Hz)',pl:'Automatycznie ({r} Hz)'},showDevices:{en:'Show devices',pl:'Pokaż urządzenia'},
  detectedAudio:{en:'Detected: {c} channels, {r} Hz',pl:'Wykryto: {c} kanały, {r} Hz'},channelsRate:{en:'{c} channels, {r} Hz',pl:'{c} kanały, {r} Hz'},
- launcherH:{en:'Launcher',pl:'Launcher'},fpsBarLabel:{en:'FPS in the top bar',pl:'FPS w górnym pasku'},fpsBarHint:{en:'Shows FPS in the top bar while playing.',pl:'Pokazuje FPS w górnym pasku podczas gry.'},
+ launcherH:{en:'Launcher',pl:'Launcher'},fpsOverlayLabel:{en:'FPS counter on the game screen',pl:'Licznik FPS na ekranie gry'},fpsOverlayHint:{en:'A small counter in the corner of the game, also in fullscreen. Green 50+, yellow 30+, red below 30.',pl:'Mały licznik w rogu gry, także na pełnym ekranie. Zielony 50+, żółty 30+, czerwony poniżej 30.'},fpsBarLabel:{en:'FPS in the top bar',pl:'FPS w górnym pasku'},fpsBarHint:{en:'Shows FPS in the top bar while playing.',pl:'Pokazuje FPS w górnym pasku podczas gry.'},
  iniClear:{en:'Clear',pl:'Wyczyść'},iniEmptyNote:{en:'An empty file means the game uses its original file with the options from the other tabs.',pl:'Pusty plik oznacza, że gra używa oryginalnego pliku z opcjami z pozostałych zakładek.'},
  optionsTagged:{en:'Options tagged',pl:'Opcje oznaczone'},iniSync:{en:"Files are saved to {name}'s account and loaded on any computer after sign-in.",pl:'Pliki zapisują się na koncie {name} i wczytują na każdym komputerze po zalogowaniu.'},
  iniSaved:{en:'Saved with Save below',pl:'Zapisywane przyciskiem Zapisz'},iniContents:{en:'{f} contents',pl:'Zawartość {f}'},iniMissing:{en:'The original {f} is not available on this server.',pl:'Oryginalny {f} nie jest dostępny na tym serwerze.'},
@@ -402,7 +402,7 @@ $('#friendForm').onsubmit=async e=>{e.preventDefault();const f=e.target,err=$('#
 // through iniOverrides(). Only options the original game or the browser can really apply are shown.
 const DEFAULTS={resolution:'1024x768',displayMode:'window',fpsLimit:'auto',textureQuality:'high',brightness:1,contrast:1,gamma:1,
  audioDevice:'',speakerLayout:'stereo',sampleRate:'auto',audioLatency:'balanced',masterVolume:1,effectsVolume:1,musicVolume:1,muteInBackground:true,
- mouseSensitivity:3,invertMouse:false,rawMouse:true,lockKeys:true,serverRefresh:'1',fpsBar:true,networkSpeed:'standard'};
+ mouseSensitivity:3,invertMouse:false,rawMouse:true,lockKeys:true,serverRefresh:'1',fpsBar:true,fpsOverlay:true,networkSpeed:'standard'};
 const LAUNCHER_VERSION='0.1';
 const CAN_SINK=typeof AudioContext!=='undefined'&&'setSinkId' in AudioContext.prototype;
 const CAN_KB_LOCK=!!navigator.keyboard?.lock;
@@ -441,7 +441,7 @@ const SETTINGS_TABS=[
  {id:'game',label:'game_network',groups:[
   {h:'launcherH',rows:[
    {k:'serverRefresh',type:'select',label:'refresh_server_list',hint:'how_often_the_launcher_fetches_a_new_list_of_ser',opts:[['1','every_minute'],['2','every_2_minutes'],['5','every_5_minutes'],['manual','manual_only']]},
-   {k:'fpsBar',type:'check',label:'fpsBarLabel',hint:'fpsBarHint'}]},
+   {k:'fpsBar',type:'check',label:'fpsBarLabel',hint:'fpsBarHint'},{k:'fpsOverlay',type:'check',label:'fpsOverlayLabel',hint:'fpsOverlayHint'}]},
   {h:'network',rows:[
    {k:'networkSpeed',type:'seg',label:'network_speed',hint:'high_sends_more_updates_per_second_pick_it_on_a_',opts:[['standard','Standard'],['high','high']],note:v=>'ConfiguredInternetSpeed='+(v==='high'?20000:10000)}]}]},
  {id:'ini',label:'ini_files'},{id:'files',label:'game_files'}];
@@ -676,8 +676,12 @@ $('#dlCancel').onclick=()=>{stopDownloadTimer();stopMenuMusic();if(introState===
 let lanPlayed=false,menuMouseSens=1.25;const LAN_PLAY={x:709,y:341};
 async function lanPlay(){if(lanPlayed||!worker)return;lanPlayed=true;await new Promise(r=>setTimeout(r,1500));await menuClick(LAN_PLAY.x,LAN_PLAY.y);}
 // Game bar (design 07): "Game running · N fps", server · map, Fullscreen, Exit.
-function setGameStatus(fps){const st=$('#gameStatus');st.classList.remove('stopped');st.textContent=t('ready');
- if(fps&&localSettings().fpsBar!==false){st.append(' · ');const f=document.createElement('span');f.className='fps';f.textContent=fps+' fps';st.appendChild(f);}}
+const fpsTier=f=>f>=50?'good':f>=30?'ok':'low';
+function setGameStatus(fps){const st=$('#gameStatus');st.classList.remove('stopped');st.textContent=t('ready');const set=localSettings();
+ if(fps&&set.fpsBar!==false){st.append(' · ');const f=document.createElement('span');f.className='fps '+fpsTier(fps);f.textContent=fps+' fps';st.appendChild(f);}
+ // On-screen counter (corner of the game, stays visible in fullscreen and on phones).
+ const o=$('#fpsCounter');if(!o)return;const show=!!fps&&set.fpsOverlay!==false;o.classList.toggle('hidden',!show);
+ if(show){o.className='fps-overlay '+fpsTier(fps);const n=el('span','fps-num',String(Math.round(fps))),u=el('span','fps-unit','FPS');o.replaceChildren(n,u);}}
 let touchUI=null;
 // Phones and tablets: on-screen stick, look area and buttons press the game's own bindings.
 function startTouchControls(){if(touchUI||!wantsTouchControls())return;document.body.classList.add('touch-play');

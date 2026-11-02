@@ -21,7 +21,7 @@ SETTING_CHOICES={'language':{'pl','en'},'displayMode':{'window','fullscreen'},'f
  'textureQuality':{'high','medium','low'},'speakerLayout':{'stereo','hrtf','quad','surround51'},'sampleRate':{'auto','44100','48000'},
  'audioLatency':{'balanced','low'},'serverRefresh':{'1','2','5','manual'},'networkSpeed':{'standard','high'}}
 SETTING_RANGES={'brightness':(0.5,1.5),'contrast':(0.5,1.5),'gamma':(0.5,2.5),'masterVolume':(0,2),'effectsVolume':(0,1),'musicVolume':(0,1),'mouseSensitivity':(0.5,10)}
-SETTING_FLAGS={'muteInBackground','invertMouse','rawMouse','lockKeys','fpsBar'}
+SETTING_FLAGS={'muteInBackground','invertMouse','rawMouse','lockKeys','fpsBar','fpsOverlay'}
 class AccountError(Exception):
  def __init__(self,status,message):super().__init__(message);self.status=status
 class Accounts:
