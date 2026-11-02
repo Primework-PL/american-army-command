@@ -155,7 +155,10 @@ function renderMe(){$('#guest').classList.toggle('hidden',!!me);$('#account').cl
  $('#userName').textContent=me.username;$('#menuName').textContent=me.username;$('#userHonor').textContent=t('honorN',{n:me.stats?.honor??0});
  $('#menuSince').textContent=t('memberSince',{d:monthYear(me.created)});}
 // Server browser (design 05). Real servers come from /api/servers; the design's example servers follow, tagged Demo.
-const MAP_THUMBS=new Set(['urban-assault','pipeline']);const slug=m=>m.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+// Map pictures: original AA level shots (launcher/assets/maps, from the AA developer build's T_Maps.utx) plus our own shots.
+const MAP_THUMBS=new Set(["bridge", "bridge-crossing", "collapsed-tunnel", "fls", "hq-raid", "insurgent-camp", "jrtc-farm", "mountain-ambush", "mountain-pass", "pipeline", "pipeline-sf", "radio-tower", "river-basin", "sf-arctic", "sf-csar", "sf-hospital", "sf-oasis", "sf-recon", "sf-sandstorm", "sf-taiga", "sf-village", "swamp-raid", "tunnel", "urban-assault", "weapons-cache"]);
+// Training mission pictures by map file (original level shots named in tours.ini) and course patches.
+const TRAINING_PICS=new Set(["BRM_range", "ES2McKenna", "Eagle_Tower", "M24_Range", "M82_Range", "Medic_Field", "Medic_Training1", "Medic_Training2", "Medic_Training3", "ShootHouse", "Weapons_Fam", "camp_mackall", "eande", "jump_tower", "live_jump"]);const slug=m=>m.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const PH_TONES=['#2b3138','#2a2f37','#352e23','#2b3440','#30332b','#2e2a33'];
 const placeholder=m=>{const w=m.replace(/[^A-Za-z0-9 ]+/g,' ').trim().split(/\s+/).filter(x=>x&&x!=='SF');return (w.length>1?w[0][0]+w[1][0]:w[0].slice(0,2)).toUpperCase();};
 const countryName=c=>{try{return new Intl.DisplayNames([lang],{type:'region'}).of(c.toUpperCase());}catch{return c.toUpperCase();}};
@@ -711,23 +714,25 @@ async function renderTraining(){const nav=$('#trainingNav'),main=$('#trainingMai
  nav.replaceChildren(...[['overview',t('trainingOverview')],...tours.map(x=>[x.name,tourName(x.name)])].map(([k,label])=>{const b=el('button','btn',label);b.type='button';b.setAttribute('role','tab');b.setAttribute('aria-selected',String(k===trainingPick));b.onclick=()=>pick(k);return b;}));
  const missions=tours.reduce((n,x)=>n+x.missions.length,0);
  const stat=(value,key,cls='')=>{const d=el('div');d.append(el('span','mono '+cls,value),el('span','label',t(key)));return d;};
- const pic=(i,...kids)=>{const p=el('div','tr-pic v'+(i%6));p.append(...kids);return p;};
+ const pic=(i,mapFile,...kids)=>{const p=el('div','tr-pic v'+(i%6));if(mapFile&&TRAINING_PICS.has(mapFile)){p.classList.add('shot');p.style.backgroundImage=`linear-gradient(0deg,rgba(8,9,11,.82),rgba(8,9,11,.05) 60%),url(launcher/assets/training/${mapFile}.jpg)`;}p.append(...kids);return p;};
+ const tourPic=x=>x.missions.find(m=>TRAINING_PICS.has(m.map))?.map;
+ const patch=x=>{const i=el('img','tr-patch');i.src='launcher/assets/tours/'+slug(x.name)+'.png';i.alt='';i.onerror=()=>i.remove();return i;};
  if(trainingPick==='overview'){
   const hero=el('section','tr-hero tr-pic');const body=el('div','tr-hero-body');const stats=el('div','tr-stats');
   stats.append(stat(String(tours.length),'trainingCourses'),stat(String(missions),'trainingMissionsLabel'),stat('100%','trainingCompleted','done'));
   body.append(el('p','eyebrow',t('trainingHeroEyebrow')),el('h3','',t('trainingHeroTitle')),el('p','',t('trainingQualified')),stats);hero.appendChild(body);
   const grid=el('div','tr-grid');tours.forEach((x,i)=>{const c=el('button','tr-card');c.type='button';c.onclick=()=>pick(x.name);
    const b=el('div','tr-card-body');const foot=el('div','tr-card-foot');foot.append(el('span','',t('trainingMissionCount',{n:x.missions.length})),el('span','tag tag-done',t('trainingCompleted')));
-   b.append(el('span','label',(lang==='pl'?'Kurs ':'Course ')+(i+1)),el('b','',tourName(x.name)),foot);c.append(pic(i),b);grid.appendChild(c);});
+   b.append(el('span','label',(lang==='pl'?'Kurs ':'Course ')+(i+1)),el('b','',tourName(x.name)),foot);c.append(pic(i,tourPic(x),patch(x)),b);grid.appendChild(c);});
   main.replaceChildren(hero,grid);return;}
  const ti=tours.findIndex(x=>x.name===trainingPick),tour=tours[ti];if(!tour){trainingPick='overview';return renderTraining();}
- const hero=el('section','tr-hero tr-pic v'+(ti%6));const body=el('div','tr-hero-body');
+ const hero=el('section','tr-hero tr-pic v'+(ti%6));const heroShot=tourPic(tour);if(heroShot){hero.classList.add('shot');hero.style.backgroundImage=`linear-gradient(90deg,rgba(11,12,14,.92),rgba(11,12,14,.35)),url(launcher/assets/training/${heroShot}.jpg)`;}hero.appendChild(patch(tour));const body=el('div','tr-hero-body');
  body.append(el('p','eyebrow',(lang==='pl'?'Kurs ':'Course ')+(ti+1)+' · '+t('trainingCompleted')),el('h3','',tourName(tour.name)),el('p','',t('trainingMissions',{n:tour.missions.length})));hero.appendChild(body);
  const grid=el('div','tr-grid');tour.missions.forEach((m,i)=>{const c=el('div','tr-card');const b=el('div','tr-card-body');const foot=el('div','tr-card-foot');
   const play=el('button','btn btn-primary',t('trainingPlay'));play.type='button';
   play.onclick=()=>launchGame({id:'training',name:t('training')+': '+tourName(tour.name),map:m.title,mapPackage:m.map,gameClass:null,listen:false,players:0,maxPlayers:1});
   foot.append(el('span','tag tag-done',t('trainingCompleted')),play);b.append(el('b','',m.title));if(m.short&&m.short!==m.title)b.append(el('span','',m.short));b.appendChild(foot);
-  c.append(pic(ti+i+1,el('span','tr-num',(lang==='pl'?'Misja ':'Mission ')+(i+1))),b);grid.appendChild(c);});
+  c.append(pic(ti+i+1,m.map,el('span','tr-num',(lang==='pl'?'Misja ':'Mission ')+(i+1))),b);grid.appendChild(c);});
  main.replaceChildren(hero,grid);}
 
 // Chat: lobby polled every 2 s while open, every 20 s in the background for the unread badge. A player's colour comes

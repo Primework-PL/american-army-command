@@ -691,3 +691,7 @@ button.tr-card:focus-visible{outline:2px solid var(--aac-gold);outline-offset:2p
 .dl-win{gap:10px}.dl-win svg{width:20px;height:20px}
 .dl-win[aria-disabled="true"]{opacity:.55;cursor:not-allowed}
 .tag-soon{background:rgba(217,164,65,.16);color:var(--aac-gold-text);font-size:11px;padding:2px 6px;border-radius:4px;margin-left:6px}
+/* Original level shots and course patches in Training */
+.tr-pic.shot{background-size:cover,cover;background-position:center,center}
+.tr-card .tr-pic .tr-patch{position:absolute;top:10px;right:10px;width:54px;height:54px;object-fit:contain;filter:drop-shadow(0 2px 6px rgba(0,0,0,.6))}
+.tr-hero{position:relative}.tr-hero>.tr-patch{position:absolute;right:28px;top:50%;transform:translateY(-50%);width:120px;height:120px;object-fit:contain;filter:drop-shadow(0 4px 12px rgba(0,0,0,.6))}
