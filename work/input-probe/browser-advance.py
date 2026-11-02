@@ -21,6 +21,16 @@ def unit_image(unit):
    if base is None:base=units[unit]['base'] if unit in units else {'d3d9drv':0x10000000}.get(unit)
    if base is not None:return f.read_bytes(),base
  return None
+def function_entry(unit,addr):
+ """Compactly linked DLLs (D3D9Drv) start functions anywhere: addr counts as an entry when a 4-byte pointer to it
+ exists in the image (vtable, callback table) or the bytes right before it end a function (ret, ret n, int3/nop pad)."""
+ import struct
+ img=unit_image(unit) if unit else None
+ if not img:return False
+ data,base=img;o=addr-base
+ if not 0<o<len(data):return False
+ if data.find(struct.pack('<I',addr))!=-1:return True
+ return data[o-1] in (0xc3,0xcc,0x90) or (o>=3 and data[o-3]==0xc2)
 def jump_table_cases(unit,addr):
  """All entries of the jump table holding addr, if a 'jmp dword [r*4 + table]' in the image uses that table."""
  import struct
@@ -61,6 +71,8 @@ for i in range(iters):
  if addr%16:
   unit0=next((k for k,u in units.items() if u['base']<=addr<u['base']+u['size']),None)
   cases=jump_table_cases(unit0 or next((n for n,a,b in FIXED if a<=addr<b),None),addr)
+  if not cases and function_entry(unit0 or next((n for n,a,b in FIXED if a<=addr<b),None),addr):
+   print('unaligned function entry (referenced or after ret/padding)',hex(addr),flush=True);cases=[addr]
   if not cases:print('mid-function boundary, not seeding',hex(addr),flush=True);break
   print('switch case target',hex(addr),'table entries',len(cases),flush=True)
  unit=next((k for k,u in units.items() if u['base']<=addr<u['base']+u['size']),None)
