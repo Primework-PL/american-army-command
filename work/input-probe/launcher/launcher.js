@@ -748,18 +748,21 @@ async function renderTraining(){const nav=$('#trainingNav'),main=$('#trainingMai
   const hero=el('section','tr-hero tr-pic');const body=el('div','tr-hero-body');const stats=el('div','tr-stats');
   stats.append(stat(String(tours.length),'trainingCourses'),stat(String(missions),'trainingMissionsLabel'),stat('100%','trainingCompleted','done'));
   body.append(el('p','eyebrow',t('trainingHeroEyebrow')),el('h3','',t('trainingHeroTitle')),el('p','',t('trainingQualified')),stats);hero.appendChild(body);
-  const grid=el('div','tr-grid');tours.forEach((x,i)=>{const c=el('button','tr-card');c.type='button';c.onclick=()=>pick(x.name);
-   const b=el('div','tr-card-body');const foot=el('div','tr-card-foot');foot.append(el('span','',t('trainingMissionCount',{n:x.missions.length})),el('span','tag tag-done',t('trainingCompleted')));
+  const grid=el('div','tr-grid tr-courses');tours.forEach((x,i)=>{const c=el('button','tr-card');c.type='button';c.onclick=()=>pick(x.name);
+   const b=el('div','tr-card-body');const foot=el('div','tr-card-foot');const cdone=el('span','tr-done');cdone.append(el('span','tr-check','\u2713'),document.createTextNode(t('trainingCompleted')));foot.append(el('span','',t('trainingMissionCount',{n:x.missions.length})),cdone);
    b.append(el('span','label',(lang==='pl'?'Kurs ':'Course ')+(i+1)),el('b','',tourName(x.name)),foot);c.append(pic(i,tourPic(x),patch(x)),b);grid.appendChild(c);});
   main.replaceChildren(hero,grid);return;}
  const ti=tours.findIndex(x=>x.name===trainingPick),tour=tours[ti];if(!tour){trainingPick='overview';return renderTraining();}
  const hero=el('section','tr-hero tr-pic v'+(ti%6));const heroShot=tourPic(tour);if(heroShot){hero.classList.add('shot');hero.style.backgroundImage=`linear-gradient(90deg,rgba(11,12,14,.92),rgba(11,12,14,.35)),url(launcher/assets/training/${heroShot}.jpg)`;}hero.appendChild(patch(tour));const body=el('div','tr-hero-body');
  body.append(el('p','eyebrow',(lang==='pl'?'Kurs ':'Course ')+(ti+1)+' · '+t('trainingCompleted')),el('h3','',tourName(tour.name)),el('p','',t('trainingMissions',{n:tour.missions.length})));hero.appendChild(body);
- const grid=el('div','tr-grid');tour.missions.forEach((m,i)=>{const c=el('div','tr-card');const b=el('div','tr-card-body');const foot=el('div','tr-card-foot');
+ // Missions as banners: picture on the left, number + title (+ short name) in the middle, Completed and Play aligned right.
+ const grid=el('div','tr-list');tour.missions.forEach((m,i)=>{const row=el('div','tr-row');
   const play=el('button','btn btn-primary',t('trainingPlay'));play.type='button';
   play.onclick=()=>launchGame({id:'training',name:t('training')+': '+tourName(tour.name),map:m.title,mapPackage:m.map,gameClass:null,listen:false,players:0,maxPlayers:1});
-  foot.append(el('span','tag tag-done',t('trainingCompleted')),play);b.append(el('b','',m.title));if(m.short&&m.short!==m.title)b.append(el('span','',m.short));b.appendChild(foot);
-  c.append(pic(ti+i+1,m.map,el('span','tr-num',(lang==='pl'?'Misja ':'Mission ')+(i+1))),b);grid.appendChild(c);});
+  const info=el('div','tr-row-info');info.append(el('span','tr-num',(lang==='pl'?'Misja ':'Mission ')+(i+1)),el('b','',m.title));if(m.short&&m.short!==m.title)info.append(el('span','tr-short',m.short));
+  const done=el('span','tr-done');done.append(el('span','tr-check','\u2713'),document.createTextNode(t('trainingCompleted')));
+  const actions=el('div','tr-row-actions');actions.append(done,play);
+  row.append(pic(ti+i+1,m.map),info,actions);grid.appendChild(row);});
  main.replaceChildren(hero,grid);}
 
 // Chat: lobby polled every 2 s while open, every 20 s in the background for the unread badge. A player's colour comes

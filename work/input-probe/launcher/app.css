@@ -718,3 +718,20 @@ button.tr-card:focus-visible{outline:2px solid var(--aac-gold);outline-offset:2p
 .touch-rotate{display:none}
 @media (orientation:portrait){body.touch-play .touch-rotate{display:grid;place-items:center;position:fixed;inset:0;z-index:20;background:rgba(8,9,11,.92);color:#fff;font-family:var(--aac-font-display);font-size:22px;text-transform:uppercase;letter-spacing:.06em;text-align:center;padding:24px;pointer-events:auto}}
 body.touch-play .game-bar{display:none}body.touch-play .game-stage{position:fixed;inset:0}
+/* Training layout: courses 3 x 2, missions as banners, a clear green 'Completed' */
+.tr-grid.tr-courses{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.tr-courses .tr-card .tr-pic{aspect-ratio:21/9}
+.tr-done{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 14px;border-radius:var(--aac-radius-control);background:rgba(110,170,70,.22);border:1px solid rgba(140,200,90,.55);
+ color:#b9e08a;font-family:var(--aac-font-display);font-weight:700;font-size:14px;letter-spacing:.12em;text-transform:uppercase;white-space:nowrap}
+.tr-check{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#7fb84a;color:#0f1a08;font-size:13px;font-weight:900;letter-spacing:0}
+.tr-list{display:flex;flex-direction:column;gap:12px}
+.tr-row{display:grid;grid-template-columns:240px minmax(0,1fr) auto;align-items:center;gap:22px;min-height:120px;padding:12px 20px 12px 12px;border-radius:var(--aac-radius-row);background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06)}
+.tr-row:hover{background:rgba(255,255,255,.07)}
+.tr-row .tr-pic{width:240px;height:100%;min-height:110px;aspect-ratio:auto;border-radius:8px;display:block}
+.tr-row-info{display:flex;flex-direction:column;gap:6px;min-width:0}
+.tr-row-info .tr-num{font-family:var(--aac-font-display);font-weight:700;font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--aac-gold-text)}
+.tr-row-info b{font-family:var(--aac-font-display);font-weight:700;font-size:24px;letter-spacing:.03em;text-transform:uppercase;line-height:1.1}
+.tr-row-info .tr-short{font-size:14px;color:var(--aac-muted)}
+.tr-row-actions{display:flex;align-items:center;gap:14px}
+.tr-row-actions .btn-primary{height:44px;min-width:120px;padding:0 24px;font-size:17px}
+@media (max-width:1200px){.tr-grid.tr-courses{grid-template-columns:repeat(2,minmax(0,1fr))}.tr-row{grid-template-columns:180px minmax(0,1fr) auto}.tr-row .tr-pic{width:180px}}
