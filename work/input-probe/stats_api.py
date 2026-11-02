@@ -73,15 +73,24 @@ class Stats:
 
     def _honor_points(self,t):return aac_stats.honor_points(t['score'],t['leader'],t['roe'])
 
+    def _legacy(self,s,rec):
+        """Players imported from AATracker keep its honor level, progress and K/D exactly (until our tracker takes over)."""
+        lg=(rec or {}).get('legacy')
+        if lg and lg.get('honor') is not None:
+            s['honor']={**s['honor'],'level':lg['honor'],'percent':lg.get('honorProgress') if lg.get('honorProgress') is not None else s['honor'].get('percent'),
+                        'need':lg.get('scoreNeeded') or s['honor'].get('need'),'toGo':lg.get('scoreNeeded') or s['honor'].get('toGo')}
+            s['imported']={'source':lg.get('source'),'vHonor':lg.get('vHonor'),'trackedSince':lg.get('trackedSince'),'badges':lg.get('badges',[])}
+        return s
+
     def _positions(self,u):
-        rows=self._ranked();rows.sort(key=lambda x:-self._honor_points(x[1]))
+        rows=self._ranked();rows.sort(key=lambda x:(-(((self._rec(x[0]) or {}).get('legacy') or {}).get('honor') or aac_stats.honor(self._honor_points(x[1]))['level']),-self._honor_points(x[1])))
         ids=[self.accounts.account_id(x[0]) for x in rows];pid=self.accounts.account_id(u)
         if pid not in ids:return None
         same=[self.accounts.account_id(x[0]) for x in rows if x[0].get('country')==u.get('country')]
         return {'global':ids.index(pid)+1,'country':same.index(pid)+1 if u.get('country') else None}
 
     def _row(self,u,t,now):
-        s=aac_stats.summary(t,friends=len(u.get('friends',[])),hours_30d=self._hours_30d(self._rec(u),now))
+        s=self._legacy(aac_stats.summary(t,friends=len(u.get('friends',[])),hours_30d=self._hours_30d(self._rec(u),now)),self._rec(u))
         clan=self._clan_of(self.accounts.account_id(u))
         return {'name':u['username'],'country':u.get('country'),'clan':clan['tag'] if clan else None,'honor':s['honor']['level'],
                 'rank':{k:s['rank'][k] for k in ('name','abbr','icon')},'kills':t['kills'],'deaths':t['deaths'],'kd':s['kd'],
@@ -90,7 +99,7 @@ class Stats:
     def player(self,name,now=None):
         now=now or time.time();u=self._user(name);rec=self._rec(u) or {};t=self._totals(rec)
         pid=self.accounts.account_id(u);clan=self._clan_of(pid)
-        s=aac_stats.summary(t,friends=len(u.get('friends',[])),hours_30d=self._hours_30d(rec,now))
+        s=self._legacy(aac_stats.summary(t,friends=len(u.get('friends',[])),hours_30d=self._hours_30d(rec,now)),rec)
         top_rounds=max([m.get('rounds',0) for m in rec.get('maps',{}).values()] or [0])
         maps=[]
         for name_,m in rec.get('maps',{}).items():
@@ -110,7 +119,7 @@ class Stats:
             'tracked':bool(t['rounds'] or t['seconds']),'stats':s,'positions':self._positions(u),
             'longestSession':rec.get('longest',0),'lastTracked':rec.get('lastTracked'),
             'daily':daily,'maps':maps,'matches':sorted(rec.get('matches',[]),key=lambda m:-m.get('at',0))[:50],
-            'coop':side('coop'),'community':side('community')}
+            'coop':side('coop'),'community':side('community'),'imported':s.get('imported')}
 
     def ranking(self,tab='players',period='all',country='',map_name='',q='',page=1,me=None,now=None):
         now=now or time.time()
