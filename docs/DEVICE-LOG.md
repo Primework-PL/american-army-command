@@ -3,6 +3,18 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-02 [MAC] Server setup started; staff/admin design
+
+- VDS 83.168.68.126 (hostname aac-pl-1): updated, unattended-upgrades, fail2ban, ufw (22, 80, 443, UDP 1716-1730,
+  8777-8790), SSH key-only, Node 24, Python 3.12, nginx, certbot. Code in /opt/aac/repo (rsync from MAC; GitHub repo
+  is private), game root /opt/aac/game-root (upload in progress), data in /opt/aac/repo/outputs (user aac, mode 600).
+- systemd: aac-launcher (serve-isolated.py on 127.0.0.1:8767), aac-game@pl1 / aac-game@pl2 (env in /opt/aac/servers).
+  nginx: play.aao285.gg -> launcher (+ /net WebSocket), admin.aao285.gg -> placeholder; basic auth "tester" for now
+  (password in the owner's file on the MAC, not in git).
+- DNS: dhosting zone OK (play/admin A 83.168.68.126); .gg registry has not published the delegation yet. HTTPS after.
+- Staff/admin design in docs/ADMIN-PLAN.md (roles Chat Moderator .. Owner on play, separate super-admin with 2FA on
+  admin). Waiting for the owner's decisions listed at its end.
+
 ## 2026-11-02 [MAC] Server bought, domain aao285.gg, hosting plan
 
 - Server: SkillHost VDS #14340 Wrocław, Ryzen 9 7950X3D, 4 vCPU, 24 GB, 275 GB NVMe, IP 83.168.68.126 (Ubuntu 24.04).
