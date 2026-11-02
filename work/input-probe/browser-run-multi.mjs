@@ -2,7 +2,12 @@
 // and prints the result line of the first map that stops on an untranslated function (else the last result), so one
 // translation loop (browser-advance.py) can advance training, the dedicated server and the client together.
 import {spawnSync} from 'node:child_process';
-const out=process.argv[2]||'.';const maps=(process.env.AAC_MAPS||'BRM_range').split('|').filter(Boolean);
+import fs from 'node:fs';
+const out=process.argv[2]||'.';let maps=(process.env.AAC_MAPS||'BRM_range').split('|').filter(Boolean);
+// Rotate the starting map on every run so each target advances even while another one keeps stopping.
+const turnFile=out+'/.multi-turn';let turn=0;try{turn=Number(fs.readFileSync(turnFile,'utf8'))||0;}catch{}
+try{fs.writeFileSync(turnFile,String(turn+1));}catch{}
+maps=maps.slice(turn%maps.length).concat(maps.slice(0,turn%maps.length));
 let last='{}';
 for(const map of maps){
  const r=spawnSync('node',[new URL('./browser-run-play.mjs',import.meta.url).pathname,out,map,process.env.AAC_WAIT||'420'],{encoding:'utf8',env:process.env,maxBuffer:64<<20});

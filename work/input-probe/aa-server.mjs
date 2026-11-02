@@ -1,0 +1,66 @@
+// America's Army 2.8.5 dedicated server, headless under Node: the original engine as Server.exe runs it in LAN mode
+// (GIsClient=0, GIsServer=1), with game traffic through the launcher's UDP relay (/net) so browser players can join.
+// Usage:
+//   node aa-server.mjs [--map Urban_Assault] [--game AGP_Gameplay.AGP_GameTeamObjective] [--options ?MaxPlayers=24]
+//                      [--relay ws://127.0.0.1:8767/net] [--root <game files dir>] [--tickrate 30]
+// The game files root is the directory served as the launcher's game root (System/, Maps/, startup.wasm ...);
+// default: $AAC_GAME_ROOT, else this directory. Lines typed on stdin run as server console commands (e.g. "getall
+// PlayerReplicationInfo PlayerName"); "quit" stops the server.
+import fs from 'node:fs';
+import path from 'node:path';
+import readline from 'node:readline';
+import {testEngine} from './test-core.mjs';
+import {createFixtureDevice} from './d3d-fixture.mjs';
+import {virtualNetwork,udpRelayLink} from './virtual-network.mjs';
+
+const args=process.argv.slice(2);const arg=(name,fallback)=>{const i=args.indexOf('--'+name);return i>=0&&i+1<args.length?args[i+1]:fallback;};
+const here=path.dirname(new URL(import.meta.url).pathname);
+const root=path.resolve(arg('root',process.env.AAC_GAME_ROOT||here));
+const map=arg('map','Urban_Assault').replace(/\.aao$/i,'');
+const game=arg('game','AGP_Gameplay.AGP_GameTeamObjective');
+const extra=arg('options','');
+const relay=arg('relay','ws://127.0.0.1:8767/net');
+const tickRate=Math.max(5,Math.min(120,Number(arg('tickrate','30'))||30));
+if(!/^[A-Za-z0-9_]+$/.test(map)||!/^[A-Za-z0-9_.]+$/.test(game)||!/^(\?[A-Za-z0-9_.]+(=[A-Za-z0-9_.,\-]*)?)*$/.test(extra)){console.error('invalid --map, --game or --options');process.exit(2);}
+const stamp=()=>new Date().toISOString().slice(11,19);
+const log=line=>console.log(`[${stamp()}] ${line}`);
+
+// Files: async reads for startup, synchronous reads when the engine opens a file later (as the browser worker does).
+// Same lookup order as the launcher server: this directory first, then the game root.
+const resolveFile=n=>{for(const base of [here,root]){const p=path.resolve(base,n);if(!p.startsWith(base+path.sep))throw Error('Outside game root '+n);if(fs.existsSync(p))return p;}return path.resolve(root,n);};
+const toArrayBuffer=b=>b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength);
+const read=async n=>{try{return toArrayBuffer(await fs.promises.readFile(resolveFile(n)));}catch{throw Error('Missing '+n);}};
+const readSync=n=>{try{return toArrayBuffer(fs.readFileSync(resolveFile(n)));}catch{throw Error('Missing '+n);}};
+
+let datagrams=null;
+try{datagrams=await udpRelayLink(relay,{log});}
+catch(error){console.error(`Relay ${relay} not reachable (${error.message}). Start the launcher server first.`);process.exit(1);}
+const network=virtualNetwork({log,datagrams,guestAddress:datagrams.address});
+const address=datagrams.address.join('.');
+log(`starting ${map} (${game}) as dedicated server, relay address ${address}:1716`);
+
+const graphicsBackend={source:'Dedicated server: no rendering',available:()=>true,createDevice:parameters=>createFixtureDevice(parameters)};
+let session;
+try{
+ const r=await testEngine(read,undefined,{network,graphicsBackend,readSync,map:`${map}?game=${game}${extra}?dedicated`,interactive:true,onLog:log,
+  executionBudgetMs:3600000,executionBudgetNow:()=>{const t=process.cpuUsage();return (t.user+t.system)/1000;}});
+ session=r.interactive;if(!session)throw Error('engine did not reach the live loop: '+(r.status||'unknown'));
+}catch(error){console.error('Server failed to start: '+error.message.slice(0,2000));process.exit(1);}
+
+const sockets=session.sockets?session.sockets():null;
+log(`server running at ${address}:1716 · sockets ${JSON.stringify(sockets?.sockets?.map(s=>s.type+' '+s.local)||[])}`);
+log(`players join with launcher.html?map=${address}`);
+
+const frameMs=1000/tickRate;let last=performance.now(),ticks=0,second=last,stopped=false;
+const frame=()=>{if(stopped)return;const now=performance.now();const r=session.tick(Math.min(0.1,(now-last)/1000));last=now;ticks++;
+ if(!r.ok){console.error('Server stopped: '+r.error);process.exit(1);}
+ if(now-second>=60000){log(`alive · ${Math.round(ticks*1000/(now-second))} ticks/s`);second=now;ticks=0;}
+ setTimeout(frame,Math.max(0,frameMs-(performance.now()-now)));};
+setTimeout(frame,0);
+
+const rl=readline.createInterface({input:process.stdin});
+rl.on('line',line=>{const command=line.trim();if(!command)return;
+ if(/^(quit|exit)$/i.test(command)){stopped=true;log('stopping');datagrams.close();process.exit(0);}
+ if(command==='sockets'){console.log(JSON.stringify(session.sockets?.(),null,1));return;}
+ const r=session.exec(command);console.log(r.ok?(r.lines.join('\n')||'(no output)'):'error: '+r.error);});
+process.on('SIGINT',()=>{stopped=true;datagrams.close();process.exit(0);});
