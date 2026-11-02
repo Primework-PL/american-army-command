@@ -3,6 +3,17 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-03 [MAC] aao285.gg live over HTTPS
+
+- .gg registry published the delegation; aao285.gg, www, play, admin resolve to 83.168.68.126 publicly.
+- Let's Encrypt certificates for all four (certbot nginx, auto-renew timer), http -> https, HTTP/2.
+- https://aao285.gg = website (public); https://play.aao285.gg = launcher + game (basic auth "tester");
+  https://admin.aao285.gg = placeholder (basic auth).
+- PC: test the game at https://play.aao285.gg in Chrome (no tunnel needed any more); report FPS and load time.
+- Google/Discord sign-in: code ready; owner must register the apps (redirects
+  https://play.aao285.gg/api/oauth/{google,discord}/callback) and run /opt/aac/bin/set-oauth.sh on the VDS.
+- Two-player test: both players stay spectators, match stays STAGE_WaitForReadyPlayers.
+
 ## 2026-11-02 [MAC] VDS live (behind password), website, preload, stats tracker
 
 - VDS: game root uploaded (4.4 GB, 2617 files); aac-launcher + aac-game@pl1/pl2 running (30 ticks/s each).
