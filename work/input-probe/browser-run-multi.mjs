@@ -11,6 +11,9 @@ maps=maps.slice(turn%maps.length).concat(maps.slice(0,turn%maps.length));
 let last='{}';
 for(const map of maps){
  // 'join' = Node dedicated server + browser player (run-dedicated-join.mjs); anything else is a map for browser-run-play.
+ // 'leave' = play Urban Assault, leave with disconnect and land in the original AA2 menu (LAN tab).
+ if(map==='leave'){const r2=spawnSync('node',[new URL('./browser-run-play.mjs',import.meta.url).pathname,out,'Urban_Assault',process.env.AAC_WAIT||'420'],{encoding:'utf8',env:{...process.env,AAC_AUDIO:'0',AAC_ACTIONS:'wait:5;exec:disconnect;wait:25;shot:leave'},maxBuffer:64<<20});
+  const l=(r2.stdout||'').trim().split('\n').pop()||'{}';last=l;try{const res=JSON.parse(l);res.map=map;last=JSON.stringify(res);if(/UNTRANSLATED_GUEST_FUNCTION/.test(res.status||''))break;}catch{}continue;}
  const r=map==='join'?spawnSync('node',[new URL('./run-dedicated-join.mjs',import.meta.url).pathname,out],{encoding:'utf8',env:process.env,maxBuffer:64<<20})
   :spawnSync('node',[new URL('./browser-run-play.mjs',import.meta.url).pathname,out,map,process.env.AAC_WAIT||'420'],{encoding:'utf8',env:process.env,maxBuffer:64<<20});
  const line=(r.stdout||'').trim().split('\n').pop()||'{}';last=line;

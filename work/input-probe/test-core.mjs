@@ -805,6 +805,9 @@ export async function testEngine(read, clock={unixMs:()=>Date.now(),monotonicMs:
      try{const result=e.method(execAddress,live.execThis,2,text,live.out.obj,0,0);return {ok:true,result,lines:live.out.lines.slice(0,200)};}
      catch(err){const where=err.target!==undefined?' at 0x'+err.target.toString(16):'';const trap=/memory access|call stack|unreachable/.test(err.message)?' recent '+recentEntries.snapshot().slice(-20).map(a=>'0x'+a.toString(16)).join(',')+' eip 0x'+(e.cpu_eip?.()>>>0).toString(16)+' esp 0x'+(e.cpu_esp?.()>>>0).toString(16):'';return {ok:false,error:err.message.slice(0,300)+where+trap,lines:live.out.lines.slice(0,50)};}},
     heap:()=>guestMemory.stats(),
+    // DirectInput devices (keyboard/mouse): focus, acquisition and queued events, for input diagnostics.
+    input:()=>({focused:inputSource.focused,generation:inputSource.generation,surfaces:[...inputSource.surfaces],viewport:viewport(),
+     devices:di?[...di.objects.values()].filter(o=>o.kind!=='root').map(o=>({kind:o.kind,acquired:o.acquired,generation:o.generation,cooperative:o.cooperative,queued:o.queue.length,overflow:o.overflow,bufferSize:o.bufferSize})):[]}),
     // Guest sockets and their last operations (bind/connect/sendto...), for multiplayer diagnostics.
     sockets:()=>({flags:{GIsServer:get(exports['?GIsServer@@3HA']),GIsClient:get(exports['?GIsClient@@3HA']),GIsEditor:get(exports['?GIsEditor@@3HA'])},sockets:winsock?[...winsock.sockets.values()].map(o=>({handle:o.handle,type:o.type,local:o.local&&o.local.address.join('.')+':'+o.local.port,remote:o.remote&&o.remote.address?.join('.')+':'+o.remote.port,nonBlocking:o.nonBlocking})):[],events:winsock?winsock.events.filter(x=>x.operation!=='sendto'&&x.operation!=='recvfrom').slice(-30):[],udp:options.network?.udpStats?.()}),
     // Declared properties of a loaded class (name, property class) from the original object table, e.g. to find where
