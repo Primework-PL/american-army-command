@@ -16,6 +16,7 @@ const PROJECT_LINKS={
 const STRINGS=await (await fetch(new URL('strings.json',import.meta.url))).json();
 // Texts the launcher needs that are not on the design screens (messages and states).
 const EXTRA={
+ editProfile:{en:'Edit profile',pl:'Edytuj profil'},honorToNext:{en:'{p}% · {n} score to honor {h}',pl:'{p}% · {n} pkt do honoru {h}'},
  honorFrom:{en:'From honor',pl:'Od honoru'},
  promotionHonor:{en:'Rank: {r}. Promotion to {n} at honor {h}.',pl:'Stopień: {r}. Awans na {n} przy honorze {h}.'},
  fromAATracker:{en:'History from AATracker.net (tracked since {d})',pl:'Historia z AATracker.net (od {d})'},
@@ -673,11 +674,7 @@ $('#dlCancel').onclick=()=>{stopDownloadTimer();stopMenuMusic();if(introState===
 // button. The menu cursor follows mouse deltas: push it into the top-left corner (it clamps there), then move it onto
 // the button (AAPreLoginPage LAN PLAY at 709,341 in the 1024x768 menu) and click in separate frames.
 let lanPlayed=false,menuMouseSens=1.25;const LAN_PLAY={x:709,y:341};
-async function lanPlay(){if(lanPlayed||!worker)return;lanPlayed=true;const wait=ms=>new Promise(r=>setTimeout(r,ms));
- await wait(1500);send({kind:'move',dx:-4000,dy:-4000,x:0,y:0});await wait(300);
- // The menu cursor moves by delta*MenuMouseSens (User.ini, default 1.25).
- send({kind:'move',dx:Math.round(LAN_PLAY.x/menuMouseSens),dy:Math.round(LAN_PLAY.y/menuMouseSens),x:LAN_PLAY.x,y:LAN_PLAY.y});await wait(400);
- send({kind:'button',button:0,down:true});await wait(250);send({kind:'button',button:0,down:false});}
+async function lanPlay(){if(lanPlayed||!worker)return;lanPlayed=true;await new Promise(r=>setTimeout(r,1500));await menuClick(LAN_PLAY.x,LAN_PLAY.y);}
 // Game bar (design 07): "Game running · N fps", server · map, Fullscreen, Exit.
 function setGameStatus(fps){const st=$('#gameStatus');st.classList.remove('stopped');st.textContent=t('ready');
  if(fps&&localSettings().fpsBar!==false){st.append(' · ');const f=document.createElement('span');f.className='fps';f.textContent=fps+' fps';st.appendChild(f);}}
@@ -751,8 +748,13 @@ let mbsHandledAt=0;function onMasterServerFailure(){const now=Date.now();if(now-
  const enter=()=>{send({kind:'key',code:'Enter',down:true,repeat:false});setTimeout(()=>send({kind:'key',code:'Enter',down:false}),120);};
  setTimeout(enter,900);setTimeout(()=>menuClick(416,18),2400);}
 // Click on the original menu at game coordinates (1024x768): park the cursor top-left, move by delta/MenuMouseSens, click.
-async function menuClick(x,y){if(!worker)return;const wait=ms=>new Promise(r=>setTimeout(r,ms));send({kind:'move',dx:-4000,dy:-4000,x:0,y:0});await wait(250);
- send({kind:'move',dx:Math.round(x/menuMouseSens),dy:Math.round(y/menuMouseSens),x,y});await wait(350);send({kind:'button',button:0,down:true});await wait(200);send({kind:'button',button:0,down:false});}
+// The menu cursor follows mouse deltas x MenuMouseSens (User.ini, default 1.25), and in game the GUI ignores one huge jump,
+// so the cursor glides: small steps into the top-left corner, then small steps to the target, as a real mouse moves.
+async function menuClick(x,y){if(!worker)return;const wait=ms=>new Promise(r=>setTimeout(r,ms));
+ for(let i=0;i<24;i++){send({kind:'move',dx:-60,dy:-45,x:0,y:0});await wait(16);}await wait(120);
+ const tx=x/menuMouseSens,ty=y/menuMouseSens,n=Math.max(1,Math.ceil(Math.max(Math.abs(tx),Math.abs(ty))/30));let sx=0,sy=0;
+ for(let i=1;i<=n;i++){const nx=Math.round(tx*i/n),ny=Math.round(ty*i/n);send({kind:'move',dx:nx-sx,dy:ny-sy,x:Math.round(x*i/n),y:Math.round(y*i/n)});sx=nx;sy=ny;await wait(16);}
+ await wait(250);send({kind:'button',button:0,down:true});await wait(200);send({kind:'button',button:0,down:false});}
 
 // Training section: training tours and missions read from the original System/tours.ini (IsTraining=1). Everyone is
 // qualified (iCompleted is set in the engine); Play starts the mission's map like Join game starts a server's map.
@@ -888,36 +890,39 @@ let jacketReq=0;
 async function renderJacket(name){const req=++jacketReq;showPage('profile');const box=$('#profile');
  let p;try{p=await api('stats/player/'+encodeURIComponent(name));}catch(err){if(req!==jacketReq)return;box.replaceChildren(el('p','eyebrow',t('ranking')),panel('','',emptyEl(err.status===404?'noSuchPlayer':'statsUnavailable')));return;}
  if(req!==jacketReq)return;const s=p.stats,own=me&&me.username===p.name;
- // Header: avatar, rank, name + name history, country, clan, status, actions
+ // Header (owner's brief: order and calm): avatar with an online dot; name, VIP, earlier names behind a small arrow;
+ // one line with rank, country and clan; badges; icon buttons. Honor box: level, one bar, what is left to the next level.
+ const ico=(path)=>{const i=document.createElementNS('http://www.w3.org/2000/svg','svg');i.setAttribute('viewBox','0 0 24 24');i.setAttribute('aria-hidden','true');i.innerHTML=path;return i;};
+ const ICONS={edit:'<path fill="currentColor" d="M3 17.25V21h3.75L17.8 9.94l-3.75-3.75L3 17.25zm17.7-10.2a1 1 0 0 0 0-1.42l-2.33-2.33a1 1 0 0 0-1.42 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/>',
+  share:'<path fill="currentColor" d="M18 16.1c-.8 0-1.5.3-2 .8l-7.1-4.2c.1-.2.1-.5.1-.7s0-.5-.1-.7L16 7.2c.5.5 1.2.8 2 .8 1.7 0 3-1.3 3-3s-1.3-3-3-3-3 1.3-3 3c0 .2 0 .5.1.7L8 9.8C7.5 9.3 6.8 9 6 9c-1.7 0-3 1.3-3 3s1.3 3 3 3c.8 0 1.5-.3 2-.8l7.1 4.2c-.1.2-.1.4-.1.6 0 1.6 1.3 2.9 2.9 2.9s2.9-1.3 2.9-2.9-1.2-2.9-2.8-2.9z"/>',
+  friend:'<path fill="currentColor" d="M15 12c2.2 0 4-1.8 4-4s-1.8-4-4-4-4 1.8-4 4 1.8 4 4 4zm-9-2V7H4v3H1v2h3v3h2v-3h3v-2H6zm9 4c-2.7 0-8 1.3-8 4v2h16v-2c0-2.7-5.3-4-8-4z"/>',
+  flag:'<path fill="currentColor" d="M14.4 6 14 4H5v17h2v-7h5.6l.4 2h7V6z"/>'};
+ const iconBtn=(cls,icon,label,fn)=>{const b=el('button','btn icon-btn '+cls);b.type='button';const sp=el('span','',label);b.append(ico(ICONS[icon]),sp);b.setAttribute('aria-label',label);b.onclick=fn;return b;};
  const av=el('span','avatar s128');paintAvatar(av,{username:p.name,avatar:p.avatar});
- const rankRow=el('div','rank-row');rankRow.append(insignia(s.rank,40),el('span','rank-name',s.rank.name+' · '+s.rank.abbr));
+ const avWrap=el('div','jacket-av');avWrap.append(av,el('span','status-dot '+(p.online?'on':'off')));avWrap.title=p.online?t('online'):t('offline');
  const nameRow=el('div','name-row');nameRow.appendChild(el('h1','jacket-name',p.name));if(p.vip)nameRow.appendChild(vipBadge('big'));
- const histWrap=el('div','hist-wrap'),histBtn=btnEl('btn-outline btn-small-h','name_history');histBtn.setAttribute('aria-expanded','false');
- const pop=el('div','hist-pop glass hidden');pop.setAttribute('role','dialog');pop.appendChild(i18nEl('span','label','player_name_history'));
- for(const h of p.nameHistory){const it=el('div','hist-item'),top=el('span','hist-top');top.appendChild(el('span','hn',h.name));if(h.current)top.appendChild(i18nEl('span','tag tag-current','current'));
-  it.append(top,el('span','hd',dateStr(h.from)+' '+t('to')+' '+(h.to?dateStr(h.to):t('today'))));pop.appendChild(it);}
- pop.appendChild(i18nEl('span','hist-note','stats_stay_on_one_account_name_changes_are_logge'));
- histBtn.onclick=()=>{const openNow=pop.classList.toggle('hidden');histBtn.setAttribute('aria-expanded',String(!openNow));histBtn.textContent=t(openNow?'name_history':'hide_name_history');histBtn.dataset.i18n=openNow?'name_history':'hide_name_history';};
- histWrap.append(histBtn,pop);nameRow.appendChild(histWrap);
- const meta=el('div','jacket-meta');
+ const earlier=(p.nameHistory||[]).filter(h=>!h.current);
+ if(earlier.length){const hw=el('div','hist-wrap'),hb2=el('button','hist-arrow');hb2.type='button';hb2.title=t('player_name_history');hb2.setAttribute('aria-expanded','false');hb2.textContent='▾';
+  const pop=el('div','hist-pop glass hidden');pop.appendChild(i18nEl('span','label','player_name_history'));
+  for(const h of earlier){const it=el('div','hist-item');it.append(el('span','hn',h.name),el('span','hd',dateStr(h.from)+' – '+(h.to?dateStr(h.to):t('today'))));pop.appendChild(it);}
+  hb2.onclick=()=>{const hidden=pop.classList.toggle('hidden');hb2.setAttribute('aria-expanded',String(!hidden));hb2.classList.toggle('open',!hidden);};hw.append(hb2,pop);nameRow.appendChild(hw);}
+ const meta=el('div','jacket-meta');const rk=el('span','rank-chip');rk.append(insignia(s.rank,22),el('span','',s.rank.name));meta.appendChild(rk);
  if(p.country){const c=el('span','with-flag');c.append(flagImg(p.country),countryName(p.country));meta.appendChild(c);}
- const clanSpan=el('span');if(p.clan)clanSpan.append(t('clan_2')+' ',clanLink(p.clan.tag,'['+p.clan.tag+'] '+p.clan.name));else clanSpan.append(t('noClan'));meta.appendChild(clanSpan);
- // Players imported from AATracker.net: their badges and where the history comes from.
- const imp=p.stats?.imported||p.imported;if(imp){for(const b of imp.badges||[])meta.appendChild(el('span','tag tag-badge',b));}
- meta.appendChild(el('span',p.online?'status-on':'status-off',p.inGame?t('onlineInGameC'):p.online?t('online_in_the_launcher'):p.lastSeen?t('lastSeen',{t:ago(p.lastSeen)}):t('offline')));
+ if(p.clan)meta.appendChild(clanLink(p.clan.tag,'['+p.clan.tag+'] '+p.clan.name));
+ meta.appendChild(el('span',p.online?'status-on':'status-off',p.inGame?t('onlineInGameC'):p.online?t('online'):t('offline')));
+ const badges=el('div','jacket-badges');const imp=p.stats?.imported||p.imported;if(imp)for(const b of imp.badges||[])badges.appendChild(el('span','tag tag-badge',b));
  const acts=el('div','jacket-actions');
- if(me&&!own&&!me.friends.some(f=>f.toLowerCase()===p.name.toLowerCase())){const b=btnEl('btn-row','add_friend',async()=>{b.disabled=true;try{await api('friends/add',{username:p.name});await refreshMe();b.textContent=t('friendAdded');}catch(err){b.disabled=false;b.textContent=err.message;}});acts.appendChild(b);}
+ if(own)acts.appendChild(iconBtn('btn-outline','edit',t('editProfile'),()=>open('profileSettings')));
+ if(me&&!own&&!me.friends.some(f=>f.toLowerCase()===p.name.toLowerCase())){const b=iconBtn('btn-row','friend',t('add_friend'),async()=>{b.disabled=true;try{await api('friends/add',{username:p.name});await refreshMe();b.lastChild.textContent=t('friendAdded');}catch(err){b.disabled=false;b.lastChild.textContent=err.message;}});acts.appendChild(b);}
  if(p.clan)acts.appendChild(btnEl('btn-outline','open_clan',()=>go('#/clan/'+encodeURIComponent(p.clan.tag))));
- if(me&&!own)acts.appendChild(btnEl('btn-outline btn-report','reportPlayer',()=>openReport(p.name)));
- const share=btnEl('btn-outline','share_profile',()=>copyText(share,location.origin+location.pathname+'#/player/'+encodeURIComponent(p.name)));acts.appendChild(share);
- const who=el('div','jacket-who');who.append(rankRow,nameRow,meta,acts);
- const left=el('div','jacket-id');left.append(av,who);
- // Honor box
- const hb=el('div','honor-box'),hh=el('div','between');hh.append(i18nEl('span','label','honor'),el('span','label',p.positions?t('positions',{g:nf(p.positions.global),c:p.positions.country?nf(p.positions.country):'-',n:p.country?countryName(p.country):''}):t('notRankedYet')));
- const hl=el('div','honor-line');const nb=el('div','honor-bar');nb.append(meterEl(s.honor.percent,'var(--aac-honor)'),el('span','hint',s.honor.need?t('honorNeed',{p:Math.floor(s.honor.percent),n:nf(s.honor.toGo)}):t('maxHonor')));
- hl.append(el('span','honor-now mono',String(s.honor.level)),nb,el('span','honor-next mono',s.honor.need?String(s.honor.level+1):''));
- const promo=s.rank.next!=null?t('promotionHonor',{r:s.rank.name,n:s.rank.nextName,h:s.rank.next}):t('topRank',{r:s.rank.name});
- hb.append(hh,hl,el('span','hint faint',promo),meterEl(s.rank.percent,'var(--aac-gold)'));
+ if(me&&!own)acts.appendChild(iconBtn('btn-outline btn-report','flag',t('reportPlayer'),()=>openReport(p.name)));
+ const share=iconBtn('btn-outline icon-only','share',t('share_profile'),()=>copyText(share.lastChild,location.origin+location.pathname+'#/player/'+encodeURIComponent(p.name)));share.title=t('share_profile');share.lastChild.dataset.i18n='share_profile';acts.appendChild(share);
+ const who=el('div','jacket-who');who.append(nameRow,meta);if(badges.childNodes.length)who.appendChild(badges);who.appendChild(acts);
+ const left=el('div','jacket-id');left.append(avWrap,who);
+ // Honor box: the level, one bar, what is left (or Max honor); global/country position in the corner.
+ const hb=el('div','honor-box'),hh=el('div','between');hh.append(i18nEl('span','label','honor'),el('span','label',p.positions?('#'+nf(p.positions.global)+(p.positions.country&&p.country?' · #'+nf(p.positions.country)+' '+countryName(p.country):'')):t('notRankedYet')));
+ const hl=el('div','honor-line');const nb=el('div','honor-bar');nb.append(meterEl(s.honor.percent,'var(--aac-honor)'),el('span','hint',s.honor.need?t('honorToNext',{p:Math.floor(s.honor.percent),n:nf(s.honor.toGo),h:s.honor.level+1}):t('maxHonor')));
+ hl.append(el('span','honor-now mono',String(s.honor.level)),nb);hb.append(hh,hl);
  const head=el('section','panel jacket-head');head.append(left,hb);
  // Headline stats
  const tile=(label,val,cls,sub)=>{const x=el('div','stat-tile');x.append(i18nEl('span','label',label),el('span','big mono '+cls,val),el('span','hint',sub));return x;};
@@ -987,7 +992,7 @@ async function renderJacket(name){const req=++jacketReq;showPage('profile');cons
  side.appendChild(panel('',i18nEl('h2','','player_banner'),banner,i18nEl('p','hint','bannerHint'),bRow));
  // The map table gets the full width (Battletracker style needs the columns); match history stays next to the side panels.
  const main=el('div','jacket-main');main.append(dailyPanel,mhPanel);const cols=el('div','jacket-cols');cols.append(main,side);mapsPanel.classList.add('maps-wide');
- box.replaceChildren(el('p','eyebrow',t('jacketEyebrow',{n:p.serviceNo})),head,tiles,ind,cols,mapsPanel);}
+ box.replaceChildren(i18nEl('p','eyebrow','personnelJacket'),head,tiles,ind,cols,mapsPanel);}
 
 // Ranking: Players / Ranks / Clans
 const rk={tab:'players',period:'all',country:'',map:'',q:'',page:1,sort:null};let rkReq=0,rkData=null;

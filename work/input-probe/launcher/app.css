@@ -785,3 +785,15 @@ body.hub .pick-btn{min-width:160px}body.hub #sbSearch{width:180px}
 .mrow .mono.k{color:var(--aac-online)}.mrow .mono.d{color:var(--aac-error-text)}
 @media (max-width:1300px){.mrow{grid-template-columns:52px minmax(110px,1fr) 76px 62px 62px 60px 70px 70px 70px 70px 56px;gap:8px}}
 .panel.maps-wide{margin-top:18px}.panel.maps-wide .mrow{grid-template-columns:72px minmax(160px,1.4fr) 90px 80px 80px 72px minmax(90px,1fr) minmax(90px,1fr) minmax(90px,1fr) 86px 72px}
+
+/* Jacket header v2: avatar online dot, history arrow, rank chip, icon buttons */
+.jacket-av{position:relative;flex:none}
+.jacket-av .status-dot{position:absolute;right:8px;bottom:8px;width:20px;height:20px;border-radius:50%;border:3px solid #121417}
+.status-dot.on{background:var(--aac-online)}.status-dot.off{background:#5b6168}
+.hist-arrow{width:30px;height:30px;border-radius:8px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04);color:var(--aac-text-2);font-size:16px;line-height:1;cursor:pointer;transition:transform .15s,background .15s}
+.hist-arrow:hover{background:rgba(255,255,255,.1)}.hist-arrow.open{transform:rotate(180deg)}
+.rank-chip{display:inline-flex;align-items:center;gap:8px;padding:4px 10px 4px 6px;border-radius:999px;background:rgba(255,255,255,.06);color:var(--aac-text);font-weight:600}
+.jacket-meta .with-flag{display:inline-flex;align-items:center;gap:7px}
+.jacket-badges{display:flex;gap:6px;flex-wrap:wrap}
+.icon-btn{display:inline-flex;align-items:center;gap:8px}.icon-btn svg{width:18px;height:18px;flex:none}
+.icon-btn.icon-only{width:40px;padding:0;justify-content:center}.icon-btn.icon-only span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
