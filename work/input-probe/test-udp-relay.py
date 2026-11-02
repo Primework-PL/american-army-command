@@ -10,4 +10,22 @@ frame=lambda dst,dport,sport,data:bytes(dst)+dport.to_bytes(2,'big')+sport.to_by
 r.route(a,frame(b,7777,50000,b'hi'));assert got['b']==[bytes(a)+(50000).to_bytes(2,'big')+(7777).to_bytes(2,'big')+b'hi'] and 'a' not in got
 r.route(a,frame((255,255,255,255),10777,50001,b'q'));assert len(got['b'])==2 and len(got['c'])==1 and 'a' not in got
 r.route(b,frame((10,88,9,9),1,2,b'x'));assert r.stats['dropped']==1
-print('PASS udp relay: address assignment, unicast with source rewrite, broadcast to others, unknown destination dropped')
+# Cross-play: a published dedicated server gets real UDP ports; a native client's datagram reaches the server from its
+# own virtual address and the server's reply leaves through the real socket to that client.
+import socket,time
+r2=Relay();r2.public_host='127.0.0.1';r2.port_offset=41000;srv=r2._assign();inbox=[]
+r2.clients[srv]=lambda op,p:inbox.append(p)
+pub=r2.publish(srv,{'name':'AAC Test','map':'Urban_Assault','ports':[1716]});assert pub=={'1716':42716},pub
+assert r2.server_list()[0]['name']=='AAC Test' and r2.server_list()[0]['public']=={'1716':42716}
+native=socket.socket(socket.AF_INET,socket.SOCK_DGRAM);native.bind(('127.0.0.1',0));native.settimeout(2)
+native.sendto(b'hello server',('127.0.0.1',42716))
+for _ in range(100):
+ if inbox:break
+ time.sleep(0.02)
+assert inbox and inbox[0][8:]==b'hello server' and inbox[0][6:8]==(1716).to_bytes(2,'big'),inbox
+virt=tuple(inbox[0][0:4]);assert virt[2]>=200 and r2.stats['native']==1
+r2.route(srv,bytes(virt)+(native.getsockname()[1]).to_bytes(2,'big')+(1716).to_bytes(2,'big')+b'welcome')
+data,addr=native.recvfrom(100);assert data==b'welcome' and addr==('127.0.0.1',42716)
+r2.unpublish(srv);assert not r2.server_list() and virt not in r2.clients
+native.close()
+print('PASS udp relay: address assignment, unicast with source rewrite, broadcast to others, unknown destination dropped, native client gateway for published servers')

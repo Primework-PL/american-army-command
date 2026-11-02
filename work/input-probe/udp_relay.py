@@ -2,13 +2,20 @@
 Binary frames carry one UDP datagram each (see virtual-network.mjs udpRelayLink):
   client -> relay: dst ip (4) | dst port (2) | src port (2) | payload
   relay -> client: src ip (4) | src port (2) | dst port (2) | payload
-Datagrams to x.x.x.255 or 255.255.255.255 go to every other player (LAN server discovery). Standard library only."""
-import base64,hashlib,json,struct,threading
+Datagrams to x.x.x.255 or 255.255.255.255 go to every other player (LAN server discovery). Standard library only.
+
+Cross-play with the native PC client: a dedicated server publishes itself with a text frame
+  {"publish": {"name": "...", "map": "...", "ports": [1716, 1717, 8777]}}
+and the relay opens the same ports as real UDP sockets (plus an optional offset per server). A native client that
+sends to <host>:1716 gets its own virtual address 10.88.200-254.x; its datagrams go to the server like a browser
+player's, and the server's replies to that address leave through the real socket to the client (a small NAT)."""
+import base64,hashlib,json,socket,struct,threading,time
 GUID='258EAFA5-E914-47DA-95CA-C5AB0DC85B11'
 MAX_FRAME=65536+8
 class Relay:
  def __init__(self,prefix=(10,88)):
-  self.prefix=prefix;self.clients={};self.lock=threading.Lock();self.next=1;self.stats={'frames':0,'bytes':0,'broadcasts':0,'dropped':0};self.pairs={}
+  self.prefix=prefix;self.clients={};self.lock=threading.Lock();self.next=1;self.stats={'frames':0,'bytes':0,'broadcasts':0,'dropped':0,'native':0};self.pairs={}
+  self.servers={};self.gateways={};self.public_host='0.0.0.0';self.port_offset=0;self.native_next=200*256+1
  def _assign(self):
   with self.lock:
    for _ in range(65000):
@@ -41,8 +48,13 @@ class Relay:
     if op==8:break
     if op==9:send(10,bytes(data));continue
     if op==2 and len(data)>=8:self.route(address,bytes(data))
+    if op==1:
+     try:msg=json.loads(bytes(data).decode())
+     except ValueError:continue
+     if isinstance(msg,dict) and isinstance(msg.get('publish'),dict):send(1,json.dumps({'published':self.publish(address,msg['publish'])}).encode())
   finally:
    with self.lock:self.clients.pop(address,None)
+   self.unpublish(address)
  def route(self,src,frame):
   dst=tuple(frame[0:4]);out=bytes(src)+frame[6:8]+frame[4:6]+frame[8:]
   self.stats['frames']+=1;self.stats['bytes']+=len(frame)-8
@@ -50,10 +62,73 @@ class Relay:
    self.stats['broadcasts']+=1;targets=[s for a,s in list(self.clients.items()) if a!=src]
   else:
    s=self.clients.get(dst);targets=[s] if s else []
+   if dst in self.servers:self.servers[dst].setdefault('seen',{})['.'.join(map(str,src))]=time.time()
    key='.'.join(map(str,src))+'->'+'.'.join(map(str,dst))+':'+str(int.from_bytes(frame[4:6],'big'));self.pairs[key]=self.pairs.get(key,0)+1
    if not s:self.stats['dropped']+=1
   for s in targets:
    try:s(2,out)
    except OSError:pass
  def status(self):
-  with self.lock:return {'players':len(self.clients),'addresses':['.'.join(map(str,a)) for a in self.clients],**self.stats,'unicast':dict(sorted(self.pairs.items(),key=lambda x:-x[1])[:20])}
+  servers=self.server_list()
+  with self.lock:return {'servers':servers,'players':len(self.clients),'addresses':['.'.join(map(str,a)) for a in self.clients],**self.stats,'unicast':dict(sorted(self.pairs.items(),key=lambda x:-x[1])[:20])}
+
+ # ---------- dedicated servers and native clients (cross-play) ----------
+ def publish(self,address,info):
+  """A dedicated server announces itself; its ports open as real UDP sockets for native clients. Returns the public
+  ports (port + offset) or an error text."""
+  ports=[int(p) for p in info.get('ports',[]) if isinstance(p,int) and 1<=p<65536][:4]
+  entry={'address':'.'.join(map(str,address)),'name':str(info.get('name',''))[:60],'map':str(info.get('map',''))[:40],
+         'game':str(info.get('game',''))[:80],'maxPlayers':int(info.get('maxPlayers',24) or 24),'password':bool(info.get('password')),
+         'since':int(time.time()),'public':{}}
+  for port in ports:
+   public=port+self.port_offset
+   try:
+    sock=socket.socket(socket.AF_INET,socket.SOCK_DGRAM);sock.setsockopt(socket.SOL_SOCKET,socket.SO_REUSEADDR,1);sock.bind((self.public_host,public))
+   except OSError as e:entry['public'][str(port)]='unavailable: '+str(e);continue
+   gw={'sock':sock,'server':address,'port':port,'peers':{},'byaddr':{}};self.gateways[public]=gw;entry['public'][str(port)]=public
+   threading.Thread(target=self._gateway,args=(public,gw),daemon=True).start()
+  with self.lock:self.servers[address]=entry
+  return entry['public']
+ def unpublish(self,address):
+  with self.lock:self.servers.pop(address,None)
+  for public,gw in list(self.gateways.items()):
+   if gw['server']==address:
+    self.gateways.pop(public,None)
+    for virt in list(gw['byaddr']):self.clients.pop(virt,None)
+    try:gw['sock'].close()
+    except OSError:pass
+ def _native_address(self):
+  with self.lock:
+   for _ in range(14000):
+    n=self.native_next;self.native_next=n+1 if n<254*256+254 else 200*256+1
+    a=(self.prefix[0],self.prefix[1],n>>8,n&255)
+    if a[3] not in (0,255) and a not in self.clients:return a
+  raise RuntimeError('no native addresses left')
+ def _gateway(self,public,gw):
+  sock=gw['sock']
+  while self.gateways.get(public) is gw:
+   try:payload,peer=sock.recvfrom(65536)
+   except OSError:break
+   now=time.time();virt=gw['peers'].get(peer)
+   if not virt:
+    virt=self._native_address();gw['peers'][peer]=virt;gw['byaddr'][virt]={'peer':peer,'seen':now}
+    def send(op,out,peer=peer,sock=sock,gw=gw):
+     # relay -> client frame: src ip | src port | dst port | payload; only traffic from this gateway's server goes out
+     if op==2 and len(out)>=8 and tuple(out[0:4])==gw['server']:
+      try:sock.sendto(out[8:],peer)
+      except OSError:pass
+    with self.lock:self.clients[virt]=send
+    self.stats['native']+=1
+   gw['byaddr'][virt]['seen']=now
+   frame=bytes(gw['server'])+struct.pack('>H',gw['port'])+struct.pack('>H',peer[1]&0xffff)+payload
+   self.route(virt,frame)
+   for v,info in list(gw['byaddr'].items()):
+    if now-info['seen']>180:
+     gw['byaddr'].pop(v,None);gw['peers'].pop(info['peer'],None)
+     with self.lock:self.clients.pop(v,None)
+ def server_list(self):
+  now=time.time();out=[]
+  with self.lock:
+   for v in self.servers.values():
+    e={k:x for k,x in v.items() if k!='seen'};e['players']=sum(1 for t in v.get('seen',{}).values() if now-t<15);out.append(e)
+  return out

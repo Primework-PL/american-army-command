@@ -62,11 +62,14 @@ export async function udpRelayLink(url,{log=()=>{},timeoutMs=5000}={}){
  const address=await new Promise((resolve,reject)=>{const t=setTimeout(()=>reject(new Error('relay timeout')),timeoutMs);
   ws.onerror=()=>{clearTimeout(t);reject(new Error('relay unavailable'));};
   ws.onmessage=ev=>{if(typeof ev.data==='string'){const m=JSON.parse(ev.data);if(Array.isArray(m.address)){clearTimeout(t);resolve(m.address);}}};});
- ws.onmessage=ev=>{if(typeof ev.data==='string')return;const b=new Uint8Array(ev.data);if(b.length<8)return;
+ let published=()=>{};
+ ws.onmessage=ev=>{if(typeof ev.data==='string'){try{const m=JSON.parse(ev.data);if(m.published)published(m.published);}catch{}return;}const b=new Uint8Array(ev.data);if(b.length<8)return;
   receive([b[0],b[1],b[2],b[3]],(b[4]<<8)|b[5],(b[6]<<8)|b[7],b.slice(8));};
  ws.onclose=()=>log('[net] relay closed');
  log(`[net] relay connected, guest address ${address.join('.')}`);
  return {address,
   send(dst,port,fromPort,bytes){if(ws.readyState!==1)return;const f=new Uint8Array(8+bytes.length);f.set(dst,0);f[4]=port>>8;f[5]=port&255;f[6]=fromPort>>8;f[7]=fromPort&255;f.set(bytes,8);ws.send(f);},
-  onReceive(fn){receive=fn;},close(){ws.close();}};
+  onReceive(fn){receive=fn;},close(){ws.close();},
+  // Dedicated servers: announce name/map/ports; the relay answers with the public UDP ports for native clients.
+  publish(info){return new Promise(resolve=>{published=resolve;ws.send(JSON.stringify({publish:info}));setTimeout(()=>resolve(null),3000);});}};
 }

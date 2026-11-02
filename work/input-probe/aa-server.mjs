@@ -2,7 +2,7 @@
 // (GIsClient=0, GIsServer=1), with game traffic through the launcher's UDP relay (/net) so browser players can join.
 // Usage:
 //   node aa-server.mjs [--map Urban_Assault] [--game AGP_Gameplay.AGP_GameTeamObjective] [--options ?MaxPlayers=24]
-//                      [--relay ws://127.0.0.1:8767/net] [--root <game files dir>] [--tickrate 30]
+//                      [--relay ws://127.0.0.1:8767/net] [--root <game files dir>] [--tickrate 30] [--name "AAC Europe #1"]
 // The game files root is the directory served as the launcher's game root (System/, Maps/, startup.wasm ...);
 // default: $AAC_GAME_ROOT, else this directory. Lines typed on stdin run as server console commands (e.g. "getall
 // PlayerReplicationInfo PlayerName"); "quit" stops the server.
@@ -49,7 +49,9 @@ try{
 
 const sockets=session.sockets?session.sockets():null;
 log(`server running at ${address}:1716 · sockets ${JSON.stringify(sockets?.sockets?.map(s=>s.type+' '+s.local)||[])}`);
-log(`players join with launcher.html?map=${address}`);
+const serverName=arg('name',`AAC ${map.replace(/_/g,' ')}`).slice(0,60);
+const ports=await datagrams.publish({name:serverName,map,game,maxPlayers:Number((/MaxPlayers=(\d+)/i.exec(extra)||[])[1])||24,password:/\?GamePassword=/i.test(extra),ports:[1716,1717,8777]});
+log(`listed as "${serverName}" · browser players join with launcher.html?map=${address} · native PC clients: ${ports?Object.entries(ports).map(([k,v])=>k+'->'+v).join(', '):'no public UDP ports'}`);
 
 const frameMs=1000/tickRate;let last=performance.now(),ticks=0,second=last,stopped=false;
 const frame=()=>{if(stopped)return;const now=performance.now();const r=session.tick(Math.min(0.1,(now-last)/1000));last=now;ticks++;

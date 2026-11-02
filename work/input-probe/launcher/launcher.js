@@ -591,7 +591,7 @@ async function launchGame(srv){const s={...DEFAULTS,...localSettings()};if(runni
  // Join game starts straight on the server's map (owner's decision: no splash or menu on the way in). Until the
  // dedicated server runs, the test server's map starts here as a local 2.8.5 Team Objective game; later this becomes
  // the server's address. Development: launcher.html?map=... overrides it.
- const devMap=new URLSearchParams(location.search).get('map')||(srv.mapPackage?srv.mapPackage+(srv.gameClass?'?game='+srv.gameClass:'')+(srv.listen===false?'':'?listen'):'');
+ const devMap=new URLSearchParams(location.search).get('map')||(srv.address&&srv.listen===false?srv.address:srv.mapPackage?srv.mapPackage+(srv.gameClass?'?game='+srv.gameClass:'')+(srv.listen===false?'':'?listen'):'');
  // Join options as the original client sends them: server password and spectator slot in the URL; admin login runs the
  // engine's AdminLogin command once the map is up (the password stays in memory only).
  const joinOptions=(srv.joinPassword?'?password='+srv.joinPassword.replace(/[?#\s]/g,''):'')+(srv.spectator?'?SpectatorOnly=1':'');pendingAdminLogin=srv.adminPassword||'';

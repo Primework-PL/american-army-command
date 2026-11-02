@@ -79,7 +79,12 @@ class Handler(SimpleHTTPRequestHandler):
    if method=='GET' and path=='/api/oauth/providers':return self._json(200,OAUTH.enabled())
    if method=='GET' and path=='/api/oauth/pending':return self._json(200,ACCOUNTS.pending(self._cookie('aa_pending')))
    if method=='GET' and path=='/api/me':u=ACCOUNTS.user(t);return self._json(200,{**ACCOUNTS.public(u),'email':u['email'],'hasPassword':bool(u.get('hash')),'linked':sorted(u.get('identities',{})),'settings':u['settings']})
-   if method=='GET' and path=='/api/servers':return self._json(200,{'servers':ACCOUNTS.servers(),'online':ACCOUNTS.online()})
+   if method=='GET' and path=='/api/servers':
+    # Static test entry plus every dedicated server currently published on the relay (browser and native players share them).
+    live=[{'id':'srv:'+x['address'],'name':x['name'] or 'AAC Server','map':x['map'].replace('_',' '),'mapPackage':x['map'],'gameClass':x['game'],'address':x['address'],
+           'listen':False,'mode':'Standard','country':'pl','official':True,'test':False,'password':x['password'],'players':x['players'],'maxPlayers':x['maxPlayers'],
+           'status':'online','publicPorts':x['public']} for x in RELAY.server_list()]
+    return self._json(200,{'servers':live+ACCOUNTS.servers(),'online':ACCOUNTS.online()})
    if method=='GET' and path.startswith('/api/stats/'):return self._json(*STATS.handle(path,urllib.parse.urlsplit(self.path).query,t))
    if method=='GET' and path.startswith('/api/profile/'):return self._json(200,ACCOUNTS.profile(path.rsplit('/',1)[1]))
    if method!='POST':raise AccountError(404,'Nieznany adres API')
@@ -150,6 +155,9 @@ class Handler(SimpleHTTPRequestHandler):
   self.send_header('Cache-Control','no-store')
   super().end_headers()
 if __name__=='__main__':
- parser=argparse.ArgumentParser();parser.add_argument('--port',type=int,default=8766);args=parser.parse_args()
+ parser=argparse.ArgumentParser();parser.add_argument('--port',type=int,default=8766)
+ # Cross-play: dedicated servers' ports open as real UDP sockets for the native PC client (host and port offset).
+ parser.add_argument('--udp-host',default=os.environ.get('AAC_UDP_HOST','0.0.0.0'));parser.add_argument('--udp-offset',type=int,default=int(os.environ.get('AAC_UDP_OFFSET','0')))
+ args=parser.parse_args();RELAY.public_host=args.udp_host;RELAY.port_offset=args.udp_offset
  print(f'http://127.0.0.1:{args.port}/launcher.html',flush=True)
  ThreadingHTTPServer(('127.0.0.1',args.port),Handler).serve_forever()
