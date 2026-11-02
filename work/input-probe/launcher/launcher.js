@@ -903,7 +903,7 @@ async function renderJacket(name){const req=++jacketReq;showPage('profile');cons
  if(p.country){const c=el('span','with-flag');c.append(flagImg(p.country),countryName(p.country));meta.appendChild(c);}
  const clanSpan=el('span');if(p.clan)clanSpan.append(t('clan_2')+' ',clanLink(p.clan.tag,'['+p.clan.tag+'] '+p.clan.name));else clanSpan.append(t('noClan'));meta.appendChild(clanSpan);
  // Players imported from AATracker.net: their badges and where the history comes from.
- const imp=p.stats?.imported||p.imported;if(imp){for(const b of imp.badges||[])meta.appendChild(el('span','tag tag-badge',b));meta.appendChild(el('span','hint',t('fromAATracker',{d:imp.trackedSince?dateStr(imp.trackedSince):'-'})));}
+ const imp=p.stats?.imported||p.imported;if(imp){for(const b of imp.badges||[])meta.appendChild(el('span','tag tag-badge',b));}
  meta.appendChild(el('span',p.online?'status-on':'status-off',p.inGame?t('onlineInGameC'):p.online?t('online_in_the_launcher'):p.lastSeen?t('lastSeen',{t:ago(p.lastSeen)}):t('offline')));
  const acts=el('div','jacket-actions');
  if(me&&!own&&!me.friends.some(f=>f.toLowerCase()===p.name.toLowerCase())){const b=btnEl('btn-row','add_friend',async()=>{b.disabled=true;try{await api('friends/add',{username:p.name});await refreshMe();b.textContent=t('friendAdded');}catch(err){b.disabled=false;b.textContent=err.message;}});acts.appendChild(b);}
@@ -942,13 +942,16 @@ async function renderJacket(name){const req=++jacketReq;showPage('profile');cons
  mHead.append(el('h2','',t('mapsN',{n:p.maps.length})),mSearch);const mList=el('div','maps-list');mapsPanel.append(mHead,mList);let openMap=null;
  const drawMaps=()=>{const q=mSearch.value.trim().toLowerCase();const list=p.maps.filter(m=>!q||m.map.toLowerCase().includes(q));
   if(!p.maps.length)return mList.replaceChildren(emptyEl('noMapsYet'));if(!list.length)return mList.replaceChildren(emptyEl('noMapMatch'));
-  const head=el('div','mrow mrow-head');head.append(i18nEl('span','label','map_2'),el('span'),i18nEl('span','label r','score'),i18nEl('span','label r','kills'),i18nEl('span','label r','kdLabel'),i18nEl('span','label r','time'),el('span'));
+  // Map stats like the old Battletracker: numbers plus activity (red), popularity (green) and experience (blue) bars.
+  const head=el('div','mrow mrow-head');head.append(i18nEl('span','label','map_2'),el('span'),i18nEl('span','label r','score'),i18nEl('span','label r','kills'),i18nEl('span','label r','deaths'),i18nEl('span','label r','kdLabel'),i18nEl('span','label','activity'),i18nEl('span','label','popularity'),i18nEl('span','label','experience'),i18nEl('span','label r','time'),el('span'));
   mList.replaceChildren(head,...list.map(m=>{const wrap=el('div','map-item'+(openMap===m.map?' open':''));const row=el('div','mrow');
    const det=btnEl('btn-link',openMap===m.map?'hide':'details',()=>{openMap=openMap===m.map?null:m.map;drawMaps();});
-   row.append(mapThumbEl(m.map),el('span','mname',m.map),el('span','mono r sc',fmtN(m.score)),el('span','mono r',fmtN(m.kills)),kdEl(m.kd,'r'),el('span','mono r',hm(m.seconds)),det);wrap.appendChild(row);
+   const bar=(k,cls)=>{const b=el('span','mbar '+cls);b.title=t(k)+': '+Math.round(m.indicators?.[k]||0)+'%';const f=el('i');f.style.width=(m.indicators?.[k]||0)+'%';b.appendChild(f);return b;};
+   row.append(mapThumbEl(m.map),el('span','mname',m.map),el('span','mono r sc',p.imported&&!m.score?'-':fmtN(m.score)),el('span','mono r k',p.imported&&!m.kills?'-':fmtN(m.kills)),el('span','mono r d',m.deaths==null?'-':fmtN(m.deaths)),kdEl(m.kd,'r'),
+    bar('activity','act'),bar('popularity','pop'),bar('experience','exp'),el('span','mono r',hm(m.seconds)),det);wrap.appendChild(row);
    if(openMap===m.map){const g=el('div','map-detail');const cell=(l,v,c)=>{const x=el('div','cell');x.append(i18nEl('span','label',l),el('span','mono '+(c||''),v));return x;};
     const last=el('div','cell');last.append(i18nEl('span','label','last_seen'),el('span','v',m.lastServer||'-'),el('span','hint',dateTime(m.lastAt)));
-    g.append(cell('kills',fmtN(m.kills),'k'),cell('deaths',fmtN(m.deaths),'d'),cell('kdLabel',fmtKD(m.kd),'kdv '+kdTier(m.kd)),cell('time_played',hm(m.seconds)),cell('score',fmtN(m.score),'sc'),last);
+    g.append(cell('kills',fmtN(m.kills),'k'),cell('deaths',m.deaths==null?'-':fmtN(m.deaths),'d'),cell('kdLabel',fmtKD(m.kd),'kdv '+kdTier(m.kd)),cell('time_played',hm(m.seconds)),cell('score',fmtN(m.score),'sc'),last);
     const bars=el('div','map-ind');for(const [k,c] of [['activity','var(--aac-activity)'],['popularity','var(--aac-popularity)'],['experience','var(--aac-experience)']]){const x=el('div');x.append(i18nEl('span','label',k),meterEl(m.indicators[k],c));bars.appendChild(x);}
     wrap.append(g,bars);}
    return wrap;}));};
@@ -960,7 +963,8 @@ async function renderJacket(name){const req=++jacketReq;showPage('profile');cons
   if(!p.matches.length)mhList.replaceChildren(emptyEl('noMatchesYet'));else if(!list.length)mhList.replaceChildren(emptyEl('noMatchMatch'));
   else{const head=el('div','hrow hrow-head');for(const [k,c] of [['server_and_map',''],['played',''],['score','r'],['kdPair','r'],['kdr','r'],['length','r']])head.appendChild(i18nEl('span','label '+c,k));head.prepend(el('span'));
    mhList.replaceChildren(head,...list.slice(0,shown).map(m=>{const r=el('div','hrow'),w=el('div','who');const sm=el('span','sm',m.server+' · '+m.map);w.append(sm,el('span','hint',(m.with||[]).length?t('withN',{n:m.with.join(', ')}):''));
-    r.append(mapThumbEl(m.map),w,el('span','hint',dateTime(m.at)),el('span','mono r sc',fmtN(m.score)),el('span','mono r',m.kills+' / '+m.deaths),kdEl(m.deaths?m.kills/m.deaths:m.kills,'r'),el('span','mono r',hm(m.seconds)));return r;}));}
+    const unknown=p.imported&&!m.score&&!m.kills&&!m.deaths&&!m.seconds;   // AATracker history lists where and when, not the result
+    r.append(mapThumbEl(m.map),w,el('span','hint',dateTime(m.at)),el('span','mono r sc',unknown?'-':fmtN(m.score)),el('span','mono r',unknown?'-':m.kills+' / '+m.deaths),unknown?el('span','mono r','-'):kdEl(m.deaths?m.kills/m.deaths:m.kills,'r'),el('span','mono r',unknown?'-':hm(m.seconds)));return r;}));}
   mhFoot.replaceChildren();if(list.length>shown){mhFoot.appendChild(btnEl('btn-outline','load_more_matches',()=>{shown+=10;drawMatches();}));}
   const lt=el('span','hint');lt.textContent=p.lastTracked?t('lastTracked',{s:p.lastTracked.server+' · '+p.lastTracked.map,d:dateTime(p.lastTracked.at)}):'';mhFoot.appendChild(lt);};
  mhFilter.oninput=()=>{shown=10;drawMatches();};drawMatches();
@@ -981,8 +985,9 @@ async function renderJacket(name){const req=++jacketReq;showPage('profile');cons
  const bbBtn=btnEl('btn-outline btn-xs','copy_bbcode',()=>copyText(bbBtn,'[url='+url+']'+p.name+' · '+s.rank.name+' · '+t('honorN',{n:s.honor.level})+'[/url]'));
  const lnBtn=btnEl('btn-outline btn-xs','copy_link',()=>copyText(lnBtn,url));const bRow=el('div','btn-line');bRow.append(bbBtn,lnBtn);
  side.appendChild(panel('',i18nEl('h2','','player_banner'),banner,i18nEl('p','hint','bannerHint'),bRow));
- const main=el('div','jacket-main');main.append(dailyPanel,mapsPanel,mhPanel);const cols=el('div','jacket-cols');cols.append(main,side);
- box.replaceChildren(el('p','eyebrow',t('jacketEyebrow',{n:p.serviceNo})),head,tiles,ind,cols);}
+ // The map table gets the full width (Battletracker style needs the columns); match history stays next to the side panels.
+ const main=el('div','jacket-main');main.append(dailyPanel,mhPanel);const cols=el('div','jacket-cols');cols.append(main,side);mapsPanel.classList.add('maps-wide');
+ box.replaceChildren(el('p','eyebrow',t('jacketEyebrow',{n:p.serviceNo})),head,tiles,ind,cols,mapsPanel);}
 
 // Ranking: Players / Ranks / Clans
 const rk={tab:'players',period:'all',country:'',map:'',q:'',page:1,sort:null};let rkReq=0,rkData=null;

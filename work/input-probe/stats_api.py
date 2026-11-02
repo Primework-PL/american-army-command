@@ -108,7 +108,15 @@ class Stats:
             maps.append({'map':name_,'score':m.get('score',0),'kills':m.get('kills',0),'deaths':m.get('deaths',0),'kd':aac_stats.kd(m.get('kills',0),m.get('deaths',0)),
                 'seconds':m.get('seconds',0),'rounds':m.get('rounds',0),'lastAt':m.get('lastAt'),'lastServer':m.get('lastServer'),
                 'indicators':aac_stats.map_indicators(h30,m.get('rounds',0),top_rounds,m.get('seconds',0)/3600)})
-        maps.sort(key=lambda m:-m['score'])
+        if rec.get('legacy'):
+            # AATracker history has time, kills and score per map but no deaths or rounds: K/D per map is unknown,
+            # popularity compares time on the map with the most played map, activity counts recent tracked matches there.
+            top_s=max([m['seconds'] for m in maps] or [0]);recent=[x for x in rec.get('matches',[]) if x.get('at',0)>now-30*86400]
+            for m in maps:
+                m['deaths']=None;m['kd']=None
+                m['indicators']={'activity':aac_stats.clamp_percent(min(1,sum(1 for x in recent if x['map']==m['map'])/3)),
+                                 'popularity':aac_stats.clamp_percent(m['seconds']/top_s if top_s else 0),'experience':aac_stats.clamp_percent(m['seconds']/3600/50)}
+        maps.sort(key=(lambda m:(-m['seconds'],-m['score'])) if rec.get('legacy') else (lambda m:(-m['score'],-m['seconds'])))
         daily=[]
         for i in range(29,-1,-1):
             d=_day(now-i*86400);daily.append({'day':d,'score':int(rec.get('days',{}).get(d,{}).get('score',0))})

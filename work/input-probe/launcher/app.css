@@ -775,3 +775,13 @@ body.hub .pick-btn{min-width:160px}body.hub #sbSearch{width:180px}
 .kd-top{color:#7ef0a0;background:rgba(60,200,110,.18);border-color:rgba(80,220,130,.6);box-shadow:0 0 10px rgba(80,220,130,.28)}
 .kd-none{color:var(--aac-muted)}
 .kdv.kd-low{color:#ff8a80}.kdv.kd-mid{color:#f6b34d}.kdv.kd-good{color:#cdeb8b}.kdv.kd-top{color:#7ef0a0;text-shadow:0 0 14px rgba(80,220,130,.45)}
+/* Personnel Jacket map table (Battletracker style): numbers + activity / popularity / experience bars */
+.mrow{grid-template-columns:62px minmax(120px,1fr) 84px 70px 70px 66px minmax(70px,96px) minmax(70px,96px) minmax(70px,96px) 76px 64px;gap:12px}
+.mbar{position:relative;display:block;height:12px;border-radius:3px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);overflow:hidden}
+.mbar>i{position:absolute;left:0;top:0;bottom:0;border-radius:2px}
+.mbar.act>i{background:linear-gradient(180deg,#f06a5f,#c43c33)}
+.mbar.pop>i{background:linear-gradient(180deg,#7fd36a,#3e9a37)}
+.mbar.exp>i{background:linear-gradient(180deg,#7fb4ec,#3d76b8)}
+.mrow .mono.k{color:var(--aac-online)}.mrow .mono.d{color:var(--aac-error-text)}
+@media (max-width:1300px){.mrow{grid-template-columns:52px minmax(110px,1fr) 76px 62px 62px 60px 70px 70px 70px 70px 56px;gap:8px}}
+.panel.maps-wide{margin-top:18px}.panel.maps-wide .mrow{grid-template-columns:72px minmax(160px,1.4fr) 90px 80px 80px 72px minmax(90px,1fr) minmax(90px,1fr) minmax(90px,1fr) 86px 72px}
