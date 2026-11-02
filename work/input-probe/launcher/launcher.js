@@ -156,7 +156,7 @@ let lang=localStorage.getItem('aaLang')||'en',me=null,servers=[],selectedServer=
 // Example servers and players from the design screens (owner's choice until the multiplayer servers run), tagged Demo.
 const SAMPLES=await (await fetch(new URL('design-samples.json',import.meta.url))).json().catch(()=>({servers:[]}));
 const t=(k,vars)=>{const e=EXTRA[k]||STRINGS[k];let v=e?(e[lang]??e.en):k;if(vars)for(const [a,b] of Object.entries(vars))v=v.replace('{'+a+'}',b);return v;};
-function applyLanguage(){document.documentElement.lang=lang;$$('#language [data-lang]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lang===lang)));
+function applyLanguage(){document.documentElement.lang=lang;$$('#language [data-lang]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lang===lang)));{const cur=$(`#language [data-lang="${lang}"]`),box=$('#langCurrent');if(cur&&box){box.querySelector('.lang-flag').innerHTML=cur.querySelector('svg').outerHTML;box.querySelector('.lang-name').textContent=lang==='pl'?'Polski':'English';}}
  $$('[data-i18n]').forEach(el=>el.textContent=t(el.dataset.i18n));$$('[data-i18n-html]').forEach(el=>el.innerHTML=t(el.dataset.i18nHtml));
  $$('[data-i18n-placeholder]').forEach(el=>{el.placeholder=t(el.dataset.i18nPlaceholder);el.setAttribute('aria-label',el.placeholder);});$$('[data-i18n-aria]').forEach(el=>{el.setAttribute('aria-label',t(el.dataset.i18nAria));if(el.hasAttribute('title'))el.title=t(el.dataset.i18nAria);});setAuthMode(authMode);renderMe();renderServers();if(!$('#pageView').classList.contains('hidden'))renderRoute();}
 
@@ -342,6 +342,11 @@ document.addEventListener('click',e=>{if(e.target.closest('#hubSignOut')){e.prev
  if(!e.target.closest('#userMenu')&&!e.target.closest('#userButton'))$('#userMenu').classList.add('hidden');});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!gameRunning){if(hubOn&&hubSection==='play'&&overlays().every(o=>o.classList.contains('hidden')||o.id==='playOverlay'))return;closeAll();$('#userMenu').classList.add('hidden');}});
 $('#userButton').onclick=()=>{const m=$('#userMenu');m.classList.toggle('hidden');$('#userButton').setAttribute('aria-expanded',String(!m.classList.contains('hidden')));};
+// Language picker: one button with the current language (flag + name), a small menu with English and Polski.
+{const btn=$('#langCurrent'),menu=$('#language .lang-menu');const close=()=>{menu.classList.add('hidden');btn.setAttribute('aria-expanded','false');};
+ btn.onclick=e=>{e.stopPropagation();const open=menu.classList.toggle('hidden')===false;btn.setAttribute('aria-expanded',String(open));};
+ document.addEventListener('click',e=>{if(!e.target.closest('#language'))close();});document.addEventListener('keydown',e=>{if(e.key==='Escape')close();});
+ menu.addEventListener('click',e=>{if(e.target.closest('[data-lang]'))close();});}
 $$('#language [data-lang]').forEach(b=>b.onclick=()=>{lang=b.dataset.lang;localStorage.setItem('aaLang',lang);applyLanguage();if(me)api('settings',{language:lang}).catch(()=>{});});
 $('#homeServer').onclick=()=>$('#playOnline').click();
 

@@ -3,219 +3,188 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AAO285 · The classic 2.8.5 tactical shooter, in your browser</title>
-<meta name="description" content="Play the classic 2.8.5 tactical shooter in your browser. No installs. Honor, ranks, personnel jacket and community servers.">
-<meta property="og:title" content="AAO285 · Back on the front">
-<meta property="og:description" content="The classic 2.8.5 tactical shooter, running in your browser.">
-<meta property="og:image" content="assets/img/winter-fortress.jpg">
+<title>AAO285 · America's Army 2.8.5 in your browser</title>
+<meta name="description" content="The original America's Army 2.8.5 running in your browser. No installs. Honor, ranks, personnel jacket, ranking and community servers.">
+<meta property="og:title" content="AAO285 · The original game. Zero installs.">
+<meta property="og:description" content="The original America's Army 2.8.5, running right in your browser.">
+<meta property="og:image" content="https://aao285.gg/assets/img/winter-fortress.jpg">
 <meta name="theme-color" content="#0b0c0e">
 <link rel="preload" href="assets/fonts/barlow-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/fonts.css">
-<link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="assets/tokens.css?v=202611030053">
+<link rel="stylesheet" href="site.css?v=202611030053">
 </head>
 <body>
 <div class="photo" aria-hidden="true"></div>
 
-<header class="top" id="top">
-  <a class="mark" href="#top" aria-label="AAO285 home">
-    <span class="mark-badge" aria-hidden="true">285</span>
-    <span class="mark-word">AAO<span>285</span></span>
-  </a>
-  <nav class="nav" aria-label="Main">
-    <a href="#how" data-i18n="navHow">How to play</a>
-    <a href="#servers" data-i18n="navServers">Servers</a>
-    <a href="#maps" data-i18n="navMaps">Maps</a>
-    <a href="#community" data-i18n="navCommunity">Community</a>
-    <a href="#faq" data-i18n="navFaq">FAQ</a>
-  </nav>
-  <div class="top-right">
-    <div class="lang" role="group" aria-label="Language">
-      <button type="button" data-lang="en" aria-pressed="true">EN</button>
-      <button type="button" data-lang="pl" aria-pressed="false">PL</button>
-    </div>
-    <a class="btn btn-gold btn-sm" href="https://play.aao285.gg/" data-play data-i18n="play">Play</a>
-    <button class="menu-btn" type="button" aria-label="Menu" aria-expanded="false"><span></span><span></span></button>
+<header class="topbar" id="top">
+  <div class="wrap topbar-in">
+    <a class="logo" href="#top" aria-label="AAO285 home"><img src="assets/img/aa-logo.png" alt="America's Army"></a>
+    <nav class="topnav" aria-label="Main">
+      <div class="lang">
+        <button type="button" class="btn btn-top lang-current" aria-haspopup="menu" aria-expanded="false" aria-label="Language"><img class="lang-flag" src="assets/icons/flag-en-small.svg" alt=""><span class="lang-name">English</span><svg class="chev" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+        <div class="lang-menu" role="menu" hidden>
+          <button type="button" role="menuitemradio" data-lang="en" aria-pressed="true"><img src="assets/icons/flag-en-small.svg" alt="">English</button>
+          <button type="button" role="menuitemradio" data-lang="pl" aria-pressed="false"><img src="assets/icons/flag-pl-small.svg" alt="">Polski</button>
+        </div>
+      </div>
+      <a class="btn btn-top hide-sm" href="#ranking" data-i18n="ranking">Ranking</a>
+      <a class="btn btn-top btn-donate hide-sm" href="#support"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 21.2 10.6 20C5.4 15.3 2 12.3 2 8.5 2 5.4 4.4 3 7.5 3c1.7 0 3.4.8 4.5 2.1C13.1 3.8 14.8 3 16.5 3 19.6 3 22 5.4 22 8.5c0 3.8-3.4 6.8-8.6 11.5L12 21.2z"/></svg><span data-i18n="donate">Donate</span></a>
+      <a class="btn btn-top hide-sm" href="#faq" data-i18n="help">Help</a>
+      <a class="btn btn-top btn-discord hide-sm" href="https://discord.gg/qvRBXsCzH" target="_blank" rel="noopener">Discord</a>
+      <a class="btn btn-top btn-signin" href="https://play.aao285.gg/" data-i18n="signIn">Sign in</a>
+    </nav>
   </div>
 </header>
 
 <main>
-  <section class="hero" aria-labelledby="hero-title">
-    <div class="hero-copy">
-      <p class="eyebrow" data-i18n="heroEyebrow">The classic 2.8.5 tactical shooter · in your browser</p>
-      <h1 id="hero-title" class="hero-title"><span data-i18n="heroTitle1">Back on</span><br><span class="gold" data-i18n="heroTitle2">the front.</span></h1>
-      <p class="lead" data-i18n="heroLead">The original 2.8.5 game, not a remake, running in your browser. Create an account, pick a server and you are in a squad moments later. No installs, no patches, no hunting for old files.</p>
-      <div class="hero-actions">
-        <a class="btn btn-gold btn-lg" href="https://play.aao285.gg/" data-play data-i18n="playBrowser">Play in browser</a>
-        <a class="btn btn-glass btn-lg" href="#how" data-i18n="howItWorks">How it works</a>
+  <section class="hero-wrap">
+    <div class="wrap hero-in">
+      <div class="copy">
+        <p class="eyebrow" data-i18n="heroEyebrow">America's Army 2.8.5 in your browser</p>
+        <h1 class="hero"><span data-i18n="heroL1">The original game.</span><br><span data-i18n="heroL2">Zero installs.</span></h1>
+        <p class="lead" data-i18n="heroLead">Classic America's Army, running right in your browser. One account, your name in game, and community servers.</p>
+        <div class="play-row">
+          <a class="btn btn-play" href="https://play.aao285.gg/" data-i18n="playOnline">Play online</a>
+          <p class="online"><span class="num mono" id="statOnline">0</span><span class="label" data-i18n="playersOnline">Players online</span></p>
+        </div>
       </div>
-      <dl class="live" aria-live="polite">
-        <div><dt data-i18n="statOnline">Players online</dt><dd class="mono" id="statOnline">-</dd></div>
-        <div><dt data-i18n="statServers">Servers</dt><dd class="mono" id="statServers">-</dd></div>
-        <div><dt data-i18n="statMaps">Classic maps</dt><dd class="mono">40+</dd></div>
-        <div><dt data-i18n="statPrice">Price</dt><dd class="mono gold" data-i18n="free">Free</dd></div>
-      </dl>
-      <p class="fineprint" data-i18n="heroFine">Works in Chrome, Edge, Safari and Firefox on a desktop or laptop. Fan project, not affiliated with the U.S. Army.</p>
+      <div class="side">
+        <a class="server-card" href="https://play.aao285.gg/">
+          <div class="row"><span class="label" data-i18n="liveServer">Live server</span><span class="tag tag-official" data-i18n="official">Official</span></div>
+          <span class="map" id="heroMap">Urban Assault</span>
+          <span class="meta"><span id="heroName">AAO285 #1</span> · <span class="mono" id="heroPlayers">0 / 24</span> <span data-i18n="players">players</span></span>
+        </a>
+        <p class="disclaimer" data-i18n="disclaimer">Fan project, not affiliated with the U.S. Army. America's Army is a trademark of the U.S. Army.</p>
+      </div>
     </div>
-
-    <aside class="glass front" id="servers" aria-labelledby="front-title">
-      <div class="front-head">
-        <h2 id="front-title" class="label" data-i18n="frontTitle">On the front now</h2>
-        <span class="online-text" id="frontStatus" data-i18n="frontLive">Live</span>
-      </div>
-      <ol class="front-list" id="frontList">
-        <li class="front-row">
-          <img src="assets/maps/urban-assault.jpg" alt="" loading="lazy">
-          <div class="front-name"><strong>AAO285 #1</strong><span>Urban Assault</span></div>
-          <span class="mono front-players">-</span>
-        </li>
-        <li class="front-row">
-          <img src="assets/maps/urban-assault.jpg" alt="" loading="lazy">
-          <div class="front-name"><strong>AAO285 #2</strong><span>Urban Assault</span></div>
-          <span class="mono front-players">-</span>
-        </li>
-        <li class="front-row">
-          <img src="assets/maps/bridge-crossing.jpg" alt="" loading="lazy">
-          <div class="front-name"><strong data-i18n="soonServer">More servers</strong><span data-i18n="soonMaps">Bridge Crossing, Pipeline, SF Hospital</span></div>
-          <span class="tag tag-olive" data-i18n="soon">Soon</span>
-        </li>
-      </ol>
-      <a class="btn btn-gold btn-block" href="https://play.aao285.gg/" data-play data-i18n="joinServer">Join a server</a>
-    </aside>
+    <a class="scroll-hint" href="#numbers" aria-label="Scroll down"><span></span></a>
   </section>
 
-  <section class="section" id="how" aria-labelledby="how-title">
+  <section class="wrap band" id="numbers">
+    <div class="tiles">
+      <div class="tile"><span class="label" data-i18n="tPlayers">Ranked players</span><span class="mono big" id="tPlayers">-</span></div>
+      <div class="tile"><span class="label" data-i18n="tKills">Kills tracked</span><span class="mono big kills" id="tKills">-</span></div>
+      <div class="tile"><span class="label" data-i18n="tServers">Servers online</span><span class="mono big" id="tServers">-</span></div>
+      <div class="tile"><span class="label" data-i18n="tMaps">Classic maps</span><span class="mono big gold">40+</span></div>
+    </div>
+  </section>
+
+  <section class="wrap section" id="servers">
+    <div class="sec-head">
+      <div><p class="eyebrow" data-i18n="srvEyebrow">On the front now</p><h2 class="h2" data-i18n="srvTitle">Servers</h2></div>
+      <a class="btn btn-outline" href="https://play.aao285.gg/" data-i18n="openBrowser">Open server browser</a>
+    </div>
+    <div class="glass panel">
+      <div class="srow srow-head"><span></span><span></span><span data-i18n="colServer">Server</span><span class="hide-sm" data-i18n="colMap">Map</span><span data-i18n="colPlayers">Players</span><span></span></div>
+      <div id="serverRows"><p class="empty" data-i18n="loading">Loading...</p></div>
+    </div>
+  </section>
+
+  <section class="wrap section" id="ranking">
+    <div class="sec-head">
+      <div><p class="eyebrow" data-i18n="rkEyebrow">Personnel jacket · Honor · Battletracker style</p><h2 class="h2" data-i18n="ranking">Ranking</h2></div>
+      <a class="btn btn-outline" href="https://play.aao285.gg/" data-i18n="fullRanking">Full ranking</a>
+    </div>
+    <div class="podium" id="podium"></div>
+    <div class="glass panel">
+      <table class="rk" id="rkTable">
+        <thead><tr><th>#</th><th data-i18n="colPlayer">Player</th><th class="n" data-i18n="colHonor">Honor</th><th class="n" data-i18n="colKills">Kills</th><th class="n hide-sm" data-i18n="colDeaths">Deaths</th><th class="n">K/D</th><th class="n hide-sm" data-i18n="colScore">Score</th></tr></thead>
+        <tbody><tr><td colspan="7" class="empty" data-i18n="loading">Loading...</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="wrap section" aria-labelledby="howTitle">
     <p class="eyebrow" data-i18n="howEyebrow">Deploy in three steps</p>
-    <h2 id="how-title" class="h2" data-i18n="howTitle">From the browser to the front line</h2>
+    <h2 class="h2" id="howTitle" data-i18n="howTitle">From the browser to the front line</h2>
     <ol class="steps">
-      <li class="glass step">
-        <span class="step-no mono">01</span>
-        <h3 class="h3" data-i18n="step1Title">Enlist</h3>
-        <p data-i18n="step1Text">Create an account with a player name. It is your name in game, on the scoreboard and in your personnel jacket.</p>
-      </li>
-      <li class="glass step">
-        <span class="step-no mono">02</span>
-        <h3 class="h3" data-i18n="step2Title">Pick a server</h3>
-        <p data-i18n="step2Text">Browse the servers, see the map, the players and the ping, and join with one click. Training maps are there to learn the ropes.</p>
-      </li>
-      <li class="glass step">
-        <span class="step-no mono">03</span>
-        <h3 class="h3" data-i18n="step3Title">Deploy</h3>
-        <p data-i18n="step3Text">The game loads in the tab. Choose your team and weapon class, follow the Rules of Engagement and complete the mission with your squad.</p>
-      </li>
+      <li class="glass step"><span class="step-no mono">01</span><h3 class="h3" data-i18n="s1t">Enlist</h3><p data-i18n="s1">Create an account with a player name, or sign in with Discord or Google. It is your name in game, on the scoreboard and in your personnel jacket.</p></li>
+      <li class="glass step"><span class="step-no mono">02</span><h3 class="h3" data-i18n="s2t">Pick a server</h3><p data-i18n="s2">See the map, the players and the ping, and join with one click. Training missions teach the basics, free roam lets you walk the maps.</p></li>
+      <li class="glass step"><span class="step-no mono">03</span><h3 class="h3" data-i18n="s3t">Deploy</h3><p data-i18n="s3">The game loads in the tab. Choose your team and weapon class, follow the Rules of Engagement and complete the mission with your squad.</p></li>
     </ol>
   </section>
 
-  <section class="section" aria-labelledby="feat-title">
+  <section class="wrap section" aria-labelledby="featTitle">
     <p class="eyebrow" data-i18n="featEyebrow">Why AAO285</p>
-    <h2 id="feat-title" class="h2" data-i18n="featTitle">The game you remember, without the hassle</h2>
+    <h2 class="h2" id="featTitle" data-i18n="featTitle">The game you remember, without the hassle</h2>
     <div class="features">
-      <article class="glass feature feature-wide">
-        <div class="feature-media" style="background-image:url(assets/maps/urban-assault.jpg)" aria-hidden="true"></div>
-        <div class="feature-body">
-          <h3 class="h3" data-i18n="f1Title">The original, not a remake</h3>
-          <p data-i18n="f1Text">The 2.8.5 client itself runs in your browser: the same maps, weapons, ballistics, ROE and round flow. Translated to WebAssembly and drawn with WebGL, so it starts from a link.</p>
-        </div>
-      </article>
-      <article class="glass feature">
-        <h3 class="h3" data-i18n="f2Title">Honor and personnel jacket</h3>
-        <p data-i18n="f2Text">Honor, rank insignia, per-map stats and name history, tracked like in the Battletracker days. Every round goes into your jacket.</p>
-        <div class="honor-bar" aria-hidden="true"><span style="width:68%"></span></div>
-      </article>
-      <article class="glass feature">
-        <h3 class="h3" data-i18n="f3Title">One world, every device</h3>
-        <p data-i18n="f3Text">Browser players, the PC launcher for Windows XP to 11 and phones meet on the same servers with the same accounts.</p>
-      </article>
-      <article class="glass feature">
-        <h3 class="h3" data-i18n="f4Title">Fair play first</h3>
-        <p data-i18n="f4Text">Rules of Engagement, reports for cheating and griefing, and a staff team on chat and servers. VIP is cosmetic only, never an advantage.</p>
-      </article>
-      <article class="glass feature">
-        <h3 class="h3" data-i18n="f5Title">Your settings follow you</h3>
-        <p data-i18n="f5Text">Resolution, mouse, sound and ini files are saved to your account and load on any computer you sign in from.</p>
-      </article>
+      <article class="glass feature wide"><div class="media" style="background-image:url(assets/maps/urban-assault.jpg)" aria-hidden="true"></div>
+        <div class="body"><span class="tag tag-official" data-i18n="fOrigTag">2.8.5 client</span><h3 class="h3" data-i18n="f1t">The original, not a remake</h3><p data-i18n="f1">The 2.8.5 client itself runs in your browser: the same maps, weapons, ballistics, ROE and round flow. Translated to WebAssembly and drawn with WebGL, so it starts from a link.</p></div></article>
+      <article class="glass feature"><img class="f-ico" src="assets/ranks/cpt.svg" alt=""><h3 class="h3" data-i18n="f2t">Honor and personnel jacket</h3><p data-i18n="f2">Honor, rank insignia, per-map stats and name history, tracked like in the Battletracker days. Every ranked round goes into your jacket.</p><div class="honor"><span style="width:68%"></span></div></article>
+      <article class="glass feature"><h3 class="h3" data-i18n="f3t">One world, every device</h3><p data-i18n="f3">Browser players, the PC launcher for Windows XP to 11 and phones meet on the same servers with the same accounts.</p></article>
+      <article class="glass feature"><h3 class="h3" data-i18n="f4t">Fair play first</h3><p data-i18n="f4">Rules of Engagement, Leavenworth for teamkillers, reports for cheating and griefing, and a staff team on chat and servers.</p></article>
+      <article class="glass feature"><h3 class="h3" data-i18n="f5t">Your settings follow you</h3><p data-i18n="f5">Resolution, mouse, sound and ini files are saved to your account and load on any computer you sign in from.</p></article>
     </div>
   </section>
 
-  <section class="section" id="maps" aria-labelledby="maps-title">
-    <div class="section-head">
-      <div>
-        <p class="eyebrow" data-i18n="mapsEyebrow">Classic maps</p>
-        <h2 id="maps-title" class="h2" data-i18n="mapsTitle">Every theatre you fought in</h2>
-      </div>
-      <div class="scroll-btns">
-        <button class="btn btn-glass btn-icon" type="button" data-scroll="-1" aria-label="Previous maps">&#8249;</button>
-        <button class="btn btn-glass btn-icon" type="button" data-scroll="1" aria-label="Next maps">&#8250;</button>
-      </div>
+  <section class="wrap section" aria-labelledby="ranksTitle">
+    <p class="eyebrow" data-i18n="ranksEyebrow">From recruit to general</p>
+    <h2 class="h2" id="ranksTitle" data-i18n="ranksTitle">Ranks by Honor</h2>
+    <p class="lead wide" data-i18n="ranksLead">Your rank follows your Honor, like in the original game. Honor grows only on ranked servers with at least three players; score and objectives raise it, ROE penalties take it away.</p>
+    <div class="glass panel ranks" id="ranks"></div>
+  </section>
+
+  <section class="wrap section" id="maps" aria-labelledby="mapsTitle">
+    <div class="sec-head">
+      <div><p class="eyebrow" data-i18n="mapsEyebrow">Classic maps</p><h2 class="h2" id="mapsTitle" data-i18n="mapsTitle">Every theatre you fought in</h2></div>
+      <div class="scroll-btns"><button class="btn btn-outline icon" type="button" data-scroll="-1" aria-label="Previous">&#8249;</button><button class="btn btn-outline icon" type="button" data-scroll="1" aria-label="Next">&#8250;</button></div>
     </div>
     <ul class="maps" id="mapStrip">
-      <li class="map"><img src="assets/maps/urban-assault.jpg" alt=""><span>Urban Assault</span></li>
-      <li class="map"><img src="assets/maps/bridge-crossing.jpg" alt=""><span>Bridge Crossing</span></li>
-      <li class="map"><img src="assets/maps/pipeline.jpg" alt=""><span>Pipeline</span></li>
-      <li class="map"><img src="assets/maps/sf-hospital.jpg" alt=""><span>SF Hospital</span></li>
-      <li class="map"><img src="assets/maps/mountain-pass.jpg" alt=""><span>Mountain Pass</span></li>
-      <li class="map"><img src="assets/maps/river-basin.jpg" alt="" loading="lazy"><span>River Basin</span></li>
-      <li class="map"><img src="assets/maps/collapsed-tunnel.jpg" alt="" loading="lazy"><span>Collapsed Tunnel</span></li>
-      <li class="map"><img src="assets/maps/insurgent-camp.jpg" alt="" loading="lazy"><span>Insurgent Camp</span></li>
-      <li class="map"><img src="assets/maps/sf-blizzard.jpg" alt="" loading="lazy"><span>SF Blizzard</span></li>
-      <li class="map"><img src="assets/maps/jrtc-farm-raid.jpg" alt="" loading="lazy"><span>JRTC Farm Raid</span></li>
+      <li class="map-tile"><img src="assets/maps/urban-assault.jpg" alt=""><span>Urban Assault</span></li>
+      <li class="map-tile"><img src="assets/maps/bridge-crossing.jpg" alt=""><span>Bridge Crossing</span></li>
+      <li class="map-tile"><img src="assets/maps/pipeline.jpg" alt=""><span>Pipeline</span></li>
+      <li class="map-tile"><img src="assets/maps/sf-hospital.jpg" alt=""><span>SF Hospital</span></li>
+      <li class="map-tile"><img src="assets/maps/mountain-pass.jpg" alt=""><span>Mountain Pass</span></li>
+      <li class="map-tile"><img src="assets/maps/river-basin.jpg" alt="" loading="lazy"><span>River Basin</span></li>
+      <li class="map-tile"><img src="assets/maps/collapsed-tunnel.jpg" alt="" loading="lazy"><span>Collapsed Tunnel</span></li>
+      <li class="map-tile"><img src="assets/maps/insurgent-camp.jpg" alt="" loading="lazy"><span>Insurgent Camp</span></li>
+      <li class="map-tile"><img src="assets/maps/sf-blizzard.jpg" alt="" loading="lazy"><span>SF Blizzard</span></li>
+      <li class="map-tile"><img src="assets/maps/jrtc-farm-raid.jpg" alt="" loading="lazy"><span>JRTC Farm Raid</span></li>
     </ul>
   </section>
 
-  <section class="section" id="community" aria-labelledby="comm-title">
+  <section class="wrap section" id="support" aria-labelledby="commTitle">
     <p class="eyebrow" data-i18n="commEyebrow">Community</p>
-    <h2 id="comm-title" class="h2" data-i18n="commTitle">Squad up</h2>
+    <h2 class="h2" id="commTitle" data-i18n="commTitle">Squad up</h2>
     <div class="community">
-      <article class="glass comm">
-        <h3 class="h3" data-i18n="discordTitle">Discord</h3>
-        <p data-i18n="discordText">Find a squad, organise clan matches, report bugs and hear first about new servers and maps.</p>
-        <a class="btn btn-discord" href="https://discord.gg/qvRBXsCzH" target="_blank" rel="noopener" data-discord data-i18n="discordBtn">Join the Discord</a>
-      </article>
-      <article class="glass comm">
-        <h3 class="h3" data-i18n="vipTitle">Support the project</h3>
-        <p data-i18n="vipText">Servers cost money every month. A monthly donation gives a VIP badge, a highlighted chat name, the Discord VIP channel and early access to test servers. No gameplay advantage.</p>
-        <a class="btn btn-gold" href="https://play.aao285.gg/#donate" data-i18n="vipBtn">Donate</a>
-      </article>
-      <article class="glass comm">
-        <h3 class="h3" data-i18n="pcTitle">PC launcher</h3>
-        <p data-i18n="pcText">Prefer the native client? The desktop launcher installs and starts the original 2.8.5 on Windows XP SP3 to Windows 11 and joins the same servers.</p>
-        <span class="tag tag-olive" data-i18n="soon">Soon</span>
-      </article>
+      <article class="glass comm"><h3 class="h3">Discord</h3><p data-i18n="dText">Find a squad, organise clan matches and scrims, report bugs and hear first about new servers and maps.</p><a class="btn btn-top btn-discord big" href="https://discord.gg/qvRBXsCzH" target="_blank" rel="noopener" data-i18n="dBtn">Join the Discord</a></article>
+      <article class="glass comm"><h3 class="h3" data-i18n="vTitle">Support the project</h3><p data-i18n="vText">AAO285 is free and stays free. Donations from $1 to $1000, every donor thanked in the chat. The money goes to:</p>
+        <ul class="uses"><li data-i18n="u1">Development of the platform</li><li data-i18n="u2">Servers and hosting</li><li data-i18n="u3">Marketing</li><li data-i18n="u4">Prize pools for scrims and tournaments</li></ul>
+        <a class="btn btn-top btn-donate big" href="https://play.aao285.gg/"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 21.2 10.6 20C5.4 15.3 2 12.3 2 8.5 2 5.4 4.4 3 7.5 3c1.7 0 3.4.8 4.5 2.1C13.1 3.8 14.8 3 16.5 3 19.6 3 22 5.4 22 8.5c0 3.8-3.4 6.8-8.6 11.5L12 21.2z"/></svg><span data-i18n="donate">Donate</span></a></article>
+      <article class="glass comm"><h3 class="h3" data-i18n="pcTitle">PC launcher</h3><p data-i18n="pcText">Prefer the native client? The desktop launcher installs and starts the original 2.8.5 on Windows XP SP3 to Windows 11 and joins the same servers.</p><span class="tag tag-test" data-i18n="soon">Soon</span></article>
     </div>
   </section>
 
-  <section class="section" id="faq" aria-labelledby="faq-title">
+  <section class="wrap section" id="faq" aria-labelledby="faqTitle">
     <p class="eyebrow">FAQ</p>
-    <h2 id="faq-title" class="h2" data-i18n="faqTitle">Questions from the barracks</h2>
+    <h2 class="h2" id="faqTitle" data-i18n="faqTitle">Questions from the barracks</h2>
     <div class="faq">
-      <details class="glass qa"><summary data-i18n="q1">Is it free?</summary><p data-i18n="a1">Yes. Playing is free. Donations only keep the servers running and give cosmetic VIP perks.</p></details>
-      <details class="glass qa"><summary data-i18n="q2">Do I have to install anything?</summary><p data-i18n="a2">No. The game runs in a browser tab. The first start downloads the game files once and keeps them in the browser, so the next start is much faster.</p></details>
-      <details class="glass qa"><summary data-i18n="q3">Which browsers and computers work?</summary><p data-i18n="a3">Current Chrome, Edge, Safari and Firefox on Windows, macOS and Linux with a graphics card that supports WebGL2. A keyboard and mouse are recommended; phones get touch controls.</p></details>
-      <details class="glass qa"><summary data-i18n="q4">Does my old account work?</summary><p data-i18n="a4">The original login servers are gone, so accounts live on our servers. Create a new account in the launcher; you can keep your old player name if it is free.</p></details>
+      <details class="glass qa"><summary data-i18n="q1">Is it free?</summary><p data-i18n="a1">Yes. Playing is free. Donations keep the servers running and fund development and tournament prizes.</p></details>
+      <details class="glass qa"><summary data-i18n="q2">Do I have to install anything?</summary><p data-i18n="a2">No. The game runs in a browser tab. The first start downloads the game files once; the next start is much faster.</p></details>
+      <details class="glass qa"><summary data-i18n="q3">Which browsers and computers work?</summary><p data-i18n="a3">Current Chrome, Edge and Firefox work best; Safari is supported. A desktop or laptop with WebGL2 graphics, keyboard and mouse recommended. Phones get touch controls.</p></details>
+      <details class="glass qa"><summary data-i18n="q4">Does my old account work?</summary><p data-i18n="a4">The original login servers are gone, so accounts live on our servers. Create a new account; you can keep your old player name if it is free.</p></details>
       <details class="glass qa"><summary data-i18n="q5">Is this an official game?</summary><p data-i18n="a5">No. AAO285 is a non-commercial fan project that keeps the 2.8.5 community alive. It is not affiliated with or endorsed by the U.S. Army.</p></details>
       <details class="glass qa"><summary data-i18n="q6">Can I host my own server?</summary><p data-i18n="a6">Yes, a guide for the dedicated server is coming. Community servers appear in the same server browser for every player.</p></details>
     </div>
   </section>
 
-  <section class="cta glass" aria-labelledby="cta-title">
-    <h2 id="cta-title" class="h2" data-i18n="ctaTitle">Your squad is waiting.</h2>
-    <a class="btn btn-gold btn-lg" href="https://play.aao285.gg/" data-play data-i18n="playBrowser">Play in browser</a>
+  <section class="wrap section">
+    <div class="cta glass"><h2 class="h2" data-i18n="ctaTitle">Your squad is waiting.</h2><a class="btn btn-play" href="https://play.aao285.gg/" data-i18n="playOnline">Play online</a></div>
   </section>
 </main>
 
-<footer class="foot">
+<footer class="wrap foot">
   <div class="foot-row">
-    <span class="mark-word small">AAO<span>285</span></span>
+    <img src="assets/img/aa-logo.png" alt="" class="foot-logo">
     <nav class="foot-nav" aria-label="Footer">
-      <a href="https://play.aao285.gg/" data-play data-i18n="play">Play</a>
-      <a href="#faq">FAQ</a>
-      <a href="#community" data-i18n="navCommunity">Community</a>
-      <a href="https://discord.gg/qvRBXsCzH" target="_blank" rel="noopener">Discord</a>
-      <a href="mailto:admin@aao285.gg">admin@aao285.gg</a>
+      <a href="https://play.aao285.gg/" data-i18n="playOnline">Play online</a><a href="#ranking" data-i18n="ranking">Ranking</a><a href="#faq">FAQ</a>
+      <a href="https://discord.gg/qvRBXsCzH" target="_blank" rel="noopener">Discord</a><a href="mailto:admin@aao285.gg">admin@aao285.gg</a>
     </nav>
   </div>
-  <p class="fineprint" data-i18n="footNote">Fan project, non-commercial, not affiliated with or endorsed by the U.S. Army. Game content belongs to its respective owners.</p>
+  <p class="disclaimer left" data-i18n="footNote">Fan project, non-commercial, not affiliated with or endorsed by the U.S. Army. America's Army is a trademark of the U.S. Army. Game content belongs to its respective owners.</p>
 </footer>
 
-<script src="site.js" defer></script>
+<script src="site.js?v=202611030053" defer></script>
 </body>
 </html>

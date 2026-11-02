@@ -825,3 +825,12 @@ body.hub .pick-btn{min-width:160px}body.hub #sbSearch{width:180px}
 .chat-msg.donation .amt{color:#8fe0a6;font-family:var(--aac-font-data)}
 .chat-msg.donation .dmsg{display:block;color:var(--aac-text-2,#c3cad1);font-style:italic;margin-top:2px}
 @media (max-width:640px){.donate-picks{grid-template-columns:repeat(3,1fr)}.donate-uses ul{grid-template-columns:1fr}}
+
+/* Language picker: current language as one button, menu with English / Polski */
+.lang.lang-pick{position:relative;padding:0;background:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+.lang-current{height:44px;gap:8px;padding:0 14px;background:var(--aac-glass-soft);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:var(--aac-text);font-size:15px;font-weight:600;letter-spacing:.06em;text-transform:none}
+.lang-current .lang-flag{display:inline-flex}.lang-current .lang-flag svg{width:20px;height:13px}
+.lang-current .chev{width:12px;height:8px;opacity:.7}
+.lang-menu{position:absolute;top:calc(100% + 6px);right:0;z-index:60;display:grid;gap:2px;min-width:160px;padding:6px;border-radius:10px;background:rgba(18,20,23,.92);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.09),0 18px 40px rgba(0,0,0,.45)}
+.lang-menu button{justify-content:flex-start;gap:10px;height:38px;padding:0 12px;width:100%;text-transform:none;letter-spacing:.02em;font-size:15px}
+.lang-menu button[aria-pressed="true"]{background:rgba(217,164,65,.16);color:var(--aac-gold-text,#e8bd68)}
