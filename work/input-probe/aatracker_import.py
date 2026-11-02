@@ -36,8 +36,9 @@ def parse_profile(text):
         i=lines.index('We are actively tracking gameplay.')+1
         head=[l for l in lines[i:i+8] if l]
         if head and not re.fullmatch(r'\d+%?',head[0]):
-            badges=re.findall(r'Community Admin|Server Admin|Admin|VIP|Veteran|Moderator|Developer|Donator|Supporter',head[0])
-            if badges or len(head)>4:p['badges']=badges;head=head[1:]
+            badges=re.findall(r'Community Admin|Server Admin|Assist Staff|Staff|Admin|VIP|Veteran|Moderator|Developer|Donator|Supporter|Founder|Tester',head[0])
+            if badges and re.sub(r'Community Admin|Server Admin|Assist Staff|Staff|Admin|VIP|Veteran|Moderator|Developer|Donator|Supporter|Founder|Tester','',head[0]).strip()=='':p['badges']=badges;head=head[1:]
+            else:p['badges']=[]
         p['name']=head[0];p['honor']=_num(head[1]);p['honorProgress']=_num(head[2]) if len(head)>2 and head[2].endswith('%') else None
     except (ValueError,IndexError):pass
     for key,label in (('kills','KILLS'),('deaths','DEATHS'),('score','SCORE'),('scoreNeeded','SCORE NEEDED'),('honor','HONOR'),('vHonor','VIRTUAL HONOR')):

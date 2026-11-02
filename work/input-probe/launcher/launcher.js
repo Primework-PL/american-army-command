@@ -16,6 +16,7 @@ const PROJECT_LINKS={
 const STRINGS=await (await fetch(new URL('strings.json',import.meta.url))).json();
 // Texts the launcher needs that are not on the design screens (messages and states).
 const EXTRA={
+ fromAATracker:{en:'History from AATracker.net (tracked since {d})',pl:'Historia z AATracker.net (od {d})'},
  allCountries:{en:'All countries',pl:'Wszystkie kraje'},sortDefault:{en:'Default order (fullest first)',pl:'Domyślna kolejność (najpełniejsze na górze)'},
  touchMenu:{en:'Menu',pl:'Menu'},touchScore:{en:'Score',pl:'Wyniki'},touchReload:{en:'Reload',pl:'Przeład.'},touchUse:{en:'Use',pl:'Użyj'},touchProne:{en:'Prone',pl:'Leżeć'},
  touchCrouch:{en:'Crouch',pl:'Kucnij'},touchJump:{en:'Jump',pl:'Skok'},touchAim:{en:'Aim',pl:'Celuj'},touchFire:{en:'Fire',pl:'Ognia'},touchRotate:{en:'Turn your phone sideways to play',pl:'Obróć telefon poziomo, aby grać'},
@@ -888,6 +889,8 @@ async function renderJacket(name){const req=++jacketReq;showPage('profile');cons
  const meta=el('div','jacket-meta');
  if(p.country){const c=el('span','with-flag');c.append(flagImg(p.country),countryName(p.country));meta.appendChild(c);}
  const clanSpan=el('span');if(p.clan)clanSpan.append(t('clan_2')+' ',clanLink(p.clan.tag,'['+p.clan.tag+'] '+p.clan.name));else clanSpan.append(t('noClan'));meta.appendChild(clanSpan);
+ // Players imported from AATracker.net: their badges and where the history comes from.
+ const imp=p.stats?.imported||p.imported;if(imp){for(const b of imp.badges||[])meta.appendChild(el('span','tag tag-badge',b));meta.appendChild(el('span','hint',t('fromAATracker',{d:imp.trackedSince?dateStr(imp.trackedSince):'-'})));}
  meta.appendChild(el('span',p.online?'status-on':'status-off',p.inGame?t('onlineInGameC'):p.online?t('online_in_the_launcher'):p.lastSeen?t('lastSeen',{t:ago(p.lastSeen)}):t('offline')));
  const acts=el('div','jacket-actions');
  if(me&&!own&&!me.friends.some(f=>f.toLowerCase()===p.name.toLowerCase())){const b=btnEl('btn-row','add_friend',async()=>{b.disabled=true;try{await api('friends/add',{username:p.name});await refreshMe();b.textContent=t('friendAdded');}catch(err){b.disabled=false;b.textContent=err.message;}});acts.appendChild(b);}
