@@ -17,6 +17,6 @@ const iface=createDeviceInterface({view,backend,registerMethod:(name,fn)=>{const
 const get=p=>view.getUint32(p,true),call=(slot,...args)=>callbacks.get(get(get(iface.pointer)+slot*4))(i=>[iface.pointer,...args][i]??0);
 assert.equal(call(3).value,0);assert.equal(call(41).value,0);assert.equal(call(43,0,0,3,0xff000000,0x3f800000,0).value,0);assert.equal(call(42).value,0);assert.equal(call(17,0,0,0,0).value,0);
 assert.deepEqual(backend.calls.filter(c=>c.operation).map(c=>c.operation),['clear','present']);
-assert.throws(()=>call(118),/UNIMPLEMENTED_DEVICE9_METHOD: 118/);
+assert.equal(call(118).value,0x8876086a);
 assert.equal(call(2).value,0);assert.equal(backend.ready(),false);assert.equal(call(3).value,0x80004003);
 console.log('PASS fixture device: state translation, recorded clear/draw/present, lifecycle and IDirect3DDevice9 adapter contract');
