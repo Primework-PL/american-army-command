@@ -29,7 +29,7 @@ def honor(points):
     while level<MAX_HONOR and left>=level_cost(level+1):
         left-=level_cost(level+1);level+=1
     need=0 if level>=MAX_HONOR else level_cost(level+1)
-    return {'level':level,'into':left,'need':need,'toGo':max(0,need-left),'percent':0 if not need else round(100*left/need,1)}
+    return {'level':level,'into':left,'need':need,'toGo':max(0,need-left),'percent':100.0 if level>=MAX_HONOR else (0 if not need else round(100*left/need,1))}
 
 def rank(honor_level,honor_percent=0.0):
     """Rank for an honor level; percent = progress to the next rank counted in honor levels (with the current level's progress)."""

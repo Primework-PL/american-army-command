@@ -79,7 +79,8 @@ class Stats:
         if lg and lg.get('honor') is not None:
             s['honor']={**s['honor'],'level':lg['honor'],'percent':lg.get('honorProgress') if lg.get('honorProgress') is not None else s['honor'].get('percent'),
                         'need':lg.get('scoreNeeded') or s['honor'].get('need'),'toGo':lg.get('scoreNeeded') or s['honor'].get('toGo')}
-            s['rank']=aac_stats.rank(lg['honor'],lg.get('honorProgress') or 0)
+            if lg['honor']>=aac_stats.MAX_HONOR:s['honor'].update({'level':aac_stats.MAX_HONOR,'percent':100.0,'need':0,'toGo':0})   # 110 is the top: no next level
+            s['rank']=aac_stats.rank(s['honor']['level'],s['honor'].get('percent') or 0)
             s['imported']={'source':lg.get('source'),'vHonor':lg.get('vHonor'),'trackedSince':lg.get('trackedSince'),'badges':lg.get('badges',[])}
         return s
 
