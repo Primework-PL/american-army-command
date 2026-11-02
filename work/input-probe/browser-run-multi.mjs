@@ -10,7 +10,9 @@ try{fs.writeFileSync(turnFile,String(turn+1));}catch{}
 maps=maps.slice(turn%maps.length).concat(maps.slice(0,turn%maps.length));
 let last='{}';
 for(const map of maps){
- const r=spawnSync('node',[new URL('./browser-run-play.mjs',import.meta.url).pathname,out,map,process.env.AAC_WAIT||'420'],{encoding:'utf8',env:process.env,maxBuffer:64<<20});
+ // 'join' = Node dedicated server + browser player (run-dedicated-join.mjs); anything else is a map for browser-run-play.
+ const r=map==='join'?spawnSync('node',[new URL('./run-dedicated-join.mjs',import.meta.url).pathname,out],{encoding:'utf8',env:process.env,maxBuffer:64<<20})
+  :spawnSync('node',[new URL('./browser-run-play.mjs',import.meta.url).pathname,out,map,process.env.AAC_WAIT||'420'],{encoding:'utf8',env:process.env,maxBuffer:64<<20});
  const line=(r.stdout||'').trim().split('\n').pop()||'{}';last=line;
  try{const res=JSON.parse(line);res.map=map;last=JSON.stringify(res);if(/UNTRANSLATED_GUEST_FUNCTION/.test(res.status||''))break;}catch{}
 }
