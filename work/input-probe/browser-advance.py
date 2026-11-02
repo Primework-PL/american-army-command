@@ -48,7 +48,7 @@ for i in range(iters):
  line=(r.stdout.strip().splitlines() or ['{}'])[-1]
  try:res=json.loads(line)
  except Exception:print('runner output',r.stdout[-800:],r.stderr[-800:],flush=True);break
- print(f'[{i}] {time.time()-t:.0f}s',res['status'][:300],flush=True)
+ res.setdefault('status','');res.setdefault('logs',[]);print(f'[{i}] {time.time()-t:.0f}s',res['status'][:300],flush=True)
  m=re.search(r'UNTRANSLATED_GUEST_FUNCTION at (0x[0-9a-f]+)',res['status'])
  if not m:print('no untranslated boundary; last logs:',json.dumps(res['logs'][-15:]),flush=True);break
  addr=int(m[1],16)
