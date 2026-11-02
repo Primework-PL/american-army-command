@@ -565,6 +565,10 @@ let serverTimer=0;
 const TEXTURE_LEVEL={high:null,medium:'Lower',low:'Low'};
 function setIniKey(text,section,key,value){const re=new RegExp('^'+key+'=.*$','m');if(re.test(text))return text.replace(re,key+'='+value);
  const head=new RegExp('^\\['+section.replace(/\./g,'\\.')+'\\]\\s*$','m');return head.test(text)?text.replace(head,'$&\n'+key+'='+value):text.replace(/\s*$/,'\n\n['+section+']\n'+key+'='+value+'\n');}
+// Like setIniKey, but only inside [section] (keys such as ReduceMouseLag exist in several renderer sections).
+function setSectionKey(text,section,key,value){const head=new RegExp('^\\['+section.replace(/\./g,'\\.')+'\\]\\s*$','m');const m=head.exec(text);
+ if(!m)return text.replace(/\s*$/,'\n\n['+section+']\n'+key+'='+value+'\n');const start=m.index+m[0].length;const next=text.slice(start).search(/^\[/m);const end=next<0?text.length:start+next;
+ const body=text.slice(start,end),re=new RegExp('^'+key+'=.*$','m');return text.slice(0,start)+(re.test(body)?body.replace(re,key+'='+value):'\n'+key+'='+value+body)+text.slice(end);}
 // The launcher signs the player in on our account service; the original game then continues through its own LAN PLAY
 // path (americasarmy.com login servers no longer exist). [AGP.HumanController] gets the player's name so the original
 // pre-login page shows it and the profile file becomes save\<name>.dat; no password and no auto-login are stored.
@@ -583,8 +587,8 @@ async function iniOverrides(s){const out={},D=DEFAULTS;
  // ArmyOps.ini: resolution, textures, volumes.
  const res=s.resolution||D.resolution,level=TEXTURE_LEVEL[s.textureQuality||'high'];
  const vol=s.masterVolume!=D.masterVolume||s.effectsVolume!=D.effectsVolume||s.musicVolume!=D.musicVolume;
- const armyChanged=(res!=='ini'&&res!==D.resolution)||level||vol||s.speakerLayout==='hrtf';
- if(!s.ini?.['ArmyOps.ini']&&!armyChanged)return out;
+ // Always written: the renderer's ReduceMouseLag (on in the original) locks the backbuffer every frame to stop the GPU
+ // from running ahead; in a browser that is a full WebGL readPixels stall per frame and does not reduce lag.
  let text=s.ini?.['ArmyOps.ini']||await fetchText('/Default.ini');if(text==null)return out;
  if(res!=='ini'&&res!==D.resolution){const [w,h]=res.split('x');
   for(const key of ['WindowedViewportX','FullscreenViewportX','MenuViewportX'])text=text.replace(new RegExp('^'+key+'=.*$','m'),key+'='+w);
@@ -592,6 +596,7 @@ async function iniOverrides(s){const out={},D=DEFAULTS;
  if(level)text=text.replace(/^(TextureDetail(?!Lightmap)\w*)=.*$/mg,'$1='+level);
  if(vol){text=setIniKey(text,'ALAudio.ALAudioSubsystem','SoundVolume',(s.masterVolume*s.effectsVolume).toFixed(6));text=setIniKey(text,'ALAudio.ALAudioSubsystem','MusicVolume',(s.masterVolume*s.musicVolume).toFixed(6));}
  if(s.speakerLayout==='hrtf')text=setIniKey(text,'ALAudio.ALAudioSubsystem','Use3DSound','True');
+ text=setSectionKey(text,'D3D9Drv.D3D9RenderDevice','ReduceMouseLag','False');
  out['ArmyOps.ini']=text;return out;}
 
 // Play flow

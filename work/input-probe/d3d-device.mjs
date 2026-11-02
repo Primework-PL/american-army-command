@@ -5,7 +5,7 @@ import {createResourceFactory,TEXTURE_FORMATS} from './d3d-resources.mjs';
 import {createGeometryRenderer} from './d3d-geometry.mjs';
 export function createDeviceBackend(canvas){
  const gl=canvas.getContext('webgl2',{alpha:false,antialias:false,depth:true,preserveDrawingBuffer:true});if(!gl)throw new Error('WebGL2 unavailable');
- const states=createRenderStateTranslator(gl);let disposed=false;
+ const states=createRenderStateTranslator(gl);let disposed=false;let glChecks=0;const checkGl=()=>glChecks++<600||(glChecks&255)===0;
  const color=gl.createTexture(),depth=gl.createRenderbuffer(),framebuffer=gl.createFramebuffer();
  gl.bindTexture(gl.TEXTURE_2D,color);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,canvas.width,canvas.height,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
  gl.bindRenderbuffer(gl.RENDERBUFFER,depth);gl.renderbufferStorage(gl.RENDERBUFFER,gl.DEPTH_COMPONENT16,canvas.width,canvas.height);
@@ -31,8 +31,9 @@ export function createDeviceBackend(canvas){
   draw(vertices){if(!ready())throw new Error('Device lost');const data=new Float32Array(vertices.length*7);vertices.forEach((v,i)=>data.set([(v.x+.5)/canvas.width*2-1,1-(v.y+.5)/canvas.height*2,v.z*2-1,((v.color>>>16)&255)/255,((v.color>>>8)&255)/255,(v.color&255)/255,(v.color>>>24)/255],i*7));
    const p=getPipeline();gl.bindFramebuffer(gl.FRAMEBUFFER,framebuffer);gl.viewport(0,0,canvas.width,canvas.height);gl.useProgram(p.program);gl.bindVertexArray(p.vao);gl.bindBuffer(gl.ARRAY_BUFFER,p.buffer);gl.bufferData(gl.ARRAY_BUFFER,data,gl.STREAM_DRAW);gl.disable(gl.CULL_FACE);gl.drawArrays(gl.TRIANGLES,0,vertices.length);if(gl.getError())throw new Error('DrawPrimitiveUP failed');
   },
-  clear(flags,color,z){if(!ready())throw new Error('Device lost');gl.bindFramebuffer(gl.FRAMEBUFFER,framebuffer);gl.disable(gl.SCISSOR_TEST);gl.colorMask(true,true,true,true);gl.clearColor(((color>>>16)&255)/255,((color>>>8)&255)/255,(color&255)/255,(color>>>24)/255);gl.clearDepth(z);const mask=states.snapshot()[14];if(flags&2)gl.depthMask(true);gl.clear((flags&1?gl.COLOR_BUFFER_BIT:0)|(flags&2?gl.DEPTH_BUFFER_BIT:0));if(flags&2)gl.depthMask(!!mask);if(gl.getError())throw new Error('GL clear failed');},
-  present(){if(!ready())throw new Error('Device lost');gl.bindFramebuffer(gl.READ_FRAMEBUFFER,framebuffer);gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,null);gl.blitFramebuffer(0,0,canvas.width,canvas.height,0,0,canvas.width,canvas.height,gl.COLOR_BUFFER_BIT,gl.NEAREST);gl.flush();if(gl.getError())throw new Error('GL present failed');},
+  // gl.getError() waits for the GPU; clear/present check it during the first frames, then every 256th call.
+  clear(flags,color,z){if(!ready())throw new Error('Device lost');gl.bindFramebuffer(gl.FRAMEBUFFER,framebuffer);gl.disable(gl.SCISSOR_TEST);gl.colorMask(true,true,true,true);gl.clearColor(((color>>>16)&255)/255,((color>>>8)&255)/255,(color&255)/255,(color>>>24)/255);gl.clearDepth(z);const mask=states.snapshot()[14];if(flags&2)gl.depthMask(true);gl.clear((flags&1?gl.COLOR_BUFFER_BIT:0)|(flags&2?gl.DEPTH_BUFFER_BIT:0));if(flags&2)gl.depthMask(!!mask);if(checkGl()&&gl.getError())throw new Error('GL clear failed');},
+  present(){if(!ready())throw new Error('Device lost');gl.bindFramebuffer(gl.READ_FRAMEBUFFER,framebuffer);gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,null);gl.blitFramebuffer(0,0,canvas.width,canvas.height,0,0,canvas.width,canvas.height,gl.COLOR_BUFFER_BIT,gl.NEAREST);gl.flush();if(checkGl()&&gl.getError())throw new Error('GL present failed');},
   readback({x,y,width,height}){if(!ready())throw new Error('Device lost');gl.bindFramebuffer(gl.FRAMEBUFFER,framebuffer);const data=new Uint8Array(width*height*4);gl.readPixels(x,canvas.height-y-height,width,height,gl.RGBA,gl.UNSIGNED_BYTE,data);if(gl.getError())throw new Error('Backbuffer readback failed');
    const flipped=new Uint8Array(width*height*4);for(let row=0;row<height;row++)flipped.set(data.subarray((height-1-row)*width*4,(height-row)*width*4),row*width*4);return {data:flipped,source:'WebGL2 framebuffer readPixels'};},
   // Write-back of a locked backbuffer region (top-down RGBA rows), used when original code writes pixels directly, e.g. Bink movie frames.
@@ -56,6 +57,9 @@ export function createDeviceInterface({view,registerMethod,backend,base=0x2b0000
  const state={renderTarget:backBuffer.pointer,depthStencil:depthSurface?depthSurface.pointer:0,viewport:{x:0,y:0,width:parameters.width,height:parameters.height,minZ:0,maxZ:1},scissor:[0,0,parameters.width,parameters.height],transforms:new Map(),textures:new Map(),stageStates:new Map(),samplerStates:new Map(),streams:new Map(),indices:0,vertexShader:0,pixelShader:0,vertexDeclaration:0,constants:{vertexF:new Map(),vertexI:new Map(),vertexB:new Map(),pixelF:new Map(),pixelI:new Map(),pixelB:new Map()},gammaRamp:null,material:null,lights:new Map(),lightsEnabled:new Map(),clipPlanes:new Map(),cursor:{x:0,y:0,hotspot:null,surface:0},dialogBoxMode:false,renderStates:new Map()};
  const identity=[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1];
  let recordingBlock=false,blockVtable=0,npatchSegments=0;const blocks=new Map();
+ // Translated + stored render states merged once per change, not once per draw.
+ let stagesCache=null,lightsCache=null;
+ let mergedStates=null,mergedFrom=null;const renderStatesNow=()=>{const t=backend.states.snapshot();if(!mergedStates||mergedFrom!==t){mergedStates={...t,...Object.fromEntries(state.renderStates)};mergedFrom=t;}return mergedStates;};
  const snapshotStates=()=>({...backend.states.snapshot(),...Object.fromEntries(state.renderStates)});
  function stateBlock(){
   if(!blockVtable){blockVtable=allocate(24);const m=(i,name,fn)=>put(blockVtable+i*4,registerMethod('StateBlock9.'+name,fn));
@@ -64,7 +68,7 @@ export function createDeviceInterface({view,registerMethod,backend,base=0x2b0000
    m(2,'Release',a=>{const b=blocks.get(a(0));if(!b)return {value:0,bytes:4};b.refs--;if(!b.refs)blocks.delete(a(0));return {value:b.refs,bytes:4};});
    m(3,'GetDevice',a=>{if(valid(a(1))){put(a(1),ptr);refs++;}return {value:0,bytes:8};});
    m(4,'Capture',a=>{const b=blocks.get(a(0));if(b)b.states=snapshotStates();return {value:b?0:INVALID,bytes:4};});
-   m(5,'Apply',a=>{const b=blocks.get(a(0));if(!b)return {value:INVALID,bytes:4};for(const [k,v] of Object.entries(b.states)){try{backend.states.set(Number(k),v);}catch{state.renderStates.set(Number(k),v);}}return {value:0,bytes:4};});}
+   m(5,'Apply',a=>{const b=blocks.get(a(0));if(!b)return {value:INVALID,bytes:4};for(const [k,v] of Object.entries(b.states)){const n=Number(k);if(backend.states.supports?.(n)===false){state.renderStates.set(n,v);continue;}try{backend.states.set(n,v);}catch{state.renderStates.set(n,v);}}mergedStates=null;return {value:0,bytes:4};});}
   const pointer=allocate(8);put(pointer,blockVtable);blocks.set(pointer,{refs:1,states:snapshotStates()});return {pointer};}
  for(let slot=0;slot<119;slot++)put(base+slot*4,registerMethod('Device9.'+slot,a=>{
   if(sizes[slot]===undefined)throw new Error('UNIMPLEMENTED_DEVICE9_METHOD: '+slot);
@@ -89,9 +93,9 @@ export function createDeviceInterface({view,registerMethod,backend,base=0x2b0000
   if(slot===20){state.dialogBoxMode=!!a(1);return done(0);}
   if(slot===49){if(!valid(a(1),68))return done(POINTER);state.material=Array.from({length:17},(_,i)=>view.getFloat32(a(1)+i*4,true));return done(0);}
   if(slot===50){if(!valid(a(1),68))return done(POINTER);(state.material||[1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0]).forEach((v,i)=>view.setFloat32(a(1)+i*4,v,true));return done(0);}
-  if(slot===51){if(!valid(a(2),104))return done(POINTER);const type=get(a(2));if(a(1)>7||type<1||type>3)return done(INVALID);state.lights.set(a(1),Array.from({length:26},(_,i)=>i===0?type:view.getFloat32(a(2)+i*4,true)));return done(0);}
+  if(slot===51){if(!valid(a(2),104))return done(POINTER);const type=get(a(2));if(a(1)>7||type<1||type>3)return done(INVALID);lightsCache=null;state.lights.set(a(1),Array.from({length:26},(_,i)=>i===0?type:view.getFloat32(a(2)+i*4,true)));return done(0);}
   if(slot===52){if(!valid(a(2),104))return done(POINTER);const light=state.lights.get(a(1));if(!light)return done(INVALID);light.forEach((v,i)=>i===0?put(a(2),v):view.setFloat32(a(2)+i*4,v,true));return done(0);}
-  if(slot===53){if(a(1)>7)return done(INVALID);state.lightsEnabled.set(a(1),!!a(2));own.scope='fixed-function light state recorded; not applied to WebGL2';return done(0);}
+  if(slot===53){if(a(1)>7)return done(INVALID);lightsCache=null;state.lightsEnabled.set(a(1),!!a(2));own.scope='fixed-function light state recorded; not applied to WebGL2';return done(0);}
   if(slot===54){if(!valid(a(2)))return done(POINTER);if(a(1)>7)return done(INVALID);put(a(2),state.lightsEnabled.get(a(1))?1:0);return done(0);}
   if(slot===55){if(!valid(a(2),16))return done(POINTER);if(a(1)>5)return done(INVALID);state.clipPlanes.set(a(1),Array.from({length:4},(_,i)=>view.getFloat32(a(2)+i*4,true)));return done(0);}
   if(slot===56){if(!valid(a(2),16))return done(POINTER);if(a(1)>5)return done(INVALID);(state.clipPlanes.get(a(1))||[0,0,0,0]).forEach((v,i)=>view.setFloat32(a(2)+i*4,v,true));return done(0);}
@@ -143,7 +147,7 @@ export function createDeviceInterface({view,registerMethod,backend,base=0x2b0000
   if(slot===45){if(!valid(a(2),64))return done(POINTER);(state.transforms.get(a(1))||identity).forEach((v,i)=>view.setFloat32(a(2)+i*4,v,true));return done(0);}
   if(slot===47){if(!valid(a(1),24))return done(POINTER);const v={x:get(a(1)),y:get(a(1)+4),width:get(a(1)+8),height:get(a(1)+12),minZ:view.getFloat32(a(1)+16,true),maxZ:view.getFloat32(a(1)+20,true)};const target=resources.get(state.renderTarget);if(!target||v.width===0||v.height===0||v.x+v.width>target.width||v.y+v.height>target.height||!(v.minZ>=0&&v.maxZ<=1&&v.minZ<=v.maxZ))return done(INVALID);state.viewport=v;backend.viewport?.(v);return done(0);}
   if(slot===48){if(!valid(a(1),24))return done(POINTER);const v=state.viewport;[v.x,v.y,v.width,v.height].forEach((x,i)=>put(a(1)+i*4,x));view.setFloat32(a(1)+16,v.minZ,true);view.setFloat32(a(1)+20,v.maxZ,true);return done(0);}
-  if(slot===57){if(a(1)===0||a(1)>209)return done(INVALID);try{backend.states.set(a(1),a(2));}catch(err){if(!err.message.startsWith('Unsupported'))throw err;if(err.message.includes('render state '+a(1))){state.renderStates.set(a(1),a(2));own.recorded={state:a(1),value:a(2),scope:'render state stored for GetRenderState; no WebGL2 translation yet'};return done(0);}own.rejected={state:a(1),value:a(2),reason:err.message};return done(INVALID);}return done(0);}
+  if(slot===57){if(a(1)===0||a(1)>209)return done(INVALID);if(backend.states.supports&&!backend.states.supports(a(1))){if(state.renderStates.get(a(1))!==a(2)){state.renderStates.set(a(1),a(2));mergedStates=null;}own.recorded={state:a(1),value:a(2),scope:'render state stored for GetRenderState; no WebGL2 translation yet'};return done(0);}try{backend.states.set(a(1),a(2));}catch(err){if(!err.message.startsWith('Unsupported'))throw err;if(err.message.includes('render state '+a(1))){state.renderStates.set(a(1),a(2));mergedStates=null;own.recorded={state:a(1),value:a(2),scope:'render state stored for GetRenderState; no WebGL2 translation yet'};return done(0);}own.rejected={state:a(1),value:a(2),reason:err.message};return done(INVALID);}return done(0);}
   if(slot===58){if(!valid(a(2)))return done(INVALID);const translated=backend.states.snapshot()[a(1)];const value=translated!==undefined?translated:state.renderStates.get(a(1));if(value===undefined)return done(INVALID);put(a(2),value);return done(0);}
   if(slot===23){const output=a(7);if(!valid(output))return done(POINTER);put(output,0);const [width,height,levels,usage,format,pool]=[a(1),a(2),a(3),a(4),a(5),a(6)];
    if(!width||!height||width>4096||height>4096||levels>16||pool>3||a(8)!==0)return done(INVALID);
@@ -164,13 +168,13 @@ export function createDeviceInterface({view,registerMethod,backend,base=0x2b0000
     const payload={...draw,elements:declaration?declaration.elements:null,vertexBuffer:buffer,vertexOffset:stream.offset,streams:Array.from({length:16},(_,s)=>{const st=state.streams.get(s);const o=st&&st.buffer?resources.get(st.buffer):null;return o&&o.kind==='vertexBuffer'?{buffer:o,offset:st.offset,stride:st.stride}:null;}),indexBuffer:slot===82?resources.get(state.indices):null,heap:view.buffer,
      transforms:{world:state.transforms.get(256),view:state.transforms.get(2),projection:state.transforms.get(3),texture0:state.transforms.get(16),texture1:state.transforms.get(17),texture2:state.transforms.get(18),texture3:state.transforms.get(19)},
      textures:[0,1,2,3].map(s=>{const t=state.textures.get(s);return t?{resource:resources.get(t),sampler:{addressU:sampler(s,1,1),addressV:sampler(s,2,1),magFilter:sampler(s,5,1),minFilter:sampler(s,6,1),mipFilter:sampler(s,7,0)}}:null;}),
-     stages:[0,1,2,3].map(s=>{const o={};for(const [k,v] of state.stageStates)if(k.startsWith(s+':'))o[k.slice(k.indexOf(':')+1)]=v;return o;}),
-     renderStates:{...backend.states.snapshot(),...Object.fromEntries(state.renderStates)},viewport:state.viewport,scissor:state.scissor,material:state.material,lights:Array.from({length:8},(_,i)=>state.lights.has(i)?{enabled:!!state.lightsEnabled.get(i),data:state.lights.get(i)}:null)};
+     stages:stagesCache||(stagesCache=[0,1,2,3].map(s=>{const o={};for(const [k,v] of state.stageStates)if(k.startsWith(s+':'))o[k.slice(k.indexOf(':')+1)]=v;return o;})),
+     renderStates:renderStatesNow(),viewport:state.viewport,scissor:state.scissor,material:state.material,lights:lightsCache||(lightsCache=Array.from({length:8},(_,i)=>state.lights.has(i)?{enabled:!!state.lightsEnabled.get(i),data:state.lights.get(i)}:null))};
     const record=backend.drawBuffers(payload,draw);if(record)draw.result=record;
    }else draw.scope='geometry draw recorded on the adapter; backend has no stream/texture rasterisation yet';
    own.draw=draw;return done(0);}
   if(slot===66||slot===68){const map=slot===66?state.stageStates:state.samplerStates;if(!valid(a(3)))return done(POINTER);const key=a(1)+':'+a(2);if(!map.has(key))return done(INVALID);put(a(3),map.get(key));return done(0);}
-  if(slot===67||slot===69){const map=slot===67?state.stageStates:state.samplerStates;if(a(1)>15||a(2)===0||a(2)>(slot===67?32:13))return done(INVALID);map.set(a(1)+':'+a(2),a(3));own.recorded={stage:a(1),type:a(2),value:a(3),scope:'recorded for later translation; not applied to WebGL2'};return done(0);}
+  if(slot===67||slot===69){const map=slot===67?state.stageStates:state.samplerStates;if(a(1)>15||a(2)===0||a(2)>(slot===67?32:13))return done(INVALID);const key=a(1)+':'+a(2);if(map.get(key)!==a(3)){map.set(key,a(3));if(slot===67)stagesCache=null;}own.recorded={stage:a(1),type:a(2),value:a(3),scope:'recorded for later translation; not applied to WebGL2'};return done(0);}
   if(slot===75){if(!valid(a(1),16))return done(POINTER);const r=Array.from({length:4},(_,i)=>view.getInt32(a(1)+i*4,true));if(r[2]<r[0]||r[3]<r[1])return done(INVALID);state.scissor=r;return done(0);}
   if(slot===76){if(!valid(a(1),16))return done(POINTER);state.scissor.forEach((v,i)=>view.setInt32(a(1)+i*4,v,true));return done(0);}
   if(slot===77){if(!(creation.behaviorFlags&0x80)&&!!a(1)!==softwareVertexProcessing)return done(INVALID);softwareVertexProcessing=!!a(1);return done(0);}
