@@ -45,7 +45,7 @@ export async function testEngine(read, clock={unixMs:()=>Date.now(),monotonicMs:
  const defaultIni=new Uint8Array(await read('Default.ini'));const fileManifest=await json('files.json');
  // Extra game files next to the build (community maps in raw-files/Maps, listed in files-extra.json; not in git).
  try{const extra=await json('files-extra.json');Object.assign(fileManifest,extra);for(const k of Object.keys(extra))if(!rawFileSet.has(k)){rawFileSet.add(k);if(!options.readSync)rawFiles.push(k);}}catch{}
- const fileHandles=new Map(),fileEvents=[];const overlay=new Map();for(const [name,text] of Object.entries(options.iniOverrides||{})){if(!['ArmyOps.ini','User.ini'].includes(name)||typeof text!=='string')throw new Error('Unsupported ini override '+name);const bytes=new TextEncoder().encode(text.replace(/\r?\n/g,'\r\n'));overlay.set('System/'+name,bytes);fileManifest['System/'+name]=bytes.length;}let nextHandle=0x5000,writeIntent=null;
+ const fileHandles=new Map(),fileEvents=[];const overlay=new Map();for(const [name,text] of Object.entries(options.iniOverrides||{})){if(!['ArmyOps.ini','User.ini'].includes(name)||typeof text!=='string')throw new Error('Unsupported ini override '+name);const bytes=new TextEncoder().encode(text.replace(/\r?\n/g,'\r\n'));overlay.set('System/'+name,bytes);fileManifest['System/'+name]=bytes.length;}let nextHandle=0x5000,writeIntent=null;const userArmyOps=typeof options.iniOverrides?.['ArmyOps.ini']==='string';
  const launch={...await json('launch/metadata.json'),image:await read('launch/core.bin')};
  const bridge=new Uint8Array(await read('Bridge.aao'));let filePosition=0,fileOpen=true,readCalls=0,seekCalls=0;
  const modules=[{...core,name:'Core',image:await read('core.bin')},{...engine,name:'Engine',image:await read('engine.bin')}];
@@ -718,15 +718,15 @@ export async function testEngine(read, clock={unixMs:()=>Date.now(),monotonicMs:
   pathChecks.push({input:path,success:!!result,directory:returned});
  }
  const baseDirectory=wide(ccall(0x106d360));if(baseDirectory!==gameRoot+sep+'System'+sep)throw new Error('Base directory mismatch');
- if(fileEvents.filter(x=>x.operation==='read'&&x.file==='System/Default.ini').reduce((n,x)=>n+x.bytes,0)!==defaultIni.length||configurationOpenHandlesAfterInit!==0||writeIntent?.path!=='ArmyOps.ini')throw new Error('Configuration boundary regression: '+JSON.stringify({writeIntent,handles:fileHandles.size}));
- const savedIni=overlay.get('System/ArmyOps.ini');if(!savedIni||savedIni.length!==defaultIni.length||savedIni.some((b,i)=>b!==defaultIni[i]))throw new Error('Saved config differs from Default.ini');
+ if((!userArmyOps&&fileEvents.filter(x=>x.operation==='read'&&x.file==='System/Default.ini').reduce((n,x)=>n+x.bytes,0)!==defaultIni.length)||configurationOpenHandlesAfterInit!==0||(!userArmyOps&&writeIntent?.path!=='ArmyOps.ini'))throw new Error('Configuration boundary regression: '+JSON.stringify({writeIntent,handles:fileHandles.size}));
+ const savedIni=overlay.get('System/ArmyOps.ini');if(!userArmyOps&&(!savedIni||savedIni.length!==defaultIni.length||savedIni.some((b,i)=>b!==defaultIni[i])))throw new Error('Saved config differs from Default.ini');
  const config=get(0x10d8a94);if(!config||get(config)!==0x10913ca8)throw new Error('Original config object missing');
  const configChecks=[];const queryBase=0x2400000,queryArgs=queryBase+0x4000,queryOutput=queryBase+0x5000;
  for(const [section,key,filename,expected] of [['URL','Map',null,'Entry.aao'],['URL','Protocol',null,'armyops'],['URL','Port',null,'1716'],['Engine.Engine','RenderDevice',null,'D3D9Drv.D3D9RenderDevice'],['BuildVersion','Label','Build.ini','AmericasArmy[BuildDate:2009-04-22_BuildVersion:2.8.5]'],['URL','CodexMissingKey',null,null]]){
   writeWide(queryBase,section);writeWide(queryBase+0x400,key);if(filename)writeWide(queryBase+0x800,filename);writeWide(queryOutput,'unchanged');
   [queryBase,queryBase+0x400,queryOutput,256,filename?queryBase+0x800:0].forEach((v,i)=>put(queryArgs+i*4,v));
   const found=e.method_args(0x1090b8c0,config,5,queryArgs)>>>0,value=found?wide(queryOutput):null;
-  if(value!==expected||!!found!==(expected!==null))throw new Error('Config lookup mismatch '+key+': '+value);
+  if(!userArmyOps&&(value!==expected||!!found!==(expected!==null)))throw new Error('Config lookup mismatch '+key+': '+value);
   configChecks.push({section,key,filename:filename||'ArmyOps.ini',found:!!found,value});
  }
  const objectName=ptr=>{const id=get(ptr+0x24);if(id>=get(0x1218e00))throw new Error('Invalid object name');return wide(get(get(0x1218dfc)+id*4)+12);};
@@ -830,6 +830,14 @@ export async function testEngine(read, clock={unixMs:()=>Date.now(),monotonicMs:
       const out=[];for(let i=0;i<n;i++){const mip=mips+i*0x28,lazy=mip+0x10,vt=get(lazy);if(!get(lazy+0xc)){e.method(get(vt),lazy,0,0,0,0,0);}
        out.push({usize:get(mip+4),vsize:get(mip+8),data:get(lazy+0xc)>>>0,bytes:get(lazy+0x10)});}
       return {ok:true,format:get(object+0x54)&0xff,mips:out};}catch(err){return {ok:false,error:err.message.slice(0,200)};}},
+    // Find text in guest memory (ASCII and UTF-16) and name the UnrealScript function/state whose bytecode holds it:
+    // a Function/State object with a TArray (data, num, max) covering the address.
+    findScript(text,limit=8){const u8=new Uint8Array(view.buffer);const pats=[new TextEncoder().encode(text),new Uint8Array([...text].flatMap(c=>[c.charCodeAt(0)&255,c.charCodeAt(0)>>8]))];
+     const hits=[];for(const pat of pats){let i=0;while(hits.length<limit&&(i=u8.indexOf(pat[0],i))!==-1&&i<u8.length-pat.length){let ok=true;for(let k=1;k<pat.length;k++)if(u8[i+k]!==pat[k]){ok=false;break;}if(ok)hits.push(i);i++;}}
+     const objects=get(0x121ce98),count=get(0x121ce9c);const safe=o=>{try{return objectName(o);}catch{return '?';}};const full=o=>{const parts=[];for(let k=0;o&&k<6;k++){parts.unshift(safe(o));o=get(o+0x1c);}return parts.join('.');};
+     const owners=hits.map(a=>{for(let i=0;i<count;i++){const o=get(objects+i*4);if(!o)continue;const cls=safe(get(o+0x28));if(cls!=='Function'&&cls!=='State')continue;
+       for(let off=0x30;off<0xa0;off+=4){const d=get(o+off)>>>0,n=get(o+off+4),m=get(o+off+8);if(n>0&&n<=m&&m<1<<22&&a>=d&&a<d+n)return {address:'0x'+a.toString(16),owner:full(o),kind:cls,offsetInScript:a-d};}}return {address:'0x'+a.toString(16),owner:null};});
+     return {ok:true,hits:owners};},
     readMemory(address,length){if(!(address>0&&length>0&&length<=16<<20&&address+length<=view.byteLength))return null;return Array.from(new Uint8Array(view.buffer,address,length));},
     // DirectInput devices (keyboard/mouse): focus, acquisition and queued events, for input diagnostics.
     input:()=>({focused:inputSource.focused,generation:inputSource.generation,surfaces:[...inputSource.surfaces],viewport:viewport(),
