@@ -55,6 +55,24 @@ const serverName=arg('name',`AAC ${map.replace(/_/g,' ')}`).slice(0,60);
 const ports=await datagrams.publish({name:serverName,map,game,maxPlayers:Number((/MaxPlayers=(\d+)/i.exec(extra)||[])[1])||24,password:/\?GamePassword=/i.test(extra),ports:[1716,1717,8777]});
 log(`listed as "${serverName}" · browser players join with launcher.html?map=${address} · native PC clients: ${ports?Object.entries(ports).map(([k,v])=>k+'->'+v).join(', '):'no public UDP ports'}`);
 
+// Stats tracker: every 15 s the original engine's per-player counters (PlayerReplicationInfo._cum*, the same numbers
+// the game shows on its scoreboard and used for Honor) are read with console queries and posted to the launcher backend
+// (tracker.py adds the differences to the players' jackets; it applies the minimum-players rule). Needs AAC_TRACKER_KEY.
+const trackerKey=process.env.AAC_TRACKER_KEY||'',trackerUrl=process.env.AAC_TRACKER_URL||'http://127.0.0.1:8767/api/tracker';
+const CUM={_cumTotal:'total',_cumKills:'kills',_cumDeaths:'deaths',_cumObjectives:'objectives',_cumLeadership:'leadership',_cumWins:'wins',_cumROE:'roe',_cumRounds:'rounds'};
+const readProp=(cls,prop)=>{const r=session.exec('GETALL '+cls+' '+prop);const out=new Map();if(!r.ok)return out;
+ for(const line of r.lines){const m=/^\d+\) (\w+) (\S+)\.(\w+) = (.*)$/.exec(line);if(m&&m[1]!=='Class'&&m[3]===prop)out.set(m[2],m[4]);}return out;};
+const trackerRead=()=>{const names=readProp('PlayerReplicationInfo','PlayerName');if(!names.size)return null;
+ const spec=readProp('PlayerReplicationInfo','bIsSpectator'),bot=readProp('PlayerReplicationInfo','bBot');const cum={};for(const k of Object.keys(CUM))cum[k]=readProp('PlayerReplicationInfo',k);
+ const title=[...readProp('LevelInfo','Title').entries()].filter(([o])=>!/^Entry\./i.test(o)).map(([,v])=>v)[0]||map.replace(/_/g,' ');
+ const players=[...names.entries()].filter(([o])=>!/^Entry\./i.test(o)).map(([o,name])=>({name:name.trim(),spectator:spec.get(o)==='True',bot:bot.get(o)==='True',
+  cum:Object.fromEntries(Object.entries(CUM).map(([k,key])=>[key,Number(cum[k].get(o))||0]))}));
+ return {server:serverName,map:title,players};};
+if(trackerKey)setInterval(async()=>{try{const report=trackerRead();if(!report||!report.players.length)return;
+  const res=await fetch(trackerUrl,{method:'POST',headers:{'Content-Type':'application/json','X-Tracker-Key':trackerKey},body:JSON.stringify(report)});
+  if(!res.ok)log('tracker: HTTP '+res.status);}catch(e){log('tracker: '+e.message);}},15000).unref?.();
+else log('tracker off (no AAC_TRACKER_KEY)');
+
 const frameMs=1000/tickRate;let last=performance.now(),ticks=0,second=last,stopped=false;
 const frame=()=>{if(stopped)return;const now=performance.now();const r=session.tick(Math.min(0.1,(now-last)/1000));last=now;ticks++;
  if(!r.ok){console.error('Server stopped: '+r.error);process.exit(1);}

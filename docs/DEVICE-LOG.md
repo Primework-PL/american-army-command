@@ -3,6 +3,21 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-02 [MAC] VDS live (behind password), website, preload, stats tracker
+
+- VDS: game root uploaded (4.4 GB, 2617 files); aac-launcher + aac-game@pl1/pl2 running (30 ticks/s each).
+  nginx now serves all static files itself (code checkout, then game root, same order as serve-isolated.py; COOP/COEP/
+  CORP headers; .py blocked; gzip: startup.wasm 46 MB -> 7.9 MB); only /api, /net, /__test-result go to Python.
+  Local test entrance 127.0.0.1:8081 (no password) for SSH-tunnel tests. /api/servers public with CORS for the website.
+- Remote load was slow (~1750 sequential range requests): per-map preload list preload/Urban_Assault.json, first
+  ~192 MB fetched in parallel -> engine running at 74 s instead of 149 s through a tunnel. Next: skip the ~25 s
+  "awaiting account authorization" wait (fake auth answer), browser-side persistent cache.
+- Website site/ (aao285.gg block on the VDS); the domain apex still points to dhosting (owner decides).
+- Stats tracker: aa-server.mjs reads PlayerReplicationInfo._cum* every 15 s and posts to /api/tracker (key in
+  /etc/aac/tracker.env on the VDS, blocked publicly); tracker.py adds deltas when >= 3 active players (env
+  AAC_STATS_MIN_PLAYERS), playtime always. Nothing counts yet because joined players stay spectators (known bug).
+- Open: HTTPS when .gg publishes the delegation; per-server native UDP ports (pl1 and pl2 both claim 1716).
+
 ## 2026-11-02 [MAC] Server setup started; staff/admin design
 
 - VDS 83.168.68.126 (hostname aac-pl-1): updated, unattended-upgrades, fail2ban, ufw (22, 80, 443, UDP 1716-1730,

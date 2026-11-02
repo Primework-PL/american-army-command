@@ -9,6 +9,8 @@ from udp_relay import Relay
 from chat import Chat,ChatError
 from reports import Reports,ReportError
 from stats_api import Stats
+from tracker import Tracker,TrackerError
+import hmac
 import html,urllib.parse
 ROOT=Path(__file__).resolve().parent
 ACCOUNTS=Accounts(ROOT.parents[1]/'outputs'/'aa-accounts.json')
@@ -18,6 +20,10 @@ RELAY=Relay()
 CHAT=Chat(str(ROOT.parents[1]/'outputs'/'aa-chat.json'))
 REPORTS=Reports(str(ROOT.parents[1]/'outputs'/'aa-reports.json'))
 STATS=Stats(ROOT.parents[1]/'outputs'/'aa-stats.json',ACCOUNTS)
+TRACKER=Tracker(STATS)
+# Game servers post their players' counters with this key (environment only, never in git); without it the tracker
+# endpoint is closed.
+TRACKER_KEY=os.environ.get('AAC_TRACKER_KEY','')
 OAUTH=OAuth(str(ROOT.parents[1]/'outputs'/'oauth.json'))
 # Cookies: the session stays SameSite=Strict; the OAuth state and the pending sign-up must survive the redirect back
 # from Google/Discord (a cross-site top-level GET), so they are SameSite=Lax, HttpOnly and short-lived.
@@ -85,6 +91,11 @@ class Handler(SimpleHTTPRequestHandler):
            'listen':False,'mode':'Standard','country':'pl','official':True,'test':False,'password':x['password'],'players':x['players'],'maxPlayers':x['maxPlayers'],
            'status':'online','publicPorts':x['public']} for x in RELAY.server_list()]
     return self._json(200,{'servers':live+ACCOUNTS.servers(),'online':ACCOUNTS.online()})
+   if method=='POST' and path=='/api/tracker':
+    key=self.headers.get('X-Tracker-Key','')
+    if not TRACKER_KEY or not hmac.compare_digest(key,TRACKER_KEY):return self._json(403,{'error':'forbidden'})
+    try:return self._json(200,TRACKER.ingest(self._body()))
+    except TrackerError as e:return self._json(e.status,{'error':str(e)})
    if method=='GET' and path.startswith('/api/stats/'):return self._json(*STATS.handle(path,urllib.parse.urlsplit(self.path).query,t))
    if method=='GET' and path.startswith('/api/profile/'):return self._json(200,ACCOUNTS.profile(path.rsplit('/',1)[1]))
    if method!='POST':raise AccountError(404,'Nieznany adres API')

@@ -1,0 +1,87 @@
+"""Tracker: turns what the game server reports into personnel-jacket stats (design/stats-model.html).
+
+Our dedicated server (aa-server.mjs) reads the original engine's own counters for every player every 15 s
+(PlayerReplicationInfo._cumTotal, _cumKills, _cumDeaths, _cumObjectives, _cumLeadership, _cumWins, _cumROE,
+_cumRounds) and posts them here. Nothing is recalculated: the tracker only adds the difference between two reads to
+the player's totals, per day and per map, like Battletracker did from its server queries.
+
+Rules (stats model, section 6):
+- A read counts for score, kills, deaths, objectives, leader, ROE and rounds only when at least MIN_PLAYERS people
+  are playing (not spectators, not bots). Below that only playtime is added.
+- Counters going down mean a new connection or a map change: that read becomes the new baseline, nothing is lost
+  because everything up to the previous read is already stored.
+- Players are matched to launcher accounts by name (the launcher starts the game with the account name); names
+  that are not accounts are ignored.
+- A finished round (the engine's round counter going up while counting) is added to the player's match list.
+"""
+import json,os,threading,time,datetime
+from pathlib import Path
+
+MIN_PLAYERS=int(os.environ.get('AAC_STATS_MIN_PLAYERS','3'))
+MAX_GAP=60          # seconds of playtime credited per read at most (a stalled server must not add hours)
+MATCHES_KEPT=50
+CUM_KEYS={'total':'score','kills':'kills','deaths':'deaths','objectives':'objectives','leadership':'leader','wins':'wins','roe':'roe','rounds':'rounds'}
+
+def _day(ts):return datetime.datetime.fromtimestamp(ts,datetime.timezone.utc).strftime('%Y-%m-%d')
+
+class TrackerError(Exception):
+    def __init__(self,status,message):super().__init__(message);self.status=status
+
+class Tracker:
+    def __init__(self,stats,min_players=MIN_PLAYERS):
+        self.stats=stats;self.min_players=min_players;self.last={};self.round={};self.lock=threading.Lock()
+
+    def _save(self):
+        path=self.stats.path;tmp=Path(str(path)+'.tmp');tmp.write_text(json.dumps(self.stats.data,separators=(',',':')));os.replace(tmp,path)
+
+    def _account(self,name):
+        u=self.stats.accounts.data['users'].get(str(name).strip().lower())
+        return (self.stats.accounts.account_id(u),u['username']) if u else (None,None)
+
+    def ingest(self,report,now=None):
+        """report: {server, map, players:[{name, spectator, bot, cum:{total,kills,deaths,objectives,leadership,wins,roe,rounds}}]}"""
+        now=now or time.time()
+        if not isinstance(report,dict) or not isinstance(report.get('players'),list):raise TrackerError(400,'bad report')
+        server=str(report.get('server') or 'unknown')[:80];map_name=str(report.get('map') or 'unknown')[:80]
+        players=[p for p in report['players'] if isinstance(p,dict) and p.get('name')]
+        active=[p for p in players if not p.get('spectator') and not p.get('bot')]
+        counting=len(active)>=self.min_players;today=_day(now);written=0
+        with self.stats.lock,self.lock:
+            seen=set()
+            for p in active:
+                pid,username=self._account(p['name'])
+                if not pid:continue
+                key=(server,pid);seen.add(key)
+                cum={k:int((p.get('cum') or {}).get(k,0) or 0) for k in CUM_KEYS}
+                prev=self.last.get(key);self.last[key]={'at':now,'cum':cum,'map':map_name}
+                if not prev or prev['map']!=map_name or any(cum[k]<prev['cum'][k] for k in CUM_KEYS):
+                    self.round[key]={'at':now,'score':0,'kills':0,'deaths':0,'seconds':0}
+                    continue
+                gain={CUM_KEYS[k]:cum[k]-prev['cum'][k] for k in CUM_KEYS} if counting else {}
+                seconds=max(0,min(MAX_GAP,int(now-prev['at'])))
+                rec=self.stats.data['players'].setdefault(pid,{})
+                self._add(rec.setdefault('totals',{}),gain,seconds)
+                self._add(rec.setdefault('days',{}).setdefault(today,{}),gain,seconds)
+                m=rec.setdefault('maps',{}).setdefault(map_name,{})
+                self._add(m,gain,seconds);m['lastAt']=int(now);m['lastServer']=server
+                md=m.setdefault('days',{});md[today]=md.get(today,0)+seconds
+                rec['lastTracked']={'at':int(now),'server':server,'map':map_name}
+                r=self.round.setdefault(key,{'at':now,'score':0,'kills':0,'deaths':0,'seconds':0})
+                for k in ('score','kills','deaths'):r[k]+=gain.get(k,0)
+                r['seconds']+=seconds
+                if gain.get('rounds',0)>0:
+                    others=[q['name'] for q in active if q is not p][:15]
+                    rec.setdefault('matches',[]).insert(0,{'at':int(now),'server':server,'map':map_name,'with':others,
+                        'score':r['score'],'kills':r['kills'],'deaths':r['deaths'],'seconds':r['seconds']})
+                    del rec['matches'][MATCHES_KEPT:]
+                    self.round[key]={'at':now,'score':0,'kills':0,'deaths':0,'seconds':0}
+                written+=1
+            for key in [k for k in self.last if k[0]==server and k not in seen]:
+                self.last.pop(key,None);self.round.pop(key,None)
+            if written:self._save()
+        return {'counting':counting,'active':len(active),'minPlayers':self.min_players,'written':written}
+
+    @staticmethod
+    def _add(target,gain,seconds):
+        for k,v in gain.items():target[k]=target.get(k,0)+v
+        target['seconds']=target.get('seconds',0)+seconds
