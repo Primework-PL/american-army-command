@@ -312,7 +312,7 @@ body.paging #bg::before{background:linear-gradient(180deg,rgba(8,9,11,.55) 0%,rg
 .btn-link{height:auto;padding:4px 0;background:none;color:var(--aac-gold);font-size:14px;letter-spacing:.12em}
 .btn-xs{height:36px;padding:0 12px;font-size:14px;letter-spacing:.1em}
 .btn-small-h{height:36px;padding:0 12px;font-size:13px;letter-spacing:.12em}
-.insignia{display:block;flex:none;object-fit:contain}
+.insignia{display:block;flex:none;object-fit:contain;aspect-ratio:1/1;max-width:40px}
 .with-flag{display:inline-flex;align-items:center;gap:8px}
 .status-on{color:var(--aac-online);font-weight:600}.status-off{color:var(--aac-muted)}
 .tag-current{background:rgba(163,191,107,.16);color:var(--aac-online);font-size:12px;letter-spacing:.14em;padding:2px 6px 1px}
