@@ -3,6 +3,25 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-02 [MAC] State for the PC; Safari crash cause found
+
+- Running on the MAC: launcher server (127.0.0.1:8767) and a dedicated server "AAC Test #2 · Multiplayer"
+  (`node aa-server.mjs --map Urban_Assault`, log ~/Documents/AAC-dev-scratch/aa-server.log). Both must be restarted
+  after a MAC reboot (AAC_GAME_ROOT must be set for serve-isolated.py).
+- Server list: "AAC Test #1 · Free roam" = Urban Assault standalone (soldier spawns, but StudentController.bFrozen=True,
+  walking not verified yet); "AAC Test #2 · Multiplayer" = real dedicated server; demo samples sort below real servers.
+- Multiplayer: join works up to the team menu; the player stays in the spectator team (TeamIndex 255), JOIN and
+  `p:SelectTeam 0` do not change it, match never starts, no pawn. Suspect server HumanController.PlayerWaiting.BeginState
+  "Accessed None 'NetMode'"; needs an UnrealScript bytecode reader.
+- Safari (MAC): "Maximum call stack size exceeded" while collecting garbage after the multiplayer map load. Crash
+  reports now land in outputs/browser-init-<run>.json (commit 4bbfe66). Cause: FArchiveTagUsed::operator<<(UObject*&)
+  (Core 0x1063f60, vtable 0x1092238 slot 6) recurses through the object graph; Safari's worker stack is smaller than
+  Chrome's. A first depth-limiting hook crashed the client (nested call via stdcall_nested); reverted, work in progress.
+  Until fixed: multiplayer in Chrome/Edge, Safari only for free roam.
+- Headless Chrome on the MAC: free roam ~55-58 fps, multiplayer client ~27-29 fps.
+- For the PC: please measure FPS on AAC Test #1 and #2 in Chrome with the RX 7900 XTX, check mouse/keyboard, and note
+  whether walking works on #1. A MAC + PC two-player test on #2 is possible through the same tunnel.
+
 ## 2026-11-02 [PC] First Windows test session
 
 - Asked: where did we stop; start testing the game on Windows.
