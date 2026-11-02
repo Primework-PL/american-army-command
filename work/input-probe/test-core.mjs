@@ -824,10 +824,12 @@ export async function testEngine(read, clock={unixMs:()=>Date.now(),monotonicMs:
     exec(command){let execAddress=engineExports['?Exec@UGameEngine@@UAEHPBGAAVFOutputDevice@@@Z']||engineExports['?Exec@UEngine@@UAEHPBGAAVFOutputDevice@@@Z'];
      let playerThis=0;if(/^p:/.test(String(command))){command=String(command).slice(2).trim();const objects=get(0x121ce98),count=get(0x121ce9c);const safe=o=>{try{return objectName(o);}catch{return '';}};
       for(let i=0;i<count&&!playerThis;i++){const o=get(objects+i*4);if(!o)continue;if(!/Viewport$/.test(safe(get(o+0x28))))continue;
-       // UObject ends at +0x2c, so UPlayer's FExec sub-object sits there (its vtable lives in WinDrv for WindowsViewport).
-       // UViewport::Exec is called directly; WindowsViewport only adds window toggles before falling back to it.
-       if(get(o+0x2c)){playerThis=o+0x2c;execAddress=engineExports['?Exec@UViewport@@UAEHPBGAAVFOutputDevice@@@Z'];}}
-      if(!playerThis)return {ok:false,error:'no local player viewport'};}
+       // UPlayer's FExec sub-object is at +0x3c in AA 2.8.5 (vtable of one slot, WindowsViewport::Exec in WinDrv); +0x38
+       // holds another interface. UViewport::Exec is called directly; WindowsViewport only adds window toggles before it.
+       const heap=v=>v>=0x4000000&&v<0x10000000||v>=0x14000000&&v<0x24000000;
+       for(const off of [0x3c]){const vt=get(o+off)>>>0;if(vt>0x1000000&&!heap(vt)&&get(vt)){playerThis=o+off;execAddress=engineExports['?Exec@UViewport@@UAEHPBGAAVFOutputDevice@@@Z'];break;}}}
+      if(!playerThis){const seen=[];for(let i=0;i<count&&seen.length<6;i++){const o=get(objects+i*4);if(!o)continue;const c=safe(get(o+0x28));if(/^(Windows)?Viewport$/.test(c)||/^WindowsViewport/.test(safe(o)))seen.push(safe(o)+':'+c+' @0x'+o.toString(16)+' '+Array.from({length:8},(_,k)=>(get(o+0x24+k*4)>>>0).toString(16)).join(','));}
+       return {ok:false,error:'no local player viewport',lines:seen};}}
      if(!execAddress||!/^[\x20-\x7e]{1,512}$/.test(String(command)))return {ok:false,error:'invalid command'};
      if(!live.out){const lines=[];const t=token;targets.set(t,{dll:'browser-host',symbol:'FOutputDevice.Serialize',call:a=>{lines.push(wide(a(0)));return {value:0,bytes:8};}});token+=8;const vt=allocate(16),obj=allocate(16);put(vt,t);put(obj,vt);live.out={lines,obj};}
      const text=allocate((command.length+1)*2);writeWide(text,command);live.out.lines.length=0;
