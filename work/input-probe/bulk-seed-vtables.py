@@ -30,9 +30,11 @@ for unit,dll,base,seedfile in targets:
         run=[];o=sec.VirtualAddress;end=o+sec.Misc_VirtualSize
         while o+4<=end:
             v=struct.unpack_from('<I',data,o)[0]
-            if t0<=v<t1 and v%16==0:run.append(v)
+            # any code pointer continues a vtable run (MSVC mixes small unaligned thunks in); seeds are entries that
+            # start a function: 16-byte aligned, or right after padding / ret
+            if t0<=v<t1:run.append(v)
             else:
-                if len(run)>=4:found|=set(run)
+                if len(run)>=4:found|={x for x in run if x%16==0 or data[x-base-1] in (0xcc,0x90,0xc3) or data[x-base-3]==0xc2}
                 run=[]
             o+=4
     if PUSHED:
