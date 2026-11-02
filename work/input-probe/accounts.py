@@ -227,7 +227,8 @@ class Accounts:
  def online(self,where=None):
   now=time.time();return sum(1 for p in self.presence.values() if now-p['at']<PRESENCE_SECONDS and (where is None or p['where']==where))
  def servers(self):
-  # The only server that exists today is the local test server; its player count is real presence, not a placeholder.
-  # mapPackage/gameClass: what the launcher starts on Join game (the original map package and 2.8.5 game type).
-  return [{'id':'aa-test-1','name':'AAC Test #1','map':'Urban Assault','mapPackage':'Urban_Assault','gameClass':'AGP_Gameplay.AGP_GameTeamObjective','mode':'Standard','country':'pl','official':True,'test':True,'password':False,
+  # AAC Test #1 is free roam: the map opens locally like a training course (no teams, the soldier spawns at once) to walk
+  # around and check the map; dedicated servers published on the relay (multiplayer) are listed next to it.
+  # mapPackage/gameClass: what the launcher starts on Join game (no gameClass and listen False = standalone map).
+  return [{'id':'aa-test-1','name':'AAC Test #1 · Free roam','map':'Urban Assault','mapPackage':'Urban_Assault','gameClass':None,'listen':False,'mode':'Free roam','country':'pl','official':True,'test':True,'password':False,
    'players':self.online('game'),'maxPlayers':24,'status':'test'}]

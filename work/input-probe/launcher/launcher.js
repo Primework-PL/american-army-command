@@ -106,7 +106,7 @@ const EXTRA={
  create_a_player_account:{en:'Create a player account',pl:'Załóż konto gracza'},
  noServer:{en:'No servers right now.',pl:'Brak serwerów.'},noFriends:{en:'No friends yet. Add a player by name to see when they are online.',pl:'Nie masz jeszcze znajomych. Dodaj gracza po nazwie, aby widzieć, kiedy jest online.'},
  online:{en:'Online',pl:'Online'},offline:{en:'Offline',pl:'Offline'},remove:{en:'Remove',pl:'Usuń'},
- firstStart:{en:'First start',pl:'Pierwszy start'},startingEngine:{en:'Starting the game engine',pl:'Uruchamianie silnika gry'},
+ firstStart:{en:'First start',pl:'Pierwszy start'},startingEngine:{en:'Starting the game engine',pl:'Uruchamianie silnika gry'},loadingMap:{en:'Loading the map',pl:'Wczytywanie mapy'},connectingServer:{en:'Connecting to the server',pl:'Łączenie z serwerem'},preparingMap:{en:'Preparing the map',pl:'Przygotowanie mapy'},joiningServer:{en:'Joining the game',pl:'Dołączanie do gry'},
  ready:{en:'Game running',pl:'Gra działa'},stopped:{en:'Game stopped',pl:'Gra zatrzymana'},
  noIsolation:{en:'The server does not send COOP/COEP headers. Run serve-isolated.py.',pl:'Serwer nie wysyła nagłówków COOP/COEP. Uruchom serve-isolated.py.'},
  server:{en:'Server',pl:'Serwer'},ping:{en:'Ping',pl:'Ping'},kia:{en:'KIA',pl:'KIA'},test:{en:'Test',pl:'Test'},demo:{en:'Demo',pl:'Demo'},
@@ -175,7 +175,8 @@ const sbFilter={type:'all',q:'',map:'',country:'',hideEmpty:false,hideFull:false
 // Order: by default the fullest servers first (then lower ping); Players and Ping headers switch the order, ↺ restores it.
 const sbSort={key:'players',dir:'desc'};const sortDefault=()=>sbSort.key==='players'&&sbSort.dir==='desc';
 function demoServers(){const real=new Set(servers.filter(s=>!s.demo).map(s=>s.name));
- return (SAMPLES.servers||[]).filter(s=>!real.has(s.name)).map(s=>{const d=SAMPLES.serverDetail?.server===s.name?SAMPLES.serverDetail:null;
+ // A sample is hidden when a real server carries its name (also as a prefix: "AAC Test #1 · Free roam").
+ return (SAMPLES.servers||[]).filter(s=>!real.has(s.name)&&![...real].some(n=>n.startsWith(s.name+' '))).map(s=>{const d=SAMPLES.serverDetail?.server===s.name?SAMPLES.serverDetail:null;
   return {id:'demo:'+s.name,name:s.name,map:s.map,mode:s.mode,country:s.country,official:s.tags.includes('official'),test:s.tags.includes('test'),password:s.tags.includes('password'),
    players:s.players,maxPlayers:s.maxPlayers,ping:s.ping,thumb:mapThumbKey(s.map),demo:true,address:d?.address,round:d?.round,timeLeft:d?.timeLeft,playerList:d?.players,morePlayers:d?.morePlayers};});}
 async function refreshServers(){const t0=performance.now();let real=[];
@@ -193,7 +194,8 @@ function renderHeader(){$('#sbOnline').textContent=online;$('#sbServers').textCo
 function visibleServers(){const q=sbFilter.q.trim().toLowerCase();return servers.filter(s=>
  (sbFilter.type==='all'||(sbFilter.type==='official')===!!s.official)&&(!q||s.name.toLowerCase().includes(q)||s.map.toLowerCase().includes(q))&&
  (!sbFilter.map||s.map===sbFilter.map)&&(!sbFilter.country||s.country===sbFilter.country)&&!(sbFilter.hideEmpty&&s.players===0)&&!(sbFilter.hideFull&&s.players>=s.maxPlayers))
- .sort((a,b)=>{const m=sbSort.dir==='desc'?-1:1;if(sbSort.key==='ping')return m*((a.ping??9999)-(b.ping??9999))||(b.players-a.players);
+ // Servers you can actually join come before the design samples (DEMO), whatever the sort column.
+ .sort((a,b)=>{if(!!a.demo!==!!b.demo)return a.demo?1:-1;const m=sbSort.dir==='desc'?-1:1;if(sbSort.key==='ping')return m*((a.ping??9999)-(b.ping??9999))||(b.players-a.players);
   return m*((a.players/a.maxPlayers)-(b.players/b.maxPlayers))||m*(a.players-b.players)||((a.ping??9999)-(b.ping??9999));});}
 function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;}
 function flagImg(c,alt=''){const i=el('img','flag');i.src='launcher/assets/flags/'+c+'.svg';i.alt=alt;return i;}
@@ -619,6 +621,9 @@ $('#srvAdmin').onchange=e=>{$('#sdAdminFields').classList.toggle('hidden',!e.tar
 // training missions use the same path (download panel, menu theme, then straight into the map).
 async function launchGame(srv){const s={...DEFAULTS,...localSettings()};if(running||!crossOriginIsolated)return;selectedTarget=srv;
  running=true;$('#playGo').disabled=true;
+ // One loading screen from Join to the map: the download card stays up while the engine starts (its GPU check frame),
+ // the original loading screens run and the map precaches; the game appears when it can be played (revealGame).
+ reveal={wantMap:!!(new URLSearchParams(location.search).get('map')||srv.address||srv.mapPackage),entered:false,live:false,timer:0,server:!!srv.address};
  if(s.displayMode==='fullscreen')$('#game').requestFullscreen?.().catch(()=>{});
  startDownload(srv);startIntro(s);
  const ini=await iniOverrides(s);if(!running)return;
@@ -629,13 +634,13 @@ async function launchGame(srv){const s={...DEFAULTS,...localSettings()};if(runni
  worker=new Worker(new URL('../gpu-init-worker.mjs',import.meta.url),{type:'module'});
  worker.onmessage=({data})=>{
   if(data.status==='AUDIO'){gameAudio?.handle(data.ops);return;}
-  if(data.status==='LOG'){const lvl=/^Bringing Level (\w+)\.myLevel up for play/.exec(data.line);if(lvl&&lvl[1].toLowerCase()!=='entry'){stopMenuMusic();mapEntered=true;if(pendingAdminLogin){const pw=pendingAdminLogin;pendingAdminLogin='';setTimeout(()=>window.aaConsole?.('AdminLogin '+pw),3000);}}if(mapEntered&&((lvl&&lvl[1].toLowerCase()==='entry')||/^Browse: Entry\.aao\?(disconnect|failed|closed)/i.test(data.line)))toOriginalMenu();(window.aaLog||=[]).push(data.line);if(window.aaLog.length>2000)window.aaLog.shift();if(/^AAPreLoginPage\.Opened\(\)/.test(data.line))lanPlay();if(/^Failed to obtain server list from MBS server/.test(data.line))onMasterServerFailure();return;}
+  if(data.status==='LOG'){if(!gameRunning)loadingStage(data.line);const lvl=/^Bringing Level (\w+)\.myLevel up for play/.exec(data.line);if(lvl&&lvl[1].toLowerCase()!=='entry'){stopMenuMusic();mapEntered=true;if(pendingAdminLogin){const pw=pendingAdminLogin;pendingAdminLogin='';setTimeout(()=>window.aaConsole?.('AdminLogin '+pw),3000);}}if(mapEntered&&((lvl&&lvl[1].toLowerCase()==='entry')||/^Browse: Entry\.aao\?(disconnect|failed|closed)/i.test(data.line)))toOriginalMenu();(window.aaLog||=[]).push(data.line);if(window.aaLog.length>2000)window.aaLog.shift();if(/^AAPreLoginPage\.Opened\(\)/.test(data.line))lanPlay();if(/^Failed to obtain server list from MBS server/.test(data.line))onMasterServerFailure();return;}
   if(data.status==='FILES'){dl.bytes=data.bytes;dl.file=data.name;dl.samples.push([performance.now(),data.bytes]);if(!gameRunning)renderDownload();return;}
   if(data.status==='EXEC'){(window.aaExec||=[]).push(data);return;}
   if(data.status==='RUNNING'){$('#progressText').textContent=t('startingEngine');return;}
-  if(data.status==='SIZE'){gameSize={width:data.width,height:data.height};$('#screen').style.aspectRatio=data.width+'/'+data.height;showGame();return;}
-  if(data.status==='LIVE'){if(!gameRunning)showGame();trySkipEngineIntro();if(dl.bytes)localStorage.setItem('aaLoadBytes',String(dl.bytes));setGameStatus(data.ticksPerSecond);return;}
-  if(data.status==='LIVE_STOPPED'||data.status==='FAIL'){const msg=t('stopped')+': '+String(data.error||'');$('#gameStatus').classList.add('stopped');$('#gameStatus').textContent=msg.slice(0,120);
+  if(data.status==='SIZE'){gameSize={width:data.width,height:data.height};$('#screen').style.aspectRatio=data.width+'/'+data.height;return;}
+  if(data.status==='LIVE'){if(!gameRunning){engineLive();liveTick(data.ticksPerSecond);}trySkipEngineIntro();setGameStatus(data.ticksPerSecond);return;}
+  if(data.status==='LIVE_STOPPED'||data.status==='FAIL'){if(!gameRunning)showGame();const msg=t('stopped')+': '+String(data.error||'');$('#gameStatus').classList.add('stopped');$('#gameStatus').textContent=msg.slice(0,120);
    stopDownloadTimer();$('#progressText').textContent=t('stopped');$('#progressDetail').textContent=msg.slice(0,300);$('#progressDetail').classList.remove('hidden');}
  };
  // Development only: launcher.html?map=Urban_Assault?listen starts straight on a map instead of the original menu.
@@ -693,6 +698,27 @@ function startTouchControls(){if(touchUI||!wantsTouchControls())return;document.
  touchUI=attachTouchControls({host:$('.game-stage'),send:m=>send(m),lookSensitivity:Number(localSettings().mouseSensitivity??3)/3,
   labels:{menu:t('touchMenu'),score:t('touchScore'),reload:t('touchReload'),use:t('touchUse'),prone:t('touchProne'),crouch:t('touchCrouch'),jump:t('touchJump'),aim:t('touchAim'),fire:t('touchFire'),rotate:t('touchRotate')}});
  document.documentElement.requestFullscreen?.().catch(()=>{});window.screen.orientation?.lock?.('landscape').catch(()=>{});}
+let reveal={wantMap:false,entered:false,live:false,timer:0,server:false};
+// Engine running: without a map to enter (original menu) it shows at once; otherwise the card says what happens next.
+function engineLive(){if(reveal.live)return;reveal.live=true;if(!reveal.wantMap)return revealGame();
+ $('#progressText').textContent=t(reveal.server?'connectingServer':'loadingMap');
+ clearTimeout(reveal.timer);reveal.timer=setTimeout(revealGame,180000);}// never stuck behind the card
+// Original log lines mark the stages. A local map shows once precaching ends. On a server the client then waits for
+// account authorization (the original auth servers are gone; it gives up after ~25 s and lets the player in) and shows
+// a blank screen meanwhile, so there the card stays until "Authorization complete". Fallbacks: 20 s / 90 s.
+function loadingStage(line){if(!reveal.wantMap)return;
+ const lvl=/^Bringing Level (\w+)\.myLevel up for play/.exec(line);
+ const later=ms=>{clearTimeout(reveal.timer);reveal.timer=setTimeout(revealGame,ms);};
+ if(lvl&&lvl[1].toLowerCase()!=='entry'&&!reveal.entered){reveal.entered=true;$('#progressText').textContent=t('preparingMap');if(reveal.authorized)later(6000);else later(reveal.server?90000:20000);}
+ if(reveal.entered&&!reveal.server&&/^Finished precaching textures/.test(line))later(400);
+ if(reveal.server&&reveal.entered&&!reveal.authorized&&/^Finished precaching textures/.test(line))$('#progressText').textContent=t('joiningServer');
+ if(reveal.server&&/Authorization complete/.test(line)){reveal.authorized=true;if(reveal.entered)later(6000);}
+ // After authorization the first scene draw allocates the dynamic index buffer: the team menu is on screen.
+ // That first frame takes seconds (textures and shaders go to the GPU); the game shows at the next frame report.
+ if(reveal.server&&reveal.authorized&&reveal.entered&&/^Allocating \d+ byte dynamic index buffer/.test(line)){reveal.armed=true;later(15000);}}
+function liveTick(fps){if(reveal.armed&&fps>0&&!gameRunning){reveal.armed=false;clearTimeout(reveal.timer);reveal.timer=setTimeout(revealGame,300);}}
+function revealGame(){clearTimeout(reveal.timer);if(gameRunning)return;if(dl.bytes)localStorage.setItem('aaLoadBytes',String(dl.bytes));
+ showGame();const g=$('#game');g.style.transition='none';g.style.opacity='0';requestAnimationFrame(()=>{g.style.transition='opacity .35s ease';g.style.opacity='1';});}
 function showGame(){if(gameRunning)return;gameRunning=true;startTouchControls();closeAll();stopDownloadTimer();$('#download').classList.add('hidden');document.body.classList.add('playing');$('#home').classList.add('hidden');$('#game').classList.remove('hidden');$('#screen').focus();
  const srv=selectedTarget||servers.find(x=>x.id===selectedServer);$('#gameServer').textContent=srv?srv.name+' · '+srv.map:'';setGameStatus(0);
  $('#gameHint').innerHTML=t('mouseHint');enterCount=2;setTimeout(()=>{$('#gameHint').textContent='';},8000);}

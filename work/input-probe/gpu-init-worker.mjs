@@ -40,8 +40,10 @@ self.onmessage=async ({data})=>{
   // Game files are fetched when the engine first opens them (synchronous requests are allowed in workers).
   const readSync=n=>{const x=new XMLHttpRequest();x.open('GET',new URL(n,import.meta.url),false);x.responseType='arraybuffer';x.send();if(x.status!==200)throw Error('Missing '+n);loadedFiles++;loadedBytes+=x.response.byteLength;self.postMessage({status:'FILES',files:loadedFiles,bytes:loadedBytes,name:n,lazy:true});return x.response;};
   // Byte range of a game file (synchronous; the page cache in paged-files.mjs asks only for what the engine reads).
+  // Map data read in ranges counts in the launcher's progress bar (at most every 250 ms, so loading is not slowed).
+  let lastProgress=0;const rangeProgress=n=>{const now=performance.now();if(now-lastProgress<250)return;lastProgress=now;self.postMessage({status:'FILES',files:loadedFiles,bytes:loadedBytes,name:n.replace(/^raw-files\//,''),lazy:true});};
   const readRange=(n,start,end)=>{const x=new XMLHttpRequest();x.open('GET',new URL(n,import.meta.url),false);x.responseType='arraybuffer';x.setRequestHeader('Range','bytes='+start+'-'+(end-1));x.send();
-   if(x.status===206){loadedBytes+=x.response.byteLength;return new Uint8Array(x.response);}if(x.status===200){loadedBytes+=x.response.byteLength;return new Uint8Array(x.response).slice(start,end);}throw Error('Missing '+n+' ('+x.status+')');};
+   if(x.status===206){loadedBytes+=x.response.byteLength;rangeProgress(n);return new Uint8Array(x.response);}if(x.status===200){loadedBytes+=x.response.byteLength;return new Uint8Array(x.response).slice(start,end);}throw Error('Missing '+n+' ('+x.status+')');};
   let logCount=0;const onLog=line=>{logCount++;self.postMessage({status:'LOG',line,count:logCount});};
   // Live sessions get the virtual network: the guest's own host name resolves; americasarmy.com names stay unknown.
   // Game traffic (UDP) goes through the launcher's relay: the session gets its own virtual address for other players.
