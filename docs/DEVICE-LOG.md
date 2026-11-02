@@ -3,6 +3,14 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-03 [MAC] Owner decision: everything public now
+
+- Owner: "publish everything as it is, worry later". Browser password (basic auth) removed from play and admin.
+  play.aao285.gg/ redirects to /launcher.html (the root showed an old input test page). Admin keeps its own
+  sign-in (password + TOTP). /api/tracker, *.py and /api/admin on play stay closed (404).
+- nginx config of the VDS copied to work/input-probe/deploy/nginx/ (certbot-managed parts included).
+- Owner must create his super-admin on the VDS: sudo -u aac python3 admin-create.py Zibi (in /opt/aac/repo/work/input-probe).
+
 ## 2026-11-03 [MAC] aao285.gg live over HTTPS
 
 - .gg registry published the delegation; aao285.gg, www, play, admin resolve to 83.168.68.126 publicly.
