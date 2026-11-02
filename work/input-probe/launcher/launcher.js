@@ -9,7 +9,7 @@ const PROJECT_LINKS={
  supportGoal:'[AMOUNT]€',              // Donate panel: this month's goal
  vipPrice:'[AMOUNT]€',                 // Donate panel: monthly VIP donation
  supportUrl:'[SUPPORT_URL]',           // Donate button: donation page (PayPal, Patronite, Ko-fi...)
- discordInvite:'discord.gg/[INVITE]',  // Discord modal: invite shown and opened
+ discordInvite:'discord.gg/qvRBXsCzH',  // Discord modal: invite shown and opened
  desktopLauncher:'[DESKTOP_LAUNCHER_URL]', // Downloads: Windows installer of the desktop launcher
  desktopLauncherMeta:'',               // Downloads: e.g. 'v1.0 · 4 MB · SHA-256 …'
 };
