@@ -11,6 +11,10 @@ const send=(method,params={},sessionId)=>new Promise(res=>{const n=++id;pending.
 await new Promise(r=>ws.onopen=r);ws.onmessage=ev=>{const m=JSON.parse(ev.data);if(m.id&&pending.has(m.id)){pending.get(m.id)(m.result??m.error);pending.delete(m.id);}};
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const {targetId}=await send('Target.createTarget',{url:'about:blank'});const {sessionId}=await send('Target.attachToTarget',{targetId,flatten:true});
+// Hard limit for the whole run (AAC_RUN_LIMIT seconds, default 900): a page that stops answering must not stall the
+// translation loop; the tab is closed and the result says so.
+setTimeout(async()=>{try{await Promise.race([send('Target.closeTarget',{targetId}),new Promise(r=>setTimeout(r,3000))]);}catch{}
+ console.log(JSON.stringify({map,status:'Game stopped: runner time limit (page not answering)',steps:[],logs:[]}));process.exit(0);},Number(process.env.AAC_RUN_LIMIT||900)*1000).unref();
 await send('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false},sessionId);
 const ev=async e=>{const r=await send('Runtime.evaluate',{expression:e,awaitPromise:true,returnByValue:true},sessionId);return r.result?.value??r.exceptionDetails?.exception?.description??r.exceptionDetails?.text;};
 const shot=async name=>{const s=await send('Page.captureScreenshot',{format:'png'},sessionId);if(s?.data)fs.writeFileSync(`${out}/${name}.png`,Buffer.from(s.data,'base64'));};
