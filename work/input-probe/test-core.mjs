@@ -813,6 +813,21 @@ export async function testEngine(read, clock={unixMs:()=>Date.now(),monotonicMs:
      try{const result=e.method(execAddress,live.execThis,2,text,live.out.obj,0,0);return {ok:true,result,lines:live.out.lines.slice(0,200)};}
      catch(err){const where=err.target!==undefined?' at 0x'+err.target.toString(16):'';const trap=/memory access|call stack|unreachable/.test(err.message)?' recent '+recentEntries.snapshot().slice(-20).map(a=>'0x'+a.toString(16)).join(',')+' eip 0x'+(e.cpu_eip?.()>>>0).toString(16)+' esp 0x'+(e.cpu_esp?.()>>>0).toString(16):'';return {ok:false,error:err.message.slice(0,300)+where+trap,lines:live.out.lines.slice(0,50)};}},
     heap:()=>guestMemory.stats(),
+    // Load an object by full name through the original UObject::StaticLoadObject (packages are decrypted by the engine's
+    // own reader) and return its raw memory, for extracting textures such as T_AA2_Maps.LevelShots.* map pictures.
+    loadObject(fullName,className='Texture',bytes=0x200){const sl=exports[Object.keys(exports).find(k=>k.startsWith('?StaticLoadObject@UObject@@'))];
+     const sc=engineExports['?StaticClass@U'+className+'@@SAPAVUClass@@XZ'];if(!sl||!sc)return {ok:false,error:'loader export missing'};
+     const text=allocate((fullName.length+1)*2);writeWide(text,fullName);
+     try{const cls=ccall(sc);const obj=ccall(sl,cls,0,text,0,0x2002,0);if(!obj)return {ok:false,error:'not found'};
+      return {ok:true,object:obj,name:objectName(obj),className:objectName(get(obj+0x28)),words:Array.from({length:bytes/4},(_,i)=>get(obj+i*4)>>>0)};}
+     catch(err){return {ok:false,error:err.message.slice(0,200)};}},
+    // Texture pixels: UTexture.Mips (TArray<FMipmap> at +0xC4); each FMipmap holds a TLazyArray<BYTE> at +0x10 (vtable,
+    // archive, file position, TArray). Its virtual Load() (slot 0) reads the bytes through the package's own archive.
+    textureData(object){try{const mips=get(object+0xc4),n=get(object+0xc8);if(!mips||n<1||n>16)return {ok:false,error:'no mips'};
+      const out=[];for(let i=0;i<n;i++){const mip=mips+i*0x28,lazy=mip+0x10,vt=get(lazy);if(!get(lazy+0xc)){e.method(get(vt),lazy,0,0,0,0,0);}
+       out.push({usize:get(mip+4),vsize:get(mip+8),data:get(lazy+0xc)>>>0,bytes:get(lazy+0x10)});}
+      return {ok:true,format:get(object+0x54)&0xff,mips:out};}catch(err){return {ok:false,error:err.message.slice(0,200)};}},
+    readMemory(address,length){if(!(address>0&&length>0&&length<=16<<20&&address+length<=view.byteLength))return null;return Array.from(new Uint8Array(view.buffer,address,length));},
     // DirectInput devices (keyboard/mouse): focus, acquisition and queued events, for input diagnostics.
     input:()=>({focused:inputSource.focused,generation:inputSource.generation,surfaces:[...inputSource.surfaces],viewport:viewport(),
      devices:di?[...di.objects.values()].filter(o=>o.kind!=='root').map(o=>({kind:o.kind,acquired:o.acquired,generation:o.generation,cooperative:o.cooperative,queued:o.queue.length,overflow:o.overflow,bufferSize:o.bufferSize})):[]}),
