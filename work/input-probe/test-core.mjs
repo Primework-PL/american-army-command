@@ -150,6 +150,11 @@ export async function testEngine(read, clock={unixMs:()=>Date.now(),monotonicMs:
     const security=arg(0),requestedStack=arg(1),start=arg(2),parameter=arg(3),flags=arg(4),idPointer=arg(5);
     if(security||flags||requestedStack)throw Error('THREAD_OPTIONS_UNSUPPORTED '+JSON.stringify({security,requestedStack,flags,start:'0x'+start.toString(16),parameter:'0x'+parameter.toString(16)}));
     if(idPointer&&idPointer+4>view.byteLength)throw Error('THREAD_ID_POINTER_BOUNDS');
+    // ALAudio's thread is an endless streaming loop (refill, Sleep, repeat); a serial run would never return and freeze
+    // the game. It is registered but not run: sound effects play from the main thread, streamed in-game music waits
+    // for cooperative threads.
+    const owner=[...modules,...platformModules].find(m=>m.size&&start>=m.base&&start<m.base+m.size);
+    if(owner&&/^alaudio$/i.test(owner.name)){const id=nextThreadId++,handle=0x900000+id;if(idPointer)put(idPointer,id);threadEvents.push({operation:'deferred',id,start,parameter,module:owner.name});threadHandles.set(handle,{id,exitCode:0x103});e.ret_std(handle,24);return;}
     const stackBytes=1048576,stack=allocate(stackBytes),teb=allocate(4096),id=nextThreadId++,handle=0x900000+id;
     if(!stack||!teb)throw Error('THREAD_ALLOCATION_FAILED');
     const parentId=currentThreadId,parentError=lastError;
@@ -386,6 +391,9 @@ export async function testEngine(read, clock={unixMs:()=>Date.now(),monotonicMs:
 
   if(dll.toLowerCase()==='user32.dll'&&symbol==='LoadIconW')windowRequests.push({operation:symbol,instance:arg(0),resource:arg(1)<=65535?arg(1):wide(arg(1)),implemented:false});
   if(dll.toLowerCase()==='advapi32.dll'){const result=registry.call(dll,symbol,arg);if(result.handled){e.ret_std(result.value,result.bytes);return;}}
+  // DSOUND #6 DirectSoundCaptureCreate(guid, out, outer): ALAudio's voice-chat microphone. No capture device here yet:
+  // DSERR_NODRIVER and a null interface, which ALAudio treats as 'voice capture unavailable'.
+  if(dll.toLowerCase()==='dsound.dll'&&(symbol==='#6'||symbol==='DirectSoundCaptureCreate'||symbol==='#12'||symbol==='DirectSoundCaptureCreate8')){if(arg(1))put(arg(1),0);e.ret_std(0x88780078,12);return;}
   if(dll.toLowerCase()!=='msvcr71.dll'&&!(dll.toLowerCase()==='msvcrt.dll'&&['malloc','free','calloc','realloc','_strdup','__dllonexit','memset','memcpy'].includes(symbol)))throw new Error('UNIMPLEMENTED_IMPORT: '+dll+'!'+symbol);
   if(symbol==='wcstombs'){const r=wcstombsAscii(view,arg(0),arg(1),arg(2));conversionEvents.push({operation:symbol,count:arg(2),...r});e.ret(r.value);return;}
   if(symbol==='strtol'){const r=strtol32(view,arg(0),arg(1),arg(2));integerConversions.push(r);e.ret(r.value);return;}
@@ -410,9 +418,6 @@ export async function testEngine(read, clock={unixMs:()=>Date.now(),monotonicMs:
    e.ret(dst);return;
   }
   if(symbol==='_wcsnicmp'){const n=arg(2);if(n>1048576)throw new Error('Compare bounds');let result=0;for(let i=0;i<n;i++){let a=view.getUint16(arg(0)+i*2,true),b=view.getUint16(arg(1)+i*2,true);if(a>127||b>127)throw new Error('Non-ASCII comparison');a=a>=65&&a<=90?a+32:a;b=b>=65&&b<=90?b+32:b;if(a!==b){result=a<b?-1:1;break;}if(!a)break;}e.ret(result);return;}
-  // DSOUND #6 DirectSoundCaptureCreate(guid, out, outer): ALAudio's voice-chat microphone. No capture device here yet:
-  // DSERR_NODRIVER and a null interface, which ALAudio treats as 'voice capture unavailable'.
-  if(dll.toLowerCase()==='dsound.dll'&&(symbol==='#6'||symbol==='DirectSoundCaptureCreate'||symbol==='#12'||symbol==='DirectSoundCaptureCreate8')){if(arg(1))put(arg(1),0);e.ret_std(0x88780078,12);return;}
   // _strdate/_strtime and wide variants: 'MM/DD/YY' and 'HH:MM:SS' of the host's local time into the caller's buffer (9 chars + NUL).
   if(dll.toLowerCase()==='msvcr71.dll'&&/^_w?str(date|time)$/.test(symbol)){const p=arg(0);const d=new Date(clock.unixMs());const two=n=>String(n).padStart(2,'0');
    const text=/date$/.test(symbol)?two(d.getMonth()+1)+'/'+two(d.getDate())+'/'+two(d.getFullYear()%100):two(d.getHours())+':'+two(d.getMinutes())+':'+two(d.getSeconds());
@@ -790,11 +795,15 @@ export async function testEngine(read, clock={unixMs:()=>Date.now(),monotonicMs:
     mouseButton(button,down){const m=MOUSE[button];if(!m)return;inputSource.button(button,down);buttons=down?buttons|m.mk:buttons&~m.mk;ui.session.queue.push({handle:viewport(),message:down?m.down:m.up,wparam:buttons,lparam:((cursor.y&0xffff)<<16|(cursor.x&0xffff))>>>0,time:Math.floor(clock.monotonicMs())>>>0,x:cursor.x,y:cursor.y});},
     wheel(delta){inputSource.move(0,0,delta);},
     // Console command through the original UGameEngine::Exec (e.g. "open Urban_Assault?listen"); output lines are returned.
-    exec(command){const execAddress=engineExports['?Exec@UEngine@@UAEHPBGAAVFOutputDevice@@@Z'];if(!execAddress||!/^[\x20-\x7e]{1,512}$/.test(String(command)))return {ok:false,error:'invalid command'};
+    // UGameEngine::Exec handles OPEN/DISCONNECT/RECONNECT itself and passes everything else to UEngine::Exec.
+    exec(command){const execAddress=engineExports['?Exec@UGameEngine@@UAEHPBGAAVFOutputDevice@@@Z']||engineExports['?Exec@UEngine@@UAEHPBGAAVFOutputDevice@@@Z'];if(!execAddress||!/^[\x20-\x7e]{1,512}$/.test(String(command)))return {ok:false,error:'invalid command'};
      if(!live.out){const lines=[];const t=token;targets.set(t,{dll:'browser-host',symbol:'FOutputDevice.Serialize',call:a=>{lines.push(wide(a(0)));return {value:0,bytes:8};}});token+=8;const vt=allocate(16),obj=allocate(16);put(vt,t);put(obj,vt);live.out={lines,obj};}
      const text=allocate((command.length+1)*2);writeWide(text,command);live.out.lines.length=0;
-     try{const result=e.method(execAddress,gameEngineResult,2,text,live.out.obj,0,0);return {ok:true,result,lines:live.out.lines.slice(0,200)};}
-     catch(err){const where=err.target!==undefined?' at 0x'+err.target.toString(16):'';return {ok:false,error:err.message.slice(0,300)+where};}},
+     // Exec is FExec's virtual: MSVC passes 'this' as the FExec sub-object. Find it once: the vtable pointer inside the
+     // engine object whose first slot is this Exec.
+     if(live.execThis===undefined){live.execThis=gameEngineResult;for(let off=4;off<0x100;off+=4){const vt=get(gameEngineResult+off)>>>0;if(vt>0x3000000&&vt<0x3400000&&(get(vt)>>>0)===execAddress){live.execThis=gameEngineResult+off;break;}}logs.push('[exec] FExec at +0x'+(live.execThis-gameEngineResult).toString(16));}
+     try{const result=e.method(execAddress,live.execThis,2,text,live.out.obj,0,0);return {ok:true,result,lines:live.out.lines.slice(0,200)};}
+     catch(err){const where=err.target!==undefined?' at 0x'+err.target.toString(16):'';const trap=/memory access|call stack|unreachable/.test(err.message)?' recent '+recentEntries.snapshot().slice(-20).map(a=>'0x'+a.toString(16)).join(',')+' eip 0x'+(e.cpu_eip?.()>>>0).toString(16)+' esp 0x'+(e.cpu_esp?.()>>>0).toString(16):'';return {ok:false,error:err.message.slice(0,300)+where+trap,lines:live.out.lines.slice(0,50)};}},
     heap:()=>guestMemory.stats(),
     // Guest sockets and their last operations (bind/connect/sendto...), for multiplayer diagnostics.
     sockets:()=>({flags:{GIsServer:get(exports['?GIsServer@@3HA']),GIsClient:get(exports['?GIsClient@@3HA']),GIsEditor:get(exports['?GIsEditor@@3HA'])},sockets:winsock?[...winsock.sockets.values()].map(o=>({handle:o.handle,type:o.type,local:o.local&&o.local.address.join('.')+':'+o.local.port,remote:o.remote&&o.remote.address?.join('.')+':'+o.remote.port,nonBlocking:o.nonBlocking})):[],events:winsock?winsock.events.filter(x=>x.operation!=='sendto'&&x.operation!=='recvfrom').slice(-30):[],udp:options.network?.udpStats?.()}),

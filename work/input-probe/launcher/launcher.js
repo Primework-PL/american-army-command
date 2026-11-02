@@ -591,7 +591,7 @@ async function launchGame(srv){const s={...DEFAULTS,...localSettings()};if(runni
  worker=new Worker(new URL('../gpu-init-worker.mjs',import.meta.url),{type:'module'});
  worker.onmessage=({data})=>{
   if(data.status==='AUDIO'){gameAudio?.handle(data.ops);return;}
-  if(data.status==='LOG'){const lvl=/^Bringing Level (\w+)\.myLevel up for play/.exec(data.line);if(lvl&&lvl[1].toLowerCase()!=='entry'){stopMenuMusic();mapEntered=true;if(pendingAdminLogin){const pw=pendingAdminLogin;pendingAdminLogin='';setTimeout(()=>window.aaConsole?.('AdminLogin '+pw),3000);}}if(lvl&&lvl[1].toLowerCase()==='entry'&&mapEntered)toOriginalMenu();(window.aaLog||=[]).push(data.line);if(window.aaLog.length>2000)window.aaLog.shift();if(/^AAPreLoginPage\.Opened\(\)/.test(data.line))lanPlay();return;}
+  if(data.status==='LOG'){const lvl=/^Bringing Level (\w+)\.myLevel up for play/.exec(data.line);if(lvl&&lvl[1].toLowerCase()!=='entry'){stopMenuMusic();mapEntered=true;if(pendingAdminLogin){const pw=pendingAdminLogin;pendingAdminLogin='';setTimeout(()=>window.aaConsole?.('AdminLogin '+pw),3000);}}if(mapEntered&&((lvl&&lvl[1].toLowerCase()==='entry')||/^Browse: Entry\.aao\?(disconnect|failed|closed)/i.test(data.line)))toOriginalMenu();(window.aaLog||=[]).push(data.line);if(window.aaLog.length>2000)window.aaLog.shift();if(/^AAPreLoginPage\.Opened\(\)/.test(data.line))lanPlay();return;}
   if(data.status==='FILES'){dl.bytes=data.bytes;dl.file=data.name;dl.samples.push([performance.now(),data.bytes]);if(!gameRunning)renderDownload();return;}
   if(data.status==='EXEC'){(window.aaExec||=[]).push(data);return;}
   if(data.status==='RUNNING'){$('#progressText').textContent=t('startingEngine');return;}
@@ -608,7 +608,7 @@ async function launchGame(srv){const s={...DEFAULTS,...localSettings()};if(runni
  // Join options as the original client sends them: server password and spectator slot in the URL; admin login runs the
  // engine's AdminLogin command once the map is up (the password stays in memory only).
  const joinOptions=(srv.joinPassword?'?password='+srv.joinPassword.replace(/[?#\s]/g,''):'')+(srv.spectator?'?SpectatorOnly=1':'');pendingAdminLogin=srv.adminPassword||'';
- worker.postMessage({canvas:offscreen,live:true,map:devMap?devMap+joinOptions:devMap,ini,fpsLimit:s.fpsLimit==='auto'?0:Number(s.fpsLimit)},[offscreen]);
+ worker.postMessage({canvas:offscreen,live:true,audio:new URLSearchParams(location.search).get('audio')!=='0',map:devMap?devMap+joinOptions:devMap,ini,fpsLimit:s.fpsLimit==='auto'?0:Number(s.fpsLimit)},[offscreen]);
  presence('game');}
 let selectedTarget=null;
 
@@ -708,8 +708,15 @@ $('#psPasswordForm').onsubmit=async e=>{e.preventDefault();const n=$('#psNew').v
 // its Entry level with the intro and splash pages, which take an Enter each; LAN PLAY on the login page is clicked
 // by lanPlay() as on a normal start, so the player lands in the AA2 menu (AA Browser, Settings, Training ...).
 let mapEntered=false;
-function toOriginalMenu(){mapEntered=false;lanPlayed=false;const press=()=>{send({kind:'key',code:'Enter',down:true,repeat:false});setTimeout(()=>send({kind:'key',code:'Enter',down:false}),120);};
- setTimeout(press,4000);setTimeout(press,12000);}
+// Order matters: one Enter skips the intro movie page (black without the movie), then LAN PLAY on the login page; a
+// second Enter would log in to the Internet browser, whose master server no longer exists ('Internet Servers Failure').
+function toOriginalMenu(){mapEntered=false;lanPlayed=true;const press=()=>{send({kind:'key',code:'Enter',down:true,repeat:false});setTimeout(()=>send({kind:'key',code:'Enter',down:false}),120);};
+ setTimeout(press,3000);setTimeout(()=>{lanPlayed=false;lanPlay();},6500);
+ // If the Internet tab still tried the old master server: OK on 'Internet Servers Failure', then the LAN tab.
+ setTimeout(()=>menuClick(522,474),10000);setTimeout(()=>menuClick(416,18),11800);}
+// Click on the original menu at game coordinates (1024x768): park the cursor top-left, move by delta/MenuMouseSens, click.
+async function menuClick(x,y){if(!worker)return;const wait=ms=>new Promise(r=>setTimeout(r,ms));send({kind:'move',dx:-4000,dy:-4000,x:0,y:0});await wait(250);
+ send({kind:'move',dx:Math.round(x/menuMouseSens),dy:Math.round(y/menuMouseSens),x,y});await wait(350);send({kind:'button',button:0,down:true});await wait(200);send({kind:'button',button:0,down:false});}
 
 // Training section: training tours and missions read from the original System/tours.ini (IsTraining=1). Everyone is
 // qualified (iCompleted is set in the engine); Play starts the mission's map like Join game starts a server's map.

@@ -21,7 +21,7 @@ const lines=r=>(r?.lines||[]).filter(l=>!/^\d+\) Class /.test(l)).slice(0,6);
 const fps=()=>ev(`(document.querySelector('#gameStatus .fps')?.textContent||'')`);
 const status=()=>ev(`document.querySelector('#gameStatus').textContent`);
 const report={map,steps:[]};const step=(name,data)=>{report.steps.push({name,t:Math.round(performance.now()/1000),...data});};
-await send('Page.navigate',{url:base+'?map='+encodeURIComponent(map)},sessionId);await sleep(2500);
+await send('Page.navigate',{url:base+'?map='+encodeURIComponent(map)+(process.env.AAC_AUDIO==='0'?'&audio=0':'')},sessionId);await sleep(2500);
 await ev("localStorage.setItem('aaLang','en')");
 const user='P_'+Math.random().toString(36).slice(2,9),pass=Math.random().toString(36).slice(2)+'Aa1!';
 await ev(`document.querySelector('#playOnline').click()`);await sleep(400);
@@ -40,7 +40,7 @@ if(live){
  const VK={Enter:13,Escape:27,Space:32,F1:112,F2:113,F3:114,F4:115,KeyW:87,KeyA:65,KeyS:83,KeyD:68,KeyR:82,KeyG:71,Digit1:49,Digit2:50,Digit3:51,Digit4:52,Tab:9};
  for(const action of (process.env.AAC_ACTIONS||'').split(';').map(x=>x.trim()).filter(Boolean)){
   const [kind,...rest]=action.split(':');const arg=rest.join(':');
-  if(kind==='exec'||kind==='q')step(action,{lines:(await exec(arg))?.lines?.slice(0,8)});
+  if(kind==='exec'||kind==='q'){const r=await exec(arg);step(action,{lines:r?.lines?.slice(0,8),...(r&&r.ok===false?{error:r.error}:{})});}
   else if(kind==='props'){const r=await ev(`(async()=>{const n=(window.aaExec||[]).length;aaProps(...${JSON.stringify(arg.split('~'))});for(let i=0;i<100;i++){await new Promise(r=>setTimeout(r,100));if((window.aaExec||[]).length>n)return window.aaExec[window.aaExec.length-1];}return null;})()`);step(action,{lines:r?.lines||[]});}
   else if(kind==='key'){await ev(`document.querySelector('#screen').focus()`);await tap(arg,arg.replace(/^Key|^Digit/,'').toLowerCase(),VK[arg]||0,150);step(action,{});}
   else if(kind==='click'){const [x,y]=arg.split(',').map(Number);const [px,py]=await toPage(x,y);await send('Input.dispatchMouseEvent',{type:'mouseMoved',x:px,y:py},sessionId);await sleep(200);
