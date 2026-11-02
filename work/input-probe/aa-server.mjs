@@ -41,10 +41,22 @@ const network=virtualNetwork({log,datagrams,guestAddress:datagrams.address});
 const address=datagrams.address.join('.');
 log(`starting ${map} (${game}) as dedicated server, relay address ${address}:1716`);
 
+// Server settings: the original Default.ini with bRequireAuthorization off. Players are already signed in through the
+// launcher; the original auth servers (autheast.login.americasarmy.com) are gone, so with it on every joining player
+// waited ~25 s for "Authorization failed ... Allowing player in". AAC_REQUIRE_AUTH=1 keeps the original setting.
+const setSectionKey=(text,section,key,value)=>{const lines=text.split(/\r?\n/);let inSec=false,done=false;
+ for(let i=0;i<lines.length;i++){const h=/^\[(.+)\]\s*$/.exec(lines[i]);if(h){if(inSec&&!done){lines.splice(i,0,key+'='+value);done=true;break;}inSec=h[1]===section;continue;}
+  if(inSec&&new RegExp('^'+key+'=','i').test(lines[i])){lines[i]=key+'='+value;done=true;}}
+ if(!done)lines.push('['+section+']',key+'='+value);return lines.join('\r\n');};
+let armyOps=null;
+if(process.env.AAC_REQUIRE_AUTH!=='1'){try{armyOps=fs.readFileSync(resolveFile('Default.ini'),'latin1');
+ for(const sec of ['AGP_Gameplay.AGP_GameMultiPlayer','AGP_Gameplay.AGP_GameTeamObjective'])armyOps=setSectionKey(armyOps,sec,'bRequireAuthorization','False');}
+ catch(e){log('settings: Default.ini not readable, original settings kept ('+e.message+')');armyOps=null;}}
+
 const graphicsBackend={source:'Dedicated server: no rendering',available:()=>true,createDevice:parameters=>createFixtureDevice(parameters)};
 let session;
 try{
- const r=await testEngine(read,undefined,{network,graphicsBackend,readSync,map:`${map}?game=${game}${extra}?dedicated`,interactive:true,onLog:log,
+ const r=await testEngine(read,undefined,{network,graphicsBackend,readSync,map:`${map}?game=${game}${extra}?dedicated`,interactive:true,onLog:log,iniOverrides:armyOps?{'ArmyOps.ini':armyOps}:{},
   executionBudgetMs:3600000,executionBudgetNow:()=>{const t=process.cpuUsage();return (t.user+t.system)/1000;}});
  session=r.interactive;if(!session)throw Error('engine did not reach the live loop: '+(r.status||'unknown'));
 }catch(error){console.error('Server failed to start: '+error.message.slice(0,2000));process.exit(1);}
