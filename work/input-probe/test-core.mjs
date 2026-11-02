@@ -28,8 +28,9 @@ import {createWindowSystem} from './window-system.mjs';
 import {createAtomTable,getAtomNameAscii} from './atoms.mjs';
 import {createFileSearch,writeFindData} from './find-files.mjs';
 import {formatWide} from './format-wide.mjs';
+import {createOpenAL} from './openal.mjs';
 export async function testEngine(read, clock={unixMs:()=>Date.now(),monotonicMs:()=>performance.now()},options={}){
- let tmBuffer=null;
+ let tmBuffer=null,openal=null;const OPENAL_BASE=0x7e000000;
  const json=async n=>JSON.parse(new TextDecoder().decode(await read(n)));
  const engineExports=await json('engine-exports.json'),moduleEvents=[],moduleRefs=new Map([[0x1000000,1],[0x3000000,1]]);
  const core=await json('core-metadata.json'),engine=await json('metadata.json'),exports=await json('core-exports.json');
@@ -94,7 +95,7 @@ export async function testEngine(read, clock={unixMs:()=>Date.now(),monotonicMs:
    throw new Error('Bink call on a movie that was never opened: '+symbol);
   }
   if(dll.toLowerCase()==='d3d9.dll'&&symbol==='Direct3DCreate9'){d3dFactoryCalls++;d3dRequests.push({operation:symbol,sdkVersion:arg(0),implemented:!!options.graphicsBackend});if(options.graphicsBackend){e.ret_std(d3d.create(arg(0)),4);return;}}
-  if(imp.call){const result=imp.call(arg);e.ret_std(result.value,result.bytes);return;}
+  if(imp.call){const result=imp.call(arg);if(result.double!==undefined){e.ret_double(result.double);return;}e.ret_std(result.value,result.bytes);return;}
   if(dll.toLowerCase()==='dinput8.dll'&&symbol==='DirectInput8Create'){const result=di.create(arg);e.ret_std(result.value,result.bytes);return;}
   if(dll.toLowerCase()==='user32.dll'&&symbol==='SetKeyboardState'){const p=arg(0);if(!p||p+256>view.byteLength){lastError=87;e.ret_std(0,4);return;}keyState.set(new Uint8Array(view.buffer,p,256));e.ret_std(1,4);return;}
   if(dll.toLowerCase()==='user32.dll'&&symbol==='GetKeyState'){e.ret_std(keyState.get(arg(0)|0),4);return;}
@@ -200,13 +201,19 @@ export async function testEngine(read, clock={unixMs:()=>Date.now(),monotonicMs:
     const path=symbol.endsWith('W')?wide(arg(0)):ansi(arg(0)),key=path.replaceAll('/',sep).toLowerCase();
     const m=[...modules,...platformModules].find(m=>[m.name.toLowerCase(),m.name.toLowerCase()+'.dll',(gameRoot+sep+'System'+sep+m.name).toLowerCase(),(gameRoot+sep+'System'+sep+m.name+'.dll').toLowerCase()].includes(key));
     if(!m&&/^dsound(?:\.dll)?$/.test(key.split(sep).pop())){lastError=126;moduleEvents.push({operation:'load-failed',path,error:126,reason:'DirectSound not provided by this runtime; Bink movies play without sound'});e.ret_std(0,4);return;}
-    if(!m&&/^_?defopenal32(?:\.dll){1,2}$/.test(key.split(sep).pop())){lastError=126;moduleEvents.push({operation:'load-failed',path,error:126,reason:'OpenAL library not provided by this runtime; audio playback unavailable'});e.ret_std(0,4);return;}
+    // OpenAL for ALAudio: a virtual DefOpenAL32.dll whose entries are openal.mjs (game sessions with a sound sink; the
+    // dedicated server and tests keep the original 'no OpenAL' path).
+    if(!m&&/^_?defopenal32(?:\.dll){1,2}$/.test(key.split(sep).pop())){
+     if(options.onAudio){openal??=createOpenAL({view:()=>view,allocate:n=>allocate(n),now:()=>clock.monotonicMs()/1000,emit:options.onAudio,
+       register:(name,fn)=>{const address=token;targets.set(token,{dll:'DefOpenAL32.dll',symbol:name,call:a=>{const r=fn(a);return r.double!==undefined?r:{value:(r.value??0)>>>0,bytes:0};}});token+=8;return address;}});
+      moduleRefs.set(OPENAL_BASE,(moduleRefs.get(OPENAL_BASE)||1)+1);moduleEvents.push({operation:'load',path,base:OPENAL_BASE,virtual:'OpenAL over WebAudio'});e.ret_std(OPENAL_BASE,4);return;}
+     lastError=126;moduleEvents.push({operation:'load-failed',path,error:126,reason:'OpenAL library not provided by this runtime; audio playback unavailable'});e.ret_std(0,4);return;}
     if(!m){const leaf=key.split(sep).pop(),optional={'pbcl.dll':'PunkBuster client is not part of this runtime','pbag.dll':'PunkBuster agent is not part of this runtime','lglcd.dll':'Logitech G15 LCD library absent','npclient.dll':'TrackIR library absent','aaspeech.dll':'speech recognition library absent'};if(optional[leaf]||key.includes(sep+'pb'+sep)){lastError=126;moduleEvents.push({operation:'load-failed',path,error:126,reason:optional[leaf]||'optional module absent'});e.ret_std(0,4);return;}}
     if(!m)throw new Error('Module not loaded: '+path);if(platformModules.includes(m))attachPlatform(m);moduleRefs.set(m.base,(moduleRefs.get(m.base)||1)+1);moduleEvents.push({operation:'load',path,base:m.base});e.ret_std(m.base,4);return;
    }
    if(symbol==='FreeLibrary'){const base=arg(0),refs=moduleRefs.get(base);if(!refs){lastError=6;e.ret_std(0,4);return;}if(refs<=1)throw new Error('Unloading pinned base module unsupported');moduleRefs.set(base,refs-1);moduleEvents.push({operation:'release',base,remainingReferences:refs-1});e.ret_std(1,4);return;}
    if(symbol==='GetProcAddress'){
-    const base=arg(0),key=arg(1)<=65535?'#'+arg(1):ansi(arg(1)),table=base===0x1000000?exports:base===0x3000000?engineExports:platformModules.find(m=>m.base===base)?.exports;if(!table)throw new Error('Unknown module handle');const address=table[key]||0;if(!address)lastError=127;moduleEvents.push({operation:'symbol',base,key,address});e.ret_std(address,8);return;
+    const base=arg(0),key=arg(1)<=65535?'#'+arg(1):ansi(arg(1)),table=base===0x1000000?exports:base===0x3000000?engineExports:base===OPENAL_BASE&&openal?openal.exports:platformModules.find(m=>m.base===base)?.exports;if(!table)throw new Error('Unknown module handle');const address=table[key]||0;if(!address)lastError=127;moduleEvents.push({operation:'symbol',base,key,address});e.ret_std(address,8);return;
    }
 
    if(symbol==='SetConsoleCtrlHandler'){consoleRequests.push({handler:arg(0),add:arg(1),result:0,error:120});lastError=120;e.ret_std(0,8);return;}

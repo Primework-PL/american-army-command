@@ -10,11 +10,13 @@ async function report(result){
  }catch(error){self.postMessage({status:'REPORT_ERROR',error:error.message,result});}
 }
 let liveSession=null;const pendingInput=[];
+// Sound: OpenAL operations from the engine, sent to the page once per frame (PCM planes are transferred, not copied).
+const audioOps=[];const flushAudio=()=>{if(!audioOps.length)return;const ops=audioOps.splice(0);const transfer=[];for(const o of ops)if(o.planes)for(const p of o.planes)transfer.push(p.buffer);self.postMessage({status:'AUDIO',ops},transfer);};
 function applyInput(m){if(!liveSession)return pendingInput.push(m);if(m.kind==='sockets'){self.postMessage({status:'EXEC',id:m.id,command:'sockets',ok:true,lines:[JSON.stringify(liveSession.sockets?liveSession.sockets():null)]});return;}if(m.kind==='props'){self.postMessage({status:'EXEC',id:m.id,command:'props '+m.className,ok:true,lines:liveSession.properties?liveSession.properties(String(m.className||''),m.pattern?String(m.pattern):''):[]});return;}if(m.kind==='exec'){const r=liveSession.exec?liveSession.exec(String(m.command||'')):{ok:false,error:'exec unavailable'};self.postMessage({status:'EXEC',id:m.id,command:m.command,...r});return;}if(m.kind==='key')liveSession.key(m.code,m.down,m.repeat);else if(m.kind==='move')liveSession.mouseMove(m.dx,m.dy,m.x,m.y);else if(m.kind==='button')liveSession.mouseButton(m.button,m.down);else if(m.kind==='wheel')liveSession.wheel(m.delta);}
 function runLive(session,fpsLimit){
  const minFrameMs=fpsLimit>0?1000/fpsLimit:0;
  liveSession=session;pendingInput.splice(0).forEach(applyInput);let heapReports=0;let last=performance.now(),second=last,frames=0,failed=null;
- const frame=()=>{const now=performance.now();const r=session.tick((now-last)/1000);last=now;frames++;
+ const frame=()=>{const now=performance.now();const r=session.tick((now-last)/1000);last=now;frames++;flushAudio();
   if(!r.ok){failed=r.error;self.postMessage({status:'LIVE_STOPPED',error:r.error,state:session.state()});return;}
   if(now-second>=1000){self.postMessage({status:'LIVE',ticksPerSecond:Math.round(frames*1000/(now-second)),state:session.state()});second=now;frames=0;
    // Every 10 s a heap line in the game log (realloc moves and copies, fragmentation) for performance checks.
@@ -39,7 +41,7 @@ self.onmessage=async ({data})=>{
   // Game traffic (UDP) goes through the launcher's relay: the session gets its own virtual address for other players.
   let datagrams=null;if(data.live){try{const u=new URL('/net',self.location.href);u.protocol=u.protocol==='https:'?'wss:':'ws:';datagrams=await udpRelayLink(u.href,{log:onLog});}catch(error){onLog('[net] relay not available: '+error.message);}}
   const network=data.live?virtualNetwork({log:onLog,datagrams,...(datagrams?{guestAddress:datagrams.address}:{})}):undefined;
-  const r=await testEngine(read,undefined,{network,graphicsBackend,readSync:data.preload?undefined:readSync,ticks:data.ticks,map:data.map,press:data.press,moveTicks:data.after,interactive:!!data.live,onLog,iniOverrides:data.ini||{}});
+  const r=await testEngine(read,undefined,{network,graphicsBackend,readSync:data.preload?undefined:readSync,ticks:data.ticks,map:data.map,press:data.press,moveTicks:data.after,interactive:!!data.live,onLog,onAudio:data.live&&data.audio!==false?op=>audioOps.push(op):undefined,iniOverrides:data.ini||{}});
   if(r.interactive){self.postMessage({status:'LIVE',message:'Silnik działa na żywo; sterowanie z klawiatury i myszy.'});runLive(r.interactive,Number(data.fpsLimit)||0);return;}
   await report({status:r.status,verificationStatus:r.verificationStatus,scope:'Test inicjalizacji; brak potwierdzonego renderowania Bridge i sterowania grą',completedMapReturns:r.loadMapReturns,probe,renderer:r.rendererReport,mainLoop:r.mainLoop,deviceSummary:r.deviceSummary,regressionNotes:r.regressionNotes});
  }catch(error){await report({status:'FAIL',error:error.message,probe});}

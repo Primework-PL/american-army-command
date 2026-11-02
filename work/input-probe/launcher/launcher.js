@@ -1,5 +1,6 @@
 // America's Army Command launcher: account service, server list, settings with per-player ini files, and the game view.
 // Look and copy follow design/ (source of truth: design/README.md); UI text comes from strings.json (EN default, PL second).
+import {createAudioPlayer} from './audio-player.mjs';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 // Owner placeholders from design/README.md section 8. Replace them here when the real values exist; a value that still
 // contains [BRACKETS] is shown as text and its button stays disabled.
@@ -561,6 +562,9 @@ async function iniOverrides(s){const out={},D=DEFAULTS;
 $('#playOnline').onclick=()=>{if(!me){afterAuth='play';return open('auth');}refreshServers();open('play');};
 $('#playBack').onclick=closeAll;
 $('#dlPlayBrowser').onclick=()=>{refreshServers();open('play');};
+let gameAudio=null;
+// Muted while the tab is hidden when the player chose so in Settings > Sound.
+document.addEventListener('visibilitychange',()=>{if(!gameAudio)return;const s={...DEFAULTS,...localSettings()};gameAudio.setVolume(document.hidden&&s.muteInBackground?0:Number(s.masterVolume??1)*Number(s.effectsVolume??1));if(!document.hidden)gameAudio.resume();});
 let worker=null,gameRunning=false,gameSize={width:1024,height:768},enterCount=0;
 $('#playGo').onclick=()=>{const srv=servers.find(x=>x.id===selectedServer);if(!srv||srv.demo||srv.players>=srv.maxPlayers)return;
  if($('#srvAdmin').checked&&!$('#srvAdminPass').value){$('#sdStatus').textContent=t('enterAdminPassword');$('#sdStatus').className='detail-status bad';$('#srvAdminPass').focus();return;}
@@ -579,8 +583,11 @@ async function launchGame(srv){const s={...DEFAULTS,...localSettings()};if(runni
  const ini=await iniOverrides(s);if(!running)return;
  const sens=Number(/^MenuMouseSens=([0-9.]+)/m.exec(ini['User.ini']||'')?.[1]);if(sens>0)menuMouseSens=sens;
  const offscreen=screen.transferControlToOffscreen();
+ // Game sound: OpenAL from the engine played through WebAudio (created during the Join click, so the browser allows it).
+ gameAudio?.close();gameAudio=createAudioPlayer({volume:Number(s.masterVolume??1)*Number(s.effectsVolume??1)});gameAudio.resume();window.aaAudioState=()=>gameAudio?.state();
  worker=new Worker(new URL('../gpu-init-worker.mjs',import.meta.url),{type:'module'});
  worker.onmessage=({data})=>{
+  if(data.status==='AUDIO'){gameAudio?.handle(data.ops);return;}
   if(data.status==='LOG'){const lvl=/^Bringing Level (\w+)\.myLevel up for play/.exec(data.line);if(lvl&&lvl[1].toLowerCase()!=='entry'){stopMenuMusic();mapEntered=true;if(pendingAdminLogin){const pw=pendingAdminLogin;pendingAdminLogin='';setTimeout(()=>window.aaConsole?.('AdminLogin '+pw),3000);}}if(lvl&&lvl[1].toLowerCase()==='entry'&&mapEntered)toOriginalMenu();(window.aaLog||=[]).push(data.line);if(window.aaLog.length>2000)window.aaLog.shift();if(/^AAPreLoginPage\.Opened\(\)/.test(data.line))lanPlay();return;}
   if(data.status==='FILES'){dl.bytes=data.bytes;dl.file=data.name;dl.samples.push([performance.now(),data.bytes]);if(!gameRunning)renderDownload();return;}
   if(data.status==='EXEC'){(window.aaExec||=[]).push(data);return;}
@@ -623,7 +630,7 @@ function renderDownload(){const now=performance.now();while(dl.samples.length>2&
  $('#dlSpeed').textContent=nf(speed/1048576,1)+' MB/s';
  $('#dlFile').textContent=dl.file?String(dl.file).replace(/^(\.\.?\/)+/,'').replace(/^.*?\b(Maps|System|Textures|StaticMeshes|Sounds|Music|Animations|Karma|Help)\//i,'$1/'):'';}
 // Cancel: stop the worker and go back to the server browser. The canvas was handed to the worker, so it is replaced.
-$('#dlCancel').onclick=()=>{stopDownloadTimer();stopMenuMusic();if(introState==='playing'){introState='done';$('#introVideo').pause();$('#introOverlay').classList.add('hidden');}if(worker){worker.terminate();worker=null;}running=false;lanPlayed=false;enterCount=0;
+$('#dlCancel').onclick=()=>{stopDownloadTimer();stopMenuMusic();if(introState==='playing'){introState='done';$('#introVideo').pause();$('#introOverlay').classList.add('hidden');}gameAudio?.close();gameAudio=null;if(worker){worker.terminate();worker=null;}running=false;lanPlayed=false;enterCount=0;
  if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
  const fresh=screen.cloneNode(false);screen.replaceWith(fresh);bindScreen(fresh);
  $('#download').classList.add('hidden');$('#home').classList.remove('hidden');presence('launcher');open('play');refreshServers();};
