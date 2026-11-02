@@ -1,0 +1,6 @@
+[Unit]
+Description=AAO285 admin console helper (whitelisted game server control)
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /opt/aac/bin/aac-control

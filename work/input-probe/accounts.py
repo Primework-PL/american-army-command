@@ -109,7 +109,7 @@ class Accounts:
  def oauth_login(self,provider,subject,email='',suggested=''):
   """Returns ('session', token) for a known identity, otherwise ('pending', token) for the profile setup step."""
   for key,u in self.data['users'].items():
-   if u.get('identities',{}).get(provider)==str(subject):return 'session',self._session(key)
+   if u.get('identities',{}).get(provider)==str(subject):self._check_ban(u);return 'session',self._session(key)
   token=secrets.token_urlsafe(32);now=int(time.time())
   name=re.sub(r'[^A-Za-z0-9_.\-=\[\]{}()|^~!*+]','',str(suggested or ''))[:NAME_MAX]
   with self.lock:
@@ -130,10 +130,11 @@ class Accounts:
   user=self.data['users'].get(self._key(str(username)))
   # Accounts made with Google or Discord have no password and can only sign in through that provider.
   if not user or not user.get('hash') or not hmac.compare_digest(user['hash'],self._hash(str(password),user['salt'])):raise AccountError(401,'Nieprawidłowa nazwa gracza lub hasło')
+  self._check_ban(user)
   return self._session(self._key(username))
  def game_ticket(self,token):
   """Short-lived one-use ticket the game carries in place of the password (sSavedUserPassword); the real password never enters the game files."""
-  user=self.user(token);ticket=secrets.token_hex(16)
+  user=self.user(token);self._check_ban(user);ticket=secrets.token_hex(16)
   with self.lock:
    now=int(time.time());self.data.setdefault('tickets',{});self.data['tickets']={t:x for t,x in self.data['tickets'].items() if x['expires']>now}
    self.data['tickets'][ticket]={'user':self._key(user['username']),'expires':now+600};self._save()
@@ -150,7 +151,51 @@ class Accounts:
  def user(self,token):
   s=self.data['sessions'].get(token or '')
   if not s or s['expires']<time.time():raise AccountError(401,'Nie zalogowano')
-  return self.data['users'][s['user']]
+  u=self.data['users'][s['user']];self._check_ban(u);return u
+ # Staff roles (docs/ADMIN-PLAN.md): player < chat_mod < moderator < game_admin < head_admin < owner. Bans block sign-in,
+ # chat and game tickets until they expire (until=None: permanent). Both are set from the admin console.
+ ROLES=('player','chat_mod','moderator','game_admin','head_admin','owner')
+ def role(self,user):return user.get('role') if user.get('role') in self.ROLES else 'player'
+ def set_role(self,name,role):
+  if role not in self.ROLES:raise AccountError(400,'Unknown role')
+  with self.lock:
+   user=self.data['users'].get(self._key(str(name)))
+   if not user:raise AccountError(404,'No such player')
+   user['role']=role;self._save()
+  return role
+ def active_ban(self,user,now=None):
+  b=user.get('ban')
+  if not b:return None
+  if b.get('until') and b['until']<=(now or time.time()):return None
+  return b
+ def ban(self,name,until,reason,by):
+  with self.lock:
+   user=self.data['users'].get(self._key(str(name)))
+   if not user:raise AccountError(404,'No such player')
+   user['ban']={'until':int(until) if until else None,'reason':str(reason or '')[:300],'by':str(by),'at':int(time.time())}
+   user.setdefault('banHistory',[]).insert(0,user['ban']);del user['banHistory'][20:]
+   self.data['sessions']={t:x for t,x in self.data['sessions'].items() if x['user']!=self._key(user['username'])}
+   self._save()
+  return user['ban']
+ def unban(self,name):
+  with self.lock:
+   user=self.data['users'].get(self._key(str(name)))
+   if not user:raise AccountError(404,'No such player')
+   user['ban']=None;self._save()
+ def _check_ban(self,user):
+  b=self.active_ban(user)
+  if b:
+   until='permanently' if not b.get('until') else 'until '+time.strftime('%Y-%m-%d %H:%M UTC',time.gmtime(b['until']))
+   raise AccountError(403,f"This account is banned {until}. Reason: {b.get('reason') or 'not given'}")
+ def search(self,q='',page=1,per=50):
+  """Admin console: accounts matching a name or e-mail fragment, newest first."""
+  q=str(q or '').strip().lower();users=[u for u in self.data['users'].values() if not q or q in u['username'].lower() or q in (u.get('email') or '').lower()]
+  users.sort(key=lambda u:-(u.get('created') or 0));page=max(1,int(page or 1))
+  return {'total':len(users),'page':page,'pages':max(1,-(-len(users)//per)),'rows':[self.admin_row(u) for u in users[(page-1)*per:page*per]]}
+ def admin_row(self,u):
+  return {'username':u['username'],'country':u.get('country'),'created':u.get('created'),'role':self.role(u),'vip':self.is_vip(u),'vipUntil':u.get('vipUntil'),
+   'ban':self.active_ban(u),'online':self.is_online(u['username']),'lastSeen':self.last_seen(u),'providers':sorted((u.get('identities') or {}).keys()),
+   'email':u.get('email') or '','serviceNo':u.get('serviceNo')}
  def is_vip(self,user):
   """VIP (donor) status: granted by an admin for a number of days after a donation; no gameplay advantage."""
   until=user.get('vipUntil');return bool(until and until>time.time())

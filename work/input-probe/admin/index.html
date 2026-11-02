@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>AAO285 · Panel administracyjny</title>
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="admin.css">
+</head>
+<body>
+<div class="photo" aria-hidden="true"></div>
+
+<section id="login" class="login hidden" aria-labelledby="loginTitle">
+  <form class="glass card" id="loginForm" autocomplete="on">
+    <div class="brand"><span class="badge">285</span><span class="word">AAO<span>285</span></span><span class="tag">ADMIN</span></div>
+    <h1 id="loginTitle">Logowanie superadmina</h1>
+    <label>Nazwa<input name="name" autocomplete="username" required></label>
+    <label>Hasło<input name="password" type="password" autocomplete="current-password" required></label>
+    <label>Kod 2FA z aplikacji<input name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="7" required></label>
+    <p class="error hidden" id="loginError"></p>
+    <button class="btn gold" type="submit">Zaloguj</button>
+    <p class="fine">Dostęp tylko dla superadminów. Każda akcja trafia do dziennika.</p>
+  </form>
+</section>
+
+<div id="app" class="app hidden">
+  <aside class="side glass">
+    <div class="brand"><span class="badge">285</span><span class="word">AAO<span>285</span></span><span class="tag">ADMIN</span></div>
+    <nav id="nav">
+      <a href="#dashboard" data-view="dashboard">Pulpit</a>
+      <a href="#players" data-view="players">Gracze</a>
+      <a href="#servers" data-view="servers">Serwery gry</a>
+      <a href="#reports" data-view="reports">Zgłoszenia <span class="count" id="navReports"></span></a>
+      <a href="#chat" data-view="chat">Czat i ogłoszenia</a>
+      <a href="#tracker" data-view="tracker">Tracker statystyk</a>
+      <a href="#audit" data-view="audit">Dziennik akcji</a>
+    </nav>
+    <div class="side-foot"><span id="whoami"></span><button class="btn ghost sm" id="logout" type="button">Wyloguj</button></div>
+  </aside>
+  <main class="main" id="main" tabindex="-1"></main>
+</div>
+
+<div class="toast hidden" id="toast" role="status"></div>
+<script src="admin.js" defer></script>
+</body>
+</html>

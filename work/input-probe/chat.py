@@ -31,6 +31,19 @@ class Chat:
    self.next+=1
    self.messages.append(m);self.messages=self.messages[-KEEP:];self._save()
   return m
+ def delete(self,msg_id):
+  with self.lock:
+   n=len(self.messages);self.messages=[m for m in self.messages if m['id']!=int(msg_id)]
+   if len(self.messages)!=n:self._save();return True
+  return False
+ def announce(self,text,now=None):
+  """Announcement line from the staff, shown highlighted in the lobby chat."""
+  text=''.join(c for c in str(text or '') if unicodedata.category(c)[0]!='C' or c==' ').strip()[:MAX_LEN]
+  if not text:raise ChatError(400,'Empty announcement')
+  with self.lock:
+   m={'id':self.next,'at':int(now or time.time()),'kind':'announcement','name':None,'text':text}
+   self.next+=1;self.messages.append(m);self.messages=self.messages[-KEEP:];self._save()
+  return m
  def donation(self,name,amount,message='',anonymous=False,country=None,now=None):
   """Thank-you line in the lobby chat for a donation: '<name> supported the project with $<amount>' plus the
   donor's optional short message. Posted by the payment handler (later Stripe) or by an admin (donation.py)."""

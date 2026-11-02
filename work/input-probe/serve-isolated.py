@@ -10,6 +10,7 @@ from chat import Chat,ChatError
 from reports import Reports,ReportError
 from stats_api import Stats
 from tracker import Tracker,TrackerError
+from admin import AdminConsole,AdminError
 import hmac
 import html,urllib.parse
 ROOT=Path(__file__).resolve().parent
@@ -24,6 +25,7 @@ TRACKER=Tracker(STATS)
 # Game servers post their players' counters with this key (environment only, never in git); without it the tracker
 # endpoint is closed.
 TRACKER_KEY=os.environ.get('AAC_TRACKER_KEY','')
+ADMIN=AdminConsole(ROOT.parents[1]/'outputs',ACCOUNTS,CHAT,REPORTS,STATS,RELAY,TRACKER)
 OAUTH=OAuth(str(ROOT.parents[1]/'outputs'/'oauth.json'))
 # Cookies: the session stays SameSite=Strict; the OAuth state and the pending sign-up must survive the redirect back
 # from Google/Discord (a cross-site top-level GET), so they are SameSite=Lax, HttpOnly and short-lived.
@@ -74,8 +76,22 @@ class Handler(SimpleHTTPRequestHandler):
   length=int(self.headers.get('Content-Length','0'))
   if not 0<=length<=1048576:raise AccountError(413,'Za duże żądanie')
   return json.loads(self.rfile.read(length) or b'{}')
+ # Super-admin console (admin.aao285.gg only): own cookie limited to /api/admin, custom header on every change (CSRF).
+ def _admin(self,method,path):
+  host=(self.headers.get('Host') or '').split(':')[0].lower()
+  if not (host.startswith('admin.') or host in ('127.0.0.1','localhost')):return self._json(404,{'error':'not found'})
+  if method=='POST' and self.headers.get('X-AAC-Admin')!='1':return self._json(403,{'error':'missing admin header'})
+  c=SimpleCookie(self.headers.get('Cookie',''));tok=c['aa_admin'].value if 'aa_admin' in c else None
+  q=dict(urllib.parse.parse_qsl(urllib.parse.urlsplit(self.path).query));ip=self.headers.get('X-Real-IP') or self.client_address[0]
+  try:
+   status,body,new=ADMIN.handle(method,path,q,self._body() if method=='POST' else {},tok,ip)
+  except (AdminError,AccountError,ReportError,ChatError) as e:return self._json(getattr(e,'status',400),{'error':str(e)})
+  data=json.dumps(body,ensure_ascii=False).encode();self.send_response(status);self.send_header('Content-Type','application/json; charset=utf-8');self.send_header('Content-Length',str(len(data)))
+  if new is not None:self.send_header('Set-Cookie',f"aa_admin={new}; Path=/api/admin; HttpOnly; Secure; SameSite=Strict; Max-Age={8*3600 if new else 0}")
+  self.send_header('Cache-Control','no-store');self.end_headers_plain();self.wfile.write(data)
  def _api(self,method):
   path=self.path.split('?')[0];t=self._token()
+  if path.startswith('/api/admin/'):return self._admin(method,path)
   if method=='GET' and path.startswith('/api/oauth/') and path.count('/')==4:
    return self._oauth(path,dict(urllib.parse.parse_qsl(urllib.parse.urlsplit(self.path).query)))
   try:

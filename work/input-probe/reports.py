@@ -37,3 +37,12 @@ class Reports:
       'target':target['username'],'targetId':tid,'category':category,'kind':kind,'details':details,'status':'open'}
    self.items.append(r);self._save()
   return {'id':r['id'],'status':'open'}
+
+ def resolve(self,rid,status,note,by,now=None):
+  """Admin console: close a report ('resolved' with an action or 'dismissed') with a note."""
+  if status not in ('resolved','dismissed','open'):raise ReportError(400,'Bad status')
+  with self.lock:
+   r=next((x for x in self.items if x['id']==int(rid)),None)
+   if not r:raise ReportError(404,'No such report')
+   r.update({'status':status,'note':str(note or '')[:500],'handledBy':str(by),'handledAt':int(now or time.time())});self._save()
+  return r
