@@ -44,7 +44,7 @@ export async function testEngine(read, clock={unixMs:()=>Date.now(),monotonicMs:
   data=new Uint8Array(options.readSync('raw-files/'+path));extraFiles.set(path,data);lazyFiles.loaded++;lazyFiles.bytes+=data.length;options.onFileLoaded?.(path,data.length,lazyFiles);return data;};
  const defaultIni=new Uint8Array(await read('Default.ini'));const fileManifest=await json('files.json');
  // Extra game files next to the build (community maps in raw-files/Maps, listed in files-extra.json; not in git).
- try{Object.assign(fileManifest,await json('files-extra.json'));}catch{}
+ try{const extra=await json('files-extra.json');Object.assign(fileManifest,extra);for(const k of Object.keys(extra))if(!rawFileSet.has(k)){rawFileSet.add(k);if(!options.readSync)rawFiles.push(k);}}catch{}
  const fileHandles=new Map(),fileEvents=[];const overlay=new Map();for(const [name,text] of Object.entries(options.iniOverrides||{})){if(!['ArmyOps.ini','User.ini'].includes(name)||typeof text!=='string')throw new Error('Unsupported ini override '+name);const bytes=new TextEncoder().encode(text.replace(/\r?\n/g,'\r\n'));overlay.set('System/'+name,bytes);fileManifest['System/'+name]=bytes.length;}let nextHandle=0x5000,writeIntent=null;
  const launch={...await json('launch/metadata.json'),image:await read('launch/core.bin')};
  const bridge=new Uint8Array(await read('Bridge.aao'));let filePosition=0,fileOpen=true,readCalls=0,seekCalls=0;
@@ -819,7 +819,7 @@ export async function testEngine(read, clock={unixMs:()=>Date.now(),monotonicMs:
     // Load an object by full name through the original UObject::StaticLoadObject (packages are decrypted by the engine's
     // own reader) and return its raw memory, for extracting textures such as T_AA2_Maps.LevelShots.* map pictures.
     loadObject(fullName,className='Texture',bytes=0x200){const sl=exports[Object.keys(exports).find(k=>k.startsWith('?StaticLoadObject@UObject@@'))];
-     const sc=engineExports['?StaticClass@U'+className+'@@SAPAVUClass@@XZ'];if(!sl||!sc)return {ok:false,error:'loader export missing'};
+     const sc=engineExports['?StaticClass@'+(/^[AU][A-Z]/.test(className)?className:'U'+className)+'@@SAPAVUClass@@XZ'];if(!sl||!sc)return {ok:false,error:'loader export missing'};
      const text=allocate((fullName.length+1)*2);writeWide(text,fullName);
      try{const cls=ccall(sc);const obj=ccall(sl,cls,0,text,0,0x2002,0);if(!obj)return {ok:false,error:'not found'};
       return {ok:true,object:obj,name:objectName(obj),className:objectName(get(obj+0x28)),words:Array.from({length:bytes/4},(_,i)=>get(obj+i*4)>>>0)};}
