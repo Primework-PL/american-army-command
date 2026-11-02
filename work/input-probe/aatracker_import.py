@@ -92,6 +92,7 @@ def load(capture):
         players.append(p)
     return players
 
+GUESS_POOL=['us','de','pl','nl','gb','fr','br','ro','cz','hu','se','it','es','pt','ca','be']
 COUNTRY_TAGS={'PL':'pl','GB':'gb','UK':'gb','DE':'de','GER':'de','NL':'nl','US':'us','USA':'us','FR':'fr','BR':'br','RO':'ro','CZ':'cz','HU':'hu','IT':'it','ES':'es','SE':'se','RU':'ru','PT':'pt'}
 def country_of(name,known=None):
     """Owner's list first (aatracker-countries.json), then a country tag in the name: [PL], .PL, -GB, (DE) ..."""
@@ -114,9 +115,12 @@ def apply(players,accounts,stats,now=None):
                    'settings':{},'stats':{'rounds':0,'kills':0,'deaths':0,'honor':0,'lastPlayed':None},'nameHistory':[],
                    'id':'aat-'+hashlib.sha1(key.encode()).hexdigest()[:16],'serviceNo':accounts._next_service_no()}
                 accounts.data['users'][key]=u
-            u['imported']={'source':'aatracker.net','at':now,'badges':p.get('badges',[])}
+            u['imported']={**(u.get('imported') or {}),'source':'aatracker.net','at':now,'badges':p.get('badges',[]),'countryGuessed':False}
             c=country_of(p['name'])
-            if c and not u.get('country'):u['country']=c
+            if not c:
+                # Unknown nation: a stable pseudo-random flag from countries common in AA (owner's choice), marked as guessed.
+                c=GUESS_POOL[int(hashlib.sha1(p['name'].encode()).hexdigest(),16)%len(GUESS_POOL)];u['imported']['countryGuessed']=True
+            if not u.get('country') or not u['imported'].get('claimed'):u['country']=c   # an owner who claimed the account keeps their own choice
             done.append(u)
         accounts._save()
     with stats.lock:
