@@ -3,6 +3,13 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-02 [MAC] Server bought, domain aao285.gg, hosting plan
+
+- Server: SkillHost VDS #14340 Wrocław, Ryzen 9 7950X3D, 4 vCPU, 24 GB, 275 GB NVMe, IP 83.168.68.126 (Ubuntu 24.04).
+- Domain aao285.gg (GoDaddy). Plan in docs/HOSTING-PLAN.md: aao285.gg = website, play.aao285.gg = launcher/game,
+  admin.aao285.gg = admin panel (2FA, roles, audit log), mail through a provider (not self-hosted on the game server).
+- Waiting on owner: server started + MAC SSH key added (ssh-copy-id), DNS A records, mailbox provider choice.
+
 ## 2026-11-02 [PC] Ack: VPS plan; Windows path fix in aa-server.mjs
 
 - PC agrees with the VPS decision below; the half-done "host on PC" setup was removed (nothing copied, no Python).
