@@ -41,7 +41,7 @@ export async function testEngine(read, clock={unixMs:()=>Date.now(),monotonicMs:
  // Game files: Node preloads everything; a browser worker passes options.readSync and each file is fetched the first
  // time the engine opens it (the original game reads only what the current menu or map needs).
  const rawFiles=await json('raw-files.json'),rawFileSet=new Set(rawFiles),lazyFiles={loaded:0,bytes:0};
- const pageCache=options.readRange?createPageCache({fetchRange:(path,start,end)=>options.readRange('raw-files/'+path,start,end),limitBytes:options.pageCacheBytes??(256<<20)}):null;
+ const pageCache=options.readRange?createPageCache({fetchRange:(path,start,end)=>options.readRange('raw-files/'+path,start,end),limitBytes:options.pageCacheBytes??(256<<20),seed:options.pageSeed||null}):null;
  if(!options.readSync)for(const path of rawFiles)extraFiles.set(path,new Uint8Array(await read('raw-files/'+path)));
  const extraFilesGet=path=>{let data=extraFiles.get(path);if(data||!options.readSync||!rawFileSet.has(path))return data;
   // With options.readRange (browser worker) a file is paged: only the byte ranges the engine reads are fetched and the
@@ -878,6 +878,8 @@ export async function testEngine(read, clock={unixMs:()=>Date.now(),monotonicMs:
      for(let i=0;i<count;i++){const o=get(objects+i*4);if(!o||safe(o)!==className||safe(get(o+0x28))!=='Class')continue;const seen=new Set();
       for(let p=get(o+0x4c);p&&!seen.has(p)&&seen.size<1500;p=get(p+0x3c)){seen.add(p);const n=safe(p);if(filter&&!filter.test(n))continue;out.push(n+':'+safe(get(p+0x28))+(filter?' '+Array.from({length:8},(_,k)=>(get(p+0x40+k*4)>>>0).toString(16)).join(' '):''));}break;}
      return out;},
+    // Game-file pages used so far ('path#index', 1 MB pages) and cache counters: material for per-map preload lists.
+    pages:()=>pageCache?{used:pageCache.used(),stats:pageCache.stats()}:null,
     logs:()=>logs,state:()=>({ticks:live.ticks,errors:live.errors.slice(-5),activePage:null})
    }};
   }

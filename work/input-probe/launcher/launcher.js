@@ -651,7 +651,7 @@ async function launchGame(srv){const s={...DEFAULTS,...localSettings()};if(runni
  // Join options as the original client sends them: server password and spectator slot in the URL; admin login runs the
  // engine's AdminLogin command once the map is up (the password stays in memory only).
  const joinOptions=(srv.joinPassword?'?password='+srv.joinPassword.replace(/[?#\s]/g,''):'')+(srv.spectator?'?SpectatorOnly=1':'');pendingAdminLogin=srv.adminPassword||'';
- worker.postMessage({canvas:offscreen,live:true,audio:new URLSearchParams(location.search).get('audio')!=='0',map:devMap?devMap+joinOptions:devMap,ini,fpsLimit:s.fpsLimit==='auto'?0:Number(s.fpsLimit)},[offscreen]);
+ worker.postMessage({canvas:offscreen,live:true,preloadMap:srv.mapPackage||(devMap?String(devMap).split('?')[0]:''),audio:new URLSearchParams(location.search).get('audio')!=='0',map:devMap?devMap+joinOptions:devMap,ini,fpsLimit:s.fpsLimit==='auto'?0:Number(s.fpsLimit)},[offscreen]);
  presence('game');}
 let selectedTarget=null;
 
@@ -859,6 +859,7 @@ $('#chatForm').onsubmit=async e=>{e.preventDefault();const input=$('#chatInput')
  try{await api('chat',{text});input.value='';await pollChat();}catch(err){$('#chatError').textContent=err.status===429?t('chatTooFast'):err.message;$('#chatError').classList.remove('hidden');}};
 
 // Console commands for development and tests: aaConsole('GETALL Pawn Location') -> result arrives in window.aaExec.
+window.aaPages=()=>{if(worker)worker.postMessage({kind:'pages',id:Date.now()});};
 window.aaConsole=command=>{if(worker)worker.postMessage({kind:'exec',command,id:Date.now()});};
 window.aaSockets=()=>{if(worker)worker.postMessage({kind:'sockets',id:Date.now()});};
 // Tests: raw input to the game worker, e.g. aaInput({kind:'move',dx,dy,x,y}).
