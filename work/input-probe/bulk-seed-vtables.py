@@ -2,8 +2,11 @@
 A vtable here is a run of at least 4 consecutive 16-byte-aligned pointers into a module's .text found in .rdata/.data.
 Seeds go where each unit's build reads them: engine-extra/exports-seeds.json, paths/exports-seeds.json and
 <game module>/seeds.json. Then build: engine-extra/build.py, paths/build.py, build-game-modules.py, build-wasm.py.
-Run from anywhere with the aa-tools Python (needs pefile): <codex>/work/aa-tools/bin/python bulk-seed-vtables.py"""
-import glob,json,os,struct
+With --pushed also every 16-byte-aligned function address pushed as an argument ('push imm32': callbacks, UnrealScript
+native registration). Units listed in SKIP (Editor) are left alone.
+Run from anywhere with the aa-tools Python (needs pefile): <codex>/work/aa-tools/bin/python bulk-seed-vtables.py [--pushed]"""
+import glob,json,os,struct,sys
+PUSHED='--pushed' in sys.argv;SKIP={'editor'}
 import pefile
 ROOT='/Users/pracaai/Documents/Codex/2026-10-30/lovable-plugin-lovable-openai-curated-remote-2/work/input-probe/'
 done=set()
@@ -17,6 +20,7 @@ for m in json.load(open(ROOT+'game-modules.json')):
     if os.path.exists(d+'/relocated.dll'):targets.append((u,d+'/relocated.dll',json.load(open(d+'/metadata.json'))['base'],d+'/seeds.json'))
 total=0
 for unit,dll,base,seedfile in targets:
+    if unit in SKIP:continue
     p=pefile.PE(dll,fast_load=True);data=p.get_memory_mapped_image()
     text=[s for s in p.sections if s.Name.startswith(b'.text')]
     if not text:continue
@@ -31,6 +35,13 @@ for unit,dll,base,seedfile in targets:
                 if len(run)>=4:found|=set(run)
                 run=[]
             o+=4
+    if PUSHED:
+        o=text[0].VirtualAddress;end=o+text[0].Misc_VirtualSize;i=data.find(b'\x68',o)
+        while 0<=i<end-5:
+            v=struct.unpack_from('<I',data,i+1)[0]
+            # a pushed constant is only taken as a function when the bytes before it end one (padding or ret)
+            if t0<=v<t1 and v%16==0 and (data[v-base-1] in (0xcc,0x90,0xc3) or data[v-base-3]==0xc2):found.add(v)
+            i=data.find(b'\x68',i+1)
     new=sorted(found-done)
     if not new:continue
     seeds=json.load(open(seedfile)) if os.path.exists(seedfile) else []
