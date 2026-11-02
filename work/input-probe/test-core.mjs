@@ -352,6 +352,9 @@ export async function testEngine(read, clock={unixMs:()=>Date.now(),monotonicMs:
     if(size===156){view.setUint16(p+148,3,true);new Uint8Array(e.memory.buffer)[p+154]=1;}
     e.ret_std(1,4);return;
    }
+   // Language and locale of the system and user: US English (0x0409), the language of the 2.8.5 client's int files.
+   if(['GetSystemDefaultLangID','GetUserDefaultLangID','GetSystemDefaultUILanguage','GetUserDefaultUILanguage'].includes(symbol)){e.ret_std(0x0409,0);return;}
+   if(symbol==='GetSystemDefaultLCID'||symbol==='GetUserDefaultLCID'||symbol==='GetThreadLocale'){e.ret_std(0x0409,0);return;}
    if(symbol==='GetLocalTime'){systemTimeEvents.push({pointer:arg(0),fields:writeLocalSystemTime(view,arg(0),clock.unixMs())});e.ret_std(0,4);return;}
    if(symbol==='GetSystemTimeAsFileTime'){const t=(BigInt(Math.floor(clock.unixMs()))+11644473600000n)*10000n;view.setBigUint64(arg(0),t,true);e.ret_std(0,4);return;}
    if(symbol==='GetCurrentProcessId'||symbol==='GetCurrentThreadId'){e.ret_std(symbol==='GetCurrentThreadId'?currentThreadId:1,0);return;}
