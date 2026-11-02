@@ -16,6 +16,7 @@ const PROJECT_LINKS={
 const STRINGS=await (await fetch(new URL('strings.json',import.meta.url))).json();
 // Texts the launcher needs that are not on the design screens (messages and states).
 const EXTRA={
+ honorFrom:{en:'From honor',pl:'Od honoru'},
  promotionHonor:{en:'Rank: {r}. Promotion to {n} at honor {h}.',pl:'Stopień: {r}. Awans na {n} przy honorze {h}.'},
  fromAATracker:{en:'History from AATracker.net (tracked since {d})',pl:'Historia z AATracker.net (od {d})'},
  allCountries:{en:'All countries',pl:'Wszystkie kraje'},sortDefault:{en:'Default order (fullest first)',pl:'Domyślna kolejność (najpełniejsze na górze)'},
@@ -1012,7 +1013,7 @@ function drawRanking(){const d=rkData;
  if(!d)return table.replaceChildren(emptyEl('statsUnavailable'));
  const cols=rk.tab==='players'?[['#','pos',''],['player','name',''],['honor','honor','r h'],['kills','kills','r k'],['deaths','deaths','r d'],['kdLabel','kd','r'],['score','score','r sc'],['time_played','seconds','r']]
   :rk.tab==='clans'?[['#','position',''],['clanCol','tag',''],['members','members','r'],['avg_honor','avgHonor','r h'],['kills','kills','r k'],['deaths','deaths','r d'],['kdLabel','kd','r'],['score','score','r sc'],['time','seconds','r']]
-  :[['rank_2','score',''],['','name',''],['scoreNeeded','score','r sc'],['players_2','players','r'],['activity','a','r'],['popularity','p','r'],['experience','e','r']];
+  :[['rank_2','score',''],['','name',''],['honorFrom','score','r h'],['players_2','players','r'],['activity','a','r'],['popularity','p','r'],['experience','e','r']];
  let rows=[...d.rows];if(rk.sort&&rk.tab!=='ranks'){const [k,dir]=rk.sort;rows.sort((a,b)=>((a[k]>b[k])-(a[k]<b[k]))*dir);}
  const head=el('div','rk-row rk-'+rk.tab+' rk-hd');for(const [l,k,c] of cols){const b=el('button','label '+c.split(' ')[0],l==='#'?'#':l?t(l):'');b.type='button';
   if(rk.tab!=='ranks'&&k!=='name'){b.onclick=()=>{rk.sort=[k==='pos'?'position':k,rk.sort?.[0]===k&&rk.sort[1]===-1?1:-1];drawRanking();};}else b.disabled=true;head.appendChild(b);}
@@ -1023,7 +1024,7 @@ function drawRanking(){const d=rkData;
   else if(rk.tab==='clans'){const n=el('span','pl');if(r.country)n.appendChild(flagImg(r.country,countryName(r.country)));n.appendChild(clanLink(r.tag,'['+r.tag+'] '+r.name));
    row.append(el('span','mono pos',String(r.position)),n,el('span','mono r',String(r.members)),el('span','mono r h',String(r.avgHonor)),el('span','mono r k',nf(r.kills)),el('span','mono r d',nf(r.deaths)),kdEl(r.kd,'r'),el('span','mono r sc',nf(r.score)),el('span','mono r',hours(r.seconds)));}
   else{const ind=k=>{const w=el('span','r ind');if(r.indicators[k]==null)w.textContent='-';else w.appendChild(meterEl(r.indicators[k],'var(--aac-'+k+')'));return w;};
-   row.append(insignia(r,28),el('span','pl',r.name+' · '+r.abbr),el('span','mono r sc',nf(r.score)),el('span','mono r',nf(r.players)),ind('activity'),ind('popularity'),ind('experience'));}
+   row.append(insignia(r,28),el('span','pl',r.name+' · '+r.abbr),el('span','mono r h',String(r.score)+(r.score===110?'':'+')),el('span','mono r',nf(r.players)),ind('activity'),ind('popularity'),ind('experience'));}
   return row;}));
  // Podium: top 3 of the players ranking
  if(players&&rk.page===1&&!rk.q&&d.rows.length)for(const r of d.rows.slice(0,3)){const c=el('div','pod pod'+r.position);const w=el('div','pw');const nm=el('div','pn');if(r.country)nm.appendChild(flagImg(r.country));nm.appendChild(playerLink(r.name));
