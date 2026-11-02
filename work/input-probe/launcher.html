@@ -363,21 +363,27 @@
 </section></div>
 <div class="overlay hidden" id="supportModalOverlay"><section id="supportModal" class="window w640 modal donate" role="dialog" aria-modal="true" aria-labelledby="supportTitle">
   <div class="modal-head"><h2 id="supportTitle" data-i18n="donate">Donate</h2><button type="button" class="btn btn-outline" data-close data-i18n="close">Close</button></div>
-  <p class="body" data-i18n="donateIntro"></p>
-  <div class="vip-card">
-    <div class="vip-top"><span class="vip-badge big">&#9733; VIP</span><div class="vip-price"><span class="mono" id="vipPrice"></span><span class="hint" data-i18n="perMonth">per month</span></div></div>
-    <ul class="vip-perks">
-      <li><span class="vip-badge">&#9733; VIP</span><span data-i18n="perkBadge"></span></li>
-      <li><span class="perk-ico chat" aria-hidden="true"></span><span data-i18n="perkChat"></span></li>
-      <li><span class="perk-ico discord" aria-hidden="true"></span><span data-i18n="perkDiscord"></span></li>
-      <li><span class="perk-ico early" aria-hidden="true"></span><span data-i18n="perkEarly"></span></li>
+  <p class="body" data-i18n="donateIntro2"></p>
+  <div class="donate-amount">
+    <div class="donate-top"><span class="label" data-i18n="donateAmount">Amount</span><span class="mono donate-value" id="donateValue">$25</span></div>
+    <input type="range" id="donateRange" class="donate-range" min="0" max="40" step="1" value="13" aria-labelledby="donateValue">
+    <div class="donate-picks"><button type="button" class="btn btn-outline" data-donate="5">$5</button><button type="button" class="btn btn-outline" data-donate="25">$25</button><button type="button" class="btn btn-outline" data-donate="100">$100</button><button type="button" class="btn btn-outline" data-donate="500">$500</button><button type="button" class="btn btn-outline" data-donate="1000">$1000</button></div>
+    <label class="donate-check"><input type="checkbox" id="donateShowName" checked> <span data-i18n="donateShowName">Show my name in the chat</span></label>
+    <input type="text" id="donateMessage" class="input" maxlength="120" data-i18n-placeholder="donateMessage" placeholder="Short message for the chat (optional)">
+  </div>
+  <div class="donate-uses"><span class="label" data-i18n="donateWhere">Where the money goes</span>
+    <ul>
+      <li><strong data-i18n="useDev"></strong><span data-i18n="useDevT"></span></li>
+      <li><strong data-i18n="useServers"></strong><span data-i18n="useServersT"></span></li>
+      <li><strong data-i18n="useMarketing"></strong><span data-i18n="useMarketingT"></span></li>
+      <li><strong data-i18n="usePrize"></strong><span data-i18n="usePrizeT"></span></li>
     </ul>
-    <p class="hint vip-fair" data-i18n="vipFair"></p>
   </div>
   <p class="vip-status hidden" id="vipStatus"></p>
-  <div class="donate-foot"><div class="tile"><span class="label" data-i18n="this_month_s_goal">This month's goal</span><span class="mono big" id="supportGoal"></span><span class="hint" data-i18n="server_and_game_file_hosting_costs"></span></div>
-  <a class="btn btn-donate-big" id="supportLink" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 21.2 10.6 20C5.4 15.3 2 12.3 2 8.5 2 5.4 4.4 3 7.5 3c1.7 0 3.4.8 4.5 2.1C13.1 3.8 14.8 3 16.5 3 19.6 3 22 5.4 22 8.5c0 3.8-3.4 6.8-8.6 11.5L12 21.2z"/></svg><span data-i18n="donate">Donate</span></a></div>
-  <p class="hint" data-i18n="vipHow"></p>
+  <button type="button" class="btn btn-donate-big" id="donateGo" aria-disabled="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 21.2 10.6 20C5.4 15.3 2 12.3 2 8.5 2 5.4 4.4 3 7.5 3c1.7 0 3.4.8 4.5 2.1C13.1 3.8 14.8 3 16.5 3 19.6 3 22 5.4 22 8.5c0 3.8-3.4 6.8-8.6 11.5L12 21.2z"/></svg><span>Donate $25</span></button>
+  <p class="hint" data-i18n="donateSoon"></p>
+  <p class="hint" data-i18n="vipFair"></p>
+  <a id="supportLink" hidden></a><span id="supportGoal" hidden></span><span id="vipPrice" hidden></span>
 </section></div>
 <!-- Report a player (from the Personnel Jacket) -->
 <div class="overlay hidden" id="reportModalOverlay"><section id="reportModal" class="window w440 modal" role="dialog" aria-modal="true" aria-labelledby="reportTitle">

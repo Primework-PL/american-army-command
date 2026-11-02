@@ -31,5 +31,16 @@ class Chat:
    self.next+=1
    self.messages.append(m);self.messages=self.messages[-KEEP:];self._save()
   return m
+ def donation(self,name,amount,message='',anonymous=False,country=None,now=None):
+  """Thank-you line in the lobby chat for a donation: '<name> supported the project with $<amount>' plus the
+  donor's optional short message. Posted by the payment handler (later Stripe) or by an admin (donation.py)."""
+  now=now or time.time();amount=float(amount)
+  if not 0<amount<=100000:raise ChatError(400,'Bad amount')
+  message=''.join(c for c in str(message or '') if unicodedata.category(c)[0]!='C' or c==' ').strip()[:120]
+  with self.lock:
+   m={'id':self.next,'at':int(now),'kind':'donation','name':None if anonymous else str(name)[:20],'country':None if anonymous else country,
+      'amount':round(amount,2),'currency':'USD','text':message}
+   self.next+=1;self.messages.append(m);self.messages=self.messages[-KEEP:];self._save()
+  return m
  def since(self,last_id,limit=100):
   return [m for m in self.messages if m['id']>last_id][-limit:]

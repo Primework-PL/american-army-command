@@ -37,6 +37,17 @@ const EXTRA={
  perkChat:{en:'Highlighted messages in the chat',pl:'Podświetlone wiadomości w czacie'},
  perkDiscord:{en:'VIP role and a private VIP channel on our Discord',pl:'Ranga VIP i prywatny kanał VIP na naszym Discordzie'},
  perkEarly:{en:'Early access to new maps and test servers',pl:'Wcześniejszy dostęp do nowych map i serwerów testowych'},
+ donorAnonymous:{en:'Someone',pl:'Ktoś'},donatedLine:{en:'supported the project with',pl:'wsparł projekt kwotą'},
+ donateIntro2:{en:'AAO285 is free and stays free. Every donation keeps it alive and growing, and every donor is thanked in the chat.',pl:'AAO285 jest darmowe i takie zostanie. Każda wpłata utrzymuje projekt przy życiu i pozwala mu rosnąć, a każdy darczyńca dostaje podziękowanie na czacie.'},
+ donateAmount:{en:'Amount',pl:'Kwota'},donateShowName:{en:'Show my name in the chat',pl:'Pokaż mój nick na czacie'},
+ donateMessage:{en:'Short message for the chat (optional)',pl:'Krótka wiadomość na czat (opcjonalnie)'},
+ donateWhere:{en:'Where the money goes',pl:'Na co idą pieniądze'},
+ useDev:{en:'Development of the platform',pl:'Rozwój platformy'},useDevT:{en:'New maps, features, the PC launcher and mobile play',pl:'Nowe mapy, funkcje, launcher na PC i gra na telefonie'},
+ useServers:{en:'Servers',pl:'Utrzymanie serwerów'},useServersT:{en:'Game servers, hosting of the game files, backups',pl:'Serwery gry, hosting plików gry, kopie zapasowe'},
+ useMarketing:{en:'Marketing',pl:'Działania marketingowe'},useMarketingT:{en:'Bringing old and new players back to the front',pl:'Sprowadzanie starych i nowych graczy z powrotem na front'},
+ usePrize:{en:'Prize pools',pl:'Pule nagród'},usePrizeT:{en:'Prizes for scrims, cups and tournaments',pl:'Nagrody w scrimach, pucharach i turniejach'},
+ donateSoon:{en:'Payments open soon. The amount you choose here will be ready to send.',pl:'Płatności ruszą wkrótce. Wybrana tutaj kwota będzie gotowa do wysłania.'},
+ donateBtnAmount:{en:'Donate {a}',pl:'Wesprzyj kwotą {a}'},
  vipFair:{en:'No in-game advantage: same weapons, same rules, fair play for everyone.',pl:'Bez przewagi w grze: te same bronie, te same zasady, uczciwa gra dla wszystkich.'},
  vipHow:{en:'After donating, send your player name to an admin on Discord. VIP is switched on within 24 hours.',pl:'Po wpłacie wyślij nazwę gracza adminowi na Discordzie. VIP zostanie włączony w ciągu 24 godzin.'},
  vipActive:{en:'You are a VIP until {d}. Thank you for keeping the servers running!',pl:'Jesteś VIP-em do {d}. Dzięki, że utrzymujesz serwery!'},
@@ -313,7 +324,7 @@ function open(id){if(me&&(HUB_SECTIONS.includes(id)||hubOn)){setHub(true);markHu
  if(hubOn&&!$('#pageView').classList.contains('hidden')){$('#pageView').classList.add('hidden');document.body.classList.remove('paging');}
  hideOverlays();$('#userMenu').classList.add('hidden');const m=$('#'+id+'Overlay');if(!m)return;
  if(id==='profileSettings')loadProfileSettings();if(id==='chat')startChat();else stopChat();if(id==='training')renderTraining();
- if(id==='settings')loadSettingsForm();if(id==='friends'){$('#friendError').classList.add('hidden');$('#friendForm').classList.remove('error');renderFriends();}if(id==='supportModal'||id==='discordModal'||id==='downloads')renderLinks();if(id==='auth')resetAuthError();
+ if(id==='settings')loadSettingsForm();if(id==='friends'){$('#friendError').classList.add('hidden');$('#friendForm').classList.remove('error');renderFriends();}if(id==='supportModal')setDonate(Number($('#donateRange')?.value||13));if(id==='supportModal'||id==='discordModal'||id==='downloads')renderLinks();if(id==='auth')resetAuthError();
  m.classList.remove('hidden');document.body.classList.add('dimmed');(m.querySelector('input:not([type=checkbox]):not([type=file]),select,textarea')||m.querySelector('button'))?.focus();}
 // Closing a window inside the menu goes back to Servers; closing Servers (Back) leaves the menu for the start page.
 function closeAll(){const shown=overlays().find(o=>!o.classList.contains('hidden'));const id=shown?shown.id.replace(/Overlay$/,''):null;hideOverlays();
@@ -362,6 +373,15 @@ $('#avatarFile').onchange=async e=>{const file=e.target.files[0];e.target.value=
 
 // Friends, help, support, Discord
 const isPlaceholder=v=>/\[[A-Z_]+\]/.test(v);
+// Donate: one slider from $1 to $1000 on a stepped scale (fine steps at the bottom, big ones at the top), quick picks,
+// name-in-chat switch and a short message. Payments are not connected yet: the button stays off with a note.
+const DONATE_STEPS=[1,2,3,4,5,6,7,8,9,10,12,15,20,25,30,35,40,45,50,60,70,75,80,90,100,125,150,175,200,250,300,350,400,450,500,600,700,750,800,900,1000];
+function setDonate(i){const r=$('#donateRange');if(!r)return;i=Math.max(0,Math.min(DONATE_STEPS.length-1,i));r.value=String(i);const a=DONATE_STEPS[i];
+ $('#donateValue').textContent='$'+a.toLocaleString('en-US');r.style.setProperty('--fill',(100*i/(DONATE_STEPS.length-1))+'%');
+ $('#donateGo').querySelector('span').textContent=t('donateBtnAmount',{a:'$'+a.toLocaleString('en-US')});
+ for(const b of document.querySelectorAll('[data-donate]'))b.classList.toggle('active',Number(b.dataset.donate)===a);}
+document.addEventListener('input',e=>{if(e.target.id==='donateRange')setDonate(Number(e.target.value));});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-donate]');if(b)setDonate(DONATE_STEPS.indexOf(Number(b.dataset.donate)));});
 function renderLinks(){$('#supportGoal').textContent=PROJECT_LINKS.supportGoal;$('#vipPrice').textContent=PROJECT_LINKS.vipPrice;
  const vs=$('#vipStatus');vs.classList.toggle('hidden',!me?.vip);if(me?.vip)vs.textContent=t('vipActive',{d:dateStr(me.vipUntil)});$('#discordInvite').textContent=PROJECT_LINKS.discordInvite;
  $('#dlSoon').classList.toggle('hidden',!isPlaceholder(PROJECT_LINKS.desktopLauncher));$('#dlDesktopMeta').textContent=PROJECT_LINKS.desktopLauncherMeta||'';
@@ -846,6 +866,10 @@ function updateChatBadge(){if(chat.open){chat.seen=chat.last;localStorage.setIte
 function renderChatLog(){const log=$('#chatLog');const atBottom=log.scrollHeight-log.scrollTop-log.clientHeight<40;log.replaceChildren();
  if(!chat.msgs.length){log.appendChild(el('p','chat-empty',t('chatEmpty')));return;}let day='';
  for(const m of chat.msgs){const d=new Date(m.at*1000);const dk=d.toDateString();if(dk!==day){day=dk;log.appendChild(el('p','chat-day',dk===new Date().toDateString()?t('today'):d.toLocaleDateString(lang==='pl'?'pl-PL':'en-US',{day:'numeric',month:'long'})));}
+  if(m.kind==='donation'){const row=el('div','chat-msg donation');row.append(el('time','',d.toLocaleTimeString(lang==='pl'?'pl-PL':'en-US',{hour:'2-digit',minute:'2-digit'})),m.country?flagImg(m.country,countryName(m.country)):el('span'));
+   const line=el('span','txt');const who=m.name?el('a','who',m.name):el('strong','who',t('donorAnonymous'));if(m.name){who.href='#/player/'+encodeURIComponent(m.name);who.style.color=nameColor(m.name);}
+   line.append(who,' ',t('donatedLine'),' ',el('strong','amt','$'+Number(m.amount).toLocaleString('en-US',{maximumFractionDigits:2})));if(m.text){line.append(el('span','dmsg','“'+m.text+'”'));}
+   row.append(el('span','who-box',''),line);log.appendChild(row);continue;}
   const row=el('div','chat-msg'+(m.name===me?.username?' own':'')+(m.vip?' vip':''));const time=el('time','',d.toLocaleTimeString(lang==='pl'?'pl-PL':'en-US',{hour:'2-digit',minute:'2-digit'}));
   const who=el('a','who',m.name);who.href='#/player/'+encodeURIComponent(m.name);who.style.color=nameColor(m.name);
   const whoBox=el('span','who-box');whoBox.append(who);if(m.vip)whoBox.append(vipBadge());row.append(time,m.country?flagImg(m.country,countryName(m.country)):el('span'),whoBox,el('span','txt',m.text));log.appendChild(row);}
