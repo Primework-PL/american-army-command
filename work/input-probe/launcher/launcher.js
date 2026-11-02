@@ -16,6 +16,7 @@ const PROJECT_LINKS={
 const STRINGS=await (await fetch(new URL('strings.json',import.meta.url))).json();
 // Texts the launcher needs that are not on the design screens (messages and states).
 const EXTRA={
+ allCountries:{en:'All countries',pl:'Wszystkie kraje'},sortDefault:{en:'Default order (fullest first)',pl:'Domyślna kolejność (najpełniejsze na górze)'},
  touchMenu:{en:'Menu',pl:'Menu'},touchScore:{en:'Score',pl:'Wyniki'},touchReload:{en:'Reload',pl:'Przeład.'},touchUse:{en:'Use',pl:'Użyj'},touchProne:{en:'Prone',pl:'Leżeć'},
  touchCrouch:{en:'Crouch',pl:'Kucnij'},touchJump:{en:'Jump',pl:'Skok'},touchAim:{en:'Aim',pl:'Celuj'},touchFire:{en:'Fire',pl:'Ognia'},touchRotate:{en:'Turn your phone sideways to play',pl:'Obróć telefon poziomo, aby grać'},
  downloads:{en:'Downloads',pl:'Pobieranie'},downloadsSubtitle:{en:'Two ways to play. Same account, servers, friends and chat.',pl:'Dwa sposoby gry. To samo konto, serwery, znajomi i czat.'},
@@ -166,11 +167,13 @@ const TRAINING_PICS=new Set(["BRM_range", "ES2McKenna", "Eagle_Tower", "M24_Rang
 const PH_TONES=['#2b3138','#2a2f37','#352e23','#2b3440','#30332b','#2e2a33'];
 const placeholder=m=>{const w=m.replace(/[^A-Za-z0-9 ]+/g,' ').trim().split(/\s+/).filter(x=>x&&x!=='SF');return (w.length>1?w[0][0]+w[1][0]:w[0].slice(0,2)).toUpperCase();};
 const countryName=c=>{try{return new Intl.DisplayNames([lang],{type:'region'}).of(c.toUpperCase());}catch{return c.toUpperCase();}};
-const sbFilter={type:'all',q:'',map:'',hideEmpty:false,hideFull:false};
+const sbFilter={type:'all',q:'',map:'',country:'',hideEmpty:false,hideFull:false};
+// Order: by default the fullest servers first (then lower ping); Players and Ping headers switch the order, ↺ restores it.
+const sbSort={key:'players',dir:'desc'};const sortDefault=()=>sbSort.key==='players'&&sbSort.dir==='desc';
 function demoServers(){const real=new Set(servers.filter(s=>!s.demo).map(s=>s.name));
  return (SAMPLES.servers||[]).filter(s=>!real.has(s.name)).map(s=>{const d=SAMPLES.serverDetail?.server===s.name?SAMPLES.serverDetail:null;
   return {id:'demo:'+s.name,name:s.name,map:s.map,mode:s.mode,country:s.country,official:s.tags.includes('official'),test:s.tags.includes('test'),password:s.tags.includes('password'),
-   players:s.players,maxPlayers:s.maxPlayers,ping:s.ping,thumb:s.thumb,demo:true,address:d?.address,round:d?.round,timeLeft:d?.timeLeft,playerList:d?.players,morePlayers:d?.morePlayers};});}
+   players:s.players,maxPlayers:s.maxPlayers,ping:s.ping,thumb:MAP_THUMBS.has(slug(s.map))?slug(s.map):null,demo:true,address:d?.address,round:d?.round,timeLeft:d?.timeLeft,playerList:d?.players,morePlayers:d?.morePlayers};});}
 async function refreshServers(){const t0=performance.now();let real=[];
  try{const d=await api('servers');const rtt=Math.round(performance.now()-t0);real=d.servers.map(s=>({...s,ping:s.ping??rtt,thumb:MAP_THUMBS.has(slug(s.map))?slug(s.map):null}));online=d.online;$('#onlineCount').textContent=d.online;$('#hubOnline').textContent=d.online;}catch{}
  servers=real;servers=[...real,...demoServers()];
@@ -185,7 +188,9 @@ function renderHeader(){$('#sbOnline').textContent=online;$('#sbServers').textCo
  document.querySelector('.hub-online')?.classList.toggle('up',online>0);}
 function visibleServers(){const q=sbFilter.q.trim().toLowerCase();return servers.filter(s=>
  (sbFilter.type==='all'||(sbFilter.type==='official')===!!s.official)&&(!q||s.name.toLowerCase().includes(q)||s.map.toLowerCase().includes(q))&&
- (!sbFilter.map||s.map===sbFilter.map)&&!(sbFilter.hideEmpty&&s.players===0)&&!(sbFilter.hideFull&&s.players>=s.maxPlayers));}
+ (!sbFilter.map||s.map===sbFilter.map)&&(!sbFilter.country||s.country===sbFilter.country)&&!(sbFilter.hideEmpty&&s.players===0)&&!(sbFilter.hideFull&&s.players>=s.maxPlayers))
+ .sort((a,b)=>{const m=sbSort.dir==='desc'?-1:1;if(sbSort.key==='ping')return m*((a.ping??9999)-(b.ping??9999))||(b.players-a.players);
+  return m*((a.players/a.maxPlayers)-(b.players/b.maxPlayers))||m*(a.players-b.players)||((a.ping??9999)-(b.ping??9999));});}
 function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;}
 function flagImg(c,alt=''){const i=el('img','flag');i.src='launcher/assets/flags/'+c+'.svg';i.alt=alt;return i;}
 function thumbEl(s){const th=el('span','thumb');th.setAttribute('aria-hidden','true');
@@ -201,16 +206,32 @@ function renderServers(){const home=servers.find(s=>!s.demo);if(home){$('#homeSe
   const who=el('span','who'),line=el('span','line');line.appendChild(el('span','sname',s.name));
   if(s.password){const lk=el('span','lock');lk.innerHTML=LOCK_SVG;lk.title=t('passwordProtected');lk.setAttribute('role','img');lk.setAttribute('aria-label',t('passwordProtected'));line.appendChild(lk);}
   for(const [cls,k] of serverTags(s))line.appendChild(el('span','tag '+cls,t(k)));
-  who.append(line);
+  who.append(line,el('span','sub smapline',s.map));
   const full=s.players>=s.maxPlayers,fill=el('span','fill'),meter=el('span','meter'+(full?' full':'')),bar=el('span');
   bar.style.width=Math.round(Math.min(1,s.players/s.maxPlayers)*100)+'%';meter.appendChild(bar);fill.append(el('span','mono',s.players+' / '+s.maxPlayers),meter);
   b.append(thumbEl(s),flagImg(s.country,countryName(s.country)),who,el('span','smap',s.map),fill,el('span','ping '+pingClass(s.ping),String(s.ping)));
   b.onclick=()=>{selectedServer=s.id;renderServers();};b.ondblclick=()=>{selectedServer=s.id;renderServers();if(!$('#playGo').disabled)$('#playGo').click();};
   box.appendChild(b);}
  renderDetail();}
-function renderMapOptions(){const sel=$('#sbMap');const maps=[...new Set(servers.map(s=>s.map))].sort();const cur=sbFilter.map;
- sel.innerHTML='';sel.appendChild(Object.assign(el('option','',t('all_maps')),{value:''}));for(const m of maps)sel.appendChild(Object.assign(el('option','',m),{value:m}));
- sel.value=maps.includes(cur)?cur:'';sbFilter.map=sel.value;}
+// Map and country pickers: drop-downs with map pictures / flags and how many servers use each.
+function renderMapOptions(){const maps=[...new Set(servers.map(s=>s.map))].sort();if(!maps.includes(sbFilter.map))sbFilter.map='';
+ const count=m=>servers.filter(s=>s.map===m).length,mapThumb=m=>thumbEl({map:m,thumb:MAP_THUMBS.has(slug(m))?slug(m):null});
+ const btn=$('#sbMapBtn');btn.replaceChildren();if(sbFilter.map)btn.append(mapThumb(sbFilter.map),el('span','pk-t',sbFilter.map));else btn.append(el('span','pk-t',t('all_maps')));btn.append(el('i','pk-caret'));
+ const pop=$('#sbMapPop');pop.replaceChildren();const opt=(value,kids,label)=>{const o=el('button','pk-opt'+(sbFilter.map===value?' on':''));o.type='button';o.setAttribute('role','option');o.setAttribute('aria-selected',String(sbFilter.map===value));o.append(...kids);o.onclick=()=>{sbFilter.map=value;closePicks();renderServers();};return o;};
+ pop.append(opt('',[el('span','pk-all',t('all_maps')),el('span','pk-n',String(servers.length))]));
+ for(const m of maps)pop.append(opt(m,[mapThumb(m),el('span','pk-name',m),el('span','pk-n',String(count(m)))]));
+ const countries=[...new Set(servers.map(s=>s.country).filter(Boolean))].sort((a,b)=>countryName(a).localeCompare(countryName(b)));if(!countries.includes(sbFilter.country))sbFilter.country='';
+ const cb=$('#sbCountryBtn');cb.replaceChildren();if(sbFilter.country)cb.append(flagImg(sbFilter.country,''),el('span','pk-t',countryName(sbFilter.country)));else cb.append(el('span','pk-t',t('allCountries')));cb.append(el('i','pk-caret'));
+ const cp=$('#sbCountryPop');cp.replaceChildren();const copt=(value,kids)=>{const o=el('button','pk-opt'+(sbFilter.country===value?' on':''));o.type='button';o.setAttribute('role','option');o.append(...kids);o.onclick=()=>{sbFilter.country=value;closePicks();renderServers();};return o;};
+ cp.append(copt('',[el('span','pk-all',t('allCountries')),el('span','pk-n',String(servers.length))]));
+ for(const c of countries)cp.append(copt(c,[flagImg(c,''),el('span','pk-name',countryName(c)),el('span','pk-n',String(servers.filter(s=>s.country===c).length))]));
+ for(const h of $$('#play .sort-h')){const on=h.dataset.sort===sbSort.key;h.classList.toggle('on',on);h.dataset.dir=on?sbSort.dir:'';h.setAttribute('aria-sort',on?(sbSort.dir==='desc'?'descending':'ascending'):'none');}
+ $('#sortReset').classList.toggle('hidden',sortDefault());}
+function closePicks(){for(const id of ['sbMap','sbCountry']){$('#'+id+'Pop').classList.add('hidden');$('#'+id+'Btn').setAttribute('aria-expanded','false');}}
+for(const id of ['sbMap','sbCountry'])$('#'+id+'Btn').onclick=e=>{e.stopPropagation();const pop=$('#'+id+'Pop'),open=pop.classList.contains('hidden');closePicks();pop.classList.toggle('hidden',!open);$('#'+id+'Btn').setAttribute('aria-expanded',String(open));};
+document.addEventListener('click',e=>{if(!e.target.closest('.pick'))closePicks();});
+for(const h of $$('#play .sort-h'))h.onclick=()=>{const k=h.dataset.sort;if(sbSort.key===k)sbSort.dir=sbSort.dir==='desc'?'asc':'desc';else{sbSort.key=k;sbSort.dir=k==='ping'?'asc':'desc';}renderServers();};
+$('#sortReset').onclick=()=>{sbSort.key='players';sbSort.dir='desc';renderServers();};
 function renderDetail(){const s=servers.find(x=>x.id===selectedServer);$('#serverDetail').classList.toggle('hidden',!s);if(!s)return;
  const mapBox=$('#sdMap');mapBox.querySelector('img')?.remove();mapBox.style.background='';
  if(s.thumb){const i=el('img');i.src='launcher/assets/maps/'+s.thumb+'.jpg';i.alt=t('map_thumbnail')+' '+s.map;mapBox.prepend(i);}
@@ -230,7 +251,7 @@ function renderDetail(){const s=servers.find(x=>x.id===selectedServer);$('#serve
 let running=false,pendingAdminLogin='';
 $$('#play .seg [data-type]').forEach(b=>b.onclick=()=>{sbFilter.type=b.dataset.type;$$('#play .seg [data-type]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));renderServers();});
 $('#sbSearch').oninput=e=>{sbFilter.q=e.target.value;renderServers();};
-$('#sbMap').onchange=e=>{sbFilter.map=e.target.value;renderServers();};
+
 $('#hideEmpty').onchange=e=>{sbFilter.hideEmpty=e.target.checked;renderServers();};
 $('#hideFull').onchange=e=>{sbFilter.hideFull=e.target.checked;renderServers();};
 $('#sbRefresh').onclick=async()=>{const b=$('#sbRefresh');if(b.classList.contains('spin'))return;b.classList.add('spin');const t=Date.now();try{await refreshServers();}finally{setTimeout(()=>b.classList.remove('spin'),Math.max(0,600-(Date.now()-t)));}};
