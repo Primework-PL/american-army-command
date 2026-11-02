@@ -1,6 +1,7 @@
 // Fixed-function Direct3D 9 geometry on WebGL2: vertex layouts (FVF or declarations), guest-memory textures,
 // texture-stage combiners, alpha test, cull mode and the world/view/projection chain.
 // Anything outside the translated subset is reported in the draw record and the draw is skipped: no pixels are invented.
+import {cappedLog} from './capped-log.mjs';
 import {TEXTURE_FORMATS} from './d3d-resources.mjs';
 export const PRIMITIVES={1:{mode:'POINTS',count:n=>n},2:{mode:'LINES',count:n=>n*2},3:{mode:'LINE_STRIP',count:n=>n+1},4:{mode:'TRIANGLES',count:n=>n*3},5:{mode:'TRIANGLE_STRIP',count:n=>n+2},6:{mode:'TRIANGLE_FAN',count:n=>n+2}};
 const DECL_TYPES={0:{size:1,type:'FLOAT'},1:{size:2,type:'FLOAT'},2:{size:3,type:'FLOAT'},3:{size:4,type:'FLOAT'},4:{size:4,type:'UNSIGNED_BYTE',normalized:true,bgra:true},5:{size:4,type:'UNSIGNED_BYTE'},6:{size:2,type:'SHORT'},7:{size:4,type:'SHORT'},8:{size:4,type:'UNSIGNED_BYTE',normalized:true},9:{size:2,type:'SHORT',normalized:true},10:{size:4,type:'SHORT',normalized:true}};
@@ -70,7 +71,7 @@ export function combinerSource(stages,problems){
  }
  return src;
 }
-export function createGeometryRenderer(gl,{framebuffer,width,height,events=[]}){
+export function createGeometryRenderer(gl,{framebuffer,width,height,events=cappedLog()}){
  let errorChecks=0;
  const programs=new Map(),buffers=new Map(),textures=new Map();
  const s3tc=gl.getExtension('WEBGL_compressed_texture_s3tc');

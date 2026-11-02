@@ -7,9 +7,10 @@
 //   network.sendTo(socket, bytes, address, port), network.receiveFrom(socket, max) -> {data,address,port}|null
 // The default backend is a closed virtual network: names do not resolve and connections are refused,
 // so the original code takes its own offline paths while every request is recorded.
+import {cappedLog} from './capped-log.mjs';
 export const WSA={EWOULDBLOCK:10035,EINPROGRESS:10036,ENOTSOCK:10038,EINVAL:10022,EFAULT:10014,ECONNREFUSED:10061,ENOTCONN:10057,EAFNOSUPPORT:10047,HOST_NOT_FOUND:11001,NOTINITIALISED:10093,EADDRINUSE:10048};
 const SOCKET_ERROR=0xffffffff,INVALID_SOCKET=0xffffffff;
-export function closedNetwork(events=[]){
+export function closedNetwork(events=cappedLog()){
  return {name:'closed virtual network',
   resolve:name=>{events.push({operation:'resolve',name,result:'not found'});return null;},
   connect:s=>{events.push({operation:'connect',to:s.remote,result:'refused'});return {error:WSA.ECONNREFUSED};},
@@ -17,7 +18,7 @@ export function closedNetwork(events=[]){
   sendTo:(s,bytes,address,port)=>{events.push({operation:'sendto',from:s.local,to:{address,port},bytes:bytes.length,result:'dropped: no route'});return bytes.length;},
   receiveFrom:()=>null};
 }
-export function createWinsock({view,network=closedNetwork(),events=[],threadError=()=>{},firstHandle=0x7a000004}){
+export function createWinsock({view,network=closedNetwork(),events=cappedLog(),threadError=()=>{},firstHandle=0x7a000004}){
  const get=p=>view.getUint32(p,true),put=(p,v)=>view.setUint32(p,v>>>0,true),valid=(p,n=4)=>Number.isInteger(p)&&p>0&&p+n<=view.byteLength;
  const sockets=new Map();let next=firstHandle,started=0,ntoaBuffer=0,hostentBuffer=0;
  const ip=v=>[v&255,(v>>>8)&255,(v>>>16)&255,v>>>24];const fromIp=a=>(a[0]|(a[1]<<8)|(a[2]<<16)|(a[3]<<24))>>>0;

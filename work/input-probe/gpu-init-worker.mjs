@@ -36,12 +36,15 @@ self.onmessage=async ({data})=>{
   let loadedFiles=0,loadedBytes=0;const read=async n=>{const response=await fetch(new URL(n,import.meta.url),{cache:'no-store'});if(!response.ok)throw Error('Missing '+n);const buffer=await response.arrayBuffer();loadedFiles++;loadedBytes+=buffer.byteLength;self.postMessage({status:'FILES',files:loadedFiles,bytes:loadedBytes,name:n});return buffer;};
   // Game files are fetched when the engine first opens them (synchronous requests are allowed in workers).
   const readSync=n=>{const x=new XMLHttpRequest();x.open('GET',new URL(n,import.meta.url),false);x.responseType='arraybuffer';x.send();if(x.status!==200)throw Error('Missing '+n);loadedFiles++;loadedBytes+=x.response.byteLength;self.postMessage({status:'FILES',files:loadedFiles,bytes:loadedBytes,name:n,lazy:true});return x.response;};
+  // Byte range of a game file (synchronous; the page cache in paged-files.mjs asks only for what the engine reads).
+  const readRange=(n,start,end)=>{const x=new XMLHttpRequest();x.open('GET',new URL(n,import.meta.url),false);x.responseType='arraybuffer';x.setRequestHeader('Range','bytes='+start+'-'+(end-1));x.send();
+   if(x.status===206){loadedBytes+=x.response.byteLength;return new Uint8Array(x.response);}if(x.status===200){loadedBytes+=x.response.byteLength;return new Uint8Array(x.response).slice(start,end);}throw Error('Missing '+n+' ('+x.status+')');};
   let logCount=0;const onLog=line=>{logCount++;self.postMessage({status:'LOG',line,count:logCount});};
   // Live sessions get the virtual network: the guest's own host name resolves; americasarmy.com names stay unknown.
   // Game traffic (UDP) goes through the launcher's relay: the session gets its own virtual address for other players.
   let datagrams=null;if(data.live){try{const u=new URL('/net',self.location.href);u.protocol=u.protocol==='https:'?'wss:':'ws:';datagrams=await udpRelayLink(u.href,{log:onLog});}catch(error){onLog('[net] relay not available: '+error.message);}}
   const network=data.live?virtualNetwork({log:onLog,datagrams,...(datagrams?{guestAddress:datagrams.address}:{})}):undefined;
-  const r=await testEngine(read,undefined,{network,graphicsBackend,readSync:data.preload?undefined:readSync,ticks:data.ticks,map:data.map,press:data.press,moveTicks:data.after,interactive:!!data.live,onLog,onAudio:data.live&&data.audio!==false?op=>audioOps.push(op):undefined,iniOverrides:data.ini||{}});
+  const r=await testEngine(read,undefined,{network,graphicsBackend,readSync:data.preload?undefined:readSync,readRange:data.preload||data.paged===false?undefined:readRange,ticks:data.ticks,map:data.map,press:data.press,moveTicks:data.after,interactive:!!data.live,onLog,onAudio:data.live&&data.audio!==false?op=>audioOps.push(op):undefined,iniOverrides:data.ini||{}});
   if(r.interactive){self.postMessage({status:'LIVE',message:'Silnik działa na żywo; sterowanie z klawiatury i myszy.'});runLive(r.interactive,Number(data.fpsLimit)||0);return;}
   await report({status:r.status,verificationStatus:r.verificationStatus,scope:'Test inicjalizacji; brak potwierdzonego renderowania Bridge i sterowania grą',completedMapReturns:r.loadMapReturns,probe,renderer:r.rendererReport,mainLoop:r.mainLoop,deviceSummary:r.deviceSummary,regressionNotes:r.regressionNotes});
  }catch(error){await report({status:'FAIL',error:error.message,probe});}

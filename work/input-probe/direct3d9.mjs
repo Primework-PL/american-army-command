@@ -1,9 +1,10 @@
+import {cappedLog} from './capped-log.mjs';
 import {writeDeviceCaps,CAPS_PROFILE} from './d3d-caps.mjs';
 import {createDeviceInterface} from './d3d-device.mjs';
 import {TEXTURE_FORMATS} from './d3d-resources.mjs';
 // Interface discovery only. No IDirect3DDevice9 or drawing success is provided.
 export function createDirect3D9({view,registerMethod,backend,arenaStart=0x2a00000,arenaSize=65536,resourceArena={start:0x2c00000,end:0x3000000},display={width:1920,height:1080,refreshRate:60},allocate:heapAllocate=null,free=null}){
- const objects=new Map(),events=[],devices=new Map();let cursor=arenaStart,resourceCursor=resourceArena.start;
+ const objects=new Map(),events=cappedLog(),devices=new Map();let cursor=arenaStart,resourceCursor=resourceArena.start;
  const allocate=heapAllocate||(n=>{const p=(resourceCursor+15)&~15;if(p+n>resourceArena.end)throw new Error('D3D resource arena exhausted');resourceCursor=p+n;new Uint8Array(view.buffer,p,n).fill(0);return p;});
  // Virtual display modes offered to the original SetRes. X8R8G8B8 (22) only; the current mode is the virtual display itself.
  const DISPLAY_FORMAT=22,NOTAVAILABLE=0x8876086a,INVALIDCALL=0x8876086c;

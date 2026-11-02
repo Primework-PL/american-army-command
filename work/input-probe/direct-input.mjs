@@ -1,3 +1,4 @@
+import {cappedLog} from './capped-log.mjs';
 export const GUID={root:'318079bf3a48a24daa995d64ed369700',device:'8110d45415dc3348a41b748f73a38179',unknown:'0000000000000000c000000000000046',keyboard:'612b1d6fa0d5cf11bfc7444553540000',mouse:'602b1d6fa0d5cf11bfc7444553540000',key:'208272553cd3cf11bfc7444553540000',button:'f0026da3f3c9cf11bfc7444553540000',x:'e0026da3f3c9cf11bfc7444553540000',y:'e1026da3f3c9cf11bfc7444553540000',z:'e2026da3f3c9cf11bfc7444553540000'};
 export const HR={OK:0,FALSE:1,NOTIMPL:0x80004001,NOINTERFACE:0x80004002,POINTER:0x80004003,INVALID:0x80070057,NOTACQUIRED:0x8007000c,INPUTLOST:0x8007001e,ACQUIRED:0x800700aa,NOAGGREGATION:0x80040110,NOTFOUND:0x80070002,ACCESS:0x80070005};
 const keyMap={Escape:1,Digit1:2,Digit2:3,Digit3:4,Digit4:5,Digit5:6,Digit6:7,Digit7:8,Digit8:9,Digit9:10,Digit0:11,Minus:12,Equal:13,Backspace:14,Tab:15,KeyQ:16,KeyW:17,KeyE:18,KeyR:19,KeyT:20,KeyY:21,KeyU:22,KeyI:23,KeyO:24,KeyP:25,BracketLeft:26,BracketRight:27,Enter:28,ControlLeft:29,KeyA:30,KeyS:31,KeyD:32,KeyF:33,KeyG:34,KeyH:35,KeyJ:36,KeyK:37,KeyL:38,Semicolon:39,Quote:40,Backquote:41,ShiftLeft:42,Backslash:43,KeyZ:44,KeyX:45,KeyC:46,KeyV:47,KeyB:48,KeyN:49,KeyM:50,Comma:51,Period:52,Slash:53,ShiftRight:54,AltLeft:56,Space:57,CapsLock:58,ControlRight:157,AltRight:184,ArrowUp:200,ArrowLeft:203,ArrowRight:205,ArrowDown:208,Home:199,End:207,PageUp:201,PageDown:209,Insert:210,Delete:211};
@@ -14,7 +15,7 @@ export function createInputSource({now=()=>performance.now()}={}){
  });
 }
 export function createDirectInput({view,registerMethod,source,arenaStart=0x2800000,arenaEnd=0x2900000}){
- let arena=arenaStart;const objects=new Map(),events=[];
+ let arena=arenaStart;const objects=new Map(),events=cappedLog();
  source.subscribe(event=>{for(const o of objects.values()){
   if(o.kind!==event.kind||!o.acquired||o.generation!==source.generation||!o.bufferSize||event.offset>=o.format)continue;
   if(o.queue.length>=o.bufferSize-1){o.overflow=true;continue;}

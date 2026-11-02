@@ -4,11 +4,12 @@
 // The guest's worker threads run to completion inside CreateThread, so a service must answer synchronously:
 // service.open(connection) -> optional state; service.receive(state, bytes) -> Uint8Array|null (reply bytes, queued
 // for the guest's next recv); service.close?.(state). A service may set state.closeAfterReply to end the stream.
+import {cappedLog} from './capped-log.mjs';
 import {closedNetwork,WSA} from './winsock.mjs';
 
 // UDP: with a `datagrams` link (see udpRelayLink) datagrams travel through the launcher's relay to other players and
 // game servers; without it UDP stays closed as before. Datagrams to the guest's own address or 127.x loop back locally.
-export function virtualNetwork({events=[],hostName='aa285-guest',guestAddress=[10,0,0,2],log=()=>{},datagrams=null}={}){
+export function virtualNetwork({events=cappedLog(),hostName='aa285-guest',guestAddress=[10,0,0,2],log=()=>{},datagrams=null}={}){
  const closed=closedNetwork(events);
  const hosts=new Map(),services=new Map(),streams=new Map();let nextHost=10;
  const key=(address,port)=>address.join('.')+':'+port;

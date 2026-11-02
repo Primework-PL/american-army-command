@@ -1,5 +1,6 @@
 // Session-local virtual registry. Reads answer from a fixed tree; writes stay in memory and are reported as events.
 // Nothing here touches a host registry; unknown keys return ERROR_FILE_NOT_FOUND exactly like a clean Windows XP install.
+import {cappedLog} from './capped-log.mjs';
 export const REG={SZ:1,DWORD:4};
 const ERROR_SUCCESS=0,ERROR_FILE_NOT_FOUND=2,ERROR_INVALID_HANDLE=6,ERROR_INVALID_PARAMETER=87,ERROR_MORE_DATA=234;
 const ROOTS={0x80000000:'HKCR',0x80000001:'HKCU',0x80000002:'HKLM',0x80000003:'HKU'};
@@ -8,7 +9,7 @@ export function defaultTree(){
   'HKLM\\software\\microsoft\\directx':{'version':{type:REG.SZ,value:'4.09.00.0904'},'installedversion':{type:REG.DWORD,value:0x00090000}}
  };
 }
-export function createRegistry({view,wide,ansi,writeWide,tree=defaultTree(),events=[]}){
+export function createRegistry({view,wide,ansi,writeWide,tree=defaultTree(),events=cappedLog()}){
  const put=(p,v)=>view.setUint32(p,v>>>0,true),valid=(p,n=4)=>Number.isInteger(p)&&p>0&&p+n<=view.byteLength;
  const handles=new Map();let nextHandle=0xe2000000;
  const normalize=(root,subkey)=>{const base=typeof root==='string'?root:ROOTS[root>>>0]||handles.get(root>>>0)?.path;if(!base)return null;const parts=(subkey||'').replace(/^\\+|\\+$/g,'');return parts?base+'\\'+parts.toLowerCase():base;};

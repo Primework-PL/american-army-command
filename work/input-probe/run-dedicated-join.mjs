@@ -17,7 +17,7 @@ const finish=result=>{try{server.kill('SIGINT');}catch{}console.log(JSON.stringi
 const serverLogs=()=>lines.filter(l=>!/\(\d+ players\)$/.test(l)).slice(-40);
 if(!address)finish({status:'Game stopped: server '+(serverError||'did not start'),side:'server',logs:serverLogs()});
 const r=spawnSync('node',[here+'browser-run-play.mjs',out,address,process.env.AAC_WAIT||'420'],{encoding:'utf8',env:process.env,maxBuffer:64<<20});
-const line=(r.stdout||'').trim().split('\n').pop()||'{}';let client={};try{client=JSON.parse(line);}catch{client={status:'client runner failed',logs:[(r.stderr||'').slice(-800)]};}
+const line=(r.stdout||'').trim().split('\n').pop()||JSON.stringify({status:'client runner gave no result (exit '+r.status+(r.signal?' '+r.signal:'')+')',logs:[(r.stderr||'').slice(-1500)]});let client={};try{client=JSON.parse(line);}catch{client={status:'client runner failed',logs:[(r.stderr||'').slice(-800)]};}
 await new Promise(r=>setTimeout(r,1500));
 // The server's stop wins (it is what every player depends on); otherwise the player's status.
 if(serverError)finish({status:'Game stopped: '+serverError,side:'server',logs:serverLogs(),client:{status:client.status,grep:client.grep}});
