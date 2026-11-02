@@ -766,3 +766,12 @@ body.touch-play .game-bar{display:none}body.touch-play .game-stage{position:fixe
 .srow-head{position:relative}
 body.hub .pick-btn{min-width:160px}body.hub #sbSearch{width:180px}
 .tag-badge{background:rgba(217,164,65,.16);color:var(--aac-gold-text);font-size:11px;letter-spacing:.1em;text-transform:uppercase;padding:2px 7px;border-radius:4px}
+/* K/D chips: the number players care about most; tinted chip so it never blends with green kills / red deaths */
+.kd-chip{display:inline-flex;align-items:center;justify-content:center;justify-self:end;min-width:58px;height:26px;padding:0 9px;border-radius:6px;
+ font-family:var(--aac-font-data);font-weight:700;font-size:14px;letter-spacing:.02em;border:1px solid transparent}
+.kd-low{color:#ff8a80;background:rgba(229,83,75,.16);border-color:rgba(229,83,75,.45)}
+.kd-mid{color:#f6b34d;background:rgba(232,163,61,.15);border-color:rgba(232,163,61,.45)}
+.kd-good{color:#cdeb8b;background:rgba(182,217,108,.15);border-color:rgba(182,217,108,.5)}
+.kd-top{color:#7ef0a0;background:rgba(60,200,110,.18);border-color:rgba(80,220,130,.6);box-shadow:0 0 10px rgba(80,220,130,.28)}
+.kd-none{color:var(--aac-muted)}
+.kdv.kd-low{color:#ff8a80}.kdv.kd-mid{color:#f6b34d}.kdv.kd-good{color:#cdeb8b}.kdv.kd-top{color:#7ef0a0;text-shadow:0 0 14px rgba(80,220,130,.45)}

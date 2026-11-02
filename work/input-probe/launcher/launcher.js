@@ -174,9 +174,9 @@ const sbSort={key:'players',dir:'desc'};const sortDefault=()=>sbSort.key==='play
 function demoServers(){const real=new Set(servers.filter(s=>!s.demo).map(s=>s.name));
  return (SAMPLES.servers||[]).filter(s=>!real.has(s.name)).map(s=>{const d=SAMPLES.serverDetail?.server===s.name?SAMPLES.serverDetail:null;
   return {id:'demo:'+s.name,name:s.name,map:s.map,mode:s.mode,country:s.country,official:s.tags.includes('official'),test:s.tags.includes('test'),password:s.tags.includes('password'),
-   players:s.players,maxPlayers:s.maxPlayers,ping:s.ping,thumb:MAP_THUMBS.has(slug(s.map))?slug(s.map):null,demo:true,address:d?.address,round:d?.round,timeLeft:d?.timeLeft,playerList:d?.players,morePlayers:d?.morePlayers};});}
+   players:s.players,maxPlayers:s.maxPlayers,ping:s.ping,thumb:mapThumbKey(s.map),demo:true,address:d?.address,round:d?.round,timeLeft:d?.timeLeft,playerList:d?.players,morePlayers:d?.morePlayers};});}
 async function refreshServers(){const t0=performance.now();let real=[];
- try{const d=await api('servers');const rtt=Math.round(performance.now()-t0);real=d.servers.map(s=>({...s,ping:s.ping??rtt,thumb:MAP_THUMBS.has(slug(s.map))?slug(s.map):null}));online=d.online;$('#onlineCount').textContent=d.online;$('#hubOnline').textContent=d.online;}catch{}
+ try{const d=await api('servers');const rtt=Math.round(performance.now()-t0);real=d.servers.map(s=>({...s,ping:s.ping??rtt,thumb:mapThumbKey(s.map)}));online=d.online;$('#onlineCount').textContent=d.online;$('#hubOnline').textContent=d.online;}catch{}
  servers=real;servers=[...real,...demoServers()];
  if(!servers.some(s=>s.id===selectedServer))selectedServer=servers[0]?.id??null;
  renderServers();refreshFriendsInGame();}
@@ -194,6 +194,14 @@ function visibleServers(){const q=sbFilter.q.trim().toLowerCase();return servers
   return m*((a.players/a.maxPlayers)-(b.players/b.maxPlayers))||m*(a.players-b.players)||((a.ping??9999)-(b.ping??9999));});}
 function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;}
 function flagImg(c,alt=''){const i=el('img','flag');i.src='launcher/assets/flags/'+c+'.svg';i.alt=alt;return i;}
+// Map picture for any map name (our servers, AATracker history): exact name first, then known aliases and variants
+// (SE / SF editions, [mAAp] / [AA3] / SMU community versions use the picture of the map they are based on).
+const MAP_ALIASES={'headquarters-raid':'hq-raid','jrtc-farm-raid':'jrtc-farm','fls-assault':'fls','sf-csar':'sf-csar','bridge-se':'bridge','bridge-crossing-se':'bridge-crossing',
+ 'mountain-pass-se':'mountain-pass','weapons-cache-se':'weapons-cache','urban-assault-se':'urban-assault','sf-hospital-se':'sf-hospital','sf-hospital-hostage-rescue':'sf-hospital','tunnel':'collapsed-tunnel'};
+function mapThumbKey(name){if(!name)return null;let k=slug(name);if(MAP_THUMBS.has(k))return k;if(MAP_ALIASES[k]&&MAP_THUMBS.has(MAP_ALIASES[k]))return MAP_ALIASES[k];
+ const base=slug(String(name).replace(/^\s*(\[[^\]]+\]|SMU GH|ESL)\s*/i,''));if(MAP_THUMBS.has(base))return base;if(MAP_ALIASES[base]&&MAP_THUMBS.has(MAP_ALIASES[base]))return MAP_ALIASES[base];
+ const noSE=base.replace(/-se$/,'');return MAP_THUMBS.has(noSE)?noSE:null;}
+const mapThumbEl=name=>thumbEl({map:name,thumb:mapThumbKey(name)});
 function thumbEl(s){const th=el('span','thumb');th.setAttribute('aria-hidden','true');
  if(s.thumb){const i=el('img');i.src='launcher/assets/maps/'+s.thumb+'.jpg';i.alt='';th.appendChild(i);}
  else{th.style.background=PH_TONES[[...s.map].reduce((a,c)=>a+c.charCodeAt(0),0)%PH_TONES.length];th.appendChild(el('span','ph',placeholder(s.map)));}return th;}
@@ -216,7 +224,7 @@ function renderServers(){const home=servers.find(s=>!s.demo);if(home){$('#homeSe
  renderDetail();}
 // Map and country pickers: drop-downs with map pictures / flags and how many servers use each.
 function renderMapOptions(){const maps=[...new Set(servers.map(s=>s.map))].sort();if(!maps.includes(sbFilter.map))sbFilter.map='';
- const count=m=>servers.filter(s=>s.map===m).length,mapThumb=m=>thumbEl({map:m,thumb:MAP_THUMBS.has(slug(m))?slug(m):null});
+ const count=m=>servers.filter(s=>s.map===m).length,mapThumb=m=>mapThumbEl(m);
  const btn=$('#sbMapBtn');btn.replaceChildren();if(sbFilter.map)btn.append(mapThumb(sbFilter.map),el('span','pk-t',sbFilter.map));else btn.append(el('span','pk-t',t('all_maps')));btn.append(el('i','pk-caret'));
  const pop=$('#sbMapPop');pop.replaceChildren();const opt=(value,kids,label)=>{const o=el('button','pk-opt'+(sbFilter.map===value?' on':''));o.type='button';o.setAttribute('role','option');o.setAttribute('aria-selected',String(sbFilter.map===value));o.append(...kids);o.onclick=()=>{sbFilter.map=value;closePicks();renderServers();};return o;};
  pop.append(opt('',[el('span','pk-all',t('all_maps')),el('span','pk-n',String(servers.length))]));
@@ -846,6 +854,9 @@ bindScreen(screen);
 const PAGES={profile:1,ranking:1,clan:1};
 const fmtN=v=>v==null?'-':nf(v);
 const fmtKD=v=>v==null?'-':nf(v,2);
+// K/D ("frag rate") is what players play for: a coloured chip, red below 1, orange to 1.69, light green to 1.99, green from 2.
+const kdTier=v=>v==null?'kd-none':v<1?'kd-low':v<1.7?'kd-mid':v<2?'kd-good':'kd-top';
+const kdEl=(v,extra='')=>{const e=el('span','kd-chip '+kdTier(v)+(extra?' '+extra:''),fmtKD(v));return e;};
 const hm=(sec,sep='h ')=>{const m=Math.round((sec||0)/60);return Math.floor(m/60)+sep+String(m%60).padStart(2,'0')+'m';};
 const hours=sec=>nf(Math.round((sec||0)/3600))+' h';
 const dateStr=ts=>ts?new Date(ts*1000).toLocaleDateString(lang==='pl'?'pl-PL':'en-US',{day:'numeric',month:'short',year:'numeric'}):'-';
@@ -910,7 +921,7 @@ async function renderJacket(name){const req=++jacketReq;showPage('profile');cons
  const tile=(label,val,cls,sub)=>{const x=el('div','stat-tile');x.append(i18nEl('span','label',label),el('span','big mono '+cls,val),el('span','hint',sub));return x;};
  const per=v=>v==null?(p.tracked?t('underHour'):t('noRoundsShort')):t('perHour',{n:nf(v)});
  const tiles=el('div','stat-tiles');tiles.append(tile('kills',fmtN(s.kills),'k',per(s.killsPerHour)),tile('deaths',fmtN(s.deaths),'d',per(s.deathsPerHour)),
-  tile('kdLabel',p.tracked?fmtKD(s.kd):'-','',p.tracked?t('roundsN',{n:nf(s.rounds)}):t('noRoundsShort')),tile('score',fmtN(s.score),'sc',per(s.scorePerHour)));
+  tile('kdLabel',p.tracked?fmtKD(s.kd):'-',p.tracked?'kdv '+kdTier(s.kd):'',p.tracked?t('roundsN',{n:nf(s.rounds)}):t('noRoundsShort')),tile('score',fmtN(s.score),'sc',per(s.scorePerHour)));
  // Indicators
  const ind=el('div','ind-tiles');
  for(const [k,label,hint,color] of [['activity','activity','hours_played_in_the_last_30_days_100_at_30_h','var(--aac-activity)'],['popularity','popularity','popularityHint','var(--aac-popularity)'],['experience','experience','total_playtime_100_at_400_h','var(--aac-experience)']]){
@@ -932,10 +943,10 @@ async function renderJacket(name){const req=++jacketReq;showPage('profile');cons
   const head=el('div','mrow mrow-head');head.append(i18nEl('span','label','map_2'),el('span'),i18nEl('span','label r','score'),i18nEl('span','label r','kills'),i18nEl('span','label r','kdLabel'),i18nEl('span','label r','time'),el('span'));
   mList.replaceChildren(head,...list.map(m=>{const wrap=el('div','map-item'+(openMap===m.map?' open':''));const row=el('div','mrow');
    const det=btnEl('btn-link',openMap===m.map?'hide':'details',()=>{openMap=openMap===m.map?null:m.map;drawMaps();});
-   row.append(thumbEl({map:m.map,thumb:MAP_THUMBS.has(slug(m.map))?slug(m.map):null}),el('span','mname',m.map),el('span','mono r sc',fmtN(m.score)),el('span','mono r',fmtN(m.kills)),el('span','mono r',fmtKD(m.kd)),el('span','mono r',hm(m.seconds)),det);wrap.appendChild(row);
+   row.append(mapThumbEl(m.map),el('span','mname',m.map),el('span','mono r sc',fmtN(m.score)),el('span','mono r',fmtN(m.kills)),kdEl(m.kd,'r'),el('span','mono r',hm(m.seconds)),det);wrap.appendChild(row);
    if(openMap===m.map){const g=el('div','map-detail');const cell=(l,v,c)=>{const x=el('div','cell');x.append(i18nEl('span','label',l),el('span','mono '+(c||''),v));return x;};
     const last=el('div','cell');last.append(i18nEl('span','label','last_seen'),el('span','v',m.lastServer||'-'),el('span','hint',dateTime(m.lastAt)));
-    g.append(cell('kills',fmtN(m.kills),'k'),cell('deaths',fmtN(m.deaths),'d'),cell('kdLabel',fmtKD(m.kd)),cell('time_played',hm(m.seconds)),cell('score',fmtN(m.score),'sc'),last);
+    g.append(cell('kills',fmtN(m.kills),'k'),cell('deaths',fmtN(m.deaths),'d'),cell('kdLabel',fmtKD(m.kd),'kdv '+kdTier(m.kd)),cell('time_played',hm(m.seconds)),cell('score',fmtN(m.score),'sc'),last);
     const bars=el('div','map-ind');for(const [k,c] of [['activity','var(--aac-activity)'],['popularity','var(--aac-popularity)'],['experience','var(--aac-experience)']]){const x=el('div');x.append(i18nEl('span','label',k),meterEl(m.indicators[k],c));bars.appendChild(x);}
     wrap.append(g,bars);}
    return wrap;}));};
@@ -947,7 +958,7 @@ async function renderJacket(name){const req=++jacketReq;showPage('profile');cons
   if(!p.matches.length)mhList.replaceChildren(emptyEl('noMatchesYet'));else if(!list.length)mhList.replaceChildren(emptyEl('noMatchMatch'));
   else{const head=el('div','hrow hrow-head');for(const [k,c] of [['server_and_map',''],['played',''],['score','r'],['kdPair','r'],['kdr','r'],['length','r']])head.appendChild(i18nEl('span','label '+c,k));head.prepend(el('span'));
    mhList.replaceChildren(head,...list.slice(0,shown).map(m=>{const r=el('div','hrow'),w=el('div','who');const sm=el('span','sm',m.server+' · '+m.map);w.append(sm,el('span','hint',(m.with||[]).length?t('withN',{n:m.with.join(', ')}):''));
-    r.append(thumbEl({map:m.map,thumb:MAP_THUMBS.has(slug(m.map))?slug(m.map):null}),w,el('span','hint',dateTime(m.at)),el('span','mono r sc',fmtN(m.score)),el('span','mono r',m.kills+' / '+m.deaths),el('span','mono r',fmtKD(m.deaths?m.kills/m.deaths:m.kills)),el('span','mono r',hm(m.seconds)));return r;}));}
+    r.append(mapThumbEl(m.map),w,el('span','hint',dateTime(m.at)),el('span','mono r sc',fmtN(m.score)),el('span','mono r',m.kills+' / '+m.deaths),kdEl(m.deaths?m.kills/m.deaths:m.kills,'r'),el('span','mono r',hm(m.seconds)));return r;}));}
   mhFoot.replaceChildren();if(list.length>shown){mhFoot.appendChild(btnEl('btn-outline','load_more_matches',()=>{shown+=10;drawMatches();}));}
   const lt=el('span','hint');lt.textContent=p.lastTracked?t('lastTracked',{s:p.lastTracked.server+' · '+p.lastTracked.map,d:dateTime(p.lastTracked.at)}):'';mhFoot.appendChild(lt);};
  mhFilter.oninput=()=>{shown=10;drawMatches();};drawMatches();
@@ -1007,9 +1018,9 @@ function drawRanking(){const d=rkData;
  if(!rows.length){table.replaceChildren(head,emptyEl(rk.tab==='clans'?(d.totals.players?'noClansMatch':'noClansYet'):(d.totals.players?'no_players_match_these_filters':'noRankingYet')));}
  else table.replaceChildren(head,...rows.map(r=>{const row=el('div','rk-row rk-'+rk.tab);
   if(rk.tab==='players'){const n=el('span','pl');if(r.country)n.appendChild(flagImg(r.country,countryName(r.country)));n.append(insignia(r.rank,22),playerLink(r.name));if(me?.username===r.name)row.classList.add('me');
-   row.append(el('span','mono pos'+(r.position<=3?' top':''),String(r.position)),n,el('span','mono r h',String(r.honor)),el('span','mono r k',nf(r.kills)),el('span','mono r d',nf(r.deaths)),el('span','mono r',fmtKD(r.kd)),el('span','mono r sc',nf(r.score)),el('span','mono r',hm(r.seconds,'h')));}
+   row.append(el('span','mono pos'+(r.position<=3?' top':''),String(r.position)),n,el('span','mono r h',String(r.honor)),el('span','mono r k',nf(r.kills)),el('span','mono r d',nf(r.deaths)),kdEl(r.kd,'r'),el('span','mono r sc',nf(r.score)),el('span','mono r',hm(r.seconds,'h')));}
   else if(rk.tab==='clans'){const n=el('span','pl');if(r.country)n.appendChild(flagImg(r.country,countryName(r.country)));n.appendChild(clanLink(r.tag,'['+r.tag+'] '+r.name));
-   row.append(el('span','mono pos',String(r.position)),n,el('span','mono r',String(r.members)),el('span','mono r h',String(r.avgHonor)),el('span','mono r k',nf(r.kills)),el('span','mono r d',nf(r.deaths)),el('span','mono r',fmtKD(r.kd)),el('span','mono r sc',nf(r.score)),el('span','mono r',hours(r.seconds)));}
+   row.append(el('span','mono pos',String(r.position)),n,el('span','mono r',String(r.members)),el('span','mono r h',String(r.avgHonor)),el('span','mono r k',nf(r.kills)),el('span','mono r d',nf(r.deaths)),kdEl(r.kd,'r'),el('span','mono r sc',nf(r.score)),el('span','mono r',hours(r.seconds)));}
   else{const ind=k=>{const w=el('span','r ind');if(r.indicators[k]==null)w.textContent='-';else w.appendChild(meterEl(r.indicators[k],'var(--aac-'+k+')'));return w;};
    row.append(insignia(r,28),el('span','pl',r.name+' · '+r.abbr),el('span','mono r sc',nf(r.score)),el('span','mono r',nf(r.players)),ind('activity'),ind('popularity'),ind('experience'));}
   return row;}));
@@ -1039,14 +1050,14 @@ async function renderClan(tag){const req=++clanReq;showPage('clan');const box=$(
  const head=el('section','panel clan-head');const l=el('div','jacket-id');l.append(badge,info);head.append(l,figs);
  const tot=el('div','stat-tiles');const n=c.members.length;
  const tile=(label,val,cls,sub)=>{const x=el('div','stat-tile');x.append(i18nEl('span','label',label),el('span','big mono '+cls,val),el('span','hint',sub));return x;};
- tot.append(tile('total_kills',nf(c.totals.kills),'k',t('sumOf',{n})),tile('total_deaths',nf(c.totals.deaths),'d',t('sumOf',{n})),tile('kdLabel',fmtKD(c.totals.kd),'',t('clan_average')),tile('total_score',nf(c.totals.score),'sc',c.position?t('clanPos',{n:c.position}):''));
+ tot.append(tile('total_kills',nf(c.totals.kills),'k',t('sumOf',{n})),tile('total_deaths',nf(c.totals.deaths),'d',t('sumOf',{n})),tile('kdLabel',fmtKD(c.totals.kd),'kdv '+kdTier(c.totals.kd),t('clan_average')),tile('total_score',nf(c.totals.score),'sc',c.position?t('clanPos',{n:c.position}):''));
  const pan=el('section','panel'),tabs=el('div','seg seg-lg'),body=el('div','rk-table');let tab='members';
  const draw=()=>{tabs.querySelectorAll('button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===tab)));
   if(tab==='members'){const hd=el('div','rk-row rk-members rk-hd');for(const [k,cl] of [['member',''],['honor','r'],['kills','r'],['deaths','r'],['kdLabel','r'],['score','r'],['joined',''],['time','r'],['status','']])hd.appendChild(i18nEl('span','label '+cl,k));
    body.replaceChildren(hd,...c.members.map(m=>{const r=el('div','rk-row rk-members'),nm=el('span','pl');if(m.country)nm.appendChild(flagImg(m.country));nm.append(insignia(m.rank,22),playerLink(m.name));if(m.leader)nm.appendChild(i18nEl('span','tag tag-official','leader'));
-    r.append(nm,el('span','mono r h',String(m.honor)),el('span','mono r k',nf(m.kills)),el('span','mono r d',nf(m.deaths)),el('span','mono r',fmtKD(m.kd)),el('span','mono r sc',nf(m.score)),el('span','hint',dateStr(m.joined)),el('span','mono r',hours(m.seconds)),el('span',m.online?'status-on':'hint',t(m.online?'online':'offline')));return r;}));}
+    r.append(nm,el('span','mono r h',String(m.honor)),el('span','mono r k',nf(m.kills)),el('span','mono r d',nf(m.deaths)),kdEl(m.kd,'r'),el('span','mono r sc',nf(m.score)),el('span','hint',dateStr(m.joined)),el('span','mono r',hours(m.seconds)),el('span',m.online?'status-on':'hint',t(m.online?'online':'offline')));return r;}));}
   else{if(!c.maps.length)return body.replaceChildren(emptyEl('noMapsYet'));const hd=el('div','rk-row rk-cmaps rk-hd');for(const [k,cl] of [['map_2',''],['kills','r'],['deaths','r'],['kdLabel','r'],['score','r'],['time','r']])hd.appendChild(i18nEl('span','label '+cl,k));hd.prepend(el('span'));
-   body.replaceChildren(hd,...c.maps.map(m=>{const r=el('div','rk-row rk-cmaps');r.append(thumbEl({map:m.map,thumb:MAP_THUMBS.has(slug(m.map))?slug(m.map):null}),el('span','pl',m.map),el('span','mono r k',nf(m.kills)),el('span','mono r d',nf(m.deaths)),el('span','mono r',fmtKD(m.kd)),el('span','mono r sc',nf(m.score)),el('span','mono r',hours(m.seconds)));return r;}));}};
+   body.replaceChildren(hd,...c.maps.map(m=>{const r=el('div','rk-row rk-cmaps');r.append(mapThumbEl(m.map),el('span','pl',m.map),el('span','mono r k',nf(m.kills)),el('span','mono r d',nf(m.deaths)),kdEl(m.kd,'r'),el('span','mono r sc',nf(m.score)),el('span','mono r',hours(m.seconds)));return r;}));}};
  for(const [k,l] of [['members',t('membersN',{n})],['maps',t('map_stats')]]){const b=el('button','btn',l);b.type='button';b.dataset.tab=k;b.setAttribute('role','tab');b.onclick=()=>{tab=k;draw();};tabs.appendChild(b);}
  pan.append(tabs,body);draw();
  box.replaceChildren(i18nEl('p','eyebrow','rankingClans'),head,tot,pan);}

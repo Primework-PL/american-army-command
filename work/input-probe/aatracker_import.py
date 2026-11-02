@@ -62,19 +62,45 @@ def parse_profile(text):
         p['lastTracked']={'server':server.strip(),'map':map_.strip(),'at':int(datetime.datetime(int(y),int(mo),int(d),int(hh),int(mm),int(ss),tzinfo=datetime.timezone.utc).timestamp())}
     return p
 
+def parse_hover(items):
+    """Map breakdown read from the profile's charts (tooltips): chart 0 time played, 1 kills, 2 score -> {map: {...}}."""
+    maps={}
+    for x in items or []:
+        tip=x.get('tip') or ''
+        if ': ' not in tip:continue
+        name,value=tip.split(': ',1);m=maps.setdefault(name.strip(),{})
+        if x['chart']==0:
+            h=re.search(r'(\d+)\s*hours?',value);mi=re.search(r'(\d+)\s*minutes?',value)
+            m['seconds']=(int(h.group(1)) if h else 0)*3600+(int(mi.group(1)) if mi else 0)*60
+        elif x['chart']==1:m['kills']=_num(value)
+        elif x['chart']==2:m['score']=_num(value)
+    return maps
+
 def load(capture):
     capture=Path(capture);ranking={}
     for f in sorted(capture.glob('players*.json')):
         for r in parse_ranking(json.loads(f.read_text())['text']):ranking.setdefault(r['name'],r)
     players=[]
-    for f in sorted((capture/'profiles').glob('*.json')):
+    for f in sorted(x for x in (capture/'profiles').glob('*.json') if '.chart' not in x.name):
         p=parse_profile(json.loads(f.read_text())['text'])
         if not p.get('name'):continue
+        hover=f.with_name(f.stem+'.chart.json.hover.json')
+        if hover.exists():p['mapStats']=parse_hover(json.loads(hover.read_text() or 'null'))
         r=ranking.get(p['name'],{})
         for k in ('kills','deaths','score','honor','vHonor','seconds','kdr'):
             if not p.get(k) and r.get(k) is not None:p[k]=r[k]
         players.append(p)
     return players
+
+COUNTRY_TAGS={'PL':'pl','GB':'gb','UK':'gb','DE':'de','GER':'de','NL':'nl','US':'us','USA':'us','FR':'fr','BR':'br','RO':'ro','CZ':'cz','HU':'hu','IT':'it','ES':'es','SE':'se','RU':'ru','PT':'pt'}
+def country_of(name,known=None):
+    """Owner's list first (aatracker-countries.json), then a country tag in the name: [PL], .PL, -GB, (DE) ..."""
+    if known is None:
+        f=Path(__file__).with_name('aatracker-countries.json');known=json.loads(f.read_text()) if f.exists() else {}
+    if name in known:return known[name]
+    m=re.search(r'(?:[\[(]([A-Za-z]{2,3})[\])]|[.\-_]([A-Za-z]{2,3}))$',name)
+    tag=(m.group(1) or m.group(2)).upper() if m else None
+    return COUNTRY_TAGS.get(tag) if tag else None
 
 def apply(players,accounts,stats,now=None):
     """Create/update imported accounts and their stats records."""
@@ -89,6 +115,8 @@ def apply(players,accounts,stats,now=None):
                    'id':'aat-'+hashlib.sha1(key.encode()).hexdigest()[:16],'serviceNo':accounts._next_service_no()}
                 accounts.data['users'][key]=u
             u['imported']={'source':'aatracker.net','at':now,'badges':p.get('badges',[])}
+            c=country_of(p['name'])
+            if c and not u.get('country'):u['country']=c
             done.append(u)
         accounts._save()
     with stats.lock:
@@ -99,7 +127,10 @@ def apply(players,accounts,stats,now=None):
             rounds=max(1,len(p.get('matches',[])))
             stats.data['players'][pid]={
                 'totals':{'score':p.get('score',0),'kills':p.get('kills',0),'deaths':p.get('deaths',0),'leader':0,'roe':0,'seconds':p.get('seconds',0),'rounds':rounds},
-                'days':{},'maps':{m:{'score':0,'kills':0,'deaths':0,'seconds':0,'rounds':0,'days':{}} for m in p.get('maps',[])},
+                'days':{},'maps':{m:{'score':(p.get('mapStats',{}).get(m) or {}).get('score',0),'kills':(p.get('mapStats',{}).get(m) or {}).get('kills',0),'deaths':0,
+                     'seconds':(p.get('mapStats',{}).get(m) or {}).get('seconds',0),'rounds':0,'days':{},
+                     'lastAt':max([x['at'] for x in p.get('matches',[]) if x['map']==m] or [0]) or None,
+                     'lastServer':next((x['server'] for x in sorted(p.get('matches',[]),key=lambda y:-y['at']) if x['map']==m),None)} for m in dict.fromkeys(p.get('maps',[])+list(p.get('mapStats',{})))},
                 'matches':[{'at':m['at'],'server':m['server'],'map':m['map'],'with':[],'score':0,'kills':0,'deaths':0,'seconds':0} for m in p.get('matches',[])],
                 'lastTracked':p.get('lastTracked'),
                 # AATracker's own numbers win over our formula for these players, so nobody loses a level.
