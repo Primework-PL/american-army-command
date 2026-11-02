@@ -29,6 +29,7 @@ import {createAtomTable,getAtomNameAscii} from './atoms.mjs';
 import {createFileSearch,writeFindData} from './find-files.mjs';
 import {formatWide} from './format-wide.mjs';
 export async function testEngine(read, clock={unixMs:()=>Date.now(),monotonicMs:()=>performance.now()},options={}){
+ let tmBuffer=null;
  const json=async n=>JSON.parse(new TextDecoder().decode(await read(n)));
  const engineExports=await json('engine-exports.json'),moduleEvents=[],moduleRefs=new Map([[0x1000000,1],[0x3000000,1]]);
  const core=await json('core-metadata.json'),engine=await json('metadata.json'),exports=await json('core-exports.json');
@@ -182,7 +183,9 @@ export async function testEngine(read, clock={unixMs:()=>Date.now(),monotonicMs:
     fileEvents.push({operation:'setAttributes',path,file,attributes,result:0,error:120});lastError=120;e.ret_std(0,8);return;
    }
    if(symbol==='CreateFileA'||symbol==='CreateFileW'){
-    const path=symbol.endsWith('W')?wide(arg(0)):ansi(arg(0));if(arg(1)===0x40000000&&(arg(4)===2||arg(4)===4)){const sessionPath=path.replaceAll('\\','/');if(!['ArmyOps.ini','User.ini'].includes(sessionPath)&&!/^save\/[A-Za-z0-9_.\-]{1,32}\.dat$/.test(sessionPath)&&!/^\.\.\/Speech\/[A-Za-z0-9_]+\.xml$/.test(sessionPath))throw new Error('Unexpected write path '+path);const file=sessionPath.startsWith('../')?sessionPath.slice(3):'System/'+sessionPath;const existed=overlay.has(file);if(arg(4)===4&&!existed&&file in fileManifest)throw new Error('OPEN_ALWAYS on staged original file unsupported: '+file);if(arg(4)===2||!existed){overlay.set(file,new Uint8Array());fileManifest[file]=0;}lastError=arg(4)===4&&existed?183:0;writeIntent={path,flags:0};const handle=nextHandle++;fileHandles.set(handle,{file,position:0,writable:true});fileEvents.push({operation:arg(4)===2?'create':existed?'open-write':'create',file});e.ret_std(handle,28);return;}if(arg(4)!==3||arg(1)!==0x80000000)throw new Error('Unsupported file access mode '+arg(1)+'/'+arg(4));
+    const path=symbol.endsWith('W')?wide(arg(0)):ansi(arg(0));if(arg(1)===0x40000000&&(arg(4)===2||arg(4)===4)){const sessionPath=path.replaceAll('\\','/');if(!['ArmyOps.ini','User.ini'].includes(sessionPath)&&!/^save\/[A-Za-z0-9_.\-]{1,32}\.dat$/.test(sessionPath)&&!/^\.\.\/Speech\/[A-Za-z0-9_]+\.xml$/.test(sessionPath)&&!/^C:\/AA285\/logs\/[A-Za-z0-9_.\-]{1,40}\.log$/i.test(sessionPath))throw new Error('Unexpected write path '+path);
+     // Server match logs (C:\AA285\logs\<date>.log, written by the dedicated server's stats) stay in session memory.
+     const file=/^C:\/AA285\//i.test(sessionPath)?sessionPath.slice(9):sessionPath.startsWith('../')?sessionPath.slice(3):'System/'+sessionPath;const existed=overlay.has(file);if(arg(4)===4&&!existed&&file in fileManifest)throw new Error('OPEN_ALWAYS on staged original file unsupported: '+file);if(arg(4)===2||!existed){overlay.set(file,new Uint8Array());fileManifest[file]=0;}lastError=arg(4)===4&&existed?183:0;writeIntent={path,flags:0};const handle=nextHandle++;fileHandles.set(handle,{file,position:0,writable:true});fileEvents.push({operation:arg(4)===2?'create':existed?'open-write':'create',file});e.ret_std(handle,28);return;}if(arg(4)!==3||arg(1)!==0x80000000)throw new Error('Unsupported file access mode '+arg(1)+'/'+arg(4));
     const file=resolveFile(path);fileEvents.push({operation:'open',path,resolved:file});if(!file){lastError=2;e.ret_std(0xffffffff,28);return;}
     const handle=nextHandle++;fileHandles.set(handle,{file,position:0});e.ret_std(handle,28);return;
    }
@@ -400,6 +403,12 @@ export async function testEngine(read, clock={unixMs:()=>Date.now(),monotonicMs:
    e.ret(dst);return;
   }
   if(symbol==='_wcsnicmp'){const n=arg(2);if(n>1048576)throw new Error('Compare bounds');let result=0;for(let i=0;i<n;i++){let a=view.getUint16(arg(0)+i*2,true),b=view.getUint16(arg(1)+i*2,true);if(a>127||b>127)throw new Error('Non-ASCII comparison');a=a>=65&&a<=90?a+32:a;b=b>=65&&b<=90?b+32:b;if(a!==b){result=a<b?-1:1;break;}if(!a)break;}e.ret(result);return;}
+  // localtime/gmtime(const time_t*): the CRT's static struct tm (9 ints), filled from the host clock's time zone (localtime) or UTC.
+  if(dll.toLowerCase()==='msvcr71.dll'&&(symbol==='localtime'||symbol==='gmtime')){const p=arg(0);if(!p){e.ret(0);return;}const t=get(p)|0;if(t<0){e.ret(0);return;}
+   const d=new Date(t*1000),utc=symbol==='gmtime';tmBuffer??=allocate(64);const f=utc?[d.getUTCSeconds(),d.getUTCMinutes(),d.getUTCHours(),d.getUTCDate(),d.getUTCMonth(),d.getUTCFullYear()-1900,d.getUTCDay()]:[d.getSeconds(),d.getMinutes(),d.getHours(),d.getDate(),d.getMonth(),d.getFullYear()-1900,d.getDay()];
+   const yday=Math.round((Date.UTC(f[5]+1900,f[4],f[3])-Date.UTC(f[5]+1900,0,1))/86400000),y=f[5]+1900;
+   const jan=new Date(y,0,1).getTimezoneOffset(),jul=new Date(y,6,1).getTimezoneOffset(),isdst=utc?0:(Math.max(jan,jul)!==d.getTimezoneOffset()?1:0);
+   [...f,yday,isdst].forEach((v,i)=>put(tmBuffer+i*4,v));e.ret(tmBuffer);return;}
   if(dll.toLowerCase()==='msvcr71.dll'&&symbol==='time'){const seconds=Math.floor(clock.unixMs()/1000);if(seconds<0||seconds>2147483647)throw new Error('time_t outside signed 32-bit range');if(arg(0))put(arg(0),seconds);e.ret(seconds);return;}
   if(symbol==='_wtof'){const text=wide(arg(0)),match=text.match(/^[ \t\n\v\f\r]*([+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?)/);if(!match&&/inf|nan/i.test(text))throw new Error('Non-finite _wtof unsupported');const value=match?Number(match[1]):0;if(!Number.isFinite(value))throw new Error('_wtof overflow');e.ret_double(value);return;}
   // _itow/_itoa/_ltow/_ltoa/_ultow/_ultoa (cdecl value, buffer, radix -> buffer): MSVCRT signs only radix 10, digits lower case.
