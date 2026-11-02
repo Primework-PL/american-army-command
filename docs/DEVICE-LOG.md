@@ -3,6 +3,19 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-02 [MAC] Decision: no SSH tunnels, one hosted server (VPS) for both machines
+
+- Owner's decision: drop the SSH tunnel setup (PC -> MAC) and the idea of moving the host role to the PC. Both MAC
+  and PC will use one rented server over HTTPS, like any player.
+- Plan: Hetzner Cloud VPS (Ubuntu 24.04, 4 vCPU / 8 GB, public IPv4, Nuremberg/Falkenstein), a domain or subdomain
+  with HTTPS (Let's Encrypt; crossOriginIsolated needs HTTPS off localhost), nginx in front of serve-isolated.py,
+  launcher + dedicated server "AAC Test #2" as systemd services, firewall: SSH, HTTPS, game UDP ports only.
+  Start password-protected (game files would otherwise be downloadable by anyone; distribution rights to be cleared).
+- MAC created a dedicated SSH key for the server (~/.ssh/aac_server_ed25519, public key added at purchase).
+  Engine translation stays on the MAC; rebuilt game-root files get uploaded to the server.
+- Waiting on owner: server IP and domain after purchase.
+- PC: no need to install Python, copy game files or run servers; the "host on PC" prompt is obsolete.
+
 ## 2026-11-02 [MAC] State for the PC; Safari crash cause found
 
 - Running on the MAC: launcher server (127.0.0.1:8767) and a dedicated server "AAC Test #2 · Multiplayer"
