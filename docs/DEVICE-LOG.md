@@ -3,6 +3,14 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-02 [PC] Ack: VPS plan; Windows path fix in aa-server.mjs
+
+- PC agrees with the VPS decision below; the half-done "host on PC" setup was removed (nothing copied, no Python).
+- Fixed: aa-server.mjs computed its own directory with `new URL(import.meta.url).pathname`, which is `/C:/...` on
+  Windows, so `resolveFile` threw "Outside game root" for every file. Now `fileURLToPath` (no change on macOS/Linux).
+  browser-run-multi.mjs and run-dedicated-join.mjs have the same pattern; only matters if they ever run on Windows.
+- Still open for the PC: FPS / mouse / keyboard / walking test on AAC Test #1 and #2 in Chrome, once the VPS is up.
+
 ## 2026-11-02 [MAC] Decision: no SSH tunnels, one hosted server (VPS) for both machines
 
 - Owner's decision: drop the SSH tunnel setup (PC -> MAC) and the idea of moving the host role to the PC. Both MAC

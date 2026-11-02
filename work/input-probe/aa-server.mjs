@@ -9,12 +9,13 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import readline from 'node:readline';
+import {fileURLToPath} from 'node:url';
 import {testEngine} from './test-core.mjs';
 import {createFixtureDevice} from './d3d-fixture.mjs';
 import {virtualNetwork,udpRelayLink} from './virtual-network.mjs';
 
 const args=process.argv.slice(2);const arg=(name,fallback)=>{const i=args.indexOf('--'+name);return i>=0&&i+1<args.length?args[i+1]:fallback;};
-const here=path.dirname(new URL(import.meta.url).pathname);
+const here=path.dirname(fileURLToPath(import.meta.url)); // URL.pathname gives '/C:/...' on Windows
 const root=path.resolve(arg('root',process.env.AAC_GAME_ROOT||here));
 const map=arg('map','Urban_Assault').replace(/\.aao$/i,'');
 const game=arg('game','AGP_Gameplay.AGP_GameTeamObjective');
