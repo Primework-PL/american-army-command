@@ -10,6 +10,8 @@ User=aac
 Group=aac
 WorkingDirectory=/opt/aac/repo/work/input-probe
 Environment=AAC_GAME_ROOT=/opt/aac/game-root
+# Server id for the saved admin-panel settings (/opt/aac/servers/%i.json) and its admin password (server-control.mjs).
+Environment=AAC_SERVER_ID=%i
 EnvironmentFile=/opt/aac/servers/%i.env
 ExecStart=/usr/bin/node aa-server.mjs --map ${AAC_MAP} --name "${AAC_NAME}"
 Restart=always

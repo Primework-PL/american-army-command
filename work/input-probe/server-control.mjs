@@ -1,0 +1,160 @@
+// Server class, in-game admins and the admin-panel control channel for aa-server.mjs (docs/SERVER-CLASSES.md,
+// docs/SERVER-ADMIN.md section in the same file).
+//
+// - Class: the server publishes itself with its key and its live configuration; the launcher backend answers with the
+//   class (official / authorized / unauthorized / modded). The engine's own server-mode bits (G_AGPFlags) are then set
+//   so AGP_GameMultiPlayer.PostLogin tells every joining player "(Official Server)" / "(Authorized Server)" on the HUD,
+//   as the original auth servers used to (AGP_GameInfo.SetServerMode).
+// - Admins: the original AccessControl password admin (console "adminlogin <password>", then "admin <command>",
+//   admin say with the [Admin] tag) with a per-server password derived from the server key. Staff accounts (Game Admin
+//   and up) are logged in automatically on join: the launcher backend says which account holds the joining player's
+//   relay address, and the server calls AccessControl.AdminLogin for that player itself (no password in chat).
+// - Control channel: HTTP on 127.0.0.1 only (AAC_CONTROL_PORT), shared key derived from the server key; commands are
+//   queued and run between engine ticks (never from the log callback).
+import http from 'node:http';
+import crypto from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
+
+export const deriveSecret=(secret,label)=>crypto.createHmac('sha256',String(secret)).update(label).digest('hex');
+// Engine server-mode bits (test-core serverModeFlags): bit 0 official, bit 5 authorized.
+const MODE_BITS={official:0x1,authorized:0x20,unauthorized:0,modded:0};
+const MAP_NAME=/^[A-Za-z0-9_]{2,40}$/;
+
+// Settings file of this server (AAC_SETTINGS_FILE, or /opt/aac/servers/<AAC_SERVER_ID>.json next to its .env).
+export const settingsPathOf=(env=process.env)=>env.AAC_SETTINGS_FILE||(env.AAC_SERVER_ID&&/^[a-z0-9]{2,12}$/.test(env.AAC_SERVER_ID)?`/opt/aac/servers/${env.AAC_SERVER_ID}.json`:'');
+export function readServerSettings(file=settingsPathOf()){
+ try{const s=file&&fs.existsSync(file)?JSON.parse(fs.readFileSync(file,'utf8')):{};if(!s||typeof s!=='object')return {};
+  if(s.map&&!MAP_NAME.test(s.map))delete s.map;if(s.name&&(typeof s.name!=='string'||/["=$`\\\r\n]/.test(s.name)))delete s.name;return s;}
+ catch(e){console.error('settings: '+file+' unreadable ('+e.message+')');return {};}}
+
+export function createServerControl({getSession,log,getName,serverId,map,game,root,here,trackerKey,launcherBase}){
+ const env=process.env;const settingsPath=settingsPathOf(env);
+ let settings=readServerSettings(settingsPath);
+ const saveSettings=()=>{if(!settingsPath)return false;const tmp=settingsPath+'.tmp';fs.writeFileSync(tmp,JSON.stringify(settings,null,1));fs.renameSync(tmp,settingsPath);return true;};
+ // Server admin password: AAC_ADMIN_PASSWORD, else derived from the server key and name (stable across restarts,
+ // shown to super-admins in the admin panel), else random for this run (local test servers without a key).
+ const adminPassword=env.AAC_ADMIN_PASSWORD||(trackerKey?deriveSecret(trackerKey,'aac-admin:'+serverId).slice(0,20):crypto.randomBytes(10).toString('hex'));
+ const controlKey=env.AAC_CONTROL_KEY||(trackerKey?deriveSecret(trackerKey,'aac-control'):'');
+ let serverClass={class:'unauthorized',label:'Unauthorized',tracked:false,reasons:[]},config={},address='';
+ const jobs=[];
+ const queue=fn=>new Promise((resolve,reject)=>{jobs.push({fn,resolve,reject});setTimeout(()=>reject(new Error('server busy')),8000).unref?.();});
+ // Called by the frame loop right after a tick.
+ const runQueued=()=>{while(jobs.length){const j=jobs.shift();try{j.resolve(j.fn(getSession()));}catch(e){j.reject(e);}}};
+
+ // --- ini overrides (startup): admin password and the persisted settings from the admin panel -------------------
+ const iniOverrides=(text,setSectionKey)=>{
+  text=setSectionKey(text,'Engine.AccessControl','AdminPassword',adminPassword);
+  for(const sec of ['Engine.GameInfo','AGP_Gameplay.AGP_GameTeamObjective'])text=setSectionKey(text,sec,'MaxAdmins','4');
+  const tl=Number(settings.timeLimit);if(tl>=1&&tl<=60)for(const sec of ['AGP_Gameplay.AGP_GameTeamObjective','Engine.GameInfo'])text=setSectionKey(text,sec,'TimeLimit',String(Math.round(tl)));
+  const rpm=Number(settings.roundsPerMatch);if(rpm>=1&&rpm<=20)text=setSectionKey(text,'AGP_Gameplay.AGP_GameTeamObjective','RoundsPerMatch',String(Math.round(rpm)));
+  const rot=(settings.mapRotation||[]).filter(m=>MAP_NAME.test(m)).slice(0,30);
+  if(rot.length>1){
+   // Original map rotation: [AGP_Gameplay.AGP_MapList] Maps=... with bCycleMaps on (the engine travels by itself).
+   text=text.replace(/\[AGP_Gameplay\.AGP_MapList\][\s\S]*?(?=\r?\n\[|$)/,'');
+   text+='\r\n[AGP_Gameplay.AGP_MapList]\r\nMapNum='+rot.length+'\r\n'+rot.map(m=>'Maps='+m+'.aao').join('\r\n')+'\r\n';
+   text=setSectionKey(text,'AGP_Gameplay.AGP_GameTeamObjective','bCycleMaps','True');
+   const mbc=Number(settings.matchesBeforeCycle)||1;text=setSectionKey(text,'AGP_Gameplay.AGP_GameTeamObjective','MatchesBeforeCycle',String(Math.max(1,Math.min(10,mbc))));}
+  return text;};
+
+ // --- live objects -----------------------------------------------------------------------------------------------
+ const notEntry=o=>!/^Entry\./i.test(o.path);
+ const one=(s,cls)=>s.liveObjects(cls,[]).filter(notEntry)[0]?.address||0;
+ const players=s=>{const out=[];
+  for(const pc of s.liveObjects('PlayerController',[]).filter(notEntry)){const pri=s.readProperties(pc.address,['PlayerReplicationInfo']).PlayerReplicationInfo;if(!pri)continue;
+   const p=s.readProperties(pri,['PlayerName','Score','Ping','PlayerID','bAdmin','bIsSpectator','bOnlySpectator','bBot','Team','Kills','Deaths']);if(p.bBot)continue;
+   const team=p.Team?s.readProperties(p.Team,['TeamIndex']).TeamIndex:255;
+   out.push({controller:pc.address,name:String(p.PlayerName||'').trim(),id:p.PlayerID,score:Math.round(p.Score||0),ping:(p.Ping||0)*4,admin:!!p.bAdmin,
+    spectator:!!(p.bIsSpectator||p.bOnlySpectator),team:team===0?'assault':team===1?'defense':'spectator'});}
+  return out;};
+ const findPlayer=(s,name)=>players(s).find(p=>p.name.toLowerCase()===String(name).trim().toLowerCase());
+ const readConfig=s=>{const gi=one(s,'GameInfo'),gri=one(s,'GameReplicationInfo');
+  const g=gi?s.readProperties(gi,['bMPCheatsEnabled','ForceGameplay','bTournamentMode','TimeLimit','RoundsPerMatch','MaxPlayers','MinHonor','MaxHonor','bRequireAuthorization']):{};
+  const r=gri?s.readProperties(gri,['bAllowForceclassing']):{};
+  const pk=s.exec('GET Engine.GameEngine ServerPackages');const packages=pk.ok?((/\(([^)]*)\)/.exec(pk.lines.join(' '))||[])[1]||'').split(',').map(x=>x.replace(/"/g,'').trim()).filter(Boolean):[];
+  const forceGameplay=['FORCE_None','FORCE_Normal','FORCE_MILES'][g.ForceGameplay]??String(g.ForceGameplay??'');
+  return {cheats:!!g.bMPCheatsEnabled,forceClass:!!r.bAllowForceclassing,forceGameplay,tournament:!!g.bTournamentMode,timeLimit:g.TimeLimit,roundsPerMatch:g.RoundsPerMatch,
+   maxPlayers:g.MaxPlayers,minHonor:g.MinHonor,maxHonor:g.MaxHonor,packages,mutators:[]};};
+ const applyClass=s=>{const want=MODE_BITS[serverClass.class]??0;const cur=s.serverModeFlags?.();if(cur!==null&&cur!==undefined&&((cur&0x53f)!==want))s.serverModeFlags(want);};
+
+ // Publish info additions (aa-server.mjs passes them to the relay): the key proves who runs the server.
+ const publishInfo=()=>({key:trackerKey||env.AAC_SERVER_KEY||undefined,config});
+ // Before publishing (the engine is live, the frame loop not yet running): read the configuration once.
+ const prepare=()=>{try{config=readConfig(getSession());}catch(e){log('config: '+e.message);}return config;};
+ // After publishing: ask the launcher backend which class it gave this server, set the engine's mode bits.
+ const fetchClass=async addr=>{address=addr;
+  try{const r=await fetch(launcherBase+'/api/servers',{signal:AbortSignal.timeout(5000)});const d=await r.json();const me=(d.servers||[]).find(x=>x.address===addr);
+   if(me&&me.class){serverClass={class:me.class,label:me.classLabel,tracked:!!me.tracked,reasons:me.classReasons||[]};}}
+  catch(e){log('class: '+e.message);}
+  log(`server class: ${serverClass.label}${serverClass.reasons.length?' ('+serverClass.reasons.join('; ')+')':''}${serverClass.tracked?' · stats tracked':' · stats not tracked'}`);
+  await queue(s=>applyClass(s)).catch(()=>{});};
+ // The mode bits are re-applied every few seconds: a map change re-runs the original server-mode setup.
+ setInterval(()=>{if(getSession())queue(s=>applyClass(s)).catch(()=>{});},5000).unref?.();
+
+ // --- bans and admins on join --------------------------------------------------------------------------------------
+ const activeBan=name=>{const n=String(name).toLowerCase();return (settings.bans||[]).find(b=>String(b.name).toLowerCase()===n&&(!b.until||b.until>Date.now()/1000));};
+ const kick=(s,p,reason)=>s.callFunction(one(s,'GameInfo'),'KickByController',{C:p.controller,Reason:reason,bMaybeFail:false});
+ const identity=async ip=>{if(!trackerKey)return null;try{const r=await fetch(launcherBase+'/api/game/identity?address='+encodeURIComponent(ip),{headers:{'X-Tracker-Key':trackerKey},signal:AbortSignal.timeout(5000)});return r.ok?await r.json():null;}catch{return null;}};
+ // AA 2.8.5 admins: AGP_GameInfo.Login checks the AdminName/Password (SuperAdmin, a spectator admin) or PAPassword
+ // (player admin) URL options at connect time; every admin command (HumanController.ServerAdminCommand: Kick,
+ // RestartMap, ForceClass, CommandPost...) then checks PlayerReplicationInfo.bAdmin. A staff player who is already in
+ // the game is made a player admin: bPlayerAdmin + bAdmin on his PRI (replicated) and the engine's private copy of
+ // both (test-core setAdminFlags), what a PAPassword login gives.
+ const adminLogin=(s,p)=>{const pri=s.readProperties(p.controller,['PlayerReplicationInfo']).PlayerReplicationInfo;if(!pri)return {ok:false,error:'no PRI'};
+  const r=s.setAdminFlags(pri,true,true);if(!r.ok)return r;const gi=one(s,'GameInfo');if(gi){const n=s.readProperties(gi,['NumAdmins']).NumAdmins;if(Number.isInteger(n))s.writeProperty(gi,'NumAdmins',n+1);}
+  return {ok:!!s.readProperties(pri,['bAdmin']).bAdmin};};
+ const onJoin=async(name,ip)=>{const who=await identity(ip);const account=who?.account||null;
+  const ban=activeBan(account||name)||(account&&account.toLowerCase()!==name.toLowerCase()?activeBan(name):null);
+  if(ban){await queue(s=>{const p=findPlayer(s,name);if(p){kick(s,p,'Banned from this server'+(ban.reason?': '+ban.reason:''));log(`ban: ${name} kicked (${ban.reason||'banned'})`);}}).catch(()=>{});return;}
+  if(who?.admin&&account&&account.toLowerCase()===name.toLowerCase()){
+   await queue(s=>{const p=findPlayer(s,name);if(!p)return;const r=adminLogin(s,p);log(`admin: ${name} (${who.role}) ${r.ok?'logged in as server admin':'admin login failed: '+(r.error||'refused')}`);
+    if(r.ok)s.callFunction(one(s,'GameInfo'),'AdminSay',{Msg:`${name} is server admin`});}).catch(()=>{});}};
+ const joinWatch=line=>{const m=/^Evaluating incoming player IP: "([\d.]+):\d+"/.exec(line);return m?m[1]:null;};
+
+ // --- commands (admin panel) ---------------------------------------------------------------------------------------
+ const knownMaps=()=>{const out=new Set();for(const base of [here,root]){try{for(const f of fs.readdirSync(path.join(base,'preload')))if(/^[A-Za-z0-9_]+\.json$/.test(f)&&!f.startsWith('_'))out.add(f.slice(0,-5));}catch{}}
+  out.add(map);return [...out].sort();};  // maps with a preload list (known to load) plus this server's own start map
+ const status=s=>{const gi=one(s,'GameInfo'),gri=one(s,'GameReplicationInfo');const g=gi?s.readProperties(gi,['TimeLimit','RoundsPerMatch','MaxPlayers']):{};
+  const r=gri?s.readProperties(gri,['RemainingTime','ElapsedTime','RemainingRounds','bMatchHasBegun']):{};const li=s.liveObjects('LevelInfo',[]).filter(notEntry)[0];
+  const title=li?s.readProperties(li.address,['Title']).Title:'';const level=li?li.path.split('.')[0]:map;
+  return {name:getName(),map:level,title,game,address,class:serverClass,config,settings:{...settings,bans:undefined},bans:settings.bans||[],maps:knownMaps(),
+   timeLimit:g.TimeLimit,roundsPerMatch:g.RoundsPerMatch,maxPlayers:g.MaxPlayers,remainingTime:r.RemainingTime,elapsedTime:r.ElapsedTime,remainingRounds:r.RemainingRounds,
+   players:players(s).map(({controller,...p})=>p)};};
+ const clean=t=>String(t||'').replace(/[\r\n\t]+/g,' ').replace(/[^\x20-\x7e -ſ]/g,'').trim().slice(0,200);
+ const command=async c=>{const a=String(c.action||'');
+  if(a==='status')return queue(status);
+  if(a==='say'){const text=clean(c.text);if(!text)throw Error('empty message');return queue(s=>s.callFunction(one(s,'GameInfo'),'AdminSay',{Msg:text}));}
+  if(a==='kick'||a==='ban'){const name=clean(c.name),reason=clean(c.reason)||(a==='ban'?'Banned by an admin':'Kicked by an admin');if(!name)throw Error('no player');
+   if(a==='ban'){const hours=Number(c.hours)||0;settings.bans=(settings.bans||[]).filter(b=>String(b.name).toLowerCase()!==name.toLowerCase());
+    settings.bans.unshift({name,reason,by:clean(c.by)||'admin',at:Math.floor(Date.now()/1000),until:hours>0?Math.floor(Date.now()/1000+hours*3600):null});settings.bans.length=Math.min(settings.bans.length,500);saveSettings();}
+   return queue(s=>{const p=findPlayer(s,name);if(!p)return {ok:a==='ban',kicked:false,note:'not on the server'};const r=kick(s,p,reason);s.callFunction(one(s,'GameInfo'),'AdminSay',{Msg:`${p.name} was ${a==='ban'?'banned':'kicked'} by an admin${c.reason?': '+clean(c.reason):''}`});return {ok:r.ok,kicked:r.ok};});}
+  if(a==='unban'){const name=clean(c.name).toLowerCase();const before=(settings.bans||[]).length;settings.bans=(settings.bans||[]).filter(b=>String(b.name).toLowerCase()!==name);saveSettings();return {ok:true,removed:before-settings.bans.length};}
+  // Map change and map restart: the original server travel works on the server, but browser clients crash while
+  // travelling (UnCamera.cpp assertion after an untranslated function, 2026-11-03). Until that is fixed the server
+  // warns everyone (10 s, like the Command Post), saves the map and restarts its process; players rejoin.
+  if(a==='map'||a==='restartmap'){const m=a==='map'?String(c.map||''):(settings.map||map);if(!MAP_NAME.test(m)||!knownMaps().includes(m))throw Error('unknown map');
+   if(a==='map'){settings.map=m;if(!saveSettings())throw Error('no settings file for this server (AAC_SERVER_ID)');}
+   await queue(s=>s.callFunction(one(s,'GameInfo'),'AdminSay',{Msg:a==='map'?`Warning: the server is changing missions to ${m.replace(/_/g,' ')} in 10 seconds. Rejoin after the change.`:'Warning: the server restarts the mission in 10 seconds. Rejoin after the restart.'}));
+   setTimeout(()=>{log(`${a==='map'?'map change to '+m:'map restart'}: restarting the server process`);process.exit(0);},10000);return {ok:true,note:'the server restarts in 10 s; players rejoin'};}
+  if(a==='timelimit'||a==='rounds'){const n=Math.round(Number(c.value));const [lo,hi,prop]=a==='timelimit'?[1,60,'TimeLimit']:[1,20,'RoundsPerMatch'];if(!(n>=lo&&n<=hi))throw Error(`value ${lo}-${hi}`);
+   settings[a==='timelimit'?'timeLimit':'roundsPerMatch']=n;saveSettings();
+   // Written into the live game and its replicated info (console SET is refused on this server); saved for restarts.
+   return queue(s=>{const ok=[one(s,'GameInfo'),one(s,'GameReplicationInfo')].filter(Boolean).map(o=>s.writeProperty(o,prop,n).ok);return {ok:ok.length>0&&ok.every(Boolean),note:'applies from the next round'};});}
+  if(a==='settings'){// persisted, applied at the next start (name, start map, rotation)
+   const next={...settings};if(c.name!==undefined){const n=clean(c.name).slice(0,60);if(!n||/["=$`\\]/.test(n))throw Error('bad name');next.name=n;}
+   if(c.map!==undefined){if(c.map&&!knownMaps().includes(c.map))throw Error('unknown map');next.map=c.map||undefined;}
+   if(c.mapRotation!==undefined){const r=(Array.isArray(c.mapRotation)?c.mapRotation:[]).filter(m=>knownMaps().includes(m)).slice(0,30);next.mapRotation=r;}
+   for(const [k,lo,hi] of [['timeLimit',1,60],['roundsPerMatch',1,20]])if(c[k]!==undefined&&c[k]!==''){const n=Math.round(Number(c[k]));if(!(n>=lo&&n<=hi))throw Error(`${k} ${lo}-${hi}`);next[k]=n;}
+   settings=next;if(!saveSettings())throw Error('no settings file for this server (AAC_SERVER_ID)');return {ok:true,settings:{...settings,bans:undefined},note:'restart the server to apply name, map and rotation'};}
+  if(a==='restart'){setTimeout(()=>{log('restart requested from the admin panel');process.exit(0);},500);return {ok:true,note:'restarting'};}
+  throw Error('unknown action');};
+ const startHttp=()=>{const port=Number(env.AAC_CONTROL_PORT||0);if(!port)return;if(!controlKey){log('control: no key (AAC_TRACKER_KEY or AAC_CONTROL_KEY), channel off');return;}
+  const srv=http.createServer((req,res)=>{const send=(code,body)=>{res.writeHead(code,{'Content-Type':'application/json'});res.end(JSON.stringify(body));};
+   const key=String(req.headers['x-control-key']||'');if(key.length!==controlKey.length||!crypto.timingSafeEqual(Buffer.from(key),Buffer.from(controlKey)))return send(403,{error:'forbidden'});
+   let body='';req.on('data',d=>{body+=d;if(body.length>20000)req.destroy();});
+   req.on('end',async()=>{try{const c=req.method==='GET'?{action:'status'}:JSON.parse(body||'{}');const r=await command(c);if(c.action!=='status')log(`control: ${c.action}${c.name?' '+clean(c.name):''}${c.map?' '+c.map:''} by ${clean(c.by)||'?'}`);send(200,r??{ok:true});}
+    catch(e){send(400,{error:String(e.message||e).slice(0,200)});}});});
+  srv.on('error',e=>log('control: '+e.message));srv.listen(port,'127.0.0.1',()=>log(`control channel on 127.0.0.1:${port}`));};
+
+ return {settings:()=>settings,adminPassword,iniOverrides,runQueued,pending:()=>jobs.length>0,prepare,publishInfo,fetchClass,joinWatch,onJoin,startHttp,serverClass:()=>serverClass,command};
+}

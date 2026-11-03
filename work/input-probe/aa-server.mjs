@@ -13,11 +13,15 @@ import {fileURLToPath} from 'node:url';
 import {testEngine} from './test-core.mjs';
 import {createFixtureDevice} from './d3d-fixture.mjs';
 import {virtualNetwork,udpRelayLink} from './virtual-network.mjs';
+import {createServerControl,readServerSettings} from './server-control.mjs';
 
 const args=process.argv.slice(2);const arg=(name,fallback)=>{const i=args.indexOf('--'+name);return i>=0&&i+1<args.length?args[i+1]:fallback;};
 const here=path.dirname(fileURLToPath(import.meta.url)); // URL.pathname gives '/C:/...' on Windows
 const root=path.resolve(arg('root',process.env.AAC_GAME_ROOT||here));
-const map=arg('map','Urban_Assault').replace(/\.aao$/i,'');
+// Settings saved from the admin panel (/opt/aac/servers/<AAC_SERVER_ID>.json: name, start map, rotation, round time,
+// bans) win over the command line; see server-control.mjs.
+const saved=readServerSettings();
+const map=(saved.map||arg('map','Urban_Assault')).replace(/\.aao$/i,'');
 const game=arg('game','AGP_Gameplay.AGP_GameTeamObjective');
 const extra=arg('options','');
 const relay=arg('relay','ws://127.0.0.1:8767/net');
@@ -36,7 +40,7 @@ const announcements=[];const broadcast=text=>{announcements.push(text);};
 const flushAnnouncements=()=>{while(session&&announcements.length){const text=announcements.shift();try{session.exec('SAY '+text);}catch{}}};
 const watchLog=line=>{let m;
  if((m=/^New Player (.+?) id=/.exec(line)))pendingName=m[1];
- else if((m=/^Evaluating incoming player IP: "([\d.]+):\d+"/.exec(line))){if(pendingName)addressName.set(m[1],pendingName);pendingName='';}
+ else if((m=/^Evaluating incoming player IP: "([\d.]+):\d+"/.exec(line))){if(pendingName){addressName.set(m[1],pendingName);control.onJoin(pendingName,m[1]).catch(()=>{});}pendingName='';}
  else if((m=/^Close TcpipConnection ([\d.]+):\d+/.exec(line))){const ip=m[1],name=addressName.get(ip);addressName.delete(ip);if(!name)return;
   const idle=Date.now()-(lastSeen.get(ip)||0);const text=idle>8000?`${name} was kicked: connection lost (timed out)`:`${name} left the game`;console.log(`[${stamp()}] ${text}`);broadcast(text);}};
 
@@ -62,6 +66,9 @@ const setSectionKey=(text,section,key,value)=>{const lines=text.split(/\r?\n/);l
  for(let i=0;i<lines.length;i++){const h=/^\[(.+)\]\s*$/.exec(lines[i]);if(h){if(inSec&&!done){lines.splice(i,0,key+'='+value);done=true;break;}inSec=h[1]===section;continue;}
   if(inSec&&new RegExp('^'+key+'=','i').test(lines[i])){lines[i]=key+'='+value;done=true;}}
  if(!done)lines.push('['+section+']',key+'='+value);return lines.join('\r\n');};
+// Server class, in-game admins and the admin-panel control channel (server-control.mjs).
+const control=createServerControl({getSession:()=>session,log,getName:()=>serverName,serverId:process.env.AAC_SERVER_ID||arg('name',map),map,game,root,here,
+ trackerKey:process.env.AAC_TRACKER_KEY||'',launcherBase:(process.env.AAC_TRACKER_URL||'http://127.0.0.1:8767/api/tracker').replace(/\/api\/tracker\/?$/,'')});
 let armyOps=null;
 if(process.env.AAC_REQUIRE_AUTH!=='1'){try{armyOps=fs.readFileSync(resolveFile('Default.ini'),'latin1');
  for(const sec of ['AGP_Gameplay.AGP_GameMultiPlayer','AGP_Gameplay.AGP_GameTeamObjective'])armyOps=setSectionKey(armyOps,sec,'bRequireAuthorization','False');
@@ -69,7 +76,8 @@ if(process.env.AAC_REQUIRE_AUTH!=='1'){try{armyOps=fs.readFileSync(resolveFile('
  // first connects keep a long timeout, browser map loads take time.
  armyOps=setSectionKey(armyOps,'IpDrv.TcpNetDriver','ConnectionTimeout',process.env.AAC_CONNECTION_TIMEOUT||'30.0');armyOps=setSectionKey(armyOps,'IpDrv.TcpNetDriver','InitialConnectTimeout','600.0');
  // Round length in minutes (owner: 3 for now, later per server from the admin console).
- for(const sec of ['AGP_Gameplay.AGP_GameTeamObjective','Engine.GameInfo'])armyOps=setSectionKey(armyOps,sec,'TimeLimit',process.env.AAC_TIME_LIMIT||'3');}
+ for(const sec of ['AGP_Gameplay.AGP_GameTeamObjective','Engine.GameInfo'])armyOps=setSectionKey(armyOps,sec,'TimeLimit',process.env.AAC_TIME_LIMIT||'3');
+ armyOps=control.iniOverrides(armyOps,setSectionKey);}
  catch(e){log('settings: Default.ini not readable, original settings kept ('+e.message+')');armyOps=null;}}
 
 const graphicsBackend={source:'Dedicated server: no rendering',available:()=>true,createDevice:parameters=>createFixtureDevice(parameters)};
@@ -81,9 +89,12 @@ try{
 
 const sockets=session.sockets?session.sockets():null;
 log(`server running at ${address}:1716 · sockets ${JSON.stringify(sockets?.sockets?.map(s=>s.type+' '+s.local)||[])}`);
-const serverName=arg('name',`AAC ${map.replace(/_/g,' ')}`).slice(0,60);
-const ports=await datagrams.publish({name:serverName,map,game,maxPlayers:Number((/MaxPlayers=(\d+)/i.exec(extra)||[])[1])||24,password:/\?GamePassword=/i.test(extra),ports:[1716,1717,8777]});
+const serverName=(saved.name||arg('name',`AAC ${map.replace(/_/g,' ')}`)).slice(0,60);
+control.prepare();
+const ports=await datagrams.publish({...control.publishInfo(),name:serverName,map,game,maxPlayers:Number((/MaxPlayers=(\d+)/i.exec(extra)||[])[1])||24,password:/\?GamePassword=/i.test(extra),ports:[1716,1717,8777]});
 log(`listed as "${serverName}" · browser players join with launcher.html?map=${address} · native PC clients: ${ports?Object.entries(ports).map(([k,v])=>k+'->'+v).join(', '):'no public UDP ports'}`);
+
+control.fetchClass(address);control.startHttp();
 
 // Stats tracker: every 15 s the original engine's per-player counters (PlayerReplicationInfo._cum*, the same numbers
 // the game shows on its scoreboard and used for Honor) are read with console queries and posted to the launcher backend
@@ -100,7 +111,7 @@ const trackerRead=()=>{const names=readProp('PlayerReplicationInfo','PlayerName'
  const title=[...readProp('LevelInfo','Title').entries()].filter(([o])=>!/^Entry\./i.test(o)).map(([,v])=>v)[0]||map.replace(/_/g,' ');
  const players=[...names.entries()].filter(([o])=>!/^Entry\./i.test(o)).map(([o,name])=>({name:name.trim(),spectator:spec.get(o)==='True',bot:bot.get(o)==='True',
   cum:Object.fromEntries(Object.entries(CUM).map(([k,key])=>[key,Number(cum[k].get(o))||0]))}));
- return {server:serverName,map:title,players};};
+ return {server:serverName,address,map:title,players,config:control.publishInfo().config};};
 if(trackerKey)setInterval(async()=>{try{const report=trackerRead();if(!report||!report.players.length)return;
   const res=await fetch(trackerUrl,{method:'POST',headers:{'Content-Type':'application/json','X-Tracker-Key':trackerKey},body:JSON.stringify(report)});
   if(!res.ok)log('tracker: HTTP '+res.status);}catch(e){log('tracker: '+e.message);}},15000).unref?.();
@@ -126,7 +137,7 @@ if(process.env.AAC_HONOR_SYNC!=='0')setInterval(()=>{try{honorSync();}catch(e){l
 // Connected player names for the relay's server list (launcher refuses a second join of the same account).
 setInterval(()=>{try{datagrams.names?.([...addressName.values()]);}catch{}},5000).unref?.();
 const frameMs=1000/tickRate;let last=performance.now(),ticks=0,second=last,stopped=false;
-const frame=()=>{if(stopped)return;const now=performance.now();const r=session.tick(Math.min(0.1,(now-last)/1000));last=now;ticks++;if(announcements.length&&r.ok)flushAnnouncements();
+const frame=()=>{if(stopped)return;const now=performance.now();const r=session.tick(Math.min(0.1,(now-last)/1000));last=now;ticks++;if(announcements.length&&r.ok)flushAnnouncements();if(r.ok&&control.pending())control.runQueued();
  if(!r.ok){console.error('Server stopped: '+r.error);process.exit(1);}
  if(now-second>=60000){log(`alive · ${Math.round(ticks*1000/(now-second))} ticks/s`);second=now;ticks=0;}
  setTimeout(frame,Math.max(0,frameMs-(performance.now()-now)));};

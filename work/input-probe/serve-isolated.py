@@ -33,6 +33,16 @@ TRACKER=Tracker(STATS)
 # endpoint is closed.
 TRACKER_KEY=os.environ.get('AAC_TRACKER_KEY','')
 ADMIN=AdminConsole(DATA,ACCOUNTS,CHAT,REPORTS,STATS,RELAY,TRACKER)
+# Server classes (docs/SERVER-CLASSES.md): our servers present the tracker key when they publish themselves on the
+# relay (official); registered third-party servers present their own key (authorized, outputs/authorized-servers.json).
+from server_classes import ServerClasses
+CLASSES=ServerClasses(TRACKER_KEY,DATA/'authorized-servers.json');RELAY.classify=CLASSES.classify;ADMIN.classes=CLASSES
+def _relay_owner(handler):
+ try:return ACCOUNTS.user(handler._token())['username']
+ except Exception:return None
+RELAY.identify=_relay_owner  # browser game sockets carry the launcher session cookie: virtual address -> account
+UNCLASSIFIED={'class':'unauthorized','label':'Unauthorized','tracked':False,'reasons':[]}
+def server_class_of(entry):return entry.get('classInfo') or UNCLASSIFIED
 OAUTH=OAuth(str(DATA/'oauth.json'))
 # Staff tools on play (staff.py) share the accounts, chat, reports and audit log with the admin console.
 STAFF=Staff(ACCOUNTS,CHAT,REPORTS,ADMIN.audit,STATS)
@@ -52,6 +62,19 @@ def map_title(package):
     t=_re.sub(r'^SF(?=[A-Za-z])',lambda m:'SF ',t)
     t=_re.sub(r'(?<=[a-z])(?=[A-Z])',' ',t)
     return ' '.join(w[:1].upper()+w[1:] for w in t.split())
+
+def server_players(roster,names):
+    """Rows for a server's details panel: every player the game server reports (still listed after Exit until the
+    engine drops the connection), with the account's country. Honor, kills and KIA come from the game (honor is the
+    profile honor, the server keeps PlayerReplicationInfo._iTrust equal to it); '-' when the game has no number yet."""
+    rows=roster if isinstance(roster,list) else [{'name':n} for n in names or []]
+    out=[]
+    for r in rows[:64]:
+        u=ACCOUNTS.find(r.get('name'));c=(u or {}).get('country')
+        val=lambda k:r.get(k) if isinstance(r.get(k),int) else '-'
+        out.append({'name':(u or {}).get('username') or r.get('name'),'country':c if isinstance(c,str) and _re.fullmatch(r'[a-z]{2}',c or '') else None,
+                    'team':r.get('team'),'honor':val('honor'),'kills':val('kills'),'kia':val('deaths'),'score':val('score')})
+    return out
 
 def apply_owner():
  if not OWNER:return
@@ -205,14 +228,32 @@ class Handler(SimpleHTTPRequestHandler):
    if method=='GET' and path=='/api/servers':
     # Every dedicated server currently published on the relay (browser and native players share them).
     live=[{'id':'srv:'+x['address'],'name':x['name'] or 'AAC Server','map':map_title(x['map']),'mapPackage':x['map'],'gameClass':x['game'],'address':x['address'],
-           'listen':False,'mode':'Standard','country':'pl','official':True,'test':False,'password':x['password'],'players':x['players'],'maxPlayers':x['maxPlayers'],
-           'status':'online','publicPorts':x['public'],'playerNames':x.get('names',[])} for x in RELAY.server_list()]
+           'listen':False,'mode':'Standard','country':'pl','official':server_class_of(x)['class']=='official','test':False,'password':x['password'],'players':x['players'],'maxPlayers':x['maxPlayers'],
+           'status':'online','publicPorts':x['public'],'playerNames':x.get('names',[]),
+           # official / authorized / unauthorized / modded, its display label, whether stats count, and why it is modded.
+           'class':server_class_of(x)['class'],'classLabel':server_class_of(x)['label'],'tracked':server_class_of(x)['tracked'],'classReasons':server_class_of(x)['reasons']} for x in RELAY.server_list()]
     live.sort(key=lambda s:(int(_re.search(r'#(\d+)',s['name']).group(1)) if _re.search(r'#(\d+)',s['name']) else 999,s['name'].lower()))# Official Server #1 before #2
+    roster={x['address']:x.get('roster') for x in RELAY.server_list()}
+    for x in live:x['playerList']=server_players(roster.get(x['address']),x['playerNames'])
     return self._json(200,{'servers':live+ACCOUNTS.servers(),'online':ACCOUNTS.online()})
-   if method=='POST' and path=='/api/tracker':
+   if method=='GET' and path=='/api/game/identity':
+    # For our own game servers only (official key): which launcher account holds a player's virtual address, and
+    # whether that account is server admin (staff from Game Admin up), so staff are logged in as admin on join.
     key=self.headers.get('X-Tracker-Key','')
     if not TRACKER_KEY or not hmac.compare_digest(key,TRACKER_KEY):return self._json(403,{'error':'forbidden'})
-    try:return self._json(200,TRACKER.ingest(self._body()))
+    q=dict(urllib.parse.parse_qsl(urllib.parse.urlsplit(self.path).query));name=RELAY.owner_of(q.get('address',''));u=ACCOUNTS.find(name) if name else None
+    role=ACCOUNTS.role(u) if u else 'player';ban=ACCOUNTS.active_ban(u) if u else None
+    return self._json(200,{'account':u['username'] if u else None,'role':role,'admin':role in ('game_admin','head_admin','owner'),'banned':bool(ban)})
+   if method=='POST' and path=='/api/tracker':
+    key=self.headers.get('X-Tracker-Key','')
+    if not key or CLASSES.operator_of(key) is None:return self._json(403,{'error':'forbidden'})
+    # Only official and authorized servers with the standard configuration count (docs/SERVER-CLASSES.md); the class is
+    # the one the relay gave the reporting server when it published itself (same address), else decided from the report.
+    report=self._body();addr=str(report.get('address','')) if isinstance(report,dict) else ''
+    live=next((x for x in RELAY.server_list() if x['address']==addr),None)
+    cls=server_class_of(live) if live else CLASSES.classify(report if isinstance(report,dict) else {},key)
+    if not cls['tracked']:return self._json(200,{'counting':False,'ignored':cls['class'],'reasons':cls['reasons'],'written':0})
+    try:return self._json(200,TRACKER.ingest(report))
     except TrackerError as e:return self._json(e.status,{'error':str(e)})
    if method=='GET' and path.startswith('/api/stats/'):return self._json(*STATS.handle(path,urllib.parse.urlsplit(self.path).query,t))
    if method=='GET' and path.startswith('/api/profile/'):

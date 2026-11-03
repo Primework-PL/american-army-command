@@ -255,7 +255,9 @@ function thumbEl(s){const th=el('span','thumb');th.setAttribute('aria-hidden','t
  else{th.style.background=PH_TONES[[...s.map].reduce((a,c)=>a+c.charCodeAt(0),0)%PH_TONES.length];th.appendChild(el('span','ph',placeholder(s.map)));}return th;}
 const pingClass=p=>p<60?'good':p<150?'mid':'bad';
 const LOCK_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5zm-3 8V7a3 3 0 1 1 6 0v3H9zm3 4a2 2 0 0 1 1 3.7V19h-2v-1.3A2 2 0 0 1 12 14z"/></svg>';
-function serverTags(s){const out=[];if(s.test)out.push(['tag-test','test']);if(s.official)out.push(['tag-official','official']);if(s.demo)out.push(['tag-demo','demo']);return out;}
+// Server classes (docs/SERVER-CLASSES.md, /api/servers 'class'): authorized and modded servers get their own tag.
+Object.assign(EXTRA,{srvAuthorized:{en:'authorized',pl:'autoryzowany'},srvModded:{en:'modded',pl:'zmodyfikowany'}});
+function serverTags(s){const out=[];if(s.test)out.push(['tag-test','test']);if(s.official)out.push(['tag-official','official']);if(s.class==='authorized')out.push(['tag-official','srvAuthorized']);if(s.class==='modded')out.push(['tag-test','srvModded']);if(s.demo)out.push(['tag-demo','demo']);return out;}
 function renderServers(){const home=servers.find(s=>!s.demo);if(home){$('#homeServerMap').textContent=home.map;$('#homeServerName').textContent=home.name;$('#homeServerPlayers').textContent=home.players+' / '+home.maxPlayers;{const k=mapThumbKey(home.map);if(k)$('#homeServerShot').src='launcher/assets/maps/'+k+'.jpg';}}
  const box=$('#serverList');if(!box)return;renderHeader();renderMapOptions();box.innerHTML='';const list=visibleServers();
  if(!list.length)box.appendChild(el('div','empty',t(servers.length?'no_server_matches_the_filters':'noServer')));

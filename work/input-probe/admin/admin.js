@@ -663,16 +663,17 @@
       const d = await api('servers', undefined, { passive }); if (gen !== routeGen) return;
       $('#navServers').textContent = d.servers.filter(s => s.state !== 'active').length || '';
       view.innerHTML = `${d.servers.length ? `<div class="srv-grid">${d.servers.map(s => `<article class="srv ${s.state === 'active' ? '' : 'down'}">
-        <div class="srv-top"><div><div class="srv-map">${esc((s.map || '-').replace(/_/g, ' '))}</div><div class="srv-name">${esc(s.name || s.id)}</div></div><div class="tags">${stateText(s.state)}</div></div>
+        <div class="srv-top"><div><div class="srv-map">${esc((s.map || '-').replace(/_/g, ' '))}</div><div class="srv-name">${esc(s.name || s.id)}</div></div><div class="tags">${classTag(s)}${stateText(s.state)}</div></div>
         <div class="meta"><div><span class="label">Players</span><span class="mono">${num(s.players)}${s.maxPlayers ? '/' + s.maxPlayers : ''}</span></div><div><span class="label">Unit</span><span class="mono" title="${esc(s.unit)}">${esc(s.id)}</span></div><div><span class="label">On list</span><span class="mono ${s.listed ? 'ok' : 'bad'}">${s.listed ? 'Yes' : 'No'}</span></div></div>
         ${s.players && s.maxPlayers ? `<span class="meter ${s.players >= s.maxPlayers ? 'red' : ''}"><span data-w="${pct(s.players, s.maxPlayers)}"></span></span>` : ''}
         <span class="hint">${s.since ? 'Since ' + esc(s.since) : 'Not running'}${s.address ? ` · <span class="mono">${esc(s.address)}</span>` : ''}</span>
-        <div class="actions">${s.state === 'active' ? `<button class="btn btn-small" data-srv="${esc(s.id)}" data-a="restart">Restart</button><button class="btn btn-small btn-danger" data-srv="${esc(s.id)}" data-a="stop">Stop</button>` : `<button class="btn btn-small btn-primary" data-srv="${esc(s.id)}" data-a="start">Start</button>`}
+        <div class="actions">${s.control && (s.state === 'active' || s.listed) ? `<button class="btn btn-small btn-primary" data-ctl="${esc(s.id)}">Control</button>` : ''}${s.state === 'active' ? `<button class="btn btn-small" data-srv="${esc(s.id)}" data-a="restart">Restart</button><button class="btn btn-small btn-danger" data-srv="${esc(s.id)}" data-a="stop">Stop</button>` : `<button class="btn btn-small btn-primary" data-srv="${esc(s.id)}" data-a="start">Start</button>`}
           <button class="btn btn-small btn-outline" data-log="${esc(s.unit)}">Logs</button><button class="btn btn-small btn-outline" data-srv="${esc(s.id)}" data-a="remove" data-c="ml-auto">Remove</button></div></article>`).join('')}</div>`
         : `<section class="panel">${empty('No game servers', 'Servers are <span class="mono">aac-game@&lt;id&gt;</span> units configured in <span class="mono">/opt/aac/servers/&lt;id&gt;.env</span>. Create the first one with New server.')}</section>`}
         <section class="panel"><div class="panel-head"><h2>Platform services</h2><span class="hint">Read-only. Only game servers can be controlled from here, through the whitelisted aac-control helper.</span></div>
           <div class="table-wrap"><table class="t"><tbody>${d.services.map(x => `<tr><td class="mono strong">${esc(x.unit)}</td><td>${stateText(x.state)}</td><td class="act">${/^aac-(launcher|control)/.test(x.unit) ? `<button class="btn btn-small btn-outline" data-log="${esc(x.unit.replace('.path', ''))}">Logs</button>` : ''}</td></tr>`).join('')}</tbody></table></div></section>`;
       $$('[data-srv]').forEach(b => b.onclick = () => serverAction(b.dataset.srv, b.dataset.a));
+      $$('[data-ctl]').forEach(b => b.onclick = () => openServer(b.dataset.ctl));
       $$('[data-log]').forEach(b => b.onclick = () => logViewer(b.dataset.log, d));
       stamp();
     };
@@ -698,6 +699,96 @@
       }
     });
     if (r) { toast(`Server ${r.id} queued. It shows up here in a few seconds.`); setTimeout(route, 4000); }
+  }
+  /* Server control drawer: live players, kick/ban, broadcast, map, round rules, saved settings, bans
+     (aa-server.mjs control channel through /api/admin/server/<id>/...; every action lands in the audit log). */
+  const CLASS_TAG = { official: 'tag-gold', authorized: 'tag-blue', unauthorized: '', modded: 'tag-red' };
+  const classTag = s => s.class ? `<span class="tag ${CLASS_TAG[s.class] || ''}" title="${s.tracked ? 'Stats tracked' : 'Stats not tracked'}">${esc(s.classLabel || s.class)}</span>` : '';
+  const mmss = t => t == null ? '-' : `${Math.floor(t / 60)}:${String(Math.max(0, t % 60)).padStart(2, '0')}`;
+  let srvId = null, srvTab = 'live', srvTimer = null;
+  function closeServer() { clearInterval(srvTimer); srvTimer = null; srvId = null; closeDrawer(); }
+  async function openServer(id, tab) {
+    srvId = id; srvTab = tab || srvTab || 'live'; clearInterval(srvTimer);
+    const host = $('#drawerHost');
+    host.innerHTML = `<div class="scrim" data-close></div><aside class="drawer" role="dialog" aria-modal="true" aria-label="Server ${esc(id)}"><div class="drawer-body"><div class="skeleton">${'<i></i>'.repeat(7)}</div></div></aside>`;
+    for (const c of $$('[data-close]', host)) c.onclick = closeServer;
+    const load = async passive => {
+      let d; try { d = await api(`server/${id}/live`, undefined, { passive }); }
+      catch (e) { if (e.status === 401) return; if (srvId === id) $('.drawer-body', host).innerHTML = `<div class="alert"><span class="t">No answer</span><span class="d">${esc(e.message)}</span></div>`; return; }
+      if (srvId !== id || !$('#drawerHost').innerHTML) return clearInterval(srvTimer);
+      if (passive && host.querySelector('.drawer :focus:is(input,select,textarea)')) return; // do not repaint under the typing admin
+      renderServer(id, d);
+    };
+    await load(false); srvTimer = setInterval(() => load(true), 5000);
+    return load;
+  }
+  async function srvCmd(id, body, btn, okText) {
+    try { const r = await busy(btn, () => api(`server/${id}/command`, body)); toast(r && r.note ? `${okText}. ${r.note}` : okText); return r; }
+    catch (e) { if (e.status !== 401) toast(e.message, true); return null; }
+  }
+  function renderServer(id, d) {
+    const host = $('#drawerHost'), ps = d.players || [], set = d.settings || {}, maps = d.maps || [];
+    const TABS = [['live', `Players ${ps.length}`], ['game', 'Map & rules'], ['settings', 'Saved settings'], ['bans', `Bans${d.bans.length ? ' ' + d.bans.length : ''}`]];
+    const mapOpts = (sel, blank) => `${blank ? `<option value="">${esc(blank)}</option>` : ''}${maps.map(m => `<option value="${esc(m)}" ${m === sel ? 'selected' : ''}>${esc(m.replace(/_/g, ' '))}</option>`).join('')}`;
+    const teams = { assault: 'Assault', defense: 'Defense', spectator: 'Spectator' };
+    const body = {
+      live: () => `<form class="box" id="sayForm"><h3>Message to the server</h3><div class="row"><input class="input s grow" name="text" maxlength="200" placeholder="Shown in game to every player with the [Admin] tag" required><button class="btn btn-primary btn-small" type="submit">Send</button></div></form>
+        ${ps.length ? `<div class="table-wrap"><table class="t"><thead><tr><th>Player</th><th>Team</th><th class="r">Score</th><th class="r">Ping</th><th></th></tr></thead><tbody>${ps.map(p => `<tr>
+          <td class="strong">${esc(p.name)} ${p.admin ? '<span class="tag tag-admin">Admin</span>' : ''}</td><td>${esc(teams[p.team] || p.team)}</td><td class="r mono">${num(p.score)}</td><td class="r mono">${num(p.ping)}</td>
+          <td class="act"><button class="btn btn-small" data-kick="${esc(p.name)}">Kick</button><button class="btn btn-small btn-danger" data-ban="${esc(p.name)}">Ban</button></td></tr>`).join('')}</tbody></table></div>`
+          : empty('Nobody on the server', 'Players appear here a few seconds after they join.')}`,
+      game: () => `<div class="box"><h3>Change mission</h3><p>Players get a 10-second warning, then the server restarts on the new map (about 30 s) and they rejoin. The map is saved as the start map. (Live map travel is off: browser clients crash during it.)</p>
+          <div class="row"><select class="input s grow" id="mapNow">${mapOpts(d.map)}</select><button class="btn btn-primary btn-small" id="mapGo" type="button">Change map</button><button class="btn btn-small btn-outline" id="mapRestart" type="button">Restart map</button></div></div>
+        <form class="box" id="rulesForm"><h3>Round rules</h3><p>Applied from the next round and saved for the next start.</p>
+          <div class="row"><label class="field grow"><span class="label">Round time (minutes)</span><input class="input s" name="timelimit" type="number" min="1" max="60" value="${esc(d.timeLimit ?? '')}"></label>
+          <label class="field grow"><span class="label">Rounds per match</span><input class="input s" name="rounds" type="number" min="1" max="20" value="${esc(d.roundsPerMatch ?? '')}"></label></div>
+          <div><button class="btn btn-primary btn-small" type="submit">Apply</button></div></form>
+        <div class="box"><h3>In-game admin</h3><p>Staff accounts (Game Admin and up) are logged in as server admin automatically when they join. In the game console: <span class="mono">adminlogin &lt;password&gt;</span>, then <span class="mono">admin &lt;command&gt;</span>; <span class="mono">say</span> shows the [Admin] tag.</p><div><button class="btn btn-small btn-outline" id="showPw" type="button">Show admin password</button></div></div>`,
+      settings: () => `<form class="box" id="setForm"><h3>Saved settings</h3><p>Stored in <span class="mono">/opt/aac/servers/${esc(id)}.json</span> and used when the server starts (restart to apply name, map and rotation).</p>
+          <label class="field"><span class="label">Name on the server list</span><input class="input" name="name" maxlength="60" value="${esc(set.name || d.name)}"></label>
+          <label class="field"><span class="label">Start map</span><select class="input" name="map">${mapOpts(set.map || '', 'Map from the .env file')}</select></label>
+          <div class="field"><span class="label">Map rotation</span><span class="hint">Two or more maps: the server moves to the next one after each match (original AGP_MapList). Browser players do not survive that map travel yet, so keep it empty for now. None: stays on the start map.</span>
+            <div class="row">${maps.map(m => `<label class="check"><input type="checkbox" name="rot" value="${esc(m)}" ${(set.mapRotation || []).includes(m) ? 'checked' : ''}> ${esc(m.replace(/_/g, ' '))}</label>`).join('')}</div></div>
+          <div class="row"><label class="field grow"><span class="label">Round time (minutes)</span><input class="input s" name="timeLimit" type="number" min="1" max="60" value="${esc(set.timeLimit ?? '')}"></label>
+          <label class="field grow"><span class="label">Rounds per match</span><input class="input s" name="roundsPerMatch" type="number" min="1" max="20" value="${esc(set.roundsPerMatch ?? '')}"></label></div>
+          <div class="row"><button class="btn btn-primary btn-small" type="submit">Save</button><button class="btn btn-small btn-outline" type="button" id="setRestart">Restart server now</button></div></form>`,
+      bans: () => d.bans.length ? `<div class="table-wrap"><table class="t"><thead><tr><th>Player</th><th>Until</th><th>Reason</th><th>By</th><th></th></tr></thead><tbody>${d.bans.map(b => `<tr><td class="strong">${esc(b.name)}</td><td>${b.until ? esc(fmtDate(b.until)) : 'Permanent'}</td><td>${esc(b.reason || '')}</td><td>${esc(b.by || '')}</td>
+          <td class="act"><button class="btn btn-small btn-outline" data-unban="${esc(b.name)}">Unban</button></td></tr>`).join('')}</tbody></table></div>` : empty('No server bans', 'Players banned here cannot join this server. Account bans (Players page) block the whole launcher.')
+    };
+    const left = d.remainingTime != null ? ` · ${mmss(d.remainingTime)} left` : '';
+    host.innerHTML = `<div class="scrim" data-close></div><aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="sName">
+      <div class="drawer-head"><div class="who"><h2 id="sName">${esc((d.title || d.map || '').replace(/_/g, ' '))}</h2>
+        <div class="tags">${classTag({ class: d.class?.class, classLabel: d.class?.label, tracked: d.class?.tracked })}<span class="tag">${esc(id)}</span>${d.class?.tracked ? '<span class="tag tag-green">Stats tracked</span>' : '<span class="tag">Stats not tracked</span>'}</div>
+        <div class="meta"><span>${esc(d.name)}</span><span class="mono">${num(ps.length)}${d.maxPlayers ? '/' + d.maxPlayers : ''} players${left}</span>${d.address ? `<span class="mono">${esc(d.address)}</span>` : ''}</div>
+        ${d.class?.reasons?.length ? `<span class="hint">Modded: ${esc(d.class.reasons.join('; '))}</span>` : ''}</div>
+        <button class="btn btn-outline btn-small" data-close type="button">Close</button></div>
+      <div class="tabs" role="tablist">${TABS.map(([k, l]) => `<button type="button" role="tab" data-tab="${k}" aria-selected="${k === srvTab}">${l}</button>`).join('')}</div>
+      <div class="drawer-body" role="tabpanel">${body[srvTab]()}</div></aside>`;
+    const D = $('.drawer', host), reload = () => openServer(id, srvTab);
+    for (const c of $$('[data-close]', host)) c.onclick = closeServer;
+    $('.tabs', D).onclick = e => { const b = e.target.closest('[data-tab]'); if (!b) return; srvTab = b.dataset.tab; renderServer(id, d); };
+    $('#sayForm', D)?.addEventListener('submit', async e => { e.preventDefault(); const f = e.target; const text = f.text.value.trim(); if (!text) return; if (await srvCmd(id, { action: 'say', text }, $('button', f), 'Message sent')) f.text.value = ''; });
+    $$('[data-kick]', D).forEach(b => b.onclick = async () => {
+      const r = await modal({ title: 'Kick player', body: `Kick <b>${esc(b.dataset.kick)}</b> from the server? They can join again.`, confirm: 'Kick', danger: true,
+        fields: [{ name: 'reason', label: 'Reason (shown to the player)', max: 120 }], onSubmit: v => api(`server/${id}/command`, { action: 'kick', name: b.dataset.kick, reason: v.reason }) });
+      if (r) { toast(`${b.dataset.kick} kicked`); reload(); } });
+    $$('[data-ban]', D).forEach(b => b.onclick = async () => {
+      const r = await modal({ title: 'Ban from this server', body: `Kick <b>${esc(b.dataset.ban)}</b> and keep them off this server.`, confirm: 'Ban', danger: true,
+        fields: [{ name: 'hours', label: 'Length', type: 'select', value: '24', options: [['1', '1 hour'], ['24', '24 hours'], ['168', '7 days'], ['720', '30 days'], ['0', 'Permanent']] }, { name: 'reason', label: 'Reason', required: true, max: 120 }],
+        onSubmit: v => api(`server/${id}/command`, { action: 'ban', name: b.dataset.ban, reason: v.reason, hours: Number(v.hours) }) });
+      if (r) { toast(`${b.dataset.ban} banned from ${id}`); reload(); } });
+    $$('[data-unban]', D).forEach(b => b.onclick = async () => { if (await srvCmd(id, { action: 'unban', name: b.dataset.unban }, b, `${b.dataset.unban} unbanned`)) reload(); });
+    $('#mapGo', D)?.addEventListener('click', async e => { const m = $('#mapNow', D).value; const ok = await confirmAction('Change mission', `Restart the server on <b>${esc(m.replace(/_/g, ' '))}</b>? Players get a 10-second warning and rejoin.`, 'Change map', false); if (ok && await srvCmd(id, { action: 'map', map: m }, e.target, 'Map change started')) setTimeout(reload, 4000); });
+    $('#mapRestart', D)?.addEventListener('click', async e => { const ok = await confirmAction('Restart map', 'Restart the current map? Players get a 10-second warning and rejoin after about 30 seconds.', 'Restart map', true); if (ok) await srvCmd(id, { action: 'restartmap' }, e.target, 'Map restarting'); });
+    $('#rulesForm', D)?.addEventListener('submit', async e => { e.preventDefault(); const f = e.target, btn = $('[type=submit]', f);
+      if (f.timelimit.value && await srvCmd(id, { action: 'timelimit', value: Number(f.timelimit.value) }, btn, 'Round time set') === null) return;
+      if (f.rounds.value) await srvCmd(id, { action: 'rounds', value: Number(f.rounds.value) }, btn, 'Rounds per match set'); });
+    $('#showPw', D)?.addEventListener('click', async () => { const r = await modal({ title: 'Server admin password', body: 'For the in-game console only. Never share it: staff accounts do not need it.', confirm: 'Show', stepUp: true, onSubmit: v => api(`server/${id}/adminpassword`, { code: v.code }) });
+      if (r && r.password) showSecret('Server admin password', `<span class="mono">adminlogin &lt;password&gt;</span> in the game console on <b>${esc(id)}</b>:`, r.password); });
+    $('#setForm', D)?.addEventListener('submit', async e => { e.preventDefault(); const f = e.target;
+      const body = { action: 'settings', name: f.name.value.trim(), map: f.map.value, mapRotation: $$('input[name=rot]:checked', f).map(x => x.value), timeLimit: f.timeLimit.value, roundsPerMatch: f.roundsPerMatch.value };
+      if (await srvCmd(id, body, $('[type=submit]', f), 'Settings saved')) reload(); });
+    $('#setRestart', D)?.addEventListener('click', () => serverAction(id, 'restart'));
   }
   function logViewer(unit, d) {
     const units = [['aac-launcher', 'aac-launcher (backend)'], ['aac-control', 'aac-control (helper)'], ...d.servers.map(s => [s.unit, `${s.unit} · ${s.name || s.id}`])];

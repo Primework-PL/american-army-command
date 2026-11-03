@@ -125,8 +125,14 @@ class AdminConsole:
             state=self._run(['systemctl','is-active',unit]).strip() or 'unknown'
             since=self._run(['systemctl','show',unit,'-p','ActiveEnterTimestamp','--value']).strip()
             r=live.get(conf.get('AAC_NAME',''),{})
-            out.append({'id':sid,'unit':unit,'name':conf.get('AAC_NAME',''),'map':conf.get('AAC_MAP',''),'state':state,'since':since,
-                        'listed':bool(r),'players':r.get('players',0),'maxPlayers':r.get('maxPlayers'),'address':r.get('address')})
+            saved={}
+            try:saved=json.loads((self.servers_dir/f'{sid}.json').read_text()) if (self.servers_dir/f'{sid}.json').exists() else {}
+            except (OSError,ValueError):saved={}
+            if not r and saved.get('name'):r=live.get(saved['name'],{})
+            cls=r.get('classInfo') or {}
+            out.append({'id':sid,'unit':unit,'name':saved.get('name') or conf.get('AAC_NAME',''),'map':saved.get('map') or conf.get('AAC_MAP',''),'state':state,'since':since,
+                        'listed':bool(r),'players':r.get('players',0),'maxPlayers':r.get('maxPlayers'),'address':r.get('address'),
+                        'class':cls.get('class'),'classLabel':cls.get('label'),'tracked':cls.get('tracked'),'control':bool(conf.get('AAC_CONTROL_PORT'))})
         return out
     def logs(self,unit,lines=200):
         if not re.fullmatch(r'aac-(launcher|control|game@[a-z0-9]{2,12})',unit):raise AdminError(400,'Unknown service')
@@ -138,6 +144,71 @@ class AdminConsole:
         req=self.control/f'{int(time.time()*1000)}-{secrets.token_hex(4)}.json'
         req.write_text(json.dumps({'action':action,'id':sid,'by':who,**extra}))
         return {'queued':action,'id':sid}
+
+    # Live control of a running game server (aa-server.mjs control channel on 127.0.0.1:AAC_CONTROL_PORT, key derived
+    # from the server key; see server-control.mjs). Commands run between engine ticks on the server.
+    def _server_conf(self,sid):
+        if not SERVER_ID.match(sid):raise AdminError(400,'Server id: 2-12 lowercase letters or digits')
+        env=self.servers_dir/f'{sid}.env'
+        if not env.exists():raise AdminError(404,'No such server')
+        return dict(l.split('=',1) for l in env.read_text().splitlines() if '=' in l)
+    def _control_key(self):
+        k=os.environ.get('AAC_CONTROL_KEY') or (hmac.new(os.environ['AAC_TRACKER_KEY'].encode(),b'aac-control',hashlib.sha256).hexdigest() if os.environ.get('AAC_TRACKER_KEY') else '')
+        if not k:raise AdminError(503,'Server control needs AAC_TRACKER_KEY on this machine')
+        return k
+    def _channel(self,sid,command=None):
+        port=int(self._server_conf(sid).get('AAC_CONTROL_PORT') or 0)
+        if not port:raise AdminError(409,'This server has no control channel (AAC_CONTROL_PORT in its .env)')
+        import urllib.request
+        req=urllib.request.Request(f'http://127.0.0.1:{port}/'+('command' if command else 'status'),data=json.dumps(command).encode() if command else None,
+                                   headers={'X-Control-Key':self._control_key(),'Content-Type':'application/json'},method='POST' if command else 'GET')
+        try:
+            with urllib.request.urlopen(req,timeout=10) as r:return json.loads(r.read())
+        except urllib.error.HTTPError as e:
+            try:msg=json.loads(e.read()).get('error')
+            except Exception:msg=None
+            raise AdminError(400 if e.code==400 else 502,msg or f'Game server answered {e.code}')
+        except (OSError,ValueError):raise AdminError(503,'The game server does not answer (stopped or starting)')
+    def server_live(self,sid):return self._channel(sid)
+    SERVER_ACTIONS=('say','kick','ban','unban','map','restartmap','timelimit','rounds','settings')
+    def server_command(self,sid,body,who,ip=''):
+        act=str(body.get('action',''))
+        if act not in self.SERVER_ACTIONS:raise AdminError(400,'Unknown server action')
+        cmd={k:v for k,v in body.items() if k in ('action','text','name','reason','hours','map','value','mapRotation','timeLimit','roundsPerMatch')};cmd['by']=who
+        if act=='settings':
+            try:r=self._channel(sid,cmd)
+            except AdminError as e:
+                if e.status!=503:raise
+                r=self._write_settings(sid,cmd)  # server stopped: the runner reads the file at its next start
+        else:r=self._channel(sid,cmd)
+        detail={k:v for k,v in cmd.items() if k not in ('action','by')}
+        self.audit(who,'server.'+act,sid,detail or None,ip);return r
+    def _write_settings(self,sid,cmd):
+        path=self.servers_dir/f'{sid}.json'
+        try:cur=json.loads(path.read_text()) if path.exists() else {}
+        except ValueError:cur={}
+        if cmd.get('name') is not None:
+            n=str(cmd['name']).strip()[:60]
+            if not n or any(c in n for c in '\n\r="$`\\'):raise AdminError(400,'Name: one line, no quotes')
+            cur['name']=n
+        if cmd.get('map') is not None:
+            if cmd['map'] and not MAP_NAME.match(str(cmd['map'])):raise AdminError(400,'Map: package name such as Urban_Assault')
+            cur['map']=cmd['map'] or None
+        if cmd.get('mapRotation') is not None:cur['mapRotation']=[m for m in cmd['mapRotation'] if MAP_NAME.match(str(m))][:30]
+        for k,lo,hi in (('timeLimit',1,60),('roundsPerMatch',1,20)):
+            if cmd.get(k) not in (None,''):
+                n=int(float(cmd[k]))
+                if not lo<=n<=hi:raise AdminError(400,f'{k}: {lo} to {hi}')
+                cur[k]=n
+        cur={k:v for k,v in cur.items() if v is not None}
+        tmp=path.with_suffix('.tmp');tmp.write_text(json.dumps(cur,indent=1));os.replace(tmp,path)
+        return {'ok':True,'settings':{k:v for k,v in cur.items() if k!='bans'},'note':'saved; applied when the server starts'}
+    def server_admin_password(self,sid):
+        """The in-game admin password of a server (console: adminlogin <password>), as aa-server.mjs derives it."""
+        conf=self._server_conf(sid)
+        if conf.get('AAC_ADMIN_PASSWORD'):return conf['AAC_ADMIN_PASSWORD']
+        if not os.environ.get('AAC_TRACKER_KEY'):raise AdminError(503,'No server key on this machine')
+        return hmac.new(os.environ['AAC_TRACKER_KEY'].encode(),('aac-admin:'+sid).encode(),hashlib.sha256).hexdigest()[:20]
 
     def services(self):
         return [{'unit':u,'state':self._run(['systemctl','is-active',u]).strip() or 'unknown'} for u in SERVICES]
@@ -246,6 +317,11 @@ class AdminConsole:
                 return 200,{'roles':ROLE_INFO,'rows':rows},None
             if path=='/api/admin/sanctions':return 200,{'rows':self.sanctions(query.get('status','active'))},None
             if path=='/api/admin/servers':return 200,{'servers':self.servers(),'services':self.services()},None
+            m=re.fullmatch(r'/api/admin/server/([a-z0-9]+)/live',path)
+            if m:return 200,self.server_live(m.group(1)),None
+            if path=='/api/admin/registry':
+                reg=self.classes.registry() if getattr(self,'classes',None) else {}
+                return 200,{'servers':[{'id':h[:12],**{k:v for k,v in x.items()}} for h,x in reg.items()]},None
             m=re.fullmatch(r'/api/admin/logs/([a-z0-9@.-]+)',path)
             if m:return 200,{'lines':self.logs(m.group(1),query.get('lines',200))},None
             if path=='/api/admin/reports':
@@ -331,6 +407,17 @@ class AdminConsole:
                 if str(body.get('confirm',''))!=u['username']:raise AdminError(400,'Type the player name exactly to confirm')
                 if getattr(self,'dm',None) and u.get('id'):self.dm.forget_user(u['id'])
                 gone=self.accounts.delete_user(name);self.audit(who,'player.delete',gone,{'id':u.get('id')},ip);return 200,{'deleted':gone},None
+        m=re.fullmatch(r'/api/admin/server/([a-z0-9]+)/command',path)
+        if m:return 200,self.server_command(m.group(1),body,who,ip),None
+        m=re.fullmatch(r'/api/admin/server/([a-z0-9]+)/adminpassword',path)
+        if m:
+            self.step_up(who,body.get('code'));pw=self.server_admin_password(m.group(1));self.audit(who,'server.adminpassword',m.group(1),ip=ip);return 200,{'password':pw},None
+        if path=='/api/admin/registry':
+            # Register a third-party server as Authorized: a new server key is shown once (only its hash is kept).
+            nm=str(body.get('name','')).strip()[:60];op=str(body.get('operator','')).strip()[:60]
+            if len(nm)<3:raise AdminError(400,'Give the server name')
+            self.step_up(who,body.get('code'));key=secrets.token_urlsafe(24);self.classes.add(key,nm,op)
+            self.audit(who,'server.authorize',nm,{'operator':op},ip);return 200,{'key':key},None
         m=re.fullmatch(r'/api/admin/server/([a-z0-9]+)/(start|stop|restart|remove)',path)
         if m:
             r=self._control(m.group(2),m.group(1),who);self.audit(who,'server.'+m.group(2),m.group(1),ip=ip);return 200,r,None

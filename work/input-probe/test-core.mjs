@@ -875,6 +875,57 @@ export async function testEngine(read, clock={unixMs:()=>Date.now(),monotonicMs:
        for(let off=0x30;off<0xa0;off+=4){const d=get(o+off)>>>0,n=get(o+off+4),m=get(o+off+8);if(n>0&&n<=m&&m<1<<22&&a>=d&&a<d+n)return {address:'0x'+a.toString(16),owner:full(o),kind:cls,offsetInScript:a-d};}}return {address:'0x'+a.toString(16),owner:null};});
      return {ok:true,hits:owners};},
     readMemory(address,length){if(!(address>0&&length>0&&length<=16<<20&&address+length<=view.byteLength))return null;return Array.from(new Uint8Array(view.buffer,address,length));},
+    // Server mode bits (Core G_AGPFlags, mirrored in G_AGPFlags4): the original LevelInfo.IsOfficialServer/IsLeasedServer/
+    // IsAuthorizedServer... natives test bit 0 official, 1 leased, 2 NATO, 3 tournament, 4 Ultimate Arena, 5 authorized,
+    // 8 beta, 10 Explore the Army; AGP_GameInfo.SetServerMode writes them after the (now gone) auth server's reply and
+    // AGP_GameMultiPlayer.PostLogin sends them to each joining player (HumanController.ClientSetServerFlags, the HUD
+    // label). Only the mode bits (0-5, 8, 10) are touched. Read, or set and read.
+    serverModeFlags(value){const at=exports['?G_AGPFlags@@3KA'],copy=exports['?G_AGPFlags4@@3KA'];if(!at)return null;
+     if(value!==undefined){const MODE=0x53f;put(at,(get(at)&~MODE|value&MODE)>>>0);if(copy)put(copy,(get(copy)&~MODE|value&MODE)>>>0);}return get(at)>>>0;},
+    // Call an UnrealScript function of a live object through the original UObject::ProcessEvent, the way the engine
+    // raises its own script events (server admin tools: GameInfo.Kick, AccessControl.AdminLogin...). Only between
+    // ticks, never from the log callback. args by parameter name: Int/Float/Byte/Bool/Str values or object addresses.
+    // The parameter block is the function's PropertiesSize (UStruct +0x50); parameters are its children with CPF_Parm.
+    callFunction(address,functionName,args={}){const safe=p=>{try{return p?objectName(p):null;}catch{return null;}};const PE=exports['?ProcessEvent@UObject@@UAEXPAVUFunction@@PAX1@Z'];
+     if(!PE||!address)return {ok:false,error:'no ProcessEvent or object'};let fn=0;
+     for(let c=get(address+0x28),depth=0;c&&!fn&&depth<16;c=get(c+0x38),depth++){const seen=new Set();for(let p=get(c+0x4c);p&&!seen.has(p)&&seen.size<3000;p=get(p+0x3c)){seen.add(p);if(safe(p)===functionName&&safe(get(p+0x28))==='Function'){fn=p;break;}}}
+     if(!fn)return {ok:false,error:'no function '+functionName};const size=get(fn+0x50);if(!(size>=0&&size<4096))return {ok:false,error:'bad parameter size'};
+     const parms=allocate(Math.max(16,size));for(let i=0;i<Math.max(16,size);i+=4)put(parms+i,0);const params=[],strings=[];
+     for(let p=get(fn+0x4c),n=0;p&&n<64;p=get(p+0x3c),n++){if(!(get(p+0x4c)&0x80))continue;const name=safe(p),kind=safe(get(p+0x28)),at=parms+get(p+0x58);params.push({name,kind,at});
+      if(!(name in args))continue;const v=args[name];
+      if(kind==='IntProperty'||kind==='ObjectProperty'||kind==='ClassProperty')put(at,Number(v)|0);else if(kind==='FloatProperty')view.setFloat32(at,Number(v),true);
+      else if(kind==='ByteProperty')view.setUint8(at,Number(v)&255);else if(kind==='BoolProperty')put(at,v?1:0);
+      else if(kind==='StrProperty'){const s=String(v).slice(0,1000);const d=allocate((s.length+1)*2);writeWide(d,s);put(at,d);put(at+4,s.length+1);put(at+8,s.length+1);strings.push(d);}
+      else return {ok:false,error:'unsupported parameter '+name+' '+kind};}
+     try{e.method(PE,address,3,fn,parms,0,0);const out={};
+      for(const {name,kind,at} of params){if(kind==='IntProperty'||kind==='ObjectProperty')out[name]=get(at)|0;else if(kind==='BoolProperty')out[name]=!!(get(at)&1);else if(kind==='FloatProperty')out[name]=view.getFloat32(at,true);
+       else if(kind==='ByteProperty')out[name]=view.getUint8(at);else if(kind==='StrProperty'){const d=get(at),len=get(at+4);out[name]=d&&len>0&&len<4096?wide(d):'';}}
+      return {ok:true,out};}
+     catch(err){return {ok:false,error:err.message.slice(0,300)};}
+     finally{try{guestMemory.free(parms);}catch{}}},
+    // Properties of one live object by name (Int/Float/Byte/Bool/Str/Object), searched through its class chain;
+    // UBoolProperty keeps its BitMask at +0x7c (AA 2.8.5 layout).
+    readProperties(address,names){const safe=p=>{try{return p?objectName(p):null;}catch{return null;}};const out={};const want=new Set(names);
+     for(let c=get(address+0x28),depth=0;c&&want.size&&depth<16;c=get(c+0x38),depth++){const seen=new Set();
+      for(let p=get(c+0x4c);p&&!seen.has(p)&&seen.size<3000;p=get(p+0x3c)){seen.add(p);const n=safe(p);if(!want.has(n))continue;want.delete(n);const kind=safe(get(p+0x28)),at=address+get(p+0x58);
+       if(kind==='IntProperty')out[n]=view.getInt32(at,true);else if(kind==='FloatProperty')out[n]=view.getFloat32(at,true);else if(kind==='ByteProperty')out[n]=view.getUint8(at);
+       else if(kind==='BoolProperty')out[n]=!!(get(at)&get(p+0x7c));else if(kind==='ObjectProperty')out[n]=get(at)>>>0;
+       else if(kind==='StrProperty'){const d=get(at),len=get(at+4);out[n]=d&&len>0&&len<4096?wide(d):'';}}}
+     return out;},
+    // Write one Bool/Int/Byte/Float property of a live object (e.g. PlayerReplicationInfo.bAdmin, the flag the original
+    // admin commands check); replicated properties reach the clients on the next net update.
+    writeProperty(address,name,value){const safe=p=>{try{return p?objectName(p):null;}catch{return null;}};
+     for(let c=get(address+0x28),depth=0;c&&depth<16;c=get(c+0x38),depth++){const seen=new Set();
+      for(let p=get(c+0x4c);p&&!seen.has(p)&&seen.size<3000;p=get(p+0x3c)){seen.add(p);if(safe(p)!==name)continue;const kind=safe(get(p+0x28)),at=address+get(p+0x58);
+       if(kind==='BoolProperty'){const m=get(p+0x7c)>>>0;put(at,value?(get(at)|m):(get(at)&~m));}else if(kind==='IntProperty')view.setInt32(at,Number(value)|0,true);
+       else if(kind==='ByteProperty')view.setUint8(at,Number(value)&255);else if(kind==='FloatProperty')view.setFloat32(at,Number(value),true);else return {ok:false,error:name+' is '+kind};
+       return {ok:true};}}
+     return {ok:false,error:'no property '+name};},
+    // Server admin flags of a PlayerReplicationInfo. The native APlayerReplicationInfo::Tick (Engine.dll 0x103f76d0)
+    // kicks a player ("Connection lost...") whose bAdmin (+0x5ac bit 0) or bPlayerAdmin (+0x728 bit 0) differ from a
+    // private copy in the byte at +0x700 (bits 0 and 1), set by the original admin login; all three are written here.
+    setAdminFlags(pri,admin,playerAdmin=admin){if(!pri)return {ok:false,error:'no PRI'};const a=this.writeProperty(pri,'bAdmin',!!admin),b=this.writeProperty(pri,'bPlayerAdmin',!!playerAdmin);
+     if(!a.ok||!b.ok)return a.ok?b:a;const at=pri+0x700;view.setUint8(at,(view.getUint8(at)&~3)|(admin?1:0)|(playerAdmin?2:0));return {ok:true};},
     // DirectInput devices (keyboard/mouse): focus, acquisition and queued events, for input diagnostics.
     input:()=>({focused:inputSource.focused,generation:inputSource.generation,surfaces:[...inputSource.surfaces],viewport:viewport(),
      devices:di?[...di.objects.values()].filter(o=>o.kind!=='root').map(o=>({kind:o.kind,acquired:o.acquired,generation:o.generation,cooperative:o.cooperative,queued:o.queue.length,overflow:o.overflow,bufferSize:o.bufferSize})):[]}),

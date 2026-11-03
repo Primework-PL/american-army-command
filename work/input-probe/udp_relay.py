@@ -23,10 +23,17 @@ NATIVE_RATE,NATIVE_BURST=300,600      # per native PC client (UDP source address
 NATIVE_PEERS_PER_GATEWAY,NATIVE_PEERS_PER_IP=512,8   # native PC clients per public port, and per source address
 # Ports a published server may open (the firewall opens only these; the offset is added on top).
 ALLOWED_PORTS=set(range(1716,1731))|set(range(8777,8791))
+def _roster_row(r):
+ num=lambda v:int(v) if isinstance(v,(int,float)) and not isinstance(v,bool) and -10**7<v<10**7 else None
+ team=r.get('team');return {'name':str(r.get('name'))[:24],'team':team if team in (0,1) else None,'honor':num(r.get('honor')),'kills':num(r.get('kills')),'deaths':num(r.get('deaths')),'score':num(r.get('score'))}
+
 class Relay:
  def __init__(self,prefix=(10,88)):
   self.prefix=prefix;self.clients={};self.lock=threading.Lock();self.next=1;self.stats={'frames':0,'bytes':0,'broadcasts':0,'dropped':0,'native':0};self.pairs={};self._tl=threading.local();self.conns={};self.buckets={};self.pub_ip={}
   self.servers={};self.gateways={};self.public_host='0.0.0.0';self.port_offset=0;self.native_next=200*256+1
+  # Hooks set by serve-isolated.py: identify(handler) -> launcher account name of the browser that opened this socket
+  # (session cookie) or None; classify(info, key) -> server class (server_classes.py). See docs/SERVER-CLASSES.md.
+  self.identify=None;self.classify=None;self.owners={}
  def _assign(self):
   with self.lock:
    for _ in range(65000):
@@ -80,7 +87,13 @@ class Relay:
   def send(op,payload):
    n=len(payload);head=bytes([0x80|op])+(bytes([n]) if n<126 else bytes([126])+struct.pack('>H',n) if n<65536 else bytes([127])+struct.pack('>Q',n))
    with wlock:conn.sendall(head+payload)
-  with self.lock:self.clients[address]=send
+  owner=None
+  if self.identify:
+   try:owner=self.identify(handler)
+   except Exception:owner=None
+  with self.lock:
+   self.clients[address]=send
+   if owner:self.owners[address]=owner
   try:
    send(1,json.dumps({'address':list(address)}).encode())
    rfile=handler.rfile
@@ -104,8 +117,11 @@ class Relay:
      if isinstance(msg,dict) and isinstance(msg.get('names'),list):
       with self.lock:
        if address in self.servers:self.servers[address]['names']=[str(x)[:24] for x in msg['names'][:64]]
+       # Optional rows for the server details: name, team (0/1/None), honor, kills, deaths, score (all small numbers).
+       rows=msg.get('players')
+       if address in self.servers and isinstance(rows,list):self.servers[address]['roster']=[_roster_row(r) for r in rows[:64] if isinstance(r,dict) and r.get('name')]
   finally:
-   with self.lock:self.clients.pop(address,None)
+   with self.lock:self.clients.pop(address,None);self.owners.pop(address,None)
    self.unpublish(address)
  def route(self,src,frame):
   dst=tuple(frame[0:4]);out=bytes(src)+frame[6:8]+frame[4:6]+frame[8:]
@@ -138,6 +154,12 @@ class Relay:
   entry={'address':'.'.join(map(str,address)),'name':str(info.get('name',''))[:60],'map':str(info.get('map',''))[:40],
          'game':str(info.get('game',''))[:80],'maxPlayers':int(info.get('maxPlayers',24) or 24),'password':bool(info.get('password')),
          'since':int(time.time()),'public':{}}
+  # Server class (official / authorized / unauthorized / modded) from the server key and the configuration it reports;
+  # the key itself is never stored or listed.
+  if self.classify:
+   try:entry['classInfo']=self.classify(info,info.get('key'))
+   except Exception:entry['classInfo']=None
+  cfg=info.get('config');entry['config']=cfg if isinstance(cfg,dict) and len(json.dumps(cfg))<4000 else {}
   for port in ports:
    public=port+self.port_offset
    # Only the game ports the firewall opens; a port another server holds is not taken over (except by our own servers on
@@ -198,6 +220,11 @@ class Relay:
     if now-info['seen']>180:
      gw['byaddr'].pop(v,None);gw['peers'].pop(info['peer'],None)
      with self.lock:self.clients.pop(v,None)
+ def owner_of(self,address):
+  """Launcher account whose browser holds this virtual address ('10.88.x.y'), None for native clients and guests."""
+  try:a=tuple(int(x) for x in str(address).split('.'))
+  except ValueError:return None
+  with self.lock:return self.owners.get(a)
  def server_list(self):
   now=time.time();out=[]
   with self.lock:

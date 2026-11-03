@@ -55,6 +55,27 @@ Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or
 - Owner decisions open: admin 2FA back on, admin IP allowlist, off-site backups, kernel reboot pending, full CSP on
   play, per-server keys, provider DDoS filtering. See docs/SECURITY.md.
 
+## 2026-11-03 [MAC] Server classes (HUD "Official Server"), staff auto-admin in game, admin panel server control
+
+- Asked (owner): HUD said "Unauthorized server" on our servers; ours must be Official, listed third-party servers
+  Authorized, modded/cheat/FC servers marked and not tracked; zibi (and staff) admin on our servers without typing
+  passwords; admin.aao285.gg must control the game servers. Full rules and research: docs/SERVER-CLASSES.md.
+- Found: the HUD label is AGP_HUD.DetermineVersionLabel from HumanController flags that
+  AGP_GameMultiPlayer.PostLogin sends (ClientSetServerFlags) from Core G_AGPFlags (bit 0 official, 5 authorized),
+  set only by AGP_GameInfo.SetServerMode after the dead auth database answered. "FC" = forced classes
+  (GRI.bAllowForceclassing, HUD "(FC Allowed)"). AA admins: AdminName/Password or PAPassword URL options at login;
+  admin commands (HumanController.ServerAdminCommand) check PRI.bAdmin; PRI.Tick kicks an admin whose
+  fLastConnectionResponseTime is older than 200 s.
+- Built: server_classes.py (official/authorized/unauthorized/modded, registry outputs/authorized-servers.json);
+  relay classify + identify hooks (browser game socket -> launcher account); /api/servers `class`, `classLabel`,
+  `tracked`, `classReasons`; /api/game/identity (official key); /api/tracker counts only official/authorized.
+  server-control.mjs (aa-server): publishes key + live config, sets G_AGPFlags from its class, staff (Game Admin+)
+  made player admins on join (bPlayerAdmin + bAdmin + keep-alive), server bans, settings file
+  /opt/aac/servers/<id>.json, control channel 127.0.0.1:AAC_CONTROL_PORT (HMAC key from the tracker key).
+  test-core: serverModeFlags, callFunction (ProcessEvent), readProperties, writeProperty. admin.py/admin.js: Servers ->
+  Control drawer (players, kick, ban, say, change/restart map, round time, rounds, saved settings + rotation, bans,
+  admin password with step-up), all audited. Play server list: "authorized"/"modded" tags. test-server-classes.py.
+
 ## 2026-11-03 [MAC] Six more UI languages: Deutsch, Nederlands, Čeština, Hrvatski, Español, Français
 
 - Asked (owner): more languages everywhere on play and aao285.gg (he also listed Belgian and Swiss: covered by
