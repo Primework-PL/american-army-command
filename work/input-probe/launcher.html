@@ -3,7 +3,25 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>America's Army Command</title>
+<title>Play AAO285 · America's Army 2.8.5 Servers, Training and Tracker</title>
+<meta name="description" content="Sign in, pick a server and deploy. Play America's Army 2.8.5 online in your browser: live servers, training missions, personnel jacket, the Tracker and squad chat.">
+<link rel="canonical" href="https://play.aao285.gg/">
+<link rel="icon" type="image/png" href="launcher/assets/img/aa-logo.png">
+<link rel="apple-touch-icon" href="launcher/assets/img/aa-logo.png">
+<meta name="theme-color" content="#0b0c0e">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="AAO285">
+<meta property="og:url" content="https://play.aao285.gg/">
+<meta property="og:title" content="Play AAO285 · America's Army 2.8.5 Servers, Training and Tracker">
+<meta property="og:description" content="Sign in, pick a server and deploy. Play America's Army 2.8.5 online in your browser: live servers, training missions, personnel jacket, the Tracker and squad chat.">
+<meta property="og:image" content="https://aao285.gg/assets/og/play.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Play America's Army 2.8.5 online: pick a server and deploy">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Play AAO285 · America's Army 2.8.5 Servers, Training and Tracker">
+<meta name="twitter:description" content="Sign in, pick a server and deploy. Play America's Army 2.8.5 online in your browser: live servers, training missions, personnel jacket, the Tracker and squad chat.">
+<meta name="twitter:image" content="https://aao285.gg/assets/og/play.jpg">
 <link rel="stylesheet" href="launcher/app.css">
 </head>
 <body>
@@ -72,10 +90,13 @@
     </div>
   </div>
   <div class="side">
-    <button type="button" class="server-card" id="homeServer">
-      <span class="row"><span class="label" data-i18n="test_server">Test server</span><span class="tag tag-official" data-i18n="official">Official</span></span>
-      <span class="map" id="homeServerMap">Urban Assault</span>
-      <span class="meta"><span id="homeServerName">AAC Test #1</span> · <span class="mono" id="homeServerPlayers">0 / 24</span> <span data-i18n="players">players</span></span>
+    <button type="button" class="server-card with-shot" id="homeServer">
+      <img class="sc-shot" id="homeServerShot" src="launcher/assets/maps/urban-assault.jpg" alt="">
+      <span class="sc-body">
+        <span class="row"><span class="label" data-i18n="test_server">Test server</span><span class="tag tag-official" data-i18n="official">Official</span></span>
+        <span class="map" id="homeServerMap">Urban Assault</span>
+        <span class="meta"><span class="mono" id="homeServerPlayers">0 / 24</span> <span data-i18n="players">players</span><span id="homeServerName" hidden></span></span>
+      </span>
     </button>
     <p class="disclaimer" data-i18n="fan_project_not_affiliated_with_the_u_s_army_ame">Fan project, not affiliated with the U.S. Army. America's Army is a trademark of the U.S. Army.</p>
   </div>
@@ -281,7 +302,7 @@
           <span class="label" data-i18n="dlOption1">Option 1</span>
           <h3 data-i18n="dlBrowserTitle">Play in the browser</h3>
           <p data-i18n="dlBrowserText">Nothing to install. The original game runs in Chrome, Edge or Firefox; files load as you play and stay cached.</p>
-          <ul class="dl-facts"><li data-i18n="dlBrowserF1">Windows, macOS and Linux</li><li data-i18n="dlBrowserF2">Browser with WebGL 2</li><li data-i18n="dlBrowserF3">Starts in under a minute</li></ul>
+          <ul class="dl-facts"><li data-i18n="dlBrowserF1">Windows, macOS and Linux</li><li data-i18n="dlBrowserF2">Any up-to-date browser</li><li data-i18n="dlBrowserF3">Starts in under a minute</li></ul>
           <button type="button" class="btn btn-primary" id="dlPlayBrowser" data-i18n="dlBrowserGo">Play now</button>
         </div>
       </article>

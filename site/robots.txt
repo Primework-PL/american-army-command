@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+Disallow: /og-src/
+Sitemap: https://aao285.gg/sitemap.xml

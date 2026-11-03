@@ -846,3 +846,8 @@ body.hub .pick-btn{min-width:160px}body.hub #sbSearch{width:180px}
 
 /* Donate only for signed-in players */
 body:not(.signed-in) .hub-donate,body:not(.signed-in) [data-open="supportModal"]{display:none!important}
+
+/* Home server card with the map picture */
+.server-card.with-shot{padding:0;overflow:hidden;min-width:320px;gap:0;text-align:left}
+.server-card .sc-shot{display:block;width:100%;height:150px;object-fit:cover;-webkit-mask-image:linear-gradient(180deg,#000 55%,transparent);mask-image:linear-gradient(180deg,#000 55%,transparent)}
+.server-card .sc-body{display:flex;flex-direction:column;gap:8px;padding:0 22px 18px;margin-top:-34px;position:relative}

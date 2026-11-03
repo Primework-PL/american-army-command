@@ -1,0 +1,15 @@
+*{box-sizing:border-box;margin:0}
+body{width:1200px;height:630px;overflow:hidden;background:#0b0c0e;font-family:'Inter',sans-serif;color:#e9ecef}
+.bg{position:absolute;inset:0;background-size:cover;background-position:center}
+.shade{position:absolute;inset:0}
+.logo{position:absolute;top:44px;left:56px;width:96px}
+.eyebrow{font:600 22px/1 'Barlow Condensed';letter-spacing:.26em;text-transform:uppercase;color:#d9a441}
+.title{font:700 104px/.9 'Barlow Condensed';text-transform:uppercase;letter-spacing:.005em;text-shadow:0 6px 40px rgba(0,0,0,.45)}
+.sub{font:500 26px/1.4 'Inter';color:#c3cad1}
+.domain{position:absolute;right:56px;top:58px;font:700 30px/1 'Barlow Condensed';letter-spacing:.12em;color:#e9ecef;padding:12px 18px;border-radius:8px;background:rgba(18,20,23,.6);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
+.domain b{color:#d9a441}
+.btn{display:inline-flex;align-items:center;justify-content:center;height:78px;padding:0 46px;border-radius:6px;background:#d9a441;color:#141619;font:700 34px/1 'Barlow Condensed';letter-spacing:.16em;text-transform:uppercase;box-shadow:0 14px 40px rgba(217,164,65,.3)}
+.chips{display:flex;gap:12px}
+.chip{padding:14px 18px;border-radius:10px;background:rgba(18,20,23,.62);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
+.chip .l{font:600 14px/1 'Barlow Condensed';letter-spacing:.14em;text-transform:uppercase;color:#9aa3ad}
+.chip .v{margin-top:8px;font:600 30px/1 'IBM Plex Mono'}
