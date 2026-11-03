@@ -302,7 +302,7 @@ function renderDetail(){const s=servers.find(x=>x.id===selectedServer);$('#serve
  [st.textContent,st.className]=s.demo?[t('demoServer'),'detail-status info']:full?[t('server_full'),'detail-status bad']:s.password?[t('password_required'),'detail-status warn']:[t('ready_to_join'),'detail-status'];
  const pl=$('#sdPlayerList');pl.innerHTML='';
  if(s.playerList?.length){const h=el('div','prow head');h.setAttribute('aria-hidden','true');h.append(el('span'),el('span','label',t('player')),el('span','label r',t('honor')),el('span','label r',t('kills')),el('span','label r',t('kia')));pl.appendChild(h);
-  for(const p of s.playerList){const r=el('div','prow');r.append(flagImg(p.country),el('span','pn',p.name),el('span','mono h',String(p.honor)),el('span','mono k',String(p.kills)),el('span','mono d',String(p.kia)));pl.appendChild(r);}
+  for(const p of s.playerList){const r=el('div','prow');r.append(p.country?flagImg(p.country):el('span','flag'),el('span','pn',p.name),el('span','mono h',String(p.honor)),el('span','mono k',String(p.kills)),el('span','mono d',String(p.kia)));pl.appendChild(r);}
   if(s.morePlayers)pl.appendChild(el('span','more',t('and_x_more_players').replace('{{sel.more}}',s.morePlayers)));}
  else if(s.players===0)pl.appendChild(el('span','empty',t('server_is_empty_be_the_first_to_start_a_round')));
  $('#sdName').classList.toggle('locked',!!s.password);$('#sdPasswordField').classList.toggle('hidden',!s.password);

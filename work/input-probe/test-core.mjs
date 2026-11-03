@@ -959,6 +959,15 @@ export async function testEngine(read, clock={unixMs:()=>Date.now(),monotonicMs:
       for(let p=get(c+0x4c);p&&!seen.has(p)&&seen.size<1500;p=get(p+0x3c)){seen.add(p);if(safe(p)!==propertyName)continue;const kind=safe(get(p+0x28));
        if(kind!=='IntProperty')return {ok:false,error:propertyName+' is '+kind};const at=address+get(p+0x58),old=view.getInt32(at,true);view.setInt32(at,value|0,true);return {ok:true,old,value:value|0};}}
      return {ok:false,error:'no property '+propertyName};},
+    // Int/Byte/Bool/Float/Object/Str properties of one live object by name (class chain; UBoolProperty BitMask +0x7c),
+    // plus its script state (FStateFrame at UObject +0x0C, StateNode +0x1C).
+    readObject(address,names){const safe=p=>{try{return p?objectName(p):null;}catch{return null;}};const out={};const want=new Set(names);
+     for(let c=get(address+0x28),depth=0;c&&want.size&&depth<16;c=get(c+0x38),depth++){const seen=new Set();
+      for(let p=get(c+0x4c);p&&!seen.has(p)&&seen.size<3000;p=get(p+0x3c)){seen.add(p);const n=safe(p);if(!want.has(n))continue;want.delete(n);const kind=safe(get(p+0x28)),at=address+get(p+0x58);
+       if(kind==='IntProperty')out[n]=view.getInt32(at,true);else if(kind==='ByteProperty')out[n]=view.getUint8(at);else if(kind==='FloatProperty')out[n]=view.getFloat32(at,true);
+       else if(kind==='BoolProperty')out[n]=!!(get(at)&get(p+0x7c));else if(kind==='ObjectProperty')out[n]=get(at)>>>0;
+       else if(kind==='StrProperty'){const d=get(at),len=get(at+4);out[n]=d&&len>0&&len<4096?wide(d):'';}}}
+     const frame=get(address+0x0c);out.$state=frame?safe(get(frame+0x1c)):null;return out;},
     // Game-file pages used so far ('path#index', 1 MB pages) and cache counters: material for per-map preload lists.
     pages:()=>pageCache?{used:pageCache.used(),stats:pageCache.stats()}:null,
     logs:()=>logs,state:()=>({ticks:live.ticks,errors:live.errors.slice(-5),activePage:null})

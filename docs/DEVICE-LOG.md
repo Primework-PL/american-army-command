@@ -3,6 +3,33 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-03 [MAC] Multiplayer: players join a team by themselves, rounds start, 1v1 works; player list in server details
+
+- Asked (owner): on Urban Assault he could not choose a team; on joining a player must get a team at once (or the game
+  starts by itself), also alone; a second player gets the other side for 1v1. Server details must list the players.
+- Found (UnrealScript read from memory: AA permutes the bytecode tokens, the map comes from Core GNatives): the match
+  waits in AGP_GameDeathMatch.PendingMatch until a ready player has PRI.DesiredTeam 0/1 (bPlayersMustBeReady,
+  MinNetPlayers=1). The team menu JOIN works locally on HEAD and on the new code (DesiredTeam set, match starts, pawn
+  spawns, first multiplayer spawn ever seen); the old "stays spectator 255" was a player who never reached JOIN.
+  "Accessed None 'NetMode'" in HumanController.PlayerWaiting.BeginState:0017 is harmless (GetLocalPlayerController()
+  is None on a dedicated server). Honor is not involved (CheckHonor returns at once without bRequireAuthorization).
+  The owner's 18:34 session was most likely ended by the deploy restart 9 s after joining.
+- Built (aa-server.mjs): livePlayers() from the engine objects; autoTeam() every 1 s puts an undecided spectator
+  (DesiredTeam 255, not "Spectate") on the smaller team through the original AGP_GameTeam.RequestChangeTeam
+  (session.callFunction), 2 s after login; when that fills an empty side mid-round, RemainingTime is cut to 10 s
+  (new round, 1v1 at once) with a SAY line. AAC_AUTO_TEAM=0 / _DELAY / _RESTART. The menu still switches teams
+  (next round, original rule). test-core.mjs session.readObject (props + script state).
+- Player list: aa-server sends rows {name, team, honor, kills, deaths, score} with the names every 5 s (a player
+  stays listed until the engine closes his connection, also after Exit); udp_relay keeps them as roster;
+  /api/servers adds playerList [{name, country, team, honor, kills, kia, score}] (country from the account); launcher
+  and site show it (no flag image when the account has no country).
+- Verified locally (dedicated server + 2 headless Chrome players, 3-min rounds): first player auto team 0, match
+  starts 3 s later, spawned; second player auto team 1, round cut, both spawned in opposite teams, both move (server
+  pawn locations change), shooting works (30 -> 27 rounds), timer runs (168 -> 161 s); API lists both, the closed
+  tab disappears after the 30 s timeout.
+- Open: a player is spawned while his browser may still show the loading panel; game objectives in a solo round end
+  the round only at the time limit.
+
 ## 2026-11-03 [MAC] Edit profile on one screen, account menu regrouped, Help polished, bug reports with staff inbox
 
 - Asked (owner): drop "Your previous names stay in your name history" and fit Profile settings on a laptop screen;

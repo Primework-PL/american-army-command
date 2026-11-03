@@ -134,8 +134,57 @@ const honorSync=()=>{if(!session?.liveObjects)return;
   if(r.ok)log(`honor: ${name} ${r.old} -> ${want}`);else log(`honor: ${name}: ${r.error}`);}};
 if(process.env.AAC_HONOR_SYNC!=='0')setInterval(()=>{try{honorSync();}catch(e){log('honor: '+e.message);}},3000).unref?.();
 
-// Connected player names for the relay's server list (launcher refuses a second join of the same account).
-setInterval(()=>{try{datagrams.names?.([...addressName.values()]);}catch{}},5000).unref?.();
+// Live players, read from the engine's own objects (between ticks): every HumanController of the running level with
+// its PlayerReplicationInfo (name, team, honor _iTrust, match counters _cumKills/_cumDeaths/_cumTotal) and team state.
+// Entry.* (the empty start level) and class defaults are skipped.
+const levelObject=o=>!/^Entry\./i.test(o.path)&&!/\.Default__/.test(o.path);
+const livePlayers=()=>{if(!session?.readObject)return [];const out=[];
+ for(const pc of session.liveObjects('HumanController',[]).filter(levelObject)){const c=session.readObject(pc.address,['PlayerReplicationInfo','bPBChecked']);if(!c.PlayerReplicationInfo)continue;
+  const pri=session.readObject(c.PlayerReplicationInfo,['PlayerName','Team','DesiredTeam','bOnlySpectator','bBot','_iTrust','_cumKills','_cumDeaths','_cumTotal']);if(pri.bBot)continue;
+  const team=pri.Team?session.readObject(pri.Team,['TeamIndex']).TeamIndex:255;
+  out.push({controller:pc.address,state:c.$state,checked:c.bPBChecked,name:String(pri.PlayerName||'').trim(),team,desired:pri.DesiredTeam,onlySpectator:!!pri.bOnlySpectator,
+   honor:pri._iTrust,kills:pri._cumKills||0,deaths:pri._cumDeaths||0,score:pri._cumTotal||0});}
+ return out;};
+
+// Teams. The original join flow: the player arrives as a spectator (team 255) with the team menu open, and the match
+// (AGP_GameDeathMatch state PendingMatch) only starts once a ready player has asked for team 0 or 1
+// (PRI.DesiredTeam). A player who does not click JOIN, or whose click never reaches the server, keeps everyone
+// waiting. So the server asks for him: a spectator who has not chosen (DesiredTeam 255, not "Spectate" = bOnlySpectator)
+// is put on the smaller team (team 0 on a tie) through the original AGP_GameTeam.RequestChangeTeam(Other, Num), the
+// same function the menu's JOIN reaches; the menu still works for switching (applied at the next round, as in AA).
+// A player who joins an empty side while the other side plays alone mid-round would wait for the round to end, so the
+// round is shortened to AAC_AUTO_TEAM_RESTART seconds (default 10; through the game's own RemainingTime countdown) and
+// the 1v1 starts right after. AAC_AUTO_TEAM=0 turns all of this off; AAC_AUTO_TEAM_DELAY (seconds, default 2) is the
+// time after joining before the server chooses.
+const autoTeamDelay=Math.max(0,Number(process.env.AAC_AUTO_TEAM_DELAY??2))*1000,autoTeamRestart=Math.max(3,Number(process.env.AAC_AUTO_TEAM_RESTART||10));
+const autoTeamFirstSeen=new Map();let autoTeamRoundCut=false;
+const WAITING_STATES=new Set(['ValidatePB','ServerAuthorizePlayer','FailedAuthorization']);
+const autoTeam=()=>{if(!session?.callFunction||!session.readObject)return;
+ const game=session.liveObjects('AGP_GameTeam',[]).filter(levelObject)[0];if(!game)return;
+ const waiting=!!session.readObject(game.address,['bWaitingToStartMatch']).bWaitingToStartMatch;const players=livePlayers();const now=Date.now();const live=new Set(players.map(p=>p.controller));
+ for(const k of autoTeamFirstSeen.keys())if(!live.has(k))autoTeamFirstSeen.delete(k);
+ const size=[0,0];for(const p of players){const t=p.team<2?p.team:p.desired;if(t===0||t===1)size[t]++;}
+ for(const p of players){if(!autoTeamFirstSeen.has(p.controller))autoTeamFirstSeen.set(p.controller,now);
+  if(p.team!==255||p.desired!==255||p.onlySpectator||!p.checked||WAITING_STATES.has(p.state)||now-autoTeamFirstSeen.get(p.controller)<autoTeamDelay)continue;
+  const num=size[1]<size[0]?1:0,emptyBefore=size[num]===0,otherPlays=size[1-num]>0;
+  const r=session.callFunction(game.address,'RequestChangeTeam',{Other:p.controller,Num:num});
+  if(!r.ok){log(`team: ${p.name}: ${r.error}`);continue;}
+  size[num]++;log(`team: ${p.name} joined team ${num} automatically (teams ${size[0]}:${size[1]})`);
+  if(emptyBefore&&otherPlays&&!waiting)autoTeamRoundCut=true;}
+ if(autoTeamRoundCut){const g=session.readObject(game.address,['RemainingTime','bWaitingToStartMatch']);
+  if(g.$state==='MatchInProgress'){autoTeamRoundCut=false;
+   if(g.RemainingTime>autoTeamRestart){session.setIntProperty(game.address,'RemainingTime',autoTeamRestart);log(`team: both sides have players, new round in ${autoTeamRestart} s`);broadcast(`Both teams have players now: new round in ${autoTeamRestart} seconds`);}}
+  else if(g.$state!=='DelayedMatchInProgress')autoTeamRoundCut=false;}};
+if(process.env.AAC_AUTO_TEAM!=='0')setInterval(()=>{try{autoTeam();}catch(e){log('team: '+e.message);}},1000).unref?.();
+
+// Connected players for the relay's server list: names (launcher refuses a second join of the same account) and rows
+// for the server details (name, team, honor, kills, deaths, score). The engine objects are the source; the names from
+// the login lines fill in while a player is still connecting.
+const rosterTeam=t=>t===0||t===1?t:null;
+setInterval(()=>{try{let players=[];try{players=livePlayers().filter(p=>p.name);}catch{}
+ const rows=players.map(p=>({name:p.name,team:rosterTeam(p.team),honor:p.honor,kills:p.kills,deaths:p.deaths,score:p.score}));
+ for(const name of addressName.values())if(!rows.some(r=>r.name.toLowerCase()===name.toLowerCase()))rows.push({name,team:null});
+ datagrams.names?.(rows.map(r=>r.name),rows);}catch{}},5000).unref?.();
 const frameMs=1000/tickRate;let last=performance.now(),ticks=0,second=last,stopped=false;
 const frame=()=>{if(stopped)return;const now=performance.now();const r=session.tick(Math.min(0.1,(now-last)/1000));last=now;ticks++;if(announcements.length&&r.ok)flushAnnouncements();if(r.ok&&control.pending())control.runQueued();
  if(!r.ok){console.error('Server stopped: '+r.error);process.exit(1);}

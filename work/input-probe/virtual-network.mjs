@@ -72,6 +72,7 @@ export async function udpRelayLink(url,{log=()=>{},timeoutMs=5000}={}){
   send(dst,port,fromPort,bytes){if(ws.readyState!==1)return;const f=new Uint8Array(8+bytes.length);f.set(dst,0);f[4]=port>>8;f[5]=port&255;f[6]=fromPort>>8;f[7]=fromPort&255;f.set(bytes,8);ws.send(f);},
   onReceive(fn){receive=fn;},close(){ws.close();},
   // Dedicated servers: announce name/map/ports; the relay answers with the public UDP ports for native clients.
-  names(list){if(ws.readyState===1)ws.send(JSON.stringify({names:list}));},
+  // names: who is connected; players (optional): rows for the server details {name, team, honor, kills, deaths, score}.
+  names(list,players){if(ws.readyState===1)ws.send(JSON.stringify(players?{names:list,players}:{names:list}));},
   publish(info){return new Promise(resolve=>{published=resolve;ws.send(JSON.stringify({publish:info}));setTimeout(()=>resolve(null),3000);});}};
 }
