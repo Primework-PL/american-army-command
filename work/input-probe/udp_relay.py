@@ -52,6 +52,10 @@ class Relay:
      try:msg=json.loads(bytes(data).decode())
      except ValueError:continue
      if isinstance(msg,dict) and isinstance(msg.get('publish'),dict):send(1,json.dumps({'published':self.publish(address,msg['publish'])}).encode())
+     # A dedicated server reports who is connected (names only), for the server list and the double-join check.
+     if isinstance(msg,dict) and isinstance(msg.get('names'),list):
+      with self.lock:
+       if address in self.servers:self.servers[address]['names']=[str(x)[:24] for x in msg['names'][:64]]
   finally:
    with self.lock:self.clients.pop(address,None)
    self.unpublish(address)

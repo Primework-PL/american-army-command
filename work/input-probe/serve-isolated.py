@@ -39,6 +39,14 @@ GIFS=Gifs()
 # Deploy migration: the account named in AAC_OWNER (e.g. zibi) gets the Owner role and the red "AAO285 DEV" mark at
 # start; written to the audit log once, when something changed.
 OWNER=os.environ.get('AAC_OWNER','').strip()
+import re as _re
+def map_title(package):
+    """Readable map name from the package: Urban_Assault -> Urban Assault, SFSnakePlain -> SF Snake Plain."""
+    t=str(package or '').replace('_',' ')
+    t=_re.sub(r'^SF(?=[A-Za-z])',lambda m:'SF ',t)
+    t=_re.sub(r'(?<=[a-z])(?=[A-Z])',' ',t)
+    return ' '.join(w[:1].upper()+w[1:] for w in t.split())
+
 def apply_owner():
  if not OWNER:return
  ch=ACCOUNTS.ensure_owner(OWNER)
@@ -165,9 +173,9 @@ class Handler(SimpleHTTPRequestHandler):
      'staff':STAFF.info(u),'mute':{'until':m.get('until'),'reason':m.get('reason')} if m else None,'blocked':ACCOUNTS.blocked_names(u),'gif':GIFS.info()})
    if method=='GET' and path=='/api/servers':
     # Every dedicated server currently published on the relay (browser and native players share them).
-    live=[{'id':'srv:'+x['address'],'name':x['name'] or 'AAC Server','map':x['map'].replace('_',' '),'mapPackage':x['map'],'gameClass':x['game'],'address':x['address'],
+    live=[{'id':'srv:'+x['address'],'name':x['name'] or 'AAC Server','map':map_title(x['map']),'mapPackage':x['map'],'gameClass':x['game'],'address':x['address'],
            'listen':False,'mode':'Standard','country':'pl','official':True,'test':False,'password':x['password'],'players':x['players'],'maxPlayers':x['maxPlayers'],
-           'status':'online','publicPorts':x['public']} for x in RELAY.server_list()]
+           'status':'online','publicPorts':x['public'],'playerNames':x.get('names',[])} for x in RELAY.server_list()]
     live.sort(key=lambda s:s['name'].lower())# stable order: Official Server #1 before #2
     return self._json(200,{'servers':live+ACCOUNTS.servers(),'online':ACCOUNTS.online()})
    if method=='POST' and path=='/api/tracker':

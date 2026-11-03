@@ -151,6 +151,7 @@ const EXTRA={
  trainingCompleted:{en:'Completed',pl:'Ukończone'},trainingCourses:{en:'Courses',pl:'Kursy'},trainingMissionsLabel:{en:'Missions',pl:'Misje'},
  trainingHeroEyebrow:{en:'Fully qualified',pl:'Pełne kwalifikacje'},trainingHeroTitle:{en:'All training completed',pl:'Wszystkie szkolenia ukończone'},
  trainingMissionCount:{en:'{n} missions',pl:'Misje: {n}'},trainingSubtitle:{en:'All courses are completed for every player. Play any mission for fun.',pl:'Każdy gracz ma ukończone wszystkie kursy. Każdą misję możesz zagrać dla przyjemności.'},trainingPlay:{en:'Play',pl:'Zagraj'},trainingMissions:{en:'{n} missions, all completed.',pl:'Misje: {n}, wszystkie ukończone.'},
+ stillOnServer:{en:'You are still on this server from your previous session. Wait about 30 seconds until the server frees your seat, then join again.',pl:'Wciąż jesteś na tym serwerze z poprzedniej sesji. Poczekaj około 30 sekund, aż serwer zwolni Twoje miejsce, i dołącz ponownie.'},
  trainingFreeRoam:{en:'Free roam',pl:'Wolny spacer'},trainingWarmup:{en:'Warm-up',pl:'Rozgrzewka'},soonTag:{en:'soon',pl:'wkrótce'},
  frEyebrow:{en:'Explore any map',pl:'Zwiedzaj dowolną mapę'},frTitle:{en:'Free roam',pl:'Wolny spacer'},frLead:{en:'Walk any map alone, at your own pace. No server, no teams, no score: pick a map and you are in.',pl:'Przejdź dowolną mapę sam, we własnym tempie. Bez serwera, drużyn i punktów: wybierz mapę i wchodzisz.'},
  frSearch:{en:'Search maps',pl:'Szukaj mapy'},frAll:{en:'All',pl:'Wszystkie'},frMp:{en:'Multiplayer',pl:'Multiplayer'},frSf:{en:'Special Forces',pl:'Siły specjalne'},frTraining:{en:'Training',pl:'Trening'},
@@ -663,6 +664,11 @@ $('#srvAdmin').onchange=e=>{$('#sdAdminFields').classList.toggle('hidden',!e.tar
 // joining a server there is stopped with a clear message instead of a crash after a long load.
 const IS_SAFARI=/Safari\//.test(navigator.userAgent)&&!/Chrome\/|Chromium\/|CriOS\/|Edg\/|Firefox\/|FxiOS\//.test(navigator.userAgent);
 async function launchGame(srv){if(IS_SAFARI&&srv&&srv.address){const st=$('#sdStatus');if(st){st.textContent=t('safariMp');st.className='detail-status bad';}else alert(t('safariMp'));return;}
+ // One account, one seat: if the server still lists this account (previous session not closed yet), say so instead of
+ // joining twice. The server frees the seat within 30 s after a crash or closed tab.
+ if(srv&&srv.address&&me&&!running){try{const d=await api('servers');const live=d.servers.find(x=>x.address===srv.address);
+  if(live&&(live.playerNames||[]).some(n=>String(n).toLowerCase()===me.username.toLowerCase())){const st=$('#sdStatus');const msg=t('stillOnServer');
+   if(st){st.textContent=msg;st.className='detail-status bad';}toast(msg);return;}}catch{}}
  const s={...DEFAULTS,...localSettings()};if(running||!crossOriginIsolated)return;selectedTarget=srv;
  running=true;$('#playGo').disabled=true;
  // One loading screen from Join to the map: the download card stays up while the engine starts (its GPU check frame),
@@ -1163,7 +1169,14 @@ window.aaSockets=()=>{if(worker)worker.postMessage({kind:'sockets',id:Date.now()
 // Tests: raw input to the game worker, e.g. aaInput({kind:'move',dx,dy,x,y}).
 window.aaInput=m=>send(m);
 window.aaProps=(className,pattern)=>{if(worker)worker.postMessage({kind:'props',className,pattern,id:Date.now()});};
-$('#exitGame').onclick=()=>{location.reload();};
+// Exit: tell the server we leave (the original DISCONNECT command, sent as a normal goodbye packet) and give it a
+// moment to go out through the relay; then the page reloads. Without this the server kept the player until timeout.
+function leaveServer(){return new Promise(resolve=>{if(!worker||!gameRunning)return resolve();const id=Date.now();let done=false;const finish=()=>{if(!done){done=true;resolve();}};
+ const prev=worker.onmessage;worker.addEventListener('message',({data})=>{if(data&&data.status==='EXEC'&&data.id===id)setTimeout(finish,400);});
+ try{worker.postMessage({kind:'exec',command:'disconnect',id});}catch{finish();}setTimeout(finish,1200);});}
+$('#exitGame').onclick=async()=>{const b=$('#exitGame');b.disabled=true;await leaveServer();location.reload();};
+// Closing the tab: best effort, the server's 30 s timeout covers the rest.
+window.addEventListener('pagehide',()=>{try{if(worker&&gameRunning)worker.postMessage({kind:'exec',command:'disconnect',id:1});}catch{}});
 // Lock browser shortcuts (Chrome and Edge): in fullscreen, Ctrl+W/Ctrl+T go to the game; holding Esc leaves fullscreen.
 document.addEventListener('fullscreenchange',()=>{if(!CAN_KB_LOCK)return;if(document.fullscreenElement&&gameRunning&&localSettings().lockKeys)navigator.keyboard.lock().catch(()=>{});else navigator.keyboard.unlock();});
 $('#fullscreenBtn').onclick=()=>{document.fullscreenElement?document.exitFullscreen():$('#game').requestFullscreen?.();$('#screen').focus();};

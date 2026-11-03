@@ -26,6 +26,19 @@ if(!/^[A-Za-z0-9_]+$/.test(map)||!/^[A-Za-z0-9_.]+$/.test(game)||!/^(\?[A-Za-z0-
 const stamp=()=>new Date().toISOString().slice(11,19);
 // The engine prints the server status ('<map>: <file> (N players)') every second; repeat it only when it changes.
 let lastStatus='';const log=line=>{if(/\(\d+ players?\)$/.test(line)){if(line===lastStatus)return;lastStatus=line;}console.log(`[${stamp()}] ${line}`);};
+// Leave messages: the relay tells us when each guest address last sent a packet. When the engine closes a player's
+// connection, a recent packet means a normal exit (Exit in the launcher sends DISCONNECT); silence means the browser
+// closed or crashed and the connection timed out: the other players get a "kicked: connection lost" line, like
+// PunkBuster used to print. The name comes from the login lines the engine logs for that address.
+const lastSeen=new Map(),addressName=new Map();let pendingName='',session=null;
+// Never call into the engine from its own log callback: messages are queued and sent between ticks (frame loop).
+const announcements=[];const broadcast=text=>{announcements.push(text);};
+const flushAnnouncements=()=>{while(session&&announcements.length){const text=announcements.shift();try{session.exec('SAY '+text);}catch{}}};
+const watchLog=line=>{let m;
+ if((m=/^New Player (.+?) id=/.exec(line)))pendingName=m[1];
+ else if((m=/^Evaluating incoming player IP: "([\d.]+):\d+"/.exec(line))){if(pendingName)addressName.set(m[1],pendingName);pendingName='';}
+ else if((m=/^Close TcpipConnection ([\d.]+):\d+/.exec(line))){const ip=m[1],name=addressName.get(ip);addressName.delete(ip);if(!name)return;
+  const idle=Date.now()-(lastSeen.get(ip)||0);const text=idle>8000?`${name} was kicked: connection lost (timed out)`:`${name} left the game`;console.log(`[${stamp()}] ${text}`);broadcast(text);}};
 
 // Files: async reads for startup, synchronous reads when the engine opens a file later (as the browser worker does).
 // Same lookup order as the launcher server: this directory first, then the game root.
@@ -37,6 +50,7 @@ const readSync=n=>{try{return toArrayBuffer(fs.readFileSync(resolveFile(n)));}ca
 let datagrams=null;
 try{datagrams=await udpRelayLink(relay,{log});}
 catch(error){console.error(`Relay ${relay} not reachable (${error.message}). Start the launcher server first.`);process.exit(1);}
+{const on=datagrams.onReceive.bind(datagrams);datagrams.onReceive=fn=>on((src,...rest)=>{lastSeen.set(src.join('.'),Date.now());return fn(src,...rest);});}
 const network=virtualNetwork({log,datagrams,guestAddress:datagrams.address});
 const address=datagrams.address.join('.');
 log(`starting ${map} (${game}) as dedicated server, relay address ${address}:1716`);
@@ -50,13 +64,15 @@ const setSectionKey=(text,section,key,value)=>{const lines=text.split(/\r?\n/);l
  if(!done)lines.push('['+section+']',key+'='+value);return lines.join('\r\n');};
 let armyOps=null;
 if(process.env.AAC_REQUIRE_AUTH!=='1'){try{armyOps=fs.readFileSync(resolveFile('Default.ini'),'latin1');
- for(const sec of ['AGP_Gameplay.AGP_GameMultiPlayer','AGP_Gameplay.AGP_GameTeamObjective'])armyOps=setSectionKey(armyOps,sec,'bRequireAuthorization','False');}
+ for(const sec of ['AGP_Gameplay.AGP_GameMultiPlayer','AGP_Gameplay.AGP_GameTeamObjective'])armyOps=setSectionKey(armyOps,sec,'bRequireAuthorization','False');
+ // A player whose browser closed or crashed leaves after 30 s instead of the original 180 s (the slot frees quickly);
+ // first connects keep a long timeout, browser map loads take time.
+ armyOps=setSectionKey(armyOps,'IpDrv.TcpNetDriver','ConnectionTimeout',process.env.AAC_CONNECTION_TIMEOUT||'30.0');armyOps=setSectionKey(armyOps,'IpDrv.TcpNetDriver','InitialConnectTimeout','600.0');}
  catch(e){log('settings: Default.ini not readable, original settings kept ('+e.message+')');armyOps=null;}}
 
 const graphicsBackend={source:'Dedicated server: no rendering',available:()=>true,createDevice:parameters=>createFixtureDevice(parameters)};
-let session;
 try{
- const r=await testEngine(read,undefined,{network,graphicsBackend,readSync,extraHeapMB:Number(process.env.AAC_EXTRA_HEAP_MB||512),map:`${map}?game=${game}${extra}?dedicated`,interactive:true,onLog:log,iniOverrides:armyOps?{'ArmyOps.ini':armyOps}:{},
+ const r=await testEngine(read,undefined,{network,graphicsBackend,readSync,extraHeapMB:Number(process.env.AAC_EXTRA_HEAP_MB||512),map:`${map}?game=${game}${extra}?dedicated`,interactive:true,onLog:line=>{log(line);try{watchLog(line);}catch{}},iniOverrides:armyOps?{'ArmyOps.ini':armyOps}:{},
   executionBudgetMs:3600000,executionBudgetNow:()=>{const t=process.cpuUsage();return (t.user+t.system)/1000;}});
  session=r.interactive;if(!session)throw Error('engine did not reach the live loop: '+(r.status||'unknown'));
 }catch(error){console.error('Server failed to start: '+error.message.slice(0,2000));process.exit(1);}
@@ -85,8 +101,10 @@ if(trackerKey)setInterval(async()=>{try{const report=trackerRead();if(!report||!
   if(!res.ok)log('tracker: HTTP '+res.status);}catch(e){log('tracker: '+e.message);}},15000).unref?.();
 else log('tracker off (no AAC_TRACKER_KEY)');
 
+// Connected player names for the relay's server list (launcher refuses a second join of the same account).
+setInterval(()=>{try{datagrams.names?.([...addressName.values()]);}catch{}},5000).unref?.();
 const frameMs=1000/tickRate;let last=performance.now(),ticks=0,second=last,stopped=false;
-const frame=()=>{if(stopped)return;const now=performance.now();const r=session.tick(Math.min(0.1,(now-last)/1000));last=now;ticks++;
+const frame=()=>{if(stopped)return;const now=performance.now();const r=session.tick(Math.min(0.1,(now-last)/1000));last=now;ticks++;if(announcements.length&&r.ok)flushAnnouncements();
  if(!r.ok){console.error('Server stopped: '+r.error);process.exit(1);}
  if(now-second>=60000){log(`alive · ${Math.round(ticks*1000/(now-second))} ticks/s`);second=now;ticks=0;}
  setTimeout(frame,Math.max(0,frameMs-(performance.now()-now)));};
