@@ -204,3 +204,10 @@ body.scrolled .topnav .btn-top:not(.btn-donate):not(.btn-discord):hover{backgrou
 .platforms .os-list{display:flex;gap:16px;flex-wrap:wrap}
 .platforms .os{display:inline-flex;align-items:center;gap:8px;color:var(--aac-text-2,#c3cad1);font:600 15px/1 var(--aac-font-body,Inter)}
 .platforms .os svg{width:18px;height:18px;opacity:.9}
+
+/* Hero server card with the map picture (as on play) */
+.server-card.with-shot{padding:0;overflow:hidden;min-width:320px;gap:0;text-align:left}
+.server-card .sc-shot{display:block;width:100%;height:150px;object-fit:cover;-webkit-mask-image:linear-gradient(180deg,#000 55%,transparent);mask-image:linear-gradient(180deg,#000 55%,transparent)}
+.server-card .sc-body{display:flex;flex-direction:column;gap:8px;padding:0 22px 18px;margin-top:-34px;position:relative}
+/* "Huah," in the hero: the America's Army call, in gold */
+.hero .huah{color:var(--aac-gold,#d9a441)}

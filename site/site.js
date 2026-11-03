@@ -6,7 +6,7 @@
     ['Staff Sergeant','SSG','ssg',60],['Sergeant First Class','SFC','sfc',70],['Master Sergeant','MSG','msg',80],['Sergeant Major','SGM','sgm',90],['Lieutenant','LT','1lt',100],
     ['Captain','CPT','cpt',104],['Major','MAJ','maj',107],['General','GEN','gen',110]];
   const PL = {
-    ranking:'Tracker',donate:'Wesprzyj',help:'Pomoc',signIn:'Zaloguj',heroEyebrow:"America's Army 2.8.5 w przeglądarce",heroL1:'Klasyk wraca.',heroL2:'Dołącz do walki.',f2p:'Free to play',
+    ranking:'Tracker',donate:'Wesprzyj',help:'Pomoc',signIn:'Zaloguj',heroEyebrow:"America's Army 2.8.5 w przeglądarce",heroL1:'Klasyk wraca!',heroHuah:'Huah,',heroL2:'żołnierzu!',testServer:'Serwer testowy',f2p:'Free to play',
     heroLead:"Klasyczne America's Army uruchomione w przeglądarce. Jedno konto, Twoja nazwa w grze i serwery społeczności.",playOnline:'Graj online',playersOnline:'Graczy online',
     liveServer:'Serwer na żywo',official:'Oficjalny',players:'graczy',disclaimer:"Projekt fanowski, niezwiązany z armią USA. America's Army jest znakiem towarowym armii USA.",
     tPlayers:'Graczy w rankingu',tKills:'Zabójstw w statystykach',tServers:'Serwerów online',tMaps:'Klasycznych map',
@@ -77,7 +77,7 @@
     if (list) {
       document.getElementById('tServers').textContent = num(list.filter(s => s.status === 'online').length);
       const best = [...list].filter(s => s.status === 'online').sort((a, b) => b.players - a.players)[0];
-      if (best) { document.getElementById('heroMap').textContent = best.map; document.getElementById('heroName').textContent = best.name; document.getElementById('heroPlayers').textContent = `${best.players} / ${best.maxPlayers}`; }
+      if (best) { document.getElementById('heroMap').textContent = best.map; document.getElementById('heroShot').src = thumb(best.map); document.getElementById('heroPlayers').textContent = `${best.players} / ${best.maxPlayers}`; }
       document.getElementById('serverRows').innerHTML = list.length ? list.map(s => { const full = s.players >= s.maxPlayers;
         return `<a class="srow" href="${PLAY}/"><img class="thumb" src="${thumb(s.map)}" alt="" onerror="this.src='assets/maps/urban-assault.jpg'"><img class="flag" src="${flag(s.country)}" alt="">
         <span class="sname"><strong>${esc(s.name)}</strong><span class="tags">${s.official ? `<span class="tag tag-official">${t('official')}</span>` : ''}${s.test ? '<span class="tag tag-test">Test</span>' : ''}</span></span>
