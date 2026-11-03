@@ -192,7 +192,7 @@ function demoServers(){const real=new Set(servers.filter(s=>!s.demo).map(s=>s.na
    players:s.players,maxPlayers:s.maxPlayers,ping:s.ping,thumb:mapThumbKey(s.map),demo:true,address:d?.address,round:d?.round,timeLeft:d?.timeLeft,playerList:d?.players,morePlayers:d?.morePlayers};});}
 async function refreshServers(){const t0=performance.now();let real=[];
  try{const d=await api('servers');const rtt=Math.round(performance.now()-t0);real=d.servers.map(s=>({...s,ping:s.ping??rtt,thumb:mapThumbKey(s.map)}));online=d.online;$('#onlineCount').textContent=d.online;$('#hubOnline').textContent=d.online;}catch{}
- servers=real;servers=[...real,...demoServers()];
+ servers=real;// only servers that really run (the design's sample servers are no longer listed)
  if(!servers.some(s=>s.id===selectedServer))selectedServer=servers[0]?.id??null;
  renderServers();refreshFriendsInGame();}
 async function refreshFriendsInGame(){if(!me?.friends?.length){friendsInGame=0;return renderHeader();}
