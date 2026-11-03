@@ -1,0 +1,184 @@
+/* Tracker and personnel jacket (tracker-ui.mjs): one stylesheet for the launcher and aao285.gg/tracker.
+   Moved out of app.css on 2026-11-03; the website gets a byte-identical copy (sync-site-tracker.mjs). */
+.panel{border-radius:16px;background:var(--aac-glass);-webkit-backdrop-filter:var(--aac-blur);backdrop-filter:var(--aac-blur);box-shadow:var(--aac-shadow-window);padding:24px 26px;display:flex;flex-direction:column;gap:16px;min-width:0}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.panel h2{margin:0;font-family:var(--aac-font-display);font-weight:700;font-size:var(--aac-text-h3);letter-spacing:.06em;text-transform:uppercase}
+.panel-foot{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.panel-foot:empty{display:none}
+.input-s{height:40px;width:220px;font-size:14px}
+.hint{font-size:13px;color:var(--aac-muted)}.hint.faint{font-size:12px;color:var(--aac-faint)}
+.gold{color:var(--aac-gold-text)}
+.k{color:var(--aac-online)}.d{color:var(--aac-error-text)}.h{color:var(--aac-honor)}.sc{color:var(--aac-gold-text)}
+.r{text-align:right;justify-self:end}
+.plink{color:var(--aac-gold-text);font-weight:600;text-decoration:none}.plink:hover{text-decoration:underline}
+.btn-link{height:auto;padding:4px 0;background:none;color:var(--aac-gold);font-size:14px;letter-spacing:.12em}
+.btn-xs{height:36px;padding:0 12px;font-size:14px;letter-spacing:.1em}
+.btn-small-h{height:36px;padding:0 12px;font-size:13px;letter-spacing:.12em}
+.insignia{display:block;flex:none;object-fit:contain;aspect-ratio:1/1;max-width:40px}
+.with-flag{display:inline-flex;align-items:center;gap:8px}
+.status-on{color:var(--aac-online);font-weight:600}.status-off{color:var(--aac-muted)}
+.tag-current{background:rgba(163,191,107,.16);color:var(--aac-online);font-size:12px;letter-spacing:.14em;padding:2px 6px 1px}
+.jacket-head,.clan-head{flex-direction:row;flex-wrap:wrap;align-items:stretch;gap:32px;padding:28px 30px;position:relative;z-index:3}
+.jacket-id{display:flex;gap:22px;align-items:center;flex:1 1 560px;min-width:0}
+.avatar.s128{width:128px;height:128px;font-size:64px}
+.jacket-who,.clan-info{display:flex;flex-direction:column;gap:10px;min-width:0}
+.rank-row{display:flex;align-items:center;gap:12px}
+.rank-name{font-family:var(--aac-font-display);font-weight:600;font-size:18px;letter-spacing:.14em;text-transform:uppercase;color:var(--aac-gold-text)}
+.name-row{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.jacket-name{margin:0;font-family:var(--aac-font-display);font-weight:700;font-size:var(--aac-text-h1);line-height:.9;letter-spacing:.02em;text-transform:uppercase;overflow-wrap:anywhere}
+.hist-wrap{position:relative;display:inline-flex}
+.hist-pop{position:absolute;top:42px;left:0;z-index:6;width:340px;padding:10px;border-radius:12px;background:rgba(18,20,23,.92);-webkit-backdrop-filter:var(--aac-blur);backdrop-filter:var(--aac-blur);box-shadow:var(--aac-shadow-window);display:flex;flex-direction:column;gap:4px}
+.hist-pop .label{font-size:12px;letter-spacing:.14em;padding:6px 8px}
+.hist-item{display:flex;flex-direction:column;gap:2px;padding:9px 10px;border-radius:8px;background:rgba(255,255,255,.05)}
+.hist-top{display:flex;align-items:center;justify-content:space-between;gap:10px}.hist-top .hn{font-weight:600;font-size:15px}
+.hist-item .hd{font-size:12px;color:var(--aac-muted)}
+.hist-note{font-size:12px;line-height:1.45;color:var(--aac-faint);padding:6px 8px 2px}
+.jacket-meta{display:flex;align-items:center;gap:14px;flex-wrap:wrap;font-size:14px;color:var(--aac-text-2)}
+.jacket-meta .flag{width:22px;height:15px}
+.jacket-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.honor-box{flex:0 1 400px;min-width:300px;display:flex;flex-direction:column;justify-content:center;gap:12px;padding:20px 22px;border-radius:12px;background:rgba(8,9,11,.4)}
+.honor-box .label{font-size:12px;letter-spacing:.14em}
+.honor-line{display:flex;align-items:center;gap:14px}
+.honor-now{font-weight:600;font-size:52px;line-height:.9;color:var(--aac-honor)}
+.honor-next{font-weight:600;font-size:32px;line-height:.9;color:rgba(111,168,220,.55)}
+.honor-bar{flex:1 1 auto;display:flex;flex-direction:column;gap:6px}
+.honor-bar .hint{font-size:12px}
+.stat-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.stat-tile{display:flex;flex-direction:column;gap:8px;padding:20px 22px;border-radius:12px;background:var(--aac-tile)}
+.stat-tile .label,.ind-tile .label{font-size:12px;letter-spacing:.14em}
+.stat-tile .big{font-weight:600;font-size:var(--aac-text-data-xl);line-height:1}
+.ind-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.ind-tile{display:flex;gap:18px;align-items:center;padding:20px 22px;border-radius:12px;background:var(--aac-tile)}
+.ind-icon{flex:none;width:64px;height:64px;border-radius:12px;background:rgba(8,9,11,.45);display:flex;align-items:center;justify-content:center}
+.ind-icon img{width:36px;height:36px}
+.ind-body{flex:1 1 auto;display:flex;flex-direction:column;gap:8px;min-width:0}
+.ind-name{font-family:var(--aac-font-display);font-weight:700;font-size:20px;letter-spacing:.1em;text-transform:uppercase}
+.ind-pct{font-weight:600;font-size:26px;line-height:1}
+.ind-body .hint{font-size:12px;line-height:1.45}
+.jacket-cols{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:22px;align-items:start}
+.jacket-main,.jacket-side{display:flex;flex-direction:column;gap:22px;min-width:0}
+.jacket-side .panel{padding:22px 24px}.jacket-side h2{font-size:20px}
+.daily .bars{display:flex;align-items:flex-end;gap:6px;height:110px}
+.daily .bar{flex:1 1 0;background:var(--aac-gold);border-radius:2px 2px 0 0;min-height:2px}
+.daily .axis{display:flex;justify-content:space-between;margin-top:8px;font-size:11px;color:var(--aac-faint)}
+.mrow{display:grid;grid-template-columns:62px minmax(0,1fr) 90px 70px 60px 80px 70px;gap:14px;align-items:center;padding:5px 12px 5px 5px}
+.mrow-head{padding-bottom:0}.mrow-head .label,.hrow-head .label,.rk-hd .label{font-size:11px;letter-spacing:.14em}
+.mrow .thumb,.hrow .thumb,.rk-cmaps .thumb{width:62px;height:36px}.mrow .thumb .ph,.hrow .thumb .ph,.rk-cmaps .thumb .ph{font-size:14px}
+.maps-list,.match-list{display:flex;flex-direction:column;gap:6px}
+.map-item{border-radius:var(--aac-radius-row);background:var(--aac-tile)}
+.map-item.open{box-shadow:inset 0 0 0 1px rgba(217,164,65,.6);background:rgba(255,255,255,.06);padding-bottom:12px}
+.mname{color:var(--aac-gold-text);font-weight:600;font-size:15px}
+.mrow .mono{font-size:14px}
+.map-detail{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:6px 12px}
+.map-detail .cell{display:flex;flex-direction:column;gap:6px;padding:14px 16px;border-radius:8px;background:rgba(8,9,11,.45)}
+.map-detail .cell .label{font-size:11px}.map-detail .cell .mono{font-size:18px;font-weight:600}.map-detail .v{font-weight:600;font-size:14px}
+.map-ind{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:4px 12px 0}
+.map-ind>div{display:flex;flex-direction:column;gap:6px}.map-ind .label{font-size:10px}
+.hrow{display:grid;grid-template-columns:62px minmax(0,1fr) 150px 70px 80px 60px 70px;gap:14px;align-items:center;padding:5px 12px 5px 5px;border-radius:var(--aac-radius-control);background:var(--aac-tile)}
+.hrow-head{background:none}
+.hrow .who{display:flex;flex-direction:column;gap:2px;min-width:0}.hrow .sm{color:var(--aac-gold-text);font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hrow .mono{font-size:14px}
+.kv{display:flex;flex-direction:column;gap:12px}
+.kv-row{display:flex;justify-content:space-between;gap:12px;font-size:14px}.kv-row .k{color:var(--aac-text-2)}.kv-row .v{font-weight:600;text-align:right}
+.fo-list{display:flex;flex-direction:column;gap:8px}
+.friend.fo{padding:10px;gap:12px}.friend.fo .avatar{width:32px;height:32px;font-size:16px}.friend.fo .n{color:var(--aac-text);text-decoration:none;font-weight:600;font-size:14px}.friend.fo .s{font-size:12px}
+.banner{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:8px;background:linear-gradient(90deg,rgba(8,9,11,.85),rgba(43,52,64,.7))}
+.banner .bt{display:flex;flex-direction:column;gap:2px;flex:1 1 auto;min-width:0}.banner .bn{font-family:var(--aac-font-display);font-weight:700;font-size:17px;text-transform:uppercase}.banner .bs{font-size:11px;color:var(--aac-muted)}
+.banner .bk{display:flex;flex-direction:column;align-items:flex-end;gap:2px;font-size:11px;color:var(--aac-gold-text)}
+.btn-line{display:flex;gap:8px;flex-wrap:wrap}
+.rank-head{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;flex-wrap:wrap}
+.page-title{margin:8px 0 6px;font-family:var(--aac-font-display);font-weight:700;font-size:var(--aac-text-h1);line-height:.9;text-transform:uppercase}
+.lead-s{margin:0;font-size:15px;color:var(--aac-text-2)}
+.seg-lg{background:var(--aac-glass);-webkit-backdrop-filter:var(--aac-blur-soft);backdrop-filter:var(--aac-blur-soft)}
+.seg-lg button{height:44px;padding:0 22px;font-size:17px;letter-spacing:.12em}
+.seg-lg button[aria-selected="true"]{background:rgba(255,255,255,.14);color:var(--aac-text)}
+.podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:start}
+.podium:empty{display:none}
+.pod{display:flex;align-items:center;gap:20px;padding:20px 24px;border-radius:12px;background:var(--aac-glass);-webkit-backdrop-filter:var(--aac-blur);backdrop-filter:var(--aac-blur);box-shadow:var(--aac-shadow-window)}
+.pod2{margin-top:28px}.pod3{margin-top:42px}
+.pod .pod-n{font-weight:600;font-size:48px;line-height:1;color:var(--aac-gold)}.pod2 .pod-n{color:var(--aac-text-2)}.pod3 .pod-n{color:#c58a5a}
+.pod .pw{display:flex;flex-direction:column;gap:4px;min-width:0}.pod .pn{display:flex;align-items:center;gap:8px;font-family:var(--aac-font-display);font-weight:700;font-size:24px}.pod .pn a{color:var(--aac-text);text-decoration:none}
+.pod .mono{font-size:14px}
+.rank-panel{gap:14px}
+.rank-panel .filters .input{height:44px}.tk-search{width:260px}.tk-country,.tk-map{width:210px}
+.rk-info{margin-left:auto}
+.rk-table{display:flex;flex-direction:column;gap:6px}
+.rk-row{display:grid;gap:12px;align-items:center;min-height:42px;padding:0 12px;border-radius:var(--aac-radius-control);background:var(--aac-tile);font-size:14px}
+.rk-row.rk-hd{background:none;min-height:24px}
+.rk-hd button{background:none;border:0;padding:0;cursor:pointer;text-align:left}.rk-hd button.r{text-align:right}.rk-hd button:disabled{cursor:default}
+.rk-row.me{box-shadow:inset 0 0 0 1px rgba(217,164,65,.6)}
+.rk-players{grid-template-columns:40px minmax(0,1fr) 80px 100px 100px 70px 120px 100px}
+.rk-clans{grid-template-columns:40px minmax(0,1fr) 80px 80px 100px 100px 70px 120px 90px}
+.rk-ranks{grid-template-columns:40px minmax(0,1fr) 130px 90px 110px 110px 110px}
+.rk-members{grid-template-columns:minmax(0,1fr) 70px 90px 90px 60px 100px 120px 70px 80px}
+.rk-cmaps{grid-template-columns:62px minmax(0,1fr) 90px 90px 60px 110px 90px;padding-left:5px}
+.rk-row .pl{display:flex;align-items:center;gap:10px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rk-row .pos{color:var(--aac-text-2)}.rk-row .pos.top{color:var(--aac-gold)}
+.rk-row .ind{width:100%}
+.rk-foot{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.rk-foot:empty{display:none}
+.pager{display:flex;align-items:center;gap:8px}
+.btn-page{height:38px;min-width:38px;padding:0 12px;background:transparent;color:var(--aac-text-2);font-size:14px;letter-spacing:.12em;box-shadow:inset 0 0 0 1px var(--aac-edge)}
+.btn-page.cur{background:var(--aac-gold);color:var(--aac-on-gold);box-shadow:none}
+.show-me{display:flex;align-items:center;gap:14px;padding:10px 16px;border-radius:8px;background:rgba(217,164,65,.12);margin-left:auto}
+.show-me .n{font-weight:600}.show-me .pos{font-size:18px}
+@media (max-width:1100px){.jacket-cols{grid-template-columns:1fr}.stat-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.ind-tiles,.podium{grid-template-columns:1fr}.pod2,.pod3{margin-top:0}.rk-table{overflow-x:auto}.rk-row{min-width:860px}}
+/* K/D chips: the number players care about most; tinted chip so it never blends with green kills / red deaths */
+.kd-chip{display:inline-flex;align-items:center;justify-content:center;justify-self:end;min-width:58px;height:26px;padding:0 9px;border-radius:6px;
+ font-family:var(--aac-font-data);font-weight:700;font-size:14px;letter-spacing:.02em;border:1px solid transparent}
+.kd-low{color:#ff8a80;background:rgba(229,83,75,.16);border-color:rgba(229,83,75,.45)}
+.kd-mid{color:#f6b34d;background:rgba(232,163,61,.15);border-color:rgba(232,163,61,.45)}
+.kd-good{color:#cdeb8b;background:rgba(182,217,108,.15);border-color:rgba(182,217,108,.5)}
+.kd-top{color:#7ef0a0;background:rgba(60,200,110,.18);border-color:rgba(80,220,130,.6);box-shadow:0 0 10px rgba(80,220,130,.28)}
+.kd-none{color:var(--aac-muted)}
+.kdv.kd-low{color:#ff8a80}.kdv.kd-mid{color:#f6b34d}.kdv.kd-good{color:#cdeb8b}.kdv.kd-top{color:#7ef0a0;text-shadow:0 0 14px rgba(80,220,130,.45)}
+/* Personnel Jacket map table (Battletracker style): numbers + activity / popularity / experience bars */
+.mrow{grid-template-columns:62px minmax(120px,1fr) 84px 70px 70px 66px minmax(70px,96px) minmax(70px,96px) minmax(70px,96px) 76px 64px;gap:12px}
+.mbar{position:relative;display:block;height:12px;border-radius:3px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);overflow:hidden}
+.mbar>i{position:absolute;left:0;top:0;bottom:0;border-radius:2px}
+.mbar.act>i{background:linear-gradient(180deg,#f06a5f,#c43c33)}
+.mbar.pop>i{background:linear-gradient(180deg,#7fd36a,#3e9a37)}
+.mbar.exp>i{background:linear-gradient(180deg,#7fb4ec,#3d76b8)}
+.mrow .mono.k{color:var(--aac-online)}.mrow .mono.d{color:var(--aac-error-text)}
+@media (max-width:1300px){.mrow{grid-template-columns:52px minmax(110px,1fr) 76px 62px 62px 60px 70px 70px 70px 70px 56px;gap:8px}}
+.panel.maps-wide{margin-top:18px}.panel.maps-wide .mrow{grid-template-columns:72px minmax(160px,1.4fr) 90px 80px 80px 72px minmax(90px,1fr) minmax(90px,1fr) minmax(90px,1fr) 86px 72px}
+
+/* Jacket header v2: avatar online dot, history arrow, rank chip, icon buttons */
+.jacket-av{position:relative;flex:none}
+.jacket-av .status-dot{position:absolute;right:8px;bottom:8px;width:20px;height:20px;border-radius:50%;border:3px solid #121417}
+.status-dot.on{background:var(--aac-online)}.status-dot.off{background:#5b6168}
+.hist-arrow{width:30px;height:30px;border-radius:8px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04);color:var(--aac-text-2);font-size:16px;line-height:1;cursor:pointer;transition:transform .15s,background .15s}
+.hist-arrow:hover{background:rgba(255,255,255,.1)}.hist-arrow.open{transform:rotate(180deg)}
+.rank-chip{display:inline-flex;align-items:center;gap:8px;padding:4px 10px 4px 6px;border-radius:999px;background:rgba(255,255,255,.06);color:var(--aac-text);font-weight:600}
+.jacket-meta .with-flag{display:inline-flex;align-items:center;gap:7px}
+.jacket-badges{display:flex;gap:6px;flex-wrap:wrap}
+.icon-btn{display:inline-flex;align-items:center;gap:8px}.icon-btn svg{width:18px;height:18px;flex:none}
+.icon-btn.icon-only{width:40px;padding:0;justify-content:center}.icon-btn.icon-only span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* Honor in a rounded square (rows, podium, banner) or a large rounded tile (jacket), in the honor blue */
+.honor-badge{display:inline-flex;align-items:center;justify-content:center;flex:none;font-weight:700;letter-spacing:0;line-height:1;color:#d6e8fb;
+ background:radial-gradient(120% 120% at 30% 15%,rgba(111,168,220,.42),rgba(111,168,220,.1));box-shadow:inset 0 0 0 1.5px rgba(111,168,220,.72),0 0 12px rgba(111,168,220,.16)}
+.hb-s{min-width:36px;height:26px;padding:0 7px;border-radius:7px;font-size:13px}
+.hb-m{min-width:40px;height:28px;padding:0 8px;border-radius:8px;font-size:14px}
+.hb-l{width:78px;height:78px;border-radius:22px;font-size:36px;color:#e6f1fc;box-shadow:inset 0 0 0 2px rgba(111,168,220,.85),0 0 26px rgba(111,168,220,.28)}
+.rk-row .c{display:flex;justify-content:center}.rk-hd button.c{text-align:center}
+/* Trophies for places 1-3 */
+.trophy{display:block;flex:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.5))}
+.rk-row .pos{display:flex;align-items:center}
+.rk-row.top1{background:linear-gradient(90deg,rgba(217,164,65,.2),var(--aac-tile) 42%)}
+.rk-row.top2{background:linear-gradient(90deg,rgba(174,182,191,.16),var(--aac-tile) 42%)}
+.rk-row.top3{background:linear-gradient(90deg,rgba(197,138,90,.17),var(--aac-tile) 42%)}
+.pod-cup{display:flex;align-items:center;justify-content:center;flex:none;width:60px;height:60px;border-radius:16px;background:rgba(8,9,11,.4)}
+.pod1{box-shadow:var(--aac-shadow-window),inset 0 0 0 1px rgba(217,164,65,.5)}
+.pod2{box-shadow:var(--aac-shadow-window),inset 0 0 0 1px rgba(174,182,191,.35)}
+.pod3{box-shadow:var(--aac-shadow-window),inset 0 0 0 1px rgba(197,138,90,.4)}
+.pod-sub{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pod .pn .plink{color:var(--aac-text)}
+.hb-pos{display:inline-flex;align-items:center;gap:6px}.hb-pos .flag{width:18px;height:12px}
+.honor-line .honor-badge{margin-right:2px}
+/* Real flags everywhere (thin edge so white and pale flags stay visible on glass) */
+.rk-row .flag,.pod .flag,.jacket-meta .flag,.hb-pos .flag,.show-me .flag{box-shadow:0 0 0 1px rgba(255,255,255,.14);border-radius:2px}
+.pod .pn .flag{width:26px;height:18px}
+.no-clan{color:var(--aac-muted)}
+.jacket-name.staff-red{color:#ff5a4f!important}
+.stat-tile .kdv,.map-detail .kdv{background:none;border-color:transparent;box-shadow:none}

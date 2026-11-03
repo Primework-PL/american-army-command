@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script>// /tracker and /tracker/<name> (shared links) open the launcher's Tracker; the URL becomes /#/tracker/... before anything loads
+{const m=/^\/tracker(?:\/(.*?))?\/?$/.exec(location.pathname);if(m)history.replaceState(null,'',(/aao285\.gg$/.test(location.hostname)?'/':'/launcher.html')+location.search+'#/tracker'+(m[1]?'/'+m[1]:''));}</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Play AAO285 · America's Army 2.8.5 Servers, Training and Tracker</title>
 <meta name="description" content="Sign in, pick a server and deploy. Play America's Army 2.8.5 online in your browser: live servers, training missions, personnel jacket, the Tracker and squad chat.">
@@ -25,6 +27,7 @@
 <meta name="twitter:description" content="Sign in, pick a server and deploy. Play America's Army 2.8.5 online in your browser: live servers, training missions, personnel jacket, the Tracker and squad chat.">
 <meta name="twitter:image" content="https://aao285.gg/assets/og/play.jpg?v=2">
 <link rel="stylesheet" href="launcher/app.css">
+<link rel="stylesheet" href="launcher/tracker-ui.css">
 </head>
 <body>
 <div id="bg" aria-hidden="true"><img src="launcher/assets/img/winter-fortress.jpg" alt=""></div>
@@ -58,7 +61,7 @@
     <button type="button" class="hub-item" data-hub="play" data-i18n="servers">Servers</button>
     <button type="button" class="hub-item" data-hub="profile" data-i18n="personnelJacket">Personnel Jacket</button>
     <button type="button" class="hub-item" data-hub="training" data-i18n="training">Training</button>
-    <button type="button" class="hub-item" data-hub="ranking" data-i18n="ranking">Tracker</button>
+    <button type="button" class="hub-item" data-hub="tracker" data-i18n="tracker">Tracker</button>
     <button type="button" class="hub-item" data-hub="chat"><span data-i18n="chat">Chat</span><span class="hub-badge hidden" id="chatBadge"></span></button>
     <button type="button" class="hub-item" data-hub="settings" data-i18n="settings">Settings</button>
     <button type="button" class="hub-item" data-hub="downloads" data-i18n="downloads">Downloads</button>
@@ -174,7 +177,7 @@
         <span class="hint" data-i18n="this_is_your_name_in_game_3_to_20_characters">This is your name in game.</span></div>
       <div class="field"><label class="label" for="setupCountry" data-i18n="country">Country</label>
         <select class="input" id="setupCountry" name="country" required></select>
-        <span class="hint" data-i18n="set_in_the_profile_shown_as_a_flag_in_rankings_a">Shown as a flag in rankings and the server list.</span></div>
+        <span class="hint" data-i18n="set_in_the_profile_shown_as_a_flag_in_rankings_a">Shown as a flag in the Tracker and the server list.</span></div>
       <div class="actions"><button type="button" class="btn btn-ghost" id="setupCancel" data-i18n="back">Back</button>
         <button type="submit" class="btn btn-primary" data-i18n="saveAndPlay">Save and play</button></div>
     </form>
@@ -290,8 +293,8 @@
 <!-- Stats pages (design profile.html, toplist.html, clan-profile.html): full pages under the top bar, filled by launcher.js
      from /api/stats/*. Until the multiplayer server runs they show empty states, never invented numbers. -->
 <div id="pageView" class="page-view hidden">
-  <main id="profile" class="page hidden" aria-label="Personnel jacket"></main>
-  <main id="ranking" class="page hidden" aria-label="Ranking"></main>
+  <main id="profile" class="page tkui hidden" aria-label="Personnel jacket"></main>
+  <main id="tracker" class="page tkui hidden" aria-label="Tracker"></main>
   <main id="clan" class="page hidden" aria-label="Clan profile"></main>
 </div>
 <!-- Friends (design modal-friends) -->

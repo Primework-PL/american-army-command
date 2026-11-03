@@ -20,6 +20,26 @@ Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or
   and a dot on the account button; Create clan / Invitations / Invite to my clan in the jacket. Texts: strings.json cl*.
 - Tests: test-clans.py. Open: website clan profile (shares clans.mjs read-only, after the Tracker sync lands).
 
+## 2026-11-03 [MAC] Tracker everywhere (no "Ranking"), one Tracker/jacket for play and aao285.gg, ranks from zero
+
+- Asked (owner): the word Tracker everywhere; aao285.gg/tracker 1:1 like the play Tracker with player profiles (no
+  launcher side menu); "No clans yet" back; no Community/Admin/VIP/Veteran badges; nobody keeps old AATracker
+  ranks/honor; Honor in a badge, trophies for places 1-3, real flags.
+- Shared code: launcher/tracker-ui.mjs (Tracker list + personnel jacket) and launcher/tracker-ui.css (rules moved out
+  of app.css). The website gets byte-identical copies plus texts (tracker-data.json from strings.json/EXTRA), base
+  styles (tracker-base.css, generated from app.css) and assets: `node work/input-probe/sync-site-tracker.mjs`;
+  test-tracker-ui.mjs (in npm test) fails when the site is out of date or a text lacks EN/PL or says "ranking".
+- Routes: play #/tracker, #/tracker/<name> (old #/ranking, #/player/<name> still work), /tracker and /tracker/<name>
+  open the launcher (inline script in launcher.html; serve-isolated.py and nginx map the path to launcher.html).
+  Site: /tracker/ list, /tracker/<name> jacket (nginx `location /tracker/ { try_files $uri $uri/ /tracker/index.html; }`),
+  also /tracker/?p=<name> and the old #player/<name>. API: /api/stats/tracker (/api/stats/ranking kept as alias).
+- AATracker import off: stats_api hides records with `legacy` unless AAC_AATRACKER_LEGACY=1; aatracker_import.py writes
+  only with AAC_AATRACKER_IMPORT=1; tracker.py starts a fresh record on an imported player's first real round (old
+  one kept under `aatracker`). Data files untouched. Imported accounts stay (names reserved) with Recruit / Honor 10.
+- Removed from jacket: imported badge set (Community Admin, VIP, Veteran ...) and the VIP star; staff role badge stays.
+- Open: Co-op missions / Community maps panels unchanged (owner: later); home page top-10 preview on aao285.gg still
+  has its own simple look (only texts and the API path changed).
+
 ## 2026-11-03 [MAC] In-game Honor = profile Honor (server sets PRI._iTrust)
 
 - Asked (owner): in game he saw a different Honor than on his profile; in-game Honor must equal the profile Honor of

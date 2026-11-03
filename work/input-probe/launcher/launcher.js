@@ -2,6 +2,7 @@
 // Look and copy follow design/ (source of truth: design/README.md); UI text comes from strings.json (EN default, PL second).
 import {createAudioPlayer} from './audio-player.mjs';
 import {attachTouchControls,wantsTouchControls} from './touch-controls.mjs';
+import {createTrackerUI} from './tracker-ui.mjs';
 import {initClans} from './clans.mjs';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 // Owner placeholders from design/README.md section 8. Replace them here when the real values exist; a value that still
@@ -65,8 +66,8 @@ const EXTRA={
  reportPickReason:{en:'Choose a reason.',pl:'Wybierz powód.'},reportPickKind:{en:'Choose the type of cheat.',pl:'Wybierz rodzaj cheata.'},reportNeedDetails:{en:'Describe what happened.',pl:'Opisz, co się stało.'},
  reportAgain:{en:'You already reported this player today.',pl:'Ten gracz był już dziś przez Ciebie zgłoszony.'},reportTooMany:{en:'Too many reports, try again later.',pl:'Za dużo zgłoszeń, spróbuj później.'},
  helpReportQ:{en:'How do I report a cheater?',pl:'Jak zgłosić cheatera?'},
- helpReportA:{en:'Open the player\'s Personnel Jacket (click their name in the chat or the ranking) and choose Report player.',pl:'Otwórz Personnel Jacket gracza (kliknij jego nick w czacie albo w rankingu) i wybierz Zgłoś gracza.'},
- ranking:{en:'Tracker',pl:'Tracker'},honor:{en:'Honor',pl:'Honor'},
+ helpReportA:{en:'Open the player\'s Personnel Jacket (click their name in the chat or the Tracker) and choose Report player.',pl:'Otwórz Personnel Jacket gracza (kliknij jego nick w czacie albo w Trackerze) i wybierz Zgłoś gracza.'},
+ honor:{en:'Honor',pl:'Honor'},
  honorN:{en:'Honor {n}',pl:'Honor {n}'},memberSince:{en:'Member since {d}',pl:'Gracz od {d}'},
  friendsOnline:{en:'{n} of {total} online',pl:'{n} z {total} online'},onlineInGame:{en:'Online · in game',pl:'Online · w grze'},
  onlineLauncher:{en:'Online · in the launcher',pl:'Online · w launcherze'},lastSeen:{en:'Offline · last seen {t}',pl:'Offline · ostatnio {t}'},
@@ -95,10 +96,10 @@ const EXTRA={
  promotion:{en:'Rank: {r}. Promotion to {n}: {s} score to go.',pl:'Stopień: {r}. Awans na {n}: brakuje {s} pkt wyniku.'},topRank:{en:'Rank: {r}. Highest rank.',pl:'Stopień: {r}. Najwyższy stopień.'},
  kdLabel:{en:'K/D',pl:'K/D'},perHour:{en:'{n} per hour',pl:'{n} na godzinę'},underHour:{en:'Less than an hour played',pl:'Mniej niż godzina gry'},roundsN:{en:'{n} rounds',pl:'Rund: {n}'},
  noRoundsShort:{en:'No rounds tracked yet',pl:'Brak rozegranych rund'},noRoundsShortFull:{en:'No rounds tracked yet.',pl:'Brak rozegranych rund.'},
- noRoundsYet:{en:'No rounds tracked yet. Stats appear here after the first ranked round on a multiplayer server.',pl:'Brak rozegranych rund. Statystyki pojawią się po pierwszej rundzie rankingowej na serwerze gry.'},
+ noRoundsYet:{en:'No rounds tracked yet. Stats appear here after the first tracked round on a multiplayer server.',pl:'Brak rozegranych rund. Statystyki pojawią się po pierwszej rundzie na serwerze z Trackerem.'},
  popularityHint:{en:'Friends and profile views in the last 30 days.',pl:'Znajomi i wyświetlenia profilu w ostatnich 30 dniach.'},
  bestDay:{en:'Last 30 days · best day {n} pts',pl:'Ostatnie 30 dni · najlepszy dzień {n} pkt'},last30:{en:'Last 30 days',pl:'Ostatnie 30 dni'},
- mapsN:{en:'Maps ({n})',pl:'Mapy ({n})'},enter_a_map_name:{en:'Enter a map name',pl:'Wpisz nazwę mapy'},noMapsYet:{en:'No maps played on ranked servers yet.',pl:'Brak map rozegranych na serwerach rankingowych.'},
+ mapsN:{en:'Maps ({n})',pl:'Mapy ({n})'},enter_a_map_name:{en:'Enter a map name',pl:'Wpisz nazwę mapy'},noMapsYet:{en:'No maps played on tracked servers yet.',pl:'Brak map rozegranych na serwerach z Trackerem.'},
  noMapMatch:{en:'No map matches this name.',pl:'Żadna mapa nie pasuje do tej nazwy.'},details:{en:'Details',pl:'Szczegóły'},hide:{en:'Hide',pl:'Ukryj'},
  last_seen:{en:'Last seen',pl:'Ostatnio'},time_played:{en:'Time played',pl:'Czas gry'},match_history:{en:'Match history',pl:'Historia meczów'},
  filterWith:{en:'Filter matches played with...',pl:'Filtruj mecze z graczem...'},noMatchesYet:{en:'No matches tracked yet. A round enters history when at least 3 people are playing.',pl:'Brak zapisanych meczów. Runda trafia do historii, gdy grają co najmniej 3 osoby.'},
@@ -107,14 +108,13 @@ const EXTRA={
  lastTracked:{en:'Last tracked: {s}, {d}',pl:'Ostatni zapis: {s}, {d}'},playtimeDay:{en:'{h} h ({d} h/day)',pl:'{h} h ({d} h/dzień)'},
  noFriendsOnline:{en:'No friends online right now.',pl:'Nikt ze znajomych nie jest teraz online.'},bannerHint:{en:'Paste it on a forum or in your signature.',pl:'Wklej na forum albo w podpisie.'},
  statsUnavailable:{en:'Stats are not available right now. Try again in a moment.',pl:'Statystyki są teraz niedostępne. Spróbuj za chwilę.'},
- trackingN:{en:'Tracking {p} players with {k} kills. Only ranked servers count.',pl:'Śledzimy {p} graczy i {k} zabójstw. Liczą się tylko serwery rankingowe.'},
- trackingNone:{en:'The ranking fills in from ranked servers once the multiplayer servers run. Only ranked servers count.',pl:'Ranking wypełni się z serwerów rankingowych, gdy ruszą serwery gry. Liczą się tylko serwery rankingowe.'},
- noRankingYet:{en:'No ranked rounds yet. Players appear here after their first round on a ranked server.',pl:'Brak rund rankingowych. Gracze pojawią się tu po pierwszej rundzie na serwerze rankingowym.'},
+ trackingN:{en:'Tracking {p} players with {k} kills. Only tracked servers count.',pl:'Śledzimy {p} graczy i {k} zabójstw. Liczą się tylko serwery z Trackerem.'},
+ trackingNone:{en:'The Tracker fills in once the multiplayer servers run. Only tracked servers count.',pl:'Tracker zapełni się, gdy ruszą serwery gry. Liczą się tylko serwery z Trackerem.'},
  noClansYet:{en:'No clans yet. Clan stats are the sum of their members.',pl:'Brak klanów. Statystyki klanu to suma jego członków.'},noClansMatch:{en:'No clan matches these filters.',pl:'Żaden klan nie pasuje do filtrów.'},
  searchClan:{en:'Search clan',pl:'Szukaj klanu'},pageInfo:{en:'Page {p} of {n} · {k} per page',pl:'Strona {p} z {n} · {k} na stronę'},killsKd:{en:'{k} kills · K/D {d}',pl:'{k} zabójstw · K/D {d}'},
  clanCol:{en:'Clan',pl:'Klan'},scoreNeeded:{en:'Score from',pl:'Wynik od'},
- rankingClans:{en:'Ranking · Clans',pl:'Ranking · Klany'},noSuchClan:{en:'There is no clan with this tag.',pl:'Nie ma klanu z tym tagiem.'},clan_profile:{en:'Clan profile',pl:'Profil klanu'},
- registered:{en:'Registered {d}',pl:'Założony {d}'},clanPos:{en:'#{n} in clan ranking',pl:'#{n} w rankingu klanów'},clan_discord:{en:'Clan Discord',pl:'Discord klanu'},share:{en:'Share',pl:'Udostępnij'},
+ trackerClans:{en:'Tracker · Clans',pl:'Tracker · Klany'},noSuchClan:{en:'There is no clan with this tag.',pl:'Nie ma klanu z tym tagiem.'},clan_profile:{en:'Clan profile',pl:'Profil klanu'},
+ registered:{en:'Registered {d}',pl:'Założony {d}'},clanPos:{en:'#{n} in the clan Tracker',pl:'#{n} w Trackerze klanów'},clan_discord:{en:'Clan Discord',pl:'Discord klanu'},share:{en:'Share',pl:'Udostępnij'},
  online_now:{en:'Online now',pl:'Teraz online'},total_kills:{en:'Total kills',pl:'Zabójstwa razem'},total_deaths:{en:'Total deaths',pl:'Zgony razem'},sumOf:{en:'Sum of {n} members',pl:'Suma {n} członków'},
  clan_average:{en:'Clan average',pl:'Średnia klanu'},membersN:{en:'Members ({n})',pl:'Członkowie ({n})'},member:{en:'Member',pl:'Członek'},joined:{en:'Joined',pl:'Dołączył'},
  registerFailed:{en:'Registration failed',pl:'Nie udało się założyć konta'},
@@ -131,8 +131,8 @@ const EXTRA={
  enterPassword:{en:'Enter the server password.',pl:'Wpisz hasło serwera.'},
  orSignInWith:{en:'Or sign in with',pl:'Albo zaloguj się przez'},
  setupTitle:{en:'Set up your profile',pl:'Ustaw swój profil'},setupFailed:{en:'Profile not saved',pl:'Nie zapisano profilu'},saveAndPlay:{en:'Save and play',pl:'Zapisz i graj'},
- setupNote:{en:'Signed in with {p}{e}. Pick the name you will play under and your country. This starts your personnel jacket: the name shows in game, in the ranking and on your profile.',
-  pl:'Zalogowano przez {p}{e}. Wybierz nazwę, pod którą będziesz grać, i swój kraj. Od tego zaczyna się Twoja teczka: nazwa jest widoczna w grze, w rankingu i na profilu.'},
+ setupNote:{en:'Signed in with {p}{e}. Pick the name you will play under and your country. This starts your personnel jacket: the name shows in game, in the Tracker and on your profile.',
+  pl:'Zalogowano przez {p}{e}. Wybierz nazwę, pod którą będziesz grać, i swój kraj. Od tego zaczyna się Twoja teczka: nazwa jest widoczna w grze, w Trackerze i na profilu.'},
  this_is_your_name_in_game_3_to_20_characters:{en:'This is your name in game. 4 to 19 characters, no spaces. Clan tags like =PL= or [SF] are fine.',pl:'To Twoja nazwa w grze. Od 4 do 19 znaków, bez spacji. Tagi klanowe, np. =PL= albo [SF], są dozwolone.'},
  nameRule:{en:'Player name: 4 to 19 characters, letters, digits and _ . - = [ ] { } ( ) | ^ ~ ! * +, no spaces.',pl:'Nazwa gracza: od 4 do 19 znaków, litery, cyfry i _ . - = [ ] { } ( ) | ^ ~ ! * +, bez spacji.'},
  nameTaken:{en:'This player name is already taken.',pl:'Ta nazwa gracza jest już zajęta.'},
@@ -333,15 +333,15 @@ $('#setupCancel').onclick=()=>{pendingInfo=null;closeAll();};
 
 // Modals: each window sits in an overlay with id <window>Overlay; the photo is dimmed while one is open.
 const overlays=()=>$$('.overlay');
-// After sign-in the launcher is a menu like the original AA2 one: sections on the left (Servers, Settings, Ranking,
+// After sign-in the launcher is a menu like the original AA2 one: sections on the left (Servers, Settings, Tracker,
 // Support, Help, Discord), the open section on the right. Small windows (friends, profile settings) open over it.
-const HUB_SECTIONS=['profile','play','training','downloads','friends','chat','settings','ranking','supportModal','helpModal','discordModal'];let hubOn=false,hubSection=null;
+const HUB_SECTIONS=['profile','play','training','downloads','friends','chat','settings','tracker','supportModal','helpModal','discordModal'];let hubOn=false,hubSection=null;
 function setHub(on){hubOn=on;document.body.classList.toggle('hub',on);$('#hubNav').classList.toggle('hidden',!on);if(on)document.body.classList.add('dimmed');}
 function markHub(id){if(HUB_SECTIONS.includes(id))hubSection=id;$$('#hubNav [data-hub]').forEach(b=>{if(b.dataset.hub===hubSection)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});}
 const hideOverlays=()=>overlays().forEach(m=>m.classList.add('hidden'));
 function open(id){if(id==='supportModal'&&!DONATE_ENABLED)return;if(id==='supportModal'&&!me)id='auth';// Donate is for signed-in players: a guest gets the sign-in window
  if(me&&(HUB_SECTIONS.includes(id)||hubOn)){setHub(true);markHub(id);}
- if(PAGES[id])return go(id==='profile'?'#/player/'+encodeURIComponent(me.username):'#/'+id);
+ if(PAGES[id])return go(id==='profile'?'#/tracker/'+encodeURIComponent(me.username):'#/'+id);
  if(hubOn&&!$('#pageView').classList.contains('hidden')){$('#pageView').classList.add('hidden');document.body.classList.remove('paging');}
  hideOverlays();$('#userMenu').classList.add('hidden');const m=$('#'+id+'Overlay');if(!m)return;
  if(id==='profileSettings')loadProfileSettings();if(id==='chat')startChat();else stopChat();if(id==='training')renderTraining();
@@ -1264,9 +1264,9 @@ function bindScreen(c){screen=c;
  c.addEventListener('wheel',ev=>{ev.preventDefault();send({kind:'wheel',delta:ev.deltaY<0?120:-120});},{passive:false});}
 bindScreen(screen);
 
-// Stats pages (design profile.html, toplist.html, clan-profile.html; README sections 5 and 7). Routes: #/player/<name>,
-// #/ranking, #/clan/<tag>. Data comes from /api/stats/*; empty data shows empty states, never invented numbers.
-const PAGES={profile:1,ranking:1,clan:1};
+// Stats pages (design profile.html, toplist.html, clan-profile.html; README sections 5 and 7). Routes: #/tracker/<name>
+// (old #/player/<name>), #/tracker (old #/ranking), #/clan/<tag>; /tracker and /tracker/<name> open them directly. Data comes from /api/stats/*; empty data shows empty states, never invented numbers.
+const PAGES={profile:1,tracker:1,clan:1};
 const fmtN=v=>v==null?'-':nf(v);
 const fmtKD=v=>v==null?'-':nf(v,2);
 // K/D ("frag rate") is what players play for: a coloured chip, red below 1, orange to 1.69, light green to 1.99, green from 2.
@@ -1276,7 +1276,7 @@ const hm=(sec,sep='h ')=>{const m=Math.round((sec||0)/60);return Math.floor(m/60
 const hours=sec=>nf(Math.round((sec||0)/3600))+' h';
 const dateStr=ts=>ts?new Date(ts*1000).toLocaleDateString(lang==='pl'?'pl-PL':'en-US',{day:'numeric',month:'short',year:'numeric'}):'-';
 const dateTime=ts=>ts?new Date(ts*1000).toLocaleString(lang==='pl'?'pl-PL':'en-US',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}):'-';
-const playerLink=(name,cls='plink')=>{const a=el('a',cls,name);a.href='#/player/'+encodeURIComponent(name);return a;};
+const playerLink=(name,cls='plink')=>{const a=el('a',cls,name);a.href='#/tracker/'+encodeURIComponent(name);return a;};
 const clanLink=(tag,text)=>{const a=el('a','plink',text);a.href='#/clan/'+encodeURIComponent(tag);return a;};
 const insignia=(r,size=24)=>{const i=el('img','insignia');i.src='launcher/assets/ranks/'+r.icon+'.svg';i.alt=r.name;i.title=r.name;i.width=i.height=size;return i;};
 const meterEl=(p,color)=>{const m=el('span','meter');const b=el('span');b.style.width=Math.max(0,Math.min(100,p||0))+'%';if(color)b.style.background=color;m.appendChild(b);return m;};
@@ -1287,8 +1287,8 @@ function showPage(id){$('#home').classList.add('hidden');$('#download').classLis
 function hidePages(){$('#pageView').classList.add('hidden');document.body.classList.remove('paging');if(!running)$('#home').classList.remove('hidden');}
 function route(){hideOverlays();renderRoute();}
 async function renderRoute(){const h=decodeURIComponent(location.hash||'');let m;
- if((m=/^#\/player\/(.+)$/.exec(h)))return renderJacket(m[1]);
- if(h==='#/ranking')return renderRanking();
+ if((m=/^#\/(?:tracker|player)\/(.+)$/.exec(h)))return renderJacket(m[1]);
+ if(h==='#/tracker'||h==='#/ranking')return renderTracker();
  if((m=/^#\/clan\/(.+)$/.exec(h)))return renderClan(m[1]);
  if(h.startsWith('#/')||h==='#'||h==='')hidePages();}
 window.addEventListener('hashchange',route);
@@ -1297,173 +1297,30 @@ async function copyText(btn,text){try{await navigator.clipboard.writeText(text);
 const btnEl=(cls,key,onclick)=>{const b=i18nEl('button','btn '+cls,key);b.type='button';if(onclick)b.onclick=onclick;return b;};
 // Clans (clans.mjs): clan profile, Create clan, invitations in the account menu, invite from the jacket. var: refreshMe may run first.
 var clanUI=initClans({el,i18nEl,t,api,flagImg,countryName,insignia,playerLink,panel,emptyEl,btnEl,nf,kdEl,kdTier,fmtKD,hours,dateStr,dateTime,go,copyText,dialog,field,segPick,toast,showPage,mapThumbEl,canStaff,
- me:()=>me,refreshMe,renderRoute,openAuth:()=>open('auth'),openClansTab:()=>{rk.tab='clans';rk.page=1;rk.sort=null;if(location.hash==='#/ranking')renderRanking();else go('#/ranking');}});
+ me:()=>me,refreshMe,renderRoute,openAuth:()=>open('auth'),openClansTab:()=>{trackerUI.setTab('clans');if(location.hash==='#/tracker')renderTracker();else go('#/tracker');}});
 setInterval(()=>{if(me)clanUI.refresh();},60000);
 
-// Player profile: personnel jacket
-let jacketReq=0;
-async function renderJacket(name){const req=++jacketReq;showPage('profile');const box=$('#profile');
- let p;try{p=await api('stats/player/'+encodeURIComponent(name));}catch(err){if(req!==jacketReq)return;box.replaceChildren(el('p','eyebrow',t('ranking')),panel('','',emptyEl(err.status===404?'noSuchPlayer':'statsUnavailable')));return;}
- if(req!==jacketReq)return;const s=p.stats,own=me&&me.username===p.name;
- // Header (owner's brief: order and calm): avatar with an online dot; name, VIP, earlier names behind a small arrow;
- // one line with rank, country and clan; badges; icon buttons. Honor box: level, one bar, what is left to the next level.
- const ico=(path)=>{const i=document.createElementNS('http://www.w3.org/2000/svg','svg');i.setAttribute('viewBox','0 0 24 24');i.setAttribute('aria-hidden','true');i.innerHTML=path;return i;};
- const ICONS={edit:'<path fill="currentColor" d="M3 17.25V21h3.75L17.8 9.94l-3.75-3.75L3 17.25zm17.7-10.2a1 1 0 0 0 0-1.42l-2.33-2.33a1 1 0 0 0-1.42 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/>',
-  share:'<path fill="currentColor" d="M18 16.1c-.8 0-1.5.3-2 .8l-7.1-4.2c.1-.2.1-.5.1-.7s0-.5-.1-.7L16 7.2c.5.5 1.2.8 2 .8 1.7 0 3-1.3 3-3s-1.3-3-3-3-3 1.3-3 3c0 .2 0 .5.1.7L8 9.8C7.5 9.3 6.8 9 6 9c-1.7 0-3 1.3-3 3s1.3 3 3 3c.8 0 1.5-.3 2-.8l7.1 4.2c-.1.2-.1.4-.1.6 0 1.6 1.3 2.9 2.9 2.9s2.9-1.3 2.9-2.9-1.2-2.9-2.8-2.9z"/>',
-  friend:'<path fill="currentColor" d="M15 12c2.2 0 4-1.8 4-4s-1.8-4-4-4-4 1.8-4 4 1.8 4 4 4zm-9-2V7H4v3H1v2h3v3h2v-3h3v-2H6zm9 4c-2.7 0-8 1.3-8 4v2h16v-2c0-2.7-5.3-4-8-4z"/>',
-  flag:'<path fill="currentColor" d="M14.4 6 14 4H5v17h2v-7h5.6l.4 2h7V6z"/>',
-  chat:'<path fill="currentColor" d="M20 2H4a2 2 0 0 0-2 2v18l4-4h14a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2z"/>',
-  shield:'<path fill="currentColor" d="M12 1 3 5v6c0 5.6 3.8 10.7 9 12 5.2-1.3 9-6.4 9-12V5l-9-4z"/>'};
- const iconBtn=(cls,icon,label,fn)=>{const b=el('button','btn icon-btn '+cls);b.type='button';const sp=el('span','',label);b.append(ico(ICONS[icon]),sp);b.setAttribute('aria-label',label);b.onclick=fn;return b;};
- const av=el('span','avatar s128');paintAvatar(av,{username:p.name,avatar:p.avatar});
- const avWrap=el('div','jacket-av');avWrap.append(av,el('span','status-dot '+(p.online?'on':'off')));avWrap.title=p.online?t('online'):t('offline');
- const nameRow=el('div','name-row');nameRow.appendChild(el('h1','jacket-name'+(p.badge&&(p.badge.dev||p.badge.role==='owner')?' staff-red':''),p.name));{const rb=roleBadge(p.badge,'big');if(rb)nameRow.appendChild(rb);}if(p.vip)nameRow.appendChild(vipBadge('big'));
- const earlier=(p.nameHistory||[]).filter(h=>!h.current);
- if(earlier.length){const hw=el('div','hist-wrap'),hb2=el('button','hist-arrow');hb2.type='button';hb2.title=t('player_name_history');hb2.setAttribute('aria-expanded','false');hb2.textContent='▾';
-  const pop=el('div','hist-pop glass hidden');pop.appendChild(i18nEl('span','label','player_name_history'));
-  for(const h of earlier){const it=el('div','hist-item');it.append(el('span','hn',h.name),el('span','hd',dateStr(h.from)+' – '+(h.to?dateStr(h.to):t('today'))));pop.appendChild(it);}
-  hb2.onclick=()=>{const hidden=pop.classList.toggle('hidden');hb2.setAttribute('aria-expanded',String(!hidden));hb2.classList.toggle('open',!hidden);};hw.append(hb2,pop);nameRow.appendChild(hw);}
- const meta=el('div','jacket-meta');const rk=el('span','rank-chip');rk.append(insignia(s.rank,22),el('span','',s.rank.name));meta.appendChild(rk);
- if(p.country){const c=el('span','with-flag');c.append(flagImg(p.country),countryName(p.country));meta.appendChild(c);}
- clanUI.jacketMeta(p,own,meta);   // clan line: [TAG] name, or No clan yet (clans.mjs)
- meta.appendChild(el('span',p.online?'status-on':'status-off',p.inGame?t('onlineInGameC'):p.online?t('online'):t('offline')));
- const badges=el('div','jacket-badges');const imp=p.stats?.imported||p.imported;if(imp)for(const b of imp.badges||[])badges.appendChild(el('span','tag tag-badge',b));
- const acts=el('div','jacket-actions');
- if(own)acts.appendChild(iconBtn('btn-outline','edit',t('editProfile'),()=>open('profileSettings')));
- if(me&&!own&&!me.friends.some(f=>f.toLowerCase()===p.name.toLowerCase())){const b=iconBtn('btn-row','friend',t('add_friend'),async()=>{b.disabled=true;try{await api('friends/add',{username:p.name});await refreshMe();b.lastChild.textContent=t('friendAdded');}catch(err){b.disabled=false;b.lastChild.textContent=err.message;}});acts.appendChild(b);}
- clanUI.jacketActions(p,own,acts);   // Open clan / Create clan / Invite to my clan (clans.mjs)
- if(me&&!own)acts.appendChild(iconBtn('btn-outline','chat',t('messagePrivately'),()=>messagePlayer(p.name)));
- if(me&&!own&&canStaff('user.card'))acts.appendChild(iconBtn('btn-outline btn-staff','shield',t('userCard'),()=>userCard(p.name)));
- if(me&&!own)acts.appendChild(iconBtn('btn-outline btn-report','flag',t('reportPlayer'),()=>openReport(p.name)));
- const share=iconBtn('btn-outline icon-only','share',t('share_profile'),()=>copyText(share.lastChild,location.origin+location.pathname+'#/player/'+encodeURIComponent(p.name)));share.title=t('share_profile');share.lastChild.dataset.i18n='share_profile';acts.appendChild(share);
- const who=el('div','jacket-who');who.append(nameRow,meta);if(badges.childNodes.length)who.appendChild(badges);who.appendChild(acts);
- const left=el('div','jacket-id');left.append(avWrap,who);
- // Honor box: the level, one bar, what is left (or Max honor); global/country position in the corner.
- const hb=el('div','honor-box'),hh=el('div','between');hh.append(i18nEl('span','label','honor'),el('span','label',p.positions?('#'+nf(p.positions.global)+(p.positions.country&&p.country?' · #'+nf(p.positions.country)+' '+countryName(p.country):'')):t('notRankedYet')));
- const hl=el('div','honor-line');const nb=el('div','honor-bar');nb.append(meterEl(s.honor.percent,'var(--aac-honor)'),el('span','hint',s.honor.need?t('honorToNext',{p:Math.floor(s.honor.percent),n:nf(s.honor.toGo),h:s.honor.level+1}):t('maxHonor')));
- hl.append(el('span','honor-now mono',String(s.honor.level)),nb);hb.append(hh,hl);
- const head=el('section','panel jacket-head');head.append(left,hb);
- // Headline stats
- const tile=(label,val,cls,sub)=>{const x=el('div','stat-tile');x.append(i18nEl('span','label',label),el('span','big mono '+cls,val),el('span','hint',sub));return x;};
- const per=v=>v==null?(p.tracked?t('underHour'):t('noRoundsShort')):t('perHour',{n:nf(v)});
- const tiles=el('div','stat-tiles');tiles.append(tile('kills',fmtN(s.kills),'k',per(s.killsPerHour)),tile('deaths',fmtN(s.deaths),'d',per(s.deathsPerHour)),
-  tile('kdLabel',p.tracked?fmtKD(s.kd):'-',p.tracked?'kdv '+kdTier(s.kd):'',p.tracked?t('roundsN',{n:nf(s.rounds)}):t('noRoundsShort')),tile('score',fmtN(s.score),'sc',per(s.scorePerHour)));
- // Indicators
- const ind=el('div','ind-tiles');
- for(const [k,label,hint,color] of [['activity','activity','hours_played_in_the_last_30_days_100_at_30_h','var(--aac-activity)'],['popularity','popularity','popularityHint','var(--aac-popularity)'],['experience','experience','total_playtime_100_at_400_h','var(--aac-experience)']]){
-  const x=el('div','ind-tile'),ic=el('span','ind-icon'),img=el('img');img.src='launcher/assets/icons/'+k+'.svg';img.alt='';ic.appendChild(img);
-  const body=el('div','ind-body'),top=el('div','between');top.append(i18nEl('span','ind-name',label),el('span','mono ind-pct',nf(s.indicators[k],0)+'%'));top.lastChild.style.color=color;
-  body.append(top,meterEl(s.indicators[k],color),i18nEl('span','hint',hint));x.append(ic,body);ind.appendChild(x);}
- // Daily score
- const daily=el('div','daily');const best=Math.max(...p.daily.map(d=>d.score));
- if(best>0){const bars=el('div','bars');for(const d of p.daily){const b=el('span','bar');b.style.height=Math.max(2,Math.round(100*d.score/best))+'%';b.title=d.day+': '+nf(d.score);bars.appendChild(b);}
-  const axis=el('div','axis');axis.append(el('span','',p.daily[0].day.slice(5)),el('span','',p.daily[15].day.slice(5)),el('span','',p.daily[29].day.slice(5)));daily.append(bars,axis);}
- else daily.appendChild(emptyEl('noRoundsYet'));
- const dHead=el('div','panel-head');dHead.append(i18nEl('h2','','daily_score'),el('span','hint',best>0?t('bestDay',{n:nf(best)}):t('last30')));
- const dailyPanel=el('section','panel');dailyPanel.append(dHead,daily);
- // Maps
- const mapsPanel=el('section','panel'),mHead=el('div','panel-head'),mSearch=el('input','input input-s');mSearch.type='search';mSearch.placeholder=t('enter_a_map_name');mSearch.setAttribute('aria-label',mSearch.placeholder);
- mHead.append(el('h2','',t('mapsN',{n:p.maps.length})),mSearch);const mList=el('div','maps-list');mapsPanel.append(mHead,mList);let openMap=null;
- const drawMaps=()=>{const q=mSearch.value.trim().toLowerCase();const list=p.maps.filter(m=>!q||m.map.toLowerCase().includes(q));
-  if(!p.maps.length)return mList.replaceChildren(emptyEl('noMapsYet'));if(!list.length)return mList.replaceChildren(emptyEl('noMapMatch'));
-  // Map stats like the old Battletracker: numbers plus activity (red), popularity (green) and experience (blue) bars.
-  const head=el('div','mrow mrow-head');head.append(i18nEl('span','label','map_2'),el('span'),i18nEl('span','label r','score'),i18nEl('span','label r','kills'),i18nEl('span','label r','deaths'),i18nEl('span','label r','kdLabel'),i18nEl('span','label','activity'),i18nEl('span','label','popularity'),i18nEl('span','label','experience'),i18nEl('span','label r','time'),el('span'));
-  mList.replaceChildren(head,...list.map(m=>{const wrap=el('div','map-item'+(openMap===m.map?' open':''));const row=el('div','mrow');
-   const det=btnEl('btn-link',openMap===m.map?'hide':'details',()=>{openMap=openMap===m.map?null:m.map;drawMaps();});
-   const bar=(k,cls)=>{const b=el('span','mbar '+cls);b.title=t(k)+': '+Math.round(m.indicators?.[k]||0)+'%';const f=el('i');f.style.width=(m.indicators?.[k]||0)+'%';b.appendChild(f);return b;};
-   row.append(mapThumbEl(m.map),el('span','mname',m.map),el('span','mono r sc',p.imported&&!m.score?'-':fmtN(m.score)),el('span','mono r k',p.imported&&!m.kills?'-':fmtN(m.kills)),el('span','mono r d',m.deaths==null?'-':fmtN(m.deaths)),kdEl(m.kd,'r'),
-    bar('activity','act'),bar('popularity','pop'),bar('experience','exp'),el('span','mono r',hm(m.seconds)),det);wrap.appendChild(row);
-   if(openMap===m.map){const g=el('div','map-detail');const cell=(l,v,c)=>{const x=el('div','cell');x.append(i18nEl('span','label',l),el('span','mono '+(c||''),v));return x;};
-    const last=el('div','cell');last.append(i18nEl('span','label','last_seen'),el('span','v',m.lastServer||'-'),el('span','hint',dateTime(m.lastAt)));
-    g.append(cell('kills',fmtN(m.kills),'k'),cell('deaths',m.deaths==null?'-':fmtN(m.deaths),'d'),cell('kdLabel',fmtKD(m.kd),'kdv '+kdTier(m.kd)),cell('time_played',hm(m.seconds)),cell('score',fmtN(m.score),'sc'),last);
-    const bars=el('div','map-ind');for(const [k,c] of [['activity','var(--aac-activity)'],['popularity','var(--aac-popularity)'],['experience','var(--aac-experience)']]){const x=el('div');x.append(i18nEl('span','label',k),meterEl(m.indicators[k],c));bars.appendChild(x);}
-    wrap.append(g,bars);}
-   return wrap;}));};
- mSearch.oninput=drawMaps;drawMaps();
- // Match history
- const mhPanel=el('section','panel'),mhHead=el('div','panel-head'),mhFilter=el('input','input input-s');mhFilter.type='search';mhFilter.placeholder=t('filterWith');mhFilter.setAttribute('aria-label',mhFilter.placeholder);
- mhHead.append(i18nEl('h2','','match_history'),mhFilter);const mhList=el('div','match-list'),mhFoot=el('div','panel-foot');mhPanel.append(mhHead,mhList,mhFoot);let shown=10;
- const drawMatches=()=>{const q=mhFilter.value.trim().toLowerCase();const list=p.matches.filter(m=>!q||(m.with||[]).some(n=>n.toLowerCase().includes(q)));
-  if(!p.matches.length)mhList.replaceChildren(emptyEl('noMatchesYet'));else if(!list.length)mhList.replaceChildren(emptyEl('noMatchMatch'));
-  else{const head=el('div','hrow hrow-head');for(const [k,c] of [['server_and_map',''],['played',''],['score','r'],['kdPair','r'],['kdr','r'],['length','r']])head.appendChild(i18nEl('span','label '+c,k));head.prepend(el('span'));
-   mhList.replaceChildren(head,...list.slice(0,shown).map(m=>{const r=el('div','hrow'),w=el('div','who');const sm=el('span','sm',m.server+' · '+m.map);w.append(sm,el('span','hint',(m.with||[]).length?t('withN',{n:m.with.join(', ')}):''));
-    const unknown=p.imported&&!m.score&&!m.kills&&!m.deaths&&!m.seconds;   // AATracker history lists where and when, not the result
-    r.append(mapThumbEl(m.map),w,el('span','hint',dateTime(m.at)),el('span','mono r sc',unknown?'-':fmtN(m.score)),el('span','mono r',unknown?'-':m.kills+' / '+m.deaths),unknown?el('span','mono r','-'):kdEl(m.deaths?m.kills/m.deaths:m.kills,'r'),el('span','mono r',unknown?'-':hm(m.seconds)));return r;}));}
-  mhFoot.replaceChildren();if(list.length>shown){mhFoot.appendChild(btnEl('btn-outline','load_more_matches',()=>{shown+=10;drawMatches();}));}
-  const lt=el('span','hint');lt.textContent=p.lastTracked?t('lastTracked',{s:p.lastTracked.server+' · '+p.lastTracked.map,d:dateTime(p.lastTracked.at)}):'';mhFoot.appendChild(lt);};
- mhFilter.oninput=()=>{shown=10;drawMatches();};drawMatches();
- // Side column
- const kv=(rows)=>{const box=el('div','kv');for(const [k,v,link] of rows){const r=el('div','kv-row');r.appendChild(i18nEl('span','k',k));const val=el('span','v');if(link)val.appendChild(link);else val.textContent=v;r.appendChild(val);box.appendChild(r);}return box;};
- const days=Math.max(1,(Date.now()/1000-p.created)/86400);
- const service=panel('',i18nEl('h2','','service_record'),kv([['in_service_since',dateStr(p.created)],['playtime',p.tracked?t('playtimeDay',{h:nf(Math.round(s.hours)),d:nf(s.hours/days,2)}):'0 h'],
-  ['longest_session',p.longestSession?hm(p.longestSession,':').replace('m',''):'-'],['rounds_played',nf(s.rounds)],['last_online',p.online?t('online'):p.lastSeen?dateTime(p.lastSeen):'-'],['last_server',p.lastTracked?.server||'-']]));
- const side=el('aside','jacket-side');side.appendChild(service);
- if(own){const fo=panel('',i18nEl('h2','','friends_online'));const list=el('div','fo-list');fo.appendChild(list);side.appendChild(fo);
+// Player profile (personnel jacket) and Tracker: shared with the website (tracker-ui.mjs, tracker-ui.css).
+const trackerUI=createTrackerUI({t,el,nf,api,lang:()=>lang,me:()=>me,asset:p=>'launcher/assets/'+p,
+ flagImg:(c,alt)=>flagImg(c,alt),countryName,paintAvatar,mapThumbEl,roleBadge,
+ fillCountries:(sel,value)=>{fillCountries(sel,value,false);},
+ hrefPlayer:name=>'#/tracker/'+encodeURIComponent(name),hrefClan:tag=>'#/clan/'+encodeURIComponent(tag),
+ shareUrl:name=>location.origin+'/tracker/'+encodeURIComponent(name),
+ // Buttons only a signed-in player has (the website shows the guest view: Share only).
+ jacketActions:(p,acts,{iconBtn,own})=>{
+  if(own)acts.appendChild(iconBtn('btn-outline','edit',t('editProfile'),()=>open('profileSettings')));
+  if(me&&!own&&!me.friends.some(f=>f.toLowerCase()===p.name.toLowerCase())){const b=iconBtn('btn-row','friend',t('add_friend'),async()=>{b.disabled=true;try{await api('friends/add',{username:p.name});await refreshMe();b.lastChild.textContent=t('friendAdded');}catch(err){b.disabled=false;b.lastChild.textContent=err.message;}});acts.appendChild(b);}
+  clanUI.jacketActions(p,own,acts);   // Open clan / Create clan / Invite to my clan (clans.mjs)
+  if(me&&!own)acts.appendChild(iconBtn('btn-outline','chat',t('messagePrivately'),()=>messagePlayer(p.name)));
+  if(me&&!own&&canStaff('user.card'))acts.appendChild(iconBtn('btn-outline btn-staff','shield',t('userCard'),()=>userCard(p.name)));
+  if(me&&!own)acts.appendChild(iconBtn('btn-outline btn-report','flag',t('reportPlayer'),()=>openReport(p.name)));},
+ jacketMeta:(p,own,meta)=>clanUI.jacketMeta(p,own,meta),   // clan line: [TAG] name, or No clan yet (clans.mjs)
+ sidePanels:(p,side,{panel,emptyEl,i18nEl,own})=>{if(!own)return;const fo=panel('',i18nEl('h2','','friends_online'));const list=el('div','fo-list');fo.appendChild(list);side.appendChild(fo);
   Promise.all(p.friends.map(n=>api('profile/'+encodeURIComponent(n)).catch(()=>null))).then(ps=>{const on=ps.filter(x=>x?.online);if(!on.length)return list.replaceChildren(emptyEl('noFriendsOnline'));
    list.replaceChildren(...on.map(f=>{const r=el('div','friend fo'+(f.inGame?' game':' on'));const a=el('span','avatar');paintAvatar(a,f);const w=el('div','who');w.append(playerLink(f.username,'n'),el('span','s',t(f.inGame?'onlineInGame':'onlineLauncher')));r.append(a,w);
-    if(f.inGame)r.appendChild(btnEl('btn-row btn-xs','join',()=>{go('#');open('play');refreshServers();}));return r;}));});}
- for(const [key,data] of [['coop_missions',p.coop],['community_maps',p.community]])side.appendChild(panel('',i18nEl('h2','',key),data?kv([['playtime',hm(data.hours*3600)],['kills',nf(data.kills)],['deaths',nf(data.deaths)],['kdLabel',fmtKD(data.kd)],['score',nf(data.score)]]):emptyEl('noRoundsShortFull')));
- const url=location.origin+location.pathname+'#/player/'+encodeURIComponent(p.name);
- const banner=el('div','banner');const bi=el('div','bi');bi.append(insignia(s.rank,28));const bt=el('div','bt');bt.append(el('span','bn',p.name),el('span','bs',s.rank.name+' · '+t('honorN',{n:s.honor.level})));
- const bk=el('div','bk mono');bk.append(el('span','',p.tracked?'K/D '+fmtKD(s.kd):''),el('span','',nf(Math.round(s.hours))+' h'+(p.positions?' · #'+p.positions.global:'')));banner.append(bi,bt,bk);
- const bbBtn=btnEl('btn-outline btn-xs','copy_bbcode',()=>copyText(bbBtn,'[url='+url+']'+p.name+' · '+s.rank.name+' · '+t('honorN',{n:s.honor.level})+'[/url]'));
- const lnBtn=btnEl('btn-outline btn-xs','copy_link',()=>copyText(lnBtn,url));const bRow=el('div','btn-line');bRow.append(bbBtn,lnBtn);
- side.appendChild(panel('',i18nEl('h2','','player_banner'),banner,i18nEl('p','hint','bannerHint'),bRow));
- // The map table gets the full width (Battletracker style needs the columns); match history stays next to the side panels.
- const main=el('div','jacket-main');main.append(dailyPanel,mhPanel);const cols=el('div','jacket-cols');cols.append(main,side);mapsPanel.classList.add('maps-wide');
- box.replaceChildren(i18nEl('p','eyebrow','personnelJacket'),head,tiles,ind,cols,mapsPanel);}
-
-// Ranking: Players / Ranks / Clans
-const rk={tab:'players',period:'all',country:'',map:'',q:'',page:1,sort:null};let rkReq=0,rkData=null;
-async function renderRanking(){showPage('ranking');const box=$('#ranking');
- if(!box.dataset.built){box.dataset.built='1';
-  const head=el('div','rank-head'),title=el('div');title.append(i18nEl('p','eyebrow','america_s_army_2_8_5'),i18nEl('h1','page-title','ranking'),el('p','lead-s'));title.lastChild.id='rkLead';
-  const tabs=el('div','seg seg-lg');tabs.setAttribute('role','tablist');for(const [k,l] of [['players','players_2'],['ranks','ranks'],['clans','clans']]){const b=i18nEl('button','btn',l);b.type='button';b.dataset.tab=k;b.setAttribute('role','tab');b.onclick=()=>{rk.tab=k;rk.page=1;rk.sort=null;loadRanking();};tabs.appendChild(b);}
-  head.append(title,tabs);const podium=el('div','podium');podium.id='rkPodium';
-  const pan=el('section','panel rank-panel'),f=el('div','filters');
-  const q=el('input','input');q.type='search';q.id='rkSearch';q.dataset.i18nPlaceholder='search_player';q.placeholder=t('search_player');let tm=0;q.oninput=()=>{clearTimeout(tm);tm=setTimeout(()=>{rk.q=q.value.trim();rk.page=1;loadRanking();},250);};
-  const c=el('select','input');c.id='rkCountry';c.setAttribute('aria-label',t('country'));c.onchange=()=>{rk.country=c.value;rk.page=1;loadRanking();};
-  const m=el('select','input');m.id='rkMap';m.setAttribute('aria-label',t('map_2'));m.onchange=()=>{rk.map=m.value;rk.page=1;loadRanking();};
-  const per=el('div','seg');per.id='rkPeriod';for(const [k,l] of [['all','all_time'],['30d','30_days'],['7d','7_days']]){const b=i18nEl('button','btn',l);b.type='button';b.dataset.v=k;b.onclick=()=>{rk.period=k;rk.page=1;loadRanking();};per.appendChild(b);}
-  const info=el('span','hint rk-info');info.id='rkInfo';f.append(q,c,m,per,info);
-  const table=el('div','rk-table');table.id='rkTable';const foot=el('div','rk-foot');foot.id='rkFoot';pan.append(f,table,foot);box.append(head,podium,pan);}
- loadRanking();}
-async function loadRanking(){const req=++rkReq;const qs=new URLSearchParams({tab:rk.tab,period:rk.period,country:rk.country,map:rk.map,q:rk.q,page:rk.page});
- let d;try{d=await api('stats/ranking?'+qs);}catch{d=null;}if(req!==rkReq)return;rkData=d;drawRanking();}
-function drawRanking(){const d=rkData;
- $$('#ranking .seg-lg [data-tab]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===rk.tab)));$$('#rkPeriod [data-v]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===rk.period)));
- $('#rkLead').textContent=d?(d.totals.players?t('trackingN',{p:nf(d.totals.players),k:nf(d.totals.kills)}):t('trackingNone')):t('statsUnavailable');
- const cSel=$('#rkCountry');if(!cSel.options.length){fillCountries(cSel,rk.country,false);cSel.options[0].textContent=t('all_countries');}
- const mSel=$('#rkMap');mSel.replaceChildren(Object.assign(el('option','',t('all_maps')),{value:''}),...(d?.maps||[]).map(x=>Object.assign(el('option','',x),{value:x})));mSel.value=rk.map;
- const players=rk.tab==='players';$('#rkSearch').placeholder=t(rk.tab==='clans'?'searchClan':'search_player');
- for(const id of ['#rkSearch','#rkCountry','#rkMap','#rkPeriod'])$(id).classList.toggle('hidden',rk.tab==='ranks');
- $('#rkInfo').textContent=players&&d?t('pageInfo',{p:d.page,n:d.pages,k:d.perPage}):'';
- const table=$('#rkTable'),foot=$('#rkFoot'),pod=$('#rkPodium');foot.replaceChildren();pod.replaceChildren();
- if(!d)return table.replaceChildren(emptyEl('statsUnavailable'));
- const cols=rk.tab==='players'?[['#','pos',''],['player','name',''],['honor','honor','r h'],['kills','kills','r k'],['deaths','deaths','r d'],['kdLabel','kd','r'],['score','score','r sc'],['time_played','seconds','r']]
-  :rk.tab==='clans'?[['#','position',''],['clanCol','tag',''],['members','members','r'],['avg_honor','avgHonor','r h'],['kills','kills','r k'],['deaths','deaths','r d'],['kdLabel','kd','r'],['score','score','r sc'],['time','seconds','r']]
-  :[['rank_2','score',''],['','name',''],['honorFrom','score','r h'],['players_2','players','r'],['activity','a','r'],['popularity','p','r'],['experience','e','r']];
- let rows=[...d.rows];if(rk.sort&&rk.tab!=='ranks'){const [k,dir]=rk.sort;rows.sort((a,b)=>((a[k]>b[k])-(a[k]<b[k]))*dir);}
- const head=el('div','rk-row rk-'+rk.tab+' rk-hd');for(const [l,k,c] of cols){const b=el('button','label '+c.split(' ')[0],l==='#'?'#':l?t(l):'');b.type='button';
-  if(rk.tab!=='ranks'&&k!=='name'){b.onclick=()=>{rk.sort=[k==='pos'?'position':k,rk.sort?.[0]===k&&rk.sort[1]===-1?1:-1];drawRanking();};}else b.disabled=true;head.appendChild(b);}
- if(!rows.length){table.replaceChildren(head,emptyEl(rk.tab==='clans'?(d.totals.players?'noClansMatch':'noClansYet'):(d.totals.players?'no_players_match_these_filters':'noRankingYet')));}
- else table.replaceChildren(head,...rows.map(r=>{const row=el('div','rk-row rk-'+rk.tab);
-  if(rk.tab==='players'){const n=el('span','pl');if(r.country)n.appendChild(flagImg(r.country,countryName(r.country)));n.append(insignia(r.rank,22),playerLink(r.name));if(me?.username===r.name)row.classList.add('me');
-   row.append(el('span','mono pos'+(r.position<=3?' top':''),String(r.position)),n,el('span','mono r h',String(r.honor)),el('span','mono r k',nf(r.kills)),el('span','mono r d',nf(r.deaths)),kdEl(r.kd,'r'),el('span','mono r sc',nf(r.score)),el('span','mono r',hm(r.seconds,'h')));}
-  else if(rk.tab==='clans'){const n=el('span','pl');if(r.country)n.appendChild(flagImg(r.country,countryName(r.country)));n.appendChild(clanLink(r.tag,'['+r.tag+'] '+r.name));
-   row.append(el('span','mono pos',String(r.position)),n,el('span','mono r',String(r.members)),el('span','mono r h',String(r.avgHonor)),el('span','mono r k',nf(r.kills)),el('span','mono r d',nf(r.deaths)),kdEl(r.kd,'r'),el('span','mono r sc',nf(r.score)),el('span','mono r',hours(r.seconds)));}
-  else{const ind=k=>{const w=el('span','r ind');if(r.indicators[k]==null)w.textContent='-';else w.appendChild(meterEl(r.indicators[k],'var(--aac-'+k+')'));return w;};
-   row.append(insignia(r,28),el('span','pl',r.name+' · '+r.abbr),el('span','mono r h',String(r.score)+(r.score===110?'':'+')),el('span','mono r',nf(r.players)),ind('activity'),ind('popularity'),ind('experience'));}
-  return row;}));
- // Podium: top 3 of the players ranking
- if(players&&rk.page===1&&!rk.q&&d.rows.length)for(const r of d.rows.slice(0,3)){const c=el('div','pod pod'+r.position);const w=el('div','pw');const nm=el('div','pn');if(r.country)nm.appendChild(flagImg(r.country));nm.appendChild(playerLink(r.name));
-  w.append(nm,el('span','hint',r.rank.name+' · '+t('honorN',{n:r.honor})),el('span','mono',t('killsKd',{k:nf(r.kills),d:fmtKD(r.kd)})));c.append(el('span','pod-n mono',String(r.position)),insignia(r.rank,36),w);pod.appendChild(c);}
- // Pager and Show me
- if(players&&d.pages>1){const pg=el('div','pager');const add=(label,page,cur)=>{const b=el('button','btn btn-page'+(cur?' cur':''),label);b.type='button';b.disabled=page<1||page>d.pages;b.onclick=()=>{rk.page=page;loadRanking();};pg.appendChild(b);};
-  add(t('previous'),d.page-1);const pages=[...new Set([1,d.page-1,d.page,d.page+1,d.pages])].filter(x=>x>=1&&x<=d.pages).sort((a,b)=>a-b);let prev=0;
-  for(const x of pages){if(x-prev>1)pg.appendChild(el('span','hint','...'));add(String(x),x,x===d.page);prev=x;}add(t('next'),d.page+1);foot.appendChild(pg);}
- if(players&&d.me){const sm=el('div','show-me');sm.append(el('span','mono pos top','#'+d.me.position),insignia(d.me.rank,24),el('span','n',d.me.name),el('span','mono hint',t('killsKd',{k:nf(d.me.kills),d:fmtKD(d.me.kd)})));
-  if(d.me.page)sm.appendChild(btnEl('btn-link','show_me',()=>{rk.page=d.me.page;loadRanking();}));foot.appendChild(sm);}}
+    if(f.inGame)r.appendChild(btnEl('btn-row btn-xs','join',()=>{go('#');open('play');refreshServers();}));return r;}));});}});
+function renderJacket(name){showPage('profile');return trackerUI.renderJacket($('#profile'),name);}
+function renderTracker(){showPage('tracker');return trackerUI.renderTracker($('#tracker'));}
 
 // Clan profile: clans.mjs (actions for the viewer's role, pending requests, recent activity).
 function renderClan(tag){return clanUI.renderClan(tag);}

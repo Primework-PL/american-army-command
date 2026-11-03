@@ -11,11 +11,14 @@ Store layout (JSON, keyed by the account id so name changes never split stats):
                 coop: totals, community: totals, longest: seconds,
                 matches: [{at,server,map,with:[names],score,kills,deaths,seconds}], lastTracked: {at,server,map}}}
  clans:   {TAG: {tag,name,country,created,leader:id,members:{id: joinedTs},discord}}"""
-import json,threading,time,datetime,urllib.parse
+import json,os,threading,time,datetime,urllib.parse
 from pathlib import Path
 import aac_stats
 
 PER_PAGE=25
+# Old AATracker.net history (aatracker_import.py) is kept in the store but not shown: the owner decided on 2026-11-03 that
+# everyone starts from zero on our own tracker. AAC_AATRACKER_LEGACY=1 shows the imported records again.
+def legacy_enabled():return os.environ.get('AAC_AATRACKER_LEGACY','0')=='1'
 PERIOD_DAYS={'all':None,'30d':30,'7d':7}
 TOTAL_KEYS=('score','kills','deaths','leader','roe','seconds','rounds')
 
@@ -29,8 +32,9 @@ class StatsError(Exception):
     def __init__(self,status,message):super().__init__(message);self.status=status
 
 class Stats:
-    def __init__(self,path,accounts):
+    def __init__(self,path,accounts,legacy=None):
         self.path=Path(path);self.accounts=accounts;self.lock=threading.Lock()
+        self.legacy=legacy_enabled() if legacy is None else bool(legacy)
         self.data=json.loads(self.path.read_text()) if self.path.exists() else {'players':{},'clans':{}}
         self.data.setdefault('players',{});self.data.setdefault('clans',{})
 
@@ -41,7 +45,11 @@ class Stats:
         if not u:raise StatsError(404,'No player with this name')
         return u
     def _by_id(self,pid):return next((u for u in self._users() if self.accounts.account_id(u)==pid),None)
-    def _rec(self,u):return self.data['players'].get(self.accounts.account_id(u))
+    def _rec(self,u):return self._rec_id(self.accounts.account_id(u))
+    def _rec_id(self,pid):
+        rec=self.data['players'].get(pid)
+        if rec and rec.get('legacy') and not self.legacy:return None   # imported AATracker record: hidden (starts from zero)
+        return rec
     # Clans live in clans.py (attach_clans); without it the clans kept in this store (older layout) are used.
     clans=None;clan_tracker=None
     def attach_clans(self,clans):
@@ -85,7 +93,7 @@ class Stats:
 
     def _legacy(self,s,rec):
         """Players imported from AATracker keep its honor level, progress and K/D exactly (until our tracker takes over)."""
-        lg=(rec or {}).get('legacy')
+        lg=(rec or {}).get('legacy') if self.legacy else None
         if lg and lg.get('honor') is not None:
             s['honor']={**s['honor'],'level':lg['honor'],'percent':lg.get('honorProgress') if lg.get('honorProgress') is not None else s['honor'].get('percent'),
                         'need':lg.get('scoreNeeded') or s['honor'].get('need'),'toGo':lg.get('scoreNeeded') or s['honor'].get('toGo')}
@@ -165,7 +173,7 @@ class Stats:
             out=[]
             for c in self.data['clans'].values():
                 mem=[(self._by_id(pid),pid) for pid in c.get('members',{})];mem=[(u,pid) for u,pid in mem if u]
-                ts=[self._totals(self.data['players'].get(pid),days,map_name or None,now) for _,pid in mem]
+                ts=[self._totals(self._rec_id(pid),days,map_name or None,now) for _,pid in mem]
                 t=_zero()
                 for x in ts:_add(t,x)
                 if c.get('country') and country and c['country']!=country:continue
@@ -196,7 +204,7 @@ class Stats:
         for pid,joined in c.get('members',{}).items():
             u=self._by_id(pid)
             if not u:continue
-            rec=self.data['players'].get(pid) or {};t=self._totals(rec);_add(total,t)
+            rec=self._rec_id(pid) or {};t=self._totals(rec);_add(total,t)
             for m,v in rec.get('maps',{}).items():_add(maps.setdefault(m,_zero()),v)
             members.append({**self._row(u,t,now),'joined':joined,'leader':pid==c.get('leader'),'online':self.accounts.is_online(u['username'])})
         members.sort(key=lambda m:(not m['leader'],-m['score']))
@@ -218,7 +226,7 @@ class Stats:
             if len(parts)==1 and parts[0]=='clans' and self.clan_tracker:   # clan tracker: search, sort, pages (aao285.gg/tracker and play)
                 return 200,{**self.clan_tracker.tracker(q.get('period','all'),q.get('country',''),q.get('map',''),q.get('q',''),int(q.get('page','1') or 1),q.get('sort','score'),q.get('order','desc')),
                             'maps':sorted({m for u in self._users() for m in (self._rec(u) or {}).get('maps',{})})}
-            if len(parts)==1 and parts[0]=='ranking':
+            if len(parts)==1 and parts[0] in ('tracker','ranking'):   # /api/stats/ranking is the old name
                 return 200,self.ranking(q.get('tab','players'),q.get('period','all'),q.get('country',''),q.get('map',''),q.get('q',''),int(q.get('page','1') or 1),me)
             raise StatsError(404,'Unknown stats address')
         except StatsError as e:return e.status,{'error':str(e)}

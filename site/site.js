@@ -1,27 +1,27 @@
 // aao285.gg website: language picker (English default, Polski), live data from the launcher API (players online,
-// servers, ranking podium and top 10), rank ladder, header state, map strip, reveal-on-scroll. No frameworks, no tracking.
+// servers, Tracker podium and top 10), rank ladder, header state, map strip, reveal-on-scroll. No frameworks, no tracking.
 (() => {
   const PLAY = 'https://play.aao285.gg';
   const RANKS = [['Recruit','RCT','recruit',10],['Private','PVT','pvt',20],['Private First Class','PFC','pfc',30],['Corporal','CPL','cpl',40],['Sergeant','SGT','sgt',50],
     ['Staff Sergeant','SSG','ssg',60],['Sergeant First Class','SFC','sfc',70],['Master Sergeant','MSG','msg',80],['Sergeant Major','SGM','sgm',90],['Lieutenant','LT','1lt',100],
     ['Captain','CPT','cpt',104],['Major','MAJ','maj',107],['General','GEN','gen',110]];
   const PL = {
-    ranking:'Tracker',donate:'Wesprzyj',help:'Pomoc',signIn:'Zaloguj',heroEyebrow:"America's Army 2.8.5 w przeglądarce",heroL1:'Klasyk wraca!',heroHooah:'Hooah,',heroL2:'żołnierzu!',testServer:'Serwer testowy',f2p:'Free to play',
+    tracker:'Tracker',donate:'Wesprzyj',help:'Pomoc',signIn:'Zaloguj',heroEyebrow:"America's Army 2.8.5 w przeglądarce",heroL1:'Klasyk wraca!',heroHooah:'Hooah,',heroL2:'żołnierzu!',testServer:'Serwer testowy',f2p:'Free to play',
     heroLead:"Klasyczne America's Army uruchomione w przeglądarce. Jedno konto, Twoja nazwa w grze i serwery społeczności.",playOnline:'Graj online',playersOnline:'Graczy online',
     liveServer:'Serwer na żywo',official:'Oficjalny',players:'graczy',disclaimer:"Projekt fanowski, niezwiązany z armią USA. America's Army jest znakiem towarowym armii USA.",
-    tPlayers:'Graczy w rankingu',tKills:'Zabójstw w statystykach',tServers:'Serwerów online',tMaps:'Klasycznych map',
+    tPlayers:'Graczy w Trackerze',tKills:'Zabójstw w statystykach',tServers:'Serwerów online',tMaps:'Klasycznych map',
     srvEyebrow:'Teraz na froncie',srvTitle:'Serwery',openBrowser:'Otwórz listę serwerów',colServer:'Serwer',colMap:'Mapa',colPlayers:'Gracze',loading:'Wczytywanie...',
-    rkEyebrow:'Personnel Jacket · Honor · jak w Battletrackerze',fullRanking:'Pełny tracker',colPlayer:'Gracz',colHonor:'Honor',colKills:'Zabójstwa',colDeaths:'Śmierci',colScore:'Wynik',
+    rkEyebrow:'Personnel Jacket · Honor · jak w Battletrackerze',fullTracker:'Pełny Tracker',colPlayer:'Gracz',colHonor:'Honor',colKills:'Zabójstwa',colDeaths:'Śmierci',colScore:'Wynik',
     howEyebrow:'Trzy kroki do akcji',howTitle:'Z przeglądarki prosto na linię frontu',s1t:'Zaciąg',s1:'Załóż konto z nazwą gracza albo zaloguj się przez Discord lub Google. To Twoja nazwa w grze, w tabeli wyników i w Personnel Jacket.',
     s2t:'Wybierz serwer',s2:'Zobacz mapę, graczy i ping, dołącz jednym kliknięciem. Treningi uczą podstaw, a tryb free roam pozwala pochodzić po mapach.',
     s3t:'Do boju',s3:'Gra ładuje się w karcie. Wybierz drużynę i klasę uzbrojenia, przestrzegaj zasad ROE i wykonaj misję razem z drużyną.',
     featEyebrow:'Dlaczego AAO285',featTitle:'Gra, którą pamiętasz, bez kombinowania',fOrigTag:'Klient 2.8.5',f1t:'Oryginał, nie remake',
     f1:'W przeglądarce działa sama gra 2.8.5: te same mapy, bronie, balistyka, ROE i przebieg rund, które pamiętasz. Otwierasz link i jesteś na froncie.',
-    f2t:'Honor i Personnel Jacket',f2:'Honor, insygnia stopni, statystyki na każdej mapie i historia nicków, jak za czasów Battletrackera. Każda runda rankingowa trafia do Twojego jacketu.',
+    f2t:'Honor i Personnel Jacket',f2:'Honor, insygnia stopni, statystyki na każdej mapie i historia nicków, jak za czasów Battletrackera. Każda runda z serwera z Trackerem trafia do Twojego jacketu.',
     f3t:'Jeden świat, każde urządzenie',f3:'Gracze z przeglądarki, z launchera na PC (Windows XP do 11) i z telefonów spotykają się na tych samych serwerach, z tymi samymi kontami.',
     f4t:'Przede wszystkim fair play',f4:'Zasady ROE, Leavenworth dla teamkillerów, zgłoszenia cheatów i griefingu oraz ekipa moderatorów na czacie i serwerach.',
     f5t:'Ustawienia idą za Tobą',f5:'Rozdzielczość, mysz, dźwięk i pliki ini zapisują się na koncie i wczytują na każdym komputerze, na którym się zalogujesz.',
-    ranksEyebrow:'Od rekruta do generała',ranksTitle:'Stopnie według Honoru',ranksLead:'Stopień wynika z Honoru, tak jak w oryginalnej grze. Honor rośnie tylko na serwerach rankingowych z co najmniej trzema graczami; wynik i cele go podnoszą, kary ROE obniżają.',
+    ranksEyebrow:'Od rekruta do generała',ranksTitle:'Stopnie według Honoru',ranksLead:'Stopień wynika z Honoru, tak jak w oryginalnej grze. Honor rośnie tylko na serwerach z Trackerem z co najmniej trzema graczami; wynik i cele go podnoszą, kary ROE obniżają.',
     mapsEyebrow:'Klasyczne mapy',mapsTitle:'Każdy teatr działań, w którym walczyłeś',commEyebrow:'Społeczność',commTitle:'Zbierz drużynę',
     dText:'Znajdź drużynę, umawiaj mecze klanowe i scrimy, zgłaszaj błędy i dowiaduj się pierwszy o nowych serwerach i mapach.',dBtn:'Dołącz do Discorda',
     vTitle:'Wesprzyj projekt',vText:'AAO285 jest darmowe i takie zostanie. Wpłaty od 1 do 1000 USD, każdy darczyńca dostaje podziękowanie na czacie. Pieniądze idą na:',
@@ -70,7 +70,7 @@
   function renderRanks() {
     document.getElementById('ranks').innerHTML = RANKS.map(([n, a, i, h]) => `<div class="rank"><img src="assets/ranks/${i}.svg" alt=""><strong>${a}</strong><span>${esc(n)}<br>${t('honorShort')} ${h}+</span></div>`).join('');
   }
-  let live = { servers: null, ranking: null, online: 0 };
+  let live = { servers: null, tracker: null, online: 0 };
   function renderLive() {
     document.getElementById('statOnline').textContent = num(live.online);
     const list = live.servers;
@@ -84,7 +84,7 @@
         <span class="smap">${esc(s.map)}</span><span class="fill"><span class="mono">${s.players} / ${s.maxPlayers}</span><span class="meter${full ? ' full' : ''}"><span style="width:${Math.round(100 * Math.min(1, s.players / s.maxPlayers))}%"></span></span></span>
         <span class="btn btn-outline go">${t('join')}</span></a>`; }).join('') : `<p class="empty">${t('noServers')}</p>`;
     }
-    const rk = live.ranking;
+    const rk = live.tracker;
     if (rk) {
       document.getElementById('tPlayers').textContent = num(rk.totals?.players);document.getElementById('tKills').textContent = num(rk.totals?.kills);
       const rows = rk.rows || [];
@@ -97,7 +97,7 @@
   }
   async function load() {
     try { const r = await fetch(PLAY + '/api/servers', { credentials: 'omit' }); if (r.ok) { const d = await r.json(); live.servers = (d.servers || []).filter(s => !s.demo); live.online = d.online || 0; } } catch {}
-    try { const r = await fetch(PLAY + '/api/stats/ranking?tab=players&page=1', { credentials: 'omit' }); if (r.ok) live.ranking = await r.json(); } catch {}
+    try { const r = await fetch(PLAY + '/api/stats/tracker?tab=players&page=1', { credentials: 'omit' }); if (r.ok) live.tracker = await r.json(); } catch {}
     renderLive();
   }
   let saved = null; try { saved = localStorage.getItem('aaoLang'); } catch {}

@@ -4,7 +4,8 @@ Input: a folder of profile captures (<n>.json with the page's visible text, as s
 ranking list captures (players1.json, players2.json ...). Every player becomes an imported account (no password, not
 claimable by registering; an admin hands it over with claim.py) and a stats record whose totals and honor match
 AATracker exactly. Re-running updates the same players (keyed by name).
-Usage: python3 aatracker_import.py <capture dir> [--dry-run]"""
+Usage: AAC_AATRACKER_IMPORT=1 python3 aatracker_import.py <capture dir> [--dry-run]
+Off by default since 2026-11-03: imported records are hidden unless the server runs with AAC_AATRACKER_LEGACY=1."""
 import datetime,hashlib,json,os,re,sys,time
 from pathlib import Path
 
@@ -149,6 +150,8 @@ if __name__=='__main__':
     print(len(players),'players parsed')
     for p in players[:5]:print(' ',p['name'],p.get('honor'),p.get('kills'),p.get('deaths'),p.get('seconds'),len(p.get('maps',[])),'maps',len(p.get('matches',[])),'matches',p.get('badges'))
     if '--dry-run' in sys.argv:raise SystemExit(0)
+    # Switched off on 2026-11-03 (owner: everyone starts from zero on our own tracker). The code stays; writing needs the flag.
+    if os.environ.get('AAC_AATRACKER_IMPORT')!='1':raise SystemExit('AATracker import is switched off. Set AAC_AATRACKER_IMPORT=1 to write (and AAC_AATRACKER_LEGACY=1 to show it).')
     sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
     from accounts import Accounts
     from stats_api import Stats

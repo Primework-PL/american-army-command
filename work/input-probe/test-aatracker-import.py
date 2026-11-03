@@ -63,7 +63,7 @@ assert p['name']=='Mr_Gunman-GB' and p['badges']==['Community Admin','VIP','Vete
 assert p['kills']==47941 and p['deaths']==50617 and p['kdr']==0.95 and p['score']==1140478 and p['scoreNeeded']==22522 and p['vHonor']==104
 assert p['seconds']==2144*3600+120 and len(p['matches'])==2 and p['matches'][1]['server']=='Brazil Server By OssoBR .' and p['maps']==['Urban Assault','SF Dockside']
 assert p['lastTracked']['map']=='Urban Assault' and p['trackedSince']>0
-d=tempfile.mkdtemp();A=Accounts(os.path.join(d,'a.json'));S=Stats(os.path.join(d,'s.json'),A)
+d=tempfile.mkdtemp();A=Accounts(os.path.join(d,'a.json'));S=Stats(os.path.join(d,'s.json'),A,legacy=True)
 A.register('Real_Player','haslo12345')
 real={**p,'name':'Real_Player'}
 apply([p,real],A,S)
@@ -74,4 +74,7 @@ r=S.ranking();assert r['rows'][0]['name']=='Mr_Gunman-GB' and r['rows'][0]['hono
 try:A.login('Mr_Gunman-GB','anything');raise SystemExit('imported account must not sign in')
 except Exception as e:assert 'imported' not in str(e) or True
 apply([{**p,'kills':50000}],A,S);assert S.player('Mr_Gunman-GB')['stats']['kills']==50000 and len([x for x in A.data['users'] if x=='mr_gunman-gb'])==1
+# Default (owner, 2026-11-03): imported history is hidden, everyone starts from zero on our tracker
+H=Stats(os.path.join(d,'s.json'),A);j=H.player('Mr_Gunman-GB');assert j['stats']['honor']['level']==10 and j['stats']['kills']==0 and j['imported'] is None and not j['tracked'] and j['maps']==[] and j['matches']==[]
+assert H.ranking()['rows']==[] and H.ranking()['totals']['players']==0
 print('PASS aatracker import: ranking rows, profile text, imported accounts (no password, real accounts untouched), AATracker honor/K-D/time in jacket and ranking, re-import updates')

@@ -40,8 +40,8 @@
   "pl": "Na mapach COOP +1."
  },
  "20_ranks_by_total_score_on_ranked_servers_the_in": {
-  "en": "20 ranks by total score on ranked servers. The insignia are our own military-style drawings, not official marks. Thresholds are a proposal: top Battletracker players had 5 to 9 million points, so General of the Army starts at 7.5 million.",
-  "pl": "20 stopni według łącznego wyniku z serwerów rankingowych. Insygnia są nasze, w stylu wojskowym, bez oficjalnych znaków. Progi to propozycja: najlepsi gracze Battletrackera mieli 5 do 9 mln punktów, więc Generał armii zaczyna się od 7,5 mln."
+  "en": "20 ranks by total score on tracked servers. The insignia are our own military-style drawings, not official marks. Thresholds are a proposal: top Battletracker players had 5 to 9 million points, so General of the Army starts at 7.5 million.",
+  "pl": "20 stopni według łącznego wyniku z serwerów z Trackerem. Insygnia są nasze, w stylu wojskowym, bez oficjalnych znaków. Progi to propozycja: najlepsi gracze Battletrackera mieli 5 do 9 mln punktów, więc Generał armii zaczyna się od 7,5 mln."
  },
  "220_per_hour": {
   "en": "220 per hour",
@@ -96,8 +96,8 @@
   "pl": ": 41 580 pkt wyniku."
  },
  "4_035_players_ranked_only_ranked_servers_count": {
-  "en": "4,035 players ranked. Only ranked servers count.",
-  "pl": "W rankingu jest 4 035 graczy. Liczą się tylko serwery rankingowe."
+  "en": "4,035 players tracked. Only tracked servers count.",
+  "pl": "Tracker obejmuje 4 035 graczy. Liczą się tylko serwery z Trackerem."
  },
  "4_0_and_5_1_work_when_the_card_reports_that_many": {
   "en": "4.0 and 5.1 work when the card reports that many channels. 3D headphones (HRTF) help you hear where steps and shots come from.",
@@ -371,10 +371,6 @@
   "en": "Clan",
   "pl": "Klan"
  },
- "clan_ranking": {
-  "en": "Clan ranking",
-  "pl": "Ranking klanów"
- },
  "clans": {
   "en": "Clans",
   "pl": "Klany"
@@ -430,10 +426,6 @@
  "coop_missions": {
   "en": "COOP missions",
   "pl": "Misje COOP"
- },
- "coop_ranking": {
-  "en": "COOP ranking",
-  "pl": "Ranking COOP"
  },
  "copy_and_paste_it_on_discord_when_you_report_a_p": {
   "en": "Copy and paste it on Discord when you report a problem.",
@@ -564,8 +556,8 @@
   "pl": "Tryb wyświetlania"
  },
  "domain_com_public_website_this_hero_nplay_play_i": {
-  "en": "[domain].com = public website (this hero).\\nPLAY / Play in browser -> web.[domain].com = the launcher below (artboard 1).\\nSame account, same language switch (EN default, PL second). Ranking and Servers on the website link straight into the app screens.",
-  "pl": "[domena].com = public website (this hero).\\nGRAJ / Graj w przeglądarce -> web.[domena].com = the launcher below (artboard 1).\\nSame account, same top-bar language switch. Ranking and Serwery on the website link straight into the app screens."
+  "en": "[domain].com = public website (this hero).\\nPLAY / Play in browser -> web.[domain].com = the launcher below (artboard 1).\\nSame account, same language switch (EN default, PL second). Tracker and Servers on the website link straight into the app screens.",
+  "pl": "[domena].com = public website (this hero).\\nGRAJ / Graj w przeglądarce -> web.[domena].com = the launcher below (artboard 1).\\nSame account, same top-bar language switch. Tracker and Serwery on the website link straight into the app screens."
  },
  "download_progress": {
   "en": "Download progress",
@@ -708,8 +700,8 @@
   "pl": "Pierwsza krew"
  },
  "first_kill_on_a_ranked_server": {
-  "en": "First kill on a ranked server",
-  "pl": "Pierwsze zabójstwo na serwerze rankingowym"
+  "en": "First kill on a tracked server",
+  "pl": "Pierwsze zabójstwo na serwerze z Trackerem"
  },
  "fixes_image_proportions_on_16_9_and_21_9_monitor": {
   "en": "Fixes image proportions on 16:9 and 21:9 monitors (WideScreen FOV).",
@@ -822,10 +814,6 @@
  "global": {
   "en": "Global",
   "pl": "Globalny"
- },
- "global_ranking": {
-  "en": "Global ranking",
-  "pl": "Ranking globalny"
  },
  "globetrotter": {
   "en": "Globetrotter",
@@ -1448,8 +1436,8 @@
   "pl": "Trwałe przechowywanie"
  },
  "personnel_jacket_global_coop_rank_and_clan_ranki": {
-  "en": "Personnel jacket, global, COOP, rank and clan rankings. Refreshed every minute.",
-  "pl": "Teczka personalna, ranking globalny, COOP, stopni i klanów. Odświeżane co minutę."
+  "en": "Personnel jacket, global, COOP, rank and clan trackers. Refreshed every minute.",
+  "pl": "Teczka personalna, Tracker globalny, COOP, stopni i klanów. Odświeżane co minutę."
  },
  "personnel_jacket_service_no_aac_004127": {
   "en": "Personnel jacket · Service no. AAC-004127",
@@ -1507,10 +1495,6 @@
   "en": "Player personnel jacket",
   "pl": "Teczka personalna gracza"
  },
- "player_ranking": {
-  "en": "Player ranking",
-  "pl": "Ranking graczy"
- },
  "players": {
   "en": "players",
   "pl": "graczy"
@@ -1520,8 +1504,8 @@
   "pl": "Gracze"
  },
  "players_can_hide_their_profile_they_leave_the_ra": {
-  "en": "Players can hide their profile. They leave the ranking, but stats keep recording.",
-  "pl": "Gracz może ukryć profil. Wtedy znika z rankingu, ale jego statystyki nadal się zapisują."
+  "en": "Players can hide their profile. They leave the Tracker, but stats keep recording.",
+  "pl": "Gracz może ukryć profil. Wtedy znika z Trackera, ale jego statystyki nadal się zapisują."
  },
  "players_online": {
   "en": "players online",
@@ -1595,10 +1579,6 @@
   "en": "Profile",
   "pl": "Profil"
  },
- "profile_and_ranking": {
-  "en": "Profile and ranking",
-  "pl": "Profil i ranking"
- },
  "progress_bar": {
   "en": "Progress bar",
   "pl": "Pasek postępu"
@@ -1631,33 +1611,21 @@
   "en": "Rank",
   "pl": "Stopień"
  },
- "rank_ranking": {
-  "en": "Rank ranking",
-  "pl": "Ranking stopni"
- },
  "ranked_players": {
-  "en": "ranked players",
-  "pl": "graczy w rankingu"
+  "en": "tracked players",
+  "pl": "graczy w Trackerze"
  },
  "ranked_servers_only": {
-  "en": "Ranked servers only",
-  "pl": "Tylko serwery rankingowe"
+  "en": "Tracked servers only",
+  "pl": "Tylko serwery z Trackerem"
  },
  "ranked_servers_only_deaths_lower_score_but_don_t": {
-  "en": "Ranked servers only. Deaths lower score but don't take Honor separately.",
-  "pl": "Tylko z serwerów rankingowych. Śmierć obniża wynik, ale nie zabiera Honoru osobno."
- },
- "ranking_pages": {
-  "en": "Ranking pages",
-  "pl": "Strony rankingu"
- },
- "ranking_type": {
-  "en": "Ranking type",
-  "pl": "Rodzaj rankingu"
+  "en": "Tracked servers only. Deaths lower score but don't take Honor separately.",
+  "pl": "Tylko z serwerów z Trackerem. Śmierć obniża wynik, ale nie zabiera Honoru osobno."
  },
  "rankings_count_official_servers_and_verified_com": {
-  "en": "Rankings count official servers and verified community servers with cheats disabled. The test server keeps separate stats.",
-  "pl": "Ranking liczą serwery oficjalne i zweryfikowane serwery społeczności z wyłączonymi cheatami. Serwer testowy ma osobne statystyki."
+  "en": "The Tracker counts official servers and verified community servers with cheats disabled. The test server keeps separate stats.",
+  "pl": "Tracker liczy serwery oficjalne i zweryfikowane serwery społeczności z wyłączonymi cheatami. Serwer testowy ma osobne statystyki."
  },
  "ranks": {
   "en": "Ranks",
@@ -1908,8 +1876,8 @@
   "pl": "Sesje sumują się w profil: łącznie, na mapę, na tryb (standard, COOP, mapy społeczności), na dzień."
  },
  "set_in_the_profile_shown_as_a_flag_in_rankings_a": {
-  "en": "Set in the profile, shown as a flag in rankings and the server list.",
-  "pl": "Wybierany w profilu, flaga w rankingu i na liście serwerów."
+  "en": "Set in the profile, shown as a flag in the Tracker and the server list.",
+  "pl": "Wybierany w profilu, flaga w Trackerze i na liście serwerów."
  },
  "set_up_matches_report_bugs_and_follow_progress_o": {
   "en": "Set up matches, report bugs and follow progress on the port. New servers are announced there first.",
@@ -2204,8 +2172,8 @@
   "pl": "Czas"
  },
  "time_spent_on_ranked_servers": {
-  "en": "Time spent on ranked servers.",
-  "pl": "Czas obecności na serwerze rankingowym."
+  "en": "Time spent on tracked servers.",
+  "pl": "Czas obecności na serwerze z Trackerem."
  },
  "today_12_41": {
   "en": "Today, 12:41",
@@ -2252,8 +2220,8 @@
   "pl": "Wielka Brytania"
  },
  "unnatural_streaks_e_g_k_d_above_15_on_a_public_s": {
-  "en": "Unnatural streaks (e.g. K/D above 15 on a public server) go to manual review before entering the ranking.",
-  "pl": "Nienaturalne serie (np. K/D powyżej 15 na serwerze publicznym) trafiają do ręcznej weryfikacji, zanim wejdą do rankingu."
+  "en": "Unnatural streaks (e.g. K/D above 15 on a public server) go to manual review before entering the Tracker.",
+  "pl": "Nienaturalne serie (np. K/D powyżej 15 na serwerze publicznym) trafiają do ręcznej weryfikacji, zanim wejdą do Trackera."
  },
  "up_to_date": {
   "en": "Up to date",
@@ -2282,10 +2250,6 @@
  "video": {
   "en": "Video",
   "pl": "Obraz"
- },
- "view_ranking": {
-  "en": "View ranking",
-  "pl": "Zobacz ranking"
  },
  "volume": {
   "en": "Volume",
@@ -2826,6 +2790,50 @@
  "noCountryMatch": {
   "en": "No country matches.",
   "pl": "Żaden kraj nie pasuje."
+ },
+ "clan_tracker": {
+  "en": "Clan tracker",
+  "pl": "Tracker klanów"
+ },
+ "coop_tracker": {
+  "en": "COOP tracker",
+  "pl": "Tracker COOP"
+ },
+ "global_tracker": {
+  "en": "Global",
+  "pl": "Globalnie"
+ },
+ "player_tracker": {
+  "en": "Player tracker",
+  "pl": "Tracker graczy"
+ },
+ "profile_and_tracker": {
+  "en": "Profile and Tracker",
+  "pl": "Profil i Tracker"
+ },
+ "rank_tracker": {
+  "en": "Rank tracker",
+  "pl": "Tracker stopni"
+ },
+ "tracker_pages": {
+  "en": "Tracker pages",
+  "pl": "Strony Trackera"
+ },
+ "tracker_type": {
+  "en": "Tracker type",
+  "pl": "Rodzaj Trackera"
+ },
+ "view_tracker": {
+  "en": "View Tracker",
+  "pl": "Zobacz Tracker"
+ },
+ "tracker": {
+  "en": "Tracker",
+  "pl": "Tracker"
+ },
+ "noTrackerYet": {
+  "en": "No tracked rounds yet. Players appear here after their first round on a tracked server.",
+  "pl": "Brak rund w Trackerze. Gracze pojawią się tu po pierwszej rundzie na serwerze z Trackerem."
  },
  "noClanYet": {
   "en": "No clans yet",

@@ -60,6 +60,10 @@ class Tracker:
                 gain={CUM_KEYS[k]:cum[k]-prev['cum'][k] for k in CUM_KEYS} if counting else {}
                 seconds=max(0,min(MAX_GAP,int(now-prev['at'])))
                 rec=self.stats.data['players'].setdefault(pid,{})
+                if rec.get('legacy') and not getattr(self.stats,'legacy',False):
+                    # Imported AATracker history is not counted: the first real round starts a fresh record (the old one
+                    # is kept under 'aatracker' in case the owner ever turns AAC_AATRACKER_LEGACY back on).
+                    rec=self.stats.data['players'][pid]={'aatracker':rec}
                 self._add(rec.setdefault('totals',{}),gain,seconds)
                 self._add(rec.setdefault('days',{}).setdefault(today,{}),gain,seconds)
                 m=rec.setdefault('maps',{}).setdefault(map_name,{})

@@ -1,0 +1,235 @@
+// Tracker and personnel jacket, shared by the launcher (play.aao285.gg, #/tracker, #/tracker/<name>) and the website
+// (aao285.gg/tracker/, /tracker/<name>). One render code and one stylesheet (tracker-ui.css) so both look the same.
+// The website gets byte-identical copies in site/tracker/ (node work/input-probe/sync-site-tracker.mjs; the test
+// test-tracker-ui.mjs fails when they differ). Texts are strings.json keys (TRACKER_KEYS); the site gets them as
+// site/tracker/tracker-strings.json from the same sync.
+//
+// createTrackerUI(ctx) needs: t(key,vars), lang(), nf(value,digits), el(tag,cls,text), api(path) -> JSON (throws with
+// .status), asset(path) -> URL under launcher/assets, flagImg(code,alt), countryName(code), paintAvatar(el,user),
+// mapThumbEl(map), fillCountries(select,value), hrefPlayer(name), hrefClan(tag), shareUrl(name).
+// Optional (launcher only): me(), roleBadge(badge,cls), jacketActions(p,acts,{iconBtn,btnEl,own}) appends buttons,
+// sidePanels(p,side,{panel,emptyEl,i18nEl,own}), jacketMeta(p,own,meta) appends the clan line (clans.mjs; without it the
+// jacket shows the clan link or the "No clans yet" placeholder from clanLine below).
+
+export const TRACKER_KEYS=['tracker','honor','honorN','honorToNext','maxHonor','notRankedYet','noSuchPlayer','statsUnavailable','personnelJacket',
+ 'online','offline','onlineInGameC','player_name_history','today','share_profile','copied','copyFailed','kills','deaths','kdLabel','score','perHour',
+ 'underHour','noRoundsShort','roundsN','activity','popularity','experience','hours_played_in_the_last_30_days_100_at_30_h','popularityHint',
+ 'total_playtime_100_at_400_h','daily_score','bestDay','last30','noRoundsYet','enter_a_map_name','mapsN','noMapsYet','noMapMatch','map_2','time',
+ 'hide','details','last_seen','time_played','filterWith','match_history','noMatchesYet','noMatchMatch','server_and_map','played','kdPair','kdr',
+ 'length','withN','load_more_matches','lastTracked','service_record','in_service_since','playtime','playtimeDay','longest_session','rounds_played',
+ 'last_online','last_server','coop_missions','community_maps','noRoundsShortFull','player_banner','bannerHint','copy_bbcode','copy_link',
+ 'america_s_army_2_8_5','players_2','ranks','clans','search_player','searchClan','country','all_countries','all_maps','all_time','30_days','7_days',
+ 'trackingN','trackingNone','pageInfo','player','clanCol','members','avg_honor','rank_2','honorFrom','noClansMatch','noClansYet',
+ 'no_players_match_these_filters','noTrackerYet','previous','next','show_me','killsKd','noClanYet','roleDev','role_owner','role_head_admin',
+ 'role_game_admin','role_moderator','role_chat_mod','role_player'];
+
+const SVG='http://www.w3.org/2000/svg';
+const svgEl=(html,cls,label)=>{const s=document.createElementNS(SVG,'svg');s.setAttribute('viewBox','0 0 24 24');if(cls)s.setAttribute('class',cls);
+ if(label){s.setAttribute('role','img');s.setAttribute('aria-label',label);}else s.setAttribute('aria-hidden','true');s.innerHTML=html;return s;};
+const ICONS={share:'<path fill="currentColor" d="M18 16.1c-.8 0-1.5.3-2 .8l-7.1-4.2c.1-.2.1-.5.1-.7s0-.5-.1-.7L16 7.2c.5.5 1.2.8 2 .8 1.7 0 3-1.3 3-3s-1.3-3-3-3-3 1.3-3 3c0 .2 0 .5.1.7L8 9.8C7.5 9.3 6.8 9 6 9c-1.7 0-3 1.3-3 3s1.3 3 3 3c.8 0 1.5-.3 2-.8l7.1 4.2c-.1.2-.1.4-.1.6 0 1.6 1.3 2.9 2.9 2.9s2.9-1.3 2.9-2.9-1.2-2.9-2.8-2.9z"/>',
+ edit:'<path fill="currentColor" d="M3 17.25V21h3.75L17.8 9.94l-3.75-3.75L3 17.25zm17.7-10.2a1 1 0 0 0 0-1.42l-2.33-2.33a1 1 0 0 0-1.42 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/>',
+ friend:'<path fill="currentColor" d="M15 12c2.2 0 4-1.8 4-4s-1.8-4-4-4-4 1.8-4 4 1.8 4 4 4zm-9-2V7H4v3H1v2h3v3h2v-3h3v-2H6zm9 4c-2.7 0-8 1.3-8 4v2h16v-2c0-2.7-5.3-4-8-4z"/>',
+ flag:'<path fill="currentColor" d="M14.4 6 14 4H5v17h2v-7h5.6l.4 2h7V6z"/>',
+ chat:'<path fill="currentColor" d="M20 2H4a2 2 0 0 0-2 2v18l4-4h14a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2z"/>',
+ shield:'<path fill="currentColor" d="M12 1 3 5v6c0 5.6 3.8 10.7 9 12 5.2-1.3 9-6.4 9-12V5l-9-4z"/>'};
+// Trophy for places 1-3 (gold, silver, bronze): cup with handles, star on the bowl, stepped base.
+const CUP={1:['#ffe08a','#d9a441','#8a5a12'],2:['#f2f4f7','#aeb6bf','#5d656e'],3:['#f3c49a','#c58a5a','#6e4321']};
+let cupN=0;
+export function trophy(pos,size=22,label=''){const [hi,mid,lo]=CUP[pos]||CUP[3];const id='tkc'+(++cupN);
+ const s=svgEl(`<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${hi}"/><stop offset=".55" stop-color="${mid}"/><stop offset="1" stop-color="${lo}"/></linearGradient></defs>`+
+  `<path fill="url(#${id})" d="M6 2.5h12v1.6h3.1v2.3c0 2.9-2.1 5.1-4.9 5.5A6.3 6.3 0 0 1 13 15.1v2.3h2.8c.9 0 1.6.7 1.6 1.6v1.2H6.6V19c0-.9.7-1.6 1.6-1.6H11v-2.3a6.3 6.3 0 0 1-3.2-3.2C5 11.5 2.9 9.3 2.9 6.4V4.1H6zm-1.4 3.3v.6c0 1.7 1.1 3.1 2.6 3.6A9 9 0 0 1 6 5.8zm14.8 0H18a9 9 0 0 1-1.2 4.2c1.5-.5 2.6-1.9 2.6-3.6z"/>`+
+  `<path fill="${lo}" opacity=".55" d="m12 5.3 1.1 2.2 2.4.3-1.8 1.7.5 2.4-2.2-1.2-2.2 1.2.5-2.4-1.8-1.7 2.4-.3z"/>`,'trophy t'+pos,label);
+ s.setAttribute('width',size);s.setAttribute('height',size);return s;}
+
+export function createTrackerUI(ctx){
+ const {t,el,nf,api}=ctx;const lang=()=>ctx.lang();const me=()=>ctx.me?.()||null;
+ const i18nEl=(tag,cls,key)=>{const e=el(tag,cls,t(key));e.dataset.i18n=key;return e;};
+ const fmtN=v=>v==null?'-':nf(v);
+ const fmtKD=v=>v==null?'-':nf(v,2);
+ // K/D ("frag rate") is what players play for: a coloured chip, red below 1, orange to 1.69, light green to 1.99, green from 2.
+ const kdTier=v=>v==null?'kd-none':v<1?'kd-low':v<1.7?'kd-mid':v<2?'kd-good':'kd-top';
+ const kdEl=(v,extra='')=>el('span','kd-chip '+kdTier(v)+(extra?' '+extra:''),fmtKD(v));
+ const hm=(sec,sep='h ')=>{const m=Math.round((sec||0)/60);return Math.floor(m/60)+sep+String(m%60).padStart(2,'0')+'m';};
+ const loc=()=>lang()==='pl'?'pl-PL':'en-US';
+ const dateStr=ts=>ts?new Date(ts*1000).toLocaleDateString(loc(),{day:'numeric',month:'short',year:'numeric'}):'-';
+ const dateTime=ts=>ts?new Date(ts*1000).toLocaleString(loc(),{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}):'-';
+ const playerLink=(name,cls='plink')=>{const a=el('a',cls,name);a.href=ctx.hrefPlayer(name);return a;};
+ const clanLink=(tag,text)=>{const a=el('a','plink',text);a.href=ctx.hrefClan(tag);return a;};
+ const insignia=(r,size=24)=>{const i=el('img','insignia');i.src=ctx.asset('ranks/'+(r?.icon||'recruit')+'.svg');i.alt=r?.name||'';i.title=r?.name||'';i.width=i.height=size;return i;};
+ const meterEl=(p,color)=>{const m=el('span','meter');const b=el('span');b.style.width=Math.max(0,Math.min(100,p||0))+'%';if(color)b.style.background=color;m.appendChild(b);return m;};
+ const emptyEl=key=>el('p','empty-state',t(key));
+ const panel=(cls,title,...kids)=>{const s=el('section','panel '+(cls||''));if(title){const h=el('div','panel-head');h.appendChild(typeof title==='string'?el('h2','',title):title);s.appendChild(h);}s.append(...kids);return s;};
+ const btnEl=(cls,key,onclick)=>{const b=i18nEl('button','btn '+cls,key);b.type='button';if(onclick)b.onclick=onclick;return b;};
+ const iconBtn=(cls,icon,label,fn)=>{const b=el('button','btn icon-btn '+cls);b.type='button';b.append(svgEl(ICONS[icon]),el('span','',label));b.setAttribute('aria-label',label);b.onclick=fn;return b;};
+ async function copyText(btn,text){try{await navigator.clipboard.writeText(text);btn.textContent=t('copied');}catch{btn.textContent=t('copyFailed');}const k=btn.dataset.i18n;setTimeout(()=>{btn.textContent=t(k);},2000);}
+ // Country: always the real flag (ISO code; "uk" is the United Kingdom flag "gb").
+ const code=c=>{const x=String(c||'').trim().toLowerCase();return x==='uk'?'gb':/^[a-z]{2}$/.test(x)?x:'';};
+ const flag=(c,withTitle=true)=>{const k=code(c);if(!k)return null;const i=ctx.flagImg(k,withTitle?ctx.countryName(k):'');if(withTitle)i.title=ctx.countryName(k);return i;};
+ // Honor in a rounded badge (size s = rows, m = podium and banner, l = jacket).
+ const honorBadge=(level,size='s')=>{const b=el('span','honor-badge hb-'+size+' mono',String(level??'-'));b.title=t('honorN',{n:level??'-'});return b;};
+ // Places 1-3: a trophy (gold, silver, bronze); then the number.
+ const posEl=pos=>{const s=el('span','mono pos'+(pos<=3?' top p'+pos:''));if(pos<=3){s.appendChild(trophy(pos,22,'#'+pos));s.title='#'+pos;}else s.textContent=String(pos);return s;};
+ const roleBadge=(b,cls='')=>{if(ctx.roleBadge)return ctx.roleBadge(b,cls);if(!b||!b.tag)return null;const k=b.dev?'dev':b.role==='owner'?'owner':/admin/.test(b.role)?'admin':'mod';
+  const s=el('span','role-badge '+k+(cls?' '+cls:''),b.tag);s.title=t(b.dev?'roleDev':'role_'+b.role);return s;};
+ // Clan line in the jacket: the clan, or the "No clans yet" placeholder (ctx.jacketMeta replaces it with the clan block).
+ const clanLine=p=>{if(p.clan)return clanLink(p.clan.tag,'['+p.clan.tag+'] '+p.clan.name);return el('span','no-clan',t('noClanYet'));};
+
+ // Player profile: personnel jacket
+ let jacketReq=0;
+ async function renderJacket(box,name){const req=++jacketReq;
+  let p;try{p=await api('stats/player/'+encodeURIComponent(name));}catch(err){if(req!==jacketReq)return;box.replaceChildren(i18nEl('p','eyebrow','tracker'),panel('','',emptyEl(err.status===404?'noSuchPlayer':'statsUnavailable')));return;}
+  if(req!==jacketReq)return;const s=p.stats,u=me(),own=!!u&&u.username===p.name;
+  // Header: avatar with an online dot; name, staff badge, earlier names behind a small arrow; one line with rank,
+  // country, clan and status; icon buttons. Honor box: honor badge, one bar, what is left to the next level.
+  const av=el('span','avatar s128');ctx.paintAvatar(av,{username:p.name,avatar:p.avatar});
+  const avWrap=el('div','jacket-av');avWrap.append(av,el('span','status-dot '+(p.online?'on':'off')));avWrap.title=p.online?t('online'):t('offline');
+  const nameRow=el('div','name-row');nameRow.appendChild(el('h1','jacket-name'+(p.badge&&(p.badge.dev||p.badge.role==='owner')?' staff-red':''),p.name));{const rb=roleBadge(p.badge,'big');if(rb)nameRow.appendChild(rb);}
+  const earlier=(p.nameHistory||[]).filter(h=>!h.current);
+  if(earlier.length){const hw=el('div','hist-wrap'),hb2=el('button','hist-arrow');hb2.type='button';hb2.title=t('player_name_history');hb2.setAttribute('aria-expanded','false');hb2.textContent='▾';
+   const pop=el('div','hist-pop glass hidden');pop.appendChild(i18nEl('span','label','player_name_history'));
+   for(const h of earlier){const it=el('div','hist-item');it.append(el('span','hn',h.name),el('span','hd',dateStr(h.from)+' – '+(h.to?dateStr(h.to):t('today'))));pop.appendChild(it);}
+   hb2.onclick=()=>{const hidden=pop.classList.toggle('hidden');hb2.setAttribute('aria-expanded',String(!hidden));hb2.classList.toggle('open',!hidden);};hw.append(hb2,pop);nameRow.appendChild(hw);}
+  const meta=el('div','jacket-meta');const rk=el('span','rank-chip');rk.append(insignia(s.rank,22),el('span','',s.rank.name));meta.appendChild(rk);
+  {const f=flag(p.country,false);if(f){const c=el('span','with-flag');c.append(f,ctx.countryName(code(p.country)));meta.appendChild(c);}}
+  if(ctx.jacketMeta)ctx.jacketMeta(p,own,meta);else meta.appendChild(clanLine(p));
+  meta.appendChild(el('span',p.online?'status-on':'status-off',p.inGame?t('onlineInGameC'):p.online?t('online'):t('offline')));
+  const acts=el('div','jacket-actions');
+  ctx.jacketActions?.(p,acts,{iconBtn,btnEl,own});
+  const share=iconBtn('btn-outline icon-only','share',t('share_profile'),()=>copyText(share.lastChild,ctx.shareUrl(p.name)));share.title=t('share_profile');share.lastChild.dataset.i18n='share_profile';acts.appendChild(share);
+  const who=el('div','jacket-who');who.append(nameRow,meta,acts);
+  const left=el('div','jacket-id');left.append(avWrap,who);
+  // Honor box: the level in a badge, one bar, what is left (or Max honor); global/country position in the corner.
+  const hb=el('div','honor-box'),hh=el('div','between');
+  const posTxt=el('span','label hb-pos');
+  if(p.positions){if(p.positions.global<=3)posTxt.appendChild(trophy(p.positions.global,18));posTxt.append('#'+nf(p.positions.global));
+   if(p.positions.country&&code(p.country)){posTxt.append(' · ');const f=flag(p.country);if(f)posTxt.appendChild(f);posTxt.append('#'+nf(p.positions.country));}}
+  else posTxt.textContent=t('notRankedYet');
+  hh.append(i18nEl('span','label','honor'),posTxt);
+  const hl=el('div','honor-line');const nb=el('div','honor-bar');nb.append(meterEl(s.honor.percent,'var(--aac-honor)'),el('span','hint',s.honor.need?t('honorToNext',{p:Math.floor(s.honor.percent),n:nf(s.honor.toGo),h:s.honor.level+1}):t('maxHonor')));
+  hl.append(honorBadge(s.honor.level,'l'),nb);hb.append(hh,hl);
+  const head=el('section','panel jacket-head');head.append(left,hb);
+  // Headline stats
+  const tile=(label,val,cls,sub)=>{const x=el('div','stat-tile');x.append(i18nEl('span','label',label),el('span','big mono '+cls,val),el('span','hint',sub));return x;};
+  const per=v=>v==null?(p.tracked?t('underHour'):t('noRoundsShort')):t('perHour',{n:nf(v)});
+  const tiles=el('div','stat-tiles');tiles.append(tile('kills',fmtN(s.kills),'k',per(s.killsPerHour)),tile('deaths',fmtN(s.deaths),'d',per(s.deathsPerHour)),
+   tile('kdLabel',p.tracked?fmtKD(s.kd):'-',p.tracked?'kdv '+kdTier(s.kd):'',p.tracked?t('roundsN',{n:nf(s.rounds)}):t('noRoundsShort')),tile('score',fmtN(s.score),'sc',per(s.scorePerHour)));
+  // Indicators
+  const ind=el('div','ind-tiles');
+  for(const [k,label,hint,color] of [['activity','activity','hours_played_in_the_last_30_days_100_at_30_h','var(--aac-activity)'],['popularity','popularity','popularityHint','var(--aac-popularity)'],['experience','experience','total_playtime_100_at_400_h','var(--aac-experience)']]){
+   const x=el('div','ind-tile'),ic=el('span','ind-icon'),img=el('img');img.src=ctx.asset('icons/'+k+'.svg');img.alt='';ic.appendChild(img);
+   const body=el('div','ind-body'),top=el('div','between');top.append(i18nEl('span','ind-name',label),el('span','mono ind-pct',nf(s.indicators[k],0)+'%'));top.lastChild.style.color=color;
+   body.append(top,meterEl(s.indicators[k],color),i18nEl('span','hint',hint));x.append(ic,body);ind.appendChild(x);}
+  // Daily score
+  const daily=el('div','daily');const best=Math.max(...p.daily.map(d=>d.score));
+  if(best>0){const bars=el('div','bars');for(const d of p.daily){const b=el('span','bar');b.style.height=Math.max(2,Math.round(100*d.score/best))+'%';b.title=d.day+': '+nf(d.score);bars.appendChild(b);}
+   const axis=el('div','axis');axis.append(el('span','',p.daily[0].day.slice(5)),el('span','',p.daily[15].day.slice(5)),el('span','',p.daily[29].day.slice(5)));daily.append(bars,axis);}
+  else daily.appendChild(emptyEl('noRoundsYet'));
+  const dHead=el('div','panel-head');dHead.append(i18nEl('h2','','daily_score'),el('span','hint',best>0?t('bestDay',{n:nf(best)}):t('last30')));
+  const dailyPanel=el('section','panel');dailyPanel.append(dHead,daily);
+  // Maps (Battletracker style: numbers plus activity (red), popularity (green) and experience (blue) bars)
+  const mapsPanel=el('section','panel'),mHead=el('div','panel-head'),mSearch=el('input','input input-s');mSearch.type='search';mSearch.placeholder=t('enter_a_map_name');mSearch.setAttribute('aria-label',mSearch.placeholder);
+  mHead.append(el('h2','',t('mapsN',{n:p.maps.length})),mSearch);const mList=el('div','maps-list');mapsPanel.append(mHead,mList);let openMap=null;
+  const drawMaps=()=>{const q=mSearch.value.trim().toLowerCase();const list=p.maps.filter(m=>!q||m.map.toLowerCase().includes(q));
+   if(!p.maps.length)return mList.replaceChildren(emptyEl('noMapsYet'));if(!list.length)return mList.replaceChildren(emptyEl('noMapMatch'));
+   const head=el('div','mrow mrow-head');head.append(i18nEl('span','label','map_2'),el('span'),i18nEl('span','label r','score'),i18nEl('span','label r','kills'),i18nEl('span','label r','deaths'),i18nEl('span','label r','kdLabel'),i18nEl('span','label','activity'),i18nEl('span','label','popularity'),i18nEl('span','label','experience'),i18nEl('span','label r','time'),el('span'));
+   mList.replaceChildren(head,...list.map(m=>{const wrap=el('div','map-item'+(openMap===m.map?' open':''));const row=el('div','mrow');
+    const det=btnEl('btn-link',openMap===m.map?'hide':'details',()=>{openMap=openMap===m.map?null:m.map;drawMaps();});
+    const bar=(k,cls)=>{const b=el('span','mbar '+cls);b.title=t(k)+': '+Math.round(m.indicators?.[k]||0)+'%';const f=el('i');f.style.width=(m.indicators?.[k]||0)+'%';b.appendChild(f);return b;};
+    row.append(ctx.mapThumbEl(m.map),el('span','mname',m.map),el('span','mono r sc',fmtN(m.score)),el('span','mono r k',fmtN(m.kills)),el('span','mono r d',m.deaths==null?'-':fmtN(m.deaths)),kdEl(m.kd,'r'),
+     bar('activity','act'),bar('popularity','pop'),bar('experience','exp'),el('span','mono r',hm(m.seconds)),det);wrap.appendChild(row);
+    if(openMap===m.map){const g=el('div','map-detail');const cell=(l,v,c)=>{const x=el('div','cell');x.append(i18nEl('span','label',l),el('span','mono '+(c||''),v));return x;};
+     const last=el('div','cell');last.append(i18nEl('span','label','last_seen'),el('span','v',m.lastServer||'-'),el('span','hint',dateTime(m.lastAt)));
+     g.append(cell('kills',fmtN(m.kills),'k'),cell('deaths',m.deaths==null?'-':fmtN(m.deaths),'d'),cell('kdLabel',fmtKD(m.kd),'kdv '+kdTier(m.kd)),cell('time_played',hm(m.seconds)),cell('score',fmtN(m.score),'sc'),last);
+     const bars=el('div','map-ind');for(const [k,c] of [['activity','var(--aac-activity)'],['popularity','var(--aac-popularity)'],['experience','var(--aac-experience)']]){const x=el('div');x.append(i18nEl('span','label',k),meterEl(m.indicators[k],c));bars.appendChild(x);}
+     wrap.append(g,bars);}
+    return wrap;}));};
+  mSearch.oninput=drawMaps;drawMaps();
+  // Match history
+  const mhPanel=el('section','panel'),mhHead=el('div','panel-head'),mhFilter=el('input','input input-s');mhFilter.type='search';mhFilter.placeholder=t('filterWith');mhFilter.setAttribute('aria-label',mhFilter.placeholder);
+  mhHead.append(i18nEl('h2','','match_history'),mhFilter);const mhList=el('div','match-list'),mhFoot=el('div','panel-foot');mhPanel.append(mhHead,mhList,mhFoot);let shown=10;
+  const drawMatches=()=>{const q=mhFilter.value.trim().toLowerCase();const list=p.matches.filter(m=>!q||(m.with||[]).some(n=>n.toLowerCase().includes(q)));
+   if(!p.matches.length)mhList.replaceChildren(emptyEl('noMatchesYet'));else if(!list.length)mhList.replaceChildren(emptyEl('noMatchMatch'));
+   else{const head=el('div','hrow hrow-head');for(const [k,c] of [['server_and_map',''],['played',''],['score','r'],['kdPair','r'],['kdr','r'],['length','r']])head.appendChild(i18nEl('span','label '+c,k));head.prepend(el('span'));
+    mhList.replaceChildren(head,...list.slice(0,shown).map(m=>{const r=el('div','hrow'),w=el('div','who');w.append(el('span','sm',m.server+' · '+m.map),el('span','hint',(m.with||[]).length?t('withN',{n:m.with.join(', ')}):''));
+     r.append(ctx.mapThumbEl(m.map),w,el('span','hint',dateTime(m.at)),el('span','mono r sc',fmtN(m.score)),el('span','mono r',m.kills+' / '+m.deaths),kdEl(m.deaths?m.kills/m.deaths:m.kills,'r'),el('span','mono r',hm(m.seconds)));return r;}));}
+   mhFoot.replaceChildren();if(list.length>shown){mhFoot.appendChild(btnEl('btn-outline','load_more_matches',()=>{shown+=10;drawMatches();}));}
+   const lt=el('span','hint');lt.textContent=p.lastTracked?t('lastTracked',{s:p.lastTracked.server+' · '+p.lastTracked.map,d:dateTime(p.lastTracked.at)}):'';mhFoot.appendChild(lt);};
+  mhFilter.oninput=()=>{shown=10;drawMatches();};drawMatches();
+  // Side column
+  const kv=rows=>{const box=el('div','kv');for(const [k,v,link] of rows){const r=el('div','kv-row');r.appendChild(i18nEl('span','k',k));const val=el('span','v');if(link)val.appendChild(link);else val.textContent=v;r.appendChild(val);box.appendChild(r);}return box;};
+  const days=Math.max(1,(Date.now()/1000-p.created)/86400);
+  const service=panel('',i18nEl('h2','','service_record'),kv([['in_service_since',dateStr(p.created)],['playtime',p.tracked?t('playtimeDay',{h:nf(Math.round(s.hours)),d:nf(s.hours/days,2)}):'0 h'],
+   ['longest_session',p.longestSession?hm(p.longestSession,':').replace('m',''):'-'],['rounds_played',nf(s.rounds)],['last_online',p.online?t('online'):p.lastSeen?dateTime(p.lastSeen):'-'],['last_server',p.lastTracked?.server||'-']]));
+  const side=el('aside','jacket-side');side.appendChild(service);
+  ctx.sidePanels?.(p,side,{panel,emptyEl,i18nEl,own});
+  for(const [key,data] of [['coop_missions',p.coop],['community_maps',p.community]])side.appendChild(panel('',i18nEl('h2','',key),data?kv([['playtime',hm(data.hours*3600)],['kills',nf(data.kills)],['deaths',nf(data.deaths)],['kdLabel',fmtKD(data.kd)],['score',nf(data.score)]]):emptyEl('noRoundsShortFull')));
+  const url=ctx.shareUrl(p.name);
+  const banner=el('div','banner');const bi=el('div','bi');bi.append(insignia(s.rank,28));const bt=el('div','bt');bt.append(el('span','bn',p.name),el('span','bs',s.rank.name+' · '+t('honorN',{n:s.honor.level})));
+  const bk=el('div','bk mono');bk.append(el('span','',p.tracked?'K/D '+fmtKD(s.kd):''),el('span','',nf(Math.round(s.hours))+' h'+(p.positions?' · #'+p.positions.global:'')));banner.append(bi,bt,bk);
+  const bbBtn=btnEl('btn-outline btn-xs','copy_bbcode',()=>copyText(bbBtn,'[url='+url+']'+p.name+' · '+s.rank.name+' · '+t('honorN',{n:s.honor.level})+'[/url]'));
+  const lnBtn=btnEl('btn-outline btn-xs','copy_link',()=>copyText(lnBtn,url));const bRow=el('div','btn-line');bRow.append(bbBtn,lnBtn);
+  side.appendChild(panel('',i18nEl('h2','','player_banner'),banner,i18nEl('p','hint','bannerHint'),bRow));
+  // The map table gets the full width; match history stays next to the side panels.
+  const main=el('div','jacket-main');main.append(dailyPanel,mhPanel);const cols=el('div','jacket-cols');cols.append(main,side);mapsPanel.classList.add('maps-wide');
+  box.replaceChildren(i18nEl('p','eyebrow','personnelJacket'),head,tiles,ind,cols,mapsPanel);}
+
+ // Tracker: Players / Ranks / Clans
+ const rk={tab:'players',period:'all',country:'',map:'',q:'',page:1,sort:null};let rkReq=0,rkData=null,rkBox=null;const $=s=>rkBox.querySelector(s),$$=s=>[...rkBox.querySelectorAll(s)];
+ function renderTracker(box){rkBox=box;
+  if(!box.dataset.built){box.dataset.built='1';
+   const head=el('div','rank-head'),title=el('div');const lead=el('p','lead-s tk-lead');title.append(i18nEl('p','eyebrow','america_s_army_2_8_5'),i18nEl('h1','page-title','tracker'),lead);
+   const tabs=el('div','seg seg-lg tk-tabs');tabs.setAttribute('role','tablist');for(const [k,l] of [['players','players_2'],['ranks','ranks'],['clans','clans']]){const b=i18nEl('button','btn',l);b.type='button';b.dataset.tab=k;b.setAttribute('role','tab');b.onclick=()=>{rk.tab=k;rk.page=1;rk.sort=null;loadTracker();};tabs.appendChild(b);}
+   head.append(title,tabs);const podium=el('div','podium tk-podium');
+   const pan=el('section','panel rank-panel'),f=el('div','filters');
+   const q=el('input','input tk-search');q.type='search';q.dataset.i18nPlaceholder='search_player';q.placeholder=t('search_player');let tm=0;q.oninput=()=>{clearTimeout(tm);tm=setTimeout(()=>{rk.q=q.value.trim();rk.page=1;loadTracker();},250);};
+   const c=el('select','input tk-country');c.setAttribute('aria-label',t('country'));c.onchange=()=>{rk.country=c.value;rk.page=1;loadTracker();};
+   const m=el('select','input tk-map');m.setAttribute('aria-label',t('map_2'));m.onchange=()=>{rk.map=m.value;rk.page=1;loadTracker();};
+   const per=el('div','seg tk-period');for(const [k,l] of [['all','all_time'],['30d','30_days'],['7d','7_days']]){const b=i18nEl('button','btn',l);b.type='button';b.dataset.v=k;b.onclick=()=>{rk.period=k;rk.page=1;loadTracker();};per.appendChild(b);}
+   const info=el('span','hint rk-info');f.append(q,c,m,per,info);
+   const table=el('div','rk-table');const foot=el('div','rk-foot');pan.append(f,table,foot);box.append(head,podium,pan);}
+  return loadTracker();}
+ async function loadTracker(){const req=++rkReq;const qs=new URLSearchParams({tab:rk.tab,period:rk.period,country:rk.country,map:rk.map,q:rk.q,page:rk.page});
+  let d;try{d=await api('stats/tracker?'+qs);}catch{d=null;}if(req!==rkReq)return;rkData=d;drawTracker();}
+ function drawTracker(){const d=rkData;if(!rkBox)return;
+  $$('.tk-tabs [data-tab]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===rk.tab)));$$('.tk-period [data-v]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===rk.period)));
+  $('.tk-lead').textContent=d?(d.totals.players?t('trackingN',{p:nf(d.totals.players),k:nf(d.totals.kills)}):t('trackingNone')):t('statsUnavailable');
+  const cSel=$('.tk-country');if(!cSel.options.length){ctx.fillCountries(cSel,rk.country);if(cSel.options[0])cSel.options[0].textContent=t('all_countries');}
+  const mSel=$('.tk-map');mSel.replaceChildren(Object.assign(el('option','',t('all_maps')),{value:''}),...(d?.maps||[]).map(x=>Object.assign(el('option','',x),{value:x})));mSel.value=rk.map;
+  const players=rk.tab==='players';$('.tk-search').placeholder=t(rk.tab==='clans'?'searchClan':'search_player');
+  for(const s of ['.tk-search','.tk-country','.tk-map','.tk-period'])$(s).classList.toggle('hidden',rk.tab==='ranks');
+  $('.rk-info').textContent=players&&d?t('pageInfo',{p:d.page,n:d.pages,k:d.perPage}):'';
+  const table=$('.rk-table'),foot=$('.rk-foot'),pod=$('.tk-podium');foot.replaceChildren();pod.replaceChildren();
+  if(!d)return table.replaceChildren(emptyEl('statsUnavailable'));
+  const cols=rk.tab==='players'?[['#','pos',''],['player','name',''],['honor','honor','c h'],['kills','kills','r k'],['deaths','deaths','r d'],['kdLabel','kd','r'],['score','score','r sc'],['time_played','seconds','r']]
+   :rk.tab==='clans'?[['#','position',''],['clanCol','tag',''],['members','members','r'],['avg_honor','avgHonor','c h'],['kills','kills','r k'],['deaths','deaths','r d'],['kdLabel','kd','r'],['score','score','r sc'],['time','seconds','r']]
+   :[['rank_2','score',''],['','name',''],['honorFrom','score','c h'],['players_2','players','r'],['activity','a','r'],['popularity','p','r'],['experience','e','r']];
+  let rows=[...d.rows];if(rk.sort&&rk.tab!=='ranks'){const [k,dir]=rk.sort;rows.sort((a,b)=>((a[k]>b[k])-(a[k]<b[k]))*dir);}
+  const head=el('div','rk-row rk-'+rk.tab+' rk-hd');for(const [l,k,c] of cols){const b=el('button','label '+c.split(' ')[0],l==='#'?'#':l?t(l):'');b.type='button';
+   if(rk.tab!=='ranks'&&k!=='name'){b.onclick=()=>{rk.sort=[k==='pos'?'position':k,rk.sort?.[0]===k&&rk.sort[1]===-1?1:-1];drawTracker();};}else b.disabled=true;head.appendChild(b);}
+  if(!rows.length){table.replaceChildren(head,emptyEl(rk.tab==='clans'?(d.totals.players?'noClansMatch':'noClansYet'):(d.totals.players?'no_players_match_these_filters':'noTrackerYet')));}
+  else table.replaceChildren(head,...rows.map(r=>{const row=el('div','rk-row rk-'+rk.tab);
+   if(rk.tab==='players'){const n=el('span','pl');const f=flag(r.country);if(f)n.appendChild(f);n.append(insignia(r.rank,22),playerLink(r.name));if(me()?.username===r.name)row.classList.add('me');if(r.position<=3)row.classList.add('top'+r.position);
+    const hc=el('span','c');hc.appendChild(honorBadge(r.honor));
+    row.append(posEl(r.position),n,hc,el('span','mono r k',nf(r.kills)),el('span','mono r d',nf(r.deaths)),kdEl(r.kd,'r'),el('span','mono r sc',nf(r.score)),el('span','mono r',hm(r.seconds,'h')));}
+   else if(rk.tab==='clans'){const n=el('span','pl');const f=flag(r.country);if(f)n.appendChild(f);n.appendChild(clanLink(r.tag,'['+r.tag+'] '+r.name));
+    const hc=el('span','c');hc.appendChild(honorBadge(r.avgHonor));
+    row.append(posEl(r.position),n,el('span','mono r',String(r.members)),hc,el('span','mono r k',nf(r.kills)),el('span','mono r d',nf(r.deaths)),kdEl(r.kd,'r'),el('span','mono r sc',nf(r.score)),el('span','mono r',nf(Math.round((r.seconds||0)/3600))+' h'));}
+   else{const ind=k=>{const w=el('span','r ind');if(r.indicators[k]==null)w.textContent='-';else w.appendChild(meterEl(r.indicators[k],'var(--aac-'+k+')'));return w;};
+    const hc=el('span','c');hc.appendChild(honorBadge(String(r.score)+(r.score===110?'':'+')));
+    row.append(insignia(r,28),el('span','pl',r.name+' · '+r.abbr),hc,el('span','mono r',nf(r.players)),ind('activity'),ind('popularity'),ind('experience'));}
+   return row;}));
+  // Podium: top 3 of the players list, each with its trophy
+  if(players&&rk.page===1&&!rk.q&&d.rows.length)for(const r of d.rows.slice(0,3)){const c=el('div','pod pod'+r.position);const w=el('div','pw');const nm=el('div','pn');const f=flag(r.country);if(f)nm.appendChild(f);nm.appendChild(playerLink(r.name));
+   const sub=el('span','pod-sub');sub.append(insignia(r.rank,20),el('span','hint',r.rank.name),honorBadge(r.honor,'m'));
+   w.append(nm,sub,el('span','mono',t('killsKd',{k:nf(r.kills),d:fmtKD(r.kd)})));const cup=el('span','pod-cup');cup.appendChild(trophy(r.position,56,'#'+r.position));
+   c.append(cup,insignia(r.rank,36),w);pod.appendChild(c);}
+  // Pager and Show me
+  if(players&&d.pages>1){const pg=el('div','pager');const add=(label,page,cur)=>{const b=el('button','btn btn-page'+(cur?' cur':''),label);b.type='button';b.disabled=page<1||page>d.pages;b.onclick=()=>{rk.page=page;loadTracker();};pg.appendChild(b);};
+   add(t('previous'),d.page-1);const pages=[...new Set([1,d.page-1,d.page,d.page+1,d.pages])].filter(x=>x>=1&&x<=d.pages).sort((a,b)=>a-b);let prev=0;
+   for(const x of pages){if(x-prev>1)pg.appendChild(el('span','hint','...'));add(String(x),x,x===d.page);prev=x;}add(t('next'),d.page+1);foot.appendChild(pg);}
+  if(players&&d.me){const sm=el('div','show-me');sm.append(el('span','mono pos top','#'+d.me.position),insignia(d.me.rank,24),el('span','n',d.me.name),honorBadge(d.me.honor),el('span','mono hint',t('killsKd',{k:nf(d.me.kills),d:fmtKD(d.me.kd)})));
+   if(d.me.page)sm.appendChild(btnEl('btn-link','show_me',()=>{rk.page=d.me.page;loadTracker();}));foot.appendChild(sm);}}
+
+ // setTab: open the Tracker on a tab (e.g. clans.mjs "See all clans"); the caller then shows the Tracker page.
+ const setTab=tab=>{rk.tab=tab;rk.page=1;rk.sort=null;};
+ return {renderJacket,renderTracker,setTab,redraw:()=>{if(rkData)drawTracker();},honorBadge,trophy,flag};}
