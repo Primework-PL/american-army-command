@@ -217,7 +217,7 @@ function visibleServers(){const q=sbFilter.q.trim().toLowerCase();return servers
  (!sbFilter.map||s.map===sbFilter.map)&&(!sbFilter.country||s.country===sbFilter.country)&&!(sbFilter.hideEmpty&&s.players===0)&&!(sbFilter.hideFull&&s.players>=s.maxPlayers))
  // Servers you can actually join come before the design samples (DEMO), whatever the sort column.
  .sort((a,b)=>{if(!!a.demo!==!!b.demo)return a.demo?1:-1;const m=sbSort.dir==='desc'?-1:1;if(sbSort.key==='ping')return m*((a.ping??9999)-(b.ping??9999))||(b.players-a.players);
-  return m*((a.players/a.maxPlayers)-(b.players/b.maxPlayers))||m*(a.players-b.players)||String(a.name).localeCompare(String(b.name),undefined,{numeric:true})||((a.ping??9999)-(b.ping??9999));});}
+  return m*((a.players/a.maxPlayers)-(b.players/b.maxPlayers))||m*(a.players-b.players)||((+(/#(\d+)/.exec(a.name)||[])[1]||999)-(+(/#(\d+)/.exec(b.name)||[])[1]||999))||String(a.name).localeCompare(String(b.name),undefined,{numeric:true})||((a.ping??9999)-(b.ping??9999));});}
 function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;}
 function flagImg(c,alt=''){const i=el('img','flag');i.src='launcher/assets/flags/'+c+'.svg';i.alt=alt;return i;}
 // Map picture for any map name (our servers, AATracker history): exact name first, then known aliases and variants

@@ -176,7 +176,7 @@ class Handler(SimpleHTTPRequestHandler):
     live=[{'id':'srv:'+x['address'],'name':x['name'] or 'AAC Server','map':map_title(x['map']),'mapPackage':x['map'],'gameClass':x['game'],'address':x['address'],
            'listen':False,'mode':'Standard','country':'pl','official':True,'test':False,'password':x['password'],'players':x['players'],'maxPlayers':x['maxPlayers'],
            'status':'online','publicPorts':x['public'],'playerNames':x.get('names',[])} for x in RELAY.server_list()]
-    live.sort(key=lambda s:s['name'].lower())# stable order: Official Server #1 before #2
+    live.sort(key=lambda s:(int(_re.search(r'#(\d+)',s['name']).group(1)) if _re.search(r'#(\d+)',s['name']) else 999,s['name'].lower()))# Official Server #1 before #2
     return self._json(200,{'servers':live+ACCOUNTS.servers(),'online':ACCOUNTS.online()})
    if method=='POST' and path=='/api/tracker':
     key=self.headers.get('X-Tracker-Key','')
