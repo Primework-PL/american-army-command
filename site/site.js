@@ -57,7 +57,7 @@
     showLang(lang);renderRanks();renderLive();
   }
 
-  const onScroll = () => document.body.classList.toggle('scrolled', scrollY > 40);addEventListener('scroll', onScroll, { passive: true });onScroll();
+  const onScroll = () => { document.body.classList.toggle('scrolled', scrollY > 40); document.documentElement.style.setProperty('--sc', Math.min(1, scrollY / 140).toFixed(3)); };addEventListener('scroll', onScroll, { passive: true });onScroll();
   const strip = document.getElementById('mapStrip');
   for (const b of document.querySelectorAll('[data-scroll]')) b.addEventListener('click', () => strip.scrollBy({ left: Number(b.dataset.scroll) * strip.clientWidth * 0.8, behavior: 'smooth' }));
   const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }, { rootMargin: '0px 0px -8% 0px' }) : null;

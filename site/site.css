@@ -38,7 +38,7 @@ body.scrolled .photo{filter:brightness(.55) saturate(.9);transition:filter .4s}
 /* Top bar: fixed like the launcher, aligned to the website column */
 .topbar{position:fixed;top:0;left:0;right:0;z-index:30;transition:background .25s,box-shadow .25s}
 .topbar-in{display:flex;align-items:center;justify-content:space-between;gap:20px;padding-top:20px;padding-bottom:20px}
-body.scrolled .topbar{background:rgba(11,12,14,.72);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);box-shadow:0 1px 0 var(--aac-edge-glass)}
+
 body.scrolled .topbar-in{padding-top:12px;padding-bottom:12px}
 .logo img{display:block;width:auto;height:64px;object-fit:contain;transition:height .25s,opacity .25s}
 body.scrolled .logo img{height:64px}
@@ -212,3 +212,25 @@ body.scrolled .topnav .btn-top:not(.btn-donate):not(.btn-discord):hover{backgrou
 /* "Huah," in the hero: the America's Army call, in gold */
 .hero .huah{color:var(--aac-gold,#d9a441)}
 .hero-in .copy{max-width:780px}.hero-in .copy .lead{max-width:560px}
+
+/* Sticky header: progressive blur (like artlist.io): five stacked backdrop blurs, each masked a bit shorter, so the content
+   behind the bar melts from sharp to blurred towards the top, with a soft dark tint and no hard edge. --sc (0..1) follows the
+   scroll on the home page; other pages start scrolled. */
+.topbar{isolation:isolate}
+.pblur{position:absolute;left:0;right:0;top:0;height:calc(100% + 72px);z-index:-1;pointer-events:none;opacity:var(--sc,0);transition:opacity .18s linear}
+body.scrolled .pblur{opacity:var(--sc,1)}
+.pblur i{position:absolute;inset:0}
+.pblur i:nth-child(1){-webkit-backdrop-filter:blur(1px);backdrop-filter:blur(1px);-webkit-mask-image:linear-gradient(to bottom,#000 0,#000 62%,transparent 100%);mask-image:linear-gradient(to bottom,#000 0,#000 62%,transparent 100%)}
+.pblur i:nth-child(2){-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);-webkit-mask-image:linear-gradient(to bottom,#000 0,#000 52%,transparent 88%);mask-image:linear-gradient(to bottom,#000 0,#000 52%,transparent 88%)}
+.pblur i:nth-child(3){-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);-webkit-mask-image:linear-gradient(to bottom,#000 0,#000 42%,transparent 76%);mask-image:linear-gradient(to bottom,#000 0,#000 42%,transparent 76%)}
+.pblur i:nth-child(4){-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);-webkit-mask-image:linear-gradient(to bottom,#000 0,#000 32%,transparent 64%);mask-image:linear-gradient(to bottom,#000 0,#000 32%,transparent 64%)}
+.pblur i:nth-child(5){-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);-webkit-mask-image:linear-gradient(to bottom,#000 0,transparent 52%);mask-image:linear-gradient(to bottom,#000 0,transparent 52%)}
+.pblur::after{content:"";position:absolute;inset:0;background:linear-gradient(to bottom,rgba(8,9,11,.62) 0%,rgba(8,9,11,.38) 45%,rgba(8,9,11,0) 100%)}
+@media (prefers-reduced-transparency:reduce){.pblur i{display:none}.pblur::after{background:linear-gradient(to bottom,rgba(8,9,11,.92),rgba(8,9,11,.6) 60%,transparent)}}
+/* Footer brand: square emblem + word mark */
+.foot-brand{display:flex;align-items:center;gap:14px;text-decoration:none}
+.foot-emblem{width:64px;height:64px;display:block;filter:drop-shadow(0 8px 20px rgba(0,0,0,.55));transition:transform .35s cubic-bezier(.2,.8,.2,1),filter .35s}
+.foot-brand:hover .foot-emblem{transform:translateY(-2px) rotate(-4deg) scale(1.04);filter:drop-shadow(0 10px 26px rgba(217,164,65,.35))}
+.foot-word{display:flex;flex-direction:column;font:700 26px/1 var(--aac-font-display);letter-spacing:.08em;color:var(--aac-text)}
+.foot-word b{color:var(--aac-gold);font-weight:700}
+.foot-word small{margin-top:6px;font:600 11px/1 var(--aac-font-display);letter-spacing:.22em;text-transform:uppercase;color:var(--aac-muted)}
