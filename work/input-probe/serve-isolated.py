@@ -327,8 +327,7 @@ class Handler(SimpleHTTPRequestHandler):
    except AccountError:return None
   try:
    if method=='POST':
-    origin=self.headers.get('Origin');host=self.headers.get('Host','')
-    if (origin and urllib.parse.urlsplit(origin).netloc!=host) or 'application/json' not in (self.headers.get('Content-Type') or ''):return self._json(403,{'error':'Cross-site request refused'})
+    if cross_site(self.headers):return self._json(403,{'error':'Cross-site request refused'})  # host names compared, so a proxy port does not matter
     b=self._body()
     if not rest:return self._json(200,BUGS.submit(who(),b,ip))
     u=ACCOUNTS.user(t)
