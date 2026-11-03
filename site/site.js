@@ -6,7 +6,7 @@
     ['Staff Sergeant','SSG','ssg',60],['Sergeant First Class','SFC','sfc',70],['Master Sergeant','MSG','msg',80],['Sergeant Major','SGM','sgm',90],['Lieutenant','LT','1lt',100],
     ['Captain','CPT','cpt',104],['Major','MAJ','maj',107],['General','GEN','gen',110]];
   const PL = {
-    ranking:'Tracker',donate:'Wesprzyj',help:'Pomoc',signIn:'Zaloguj',heroEyebrow:"America's Army 2.8.5 w przeglądarce",heroL1:'Klasyk wraca!',heroHuah:'Huah,',heroL2:'żołnierzu!',testServer:'Serwer testowy',f2p:'Free to play',
+    ranking:'Tracker',donate:'Wesprzyj',help:'Pomoc',signIn:'Zaloguj',heroEyebrow:"America's Army 2.8.5 w przeglądarce",heroL1:'Klasyk wraca!',heroHooah:'Hooah,',heroL2:'żołnierzu!',testServer:'Serwer testowy',f2p:'Free to play',
     heroLead:"Klasyczne America's Army uruchomione w przeglądarce. Jedno konto, Twoja nazwa w grze i serwery społeczności.",playOnline:'Graj online',playersOnline:'Graczy online',
     liveServer:'Serwer na żywo',official:'Oficjalny',players:'graczy',disclaimer:"Projekt fanowski, niezwiązany z armią USA. America's Army jest znakiem towarowym armii USA.",
     tPlayers:'Graczy w rankingu',tKills:'Zabójstw w statystykach',tServers:'Serwerów online',tMaps:'Klasycznych map',
