@@ -381,7 +381,7 @@ function leaveHub(){stopChat();setHub(false);hubSection=null;hideOverlays();$('#
 // it never runs while the game downloads or runs.
 const hubFx={timer:0,kind:'',layer:null};
 function hubFxLayer(){if(hubFx.layer)return hubFx.layer;const d=document.createElement('div');d.id='hubFx';d.setAttribute('aria-hidden','true');
- d.innerHTML='<i class="hfx-veil"></i><i class="hfx-lines"></i><i class="hfx-scan"></i><i class="hfx-corner tl"></i><i class="hfx-corner tr"></i><i class="hfx-corner bl"></i><i class="hfx-corner br"></i><div class="hfx-stamp"><b data-t="AAO285">AAO285</b><span class="hfx-who"></span></div><i class="hfx-bar"></i>';
+ d.innerHTML='<i class="hfx-veil"></i><i class="hfx-lines"></i><i class="hfx-scan"></i><i class="hfx-corner tl"></i><i class="hfx-corner tr"></i><i class="hfx-corner bl"></i><i class="hfx-corner br"></i><div class="hfx-stamp"><span class="hfx-logo"><img src="launcher/assets/img/aao285-logo.png" alt=""><img class="g1" src="launcher/assets/img/aao285-logo.png" alt=""><img class="g2" src="launcher/assets/img/aao285-logo.png" alt=""></span><span class="hfx-who"></span></div><i class="hfx-bar"></i>';
  document.body.appendChild(d);return hubFx.layer=d;}
 function hubFxStop(){clearTimeout(hubFx.timer);if(hubFx.kind)document.body.classList.remove('hfx-'+hubFx.kind);hubFx.kind='';}
 function hubFxRun(kind,ms){hubFxStop();hubFxLayer();void document.body.offsetWidth;// restarts the CSS animations when the same kind runs again

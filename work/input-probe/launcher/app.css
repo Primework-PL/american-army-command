@@ -1034,3 +1034,17 @@ body.hub .btn-bug{display:none}
 .home,.download{padding:0 var(--edge) var(--edge-b)}
 @media (max-height:760px){.home{padding-bottom:28px}}
 @media (max-width:640px){.topbar .logo img{height:40px}}
+
+/* Hub intro: the AAO285 logo instead of the text stamp, with an RGB-split slice glitch */
+.hfx-stamp .hfx-logo{position:relative;display:block;width:min(640px,70vw);aspect-ratio:720/155;filter:drop-shadow(0 18px 40px rgba(0,0,0,.7))}
+.hfx-stamp .hfx-logo img{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hfx-stamp .hfx-logo .g1,.hfx-stamp .hfx-logo .g2{opacity:0;mix-blend-mode:screen}
+.hfx-stamp .hfx-logo .g1{filter:sepia(1) saturate(6) hue-rotate(160deg) brightness(1.1)}
+.hfx-stamp .hfx-logo .g2{filter:sepia(1) saturate(7) hue-rotate(-40deg) brightness(1.05)}
+body.hfx-intro .hfx-stamp .hfx-logo>img:first-child{animation:hfxLogoJit .5s steps(1) .1s both}
+body.hfx-intro .hfx-stamp .hfx-logo .g1{animation:hfxLogoG1 .5s steps(1) .1s both}
+body.hfx-intro .hfx-stamp .hfx-logo .g2{animation:hfxLogoG2 .5s steps(1) .1s both}
+@keyframes hfxLogoJit{0%{transform:translate(-6px,0);clip-path:inset(0 0 0 0)}12%{transform:translate(4px,0);clip-path:inset(18% 0 30% 0)}22%{transform:none;clip-path:inset(0 0 0 0)}34%{transform:translate(-3px,1px)}46%{transform:translate(2px,0);clip-path:inset(55% 0 8% 0)}56%,100%{transform:none;clip-path:inset(0 0 0 0)}}
+@keyframes hfxLogoG1{0%{opacity:.85;transform:translate(-10px,-2px);clip-path:inset(8% 0 62% 0)}14%{opacity:.7;transform:translate(8px,1px);clip-path:inset(40% 0 35% 0)}28%{opacity:.8;transform:translate(-5px,0);clip-path:inset(70% 0 4% 0)}42%{opacity:.55;transform:translate(4px,2px);clip-path:inset(20% 0 55% 0)}56%{opacity:.35;transform:translate(-2px,0);clip-path:inset(0 0 0 0)}70%,100%{opacity:0;transform:none}}
+@keyframes hfxLogoG2{0%{opacity:.8;transform:translate(9px,2px);clip-path:inset(52% 0 20% 0)}14%{opacity:.65;transform:translate(-7px,-1px);clip-path:inset(5% 0 70% 0)}28%{opacity:.75;transform:translate(5px,1px);clip-path:inset(30% 0 45% 0)}42%{opacity:.5;transform:translate(-4px,0);clip-path:inset(62% 0 10% 0)}56%{opacity:.3;transform:translate(2px,0);clip-path:inset(0 0 0 0)}70%,100%{opacity:0;transform:none}}
+@media (prefers-reduced-motion:reduce){body.hfx-intro .hfx-stamp .hfx-logo img{animation:none!important}}
