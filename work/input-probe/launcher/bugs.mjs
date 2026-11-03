@@ -70,19 +70,21 @@ export function initBugs(x){
   const title=el('input','input');title.name='title';title.maxLength=120;title.placeholder=t('bugFTitlePh');title.autocomplete='off';
   const desc=el('textarea','input');desc.name='description';desc.rows=3;desc.maxLength=4000;desc.placeholder=t('bugFDescPh');
   const steps=el('textarea','input');steps.name='steps';steps.rows=2;steps.maxLength=2000;steps.placeholder=t('bugFStepsPh');
-  left.append(cats,fld(t('bugFTitle'),title,'bugFTitle'),fld(t('bugFDesc'),desc,'bugFDesc'),fld(t('bugFSteps'),steps,'bugFSteps'));
+  desc.rows=6;steps.rows=3;const dWrap=fld(t('bugFDesc'),desc,'bugFDesc');dWrap.classList.add('grow');
+  left.append(fld(t('bugFTitle'),title,'bugFTitle'),dWrap,fld(t('bugFSteps'),steps,'bugFSteps'));
   // Screenshot: the game's last frame (when it runs) or an uploaded picture; diagnostics with a preview and an opt-out.
   const sh=el('div','field');sh.append(el('span','label',t('bugShot')));const box=el('div','bug-shot');box.id='bugShotBox';
   const acts=el('div','bug-shot-acts');const cap=btn('btn-outline btn-xs',t('bugShotCapture'),capture,'camera');cap.id='bugShotCap';acts.append(cap,btn('btn-outline btn-xs',t('bugShotUpload'),pickFile,'upload'));
-  sh.append(box,acts);
+  const shWrap=el('div','bug-shot-wrap');shWrap.append(box,acts);sh.append(shWrap);sh.classList.add('grow');
   const dg=el('div','field bug-diag-box');const ck=el('label','bug-check');const cb=el('input');cb.type='checkbox';cb.name='diag';cb.checked=true;ck.append(cb,el('span','',t('bugDiag')));
   const det=el('details','bug-diag-prev');det.append(el('summary','',t('bugDiagShow')));const prev=el('div','bug-diag-body');det.append(prev);
   dg.append(ck,el('p','hint',t('bugDiagHint')),det);cb.onchange=()=>det.classList.toggle('off',!cb.checked);
   right.append(sh,dg);
-  if(!signed){const em=el('input','input');em.type='email';em.name='email';em.maxLength=254;em.autocomplete='email';right.append(fld(t('bugEmail'),em,'bugEmail'),el('p','hint bug-guest',t('bugGuestNote')));}
+  let emField=null;if(!signed){const em=el('input','input');em.type='email';em.name='email';em.maxLength=254;em.autocomplete='email';em.placeholder=t('bugEmail');em.setAttribute('aria-label',t('bugEmail'));emField=el('div','bug-foot-email');emField.append(em);}
   const foot=el('div','bug-foot');const err=el('p','field-error hidden');err.id='bugError';err.setAttribute('role','alert');
-  const send=el('button','btn btn-primary',t('sendReport'));send.type='submit';foot.append(err,send);
-  const grid=el('div','bug-grid');grid.append(left,right);form.append(grid,foot);sec.append(form);
+  const send=el('button','btn btn-primary',t('sendReport'));send.type='submit';const note=el('p','hint bug-foot-note',signed?'':t('bugGuestNote'));if(emField)foot.append(emField);foot.append(err,note,send);
+  // Layout: category tiles across the whole window, then text fields | screenshot + diagnostics, then one footer bar.
+  const grid=el('div','bug-grid');grid.append(left,right);form.append(cats,grid,foot);sec.append(form);sec.classList.add('bug-window-v2');
   paintShot();show('bugReport');title.focus();
   x.diagnostics().then(d=>{diag=d;prev.replaceChildren(...diagRows(d));}).catch(()=>{diag=null;});
   form.onsubmit=async e=>{e.preventDefault();if(sending)return;err.classList.add('hidden');
