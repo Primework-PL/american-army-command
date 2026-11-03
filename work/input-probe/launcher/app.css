@@ -37,7 +37,7 @@ body.dimmed #bg::after{background:radial-gradient(ellipse 85% 78% at 56% 44%,rgb
 
 /* Top bar */
 .topbar{position:fixed;top:0;left:0;right:0;z-index:30;display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;padding:20px 40px}
-.topbar .logo img{display:block;width:auto;height:46px;object-fit:contain}
+.topbar .logo img{display:block;width:auto;height:64px;object-fit:contain}
 .topbar nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap;position:relative}
 .lang{display:flex;gap:2px;padding:4px;background:var(--aac-glass-soft);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-radius:8px}
 .lang button{height:36px;padding:0 12px;font-size:15px;font-weight:600;letter-spacing:.1em;background:transparent;color:var(--aac-muted)}
@@ -1028,7 +1028,9 @@ body.hfx-intro #hubFx,body.hfx-switch #hubFx,body.hfx-outro #hubFx{visibility:vi
 body.hub .btn-bug{display:none}
 .btn-bar-bug{gap:8px}
 
-/* AAO285 logo: big lockup in the start-page hero; the top-left logo is not repeated there */
-.home .hero-logo{display:block;width:min(560px,80vw);height:auto;margin:0 0 26px -6px;filter:drop-shadow(0 14px 34px rgba(0,0,0,.65))}
-body:not(.hub) .topbar .logo{visibility:hidden}
-@media (max-height:760px){.home .hero-logo{width:min(420px,70vw);margin-bottom:16px}}
+/* One edge inset for the full-screen start page (top bar, hero copy, side card): about 4.5% of the width, bottom about 8% of the height */
+:root{--edge:clamp(20px,4.5vw,80px);--edge-b:clamp(32px,8vh,88px)}
+.topbar{padding:22px var(--edge)}
+.home,.download{padding:0 var(--edge) var(--edge-b)}
+@media (max-height:760px){.home{padding-bottom:28px}}
+@media (max-width:640px){.topbar .logo img{height:40px}}
