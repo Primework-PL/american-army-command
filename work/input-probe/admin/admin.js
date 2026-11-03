@@ -35,6 +35,14 @@
 
   /* ---------------- API ---------------- */
   class ApiError extends Error { constructor(m, status) { super(m); this.status = status; } }
+  // 2FA may be switched off on the server (AAC_ADMIN_2FA=0): then the code field is hidden and dangerous actions ask
+  // for the password again.
+  let TWO_FACTOR = true;
+  fetch('/api/admin/auth', { credentials: 'same-origin' }).then(r => r.ok ? r.json() : null).then(d => {
+    if (!d || d.twoFactor !== false) return;
+    TWO_FACTOR = false; const f = document.getElementById('loginCodeField');
+    if (f) { f.hidden = true; const i = f.querySelector('input'); if (i) i.required = false; }
+  }).catch(() => {});
   async function api(path, body, { passive = false } = {}) {
     let url = '/api/admin/' + path;
     if (passive) url += (url.includes('?') ? '&' : '?') + 'passive=1';
@@ -66,7 +74,7 @@
   function modal({ title, body = '', fields = [], confirm = 'Confirm', danger = false, stepUp = false, cancel = 'Cancel', wide = false, onSubmit, info = false }) {
     return new Promise(resolve => {
       const host = $('#modalHost'), prevFocus = document.activeElement;
-      if (stepUp) fields = [...fields, { name: 'code', label: '2FA code', type: 'code', hint: 'This action needs a fresh 6-digit code from your authenticator app.', required: true }];
+      if (stepUp) fields = [...fields, TWO_FACTOR ? { name: 'code', label: '2FA code', type: 'code', hint: 'This action needs a fresh 6-digit code from your authenticator app.', required: true } : { name: 'code', label: 'Your admin password', type: 'password', hint: 'This action needs your admin password again.', required: true }];
       const field = f => {
         const id = 'm_' + f.name, req = f.required ? 'required' : '';
         let ctl;
@@ -97,7 +105,7 @@
       form.addEventListener('submit', async e => {
         e.preventDefault(); err.classList.add('hidden');
         const values = Object.fromEntries(new FormData(form).entries());
-        if (values.code) values.code = values.code.replace(/\s/g, '');
+        if (values.code && TWO_FACTOR) values.code = values.code.replace(/\s/g, '');
         const missing = fields.find(f => f.required && !f.hidden && !$(`[data-field="${f.name}"]`, form).hidden && !String(values[f.name] || '').trim());
         if (missing) { err.classList.remove('hidden'); $('.d', err).textContent = `${missing.label} is required.`; form.elements[missing.name]?.focus?.(); return; }
         if (!onSubmit) return close(values);
@@ -182,7 +190,7 @@
     const missing = [...f.elements].filter(x => x.required && !x.value.trim());
     if (missing.length) { missing.forEach(x => x.classList.add('error')); missing[0].focus(); return; }
     try {
-      await busy($('#loginBtn'), () => api('login', { name: f.name.value.trim(), password: f.password.value, code: f.code.value.replace(/\s/g, '') }));
+      await busy($('#loginBtn'), () => api('login', { name: f.name.value.trim(), password: f.password.value, code: TWO_FACTOR ? f.code.value.replace(/\s/g, '') : '' }));
       f.password.value = ''; f.code.value = ''; start();
     } catch (x) {
       box.className = 'alert'; $('.t', box).textContent = 'Sign-in failed'; $('#loginErrorText').textContent = x.message;

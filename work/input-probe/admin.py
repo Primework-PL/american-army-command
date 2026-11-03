@@ -35,6 +35,9 @@ def totp(secret,at=None,step=30,digits=6):
 def totp_ok(secret,code,at=None):
     code=re.sub(r'\D','',str(code or ''));at=at or time.time()
     return len(code)==6 and any(hmac.compare_digest(totp(secret,at+d*30),code) for d in (-1,0,1))
+# 2FA can be switched off for now (owner's decision 2026-11-03): AAC_ADMIN_2FA=0 -> name + password sign-in, and
+# dangerous actions ask for the password again instead of a code. Default (unset or 1) keeps 2FA on.
+TWO_FACTOR=os.environ.get('AAC_ADMIN_2FA','1')!='0'
 def hash_password(password,salt):return hashlib.pbkdf2_hmac('sha256',password.encode(),bytes.fromhex(salt),600000).hex()
 
 class AdminConsole:
@@ -69,7 +72,7 @@ class AdminConsole:
             f=[t for t in self.fails.get(key,[])+self.fails.get(ip,[]) if now-t<LOCK_SECONDS]
             if len(f)>=LOCK_FAILS:raise AdminError(429,'Too many failed attempts, try again in 15 minutes')
         a=self._admins().get(key)
-        ok=bool(a) and hmac.compare_digest(a['hash'],hash_password(str(password or ''),a['salt'])) and totp_ok(a['totp'],code,now)
+        ok=bool(a) and hmac.compare_digest(a['hash'],hash_password(str(password or ''),a['salt'])) and (not TWO_FACTOR or totp_ok(a['totp'],code,now))
         if not ok:
             with self.lock:
                 for k in (key,ip):self.fails.setdefault(k,[]).append(now)
@@ -92,6 +95,9 @@ class AdminConsole:
     def step_up(self,who,code):
         """Dangerous actions (permanent ban, role change, temporary password, account deletion) need a fresh 2FA code."""
         a=self._admins().get(who.lower())
+        if not TWO_FACTOR:
+            if not a or not hmac.compare_digest(a['hash'],hash_password(str(code or ''),a['salt'])):raise AdminError(403,'Enter your admin password to confirm this action')
+            return
         if not a or not totp_ok(a['totp'],code):raise AdminError(403,'Enter a current 2FA code to confirm this action')
     @staticmethod
     def _sid(token):return hashlib.sha256(token.encode()).hexdigest()[:12]
@@ -211,6 +217,7 @@ class AdminConsole:
         try:return self._handle(method,urllib.parse.unquote(path),query,body if isinstance(body,dict) else {},token,ip)
         except (ValueError,TypeError,OverflowError) as e:raise AdminError(400,'Bad request: '+str(e)[:120])
     def _handle(self,method,path,query,body,token,ip):
+        if method=='GET' and path=='/api/admin/auth':return 200,{'twoFactor':TWO_FACTOR},None
         if method=='POST' and path=='/api/admin/login':
             t,name=self.login(body.get('name'),body.get('password'),body.get('code'),ip);return 200,{'ok':True,'name':name},t
         who=self.session(token,touch=query.get('passive')!='1')

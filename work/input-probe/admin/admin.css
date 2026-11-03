@@ -305,3 +305,5 @@ table.t{width:100%;border-collapse:separate;border-spacing:0 4px;font-size:14px}
 /* Report evidence: copies of the reported lobby or private messages */
 .evidence{display:flex;flex-direction:column;gap:3px;margin-top:8px;padding:8px 10px;border-radius:6px;background:rgba(255,255,255,.04)}
 .evidence .tag{align-self:flex-start}.evidence .ev{font-size:13px;line-height:1.45;overflow-wrap:anywhere}
+
+[hidden]{display:none!important}

@@ -24,7 +24,7 @@
     <div class="alert hidden" id="loginError" role="alert"><span class="t">Sign-in failed</span><span class="d" id="loginErrorText"></span></div>
     <label class="field"><span class="label">Admin name</span><input class="input" name="name" autocomplete="username" required></label>
     <label class="field"><span class="label">Password</span><input class="input" name="password" type="password" autocomplete="current-password" required></label>
-    <label class="field"><span class="label">2FA code</span><input class="input mono code" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="7" placeholder="000 000" required><span class="hint">Six digits from your authenticator app.</span></label>
+    <label class="field" id="loginCodeField"><span class="label">2FA code</span><input class="input mono code" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="7" placeholder="000 000" required><span class="hint">Six digits from your authenticator app.</span></label>
     <button class="btn btn-primary" type="submit" id="loginBtn">Sign in</button>
   </form>
 </section>
