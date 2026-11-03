@@ -81,10 +81,11 @@
       const best = [...list].filter(s => s.status === 'online').sort((a, b) => b.players - a.players)[0];
       if (best) { document.getElementById('heroMap').textContent = best.map; document.getElementById('heroShot').src = thumb(best.map); document.getElementById('heroPlayers').textContent = `${best.players} / ${best.maxPlayers}`; }
       document.getElementById('serverRows').innerHTML = list.length ? list.map(s => { const full = s.players >= s.maxPlayers;
-        return `<a class="srow" href="${PLAY}/"><img class="thumb" src="${thumb(s.map)}" alt="" onerror="this.src='assets/maps/urban-assault.jpg'"><img class="flag" src="${flag(s.country)}" alt="">
+        return `<a class="srow" href="${PLAY}/"><img class="thumb" src="${thumb(s.map)}" alt=""><img class="flag" src="${flag(s.country)}" alt="">
         <span class="sname"><strong>${esc(s.name)}</strong><span class="tags">${s.official ? `<span class="tag tag-official">${t('official')}</span>` : ''}${s.test ? '<span class="tag tag-test">Test</span>' : ''}</span></span>
         <span class="smap">${esc(s.map)}</span><span class="fill"><span class="mono">${s.players} / ${s.maxPlayers}</span><span class="meter${full ? ' full' : ''}"><span style="width:${Math.round(100 * Math.min(1, s.players / s.maxPlayers))}%"></span></span></span>
         <span class="btn btn-outline go">${t('join')}</span></a>`; }).join('') : `<p class="empty">${t('noServers')}</p>`;
+      for (const im of document.querySelectorAll('#serverRows img.thumb')) im.addEventListener('error', () => { im.src = 'assets/maps/urban-assault.jpg'; }, { once: true });
     }
     const rk = live.tracker;
     if (rk) {
