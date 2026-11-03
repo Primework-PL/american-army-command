@@ -6,7 +6,7 @@ try:a.register('sgt_test','haslo1234');raise SystemExit('duplicate allowed')
 except AccountError as e:assert e.status==409
 try:a.login('Sgt_Test','zle');raise SystemExit('bad password accepted')
 except AccountError as e:assert e.status==401
-a.update_settings(t,{'resolution':'1280x720','ini':{'User.ini':'[Engine.Input]\nX=1\n'}});a.heartbeat(t,'game');assert a.servers()[0]['players']==1
+a.update_settings(t,{'resolution':'1280x720','ini':{'User.ini':'[Engine.Input]\nX=1\n'}});a.heartbeat(t,'game');assert a.servers()==[] and a.online('game')==1
 try:a.update_settings(t,{'ini':{'../evil.ini':'x'}});raise SystemExit('bad ini name accepted')
 except AccountError as e:assert e.status==400
 a.register('Druh','haslo1234');a.add_friend(t,'druh');assert a.user(t)['friends']==['Druh']

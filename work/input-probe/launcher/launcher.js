@@ -151,6 +151,11 @@ const EXTRA={
  trainingCompleted:{en:'Completed',pl:'Ukończone'},trainingCourses:{en:'Courses',pl:'Kursy'},trainingMissionsLabel:{en:'Missions',pl:'Misje'},
  trainingHeroEyebrow:{en:'Fully qualified',pl:'Pełne kwalifikacje'},trainingHeroTitle:{en:'All training completed',pl:'Wszystkie szkolenia ukończone'},
  trainingMissionCount:{en:'{n} missions',pl:'Misje: {n}'},trainingSubtitle:{en:'All courses are completed for every player. Play any mission for fun.',pl:'Każdy gracz ma ukończone wszystkie kursy. Każdą misję możesz zagrać dla przyjemności.'},trainingPlay:{en:'Play',pl:'Zagraj'},trainingMissions:{en:'{n} missions, all completed.',pl:'Misje: {n}, wszystkie ukończone.'},
+ trainingFreeRoam:{en:'Free roam',pl:'Wolny spacer'},trainingWarmup:{en:'Warm-up',pl:'Rozgrzewka'},soonTag:{en:'soon',pl:'wkrótce'},
+ frEyebrow:{en:'Explore any map',pl:'Zwiedzaj dowolną mapę'},frTitle:{en:'Free roam',pl:'Wolny spacer'},frLead:{en:'Walk any map alone, at your own pace. No server, no teams, no score: pick a map and you are in.',pl:'Przejdź dowolną mapę sam, we własnym tempie. Bez serwera, drużyn i punktów: wybierz mapę i wchodzisz.'},
+ frSearch:{en:'Search maps',pl:'Szukaj mapy'},frAll:{en:'All',pl:'Wszystkie'},frMp:{en:'Multiplayer',pl:'Multiplayer'},frSf:{en:'Special Forces',pl:'Siły specjalne'},frTraining:{en:'Training',pl:'Trening'},
+ frExplore:{en:'Explore',pl:'Zwiedzaj'},frNone:{en:'No map matches.',pl:'Żadna mapa nie pasuje.'},frCount:{en:'{n} maps',pl:'Mapy: {n}'},
+ warmTitle:{en:'Shoot house warm-up',pl:'Rozgrzewka w shoot house'},warmLead:{en:'A short warm-up before a match: clear the shoot house against the clock. Coming soon.',pl:'Krótka rozgrzewka przed meczem: wyczyść shoot house na czas. Już wkrótce.'},
  trainingUnavailable:{en:'The training list comes from the game files and is not available right now.',pl:'Lista treningów pochodzi z plików gry i jest teraz niedostępna.'},
  personnelJacket:{en:'Personnel Jacket',pl:'Teczka'},chatSubtitle:{en:'Lobby for all players. Your name here is your name in game.',pl:'Lobby wszystkich graczy. Twój nick tutaj to Twój nick w grze.'},
  chatPlaceholder:{en:'Write a message',pl:'Napisz wiadomość'},send:{en:'Send',pl:'Wyślij'},onlineNow:{en:'Online now',pl:'Teraz online'},inGame:{en:'in game',pl:'w grze'},inLauncher:{en:'in launcher',pl:'w launcherze'},
@@ -835,6 +840,23 @@ async function menuClick(x,y){if(!worker)return;const wait=ms=>new Promise(r=>se
 // qualified (iCompleted is set in the engine); Play starts the mission's map like Join game starts a server's map.
 const TRAINING_ORDER=['Basic Training','Airborne School','Medic Training','Adv. Marksmanship','SF Training','Advanced Training'];
 const TRAINING_PL={'Basic Training':'Szkolenie podstawowe','Airborne School':'Szkoła spadochronowa','Medic Training':'Szkolenie medyczne','Adv. Marksmanship':'Strzelec wyborowy','SF Training':'Szkolenie sił specjalnych','Advanced Training':'Szkolenie zaawansowane'};
+// Free roam (Training tab, owner's decision 2026-11-03): every map of 2.8.5 opens alone, without a server.
+// [file, title, group]; Entry/Entry2 (menu) are left out. Thumbnails: assets/maps via mapThumbKey, else the training shots.
+const FREE_ROAM_MAPS=[['Border','Border','mp'],['Bridge','Bridge Crossing','mp'],['Bridge_SE','Bridge SE','mp'],['Canyon','Canyon','mp'],['District','District','mp'],['Dusk','Dusk','mp'],
+ ['ES2Border','ES2 Border','mp'],['ES2Bridge','ES2 Bridge','mp'],['ES2McKenna','ES2 McKenna','training'],['FLS','FLS Assault','mp'],['HQ_Raid','HQ Raid','mp'],['Insurgent_Camp','Insurgent Camp','mp'],
+ ['Interdiction','Interdiction','mp'],['JRTC_Farm','JRTC Farm Raid','mp'],['Leavenworth','Leavenworth','mp'],['MOUT_McKenna','MOUT McKenna','mp'],['Mountain_Ambush','Mountain Ambush','mp'],
+ ['Mountain_Pass','Mountain Pass','mp'],['Mountain_Pass_SE','Mountain Pass SE','mp'],['Pipeline','Pipeline','mp'],['Pipeline_SF','SF Pipeline','sf'],['Radio_Tower','Radio Tower','mp'],
+ ['Recruiting_Station','Recruiting Station','mp'],['River_Basin','River Basin','mp'],['Rummage','Rummage','mp'],['Steamroller','Steamroller','mp'],['Swamp_Raid','Swamp Raid','mp'],['Tunnel','Collapsed Tunnel','mp'],
+ ['Urban_Assault','Urban Assault','mp'],['Weapons_Cache','Weapons Cache','mp'],['Weapons_Cache_SE','Weapons Cache SE','mp'],['Woodland_Outpost','Woodland Outpost','mp'],
+ ['SFCourtyard','SF Courtyard','sf'],['SFDockside','SF Dockside','sf'],['SFHospitalSE','SF Hospital SE','sf'],['SFPCR','SF PCR','sf'],['SFSnakePlain','SF Snake Plain','sf'],['SFWaterTreatment','SF Water Treatment','sf'],
+ ['SFarctic','SF Arctic','sf'],['SFblizzard','SF Blizzard','sf'],['SFcsar','SF CSAR','sf'],['SFextraction','SF Extraction','sf'],['SFhospital','SF Hospital','sf'],['SFoasis','SF Oasis','sf'],['SFrecon','SF Recon','sf'],
+ ['SFsandstorm','SF Sandstorm','sf'],['SFtaiga','SF Taiga','sf'],['SFvillage','SF Village','sf'],['SMU_GH_RiverVillage','River Village','sf'],['SMU_GH_SFFloodgate','SF Floodgate','sf'],
+ ['SMU_GH_SFOldTown','SF Old Town','sf'],['SMU_GH_SFRefinery','SF Refinery','sf'],
+ ['BRM_Range','BRM Range','training'],['Eagle_Tower','Eagle Tower','training'],['EandE','E and E','training'],['JavelinTraining','Javelin Training','training'],['Jump_Tower','Jump Tower','training'],
+ ['Live_Jump','Live Jump','training'],['M24_Range','M24 Range','training'],['M82_Range','M82 Range','training'],['Medic_Field','Medic Field','training'],['Medic_Training1','Medic Training 1','training'],
+ ['Medic_Training2','Medic Training 2','training'],['Medic_Training3','Medic Training 3','training'],['ShootHouse','Shoot House','training'],['Vehicle_Training_Driver','Vehicle Training: Driver','training'],
+ ['Vehicle_Training_Gunner','Vehicle Training: Gunner','training'],['Weapons_Fam','Weapons Familiarization','training'],['camp_mackall','Camp Mackall','training']].sort((a,b)=>a[1].localeCompare(b[1]));
+const frFilter={q:'',group:'all',letter:''};
 let trainingTours=null,trainingPick='overview';
 async function loadTrainingTours(){if(trainingTours)return trainingTours;const text=await (await fetch('raw-files/System/tours.ini')).text();
  const tours=[];for(const [,i,name] of text.matchAll(/^Tour\((\d+)\)=(.+)$/gm)){if(!new RegExp('^IsTraining\\('+i+'\\)=1','m').test(text))continue;const n=name.trim();
@@ -847,7 +869,10 @@ const tourName=n=>lang==='pl'?(TRAINING_PL[n]||n):n;
 async function renderTraining(){const nav=$('#trainingNav'),main=$('#trainingMain');let tours;
  try{tours=await loadTrainingTours();}catch{main.replaceChildren(el('p','lead-s',t('trainingUnavailable')));nav.replaceChildren();return;}
  const pick=k=>{trainingPick=k;renderTraining();main.scrollTop=0;};
- nav.replaceChildren(...[['overview',t('trainingOverview')],...tours.map(x=>[x.name,tourName(x.name)])].map(([k,label])=>{const b=el('button','btn',label);b.type='button';b.setAttribute('role','tab');b.setAttribute('aria-selected',String(k===trainingPick));b.onclick=()=>pick(k);return b;}));
+ nav.replaceChildren(...[['overview',t('trainingOverview')],['freeroam',t('trainingFreeRoam')],...tours.map(x=>[x.name,tourName(x.name)]),['warmup',t('trainingWarmup')]].map(([k,label])=>{const b=el('button','btn',label);b.type='button';b.setAttribute('role','tab');b.setAttribute('aria-selected',String(k===trainingPick));b.onclick=()=>pick(k);if(k==='warmup')b.append(el('span','tr-soon',t('soonTag')));return b;}));
+ if(trainingPick==='freeroam'){renderFreeRoam(main);return;}
+ if(trainingPick==='warmup'){const hero=el('section','tr-hero tr-pic shot');hero.style.backgroundImage='linear-gradient(90deg,rgba(11,12,14,.92),rgba(11,12,14,.35)),url(launcher/assets/training/ShootHouse.jpg)';
+  const body=el('div','tr-hero-body');body.append(el('p','eyebrow',t('trainingWarmup')+' · '+t('soonTag')),el('h3','',t('warmTitle')),el('p','',t('warmLead')));hero.appendChild(body);main.replaceChildren(hero);return;}
  const missions=tours.reduce((n,x)=>n+x.missions.length,0);
  const stat=(value,key,cls='')=>{const d=el('div');d.append(el('span','mono '+cls,value),el('span','label',t(key)));return d;};
  const pic=(i,mapFile,...kids)=>{const p=el('div','tr-pic v'+(i%6));if(mapFile&&TRAINING_PICS.has(mapFile)){p.classList.add('shot');p.style.backgroundImage=`linear-gradient(0deg,rgba(8,9,11,.82),rgba(8,9,11,.05) 60%),url(launcher/assets/training/${mapFile}.jpg)`;}p.append(...kids);return p;};
@@ -873,6 +898,29 @@ async function renderTraining(){const nav=$('#trainingNav'),main=$('#trainingMai
   const actions=el('div','tr-row-actions');actions.append(done,play);
   row.append(pic(ti+i+1,m.map),info,actions);grid.appendChild(row);});
  main.replaceChildren(hero,grid);}
+
+// Free roam view: search, A-Z letters, group filter, map cards; a card opens the map alone (like a training mission).
+function renderFreeRoam(main){
+ const hero=el('section','tr-hero tr-pic shot fr-hero');hero.style.backgroundImage='linear-gradient(90deg,rgba(11,12,14,.92),rgba(11,12,14,.3)),url(launcher/assets/maps/urban-assault.jpg)';
+ const hb=el('div','tr-hero-body');hb.append(el('p','eyebrow',t('frEyebrow')),el('h3','',t('frTitle')),el('p','',t('frLead')));hero.appendChild(hb);
+ const bar=el('div','fr-bar');const q=el('input','input fr-search');q.type='search';q.placeholder=t('frSearch');q.value=frFilter.q;q.setAttribute('aria-label',t('frSearch'));
+ const groups=el('div','tr-tabs fr-groups');[['all','frAll'],['mp','frMp'],['sf','frSf'],['training','frTraining']].forEach(([g,k])=>{const b=el('button','btn',t(k));b.type='button';b.setAttribute('aria-pressed',String(frFilter.group===g));b.onclick=()=>{frFilter.group=g;frFilter.letter='';draw();};groups.appendChild(b);});
+ const count=el('span','fr-count');bar.append(q,groups,count);
+ const letters=el('div','fr-letters');const grid=el('div','tr-grid fr-grid');
+ const thumb=f=>{const k=mapThumbKey(f[1])||mapThumbKey(f[0].replace(/_/g,' '));if(k)return 'launcher/assets/maps/'+k+'.jpg';const tp=[...TRAINING_PICS].find(x=>x.toLowerCase()===f[0].toLowerCase());return tp?'launcher/assets/training/'+tp+'.jpg':null;};
+ function draw(){
+  const needle=frFilter.q.trim().toLowerCase();const base=FREE_ROAM_MAPS.filter(f=>frFilter.group==='all'||f[2]===frFilter.group).filter(f=>!needle||f[1].toLowerCase().includes(needle)||f[0].toLowerCase().includes(needle));
+  const have=new Set(base.map(f=>f[1][0].toUpperCase()));
+  letters.replaceChildren(...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map(L=>{const b=el('button','fr-letter',L);b.type='button';b.disabled=!have.has(L);b.setAttribute('aria-pressed',String(frFilter.letter===L));b.onclick=()=>{frFilter.letter=frFilter.letter===L?'':L;draw();};return b;}));
+  [...groups.children].forEach((b,i)=>b.setAttribute('aria-pressed',String(['all','mp','sf','training'][i]===frFilter.group)));
+  const list=frFilter.letter?base.filter(f=>f[1][0].toUpperCase()===frFilter.letter):base;count.textContent=t('frCount',{n:list.length});
+  grid.replaceChildren(...(list.length?list.map((f,i)=>{const c=el('button','tr-card fr-card');c.type='button';c.title=f[1];
+   const p=el('div','tr-pic v'+(i%6));const src=thumb(f);if(src){p.classList.add('shot');p.style.backgroundImage=`linear-gradient(0deg,rgba(8,9,11,.82),rgba(8,9,11,.05) 60%),url(${src})`;}else p.append(el('span','fr-ph',placeholder(f[1])));
+   p.append(el('span','tag fr-tag',t({mp:'frMp',sf:'frSf',training:'frTraining'}[f[2]])));
+   const b=el('div','tr-card-body');const foot=el('div','tr-card-foot');foot.append(el('span','mono fr-file',f[0]),el('span','fr-go',t('frExplore')+' \u2192'));b.append(el('b','',f[1]),foot);c.append(p,b);
+   c.onclick=()=>launchGame({id:'freeroam',name:t('trainingFreeRoam')+': '+f[1],map:f[1],mapPackage:f[0],gameClass:null,listen:false,players:0,maxPlayers:1});return c;}):[el('p','lead-s',t('frNone'))]));}
+ q.oninput=()=>{frFilter.q=q.value;frFilter.letter='';draw();};
+ draw();main.replaceChildren(hero,bar,letters,grid);}
 
 // Chat: one poll (/api/chat) every 2 s while open, every 20 s in the background for the unread badge. It carries the
 // lobby changes since our last id and revision (new, changed and deleted messages), the online counter, the private

@@ -375,8 +375,6 @@ class Accounts:
  def online(self,where=None):
   now=time.time();return sum(1 for p in self.presence.values() if now-p['at']<PRESENCE_SECONDS and (where is None or p['where']==where))
  def servers(self):
-  # AAC Test #1 is free roam: the map opens locally like a training course (no teams, the soldier spawns at once) to walk
-  # around and check the map; dedicated servers published on the relay (multiplayer) are listed next to it.
-  # mapPackage/gameClass: what the launcher starts on Join game (no gameClass and listen False = standalone map).
-  return [{'id':'aa-test-1','name':'AAC Test #1 · Free roam','map':'Urban Assault','mapPackage':'Urban_Assault','gameClass':None,'listen':False,'mode':'Free roam','country':'pl','official':True,'test':True,'password':False,
-   'players':self.online('game'),'maxPlayers':24,'status':'test'}]
+  # Only real servers are listed (dedicated servers published on the relay, added in serve-isolated.py). Free roam
+  # (walking a map alone, no server) lives in the Training tab since 2026-11-03 (owner's decision).
+  return []

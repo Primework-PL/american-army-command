@@ -999,3 +999,23 @@ body.no-donate .hub-item.hub-donate+.hub-discord{margin-top:8px}
 
 /* "Huah," in the hero: the America's Army call, in gold */
 .hero .huah{color:var(--aac-gold,#d9a441)}
+
+/* Free roam (Training tab): search, A-Z, group filter and map cards */
+.fr-bar{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.fr-search{flex:1 1 260px;max-width:380px;height:44px}
+.fr-groups button[aria-pressed="true"]{background:rgba(255,255,255,.14);color:var(--aac-text)}
+.fr-count{margin-left:auto;color:var(--aac-muted);font:600 14px/1 var(--aac-font-data)}
+.fr-letters{display:flex;flex-wrap:wrap;gap:4px}
+.fr-letter{min-width:32px;height:32px;border:0;border-radius:6px;background:rgba(255,255,255,.05);color:var(--aac-text-2);font:700 15px/1 var(--aac-font-display);letter-spacing:.06em;cursor:pointer}
+.fr-letter:hover:not(:disabled){background:rgba(255,255,255,.12)}
+.fr-letter[aria-pressed="true"]{background:var(--aac-gold);color:var(--aac-on-gold,#141619)}
+.fr-letter:disabled{opacity:.28;cursor:default}
+.fr-grid{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+.fr-card .tr-pic{aspect-ratio:16/9}
+.fr-card b{font-family:var(--aac-font-display);font-size:22px;letter-spacing:.03em;text-transform:uppercase}
+.fr-card .fr-tag{position:absolute;top:10px;left:10px;font-size:11px}
+.fr-ph{font:700 40px/1 var(--aac-font-display);color:rgba(255,255,255,.22);margin:auto}
+.fr-file{font-size:12px;color:var(--aac-muted)}
+.fr-go{color:var(--aac-gold);font-weight:600;font-size:14px}
+.tr-soon{margin-left:8px;padding:2px 6px;border-radius:4px;background:rgba(217,164,65,.16);color:#e8bd68;font-size:11px;letter-spacing:.1em;text-transform:uppercase}
+.tr-hero.fr-hero{background-size:cover!important;background-position:center!important}
