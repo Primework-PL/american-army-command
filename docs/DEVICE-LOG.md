@@ -39,6 +39,28 @@ Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or
 - **Open:** deploy launcher.js to play.aao285.gg (the packaged app only gets the sign-in gate after that; the download
   gate and 404 fix are in the app); owner's real sign-in + full install + play test on the PC; then rebuild the zips
   (mac on the MAC); checklist points 2-7 still to do.
+## 2026-11-04 [MAC] In-game Disconnect / Exit Game / Quit leave like the red Exit; game Settings opens the launcher panel
+
+- Asked (owner): Esc -> Disconnect, then Exit in the AA2 menu hung the game in the browser. Disconnect and Exit must
+  do what the red Exit does (leave the server, back to the launcher, no hang); Settings in the game menu must open a
+  panel where mouse sensitivity etc. really change. Nothing may hang.
+- Root cause: Exit/Quit run appRequestExit -> USER32!PostQuitMessage, which was not emulated: the worker stopped with
+  UNIMPLEMENTED_IMPORT and the canvas froze. Disconnect itself worked (server: "X left the game" at once), but the
+  launcher then drove the AA2 menu, where its Esc opened "Are you sure you wish to exit?".
+- Fix: PostQuitMessage kept as an exit request (window-session.mjs), live session exitRequested() (test-core.mjs),
+  worker reports LEAVE; on a server Disconnect / ?failed / ?closed / Exit / Quit / red Exit all go through
+  leaveGame() (DISCONNECT, reload to the start page; 2.5 s watchdog terminates a stuck worker). Engine stop or 25 s
+  without frames while playing: panel "Back to the launcher" / "Report a bug" instead of a frozen picture. In-game
+  SETTINGS (AAMainMenu pushed over AAGameMenu, read from AAGUIController.ActivePage) opens the launcher settings over
+  the game; sensitivity, invert, volumes, picture, frame limit apply live; Settings button in the game bar too.
+  Details: docs/LEAVE-AND-SETTINGS.md. Training Leave Mission still returns to the AA2 menu.
+- Verified locally (throwaway data dir, own dedicated server, ~/Documents/AAC-dev-scratch/leave-test.mjs): disconnect,
+  exitgame, quit, red Exit: start page back < 1 s, server "left the game" within 0.5-4.5 s; settings: panel over the
+  game, sensitivity 6.5 applied (GETALL PlayerInput), original page closed, console still works. npm test passes.
+- Open: a second join to the same local dedicated server often stops at UNTRANSLATED_GUEST_FUNCTION 0x30b7230 right
+  after "Server is not running in authorized mode" (seen before these changes too; the test restarts the server per
+  scenario). Deploy: static files only (launcher, worker, test-core, window-session); no startup.wasm, no server restart.
+
 ## 2026-11-03 [MAC] Join: picture and sound start together (reveal at the map's first frame)
 
 - Asked (owner): when joining a server the map's sounds play behind the loading card long before the picture; make

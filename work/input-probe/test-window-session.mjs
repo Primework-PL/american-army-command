@@ -114,3 +114,6 @@ assert.throws(()=>call('USER32.dll','MessageBoxW',0,0,0,0),/message box/);
 assert.equal(call('USER32.dll','UnknownSymbol').handled,false);assert.equal(call('gdi32.dll','SetFocus').handled,false);
 assert.equal(session.defaultMessage(objects.get(B),0x86,0,0),1);assert.equal(session.defaultMessage(objects.get(B),0x14,0,0),1);assert.equal(session.defaultMessage(objects.get(B),5,0,0),0);assert.equal(session.defaultMessage(objects.get(B),0x999,0,0),undefined);assert.equal(session.defaultMessage(objects.get(B),0x0b,0,0),0);assert.equal(session.defaultMessage(objects.get(B),0x281,1,0),0);
 console.log('PASS destroy/defaults: lifecycle messages, queue purge, state reset, explicit message-box boundary and default message results');
+// Exit/Quit from the game (appRequestExit -> PostQuitMessage): kept as a request, nothing is thrown.
+assert.equal(session.quitRequested,false);{const r=call('USER32.dll','PostQuitMessage',0);assert.equal(r.handled,true);assert.equal(r.bytes,4);}assert.equal(session.quitRequested,true);
+console.log('PASS quit: PostQuitMessage is kept as an exit request for the live session');

@@ -1048,3 +1048,10 @@ body.hfx-intro .hfx-stamp .hfx-logo .g2{animation:hfxLogoG2 .5s steps(1) .1s bot
 @keyframes hfxLogoG1{0%{opacity:.85;transform:translate(-10px,-2px);clip-path:inset(8% 0 62% 0)}14%{opacity:.7;transform:translate(8px,1px);clip-path:inset(40% 0 35% 0)}28%{opacity:.8;transform:translate(-5px,0);clip-path:inset(70% 0 4% 0)}42%{opacity:.55;transform:translate(4px,2px);clip-path:inset(20% 0 55% 0)}56%{opacity:.35;transform:translate(-2px,0);clip-path:inset(0 0 0 0)}70%,100%{opacity:0;transform:none}}
 @keyframes hfxLogoG2{0%{opacity:.8;transform:translate(9px,2px);clip-path:inset(52% 0 20% 0)}14%{opacity:.65;transform:translate(-7px,-1px);clip-path:inset(5% 0 70% 0)}28%{opacity:.75;transform:translate(5px,1px);clip-path:inset(30% 0 45% 0)}42%{opacity:.5;transform:translate(-4px,0);clip-path:inset(62% 0 10% 0)}56%{opacity:.3;transform:translate(2px,0);clip-path:inset(0 0 0 0)}70%,100%{opacity:0;transform:none}}
 @media (prefers-reduced-motion:reduce){body.hfx-intro .hfx-stamp .hfx-logo img{animation:none!important}}
+/* Game stopped / not responding (launcher.js showGamePanel): centered over the frozen picture. */
+.game-panel{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:6;width:min(440px,calc(100% - 32px));padding:22px 24px;border-radius:10px;background:rgba(12,14,17,.94);border:1px solid rgba(255,255,255,.12);box-shadow:0 18px 50px rgba(0,0,0,.55)}
+.game-panel h3{margin:0 0 8px;font-size:20px}.game-panel p{margin:0 0 18px;color:var(--aac-text-2,#b9bec5);line-height:1.45}
+.game-panel .actions{display:flex;gap:10px;flex-wrap:wrap}
+.game-settings-note{margin:0 0 10px}
+/* Launcher settings opened over the running game (above #game). */
+.overlay.over-game{z-index:70}

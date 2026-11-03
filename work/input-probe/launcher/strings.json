@@ -1,4 +1,52 @@
 {
+ "leave_frozen": {
+  "en": "The game stopped responding, so the launcher closed it.",
+  "pl": "Gra przestała odpowiadać, więc launcher ją zamknął."
+ },
+ "leave_lost": {
+  "en": "The connection to the server was lost.",
+  "pl": "Połączenie z serwerem zostało utracone."
+ },
+ "leave_stopped": {
+  "en": "The game stopped. You are back in the launcher.",
+  "pl": "Gra się zatrzymała. Wróciłeś do launchera."
+ },
+ "gameStoppedTitle": {
+  "en": "The game stopped",
+  "pl": "Gra się zatrzymała"
+ },
+ "gameStoppedText": {
+  "en": "Something in the game failed. Go back to the launcher and join again; a bug report helps us fix it.",
+  "pl": "Coś w grze zawiodło. Wróć do launchera i dołącz ponownie; zgłoszenie błędu pomoże nam to naprawić."
+ },
+ "gameStalledTitle": {
+  "en": "The game is not responding",
+  "pl": "Gra nie odpowiada"
+ },
+ "gameStalledText": {
+  "en": "It may still be loading. Wait a moment, or go back to the launcher.",
+  "pl": "Być może wciąż się wczytuje. Poczekaj chwilę albo wróć do launchera."
+ },
+ "backToLauncher": {
+  "en": "Back to the launcher",
+  "pl": "Wróć do launchera"
+ },
+ "waitBtn": {
+  "en": "Wait",
+  "pl": "Poczekaj"
+ },
+ "gameSettingsNote": {
+  "en": "Mouse, sound, picture and frame limit change in the running game when you save. Graphics engine, resolution, textures, sound card and network apply the next time you join.",
+  "pl": "Mysz, dźwięk, obraz i limit klatek zmieniają się w trwającej grze po zapisaniu. Silnik graficzny, rozdzielczość, tekstury, karta dźwiękowa i sieć zadziałają przy następnym dołączeniu."
+ },
+ "gameOwnSettings": {
+  "en": "Game’s own settings (key bindings)",
+  "pl": "Ustawienia z gry (klawisze)"
+ },
+ "gameSettingsNextJoin": {
+  "en": "Saved. Some changes apply the next time you join.",
+  "pl": "Zapisano. Część zmian zadziała przy następnym dołączeniu."
+ },
  "0_100_indicators_defined_below": {
   "en": "0–100% indicators, defined below.",
   "pl": "Wskaźniki 0–100%, definicje niżej."

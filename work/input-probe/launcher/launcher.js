@@ -763,7 +763,7 @@ async function launchGame(srv){
  const offscreen=screen.transferControlToOffscreen();
  // Game sound: OpenAL from the engine played through WebAudio (created during the Join click, so the browser allows it).
  gameAudio?.close();gameAudio=createAudioPlayer({volume:Number(s.masterVolume??1)*Number(s.effectsVolume??1)});gameAudio.resume();if(reveal.wantMap)gameAudio.hold();window.aaAudioState=()=>gameAudio?.state();
- worker=new Worker(new URL('../gpu-init-worker.mjs',import.meta.url),{type:'module'});
+ worker=new Worker(new URL('../gpu-init-worker.mjs',import.meta.url),{type:'module'});worker.addEventListener('message',gameSessionMessage);
  worker.onmessage=({data})=>{
   if(data.status==='AUDIO'){gameAudio?.handle(data.ops);return;}
   if(data.status==='FRAME'){levelFrame(data);return;}
@@ -954,13 +954,14 @@ $('#psCountryForm').onsubmit=async e=>{e.preventDefault();const c=psCountryPick.
 $('#psPasswordForm').onsubmit=async e=>{e.preventDefault();const n=$('#psNew').value;if(n.length<8)return psMessage(false,t('at_least_8_characters'));
  try{await api('password',{current:$('#psCurrent').value,password:n});await refreshMe();loadProfileSettings();psMessage(true,t('passwordChanged'));}catch(err){psMessage(false,err.status===401?t('wrong_player_name_or_password_check_your_details'):err.message);}};
 
-// Leaving a map (Leave Mission / Disconnect) brings the original AA2 menu (owner's decision): the engine returns to
+// Leaving a training map (Leave Mission) brings the original AA2 menu (owner's decision; on a server Disconnect goes
+// back to the launcher instead, see leaveGame): the engine returns to
 // its Entry level with the intro and splash pages, which take an Enter each; LAN PLAY on the login page is clicked
 // by lanPlay() as on a normal start, so the player lands in the AA2 menu (AA Browser, Settings, Training ...).
 let mapEntered=false;
 // Order matters: Escape skips the intro movie page (black without the movie), then LAN PLAY on the login page. Enter
 // there would log in to the Internet browser, whose master server no longer exists ('Internet Servers Failure').
-function toOriginalMenu(){mapEntered=false;lanPlayed=true;const press=()=>{send({kind:'key',code:'Escape',down:true,repeat:false});setTimeout(()=>send({kind:'key',code:'Escape',down:false}),120);};
+function toOriginalMenu(){if(serverSession())return;mapEntered=false;lanPlayed=true;const press=()=>{send({kind:'key',code:'Escape',down:true,repeat:false});setTimeout(()=>send({kind:'key',code:'Escape',down:false}),120);};
  setTimeout(press,3000);setTimeout(()=>{lanPlayed=false;lanPlay();},6500);
 }
 // The AA Browser opens on its Internet tab and asks the old master server (mbs1.americasarmy.com), which no longer
@@ -1312,7 +1313,80 @@ window.aaProps=(className,pattern)=>{if(worker)worker.postMessage({kind:'props',
 function leaveServer(){return new Promise(resolve=>{if(!worker||!gameRunning)return resolve();const id=Date.now();let done=false;const finish=()=>{if(!done){done=true;resolve();}};
  const prev=worker.onmessage;worker.addEventListener('message',({data})=>{if(data&&data.status==='EXEC'&&data.id===id)setTimeout(finish,400);});
  try{worker.postMessage({kind:'exec',command:'disconnect',id});}catch{finish();}setTimeout(finish,1200);});}
-$('#exitGame').onclick=async()=>{const b=$('#exitGame');b.disabled=true;await leaveServer();location.reload();};
+$('#exitGame').onclick=()=>leaveGame('exit');
+// Leaving the game and settings over the game (owner 3 Nov). In-game Disconnect, the game's Exit Game / Quit (menu or
+// console EXIT/QUIT) and the red Exit all do one thing: leave the server and go back to the launcher.
+// - Disconnect: the engine itself sends the goodbye to the server and travels to its Entry level ("Browse:
+//   Entry.aao?disconnect"); on a server the launcher then goes back to its start page instead of the AA2 menu.
+//   "?failed" / "?closed" (server gone, kicked, timed out) do the same with a short message.
+// - Exit / Quit: the engine asks to end the process (appRequestExit, WM_QUIT); the worker reports {status:'LEAVE'} and
+//   the launcher sends the original DISCONNECT, as the red Exit does, then reloads.
+// - Watchdog: the worker answers the DISCONNECT within a frame; if it does not within 2.5 s the engine is stuck and is
+//   torn down anyway (message after the reload). Nothing waits on the engine.
+// - The engine stops (LIVE_STOPPED) or sends no frame report for 25 s while playing: a panel over the game offers
+//   "Back to the launcher" and "Report a bug" (the stall panel goes away by itself when frames come back).
+// - Settings: the game's in-game menu Settings button (worker: GAME_SETTINGS) and the Settings button in the game bar
+//   open the launcher's settings over the game. Mouse sensitivity, invert, volumes, picture filters and the frame limit
+//   apply to the running game when saved; the rest applies at the next join. Closing returns to the game; the panel's
+//   "Game's own settings" button keeps the original page (key bindings) open instead.
+const serverSession=()=>!!(selectedTarget&&selectedTarget.address);
+let gameLeave=null;const gameWatch={lastLive:0,panel:null,kind:''};
+function leaveGame(reason){if(gameLeave)return;gameLeave={reason,at:Date.now()};const b=$('#exitGame');if(b)b.disabled=true;hideGamePanel();
+ let finished=false;const finish=frozen=>{if(finished)return;finished=true;const note=frozen?'frozen':reason==='lost'||reason==='stopped'?reason:'';
+  if(note)try{sessionStorage.setItem('aaLeaveNote',note);}catch{}
+  try{worker?.terminate();}catch{}worker=null;location.reload();};
+ setTimeout(()=>finish(true),2500);
+ // The engine already said goodbye (Disconnect) or cannot any more (stopped, connection lost): just go.
+ if(!worker||!gameRunning||reason==='disconnect'||reason==='lost'||reason==='stopped')return void setTimeout(()=>finish(false),reason==='disconnect'?400:0);
+ const id=Date.now();worker.addEventListener('message',({data})=>{if(data&&data.status==='EXEC'&&data.id===id)setTimeout(()=>finish(false),400);});
+ try{worker.postMessage({kind:'exec',command:'disconnect',id});}catch{finish(false);}}
+window.aaLeaveGame=leaveGame;
+function gameSessionMessage({data}){if(!data||gameLeave)return;
+ if(data.status==='LIVE'){gameWatch.lastLive=Date.now();if(gameWatch.kind==='stalled')hideGamePanel();return;}
+ if(data.status==='LEAVE')return leaveGame('exit');
+ if(data.status==='GAME_SETTINGS')return openGameSettings(true);
+ if(data.status==='LOG'){const m=/^Browse: Entry\.aao\?(disconnect|failed|closed)/i.exec(data.line);if(m&&serverSession())leaveGame(m[1].toLowerCase()==='disconnect'?'disconnect':'lost');return;}
+ // After the launcher's own handler (it shows the game if the stop came during loading): never a frozen picture.
+ if(data.status==='LIVE_STOPPED'||data.status==='FAIL')setTimeout(()=>{if(gameRunning)showGamePanel('stopped');},0);}
+setInterval(()=>{if(gameRunning&&!gameLeave&&worker&&gameWatch.lastLive&&!document.hidden&&!gameWatch.kind&&Date.now()-gameWatch.lastLive>25000)showGamePanel('stalled');},2000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)gameWatch.lastLive=Math.max(gameWatch.lastLive,Date.now()-5000);});
+function showGamePanel(kind){if(gameLeave)return;hideGamePanel();gameWatch.kind=kind;document.exitPointerLock?.();
+ const p=el('div','game-panel');p.setAttribute('role','alertdialog');p.setAttribute('aria-labelledby','gamePanelTitle');
+ const h=el('h3','',t(kind==='stopped'?'gameStoppedTitle':'gameStalledTitle'));h.id='gamePanelTitle';const x=el('p','',t(kind==='stopped'?'gameStoppedText':'gameStalledText'));
+ const acts=el('div','actions'),back=el('button','btn btn-primary',t('backToLauncher'));back.type='button';back.onclick=()=>leaveGame(kind==='stopped'?'stopped':'stalled');
+ acts.append(back);if(kind==='stalled'){const w=el('button','btn btn-ghost',t('waitBtn'));w.type='button';w.onclick=()=>{hideGamePanel();gameWatch.lastLive=Date.now();};acts.append(w);}
+ else{const r=el('button','btn btn-ghost',t('bugReport'));r.type='button';r.onclick=()=>$('#gameBug').click();acts.append(r);}
+ p.append(h,x,acts);$('.game-stage').appendChild(p);gameWatch.panel=p;back.focus();}
+function hideGamePanel(){gameWatch.panel?.remove();gameWatch.panel=null;gameWatch.kind='';}
+{let n=null;try{n=sessionStorage.getItem('aaLeaveNote');sessionStorage.removeItem('aaLeaveNote');}catch{}if(n)setTimeout(()=>toast(t('leave_'+n)),1500);}
+// Settings over the running game.
+let gameSettings=null;const GAME_RESTART_KEYS=['renderer','displayMode','resolution','textureQuality','audioDevice','speakerLayout','sampleRate','audioLatency','networkSpeed'];
+function openGameSettings(fromGame){if(!gameRunning||gameLeave||!worker)return;if(gameSettings){if(fromGame)gameSettings.fromGame=true;paintGameSettingsExtras();return;}
+ document.exitPointerLock?.();const o=$('#settingsOverlay');gameSettings={fromGame,keep:false,before:{...localSettings()},home:null,next:null};
+ // In fullscreen only the game element is shown: the panel moves into it while open.
+ const fs=document.fullscreenElement;if(fs&&fs!==document.documentElement&&!fs.contains(o)){gameSettings.home=o.parentNode;gameSettings.next=o.nextSibling;fs.appendChild(o);}
+ hideOverlays();settingsTab='controls';loadSettingsForm();paintGameSettingsExtras();o.classList.add('over-game');o.classList.remove('hidden');document.body.classList.add('dimmed');
+ gameSettings.obs=new MutationObserver(()=>{if(o.classList.contains('hidden'))closeGameSettings();});gameSettings.obs.observe(o,{attributes:true,attributeFilter:['class']});
+ o.querySelector('#mouseSensitivity')?.focus();}
+function paintGameSettingsExtras(){const foot=$('#settings .settings-foot');if(!foot)return;let note=$('#gameSettingsNote'),own=$('#gameOwnSettings');
+ if(!note){note=el('p','set-note game-settings-note',t('gameSettingsNote'));note.id='gameSettingsNote';foot.prepend(note);}
+ if(!own){own=el('button','btn btn-ghost',t('gameOwnSettings'));own.type='button';own.id='gameOwnSettings';own.onclick=()=>{if(gameSettings)gameSettings.keep=true;closeAll();};foot.querySelector('.actions')?.prepend(own);}
+ note.textContent=t('gameSettingsNote');own.textContent=t('gameOwnSettings');note.classList.toggle('hidden',!gameSettings);own.classList.toggle('hidden',!gameSettings||!gameSettings.fromGame);}
+function closeGameSettings(){const g=gameSettings;if(!g)return;gameSettings=null;g.obs?.disconnect();paintGameSettingsExtras();const o=$('#settingsOverlay');o.classList.remove('over-game');
+ if(g.home)g.home.insertBefore(o,g.next);
+ if(g.fromGame&&!g.keep&&worker)worker.postMessage({kind:'closeGameSettings',id:Date.now()});
+ // The original page saves its own controls (sensitivity 3 ...) when it closes: apply ours after it is gone.
+ const now=localSettings();if(g.fromGame&&!g.keep)setTimeout(()=>applyGameSettings(g.before,now),1000);else applyGameSettings(g.before,now);if(gameRunning)$('#screen').focus();}
+// Saved settings that the running game can take at once; the others wait for the next join (message).
+function applyGameSettings(a,b){if(!worker||!gameRunning)return;const ch=k=>String(a[k])!==String(b[k]);const cmd=c=>worker.postMessage({kind:'exec',command:c,id:Date.now()});
+ if(ch('mouseSensitivity'))cmd('p:SetSensitivity '+Number(b.mouseSensitivity).toFixed(2));
+ if(ch('invertMouse'))cmd('p:InvertMouse '+(b.invertMouse?'True':'False'));
+ if(ch('masterVolume')||ch('effectsVolume')||ch('musicVolume')){const fx=Number(b.masterVolume??1)*Number(b.effectsVolume??1),mu=Number(b.masterVolume??1)*Number(b.musicVolume??1);
+  cmd('set ini:Engine.Engine.AudioDevice SoundVolume '+fx.toFixed(4));cmd('set ini:Engine.Engine.AudioDevice MusicVolume '+mu.toFixed(4));gameAudio?.setVolume(document.hidden&&b.muteInBackground?0:fx);}
+ if(ch('fpsLimit'))worker.postMessage({kind:'fpsLimit',fps:b.fpsLimit==='auto'?0:Number(b.fpsLimit)||0});
+ if(GAME_RESTART_KEYS.some(ch)||JSON.stringify(a.ini||{})!==JSON.stringify(b.ini||{}))toast(t('gameSettingsNextJoin'));}
+$('#gameSettingsBtn')&&($('#gameSettingsBtn').onclick=()=>openGameSettings(false));
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&gameSettings&&!$('#settingsOverlay').classList.contains('hidden')){e.preventDefault();e.stopPropagation();closeAll();}},true);
 // Closing the tab: best effort, the server's 30 s timeout covers the rest.
 window.addEventListener('pagehide',()=>{try{if(worker&&gameRunning)worker.postMessage({kind:'exec',command:'disconnect',id:1});}catch{}});
 // Lock browser shortcuts (Chrome and Edge): in fullscreen, Ctrl+W/Ctrl+T go to the game; holding Esc leaves fullscreen.

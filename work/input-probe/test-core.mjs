@@ -852,6 +852,11 @@ export async function testEngine(read, clock={unixMs:()=>Date.now(),monotonicMs:
      try{const result=e.method(execAddress,playerThis||live.execThis,2,text,live.out.obj,0,0);return {ok:true,result,lines:live.out.lines.slice(0,200)};}
      catch(err){const where=err.target!==undefined?' at 0x'+err.target.toString(16):'';const trap=/memory access|call stack|unreachable/.test(err.message)?' recent '+recentEntries.snapshot().slice(-20).map(a=>'0x'+a.toString(16)).join(',')+' eip 0x'+(e.cpu_eip?.()>>>0).toString(16)+' esp 0x'+(e.cpu_esp?.()>>>0).toString(16):'';return {ok:false,error:err.message.slice(0,300)+where+trap,lines:live.out.lines.slice(0,50)};}},
     heap:()=>guestMemory.stats(),
+    // Exit/Quit requested by the game (menu button or console EXIT/QUIT: appRequestExit sets GIsRequestingExit and posts
+    // WM_QUIT). The browser has no process to end: the caller asks this after each tick and leaves the game its own way.
+    exitRequested(){const flag=exports['?GIsRequestingExit@@3HA'];return !!(ui.session.quitRequested||(flag&&get(flag)));},
+    // Class name of a live object (e.g. the GUI page on top of the menu stack).
+    objectClass(address){try{return address?objectName(get(address+0x28)):null;}catch{return null;}},
     // Load an object by full name through the original UObject::StaticLoadObject (packages are decrypted by the engine's
     // own reader) and return its raw memory, for extracting textures such as T_AA2_Maps.LevelShots.* map pictures.
     loadObject(fullName,className='Texture',bytes=0x200){const sl=exports[Object.keys(exports).find(k=>k.startsWith('?StaticLoadObject@UObject@@'))];

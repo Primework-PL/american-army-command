@@ -5,7 +5,7 @@ import {windowInsets} from './window-geometry.mjs';
 export function createWindowSession({view,objects,events,invokeProc,display={width:1920,height:1080},now=()=>0,threadId=0x1000,processId=0x800,onWindow=()=>{}}){
  const get=p=>view.getUint32(p,true),put=(p,v)=>view.setUint32(p,v>>>0,true),putInt=(p,v)=>view.setInt32(p,v|0,true),getInt=p=>view.getInt32(p,true);
  const out=(value,bytes,error=0)=>({handled:true,value:value>>>0,bytes,error});
- const queue=[];let active=0,capture=0,cursorShown=0,cursor=0,clip=null,position={x:display.width>>1,y:display.height>>1},nextPaint=0xdc000000;
+ const queue=[];let quitCode=null;let active=0,capture=0,cursorShown=0,cursor=0,clip=null,position={x:display.width>>1,y:display.height>>1},nextPaint=0xdc000000;
  const window=h=>{const w=objects.get(h);return w&&w.type==='window'?w:null;};
  const clientSize=w=>({width:w.width-w.insets.left-w.insets.right,height:w.height-w.insets.top-w.insets.bottom});
  const rectIn=p=>{if(!p||p+16>view.byteLength)throw Error('Rectangle pointer out of bounds');return Array.from({length:4},(_,i)=>getInt(p+4*i));};
@@ -91,6 +91,9 @@ export function createWindowSession({view,objects,events,invokeProc,display={wid
    if(symbol==='GetParent'){const w=window(a(0));return out(w?w.parent||0:0,4,w?0:1400);}
    if(symbol==='GetWindow'){const w=window(a(0));if(!w)return out(0,8,1400);if(a(1)!==4)throw Error('Unsupported GetWindow relationship '+a(1));return out(0,8);}
    if(symbol==='GetWindowThreadProcessId'){const w=window(a(0));if(!w)return out(0,8,1400);if(a(1)){if(a(1)+4>view.byteLength)return out(0,8,87);put(a(1),processId);}return out(threadId,8);}
+   // Exit/Quit (menu button or console): appRequestExit(0) posts WM_QUIT to end the WinMain loop. There is no process
+   // to end in a browser; the request is kept (quitRequested) and the live session reports it to the launcher.
+   if(symbol==='PostQuitMessage'){quitCode=a(0)|0;events.push({operation:symbol,code:quitCode});return out(0,4);}
    if(symbol==='PostMessageW'||symbol==='PostMessageA'){if(a(0)===0xffff)throw Error('Broadcast window messages unsupported');if(a(0)&&!window(a(0)))return out(0,16,1400);if(queue.length>=10000)return out(0,16,1816);queue.push({handle:a(0),message:a(1),wparam:a(2),lparam:a(3),time:now()>>>0,x:position.x,y:position.y});return out(1,16);}
    if(symbol==='PeekMessageW'||symbol==='PeekMessageA'){
     const p=a(0),filter=a(1),low=a(2),high=a(3),flags=a(4);peekStats.calls++;if(queue.length)peekStats.withQueue.push({filter,low,high,flags,first:queue[0].message});if(peekStats.withQueue.length>20)peekStats.withQueue.shift();if(!p||p+28>view.byteLength)return out(0,20,87);if(flags&~1)throw Error('Unsupported PeekMessage flags 0x'+flags.toString(16));
@@ -121,5 +124,5 @@ export function createWindowSession({view,objects,events,invokeProc,display={wid
   if((m.message===0x100||m.message===0x104)){const vk=m.wparam;const ch=vk>=0x30&&vk<=0x39?vk:vk>=0x41&&vk<=0x5a?vk+32:vk===0x20?0x20:vk===0x0d?0x0d:vk===0x1b?0x1b:vk===0x08?0x08:vk===0x09?0x09:0;if(ch)queue.unshift({...m,message:m.message===0x104?0x106:0x102,wparam:ch});}
   if(m.handle&&window(m.handle))send(m.handle,m.message,m.wparam,m.lparam);}
   return n;}
- return {call,defaultMessage,queue,pump,peekStats,created:h=>onWindow(h,'created'),restyle:(h,style,exStyle)=>{const w=window(h);if(!w)throw Error('Restyle requires a window');restyle(h,w,style,exStyle);},show:(h,visible)=>{const w=window(h);if(!w)throw Error('Show requires a window');show(h,w,visible);},state:()=>({active,capture,cursorShown,cursor,clip,position})};
+ return {call,defaultMessage,queue,pump,peekStats,get quitRequested(){return quitCode!==null;},created:h=>onWindow(h,'created'),restyle:(h,style,exStyle)=>{const w=window(h);if(!w)throw Error('Restyle requires a window');restyle(h,w,style,exStyle);},show:(h,visible)=>{const w=window(h);if(!w)throw Error('Show requires a window');show(h,w,visible);},state:()=>({active,capture,cursorShown,cursor,clip,position})};
 }

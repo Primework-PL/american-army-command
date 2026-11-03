@@ -17,7 +17,7 @@ function takeSnapshot(){wantSnap=false;if(!snapCanvas?.convertToBlob)return self
  snapCanvas.convertToBlob({type:'image/jpeg',quality:.9}).then(blob=>self.postMessage({status:'SNAPSHOT',blob}),()=>self.postMessage({status:'SNAPSHOT',blob:null}));}
 // Sound: OpenAL operations from the engine, sent to the page once per frame (PCM planes are transferred, not copied).
 const audioOps=[];const flushAudio=()=>{if(!audioOps.length)return;const ops=audioOps.splice(0);const transfer=[];for(const o of ops)if(o.planes)for(const p of o.planes)transfer.push(p.buffer);self.postMessage({status:'AUDIO',ops},transfer);};
-function applyInput(m){if(!liveSession)return pendingInput.push(m);
+function applyInput(m){if(!liveSession)return pendingInput.push(m);if(sessionControl(m))return;
  // Diagnostics: summary of the next N draws (formats, stage ops, blend/alpha states) as an EXEC reply.
  if(m.kind==='drawdump'){const out=[],n=m.count||300;globalThis.aacSlotCounts={};globalThis.aacCallSeq=[];globalThis.aacDrawDump=p=>{const rs=p.renderStates;
    out.push({t:p.type,n:p.primitives,fvf:p.fvf,decl:!!p.elements,tex:p.textures.map(x=>x?x.resource.format+':'+x.resource.levels[0].width+'x'+x.resource.levels[0].height:0),
@@ -33,18 +33,45 @@ function watchLevelFrames(){frameWatch={n:0,draws:0,at:performance.now()};global
 function reportLevelFrames(){if(!frameWatch||!frameWatch.draws)return;frameWatch.n++;
  self.postMessage({status:'FRAME',n:frameWatch.n,draws:frameWatch.draws,ms:Math.round(performance.now()-frameWatch.at)});frameWatch.draws=0;
  if(frameWatch.n>=3){frameWatch=null;globalThis.aacPresent=undefined;}}
+// Leaving and the game's own Settings page (the launcher side is gameSession* in launcher/launcher.js).
+// - Exit/Quit (menu button, console EXIT/QUIT): the engine asks to end the process (appRequestExit, WM_QUIT); the
+//   launcher gets {status:'LEAVE',reason:'exit'} once and leaves the server the same way as its red Exit button.
+// - Settings in the in-game menu (Esc): the game pushes its main menu page (AAMainMenu, Settings tab) over the in-game
+//   menu (AAGameMenu). The launcher gets {status:'GAME_SETTINGS'} and opens its own settings panel over the game; when
+//   that panel closes it sends {kind:'closeGameSettings'} and the original page gets an Esc key (its own close), so
+//   the player is back in the in-game menu. (Calling GUIController.CloseMenu through ProcessEvent did not close it and
+//   broke later console commands, so the engine's own key path is used.) The panel's "game's own settings" button leaves the
+//   original page open instead (key bindings). The top page is read from the GUIController's ActivePage a few times a
+//   second (no hook in the engine's hot paths).
+// - {kind:'fpsLimit',fps} changes the frame limit of the running game (0 = unlimited).
+let frameLimitMs=0,exitReported=false;const menuWatch={ctrl:0,scanAt:-1e9,frames:0,top:null};
+function sessionControl(m){if(m.kind==='fpsLimit'){const f=Number(m.fps)||0;frameLimitMs=f>0?1000/f:0;return true;}
+ if(m.kind==='closeGameSettings'){const s=liveSession;let r={ok:false,error:'no settings page'};
+  try{const page=menuWatch.ctrl&&s.readObject(menuWatch.ctrl,['ActivePage']).ActivePage;if(page&&s.objectClass(page)==='AAMainMenu'){s.key('Escape',true);setTimeout(()=>liveSession.key('Escape',false),120);r={ok:true};}}
+  catch(err){r={ok:false,error:String(err&&err.message||err)};}
+  self.postMessage({status:'EXEC',id:m.id,command:'closeGameSettings',ok:!!r.ok,error:r.error});return true;}
+ return false;}
+function watchSession(session){
+ if(!exitReported&&session.exitRequested?.()){exitReported=true;self.postMessage({status:'LEAVE',reason:'exit'});}
+ if(++menuWatch.frames%8||!session.readObject||!session.objectClass)return;
+ try{if(!menuWatch.ctrl||!/GUIController$/.test(session.objectClass(menuWatch.ctrl)||'')){menuWatch.ctrl=0;const now=performance.now();if(now-menuWatch.scanAt<5000)return;menuWatch.scanAt=now;
+   const found=session.liveObjects('GUIController',[]);menuWatch.ctrl=found.length?found[found.length-1].address:0;if(!menuWatch.ctrl)return;}
+  const page=session.readObject(menuWatch.ctrl,['ActivePage']).ActivePage;const top=page?session.objectClass(page):null;const before=menuWatch.top;menuWatch.top=top;
+  if(top==='AAMainMenu'&&before==='AAGameMenu')self.postMessage({status:'GAME_SETTINGS'});}
+ catch(err){menuWatch.ctrl=0;}}
 function runLive(session,fpsLimit){
- const minFrameMs=fpsLimit>0?1000/fpsLimit:0;
+ frameLimitMs=fpsLimit>0?1000/fpsLimit:0;
  liveSession=session;pendingInput.splice(0).forEach(applyInput);let heapReports=0;let last=performance.now(),second=last,frames=0,failed=null;
  const frame=()=>{const now=performance.now();const r=session.tick((now-last)/1000);last=now;frames++;flushAudio();if(frameWatch)reportLevelFrames();if(wantSnap)takeSnapshot();
   if(!r.ok){failed=r.error;self.postMessage({status:'LIVE_STOPPED',error:r.error,state:session.state()});
    // The stop is also saved on the launcher server (outputs/browser-init-<run>.json): browser, error and the last log
    // lines, so a crash in one browser (e.g. Safari's stack overflow) can be studied without its console.
    fetch(new URL('__test-result',import.meta.url),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({runId,status:'FAIL',kind:'live-stopped',error:r.error,state:session.state(),userAgent:navigator.userAgent,logs:logTail.slice(-200)})}).catch(()=>{});return;}
+  watchSession(session);
   if(now-second>=1000){self.postMessage({status:'LIVE',ticksPerSecond:Math.round(frames*1000/(now-second)),state:session.state()});second=now;frames=0;
    // Every 10 s a heap line in the game log (realloc moves and copies, fragmentation) for performance checks.
    if(session.heap&&++heapReports%10===0){const h=session.heap();self.postMessage({status:'LOG',line:`[heap] live ${h.liveAllocations} blocks ${(h.liveBytes/1048576).toFixed(1)} MB, free ranges ${h.freeRanges}, realloc moves ${h.reallocMoves}, copied ${(h.reallocCopiedBytes/1048576).toFixed(1)} MB, reused ${h.reusedAllocations}, realloc calls ${h.reallocCalls} (null ${h.reallocNullCalls}, free ${h.reallocFreeCalls})`});}}
-  const wait=minFrameMs-(performance.now()-now);if(wait>0)setTimeout(frame,wait);else next.port2.postMessage(0);};
+  const wait=frameLimitMs-(performance.now()-now);if(wait>0)setTimeout(frame,wait);else next.port2.postMessage(0);};
  // Unlimited fps: the next frame comes from a MessageChannel task. Chained setTimeout(0) is clamped to 4 ms by browsers
  // (Safari too), which cost ~16% of every 25 ms frame; a message still lets input and network messages run in between.
  const next=new MessageChannel();next.port1.onmessage=frame;
