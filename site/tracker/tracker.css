@@ -1,0 +1,47 @@
+/* aao285.gg/tracker: public stats in the launcher's ranking look (podium, coloured columns, insignia, flags). */
+.tracker-page .photo{filter:brightness(.5) saturate(.9)}
+.tracker{padding-top:120px}
+.tk-head{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;margin-bottom:26px}
+.tk-title{margin:10px 0 6px;font:700 clamp(56px,7vw,var(--aac-text-h1,72px))/.9 var(--aac-font-display);text-transform:uppercase;color:var(--aac-text)}
+.tk-sub{margin:0;color:var(--aac-text-2)}
+.seg{display:flex;gap:4px;padding:4px;border-radius:8px;background:var(--aac-glass-soft);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);box-shadow:inset 0 0 0 1px var(--aac-edge-glass)}
+.seg button{border:0;cursor:pointer;background:none;color:var(--aac-muted);font:700 17px/1 var(--aac-font-display);letter-spacing:.12em;text-transform:uppercase;padding:13px 22px;border-radius:6px}
+.seg button:hover{color:var(--aac-text)}
+.seg button[aria-selected=true],.seg button[aria-pressed=true]{background:rgba(255,255,255,.12);color:var(--aac-text)}
+.seg.small button{font-size:14px;padding:10px 14px}
+.filters{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.filters input,.filters select{height:44px;padding:0 14px;border-radius:6px;border:1px solid var(--aac-edge,#2a2e33);background:var(--aac-field);color:var(--aac-text);font:15px var(--aac-font-body);min-width:200px}
+.filters input:focus,.filters select:focus{outline:none;border-color:var(--aac-gold)}
+.filters select option{background:#141619}
+.pageinfo{margin-left:auto;color:var(--aac-muted);font-size:14px}
+.tablewrap{overflow-x:auto}
+.tk-table .pl{cursor:pointer}
+.tk-table .pl:hover{text-decoration:underline}
+.tk-table td.time{color:var(--aac-text-2)}
+.tk-table tr.me td{background:rgba(217,164,65,.12)}
+.ind{display:inline-block;width:70px;height:6px;border-radius:3px;background:var(--aac-field);overflow:hidden;vertical-align:middle}.ind span{display:block;height:100%}
+.ind.a span{background:var(--aac-activity,#d9a441)}.ind.p span{background:var(--aac-popularity,#a3bf6b)}.ind.e span{background:var(--aac-experience,#6fa8dc)}
+.pager{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.pager button{min-width:42px;height:38px;border:0;border-radius:6px;cursor:pointer;background:var(--aac-tile);color:var(--aac-text-2);font:600 14px var(--aac-font-data)}
+.pager button:hover{background:var(--aac-tile-strong)}
+.pager button[aria-current=page]{background:var(--aac-gold);color:var(--aac-on-gold)}
+.tk-note{margin-top:14px}
+.scrim{position:fixed;inset:0;z-index:40;background:rgba(8,9,11,.55)}
+.jacket{position:fixed;top:0;right:0;bottom:0;z-index:41;width:min(640px,100%);overflow:auto;border-radius:14px 0 0 14px;padding:28px 30px 40px;display:flex;flex-direction:column;gap:18px}
+.jacket[hidden],.scrim[hidden]{display:none}
+.j-top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+.j-name{display:flex;align-items:center;gap:14px}
+.j-name img.ins{width:56px;height:56px;object-fit:contain}
+.j-name h2{margin:0;font:700 40px/.95 var(--aac-font-display);color:var(--aac-text);word-break:break-all}
+.j-name p{margin:6px 0 0;color:var(--aac-muted);font-size:14px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.j-name p img{width:22px;height:15px;border-radius:2px}
+.j-tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.j-tiles .tile .big{font-size:26px}
+.honorbar{display:flex;flex-direction:column;gap:8px;padding:16px 18px;border-radius:10px;background:var(--aac-tile)}
+.honorbar .bar{height:8px;border-radius:4px;background:var(--aac-field);overflow:hidden}.honorbar .bar span{display:block;height:100%;background:var(--aac-honor)}
+.honorbar .row{display:flex;justify-content:space-between;font-size:14px;color:var(--aac-text-2)}
+.j-sec h3{margin:6px 0 10px;font:700 18px/1 var(--aac-font-display);letter-spacing:.1em;text-transform:uppercase;color:var(--aac-text-2)}
+.j-maps td{font-size:14px}
+.chip{font-size:13px;padding:5px 9px;border-radius:4px;background:var(--aac-tile);color:var(--aac-text-2);margin:0 6px 6px 0;display:inline-block}
+@media (max-width:960px){.tracker{padding-top:100px}.filters input,.filters select{min-width:0;flex:1 1 140px}.pageinfo{margin-left:0}.j-tiles{grid-template-columns:repeat(2,1fr)}.jacket{border-radius:0}}
+.j-maps tr td:first-child{font:600 14px var(--aac-font-body);color:var(--aac-text)}

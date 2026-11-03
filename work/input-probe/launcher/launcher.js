@@ -62,7 +62,7 @@ const EXTRA={
  reportAgain:{en:'You already reported this player today.',pl:'Ten gracz był już dziś przez Ciebie zgłoszony.'},reportTooMany:{en:'Too many reports, try again later.',pl:'Za dużo zgłoszeń, spróbuj później.'},
  helpReportQ:{en:'How do I report a cheater?',pl:'Jak zgłosić cheatera?'},
  helpReportA:{en:'Open the player\'s Personnel Jacket (click their name in the chat or the ranking) and choose Report player.',pl:'Otwórz Personnel Jacket gracza (kliknij jego nick w czacie albo w rankingu) i wybierz Zgłoś gracza.'},
- ranking:{en:'Ranking',pl:'Ranking'},honor:{en:'Honor',pl:'Honor'},
+ ranking:{en:'Tracker',pl:'Tracker'},honor:{en:'Honor',pl:'Honor'},
  honorN:{en:'Honor {n}',pl:'Honor {n}'},memberSince:{en:'Member since {d}',pl:'Gracz od {d}'},
  friendsOnline:{en:'{n} of {total} online',pl:'{n} z {total} online'},onlineInGame:{en:'Online · in game',pl:'Online · w grze'},
  onlineLauncher:{en:'Online · in the launcher',pl:'Online · w launcherze'},lastSeen:{en:'Offline · last seen {t}',pl:'Offline · ostatnio {t}'},

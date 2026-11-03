@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AAO285 Tracker · Players, ranks and clans</title>
+<meta name="description" content="AAO285 Tracker: public stats of America's Army 2.8.5 players. Honor, kills, deaths, K/D, score, maps and personnel jackets.">
+<meta name="theme-color" content="#0b0c0e">
+<link rel="stylesheet" href="../assets/fonts.css">
+<link rel="stylesheet" href="../assets/tokens.css?v=2">
+<link rel="stylesheet" href="../site.css?v=202611030114">
+<link rel="stylesheet" href="tracker.css?v=202611030114">
+</head>
+<body class="scrolled tracker-page">
+<div class="photo" aria-hidden="true"></div>
+
+<header class="topbar">
+  <div class="wrap topbar-in">
+    <a class="logo" href="/" aria-label="AAO285 home"><img src="../assets/img/aa-logo.png" alt="America's Army"></a>
+    <nav class="topnav" aria-label="Main">
+      <div class="lang">
+        <button type="button" class="btn btn-top lang-current" aria-haspopup="menu" aria-expanded="false" aria-label="Language"><img class="lang-flag" src="../assets/icons/flag-en-small.svg" alt=""><span class="lang-name">English</span><svg class="chev" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+        <div class="lang-menu" role="menu" hidden>
+          <button type="button" role="menuitemradio" data-lang="en" aria-pressed="true"><img src="../assets/icons/flag-en-small.svg" alt="">English</button>
+          <button type="button" role="menuitemradio" data-lang="pl" aria-pressed="false"><img src="../assets/icons/flag-pl-small.svg" alt="">Polski</button>
+        </div>
+      </div>
+      <a class="btn btn-top btn-discord hide-sm" href="https://discord.gg/qvRBXsCzH" target="_blank" rel="noopener"><svg class="ico-discord" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.317 4.37a19.79 19.79 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.865-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.74 19.74 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.1 13.1 0 0 1-1.872-.892.077.077 0 0 1-.008-.128c.126-.094.252-.192.372-.291a.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.009c.12.1.246.198.373.292a.077.077 0 0 1-.006.127 12.3 12.3 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.029 19.84 19.84 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.095 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.095 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg><span>Discord</span></a>
+      <a class="btn btn-top btn-signin" href="https://play.aao285.gg/" data-i18n="playOnline">Play online</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap tracker">
+  <div class="tk-head">
+    <div>
+      <p class="eyebrow" data-i18n="eyebrow">America's Army 2.8.5 · public stats</p>
+      <h1 class="tk-title">Tracker</h1>
+      <p class="tk-sub" id="summary">&nbsp;</p>
+    </div>
+    <div class="seg" role="tablist" id="tabs">
+      <button type="button" role="tab" data-tab="players" aria-selected="true" data-i18n="tabPlayers">Players</button>
+      <button type="button" role="tab" data-tab="ranks" aria-selected="false" data-i18n="tabRanks">Ranks</button>
+      <button type="button" role="tab" data-tab="clans" aria-selected="false" data-i18n="tabClans">Clans</button>
+    </div>
+  </div>
+
+  <div class="podium" id="podium"></div>
+
+  <section class="glass panel" id="listPanel">
+    <form class="filters" id="filters">
+      <input type="search" name="q" id="q" data-ph="search" placeholder="Search player" autocomplete="off">
+      <select name="country" id="country"><option value="" data-i18n="allCountries">All countries</option></select>
+      <select name="map" id="map"><option value="" data-i18n="allMaps">All maps</option></select>
+      <div class="seg small" id="period">
+        <button type="button" data-period="all" aria-pressed="true" data-i18n="allTime">All time</button>
+        <button type="button" data-period="30d" aria-pressed="false" data-i18n="d30">30 days</button>
+        <button type="button" data-period="7d" aria-pressed="false" data-i18n="d7">7 days</button>
+      </div>
+      <span class="pageinfo" id="pageInfo"></span>
+    </form>
+    <div class="tablewrap"><table class="rk tk-table" id="table"><thead></thead><tbody><tr><td class="empty" data-i18n="loading">Loading...</td></tr></tbody></table></div>
+    <div class="pager" id="pager"></div>
+  </section>
+  <p class="disclaimer left tk-note" data-i18n="note">Only ranked servers count, and only rounds with at least three players. Imported Battletracker / AATracker history is marked in each jacket.</p>
+</main>
+
+<aside class="jacket glass" id="jacket" hidden aria-label="Personnel jacket"></aside>
+<div class="scrim" id="scrim" hidden></div>
+
+<footer class="wrap foot">
+  <div class="foot-row">
+    <img src="../assets/img/aa-logo.png" alt="" class="foot-logo">
+    <nav class="foot-nav" aria-label="Footer"><a href="/" data-i18n="home">Home</a><a href="https://play.aao285.gg/" data-i18n="playOnline">Play online</a><a href="https://discord.gg/qvRBXsCzH" target="_blank" rel="noopener">Discord</a></nav>
+  </div>
+  <p class="disclaimer left" data-i18n="footNote">Fan project, non-commercial, not affiliated with or endorsed by the U.S. Army. America's Army is a trademark of the U.S. Army.</p>
+</footer>
+<script src="tracker.js?v=202611030114" defer></script>
+</body>
+</html>

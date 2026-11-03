@@ -6,12 +6,12 @@
     ['Staff Sergeant','SSG','ssg',60],['Sergeant First Class','SFC','sfc',70],['Master Sergeant','MSG','msg',80],['Sergeant Major','SGM','sgm',90],['Lieutenant','LT','1lt',100],
     ['Captain','CPT','cpt',104],['Major','MAJ','maj',107],['General','GEN','gen',110]];
   const PL = {
-    ranking:'Ranking',donate:'Wesprzyj',help:'Pomoc',signIn:'Zaloguj',heroEyebrow:"America's Army 2.8.5 w przeglądarce",heroL1:'Oryginalna gra.',heroL2:'Zero instalacji.',
+    ranking:'Tracker',donate:'Wesprzyj',help:'Pomoc',signIn:'Zaloguj',heroEyebrow:"America's Army 2.8.5 w przeglądarce",heroL1:'Oryginalna gra.',heroL2:'Zero instalacji.',
     heroLead:"Klasyczne America's Army uruchomione w przeglądarce. Jedno konto, Twoja nazwa w grze i serwery społeczności.",playOnline:'Graj online',playersOnline:'Graczy online',
     liveServer:'Serwer na żywo',official:'Oficjalny',players:'graczy',disclaimer:"Projekt fanowski, niezwiązany z armią USA. America's Army jest znakiem towarowym armii USA.",
     tPlayers:'Graczy w rankingu',tKills:'Zabójstw w statystykach',tServers:'Serwerów online',tMaps:'Klasycznych map',
     srvEyebrow:'Teraz na froncie',srvTitle:'Serwery',openBrowser:'Otwórz listę serwerów',colServer:'Serwer',colMap:'Mapa',colPlayers:'Gracze',loading:'Wczytywanie...',
-    rkEyebrow:'Personnel Jacket · Honor · jak w Battletrackerze',fullRanking:'Pełny ranking',colPlayer:'Gracz',colHonor:'Honor',colKills:'Zabójstwa',colDeaths:'Śmierci',colScore:'Wynik',
+    rkEyebrow:'Personnel Jacket · Honor · jak w Battletrackerze',fullRanking:'Pełny tracker',colPlayer:'Gracz',colHonor:'Honor',colKills:'Zabójstwa',colDeaths:'Śmierci',colScore:'Wynik',
     howEyebrow:'Trzy kroki do akcji',howTitle:'Z przeglądarki prosto na linię frontu',s1t:'Zaciąg',s1:'Załóż konto z nazwą gracza albo zaloguj się przez Discord lub Google. To Twoja nazwa w grze, w tabeli wyników i w Personnel Jacket.',
     s2t:'Wybierz serwer',s2:'Zobacz mapę, graczy i ping, dołącz jednym kliknięciem. Treningi uczą podstaw, a tryb free roam pozwala pochodzić po mapach.',
     s3t:'Do boju',s3:'Gra ładuje się w karcie. Wybierz drużynę i klasę uzbrojenia, przestrzegaj zasad ROE i wykonaj misję razem z drużyną.',
