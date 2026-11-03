@@ -1,9 +1,9 @@
 /* aao285.gg website: the launcher's visual language (assets/tokens.css: same top bar, buttons, Play Online, server
    card, rows, ranking colours) with the website's spacing: content in a centred 1360 px column, side padding 20-48 px. */
-:root{--pad:clamp(20px,4vw,48px);--max:1360px;--blur:var(--aac-blur,blur(24px) saturate(140%))}
+:root{--body-text:#b9c0c7;--pad:clamp(20px,4vw,48px);--max:1360px;--blur:var(--aac-blur,blur(24px) saturate(140%))}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--aac-ground);color:var(--aac-text-body);font:16px/1.6 var(--aac-font-body);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body{margin:0;background:var(--aac-ground);color:var(--body-text);font:16px/1.6 var(--aac-font-body);-webkit-font-smoothing:antialiased;overflow-x:hidden}
 img{max-width:100%;display:block}
 a{color:inherit}
 :focus-visible{outline:2px solid var(--aac-gold);outline-offset:3px;border-radius:4px}
@@ -139,7 +139,7 @@ table.rk{width:100%;border-collapse:separate;border-spacing:0 6px}
 .steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
 .step{padding:28px 26px 30px;position:relative;overflow:hidden}
 .step-no{display:block;font-size:14px;color:var(--aac-gold-text);margin-bottom:22px;letter-spacing:.1em}
-.step p,.feature p,.comm p{margin:0;color:var(--aac-text-body)}
+.step p,.feature p,.comm p{margin:0;color:var(--body-text)}
 .features{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
 .feature{padding:26px}
 .feature.wide{grid-column:span 2;display:grid;grid-template-columns:1.1fr 1fr;padding:0;overflow:hidden}
@@ -193,3 +193,7 @@ table.rk{width:100%;border-collapse:separate;border-spacing:0 6px}
 
 .btn-discord .ico-discord{width:22px;height:22px;flex:none}
 .topnav .btn-top,.topnav .lang-current{height:var(--aac-h-small,44px);line-height:1}
+
+/* Scrolled header: buttons keep a visible plate on the darker bar */
+body.scrolled .topnav .btn-top:not(.btn-donate):not(.btn-discord){background:rgba(48,52,58,.72)}
+body.scrolled .topnav .btn-top:not(.btn-donate):not(.btn-discord):hover{background:rgba(64,69,76,.85)}

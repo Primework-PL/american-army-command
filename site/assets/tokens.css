@@ -53,7 +53,7 @@
   --aac-text-h3: 24px;        /* card titles */
   --aac-text-label: 14px;     /* labels: weight 600, letter-spacing 0.16em, uppercase */
   --aac-text-body-lg: 17px;
-  --aac-text-body: 15px;
+  --aac-text-body-size: 15px; /* was a second --aac-text-body, which overrode the colour */
   --aac-text-small: 13px;
   --aac-text-data-xl: 34px;
   --aac-text-data: 15px;
