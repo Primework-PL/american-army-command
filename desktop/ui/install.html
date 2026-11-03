@@ -1,0 +1,38 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>AAO285 – Game files</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'">
+<link rel="stylesheet" href="ui.css">
+<style>
+ body{display:flex;flex-direction:column;background:radial-gradient(ellipse at 50% -10%,#1b1e22 0,#0b0c0e 60%)}
+ header{display:flex;align-items:center;gap:14px;padding:18px 22px 10px}
+ header img{width:44px;height:44px}header h1{font-size:26px}header p{margin:0;font-size:13px}
+ main{flex:1;display:flex;flex-direction:column;gap:14px;padding:6px 22px 18px;min-height:0}
+ .card{background:var(--tile);border:1px solid var(--edge-glass);border-radius:8px;padding:12px 14px}
+ .row{display:flex;align-items:center;gap:10px}.grow{flex:1;min-width:0}
+ .path{font:12px ui-monospace,Menlo,monospace;color:var(--text-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .label{font:600 13px var(--display);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+ #packs{flex:1;overflow:auto;min-height:120px;padding:4px}
+ .pack{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:6px;cursor:pointer}
+ .pack:hover{background:var(--tile-strong)}.pack.sel{background:var(--tile-active)}
+ .pack input{accent-color:var(--gold);width:16px;height:16px}.pack .n{flex:1}.pack .s{color:var(--muted);font-size:12px;white-space:nowrap}
+ .pack .ok{color:var(--online)}.pack.full .n{font-weight:600}
+ .pack.disabled{opacity:.45}
+ #progress .bar{height:10px;margin:8px 0 6px}
+ #pline{display:flex;justify-content:space-between;gap:12px;font-size:12px}#cur{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ footer{display:flex;gap:10px;align-items:center;padding:12px 22px 18px;border-top:1px solid var(--edge-glass)}
+</style></head><body>
+<header><img src="../assets/aao285-emblem.png" alt=""><div><h1>Game files</h1>
+<p class="muted">Install the America's Army 2.8.5 files on this computer once. The game then loads them from disk instead of downloading them every time.</p></div></header>
+<main>
+ <div class="card"><div class="label">Install folder</div>
+  <div class="row" style="margin-top:6px"><div class="path grow" id="dir"></div>
+  <button class="btn link" id="open">Open</button><button class="btn" id="choose">Change…</button></div>
+  <div class="faint" id="space" style="font-size:12px;margin-top:4px"></div></div>
+ <div class="card" style="flex:1;display:flex;flex-direction:column;min-height:0"><div class="row"><div class="label grow">What to install</div><span class="faint" id="installed" style="font-size:12px"></span></div>
+  <div id="packs"></div></div>
+ <div class="card" id="progress"><div class="row"><div class="label grow" id="ptitle">Ready</div><span id="pct" class="display" style="font-size:18px"></span></div>
+  <div class="bar"><i id="pbar"></i></div><div id="pline"><span id="cur" class="faint"></span><span id="speed" class="muted"></span></div>
+  <div id="error" class="err" style="font-size:12px;margin-top:4px"></div></div>
+</main>
+<footer><button class="btn link" id="verify">Check files</button><button class="btn link" id="remove">Remove</button><div class="grow"></div>
+<button class="btn" id="play">Back to launcher</button><button class="btn primary" id="go">Install</button></footer>
+<script src="install.js"></script></body></html>

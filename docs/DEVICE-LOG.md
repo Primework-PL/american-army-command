@@ -3,6 +3,35 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-03 [MAC] Desktop launcher (desktop/, Electron): play.aao285.gg in its own window + game files on disk; zips for macOS and Windows
+
+- Asked (owner): a desktop launcher built like our system, 1:1 the same as play: standard window size with fullscreen,
+  sign-in with the platform, server list, installs all game files; an installer zip to put on the site. Later: full
+  cross-play with the browser (same servers, version, relay, version check).
+- Built desktop/ (Electron 45.2.1 = Chromium 156, electron-builder 26.18.0, pinned): window 1280x800 content (min
+  1024x640, remembered), F11 / Ctrl+Cmd+F fullscreen, dark native title bar, AAO285 icon (.icns/.ico from the
+  emblem), splash with the logo, offline page. Loads the live https://play.aao285.gg (or --url=...), adds COOP/COEP
+  when missing, persistent storage, Chrome user agent without "Electron" (Google sign-in), external links to the
+  system browser, Google/Discord OAuth inside the window (302s reach Chromium as redirects, the state cookie is
+  kept). Game > Game Files...: install all files (4.5 GB) or one map's set (preload/*.json), choose folder, disk
+  space check, 8 parallel 8 MB range requests, pause/resume also across restarts, size+ETag check, Check files,
+  Remove. raw-files/ are then served from disk (protocol.handle), everything else goes to the server unchanged.
+  Menu: Reload, Clear cache, Open logs folder, About, Check for updates (stub: https://aao285.gg/downloads/latest.json,
+  nothing published). window.aao285Desktop bridge for the page; launcher.js NOT changed.
+- Cross-play: the app has no game build of its own (page, wasm, workers, files.json, server list, /net relay all
+  live from play.aao285.gg); installed files are served only after a HEAD check against the server at every start
+  (size + ETag), so desktop and browser always run the same data and version.
+- Verified: production read-only (page, crossOriginIsolated, WebGPU adapter, persist=true, 2 servers, language
+  switch, fullscreen on/off); local serve-isolated.py with throwaway data: sign-up + session cookie, fake OAuth
+  client -> Google/Discord pages in the window with aa_oauth cookie, Bridge + Urban Assault sets installed, Urban
+  Assault free roam rendered from disk (500 requests from disk, ~57 fps); production download 12 MB/s, pause/resume
+  and resume after restart. Bridge free roam shows a grey world also without the desktop files (not a desktop issue).
+- Builds (not uploaded): desktop/dist/AAO285-0.1.0-mac-arm64.zip, -mac-x64.zip (ad-hoc signed), -win-x64.zip
+  (portable, unsigned, exe keeps Electron's embedded icon because rcedit needs wine).
+- Open: Developer ID + notarization and a Windows certificate (Gatekeeper/SmartScreen steps in desktop/README.md);
+  OPFS still fills in the app too (small launcher.js hook could skip it when window.aao285Desktop exists); Google may
+  still refuse in-app sign-in, so test with the real client ID; test the Windows zip on the PC.
+
 ## 2026-11-03 [MAC] Personnel jacket: "Stats over time" replaces the Daily score bars
 
 - Asked (owner): the community likes aadrama.com's "Stats over time"; replace our Daily score with a chart + table,

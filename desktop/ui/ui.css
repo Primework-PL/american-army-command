@@ -1,0 +1,18 @@
+/* Local pages of the desktop app (splash, game files, offline). Colors from work/input-probe/launcher/tokens.css. */
+@font-face{font-family:'Barlow Condensed';font-weight:600;src:url(../assets/barlow-condensed-latin-600-normal.woff2) format('woff2');}
+@font-face{font-family:'Barlow Condensed';font-weight:700;src:url(../assets/barlow-condensed-latin-700-normal.woff2) format('woff2');}
+:root{--ground:#0b0c0e;--panel:#141619;--tile:rgba(255,255,255,.045);--tile-strong:rgba(255,255,255,.07);--tile-active:rgba(255,255,255,.11);
+ --edge:#2a2e33;--edge-glass:rgba(255,255,255,.09);--text:#e9ecef;--text-2:#c3cad1;--muted:#9aa3ad;--faint:#8a929b;
+ --gold:#d9a441;--gold-hover:#e8b65a;--on-gold:#141619;--online:#a3bf6b;--error:#e0605a;--error-text:#f07a74;
+ --display:'Barlow Condensed','Arial Narrow',system-ui,sans-serif;--body:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;color-scheme:dark;}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--ground);color:var(--text);font:14px/1.45 var(--body);-webkit-user-select:none;user-select:none}
+h1,h2,.display{font-family:var(--display);font-weight:700;letter-spacing:.04em;text-transform:uppercase;margin:0}
+.btn{appearance:none;border:1px solid var(--edge-glass);background:var(--tile-strong);color:var(--text);font:600 15px var(--display);letter-spacing:.06em;
+ text-transform:uppercase;padding:9px 18px;border-radius:6px;cursor:pointer}
+.btn:hover{background:var(--tile-active)}.btn:disabled{opacity:.45;cursor:default}
+.btn.primary{background:var(--gold);color:var(--on-gold);border-color:transparent}.btn.primary:hover{background:var(--gold-hover)}
+.btn.link{background:none;border:none;color:var(--muted);padding:6px 8px}.btn.link:hover{color:var(--text)}
+.bar{height:6px;border-radius:3px;background:rgba(8,9,11,.5);overflow:hidden;border:1px solid var(--edge-glass)}
+.bar>i{display:block;height:100%;width:0;background:var(--gold);transition:width .25s}
+.muted{color:var(--muted)}.faint{color:var(--faint)}.err{color:var(--error-text)}

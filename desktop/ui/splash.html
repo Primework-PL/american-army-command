@@ -1,0 +1,18 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>AAO285</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'">
+<link rel="stylesheet" href="ui.css">
+<style>
+ body{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;-webkit-app-region:drag;
+  background:radial-gradient(ellipse at 50% 35%,#1b1e22 0,#0b0c0e 70%);border:1px solid var(--edge-glass);overflow:hidden}
+ img{width:360px;height:auto;filter:drop-shadow(0 8px 24px rgba(0,0,0,.6))}
+ .bar{width:300px;height:4px}.bar>i{width:35%;animation:slide 1.3s ease-in-out infinite}
+ @keyframes slide{0%{transform:translateX(-110%)}100%{transform:translateX(300%)}}
+ #status{font:600 14px var(--display);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+ #ver{position:absolute;bottom:10px;right:14px;font-size:11px;color:var(--faint)}
+</style></head><body>
+<img src="../assets/aao285-logo.png" alt="AAO285">
+<div class="bar"><i></i></div>
+<div id="status">Connecting…</div>
+<div id="ver"></div>
+<script src="splash.js"></script>
+</body></html>

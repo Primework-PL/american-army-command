@@ -1,0 +1,83 @@
+{
+  "name": "aao285-desktop",
+  "productName": "AAO285",
+  "version": "0.1.0",
+  "description": "AAO285 desktop launcher: America's Army 2.8.5 from play.aao285.gg in its own window, with the game files installed on disk",
+  "main": "src/main.js",
+  "author": "AAO285",
+  "license": "UNLICENSED",
+  "private": true,
+  "scripts": {
+    "dev": "electron . --dev",
+    "dev:local": "electron . --dev --url=http://127.0.0.1:8767/launcher.html",
+    "icons": "node scripts/make-icons.js",
+    "sync-preload": "node scripts/sync-preload.js",
+    "dist:mac": "npm run sync-preload && electron-builder --mac zip --arm64 --x64",
+    "dist:win": "npm run sync-preload && electron-builder --win zip --x64",
+    "dist": "npm run dist:mac && npm run dist:win"
+  },
+  "devDependencies": {
+    "electron": "45.2.1",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "gg.aao285.desktop",
+    "productName": "AAO285",
+    "artifactName": "AAO285-${version}-${os}-${arch}.${ext}",
+    "copyright": "AAO285 community project",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "src/**",
+      "ui/**",
+      "assets/**",
+      "preload/**",
+      "build/icon.png",
+      "build-info.json",
+      "package.json"
+    ],
+    "asar": true,
+    "compression": "normal",
+    "mac": {
+      "category": "public.app-category.games",
+      "icon": "build/icon.icns",
+      "target": [
+        {
+          "target": "zip",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        }
+      ],
+      "identity": null,
+      "hardenedRuntime": false,
+      "darkModeSupport": true,
+      "extendInfo": {
+        "NSHighResolutionCapable": true,
+        "LSMinimumSystemVersion": "12.0"
+      }
+    },
+    "win": {
+      "icon": "build/icon.ico",
+      "target": [
+        {
+          "target": "zip",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "signAndEditExecutable": false
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "artifactName": "AAO285-Setup-${version}.${ext}"
+    },
+    "publish": null,
+    "afterPack": "scripts/after-pack.js"
+  }
+}
