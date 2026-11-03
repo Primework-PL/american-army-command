@@ -3,6 +3,20 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-03 [MAC] Multiplayer: white menus / grey walls fixed, crash fixed, WebGPU fixes
+
+- Cause of the white team menu, white scoreboard and untextured grey walls on the multiplayer client: D3D9Drv's
+  D3DX-style code (0x1002a8e2, loading screen / font drawing) saves the device state with CreateStateBlock, sets
+  stage 0 to SELECTARG1/DIFFUSE, draws, and restores with Apply. Our state blocks only kept render states, so stage 0
+  stayed on COLORARG1=DIFFUSE and the renderer's own cache believed TEXTURE. State blocks now cover render, texture
+  stage and sampler states, textures, transforms, FVF/declaration, shaders, viewport, scissor and material, and
+  Begin/EndStateBlock records instead of applying. Device Reset now restores D3D9 defaults.
+- D3D9Drv 0x10003740 translated (multiplayer crash "UNTRANSLATED_GUEST_FUNCTION at 0x10003740", PC Chrome).
+- WebGPU: buffers rewritten within one submit get a fresh GPU buffer (writeBuffer runs before the submit's draws),
+  destroy deferred to after submit; FPS headless 45-50 -> 75-90 (uniform batching, dirty-range uploads, cached keys,
+  faster import dispatch).
+- Diagnostics: window.aaDrawDump(n) in the launcher returns a summary of the next n draws in aaExec.
+
 ## 2026-11-03 [MAC] Super-admin console rebuilt (admin.aao285.gg)
 
 - UI in the launcher style (tokens.css copied into admin/, Barlow/Inter/Plex Mono, glass on the darkened photo):

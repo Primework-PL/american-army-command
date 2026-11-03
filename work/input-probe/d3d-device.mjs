@@ -60,21 +60,80 @@ export function createDeviceInterface({view,registerMethod,backend,base=0x2b0000
  // Translated + stored render states merged once per change, not once per draw.
  let stagesCache=null,lightsCache=null,argCaptures=0;// call arguments are kept for the first calls only (diagnostics, not per frame)
  let mergedStates=null,mergedFrom=null;const renderStatesNow=()=>{const t=backend.states.snapshot();if(!mergedStates||mergedFrom!==t){mergedStates={...t,...Object.fromEntries(state.renderStates)};mergedFrom=t;}return mergedStates;};
- const snapshotStates=()=>({...backend.states.snapshot(),...Object.fromEntries(state.renderStates)});
- function stateBlock(){
+ // State blocks (Direct3D 9): CreateStateBlock(type) captures the current device state of that type; Begin/EndStateBlock
+ // records the Set* calls in between; Capture refreshes the captured values; Apply sets them all again. Covered:
+ // render states, texture stage states, sampler states, textures, transforms, FVF / declaration, shaders, viewport,
+ // scissor and material. D3DX-style code (fonts, the loading screen) saves the whole state, draws, and restores it;
+ // with only render states restored, stage 0 stayed on COLORARG1=DIFFUSE and the world lost its textures.
+ const RECORDED_SLOTS=new Set([44,47,49,57,65,67,69,75,87,89,92,107]);let recording=null;
+ const TSS_DEFAULT=(st,t)=>({1:st===0?4:1,2:2,3:1,4:st===0?2:1,5:2,6:1,11:st,24:0,26:1,27:1,28:1})[t];
+ const SAMP_DEFAULT={1:1,2:1,3:1,5:1,6:1,7:0};
+ function recordEntry(slot,a){
+  if(slot===57)return ['rs:'+a(1),a(2)];
+  if(slot===67)return ['tss:'+a(1)+':'+a(2),a(3)];
+  if(slot===69)return ['samp:'+a(1)+':'+a(2),a(3)];
+  if(slot===65)return ['tex:'+a(1),a(2)];
+  if(slot===44)return valid(a(2),64)?['xf:'+a(1),Array.from({length:16},(_,i)=>view.getFloat32(a(2)+i*4,true))]:null;
+  if(slot===89)return ['fvf',a(1)];
+  if(slot===87)return ['decl',a(1)];
+  if(slot===92)return ['vs',a(1)];
+  if(slot===107)return ['ps',a(1)];
+  if(slot===47)return valid(a(1),24)?['vp',{x:get(a(1)),y:get(a(1)+4),width:get(a(1)+8),height:get(a(1)+12),minZ:view.getFloat32(a(1)+16,true),maxZ:view.getFloat32(a(1)+20,true)}]:null;
+  if(slot===75)return valid(a(1),16)?['sc',[get(a(1)),get(a(1)+4),get(a(1)+8),get(a(1)+12)]]:null;
+  if(slot===49)return valid(a(1),68)?['mat',Array.from({length:17},(_,i)=>view.getFloat32(a(1)+i*4,true))]:null;
+  return null;
+ }
+ // Current value of one block entry.
+ function currentEntry(k){
+  const [kind,x,y]=k.split(':');
+  if(kind==='rs')return renderStatesNow()[x];
+  if(kind==='tss'){const v=state.stageStates.get(x+':'+y);return v!==undefined?v:TSS_DEFAULT(+x,+y);}
+  if(kind==='samp'){const v=state.samplerStates.get(x+':'+y);return v!==undefined?v:SAMP_DEFAULT[y];}
+  if(kind==='tex')return state.textures.get(+x)||0;
+  if(kind==='xf'){const m=state.transforms.get(+x);return m?[...m]:[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1];}
+  if(kind==='fvf')return fvf;if(kind==='decl')return state.vertexDeclaration;if(kind==='vs')return state.vertexShader;if(kind==='ps')return state.pixelShader;
+  if(kind==='vp')return {...state.viewport};if(kind==='sc')return [...state.scissor];if(kind==='mat')return state.material?[...state.material]:null;
+ }
+ function captureKeys(type){
+  const keys=[];const rs=renderStatesNow();for(const n of Object.keys(rs))keys.push('rs:'+n);
+  const stageKeys=type===3?[11,24]:[1,2,3,4,5,6,11,24,26,27,28];
+  for(let st=0;st<8;st++)for(const t of stageKeys)keys.push('tss:'+st+':'+t);
+  for(const k of state.stageStates.keys())if(!keys.includes('tss:'+k)&&(type!==3||[11,24].includes(+k.split(':')[1])))keys.push('tss:'+k);
+  if(type!==3){for(let st=0;st<4;st++)for(const t of Object.keys(SAMP_DEFAULT))keys.push('samp:'+st+':'+t);for(const k of state.samplerStates.keys())if(!keys.includes('samp:'+k))keys.push('samp:'+k);keys.push('ps');}
+  if(type!==2)keys.push('vs','decl','fvf');
+  if(type===1){for(let st=0;st<8;st++)keys.push('tex:'+st);for(const k of [2,3,16,17,18,19,256])keys.push('xf:'+k);keys.push('vp','sc','mat');}
+  return keys;
+ }
+ const synthetic=args=>i=>(i===0?ptr:args[i-1])>>>0;
+ function applyEntry(k,v){
+  const [kind,x,y]=k.split(':');
+  if(kind==='rs')callSlot(57,synthetic([+x,v]));
+  else if(kind==='tss')callSlot(67,synthetic([+x,+y,v]));
+  else if(kind==='samp')callSlot(69,synthetic([+x,+y,v]));
+  else if(kind==='tex'){if(!v||resources.get(v)?.kind==='texture')state.textures.set(+x,v);}
+  else if(kind==='xf')state.transforms.set(+x,[...v]);
+  else if(kind==='fvf'){if(v){fvf=v;state.vertexDeclaration=0;}}
+  else if(kind==='decl'){if(!v||resources.get(v)?.kind==='vertexDeclaration'){state.vertexDeclaration=v;if(v)fvf=0;}}
+  else if(kind==='vs'||kind==='ps'){const name=kind==='vs'?'vertexShader':'pixelShader';if(!v||resources.get(v)?.kind===name)state[name]=v;}
+  else if(kind==='vp')state.viewport={...v};else if(kind==='sc')state.scissor=[...v];else if(kind==='mat'&&v)state.material=[...v];
+ }
+ function stateBlock(values){
   if(!blockVtable){blockVtable=allocate(24);const m=(i,name,fn)=>put(blockVtable+i*4,registerMethod('StateBlock9.'+name,fn));
    m(0,'QueryInterface',a=>{if(valid(a(2)))put(a(2),0);return {value:0x80004002,bytes:12};});
    m(1,'AddRef',a=>{const b=blocks.get(a(0));if(b)b.refs++;return {value:b?b.refs:0,bytes:4};});
    m(2,'Release',a=>{const b=blocks.get(a(0));if(!b)return {value:0,bytes:4};b.refs--;if(!b.refs)blocks.delete(a(0));return {value:b.refs,bytes:4};});
    m(3,'GetDevice',a=>{if(valid(a(1))){put(a(1),ptr);refs++;}return {value:0,bytes:8};});
-   m(4,'Capture',a=>{const b=blocks.get(a(0));if(b)b.states=snapshotStates();return {value:b?0:INVALID,bytes:4};});
-   m(5,'Apply',a=>{const b=blocks.get(a(0));if(!b)return {value:INVALID,bytes:4};for(const [k,v] of Object.entries(b.states)){const n=Number(k);if(backend.states.supports?.(n)===false){state.renderStates.set(n,v);continue;}try{backend.states.set(n,v);}catch{state.renderStates.set(n,v);}}mergedStates=null;return {value:0,bytes:4};});}
-  const pointer=allocate(8);put(pointer,blockVtable);blocks.set(pointer,{refs:1,states:snapshotStates()});return {pointer};}
- for(let slot=0;slot<119;slot++)put(base+slot*4,registerMethod('Device9.'+slot,a=>{
+   m(4,'Capture',a=>{const b=blocks.get(a(0));if(!b)return {value:INVALID,bytes:4};for(const k of b.values.keys())b.values.set(k,currentEntry(k));return {value:0,bytes:4};});
+   m(5,'Apply',a=>{const b=blocks.get(a(0));if(!b)return {value:INVALID,bytes:4};for(const [k,v] of b.values)if(v!==undefined)applyEntry(k,v);mergedStates=null;stagesCache=null;lightsCache=null;return {value:0,bytes:4};});}
+  const pointer=allocate(8);put(pointer,blockVtable);blocks.set(pointer,{refs:1,values});return {pointer};}
+ const snapshotStates=()=>({...backend.states.snapshot(),...Object.fromEntries(state.renderStates)});
+ const callSlot=(slot,a)=>{
   if(sizes[slot]===undefined)throw new Error('UNIMPLEMENTED_DEVICE9_METHOD: '+slot);
   const own={slot,method:names[slot]};const done=value=>{if(own.result===undefined){own.result=value>>>0;if(++argCaptures<=4096)own.args=Array.from({length:sizes[slot]-1},(_,i)=>a(i+1));}return {value:value>>>0,bytes:sizes[slot]*4};};
   if(a(0)!==ptr||refs===0)return done(POINTER);
-  events.push(own);
+  // Between BeginStateBlock and EndStateBlock, Set* calls are recorded into the new block instead of being applied.
+  if(recordingBlock&&RECORDED_SLOTS.has(slot)&&a(0)===ptr){const e=recordEntry(slot,a);if(e)recording.set(e[0],e[1]);return done(0);}
+  events.push(own);if(globalThis.aacSlotCounts){globalThis.aacSlotCounts[slot]=(globalThis.aacSlotCounts[slot]||0)+1;const q=(globalThis.aacCallSeq||=[]);if(q.length<1500)q.push(slot===67||slot===57||slot===69?slot+':'+a(1)+':'+a(2)+':'+a(3):slot===65?'65:'+a(1)+':'+(a(2)?1:0):String(slot));}
   if(slot===0){if(!valid(a(2)))return done(POINTER);put(a(2),0);if(!a(1)||a(1)+16>view.byteLength)return done(0x80004002);const guid=Array.from(new Uint8Array(view.buffer,a(1),16),x=>x.toString(16).padStart(2,'0')).join('');if(!['0000000000000000c000000000000046','963b22d07abffd4392bda43b0d82b9eb'].includes(guid))return done(0x80004002);refs++;put(a(2),ptr);return done(0);}
   if(slot===1)return done(++refs);
   if(slot===2){if(--refs===0)backend.dispose();return done(refs);}
@@ -106,7 +165,17 @@ export function createDeviceInterface({view,registerMethod,backend,base=0x2b0000
   // which the engine handles), no palettes or patches. Render targets and depth surfaces are real surface objects.
   if(slot===28||slot===29){if(!valid(a(7)))return done(POINTER);put(a(7),0);if(a(8))return done(INVALID);const width=a(1),height=a(2);if(!width||!height||width>8192||height>8192)return done(INVALID);
    const surface=resources.surface({width,height,format:a(3),usage:slot===28?1:2,role:slot===28?'render target':'depth stencil'});put(a(7),surface.pointer);return done(0);}
-  if(slot===16){events.push({method:'Reset'});return done(0);}
+  // Reset: like Direct3D 9, every device state returns to its default (render, texture-stage and sampler states,
+  // textures, streams, indices, shaders, transforms, lights, material, viewport and scissor over the back buffer).
+  // The original renderer resets its own state cache at the same time; keeping the old values here left stage 0 on
+  // COLORARG1=DIFFUSE after the multiplayer join, so the world and menus were drawn without their textures.
+  if(slot===16){events.push({method:'Reset'});
+   state.renderStates.clear();for(const [k,v] of [[7,parameters.enableAutoDepthStencil?1:0],[14,1],[23,4],[27,0],[19,2],[20,1],[171,1]])if(backend.states.supports?.(k)!==false){try{backend.states.set(k,v);}catch{}}
+   state.stageStates.clear();state.samplerStates.clear();state.textures.clear();state.streams.clear();state.indices=0;state.vertexShader=0;state.pixelShader=0;state.vertexDeclaration=0;fvf=0;
+   state.transforms.clear();state.lights.clear();state.lightsEnabled.clear();state.clipPlanes.clear();state.material=null;
+   state.viewport={x:0,y:0,width:parameters.width,height:parameters.height,minZ:0,maxZ:1};state.scissor=[0,0,parameters.width,parameters.height];
+   for(const m of Object.values(state.constants))m.clear();stagesCache=null;lightsCache=null;mergedStates=null;
+   return done(0);}
   if(slot===31||slot===34||slot===35||slot===46||slot===62||slot===71||slot===73||slot===102||slot===115||slot===116||slot===117){events.push({method:names[slot]});return done(0);}
   if(slot===63){if(valid(a(1),24))for(let i=0;i<6;i++)put(a(1)+i*4,0);return done(0);}
   if(slot===72){if(valid(a(2),1024))for(let i=0;i<256;i++)put(a(2)+i*4,0xff000000);return done(0);}
@@ -119,9 +188,9 @@ export function createDeviceInterface({view,registerMethod,backend,base=0x2b0000
   if(slot===79){npatchSegments=a(1);return done(0);}
   // State blocks (CreateStateBlock / BeginStateBlock / EndStateBlock): a block remembers render states; Capture refreshes
   // them, Apply sets them again. Transforms and textures are not part of the block yet.
-  if(slot===59){if(!valid(a(2)))return done(POINTER);put(a(2),stateBlock().pointer);return done(0);}
-  if(slot===60){recordingBlock=true;return done(0);}
-  if(slot===61){if(!valid(a(1)))return done(POINTER);recordingBlock=false;put(a(1),stateBlock().pointer);return done(0);}
+  if(slot===59){if(!valid(a(2)))return done(POINTER);const type=a(1);if(type<1||type>3)return done(INVALID);put(a(2),stateBlock(new Map(captureKeys(type).map(k=>[k,currentEntry(k)]))).pointer);return done(0);}
+  if(slot===60){if(recordingBlock)return done(INVALID);recordingBlock=true;recording=new Map();return done(0);}
+  if(slot===61){if(!valid(a(1)))return done(POINTER);if(!recordingBlock)return done(INVALID);recordingBlock=false;put(a(1),stateBlock(recording).pointer);recording=null;return done(0);}
   // GetRenderTargetData(renderTarget, destSurface) / GetFrontBufferData(swapChain, destSurface): copies of the rendered
   // image into a CPU surface (the loading screen keeps a snapshot). The destination keeps its contents for now.
   // UpdateSurface(source, sourceRect, destination, destPoint): system-memory surface to a default-pool one (loading
@@ -175,6 +244,7 @@ export function createDeviceInterface({view,registerMethod,backend,base=0x2b0000
    }else draw.scope='geometry draw recorded on the adapter; backend has no stream/texture rasterisation yet';
    own.draw=draw;return done(0);}
   if(slot===66||slot===68){const map=slot===66?state.stageStates:state.samplerStates;if(!valid(a(3)))return done(POINTER);const key=a(1)+':'+a(2);if(!map.has(key))return done(INVALID);put(a(3),map.get(key));return done(0);}
+
   if(slot===67||slot===69){const map=slot===67?state.stageStates:state.samplerStates;if(a(1)>15||a(2)===0||a(2)>(slot===67?32:13))return done(INVALID);const key=a(1)+':'+a(2);if(map.get(key)!==a(3)){map.set(key,a(3));if(slot===67)stagesCache=null;}own.recorded={stage:a(1),type:a(2),value:a(3),scope:'recorded for later translation; not applied to WebGL2'};return done(0);}
   if(slot===75){if(!valid(a(1),16))return done(POINTER);const r=Array.from({length:4},(_,i)=>view.getInt32(a(1)+i*4,true));if(r[2]<r[0]||r[3]<r[1])return done(INVALID);state.scissor=r;return done(0);}
   if(slot===76){if(!valid(a(1),16))return done(POINTER);state.scissor.forEach((v,i)=>view.setInt32(a(1)+i*4,v,true));return done(0);}
@@ -200,6 +270,7 @@ export function createDeviceInterface({view,registerMethod,backend,base=0x2b0000
   }
   if(slot===17){if(inScene||[1,2,3,4].some(i=>a(i)))return done(INVALID);backend.present();return done(0);}
   throw new Error('UNIMPLEMENTED_DEVICE9_METHOD: '+slot);
- }));
+ };
+ for(let slot=0;slot<119;slot++)put(base+slot*4,registerMethod('Device9.'+slot,a=>callSlot(slot,a)));
  return {pointer:ptr,events,state,resources,backBuffer,depthSurface};
 }
