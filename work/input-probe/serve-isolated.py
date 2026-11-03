@@ -14,19 +14,21 @@ from admin import AdminConsole,AdminError
 import hmac
 import html,urllib.parse
 ROOT=Path(__file__).resolve().parent
-ACCOUNTS=Accounts(ROOT.parents[1]/'outputs'/'aa-accounts.json')
+# Data directory (accounts, chat, reports, stats, admins, audit): outputs/ by default; AAC_DATA_DIR for a throwaway local copy.
+DATA=Path(os.environ.get('AAC_DATA_DIR') or ROOT.parents[1]/'outputs')
+ACCOUNTS=Accounts(DATA/'aa-accounts.json')
 COOKIE='aa_session'
 GAME_ROOT=os.path.realpath(os.environ['AAC_GAME_ROOT']) if os.environ.get('AAC_GAME_ROOT') else ''
 RELAY=Relay()
-CHAT=Chat(str(ROOT.parents[1]/'outputs'/'aa-chat.json'))
-REPORTS=Reports(str(ROOT.parents[1]/'outputs'/'aa-reports.json'))
-STATS=Stats(ROOT.parents[1]/'outputs'/'aa-stats.json',ACCOUNTS)
+CHAT=Chat(str(DATA/'aa-chat.json'))
+REPORTS=Reports(str(DATA/'aa-reports.json'))
+STATS=Stats(DATA/'aa-stats.json',ACCOUNTS)
 TRACKER=Tracker(STATS)
 # Game servers post their players' counters with this key (environment only, never in git); without it the tracker
 # endpoint is closed.
 TRACKER_KEY=os.environ.get('AAC_TRACKER_KEY','')
-ADMIN=AdminConsole(ROOT.parents[1]/'outputs',ACCOUNTS,CHAT,REPORTS,STATS,RELAY,TRACKER)
-OAUTH=OAuth(str(ROOT.parents[1]/'outputs'/'oauth.json'))
+ADMIN=AdminConsole(DATA,ACCOUNTS,CHAT,REPORTS,STATS,RELAY,TRACKER)
+OAUTH=OAuth(str(DATA/'oauth.json'))
 # Cookies: the session stays SameSite=Strict; the OAuth state and the pending sign-up must survive the redirect back
 # from Google/Discord (a cross-site top-level GET), so they are SameSite=Lax, HttpOnly and short-lived.
 def cookie_header(name,value,max_age,same_site='Strict',path='/'):

@@ -1,47 +1,71 @@
 <!DOCTYPE html>
-<html lang="pl">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>AAO285 · Panel administracyjny</title>
-<link rel="stylesheet" href="fonts.css">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'; object-src 'none'">
+<title>AAO285 · Admin console</title>
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="stylesheet" href="admin.css">
 </head>
 <body>
-<div class="photo" aria-hidden="true"></div>
+<div id="bg" aria-hidden="true"></div>
 
+<!-- Sign-in: password + 6-digit code from the authenticator app (docs/ADMIN-PLAN.md section 5) -->
 <section id="login" class="login hidden" aria-labelledby="loginTitle">
-  <form class="glass card" id="loginForm" autocomplete="on">
-    <div class="brand"><span class="badge">285</span><span class="word">AAO<span>285</span></span><span class="tag">ADMIN</span></div>
-    <h1 id="loginTitle">Logowanie superadmina</h1>
-    <label>Nazwa<input name="name" autocomplete="username" required></label>
-    <label>Hasło<input name="password" type="password" autocomplete="current-password" required></label>
-    <label>Kod 2FA z aplikacji<input name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="7" required></label>
-    <p class="error hidden" id="loginError"></p>
-    <button class="btn gold" type="submit">Zaloguj</button>
-    <p class="fine">Dostęp tylko dla superadminów. Każda akcja trafia do dziennika.</p>
+  <form class="window w440" id="loginForm" autocomplete="on" novalidate>
+    <div class="login-brand"><img src="aa-logo.png" alt="America's Army"><div><span class="word">AAO<b>285</b></span><span class="tag tag-admin">Admin</span></div></div>
+    <div>
+      <h1 id="loginTitle">Super-admin sign in</h1>
+      <p class="sub">Separate from player accounts. Every action is written to the audit log.</p>
+    </div>
+    <div class="alert hidden" id="loginError" role="alert"><span class="t">Sign-in failed</span><span class="d" id="loginErrorText"></span></div>
+    <label class="field"><span class="label">Admin name</span><input class="input" name="name" autocomplete="username" required></label>
+    <label class="field"><span class="label">Password</span><input class="input" name="password" type="password" autocomplete="current-password" required></label>
+    <label class="field"><span class="label">2FA code</span><input class="input mono code" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="7" placeholder="000 000" required><span class="hint">Six digits from your authenticator app.</span></label>
+    <button class="btn btn-primary" type="submit" id="loginBtn">Sign in</button>
   </form>
 </section>
 
 <div id="app" class="app hidden">
-  <aside class="side glass">
-    <div class="brand"><span class="badge">285</span><span class="word">AAO<span>285</span></span><span class="tag">ADMIN</span></div>
+  <aside class="side" aria-label="Console navigation">
+    <a class="side-brand" href="#dashboard"><img src="aa-logo.png" alt="America's Army"><span><span class="word">AAO<b>285</b></span><span class="tag tag-admin">Admin</span></span></a>
     <nav id="nav">
-      <a href="#dashboard" data-view="dashboard">Pulpit</a>
-      <a href="#players" data-view="players">Gracze</a>
-      <a href="#servers" data-view="servers">Serwery gry</a>
-      <a href="#reports" data-view="reports">Zgłoszenia <span class="count" id="navReports"></span></a>
-      <a href="#chat" data-view="chat">Czat i ogłoszenia</a>
-      <a href="#tracker" data-view="tracker">Tracker statystyk</a>
-      <a href="#audit" data-view="audit">Dziennik akcji</a>
+      <span class="nav-h">Overview</span>
+      <a href="#dashboard" data-view="dashboard">Dashboard</a>
+      <span class="nav-h">Community</span>
+      <a href="#players" data-view="players">Players</a>
+      <a href="#staff" data-view="staff">Staff &amp; roles</a>
+      <a href="#reports" data-view="reports">Reports <span class="count" id="navReports"></span></a>
+      <a href="#sanctions" data-view="sanctions">Sanctions <span class="count muted" id="navBans"></span></a>
+      <a href="#chat" data-view="chat">Chat</a>
+      <span class="nav-h">Game</span>
+      <a href="#servers" data-view="servers">Servers <span class="count bad" id="navServers"></span></a>
+      <a href="#tracker" data-view="tracker">Tracker</a>
+      <span class="nav-h">Security</span>
+      <a href="#audit" data-view="audit">Audit log</a>
+      <a href="#security" data-view="security">Sessions &amp; access</a>
     </nav>
-    <div class="side-foot"><span id="whoami"></span><button class="btn ghost sm" id="logout" type="button">Wyloguj</button></div>
+    <div class="side-foot">
+      <div class="me"><span class="avatar" id="meAvatar">A</span><span><span class="n" id="whoami">Admin</span><span class="s" id="sessionInfo">Signed in</span></span></div>
+      <button class="btn btn-outline btn-block" id="logout" type="button">Sign out</button>
+    </div>
   </aside>
-  <main class="main" id="main" tabindex="-1"></main>
+  <main class="main" id="main" tabindex="-1">
+    <header class="page-head">
+      <div><p class="eyebrow" id="pageEyebrow"></p><h1 id="pageTitle"></h1></div>
+      <div class="page-tools"><span class="hint" id="pageUpdated"></span><span id="pageTools"></span></div>
+    </header>
+    <div class="idle hidden" id="idleBar" role="status"><span id="idleText"></span><button class="btn btn-small btn-primary" type="button" id="idleStay">Stay signed in</button></div>
+    <div id="view" class="view"></div>
+  </main>
 </div>
 
-<div class="toast hidden" id="toast" role="status"></div>
+<div id="drawerHost"></div>
+<div id="modalHost"></div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
 <script src="admin.js" defer></script>
 </body>
 </html>

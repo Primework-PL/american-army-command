@@ -104,6 +104,15 @@ Visible only to staff; ordinary players see nothing new.
    infrastructure (restart, backups), settings.
 5. **Extras**: appeals, sanctions ladder hints, Discord webhook for new reports, 2FA for play staff, alerts.
 
+## 6a. Status (2026-11-03)
+
+Built on admin.aao285.gg: separate login with 2FA, step-up 2FA for dangerous actions, optional IP allowlist,
+dashboard with alerts, players (full: search, roles, VIP, bans with reason codes, notes, rename, temporary password,
+sign out everywhere, data export, delete), staff & roles overview, sanctions (bans), reports, chat moderation and
+announcements, game servers with logs, tracker, audit log with filters and export, console sessions.
+Not built yet (no backend): staff tools on play, warnings/mutes/kicks, appeals, ban scopes, infrastructure actions
+(deploy, backups, maintenance mode), content & settings, feature flags, emergency lock of staff powers.
+
 ## 7. Decisions for the owner
 
 - Role names and colours (MOD / ADMIN / OWNER shown in chat and scoreboard?).

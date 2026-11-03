@@ -8,11 +8,22 @@ host, and every action is appended to outputs/aa-audit.jsonl.
 Game servers are controlled through a root helper: the console drops a small JSON request into AAC_CONTROL_DIR and
 aac-control (a systemd path unit) runs only whitelisted systemctl commands for aac-game@<id> units. The web process
 itself has no extra rights."""
-import base64,hashlib,hmac,json,os,re,secrets,shutil,struct,subprocess,threading,time
+import base64,hashlib,hmac,ipaddress,json,os,re,secrets,shutil,struct,subprocess,threading,time,urllib.parse
 from pathlib import Path
 
 SESSION_SECONDS=8*3600;IDLE_SECONDS=3600;LOCK_FAILS=5;LOCK_SECONDS=900
 SERVER_ID=re.compile(r'^[a-z0-9]{2,12}$');MAP_NAME=re.compile(r'^[A-Za-z0-9_]{2,40}$')
+# Roles as planned in docs/ADMIN-PLAN.md section 2 (shown in Staff & roles). Caps are the proposal awaiting the owner;
+# play-side staff tools that enforce them are not built yet.
+ROLE_INFO=[
+ {'id':'player','name':'Player','tag':'','powers':['Report players and messages'],'caps':''},
+ {'id':'chat_mod','name':'Chat Moderator','tag':'MOD','powers':['Delete chat messages','Mute in chat','Slow mode','See chat reports'],'caps':'Mute up to 24 h'},
+ {'id':'moderator','name':'Moderator','tag':'MOD','powers':['Warnings','Kick from servers','Temporary bans','Report queue','Player history'],'caps':'Ban up to 7 days'},
+ {'id':'game_admin','name':'Game Admin','tag':'ADMIN','powers':['In-game admin on our servers','Announcements'],'caps':'Ban up to 30 days'},
+ {'id':'head_admin','name':'Head Admin','tag':'ADMIN','powers':['Permanent bans','Appeals','Assign Chat Moderator, Moderator, Game Admin','Staff notes'],'caps':'Cannot touch Owner'},
+ {'id':'owner','name':'Owner','tag':'OWNER','powers':['Everything on play','Assign Head Admins'],'caps':''}]
+# Units whose state the console shows (read-only); only aac-game@<id> can be controlled, through aac-control.
+SERVICES=('aac-launcher','aac-control.path','nginx')
 
 class AdminError(Exception):
     def __init__(self,status,message):super().__init__(message);self.status=status
@@ -32,6 +43,8 @@ class AdminConsole:
         self.store=self.dir/'aa-admins.json';self.audit_path=self.dir/'aa-audit.jsonl'
         self.sessions={};self.fails={};self.lock=threading.Lock()
         self.control=Path(os.environ.get('AAC_CONTROL_DIR','/opt/aac/control'));self.servers_dir=Path(os.environ.get('AAC_SERVERS_DIR','/opt/aac/servers'))
+        # Optional IP allowlist for the console (ADMIN-PLAN section 4, Security): comma-separated addresses or networks.
+        self.allow=[ipaddress.ip_network(x.strip(),strict=False) for x in os.environ.get('AAC_ADMIN_ALLOW','').split(',') if x.strip()]
 
     # Admin identities
     def _admins(self):return json.loads(self.store.read_text()).get('admins',{}) if self.store.exists() else {}
@@ -59,13 +72,26 @@ class AdminConsole:
                 for k in (key,ip):self.fails.setdefault(k,[]).append(now)
             self.audit(key or '?','login.failed',ip=ip);raise AdminError(401,'Wrong name, password or code')
         token=secrets.token_urlsafe(32)
-        with self.lock:self.sessions[token]={'name':a['name'],'start':now,'last':now};self.fails.pop(key,None)
+        with self.lock:self.sessions[token]={'name':a['name'],'start':now,'last':now,'ip':ip};self.fails.pop(key,None)
         self.audit(a['name'],'login',ip=ip);return token,a['name']
-    def session(self,token):
+    def session(self,token,touch=True):
+        """touch=False for background refreshes, so an open tab alone does not keep the session alive."""
         s=self.sessions.get(token or '');now=time.time()
         if not s or now-s['start']>SESSION_SECONDS or now-s['last']>IDLE_SECONDS:
             self.sessions.pop(token or '',None);raise AdminError(401,'Not signed in')
-        s['last']=now;return s['name']
+        if touch:s['last']=now
+        return s['name']
+    def allowed(self,ip):
+        if not self.allow:return True
+        try:addr=ipaddress.ip_address(ip)
+        except ValueError:return False
+        return any(addr in n for n in self.allow)
+    def step_up(self,who,code):
+        """Dangerous actions (permanent ban, role change, temporary password, account deletion) need a fresh 2FA code."""
+        a=self._admins().get(who.lower())
+        if not a or not totp_ok(a['totp'],code):raise AdminError(403,'Enter a current 2FA code to confirm this action')
+    @staticmethod
+    def _sid(token):return hashlib.sha256(token.encode()).hexdigest()[:12]
     def logout(self,token):self.sessions.pop(token or '',None)
 
     # Read-only helpers
@@ -94,7 +120,7 @@ class AdminConsole:
                         'listed':bool(r),'players':r.get('players',0),'maxPlayers':r.get('maxPlayers'),'address':r.get('address')})
         return out
     def logs(self,unit,lines=200):
-        if not re.match(r'^aac-(launcher|game@[a-z0-9]{2,12})$',unit):raise AdminError(400,'Unknown service')
+        if not re.fullmatch(r'aac-(launcher|control|game@[a-z0-9]{2,12})',unit):raise AdminError(400,'Unknown service')
         return self._run(['journalctl','-u',unit,'-n',str(min(1000,int(lines))),'--no-pager','-o','short-iso'],timeout=10).splitlines()
     def _control(self,action,sid,who,**extra):
         if action not in ('start','stop','restart','create','remove'):raise AdminError(400,'Bad action')
@@ -104,40 +130,116 @@ class AdminConsole:
         req.write_text(json.dumps({'action':action,'id':sid,'by':who,**extra}))
         return {'queued':action,'id':sid}
 
+    def services(self):
+        return [{'unit':u,'state':self._run(['systemctl','is-active',u]).strip() or 'unknown'} for u in SERVICES]
+    def _audit_rows(self):
+        if not self.audit_path.exists():return []
+        out=[]
+        for l in self.audit_path.read_text().splitlines():
+            try:out.append(json.loads(l))
+            except ValueError:pass
+        return out
+    def sanctions(self,status='active'):
+        rows=[]
+        for u in self.accounts.data['users'].values():
+            cur=self.accounts.active_ban(u)
+            for b in u.get('banHistory',[]) or ([u['ban']] if u.get('ban') else []):
+                active=bool(cur) and b.get('at')==cur.get('at')
+                if status=='active' and not active:continue
+                rows.append({'player':u['username'],'kind':'ban','at':b.get('at'),'until':b.get('until'),'reason':b.get('reason',''),'by':b.get('by',''),'active':active})
+        rows.sort(key=lambda r:-(r['at'] or 0));return rows[:500]
+
     def dashboard(self):
-        users=list(self.accounts.data['users'].values());reports=self.reports.items
+        users=list(self.accounts.data['users'].values());reports=self.reports.items;now=time.time()
         tracked=self.stats.data.get('players',{});last=max([p.get('lastTracked',{}).get('at',0) for p in tracked.values()] or [0])
+        servers=self.servers();system=self.system();audit=[r for r in self._audit_rows() if r.get('at',0)>now-86400]
+        failed=sum(1 for r in audit if r.get('action')=='login.failed')
+        bans=sum(1 for u in users for b in u.get('banHistory',[]) if (b.get('at') or 0)>now-86400)
+        alerts=[]
+        for x in servers:
+            if x['state']=='unknown':alerts.append({'level':'warn','text':f"State of game server {x['name'] or x['id']} could not be read (systemctl not available)"})
+            elif x['state'] not in ('active','activating'):alerts.append({'level':'bad','text':f"Game server {x['name'] or x['id']} is {x['state']}"})
+            elif not x['listed']:alerts.append({'level':'warn','text':f"Game server {x['name'] or x['id']} runs but is not on the server list"})
+        if system.get('diskTotal') and system['diskFree']/system['diskTotal']<.1:alerts.append({'level':'bad','text':'Disk is over 90% full'})
+        if system.get('memTotal') and system.get('memAvailable') is not None and system['memAvailable']/system['memTotal']<.1:alerts.append({'level':'warn','text':'Less than 10% of RAM is free'})
+        if system.get('load') and system.get('cpus') and system['load'][0]>system['cpus']:alerts.append({'level':'warn','text':'CPU load is above the number of cores'})
+        if failed>=10:alerts.append({'level':'warn','text':f'{failed} failed console sign-ins in the last 24 h'})
         return {'accounts':len(users),'online':self.accounts.online(),'onlineGame':self.accounts.online('game'),
                 'vip':sum(1 for u in users if self.accounts.is_vip(u)),'banned':sum(1 for u in users if self.accounts.active_ban(u)),
-                'staff':sum(1 for u in users if self.accounts.role(u)!='player'),'newToday':sum(1 for u in users if (u.get('created') or 0)>time.time()-86400),
-                'reportsOpen':sum(1 for r in reports if r.get('status')=='open'),'servers':self.servers(),'system':self.system(),
+                'staff':sum(1 for u in users if self.accounts.role(u)!='player'),'newToday':sum(1 for u in users if (u.get('created') or 0)>now-86400),
+                'reportsOpen':sum(1 for r in reports if r.get('status','open')=='open'),'reportsToday':sum(1 for r in reports if r.get('at',0)>now-86400),
+                'sanctionsToday':bans,'failedLogins24h':failed,'servers':servers,'system':system,'services':self.services(),'alerts':alerts,
                 'tracker':{'players':len(tracked),'lastAt':last or None,'minPlayers':getattr(self.tracker,'min_players',None)}}
 
-    # Request routing: (status, body)
+    def player_detail(self,name):
+        u=self.accounts.data['users'].get(str(name).lower())
+        if not u:raise AdminError(404,'No such player')
+        row=self.accounts.admin_row(u);row['banHistory']=u.get('banHistory',[]);row['nameHistory']=self.accounts.name_history(u)
+        row['stats']=self.stats.player(u['username'])['stats'] if hasattr(self.stats,'player') else None
+        low=u['username'].lower();names={h['name'].lower() for h in row['nameHistory']}
+        row['reportsAgainst']=[r for r in self.reports.items if r.get('target','').lower() in names][-50:][::-1]
+        row['reportsBy']=sum(1 for r in self.reports.items if r.get('reporter','').lower() in names)
+        row['notes']=u.get('adminNotes',[]);row['sessions']=self.accounts.session_count(u);row['hasPassword']=bool(u.get('hash'))
+        row['friends']=len(u.get('friends',[]));row['id']=u.get('id')
+        row['history']=[r for r in reversed(self._audit_rows()) if str(r.get('target','')).lower() in names][:60]
+        return row
+
+    def audit_query(self,query):
+        rows=self._audit_rows()[::-1];q=str(query.get('q','')).strip().lower();who=str(query.get('who','')).strip().lower()
+        action=str(query.get('action','')).strip();days=float(query.get('days') or 0)
+        if days>0:rows=[r for r in rows if r.get('at',0)>time.time()-days*86400]
+        if who:rows=[r for r in rows if str(r.get('who','')).lower()==who]
+        if action:rows=[r for r in rows if str(r.get('action','')).startswith(action)]
+        if q:rows=[r for r in rows if q in json.dumps(r,ensure_ascii=False).lower()]
+        per=100;page=max(1,int(query.get('page') or 1));total=len(rows)
+        if query.get('export'):return {'total':total,'rows':rows[:20000]}
+        allr=self._audit_rows()
+        return {'total':total,'page':page,'pages':max(1,-(-total//per)),'rows':rows[(page-1)*per:page*per],
+                'admins':sorted({str(r.get('who','')) for r in allr if r.get('who')}),'actions':sorted({str(r.get('action','')) for r in allr if r.get('action')})}
+
+    # Request routing: (status, body, new cookie or None). Bad numbers in a request are a 400, not a crash.
     def handle(self,method,path,query,body,token,ip):
+        if not self.allowed(ip):raise AdminError(403,'This address may not use the admin console')
+        try:return self._handle(method,urllib.parse.unquote(path),query,body if isinstance(body,dict) else {},token,ip)
+        except (ValueError,TypeError,OverflowError) as e:raise AdminError(400,'Bad request: '+str(e)[:120])
+    def _handle(self,method,path,query,body,token,ip):
         if method=='POST' and path=='/api/admin/login':
             t,name=self.login(body.get('name'),body.get('password'),body.get('code'),ip);return 200,{'ok':True,'name':name},t
-        who=self.session(token)
+        who=self.session(token,touch=query.get('passive')!='1')
         if method=='POST' and path=='/api/admin/logout':self.logout(token);self.audit(who,'logout',ip=ip);return 200,{'ok':True},''
         if method=='GET':
-            if path=='/api/admin/me':return 200,{'name':who},None
+            if path=='/api/admin/me':
+                s=self.sessions[token];now=time.time()
+                return 200,{'name':who,'idleLeft':int(IDLE_SECONDS-(now-s['last'])),'sessionLeft':int(SESSION_SECONDS-(now-s['start'])),'idleSeconds':IDLE_SECONDS},None
             if path=='/api/admin/dashboard':return 200,self.dashboard(),None
-            if path=='/api/admin/players':return 200,self.accounts.search(query.get('q',''),query.get('page',1)),None
+            if path=='/api/admin/players':
+                q=str(query.get('q',''));flt=query.get('filter','')
+                if flt in ('online','vip','banned','staff'):
+                    users=[u for u in self.accounts.data['users'].values() if (q.lower() in u['username'].lower() or q.lower() in (u.get('email') or '').lower())
+                           and {'online':lambda u:self.accounts.is_online(u['username']),'vip':self.accounts.is_vip,'banned':self.accounts.active_ban,'staff':lambda u:self.accounts.role(u)!='player'}[flt](u)]
+                    users.sort(key=lambda u:-(u.get('created') or 0));page=max(1,int(query.get('page') or 1));per=50
+                    return 200,{'total':len(users),'page':page,'pages':max(1,-(-len(users)//per)),'rows':[self.accounts.admin_row(u) for u in users[(page-1)*per:page*per]]},None
+                return 200,self.accounts.search(q,query.get('page',1)),None
             m=re.fullmatch(r'/api/admin/player/([^/]+)',path)
-            if m:
-                u=self.accounts.data['users'].get(m.group(1).lower())
-                if not u:raise AdminError(404,'No such player')
-                row=self.accounts.admin_row(u);row['banHistory']=u.get('banHistory',[]);row['nameHistory']=u.get('nameHistory',[])
-                row['stats']=self.stats.player(u['username'])['stats'] if hasattr(self.stats,'player') else None
-                row['reportsAgainst']=[r for r in self.reports.items if r.get('target','').lower()==u['username'].lower()][-20:]
-                return 200,row,None
-            if path=='/api/admin/servers':return 200,{'servers':self.servers()},None
-            m=re.fullmatch(r'/api/admin/logs/([a-z0-9@-]+)',path)
+            if m:return 200,self.player_detail(m.group(1)),None
+            m=re.fullmatch(r'/api/admin/player/([^/]+)/export',path)
+            if m:self.audit(who,'player.export',m.group(1),ip=ip);return 200,self.accounts.export_user(m.group(1)),None
+            if path=='/api/admin/staff':
+                rows=[self.accounts.admin_row(u) for u in self.accounts.data['users'].values() if self.accounts.role(u)!='player']
+                order={r['id']:i for i,r in enumerate(ROLE_INFO)};rows.sort(key=lambda r:(-order[r['role']],r['username'].lower()))
+                return 200,{'roles':ROLE_INFO,'rows':rows},None
+            if path=='/api/admin/sanctions':return 200,{'rows':self.sanctions(query.get('status','active'))},None
+            if path=='/api/admin/servers':return 200,{'servers':self.servers(),'services':self.services()},None
+            m=re.fullmatch(r'/api/admin/logs/([a-z0-9@.-]+)',path)
             if m:return 200,{'lines':self.logs(m.group(1),query.get('lines',200))},None
             if path=='/api/admin/reports':
                 st=query.get('status','open');rows=[r for r in self.reports.items if st=='all' or r.get('status','open')==st]
-                return 200,{'rows':sorted(rows,key=lambda r:-r['at'])[:200]},None
-            if path=='/api/admin/chat':return 200,{'messages':self.chat.since(0,200)},None
+                counts={k:sum(1 for r in self.reports.items if r.get('status','open')==k) for k in ('open','resolved','dismissed')}
+                per_target={}
+                for r in self.reports.items:
+                    if r.get('status','open')=='open':per_target[r['target'].lower()]=per_target.get(r['target'].lower(),0)+1
+                return 200,{'rows':sorted(rows,key=lambda r:-r['at'])[:300],'counts':counts,'openPerTarget':per_target},None
+            if path=='/api/admin/chat':return 200,{'messages':self.chat.since(0,200),'online':self.accounts.online_players()},None
             if path=='/api/admin/tracker':
                 rows=[]
                 for pid,rec in self.stats.data.get('players',{}).items():
@@ -145,22 +247,49 @@ class AdminConsole:
                     t=rec.get('totals',{});rows.append({'name':u['username'] if u else pid,'score':t.get('score',0),'kills':t.get('kills',0),'deaths':t.get('deaths',0),
                         'rounds':t.get('rounds',0),'seconds':t.get('seconds',0),'last':rec.get('lastTracked')})
                 rows.sort(key=lambda r:-(r['last'] or {}).get('at',0))
-                return 200,{'minPlayers':getattr(self.tracker,'min_players',None),'rows':rows[:200]},None
-            if path=='/api/admin/audit':
-                lines=self.audit_path.read_text().splitlines()[-300:] if self.audit_path.exists() else []
-                return 200,{'rows':[json.loads(l) for l in reversed(lines)]},None
+                return 200,{'minPlayers':getattr(self.tracker,'min_players',None),'rows':rows[:500]},None
+            if path=='/api/admin/audit':return 200,self.audit_query(query),None
+            if path=='/api/admin/security':
+                now=time.time();cur=self._sid(token or '')
+                sess=[{'id':self._sid(t),'name':x['name'],'ip':x.get('ip',''),'start':int(x['start']),'last':int(x['last']),'current':self._sid(t)==cur}
+                      for t,x in list(self.sessions.items()) if now-x['start']<=SESSION_SECONDS and now-x['last']<=IDLE_SECONDS]
+                logins=[r for r in reversed(self._audit_rows()) if r.get('action') in ('login','login.failed','logout')][:100]
+                return 200,{'sessions':sess,'logins':logins,'allowlist':[str(n) for n in self.allow],'admins':[{'name':a['name'],'created':a.get('created')} for a in self._admins().values()],
+                            'policy':{'sessionHours':SESSION_SECONDS/3600,'idleMinutes':IDLE_SECONDS/60,'lockFails':LOCK_FAILS,'lockMinutes':LOCK_SECONDS/60}},None
             raise AdminError(404,'Unknown admin address')
         if method!='POST':raise AdminError(405,'Method not allowed')
-        m=re.fullmatch(r'/api/admin/player/([^/]+)/(vip|ban|unban|role)',path)
+        m=re.fullmatch(r'/api/admin/player/([^/]+)/(vip|ban|unban|role|rename|note|signout|password|delete)',path)
         if m:
             name,act=m.group(1),m.group(2)
             if act=='vip':
-                days=float(body.get('days',0));until=self.accounts.set_vip(name,days);self.audit(who,'player.vip',name,{'days':days},ip);return 200,{'vipUntil':until},None
+                days=float(body.get('days',0))
+                if not 0<=days<=3650:raise AdminError(400,'VIP days: 0 to 3650')
+                until=self.accounts.set_vip(name,days);self.audit(who,'player.vip',name,{'days':days},ip);return 200,{'vipUntil':until},None
             if act=='ban':
-                hours=body.get('hours');until=time.time()+float(hours)*3600 if hours else None
-                b=self.accounts.ban(name,until,body.get('reason',''),who);self.audit(who,'player.ban',name,{'hours':hours,'reason':body.get('reason','')},ip);return 200,{'ban':b},None
-            if act=='unban':self.accounts.unban(name);self.audit(who,'player.unban',name,ip=ip);return 200,{'ok':True},None
-            if act=='role':r=self.accounts.set_role(name,body.get('role'));self.audit(who,'player.role',name,{'role':r},ip);return 200,{'role':r},None
+                hours=body.get('hours');reason=str(body.get('reason','')).strip()
+                if len(reason)<3:raise AdminError(400,'Give a reason for the ban')
+                if hours not in (None,''):
+                    hours=float(hours)
+                    if not 0<hours<=87600:raise AdminError(400,'Ban length: 1 hour to 10 years, or permanent')
+                else:hours=None;self.step_up(who,body.get('code'))
+                until=time.time()+hours*3600 if hours else None
+                b=self.accounts.ban(name,until,reason,who);self.audit(who,'player.ban',name,{'hours':hours,'reason':reason},ip);return 200,{'ban':b},None
+            if act=='unban':self.accounts.unban(name);self.audit(who,'player.unban',name,{'reason':str(body.get('reason',''))[:300]} if body.get('reason') else None,ip);return 200,{'ok':True},None
+            if act=='role':
+                self.step_up(who,body.get('code'));before=self.accounts.role(self.accounts._admin_user(name))
+                r=self.accounts.set_role(name,body.get('role'));self.audit(who,'player.role',name,{'from':before,'role':r},ip);return 200,{'role':r},None
+            if act=='rename':
+                old=self.accounts._admin_user(name)['username'];u=self.accounts.admin_rename(name,str(body.get('name','')).strip())
+                self.audit(who,'player.rename',u['username'],{'from':old,'to':u['username']},ip);return 200,{'username':u['username']},None
+            if act=='note':notes=self.accounts.add_note(name,body.get('text'),who);self.audit(who,'player.note',name,{'text':notes[0]['text']},ip);return 200,{'notes':notes},None
+            if act=='signout':n=self.accounts.revoke_sessions(name);self.audit(who,'player.signout',name,{'sessions':n},ip);return 200,{'sessions':n},None
+            if act=='password':
+                self.step_up(who,body.get('code'));pw=self.accounts.temporary_password(name);self.audit(who,'player.password',name,ip=ip)
+                return 200,{'password':pw},None
+            if act=='delete':
+                self.step_up(who,body.get('code'));u=self.accounts._admin_user(name)
+                if str(body.get('confirm',''))!=u['username']:raise AdminError(400,'Type the player name exactly to confirm')
+                gone=self.accounts.delete_user(name);self.audit(who,'player.delete',gone,{'id':u.get('id')},ip);return 200,{'deleted':gone},None
         m=re.fullmatch(r'/api/admin/server/([a-z0-9]+)/(start|stop|restart|remove)',path)
         if m:
             r=self._control(m.group(2),m.group(1),who);self.audit(who,'server.'+m.group(2),m.group(1),ip=ip);return 200,r,None
@@ -171,12 +300,17 @@ class AdminConsole:
             r=self._control('create',sid,who,map=mp,name=nm);self.audit(who,'server.create',sid,{'map':mp,'name':nm},ip);return 200,r,None
         m=re.fullmatch(r'/api/admin/report/(\d+)',path)
         if m:
-            r=self.reports.resolve(m.group(1),body.get('status','resolved'),body.get('note',''),who);self.audit(who,'report.'+r['status'],str(r['id']),{'note':r.get('note')},ip);return 200,r,None
+            r=self.reports.resolve(m.group(1),body.get('status','resolved'),body.get('note',''),who);self.audit(who,'report.'+r['status'],str(r['id']),{'note':r.get('note'),'target':r.get('target')},ip);return 200,r,None
         if path=='/api/admin/chat/delete':
-            ok=self.chat.delete(body.get('id'));self.audit(who,'chat.delete',str(body.get('id')),ip=ip);return 200,{'deleted':ok},None
+            mid=int(body.get('id'));msg=next((x for x in self.chat.messages if x['id']==mid),None)
+            ok=self.chat.delete(mid);self.audit(who,'chat.delete',str(mid),{'name':msg.get('name'),'text':msg.get('text')} if msg else None,ip);return 200,{'deleted':ok},None
         if path=='/api/admin/chat/announce':
             msg=self.chat.announce(body.get('text'));self.audit(who,'chat.announce','',{'text':msg['text']},ip);return 200,msg,None
         if path=='/api/admin/donation':
             msg=self.chat.donation(body.get('name',''),body.get('amount'),body.get('message',''),anonymous=bool(body.get('anonymous')))
             self.audit(who,'donation.record',body.get('name',''),{'amount':body.get('amount')},ip);return 200,msg,None
+        if path=='/api/admin/security/revoke':
+            sid=str(body.get('id',''));gone=[t for t,x in list(self.sessions.items()) if self._sid(t)==sid or (sid=='others' and t!=token)]
+            for t in gone:self.sessions.pop(t,None)
+            self.audit(who,'security.revoke',sid,{'sessions':len(gone)},ip);return 200,{'revoked':len(gone)},None
         raise AdminError(404,'Unknown admin address')

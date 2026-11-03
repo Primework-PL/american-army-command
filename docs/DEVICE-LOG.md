@@ -3,6 +3,24 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-03 [MAC] Super-admin console rebuilt (admin.aao285.gg)
+
+- UI in the launcher style (tokens.css copied into admin/, Barlow/Inter/Plex Mono, glass on the darkened photo):
+  Dashboard (alerts, 8 live numbers, servers, machine, services, tracker, recent actions; passive refresh 15 s),
+  Players (search, filters online/VIP/staff/banned, paging, detail drawer: overview, sanctions with reason codes
+  and lengths, reports, name + action history, staff notes, account: rename, temporary password, sign out
+  everywhere, GDPR export, delete), Staff & roles, Reports (counts, outcome + note, reopen), Sanctions, Chat
+  (delete, announce, donation, online list), Servers (cards, start/stop/restart/remove, new server, log viewer
+  with filter and follow), Tracker (sortable), Audit log (filters, paging, CSV/JSON export), Sessions & access.
+- Backend (admin.py, accounts.py): new endpoints above; step-up 2FA code for permanent ban, role change, temporary
+  password, account deletion; optional IP allowlist `AAC_ADMIN_ALLOW`; background requests with `passive=1` do not
+  extend the idle timeout; bad numbers give 400; player paths URL-decoded (clan tags). `AAC_DATA_DIR` lets
+  serve-isolated.py and admin-create.py run on a throwaway data copy. test-admin.py extended.
+- No inline styles (CSP style-src 'self'); CSP also as a meta tag. Repo nginx CSP fixed: keywords were unquoted
+  (`self` instead of `'self'`), which browsers read as a host name. Check the live config when deploying.
+- Not deployed. Open for the owner: role caps and tag visibility (ADMIN-PLAN section 7); staff tools on play,
+  warnings/mutes/kicks, appeals, backups, deploy, maintenance mode, settings and feature flags have no backend yet.
+
 ## 2026-11-03 [MAC] WebGPU renderer
 
 - New `work/input-probe/d3d-webgpu.mjs`: D3D9 fixed-function on WebGPU (WGSL combiners, lighting, fog, alpha test,

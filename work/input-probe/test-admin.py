@@ -1,4 +1,4 @@
-import sys,os,tempfile,time;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+import sys,os,json,tempfile,time;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from accounts import Accounts,AccountError
 from chat import Chat
 from reports import Reports
@@ -16,7 +16,9 @@ h=lambda m,p,b={},q={}:ad.handle(m,p,q,b,tok,'1.2.3.4')
 tk=a.register('Gracz1','haslo1234',country='pl');a.register('Gracz2','haslo1234',country='pl')
 assert h('GET','/api/admin/dashboard')[1]['accounts']==2
 assert h('GET','/api/admin/players',q={'q':'gracz1'})[1]['total']==1
-h('POST','/api/admin/player/Gracz1/role',{'role':'moderator'});assert a.role(a.data['users']['gracz1'])=='moderator'
+try:h('POST','/api/admin/player/Gracz1/role',{'role':'moderator'});raise SystemExit('role change needs a 2FA code')
+except AdminError as e:assert e.status==403
+h('POST','/api/admin/player/Gracz1/role',{'role':'moderator','code':totp(sec)});assert a.role(a.data['users']['gracz1'])=='moderator'
 h('POST','/api/admin/player/Gracz1/vip',{'days':30});assert a.is_vip(a.data['users']['gracz1'])
 h('POST','/api/admin/player/Gracz2/ban',{'hours':24,'reason':'aimbot'})
 try:a.login('Gracz2','haslo1234');raise SystemExit('banned login must fail')
@@ -35,6 +37,59 @@ for i in range(6):
     try:ad.login('zibi','wrong','000000','9.9.9.9')
     except AdminError as e:last=e.status
 assert last==429
+# New console endpoints (ADMIN-PLAN section 4): staff, sanctions, notes, rename, sign-out, temporary password, export, delete,
+# audit filters, security sessions, passive refresh, step-up for dangerous actions, IP allowlist.
+st_=h('GET','/api/admin/staff')[1];assert [r['username'] for r in st_['rows']]==['Gracz1'] and st_['roles'][0]['id']=='player'
+for bad in ({'hours':24,'reason':''},{'hours':-5,'reason':'aimbot'},{'hours':'abc','reason':'aimbot'}):
+    try:h('POST','/api/admin/player/Gracz2/ban',bad);raise SystemExit('expected 400 for '+repr(bad))
+    except AdminError as e:assert e.status==400,bad
+try:h('POST','/api/admin/player/Gracz2/ban',{'reason':'wallhack'});raise SystemExit('permanent ban needs a 2FA code')
+except AdminError as e:assert e.status==403
+h('POST','/api/admin/player/Gracz2/ban',{'reason':'wallhack','code':totp(sec)});assert a.active_ban(a.data['users']['gracz2'])['until'] is None
+sa=h('GET','/api/admin/sanctions')[1]['rows'];assert len(sa)==1 and sa[0]['active'] and sa[0]['reason']=='wallhack'
+assert len(h('GET','/api/admin/sanctions',q={'status':'all'})[1]['rows'])==2
+h('POST','/api/admin/player/Gracz2/unban',{'reason':'appeal accepted'});a.login('Gracz2','haslo1234');assert not h('GET','/api/admin/sanctions')[1]['rows']
+r.submit(a.data['users']['gracz1'],a.data['users']['gracz2'],'cheating','aimbot','obvious')
+rep=h('GET','/api/admin/reports')[1];assert rep['counts']['open']==1 and rep['openPerTarget']=={'gracz2':1}
+h('POST','/api/admin/player/Gracz2/note',{'text':'  watch   this one '});pd=h('GET','/api/admin/player/Gracz2')[1]
+assert pd['notes'][0]['text']=='watch this one' and pd['reportsAgainst'][0]['kind']=='aimbot' and any(x['action']=='player.ban' for x in pd['history'])
+assert 'hash' not in pd and 'salt' not in pd and pd['sessions']>=1
+h('POST','/api/admin/player/Gracz2/rename',{'name':'[PL]Gracz2'});assert '[pl]gracz2' in a.data['users']
+assert h('GET','/api/admin/player/%5BPL%5DGracz2')[1]['nameHistory'][1]['name']=='Gracz2'
+assert h('GET','/api/admin/player/[PL]Gracz2')[1]['reportsAgainst'], 'reports follow the old name'
+assert h('POST','/api/admin/player/[PL]Gracz2/signout')[1]['sessions']>=1 and a.session_count(a.data['users']['[pl]gracz2'])==0
+try:h('POST','/api/admin/player/[PL]Gracz2/password');raise SystemExit('temporary password needs a 2FA code')
+except AdminError as e:assert e.status==403
+pw=h('POST','/api/admin/player/[PL]Gracz2/password',{'code':totp(sec)})[1]['password'];a.login('[PL]Gracz2',pw)
+ex=h('GET','/api/admin/player/[PL]Gracz2/export')[1];assert ex['username']=='[PL]Gracz2' and 'hash' not in ex and 'salt' not in ex and ex['hasPassword']
+try:h('POST','/api/admin/player/[PL]Gracz2/delete',{'code':totp(sec),'confirm':'gracz2'});raise SystemExit('delete needs the exact name')
+except AdminError as e:assert e.status==400
+h('POST','/api/admin/player/[PL]Gracz2/delete',{'code':totp(sec),'confirm':'[PL]Gracz2'});assert '[pl]gracz2' not in a.data['users']
+assert h('GET','/api/admin/players',q={'filter':'staff'})[1]['total']==1 and h('GET','/api/admin/players',q={'filter':'vip'})[1]['total']==1
+au=h('GET','/api/admin/audit',q={'action':'player.'})[1];assert au['total']>=8 and all(x['action'].startswith('player.') for x in au['rows']) and 'Zibi' in au['admins']
+assert h('GET','/api/admin/audit',q={'q':'wallhack'})[1]['total']>=1 and h('GET','/api/admin/audit',q={'who':'nobody'})[1]['total']==0
+assert 'password' not in json.dumps(au) or 'player.password' in json.dumps(au)
+assert pw not in ad.audit_path.read_text(), 'temporary password never written to the audit log'
+d2=h('GET','/api/admin/dashboard')[1];assert 'alerts' in d2 and d2['sanctionsToday']==0 and d2['reportsOpen']==1
+try:h('GET','/api/admin/logs/aac-game@pl3',q={'lines':'x'});raise SystemExit('expected 400')
+except AdminError as e:assert e.status==400
+try:h('GET','/api/admin/logs/sshd');raise SystemExit('expected 400')
+except AdminError as e:assert e.status==400
+# Passive refreshes do not keep an idle session alive.
+ad.sessions[tok]['last']-=1000;before=ad.sessions[tok]['last'];h('GET','/api/admin/dashboard',q={'passive':'1'});assert ad.sessions[tok]['last']==before
+me=h('GET','/api/admin/me')[1];assert me['name']=='Zibi' and me['idleLeft']>3500
+tok2,_=ad.login('zibi','very-long-password-1',totp(sec),'5.6.7.8');sec_=h('GET','/api/admin/security')[1]
+assert len(sec_['sessions'])==2 and sum(s['current'] for s in sec_['sessions'])==1 and 'totp' not in json.dumps(sec_) and 'hash' not in json.dumps(sec_)
+assert h('POST','/api/admin/security/revoke',{'id':'others'})[1]['revoked']==1
+try:ad.handle('GET','/api/admin/me',{},{},tok2,'5.6.7.8');raise SystemExit('revoked session must fail')
+except AdminError as e:assert e.status==401
+os.environ['AAC_ADMIN_ALLOW']='10.0.0.0/8';ad2=AdminConsole(d,a,c,r,st,None)
+try:ad2.login('zibi','very-long-password-1',totp(sec),'1.2.3.4');ad2.handle('GET','/api/admin/me',{},{},tok,'1.2.3.4');raise SystemExit('allowlist must block')
+except AdminError as e:assert e.status in (403,401)
+try:ad2.handle('POST','/api/admin/login',{},{'name':'zibi','password':'very-long-password-1','code':totp(sec)},None,'1.2.3.4');raise SystemExit('allowlist must block login')
+except AdminError as e:assert e.status==403
+assert ad2.handle('POST','/api/admin/login',{},{'name':'zibi','password':'very-long-password-1','code':totp(sec)},None,'10.1.2.3')[0]==200
+del os.environ['AAC_ADMIN_ALLOW']
 ad.logout(tok)
 try:h('GET','/api/admin/me');raise SystemExit('expected 401')
 except AdminError as e:assert e.status==401

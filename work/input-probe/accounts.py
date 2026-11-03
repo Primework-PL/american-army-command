@@ -57,7 +57,9 @@ class Accounts:
   with self.lock:user['salt']=salt;user['hash']=self._hash(new,salt);self._save()
  def rename(self,token,new_name):
   """Change the player name; the old one goes to nameHistory with its dates. Stats stay on the account id."""
-  user=self.user(token);old=user['username']
+  return self._rename(self.user(token),new_name)
+ def _rename(self,user,new_name):
+  old=user['username']
   if new_name==old:return user
   if not isinstance(new_name,str) or not USERNAME.match(new_name):raise AccountError(400,NAME_RULE)
   if self._key(new_name)!=self._key(old) and self._key(new_name) in self.data['users']:raise AccountError(409,'Ta nazwa gracza jest już zajęta')
@@ -192,6 +194,42 @@ class Accounts:
   q=str(q or '').strip().lower();users=[u for u in self.data['users'].values() if not q or q in u['username'].lower() or q in (u.get('email') or '').lower()]
   users.sort(key=lambda u:-(u.get('created') or 0));page=max(1,int(page or 1))
   return {'total':len(users),'page':page,'pages':max(1,-(-len(users)//per)),'rows':[self.admin_row(u) for u in users[(page-1)*per:page*per]]}
+ # Admin console helpers (admin.py): rename, sign-out everywhere, temporary password, notes, data export, deletion.
+ def _admin_user(self,name):
+  user=self.data['users'].get(self._key(str(name)))
+  if not user:raise AccountError(404,'No such player')
+  return user
+ def admin_rename(self,name,new_name):return self._rename(self._admin_user(name),new_name)
+ def session_count(self,user):
+  now=time.time();return sum(1 for s in self.data['sessions'].values() if s['user']==self._key(user['username']) and s['expires']>now)
+ def revoke_sessions(self,name):
+  user=self._admin_user(name);key=self._key(user['username'])
+  with self.lock:
+   n=len(self.data['sessions']);self.data['sessions']={t:s for t,s in self.data['sessions'].items() if s['user']!=key}
+   self.data['tickets']={t:x for t,x in self.data.get('tickets',{}).items() if x['user']!=key};self._save()
+  return n-len(self.data['sessions'])
+ def temporary_password(self,name):
+  """A random password the admin hands to the player (lost password); every session of the account is signed out."""
+  user=self._admin_user(name);pw='-'.join(secrets.token_hex(3) for _ in range(3));salt=secrets.token_hex(16)
+  with self.lock:user['salt']=salt;user['hash']=self._hash(pw,salt);self._save()
+  self.revoke_sessions(name);return pw
+ def add_note(self,name,text,by):
+  user=self._admin_user(name);text=' '.join(str(text or '').split())[:500]
+  if not text:raise AccountError(400,'Empty note')
+  with self.lock:user.setdefault('adminNotes',[]).insert(0,{'at':int(time.time()),'by':str(by),'text':text});del user['adminNotes'][100:];self._save()
+  return user['adminNotes']
+ def export_user(self,name):
+  """Personal data of one account (GDPR access request): everything stored except password hash and salt."""
+  user=self._admin_user(name)
+  return {k:v for k,v in json.loads(json.dumps(user)).items() if k not in ('hash','salt','adminNotes')}|{'hasPassword':bool(user.get('hash'))}
+ def delete_user(self,name):
+  user=self._admin_user(name);key=self._key(user['username'])
+  with self.lock:
+   self.data['users'].pop(key,None);self.data['sessions']={t:s for t,s in self.data['sessions'].items() if s['user']!=key}
+   self.data['tickets']={t:x for t,x in self.data.get('tickets',{}).items() if x['user']!=key}
+   for u in self.data['users'].values():u['friends']=[f for f in u.get('friends',[]) if f.lower()!=key]
+   self.presence.pop(user['username'],None);self._save()
+  return user['username']
  def admin_row(self,u):
   return {'username':u['username'],'country':u.get('country'),'created':u.get('created'),'role':self.role(u),'vip':self.is_vip(u),'vipUntil':u.get('vipUntil'),
    'ban':self.active_ban(u),'online':self.is_online(u['username']),'lastSeen':self.last_seen(u),'providers':sorted((u.get('identities') or {}).keys()),
