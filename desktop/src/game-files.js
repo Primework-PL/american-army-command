@@ -20,8 +20,8 @@ class GameFiles extends EventEmitter{
  }
  // ---------- index ----------
  _readIndex(){
-  try{const x=JSON.parse(fs.readFileSync(path.join(this.dir,INDEX),'utf8'));if(x&&x.format===1)return {files:{},partial:{},...x};}catch{}
-  return {format:1,origin:this.origin,files:{},partial:{}};
+  try{const x=JSON.parse(fs.readFileSync(path.join(this.dir,INDEX),'utf8'));if(x&&x.format===1)return {files:{},partial:{},missing:{},...x};}catch{}
+  return {format:1,origin:this.origin,files:{},partial:{},missing:{}};
  }
  _saveIndex(){
   try{fs.mkdirSync(this.dir,{recursive:true});const f=path.join(this.dir,INDEX);fs.writeFileSync(f+'.tmp',JSON.stringify(this.index));fs.renameSync(f+'.tmp',f);}
@@ -78,7 +78,18 @@ class GameFiles extends EventEmitter{
  summary(){
   let files=0,bytes=0;for(const [rel,e] of Object.entries(this.index.files)){if(this.lookup(rel,{unchecked:true})){files++;bytes+=e.size;}}
   const total=this.sizes?Object.values(this.sizes).reduce((a,b)=>a+b,0):0;
-  return {dir:this.dir,origin:this.origin,files,bytes,total,state:this.state,error:this.lastError,progress:this.progress||null};
+  const r=this.ready();
+  return {dir:this.dir,origin:this.origin,files,bytes,total,state:this.state,error:this.lastError,progress:this.progress||null,
+   ready:r.ready,need:r.need,needFiles:r.files,missing:Object.keys(this.index.missing||{}).length};
+ }
+ // Files files.json lists but the server answers 404 for (not uploaded there). They are skipped (the browser version
+ // can't load them either) and don't count against "every file installed"; Check files and every install try them again.
+ _isMissing(rel){const m=this.index.missing||{};return m[rel]!==undefined&&this.sizes&&m[rel]===this.sizes[rel];}
+ // The play gate of the desktop app: every file the server has is installed.
+ ready(){
+  if(!this.sizes)return {ready:false,need:null,files:null};
+  let need=0,files=0;for(const [rel,size] of Object.entries(this.sizes)){if(this._isMissing(rel)||this.lookup(rel,{unchecked:true}))continue;need+=size;files++;}
+  return {ready:files===0,need,files};
  }
  async freeSpace(){
   let d=this.dir;while(!fs.existsSync(d)&&path.dirname(d)!==d)d=path.dirname(d);
@@ -88,6 +99,7 @@ class GameFiles extends EventEmitter{
  async install(packIds){
   if(this.state==='running')return;
   if(!this.sizes)await this.loadManifest();
+  this.index.missing={};// tried again on every install
   const files=this.filesFor(packIds).filter(f=>!this.lookup(f,{unchecked:true}));
   this.lastPacks=packIds;this.lastError='';
   let need=0,total=0,done=0;
@@ -108,12 +120,14 @@ class GameFiles extends EventEmitter{
   const worker=async()=>{while(queue.length&&this.state==='running'&&!failed){const c=queue.shift();
    try{const counted=await this._chunk(c);job.current=c.f;if(counted&&left.set(c.f,left.get(c.f)-1).get(c.f)===0)await this._finish(c.f);}
    catch(e){if(this.state!=='running')break;
+    if(e.missing){left.delete(c.f);this._missing(c.f);for(let k=queue.length-1;k>=0;k--)if(queue[k].f===c.f)queue.splice(k,1);continue;}
     if(e.restart){queue.push(...Array.from({length:c.n},(_,i)=>({...c,i})).filter(x=>!queue.some(q=>q.f===x.f&&q.i===x.i)));left.set(c.f,c.n);continue;}
     c.tries=(c.tries||0)+1;if(c.tries<5){await sleep(1000*c.tries);queue.unshift(c);continue;}failed=e;}}};
   await Promise.all(Array.from({length:PARALLEL},worker));
   this._saveIndex();
+  const miss=Object.keys(this.index.missing).length;if(miss)this.log('not on the server (skipped)',miss,'files, e.g.',Object.keys(this.index.missing).slice(0,5).join(', '));
   if(failed){this.state='idle';this.lastError='Download failed: '+(failed.message||failed);this.log(this.lastError);}
-  else if(this.state==='running'){this.state='idle';this.progress.done=this.progress.total;this.log('install complete',files.length,'files');}
+  else if(this.state==='running'){this.state='idle';this.progress.done=this.progress.total;this.log('install complete',files.length-miss,'files');}
   this.job=null;this._tick(true);this.emit('changed');
  }
  pause(){if(this.state!=='running')return;this.state='paused';for(const a of this.aborts)a.abort();this._saveIndex();this._tick(true);}
@@ -129,6 +143,7 @@ class GameFiles extends EventEmitter{
   try{
    const whole=start===0&&end===size;
    const r=await this.fetch(new URL('raw-files/'+f.split('/').map(encodeURIComponent).join('/'),this.origin).href,{headers:whole?{}:{Range:`bytes=${start}-${end-1}`},signal:abort.signal,cache:'no-store'});
+   if(r.status===404||r.status===410){const e=Error(`HTTP ${r.status} for ${f}`);e.missing=true;throw e;}
    if(!(r.status===206||(r.status===200&&whole)))throw Error(`HTTP ${r.status} for ${f}`);
    const etag=r.headers.get('etag')||'';
    if(p.etag&&etag&&p.etag!==etag){delete this.index.partial[f];this._partial(f,size).etag=etag;const e=Error('changed on server');e.restart=true;throw e;}
@@ -138,6 +153,16 @@ class GameFiles extends EventEmitter{
    this.job.done+=buf.length;this.job.window.push([Date.now(),buf.length]);this._tick();
    if(this.index.partial[f]!==p)return false;p.done.push(i);this._saveSoon();return true;
   }finally{this.aborts.delete(abort);}
+ }
+ // A file the server does not have: drop its partial download and take its bytes out of the progress total.
+ _missing(f){
+  const size=this.sizes[f];const p=this.index.partial[f];
+  const had=p&&p.size===size?p.done.reduce((a,i)=>a+Math.min(CHUNK,size-i*CHUNK),0):0;
+  delete this.index.partial[f];try{fs.unlinkSync(this.safePath(f)+'.part');}catch{}
+  // Several chunks of one file can answer 404; the bytes leave the total only once.
+  if(this.index.missing[f]!==undefined)return;
+  this.index.missing[f]=size;if(this.job){this.job.total-=size;this.job.done-=had;}
+  if(this.progress){this.progress.total=this.job?this.job.total:this.progress.total;this.progress.files--;}this._saveSoon();
  }
  async _finish(f){
   const p=this.index.partial[f];const file=this.safePath(f);const size=this.sizes[f];
@@ -166,6 +191,11 @@ class GameFiles extends EventEmitter{
    if(!ok){bad++;this.checked.delete(rel);delete this.index.files[rel];try{fs.unlinkSync(this.safePath(rel));}catch{}}
    else if(reached)this.checked.add(rel);
    onStep&&onStep(i,list.length);}}));
+  // Files the server did not have: still missing? (A file uploaded since then is no longer skipped.)
+  const miss=Object.keys(this.index.missing||{});
+  await Promise.all(Array.from({length:8},async()=>{while(miss.length){const rel=miss.pop();
+   try{const r=await this.fetch(new URL('raw-files/'+rel.split('/').map(encodeURIComponent).join('/'),this.origin).href,{method:'HEAD',cache:'no-store'});
+    if(r.status!==404&&r.status!==410)delete this.index.missing[rel];}catch{}}}));
   this._saveIndex();this.emit('changed');return {checked:list.length,changed:bad};
  }
  // Startup check (same as verify): until it answers, files come from the server, never from a possibly old copy.
@@ -174,7 +204,7 @@ class GameFiles extends EventEmitter{
   if(this.state==='running')this.pause();
   for(const rel of [...Object.keys(this.index.files),...Object.keys(this.index.partial)]){const f=this.safePath(rel);if(!f)continue;
    for(const x of [f,f+'.part'])try{fs.unlinkSync(x);}catch{}}
-  this.index={format:1,origin:this.origin,files:{},partial:{}};this.checked.clear();this._saveIndex();this.emit('changed');
+  this.index={format:1,origin:this.origin,files:{},partial:{},missing:{}};this.checked.clear();this._saveIndex();this.emit('changed');
  }
 }
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));const gb=b=>(b/1e9).toFixed(2)+' GB';

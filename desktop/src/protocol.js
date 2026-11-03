@@ -6,7 +6,7 @@
 //   so SharedArrayBuffer works also against a plain local server.
 const fs=require('fs');const {Readable}=require('stream');const {net}=require('electron');
 
-const MIME={'.ogg':'audio/ogg','.ini':'text/plain; charset=utf-8','.int':'text/plain; charset=utf-8','.txt':'text/plain; charset=utf-8','.json':'application/json'};
+const MIME={'.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.html':'text/html; charset=utf-8','.ogg':'audio/ogg','.ini':'text/plain; charset=utf-8','.int':'text/plain; charset=utf-8','.txt':'text/plain; charset=utf-8','.json':'application/json'};
 const mime=f=>MIME[(f.match(/\.[^./\\]+$/)||[''])[0].toLowerCase()]||'application/octet-stream';
 
 function isolation(headers,isDocument){
@@ -46,12 +46,16 @@ function navigate(ses,req){
  });
 }
 function toHeaders(obj){const h=new Headers();for(const [k,v] of Object.entries(obj||{})){for(const x of [].concat(v))try{h.append(k,String(x));}catch{}}return h;}
-function install(ses,{appOrigin,gameFiles,log}){
+// overrides (dev only, --dev-override): {"/launcher/launcher.js": "C:\\...\\launcher.js"}, files of the launcher's
+// origin answered from local copies, to try a page change against the live server before it is deployed.
+function install(ses,{appOrigin,gameFiles,log,overrides={}}){
  const scheme=new URL(appOrigin).protocol.slice(0,-1);
  const stats={disk:0,net:0};
  ses.protocol.handle(scheme,async req=>{
   let u;try{u=new URL(req.url);}catch{return ses.fetch(req,{bypassCustomProtocolHandlers:true});}
   const own=u.origin===appOrigin;
+  if(own&&overrides[u.pathname]){try{const st=fs.statSync(overrides[u.pathname]);
+   return serveLocal(req,{file:overrides[u.pathname],size:st.size,etag:''});}catch(e){log('override failed',u.pathname,String(e));}}
   if(own&&(req.method==='GET'||req.method==='HEAD')&&u.pathname.startsWith('/raw-files/')){
    let rel;try{rel=decodeURIComponent(u.pathname.slice('/raw-files/'.length));}catch{rel=null;}
    const hit=rel&&gameFiles().lookup(rel);

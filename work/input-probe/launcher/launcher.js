@@ -166,6 +166,7 @@ const EXTRA={
  trainingHeroEyebrow:{en:'Fully qualified',pl:'Pełne kwalifikacje'},trainingHeroTitle:{en:'All training completed',pl:'Wszystkie szkolenia ukończone'},
  trainingMissionCount:{en:'{n} missions',pl:'Misje: {n}'},trainingSubtitle:{en:'All courses are completed for every player. Play any mission for fun.',pl:'Każdy gracz ma ukończone wszystkie kursy. Każdą misję możesz zagrać dla przyjemności.'},trainingPlay:{en:'Play',pl:'Zagraj'},trainingMissions:{en:'{n} missions, all completed.',pl:'Misje: {n}, wszystkie ukończone.'},
  stillOnServer:{en:'You are still on this server from your previous session. Wait about 30 seconds until the server frees your seat, then join again.',pl:'Wciąż jesteś na tym serwerze z poprzedniej sesji. Poczekaj około 30 sekund, aż serwer zwolni Twoje miejsce, i dołącz ponownie.'},
+ desktopFilesNeeded:{en:'Install all game files first: the Game Files window shows the download.',pl:'Najpierw zainstaluj wszystkie pliki gry: okno Game Files pokazuje pobieranie.'},
  trainingFreeRoam:{en:'Free roam',pl:'Wolny spacer'},trainingWarmup:{en:'Warm-up',pl:'Rozgrzewka'},soonTag:{en:'soon',pl:'wkrótce'},
  frEyebrow:{en:'Explore any map',pl:'Zwiedzaj dowolną mapę'},frTitle:{en:'Free roam',pl:'Wolny spacer'},frLead:{en:'Walk any map alone, at your own pace. No server, no teams, no score: pick a map and you are in.',pl:'Przejdź dowolną mapę sam, we własnym tempie. Bez serwera, drużyn i punktów: wybierz mapę i wchodzisz.'},
  frSearch:{en:'Search maps',pl:'Szukaj mapy'},frAll:{en:'All',pl:'Wszystkie'},frMp:{en:'Multiplayer',pl:'Multiplayer'},frSf:{en:'Special Forces',pl:'Siły specjalne'},frTraining:{en:'Training',pl:'Trening'},
@@ -193,7 +194,11 @@ function paintAvatar(el,user){el.textContent='';if(user?.avatar){const i=documen
 // Polish, Czech and Croatian need the genitive month ("od listopada 2026"): format with a day, then drop it.
 const monthYear=ts=>/^(pl|cs|hr)$/.test(lang)?new Date(ts*1000).toLocaleDateString(loc(),{day:'numeric',month:'long',year:'numeric'}).replace(/^\d+\.?\s+/,''):new Date(ts*1000).toLocaleDateString(loc(),{month:'long',year:'numeric'});
 
+// AAO285 Desktop (owner 4 Nov): sign in first, then every game file installed, then play. Only inside the desktop app
+// (window.aao285Desktop with the gate); the browser launcher is unchanged.
+const DESKTOP=typeof window.aao285Desktop?.gate==='function'?window.aao285Desktop:null;
 async function refreshMe(){try{me=await api('me');}catch{me=null;}
+ DESKTOP?.gate({signedIn:!!me,name:me?.username||''}).catch(()=>{});
  clanUI?.refresh();bugUI?.refresh(false);
  if(me)try{const p=await api('stats/player/'+encodeURIComponent(me.username));me.stats={...me.stats,honor:p.stats.honor.level};me.rank=p.stats.rank;}catch{}
  if(me?.settings?.language&&me.settings.language!==lang&&LANGS[me.settings.language]){await loadPack(me.settings.language);lang=me.settings.language;localStorage.setItem('aaLang',lang);applyLanguage();}else renderMe();}
@@ -367,6 +372,9 @@ function open(id){if(id==='supportModal'&&!DONATE_ENABLED)return;if(id==='suppor
  m.classList.remove('hidden');document.body.classList.add('dimmed');(m.querySelector('input:not([type=checkbox]):not([type=file]),select,textarea')||m.querySelector('button'))?.focus();}
 // Closing a window inside the menu goes back to Servers; closing Servers (Back) leaves the menu for the start page.
 function closeAll(){
+ // Desktop app: nothing but the sign-in window until the player is signed in (Esc, Back and a click outside keep it).
+ // A Google/Discord sign-up still choosing its name keeps that window.
+ if(DESKTOP&&!me&&!gameRunning&&!running){hideOverlays();return pendingInfo?openSetup():open('auth');}
  // The report window can sit over the chat: closing it leaves the chat open.
  if(!$('#reportModalOverlay').classList.contains('hidden')&&!$('#chatOverlay').classList.contains('hidden')){$('#reportModalOverlay').classList.add('hidden');return;}
  const shown=overlays().find(o=>!o.classList.contains('hidden'));const id=shown?shown.id.replace(/Overlay$/,''):null;hideOverlays();
@@ -732,7 +740,11 @@ function startLoadingSlides(mapPackage){stopLoadingSlides();const list=LOADING_S
  let i=0;const show=()=>{imgs.forEach((im,k)=>{if(k===i){im.classList.remove('on');void im.offsetWidth;im.classList.add('on');}else im.classList.remove('on');});i=(i+1)%imgs.length;};
  show();if(imgs.length>1)slideTimer=setInterval(show,7000);}
 function stopLoadingSlides(){clearInterval(slideTimer);slideTimer=null;const bg=$('#bg');bg.classList.remove('slides');bg.querySelectorAll('img.slide').forEach(x=>x.remove());}
-async function launchGame(srv){if(IS_SAFARI&&srv&&srv.address){const st=$('#sdStatus');if(st){st.textContent=t('safariMp');st.className='detail-status bad';}else alert(t('safariMp'));return;}
+async function launchGame(srv){
+ if(DESKTOP&&!running){if(!me){afterAuth='play';open('auth');return;}
+  const g=await DESKTOP.gameFilesReady().catch(()=>null);
+  if(g&&!g.ready){const st=$('#sdStatus'),msg=t('desktopFilesNeeded');if(st){st.textContent=msg;st.className='detail-status bad';}toast(msg);DESKTOP.openGameFiles();return;}}
+ if(IS_SAFARI&&srv&&srv.address){const st=$('#sdStatus');if(st){st.textContent=t('safariMp');st.className='detail-status bad';}else alert(t('safariMp'));return;}
  // One account, one seat: if the server still lists this account (previous session not closed yet), say so instead of
  // joining twice. The server frees the seat within 30 s after a crash or closed tab.
  if(srv&&srv.address&&me&&!running){try{const d=await api('servers');const live=d.servers.find(x=>x.address===srv.address);
@@ -1389,7 +1401,8 @@ function renderClan(tag){return clanUI.renderClan(tag);}
 let where='launcher';function presence(w){if(w)where=w;if(me)api('presence',{where}).then(d=>{$('#onlineCount').textContent=d.online;$('#hubOnline').textContent=d.online;online=d.online;renderHeader();}).catch(()=>{});}
 setInterval(()=>presence(),30000);
 
-buildSettings();applyLanguage();await refreshMe();applyLiveSettings();route();await refreshServers();presence();checkOAuthReturn();openLinkedServer();
+buildSettings();applyLanguage();await refreshMe();applyLiveSettings();route();await refreshServers();presence();await checkOAuthReturn();openLinkedServer();
+if(DESKTOP&&!me&&!pendingInfo&&$('#authOverlay').classList.contains('hidden'))open('auth');// desktop app: sign in first
 // aao285.gg/servers links its Join buttons here as ?server=<address> (or the server name): select it and open the server browser.
 function openLinkedServer(){const q=new URLSearchParams(location.search),want=q.get('server');if(!want)return;q.delete('server');
  history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash);

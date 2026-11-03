@@ -20,6 +20,10 @@ if(config.flag('user-data'))app.setPath('userData',path.resolve(String(config.fl
 app.setAppLogsPath(path.join(app.getPath('userData'),'logs'));
 
 let win=null,splash=null,installer=null,gameFiles=null,stats=null;
+// Play gate (owner, 4 Nov): sign in first, then install every game file, only then play. The launcher page reports its
+// sign-in state (aao285Desktop.gate) and asks before every game start (aao285Desktop.gameFilesReady); a page without
+// that hook (older play.aao285.gg) gets the old behaviour: Game Files offered once at the first start.
+const gate={signedIn:false,name:'',hooked:false};
 const START_URL=config.startUrl();const APP_ORIGIN=new URL(START_URL).origin;
 const BUILD=(()=>{try{return JSON.parse(fs.readFileSync(path.join(ROOT,'build-info.json'),'utf8'));}catch{return {build:'dev',date:''};}})();
 const preloadDir=()=>{const own=path.join(ROOT,'preload');return fs.existsSync(own)?own:path.join(ROOT,'..','work','input-probe','preload');};
@@ -59,7 +63,7 @@ function createMain(){
  let shown=false;const reveal=()=>{if(shown||!win)return;shown=true;win.show();win.focus();
   if(splash&&!splash.isDestroyed())setTimeout(()=>splash&&splash.close(),150);};
  wc.on('did-start-loading',()=>splashStatus('Loading the launcher…'));
- wc.on('did-finish-load',()=>{splashStatus('Ready');reveal();maybeOfferInstall();});
+ wc.on('did-finish-load',()=>{splashStatus('Ready');reveal();setTimeout(()=>{if(!gate.hooked)maybeOfferInstall();},15000);});
  wc.on('did-fail-load',(e,code,desc,url,isMain)=>{
   if(!isMain||code===-3)return;log('load failed',code,desc,url);
   win.loadFile(path.join(UI,'offline.html'),{query:{url:START_URL,error:`${desc} (${code})`}});});
@@ -89,6 +93,15 @@ function guardNavigation(wc){
   try{if(new URL(url).origin===APP_ORIGIN)return {action:'allow',overrideBrowserWindowOptions:{backgroundColor:BG,autoHideMenuBar:true,icon:ICON,width:1100,height:760}};}catch{}
   external(url);return {action:'deny'};});
  wc.on('did-create-window',child=>guardNavigation(child.webContents));
+}
+async function filesReady(){if(!gameFiles.sizes)await gameFiles.loadManifest().catch(()=>{});return gameFiles.ready();}
+function pushFilesState(){if(installer&&!installer.isDestroyed())installer.webContents.send('files:progress',{...gameFiles.summary(),signedIn:gate.signedIn});}
+async function setGate(signedIn,name){
+ const was=gate.signedIn;gate.hooked=true;gate.signedIn=!!signedIn;gate.name=signedIn?String(name||'').slice(0,40):'';
+ if(was!==gate.signedIn)log('gate: signed',gate.signedIn?'in as '+gate.name:'out');
+ pushFilesState();
+ // Just signed in (or already signed in when the app starts) and files missing: the Game Files window comes up.
+ if(gate.signedIn&&!was&&!(await filesReady()).ready)setTimeout(openInstaller,600);
 }
 function openInstaller(){
  if(installer&&!installer.isDestroyed()){installer.show();installer.focus();return;}
@@ -180,10 +193,13 @@ function setupSession(){
  ses.on('will-download',(e,item)=>log('download',item.getURL()));
  gameFiles=new GameFiles({dir:config.installDir(),origin:APP_ORIGIN+'/',fetch:(u,o)=>ses.fetch(u,{...o,bypassCustomProtocolHandlers:true}),preloadDir:preloadDir(),log});
  gameFiles.on('progress',s=>{if(installer&&!installer.isDestroyed())installer.webContents.send('files:progress',s);});
- gameFiles.on('changed',()=>{if(installer&&!installer.isDestroyed())installer.webContents.send('files:progress',gameFiles.summary());});
+ gameFiles.on('changed',()=>{pushFilesState();const r=gameFiles.ready();if(r.ready&&win&&!win.isDestroyed())win.webContents.send('desktop:files-ready',true);});
  gameFiles.loadManifest().then(async s=>{log('files.json',Object.keys(s).length,'files; installed',gameFiles.summary().files);
   const t=Date.now();const r=await gameFiles.checkInstalled();if(r.checked)log('installed files checked with the server',r,Date.now()-t,'ms');}).catch(e=>log('game files check',String(e)));
- stats=protocol.install(ses,{appOrigin:APP_ORIGIN,gameFiles:()=>gameFiles,log});
+ // --dev-override=/launcher/launcher.js=<file>[;<path>=<file>] (unpackaged runs only): try page changes against the live server.
+ const overrides={};if(!app.isPackaged&&typeof config.flag('dev-override')==='string')for(const pair of config.flag('dev-override').split(';')){
+  const i=pair.indexOf('=');if(i>0){overrides[pair.slice(0,i)]=path.resolve(pair.slice(i+1));log('dev override',pair.slice(0,i),'->',overrides[pair.slice(0,i)]);}}
+ stats=protocol.install(ses,{appOrigin:APP_ORIGIN,gameFiles:()=>gameFiles,log,overrides});
 }
 
 // ---------------- IPC ----------------
@@ -194,10 +210,14 @@ function setupIpc(){
  ipcMain.handle('desktop:toggle-fullscreen',e=>fromApp(e)?toggleFullscreen():false);
  ipcMain.handle('desktop:set-fullscreen',(e,on)=>{if(fromApp(e)&&win)win.setFullScreen(!!on);return !!on;});
  ipcMain.handle('desktop:open-installer',e=>{if(fromApp(e))openInstaller();});
+ ipcMain.handle('desktop:gate',(e,s)=>{if(fromApp(e))setGate(!!(s&&s.signedIn),s&&s.name);return true;});
+ // Asked by the page before every game start: {ready, need (bytes), files (count still to install), signedIn}.
+ ipcMain.handle('desktop:files-ready',async e=>{if(!fromApp(e))return {ready:false};const r=await filesReady();
+  if(!r.ready)log('play blocked: game files missing',r.files,'files',r.need,'bytes');return {...r,signedIn:gate.signedIn};});
  const ui=e=>installer&&e.sender===installer.webContents;
  const guard=fn=>async(e,...a)=>{if(!ui(e))throw Error('not allowed');return fn(...a);};
  ipcMain.handle('files:state',guard(async()=>{if(!gameFiles.sizes)await gameFiles.loadManifest().catch(()=>{});
-  return {...gameFiles.summary(),packs:gameFiles.packs(),free:await gameFiles.freeSpace(),manifest:!!gameFiles.sizes};}));
+  return {...gameFiles.summary(),packs:gameFiles.packs(),free:await gameFiles.freeSpace(),manifest:!!gameFiles.sizes,signedIn:gate.signedIn,hooked:gate.hooked};}));
  ipcMain.handle('files:install',guard(async ids=>{gameFiles.install(Array.isArray(ids)&&ids.length?ids.map(String):['full']).catch(e=>log('install',String(e)));return true;}));
  ipcMain.handle('files:pause',guard(async()=>{gameFiles.pause();return true;}));
  ipcMain.handle('files:resume',guard(async()=>{gameFiles.resume()?.catch?.(e=>log('resume',String(e)));return true;}));

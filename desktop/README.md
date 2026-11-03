@@ -19,6 +19,23 @@ exactly the same launcher as in the browser (sign-in, server list, training, tra
   Screen, Developer Tools, Open Logs Folder, Open Game Files Folder, About (version, build, Electron/Chromium),
   Check for Updates
 
+## Sign in, install, play (the play gate)
+
+Like the old 25Assist client (a sign-in window first, then the client verifies the game files): the app shows only the
+launcher's sign-in window until the player is signed in (Esc, Back and a click outside keep it open; a Google/Discord
+sign-up keeps its name step). Once signed in, Game Files opens by itself if anything is missing, in "Required to play"
+mode: only "All game files" can be chosen. The launcher stays usable (tracker, chat, profile...), but every game start
+(server, training, free roam) goes through `launchGame`, which asks `aao285Desktop.gameFilesReady()` first and opens
+Game Files instead while files are missing. When everything is installed the Game Files window says "Ready to play".
+
+- "Every file" means every file in `files.json` the server actually serves: files it answers 404 for are skipped
+  (logged as "not on the server (skipped)") and tried again by every install and by Check files.
+- The page side is in `work/input-probe/launcher/launcher.js` (`DESKTOP`, only when `window.aao285Desktop.gate`
+  exists; the browser launcher is unchanged). It needs that launcher.js deployed on play.aao285.gg. An app against an
+  older page (no gate calls within 15 s) falls back to offering Game Files once at the first start.
+- To try a page change before deploying it: `npm run dev -- --dev-override=/launcher/launcher.js=../work/input-probe/launcher/launcher.js`
+  (unpackaged runs only; several as `path=file;path=file`).
+
 ## Cross-play with the browser version
 
 The app has **no game build of its own**. Every run loads the live launcher page, the WebAssembly engine,
@@ -55,7 +72,9 @@ npm run icons          # rebuild build/icon.icns, icon.ico, icon.png from the AA
 shown in About). Both are generated and git-ignored. `dist/` is git-ignored too.
 
 To build an NSIS installer as well: `npx electron-builder --win nsis --x64` (needs wine on macOS, or build on
-Windows).
+Windows). On Windows the exe can also get the AAO285 icon and version info:
+`npx electron-builder --win nsis zip --x64 -c.win.signAndEditExecutable=true` (tested on the PC, 4 Nov 2026).
+If `npm run dev` says Electron is not installed, run `node node_modules/electron/install.js` once.
 
 ## Options
 
@@ -68,6 +87,7 @@ Windows).
 | `--update-feed=<url>` | another update manifest |
 | `--unsafe-webgpu` | add Chromium's `--enable-unsafe-webgpu` (Linux, or GPUs Chromium blocks) |
 | `--test-script=<file.js>` | dev only (ignored in packaged builds): run a script in the main process after start |
+| `--dev-override=<path>=<file>` | dev only: answer `<path>` of the launcher's origin from a local file (e.g. a launcher.js not deployed yet) |
 
 Packaged app: macOS `open AAO285.app --args --url=...`; Windows `AAO285.exe --url=...`.
 

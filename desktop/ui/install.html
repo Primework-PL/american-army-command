@@ -19,10 +19,16 @@
  #progress .bar{height:10px;margin:8px 0 6px}
  #pline{display:flex;justify-content:space-between;gap:12px;font-size:12px}#cur{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
  footer{display:flex;gap:10px;align-items:center;padding:12px 22px 18px;border-top:1px solid var(--edge-glass)}
+ #required{display:flex;gap:12px;align-items:center;border-color:rgba(214,168,74,.45);background:rgba(214,168,74,.08)}
+ #required.done{border-color:rgba(163,191,107,.45);background:rgba(163,191,107,.08)}
+ #required b{font:700 14px var(--display);letter-spacing:.08em;text-transform:uppercase;color:var(--gold)}#required.done b{color:var(--online)}
+ #required p{margin:2px 0 0;font-size:12px}
+ .hidden{display:none!important}
 </style></head><body>
 <header><img src="../assets/aao285-emblem.png" alt=""><div><h1>Game files</h1>
 <p class="muted">Install the America's Army 2.8.5 files on this computer once. The game then loads them from disk instead of downloading them every time.</p></div></header>
 <main>
+ <div class="card hidden" id="required"><div class="grow"><b id="reqTitle">Required to play</b><p class="muted" id="reqText"></p></div></div>
  <div class="card"><div class="label">Install folder</div>
   <div class="row" style="margin-top:6px"><div class="path grow" id="dir"></div>
   <button class="btn link" id="open">Open</button><button class="btn" id="choose">Change…</button></div>

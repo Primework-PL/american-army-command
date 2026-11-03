@@ -3,6 +3,43 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-04 [PC] Desktop launcher on Windows: builds, first test, download fix, play gate (sign in > install > play)
+
+- Built on the PC (Node 24.15, Windows 11): `npm ci`, `npm run sync-preload`, then
+  `npx electron-builder --win nsis zip --x64 -c.win.signAndEditExecutable=true` -> `dist/AAO285-0.1.0-win-x64.zip`
+  (147 MB) and `dist/AAO285-Setup-0.1.0.exe` (NSIS, 117 MB); on Windows the exe gets the AAO285 icon (rcedit).
+  Not uploaded. Note: `npm ci` did not fetch the Electron binary for dev runs; `node node_modules/electron/install.js`.
+- Checklist point 1 passed on the unpacked exe (via DevTools protocol): play.aao285.gg loads, crossOriginIsolated
+  true, WebGPU adapter amd / rdna-3 (RX 7900 XTX), window 1280x800, persist true, bridge present, Chrome 156 UA
+  without "Electron", Official #1 and Coop #2 listed. SmartScreen not seen: a locally built exe has no
+  Mark-of-the-Web, test it on a downloaded zip.
+- **Bug found by the owner: "Install all" stopped at 11%** with `Download failed: HTTP 404 for System/splash.bmp`.
+  The server's files.json lists 1055 files, but **213 answer 404** on play.aao285.gg/raw-files/ (one HEAD sweep):
+  20 maps (AA3_Headquarters, AAG_District, AAG_canyon, Alley_AA3toAA2, Aves_Valley, Bunker_Crisis, Final_Impact,
+  Forest_Training, GlassKillhouse, Impact, Insurgent_Stronghold(+_Hv,_z01), KWK_FSD_Airfield, Office_Ambush_Overburned,
+  Paitilla_Airfield, Pball, Pool_day, Residence26P, The_District_z01), System/EDITORRES/*.bmp, LipSincData/*,
+  LoaderHTML/*, pb/htm/*, pbsetup/*, *.ico, *.rtf, *.bat, splash.bmp, AGPEd.bmp, and System/conf/*.key|*.rsa.data.
+  Fixed in the app: a 404 file is skipped (index.missing), its bytes leave the progress total, the rest goes on;
+  Check files and every install try them again. **MAC, open:** either upload the missing files or generate files.json
+  only from what is served. Keep System/conf/* (private RSA keys) off the server and out of files.json.
+- **Owner asked: sign-in first, then the download is required, only then play** ("launcher can be open, but there is
+  no way to press Play anywhere until the game is downloaded"), on macOS and Windows. Looked at 25Assist on this PC
+  (Xojo app, `%APPDATA%\25Assist\armyops`, LocalFiles.txt = date/path/size/MD5 per file, .7z packs, separate login
+  window, then "Verifying ..." at start) for reference. Built:
+  - app (desktop/src): `gate` state, IPC `desktop:gate` and `desktop:files-ready`, `GameFiles.ready()`; on sign-in
+    Game Files opens by itself when anything is missing; "Required to play" mode (only All game files, banner, button
+    turns into Play when done); fallback for an older page (no gate calls in 15 s): old one-time offer.
+  - page (work/input-probe/launcher/launcher.js, only when `window.aao285Desktop.gate` exists): sign-in window can't be
+    closed while signed out (closeAll reopens it, Google/Discord name step kept); auth opens at start; `launchGame`
+    (servers, training, free roam) checks `gameFilesReady()` and opens Game Files with a toast instead. Browser: no change.
+  - dev option `--dev-override=/launcher/launcher.js=<file>` to test page changes against production without deploying.
+  - Tested in dev against production with the local launcher.js: 404 files skipped (splash.bmp, Pball.aao) and
+    Engine.u installed; signed out: Esc / outside click / Back keep the sign-in window; gate signed in -> Game Files
+    opens in Required mode (screenshot checked); gameFilesReady = {ready:false, 1052 files, 4.49 GB}.
+- **Open:** deploy launcher.js to play.aao285.gg (the packaged app only gets the sign-in gate after that; the download
+  gate and 404 fix are in the app); owner's real sign-in + full install + play test on the PC; then rebuild the zips
+  (mac on the MAC); checklist points 2-7 still to do.
+
 ## 2026-11-03 [MAC] Desktop launcher (desktop/, Electron): play.aao285.gg in its own window + game files on disk; zips for macOS and Windows
 
 - Asked (owner): a desktop launcher built like our system, 1:1 the same as play: standard window size with fullscreen,
