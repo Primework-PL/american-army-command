@@ -21,7 +21,9 @@ export const TRACKER_KEYS=['tracker','honor','honorN','honorToNext','maxHonor','
  'america_s_army_2_8_5','players_2','ranks','clans','search_player','searchClan','country','all_countries','all_maps','all_time','30_days','7_days',
  'trackingN','trackingNone','pageInfo','player','clanCol','members','avg_honor','rank_2','honorFrom','noClansMatch','noClansYet',
  'no_players_match_these_filters','noTrackerYet','previous','next','show_me','killsKd','noClanYet','roleDev','role_owner','role_head_admin',
- 'role_game_admin','role_moderator','role_chat_mod','role_player'];
+ 'role_game_admin','role_moderator','role_chat_mod','role_player',
+ 'stats_over_time','sot7d','sot30d','sot90d','sotAll','sotCustom','sotFrom','sotTo','sotRange','sotMetric','sotDate','sotTotal','sotRounds','sotPlayedN',
+ 'sotBest','sotNoData','sotWeekOf','sotPerDay','sotPerWeek','sotPerMonth','sotHonorAll','sotChart','sotShowMore','sotHint'];
 
 const SVG='http://www.w3.org/2000/svg';
 const svgEl=(html,cls,label)=>{const s=document.createElementNS(SVG,'svg');s.setAttribute('viewBox','0 0 24 24');if(cls)s.setAttribute('class',cls);
@@ -76,6 +78,105 @@ export function createTrackerUI(ctx){
 
  // Player profile: personnel jacket
  let jacketReq=0;
+ // Stats over time (personnel jacket): range presets / custom dates, map, metric; one gold line with a wash, a crosshair
+ // tooltip (mouse, touch and arrow keys) and the same numbers in the table below (stats_timeline.py answers).
+ const SOT_METRICS=[['score','score'],['kills','kills'],['kd','kdLabel'],['honor','honor'],['time','time']];
+ const sot={range:'30d',from:'',to:'',metric:'score'};let sotReq=0,sotRO=null;
+ const sv=(tag,attrs={})=>{const e=document.createElementNS(SVG,tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);return e;};
+ const dayDate=s=>new Date(s+'T00:00:00Z');
+ const dayShort=s=>dayDate(s).toLocaleDateString(loc(),{day:'numeric',month:'short',timeZone:'UTC'});
+ const dayLong=s=>dayDate(s).toLocaleDateString(loc(),{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
+ const bucketLabel=(r,b)=>b==='week'?t('sotWeekOf',{d:dayShort(r.start)}):b==='month'?dayDate(r.start).toLocaleDateString(loc(),{month:'long',year:'numeric',timeZone:'UTC'}):dayLong(r.start);
+ const sotValue=(r,m)=>m==='kd'?r.kd:m==='honor'?r.honor.level+(r.honor.level>=110?0:(r.honor.percent||0)/100):m==='time'?r.seconds/3600:r[m];
+ const sotFmt=(v,m)=>v==null?'-':m==='kd'?fmtKD(v):m==='time'?hm(v*3600):m==='honor'?String(Math.floor(v)):nf(v);
+ // Clean axis steps (1, 2, 2.5, 5 x 10^k); honor counts in whole levels.
+ const niceStep=x=>{if(!(x>0))return 1;const p=10**Math.floor(Math.log10(x)),f=x/p;return (f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10)*p;};
+ const tickFmt=(v,m)=>m==='kd'?nf(v,v%1?1:0):m==='time'?nf(v,v%1?1:0)+' h':Math.abs(v)>=10000?nf(v/1000,v%1000?1:0)+'K':nf(v);
+ function statsOverTime(p){
+  const pnl=el('section','panel sot'),head=el('div','panel-head'),info=el('span','hint sot-info');head.append(i18nEl('h2','','stats_over_time'),info);
+  // One filter row above the chart: range, custom dates, map, metric.
+  const bar=el('div','sot-filters');
+  const rng=el('div','seg sot-range');rng.setAttribute('role','group');rng.setAttribute('aria-label',t('sotRange'));
+  for(const [k,l] of [['7d','sot7d'],['30d','sot30d'],['90d','sot90d'],['all','sotAll'],['custom','sotCustom']]){const b=i18nEl('button','btn',l);b.type='button';b.dataset.v=k;
+   b.onclick=()=>{sot.range=k;if(k==='custom'&&cur){fromI.value=sot.from||cur.from;toI.value=sot.to||cur.to;}paintFilters();if(k!=='custom'||(fromI.value&&toI.value))load();};rng.appendChild(b);}
+  const custom=el('div','sot-custom'),fromI=el('input','input input-s sot-date'),toI=el('input','input input-s sot-date');
+  for(const [inp,key] of [[fromI,'sotFrom'],[toI,'sotTo']]){inp.type='date';inp.setAttribute('aria-label',t(key));inp.max=new Date().toISOString().slice(0,10);
+   inp.onchange=()=>{if(fromI.value&&toI.value&&fromI.value<=toI.value){sot.from=fromI.value;sot.to=toI.value;load();}};}
+  custom.append(fromI,el('span','hint','–'),toI);
+  // Map picker: the server browser's drop-down style (picture + name), all maps first.
+  let mapV='';const pick=el('div','sot-pick'),pbtn=el('button','input sot-pick-btn'),pop=el('div','sot-pick-pop hidden');pbtn.type='button';
+  pbtn.setAttribute('aria-haspopup','listbox');pbtn.setAttribute('aria-expanded','false');pbtn.setAttribute('aria-label',t('map_2'));pop.setAttribute('role','listbox');pick.append(pbtn,pop);
+  const closePop=focus=>{pop.classList.add('hidden');pbtn.setAttribute('aria-expanded','false');if(focus)pbtn.focus();};
+  const paintPick=maps=>{pbtn.replaceChildren();if(mapV)pbtn.append(ctx.mapThumbEl(mapV));pbtn.append(el('span','pk-t',mapV||t('all_maps')),el('i','pk-caret'));
+   pop.replaceChildren(...['',...maps].map(m=>{const o=el('button','sot-opt'+(m===mapV?' on':''));o.type='button';o.setAttribute('role','option');o.setAttribute('aria-selected',String(m===mapV));
+    if(m)o.append(ctx.mapThumbEl(m));o.append(el('span','pk-t',m||t('all_maps')));o.onclick=()=>{mapV=m;closePop(true);load();};return o;}));};
+  pbtn.onclick=e=>{e.stopPropagation();const open=pop.classList.contains('hidden');pop.classList.toggle('hidden',!open);pbtn.setAttribute('aria-expanded',String(open));if(open)(pop.querySelector('.on')||pop.firstChild)?.focus();};
+  pop.onkeydown=e=>{const o=[...pop.children],i=o.indexOf(document.activeElement);if(e.key==='Escape'){e.preventDefault();closePop(true);}
+   else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();o[Math.max(0,Math.min(o.length-1,i+(e.key==='ArrowDown'?1:-1)))]?.focus();}};
+  document.addEventListener('click',e=>{if(!pick.contains(e.target))closePop();});
+  const met=el('div','seg sot-metric');met.setAttribute('role','group');met.setAttribute('aria-label',t('sotMetric'));
+  for(const [k,l] of SOT_METRICS){const b=i18nEl('button','btn',l);b.type='button';b.dataset.v=k;b.onclick=()=>{sot.metric=k;paintFilters();draw();};met.appendChild(b);}
+  bar.append(rng,custom,pick,met);
+  const paintFilters=()=>{for(const b of rng.children)b.setAttribute('aria-pressed',String(b.dataset.v===sot.range));for(const b of met.children)b.setAttribute('aria-pressed',String(b.dataset.v===sot.metric));custom.classList.toggle('hidden',sot.range!=='custom');};
+  const chartBox=el('div','sot-chart'),note=el('p','hint sot-note'),table=el('div','sot-table');pnl.append(head,bar,chartBox,note,table);
+  let cur=null,shown=7;
+  async function load(){const req=++sotReq;pnl.classList.add('loading');
+   const qs=new URLSearchParams(sot.range==='custom'?{from:fromI.value,to:toI.value}:{range:sot.range});if(mapV)qs.set('map',mapV);
+   let d;try{d=await api('stats/player/'+encodeURIComponent(p.name)+'/timeline?'+qs);}catch{d=null;}
+   if(req!==sotReq)return;pnl.classList.remove('loading');cur=d;shown=7;paintPick(d?.maps||p.maps.map(m=>m.map));draw();}
+  function draw(){const d=cur;if(!d){info.textContent='';note.textContent='';table.replaceChildren();return chartBox.replaceChildren(emptyEl('statsUnavailable'));}
+   const m=sot.metric,rows=d.rows,played=d.totals.days>0;
+   info.textContent=played?t('sotPlayedN',{n:nf(d.totals.days)})+(d.best?' · '+t('sotBest',{n:nf(d.best.score),d:bucketLabel(d.best,d.bucket)}):''):dayLong(d.from)+' – '+dayLong(d.to);
+   note.textContent=m==='honor'&&d.map?t('sotHonorAll'):'';
+   if(!played){chartBox.replaceChildren(emptyEl('sotNoData'));table.replaceChildren();return;}
+   chartBox.replaceChildren(chartEl(d,m));drawTable(d);}
+  // Chart: width follows the panel (redrawn on resize), one axis, hairline grid, 2px gold line + 10% wash.
+  function chartEl(d,m){const W=Math.max(280,Math.round(chartBox.clientWidth||pnl.clientWidth||600)),H=W<520?190:230,L=W<520?40:52,R=14,T=14,B=28,pw=W-L-R,ph=H-T-B;
+   const rows=d.rows,n=rows.length,vals=rows.map(r=>!r.played&&m!=='honor'?(m==='kd'?null:0):sotValue(r,m));
+   const real=vals.filter(v=>v!=null);let lo=0,hi=Math.max(...real,0);
+   if(m==='honor'){lo=Math.floor(Math.min(...real));hi=Math.max(lo+1,Math.ceil(Math.max(...real)));}
+   const step=m==='honor'?Math.max(1,Math.ceil((hi-lo)/4)):niceStep((hi-lo)/4||1);hi=lo+Math.max(1,Math.ceil((hi-lo)/step))*step;
+   const x=i=>L+(n===1?pw/2:i*pw/(n-1)),y=v=>T+ph-(v-lo)/(hi-lo)*ph;
+   const svg=sv('svg',{viewBox:`0 0 ${W} ${H}`,width:W,height:H,class:'sot-svg','aria-hidden':'true'});
+   for(let v=lo;v<=hi+1e-9;v+=step){const yy=Math.round(y(v))+.5;svg.append(sv('line',{x1:L,x2:W-R,y1:yy,y2:yy,class:'sot-grid'}));
+    const tx=sv('text',{x:L-8,y:yy+4,class:'sot-tick','text-anchor':'end'});tx.textContent=tickFmt(+v.toFixed(4),m);svg.append(tx);}
+   const nl=Math.min(n,Math.max(2,Math.floor(pw/96)));const idx=[...new Set(Array.from({length:nl},(_,k)=>Math.round(k*(n-1)/Math.max(1,nl-1))))];
+   for(const i of idx){const tx=sv('text',{x:x(i),y:H-8,class:'sot-tick','text-anchor':n===1?'middle':i===0?'start':i===n-1?'end':'middle'});tx.textContent=d.bucket==='month'?dayDate(rows[i].start).toLocaleDateString(loc(),{month:'short',timeZone:'UTC'}):dayShort(rows[i].start);svg.append(tx);}
+   // Runs of known values (K/D has gaps on days without play); a lone point is a dot.
+   const runs=[];let run=[];vals.forEach((v,i)=>{if(v==null){if(run.length)runs.push(run);run=[];}else run.push(i);});if(run.length)runs.push(run);
+   const base=y(lo);
+   for(const r of runs){if(r.length>1){const pts=r.map(i=>x(i).toFixed(1)+','+y(vals[i]).toFixed(1));
+     svg.append(sv('path',{d:'M'+x(r[0]).toFixed(1)+','+base+'L'+pts.join('L')+'L'+x(r[r.length-1]).toFixed(1)+','+base+'Z',class:'sot-area'}),sv('path',{d:'M'+pts.join('L'),class:'sot-line'}));}}
+   const dots=n<=45||(m==='kd'&&n<=120);for(const r of runs)for(const i of r)if(r.length===1||(dots&&rows[i].played&&m!=='honor'))svg.append(sv('circle',{cx:x(i),cy:y(vals[i]),r:4,class:'sot-dot'}));
+   // Crosshair + focus dot + tooltip; snaps to the nearest bucket.
+   const cross=sv('line',{y1:T,y2:T+ph,class:'sot-cross hidden'}),fdot=sv('circle',{r:5,class:'sot-dot sot-focus hidden'});svg.append(cross,fdot);
+   const wrap=el('div','sot-plot'),tip=el('div','sot-tip hidden');tip.setAttribute('aria-live','polite');wrap.append(svg,tip);wrap.tabIndex=0;wrap.setAttribute('role','img');
+   const mName=t(SOT_METRICS.find(x=>x[0]===m)[1]);wrap.setAttribute('aria-label',t('sotChart',{m:mName,b:t(d.bucket==='week'?'sotPerWeek':d.bucket==='month'?'sotPerMonth':'sotPerDay'),f:dayLong(d.from),t:dayLong(d.to)}));
+   wrap.title=t('sotHint');let act=-1;
+   const show=i=>{act=Math.max(0,Math.min(n-1,i));const r=rows[act],v=vals[act],cx=x(act);cross.setAttribute('x1',cx);cross.setAttribute('x2',cx);cross.classList.remove('hidden');
+    if(v!=null){fdot.setAttribute('cx',cx);fdot.setAttribute('cy',y(v));fdot.classList.remove('hidden');}else fdot.classList.add('hidden');
+    const val=el('strong','sot-tv mono',sotFmt(v,m)),sub=el('span','sot-tm',mName);const top=el('div','sot-tt');top.append(val,sub);
+    const lines=[];if(r.played){lines.push(t('kdPair')+' '+nf(r.kills)+' / '+nf(r.deaths)+(r.kd!=null?' · '+fmtKD(r.kd):''),(m==='score'?'':t('score')+' '+nf(r.score)+' · ')+t('sotRounds')+' '+nf(r.rounds),...(m==='time'?[]:[t('time')+' '+hm(r.seconds)]));}
+    lines.push(t('honorN',{n:r.honor.level}));tip.replaceChildren(el('span','sot-td',bucketLabel(r,d.bucket)),top,...lines.map(s=>el('span','sot-tl',s)));
+    tip.classList.remove('hidden');const tw=tip.offsetWidth||160,left=cx/W*wrap.clientWidth;tip.style.left=Math.max(0,Math.min(wrap.clientWidth-tw,left+(left>wrap.clientWidth/2?-tw-12:12)))+'px';};
+   const hide=()=>{act=-1;cross.classList.add('hidden');fdot.classList.add('hidden');tip.classList.add('hidden');};
+   const at=e=>{const b=svg.getBoundingClientRect();const px=(e.clientX-b.left)*W/b.width;return n===1?0:Math.round((px-L)/pw*(n-1));};
+   wrap.onpointermove=e=>show(at(e));wrap.onpointerdown=e=>show(at(e));wrap.onpointerleave=e=>{if(e.pointerType==='mouse')hide();};
+   wrap.onkeydown=e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();show((act<0?n-1:act)+(e.key==='ArrowRight'?1:-1));}else if(e.key==='Home'){e.preventDefault();show(0);}else if(e.key==='End'){e.preventDefault();show(n-1);}else if(e.key==='Escape')hide();};
+   wrap.onblur=hide;return wrap;}
+  // Table: the buckets with play, newest first, and the totals of the range.
+  function drawTable(d){const cols=[['sotDate',''],['score','r'],['kills','r xxs'],['deaths','r xs'],['kdLabel','r'],['sotRounds','r opt'],['time','r'],['honor','r opt']];
+   const hd=el('div','sot-row sot-hd');for(const [k,c] of cols)hd.appendChild(i18nEl('span','label '+c,k));
+   const list=d.rows.filter(r=>r.played).reverse();
+   const line=(label,r,cls)=>{const row=el('div','sot-row'+(cls?' '+cls:''));const hc=el('span','r opt');if(r.honor)hc.appendChild(honorBadge(r.honor.level));
+    row.append(el('span','sot-d',label),el('span','mono r sc',nf(r.score)),el('span','mono r k xxs',nf(r.kills)),el('span','mono r d xs',nf(r.deaths)),kdEl(r.kd,'r'),el('span','mono r opt',nf(r.rounds)),el('span','mono r',hm(r.seconds)),hc);return row;};
+   const oneYear=d.from.slice(0,4)===d.to.slice(0,4),rowLabel=r=>d.bucket==='day'&&oneYear?dayShort(r.start):bucketLabel(r,d.bucket);
+   const out=[hd,...list.slice(0,shown).map(r=>line(rowLabel(r),r))];
+   out.push(line(t('sotTotal'),{...d.totals,honor:d.honor.end},'sot-tot'));table.replaceChildren(...out);
+   if(list.length>shown){const more=btnEl('btn-link sot-more','sotShowMore',()=>{shown+=14;drawTable(d);});table.appendChild(more);}}
+  sotRO?.disconnect();if(typeof ResizeObserver==='function'){let w=0;sotRO=new ResizeObserver(()=>{const nw=chartBox.clientWidth;if(cur&&nw&&Math.abs(nw-w)>4){w=nw;draw();}});sotRO.observe(chartBox);}
+  paintFilters();paintPick(p.maps.map(m=>m.map));load();return pnl;}
+
  async function renderJacket(box,name){const req=++jacketReq;
   let p;try{p=await api('stats/player/'+encodeURIComponent(name));}catch(err){if(req!==jacketReq)return;box.replaceChildren(i18nEl('p','eyebrow','tracker'),panel('','',emptyEl(err.status===404?'noSuchPlayer':'statsUnavailable')));return;}
   if(req!==jacketReq)return;const s=p.stats,u=me(),own=!!u&&u.username===p.name;
@@ -119,13 +220,8 @@ export function createTrackerUI(ctx){
    const x=el('div','ind-tile'),ic=el('span','ind-icon'),img=el('img');img.src=ctx.asset('icons/'+k+'.svg');img.alt='';ic.appendChild(img);
    const body=el('div','ind-body'),top=el('div','between');top.append(i18nEl('span','ind-name',label),el('span','mono ind-pct',nf(s.indicators[k],0)+'%'));top.lastChild.style.color=color;
    body.append(top,meterEl(s.indicators[k],color),i18nEl('span','hint',hint));x.append(ic,body);ind.appendChild(x);}
-  // Daily score
-  const daily=el('div','daily');const best=Math.max(...p.daily.map(d=>d.score));
-  if(best>0){const bars=el('div','bars');for(const d of p.daily){const b=el('span','bar');b.style.height=Math.max(2,Math.round(100*d.score/best))+'%';b.title=d.day+': '+nf(d.score);bars.appendChild(b);}
-   const axis=el('div','axis');axis.append(el('span','',p.daily[0].day.slice(5)),el('span','',p.daily[15].day.slice(5)),el('span','',p.daily[29].day.slice(5)));daily.append(bars,axis);}
-  else daily.appendChild(emptyEl('noRoundsYet'));
-  const dHead=el('div','panel-head');dHead.append(i18nEl('h2','','daily_score'),el('span','hint',best>0?t('bestDay',{n:nf(best)}):t('last30')));
-  const dailyPanel=el('section','panel');dailyPanel.append(dHead,daily);
+  // Stats over time (replaced the Daily score bars on 2026-11-03): its own panel, data from .../timeline
+  const dailyPanel=statsOverTime(p);
   // Maps (Battletracker style: numbers plus activity (red), popularity (green) and experience (blue) bars)
   const mapsPanel=el('section','panel'),mHead=el('div','panel-head'),mSearch=el('input','input input-s');mSearch.type='search';mSearch.placeholder=t('enter_a_map_name');mSearch.setAttribute('aria-label',mSearch.placeholder);
   mHead.append(el('h2','',t('mapsN',{n:p.maps.length})),mSearch);const mList=el('div','maps-list');mapsPanel.append(mHead,mList);let openMap=null;

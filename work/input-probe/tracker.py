@@ -69,6 +69,8 @@ class Tracker:
                 m=rec.setdefault('maps',{}).setdefault(map_name,{})
                 self._add(m,gain,seconds);m['lastAt']=int(now);m['lastServer']=server
                 md=m.setdefault('days',{});md[today]=md.get(today,0)+seconds
+                # Stats over time for one map (stats_timeline.py): full counters per map and day.
+                self._add(rec.setdefault('mapDays',{}).setdefault(map_name,{}).setdefault(today,{}),gain,seconds)
                 rec['lastTracked']={'at':int(now),'server':server,'map':map_name}
                 r=self.round.setdefault(key,{'at':now,'score':0,'kills':0,'deaths':0,'seconds':0})
                 for k in ('score','kills','deaths'):r[k]+=gain.get(k,0)

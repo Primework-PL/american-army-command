@@ -8,6 +8,7 @@ Store layout (JSON, keyed by the account id so name changes never split stats):
  players: {id: {totals: {score,kills,deaths,leader,roe,seconds,rounds},
                 days: {'YYYY-MM-DD': {score,kills,deaths,seconds,rounds}},
                 maps: {map: {score,kills,deaths,seconds,rounds,lastAt,lastServer,days:{date: seconds}}},
+                mapDays: {map: {'YYYY-MM-DD': {score,kills,deaths,seconds,rounds,...}}}   (stats over time per map, stats_timeline.py),
                 coop: totals, community: totals, longest: seconds,
                 matches: [{at,server,map,with:[names],score,kills,deaths,seconds}], lastTracked: {at,server,map}}}
  clans:   {TAG: {tag,name,country,created,leader:id,members:{id: joinedTs},discord}}"""
@@ -222,6 +223,8 @@ class Stats:
         q=dict(urllib.parse.parse_qsl(query or ''));parts=[urllib.parse.unquote(p) for p in path.split('/')[3:]]
         try:
             if len(parts)==2 and parts[0]=='player':return 200,self.player(parts[1])
+            if len(parts)==3 and parts[0]=='player' and parts[2]=='timeline':   # stats over time (stats_timeline.py)
+                import stats_timeline;return 200,stats_timeline.timeline(self,parts[1],q,time.time())
             if len(parts)==2 and parts[0]=='clan':return 200,self.clan(parts[1])
             if len(parts)==1 and parts[0]=='clans' and self.clan_tracker:   # clan tracker: search, sort, pages (aao285.gg/tracker and play)
                 return 200,{**self.clan_tracker.tracker(q.get('period','all'),q.get('country',''),q.get('map',''),q.get('q',''),int(q.get('page','1') or 1),q.get('sort','score'),q.get('order','desc')),

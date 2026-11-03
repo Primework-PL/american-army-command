@@ -58,9 +58,6 @@
 .jacket-cols{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:22px;align-items:start}
 .jacket-main,.jacket-side{display:flex;flex-direction:column;gap:22px;min-width:0}
 .jacket-side .panel{padding:22px 24px}.jacket-side h2{font-size:20px}
-.daily .bars{display:flex;align-items:flex-end;gap:6px;height:110px}
-.daily .bar{flex:1 1 0;background:var(--aac-gold);border-radius:2px 2px 0 0;min-height:2px}
-.daily .axis{display:flex;justify-content:space-between;margin-top:8px;font-size:11px;color:var(--aac-faint)}
 .mrow{display:grid;grid-template-columns:62px minmax(0,1fr) 90px 70px 60px 80px 70px;gap:14px;align-items:center;padding:5px 12px 5px 5px}
 .mrow-head{padding-bottom:0}.mrow-head .label,.hrow-head .label,.rk-hd .label{font-size:11px;letter-spacing:.14em}
 .mrow .thumb,.hrow .thumb,.rk-cmaps .thumb{width:62px;height:36px}.mrow .thumb .ph,.hrow .thumb .ph,.rk-cmaps .thumb .ph{font-size:14px}
@@ -182,3 +179,52 @@
 .no-clan{color:var(--aac-muted)}
 .jacket-name.staff-red{color:#ff5a4f!important}
 .stat-tile .kdv,.map-detail .kdv{background:none;border-color:transparent;box-shadow:none}
+/* Stats over time (statsOverTime in tracker-ui.mjs): one filter row, a gold line chart with a crosshair tooltip, a table. */
+.sot{position:relative;z-index:2}.sot.loading .sot-chart,.sot.loading .sot-table{opacity:.5;transition:opacity .15s}
+.sot-filters{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.sot-filters .seg button{height:34px;padding:0 10px;font-size:14px}
+.sot-custom{display:flex;align-items:center;gap:6px}.sot-custom.hidden{display:none}
+.sot-date{width:150px;height:40px;color-scheme:dark}
+.sot-metric{margin-left:auto}
+.sot-pick{position:relative}
+.sot-pick-btn{display:flex;align-items:center;gap:10px;min-width:170px;max-width:260px;height:42px;padding:0 12px;text-align:left;cursor:pointer}
+.sot-pick-btn .thumb{width:40px;height:24px;border-radius:4px;flex:none}.sot-pick-btn .thumb .ph{font-size:11px}
+.sot-pick .pk-t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sot-pick .pk-caret{width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-top:6px solid var(--aac-text-2);flex:none}
+.sot-pick-pop{position:absolute;top:calc(100% + 6px);left:0;z-index:30;width:min(520px,86vw);max-height:360px;overflow:auto;padding:8px;border-radius:10px;background:rgba(18,20,24,.97);border:1px solid rgba(255,255,255,.12);box-shadow:0 18px 40px rgba(0,0,0,.55);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.sot-pick-pop.hidden{display:none}
+.sot-opt{display:flex;align-items:center;gap:10px;padding:6px 8px;border:1px solid transparent;border-radius:8px;background:rgba(255,255,255,.03);color:var(--aac-text);cursor:pointer;text-align:left;font:inherit;font-size:14px;font-weight:600;min-width:0}
+.sot-opt:first-child{grid-column:1/-1;padding:10px 12px}
+.sot-opt:hover,.sot-opt:focus-visible{background:rgba(255,255,255,.08);outline:none}.sot-opt.on{border-color:var(--aac-gold);background:rgba(217,164,65,.12)}
+.sot-opt .thumb{width:56px;height:34px;border-radius:5px;flex:none}.sot-opt .thumb .ph{font-size:12px}
+.sot-chart{min-height:190px}
+.sot-plot{position:relative;border-radius:10px;outline:none;touch-action:pan-y}
+.sot-plot:focus-visible{box-shadow:0 0 0 2px var(--aac-gold)}
+.sot-svg{display:block;width:100%;height:auto;overflow:visible}
+.sot-grid{stroke:rgba(255,255,255,.08);stroke-width:1}
+.sot-tick{fill:var(--aac-faint);font-family:var(--aac-font-data);font-size:11px;font-variant-numeric:tabular-nums}
+.sot-line{fill:none;stroke:var(--aac-gold);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.sot-area{fill:var(--aac-gold);opacity:.1}
+.sot-dot{fill:var(--aac-gold);stroke:#16181b;stroke-width:2}.sot-focus{fill:var(--aac-gold-text)}
+.sot-cross{stroke:rgba(255,255,255,.35);stroke-width:1}
+.sot-svg .hidden{display:none}
+.sot-tip{position:absolute;top:6px;z-index:4;min-width:150px;padding:10px 12px;border-radius:10px;background:rgba(14,16,19,.96);border:1px solid rgba(255,255,255,.12);box-shadow:0 12px 30px rgba(0,0,0,.5);display:flex;flex-direction:column;gap:3px;pointer-events:none}
+.sot-tip.hidden{display:none}
+.sot-td{font-size:12px;color:var(--aac-muted)}
+.sot-tt{display:flex;align-items:baseline;gap:8px}.sot-tv{font-size:20px;font-weight:600;color:var(--aac-text)}.sot-tm{font-size:12px;color:var(--aac-text-2)}
+.sot-tl{font-size:12px;color:var(--aac-text-2);white-space:nowrap}
+.sot-note:empty{display:none}
+.sot-table{display:flex;flex-direction:column;gap:4px}
+.sot-row{display:grid;grid-template-columns:minmax(120px,1fr) 80px 60px 60px 64px 60px 72px 56px;gap:12px;align-items:center;padding:6px 12px;border-radius:var(--aac-radius-control);background:var(--aac-tile)}
+.sot-row .mono{font-size:14px}.sot-d{font-size:14px;color:var(--aac-text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sot-hd{background:none;padding-bottom:0}.sot-hd .label{font-size:11px;letter-spacing:.14em}
+.sot-tot{background:rgba(217,164,65,.08);box-shadow:inset 0 0 0 1px rgba(217,164,65,.28)}.sot-tot .sot-d{color:var(--aac-gold-text);font-weight:600;text-transform:uppercase;letter-spacing:.1em;font-size:12px}
+.sot-more{align-self:flex-start}
+@media (max-width:760px){.sot-metric{margin-left:0}.sot-custom{width:100%}.sot-custom .sot-date{flex:1 1 0;min-width:0;width:auto}.sot-pick,.sot-pick-btn{width:100%;max-width:none}
+ .sot-filters .seg{width:100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.sot-filters .seg button{flex:1 0 auto;padding:0 8px;font-size:13px}
+}
+/* The table follows its own width (the launcher window and the website column differ): fewer columns when narrow. */
+.sot-table{container-type:inline-size}
+@container (max-width:620px){.sot-row{grid-template-columns:minmax(48px,1fr) minmax(0,58px) minmax(0,42px) 52px minmax(0,62px);gap:8px;padding:6px 8px}.sot-row .opt,.sot-row .xs{display:none}.sot-row .mono{font-size:13px}.sot-d{font-size:13px}
+ .sot-row .kd-chip{min-width:46px;padding:0 4px;font-size:13px}}
+@container (max-width:300px){.sot-row{grid-template-columns:minmax(44px,1fr) minmax(0,54px) 50px minmax(0,58px);gap:6px}.sot-row .xxs{display:none}}

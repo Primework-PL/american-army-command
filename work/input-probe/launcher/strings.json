@@ -3634,5 +3634,101 @@
  "bugCommentsN": {
   "en": "{n} comments",
   "pl": "Komentarze: {n}"
+ },
+ "stats_over_time": {
+  "en": "Stats over time",
+  "pl": "Statystyki w czasie"
+ },
+ "sot7d": {
+  "en": "7D",
+  "pl": "7 dni"
+ },
+ "sot30d": {
+  "en": "30D",
+  "pl": "30 dni"
+ },
+ "sot90d": {
+  "en": "90D",
+  "pl": "90 dni"
+ },
+ "sotAll": {
+  "en": "All",
+  "pl": "Wszystko"
+ },
+ "sotCustom": {
+  "en": "Custom",
+  "pl": "Własny"
+ },
+ "sotFrom": {
+  "en": "From",
+  "pl": "Od"
+ },
+ "sotTo": {
+  "en": "To",
+  "pl": "Do"
+ },
+ "sotRange": {
+  "en": "Time range",
+  "pl": "Zakres czasu"
+ },
+ "sotMetric": {
+  "en": "Metric",
+  "pl": "Miara"
+ },
+ "sotDate": {
+  "en": "Date",
+  "pl": "Data"
+ },
+ "sotTotal": {
+  "en": "Total",
+  "pl": "Razem"
+ },
+ "sotRounds": {
+  "en": "Rounds",
+  "pl": "Rundy"
+ },
+ "sotPlayedN": {
+  "en": "Days played: {n}",
+  "pl": "Dni gry: {n}"
+ },
+ "sotBest": {
+  "en": "Best score: {n} ({d})",
+  "pl": "Najlepszy wynik: {n} ({d})"
+ },
+ "sotNoData": {
+  "en": "No tracked rounds in this period.",
+  "pl": "Brak śledzonych rund w tym okresie."
+ },
+ "sotWeekOf": {
+  "en": "Week of {d}",
+  "pl": "Tydzień od {d}"
+ },
+ "sotPerDay": {
+  "en": "per day",
+  "pl": "dziennie"
+ },
+ "sotPerWeek": {
+  "en": "per week",
+  "pl": "tygodniowo"
+ },
+ "sotPerMonth": {
+  "en": "per month",
+  "pl": "miesięcznie"
+ },
+ "sotHonorAll": {
+  "en": "Honor counts all maps.",
+  "pl": "Honor liczy wszystkie mapy."
+ },
+ "sotChart": {
+  "en": "{m} {b}, {f} – {t}",
+  "pl": "{m} {b}, {f} – {t}"
+ },
+ "sotShowMore": {
+  "en": "Show more",
+  "pl": "Pokaż więcej"
+ },
+ "sotHint": {
+  "en": "Move over the chart or use the arrow keys to read each point.",
+  "pl": "Najedź na wykres lub użyj strzałek, by odczytać każdy punkt."
  }
 }

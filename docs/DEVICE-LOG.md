@@ -3,6 +3,26 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-03 [MAC] Personnel jacket: "Stats over time" replaces the Daily score bars
+
+- Asked (owner): the community likes aadrama.com's "Stats over time"; replace our Daily score with a chart + table,
+  time range (7/30/90 days, all, custom from-to), map filter (mode/team size if we have it), metrics score, kills,
+  deaths, K/D, rounds, time, honor progression.
+- aadrama.com (Next.js, data loaded client-side): player page /tracker/player/<name> has Ranked Scrims (team size
+  All/4v4/5v5/6v6/7v7/8v8), Stats Over Time (30D/60D/90D/All Time + map drop-down), Stats by Map and Recent Sessions
+  (start, end, map). Leaderboards: 7/30/90 days/All/Custom; Elo by season (Cumulative, S1, S2), map and team size.
+  The chart itself is not visible without running their JS.
+- Built: stats_timeline.py, GET /api/stats/player/<name>/timeline?range=7d|30d|90d|all or from=&to= (UTC days), map=,
+  bucket=day|week|month (auto: day up to 92 days, week up to 2 years, month beyond); rows per bucket (score, kills,
+  deaths, K/D or None on days without play, rounds, seconds, overall honor level/percent/points at the end), totals,
+  best bucket. tracker.py now also writes players[id].mapDays[map][day] (full counters per map and day); older map
+  days only have playtime and show that. tracker-ui.mjs statsOverTime(): one filter row (range segments + date
+  inputs, map picker with pictures, metric Score/Kills/K/D/Honor/Time), SVG chart (gold 2px line, 10% wash, hairline
+  grid, gaps for K/D, crosshair tooltip on mouse/touch/arrow keys, redraw on resize), table of played buckets with a
+  total row (narrow: fewer columns, container query). 24 texts in 8 languages. test-stats-timeline.py in npm test.
+- No mode or team-size filter: the tracker report has no game mode and no team size yet (only map, server, players).
+- Needs on deploy: restart aac-launcher (stats_api.py, tracker.py, stats_timeline.py); rsync site/tracker/.
+
 ## 2026-11-03 [MAC] admin.aao285.gg restyled to the play look 1:1; Bug reports and Clans screens
 
 - Asked (owner): the admin panel looks different from play; match it 1:1, great looking, functional, clear; bug reports
