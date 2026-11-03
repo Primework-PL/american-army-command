@@ -3,6 +3,7 @@
 // Addresses: /tracker/ (list), /tracker/<name> (jacket; nginx serves this page for it), /tracker/?p=<name> and the old
 // /tracker/#player/<name> work too. The jacket here is the launcher's guest view (no launcher menu, Share only).
 import {createTrackerUI} from './tracker-ui.mjs?v=202611031800';
+import {initClans} from './clans.mjs?v=202611031900';
 const PLAY='https://play.aao285.gg';
 const API=(()=>{const q=new URLSearchParams(location.search).get('api');try{if(q)sessionStorage.setItem('tkApi',q);return q||sessionStorage.getItem('tkApi')||PLAY+'/api/';}catch{return q||PLAY+'/api/';}})();   // ?api= for local tests only
 const DATA=await (await fetch('/tracker/tracker-data.json?v=202611031800')).json();
@@ -33,14 +34,31 @@ function fillCountries(sel,value){const list=DATA.flags.filter(c=>c.length===2).
  sel.replaceChildren(Object.assign(el('option','',''),{value:''}),...list.map(([c,n])=>Object.assign(el('option','',n),{value:c})));sel.value=value||'';}
 const playerHref=name=>'/tracker/'+encodeURIComponent(name);
 const ui=createTrackerUI({t,el,nf,api,lang:()=>lang,asset:p=>'/assets/'+p,flagImg,countryName,paintAvatar,mapThumbEl,fillCountries,
- hrefPlayer:playerHref,hrefClan:tag=>PLAY+'/#/clan/'+encodeURIComponent(tag),shareUrl:name=>location.origin+playerHref(name)});
+ hrefPlayer:playerHref,hrefClan:tag=>'/tracker/clan/'+encodeURIComponent(tag),shareUrl:name=>location.origin+playerHref(name)});
+
+// Clan profile: the launcher's clans.mjs read-only (same look as play), data from /api/stats/clan/<tag>; Join / Request
+// open the clan in the launcher.
+const cel=(tag,cls,key)=>{const e=el(tag,cls,t(key));e.dataset.i18n=key;return e;};
+const kdTier=v=>v==null?'kd-none':v<1?'kd-low':v<1.7?'kd-mid':v<2?'kd-good':'kd-top';
+const fmtKD=v=>v==null?'-':nf(v,2);
+const dfmt=(ts,o)=>ts?new Date(ts*1000).toLocaleString(lang==='pl'?'pl-PL':'en-US',o):'-';
+const clans=initClans({readOnly:true,box:()=>$('#tkClan'),showPage:()=>{},el,i18nEl:cel,t,api,flagImg,countryName,nf,kdTier,fmtKD,mapThumbEl,
+ insignia:(r,size=24)=>{const i=el('img','insignia');i.src='/assets/ranks/'+r.icon+'.svg';i.alt=r.name;i.title=r.name;i.width=i.height=size;return i;},
+ playerLink:name=>{const a=el('a','plink',name);a.href=playerHref(name);return a;},
+ panel:(cls,title,...kids)=>{const s=el('section','panel '+(cls||''));if(title){const h=el('div','panel-head');h.appendChild(el('h2','',title));s.appendChild(h);}s.append(...kids);return s;},
+ emptyEl:key=>el('p','empty-state',t(key)),btnEl:(cls,key,fn)=>{const b=cel('button','btn '+cls,key);b.type='button';if(fn)b.onclick=fn;return b;},
+ kdEl:(v,extra='')=>el('span','kd-chip '+kdTier(v)+(extra?' '+extra:''),fmtKD(v)),hours:sec=>nf(Math.round((sec||0)/3600))+' h',
+ dateStr:ts=>dfmt(ts,{day:'numeric',month:'short',year:'numeric'}),dateTime:ts=>dfmt(ts,{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}),
+ playUrl:tag=>PLAY+'/#/clan/'+encodeURIComponent(tag)});
+const wantedClan=()=>{const m=/^\/tracker\/clan\/(.+?)\/?$/.exec(location.pathname);if(m)return decodeURIComponent(m[1]);return new URLSearchParams(location.search).get('clan');};
 
 // Routing: /tracker/<name>, ?p=<name>, #player/<name> -> jacket; anything else -> list. Links inside move with pushState.
-function wanted(){const m=/^\/tracker\/(.+?)\/?$/.exec(location.pathname);if(m&&m[1]!=='index.html')return decodeURIComponent(m[1]);
+function wanted(){if(wantedClan())return null;const m=/^\/tracker\/(.+?)\/?$/.exec(location.pathname);if(m&&m[1]!=='index.html')return decodeURIComponent(m[1]);
  const q=new URLSearchParams(location.search).get('p');if(q)return q;const h=/^#player\/(.+)$/.exec(location.hash);return h?decodeURIComponent(h[1]):null;}
 const baseTitle=document.title;
-async function route(){const name=wanted();const list=$('#tkList'),jacket=$('#tkJacket');
- list.classList.toggle('hidden',!!name);jacket.classList.toggle('hidden',!name);
+async function route(){const name=wanted(),clan=wantedClan();const list=$('#tkList'),jacket=$('#tkJacket'),cbox=$('#tkClan');
+ list.classList.toggle('hidden',!!(name||clan));jacket.classList.toggle('hidden',!name);cbox.classList.toggle('hidden',!clan);
+ if(clan){const c=await clans.renderClan(clan);document.title=(c?'['+c.tag+'] '+c.name:clan)+' · '+t('clan_profile')+' · AAO285';return;}
  if(name){document.title=name+' · '+t('personnelJacket')+' · AAO285';await ui.renderJacket(jacket,name);}
  else{document.title=baseTitle;await ui.renderTracker(list);}}
 document.addEventListener('click',e=>{const a=e.target.closest('a[href^="/tracker/"]');if(!a||e.ctrlKey||e.metaKey||e.shiftKey||e.button)return;

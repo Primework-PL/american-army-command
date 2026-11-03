@@ -11,6 +11,9 @@
 .tkui.page .eyebrow{font-size:15px}
 :where(.tkui) .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;border:0;border-radius:var(--aac-radius-control);cursor:pointer;text-decoration:none;text-transform:uppercase;font-family:var(--aac-font-display);font-weight:700;white-space:nowrap}
 :where(.tkui) .btn:disabled{opacity:.45;cursor:not-allowed}
+:where(.tkui) .btn-primary{height:var(--aac-h-button);padding:0 28px;background:var(--aac-gold);color:var(--aac-on-gold);font-size:19px;letter-spacing:var(--aac-tracking-button)}
+:where(.tkui) .btn-primary:hover:not(:disabled){background:var(--aac-gold-hover)}
+:where(.tkui) .btn-small{height:36px;padding:0 14px;font-size:15px;letter-spacing:.1em}
 :where(.tkui) .avatar{flex:none;display:flex;align-items:center;justify-content:center;background:var(--aac-olive);color:#eef2e4;border-radius:var(--aac-radius-control);font-family:var(--aac-font-display);font-weight:700;overflow:hidden}
 :where(.tkui) .avatar img{width:100%;height:100%;object-fit:cover}
 :where(.tkui) .avatar.s32{width:32px;height:32px;font-size:17px}

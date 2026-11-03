@@ -3,6 +3,10 @@
 // Text comes from strings.json (keys cl*); launcher.js passes its helpers in initClans(). Styles: clans.css.
 // aao285.gg/tracker uses the same file read-only (readOnly:true, data from /api/stats/clan/<tag>, playUrl(tag) links the
 // Join button to the launcher), so the clan profile looks the same on both sites.
+// Strings clans.mjs uses besides the cl* keys (the website sync copies them into tracker-data.json).
+export const CLAN_KEYS=['noSuchClan','statsUnavailable','clan_profile','registered','clanPos','members','avg_honor','online_now','time_played','total_kills',
+ 'total_deaths','kdLabel','total_score','sumOf','clan_average','membersN','map_stats','member','honor','kills','deaths','score','joined','time','status',
+ 'map_2','noMapsYet','online','offline','onlineInGameC','share','noClanYet','open_clan'];
 export function initClans(x){
  const {el,i18nEl,t,api,flagImg,countryName,insignia,playerLink,panel,emptyEl,btnEl,nf,kdEl,kdTier,fmtKD,hours,dateStr,dateTime,go,copyText,dialog,field,toast,showPage,mapThumbEl,canStaff}=x;
  const me=()=>x.me?.()||null;const $=s=>document.querySelector(s);
@@ -80,7 +84,7 @@ export function initClans(x){
 
  // Clan profile page
  let req=0;
- async function renderClan(tag){const r=++req;showPage('clan');const box=$('#clan');let c;
+ async function renderClan(tag){const r=++req;showPage('clan');const box=x.box?x.box():$('#clan');let c;
   try{c=await api(x.readOnly?'stats/clan/'+encodeURIComponent(tag):'clans/'+encodeURIComponent(tag));}catch(err){if(r!==req)return;box.replaceChildren(i18nEl('p','eyebrow','clEyebrow'),panel('','',emptyEl(err.status===404?'noSuchClan':'statsUnavailable')));return;}
   if(r!==req)return;if(!x.readOnly&&me()&&!mine)await refresh();
   box.replaceChildren(...clanView(c,{viewer:c.viewer,live:!x.readOnly}));return c;}

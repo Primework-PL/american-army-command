@@ -1,0 +1,43 @@
+/* Clans (clans.mjs): clan profile banner, roles, pending requests, member menu, clan center dialog.
+   Built on app.css (panel, clan-head, rk-row, tag) and tokens.css; aao285.gg/tracker loads the same file. */
+.cl-head{padding-top:0;overflow:visible}
+.cl-banner{flex:1 0 100%;height:96px;margin:0 -30px -8px;border-radius:var(--aac-radius-window) var(--aac-radius-window) 0 0;position:relative;overflow:hidden;
+ background:linear-gradient(115deg,rgba(75,83,32,.85) 0%,rgba(40,44,20,.75) 45%,rgba(217,164,65,.22) 100%),repeating-linear-gradient(135deg,rgba(255,255,255,.035) 0 12px,transparent 12px 24px);
+ border-bottom:1px solid rgba(217,164,65,.35)}
+.cl-banner-tag{position:absolute;right:26px;bottom:-14px;font-size:84px;font-weight:700;line-height:1;color:rgba(255,255,255,.07);letter-spacing:.06em;white-space:nowrap}
+.cl-head .jacket-id{align-items:flex-start;padding-top:18px}
+.cl-head .cl-badge{margin-top:-64px}
+.cl-badge{box-shadow:0 0 0 4px rgba(8,9,11,.85),0 0 0 5px rgba(217,164,65,.55);font-size:clamp(18px,2.4vw,30px)}
+.cl-head .clan-figs{align-self:flex-end}
+.cl-desc{margin:2px 0 0;max-width:640px;color:var(--aac-text-2);font-size:15px;line-height:1.5;white-space:pre-line;overflow-wrap:anywhere}
+.cl-leader{display:inline-flex;gap:4px;align-items:baseline}
+.cl-role{font-size:11px;letter-spacing:.14em;padding:2px 7px 1px;justify-self:start;white-space:nowrap}
+.cl-role.cl-leader{background:rgba(217,164,65,.22);color:var(--aac-gold-text)}
+.cl-role.cl-officer{background:rgba(120,160,200,.18);color:#a9c6e4}
+.cl-role.cl-member{background:rgba(255,255,255,.07);color:var(--aac-muted)}
+.cl-closed{background:rgba(255,255,255,.07);color:var(--aac-muted);font-size:11px}
+.cl-chip{display:inline-block;padding:1px 6px;border-radius:var(--aac-radius-tag);background:rgba(217,164,65,.16);color:var(--aac-gold-text);font-weight:600;margin-right:6px}
+.cl-jlink{display:inline-flex;align-items:center;gap:4px}
+.cl-none{font-style:italic}
+.cl-members{grid-template-columns:minmax(0,1fr) 84px 60px 80px 80px 60px 96px 110px 70px 110px}
+.cl-members.cl-manage{grid-template-columns:minmax(0,1fr) 84px 60px 80px 80px 60px 96px 110px 70px 110px 44px}
+@media (max-width:1100px){.cl-members{min-width:980px}}
+.cl-mm{position:relative;display:flex;justify-content:flex-end}
+.cl-mm-btn{width:36px;padding:0;font-size:18px;letter-spacing:0}
+.cl-mm-pop{position:absolute;right:0;top:40px;z-index:20;min-width:220px;padding:6px;border-radius:var(--aac-radius-control);background:rgba(22,24,28,.97);box-shadow:var(--aac-shadow-window)}
+.cl-pending{display:flex;flex-direction:column;gap:8px}
+.cl-list{display:flex;flex-direction:column;gap:8px}
+.cl-item{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:var(--aac-radius-control);background:var(--aac-tile)}
+.cl-item-t{flex:1 1 auto;display:flex;flex-direction:column;gap:2px;min-width:0}
+.cl-line{display:flex;align-items:center;gap:10px}
+.cl-center-acts{display:flex;gap:10px;flex-wrap:wrap}
+.cl-preview{display:flex;align-items:center;gap:8px;padding:12px 14px;border-radius:var(--aac-radius-control);background:var(--aac-tile);font-weight:600}
+.cl-rule{margin:-10px 0 0;font-size:12px}
+.cl-ev{display:grid;grid-template-columns:170px minmax(0,1fr);gap:12px;align-items:center;min-height:38px;padding:0 12px;border-radius:var(--aac-radius-control);background:var(--aac-tile);font-size:14px;margin-bottom:6px}
+.cl-count{margin-left:auto;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:var(--aac-gold);color:var(--aac-on-gold);font-size:12px;font-weight:700;display:inline-grid;place-items:center}
+.cl-dot{position:absolute;top:4px;right:4px;width:10px;height:10px;border-radius:50%;background:var(--aac-gold);box-shadow:0 0 0 2px rgba(8,9,11,.9)}
+#userButton{position:relative}
+/* Same as app.css (the website has no app.css): clan badge and figure tiles. */
+.clan-badge{flex:none;width:128px;height:128px;display:flex;align-items:center;justify-content:center;border-radius:12px;background:var(--aac-olive);font-size:30px;font-weight:600;color:#eef2e4;overflow:hidden}
+.clan-figs{display:grid;grid-template-columns:repeat(2,146px);gap:8px}
+.clan-figs .tile{display:flex;flex-direction:column;gap:6px;padding:16px 18px;background:rgba(8,9,11,.4);border-radius:10px}.clan-figs .label{font-size:11px}.clan-figs .big{font-weight:600;font-size:26px}

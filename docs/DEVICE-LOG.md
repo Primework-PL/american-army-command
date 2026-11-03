@@ -18,7 +18,9 @@ Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or
   honor, flag; Join / Request / Accept / Leave / Invite / settings / member menu (promote, demote, make leader,
   remove); pending requests and invites for officers; Recent activity tab; account menu "Clan" with invitation count
   and a dot on the account button; Create clan / Invitations / Invite to my clan in the jacket. Texts: strings.json cl*.
-- Tests: test-clans.py. Open: website clan profile (shares clans.mjs read-only, after the Tracker sync lands).
+- Website: aao285.gg/tracker/clan/<tag> draws the same clans.mjs read-only (copied by sync-site-tracker.mjs); the
+  Clans tab links there, Join / Request opens the clan in the launcher.
+- Tests: test-clans.py, test-tracker-ui.mjs.
 
 ## 2026-11-03 [MAC] Tracker everywhere (no "Ranking"), one Tracker/jacket for play and aao285.gg, ranks from zero
 

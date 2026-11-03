@@ -6,6 +6,7 @@
 // Run after changing any of them: node work/input-probe/sync-site-tracker.mjs   (test-tracker-ui.mjs checks it).
 import fs from 'fs';import path from 'path';import {fileURLToPath} from 'url';
 import {TRACKER_KEYS} from './launcher/tracker-ui.mjs';
+import {CLAN_KEYS} from './launcher/clans.mjs';
 const here=path.dirname(fileURLToPath(import.meta.url)),L=path.join(here,'launcher'),SITE=path.join(here,'..','..','site'),T=path.join(SITE,'tracker');
 let check=false,stale=[];
 const put=(file,data)=>{const old=fs.existsSync(file)?fs.readFileSync(file):null;const buf=Buffer.isBuffer(data)?data:Buffer.from(data);
@@ -15,14 +16,16 @@ const put=(file,data)=>{const old=fs.existsSync(file)?fs.readFileSync(file):null
 export function trackerTexts(){
  const js=fs.readFileSync(path.join(L,'launcher.js'),'utf8');const a=js.indexOf('const EXTRA={')+12,b=js.indexOf('\nlet lang=',a);
  const EXTRA=Function('return '+js.slice(a,b).trim().replace(/;$/,''))();const S=JSON.parse(fs.readFileSync(path.join(L,'strings.json'),'utf8'));
- const out={},missing=[];for(const k of TRACKER_KEYS){const v=EXTRA[k]||S[k];if(!v||!v.en)missing.push(k);else out[k]=v;}
+ // Clan profile texts (clans.mjs): its cl* keys and the shared keys it lists in CLAN_KEYS.
+ const keys=[...new Set([...TRACKER_KEYS,...CLAN_KEYS,...Object.keys(S).filter(k=>/^cl[A-Z]/.test(k))])];
+ const out={},missing=[];for(const k of keys){const v=EXTRA[k]||S[k];if(!v||!v.en)missing.push(k);else out[k]=v;}
  return {strings:out,missing};}
 // Map pictures the launcher has (launcher/assets/maps/<slug>.jpg) and its aliases, so the website picks the same picture.
 function mapData(){const js=fs.readFileSync(path.join(L,'launcher.js'),'utf8');const m=/const MAP_ALIASES=(\{[\s\S]*?\});/.exec(js);
  return {thumbs:fs.readdirSync(path.join(L,'assets','maps')).filter(f=>f.endsWith('.jpg')).map(f=>f.slice(0,-4)).sort(),aliases:m?Function('return '+m[1])():{}};}
 // Base components the jacket uses, copied from app.css and scoped to .tkui so the website's own styles stay as they are.
 const BASE=['.btn{','.btn:disabled','.btn-outline','.btn-row','.label{','.eyebrow{','.tag{','.tag-official','.input{','.input:focus','.input::placeholder','.between{',
- '.seg{','.seg button','.filters{','.filters .input','.thumb','.flag{','.meter','.avatar','.empty-state','.role-badge','.btn-report'];
+ '.seg{','.seg button','.filters{','.filters .input','.thumb','.flag{','.meter','.avatar','.empty-state','.role-badge','.btn-report','.btn-primary','.btn-small{'];   // last two: clan profile (clans.mjs)
 function baseCss(){const css=fs.readFileSync(path.join(L,'app.css'),'utf8').split('\n');const rules=[];
  for(const line of css)if(BASE.some(p=>line.startsWith(p)))for(const r of line.split('}').map(x=>x.trim()).filter(Boolean)){const i=r.indexOf('{');
   rules.push(r.slice(0,i).split(',').map(s=>':where(.tkui) '+s.trim()).join(',')+r.slice(i)+'}');}
@@ -41,7 +44,7 @@ ${rules.join('\n')}
 `;}
 
 export function run(checkOnly=false){check=checkOnly;stale=[];
- for(const f of ['tracker-ui.mjs','tracker-ui.css'])put(path.join(T,f),fs.readFileSync(path.join(L,f)));
+ for(const f of ['tracker-ui.mjs','tracker-ui.css','clans.mjs','clans.css'])put(path.join(T,f),fs.readFileSync(path.join(L,f)));
  const {strings,missing}=trackerTexts();if(missing.length)throw new Error('Tracker texts missing in strings.json: '+missing.join(', '));
  const flags=fs.readdirSync(path.join(L,'assets','flags')).filter(f=>f.endsWith('.svg')).map(f=>f.slice(0,-4)).sort();
  put(path.join(T,'tracker-data.json'),JSON.stringify({generated:'node work/input-probe/sync-site-tracker.mjs',strings,maps:mapData(),flags})+'\n');
