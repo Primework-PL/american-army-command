@@ -1,0 +1,21 @@
+[Unit]
+Description=AAO285 launcher backend (accounts, API, game files, UDP relay)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+EnvironmentFile=/etc/aac/tracker.env
+User=aac
+Group=aac
+WorkingDirectory=/opt/aac/repo/work/input-probe
+Environment=AAC_GAME_ROOT=/opt/aac/game-root
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/usr/bin/python3 serve-isolated.py --port 8767 --udp-host 0.0.0.0
+Restart=always
+RestartSec=3
+NoNewPrivileges=yes
+ProtectSystem=full
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target

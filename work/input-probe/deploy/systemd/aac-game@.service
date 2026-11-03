@@ -1,0 +1,22 @@
+[Unit]
+Description=AAO285 dedicated game server %i
+After=aac-launcher.service
+Wants=aac-launcher.service
+PartOf=aac-launcher.service
+
+[Service]
+EnvironmentFile=/etc/aac/tracker.env
+User=aac
+Group=aac
+WorkingDirectory=/opt/aac/repo/work/input-probe
+Environment=AAC_GAME_ROOT=/opt/aac/game-root
+EnvironmentFile=/opt/aac/servers/%i.env
+ExecStart=/usr/bin/node aa-server.mjs --map ${AAC_MAP} --name "${AAC_NAME}"
+Restart=always
+RestartSec=5
+NoNewPrivileges=yes
+ProtectSystem=full
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target
