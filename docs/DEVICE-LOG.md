@@ -3,6 +3,15 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-03 [MAC] Open tasks after go-live
+
+- Safari: multiplayer joins blocked with a message (stack overflow in garbage collection after the map load);
+  real fix = depth-limited FArchiveTagUsed marking (see earlier entry), needs a nested call without 64 KB per level.
+- Download size: ~1.1 GB of 1 MB pages for Urban Assault on first start. Plan: OPFS persistent page cache in the
+  worker (sync access handles), pre-compressed chunk files (brotli), smaller pages based on bytes really read,
+  later per-map packages. WebGPU does not affect downloads.
+- Multiplayer spawn: players stay spectators (STAGE_WaitForReadyPlayers).
+
 ## 2026-11-03 [MAC] Owner decision: everything public now
 
 - Owner: "publish everything as it is, worry later". Browser password (basic auth) removed from play and admin.

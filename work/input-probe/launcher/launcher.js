@@ -37,6 +37,7 @@ const EXTRA={
  perkChat:{en:'Highlighted messages in the chat',pl:'Podświetlone wiadomości w czacie'},
  perkDiscord:{en:'VIP role and a private VIP channel on our Discord',pl:'Ranga VIP i prywatny kanał VIP na naszym Discordzie'},
  perkEarly:{en:'Early access to new maps and test servers',pl:'Wcześniejszy dostęp do nowych map i serwerów testowych'},
+ safariMp:{en:'Multiplayer does not work in Safari yet. Please use Chrome, Edge or Firefox. Free roam and training work in Safari.',pl:'Multiplayer nie działa jeszcze w Safari. Użyj Chrome, Edge albo Firefoksa. Free roam i treningi działają w Safari.'},
  donorAnonymous:{en:'Someone',pl:'Ktoś'},donatedLine:{en:'supported the project with',pl:'wsparł projekt kwotą'},
  donateIntro2:{en:'AAO285 is free and stays free. Every donation keeps it alive and growing, and every donor is thanked in the chat.',pl:'AAO285 jest darmowe i takie zostanie. Każda wpłata utrzymuje projekt przy życiu i pozwala mu rosnąć, a każdy darczyńca dostaje podziękowanie na czacie.'},
  donateAmount:{en:'Amount',pl:'Kwota'},donateShowName:{en:'Show my name in the chat',pl:'Pokaż mój nick na czacie'},
@@ -645,7 +646,11 @@ $('#playGo').onclick=()=>{const srv=servers.find(x=>x.id===selectedServer);if(!s
 $('#srvAdmin').onchange=e=>{$('#sdAdminFields').classList.toggle('hidden',!e.target.checked);if(e.target.checked)$('#srvAdminPass').focus();else $('#srvSpec').checked=false;};
 // Starts the game for a server or a training mission: {name, map, mapPackage, gameClass, listen}. Join game and the
 // training missions use the same path (download panel, menu theme, then straight into the map).
-async function launchGame(srv){const s={...DEFAULTS,...localSettings()};if(running||!crossOriginIsolated)return;selectedTarget=srv;
+// Safari runs out of stack while the engine collects garbage after a multiplayer map load (known, being fixed):
+// joining a server there is stopped with a clear message instead of a crash after a long load.
+const IS_SAFARI=/Safari\//.test(navigator.userAgent)&&!/Chrome\/|Chromium\/|CriOS\/|Edg\/|Firefox\/|FxiOS\//.test(navigator.userAgent);
+async function launchGame(srv){if(IS_SAFARI&&srv&&srv.address){const st=$('#sdStatus');if(st){st.textContent=t('safariMp');st.className='detail-status bad';}else alert(t('safariMp'));return;}
+ const s={...DEFAULTS,...localSettings()};if(running||!crossOriginIsolated)return;selectedTarget=srv;
  running=true;$('#playGo').disabled=true;
  // One loading screen from Join to the map: the download card stays up while the engine starts (its GPU check frame),
  // the original loading screens run and the map precaches; the game appears when it can be played (revealGame).
