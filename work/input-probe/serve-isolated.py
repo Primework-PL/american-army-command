@@ -14,6 +14,7 @@ from admin import AdminConsole,AdminError
 from staff import Staff,StaffError
 from dm import DirectMessages
 from gif import Gifs,GifError
+from clans import Clans,ClanError
 import hmac
 import html,urllib.parse
 ROOT=Path(__file__).resolve().parent
@@ -36,6 +37,8 @@ OAUTH=OAuth(str(DATA/'oauth.json'))
 STAFF=Staff(ACCOUNTS,CHAT,REPORTS,ADMIN.audit,STATS)
 DMS=DirectMessages(str(DATA/'aa-dm.json'));ADMIN.dm=DMS
 GIFS=Gifs()
+# Clans (clans.py, aa-clans.json); their stats are the members' tracked stats summed by stats_api/clan_tracker.
+CLANS=Clans(DATA/'aa-clans.json',ACCOUNTS);STATS.attach_clans(CLANS)
 # Deploy migration: the account named in AAC_OWNER (e.g. zibi) gets the Owner role and the red "AAO285 DEV" mark at
 # start; written to the audit log once, when something changed.
 OWNER=os.environ.get('AAC_OWNER','').strip()
@@ -184,7 +187,10 @@ class Handler(SimpleHTTPRequestHandler):
     try:return self._json(200,TRACKER.ingest(self._body()))
     except TrackerError as e:return self._json(e.status,{'error':str(e)})
    if method=='GET' and path.startswith('/api/stats/'):return self._json(*STATS.handle(path,urllib.parse.urlsplit(self.path).query,t))
-   if method=='GET' and path.startswith('/api/profile/'):return self._json(200,ACCOUNTS.profile(path.rsplit('/',1)[1]))
+   if method=='GET' and path.startswith('/api/profile/'):
+    body=ACCOUNTS.profile(urllib.parse.unquote(path.rsplit('/',1)[1]));pu=ACCOUNTS.find(body['username']);body['clan']=CLANS.brief(pu['id']) if pu else None
+    return self._json(200,body)
+   if path=='/api/clans' or path.startswith('/api/clans/'):return self._clans(method,path,t)
    if method!='POST':raise AccountError(404,'Nieznany adres API')
    b=self._body()
    if path=='/api/register':return self._json(200,{'ok':True},cookie=ACCOUNTS.register(b.get('username'),b.get('password'),b.get('email',''),b.get('country') or None))
@@ -251,6 +257,37 @@ class Handler(SimpleHTTPRequestHandler):
    raise AccountError(404,'Nieznany adres API')
   except AccountError as e:return self._json(e.status,{'error':str(e)})
   except (ValueError,TypeError) as e:return self._json(400,{'error':'Nieprawidłowe dane: '+str(e)})
+ # Clans: GET /api/clans (tracker), /api/clans/me (own clan, invites, requests), /api/clans/<tag> (profile + the
+ # viewer's relation); POST /api/clans/<action> with the session cookie. POSTs must come from this origin (Origin header
+ # equal to the Host) as JSON, so another site cannot send them with the player's cookie.
+ def _clans(self,method,path,t):
+  q=dict(urllib.parse.parse_qsl(urllib.parse.urlsplit(self.path).query));rest=urllib.parse.unquote(path[len('/api/clans'):].lstrip('/'))
+  try:
+   if method=='GET':
+    if not rest:return self._json(*STATS.handle('/api/stats/clans',urllib.parse.urlsplit(self.path).query,t))
+    if rest=='me':return self._json(200,CLANS.mine(ACCOUNTS.user(t)))
+    status,body=STATS.handle('/api/stats/clan/'+urllib.parse.quote(rest,safe=''),'',t)
+    if status==200:
+     try:body['viewer']=CLANS.viewer(ACCOUNTS.user(t),rest)
+     except AccountError:body['viewer']=None
+    return self._json(status,body)
+   origin=self.headers.get('Origin');host=self.headers.get('Host','')
+   if (origin and urllib.parse.urlsplit(origin).netloc!=host) or 'application/json' not in (self.headers.get('Content-Type') or ''):return self._json(403,{'error':'Cross-site request refused'})
+   u=ACCOUNTS.user(t);b=self._body();p=b.get('player');tag=b.get('tag');ip=self.headers.get('X-Real-IP') or self.client_address[0]
+   acts={'create':lambda:CLANS.create(u,tag,b.get('name'),b.get('description',''),bool(b.get('open')),b.get('country')),
+    'invite':lambda:CLANS.invite(u,p),'revoke':lambda:CLANS.revoke(u,p),'accept':lambda:CLANS.accept(u,tag),'decline':lambda:CLANS.decline(u,tag),
+    'request':lambda:CLANS.request(u,tag),'cancel':lambda:CLANS.cancel_request(u,tag),'approve':lambda:CLANS.answer(u,p,True),'reject':lambda:CLANS.answer(u,p,False),
+    'leave':lambda:CLANS.leave(u),'kick':lambda:CLANS.kick(u,p),'role':lambda:CLANS.set_role(u,p,b.get('role')),'transfer':lambda:CLANS.transfer(u,p),
+    'disband':lambda:CLANS.disband(u,b.get('confirm')),'settings':lambda:CLANS.settings(u,{k:b[k] for k in ('description','open','discord','country') if k in b})}
+   if rest in ('staff/rename','staff/disband'):
+    if not STAFF.can(u,'clan.manage'):return self._json(403,{'error':'Your role does not allow this'})
+    reason=' '.join(str(b.get('reason') or '').split())[:300]
+    if len(reason)<3:return self._json(400,{'error':'Give a reason'})
+    r=CLANS.staff_rename(tag,b.get('name'),b.get('newTag')) if rest=='staff/rename' else CLANS.staff_disband(tag)
+    STAFF.audit(u,'clan.'+rest.split('/')[1],str(tag),{**r,'reason':reason},ip);return self._json(200,r)
+   if rest not in acts:return self._json(404,{'error':'Unknown clan action'})
+   return self._json(200,acts[rest]())
+  except ClanError as e:return self._json(e.status,{'error':str(e)})
  def end_headers_plain(self):super().end_headers()
  def send_head(self):
   # Byte ranges (206) for static files: browsers need them to seek in video and audio.

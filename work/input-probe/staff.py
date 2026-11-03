@@ -7,7 +7,7 @@ console (aa-audit.jsonl) with the staff member's player name and via='play', so 
 Caps (proposal in ADMIN-PLAN section 2, adjustable in CAPS):
   chat_mod    hide/delete messages, mute up to 24 h, user card
   moderator   + mute up to 7 days, temporary bans up to 7 days, reports against a player
-  game_admin  + mute and ban up to 30 days, announcements
+  game_admin  + mute and ban up to 30 days, announcements, rename or disband a clan (clan.manage)
   head_admin  + permanent mutes and bans, assign Chat Moderator / Moderator / Game Admin (or back to Player)
   owner       + assign Head Admin
 Role changes and permanent bans from play ask for the staff member's account password again (ADMIN-PLAN section 5)."""
@@ -16,9 +16,9 @@ from accounts import AccountError
 RANK={'player':0,'chat_mod':1,'moderator':2,'game_admin':3,'head_admin':4,'owner':5}
 BASE={'chat.hide','chat.delete','chat.mute','user.card'}
 PERMS={'player':set(),'chat_mod':BASE,'moderator':BASE|{'player.ban.temp','report.view'},
- 'game_admin':BASE|{'player.ban.temp','report.view','chat.announce'},
- 'head_admin':BASE|{'player.ban.temp','report.view','chat.announce','player.ban.perm','chat.mute.perm','role.assign'},
- 'owner':BASE|{'player.ban.temp','report.view','chat.announce','player.ban.perm','chat.mute.perm','role.assign'}}
+ 'game_admin':BASE|{'player.ban.temp','report.view','chat.announce','clan.manage'},
+ 'head_admin':BASE|{'player.ban.temp','report.view','chat.announce','player.ban.perm','chat.mute.perm','role.assign','clan.manage'},
+ 'owner':BASE|{'player.ban.temp','report.view','chat.announce','player.ban.perm','chat.mute.perm','role.assign','clan.manage'}}
 # Longest mute / ban in hours (None = no limit, permanent allowed when the role has the .perm power).
 CAPS={'chat_mod':{'mute':24,'ban':0},'moderator':{'mute':168,'ban':168},'game_admin':{'mute':720,'ban':720},
  'head_admin':{'mute':None,'ban':None},'owner':{'mute':None,'ban':None}}

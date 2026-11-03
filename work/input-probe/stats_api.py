@@ -42,7 +42,17 @@ class Stats:
         return u
     def _by_id(self,pid):return next((u for u in self._users() if self.accounts.account_id(u)==pid),None)
     def _rec(self,u):return self.data['players'].get(self.accounts.account_id(u))
-    def _clan_of(self,pid):return next((c for c in self.data['clans'].values() if pid in c.get('members',{})),None)
+    # Clans live in clans.py (attach_clans); without it the clans kept in this store (older layout) are used.
+    clans=None;clan_tracker=None
+    def attach_clans(self,clans):
+        from clan_tracker import ClanTracker
+        clans.migrate(self.data.get('clans'));self.clans=clans;self.clan_tracker=ClanTracker(self,clans)
+    def _clan_map(self):return self.clans.stats_view() if self.clans else self.data['clans']
+    def _clan_of(self,pid):
+        if self.clans:
+            k=self.clans.key_of(pid);c=self.clans.clans.get(k) if k else None
+            return {'tag':c['tag'],'name':c['name'],'role':c['members'][pid]['role']} if c else None
+        return next((c for c in self.data['clans'].values() if pid in c.get('members',{})),None)
 
     def _totals(self,rec,days=None,map_name=None,now=None):
         """Totals for a period (None = all time) and optionally one map."""
@@ -125,7 +135,7 @@ class Stats:
         return {'vip':self.accounts.is_vip(u),'name':u['username'],'serviceNo':'AAC-%06d'%self.accounts.service_number(u),'country':u.get('country'),'avatar':u.get('avatar'),
             'created':u['created'],'online':self.accounts.is_online(u['username']),'inGame':self.accounts.is_online(u['username'],'game'),
             'lastSeen':self.accounts.last_seen(u),'badge':self.accounts.badge(u) if hasattr(self.accounts,'badge') else None,'nameHistory':self.accounts.name_history(u),
-            'clan':{'tag':clan['tag'],'name':clan['name']} if clan else None,'friends':list(u.get('friends',[])),
+            'clan':{'tag':clan['tag'],'name':clan['name'],**({'role':clan['role']} if clan.get('role') else {})} if clan else None,'friends':list(u.get('friends',[])),
             'tracked':bool(t['rounds'] or t['seconds']),'stats':s,'positions':self._positions(u),
             'longestSession':rec.get('longest',0),'lastTracked':rec.get('lastTracked'),
             'daily':daily,'maps':maps,'matches':sorted(rec.get('matches',[]),key=lambda m:-m.get('at',0))[:50],
@@ -149,6 +159,8 @@ class Stats:
                 out.append({'name':name,'abbr':abbr,'icon':icon,'score':at,'players':len(members),
                             'indicators':{k:avg(k) for k in ('activity','popularity','experience')}})
             return {'tab':'ranks','totals':totals,'rows':out,'maps':maps}
+        if tab=='clans' and self.clan_tracker:
+            return {**self.clan_tracker.tracker(period,country,map_name,q,page,now=now),'totals':totals,'maps':maps}
         if tab=='clans':
             out=[]
             for c in self.data['clans'].values():
@@ -177,6 +189,7 @@ class Stats:
         return {'tab':'players','totals':totals,'rows':out,'page':page,'pages':pages,'perPage':PER_PAGE,'count':len(listed),'me':mine,'maps':maps}
 
     def clan(self,tag,now=None):
+        if self.clan_tracker:return self.clan_tracker.profile(tag,now)
         now=now or time.time();c=self.data['clans'].get(str(tag).upper())
         if not c:raise StatsError(404,'No clan with this tag')
         members=[];total=_zero();maps={}
@@ -202,6 +215,9 @@ class Stats:
         try:
             if len(parts)==2 and parts[0]=='player':return 200,self.player(parts[1])
             if len(parts)==2 and parts[0]=='clan':return 200,self.clan(parts[1])
+            if len(parts)==1 and parts[0]=='clans' and self.clan_tracker:   # clan tracker: search, sort, pages (aao285.gg/tracker and play)
+                return 200,{**self.clan_tracker.tracker(q.get('period','all'),q.get('country',''),q.get('map',''),q.get('q',''),int(q.get('page','1') or 1),q.get('sort','score'),q.get('order','desc')),
+                            'maps':sorted({m for u in self._users() for m in (self._rec(u) or {}).get('maps',{})})}
             if len(parts)==1 and parts[0]=='ranking':
                 return 200,self.ranking(q.get('tab','players'),q.get('period','all'),q.get('country',''),q.get('map',''),q.get('q',''),int(q.get('page','1') or 1),me)
             raise StatsError(404,'Unknown stats address')
