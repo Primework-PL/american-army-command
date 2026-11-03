@@ -58,7 +58,7 @@ export function createDeviceInterface({view,registerMethod,backend,base=0x2b0000
  const identity=[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1];
  let recordingBlock=false,blockVtable=0,npatchSegments=0;const blocks=new Map();
  // Translated + stored render states merged once per change, not once per draw.
- let stagesCache=null,lightsCache=null;
+ let stagesCache=null,lightsCache=null,argCaptures=0;// call arguments are kept for the first calls only (diagnostics, not per frame)
  let mergedStates=null,mergedFrom=null;const renderStatesNow=()=>{const t=backend.states.snapshot();if(!mergedStates||mergedFrom!==t){mergedStates={...t,...Object.fromEntries(state.renderStates)};mergedFrom=t;}return mergedStates;};
  const snapshotStates=()=>({...backend.states.snapshot(),...Object.fromEntries(state.renderStates)});
  function stateBlock(){
@@ -72,7 +72,7 @@ export function createDeviceInterface({view,registerMethod,backend,base=0x2b0000
   const pointer=allocate(8);put(pointer,blockVtable);blocks.set(pointer,{refs:1,states:snapshotStates()});return {pointer};}
  for(let slot=0;slot<119;slot++)put(base+slot*4,registerMethod('Device9.'+slot,a=>{
   if(sizes[slot]===undefined)throw new Error('UNIMPLEMENTED_DEVICE9_METHOD: '+slot);
-  const own={slot,method:names[slot]};const done=value=>{if(own.result===undefined){own.result=value>>>0;own.args=Array.from({length:sizes[slot]-1},(_,i)=>a(i+1));}return {value:value>>>0,bytes:sizes[slot]*4};};
+  const own={slot,method:names[slot]};const done=value=>{if(own.result===undefined){own.result=value>>>0;if(++argCaptures<=4096)own.args=Array.from({length:sizes[slot]-1},(_,i)=>a(i+1));}return {value:value>>>0,bytes:sizes[slot]*4};};
   if(a(0)!==ptr||refs===0)return done(POINTER);
   events.push(own);
   if(slot===0){if(!valid(a(2)))return done(POINTER);put(a(2),0);if(!a(1)||a(1)+16>view.byteLength)return done(0x80004002);const guid=Array.from(new Uint8Array(view.buffer,a(1),16),x=>x.toString(16).padStart(2,'0')).join('');if(!['0000000000000000c000000000000046','963b22d07abffd4392bda43b0d82b9eb'].includes(guid))return done(0x80004002);refs++;put(a(2),ptr);return done(0);}

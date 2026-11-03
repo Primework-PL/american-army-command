@@ -116,7 +116,8 @@ export function createResourceFactory({view,registerMethod,allocate,free=null,ev
  const vertexShaderTable=define('vertexShader',5,'',shaderHandlers('vertexShader')),pixelShaderTable=define('pixelShader',5,'',shaderHandlers('pixelShader'));
  const bufferHandlers=(kind,iid,descWriter)=>({...common(kind,iid),
   Lock:(o,a)=>{const offset=a(1),size=a(2)||o.size-offset,output=a(3);if(!valid(output))return done(POINTER,4);put(output,0);if(o.locked||offset>o.size||offset+size>o.size)return done(INVALIDCALL,4);o.locked={offset,size,flags:a(4)};put(output,o.memory+offset);return done(0,4);},
-  Unlock:o=>{if(!o.locked)return done(INVALIDCALL,0);o.locked=null;o.writes=(o.writes||0)+1;return done(0,0);},
+  // dirty: byte range written since the backend last uploaded (union of locked ranges); backends may upload only that.
+  Unlock:o=>{if(!o.locked)return done(INVALIDCALL,0);const l=o.locked;o.locked=null;o.writes=(o.writes||0)+1;const d=o.dirty;o.dirty=d?{lo:Math.min(d.lo,l.offset),hi:Math.max(d.hi,l.offset+l.size)}:{lo:l.offset,hi:l.offset+l.size};return done(0,0);},
   GetDesc:(o,a)=>descWriter(o,a)
  });
  const vertexTable=define('vertexBuffer',14,'4b8aaafab4504ae89d6cd0b7b3dbd2e4',bufferHandlers('vertexBuffer','4b8aaafab4504ae89d6cd0b7b3dbd2e4',(o,a)=>{if(!valid(a(1),24))return done(POINTER,1);[o.format,o.type,o.usage,o.pool,o.size,o.fvf].forEach((v,i)=>put(a(1)+i*4,v));return done(0,1);}));

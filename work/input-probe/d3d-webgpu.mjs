@@ -127,7 +127,7 @@ export function createWebGPUBackend(canvas,gpu,{events=cappedLog(),log=()=>{}}={
  const whiteView=white.createView();
  const sources=new Map(),modules=new Map(),pipelines=new Map(),buffers=new Map(),textures=new Map(),samplers=new Map(),texGroups=new Map();
  let encoder=null,pass=null,pendingClear=null,uniformSlot=0,indexCursor=0,upCursor=0,frame=0,lastReadback=null,readbackPending=false;
- const uData=new Float32Array(UNIFORM_STRIDE/4);const skippedWhy=new Map();let textureIds=0;let drawsThisFrame=0;
+ const uStage=new Float32Array(UNIFORM_STRIDE/4*UNIFORM_SLOTS);let uData=uStage.subarray(0,UNIFORM_STRIDE/4);const skippedWhy=new Map();let textureIds=0;let drawsThisFrame=0;
 
  function beginPass(){
   if(pass)return pass;encoder??=device.createCommandEncoder();
@@ -137,13 +137,20 @@ export function createWebGPUBackend(canvas,gpu,{events=cappedLog(),log=()=>{}}={
   return pass;
  }
  function endPass(){if(pass){pass.end();pass=null;}}
- function flush(){endPass();if(encoder){queue.submit([encoder.finish()]);encoder=null;}uniformSlot=0;indexCursor=0;upCursor=0;}
+ function uploadUniforms(){if(uniformSlot)queue.writeBuffer(uniformBuffer,0,uStage.buffer,0,uniformSlot*UNIFORM_STRIDE);}
+ function flush(){endPass();if(encoder){uploadUniforms();queue.submit([encoder.finish()]);encoder=null;}uniformSlot=0;indexCursor=0;upCursor=0;}
  function uniformOffset(){if(uniformSlot>=UNIFORM_SLOTS){flush();}return (uniformSlot++)*UNIFORM_STRIDE;}
 
  function gpuBuffer(resource,heap,usage){
   let e=buffers.get(resource.pointer);const version=resource.writes||0;const size=(resource.size+3)&~3;
   if(!e||e.size<size){e?.buffer.destroy();e={buffer:device.createBuffer({size,usage:usage|GPUBufferUsage.COPY_DST}),size,version:-1};buffers.set(resource.pointer,e);}
-  if(e.version!==version){const src=new Uint8Array(heap,resource.memory,resource.size);if(resource.size&3){const pad=new Uint8Array(size);pad.set(src);queue.writeBuffer(e.buffer,0,pad);}else queue.writeBuffer(e.buffer,0,src);e.version=version;}
+  if(e.version!==version){
+   // Only the bytes locked since the last upload (whole buffer the first time), widened to 4-byte alignment.
+   const d=e.version<0?null:resource.dirty;let lo=0,hi=size;if(d){lo=d.lo&~3;hi=Math.min(size,(d.hi+3)&~3);}
+   resource.dirty=null;
+   if(hi>lo){if(hi>resource.size){const pad=new Uint8Array(hi-lo);pad.set(new Uint8Array(heap,resource.memory+lo,resource.size-lo));queue.writeBuffer(e.buffer,lo,pad);}
+    else queue.writeBuffer(e.buffer,lo,heap,resource.memory+lo,hi-lo);}
+   e.version=version;}
   return e.buffer;
  }
  function gpuTexture(resource,heap,problems){
@@ -184,7 +191,7 @@ export function createWebGPUBackend(canvas,gpu,{events=cappedLog(),log=()=>{}}={
   pipelines.set(pkey,p);return p;
  }
  const argb=v=>[((v>>>16)&255)/255,((v>>>8)&255)/255,(v&255)/255,(v>>>24)/255];
- const bits=v=>{const b=new DataView(new ArrayBuffer(4));b.setUint32(0,v>>>0,true);return b.getFloat32(0,true);};
+ const bitsU=new Uint32Array(1),bitsF=new Float32Array(bitsU.buffer);const bits=v=>{bitsU[0]=v>>>0;return bitsF[0];};
  const transformPoint=(m,v)=>[v[0]*m[0]+v[1]*m[4]+v[2]*m[8]+m[12],v[0]*m[1]+v[1]*m[5]+v[2]*m[9]+m[13],v[0]*m[2]+v[1]*m[6]+v[2]*m[10]+m[14]];
  const transformDirection=(m,v)=>[v[0]*m[0]+v[1]*m[4]+v[2]*m[8],v[0]*m[1]+v[1]*m[5]+v[2]*m[9],v[0]*m[2]+v[1]*m[6]+v[2]*m[10]];
 
@@ -219,7 +226,8 @@ export function createWebGPUBackend(canvas,gpu,{events=cappedLog(),log=()=>{}}={
   const pl=pipeline(key,src,buffersLayout,topology,stripFormat,rs);
   // Uniforms
   const t=payload.transforms;const modelView=multiply(t.world||IDENTITY,t.view||IDENTITY),combined=multiply(modelView,t.projection||IDENTITY);
-  uData.fill(0);uData.set(combined,0);uData.set(modelView,16);for(let s=0;s<4;s++)uData.set(stages[s].transform?(t['texture'+s]||IDENTITY):IDENTITY,32+s*16);
+  if(fan&&indexCursor+payload.primitives*12>INDEX_RING)flush();
+  const off=uniformOffset();uData=uStage.subarray(off/4,off/4+UNIFORM_STRIDE/4);uData.fill(0,0,328);uData.set(combined,0);uData.set(modelView,16);for(let s=0;s<4;s++)uData.set(stages[s].transform?(t['texture'+s]||IDENTITY):IDENTITY,32+s*16);
   const factor=(rs[60]??0xffffffff)>>>0;uData.set(argb(factor),96);
   const lighting=rs[137]!==undefined?!!rs[137]:true;const hasDiffuse=layout.attributes.some(a=>a.name==='diffuse');
   const material=payload.material||[1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0];const colourVertex=rs[145]!==undefined?!!rs[145]:true;
@@ -232,7 +240,7 @@ export function createWebGPUBackend(canvas,gpu,{events=cappedLog(),log=()=>{}}={
   const view=t.view||IDENTITY;
   lights.forEach((l,i)=>{if(!l||!l.enabled)return;const d=l.data;uData[136+i*4]=d[0];uData.set(d.slice(1,5),168+i*4);uData.set(d.slice(9,13),200+i*4);const p=transformPoint(view,d.slice(13,16));uData.set([p[0],p[1],p[2],d[19]],232+i*4);
    const dir=transformDirection(view,d.slice(16,19));uData.set([dir[0],dir[1],dir[2],Math.cos(d[24]/2)],264+i*4);uData.set([d[21],d[22],d[23],Math.cos(d[25]/2)],296+i*4);});
-  const off=uniformOffset();queue.writeBuffer(uniformBuffer,off,uData);
+  
   const p=beginPass();p.setPipeline(pl);p.setBindGroup(0,uniformGroup,[off]);p.setBindGroup(1,tg);
   const vp=payload.viewport;const vx=Math.max(0,vp.x),vy=Math.max(0,vp.y),vw=Math.max(1,Math.min(W-vx,vp.width)),vh=Math.max(1,Math.min(H-vy,vp.height));
   p.setViewport(vx,vy,vw,vh,Math.max(0,Math.min(1,vp.minZ)),Math.max(0,Math.min(1,vp.maxZ)));
@@ -268,14 +276,14 @@ export function createWebGPUBackend(canvas,gpu,{events=cappedLog(),log=()=>{}}={
    encoder.copyTextureToTexture({texture:color},{texture:ctx.getCurrentTexture()},[W,H]);
    // Keep a recent copy of the frame for LockRect readbacks (WebGPU reads back asynchronously; one frame late).
    let rb=null;if(readbackPending&&!lastReadback?.busy){const bpr=(W*4+255)&~255;rb=device.createBuffer({size:bpr*H,usage:GPUBufferUsage.COPY_DST|GPUBufferUsage.MAP_READ});encoder.copyTextureToBuffer({texture:color},{buffer:rb,bytesPerRow:bpr},[W,H]);readbackPending=false;}
-   queue.submit([encoder.finish()]);encoder=null;uniformSlot=0;indexCursor=0;upCursor=0;frame++;
+   uploadUniforms();queue.submit([encoder.finish()]);encoder=null;uniformSlot=0;indexCursor=0;upCursor=0;frame++;
    if(frame%600===1)log('[webgpu] frame '+frame+' pipelines '+pipelines.size+' textures '+textures.size+' skipped '+JSON.stringify([...skippedWhy].sort((a,b)=>b[1]-a[1]).slice(0,12)));
    if(rb){const holder={busy:true};lastReadback=lastReadback||holder;rb.mapAsync(GPUMapMode.READ).then(()=>{const bpr=(W*4+255)&~255;const src=new Uint8Array(rb.getMappedRange());const out=new Uint8Array(W*H*4);
     for(let y=0;y<H;y++)out.set(src.subarray(y*bpr,y*bpr+W*4),y*W*4);if(format==='bgra8unorm')for(let i=0;i<out.length;i+=4){const b=out[i];out[i]=out[i+2];out[i+2]=b;}rb.unmap();rb.destroy();lastReadback={busy:false,data:out};}).catch(()=>{});}},
   readback({x,y,width,height}){readbackPending=true;const out=new Uint8Array(width*height*4);const src=lastReadback?.data;
    if(src)for(let r=0;r<height;r++)out.set(src.subarray(((y+r)*W+x)*4,((y+r)*W+x+width)*4),r*width*4);return {data:out,source:'WebGPU frame copy (one frame late)'};},
   writeback({x,y,width,height},rgba){if(!ready())throw new Error('Device lost');let data=rgba;if(format==='bgra8unorm'){data=new Uint8Array(rgba);for(let i=0;i<data.length;i+=4){const b=data[i];data[i]=data[i+2];data[i+2]=b;}}
-   endPass();if(encoder){queue.submit([encoder.finish()]);encoder=null;}queue.writeTexture({texture:color,origin:[x,y]},data,{bytesPerRow:width*4,rowsPerImage:height},[width,height]);},
+   flush();queue.writeTexture({texture:color,origin:[x,y]},data,{bytesPerRow:width*4,rowsPerImage:height},[width,height]);},
   pixel(){return lastReadback?.data?[...lastReadback.data.subarray(0,4)]:[0,0,0,255];},
   dispose(){if(disposed)return;disposed=true;try{endPass();}catch{}for(const e of buffers.values())e.buffer.destroy();for(const e of textures.values())e.texture.destroy();color.destroy();depth.destroy();uniformBuffer.destroy();indexRing.destroy();upRing.destroy();white.destroy();}
  };
