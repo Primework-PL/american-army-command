@@ -1,6 +1,6 @@
 // Copies the shared Tracker / personnel jacket code from the launcher to the website so both stay identical:
 //   launcher/tracker-ui.mjs, launcher/tracker-ui.css      -> site/tracker/ (byte-identical copies)
-//   strings.json + launcher EXTRA texts for TRACKER_KEYS   -> site/tracker/tracker-data.json (EN, PL, later languages)
+//   strings.json + launcher EXTRA + i18n/<code>.json texts for TRACKER_KEYS -> site/tracker/tracker-data.json (all languages)
 //   base component rules from app.css (buttons, labels...) -> site/tracker/tracker-base.css (scoped to .tkui)
 //   rank insignia, indicator icons, map pictures, flags    -> site/assets/
 // Run after changing any of them: node work/input-probe/sync-site-tracker.mjs   (test-tracker-ui.mjs checks it).
@@ -18,7 +18,9 @@ export function trackerTexts(){
  const EXTRA=Function('return '+js.slice(a,b).trim().replace(/;$/,''))();const S=JSON.parse(fs.readFileSync(path.join(L,'strings.json'),'utf8'));
  // Clan profile texts (clans.mjs): its cl* keys and the shared keys it lists in CLAN_KEYS.
  const keys=[...new Set([...TRACKER_KEYS,...CLAN_KEYS,...Object.keys(S).filter(k=>/^cl[A-Z]/.test(k))])];
- const out={},missing=[];for(const k of keys){const v=EXTRA[k]||S[k];if(!v||!v.en)missing.push(k);else out[k]=v;}
+ // The other languages: launcher/i18n/<code>.json ({key: text}), merged into each text as {en, pl, de, ...}.
+ const dir=path.join(L,'i18n'),packs=fs.existsSync(dir)?fs.readdirSync(dir).filter(f=>/^[a-z]{2}\.json$/.test(f)).sort().map(f=>[f.slice(0,2),JSON.parse(fs.readFileSync(path.join(dir,f),'utf8'))]):[];
+ const out={},missing=[];for(const k of keys){const v=EXTRA[k]||S[k];if(!v||!v.en){missing.push(k);continue;}out[k]={...v};for(const [l,p] of packs)if(p[k])out[k][l]=p[k];}
  return {strings:out,missing};}
 // Map pictures the launcher has (launcher/assets/maps/<slug>.jpg) and its aliases, so the website picks the same picture.
 function mapData(){const js=fs.readFileSync(path.join(L,'launcher.js'),'utf8');const m=/const MAP_ALIASES=(\{[\s\S]*?\});/.exec(js);

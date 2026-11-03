@@ -3,6 +3,27 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-03 [MAC] Six more UI languages: Deutsch, Nederlands, Čeština, Hrvatski, Español, Français
+
+- Asked (owner): more languages everywhere on play and aao285.gg (he also listed Belgian and Swiss: covered by
+  nl/fr and de/fr). admin.aao285.gg stays EN/PL.
+- Play: launcher.js LANGS (native name + locale) and generic t(): chosen language -> English. EN/PL stay in
+  strings.json and EXTRA (Polish unchanged); every other language is launcher/i18n/<code>.json ({key: text} for all
+  strings.json and EXTRA keys), loaded only when chosen (~55 KB each). First visit picks from navigator.languages,
+  the choice is kept in aaLang and the account setting (accounts.py accepts the 8 codes). Dates/numbers use the
+  language's locale (genitive month for pl/cs/hr). Training course names and "Course/Mission N" became keys.
+  Language menu in launcher.html: flag (assets/flags) + native name.
+- Website: site/lang.js is the one language list for home, /servers and /tracker (menu built from it, aaoLang,
+  navigator.languages, html lang); page texts per language in site.js, servers.js, tracker.js; launcher texts
+  in play-data.js / tracker-data.json now carry all languages (sync-play.py, sync-site-tracker.mjs merge i18n/).
+  og:locale alternates and inLanguage list all 8.
+- Translation rules: Hooah never translated; rank names, Personnel Jacket, Tracker, ROE stay English; Honor stays
+  "Honor" (French: "Honneur"); placeholders/HTML identical; no "ranking" word.
+- Tests: test-tracker-ui.mjs requires every launcher text in every LANGS language (same placeholders, Hooah) and a
+  menu button per language.
+- Open: translations are machine-made by Claude, a native player per language should skim them; texts added
+  later in EN/PL show in English in the other languages until added to i18n/<code>.json (the test fails then).
+
 ## 2026-11-03 [MAC] Clans: create, invite, join, roles, clan profile, clan tracker
 
 - Asked (owner): clans must exist: players invite each other and join, every clan has a profile with its members,

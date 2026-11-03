@@ -14,28 +14,31 @@
       listDown: 'The server list is not reachable right now. Try again in a moment.' },
     pl: { eyebrow: "America's Army 2.8.5 · serwery na żywo", playOnline: 'Graj online', home: 'Start', loading: 'Wczytywanie...',
       footNote: 'Projekt fanowski, niekomercyjny, niezwiązany z armią USA ani przez nią wspierany. America\'s Army jest znakiem towarowym armii USA.',
-      listDown: 'Lista serwerów jest teraz niedostępna. Spróbuj za chwilę.' }
+      listDown: 'Lista serwerów jest teraz niedostępna. Spróbuj za chwilę.' },
+    /*I18N-MORE*/
+    de: {"eyebrow":"America's Army 2.8.5 · Live-Server","playOnline":"Online spielen","home":"Start","loading":"Lädt...","footNote":"Fanprojekt, nichtkommerziell, nicht mit der U.S. Army verbunden oder von ihr unterstützt. America's Army ist eine Marke der U.S. Army.","listDown":"Die Serverliste ist gerade nicht erreichbar. Versuch es gleich noch mal."},
+    nl: {"eyebrow":"America's Army 2.8.5 · live servers","playOnline":"Online spelen","home":"Home","loading":"Laden...","footNote":"Fanproject, niet-commercieel, niet gelieerd aan of goedgekeurd door het U.S. Army. America's Army is een handelsmerk van het U.S. Army.","listDown":"De serverlijst is nu niet bereikbaar. Probeer het zo opnieuw."},
+    cs: {"eyebrow":"America's Army 2.8.5 · servery živě","playOnline":"Hrát online","home":"Domů","loading":"Načítání...","footNote":"Fanouškovský projekt, nekomerční, bez vazby na U.S. Army a bez její podpory. America's Army je ochranná známka U.S. Army.","listDown":"Seznam serverů teď není dostupný. Zkus to za chvíli."},
+    hr: {"eyebrow":"America's Army 2.8.5 · serveri uživo","playOnline":"Igraj online","home":"Početna","loading":"Učitavanje...","footNote":"Projekt obožavatelja, nekomercijalan, nije povezan s U.S. Army niti ga ona podržava. America's Army zaštitni je znak U.S. Army.","listDown":"Popis servera trenutno nije dostupan. Pokušaj ponovno za trenutak."},
+    es: {"eyebrow":"America's Army 2.8.5 · servidores en directo","playOnline":"Jugar online","home":"Inicio","loading":"Cargando...","footNote":"Proyecto de fans sin ánimo de lucro, no afiliado ni respaldado por el U.S. Army. America's Army es una marca registrada del U.S. Army.","listDown":"La lista de servidores no está disponible ahora mismo. Inténtalo de nuevo en un momento."},
+    fr: {"eyebrow":"America's Army 2.8.5 · serveurs en direct","playOnline":"Jouer en ligne","home":"Accueil","loading":"Chargement...","footNote":"Projet de fans, non commercial, ni affilié à l'U.S. Army ni approuvé par elle. America's Army est une marque de l'U.S. Army.","listDown":"La liste des serveurs est injoignable pour le moment. Réessaie dans un instant."},
+    /*I18N-END*/
   };
   let lang = 'en';
   const t = (k, vars) => { const e = D.strings[k]; let v = e ? (e[lang] ?? e.en) : (W[lang]?.[k] ?? W.en[k] ?? k); if (vars) for (const [a, b] of Object.entries(vars)) v = v.replace('{' + a + '}', b); return v; };
   const countryName = c => { try { return new Intl.DisplayNames([lang], { type: 'region' }).of(c.toUpperCase()); } catch { return c.toUpperCase(); } };
 
-  // Language picker (same as the other site pages; the choice is shared through localStorage aaoLang).
-  const lbtn = $('.lang-current'), lmenu = $('.lang-menu');
+  // Language picker (lang.js, same as the other site pages; the choice is shared through localStorage aaoLang).
+  const showLang = window.AAO_LANG.picker($('.lang-current'), $('.lang-menu'), l => setLang(l));
   function setLang(l) {
-    lang = l === 'pl' ? 'pl' : 'en';document.documentElement.lang = lang;
+    lang = window.AAO_LANG.ok(l) ? l : 'en';
     for (const n of $$('[data-i18n]')) n.textContent = t(n.dataset.i18n);
     for (const n of $$('[data-t]')) n.textContent = t(n.dataset.t);
     for (const n of $$('[data-t-placeholder]')) { n.placeholder = t(n.dataset.tPlaceholder); n.setAttribute('aria-label', n.placeholder); }
     for (const n of $$('[data-t-aria]')) { n.setAttribute('aria-label', t(n.dataset.tAria)); if (n.hasAttribute('title')) n.title = t(n.dataset.tAria); }
-    for (const b of lmenu.querySelectorAll('[data-lang]')) b.setAttribute('aria-pressed', String(b.dataset.lang === lang));
-    lbtn.querySelector('.lang-name').textContent = lang === 'pl' ? 'Polski' : 'English';lbtn.querySelector('.lang-flag').src = `../assets/icons/flag-${lang}-small.svg`;
-    try { localStorage.setItem('aaoLang', lang); } catch {}
+    showLang(lang);
     renderServers();
   }
-  lbtn.addEventListener('click', e => { e.stopPropagation(); lmenu.hidden = !lmenu.hidden; lbtn.setAttribute('aria-expanded', String(!lmenu.hidden)); });
-  document.addEventListener('click', e => { if (!e.target.closest('.lang')) { lmenu.hidden = true; lbtn.setAttribute('aria-expanded', 'false'); } });
-  for (const b of lmenu.querySelectorAll('[data-lang]')) b.addEventListener('click', () => { setLang(b.dataset.lang); lmenu.hidden = true; });
 
   // ---- from launcher.js (server browser) ----
   const MAP_THUMBS = new Set(D.mapThumbs), MAP_ALIASES = D.mapAliases;
@@ -129,7 +132,6 @@
       servers = (d.servers || []).filter(s => !s.demo).map(s => ({ ...s, ping: s.ping ?? rtt, thumb: mapThumbKey(s.map) })); online = d.online || 0; failed = false; }
     catch { failed = true; }
     loaded = true; if (!servers.some(s => s.id === selectedServer)) selectedServer = servers[0]?.id ?? null; renderServers(); }
-  let saved = null; try { saved = localStorage.getItem('aaoLang'); } catch {}
-  setLang(saved || ((navigator.language || '').toLowerCase().startsWith('pl') ? 'pl' : 'en'));
+  setLang(window.AAO_LANG.initial());
   refreshServers(); setInterval(() => { if (!document.hidden) refreshServers(); }, 30000);
 })();

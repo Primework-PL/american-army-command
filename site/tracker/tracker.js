@@ -2,20 +2,31 @@
 // launcher uses (copied by work/input-probe/sync-site-tracker.mjs), with live data from play.aao285.gg/api/stats.
 // Addresses: /tracker/ (list), /tracker/<name> (jacket; nginx serves this page for it), /tracker/?p=<name> and the old
 // /tracker/#player/<name> work too. The jacket here is the launcher's guest view (no launcher menu, Share only).
-import {createTrackerUI} from './tracker-ui.mjs?v=202611031800';
+import {createTrackerUI} from './tracker-ui.mjs?v=202611032100';
 import {initClans} from './clans.mjs?v=202611031900';
 const PLAY='https://play.aao285.gg';
 const API=(()=>{const q=new URLSearchParams(location.search).get('api');try{if(q)sessionStorage.setItem('tkApi',q);return q||sessionStorage.getItem('tkApi')||PLAY+'/api/';}catch{return q||PLAY+'/api/';}})();   // ?api= for local tests only
-const DATA=await (await fetch('/tracker/tracker-data.json?v=202611031800')).json();
+const DATA=await (await fetch('/tracker/tracker-data.json?v=202611032100')).json();
 const $=s=>document.querySelector(s);
 
 // Website texts (top bar, footer) here; Tracker texts come from the launcher's strings (tracker-data.json).
-const PAGE={pl:{playOnline:'Graj online',home:'Strona główna',footNote:"Projekt fanowski, niekomercyjny, niezwiązany z armią USA ani przez nią wspierany. America's Army jest znakiem towarowym armii USA."}};
+const PAGE={
+ pl:{playOnline:'Graj online',home:'Strona główna',footNote:"Projekt fanowski, niekomercyjny, niezwiązany z armią USA ani przez nią wspierany. America's Army jest znakiem towarowym armii USA."},
+ /*I18N-MORE*/
+ de:{"playOnline":"Online spielen","home":"Startseite","footNote":"Fanprojekt, nichtkommerziell, nicht mit der U.S. Army verbunden oder von ihr unterstützt. America's Army ist eine Marke der U.S. Army."},
+ nl:{"playOnline":"Online spelen","home":"Home","footNote":"Fanproject, niet-commercieel, niet gelieerd aan of goedgekeurd door het U.S. Army. America's Army is een handelsmerk van het U.S. Army."},
+ cs:{"playOnline":"Hrát online","home":"Domů","footNote":"Fanouškovský projekt, nekomerční, bez vazby na U.S. Army a bez její podpory. America's Army je ochranná známka U.S. Army."},
+ hr:{"playOnline":"Igraj online","home":"Početna","footNote":"Projekt obožavatelja, nekomercijalan, nije povezan s U.S. Army niti ga ona podržava. America's Army zaštitni je znak U.S. Army."},
+ es:{"playOnline":"Jugar online","home":"Inicio","footNote":"Proyecto de fans sin ánimo de lucro, no afiliado ni respaldado por el U.S. Army. America's Army es una marca registrada del U.S. Army."},
+ fr:{"playOnline":"Jouer en ligne","home":"Accueil","footNote":"Projet de fans, non commercial, ni affilié à l'U.S. Army ni approuvé par elle. America's Army est une marque de l'U.S. Army."},
+ /*I18N-END*/
+};
 const pageNodes=[...document.querySelectorAll('header [data-i18n],footer [data-i18n]')];const PAGE_EN=Object.fromEntries(pageNodes.map(n=>[n.dataset.i18n,n.textContent]));
 let lang='en';
 const t=(k,vars)=>{const e=DATA.strings[k];let v=e?(e[lang]??e.en):k;if(vars)for(const [a,b] of Object.entries(vars))v=v.replace('{'+a+'}',b);return v;};
 const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;};
-const nf=(v,d=0)=>new Intl.NumberFormat(lang==='pl'?'pl-PL':'en-US',{minimumFractionDigits:d,maximumFractionDigits:d}).format(v);
+const L=window.AAO_LANG,loc=()=>L.locale(lang);
+const nf=(v,d=0)=>new Intl.NumberFormat(loc(),{minimumFractionDigits:d,maximumFractionDigits:d}).format(v);
 async function api(path){const r=await fetch(API+path,{credentials:'omit'});const data=await r.json().catch(()=>({error:'HTTP '+r.status}));
  if(!r.ok)throw Object.assign(new Error(data.error||'HTTP '+r.status),{status:r.status});return data;}
 const countryName=c=>{try{return new Intl.DisplayNames([lang],{type:'region'}).of(c.toUpperCase());}catch{return c.toUpperCase();}};
@@ -41,7 +52,7 @@ const ui=createTrackerUI({t,el,nf,api,lang:()=>lang,asset:p=>'/assets/'+p,flagIm
 const cel=(tag,cls,key)=>{const e=el(tag,cls,t(key));e.dataset.i18n=key;return e;};
 const kdTier=v=>v==null?'kd-none':v<1?'kd-low':v<1.7?'kd-mid':v<2?'kd-good':'kd-top';
 const fmtKD=v=>v==null?'-':nf(v,2);
-const dfmt=(ts,o)=>ts?new Date(ts*1000).toLocaleString(lang==='pl'?'pl-PL':'en-US',o):'-';
+const dfmt=(ts,o)=>ts?new Date(ts*1000).toLocaleString(loc(),o):'-';
 const clans=initClans({readOnly:true,box:()=>$('#tkClan'),showPage:()=>{},el,i18nEl:cel,t,api,flagImg,countryName,nf,kdTier,fmtKD,mapThumbEl,
  insignia:(r,size=24)=>{const i=el('img','insignia');i.src='/assets/ranks/'+r.icon+'.svg';i.alt=r.name;i.title=r.name;i.width=i.height=size;return i;},
  playerLink:name=>{const a=el('a','plink',name);a.href=playerHref(name);return a;},
@@ -65,16 +76,10 @@ document.addEventListener('click',e=>{const a=e.target.closest('a[href^="/tracke
  e.preventDefault();history.pushState(null,'',a.getAttribute('href'));scrollTo(0,0);route();});
 addEventListener('popstate',route);
 
-// Language picker (same as the rest of the website)
-const lbtn=$('.lang-current'),lmenu=$('.lang-menu');
-function setLang(l){lang=l==='pl'?'pl':'en';document.documentElement.lang=lang;
- for(const n of pageNodes)n.textContent=(lang==='pl'&&PAGE.pl[n.dataset.i18n])||PAGE_EN[n.dataset.i18n];
- for(const b of lmenu.querySelectorAll('[data-lang]'))b.setAttribute('aria-pressed',String(b.dataset.lang===lang));
- lbtn.querySelector('.lang-name').textContent=lang==='pl'?'Polski':'English';lbtn.querySelector('.lang-flag').src=`/assets/icons/flag-${lang}-small.svg`;
- try{localStorage.setItem('aaoLang',lang);}catch{}
+// Language picker (lang.js, same as the rest of the website)
+const showLang=L.picker($('.lang-current'),$('.lang-menu'),l=>setLang(l));
+function setLang(l){lang=L.ok(l)?l:'en';
+ for(const n of pageNodes)n.textContent=PAGE[lang]?.[n.dataset.i18n]||PAGE_EN[n.dataset.i18n];
+ showLang(lang);
  const list=$('#tkList');list.replaceChildren();delete list.dataset.built;route();}
-lbtn.onclick=e=>{e.stopPropagation();lmenu.hidden=!lmenu.hidden;};
-document.addEventListener('click',e=>{if(!e.target.closest('.lang'))lmenu.hidden=true;});
-for(const b of lmenu.querySelectorAll('[data-lang]'))b.onclick=()=>{setLang(b.dataset.lang);lmenu.hidden=true;};
-let saved=null;try{saved=localStorage.getItem('aaoLang');}catch{}
-setLang(saved||((navigator.language||'').toLowerCase().startsWith('pl')?'pl':'en'));
+setLang(L.initial());

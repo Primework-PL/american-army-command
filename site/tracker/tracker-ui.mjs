@@ -50,7 +50,7 @@ export function createTrackerUI(ctx){
  const kdTier=v=>v==null?'kd-none':v<1?'kd-low':v<1.7?'kd-mid':v<2?'kd-good':'kd-top';
  const kdEl=(v,extra='')=>el('span','kd-chip '+kdTier(v)+(extra?' '+extra:''),fmtKD(v));
  const hm=(sec,sep='h ')=>{const m=Math.round((sec||0)/60);return Math.floor(m/60)+sep+String(m%60).padStart(2,'0')+'m';};
- const loc=()=>lang()==='pl'?'pl-PL':'en-US';
+ const loc=()=>lang()==='en'?'en-US':lang();
  const dateStr=ts=>ts?new Date(ts*1000).toLocaleDateString(loc(),{day:'numeric',month:'short',year:'numeric'}):'-';
  const dateTime=ts=>ts?new Date(ts*1000).toLocaleString(loc(),{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}):'-';
  const playerLink=(name,cls='plink')=>{const a=el('a',cls,name);a.href=ctx.hrefPlayer(name);return a;};
