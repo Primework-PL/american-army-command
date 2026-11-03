@@ -1033,3 +1033,26 @@ body.no-donate .hub-item.hub-donate+.hub-discord{margin-top:8px}
 @keyframes kb1{from{transform:scale(1.12) translate(1.4%,.6%)}to{transform:scale(1.04) translate(-.4%,0)}}
 @keyframes kb2{from{transform:scale(1.05) translate(-1%,1%)}to{transform:scale(1.14) translate(1.2%,-.8%)}}
 @media (prefers-reduced-motion:reduce){#bg img.slide.on{animation:none;transform:none}}
+/* Account chip: rank insignia plate and rank name next to the player name (gold accent, dark glass) */
+.account-btn{gap:10px;padding-right:6px}
+.account-btn .sub{display:flex;align-items:center;gap:5px;white-space:nowrap}
+.account-btn .sub .rk{color:var(--aac-gold-text);font-weight:600}.account-btn .sub .dot{opacity:.6}
+.acct-rank{display:flex;align-items:center;gap:6px;height:32px;padding:0 9px 0 6px;margin-left:2px;border-radius:var(--aac-radius-control);
+ background:linear-gradient(180deg,rgba(217,164,65,.20),rgba(217,164,65,.07));box-shadow:inset 0 0 0 1px rgba(217,164,65,.42)}
+.acct-rank img{display:block;width:24px;height:24px;object-fit:contain;filter:drop-shadow(0 1px 2px rgba(0,0,0,.6))}
+.acct-rank .abbr{font-family:var(--aac-font-display);font-weight:700;font-size:15px;letter-spacing:.08em;color:var(--aac-gold-text);line-height:1}
+.account-btn:hover .acct-rank{box-shadow:inset 0 0 0 1px rgba(232,182,90,.7)}
+@media (max-width:720px){.account-btn .sub .rk,.account-btn .sub .dot{display:none}.acct-rank .abbr{display:none}.acct-rank{padding:0 4px}}
+/* Profile settings: country picker with flags (server browser drop-down style) and the name-change wait note */
+.cpick{flex:1;min-width:0}.cpick .pick-btn{width:100%;min-width:0}
+.pick-pop.cpick-pop{width:100%;min-width:280px;padding:8px;gap:6px;background:#121418}.pick-pop.cpick-pop.up{top:auto;bottom:calc(100% + 6px)}
+.pick-pop.cpick-pop .cpick-q{width:100%;height:40px;flex:none}
+.cpick-list{display:flex;flex-direction:column;gap:2px;max-height:280px;overflow:auto;overscroll-behavior:contain}
+.cpick-list .pk-opt{flex:none}.cpick-list .pk-opt.act{background:rgba(255,255,255,.10);border-color:rgba(255,255,255,.16)}
+.cpick-list .pk-opt.on.act{border-color:var(--aac-gold)}
+.cpick-none{padding:10px;color:var(--aac-muted);font-size:13px}
+.rename-wait{display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:8px;background:rgba(217,164,65,.10);box-shadow:inset 0 0 0 1px rgba(217,164,65,.35);color:var(--aac-gold-text);font-size:13px;font-weight:600}
+.rename-wait.hidden{display:none}
+.rename-wait::before{content:'';width:14px;height:14px;flex:none;border-radius:50%;border:2px solid currentColor;
+ background:linear-gradient(currentColor,currentColor) 50% 30%/2px 5px no-repeat,linear-gradient(currentColor,currentColor) 65% 50%/4px 2px no-repeat}
+#psName:disabled{opacity:.6;cursor:not-allowed}

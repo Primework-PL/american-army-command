@@ -11,6 +11,8 @@ USERNAME=re.compile(r'^[A-Za-z0-9_.\-=\[\]{}()|^~!*+]{%d,%d}$'%(NAME_MIN,NAME_MA
 NAME_RULE='Nazwa gracza: %d-%d znaków, litery, cyfry i znaki klanowe _ . - = [ ] { } ( ) | ^ ~ ! * +, bez spacji'%(NAME_MIN,NAME_MAX)
 COUNTRY=re.compile(r'^[a-z]{2}$')
 PENDING_SECONDS=1800
+# A player may change his name once per 24 hours (owner's rule); the admin console renames without this limit.
+RENAME_COOLDOWN=86400
 SESSION_DAYS=30
 PRESENCE_SECONDS=60
 MAX_INI=256*1024
@@ -23,7 +25,7 @@ SETTING_CHOICES={'language':{'pl','en'},'displayMode':{'window','fullscreen'},'f
 SETTING_RANGES={'brightness':(0.5,1.5),'contrast':(0.5,1.5),'gamma':(0.5,2.5),'masterVolume':(0,2),'effectsVolume':(0,1),'musicVolume':(0,1),'mouseSensitivity':(0.5,10)}
 SETTING_FLAGS={'muteInBackground','invertMouse','rawMouse','lockKeys','fpsBar','fpsOverlay'}
 class AccountError(Exception):
- def __init__(self,status,message):super().__init__(message);self.status=status
+ def __init__(self,status,message,extra=None):super().__init__(message);self.status=status;self.extra=extra or {}
 class Accounts:
  def __init__(self,path):
   self.path=Path(path);self.lock=threading.Lock();self.presence={}
@@ -55,18 +57,28 @@ class Accounts:
   if user.get('hash') and not hmac.compare_digest(user['hash'],self._hash(str(current or ''),user['salt'])):raise AccountError(401,'Obecne hasło jest nieprawidłowe')
   salt=secrets.token_hex(16)
   with self.lock:user['salt']=salt;user['hash']=self._hash(new,salt);self._save()
+ def next_rename_at(self,user,now=None):
+  """When the player may pick a new name again (unix time), or None when he may do it now."""
+  last=user.get('renamedAt')
+  if not last:return None
+  at=int(last)+RENAME_COOLDOWN;return at if at>(now or time.time()) else None
  def rename(self,token,new_name):
   """Change the player name; the old one goes to nameHistory with its dates. Stats stay on the account id."""
-  return self._rename(self.user(token),new_name)
- def _rename(self,user,new_name):
+  return self._rename(self.user(token),new_name,limit=True)
+ def _rename(self,user,new_name,limit=False):
   old=user['username']
   if new_name==old:return user
   if not isinstance(new_name,str) or not USERNAME.match(new_name):raise AccountError(400,NAME_RULE)
   if self._key(new_name)!=self._key(old) and self._key(new_name) in self.data['users']:raise AccountError(409,'Ta nazwa gracza jest już zajęta')
+  if limit and (at:=self.next_rename_at(user)):
+   left=at-int(time.time());h,m=left//3600,(left%3600+59)//60
+   if m==60:h,m=h+1,0
+   raise AccountError(429,f'Nazwę gracza można zmienić raz na 24 godziny. Spróbuj ponownie za {h} h {m} min',{'code':'rename_cooldown','nextRenameAt':at,'retryAfter':left})
   now=int(time.time())
   with self.lock:
    user['nameHistory'].append({'name':old,'from':user.get('nameSince') or user['created'],'to':now})
    user['username']=new_name;user['nameSince']=now
+   if limit:user['renamedAt']=now
    self.data['users'].pop(self._key(old));self.data['users'][self._key(new_name)]=user
    for s in self.data['sessions'].values():
     if s['user']==self._key(old):s['user']=self._key(new_name)

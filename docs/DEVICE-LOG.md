@@ -21,6 +21,22 @@ Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or
   `honor: H_19043 15 -> 10` (real profile); both clients show _iTrust 37 and 10 for the right names, stable 40 s.
 - Open: honor updates within 60 s of a profile change (cache); renamed accounts are looked up by in-game PlayerName.
 
+## 2026-11-03 [MAC] Name change once per 24 h, country picker with flags, rank in the account chip, aao285.gg/servers
+
+- Asked (owner): nickname change max once per 24 h; Country in Edit profile as a nice searchable drop-down with
+  flags; rank visible in the top-right account chip; "Open server browser" on aao285.gg opens a server list on the
+  site that is 1:1 play's.
+- Built: accounts.py RENAME_COOLDOWN (renamedAt stored on player renames; old accounts have none, so they may rename
+  at once; admin console rename is not limited); refused rename = 429 {code:'rename_cooldown', nextRenameAt,
+  retryAfter}; /api/me has nextRenameAt; profile settings disable the field and say "You can change your name again
+  in Xh Ym". Country picker (countryPicker() in launcher.js, server-browser .pick style; type to filter, arrows,
+  Enter, Esc); flags for all 250 countries added (flag-icons, MIT) to launcher/assets/flags and site/assets/flags.
+  Account chip: rank name + insignia plate with abbreviation (from /api/stats/player). Play deep link
+  `?server=<address|name>` selects the server and opens the browser. site/servers/: same markup and launcher render
+  code; play-browser.css + play-data.js are generated from the launcher by `python3 site/servers/sync-play.py`
+  (npm test runs it with --check: rerun the script after changing the server browser in the launcher).
+- Open: home page rows (site.js) still link to play without a server preselected.
+
 ## 2026-11-03 [MAC] Game files kept in the browser (OPFS) + parallel map download
 
 - Asked (owner): every map start downloaded everything again; joining must be as fast as possible; downloads slower

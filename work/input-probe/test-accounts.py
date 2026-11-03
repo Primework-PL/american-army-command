@@ -1,4 +1,4 @@
-import sys,tempfile,os;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+import sys,tempfile,os,time;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from accounts import Accounts,AccountError
 d=tempfile.mkdtemp();a=Accounts(os.path.join(d,'a.json'))
 t=a.register('Sgt_Test','haslo1234');u=a.user(t);assert u['username']=='Sgt_Test' and 'haslo' not in str(u)
@@ -65,4 +65,11 @@ og=b.oauth_login('google','1234567890')[1];b.change_password(og,None,'googlehasl
 assert b.profile('NowyGracz')['vip'] is False
 u1=b.set_vip('NowyGracz',30);assert b.profile('NowyGracz')['vip'] and b.profile('NowyGracz')['vipUntil']==u1
 assert b.set_vip('nowygracz',1)-u1==86400 and b.set_vip('NowyGracz',0) is None and not b.profile('NowyGracz')['vip']
+# Name change: once per 24 hours (429 with the time left), history kept; the admin console is not limited
+rt=b.login('Kowal','haslo1234');assert b.next_rename_at(b.user(rt)) is None
+b.rename(rt,'Kowal2');ra=b.next_rename_at(b.user(rt));assert ra and ra-time.time()>86000
+try:b.rename(rt,'Kowal3');raise SystemExit('second rename within 24 h accepted')
+except AccountError as e:assert e.status==429 and e.extra['code']=='rename_cooldown' and e.extra['nextRenameAt']==ra and 0<e.extra['retryAfter']<=86400
+b.admin_rename('Kowal2','Kowal4');assert b.user(rt)['username']=='Kowal4' and [h['name'] for h in b.name_history(b.user(rt))]==['Kowal4','Kowal2','Kowal']
+b.user(rt)['renamedAt']-=86401;assert b.next_rename_at(b.user(rt)) is None;b.rename(rt,'Kowal5');assert b.user(rt)['username']=='Kowal5'
 print('PASS accounts: names 4-19 with clan tags, country, Google/Discord first sign-in -> profile setup -> session; registration, duplicate names, password check, sessions, settings/ini validation, friends, presence count, one-use game tickets, persistence, last seen, settings tabs, VIP status')

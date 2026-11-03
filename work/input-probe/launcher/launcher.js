@@ -171,19 +171,24 @@ function applyLanguage(){document.documentElement.lang=lang;$$('#language [data-
  $$('[data-i18n-placeholder]').forEach(el=>{el.placeholder=t(el.dataset.i18nPlaceholder);el.setAttribute('aria-label',el.placeholder);});$$('[data-i18n-aria]').forEach(el=>{el.setAttribute('aria-label',t(el.dataset.i18nAria));if(el.hasAttribute('title'))el.title=t(el.dataset.i18nAria);});setAuthMode(authMode);renderMe();renderServers();if(!$('#pageView').classList.contains('hidden'))renderRoute();}
 
 async function api(path,body){const r=await fetch('/api/'+path,body===undefined?{credentials:'same-origin'}:{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
- const data=await r.json().catch(()=>({error:'HTTP '+r.status}));if(!r.ok)throw Object.assign(new Error(data.error||'HTTP '+r.status),{status:r.status});return data;}
+ const data=await r.json().catch(()=>({error:'HTTP '+r.status}));if(!r.ok)throw Object.assign(new Error(data.error||'HTTP '+r.status),{status:r.status,data});return data;}
 // Avatar: the uploaded picture, otherwise the first letter on olive (design).
 function paintAvatar(el,user){el.textContent='';if(user?.avatar){const i=document.createElement('img');i.alt='';i.src=user.avatar;el.appendChild(i);}else el.textContent=(user?.username||'?').slice(0,1).toUpperCase();}
 // Polish needs the genitive month ("od listopada 2026"): format with a day, then drop it.
 const monthYear=ts=>lang==='pl'?new Date(ts*1000).toLocaleDateString('pl-PL',{day:'numeric',month:'long',year:'numeric'}).replace(/^\d+\s+/,''):new Date(ts*1000).toLocaleDateString('en-US',{month:'long',year:'numeric'});
 
 async function refreshMe(){try{me=await api('me');}catch{me=null;}
- if(me)try{const p=await api('stats/player/'+encodeURIComponent(me.username));me.stats={...me.stats,honor:p.stats.honor.level};}catch{}
+ if(me)try{const p=await api('stats/player/'+encodeURIComponent(me.username));me.stats={...me.stats,honor:p.stats.honor.level};me.rank=p.stats.rank;}catch{}
  if(me?.settings?.language&&me.settings.language!==lang){lang=me.settings.language;localStorage.setItem('aaLang',lang);applyLanguage();}else renderMe();}
 function renderMe(){document.body.classList.toggle('signed-in',!!me);$('#guest').classList.toggle('hidden',!!me);$('#account').classList.toggle('hidden',!me);if(!me)return $('#userMenu').classList.add('hidden');
  for(const el of [$('#userAvatar'),$('#menuAvatar')])paintAvatar(el,me);
  $('#userName').textContent=me.username;$('#menuName').textContent=me.username;$('#userHonor').textContent=t('honorN',{n:me.stats?.honor??10});
- $('#menuSince').textContent=t('memberSince',{d:monthYear(me.created)});}
+ $('#menuSince').textContent=t('memberSince',{d:monthYear(me.created)});renderChipRank();psCountryPick?.refresh();}
+// Account chip: rank insignia and name next to the player name (honor decides the rank; Recruit until stats exist).
+function renderChipRank(){const r=me?.rank||{name:'Recruit',abbr:'RCT',icon:'recruit'},ic=$('#userRankIcon');if(!ic)return;
+ ic.src='launcher/assets/ranks/'+r.icon+'.svg';$('#userRankAbbr').textContent=r.abbr;$('#userRankName').textContent=r.name;$('#userRank').title=r.name;
+ $('#userButton').setAttribute('aria-label',me.username+', '+r.name+', '+t('honorN',{n:me.stats?.honor??10}));}
+let psCountryPick=null;// profile settings country picker (made with the profile settings window below)
 // Server browser (design 05). Real servers come from /api/servers; the design's example servers follow, tagged Demo.
 // Map pictures: the original 2.8.5 level shots (T_AA2_Maps.LevelShots, read through the engine's own package loader).
 const MAP_THUMBS=new Set(["border", "bridge", "bridge-crossing", "bridge-se", "collapsed-tunnel", "dusk", "es2-border", "es2-bridge", "esl-dusk", "fls", "fls-assault", "headquarters-raid", "hq-raid", "insurgent-camp", "interdiction", "jrtc-farm", "jrtc-farm-raid", "mountain-ambush", "mountain-pass", "mountain-pass-se", "mout-mckenna", "pipeline", "pipeline-sf", "radio-tower", "river-basin", "river-village", "rummage", "sf-arctic", "sf-blizzard", "sf-courtyard", "sf-csar", "sf-dockside", "sf-extraction", "sf-floodgate", "sf-hospital", "sf-hospital-se", "sf-oasis", "sf-old-town", "sf-pcr", "sf-pipeline", "sf-recon", "sf-refinery", "sf-sandstorm", "sf-snake-plain", "sf-taiga", "sf-village", "sf-water-treatment", "smu-gh-rivervillage", "smu-gh-sffloodgate", "smu-gh-sfoldtown", "smu-gh-sfrefinery", "steamroller", "swamp-raid", "tunnel", "urban-assault", "weapons-cache", "weapons-cache-se", "woodland-outpost"]);
@@ -296,9 +301,12 @@ $('#serverList').addEventListener('keydown',e=>{if(!['ArrowDown','ArrowUp'].incl
 // Countries for the profile: ISO codes with names in the current language; the default guess comes from the browser.
 const NAME_RE=/^[A-Za-z0-9_.\-=\[\]{}()|^~!*+]{4,19}$/;
 const NOT_COUNTRIES=new Set(['EU','EZ','UN','QO','XA','XB','ZZ','AC','CP','DG','EA','IC','TA','CQ']);
-function fillCountries(sel,value,required){let names;try{names=new Intl.DisplayNames([lang],{type:'region',fallback:'none'});}catch{return;}
- const list=[];for(let a=65;a<91;a++)for(let b=65;b<91;b++){const c=String.fromCharCode(a,b);if(NOT_COUNTRIES.has(c))continue;const n=names.of(c);if(n&&n!==c)list.push([c.toLowerCase(),n]);}
- list.sort((x,y)=>x[1].localeCompare(y[1],lang));const cur=value??sel.value;sel.innerHTML='';
+// Countries offered: the ones with a flag in launcher/assets/flags (current ISO 3166 codes, plus Kosovo).
+const COUNTRY_CODES='ad ae af ag ai al am ao aq ar as at au aw ax az ba bb bd be bf bg bh bi bj bl bm bn bo bq br bs bt bv bw by bz ca cc cd cf cg ch ci ck cl cm cn co cr cu cv cw cx cy cz de dj dk dm do dz ec ee eg eh er es et fi fj fk fm fo fr ga gb gd ge gf gg gh gi gl gm gn gp gq gr gs gt gu gw gy hk hm hn hr ht hu id ie il im in io iq ir is it je jm jo jp ke kg kh ki km kn kp kr kw ky kz la lb lc li lk lr ls lt lu lv ly ma mc md me mf mg mh mk ml mm mn mo mp mq mr ms mt mu mv mw mx my mz na nc ne nf ng ni nl no np nr nu nz om pa pe pf pg ph pk pl pm pn pr ps pt pw py qa re ro rs ru rw sa sb sc sd se sg sh si sj sk sl sm sn so sr ss st sv sx sy sz tc td tf tg th tj tk tl tm tn to tr tt tv tw tz ua ug um us uy uz va vc ve vg vi vn vu wf ws xk ye yt za zm zw'.split(' ');
+function countryList(){let names;try{names=new Intl.DisplayNames([lang],{type:'region',fallback:'none'});}catch{return [];}
+ const list=[];for(const c of COUNTRY_CODES){if(NOT_COUNTRIES.has(c.toUpperCase()))continue;let n;try{n=names.of(c.toUpperCase());}catch{}list.push([c,n&&n!==c.toUpperCase()?n:c.toUpperCase()]);}
+ return list.sort((x,y)=>x[1].localeCompare(y[1],lang));}
+function fillCountries(sel,value,required){const list=countryList();if(!list.length)return;const cur=value??sel.value;sel.innerHTML='';
  sel.appendChild(Object.assign(document.createElement('option'),{value:'',textContent:t('chooseCountry'),disabled:!!required}));
  for(const [c,n] of list)sel.appendChild(Object.assign(document.createElement('option'),{value:c,textContent:n}));sel.value=cur||'';}
 const browserCountry=()=>(navigator.languages||[navigator.language]).map(l=>/-([A-Za-z]{2})$/.exec(l||'')?.[1]?.toLowerCase()).find(Boolean)||'';
@@ -822,14 +830,54 @@ document.addEventListener('visibilitychange',()=>{if(!menuMusic||!menuMusic.mute
 // Profile settings (account menu): picture, player name, country, password; game settings live in the menu on the left.
 function psMessage(ok,text){$('#psOk').classList.toggle('hidden',!ok);$('#psAlert').classList.toggle('hidden',ok);if(ok)$('#psOkText').textContent=text;else $('#psError').textContent=text;}
 function loadProfileSettings(){if(!me)return;$('#psOk').classList.add('hidden');$('#psAlert').classList.add('hidden');paintAvatar($('#psAvatar'),me);$('#psName').value=me.username;
- fillCountries($('#psCountry'),me.country||'',false);$('#psCurrent').value='';$('#psNew').value='';$('#psCurrent').classList.toggle('hidden',!me.hasPassword);
+ psCountryPick.value=me.country||'';paintRenameLimit();$('#psCurrent').value='';$('#psNew').value='';$('#psCurrent').classList.toggle('hidden',!me.hasPassword);
  $('#psPasswordLabel').textContent=t(me.hasPassword?'changePassword':'setPassword');const names=(me.linked||[]).map(p=>p==='google'?'Google':p==='discord'?'Discord':p);
  $('#psLinked').textContent=me.hasPassword?t('linkedWith',{p:names.length?' + '+names.join(', '):''}):t('linkedOnly',{p:names.join(', ')||'-'});$('#psAvatarRemove').disabled=!me.avatar;}
 $('#psAvatarPick').onclick=()=>$('#avatarFile').click();
 $('#psAvatarRemove').onclick=async()=>{try{await api('avatar',{avatar:null});await refreshMe();loadProfileSettings();psMessage(true,t('saved'));}catch(err){psMessage(false,err.message);}};
+// Name change: once per 24 hours (the server enforces it; /api/me and a refused rename say when it is possible again).
+const fmtLeft=ms=>{const mins=Math.max(1,Math.ceil(ms/60000)),h=Math.floor(mins/60),m=mins%60;return h?t('durHM',{h,m}):t('durM',{m});};
+function paintRenameLimit(){if(!me)return;const left=(me.nextRenameAt||0)*1000-Date.now(),wait=left>0;
+ $('#psName').disabled=wait;$('#psNameSave').disabled=wait;const w=$('#psNameWait');w.classList.toggle('hidden',!wait);if(wait)w.textContent=t('renameWait',{t:fmtLeft(left)});}
+setInterval(()=>{if(!$('#profileSettingsOverlay').classList.contains('hidden'))paintRenameLimit();},20000);
 $('#psNameForm').onsubmit=async e=>{e.preventDefault();const name=$('#psName').value.trim();if(name===me.username)return;if(!NAME_RE.test(name))return psMessage(false,t('nameRule'));
- try{await api('rename',{username:name});await refreshMe();loadProfileSettings();psMessage(true,t('saved'));}catch(err){psMessage(false,nameError(err));}};
-$('#psCountryForm').onsubmit=async e=>{e.preventDefault();const c=$('#psCountry').value;if(!c)return psMessage(false,t('countryRequired'));
+ try{await api('rename',{username:name});await refreshMe();loadProfileSettings();psMessage(true,t('saved'));}
+ catch(err){if(err.status===429&&err.data?.nextRenameAt){me.nextRenameAt=err.data.nextRenameAt;$('#psName').value=me.username;paintRenameLimit();return psMessage(false,t('renameWait',{t:fmtLeft(me.nextRenameAt*1000-Date.now())}));}psMessage(false,nameError(err));}};
+// Country picker with flags (the server browser's drop-down style), searchable and keyboard driven:
+// Enter/Space/arrows open it, typing filters, arrows move, Enter picks, Esc closes.
+function countryPicker(root,labelId){root.classList.add('pick','cpick');
+ const btn=el('button','input pick-btn');btn.type='button';btn.id=root.id+'Btn';btn.setAttribute('aria-haspopup','listbox');btn.setAttribute('aria-expanded','false');if(labelId)btn.setAttribute('aria-labelledby',labelId+' '+btn.id);
+ const pop=el('div','pick-pop countries cpick-pop hidden'),q=el('input','input cpick-q'),list=el('div','cpick-list');list.id=root.id+'List';list.setAttribute('role','listbox');
+ q.type='search';q.autocomplete='off';q.spellcheck=false;q.setAttribute('role','combobox');q.setAttribute('aria-controls',list.id);q.setAttribute('aria-expanded','true');q.setAttribute('aria-autocomplete','list');
+ pop.append(q,list);root.replaceChildren(btn,pop);let value='',items=[],active=-1;
+ const fold=x=>x.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+ const paint=()=>{btn.replaceChildren();if(value)btn.append(flagImg(value,''),el('span','pk-t',countryName(value)));else btn.append(el('span','pk-t',t('chooseCountry')));btn.append(el('i','pk-caret'));};
+ const setActive=i=>{active=Math.min(items.length-1,Math.max(0,i));[...list.children].forEach((o,k)=>o.classList.toggle('act',k===active));const o=items.length?list.children[active]:null;
+  if(o){q.setAttribute('aria-activedescendant',o.id);o.scrollIntoView({block:'nearest'});}else q.removeAttribute('aria-activedescendant');};
+ const build=()=>{const s=fold(q.value.trim());let en=null;try{en=lang!=='en'&&new Intl.DisplayNames(['en'],{type:'region'});}catch{}// English names match too
+  // Best matches first: the name starts with the text, then a word in it does, then it is anywhere (also the English name or the code).
+  const score=([c,n])=>{if(!s)return 0;const f=fold(n),e=en?fold(en.of(c.toUpperCase())||''):'';if(c===s||f.startsWith(s)||e.startsWith(s))return 1;
+   if((' '+f).includes(' '+s)||(' '+e).includes(' '+s))return 2;return f.includes(s)||e.includes(s)?3:0;};
+  items=countryList().map(x=>[x,score(x)]).filter(([,k])=>!s||k).sort((a,b)=>a[1]-b[1]).map(([x])=>x);list.replaceChildren();
+  for(const [c,n] of items){const o=el('div','pk-opt'+(c===value?' on':''));o.id=list.id+'-'+c;o.setAttribute('role','option');o.setAttribute('aria-selected',String(c===value));
+   const f=flagImg(c,'');f.loading='lazy';o.append(f,el('span','pk-name',n));o.onmousedown=e=>e.preventDefault();o.onclick=()=>choose(c);list.appendChild(o);}
+  if(!items.length)list.appendChild(el('div','cpick-none',t('noCountryMatch')));setActive(s?0:Math.max(0,items.findIndex(([c])=>c===value)));};
+ const place=()=>{// open downwards, or upwards when the window (it scrolls and clips) has more room above
+  const r=btn.getBoundingClientRect(),c=root.closest('.window')?.getBoundingClientRect()||{top:0,bottom:innerHeight};
+  const below=Math.min(c.bottom,innerHeight)-r.bottom-14,above=r.top-Math.max(c.top,0)-14,up=below<300&&above>below;
+  pop.classList.toggle('up',up);list.style.maxHeight=Math.max(140,Math.min(280,(up?above:below)-70))+'px';};
+ const openP=()=>{q.placeholder=t('searchCountry');q.setAttribute('aria-label',t('searchCountry'));place();pop.classList.remove('hidden');btn.setAttribute('aria-expanded','true');q.value='';build();q.focus();};
+ const closeP=focus=>{if(pop.classList.contains('hidden'))return;pop.classList.add('hidden');btn.setAttribute('aria-expanded','false');if(focus)btn.focus();};
+ const choose=c=>{value=c;paint();closeP(true);root.dispatchEvent(new Event('change'));};
+ btn.onclick=e=>{e.stopPropagation();pop.classList.contains('hidden')?openP():closeP();};
+ btn.onkeydown=e=>{if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();openP();}else if(e.key.length===1&&/\S/.test(e.key)&&!e.ctrlKey&&!e.metaKey&&!e.altKey){e.preventDefault();openP();q.value=e.key;build();}};
+ q.oninput=build;
+ q.onkeydown=e=>{const k=e.key;if(k==='ArrowDown'||k==='ArrowUp'){e.preventDefault();setActive(active+(k==='ArrowDown'?1:-1));}else if(k==='PageDown'||k==='PageUp'){e.preventDefault();setActive(active+(k==='PageDown'?8:-8));}
+  else if(k==='Enter'){e.preventDefault();if(items[active])choose(items[active][0]);}else if(k==='Escape'){e.preventDefault();e.stopPropagation();closeP(true);}else if(k==='Tab')closeP();};
+ document.addEventListener('click',e=>{if(!root.contains(e.target))closeP();});paint();
+ return {get value(){return value;},set value(c){value=c||'';paint();},refresh:paint};}
+psCountryPick=countryPicker($('#psCountryPick'),'psCountryLabel');
+$('#psCountryForm').onsubmit=async e=>{e.preventDefault();const c=psCountryPick.value;if(!c)return psMessage(false,t('countryRequired'));
  try{await api('country',{country:c});await refreshMe();psMessage(true,t('saved'));}catch(err){psMessage(false,err.message);}};
 $('#psPasswordForm').onsubmit=async e=>{e.preventDefault();const n=$('#psNew').value;if(n.length<8)return psMessage(false,t('at_least_8_characters'));
  try{await api('password',{current:$('#psCurrent').value,password:n});await refreshMe();loadProfileSettings();psMessage(true,t('passwordChanged'));}catch(err){psMessage(false,err.status===401?t('wrong_player_name_or_password_check_your_details'):err.message);}};
@@ -1443,4 +1491,9 @@ async function renderClan(tag){const req=++clanReq;showPage('clan');const box=$(
 let where='launcher';function presence(w){if(w)where=w;if(me)api('presence',{where}).then(d=>{$('#onlineCount').textContent=d.online;$('#hubOnline').textContent=d.online;online=d.online;renderHeader();}).catch(()=>{});}
 setInterval(()=>presence(),30000);
 
-buildSettings();applyLanguage();await refreshMe();applyLiveSettings();route();await refreshServers();presence();checkOAuthReturn();
+buildSettings();applyLanguage();await refreshMe();applyLiveSettings();route();await refreshServers();presence();checkOAuthReturn();openLinkedServer();
+// aao285.gg/servers links its Join buttons here as ?server=<address> (or the server name): select it and open the server browser.
+function openLinkedServer(){const q=new URLSearchParams(location.search),want=q.get('server');if(!want)return;q.delete('server');
+ history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash);
+ const s=servers.find(x=>x.address===want||x.id===want||x.id==='srv:'+want)||servers.find(x=>x.name.toLowerCase()===want.toLowerCase());if(s){selectedServer=s.id;renderServers();}
+ if(!me){afterAuth='play';return open('auth');}open('play');}

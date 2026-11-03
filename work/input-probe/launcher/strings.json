@@ -2802,5 +2802,29 @@
  "sMute": {
   "en": "Mute",
   "pl": "Wyciszenie"
+ },
+ "nameChangeHint24": {
+  "en": "4 to 19 characters, one change every 24 hours. Your previous names stay in your name history.",
+  "pl": "Od 4 do 19 znaków, jedna zmiana na 24 godziny. Poprzednie nazwy zostają w historii nazw."
+ },
+ "renameWait": {
+  "en": "You can change your name again in {t}.",
+  "pl": "Nazwę możesz zmienić ponownie za {t}."
+ },
+ "durHM": {
+  "en": "{h}h {m}m",
+  "pl": "{h} godz. {m} min"
+ },
+ "durM": {
+  "en": "{m}m",
+  "pl": "{m} min"
+ },
+ "searchCountry": {
+  "en": "Search country",
+  "pl": "Szukaj kraju"
+ },
+ "noCountryMatch": {
+  "en": "No country matches.",
+  "pl": "Żaden kraj nie pasuje."
  }
 }

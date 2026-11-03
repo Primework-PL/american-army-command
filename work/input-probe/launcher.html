@@ -44,7 +44,8 @@
     <span id="account" class="hidden">
       <button id="userButton" type="button" class="btn account-btn" aria-haspopup="menu" aria-expanded="false">
         <span class="avatar s32" id="userAvatar"></span>
-        <span class="who"><span class="name" id="userName"></span><span class="sub" id="userHonor"></span></span>
+        <span class="who"><span class="name" id="userName"></span><span class="sub"><span class="rk" id="userRankName"></span><span class="dot" aria-hidden="true">·</span><span id="userHonor"></span></span></span>
+        <span class="acct-rank" id="userRank" aria-hidden="true"><img id="userRankIcon" alt="" width="24" height="24"><span class="abbr" id="userRankAbbr"></span></span>
       </button>
     </span>
   </nav>
@@ -381,10 +382,11 @@
     <div class="ps-col"><span class="label" data-i18n="profilePicture">Profile picture</span>
       <div class="actions"><button type="button" class="btn btn-outline" id="psAvatarPick" data-i18n="change_profile_picture">Change profile picture</button><button type="button" class="btn btn-outline" id="psAvatarRemove" data-i18n="removePicture">Remove</button></div></div></div>
   <form id="psNameForm" class="field ps-inline" novalidate><label class="label" for="psName" data-i18n="player_name">Player name</label>
-    <div class="actions"><input class="input" id="psName" name="username" maxlength="19" spellcheck="false" autocomplete="nickname"><button type="submit" class="btn btn-outline" data-i18n="save">Save</button></div>
-    <span class="hint" data-i18n="nameChangeHint">Your previous names stay in your name history.</span></form>
-  <form id="psCountryForm" class="field ps-inline" novalidate><label class="label" for="psCountry" data-i18n="country">Country</label>
-    <div class="actions"><select class="input" id="psCountry" name="country"></select><button type="submit" class="btn btn-outline" data-i18n="save">Save</button></div></form>
+    <div class="actions"><input class="input" id="psName" name="username" maxlength="19" spellcheck="false" autocomplete="nickname" aria-describedby="psNameWait"><button type="submit" class="btn btn-outline" id="psNameSave" data-i18n="save">Save</button></div>
+    <span class="rename-wait hidden" id="psNameWait" role="status"></span>
+    <span class="hint" data-i18n="nameChangeHint24">4 to 19 characters, one change every 24 hours. Your previous names stay in your name history.</span></form>
+  <form id="psCountryForm" class="field ps-inline" novalidate><span class="label" id="psCountryLabel" data-i18n="country">Country</span>
+    <div class="actions"><div id="psCountryPick"></div><button type="submit" class="btn btn-outline" data-i18n="save">Save</button></div></form>
   <form id="psPasswordForm" class="field" novalidate><span class="label" id="psPasswordLabel" data-i18n="changePassword">Change password</span>
     <input class="input" id="psCurrent" name="current" type="password" autocomplete="current-password" data-i18n-placeholder="currentPassword">
     <div class="actions"><input class="input" id="psNew" name="password" type="password" minlength="8" autocomplete="new-password" data-i18n-placeholder="newPassword"><button type="submit" class="btn btn-outline" data-i18n="save">Save</button></div></form>

@@ -173,7 +173,8 @@ class Handler(SimpleHTTPRequestHandler):
     u=ACCOUNTS.user(t);m=ACCOUNTS.active_mute(u)
     if OWNER and u['username'].lower()==OWNER.lower() and not (u.get('dev') and ACCOUNTS.role(u)=='owner'):apply_owner()  # owner registered after start
     return self._json(200,{**ACCOUNTS.public(u),'email':u['email'],'hasPassword':bool(u.get('hash')),'linked':sorted(u.get('identities',{})),'settings':u['settings'],
-     'staff':STAFF.info(u),'mute':{'until':m.get('until'),'reason':m.get('reason')} if m else None,'blocked':ACCOUNTS.blocked_names(u),'gif':GIFS.info()})
+     'staff':STAFF.info(u),'mute':{'until':m.get('until'),'reason':m.get('reason')} if m else None,'blocked':ACCOUNTS.blocked_names(u),'gif':GIFS.info(),
+     'nextRenameAt':ACCOUNTS.next_rename_at(u)})
    if method=='GET' and path=='/api/servers':
     # Every dedicated server currently published on the relay (browser and native players share them).
     live=[{'id':'srv:'+x['address'],'name':x['name'] or 'AAC Server','map':map_title(x['map']),'mapPackage':x['map'],'gameClass':x['game'],'address':x['address'],
@@ -201,7 +202,7 @@ class Handler(SimpleHTTPRequestHandler):
    if path=='/api/game-ticket':return self._json(200,{'ticket':ACCOUNTS.game_ticket(t)})
    if path=='/api/logout':ACCOUNTS.logout(t);return self._json(200,{'ok':True},cookie='')
    if path=='/api/settings':return self._json(200,{'settings':ACCOUNTS.update_settings(t,b)})
-   if path=='/api/rename':ACCOUNTS.rename(t,b.get('username'));return self._json(200,{'ok':True})
+   if path=='/api/rename':u=ACCOUNTS.rename(t,b.get('username'));return self._json(200,{'ok':True,'nextRenameAt':ACCOUNTS.next_rename_at(u)})
    if path in ('/api/chat','/api/chat/react','/api/dm/send'):
     u=ACCOUNTS.user(t)
     try:
@@ -255,7 +256,7 @@ class Handler(SimpleHTTPRequestHandler):
    if path=='/api/friends/remove':ACCOUNTS.remove_friend(t,b.get('username'));return self._json(200,{'ok':True})
    if path=='/api/presence':ACCOUNTS.heartbeat(t,b.get('where'));return self._json(200,{'online':ACCOUNTS.online()})
    raise AccountError(404,'Nieznany adres API')
-  except AccountError as e:return self._json(e.status,{'error':str(e)})
+  except AccountError as e:return self._json(e.status,{'error':str(e),**e.extra})
   except (ValueError,TypeError) as e:return self._json(400,{'error':'Nieprawidłowe dane: '+str(e)})
  # Clans: GET /api/clans (tracker), /api/clans/me (own clan, invites, requests), /api/clans/<tag> (profile + the
  # viewer's relation); POST /api/clans/<action> with the session cookie. POSTs must come from this origin (Origin header
@@ -306,6 +307,8 @@ class Handler(SimpleHTTPRequestHandler):
   if self.path.split('?')[0]=='/net':self.close_connection=True;return RELAY.serve(self)
   if self.path=='/api/net/status':return self._json(200,RELAY.status())
   if self.path.startswith('/api/'):return self._api('GET')
+  # Shared Tracker links (/tracker, /tracker/<name>) open the launcher (nginx does the same on the VDS).
+  if re.fullmatch(r'/tracker(/[^?]*)?',self.path.split('?')[0]):self.path='/launcher.html'
   # Account data never leaves through the static file handler.
   if 'aa-accounts' in self.path or 'oauth.json' in self.path:return self.send_error(404)
   super().do_GET()
