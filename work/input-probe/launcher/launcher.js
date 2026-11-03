@@ -22,11 +22,11 @@ const STRINGS=await (await fetch(new URL('strings.json',import.meta.url))).json(
 // UI languages for the picker: [native name, locale]. EN and PL texts are in strings.json / EXTRA; every other language is
 // launcher/i18n/<code>.json ({key: text} for strings.json and EXTRA keys). A missing text falls back to English, so adding
 // a language is one file plus one entry here (and a flag button in launcher.html).
-const LANGS={en:['English','en-US'],pl:['Polski','pl-PL'],de:['Deutsch','de-DE'],nl:['Nederlands','nl-NL'],cs:['Čeština','cs-CZ'],hr:['Hrvatski','hr-HR'],es:['Español','es-ES'],fr:['Français','fr-FR']};
+const LANGS={en:['English (US)','en-US'],'en-GB':['English (UK)','en-GB'],pl:['Polski','pl-PL'],de:['Deutsch','de-DE'],nl:['Nederlands','nl-NL'],cs:['Čeština','cs-CZ'],hr:['Hrvatski','hr-HR'],es:['Español','es-ES'],fr:['Français','fr-FR']};
 const PACKS={};
-async function loadPack(l){if(l==='en'||l==='pl'||PACKS[l])return;try{PACKS[l]=await (await fetch(new URL('i18n/'+l+'.json',import.meta.url))).json();}catch{PACKS[l]={};}}
+async function loadPack(l){if(l==='en'||l==='en-GB'||l==='pl'||PACKS[l])return;try{PACKS[l]=await (await fetch(new URL('i18n/'+l+'.json',import.meta.url))).json();}catch{PACKS[l]={};}}
 // First visit: the first browser language we have (navigator.languages), else English; the picker's choice is kept in aaLang.
-const browserLang=()=>{for(const l of navigator.languages||[navigator.language]){const c=String(l||'').toLowerCase().split('-')[0];if(LANGS[c])return c;}return 'en';};
+const browserLang=()=>{for(const l of navigator.languages||[navigator.language]){const s=String(l||'').toLowerCase();if(s==='en-gb'||s==='en-ie')return 'en-GB';const c=s.split('-')[0];if(LANGS[c])return c;}return 'en';};
 // Texts the launcher needs that are not on the design screens (messages and states).
 const EXTRA={
  courseN:{en:'Course {n}',pl:'Kurs {n}'},missionN:{en:'Mission {n}',pl:'Misja {n}'},
@@ -180,7 +180,7 @@ let lang=LANGS[localStorage.getItem('aaLang')]?localStorage.getItem('aaLang'):br
 const SAMPLES=await (await fetch(new URL('design-samples.json',import.meta.url))).json().catch(()=>({servers:[]}));
 await loadPack(lang);
 const loc=()=>LANGS[lang]?.[1]||lang;// locale for dates and numbers
-const t=(k,vars)=>{const e=EXTRA[k]||STRINGS[k];let v=PACKS[lang]?.[k]??(e?(e[lang]??e.en):k);if(vars)for(const [a,b] of Object.entries(vars))v=v.replace('{'+a+'}',b);return v;};
+const t=(k,vars)=>{const e=EXTRA[k]||STRINGS[k];let v=PACKS[lang]?.[k]??(e?(e[lang]??e.en):k);// en-GB uses the English textsif(vars)for(const [a,b] of Object.entries(vars))v=v.replace('{'+a+'}',b);return v;};
 function applyLanguage(){document.documentElement.lang=lang;$$('#language [data-lang]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lang===lang)));{const cur=$(`#language [data-lang="${lang}"]`),box=$('#langCurrent');if(cur&&box){box.querySelector('.lang-flag').innerHTML=cur.querySelector('svg,img').outerHTML;box.querySelector('.lang-name').textContent=LANGS[lang]?.[0]||lang;}}
  $$('[data-i18n]').forEach(el=>el.textContent=t(el.dataset.i18n));$$('[data-i18n-html]').forEach(el=>el.innerHTML=t(el.dataset.i18nHtml));
  $$('[data-i18n-placeholder]').forEach(el=>{el.placeholder=t(el.dataset.i18nPlaceholder);el.setAttribute('aria-label',el.placeholder);});$$('[data-i18n-aria]').forEach(el=>{el.setAttribute('aria-label',t(el.dataset.i18nAria));if(el.hasAttribute('title'))el.title=t(el.dataset.i18nAria);});setAuthMode(authMode);renderMe();renderServers();if(!$('#pageView').classList.contains('hidden'))renderRoute();}

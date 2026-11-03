@@ -11,8 +11,9 @@ const IDS=new Set(['players','all','30d','7d']);for(const k of used)assert(TRACK
 const {strings,missing}=trackerTexts();assert.deepEqual(missing,[],'missing texts');
 // UI languages: the launcher's LANGS; EN/PL live in strings.json / EXTRA, the others in launcher/i18n/<code>.json.
 const js=fs.readFileSync(path.join(here,'launcher','launcher.js'),'utf8');const LANGS=Object.keys(Function('return '+/const LANGS=(\{.*?\});/.exec(js)[1])());
-assert(LANGS.length>=8&&LANGS[0]==='en'&&LANGS[1]==='pl','LANGS in launcher.js: '+LANGS);
-for(const [k,v] of Object.entries(strings)){for(const l of LANGS)assert(v[l],l.toUpperCase()+' text for '+k);assert(!/ranking/i.test(Object.values(v).join(' ')),'"ranking" in '+k);}
+assert(LANGS.length>=8&&LANGS[0]==='en','LANGS in launcher.js: '+LANGS);
+const TEXT_LANGS=LANGS.filter(l=>l!=='en-GB');// English (UK) shows the English texts
+for(const [k,v] of Object.entries(strings)){for(const l of TEXT_LANGS)assert(v[l],l.toUpperCase()+' text for '+k);assert(!/ranking/i.test(Object.values(v).join(' ')),'"ranking" in '+k);}
 const S=JSON.parse(fs.readFileSync(path.join(here,'launcher','strings.json'),'utf8'));
 for(const [k,v] of Object.entries(S))assert(!/ranking|rankingow/i.test((v.en||'')+' '+(v.pl||'')),'"ranking" in strings.json '+k);
 // The website copies (tracker-ui.mjs/.css, texts, base styles, assets) match the launcher: run() writes nothing.
@@ -20,7 +21,7 @@ for(const [k,v] of Object.entries(S))assert(!/ranking|rankingow/i.test((v.en||''
 // "Hooah" is never translated; the language menu in launcher.html has a button per language.
 {const a=js.indexOf('const EXTRA={')+12,b=js.indexOf('\nlet lang=',a);const EXTRA=Function('return '+js.slice(a,b).trim().replace(/;$/,''))();
  const all={...S,...EXTRA},ph=x=>(x.match(/\{\{[^}]+\}\}|\{[a-z]+\}|<[^>]+>/g)||[]).sort().join(' ');const html=fs.readFileSync(path.join(here,'launcher.html'),'utf8');
- for(const l of LANGS){assert(html.includes(`data-lang="${l}"`),'launcher.html language button '+l);if(l==='en'||l==='pl')continue;
+ for(const l of LANGS){assert(html.includes(`data-lang="${l}"`),'launcher.html language button '+l);if(l==='en'||l==='en-GB'||l==='pl')continue;
   const pack=JSON.parse(fs.readFileSync(path.join(here,'launcher','i18n',l+'.json'),'utf8'));
   for(const [k,v] of Object.entries(all)){assert(typeof pack[k]==='string'&&pack[k].trim(),l+' text for '+k);assert.equal(ph(pack[k]),ph(v.en),l+' placeholders/HTML in '+k);
    if(v.en.includes('Hooah'))assert(pack[k].includes('Hooah'),l+' Hooah in '+k);}

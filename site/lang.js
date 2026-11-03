@@ -5,14 +5,14 @@
 window.AAO_LANG = (() => {
   // code: [native name, flag (under /assets/), locale, og:locale]
   const LANGS = {
-    en: ['English', 'icons/flag-en-small.svg', 'en-US'], pl: ['Polski', 'icons/flag-pl-small.svg', 'pl-PL'],
+    en: ['English (US)', 'icons/flag-en-small.svg', 'en-US'], 'en-GB': ['English (UK)', 'flags/gb.svg', 'en-GB'], pl: ['Polski', 'icons/flag-pl-small.svg', 'pl-PL'],
     de: ['Deutsch', 'flags/de.svg', 'de-DE'], nl: ['Nederlands', 'flags/nl.svg', 'nl-NL'], cs: ['Čeština', 'flags/cz.svg', 'cs-CZ'],
     hr: ['Hrvatski', 'flags/hr.svg', 'hr-HR'], es: ['Español', 'flags/es.svg', 'es-ES'], fr: ['Français', 'flags/fr.svg', 'fr-FR']
   };
   const ok = l => Object.prototype.hasOwnProperty.call(LANGS, l);
   function initial() {
     try { const s = localStorage.getItem('aaoLang'); if (ok(s)) return s; } catch {}
-    for (const l of navigator.languages || [navigator.language]) { const c = String(l || '').toLowerCase().split('-')[0]; if (ok(c)) return c; }
+    for (const l of navigator.languages || [navigator.language]) { const s = String(l || '').toLowerCase(); if (s === 'en-gb' || s === 'en-ie') return 'en-GB'; const c = s.split('-')[0]; if (ok(c)) return c; }
     return 'en';
   }
   const remember = l => { try { localStorage.setItem('aaoLang', l); } catch {} };
