@@ -31,6 +31,7 @@ window.AAO_LANG = (() => {
     return l => {
       for (const b of menu.querySelectorAll('[data-lang]')) b.setAttribute('aria-pressed', String(b.dataset.lang === l));
       btn.querySelector('.lang-name').textContent = LANGS[l][0];btn.querySelector('.lang-flag').src = flag(l);document.documentElement.lang = l;
+      document.dispatchEvent(new CustomEvent('aao:lang', { detail: l }));   // the shared footer (footer.js) follows the page language
     };
   }
   return { LANGS, codes: Object.keys(LANGS), ok, initial, remember, picker, locale: l => (LANGS[l] || LANGS.en)[2] };

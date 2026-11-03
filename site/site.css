@@ -173,12 +173,6 @@ table.rk{width:100%;border-collapse:separate;border-spacing:0 6px}
 .qa p{margin:0;padding:0 22px 22px}
 .cta{padding:clamp(34px,5vw,56px);display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap;background:linear-gradient(120deg,rgba(75,90,46,.5),rgba(18,20,23,.62) 60%)}
 .cta .h2{margin:0}
-.foot{padding-top:56px;padding-bottom:40px}
-.foot-row{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;margin-bottom:16px}
-.foot-logo{width:auto;height:38px;object-fit:contain}
-.foot-nav{display:flex;gap:22px;flex-wrap:wrap}
-.foot-nav a{font:600 15px/1 var(--aac-font-display);letter-spacing:.1em;text-transform:uppercase;text-decoration:none;color:var(--aac-text-2)}
-.foot-nav a:hover{color:var(--aac-gold-text)}
 
 .reveal{opacity:0;transform:translateY(18px);transition:opacity .6s ease,transform .6s ease}.reveal.in{opacity:1;transform:none}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.reveal{opacity:1;transform:none;transition:none}.scroll-hint span{animation:none}}
@@ -227,10 +221,72 @@ body.scrolled .pblur{opacity:var(--sc,1)}
 .pblur i:nth-child(5){-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);-webkit-mask-image:linear-gradient(to bottom,#000 0,transparent 52%);mask-image:linear-gradient(to bottom,#000 0,transparent 52%)}
 .pblur::after{content:"";position:absolute;inset:0;background:linear-gradient(to bottom,rgba(8,9,11,.62) 0%,rgba(8,9,11,.38) 45%,rgba(8,9,11,0) 100%)}
 @media (prefers-reduced-transparency:reduce){.pblur i{display:none}.pblur::after{background:linear-gradient(to bottom,rgba(8,9,11,.92),rgba(8,9,11,.6) 60%,transparent)}}
-/* Footer brand: square emblem + word mark */
-.foot-brand{display:flex;align-items:center;gap:14px;text-decoration:none}
-.foot-emblem{width:64px;height:64px;display:block;filter:drop-shadow(0 8px 20px rgba(0,0,0,.55));transition:transform .35s cubic-bezier(.2,.8,.2,1),filter .35s}
+
+/* Word mark "AAO285" in the metal of the emblem and the wide header logo: AAO brushed chrome (bright top, dark
+   horizon line, bright lower half like the logo's letters), 285 polished gold. The gradient is clipped to the letters;
+   browsers without background-clip:text keep the plain colours. A 1px dark drop shadow gives the stamped edge. */
+.wordmark{display:inline-flex;font:700 38px/1 var(--aac-font-display);letter-spacing:.06em;text-transform:uppercase;filter:drop-shadow(0 1px 0 rgba(0,0,0,.95)) drop-shadow(0 3px 8px rgba(0,0,0,.55))}
+.wm-aao{color:#d3d8de}
+.wm-285{color:var(--aac-gold)}
+@supports ((-webkit-background-clip:text) or (background-clip:text)){
+  .wm-aao,.wm-285{-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;background-size:100% 100%}
+  .wm-aao{background-image:repeating-linear-gradient(90deg,rgba(255,255,255,0) 0 2px,rgba(255,255,255,.07) 2px 3px),
+    linear-gradient(180deg,#ffffff 0%,#e6eaee 16%,#b3bac2 34%,#6d757e 47%,#363c43 51%,#7f8790 57%,#cfd4d9 72%,#f5f7f9 86%,#9aa1a9 100%)}
+  .wm-285{background-image:linear-gradient(180deg,#fff6d6 0%,#f7da8f 16%,#e0ac4c 34%,#a06c1c 47%,#5e3d0e 51%,#a87526 57%,#e7bb5e 72%,#fde6a2 86%,#b5852f 100%)}
+}
+@media (forced-colors:active){.wm-aao,.wm-285{-webkit-text-fill-color:currentColor;color:CanvasText;background:none}}
+
+/* Footer (footer.js fills #siteFoot on every page): brand column, Game / Legal link lists, contact, then a darker band
+   with the fan-project note, build and copyright. Phones: brand on top, Game and Legal side by side, contact as a tile. */
+.foot{position:relative;margin-top:clamp(40px,6vw,80px);border-top:1px solid rgba(255,255,255,.07);background:linear-gradient(180deg,rgba(11,12,14,.35),rgba(11,12,14,.78) 40%,rgba(11,12,14,.9))}
+.foot-main{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,.8fr) minmax(0,.8fr) minmax(0,1.25fr);gap:clamp(28px,4vw,64px);padding-top:clamp(44px,5vw,64px);padding-bottom:clamp(36px,4vw,52px)}
+.foot-brandcol{display:flex;flex-direction:column;align-items:flex-start;gap:18px;max-width:420px}
+.foot-brand{display:flex;align-items:center;gap:16px;text-decoration:none}
+.foot-emblem{width:72px;height:72px;flex:none;filter:drop-shadow(0 8px 20px rgba(0,0,0,.55));transition:transform .35s cubic-bezier(.2,.8,.2,1),filter .35s}
 .foot-brand:hover .foot-emblem{transform:translateY(-2px) rotate(-4deg) scale(1.04);filter:drop-shadow(0 10px 26px rgba(217,164,65,.35))}
-.foot-word{display:flex;flex-direction:column;font:700 26px/1 var(--aac-font-display);letter-spacing:.08em;color:var(--aac-text)}
-.foot-word b{color:var(--aac-gold);font-weight:700}
-.foot-word small{margin-top:6px;font:600 11px/1 var(--aac-font-display);letter-spacing:.22em;text-transform:uppercase;color:var(--aac-muted)}
+.foot-word{display:flex;flex-direction:column;gap:7px}
+.foot-word small{font:600 12px/1 var(--aac-font-display);letter-spacing:.24em;text-transform:uppercase;color:var(--aac-muted)}
+.foot-pitch{margin:0;font-size:15px;line-height:1.6;color:var(--aac-text-body)}
+.foot-tag{display:inline-flex;align-items:center;height:28px;padding:0 12px;border-radius:var(--aac-radius-tag,4px);box-shadow:inset 0 0 0 1px rgba(217,164,65,.5);color:var(--aac-gold-text);font:700 12px/1 var(--aac-font-display);letter-spacing:.18em;text-transform:uppercase}
+.foot-h{margin:6px 0 18px;font:700 13px/1 var(--aac-font-display);letter-spacing:.22em;text-transform:uppercase;color:var(--aac-gold)}
+.foot-col ul{list-style:none;margin:0;padding:0;display:grid;gap:13px}
+.foot-col ul a{font:600 15px/1.2 var(--aac-font-body);overflow-wrap:anywhere;hyphens:auto;color:var(--aac-text-2);text-decoration:none;transition:color .15s}
+.foot-col ul a:hover{color:var(--aac-gold-text)}
+.foot-col ul a[aria-current=page]{color:var(--aac-text)}
+.foot-mail{display:inline-block;font:700 clamp(24px,2.1vw,30px)/1.1 var(--aac-font-display);letter-spacing:.02em;color:var(--aac-text);text-decoration:none;word-break:break-all;transition:color .15s}
+.foot-mail:hover{color:var(--aac-gold-text)}
+.foot-small{margin:12px 0 16px;font-size:14px;line-height:1.55;color:var(--aac-muted);max-width:340px}
+.foot-discord{display:inline-flex;align-items:center;gap:8px;font:600 14px/1 var(--aac-font-display);letter-spacing:.12em;text-transform:uppercase;color:#aab3ff;text-decoration:none}
+.foot-discord svg{width:18px;height:18px}
+.foot-discord:hover{color:#c9cfff}
+.foot-bar{background:rgba(5,6,7,.72);border-top:1px solid rgba(255,255,255,.06)}
+.foot-bar-in{display:flex;align-items:center;justify-content:space-between;gap:16px 40px;padding-top:18px;padding-bottom:18px}
+.foot-note{margin:0;max-width:760px;font-size:12px;line-height:1.55;color:var(--aac-faint)}
+.foot-meta{margin:0;display:flex;gap:22px;flex:none;font:500 12px/1 var(--aac-font-data);letter-spacing:.1em;text-transform:uppercase;color:var(--aac-muted)}
+.foot-fallback{display:flex;gap:20px;flex-wrap:wrap;padding-top:32px;padding-bottom:32px}
+@media (max-width:960px){.foot-main{grid-template-columns:1fr 1fr}.foot-brandcol,.foot-contact{grid-column:1/-1}}
+@media (max-width:720px){
+  .foot-main{gap:30px 20px}
+  .foot-contact{padding:22px;border-radius:var(--aac-radius-row,10px);background:rgba(255,255,255,.045);box-shadow:inset 0 0 0 1px var(--aac-edge-glass)}
+  .foot-contact .foot-h{margin-top:0}
+  .foot-bar-in{flex-direction:column;align-items:flex-start}
+  .wordmark{font-size:30px}.foot-emblem{width:64px;height:64px}
+}
+
+/* Legal pages (/privacy/, /terms/, /rules/): one readable column on glass, the same top bar and footer as the Tracker */
+.legal{padding-top:clamp(120px,14vw,150px);padding-bottom:20px}
+.legal-doc{max-width:860px;margin:0 auto;padding:clamp(26px,4vw,52px)}
+.legal-doc .eyebrow{margin-bottom:14px}
+.legal-doc h1{margin:0 0 10px;font:700 clamp(40px,5vw,60px)/1 var(--aac-font-display);text-transform:uppercase;letter-spacing:.01em;color:var(--aac-text)}
+.legal-doc .updated{margin:0 0 28px;font:500 13px/1.4 var(--aac-font-data);letter-spacing:.06em;color:var(--aac-muted)}
+.legal-doc h2{margin:36px 0 10px;font:700 22px/1.15 var(--aac-font-display);letter-spacing:.06em;text-transform:uppercase;color:var(--aac-text)}
+.legal-doc p,.legal-doc li{font-size:16px;line-height:1.7;color:var(--aac-text-body)}
+.legal-doc p{margin:0 0 14px}
+.legal-doc ul{margin:0 0 14px;padding-left:22px}
+.legal-doc li{margin-bottom:6px}
+.legal-doc strong{color:var(--aac-text-2)}
+.legal-doc a{color:var(--aac-gold-text)}
+.legal-doc .lead-in{font-size:17px;color:var(--aac-text-2)}
+.legal-note{max-width:860px;margin:0 auto 16px;padding:12px 18px;border-radius:var(--aac-radius-row,10px);background:rgba(217,164,65,.1);box-shadow:inset 0 0 0 1px rgba(217,164,65,.35);color:var(--aac-gold-text);font-size:14px}
+.legal-note[hidden]{display:none}
+.legal-also{display:flex;gap:10px;flex-wrap:wrap;margin-top:36px;padding-top:24px;border-top:1px solid rgba(255,255,255,.08)}
