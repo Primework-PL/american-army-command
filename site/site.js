@@ -27,7 +27,7 @@
     vTitle:'Wesprzyj projekt',vText:'AAO285 jest darmowe i takie zostanie. Wpłaty od 1 do 1000 USD, każdy darczyńca dostaje podziękowanie na czacie. Pieniądze idą na:',
     u1:'Rozwój platformy',u2:'Utrzymanie serwerów',u3:'Działania marketingowe',u4:'Pule nagród w scrimach i turniejach',
     pcTitle:'Launcher na PC',pcText:'Wolisz natywnego klienta? Launcher instaluje i uruchamia oryginalną wersję 2.8.5 na Windows XP SP3 do Windows 11 i łączy z tymi samymi serwerami.',soon:'Wkrótce',
-    faqTitle:'Pytania z koszar',q1:'Czy to jest darmowe?',a1:'Tak. Gra jest darmowa. Wpłaty utrzymują serwery i finansują rozwój oraz nagrody turniejowe.',
+    faqTitle:'Pytania z koszar',q1:'Czy to jest darmowe?',a1:'Tak. Gra jest darmowa i nie ma płatnych przewag w grze.',
     q2:'Czy muszę coś instalować?',a2:'Nie. Gra działa w karcie przeglądarki. Przy pierwszym uruchomieniu pobiera pliki gry raz; kolejny start jest dużo szybszy.',
     q3:'Jakie przeglądarki i komputery są obsługiwane?',a3:'Najlepiej działają aktualne Chrome, Edge i Firefox; Safari jest obsługiwane. Komputer lub laptop z grafiką WebGL2, zalecane klawiatura i mysz. Na telefonach jest sterowanie dotykowe.',
     q4:'Czy działa moje stare konto?',a4:'Oryginalne serwery logowania już nie istnieją, więc konta są na naszych serwerach. Załóż nowe konto; możesz zachować dawną nazwę gracza, jeśli jest wolna.',

@@ -159,7 +159,7 @@ table.rk{width:100%;border-collapse:separate;border-spacing:0 6px}
 .map-tile:hover img{transform:scale(1.05)}
 .map-tile span{position:absolute;left:0;right:0;bottom:0;padding:40px 16px 14px;background:linear-gradient(0deg,rgba(11,12,14,.9),transparent);font:700 20px/1 var(--aac-font-display);letter-spacing:.05em;text-transform:uppercase;color:var(--aac-text)}
 .scroll-btns{display:flex;gap:8px}
-.community{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.community{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
 .comm{padding:28px;display:flex;flex-direction:column;gap:16px;align-items:flex-start}
 .comm p{flex:1}
 .uses{margin:0;padding:0;list-style:none;display:grid;gap:6px;width:100%}
