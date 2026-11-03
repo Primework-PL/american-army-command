@@ -170,7 +170,7 @@ const monthYear=ts=>lang==='pl'?new Date(ts*1000).toLocaleDateString('pl-PL',{da
 async function refreshMe(){try{me=await api('me');}catch{me=null;}
  if(me)try{const p=await api('stats/player/'+encodeURIComponent(me.username));me.stats={...me.stats,honor:p.stats.honor.level};}catch{}
  if(me?.settings?.language&&me.settings.language!==lang){lang=me.settings.language;localStorage.setItem('aaLang',lang);applyLanguage();}else renderMe();}
-function renderMe(){$('#guest').classList.toggle('hidden',!!me);$('#account').classList.toggle('hidden',!me);if(!me)return $('#userMenu').classList.add('hidden');
+function renderMe(){document.body.classList.toggle('signed-in',!!me);$('#guest').classList.toggle('hidden',!!me);$('#account').classList.toggle('hidden',!me);if(!me)return $('#userMenu').classList.add('hidden');
  for(const el of [$('#userAvatar'),$('#menuAvatar')])paintAvatar(el,me);
  $('#userName').textContent=me.username;$('#menuName').textContent=me.username;$('#userHonor').textContent=t('honorN',{n:me.stats?.honor??10});
  $('#menuSince').textContent=t('memberSince',{d:monthYear(me.created)});}
@@ -319,7 +319,8 @@ const HUB_SECTIONS=['profile','play','training','downloads','friends','chat','se
 function setHub(on){hubOn=on;document.body.classList.toggle('hub',on);$('#hubNav').classList.toggle('hidden',!on);if(on)document.body.classList.add('dimmed');}
 function markHub(id){if(HUB_SECTIONS.includes(id))hubSection=id;$$('#hubNav [data-hub]').forEach(b=>{if(b.dataset.hub===hubSection)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});}
 const hideOverlays=()=>overlays().forEach(m=>m.classList.add('hidden'));
-function open(id){if(me&&(HUB_SECTIONS.includes(id)||hubOn)){setHub(true);markHub(id);}
+function open(id){if(id==='supportModal'&&!me)id='auth';// Donate is for signed-in players: a guest gets the sign-in window
+ if(me&&(HUB_SECTIONS.includes(id)||hubOn)){setHub(true);markHub(id);}
  if(PAGES[id])return go(id==='profile'?'#/player/'+encodeURIComponent(me.username):'#/'+id);
  if(hubOn&&!$('#pageView').classList.contains('hidden')){$('#pageView').classList.add('hidden');document.body.classList.remove('paging');}
  hideOverlays();$('#userMenu').classList.add('hidden');const m=$('#'+id+'Overlay');if(!m)return;

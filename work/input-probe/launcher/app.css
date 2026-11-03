@@ -843,3 +843,6 @@ body.hub .pick-btn{min-width:160px}body.hub #sbSearch{width:180px}
 .btn-discord{gap:10px}.btn-discord .ico-discord{width:22px;height:22px;flex:none}
 .topbar nav .lang-current{background:var(--aac-glass-soft);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 .topbar nav .lang-current:hover{background:rgba(40,44,50,.75)}
+
+/* Donate only for signed-in players */
+body:not(.signed-in) .hub-donate,body:not(.signed-in) [data-open="supportModal"]{display:none!important}
