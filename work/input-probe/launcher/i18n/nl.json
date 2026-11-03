@@ -858,9 +858,9 @@
 "dlBrowserF3":"Start in minder dan een minuut",
 "dlBrowserGo":"Nu spelen",
 "dlDesktopTitle":"Desktoplauncher",
-"dlDesktopText":"Download onze launcher, installeer het volledige America's Army 2.8.5 op je pc en speel direct vanaf je computer: volledige native prestaties en offline LAN.",
-"dlDesktopF1":"Windows XP SP3 t/m Windows 11, 32- en 64-bit",
-"dlDesktopF2":"Ongeveer 2,5 GB schijfruimte",
+"dlDesktopText":"Download onze launcher: hij installeert alle spelbestanden van America's Army 2.8.5 op je computer en start het spel vanaf je schijf in een eigen venster. Hetzelfde account, dezelfde servers en versie als in de browser.",
+"dlDesktopF1":"Windows 10/11 (64-bit) en macOS 12 of nieuwer",
+"dlDesktopF2":"Ongeveer 4,5 GB schijfruimte",
 "dlDesktopF3":"Installeert en updatet de game voor je",
 "dlDesktopGo":"Downloaden voor Windows",
 "adminLogin":"Inloggen als admin",
@@ -1266,5 +1266,6 @@
 "tkrWin":"Winst %",
 "tkrNone":"Nog geen ranked spelers in dit seizoen en deze modus.",
 "tkrSeason":"Seizoen",
-"desktopFilesNeeded":"Installeer eerst alle spelbestanden: het venster Game Files toont de download."
+"desktopFilesNeeded":"Installeer eerst alle spelbestanden: het venster Game Files toont de download.",
+"dlDesktopGoMac":"Downloaden voor macOS"
 }

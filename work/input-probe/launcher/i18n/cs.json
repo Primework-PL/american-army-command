@@ -858,9 +858,9 @@
 "dlBrowserF3":"Spuštění za méně než minutu",
 "dlBrowserGo":"Hrát hned",
 "dlDesktopTitle":"Launcher pro počítač",
-"dlDesktopText":"Stáhni si náš launcher, nainstaluj plné America's Army 2.8.5 na PC a hraj přímo ze svého počítače: plný nativní výkon a offline LAN.",
-"dlDesktopF1":"Windows XP SP3 až Windows 11, 32 i 64bit",
-"dlDesktopF2":"Asi 2,5 GB místa na disku",
+"dlDesktopText":"Stáhni si náš launcher: nainstaluje všechny herní soubory America's Army 2.8.5 do počítače a spustí hru z disku ve vlastním okně. Stejný účet, servery i verze jako v prohlížeči.",
+"dlDesktopF1":"Windows 10/11 (64bit) a macOS 12 nebo novější",
+"dlDesktopF2":"Asi 4,5 GB místa na disku",
 "dlDesktopF3":"Nainstaluje a aktualizuje hru za tebe",
 "dlDesktopGo":"Stáhnout pro Windows",
 "adminLogin":"Přihlásit jako administrátor",
@@ -1266,5 +1266,6 @@
 "tkrWin":"Výhry %",
 "tkrNone":"V této sezóně a režimu zatím nejsou žádní ranked hráči.",
 "tkrSeason":"Sezóna",
-"desktopFilesNeeded":"Nejdřív nainstaluj všechny herní soubory: okno Game Files ukazuje stahování."
+"desktopFilesNeeded":"Nejdřív nainstaluj všechny herní soubory: okno Game Files ukazuje stahování.",
+"dlDesktopGoMac":"Stáhnout pro macOS"
 }

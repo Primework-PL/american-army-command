@@ -858,9 +858,9 @@
 "dlBrowserF3":"Pokreće se za manje od minute",
 "dlBrowserGo":"Igraj odmah",
 "dlDesktopTitle":"Desktop launcher",
-"dlDesktopText":"Preuzmi naš launcher, instaliraj puni America's Army 2.8.5 na PC i igraj izravno s računala: puna izvorna izvedba i LAN bez interneta.",
-"dlDesktopF1":"Od Windows XP SP3 do Windows 11, 32 i 64-bitni",
-"dlDesktopF2":"Oko 2,5 GB prostora na disku",
+"dlDesktopText":"Preuzmi naš launcher: instalira sve datoteke igre America's Army 2.8.5 na tvoje računalo i pokreće igru s diska u vlastitom prozoru. Isti račun, serveri i verzija kao u pregledniku.",
+"dlDesktopF1":"Windows 10/11 (64-bitni) i macOS 12 ili noviji",
+"dlDesktopF2":"Oko 4,5 GB prostora na disku",
 "dlDesktopF3":"Instalira i ažurira igru umjesto tebe",
 "dlDesktopGo":"Preuzmi za Windows",
 "adminLogin":"Prijavi se kao administrator",
@@ -1266,5 +1266,6 @@
 "tkrWin":"Pobjede %",
 "tkrNone":"Još nema ranked igrača u ovoj sezoni i načinu.",
 "tkrSeason":"Sezona",
-"desktopFilesNeeded":"Najprije instaliraj sve datoteke igre: prozor Game Files prikazuje preuzimanje."
+"desktopFilesNeeded":"Najprije instaliraj sve datoteke igre: prozor Game Files prikazuje preuzimanje.",
+"dlDesktopGoMac":"Preuzmi za macOS"
 }

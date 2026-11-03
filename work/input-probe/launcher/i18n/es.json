@@ -858,9 +858,9 @@
 "dlBrowserF3":"Arranca en menos de un minuto",
 "dlBrowserGo":"Jugar ahora",
 "dlDesktopTitle":"Launcher de escritorio",
-"dlDesktopText":"Descarga nuestro launcher, instala America's Army 2.8.5 completo en tu PC y juega directamente desde tu ordenador: rendimiento nativo completo y LAN sin conexión.",
-"dlDesktopF1":"De Windows XP SP3 a Windows 11, 32 y 64 bits",
-"dlDesktopF2":"Unos 2,5 GB de espacio en disco",
+"dlDesktopText":"Descarga nuestro launcher: instala todos los archivos de America's Army 2.8.5 en tu ordenador y ejecuta el juego desde el disco en su propia ventana. La misma cuenta, servidores y versión que en el navegador.",
+"dlDesktopF1":"Windows 10/11 (64 bits) y macOS 12 o posterior",
+"dlDesktopF2":"Unos 4,5 GB de espacio en disco",
 "dlDesktopF3":"Instala y actualiza el juego por ti",
 "dlDesktopGo":"Descargar para Windows",
 "adminLogin":"Entrar como administrador",
@@ -1266,5 +1266,6 @@
 "tkrWin":"Victorias %",
 "tkrNone":"Aún no hay jugadores ranked en esta temporada y modo.",
 "tkrSeason":"Temporada",
-"desktopFilesNeeded":"Primero instala todos los archivos del juego: la ventana Game Files muestra la descarga."
+"desktopFilesNeeded":"Primero instala todos los archivos del juego: la ventana Game Files muestra la descarga.",
+"dlDesktopGoMac":"Descargar para macOS"
 }
