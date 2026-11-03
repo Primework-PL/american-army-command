@@ -195,16 +195,35 @@ export function createWebGPUBackend(canvas,gpu,{events=cappedLog(),log=()=>{}}={
  const transformPoint=(m,v)=>[v[0]*m[0]+v[1]*m[4]+v[2]*m[8]+m[12],v[0]*m[1]+v[1]*m[5]+v[2]*m[9]+m[13],v[0]*m[2]+v[1]*m[6]+v[2]*m[10]+m[14]];
  const transformDirection=(m,v)=>[v[0]*m[0]+v[1]*m[4]+v[2]*m[8],v[0]*m[1]+v[1]*m[5]+v[2]*m[9],v[0]*m[2]+v[1]*m[6]+v[2]*m[10]];
 
+
+ // Vertex layouts and texture-stage descriptions change rarely: cached by declaration / stage-state object identity.
+ const fvfLayouts=new Map(),declLayouts=new WeakMap(),stageInfos=new WeakMap();
+ function layoutFor(payload,streams){
+  let sk='';for(const st of streams)sk+=(st&&st.buffer?st.stride:'-')+',';
+  let m;if(payload.elements&&typeof payload.elements==='object'){m=declLayouts.get(payload.elements);if(!m){m=new Map();declLayouts.set(payload.elements,m);}}else{sk=payload.fvf+'|'+payload.stride+'|'+sk;m=fvfLayouts;}
+  let l=m.get(sk);if(l)return l;
+  l=vertexLayout({fvf:payload.fvf,elements:payload.elements,stride:payload.stride,strides:streams.map(st=>st&&st.buffer?st.stride:undefined)});
+  l.positionT=l.attributes.some(a=>a.name==='positionT');l.key=JSON.stringify([l.attributes.map(a=>[a.name,a.type,a.size,!!a.normalized,!!a.bgra]),l.positionT]);
+  m.set(sk,l);return l;
+ }
+ function stagesFor(payload){
+  let mask=0;for(let s=0;s<4;s++)if(payload.textures[s])mask|=1<<s;
+  const obj=payload.stages;let m=obj&&typeof obj==='object'?stageInfos.get(obj):null;if(m&&m[mask])return m[mask];
+  const stages=[];for(let s=0;s<4;s++){const st=obj[s]||{};const bound=!!(mask&(1<<s));stages.push({colorOp:st[1]??(s===0?4:1),colorArg1:st[2]??2,colorArg2:st[3]??1,colorArg0:st[26]??1,alphaOp:st[4]??(s===0?2:1),alphaArg1:st[5]??2,alphaArg2:st[6]??1,alphaArg0:st[27]??1,coordIndex:st[11]??s,transform:(st[24]??0)!==0,bound});}
+  const info={stages,key:JSON.stringify(stages.map(s=>[s.colorOp,s.colorArg0,s.colorArg1,s.colorArg2,s.alphaOp,s.alphaArg0,s.alphaArg1,s.alphaArg2,s.coordIndex,s.transform,s.bound]))};
+  if(obj&&typeof obj==='object'){if(!m){m=[];stageInfos.set(obj,m);}m[mask]=info;}
+  return info;
+ }
  function draw(payload){
   const problems=[];const record={type:payload.type,primitives:payload.primitives,problems,backend:'webgpu'};
   if(payload.shaders&&(payload.shaders.vertex||payload.shaders.pixel))problems.push('programmable shaders bound');
   const streams=payload.streams||[{buffer:payload.vertexBuffer,offset:payload.vertexOffset||0,stride:payload.stride}];
-  const layout=vertexLayout({fvf:payload.fvf,elements:payload.elements,stride:payload.stride,strides:streams.map(st=>st&&st.buffer?st.stride:undefined)});problems.push(...layout.problems);
-  const positionT=layout.attributes.some(a=>a.name==='positionT');
-  const stages=[];for(let s=0;s<4;s++){const st=payload.stages[s]||{};const bound=!!payload.textures[s];stages.push({colorOp:st[1]??(s===0?4:1),colorArg1:st[2]??2,colorArg2:st[3]??1,colorArg0:st[26]??1,alphaOp:st[4]??(s===0?2:1),alphaArg1:st[5]??2,alphaArg2:st[6]??1,alphaArg0:st[27]??1,coordIndex:st[11]??s,transform:(st[24]??0)!==0,bound});}
+  const layout=layoutFor(payload,streams);problems.push(...layout.problems);
+  const positionT=layout.positionT;
+  const {stages,key:stageKey}=stagesFor(payload);
   const prim=PRIMITIVES[payload.type];if(!prim)problems.push('primitive type '+payload.type);
   const rs=payload.renderStates;const alphaFunc=rs[15]?(rs[25]??8):8;
-  const key=JSON.stringify([layout.attributes.map(a=>[a.name,a.type,a.size,!!a.normalized,!!a.bgra]),stages.map(s=>[s.colorOp,s.colorArg0,s.colorArg1,s.colorArg2,s.alphaOp,s.alphaArg0,s.alphaArg1,s.alphaArg2,s.coordIndex,s.transform,s.bound]),positionT]);
+  const key=layout.key+'#'+stageKey;
   let gen=sources.get(key);if(!gen){const pr=[];gen={src:shaderSource(layout.attributes,stages,positionT,pr),problems:pr};sources.set(key,gen);}
   const src=gen.src;problems.push(...gen.problems);
   // Vertex buffers: one WebGPU buffer slot per D3D stream used.
