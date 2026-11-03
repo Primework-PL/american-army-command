@@ -79,6 +79,25 @@ def dm_summary(me):
   out.append({'name':u['username'],'country':u.get('country'),'online':ACCOUNTS.is_online(u['username']),'badge':ACCOUNTS.badge(u),'blocked':ACCOUNTS.is_blocked(me,u),
               'last':x['last'],'unread':0 if ACCOUNTS.is_blocked(me,u) else x['unread']})
  return out
+# Security (docs/SECURITY.md): sign-in / sign-up brute-force limits, one cross-site check for every state-changing API
+# call, Secure cookies behind HTTPS, a bounded number of browser test reports.
+from ratelimit import AuthLimiter,Limited
+LIMITER=AuthLimiter()
+# POSTs that are not made by the launcher page itself: the game servers' tracker feed (server key) and the admin console
+# (own X-AAC-Admin header check in _admin).
+CSRF_EXEMPT=('/api/tracker','/api/admin/')
+def cross_site(headers):
+ """True when a POST did not come from our own page: an Origin of another host, a browser that says cross-site, or a
+ body that is not JSON (HTML forms can only send form encodings and text/plain, never application/json)."""
+ try:host=(urllib.parse.urlsplit('//'+(headers.get('Host') or '')).hostname or '').lower()
+ except ValueError:return True
+ origin=headers.get('Origin')
+ try:
+  if origin and (urllib.parse.urlsplit(origin).hostname or '').lower()!=host:return True
+ except ValueError:return True
+ if (headers.get('Sec-Fetch-Site') or '').lower()=='cross-site':return True
+ return 'application/json' not in (headers.get('Content-Type') or '').lower()
+TEST_RESULTS_KEEP=300  # browser-init-*.json reports kept in outputs/ (oldest removed first)
 # Cookies: the session stays SameSite=Strict; the OAuth state and the pending sign-up must survive the redirect back
 # from Google/Discord (a cross-site top-level GET), so they are SameSite=Lax, HttpOnly and short-lived.
 def cookie_header(name,value,max_age,same_site='Strict',path='/'):
@@ -96,13 +115,13 @@ class Handler(SimpleHTTPRequestHandler):
   c=SimpleCookie(self.headers.get('Cookie',''));return c[COOKIE].value if COOKIE in c else None
  def _json(self,status,body,cookie=None):
   data=json.dumps(body).encode();self.send_response(status);self.send_header('Content-Type','application/json; charset=utf-8');self.send_header('Content-Length',str(len(data)))
-  if cookie is not None:self.send_header('Set-Cookie',f'{COOKIE}={cookie}; Path=/; HttpOnly; SameSite=Strict; Max-Age={30*86400 if cookie else 0}')
+  if cookie is not None:self.send_header('Set-Cookie',f'{COOKIE}={cookie}; Path=/; HttpOnly; SameSite=Strict; Max-Age={30*86400 if cookie else 0}'+self._secure())
   self.end_headers();self.wfile.write(data)
  def _cookie(self,name):
   c=SimpleCookie(self.headers.get('Cookie',''));return c[name].value if name in c else None
  def _send(self,status,body,ctype,cookies=(),headers=()):
   data=body.encode() if isinstance(body,str) else body;self.send_response(status);self.send_header('Content-Type',ctype);self.send_header('Content-Length',str(len(data)))
-  for c in cookies:self.send_header('Set-Cookie',c)
+  for c in cookies:self.send_header('Set-Cookie',c+self._secure())
   for k,v in headers:self.send_header(k,v)
   self.end_headers();self.wfile.write(data)
  def _back_to_launcher(self,cookies=(),error=None):
@@ -125,6 +144,7 @@ class Handler(SimpleHTTPRequestHandler):
    return self._back_to_launcher([clear,cookie_header('aa_pending',token,1800,'Lax')])
   self.send_error(404)
  def _body(self):
+  if getattr(self,'_peeked',None) is not None:return self._peeked  # already read by do_POST (sign-in limits)
   length=int(self.headers.get('Content-Length','0'))
   if not 0<=length<=1048576:raise AccountError(413,'Za duże żądanie')
   return json.loads(self.rfile.read(length) or b'{}')
@@ -312,8 +332,38 @@ class Handler(SimpleHTTPRequestHandler):
   # Account data never leaves through the static file handler.
   if 'aa-accounts' in self.path or 'oauth.json' in self.path:return self.send_error(404)
   super().do_GET()
+ def _secure(self):
+  # Behind nginx with HTTPS the cookies are Secure (never sent over plain http); local http:// development keeps working.
+  return '; Secure' if (self.headers.get('X-Forwarded-Proto') or '').lower()=='https' else ''
+ def _ip(self):return self.headers.get('X-Real-IP') or self.client_address[0]
+ def send_response(self,code,message=None):
+  self._status=code;super().send_response(code,message)
+ def _limited_auth(self,path):
+  """Sign-in and sign-up with brute-force limits (ratelimit.py): the body is read here once, then _api handles it."""
+  try:self._peeked=self._body()
+  except AccountError as e:return self._json(e.status,{'error':str(e)})
+  except ValueError:return self._json(400,{'error':'Bad request'})
+  if not isinstance(self._peeked,dict):return self._json(400,{'error':'Bad request'})
+  ip=self._ip();name=str(self._peeked.get('username') or '')[:64]
+  try:
+   if path=='/api/login':LIMITER.check(ip,name)
+   else:LIMITER.register_check(ip)
+  except Limited as e:return self._send(429,json.dumps({'error':str(e),'retryAfter':e.retry_after}),'application/json; charset=utf-8',headers=[('Retry-After',str(e.retry_after))])
+  self._status=None;self._api('POST')
+  if path=='/api/login':
+   if self._status==200:LIMITER.succeeded(ip,name)
+   elif self._status==401:LIMITER.failed(ip,name)
+  elif self._status==200:LIMITER.registered(ip)
  def do_POST(self):
-  if self.path.startswith('/api/'):return self._api('POST')
+  self._peeked=None
+  try:
+   if self.path.startswith('/api/'):
+    path=self.path.split('?')[0]
+    if not path.startswith(CSRF_EXEMPT) and cross_site(self.headers):return self._json(403,{'error':'Cross-site request refused'})
+    # Limits apply to everything that comes through nginx (X-Real-IP); direct local calls (tests, tools) are not limited.
+    if path in ('/api/login','/api/register') and self.headers.get('X-Real-IP'):return self._limited_auth(path)
+    return self._api('POST')
+  finally:self._peeked=None
   if self.path!='/__test-result':self.send_error(404);return
   try:
    length=int(self.headers.get('Content-Length','0'))
@@ -324,6 +374,11 @@ class Handler(SimpleHTTPRequestHandler):
    if result.get('status') not in ['RUNNING','PARTIAL','FAIL','PASS']:raise ValueError('Invalid status')
    destination=ROOT.parents[1]/'outputs'/('browser-init-'+run_id+'.json')
    destination.write_text(json.dumps(result,indent=2)+'\n')
+   # Anyone who loads the game can post these: keep only the newest TEST_RESULTS_KEEP so the disk cannot be filled.
+   try:
+    old=sorted(destination.parent.glob('browser-init-*.json'),key=lambda p:p.stat().st_mtime)
+    for p in old[:max(0,len(old)-TEST_RESULTS_KEEP)]:p.unlink(missing_ok=True)
+   except OSError:pass
   except (ValueError,TypeError,AttributeError) as error:self.send_error(400,str(error));return
   self.send_response(204);self.end_headers()
  def end_headers(self):

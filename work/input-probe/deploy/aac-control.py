@@ -21,7 +21,12 @@ for req in sorted(CONTROL.glob('*.json')):
             mp,name=str(r.get('map','')),str(r.get('name',''))
             if not MAP.match(mp) or not name.strip() or any(c in BAD for c in name) or len(name)>60:raise ValueError('bad map or name')
             if env.exists():raise ValueError('server id already used')
-            env.write_text(f'AAC_MAP={mp}\nAAC_NAME={name}\n');shutil.chown(env,'aac','aac')
+            # /opt/aac/servers belongs to aac: never follow a link planted there (O_NOFOLLOW, O_EXCL), so this root
+            # helper cannot be made to write or chown a file elsewhere.
+            if env.is_symlink():raise ValueError('server id already used')
+            fd=os.open(env,os.O_WRONLY|os.O_CREAT|os.O_EXCL|os.O_NOFOLLOW,0o644)
+            with os.fdopen(fd,'w') as f:f.write(f'AAC_MAP={mp}\nAAC_NAME={name}\n')
+            import pwd,grp;os.chown(env,pwd.getpwnam('aac').pw_uid,grp.getgrnam('aac').gr_gid,follow_symlinks=False)
             p=run('enable','--now',unit);result.update(ok=p.returncode==0,out=p.stderr[-300:])
         elif act=='remove':
             if not env.exists():raise ValueError('no such server')

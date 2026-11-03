@@ -3,6 +3,19 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-03 [MAC] Security review and hardening (docs/SECURITY.md)
+
+- Asked (owner): "something strange happened (thrown to the menu)" - that was a deploy restart - add protections and
+  research how such a platform should be secured.
+- Fixed and deployed: relay publish limited to the game ports, no takeover of another server's port, 3 servers per
+  address; relay datagram/broadcast buckets, 32 sockets per address, Origin check; native UDP peer caps; sign-in
+  backoff per address (softer per account, max 60 s) and sign-up allowance (ratelimit.py); one cross-site check for all
+  API POSTs; Secure cookies over HTTPS; /__test-result capped at 300 files; nginx security headers on play (COOP/COEP
+  kept) and a full CSP on aao285.gg; nginx limit_req/limit_conn; fail2ban nginx-limit-req jail (sign-in zone only);
+  data files 600 + UMask; aac-control symlink fix; daily local backup /var/backups/aac; /api/net/status localhost only.
+- Owner decisions open: admin 2FA back on, admin IP allowlist, off-site backups, kernel reboot pending, full CSP on
+  play, per-server keys, provider DDoS filtering. See docs/SECURITY.md.
+
 ## 2026-11-03 [MAC] Six more UI languages: Deutsch, Nederlands, Čeština, Hrvatski, Español, Français
 
 - Asked (owner): more languages everywhere on play and aao285.gg (he also listed Belgian and Swiss: covered by

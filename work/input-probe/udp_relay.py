@@ -9,12 +9,23 @@ Cross-play with the native PC client: a dedicated server publishes itself with a
 and the relay opens the same ports as real UDP sockets (plus an optional offset per server). A native client that
 sends to <host>:1716 gets its own virtual address 10.88.200-254.x; its datagrams go to the server like a browser
 player's, and the server's replies to that address leave through the real socket to the client (a small NAT)."""
-import base64,hashlib,json,socket,struct,threading,time
+import base64,hashlib,json,socket,struct,threading,time,urllib.parse
 GUID='258EAFA5-E914-47DA-95CA-C5AB0DC85B11'
 MAX_FRAME=65536+8
+# Abuse limits (docs/SECURITY.md). Connections from this machine without X-Real-IP (our own game servers) are trusted and
+# not limited; everything that comes in through nginx is. Datagrams over a limit are dropped, the socket stays open.
+MAX_CONN_PER_IP=32          # open /net sockets per address (a LAN party behind one router still fits)
+MAX_SERVERS_PER_IP=3        # published dedicated servers per address
+FRAME_RATE,FRAME_BURST=3000,6000      # datagrams per second per player socket (the game sends well under 200)
+SERVER_RATE,SERVER_BURST=20000,40000  # per published server (it answers every player)
+BCAST_RATE,BCAST_BURST=20,60          # broadcasts per second per socket: each one is copied to every other player
+NATIVE_RATE,NATIVE_BURST=300,600      # per native PC client (UDP source addresses can be forged: keep floods/reflection small)
+NATIVE_PEERS_PER_GATEWAY,NATIVE_PEERS_PER_IP=512,8   # native PC clients per public port, and per source address
+# Ports a published server may open (the firewall opens only these; the offset is added on top).
+ALLOWED_PORTS=set(range(1716,1731))|set(range(8777,8791))
 class Relay:
  def __init__(self,prefix=(10,88)):
-  self.prefix=prefix;self.clients={};self.lock=threading.Lock();self.next=1;self.stats={'frames':0,'bytes':0,'broadcasts':0,'dropped':0,'native':0};self.pairs={}
+  self.prefix=prefix;self.clients={};self.lock=threading.Lock();self.next=1;self.stats={'frames':0,'bytes':0,'broadcasts':0,'dropped':0,'native':0};self.pairs={};self._tl=threading.local();self.conns={};self.buckets={};self.pub_ip={}
   self.servers={};self.gateways={};self.public_host='0.0.0.0';self.port_offset=0;self.native_next=200*256+1
  def _assign(self):
   with self.lock:
@@ -23,6 +34,43 @@ class Relay:
     if a[3] not in (0,255) and a not in self.clients:return a
   raise RuntimeError('relay full')
  def serve(self,handler):
+  """Admission (same-site Origin, sockets per address), then one WebSocket client until it closes (_serve)."""
+  peer=handler.client_address[0];real=handler.headers.get('X-Real-IP')
+  trusted=peer in ('127.0.0.1','::1') and not real;ip=real or peer
+  origin=handler.headers.get('Origin')
+  if origin and not trusted:
+   try:same=(urllib.parse.urlsplit(origin).hostname or '').lower()==(urllib.parse.urlsplit('//'+(handler.headers.get('Host') or '')).hostname or '').lower()
+   except ValueError:same=False
+   if not same:handler.send_error(403);return
+  with self.lock:
+   n=self.conns.get(ip,0)
+   if not trusted and n>=MAX_CONN_PER_IP:refused=True
+   else:refused=False;self.conns[ip]=n+1
+  if refused:handler.send_error(429);return
+  self._tl.ip=ip;self._tl.trusted=trusted
+  try:return self._serve(handler)
+  finally:
+   self._tl.ip=None;self._tl.trusted=False
+   with self.lock:
+    if self.conns.get(ip,0)<=1:self.conns.pop(ip,None)
+    else:self.conns[ip]-=1
+    for a in [a for a in self.buckets if a not in self.clients]:self.buckets.pop(a,None)
+    for a in [a for a in self.pub_ip if a not in self.servers]:self.pub_ip.pop(a,None)
+ def _admit(self,src,dst):
+  """Token buckets per source address: False drops the datagram (too many, or too many broadcasts)."""
+  if getattr(self._tl,'trusted',False):return True
+  now=time.monotonic();b=self.buckets.get(src)
+  server=src in self.servers;rate,burst=(SERVER_RATE,SERVER_BURST) if server else (NATIVE_RATE,NATIVE_BURST) if src[2]>=200 else (FRAME_RATE,FRAME_BURST)
+  if b is None:
+   if len(self.buckets)>100000:self.buckets.clear()
+   b=self.buckets[src]=[burst,BCAST_BURST,now]
+  el=now-b[2];b[2]=now;b[0]=min(burst,b[0]+el*rate);b[1]=min(BCAST_BURST,b[1]+el*BCAST_RATE)
+  bcast=dst==(255,255,255,255) or dst[3]==255
+  if b[0]<1 or (bcast and b[1]<1):self.stats['limited']=self.stats.get('limited',0)+1;return False
+  b[0]-=1
+  if bcast:b[1]-=1
+  return True
+ def _serve(self,handler):
   """Runs one WebSocket client on the HTTP handler's socket until it closes."""
   key=handler.headers.get('Sec-WebSocket-Key','')
   if handler.headers.get('Upgrade','').lower()!='websocket' or not key:handler.send_error(400);return
@@ -62,6 +110,7 @@ class Relay:
  def route(self,src,frame):
   dst=tuple(frame[0:4]);out=bytes(src)+frame[6:8]+frame[4:6]+frame[8:]
   self.stats['frames']+=1;self.stats['bytes']+=len(frame)-8
+  if not self._admit(src,dst):return
   if dst==(255,255,255,255) or dst[3]==255:
    self.stats['broadcasts']+=1;targets=[s for a,s in list(self.clients.items()) if a!=src]
   else:
@@ -81,11 +130,27 @@ class Relay:
   """A dedicated server announces itself; its ports open as real UDP sockets for native clients. Returns the public
   ports (port + offset) or an error text."""
   ports=[int(p) for p in info.get('ports',[]) if isinstance(p,int) and 1<=p<65536][:4]
+  ip=getattr(self._tl,'ip',None)
+  if ip and not getattr(self._tl,'trusted',False):
+   with self.lock:
+    if sum(1 for a,x in self.pub_ip.items() if x==ip and a!=address and a in self.servers)>=MAX_SERVERS_PER_IP:return 'refused: too many servers from this address'
+    self.pub_ip[address]=ip
   entry={'address':'.'.join(map(str,address)),'name':str(info.get('name',''))[:60],'map':str(info.get('map',''))[:40],
          'game':str(info.get('game',''))[:80],'maxPlayers':int(info.get('maxPlayers',24) or 24),'password':bool(info.get('password')),
          'since':int(time.time()),'public':{}}
   for port in ports:
    public=port+self.port_offset
+   # Only the game ports the firewall opens; a port another server holds is not taken over (except by our own servers on
+   # this machine, as before); publishing again from the same server replaces its own earlier socket.
+   if port not in ALLOWED_PORTS:entry['public'][str(port)]='unavailable: port not allowed';continue
+   old=self.gateways.get(public)
+   if old and old['server']==address:
+    self.gateways.pop(public,None)
+    with self.lock:
+     for virt in list(old['byaddr']):self.clients.pop(virt,None)
+    try:old['sock'].close()
+    except OSError:pass
+   elif old and not getattr(self._tl,'trusted',False):entry['public'][str(port)]='unavailable: port in use';continue
    try:
     sock=socket.socket(socket.AF_INET,socket.SOCK_DGRAM);sock.setsockopt(socket.SOL_SOCKET,socket.SO_REUSEADDR,1);sock.bind((self.public_host,public))
    except OSError as e:entry['public'][str(port)]='unavailable: '+str(e);continue
@@ -115,6 +180,7 @@ class Relay:
    except OSError:break
    now=time.time();virt=gw['peers'].get(peer)
    if not virt:
+    if len(gw['peers'])>=NATIVE_PEERS_PER_GATEWAY or sum(1 for p in gw['peers'] if p[0]==peer[0])>=NATIVE_PEERS_PER_IP:continue
     virt=self._native_address();gw['peers'][peer]=virt;gw['byaddr'][virt]={'peer':peer,'seen':now}
     def send(op,out,peer=peer,sock=sock,gw=gw):
      # relay -> client frame: src ip | src port | dst port | payload; only traffic from this gateway's server goes out
@@ -126,6 +192,8 @@ class Relay:
    gw['byaddr'][virt]['seen']=now
    frame=bytes(gw['server'])+struct.pack('>H',gw['port'])+struct.pack('>H',peer[1]&0xffff)+payload
    self.route(virt,frame)
+   if now-gw.get('swept',0)<1:continue  # forget idle native peers at most once a second, not on every datagram
+   gw['swept']=now
    for v,info in list(gw['byaddr'].items()):
     if now-info['seen']>180:
      gw['byaddr'].pop(v,None);gw['peers'].pop(info['peer'],None)

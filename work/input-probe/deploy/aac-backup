@@ -1,0 +1,8 @@
+#!/bin/bash
+# Daily backup of AAO285 data (accounts, stats, chat, DMs, clans, bugs, admins, audit), server settings and secrets/config
+# to /var/backups/aac (root only), 14 days kept. Copy them off this machine too (docs/SECURITY.md).
+set -euo pipefail
+umask 077; dest=/var/backups/aac; mkdir -p "$dest"; chmod 700 "$dest"
+f="$dest/aac-$(date -u +%Y%m%d-%H%M).tar.gz"
+tar -czf "$f" --warning=no-file-changed --exclude="browser-init-*.json" /opt/aac/repo/outputs /opt/aac/servers /etc/aac /etc/nginx /etc/systemd/system/aac-* /etc/letsencrypt 2>/dev/null || [ $? -eq 1 ]
+find "$dest" -name "aac-*.tar.gz" -mtime +14 -delete
