@@ -39,6 +39,24 @@ Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or
 - **Open:** deploy launcher.js to play.aao285.gg (the packaged app only gets the sign-in gate after that; the download
   gate and 404 fix are in the app); owner's real sign-in + full install + play test on the PC; then rebuild the zips
   (mac on the MAC); checklist points 2-7 still to do.
+## 2026-11-03 [MAC] Join: picture and sound start together (reveal at the map's first frame)
+
+- Asked (owner): when joining a server the map's sounds play behind the loading card long before the picture; make
+  them start together and make loading faster/smoother.
+- Measured locally (docs/JOIN-TIMELINE.md, driver ~/Documents/AAC-dev-scratch/join-timeline.mjs): first sound at
+  ~49 s after Join, first scene frame ~52 s, but the card left only at ~130 s. Cause: launcher.js waited for
+  "Authorization complete", which never comes since our servers run bRequireAuthorization=False (48f0ce1), so the 90 s
+  fallback decided. No client-side auth wait remains.
+- Fix: the device counts draws per Present, the worker reports the map's first frames with >= 40 draws (FRAME), the
+  launcher reveals at the first one with a 320 ms crossfade over the card; game sound is held silent from Join and
+  fades in at the reveal (audio-player.mjs hold/release). Warm join here: card leaves at ~46 s with picture and sound
+  together. Fallbacks kept. Local maps use the same signal.
+- Open: client crash UNTRANSLATED_GUEST_FUNCTION at 0x30b7230 in the first tick after the map's precache, 2-3 of 5
+  local joins, also on clean HEAD (needs a translation-loop seed). Further load candidates (GC #2 frees 1 object,
+  ~2.5 s; menus built on the way in, ~14 s) listed in docs/JOIN-TIMELINE.md.
+- Deploy: static files only (launcher/launcher.js, launcher/audio-player.mjs, gpu-init-worker.mjs, d3d-device.mjs);
+  no game server restart. Not deployed, not pushed.
+
 ## 2026-11-03 [MAC] Ranked matchmaking (FACEIT-style): queues 1v1/4v4/5v5, ready check, veto, match servers, Elo, seasons
 
 - Asked (owner): ranked matchmaking as on FACEIT / aadrama.com: queues 5v5, 4v4, 1v1, a 20 s accept with countdown music,

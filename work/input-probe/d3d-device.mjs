@@ -58,7 +58,7 @@ export function createDeviceInterface({view,registerMethod,backend,recreateBacke
  const identity=[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1];
  let recordingBlock=false,blockVtable=0,npatchSegments=0;const blocks=new Map();
  // Translated + stored render states merged once per change, not once per draw.
- let stagesCache=null,lightsCache=null,argCaptures=0;// call arguments are kept for the first calls only (diagnostics, not per frame)
+ let stagesCache=null,lightsCache=null,argCaptures=0,presentDraws=0;// call arguments are kept for the first calls only (diagnostics, not per frame)
  let mergedStates=null,mergedFrom=null;const renderStatesNow=()=>{const t=backend.states.snapshot();if(!mergedStates||mergedFrom!==t){mergedStates={...t,...Object.fromEntries(state.renderStates)};mergedFrom=t;}return mergedStates;};
  // State blocks (Direct3D 9): CreateStateBlock(type) captures the current device state of that type; Begin/EndStateBlock
  // records the Set* calls in between; Capture refreshes the captured values; Apply sets them all again. Covered:
@@ -248,7 +248,7 @@ export function createDeviceInterface({view,registerMethod,backend,recreateBacke
      stages:stagesCache||(stagesCache=[0,1,2,3].map(s=>{const o={};for(const [k,v] of state.stageStates)if(k.startsWith(s+':'))o[k.slice(k.indexOf(':')+1)]=v;return o;})),
      renderStates:renderStatesNow(),viewport:state.viewport,scissor:state.scissor,material:state.material,lights:lightsCache||(lightsCache=Array.from({length:8},(_,i)=>state.lights.has(i)?{enabled:!!state.lightsEnabled.get(i),data:state.lights.get(i)}:null))};
     if(globalThis.aacDrawDump)globalThis.aacDrawDump(payload);// diagnostics: worker 'drawdump' collects a few hundred draws
-    const record=backend.drawBuffers(payload,draw);if(record)draw.result=record;
+    presentDraws++;const record=backend.drawBuffers(payload,draw);if(record)draw.result=record;
    }else draw.scope='geometry draw recorded on the adapter; backend has no stream/texture rasterisation yet';
    own.draw=draw;return done(0);}
   if(slot===66||slot===68){const map=slot===66?state.stageStates:state.samplerStates;if(!valid(a(3)))return done(POINTER);const key=a(1)+':'+a(2);if(!map.has(key))return done(INVALID);put(a(3),map.get(key));return done(0);}
@@ -276,7 +276,7 @@ export function createDeviceInterface({view,registerMethod,backend,recreateBacke
   if(slot===83){const count=a(2),start=a(3),stride=a(4);if(!inScene||fvf!==0x44||a(1)!==4||count<1||count>4096||stride!==20||!start||start+count*3*stride>view.byteLength)return done(INVALID);
    const vertices=[];for(let i=0;i<count*3;i++){const p=start+i*stride,x=view.getFloat32(p,true),y=view.getFloat32(p+4,true),z=view.getFloat32(p+8,true),rhw=view.getFloat32(p+12,true);if(![x,y,z].every(Number.isFinite)||z<0||z>1||rhw!==1)return done(INVALID);vertices.push({x,y,z,color:view.getUint32(p+16,true)});}backend.draw(vertices);return done(0);
   }
-  if(slot===17){if(inScene||[1,2,3,4].some(i=>a(i)))return done(INVALID);backend.present();return done(0);}
+  if(slot===17){if(inScene||[1,2,3,4].some(i=>a(i)))return done(INVALID);backend.present();globalThis.aacPresent?.(presentDraws);presentDraws=0;return done(0);}// aacPresent(draws in the frame): worker's first-frame watch (launcher reveal)
   throw new Error('UNIMPLEMENTED_DEVICE9_METHOD: '+slot);
  };
  for(let slot=0;slot<119;slot++)put(base+slot*4,registerMethod('Device9.'+slot,a=>callSlot(slot,a)));

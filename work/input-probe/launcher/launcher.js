@@ -762,10 +762,11 @@ async function launchGame(srv){
  const sens=Number(/^MenuMouseSens=([0-9.]+)/m.exec(ini['User.ini']||'')?.[1]);if(sens>0)menuMouseSens=sens;
  const offscreen=screen.transferControlToOffscreen();
  // Game sound: OpenAL from the engine played through WebAudio (created during the Join click, so the browser allows it).
- gameAudio?.close();gameAudio=createAudioPlayer({volume:Number(s.masterVolume??1)*Number(s.effectsVolume??1)});gameAudio.resume();window.aaAudioState=()=>gameAudio?.state();
+ gameAudio?.close();gameAudio=createAudioPlayer({volume:Number(s.masterVolume??1)*Number(s.effectsVolume??1)});gameAudio.resume();if(reveal.wantMap)gameAudio.hold();window.aaAudioState=()=>gameAudio?.state();
  worker=new Worker(new URL('../gpu-init-worker.mjs',import.meta.url),{type:'module'});
  worker.onmessage=({data})=>{
   if(data.status==='AUDIO'){gameAudio?.handle(data.ops);return;}
+  if(data.status==='FRAME'){levelFrame(data);return;}
   if(data.status==='LOG'){recentLog.push(data.line);if(recentLog.length>120)recentLog.shift();if(!gameRunning)loadingStage(data.line);const lvl=/^Bringing Level (\w+)\.myLevel up for play/.exec(data.line);if(lvl&&lvl[1].toLowerCase()!=='entry'){stopMenuMusic();mapEntered=true;if(pendingAdminLogin){const pw=pendingAdminLogin;pendingAdminLogin='';setTimeout(()=>window.aaConsole?.('AdminLogin '+pw),3000);}}if(mapEntered&&((lvl&&lvl[1].toLowerCase()==='entry')||/^Browse: Entry\.aao\?(disconnect|failed|closed)/i.test(data.line)))toOriginalMenu();(window.aaLog||=[]).push(data.line);if(window.aaLog.length>2000)window.aaLog.shift();if(/^AAPreLoginPage\.Opened\(\)/.test(data.line))lanPlay();if(/^Failed to obtain server list from MBS server/.test(data.line))onMasterServerFailure();return;}
   if(data.status==='FILES'){dl.bytes=data.bytes;dl.stored=data.stored||0;dl.file=data.name;dl.samples.push([performance.now(),data.bytes]);if(!gameRunning)renderDownload();return;}
   if(data.status==='EXEC'){(window.aaExec||=[]).push(data);return;}
@@ -774,7 +775,7 @@ async function launchGame(srv){
   if(data.status==='GAMMA'){applyGamma(data);return;}
   if(data.status==='RUNNING'){$('#progressText').textContent=t('startingEngine');return;}
   if(data.status==='SIZE'){gameSize={width:data.width,height:data.height};$('#screen').style.aspectRatio=data.width+'/'+data.height;return;}
-  if(data.status==='LIVE'){if(!gameRunning){engineLive();liveTick(data.ticksPerSecond);}trySkipEngineIntro();setGameStatus(data.ticksPerSecond);return;}
+  if(data.status==='LIVE'){if(!gameRunning)engineLive();trySkipEngineIntro();setGameStatus(data.ticksPerSecond);return;}
   if(data.status==='LIVE_STOPPED'||data.status==='FAIL'){if(!gameRunning)showGame();const msg=t('stopped')+': '+String(data.error||'');$('#gameStatus').classList.add('stopped');$('#gameStatus').textContent=msg.slice(0,120);
    stopDownloadTimer();$('#progressText').textContent=t('stopped');$('#progressDetail').textContent=msg.slice(0,300);$('#progressDetail').classList.remove('hidden');}
  };
@@ -843,23 +844,28 @@ let reveal={wantMap:false,entered:false,live:false,timer:0,server:false};
 function engineLive(){if(reveal.live)return;reveal.live=true;if(!reveal.wantMap)return revealGame();
  $('#progressText').textContent=t(reveal.server?'connectingServer':'loadingMap');
  clearTimeout(reveal.timer);reveal.timer=setTimeout(revealGame,180000);}// never stuck behind the card
-// Original log lines mark the stages. A local map shows once precaching ends. On a server the client then waits for
-// account authorization (the original auth servers are gone; it gives up after ~25 s and lets the player in) and shows
-// a blank screen meanwhile, so there the card stays until "Authorization complete". Fallbacks: 20 s / 90 s.
+// Original log lines mark the stages: "Bringing Level <map>" (not Entry) starts the map, "Finished precaching textures"
+// ends its loading (on a server after the connection), then the worker reports the map's first presented frames
+// (FRAME, gpu-init-worker.mjs). The game shows at the first of them, fading in over the loading card, and the game
+// sound (held since Join, audio-player.mjs hold/release) fades in with it, so picture and sound start together.
+// Servers no longer make the client wait for the gone auth servers (aa-server.mjs bRequireAuthorization=False), so
+// nothing is tied to "Authorization complete" any more. Safety fallbacks: 15 s after precaching, 20 s (local map) /
+// 90 s (server) after the map started loading.
+const REVEAL_FADE_MS=320;
 function loadingStage(line){if(!reveal.wantMap)return;
  const lvl=/^Bringing Level (\w+)\.myLevel up for play/.exec(line);
  const later=ms=>{clearTimeout(reveal.timer);reveal.timer=setTimeout(revealGame,ms);};
- if(lvl&&lvl[1].toLowerCase()!=='entry'&&!reveal.entered){reveal.entered=true;$('#progressText').textContent=t('preparingMap');if(reveal.authorized)later(6000);else later(reveal.server?90000:20000);}
- if(reveal.entered&&!reveal.server&&/^Finished precaching textures/.test(line))later(400);
- if(reveal.server&&reveal.entered&&!reveal.authorized&&/^Finished precaching textures/.test(line))$('#progressText').textContent=t('joiningServer');
- if(reveal.server&&/Authorization complete/.test(line)){reveal.authorized=true;if(reveal.entered)later(6000);}
- // After authorization the first scene draw allocates the dynamic index buffer: the team menu is on screen.
- // That first frame takes seconds (textures and shaders go to the GPU); the game shows at the next frame report.
- if(reveal.server&&reveal.authorized&&reveal.entered&&/^Allocating \d+ byte dynamic index buffer/.test(line)){reveal.armed=true;later(15000);}}
-function liveTick(fps){if(reveal.armed&&fps>0&&!gameRunning){reveal.armed=false;clearTimeout(reveal.timer);reveal.timer=setTimeout(revealGame,300);}}
+ if(lvl&&lvl[1].toLowerCase()!=='entry'&&!reveal.entered){reveal.entered=true;$('#progressText').textContent=t('preparingMap');later(reveal.server?90000:20000);}
+ if(reveal.entered&&!reveal.precached&&/^Finished precaching textures/.test(line)){reveal.precached=true;if(reveal.server)$('#progressText').textContent=t('joiningServer');later(15000);}}
+// First presented frame of the map (n counts the frames after its precache line): the picture is on the canvas.
+function levelFrame(){if(!reveal.wantMap||!reveal.precached||gameRunning)return;revealGame();}
 function revealGame(){clearTimeout(reveal.timer);if(gameRunning)return;if(dl.bytes+dl.stored)localStorage.setItem('aaLoadBytes',String(dl.bytes+dl.stored));
- showGame();const g=$('#game');g.style.transition='none';g.style.opacity='0';requestAnimationFrame(()=>{g.style.transition='opacity .35s ease';g.style.opacity='1';});}
-function showGame(){if(gameRunning)return;gameRunning=true;stopLoadingSlides();startTouchControls();closeAll();stopDownloadTimer();$('#download').classList.add('hidden');document.body.classList.add('playing');$('#home').classList.add('hidden');$('#game').classList.remove('hidden');$('#screen').focus();
+ const g=$('#game');g.style.transition='none';g.style.opacity='0';showGame(true);
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{g.style.transition=`opacity ${REVEAL_FADE_MS}ms ease`;g.style.opacity='1';}));
+ setTimeout(leaveLoadingView,REVEAL_FADE_MS+60);}
+// The loading card and slideshow stay under the fading-in game until the fade ends (crossfade, not via black).
+function leaveLoadingView(){stopLoadingSlides();$('#download').classList.add('hidden');document.body.classList.add('playing');$('#home').classList.add('hidden');}
+function showGame(crossfade){if(gameRunning)return;gameRunning=true;gameAudio?.release(REVEAL_FADE_MS);startTouchControls();closeAll();stopDownloadTimer();if(!crossfade)leaveLoadingView();$('#game').classList.remove('hidden');$('#screen').focus();
  const srv=selectedTarget||servers.find(x=>x.id===selectedServer);$('#gameServer').textContent=srv?srv.name+' · '+srv.map:'';setGameStatus(0);
  $('#gameHint').innerHTML=t('mouseHint');enterCount=2;setTimeout(()=>{$('#gameHint').textContent='';},8000);}
 // Opening intro and menu music (owner's decision). The engine's own Bink intro (Movies/m_bink_aasf_intro.bik) does not
