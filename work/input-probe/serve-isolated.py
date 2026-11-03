@@ -164,10 +164,11 @@ class Handler(SimpleHTTPRequestHandler):
     return self._json(200,{**ACCOUNTS.public(u),'email':u['email'],'hasPassword':bool(u.get('hash')),'linked':sorted(u.get('identities',{})),'settings':u['settings'],
      'staff':STAFF.info(u),'mute':{'until':m.get('until'),'reason':m.get('reason')} if m else None,'blocked':ACCOUNTS.blocked_names(u),'gif':GIFS.info()})
    if method=='GET' and path=='/api/servers':
-    # Static test entry plus every dedicated server currently published on the relay (browser and native players share them).
+    # Every dedicated server currently published on the relay (browser and native players share them).
     live=[{'id':'srv:'+x['address'],'name':x['name'] or 'AAC Server','map':x['map'].replace('_',' '),'mapPackage':x['map'],'gameClass':x['game'],'address':x['address'],
            'listen':False,'mode':'Standard','country':'pl','official':True,'test':False,'password':x['password'],'players':x['players'],'maxPlayers':x['maxPlayers'],
            'status':'online','publicPorts':x['public']} for x in RELAY.server_list()]
+    live.sort(key=lambda s:s['name'].lower())# stable order: Official Server #1 before #2
     return self._json(200,{'servers':live+ACCOUNTS.servers(),'online':ACCOUNTS.online()})
    if method=='POST' and path=='/api/tracker':
     key=self.headers.get('X-Tracker-Key','')
