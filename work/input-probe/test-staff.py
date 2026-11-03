@@ -18,7 +18,7 @@ def err(f,status):
  except StaffError as e:assert e.status==status,(e.status,str(e))
 # owner migration (AAC_OWNER): role owner + dev mark, idempotent
 assert a.ensure_owner('zibi')=={'role':{'from':'player','to':'owner'},'dev':True} and a.ensure_owner('zibi')=={} and a.ensure_owner('nobody')=={}
-assert a.badge(U('zibi'))=={'role':'owner','tag':'AAO285 DEV','dev':True} and a.badge(U('ChatM'))['tag']=='MOD' and a.badge(U('GameA'))['tag']=='ADMIN' and a.badge(U('Player1')) is None
+assert a.badge(U('zibi'))=={'role':'owner','tag':'ADMIN','dev':True} and a.badge(U('ChatM'))['tag']=='MOD' and a.badge(U('GameA'))['tag']=='ADMIN' and a.badge(U('Player1')) is None
 assert S.info(U('Player1')) is None and S.info(U('ChatM'))['muteMax']==24 and 'role.assign' in S.info(U('HeadA'))['perms']
 # players have no powers
 m=c.post(U('Player2'),'spam spam',now=100);mm=c.post(U('ModA'),'mod line',now=101)
@@ -61,5 +61,5 @@ assert h('GET','/api/admin/player/Player2')[1]['muteHistory'][0]['reason']=='con
 m2=c.post(U('GameA'),'admin line',now=300);h('POST','/api/admin/chat/hide',{'id':m2['id']});assert [x for x in h('GET','/api/admin/chat')[1]['messages'] if x['id']==m2['id']][0]['hidden']
 try:h('POST','/api/admin/player/Player2/dev',{'dev':True});raise SystemExit('dev mark needs 2FA')
 except Exception as e:assert getattr(e,'status',0)==403
-h('POST','/api/admin/player/Player2/dev',{'dev':True,'code':totp(sec)});assert a.badge(U('Player2'))['tag']=='AAO285 DEV'
+h('POST','/api/admin/player/Player2/dev',{'dev':True,'code':totp(sec)});assert a.badge(U('Player2'))['tag']=='ADMIN'
 print('PASS staff: role powers and caps, lower-role rule, password for roles and permanent bans, mutes, shared audit (via=play), admin console sync, owner/DEV migration')

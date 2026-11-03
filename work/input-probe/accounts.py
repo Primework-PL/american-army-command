@@ -213,7 +213,7 @@ class Accounts:
   return u
  def find(self,name):
   return self.data['users'].get(self._key(str(name or '')))
- # Developer mark: shown as a red "AAO285 DEV" badge instead of the role tag. Set from the admin console or, on deploy,
+ # Developer mark: shown as a red "ADMIN" badge instead of the role tag. Set from the admin console or, on deploy,
  # automatically for the account named in AAC_OWNER (ensure_owner, called by serve-isolated.py at start).
  def set_dev(self,name,dev):
   user=self._admin_user(name)
@@ -234,7 +234,7 @@ class Accounts:
   """What chat and profiles show next to a name: None for players, else {'role', 'tag', 'dev'}."""
   r=self.role(user);dev=bool(user.get('dev'))
   if r=='player' and not dev:return None
-  tag='AAO285 DEV' if dev else {'chat_mod':'MOD','moderator':'MOD','game_admin':'ADMIN','head_admin':'ADMIN','owner':'OWNER'}.get(r,'')
+  tag='ADMIN' if dev else {'chat_mod':'MOD','moderator':'MOD','game_admin':'ADMIN','head_admin':'ADMIN','owner':'OWNER'}.get(r,'')
   return {'role':r,'tag':tag,'dev':dev}
  # Block list (private messages and lobby): ids of accounts whose messages this player does not want to see.
  def set_block(self,token,name,block):

@@ -303,7 +303,7 @@
   const actionLabel = a => ACTIONS[a] || a;
   // Staff actions from play.aao285.gg are in the same log with via=play and the staff member's player name.
   const whoLabel = r => `${esc(r.who)}${r.via === 'play' ? ' <span class="tag tag-green" title="Staff action from play.aao285.gg">play</span>' : ''}`;
-  const devTag = u => u.dev ? '<span class="tag tag-red">AAO285 DEV</span>' : '';
+  const devTag = u => u.dev ? '<span class="tag tag-red">ADMIN</span>' : '';
   const actionTag = a => {
     const cls = /ban$|delete|failed|remove|stop|password/.test(a) && a !== 'player.unban' ? 'tag-red' : a.startsWith('server') ? 'tag-gold' : a.startsWith('report') ? 'tag-blue' : a.startsWith('chat') || a.startsWith('donation') ? 'tag-green' : '';
     return `<span class="tag ${cls}">${esc(a)}</span>`;
@@ -418,7 +418,7 @@
         <div class="box"><h3>Lost password</h3><p>Sets a random temporary password and signs out every session. Give it to the player privately; they change it in Settings.</p><div><button class="btn btn-small" data-a="password">Set temporary password</button></div></div>
         <div class="box"><h3>Sessions</h3><p>${plural(u.sessions, 'active launcher session')}. Signing out also cancels pending game tickets.</p><div><button class="btn btn-small btn-outline" data-a="signout">Sign out everywhere</button></div></div>
         <div class="box"><h3>Export data</h3><p>Download everything stored for this account as JSON (GDPR access request). Password hashes are never included.</p><div><button class="btn btn-small btn-outline" data-a="export">Download JSON</button></div></div>
-        <div class="box"><h3>Developer mark</h3><p>${u.dev ? 'Shown as a red <b>AAO285 DEV</b> badge in chat and on the profile.' : 'Shows a red <b>AAO285 DEV</b> badge next to the name in chat and on the profile (instead of the role tag).'} Needs a 2FA code.</p><div><button class="btn btn-small btn-outline" data-a="dev">${u.dev ? 'Remove DEV mark' : 'Mark as developer'}</button></div></div>
+        <div class="box"><h3>Developer mark</h3><p>${u.dev ? 'Shown as a red <b>ADMIN</b> badge in chat and on the profile.' : 'Shows a red <b>ADMIN</b> badge next to the name in chat and on the profile (instead of the role tag).'} Needs a 2FA code.</p><div><button class="btn btn-small btn-outline" data-a="dev">${u.dev ? 'Remove DEV mark' : 'Mark as developer'}</button></div></div>
         <div class="box danger"><h3>Delete account</h3><p>Removes the account, its sessions and friend links. Tracker stats stay anonymous under the account id. This cannot be undone.</p><div><button class="btn btn-small btn-danger" data-a="delete">Delete account</button></div></div>`
     };
     host.innerHTML = `<div class="scrim" data-close></div><aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="dName">
@@ -487,7 +487,7 @@
       const r = await modal({ title: 'Unmute', confirm: 'Unmute', body: `Let <b>${esc(name)}</b> write in the chat again?`, fields: [{ name: 'reason', label: 'Why (for the audit log)', max: 300 }], onSubmit: v => api(P + 'unmute', { reason: v.reason }) });
       if (r) done(`${name} can write again`);
     } else if (a === 'dev') {
-      const r = await modal({ title: u.dev ? 'Remove DEV mark' : 'Mark as developer', confirm: 'Save', stepUp: true, body: `${u.dev ? 'Remove the red AAO285 DEV badge from' : 'Show a red AAO285 DEV badge for'} <b>${esc(name)}</b>.`, onSubmit: v => api(P + 'dev', { dev: !u.dev, code: v.code }) });
+      const r = await modal({ title: u.dev ? 'Remove DEV mark' : 'Mark as developer', confirm: 'Save', stepUp: true, body: `${u.dev ? 'Remove the red ADMIN badge from' : 'Show a red ADMIN badge for'} <b>${esc(name)}</b>.`, onSubmit: v => api(P + 'dev', { dev: !u.dev, code: v.code }) });
       if (r) done(r.dev ? `${name} is marked as developer` : `DEV mark removed from ${name}`);
     } else if (a === 'vip') {
       const r = await modal({

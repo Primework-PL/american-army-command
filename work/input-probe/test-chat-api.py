@@ -1,6 +1,6 @@
 """HTTP end to end on a throwaway data dir: chat poll with revisions, replies, reactions, mute enforced (403 with end
 time), staff endpoints checked server-side, DMs with block and unread, report with DM evidence, AAC_OWNER migration
-(zibi -> Owner + AAO285 DEV) applied at start and logged once, GIF API off without a key."""
+(zibi -> Owner + ADMIN) applied at start and logged once, GIF API off without a key."""
 import json,os,socket,subprocess,sys,tempfile,time,urllib.request,urllib.error
 HERE=os.path.dirname(os.path.abspath(__file__))
 def free():
@@ -31,10 +31,10 @@ finally:srv.terminate();srv.wait()
 srv,port=start('zibi')
 try:
  for c in (Z,P,Q):c.port=port
- me=Z('me')[1];assert me['badge']=={'role':'owner','tag':'AAO285 DEV','dev':True} and me['staff']['role']=='owner' and me['gif']=={'enabled':False,'provider':None}
+ me=Z('me')[1];assert me['badge']=={'role':'owner','tag':'ADMIN','dev':True} and me['staff']['role']=='owner' and me['gif']=={'enabled':False,'provider':None}
  st,m1=P('chat',{'text':'hello <b>all</b>'});assert st==200 and m1['text']=='hello <b>all</b>'
  st,m2=Q('chat',{'text':'hi','replyTo':m1['id']});assert m2['replyTo']['name']=='Player1'
- z=Z('chat',{'text':'dev here'})[1];assert z['badge']['tag']=='AAO285 DEV'
+ z=Z('chat',{'text':'dev here'})[1];assert z['badge']['tag']=='ADMIN'
  poll=P('chat?since=0&rev=0')[1];assert [x['text'] for x in poll['messages']]==['hello <b>all</b>','hi','dev here'] and poll['online']['total']==0 and poll['dm']['unread']==0
  rev,last=poll['rev'],poll['messages'][-1]['id']
  assert Q('chat/react',{'id':m1['id'],'emoji':'🔥'})[0]==200
