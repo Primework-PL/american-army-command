@@ -3,6 +3,32 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-03 [MAC] Game files kept in the browser (OPFS) + parallel map download
+
+- Asked (owner): every map start downloaded everything again; joining must be as fast as possible; downloads slower
+  than other browser ports (e.g. the NFS Most Wanted web port).
+- Cause: pages lived only in a 256 MB in-memory LRU (lost on reload); code/wasm fetched with cache:'no-store'; the
+  engine read the rest of a map with ~1400 one-at-a-time synchronous 1 MB range requests (latency-bound remotely).
+- Built: page-store.mjs (origin private file system, FileSystemSyncAccessHandle in the worker: one pack file of 1 MiB
+  slots + index.json; a page is used only if the file still has its files.json size and, once seen again, the same
+  server ETag; LRU eviction at half the browser quota (max 6 GB); quota errors fall back to the network; locked by
+  another tab -> runs without it). page-prefetch.mjs + page-fetch-worker.mjs: a helper worker downloads the map's
+  preload list with 6 parallel 4 MB range requests into a shared-memory pool; the engine takes pages from it (waits
+  with Atomics.wait for pages on the way) and writes them to the store. Code/wasm/json now fetched with
+  cache:'no-cache' (304 from nginx when unchanged). Launcher download panel: "Downloaded" counts the network only,
+  "N MB loaded from your browser" shown, navigator.storage.persist() requested. Maps without a list use
+  preload/_start.json (engine start). record-preload.mjs records lists (free roam, headless Chrome).
+- Measured (headless Chrome, Urban Assault free roam, network throttled to 30 ms / 200 Mbit/s, nginx-like headers;
+  time = click to game running):
+  before: 1st start 137 s / 963 MB, 2nd start 110-137 s / 690-870 MB;
+  after:  1st start 71 s / 1031 MB, 2nd start 52 s / 46 MB, 3rd 50 s / 23 MB (pages that differ run to run; the store
+  keeps growing to cover them). Unthrottled locally both ~40 s: that remainder is engine CPU, not files.
+- Server (owner, not deployed): deploy the code; nginx: `keepalive_requests 100000;` in snippets/aac-play.conf
+  (default 1000 requests per HTTP/2 connection < one map start); optional `http2` on `listen [::]:443` (no AAAA yet).
+  Raw-files headers (max-age 7 d + ETag) and code headers (no-cache + ETag) are already right.
+- Open: SFSnakePlain free roam stops with "Maximum call stack size exceeded" on HEAD too (not from this change);
+  compression would save only ~21% (gzip) / 25% (brotli) on the pages and nginx does not compress ranges.
+
 ## 2026-11-03 [MAC] Staff tools on play + professional chat + DEV badge for zibi
 
 - Asked (zibi): ranks grantable from play in sync with admin; chat moderation from play (hide, delete, check users,

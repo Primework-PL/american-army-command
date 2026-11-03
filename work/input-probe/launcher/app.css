@@ -1023,3 +1023,13 @@ body.no-donate .hub-item.hub-donate+.hub-discord{margin-top:8px}
 /* Home disclaimer: one quiet line under the server card */
 .home .side .disclaimer.one-line{white-space:nowrap;font-size:11.5px;letter-spacing:.02em;color:var(--aac-muted);opacity:.75;text-align:right;margin:0}
 .home .side{align-items:flex-end}.home .side .disclaimer.one-line{width:max-content;max-width:none}
+
+/* Loading slideshow (Urban Assault): crossfade 1.6 s + Ken Burns drift over 8.6 s; the default picture hides meanwhile */
+#bg.slides>img:not(.slide){opacity:0;transition:opacity .8s}
+#bg img.slide{opacity:0;transform:scale(1.04);transition:opacity 1.6s ease-in-out;will-change:opacity,transform}
+#bg img.slide.on{opacity:1;animation:kb0 8.6s ease-out forwards}
+#bg img.slide.on.k1{animation-name:kb1}#bg img.slide.on.k2{animation-name:kb2}
+@keyframes kb0{from{transform:scale(1.04) translate(0,0)}to{transform:scale(1.13) translate(-1.6%,-1%)}}
+@keyframes kb1{from{transform:scale(1.12) translate(1.4%,.6%)}to{transform:scale(1.04) translate(-.4%,0)}}
+@keyframes kb2{from{transform:scale(1.05) translate(-1%,1%)}to{transform:scale(1.14) translate(1.2%,-.8%)}}
+@media (prefers-reduced-motion:reduce){#bg img.slide.on{animation:none;transform:none}}

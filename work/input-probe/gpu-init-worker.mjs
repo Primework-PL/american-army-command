@@ -1,5 +1,5 @@
 import {probeGraphics} from './gpu-backend.mjs';import {createDeviceBackend} from './d3d-device.mjs';import {createWebGPUContext,createWebGPUBackend} from './d3d-webgpu.mjs';
-import {testEngine} from './test-core.mjs';import {virtualNetwork,udpRelayLink} from './virtual-network.mjs';
+import {testEngine} from './test-core.mjs';import {openPageStore} from './page-store.mjs';import {createPrefetchShared,createPrefetchClient} from './page-prefetch.mjs';import {virtualNetwork,udpRelayLink} from './virtual-network.mjs';
 let started=false;
 const runId=crypto.randomUUID();
 async function report(result){
@@ -54,42 +54,57 @@ self.onmessage=async ({data})=>{
   if(!graphicsBackend){probe=probeGraphics(canvas);const gl=canvas.getContext('webgl2');self.postMessage({status:'RENDERER',renderer:'WebGL2'});
    graphicsBackend={source:'Live worker WebGL2 context after verified draw/readback',available:()=>!gl.isContextLost(),createDevice:parameters=>{canvas.width=parameters.width;canvas.height=parameters.height;self.postMessage({status:'SIZE',width:parameters.width,height:parameters.height});return createDeviceBackend(canvas);}};}
   await report({status:'RUNNING',message:'Test grafiki przeszedł. Trwa inicjalizacja oryginalnego silnika w workerze.',probe});
-  let loadedFiles=0,loadedBytes=0;const read=async n=>{const response=await fetch(new URL(n,import.meta.url),{cache:'no-store'});if(!response.ok)throw Error('Missing '+n);const buffer=await response.arrayBuffer();loadedFiles++;loadedBytes+=buffer.byteLength;self.postMessage({status:'FILES',files:loadedFiles,bytes:loadedBytes,name:n});return buffer;};
+  // Progress for the launcher: bytes from the network, and bytes the browser already had (page store, HTTP cache).
+  let loadedFiles=0,loadedBytes=0,storedBytes=0;
+  const fromCache=url=>{const e=performance.getEntriesByName(url).pop();return !!e&&e.encodedBodySize>0&&e.transferSize<e.encodedBodySize;};
+  try{performance.setResourceTimingBufferSize(4000);}catch{}
+  // Code and metadata (startup.wasm ~48 MB, module images, json): revalidated on every start (ETag/Last-Modified -> 304
+  // when unchanged, so a new build is always picked up), instead of cache:'no-store' which downloaded them every time.
+  const read=async n=>{const url=new URL(n,import.meta.url).href;const response=await fetch(url,{cache:'no-cache'});if(!response.ok)throw Error('Missing '+n);const buffer=await response.arrayBuffer();loadedFiles++;
+   if(fromCache(url))storedBytes+=buffer.byteLength;else loadedBytes+=buffer.byteLength;self.postMessage({status:'FILES',files:loadedFiles,bytes:loadedBytes,stored:storedBytes,name:n});return buffer;};
   // Game files are fetched when the engine first opens them (synchronous requests are allowed in workers).
-  const readSync=n=>{const x=new XMLHttpRequest();x.open('GET',new URL(n,import.meta.url),false);x.responseType='arraybuffer';x.send();if(x.status!==200)throw Error('Missing '+n);loadedFiles++;loadedBytes+=x.response.byteLength;self.postMessage({status:'FILES',files:loadedFiles,bytes:loadedBytes,name:n,lazy:true});return x.response;};
+  const readSync=n=>{const x=new XMLHttpRequest();x.open('GET',new URL(n,import.meta.url),false);x.responseType='arraybuffer';x.send();if(x.status!==200)throw Error('Missing '+n);loadedFiles++;loadedBytes+=x.response.byteLength;self.postMessage({status:'FILES',files:loadedFiles,bytes:loadedBytes,stored:storedBytes,name:n,lazy:true});return x.response;};
   // Byte range of a game file (synchronous; the page cache in paged-files.mjs asks only for what the engine reads).
-  // Map data read in ranges counts in the launcher's progress bar (at most every 250 ms, so loading is not slowed).
-  let lastProgress=0;const rangeProgress=n=>{const now=performance.now();if(now-lastProgress<250)return;lastProgress=now;self.postMessage({status:'FILES',files:loadedFiles,bytes:loadedBytes,name:n.replace(/^raw-files\//,''),lazy:true});};
+  // Map data counts in the launcher's progress bar (at most every 250 ms, so loading is not slowed).
+  let lastProgress=0,pageStats=null;const progress=(n,force)=>{const now=performance.now();if(!force&&now-lastProgress<250)return;lastProgress=now;
+   const st=pageStats;self.postMessage({status:'FILES',files:loadedFiles,bytes:loadedBytes+(prefetch?prefetch.downloadedBytes():0),stored:storedBytes+(st?st.storeBytes:0),name:n?n.replace(/^raw-files\//,''):'',lazy:true});};
   const readRange=(n,start,end)=>{const x=new XMLHttpRequest();x.open('GET',new URL(n,import.meta.url),false);x.responseType='arraybuffer';x.setRequestHeader('Range','bytes='+start+'-'+(end-1));x.send();
-   if(x.status===206){loadedBytes+=x.response.byteLength;rangeProgress(n);return new Uint8Array(x.response);}if(x.status===200){loadedBytes+=x.response.byteLength;return new Uint8Array(x.response).slice(start,end);}throw Error('Missing '+n+' ('+x.status+')');};
+   if(x.status===206){loadedBytes+=x.response.byteLength;progress(n);return {bytes:new Uint8Array(x.response),etag:x.getResponseHeader('ETag')};}if(x.status===200){loadedBytes+=x.response.byteLength;return new Uint8Array(x.response).slice(start,end);}throw Error('Missing '+n+' ('+x.status+')');};
   let logCount=0;const onLog=line=>{logCount++;logTail.push(line);if(logTail.length>300)logTail.splice(0,100);self.postMessage({status:'LOG',line,count:logCount});};
   // Live sessions get the virtual network: the guest's own host name resolves; americasarmy.com names stay unknown.
   // Game traffic (UDP) goes through the launcher's relay: the session gets its own virtual address for other players.
   let datagrams=null;if(data.live){try{const u=new URL('/net',self.location.href);u.protocol=u.protocol==='https:'?'wss:':'ws:';datagrams=await udpRelayLink(u.href,{log:onLog});}catch(error){onLog('[net] relay not available: '+error.message);}}
   const network=data.live?virtualNetwork({log:onLog,datagrams,...(datagrams?{guestAddress:datagrams.address}:{})}):undefined;
-  // Preload list of the map being joined (preload/<Map>.json: the 1 MB game-file pages a load of that map reads, in
-  // first-use order). They are fetched in parallel before the engine starts, so its reads hit memory instead of waiting
-  // for ~1500 sequential range requests (the dominant cost on a remote server). Missing list: plain on-demand loading.
-  let pageSeed=null;
-  if(data.live&&data.preloadMap&&/^[A-Za-z0-9_]+$/.test(data.preloadMap)&&data.paged!==false){
-   try{const res=await fetch(new URL('preload/'+data.preloadMap+'.json',import.meta.url));
-    if(res.ok){const list=await res.json(),size=list.pageSize||1<<20,files=await (await fetch(new URL('files.json',import.meta.url))).json();
-     // Consecutive pages of one file become one range request (at most 8 MB), 8 requests in flight.
-     const runs=[];for(const k of list.pages||[]){const i=k.lastIndexOf('#'),path=k.slice(0,i),n=Number(k.slice(i+1)),last=runs[runs.length-1];
-      if(last&&last.path===path&&last.to===n-1&&last.to-last.from<7)last.to=n;else runs.push({path,from:n,to:n});}
-     // Only the first ~192 MB in first-use order: engine start and the start of the map. The page cache holds 256 MB;
-     // the rest of a map (~1.1 GB of pages for Urban Assault) still loads on demand as the engine reaches it.
-     let budget=192<<20;for(let i=0;i<runs.length;i++){budget-=(runs[i].to-runs[i].from+1)*size;if(budget<0){runs.length=i;break;}}
-     pageSeed=new Map();let next=0;const started=performance.now();
-     const worker=async()=>{while(next<runs.length){const r=runs[next++],len=files[r.path];if(len===undefined)continue;const start=r.from*size,end=Math.min(len,(r.to+1)*size);if(start>=end)continue;
-       const resp=await fetch(new URL('raw-files/'+r.path,import.meta.url),{headers:{Range:'bytes='+start+'-'+(end-1)}});if(resp.status!==206&&resp.status!==200)continue;
-       let buf=new Uint8Array(await resp.arrayBuffer());if(resp.status===200)buf=buf.subarray(start,end);
-       for(let k=r.from;k<=r.to;k++){const a=(k-r.from)*size;if(a<buf.length)pageSeed.set(r.path+'#'+k,buf.subarray(a,Math.min(buf.length,a+size)));}
-       loadedBytes+=buf.length;self.postMessage({status:'FILES',files:loadedFiles,bytes:loadedBytes,name:r.path});}};
-     await Promise.all(Array.from({length:8},worker));
-     onLog('[preload] '+data.preloadMap+': '+pageSeed.size+' pages in '+Math.round(performance.now()-started)+' ms');}}
-   catch(err){onLog('[preload] failed: '+err.message);pageSeed=null;}}
-  const r=await testEngine(read,undefined,{network,graphicsBackend,readSync:data.preload?undefined:readSync,readRange:data.preload||data.paged===false?undefined:readRange,pageSeed,ticks:data.ticks,map:data.map,press:data.press,moveTicks:data.after,interactive:!!data.live,onLog,onAudio:data.live&&data.audio!==false?op=>audioOps.push(op):undefined,iniOverrides:data.ini||{}});
+  // Game-file pages kept in the browser between starts (page-store.mjs, origin private file system), and the map's
+  // preload list (preload/<Map>.json: the 1 MB pages a load of that map reads, in first-use order) downloaded in
+  // parallel by a helper worker while the engine starts (page-prefetch.mjs), so the engine's reads mostly find their
+  // page already here instead of waiting for ~1400 one-at-a-time range requests. Pages already in the store are not
+  // downloaded again. Without a store (no OPFS, or the game open in another tab) the helper stays at most ~160 MB
+  // ahead of the engine, so memory stays bounded.
+  let pageStore=null,prefetch=null,pageCacheRef=null;const paged=data.live&&!data.preload&&data.paged!==false;
+  if(paged){try{const sizes={...JSON.parse(new TextDecoder().decode(await read('files.json')))};try{Object.assign(sizes,JSON.parse(new TextDecoder().decode(await read('files-extra.json'))));}catch{}
+    if(data.store!==false)pageStore=await openPageStore({sizes,log:onLog});
+    if(pageStore){const st=pageStore.stats();onLog('[store] '+st.pages+' pages ('+Math.round(st.bytes/1048576)+' MB) in the browser, limit '+Math.round(st.maxBytes/1048576)+' MB');setInterval(()=>pageStore.flush(),2000);}
+    let list=null;if(data.preloadMap&&/^[A-Za-z0-9_]+$/.test(data.preloadMap)){for(const name of [data.preloadMap,'_start']){const res=await fetch(new URL('preload/'+name+'.json',import.meta.url),{cache:'no-cache'});if(res.ok){list=await res.json();break;}}}
+    if(list&&(list.pageSize||1<<20)===1<<20){const want=[],verify=new Set();
+     for(const k of list.pages||[]){const i=k.lastIndexOf('#'),path=k.slice(0,i),page=Number(k.slice(i+1)),size=sizes[path];if(size===undefined||page*(1<<20)>=size)continue;
+      if(pageStore&&pageStore.has(path,page)){verify.add(path);continue;}want.push({path,page,size});}
+     // Files served from the store are checked against the server's ETag in the background (changed file: its pages
+     // are dropped and come from the network next time).
+     const shared=createPrefetchShared(want,{slots:64,aheadPages:pageStore?0:160});const t0=performance.now();
+     const fetcher=new Worker(new URL('page-fetch-worker.mjs',import.meta.url),{type:'module'});
+     fetcher.onmessage=({data:m})=>{if(!m.done)return;for(const [p,e] of m.etags)pageStore?.etag(p,e);pageStore?.flush();fetcher.terminate();
+      onLog('[preload] '+data.preloadMap+': '+want.length+' pages downloaded in parallel ('+Math.round(m.ms)+' ms), '+(list.pages.length-want.length)+' from the browser store');progress('',true);};
+     fetcher.onerror=e=>onLog('[preload] helper failed: '+(e.message||e));
+     fetcher.postMessage({shared,base:import.meta.url,parallel:6,runPages:4,verify:[...verify]});
+     if(want.length){prefetch=createPrefetchClient(shared);
+      // Pages are taken out of the shared pool whenever the engine reads; while it does not (wasm start, a running
+      // game) this timer does it, so the helper never stalls on a full pool and the whole list reaches the store.
+      const idle=setInterval(()=>{const done=prefetch.finished();const n=pageCacheRef?pageCacheRef.take():pageStore?prefetch.drain((p,i,v)=>pageStore.put(p,i,v)):0;
+       if(done&&!n)clearInterval(idle);},50);}
+     onLog('[preload] '+data.preloadMap+': '+want.length+' of '+list.pages.length+' pages to download, setup '+Math.round(performance.now()-t0)+' ms');}}
+   catch(err){onLog('[preload] failed: '+err.message);}}
+  const r=await testEngine(read,undefined,{network,graphicsBackend,readSync:data.preload?undefined:readSync,readRange:data.preload||data.paged===false?undefined:readRange,pageStore,prefetch,pageCacheBytes:pageStore?160<<20:256<<20,onPageActivity:st=>{pageStats=st;progress('');},onPageCache:c=>{pageCacheRef=c;},ticks:data.ticks,map:data.map,press:data.press,moveTicks:data.after,interactive:!!data.live,onLog,onAudio:data.live&&data.audio!==false?op=>audioOps.push(op):undefined,iniOverrides:data.ini||{}});
   if(r.interactive){self.postMessage({status:'LIVE',message:'Silnik działa na żywo; sterowanie z klawiatury i myszy.'});runLive(r.interactive,Number(data.fpsLimit)||0);return;}
   await report({status:r.status,verificationStatus:r.verificationStatus,scope:'Test inicjalizacji; brak potwierdzonego renderowania Bridge i sterowania grą',completedMapReturns:r.loadMapReturns,probe,renderer:r.rendererReport,mainLoop:r.mainLoop,deviceSummary:r.deviceSummary,regressionNotes:r.regressionNotes});
  }catch(error){await report({status:'FAIL',error:error.message,probe});}

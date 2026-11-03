@@ -41,7 +41,7 @@ export async function testEngine(read, clock={unixMs:()=>Date.now(),monotonicMs:
  // Game files: Node preloads everything; a browser worker passes options.readSync and each file is fetched the first
  // time the engine opens it (the original game reads only what the current menu or map needs).
  const rawFiles=await json('raw-files.json'),rawFileSet=new Set(rawFiles),lazyFiles={loaded:0,bytes:0};
- const pageCache=options.readRange?createPageCache({fetchRange:(path,start,end)=>options.readRange('raw-files/'+path,start,end),limitBytes:options.pageCacheBytes??(256<<20),seed:options.pageSeed||null}):null;
+ const pageCache=options.readRange?createPageCache({fetchRange:(path,start,end)=>options.readRange('raw-files/'+path,start,end),limitBytes:options.pageCacheBytes??(256<<20),seed:options.pageSeed||null,store:options.pageStore||null,prefetch:options.prefetch||null,onActivity:options.onPageActivity||null}):null;options.onPageCache?.(pageCache);
  if(!options.readSync)for(const path of rawFiles)extraFiles.set(path,new Uint8Array(await read('raw-files/'+path)));
  const extraFilesGet=path=>{let data=extraFiles.get(path);if(data||!options.readSync||!rawFileSet.has(path))return data;
   // With options.readRange (browser worker) a file is paged: only the byte ranges the engine reads are fetched and the

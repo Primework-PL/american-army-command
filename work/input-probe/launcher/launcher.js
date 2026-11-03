@@ -121,7 +121,7 @@ const EXTRA={
  create_a_player_account:{en:'Create a player account',pl:'Załóż konto gracza'},
  noServer:{en:'No servers right now.',pl:'Brak serwerów.'},noFriends:{en:'No friends yet. Add a player by name to see when they are online.',pl:'Nie masz jeszcze znajomych. Dodaj gracza po nazwie, aby widzieć, kiedy jest online.'},
  online:{en:'Online',pl:'Online'},offline:{en:'Offline',pl:'Offline'},remove:{en:'Remove',pl:'Usuń'},
- firstStart:{en:'First start',pl:'Pierwszy start'},startingEngine:{en:'Starting the game engine',pl:'Uruchamianie silnika gry'},loadingMap:{en:'Loading the map',pl:'Wczytywanie mapy'},connectingServer:{en:'Connecting to the server',pl:'Łączenie z serwerem'},preparingMap:{en:'Preparing the map',pl:'Przygotowanie mapy'},joiningServer:{en:'Joining the game',pl:'Dołączanie do gry'},
+ firstStart:{en:'First start',pl:'Pierwszy start'},fromBrowser:{en:'{n} MB loaded from your browser, not downloaded again.',pl:'{n} MB wczytane z przeglądarki, bez ponownego pobierania.'},startingEngine:{en:'Starting the game engine',pl:'Uruchamianie silnika gry'},loadingMap:{en:'Loading the map',pl:'Wczytywanie mapy'},connectingServer:{en:'Connecting to the server',pl:'Łączenie z serwerem'},preparingMap:{en:'Preparing the map',pl:'Przygotowanie mapy'},joiningServer:{en:'Joining the game',pl:'Dołączanie do gry'},
  ready:{en:'Game running',pl:'Gra działa'},stopped:{en:'Game stopped',pl:'Gra zatrzymana'},
  noIsolation:{en:'The server does not send COOP/COEP headers. Run serve-isolated.py.',pl:'Serwer nie wysyła nagłówków COOP/COEP. Uruchom serve-isolated.py.'},
  server:{en:'Server',pl:'Serwer'},ping:{en:'Ping',pl:'Ping'},kia:{en:'KIA',pl:'KIA'},test:{en:'Test',pl:'Test'},demo:{en:'Demo',pl:'Demo'},
@@ -663,6 +663,15 @@ $('#srvAdmin').onchange=e=>{$('#sdAdminFields').classList.toggle('hidden',!e.tar
 // Safari runs out of stack while the engine collects garbage after a multiplayer map load (known, being fixed):
 // joining a server there is stopped with a clear message instead of a crash after a long load.
 const IS_SAFARI=/Safari\//.test(navigator.userAgent)&&!/Chrome\/|Chromium\/|CriOS\/|Edg\/|Firefox\/|FxiOS\//.test(navigator.userAgent);
+// Loading-screen slideshow per map (owner's pictures): slow crossfade with a Ken Burns drift (gentle zoom and pan, the
+// usual game loading-screen treatment). Changes by itself every 7 s; no controls. Other maps keep the default picture.
+const LOADING_SLIDES={Urban_Assault:['urban-assault-1','urban-assault-2','urban-assault-3'],SFSnakePlain:['sf-snake-plain-1']};
+let slideTimer=null;
+function startLoadingSlides(mapPackage){stopLoadingSlides();const list=LOADING_SLIDES[String(mapPackage||'').split('?')[0]];if(!list)return;const bg=$('#bg');bg.classList.add('slides');
+ const imgs=list.map((n,i)=>{const im=el('img','slide k'+(i%3));im.src='launcher/assets/loading/'+n+'.jpg';im.alt='';bg.appendChild(im);return im;});
+ let i=0;const show=()=>{imgs.forEach((im,k)=>{if(k===i){im.classList.remove('on');void im.offsetWidth;im.classList.add('on');}else im.classList.remove('on');});i=(i+1)%imgs.length;};
+ show();if(imgs.length>1)slideTimer=setInterval(show,7000);}
+function stopLoadingSlides(){clearInterval(slideTimer);slideTimer=null;const bg=$('#bg');bg.classList.remove('slides');bg.querySelectorAll('img.slide').forEach(x=>x.remove());}
 async function launchGame(srv){if(IS_SAFARI&&srv&&srv.address){const st=$('#sdStatus');if(st){st.textContent=t('safariMp');st.className='detail-status bad';}else alert(t('safariMp'));return;}
  // One account, one seat: if the server still lists this account (previous session not closed yet), say so instead of
  // joining twice. The server frees the seat within 30 s after a crash or closed tab.
@@ -670,7 +679,7 @@ async function launchGame(srv){if(IS_SAFARI&&srv&&srv.address){const st=$('#sdSt
   if(live&&(live.playerNames||[]).some(n=>String(n).toLowerCase()===me.username.toLowerCase())){const st=$('#sdStatus');const msg=t('stillOnServer');
    if(st){st.textContent=msg;st.className='detail-status bad';}toast(msg);return;}}catch{}}
  const s={...DEFAULTS,...localSettings()};if(running||!crossOriginIsolated)return;selectedTarget=srv;
- running=true;$('#playGo').disabled=true;
+ running=true;$('#playGo').disabled=true;startLoadingSlides(srv&&srv.mapPackage);
  // One loading screen from Join to the map: the download card stays up while the engine starts (its GPU check frame),
  // the original loading screens run and the map precaches; the game appears when it can be played (revealGame).
  reveal={wantMap:!!(new URLSearchParams(location.search).get('map')||srv.address||srv.mapPackage),entered:false,live:false,timer:0,server:!!srv.address};
@@ -685,7 +694,7 @@ async function launchGame(srv){if(IS_SAFARI&&srv&&srv.address){const st=$('#sdSt
  worker.onmessage=({data})=>{
   if(data.status==='AUDIO'){gameAudio?.handle(data.ops);return;}
   if(data.status==='LOG'){if(!gameRunning)loadingStage(data.line);const lvl=/^Bringing Level (\w+)\.myLevel up for play/.exec(data.line);if(lvl&&lvl[1].toLowerCase()!=='entry'){stopMenuMusic();mapEntered=true;if(pendingAdminLogin){const pw=pendingAdminLogin;pendingAdminLogin='';setTimeout(()=>window.aaConsole?.('AdminLogin '+pw),3000);}}if(mapEntered&&((lvl&&lvl[1].toLowerCase()==='entry')||/^Browse: Entry\.aao\?(disconnect|failed|closed)/i.test(data.line)))toOriginalMenu();(window.aaLog||=[]).push(data.line);if(window.aaLog.length>2000)window.aaLog.shift();if(/^AAPreLoginPage\.Opened\(\)/.test(data.line))lanPlay();if(/^Failed to obtain server list from MBS server/.test(data.line))onMasterServerFailure();return;}
-  if(data.status==='FILES'){dl.bytes=data.bytes;dl.file=data.name;dl.samples.push([performance.now(),data.bytes]);if(!gameRunning)renderDownload();return;}
+  if(data.status==='FILES'){dl.bytes=data.bytes;dl.stored=data.stored||0;dl.file=data.name;dl.samples.push([performance.now(),data.bytes]);if(!gameRunning)renderDownload();return;}
   if(data.status==='EXEC'){(window.aaExec||=[]).push(data);return;}
   if(data.status==='RENDERER'){window.aaRenderer=data.renderer;return;}
   if(data.status==='GAMMA'){applyGamma(data);return;}
@@ -708,27 +717,32 @@ async function launchGame(srv){if(IS_SAFARI&&srv&&srv.address){const st=$('#sdSt
 let selectedTarget=null;
 
 // Download panel (design 06). Files are fetched the first time the engine opens them, so the total is unknown up front:
-// the bar is determinate only when the previous successful start recorded its size (localStorage aaLoadBytes).
-const dl={bytes:0,file:'',samples:[],expected:0,timer:0};
+// the bar is determinate only when the previous successful start recorded its size (localStorage aaLoadBytes: bytes
+// downloaded plus bytes the browser already had). 'Downloaded' and the speed count the network only; pages kept in the
+// browser store (page-store.mjs) and code answered from the HTTP cache show as loaded from the browser.
+const dl={bytes:0,stored:0,file:'',samples:[],expected:0,timer:0};
 const nf=(v,d=0)=>new Intl.NumberFormat(lang==='pl'?'pl-PL':'en-US',{minimumFractionDigits:d,maximumFractionDigits:d}).format(v);
 const mb=b=>{const m=b/1048576;return nf(m,m<100?1:0);};
-function startDownload(srv){Object.assign(dl,{bytes:0,file:'',samples:[[performance.now(),0]],expected:Number(localStorage.getItem('aaLoadBytes'))||0});
+function startDownload(srv){Object.assign(dl,{bytes:0,stored:0,file:'',samples:[[performance.now(),0]],expected:Number(localStorage.getItem('aaLoadBytes'))||0});
  if(hubOn)leaveHub();else closeAll();$('#home').classList.add('hidden');$('#pageView').classList.add('hidden');document.body.classList.remove('paging');$('#download').classList.remove('hidden');
  $('#dlServer').textContent=srv.name+' · '+srv.map;$('#progressText').textContent=t('downloading_game_files');
  $('#progressDetail').classList.add('hidden');$('#progressTrack').classList.toggle('indeterminate',!dl.expected);
+ // Ask the browser to keep the stored game files under storage pressure (Chrome decides silently, Safari allows).
+ navigator.storage?.persisted?.().then(p=>p||navigator.storage.persist()).catch(()=>{});
  stopDownloadTimer();dl.timer=setInterval(renderDownload,500);renderDownload();$('#dlCancel').focus();}
 function stopDownloadTimer(){clearInterval(dl.timer);dl.timer=0;}
 function renderDownload(){const now=performance.now();while(dl.samples.length>2&&now-dl.samples[1][0]>3000)dl.samples.shift();
  const [t0,b0]=dl.samples[0],span=(now-t0)/1000,speed=span>0.4?(dl.bytes-b0)/span:0;
  const track=$('#progressTrack');
- if(dl.expected){const pct=Math.min(99,Math.floor(dl.bytes/dl.expected*100));$('#dlPct').textContent=pct+'%';$('#progressBar').style.width=pct+'%';track.setAttribute('aria-valuenow',String(pct));
-  $('#dlBytes').textContent=mb(dl.bytes)+' / '+mb(Math.max(dl.expected,dl.bytes))+' MB';
-  const left=Math.max(0,dl.expected-dl.bytes);$('#dlLeft').textContent=speed>1024&&left?t('about')+Math.max(1,Math.round(left/speed))+' s':'-';}
+ const done=dl.bytes+dl.stored;$('.dl-foot p').textContent=dl.stored>(1<<20)?t('fromBrowser',{n:mb(dl.stored)}):t('files_are_stored_in_your_browser_next_launch_wil');
+ if(dl.expected){const pct=Math.min(99,Math.floor(done/dl.expected*100));$('#dlPct').textContent=pct+'%';$('#progressBar').style.width=pct+'%';track.setAttribute('aria-valuenow',String(pct));
+  $('#dlBytes').textContent=mb(dl.bytes)+' MB';
+  const left=Math.max(0,dl.expected-done);$('#dlLeft').textContent=speed>1024&&left?t('about')+Math.max(1,Math.round(left/speed))+' s':'-';}
  else{$('#dlPct').textContent='';track.removeAttribute('aria-valuenow');$('#dlBytes').textContent=mb(dl.bytes)+' MB';$('#dlLeft').textContent=t('firstStart');}
  $('#dlSpeed').textContent=nf(speed/1048576,1)+' MB/s';
  $('#dlFile').textContent=dl.file?String(dl.file).replace(/^(\.\.?\/)+/,'').replace(/^.*?\b(Maps|System|Textures|StaticMeshes|Sounds|Music|Animations|Karma|Help)\//i,'$1/'):'';}
 // Cancel: stop the worker and go back to the server browser. The canvas was handed to the worker, so it is replaced.
-$('#dlCancel').onclick=()=>{stopDownloadTimer();stopMenuMusic();if(introState==='playing'){introState='done';$('#introVideo').pause();$('#introOverlay').classList.add('hidden');}gameAudio?.close();gameAudio=null;if(worker){worker.terminate();worker=null;}running=false;lanPlayed=false;enterCount=0;
+$('#dlCancel').onclick=()=>{stopLoadingSlides();stopDownloadTimer();stopMenuMusic();if(introState==='playing'){introState='done';$('#introVideo').pause();$('#introOverlay').classList.add('hidden');}gameAudio?.close();gameAudio=null;if(worker){worker.terminate();worker=null;}running=false;lanPlayed=false;enterCount=0;
  if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
  const fresh=screen.cloneNode(false);screen.replaceWith(fresh);bindScreen(fresh);
  $('#download').classList.add('hidden');$('#home').classList.remove('hidden');presence('launcher');open('play');refreshServers();};
@@ -769,9 +783,9 @@ function loadingStage(line){if(!reveal.wantMap)return;
  // That first frame takes seconds (textures and shaders go to the GPU); the game shows at the next frame report.
  if(reveal.server&&reveal.authorized&&reveal.entered&&/^Allocating \d+ byte dynamic index buffer/.test(line)){reveal.armed=true;later(15000);}}
 function liveTick(fps){if(reveal.armed&&fps>0&&!gameRunning){reveal.armed=false;clearTimeout(reveal.timer);reveal.timer=setTimeout(revealGame,300);}}
-function revealGame(){clearTimeout(reveal.timer);if(gameRunning)return;if(dl.bytes)localStorage.setItem('aaLoadBytes',String(dl.bytes));
+function revealGame(){clearTimeout(reveal.timer);if(gameRunning)return;if(dl.bytes+dl.stored)localStorage.setItem('aaLoadBytes',String(dl.bytes+dl.stored));
  showGame();const g=$('#game');g.style.transition='none';g.style.opacity='0';requestAnimationFrame(()=>{g.style.transition='opacity .35s ease';g.style.opacity='1';});}
-function showGame(){if(gameRunning)return;gameRunning=true;startTouchControls();closeAll();stopDownloadTimer();$('#download').classList.add('hidden');document.body.classList.add('playing');$('#home').classList.add('hidden');$('#game').classList.remove('hidden');$('#screen').focus();
+function showGame(){if(gameRunning)return;gameRunning=true;stopLoadingSlides();startTouchControls();closeAll();stopDownloadTimer();$('#download').classList.add('hidden');document.body.classList.add('playing');$('#home').classList.add('hidden');$('#game').classList.remove('hidden');$('#screen').focus();
  const srv=selectedTarget||servers.find(x=>x.id===selectedServer);$('#gameServer').textContent=srv?srv.name+' · '+srv.map:'';setGameStatus(0);
  $('#gameHint').innerHTML=t('mouseHint');enterCount=2;setTimeout(()=>{$('#gameHint').textContent='';},8000);}
 // Opening intro and menu music (owner's decision). The engine's own Bink intro (Movies/m_bink_aasf_intro.bik) does not
