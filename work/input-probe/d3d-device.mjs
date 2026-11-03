@@ -44,7 +44,7 @@ export function createDeviceBackend(canvas){
  };
 }
 // IDirect3DDevice9 adapter. Implemented methods are bounded; every other slot fails explicitly.
-export function createDeviceInterface({view,registerMethod,backend,base=0x2b00000,parent=0,parameters={width:0,height:0,backBufferFormat:22,autoDepthStencilFormat:0,enableAutoDepthStencil:0,refreshRate:0},creation={adapter:0,deviceType:1,focusWindow:0,behaviorFlags:0},allocate=()=>{throw new Error('D3D resource memory unavailable');},free=null,tableArena}){
+export function createDeviceInterface({view,registerMethod,backend,recreateBackend=null,base=0x2b00000,parent=0,parameters={width:0,height:0,backBufferFormat:22,autoDepthStencilFormat:0,enableAutoDepthStencil:0,refreshRate:0},creation={adapter:0,deviceType:1,focusWindow:0,behaviorFlags:0},allocate=()=>{throw new Error('D3D resource memory unavailable');},free=null,tableArena}){
  const INVALID=0x8876086c,LOST=0x88760868,POINTER=0x80004003;let refs=1,inScene=false,fvf=0,cursorShown=0,softwareVertexProcessing=!!(creation.behaviorFlags&0x20);const events=cappedLog();
  const put=(p,v)=>view.setUint32(p,v>>>0,true),get=p=>view.getUint32(p,true),valid=(p,n=4)=>Number.isInteger(p)&&p>0&&p+n<=view.byteLength;
  const sizes={28:9,29:9,16:2,31:3,34:6,35:4,46:3,62:2,63:2,71:3,72:3,73:2,74:2,101:5,102:3,103:3,105:2,115:4,116:4,117:2,118:3,79:2,59:3,60:1,61:2,30:5,32:3,33:3,36:7,0:3,1:1,2:1,3:1,4:1,5:1,6:2,7:2,8:3,9:2,10:4,11:4,12:2,15:1,17:5,18:5,19:3,20:2,21:4,22:3,23:9,26:7,27:7,81:4,82:7,86:3,87:2,88:2,91:3,93:2,94:4,95:4,96:4,97:4,98:4,99:4,106:3,108:2,109:4,110:4,111:4,112:4,113:4,114:4,37:3,38:3,39:2,40:2,41:1,42:1,43:7,44:3,45:3,47:2,48:2,49:2,50:2,51:3,52:3,53:3,54:3,55:3,56:3,57:3,58:3,64:3,65:3,66:4,67:4,68:4,69:4,70:2,75:2,76:2,77:2,78:1,83:5,89:2,90:2,92:2,100:5,104:2,107:2};
@@ -52,8 +52,8 @@ export function createDeviceInterface({view,registerMethod,backend,base=0x2b0000
  const ptr=base+119*4;put(ptr,base);
  let arenaCursor=ptr+4;const localTable=n=>{if(tableArena)return tableArena(n);const p=arenaCursor;arenaCursor+=n;return p;};
  const resources=createResourceFactory({view,registerMethod,allocate,free,events,devicePointer:ptr,tableArena:localTable,onRelease:o=>backend.releaseResource?.(o),readback:backend.readback?region=>backend.readback(region):null,writeback:backend.writeback?(region,rgba)=>backend.writeback(region,rgba):null});
- const backBuffer=resources.surface({width:parameters.width,height:parameters.height,format:parameters.backBufferFormat,usage:1,role:'backbuffer'});
- const depthSurface=parameters.enableAutoDepthStencil?resources.surface({width:parameters.width,height:parameters.height,format:parameters.autoDepthStencilFormat,usage:2,role:'auto depth stencil'}):null;
+ let backBuffer=resources.surface({width:parameters.width,height:parameters.height,format:parameters.backBufferFormat,usage:1,role:'backbuffer'});
+ let depthSurface=parameters.enableAutoDepthStencil?resources.surface({width:parameters.width,height:parameters.height,format:parameters.autoDepthStencilFormat,usage:2,role:'auto depth stencil'}):null;
  const state={renderTarget:backBuffer.pointer,depthStencil:depthSurface?depthSurface.pointer:0,viewport:{x:0,y:0,width:parameters.width,height:parameters.height,minZ:0,maxZ:1},scissor:[0,0,parameters.width,parameters.height],transforms:new Map(),textures:new Map(),stageStates:new Map(),samplerStates:new Map(),streams:new Map(),indices:0,vertexShader:0,pixelShader:0,vertexDeclaration:0,constants:{vertexF:new Map(),vertexI:new Map(),vertexB:new Map(),pixelF:new Map(),pixelI:new Map(),pixelB:new Map()},gammaRamp:null,material:null,lights:new Map(),lightsEnabled:new Map(),clipPlanes:new Map(),cursor:{x:0,y:0,hotspot:null,surface:0},dialogBoxMode:false,renderStates:new Map()};
  const identity=[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1];
  let recordingBlock=false,blockVtable=0,npatchSegments=0;const blocks=new Map();
@@ -170,6 +170,14 @@ export function createDeviceInterface({view,registerMethod,backend,base=0x2b0000
   // The original renderer resets its own state cache at the same time; keeping the old values here left stage 0 on
   // COLORARG1=DIFFUSE after the multiplayer join, so the world and menus were drawn without their textures.
   if(slot===16){events.push({method:'Reset'});
+   // New back buffer size (D3DPRESENT_PARAMETERS BackBufferWidth/Height; 0 keeps the current size): the backend is
+   // rebuilt at that size (canvas, colour and depth targets), the back buffer and depth surfaces are created anew.
+   const pp=a(1);if(valid(pp,56)){const w=get(pp)||parameters.width,h=get(pp+4)||parameters.height;
+    if((w!==parameters.width||h!==parameters.height)&&w>0&&h>0&&w<=8192&&h<=8192&&recreateBackend){
+     try{backend.dispose();}catch{}backend=recreateBackend({width:w,height:h});parameters.width=w;parameters.height=h;
+     backBuffer=resources.surface({width:w,height:h,format:parameters.backBufferFormat,usage:1,role:'backbuffer'});
+     depthSurface=parameters.enableAutoDepthStencil?resources.surface({width:w,height:h,format:parameters.autoDepthStencilFormat,usage:2,role:'auto depth stencil'}):null;
+     state.renderTarget=backBuffer.pointer;state.depthStencil=depthSurface?depthSurface.pointer:0;}}
    state.renderStates.clear();for(const [k,v] of [[7,parameters.enableAutoDepthStencil?1:0],[14,1],[23,4],[27,0],[19,2],[20,1],[171,1]])if(backend.states.supports?.(k)!==false){try{backend.states.set(k,v);}catch{}}
    state.stageStates.clear();state.samplerStates.clear();state.textures.clear();state.streams.clear();state.indices=0;state.vertexShader=0;state.pixelShader=0;state.vertexDeclaration=0;fvf=0;
    state.transforms.clear();state.lights.clear();state.lightsEnabled.clear();state.clipPlanes.clear();state.material=null;

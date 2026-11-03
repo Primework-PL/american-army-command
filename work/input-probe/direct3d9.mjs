@@ -70,7 +70,7 @@ export function createDirect3D9({view,registerMethod,backend,arenaStart=0x2a0000
    if(problems.length){Object.assign(events[events.length-1],{request,parameters:pp,result:NOTAVAILABLE,problems});return result(NOTAVAILABLE,slot);}
    if(typeof backend.createDevice!=='function')throw new Error('UNIMPLEMENTED_D3D9_METHOD: CreateDevice (backend has no device factory)');
    const deviceBackend=backend.createDevice({...pp});
-   const device=createDeviceInterface({view,registerMethod,backend:deviceBackend,base:alloc(480),parent:ptr,parameters:{...pp},creation:{adapter:request.adapter,deviceType:request.deviceType,focusWindow:request.focusWindow,behaviorFlags:request.behaviorFlags},allocate,free,tableArena:alloc});o.refs++;
+   const device=createDeviceInterface({view,registerMethod,backend:deviceBackend,recreateBackend:size=>backend.createDevice({...pp,...size}),base:alloc(480),parent:ptr,parameters:{...pp},creation:{adapter:request.adapter,deviceType:request.deviceType,focusWindow:request.focusWindow,behaviorFlags:request.behaviorFlags},allocate,free,tableArena:alloc});o.refs++;
    if(pp.windowed)[pp.width,pp.height].forEach((v,i)=>put(request.parameters+i*4,v));
    devices.set(device.pointer,device);put(request.output,device.pointer);
    Object.assign(events[events.length-1],{request,parameters:pp,result:0,devicePointer:device.pointer,backendSource:deviceBackend.source||backend.source,scope:'original CreateDevice served by the adapter device subset; unimplemented device methods fail explicitly'});
