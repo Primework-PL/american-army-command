@@ -56,7 +56,7 @@ if(process.env.AAC_REQUIRE_AUTH!=='1'){try{armyOps=fs.readFileSync(resolveFile('
 const graphicsBackend={source:'Dedicated server: no rendering',available:()=>true,createDevice:parameters=>createFixtureDevice(parameters)};
 let session;
 try{
- const r=await testEngine(read,undefined,{network,graphicsBackend,readSync,map:`${map}?game=${game}${extra}?dedicated`,interactive:true,onLog:log,iniOverrides:armyOps?{'ArmyOps.ini':armyOps}:{},
+ const r=await testEngine(read,undefined,{network,graphicsBackend,readSync,extraHeapMB:Number(process.env.AAC_EXTRA_HEAP_MB||512),map:`${map}?game=${game}${extra}?dedicated`,interactive:true,onLog:log,iniOverrides:armyOps?{'ArmyOps.ini':armyOps}:{},
   executionBudgetMs:3600000,executionBudgetNow:()=>{const t=process.cpuUsage();return (t.user+t.system)/1000;}});
  session=r.interactive;if(!session)throw Error('engine did not reach the live loop: '+(r.status||'unknown'));
 }catch(error){console.error('Server failed to start: '+error.message.slice(0,2000));process.exit(1);}
