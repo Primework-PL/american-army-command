@@ -1027,3 +1027,8 @@ body.hfx-intro #hubFx,body.hfx-switch #hubFx,body.hfx-outro #hubFx{visibility:vi
 .topbar nav .btn-top.btn-bug{padding:0 12px;color:var(--aac-gold-text)}
 body.hub .btn-bug{display:none}
 .btn-bar-bug{gap:8px}
+
+/* AAO285 logo: big lockup in the start-page hero; the top-left logo is not repeated there */
+.home .hero-logo{display:block;width:min(560px,80vw);height:auto;margin:0 0 26px -6px;filter:drop-shadow(0 14px 34px rgba(0,0,0,.65))}
+body:not(.hub) .topbar .logo{visibility:hidden}
+@media (max-height:760px){.home .hero-logo{width:min(420px,70vw);margin-bottom:16px}}

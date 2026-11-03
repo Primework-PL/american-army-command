@@ -40,8 +40,11 @@ body.scrolled .photo{filter:brightness(.55) saturate(.9);transition:filter .4s}
 .topbar-in{display:flex;align-items:center;justify-content:space-between;gap:20px;padding-top:20px;padding-bottom:20px}
 body.scrolled .topbar{background:rgba(11,12,14,.72);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);box-shadow:0 1px 0 var(--aac-edge-glass)}
 body.scrolled .topbar-in{padding-top:12px;padding-bottom:12px}
-.logo img{display:block;width:auto;height:46px;object-fit:contain;transition:height .25s}
-body.scrolled .logo img{height:38px}
+.logo img{display:block;width:auto;height:58px;object-fit:contain;transition:height .25s,opacity .25s}
+body.scrolled .logo img{height:50px}
+/* Home: the big logo sits in the hero; the header logo appears once the hero is scrolled away */
+.hero-logo{display:block;width:min(560px,82vw);height:auto;margin:0 0 26px -6px;filter:drop-shadow(0 14px 34px rgba(0,0,0,.65))}
+body.has-hero-logo:not(.scrolled) .topbar .logo img{opacity:0;pointer-events:none}
 .topnav{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
 .lang{position:relative}
 .lang-current{gap:8px;letter-spacing:.06em;text-transform:none;font-size:15px}
@@ -189,7 +192,7 @@ table.rk{width:100%;border-collapse:separate;border-spacing:0 6px}
   .feature .media{min-height:180px;-webkit-mask-image:linear-gradient(0deg,transparent,#000 50%);mask-image:linear-gradient(0deg,transparent,#000 50%)}.feature.wide .body{padding:6px 24px 26px}
   .side{align-items:flex-start}.disclaimer{text-align:left}.btn-play{min-width:0;width:100%}.hero-in{padding-top:120px}.maps{grid-auto-columns:78%}.scroll-btns{display:none}
   .srow{grid-template-columns:64px minmax(0,1fr) 90px}.srow .thumb{width:64px;height:40px}.srow .flag,.srow-head>span:nth-child(2),.srow-head>span:first-child{display:none}.srow .go{display:none}}
-@media (max-width:640px){.ranks{grid-template-columns:repeat(4,1fr)}.logo img{height:32px}.topnav .btn-top{padding:0 12px}}
+@media (max-width:640px){.ranks{grid-template-columns:repeat(4,1fr)}.logo img{height:38px}.hero-logo{width:min(420px,88vw);margin-bottom:18px}.topnav .btn-top{padding:0 12px}}
 
 .btn-discord .ico-discord{width:22px;height:22px;flex:none}
 .topnav .btn-top,.topnav .lang-current{height:var(--aac-h-small,44px);line-height:1}
