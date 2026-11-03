@@ -2826,5 +2826,409 @@
  "noCountryMatch": {
   "en": "No country matches.",
   "pl": "Żaden kraj nie pasuje."
+ },
+ "noClanYet": {
+  "en": "No clans yet",
+  "pl": "Brak klanu"
+ },
+ "clClan": {
+  "en": "Clan",
+  "pl": "Klan"
+ },
+ "clClans": {
+  "en": "Clans",
+  "pl": "Klany"
+ },
+ "clMyClan": {
+  "en": "My clan",
+  "pl": "Mój klan"
+ },
+ "clYourClan": {
+  "en": "Your clan",
+  "pl": "Twój klan"
+ },
+ "clCenterSub": {
+  "en": "Your clan, invitations and join requests.",
+  "pl": "Twój klan, zaproszenia i prośby o dołączenie."
+ },
+ "clNoClanLead": {
+  "en": "No clans yet. Create your own clan or join one from the Tracker.",
+  "pl": "Nie masz jeszcze klanu. Załóż własny albo dołącz do jednego z Trackera."
+ },
+ "clNewInvite": {
+  "en": "New clan invitation: {c}",
+  "pl": "Nowe zaproszenie do klanu: {c}"
+ },
+ "clInvitesN": {
+  "en": "Clan invitations ({n})",
+  "pl": "Zaproszenia do klanu ({n})"
+ },
+ "clInvitations": {
+  "en": "Invitations",
+  "pl": "Zaproszenia"
+ },
+ "clNoInvites": {
+  "en": "No invitations.",
+  "pl": "Brak zaproszeń."
+ },
+ "clInvitedBy": {
+  "en": "Invited by {n} on {d}",
+  "pl": "Zaprasza {n}, {d}"
+ },
+ "clMembersN": {
+  "en": "{n} members",
+  "pl": "członków: {n}"
+ },
+ "clAccept": {
+  "en": "Accept",
+  "pl": "Przyjmij"
+ },
+ "clDecline": {
+  "en": "Decline",
+  "pl": "Odrzuć"
+ },
+ "clDeclined": {
+  "en": "Invitation declined",
+  "pl": "Zaproszenie odrzucone"
+ },
+ "clLeaveFirst": {
+  "en": "Leave your clan first",
+  "pl": "Najpierw opuść swój klan"
+ },
+ "clJoined": {
+  "en": "You joined {c}",
+  "pl": "Dołączyłeś do {c}"
+ },
+ "clAskedOn": {
+  "en": "Asked on {d}",
+  "pl": "Prośba z {d}"
+ },
+ "clCancelRequest": {
+  "en": "Cancel request",
+  "pl": "Anuluj prośbę"
+ },
+ "clRequestCancelled": {
+  "en": "Request cancelled",
+  "pl": "Prośba anulowana"
+ },
+ "clYourRequests": {
+  "en": "Your join requests",
+  "pl": "Twoje prośby o dołączenie"
+ },
+ "clCreate": {
+  "en": "Create clan",
+  "pl": "Załóż klan"
+ },
+ "clBrowse": {
+  "en": "Browse clans",
+  "pl": "Przeglądaj klany"
+ },
+ "clCreateSub": {
+  "en": "You become the leader. One clan per player.",
+  "pl": "Zostajesz liderem. Jeden klan na gracza."
+ },
+ "clTag": {
+  "en": "Clan tag",
+  "pl": "Tag klanu"
+ },
+ "clTagRule": {
+  "en": "2-6 characters: letters, digits and = - _ . ! ^ ~ *. Shown in brackets, e.g. [=PL=].",
+  "pl": "2-6 znaków: litery, cyfry i = - _ . ! ^ ~ *. Wyświetlany w nawiasach, np. [=PL=]."
+ },
+ "clName": {
+  "en": "Clan name",
+  "pl": "Nazwa klanu"
+ },
+ "clNameRule": {
+  "en": "3-32 characters: letters, digits, spaces and - _ . ' & ! ^ : ( ) [ ].",
+  "pl": "3-32 znaki: litery, cyfry, spacje i - _ . ' & ! ^ : ( ) [ ]."
+ },
+ "clNamePh": {
+  "en": "Clan name",
+  "pl": "Nazwa klanu"
+ },
+ "clDescription": {
+  "en": "Description",
+  "pl": "Opis"
+ },
+ "clDescPh": {
+  "en": "Who you are, when you play, what you look for (optional, up to 500 characters)",
+  "pl": "Kim jesteście, kiedy gracie, kogo szukacie (opcjonalnie, do 500 znaków)"
+ },
+ "clJoining": {
+  "en": "Joining",
+  "pl": "Dołączanie"
+ },
+ "clByRequest": {
+  "en": "By request",
+  "pl": "Na prośbę"
+ },
+ "clOpenJoin": {
+  "en": "Open to everyone",
+  "pl": "Otwarty dla wszystkich"
+ },
+ "clCreated": {
+  "en": "Clan {c} created",
+  "pl": "Klan {c} założony"
+ },
+ "clPlayerName": {
+  "en": "Player name",
+  "pl": "Nick gracza"
+ },
+ "clInviteTitle": {
+  "en": "Invite to {c}",
+  "pl": "Zaproś do {c}"
+ },
+ "clInviteSub": {
+  "en": "The player sees the invitation in his account menu.",
+  "pl": "Gracz zobaczy zaproszenie w menu konta."
+ },
+ "clInvite": {
+  "en": "Invite player",
+  "pl": "Zaproś gracza"
+ },
+ "clInviteTo": {
+  "en": "Invite to {c}",
+  "pl": "Zaproś do {c}"
+ },
+ "clInvited": {
+  "en": "Invited",
+  "pl": "Zaproszono"
+ },
+ "clInviteSent": {
+  "en": "Invitation sent to {n}",
+  "pl": "Wysłano zaproszenie do {n}"
+ },
+ "clJoinedNow": {
+  "en": "{n} joined the clan",
+  "pl": "{n} dołączył do klanu"
+ },
+ "clLeader": {
+  "en": "Leader",
+  "pl": "Lider"
+ },
+ "clSignInToJoin": {
+  "en": "Sign in to join",
+  "pl": "Zaloguj się, aby dołączyć"
+ },
+ "clAcceptInvite": {
+  "en": "Accept invitation",
+  "pl": "Przyjmij zaproszenie"
+ },
+ "clJoin": {
+  "en": "Join clan",
+  "pl": "Dołącz do klanu"
+ },
+ "clRequestJoin": {
+  "en": "Request to join",
+  "pl": "Poproś o dołączenie"
+ },
+ "clRequestSent": {
+  "en": "Request sent, waiting for the leader",
+  "pl": "Prośba wysłana, czeka na lidera"
+ },
+ "clInOtherClan": {
+  "en": "You are in another clan",
+  "pl": "Jesteś w innym klanie"
+ },
+ "clSettings": {
+  "en": "Clan settings",
+  "pl": "Ustawienia klanu"
+ },
+ "clTransferFirst": {
+  "en": "Make another member leader before you leave",
+  "pl": "Zanim odejdziesz, przekaż przywództwo innemu członkowi"
+ },
+ "clLeave": {
+  "en": "Leave clan",
+  "pl": "Opuść klan"
+ },
+ "clLeaveTitle": {
+  "en": "Leave {c}?",
+  "pl": "Opuścić {c}?"
+ },
+ "clLeaveSub": {
+  "en": "You can join again only by invitation or request.",
+  "pl": "Wrócić możesz tylko przez zaproszenie albo prośbę."
+ },
+ "clLeft": {
+  "en": "You left the clan",
+  "pl": "Opuściłeś klan"
+ },
+ "clDisband": {
+  "en": "Disband clan",
+  "pl": "Rozwiąż klan"
+ },
+ "clDisbandTitle": {
+  "en": "Disband {c}?",
+  "pl": "Rozwiązać {c}?"
+ },
+ "clDisbandSub": {
+  "en": "Every member leaves and the tag becomes free. This cannot be undone.",
+  "pl": "Wszyscy członkowie odchodzą, a tag się zwalnia. Tego nie można cofnąć."
+ },
+ "clTypeTag": {
+  "en": "Type {c} to confirm",
+  "pl": "Wpisz {c}, aby potwierdzić"
+ },
+ "clDisbanded": {
+  "en": "Clan disbanded",
+  "pl": "Klan rozwiązany"
+ },
+ "clDiscord": {
+  "en": "Discord invite",
+  "pl": "Zaproszenie na Discord"
+ },
+ "clStaffTools": {
+  "en": "Staff: clan",
+  "pl": "Obsługa: klan"
+ },
+ "clRename": {
+  "en": "Rename",
+  "pl": "Zmień nazwę"
+ },
+ "clAction": {
+  "en": "Action",
+  "pl": "Akcja"
+ },
+ "clApply": {
+  "en": "Apply",
+  "pl": "Wykonaj"
+ },
+ "clApprove": {
+  "en": "Approve",
+  "pl": "Przyjmij"
+ },
+ "clReject": {
+  "en": "Reject",
+  "pl": "Odrzuć"
+ },
+ "clInvitedOn": {
+  "en": "Invited on {d}",
+  "pl": "Zaproszony {d}"
+ },
+ "clRevoke": {
+  "en": "Withdraw",
+  "pl": "Wycofaj"
+ },
+ "clPending": {
+  "en": "Waiting for an answer",
+  "pl": "Czeka na odpowiedź"
+ },
+ "clActivity": {
+  "en": "Recent activity",
+  "pl": "Ostatnia aktywność"
+ },
+ "clNoActivity": {
+  "en": "No activity yet.",
+  "pl": "Na razie brak aktywności."
+ },
+ "clManage": {
+  "en": "Manage",
+  "pl": "Zarządzaj"
+ },
+ "clPromote": {
+  "en": "Make officer",
+  "pl": "Mianuj oficerem"
+ },
+ "clDemote": {
+  "en": "Make member",
+  "pl": "Zdegraduj do członka"
+ },
+ "clPromoted": {
+  "en": "{n} is now an officer",
+  "pl": "{n} jest teraz oficerem"
+ },
+ "clDemoted": {
+  "en": "{n} is now a member",
+  "pl": "{n} jest teraz członkiem"
+ },
+ "clMakeLeader": {
+  "en": "Make leader",
+  "pl": "Przekaż przywództwo"
+ },
+ "clTransferSub": {
+  "en": "{n} becomes the leader, you become an officer.",
+  "pl": "{n} zostaje liderem, Ty zostajesz oficerem."
+ },
+ "clTransferred": {
+  "en": "{n} is the new leader",
+  "pl": "{n} jest nowym liderem"
+ },
+ "clKick": {
+  "en": "Remove from clan",
+  "pl": "Usuń z klanu"
+ },
+ "clKickTitle": {
+  "en": "Remove {n}?",
+  "pl": "Usunąć {n}?"
+ },
+ "clKickSub": {
+  "en": "The player leaves the clan at once.",
+  "pl": "Gracz od razu opuszcza klan."
+ },
+ "clKicked": {
+  "en": "{n} removed from the clan",
+  "pl": "{n} usunięty z klanu"
+ },
+ "clRole_leader": {
+  "en": "Leader",
+  "pl": "Lider"
+ },
+ "clRole_officer": {
+  "en": "Officer",
+  "pl": "Oficer"
+ },
+ "clRole_member": {
+  "en": "Member",
+  "pl": "Członek"
+ },
+ "clRoleCol": {
+  "en": "Role",
+  "pl": "Funkcja"
+ },
+ "clEvMatch": {
+  "en": "{n} played {m}: {k} kills, {s} score",
+  "pl": "{n} zagrał {m}: {k} zabójstw, {s} pkt"
+ },
+ "clEv_create": {
+  "en": "{n} founded the clan",
+  "pl": "{n} założył klan"
+ },
+ "clEv_join": {
+  "en": "{n} joined",
+  "pl": "{n} dołączył"
+ },
+ "clEv_leave": {
+  "en": "{n} left",
+  "pl": "{n} odszedł"
+ },
+ "clEv_kick": {
+  "en": "{n} removed {p}",
+  "pl": "{n} usunął {p}"
+ },
+ "clEv_promote": {
+  "en": "{n} made {p} an officer",
+  "pl": "{n} mianował {p} oficerem"
+ },
+ "clEv_demote": {
+  "en": "{n} made {p} a member",
+  "pl": "{n} zdegradował {p} do członka"
+ },
+ "clEv_transfer": {
+  "en": "{n} handed the leadership to {p}",
+  "pl": "{n} przekazał przywództwo {p}"
+ },
+ "clEv_invite": {
+  "en": "{n} invited {p}",
+  "pl": "{n} zaprosił {p}"
+ },
+ "clEv_rename": {
+  "en": "Staff renamed the clan",
+  "pl": "Obsługa zmieniła nazwę klanu"
+ },
+ "clEyebrow": {
+  "en": "Tracker · Clans",
+  "pl": "Tracker · Klany"
  }
 }

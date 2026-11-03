@@ -3,6 +3,23 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-03 [MAC] Clans: create, invite, join, roles, clan profile, clan tracker
+
+- Asked (owner): clans must exist: players invite each other and join, every clan has a profile with its members,
+  and there is a clan tracker.
+- Done: clans.py (outputs/aa-clans.json; one clan per player; tag 2-6 unique without case, name 3-32, reserved staff
+  tags; leader/officer/member; invite, accept/decline, request + approve/reject or open joining, leave, kick,
+  promote/demote, transfer, disband by typing the tag; rate limits; 14-day invites; 64 members). clan_tracker.py sums
+  members' tracked stats (kills, deaths, K/D, score, time, average honor, 7-day activity, positions, events, matches).
+  API: GET /api/clans, /api/clans/me, /api/clans/<tag>, /api/stats/clans (q, sort, order, page), POST
+  /api/clans/<action> (same-origin JSON only). Staff with clan.manage (Game Admin and up) rename/disband from the
+  clan page, audited. /api/profile/<name> and Tracker rows carry the clan.
+- Play UI: launcher/clans.mjs + clans.css: clan profile with banner, leader, description, members with role, rank,
+  honor, flag; Join / Request / Accept / Leave / Invite / settings / member menu (promote, demote, make leader,
+  remove); pending requests and invites for officers; Recent activity tab; account menu "Clan" with invitation count
+  and a dot on the account button; Create clan / Invitations / Invite to my clan in the jacket. Texts: strings.json cl*.
+- Tests: test-clans.py. Open: website clan profile (shares clans.mjs read-only, after the Tracker sync lands).
+
 ## 2026-11-03 [MAC] In-game Honor = profile Honor (server sets PRI._iTrust)
 
 - Asked (owner): in game he saw a different Honor than on his profile; in-game Honor must equal the profile Honor of

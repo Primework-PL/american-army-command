@@ -2,6 +2,7 @@
 // Look and copy follow design/ (source of truth: design/README.md); UI text comes from strings.json (EN default, PL second).
 import {createAudioPlayer} from './audio-player.mjs';
 import {attachTouchControls,wantsTouchControls} from './touch-controls.mjs';
+import {initClans} from './clans.mjs';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 // Owner placeholders from design/README.md section 8. Replace them here when the real values exist; a value that still
 // contains [BRACKETS] is shown as text and its button stays disabled.
@@ -178,6 +179,7 @@ function paintAvatar(el,user){el.textContent='';if(user?.avatar){const i=documen
 const monthYear=ts=>lang==='pl'?new Date(ts*1000).toLocaleDateString('pl-PL',{day:'numeric',month:'long',year:'numeric'}).replace(/^\d+\s+/,''):new Date(ts*1000).toLocaleDateString('en-US',{month:'long',year:'numeric'});
 
 async function refreshMe(){try{me=await api('me');}catch{me=null;}
+ clanUI?.refresh();
  if(me)try{const p=await api('stats/player/'+encodeURIComponent(me.username));me.stats={...me.stats,honor:p.stats.honor.level};me.rank=p.stats.rank;}catch{}
  if(me?.settings?.language&&me.settings.language!==lang){lang=me.settings.language;localStorage.setItem('aaLang',lang);applyLanguage();}else renderMe();}
 function renderMe(){document.body.classList.toggle('signed-in',!!me);$('#guest').classList.toggle('hidden',!!me);$('#account').classList.toggle('hidden',!me);if(!me)return $('#userMenu').classList.add('hidden');
@@ -1293,6 +1295,10 @@ window.addEventListener('hashchange',route);
 function go(hash){if(location.hash===hash)route();else location.hash=hash;}
 async function copyText(btn,text){try{await navigator.clipboard.writeText(text);btn.textContent=t('copied');}catch{btn.textContent=t('copyFailed');}const k=btn.dataset.i18n;setTimeout(()=>{btn.textContent=t(k);},2000);}
 const btnEl=(cls,key,onclick)=>{const b=i18nEl('button','btn '+cls,key);b.type='button';if(onclick)b.onclick=onclick;return b;};
+// Clans (clans.mjs): clan profile, Create clan, invitations in the account menu, invite from the jacket. var: refreshMe may run first.
+var clanUI=initClans({el,i18nEl,t,api,flagImg,countryName,insignia,playerLink,panel,emptyEl,btnEl,nf,kdEl,kdTier,fmtKD,hours,dateStr,dateTime,go,copyText,dialog,field,segPick,toast,showPage,mapThumbEl,canStaff,
+ me:()=>me,refreshMe,renderRoute,openAuth:()=>open('auth'),openClansTab:()=>{rk.tab='clans';rk.page=1;rk.sort=null;if(location.hash==='#/ranking')renderRanking();else go('#/ranking');}});
+setInterval(()=>{if(me)clanUI.refresh();},60000);
 
 // Player profile: personnel jacket
 let jacketReq=0;
@@ -1319,13 +1325,13 @@ async function renderJacket(name){const req=++jacketReq;showPage('profile');cons
   hb2.onclick=()=>{const hidden=pop.classList.toggle('hidden');hb2.setAttribute('aria-expanded',String(!hidden));hb2.classList.toggle('open',!hidden);};hw.append(hb2,pop);nameRow.appendChild(hw);}
  const meta=el('div','jacket-meta');const rk=el('span','rank-chip');rk.append(insignia(s.rank,22),el('span','',s.rank.name));meta.appendChild(rk);
  if(p.country){const c=el('span','with-flag');c.append(flagImg(p.country),countryName(p.country));meta.appendChild(c);}
- if(p.clan)meta.appendChild(clanLink(p.clan.tag,'['+p.clan.tag+'] '+p.clan.name));
+ clanUI.jacketMeta(p,own,meta);   // clan line: [TAG] name, or No clan yet (clans.mjs)
  meta.appendChild(el('span',p.online?'status-on':'status-off',p.inGame?t('onlineInGameC'):p.online?t('online'):t('offline')));
  const badges=el('div','jacket-badges');const imp=p.stats?.imported||p.imported;if(imp)for(const b of imp.badges||[])badges.appendChild(el('span','tag tag-badge',b));
  const acts=el('div','jacket-actions');
  if(own)acts.appendChild(iconBtn('btn-outline','edit',t('editProfile'),()=>open('profileSettings')));
  if(me&&!own&&!me.friends.some(f=>f.toLowerCase()===p.name.toLowerCase())){const b=iconBtn('btn-row','friend',t('add_friend'),async()=>{b.disabled=true;try{await api('friends/add',{username:p.name});await refreshMe();b.lastChild.textContent=t('friendAdded');}catch(err){b.disabled=false;b.lastChild.textContent=err.message;}});acts.appendChild(b);}
- if(p.clan)acts.appendChild(btnEl('btn-outline','open_clan',()=>go('#/clan/'+encodeURIComponent(p.clan.tag))));
+ clanUI.jacketActions(p,own,acts);   // Open clan / Create clan / Invite to my clan (clans.mjs)
  if(me&&!own)acts.appendChild(iconBtn('btn-outline','chat',t('messagePrivately'),()=>messagePlayer(p.name)));
  if(me&&!own&&canStaff('user.card'))acts.appendChild(iconBtn('btn-outline btn-staff','shield',t('userCard'),()=>userCard(p.name)));
  if(me&&!own)acts.appendChild(iconBtn('btn-outline btn-report','flag',t('reportPlayer'),()=>openReport(p.name)));
@@ -1459,33 +1465,8 @@ function drawRanking(){const d=rkData;
  if(players&&d.me){const sm=el('div','show-me');sm.append(el('span','mono pos top','#'+d.me.position),insignia(d.me.rank,24),el('span','n',d.me.name),el('span','mono hint',t('killsKd',{k:nf(d.me.kills),d:fmtKD(d.me.kd)})));
   if(d.me.page)sm.appendChild(btnEl('btn-link','show_me',()=>{rk.page=d.me.page;loadRanking();}));foot.appendChild(sm);}}
 
-// Clan profile
-let clanReq=0;
-async function renderClan(tag){const req=++clanReq;showPage('clan');const box=$('#clan');let c;
- try{c=await api('stats/clan/'+encodeURIComponent(tag));}catch(err){if(req!==clanReq)return;box.replaceChildren(i18nEl('p','eyebrow','rankingClans'),panel('','',emptyEl(err.status===404?'noSuchClan':'statsUnavailable')));return;}
- if(req!==clanReq)return;
- const badge=el('span','clan-badge mono','['+c.tag+']');const info=el('div','clan-info');const meta=el('div','jacket-meta');
- if(c.country){const x=el('span','with-flag');x.append(flagImg(c.country),countryName(c.country));meta.appendChild(x);}
- const tg=el('span');tg.append(t('tag')+' ',el('b','gold mono','['+c.tag+']'));meta.append(tg,el('span','',t('registered',{d:dateStr(c.created)})));if(c.position)meta.appendChild(el('span','',t('clanPos',{n:c.position})));
- const acts=el('div','jacket-actions');if(c.discord)acts.appendChild(Object.assign(i18nEl('a','btn btn-outline','clan_discord'),{href:c.discord,target:'_blank',rel:'noopener'}));
- const share=btnEl('btn-outline','share',()=>copyText(share,location.origin+location.pathname+'#/clan/'+encodeURIComponent(c.tag)));acts.appendChild(share);
- info.append(i18nEl('span','label','clan_profile'),el('h1','jacket-name',c.name),meta,acts);
- const figs=el('div','clan-figs');const fig=(l,v,cls)=>{const x=el('div','tile');x.append(i18nEl('span','label',l),el('span','mono big '+(cls||''),v));return x;};
- figs.append(fig('members',String(c.members.length)),fig('avg_honor',String(c.avgHonor),'h'),fig('online_now',String(c.online),'k'),fig('time_played',hours(c.totals.seconds)));
- const head=el('section','panel clan-head');const l=el('div','jacket-id');l.append(badge,info);head.append(l,figs);
- const tot=el('div','stat-tiles');const n=c.members.length;
- const tile=(label,val,cls,sub)=>{const x=el('div','stat-tile');x.append(i18nEl('span','label',label),el('span','big mono '+cls,val),el('span','hint',sub));return x;};
- tot.append(tile('total_kills',nf(c.totals.kills),'k',t('sumOf',{n})),tile('total_deaths',nf(c.totals.deaths),'d',t('sumOf',{n})),tile('kdLabel',fmtKD(c.totals.kd),'kdv '+kdTier(c.totals.kd),t('clan_average')),tile('total_score',nf(c.totals.score),'sc',c.position?t('clanPos',{n:c.position}):''));
- const pan=el('section','panel'),tabs=el('div','seg seg-lg'),body=el('div','rk-table');let tab='members';
- const draw=()=>{tabs.querySelectorAll('button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===tab)));
-  if(tab==='members'){const hd=el('div','rk-row rk-members rk-hd');for(const [k,cl] of [['member',''],['honor','r'],['kills','r'],['deaths','r'],['kdLabel','r'],['score','r'],['joined',''],['time','r'],['status','']])hd.appendChild(i18nEl('span','label '+cl,k));
-   body.replaceChildren(hd,...c.members.map(m=>{const r=el('div','rk-row rk-members'),nm=el('span','pl');if(m.country)nm.appendChild(flagImg(m.country));nm.append(insignia(m.rank,22),playerLink(m.name));if(m.leader)nm.appendChild(i18nEl('span','tag tag-official','leader'));
-    r.append(nm,el('span','mono r h',String(m.honor)),el('span','mono r k',nf(m.kills)),el('span','mono r d',nf(m.deaths)),kdEl(m.kd,'r'),el('span','mono r sc',nf(m.score)),el('span','hint',dateStr(m.joined)),el('span','mono r',hours(m.seconds)),el('span',m.online?'status-on':'hint',t(m.online?'online':'offline')));return r;}));}
-  else{if(!c.maps.length)return body.replaceChildren(emptyEl('noMapsYet'));const hd=el('div','rk-row rk-cmaps rk-hd');for(const [k,cl] of [['map_2',''],['kills','r'],['deaths','r'],['kdLabel','r'],['score','r'],['time','r']])hd.appendChild(i18nEl('span','label '+cl,k));hd.prepend(el('span'));
-   body.replaceChildren(hd,...c.maps.map(m=>{const r=el('div','rk-row rk-cmaps');r.append(mapThumbEl(m.map),el('span','pl',m.map),el('span','mono r k',nf(m.kills)),el('span','mono r d',nf(m.deaths)),kdEl(m.kd,'r'),el('span','mono r sc',nf(m.score)),el('span','mono r',hours(m.seconds)));return r;}));}};
- for(const [k,l] of [['members',t('membersN',{n})],['maps',t('map_stats')]]){const b=el('button','btn',l);b.type='button';b.dataset.tab=k;b.setAttribute('role','tab');b.onclick=()=>{tab=k;draw();};tabs.appendChild(b);}
- pan.append(tabs,body);draw();
- box.replaceChildren(i18nEl('p','eyebrow','rankingClans'),head,tot,pan);}
+// Clan profile: clans.mjs (actions for the viewer's role, pending requests, recent activity).
+function renderClan(tag){return clanUI.renderClan(tag);}
 
 // Presence: real online count from heartbeats.
 let where='launcher';function presence(w){if(w)where=w;if(me)api('presence',{where}).then(d=>{$('#onlineCount').textContent=d.online;$('#hubOnline').textContent=d.online;online=d.online;renderHeader();}).catch(()=>{});}
