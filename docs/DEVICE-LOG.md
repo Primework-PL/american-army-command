@@ -3,6 +3,17 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-04 [MAC] Deployed for the PC test: gate in launcher.js, files.json without missing files
+
+- play.aao285.gg now runs: the join fix (map shows at its first frame, sound with it), in-game Disconnect/Exit/Quit = red
+  Exit, game Settings opens the launcher panel, and the PC's desktop gate in launcher.js (4d2d00c). Matchmaking (5aad070)
+  is NOT deployed yet: a client crash (0x30b7230 on join, 0x32df950 after a death in round 2) is being fixed first.
+- /opt/aac/game-root/files.json filtered to files that exist under raw-files/ and without System/conf/*: 842 of 1035
+  entries (backup /root/files.json.before-filter-*). "Install all" should no longer hit 404s; the app's 404 skip stays as a guard.
+- desktopFilesNeeded added in de/nl/cs/hr/es/fr (npm test needs every text in every language).
+- PC, next: owner's real sign-in + full install + join Official #1 (FPS, Disconnect/Exit, Settings), cross-play with the
+  browser on the MAC, then rebuild the Windows zip/installer.
+
 ## 2026-11-04 [PC] Desktop launcher on Windows: builds, first test, download fix, play gate (sign in > install > play)
 
 - Built on the PC (Node 24.15, Windows 11): `npm ci`, `npm run sync-preload`, then
