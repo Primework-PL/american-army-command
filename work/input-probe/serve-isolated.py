@@ -49,7 +49,7 @@ STAFF=Staff(ACCOUNTS,CHAT,REPORTS,ADMIN.audit,STATS)
 DMS=DirectMessages(str(DATA/'aa-dm.json'));ADMIN.dm=DMS
 GIFS=Gifs()
 # Clans (clans.py, aa-clans.json); their stats are the members' tracked stats summed by stats_api/clan_tracker.
-CLANS=Clans(DATA/'aa-clans.json',ACCOUNTS);STATS.attach_clans(CLANS)
+CLANS=Clans(DATA/'aa-clans.json',ACCOUNTS);STATS.attach_clans(CLANS);ADMIN.clans=CLANS
 # Bug reports (bugs.py, aa-bugs.json + bug-shots/): players and guests send, staff triage in play, admins in the console.
 BUGS=Bugs(DATA/'aa-bugs.json');ADMIN.bugs=BUGS
 # Deploy migration: the account named in AAC_OWNER (e.g. zibi) gets the Owner role and the red "AAO285 DEV" mark at

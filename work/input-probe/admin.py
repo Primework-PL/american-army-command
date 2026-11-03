@@ -249,7 +249,14 @@ class AdminConsole:
         if system.get('memTotal') and system.get('memAvailable') is not None and system['memAvailable']/system['memTotal']<.1:alerts.append({'level':'warn','text':'Less than 10% of RAM is free'})
         if system.get('load') and system.get('cpus') and system['load'][0]>system['cpus']:alerts.append({'level':'warn','text':'CPU load is above the number of cores'})
         if failed>=10:alerts.append({'level':'warn','text':f'{failed} failed console sign-ins in the last 24 h'})
-        return {'accounts':len(users),'online':self.accounts.online(),'onlineGame':self.accounts.online('game'),
+        bugs=getattr(self,'bugs',None);bug_items=bugs.items if bugs else []
+        brief=lambda u:{'username':u['username'],'country':u.get('country'),'created':u.get('created'),'lastSeen':self.accounts.last_seen(u),'online':self.accounts.is_online(u['username']),'role':self.accounts.role(u)}
+        return {'bugs':{'new':sum(1 for b in bug_items if b['status']=='new'),'open':sum(1 for b in bug_items if b['status'] in ('new','confirmed','in_progress')),
+                        'today':sum(1 for b in bug_items if b.get('at',0)>now-86400)} if bugs else None,
+                'recentAccounts':[brief(u) for u in sorted(users,key=lambda u:-(u.get('created') or 0))[:6]],
+                'recentPlayers':[brief(u) for u in sorted(users,key=lambda u:-(self.accounts.last_seen(u) or 0))[:6] if self.accounts.last_seen(u)],
+                'recentLogins':[r for r in reversed(self._audit_rows()) if r.get('action') in ('login','login.failed')][:6],
+                'accounts':len(users),'online':self.accounts.online(),'onlineGame':self.accounts.online('game'),
                 'vip':sum(1 for u in users if self.accounts.is_vip(u)),'banned':sum(1 for u in users if self.accounts.active_ban(u)),
                 'staff':sum(1 for u in users if self.accounts.role(u)!='player'),'newToday':sum(1 for u in users if (u.get('created') or 0)>now-86400),
                 'reportsOpen':sum(1 for r in reports if r.get('status','open')=='open'),'reportsToday':sum(1 for r in reports if r.get('at',0)>now-86400),
@@ -267,7 +274,34 @@ class AdminConsole:
         row['notes']=u.get('adminNotes',[]);row['sessions']=self.accounts.session_count(u);row['hasPassword']=bool(u.get('hash'))
         row['friends']=len(u.get('friends',[]));row['id']=u.get('id')
         row['history']=[r for r in reversed(self._audit_rows()) if str(r.get('target','')).lower() in names][:60]
+        # Player card extras: clan, bug reports sent (newest first), tracker profile name.
+        row['clan']=self.clans.brief(u['id']) if getattr(self,'clans',None) and u.get('id') else None
+        bugs=getattr(self,'bugs',None)
+        row['bugs']=[bugs.row(b) for b in sorted((b for b in bugs.items if (b.get('reporter') or '').lower() in names),key=lambda b:-b['at'])][:50] if bugs else []
         return row
+    def _clan_tag(self,u):
+        c=self.clans.brief(u['id']) if getattr(self,'clans',None) and u and u.get('id') else None
+        return c['tag'] if c else None
+
+    # Clans (clans.py): list, one clan with members and events, staff rename and disband (audited; disband needs step-up).
+    def clans_list(self,q=''):
+        q=str(q or '').strip().lower();out=[]
+        for k,c in self.clans.stats_view().items():
+            if q and q not in c['tag'].lower() and q not in c['name'].lower():continue
+            lead=self.accounts.by_id(c.get('leader'))
+            out.append({'tag':c['tag'],'name':c['name'],'country':c.get('country'),'created':c.get('created'),'members':len(c['members']),'open':c.get('open'),
+                        'leader':lead['username'] if lead else None,'requests':c.get('requests',0),'discord':c.get('discord')})
+        return sorted(out,key=lambda c:(-c['members'],c['tag'].lower()))
+    def clan_detail(self,tag):
+        c=self.clans.stats_view().get(str(tag).upper())
+        if not c:raise AdminError(404,'No clan with this tag')
+        name=lambda pid:(self.accounts.by_id(pid) or {}).get('username')
+        members=[{'name':name(pid),'role':c['roles'].get(pid,'member'),'joined':j} for pid,j in c['members'].items() if name(pid)]
+        order={'leader':0,'officer':1,'member':2};members.sort(key=lambda m:(order.get(m['role'],3),m['name'].lower()))
+        events=[{'at':e.get('at'),'kind':e.get('kind'),'who':name(e.get('who')) if e.get('who') else None,'target':name(e.get('target')) if e.get('target') else None} for e in c.get('events',[])][-40:][::-1]
+        return {'tag':c['tag'],'name':c['name'],'country':c.get('country'),'created':c.get('created'),'description':c.get('description',''),'open':c.get('open'),
+                'discord':c.get('discord'),'leader':name(c.get('leader')),'members':members,'events':events,'requests':c.get('requests',0),
+                'history':[r for r in reversed(self._audit_rows()) if r.get('action','').startswith('clan.') and str(r.get('target','')).upper() in (c['tag'].upper(),)][:30]}
 
     def audit_query(self,query):
         rows=self._audit_rows()[::-1];q=str(query.get('q','')).strip().lower();who=str(query.get('who','')).strip().lower()
@@ -288,6 +322,11 @@ class AdminConsole:
         if not self.allowed(ip):raise AdminError(403,'This address may not use the admin console')
         try:return self._handle(method,urllib.parse.unquote(path),query,body if isinstance(body,dict) else {},token,ip)
         except (ValueError,TypeError,OverflowError) as e:raise AdminError(400,'Bad request: '+str(e)[:120])
+        except AdminError:raise
+        except Exception as e:
+            # Errors of the shared modules (clans, bugs, accounts...) carry their own HTTP status: keep it.
+            if isinstance(getattr(e,'status',None),int):raise AdminError(e.status,str(e)) from e
+            raise
     def _handle(self,method,path,query,body,token,ip):
         if method=='GET' and path=='/api/admin/auth':return 200,{'twoFactor':TWO_FACTOR},None
         if method=='POST' and path=='/api/admin/login':
@@ -305,8 +344,10 @@ class AdminConsole:
                     users=[u for u in self.accounts.data['users'].values() if (q.lower() in u['username'].lower() or q.lower() in (u.get('email') or '').lower())
                            and {'online':lambda u:self.accounts.is_online(u['username']),'vip':self.accounts.is_vip,'banned':self.accounts.active_ban,'staff':lambda u:self.accounts.role(u)!='player'}[flt](u)]
                     users.sort(key=lambda u:-(u.get('created') or 0));page=max(1,int(query.get('page') or 1));per=50
-                    return 200,{'total':len(users),'page':page,'pages':max(1,-(-len(users)//per)),'rows':[self.accounts.admin_row(u) for u in users[(page-1)*per:page*per]]},None
-                return 200,self.accounts.search(q,query.get('page',1)),None
+                    out={'total':len(users),'page':page,'pages':max(1,-(-len(users)//per)),'rows':[self.accounts.admin_row(u) for u in users[(page-1)*per:page*per]]}
+                else:out=self.accounts.search(q,query.get('page',1))
+                for r in out['rows']:r['clan']=self._clan_tag(self.accounts.find(r['username']))
+                return 200,out,None
             m=re.fullmatch(r'/api/admin/player/([^/]+)',path)
             if m:return 200,self.player_detail(m.group(1)),None
             m=re.fullmatch(r'/api/admin/player/([^/]+)/export',path)
@@ -343,6 +384,9 @@ class AdminConsole:
                     if not shot:raise AdminError(404,'No screenshot')
                     return 200,{'dataUrl':'data:'+shot[1]+';base64,'+base64.b64encode(shot[0]).decode()},None
                 return 200,self.bugs.view(b,staff=True,email=True),None
+            if path=='/api/admin/clans' and getattr(self,'clans',None):return 200,{'rows':self.clans_list(query.get('q',''))},None
+            m=re.fullmatch(r'/api/admin/clan/([^/]+)',path)
+            if m and getattr(self,'clans',None):return 200,self.clan_detail(m.group(1)),None
             if path=='/api/admin/chat':
                 return 200,{'messages':[self.chat.view(m,staff=True) for m in self.chat.since(0,200)],'online':self.accounts.online_players(),'onlineCount':self.accounts.online()},None
             if path=='/api/admin/tracker':
@@ -443,6 +487,17 @@ class AdminConsole:
                 c=self.bugs.comment(bid,'admin:'+who,body.get('comment'),public=bool(body.get('public')))
                 self.audit(who,'bug.comment',bid,{'public':c['public'],'text':c['text'][:300]},ip)
             return 200,self.bugs.view(self.bugs.get(bid),staff=True,email=True),None
+        m=re.fullmatch(r'/api/admin/clan/([^/]+)/(rename|disband)',path)
+        if m and getattr(self,'clans',None):
+            tag,act=m.group(1),m.group(2)
+            if act=='rename':
+                r=self.clans.staff_rename(tag,str(body.get('name') or '').strip() or None,str(body.get('tag') or '').strip() or None)
+                self.audit(who,'clan.rename',r['tag'],{'from':r['before'],'to':{'tag':r['tag'],'name':r['name']}},ip);return 200,r,None
+            c=self.clans.get(tag)
+            if not c:raise AdminError(404,'No clan with this tag')
+            self.step_up(who,body.get('code'))
+            if str(body.get('confirm','')).upper()!=c['tag'].upper():raise AdminError(400,'Type the clan tag exactly to confirm')
+            r=self.clans.staff_disband(tag);self.audit(who,'clan.disband',r['tag'],{'name':r['name']},ip);return 200,r,None
         if path=='/api/admin/chat/delete':
             mid=int(body.get('id'));msg=next((x for x in self.chat.messages if x['id']==mid),None)
             ok=self.chat.delete(mid);self.audit(who,'chat.delete',str(mid),{'name':msg.get('name'),'text':msg.get('text')} if msg else None,ip);return 200,{'deleted':ok},None

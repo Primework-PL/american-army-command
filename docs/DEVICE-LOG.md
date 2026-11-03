@@ -3,6 +3,26 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-03 [MAC] admin.aao285.gg restyled to the play look 1:1; Bug reports and Clans screens
+
+- Asked (owner): the admin panel looks different from play; match it 1:1, great looking, functional, clear; bug reports
+  must reach admins in the panel, linked to player profiles.
+- Built: admin/index.html, admin.css, admin.js rewritten in the launcher style (hub menu with Dashboard, Players,
+  Servers, Bug reports, Chat moderation, Clans, Staff & roles, Audit log, Settings; top bar with player search, EN/PL
+  picker and the admin chip; glass panels, server-browser rows, pickers, modals with the step-up field, toasts, hub
+  intro and section transitions; AAO285 wide logo on sign-in, square emblem in the menu). EN/PL: admin/strings-pl.json.
+  Assets are copies of launcher/ (tokens, fonts, flags, maps, logo, emblem, photo): sync-admin-assets.py, `--check` in
+  npm test. admin.py: dashboard bugs counts, newest accounts, console sign-ins; player card clan + bug reports;
+  players list clan tag; clans list/detail/rename/disband (disband: step-up + type the tag), module errors keep their
+  HTTP status. serve-isolated.py: ADMIN.clans=CLANS. Audit CSV export is formula-safe (SECURITY.md #14 fixed).
+- Verified locally (throwaway data, own port, fake relay/systemd/control channel): every section at 1366x768,
+  1440x900, 1280x720 and in Polish; no page-level horizontal scroll, no CSP violations, no page errors; flows: bug
+  triage save, public reply, duplicate validation, reporter -> player card -> bug tab, top search, language switch,
+  clan rename. npm test and test-admin.py pass.
+- Needs on deploy: restart aac-launcher (admin.py, serve-isolated.py changed); rsync admin/ incl. admin/assets/.
+- Open: test-admin.py is not in npm test and can fail when two bans of one player land in the same second (sanctions
+  mark both active: `at` is the ban id); launcher account menu shows "Mój klan [PLW]" in English.
+
 ## 2026-11-03 [MAC] Multiplayer: players join a team by themselves, rounds start, 1v1 works; player list in server details
 
 - Asked (owner): on Urban Assault he could not choose a team; on joining a player must get a team at once (or the game

@@ -90,6 +90,28 @@ try:ad2.handle('POST','/api/admin/login',{},{'name':'zibi','password':'very-long
 except AdminError as e:assert e.status==403
 assert ad2.handle('POST','/api/admin/login',{},{'name':'zibi','password':'very-long-password-1','code':totp(sec)},None,'10.1.2.3')[0]==200
 del os.environ['AAC_ADMIN_ALLOW']
+# Admin restyle (2026-11-03): dashboard extras, player card clan and bug reports, clans list/detail/rename/disband.
+from bugs import Bugs
+from clans import Clans
+ad.bugs=Bugs(os.path.join(d,'aa-bugs.json'));ad.clans=Clans(os.path.join(d,'aa-clans.json'),a)
+g1=a.data['users']['gracz1'];ad.bugs.submit(g1,{'category':'crash','title':'Game freezes on Pipeline','description':'Freezes after a grenade'})
+ad.clans.create(g1,'PLW','Polish Wolves')
+db=h('GET','/api/admin/dashboard')[1];assert db['bugs']=={'new':1,'open':1,'today':1} and db['recentAccounts'][0]['username'] and any(r['action']=='login' for r in db['recentLogins'])
+pc=h('GET','/api/admin/player/Gracz1')[1];assert pc['clan']['tag']=='PLW' and pc['bugs'][0]['title']=='Game freezes on Pipeline'
+assert [r for r in h('GET','/api/admin/players',q={'q':'gracz1'})[1]['rows']][0]['clan']=='PLW'
+cl=h('GET','/api/admin/clans')[1]['rows'];assert cl[0]['tag']=='PLW' and cl[0]['members']==1 and cl[0]['leader']=='Gracz1'
+assert h('GET','/api/admin/clan/plw')[1]['members'][0]=={'name':'Gracz1','role':'leader','joined':cl[0]['created']} or h('GET','/api/admin/clan/plw')[1]['members'][0]['name']=='Gracz1'
+assert h('POST','/api/admin/clan/PLW/rename',{'name':'Polskie Wilki','tag':'PLW2'})[1]['tag']=='PLW2'
+try:h('POST','/api/admin/clan/PLW2/rename',{'tag':'!'});raise SystemExit('bad clan tag must be a 400')
+except AdminError as e:assert e.status==400
+try:h('POST','/api/admin/clan/PLW2/disband',{'confirm':'PLW2'});raise SystemExit('disband needs step-up')
+except AdminError as e:assert e.status==403
+try:h('POST','/api/admin/clan/PLW2/disband',{'confirm':'PLW','code':totp(sec)});raise SystemExit('disband needs the exact tag')
+except AdminError as e:assert e.status==400
+h('POST','/api/admin/clan/PLW2/disband',{'confirm':'plw2','code':totp(sec)});assert not h('GET','/api/admin/clans')[1]['rows']
+assert any(r['action']=='clan.disband' for r in h('GET','/api/admin/audit',q={'action':'clan.'})[1]['rows'])
+try:h('GET','/api/admin/clan/NOPE');raise SystemExit('expected 404')
+except AdminError as e:assert e.status==404
 ad.logout(tok)
 try:h('GET','/api/admin/me');raise SystemExit('expected 401')
 except AdminError as e:assert e.status==401

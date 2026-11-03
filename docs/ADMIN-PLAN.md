@@ -125,6 +125,18 @@ in the admin console (audit, player history, sanctions incl. mutes); console act
 Badges: MOD green, ADMIN blue, OWNER and "AAO285 DEV" red (dev flag, set by AAC_OWNER at start or in the console).
 Not built yet: Staff tab with the report queue on play, warnings, kicks, slow mode, word filter, appeals.
 
+## 6c. Status (2026-11-03, evening): console restyle
+
+admin.aao285.gg now uses the play launcher's look 1:1 (tokens, fonts, flags, map pictures, AAO285 logo and emblem
+copied from launcher/ by work/input-probe/sync-admin-assets.py; `--check` runs in npm test): hub menu on the left,
+top bar with player search, language (EN/PL, strings-pl.json) and the admin chip, glass panels, server-browser rows,
+pickers, modals with the step-up field, toasts, the hub entry and section animations. Sections: Dashboard, Players
+(accounts, player reports, sanctions, tracker; player card with clan, honor, flag, bug reports), Servers (cards with map
+picture and round time, control drawer, logs, services, authorized servers), Bug reports, Chat moderation, Clans (new:
+list, members, activity, rename, disband with step-up), Staff & roles, Audit log (CSV formula-safe), Settings
+(language, sessions, sign-in history, access policy, keyboard). Old hashes (#reports, #sanctions, #tracker, #security)
+still work.
+
 ## 7. Decisions for the owner
 
 - Role names and colours (MOD / ADMIN / OWNER shown in chat and scoreboard?).

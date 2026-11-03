@@ -6,61 +6,93 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'; object-src 'none'">
+<meta name="theme-color" content="#0b0c0e">
 <title>AAO285 · Admin console</title>
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="stylesheet" href="admin.css">
 </head>
-<body>
-<div id="bg" aria-hidden="true"></div>
+<body class="out">
+<!-- The play launcher's look 1:1 (launcher/app.css, tokens.css): photo with gradients, glass panels, gold accent, the
+     hub menu on the left, top bar with the account chip. No inline styles or scripts (CSP style-src/script-src 'self'). -->
+<div id="bg" aria-hidden="true"><img src="assets/img/winter-fortress.jpg" alt=""></div>
+<div id="hubFx" aria-hidden="true"><i class="hfx-veil"></i><i class="hfx-lines"></i><i class="hfx-scan"></i><i class="hfx-corner tl"></i><i class="hfx-corner tr"></i><i class="hfx-corner bl"></i><i class="hfx-corner br"></i><div class="hfx-stamp"><b data-t-attr="AAO285">AAO285</b><span class="hfx-who" id="hfxWho"></span></div><i class="hfx-bar"></i></div>
 
-<!-- Sign-in: password + 6-digit code from the authenticator app (docs/ADMIN-PLAN.md section 5) -->
-<section id="login" class="login hidden" aria-labelledby="loginTitle">
-  <form class="window w440" id="loginForm" autocomplete="on" novalidate>
-    <div class="login-brand"><img src="aa-logo.png" alt="America's Army"><div><span class="word">AAO<b>285</b></span><span class="tag tag-admin">Admin</span></div></div>
-    <div>
-      <h1 id="loginTitle">Super-admin sign in</h1>
-      <p class="sub">Separate from player accounts. Every action is written to the audit log.</p>
-    </div>
-    <div class="alert hidden" id="loginError" role="alert"><span class="t">Sign-in failed</span><span class="d" id="loginErrorText"></span></div>
-    <label class="field"><span class="label">Admin name</span><input class="input" name="name" autocomplete="username" required></label>
-    <label class="field"><span class="label">Password</span><input class="input" name="password" type="password" autocomplete="current-password" required></label>
-    <label class="field" id="loginCodeField"><span class="label">2FA code</span><input class="input mono code" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="7" placeholder="000 000" required><span class="hint">Six digits from your authenticator app.</span></label>
-    <button class="btn btn-primary" type="submit" id="loginBtn">Sign in</button>
+<header class="topbar">
+  <form class="top-search" id="topSearch" role="search" autocomplete="off">
+    <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+    <input id="topSearchInput" type="search" maxlength="40" spellcheck="false" data-t-ph="Find a player by name or e-mail" placeholder="Find a player by name or e-mail" data-t-aria="Find a player" aria-label="Find a player">
+    <kbd>/</kbd>
   </form>
-</section>
-
-<div id="app" class="app hidden">
-  <aside class="side" aria-label="Console navigation">
-    <a class="side-brand" href="#dashboard"><img src="aa-logo.png" alt="America's Army"><span><span class="word">AAO<b>285</b></span><span class="tag tag-admin">Admin</span></span></a>
-    <nav id="nav">
-      <span class="nav-h">Overview</span>
-      <a href="#dashboard" data-view="dashboard">Dashboard</a>
-      <span class="nav-h">Community</span>
-      <a href="#players" data-view="players">Players</a>
-      <a href="#staff" data-view="staff">Staff &amp; roles</a>
-      <a href="#reports" data-view="reports">Reports <span class="count" id="navReports"></span></a>
-      <a href="#sanctions" data-view="sanctions">Sanctions <span class="count muted" id="navBans"></span></a>
-      <a href="#chat" data-view="chat">Chat</a>
-      <span class="nav-h">Game</span>
-      <a href="#servers" data-view="servers">Servers <span class="count bad" id="navServers"></span></a>
-      <a href="#tracker" data-view="tracker">Tracker</a>
-      <span class="nav-h">Security</span>
-      <a href="#audit" data-view="audit">Audit log</a>
-      <a href="#security" data-view="security">Sessions &amp; access</a>
-    </nav>
-    <div class="side-foot">
-      <div class="me"><span class="avatar" id="meAvatar">A</span><span><span class="n" id="whoami">Admin</span><span class="s" id="sessionInfo">Signed in</span></span></div>
-      <button class="btn btn-outline btn-block" id="logout" type="button">Sign out</button>
+  <nav aria-label="Console">
+    <div class="lang-pick" id="language">
+      <button type="button" class="btn btn-top lang-current" id="langCurrent" aria-haspopup="menu" aria-expanded="false" data-t-aria="Language" aria-label="Language"><span class="lang-flag" id="langFlag"></span><span class="lang-name" id="langName">English</span><svg class="chev" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+      <div class="lang-menu hidden" role="menu" id="langMenu">
+        <button type="button" class="btn" role="menuitemradio" data-lang="en" aria-checked="true"><img src="assets/flags/gb.svg" alt="" width="20" height="13">English</button>
+        <button type="button" class="btn" role="menuitemradio" data-lang="pl" aria-checked="false"><img src="assets/flags/pl.svg" alt="" width="20" height="13">Polski</button>
+      </div>
     </div>
-  </aside>
-  <main class="main" id="main" tabindex="-1">
+    <button id="userButton" type="button" class="btn account-btn hub-only" aria-haspopup="menu" aria-expanded="false" aria-controls="userMenu">
+      <span class="avatar s32" id="meAvatar">A</span>
+      <span class="who"><span class="name" id="whoami">Admin</span><span class="sub"><span class="rk" data-t="Super-admin">Super-admin</span><span class="sep" aria-hidden="true">·</span><span id="sessionInfo"></span></span></span>
+      <span class="acct-role" aria-hidden="true">ADMIN</span>
+    </button>
+  </nav>
+</header>
+<div id="userMenu" class="menu hidden" role="menu" aria-label="Account">
+  <div class="menu-head"><span class="avatar s44" id="menuAvatar">A</span><div class="mh-who"><div class="n" id="menuName"></div><div class="s" id="menuSince"></div></div></div>
+  <div class="menu-group" role="group">
+    <button type="button" class="menu-item" role="menuitem" data-go="settings"><svg class="mi-ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg><span data-t="Sessions and access">Sessions and access</span></button>
+    <button type="button" class="menu-item" role="menuitem" data-go="audit"><svg class="mi-ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM8.5 12h7M8.5 16h5"/></svg><span data-t="Audit log">Audit log</span></button>
+    <a class="menu-item" role="menuitem" href="https://play.aao285.gg/" target="_blank" rel="noopener noreferrer"><svg class="mi-ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/></svg><span data-t="Open play.aao285.gg">Open play.aao285.gg</span></a>
+  </div>
+  <button type="button" class="menu-item danger" role="menuitem" id="logout"><svg class="mi-ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h5v16h-5M10 8l-4 4 4 4M6 12h10"/></svg><span data-t="Sign out">Sign out</span></button>
+</div>
+
+<!-- Sign-in: glass card on the photo, as the launcher's sign-in window -->
+<main id="login" class="login hidden" aria-labelledby="loginTitle">
+  <form class="window w440 login-card" id="loginForm" autocomplete="on" novalidate>
+    <div class="login-brand"><img src="assets/img/aao285-logo.png" alt="AAO285" width="720" height="155"><span class="tag tag-admin" data-t="Admin console">Admin console</span></div>
+    <div><h2 id="loginTitle" data-t="Admin sign in">Admin sign in</h2>
+      <p class="note" data-t="Separate from player accounts. Every action is written to the audit log.">Separate from player accounts. Every action is written to the audit log.</p></div>
+    <div class="alert hidden" id="loginError" role="alert"><span class="t" data-t="Sign-in failed">Sign-in failed</span><span class="d" id="loginErrorText"></span></div>
+    <div class="field"><label class="label" for="lName" data-t="Admin name">Admin name</label><input class="input" id="lName" name="name" autocomplete="username" spellcheck="false" required></div>
+    <div class="field"><label class="label" for="lPass" data-t="Password">Password</label><input class="input" id="lPass" name="password" type="password" autocomplete="current-password" required></div>
+    <div class="field" id="loginCodeField"><label class="label" for="lCode" data-t="2FA code">2FA code</label><input class="input mono code" id="lCode" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="7" placeholder="000 000" required><span class="hint" data-t="Six digits from your authenticator app.">Six digits from your authenticator app.</span></div>
+    <button class="btn btn-primary btn-block" type="submit" id="loginBtn" data-t="Sign in">Sign in</button>
+    <p class="login-foot" data-t="admin.aao285.gg · for AAO285 staff only">admin.aao285.gg · for AAO285 staff only</p>
+  </form>
+</main>
+
+<!-- Menu after sign-in: sections stacked on the left, as in the launcher hub -->
+<nav id="hubNav" class="hub-nav hidden" data-t-aria="Console sections" aria-label="Console sections">
+  <a class="hub-logo" href="#dashboard" aria-label="Dashboard"><img src="assets/img/aao285-emblem.png" alt="AAO285" width="256" height="256"><span class="tag tag-admin" data-t="Admin console">Admin console</span></a>
+  <div class="hub-items" id="nav">
+    <button type="button" class="hub-item" data-view="dashboard"><span data-t="Dashboard">Dashboard</span></button>
+    <button type="button" class="hub-item" data-view="players"><span data-t="Players">Players</span><span class="hub-badge hidden" id="navPlayers" data-t-title="Open player reports" title="Open player reports"></span></button>
+    <button type="button" class="hub-item" data-view="servers"><span data-t="Servers">Servers</span><span class="hub-badge bad hidden" id="navServers" data-t-title="Game servers not running" title="Game servers not running"></span></button>
+    <button type="button" class="hub-item" data-view="bugs"><span data-t="Bug reports">Bug reports</span><span class="hub-badge hidden" id="navBugs" data-t-title="New bug reports" title="New bug reports"></span></button>
+    <button type="button" class="hub-item" data-view="chat"><span data-t="Chat moderation">Chat moderation</span></button>
+    <button type="button" class="hub-item" data-view="clans"><span data-t="Clans">Clans</span></button>
+    <button type="button" class="hub-item" data-view="staff"><span data-t="Staff &amp; roles">Staff &amp; roles</span></button>
+    <button type="button" class="hub-item" data-view="audit"><span data-t="Audit log">Audit log</span></button>
+    <button type="button" class="hub-item" data-view="settings"><span data-t="Settings">Settings</span></button>
+  </div>
+  <div class="hub-bottom">
+    <p class="hub-online" id="hubOnlineBox"><span class="num" id="hubOnline">0</span><span class="label" data-t="Players online">Players online</span></p>
+    <button type="button" class="btn hub-signout" id="hubSignOut" data-t="Sign out">Sign out</button>
+    <p class="hub-version">admin.aao285.gg</p>
+  </div>
+</nav>
+
+<div id="pageView" class="page-view hidden">
+  <div class="page" id="page">
     <header class="page-head">
-      <div><p class="eyebrow" id="pageEyebrow"></p><h1 id="pageTitle"></h1></div>
-      <div class="page-tools"><span class="hint" id="pageUpdated"></span><span id="pageTools"></span></div>
+      <div class="ph-title"><p class="eyebrow" id="pageEyebrow"></p><h1 id="pageTitle"></h1><p class="ph-lead" id="pageLead"></p></div>
+      <div class="page-tools"><span class="updated mono" id="pageUpdated"></span><span id="pageTools" class="tools"></span></div>
     </header>
-    <div class="idle hidden" id="idleBar" role="status"><span id="idleText"></span><button class="btn btn-small btn-primary" type="button" id="idleStay">Stay signed in</button></div>
-    <div id="view" class="view"></div>
-  </main>
+    <div class="idle hidden" id="idleBar" role="status"><span id="idleText"></span><button class="btn btn-small btn-primary" type="button" id="idleStay" data-t="Stay signed in">Stay signed in</button></div>
+    <div id="view" class="view" tabindex="-1"></div>
+  </div>
 </div>
 
 <div id="drawerHost"></div>

@@ -66,10 +66,12 @@ staff role (Chat Moderator up).
 Inbox row: `id, at, updated, category, title, reporter, guest, status, assignee, comments (count), hasScreenshot,
 preview (140 chars), map, browser`. `counts`: per status plus `open` and `all`.
 
-## For the admin restyle (open)
+## Admin panel screen (done 2026-11-03)
 
-The admin panel has no Bug reports screen yet (left on purpose: the Servers section and the restyle are other work).
-Suggested screen: status tabs with `counts`, category / assignee filters and search, a list on the left and the report on
-the right (description, steps, screenshot from `/screenshot`, diagnostics table + log in a collapsible block, history,
-comments with an internal/public switch), status + assignee + duplicate-of with one Save, the reporter linked to the
-Players drawer, and the guest e-mail as a mailto link. `dashboard()` could add `bugsNew` for an alert tile.
+admin.aao285.gg → Bug reports: status tabs with `counts`, category / assignee pickers, search, reporter filter
+(`#bugs?reporter=<name>&status=all`), list on the left and the report on the right (description, steps, screenshot from
+`/screenshot` with a full-size view, diagnostics table + log and the history in collapsible blocks, comments with an
+internal / reply-to-reporter switch, Ctrl+Enter sends), status + assignee + duplicate-of with one Save, the reporter
+linked to the player card and to the public profile, the guest e-mail as a mailto link. Deep link: `#bugs?id=<n>`.
+`dashboard()` returns `bugs: {new, open, today}` (dashboard tile and the menu badge); the player card has a Bug reports
+tab (`player_detail()['bugs']`).
