@@ -126,6 +126,7 @@ export function createWebGPUBackend(canvas,gpu,{events=cappedLog(),log=()=>{}}={
  const white=device.createTexture({size:[1,1],format:'rgba8unorm',usage:GPUTextureUsage.TEXTURE_BINDING|GPUTextureUsage.COPY_DST});queue.writeTexture({texture:white},new Uint8Array([255,255,255,255]),{bytesPerRow:4},[1,1]);
  const whiteView=white.createView();
  const sources=new Map(),modules=new Map(),pipelines=new Map(),buffers=new Map(),textures=new Map(),samplers=new Map(),texGroups=new Map();
+ let submitId=0;const retired=[],bufferPool=new Map();
  let encoder=null,pass=null,pendingClear=null,uniformSlot=0,indexCursor=0,upCursor=0,frame=0,lastReadback=null,readbackPending=false;
  const uStage=new Float32Array(UNIFORM_STRIDE/4*UNIFORM_SLOTS);let uData=uStage.subarray(0,UNIFORM_STRIDE/4);const skippedWhy=new Map();let textureIds=0;let drawsThisFrame=0;
 
@@ -138,19 +139,29 @@ export function createWebGPUBackend(canvas,gpu,{events=cappedLog(),log=()=>{}}={
  }
  function endPass(){if(pass){pass.end();pass=null;}}
  function uploadUniforms(){if(uniformSlot)queue.writeBuffer(uniformBuffer,0,uStage.buffer,0,uniformSlot*UNIFORM_STRIDE);}
- function flush(){endPass();if(encoder){uploadUniforms();queue.submit([encoder.finish()]);encoder=null;}uniformSlot=0;indexCursor=0;upCursor=0;}
+ // GPU objects freed or replaced while the current command encoder may still use them are destroyed (buffers: pooled)
+ // only after that encoder is submitted.
+ function retire(kind,obj,size,usage){retired.push({kind,obj,size,usage});}
+ function afterSubmit(){submitId++;for(const r of retired){if(r.kind==='buffer'){const k=r.size+':'+r.usage;let l=bufferPool.get(k);if(!l)bufferPool.set(k,l=[]);if(l.length<8)l.push(r.obj);else r.obj.destroy();}else r.obj.destroy();}retired.length=0;}
+ function newBuffer(size,usage){const l=bufferPool.get(size+':'+usage);return l&&l.length?l.pop():device.createBuffer({size,usage});}
+ function flush(){endPass();if(encoder){uploadUniforms();queue.submit([encoder.finish()]);encoder=null;afterSubmit();}uniformSlot=0;indexCursor=0;upCursor=0;}
  function uniformOffset(){if(uniformSlot>=UNIFORM_SLOTS){flush();}return (uniformSlot++)*UNIFORM_STRIDE;}
 
- function gpuBuffer(resource,heap,usage){
-  let e=buffers.get(resource.pointer);const version=resource.writes||0;const size=(resource.size+3)&~3;
-  if(!e||e.size<size){e?.buffer.destroy();e={buffer:device.createBuffer({size,usage:usage|GPUBufferUsage.COPY_DST}),size,version:-1};buffers.set(resource.pointer,e);}
+ // lo..hi: bytes of the buffer this draw reads. queue.writeBuffer runs before every command of the next submit, so a
+ // rewrite of bytes that an earlier draw of the same submit reads gets a fresh GPU buffer (whole content from guest memory).
+ function gpuBuffer(resource,heap,usage,lo0,hi0){
+  let e=buffers.get(resource.pointer);const version=resource.writes||0;const size=(resource.size+3)&~3;usage|=GPUBufferUsage.COPY_DST;
+  if(!e||e.size<size){if(e)retire('buffer',e.buffer,e.size,e.usage);e={buffer:newBuffer(size,usage),size,usage,version:-1,usedSubmit:-1,usedLo:0,usedHi:0};buffers.set(resource.pointer,e);}
   if(e.version!==version){
    // Only the bytes locked since the last upload (whole buffer the first time), widened to 4-byte alignment.
    const d=e.version<0?null:resource.dirty;let lo=0,hi=size;if(d){lo=d.lo&~3;hi=Math.min(size,(d.hi+3)&~3);}
    resource.dirty=null;
+   if(e.usedSubmit===submitId&&lo<e.usedHi&&hi>e.usedLo){retire('buffer',e.buffer,e.size,e.usage);e.buffer=newBuffer(e.size,e.usage);e.usedSubmit=-1;lo=0;hi=size;}
    if(hi>lo){if(hi>resource.size){const pad=new Uint8Array(hi-lo);pad.set(new Uint8Array(heap,resource.memory+lo,resource.size-lo));queue.writeBuffer(e.buffer,lo,pad);}
     else queue.writeBuffer(e.buffer,lo,heap,resource.memory+lo,hi-lo);}
    e.version=version;}
+  const ulo=Math.max(0,lo0|0),uhi=Math.min(size,hi0===undefined?size:Math.ceil(hi0));
+  if(e.usedSubmit!==submitId){e.usedSubmit=submitId;e.usedLo=ulo;e.usedHi=uhi;}else{if(ulo<e.usedLo)e.usedLo=ulo;if(uhi>e.usedHi)e.usedHi=uhi;}
   return e.buffer;
  }
  function gpuTexture(resource,heap,problems){
@@ -161,14 +172,15 @@ export function createWebGPUBackend(canvas,gpu,{events=cappedLog(),log=()=>{}}={
   const base=resource.levels[0];
   if(bc&&((base.width&3)||(base.height&3))){problems.push('BC texture '+base.width+'x'+base.height+' not a multiple of 4');return null;}
   if(!e||e.format!==resource.format||e.width!==base.width||e.height!==base.height||e.levels!==resource.levels.length){
-   e?.texture.destroy();const texture=device.createTexture({size:[base.width,base.height],mipLevelCount:resource.levels.length,format:bc?bc[0]:'rgba8unorm',usage:GPUTextureUsage.TEXTURE_BINDING|GPUTextureUsage.COPY_DST});
-   e={texture,view:texture.createView(),format:resource.format,width:base.width,height:base.height,levels:resource.levels.length,version:-1,id:++textureIds};textures.set(resource.pointer,e);}
+   if(e)retire('texture',e.texture);const texture=device.createTexture({size:[base.width,base.height],mipLevelCount:resource.levels.length,format:bc?bc[0]:'rgba8unorm',usage:GPUTextureUsage.TEXTURE_BINDING|GPUTextureUsage.COPY_DST});
+   e={texture,view:texture.createView(),format:resource.format,width:base.width,height:base.height,levels:resource.levels.length,version:-1,id:++textureIds,usedSubmit:-1};textures.set(resource.pointer,e);}
   if(e.version!==version){
+   if(e.usedSubmit===submitId)flush();
    for(let i=0;i<resource.levels.length;i++){const lv=resource.levels[i];const d=decodeLevel(resource.format,lv,heap);if(!d){problems.push('texture format '+resource.format);return null;}
     if(bc){const bw=Math.max(1,Math.ceil(lv.width/4)),bh=Math.max(1,Math.ceil(lv.height/4));queue.writeTexture({texture:e.texture,mipLevel:i},d.data,{bytesPerRow:bw*bc[1],rowsPerImage:bh},[bw*4,bh*4]);}
     else queue.writeTexture({texture:e.texture,mipLevel:i},d.data,{bytesPerRow:lv.width*4,rowsPerImage:lv.height},[lv.width,lv.height]);}
    e.version=version;e.id=++textureIds;}
-  return e;
+  e.usedSubmit=submitId;return e;
  }
  function sampler(s,levels){
   const mip=levels>1?s.mipFilter:0;const key=[s.addressU,s.addressV,s.magFilter,s.minFilter,mip].join(',');let x=samplers.get(key);
@@ -260,20 +272,24 @@ export function createWebGPUBackend(canvas,gpu,{events=cappedLog(),log=()=>{}}={
   lights.forEach((l,i)=>{if(!l||!l.enabled)return;const d=l.data;uData[136+i*4]=d[0];uData.set(d.slice(1,5),168+i*4);uData.set(d.slice(9,13),200+i*4);const p=transformPoint(view,d.slice(13,16));uData.set([p[0],p[1],p[2],d[19]],232+i*4);
    const dir=transformDirection(view,d.slice(16,19));uData.set([dir[0],dir[1],dir[2],Math.cos(d[24]/2)],264+i*4);uData.set([d[21],d[22],d[23],Math.cos(d[25]/2)],296+i*4);});
   
+  // Byte ranges read by this draw (vertex streams from the vertex range, index buffer from the index range).
+  const first=payload.indexBuffer?(payload.baseVertex|0)+(payload.minIndex|0):(payload.startVertex|0),nv=payload.indexBuffer?(payload.vertices|0):count;
+  const vbufs=used.map(si=>{const st=streams[si];const o=st.offset||0;return gpuBuffer(st.buffer,payload.heap,GPUBufferUsage.VERTEX,o+first*st.stride,o+(first+nv)*st.stride);});
+  const isz=wide?4:2;const ibuf=payload.indexBuffer?gpuBuffer(payload.indexBuffer,payload.heap,GPUBufferUsage.INDEX,(payload.startIndex|0)*isz,((payload.startIndex|0)+(fan?payload.primitives+2:count))*isz):null;
   const p=beginPass();p.setPipeline(pl);p.setBindGroup(0,uniformGroup,[off]);p.setBindGroup(1,tg);
   const vp=payload.viewport;const vx=Math.max(0,vp.x),vy=Math.max(0,vp.y),vw=Math.max(1,Math.min(W-vx,vp.width)),vh=Math.max(1,Math.min(H-vy,vp.height));
   p.setViewport(vx,vy,vw,vh,Math.max(0,Math.min(1,vp.minZ)),Math.max(0,Math.min(1,vp.maxZ)));
   if(rs[174]&&payload.scissor){const [l,tp,r,b]=payload.scissor;const sx=Math.max(0,Math.min(W,l)),sy=Math.max(0,Math.min(H,tp));p.setScissorRect(sx,sy,Math.max(0,Math.min(W,r)-sx),Math.max(0,Math.min(H,b)-sy));}else p.setScissorRect(0,0,W,H);
-  used.forEach((si,slot)=>{const st=streams[si];p.setVertexBuffer(slot,gpuBuffer(st.buffer,payload.heap,GPUBufferUsage.VERTEX),st.offset||0);});
+  used.forEach((si,slot)=>p.setVertexBuffer(slot,vbufs[slot],streams[si].offset||0));
   if(fan){// D3D fan (v0, v1..vn) -> list (0,i,i+1)
    const n=payload.primitives;const idx=new Uint32Array(n*3);let src=null;
    if(payload.indexBuffer){const ib=payload.indexBuffer;const bytes=new DataView(payload.heap,ib.memory,ib.size);const at=k=>wide?bytes.getUint32((payload.startIndex+k)*4,true):bytes.getUint16((payload.startIndex+k)*2,true);src=at;}
    for(let i=0;i<n;i++){const g=k=>src?src(k):(payload.startVertex||0)+k;idx[i*3]=g(0);idx[i*3+1]=g(i+1);idx[i*3+2]=g(i+2);}
    const bytes=idx.byteLength;if(indexCursor+bytes>INDEX_RING)flush();const p2=beginPass();
-   if(p2!==p){p2.setPipeline(pl);p2.setBindGroup(0,uniformGroup,[off]);p2.setBindGroup(1,tg);used.forEach((si,slot)=>{const st=streams[si];p2.setVertexBuffer(slot,gpuBuffer(st.buffer,payload.heap,GPUBufferUsage.VERTEX),st.offset||0);});}
+   if(p2!==p){p2.setPipeline(pl);p2.setBindGroup(0,uniformGroup,[off]);p2.setBindGroup(1,tg);used.forEach((si,slot)=>p2.setVertexBuffer(slot,vbufs[slot],streams[si].offset||0));}
    queue.writeBuffer(indexRing,indexCursor,idx);p2.setIndexBuffer(indexRing,'uint32',indexCursor,bytes);indexCursor+=(bytes+255)&~255;
    p2.drawIndexed(n*3,1,0,payload.indexBuffer?(payload.baseVertex|0):0);record.drawn=n*3;events.push(record);return record;}
-  if(payload.indexBuffer){p.setIndexBuffer(gpuBuffer(payload.indexBuffer,payload.heap,GPUBufferUsage.INDEX),wide?'uint32':'uint16');p.drawIndexed(count,1,payload.startIndex,payload.baseVertex|0);}
+  if(payload.indexBuffer){p.setIndexBuffer(ibuf,wide?'uint32':'uint16');p.drawIndexed(count,1,payload.startIndex,payload.baseVertex|0);}
   else p.draw(count,1,payload.startVertex||0);
   record.drawn=count;events.push(record);return record;
  }
@@ -288,14 +304,14 @@ export function createWebGPUBackend(canvas,gpu,{events=cappedLog(),log=()=>{}}={
  const ready=()=>!disposed&&!lost;
  return {ready,states,renderer:'WebGPU',geometry:{events,caches:()=>({pipelines:pipelines.size,buffers:buffers.size,textures:textures.size})},
   drawBuffers(payload){if(!ready())throw new Error('Device lost');return draw(payload);},
-  releaseResource(resource){const map=resource.kind==='texture'?textures:buffers;const e=map.get(resource.pointer);if(!e)return;(e.texture||e.buffer).destroy();map.delete(resource.pointer);if(resource.kind==='texture')texGroups.clear();},
+  releaseResource(resource){const map=resource.kind==='texture'?textures:buffers;const e=map.get(resource.pointer);if(!e)return;if(e.texture)retire('texture',e.texture);else retire('buffer',e.buffer,e.size,e.usage);map.delete(resource.pointer);if(resource.kind==='texture')texGroups.clear();},
   draw(vertices){if(!ready())throw new Error('Device lost');drawUP(vertices);},
   clear(flags,c,z){if(!ready())throw new Error('Device lost');endPass();pendingClear={color:flags&1?{r:((c>>>16)&255)/255,g:((c>>>8)&255)/255,b:(c&255)/255,a:(c>>>24)/255}:null,depth:flags&2?z:undefined};},
   present(){if(!ready())throw new Error('Device lost');if(pendingClear)beginPass();endPass();encoder??=device.createCommandEncoder();
    encoder.copyTextureToTexture({texture:color},{texture:ctx.getCurrentTexture()},[W,H]);
    // Keep a recent copy of the frame for LockRect readbacks (WebGPU reads back asynchronously; one frame late).
    let rb=null;if(readbackPending&&!lastReadback?.busy){const bpr=(W*4+255)&~255;rb=device.createBuffer({size:bpr*H,usage:GPUBufferUsage.COPY_DST|GPUBufferUsage.MAP_READ});encoder.copyTextureToBuffer({texture:color},{buffer:rb,bytesPerRow:bpr},[W,H]);readbackPending=false;}
-   uploadUniforms();queue.submit([encoder.finish()]);encoder=null;uniformSlot=0;indexCursor=0;upCursor=0;frame++;
+   uploadUniforms();queue.submit([encoder.finish()]);encoder=null;afterSubmit();uniformSlot=0;indexCursor=0;upCursor=0;frame++;
    if(frame%600===1)log('[webgpu] frame '+frame+' pipelines '+pipelines.size+' textures '+textures.size+' skipped '+JSON.stringify([...skippedWhy].sort((a,b)=>b[1]-a[1]).slice(0,12)));
    if(rb){const holder={busy:true};lastReadback=lastReadback||holder;rb.mapAsync(GPUMapMode.READ).then(()=>{const bpr=(W*4+255)&~255;const src=new Uint8Array(rb.getMappedRange());const out=new Uint8Array(W*H*4);
     for(let y=0;y<H;y++)out.set(src.subarray(y*bpr,y*bpr+W*4),y*W*4);if(format==='bgra8unorm')for(let i=0;i<out.length;i+=4){const b=out[i];out[i]=out[i+2];out[i+2]=b;}rb.unmap();rb.destroy();lastReadback={busy:false,data:out};}).catch(()=>{});}},
