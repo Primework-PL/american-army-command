@@ -55,6 +55,8 @@ const OPS={1:'disable',2:'a1',3:'a2',4:'a1*a2',5:'a1*a2*2.0',6:'a1*a2*4.0',7:'a1
 const ARGS={0:'vDiffuse',1:'cur',2:'tex',3:'uFactor',4:'vSpecular',6:'uFactor'};
 function argExpression(code,problems){const base=ARGS[code&0xf];if(base===undefined){problems.push('texture stage argument '+code);return 'cur';}let e=base;if(code&0x10)e='(1.0-'+e+')';if(code&0x20)e=e+'.aaaa';return e;}
 // Per-stage combiner source. Stage states default to MODULATE(texture,current)/SELECTARG1(texture) on stage 0 and DISABLE above.
+// Like Direct3D 9, every stage result is clamped to 0..1 before the next stage reads it (MODULATE2X/4X lightmaps
+// would otherwise carry values above 1 into the detail-texture stage and brighten the world).
 export function combinerSource(stages,problems){
  let src='';
  for(let s=0;s<stages.length;s++){const st=stages[s];const colorOp=st.colorOp,alphaOp=st.alphaOp;
@@ -67,7 +69,7 @@ export function combinerSource(stages,problems){
   if(!source){problems.push('stage '+s+' generated texture coordinates 0x'+st.coordIndex.toString(16));break;}
   const sample=st.bound?'texture(uTexture'+s+', '+(st.transform?'(uTextureMatrix'+s+'*'+source+').xy':'('+source+').xy')+')':'vec4(0.0)';
   src+=' { vec4 tex='+sample+';vec4 a0='+argExpression(st.colorArg0,problems)+';vec4 a1='+argExpression(st.colorArg1,problems)+';vec4 a2='+argExpression(st.colorArg2,problems)+';vec4 c=('+OPS[colorOp]+');';
-  src+='a0='+argExpression(st.alphaArg0,problems)+';a1='+argExpression(st.alphaArg1,problems)+';a2='+argExpression(st.alphaArg2,problems)+';vec4 al='+(alphaOp===1?'cur':'('+OPS[alphaOp]+')')+';cur=vec4(c.rgb,al.a); }\n';
+  src+='a0='+argExpression(st.alphaArg0,problems)+';a1='+argExpression(st.alphaArg1,problems)+';a2='+argExpression(st.alphaArg2,problems)+';vec4 al='+(alphaOp===1?'cur':'('+OPS[alphaOp]+')')+';cur=clamp(vec4(c.rgb,al.a),0.0,1.0); }\n';
  }
  return src;
 }

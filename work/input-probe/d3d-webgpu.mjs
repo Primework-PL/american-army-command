@@ -53,7 +53,7 @@ function combiner(stages,problems){
   const uv=st.transform?`(u.texMat[${s}]*${source}).xy`:`(${source}).xy`;
   // Every stage samples (uniform control flow); an unbound stage reads the 1x1 white texture.
   src+=` { let tex=textureSample(t${s},s${s},${uv});var a0=${arg(st.colorArg0,problems)};var a1=${arg(st.colorArg1,problems)};var a2=${arg(st.colorArg2,problems)};let c=(${OPS[colorOp]});`;
-  src+=`a0=${arg(st.alphaArg0,problems)};a1=${arg(st.alphaArg1,problems)};a2=${arg(st.alphaArg2,problems)};let al=${alphaOp===1?'cur':'('+OPS[alphaOp]+')'};cur=vec4f(c.rgb,al.a); }\n`;
+  src+=`a0=${arg(st.alphaArg0,problems)};a1=${arg(st.alphaArg1,problems)};a2=${arg(st.alphaArg2,problems)};let al=${alphaOp===1?'cur':'('+OPS[alphaOp]+')'};cur=clamp(vec4f(c.rgb,al.a),vec4f(0.0),vec4f(1.0)); }\n`;
  }
  return src;
 }

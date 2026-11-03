@@ -682,6 +682,7 @@ async function launchGame(srv){if(IS_SAFARI&&srv&&srv.address){const st=$('#sdSt
   if(data.status==='FILES'){dl.bytes=data.bytes;dl.file=data.name;dl.samples.push([performance.now(),data.bytes]);if(!gameRunning)renderDownload();return;}
   if(data.status==='EXEC'){(window.aaExec||=[]).push(data);return;}
   if(data.status==='RENDERER'){window.aaRenderer=data.renderer;return;}
+  if(data.status==='GAMMA'){applyGamma(data);return;}
   if(data.status==='RUNNING'){$('#progressText').textContent=t('startingEngine');return;}
   if(data.status==='SIZE'){gameSize={width:data.width,height:data.height};$('#screen').style.aspectRatio=data.width+'/'+data.height;return;}
   if(data.status==='LIVE'){if(!gameRunning){engineLive();liveTick(data.ticksPerSecond);}trySkipEngineIntro();setGameStatus(data.ticksPerSecond);return;}
@@ -1147,6 +1148,14 @@ $('#chatForm').onsubmit=async e=>{e.preventDefault();const input=$('#chatInput')
  if(await sendMessage(text,null)){input.value='';updateCount();}};
 
 // Console commands for development and tests: aaConsole('GETALL Pawn Location') -> result arrives in window.aaExec.
+// Game gamma ramp (SetGammaRamp: Brightness/Gamma/Contrast of the original settings) as an SVG filter on the canvas.
+// An identity ramp removes the filter. window.aaGamma keeps the last values for diagnostics.
+function applyGamma({r,g,b}){window.aaGamma={r,g,b};const ident=[r,g,b].every(c=>c.every((v,i)=>Math.abs(v-i/63)<0.004));const cv=$('#screen');
+ if(ident){cv.style.filter='';return;}let svg=document.getElementById('aaGammaSvg');
+ if(!svg){svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.id='aaGammaSvg';svg.setAttribute('width','0');svg.setAttribute('height','0');svg.style.position='absolute';
+  svg.innerHTML='<filter id="aaGammaFilter" color-interpolation-filters="sRGB"><feComponentTransfer><feFuncR type="table"/><feFuncG type="table"/><feFuncB type="table"/></feComponentTransfer></filter>';document.body.appendChild(svg);}
+ const f=svg.querySelector('feComponentTransfer');f.children[0].setAttribute('tableValues',r.join(' '));f.children[1].setAttribute('tableValues',g.join(' '));f.children[2].setAttribute('tableValues',b.join(' '));
+ cv.style.filter='url(#aaGammaFilter)';}
 window.aaPages=()=>{if(worker)worker.postMessage({kind:'pages',id:Date.now()});};
 window.aaDrawDump=count=>{if(worker)worker.postMessage({kind:'drawdump',count,id:Date.now()});};
 window.aaConsole=command=>{if(worker)worker.postMessage({kind:'exec',command,id:Date.now()});};

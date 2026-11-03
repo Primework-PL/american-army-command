@@ -35,6 +35,8 @@ function runLive(session,fpsLimit){
  const next=new MessageChannel();next.port1.onmessage=frame;
  next.port2.postMessage(0);
 }
+// SetGammaRamp: 3x256 16-bit entries -> 3x64 values 0..1 for the page's SVG filter (what fullscreen D3D9 does on the GPU).
+globalThis.aacGamma=ramp=>{const pick=c=>Array.from({length:64},(_,i)=>+(ramp[c*256+Math.round(i*255/63)]/65535).toFixed(4));self.postMessage({status:'GAMMA',r:pick(0),g:pick(1),b:pick(2)});};
 self.onmessage=async ({data})=>{
  if(data&&data.kind){applyInput(data);return;}
  if(started)return;started=true;

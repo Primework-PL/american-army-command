@@ -1019,3 +1019,7 @@ body.no-donate .hub-item.hub-donate+.hub-discord{margin-top:8px}
 .fr-go{color:var(--aac-gold);font-weight:600;font-size:14px}
 .tr-soon{margin-left:8px;padding:2px 6px;border-radius:4px;background:rgba(217,164,65,.16);color:#e8bd68;font-size:11px;letter-spacing:.1em;text-transform:uppercase}
 .tr-hero.fr-hero{background-size:cover!important;background-position:center!important}
+
+/* Home disclaimer: one quiet line under the server card */
+.home .side .disclaimer.one-line{white-space:nowrap;font-size:11.5px;letter-spacing:.02em;color:var(--aac-muted);opacity:.75;text-align:right;margin:0}
+.home .side{align-items:flex-end}.home .side .disclaimer.one-line{width:max-content;max-width:none}

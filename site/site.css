@@ -211,3 +211,4 @@ body.scrolled .topnav .btn-top:not(.btn-donate):not(.btn-discord):hover{backgrou
 .server-card .sc-body{display:flex;flex-direction:column;gap:8px;padding:0 22px 18px;margin-top:-34px;position:relative}
 /* "Huah," in the hero: the America's Army call, in gold */
 .hero .huah{color:var(--aac-gold,#d9a441)}
+.hero-in .copy{max-width:780px}.hero-in .copy .lead{max-width:560px}
