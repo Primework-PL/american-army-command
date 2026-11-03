@@ -197,3 +197,10 @@ table.rk{width:100%;border-collapse:separate;border-spacing:0 6px}
 /* Scrolled header: buttons keep a visible plate on the darker bar */
 body.scrolled .topnav .btn-top:not(.btn-donate):not(.btn-discord){background:rgba(48,52,58,.72)}
 body.scrolled .topnav .btn-top:not(.btn-donate):not(.btn-discord):hover{background:rgba(64,69,76,.85)}
+
+/* Free to play + platforms row under the hero lead */
+.platforms{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:2px 0 6px}
+.platforms .f2p{display:inline-flex;align-items:center;height:34px;padding:0 14px;border-radius:6px;background:rgba(217,164,65,.14);box-shadow:inset 0 0 0 1px rgba(217,164,65,.45);color:#e8bd68;font:700 16px/1 var(--aac-font-display,"Barlow Condensed");letter-spacing:.14em;text-transform:uppercase}
+.platforms .os-list{display:flex;gap:16px;flex-wrap:wrap}
+.platforms .os{display:inline-flex;align-items:center;gap:8px;color:var(--aac-text-2,#c3cad1);font:600 15px/1 var(--aac-font-body,Inter)}
+.platforms .os svg{width:18px;height:18px;opacity:.9}

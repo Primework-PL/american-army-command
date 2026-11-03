@@ -13,6 +13,8 @@ const PROJECT_LINKS={
  desktopLauncher:'[DESKTOP_LAUNCHER_URL]', // Downloads: Windows installer of the desktop launcher
  desktopLauncherMeta:'',               // Downloads: e.g. 'v1.0 · 4 MB · SHA-256 …'
 };
+// Donate hidden for now (owner's decision 2026-11-03): true brings back the button, panel and slider.
+const DONATE_ENABLED=false;document.body.classList.toggle('no-donate',!DONATE_ENABLED);
 const STRINGS=await (await fetch(new URL('strings.json',import.meta.url))).json();
 // Texts the launcher needs that are not on the design screens (messages and states).
 const EXTRA={
@@ -25,7 +27,7 @@ const EXTRA={
  touchCrouch:{en:'Crouch',pl:'Kucnij'},touchJump:{en:'Jump',pl:'Skok'},touchAim:{en:'Aim',pl:'Celuj'},touchFire:{en:'Fire',pl:'Ognia'},touchRotate:{en:'Turn your phone sideways to play',pl:'Obróć telefon poziomo, aby grać'},
  downloads:{en:'Downloads',pl:'Pobieranie'},downloadsSubtitle:{en:'Two ways to play. Same account, servers, friends and chat.',pl:'Dwa sposoby gry. To samo konto, serwery, znajomi i czat.'},
  dlOption1:{en:'Option 1',pl:'Opcja 1'},dlOption2:{en:'Option 2',pl:'Opcja 2'},comingSoon:{en:'Coming soon',pl:'Wkrótce'},
- dlBrowserTitle:{en:'Play in the browser',pl:'Graj w przeglądarce'},dlBrowserText:{en:'Nothing to install. The original game runs in Chrome, Edge or Firefox; files load as you play and stay cached.',pl:'Bez instalacji. Oryginalna gra działa w Chrome, Edge lub Firefoksie; pliki ładują się w trakcie gry i zostają w pamięci przeglądarki.'},
+ dlBrowserTitle:{en:'Play in the browser',pl:'Graj w przeglądarce'},dlBrowserText:{en:'Play from Chrome or Edge on Windows, macOS or Linux. The first start downloads the game files; later starts use the copy stored in your browser.',pl:'Graj w Chrome lub Edge na Windows, macOS albo Linuksie. Pierwszy start pobiera pliki gry; kolejne korzystają z kopii zapisanej w przeglądarce.'},
  dlBrowserF1:{en:'Windows, macOS and Linux',pl:'Windows, macOS i Linux'},dlBrowserF2:{en:'Any up-to-date browser',pl:'Dowolna aktualna przeglądarka'},dlBrowserF3:{en:'Starts in under a minute',pl:'Start w mniej niż minutę'},dlBrowserGo:{en:'Play now',pl:'Graj teraz'},
  dlDesktopTitle:{en:'Desktop launcher',pl:'Launcher na komputer'},dlDesktopText:{en:'Download our launcher, install the full America\'s Army 2.8.5 on your PC and play straight from your computer: full native performance and offline LAN.',pl:'Pobierz nasz launcher, zainstaluj pełne America\'s Army 2.8.5 na komputerze i graj bezpośrednio z PC: pełna wydajność i LAN bez internetu.'},
  dlDesktopF1:{en:'Windows XP SP3 to Windows 11, 32 and 64-bit',pl:'Windows XP SP3 do Windows 11, 32 i 64-bit'},dlDesktopF2:{en:'About 2.5 GB of disk space',pl:'Około 2,5 GB na dysku'},dlDesktopF3:{en:'Installs and updates the game for you',pl:'Instaluje i aktualizuje grę za Ciebie'},dlDesktopGo:{en:'Download for Windows',pl:'Pobierz na Windows'},
@@ -321,7 +323,7 @@ const HUB_SECTIONS=['profile','play','training','downloads','friends','chat','se
 function setHub(on){hubOn=on;document.body.classList.toggle('hub',on);$('#hubNav').classList.toggle('hidden',!on);if(on)document.body.classList.add('dimmed');}
 function markHub(id){if(HUB_SECTIONS.includes(id))hubSection=id;$$('#hubNav [data-hub]').forEach(b=>{if(b.dataset.hub===hubSection)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});}
 const hideOverlays=()=>overlays().forEach(m=>m.classList.add('hidden'));
-function open(id){if(id==='supportModal'&&!me)id='auth';// Donate is for signed-in players: a guest gets the sign-in window
+function open(id){if(id==='supportModal'&&!DONATE_ENABLED)return;if(id==='supportModal'&&!me)id='auth';// Donate is for signed-in players: a guest gets the sign-in window
  if(me&&(HUB_SECTIONS.includes(id)||hubOn)){setHub(true);markHub(id);}
  if(PAGES[id])return go(id==='profile'?'#/player/'+encodeURIComponent(me.username):'#/'+id);
  if(hubOn&&!$('#pageView').classList.contains('hidden')){$('#pageView').classList.add('hidden');document.body.classList.remove('paging');}
@@ -383,6 +385,7 @@ $('#avatarFile').onchange=async e=>{const file=e.target.files[0];e.target.value=
 const isPlaceholder=v=>/\[[A-Z_]+\]/.test(v);
 // Donate: one slider from $1 to $1000 on a stepped scale (fine steps at the bottom, big ones at the top), quick picks,
 // name-in-chat switch and a short message. Payments are not connected yet: the button stays off with a note.
+// Donate is hidden for now (owner's decision 2026-11-03); set DONATE_ENABLED=true to bring back the button, the panel and the slider.
 const DONATE_STEPS=[1,2,3,4,5,6,7,8,9,10,12,15,20,25,30,35,40,45,50,60,70,75,80,90,100,125,150,175,200,250,300,350,400,450,500,600,700,750,800,900,1000];
 function setDonate(i){const r=$('#donateRange');if(!r)return;i=Math.max(0,Math.min(DONATE_STEPS.length-1,i));r.value=String(i);const a=DONATE_STEPS[i];
  $('#donateValue').textContent='$'+a.toLocaleString('en-US');r.style.setProperty('--fill',(100*i/(DONATE_STEPS.length-1))+'%');
@@ -897,6 +900,7 @@ $('#chatForm').onsubmit=async e=>{e.preventDefault();const input=$('#chatInput')
 
 // Console commands for development and tests: aaConsole('GETALL Pawn Location') -> result arrives in window.aaExec.
 window.aaPages=()=>{if(worker)worker.postMessage({kind:'pages',id:Date.now()});};
+window.aaDrawDump=count=>{if(worker)worker.postMessage({kind:'drawdump',count,id:Date.now()});};
 window.aaConsole=command=>{if(worker)worker.postMessage({kind:'exec',command,id:Date.now()});};
 window.aaSockets=()=>{if(worker)worker.postMessage({kind:'sockets',id:Date.now()});};
 // Tests: raw input to the game worker, e.g. aaInput({kind:'move',dx,dy,x,y}).

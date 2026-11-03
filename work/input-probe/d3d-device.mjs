@@ -170,6 +170,7 @@ export function createDeviceInterface({view,registerMethod,backend,base=0x2b0000
      textures:[0,1,2,3].map(s=>{const t=state.textures.get(s);return t?{resource:resources.get(t),sampler:{addressU:sampler(s,1,1),addressV:sampler(s,2,1),magFilter:sampler(s,5,1),minFilter:sampler(s,6,1),mipFilter:sampler(s,7,0)}}:null;}),
      stages:stagesCache||(stagesCache=[0,1,2,3].map(s=>{const o={};for(const [k,v] of state.stageStates)if(k.startsWith(s+':'))o[k.slice(k.indexOf(':')+1)]=v;return o;})),
      renderStates:renderStatesNow(),viewport:state.viewport,scissor:state.scissor,material:state.material,lights:lightsCache||(lightsCache=Array.from({length:8},(_,i)=>state.lights.has(i)?{enabled:!!state.lightsEnabled.get(i),data:state.lights.get(i)}:null))};
+    if(globalThis.aacDrawDump)globalThis.aacDrawDump(payload);// diagnostics: worker 'drawdump' collects a few hundred draws
     const record=backend.drawBuffers(payload,draw);if(record)draw.result=record;
    }else draw.scope='geometry draw recorded on the adapter; backend has no stream/texture rasterisation yet';
    own.draw=draw;return done(0);}

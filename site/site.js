@@ -6,7 +6,7 @@
     ['Staff Sergeant','SSG','ssg',60],['Sergeant First Class','SFC','sfc',70],['Master Sergeant','MSG','msg',80],['Sergeant Major','SGM','sgm',90],['Lieutenant','LT','1lt',100],
     ['Captain','CPT','cpt',104],['Major','MAJ','maj',107],['General','GEN','gen',110]];
   const PL = {
-    ranking:'Tracker',donate:'Wesprzyj',help:'Pomoc',signIn:'Zaloguj',heroEyebrow:"America's Army 2.8.5 w przeglądarce",heroL1:'Oryginalna gra.',heroL2:'Zero instalacji.',
+    ranking:'Tracker',donate:'Wesprzyj',help:'Pomoc',signIn:'Zaloguj',heroEyebrow:"America's Army 2.8.5 w przeglądarce",heroL1:'Klasyk wraca.',heroL2:'Dołącz do walki.',f2p:'Free to play',
     heroLead:"Klasyczne America's Army uruchomione w przeglądarce. Jedno konto, Twoja nazwa w grze i serwery społeczności.",playOnline:'Graj online',playersOnline:'Graczy online',
     liveServer:'Serwer na żywo',official:'Oficjalny',players:'graczy',disclaimer:"Projekt fanowski, niezwiązany z armią USA. America's Army jest znakiem towarowym armii USA.",
     tPlayers:'Graczy w rankingu',tKills:'Zabójstw w statystykach',tServers:'Serwerów online',tMaps:'Klasycznych map',
@@ -28,7 +28,7 @@
     u1:'Rozwój platformy',u2:'Utrzymanie serwerów',u3:'Działania marketingowe',u4:'Pule nagród w scrimach i turniejach',
     pcTitle:'Launcher na PC',pcText:'Wolisz natywnego klienta? Launcher instaluje i uruchamia oryginalną wersję 2.8.5 na Windows XP SP3 do Windows 11 i łączy z tymi samymi serwerami.',soon:'Wkrótce',
     faqTitle:'Pytania z koszar',q1:'Czy to jest darmowe?',a1:'Tak. Gra jest darmowa i nie ma płatnych przewag w grze.',
-    q2:'Czy muszę coś instalować?',a2:'Nie. Gra działa w karcie przeglądarki. Przy pierwszym uruchomieniu pobiera pliki gry raz; kolejny start jest dużo szybszy.',
+    q2:'Czego potrzebuję, żeby grać?',a2:'Komputera z Windows, macOS lub Linuksem oraz Chrome albo Edge. Przy pierwszym starcie gra pobiera i zapisuje pliki (około 1,2 GB); kolejne starty są dużo szybsze.',
     q3:'Jakie przeglądarki i komputery są obsługiwane?',a3:'Najlepiej działają aktualne Chrome, Edge i Firefox; Safari jest obsługiwane. Wystarczy każdy współczesny komputer lub laptop, zalecane klawiatura i mysz. Na telefonach jest sterowanie dotykowe.',
     q4:'Czy działa moje stare konto?',a4:'Oryginalne serwery logowania już nie istnieją, więc konta są na naszych serwerach. Załóż nowe konto; możesz zachować dawną nazwę gracza, jeśli jest wolna.',
     q5:'Czy to oficjalna gra?',a5:'Nie. AAO285 to niekomercyjny projekt fanowski, który utrzymuje przy życiu społeczność 2.8.5. Nie jest związany z armią USA ani przez nią wspierany.',

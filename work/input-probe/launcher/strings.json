@@ -2172,12 +2172,12 @@
   "pl": "Oryginalny serwer AA 2.8.5 liczy punkty w rundzie dokładnie jak w 2008 roku."
  },
  "the_original_america_s_army_runs_in_your_browser": {
-  "en": "The original America's Army runs in your browser. Create an account, pick a server and you're in a squad moments later. No installs, no patches, no hunting for old files.",
-  "pl": "Oryginalne America's Army działa w przeglądarce. Zakładasz konto, wybierasz serwer i po chwili jesteś w drużynie. Bez instalacji, bez łatek, bez szukania starych plików."
+  "en": "The original America's Army runs in your browser. Create an account, pick a server and you're in a squad moments later. No patches, no hunting for old files.",
+  "pl": "Oryginalne America's Army działa w przeglądarce. Zakładasz konto, wybierasz serwer i po chwili jesteś w drużynie. Bez łatek, bez szukania starych plików."
  },
  "the_original_game_zero_installs": {
-  "en": "The original game.<br>Zero installs.",
-  "pl": "Oryginalna gra.<br>Zero instalacji."
+  "en": "The classic is back.<br>Join the fight.",
+  "pl": "Klasyk wraca.<br>Dołącz do walki."
  },
  "the_same_data_battletracker_collected_score_lead": {
   "en": "The same data Battletracker collected: score, leader, objectives, ROE, kills, deaths, time, map by map. The difference: we run our own servers and accounts, so data is exact rather than guessed from nicknames.",
@@ -2350,5 +2350,9 @@
  "you_need_a_browser_with_webgl2_for_example_an_up": {
   "en": "You need a browser with WebGL2, for example an up-to-date Chrome, Edge or Firefox.",
   "pl": "Potrzebujesz przeglądarki z obsługą WebGL2, np. aktualnego Chrome, Edge lub Firefoksa."
+ },
+ "free_to_play": {
+  "en": "Free to play",
+  "pl": "Free to play"
  }
 }

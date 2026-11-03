@@ -61,7 +61,8 @@ body.dimmed #bg::after{background:radial-gradient(ellipse 85% 78% at 56% 44%,rgb
 
 /* Home */
 .home{transition:opacity .15s;position:fixed;left:0;right:0;bottom:0;z-index:2;display:flex;align-items:flex-end;justify-content:space-between;gap:32px;flex-wrap:wrap;padding:0 40px 52px}
-.home .copy{display:flex;flex-direction:column;gap:22px;max-width:620px}
+.home .copy{display:flex;flex-direction:column;gap:22px;max-width:760px}
+.home .copy .lead{max-width:560px}
 .eyebrow{margin:0;font-family:var(--aac-font-display);font-weight:600;font-size:16px;letter-spacing:.26em;text-transform:uppercase;color:var(--aac-gold)}
 .hero{margin:0;font-family:var(--aac-font-display);font-weight:700;font-size:var(--aac-text-hero);line-height:.9;letter-spacing:.005em;text-transform:uppercase}
 .lead{margin:0;font-size:var(--aac-text-body-lg);line-height:1.6;color:var(--aac-text-body);max-width:500px}
@@ -851,3 +852,14 @@ body:not(.signed-in) .hub-donate,body:not(.signed-in) [data-open="supportModal"]
 .server-card.with-shot{padding:0;overflow:hidden;min-width:320px;gap:0;text-align:left}
 .server-card .sc-shot{display:block;width:100%;height:150px;object-fit:cover;-webkit-mask-image:linear-gradient(180deg,#000 55%,transparent);mask-image:linear-gradient(180deg,#000 55%,transparent)}
 .server-card .sc-body{display:flex;flex-direction:column;gap:8px;padding:0 22px 18px;margin-top:-34px;position:relative}
+
+/* Free to play + platforms row under the hero lead */
+.platforms{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:2px 0 6px}
+.platforms .f2p{display:inline-flex;align-items:center;height:34px;padding:0 14px;border-radius:6px;background:rgba(217,164,65,.14);box-shadow:inset 0 0 0 1px rgba(217,164,65,.45);color:#e8bd68;font:700 16px/1 var(--aac-font-display,"Barlow Condensed");letter-spacing:.14em;text-transform:uppercase}
+.platforms .os-list{display:flex;gap:16px;flex-wrap:wrap}
+.platforms .os{display:inline-flex;align-items:center;gap:8px;color:var(--aac-text-2,#c3cad1);font:600 15px/1 var(--aac-font-body,Inter)}
+.platforms .os svg{width:18px;height:18px;opacity:.9}
+
+/* Donate hidden while DONATE_ENABLED=false in launcher.js */
+body.no-donate .hub-donate,body.no-donate .btn-donate,body.no-donate #supportModalOverlay{display:none!important}
+body.no-donate .hub-item.hub-donate+.hub-discord{margin-top:8px}
