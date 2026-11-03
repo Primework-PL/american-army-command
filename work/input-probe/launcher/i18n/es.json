@@ -1265,5 +1265,6 @@
 "tkrWld":"V-D-E",
 "tkrWin":"Victorias %",
 "tkrNone":"Aún no hay jugadores ranked en esta temporada y modo.",
-"tkrSeason":"Temporada"
+"tkrSeason":"Temporada",
+"desktopFilesNeeded":"Primero instala todos los archivos del juego: la ventana Game Files muestra la descarga."
 }

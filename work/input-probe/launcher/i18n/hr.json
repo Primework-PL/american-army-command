@@ -1265,5 +1265,6 @@
 "tkrWld":"P-I-N",
 "tkrWin":"Pobjede %",
 "tkrNone":"Još nema ranked igrača u ovoj sezoni i načinu.",
-"tkrSeason":"Sezona"
+"tkrSeason":"Sezona",
+"desktopFilesNeeded":"Najprije instaliraj sve datoteke igre: prozor Game Files prikazuje preuzimanje."
 }

@@ -1265,5 +1265,6 @@
 "tkrWld":"S-N-U",
 "tkrWin":"Siege %",
 "tkrNone":"Noch keine Ranked-Spieler in dieser Saison und diesem Modus.",
-"tkrSeason":"Saison"
+"tkrSeason":"Saison",
+"desktopFilesNeeded":"Installiere zuerst alle Spieldateien: Das Fenster Game Files zeigt den Download."
 }
