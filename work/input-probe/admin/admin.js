@@ -266,7 +266,7 @@
               : empty('No game servers yet', 'Create one on the Servers page. Each server is an <span class="mono">aac-game@&lt;id&gt;</span> unit on the VDS.')}
           </section>
           <section class="panel"><div class="panel-head"><h2>Recent console activity</h2><a class="btn btn-small btn-outline" href="#audit">Audit log</a></div>
-            ${au && au.rows.length ? `<div class="feed">${au.rows.slice(0, 8).map(r => `<div class="feed-item"><span class="when" title="${esc(fmtDate(r.at))}">${esc(ago(r.at))}</span><span class="what"><span class="strong">${esc(r.who)}</span> ${esc(actionLabel(r.action))}${r.target ? ' <span class="strong">' + esc(r.target) + '</span>' : ''}</span></div>`).join('')}</div>` : empty('Nothing yet', 'Console actions will show up here.')}
+            ${au && au.rows.length ? `<div class="feed">${au.rows.slice(0, 8).map(r => `<div class="feed-item"><span class="when" title="${esc(fmtDate(r.at))}">${esc(ago(r.at))}</span><span class="what"><span class="strong">${whoLabel(r)}</span> ${esc(actionLabel(r.action))}${r.target ? ' <span class="strong">' + esc(r.target) + '</span>' : ''}</span></div>`).join('')}</div>` : empty('Nothing yet', 'Console actions will show up here.')}
           </section>
         </div>
         <div class="stack">
@@ -289,9 +289,13 @@
     'player.role': 'changed the role of', 'player.rename': 'renamed', 'player.note': 'added a note to', 'player.signout': 'signed out every session of', 'player.password': 'set a temporary password for',
     'player.export': 'exported the data of', 'player.delete': 'deleted the account', 'server.start': 'started server', 'server.stop': 'stopped server', 'server.restart': 'restarted server',
     'server.remove': 'removed server', 'server.create': 'created server', 'report.resolved': 'resolved report', 'report.dismissed': 'dismissed report', 'report.open': 'reopened report',
+    'player.mute': 'muted', 'player.unmute': 'unmuted', 'player.dev': 'changed the DEV mark of', 'player.owner': 'made owner (AAC_OWNER)', 'chat.hide': 'hid chat message', 'chat.unhide': 'unhid chat message',
     'chat.delete': 'deleted chat message', 'chat.announce': 'posted an announcement', 'donation.record': 'recorded a donation from', 'security.revoke': 'revoked console session'
   };
   const actionLabel = a => ACTIONS[a] || a;
+  // Staff actions from play.aao285.gg are in the same log with via=play and the staff member's player name.
+  const whoLabel = r => `${esc(r.who)}${r.via === 'play' ? ' <span class="tag tag-green" title="Staff action from play.aao285.gg">play</span>' : ''}`;
+  const devTag = u => u.dev ? '<span class="tag tag-red">AAO285 DEV</span>' : '';
   const actionTag = a => {
     const cls = /ban$|delete|failed|remove|stop|password/.test(a) && a !== 'player.unban' ? 'tag-red' : a.startsWith('server') ? 'tag-gold' : a.startsWith('report') ? 'tag-blue' : a.startsWith('chat') || a.startsWith('donation') ? 'tag-green' : '';
     return `<span class="tag ${cls}">${esc(a)}</span>`;
@@ -362,10 +366,11 @@
     const TABS = [['overview', 'Overview'], ['sanctions', 'Sanctions'], ['reports', `Reports${u.reportsAgainst.length ? ' ' + u.reportsAgainst.length : ''}`], ['history', 'History'], ['notes', `Notes${u.notes.length ? ' ' + u.notes.length : ''}`], ['account', 'Account']];
     const openReports = u.reportsAgainst.filter(r => (r.status || 'open') === 'open').length;
     const banBox = u.ban ? `<div class="alert"><span class="t">Banned ${u.ban.until ? 'until ' + esc(fmtDate(u.ban.until)) : 'permanently'}</span><span class="d">${esc(u.ban.reason || 'No reason given')} · by ${esc(u.ban.by)} · ${esc(fmtDate(u.ban.at))}</span></div>` : '';
+    const muteBox = u.mute ? `<div class="alert warn"><span class="t">Muted in chat ${u.mute.until ? 'until ' + esc(fmtDate(u.mute.until)) : 'permanently'}</span><span class="d">${esc(u.mute.reason || 'No reason given')} · by ${esc(u.mute.by)} · ${esc(fmtDate(u.mute.at))}</span></div>` : '';
     const body = {
-      overview: () => `${banBox}
+      overview: () => `${banBox}${muteBox}
         <div class="quick">${u.ban ? '<button class="btn btn-primary btn-small" data-a="unban">Lift ban</button>' : '<button class="btn btn-danger btn-small" data-a="ban">Ban</button>'}
-          <button class="btn btn-small" data-a="vip">${u.vip ? 'Extend VIP' : 'Grant VIP'}</button><button class="btn btn-small" data-a="role">Change role</button><button class="btn btn-small btn-outline" data-a="signout">Sign out everywhere</button></div>
+          ${u.mute ? '<button class="btn btn-small" data-a="unmute">Unmute</button>' : '<button class="btn btn-small" data-a="mute">Mute in chat</button>'}<button class="btn btn-small" data-a="vip">${u.vip ? 'Extend VIP' : 'Grant VIP'}</button><button class="btn btn-small" data-a="role">Change role</button><button class="btn btn-small btn-outline" data-a="signout">Sign out everywhere</button></div>
         <div class="tiles"><div class="tile"><span class="label">Kills</span><span class="v ok">${num(st.kills)}</span></div><div class="tile"><span class="label">Deaths</span><span class="v bad">${num(st.deaths)}</span></div>
           <div class="tile"><span class="label">K/D</span><span class="v">${st.kd ?? '-'}</span></div><div class="tile"><span class="label">Honor</span><span class="v info">${st.honor?.level ?? '-'}</span></div><div class="tile"><span class="label">Score</span><span class="v warn">${num(st.score)}</span></div></div>
         <dl class="kv">
@@ -389,13 +394,15 @@
           <div class="form-grid"><div class="field"><label class="label" for="banCode">Reason</label><select class="input s" id="banCode">${REASONS.map(r => `<option>${r}</option>`).join('')}</select></div></div>
           <div class="field"><label class="label" for="banText">Details and evidence</label><textarea class="input" id="banText" maxlength="260" placeholder="What happened, where, links to screenshots or log lines"></textarea><span class="hint">The player sees the reason when signing in.</span></div>
           <div><button class="btn btn-danger" type="submit">Ban player</button></div></form>
+        <h3 class="sec-h">Mute history</h3>
+        ${u.muteHistory?.length ? `<div class="list">${u.muteHistory.map(b => `<div class="li"><div class="top"><span class="strong">${b.until ? 'Until ' + esc(fmtDate(b.until)) : 'Permanent'}</span><span class="mono">${esc(fmtDate(b.at))}</span></div><span class="body">${esc(b.reason || 'No reason')} · by ${esc(b.by)}</span></div>`).join('')}</div>` : empty('Never muted', 'Mutes from this console and from staff on play are listed here.')}
         <h3 class="sec-h">Ban history</h3>
         ${u.banHistory.length ? `<div class="list">${u.banHistory.map(b => `<div class="li"><div class="top"><span class="strong">${b.until ? 'Until ' + esc(fmtDate(b.until)) : 'Permanent'}</span><span class="mono">${esc(fmtDate(b.at))}</span></div><span class="body">${esc(b.reason || 'No reason')} · by ${esc(b.by)}</span></div>`).join('')}</div>` : empty('Clean record', 'This player has never been banned.')}`,
       reports: () => u.reportsAgainst.length ? `<div class="list">${u.reportsAgainst.map(r => `<div class="li"><div class="top"><span class="tags"><span class="tag ${r.category === 'cheating' ? 'tag-red' : ''}">${esc(REPORT_CAT[r.category] || r.category)}${r.kind ? ' · ' + esc(r.kind) : ''}</span>${statusTag(r.status)}</span><span class="mono">#${r.id} · ${esc(fmtDate(r.at))}</span></div>
           <span class="body">${esc(r.details || 'No details')}</span><span class="hint">Reported by <button class="pname" data-player="${esc(r.reporter)}">${esc(r.reporter)}</button>${r.target !== name ? ` (as ${esc(r.target)})` : ''}${r.note ? ` · ${esc(r.handledBy)}: ${esc(r.note)}` : ''}</span></div>`).join('')}</div>` : empty('No reports', 'Nobody has reported this player.'),
       history: () => `<h3 class="sec-h">Names</h3><div class="list">${u.nameHistory.map(h => `<div class="li"><div class="top"><span class="strong">${esc(h.name)} ${h.current ? '<span class="tag tag-green">Current</span>' : ''}</span><span class="mono">${esc(fmtDay(h.from))} to ${h.to ? esc(fmtDay(h.to)) : 'now'}</span></div></div>`).join('')}</div>
         <h3 class="sec-h">Console actions on this player</h3>
-        ${u.history.length ? `<div class="list">${u.history.map(r => `<div class="li"><div class="top"><span>${actionTag(r.action)} <span class="hint">by ${esc(r.who)}</span></span><span class="mono">${esc(fmtDate(r.at))}</span></div>${r.detail ? `<span class="body">${detailText(r.detail)}</span>` : ''}</div>`).join('')}</div>` : empty('Nothing yet', 'Bans, VIP, role changes and notes from this console are listed here.')}`,
+        ${u.history.length ? `<div class="list">${u.history.map(r => `<div class="li"><div class="top"><span>${actionTag(r.action)} <span class="hint">by ${whoLabel(r)}</span></span><span class="mono">${esc(fmtDate(r.at))}</span></div>${r.detail ? `<span class="body">${detailText(r.detail)}</span>` : ''}</div>`).join('')}</div>` : empty('Nothing yet', 'Bans, mutes, VIP, role changes and notes from this console and from staff on play are listed here.')}`,
       notes: () => `<form class="box" id="noteForm"><h3>Add a staff note</h3><textarea class="input" id="noteText" maxlength="500" placeholder="Visible only in this console" required></textarea><div><button class="btn btn-primary btn-small" type="submit">Add note</button></div></form>
         ${u.notes.length ? `<div class="list">${u.notes.map(n => `<div class="li"><div class="top"><span class="strong">${esc(n.by)}</span><span class="mono">${esc(fmtDate(n.at))}</span></div><span class="body">${esc(n.text)}</span></div>`).join('')}</div>` : empty('No notes', 'Notes help the next admin understand the history of this player.')}`,
       account: () => `
@@ -403,11 +410,12 @@
         <div class="box"><h3>Lost password</h3><p>Sets a random temporary password and signs out every session. Give it to the player privately; they change it in Settings.</p><div><button class="btn btn-small" data-a="password">Set temporary password</button></div></div>
         <div class="box"><h3>Sessions</h3><p>${plural(u.sessions, 'active launcher session')}. Signing out also cancels pending game tickets.</p><div><button class="btn btn-small btn-outline" data-a="signout">Sign out everywhere</button></div></div>
         <div class="box"><h3>Export data</h3><p>Download everything stored for this account as JSON (GDPR access request). Password hashes are never included.</p><div><button class="btn btn-small btn-outline" data-a="export">Download JSON</button></div></div>
+        <div class="box"><h3>Developer mark</h3><p>${u.dev ? 'Shown as a red <b>AAO285 DEV</b> badge in chat and on the profile.' : 'Shows a red <b>AAO285 DEV</b> badge next to the name in chat and on the profile (instead of the role tag).'} Needs a 2FA code.</p><div><button class="btn btn-small btn-outline" data-a="dev">${u.dev ? 'Remove DEV mark' : 'Mark as developer'}</button></div></div>
         <div class="box danger"><h3>Delete account</h3><p>Removes the account, its sessions and friend links. Tracker stats stay anonymous under the account id. This cannot be undone.</p><div><button class="btn btn-small btn-danger" data-a="delete">Delete account</button></div></div>`
     };
     host.innerHTML = `<div class="scrim" data-close></div><aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="dName">
       <div class="drawer-head"><span class="avatar l">${esc(name[0].toUpperCase())}</span><div class="who"><h2 id="dName">${esc(name)}</h2>
-        <div class="tags">${roleTag(u.role)}${u.vip ? '<span class="tag tag-gold">VIP</span>' : ''}${u.ban ? '<span class="tag tag-red">Banned</span>' : ''}${openReports ? `<span class="tag tag-red">${openReports} open report${openReports > 1 ? 's' : ''}</span>` : ''}</div>
+        <div class="tags">${devTag(u)}${roleTag(u.role)}${u.mute ? '<span class="tag tag-gold">Muted</span>' : ''}${u.vip ? '<span class="tag tag-gold">VIP</span>' : ''}${u.ban ? '<span class="tag tag-red">Banned</span>' : ''}${openReports ? `<span class="tag tag-red">${openReports} open report${openReports > 1 ? 's' : ''}</span>` : ''}</div>
         <div class="meta">${u.online ? '<span class="ok">Online</span>' : `<span>Last seen ${esc(ago(u.lastSeen))}</span>`}<span class="mono">${esc((u.country || '').toUpperCase())}</span><span>Joined ${esc(fmtDay(u.created))}</span></div></div>
         <button class="btn btn-outline btn-small" data-close type="button">Close</button></div>
       <div class="tabs" role="tablist">${TABS.map(([k, l]) => `<button type="button" role="tab" data-tab="${k}" aria-selected="${k === drawerTab}">${l}</button>`).join('')}</div>
@@ -459,6 +467,20 @@
     } else if (a === 'unban') {
       const r = await modal({ title: 'Lift ban', confirm: 'Lift ban', body: `Let <b>${esc(name)}</b> sign in, chat and play again?`, fields: [{ name: 'reason', label: 'Why (for the audit log)', placeholder: 'e.g. appeal accepted', max: 300 }], onSubmit: v => api(P + 'unban', { reason: v.reason }) });
       if (r) done(`Ban lifted for ${name}`);
+    } else if (a === 'mute') {
+      const r = await modal({
+        title: 'Mute in chat', danger: true, confirm: 'Mute', body: `<b>${esc(name)}</b> can still sign in and play, but cannot write in the lobby, react or send private messages until the mute ends.`,
+        fields: [{ name: 'hours', label: 'Length', type: 'seg', value: '24', options: [['1', '1 hour'], ['24', '24 hours'], ['168', '7 days'], ['720', '30 days'], ['', 'Permanent']] },
+          { name: 'code', label: 'Reason', type: 'select', options: REASONS.map(x => [x, x]), value: 'Spam' }, { name: 'text', label: 'Details', type: 'textarea', max: 240, placeholder: 'What happened' }],
+        onSubmit: v => api(P + 'mute', { hours: v.hours === '' ? null : +v.hours, reason: v.code + (v.text ? ': ' + v.text : '') })
+      });
+      if (r) done(`${name} is muted`);
+    } else if (a === 'unmute') {
+      const r = await modal({ title: 'Unmute', confirm: 'Unmute', body: `Let <b>${esc(name)}</b> write in the chat again?`, fields: [{ name: 'reason', label: 'Why (for the audit log)', max: 300 }], onSubmit: v => api(P + 'unmute', { reason: v.reason }) });
+      if (r) done(`${name} can write again`);
+    } else if (a === 'dev') {
+      const r = await modal({ title: u.dev ? 'Remove DEV mark' : 'Mark as developer', confirm: 'Save', stepUp: true, body: `${u.dev ? 'Remove the red AAO285 DEV badge from' : 'Show a red AAO285 DEV badge for'} <b>${esc(name)}</b>.`, onSubmit: v => api(P + 'dev', { dev: !u.dev, code: v.code }) });
+      if (r) done(r.dev ? `${name} is marked as developer` : `DEV mark removed from ${name}`);
     } else if (a === 'vip') {
       const r = await modal({
         title: 'VIP', confirm: 'Save', body: u.vip ? `VIP until <b>${esc(fmtDate(u.vipUntil))}</b>. Days are added to the current end date.` : 'VIP is a donor badge with no gameplay advantage.',
@@ -511,7 +533,7 @@
       <section class="panel"><div class="panel-head"><h2>Roles and powers</h2><span class="hint">Staff can act only on lower roles and assign only roles below their own.</span></div>
         <div class="role-grid">${d.roles.map(r => `<div class="role-card"><div class="n"><span>${esc(r.name)}</span>${r.tag ? `<span class="tag ${ROLE_TAG[r.id] || ''}">${esc(r.tag)}</span>` : ''}</div>
           <ul>${r.powers.map(p => `<li>${esc(p)}</li>`).join('')}</ul>${r.caps ? `<span class="caps">${esc(r.caps)}</span>` : ''}${r.id !== 'player' ? `<span class="cnt">${plural(count(r.id), 'member')}</span>` : ''}</div>`).join('')}</div>
-        <p class="hint" data-c="m0">Proposal from docs/ADMIN-PLAN.md. The staff tools on play.aao285.gg that use these powers and caps are not built yet, so today a role is a label on the account. Caps and tag visibility wait for the owner's decision.</p></section>`;
+        <p class="hint" data-c="m0">From docs/ADMIN-PLAN.md. Staff use these powers on play.aao285.gg (chat menu and the staff card); the server checks every action and its cap, and writes it to the audit log with "play".</p></section>`;
     $$('[data-role]').forEach(b => b.onclick = async () => { const u = await api('player/' + enc(b.dataset.role)); playerAction('role', u); });
     stamp();
   };
@@ -523,14 +545,15 @@
     $$('[data-st]').forEach(b => b.onclick = () => { location.hash = 'sanctions?status=' + b.dataset.st; });
     const d = await api('sanctions?status=' + st); if (gen !== routeGen) return;
     const t = now();
-    view.innerHTML = `<section class="panel"><div class="panel-head"><h2>${st === 'active' ? 'Active bans' : 'All bans'}<span class="hint">${plural(d.rows.length, 'entry')}</span></h2><span class="hint">Warnings, mutes and kicks arrive with the staff tools on play.</span></div>
-      ${d.rows.length ? `<div class="table-wrap"><table class="t"><thead><tr><th>Player</th><th>Reason</th><th>Issued by</th><th>Issued</th><th>Ends</th><th>Status</th><th></th></tr></thead><tbody>
-      ${d.rows.map(r => `<tr><td><button class="pname" data-player="${esc(r.player)}">${esc(r.player)}</button></td><td class="wrap">${esc(r.reason || '-')}</td><td>${esc(r.by)}</td><td class="nowrap">${esc(fmtDate(r.at))}</td>
+    view.innerHTML = `<section class="panel"><div class="panel-head"><h2>${st === 'active' ? 'Active bans and mutes' : 'All bans and mutes'}<span class="hint">${plural(d.rows.length, 'entry')}</span></h2><span class="hint">Includes sanctions given by staff on play.aao285.gg.</span></div>
+      ${d.rows.length ? `<div class="table-wrap"><table class="t"><thead><tr><th>Player</th><th>Kind</th><th>Reason</th><th>Issued by</th><th>Issued</th><th>Ends</th><th>Status</th><th></th></tr></thead><tbody>
+      ${d.rows.map(r => `<tr><td><button class="pname" data-player="${esc(r.player)}">${esc(r.player)}</button></td><td>${r.kind === 'mute' ? '<span class="tag tag-gold">Mute</span>' : '<span class="tag tag-red">Ban</span>'}</td><td class="wrap">${esc(r.reason || '-')}</td><td>${esc(r.by)}</td><td class="nowrap">${esc(fmtDate(r.at))}</td>
         <td class="nowrap">${r.until ? `${esc(fmtDate(r.until))}<span class="sub-line">${esc(r.until > t ? 'in ' + span(r.until - t) : 'ended')}</span>` : '<span class="bad">Permanent</span>'}</td>
         <td>${r.active ? '<span class="tag tag-red">Active</span>' : r.until && r.until < t ? '<span class="tag">Expired</span>' : '<span class="tag tag-green">Lifted</span>'}</td>
-        <td class="act">${r.active ? `<button class="btn btn-small" data-unban="${esc(r.player)}">Lift ban</button>` : ''}</td></tr>`).join('')}</tbody></table></div>`
-        : empty(st === 'active' ? 'No active bans' : 'No bans on record', st === 'active' ? 'Nobody is banned right now.' : 'Bans issued from this console are listed here.')}</section>`;
+        <td class="act">${r.active ? (r.kind === 'mute' ? `<button class="btn btn-small" data-unmute="${esc(r.player)}">Unmute</button>` : `<button class="btn btn-small" data-unban="${esc(r.player)}">Lift ban</button>`) : ''}</td></tr>`).join('')}</tbody></table></div>`
+        : empty(st === 'active' ? 'No active sanctions' : 'No sanctions on record', st === 'active' ? 'Nobody is banned or muted right now.' : 'Bans and mutes from this console and from staff on play are listed here.')}</section>`;
     $$('[data-unban]').forEach(b => b.onclick = async () => { const u = await api('player/' + enc(b.dataset.unban)); playerAction('unban', u); });
+    $$('[data-unmute]').forEach(b => b.onclick = async () => { const u = await api('player/' + enc(b.dataset.unmute)); playerAction('unmute', u); });
     stamp();
   };
 
@@ -547,7 +570,7 @@
         ${d.rows.map(r => { const n = d.openPerTarget[r.target.toLowerCase()] || 0; return `<tr><td class="num">${r.id}</td><td class="nowrap">${esc(ago(r.at))}<span class="sub-line">${esc(fmtDate(r.at))}</span></td>
           <td class="nowrap"><button class="pname" data-player="${esc(r.target)}">${esc(r.target)}</button>${n > 1 ? `<span class="sub-line warn">${n} open reports</span>` : ''}</td>
           <td><span class="tag ${r.category === 'cheating' ? 'tag-red' : ''}">${esc(REPORT_CAT[r.category] || r.category)}</span>${r.kind ? `<span class="sub-line">${esc(r.kind)}</span>` : ''}</td>
-          <td class="wrap">${r.details ? esc(r.details) : '<span class="faint">No details</span>'}</td><td><button class="pname" data-player="${esc(r.reporter)}">${esc(r.reporter)}</button></td>
+          <td class="wrap">${r.details ? esc(r.details) : '<span class="faint">No details</span>'}${r.evidence ? `<div class="evidence"><span class="tag ${r.evidence.source === 'dm' ? 'tag-gold' : 'tag-blue'}">${r.evidence.source === 'dm' ? 'Private messages (shared by the reporter)' : 'Lobby message'}</span>${r.evidence.messages.map(m => `<div class="ev"><span class="mono hint">${esc(fmtDate(m.at))}</span> <span class="strong">${esc(m.from)}</span>: ${esc(m.text || '')}${m.gif ? ` <a href="${esc(m.gif)}" target="_blank" rel="noopener noreferrer">GIF</a>` : ''}</div>`).join('')}</div>` : ''}</td><td><button class="pname" data-player="${esc(r.reporter)}">${esc(r.reporter)}</button></td>
           <td class="act">${(r.status || 'open') === 'open' ? `<button class="btn btn-small btn-primary" data-rep="${r.id}" data-to="resolved">Resolve</button><button class="btn btn-small btn-outline" data-rep="${r.id}" data-to="dismissed">Dismiss</button>`
           : `<div data-c="outcome">${statusTag(r.status)} <span class="hint">${esc(r.handledBy || '')} · ${esc(ago(r.handledAt))}</span>${r.note ? `<span class="sub-line">${esc(r.note)}</span>` : ''}<div><button class="btn-link btn" data-rep="${r.id}" data-to="open">Reopen</button></div></div>`}</td></tr>`; }).join('')}</tbody></table></div>`
         : empty(st === 'open' ? 'Queue is empty' : 'Nothing here', st === 'open' ? 'No open reports. New reports from the Personnel Jacket land here.' : 'No reports with this status.')}</section>`;
@@ -588,8 +611,8 @@
       $('#chatCount').textContent = plural(data.messages.length, 'message');
       list.innerHTML = rows.length ? rows.map(m => `<div class="msg ${m.kind || ''}"><span class="when" title="${esc(fmtDate(m.at))}">${esc(fmtTime(m.at))}</span>
         <span class="who">${m.kind === 'announcement' ? '<span class="tag tag-blue">Announcement</span>' : m.kind === 'donation' ? `<span class="tag tag-gold">Donation $${esc(m.amount)}</span>` : `<button class="pname" data-player="${esc(m.name)}">${esc(m.name)}</button>${m.vip ? ' <span class="tag tag-gold">VIP</span>' : ''}`}</span>
-        <span class="text">${m.kind === 'donation' ? `<span class="strong">${esc(m.name || 'Anonymous')}</span> ${esc(m.text || '')}` : esc(m.text)}</span>
-        <button class="btn btn-small btn-danger" data-del="${m.id}" aria-label="Delete message ${m.id}">Delete</button></div>`).join('')
+        <span class="text">${m.kind === 'donation' ? `<span class="strong">${esc(m.name || 'Anonymous')}</span> ${esc(m.text || '')}` : esc(m.text)}${m.gif ? ` <a href="${esc(m.gif.url)}" target="_blank" rel="noopener noreferrer" class="hint">[GIF]</a>` : ''}${m.hidden ? ` <span class="tag tag-gold">Hidden by ${esc(m.hiddenBy || '?')}</span>` : ''}</span>
+        <span class="row">${m.kind ? '' : `<button class="btn btn-small btn-outline" data-hide="${m.id}" data-h="${m.hidden ? 0 : 1}">${m.hidden ? 'Unhide' : 'Hide'}</button>`}<button class="btn btn-small btn-danger" data-del="${m.id}" aria-label="Delete message ${m.id}">Delete</button></span></div>`).join('')
         : empty(filter ? 'No messages match' : 'Chat is empty', filter ? '' : 'Messages from the launcher lobby appear here.');
       if (atBottom) list.scrollTop = list.scrollHeight;
       $('#onCount').textContent = plural(data.online.length, 'player');
@@ -601,6 +624,8 @@
     every(8000, () => load(true));
     $('#chatFilter').oninput = e => { filter = e.target.value.trim(); paint(); };
     $('#chatList').addEventListener('click', async e => {
+      const hb = e.target.closest('[data-hide]');
+      if (hb) { try { await api('chat/hide', { id: +hb.dataset.hide, hidden: hb.dataset.h === '1' }); toast(hb.dataset.h === '1' ? 'Message hidden (players see it as hidden)' : 'Message visible again'); load(false); } catch (x) { if (x.status !== 401) toast(x.message, true); } return; }
       const b = e.target.closest('[data-del]'); if (!b) return;
       const m = data.messages.find(x => x.id === +b.dataset.del);
       const ok = await modal({ title: 'Delete message', confirm: 'Delete', danger: true, body: `<b>${esc(m.name || m.kind)}</b> at ${esc(fmtTime(m.at))}:<br>"${esc(m.text)}"<br><span class="hint">Removed for everyone. The text is kept in the audit log.</span>`, onSubmit: () => api('chat/delete', { id: m.id }) });
@@ -740,7 +765,7 @@
     const paint = d => {
       $('#atotal').textContent = plural(d.total, 'entry');
       $('#alist').innerHTML = d.rows.length ? `<div class="table-wrap"><table class="t"><thead><tr><th>When</th><th>Admin</th><th>Action</th><th>Target</th><th>Details</th><th>IP</th></tr></thead><tbody>
-        ${d.rows.map(r => `<tr><td class="nowrap">${esc(fmtDate(r.at))}<span class="sub-line">${esc(ago(r.at))}</span></td><td class="strong">${esc(r.who)}</td><td>${actionTag(r.action)}</td>
+        ${d.rows.map(r => `<tr><td class="nowrap">${esc(fmtDate(r.at))}<span class="sub-line">${esc(ago(r.at))}</span></td><td class="strong">${whoLabel(r)}</td><td>${actionTag(r.action)}</td>
           <td>${r.target && /^player\./.test(r.action) && r.action !== 'player.delete' ? `<button class="pname" data-player="${esc(r.target)}">${esc(r.target)}</button>` : esc(r.target || '')}</td><td class="wrap hint">${r.detail ? detailText(r.detail) : ''}</td><td class="mono hint">${esc(r.ip || '')}</td></tr>`).join('')}</tbody></table></div>`
         : empty('No entries', 'Nothing matches these filters.');
       $('#afoot').innerHTML = d.pages > 1 ? `<span class="hint">Page ${d.page} of ${d.pages}</span><div class="pager"><button class="btn btn-small btn-outline" data-pg="-1" ${d.page <= 1 ? 'disabled' : ''}>Newer</button><button class="btn btn-small btn-outline" data-pg="1" ${d.page >= d.pages ? 'disabled' : ''}>Older</button></div>` : '';

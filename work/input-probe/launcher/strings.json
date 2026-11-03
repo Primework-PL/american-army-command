@@ -2176,8 +2176,8 @@
   "pl": "Oryginalne America's Army działa w przeglądarce. Zakładasz konto, wybierasz serwer i po chwili jesteś w drużynie. Bez łatek, bez szukania starych plików."
  },
  "the_original_game_zero_installs": {
-  "en": "The classic is back.<br>Join the fight.",
-  "pl": "Klasyk wraca.<br>Dołącz do walki."
+  "en": "The classic is back!<br><span class=\"huah\">Huah,</span> soldier!",
+  "pl": "Klasyk wraca!<br><span class=\"huah\">Huah,</span> żołnierzu!"
  },
  "the_same_data_battletracker_collected_score_lead": {
   "en": "The same data Battletracker collected: score, leader, objectives, ROE, kills, deaths, time, map by map. The difference: we run our own servers and accounts, so data is exact rather than guessed from nicknames.",
@@ -2354,5 +2354,453 @@
  "free_to_play": {
   "en": "Free to play",
   "pl": "Free to play"
+ },
+ "addReaction": {
+  "en": "Add reaction",
+  "pl": "Dodaj reakcję"
+ },
+ "announcement": {
+  "en": "Announcement",
+  "pl": "Ogłoszenie"
+ },
+ "ban": {
+  "en": "Ban",
+  "pl": "Zbanuj"
+ },
+ "banLength": {
+  "en": "Length",
+  "pl": "Długość"
+ },
+ "banSub": {
+  "en": "All their sessions end now. Sign-in, chat and joining games are blocked until the ban ends.",
+  "pl": "Wszystkie sesje gracza kończą się teraz. Logowanie, czat i dołączanie do gier są zablokowane do końca bana."
+ },
+ "banTitle": {
+  "en": "Ban {n}",
+  "pl": "Zbanuj {n}"
+ },
+ "bannedOk": {
+  "en": "{n} is banned",
+  "pl": "{n} ma bana"
+ },
+ "block": {
+  "en": "Block",
+  "pl": "Zablokuj"
+ },
+ "unblock": {
+  "en": "Unblock",
+  "pl": "Odblokuj"
+ },
+ "cancelReply": {
+  "en": "Cancel reply",
+  "pl": "Anuluj odpowiedź"
+ },
+ "cardBanned": {
+  "en": "Banned",
+  "pl": "Ban"
+ },
+ "cardClean": {
+  "en": "Clean record: no mutes or bans.",
+  "pl": "Czysta kartoteka: bez wyciszeń i banów."
+ },
+ "cardHonor": {
+  "en": "Honor",
+  "pl": "Honor"
+ },
+ "cardJoined": {
+  "en": "Joined",
+  "pl": "Dołączył"
+ },
+ "cardMuted": {
+  "en": "Muted",
+  "pl": "Wyciszony"
+ },
+ "cardReports": {
+  "en": "Reports",
+  "pl": "Zgłoszenia"
+ },
+ "cardReportsN": {
+  "en": "{o} open · {n} total",
+  "pl": "{o} otwarte · {n} razem"
+ },
+ "cardSanctions": {
+  "en": "Recent sanctions",
+  "pl": "Ostatnie kary"
+ },
+ "cardService": {
+  "en": "Service no.",
+  "pl": "Nr służbowy"
+ },
+ "chatInGameN": {
+  "en": "{n} in game",
+  "pl": "{n} w grze"
+ },
+ "chatLobby": {
+  "en": "Lobby",
+  "pl": "Lobby"
+ },
+ "chatOnlineLabel": {
+  "en": "online",
+  "pl": "online"
+ },
+ "copyText": {
+  "en": "Copy text",
+  "pl": "Kopiuj tekst"
+ },
+ "deleteMsg": {
+  "en": "Delete message",
+  "pl": "Usuń wiadomość"
+ },
+ "deleteMsgSub": {
+  "en": "Removed for everyone. The text is kept in the audit log.",
+  "pl": "Znika u wszystkich. Treść zostaje w dzienniku zdarzeń."
+ },
+ "deleteMsgTitle": {
+  "en": "Delete this message?",
+  "pl": "Usunąć tę wiadomość?"
+ },
+ "dmEmpty": {
+  "en": "No conversations yet.",
+  "pl": "Brak rozmów."
+ },
+ "dmNew": {
+  "en": "New message",
+  "pl": "Nowa wiadomość"
+ },
+ "dmNewPlaceholder": {
+  "en": "Player name, then Enter",
+  "pl": "Nazwa gracza i Enter"
+ },
+ "dmPlaceholder": {
+  "en": "Message {n}",
+  "pl": "Wiadomość do {n}"
+ },
+ "dmPrivacy": {
+  "en": "Private between the two of you. Staff cannot read them; reporting a message shares only that message with staff.",
+  "pl": "Tylko między wami. Obsługa ich nie czyta; zgłoszenie wiadomości przekazuje obsłudze tylko tę wiadomość."
+ },
+ "dmPrivateNote": {
+  "en": "Private conversation",
+  "pl": "Prywatna rozmowa"
+ },
+ "dmSelf": {
+  "en": "You cannot message yourself.",
+  "pl": "Nie możesz napisać do siebie."
+ },
+ "dmStart": {
+  "en": "Start the conversation",
+  "pl": "Rozpocznij rozmowę"
+ },
+ "dmThreadEmpty": {
+  "en": "No messages yet. Say hello!",
+  "pl": "Jeszcze brak wiadomości. Przywitaj się!"
+ },
+ "dmTitle": {
+  "en": "Direct messages",
+  "pl": "Wiadomości prywatne"
+ },
+ "dmYou": {
+  "en": "You:",
+  "pl": "Ty:"
+ },
+ "dur10m": {
+  "en": "10 min",
+  "pl": "10 min"
+ },
+ "dur1h": {
+  "en": "1 h",
+  "pl": "1 h"
+ },
+ "dur6h": {
+  "en": "6 h",
+  "pl": "6 h"
+ },
+ "dur24h": {
+  "en": "24 h",
+  "pl": "24 h"
+ },
+ "dur7d": {
+  "en": "7 days",
+  "pl": "7 dni"
+ },
+ "dur30d": {
+  "en": "30 days",
+  "pl": "30 dni"
+ },
+ "durPerm": {
+  "en": "Permanent",
+  "pl": "Na stałe"
+ },
+ "emoji": {
+  "en": "Emoji",
+  "pl": "Emoji"
+ },
+ "emojiSmileys": {
+  "en": "Smileys",
+  "pl": "Buźki"
+ },
+ "emojiGestures": {
+  "en": "Gestures",
+  "pl": "Gesty"
+ },
+ "emojiGame": {
+  "en": "Army and game",
+  "pl": "Wojsko i gra"
+ },
+ "emojiSymbols": {
+  "en": "Symbols",
+  "pl": "Symbole"
+ },
+ "gifNone": {
+  "en": "No GIFs found.",
+  "pl": "Nie znaleziono GIF-ów."
+ },
+ "gifSearch": {
+  "en": "Search GIFs",
+  "pl": "Szukaj GIF-ów"
+ },
+ "gifs": {
+  "en": "GIFs",
+  "pl": "GIF-y"
+ },
+ "hiddenBy": {
+  "en": "Hidden by {n} · players see it as hidden",
+  "pl": "Ukryte przez {n} · gracze widzą je jako ukryte"
+ },
+ "hideMsg": {
+  "en": "Hide message",
+  "pl": "Ukryj wiadomość"
+ },
+ "unhide": {
+  "en": "Unhide message",
+  "pl": "Przywróć wiadomość"
+ },
+ "msgHidden": {
+  "en": "Message hidden",
+  "pl": "Wiadomość ukryta"
+ },
+ "msgUnhidden": {
+  "en": "Message visible again",
+  "pl": "Wiadomość znów widoczna"
+ },
+ "jumpToMessage": {
+  "en": "Jump to the message",
+  "pl": "Przejdź do wiadomości"
+ },
+ "loading": {
+  "en": "Loading…",
+  "pl": "Wczytywanie…"
+ },
+ "messagePrivately": {
+  "en": "Message",
+  "pl": "Wiadomość"
+ },
+ "moreActions": {
+  "en": "More",
+  "pl": "Więcej"
+ },
+ "msgDeleted": {
+  "en": "Message deleted",
+  "pl": "Wiadomość usunięta"
+ },
+ "msgHiddenByMod": {
+  "en": "Message hidden by a moderator",
+  "pl": "Wiadomość ukryta przez moderatora"
+ },
+ "mute": {
+  "en": "Mute",
+  "pl": "Wycisz"
+ },
+ "muteAuthor": {
+  "en": "Mute author",
+  "pl": "Wycisz autora"
+ },
+ "muteLength": {
+  "en": "Length",
+  "pl": "Długość"
+ },
+ "muteSub": {
+  "en": "The player cannot write in the lobby, react or send private messages until the mute ends.",
+  "pl": "Gracz nie może pisać w lobby, reagować ani wysyłać wiadomości prywatnych do końca wyciszenia."
+ },
+ "muteTitle": {
+  "en": "Mute {n}",
+  "pl": "Wycisz {n}"
+ },
+ "mutedOk": {
+  "en": "{n} is muted",
+  "pl": "{n} jest wyciszony"
+ },
+ "mutedUntil": {
+  "en": "You are muted until {t}.",
+  "pl": "Masz wyciszenie do {t}."
+ },
+ "mutedForever": {
+  "en": "You are muted permanently.",
+  "pl": "Masz stałe wyciszenie."
+ },
+ "mutedReason": {
+  "en": "Reason: {r}. You can still read the chat and play.",
+  "pl": "Powód: {r}. Nadal możesz czytać czat i grać."
+ },
+ "newRole": {
+  "en": "New role",
+  "pl": "Nowa rola"
+ },
+ "poweredBy": {
+  "en": "Powered by {p}",
+  "pl": "Powered by {p}"
+ },
+ "quoteDeleted": {
+  "en": "Message deleted",
+  "pl": "Wiadomość usunięta"
+ },
+ "quoteGone": {
+  "en": "That message is no longer in the chat.",
+  "pl": "Tej wiadomości nie ma już w czacie."
+ },
+ "quoteHidden": {
+  "en": "Message hidden",
+  "pl": "Wiadomość ukryta"
+ },
+ "reasonSpam": {
+  "en": "Spam or flooding",
+  "pl": "Spam lub flood"
+ },
+ "reasonToxic": {
+  "en": "Toxicity or harassment",
+  "pl": "Toksyczność lub nękanie"
+ },
+ "reasonOffensive": {
+  "en": "Offensive language or name",
+  "pl": "Obraźliwy język lub nick"
+ },
+ "reasonCheat": {
+  "en": "Cheating",
+  "pl": "Oszukiwanie"
+ },
+ "reasonOther": {
+  "en": "Other",
+  "pl": "Inne"
+ },
+ "reasonDetails": {
+  "en": "Details for the audit log (optional)",
+  "pl": "Szczegóły do dziennika (opcjonalnie)"
+ },
+ "reply": {
+  "en": "Reply",
+  "pl": "Odpowiedz"
+ },
+ "replyingTo": {
+  "en": "Replying to",
+  "pl": "Odpowiedź do"
+ },
+ "reportAttached": {
+  "en": "A copy of the reported message is attached for the staff.",
+  "pl": "Kopia zgłaszanej wiadomości trafi do obsługi."
+ },
+ "reportMessage": {
+  "en": "Report message",
+  "pl": "Zgłoś wiadomość"
+ },
+ "roleDev": {
+  "en": "AAO285 developer",
+  "pl": "Twórca AAO285"
+ },
+ "roleOk": {
+  "en": "{n} is now {r}",
+  "pl": "{n} ma teraz rolę {r}"
+ },
+ "roleSub": {
+  "en": "Role changes are a dangerous action: enter your account password to confirm.",
+  "pl": "Zmiana roli to ważna operacja: potwierdź hasłem do swojego konta."
+ },
+ "roleTitle": {
+  "en": "Role of {n}",
+  "pl": "Rola gracza {n}"
+ },
+ "role_player": {
+  "en": "Player",
+  "pl": "Gracz"
+ },
+ "role_chat_mod": {
+  "en": "Chat Moderator",
+  "pl": "Moderator czatu"
+ },
+ "role_moderator": {
+  "en": "Moderator",
+  "pl": "Moderator"
+ },
+ "role_game_admin": {
+  "en": "Game Admin",
+  "pl": "Admin gry"
+ },
+ "role_head_admin": {
+  "en": "Head Admin",
+  "pl": "Główny admin"
+ },
+ "role_owner": {
+  "en": "Owner",
+  "pl": "Właściciel"
+ },
+ "changeRole": {
+  "en": "Change role",
+  "pl": "Zmień rolę"
+ },
+ "saveRole": {
+  "en": "Save role",
+  "pl": "Zapisz rolę"
+ },
+ "staffTools": {
+  "en": "Staff",
+  "pl": "Obsługa"
+ },
+ "unban": {
+  "en": "Lift ban",
+  "pl": "Zdejmij bana"
+ },
+ "unbanTitle": {
+  "en": "Lift the ban of {n}?",
+  "pl": "Zdjąć bana graczowi {n}?"
+ },
+ "unbannedOk": {
+  "en": "Ban lifted for {n}",
+  "pl": "Ban zdjęty: {n}"
+ },
+ "unmute": {
+  "en": "Unmute",
+  "pl": "Wyłącz wyciszenie"
+ },
+ "unmuteTitle": {
+  "en": "Unmute {n}?",
+  "pl": "Wyłączyć wyciszenie gracza {n}?"
+ },
+ "unmutedOk": {
+  "en": "{n} can write again",
+  "pl": "{n} znowu może pisać"
+ },
+ "untilT": {
+  "en": "until {t}",
+  "pl": "do {t}"
+ },
+ "userCard": {
+  "en": "Staff card",
+  "pl": "Karta obsługi"
+ },
+ "viewProfile": {
+  "en": "View profile",
+  "pl": "Pokaż profil"
+ },
+ "yourPassword": {
+  "en": "Your password",
+  "pl": "Twoje hasło"
+ },
+ "sBan": {
+  "en": "Ban",
+  "pl": "Ban"
+ },
+ "sMute": {
+  "en": "Mute",
+  "pl": "Wyciszenie"
  }
 }

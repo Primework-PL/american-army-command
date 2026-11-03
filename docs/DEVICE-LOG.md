@@ -3,6 +3,42 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-03 [MAC] Staff tools on play + professional chat + DEV badge for zibi
+
+- Asked (zibi): ranks grantable from play in sync with admin; chat moderation from play (hide, delete, check users,
+  mute); server admin is not system admin; polished chat (GIFs, emoji, reactions, replies), online counter instead of
+  the list, private messages, moderators, zibi marked red as "AAO285 DEV".
+- Staff on play (staff.py): chat menu on each message (hide soft / unhide, delete, mute author, staff card) and a Staff
+  card button on the Personnel Jacket. Card: name, role, joined, honor, current mute/ban, last 10 sanctions, report
+  counts (Moderator+); actions Mute/Unmute, Ban/Lift (Moderator+), Change role (Head Admin/Owner, password asked
+  again). Caps per ADMIN-PLAN: Chat Mod mute 24 h; Moderator mute/ban 7 d; Game Admin 30 d + announcements; Head Admin
+  permanent + roles up to Game Admin; Owner also Head Admin; nobody gives Owner from play. Lower-role rule everywhere.
+  Same data as admin.aao285.gg; every action in aa-audit.jsonl with `via: play` (console shows a "play" tag); console
+  got mute/unmute, hide/unhide, DEV mark (2FA), mutes in Sanctions, report evidence.
+- Mutes are server-enforced on lobby posts, reactions and private messages (403 with end time and reason); the muted
+  player sees a red notice instead of the composer and can still read and play.
+- Chat (chat.py): revision-based poll on the existing /api/chat (new, changed, deleted messages), replies with quote
+  and jump-to, 8 fixed reactions (toggle, counts, names on hover), native Unicode emoji picker (no CDN), grouping by
+  author within 5 min, timestamps, @mention highlight, safe links (http/https only, new tab, no referrer, text only),
+  limits: 300 chars, 3 links, 1/s and 5/10 s, same text twice in 30 s refused, 20 reactions/10 s. Header shows an
+  online counter (and how many in game); the online list is gone (friends' presence stays in Friends and the jacket).
+- Private messages (dm.py, aa-dm.json mode 0600): threads by account id, unread badges, reply, block/unblock (blocked
+  players cannot message you, their lobby lines are hidden for you), 10 new conversations/hour. Staff cannot read DMs
+  anywhere; reporting a DM attaches that message and up to 4 earlier ones of the thread to the report (visible in
+  the console's Reports page). Account deletion drops the player's threads.
+- GIFs (gif.py): GIPHY behind our server (Tenor's API was shut down 2026-06-30). Search and key stay server-side;
+  only https URLs on media*.giphy.com / i.giphy.com are accepted in messages; images load with no referrer ("Powered
+  by GIPHY" shown). Off cleanly without a key (button hidden, API 404).
+- Badges: MOD green, ADMIN blue, OWNER and AAO285 DEV red (name in red too); in chat, DM list, staff card, jacket.
+  `AAC_OWNER=zibi` (env) makes that account Owner + DEV at start (once, audited as `system player.owner`), also when it
+  signs in later. Added to deploy/systemd/aac-launcher.service.
+- Tests: test-chat-features.py, test-staff.py, test-dm-gif.py, test-chat-api.py (HTTP end to end on a temp data dir);
+  all older test-*.py still pass. Browser check on 127.0.0.1:8791 with throwaway data, three players at once:
+  screenshots in ~/Documents/AAC-dev-scratch/chat-staff-2026-11-03/.
+- Owner, on deploy (not deployed): copy the files, `systemctl daemon-reload` (service file changed), put
+  `AAC_GIF_KEY=<GIPHY key>` in /etc/aac/tracker.env (optional; create a key at developers.giphy.com), restart
+  aac-launcher. Open: Staff tab with report queue on play, warnings/kicks/slow mode, Klipy as second GIF provider.
+
 ## 2026-11-03 [MAC] Multiplayer: white menus / grey walls fixed, crash fixed, WebGPU fixes
 
 - Cause of the white team menu, white scoreboard and untextured grey walls on the multiplayer client: D3D9Drv's

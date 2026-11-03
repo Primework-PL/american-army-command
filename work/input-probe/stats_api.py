@@ -124,7 +124,7 @@ class Stats:
         side=lambda k:aac_stats.summary(_add(_zero(),rec[k])) if rec.get(k) else None
         return {'vip':self.accounts.is_vip(u),'name':u['username'],'serviceNo':'AAC-%06d'%self.accounts.service_number(u),'country':u.get('country'),'avatar':u.get('avatar'),
             'created':u['created'],'online':self.accounts.is_online(u['username']),'inGame':self.accounts.is_online(u['username'],'game'),
-            'lastSeen':self.accounts.last_seen(u),'nameHistory':self.accounts.name_history(u),
+            'lastSeen':self.accounts.last_seen(u),'badge':self.accounts.badge(u) if hasattr(self.accounts,'badge') else None,'nameHistory':self.accounts.name_history(u),
             'clan':{'tag':clan['tag'],'name':clan['name']} if clan else None,'friends':list(u.get('friends',[])),
             'tracked':bool(t['rounds'] or t['seconds']),'stats':s,'positions':self._positions(u),
             'longestSession':rec.get('longest',0),'lastTracked':rec.get('lastTracked'),

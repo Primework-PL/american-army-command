@@ -15,8 +15,9 @@ class Reports:
   tmp=self.path+'.tmp'
   with open(tmp,'w') as f:json.dump({'reports':self.items},f,indent=1)
   os.replace(tmp,self.path)
- def submit(self,reporter,target,category,kind=None,details='',now=None):
-  """reporter: account dict; target: account dict of the reported player (None if no such player)."""
+ def submit(self,reporter,target,category,kind=None,details='',now=None,evidence=None):
+  """reporter: account dict; target: account dict of the reported player (None if no such player). evidence: copy of
+  the reported chat or private message(s) ({'source':'lobby'|'dm','messages':[...]}), the only way staff see a DM."""
   now=now or time.time()
   if not target:raise ReportError(404,'No such player')
   if target['username'].lower()==reporter['username'].lower():raise ReportError(400,'You cannot report yourself')
@@ -35,6 +36,7 @@ class Reports:
    if sum(1 for r in mine if now-r['at']<3600)>=5:raise ReportError(429,'Too many reports, try again later')
    r={'id':1+max([x['id'] for x in self.items] or [0]),'at':int(now),'reporter':reporter['username'],'reporterId':rid,
       'target':target['username'],'targetId':tid,'category':category,'kind':kind,'details':details,'status':'open'}
+   if evidence:r['evidence']=evidence
    self.items.append(r);self._save()
   return {'id':r['id'],'status':'open'}
 

@@ -98,7 +98,7 @@ class Accounts:
    user={'username':username,'email':'','salt':None,'hash':None,'identities':{},'country':country or None,'created':int(time.time()),'avatar':None,'friends':[],
     'settings':json.loads(json.dumps(DEFAULT_SETTINGS)),'stats':{'rounds':0,'kills':0,'deaths':0,'honor':10,'lastPlayed':None},'nameHistory':[],
     'id':secrets.token_hex(8),'serviceNo':self._next_service_no()}
-   user.update(fields);self.data['users'][self._key(username)]=user;self._save()
+   user.update(fields);self.data['users'][self._key(username)]=user;self._ids=None;self._save()
   return user
  def _session(self,key):
   token=secrets.token_urlsafe(32)
@@ -184,6 +184,71 @@ class Accounts:
    user=self.data['users'].get(self._key(str(name)))
    if not user:raise AccountError(404,'No such player')
    user['ban']=None;self._save()
+ # Chat mutes (staff tools on play and the admin console): a muted player can sign in and play but cannot post in the
+ # lobby, react or send private messages until the mute ends (until=None: permanent). History keeps the last 20.
+ def active_mute(self,user,now=None):
+  m=user.get('mute')
+  if not m:return None
+  if m.get('until') and m['until']<=(now or time.time()):return None
+  return m
+ def mute(self,name,until,reason,by):
+  with self.lock:
+   user=self.data['users'].get(self._key(str(name)))
+   if not user:raise AccountError(404,'No such player')
+   user['mute']={'until':int(until) if until else None,'reason':str(reason or '')[:300],'by':str(by),'at':int(time.time())}
+   user.setdefault('muteHistory',[]).insert(0,user['mute']);del user['muteHistory'][20:];self._save()
+  return user['mute']
+ def unmute(self,name):
+  with self.lock:
+   user=self.data['users'].get(self._key(str(name)))
+   if not user:raise AccountError(404,'No such player')
+   user['mute']=None;self._save()
+ def by_id(self,uid):
+  """Account by stable id (chat authors, private-message threads); index rebuilt when it is stale."""
+  if not uid:return None
+  idx=getattr(self,'_ids',None) or {};u=idx.get(uid)
+  if u is None and idx and len(idx)==len(self.data['users']):return None
+  if u is None or u.get('id')!=uid or self.data['users'].get(self._key(u['username'])) is not u:
+   self._ids=idx={x.get('id'):x for x in self.data['users'].values()};u=idx.get(uid)
+  return u
+ def find(self,name):
+  return self.data['users'].get(self._key(str(name or '')))
+ # Developer mark: shown as a red "AAO285 DEV" badge instead of the role tag. Set from the admin console or, on deploy,
+ # automatically for the account named in AAC_OWNER (ensure_owner, called by serve-isolated.py at start).
+ def set_dev(self,name,dev):
+  user=self._admin_user(name)
+  with self.lock:user['dev']=bool(dev);self._save()
+  return user['dev']
+ def ensure_owner(self,name):
+  """Startup migration keyed on AAC_OWNER: that account gets the Owner role and the DEV mark. Returns the changes
+  made (empty when nothing had to change or the account does not exist yet)."""
+  user=self.find(name) if name else None
+  if not user:return {}
+  changes={}
+  with self.lock:
+   if self.role(user)!='owner':changes['role']={'from':self.role(user),'to':'owner'};user['role']='owner'
+   if not user.get('dev'):changes['dev']=True;user['dev']=True
+   if changes:self._save()
+  return changes
+ def badge(self,user):
+  """What chat and profiles show next to a name: None for players, else {'role', 'tag', 'dev'}."""
+  r=self.role(user);dev=bool(user.get('dev'))
+  if r=='player' and not dev:return None
+  tag='AAO285 DEV' if dev else {'chat_mod':'MOD','moderator':'MOD','game_admin':'ADMIN','head_admin':'ADMIN','owner':'OWNER'}.get(r,'')
+  return {'role':r,'tag':tag,'dev':dev}
+ # Block list (private messages and lobby): ids of accounts whose messages this player does not want to see.
+ def set_block(self,token,name,block):
+  user=self.user(token);other=self.find(name)
+  if not other:raise AccountError(404,'Nie ma gracza o tej nazwie')
+  if other is user:raise AccountError(400,'You cannot block yourself')
+  with self.lock:
+   ids=[x for x in user.get('blocked',[]) if x!=other['id']]
+   if block:ids.append(other['id'])
+   user['blocked']=ids[-500:];self._save()
+  return self.blocked_names(user)
+ def blocked_names(self,user):
+  return [u['username'] for u in (self.by_id(x) for x in user.get('blocked',[])) if u]
+ def is_blocked(self,user,other):return other.get('id') in (user.get('blocked') or [])
  def _check_ban(self,user):
   b=self.active_ban(user)
   if b:
@@ -225,7 +290,7 @@ class Accounts:
  def delete_user(self,name):
   user=self._admin_user(name);key=self._key(user['username'])
   with self.lock:
-   self.data['users'].pop(key,None);self.data['sessions']={t:s for t,s in self.data['sessions'].items() if s['user']!=key}
+   self.data['users'].pop(key,None);self._ids=None;self.data['sessions']={t:s for t,s in self.data['sessions'].items() if s['user']!=key}
    self.data['tickets']={t:x for t,x in self.data.get('tickets',{}).items() if x['user']!=key}
    for u in self.data['users'].values():u['friends']=[f for f in u.get('friends',[]) if f.lower()!=key]
    self.presence.pop(user['username'],None);self._save()
@@ -233,7 +298,7 @@ class Accounts:
  def admin_row(self,u):
   return {'username':u['username'],'country':u.get('country'),'created':u.get('created'),'role':self.role(u),'vip':self.is_vip(u),'vipUntil':u.get('vipUntil'),
    'ban':self.active_ban(u),'online':self.is_online(u['username']),'lastSeen':self.last_seen(u),'providers':sorted((u.get('identities') or {}).keys()),
-   'email':u.get('email') or '','serviceNo':u.get('serviceNo')}
+   'email':u.get('email') or '','serviceNo':u.get('serviceNo'),'mute':self.active_mute(u),'dev':bool(u.get('dev'))}
  def is_vip(self,user):
   """VIP (donor) status: granted by an admin for a number of days after a donation; no gameplay advantage."""
   until=user.get('vipUntil');return bool(until and until>time.time())
@@ -245,7 +310,7 @@ class Accounts:
    user['vipUntil']=base+int(days*86400) if days>0 else None;self._save()
   return user.get('vipUntil')
  def public(self,user):
-  return {'vip':self.is_vip(user),'vipUntil':user.get('vipUntil') if self.is_vip(user) else None,'username':user['username'],'created':user['created'],'avatar':user['avatar'],'friends':user['friends'],'stats':user['stats'],'country':user.get('country'),'online':self.is_online(user['username']),'inGame':self.is_online(user['username'],'game'),'lastSeen':self.last_seen(user)}
+  return {'vip':self.is_vip(user),'vipUntil':user.get('vipUntil') if self.is_vip(user) else None,'username':user['username'],'created':user['created'],'avatar':user['avatar'],'friends':user['friends'],'stats':user['stats'],'country':user.get('country'),'online':self.is_online(user['username']),'inGame':self.is_online(user['username'],'game'),'lastSeen':self.last_seen(user),'badge':self.badge(user)}
  def update_settings(self,token,settings):
   user=self.user(token)
   if not isinstance(settings,dict):raise AccountError(400,'Nieprawidłowe ustawienia')
@@ -305,7 +370,7 @@ class Accounts:
   """Players seen in the last minute, with where they are (launcher or game) and their country, for the chat list."""
   now=time.time();out=[]
   for name,p in list(self.presence.items()):
-   if now-p['at']<PRESENCE_SECONDS:u=self.data['users'].get(self._key(name),{});out.append({'name':u.get('username',name),'where':p['where'],'country':u.get('country'),'vip':self.is_vip(u)})
+   if now-p['at']<PRESENCE_SECONDS:u=self.data['users'].get(self._key(name),{});out.append({'name':u.get('username',name),'where':p['where'],'country':u.get('country'),'vip':self.is_vip(u),'badge':self.badge(u) if u else None})
   return sorted(out,key=lambda x:x['name'].lower())
  def online(self,where=None):
   now=time.time();return sum(1 for p in self.presence.values() if now-p['at']<PRESENCE_SECONDS and (where is None or p['where']==where))

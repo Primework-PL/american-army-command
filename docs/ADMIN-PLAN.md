@@ -113,6 +113,18 @@ announcements, game servers with logs, tracker, audit log with filters and expor
 Not built yet (no backend): staff tools on play, warnings/mutes/kicks, appeals, ban scopes, infrastructure actions
 (deploy, backups, maintenance mode), content & settings, feature flags, emergency lock of staff powers.
 
+## 6b. Status (2026-11-03, later): staff tools on play
+
+Built (staff.py, chat.py, dm.py, gif.py, launcher chat): staff on play.aao285.gg hide (soft) and delete chat messages,
+mute and unmute with a length and reason, open a staff card (role, joined, honor, current mute/ban, last sanctions,
+report counts for Moderator+), temporary/permanent bans within the caps, and Head Admin / Owner change roles (account
+password asked again). Powers and caps in staff.py (PERMS, CAPS, ASSIGN): Chat Moderator mute 24 h; Moderator mute and
+ban 7 days; Game Admin 30 days + announcements; Head Admin permanent + roles up to Game Admin; Owner also Head Admin.
+Owner is never assigned from play (only the admin console). Every action goes to aa-audit.jsonl with via=play and shows
+in the admin console (audit, player history, sanctions incl. mutes); console actions (mute, hide, DEV mark) show on play.
+Badges: MOD green, ADMIN blue, OWNER and "AAO285 DEV" red (dev flag, set by AAC_OWNER at start or in the console).
+Not built yet: Staff tab with the report queue on play, warnings, kicks, slow mode, word filter, appeals.
+
 ## 7. Decisions for the owner
 
 - Role names and colours (MOD / ADMIN / OWNER shown in chat and scoreboard?).

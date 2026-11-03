@@ -13,15 +13,15 @@ from pathlib import Path
 
 SESSION_SECONDS=8*3600;IDLE_SECONDS=3600;LOCK_FAILS=5;LOCK_SECONDS=900
 SERVER_ID=re.compile(r'^[a-z0-9]{2,12}$');MAP_NAME=re.compile(r'^[A-Za-z0-9_]{2,40}$')
-# Roles as planned in docs/ADMIN-PLAN.md section 2 (shown in Staff & roles). Caps are the proposal awaiting the owner;
-# play-side staff tools that enforce them are not built yet.
+# Roles as planned in docs/ADMIN-PLAN.md section 2 (shown in Staff & roles). The play-side staff tools (staff.py)
+# enforce these powers and caps.
 ROLE_INFO=[
  {'id':'player','name':'Player','tag':'','powers':['Report players and messages'],'caps':''},
- {'id':'chat_mod','name':'Chat Moderator','tag':'MOD','powers':['Delete chat messages','Mute in chat','Slow mode','See chat reports'],'caps':'Mute up to 24 h'},
- {'id':'moderator','name':'Moderator','tag':'MOD','powers':['Warnings','Kick from servers','Temporary bans','Report queue','Player history'],'caps':'Ban up to 7 days'},
- {'id':'game_admin','name':'Game Admin','tag':'ADMIN','powers':['In-game admin on our servers','Announcements'],'caps':'Ban up to 30 days'},
- {'id':'head_admin','name':'Head Admin','tag':'ADMIN','powers':['Permanent bans','Appeals','Assign Chat Moderator, Moderator, Game Admin','Staff notes'],'caps':'Cannot touch Owner'},
- {'id':'owner','name':'Owner','tag':'OWNER','powers':['Everything on play','Assign Head Admins'],'caps':''}]
+ {'id':'chat_mod','name':'Chat Moderator','tag':'MOD','powers':['Hide and delete chat messages','Mute in chat','User card'],'caps':'Mute up to 24 h'},
+ {'id':'moderator','name':'Moderator','tag':'MOD','powers':['Temporary bans','Reports against a player (count)'],'caps':'Mute and ban up to 7 days'},
+ {'id':'game_admin','name':'Game Admin','tag':'ADMIN','powers':['Announcements','In-game admin on our servers (planned)'],'caps':'Mute and ban up to 30 days'},
+ {'id':'head_admin','name':'Head Admin','tag':'ADMIN','powers':['Permanent mutes and bans','Assign Chat Moderator, Moderator, Game Admin'],'caps':'Cannot touch Owner'},
+ {'id':'owner','name':'Owner','tag':'OWNER','powers':['Everything on play','Assign Head Admins'],'caps':'Developer accounts show "AAO285 DEV" in red'}]
 # Units whose state the console shows (read-only); only aac-game@<id> can be controlled, through aac-control.
 SERVICES=('aac-launcher','aac-control.path','nginx')
 
@@ -56,8 +56,11 @@ class AdminConsole:
         tmp=self.store.with_suffix('.tmp');tmp.write_text(json.dumps(data,indent=1));os.chmod(tmp,0o600);os.replace(tmp,self.store)
         return secret
 
-    def audit(self,who,action,target='',detail=None,ip=''):
-        line=json.dumps({'at':int(time.time()),'who':who,'action':action,'target':target,'detail':detail,'ip':ip},ensure_ascii=False)
+    def audit(self,who,action,target='',detail=None,ip='',via=None):
+        """via='play': a staff action from the launcher (who is then the player name); console actions have no via."""
+        row={'at':int(time.time()),'who':who,'action':action,'target':target,'detail':detail,'ip':ip}
+        if via:row['via']=via
+        line=json.dumps(row,ensure_ascii=False)
         with self.lock,open(self.audit_path,'a') as f:f.write(line+'\n')
 
     def login(self,name,password,code,ip=''):
@@ -147,6 +150,11 @@ class AdminConsole:
                 active=bool(cur) and b.get('at')==cur.get('at')
                 if status=='active' and not active:continue
                 rows.append({'player':u['username'],'kind':'ban','at':b.get('at'),'until':b.get('until'),'reason':b.get('reason',''),'by':b.get('by',''),'active':active})
+            mcur=self.accounts.active_mute(u)
+            for b in u.get('muteHistory',[]):
+                active=bool(mcur) and b.get('at')==mcur.get('at')
+                if status=='active' and not active:continue
+                rows.append({'player':u['username'],'kind':'mute','at':b.get('at'),'until':b.get('until'),'reason':b.get('reason',''),'by':b.get('by',''),'active':active})
         rows.sort(key=lambda r:-(r['at'] or 0));return rows[:500]
 
     def dashboard(self):
@@ -174,7 +182,7 @@ class AdminConsole:
     def player_detail(self,name):
         u=self.accounts.data['users'].get(str(name).lower())
         if not u:raise AdminError(404,'No such player')
-        row=self.accounts.admin_row(u);row['banHistory']=u.get('banHistory',[]);row['nameHistory']=self.accounts.name_history(u)
+        row=self.accounts.admin_row(u);row['banHistory']=u.get('banHistory',[]);row['muteHistory']=u.get('muteHistory',[]);row['nameHistory']=self.accounts.name_history(u)
         row['stats']=self.stats.player(u['username'])['stats'] if hasattr(self.stats,'player') else None
         low=u['username'].lower();names={h['name'].lower() for h in row['nameHistory']}
         row['reportsAgainst']=[r for r in self.reports.items if r.get('target','').lower() in names][-50:][::-1]
@@ -239,7 +247,8 @@ class AdminConsole:
                 for r in self.reports.items:
                     if r.get('status','open')=='open':per_target[r['target'].lower()]=per_target.get(r['target'].lower(),0)+1
                 return 200,{'rows':sorted(rows,key=lambda r:-r['at'])[:300],'counts':counts,'openPerTarget':per_target},None
-            if path=='/api/admin/chat':return 200,{'messages':self.chat.since(0,200),'online':self.accounts.online_players()},None
+            if path=='/api/admin/chat':
+                return 200,{'messages':[self.chat.view(m,staff=True) for m in self.chat.since(0,200)],'online':self.accounts.online_players(),'onlineCount':self.accounts.online()},None
             if path=='/api/admin/tracker':
                 rows=[]
                 for pid,rec in self.stats.data.get('players',{}).items():
@@ -258,7 +267,7 @@ class AdminConsole:
                             'policy':{'sessionHours':SESSION_SECONDS/3600,'idleMinutes':IDLE_SECONDS/60,'lockFails':LOCK_FAILS,'lockMinutes':LOCK_SECONDS/60}},None
             raise AdminError(404,'Unknown admin address')
         if method!='POST':raise AdminError(405,'Method not allowed')
-        m=re.fullmatch(r'/api/admin/player/([^/]+)/(vip|ban|unban|role|rename|note|signout|password|delete)',path)
+        m=re.fullmatch(r'/api/admin/player/([^/]+)/(vip|ban|unban|mute|unmute|role|dev|rename|note|signout|password|delete)',path)
         if m:
             name,act=m.group(1),m.group(2)
             if act=='vip':
@@ -274,6 +283,17 @@ class AdminConsole:
                 else:hours=None;self.step_up(who,body.get('code'))
                 until=time.time()+hours*3600 if hours else None
                 b=self.accounts.ban(name,until,reason,who);self.audit(who,'player.ban',name,{'hours':hours,'reason':reason},ip);return 200,{'ban':b},None
+            if act=='mute':
+                hours=body.get('hours');reason=str(body.get('reason','')).strip()
+                if len(reason)<3:raise AdminError(400,'Give a reason for the mute')
+                if hours not in (None,''):
+                    hours=float(hours)
+                    if not 0<hours<=87600:raise AdminError(400,'Mute length: 1 minute to 10 years, or permanent')
+                else:hours=None
+                m=self.accounts.mute(name,time.time()+hours*3600 if hours else None,reason,who);self.audit(who,'player.mute',name,{'hours':hours,'reason':reason},ip);return 200,{'mute':m},None
+            if act=='unmute':self.accounts.unmute(name);self.audit(who,'player.unmute',name,{'reason':str(body.get('reason',''))[:300]} if body.get('reason') else None,ip);return 200,{'ok':True},None
+            if act=='dev':
+                self.step_up(who,body.get('code'));d=self.accounts.set_dev(name,bool(body.get('dev')));self.audit(who,'player.dev',name,{'dev':d},ip);return 200,{'dev':d},None
             if act=='unban':self.accounts.unban(name);self.audit(who,'player.unban',name,{'reason':str(body.get('reason',''))[:300]} if body.get('reason') else None,ip);return 200,{'ok':True},None
             if act=='role':
                 self.step_up(who,body.get('code'));before=self.accounts.role(self.accounts._admin_user(name))
@@ -289,6 +309,7 @@ class AdminConsole:
             if act=='delete':
                 self.step_up(who,body.get('code'));u=self.accounts._admin_user(name)
                 if str(body.get('confirm',''))!=u['username']:raise AdminError(400,'Type the player name exactly to confirm')
+                if getattr(self,'dm',None) and u.get('id'):self.dm.forget_user(u['id'])
                 gone=self.accounts.delete_user(name);self.audit(who,'player.delete',gone,{'id':u.get('id')},ip);return 200,{'deleted':gone},None
         m=re.fullmatch(r'/api/admin/server/([a-z0-9]+)/(start|stop|restart|remove)',path)
         if m:
@@ -304,6 +325,9 @@ class AdminConsole:
         if path=='/api/admin/chat/delete':
             mid=int(body.get('id'));msg=next((x for x in self.chat.messages if x['id']==mid),None)
             ok=self.chat.delete(mid);self.audit(who,'chat.delete',str(mid),{'name':msg.get('name'),'text':msg.get('text')} if msg else None,ip);return 200,{'deleted':ok},None
+        if path=='/api/admin/chat/hide':
+            mid=int(body.get('id'));hidden=bool(body.get('hidden',True));msg=self.chat.hide(mid,who,hidden)
+            self.audit(who,'chat.hide' if hidden else 'chat.unhide',str(mid),{'name':msg.get('name'),'text':msg.get('text')},ip);return 200,{'ok':True},None
         if path=='/api/admin/chat/announce':
             msg=self.chat.announce(body.get('text'));self.audit(who,'chat.announce','',{'text':msg['text']},ip);return 200,msg,None
         if path=='/api/admin/donation':

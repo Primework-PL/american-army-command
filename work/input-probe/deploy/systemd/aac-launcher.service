@@ -10,6 +10,9 @@ Group=aac
 WorkingDirectory=/opt/aac/repo/work/input-probe
 Environment=AAC_GAME_ROOT=/opt/aac/game-root
 Environment=PYTHONUNBUFFERED=1
+# Owner account: gets the Owner role and the red "AAO285 DEV" badge at every start (staff tools, chat).
+Environment=AAC_OWNER=zibi
+# GIFs in the chat: put AAC_GIF_KEY=<GIPHY API key> into /etc/aac/tracker.env (never in git); without it GIFs are off.
 ExecStart=/usr/bin/python3 serve-isolated.py --port 8767 --udp-host 0.0.0.0
 Restart=always
 RestartSec=3

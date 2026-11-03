@@ -6,8 +6,8 @@
 <title>Play AAO285 · America's Army 2.8.5 Servers, Training and Tracker</title>
 <meta name="description" content="Sign in, pick a server and deploy. Play America's Army 2.8.5 online in your browser: live servers, training missions, personnel jacket, the Tracker and squad chat.">
 <link rel="canonical" href="https://play.aao285.gg/">
-<link rel="icon" href="/favicon.ico" sizes="48x48">
-<link rel="icon" type="image/png" sizes="32x32" href="/launcher/assets/img/favicon-32.png">
+<link rel="icon" href="/favicon.ico?v=2" sizes="32x32">
+<link rel="icon" type="image/png" sizes="32x32" href="/launcher/assets/img/favicon-32.png?v=2">
 <link rel="apple-touch-icon" href="/launcher/assets/img/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
 <meta name="theme-color" content="#0b0c0e">
@@ -84,7 +84,7 @@
 <main id="home" class="home">
   <div class="copy">
     <p class="eyebrow" data-i18n="america_s_army_2_8_5_in_your_browser">America's Army 2.8.5 in your browser</p>
-    <h1 class="hero" data-i18n-html="the_original_game_zero_installs">The classic is back.<br>Join the fight.</h1>
+    <h1 class="hero" data-i18n-html="the_original_game_zero_installs">The classic is back!<br><span class="huah">Huah,</span> soldier!</h1>
     <p class="lead" data-i18n="classic_america_s_army_running_right_in_your_bro">Classic America's Army, running right in your browser. One account, your name in game, and community servers.</p>
     <div class="platforms"><span class="f2p" data-i18n="free_to_play">Free to play</span><span class="os-list" aria-label="Windows, macOS, Linux"><span class="os"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M0 3.45 9.75 2.1v9.45H0zm10.95-1.5L24 0v11.4H10.95zM0 12.6h9.75v9.45L0 20.7zm10.95 0H24V24l-13.05-1.8z"/></svg>Windows</span><span class="os"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12.15 6.9c-.95 0-2.42-1.08-3.96-1.04-2.04.03-3.91 1.18-4.96 3.01-2.12 3.68-.55 9.1 1.52 12.09 1.01 1.45 2.2 3.09 3.79 3.04 1.52-.07 2.09-.99 3.93-.99 1.83 0 2.35.99 3.96.95 1.64-.03 2.68-1.48 3.68-2.95 1.16-1.69 1.64-3.33 1.66-3.42-.04-.01-3.18-1.22-3.22-4.86-.03-3.04 2.48-4.49 2.6-4.56-1.43-2.09-3.62-2.32-4.39-2.38-2-.16-3.68 1.09-4.61 1.09zm3.38-3.07c.84-1.01 1.4-2.43 1.25-3.83-1.21.05-2.66.8-3.53 1.82-.78.9-1.46 2.34-1.27 3.71 1.34.1 2.71-.69 3.55-1.7"/></svg>macOS</span><span class="os"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2c-2.2 0-3.6 1.9-3.6 4.4 0 1.2.3 2.1.1 3-.3 1.2-1.6 2.3-2.5 4-.9 1.8-1.3 3.6-.6 4.5-.9.5-1.9 1.1-1.6 2 .3 1 2.2.7 3.6 1.3 1.3.6 2.5.9 3.3.3.4-.3.7-.4 1.3-.4s.9.1 1.3.4c.8.6 2 .3 3.3-.3 1.4-.6 3.3-.3 3.6-1.3.3-.9-.7-1.5-1.6-2 .7-.9.3-2.7-.6-4.5-.9-1.7-2.2-2.8-2.5-4-.2-.9.1-1.8.1-3C15.6 3.9 14.2 2 12 2zm-1.5 3.6c.5 0 .8.6.8 1.2s-.3 1.1-.8 1.1-.8-.5-.8-1.1.3-1.2.8-1.2zm3 0c.5 0 .8.6.8 1.2s-.3 1.1-.8 1.1-.8-.5-.8-1.1.3-1.2.8-1.2zM12 8.7c.9 0 2 .6 2 1s-1.1 1.2-2 1.2-2-.8-2-1.2 1.1-1 2-1z"/></svg>Linux</span></span></div>
     <div class="play-row">
@@ -334,17 +334,43 @@
 <!-- Chat: lobby for signed-in players; the name is the account's player name, the same as in game -->
 <div class="overlay overlay-wide hidden" id="chatOverlay">
   <section id="chat" class="window chat-window" role="dialog" aria-modal="true" aria-labelledby="chatTitle">
-    <div class="browser-head"><div class="title"><h2 id="chatTitle" data-i18n="chat">Chat</h2><p data-i18n="chatSubtitle">Lobby for all players. Your name here is your name in game.</p></div></div>
+    <div class="browser-head chat-head"><div class="title"><h2 id="chatTitle" data-i18n="chat">Chat</h2><p data-i18n="chatSubtitle">Lobby for all players. Your name here is your name in game.</p></div>
+      <div class="chat-online-pill" id="chatOnlinePill" role="status"><span class="dot" aria-hidden="true"></span><span class="n" id="chatOnlineN">0</span><span class="l" data-i18n="chatOnlineLabel">online</span><span class="g hidden" id="chatInGame"></span></div></div>
     <div class="chat-body">
+      <aside class="chat-side" aria-label="Channels">
+        <button type="button" class="chat-chan" id="chanLobby" aria-current="true"><span class="hash" aria-hidden="true">#</span><span class="cn" data-i18n="chatLobby">Lobby</span><span class="chan-badge hidden" id="lobbyBadge"></span></button>
+        <div class="chat-side-head"><span class="label" data-i18n="dmTitle">Direct messages</span><button type="button" class="chat-icon" id="dmNewBtn" data-i18n-aria="dmNew" aria-label="New message" title="New message">+</button></div>
+        <form class="dm-new hidden" id="dmNewForm" autocomplete="off"><input class="input s" name="name" maxlength="19" data-i18n-placeholder="dmNewPlaceholder" placeholder="Player name"><p class="field-error hidden" id="dmNewError" role="alert"></p></form>
+        <ul class="dm-list" id="dmList"></ul>
+        <p class="chat-side-note" data-i18n="dmPrivacy">Private between the two of you. Staff cannot read them; reporting a message shares only that message with staff.</p>
+      </aside>
       <div class="chat-main">
+        <div class="chat-thread-head hidden" id="dmHead"></div>
         <div class="chat-log" id="chatLog" role="log" aria-live="polite"></div>
-        <form id="chatForm" class="chat-form" autocomplete="off"><input class="input" id="chatInput" name="text" maxlength="300" data-i18n-placeholder="chatPlaceholder" placeholder="Write a message"><button type="submit" class="btn btn-primary" data-i18n="send">Send</button></form>
+        <div class="chat-reply hidden" id="chatReply"><span class="rl"></span><button type="button" class="chat-icon" id="chatReplyCancel" data-i18n-aria="cancelReply" aria-label="Cancel reply">×</button></div>
+        <div class="chat-muted hidden" id="chatMuted" role="status"></div>
+        <form id="chatForm" class="chat-form" autocomplete="off">
+          <div class="composer">
+            <button type="button" class="cbtn" id="emojiBtn" data-i18n-aria="emoji" aria-label="Emoji" title="Emoji" aria-expanded="false">☺</button>
+            <button type="button" class="cbtn gif hidden" id="gifBtn" data-i18n-aria="gifs" aria-label="GIFs" title="GIFs" aria-expanded="false">GIF</button>
+            <input class="input" id="chatInput" name="text" maxlength="300" data-i18n-placeholder="chatPlaceholder" placeholder="Write a message">
+            <span class="ccount hidden" id="chatCount"></span>
+          </div>
+          <button type="submit" class="btn btn-primary" data-i18n="send">Send</button></form>
         <p class="chat-error hidden" id="chatError" role="alert"></p>
+        <div class="chat-pop emoji-pop hidden" id="emojiPop" role="dialog" data-i18n-aria="emoji" aria-label="Emoji"></div>
+        <div class="chat-pop gif-pop hidden" id="gifPop" role="dialog" data-i18n-aria="gifs" aria-label="GIFs">
+          <input class="input s" id="gifSearch" type="search" maxlength="50" data-i18n-placeholder="gifSearch" placeholder="Search GIFs">
+          <div class="gif-grid" id="gifGrid"></div>
+          <p class="gif-powered" id="gifPowered"></p>
+        </div>
+        <div class="chat-pop msg-pop hidden" id="msgPop" role="menu"></div>
       </div>
-      <aside class="chat-side"><span class="label" data-i18n="onlineNow">Online now</span><ul id="chatOnline" class="chat-online"></ul></aside>
     </div>
   </section>
 </div>
+<!-- Chat and staff dialogs (mute, user card, confirmations): native modal dialog above every window -->
+<dialog class="window modal w440 chat-dialog" id="chatDialog" aria-labelledby="chatDialogTitle"></dialog>
 
 <!-- Profile settings (account menu): picture, player name, country, password, linked sign-in -->
 <div class="overlay hidden" id="profileSettingsOverlay"><section id="profileSettings" class="window w560" role="dialog" aria-modal="true" aria-labelledby="psTitle">
@@ -414,6 +440,7 @@
   <div class="modal-head"><h2 id="reportTitle" data-i18n="reportPlayer">Report player</h2><button type="button" class="btn btn-outline" data-close data-i18n="close">Close</button></div>
   <form id="reportForm" class="report-form" novalidate>
     <p class="body"><span data-i18n="reporting">Reporting</span> <strong id="reportName"></strong></p>
+    <p class="hint report-ref hidden" id="reportRefNote" data-i18n="reportAttached">A copy of the reported message is attached for the staff.</p>
     <fieldset class="report-reasons"><legend class="label" data-i18n="reportReason">Reason</legend>
       <label><input type="radio" name="category" value="cheating"><span data-i18n="rCheating">Cheating</span></label>
       <div class="report-kinds hidden" id="reportKinds">

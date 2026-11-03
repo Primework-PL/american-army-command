@@ -2,7 +2,7 @@
 from http.server import ThreadingHTTPServer,SimpleHTTPRequestHandler
 from http.cookies import SimpleCookie
 from pathlib import Path
-import argparse,json,os,re
+import argparse,json,os,re,time
 from accounts import Accounts,AccountError
 from oauth import OAuth,OAuthError
 from udp_relay import Relay
@@ -11,6 +11,9 @@ from reports import Reports,ReportError
 from stats_api import Stats
 from tracker import Tracker,TrackerError
 from admin import AdminConsole,AdminError
+from staff import Staff,StaffError
+from dm import DirectMessages
+from gif import Gifs,GifError
 import hmac
 import html,urllib.parse
 ROOT=Path(__file__).resolve().parent
@@ -29,6 +32,42 @@ TRACKER=Tracker(STATS)
 TRACKER_KEY=os.environ.get('AAC_TRACKER_KEY','')
 ADMIN=AdminConsole(DATA,ACCOUNTS,CHAT,REPORTS,STATS,RELAY,TRACKER)
 OAUTH=OAuth(str(DATA/'oauth.json'))
+# Staff tools on play (staff.py) share the accounts, chat, reports and audit log with the admin console.
+STAFF=Staff(ACCOUNTS,CHAT,REPORTS,ADMIN.audit,STATS)
+DMS=DirectMessages(str(DATA/'aa-dm.json'));ADMIN.dm=DMS
+GIFS=Gifs()
+# Deploy migration: the account named in AAC_OWNER (e.g. zibi) gets the Owner role and the red "AAO285 DEV" mark at
+# start; written to the audit log once, when something changed.
+OWNER=os.environ.get('AAC_OWNER','').strip()
+def apply_owner():
+ if not OWNER:return
+ ch=ACCOUNTS.ensure_owner(OWNER)
+ if ch:ADMIN.audit('system','player.owner',ACCOUNTS.find(OWNER)['username'],ch,'',None)
+apply_owner()
+def badge_of(out,m):
+ u=ACCOUNTS.by_id(m.get('uid')) if m.get('uid') else (ACCOUNTS.find(m['name']) if m.get('name') and not m.get('kind') else None)
+ if u:
+  b=ACCOUNTS.badge(u)
+  if b:out['badge']=b
+def mute_error(u):
+ m=ACCOUNTS.active_mute(u)
+ if m:
+  until='permanently' if not m.get('until') else 'until '+time.strftime('%Y-%m-%d %H:%M UTC',time.gmtime(m['until']))
+  raise ChatError(403,f"You are muted {until}. Reason: {m.get('reason') or 'not given'}",{'mute':{'until':m.get('until'),'reason':m.get('reason')}})
+def dm_view(me,m):
+ o={'id':m['id'],'at':m['at'],'mine':m['from']==me['id'],'text':m['text']}
+ if m.get('gif'):o['gif']=m['gif']
+ if m.get('replyTo'):
+  r=m['replyTo'];ru=ACCOUNTS.by_id(r['from']);o['replyTo']={'id':r['id'],'name':ru['username'] if ru else '?','text':r['text'],'gif':r.get('gif')}
+ return o
+def dm_summary(me):
+ out=[]
+ for x in DMS.summary(me['id']):
+  u=ACCOUNTS.by_id(x['with'])
+  if not u:continue
+  out.append({'name':u['username'],'country':u.get('country'),'online':ACCOUNTS.is_online(u['username']),'badge':ACCOUNTS.badge(u),'blocked':ACCOUNTS.is_blocked(me,u),
+              'last':x['last'],'unread':0 if ACCOUNTS.is_blocked(me,u) else x['unread']})
+ return out
 # Cookies: the session stays SameSite=Strict; the OAuth state and the pending sign-up must survive the redirect back
 # from Google/Discord (a cross-site top-level GET), so they are SameSite=Lax, HttpOnly and short-lived.
 def cookie_header(name,value,max_age,same_site='Strict',path='/'):
@@ -87,7 +126,7 @@ class Handler(SimpleHTTPRequestHandler):
   q=dict(urllib.parse.parse_qsl(urllib.parse.urlsplit(self.path).query));ip=self.headers.get('X-Real-IP') or self.client_address[0]
   try:
    status,body,new=ADMIN.handle(method,path,q,self._body() if method=='POST' else {},tok,ip)
-  except (AdminError,AccountError,ReportError,ChatError) as e:return self._json(getattr(e,'status',400),{'error':str(e)})
+  except (AdminError,AccountError,ReportError,ChatError,StaffError) as e:return self._json(getattr(e,'status',400),{'error':str(e)})
   data=json.dumps(body,ensure_ascii=False).encode();self.send_response(status);self.send_header('Content-Type','application/json; charset=utf-8');self.send_header('Content-Length',str(len(data)))
   if new is not None:self.send_header('Set-Cookie',f"aa_admin={new}; Path=/api/admin; HttpOnly; Secure; SameSite=Strict; Max-Age={8*3600 if new else 0}")
   self.send_header('Cache-Control','no-store');self.end_headers_plain();self.wfile.write(data)
@@ -98,11 +137,32 @@ class Handler(SimpleHTTPRequestHandler):
    return self._oauth(path,dict(urllib.parse.parse_qsl(urllib.parse.urlsplit(self.path).query)))
   try:
    if method=='GET' and path=='/api/chat':
-    ACCOUNTS.user(t);q=dict(urllib.parse.parse_qsl(urllib.parse.urlsplit(self.path).query));since=int(q.get('since','0') or 0)
-    return self._json(200,{'messages':CHAT.since(since),'online':ACCOUNTS.online_players()})
+    # One poll for the whole chat window: lobby changes since (id, revision), online counter, private-message
+    # summary and, when a thread is open (dm=<name>), its new messages (they are marked read).
+    u=ACCOUNTS.user(t);q=dict(urllib.parse.parse_qsl(urllib.parse.urlsplit(self.path).query))
+    body=CHAT.poll(q.get('since',0),q.get('rev',0),u['id'],STAFF.is_staff(u),badge_of)
+    body['online']={'total':ACCOUNTS.online(),'game':ACCOUNTS.online('game')}
+    if q.get('dm'):
+     other=ACCOUNTS.find(q['dm'])
+     if other:body['thread']={'with':other['username'],'messages':[dm_view(u,m) for m in DMS.messages(u['id'],other['id'],q.get('dmSince',0))]}
+    threads=dm_summary(u);body['dm']={'unread':sum(x['unread'] for x in threads),'threads':threads}
+    m=ACCOUNTS.active_mute(u);body['mute']={'until':m.get('until'),'reason':m.get('reason')} if m else None
+    return self._json(200,body)
+   if method=='GET' and path=='/api/gif':
+    u=ACCOUNTS.user(t);q=dict(urllib.parse.parse_qsl(urllib.parse.urlsplit(self.path).query))
+    try:return self._json(200,GIFS.search(u['id'],q.get('q',''),q.get('offset',0)))
+    except GifError as e:return self._json(e.status,{'error':str(e)})
+   if method=='GET' and path.startswith('/api/staff/card/'):
+    u=ACCOUNTS.user(t)
+    try:return self._json(200,STAFF.card(u,urllib.parse.unquote(path.rsplit('/',1)[1])))
+    except StaffError as e:return self._json(e.status,{'error':str(e)})
    if method=='GET' and path=='/api/oauth/providers':return self._json(200,OAUTH.enabled())
    if method=='GET' and path=='/api/oauth/pending':return self._json(200,ACCOUNTS.pending(self._cookie('aa_pending')))
-   if method=='GET' and path=='/api/me':u=ACCOUNTS.user(t);return self._json(200,{**ACCOUNTS.public(u),'email':u['email'],'hasPassword':bool(u.get('hash')),'linked':sorted(u.get('identities',{})),'settings':u['settings']})
+   if method=='GET' and path=='/api/me':
+    u=ACCOUNTS.user(t);m=ACCOUNTS.active_mute(u)
+    if OWNER and u['username'].lower()==OWNER.lower() and not (u.get('dev') and ACCOUNTS.role(u)=='owner'):apply_owner()  # owner registered after start
+    return self._json(200,{**ACCOUNTS.public(u),'email':u['email'],'hasPassword':bool(u.get('hash')),'linked':sorted(u.get('identities',{})),'settings':u['settings'],
+     'staff':STAFF.info(u),'mute':{'until':m.get('until'),'reason':m.get('reason')} if m else None,'blocked':ACCOUNTS.blocked_names(u),'gif':GIFS.info()})
    if method=='GET' and path=='/api/servers':
     # Static test entry plus every dedicated server currently published on the relay (browser and native players share them).
     live=[{'id':'srv:'+x['address'],'name':x['name'] or 'AAC Server','map':x['map'].replace('_',' '),'mapPackage':x['map'],'gameClass':x['game'],'address':x['address'],
@@ -127,12 +187,51 @@ class Handler(SimpleHTTPRequestHandler):
    if path=='/api/logout':ACCOUNTS.logout(t);return self._json(200,{'ok':True},cookie='')
    if path=='/api/settings':return self._json(200,{'settings':ACCOUNTS.update_settings(t,b)})
    if path=='/api/rename':ACCOUNTS.rename(t,b.get('username'));return self._json(200,{'ok':True})
-   if path=='/api/chat':
-    try:u=ACCOUNTS.user(t);return self._json(200,CHAT.post({**u,'vip':ACCOUNTS.is_vip(u)},b.get('text')))
-    except ChatError as e:return self._json(e.status,{'error':str(e)})
+   if path in ('/api/chat','/api/chat/react','/api/dm/send'):
+    u=ACCOUNTS.user(t)
+    try:
+     mute_error(u)
+     if path=='/api/chat/react':return self._json(200,CHAT.view(CHAT.react(u,b.get('id'),b.get('emoji')),u['id'],STAFF.is_staff(u),badge_of))
+     gif=GIFS.clean_gif(b.get('gif'))
+     if path=='/api/chat':return self._json(200,CHAT.view(CHAT.post({**u,'vip':ACCOUNTS.is_vip(u)},b.get('text'),reply_to=b.get('replyTo'),gif=gif),u['id'],STAFF.is_staff(u),badge_of))
+     to=ACCOUNTS.find(b.get('to'))
+     m=DMS.send(u,to,b.get('text'),reply_to=b.get('replyTo'),gif=gif,blocked=bool(to) and (ACCOUNTS.is_blocked(to,u) or ACCOUNTS.is_blocked(u,to)))
+     return self._json(200,dm_view(u,m))
+    except (ChatError,GifError) as e:return self._json(e.status,{'error':str(e),**getattr(e,'extra',{})})
+   if path=='/api/dm/read':
+    u=ACCOUNTS.user(t);other=ACCOUNTS.find(b.get('with'))
+    if other:DMS.mark_read(u['id'],other['id'])
+    return self._json(200,{'ok':True})
+   if path=='/api/block':return self._json(200,{'blocked':ACCOUNTS.set_block(t,b.get('username'),bool(b.get('block',True)))})
+   if path.startswith('/api/staff/'):
+    u=ACCOUNTS.user(t);act=path.rsplit('/',1)[1];ip=self.headers.get('X-Real-IP') or self.client_address[0];p=b.get('player')
+    try:
+     if act=='hide':return self._json(200,STAFF.hide(u,b.get('id'),bool(b.get('hidden',True)),ip))
+     if act=='delete':return self._json(200,STAFF.delete(u,b.get('id'),ip))
+     if act=='announce':return self._json(200,STAFF.announce(u,b.get('text'),ip))
+     if act=='mute':return self._json(200,STAFF.mute(u,p,b.get('hours'),b.get('reason'),ip))
+     if act=='unmute':return self._json(200,STAFF.unmute(u,p,b.get('reason',''),ip))
+     if act=='ban':return self._json(200,STAFF.ban(u,p,b.get('hours'),b.get('reason'),b.get('password'),ip))
+     if act=='unban':return self._json(200,STAFF.unban(u,p,b.get('reason',''),ip))
+     if act=='role':return self._json(200,STAFF.set_role(u,p,b.get('role'),b.get('password'),ip))
+    except (StaffError,ChatError) as e:return self._json(e.status,{'error':str(e)})
+    raise AccountError(404,'Nieznany adres API')
    if path=='/api/report':
     u=ACCOUNTS.user(t);target=ACCOUNTS.data['users'].get(ACCOUNTS._key(str(b.get('player',''))))
-    try:return self._json(200,REPORTS.submit(u,target,b.get('category'),b.get('kind'),b.get('details','')))
+    try:
+     evidence=None
+     # Reporting a message attaches a copy of it: a lobby message, or a private message with up to 4 earlier ones
+     # (the only way staff ever see private messages).
+     if target and b.get('chatId') not in (None,''):
+      m=CHAT.get(b.get('chatId'))
+      if not m or m.get('name','').lower()!=target['username'].lower():raise ReportError(404,'No such message')
+      evidence={'source':'lobby','messages':[{'id':m['id'],'at':m['at'],'from':m['name'],'text':m['text'],'gif':(m.get('gif') or {}).get('url')}]}
+     elif target and b.get('dmId') not in (None,''):
+      try:ev=DMS.evidence(u['id'],target['id'],b.get('dmId'))
+      except ChatError as e:raise ReportError(e.status,str(e))
+      names={u['id']:u['username'],target['id']:target['username']}
+      evidence={'source':'dm','messages':[{**x,'from':names.get(x['from'],'?')} for x in ev]}
+     return self._json(200,REPORTS.submit(u,target,b.get('category'),b.get('kind'),b.get('details',''),evidence=evidence))
     except ReportError as e:return self._json(e.status,{'error':str(e)})
    if path=='/api/country':return self._json(200,{'country':ACCOUNTS.set_country(t,b.get('country'))})
    if path=='/api/password':ACCOUNTS.change_password(t,b.get('current'),b.get('password'));return self._json(200,{'ok':True})
