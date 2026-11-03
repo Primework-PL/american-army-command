@@ -75,6 +75,17 @@ Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or
   test-core: serverModeFlags, callFunction (ProcessEvent), readProperties, writeProperty. admin.py/admin.js: Servers ->
   Control drawer (players, kick, ban, say, change/restart map, round time, rounds, saved settings + rotation, bans,
   admin password with step-up), all audited. Play server list: "authorized"/"modded" tags. test-server-classes.py.
+- Verified locally (own launcher :8803 + dedicated server + headless Chrome, throwaway accounts): client HUD
+  `_sVersionInfo` = "(Official Server) 2.8.5" (was "(Unauthorized Server)"); Game Admin account auto-admin on join,
+  `admin RestartMap` from his console runs; panel shows him with the Admin tag; say, kick, ban (+ kick on rejoin),
+  round time, map change (server restarts on the saved map) work; /api/tracker ignores a modded report.
+  Deployed: pl1/pl2 Official, tracked, control channels 18801/18802 (AAC_CONTROL_PORT in /opt/aac/servers/*.env,
+  AAC_SERVER_ID=%i added to /etc/systemd/system/aac-game@.service), restarted with aac-safe-restart (0 players).
+- Open: live map travel crashes browser clients (UnCamera.cpp assertion after an untranslated function), so map
+  change = restart and rotation should stay empty; official mode makes the server try the dead auth DNS ~40 times
+  when a player leaves (harmless); the launcher's "Log in as administrator" sends a console AdminLogin that 2.8.5 does
+  not have (classic flow would be ?AdminName/?Password or ?PAPassword at connect, not wired); no UI yet for the
+  third-party registry (POST /api/admin/registry exists).
 
 ## 2026-11-03 [MAC] Six more UI languages: Deutsch, Nederlands, Čeština, Hrvatski, Español, Français
 
