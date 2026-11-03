@@ -26,6 +26,14 @@ Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or
 - Server (owner, not deployed): deploy the code; nginx: `keepalive_requests 100000;` in snippets/aac-play.conf
   (default 1000 requests per HTTP/2 connection < one map start); optional `http2` on `listen [::]:443` (no AAAA yet).
   Raw-files headers (max-age 7 d + ETag) and code headers (no-cache + ETag) are already right.
+- Preload lists recorded (record-preload.mjs, free roam): Bridge, Bridge_SE, ES2Bridge, FLS, HQ_Raid, Insurgent_Camp,
+  JRTC_Farm, Leavenworth, MOUT_McKenna, Mountain_Ambush, Mountain_Pass(_SE), Pipeline(_SF), Radio_Tower, Rummage,
+  SFDockside, SFarctic, Tunnel, Weapons_Cache (+ Urban_Assault). Not recorded because free roam does not start on HEAD
+  either: UNTRANSLATED_GUEST_FUNCTION 0x317bd15 (Border, Canyon, Dusk), Guest allocator exhausted (District,
+  ES2McKenna, Recruiting_Station, SFHospitalSE, SFPCR), stack overflow (ES2Border, Interdiction, SFSnakePlain),
+  MSVCR71 longjmp import (River_Basin, Steamroller, Swamp_Raid); not reached / timed out: Weapons_Cache_SE,
+  Woodland_Outpost, SFWaterTreatment, SFblizzard, SFcsar and the maps after them (training maps). Rerun:
+  `node record-preload.mjs --all --from SFextraction`. Maps without a list use preload/_start.json.
 - Open: SFSnakePlain free roam stops with "Maximum call stack size exceeded" on HEAD too (not from this change);
   compression would save only ~21% (gzip) / 25% (brotli) on the pages and nginx does not compress ranges.
 
