@@ -5,6 +5,7 @@ import {createAudioPlayer} from './audio-player.mjs';
 import {attachTouchControls,wantsTouchControls} from './touch-controls.mjs';
 import {createTrackerUI} from './tracker-ui.mjs';
 import {initClans} from './clans.mjs';
+import {initBugs} from './bugs.mjs';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 // Owner placeholders from design/README.md section 8. Replace them here when the real values exist; a value that still
 // contains [BRACKETS] is shown as text and its button stays disabled.
@@ -156,7 +157,7 @@ const EXTRA={
  mouseHint:{en:'Click the screen to capture the mouse. <b>Esc</b> releases it.',pl:'Kliknij w ekran, aby przechwycić mysz. <b>Esc</b> ją zwalnia.'},
  introSkip:{en:'Enter, Esc or click to skip',pl:'Enter, Esc lub kliknięcie: pomiń'},
  profileSettings:{en:'Profile settings',pl:'Ustawienia profilu'},profilePicture:{en:'Profile picture',pl:'Zdjęcie profilowe'},removePicture:{en:'Remove',pl:'Usuń'},
- notSaved:{en:'Not saved',pl:'Nie zapisano'},saved:{en:'Saved.',pl:'Zapisano.'},nameChangeHint:{en:'4 to 19 characters. Your previous names stay in your name history.',pl:'Od 4 do 19 znaków. Poprzednie nazwy zostają w historii nazw.'},
+ notSaved:{en:'Not saved',pl:'Nie zapisano'},saved:{en:'Saved.',pl:'Zapisano.'},nameChangeHint:{en:'4 to 19 characters.',pl:'Od 4 do 19 znaków.'},
  changePassword:{en:'Change password',pl:'Zmień hasło'},setPassword:{en:'Set a password (optional)',pl:'Ustaw hasło (opcjonalnie)'},currentPassword:{en:'Current password',pl:'Obecne hasło'},newPassword:{en:'New password, at least 8 characters',pl:'Nowe hasło, co najmniej 8 znaków'},
  passwordChanged:{en:'Password changed.',pl:'Hasło zmienione.'},linkedAccounts:{en:'Sign-in',pl:'Logowanie'},linkedWith:{en:'Player name and password{p}.',pl:'Nazwa gracza i hasło{p}.'},linkedOnly:{en:'Signed in with {p}. You can also set a password above.',pl:'Logujesz się przez {p}. Możesz też ustawić hasło powyżej.'},
  training:{en:'Training',pl:'Trening'},trainingOverview:{en:'Overview',pl:'Przegląd'},
@@ -193,7 +194,7 @@ function paintAvatar(el,user){el.textContent='';if(user?.avatar){const i=documen
 const monthYear=ts=>/^(pl|cs|hr)$/.test(lang)?new Date(ts*1000).toLocaleDateString(loc(),{day:'numeric',month:'long',year:'numeric'}).replace(/^\d+\.?\s+/,''):new Date(ts*1000).toLocaleDateString(loc(),{month:'long',year:'numeric'});
 
 async function refreshMe(){try{me=await api('me');}catch{me=null;}
- clanUI?.refresh();
+ clanUI?.refresh();bugUI?.refresh(false);
  if(me)try{const p=await api('stats/player/'+encodeURIComponent(me.username));me.stats={...me.stats,honor:p.stats.honor.level};me.rank=p.stats.rank;}catch{}
  if(me?.settings?.language&&me.settings.language!==lang&&LANGS[me.settings.language]){await loadPack(me.settings.language);lang=me.settings.language;localStorage.setItem('aaLang',lang);applyLanguage();}else renderMe();}
 function renderMe(){document.body.classList.toggle('signed-in',!!me);$('#guest').classList.toggle('hidden',!!me);$('#account').classList.toggle('hidden',!me);if(!me)return $('#userMenu').classList.add('hidden');
@@ -360,6 +361,7 @@ function open(id){if(id==='supportModal'&&!DONATE_ENABLED)return;if(id==='suppor
  hideOverlays();$('#userMenu').classList.add('hidden');const m=$('#'+id+'Overlay');if(!m)return;
  if(id==='profileSettings')loadProfileSettings();if(id==='chat')startChat();else stopChat();if(id==='training')renderTraining();
  if(id==='settings')loadSettingsForm();if(id==='friends'){$('#friendError').classList.add('hidden');$('#friendForm').classList.remove('error');renderFriends();}if(id==='supportModal')setDonate(Number($('#donateRange')?.value||13));if(id==='supportModal'||id==='discordModal'||id==='downloads')renderLinks();if(id==='auth')resetAuthError();
+ bugUI?.onOpen(id);// bug report windows build their content first
  m.classList.remove('hidden');document.body.classList.add('dimmed');(m.querySelector('input:not([type=checkbox]):not([type=file]),select,textarea')||m.querySelector('button'))?.focus();}
 // Closing a window inside the menu goes back to Servers; closing Servers (Back) leaves the menu for the start page.
 function closeAll(){
@@ -393,7 +395,7 @@ document.addEventListener('click',e=>{if(e.target.closest('#hubSignOut')){e.prev
   // Discord opens our server straight away once the invite link is set; until then the Discord window explains it.
   if(hb.dataset.hub==='discordModal'&&!isPlaceholder(PROJECT_LINKS.discordInvite)){const u=PROJECT_LINKS.discordInvite;window.open(/^https?:/.test(u)?u:'https://'+u,'_blank','noopener');return;}
   open(hb.dataset.hub);return;}if(e.target.closest('#hubHome')){e.preventDefault();leaveHub();return;}
- const o=e.target.closest('[data-open]');if(o){e.preventDefault();if(['profile','friends','settings'].includes(o.dataset.open)&&!me){afterAuth=o.dataset.open;return open('auth');}open(o.dataset.open);return;}
+ const o=e.target.closest('[data-open]');if(o){e.preventDefault();if(['profile','friends','settings','myBugs','bugInbox','chat'].includes(o.dataset.open)&&!me){afterAuth=o.dataset.open;return open('auth');}open(o.dataset.open);return;}
  if(e.target.closest('[data-close]'))closeAll();if(e.target.classList.contains('overlay')&&!gameRunning&&!(hubOn&&HUB_SECTIONS.includes(e.target.id.replace(/Overlay$/,''))))closeAll();
  if(!e.target.closest('#userMenu')&&!e.target.closest('#userButton'))$('#userMenu').classList.add('hidden');});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!gameRunning){if(hubOn&&hubSection==='play'&&overlays().every(o=>o.classList.contains('hidden')||o.id==='playOverlay'))return;closeAll();$('#userMenu').classList.add('hidden');}});
@@ -617,6 +619,20 @@ async function diagnostics(){const t0=performance.now();let server=false;try{awa
   audio:audioInfo,setSinkId:CAN_SINK,keyboardLock:CAN_KB_LOCK,server,ping,lastStartBytes:Number(localStorage.getItem('aaLoadBytes'))||0,
   storageUsed:est?.usage??null,storageQuota:est?.quota??null,persisted:!!persisted,display:window.screen.width+'x'+window.screen.height+'@'+devicePixelRatio};}
 let lastDiag=null;
+// Bug reports (bugs.mjs): everything the player sees in "Show what is sent" before sending. The last game log lines come
+// from the worker's LOG messages (and page errors); the screenshot is the game's next frame, read in the worker.
+const recentLog=[];let lastFps=0,snapWait=null;
+window.addEventListener('error',e=>{recentLog.push('[page] '+String(e.message||'').slice(0,200));if(recentLog.length>120)recentLog.shift();});
+function osName(){const p=navigator.userAgentData?.platform||'';if(p)return p;const u=navigator.userAgent;
+ return /Windows NT 10/.test(u)?'Windows 10/11':/Windows/.test(u)?'Windows':/Mac OS X/.test(u)?(/iPhone|iPad/.test(u)?'iOS':'macOS'):/Android/.test(u)?'Android':/CrOS/.test(u)?'ChromeOS':/Linux/.test(u)?'Linux':'';}
+async function bugDiagnostics(){const d=await diagnostics();const srv=running?(selectedTarget||servers.find(x=>x.id===selectedServer)):null;
+ return {launcher:d.launcher,game:'2.8.5',browser:d.browser,os:osName(),userAgent:d.userAgent,language:lang,gpu:d.gpu,renderer:d.renderer,webgpu:d.webgpu,
+  fps:gameRunning?lastFps:null,inGame:gameRunning,server:srv?.name||null,serverAddress:srv?.address||null,map:srv?.map||(running?new URLSearchParams(location.search).get('map'):null)||null,
+  display:d.display,viewport:innerWidth+'x'+innerHeight,memory:navigator.deviceMemory?navigator.deviceMemory+' GB':null,cores:navigator.hardwareConcurrency||null,
+  crossOriginIsolated:d.crossOriginIsolated,storageUsed:d.storageUsed,ping:d.ping,audio:d.audio?.rate?{rate:d.audio.rate,channels:d.audio.channels}:null,
+  url:location.pathname+location.hash,time:new Date().toISOString(),log:recentLog.slice(-40)};}
+const canSnapshot=()=>!!worker&&gameRunning;
+function gameSnapshot(){if(!canSnapshot())return Promise.resolve(null);return new Promise(r=>{const done=b=>{clearTimeout(tm);snapWait=null;r(b);};const tm=setTimeout(()=>done(null),3000);snapWait=done;send({kind:'snapshot'});});}
 async function renderGameFiles(){const d=lastDiag=await diagnostics();const box=$('#statusTiles');
  const tile=(label,v,s,ok)=>{const x=el('div','tile');x.append(i18nEl('span','label',label),el('span','v',v),el('span','s'+(ok?' ok':''),s||''));return x;};
  const devLabel=CAN_SINK&&getField('audioDevice')?$('#audioDevice').selectedOptions[0]?.textContent:t('system_default');
@@ -735,9 +751,10 @@ async function launchGame(srv){if(IS_SAFARI&&srv&&srv.address){const st=$('#sdSt
  worker=new Worker(new URL('../gpu-init-worker.mjs',import.meta.url),{type:'module'});
  worker.onmessage=({data})=>{
   if(data.status==='AUDIO'){gameAudio?.handle(data.ops);return;}
-  if(data.status==='LOG'){if(!gameRunning)loadingStage(data.line);const lvl=/^Bringing Level (\w+)\.myLevel up for play/.exec(data.line);if(lvl&&lvl[1].toLowerCase()!=='entry'){stopMenuMusic();mapEntered=true;if(pendingAdminLogin){const pw=pendingAdminLogin;pendingAdminLogin='';setTimeout(()=>window.aaConsole?.('AdminLogin '+pw),3000);}}if(mapEntered&&((lvl&&lvl[1].toLowerCase()==='entry')||/^Browse: Entry\.aao\?(disconnect|failed|closed)/i.test(data.line)))toOriginalMenu();(window.aaLog||=[]).push(data.line);if(window.aaLog.length>2000)window.aaLog.shift();if(/^AAPreLoginPage\.Opened\(\)/.test(data.line))lanPlay();if(/^Failed to obtain server list from MBS server/.test(data.line))onMasterServerFailure();return;}
+  if(data.status==='LOG'){recentLog.push(data.line);if(recentLog.length>120)recentLog.shift();if(!gameRunning)loadingStage(data.line);const lvl=/^Bringing Level (\w+)\.myLevel up for play/.exec(data.line);if(lvl&&lvl[1].toLowerCase()!=='entry'){stopMenuMusic();mapEntered=true;if(pendingAdminLogin){const pw=pendingAdminLogin;pendingAdminLogin='';setTimeout(()=>window.aaConsole?.('AdminLogin '+pw),3000);}}if(mapEntered&&((lvl&&lvl[1].toLowerCase()==='entry')||/^Browse: Entry\.aao\?(disconnect|failed|closed)/i.test(data.line)))toOriginalMenu();(window.aaLog||=[]).push(data.line);if(window.aaLog.length>2000)window.aaLog.shift();if(/^AAPreLoginPage\.Opened\(\)/.test(data.line))lanPlay();if(/^Failed to obtain server list from MBS server/.test(data.line))onMasterServerFailure();return;}
   if(data.status==='FILES'){dl.bytes=data.bytes;dl.stored=data.stored||0;dl.file=data.name;dl.samples.push([performance.now(),data.bytes]);if(!gameRunning)renderDownload();return;}
   if(data.status==='EXEC'){(window.aaExec||=[]).push(data);return;}
+  if(data.status==='SNAPSHOT'){snapWait?.(data.blob||null);return;}
   if(data.status==='RENDERER'){window.aaRenderer=data.renderer;return;}
   if(data.status==='GAMMA'){applyGamma(data);return;}
   if(data.status==='RUNNING'){$('#progressText').textContent=t('startingEngine');return;}
@@ -795,7 +812,7 @@ let lanPlayed=false,menuMouseSens=1.25;const LAN_PLAY={x:709,y:341};
 async function lanPlay(){if(lanPlayed||!worker)return;lanPlayed=true;await new Promise(r=>setTimeout(r,1500));await menuClick(LAN_PLAY.x,LAN_PLAY.y);}
 // Game bar (design 07): "Game running · N fps", server · map, Fullscreen, Exit.
 const fpsTier=f=>f>=50?'good':f>=30?'ok':'low';
-function setGameStatus(fps){const st=$('#gameStatus');st.classList.remove('stopped');st.textContent=t('ready');const set=localSettings();
+function setGameStatus(fps){lastFps=fps||lastFps;const st=$('#gameStatus');st.classList.remove('stopped');st.textContent=t('ready');const set=localSettings();
  if(fps&&set.fpsBar!==false){st.append(' · ');const f=document.createElement('span');f.className='fps '+fpsTier(fps);f.textContent=fps+' fps';st.appendChild(f);}
  // On-screen counter (corner of the game, stays visible in fullscreen and on phones).
  const o=$('#fpsCounter');if(!o)return;const show=!!fps&&set.fpsOverlay!==false;o.classList.toggle('hidden',!show);
@@ -1070,7 +1087,8 @@ async function pollChat(){if(!me)return;
    if(d.thread.messages.length){chat.thread.msgs.push(...d.thread.messages);chat.thread.last=chat.thread.msgs[chat.thread.msgs.length-1].id;changed=true;}chat.thread.loaded=true;}
   if(chat.open){if(changed)renderChatLog();renderChatSide();if(wasMuted!==JSON.stringify(chat.mute))renderComposer();}
   updateChatBadge();}catch{}}
-function updateChatBadge(){if(chat.open&&chat.view==='lobby'){chat.seen=chat.last;localStorage.setItem('aaChatSeen',String(chat.seen));}
+function updateChatBadge(){{const c=$('#msgMenuCount'),n=chat.dm?.unread||0;if(c){c.textContent=n>99?'99+':String(n);c.classList.toggle('hidden',!n);}}
+ if(chat.open&&chat.view==='lobby'){chat.seen=chat.last;localStorage.setItem('aaChatSeen',String(chat.seen));}
  const lobby=chat.msgs.filter(m=>m.id>chat.seen&&m.name!==me?.username&&!m.hidden).length,n=lobby+(chat.dm?.unread||0);
  const b=$('#chatBadge');b.textContent=n>99?'99+':String(n);b.classList.toggle('hidden',!n||(chat.open&&!chat.dm?.unread));
  const lb=$('#lobbyBadge');lb.textContent=lobby>99?'99+':String(lobby);lb.classList.toggle('hidden',!lobby||chat.view==='lobby');}
@@ -1210,6 +1228,7 @@ async function userCard(name){let c;try{c=await api('staff/card/'+encodeURICompo
  const dl=el('dl','card-facts');const fact=(k,v,cls='')=>{dl.append(el('dt','',t(k)),el('dd',cls,v));};
  fact('cardJoined',c.created?dateStr(c.created):'-');fact('cardHonor',String(c.honor??'-'),'mono');fact('cardService','AAC-'+String(c.serviceNo||0).padStart(6,'0'),'mono');
  if(c.reports)fact('cardReports',t('cardReportsN',{o:c.reports.open,n:c.reports.total}));
+ if(c.bugs)fact('mBugInbox',t('cardReportsN',{o:c.bugs.open,n:c.bugs.total}));
  if(c.mute)fact('cardMuted',(c.mute.until?t('untilT',{t:dateTime(c.mute.until)}):t('durPerm'))+' · '+(c.mute.reason||''),'bad');
  if(c.ban)fact('cardBanned',(c.ban.until?t('untilT',{t:dateTime(c.ban.until)}):t('durPerm'))+' · '+(c.ban.reason||''),'bad');
  const hist=el('div','card-hist');hist.append(el('span','label',t('cardSanctions')));
@@ -1220,6 +1239,7 @@ async function userCard(name){let c;try{c=await api('staff/card/'+encodeURICompo
   if(canStaff('player.ban.temp'))c.ban?btn('unban',()=>dialog({title:t('unbanTitle',{n:c.username}),confirm:t('unban'),onSubmit:async()=>{await api('staff/unban',{player:c.username});toast(t('unbannedOk',{n:c.username}));}})):btn('ban',()=>banDialog(c.username),'btn-danger');
   if(st.assign?.length)btn('changeRole',()=>roleDialog(c));}
  btn('viewProfile',()=>{closeAll();go('#/player/'+encodeURIComponent(c.username));});
+ if(c.bugs?.total)btn('mBugInbox',()=>bugUI.reporterReports(c.username));
  dialog({title:t('userCard'),body:[top,dl,hist,acts],cancel:t('close')});}
 function roleDialog(c){const sel=document.createElement('select');sel.className='input s';sel.name='role';for(const r of myStaff().assign){const o=el('option','',t('role_'+r));o.value=r;o.selected=r===c.role;sel.appendChild(o);}
  const pw=el('input','input s');pw.type='password';pw.name='password';pw.autocomplete='current-password';pw.required=true;
@@ -1332,6 +1352,11 @@ const btnEl=(cls,key,onclick)=>{const b=i18nEl('button','btn '+cls,key);b.type='
 var clanUI=initClans({el,i18nEl,t,api,flagImg,countryName,insignia,playerLink,panel,emptyEl,btnEl,nf,kdEl,kdTier,fmtKD,hours,dateStr,dateTime,go,copyText,dialog,field,segPick,toast,showPage,mapThumbEl,canStaff,
  me:()=>me,refreshMe,renderRoute,openAuth:()=>open('auth'),openClansTab:()=>{trackerUI.setTab('clans');if(location.hash==='#/tracker')renderTracker();else go('#/tracker');}});
 setInterval(()=>{if(me)clanUI.refresh();},60000);
+// Bug reports (bugs.mjs): Report a bug (Help, menu, top bar, game bar), My bug reports, the staff inbox.
+var bugUI=initBugs({el,t,api,toast,dateTime,ago,go,closeAll,userCard,canStaff,open,me:()=>me,gameRunning:()=>gameRunning,
+ diagnostics:bugDiagnostics,snapshot:gameSnapshot,canSnapshot});
+// In game: the next frame is taken first, then the window opens over the game (the mouse is already released).
+$('#gameBug').onclick=async()=>{document.exitPointerLock?.();const b=await gameSnapshot();bugUI.openReport({shotBlob:b});};
 
 // Player profile (personnel jacket) and Tracker: shared with the website (tracker-ui.mjs, tracker-ui.css).
 const trackerUI=createTrackerUI({t,el,nf,api,lang:()=>lang,me:()=>me,asset:p=>'launcher/assets/'+p,

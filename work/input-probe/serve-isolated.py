@@ -15,6 +15,7 @@ from staff import Staff,StaffError
 from dm import DirectMessages
 from gif import Gifs,GifError
 from clans import Clans,ClanError
+from bugs import Bugs,BugError,STATUSES as BUG_STATUSES
 import hmac
 import html,urllib.parse
 ROOT=Path(__file__).resolve().parent
@@ -39,6 +40,8 @@ DMS=DirectMessages(str(DATA/'aa-dm.json'));ADMIN.dm=DMS
 GIFS=Gifs()
 # Clans (clans.py, aa-clans.json); their stats are the members' tracked stats summed by stats_api/clan_tracker.
 CLANS=Clans(DATA/'aa-clans.json',ACCOUNTS);STATS.attach_clans(CLANS)
+# Bug reports (bugs.py, aa-bugs.json + bug-shots/): players and guests send, staff triage in play, admins in the console.
+BUGS=Bugs(DATA/'aa-bugs.json');ADMIN.bugs=BUGS
 # Deploy migration: the account named in AAC_OWNER (e.g. zibi) gets the Owner role and the red "AAO285 DEV" mark at
 # start; written to the audit log once, when something changed.
 OWNER=os.environ.get('AAC_OWNER','').strip()
@@ -157,7 +160,7 @@ class Handler(SimpleHTTPRequestHandler):
   q=dict(urllib.parse.parse_qsl(urllib.parse.urlsplit(self.path).query));ip=self.headers.get('X-Real-IP') or self.client_address[0]
   try:
    status,body,new=ADMIN.handle(method,path,q,self._body() if method=='POST' else {},tok,ip)
-  except (AdminError,AccountError,ReportError,ChatError,StaffError) as e:return self._json(getattr(e,'status',400),{'error':str(e)})
+  except (AdminError,AccountError,ReportError,ChatError,StaffError,BugError) as e:return self._json(getattr(e,'status',400),{'error':str(e)})
   data=json.dumps(body,ensure_ascii=False).encode();self.send_response(status);self.send_header('Content-Type','application/json; charset=utf-8');self.send_header('Content-Length',str(len(data)))
   if new is not None:self.send_header('Set-Cookie',f"aa_admin={new}; Path=/api/admin; HttpOnly; Secure; SameSite=Strict; Max-Age={8*3600 if new else 0}")
   self.send_header('Cache-Control','no-store');self.end_headers_plain();self.wfile.write(data)
@@ -185,8 +188,10 @@ class Handler(SimpleHTTPRequestHandler):
     except GifError as e:return self._json(e.status,{'error':str(e)})
    if method=='GET' and path.startswith('/api/staff/card/'):
     u=ACCOUNTS.user(t)
-    try:return self._json(200,STAFF.card(u,urllib.parse.unquote(path.rsplit('/',1)[1])))
+    try:c=STAFF.card(u,urllib.parse.unquote(path.rsplit('/',1)[1]))
     except StaffError as e:return self._json(e.status,{'error':str(e)})
+    if STAFF.can(u,'bug.view'):c['bugs']=BUGS.by_reporter(h['name'] for h in ACCOUNTS.name_history(ACCOUNTS.find(c['username'])))
+    return self._json(200,c)
    if method=='GET' and path=='/api/oauth/providers':return self._json(200,OAUTH.enabled())
    if method=='GET' and path=='/api/oauth/pending':return self._json(200,ACCOUNTS.pending(self._cookie('aa_pending')))
    if method=='GET' and path=='/api/me':
@@ -194,7 +199,9 @@ class Handler(SimpleHTTPRequestHandler):
     if OWNER and u['username'].lower()==OWNER.lower() and not (u.get('dev') and ACCOUNTS.role(u)=='owner'):apply_owner()  # owner registered after start
     return self._json(200,{**ACCOUNTS.public(u),'email':u['email'],'hasPassword':bool(u.get('hash')),'linked':sorted(u.get('identities',{})),'settings':u['settings'],
      'staff':STAFF.info(u),'mute':{'until':m.get('until'),'reason':m.get('reason')} if m else None,'blocked':ACCOUNTS.blocked_names(u),'gif':GIFS.info(),
-     'nextRenameAt':ACCOUNTS.next_rename_at(u)})
+     'nextRenameAt':ACCOUNTS.next_rename_at(u),
+     # Bug reports: the player's reports with news from staff; staff also get the number of new reports in the inbox.
+     'bugs':{'unseen':BUGS.unseen(u),**({'new':sum(1 for x in BUGS.items if x['status']=='new')} if STAFF.can(u,'bug.view') else {})}})
    if method=='GET' and path=='/api/servers':
     # Every dedicated server currently published on the relay (browser and native players share them).
     live=[{'id':'srv:'+x['address'],'name':x['name'] or 'AAC Server','map':map_title(x['map']),'mapPackage':x['map'],'gameClass':x['game'],'address':x['address'],
@@ -212,6 +219,7 @@ class Handler(SimpleHTTPRequestHandler):
     body=ACCOUNTS.profile(urllib.parse.unquote(path.rsplit('/',1)[1]));pu=ACCOUNTS.find(body['username']);body['clan']=CLANS.brief(pu['id']) if pu else None
     return self._json(200,body)
    if path=='/api/clans' or path.startswith('/api/clans/'):return self._clans(method,path,t)
+   if path=='/api/bugs' or path.startswith('/api/bugs/'):return self._bugs(method,path,t)
    if method!='POST':raise AccountError(404,'Nieznany adres API')
    b=self._body()
    if path=='/api/register':return self._json(200,{'ok':True},cookie=ACCOUNTS.register(b.get('username'),b.get('password'),b.get('email',''),b.get('country') or None))
@@ -309,6 +317,54 @@ class Handler(SimpleHTTPRequestHandler):
    if rest not in acts:return self._json(404,{'error':'Unknown clan action'})
    return self._json(200,acts[rest]())
   except ClanError as e:return self._json(e.status,{'error':str(e)})
+ # Bug reports (bugs.py, docs/BUG-REPORTS.md). POST /api/bugs sends one (signed in or guest); GET /api/bugs/mine,
+ # POST /api/bugs/seen and /api/bugs/<id>/comment for the reporter; GET /api/bugs (inbox), /api/bugs/<id>,
+ # /api/bugs/<id>/screenshot and POST /api/bugs/<id>/update for staff (bug.view / bug.manage). POSTs: same origin, JSON.
+ def _bugs(self,method,path,t):
+  q=dict(urllib.parse.parse_qsl(urllib.parse.urlsplit(self.path).query));rest=path[len('/api/bugs'):].strip('/');ip=self.headers.get('X-Real-IP') or self.client_address[0]
+  def who():
+   try:return ACCOUNTS.user(t)
+   except AccountError:return None
+  try:
+   if method=='POST':
+    origin=self.headers.get('Origin');host=self.headers.get('Host','')
+    if (origin and urllib.parse.urlsplit(origin).netloc!=host) or 'application/json' not in (self.headers.get('Content-Type') or ''):return self._json(403,{'error':'Cross-site request refused'})
+    b=self._body()
+    if not rest:return self._json(200,BUGS.submit(who(),b,ip))
+    u=ACCOUNTS.user(t)
+    if rest=='seen':return self._json(200,BUGS.mark_seen(u))
+    m=re.fullmatch(r'(\d+)/(comment|update)',rest)
+    if not m:return self._json(404,{'error':'Unknown bug report address'})
+    bug=BUGS.get(m.group(1))
+    if not bug:return self._json(404,{'error':'No such bug report'})
+    staff=STAFF.can(u,'bug.manage')
+    if m.group(2)=='comment':
+     if not staff and not BUGS.owns(u,bug):return self._json(403,{'error':'Your role does not allow this'})
+     c=BUGS.comment(bug['id'],u['username'],b.get('text'),public=bool(b.get('public')),staff=staff)
+     if staff:STAFF.audit(u,'bug.comment',str(bug['id']),{'public':c['public'],'text':c['text'][:300]},ip)
+     return self._json(200,BUGS.view(bug,staff=staff) if staff else {'comment':c})
+    if not staff:return self._json(403,{'error':'Your role does not allow this'})
+    names={x['username'].lower() for x in ACCOUNTS.data['users'].values() if STAFF.can(x,'bug.view')}
+    v,ch=BUGS.update(bug['id'],u['username'],status=b.get('status'),assignee=b['assignee'] if 'assignee' in b else Ellipsis,duplicate_of=b.get('duplicateOf'),staff_names=names)
+    if ch:STAFF.audit(u,'bug.update',str(bug['id']),ch,ip)
+    return self._json(200,v)
+   if rest=='mine':return self._json(200,{'reports':BUGS.mine(ACCOUNTS.user(t))})
+   u=ACCOUNTS.user(t);staff=STAFF.can(u,'bug.view')
+   if not rest:
+    if not staff:return self._json(403,{'error':'Your role does not allow this'})
+    out=BUGS.query({**q,'me':u['username']})
+    out['staff']=sorted(x['username'] for x in ACCOUNTS.data['users'].values() if STAFF.can(x,'bug.view'));out['statuses']=list(BUG_STATUSES)
+    return self._json(200,out)
+   m=re.fullmatch(r'(\d+)(/screenshot)?',rest)
+   bug=BUGS.get(m.group(1)) if m else None
+   if not bug:return self._json(404,{'error':'No such bug report'})
+   if not staff and not BUGS.owns(u,bug):return self._json(403,{'error':'Your role does not allow this'})
+   if m.group(2):
+    shot=BUGS.screenshot(bug)
+    if not shot:return self._json(404,{'error':'No screenshot'})
+    return self._send(200,shot[0],shot[1],headers=[('X-Content-Type-Options','nosniff'),('Content-Security-Policy',"default-src 'none'")])
+   return self._json(200,BUGS.view(bug,staff=staff))
+  except BugError as e:return self._json(e.status,{'error':str(e)})
  def end_headers_plain(self):super().end_headers()
  def send_head(self):
   # Byte ranges (206) for static files: browsers need them to seek in video and audio.

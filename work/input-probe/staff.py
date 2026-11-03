@@ -5,7 +5,7 @@ with a lower role and assign only roles below their own. Every action is written
 console (aa-audit.jsonl) with the staff member's player name and via='play', so it shows in both places.
 
 Caps (proposal in ADMIN-PLAN section 2, adjustable in CAPS):
-  chat_mod    hide/delete messages, mute up to 24 h, user card
+  chat_mod    hide/delete messages, mute up to 24 h, user card, Bug reports inbox (every staff role)
   moderator   + mute up to 7 days, temporary bans up to 7 days, reports against a player
   game_admin  + mute and ban up to 30 days, announcements, rename or disband a clan (clan.manage)
   head_admin  + permanent mutes and bans, assign Chat Moderator / Moderator / Game Admin (or back to Player)
@@ -14,7 +14,8 @@ Role changes and permanent bans from play ask for the staff member's account pas
 import hmac,time
 from accounts import AccountError
 RANK={'player':0,'chat_mod':1,'moderator':2,'game_admin':3,'head_admin':4,'owner':5}
-BASE={'chat.hide','chat.delete','chat.mute','user.card'}
+# bug.view / bug.manage: the Bug reports inbox (bugs.py): every staff role reads, triages, assigns and comments.
+BASE={'chat.hide','chat.delete','chat.mute','user.card','bug.view','bug.manage'}
 PERMS={'player':set(),'chat_mod':BASE,'moderator':BASE|{'player.ban.temp','report.view'},
  'game_admin':BASE|{'player.ban.temp','report.view','chat.announce','clan.manage'},
  'head_admin':BASE|{'player.ban.temp','report.view','chat.announce','player.ban.perm','chat.mute.perm','role.assign','clan.manage'},

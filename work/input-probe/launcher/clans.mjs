@@ -24,9 +24,10 @@ export function initClans(x){
   seenInvites=n;paintMenu();return mine;}
  // Account menu entry "Clan" (with the number of invitations) and a dot on the account button.
  function paintMenu(){const menu=$('#userMenu');if(!menu)return;let b=$('#clanMenuItem');
-  if(!b){b=el('button','menu-item');b.type='button';b.id='clanMenuItem';b.setAttribute('role','menuitem');
-   b.onclick=()=>{menu.classList.add('hidden');openCenter();};const ref=menu.querySelector('[data-open="profileSettings"]');menu.insertBefore(b,ref||$('#logout'));}
-  const n=mine?.invites?.length||0;b.replaceChildren(el('span','',mine?.clan?t('clMyClan')+' '+tagText(mine.clan):t('clClan')));
+  // launcher.html has the entry (with its icon) in the account menu; older pages get one before Sign out.
+  if(!b){b=el('button','menu-item');b.type='button';b.id='clanMenuItem';b.setAttribute('role','menuitem');menu.insertBefore(b,$('#logout'));}
+  b.onclick=()=>{menu.classList.add('hidden');openCenter();};
+  const n=mine?.invites?.length||0,ic=b.querySelector('.mi-ico');b.replaceChildren(...(ic?[ic]:[]),el('span','',mine?.clan?t('clMyClan')+' '+tagText(mine.clan):t('clClan')));
   if(n)b.appendChild(el('span','cl-count',String(n)));
   const ub=$('#userButton');if(ub){let d=ub.querySelector('.cl-dot');if(n&&!d){d=el('span','cl-dot');ub.appendChild(d);}if(d){d.classList.toggle('hidden',!n);d.title=t('clInvitesN',{n});}}}
 

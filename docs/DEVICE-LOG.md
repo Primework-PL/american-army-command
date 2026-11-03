@@ -3,6 +3,33 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-03 [MAC] Edit profile on one screen, account menu regrouped, Help polished, bug reports with staff inbox
+
+- Asked (owner): drop "Your previous names stay in your name history" and fit Profile settings on a laptop screen;
+  reorganize the account menu (no Profile / Profile settings / Edit profile repetition); polish Help and add a
+  "Report a bug" button next to Discord with a real bug report system; staff handle reports in play; admin API.
+- Edit profile (was Profile settings): two cards side by side (Public profile: picture, name, country; Sign-in and
+  security: password, sign-in methods), Close at the top; fits 1366x768 and 1440x900 without scrolling. The name
+  hint is now "4 to 19 characters, one change every 24 hours." in all 8 languages.
+- Account menu: My profile, Edit profile, Clan (invite count), Friends, Messages (unread DMs) | Game settings, My bug
+  reports (dot when the team answered) | Staff tools: Bug reports (new count, staff only) | Sign out; icons on every
+  entry. clans.mjs keeps the entry from launcher.html (site copy synced).
+- Help: answers fold open one at a time, then "Still stuck?" with Report a bug right above Discord. Report a bug is
+  also right below Discord in the left menu, a bug icon in the top bar (guests) and a button in the game bar.
+- Bug reports (docs/BUG-REPORTS.md): bugs.py + /api/bugs*; category tiles, title, what happened, steps, screenshot
+  (the game's next frame read in gpu-init-worker.mjs, or an upload, PNG/JPEG/WebP <= 700 KB), diagnostics shown
+  before sending with an opt-out (browser, OS, GPU/renderer, FPS, server/map, build, last 40 log lines, language);
+  guests may leave an e-mail. Limits 60 s / 5 per hour / 15 per day (guests 2/5 per IP). Status new / confirmed / in
+  progress / fixed / won't fix / duplicate, assignee, internal or public comments, history; the reporter sees status
+  and public answers in My bug reports. Staff (bug.view / bug.manage, every staff role) get the inbox with filters;
+  the staff card shows "Bug reports n open of m" with a button to that player's reports. Audit: bug.update /
+  bug.comment. Admin API: GET /api/admin/bugs, /api/admin/bug/<id>(/screenshot), POST /api/admin/bug/<id>.
+- Verified: headless Chrome 1366x768 and 1440x900 (menu, Edit profile, Help, form for player and guest, sent, My bug
+  reports with the team's answer, inbox, staff card, Polish); in-game capture in Free roam Urban Assault (44 fps).
+- Fixed on the way: launcher.js did not parse after 25446a4 (a // comment ate the rest of the t() line), commit 4a0aceb.
+- Open: admin.aao285.gg has no Bug reports screen yet (API ready, for the admin restyle); reporters get a dot and a
+  toast, not a DM; translations of the new texts are machine-made.
+
 ## 2026-11-03 [MAC] Hub entry animation (play launcher)
 
 - Asked (owner): a gaming-style animation when a signed-in player clicks Play online and the hub opens.

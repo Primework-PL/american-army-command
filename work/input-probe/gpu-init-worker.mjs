@@ -10,6 +10,11 @@ async function report(result){
  }catch(error){self.postMessage({status:'REPORT_ERROR',error:error.message,result});}
 }
 let liveSession=null;const pendingInput=[];const logTail=[];
+// Bug report screenshot: the page asks for one, the next frame is read right after it is drawn (in the same task, before
+// the browser presents and clears it) and sent back as a JPEG blob.
+let snapCanvas=null,wantSnap=false;
+function takeSnapshot(){wantSnap=false;if(!snapCanvas?.convertToBlob)return self.postMessage({status:'SNAPSHOT',blob:null});
+ snapCanvas.convertToBlob({type:'image/jpeg',quality:.9}).then(blob=>self.postMessage({status:'SNAPSHOT',blob}),()=>self.postMessage({status:'SNAPSHOT',blob:null}));}
 // Sound: OpenAL operations from the engine, sent to the page once per frame (PCM planes are transferred, not copied).
 const audioOps=[];const flushAudio=()=>{if(!audioOps.length)return;const ops=audioOps.splice(0);const transfer=[];for(const o of ops)if(o.planes)for(const p of o.planes)transfer.push(p.buffer);self.postMessage({status:'AUDIO',ops},transfer);};
 function applyInput(m){if(!liveSession)return pendingInput.push(m);
@@ -21,7 +26,7 @@ function applyInput(m){if(!liveSession)return pendingInput.push(m);
 function runLive(session,fpsLimit){
  const minFrameMs=fpsLimit>0?1000/fpsLimit:0;
  liveSession=session;pendingInput.splice(0).forEach(applyInput);let heapReports=0;let last=performance.now(),second=last,frames=0,failed=null;
- const frame=()=>{const now=performance.now();const r=session.tick((now-last)/1000);last=now;frames++;flushAudio();
+ const frame=()=>{const now=performance.now();const r=session.tick((now-last)/1000);last=now;frames++;flushAudio();if(wantSnap)takeSnapshot();
   if(!r.ok){failed=r.error;self.postMessage({status:'LIVE_STOPPED',error:r.error,state:session.state()});
    // The stop is also saved on the launcher server (outputs/browser-init-<run>.json): browser, error and the last log
    // lines, so a crash in one browser (e.g. Safari's stack overflow) can be studied without its console.
@@ -38,12 +43,13 @@ function runLive(session,fpsLimit){
 // SetGammaRamp: 3x256 16-bit entries -> 3x64 values 0..1 for the page's SVG filter (what fullscreen D3D9 does on the GPU).
 globalThis.aacGamma=ramp=>{const pick=c=>Array.from({length:64},(_,i)=>+(ramp[c*256+Math.round(i*255/63)]/65535).toFixed(4));self.postMessage({status:'GAMMA',r:pick(0),g:pick(1),b:pick(2)});};
 self.onmessage=async ({data})=>{
+ if(data&&data.kind==='snapshot'){if(liveSession)wantSnap=true;else self.postMessage({status:'SNAPSHOT',blob:null});return;}
  if(data&&data.kind){applyInput(data);return;}
  if(started)return;started=true;
  let probe=null;
  try{
   if(!self.crossOriginIsolated)throw Error('Serwer musi wysyłać nagłówki izolacji COOP/COEP.');
-  const canvas=data.canvas;let graphicsBackend=null;
+  const canvas=data.canvas;snapCanvas=canvas;let graphicsBackend=null;
   // WebGPU when asked for (renderer 'webgpu', or 'auto' where available); a canvas takes one context type only, so
   // the WebGL probe runs only when WebGPU is not used. Any WebGPU setup failure falls back to WebGL2.
   const wanted=data.renderer||'webgl';

@@ -979,3 +979,51 @@ body.hfx-intro #hubFx,body.hfx-switch #hubFx,body.hfx-outro #hubFx{visibility:vi
 @keyframes hfxBar{0%{opacity:0;transform:translateX(0)}20%{opacity:1}100%{opacity:0;transform:translateX(38vw)}}
 @keyframes hfxOutCopy{from{opacity:0;transform:translateX(-28px) scale(1.02)}to{opacity:1;transform:none}}
 @keyframes hfxOutSide{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:none}}
+/* Account menu (2026-11-03): groups with icons, one entry per destination, counts on the right */
+.menu{width:300px;gap:0;padding:8px}
+.menu-head{padding:10px 12px 12px}.mh-who{min-width:0}.menu-head .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.menu-group{display:flex;flex-direction:column;gap:1px;padding:6px 0;border-top:1px solid var(--aac-edge-glass)}
+.menu-label{padding:4px 14px 4px;font:600 11px var(--aac-font-display);letter-spacing:.16em;text-transform:uppercase;color:var(--aac-faint)}
+.menu .menu-item{height:40px;gap:12px;padding:0 12px;font-size:14.5px}
+.mi-ico{width:18px;height:18px;flex:none;color:var(--aac-muted)}
+.menu-item:hover .mi-ico,.menu-item:focus-visible .mi-ico{color:var(--aac-gold-text)}
+.mi-count{margin-left:auto;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:var(--aac-gold);color:var(--aac-on-gold);font-size:12px;font-weight:700;display:inline-grid;place-items:center}
+.menu .menu-item.danger{margin-top:0;border-top:1px solid var(--aac-edge-glass);border-radius:0 0 var(--aac-radius-control) var(--aac-radius-control);height:44px}
+.menu .menu-item.danger .mi-ico{color:var(--aac-error-text)}
+/* Edit profile: two groups side by side (fits 1366x768 without scrolling) */
+.window.w880{max-width:880px}
+.ps-window{gap:16px;padding:28px 32px 30px}
+.ps-window .modal-head h2{font-size:34px}.ps-window .modal-head .sub{margin-top:6px;font-size:14px}
+.ps-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;align-items:start}
+.ps-card{display:flex;flex-direction:column;gap:16px;padding:18px 20px 20px;border-radius:var(--aac-radius-row);background:var(--aac-tile);box-shadow:inset 0 0 0 1px var(--aac-edge-glass)}
+.ps-group{font:700 15px var(--aac-font-display);letter-spacing:.14em;text-transform:uppercase;color:var(--aac-gold-text)}
+.ps-card .field{gap:6px}.ps-card .label{font-size:12px}.ps-card .input{height:42px}.ps-card .btn-outline{height:42px}
+.ps-card .hint{font-size:12.5px;line-height:1.45;color:var(--aac-muted);margin:0}
+.ps-row{gap:16px;align-items:flex-start}.ps-col{gap:8px;min-width:0}.ps-col .actions{flex-wrap:wrap;gap:8px}.ps-col .btn-outline{height:36px;font-size:13px;padding:0 12px}
+.avatar.s88{width:88px;height:88px;font-size:42px;border-radius:var(--aac-radius-row);flex:none}
+#psPasswordForm .input+.input{margin-top:2px}.ps-end{justify-content:flex-end}
+@media (max-width:860px){.ps-grid{grid-template-columns:1fr}}
+/* Help: answers open and close, then Report a bug right above Discord */
+.help-window{gap:18px;padding:28px 32px 30px}.help-window .modal-head h2{font-size:34px}.help-window .modal-head .sub{margin-top:6px;font-size:14px}
+.help-window .faq{gap:6px}
+.help-window .faq details.tile{padding:0;gap:0}
+.help-window .faq summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 16px;cursor:pointer;list-style:none}
+.help-window .faq summary::-webkit-details-marker{display:none}
+.help-window .faq summary::after{content:'';width:8px;height:8px;border-right:2px solid var(--aac-muted);border-bottom:2px solid var(--aac-muted);transform:rotate(45deg);margin-top:-4px;transition:transform .15s;flex:none}
+.help-window .faq details[open] summary::after{transform:rotate(-135deg);margin-top:4px;border-color:var(--aac-gold-text)}
+.help-window .faq details[open] summary{color:var(--aac-gold-text)}
+.help-window .faq .a{display:block;padding:0 16px 14px}
+.help-more{display:flex;flex-direction:column;gap:8px}.help-more>.label{font-size:12px}
+.help-act{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16px;border:0;border-radius:var(--aac-radius-control);cursor:pointer;text-align:left;color:var(--aac-text);font:inherit}
+.help-act .ha-ico{width:26px;height:26px;flex:none}
+.ha-t{display:flex;flex-direction:column;gap:2px;min-width:0}.ha-t strong{font:700 17px var(--aac-font-display);letter-spacing:.12em;text-transform:uppercase}.ha-t span{font-size:13px;color:inherit;opacity:.8}
+.help-bug{background:rgba(217,164,65,.14);box-shadow:inset 0 0 0 1px rgba(217,164,65,.55);color:var(--aac-gold-text)}.help-bug:hover{background:rgba(217,164,65,.22)}
+.help-discord{background:var(--aac-discord);color:#fff}.help-discord:hover{background:#6a76f4}
+.help-act:focus-visible{outline:2px solid var(--aac-gold);outline-offset:2px}
+/* Report a bug: menu on the left (right below Discord), top bar icon, game bar */
+.hub-item.hub-bug{gap:12px;justify-content:flex-start;background:rgba(217,164,65,.1);color:var(--aac-gold-text);box-shadow:inset 0 0 0 1px rgba(217,164,65,.4)}
+.hub-item.hub-bug:hover{background:rgba(217,164,65,.18);color:var(--aac-gold-text)}
+.hub-item.hub-bug .bug-ico,.btn-bug .bug-ico,.btn-bar-bug .bug-ico{width:20px;height:20px;flex:none}
+.topbar nav .btn-top.btn-bug{padding:0 12px;color:var(--aac-gold-text)}
+body.hub .btn-bug{display:none}
+.btn-bar-bug{gap:8px}

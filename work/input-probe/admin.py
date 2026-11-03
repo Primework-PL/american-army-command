@@ -212,6 +212,7 @@ class AdminConsole:
                 'admins':sorted({str(r.get('who','')) for r in allr if r.get('who')}),'actions':sorted({str(r.get('action','')) for r in allr if r.get('action')})}
 
     # Request routing: (status, body, new cookie or None). Bad numbers in a request are a 400, not a crash.
+    def _bug_staff(self):return sorted(u['username'] for u in self.accounts.data['users'].values() if self.accounts.role(u)!='player')
     def handle(self,method,path,query,body,token,ip):
         if not self.allowed(ip):raise AdminError(403,'This address may not use the admin console')
         try:return self._handle(method,urllib.parse.unquote(path),query,body if isinstance(body,dict) else {},token,ip)
@@ -254,6 +255,18 @@ class AdminConsole:
                 for r in self.reports.items:
                     if r.get('status','open')=='open':per_target[r['target'].lower()]=per_target.get(r['target'].lower(),0)+1
                 return 200,{'rows':sorted(rows,key=lambda r:-r['at'])[:300],'counts':counts,'openPerTarget':per_target},None
+            # Bug reports (bugs.py, docs/BUG-REPORTS.md): inbox with filters, one report with e-mail and screenshot.
+            if path=='/api/admin/bugs' and getattr(self,'bugs',None):
+                out=self.bugs.query(query);out['staff']=self._bug_staff();return 200,out,None
+            m=re.fullmatch(r'/api/admin/bug/(\d+)(/screenshot)?',path)
+            if m and getattr(self,'bugs',None):
+                b=self.bugs.get(m.group(1))
+                if not b:raise AdminError(404,'No such bug report')
+                if m.group(2):
+                    shot=self.bugs.screenshot(b)
+                    if not shot:raise AdminError(404,'No screenshot')
+                    return 200,{'dataUrl':'data:'+shot[1]+';base64,'+base64.b64encode(shot[0]).decode()},None
+                return 200,self.bugs.view(b,staff=True,email=True),None
             if path=='/api/admin/chat':
                 return 200,{'messages':[self.chat.view(m,staff=True) for m in self.chat.since(0,200)],'online':self.accounts.online_players(),'onlineCount':self.accounts.online()},None
             if path=='/api/admin/tracker':
@@ -329,6 +342,20 @@ class AdminConsole:
         m=re.fullmatch(r'/api/admin/report/(\d+)',path)
         if m:
             r=self.reports.resolve(m.group(1),body.get('status','resolved'),body.get('note',''),who);self.audit(who,'report.'+r['status'],str(r['id']),{'note':r.get('note'),'target':r.get('target')},ip);return 200,r,None
+        m=re.fullmatch(r'/api/admin/bug/(\d+)',path)
+        if m and getattr(self,'bugs',None):
+            # One call: status (duplicate needs duplicateOf), assignee (a staff player's name or '' to clear), comment
+            # (internal unless public). Each part is audited.
+            bid=m.group(1)
+            if not self.bugs.get(bid):raise AdminError(404,'No such bug report')
+            if 'status' in body or 'assignee' in body:
+                v,ch=self.bugs.update(bid,'admin:'+who,status=body.get('status'),assignee=body['assignee'] if 'assignee' in body else Ellipsis,
+                    duplicate_of=body.get('duplicateOf'),staff_names={n.lower() for n in self._bug_staff()})
+                if ch:self.audit(who,'bug.update',bid,ch,ip)
+            if str(body.get('comment') or '').strip():
+                c=self.bugs.comment(bid,'admin:'+who,body.get('comment'),public=bool(body.get('public')))
+                self.audit(who,'bug.comment',bid,{'public':c['public'],'text':c['text'][:300]},ip)
+            return 200,self.bugs.view(self.bugs.get(bid),staff=True,email=True),None
         if path=='/api/admin/chat/delete':
             mid=int(body.get('id'));msg=next((x for x in self.chat.messages if x['id']==mid),None)
             ok=self.chat.delete(mid);self.audit(who,'chat.delete',str(mid),{'name':msg.get('name'),'text':msg.get('text')} if msg else None,ip);return 200,{'deleted':ok},None

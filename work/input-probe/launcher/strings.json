@@ -2768,8 +2768,8 @@
   "pl": "Wyciszenie"
  },
  "nameChangeHint24": {
-  "en": "4 to 19 characters, one change every 24 hours. Your previous names stay in your name history.",
-  "pl": "Od 4 do 19 znaków, jedna zmiana na 24 godziny. Poprzednie nazwy zostają w historii nazw."
+  "en": "4 to 19 characters, one change every 24 hours.",
+  "pl": "Od 4 do 19 znaków, jedna zmiana na 24 godziny."
  },
  "renameWait": {
   "en": "You can change your name again in {t}.",
@@ -3238,5 +3238,401 @@
  "clEyebrow": {
   "en": "Tracker · Clans",
   "pl": "Tracker · Klany"
+ },
+ "mMyProfile": {
+  "en": "My profile",
+  "pl": "Mój profil"
+ },
+ "mMessages": {
+  "en": "Messages",
+  "pl": "Wiadomości"
+ },
+ "mGameSettings": {
+  "en": "Game settings",
+  "pl": "Ustawienia gry"
+ },
+ "mMyReports": {
+  "en": "My bug reports",
+  "pl": "Moje zgłoszenia błędów"
+ },
+ "mStaffTools": {
+  "en": "Staff tools",
+  "pl": "Narzędzia obsługi"
+ },
+ "mBugInbox": {
+  "en": "Bug reports",
+  "pl": "Zgłoszenia błędów"
+ },
+ "psSub": {
+  "en": "What other players see: picture, name and country.",
+  "pl": "To widzą inni gracze: zdjęcie, nazwa i kraj."
+ },
+ "psPublic": {
+  "en": "Public profile",
+  "pl": "Profil publiczny"
+ },
+ "psSecurity": {
+  "en": "Sign-in and security",
+  "pl": "Logowanie i bezpieczeństwo"
+ },
+ "psPictureHint": {
+  "en": "PNG, JPEG or WebP, cropped to a square.",
+  "pl": "PNG, JPEG lub WebP, przycięte do kwadratu."
+ },
+ "helpSub": {
+  "en": "Quick answers to common problems.",
+  "pl": "Szybkie odpowiedzi na częste problemy."
+ },
+ "helpStill": {
+  "en": "Still stuck?",
+  "pl": "Dalej coś nie działa?"
+ },
+ "helpBugHint": {
+  "en": "Something broken? Send it to the team with a screenshot.",
+  "pl": "Coś nie działa? Wyślij to zespołowi ze zrzutem ekranu."
+ },
+ "helpDiscordHint": {
+  "en": "Ask players and the team, follow the news.",
+  "pl": "Zapytaj graczy i zespół, śledź nowości."
+ },
+ "bugReport": {
+  "en": "Report a bug",
+  "pl": "Zgłoś błąd"
+ },
+ "bugSub": {
+  "en": "Tell us what went wrong. The more exact, the faster we can fix it.",
+  "pl": "Napisz, co poszło nie tak. Im dokładniej, tym szybciej to naprawimy."
+ },
+ "bugCategory": {
+  "en": "Category",
+  "pl": "Kategoria"
+ },
+ "bugCat_crash": {
+  "en": "Crash or freeze",
+  "pl": "Wyłączenie lub zawieszenie gry"
+ },
+ "bugCat_graphics": {
+  "en": "Graphics",
+  "pl": "Grafika"
+ },
+ "bugCat_sound": {
+  "en": "Sound",
+  "pl": "Dźwięk"
+ },
+ "bugCat_controls": {
+  "en": "Controls",
+  "pl": "Sterowanie"
+ },
+ "bugCat_network": {
+  "en": "Server or connection",
+  "pl": "Serwer lub połączenie"
+ },
+ "bugCat_website": {
+  "en": "Website or launcher",
+  "pl": "Strona lub launcher"
+ },
+ "bugCat_account": {
+  "en": "Account",
+  "pl": "Konto"
+ },
+ "bugCat_other": {
+  "en": "Other",
+  "pl": "Inne"
+ },
+ "bugFTitle": {
+  "en": "Title",
+  "pl": "Tytuł"
+ },
+ "bugFTitlePh": {
+  "en": "Short summary, e.g. black trees on Bridge after respawn",
+  "pl": "Krótko, np. czarne drzewa na Bridge po respawnie"
+ },
+ "bugFDesc": {
+  "en": "What happened?",
+  "pl": "Co się stało?"
+ },
+ "bugFDescPh": {
+  "en": "What did you expect, and what happened instead?",
+  "pl": "Czego się spodziewałeś i co stało się zamiast tego?"
+ },
+ "bugFSteps": {
+  "en": "Steps to reproduce (optional)",
+  "pl": "Kroki, by to powtórzyć (opcjonalnie)"
+ },
+ "bugSteps": {
+  "en": "Steps to reproduce",
+  "pl": "Kroki, by to powtórzyć"
+ },
+ "bugFStepsPh": {
+  "en": "1. Join a server  2. Pick a class  3. …",
+  "pl": "1. Wejdź na serwer  2. Wybierz klasę  3. …"
+ },
+ "bugShot": {
+  "en": "Screenshot (optional)",
+  "pl": "Zrzut ekranu (opcjonalnie)"
+ },
+ "bugShotCapture": {
+  "en": "Capture game",
+  "pl": "Zrzut z gry"
+ },
+ "bugShotUpload": {
+  "en": "Upload image",
+  "pl": "Wgraj obraz"
+ },
+ "bugShotHint": {
+  "en": "Capture the game's screen or upload a picture (PNG, JPEG or WebP).",
+  "pl": "Zrób zrzut ekranu gry albo wgraj obraz (PNG, JPEG lub WebP)."
+ },
+ "bugShotNoGame": {
+  "en": "Upload a picture (PNG, JPEG or WebP). While the game runs, the game bar's Report a bug button takes its screen.",
+  "pl": "Wgraj obraz (PNG, JPEG lub WebP). W trakcie gry przycisk Zgłoś błąd na pasku gry robi zrzut jej ekranu."
+ },
+ "bugShotAlt": {
+  "en": "Screenshot",
+  "pl": "Zrzut ekranu"
+ },
+ "bugShotFailed": {
+  "en": "Could not capture the game screen. Upload a picture instead.",
+  "pl": "Nie udało się zrobić zrzutu gry. Wgraj obraz."
+ },
+ "bugShotBad": {
+  "en": "Images only: PNG, JPEG or WebP.",
+  "pl": "Tylko obrazy: PNG, JPEG lub WebP."
+ },
+ "bugDiag": {
+  "en": "Attach diagnostics",
+  "pl": "Dołącz dane diagnostyczne"
+ },
+ "bugDiagHint": {
+  "en": "Browser, system, graphics, FPS, server and map, game version and the last game log lines. No passwords or messages.",
+  "pl": "Przeglądarka, system, grafika, FPS, serwer i mapa, wersja gry i ostatnie linie logu gry. Bez haseł i wiadomości."
+ },
+ "bugDiagShow": {
+  "en": "Show what is sent",
+  "pl": "Pokaż, co zostanie wysłane"
+ },
+ "bugEmail": {
+  "en": "E-mail (optional, so we can answer)",
+  "pl": "E-mail (opcjonalnie, żebyśmy mogli odpisać)"
+ },
+ "bugGuestNote": {
+  "en": "You are not signed in. Sign in to follow your report in My bug reports.",
+  "pl": "Nie jesteś zalogowany. Zaloguj się, aby śledzić zgłoszenie w Moich zgłoszeniach błędów."
+ },
+ "bugNeedCat": {
+  "en": "Choose a category.",
+  "pl": "Wybierz kategorię."
+ },
+ "bugNeedTitle": {
+  "en": "Give a short title (at least 6 characters).",
+  "pl": "Podaj krótki tytuł (co najmniej 6 znaków)."
+ },
+ "bugNeedDesc": {
+  "en": "Describe what happened (at least 10 characters).",
+  "pl": "Opisz, co się stało (co najmniej 10 znaków)."
+ },
+ "bugSending": {
+  "en": "Sending…",
+  "pl": "Wysyłanie…"
+ },
+ "bugSent": {
+  "en": "Thanks! Report {n} was sent. Follow it in My bug reports: you will see a dot there when the team answers.",
+  "pl": "Dzięki! Zgłoszenie {n} zostało wysłane. Śledź je w Moich zgłoszeniach błędów: zobaczysz kropkę, gdy zespół odpowie."
+ },
+ "bugSentGuest": {
+  "en": "Thanks! Report {n} was sent to the team.",
+  "pl": "Dzięki! Zgłoszenie {n} trafiło do zespołu."
+ },
+ "bugSt_new": {
+  "en": "New",
+  "pl": "Nowe"
+ },
+ "bugSt_confirmed": {
+  "en": "Confirmed",
+  "pl": "Potwierdzone"
+ },
+ "bugSt_in_progress": {
+  "en": "In progress",
+  "pl": "W trakcie"
+ },
+ "bugSt_fixed": {
+  "en": "Fixed",
+  "pl": "Naprawione"
+ },
+ "bugSt_wont_fix": {
+  "en": "Won't fix",
+  "pl": "Nie naprawimy"
+ },
+ "bugSt_duplicate": {
+  "en": "Duplicate",
+  "pl": "Duplikat"
+ },
+ "bugSt_open": {
+  "en": "Open",
+  "pl": "Otwarte"
+ },
+ "bugSt_all": {
+  "en": "All",
+  "pl": "Wszystkie"
+ },
+ "bugMineSub": {
+  "en": "Status of the bugs you reported and answers from the team.",
+  "pl": "Status zgłoszonych błędów i odpowiedzi zespołu."
+ },
+ "bugMineEmpty": {
+  "en": "You have not reported any bugs yet.",
+  "pl": "Nie zgłosiłeś jeszcze żadnego błędu."
+ },
+ "bugReported": {
+  "en": "Reported {t}",
+  "pl": "Zgłoszono {t}"
+ },
+ "bugUpdated": {
+  "en": "updated {t}",
+  "pl": "zaktualizowano {t}"
+ },
+ "bugDupOf": {
+  "en": "Duplicate of {n}",
+  "pl": "Duplikat zgłoszenia {n}"
+ },
+ "bugComments": {
+  "en": "Conversation",
+  "pl": "Rozmowa"
+ },
+ "bugNoComments": {
+  "en": "No answers yet.",
+  "pl": "Jeszcze brak odpowiedzi."
+ },
+ "bugTeam": {
+  "en": "AAO285 team",
+  "pl": "Zespół AAO285"
+ },
+ "bugReply": {
+  "en": "Add information",
+  "pl": "Dodaj informacje"
+ },
+ "bugReplyPh": {
+  "en": "Anything new? It happens again, on another map…",
+  "pl": "Coś nowego? Powtarza się, na innej mapie…"
+ },
+ "bugNews": {
+  "en": "The team answered one of your bug reports: see My bug reports.",
+  "pl": "Zespół odpowiedział na Twoje zgłoszenie błędu: zobacz Moje zgłoszenia błędów."
+ },
+ "bugInboxSub": {
+  "en": "Reports from players. Open one to triage it: status, assignee, comments.",
+  "pl": "Zgłoszenia od graczy. Otwórz, aby się nim zająć: status, osoba, komentarze."
+ },
+ "bugFilterCat": {
+  "en": "All categories",
+  "pl": "Wszystkie kategorie"
+ },
+ "bugFilterAnyone": {
+  "en": "Assigned to anyone",
+  "pl": "Przypisane do kogokolwiek"
+ },
+ "bugFilterMe": {
+  "en": "Assigned to me",
+  "pl": "Przypisane do mnie"
+ },
+ "bugFilterNone": {
+  "en": "Unassigned",
+  "pl": "Nieprzypisane"
+ },
+ "bugSearch": {
+  "en": "Search title, text or #number",
+  "pl": "Szukaj w tytule, treści lub #numerze"
+ },
+ "bugNoRows": {
+  "en": "No reports here.",
+  "pl": "Brak zgłoszeń."
+ },
+ "bugPick": {
+  "en": "Pick a report on the left.",
+  "pl": "Wybierz zgłoszenie z listy po lewej."
+ },
+ "bugFromN": {
+  "en": "Reports from {n}.",
+  "pl": "Zgłoszenia od {n}."
+ },
+ "bugClearFilter": {
+  "en": "Show everyone's",
+  "pl": "Pokaż wszystkich"
+ },
+ "bugFromThis": {
+  "en": "Their reports",
+  "pl": "Jego zgłoszenia"
+ },
+ "bugReporter": {
+  "en": "Reporter",
+  "pl": "Zgłaszający"
+ },
+ "bugGuest": {
+  "en": "Guest",
+  "pl": "Gość"
+ },
+ "bugGuestEmail": {
+  "en": "Guest, left an e-mail (admin console)",
+  "pl": "Gość, zostawił e-mail (konsola admina)"
+ },
+ "bugStatus": {
+  "en": "Status",
+  "pl": "Status"
+ },
+ "bugAssignee": {
+  "en": "Assigned to",
+  "pl": "Przypisane do"
+ },
+ "bugNobody": {
+  "en": "Nobody",
+  "pl": "Nikt"
+ },
+ "bugDupNum": {
+  "en": "Original report number",
+  "pl": "Numer oryginalnego zgłoszenia"
+ },
+ "bugTakeIt": {
+  "en": "Take it",
+  "pl": "Biorę to"
+ },
+ "bugDiagH": {
+  "en": "Diagnostics",
+  "pl": "Diagnostyka"
+ },
+ "bugNoDiag": {
+  "en": "The reporter left out diagnostics.",
+  "pl": "Zgłaszający nie dołączył diagnostyki."
+ },
+ "bugLog": {
+  "en": "Last game log lines",
+  "pl": "Ostatnie linie logu gry"
+ },
+ "bugHistory": {
+  "en": "History",
+  "pl": "Historia"
+ },
+ "bugIntTag": {
+  "en": "internal",
+  "pl": "wewnętrzny"
+ },
+ "bugPubTag": {
+  "en": "to reporter",
+  "pl": "do zgłaszającego"
+ },
+ "bugPublic": {
+  "en": "Reply to the reporter (otherwise an internal note)",
+  "pl": "Odpowiedź dla zgłaszającego (inaczej notatka wewnętrzna)"
+ },
+ "bugCommentPh": {
+  "en": "Write a comment",
+  "pl": "Napisz komentarz"
+ },
+ "bugCommentBtn": {
+  "en": "Comment",
+  "pl": "Skomentuj"
+ },
+ "bugCommentsN": {
+  "en": "{n} comments",
+  "pl": "Komentarze: {n}"
  }
 }
