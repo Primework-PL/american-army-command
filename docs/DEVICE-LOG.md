@@ -3,6 +3,24 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-03 [MAC] In-game Honor = profile Honor (server sets PRI._iTrust)
+
+- Asked (owner): in game he saw a different Honor than on his profile; in-game Honor must equal the profile Honor of
+  the account, for every player, on our servers.
+- Found: the scoreboard/player info use PlayerReplicationInfo.GetHonor(), whose bytecode just returns the replicated
+  int `_iTrust` (PRI +0x6a4, CPF_Net; `_Experience` +0x6ec is separate and 0). The original auth servers filled it at
+  login (HumanController.ServerUploadTrustAndExperience / ServerExperienceUpdateAuthorizeComplete); without them every
+  player ends up with 15. Nothing from our backend reached the game.
+- Built: test-core.mjs session.liveObjects(className, props) (instances + Int/Str/Byte/Float values read by property
+  name) and session.setIntProperty(address, prop, value). aa-server.mjs honorSync(): every 3 s, for each player PRI
+  (not Entry), looks up /api/stats/player/<name> -> stats.honor.level (cache 60 s; AAC_HONOR_URL overrides, default
+  derived from AAC_TRACKER_URL; AAC_HONOR_SYNC=0 turns it off) and writes `_iTrust` when it differs; replication sends
+  it to all clients. Also fixed readProp (tracker): GETALL prints the same path for every PRI, so with 2+ players the
+  Map kept only the last one; lines are now keyed path#n.
+- Verified locally (dedicated server + 2 headless clients): server log `honor: HZ_19043 15 -> 37` (mock API value),
+  `honor: H_19043 15 -> 10` (real profile); both clients show _iTrust 37 and 10 for the right names, stable 40 s.
+- Open: honor updates within 60 s of a profile change (cache); renamed accounts are looked up by in-game PlayerName.
+
 ## 2026-11-03 [MAC] Game files kept in the browser (OPFS) + parallel map download
 
 - Asked (owner): every map start downloaded everything again; joining must be as fast as possible; downloads slower

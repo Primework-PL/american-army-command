@@ -91,7 +91,10 @@ log(`listed as "${serverName}" · browser players join with launcher.html?map=${
 const trackerKey=process.env.AAC_TRACKER_KEY||'',trackerUrl=process.env.AAC_TRACKER_URL||'http://127.0.0.1:8767/api/tracker';
 const CUM={_cumTotal:'total',_cumKills:'kills',_cumDeaths:'deaths',_cumObjectives:'objectives',_cumLeadership:'leadership',_cumWins:'wins',_cumROE:'roe',_cumRounds:'rounds'};
 const readProp=(cls,prop)=>{const r=session.exec('GETALL '+cls+' '+prop);const out=new Map();if(!r.ok)return out;
- for(const line of r.lines){const m=/^\d+\) (\w+) (\S+)\.(\w+) = (.*)$/.exec(line);if(m&&m[1]!=='Class'&&m[3]===prop)out.set(m[2],m[4]);}return out;};
+ const seen=new Map();
+ // GETALL prints the same path for every instance (two players: 'Urban_Assault.PlayerReplicationInfo' twice); the n-th
+ // line of each path is told apart by '#n' (object-table order, the same for back-to-back queries).
+ for(const line of r.lines){const m=/^\d+\) (\w+) (\S+)\.(\w+) = (.*)$/.exec(line);if(m&&m[1]!=='Class'&&m[3]===prop){const n=seen.get(m[2])||0;seen.set(m[2],n+1);out.set(m[2]+'#'+n,m[4]);}}return out;};
 const trackerRead=()=>{const names=readProp('PlayerReplicationInfo','PlayerName');if(!names.size)return null;
  const spec=readProp('PlayerReplicationInfo','bIsSpectator'),bot=readProp('PlayerReplicationInfo','bBot');const cum={};for(const k of Object.keys(CUM))cum[k]=readProp('PlayerReplicationInfo',k);
  const title=[...readProp('LevelInfo','Title').entries()].filter(([o])=>!/^Entry\./i.test(o)).map(([,v])=>v)[0]||map.replace(/_/g,' ');
@@ -102,6 +105,23 @@ if(trackerKey)setInterval(async()=>{try{const report=trackerRead();if(!report||!
   const res=await fetch(trackerUrl,{method:'POST',headers:{'Content-Type':'application/json','X-Tracker-Key':trackerKey},body:JSON.stringify(report)});
   if(!res.ok)log('tracker: HTTP '+res.status);}catch(e){log('tracker: '+e.message);}},15000).unref?.();
 else log('tracker off (no AAC_TRACKER_KEY)');
+
+// Honor: the game shows PlayerReplicationInfo.GetHonor(), which returns the replicated _iTrust (the honor the original
+// auth servers sent at login; without them every player gets the engine's 15). The server sets each player's _iTrust to
+// the honor of his account profile (launcher /api/stats/player/<name> -> stats.honor.level) and re-applies it every 3 s,
+// so the scoreboard of every client shows the same number as the profile page. Profiles are re-read every 60 s.
+const honorApi=process.env.AAC_HONOR_URL||trackerUrl.replace(/\/api\/tracker\/?$/,'/api/stats/player/');
+const honorCache=new Map(),honorPending=new Set();
+const lookupHonor=name=>{const hit=honorCache.get(name);if((hit&&Date.now()-hit.at<60000)||honorPending.has(name))return;honorPending.add(name);
+ fetch(honorApi+encodeURIComponent(name),{signal:AbortSignal.timeout(5000)}).then(r=>r.ok?r.json():null).then(d=>{const level=Number(d?.stats?.honor?.level);
+  if(Number.isFinite(level)&&level>=0)honorCache.set(name,{level:Math.round(level),at:Date.now()});else if(hit)hit.at=Date.now();})
+  .catch(()=>{}).finally(()=>honorPending.delete(name));};
+const honorSync=()=>{if(!session?.liveObjects)return;
+ for(const pri of session.liveObjects('PlayerReplicationInfo',['PlayerName','_iTrust'])){const name=String(pri.values.PlayerName||'').trim();
+  if(!name||/^Entry\./i.test(pri.path)||pri.values._iTrust===undefined)continue;lookupHonor(name);const want=honorCache.get(name)?.level;
+  if(want===undefined||pri.values._iTrust===want)continue;const r=session.setIntProperty(pri.address,'_iTrust',want);
+  if(r.ok)log(`honor: ${name} ${r.old} -> ${want}`);else log(`honor: ${name}: ${r.error}`);}};
+if(process.env.AAC_HONOR_SYNC!=='0')setInterval(()=>{try{honorSync();}catch(e){log('honor: '+e.message);}},3000).unref?.();
 
 // Connected player names for the relay's server list (launcher refuses a second join of the same account).
 setInterval(()=>{try{datagrams.names?.([...addressName.values()]);}catch{}},5000).unref?.();

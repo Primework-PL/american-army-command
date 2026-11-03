@@ -886,6 +886,28 @@ export async function testEngine(read, clock={unixMs:()=>Date.now(),monotonicMs:
      for(let i=0;i<count;i++){const o=get(objects+i*4);if(!o||safe(o)!==className||safe(get(o+0x28))!=='Class')continue;const seen=new Set();
       for(let p=get(o+0x4c);p&&!seen.has(p)&&seen.size<1500;p=get(p+0x3c)){seen.add(p);const n=safe(p);if(filter&&!filter.test(n))continue;out.push(n+':'+safe(get(p+0x28))+(filter?' '+Array.from({length:8},(_,k)=>(get(p+0x40+k*4)>>>0).toString(16)).join(' '):''));}break;}
      return out;},
+    // Live objects of a class (or a subclass) with some of their properties read from memory, and an IntProperty
+    // write by address. GETALL prints the same name for every instance (e.g. two 'Urban_Assault.PlayerReplicationInfo'),
+    // so per-object work goes by address. Layout: UObject Outer +0x1c, Class +0x28; UStruct SuperField +0x38,
+    // Children +0x4c; UField Next +0x3c; UProperty Offset +0x58; FString = TArray<TCHAR> (data, num). Replicated
+    // properties written here reach the clients on the next net update like any script change.
+    liveObjects(className,propertyNames=[]){const objects=get(0x121ce98),count=get(0x121ce9c);const safe=p=>{try{return p?objectName(p):null;}catch{return null;}};
+     const layouts=new Map();const layout=cls=>{if(layouts.has(cls))return layouts.get(cls);let isA=false;const props={};
+      for(let c=cls,depth=0;c&&depth<16;c=get(c+0x38),depth++){if(safe(c)===className)isA=true;const seen=new Set();
+       for(let p=get(c+0x4c);p&&!seen.has(p)&&seen.size<1500;p=get(p+0x3c)){seen.add(p);const n=safe(p);if(propertyNames.includes(n)&&!props[n])props[n]={kind:safe(get(p+0x28)),offset:get(p+0x58)};}}
+      const r=isA?props:null;layouts.set(cls,r);return r;};
+     const out=[];for(let i=0;i<count;i++){const o=get(objects+i*4);if(!o)continue;const cls=get(o+0x28);if(!cls)continue;const props=layout(cls);if(!props)continue;
+      let top=o;for(let k=0;k<8&&get(top+0x1c);k++)top=get(top+0x1c);const values={};
+      for(const [n,{kind,offset}] of Object.entries(props)){const at=o+offset;
+       if(kind==='IntProperty')values[n]=view.getInt32(at,true);else if(kind==='StrProperty'){const d=get(at),len=get(at+4);values[n]=d&&len>0&&len<4096?wide(d):'';}
+       else if(kind==='ByteProperty')values[n]=view.getUint8(at);else if(kind==='FloatProperty')values[n]=view.getFloat32(at,true);}
+      out.push({address:o,path:safe(top)+'.'+safe(o),values});}
+     return out;},
+    setIntProperty(address,propertyName,value){const safe=p=>{try{return p?objectName(p):null;}catch{return null;}};
+     for(let c=get(address+0x28),depth=0;c&&depth<16;c=get(c+0x38),depth++){const seen=new Set();
+      for(let p=get(c+0x4c);p&&!seen.has(p)&&seen.size<1500;p=get(p+0x3c)){seen.add(p);if(safe(p)!==propertyName)continue;const kind=safe(get(p+0x28));
+       if(kind!=='IntProperty')return {ok:false,error:propertyName+' is '+kind};const at=address+get(p+0x58),old=view.getInt32(at,true);view.setInt32(at,value|0,true);return {ok:true,old,value:value|0};}}
+     return {ok:false,error:'no property '+propertyName};},
     // Game-file pages used so far ('path#index', 1 MB pages) and cache counters: material for per-map preload lists.
     pages:()=>pageCache?{used:pageCache.used(),stats:pageCache.stats()}:null,
     logs:()=>logs,state:()=>({ticks:live.ticks,errors:live.errors.slice(-5),activePage:null})
