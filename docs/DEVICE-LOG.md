@@ -3,6 +3,18 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-04 [MAC] PC SSH key added to the VDS
+
+- Added `aao285-PC-Konrad` (ED25519, fingerprint SHA256:JdSV+tT+belmu0aiTimoiZoEr4ZwMCII+UNNZj3vTsk) to
+  root@83.168.68.126:/root/.ssh/authorized_keys (mode 600, backup authorized_keys.bak-*). The key was copied from a
+  screenshot: if `ssh root@83.168.68.126` from the PC is refused, compare the fingerprint (`ssh-keygen -lf <key>.pub`)
+  and commit the .pub file so the MAC can add it exactly.
+- Rules for the PC on the VDS: restart services only via `/opt/aac/bin/aac-safe-restart <units> --wait`, never with
+  players online; deploy only committed content; back up before replacing files; static launcher/site files need no restart.
+  The MAC may be deploying at the same time: before deploying, `git pull` and compare the live file with the version you
+  expect (md5) so you don't overwrite the MAC's newer deploy (and the MAC does the same).
+- Not yet live on purpose: matchmaking (5aad070) until the join/round-2 crash fix lands.
+
 ## 2026-11-04 [MAC] Deployed for the PC test: gate in launcher.js, files.json without missing files
 
 - play.aao285.gg now runs: the join fix (map shows at its first frame, sound with it), in-game Disconnect/Exit/Quit = red
