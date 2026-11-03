@@ -3,6 +3,36 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-04 [PC] Native client: the original ArmyOps.exe joins our servers from the launcher's files
+
+- Owner's decision: the desktop launcher is a launcher (like Steam), it must start the original `System\ArmyOps.exe`
+  (full GPU/CPU/sound), not run the browser engine inside. macOS can't run the 32-bit Windows D3D9 exe (no Wine on
+  purpose), so macOS keeps the built-in engine; the browser stays as it is. One required "All files" download; one
+  version manifest for launcher / game files / engine with forced updates (to build).
+- SSH from the PC to the VDS works (key from 4e24774). Owner's browser test: "Untranslated GWS function 0x32f9a20"
+  on join (browser engine, MAC's translation area).
+- **Why the native client never got online:** ArmyOps.exe has no "LAN" token (only Server.exe imports
+  `G_AGPFlags`), so it waits for americasarmy.com authorization. New `desktop/native/aao285-run.cs` (C#, built with the
+  .NET Framework csc that ships with Windows): starts ArmyOps.exe as a debuggee, writes the same values as the browser
+  build (Core.dll `G_AGPResetFlagsMask=0x88`, `G_AGPFlags|=0x80`, `G_AGPFlags4|=0x80`) at the Core.dll load and again
+  at the WinDrv.dll load, then detaches. No game file is changed.
+- **Second requirement:** the player name. With an empty name the server logs "Player tried to join with an empty
+  username, rejecting". `User.ini [AGP.HumanController] sSavedUserName=<account>` (as launcher.js lanUserIni) fixes it.
+- **Result:** `aao285-run.exe <System> 83.168.68.126:1716` -> "zibi has successfully joined the server", map
+  SFSnakePlain, team 0 automatically. The login page of the original game is still shown on top; the connect runs behind it.
+- **Bugs found (MAC, please):**
+  1. **UDP 1716/1717/8777 go to Coop #2, not Official #1.** pl1 and pl2 both bind the same public ports (two sockets
+     per port in `ss -lunp`; trusted own servers replace the gateway, Linux delivers to the last bound). Native players
+     can't reach Official #1. Fix: public servers also need their own ports (portMap/AAC_PUBLIC_PORT_BASE exists only in
+     match-mode.mjs; e.g. pl1 1716/1717/8777, pl2 1718/1719/8778, all inside ufw 1716-1730 / 8777-8790). Not deployed
+     from the PC because aa-server.mjs at HEAD carries the undeployed matchmaking.
+  2. **pl2 crashed ~7 s after the native join:** `UNTRANSLATED_GUEST_FUNCTION at 0x1090be50` (ecx 0x4004d80, vtable
+     0x10913ca8, stack 0x105c2ea ...), systemd restarted it after 5 s (no players online). A path only native clients
+     trigger; needs a translation seed on the server engine.
+  3. pl1 logs `resolve autheast.login.americasarmy.com -> not found` several times a second (noise or a retry loop).
+- PC, next: launcher "Play" on Windows = write User.ini name + run aao285-run.exe with the server's public address,
+  hide the original login page (auto LAN PLAY), watch the process; required-update manifest; one-option download.
+
 ## 2026-11-04 [MAC] PC SSH key added to the VDS
 
 - Added `aao285-PC-Konrad` (ED25519, fingerprint SHA256:JdSV+tT+belmu0aiTimoiZoEr4ZwMCII+UNNZj3vTsk) to

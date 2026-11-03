@@ -1,0 +1,88 @@
+// aao285-run.exe: starts the original America's Army 2.8.5 client (System\ArmyOps.exe) for the AAO285 desktop launcher.
+//
+// The 2.8.5 client asks americasarmy.com for authorization before it plays online; those servers are gone. Server.exe
+// has a "LAN" token that switches the engine to LAN mode (Core.dll: G_AGPResetFlagsMask = 0x88, G_AGPFlags |= 0x80,
+// G_AGPFlags4 |= 0x80) and ArmyOps.exe has none. The browser build sets the same three values after appInit
+// (work/input-probe/test-core.mjs). This helper does that for the native client: it starts ArmyOps.exe as a debuggee,
+// writes the values when Core.dll is mapped and again when the D3D9 driver loads (after appInit, before any travel),
+// then detaches and leaves the game running on its own. No file of the game is changed.
+//
+// Usage: aao285-run.exe <game System folder> [ArmyOps.exe arguments, e.g. 83.168.68.126:1716?Name=zibi]
+// Exit code: the game's exit code (the helper waits for the game), 2 = bad arguments, 3 = start failed.
+// Build: C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe /nologo /optimize /platform:x64 /out:aao285-run.exe aao285-run.cs
+using System;using System.IO;using System.Runtime.InteropServices;using System.Text;using System.Collections.Generic;
+
+static class Run{
+ const uint DEBUG_ONLY_THIS_PROCESS=2,CREATE_LOAD_DLL=6,EXIT_PROCESS=5,EXCEPTION=1,CREATE_PROCESS=3,LOAD_DLL=6;
+ const uint DBG_CONTINUE=0x00010002,DBG_EXCEPTION_NOT_HANDLED=0x80010001;
+ [StructLayout(LayoutKind.Sequential,CharSet=CharSet.Unicode)] struct STARTUPINFO{public int cb;public string r,d,t;public int x,y,w,h,cx,cy,fa,flags;public short show,r2;public IntPtr r3,i,o,e;}
+ [StructLayout(LayoutKind.Sequential)] struct PI{public IntPtr hp,ht;public int pid,tid;}
+ // DEBUG_EVENT on x64: code, pid, tid, then a union aligned at 8 (offset 16), 160 bytes is enough.
+ [StructLayout(LayoutKind.Explicit,Size=176)] struct DEBUG_EVENT{[FieldOffset(0)]public uint code;[FieldOffset(4)]public int pid;[FieldOffset(8)]public int tid;
+  [FieldOffset(16)]public IntPtr u0;[FieldOffset(24)]public IntPtr u1;[FieldOffset(32)]public IntPtr u2;[FieldOffset(40)]public IntPtr u3;}
+ [DllImport("kernel32",SetLastError=true,CharSet=CharSet.Unicode)] static extern bool CreateProcess(string app,StringBuilder cmd,IntPtr pa,IntPtr ta,bool inh,uint flags,IntPtr env,string cwd,ref STARTUPINFO si,out PI pi);
+ [DllImport("kernel32",SetLastError=true)] static extern bool WaitForDebugEvent(out DEBUG_EVENT e,uint ms);
+ [DllImport("kernel32",SetLastError=true)] static extern bool ContinueDebugEvent(int pid,int tid,uint status);
+ [DllImport("kernel32",SetLastError=true)] static extern bool DebugActiveProcessStop(int pid);
+ [DllImport("kernel32",SetLastError=true)] static extern bool DebugSetProcessKillOnExit(bool kill);
+ [DllImport("kernel32",SetLastError=true)] static extern bool ReadProcessMemory(IntPtr h,IntPtr a,byte[] b,int n,out IntPtr r);
+ [DllImport("kernel32",SetLastError=true)] static extern bool WriteProcessMemory(IntPtr h,IntPtr a,byte[] b,int n,out IntPtr w);
+ [DllImport("kernel32",SetLastError=true,CharSet=CharSet.Unicode)] static extern uint GetFinalPathNameByHandle(IntPtr f,StringBuilder p,uint n,uint fl);
+ [DllImport("kernel32")] static extern bool CloseHandle(IntPtr h);
+ [DllImport("kernel32")] static extern uint WaitForSingleObject(IntPtr h,uint ms);
+ [DllImport("kernel32")] static extern bool GetExitCodeProcess(IntPtr h,out uint c);
+
+ static void Log(string s){Console.WriteLine(DateTime.Now.ToString("HH:mm:ss.fff")+" "+s);}
+
+ // RVA of an exported symbol, read from the DLL file (PE32 export directory).
+ static uint ExportRva(string dll,string name){
+  byte[] f=File.ReadAllBytes(dll);int pe=BitConverter.ToInt32(f,0x3C);int opt=pe+24;int nsec=BitConverter.ToUInt16(f,pe+6);int optSize=BitConverter.ToUInt16(f,pe+20);
+  uint expRva=BitConverter.ToUInt32(f,opt+96);int sec=opt+optSize;
+  Func<uint,int> off=rva=>{for(int i=0;i<nsec;i++){int s=sec+i*40;uint va=BitConverter.ToUInt32(f,s+12),sz=Math.Max(BitConverter.ToUInt32(f,s+8),BitConverter.ToUInt32(f,s+16)),raw=BitConverter.ToUInt32(f,s+20);
+   if(rva>=va&&rva<va+sz)return (int)(rva-va+raw);}throw new Exception("rva not in a section");};
+  int ed=off(expRva);uint n=BitConverter.ToUInt32(f,ed+24);int funcs=off(BitConverter.ToUInt32(f,ed+28)),names=off(BitConverter.ToUInt32(f,ed+32)),ords=off(BitConverter.ToUInt32(f,ed+36));
+  for(int i=0;i<n;i++){int p=off(BitConverter.ToUInt32(f,names+i*4));int e=p;while(f[e]!=0)e++;
+   if(Encoding.ASCII.GetString(f,p,e-p)==name){int ord=BitConverter.ToUInt16(f,ords+i*2);return BitConverter.ToUInt32(f,funcs+ord*4);}}
+  throw new Exception("export not found: "+name);
+ }
+ static uint Read32(IntPtr h,long a){var b=new byte[4];IntPtr r;if(!ReadProcessMemory(h,new IntPtr(a),b,4,out r))throw new Exception("read failed at 0x"+a.ToString("x")+" error "+Marshal.GetLastWin32Error());return BitConverter.ToUInt32(b,0);}
+ static void Write32(IntPtr h,long a,uint v){IntPtr w;if(!WriteProcessMemory(h,new IntPtr(a),BitConverter.GetBytes(v),4,out w))throw new Exception("write failed at 0x"+a.ToString("x")+" error "+Marshal.GetLastWin32Error());}
+
+ static int Main(string[] args){
+  if(args.Length<1||!File.Exists(Path.Combine(args[0],"ArmyOps.exe"))){Console.Error.WriteLine("usage: aao285-run.exe <System folder> [ArmyOps.exe arguments]");return 2;}
+  string sys=Path.GetFullPath(args[0]);string exe=Path.Combine(sys,"ArmyOps.exe");
+  var rest=new List<string>();for(int i=1;i<args.Length;i++)rest.Add(args[i]);
+  uint rvaReset=ExportRva(Path.Combine(sys,"Core.dll"),"?G_AGPResetFlagsMask@@3KA"),rvaFlags=ExportRva(Path.Combine(sys,"Core.dll"),"?G_AGPFlags@@3KA"),rvaFlags4=ExportRva(Path.Combine(sys,"Core.dll"),"?G_AGPFlags4@@3KA");
+  var cmd=new StringBuilder("\""+exe+"\""+(rest.Count>0?" "+string.Join(" ",rest):""));
+  var si=new STARTUPINFO();si.cb=Marshal.SizeOf(typeof(STARTUPINFO));PI pi;
+  if(!CreateProcess(exe,cmd,IntPtr.Zero,IntPtr.Zero,false,DEBUG_ONLY_THIS_PROCESS,IntPtr.Zero,sys,ref si,out pi)){Console.Error.WriteLine("start failed, error "+Marshal.GetLastWin32Error());return 3;}
+  Log("started ArmyOps.exe pid "+pi.pid+": "+cmd);
+  DebugSetProcessKillOnExit(false);
+  long core=0;int writes=0;bool detached=false;var start=DateTime.Now;
+  while(!detached){
+   DEBUG_EVENT e;if(!WaitForDebugEvent(out e,1000)){if((DateTime.Now-start).TotalSeconds>60){Log("no driver load within 60 s, detaching");DebugActiveProcessStop(pi.pid);break;}continue;}
+   uint status=DBG_CONTINUE;
+   if(e.code==LOAD_DLL||e.code==CREATE_PROCESS){
+    // LOAD_DLL_DEBUG_INFO: hFile, lpBaseOfDll; CREATE_PROCESS_DEBUG_INFO: hFile, hProcess, hThread, lpBaseOfImage
+    IntPtr file=e.u0;IntPtr baseAddr=e.code==LOAD_DLL?e.u1:e.u3;string name="";
+    if(file!=IntPtr.Zero){var sb=new StringBuilder(1024);if(GetFinalPathNameByHandle(file,sb,1024,0)>0)name=Path.GetFileName(sb.ToString()).ToLowerInvariant();CloseHandle(file);}
+    bool driver=name=="d3d9drv.dll"||name=="windrv.dll";
+    if(name=="core.dll")core=baseAddr.ToInt64();
+    if(core!=0&&(name=="core.dll"||driver)){
+     try{
+      Write32(pi.hp,core+rvaReset,0x88);Write32(pi.hp,core+rvaFlags,Read32(pi.hp,core+rvaFlags)|0x80);Write32(pi.hp,core+rvaFlags4,Read32(pi.hp,core+rvaFlags4)|0x80);writes++;
+      Log("LAN flags set at "+name+" load: reset=0x"+Read32(pi.hp,core+rvaReset).ToString("x")+" flags=0x"+Read32(pi.hp,core+rvaFlags).ToString("x")+" flags4=0x"+Read32(pi.hp,core+rvaFlags4).ToString("x"));
+     }catch(Exception x){Log("flag write failed: "+x.Message);}
+    }
+    if(driver&&writes>=2){ContinueDebugEvent(e.pid,e.tid,DBG_CONTINUE);DebugActiveProcessStop(pi.pid);detached=true;Log("detached; the game runs on its own");break;}
+   }else if(e.code==EXCEPTION){
+    // EXCEPTION_DEBUG_INFO starts with EXCEPTION_RECORD.ExceptionCode. The loader's breakpoints (native and WOW64) are
+    // ours to continue; every other exception goes back to the game, which handles it as without a debugger.
+    uint exc=(uint)(e.u0.ToInt64()&0xffffffff);
+    status=exc==0x80000003u||exc==0x4000001Fu?DBG_CONTINUE:DBG_EXCEPTION_NOT_HANDLED;
+   }else if(e.code==EXIT_PROCESS){Log("game exited during start");return (int)e.u0.ToInt64();}
+   ContinueDebugEvent(e.pid,e.tid,status);
+  }
+  WaitForSingleObject(pi.hp,0xFFFFFFFF);uint code;GetExitCodeProcess(pi.hp,out code);Log("game exited, code "+code);return (int)code;
+ }
+}
