@@ -3,6 +3,16 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-03 [MAC] WebGPU renderer
+
+- New `work/input-probe/d3d-webgpu.mjs`: D3D9 fixed-function on WebGPU (WGSL combiners, lighting, fog, alpha test,
+  cached pipelines, BC1-3 textures, uniform ring with dynamic offsets). Same backend interface as the WebGL2 one.
+- Worker picks WebGPU for renderer `auto`/`webgpu`, falls back to WebGL2 on any setup failure. Launcher setting
+  Graphics engine: Auto (default) / WebGPU / WebGL2; `?renderer=` overrides for tests.
+- Headless Chrome on the MAC (Metal 3): Urban Assault free roam identical to WebGL2, 45-55 fps both (engine CPU
+  bound), 2 min soak without GPU errors or skipped draws. Menu map 1000+ fps.
+- Open: Safari WebGPU test, multiplayer under WebGPU, LockRect readback is one frame late.
+
 ## 2026-11-03 [MAC] Open tasks after go-live
 
 - Safari: multiplayer joins blocked with a message (stack overflow in garbage collection after the map load);

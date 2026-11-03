@@ -1,4 +1,4 @@
-import {probeGraphics} from './gpu-backend.mjs';import {createDeviceBackend} from './d3d-device.mjs';
+import {probeGraphics} from './gpu-backend.mjs';import {createDeviceBackend} from './d3d-device.mjs';import {createWebGPUContext,createWebGPUBackend} from './d3d-webgpu.mjs';
 import {testEngine} from './test-core.mjs';import {virtualNetwork,udpRelayLink} from './virtual-network.mjs';
 let started=false;
 const runId=crypto.randomUUID();
@@ -36,9 +36,17 @@ self.onmessage=async ({data})=>{
  let probe=null;
  try{
   if(!self.crossOriginIsolated)throw Error('Serwer musi wysyłać nagłówki izolacji COOP/COEP.');
-  const canvas=data.canvas;probe=probeGraphics(canvas);const gl=canvas.getContext('webgl2');
+  const canvas=data.canvas;let graphicsBackend=null;
+  // WebGPU when asked for (renderer 'webgpu', or 'auto' where available); a canvas takes one context type only, so
+  // the WebGL probe runs only when WebGPU is not used. Any WebGPU setup failure falls back to WebGL2.
+  const wanted=data.renderer||'webgl';
+  if(wanted!=='webgl'){try{const gpu=await createWebGPUContext(canvas,{log:line=>self.postMessage({status:'LOG',line})});
+   if(gpu){probe={renderer:'WebGPU',adapter:gpu.adapterInfo};self.postMessage({status:'RENDERER',renderer:'WebGPU',adapter:gpu.adapterInfo});
+    graphicsBackend={source:'WebGPU device ('+gpu.adapterInfo+')',available:()=>true,createDevice:parameters=>{canvas.width=parameters.width;canvas.height=parameters.height;self.postMessage({status:'SIZE',width:parameters.width,height:parameters.height});return createWebGPUBackend(canvas,gpu,{log:line=>self.postMessage({status:'LOG',line})});}};}}
+   catch(e){self.postMessage({status:'LOG',line:'[webgpu] unavailable: '+(e&&e.message||e)});}}
+  if(!graphicsBackend){probe=probeGraphics(canvas);const gl=canvas.getContext('webgl2');self.postMessage({status:'RENDERER',renderer:'WebGL2'});
+   graphicsBackend={source:'Live worker WebGL2 context after verified draw/readback',available:()=>!gl.isContextLost(),createDevice:parameters=>{canvas.width=parameters.width;canvas.height=parameters.height;self.postMessage({status:'SIZE',width:parameters.width,height:parameters.height});return createDeviceBackend(canvas);}};}
   await report({status:'RUNNING',message:'Test grafiki przeszedł. Trwa inicjalizacja oryginalnego silnika w workerze.',probe});
-  const graphicsBackend={source:'Live worker WebGL2 context after verified draw/readback',available:()=>!gl.isContextLost(),createDevice:parameters=>{canvas.width=parameters.width;canvas.height=parameters.height;self.postMessage({status:'SIZE',width:parameters.width,height:parameters.height});return createDeviceBackend(canvas);}};
   let loadedFiles=0,loadedBytes=0;const read=async n=>{const response=await fetch(new URL(n,import.meta.url),{cache:'no-store'});if(!response.ok)throw Error('Missing '+n);const buffer=await response.arrayBuffer();loadedFiles++;loadedBytes+=buffer.byteLength;self.postMessage({status:'FILES',files:loadedFiles,bytes:loadedBytes,name:n});return buffer;};
   // Game files are fetched when the engine first opens them (synchronous requests are allowed in workers).
   const readSync=n=>{const x=new XMLHttpRequest();x.open('GET',new URL(n,import.meta.url),false);x.responseType='arraybuffer';x.send();if(x.status!==200)throw Error('Missing '+n);loadedFiles++;loadedBytes+=x.response.byteLength;self.postMessage({status:'FILES',files:loadedFiles,bytes:loadedBytes,name:n,lazy:true});return x.response;};

@@ -69,7 +69,8 @@ const EXTRA={
  onlineLauncher:{en:'Online · in the launcher',pl:'Online · w launcherze'},lastSeen:{en:'Offline · last seen {t}',pl:'Offline · ostatnio {t}'},
  noSuchPlayer:{en:'There is no player with this name.',pl:'Nie ma gracza o tej nazwie.'},cantAddSelf:{en:'You cannot add yourself.',pl:'Nie możesz dodać siebie.'},
  alreadyFriend:{en:'Already on your friends list.',pl:'Ten gracz jest już na liście znajomych.'},notSetUp:{en:'Not set up yet',pl:'Jeszcze nieustawione'},
- rendererInfo:{en:'The game draws with WebGL2 today. WebGPU follows once the renderer supports it.',pl:'Gra rysuje dziś przez WebGL2. WebGPU dojdzie, gdy obsłuży go renderer.'},
+ rendererInfo:{en:'Auto uses WebGPU where the browser has it and WebGL2 elsewhere. Applies from the next game start.',pl:'Auto używa WebGPU, jeśli przeglądarka je ma, a w innym razie WebGL2. Działa od następnego startu gry.'},
+ auto_renderer:{en:'Auto (WebGPU when available)',pl:'Auto (WebGPU, jeśli dostępne)'},
  resolutionHint:{en:'Size the game renders at (viewport keys in ArmyOps.ini). Lower values give more FPS on weaker hardware.',pl:'Rozmiar obrazu, w którym gra renderuje (klucze viewport w ArmyOps.ini). Niższe wartości dają więcej FPS na słabszym sprzęcie.'},
  resolutionDefault:{en:'1024 × 768 (default)',pl:'1024 × 768 (domyślnie)'},gammaLabel:{en:'Gamma',pl:'Gamma'},Stereo:{en:'Stereo',pl:'Stereo'},Standard:{en:'Standard',pl:'Standard'},
  sampleRateAuto:{en:'Automatic',pl:'Automatycznie'},sampleRateAutoN:{en:'Automatic ({r} Hz)',pl:'Automatycznie ({r} Hz)'},showDevices:{en:'Show devices',pl:'Pokaż urządzenia'},
@@ -429,7 +430,7 @@ $('#friendForm').onsubmit=async e=>{e.preventDefault();const f=e.target,err=$('#
 
 // Settings (design settings-*.html, README section 6). Saved to the account (POST /api/settings) and handed to the game
 // through iniOverrides(). Only options the original game or the browser can really apply are shown.
-const DEFAULTS={resolution:'1024x768',displayMode:'window',fpsLimit:'auto',textureQuality:'high',brightness:1,contrast:1,gamma:1,
+const DEFAULTS={renderer:'auto',resolution:'1024x768',displayMode:'window',fpsLimit:'auto',textureQuality:'high',brightness:1,contrast:1,gamma:1,
  audioDevice:'',speakerLayout:'stereo',sampleRate:'auto',audioLatency:'balanced',masterVolume:1,effectsVolume:1,musicVolume:1,muteInBackground:true,
  mouseSensitivity:3,invertMouse:false,rawMouse:true,lockKeys:true,serverRefresh:'1',fpsBar:true,fpsOverlay:true,networkSpeed:'standard'};
 const LAUNCHER_VERSION='0.1';
@@ -440,7 +441,7 @@ const fix=(d)=>v=>Number(v).toFixed(d),pct=v=>Math.round(v*100)+'%';
 const SETTINGS_TABS=[
  {id:'video',label:'video',groups:[
   {h:'display',rows:[
-   {k:'renderer',type:'info',label:'graphics_engine',hint:'rendererInfo'},
+   {k:'renderer',type:'select',label:'graphics_engine',hint:'rendererInfo',opts:[['auto','auto_renderer'],['webgpu','WebGPU'],['webgl','WebGL2']]},
    {k:'displayMode',type:'seg',label:'display_mode',hint:'fullscreen_turns_on_when_you_click_play_the_brow',opts:[['window','window'],['fullscreen','fullscreen']]},
    {k:'resolution',type:'select',label:'render_resolution',hint:'resolutionHint',opts:[['800x600','800 × 600'],['1024x768','resolutionDefault'],['1280x960','1280 × 960'],['1280x1024','1280 × 1024'],['1600x1200','1600 × 1200'],['1280x720','1280 × 720'],['1600x900','1600 × 900'],['1920x1080','1920 × 1080'],['ini','from_armyops_ini']]},
    {k:'fpsLimit',type:'select',label:'frame_limit',hint:'the_browser_can_t_show_more_frames_than_your_mon',opts:[['auto','match_display_default'],['30','30 FPS'],['60','60 FPS'],['90','90 FPS'],['120','120 FPS'],['144','144 FPS']]}]},
@@ -513,7 +514,7 @@ let iniDraft={},iniTab='ArmyOps.ini';
 function localSettings(){return {...DEFAULTS,...(me?.settings||JSON.parse(localStorage.getItem('aaSettings')||'{}'))};}
 async function loadSettingsForm(){const s=localSettings();for(const k of FIELD_KEYS)setField(k,s[k]);iniDraft={...(s.ini||{})};iniTab=null;showIni('ArmyOps.ini');$('#settingsError').textContent='';
  $('#iniSyncNote').textContent=t('iniSync',{name:me?.username||''});$('#iniSyncState').textContent=me?t('iniSaved'):'';
- $('#renderer').replaceChildren('WebGL2',...(gpuName?[el('small','',gpuName)]:[]));showSettingsTab(settingsTab);
+ showSettingsTab(settingsTab);
  if(CAN_SINK){await listAudioDevices(s.audioDevice);probeAudioDevice();}else probeAudioDevice();}
 function showIni(name){if(iniTab)iniDraft[iniTab]=$('#iniText').value;iniTab=name;$('#iniText').value=iniDraft[name]||'';$('#iniLabel').textContent=t('iniContents',{f:name});
  $$('.ini-tabs [data-ini]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.ini===name)));}
@@ -557,7 +558,7 @@ function browserName(){const b=navigator.userAgentData?.brands?.find(x=>!/Not.?A
  if(b)return b.brand.replace('Google ','')+' '+b.version;const m=/(Firefox|Version)\/(\d+)/.exec(navigator.userAgent);return m?(m[1]==='Version'?'Safari':m[1])+' '+m[2]:navigator.userAgent.slice(0,40);}
 async function diagnostics(){const t0=performance.now();let server=false;try{await fetch('/api/servers',{cache:'no-store'});server=true;}catch{}const ping=Math.round(performance.now()-t0);
  const est=await navigator.storage?.estimate?.().catch(()=>null);const persisted=await navigator.storage?.persisted?.().catch(()=>false);
- return {launcher:LAUNCHER_VERSION,browser:browserName(),userAgent:navigator.userAgent,gpu:gpuName,renderer:'WebGL2',webgpu:!!navigator.gpu,crossOriginIsolated,
+ return {launcher:LAUNCHER_VERSION,browser:browserName(),userAgent:navigator.userAgent,gpu:gpuName,renderer:window.aaRenderer||(navigator.gpu&&localSettings().renderer!=='webgl'?'WebGPU (auto)':'WebGL2'),webgpu:!!navigator.gpu,crossOriginIsolated,
   audio:audioInfo,setSinkId:CAN_SINK,keyboardLock:CAN_KB_LOCK,server,ping,lastStartBytes:Number(localStorage.getItem('aaLoadBytes'))||0,
   storageUsed:est?.usage??null,storageQuota:est?.quota??null,persisted:!!persisted,display:window.screen.width+'x'+window.screen.height+'@'+devicePixelRatio};}
 let lastDiag=null;
@@ -569,7 +570,7 @@ async function renderGameFiles(){const d=lastDiag=await diagnostics();const box=
   tile('game',"America's Army 2.8.5",d.lastStartBytes?t('lastStart',{n:mb(d.lastStartBytes)}):t('filesOnDemand'),!!d.lastStartBytes),
   tile('account_server',t(d.server?'online':'offline'),d.server?d.ping+' ms':'',d.server),
   tile('launcher_version',LAUNCHER_VERSION,''),
-  tile('graphics_engine','WebGL2',d.gpu),
+  tile('graphics_engine',d.renderer,d.gpu),
   tile('audio',devLabel,d.audio.rate?t('channelsRate',{c:d.audio.channels,r:nf(d.audio.rate)}):''),
   tile('browser',d.browser,t(allFeatures?'all_features_available':'someFeaturesChrome'),allFeatures));
  if(d.storageQuota){const p=Math.max(1,Math.round(100*d.storageUsed/d.storageQuota));$('#storageBar').style.width=p+'%';$('#storageText').textContent=t('storageOf',{u:mb(d.storageUsed)+' MB',q:nf(d.storageQuota/1073741824,1)+' GB'});}
@@ -668,6 +669,7 @@ async function launchGame(srv){if(IS_SAFARI&&srv&&srv.address){const st=$('#sdSt
   if(data.status==='LOG'){if(!gameRunning)loadingStage(data.line);const lvl=/^Bringing Level (\w+)\.myLevel up for play/.exec(data.line);if(lvl&&lvl[1].toLowerCase()!=='entry'){stopMenuMusic();mapEntered=true;if(pendingAdminLogin){const pw=pendingAdminLogin;pendingAdminLogin='';setTimeout(()=>window.aaConsole?.('AdminLogin '+pw),3000);}}if(mapEntered&&((lvl&&lvl[1].toLowerCase()==='entry')||/^Browse: Entry\.aao\?(disconnect|failed|closed)/i.test(data.line)))toOriginalMenu();(window.aaLog||=[]).push(data.line);if(window.aaLog.length>2000)window.aaLog.shift();if(/^AAPreLoginPage\.Opened\(\)/.test(data.line))lanPlay();if(/^Failed to obtain server list from MBS server/.test(data.line))onMasterServerFailure();return;}
   if(data.status==='FILES'){dl.bytes=data.bytes;dl.file=data.name;dl.samples.push([performance.now(),data.bytes]);if(!gameRunning)renderDownload();return;}
   if(data.status==='EXEC'){(window.aaExec||=[]).push(data);return;}
+  if(data.status==='RENDERER'){window.aaRenderer=data.renderer;return;}
   if(data.status==='RUNNING'){$('#progressText').textContent=t('startingEngine');return;}
   if(data.status==='SIZE'){gameSize={width:data.width,height:data.height};$('#screen').style.aspectRatio=data.width+'/'+data.height;return;}
   if(data.status==='LIVE'){if(!gameRunning){engineLive();liveTick(data.ticksPerSecond);}trySkipEngineIntro();setGameStatus(data.ticksPerSecond);return;}
@@ -682,7 +684,7 @@ async function launchGame(srv){if(IS_SAFARI&&srv&&srv.address){const st=$('#sdSt
  // Join options as the original client sends them: server password and spectator slot in the URL; admin login runs the
  // engine's AdminLogin command once the map is up (the password stays in memory only).
  const joinOptions=(srv.joinPassword?'?password='+srv.joinPassword.replace(/[?#\s]/g,''):'')+(srv.spectator?'?SpectatorOnly=1':'');pendingAdminLogin=srv.adminPassword||'';
- worker.postMessage({canvas:offscreen,live:true,preloadMap:srv.mapPackage||(devMap?String(devMap).split('?')[0]:''),audio:new URLSearchParams(location.search).get('audio')!=='0',map:devMap?devMap+joinOptions:devMap,ini,fpsLimit:s.fpsLimit==='auto'?0:Number(s.fpsLimit)},[offscreen]);
+ worker.postMessage({canvas:offscreen,live:true,preloadMap:srv.mapPackage||(devMap?String(devMap).split('?')[0]:''),audio:new URLSearchParams(location.search).get('audio')!=='0',map:devMap?devMap+joinOptions:devMap,ini,renderer:new URLSearchParams(location.search).get('renderer')||s.renderer||'auto',fpsLimit:s.fpsLimit==='auto'?0:Number(s.fpsLimit)},[offscreen]);
  presence('game');}
 let selectedTarget=null;
 
