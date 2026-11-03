@@ -903,3 +903,79 @@ body.no-donate .hub-item.hub-donate+.hub-discord{margin-top:8px}
 .rename-wait::before{content:'';width:14px;height:14px;flex:none;border-radius:50%;border:2px solid currentColor;
  background:linear-gradient(currentColor,currentColor) 50% 30%/2px 5px no-repeat,linear-gradient(currentColor,currentColor) 65% 50%/4px 2px no-repeat}
 #psName:disabled{opacity:.6;cursor:not-allowed}
+
+/* ===== Hub entry animation (hubIntro / hubSwitch / hubOutro in launcher.js, owner 3 Nov) =====
+   body.hfx-intro: gold scan line + AAO285 stamp, then top bar, menu items one by one and the open section (~1 s).
+   body.hfx-switch: the new section slides in (~0.25 s). body.hfx-outro: the start page pulls back into place.
+   Transforms and opacity only; the classes live only while the animation runs; #hubFx never takes clicks. */
+#hubFx{position:fixed;inset:0;z-index:90;pointer-events:none;overflow:hidden;visibility:hidden;contain:strict}
+body.hfx-intro #hubFx,body.hfx-switch #hubFx,body.hfx-outro #hubFx{visibility:visible}
+#hubFx>*{position:absolute;display:block;opacity:0}
+.hfx-veil{inset:0;background:radial-gradient(ellipse 70% 62% at 50% 48%,rgba(16,15,11,.84),rgba(5,6,7,.97))}
+.hfx-lines{inset:0;background:repeating-linear-gradient(0deg,rgba(217,164,65,.06) 0 1px,transparent 1px 4px)}
+.hfx-scan{left:0;right:0;top:0;height:2px;background:linear-gradient(90deg,transparent,var(--aac-gold) 18%,#fff1cf 50%,var(--aac-gold) 82%,transparent);box-shadow:0 0 18px 3px rgba(217,164,65,.55)}
+.hfx-scan::before{content:"";position:absolute;left:0;right:0;bottom:2px;height:140px;background:linear-gradient(0deg,rgba(217,164,65,.16),transparent)}
+.hfx-corner{width:44px;height:44px;border:2px solid var(--aac-gold)}
+.hfx-corner.tl{top:28px;left:28px;border-right:0;border-bottom:0;transform-origin:0 0}
+.hfx-corner.tr{top:28px;right:28px;border-left:0;border-bottom:0;transform-origin:100% 0}
+.hfx-corner.bl{bottom:28px;left:28px;border-right:0;border-top:0;transform-origin:0 100%}
+.hfx-corner.br{bottom:28px;right:28px;border-left:0;border-top:0;transform-origin:100% 100%}
+.hfx-stamp{left:0;right:0;top:50%;margin-top:-80px;display:flex!important;flex-direction:column;align-items:center;gap:14px}
+.hfx-stamp b{position:relative;display:block;padding-left:.2em;font:700 clamp(64px,8.4vw,128px)/1 var(--aac-font-display);letter-spacing:.2em;color:var(--aac-gold);text-shadow:0 0 28px rgba(217,164,65,.4)}
+.hfx-stamp b::before,.hfx-stamp b::after{content:attr(data-t);position:absolute;inset:0;padding-left:.2em;opacity:0}
+.hfx-stamp b::before{color:#fff1cf}
+.hfx-stamp b::after{color:#8a6a2a}
+.hfx-who{font:600 14px/1 var(--aac-font-data);letter-spacing:.32em;text-transform:uppercase;color:var(--aac-text-2)}
+.hfx-who:empty{display:none}
+.hfx-bar{top:0;bottom:0;left:var(--hub-w);width:2px;background:linear-gradient(180deg,transparent,var(--aac-gold) 30%,var(--aac-gold) 70%,transparent);box-shadow:0 0 14px 2px rgba(217,164,65,.45)}
+
+@media (prefers-reduced-motion:no-preference){
+ body.hfx-intro #hubFx>*,body.hfx-outro #hubFx>*,body.hfx-switch .hfx-bar{will-change:transform,opacity}
+ /* intro: the tactical wipe over everything */
+ body.hfx-intro .hfx-veil{animation:hfxVeil .62s ease-out both}
+ body.hfx-intro .hfx-lines{animation:hfxLines .7s linear both}
+ body.hfx-intro .hfx-scan{animation:hfxScanDown .5s cubic-bezier(.5,0,.3,1) both}
+ body.hfx-intro .hfx-corner{animation:hfxCorner .82s cubic-bezier(.2,.8,.2,1) .06s both}
+ body.hfx-intro .hfx-stamp{animation:hfxStamp .62s cubic-bezier(.2,.8,.2,1) .08s both}
+ body.hfx-intro .hfx-stamp b::before{animation:hfxGlitchA .32s steps(1) .12s both}
+ body.hfx-intro .hfx-stamp b::after{animation:hfxGlitchB .32s steps(1) .12s both}
+ /* intro: the hub itself, staggered; a slight camera push on the photo */
+ body.hfx-intro #bg{animation:hfxPush 1s cubic-bezier(.2,.7,.2,1) both}
+ body.hfx-intro .topbar{animation:hfxDrop .42s cubic-bezier(.2,.8,.2,1) .3s both}
+ body.hfx-intro .hub-nav{animation:hfxSlideL .4s cubic-bezier(.2,.8,.2,1) .26s both}
+ body.hfx-intro .hub-nav .hub-logo,body.hfx-intro .hub-nav .hub-item,body.hfx-intro .hub-nav .hub-bottom{animation:hfxItem .3s cubic-bezier(.2,.8,.2,1) calc(.34s + var(--hfx-i,0)*28ms) both}
+ body.hfx-intro .overlay:not(.hidden)>*,body.hfx-intro .page-view:not(.hidden){animation:hfxPanel .52s cubic-bezier(.2,.8,.2,1) .4s both}
+ /* switching sections */
+ body.hfx-switch .overlay:not(.hidden)>*,body.hfx-switch .page-view:not(.hidden){animation:hfxSwitch .26s cubic-bezier(.2,.8,.2,1) both}
+ body.hfx-switch .hfx-bar{animation:hfxBar .28s ease-out both}
+ /* leaving the hub for the start page: reverse wipe, the page settles back */
+ body.hfx-outro .hfx-veil{animation:hfxVeilOut .44s ease-out both}
+ body.hfx-outro .hfx-scan{animation:hfxScanUp .42s cubic-bezier(.5,0,.3,1) both}
+ body.hfx-outro #bg{animation:hfxPush .54s cubic-bezier(.2,.7,.2,1) both}
+ body.hfx-outro .home>.copy{animation:hfxOutCopy .46s cubic-bezier(.2,.8,.2,1) .06s both}
+ body.hfx-outro .home>.side{animation:hfxOutSide .46s cubic-bezier(.2,.8,.2,1) .12s both}
+ body.hfx-outro .topbar{animation:hfxDrop .36s cubic-bezier(.2,.8,.2,1) .04s both}
+}
+@media (prefers-reduced-motion:reduce){
+ body.hfx-intro .topbar,body.hfx-intro .hub-nav,body.hfx-intro .overlay:not(.hidden)>*,body.hfx-intro .page-view:not(.hidden),
+ body.hfx-switch .overlay:not(.hidden)>*,body.hfx-switch .page-view:not(.hidden),body.hfx-outro .home{animation:hfxFade .2s ease-out both}
+}
+@keyframes hfxFade{from{opacity:0}to{opacity:1}}
+@keyframes hfxVeil{0%{opacity:0}12%,45%{opacity:1}100%{opacity:0}}
+@keyframes hfxVeilOut{0%{opacity:.75}100%{opacity:0}}
+@keyframes hfxLines{0%{opacity:0}15%,55%{opacity:1}100%{opacity:0}}
+@keyframes hfxScanDown{0%{opacity:0;transform:translateY(0)}10%{opacity:1}85%{opacity:1}100%{opacity:0;transform:translateY(100vh)}}
+@keyframes hfxScanUp{0%{opacity:0;transform:translateY(100vh)}10%{opacity:1}85%{opacity:1}100%{opacity:0;transform:translateY(0)}}
+@keyframes hfxCorner{0%{opacity:0;transform:scale(1.7)}30%{opacity:1;transform:scale(1)}70%{opacity:.8;transform:scale(1)}100%{opacity:0;transform:scale(.9)}}
+@keyframes hfxStamp{0%{opacity:0;transform:scale(1.14)}8%{opacity:1}12%{opacity:.25}17%{opacity:1}24%{transform:scale(1)}55%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(.94) translateY(-10px)}}
+@keyframes hfxGlitchA{0%{opacity:.85;transform:translate(-7px,-2px)}25%{opacity:.7;transform:translate(5px,1px)}50%{opacity:.8;transform:translate(-3px,2px)}75%{opacity:.5;transform:translate(2px,0)}100%{opacity:0;transform:none}}
+@keyframes hfxGlitchB{0%{opacity:.8;transform:translate(6px,2px)}25%{opacity:.6;transform:translate(-4px,-1px)}50%{opacity:.7;transform:translate(3px,-2px)}75%{opacity:.4;transform:translate(-1px,0)}100%{opacity:0;transform:none}}
+@keyframes hfxPush{from{transform:scale(1.07)}to{transform:none}}
+@keyframes hfxDrop{from{opacity:0;transform:translateY(-24px)}to{opacity:1;transform:none}}
+@keyframes hfxSlideL{from{opacity:0;transform:translateX(-36px)}to{opacity:1;transform:none}}
+@keyframes hfxItem{from{opacity:0;transform:translateX(-20px)}to{opacity:1;transform:none}}
+@keyframes hfxPanel{0%{opacity:0;transform:translateY(14px) scale(.965)}60%{opacity:1}100%{opacity:1;transform:none}}
+@keyframes hfxSwitch{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:none}}
+@keyframes hfxBar{0%{opacity:0;transform:translateX(0)}20%{opacity:1}100%{opacity:0;transform:translateX(38vw)}}
+@keyframes hfxOutCopy{from{opacity:0;transform:translateX(-28px) scale(1.02)}to{opacity:1;transform:none}}
+@keyframes hfxOutSide{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:none}}

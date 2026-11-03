@@ -350,8 +350,8 @@ const overlays=()=>$$('.overlay');
 // After sign-in the launcher is a menu like the original AA2 one: sections on the left (Servers, Settings, Tracker,
 // Support, Help, Discord), the open section on the right. Small windows (friends, profile settings) open over it.
 const HUB_SECTIONS=['profile','play','training','downloads','friends','chat','settings','tracker','supportModal','helpModal','discordModal'];let hubOn=false,hubSection=null;
-function setHub(on){hubOn=on;document.body.classList.toggle('hub',on);$('#hubNav').classList.toggle('hidden',!on);if(on)document.body.classList.add('dimmed');}
-function markHub(id){if(HUB_SECTIONS.includes(id))hubSection=id;$$('#hubNav [data-hub]').forEach(b=>{if(b.dataset.hub===hubSection)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});}
+function setHub(on){if(on!==hubOn)(on?hubIntro:hubOutro)();hubOn=on;document.body.classList.toggle('hub',on);$('#hubNav').classList.toggle('hidden',!on);if(on)document.body.classList.add('dimmed');}
+function markHub(id){if(HUB_SECTIONS.includes(id)){if(id!==hubSection)hubSwitch();hubSection=id;}$$('#hubNav [data-hub]').forEach(b=>{if(b.dataset.hub===hubSection)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});}
 const hideOverlays=()=>overlays().forEach(m=>m.classList.add('hidden'));
 function open(id){if(id==='supportModal'&&!DONATE_ENABLED)return;if(id==='supportModal'&&!me)id='auth';// Donate is for signed-in players: a guest gets the sign-in window
  if(me&&(HUB_SECTIONS.includes(id)||hubOn)){setHub(true);markHub(id);}
@@ -370,6 +370,24 @@ function closeAll(){
  if(hubOn&&!gameRunning){if(id&&!HUB_SECTIONS.includes(id))return open(hubSection||'play');if(id&&id!=='play')return open('play');if(id==='play')leaveHub();return;}
  document.body.classList.remove('dimmed');}
 function leaveHub(){stopChat();setHub(false);hubSection=null;hideOverlays();$('#pageView').classList.add('hidden');document.body.classList.remove('paging','dimmed');if(location.hash.startsWith('#/'))history.replaceState(null,'',location.pathname+location.search);if(!running)$('#home').classList.remove('hidden');}
+// Hub entry animation (owner 3 Nov): a gold scan line wipes the screen, the AAO285 stamp flickers in, then the top bar,
+// the left menu items one by one and the open section come in; a short slide when switching sections; a pull-back
+// when leaving for the start page. Classes on <body> drive app.css (transforms and opacity only, prefers-reduced-motion:
+// a quick fade). The #hubFx layer never takes clicks, a click or Esc ends the intro at once, and nothing waits for it:
+// it never runs while the game downloads or runs.
+const hubFx={timer:0,kind:'',layer:null};
+function hubFxLayer(){if(hubFx.layer)return hubFx.layer;const d=document.createElement('div');d.id='hubFx';d.setAttribute('aria-hidden','true');
+ d.innerHTML='<i class="hfx-veil"></i><i class="hfx-lines"></i><i class="hfx-scan"></i><i class="hfx-corner tl"></i><i class="hfx-corner tr"></i><i class="hfx-corner bl"></i><i class="hfx-corner br"></i><div class="hfx-stamp"><b data-t="AAO285">AAO285</b><span class="hfx-who"></span></div><i class="hfx-bar"></i>';
+ document.body.appendChild(d);return hubFx.layer=d;}
+function hubFxStop(){clearTimeout(hubFx.timer);if(hubFx.kind)document.body.classList.remove('hfx-'+hubFx.kind);hubFx.kind='';}
+function hubFxRun(kind,ms){hubFxStop();hubFxLayer();void document.body.offsetWidth;// restarts the CSS animations when the same kind runs again
+ hubFx.kind=kind;document.body.classList.add('hfx-'+kind);hubFx.timer=setTimeout(hubFxStop,matchMedia('(prefers-reduced-motion: reduce)').matches?240:ms);}
+function hubIntro(){if(gameRunning||running)return;hubFxLayer().querySelector('.hfx-who').textContent=me?.username||'';
+ $$('#hubNav .hub-logo,#hubNav .hub-item,#hubNav .hub-bottom').forEach((el,i)=>el.style.setProperty('--hfx-i',i));hubFxRun('intro',1050);}
+function hubSwitch(){if(!hubOn||hubFx.kind==='intro'||gameRunning||running)return;hubFxRun('switch',300);}
+function hubOutro(){if(gameRunning||running)return;hubFxRun('outro',540);}
+document.addEventListener('pointerdown',()=>{if(hubFx.kind==='intro')hubFxStop();},true);// the click itself still goes through
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&hubFx.kind==='intro'){hubFxStop();e.stopImmediatePropagation();e.preventDefault();}},true);// Esc only skips
 document.addEventListener('click',e=>{if(e.target.closest('#hubSignOut')){e.preventDefault();leaveHub();doLogout();return;}if(e.target.closest('#hubHomeItem')){e.preventDefault();leaveHub();return;}
  const hb=e.target.closest('[data-hub]');if(hb){e.preventDefault();
   // Discord opens our server straight away once the invite link is set; until then the Discord window explains it.

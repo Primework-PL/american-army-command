@@ -3,6 +3,18 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-03 [MAC] Hub entry animation (play launcher)
+
+- Asked (owner): a gaming-style animation when a signed-in player clicks Play online and the hub opens.
+- Done: hubIntro/hubSwitch/hubOutro in launcher.js + the "Hub entry animation" section at the end of app.css. Intro
+  ~1 s: gold scan line, HUD corners, "AAO285" stamp with a short glitch and the player name, then top bar, left menu
+  items one by one and the open section (scale/slide in), slight camera push on the photo. Section switch ~0.26 s
+  slide + gold bar; leaving to the start page: reverse scan, the start page settles in. Transforms/opacity only;
+  prefers-reduced-motion: a 0.2 s fade. Click or Esc skips (Esc only skips); the layer never takes clicks; not run
+  while the game downloads/runs. Guests still get the sign-in window first. No new UI texts (AAO285 is the name).
+- Verified locally only (own server and headless Chrome, throwaway account): 60 fps frame pacing, no layout shift,
+  no JS errors. Not deployed.
+
 ## 2026-11-03 [MAC] Security review and hardening (docs/SECURITY.md)
 
 - Asked (owner): "something strange happened (thrown to the menu)" - that was a deploy restart - add protections and
