@@ -1244,5 +1244,14 @@
 "sotHonorAll":"Honor telt alle maps.",
 "sotChart":"{m} {b}, {f} – {t}",
 "sotShowMore":"Meer tonen",
-"sotHint":"Beweeg over de grafiek of gebruik de pijltjestoetsen om elk punt te lezen."
+"sotHint":"Beweeg over de grafiek of gebruik de pijltjestoetsen om elk punt te lezen.",
+"tkrTab":"Ranked",
+"tkrLead":"Matchmaking-Elo, {s}. Spelers verschijnen na {n} plaatsingsmatches.",
+"tkrElo":"Elo",
+"tkrLevel":"Level",
+"tkrMatches":"Matches",
+"tkrWld":"W-V-G",
+"tkrWin":"Winst %",
+"tkrNone":"Nog geen ranked spelers in dit seizoen en deze modus.",
+"tkrSeason":"Seizoen"
 }

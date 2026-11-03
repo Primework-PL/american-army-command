@@ -14,13 +14,14 @@ import {testEngine} from './test-core.mjs';
 import {createFixtureDevice} from './d3d-fixture.mjs';
 import {virtualNetwork,udpRelayLink} from './virtual-network.mjs';
 import {createServerControl,readServerSettings} from './server-control.mjs';
+import {createMatchMode,matchModeOn} from './match-mode.mjs';
 
 const args=process.argv.slice(2);const arg=(name,fallback)=>{const i=args.indexOf('--'+name);return i>=0&&i+1<args.length?args[i+1]:fallback;};
 const here=path.dirname(fileURLToPath(import.meta.url)); // URL.pathname gives '/C:/...' on Windows
 const root=path.resolve(arg('root',process.env.AAC_GAME_ROOT||here));
 // Settings saved from the admin panel (/opt/aac/servers/<AAC_SERVER_ID>.json: name, start map, rotation, round time,
 // bans) win over the command line; see server-control.mjs.
-const saved=readServerSettings();
+const saved=matchModeOn()?{}:readServerSettings();  // a ranked match server takes its map and name from the match only
 const map=(saved.map||arg('map','Urban_Assault')).replace(/\.aao$/i,'');
 const game=arg('game','AGP_Gameplay.AGP_GameTeamObjective');
 const extra=arg('options','');
@@ -40,8 +41,9 @@ const announcements=[];const broadcast=text=>{announcements.push(text);};
 const flushAnnouncements=()=>{while(session&&announcements.length){const text=announcements.shift();try{session.exec('SAY '+text);}catch{}}};
 const watchLog=line=>{let m;
  if((m=/^New Player (.+?) id=/.exec(line)))pendingName=m[1];
- else if((m=/^Evaluating incoming player IP: "([\d.]+):\d+"/.exec(line))){if(pendingName){addressName.set(m[1],pendingName);control.onJoin(pendingName,m[1]).catch(()=>{});}pendingName='';}
+ else if((m=/^Evaluating incoming player IP: "([\d.]+):\d+"/.exec(line))){if(pendingName){addressName.set(m[1],pendingName);control.onJoin(pendingName,m[1]).catch(()=>{});match?.onJoin(pendingName,m[1]);}pendingName='';}
  else if((m=/^Close TcpipConnection ([\d.]+):\d+/.exec(line))){const ip=m[1],name=addressName.get(ip);addressName.delete(ip);if(!name)return;
+  match?.onLeave(name);
   const idle=Date.now()-(lastSeen.get(ip)||0);const text=idle>8000?`${name} was kicked: connection lost (timed out)`:`${name} left the game`;console.log(`[${stamp()}] ${text}`);broadcast(text);}};
 
 // Files: async reads for startup, synchronous reads when the engine opens a file later (as the browser worker does).
@@ -74,10 +76,13 @@ if(process.env.AAC_REQUIRE_AUTH!=='1'){try{armyOps=fs.readFileSync(resolveFile('
  for(const sec of ['AGP_Gameplay.AGP_GameMultiPlayer','AGP_Gameplay.AGP_GameTeamObjective'])armyOps=setSectionKey(armyOps,sec,'bRequireAuthorization','False');
  // A player whose browser closed or crashed leaves after 30 s instead of the original 180 s (the slot frees quickly);
  // first connects keep a long timeout, browser map loads take time.
+// Ranked match server (AAC_MATCH_ID from matchmaking): password, roster lock, match teams, result report (match-mode.mjs).
+const match=matchModeOn()?createMatchMode({getSession:()=>session,log,broadcast,trackerKey:process.env.AAC_TRACKER_KEY||'',
+ launcherBase:(process.env.AAC_TRACKER_URL||'http://127.0.0.1:8767/api/tracker').replace(/\/api\/tracker\/?$/,''),levelObject:o=>!/^Entry\./i.test(o.path)&&!/\.Default__/.test(o.path)}):null;
  armyOps=setSectionKey(armyOps,'IpDrv.TcpNetDriver','ConnectionTimeout',process.env.AAC_CONNECTION_TIMEOUT||'30.0');armyOps=setSectionKey(armyOps,'IpDrv.TcpNetDriver','InitialConnectTimeout','600.0');
  // Round length in minutes (owner: 3 for now, later per server from the admin console).
  for(const sec of ['AGP_Gameplay.AGP_GameTeamObjective','Engine.GameInfo'])armyOps=setSectionKey(armyOps,sec,'TimeLimit',process.env.AAC_TIME_LIMIT||'3');
- armyOps=control.iniOverrides(armyOps,setSectionKey);}
+ armyOps=control.iniOverrides(armyOps,setSectionKey);if(match)armyOps=match.iniOverrides(armyOps,setSectionKey);}
  catch(e){log('settings: Default.ini not readable, original settings kept ('+e.message+')');armyOps=null;}}
 
 const graphicsBackend={source:'Dedicated server: no rendering',available:()=>true,createDevice:parameters=>createFixtureDevice(parameters)};
@@ -91,7 +96,9 @@ const sockets=session.sockets?session.sockets():null;
 log(`server running at ${address}:1716 · sockets ${JSON.stringify(sockets?.sockets?.map(s=>s.type+' '+s.local)||[])}`);
 const serverName=(saved.name||arg('name',`AAC ${map.replace(/_/g,' ')}`)).slice(0,60);
 control.prepare();
-const ports=await datagrams.publish({...control.publishInfo(),name:serverName,map,game,maxPlayers:Number((/MaxPlayers=(\d+)/i.exec(extra)||[])[1])||24,password:/\?GamePassword=/i.test(extra),ports:[1716,1717,8777]});
+const ports=await datagrams.publish({...control.publishInfo(),name:serverName,map,game,maxPlayers:Number((/MaxPlayers=(\d+)/i.exec(extra)||[])[1])||24,password:/\?GamePassword=/i.test(extra),ports:[1716,1717,8777],
+ // match servers: browser players only (no native UDP ports, so no clash with the public servers), hidden from the list
+ ...(match?{...match.publishInfo(),maxPlayers:Number(process.env.AAC_MAX_PLAYERS)||2}:{})});
 log(`listed as "${serverName}" · browser players join with launcher.html?map=${address} · native PC clients: ${ports?Object.entries(ports).map(([k,v])=>k+'->'+v).join(', '):'no public UDP ports'}`);
 
 control.fetchClass(address);control.startHttp();
@@ -166,7 +173,7 @@ const autoTeam=()=>{if(!session?.callFunction||!session.readObject)return;
  const size=[0,0];for(const p of players){const t=p.team<2?p.team:p.desired;if(t===0||t===1)size[t]++;}
  for(const p of players){if(!autoTeamFirstSeen.has(p.controller))autoTeamFirstSeen.set(p.controller,now);
   if(p.team!==255||p.desired!==255||p.onlySpectator||!p.checked||WAITING_STATES.has(p.state)||now-autoTeamFirstSeen.get(p.controller)<autoTeamDelay)continue;
-  const num=size[1]<size[0]?1:0,emptyBefore=size[num]===0,otherPlays=size[1-num]>0;
+  const want=match?.teamOf(p.name);const num=want!==undefined?want:size[1]<size[0]?1:0,emptyBefore=size[num]===0,otherPlays=size[1-num]>0;
   const r=session.callFunction(game.address,'RequestChangeTeam',{Other:p.controller,Num:num});
   if(!r.ok){log(`team: ${p.name}: ${r.error}`);continue;}
   size[num]++;log(`team: ${p.name} joined team ${num} automatically (teams ${size[0]}:${size[1]})`);
@@ -190,6 +197,7 @@ const frame=()=>{if(stopped)return;const now=performance.now();const r=session.t
  if(!r.ok){console.error('Server stopped: '+r.error);process.exit(1);}
  if(now-second>=60000){log(`alive · ${Math.round(ticks*1000/(now-second))} ticks/s`);second=now;ticks=0;}
  setTimeout(frame,Math.max(0,frameMs-(performance.now()-now)));};
+if(match)setInterval(()=>{try{match.step();}catch(e){log('match: '+e.message);}},1000).unref?.();
 setTimeout(frame,0);
 
 const rl=readline.createInterface({input:process.stdin});

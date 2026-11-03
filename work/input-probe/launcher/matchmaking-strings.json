@@ -1,0 +1,812 @@
+{
+ "mmRanked": {
+  "en": "Ranked",
+  "pl": "Ranked",
+  "de": "Ranked",
+  "nl": "Ranked",
+  "cs": "Ranked",
+  "hr": "Ranked",
+  "es": "Ranked",
+  "fr": "Ranked"
+ },
+ "mmCompetitive": {
+  "en": "Competitive",
+  "pl": "Rywalizacja",
+  "de": "Wettkampf",
+  "nl": "Competitief",
+  "cs": "Soutěž",
+  "hr": "Natjecanje",
+  "es": "Competitivo",
+  "fr": "Compétition"
+ },
+ "mmLead": {
+  "en": "Matchmaking with Elo: queue alone or with your party, accept the match, ban maps, play on a locked server.",
+  "pl": "Matchmaking z Elo: szukaj sam lub z drużyną, zaakceptuj mecz, banuj mapy, graj na zamkniętym serwerze.",
+  "de": "Matchmaking mit Elo: allein oder mit deiner Gruppe suchen, Match annehmen, Karten bannen, auf einem gesperrten Server spielen.",
+  "nl": "Matchmaking met Elo: zoek alleen of met je groep, accepteer de match, ban maps, speel op een afgesloten server.",
+  "cs": "Matchmaking s Elo: hledej sám nebo s partou, přijmi zápas, banuj mapy, hraj na uzamčeném serveru.",
+  "hr": "Matchmaking s Elo: traži sam ili sa svojom ekipom, prihvati meč, banaj mape, igraj na zaključanom serveru.",
+  "es": "Emparejamiento con Elo: busca solo o con tu grupo, acepta la partida, veta mapas y juega en un servidor cerrado.",
+  "fr": "Matchmaking avec Elo : cherche seul ou avec ton groupe, accepte le match, bannis des cartes, joue sur un serveur verrouillé."
+ },
+ "mmSignIn": {
+  "en": "Sign in to play ranked matches.",
+  "pl": "Zaloguj się, aby grać mecze ranked.",
+  "de": "Melde dich an, um Ranked-Matches zu spielen.",
+  "nl": "Log in om ranked matches te spelen.",
+  "cs": "Přihlas se a hraj ranked zápasy.",
+  "hr": "Prijavi se za ranked mečeve.",
+  "es": "Inicia sesión para jugar partidas ranked.",
+  "fr": "Connecte-toi pour jouer des matchs ranked."
+ },
+ "mmLoading": {
+  "en": "Loading…",
+  "pl": "Wczytywanie…",
+  "de": "Wird geladen…",
+  "nl": "Laden…",
+  "cs": "Načítání…",
+  "hr": "Učitavanje…",
+  "es": "Cargando…",
+  "fr": "Chargement…"
+ },
+ "mmSub1v1": {
+  "en": "Duel · small maps",
+  "pl": "Pojedynek · małe mapy",
+  "de": "Duell · kleine Karten",
+  "nl": "Duel · kleine maps",
+  "cs": "Duel · malé mapy",
+  "hr": "Dvoboj · male mape",
+  "es": "Duelo · mapas pequeños",
+  "fr": "Duel · petites cartes"
+ },
+ "mmSub4v4": {
+  "en": "Squad · 4 against 4",
+  "pl": "Drużyna · 4 na 4",
+  "de": "Trupp · 4 gegen 4",
+  "nl": "Squad · 4 tegen 4",
+  "cs": "Družstvo · 4 proti 4",
+  "hr": "Odred · 4 protiv 4",
+  "es": "Escuadra · 4 contra 4",
+  "fr": "Escouade · 4 contre 4"
+ },
+ "mmSub5v5": {
+  "en": "Team · 5 against 5",
+  "pl": "Zespół · 5 na 5",
+  "de": "Team · 5 gegen 5",
+  "nl": "Team · 5 tegen 5",
+  "cs": "Tým · 5 proti 5",
+  "hr": "Tim · 5 protiv 5",
+  "es": "Equipo · 5 contra 5",
+  "fr": "Équipe · 5 contre 5"
+ },
+ "mmFind": {
+  "en": "Find match",
+  "pl": "Szukaj meczu",
+  "de": "Match suchen",
+  "nl": "Zoek match",
+  "cs": "Hledat zápas",
+  "hr": "Traži meč",
+  "es": "Buscar partida",
+  "fr": "Trouver un match"
+ },
+ "mmCancel": {
+  "en": "Cancel",
+  "pl": "Anuluj",
+  "de": "Abbrechen",
+  "nl": "Annuleren",
+  "cs": "Zrušit",
+  "hr": "Odustani",
+  "es": "Cancelar",
+  "fr": "Annuler"
+ },
+ "mmFormat": {
+  "en": "{r} rounds · {m} min",
+  "pl": "{r} rund · {m} min",
+  "de": "{r} Runden · {m} Min.",
+  "nl": "{r} rondes · {m} min",
+  "cs": "{r} kol · {m} min",
+  "hr": "{r} rundi · {m} min",
+  "es": "{r} rondas · {m} min",
+  "fr": "{r} manches · {m} min"
+ },
+ "mmSearching": {
+  "en": "{n} searching",
+  "pl": "{n} szuka",
+  "de": "{n} suchen",
+  "nl": "{n} zoeken",
+  "cs": "{n} hledá",
+  "hr": "{n} traži",
+  "es": "{n} buscando",
+  "fr": "{n} en recherche"
+ },
+ "mmRecord": {
+  "en": "{w} W · {l} L · {d} D",
+  "pl": "{w} W · {l} P · {d} R",
+  "de": "{w} S · {l} N · {d} U",
+  "nl": "{w} W · {l} V · {d} G",
+  "cs": "{w} V · {l} P · {d} R",
+  "hr": "{w} P · {l} I · {d} N",
+  "es": "{w} V · {l} D · {d} E",
+  "fr": "{w} V · {l} D · {d} N"
+ },
+ "mmLevelN": {
+  "en": "Level {n}",
+  "pl": "Poziom {n}",
+  "de": "Level {n}",
+  "nl": "Level {n}",
+  "cs": "Úroveň {n}",
+  "hr": "Razina {n}",
+  "es": "Nivel {n}",
+  "fr": "Niveau {n}"
+ },
+ "mmPlacement": {
+  "en": "Placement",
+  "pl": "Kwalifikacja",
+  "de": "Platzierung",
+  "nl": "Plaatsing",
+  "cs": "Zařazení",
+  "hr": "Plasman",
+  "es": "Clasificación",
+  "fr": "Placement"
+ },
+ "mmPlacementLeft": {
+  "en": "Placement: {n} matches left",
+  "pl": "Kwalifikacja: zostało {n} meczów",
+  "de": "Platzierung: noch {n} Matches",
+  "nl": "Plaatsing: nog {n} matches",
+  "cs": "Zařazení: zbývá {n} zápasů",
+  "hr": "Plasman: još {n} mečeva",
+  "es": "Clasificación: quedan {n} partidas",
+  "fr": "Placement : encore {n} matchs"
+ },
+ "mmPlacementShort": {
+  "en": "New",
+  "pl": "Nowy",
+  "de": "Neu",
+  "nl": "Nieuw",
+  "cs": "Nový",
+  "hr": "Novi",
+  "es": "Nuevo",
+  "fr": "Nouveau"
+ },
+ "mmPartyTooBig": {
+  "en": "Your party is too big for this mode.",
+  "pl": "Twoja drużyna jest za duża na ten tryb.",
+  "de": "Deine Gruppe ist für diesen Modus zu groß.",
+  "nl": "Je groep is te groot voor deze modus.",
+  "cs": "Tvoje parta je na tento režim moc velká.",
+  "hr": "Tvoja ekipa je prevelika za ovaj način.",
+  "es": "Tu grupo es demasiado grande para este modo.",
+  "fr": "Ton groupe est trop grand pour ce mode."
+ },
+ "mmLeaderQueues": {
+  "en": "Only the party leader starts the search.",
+  "pl": "Tylko lider drużyny rozpoczyna szukanie.",
+  "de": "Nur der Gruppenleiter startet die Suche.",
+  "nl": "Alleen de groepsleider start het zoeken.",
+  "cs": "Hledání spouští jen vůdce party.",
+  "hr": "Samo vođa ekipe pokreće traženje.",
+  "es": "Solo el líder del grupo inicia la búsqueda.",
+  "fr": "Seul le chef du groupe lance la recherche."
+ },
+ "mmParty": {
+  "en": "Party",
+  "pl": "Drużyna",
+  "de": "Gruppe",
+  "nl": "Groep",
+  "cs": "Parta",
+  "hr": "Ekipa",
+  "es": "Grupo",
+  "fr": "Groupe"
+ },
+ "mmLeader": {
+  "en": "Leader",
+  "pl": "Lider",
+  "de": "Leiter",
+  "nl": "Leider",
+  "cs": "Vůdce",
+  "hr": "Vođa",
+  "es": "Líder",
+  "fr": "Chef"
+ },
+ "mmRemove": {
+  "en": "Remove",
+  "pl": "Usuń",
+  "de": "Entfernen",
+  "nl": "Verwijderen",
+  "cs": "Odebrat",
+  "hr": "Ukloni",
+  "es": "Quitar",
+  "fr": "Retirer"
+ },
+ "mmInvited": {
+  "en": "{n} · invited",
+  "pl": "{n} · zaproszony",
+  "de": "{n} · eingeladen",
+  "nl": "{n} · uitgenodigd",
+  "cs": "{n} · pozván",
+  "hr": "{n} · pozvan",
+  "es": "{n} · invitado",
+  "fr": "{n} · invité"
+ },
+ "mmInvitePh": {
+  "en": "Player name",
+  "pl": "Nazwa gracza",
+  "de": "Spielername",
+  "nl": "Spelersnaam",
+  "cs": "Jméno hráče",
+  "hr": "Ime igrača",
+  "es": "Nombre del jugador",
+  "fr": "Nom du joueur"
+ },
+ "mmInvite": {
+  "en": "Invite",
+  "pl": "Zaproś",
+  "de": "Einladen",
+  "nl": "Uitnodigen",
+  "cs": "Pozvat",
+  "hr": "Pozovi",
+  "es": "Invitar",
+  "fr": "Inviter"
+ },
+ "mmInviteSent": {
+  "en": "Invitation sent to {n}.",
+  "pl": "Wysłano zaproszenie do {n}.",
+  "de": "Einladung an {n} gesendet.",
+  "nl": "Uitnodiging verstuurd naar {n}.",
+  "cs": "Pozvánka odeslána hráči {n}.",
+  "hr": "Pozivnica poslana igraču {n}.",
+  "es": "Invitación enviada a {n}.",
+  "fr": "Invitation envoyée à {n}."
+ },
+ "mmLeaveParty": {
+  "en": "Leave party",
+  "pl": "Opuść drużynę",
+  "de": "Gruppe verlassen",
+  "nl": "Groep verlaten",
+  "cs": "Opustit partu",
+  "hr": "Napusti ekipu",
+  "es": "Salir del grupo",
+  "fr": "Quitter le groupe"
+ },
+ "mmPartyInvite": {
+  "en": "{n} invites you to a party ({k} players).",
+  "pl": "{n} zaprasza cię do drużyny ({k} graczy).",
+  "de": "{n} lädt dich in eine Gruppe ein ({k} Spieler).",
+  "nl": "{n} nodigt je uit voor een groep ({k} spelers).",
+  "cs": "{n} tě zve do party ({k} hráčů).",
+  "hr": "{n} te poziva u ekipu ({k} igrača).",
+  "es": "{n} te invita a un grupo ({k} jugadores).",
+  "fr": "{n} t'invite dans un groupe ({k} joueurs)."
+ },
+ "mmJoin": {
+  "en": "Join",
+  "pl": "Dołącz",
+  "de": "Beitreten",
+  "nl": "Meedoen",
+  "cs": "Přidat se",
+  "hr": "Pridruži se",
+  "es": "Unirse",
+  "fr": "Rejoindre"
+ },
+ "mmDecline": {
+  "en": "Decline",
+  "pl": "Odrzuć",
+  "de": "Ablehnen",
+  "nl": "Weigeren",
+  "cs": "Odmítnout",
+  "hr": "Odbij",
+  "es": "Rechazar",
+  "fr": "Refuser"
+ },
+ "mmPartyHint": {
+  "en": "Friends in your party play on the same team. Up to 5 players; 1v1 is solo only.",
+  "pl": "Znajomi z drużyny grają w tym samym zespole. Do 5 graczy; 1v1 tylko solo.",
+  "de": "Freunde in deiner Gruppe spielen im selben Team. Bis zu 5 Spieler; 1v1 nur allein.",
+  "nl": "Vrienden in je groep spelen in hetzelfde team. Tot 5 spelers; 1v1 alleen solo.",
+  "cs": "Přátelé v partě hrají ve stejném týmu. Až 5 hráčů; 1v1 jen sólo.",
+  "hr": "Prijatelji u ekipi igraju u istom timu. Do 5 igrača; 1v1 samo solo.",
+  "es": "Los amigos de tu grupo juegan en el mismo equipo. Hasta 5 jugadores; 1v1 solo en solitario.",
+  "fr": "Les amis de ton groupe jouent dans la même équipe. Jusqu'à 5 joueurs ; le 1v1 se joue seul."
+ },
+ "mmLevels": {
+  "en": "Levels",
+  "pl": "Poziomy",
+  "de": "Level",
+  "nl": "Levels",
+  "cs": "Úrovně",
+  "hr": "Razine",
+  "es": "Niveles",
+  "fr": "Niveaux"
+ },
+ "mmLevelsHint": {
+  "en": "Your level follows your Elo. Everyone starts at 1000 Elo (level 4); the level shows after 10 placement matches.",
+  "pl": "Poziom wynika z Elo. Każdy zaczyna od 1000 Elo (poziom 4); poziom widać po 10 meczach kwalifikacyjnych.",
+  "de": "Dein Level folgt deinem Elo. Alle starten mit 1000 Elo (Level 4); das Level erscheint nach 10 Platzierungsmatches.",
+  "nl": "Je level volgt je Elo. Iedereen begint op 1000 Elo (level 4); het level verschijnt na 10 plaatsingsmatches.",
+  "cs": "Úroveň odpovídá tvému Elo. Každý začíná na 1000 Elo (úroveň 4); úroveň se ukáže po 10 zařazovacích zápasech.",
+  "hr": "Razina prati tvoj Elo. Svi počinju s 1000 Elo (razina 4); razina se vidi nakon 10 mečeva plasmana.",
+  "es": "Tu nivel sigue a tu Elo. Todos empiezan con 1000 Elo (nivel 4); el nivel aparece tras 10 partidas de clasificación.",
+  "fr": "Ton niveau suit ton Elo. Tout le monde commence à 1000 Elo (niveau 4) ; le niveau apparaît après 10 matchs de placement."
+ },
+ "mmRecent": {
+  "en": "Recent ranked matches",
+  "pl": "Ostatnie mecze ranked",
+  "de": "Letzte Ranked-Matches",
+  "nl": "Recente ranked matches",
+  "cs": "Poslední ranked zápasy",
+  "hr": "Nedavni ranked mečevi",
+  "es": "Partidas ranked recientes",
+  "fr": "Derniers matchs ranked"
+ },
+ "mmNoMatches": {
+  "en": "No ranked matches yet.",
+  "pl": "Brak meczów ranked.",
+  "de": "Noch keine Ranked-Matches.",
+  "nl": "Nog geen ranked matches.",
+  "cs": "Zatím žádné ranked zápasy.",
+  "hr": "Još nema ranked mečeva.",
+  "es": "Aún no hay partidas ranked.",
+  "fr": "Pas encore de match ranked."
+ },
+ "mmOut_win": {
+  "en": "Win",
+  "pl": "Wygrana",
+  "de": "Sieg",
+  "nl": "Winst",
+  "cs": "Výhra",
+  "hr": "Pobjeda",
+  "es": "Victoria",
+  "fr": "Victoire"
+ },
+ "mmOut_loss": {
+  "en": "Loss",
+  "pl": "Przegrana",
+  "de": "Niederlage",
+  "nl": "Verlies",
+  "cs": "Prohra",
+  "hr": "Poraz",
+  "es": "Derrota",
+  "fr": "Défaite"
+ },
+ "mmOut_draw": {
+  "en": "Draw",
+  "pl": "Remis",
+  "de": "Unentschieden",
+  "nl": "Gelijk",
+  "cs": "Remíza",
+  "hr": "Neriješeno",
+  "es": "Empate",
+  "fr": "Nul"
+ },
+ "mmSt_cancelled": {
+  "en": "Cancelled",
+  "pl": "Anulowany",
+  "de": "Abgebrochen",
+  "nl": "Geannuleerd",
+  "cs": "Zrušen",
+  "hr": "Otkazan",
+  "es": "Cancelada",
+  "fr": "Annulé"
+ },
+ "mmSt_void": {
+  "en": "Voided",
+  "pl": "Unieważniony",
+  "de": "Annulliert",
+  "nl": "Ongeldig",
+  "cs": "Zneplatněn",
+  "hr": "Poništen",
+  "es": "Anulada",
+  "fr": "Invalidé"
+ },
+ "mmSearchingFor": {
+  "en": "Searching for a {m} match",
+  "pl": "Szukanie meczu {m}",
+  "de": "Suche nach einem {m}-Match",
+  "nl": "Zoeken naar een {m}-match",
+  "cs": "Hledání zápasu {m}",
+  "hr": "Traženje meča {m}",
+  "es": "Buscando partida {m}",
+  "fr": "Recherche d'un match {m}"
+ },
+ "mmFront": {
+  "en": "First in queue",
+  "pl": "Pierwszy w kolejce",
+  "de": "Vorne in der Warteschlange",
+  "nl": "Eerst in de wachtrij",
+  "cs": "První ve frontě",
+  "hr": "Prvi u redu",
+  "es": "Primero en la cola",
+  "fr": "Premier dans la file"
+ },
+ "mmOpen": {
+  "en": "Open",
+  "pl": "Otwórz",
+  "de": "Öffnen",
+  "nl": "Openen",
+  "cs": "Otevřít",
+  "hr": "Otvori",
+  "es": "Abrir",
+  "fr": "Ouvrir"
+ },
+ "mmRankedMode": {
+  "en": "Ranked {m}",
+  "pl": "Ranked {m}",
+  "de": "Ranked {m}",
+  "nl": "Ranked {m}",
+  "cs": "Ranked {m}",
+  "hr": "Ranked {m}",
+  "es": "Ranked {m}",
+  "fr": "Ranked {m}"
+ },
+ "mmFound": {
+  "en": "Match found",
+  "pl": "Mecz znaleziony",
+  "de": "Match gefunden",
+  "nl": "Match gevonden",
+  "cs": "Zápas nalezen",
+  "hr": "Meč pronađen",
+  "es": "Partida encontrada",
+  "fr": "Match trouvé"
+ },
+ "mmAccept": {
+  "en": "Accept",
+  "pl": "Akceptuj",
+  "de": "Annehmen",
+  "nl": "Accepteren",
+  "cs": "Přijmout",
+  "hr": "Prihvati",
+  "es": "Aceptar",
+  "fr": "Accepter"
+ },
+ "mmAccepted": {
+  "en": "Accepted",
+  "pl": "Zaakceptowano",
+  "de": "Angenommen",
+  "nl": "Geaccepteerd",
+  "cs": "Přijato",
+  "hr": "Prihvaćeno",
+  "es": "Aceptada",
+  "fr": "Accepté"
+ },
+ "mmAcceptedN": {
+  "en": "{a} of {n} players accepted",
+  "pl": "{a} z {n} graczy zaakceptowało",
+  "de": "{a} von {n} Spielern haben angenommen",
+  "nl": "{a} van {n} spelers geaccepteerd",
+  "cs": "{a} z {n} hráčů přijalo",
+  "hr": "{a} od {n} igrača prihvatilo",
+  "es": "{a} de {n} jugadores aceptaron",
+  "fr": "{a} joueurs sur {n} ont accepté"
+ },
+ "mmDeclineWarn": {
+  "en": "Declining or missing the match gives a short search cooldown.",
+  "pl": "Odrzucenie lub przegapienie meczu daje krótką blokadę szukania.",
+  "de": "Ablehnen oder Verpassen sperrt die Suche kurz.",
+  "nl": "Weigeren of missen geeft een korte zoekblokkade.",
+  "cs": "Odmítnutí nebo zmeškání zápasu dá krátký zákaz hledání.",
+  "hr": "Odbijanje ili propuštanje meča daje kratku zabranu traženja.",
+  "es": "Rechazar o no aceptar la partida da una breve espera para buscar.",
+  "fr": "Refuser ou manquer le match bloque la recherche un court moment."
+ },
+ "mmCooldownTitle": {
+  "en": "Search cooldown",
+  "pl": "Blokada szukania",
+  "de": "Suchsperre",
+  "nl": "Zoekblokkade",
+  "cs": "Zákaz hledání",
+  "hr": "Zabrana traženja",
+  "es": "Espera para buscar",
+  "fr": "Recherche bloquée"
+ },
+ "mmCooldown": {
+  "en": "You can search again in {t}.",
+  "pl": "Możesz znów szukać za {t}.",
+  "de": "Du kannst in {t} wieder suchen.",
+  "nl": "Je kunt over {t} weer zoeken.",
+  "cs": "Znovu můžeš hledat za {t}.",
+  "hr": "Ponovo možeš tražiti za {t}.",
+  "es": "Podrás volver a buscar en {t}.",
+  "fr": "Tu pourras chercher à nouveau dans {t}."
+ },
+ "mmWhy_decline": {
+  "en": "a match was declined or missed",
+  "pl": "odrzucony lub przegapiony mecz",
+  "de": "ein Match wurde abgelehnt oder verpasst",
+  "nl": "een match werd geweigerd of gemist",
+  "cs": "odmítnutý nebo zmeškaný zápas",
+  "hr": "odbijen ili propušten meč",
+  "es": "partida rechazada o no aceptada",
+  "fr": "match refusé ou manqué"
+ },
+ "mmWhy_noshow": {
+  "en": "you did not join a match",
+  "pl": "nie dołączyłeś do meczu",
+  "de": "du bist einem Match nicht beigetreten",
+  "nl": "je bent niet naar een match gekomen",
+  "cs": "nepřipojil ses k zápasu",
+  "hr": "nisi se pridružio meču",
+  "es": "no entraste en una partida",
+  "fr": "tu n'as pas rejoint un match"
+ },
+ "mmWhy_leave": {
+  "en": "you left a match",
+  "pl": "opuściłeś mecz",
+  "de": "du hast ein Match verlassen",
+  "nl": "je hebt een match verlaten",
+  "cs": "opustil jsi zápas",
+  "hr": "napustio si meč",
+  "es": "abandonaste una partida",
+  "fr": "tu as quitté un match"
+ },
+ "mmTeamA": {
+  "en": "Team A",
+  "pl": "Zespół A",
+  "de": "Team A",
+  "nl": "Team A",
+  "cs": "Tým A",
+  "hr": "Tim A",
+  "es": "Equipo A",
+  "fr": "Équipe A"
+ },
+ "mmTeamB": {
+  "en": "Team B",
+  "pl": "Zespół B",
+  "de": "Team B",
+  "nl": "Team B",
+  "cs": "Tým B",
+  "hr": "Tim B",
+  "es": "Equipo B",
+  "fr": "Équipe B"
+ },
+ "mmAvg": {
+  "en": "avg {n}",
+  "pl": "śr. {n}",
+  "de": "Ø {n}",
+  "nl": "gem. {n}",
+  "cs": "prům. {n}",
+  "hr": "prosj. {n}",
+  "es": "media {n}",
+  "fr": "moy. {n}"
+ },
+ "mmCaptain": {
+  "en": "Captain",
+  "pl": "Kapitan",
+  "de": "Kapitän",
+  "nl": "Kapitein",
+  "cs": "Kapitán",
+  "hr": "Kapetan",
+  "es": "Capitán",
+  "fr": "Capitaine"
+ },
+ "mmVeto": {
+  "en": "Map veto",
+  "pl": "Wybór mapy",
+  "de": "Karten-Veto",
+  "nl": "Map-veto",
+  "cs": "Výběr mapy",
+  "hr": "Odabir mape",
+  "es": "Veto de mapas",
+  "fr": "Veto des cartes"
+ },
+ "mmLobby": {
+  "en": "Match lobby",
+  "pl": "Lobby meczu",
+  "de": "Match-Lobby",
+  "nl": "Matchlobby",
+  "cs": "Lobby zápasu",
+  "hr": "Predvorje meča",
+  "es": "Sala de la partida",
+  "fr": "Salon du match"
+ },
+ "mmYourBan": {
+  "en": "Your turn: ban a map",
+  "pl": "Twoja kolej: zbanuj mapę",
+  "de": "Du bist dran: banne eine Karte",
+  "nl": "Jouw beurt: ban een map",
+  "cs": "Jsi na tahu: zabanuj mapu",
+  "hr": "Tvoj red: banaj mapu",
+  "es": "Tu turno: veta un mapa",
+  "fr": "À toi : bannis une carte"
+ },
+ "mmTeamBans": {
+  "en": "{t} captain is banning",
+  "pl": "Kapitan: {t} banuje",
+  "de": "Kapitän von {t} bannt",
+  "nl": "Kapitein van {t} bant",
+  "cs": "Banuje kapitán: {t}",
+  "hr": "Banira kapetan: {t}",
+  "es": "Veta el capitán de {t}",
+  "fr": "Le capitaine de {t} bannit"
+ },
+ "mmServerReady": {
+  "en": "Server ready",
+  "pl": "Serwer gotowy",
+  "de": "Server bereit",
+  "nl": "Server klaar",
+  "cs": "Server připraven",
+  "hr": "Poslužitelj spreman",
+  "es": "Servidor listo",
+  "fr": "Serveur prêt"
+ },
+ "mmServerStarting": {
+  "en": "Starting the match server…",
+  "pl": "Uruchamianie serwera meczu…",
+  "de": "Match-Server startet…",
+  "nl": "Matchserver wordt gestart…",
+  "cs": "Spouštění serveru zápasu…",
+  "hr": "Pokretanje poslužitelja meča…",
+  "es": "Iniciando el servidor de la partida…",
+  "fr": "Démarrage du serveur du match…"
+ },
+ "mmTesting": {
+  "en": "Test map",
+  "pl": "Mapa testowa",
+  "de": "Testkarte",
+  "nl": "Testmap",
+  "cs": "Testovací mapa",
+  "hr": "Testna mapa",
+  "es": "Mapa de prueba",
+  "fr": "Carte de test"
+ },
+ "mmAutoBanned": {
+  "en": "Auto-banned",
+  "pl": "Zbanowana automatycznie",
+  "de": "Automatisch gebannt",
+  "nl": "Automatisch geband",
+  "cs": "Zabanováno automaticky",
+  "hr": "Automatski banana",
+  "es": "Vetado automáticamente",
+  "fr": "Bannie automatiquement"
+ },
+ "mmBannedBy": {
+  "en": "Banned by {t}",
+  "pl": "Zbanowana przez: {t}",
+  "de": "Gebannt von {t}",
+  "nl": "Geband door {t}",
+  "cs": "Zabanoval(a) {t}",
+  "hr": "Banao: {t}",
+  "es": "Vetado por {t}",
+  "fr": "Bannie par {t}"
+ },
+ "mmBan": {
+  "en": "Ban",
+  "pl": "Banuj",
+  "de": "Bannen",
+  "nl": "Bannen",
+  "cs": "Zabanovat",
+  "hr": "Banaj",
+  "es": "Vetar",
+  "fr": "Bannir"
+ },
+ "mmVetoHint": {
+  "en": "Captains ban one map each in turn ({s} s per turn, then a random ban) until one map is left.",
+  "pl": "Kapitanowie banują po jednej mapie na zmianę ({s} s na turę, potem losowy ban), aż zostanie jedna.",
+  "de": "Die Kapitäne bannen abwechselnd je eine Karte ({s} s pro Zug, dann ein zufälliger Bann), bis eine übrig bleibt.",
+  "nl": "Kapiteins bannen om de beurt een map ({s} s per beurt, daarna een willekeurige ban) tot er één over is.",
+  "cs": "Kapitáni střídavě banují po jedné mapě ({s} s na tah, pak náhodný ban), dokud nezbude jedna.",
+  "hr": "Kapetani naizmjence banaju po jednu mapu ({s} s po potezu, zatim nasumični ban) dok ne ostane jedna.",
+  "es": "Los capitanes vetan un mapa por turno ({s} s por turno, luego un veto al azar) hasta que quede uno.",
+  "fr": "Les capitaines bannissent une carte chacun leur tour ({s} s par tour, puis un bannissement au hasard) jusqu'à ce qu'il en reste une."
+ },
+ "mmMap": {
+  "en": "Map",
+  "pl": "Mapa",
+  "de": "Karte",
+  "nl": "Map",
+  "cs": "Mapa",
+  "hr": "Mapa",
+  "es": "Mapa",
+  "fr": "Carte"
+ },
+ "mmConnect": {
+  "en": "Connect",
+  "pl": "Połącz",
+  "de": "Verbinden",
+  "nl": "Verbinden",
+  "cs": "Připojit",
+  "hr": "Spoji se",
+  "es": "Conectar",
+  "fr": "Se connecter"
+ },
+ "mmStub": {
+  "en": "Test mode: no game server on this machine.",
+  "pl": "Tryb testowy: brak serwera gry na tej maszynie.",
+  "de": "Testmodus: kein Spielserver auf diesem Rechner.",
+  "nl": "Testmodus: geen gameserver op deze machine.",
+  "cs": "Testovací režim: na tomto stroji není herní server.",
+  "hr": "Testni način: nema poslužitelja igre na ovom računalu.",
+  "es": "Modo de prueba: no hay servidor de juego en esta máquina.",
+  "fr": "Mode test : pas de serveur de jeu sur cette machine."
+ },
+ "mmConnectHint": {
+  "en": "The server is locked: only this match's players get in, the password is sent for you.",
+  "pl": "Serwer jest zamknięty: wchodzą tylko gracze tego meczu, hasło wysyłamy za ciebie.",
+  "de": "Der Server ist gesperrt: nur die Spieler dieses Matches kommen rein, das Passwort wird für dich gesendet.",
+  "nl": "De server is afgesloten: alleen de spelers van deze match komen erin, het wachtwoord wordt voor je verstuurd.",
+  "cs": "Server je uzamčený: dostanou se jen hráči tohoto zápasu, heslo pošleme za tebe.",
+  "hr": "Poslužitelj je zaključan: ulaze samo igrači ovog meča, lozinku šaljemo umjesto tebe.",
+  "es": "El servidor está cerrado: solo entran los jugadores de esta partida; la contraseña se envía por ti.",
+  "fr": "Le serveur est verrouillé : seuls les joueurs de ce match entrent, le mot de passe est envoyé pour toi."
+ },
+ "mmStartingHint": {
+  "en": "This takes up to a minute. Stay here.",
+  "pl": "To potrwa do minuty. Zostań tutaj.",
+  "de": "Das dauert bis zu einer Minute. Bleib hier.",
+  "nl": "Dit duurt tot een minuut. Blijf hier.",
+  "cs": "Potrvá to až minutu. Zůstaň tady.",
+  "hr": "To traje do minute. Ostani ovdje.",
+  "es": "Tarda hasta un minuto. Quédate aquí.",
+  "fr": "Cela prend jusqu'à une minute. Reste ici."
+ },
+ "mmVictory": {
+  "en": "Victory",
+  "pl": "Zwycięstwo",
+  "de": "Sieg",
+  "nl": "Overwinning",
+  "cs": "Vítězství",
+  "hr": "Pobjeda",
+  "es": "Victoria",
+  "fr": "Victoire"
+ },
+ "mmDefeat": {
+  "en": "Defeat",
+  "pl": "Porażka",
+  "de": "Niederlage",
+  "nl": "Nederlaag",
+  "cs": "Porážka",
+  "hr": "Poraz",
+  "es": "Derrota",
+  "fr": "Défaite"
+ },
+ "mmDraw": {
+  "en": "Draw",
+  "pl": "Remis",
+  "de": "Unentschieden",
+  "nl": "Gelijkspel",
+  "cs": "Remíza",
+  "hr": "Neriješeno",
+  "es": "Empate",
+  "fr": "Match nul"
+ },
+ "mmVoided": {
+  "en": "Match voided",
+  "pl": "Mecz unieważniony",
+  "de": "Match annulliert",
+  "nl": "Match ongeldig verklaard",
+  "cs": "Zápas zneplatněn",
+  "hr": "Meč poništen",
+  "es": "Partida anulada",
+  "fr": "Match invalidé"
+ },
+ "mmCancelled": {
+  "en": "Match cancelled",
+  "pl": "Mecz anulowany",
+  "de": "Match abgebrochen",
+  "nl": "Match geannuleerd",
+  "cs": "Zápas zrušen",
+  "hr": "Meč otkazan",
+  "es": "Partida cancelada",
+  "fr": "Match annulé"
+ },
+ "mmClose": {
+  "en": "Close",
+  "pl": "Zamknij",
+  "de": "Schließen",
+  "nl": "Sluiten",
+  "cs": "Zavřít",
+  "hr": "Zatvori",
+  "es": "Cerrar",
+  "fr": "Fermer"
+ },
+ "mmNative": {
+  "en": "Native PC game: type in the console: open {a}?password={p}",
+  "pl": "Gra PC (natywna): wpisz w konsoli: open {a}?password={p}",
+  "de": "PC-Spiel (nativ): in der Konsole eingeben: open {a}?password={p}",
+  "nl": "PC-game (native): typ in de console: open {a}?password={p}",
+  "cs": "Hra na PC (nativní): napiš do konzole: open {a}?password={p}",
+  "hr": "PC igra (izvorna): upiši u konzolu: open {a}?password={p}",
+  "es": "Juego de PC (nativo): escribe en la consola: open {a}?password={p}",
+  "fr": "Jeu PC (natif) : tape dans la console : open {a}?password={p}"
+ }
+}

@@ -1244,5 +1244,14 @@
 "sotHonorAll":"Honor broji sve mape.",
 "sotChart":"{m} {b}, {f} – {t}",
 "sotShowMore":"Prikaži više",
-"sotHint":"Prijeđite mišem preko grafikona ili koristite strelice za svaku točku."
+"sotHint":"Prijeđite mišem preko grafikona ili koristite strelice za svaku točku.",
+"tkrTab":"Ranked",
+"tkrLead":"Elo iz matchmakinga, {s}. Igrači se pojavljuju nakon {n} mečeva plasmana.",
+"tkrElo":"Elo",
+"tkrLevel":"Razina",
+"tkrMatches":"Mečevi",
+"tkrWld":"P-I-N",
+"tkrWin":"Pobjede %",
+"tkrNone":"Još nema ranked igrača u ovoj sezoni i načinu.",
+"tkrSeason":"Sezona"
 }

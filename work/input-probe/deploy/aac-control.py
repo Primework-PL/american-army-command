@@ -5,7 +5,7 @@ here, results go to /opt/aac/control/done/. The web process never runs systemctl
 import json,os,re,shutil,subprocess,time
 from pathlib import Path
 CONTROL=Path('/opt/aac/control');SERVERS=Path('/opt/aac/servers');DONE=CONTROL/'done'
-SID=re.compile(r'^[a-z0-9]{2,12}$');MAP=re.compile(r'^[A-Za-z0-9_]{2,40}$');BAD=set('\n\r="$`\\')
+SID=re.compile(r'^[a-z0-9]{2,12}$');MM_ID=re.compile(r'^mm[0-9]{1,2}$');MM_NAME=re.compile(r'^AAO285\.gg \| Ranked (1v1|4v4|5v5) #\d{1,9}$');MAP=re.compile(r'^[A-Za-z0-9_]{2,40}$');BAD=set('\n\r="$`\\')
 def run(*a):return subprocess.run(['systemctl',*a],capture_output=True,text=True,timeout=60)
 DONE.mkdir(parents=True,exist_ok=True)
 for req in sorted(CONTROL.glob('*.json')):
@@ -28,6 +28,29 @@ for req in sorted(CONTROL.glob('*.json')):
             with os.fdopen(fd,'w') as f:f.write(f'AAC_MAP={mp}\nAAC_NAME={name}\n')
             import pwd,grp;os.chown(env,pwd.getpwnam('aac').pw_uid,grp.getgrnam('aac').gr_gid,follow_symlinks=False)
             p=run('enable','--now',unit);result.update(ok=p.returncode==0,out=p.stderr[-300:])
+        elif act=='match':
+            # Ranked match server (matchmaking.py PoolAllocator): only the reserved ids mm1..mm99. Every value is checked
+            # here again; the .env is rewritten from scratch (old one unlinked, then O_EXCL|O_NOFOLLOW, root:aac 0640) and
+            # the unit restarted with it.
+            if not MM_ID.match(sid):raise ValueError('not a match server id')
+            mp,name=str(r.get('map','')),str(r.get('name',''))
+            if not MAP.match(mp) or not MM_NAME.match(name):raise ValueError('bad map or name')
+            vals={'AAC_MAP':mp,'AAC_NAME':name,'AAC_MATCH_ID':str(r.get('matchId','')),'AAC_MATCH_KEY':str(r.get('matchKey','')),
+                  'AAC_GAME_PASSWORD':str(r.get('password','')),'AAC_TIME_LIMIT':str(r.get('timeLimit','')),'AAC_ROUNDS':str(r.get('rounds','')),
+                  'AAC_TEAM_SIZE':str(r.get('teamSize','')),'AAC_MAX_PLAYERS':str(r.get('maxPlayers','')),'AAC_CONTROL_PORT':str(r.get('controlPort',''))}
+            checks={'AAC_MATCH_ID':r'^\d{1,9}$','AAC_MATCH_KEY':r'^[0-9a-f]{32}$','AAC_GAME_PASSWORD':r'^[0-9a-f]{8,16}$','AAC_TIME_LIMIT':r'^([1-9]|[1-5][0-9]|60)$',
+                    'AAC_ROUNDS':r'^([1-9]|1[0-9]|20)$','AAC_TEAM_SIZE':r'^[1-8]$','AAC_MAX_PLAYERS':r'^([2-9]|1[0-6])$','AAC_CONTROL_PORT':r'^188[1-9][0-9]$'}
+            for k,rx in checks.items():
+                if not re.match(rx,vals[k]):raise ValueError('bad '+k)
+            if env.is_symlink() or (env.exists() and not env.is_file()):raise ValueError('bad env file')
+            if env.exists():env.unlink()
+            fd=os.open(env,os.O_WRONLY|os.O_CREAT|os.O_EXCL|os.O_NOFOLLOW,0o640)
+            with os.fdopen(fd,'w') as f:f.write(''.join(f'{k}={v}\n' for k,v in vals.items()))
+            import grp;os.chown(env,0,grp.getgrnam('aac').gr_gid,follow_symlinks=False)
+            p=run('restart',unit);result.update(ok=p.returncode==0,out=p.stderr[-300:])
+        elif act=='matchstop':
+            if not MM_ID.match(sid):raise ValueError('not a match server id')
+            p=run('stop',unit);result.update(ok=p.returncode==0,out=p.stderr[-300:])
         elif act=='remove':
             if not env.exists():raise ValueError('no such server')
             p=run('disable','--now',unit);env.rename(env.with_suffix('.removed'));result.update(ok=p.returncode==0,out=p.stderr[-300:])

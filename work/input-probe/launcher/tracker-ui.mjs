@@ -25,6 +25,8 @@ export const TRACKER_KEYS=['tracker','honor','honorN','honorToNext','maxHonor','
  'stats_over_time','sot7d','sot30d','sot90d','sotAll','sotCustom','sotFrom','sotTo','sotRange','sotMetric','sotDate','sotTotal','sotRounds','sotPlayedN',
  'sotBest','sotNoData','sotWeekOf','sotPerDay','sotPerWeek','sotPerMonth','sotHonorAll','sotChart','sotShowMore','sotHint'];
 
+// Ranked tab (matchmaking leaderboard per mode and season, /api/stats/ranked): its texts.
+export const RANKED_KEYS=['tkrTab','tkrLead','tkrElo','tkrLevel','tkrMatches','tkrWld','tkrWin','tkrNone','tkrSeason'];TRACKER_KEYS.push(...RANKED_KEYS);
 const SVG='http://www.w3.org/2000/svg';
 const svgEl=(html,cls,label)=>{const s=document.createElementNS(SVG,'svg');s.setAttribute('viewBox','0 0 24 24');if(cls)s.setAttribute('class',cls);
  if(label){s.setAttribute('role','img');s.setAttribute('aria-label',label);}else s.setAttribute('aria-hidden','true');s.innerHTML=html;return s;};
@@ -274,7 +276,7 @@ export function createTrackerUI(ctx){
  function renderTracker(box){rkBox=box;
   if(!box.dataset.built){box.dataset.built='1';
    const head=el('div','rank-head'),title=el('div');const lead=el('p','lead-s tk-lead');title.append(i18nEl('p','eyebrow','america_s_army_2_8_5'),i18nEl('h1','page-title','tracker'),lead);
-   const tabs=el('div','seg seg-lg tk-tabs');tabs.setAttribute('role','tablist');for(const [k,l] of [['players','players_2'],['ranks','ranks'],['clans','clans']]){const b=i18nEl('button','btn',l);b.type='button';b.dataset.tab=k;b.setAttribute('role','tab');b.onclick=()=>{rk.tab=k;rk.page=1;rk.sort=null;loadTracker();};tabs.appendChild(b);}
+   const tabs=el('div','seg seg-lg tk-tabs');tabs.setAttribute('role','tablist');for(const [k,l] of [['players','players_2'],['ranks','ranks'],['clans','clans'],['ranked','tkrTab']]){const b=i18nEl('button','btn',l);b.type='button';b.dataset.tab=k;b.setAttribute('role','tab');b.onclick=()=>{rk.tab=k;rk.page=1;rk.sort=null;if(k!=='ranked')rkdOff();loadTracker();};tabs.appendChild(b);}
    head.append(title,tabs);const podium=el('div','podium tk-podium');
    const pan=el('section','panel rank-panel'),f=el('div','filters');
    const q=el('input','input tk-search');q.type='search';q.dataset.i18nPlaceholder='search_player';q.placeholder=t('search_player');let tm=0;q.oninput=()=>{clearTimeout(tm);tm=setTimeout(()=>{rk.q=q.value.trim();rk.page=1;loadTracker();},250);};
@@ -284,9 +286,9 @@ export function createTrackerUI(ctx){
    const info=el('span','hint rk-info');f.append(q,c,m,per,info);
    const table=el('div','rk-table');const foot=el('div','rk-foot');pan.append(f,table,foot);box.append(head,podium,pan);}
   return loadTracker();}
- async function loadTracker(){const req=++rkReq;const qs=new URLSearchParams({tab:rk.tab,period:rk.period,country:rk.country,map:rk.map,q:rk.q,page:rk.page});
+ async function loadTracker(){if(rk.tab==='ranked')return loadRanked();const req=++rkReq;const qs=new URLSearchParams({tab:rk.tab,period:rk.period,country:rk.country,map:rk.map,q:rk.q,page:rk.page});
   let d;try{d=await api('stats/tracker?'+qs);}catch{d=null;}if(req!==rkReq)return;rkData=d;drawTracker();}
- function drawTracker(){const d=rkData;if(!rkBox)return;
+ function drawTracker(){if(rk.tab==='ranked')return drawRanked();const d=rkData;if(!rkBox)return;
   $$('.tk-tabs [data-tab]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===rk.tab)));$$('.tk-period [data-v]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===rk.period)));
   $('.tk-lead').textContent=d?(d.totals.players?t('trackingN',{p:nf(d.totals.players),k:nf(d.totals.kills)}):t('trackingNone')):t('statsUnavailable');
   const cSel=$('.tk-country');if(!cSel.options.length){ctx.fillCountries(cSel,rk.country);if(cSel.options[0])cSel.options[0].textContent=t('all_countries');}
@@ -325,6 +327,31 @@ export function createTrackerUI(ctx){
    for(const x of pages){if(x-prev>1)pg.appendChild(el('span','hint','...'));add(String(x),x,x===d.page);prev=x;}add(t('next'),d.page+1);foot.appendChild(pg);}
   if(players&&d.me){const sm=el('div','show-me');sm.append(el('span','mono pos top','#'+d.me.position),insignia(d.me.rank,24),el('span','n',d.me.name),honorBadge(d.me.honor),el('span','mono hint',t('killsKd',{k:nf(d.me.kills),d:fmtKD(d.me.kd)})));
    if(d.me.page)sm.appendChild(btnEl('btn-link','show_me',()=>{rk.page=d.me.page;loadTracker();}));foot.appendChild(sm);}}
+
+ // Ranked tab: Elo leaderboard of the matchmaking (matchmaking.py) per mode (1v1 / 4v4 / 5v5) and season; only players
+ // past their placement matches are listed. Own functions so the other tabs stay as they are.
+ const rkd={mode:'5v5',season:'',page:1};let rkdData=null;
+ async function loadRanked(){const req=++rkReq;let d;try{d=await api('stats/ranked?'+new URLSearchParams({mode:rkd.mode,season:rkd.season,page:rkd.page}));}catch{d=null;}if(req!==rkReq)return;rkdData=d;drawRanked();}
+ const levelChip=lv=>el('span','tkr-lv mono tkr-lv'+lv,String(lv));
+ function drawRanked(){if(!rkBox)return;const d=rkdData;
+  $$('.tk-tabs [data-tab]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===rk.tab)));
+  for(const s of ['.tk-search','.tk-country','.tk-map','.tk-period'])$(s).classList.add('hidden');$('.rk-info').textContent='';
+  $('.tk-lead').textContent=d?t('tkrLead',{s:d.season?.name||'',n:d.placement}):t('statsUnavailable');
+  const f=$('.filters');let bar=f.querySelector('.tkr-bar');if(!bar){bar=el('div','tkr-bar');f.prepend(bar);}
+  const seg=el('div','seg');for(const m of ['1v1','4v4','5v5']){const b=el('button','btn',m);b.type='button';b.setAttribute('aria-pressed',String(m===rkd.mode));b.onclick=()=>{rkd.mode=m;rkd.page=1;loadRanked();};seg.appendChild(b);}
+  const sel=el('select','input');sel.setAttribute('aria-label',t('tkrSeason'));for(const s of [...(d?.seasons||[])].reverse())sel.appendChild(Object.assign(el('option','',s.name),{value:String(s.id)}));
+  sel.value=String(d?.season?.id||'');sel.onchange=()=>{rkd.season=sel.value;rkd.page=1;loadRanked();};bar.replaceChildren(seg,sel);
+  const table=$('.rk-table'),foot=$('.rk-foot'),pod=$('.tk-podium');foot.replaceChildren();pod.replaceChildren();
+  if(!d)return table.replaceChildren(emptyEl('statsUnavailable'));
+  const head=el('div','rk-row rk-ranked rk-hd');for(const [l,c] of [['#',''],['player',''],['tkrLevel','c'],['tkrElo','r'],['tkrMatches','r'],['tkrWld','r'],['tkrWin','r']]){const b=el('button','label '+c,l==='#'?'#':t(l));b.type='button';b.disabled=true;head.appendChild(b);}
+  if(!d.rows.length)return table.replaceChildren(head,emptyEl('tkrNone'));
+  table.replaceChildren(head,...d.rows.map(r=>{const row=el('div','rk-row rk-ranked');const n=el('span','pl');const fl=flag(r.country);if(fl)n.appendChild(fl);n.appendChild(playerLink(r.name));
+   if(me()?.username===r.name)row.classList.add('me');if(r.position<=3)row.classList.add('top'+r.position);const lc=el('span','c');lc.appendChild(levelChip(r.level));
+   row.append(posEl(r.position),n,lc,el('span','mono r',nf(r.elo)),el('span','mono r',nf(r.matches)),el('span','mono r',r.wins+'-'+r.losses+'-'+r.draws),el('span','mono r',r.winRate+'%'));return row;}));
+  if(d.pages>1){const pg=el('div','pager');const add=(label,page,cur)=>{const b=el('button','btn btn-page'+(cur?' cur':''),label);b.type='button';b.disabled=page<1||page>d.pages;b.onclick=()=>{rkd.page=page;loadRanked();};pg.appendChild(b);};
+   add(t('previous'),d.page-1);add(String(d.page),d.page,true);add(t('next'),d.page+1);foot.appendChild(pg);}}
+ // the other tabs remove the ranked filter bar again
+ const rkdOff=()=>{rkBox?.querySelector('.tkr-bar')?.remove();};
 
  // setTab: open the Tracker on a tab (e.g. clans.mjs "See all clans"); the caller then shows the Tracker page.
  const setTab=tab=>{rk.tab=tab;rk.page=1;rk.sort=null;};

@@ -1244,5 +1244,14 @@
 "sotHonorAll":"Honor zählt alle Maps.",
 "sotChart":"{m} {b}, {f} – {t}",
 "sotShowMore":"Mehr anzeigen",
-"sotHint":"Über das Diagramm fahren oder die Pfeiltasten nutzen, um jeden Punkt zu lesen."
+"sotHint":"Über das Diagramm fahren oder die Pfeiltasten nutzen, um jeden Punkt zu lesen.",
+"tkrTab":"Ranked",
+"tkrLead":"Matchmaking-Elo, {s}. Spieler erscheinen nach {n} Platzierungsmatches.",
+"tkrElo":"Elo",
+"tkrLevel":"Level",
+"tkrMatches":"Matches",
+"tkrWld":"S-N-U",
+"tkrWin":"Siege %",
+"tkrNone":"Noch keine Ranked-Spieler in dieser Saison und diesem Modus.",
+"tkrSeason":"Saison"
 }

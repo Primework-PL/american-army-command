@@ -385,6 +385,8 @@ class AdminConsole:
                     return 200,{'dataUrl':'data:'+shot[1]+';base64,'+base64.b64encode(shot[0]).decode()},None
                 return 200,self.bugs.view(b,staff=True,email=True),None
             if path=='/api/admin/clans' and getattr(self,'clans',None):return 200,{'rows':self.clans_list(query.get('q',''))},None
+            # Ranked matches (matchmaking.py): list with filters (active / finished / cancelled / void, player or id)
+            if path=='/api/admin/matches' and getattr(self,'mm',None):return 200,self.mm.admin_matches(query.get('status',''),query.get('q','')),None
             m=re.fullmatch(r'/api/admin/clan/([^/]+)',path)
             if m and getattr(self,'clans',None):return 200,self.clan_detail(m.group(1)),None
             if path=='/api/admin/chat':
@@ -498,6 +500,20 @@ class AdminConsole:
             self.step_up(who,body.get('code'))
             if str(body.get('confirm','')).upper()!=c['tag'].upper():raise AdminError(400,'Type the clan tag exactly to confirm')
             r=self.clans.staff_disband(tag);self.audit(who,'clan.disband',r['tag'],{'name':r['name']},ip);return 200,r,None
+        m=re.fullmatch(r'/api/admin/match/(\d+)/(cancel|void)',path)
+        if m and getattr(self,'mm',None):
+            # cancel: a match in veto / starting / live ends without Elo; void: a finished match's Elo is taken back.
+            reason=' '.join(str(body.get('reason') or '').split())[:200]
+            if len(reason)<3:raise AdminError(400,'Give a reason')
+            if m.group(2)=='void':self.step_up(who,body.get('code'))
+            try:r=(self.mm.admin_cancel if m.group(2)=='cancel' else self.mm.admin_void)(m.group(1),'admin:'+who,reason)
+            except Exception as e:
+                if isinstance(getattr(e,'status',None),int):raise AdminError(e.status,str(e))
+                raise
+            self.audit(who,'match.'+m.group(2),m.group(1),{'reason':reason,'mode':r['mode']},ip);return 200,r,None
+        if path=='/api/admin/season' and getattr(self,'mm',None):
+            self.step_up(who,body.get('code'));r=self.mm.new_season(str(body.get('name') or '').strip() or None,soft=body.get('soft',True) is not False)
+            self.audit(who,'season.new',r['current']['name'],{'soft':body.get('soft',True) is not False},ip);return 200,r,None
         if path=='/api/admin/chat/delete':
             mid=int(body.get('id'));msg=next((x for x in self.chat.messages if x['id']==mid),None)
             ok=self.chat.delete(mid);self.audit(who,'chat.delete',str(mid),{'name':msg.get('name'),'text':msg.get('text')} if msg else None,ip);return 200,{'deleted':ok},None

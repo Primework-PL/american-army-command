@@ -9,7 +9,7 @@ Cross-play with the native PC client: a dedicated server publishes itself with a
 and the relay opens the same ports as real UDP sockets (plus an optional offset per server). A native client that
 sends to <host>:1716 gets its own virtual address 10.88.200-254.x; its datagrams go to the server like a browser
 player's, and the server's replies to that address leave through the real socket to the client (a small NAT)."""
-import base64,hashlib,json,socket,struct,threading,time,urllib.parse
+import base64,hashlib,json,re,socket,struct,threading,time,urllib.parse
 GUID='258EAFA5-E914-47DA-95CA-C5AB0DC85B11'
 MAX_FRAME=65536+8
 # Abuse limits (docs/SECURITY.md). Connections from this machine without X-Real-IP (our own game servers) are trusted and
@@ -153,6 +153,8 @@ class Relay:
     self.pub_ip[address]=ip
   entry={'address':'.'.join(map(str,address)),'name':str(info.get('name',''))[:60],'map':str(info.get('map',''))[:40],
          'game':str(info.get('game',''))[:80],'maxPlayers':int(info.get('maxPlayers',24) or 24),'password':bool(info.get('password')),
+         # ranked match servers (aa-server.mjs in match mode) say which match they host; /api/servers hides them
+         'match':re.sub(r'[^0-9]','',str(info.get('match') or ''))[:9] or None,
          'since':int(time.time()),'public':{}}
   # Server class (official / authorized / unauthorized / modded) from the server key and the configuration it reports;
   # the key itself is never stored or listed.
@@ -160,11 +162,15 @@ class Relay:
    try:entry['classInfo']=self.classify(info,info.get('key'))
    except Exception:entry['classInfo']=None
   cfg=info.get('config');entry['config']=cfg if isinstance(cfg,dict) and len(json.dumps(cfg))<4000 else {}
+  # Optional port map {server port: public port} (ranked match servers: each mmN gets its own public game ports so native
+  # PC players reach it next to the public servers, which all keep 1716/1717/8777); the server still listens on its port.
+  pmap=info.get('portMap') if isinstance(info.get('portMap'),dict) else {}
   for port in ports:
-   public=port+self.port_offset
+   want=pmap.get(str(port),port);want=want if isinstance(want,int) else port
+   public=want+self.port_offset
    # Only the game ports the firewall opens; a port another server holds is not taken over (except by our own servers on
    # this machine, as before); publishing again from the same server replaces its own earlier socket.
-   if port not in ALLOWED_PORTS:entry['public'][str(port)]='unavailable: port not allowed';continue
+   if port not in ALLOWED_PORTS or want not in ALLOWED_PORTS:entry['public'][str(port)]='unavailable: port not allowed';continue
    old=self.gateways.get(public)
    if old and old['server']==address:
     self.gateways.pop(public,None)
@@ -220,6 +226,11 @@ class Relay:
     if now-info['seen']>180:
      gw['byaddr'].pop(v,None);gw['peers'].pop(info['peer'],None)
      with self.lock:self.clients.pop(v,None)
+ def is_native(self,address):
+  """True when this virtual address is a native PC client behind one of the UDP gateways (no launcher session)."""
+  try:a=tuple(int(x) for x in str(address).split('.'))
+  except ValueError:return False
+  return any(a in gw['byaddr'] for gw in list(self.gateways.values()))
  def owner_of(self,address):
   """Launcher account whose browser holds this virtual address ('10.88.x.y'), None for native clients and guests."""
   try:a=tuple(int(x) for x in str(address).split('.'))

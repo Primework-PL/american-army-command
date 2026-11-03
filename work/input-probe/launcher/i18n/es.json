@@ -1244,5 +1244,14 @@
 "sotHonorAll":"El honor cuenta todos los mapas.",
 "sotChart":"{m} {b}, {f} – {t}",
 "sotShowMore":"Mostrar más",
-"sotHint":"Pasa el ratón por el gráfico o usa las flechas para leer cada punto."
+"sotHint":"Pasa el ratón por el gráfico o usa las flechas para leer cada punto.",
+"tkrTab":"Ranked",
+"tkrLead":"Elo del emparejamiento, {s}. Los jugadores aparecen tras {n} partidas de clasificación.",
+"tkrElo":"Elo",
+"tkrLevel":"Nivel",
+"tkrMatches":"Partidas",
+"tkrWld":"V-D-E",
+"tkrWin":"Victorias %",
+"tkrNone":"Aún no hay jugadores ranked en esta temporada y modo.",
+"tkrSeason":"Temporada"
 }

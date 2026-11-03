@@ -39,6 +39,36 @@ Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or
 - **Open:** deploy launcher.js to play.aao285.gg (the packaged app only gets the sign-in gate after that; the download
   gate and 404 fix are in the app); owner's real sign-in + full install + play test on the PC; then rebuild the zips
   (mac on the MAC); checklist points 2-7 still to do.
+## 2026-11-03 [MAC] Ranked matchmaking (FACEIT-style): queues 1v1/4v4/5v5, ready check, veto, match servers, Elo, seasons
+
+- Asked (owner): ranked matchmaking as on FACEIT / aadrama.com: queues 5v5, 4v4, 1v1, a 20 s accept with countdown music,
+  lobby, map pools, ban veto, Elo with levels, seasons, stats, a locked server per match. Cross-play (coordinator): the
+  browser, the desktop launcher and native PC players share the queues and servers; queue entries keep a platform field
+  for a later "mobile only" option (unused).
+- Design and research: docs/COMPETITIVE-PLAN.md (aadrama scrims/KotH/Elo, FACEIT levels, leaver/no-show rules, veto,
+  ESL; Elo with K 50/40/32, team = average, placement 10, soft-reset seasons, penalties, pools, API, deploy).
+- Built:
+  - matchmaking.py (+ test-matchmaking.py): queues, parties, ready check with escalating cooldowns and front requeue,
+    Elo-window matching and balanced split, captains, veto with auto-ban, allocator interface (pool mm1..mm4 via
+    aac-control / local aa-server / stub), result from the game server (official key + per-match key), Elo, leavers
+    2x/0.5x, no-show and abandoned cancel, void, seasons, leaderboard /api/stats/ranked.
+  - match-mode.mjs + aa-server.mjs hooks: game password, roster and account lock, match teams, start when all players
+    are in, round wins, result, native ports per mmN (mm1 1720/1721/8781).
+  - udp_relay.py: `match` and `portMap` on publish, is_native(). serve-isolated.py: /api/mm/*, match servers hidden
+    from /api/servers. aac-control.py: actions match / matchstop (mm ids only).
+  - Launcher: matchmaking.mjs/.css/-strings.json (8 languages, test-matchmaking-ui.mjs): hub "Ranked" page (mode cards,
+    party, levels, recent matches), queue bar, Match found window with WebAudio countdown music, lobby / veto,
+    Connect, results, jacket panel; Tracker "Ranked" tab (site synced).
+  - Admin: Ranked matches section (cancel, void with step-up, new season).
+- Verified locally (port 18790, throwaway data, headless Chrome 1440x900; shots in ~/Documents/AAC-dev-scratch/mm-shots):
+  - browser 1v1 flow and a 4v4 with a party; 60 API matches for the leaderboard; admin cancel/void.
+  - real aa-server per match with two browser players: password join, teams, live, a round win counted (0:1), result
+    and Elo in the launcher.
+  - npm test passes.
+- Found (engine, not matchmaking): both browser clients crash with `[untranslated]` (guest 0x30b7230 / 0x32df950) in the
+  death/respawn path of round 2, so a full first-to-N match could not be played to the end locally.
+- Live pool: only Urban_Assault and SFSnakePlain are confirmed; 13 more maps are marked "testing" (AAC_MM_TESTING_MAPS=1).
+- Not deployed, not pushed. Deploy steps: docs/COMPETITIVE-PLAN.md section 13.
 
 ## 2026-11-03 [MAC] Desktop launcher (desktop/, Electron): play.aao285.gg in its own window + game files on disk; zips for macOS and Windows
 

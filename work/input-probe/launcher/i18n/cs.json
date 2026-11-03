@@ -1244,5 +1244,14 @@
 "sotHonorAll":"Honor počítá všechny mapy.",
 "sotChart":"{m} {b}, {f} – {t}",
 "sotShowMore":"Zobrazit více",
-"sotHint":"Najeďte na graf nebo použijte šipky ke čtení každého bodu."
+"sotHint":"Najeďte na graf nebo použijte šipky ke čtení každého bodu.",
+"tkrTab":"Ranked",
+"tkrLead":"Elo z matchmakingu, {s}. Hráči se objeví po {n} zařazovacích zápasech.",
+"tkrElo":"Elo",
+"tkrLevel":"Úroveň",
+"tkrMatches":"Zápasy",
+"tkrWld":"V-P-R",
+"tkrWin":"Výhry %",
+"tkrNone":"V této sezóně a režimu zatím nejsou žádní ranked hráči.",
+"tkrSeason":"Sezóna"
 }

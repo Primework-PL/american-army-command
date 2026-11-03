@@ -1217,6 +1217,50 @@
   }
   function closeClan() { closeDrawer(); if (parseHash().name === 'clans' && params().get('tag')) setParams({ q: params().get('q') || '' }); }
 
+  /* Ranked matches (matchmaking.py): active and past matches, cancel a running match (no Elo), void a finished one
+     (Elo taken back, step-up), start a new season (soft reset, step-up). */
+  VIEWS.matches = async gen => {
+    let st = params().get('status') || 'active', q = params().get('q') || '';
+    page(T('Community'), T('Ranked matches'), { lead: T('Matchmaking matches from the launcher. Cancel a running match that is stuck or abused; void a finished one to take its Elo back.'), tools: refreshIcon() });
+    const SEG = [['active', T('Active')], ['finished', T('Finished')], ['cancelled', T('Cancelled')], ['void', T('Voided')], ['', T('All')]];
+    view.innerHTML = `<section class="panel"><div class="filters"><div class="seg" id="mseg">${SEG.map(([k, l]) => `<button type="button" data-s="${k}" aria-pressed="${k === st}">${esc(l)}</button>`).join('')}</div>
+      <label class="search">${svg(ICON.search)}<input class="input s" id="mq" type="search" placeholder="${esc(T('Player or match number'))}" value="${esc(q)}" aria-label="${esc(T('Search matches'))}"></label>
+      <span class="hint" data-c="ml-auto" id="minfo"></span><button class="btn btn-outline btn-small" type="button" id="mseason">${esc(T('New season'))}</button></div><div id="mlist"><div class="skeleton">${'<i></i>'.repeat(5)}</div></div></section>`;
+    const STAT = { veto: ['tag-gold', 'Map veto'], starting: ['tag-blue', 'Server starting'], live: ['tag-green', 'Live'], finished: ['', 'Finished'], cancelled: ['', 'Cancelled'], void: ['tag-red', 'Voided'] };
+    const names = t => t.players.map(p => esc(p.name)).join(', ');
+    let data = null;
+    const load = async () => {
+      setParams({ status: st, q });
+      const d = data = await api('matches?status=' + enc(st) + '&q=' + enc(q)); if (gen !== routeGen) return;
+      $('#minfo').textContent = `${d.season.current.name} · ${T('searching')}: 1v1 ${d.queues['1v1']} · 4v4 ${d.queues['4v4']} · 5v5 ${d.queues['5v5']} · ${T('servers')}: ${d.servers.kind}${d.servers.busy ? ' (' + d.servers.busy.join(', ') + ')' : ''}`;
+      $('#mlist').innerHTML = d.matches.length ? `<div class="table-wrap"><table class="t"><thead><tr><th>#</th><th>${esc(T('Mode'))}</th><th>${esc(T('Map'))}</th><th>${esc(T('Status'))}</th><th>${esc(T('Team A'))}</th><th class="r">${esc(T('Score'))}</th><th>${esc(T('Team B'))}</th><th>${esc(T('Server'))}</th><th>${esc(T('Started'))}</th><th></th></tr></thead><tbody>
+        ${d.matches.map(m => { const [c, l] = STAT[m.status] || ['', m.status]; const sc = m.result ? m.result.score.join(' : ') : '-';
+          const act = ['veto', 'starting', 'live'].includes(m.status) ? `<button class="btn btn-outline btn-small" data-cancel="${esc(m.id)}">${esc(T('Cancel'))}</button>` : m.status === 'finished' ? `<button class="btn btn-outline btn-small btn-danger" data-void="${esc(m.id)}">${esc(T('Void'))}</button>` : '';
+          return `<tr><td class="mono">${esc(m.id)}</td><td class="mono">${esc(m.mode)}</td><td>${esc((m.map || '-').replace(/_/g, ' '))}</td><td><span class="tag ${c}">${esc(T(l))}</span>${m.reason ? `<div class="hint">${esc(m.reason)}</div>` : ''}</td>
+            <td>${names(m.teams[0])}</td><td class="num mono">${esc(sc)}</td><td>${names(m.teams[1])}</td><td class="mono hint">${esc(m.server?.id || '-')}${m.server?.address ? ' · ' + esc(m.server.address) : ''}</td><td class="nowrap">${esc(fmtDate(m.created))}</td><td>${act}</td></tr>`; }).join('')}</tbody></table></div>`
+        : empty(T('No matches'), esc(T('Ranked matches appear here when players use Find match in the launcher.')), 'inbox');
+      stamp();
+    };
+    $('#mseg').onclick = e => { const b = e.target.closest('[data-s]'); if (!b) return; st = b.dataset.s; $$('#mseg button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); load().catch(fail); };
+    let tm; $('#mq').oninput = e => { clearTimeout(tm); tm = setTimeout(() => { q = e.target.value.trim(); load().catch(fail); }, 250); };
+    $('#mlist').addEventListener('click', async e => {
+      const c = e.target.closest('[data-cancel]'), v = e.target.closest('[data-void]'); if (!c && !v) return;
+      const id = (c || v).dataset.cancel || (c || v).dataset.void;
+      const ok = await modal({ title: c ? T('Cancel match #{n}', { n: id }) : T('Void match #{n}', { n: id }), confirm: c ? T('Cancel match') : T('Void match'), danger: !!v, stepUp: !!v,
+        body: esc(c ? T('The match ends now without Elo changes and its server is stopped.') : T('Every player gets his Elo change and win or loss taken back.')),
+        fields: [{ name: 'reason', label: T('Reason'), required: true }], onSubmit: f => api(`match/${enc(id)}/${c ? 'cancel' : 'void'}`, { reason: f.reason, code: f.code }) });
+      if (ok) { toast(c ? T('Match #{n} cancelled', { n: id }) : T('Match #{n} voided', { n: id })); load().catch(fail); }
+    });
+    $('#mseason').onclick = async () => {
+      const cur = data?.season.current.name || '';
+      const ok = await modal({ title: T('New season'), confirm: T('Start season'), stepUp: true, body: esc(T('{s} ends now. Ratings carry over halfway to 1000 and everyone plays placement matches again.', { s: cur })),
+        fields: [{ name: 'name', label: T('Season name'), hint: T('For example Season 2') }], onSubmit: f => api('season', { name: f.name, code: f.code }) });
+      if (ok) { toast(T('{s} started', { s: ok.current.name })); load().catch(fail); }
+    };
+    await load();
+    VIEWS.matches.reload = load;
+  };
+
   /* Staff & roles */
   VIEWS.staff = async gen => {
     page(T('Community'), T('Staff & roles'), { lead: T('Who moderates the community and what each role may do. To give someone a role, open the player and choose Change role.'), tools: refreshIcon() });

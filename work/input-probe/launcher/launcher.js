@@ -6,6 +6,7 @@ import {attachTouchControls,wantsTouchControls} from './touch-controls.mjs';
 import {createTrackerUI} from './tracker-ui.mjs';
 import {initClans} from './clans.mjs';
 import {initBugs} from './bugs.mjs';
+import {initMatchmaking} from './matchmaking.mjs';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 // Owner placeholders from design/README.md section 8. Replace them here when the real values exist; a value that still
 // contains [BRACKETS] is shown as text and its button stays disabled.
@@ -357,7 +358,7 @@ $('#setupCancel').onclick=()=>{pendingInfo=null;closeAll();};
 const overlays=()=>$$('.overlay');
 // After sign-in the launcher is a menu like the original AA2 one: sections on the left (Servers, Settings, Tracker,
 // Support, Help, Discord), the open section on the right. Small windows (friends, profile settings) open over it.
-const HUB_SECTIONS=['profile','play','training','downloads','friends','chat','settings','tracker','supportModal','helpModal','discordModal'];let hubOn=false,hubSection=null;
+const HUB_SECTIONS=['profile','play','ranked','training','downloads','friends','chat','settings','tracker','supportModal','helpModal','discordModal'];let hubOn=false,hubSection=null;
 function setHub(on){if(on!==hubOn)(on?hubIntro:hubOutro)();hubOn=on;document.body.classList.toggle('hub',on);$('#hubNav').classList.toggle('hidden',!on);if(on)document.body.classList.add('dimmed');}
 function markHub(id){if(HUB_SECTIONS.includes(id)){if(id!==hubSection)hubSwitch();hubSection=id;}$$('#hubNav [data-hub]').forEach(b=>{if(b.dataset.hub===hubSection)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});}
 const hideOverlays=()=>overlays().forEach(m=>m.classList.add('hidden'));
@@ -1333,7 +1334,7 @@ bindScreen(screen);
 
 // Stats pages (design profile.html, toplist.html, clan-profile.html; README sections 5 and 7). Routes: #/tracker/<name>
 // (old #/player/<name>), #/tracker (old #/ranking), #/clan/<tag>; /tracker and /tracker/<name> open them directly. Data comes from /api/stats/*; empty data shows empty states, never invented numbers.
-const PAGES={profile:1,tracker:1,clan:1};
+const PAGES={profile:1,tracker:1,clan:1,ranked:1};
 const fmtN=v=>v==null?'-':nf(v);
 const fmtKD=v=>v==null?'-':nf(v,2);
 // K/D ("frag rate") is what players play for: a coloured chip, red below 1, orange to 1.69, light green to 1.99, green from 2.
@@ -1357,6 +1358,7 @@ async function renderRoute(){const h=decodeURIComponent(location.hash||'');let m
  if((m=/^#\/(?:tracker|player)\/(.+)$/.exec(h)))return renderJacket(m[1]);
  if(h==='#/tracker'||h==='#/ranking')return renderTracker();
  if((m=/^#\/clan\/(.+)$/.exec(h)))return renderClan(m[1]);
+ if(h==='#/ranked')return mmUI.render();
  if(h.startsWith('#/')||h==='#'||h==='')hidePages();}
 window.addEventListener('hashchange',route);
 function go(hash){if(location.hash===hash)route();else location.hash=hash;}
@@ -1370,6 +1372,9 @@ setInterval(()=>{if(me)clanUI.refresh();},60000);
 var bugUI=initBugs({el,t,api,toast,dateTime,ago,go,closeAll,userCard,canStaff,open,me:()=>me,gameRunning:()=>gameRunning,
  diagnostics:bugDiagnostics,snapshot:gameSnapshot,canSnapshot});
 // In game: the next frame is taken first, then the window opens over the game (the mouse is already released).
+// Ranked matchmaking (matchmaking.mjs): Ranked page, match found window, lobby / map veto, results, jacket panel.
+var mmUI=initMatchmaking({el,t,api,toast,go,showPage,mapThumbEl,flagImg,playerLink,countryName,nf,dateTime,launchGame,me:()=>me,lang:()=>lang,
+ gameRunning:()=>gameRunning||running,musicVolume:()=>musicVolume(localSettings())});
 $('#gameBug').onclick=async()=>{document.exitPointerLock?.();const b=await gameSnapshot();bugUI.openReport({shotBlob:b});};
 
 // Player profile (personnel jacket) and Tracker: shared with the website (tracker-ui.mjs, tracker-ui.css).
@@ -1387,7 +1392,7 @@ const trackerUI=createTrackerUI({t,el,nf,api,lang:()=>lang,me:()=>me,asset:p=>'l
   if(me&&!own&&canStaff('user.card'))acts.appendChild(iconBtn('btn-outline btn-staff','shield',t('userCard'),()=>userCard(p.name)));
   if(me&&!own)acts.appendChild(iconBtn('btn-outline btn-report','flag',t('reportPlayer'),()=>openReport(p.name)));},
  jacketMeta:(p,own,meta)=>clanUI.jacketMeta(p,own,meta),   // clan line: [TAG] name, or No clan yet (clans.mjs)
- sidePanels:(p,side,{panel,emptyEl,i18nEl,own})=>{if(!own)return;const fo=panel('',i18nEl('h2','','friends_online'));const list=el('div','fo-list');fo.appendChild(list);side.appendChild(fo);
+ sidePanels:(p,side,{panel,emptyEl,i18nEl,own})=>{mmUI.jacketPanel(p,side,{panel});if(!own)return;const fo=panel('',i18nEl('h2','','friends_online'));const list=el('div','fo-list');fo.appendChild(list);side.appendChild(fo);
   Promise.all(p.friends.map(n=>api('profile/'+encodeURIComponent(n)).catch(()=>null))).then(ps=>{const on=ps.filter(x=>x?.online);if(!on.length)return list.replaceChildren(emptyEl('noFriendsOnline'));
    list.replaceChildren(...on.map(f=>{const r=el('div','friend fo'+(f.inGame?' game':' on'));const a=el('span','avatar');paintAvatar(a,f);const w=el('div','who');w.append(playerLink(f.username,'n'),el('span','s',t(f.inGame?'onlineInGame':'onlineLauncher')));r.append(a,w);
     if(f.inGame)r.appendChild(btnEl('btn-row btn-xs','join',()=>{go('#');open('play');refreshServers();}));return r;}));});}});

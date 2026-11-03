@@ -228,3 +228,8 @@
 @container (max-width:620px){.sot-row{grid-template-columns:minmax(48px,1fr) minmax(0,58px) minmax(0,42px) 52px minmax(0,62px);gap:8px;padding:6px 8px}.sot-row .opt,.sot-row .xs{display:none}.sot-row .mono{font-size:13px}.sot-d{font-size:13px}
  .sot-row .kd-chip{min-width:46px;padding:0 4px;font-size:13px}}
 @container (max-width:300px){.sot-row{grid-template-columns:minmax(44px,1fr) minmax(0,54px) 50px minmax(0,58px);gap:6px}.sot-row .xxs{display:none}}
+/* Ranked tab (matchmaking leaderboard): mode and season bar, level chips 1-10 in the matchmaking tier colours. */
+.tkr-bar{display:flex;gap:10px;align-items:center}
+.rk-ranked{grid-template-columns:40px minmax(0,1fr) 70px 90px 90px 110px 80px}
+.tkr-lv{display:inline-flex;align-items:center;justify-content:center;width:30px;height:26px;clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);font-weight:700;font-size:14px;color:#141619;background:#7d858e}
+.tkr-lv4,.tkr-lv5{background:#8fae5a}.tkr-lv6,.tkr-lv7{background:#e8bd68}.tkr-lv8,.tkr-lv9{background:#f08a3c}.tkr-lv10{background:#f05a4f}

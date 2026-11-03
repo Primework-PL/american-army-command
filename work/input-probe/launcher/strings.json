@@ -3730,5 +3730,41 @@
  "sotHint": {
   "en": "Move over the chart or use the arrow keys to read each point.",
   "pl": "Najedź na wykres lub użyj strzałek, by odczytać każdy punkt."
+ },
+ "tkrTab": {
+  "en": "Ranked",
+  "pl": "Ranked"
+ },
+ "tkrLead": {
+  "en": "Matchmaking Elo, {s}. Players appear after {n} placement matches.",
+  "pl": "Elo z matchmakingu, {s}. Gracze pojawiają się po {n} meczach kwalifikacyjnych."
+ },
+ "tkrElo": {
+  "en": "Elo",
+  "pl": "Elo"
+ },
+ "tkrLevel": {
+  "en": "Level",
+  "pl": "Poziom"
+ },
+ "tkrMatches": {
+  "en": "Matches",
+  "pl": "Mecze"
+ },
+ "tkrWld": {
+  "en": "W-L-D",
+  "pl": "W-P-R"
+ },
+ "tkrWin": {
+  "en": "Win %",
+  "pl": "Wygrane %"
+ },
+ "tkrNone": {
+  "en": "No ranked players in this season and mode yet.",
+  "pl": "Brak graczy ranked w tym sezonie i trybie."
+ },
+ "tkrSeason": {
+  "en": "Season",
+  "pl": "Sezon"
  }
 }

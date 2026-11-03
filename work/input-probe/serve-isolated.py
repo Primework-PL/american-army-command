@@ -52,6 +52,23 @@ GIFS=Gifs()
 CLANS=Clans(DATA/'aa-clans.json',ACCOUNTS);STATS.attach_clans(CLANS);ADMIN.clans=CLANS
 # Bug reports (bugs.py, aa-bugs.json + bug-shots/): players and guests send, staff triage in play, admins in the console.
 BUGS=Bugs(DATA/'aa-bugs.json');ADMIN.bugs=BUGS
+# Ranked matchmaking (matchmaking.py, docs/COMPETITIVE-PLAN.md): queues, ready check, veto, match servers, Elo, seasons.
+# Match servers: AAC_MM_ALLOCATOR=pool (reserved aac-game@mm1..mm4 through aac-control; default when /opt/aac/servers
+# exists), local (starts node aa-server.mjs here, development) or stub (no server, UI work and tests).
+from matchmaking import Matchmaking,MatchmakingError,StubAllocator,PoolAllocator,LocalAllocator
+PUBLIC_HOST=os.environ.get('AAC_PUBLIC_HOST','')  # shown to native PC players in the match lobby (e.g. play.aao285.gg)
+def _match_server(mid):
+ # the relay entry of the server that published itself for this match (aa-server.mjs sends {"match": id}); native PC
+ # players connect to its public game port (cross-play: browser, desktop launcher and native clients share the server)
+ x=next((x for x in RELAY.server_list() if str(x.get('match') or '')==str(mid)),None)
+ if not x:return None
+ port=(x.get('public') or {}).get('1716')
+ return {'address':x['address'],'native':f'{PUBLIC_HOST or RELAY.public_host}:{port}' if isinstance(port,int) else None}
+MM=Matchmaking(DATA/'aa-matchmaking.json',ACCOUNTS,find_server=_match_server)
+_alloc=os.environ.get('AAC_MM_ALLOCATOR') or ('pool' if os.path.isdir('/opt/aac/servers') else 'stub')
+if _alloc=='pool':MM.allocator=PoolAllocator(lambda:MM)
+elif _alloc=='local':MM.allocator=LocalAllocator(lambda:MM,os.environ.get('AAC_MM_RELAY',''),os.environ.get('AAC_MM_LAUNCHER',''),TRACKER_KEY,DATA/'match-logs')
+ADMIN.mm=MM
 # Deploy migration: the account named in AAC_OWNER (e.g. zibi) gets the Owner role and the red "AAO285 DEV" mark at
 # start; written to the audit log once, when something changed.
 OWNER=os.environ.get('AAC_OWNER','').strip()
@@ -111,7 +128,7 @@ from ratelimit import AuthLimiter,Limited
 LIMITER=AuthLimiter()
 # POSTs that are not made by the launcher page itself: the game servers' tracker feed (server key) and the admin console
 # (own X-AAC-Admin header check in _admin).
-CSRF_EXEMPT=('/api/tracker','/api/admin/')
+CSRF_EXEMPT=('/api/tracker','/api/admin/','/api/mm/server/')
 def cross_site(headers):
  """True when a POST did not come from our own page: an Origin of another host, a browser that says cross-site, or a
  body that is not JSON (HTML forms can only send form encodings and text/plain, never application/json)."""
@@ -231,7 +248,7 @@ class Handler(SimpleHTTPRequestHandler):
            'listen':False,'mode':'Standard','country':'pl','official':server_class_of(x)['class']=='official','test':False,'password':x['password'],'players':x['players'],'maxPlayers':x['maxPlayers'],
            'status':'online','publicPorts':x['public'],'playerNames':x.get('names',[]),
            # official / authorized / unauthorized / modded, its display label, whether stats count, and why it is modded.
-           'class':server_class_of(x)['class'],'classLabel':server_class_of(x)['label'],'tracked':server_class_of(x)['tracked'],'classReasons':server_class_of(x)['reasons']} for x in RELAY.server_list()]
+           'class':server_class_of(x)['class'],'classLabel':server_class_of(x)['label'],'tracked':server_class_of(x)['tracked'],'classReasons':server_class_of(x)['reasons']} for x in RELAY.server_list() if not x.get('match') or self._server_key_ok()]  # ranked match servers are private (their players get the address from /api/mm; our game servers with the key see them)
     live.sort(key=lambda s:(int(_re.search(r'#(\d+)',s['name']).group(1)) if _re.search(r'#(\d+)',s['name']) else 999,s['name'].lower()))# Official Server #1 before #2
     roster={x['address']:x.get('roster') for x in RELAY.server_list()}
     for x in live:x['playerList']=server_players(roster.get(x['address']),x['playerNames'])
@@ -243,7 +260,8 @@ class Handler(SimpleHTTPRequestHandler):
     if not TRACKER_KEY or not hmac.compare_digest(key,TRACKER_KEY):return self._json(403,{'error':'forbidden'})
     q=dict(urllib.parse.parse_qsl(urllib.parse.urlsplit(self.path).query));name=RELAY.owner_of(q.get('address',''));u=ACCOUNTS.find(name) if name else None
     role=ACCOUNTS.role(u) if u else 'player';ban=ACCOUNTS.active_ban(u) if u else None
-    return self._json(200,{'account':u['username'] if u else None,'role':role,'admin':role in ('game_admin','head_admin','owner'),'banned':bool(ban)})
+    return self._json(200,{'account':u['username'] if u else None,'role':role,'admin':role in ('game_admin','head_admin','owner'),'banned':bool(ban),
+                           'native':RELAY.is_native(q.get('address',''))})  # native PC client through a UDP gateway (no launcher session)
    if method=='POST' and path=='/api/tracker':
     key=self.headers.get('X-Tracker-Key','')
     if not key or CLASSES.operator_of(key) is None:return self._json(403,{'error':'forbidden'})
@@ -255,6 +273,7 @@ class Handler(SimpleHTTPRequestHandler):
     if not cls['tracked']:return self._json(200,{'counting':False,'ignored':cls['class'],'reasons':cls['reasons'],'written':0})
     try:return self._json(200,TRACKER.ingest(report))
     except TrackerError as e:return self._json(e.status,{'error':str(e)})
+   if path.startswith('/api/mm/') or path=='/api/stats/ranked':return self._mm(method,path,t)
    if method=='GET' and path.startswith('/api/stats/'):return self._json(*STATS.handle(path,urllib.parse.urlsplit(self.path).query,t))
    if method=='GET' and path.startswith('/api/profile/'):
     body=ACCOUNTS.profile(urllib.parse.unquote(path.rsplit('/',1)[1]));pu=ACCOUNTS.find(body['username']);body['clan']=CLANS.brief(pu['id']) if pu else None
@@ -405,6 +424,41 @@ class Handler(SimpleHTTPRequestHandler):
     return self._send(200,shot[0],shot[1],headers=[('X-Content-Type-Options','nosniff'),('Content-Security-Policy',"default-src 'none'")])
    return self._json(200,BUGS.view(bug,staff=staff))
   except BugError as e:return self._json(e.status,{'error':str(e)})
+ # Ranked matchmaking (matchmaking.py). Players: GET /api/mm/state (poll), /api/mm/history/<name>; POST /api/mm/queue
+ # {mode}, /leave, /accept {id}, /decline {id}, /ban {match,map}, /party/invite {player}, /party/accept|decline {leader},
+ # /party/leave, /party/kick {player}. Public: GET /api/stats/ranked?mode=&season=&page= (website CORS like /api/stats/).
+ # Match game servers (official key + the match's own key): GET /api/mm/server/<id>, POST /api/mm/server/<id> {event}.
+ def _server_key_ok(self):
+  key=self.headers.get('X-Tracker-Key','');return bool(TRACKER_KEY) and hmac.compare_digest(key,TRACKER_KEY)
+ def _mm(self,method,path,t):
+  q=dict(urllib.parse.parse_qsl(urllib.parse.urlsplit(self.path).query))
+  try:
+   m=re.fullmatch(r'/api/mm/server/(\d{1,9})',path)
+   if m:
+    key=self.headers.get('X-Tracker-Key','')
+    if not TRACKER_KEY or not hmac.compare_digest(key,TRACKER_KEY):return self._json(403,{'error':'forbidden'})
+    mk=self.headers.get('X-Match-Key','')
+    if method=='GET':return self._json(200,MM.server_info(m.group(1),mk))
+    return self._json(200,MM.server_event(m.group(1),mk,self._body()))
+   if method=='GET' and path=='/api/stats/ranked':
+    try:me=ACCOUNTS.user(t)['username']
+    except AccountError:me=None
+    return self._json(200,MM.leaderboard(q.get('mode','5v5'),q.get('season') or None,q.get('page',1),me=me))
+   if method=='GET' and path.startswith('/api/mm/history/'):
+    return self._json(200,MM.history(urllib.parse.unquote(path.rsplit('/',1)[1]),q.get('mode') or None))
+   u=ACCOUNTS.user(t)
+   if method=='GET' and path=='/api/mm/state':return self._json(200,MM.state(u))
+   if method!='POST':return self._json(404,{'error':'Unknown matchmaking address'})
+   b=self._body();act=path[len('/api/mm/'):]
+   acts={'queue':lambda:MM.join_queue(u,str(b.get('mode','')),str(b.get('platform') or 'any')),'leave':lambda:MM.leave_queue(u),
+         'accept':lambda:MM.accept(u,str(b.get('id',''))),'decline':lambda:MM.accept(u,str(b.get('id','')),ok=False),
+         'ban':lambda:MM.ban(u,str(b.get('match','')),str(b.get('map',''))),
+         'party/invite':lambda:MM.party_invite(u,str(b.get('player',''))),'party/accept':lambda:MM.party_answer(u,str(b.get('leader','')),True),
+         'party/decline':lambda:MM.party_answer(u,str(b.get('leader','')),False),'party/leave':lambda:MM.party_leave(u),
+         'party/kick':lambda:MM.party_leave(u,kick=str(b.get('player','')))}
+   if act not in acts:return self._json(404,{'error':'Unknown matchmaking action'})
+   acts[act]();return self._json(200,MM.state(u))
+  except MatchmakingError as e:return self._json(e.status,{'error':str(e),**e.extra})
  def end_headers_plain(self):super().end_headers()
  def send_head(self):
   # Byte ranges (206) for static files: browsers need them to seek in video and audio.
@@ -488,4 +542,5 @@ if __name__=='__main__':
  parser.add_argument('--udp-host',default=os.environ.get('AAC_UDP_HOST','0.0.0.0'));parser.add_argument('--udp-offset',type=int,default=int(os.environ.get('AAC_UDP_OFFSET','0')))
  args=parser.parse_args();RELAY.public_host=args.udp_host;RELAY.port_offset=args.udp_offset
  print(f'http://127.0.0.1:{args.port}/launcher.html',flush=True)
+ MM.start()
  ThreadingHTTPServer(('127.0.0.1',args.port),Handler).serve_forever()

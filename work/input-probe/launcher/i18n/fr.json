@@ -1244,5 +1244,14 @@
 "sotHonorAll":"L'honneur compte toutes les cartes.",
 "sotChart":"{m} {b}, {f} – {t}",
 "sotShowMore":"Afficher plus",
-"sotHint":"Survolez le graphique ou utilisez les flèches pour lire chaque point."
+"sotHint":"Survolez le graphique ou utilisez les flèches pour lire chaque point.",
+"tkrTab":"Ranked",
+"tkrLead":"Elo du matchmaking, {s}. Les joueurs apparaissent après {n} matchs de placement.",
+"tkrElo":"Elo",
+"tkrLevel":"Niveau",
+"tkrMatches":"Matchs",
+"tkrWld":"V-D-N",
+"tkrWin":"Victoires %",
+"tkrNone":"Pas encore de joueur ranked dans cette saison et ce mode.",
+"tkrSeason":"Saison"
 }
