@@ -56,6 +56,8 @@ let frameLimitMs=0,exitReported=false;const menuWatch={ctrl:0,scanAt:-1e9,frames
 //   nobody; a server connection stays alive), the frame limit comes back when the page is shown again.
 let backgroundLimit=null;
 function sessionControl(m){if(m.kind==='fpsLimit'){const f=Number(m.fps)||0;if(backgroundLimit!==null)backgroundLimit=f>0?1000/f:0;else frameLimitMs=f>0?1000/f:0;return true;}
+ // the player's ini files at the start and now (the game's own menus save there); the launcher reads them on leave
+ if(m.kind==='ini'){let files=null;try{files=liveSession.iniFiles?.()||null;}catch{}self.postMessage({status:'INI',id:m.id,files});return true;}
  if(m.kind==='background'){if(m.hidden&&backgroundLimit===null){backgroundLimit=frameLimitMs;frameLimitMs=200;}else if(!m.hidden&&backgroundLimit!==null){frameLimitMs=backgroundLimit;backgroundLimit=null;}return true;}
  if(m.kind==='closeGameSettings'){const s=liveSession;let r={ok:false,error:'no settings page'};
   try{const page=menuWatch.ctrl&&s.readObject(menuWatch.ctrl,['ActivePage']).ActivePage;if(page&&s.objectClass(page)==='AAMainMenu'){s.key('Escape',true);setTimeout(()=>liveSession.key('Escape',false),120);r={ok:true};}}

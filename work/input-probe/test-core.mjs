@@ -752,6 +752,8 @@ export async function testEngine(read, clock={unixMs:()=>Date.now(),monotonicMs:
  // says "You are still busy initiating the last action". The 0.2 is one double in .rdata (RVA 0x3bb738, used only at
  // 0x10462fa5); 0 lets the next action through at once. Only when the value is the expected 0.2 (same Engine.dll).
  {const at=0x3000000+0x3bb738;if(view.getFloat64(at,true)===0.2){view.setFloat64(at,0,true);logs.push('[launcher] action delay 0.2 s -> 0 (fast grenade draw)');}}
+ // ini files as the game starts with them (session.iniFiles compares the game's own later saves with these)
+ var iniAtStart=new Map([...overlay].filter(([k])=>/^System\/(ArmyOps|User)\.ini$/.test(k)).map(([k,v])=>[k,v.slice()]));
  // The 2.8.5 client never hosts: only Server.exe sets GIsServer=1 (GIsClient stays 1 here, a listen host). Without it
  // LoadMap does not call Listen and no game socket is opened. Set for sessions that start with ?listen.
  if(/\?listen\b/i.test(startupMap||'')){put(exports['?GIsServer@@3HA'],1);logs.push('[launcher] GIsServer=1 for a listen host (as Server.exe sets it)');}
@@ -899,6 +901,10 @@ export async function testEngine(read, clock={unixMs:()=>Date.now(),monotonicMs:
     // Exit/Quit requested by the game (menu button or console EXIT/QUIT: appRequestExit sets GIsRequestingExit and posts
     // WM_QUIT). The browser has no process to end: the caller asks this after each tick and leaves the game its own way.
     exitRequested(){const flag=exports['?GIsRequestingExit@@3HA'];return !!(ui.session.quitRequested||(flag&&get(flag)));},
+    // The player's ini files as the session started (after the browser fixes) and as the game holds them now (its own
+    // menus save there); the launcher takes what changed into the account when the player leaves (owner, 4 Nov).
+    iniFiles(){const dec=d=>d?new TextDecoder('latin1').decode(d):null,out={start:{},now:{}};
+     for(const n of ['ArmyOps.ini','User.ini']){out.start[n]=dec(iniAtStart.get('System/'+n));out.now[n]=dec(overlay.get('System/'+n));}return out;},
     // Class name of a live object (e.g. the GUI page on top of the menu stack).
     objectClass(address){try{return address?objectName(get(address+0x28)):null;}catch{return null;}},
     // Load an object by full name through the original UObject::StaticLoadObject (packages are decrypted by the engine's

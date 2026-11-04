@@ -1927,10 +1927,31 @@ $('#exitGame').onclick=()=>leaveGame('exit');
 //   "Game's own settings" button keeps the original page (key bindings) open instead.
 const serverSession=()=>!!(selectedTarget&&selectedTarget.address);
 let gameLeave=null;const gameWatch={lastLive:0,panel:null,kind:''};
+// Browser game (owner, 4 Nov): what the player changed in the game's own menus (mouse sensitivity / invert, sound and
+// music volume, brightness / contrast / gamma) goes into the account when he leaves, like after the original game in the
+// app. Compared with the ini files the session started with, so values the browser sets itself never count; the
+// resolution and full screen stay the launcher's (the browser sets them).
+function browserIniChanges(f,s){const out={};if(!f?.start||!f?.now)return out;const num=v=>v===undefined||v===''?NaN:Number(v);
+ const pick=(file,sec,key)=>{const a=iniKey(f.start[file],sec,key),b=iniKey(f.now[file],sec,key);return b!==undefined&&a!==b?b:undefined;};
+ const U='User.ini',A='ArmyOps.ini',W='WinDrv.WindowsClient',AL='ALAudio.ALAudioSubsystem',mv=Number(s.masterVolume??1)||1;let v,n;
+ if((v=pick(U,'Engine.PlayerInput','MouseSensitivity'))!==undefined&&(n=num(v))>0&&n<=100)out.mouseSensitivity=Math.round(n*100)/100;
+ if((v=pick(U,'Engine.PlayerInput','bInvertMouse'))!==undefined&&/^(true|false)$/i.test(v))out.invertMouse=/^true$/i.test(v);
+ if((v=pick(A,AL,'SoundVolume'))!==undefined&&(n=num(v))>=0&&n<=1)out.effectsVolume=Math.round(Math.min(1,n/mv)*100)/100;
+ if((v=pick(A,AL,'MusicVolume'))!==undefined&&(n=num(v))>=0&&n<=1)out.musicVolume=Math.round(Math.min(1,n/mv)*100)/100;
+ if((v=pick(A,W,'Brightness'))!==undefined&&(n=num(v))>=0&&n<=1)out.brightness=Math.round(n/0.8*100)/100;
+ if((v=pick(A,W,'Contrast'))!==undefined&&(n=num(v))>=0&&n<=1)out.contrast=Math.round(n/0.7*100)/100;
+ if((v=pick(A,W,'Gamma'))!==undefined&&(n=num(v))>=0.5&&n<=2.5)out.gamma=Math.round(n*100)/100;
+ return out;}
+function takeGameIni(){if(!worker||!me||!gameRunning)return Promise.resolve();const w=worker,id=Date.now()+7;
+ return new Promise(res=>{let done=false;const end=()=>{if(done)return;done=true;w.removeEventListener('message',on);res();};
+  const on=({data})=>{if(data?.status!=='INI'||data.id!==id)return;const ch=browserIniChanges(data.files,localSettings());
+   if(!Object.keys(ch).length)return end();api('settings',ch).catch(e=>console.warn('game settings not saved',e.message)).finally(end);};
+  w.addEventListener('message',on);try{w.postMessage({kind:'ini',id});}catch{end();}setTimeout(end,1500);});}
 function leaveGame(reason){if(gameLeave)return;gameLeave={reason,at:Date.now()};sbUI?.close();const b=$('#exitGame');if(b)b.disabled=true;hideGamePanel();
+ const iniTaken=takeGameIni();
  let finished=false;const finish=frozen=>{if(finished)return;finished=true;const note=frozen?'frozen':reason==='lost'||reason==='stopped'?reason:'';
   if(note)try{sessionStorage.setItem('aaLeaveNote',note);}catch{}
-  try{worker?.terminate();}catch{}worker=null;location.reload();};
+  iniTaken.finally(()=>{try{worker?.terminate();}catch{}worker=null;location.reload();});};
  setTimeout(()=>finish(true),2500);
  // The engine already said goodbye (Disconnect) or cannot any more (stopped, connection lost): just go.
  if(!worker||!gameRunning||reason==='disconnect'||reason==='lost'||reason==='stopped')return void setTimeout(()=>finish(false),reason==='disconnect'?400:0);
