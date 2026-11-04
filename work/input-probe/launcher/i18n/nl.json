@@ -1709,5 +1709,8 @@
 "mdd_veteran":"Gespeelde rondes: brons 50, zilver 250, goud 1.000.",
 "mdd_leader":"Leiderschapspunten: brons 100, zilver 1.000, goud 5.000.",
 "mdd_mapExpert":"20 verschillende kaarten gespeeld.",
-"mdd_conduct":"100 rondes zonder ROE-straffen."
+"mdd_conduct":"100 rondes zonder ROE-straffen.",
+"updForced":"AAO285 {v} is vereist: de launcher herstart over {n} s",
+"updForcedWait":"AAO285 {v} is vereist: het wordt geïnstalleerd zodra je het spel of de wachtrij verlaat",
+"updForcedJoin":"Werk AAO285 eerst bij naar {v}: wordt nu geïnstalleerd"
 }

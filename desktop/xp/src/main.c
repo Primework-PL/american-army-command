@@ -415,8 +415,11 @@ static DWORD WINAPI update_thread(LPVOID p){
  j=json_parse(r.body);free(r.body);x=json_get(j,"xp");ver=json_str(json_get(x,"version"),NULL);url=json_str(json_get(x,"url"),NULL);sha=json_str(json_get(x,"sha256"),NULL);
  if(ver&&url&&sha&&!strncmp(url,"https://",8)&&strlen(sha)==64&&newer(ver,APP_VERSION)){
   WCHAR msg[300],self[MAX_PATH],tmp[MAX_PATH],vw[20];u2w(ver,vw,20);
-  _snwprintf(msg,300,T("AAO285 Classic %s is available (you have %s). Download and install it now?","Dostępna jest wersja AAO285 Classic %s (masz %s). Pobrać i zainstalować teraz?"),vw,L"" APP_VERSION);
-  if(MessageBoxW(hw,msg,L"AAO285",MB_YESNO|MB_ICONINFORMATION)==IDYES){fsink f;char hex[65];
+  /* forced updates (owner, 5 Nov: "always force"): latest.json required:true -> no "No", it installs right away */
+  int req=json_true(json_get(j,"required"));
+  if(req)_snwprintf(msg,300,T("AAO285 Classic %s is required (you have %s). It downloads and installs now.","Wymagana jest wersja AAO285 Classic %s (masz %s). Pobiera się i instaluje teraz."),vw,L"" APP_VERSION);
+  else _snwprintf(msg,300,T("AAO285 Classic %s is available (you have %s). Download and install it now?","Dostępna jest wersja AAO285 Classic %s (masz %s). Pobrać i zainstalować teraz?"),vw,L"" APP_VERSION);
+  if(req?(MessageBoxW(hw,msg,L"AAO285",MB_OK|MB_ICONWARNING),1):MessageBoxW(hw,msg,L"AAO285",MB_YESNO|MB_ICONINFORMATION)==IDYES){fsink f;char hex[65];
    GetModuleFileNameW(NULL,self,MAX_PATH);_snwprintf(tmp,MAX_PATH,L"%s.new",self);
    f.h=CreateFileW(tmp,GENERIC_WRITE,0,NULL,CREATE_ALWAYS,0,NULL);
    if(f.h!=INVALID_HANDLE_VALUE){int ok=!http_request("GET",url,NULL,NULL,0,&r,fs_write,&f,NULL)&&r.status==200;CloseHandle(f.h);

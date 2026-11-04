@@ -4570,5 +4570,17 @@
  "mdd_conduct": {
   "en": "100 rounds without ROE penalties.",
   "pl": "100 rund bez kar ROE."
+ },
+ "updForced": {
+  "en": "AAO285 {v} is required: the launcher restarts in {n} s",
+  "pl": "Wymagana wersja AAO285 {v}: launcher uruchomi się ponownie za {n} s"
+ },
+ "updForcedWait": {
+  "en": "AAO285 {v} is required: it installs as soon as you leave the game or the queue",
+  "pl": "Wymagana wersja AAO285 {v}: zainstaluje się zaraz po wyjściu z gry lub kolejki"
+ },
+ "updForcedJoin": {
+  "en": "Update AAO285 to {v} first: it is installing now",
+  "pl": "Najpierw zaktualizuj AAO285 do {v}: instalacja trwa"
  }
 }

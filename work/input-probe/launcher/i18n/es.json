@@ -1709,5 +1709,8 @@
 "mdd_veteran":"Rondas jugadas: bronce 50, plata 250, oro 1000.",
 "mdd_leader":"Puntos de liderazgo: bronce 100, plata 1000, oro 5000.",
 "mdd_mapExpert":"Ha jugado 20 mapas distintos.",
-"mdd_conduct":"100 rondas sin penalizaciones de ROE."
+"mdd_conduct":"100 rondas sin penalizaciones de ROE.",
+"updForced":"Se requiere AAO285 {v}: el launcher se reinicia en {n} s",
+"updForcedWait":"Se requiere AAO285 {v}: se instalará en cuanto salgas de la partida o de la cola",
+"updForcedJoin":"Primero actualiza AAO285 a {v}: se está instalando"
 }

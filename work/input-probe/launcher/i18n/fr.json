@@ -1709,5 +1709,8 @@
 "mdd_veteran":"Manches jouées : bronze 50, argent 250, or 1 000.",
 "mdd_leader":"Points de commandement : bronze 100, argent 1 000, or 5 000.",
 "mdd_mapExpert":"A joué sur 20 cartes différentes.",
-"mdd_conduct":"100 manches sans pénalité ROE."
+"mdd_conduct":"100 manches sans pénalité ROE.",
+"updForced":"AAO285 {v} est requis : le launcher redémarre dans {n} s",
+"updForcedWait":"AAO285 {v} est requis : il s’installe dès que tu quittes la partie ou la file",
+"updForcedJoin":"Mets d’abord AAO285 à jour en {v} : installation en cours"
 }

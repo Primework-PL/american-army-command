@@ -1709,5 +1709,8 @@
 "mdd_veteran":"Gespielte Runden: Bronze 50, Silber 250, Gold 1.000.",
 "mdd_leader":"Führungspunkte: Bronze 100, Silber 1.000, Gold 5.000.",
 "mdd_mapExpert":"20 verschiedene Karten gespielt.",
-"mdd_conduct":"100 Runden ohne ROE-Strafen."
+"mdd_conduct":"100 Runden ohne ROE-Strafen.",
+"updForced":"AAO285 {v} ist erforderlich: Der Launcher startet in {n} s neu",
+"updForcedWait":"AAO285 {v} ist erforderlich: Es wird installiert, sobald du das Spiel oder die Warteschlange verlässt",
+"updForcedJoin":"Aktualisiere AAO285 zuerst auf {v}: wird jetzt installiert"
 }

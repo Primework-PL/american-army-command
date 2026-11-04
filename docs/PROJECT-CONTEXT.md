@@ -82,6 +82,10 @@ tracker, server classes (Official / Authorized / Unauthorized / Modded; only the
 - Fast grenade draw like 2.5 (no "You are still busy initiating the last action" block).
 - Cross-play always: one server pool, no separate servers per platform ("mobile only" maybe later).
 - Ranked 1v1 only on small maps.
+- Launcher updates are always forced (owner, 5 Nov): latest.json keeps `required: true` on every release (the app's own
+  check then has no "Later" and blocks play for an older version of its platform); the page restarts a downloaded
+  update after a 10 s countdown (never in a game / the queue) and blocks Join while an update waits; Classic installs
+  without asking.
 - New accounts are activated automatically (owner, 5 Nov 00:1x, changed from manual approval): Mail > Settings
   "Review new accounts" is off (aa-mail.json review=false). Staff can still reject / ban afterwards.
 - Players never install Wine: the Mac launcher bundles its runtime.

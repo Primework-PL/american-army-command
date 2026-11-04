@@ -299,12 +299,16 @@ const DESKTOP=typeof window.aao285Desktop?.gate==='function'?window.aao285Deskto
 // Desktop app: its version under the side menu (owner, 4 Nov) and toasts while it updates itself in the background.
 if(DESKTOP){DESKTOP.info?.().then(i=>{if(!i?.version)return;const p=document.createElement('p');p.className='hub-version hub-launcher-ver';p.textContent='Launcher v'+i.version;/* no build hash (owner, 4 Nov) */
   const v=document.querySelector('.hub-version');if(v)v.after(p);}).catch(()=>{});
- // a downloaded update waits for the player: a bar 'Launcher <v> is ready · Restart now / Later' (Later: it installs when
- // AAO285 is closed); never a restart by itself (4 Nov: a player in the queue lost his launcher)
+ // Forced updates (owner, 5 Nov: "always force"): a downloaded update shows 'AAO285 <v> is required' with a 10 s countdown
+ // and restarts the launcher by itself; never during a game, a native game or the matchmaking queue (4 Nov: a player in
+ // the queue lost his launcher): then it waits and goes right after. Join is blocked while an update waits.
+ const busyForUpdate=()=>{try{return gameRunning||running||nativeOn||!!mmUI?.state?.()?.queue;}catch{return true;}};// true until the whole page has loaded
  const updBar=v=>{let b=document.getElementById('updBar');if(!b){b=document.createElement('div');b.id='updBar';b.className='upd-bar';b.setAttribute('role','status');document.body.appendChild(b);}
   const txt=document.createElement('span');txt.textContent=t('updReady',{v});const go=document.createElement('button');go.type='button';go.className='btn btn-primary btn-small';go.textContent=t('updRestart');
   go.onclick=async()=>{if(gameRunning){toast(t('updAfterGame'));return;}go.disabled=true;if(!await DESKTOP.applyUpdate?.()){go.disabled=false;toast(t('updAfterGame'));}};
-  const later=document.createElement('button');later.type='button';later.className='btn btn-ghost btn-small';later.textContent=t('updLater');later.onclick=()=>{b.remove();toast(t('updOnQuit'));};b.replaceChildren(txt,go,later);};
+  b.replaceChildren(txt,go);window.aaUpdReady=v;
+  if(!b.dataset.timer){let left=10;b.dataset.timer=String(setInterval(async()=>{if(busyForUpdate()){left=10;txt.textContent=t('updForcedWait',{v});return;}
+   txt.textContent=t('updForced',{v,n:left});if(--left<0){clearInterval(Number(b.dataset.timer));go.disabled=true;if(!await DESKTOP.applyUpdate?.()){go.disabled=false;b.dataset.timer='';}}},1000));}};
  DESKTOP.updateStatus?.().then(s=>{if(s?.state==='ready')updBar(s.version);}).catch(()=>{});
  // older apps (0.1.2-0.1.7) have no bar of their own: the page (always the newest) compares latest.json with the app's
  // version every 10 minutes and offers the update (their own dialog / silent install)
@@ -313,7 +317,7 @@ if(DESKTOP){DESKTOP.info?.().then(i=>{if(!i?.version)return;const p=document.cre
    const v=j[{win32:'winVersion',darwin:'macVersion',linux:'linuxVersion'}[i.platform]]||j.version;if(!v||cmpV(v,i.version)<=0||document.getElementById('updBar'))return;
    const b=document.createElement('div');b.id='updBar';b.className='upd-bar';b.setAttribute('role','status');const tx=document.createElement('span');tx.textContent=t('updNew',{v,c:i.version});
    const go=document.createElement('button');go.type='button';go.className='btn btn-primary btn-small';go.textContent=t('updNow');go.onclick=()=>{if(gameRunning){toast(t('updAfterGame'));return;}DESKTOP.update?.();};
-   const x=document.createElement('button');x.type='button';x.className='btn btn-ghost btn-small';x.textContent=t('updLater');x.onclick=()=>b.remove();b.append(tx,go,x);document.body.appendChild(b);}catch{}};
+   window.aaUpdNeeded=v;b.append(tx,go);document.body.appendChild(b);if(!busyForUpdate())DESKTOP.update?.();}catch{}};
   setTimeout(chk,15000);setInterval(chk,10*60*1000);}
  DESKTOP.onUpdate?.(s=>{if(!s?.version)return;if(s.state==='ready')updBar(s.version);else if(s.state==='downloading'&&!s.progress)toast(t('updDownloading',{v:s.version}));
   else if(s.state==='installing')toast(t('updInstalling',{v:s.version}));else if(s.state==='failed')toast(t('updFailed',{v:s.version}));});}
@@ -1289,7 +1293,9 @@ function desktopMacEngine(){
  DESKTOP.onNative?.(s=>{if(s?.state==='mac-prefix')nativeCard('ncMacPrefix',t('ncMacPrefixHint'));});}
 desktopMacEngine();
 // Never a silent stop: any error on the way in (offline gate, server list, worker start) is shown (launchError).
-async function launchGame(srv){try{return await startGame(srv);}catch(e){console.error('launch',e);launchError(t('joinFailed',{e:String(e?.message||e).slice(0,160)}));
+async function launchGame(srv){if(DESKTOP&&(window.aaUpdReady||window.aaUpdNeeded)){const v=window.aaUpdReady||window.aaUpdNeeded;toast(t('updForcedJoin',{v}));
+  if(window.aaUpdReady)DESKTOP.applyUpdate?.();else DESKTOP.update?.();return;}
+ try{return await startGame(srv);}catch(e){console.error('launch',e);launchError(t('joinFailed',{e:String(e?.message||e).slice(0,160)}));
  if(running&&!gameRunning){$('#progressText').textContent=t('stopped');$('#progressDetail').textContent=String(e?.message||e).slice(0,300);$('#progressDetail').classList.remove('hidden');}}}
 async function startGame(srv){
  if(running)return toast(t('joinRunning'));

@@ -1709,5 +1709,8 @@
 "mdd_veteran":"Odehraná kola: bronz 50, stříbro 250, zlato 1 000.",
 "mdd_leader":"Body velení: bronz 100, stříbro 1 000, zlato 5 000.",
 "mdd_mapExpert":"Odehráno 20 různých map.",
-"mdd_conduct":"100 kol bez trestů ROE."
+"mdd_conduct":"100 kol bez trestů ROE.",
+"updForced":"Je vyžadována verze AAO285 {v}: launcher se restartuje za {n} s",
+"updForcedWait":"Je vyžadována verze AAO285 {v}: nainstaluje se hned po odchodu ze hry nebo fronty",
+"updForcedJoin":"Nejprve aktualizuj AAO285 na {v}: instaluje se"
 }

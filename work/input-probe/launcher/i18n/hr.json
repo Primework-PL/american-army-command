@@ -1709,5 +1709,8 @@
 "mdd_veteran":"Odigrane runde: bronca 50, srebro 250, zlato 1000.",
 "mdd_leader":"Bodovi vodstva: bronca 100, srebro 1000, zlato 5000.",
 "mdd_mapExpert":"Odigrano 20 različitih karata.",
-"mdd_conduct":"100 rundi bez ROE kazni."
+"mdd_conduct":"100 rundi bez ROE kazni.",
+"updForced":"Potrebna je verzija AAO285 {v}: launcher se ponovno pokreće za {n} s",
+"updForcedWait":"Potrebna je verzija AAO285 {v}: instalira se čim izađeš iz igre ili reda",
+"updForcedJoin":"Najprije ažuriraj AAO285 na {v}: instalacija je u tijeku"
 }
