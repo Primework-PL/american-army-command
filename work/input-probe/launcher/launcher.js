@@ -8,6 +8,7 @@ import {initClans} from './clans.mjs';
 import {initBugs} from './bugs.mjs';
 import {initIdeas} from './ideas.mjs';
 import {initScoreboard} from './scoreboard.mjs';
+import {initKillFeed} from './kill-feed-ui.mjs';
 import {initMatchmaking} from './matchmaking.mjs';
 import {initMobileApp} from './mobile-app.mjs';
 import {initOfflineFiles} from './offline-files.mjs';
@@ -1436,7 +1437,7 @@ function revealGame(){clearTimeout(reveal.timer);if(gameRunning)return;if(dl.byt
  setTimeout(leaveLoadingView,REVEAL_FADE_MS+60);}
 // The loading card and slideshow stay under the fading-in game until the fade ends (crossfade, not via black).
 function leaveLoadingView(){stopLoadingSlides();$('#download').classList.add('hidden');document.body.classList.add('playing');$('#home').classList.add('hidden');}
-function showGame(crossfade){if(gameRunning)return;gameRunning=true;gameAudio?.release(REVEAL_FADE_MS);startTouchControls();phoneIdle();closeAll();stopDownloadTimer();if(!crossfade)leaveLoadingView();$('#game').classList.remove('hidden');$('#screen').focus();
+function showGame(crossfade){if(gameRunning)return;gameRunning=true;if(serverSession())setTimeout(()=>kfUI?.start(),0);gameAudio?.release(REVEAL_FADE_MS);startTouchControls();phoneIdle();closeAll();stopDownloadTimer();if(!crossfade)leaveLoadingView();$('#game').classList.remove('hidden');$('#screen').focus();
  const srv=selectedTarget||servers.find(x=>x.id===selectedServer);$('#gameServer').textContent=srv?srv.name+' · '+srv.map:'';setGameStatus(0);
  $('#gameHint').innerHTML=t('mouseHint');enterCount=2;setTimeout(()=>{$('#gameHint').textContent='';},8000);}
 // Opening intro and menu music (owner's decision). The engine's own Bink intro (Movies/m_bink_aasf_intro.bik) does not
@@ -1951,7 +1952,7 @@ function takeGameIni(){if(!worker||!me||!gameRunning)return Promise.resolve();co
   const on=({data})=>{if(data?.status!=='INI'||data.id!==id)return;const ch=browserIniChanges(data.files,localSettings());
    if(!Object.keys(ch).length)return end();api('settings',ch).catch(e=>console.warn('game settings not saved',e.message)).finally(end);};
   w.addEventListener('message',on);try{w.postMessage({kind:'ini',id});}catch{end();}setTimeout(end,1500);});}
-function leaveGame(reason){if(gameLeave)return;gameLeave={reason,at:Date.now()};sbUI?.close();const b=$('#exitGame');if(b)b.disabled=true;hideGamePanel();
+function leaveGame(reason){if(gameLeave)return;gameLeave={reason,at:Date.now()};sbUI?.close();kfUI?.stop();const b=$('#exitGame');if(b)b.disabled=true;hideGamePanel();
  const iniTaken=takeGameIni();
  let finished=false;const finish=frozen=>{if(finished)return;finished=true;const note=frozen?'frozen':reason==='lost'||reason==='stopped'?reason:'';
   if(note)try{sessionStorage.setItem('aaLeaveNote',note);}catch{}
@@ -2133,6 +2134,8 @@ var sbUI=initScoreboard({el,t,api,nf,flagImg,countryName,insignia,levelBadge:(..
  inGame:()=>gameRunning&&!gameLeave&&serverSession(),address:()=>selectedTarget?.address,stage:()=>$('.game-stage'),
  openSettings:()=>openGameSettings(false),focusGame:()=>screen?.focus()});
 $('#scoreBtn')?.addEventListener('click',()=>sbUI.toggle());
+// Kill feed top right (kill-feed-ui.mjs, events from /api/kills) while the browser game is on a server.
+var kfUI=initKillFeed({el,api,me:()=>me,inGame:()=>gameRunning&&!gameLeave&&serverSession(),address:()=>selectedTarget?.address,stage:()=>$('.game-stage')});
 $('#gameBug').onclick=async()=>{document.exitPointerLock?.();const b=await gameSnapshot();bugUI.openReport({shotBlob:b});};
 
 // Player profile (personnel jacket) and Tracker: shared with the website (tracker-ui.mjs, tracker-ui.css).

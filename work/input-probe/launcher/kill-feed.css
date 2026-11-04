@@ -1,0 +1,17 @@
+/* Kill feed over the browser game (kill-feed-ui.mjs): top right of .game-stage, newest on top, fades out. */
+.kfeed{position:absolute;top:12px;right:12px;z-index:5;display:flex;flex-direction:column;align-items:flex-end;gap:4px;pointer-events:none;
+ font:600 14px/1 var(--aac-font-body,Inter,sans-serif)}
+.kf-row{display:flex;align-items:center;gap:8px;padding:5px 10px;border-radius:5px;background:rgba(10,12,15,.72);
+ box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);animation:kf-in .18s ease-out;transition:opacity .4s,transform .4s;pointer-events:auto}
+.kf-row.me-in{background:rgba(40,30,10,.78);box-shadow:inset 0 0 0 1px rgba(217,164,65,.85)}
+.kf-row.tk{box-shadow:inset 0 0 0 1px rgba(255,140,40,.8)}
+.kf-row.out{opacity:0;transform:translateX(12px)}
+@keyframes kf-in{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.kf-row{animation:none;transition:none}}
+.kf-n{max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-shadow:0 1px 2px rgba(0,0,0,.8)}
+.kf-n.ours,.kf-n.t0{color:#7db7f0}.kf-n.theirs,.kf-n.t1{color:#f08a76}.kf-n.me{color:#f2c96b}.kf-n.t255,.kf-n.tundefined{color:#d8dde3}
+.kf-w{display:inline-flex;width:58px;height:18px;color:#e9ecef;filter:drop-shadow(0 1px 1px rgba(0,0,0,.8))}
+.kf-w svg,.kf-hs svg{width:100%;height:100%}
+.kf-hs{display:inline-flex;width:16px;height:16px;color:#ff5a4a}
+.kf-tk{padding:1px 4px;border-radius:3px;background:#c4581c;color:#fff;font:700 10px/1.3 var(--aac-font-display,sans-serif);letter-spacing:.08em}
+@media (max-width:760px){.kfeed{top:52px;font-size:12px}.kf-w{width:44px;height:14px}.kf-n{max-width:110px}}
