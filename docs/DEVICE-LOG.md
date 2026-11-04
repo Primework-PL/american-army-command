@@ -3,6 +3,38 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-04 [PC] Ranked: Pool Day 1v1 fixes live (ad9953f); MAC task: round start freeze 10 s -> 7 s
+
+**Owner's Pool Day 1v1.** The map plays well. Three problems:
+- the HUD showed 17 rounds;
+- the game went on after the deciding round;
+- the result was a 0-1 forfeit.
+
+**Causes and fixes (live; aac-launcher, pl1, pl2 and mm1 restarted at 0 players):**
+- **Join pairing (aa-server.mjs).** Two players joining at once log name, name, address, address. With one pending
+  name, zibi was never seen and team A "forfeited" after 120 s. Names now wait in a queue (FIFO).
+- **Round wins (match-mode.mjs).** TeamInfo.Score never moves on our servers (`ScoreAGPObjective ... Accessed None
+  'Scorer'`), so no round was ever counted, in any match. The round winner is now:
+  - the engine's score change, if there is one;
+  - otherwise the team still alive while the other is out (Pawn.Health from each controller);
+  - otherwise a draw.
+  - The game shows "Round N: <name> · a - b (first to 4)".
+- **Match end.** At more than rounds/2 wins (or after all rounds) the game shows "<name> wins the match 4 - 1" and
+  the result goes to the launcher. Everybody is kicked back to the launcher 12 s later.
+- **HUD.** RoundsPerMatch now uses the config's rounds (it was rounds+10).
+- **Configs (matchmaking.py, owner).**
+  - 1v1: 7 rounds (first to 4), 3 min.
+  - 4v4 and 5v5 share TEAM_CONFIG: 25 rounds max = first to 13, 4 min. They also share TEAM_POOL, the big maps
+    without SF Snake Plain.
+  - aac-control (/opt/aac/bin, deployed) allows up to 30 rounds.
+  - The lobby shows "First to 4 wins · 7 rounds max · 3 min".
+- **Test:** test-match-mode.mjs (fake engine), in npm test.
+- **MAC, please:** check the elimination rule on a real server with a native and a browser client. A suicide during
+  the preparation period counts the other side as alive.
+- **MAC, task (owner):** cut the round start freeze ("Mission Preparation Period", 10 s) to **7 s on every server**,
+  public and ranked. It is not an ini key in Default.ini, so it is likely an AGP_GameTeam / AGP_GameInfo property or
+  a state timer. Find it with the engine tooling and set it in server-control (all servers) or the ini, if it has one.
+
 ## 2026-11-04 [PC] Sign-up reworked (add412f, live): auto-detected country flag, e-mail required, Google/Discord off
 
 - **Country:** a flag picker. The country is detected without asking: the browser's time zone goes through
