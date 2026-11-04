@@ -3,6 +3,25 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-04 [MAC] Launcher: admin login replaced, language fixes; desktop universal macOS build (static deploy pending)
+
+- Join panel: the "Log in as administrator" box (admin password, spectator) is gone; it sent a console AdminLogin that
+  2.8.5 does not have. Staff from Game Admin up now see "You are server admin automatically on our servers" on official
+  servers (server-control.mjs makes them admin on join); everyone else sees nothing.
+- Account menu "My clan [TAG]" (and the matchmaking bars, bug-report dot) now repaint when the language changes; before,
+  the menu kept the language it was first drawn in ("Mój klan" in an English UI).
+- Polish error messages from the launcher server (accounts.py / serve-isolated.py: register, sign-in, settings, avatar,
+  friends) are shown in the chosen language (launcher.js serverText, 20 new err* keys in all 8 languages). The server
+  texts themselves are unchanged (no restart needed).
+- Translated: "Game client 2.8.5" in the hub, and the screen-reader labels of launcher.html (data-i18n-aria) and of
+  aao285.gg/servers (data-t-aria; sync-play.py re-run).
+- Desktop: desktopName "aao285.desktop" + linux.syncDesktopName (electron-builder warning); npm run dist:mac-universal
+  (afterPack skips the -temp halves so @electron/universal can merge them). Built once: AAO285-0.1.1-mac-universal.zip,
+  219.3 MB (219336969 bytes), x86_64 + arm64, ad-hoc signed; not uploaded.
+- Downloads: all four aao285.gg/downloads files and latest.json answer 200 (magic bytes MZ/PK/PK/ELF).
+- Static deploy needed (no restart): launcher.html, launcher/launcher.js, launcher/clans.mjs, launcher/matchmaking.mjs,
+  launcher/i18n/{de,nl,cs,hr,es,fr}.json; site/servers/{index.html,play-data.js}, site/tracker/clans.mjs.
+
 ## 2026-11-04 [PC] Launcher updates: offered or required (desktop 0.1.1); Windows installer 0.1.1 live
 
 - desktop/src/updates.js: reads latest.json at start and every 30 min. Newer version: offered once per run (Update

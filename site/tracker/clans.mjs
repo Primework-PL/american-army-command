@@ -173,5 +173,5 @@ export function initClans(x){
    onSubmit:async()=>{if(what.value==='disband'){await api('clans/staff/disband',{tag:c.tag,reason:reason.value});toast(t('clDisbanded'));await refresh();go('#/tracker');return;}
     const r=await api('clans/staff/rename',{tag:c.tag,name:name.value,newTag:tg.value.trim(),reason:reason.value});toast(t('saved'));await refresh();go('#/clan/'+encodeURIComponent(r.tag));}});}
 
- return {refresh,renderClan,clanView,jacketMeta,jacketActions,openCenter,createDialog,inviteDialog,get mine(){return mine;}};
+ return {refresh,paintMenu,renderClan,clanView,jacketMeta,jacketActions,openCenter,createDialog,inviteDialog,get mine(){return mine;}};
 }

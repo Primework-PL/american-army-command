@@ -212,4 +212,4 @@ export function initMatchmaking(x){
 
  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&me())poll();});
  setTimeout(poll,500);
- return {render,leave,poll,jacketPanel,levelBadge,t,state:()=>st};}
+ return {render,leave,poll,paintAll,jacketPanel,levelBadge,t,state:()=>st};}

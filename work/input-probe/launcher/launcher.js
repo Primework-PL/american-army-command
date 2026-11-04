@@ -51,8 +51,8 @@ const EXTRA={
  dlBrowserF1:{en:'Windows, macOS and Linux',pl:'Windows, macOS i Linux'},dlBrowserF2:{en:'Any up-to-date browser',pl:'Dowolna aktualna przeglądarka'},dlBrowserF3:{en:'Starts in under a minute',pl:'Start w mniej niż minutę'},dlBrowserGo:{en:'Play now',pl:'Graj teraz'},
  dlRecommended:{en:'Recommended',pl:'Polecane'}, dlForYou:{en:'For your computer',pl:'Dla Twojego komputera'}, dlDesktopF4:{en:'Predator AntiCheat built in',pl:'Wbudowany Predator AntiCheat'}, dlOsWindows:{en:'Windows',pl:'Windows'}, dlOsWindowsReq:{en:'Windows 10 / 11 · 64-bit · installer',pl:'Windows 10 / 11 · 64-bit · instalator'}, dlOsMac:{en:'macOS',pl:'macOS'}, dlOsMacReq:{en:'Apple silicon and Intel · macOS 12+',pl:'Apple silicon i Intel · macOS 12+'}, dlOsMacIntel:{en:'macOS Intel',pl:'macOS Intel'}, dlOsMacIntelReq:{en:'Intel Mac · macOS 12+',pl:'Mac z Intelem · macOS 12+'}, dlUnsignedNote:{en:'First start on Windows: if "Windows protected your PC" appears, click More info, then Run anyway. On macOS: right-click the app, Open.',pl:'Pierwszy start na Windows: jeśli pojawi się „System Windows ochronił ten komputer”, kliknij Więcej informacji, potem Uruchom mimo to. Na macOS: prawy przycisk na aplikacji, Otwórz.'}, dlOsLinux:{en:'Linux',pl:'Linux'}, dlOsLinuxReq:{en:'AppImage · 64-bit · Ubuntu, Fedora, Arch, SteamOS',pl:'AppImage · 64-bit · Ubuntu, Fedora, Arch, SteamOS'}, dlMacIntelLink:{en:'Intel Mac: direct download',pl:'Mac z Intelem: pobierz bezpośrednio'}, dlDesktopTitle:{en:'Desktop launcher',pl:'Launcher na komputer'},dlDesktopText:{en:'Our launcher installs the full America\'s Army 2.8.5 and keeps it up to date. On Windows it starts the original game with your PC\'s full power; on macOS and Linux it runs the built-in engine. Same account, servers and friends as in the browser.',pl:'Nasz launcher instaluje pełne America\'s Army 2.8.5 i dba o aktualizacje. Na Windows uruchamia oryginalną grę z pełną mocą komputera, na macOS i Linuksie wbudowany silnik. To samo konto, serwery i znajomi co w przeglądarce.'},
  dlDesktopF1:{en:'Windows 10/11, macOS 12+ and Linux (64-bit)',pl:'Windows 10/11, macOS 12+ i Linux (64-bit)'},dlDesktopF2:{en:'About 4.5 GB of disk space',pl:'Około 4,5 GB na dysku'},dlDesktopF3:{en:'Installs and updates the game for you',pl:'Instaluje i aktualizuje grę za Ciebie'},dlDesktopGo:{en:'Download for Windows',pl:'Pobierz na Windows'},dlDesktopGoMac:{en:'Download for macOS',pl:'Pobierz na macOS'},
- adminLogin:{en:'Log in as administrator',pl:'Zaloguj jako administrator'},adminPassword:{en:'Admin password',pl:'Hasło administratora'},joinSpectator:{en:'Join as spectator',pl:'Dołącz jako widz'},
- enterAdminPassword:{en:'Enter the admin password.',pl:'Wpisz hasło administratora.'},passwordProtected:{en:'Password required',pl:'Wymagane hasło'},
+ autoAdminNote:{en:'You are server admin automatically on our servers.',pl:'Na naszych serwerach jesteś automatycznie adminem serwera.'},errCountry:{en:'Invalid country.',pl:'Nieprawidłowy kraj.'},errPickCountry:{en:'Choose a country.',pl:'Wybierz kraj.'},errPasswordShort:{en:'The password must have at least 8 characters.',pl:'Hasło musi mieć co najmniej 8 znaków.'},errCurrentPassword:{en:'The current password is wrong.',pl:'Obecne hasło jest nieprawidłowe.'},errEmail:{en:'Invalid e-mail address.',pl:'Nieprawidłowy adres e-mail.'},errSessionExpired:{en:'Your session has expired, sign in again.',pl:'Logowanie wygasło, zaloguj się ponownie.'},errNotSignedIn:{en:'You are not signed in.',pl:'Nie zalogowano.'},errGameTicket:{en:'Invalid game ticket.',pl:'Nieprawidłowy bilet gry.'},errTooLarge:{en:'The request is too large.',pl:'Za duże żądanie.'},errNoPlayer:{en:'There is no player with this name.',pl:'Nie ma gracza o tej nazwie.'},errAddSelf:{en:'You cannot add yourself.',pl:'Nie możesz dodać siebie.'},errUnknownApi:{en:'Unknown API address.',pl:'Nieznany adres API.'},errSettings:{en:'Invalid settings.',pl:'Nieprawidłowe ustawienia.'},errValue:{en:'Invalid value: {k}.',pl:'Nieprawidłowa wartość: {k}.'},errAudioDevice:{en:'Invalid audio device.',pl:'Nieprawidłowe urządzenie audio.'},errResolution:{en:'Invalid resolution.',pl:'Nieprawidłowa rozdzielczość.'},errIniFiles:{en:'Allowed files: ArmyOps.ini, User.ini.',pl:'Dozwolone pliki: ArmyOps.ini, User.ini.'},errIniTooBig:{en:'{f} is too large (max. 256 KB).',pl:'{f} jest za duży (maks. 256 KB).'},errAvatar:{en:'Picture: PNG, JPEG or WebP, up to 200 KB.',pl:'Zdjęcie: PNG, JPEG lub WebP, do 200 KB.'},errRenameWait:{en:'The player name can be changed once every 24 hours. Try again in {t}.',pl:'Nazwę gracza można zmienić raz na 24 godziny. Spróbuj ponownie za {t}.'},hubVersion:{en:'Game client 2.8.5',pl:'Klient gry 2.8.5'},gameScreen:{en:'Game screen',pl:'Ekran gry'},chatChannels:{en:'Channels',pl:'Kanały'},
+ passwordProtected:{en:'Password required',pl:'Wymagane hasło'},
  donate:{en:'Donate',pl:'Wesprzyj'},perMonth:{en:'per month',pl:'miesięcznie'},
  donateIntro:{en:'The servers and the work on the game are paid for by players. Donate monthly and become a VIP: a thank-you you can see, never an advantage in the game.',pl:'Serwery i prace nad grą opłacają gracze. Wspieraj co miesiąc i zostań VIP-em: to widoczne podziękowanie, nigdy przewaga w grze.'},
  perkBadge:{en:'VIP badge next to your name in the chat, the online list and your Personnel Jacket',pl:'Odznaka VIP obok nicku w czacie, na liście online i w Personnel Jacket'},
@@ -213,10 +213,20 @@ const loc=()=>LANGS[lang]?.[1]||lang;// locale for dates and numbers
 const t=(k,vars)=>{const e=EXTRA[k]||STRINGS[k];let v=PACKS[lang]?.[k]??(e?(e[lang]??e.en):k);/* en-GB uses the English texts */if(vars)for(const [a,b] of Object.entries(vars))v=v.replace('{'+a+'}',b);return v;};
 function applyLanguage(){document.documentElement.lang=lang;$$('#language [data-lang]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lang===lang)));{const cur=$(`#language [data-lang="${lang}"]`),box=$('#langCurrent');if(cur&&box){box.querySelector('.lang-flag').innerHTML=cur.querySelector('svg,img').outerHTML;box.querySelector('.lang-name').textContent=LANGS[lang]?.[0]||lang;}}
  $$('[data-i18n]').forEach(el=>el.textContent=t(el.dataset.i18n));$$('[data-i18n-html]').forEach(el=>el.innerHTML=t(el.dataset.i18nHtml));
- $$('[data-i18n-placeholder]').forEach(el=>{el.placeholder=t(el.dataset.i18nPlaceholder);el.setAttribute('aria-label',el.placeholder);});$$('[data-i18n-aria]').forEach(el=>{el.setAttribute('aria-label',t(el.dataset.i18nAria));if(el.hasAttribute('title'))el.title=t(el.dataset.i18nAria);});setAuthMode(authMode);renderMe();renderServers();if(!$('#pageView').classList.contains('hidden'))renderRoute();}
+ $$('[data-i18n-placeholder]').forEach(el=>{el.placeholder=t(el.dataset.i18nPlaceholder);el.setAttribute('aria-label',el.placeholder);});$$('[data-i18n-aria]').forEach(el=>{el.setAttribute('aria-label',t(el.dataset.i18nAria));if(el.hasAttribute('title'))el.title=t(el.dataset.i18nAria);});setAuthMode(authMode);renderMe();clanUI?.paintMenu();bugUI?.paint();mmUI?.paintAll();renderServers();if(!$('#pageView').classList.contains('hidden'))renderRoute();}
 
+// Account and settings errors from the launcher server (accounts.py, serve-isolated.py) are written in Polish: shown in
+// the chosen language here. [pattern, key, captured variable]; unknown messages are shown as they come.
+const SERVER_TEXTS=[[/^Ta nazwa gracza jest już zajęta$/,'nameTaken'],[/^Nazwa gracza: /,'nameRule'],[/^Nieprawidłowa nazwa gracza lub hasło$/,'wrong_player_name_or_password_check_your_details'],
+ [/^Nieprawidłowy kraj$/,'errCountry'],[/^Wybierz kraj$/,'errPickCountry'],[/^Hasło musi mieć co najmniej 8 znaków$/,'errPasswordShort'],[/^Obecne hasło jest nieprawidłowe$/,'errCurrentPassword'],
+ [/^Nieprawidłowy adres e-mail$/,'errEmail'],[/^Logowanie wygasło, zaloguj się ponownie$/,'errSessionExpired'],[/^Nie zalogowano$/,'errNotSignedIn'],[/^Nieprawidłowy bilet gry$/,'errGameTicket'],
+ [/^Za duże żądanie$/,'errTooLarge'],[/^Nie ma gracza o tej nazwie$/,'errNoPlayer'],[/^Nie możesz dodać siebie$/,'errAddSelf'],[/^Nieznany adres API$/,'errUnknownApi'],
+ [/^Nieprawidłowe ustawienia$/,'errSettings'],[/^Nieprawidłowa wartość (.+)$/,'errValue','k'],[/^Nieprawidłowe urządzenie audio$/,'errAudioDevice'],[/^Nieprawidłowa rozdzielczość$/,'errResolution'],
+ [/^Dozwolone pliki: ArmyOps\.ini, User\.ini$/,'errIniFiles'],[/^(.+) jest za duży \(maks\. 256 KB\)$/,'errIniTooBig','f'],[/^Zdjęcie: PNG, JPEG lub WebP do 200 KB$/,'errAvatar'],
+ [/^Nazwę gracza można zmienić raz na 24 godziny\. Spróbuj ponownie za (.+)$/,'errRenameWait','t']];
+function serverText(msg){for(const [re,k,v] of SERVER_TEXTS){const m=re.exec(String(msg));if(m)return t(k,v?{[v]:m[1]}:undefined);}return msg;}
 async function api(path,body){const r=await fetch('/api/'+path,body===undefined?{credentials:'same-origin'}:{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
- const data=await r.json().catch(()=>({error:'HTTP '+r.status}));if(!r.ok)throw Object.assign(new Error(data.error||'HTTP '+r.status),{status:r.status,data});return data;}
+ const data=await r.json().catch(()=>({error:'HTTP '+r.status}));if(!r.ok)throw Object.assign(new Error(serverText(data.error||'HTTP '+r.status)),{status:r.status,data});return data;}
 // Avatar: the uploaded picture, otherwise the first letter on olive (design).
 function paintAvatar(el,user){el.textContent='';if(user?.avatar){const i=document.createElement('img');i.alt='';i.src=user.avatar;el.appendChild(i);}else el.textContent=(user?.username||'?').slice(0,1).toUpperCase();}
 // Polish, Czech and Croatian need the genitive month ("od listopada 2026"): format with a day, then drop it.
@@ -342,8 +352,10 @@ function renderDetail(){const s=servers.find(x=>x.id===selectedServer);$('#serve
   if(s.morePlayers)pl.appendChild(el('span','more',t('and_x_more_players').replace('{{sel.more}}',s.morePlayers)));}
  else if(s.players===0)pl.appendChild(el('span','empty',t('server_is_empty_be_the_first_to_start_a_round')));
  $('#sdName').classList.toggle('locked',!!s.password);$('#sdPasswordField').classList.toggle('hidden',!s.password);
+ // Staff from Game Admin up are made server admin on join by our servers (server-control.mjs auto-admin).
+ $('#sdAdminBox').classList.toggle('hidden',!(s.official&&!s.demo&&['game_admin','head_admin','owner'].includes(me?.staff?.role)));
  $('#playGo').disabled=s.demo||full||running;}
-let running=false,pendingAdminLogin='';
+let running=false;
 $$('#play .seg [data-type]').forEach(b=>b.onclick=()=>{sbFilter.type=b.dataset.type;$$('#play .seg [data-type]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));renderServers();});
 $('#sbSearch').oninput=e=>{sbFilter.q=e.target.value;renderServers();};
 
@@ -758,13 +770,10 @@ let gameAudio=null;
 document.addEventListener('visibilitychange',()=>{if(!gameAudio)return;const s={...DEFAULTS,...localSettings()};gameAudio.setVolume(document.hidden&&s.muteInBackground?0:Number(s.masterVolume??1)*Number(s.effectsVolume??1));if(!document.hidden)gameAudio.resume();});
 let worker=null,gameRunning=false,gameSize={width:1024,height:768},enterCount=0;
 $('#playGo').onclick=()=>{const srv=servers.find(x=>x.id===selectedServer);if(!srv||srv.demo||srv.players>=srv.maxPlayers)return;
- if($('#srvAdmin').checked&&!$('#srvAdminPass').value){$('#sdStatus').textContent=t('enterAdminPassword');$('#sdStatus').className='detail-status bad';$('#srvAdminPass').focus();return;}
  if(srv.password&&!$('#srvPassword').value){$('#sdStatus').textContent=t('enterPassword');$('#sdStatus').className='detail-status bad';$('#srvPassword').focus();return;}
  if(!crossOriginIsolated){$('#sdStatus').textContent=t('noIsolation');$('#sdStatus').className='detail-status bad';return;}
- const admin=$('#srvAdmin').checked;
- launchGame({...srv,joinPassword:srv.password?$('#srvPassword').value:'',adminPassword:admin?$('#srvAdminPass').value:'',spectator:admin&&$('#srvSpec').checked});
- $('#srvPassword').value='';$('#srvAdminPass').value='';};
-$('#srvAdmin').onchange=e=>{$('#sdAdminFields').classList.toggle('hidden',!e.target.checked);if(e.target.checked)$('#srvAdminPass').focus();else $('#srvSpec').checked=false;};
+ launchGame({...srv,joinPassword:srv.password?$('#srvPassword').value:''});
+ $('#srvPassword').value='';};
 // Starts the game for a server or a training mission: {name, map, mapPackage, gameClass, listen}. Join game and the
 // training missions use the same path (download panel, menu theme, then straight into the map).
 // Safari runs out of stack while the engine collects garbage after a multiplayer map load (known, being fixed):
@@ -895,7 +904,7 @@ async function launchGame(srv){
  worker.onmessage=({data})=>{
   if(data.status==='AUDIO'){gameAudio?.handle(data.ops);return;}
   if(data.status==='FRAME'){levelFrame(data);return;}
-  if(data.status==='LOG'){recentLog.push(data.line);if(recentLog.length>120)recentLog.shift();if(!gameRunning)loadingStage(data.line);const lvl=/^Bringing Level (\w+)\.myLevel up for play/.exec(data.line);if(lvl&&lvl[1].toLowerCase()!=='entry'){stopMenuMusic();mapEntered=true;if(pendingAdminLogin){const pw=pendingAdminLogin;pendingAdminLogin='';setTimeout(()=>window.aaConsole?.('AdminLogin '+pw),3000);}}if(mapEntered&&((lvl&&lvl[1].toLowerCase()==='entry')||/^Browse: Entry\.aao\?(disconnect|failed|closed)/i.test(data.line)))toOriginalMenu();(window.aaLog||=[]).push(data.line);if(window.aaLog.length>2000)window.aaLog.shift();if(/^AAPreLoginPage\.Opened\(\)/.test(data.line))lanPlay();if(/^Failed to obtain server list from MBS server/.test(data.line))onMasterServerFailure();return;}
+  if(data.status==='LOG'){recentLog.push(data.line);if(recentLog.length>120)recentLog.shift();if(!gameRunning)loadingStage(data.line);const lvl=/^Bringing Level (\w+)\.myLevel up for play/.exec(data.line);if(lvl&&lvl[1].toLowerCase()!=='entry'){stopMenuMusic();mapEntered=true;}if(mapEntered&&((lvl&&lvl[1].toLowerCase()==='entry')||/^Browse: Entry\.aao\?(disconnect|failed|closed)/i.test(data.line)))toOriginalMenu();(window.aaLog||=[]).push(data.line);if(window.aaLog.length>2000)window.aaLog.shift();if(/^AAPreLoginPage\.Opened\(\)/.test(data.line))lanPlay();if(/^Failed to obtain server list from MBS server/.test(data.line))onMasterServerFailure();return;}
   if(data.status==='FILES'){dl.bytes=data.bytes;dl.stored=data.stored||0;dl.file=data.name;dl.samples.push([performance.now(),data.bytes]);if(!gameRunning)renderDownload();return;}
   if(data.status==='EXEC'){(window.aaExec||=[]).push(data);return;}
   if(data.status==='SNAPSHOT'){snapWait?.(data.blob||null);return;}
@@ -912,9 +921,8 @@ async function launchGame(srv){
  // dedicated server runs, the test server's map starts here as a local 2.8.5 Team Objective game; later this becomes
  // the server's address. Development: launcher.html?map=... overrides it.
  const devMap=new URLSearchParams(location.search).get('map')||(srv.address&&srv.listen===false?srv.address:srv.mapPackage?srv.mapPackage+(srv.gameClass?'?game='+srv.gameClass:'')+(srv.listen===false?'':'?listen'):'');
- // Join options as the original client sends them: server password and spectator slot in the URL; admin login runs the
- // engine's AdminLogin command once the map is up (the password stays in memory only).
- const joinOptions=(srv.joinPassword?'?password='+srv.joinPassword.replace(/[?#\s]/g,''):'')+(srv.spectator?'?SpectatorOnly=1':'');pendingAdminLogin=srv.adminPassword||'';
+ // Join options as the original client sends them: the server password in the URL (staff get admin from the server on join).
+ const joinOptions=srv.joinPassword?'?password='+srv.joinPassword.replace(/[?#\s]/g,''):'';
  worker.postMessage({canvas:offscreen,live:true,preloadMap:srv.mapPackage||(devMap?String(devMap).split('?')[0]:''),audio:new URLSearchParams(location.search).get('audio')!=='0',map:devMap?devMap+joinOptions:devMap,ini,renderer:new URLSearchParams(location.search).get('renderer')||s.renderer||'auto',fpsLimit:s.fpsLimit==='auto'?0:Number(s.fpsLimit)},[offscreen]);
  presence('game');}
 let selectedTarget=null;
