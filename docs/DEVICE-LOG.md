@@ -3,6 +3,35 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-04 [PC] PAC heartbeat live; desktop 0.1.4 Windows, XP launcher 0.1.1; every download is a .zip
+
+- **PAC heartbeat (5c2c128):**
+  - While the game is on a server, desktop 0.1.4 and AAO285 Classic 0.1.1 POST `/api/pac/heartbeat` every 60 s.
+  - The endpoint refreshes the IP record, marks the account's app as heartbeat-capable and answers with the ban state.
+    The apps close the game on a ban.
+  - Our game servers (server-control.mjs) re-check every player each minute:
+    - a ban that came in meanwhile gets the player kicked;
+    - on tracked servers, a native client whose app beats but has gone quiet for 4 minutes gets kicked
+      ("keep the AAO285 launcher open").
+  - Older apps (0.1.2 / 0.1.3) are checked only at join. Once most players are on 0.1.4, `AAC_PAC_HEARTBEAT=strict`
+    in the pl*.env requires the beats from everyone.
+  - Deployed at 0 players. Backup: /root/backup-pac-hb-*. aac-launcher, pl1 and pl2 went through aac-safe-restart.
+- **Desktop 0.1.4 (Windows):** in latest.json, `version` / `winVersion` = 0.1.4 and `win` = the .exe
+  (SHA-256 8f4b2ae9414d51bcd8e40b7992a0f46159a1fd3ce414a7ec1ea383275ce224f8). mac/linux stay at the MAC's 0.1.3. The
+  heartbeat is in desktop/src/pac.js. **MAC: mac/linux 0.1.4 when convenient** (heartbeat; their native mode is the
+  browser engine, so it matters less there).
+- **XP launcher 0.1.1:** heartbeat added; built after merging the MAC's sign-in code field. The pacid.c registry fix is
+  in. https://aao285.gg/downloads/AAO285-Classic-0.1.1.exe (SHA-256 6e6024e3a4b878c7a51244fba6114badeb9ae1099d824d65fc42b6d2695e94d2).
+  Zip: AAO285-Classic-0.1.1-xp.zip (SHA-256 e19acd159790c7340e4123cdaaa7cde36ca9579fccc7773a616d91872ce0feb3). Still
+  not listed in Downloads until the owner's XP test.
+- **Downloads are zips (owner, 4 Nov):**
+  - AAO285-Setup-0.1.4-win-x64.zip (SHA-256 cce8b2429d523577a656a50886bc850db96334661da9d571e75c112979689c90)
+  - AAO285-0.1.3-linux-x86_64.zip (AppImage, exec bit kept; SHA-256 d1514f8fff16b8d71da96902ca1253bd9cf067b56edb724e9d961eaa11c75d1b)
+  - macOS was already zipped.
+  - Downloads links, size text and "unpack first" notes (en/pl) in launcher.js.
+  - latest.json keeps the bare .exe / AppImage, because the in-app updater checks and starts the file itself.
+  - **MAC: zip the next linux builds the same way** (python zipfile, mode 0755).
+
 ## 2026-11-04 [MAC] Sign-in code live (11a311f server + play UI); XP launcher build is the PC's
 
 - Deployed at 0 players (backup /root/backup-logincode): accounts.py, ratelimit.py, serve-isolated.py, launcher.html,
