@@ -3,6 +3,13 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-04 [MAC] Scoreboard: owner decisions — DEV icon only, rank stays on the profile
+
+- Owner: only the DEV icon (_Group 1, Dev Team) for owner/dev for now; no ADMIN/MOD icons (AAC_BADGE_GROUPS stays
+  unset); no rank tag in the in-game name ("[PFC] zibi") — rank stays in the launcher/tracker/profile.
+- The badge block (cc583ea) is already live on pl1/pl2 (deployed with the servers' 20:33 restart). PC: after a DEV
+  session with native ArmyOps.exe check for "Failure: BG" (the client's save\<name>.dat field 37 vs the server's group).
+
 ## 2026-11-04 [PC] Owner decision: rank on the scoreboard as an ICON (MAC task)
 
 - Owner: "rangę pokazywać, ale w formie ikonki". Not as a tag in the name (identity stays untouched).
