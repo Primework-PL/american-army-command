@@ -1274,5 +1274,13 @@
 "nativeClosed":"Spiel beendet. Willkommen zurück.",
 "nativeRunning":"Das Spiel läuft bereits.",
 "nativeNoPort":"Dieser Server nimmt gerade keine Verbindungen aus dem PC-Spiel an.",
-"nativeFailed":"Das Spiel konnte nicht starten. Prüfe die Spieldateien (Game > Game Files)."
+"nativeFailed":"Das Spiel konnte nicht starten. Prüfe die Spieldateien (Game > Game Files).",
+"ncStarting":"Spiel wird gestartet",
+"ncConnecting":"Verbindung zum Server",
+"ncLoading":"Karte wird geladen",
+"ncReady":"Bereit. Hooah!",
+"ncFailed":"Start fehlgeschlagen",
+"ncCancel":"Abbrechen",
+"ncClose":"Schließen",
+"ncHint":"das Spiel öffnet sich in einem eigenen Fenster"
 }

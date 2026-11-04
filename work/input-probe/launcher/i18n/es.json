@@ -1274,5 +1274,13 @@
 "nativeClosed":"Juego cerrado. Bienvenido de nuevo.",
 "nativeRunning":"El juego ya está en marcha.",
 "nativeNoPort":"Este servidor no acepta ahora conexiones del juego de PC.",
-"nativeFailed":"El juego no pudo iniciarse. Comprueba los archivos del juego (Game > Game Files)."
+"nativeFailed":"El juego no pudo iniciarse. Comprueba los archivos del juego (Game > Game Files).",
+"ncStarting":"Iniciando el juego",
+"ncConnecting":"Conectando con el servidor",
+"ncLoading":"Cargando el mapa",
+"ncReady":"Listo. ¡Hooah!",
+"ncFailed":"No se pudo iniciar",
+"ncCancel":"Cancelar",
+"ncClose":"Cerrar",
+"ncHint":"el juego se abre en su propia ventana"
 }

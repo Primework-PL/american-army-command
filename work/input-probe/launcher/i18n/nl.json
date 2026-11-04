@@ -1274,5 +1274,13 @@
 "nativeClosed":"Spel gesloten. Welkom terug.",
 "nativeRunning":"Het spel draait al.",
 "nativeNoPort":"Deze server accepteert nu geen verbindingen van het pc-spel.",
-"nativeFailed":"Het spel kon niet starten. Controleer de spelbestanden (Game > Game Files)."
+"nativeFailed":"Het spel kon niet starten. Controleer de spelbestanden (Game > Game Files).",
+"ncStarting":"Spel wordt gestart",
+"ncConnecting":"Verbinden met de server",
+"ncLoading":"Kaart laden",
+"ncReady":"Klaar. Hooah!",
+"ncFailed":"Starten mislukt",
+"ncCancel":"Annuleren",
+"ncClose":"Sluiten",
+"ncHint":"het spel opent in een eigen venster"
 }

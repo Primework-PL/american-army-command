@@ -1274,5 +1274,13 @@
 "nativeClosed":"Hra ukončena. Vítej zpět.",
 "nativeRunning":"Hra už běží.",
 "nativeNoPort":"Tento server teď nepřijímá připojení z PC hry.",
-"nativeFailed":"Hru se nepodařilo spustit. Zkontroluj herní soubory (Game > Game Files)."
+"nativeFailed":"Hru se nepodařilo spustit. Zkontroluj herní soubory (Game > Game Files).",
+"ncStarting":"Spouštím hru",
+"ncConnecting":"Připojuji k serveru",
+"ncLoading":"Načítám mapu",
+"ncReady":"Připraveno. Hooah!",
+"ncFailed":"Spuštění se nezdařilo",
+"ncCancel":"Zrušit",
+"ncClose":"Zavřít",
+"ncHint":"hra se otevře ve vlastním okně"
 }

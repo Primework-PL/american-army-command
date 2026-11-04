@@ -1274,5 +1274,13 @@
 "nativeClosed":"Igra zatvorena. Dobro došao natrag.",
 "nativeRunning":"Igra je već pokrenuta.",
 "nativeNoPort":"Ovaj server trenutno ne prima veze iz PC igre.",
-"nativeFailed":"Igra se nije mogla pokrenuti. Provjeri datoteke igre (Game > Game Files)."
+"nativeFailed":"Igra se nije mogla pokrenuti. Provjeri datoteke igre (Game > Game Files).",
+"ncStarting":"Pokrećem igru",
+"ncConnecting":"Spajanje na server",
+"ncLoading":"Učitavanje mape",
+"ncReady":"Spremno. Hooah!",
+"ncFailed":"Pokretanje nije uspjelo",
+"ncCancel":"Odustani",
+"ncClose":"Zatvori",
+"ncHint":"igra se otvara u vlastitom prozoru"
 }

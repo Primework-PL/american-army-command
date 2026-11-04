@@ -1274,5 +1274,13 @@
 "nativeClosed":"Jeu fermé. Bon retour.",
 "nativeRunning":"Le jeu est déjà lancé.",
 "nativeNoPort":"Ce serveur n'accepte pas de connexions du jeu PC pour le moment.",
-"nativeFailed":"Le jeu n'a pas pu démarrer. Vérifie les fichiers du jeu (Game > Game Files)."
+"nativeFailed":"Le jeu n'a pas pu démarrer. Vérifie les fichiers du jeu (Game > Game Files).",
+"ncStarting":"Lancement du jeu",
+"ncConnecting":"Connexion au serveur",
+"ncLoading":"Chargement de la carte",
+"ncReady":"Prêt. Hooah !",
+"ncFailed":"Échec du lancement",
+"ncCancel":"Annuler",
+"ncClose":"Fermer",
+"ncHint":"le jeu s'ouvre dans sa propre fenêtre"
 }
