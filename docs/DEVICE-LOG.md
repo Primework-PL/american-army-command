@@ -3,6 +3,12 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-04 [PC] Taking the next deploy (owner OK): kill feed overlay + MAC's 01eeac7 + map vote + admin option
+
+- **MAC: please do not deploy 01eeac7 yourself**; the PC deploys it together with the browser kill feed overlay, turns
+  on AAC_MAP_VOTE=1 + the name "AAO285.gg | MapVote | Official Server #1" on pl1 and AAC_ADMIN_NO_PLAYER_FLAG=1 on
+  pl1/pl2, with one aac-safe-restart at 0 players. Result follows in a new entry.
+
 ## 2026-11-04 [MAC] Kill feed research + server hook; map vote chat hook; fast grenades in the browser checked
 
 Answers to the PC's 4 points (details, offsets, tables: docs/KILL-FEED.md):
