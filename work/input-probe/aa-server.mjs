@@ -14,6 +14,7 @@ import {testEngine} from './test-core.mjs';
 import {createFixtureDevice} from './d3d-fixture.mjs';
 import {virtualNetwork,udpRelayLink} from './virtual-network.mjs';
 import {createServerControl,readServerSettings} from './server-control.mjs';
+import {createMapVote} from './map-vote.mjs';
 import {createMatchMode,matchModeOn} from './match-mode.mjs';
 import {nativePorts} from './native-ports.mjs';
 
@@ -46,7 +47,9 @@ const announcements=[];const broadcast=text=>{announcements.push(text);};
 const flushAnnouncements=()=>{while(session&&announcements.length){const text=announcements.shift();try{session.exec('SAY '+text);}catch{}}};
 let onLevelUp=()=>{},liveMap=map;
 const watchLog=line=>{let m;
- if((m=/^Bringing Level (\w+)\.myLevel up for play/.exec(line))&&m[1].toLowerCase()!=='entry'){control.onLevel();onLevelUp(m[1]);}
+ if((m=/^Bringing Level (\w+)\.myLevel up for play/.exec(line))&&m[1].toLowerCase()!=='entry'){control.onLevel();mapVote?.onLevel();onLevelUp(m[1]);}
+ // player chat, one line per say / teamsay (the chat hook prints it; see map-vote.mjs)
+ else if((m=/^AACChat (.{1,40}?): (.{0,200})$/.exec(line)))mapVote?.onChat(m[1].trim(),m[2]);
  else if(/^Recording round ended stat/.test(line))control.onRoundEnded(addressName.size>0);
  else if((m=/^New Player (.+?) id=/.exec(line))){const now=Date.now();while(pendingNames.length&&now-pendingNames[0].at>30000)pendingNames.shift();pendingNames.push({name:m[1],at:now});try{lookupHonor(m[1].trim());}catch{}}
  else if((m=/^Evaluating incoming player IP: "([\d.]+):\d+"/.exec(line))){const p=pendingNames.shift();if(p){addressName.set(m[1],p.name);control.onJoin(p.name,m[1]).catch(()=>{});match?.onJoin(p.name,m[1]);}}
@@ -82,6 +85,14 @@ const control=createServerControl({currentMap:()=>liveMap,getSession:()=>session
 // Ranked match server (AAC_MATCH_ID from matchmaking): password, roster lock, match teams, result report (match-mode.mjs).
 const match=matchModeOn()?createMatchMode({getSession:()=>session,log,broadcast,trackerKey:process.env.AAC_TRACKER_KEY||'',
  launcherBase:(process.env.AAC_TRACKER_URL||'http://127.0.0.1:8767/api/tracker').replace(/\/api\/tracker\/?$/,''),levelObject:o=>!/^Entry\./i.test(o.path)&&!/\.Default__/.test(o.path)}):null;
+// Map vote on public servers (AAC_MAP_VOTE=1; map-vote.mjs): maplist / votemap / yes from the chat, more than half of
+// the players, then the normal live map change. Maps: settings voteMaps, else the rotation, else every map that loads.
+const mapVote=process.env.AAC_MAP_VOTE==='1'&&!match?createMapVote({log,say:broadcast,currentMap:()=>liveMap,
+ maps:()=>{const s=control.settings()||{},known=control.knownMaps();const pick=l=>(Array.isArray(l)?l:[]).filter(m=>known.includes(m));
+  const v=pick(s.voteMaps);if(v.length)return v;const r=pick(s.mapRotation);return r.length?r:known;},
+ players:()=>livePlayers().filter(p=>p.name&&!p.onlySpectator).length,
+ change:m=>control.command({action:'map',map:m,by:'map vote'})}):null;
+if(mapVote)log('map vote on (maplist / votemap / yes)');
 let armyOps=null;
 if(process.env.AAC_REQUIRE_AUTH!=='1'){try{armyOps=fs.readFileSync(resolveFile('Default.ini'),'latin1');
  for(const sec of ['AGP_Gameplay.AGP_GameMultiPlayer','AGP_Gameplay.AGP_GameTeamObjective'])armyOps=setSectionKey(armyOps,sec,'bRequireAuthorization','False');

@@ -234,5 +234,5 @@ export function createServerControl({currentMap=()=>'',getSession,log,getName,se
  if(fastGrenade)setInterval(()=>{if(jobs.length)return;queue(s=>{for(const pc of s.liveObjects('HumanController',[]).filter(notEntry)){
   const v=s.readProperties(pc.address,['NextSwapAllowed']).NextSwapAllowed;if(typeof v==='number'&&v>0)s.writeProperty(pc.address,'NextSwapAllowed',0);}}).catch(()=>{});},200).unref?.();
  const onLevel=()=>{roundsDone=0;halfRounds=0;halfDone=false;setTimeout(applyPrep,3000);};
- return {onRoundEnded,onLevel,settings:()=>settings,adminPassword,iniOverrides,runQueued,pending:()=>jobs.length>0,prepare,publishInfo,fetchClass,joinWatch,onJoin,startHttp,serverClass:()=>serverClass,command};
+ return {onRoundEnded,onLevel,knownMaps,settings:()=>settings,adminPassword,iniOverrides,runQueued,pending:()=>jobs.length>0,prepare,publishInfo,fetchClass,joinWatch,onJoin,startHttp,serverClass:()=>serverClass,command};
 }
