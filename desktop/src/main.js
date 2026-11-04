@@ -306,6 +306,8 @@ function setupIpc(){
   // PAC before the game: banned account or machine, then (servers) the game files.
   const st=await pac.status();
   if(st.banned)return {ok:false,error:'pac-banned',code:st.code,reason:st.reason};
+  // account waiting for staff approval (or rejected): the server answers 403; no server join (training still works)
+  if(o&&o.kind==='server'&&/HTTP 403/.test(String(st.error||'')))return {ok:false,error:'pac-banned',reason:'Your account is waiting for approval by the AAO285 staff.'};
   if(o&&o.kind==='server'){
    const send=(done,total)=>{if(win&&!win.isDestroyed())win.webContents.send('desktop:native',{state:'pac-check',done,total,kind:'server'});};
    let findings=[];try{findings=await pac.scanFiles(send);}catch(e){log('PAC files scan skipped',String(e));}
