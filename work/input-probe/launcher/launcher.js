@@ -168,6 +168,7 @@ const EXTRA={
  trainingHeroEyebrow:{en:'Fully qualified',pl:'Pełne kwalifikacje'},trainingHeroTitle:{en:'All training completed',pl:'Wszystkie szkolenia ukończone'},
  trainingMissionCount:{en:'{n} missions',pl:'Misje: {n}'},trainingSubtitle:{en:'All courses are completed for every player. Play any mission for fun.',pl:'Każdy gracz ma ukończone wszystkie kursy. Każdą misję możesz zagrać dla przyjemności.'},trainingPlay:{en:'Play',pl:'Zagraj'},trainingMissions:{en:'{n} missions, all completed.',pl:'Misje: {n}, wszystkie ukończone.'},
  stillOnServer:{en:'You are still on this server from your previous session. Wait about 30 seconds until the server frees your seat, then join again.',pl:'Wciąż jesteś na tym serwerze z poprzedniej sesji. Poczekaj około 30 sekund, aż serwer zwolni Twoje miejsce, i dołącz ponownie.'},
+ bannedSettingsFixed:{en:'Not allowed on AAO285 servers and set back to default: {list}. Admins are notified.',pl:'Niedozwolone na serwerach AAO285, przywrócono domyślne: {list}. Admini zostali powiadomieni.'},
  ncStarting:{en:'Starting the game',pl:'Uruchamianie gry'},ncConnecting:{en:'Connecting to the server',pl:'Łączenie z serwerem'},
  ncLoading:{en:'Loading the map',pl:'Wczytywanie mapy'},ncReady:{en:'Ready. Hooah!',pl:'Gotowe. Hooah!'},ncFailed:{en:'Could not start',pl:'Nie udało się'},
  ncCancel:{en:'Cancel',pl:'Anuluj'},ncClose:{en:'Close',pl:'Zamknij'},ncHint:{en:'the game opens in its own window',pl:'gra otworzy się we własnym oknie'},
@@ -781,13 +782,38 @@ function nativeCard(stage,label,kind){
  if(kind==='bad')cb.onclick=()=>hideNativeCard(0);else cb.onclick=()=>{DESKTOP.closeNative();hideNativeCard(0);};
  void c.offsetWidth;c.classList.add('on');}
 function hideNativeCard(ms){clearTimeout(ncTimer);ncTimer=setTimeout(()=>$('#nativeCard')?.classList.remove('on'),ms);}
+// Windows engine settings (owner 4 Nov): the launcher's settings for ArmyOps.exe where they mean the same thing as in
+// the browser (fullscreen, resolution, textures, volumes, mouse, network), on top of the player's own ini files from the
+// account. After the game the files come back to the account, so what the player set once (in game or as custom ini)
+// works in the browser and in the original game. Browser-only tweaks (ReduceMouseLag off, HRTF) are not written.
+function nativeSettings(s){const D=DEFAULTS,set=[],A='ArmyOps.ini',U='User.ini',W='WinDrv.WindowsClient';
+ const push=(file,section,key,value)=>set.push({file,section,key,value:String(value)});
+ if(s.displayMode==='fullscreen')push(A,W,'StartupFullscreen','True');
+ const res=s.resolution||D.resolution;if(res!=='ini'&&res!==D.resolution){const [w,h]=res.split('x');
+  for(const k of ['WindowedViewportX','FullscreenViewportX'])push(A,W,k,w);for(const k of ['WindowedViewportY','FullscreenViewportY'])push(A,W,k,h);}
+ const level=TEXTURE_LEVEL[s.textureQuality||'high'];
+ if(level)for(const k of ['TextureDetailInterface','TextureDetailTerrain','TextureDetailWeaponSkin','TextureDetailPlayerSkin','TextureDetailWorld','TextureDetailRenderMap'])push(A,W,k,level);
+ if(s.masterVolume!=D.masterVolume||s.effectsVolume!=D.effectsVolume||s.musicVolume!=D.musicVolume){
+  push(A,'ALAudio.ALAudioSubsystem','SoundVolume',(s.masterVolume*s.effectsVolume).toFixed(6));push(A,'ALAudio.ALAudioSubsystem','MusicVolume',(s.masterVolume*s.musicVolume).toFixed(6));}
+ if(s.mouseSensitivity!=D.mouseSensitivity)push(U,'Engine.PlayerInput','MouseSensitivity',Number(s.mouseSensitivity).toFixed(6));
+ if(s.invertMouse!==D.invertMouse)push(U,'Engine.PlayerInput','bInvertMouse',s.invertMouse?'True':'False');
+ if(s.networkSpeed!==D.networkSpeed)push(U,'Engine.Player','ConfiguredInternetSpeed',s.networkSpeed==='high'?'20000':'10000');
+ return {base:s.ini||{},set};}
+// The files as the game left them go to the account (only when they changed), for the next start here or in the browser.
+async function saveNativeIni(files){if(!me||!files)return;const cur=me.settings?.ini||{};
+ const next=Object.fromEntries(['ArmyOps.ini','User.ini'].filter(n=>typeof files[n]==='string'&&files[n].trim()).map(n=>[n,files[n]]));
+ if(!Object.keys(next).length||Object.keys(next).every(n=>cur[n]===next[n]))return;
+ try{await api('settings',{ini:{...cur,...next}});await refreshMe();}catch(e){console.warn('native ini not saved',e.message);}}
+const bannedText=v=>(v||[]).map(x=>x.key+'='+x.value).filter((x,i,a)=>a.indexOf(x)===i).join(', ');
 async function playNative(srv){
  const server=!!srv?.address,st=$('#sdStatus');
  const say=(k,bad)=>{const m=t(k);if(st&&server){st.textContent=m;st.className='detail-status'+(bad?' bad':'');}toast(m);};
  if(nativeOn)return say('nativeRunning',true);
  const port=server?Number(srv.publicPorts?.['1716']):0;if(server&&!(port>0))return say('nativeNoPort',true);
- const r=await DESKTOP.playNative(server?{kind:'server',host:location.hostname,port,password:srv.joinPassword||'',label:srv.name}
-  :{kind:'map',map:String(srv?.mapPackage||'').split('?')[0],label:srv?.name||''}).catch(()=>null);
+ const settings=nativeSettings({...DEFAULTS,...localSettings()});
+ const r=await DESKTOP.playNative(server?{kind:'server',host:location.hostname,port,password:srv.joinPassword||'',label:srv.name,settings}
+  :{kind:'map',map:String(srv?.mapPackage||'').split('?')[0],label:srv?.name||'',settings}).catch(()=>null);
+ if(r?.violations?.length)toast(t('bannedSettingsFixed',{list:bannedText(r.violations)}));
  if(!r?.ok){if(r?.error==='files'){say('desktopFilesNeeded',true);DESKTOP.openGameFiles();}else if(r?.error==='running')say('nativeRunning',true);else say('nativeFailed',true);return;}
  nativeOn=true;$('#playGo').disabled=true;if(st&&server){st.textContent=t('nativeStarting');st.className='detail-status';}
  nativeCard('ncStarting',(server?srv.name:(srv?.name||''))+' · '+t('ncHint'));}
@@ -798,6 +824,7 @@ DESKTOP?.onNative?.(s=>{const st=$('#sdStatus'),server=s.kind==='server';
  else if(s.state==='joined'||s.state==='playing'){say(server?'nativeJoined':'nativeStarting');nativeCard('ncReady',undefined,'done');hideNativeCard(1400);}
  else if(s.state==='failed'){const k=s.error==='join'?'nativeJoinFailed':'nativeFailed';say(k,true);nativeCard('ncFailed',t(k),'bad');hideNativeCard(6000);}
  else if(s.state==='closed'){nativeOn=false;$('#playGo').disabled=false;if(!$('#nativeCard')?.classList.contains('bad'))hideNativeCard(0);
+  if(s.violations?.length)toast(t('bannedSettingsFixed',{list:bannedText(s.violations)}));saveNativeIni(s.ini);
   if(server&&st&&!st.classList.contains('bad')){st.textContent=t('nativeClosed');st.className='detail-status';}refreshServers();}});
 async function launchGame(srv){
  if(DESKTOP&&!running){if(!me){afterAuth='play';open('auth');return;}

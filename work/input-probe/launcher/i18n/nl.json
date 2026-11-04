@@ -1282,5 +1282,6 @@
 "ncFailed":"Starten mislukt",
 "ncCancel":"Annuleren",
 "ncClose":"Sluiten",
-"ncHint":"het spel opent in een eigen venster"
+"ncHint":"het spel opent in een eigen venster",
+"bannedSettingsFixed":"Niet toegestaan op AAO285-servers, teruggezet naar standaard: {list}. De admins zijn op de hoogte gebracht."
 }

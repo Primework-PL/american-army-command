@@ -40,6 +40,18 @@ class Reports:
    self.items.append(r);self._save()
   return {'id':r['id'],'status':'open'}
 
+ def system_alert(self,target,details,evidence=None,now=None):
+  """A report filed by the launcher itself (settings_policy.py: banned ini values), shown to staff like a player's
+  report: reporter 'AAO285 Anticheat', category cheating/other. The same player with the same findings is reported
+  once a day; returns the report id or None when it was a repeat."""
+  now=now or time.time();tid=target.get('id') or target['username'].lower();details=str(details)[:MAX_DETAILS]
+  with self.lock:
+   if any(r.get('reporterId')=='system' and r['targetId']==tid and r['details']==details and now-r['at']<86400 for r in self.items):return None
+   r={'id':1+max([x['id'] for x in self.items] or [0]),'at':int(now),'reporter':'AAO285 Anticheat','reporterId':'system',
+      'target':target['username'],'targetId':tid,'category':'cheating','kind':'other','details':details,'status':'open'}
+   if evidence:r['evidence']=evidence
+   self.items.append(r);self._save()
+  return r['id']
  def resolve(self,rid,status,note,by,now=None):
   """Admin console: close a report ('resolved' with an action or 'dismissed') with a note."""
   if status not in ('resolved','dismissed','open'):raise ReportError(400,'Bad status')

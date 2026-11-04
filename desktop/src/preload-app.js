@@ -26,7 +26,11 @@ contextBridge.exposeInMainWorld('aao285Desktop',{
  // starting, connecting, loading, joined, playing, failed {error, reason}, closed {reason}
  native:NATIVE,
  playNative:o=>ipcRenderer.invoke('desktop:play-native',o&&typeof o==='object'?{kind:String(o.kind||''),host:String(o.host||''),port:Number(o.port)||0,
-  password:String(o.password||''),map:String(o.map||''),label:String(o.label||'')}:{}),
+  password:String(o.password||''),map:String(o.map||''),label:String(o.label||''),
+  // {base:{'ArmyOps.ini','User.ini'} (the account's own files), set:[{file,section,key,value}]}
+  settings:o.settings&&typeof o.settings==='object'?{base:o.settings.base&&typeof o.settings.base==='object'?
+   Object.fromEntries(['ArmyOps.ini','User.ini'].filter(n=>typeof o.settings.base[n]==='string').map(n=>[n,o.settings.base[n].slice(0,512*1024)])):{},
+   set:Array.isArray(o.settings.set)?o.settings.set.slice(0,64).map(s=>({file:String(s.file),section:String(s.section),key:String(s.key),value:String(s.value)})):[]}:null}:{}),
  closeNative:()=>ipcRenderer.invoke('desktop:close-native'),
  onNative:cb=>{if(typeof cb==='function')nativeListeners.add(cb);return ()=>nativeListeners.delete(cb);},
 });

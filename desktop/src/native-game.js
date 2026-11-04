@@ -11,24 +11,51 @@
 const {spawn,execFile}=require('child_process');const fs=require('fs');const path=require('path');const EventEmitter=require('events');
 
 const NAME_RE=/^[A-Za-z0-9_.\-=\[\]{}()|^~!*+]{1,19}$/;// launcher account names (launcher.js MENTION_NAME)
+const INI_FILES=['ArmyOps.ini','User.ini'];const INI_DEFAULTS={'ArmyOps.ini':'Default.ini','User.ini':'DefUser.ini'};
+// key=value inside [section] only (keys such as Brightness exist in several sections); adds the key or the section.
+function setSectionKey(text,section,key,value){
+ const head=new RegExp('^\\['+section.replace(/[.\\[\]]/g,'\\$&')+'\\]\\s*$','m');const m=head.exec(text);
+ if(!m)return text.replace(/\s*$/,'\r\n\r\n['+section+']\r\n'+key+'='+value+'\r\n');
+ const start=m.index+m[0].length;const next=text.slice(start).search(/^\[/m);const end=next<0?text.length:start+next;
+ const body=text.slice(start,end),re=new RegExp('^'+key.replace(/\W/g,'\\$&')+'\\s*=.*$','mi');
+ return text.slice(0,start)+(re.test(body)?body.replace(re,key+'='+value):'\r\n'+key+'='+value+body)+text.slice(end);
+}
 
 class NativeGame extends EventEmitter{
- constructor({gameDir,helper,log}){super();this.gameDir=gameDir;this.helper=helper;this.log=log||(()=>{});this.proc=null;this.state='idle';this.info=null;}
+ // check(files, stage) -> {violations, fixed} from the server's settings policy (or null when it can't be reached)
+ constructor({gameDir,helper,log,check}){super();this.gameDir=gameDir;this.helper=helper;this.log=log||(()=>{});this.check=check||(async()=>null);this.proc=null;this.state='idle';this.info=null;}
+ _read(name){for(const f of [name,INI_DEFAULTS[name]]){try{return fs.readFileSync(path.join(this.system,f),'latin1');}catch{}}return '';}
+ // The ini files ArmyOps.exe starts with: the player's own files from the account (the same ones the browser uses) or
+ // the ones on disk, then the launcher's settings for the Windows engine (settings.set), then the player name.
+ // Banned values (server policy) are set back to their defaults; the player is told which ones.
+ async prepareIni(settings,name){
+  const base=settings&&typeof settings.base==='object'&&settings.base||{};let files={};
+  for(const n of INI_FILES)files[n]=typeof base[n]==='string'&&base[n].trim()?base[n]:this._read(n);
+  for(const s of Array.isArray(settings&&settings.set)?settings.set:[]){
+   if(!INI_FILES.includes(s.file)||!/^[\w.]{1,64}$/.test(String(s.section))||!/^\w{1,64}$/.test(String(s.key))||!/^[\w.\-]{0,64}$/.test(String(s.value)))continue;
+   files[s.file]=setSectionKey(files[s.file],s.section,s.key,s.value);}
+  const h='AGP.HumanController';
+  files['User.ini']=setSectionKey(setSectionKey(setSectionKey(setSectionKey(files['User.ini'],h,'sSavedUserName',name),h,'sSavedUserPassword',''),h,'bDontRememberUsernameAndPassword','False'),h,'bAutoLoad','False');
+  let violations=[];
+  try{const r=await this.check(files,'start');if(r&&r.fixed){violations=r.violations||[];for(const n of INI_FILES)if(typeof r.fixed[n]==='string')files[n]=r.fixed[n];}}
+  catch(e){this.log('settings check',String(e));}
+  for(const n of INI_FILES)fs.writeFileSync(path.join(this.system,n),files[n],'latin1');
+  return violations;
+ }
+ // After the game: the files as the game left them (settings changed in game), checked again, for the account.
+ async collectIni(){
+  const files={};for(const n of INI_FILES){try{files[n]=fs.readFileSync(path.join(this.system,n),'latin1');}catch{}}
+  let violations=[];try{const r=await this.check(files,'exit');if(r&&r.fixed){violations=r.violations||[];Object.assign(files,r.fixed);
+   if(violations.length)for(const n of INI_FILES)if(typeof files[n]==='string')fs.writeFileSync(path.join(this.system,n),files[n],'latin1');}}catch(e){this.log('settings check',String(e));}
+  return {files,violations};
+ }
  get system(){return path.join(this.gameDir(),'System');}
  available(){return process.platform==='win32'&&fs.existsSync(this.helper)&&fs.existsSync(path.join(this.system,'ArmyOps.exe'));}
  running(){return !!this.proc;}
- _set(state,extra={}){this.state=state;const s={state,...(this.info||{}),...extra};this.log('native game:',state,JSON.stringify(extra));this.emit('state',s);}
- // [AGP.HumanController] of User.ini: the player's name (the server rejects an empty one), no saved password, no
- // auto-login to the old login servers. Same keys as the browser build (launcher.js lanUserIni).
- writeUserIni(name){
-  const file=path.join(this.system,'User.ini');let text;try{text=fs.readFileSync(file,'latin1');}catch{text='';}
-  const sec=/^\[AGP\.HumanController\]\s*$/m;if(!sec.test(text))text=text.replace(/\s*$/,'\r\n\r\n[AGP.HumanController]\r\n');
-  const set=(k,v)=>{const re=new RegExp('^'+k+'=.*$','m');text=re.test(text)?text.replace(re,k+'='+v):text.replace(sec,m=>m+'\r\n'+k+'='+v);};
-  set('sSavedUserName',name);set('sSavedUserPassword','');set('bDontRememberUsernameAndPassword','False');set('bAutoLoad','False');
-  fs.writeFileSync(file,text,'latin1');
- }
- start({kind,host,port,password,map,name,label}){
-  if(this.proc)return {ok:false,error:'running'};
+ _set(state,extra={}){this.state=state;const s={state,...(this.info||{}),...extra};
+  const {ini,...shown}=extra;this.log('native game:',state,JSON.stringify(shown));this.emit('state',s);}
+ async start({kind,host,port,password,map,name,label,settings}){
+  if(this.proc||this.starting)return {ok:false,error:'running'};
   if(!this.available())return {ok:false,error:'unavailable'};
   if(!NAME_RE.test(String(name||'')))return {ok:false,error:'name'};
   let url;
@@ -38,7 +65,10 @@ class NativeGame extends EventEmitter{
   }else if(kind==='map'){
    if(!/^[A-Za-z0-9_]{1,64}$/.test(String(map||'')))return {ok:false,error:'map'};url=map;
   }else return {ok:false,error:'kind'};
-  try{this.writeUserIni(name);}catch(e){this.log('User.ini',String(e));return {ok:false,error:'userini'};}
+  let violations=[];this.starting=true;
+  try{violations=await this.prepareIni(settings,name);}catch(e){this.log('ini',String(e));return {ok:false,error:'userini'};}
+  finally{this.starting=false;}
+  if(violations.length)this.log('native game: banned settings set back',JSON.stringify(violations.map(v=>v.key+'='+v.value)));
   this.info={kind,label:String(label||'').slice(0,80),map:kind==='map'?map:undefined};
   const logFile=path.join(this.system,'ArmyOps.log');try{fs.unlinkSync(logFile);}catch{}
   this.log('native game: start',kind,kind==='server'?`${host}:${port}`:map);
@@ -46,11 +76,13 @@ class NativeGame extends EventEmitter{
   p.stdout.on('data',d=>String(d).split(/\r?\n/).filter(Boolean).forEach(l=>this.log('[run]',l)));
   p.stderr.on('data',d=>this.log('[run err]',String(d).trim()));
   p.on('error',e=>{this.log('native game: helper failed',String(e));this.proc=null;this._stopWatch();this._set('failed',{error:'start'});});
-  p.on('exit',code=>{this.proc=null;this._stopWatch();const s=this.state;
-   // aao285-run waits for the game and returns its exit code
-   this._set(s==='failed'?'failed':'closed',{code,reason:this.closeReason||''});this.closeReason='';this.info=null;});
-  this._set('starting');this._watch(logFile,kind);
-  return {ok:true};
+  p.on('exit',async code=>{this.proc=null;this._stopWatch();const s=this.state;
+   // aao285-run waits for the game and returns its exit code; the ini files go back to the page for the account
+   const ini=await this.collectIni().catch(()=>({files:null,violations:[]}));
+   if(s==='failed')this._set('failed',{code,reason:this.closeReason||''});
+   this._set('closed',{code,reason:this.closeReason||'',ini:ini.files,violations:ini.violations});this.closeReason='';this.info=null;});
+  this._set('starting',{violations});this._watch(logFile,kind);
+  return {ok:true,violations};
  }
  // Reads ArmyOps.log as the game writes it.
  _watch(file,kind){

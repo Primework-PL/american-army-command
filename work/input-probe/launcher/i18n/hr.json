@@ -1282,5 +1282,6 @@
 "ncFailed":"Pokretanje nije uspjelo",
 "ncCancel":"Odustani",
 "ncClose":"Zatvori",
-"ncHint":"igra se otvara u vlastitom prozoru"
+"ncHint":"igra se otvara u vlastitom prozoru",
+"bannedSettingsFixed":"Nije dopušteno na AAO285 serverima, vraćeno na zadano: {list}. Admini su obaviješteni."
 }

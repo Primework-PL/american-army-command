@@ -1282,5 +1282,6 @@
 "ncFailed":"Start fehlgeschlagen",
 "ncCancel":"Abbrechen",
 "ncClose":"Schließen",
-"ncHint":"das Spiel öffnet sich in einem eigenen Fenster"
+"ncHint":"das Spiel öffnet sich in einem eigenen Fenster",
+"bannedSettingsFixed":"Auf AAO285-Servern nicht erlaubt, auf Standard zurückgesetzt: {list}. Die Admins wurden informiert."
 }

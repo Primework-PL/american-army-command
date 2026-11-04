@@ -4,6 +4,7 @@ from http.cookies import SimpleCookie
 from pathlib import Path
 import argparse,json,os,re,time
 from accounts import Accounts,AccountError
+from settings_policy import check_files as check_settings_files,summary as settings_summary
 from oauth import OAuth,OAuthError
 from udp_relay import Relay
 from chat import Chat,ChatError
@@ -289,7 +290,22 @@ class Handler(SimpleHTTPRequestHandler):
    if path=='/api/login':return self._json(200,{'ok':True},cookie=ACCOUNTS.login(b.get('username'),b.get('password')))
    if path=='/api/game-ticket':return self._json(200,{'ticket':ACCOUNTS.game_ticket(t)})
    if path=='/api/logout':ACCOUNTS.logout(t);return self._json(200,{'ok':True},cookie='')
-   if path=='/api/settings':return self._json(200,{'settings':ACCOUNTS.update_settings(t,b)})
+   if path=='/api/settings':
+    # Custom ini files with banned values (settings_policy.py) are refused, and staff get an Anticheat report.
+    if isinstance(b.get('ini'),dict):
+     bad,_=check_settings_files({k:v for k,v in b['ini'].items() if isinstance(v,str)})
+     if bad:
+      u=ACCOUNTS.user(t);REPORTS.system_alert(u,'Banned settings (browser, custom ini saved): '+'; '.join(settings_summary(bad)))
+      raise AccountError(400,'Banned settings: '+', '.join(settings_summary(bad)),{'violations':bad})
+    return self._json(200,{'settings':ACCOUNTS.update_settings(t,b)})
+   # The desktop app checks the ini files it starts ArmyOps.exe with (stage "start") and the files after the game
+   # closed ("exit"): violations come back set to their defaults and are reported to staff (AAO285 Anticheat).
+   if path=='/api/settings/check':
+    u=ACCOUNTS.user(t);files=b.get('files') if isinstance(b.get('files'),dict) else {}
+    files={k:v for k,v in files.items() if k in ('ArmyOps.ini','User.ini') and isinstance(v,str) and len(v.encode())<=512*1024}
+    bad,fixed=check_settings_files(files)
+    if bad:REPORTS.system_alert(u,f"Banned settings ({str(b.get('source') or 'desktop')[:20]}, {str(b.get('stage') or '')[:20]}): "+'; '.join(settings_summary(bad)))
+    return self._json(200,{'violations':bad,'fixed':fixed})
    if path=='/api/rename':u=ACCOUNTS.rename(t,b.get('username'));return self._json(200,{'ok':True,'nextRenameAt':ACCOUNTS.next_rename_at(u)})
    if path in ('/api/chat','/api/chat/react','/api/dm/send'):
     u=ACCOUNTS.user(t)

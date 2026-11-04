@@ -205,7 +205,12 @@ function setupSession(){
  const overrides={};if(!app.isPackaged&&typeof config.flag('dev-override')==='string')for(const pair of config.flag('dev-override').split(';')){
   const i=pair.indexOf('=');if(i>0){overrides[pair.slice(0,i)]=path.resolve(pair.slice(i+1));log('dev override',pair.slice(0,i),'->',overrides[pair.slice(0,i)]);}}
  stats=protocol.install(ses,{appOrigin:APP_ORIGIN,gameFiles:()=>gameFiles,log,overrides});
- nativeGame=new NativeGame({gameDir:()=>gameFiles.dir,helper:HELPER,log});
+ // Settings policy of the server (settings_policy.py): banned ini values come back set to their defaults and staff
+ // get a report. An older server without /api/settings/check (404) or no network: the game starts unchecked.
+ const check=async(files,stage)=>{const r=await ses.fetch(APP_ORIGIN+'/api/settings/check',{method:'POST',headers:{'Content-Type':'application/json'},
+  body:JSON.stringify({files,stage,source:'desktop-'+process.platform}),bypassCustomProtocolHandlers:true});
+  if(!r.ok){log('settings check: HTTP',r.status);return null;}return r.json();};
+ nativeGame=new NativeGame({gameDir:()=>gameFiles.dir,helper:HELPER,log,check});
  nativeGame.on('state',s=>{if(win&&!win.isDestroyed()){win.webContents.send('desktop:native',s);
   // back in the launcher when the game ends
   if(s.state==='closed'||s.state==='failed'){if(win.isMinimized())win.restore();win.show();win.focus();}}});
