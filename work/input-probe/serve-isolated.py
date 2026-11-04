@@ -11,7 +11,7 @@ from udp_relay import Relay
 from chat import Chat,ChatError
 from reports import Reports,ReportError
 from stats_api import Stats
-from tracker import Tracker,TrackerError,BOT_MAPS
+from tracker import Tracker,TrackerError,is_bot_map
 from admin import AdminConsole,AdminError
 from staff import Staff,StaffError
 from dm import DirectMessages
@@ -61,6 +61,7 @@ BUGS=Bugs(DATA/'aa-bugs.json');ADMIN.bugs=BUGS
 # Email (mail.py, mail_flows.py, docs/MAIL.md): templates, automations, the admin@ inbox; Mail in the admin console.
 MAIL=Mail(DATA,ACCOUNTS);FLOWS=Flows(MAIL,ACCOUNTS,STATS);TRACKER.on_progress=FLOWS.progress;ADMIN.mail=MAIL;ADMIN.flows=FLOWS
 FORGOT={}  # ip -> times of 'forgot password' requests (10 per hour)
+PAC_RATE={}  # account id -> times of PAC reports (20 per 10 minutes)
 # Ranked matchmaking (matchmaking.py, docs/COMPETITIVE-PLAN.md): queues, ready check, veto, match servers, Elo, seasons.
 # Match servers: AAC_MM_ALLOCATOR=pool (reserved aac-game@mm1..mm4 through aac-control; default when /opt/aac/servers
 # exists), local (starts node aa-server.mjs here, development) or stub (no server, UI work and tests).
@@ -137,7 +138,7 @@ from ratelimit import AuthLimiter,Limited
 LIMITER=AuthLimiter()
 # POSTs that are not made by the launcher page itself: the game servers' tracker feed (server key) and the admin console
 # (own X-AAC-Admin header check in _admin).
-CSRF_EXEMPT=('/api/tracker','/api/admin/','/api/mm/server/','/api/mail/unsubscribe')
+CSRF_EXEMPT=('/api/tracker','/api/admin/','/api/mm/server/','/api/mail/unsubscribe','/api/mail/lock')
 def cross_site(headers):
  """True when a POST did not come from our own page: an Origin of another host, a browser that says cross-site, or a
  body that is not JSON (HTML forms can only send form encodings and text/plain, never application/json)."""
@@ -191,7 +192,8 @@ class Handler(SimpleHTTPRequestHandler):
    clear=cookie_header('aa_oauth','',0,'Lax','/api/oauth')
    try:subject,email,suggested=OAUTH.finish(provider,host,query,self._cookie('aa_oauth'))
    except OAuthError as e:return self._back_to_launcher([clear],str(e))
-   kind,token=ACCOUNTS.oauth_login(provider,subject,email,suggested)
+   try:kind,token=ACCOUNTS.oauth_login(provider,subject,email,suggested)
+   except AccountError as e:return self._back_to_launcher([clear],str(e))
    if kind=='session':return self._back_to_launcher([clear,cookie_header(COOKIE,token,30*86400),cookie_header('aa_pending','',0,'Lax')])
    # The provider's (verified) address belongs to an existing account: a code goes there; entered in the launcher it
    # links this Google/Discord login to that account (the player can still make a new account instead).
@@ -205,7 +207,9 @@ class Handler(SimpleHTTPRequestHandler):
   if getattr(self,'_peeked',None) is not None:return self._peeked  # already read by do_POST (sign-in limits)
   length=int(self.headers.get('Content-Length','0'))
   if not 0<=length<=1048576:raise AccountError(413,'Za duże żądanie')
-  return json.loads(self.rfile.read(length) or b'{}')
+  b=json.loads(self.rfile.read(length) or b'{}')
+  if not isinstance(b,dict):raise AccountError(400,'Bad request')
+  return b
  # Super-admin console (admin.aao285.gg only): own cookie limited to /api/admin, custom header on every change (CSRF).
  def _admin(self,method,path):
   host=(self.headers.get('Host') or '').split(':')[0].lower()
@@ -283,7 +287,7 @@ class Handler(SimpleHTTPRequestHandler):
     for x in live:
      x['playerList']=server_players(roster.get(x['address']),x['playerNames'])
      # maps with bots (tracker.BOT_MAPS) never count, even on official and authorized servers
-     x['botMap']=str(x['mapPackage'] or '').split('.')[0].split('?')[0].lower() in BOT_MAPS
+     x['botMap']=is_bot_map(x['mapPackage'])
      if x['botMap']:x['tracked']=False
     return self._json(200,{'servers':live+ACCOUNTS.servers(),'online':ACCOUNTS.online()})
    if method=='GET' and path=='/api/game/identity':
@@ -344,6 +348,8 @@ class Handler(SimpleHTTPRequestHandler):
    if path=='/api/email/resend':
     u=ACCOUNTS.user(t)
     if not u.get('email') or u.get('emailVerified'):raise AccountError(400,'Nothing to confirm')
+    if time.time()-(u.get('verifySentAt') or 0)<600:raise AccountError(429,'A confirmation link was sent a moment ago. Check your inbox and spam folder.')
+    with ACCOUNTS.lock:u['verifySentAt']=int(time.time())
     row=MAIL.event('account.registered',u,{'username':u['username'],'email':u['email'],'verify_url':MAIL.url('/api/mail/verify?t='+ACCOUNTS.verify_link(u))})
     return self._json(200,{'status':(row or {}).get('status','off')})
    if path=='/api/game-ticket':return self._json(200,{'ticket':ACCOUNTS.game_ticket(t)})
@@ -367,7 +373,9 @@ class Handler(SimpleHTTPRequestHandler):
    # PAC reports from the desktop app (files before a start, the game process while it runs) -> {action, code}:
    # ok, fixed, block (no start on our servers), review (staff look), ban (signature: permanent, chat line).
    if path=='/api/pac/report':
-    u=ACCOUNTS.user(t)
+    u=ACCOUNTS.user(t);now=time.time();PAC_RATE[u['id']]=[x for x in PAC_RATE.get(u['id'],[]) if x>now-600]
+    if len(PAC_RATE[u['id']])>=20:return self._json(429,{'error':'Too many PAC reports'})
+    PAC_RATE[u['id']].append(now)
     try:return self._json(200,PAC.report(u,str(b.get('layer') or ''),b.get('findings'),b.get('hwid'),b.get('stage'),b.get('source'),self._ip()))
     except PacError as e:return self._json(e.status,{'error':str(e)})
    if path=='/api/pac/status':return self._json(200,PAC.status(ACCOUNTS.user(t),b.get('hwid')))
@@ -434,6 +442,9 @@ class Handler(SimpleHTTPRequestHandler):
   def back(result):return self._send(200,f'<!doctype html><meta charset="utf-8"><title>AAO285</title><script>location.replace("/?mail={result}")</script><a href="/?mail={result}">Continue</a>','text/html; charset=utf-8')
   try:
    if path=='/api/mail/verify':ACCOUNTS.confirm_link(q.get('t'));return back('verified')
+   if path=='/api/mail/lock' and method!='POST':
+    t=html.escape(str(q.get('t') or ''))
+    return self._send(200,f'<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Lock down your account · AAO285</title><body style="background:#0B0E12;color:#AEB5BD;font:15px Segoe UI,Arial,sans-serif;text-align:center;padding:60px 20px"><h1 style="color:#fff;font-size:22px">Lock down your AAO285 account?</h1><p>Every device is signed out and a link to set a new password goes to your email.</p><form method="post" action="/api/mail/lock?t={t}"><button style="background:#D9A441;color:#15181C;border:0;border-radius:8px;padding:14px 30px;font:600 14px Segoe UI,Arial;text-transform:uppercase;letter-spacing:1px;cursor:pointer">Lock down my account</button></form>','text/html; charset=utf-8')
    if path=='/api/mail/lock':
     u=ACCOUNTS.lock_down(q.get('t'))
     if u.get('email'):MAIL.event('password.reset',u,{'username':u['username'],'reset_url':MAIL.url('/#/reset/'+ACCOUNTS.reset_link(u)),**FLOWS._where()})

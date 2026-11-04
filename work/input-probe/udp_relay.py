@@ -132,7 +132,7 @@ class Relay:
   else:
    s=self.clients.get(dst);targets=[s] if s else []
    if dst in self.servers:self.servers[dst].setdefault('seen',{})['.'.join(map(str,src))]=time.time()
-   key='.'.join(map(str,src))+'->'+'.'.join(map(str,dst))+':'+str(int.from_bytes(frame[4:6],'big'));self.pairs[key]=self.pairs.get(key,0)+1
+   key='.'.join(map(str,src))+'->'+'.'.join(map(str,dst))+':'+str(int.from_bytes(frame[4:6],'big'));(self.pairs.clear() if len(self.pairs)>5000 else None);self.pairs[key]=self.pairs.get(key,0)+1
    if not s:self.stats['dropped']+=1
   for s in targets:
    try:s(2,out)

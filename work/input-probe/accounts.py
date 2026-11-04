@@ -83,6 +83,7 @@ class Accounts:
    raise AccountError(429,f'Nazwę gracza można zmienić raz na 24 godziny. Spróbuj ponownie za {h} h {m} min',{'code':'rename_cooldown','nextRenameAt':at,'retryAfter':left})
   now=int(time.time())
   with self.lock:
+   if self._key(new_name)!=self._key(old) and self._key(new_name) in self.data['users']:raise AccountError(409,'Ta nazwa gracza jest już zajęta')
    user['nameHistory'].append({'name':old,'from':user.get('nameSince') or user['created'],'to':now})
    user['username']=new_name;user['nameSince']=now
    if limit:user['renamedAt']=now
@@ -405,7 +406,7 @@ class Accounts:
    if now-p['at']<PRESENCE_SECONDS:u=self.data['users'].get(self._key(name),{});out.append({'name':u.get('username',name),'where':p['where'],'country':u.get('country'),'vip':self.is_vip(u),'badge':self.badge(u) if u else None})
   return sorted(out,key=lambda x:x['name'].lower())
  def online(self,where=None):
-  now=time.time();return sum(1 for p in self.presence.values() if now-p['at']<PRESENCE_SECONDS and (where is None or p['where']==where))
+  now=time.time();return sum(1 for p in list(self.presence.values()) if now-p['at']<PRESENCE_SECONDS and (where is None or p['where']==where))
  # ---------- email: confirmation, codes, password reset, lock-down (mail_flows.py sends the mails) ----------
  def _token(self,kind,user,extra=None,ttl=None):
   raw=secrets.token_urlsafe(32);now=int(time.time())
@@ -435,16 +436,19 @@ class Accounts:
   """Settings: add or change the email. A 6-digit code goes to the new address; the address changes once confirmed."""
   user=self.user(token);email=str(email or '').strip()
   if not EMAIL_RE.match(email) or len(email)>120:raise AccountError(400,'Nieprawidłowy adres e-mail')
+  now=int(time.time());sent=[x for x in user.get('emailCodeSent',[]) if x>now-3600]
+  if len(sent)>=5:raise AccountError(429,'Too many codes in an hour. Try again later.')
   code=f'{secrets.randbelow(10**6):06d}';salt=secrets.token_hex(8)
-  with self.lock:user['emailCode']={'email':email,'salt':salt,'hash':hashlib.sha256((salt+code).encode()).hexdigest(),'expires':int(time.time())+CODE_TTL,'tries':0};self._save()
+  with self.lock:user['emailCodeSent']=sent+[now];user['emailCode']={'email':email,'salt':salt,'hash':hashlib.sha256((salt+code).encode()).hexdigest(),'expires':int(time.time())+CODE_TTL,'tries':0};self._save()
   return user,code
  def confirm_email_code(self,token,code):
-  user=self.user(token);c=user.get('emailCode')
-  if not c or c['expires']<time.time():raise AccountError(400,'The code expired. Ask for a new one.')
-  ok=hmac.compare_digest(c['hash'],hashlib.sha256((c['salt']+re.sub(r'\D','',str(code or ''))).encode()).hexdigest())
+  user=self.user(token)
   with self.lock:
+   c=user.get('emailCode')
+   if not c or c['expires']<time.time() or c['tries']>=CODE_TRIES:raise AccountError(400,'The code expired. Ask for a new one.')
+   c['tries']+=1
+   ok=hmac.compare_digest(c['hash'],hashlib.sha256((c['salt']+re.sub(r'\D','',str(code or ''))).encode()).hexdigest())
    if not ok:
-    c['tries']+=1
     if c['tries']>=CODE_TRIES:user.pop('emailCode',None)
     self._save();raise AccountError(400,'Wrong code' if c['tries']<CODE_TRIES else 'Too many wrong codes. Ask for a new one.')
    user['email']=c['email'];user['emailVerified']=int(time.time());user.pop('emailCode',None);self._save()
@@ -506,10 +510,11 @@ class Accounts:
   if not x or x['expires']<time.time() or not x.get('link'):raise AccountError(401,'Logowanie wygasło, zaloguj się ponownie')
   l=x['link'];u=self.by_id(l['user'])
   if not u or l['expires']<time.time():raise AccountError(400,'The code expired. Sign in again.')
-  ok=hmac.compare_digest(l['hash'],hashlib.sha256((l['salt']+re.sub(r'\D','',str(code or ''))).encode()).hexdigest())
   with self.lock:
+   if l['tries']>=CODE_TRIES:raise AccountError(400,'Too many wrong codes. Sign in again.')
+   l['tries']+=1
+   ok=hmac.compare_digest(l['hash'],hashlib.sha256((l['salt']+re.sub(r'\D','',str(code or ''))).encode()).hexdigest())
    if not ok:
-    l['tries']+=1
     if l['tries']>=CODE_TRIES:x.pop('link',None)
     self._save();raise AccountError(400,'Wrong code' if l['tries']<CODE_TRIES else 'Too many wrong codes. Sign in again.')
    u.setdefault('identities',{})[x['provider']]=x['subject'];self.data['pending'].pop(pending_token,None);self._save()

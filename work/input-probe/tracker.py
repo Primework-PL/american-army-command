@@ -14,14 +14,15 @@ Rules (stats model, section 6):
   that are not accounts are ignored.
 - A finished round (the engine's round counter going up while counting) is added to the player's match list.
 """
-import json,os,threading,time,datetime
+import json,os,re,threading,time,datetime
 from pathlib import Path
 
 MIN_PLAYERS=int(os.environ.get('AAC_STATS_MIN_PLAYERS','3'))
 # Maps with bots (owner, 4 Nov): co-op maps such as SF Snake Plain and Interdiction, or any round where the server
 # reports a bot. Those rounds count in the map's own stats only (maps, mapDays and a separate 'bots' total), never in
 # the main totals, days, match history, Tracker ranking, honor or K/D: bot kills would inflate them.
-BOT_MAPS={m.strip().lower() for m in os.environ.get('AAC_BOT_MAPS','SFSnakePlain,Interdiction').split(',') if m.strip()}
+BOT_MAPS={re.sub(r'[^a-z0-9]','',m.lower()) for m in os.environ.get('AAC_BOT_MAPS','SFSnakePlain,Interdiction').split(',') if m.strip()}
+def is_bot_map(name):return re.sub(r'[^a-z0-9]','',str(name or '').split('?')[0].split('.')[0].lower()) in BOT_MAPS
 MAX_GAP=60          # seconds of playtime credited per read at most (a stalled server must not add hours)
 MATCHES_KEPT=50
 CUM_KEYS={'total':'score','kills':'kills','deaths':'deaths','objectives':'objectives','leadership':'leader','wins':'wins','roe':'roe','rounds':'rounds'}
@@ -52,7 +53,7 @@ class Tracker:
         players=[p for p in report['players'] if isinstance(p,dict) and p.get('name')]
         active=[p for p in players if not p.get('spectator') and not p.get('bot')]
         counting=len(active)>=self.min_players;today=_day(now);written=0
-        with_bots=any(p.get('bot') for p in players) or map_name.lower() in BOT_MAPS
+        with_bots=any(p.get('bot') for p in players) or is_bot_map(map_name)
         with self.stats.lock,self.lock:
             seen=set();moved=[]
             for p in active:
