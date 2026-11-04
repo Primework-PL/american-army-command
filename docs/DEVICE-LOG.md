@@ -3,6 +3,44 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-04 [PC] PAC enforced on our game servers; desktop 0.1.3 for Windows live; audit leftovers done (e01ae8b)
+
+**Deploy:** live since 12:2x. The md5 of every file matched the previous main before the copy. Backup:
+/root/backup-pac-enf-*. aac-launcher, pl1 and pl2 went through aac-safe-restart. Both servers are listed (Official,
+#1 tracked, #2 non-tracked).
+
+**PAC on our servers (server-control.mjs onJoin, /api/game/identity):**
+- A native PC client is the account whose desktop app or XP launcher checked in from its public IP in the last 6 h.
+  - The IP comes from relay `native_peer_ip`; the account from `PAC.recent_account`.
+  - When several players share one router, the account whose name matches the in-game name wins.
+- Players are kicked with "Banned by PAC Anticheat: ..." when any of these is banned:
+  - the account;
+  - the in-game name;
+  - the IP / MAC / computer.
+- On tracked servers a native client has to come through our app ("Join through the AAO285 launcher") and play under
+  its account name. `AAC_PAC_REQUIRE_APP=0` in the server env turns this off. Browser players are not affected
+  (their relay address belongs to their session).
+
+**Other fixes:**
+- A false alarm on a signature ban lifts the automatic ban: account, net bans and machine.
+- Ranked match servers: only a server published with our key can take a match id (spoofing closed).
+- Admin console: phone layout (menu as a scrolling row); all 187 missing Polish texts added (Mail and PAC).
+
+**Desktop 0.1.3 (Windows):** https://aao285.gg/downloads/AAO285-Setup-0.1.3.exe
+(SHA-256 5935bde33948fabcde39c0310dfe25a4746891306d4d51689cc85613d339f9a0).
+- Sends MAC addresses to PAC.
+- No update install while ArmyOps.exe runs: the gameRunning hook is now passed in.
+- Game file installs run one at a time, which fixes the pause/resume race.
+- latest.json has per-platform `winVersion` / `macVersion` / `linuxVersion`, read by 0.1.3+.
+- latest.json `version` = 0.1.3, so Windows 0.1.2 apps get the update offer. macOS/Linux 0.1.2 apps read only
+  `version`, so they also see "0.1.3 available" but get the 0.1.2 links.
+- **MAC: please build mac (arm64 + x64) and linux 0.1.3 from main, upload them, and set mac / macIntel / linux, their
+  SHA-256 and macVersion / linuxVersion = 0.1.3.**
+
+**Still open:**
+- HUD label in AGP.u (MAC task above).
+- The owner's XP test of AAO285 Classic.
+
 ## 2026-11-04 [MAC] Wine step 2: wine-crossover unavailable, DXVK-macOS has no working d3d9 -> no Mac runtime passes
 
 - Asked (coordinator, owner approved): test Gcenx wine-crossover and DXVK-macOS; pass = 20/20 starts (menu, join,
