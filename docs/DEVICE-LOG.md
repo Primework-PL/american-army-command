@@ -3,7 +3,42 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
-<<<<<<< Updated upstream
+## 2026-11-04 [MAC] Scoreboard ranks and badges: what the 2.8.5 scoreboard can show; DEV badge built (not deployed)
+
+- **What the scoreboard draws** (disassembled from the live engine, AGP_Interface.AAScoreboard_TeamSummary /
+  AutoScaleTeamSummary.InternalOnDrawItem, the Esc / F1 "Score" page): per row Class icons, Honor (`PRI.GetHonor()` =
+  `_iTrust`), Player Name (`Left(PRI.PlayerName,24)`), Score_Total, Goals, Score_Leadership, Score_Kills, Score_Deaths,
+  Score_ROE, Ping. Text colour only for self / dead, and red for bAdmin on tournament servers only. **No text field
+  besides PlayerName.** The rank icon in the Class column is the squad position (SL / FTL / soldier from the
+  PlayerStart), not a per-player rank, so our rank (Recruit, Private, ...) has no proper field.
+- **Proper field for a badge: `PlayerReplicationInfo._Group`** (replicated byte, set by the old auth servers from the
+  jacket). The Class column ends with the icon `AATeamList.Group[PRI.GetGroup()]`, drawn for every player (both teams,
+  hint text from GroupDescriptions): 1 Dev Team, 2 Army Dev Team, 4 Beta Tester, **5 U.S. Army Active** (fits the later
+  "US Army" badge), 9 Navy, 10 Air Force, 11 Marine, 12 Coast Guard, 22 EvenBalance, 23 AACM, 24 Volunteers (GetGroup
+  maps 160->23, 161->24, 180->12). No ADMIN or MOD icon exists in the 2.8.5 textures; nearest: 23 AACM, 24 Volunteers.
+  Side effects found in script: 1/2/3/7/20 make SuperUser() true (devkick and the admin-spectator check, both only
+  with IsRequireAuthorization, false on our servers); 1/20 skip the "CHEATER" kick in ServerSetINISetting for admins.
+  Client anticheat (HumanController.PlayerTick "Failure: BG": quit / disconnect / crash / load Leavenworth) fires if
+  the player's own saved jacket save\<name>.dat (field 37) holds a group > 0 different from the replicated one; the
+  browser keeps that file only for the session, the native PC client keeps it on disk (PC: check after a DEV session
+  that save\<name>.dat field 37 stays 0, e.g. join and leave twice and watch for "Internal Error - Failure: BG").
+- **Built** (aa-server.mjs, block "Scoreboard badge" after the honor sync): the profile the honor sync already fetches
+  (/api/stats/player/<name>) carries `badge {role, tag, dev}`; every 1 s each player's `_Group` is set from it:
+  owner or developer mark -> 1 (Dev Team icon), everyone else 0 (also resets a wrong value). `AAC_BADGE_GROUPS`
+  adds more without code, e.g. `admin=23,mod=24` (keys dev, owner, admin = game/head admin, mod = moderator/chat mod);
+  `AAC_BADGE_SYNC=0` turns it off. Tested locally (throwaway AAC_DATA_DIR, dev server, two headless clients ScoreA =
+  owner, ScoreB = moderator): log "badge: ScoreA group 0 -> 1", both clients' scoreboards show the Dev icon at ScoreA
+  (and the Army icon / Volunteers icon at ScoreB when set); getall on the client shows the replicated _Group; no
+  "Failure: BG"; npm test passes. Native ArmyOps.exe display only checkable on the PC.
+- **Owner decisions needed** (nothing built for these):
+  1. ADMIN / MOD badges: use AACM (23) and Volunteers (24) icons (hint texts say "AACM" / "Volunteers"), or no icon.
+  2. Rank on the scoreboard: only possible as a tag in the in-game name, e.g. "[PFC] zibi" (24 characters shown).
+     That changes PlayerName, which is the identity everywhere: tracker ingest (tracker.py / trackerRead), honor and
+     badge lookup, auto-admin (/api/game/identity compares account and name), kick / ban by name, PAC "play under your
+     account name", matchmaking roster, chat names. It would need a name-strip layer in all of them. Not built.
+  3. "US Army" later: group 5 (U.S. Army Active) fits; needs an account flag in the badge and one key in badgeGroup.
+- Deploy: aa-server.mjs to the game servers, restart via aac-safe-restart at 0 players. Not deployed.
+
 ## 2026-11-04 [PC] Desktop 0.2.0 (Windows) live; settings sync with the game; dev view-as; voice P0/P1 backend
 
 - **Desktop 0.2.0 (Windows)** published: AAO285-Setup-0.2.0.exe SHA-256 1a7f3cd8...dae1eb8, zip 78c15893...112102552;
@@ -50,43 +85,6 @@ Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or
 - **Owner asks next (not started):** dev "view as player" (read-only look at another account's settings/ini/files with
   a banner and return), settings sync game <-> launcher (sensitivity, resolution up to Full HD default, fullscreen
   kept), in-game scoreboard ranks/badges (MAC task above).
-=======
-## 2026-11-04 [MAC] Scoreboard ranks and badges: what the 2.8.5 scoreboard can show; DEV badge built (not deployed)
-
-- **What the scoreboard draws** (disassembled from the live engine, AGP_Interface.AAScoreboard_TeamSummary /
-  AutoScaleTeamSummary.InternalOnDrawItem, the Esc / F1 "Score" page): per row Class icons, Honor (`PRI.GetHonor()` =
-  `_iTrust`), Player Name (`Left(PRI.PlayerName,24)`), Score_Total, Goals, Score_Leadership, Score_Kills, Score_Deaths,
-  Score_ROE, Ping. Text colour only for self / dead, and red for bAdmin on tournament servers only. **No text field
-  besides PlayerName.** The rank icon in the Class column is the squad position (SL / FTL / soldier from the
-  PlayerStart), not a per-player rank, so our rank (Recruit, Private, ...) has no proper field.
-- **Proper field for a badge: `PlayerReplicationInfo._Group`** (replicated byte, set by the old auth servers from the
-  jacket). The Class column ends with the icon `AATeamList.Group[PRI.GetGroup()]`, drawn for every player (both teams,
-  hint text from GroupDescriptions): 1 Dev Team, 2 Army Dev Team, 4 Beta Tester, **5 U.S. Army Active** (fits the later
-  "US Army" badge), 9 Navy, 10 Air Force, 11 Marine, 12 Coast Guard, 22 EvenBalance, 23 AACM, 24 Volunteers (GetGroup
-  maps 160->23, 161->24, 180->12). No ADMIN or MOD icon exists in the 2.8.5 textures; nearest: 23 AACM, 24 Volunteers.
-  Side effects found in script: 1/2/3/7/20 make SuperUser() true (devkick and the admin-spectator check, both only
-  with IsRequireAuthorization, false on our servers); 1/20 skip the "CHEATER" kick in ServerSetINISetting for admins.
-  Client anticheat (HumanController.PlayerTick "Failure: BG": quit / disconnect / crash / load Leavenworth) fires if
-  the player's own saved jacket save\<name>.dat (field 37) holds a group > 0 different from the replicated one; the
-  browser keeps that file only for the session, the native PC client keeps it on disk (PC: check after a DEV session
-  that save\<name>.dat field 37 stays 0, e.g. join and leave twice and watch for "Internal Error - Failure: BG").
-- **Built** (aa-server.mjs, block "Scoreboard badge" after the honor sync): the profile the honor sync already fetches
-  (/api/stats/player/<name>) carries `badge {role, tag, dev}`; every 1 s each player's `_Group` is set from it:
-  owner or developer mark -> 1 (Dev Team icon), everyone else 0 (also resets a wrong value). `AAC_BADGE_GROUPS`
-  adds more without code, e.g. `admin=23,mod=24` (keys dev, owner, admin = game/head admin, mod = moderator/chat mod);
-  `AAC_BADGE_SYNC=0` turns it off. Tested locally (throwaway AAC_DATA_DIR, dev server, two headless clients ScoreA =
-  owner, ScoreB = moderator): log "badge: ScoreA group 0 -> 1", both clients' scoreboards show the Dev icon at ScoreA
-  (and the Army icon / Volunteers icon at ScoreB when set); getall on the client shows the replicated _Group; no
-  "Failure: BG"; npm test passes. Native ArmyOps.exe display only checkable on the PC.
-- **Owner decisions needed** (nothing built for these):
-  1. ADMIN / MOD badges: use AACM (23) and Volunteers (24) icons (hint texts say "AACM" / "Volunteers"), or no icon.
-  2. Rank on the scoreboard: only possible as a tag in the in-game name, e.g. "[PFC] zibi" (24 characters shown).
-     That changes PlayerName, which is the identity everywhere: tracker ingest (tracker.py / trackerRead), honor and
-     badge lookup, auto-admin (/api/game/identity compares account and name), kick / ban by name, PAC "play under your
-     account name", matchmaking roster, chat names. It would need a name-strip layer in all of them. Not built.
-  3. "US Army" later: group 5 (U.S. Army Active) fits; needs an account flag in the badge and one key in badgeGroup.
-- Deploy: aa-server.mjs to the game servers, restart via aac-safe-restart at 0 players. Not deployed.
->>>>>>> Stashed changes
 
 ## 2026-11-04 [MAC] Desktop 0.1.9 for macOS + Linux live (aao285:// links on the Mac)
 
