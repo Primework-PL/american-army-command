@@ -3,6 +3,18 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-04 [PC] Sign-up reworked (add412f, live): auto-detected country flag, e-mail required, Google/Discord off
+
+- **Country:** a flag picker. The country is detected without asking: the browser's time zone goes through
+  GET /api/geo (server zone.tab, Europe/Warsaw -> pl); if that fails, the browser language. The player can change it.
+  - An account without a country gets the detected one at its next sign-in.
+- **E-mail:** required, checked in the client and in /api/register (400 without it). The welcome mail with the
+  confirmation link (template `welcome`, event account.registered) goes out once mail sending is on.
+- **Name hint:** "4 to 19 characters." in 9 languages.
+- **Google / Discord buttons:** hidden (owner: off for now). The OAuth backend stays as it is.
+- **MAC:** the XP launcher's "Google or Discord account? ..." note is now only for the old OAuth accounts (sign-in
+  code). Drop it whenever convenient.
+
 ## 2026-11-04 [PC] Phones: Play online did nothing -> fixed (1751fd6); update announcement live (d10e237)
 
 **Phones (iPhone Safari and Chrome).**
