@@ -328,9 +328,13 @@
     const box = $('#loginError');
     if (message) { box.className = 'alert ' + (ok ? 'ok' : 'warn'); $('.t', box).textContent = T('Signed out'); $('#loginErrorText').textContent = message; }
     else box.className = 'alert hidden';
-    applyLoginMode(); $('#loginForm [name=name]').focus();
+    applyLoginMode();
+    const f = $('#loginForm'), saved = localStorage.getItem('aaAdminName');
+    if (saved && !f.name.value) f.name.value = saved;
+    if (localStorage.getItem('aaAdminRemember') === '0') f.remember.checked = false;
+    (f.name.value ? f.password : f.name).focus();
   }
-  function sessionEnded() { if (me) showLogin(T('Your session ended (8 hours, or 60 minutes without activity). Sign in again to continue.')); }
+  function sessionEnded() { if (me) showLogin(T('Your session ended. Sign in again to continue.')); }
   $('#loginForm').addEventListener('submit', async e => {
     e.preventDefault();
     const f = e.target, box = $('#loginError');
@@ -339,7 +343,9 @@
     const missing = [...f.elements].filter(x => x.required && !x.closest('[hidden]') && !x.value.trim());
     if (missing.length) { missing.forEach(x => x.classList.add('error')); missing[0].focus(); return; }
     try {
-      await busy($('#loginBtn'), () => api('login', { name: f.name.value.trim(), password: f.password.value, code: TWO_FACTOR ? f.code.value.replace(/\s/g, '') : '' }));
+      const remember = f.remember.checked;
+      await busy($('#loginBtn'), () => api('login', { name: f.name.value.trim(), password: f.password.value, code: TWO_FACTOR ? f.code.value.replace(/\s/g, '') : '', remember }));
+      localStorage.setItem('aaAdminName', f.name.value.trim()); localStorage.setItem('aaAdminRemember', remember ? '1' : '0');
       f.password.value = ''; f.code.value = ''; start(true);
     } catch (x) {
       box.className = 'alert'; $('.t', box).textContent = T('Sign-in failed'); $('#loginErrorText').textContent = x.message;
@@ -384,7 +390,7 @@
       const bar = $('#idleBar');
       if (left <= 300) {
         bar.classList.remove('hidden');
-        $('#idleText').textContent = s.sessionLeft <= 300 ? T('Your session reaches its 8-hour limit in {n} min. Save your work and sign in again.', { n: Math.max(1, Math.round(s.sessionLeft / 60)) }) : T('No activity for a while: you will be signed out in {n} min.', { n: Math.max(1, Math.round(left / 60)) });
+        $('#idleText').textContent = s.sessionLeft <= 300 ? T('Your session ends in {n} min. Save your work and sign in again.', { n: Math.max(1, Math.round(s.sessionLeft / 60)) }) : T('No activity for a while: you will be signed out in {n} min.', { n: Math.max(1, Math.round(left / 60)) });
         $('#idleStay').classList.toggle('hidden', s.sessionLeft <= 300);
       } else bar.classList.add('hidden');
       if (Date.now() - countsAt > 60000) { countsAt = Date.now(); navCounts(await api('dashboard', undefined, { passive: true })); }

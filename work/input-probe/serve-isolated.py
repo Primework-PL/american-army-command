@@ -259,7 +259,7 @@ class Handler(SimpleHTTPRequestHandler):
    self.send_header('Content-Security-Policy',body.get('__csp__') or "default-src 'none'; img-src https: data:; style-src 'unsafe-inline'; font-src https: data:; frame-ancestors 'self'");self.send_header('Cache-Control','no-store')
    self.end_headers_plain();self.wfile.write(data);return
   data=json.dumps(body,ensure_ascii=False).encode();self.send_response(status);self.send_header('Content-Type','application/json; charset=utf-8');self.send_header('Content-Length',str(len(data)))
-  if new is not None:self.send_header('Set-Cookie',f"aa_admin={new}; Path=/api/admin; HttpOnly; Secure; SameSite=Strict; Max-Age={8*3600 if new else 0}")
+  if new is not None:self.send_header('Set-Cookie',f"aa_admin={new}; Path=/api/admin; HttpOnly; Secure; SameSite=Strict; Max-Age={ADMIN.max_age(new) if new else 0}")
   self.send_header('Cache-Control','no-store');self.end_headers_plain();self.wfile.write(data)
  def _pac_signed(self,b,token):
   """Sign-in / sign-up answered: the identity record (IP, and MACs / machine id the apps send) for PAC 1.0."""

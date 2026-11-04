@@ -52,14 +52,14 @@
 <main id="login" class="login hidden" aria-labelledby="loginTitle">
   <form class="window w440 login-card" id="loginForm" autocomplete="on" novalidate>
     <div class="login-brand"><img src="assets/img/aao285-logo.png" alt="AAO285" width="720" height="155"><span class="tag tag-admin" data-t="Admin console">Admin console</span></div>
-    <div><h2 id="loginTitle" data-t="Admin sign in">Admin sign in</h2>
-      <p class="note" data-t="Separate from player accounts. Every action is written to the audit log.">Separate from player accounts. Every action is written to the audit log.</p></div>
+    <div><h2 id="loginTitle" data-t="Admin sign in">Admin sign in</h2></div>
     <div class="alert hidden" id="loginError" role="alert"><span class="t" data-t="Sign-in failed">Sign-in failed</span><span class="d" id="loginErrorText"></span></div>
     <div class="field"><label class="label" for="lName" data-t="Admin name">Admin name</label><input class="input" id="lName" name="name" autocomplete="username" spellcheck="false" required></div>
     <div class="field"><label class="label" for="lPass" data-t="Password">Password</label><input class="input" id="lPass" name="password" type="password" autocomplete="current-password" required></div>
     <div class="field" id="loginCodeField"><label class="label" for="lCode" data-t="2FA code">2FA code</label><input class="input mono code" id="lCode" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="7" placeholder="000 000" required><span class="hint" data-t="Six digits from your authenticator app.">Six digits from your authenticator app.</span></div>
+    <label class="check"><input type="checkbox" id="lRemember" name="remember" checked><span data-t="Remember me on this device (30 days)">Remember me on this device (30 days)</span></label>
     <button class="btn btn-primary btn-block" type="submit" id="loginBtn" data-t="Sign in">Sign in</button>
-    <p class="login-foot" data-t="admin.aao285.gg · for AAO285 staff only">admin.aao285.gg · for AAO285 staff only</p>
+    <p class="login-foot" data-t="For AAO285 Staff only">For AAO285 Staff only</p>
   </form>
 </main>
 
