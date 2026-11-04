@@ -3,6 +3,33 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-04 [PC] Phones: Play online did nothing -> fixed (1751fd6); update announcement live (d10e237)
+
+**Phones (iPhone Safari and Chrome).**
+- Cause: d9bb0a9 left `if(MOBILE)s.resolution=mobileResolution(s.renderScale);` at the top level of launcher.js.
+  `s` does not exist there, so every phone (MOBILE) stopped the launcher's start ("s is not defined").
+  - The first tap then hit "Cannot access PAGES before initialization".
+  - Desktop browsers were not affected.
+- The line now runs in the game start, where `s` exists.
+- Checked with an iPhone UA plus `?mobile=1&touch=1`: no errors, and Play online opens the sign-in dialog.
+- The start check in launcher.html had a syntax error and is rewritten. It now shows start errors on screen and
+  sends them to /api/client-error.
+- **MAC:** `?mobile=1` reproduces the phone profile in any desktop browser. Please test phone changes with it before
+  deploying.
+
+**Update announcement (maintenance.py, docs/UPDATES-PLAN.md step 1).** Admin console > Servers > Announce update:
+1–30 minutes, a note, and restart yes/no.
+- Every game server shows it in game (AdminSay) at the start and at 5 min, 3 min, 1 min, 30 s and 10 s.
+- Every open launcher shows a countdown bar: /api/servers `maintenance`, polled every 45 s.
+- The lobby chat gets one line.
+- Matchmaking refuses new queue entries and party invites (503).
+- At the end the public servers restart through aac-control. A server hosting a ranked match restarts when the match
+  is over.
+- Cancel exists.
+- test-maintenance.py is in npm test.
+- Live check: one AdminSay on pl2 (0 players) arrived ("control: say by AAO285").
+- **Release rule from now on:** announce first, then release the desktop / server changes.
+
 ## 2026-11-04 [PC] iPhone "Play online does nothing" (diagnostics live); updates never restart by themselves (desktop 0.1.8); docs/UPDATES-PLAN.md
 
 - **iPhone:** Play online does nothing in iOS Safari. In Chromium with an iPhone UA it works (the auth dialog opens),
