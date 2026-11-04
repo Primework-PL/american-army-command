@@ -1568,11 +1568,24 @@ function leaveGame(reason){if(gameLeave)return;gameLeave={reason,at:Date.now()};
  const id=Date.now();worker.addEventListener('message',({data})=>{if(data&&data.status==='EXEC'&&data.id===id)setTimeout(()=>finish(false),400);});
  try{worker.postMessage({kind:'exec',command:'disconnect',id});}catch{finish(false);}}
 window.aaLeaveGame=leaveGame;
+// Server travel (map change or map rotation on the server): the engine logs PreClientTravel and browses to
+// <server>/<map>; when the server drops the old connection it shows Entry with "?closed" but AA's Browse keeps the
+// pending connection to the new map (GPendingLevel), so that is not a lost connection. The launcher waits up to 90 s
+// for the next map to come up before treating it as lost.
+const serverTravel={at:0};
+function serverTravelLog(line){if(/^PreClientTravel\b/.test(line)){serverTravel.at=Date.now();return;}
+ const lvl=/^Bringing Level (\w+)\.myLevel up for play/.exec(line);if(lvl&&lvl[1].toLowerCase()!=='entry'){
+  // after a map change the game bar names the new map
+  if(serverTravel.at&&selectedTarget){const pkg=lvl[1],f=FREE_ROAM_MAPS.find(x=>x[0].toLowerCase()===pkg.toLowerCase());$('#gameServer').textContent=selectedTarget.name+' · '+(f?f[1]:pkg.replace(/_/g,' '));}
+  serverTravel.at=0;}}
+const inServerTravel=()=>serverTravel.at>0&&Date.now()-serverTravel.at<90000;
+setInterval(()=>{if(serverTravel.at&&!inServerTravel()&&gameRunning&&!gameLeave&&serverSession()){serverTravel.at=0;leaveGame('lost');}},2000);
 function gameSessionMessage({data}){if(!data||gameLeave)return;
+ if(data.status==='LOG')serverTravelLog(data.line);
  if(data.status==='LIVE'){gameWatch.lastLive=Date.now();if(gameWatch.kind==='stalled')hideGamePanel();return;}
  if(data.status==='LEAVE')return leaveGame('exit');
  if(data.status==='GAME_SETTINGS')return openGameSettings(true);
- if(data.status==='LOG'){const m=/^Browse: Entry\.aao\?(disconnect|failed|closed)/i.exec(data.line);if(m&&serverSession())leaveGame(m[1].toLowerCase()==='disconnect'?'disconnect':'lost');return;}
+ if(data.status==='LOG'){const m=/^Browse: Entry\.aao\?(disconnect|failed|closed)/i.exec(data.line);if(m&&serverSession()&&!(m[1].toLowerCase()==='closed'&&inServerTravel()))leaveGame(m[1].toLowerCase()==='disconnect'?'disconnect':'lost');return;}
  // After the launcher's own handler (it shows the game if the stop came during loading): never a frozen picture.
  if(data.status==='LIVE_STOPPED'||data.status==='FAIL')setTimeout(()=>{if(gameRunning)showGamePanel('stopped');},0);}
 setInterval(()=>{if(gameRunning&&!gameLeave&&worker&&gameWatch.lastLive&&!document.hidden&&!gameWatch.kind&&Date.now()-gameWatch.lastLive>25000)showGamePanel('stalled');},2000);

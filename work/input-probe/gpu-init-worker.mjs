@@ -1,5 +1,12 @@
 import {probeGraphics} from './gpu-backend.mjs';import {createDeviceBackend} from './d3d-device.mjs';import {createWebGPUContext,createWebGPUBackend} from './d3d-webgpu.mjs';
 import {testEngine} from './test-core.mjs';import {openPageStore} from './page-store.mjs';import {createPrefetchShared,createPrefetchClient} from './page-prefetch.mjs';import {virtualNetwork,udpRelayLink} from './virtual-network.mjs';
+// Guest heap above the built-in 448 MB (test-core options.extraHeapMB, as dedicated servers have): big maps (District,
+// ES2 McKenna, Recruiting Station, SF Hospital SE, SF PCR) and a live map change (two maps' objects until the old one is
+// collected) exhausted the allocator. Grows the wasm memory to ~830 MB, touched only when used; phones and small
+// devices keep the default.
+// A caller can pass data.extraHeapMB (0 = off).
+function browserExtraHeapMB(data){if(Number.isFinite(Number(data.extraHeapMB))&&data.extraHeapMB!==null&&data.extraHeapMB!==undefined)return Math.max(0,Math.min(1024,Number(data.extraHeapMB)));
+ const ua=String(self.navigator?.userAgent||''),mem=Number(self.navigator?.deviceMemory||8);return /iPhone|iPad|iPod|Android|Mobile/i.test(ua)||mem<4?0:256;}
 let started=false;
 const runId=crypto.randomUUID();
 async function report(result){
@@ -147,7 +154,7 @@ self.onmessage=async ({data})=>{
        if(done&&!n)clearInterval(idle);},50);}
      onLog('[preload] '+data.preloadMap+': '+want.length+' of '+list.pages.length+' pages to download, setup '+Math.round(performance.now()-t0)+' ms');}}
    catch(err){onLog('[preload] failed: '+err.message);}}
-  const r=await testEngine(read,undefined,{network,graphicsBackend,readSync:data.preload?undefined:readSync,readRange:data.preload||data.paged===false?undefined:readRange,pageStore,prefetch,pageCacheBytes:pageStore?160<<20:256<<20,onPageActivity:st=>{pageStats=st;progress('');},onPageCache:c=>{pageCacheRef=c;},ticks:data.ticks,map:data.map,press:data.press,moveTicks:data.after,interactive:!!data.live,onLog,onAudio:data.live&&data.audio!==false?op=>audioOps.push(op):undefined,iniOverrides:data.ini||{}});
+  const r=await testEngine(read,undefined,{extraHeapMB:browserExtraHeapMB(data),network,graphicsBackend,readSync:data.preload?undefined:readSync,readRange:data.preload||data.paged===false?undefined:readRange,pageStore,prefetch,pageCacheBytes:pageStore?160<<20:256<<20,onPageActivity:st=>{pageStats=st;progress('');},onPageCache:c=>{pageCacheRef=c;},ticks:data.ticks,map:data.map,press:data.press,moveTicks:data.after,interactive:!!data.live,onLog,onAudio:data.live&&data.audio!==false?op=>audioOps.push(op):undefined,iniOverrides:data.ini||{}});
   if(r.interactive){self.postMessage({status:'LIVE',message:'Silnik działa na żywo; sterowanie z klawiatury i myszy.'});runLive(r.interactive,Number(data.fpsLimit)||0);return;}
   await report({status:r.status,verificationStatus:r.verificationStatus,scope:'Test inicjalizacji; brak potwierdzonego renderowania Bridge i sterowania grą',completedMapReturns:r.loadMapReturns,probe,renderer:r.rendererReport,mainLoop:r.mainLoop,deviceSummary:r.deviceSummary,regressionNotes:r.regressionNotes});
  }catch(error){await report({status:'FAIL',error:error.message,probe});}

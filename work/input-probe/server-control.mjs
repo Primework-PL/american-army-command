@@ -28,7 +28,8 @@ export function readServerSettings(file=settingsPathOf()){
   if(s.map&&!MAP_NAME.test(s.map))delete s.map;if(s.name&&(typeof s.name!=='string'||/["=$`\\\r\n]/.test(s.name)))delete s.name;return s;}
  catch(e){console.error('settings: '+file+' unreadable ('+e.message+')');return {};}}
 
-export function createServerControl({getSession,log,getName,serverId,map,game,root,here,trackerKey,launcherBase}){
+const liveMapChange=()=>process.env.AAC_LIVE_MAP_CHANGE==='1';
+export function createServerControl({currentMap=()=>'',getSession,log,getName,serverId,map,game,root,here,trackerKey,launcherBase}){
  const env=process.env;const settingsPath=settingsPathOf(env);
  let settings=readServerSettings(settingsPath);
  const saveSettings=()=>{if(!settingsPath)return false;const tmp=settingsPath+'.tmp';fs.writeFileSync(tmp,JSON.stringify(settings,null,1));fs.renameSync(tmp,settingsPath);return true;};
@@ -49,7 +50,7 @@ export function createServerControl({getSession,log,getName,serverId,map,game,ro
   const tl=Number(settings.timeLimit);if(tl>=1&&tl<=60)for(const sec of ['AGP_Gameplay.AGP_GameTeamObjective','Engine.GameInfo'])text=setSectionKey(text,sec,'TimeLimit',String(Math.round(tl)));
   const rpm=Number(settings.roundsPerMatch);if(rpm>=1&&rpm<=20)text=setSectionKey(text,'AGP_Gameplay.AGP_GameTeamObjective','RoundsPerMatch',String(Math.round(rpm)));
   const rot=(settings.mapRotation||[]).filter(m=>MAP_NAME.test(m)).slice(0,30);
-  if(rot.length>1){
+  if(rot.length>1&&!liveMapChange()){
    // Original map rotation: [AGP_Gameplay.AGP_MapList] Maps=... with bCycleMaps on (the engine travels by itself).
    text=text.replace(/\[AGP_Gameplay\.AGP_MapList\][\s\S]*?(?=\r?\n\[|$)/,'');
    text+='\r\n[AGP_Gameplay.AGP_MapList]\r\nMapNum='+rot.length+'\r\n'+rot.map(m=>'Maps='+m+'.aao').join('\r\n')+'\r\n';
@@ -130,11 +131,16 @@ export function createServerControl({getSession,log,getName,serverId,map,game,ro
     settings.bans.unshift({name,reason,by:clean(c.by)||'admin',at:Math.floor(Date.now()/1000),until:hours>0?Math.floor(Date.now()/1000+hours*3600):null});settings.bans.length=Math.min(settings.bans.length,500);saveSettings();}
    return queue(s=>{const p=findPlayer(s,name);if(!p)return {ok:a==='ban',kicked:false,note:'not on the server'};const r=kick(s,p,reason);s.callFunction(one(s,'GameInfo'),'AdminSay',{Msg:`${p.name} was ${a==='ban'?'banned':'kicked'} by an admin${c.reason?': '+clean(c.reason):''}`});return {ok:r.ok,kicked:r.ok};});}
   if(a==='unban'){const name=clean(c.name).toLowerCase();const before=(settings.bans||[]).length;settings.bans=(settings.bans||[]).filter(b=>String(b.name).toLowerCase()!==name);saveSettings();return {ok:true,removed:before-settings.bans.length};}
-  // Map change and map restart: the original server travel works on the server, but browser clients crash while
-  // travelling (UnCamera.cpp assertion after an untranslated function, 2026-11-03). Until that is fixed the server
-  // warns everyone (10 s, like the Command Post), saves the map and restarts its process; players rejoin.
+  // Map change and map restart. Live (AAC_LIVE_MAP_CHANGE=1): after the 10 s warning the original server travel runs
+  // (SERVERTRAVEL <map> / ?restart); players stay connected and load the next map (browser clients need the startup.wasm
+  // and launcher.js of 2026-11-04: they used to crash or leave on the travel). Otherwise (fallback) the server saves the
+  // map and restarts its process; players rejoin.
   if(a==='map'||a==='restartmap'){const m=a==='map'?String(c.map||''):(settings.map||map);if(!MAP_NAME.test(m)||!knownMaps().includes(m))throw Error('unknown map');
    if(a==='map'){settings.map=m;if(!saveSettings())throw Error('no settings file for this server (AAC_SERVER_ID)');}
+   if(liveMapChange()){
+    await queue(s=>s.callFunction(one(s,'GameInfo'),'AdminSay',{Msg:a==='map'?`Warning: the server is changing missions to ${m.replace(/_/g,' ')} in 10 seconds.`:'Warning: the server restarts the mission in 10 seconds.'}));
+    setTimeout(()=>{log(`${a==='map'?'map change to '+m:'map restart'}: server travel`);queue(s=>s.exec(a==='map'?'SERVERTRAVEL '+m:'SERVERTRAVEL ?restart')).catch(e=>log('travel: '+e.message));},10000);
+    return {ok:true,note:a==='map'?'the server changes the map in 10 s; players stay connected':'the mission restarts in 10 s'};}
    await queue(s=>s.callFunction(one(s,'GameInfo'),'AdminSay',{Msg:a==='map'?`Warning: the server is changing missions to ${m.replace(/_/g,' ')} in 10 seconds. Rejoin after the change.`:'Warning: the server restarts the mission in 10 seconds. Rejoin after the restart.'}));
    setTimeout(()=>{log(`${a==='map'?'map change to '+m:'map restart'}: restarting the server process`);process.exit(0);},10000);return {ok:true,note:'the server restarts in 10 s; players rejoin'};}
   if(a==='timelimit'||a==='rounds'){const n=Math.round(Number(c.value));const [lo,hi,prop]=a==='timelimit'?[1,60,'TimeLimit']:[1,20,'RoundsPerMatch'];if(!(n>=lo&&n<=hi))throw Error(`value ${lo}-${hi}`);
@@ -157,5 +163,17 @@ export function createServerControl({getSession,log,getName,serverId,map,game,ro
     catch(e){send(400,{error:String(e.message||e).slice(0,200)});}});});
   srv.on('error',e=>log('control: '+e.message));srv.listen(port,'127.0.0.1',()=>log(`control channel on 127.0.0.1:${port}`));};
 
- return {settings:()=>settings,adminPassword,iniOverrides,runQueued,pending:()=>jobs.length>0,prepare,publishInfo,fetchClass,joinWatch,onJoin,startHttp,serverClass:()=>serverClass,command};
+ // Map rotation with live map change: the original AGP_MapList/bCycleMaps never fires here (the GRI's RemainingRounds
+ // does not count down on this engine, so the match never ends), so the server counts finished rounds itself
+ // ("Recording round ended stat", only while players are on) and after roundsPerMatch rounds (default 8) travels to the
+ // next map of settings.mapRotation, with the 10 s warning.
+ let roundsDone=0,rotating=false;
+ const onRoundEnded=playersOn=>{const rot=(settings.mapRotation||[]).filter(m=>MAP_NAME.test(m)&&knownMaps().includes(m));
+  if(!liveMapChange()||rot.length<2||rotating||!playersOn)return;roundsDone++;const per=Number(settings.roundsPerMatch)>=1?Math.round(settings.roundsPerMatch):8;
+  if(roundsDone<per)return;roundsDone=0;rotating=true;const cur=currentMap().toLowerCase();const i=rot.findIndex(m=>m.toLowerCase()===cur);const next=rot[(i+1)%rot.length];
+  log(`rotation: ${per} rounds played, next map ${next}`);
+  queue(s=>s.callFunction(one(s,'GameInfo'),'AdminSay',{Msg:`Match over. Next mission: ${next.replace(/_/g,' ')} in 10 seconds.`})).catch(()=>{});
+  setTimeout(()=>{queue(s=>s.exec('SERVERTRAVEL '+next)).catch(e=>log('rotation: '+e.message)).finally(()=>{rotating=false;});},10000);};
+ const onLevel=()=>{roundsDone=0;};
+ return {onRoundEnded,onLevel,settings:()=>settings,adminPassword,iniOverrides,runQueued,pending:()=>jobs.length>0,prepare,publishInfo,fetchClass,joinWatch,onJoin,startHttp,serverClass:()=>serverClass,command};
 }

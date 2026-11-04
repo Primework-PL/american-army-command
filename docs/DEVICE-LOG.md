@@ -3,6 +3,31 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-04 [MAC] Live map change works for browser clients (admin map change, RestartMap, rotation); not deployed
+
+- Cause of the "crash" on a server travel: the client gets PreClientTravel and browses to `<server>/<map>`; when the server
+  drops the old connection the engine shows Entry with `?closed`, but AA's own Browse keeps the pending connection to the
+  new map (Engine 0x10454fe6: `closed` + GPendingLevel). launcher.js took that `?closed` for a lost connection and reloaded
+  the page. Now `serverTravelLog` (launcher.js) waits up to 90 s for the next map after PreClientTravel, and the game bar
+  names the new map. Then `?restart` and travels stopped at untranslated AGP_Interface functions: seeded 0x12301b09,
+  0x1230178f and every untranslated entry of AGP_Interface's function tables (28, list in engine-agent seed.py log).
+- A client after a travel ran the guest heap out (Mountain Pass: two maps' objects before GC): browser sessions now get
+  +256 MB guest heap (gpu-init-worker.mjs `browserExtraHeapMB`, as servers have 512; 0 on phones / deviceMemory < 4).
+- aa-server.mjs republishes itself with the new map after each level change (listing follows the map).
+- server-control.mjs: `AAC_LIVE_MAP_CHANGE=1` makes `map` / `restartmap` a live `SERVERTRAVEL <map>` / `?restart` after
+  the 10 s warning (players stay); without it the old restart-the-process fallback. Map rotation: the original
+  AGP_MapList/bCycleMaps never fires (GRI.RemainingRounds never counts down here, so no match end); with the switch the
+  server counts finished rounds (with players on) and after `roundsPerMatch` (default 8) travels to the next map of
+  `mapRotation`. docs/SERVER-CLASSES.md updated.
+- Verified locally (own launcher :8961, dedicated server, headless Chrome): servertravel Urban_Assault <-> Bridge,
+  Pipeline, Mountain_Pass, HQ_Raid, Weapons_Cache, JRTC_Farm, Urban_Assault, 2x `servertravel ?restart`, an admin
+  `{"action":"map","map":"Bridge"}` over the control channel, and a rotation (2 rounds, Urban_Assault -> Bridge) with two
+  duel players: every client loaded the next map and spawned, no crash. Gate: 10/10 joins (join-timeline) and duel rounds 1-3 with respawns, no crash.
+- startup.wasm (Codex root) md5 a1619a300cc94a426d13076e529d36a2, 50,488,546 bytes (also has the GC change of the next entry and the free-roam seeds 0x317bd15, 0x12f19c70, 0x12f26190). Backups ~/Documents/AAC-dev-scratch/engine-agent-backups.
+- Deploy (owner decides): startup.wasm to /opt/aac/game-root, launcher.js, gpu-init-worker.mjs, aa-server.mjs,
+  server-control.mjs (+ test-core.mjs of the next entry); set `AAC_LIVE_MAP_CHANGE=1` in /opt/aac/servers/pl*.env, then
+  aac-safe-restart the game servers. Rotation: admin panel settings `mapRotation` + `roundsPerMatch`, applies live.
+
 ## 2026-11-04 [MAC] Phone layout (9d474cf) live
 
 - Deployed static (no restart, backup /root/backup-mobile): launcher/app.css, launcher.html, site/servers/{servers.css,

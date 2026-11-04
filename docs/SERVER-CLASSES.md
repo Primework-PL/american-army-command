@@ -108,10 +108,18 @@ official or authorized (class from the relay entry of the reporting address, els
   tick. admin.py forwards only whitelisted actions and writes each to the audit log (`server.<action>`).
 - Actions: `status` (players with team, score, ping, admin; map, time left, class, config, maps, bans), `say`
   (GameInfo.AdminSay), `kick` (GameInfo.KickByController with reason), `ban` / `unban` (server ban list + kick),
-  `map` / `restartmap` (10 s warning, map saved as start map, the process restarts: browser clients crash during the
-  engine's own server travel - UnCamera.cpp assertion - so live travel is not used), `timelimit` / `rounds` (written
-  into the live game and GRI, from the next round; saved), `settings` (name, start map, map rotation via the original
-  AGP_MapList + bCycleMaps - not usable until client travel works -, round time, rounds per match), `restart`.
+  `map` / `restartmap` (10 s warning, map saved as start map; with `AAC_LIVE_MAP_CHANGE=1` the original server travel
+  runs - `SERVERTRAVEL <map>` / `?restart` - and players stay connected and load the next map; without it, the fallback,
+  the process restarts and players rejoin), `timelimit` / `rounds` (written into the live game and GRI, from the next
+  round; saved), `settings` (name, start map, map rotation, round time, rounds per match), `restart`.
+- Live map change (4 Nov): browser clients follow a server travel since startup.wasm 2e03687a… (AGP_Interface seeds) and
+  launcher.js `serverTravelLog` (AA's Browse goes to Entry with `?closed` when the server drops the old connection but
+  keeps the pending connection to the next map; the launcher used to take that for a lost connection and reload). The
+  listing follows the map (aa-server republishes on each new level).
+- Map rotation: with `AAC_LIVE_MAP_CHANGE=1` server-control counts finished rounds ("Recording round ended stat", only
+  with players on) and after `roundsPerMatch` (default 8) travels to the next map of `mapRotation`. The original
+  AGP_MapList/bCycleMaps is not written then: on this engine GRI.RemainingRounds never counts down, so the original
+  match end (and its cycle) never comes. Without the switch the old ini rotation is written as before.
 - Saved settings: `/opt/aac/servers/<id>.json` (AAC_SETTINGS_FILE, default from AAC_SERVER_ID=%i in aac-game@.service);
   they win over the .env map/name at the next start. When the server is down the console writes the file itself.
 - Third-party registration: `POST /api/admin/registry {name, operator}` (step-up) returns a new key once.

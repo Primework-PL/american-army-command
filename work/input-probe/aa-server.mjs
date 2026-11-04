@@ -40,8 +40,11 @@ const lastSeen=new Map(),addressName=new Map();let pendingName='',session=null;
 // Never call into the engine from its own log callback: messages are queued and sent between ticks (frame loop).
 const announcements=[];const broadcast=text=>{announcements.push(text);};
 const flushAnnouncements=()=>{while(session&&announcements.length){const text=announcements.shift();try{session.exec('SAY '+text);}catch{}}};
+let onLevelUp=()=>{},liveMap=map;
 const watchLog=line=>{let m;
- if((m=/^New Player (.+?) id=/.exec(line)))pendingName=m[1];
+ if((m=/^Bringing Level (\w+)\.myLevel up for play/.exec(line))&&m[1].toLowerCase()!=='entry'){control.onLevel();onLevelUp(m[1]);}
+ else if(/^Recording round ended stat/.test(line))control.onRoundEnded(addressName.size>0);
+ else if((m=/^New Player (.+?) id=/.exec(line)))pendingName=m[1];
  else if((m=/^Evaluating incoming player IP: "([\d.]+):\d+"/.exec(line))){if(pendingName){addressName.set(m[1],pendingName);control.onJoin(pendingName,m[1]).catch(()=>{});match?.onJoin(pendingName,m[1]);}pendingName='';}
  else if((m=/^Close TcpipConnection ([\d.]+):\d+/.exec(line))){const ip=m[1],name=addressName.get(ip);addressName.delete(ip);if(!name)return;
   match?.onLeave(name);
@@ -70,7 +73,7 @@ const setSectionKey=(text,section,key,value)=>{const lines=text.split(/\r?\n/);l
   if(inSec&&new RegExp('^'+key+'=','i').test(lines[i])){lines[i]=key+'='+value;done=true;}}
  if(!done)lines.push('['+section+']',key+'='+value);return lines.join('\r\n');};
 // Server class, in-game admins and the admin-panel control channel (server-control.mjs).
-const control=createServerControl({getSession:()=>session,log,getName:()=>serverName,serverId:process.env.AAC_SERVER_ID||arg('name',map),map,game,root,here,
+const control=createServerControl({currentMap:()=>liveMap,getSession:()=>session,log,getName:()=>serverName,serverId:process.env.AAC_SERVER_ID||arg('name',map),map,game,root,here,
  trackerKey:process.env.AAC_TRACKER_KEY||'',launcherBase:(process.env.AAC_TRACKER_URL||'http://127.0.0.1:8767/api/tracker').replace(/\/api\/tracker\/?$/,'')});
 // Ranked match server (AAC_MATCH_ID from matchmaking): password, roster lock, match teams, result report (match-mode.mjs).
 const match=matchModeOn()?createMatchMode({getSession:()=>session,log,broadcast,trackerKey:process.env.AAC_TRACKER_KEY||'',
@@ -98,13 +101,17 @@ log(`server running at ${address}:1716 · sockets ${JSON.stringify(sockets?.sock
 const serverName=(saved.name||arg('name',`AAC ${map.replace(/_/g,' ')}`)).slice(0,60);
 control.prepare();
 const nativePortsOrWarn=()=>{const p=nativePorts();if(p.error)log('native PC clients: '+p.error+', no public UDP ports');return {ports:p.ports,...(p.portMap?{portMap:p.portMap}:{})};};
-const ports=await datagrams.publish({...control.publishInfo(),name:serverName,map,game,maxPlayers:Number((/MaxPlayers=(\d+)/i.exec(extra)||[])[1])||24,password:/\?GamePassword=/i.test(extra),
+// The listing follows the map the server runs: after a live map change (admin panel, map rotation, RestartMap) the
+// server publishes itself again with the new map (watchLog sees the level come up).
+const publishFor=m=>datagrams.publish({...control.publishInfo(),name:serverName,map:m,game,maxPlayers:Number((/MaxPlayers=(\d+)/i.exec(extra)||[])[1])||24,password:/\?GamePassword=/i.test(extra),
  // Native PC players: every public server on one machine needs its own public UDP ports (all of them on
  // 1716/1717/8777 gave the ports to the last one started, PC 4 Nov). AAC_PUBLIC_PORT_BASE=<game port> in the server's
  // env (pl2: 1718 -> 1718, 1719, 8778); without it 1716/1717/8777 (pl1). See native-ports.mjs.
  ...(match?{}:nativePortsOrWarn()),
  // match servers: their own native ports per mmN (match-mode.mjs), hidden from the list
  ...(match?{...match.publishInfo(),maxPlayers:Number(process.env.AAC_MAX_PLAYERS)||2}:{})});
+const ports=await publishFor(map);
+onLevelUp=m=>{if(m.toLowerCase()===liveMap.toLowerCase())return;liveMap=m;setTimeout(()=>publishFor(m).then(()=>log(`listed again with map ${m}`)).catch(e=>log('republish: '+e.message)),0);};
 log(`listed as "${serverName}" · browser players join with launcher.html?map=${address} · native PC clients: ${ports?Object.entries(ports).map(([k,v])=>k+'->'+v).join(', '):'no public UDP ports'}`);
 
 control.fetchClass(address);control.startHttp();
