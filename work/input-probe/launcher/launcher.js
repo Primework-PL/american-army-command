@@ -111,7 +111,7 @@ const EXTRA={
  onlineLauncher:{en:'Online · in the launcher',pl:'Online · w launcherze'},lastSeen:{en:'Offline · last seen {t}',pl:'Offline · ostatnio {t}'},
  noSuchPlayer:{en:'There is no player with this name.',pl:'Nie ma gracza o tej nazwie.'},cantAddSelf:{en:'You cannot add yourself.',pl:'Nie możesz dodać siebie.'},
  alreadyFriend:{en:'Already on your friends list.',pl:'Ten gracz jest już na liście znajomych.'},notSetUp:{en:'Not set up yet',pl:'Jeszcze nieustawione'},
- rendererInfo:{en:'Auto uses WebGPU where the browser has it and WebGL2 elsewhere. Applies from the next game start.',pl:'Auto używa WebGPU, jeśli przeglądarka je ma, a w innym razie WebGL2. Działa od następnego startu gry.'},
+ rendererInfo:{en:'Auto uses WebGPU when it runs on your graphics card and WebGL2 elsewhere (and on Linux). Applies from the next game start.',pl:'Auto używa WebGPU, gdy działa na karcie graficznej, a w innym razie (i na Linuksie) WebGL2. Działa od następnego startu gry.'},
  auto_renderer:{en:'Auto (WebGPU when available)',pl:'Auto (WebGPU, jeśli dostępne)'},
  resolutionHint:{en:'Size the game renders at (viewport keys in ArmyOps.ini). Lower values give more FPS on weaker hardware.',pl:'Rozmiar obrazu, w którym gra renderuje (klucze viewport w ArmyOps.ini). Niższe wartości dają więcej FPS na słabszym sprzęcie.'},
  resolutionDefault:{en:'1024 × 768 (default)',pl:'1024 × 768 (domyślnie)'},gammaLabel:{en:'Gamma',pl:'Gamma'},Stereo:{en:'Stereo',pl:'Stereo'},Standard:{en:'Standard',pl:'Standard'},
@@ -933,7 +933,7 @@ function browserName(){const b=navigator.userAgentData?.brands?.find(x=>!/Not.?A
  if(b)return b.brand.replace('Google ','')+' '+b.version;const m=/(Firefox|Version)\/(\d+)/.exec(navigator.userAgent);return m?(m[1]==='Version'?'Safari':m[1])+' '+m[2]:navigator.userAgent.slice(0,40);}
 async function diagnostics(){const t0=performance.now();let server=false;try{await fetch('/api/servers',{cache:'no-store'});server=true;}catch{}const ping=Math.round(performance.now()-t0);
  const est=await navigator.storage?.estimate?.().catch(()=>null);const persisted=await navigator.storage?.persisted?.().catch(()=>false);
- return {launcher:LAUNCHER_VERSION,browser:browserName(),userAgent:navigator.userAgent,gpu:gpuName,renderer:window.aaRenderer||(navigator.gpu&&localSettings().renderer!=='webgl'?'WebGPU (auto)':'WebGL2'),webgpu:!!navigator.gpu,crossOriginIsolated,
+ return {launcher:LAUNCHER_VERSION,browser:browserName(),userAgent:navigator.userAgent,gpu:gpuName,renderer:window.aaRenderer||(navigator.gpu&&autoRenderer(localSettings().renderer)!=='webgl'?'WebGPU (auto)':'WebGL2'),webgpu:!!navigator.gpu,crossOriginIsolated,
   audio:audioInfo,setSinkId:CAN_SINK,keyboardLock:CAN_KB_LOCK,server,ping,lastStartBytes:Number(localStorage.getItem('aaLoadBytes'))||0,
   storageUsed:est?.usage??null,storageQuota:est?.quota??null,persisted:!!persisted,display:window.screen.width+'x'+window.screen.height+'@'+devicePixelRatio};}
 let lastDiag=null;
@@ -941,6 +941,10 @@ let lastDiag=null;
 // from the worker's LOG messages (and page errors); the screenshot is the game's next frame, read in the worker.
 const recentLog=[];let lastFps=0,snapWait=null;
 window.addEventListener('error',e=>{recentLog.push('[page] '+String(e.message||'').slice(0,200));if(recentLog.length>120)recentLog.shift();});
+// Renderer for the game (bug #1, 4 Nov: Linux AppImage at 10-12 fps with the CPU at 100% on WebGPU while the GPU's
+// own WebGL driver was there): Auto picks WebGL2 on Linux, where Chromium keeps WebGPU behind an "unsafe" flag and it
+// may run on the CPU; WebGPU stays one click away in Settings > Video. Elsewhere Auto is WebGPU when it is on the GPU.
+const autoRenderer=r=>r&&r!=='auto'?r:(/Linux/.test(navigator.userAgent)&&!/Android/.test(navigator.userAgent)?'webgl':'auto');
 function osName(){const p=navigator.userAgentData?.platform||'';if(p)return p;const u=navigator.userAgent;
  return /Windows NT 10/.test(u)?'Windows 10/11':/Windows/.test(u)?'Windows':/Mac OS X/.test(u)?(/iPhone|iPad/.test(u)?'iOS':'macOS'):/Android/.test(u)?'Android':/CrOS/.test(u)?'ChromeOS':/Linux/.test(u)?'Linux':'';}
 async function bugDiagnostics(){const d=await diagnostics();const srv=running?(selectedTarget||servers.find(x=>x.id===selectedServer)):null;
@@ -1341,7 +1345,7 @@ async function startGame(srv){
  const devMap=new URLSearchParams(location.search).get('map')||(srv.address&&srv.listen===false?srv.address:srv.mapPackage?srv.mapPackage+(srv.gameClass?'?game='+srv.gameClass:'')+(srv.listen===false?'':'?listen'):'');
  // Join options as the original client sends them: the server password in the URL (staff get admin from the server on join).
  const joinOptions=srv.joinPassword?'?password='+srv.joinPassword.replace(/[?#\s]/g,''):'';
- worker.postMessage({canvas:offscreen,live:true,preloadMap:srv.mapPackage||(devMap?String(devMap).split('?')[0]:''),audio:new URLSearchParams(location.search).get('audio')!=='0',map:devMap?devMap+joinOptions:devMap,ini,renderer:new URLSearchParams(location.search).get('renderer')||s.renderer||'auto',fpsLimit:s.fpsLimit==='auto'?0:Number(s.fpsLimit)},[offscreen]);
+ worker.postMessage({canvas:offscreen,live:true,preloadMap:srv.mapPackage||(devMap?String(devMap).split('?')[0]:''),audio:new URLSearchParams(location.search).get('audio')!=='0',map:devMap?devMap+joinOptions:devMap,ini,renderer:new URLSearchParams(location.search).get('renderer')||autoRenderer(s.renderer),fpsLimit:s.fpsLimit==='auto'?0:Number(s.fpsLimit)},[offscreen]);
  presence('game');}
 let selectedTarget=null;
 

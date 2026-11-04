@@ -950,7 +950,7 @@
 "cantAddSelf":"No puedes añadirte a ti mismo.",
 "alreadyFriend":"Ya está en tu lista de amigos.",
 "notSetUp":"Aún sin configurar",
-"rendererInfo":"Auto usa WebGPU si el navegador lo admite y WebGL2 en los demás casos. Se aplica desde el próximo inicio del juego.",
+"rendererInfo":"Auto usa WebGPU cuando funciona en tu tarjeta gráfica y WebGL2 en otros casos (y en Linux). Se aplica en el próximo inicio del juego.",
 "auto_renderer":"Auto (WebGPU si está disponible)",
 "resolutionHint":"Tamaño al que se renderiza el juego (claves viewport en ArmyOps.ini). Los valores bajos dan más FPS en equipos modestos.",
 "resolutionDefault":"1024 × 768 (predeterminado)",

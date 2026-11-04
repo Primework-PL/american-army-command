@@ -950,7 +950,7 @@
 "cantAddSelf":"Nemůžeš přidat sám sebe.",
 "alreadyFriend":"Už je v seznamu přátel.",
 "notSetUp":"Zatím nenastaveno",
-"rendererInfo":"Auto použije WebGPU, kde ho prohlížeč má, jinak WebGL2. Platí od dalšího spuštění hry.",
+"rendererInfo":"Auto používá WebGPU, když běží na grafické kartě, jinak (a na Linuxu) WebGL2. Platí od dalšího spuštění hry.",
 "auto_renderer":"Auto (WebGPU, pokud je k dispozici)",
 "resolutionHint":"Velikost, ve které hra vykresluje (klíče viewport v ArmyOps.ini). Nižší hodnoty dávají víc FPS na slabším hardwaru.",
 "resolutionDefault":"1024 × 768 (výchozí)",

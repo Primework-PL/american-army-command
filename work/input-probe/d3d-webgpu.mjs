@@ -100,6 +100,8 @@ ${combiner(stages,problems)}
 export async function createWebGPUContext(canvas,{log=()=>{}}={}){
  if(!navigator.gpu)return null;
  const adapter=await navigator.gpu.requestAdapter({powerPreference:'high-performance'});if(!adapter)return null;
+ // a software adapter (CPU: fallback adapter, SwiftShader, llvmpipe) is far slower than WebGL2 on the real GPU
+ {const i=adapter.info||{};if(adapter.isFallbackAdapter||i.isFallbackAdapter||/swiftshader|llvmpipe|lavapipe|software/i.test([i.vendor,i.architecture,i.description,i.device].join(' '))){log('[webgpu] software adapter ('+[i.vendor,i.description].filter(Boolean).join(' ')+'): using WebGL2');return null;}}
  if(!adapter.features.has('texture-compression-bc'))return null;// DXT textures need it; without it WebGL2 draws
  const device=await adapter.requestDevice({requiredFeatures:['texture-compression-bc']});
  const ctx=canvas.getContext('webgpu');if(!ctx){device.destroy();return null;}

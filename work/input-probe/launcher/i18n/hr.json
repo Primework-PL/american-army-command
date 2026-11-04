@@ -950,7 +950,7 @@
 "cantAddSelf":"Ne možeš dodati sam sebe.",
 "alreadyFriend":"Već je na tvom popisu prijatelja.",
 "notSetUp":"Još nije postavljeno",
-"rendererInfo":"Auto koristi WebGPU gdje ga preglednik ima, a drugdje WebGL2. Primjenjuje se od sljedećeg pokretanja igre.",
+"rendererInfo":"Auto koristi WebGPU kad radi na grafičkoj kartici, inače (i na Linuxu) WebGL2. Vrijedi od sljedećeg pokretanja igre.",
 "auto_renderer":"Auto (WebGPU kad je dostupan)",
 "resolutionHint":"Veličina u kojoj igra renderira (ključevi viewport u ArmyOps.ini). Niže vrijednosti daju više FPS-a na slabijem hardveru.",
 "resolutionDefault":"1024 × 768 (zadano)",
