@@ -83,7 +83,8 @@ export function createServerControl({getSession,log,getName,serverId,map,game,ro
  const prepare=()=>{try{config=readConfig(getSession());}catch(e){log('config: '+e.message);}return config;};
  // After publishing: ask the launcher backend which class it gave this server, set the engine's mode bits.
  const fetchClass=async addr=>{address=addr;
-  try{const r=await fetch(launcherBase+'/api/servers',{headers:trackerKey?{'X-Tracker-Key':trackerKey}:{},signal:AbortSignal.timeout(5000)});  // the key also lists private (ranked match) serversconst d=await r.json();const me=(d.servers||[]).find(x=>x.address===addr);
+  try{const r=await fetch(launcherBase+'/api/servers',{headers:trackerKey?{'X-Tracker-Key':trackerKey}:{},signal:AbortSignal.timeout(5000)});const d=await r.json();  // the key also lists private (ranked match) servers
+  const me=(d.servers||[]).find(x=>x.address===addr);
    if(me&&me.class){serverClass={class:me.class,label:me.classLabel,tracked:!!me.tracked,reasons:me.classReasons||[]};}}
   catch(e){log('class: '+e.message);}
   log(`server class: ${serverClass.label}${serverClass.reasons.length?' ('+serverClass.reasons.join('; ')+')':''}${serverClass.tracked?' · stats tracked':' · stats not tracked'}`);

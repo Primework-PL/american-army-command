@@ -23,7 +23,7 @@ IDS=re.compile(r'^(sb\w+|sd\w+|sortReset|serverList|playGo|play|hideEmpty|hideFu
 TEXT_KEYS=['servers','players_online_2','friends_in_game','refresh_list','server_type','all','official','community','search_server_or_map','hide_empty','hide_full',
  'map_2','server','players_2','ping','sortDefault','round','time','server_password','join_game','all_maps','allCountries','no_server_matches_the_filters','noServer',
  'passwordProtected','test','demo','demoServer','server_full','password_required','ready_to_join','player','honor','kills','kia','and_x_more_players',
- 'server_is_empty_be_the_first_to_start_a_round','map_thumbnail','country','server_list','server_details']
+ 'server_is_empty_be_the_first_to_start_a_round','map_thumbnail','country','server_list','server_details','srvOfficial','srvOfficialNo','srvAuthorized','srvAuthorizedNo']
 
 def blocks(css):
     """Top-level statements of a stylesheet: (prelude, body) for blocks, comments dropped."""

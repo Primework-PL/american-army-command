@@ -11,7 +11,7 @@ from udp_relay import Relay
 from chat import Chat,ChatError
 from reports import Reports,ReportError
 from stats_api import Stats
-from tracker import Tracker,TrackerError
+from tracker import Tracker,TrackerError,BOT_MAPS
 from admin import AdminConsole,AdminError
 from staff import Staff,StaffError
 from dm import DirectMessages
@@ -258,7 +258,11 @@ class Handler(SimpleHTTPRequestHandler):
            'class':server_class_of(x)['class'],'classLabel':server_class_of(x)['label'],'tracked':server_class_of(x)['tracked'],'classReasons':server_class_of(x)['reasons']} for x in RELAY.server_list() if not x.get('match') or self._server_key_ok()]  # ranked match servers are private (their players get the address from /api/mm; our game servers with the key see them)
     live.sort(key=lambda s:(int(_re.search(r'#(\d+)',s['name']).group(1)) if _re.search(r'#(\d+)',s['name']) else 999,s['name'].lower()))# Official Server #1 before #2
     roster={x['address']:x.get('roster') for x in RELAY.server_list()}
-    for x in live:x['playerList']=server_players(roster.get(x['address']),x['playerNames'])
+    for x in live:
+     x['playerList']=server_players(roster.get(x['address']),x['playerNames'])
+     # maps with bots (tracker.BOT_MAPS) never count, even on official and authorized servers
+     x['botMap']=str(x['mapPackage'] or '').split('.')[0].split('?')[0].lower() in BOT_MAPS
+     if x['botMap']:x['tracked']=False
     return self._json(200,{'servers':live+ACCOUNTS.servers(),'online':ACCOUNTS.online()})
    if method=='GET' and path=='/api/game/identity':
     # For our own game servers only (official key): which launcher account holds a player's virtual address, and

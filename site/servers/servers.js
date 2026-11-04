@@ -59,7 +59,7 @@
     else { th.style.background = PH_TONES[[...s.map].reduce((a, c) => a + c.charCodeAt(0), 0) % PH_TONES.length]; th.appendChild(el('span', 'ph', placeholder(s.map))); } return th; }
   const pingClass = p => p < 60 ? 'good' : p < 150 ? 'mid' : 'bad';
   const LOCK_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5zm-3 8V7a3 3 0 1 1 6 0v3H9zm3 4a2 2 0 0 1 1 3.7V19h-2v-1.3A2 2 0 0 1 12 14z"/></svg>';
-  function serverTags(s) { const out = []; if (s.test) out.push(['tag-test', 'test']); if (s.official) out.push(['tag-official', 'official']); return out; }
+  function serverTags(s) { const out = []; if (s.test) out.push(['tag-test', 'test']); if (s.official) out.push(['tag-official', s.tracked === false ? 'srvOfficialNo' : 'srvOfficial']); if (s.class === 'authorized') out.push(['tag-official', s.tracked === false ? 'srvAuthorizedNo' : 'srvAuthorized']); return out; }
   function visibleServers() { const q = sbFilter.q.trim().toLowerCase(); return servers.filter(s =>
     (sbFilter.type === 'all' || (sbFilter.type === 'official') === !!s.official) && (!q || s.name.toLowerCase().includes(q) || s.map.toLowerCase().includes(q)) &&
     (!sbFilter.map || s.map === sbFilter.map) && (!sbFilter.country || s.country === sbFilter.country) && !(sbFilter.hideEmpty && s.players === 0) && !(sbFilter.hideFull && s.players >= s.maxPlayers))
