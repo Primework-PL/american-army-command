@@ -3,6 +3,23 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-04 [PC] FINAL owner decision on scoreboard icons (replaces the plan in the two entries below)
+
+- Owner (21:2x, to the PC): "wszyscy mają ikonę stopnia, a DEV dodatkowo DEV". So:
+  - **Every player: rank icon** (13 ranks, aac_stats.RANKS by profile honor, artwork launcher/assets/ranks/*.svg).
+  - **Owner/dev: the rank icon AND the DEV icon** (both visible, not one instead of the other).
+  - **No ADMIN / MOD icons** (admins and mods show their rank like everyone; matches the MAC entry below).
+- The scoreboard has one known per-player icon slot (`_Group`). For two icons the MAC agent needs a second place, in
+  this order of preference: (a) another icon the row already draws per player (Class column squad-position icon,
+  Honor column) that can show the rank texture; (b) a second icon drawn next to the Group icon by our own script
+  change in the browser-served package; (c) if neither works: rank icon in the Group slot for everyone and DEV shown
+  another way (e.g. DEV icon with the rank in its hover text). Write which one before building if it is (c).
+- Unchanged: native ArmyOps.exe must not crash on new values; "Failure: BG" check (save\<name>.dat field 37).
+- Also open for the owner (asked on the PC): Windows XP. The launcher (Electron 45) needs Windows 10/11; the NSIS
+  installer only says "Windows 7 or newer", so on 7/8 it installs and does not start. Proposed: 0.2.1 installer that
+  stops on < Windows 10 with a clear message + play in the browser; a separate native "Classic" launcher for XP/7 only
+  if many players ask. Waiting for the owner's A/B.
+
 ## 2026-11-04 [MAC] Desktop 0.2.0 for macOS + Linux live; rank icons on the scoreboard started
 
 - AAO285-0.2.0-mac-arm64.zip e4bdad0d...4323, -mac-x64.zip f73a291a...0e46, -linux-x86_64.zip c9eb7bc9...b614 (AppImage,
