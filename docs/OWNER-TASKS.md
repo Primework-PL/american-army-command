@@ -15,7 +15,7 @@ owner's test), **done** (owner confirmed), **owner** (waits for the owner), **la
 | 7 | Windows XP must play the same as Windows 10 | PC | **live** | AAO285 Classic 0.1.5 on /download (0.1.1-0.1.3 did not start on XP: two manifests; fixed 837aa5e); owner tests on his real XP PC. |
 | 8 | Settings in Classic like ours or better (graphics, sound, ini upload) | PC | **live** | Tabs Video/Audio/Controls/Game/.ini/Game files; 0.1.2 adds Auto and game-menu read-back. |
 | 9 | Team voice chat (push-to-talk V, speaking overlay) | PC + owner | **owner** | Backend live; owner runs install-livekit.sh on the VDS, then PC builds the client. |
-| 10 | Browser: changes in the game's own menu come back into the account | PC | **todo** | Needs an 'ini' message from gpu-init-worker on leave. |
+| 10 | Browser: changes in the game's own menu come back into the account | PC | **live** | 04d6ffd: on leave the browser compares the game's ini with the session start and saves what changed (mouse, invert, volumes, brightness / contrast / gamma). Owner: change e.g. sensitivity in the game menu, leave, check Settings. |
 | 11 | Staff join: "You do not have sufficient rights to be a player administrator" message | PC | **todo** | |
 | 12 | test-matchmaking.py fails on the VDS (1v1 pool) | PC | **todo** | Not from recent changes. |
 | 13 | Half-time side swap after 6 rounds? (now after 4) | owner | **owner** | Say yes -> roundsPerMatch 12. |

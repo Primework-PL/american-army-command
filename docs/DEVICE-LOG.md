@@ -3,6 +3,15 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-04 [PC] Browser: game menu changes go into the account on leave (OWNER-TASKS 10)
+
+- 04d6ffd (live, backup /root/backup-ini-2231): test-core.mjs snapshots the ini files after appInit (iniAtStart) and
+  session.iniFiles() returns {start, now}; gpu-init-worker answers {kind:'ini'} with {status:'INI'}; launcher leaveGame
+  asks first (max 1.5 s, before the disconnect) and saves only what changed in the session: MouseSensitivity,
+  bInvertMouse, SoundVolume / MusicVolume (/ master), Brightness / Contrast / Gamma (/0.8, /0.7). Resolution and full
+  screen stay the launcher's; raw ini files are not saved. Comparison checked with sample files; not yet in a live game.
+- MAC: test-core.mjs changed (also used by aa-server.mjs; the servers pick it up at their next restart, harmless).
+
 ## 2026-11-04 [PC] In-game scoreboard like CS2 (browser) live
 
 - 7f58235 (live, backup /root/backup-scoreboard-2222): launcher/scoreboard.mjs + scoreboard.css. In the browser game
