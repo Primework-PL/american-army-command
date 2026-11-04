@@ -389,5 +389,25 @@ class Pac:
     if not n or str(x.get('name','')).lower()==n:return self.accounts.by_id(x['u'])
     first=first or x
   return self.accounts.by_id(first['u']) if first else None
+ # ---------- heartbeat while the game runs ----------
+ def heartbeat(self,user,ip,hwid=None,macs=None,source='desktop',now=None):
+  """The app says every 60 s that this computer still runs the game through the launcher. Marks the account as using a
+  heartbeat-capable app (from then on our servers require the beats). -> {'banned', 'code', 'reason'}."""
+  now=int(now or time.time());src=_clean(source,20) or 'desktop'
+  if not str(src).startswith(self.APP_SOURCES):src='desktop'
+  self.record(user,ip,src,hwid,macs,now)
+  with self.lock:
+   hb=self.data.setdefault('hbUsers',{});first=user.get('id') not in hb;hb[user.get('id')]=now
+   if first:self._save()
+  g=self.gate(ip,hwid,macs,now)
+  if g:return {'banned':True,'code':CODES['hwban'],'reason':g.get('reason')}
+  return {'banned':False,'every':60}
+ def hb_capable(self,user):return bool(user and user.get('id') in self.data.get('hbUsers',{}))
+ def last_beat(self,user,ip):
+  """Seconds since this account's app last checked in from this IP (None: never)."""
+  uid=user.get('id') if user else None
+  for x in reversed(self.data['logins']):
+   if x['u']==uid and x['ip']==ip and str(x.get('src','')).startswith(self.APP_SOURCES):return max(0,int(time.time()-x['last']))
+  return None
  def netbans_view(self):
   now=time.time();return [b for b in reversed(self.data['netbans']) if b.get('until') is None or b['until']>now][:500]

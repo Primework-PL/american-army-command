@@ -15,12 +15,12 @@ const PROJECT_LINKS={
  vipPrice:'[AMOUNT]€',                 // Donate panel: monthly VIP donation
  supportUrl:'[SUPPORT_URL]',           // Donate button: donation page (PayPal, Patronite, Ko-fi...)
  discordInvite:'discord.gg/qvRBXsCzH',  // Discord modal: invite shown and opened
- desktopLauncher:'https://aao285.gg/downloads/AAO285-Setup-0.1.3.exe', // Downloads: Windows installer of the desktop launcher (desktop/dist/AAO285-Setup-<v>.exe)
+ desktopLauncher:'https://aao285.gg/downloads/AAO285-Setup-0.1.4.exe', // Downloads: Windows installer of the desktop launcher (desktop/dist/AAO285-Setup-<v>.exe)
  desktopLauncherMac:'https://aao285.gg/downloads/AAO285-0.1.3-mac-arm64.zip',
  desktopLauncherMacIntel:'https://aao285.gg/downloads/AAO285-0.1.3-mac-x64.zip', // macOS Intel zip: the macOS button uses it on Intel Macs
  desktopLauncherLinux:'https://aao285.gg/downloads/AAO285-0.1.3-linux-x86_64.AppImage', // Downloads: Linux AppImage (desktop/dist/AAO285-<v>-linux-x86_64.AppImage)
  // Downloads: macOS zip (desktop/dist/AAO285-<v>-mac-arm64.zip; Intel: -mac-x64.zip)
- desktopLauncherMeta:'v0.1.3 · Windows 117 MB · SHA-256 5935bde3…39f9a0',             // Downloads: e.g. 'v0.1.0 · Windows 117 MB · macOS 140 MB'
+ desktopLauncherMeta:'v0.1.4 · Windows 117 MB · SHA-256 8f4b2ae9…e224f8',             // Downloads: e.g. 'v0.1.0 · Windows 117 MB · macOS 140 MB'
 };
 // Donate hidden for now (owner's decision 2026-11-03): true brings back the button, panel and slider.
 const DONATE_ENABLED=false;document.body.classList.toggle('no-donate',!DONATE_ENABLED);

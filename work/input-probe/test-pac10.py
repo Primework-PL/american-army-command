@@ -90,3 +90,13 @@ assert r['action']=='ban' and acc.active_ban(acc.find('bravo'))
 d2=p.set_status(r['id'],'cleared','was a test','owner');assert d2.get('lifted') and not acc.active_ban(acc.find('bravo'))
 p.gate_check('10.9.9.9')
 print('test-pac10: false alarm lifts the PAC ban')
+
+# heartbeat: marks the app as heartbeat-capable, refreshes the IP record, reports bans
+H=acc.find('charlie');assert not p.hb_capable(H)
+r=p.heartbeat(H,'192.0.2.50','e'*64,['AA:00:00:00:00:77'],'desktop-win32');assert r=={'banned':False,'every':60} and p.hb_capable(H)
+age=p.last_beat(H,'192.0.2.50');assert age is not None and age<5
+assert p.last_beat(H,'192.0.2.99') is None
+n=len(p.data['logins']);p.heartbeat(H,'192.0.2.50','e'*64,['AA:00:00:00:00:77'],'desktop-win32');assert len(p.data['logins'])==n  # same visit refreshed
+p.pac_ban('charlie','anticheat','Aimbot (test)',None,'owner')
+assert p.heartbeat(H,'192.0.2.50','e'*64,['AA:00:00:00:00:77'],'xp')['banned'] is True
+print('test-pac10: heartbeat checks passed')

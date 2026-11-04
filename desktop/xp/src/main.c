@@ -445,7 +445,7 @@ static LRESULT CALLBACK wndproc(HWND h,UINT m,WPARAM w,LPARAM l){
  case WM_APP_GAME:{int s=(int)w;
   if(s==1){game_state=1;set_status(T("America's Army is starting...","America's Army się uruchamia..."),0);}
   else if(s==2){game_state=2;set_status(T("In game. The launcher waits until you leave.","W grze. Launcher czeka, aż wyjdziesz."),0);}
-  else if(s==-1){game_state=0;set_status(l==1?T("The server did not answer (75 s).","Serwer nie odpowiedział (75 s)."):l==5?T("Core.dll missing or unknown: use Check files.","Brak lub nieznany Core.dll: użyj Sprawdź pliki."):l==4?T("The game's ini files could not be written.","Nie można zapisać plików ini gry."):T("The game could not join the server.","Gra nie mogła dołączyć do serwera."),1);}
+  else if(s==-1){game_state=0;set_status(l==1?T("The server did not answer (75 s).","Serwer nie odpowiedział (75 s)."):l==7?T("PAC Anticheat: this account, network or computer is banned.","PAC Anticheat: to konto, sieć lub komputer ma bana."):l==5?T("Core.dll missing or unknown: use Check files.","Brak lub nieznany Core.dll: użyj Sprawdź pliki."):l==4?T("The game's ini files could not be written.","Nie można zapisać plików ini gry."):T("The game could not join the server.","Gra nie mogła dołączyć do serwera."),1);}
   else if(s==0){game_state=0;if(!status_err)set_status(T("Back in the launcher.","Z powrotem w launcherze."),0);}
   if(s!=1&&s!=2){ShowWindow(h,SW_RESTORE);SetForegroundWindow(h);}InvalidateRect(h,NULL,FALSE);return 0;}
  case WM_APP_DONE:if(l==1){if(w)set_status(T("play.aao285.gg cannot be reached. Check the internet connection.","Brak połączenia z play.aao285.gg. Sprawdź internet."),1);else if(!status_err)set_status(L"",0);}

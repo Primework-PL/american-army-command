@@ -324,8 +324,10 @@ class Handler(SimpleHTTPRequestHandler):
     role=ACCOUNTS.role(u) if u else 'player';ban=ACCOUNTS.active_ban(u) if u else None
     nm=ACCOUNTS.find(q.get('name','')) if q.get('name') else None;nban=ACCOUNTS.active_ban(nm) if nm else None
     why=(ban or nban or gate or {}).get('reason')
+    # heartbeat: seconds since the app's last beat from that IP, and whether this account's app sends beats at all
+    beat=PAC.last_beat(u,peer) if native and u else None
     return self._json(200,{'account':u['username'] if u else None,'role':role,'admin':role in ('game_admin','head_admin','owner'),'banned':bool(ban or nban or gate),'reason':why,
-                           'native':native,'viaApp':bool(native and u)})  # native PC client through a UDP gateway (no launcher session)
+                           'native':native,'viaApp':bool(native and u),'beatAge':beat,'heartbeat':PAC.hb_capable(u) if native and u else False})  # native PC client through a UDP gateway (no launcher session)
    if method=='POST' and path=='/api/tracker':
     key=self.headers.get('X-Tracker-Key','')
     if not key or CLASSES.operator_of(key) is None:return self._json(403,{'error':'forbidden'})
@@ -416,6 +418,7 @@ class Handler(SimpleHTTPRequestHandler):
     PAC_RATE[u['id']].append(now)
     try:return self._json(200,PAC.report(u,str(b.get('layer') or ''),b.get('findings'),b.get('hwid'),b.get('stage'),b.get('source'),self._ip()))
     except PacError as e:return self._json(e.status,{'error':str(e)})
+   if path=='/api/pac/heartbeat':return self._json(200,PAC.heartbeat(ACCOUNTS.user(t),self._ip(),b.get('hwid'),b.get('macs'),b.get('source') or 'desktop'))
    if path=='/api/pac/status':
     u=ACCOUNTS.user(t);PAC.record(u,self._ip(),b.get('source') or 'desktop',b.get('hwid'),b.get('macs'));g=PAC.gate(self._ip(),b.get('hwid'),b.get('macs'))
     if g:return self._json(200,{'banned':True,'code':CODES['hwban'],'reason':g.get('reason'),'until':g.get('until')})

@@ -73,9 +73,13 @@ class Pac{
   return findings;
  }
  // While the game runs: every 10 s, report matches; onBan(result) when the server bans.
+ // PAC heartbeat (1.0): while the game is on a server the app tells PAC every 60 s that this computer still runs it
+ // through the launcher; our servers kick a player whose heartbeat stops (launcher closed) or who got banned meanwhile.
+ async heartbeat(){const hwid=await machineId();return this.fetchJson('/api/pac/heartbeat',{hwid,macs:macs(),source:'desktop-'+process.platform}).catch(e=>({error:String(e)}));}
  watchGame(onBan){
-  this.stopWatch();let busy=false;
-  this.timer=setInterval(async()=>{if(busy)return;busy=true;
+  this.stopWatch();let busy=false,tick=0;
+  const beat=async()=>{const r=await this.heartbeat();if(r&&r.banned){this.stopWatch();onBan&&onBan({action:'ban',code:r.code||'PAC',reason:r.reason});}};beat();
+  this.timer=setInterval(async()=>{if(++tick%6===0)beat();if(busy)return;busy=true;
    try{const f=await this.scanProcess();if(f.length){this.log('PAC process findings',JSON.stringify(f.map(x=>x.path)));const r=await this.report('process',f,'game');
     if(r&&r.action==='ban'){this.stopWatch();onBan&&onBan(r);}}}catch(e){this.log('PAC scan',String(e));}finally{busy=false;}},10000);
  }

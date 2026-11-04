@@ -110,11 +110,25 @@ export function createServerControl({currentMap=()=>'',getSession,log,getName,se
  // under its account name (stats are credited by name). AAC_PAC_REQUIRE_APP=0 turns the app rule off.
  const requireApp=()=>process.env.AAC_PAC_REQUIRE_APP!=='0';
  const pacKick=async(name,reason)=>{await queue(s=>{const p=findPlayer(s,name);if(p){kick(s,p,reason);log('pac: '+name+' kicked ('+reason+')');}}).catch(()=>{});};
+ // PAC heartbeat: every 60 s each player on the server is checked again: a ban that came meanwhile kicks; on tracked
+ // servers a native client whose app (desktop 0.1.4+ / XP launcher) stopped beating for 4 minutes is kicked (launcher
+ // closed while the game runs). Apps without heartbeats (older desktop builds) are only checked at join until
+ // AAC_PAC_HEARTBEAT=strict requires the beats from everyone.
+ const joined=new Map();
+ setInterval(async()=>{if(!trackerKey||!joined.size)return;
+  for(const [name,ip] of [...joined]){
+   const here=await queue(s=>!!findPlayer(s,name)).catch(()=>true);if(!here){joined.delete(name);continue;}
+   const who=await identity(ip,name);if(!who)continue;
+   if(who.banned){joined.delete(name);await pacKick(name,'Banned by PAC Anticheat'+(who.reason?': '+String(who.reason).replace(/^PAC (Anticheat|Ban): /,'').slice(0,80):''));continue;}
+   if(who.native&&requireApp()&&serverClass.tracked&&(who.heartbeat||process.env.AAC_PAC_HEARTBEAT==='strict')&&(who.beatAge==null||who.beatAge>240)){
+    joined.delete(name);await pacKick(name,'PAC heartbeat lost: keep the AAO285 launcher open while you play');}}
+ },60000).unref?.();
  const onJoin=async(name,ip)=>{const who=await identity(ip,name);const account=who?.account||null;
   if(who?.banned)return pacKick(name,'Banned by PAC Anticheat'+(who.reason?': '+String(who.reason).replace(/^PAC (Anticheat|Ban): /,'').slice(0,80):''));
   if(who?.native&&requireApp()&&serverClass.tracked){
    if(!account)return pacKick(name,'Join through the AAO285 launcher: aao285.gg/downloads');
    if(account.toLowerCase()!==String(name).toLowerCase())return pacKick(name,'Play under your account name ('+account+')');}
+  joined.set(name,ip);
   const ban=activeBan(account||name)||(account&&account.toLowerCase()!==name.toLowerCase()?activeBan(name):null);
   if(ban){await queue(s=>{const p=findPlayer(s,name);if(p){kick(s,p,'Banned from this server'+(ban.reason?': '+ban.reason:''));log(`ban: ${name} kicked (${ban.reason||'banned'})`);}}).catch(()=>{});return;}
   if(who?.admin&&account&&account.toLowerCase()===name.toLowerCase()){

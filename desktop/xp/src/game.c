@@ -130,12 +130,19 @@ static BOOL CALLBACK close_wnd(HWND w,LPARAM pid){DWORD p;GetWindowThreadProcess
 static void close_game(void){DWORD t;if(!g_proc)return;EnumWindows(close_wnd,(LPARAM)g_pid);
  for(t=0;t<80;t++){if(WaitForSingleObject(g_proc,100)==WAIT_OBJECT_0)return;}TerminateProcess(g_proc,0);}
 
+/* PAC heartbeat: every 60 s while the game is on a server; our servers kick a player whose beats stop (launcher
+   closed) or who got banned meanwhile. Returns 1 when PAC says banned. */
+static int pac_beat(void){sb b={0};int st,banned;char err[160];json *j;sb_add(&b,"{\"stage\":\"game\"");pac_identity(&b);sb_add(&b,"}");
+ j=api("/api/pac/heartbeat",b.s,&st,err,sizeof err);free(b.s);banned=j&&json_true(json_get(j,"banned"));
+ if(banned)log_line("PAC: banned while playing: %s",json_str(json_get(j,"reason"),""));json_free(j);return banned;}
+
 /* ArmyOps.log as the game writes it */
 static DWORD WINAPI watch_thread(LPVOID p){
- WCHAR logf[MAX_PATH];long long pos=0;sb buf={0};int joined=0,inmap=0,server=strchr(g_cur.url,':')!=NULL;DWORD t0=GetTickCount();(void)p;
+ WCHAR logf[MAX_PATH];long long pos=0;sb buf={0};int joined=0,inmap=0,server=strchr(g_cur.url,':')!=NULL;DWORD t0=GetTickCount(),beat=0;(void)p;
  sys_path(logf,L"ArmyOps.log");sb_add(&buf,"");
  while(g_running&&g_proc&&WaitForSingleObject(g_proc,400)==WAIT_TIMEOUT){
   HANDLE h;LARGE_INTEGER sz;char *line,*nl;
+  if(server&&(!beat||GetTickCount()-beat>60000)){beat=GetTickCount();if(pac_beat()){PostMessageW(g_cur.notify,WM_APP_GAME,(WPARAM)-1,7);close_game();break;}}
   if(server&&!joined&&GetTickCount()-t0>75000){log_line("join timeout");PostMessageW(g_cur.notify,WM_APP_GAME,(WPARAM)-1,1);close_game();break;}
   h=CreateFileW(logf,GENERIC_READ,FILE_SHARE_READ|FILE_SHARE_WRITE|FILE_SHARE_DELETE,NULL,OPEN_EXISTING,0,NULL);if(h==INVALID_HANDLE_VALUE)continue;
   if(GetFileSizeEx(h,&sz)){if(sz.QuadPart<pos)pos=0;
