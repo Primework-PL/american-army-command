@@ -3,6 +3,17 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-05 [PC] Launcher updates are forced now (owner: "always force")
+
+- latest.json `required: true` (live; backup /root/latest.json.bak-*): updates.js makes a newer version of the app's
+  own platform required: dialog "Update now / Quit", play blocked (every installed version has this code). Mac/Linux
+  stay 0.2.0 = their latest, so nothing is blocked there. **MAC: keep `required: true` when you release macOS/Linux.**
+- fd259ba (launcher.js + 3 texts x 8 languages, live, backup /root/backup-forced-upd-*.tar): no "Later"; a downloaded
+  update restarts the launcher after a 10 s countdown, never during a game / native game / matchmaking queue (then it
+  waits); Join blocked while an update waits. Classic 0.1.8 (exe 41359e7c...b62f, zip 5fab39be...e1d): required ->
+  OK only, installs at once (0.1.7 still asks once, its own old code). /download links 0.1.8.
+- Not tested end to end on a real older install (no 0.2.1 app at hand); play.aao285.gg loads clean.
+
 ## 2026-11-05 [PC] Grenade switch during a throw (owner: "usuwamy"): browser live, desktop 0.2.2, Classic 0.1.7
 
 - AGP.HumanController.Grenade, script 0x477 (behind the JumpIfNot at 0x44d): [08 <name:4> 28 "You haven't finished
