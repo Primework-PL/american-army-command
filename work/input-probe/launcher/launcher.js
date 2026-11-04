@@ -2065,7 +2065,10 @@ function captureMouse(){if(document.pointerLockElement===screen||!screen.request
 document.addEventListener('pointerlockchange',()=>{const locked=document.pointerLockElement===screen;if(locked&&enterCount>=2)$('#gameHint').textContent='';else if(!locked&&gameRunning&&enterCount>=2)$('#gameHint').innerHTML=t('mouseHint');});
 function bindScreen(c){screen=c;
  c.addEventListener('keydown',ev=>{if(ev.metaKey)return;ev.preventDefault();
-  if(ev.code==='F1'&&gameRunning&&serverSession()){if(!ev.repeat)sbUI?.toggle();return;}// our scoreboard instead of the game's ScoreTogglesend({kind:'key',code:ev.code,down:true,repeat:ev.repeat});
+  // F1 opens our scoreboard instead of the game's ScoreToggle (never put a // comment before code on this line: 7f58235
+  // swallowed the send below and no key reached the game from 22:22 to 23:2x on 4 Nov)
+  if(ev.code==='F1'&&gameRunning&&serverSession()){if(!ev.repeat)sbUI?.toggle();return;}
+  send({kind:'key',code:ev.code,down:true,repeat:ev.repeat});
   if(ev.code==='Enter'&&!ev.repeat&&enterCount<2){enterCount++;if(enterCount>=2)$('#gameHint').innerHTML=t('mouseHint');else $('#gameHint').textContent=t('enterHint2');}});
  c.addEventListener('keyup',ev=>{ev.preventDefault();if(ev.code==='F1'&&gameRunning&&serverSession())return;send({kind:'key',code:ev.code,down:false});});
  c.addEventListener('mousemove',ev=>{const p=toGame(ev);send({kind:'move',dx:ev.movementX,dy:ev.movementY,x:p.x,y:p.y});});
