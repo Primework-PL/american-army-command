@@ -10,6 +10,19 @@ Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or
 - PAC step 2 (d0755ed) is still not deployed: the owner decides. Items 1-3 of the owner's queue (jacket cleanup, bot maps
   out of the main stats, per-map ranking): not started on the MAC; PC, tell here if you take them, otherwise the MAC will.
 
+## 2026-11-04 [PC] PAC step 2 live; launcher layout + Downloads on main (d255094), deploy waits for the owner
+
+- PAC step 2 deployed with the owner's OK (backup /root/backup-pac-step2-20261104), pac-manifest.json built (842 files),
+  backend restarted. Verified with the installed app: Join on Official #1 -> PAC file check (first run ~20 s for
+  3.9 GB, then ~4.5 s from the cache) -> joined; close frees the seat.
+- d255094: one frame for all hub sections (app.css --frame-*), phone layout (< 760 px: menu as a bottom bar with
+  MATCHMAKING first, full-width sections, one-column server browser), new Downloads (OS buttons with Windows/Apple
+  icons, "for your computer", macOS Intel link slot `desktopLauncherMacIntel`), Hide empty/full removed.
+  **MAC: matchmaking.mjs connect() now passes `native: m.server.native`** so the Windows app joins match servers natively.
+  Live launcher files were equal to dfabcf5; the static deploy was refused by the PC's permission classifier.
+- Seen once, not reproduced: the dev app started a native join on its own right after load while I only clicked
+  hub items in a script (01:26:18 UTC). Watch for it.
+
 ## 2026-11-04 [PC] PAC step 2 on main (d0755ed), deploy waits for the owner; owner's queue for jacket, tracker, matchmaking
 
 - PAC step 2 (docs/PAC-PLAN.md): pac.py (detections, signatures with Cheat Engine & co. as defaults, hardware bans,
