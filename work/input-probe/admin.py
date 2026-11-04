@@ -370,8 +370,14 @@ class AdminConsole:
                 return 200,{'servers':[{'id':h[:12],**{k:v for k,v in x.items()}} for h,x in reg.items()]},None
             m=re.fullmatch(r'/api/admin/logs/([a-z0-9@.-]+)',path)
             if m:return 200,{'lines':self.logs(m.group(1),query.get('lines',200))},None
-            # PAC (Predator AntiCheat, pac.py): detections, hardware bans, signatures.
-            if path=='/api/admin/pac' and getattr(self,'pac',None):return 200,self.pac.admin_view(query),None
+            # PAC (PAC Anticheat, pac.py): detections, hardware bans, signatures.
+            if path=='/api/admin/pac' and getattr(self,'pac',None):return 200,{**self.pac.admin_view(query),'netbans':self.pac.netbans_view()},None
+            # PAC 1.0 lookup (name, previous name, GUID, 8-digit GUID, IP, MAC) and a player's full PAC profile
+            if path=='/api/admin/pac/lookup' and getattr(self,'pac',None):return 200,self.pac.lookup(query.get('q',''),query.get('type','auto')),None
+            if path=='/api/admin/pac/profile' and getattr(self,'pac',None):
+                from pac import PacError
+                try:return 200,self.pac.profile(query.get('name','')),None
+                except Exception as e:raise AdminError(getattr(e,'status',404),str(e))
             if path=='/api/admin/reports':
                 st=query.get('status','open');rows=[r for r in self.reports.items if st=='all' or r.get('status','open')==st]
                 counts={k:sum(1 for r in self.reports.items if r.get('status','open')==k) for k in ('open','resolved','dismissed')}
@@ -493,6 +499,14 @@ class AdminConsole:
                     s=self.pac.add_signature(body.get('kind'),body.get('value'),body.get('name'),who);self.audit(who,'pac.signature.add',s['name'],{'kind':s['kind'],'value':s['value']},ip);return 200,s,None
                 if act=='signature/delete':
                     self.pac.remove_signature(str(body.get('id','')));self.audit(who,'pac.signature.delete',str(body.get('id','')),ip=ip);return 200,{'ok':True},None
+                if act=='pacban':
+                    self.step_up(who,body.get('code'));name=str(body.get('player',''))
+                    r=self.pac.pac_ban(name,str(body.get('kind','')),str(body.get('reason','')),body.get('days'),who,net=body.get('net',True) is not False)
+                    self.audit(who,'pac.'+str(body.get('kind')),name,{'reason':body.get('reason'),'days':body.get('days'),'netBans':r['netBans']},ip);return 200,r,None
+                if act=='unban':
+                    name=str(body.get('player',''));r=self.pac.pac_unban(name,who);self.audit(who,'pac.unban',name,r,ip);return 200,r,None
+                if act=='netban/delete':
+                    self.pac.lift_netban(str(body.get('id','')));self.audit(who,'pac.netban.lift',str(body.get('id','')),ip=ip);return 200,{'ok':True},None
                 if act=='hwban/delete':
                     self.pac.lift_hwban(str(body.get('id','')));self.audit(who,'pac.hwban.lift',str(body.get('id','')),ip=ip);return 200,{'ok':True},None
             except PacError as e:raise AdminError(e.status,str(e))

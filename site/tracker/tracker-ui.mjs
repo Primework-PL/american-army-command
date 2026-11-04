@@ -28,6 +28,10 @@ export const TRACKER_KEYS=['tracker','mapRankingOf','honor','honorN','honorToNex
 // Ranked tab (matchmaking leaderboard per mode and season, /api/stats/ranked): its texts.
 // Ban banner on the jacket (owner 4 Nov): permanent / until a date, PAC (cheating) or staff.
 export const BAN_KEYS=['jkBannedPerm','jkBannedUntil','jkBannedPac','jkBannedStaff'];TRACKER_KEYS.push(...BAN_KEYS);
+// PAC Anticheat 1.0 (owner 4 Nov, after AntiCheat Inc's AA2 history): PAC tab (search by name, GUID, 8-digit GUID) and the
+// PAC panel on every jacket: status blue clean / red cheater / orange linked, GUIDs, ban history.
+export const PAC_KEYS=['pacTab','pacLead','pacSearchPh','pacClean','pacCheater','pacLinked','pacLegClean','pacLegCheater','pacLegLinked','pacGuid','pacGuid8',
+ 'pacStatus','pacBans','pacNoBans','pacTypeAnticheat','pacTypeBan','pacPermanent','pacUntilD','pacLifted','pacEnded','pacNoMatch','pacTypeMore','pacBannedNow','pacPanel','pacFrom'];TRACKER_KEYS.push(...PAC_KEYS);
 export const RANKED_KEYS=['tkrTab','tkrLead','tkrElo','tkrLevel','tkrMatches','tkrWld','tkrWin','tkrNone','tkrSeason'];TRACKER_KEYS.push(...RANKED_KEYS);
 const SVG='http://www.w3.org/2000/svg';
 const svgEl=(html,cls,label)=>{const s=document.createElementNS(SVG,'svg');s.setAttribute('viewBox','0 0 24 24');if(cls)s.setAttribute('class',cls);
@@ -264,6 +268,7 @@ export function createTrackerUI(ctx){
   const bbBtn=btnEl('btn-outline btn-xs','copy_bbcode',()=>copyText(bbBtn,'[url='+url+']'+p.name+' · '+s.rank.name+' · '+t('honorN',{n:s.honor.level})+'[/url]'));
   const lnBtn=btnEl('btn-outline btn-xs','copy_link',()=>copyText(lnBtn,url));const bRow=el('div','btn-line');bRow.append(bbBtn,lnBtn);
   side.appendChild(panel('',i18nEl('h2','','player_banner'),banner,i18nEl('p','hint','bannerHint'),bRow));
+  side.insertBefore(pacPanel(p.name,panel),side.firstChild);
   // The map table gets the full width; match history stays next to the side panels.
   const main=el('div','jacket-main');main.append(dailyPanel,mhPanel);const cols=el('div','jacket-cols');cols.append(main,side);mapsPanel.classList.add('maps-wide');
   box.replaceChildren(i18nEl('p','eyebrow','personnelJacket'),head,tiles,ind,mapsPanel,cols);}
@@ -273,7 +278,7 @@ export function createTrackerUI(ctx){
  function renderTracker(box){rkBox=box;
   if(!box.dataset.built){box.dataset.built='1';
    const head=el('div','rank-head'),title=el('div');const lead=el('p','lead-s tk-lead');title.append(i18nEl('p','eyebrow','america_s_army_2_8_5'),i18nEl('h1','page-title','tracker'),lead);
-   const tabs=el('div','seg seg-lg tk-tabs');tabs.setAttribute('role','tablist');for(const [k,l] of [['players','players_2'],['ranks','ranks'],['clans','clans'],['ranked','tkrTab']]){const b=i18nEl('button','btn',l);b.type='button';b.dataset.tab=k;b.setAttribute('role','tab');b.onclick=()=>{rk.tab=k;rk.page=1;rk.sort=null;if(k!=='ranked')rkdOff();loadTracker();};tabs.appendChild(b);}
+   const tabs=el('div','seg seg-lg tk-tabs');tabs.setAttribute('role','tablist');for(const [k,l] of [['players','players_2'],['ranks','ranks'],['clans','clans'],['ranked','tkrTab'],['pac','pacTab']]){const b=i18nEl('button','btn',l);b.type='button';b.dataset.tab=k;b.setAttribute('role','tab');b.onclick=()=>{rk.tab=k;rk.page=1;rk.sort=null;if(k!=='ranked')rkdOff();if(k!=='pac')pacOff();loadTracker();};tabs.appendChild(b);}
    head.append(title,tabs);const podium=el('div','podium tk-podium');
    const pan=el('section','panel rank-panel'),f=el('div','filters');
    const q=el('input','input tk-search');q.type='search';q.dataset.i18nPlaceholder='search_player';q.placeholder=t('search_player');let tm=0;q.oninput=()=>{clearTimeout(tm);tm=setTimeout(()=>{rk.q=q.value.trim();rk.page=1;loadTracker();},250);};
@@ -283,9 +288,9 @@ export function createTrackerUI(ctx){
    const info=el('span','hint rk-info');f.append(q,c,m,per,info);
    const table=el('div','rk-table');const foot=el('div','rk-foot');pan.append(f,table,foot);box.append(head,podium,pan);}
   return loadTracker();}
- async function loadTracker(){if(rk.tab==='ranked')return loadRanked();const req=++rkReq;const qs=new URLSearchParams({tab:rk.tab,period:rk.period,country:rk.country,map:rk.map,q:rk.q,page:rk.page});
+ async function loadTracker(){if(rk.tab==='ranked')return loadRanked();if(rk.tab==='pac')return loadPac();const req=++rkReq;const qs=new URLSearchParams({tab:rk.tab,period:rk.period,country:rk.country,map:rk.map,q:rk.q,page:rk.page});
   let d;try{d=await api('stats/tracker?'+qs);}catch{d=null;}if(req!==rkReq)return;rkData=d;drawTracker();}
- function drawTracker(){if(rk.tab==='ranked')return drawRanked();const d=rkData;if(!rkBox)return;
+ function drawTracker(){if(rk.tab==='ranked')return drawRanked();if(rk.tab==='pac')return drawPac();const d=rkData;if(!rkBox)return;
   $$('.tk-tabs [data-tab]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===rk.tab)));$$('.tk-period [data-v]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===rk.period)));
   $('.tk-lead').textContent=d?(d.totals.players?t('trackingN',{p:nf(d.totals.players),k:nf(d.totals.kills)}):t('trackingNone')):t('statsUnavailable');
   const cSel=$('.tk-country');if(!cSel.options.length){ctx.fillCountries(cSel,rk.country);if(cSel.options[0])cSel.options[0].textContent=t('all_countries');}
@@ -350,6 +355,32 @@ export function createTrackerUI(ctx){
  // the other tabs remove the ranked filter bar again
  const rkdOff=()=>{rkBox?.querySelector('.tkr-bar')?.remove();};
 
+ // ---------- PAC Anticheat 1.0 ----------
+ const pacChip=(st,big)=>el('span','pac-chip pac-'+st+(big?' big':''),t(st==='cheater'?'pacCheater':st==='linked'?'pacLinked':'pacClean'));
+ const pacLegend=()=>{const l=el('div','pac-legend');for(const [k,st] of [['pacLegClean','clean'],['pacLegCheater','cheater'],['pacLegLinked','linked']]){const r=el('span','pac-leg');r.append(pacChip(st),el('span','hint',t(k)));l.appendChild(r);}return l;};
+ const banRow=b=>{const r=el('div','pac-ban'+(b.active?' on':''));const head=el('div','pac-ban-h');
+  head.append(el('span','tag '+(b.type==='anticheat'?'pac-t-ac':'pac-t-ban'),t(b.type==='anticheat'?'pacTypeAnticheat':'pacTypeBan')),el('span','mono hint',dateStr(b.at)),
+   el('span','pac-ban-st'+(b.active?' on':''),b.active?(b.until?t('pacUntilD',{d:dateStr(b.until)}):t('pacPermanent')):b.lifted?t('pacLifted'):t('pacEnded')));
+  r.append(head,el('div','pac-ban-r',String(b.reason||'').replace(/^PAC (Anticheat|Ban): /,'')),el('div','hint',t('pacFrom',{who:b.by||'Staff'})));return r;};
+ function pacPanel(name,panel){const body=el('div','pac-body');body.appendChild(el('p','hint','...'));const box=panel('pac-panel',i18nEl('h2','','pacPanel'),body);
+  api('pac/player/'+encodeURIComponent(name)).then(d=>{const top=el('div','pac-top');top.append(pacChip(d.status,true));const g=el('div','pac-guid');
+   g.append(el('span','label',t('pacGuid8')),el('span','mono',d.guid8),el('span','label',t('pacGuid')),el('span','mono small',d.guid));
+   const list=el('div','pac-bans');list.appendChild(i18nEl('h3','pac-h','pacBans'));if(!d.bans.length)list.appendChild(i18nEl('p','hint','pacNoBans'));else for(const b of d.bans)list.appendChild(banRow(b));
+   body.replaceChildren(top,g,list);}).catch(()=>body.replaceChildren(i18nEl('p','hint','statsUnavailable')));return box;}
+ const pac={q:''};let pacData=null;
+ async function loadPac(){const req=++rkReq;let d=null;if(pac.q.length>=2){try{d=await api('pac/search?'+new URLSearchParams({q:pac.q}));}catch{d={results:[],error:true};}}if(req!==rkReq)return;pacData=d;drawPac();}
+ const pacOff=()=>{const b=rkBox&&rkBox.querySelector('.pac-bar');if(b)b.parentNode.removeChild(b);};
+ function drawPac(){if(!rkBox)return;$$('.tk-tabs [data-tab]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===rk.tab)));
+  for(const s of ['.tk-search','.tk-country','.tk-map','.tk-period'])$(s).classList.add('hidden');$('.rk-info').textContent='';$('.tk-lead').textContent=t('pacLead');
+  const f=$('.filters');let bar=f.querySelector('.pac-bar');
+  if(!bar){bar=el('div','pac-bar');const q=el('input','input pac-q');q.type='search';q.placeholder=t('pacSearchPh');q.setAttribute('aria-label',t('pacSearchPh'));q.value=pac.q;let tm=0;
+   q.oninput=()=>{clearTimeout(tm);tm=setTimeout(()=>{pac.q=q.value.trim();loadPac();},300);};bar.append(q,pacLegend());f.prepend(bar);setTimeout(()=>q.focus(),0);}
+  const table=$('.rk-table'),foot=$('.rk-foot'),pod=$('.tk-podium');foot.replaceChildren();pod.replaceChildren();
+  if(!pacData){table.replaceChildren(el('p','hint pac-intro',t('pacTypeMore')));return;}
+  if(!pacData.results.length){table.replaceChildren(emptyEl(pacData.error?'statsUnavailable':'pacNoMatch'));return;}
+  const head=el('div','rk-row rk-pac rk-hd');for(const l of ['player','pacGuid8','pacStatus','pacBans']){const b=el('button','label',t(l));b.type='button';b.disabled=true;head.appendChild(b);}
+  table.replaceChildren(head,...pacData.results.map(r=>{const row=el('div','rk-row rk-pac');const n=el('span','pl');n.appendChild(playerLink(r.name));const st=el('span','');st.appendChild(pacChip(r.status));
+   const bn=el('span','');if(r.banned)bn.appendChild(el('span','tag '+(r.banType==='anticheat'?'pac-t-ac':'pac-t-ban'),t('pacBannedNow')));row.append(n,el('span','mono',r.guid8),st,bn);return row;}));}
  // setTab: open the Tracker on a tab (e.g. clans.mjs "See all clans"); the caller then shows the Tracker page.
  const setTab=tab=>{rk.tab=tab;rk.page=1;rk.sort=null;};
  // setMap: the player ranking for one map (the map name in a jacket links here: ctx.hrefMap)

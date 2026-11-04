@@ -5,7 +5,7 @@ from pathlib import Path
 import argparse,json,os,re,time
 from accounts import Accounts,AccountError
 from settings_policy import check_files as check_settings_files,summary as settings_summary
-from pac import Pac,PacError
+from pac import Pac,PacError,CODES
 from oauth import OAuth,OAuthError
 from udp_relay import Relay
 from chat import Chat,ChatError
@@ -50,7 +50,7 @@ def server_class_of(entry):return entry.get('classInfo') or UNCLASSIFIED
 OAUTH=OAuth(str(DATA/'oauth.json'))
 # Staff tools on play (staff.py) share the accounts, chat, reports and audit log with the admin console.
 STAFF=Staff(ACCOUNTS,CHAT,REPORTS,ADMIN.audit,STATS)
-# PAC: Predator AntiCheat (pac.py, docs/PAC-PLAN.md): detections, signatures, hardware bans; reports to staff, red line in the chat.
+# PAC Anticheat (pac.py, docs/PAC-PLAN.md): detections, signatures, hardware bans; reports to staff, red line in the chat.
 PAC=Pac(str(DATA/'aa-pac.json'),ACCOUNTS,REPORTS,CHAT);ADMIN.pac=PAC
 DMS=DirectMessages(str(DATA/'aa-dm.json'));ADMIN.dm=DMS
 GIFS=Gifs()
@@ -192,8 +192,13 @@ class Handler(SimpleHTTPRequestHandler):
    clear=cookie_header('aa_oauth','',0,'Lax','/api/oauth')
    try:subject,email,suggested=OAUTH.finish(provider,host,query,self._cookie('aa_oauth'))
    except OAuthError as e:return self._back_to_launcher([clear],str(e))
+   try:PAC.gate_check(self._ip())
+   except PacError as e:return self._back_to_launcher([clear],str(e))
    try:kind,token=ACCOUNTS.oauth_login(provider,subject,email,suggested)
    except AccountError as e:return self._back_to_launcher([clear],str(e))
+   if kind=='session':
+    try:PAC.record(ACCOUNTS.user(token),self._ip(),'oauth')
+    except AccountError:pass
    if kind=='session':return self._back_to_launcher([clear,cookie_header(COOKIE,token,30*86400),cookie_header('aa_pending','',0,'Lax')])
    # The provider's (verified) address belongs to an existing account: a code goes there; entered in the launcher it
    # links this Google/Discord login to that account (the player can still make a new account instead).
@@ -229,6 +234,11 @@ class Handler(SimpleHTTPRequestHandler):
   data=json.dumps(body,ensure_ascii=False).encode();self.send_response(status);self.send_header('Content-Type','application/json; charset=utf-8');self.send_header('Content-Length',str(len(data)))
   if new is not None:self.send_header('Set-Cookie',f"aa_admin={new}; Path=/api/admin; HttpOnly; Secure; SameSite=Strict; Max-Age={8*3600 if new else 0}")
   self.send_header('Cache-Control','no-store');self.end_headers_plain();self.wfile.write(data)
+ def _pac_signed(self,b,token):
+  """Sign-in / sign-up answered: the identity record (IP, and MACs / machine id the apps send) for PAC 1.0."""
+  try:PAC.record(ACCOUNTS.user(token),self._ip(),b.get('source') or 'web',b.get('hwid'),b.get('macs'))
+  except AccountError:pass
+  return self._json(200,{'ok':True},cookie=token)
  def _api(self,method):
   path=self.path.split('?')[0];t=self._token()
   FLOWS.request(self._ip(),self.headers.get('User-Agent',''))
@@ -259,13 +269,19 @@ class Handler(SimpleHTTPRequestHandler):
     except StaffError as e:return self._json(e.status,{'error':str(e)})
     if STAFF.can(u,'bug.view'):c['bugs']=BUGS.by_reporter(h['name'] for h in ACCOUNTS.name_history(ACCOUNTS.find(c['username'])))
     return self._json(200,c)
+   # PAC Anticheat 1.0 public history (tracker): search by name, GUID or 8-digit GUID; a player's status and bans.
+   if method=='GET' and path=='/api/pac/search':
+    q=dict(urllib.parse.parse_qsl(urllib.parse.urlsplit(self.path).query));return self._json(200,{'results':PAC.public_search(q.get('q',''))})
+   if method=='GET' and path.startswith('/api/pac/player/'):
+    try:return self._json(200,PAC.public_profile(urllib.parse.unquote(path.rsplit('/',1)[1])))
+    except PacError as e:return self._json(e.status,{'error':str(e)})
    if method=='GET' and path=='/api/oauth/providers':return self._json(200,OAUTH.enabled())
    if method=='GET' and path=='/api/oauth/pending':
     pt=self._cookie('aa_pending');return self._json(200,{**ACCOUNTS.pending(pt),'link':ACCOUNTS.link_info(pt)})
    if method=='GET' and path=='/api/password/reset':
     q=dict(urllib.parse.parse_qsl(urllib.parse.urlsplit(self.path).query));return self._json(200,ACCOUNTS.check_reset(q.get('t')))
    if method=='GET' and path=='/api/me':
-    u=ACCOUNTS.user(t);m=ACCOUNTS.active_mute(u)
+    u=ACCOUNTS.user(t);m=ACCOUNTS.active_mute(u);PAC.record(u,self._ip(),self.headers.get('X-AAO285-Client') or 'web')
     if OWNER and u['username'].lower()==OWNER.lower() and not (u.get('dev') and ACCOUNTS.role(u)=='owner'):apply_owner()  # owner registered after start
     return self._json(200,{**ACCOUNTS.public(u),'email':u['email'],'hasPassword':bool(u.get('hash')),'linked':sorted(u.get('identities',{})),'settings':u['settings'],
      'staff':STAFF.info(u),'mute':{'until':m.get('until'),'reason':m.get('reason')} if m else None,'blocked':ACCOUNTS.blocked_names(u),'gif':GIFS.info(),
@@ -319,11 +335,12 @@ class Handler(SimpleHTTPRequestHandler):
    if path=='/api/bugs' or path.startswith('/api/bugs/'):return self._bugs(method,path,t)
    if method!='POST':raise AccountError(404,'Nieznany adres API')
    b=self._body()
-   if path=='/api/register':return self._json(200,{'ok':True},cookie=ACCOUNTS.register(b.get('username'),b.get('password'),b.get('email',''),b.get('country') or None))
+   if path in ('/api/register','/api/login'):PAC.gate_check(self._ip(),b.get('hwid'),b.get('macs'))
+   if path=='/api/register':return self._pac_signed(b,ACCOUNTS.register(b.get('username'),b.get('password'),b.get('email',''),b.get('country') or None))
    if path=='/api/oauth/complete':
     token=ACCOUNTS.complete_oauth(self._cookie('aa_pending'),b.get('username'),b.get('country'))
     return self._send(200,json.dumps({'ok':True}),'application/json; charset=utf-8',[cookie_header(COOKIE,token,30*86400),cookie_header('aa_pending','',0,'Lax')])
-   if path=='/api/login':return self._json(200,{'ok':True},cookie=ACCOUNTS.login(b.get('username'),b.get('password')))
+   if path=='/api/login':return self._pac_signed(b,ACCOUNTS.login(b.get('username'),b.get('password')))
    if path=='/api/oauth/link':
     token=ACCOUNTS.confirm_link_code(self._cookie('aa_pending'),b.get('code'))
     return self._send(200,json.dumps({'ok':True}),'application/json; charset=utf-8',[cookie_header(COOKIE,token,30*86400),cookie_header('aa_pending','',0,'Lax')])
@@ -352,7 +369,9 @@ class Handler(SimpleHTTPRequestHandler):
     with ACCOUNTS.lock:u['verifySentAt']=int(time.time())
     row=MAIL.event('account.registered',u,{'username':u['username'],'email':u['email'],'verify_url':MAIL.url('/api/mail/verify?t='+ACCOUNTS.verify_link(u))})
     return self._json(200,{'status':(row or {}).get('status','off')})
-   if path=='/api/game-ticket':return self._json(200,{'ticket':ACCOUNTS.game_ticket(t)})
+   if path=='/api/game-ticket':
+    u=ACCOUNTS.user(t);PAC.gate_check(self._ip(),b.get('hwid'),b.get('macs'));PAC.record(u,self._ip(),b.get('source') or 'game',b.get('hwid'),b.get('macs'))
+    return self._json(200,{'ticket':ACCOUNTS.game_ticket(t)})
    if path=='/api/logout':ACCOUNTS.logout(t);return self._json(200,{'ok':True},cookie='')
    if path=='/api/settings':
     # Custom ini files with banned values (settings_policy.py) are refused, and staff get an Anticheat report.
@@ -378,7 +397,10 @@ class Handler(SimpleHTTPRequestHandler):
     PAC_RATE[u['id']].append(now)
     try:return self._json(200,PAC.report(u,str(b.get('layer') or ''),b.get('findings'),b.get('hwid'),b.get('stage'),b.get('source'),self._ip()))
     except PacError as e:return self._json(e.status,{'error':str(e)})
-   if path=='/api/pac/status':return self._json(200,PAC.status(ACCOUNTS.user(t),b.get('hwid')))
+   if path=='/api/pac/status':
+    u=ACCOUNTS.user(t);PAC.record(u,self._ip(),b.get('source') or 'desktop',b.get('hwid'),b.get('macs'));g=PAC.gate(self._ip(),b.get('hwid'),b.get('macs'))
+    if g:return self._json(200,{'banned':True,'code':CODES['hwban'],'reason':g.get('reason'),'until':g.get('until')})
+    return self._json(200,PAC.status(u,b.get('hwid')))
    if path=='/api/rename':u=ACCOUNTS.rename(t,b.get('username'));return self._json(200,{'ok':True,'nextRenameAt':ACCOUNTS.next_rename_at(u)})
    if path in ('/api/chat','/api/chat/react','/api/dm/send'):
     u=ACCOUNTS.user(t)
@@ -434,6 +456,7 @@ class Handler(SimpleHTTPRequestHandler):
    if path=='/api/presence':ACCOUNTS.heartbeat(t,b.get('where'));return self._json(200,{'online':ACCOUNTS.online()})
    raise AccountError(404,'Nieznany adres API')
   except AccountError as e:return self._json(e.status,{'error':str(e),**e.extra})
+  except PacError as e:return self._json(e.status,{'error':str(e)})
   except (ValueError,TypeError) as e:return self._json(400,{'error':'Nieprawidłowe dane: '+str(e)})
  # Links in the mails (mail.py): confirm the address, lock the account down, unsubscribe. They open in a browser, so
  # each answers with a page that moves on to the launcher (?mail=<result>) or a small page of its own.

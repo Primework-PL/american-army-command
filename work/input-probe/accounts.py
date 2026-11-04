@@ -199,11 +199,12 @@ class Accounts:
   if not b:return None
   if b.get('until') and b['until']<=(now or time.time()):return None
   return b
- def ban(self,name,until,reason,by):
+ def ban(self,name,until,reason,by,kind='ban'):
+  """kind: 'anticheat' (PAC Anticheat, cheating) or 'ban' (PAC Ban, anything else); kept in the ban history."""
   with self.lock:
    user=self.data['users'].get(self._key(str(name)))
    if not user:raise AccountError(404,'No such player')
-   user['ban']={'until':int(until) if until else None,'reason':str(reason or '')[:300],'by':str(by),'at':int(time.time())}
+   user['ban']={'until':int(until) if until else None,'reason':str(reason or '')[:300],'by':str(by),'at':int(time.time()),'type':'anticheat' if kind=='anticheat' else 'ban'}
    user.setdefault('banHistory',[]).insert(0,user['ban']);del user['banHistory'][20:]
    self.data['sessions']={t:x for t,x in self.data['sessions'].items() if x['user']!=self._key(user['username'])}
    self._save()
@@ -213,7 +214,9 @@ class Accounts:
   with self.lock:
    user=self.data['users'].get(self._key(str(name)))
    if not user:raise AccountError(404,'No such player')
-   prev=self.active_ban(user);user['ban']=None;self._save()
+   prev=self.active_ban(user)
+   if prev:prev['liftedAt']=int(time.time())  # the same dict sits in banHistory
+   user['ban']=None;self._save()
   if prev:self._emit('unban',user,prev)
  # Chat mutes (staff tools on play and the admin console): a muted player can sign in and play but cannot post in the
  # lobby, react or send private messages until the mute ends (until=None: permanent). History keeps the last 20.

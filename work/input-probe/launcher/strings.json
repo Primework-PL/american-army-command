@@ -3814,5 +3814,105 @@
  "tkrSeason": {
   "en": "Season",
   "pl": "Sezon"
+ },
+ "pacTab": {
+  "en": "PAC",
+  "pl": "PAC"
+ },
+ "pacPanel": {
+  "en": "PAC Anticheat",
+  "pl": "PAC Anticheat"
+ },
+ "pacLead": {
+  "en": "PAC Anticheat history: look up any player by name, GUID or 8-digit GUID and see whether they are clean and every ban they ever got.",
+  "pl": "Historia PAC Anticheat: wyszukaj gracza po nazwie, GUID albo 8-cyfrowym GUID i zobacz, czy jest czysty, oraz każdy ban, jaki kiedykolwiek dostał."
+ },
+ "pacSearchPh": {
+  "en": "Player name, GUID or 8-digit GUID",
+  "pl": "Nazwa gracza, GUID albo 8-cyfrowy GUID"
+ },
+ "pacClean": {
+  "en": "Clean",
+  "pl": "Czysty"
+ },
+ "pacCheater": {
+  "en": "Cheater",
+  "pl": "Cheater"
+ },
+ "pacLinked": {
+  "en": "Linked",
+  "pl": "Powiązany"
+ },
+ "pacLegClean": {
+  "en": "no PAC Anticheat ban",
+  "pl": "bez bana PAC Anticheat"
+ },
+ "pacLegCheater": {
+  "en": "banned by PAC Anticheat for cheating",
+  "pl": "ban PAC Anticheat za cheatowanie"
+ },
+ "pacLegLinked": {
+  "en": "shares a network or computer with a cheater",
+  "pl": "wspólna sieć lub komputer z cheaterem"
+ },
+ "pacGuid": {
+  "en": "GUID",
+  "pl": "GUID"
+ },
+ "pacGuid8": {
+  "en": "8-digit GUID",
+  "pl": "8-cyfrowy GUID"
+ },
+ "pacStatus": {
+  "en": "Status",
+  "pl": "Status"
+ },
+ "pacBans": {
+  "en": "Ban history",
+  "pl": "Historia banów"
+ },
+ "pacNoBans": {
+  "en": "No bans. This player has never been banned.",
+  "pl": "Brak banów. Ten gracz nigdy nie dostał bana."
+ },
+ "pacTypeAnticheat": {
+  "en": "PAC Anticheat",
+  "pl": "PAC Anticheat"
+ },
+ "pacTypeBan": {
+  "en": "PAC Ban",
+  "pl": "PAC Ban"
+ },
+ "pacPermanent": {
+  "en": "Permanent",
+  "pl": "Na stałe"
+ },
+ "pacUntilD": {
+  "en": "Until {d}",
+  "pl": "Do {d}"
+ },
+ "pacLifted": {
+  "en": "Lifted",
+  "pl": "Zdjęty"
+ },
+ "pacEnded": {
+  "en": "Ended",
+  "pl": "Zakończony"
+ },
+ "pacNoMatch": {
+  "en": "No player matches.",
+  "pl": "Brak pasującego gracza."
+ },
+ "pacTypeMore": {
+  "en": "Type at least two characters: a player name (also earlier names), the 32-character GUID or the 8-digit GUID.",
+  "pl": "Wpisz co najmniej dwa znaki: nazwę gracza (także wcześniejszą), 32-znakowy GUID albo 8-cyfrowy GUID."
+ },
+ "pacBannedNow": {
+  "en": "Banned now",
+  "pl": "Obecnie zbanowany"
+ },
+ "pacFrom": {
+  "en": "By {who}",
+  "pl": "Nadał: {who}"
  }
 }

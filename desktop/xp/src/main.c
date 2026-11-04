@@ -281,10 +281,16 @@ static void ini_to_edits(void){int i;for(i=0;i<2;i++){const char *s=g_account_in
 static void do_login(void){WCHAR u[64],p[128];char uu[200],pp[400];sb b={0};if(busy)return;
  GetWindowTextW(hUser,u,64);GetWindowTextW(hPass,p,128);w2u(u,uu,sizeof uu);w2u(p,pp,sizeof pp);
  if(!uu[0]||!pp[0]){wcscpy(g_auth_err,T("Enter your account name and password.","Wpisz nazwę gracza i hasło."));InvalidateRect(hw,NULL,FALSE);return;}
- g_auth_err[0]=0;busy=1;sb_add(&b,"{\"username\":");sb_esc(&b,uu);sb_add(&b,",\"password\":");sb_esc(&b,pp);sb_add(&b,"}");SecureZeroMemory(pp,sizeof pp);SecureZeroMemory(p,sizeof p);
+ g_auth_err[0]=0;busy=1;sb_add(&b,"{\"username\":");sb_esc(&b,uu);sb_add(&b,",\"password\":");sb_esc(&b,pp);pac_identity(&b);sb_add(&b,"}");SecureZeroMemory(pp,sizeof pp);SecureZeroMemory(p,sizeof p);
  async(AT_LOGIN,"/api/login",b.s);SecureZeroMemory(b.s,b.len);free(b.s);SetWindowTextW(hPass,L"");InvalidateRect(hw,NULL,FALSE);}
 static void do_join(void){json *s=server_at(sel_server);game_start *g;WCHAR pw[64];char pwu[200],clean[64];int k=0;const char *q;
- if(!s||!g_name[0]||g_ready_files!=1||game_running())return;g=calloc(1,sizeof *g);
+ if(!s||!g_name[0]||g_ready_files!=1||game_running())return;
+ {/* PAC Anticheat: account, network and computer not banned (server: /api/pac/status) */
+  sb b={0};int st;char err[200];json *j;sb_add(&b,"{\"stage\":\"start\"");pac_identity(&b);sb_add(&b,"}");
+  j=api("/api/pac/status",b.s,&st,err,sizeof err);free(b.s);
+  if(st==403||(j&&json_true(json_get(j,"banned")))){WCHAR w[300];u2w(json_str(json_get(j,"reason"),err),w,300);set_status(w,1);json_free(j);InvalidateRect(hw,NULL,FALSE);return;}
+  json_free(j);}
+ g=calloc(1,sizeof *g);
  GetWindowTextW(hSrvPass,pw,64);w2u(pw,pwu,sizeof pwu);for(q=pwu;*q&&k<60;q++)if(*q!='?'&&*q!='#'&&*q!=' '&&*q!='"')clean[k++]=*q;clean[k]=0;
  snprintf(g->url,sizeof g->url,"%s%s%s",json_str(json_get(s,"nativeAddress"),""),json_true(json_get(s,"password"))&&clean[0]?"?password=":"",json_true(json_get(s,"password"))?clean:"");
  snprintf(g->name,sizeof g->name,"%s",g_name);wcscpy(g->dir,g_dir);g->notify=hw;native_settings(g);

@@ -151,7 +151,7 @@ body.dimmed #bg::after{background:radial-gradient(ellipse 85% 78% at 56% 44%,rgb
 .filters .check{height:44px;white-space:nowrap}
 .browser-body{flex:1 1 auto;min-height:0;display:flex;gap:16px}
 .server-table{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:6px;min-height:0}
-.srow{display:grid;grid-template-columns:88px 22px minmax(0,1fr) 160px 92px 60px;align-items:center;gap:14px;padding:0 14px 0 5px}
+.srow{display:grid;grid-template-columns:88px 22px minmax(0,1fr) 160px 92px 104px 60px;align-items:center;gap:14px;padding:0 14px 0 5px}
 .srow .num{text-align:right}
 .server-rows{flex:1 1 auto;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:4px;padding-right:4px}
 .server-rows .empty{padding:24px 14px;color:var(--aac-muted);font-size:14px}
@@ -202,7 +202,7 @@ button.srow:focus-visible{outline:2px solid var(--aac-gold);outline-offset:2px}
 .server-detail .check{height:44px}
 .server-detail .check input:disabled+span{opacity:.5}
 .detail-actions{margin-top:auto;gap:8px}
-@media (max-width:1180px){.srow{grid-template-columns:88px 22px minmax(0,1fr) 92px 52px}.srow .smap,.srow-head>:nth-child(4){display:none}.server-detail{flex-basis:340px}}
+@media (max-width:1180px){.srow{grid-template-columns:88px 22px minmax(0,1fr) 92px 104px 52px}.srow .smap,.srow-head>:nth-child(4){display:none}.server-detail{flex-basis:340px}}
 @media (max-width:900px){.browser-body{flex-direction:column;overflow:auto}.server-detail{flex:none}.server-rows{overflow:visible}}
 
 /* Modals with a title row and Close (help, support, Discord, friends) */
@@ -387,7 +387,7 @@ body.hub.playing .hub-nav{display:none}
 /* Settings: the tab panels scroll inside the window so the footer (Restore defaults, Cancel, Save) stays below them */
 .window.settings .settings-body{flex:1 1 auto;overflow-y:auto;overscroll-behavior:contain;padding-right:6px}
 /* Narrower content next to the menu: the map column goes (the map is on the thumbnail and in the details) */
-body.hub .srow{grid-template-columns:88px 22px minmax(0,1fr) 92px 52px}
+body.hub .srow{grid-template-columns:88px 22px minmax(0,1fr) 92px 104px 52px}
 body.hub .srow .smap,body.hub .srow-head>:nth-child(4){display:none}
 body.hub .server-detail{flex-basis:340px}
 /* Compact server browser next to the menu: one header row, filters in one row, Back / Join game always visible */
@@ -1056,7 +1056,7 @@ body.hfx-intro .hfx-stamp .hfx-logo .g2{animation:hfxLogoG2 .5s steps(1) .1s bot
 .game-settings-note{margin:0 0 10px}
 /* Launcher settings opened over the running game (above #game). */
 .overlay.over-game{z-index:70}
-/* PAC (Predator AntiCheat) ban line in the lobby chat (owner 4 Nov): red, players react to it. */
+/* PAC Anticheat ban line in the lobby chat (owner 4 Nov): red, players react to it. */
 .chat-msg.pac{background:linear-gradient(90deg,rgba(224,96,90,.24),rgba(224,96,90,.05));box-shadow:inset 3px 0 0 #e0605a;flex-wrap:wrap}
 .chat-msg.pac .pac-text{color:#ff8a82;font-weight:600}
 .pac-tag{padding:0 6px;border-radius:3px;background:#e0605a;color:#fff;font:700 11px/18px var(--aac-font-display);letter-spacing:.14em;text-transform:uppercase}
@@ -1239,3 +1239,7 @@ body.hub .page-view .page{padding:var(--frame-top) var(--frame-x) calc(var(--fra
  body.hub .server-detail .detail-actions{position:fixed;left:var(--hub-w);right:0;bottom:0;z-index:5;margin:0;gap:10px;
   padding:8px max(12px,env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) 12px;background:#0b0c0e;box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 -10px 24px rgba(0,0,0,.35)}
 }
+/* Server lists (owner, 4 Nov): Stats column, Tracked green / Non-tracked grey; phones keep the four columns */
+.tag-tracked{background:rgba(163,191,107,.16);color:var(--aac-online)}.tag-untracked{background:rgba(255,255,255,.07);color:var(--aac-muted)}
+.srow .strack{display:flex;min-width:0}.srow .strack .tag{white-space:nowrap}
+@media (max-width:760px){.srow .strack,.srow-head .strack-h{display:none}}

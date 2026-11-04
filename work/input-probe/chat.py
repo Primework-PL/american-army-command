@@ -112,7 +112,7 @@ class Chat:
   if not text:raise ChatError(400,'Empty announcement')
   with self.lock:return self._add({'at':int(now or time.time()),'kind':'announcement','name':None,'text':text})
  def pac_ban(self,player,cheat,now=None):
-  """PAC (Predator AntiCheat) line in the lobby chat when a player is banned permanently for cheating: shown in red,
+  """PAC Anticheat line in the lobby chat when a player is banned permanently for cheating: shown in red,
   players can react to it (owner, 4 Nov). player: the banned name; cheat: what PAC found (signature name)."""
   with self.lock:return self._add({'at':int(now or time.time()),'kind':'pac','name':None,'player':clean(player,limit=40),'text':clean(cheat,limit=80)})
  def donation(self,name,amount,message='',anonymous=False,country=None,now=None):

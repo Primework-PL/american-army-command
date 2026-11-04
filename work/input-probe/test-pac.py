@@ -7,7 +7,7 @@ class FakeAccounts:
  def __init__(self):self.bans={}
  def active_ban(self,user,now=None):return self.bans.get(user['username'])
  def _admin_user(self,name):return {'id':'id-'+name,'username':name}
- def ban(self,name,until,reason,by):self.bans[name]={'until':until,'reason':reason,'by':by};return self.bans[name]
+ def ban(self,name,until,reason,by,kind='ban'):self.bans[name]={'until':until,'reason':reason,'by':by,'type':kind};return self.bans[name]
 class FakeChat:
  def __init__(self):self.lines=[]
  def pac_ban(self,player,cheat,now=None):self.lines.append((player,cheat))

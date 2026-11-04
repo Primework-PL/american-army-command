@@ -1,11 +1,13 @@
-// PAC: Predator AntiCheat, the desktop client side (docs/PAC-PLAN.md). Before ArmyOps.exe starts for a server:
+// PAC Anticheat, the desktop client side (docs/PAC-PLAN.md). Before ArmyOps.exe starts for a server:
 //   status  - account or machine banned? (server: /api/pac/status) and what to watch for
 //   files   - every installed game file against pac-manifest.json (SHA-256, cached by size + time), and extra code
 //             files in the game folders (proxy d3d9.dll, packages dropped into System\save like ShadowBot)
 // While the game runs (every 10 s): running programs (name + window title) and the modules loaded into ArmyOps.exe,
 // matched here against the server's watch list; only matches are sent (/api/pac/report). The server decides
 // (ok / fixed / block / review / ban). What PAC looks at: the game folder, the game process and program names. Nothing else.
-const fs=require('fs');const fsp=fs.promises;const path=require('path');const crypto=require('crypto');const {execFile}=require('child_process');
+// PAC 1.0 (owner, 4 Nov): the status call also sends the MAC addresses of the network cards, so a PAC ban covers the
+// computer (bans on IP + MAC, staff lookup by MAC). Shown in the privacy policy.
+const os=require('os');const fs=require('fs');const fsp=fs.promises;const path=require('path');const crypto=require('crypto');const {execFile}=require('child_process');
 
 const SCAN_DIRS=['System','System/save','Textures','Maps','StaticMeshes','Sounds','Animations','Music','KarmaData'];
 const CODE_EXT=new Set(['.dll','.exe','.asi','.u','.flt']);// executable code or UnrealScript packages
@@ -16,6 +18,7 @@ const CACHE='aao285-pac-cache.json';
 const run=(cmd,args)=>new Promise(r=>execFile(cmd,args,{windowsHide:true,maxBuffer:16*1024*1024},(e,out)=>r(e?'':String(out))));
 // Machine id: a salted hash of the Windows MachineGuid / macOS platform UUID (the raw id never leaves the machine).
 let hwidCache=null;
+function macs(){const out=[];for(const list of Object.values(os.networkInterfaces()))for(const n of list||[]){const m=String(n.mac||'').toUpperCase();if(!n.internal&&/^([0-9A-F]{2}:){5}[0-9A-F]{2}$/.test(m)&&m!=='00:00:00:00:00:00'&&!out.includes(m))out.push(m);}return out.slice(0,8);}
 async function machineId(){
  if(hwidCache)return hwidCache;let raw='';
  if(process.platform==='win32'){const o=await run('reg',['query','HKLM\\SOFTWARE\\Microsoft\\Cryptography','/v','MachineGuid']);raw=(/MachineGuid\s+REG_SZ\s+(\S+)/i.exec(o)||[])[1]||'';}
@@ -26,7 +29,7 @@ function sha256(file){return new Promise((res,rej)=>{const h=crypto.createHash('
 
 class Pac{
  constructor({gameDir,fetchJson,log}){this.gameDir=gameDir;this.fetchJson=fetchJson;this.log=log||(()=>{});this.manifest=null;this.manifestAt=0;this.watch={tools:[],modules:[]};this.timer=null;}
- async status(){const hwid=await machineId();const s=await this.fetchJson('/api/pac/status',{hwid}).catch(e=>({error:String(e)}));if(s&&s.watch)this.watch=s.watch;return {...s,hwid};}
+ async status(){const hwid=await machineId();const s=await this.fetchJson('/api/pac/status',{hwid,macs:macs(),source:'desktop-'+process.platform}).catch(e=>({error:String(e)}));if(s&&s.watch)this.watch=s.watch;return {...s,hwid};}
  async report(layer,findings,stage){const hwid=await machineId();
   return this.fetchJson('/api/pac/report',{layer,findings,hwid,stage,source:'desktop-'+process.platform}).catch(e=>({action:'ok',error:String(e)}));}
  async _manifest(){
@@ -78,4 +81,4 @@ class Pac{
  }
  stopWatch(){clearInterval(this.timer);this.timer=null;}
 }
-module.exports={Pac,machineId};
+module.exports={Pac,machineId,macs};

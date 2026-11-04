@@ -13,7 +13,7 @@ if [ ! -f build/mbed/libmbed.a ]; then
 fi
 windres -Isrc src/app.rc -O coff -o build/app.res
 gcc $CFLAGS -municode -mwindows -static -Wl,--gc-sections -o build/AAO285-Classic.exe src/*.c build/app.res build/mbed/libmbed.a \
- -lws2_32 -lcomctl32 -lshell32 -lole32 -luuid -lgdiplus -lcomdlg32 -lpsapi -ladvapi32 -lcrypt32 -lgdi32 -luser32 -lkernel32 -Wl,--major-subsystem-version,5,--minor-subsystem-version,1,--major-os-version,5,--minor-os-version,1
+ -lws2_32 -lcomctl32 -lshell32 -lole32 -luuid -lgdiplus -lcomdlg32 -lpsapi -liphlpapi -ladvapi32 -lcrypt32 -lgdi32 -luser32 -lkernel32 -Wl,--major-subsystem-version,5,--minor-subsystem-version,1,--major-os-version,5,--minor-os-version,1
 strip build/AAO285-Classic.exe
 sh xpcheck.sh build/AAO285-Classic.exe
 ls -la build/AAO285-Classic.exe

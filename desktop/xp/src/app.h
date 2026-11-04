@@ -29,6 +29,9 @@ void net_init(void);
 int http_request(const char *method,const char *url,const char *extra,const char *body,size_t blen,http_resp *r,http_sink sink,void *ctx,volatile LONG *cancel);
 json *api(const char *path,const char *body,int *status,char *err,int en);
 
+/* ---- pacid.c ---- */
+void pac_identity(sb *b);
+
 /* ---- util.c ---- */
 void u2w(const char *s,WCHAR *w,int wn);        /* UTF-8 -> UTF-16 */
 void w2u(const WCHAR *w,char *s,int sn);        /* UTF-16 -> UTF-8 */

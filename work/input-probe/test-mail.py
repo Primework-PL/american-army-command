@@ -83,7 +83,7 @@ print('PASS reset: link once, password changed mail with lock link, lock signs o
 sent.clear();A.admin_rename('Recruit1','Recruit_1');wait(1);assert 'call sign' in sent[-1]['Subject'] and 'Recruit_1' in body_of(sent[-1])
 n=len(sent);A.ban('Recruit_1',time.time()+3600,'Team killing','admin:boss');wait(n+1);assert 'Temporary suspension' in sent[-1]['Subject'] and 'AAO285 Command' in body_of(sent[-1])
 n=len(sent);A.unban('Recruit_1');wait(n+1);assert 'lifted' in sent[-1]['Subject']
-n=len(sent);A.ban('Recruit_1',None,'PAC PAC-S01: Cheat Engine','PAC');wait(n+1);assert 'Permanent ban' in sent[-1]['Subject'] and 'Predator AntiCheat' in body_of(sent[-1])
+n=len(sent);A.ban('Recruit_1',None,'PAC PAC-S01: Cheat Engine','PAC');wait(n+1);assert 'Permanent ban' in sent[-1]['Subject'] and 'PAC Anticheat' in body_of(sent[-1])
 A.unban('Recruit_1');wait(n+2);n=len(sent)
 A.ban('Recruit_1',time.time()-1,'short','admin:boss');wait(n+1);n=len(sent)
 assert F.sweep()==1 and F.sweep()==0;wait(n+1)

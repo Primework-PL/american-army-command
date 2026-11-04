@@ -487,7 +487,7 @@
   }
 
   /* Players (accounts, player reports, sanctions, tracker) */
-  const PLAYER_TABS = () => [['', T('Accounts')], ['reports', T('Player reports'), counts.reports], ['sanctions', T('Sanctions')], ['pac', 'PAC'], ['tracker', T('Tracker')]];
+  const PLAYER_TABS = () => [['', T('Accounts')], ['reports', T('Player reports'), counts.reports], ['sanctions', T('Sanctions')], ['pac', 'PAC'], ['paclookup', 'PAC Lookup'], ['tracker', T('Tracker')]];
   const ptabs = (tabs, cur, base) => `<div class="ptabs" role="tablist">${tabs.map(([k, l, n]) => `<button type="button" role="tab" aria-selected="${k === cur}" data-href="${base}${k ? '/' + k : ''}">${esc(l)}${n ? `<span class="n">${n}</span>` : ''}</button>`).join('')}</div>`;
   document.addEventListener('click', e => { const b = e.target.closest('.ptabs [data-href]'); if (b) go(b.dataset.href); });
   VIEWS.players = async gen => {
@@ -496,6 +496,7 @@
     if (sub === 'reports') return playerReports(gen, tools);
     if (sub === 'sanctions') return sanctions(gen, tools);
     if (sub === 'pac') return pacView(gen, tools);
+    if (sub === 'paclookup') return pacLookupView(gen, tools);
     if (sub === 'tracker') return trackerView(gen, tools);
     const p = params(); let q = p.get('q') || '', filter = p.get('filter') || '', pg = +p.get('page') || 1; const exact = p.get('exact');
     page(T('Community'), T('Players'), { lead: T('Every launcher account. Open a player for the card: sanctions, reports, bug reports, clan, notes and account tools.'), tools });
@@ -757,11 +758,69 @@
     if (res) { toast(T('Report #{n} updated', { n: r.id })); route(); }
   }
 
-  /* PAC: Predator AntiCheat (pac.py, docs/PAC-PLAN.md) */
+  /* PAC Anticheat 1.0 lookup (pac.py lookup/profile): name, earlier name, GUID, 8-digit GUID, IP, MAC; linked accounts by
+     shared IP / MAC / machine; bans cover the account and every IP and MAC it used (owner, 4 Nov). */
+  const PAC_ST = { clean: ['tag-blue', 'Clean'], cheater: ['tag-red', 'Cheater'], linked: ['tag-gold', 'Linked'] };
+  const pacSt = s => { const [c, l] = PAC_ST[s] || PAC_ST.clean; return '<span class="tag ' + c + '">' + esc(T(l)) + '</span>'; };
+  const PAC_TYPES = [['auto', 'Auto detect'], ['name', 'Player name'], ['prevname', 'Previous player name'], ['guid', '32-digit GUID'], ['guid8', '8-digit GUID'], ['ip', 'IP address'], ['mac', 'MAC address']];
+  async function pacLookupView(gen, tools) {
+    const p = params(), q = p.get('q') || '', type = p.get('type') || 'auto', name = p.get('name') || '';
+    page(T('Community'), 'PAC Lookup', { lead: T('Look a player up by name, GUID, 8-digit GUID, IP or MAC. Blue: clean. Red: banned by PAC Anticheat for cheating (ever). Orange: shares an IP, MAC or computer with a cheater.'), tools });
+    const form = '<section class="panel"><form id="pacLk" class="filters"><input class="input s" name="q" value="' + esc(q) + '" placeholder="' + esc(T('Name, GUID, 8-digit GUID, IP or MAC')) + '" style="min-width:320px">'
+      + '<select class="input s" name="type">' + PAC_TYPES.map(([k, l]) => '<option value="' + k + '"' + (k === type ? ' selected' : '') + '>' + esc(T(l)) + '</option>').join('') + '</select>'
+      + '<button class="btn btn-small btn-primary">' + esc(T('Search')) + '</button><span class="hint">' + pacSt('clean') + ' ' + pacSt('cheater') + ' ' + pacSt('linked') + '</span></form><div id="pacLkOut"></div></section>';
+    view.innerHTML = form + '<div id="pacProf"></div>';
+    $('#pacLk').onsubmit = e => { e.preventDefault(); go('players/paclookup?q=' + enc(e.target.q.value.trim()) + '&type=' + enc(e.target.type.value)); };
+    if (q) {
+      const r = await api('pac/lookup?q=' + enc(q) + '&type=' + enc(type)); if (gen !== routeGen) return;
+      $('#pacLkOut').innerHTML = r.results.length ? '<p class="hint">' + esc(T('Searched as')) + ': <b>' + esc(T((PAC_TYPES.find(x => x[0] === r.type) || ['', r.type])[1])) + '</b> · ' + r.results.length + '</p><div class="table-wrap"><table class="t"><thead><tr><th>' + esc(T('Player')) + '</th><th>GUID</th><th>' + esc(T('8-digit GUID')) + '</th><th>' + esc(T('Status')) + '</th><th>' + esc(T('Last seen')) + '</th><th>' + esc(T('Match')) + '</th></tr></thead><tbody>'
+        + r.results.map(x => '<tr class="click" data-pprof="' + esc(x.name) + '"><td><b>' + esc(x.name) + '</b>' + (x.banned ? ' <span class="tag tag-red">' + esc(T('Banned')) + '</span>' : '') + '</td><td class="mono faint">' + esc(x.guid) + '</td><td class="mono">' + esc(x.guid8) + '</td><td>' + pacSt(x.status) + '</td><td class="nowrap">' + (x.lastSeen ? esc(ago(x.lastSeen)) + '<span class="sub-line">' + esc(x.lastIp || '') + '</span>' : '-') + '</td><td class="mono faint">' + esc(x.match) + '</td></tr>').join('') + '</tbody></table></div>'
+        : empty(T('Nothing here'), esc(T('No player matches this search.')), 'shield');
+      $$('[data-pprof]').forEach(tr => tr.onclick = () => go('players/paclookup?q=' + enc(q) + '&type=' + enc(type) + '&name=' + enc(tr.dataset.pprof)));
+    }
+    if (name) await pacProfile(gen, name, q, type);
+    stamp();
+  }
+  async function pacProfile(gen, name, q, type) {
+    const d = await api('pac/profile?name=' + enc(name)); if (gen !== routeGen) return;
+    const rowsOf = (list, label) => list.length ? '<table class="t"><thead><tr><th>' + esc(T(label)) + '</th><th>' + esc(T('First seen')) + '</th><th>' + esc(T('Last seen')) + '</th><th>' + esc(T('Times')) + '</th></tr></thead><tbody>'
+      + list.map(x => '<tr><td class="mono"><a href="#players/paclookup?q=' + enc(x.value) + '&type=' + (label === 'IP address' ? 'ip' : label === 'MAC address' ? 'mac' : 'auto') + '">' + esc(label === 'Computer' ? x.value.slice(0, 16) + '…' : x.value) + '</a></td><td class="nowrap">' + esc(fmtDate(x.first)) + '</td><td class="nowrap">' + esc(ago(x.last)) + '</td><td>' + x.count + '</td></tr>').join('') + '</tbody></table>' : '<p class="hint">' + esc(T('None recorded yet.')) + '</p>';
+    const ab = d.activeBan;
+    $('#pacProf').innerHTML = '<section class="panel"><div class="panel-head"><h2>' + esc(d.name) + ' ' + pacSt(d.status) + '</h2><div class="btn-line">'
+      + '<button class="btn btn-small btn-primary" id="pacBanAc">' + esc(T('PAC Anticheat ban')) + '</button><button class="btn btn-small" id="pacBanOther">' + esc(T('PAC Ban')) + '</button>'
+      + (ab ? '<button class="btn btn-small btn-outline" id="pacUnban">' + esc(T('Unban (account, IPs, MACs)')) + '</button>' : '') + '<button class="btn btn-small btn-outline" data-player="' + esc(d.name) + '">' + esc(T('Account')) + '</button></div></div>'
+      + '<div class="kv"><div><span class="k">GUID</span><span class="mono">' + esc(d.guid) + '</span></div><div><span class="k">' + esc(T('8-digit GUID')) + '</span><span class="mono">' + esc(d.guid8) + '</span></div>'
+      + '<div><span class="k">' + esc(T('Created')) + '</span><span>' + esc(fmtDate(d.created)) + '</span></div><div><span class="k">E-mail</span><span>' + esc(d.email || '-') + '</span></div>'
+      + (ab ? '<div><span class="k">' + esc(T('Banned')) + '</span><span class="tag tag-red">' + esc(ab.until ? T('until') + ' ' + fmtDate(ab.until) : T('permanently')) + '</span> ' + esc(ab.reason || '') + '</div>' : '') + '</div></section>'
+      + '<div class="grid2"><section class="panel"><div class="panel-head"><h2>' + esc(T('Player names')) + '</h2></div><table class="t"><tbody>' + d.names.map(n => '<tr><td><b>' + esc(n.name) + '</b>' + (n.current ? ' <span class="tag">' + esc(T('now')) + '</span>' : '') + '</td><td class="nowrap">' + esc(fmtDate(n.from)) + (n.to ? ' – ' + esc(fmtDate(n.to)) : '') + '</td></tr>').join('') + '</tbody></table></section>'
+      + '<section class="panel"><div class="panel-head"><h2>' + esc(T('Linked accounts')) + ' ' + d.linked.length + '</h2></div>' + (d.linked.length ? '<table class="t"><thead><tr><th>' + esc(T('Player')) + '</th><th>' + esc(T('Status')) + '</th><th>' + esc(T('Shared')) + '</th></tr></thead><tbody>'
+        + d.linked.map(l => '<tr class="click" data-pprof="' + esc(l.name) + '"><td><b>' + esc(l.name) + '</b>' + (l.banned ? ' <span class="tag tag-red">' + esc(T('Banned')) + '</span>' : '') + '</td><td>' + pacSt(l.status) + '</td><td class="mono faint wrap">' + l.via.map(esc).join('<br>') + '</td></tr>').join('') + '</tbody></table>' : '<p class="hint">' + esc(T('No other account shares an IP, MAC or computer with this one.')) + '</p>') + '</section></div>'
+      + '<div class="grid2"><section class="panel"><div class="panel-head"><h2>' + esc(T('IP addresses')) + ' ' + d.ips.length + '</h2></div>' + rowsOf(d.ips, 'IP address') + '</section>'
+      + '<section class="panel"><div class="panel-head"><h2>' + esc(T('MAC addresses')) + ' ' + d.macs.length + '</h2></div>' + rowsOf(d.macs, 'MAC address') + '<h3 class="hint">' + esc(T('Computers (machine id)')) + '</h3>' + rowsOf(d.machines, 'Computer') + '</section></div>'
+      + '<section class="panel"><div class="panel-head"><h2>' + esc(T('Ban history')) + '</h2></div>' + (d.bans.length ? '<table class="t"><thead><tr><th>' + esc(T('Type')) + '</th><th>' + esc(T('Reason')) + '</th><th>' + esc(T('Given')) + '</th><th>' + esc(T('Until')) + '</th><th>' + esc(T('By')) + '</th><th></th></tr></thead><tbody>'
+        + d.bans.map(b => '<tr><td><span class="tag ' + (b.type === 'anticheat' ? 'tag-red' : 'tag-gold') + '">' + esc(b.type === 'anticheat' ? 'PAC Anticheat' : 'PAC Ban') + '</span></td><td class="wrap">' + esc(b.reason) + '</td><td class="nowrap">' + esc(fmtDate(b.at)) + '</td><td class="nowrap">' + esc(b.until ? fmtDate(b.until) : T('permanent')) + '</td><td>' + esc(b.by || '') + '</td><td>' + (b.active ? '<span class="tag tag-red">' + esc(T('active')) + '</span>' : b.lifted ? '<span class="hint">' + esc(T('lifted')) + '</span>' : '') + '</td></tr>').join('') + '</tbody></table>' : '<p class="hint">' + esc(T('Never banned.')) + '</p>')
+      + (d.netBans.length ? '<h3 class="hint">' + esc(T('Net bans')) + ' ' + d.netBans.length + '</h3><table class="t"><tbody>' + d.netBans.map(b => '<tr><td>' + esc(b.kind.toUpperCase()) + '</td><td class="mono">' + esc(b.kind === 'hw' ? b.value.slice(0, 16) + '…' : b.value) + '</td><td class="nowrap">' + esc(b.until ? fmtDate(b.until) : T('permanent')) + '</td><td class="act"><button class="btn btn-small btn-outline" data-pnet="' + b.id + '">' + esc(T('Lift')) + '</button></td></tr>').join('') + '</tbody></table>' : '') + '</section>'
+      + '<section class="panel"><div class="panel-head"><h2>' + esc(T('Login history')) + ' ' + d.logins.length + '</h2></div>' + (d.logins.length ? '<div class="table-wrap"><table class="t"><thead><tr><th>' + esc(T('When')) + '</th><th>IP</th><th>MAC</th><th>' + esc(T('Source')) + '</th><th>' + esc(T('Times')) + '</th></tr></thead><tbody>'
+        + d.logins.map(x => '<tr><td class="nowrap">' + esc(fmtDate(x.at)) + '<span class="sub-line">' + esc(ago(x.last)) + '</span></td><td class="mono">' + esc(x.ip || '-') + '</td><td class="mono wrap">' + esc((x.mac || []).join(', ') || '-') + '</td><td>' + esc(x.src || '') + '</td><td>' + (x.n || 1) + '</td></tr>').join('') + '</tbody></table></div>' : '<p class="hint">' + esc(T('None recorded yet.')) + '</p>') + '</section>'
+      + (d.detections.length ? '<section class="panel"><div class="panel-head"><h2>' + esc(T('PAC detections')) + ' ' + d.detections.length + '</h2><a class="btn btn-small btn-outline" href="#players/pac?status=&q=' + enc(d.name) + '">' + esc(T('Open in PAC')) + '</a></div></section>' : '');
+    $$('#pacProf [data-pprof]').forEach(tr => tr.onclick = () => go('players/paclookup?q=' + enc(q) + '&type=' + enc(type) + '&name=' + enc(tr.dataset.pprof)));
+    const banM = async kind => {
+      const res = await modal({ title: kind === 'anticheat' ? T('PAC Anticheat ban (cheating)') : T('PAC Ban (other reason)'), confirm: T('Ban'), danger: true, stepUp: true,
+        body: esc(T('The account is banned; with "IPs and MACs" also every IP address, MAC address and computer it used, so new accounts from there cannot sign in or play. The ban shows on the player\'s public PAC profile.')),
+        fields: [{ name: 'reason', label: T('Reason'), placeholder: kind === 'anticheat' ? 'Aimbot, wallhack, Cheat Engine…' : 'Toxic chat, team killing…', max: 200 },
+          { name: 'days', label: T('Days (empty: permanent)'), max: 5 }, { name: 'net', label: T('Also ban IPs and MACs'), type: 'select', options: [['yes', T('Yes')], ['no', T('No')]], value: 'yes' }],
+        onSubmit: v => api('pac/pacban', { player: d.name, kind, reason: v.reason, days: v.days ? Number(v.days) : null, net: v.net !== 'no', code: v.code }) });
+      if (res) { toast(T('Banned') + (res.netBans ? ' · ' + res.netBans + ' ' + T('net bans') : '')); route(); }
+    };
+    $('#pacBanAc').onclick = () => banM('anticheat'); $('#pacBanOther').onclick = () => banM('ban');
+    if ($('#pacUnban')) $('#pacUnban').onclick = async () => { const r = await busy($('#pacUnban'), () => api('pac/unban', { player: d.name })); if (r) { toast(T('Unbanned') + ' · ' + r.liftedNetBans + ' ' + T('net bans lifted')); route(); } };
+    $$('[data-pnet]').forEach(b => b.onclick = async () => { await busy(b, () => api('pac/netban/delete', { id: b.dataset.pnet })); route(); });
+  }
+  /* PAC Anticheat (pac.py, docs/PAC-PLAN.md) */
   const PAC_ACTION = { ban: 'tag-red', block: 'tag-gold', review: 'tag-blue', fixed: '' };
   async function pacView(gen, tools) {
     const st = params().get('status') ?? 'open', q = params().get('q') || '';
-    page(T('Community'), 'PAC · Predator AntiCheat', { lead: T('What PAC found in the game files, the game process and the settings of players. Signatures ban by themselves (permanent, account and machine, red line in the chat); everything else waits here for a decision.'), tools });
+    page(T('Community'), 'PAC Anticheat', { lead: T('What PAC found in the game files, the game process and the settings of players. Signatures ban by themselves (permanent, account and machine, red line in the chat); everything else waits here for a decision.'), tools });
     const d = await api('pac?status=' + enc(st) + '&q=' + enc(q)); if (gen !== routeGen) return;
     const finding = f => `<span class="sub-line">${esc(f.kind)} <b>${esc(f.path || '')}</b>${f.detail ? ' · ' + esc(f.detail) : ''}${f.sha256 ? ` <span class="mono faint">${esc(f.sha256.slice(0, 12))}…</span>` : ''}</span>`;
     view.innerHTML = `<section class="panel"><div class="filters"><div class="seg s" role="group" aria-label="${esc(T('Status'))}">${[['open', T('Open')], ['confirmed', T('Confirmed')], ['cleared', T('Cleared')], ['', T('All')]].map(([k, l]) => `<button type="button" data-pst="${k}" aria-pressed="${st === k}">${esc(l)}${k === 'open' ? ' ' + d.open : ''}</button>`).join('')}</div>
@@ -776,13 +835,17 @@
           : `<span class="hint">${esc(x.status)} · ${esc(x.handledBy || '')}</span>${x.note ? `<span class="sub-line">${esc(x.note)}</span>` : ''}`}</td></tr>`).join('')}</tbody></table></div>`
         : empty(T('Nothing here'), esc(T('No PAC detections with this filter.')), 'shield')}</section>
       <section class="panel"><div class="panel-head"><h2>${esc(T('Signatures'))}</h2><button class="btn btn-small" type="button" id="pacSigAdd">${esc(T('Add signature'))}</button></div>
-        <p class="hint">${esc(T('sha256: exact cheat file. module: DLL name loaded into the game. tool: running program (process name or window title, part of it). A match bans permanently.'))}</p>
+        <p class="hint">${esc(T('sha256: exact cheat file. module: DLL name loaded into the game. tool: running program (process name, part of it; window titles never ban). A match bans permanently: account, IPs, MACs and computer.'))}</p>
         <div class="table-wrap"><table class="t"><thead><tr><th>${esc(T('Type'))}</th><th>${esc(T('Value'))}</th><th>${esc(T('Name'))}</th><th>${esc(T('Added'))}</th><th></th></tr></thead><tbody>
         ${d.signatures.map(s => `<tr><td>${esc(s.kind)}</td><td class="mono wrap">${esc(s.value)}</td><td>${esc(s.name)}</td><td class="nowrap">${esc(s.by)} · ${esc(ago(s.at))}</td><td class="act"><button class="btn btn-small btn-outline" data-psig="${s.id}">${esc(T('Delete'))}</button></td></tr>`).join('')}</tbody></table></div></section>
       <section class="panel"><div class="panel-head"><h2>${esc(T('Hardware bans'))}</h2></div>
         ${d.hwbans.length ? `<div class="table-wrap"><table class="t"><thead><tr><th>${esc(T('Player'))}</th><th>${esc(T('Reason'))}</th><th>${esc(T('Machine'))}</th><th>${esc(T('Since'))}</th><th></th></tr></thead><tbody>
         ${d.hwbans.map(b => `<tr><td><button class="pname" data-player="${esc(b.player)}"><span>${esc(b.player)}</span></button></td><td class="wrap">${esc(b.reason)}</td><td class="mono">${esc(b.hwid.slice(0, 12))}…</td><td class="nowrap">${esc(b.by)} · ${esc(ago(b.at))}</td><td class="act"><button class="btn btn-small btn-outline" data-phw="${b.id}">${esc(T('Lift'))}</button></td></tr>`).join('')}</tbody></table></div>`
-          : empty(T('Nothing here'), esc(T('No machine is banned.')), 'shield')}</section>`;
+          : empty(T('Nothing here'), esc(T('No machine is banned.')), 'shield')}</section>
+      <section class="panel"><div class="panel-head"><h2>${esc(T('Net bans (IP, MAC, computer)'))} ${d.netbans.length}</h2><a class="btn btn-small btn-outline" href="#players/paclookup">PAC Lookup</a></div>
+        ${d.netbans.length ? `<div class="table-wrap"><table class="t"><thead><tr><th>${esc(T('Type'))}</th><th>${esc(T('Value'))}</th><th>${esc(T('Player'))}</th><th>${esc(T('Reason'))}</th><th>${esc(T('Until'))}</th><th></th></tr></thead><tbody>
+        ${d.netbans.map(b => `<tr><td>${esc(b.kind.toUpperCase())}</td><td class="mono">${esc(b.kind === 'hw' ? b.value.slice(0, 16) + '…' : b.value)}</td><td><button class="pname" data-player="${esc(b.player)}"><span>${esc(b.player)}</span></button></td><td class="wrap">${esc(b.reason)}</td><td class="nowrap">${esc(b.until ? fmtDate(b.until) : T('permanent'))}</td><td class="act"><button class="btn btn-small btn-outline" data-pnet="${b.id}">${esc(T('Lift'))}</button></td></tr>`).join('')}</tbody></table></div>`
+          : empty(T('Nothing here'), esc(T('No IP, MAC or computer is banned.')), 'shield')}</section>`;
     $$('[data-pst]').forEach(b => b.onclick = () => go('players/pac?status=' + b.dataset.pst + (q ? '&q=' + enc(q) : '')));
     $('#pacSearch').onsubmit = e => { e.preventDefault(); go('players/pac?status=' + st + '&q=' + enc(e.target.q.value.trim())); };
     $$('[data-pdet]').forEach(b => b.onclick = async () => {
@@ -807,6 +870,7 @@
     };
     $$('[data-psig]').forEach(b => b.onclick = async () => { await busy(b, () => api('pac/signature/delete', { id: b.dataset.psig })); route(); });
     $$('[data-phw]').forEach(b => b.onclick = async () => { await busy(b, () => api('pac/hwban/delete', { id: b.dataset.phw })); route(); });
+    $$('[data-pnet]').forEach(b => b.onclick = async () => { await busy(b, () => api('pac/netban/delete', { id: b.dataset.pnet })); route(); });
     stamp();
   }
 

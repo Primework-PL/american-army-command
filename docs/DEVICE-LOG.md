@@ -3,6 +3,102 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-04 [PC] PAC Anticheat 1.0 live: lookup, GUIDs, blue/red/orange status, bans on account + IP + MAC; server lists get a Stats column
+
+- **PAC 1.0** is described in docs/PAC-1.0.md. Owner: modelled on AntiCheat Inc's AA2 history, done in a modern way.
+  - Every sign-in, visit, game start and PAC check records:
+    - the IP;
+    - the MACs and machine id, from the desktop app (pac.js `macs()`) and from the XP launcher (pacid.c).
+  - Each account has a PAC GUID (32 hex) and an 8-digit GUID.
+  - Status:
+    - blue clean;
+    - red cheater: a PAC Anticheat ban, ever;
+    - orange linked: shares an IP, MAC or computer with a cheater.
+  - Ban kinds: PAC Anticheat (cheating) and PAC Ban (anything else). Each also bans every IP, MAC and computer the
+    account used ("net bans"). Banned connections are refused at sign-in, sign-up, OAuth, game ticket and PAC check.
+- **Admin console:** Players > PAC Lookup.
+  - Search by auto, name, previous name, GUID, 8-digit GUID, IP or MAC.
+  - The profile shows names, IPs, MACs, computers, linked accounts, logins, bans and net bans.
+  - Ban / unban buttons. Players > PAC lists the net bans.
+- **Tracker:** a PAC tab and a PAC panel on every jacket (status, GUIDs, ban history), on play and on aao285.gg/tracker.
+  Texts are in 9 languages.
+- **Rename:** "Predator AntiCheat" became "PAC Anticheat" everywhere (launcher, 8 languages, desktop, admin, chat,
+  mail, site).
+- **Server lists:** on play and aao285.gg/servers there is now only the short class tag (Official / Authorized) plus a
+  new Stats column (Tracked green / Non-tracked grey). Phones keep 4 columns.
+- **Privacy policy:** section 5 (EN and PL) now covers the PAC records. Updated 4 Nov.
+- **launcher.js:** the deploy includes the MAC's live-map-change client code (serverTravelLog). It only acts after a
+  PreClientTravel, so it is inert while servers run without `AAC_LIVE_MAP_CHANGE`.
+- **Desktop:** the desktop app's MAC sending is in source only and goes out with the next desktop build (0.1.3).
+  The XP launcher is rebuilt (pacid.c) and re-uploaded: AAO285-Classic-0.1.0.exe has a new SHA-256 (it was never
+  listed anywhere).
+- **Tests:** test-pac10.py (new) and test-pac.py pass on the VDS together with the whole backend suite (the failing
+  tests there are the MAC's engine tests, which need clang and capstone). test-tracker-ui.mjs passes.
+
+## 2026-11-04 [PC] XP launcher AAO285 Classic 0.1.0 built and uploaded; MAC task: in-game HUD label; PAC 1.0 started
+
+- **XP launcher** (e708208, desktop/xp, see the README there): a native 32-bit Win32 exe.
+  - Own TLS 1.2 (mbedTLS 3.6.7) with ISRG X1/X2 pinned and RtlGenRandom for randomness.
+  - Looks like play.aao285.gg: photo background, glass panels, gold actions, embedded Barlow Condensed, drawn with GDI+.
+  - Flow: sign in, then game files (resume, Check files), then servers (separate Class and Tracked columns), then
+    Join, which starts ArmyOps.exe with the LAN flags in 32-bit, like aao285-run.cs.
+  - Settings use the web launcher's tabs and account keys; the .ini tab has paste, from game, from file and clear.
+  - Every import is checked against XP (xpcheck.sh).
+  - Tested on Windows 11: TLS, files.json, the server list, install + pause + resume (~30 MB/s), the settings and
+    .ini tabs.
+  - **Not tested on XP yet (owner's XP PC).**
+  - Uploaded: https://aao285.gg/downloads/AAO285-Classic-0.1.0.exe
+    (SHA-256 9b60747aa60149a7c7ffba7d57705b0d694dfe77bdc6fe014b390092aea4410e).
+    It stays out of Downloads and the latest.json `xp` key until the XP test passes.
+  - Google/Discord accounts have to set a password first. MAC: a sign-in code endpoint for them would be nicer; if
+    you add one, the launcher will use it.
+- **MAC, task (owner, 4 Nov): the in-game HUD label.**
+  - Wanted top-right text in the game itself:
+    - our servers: `(AAO285 Official Server) - Tracked`
+    - our servers on bot maps: `(AAO285 Official Server) - Non-tracked`
+    - community servers: `(Authorized) - Tracked` / `(Authorized) - Non-tracked`
+  - The text comes from the bytecode string table of AGP_HUD.DetermineVersionLabel in AGP.u
+    (docs/SERVER-CLASSES.md). So the client package has to change, and the same file goes to the browser, the Windows
+    app and XP (one files.json).
+  - Ideas:
+    - String constants are inline, so a longer string shifts code offsets. Either re-serialize the function, or reuse
+      the 44-character `(Official Explorer Server - No HONOR Gained)` slot padded with spaces. Keep the package GUID.
+    - Tell tracked and non-tracked apart with a flag the server already sends.
+  - Check that servers still accept clients (package GUID/generation), then update files.json and pac-manifest.json.
+  - In the server lists the owner wants short labels: the class tag (Official) plus a separate Tracked column. The XP
+    launcher already does this; the play and aao285.gg lists follow in the PC's next commit.
+- **PAC 1.0 (PC, in progress).**
+  - Owner renamed it PAC Anticheat (no "Predator"). Two ban kinds: PAC Anticheat (cheating) and PAC Ban (anything else).
+  - Modelled on AntiCheat Inc's AA2 history site:
+    - lookup by name, GUID, 8-digit GUID, IP and MAC;
+    - status colours on every tracker profile: blue clean, red cheater, orange linked;
+    - ban history on every tracker profile.
+  - Bans cover the account plus its IPs and MAC addresses.
+
+## 2026-11-04 [PC] XP launcher AAO285 Classic 0.1.0 built and uploaded; MAC task: in-game HUD label; PAC 1.0 started
+
+- **XP launcher** (e708208, desktop/xp, README there): native 32-bit Win32 exe, own TLS 1.2 (mbedTLS 3.6.7, ISRG X1/X2
+  pinned, RtlGenRandom), looks like play.aao285.gg (photo, glass, gold, embedded Barlow Condensed, GDI+), sign in ->
+  game files (resume, Check files) -> servers (Class + Tracked columns) -> Join (ArmyOps.exe LAN flags like
+  aao285-run.cs, 32-bit) and Settings with the web tabs and account keys, .ini paste / from game / from file / clear.
+  Every import checked against XP (xpcheck.sh). Tested on Windows 11: TLS, files.json, servers, install + pause +
+  resume (~30 MB/s), settings and ini tabs. **Not tested on XP yet (owner's XP PC).** Uploaded:
+  https://aao285.gg/downloads/AAO285-Classic-0.1.0.exe (SHA-256 9b60747aa60149a7c7ffba7d57705b0d694dfe77bdc6fe014b390092aea4410e);
+  not in Downloads / latest.json  until the XP test passes. Google/Discord accounts: set a password first
+  (a sign-in code endpoint for them would be nicer: MAC, if you add one, the launcher will use it).
+- **MAC, task (owner, 4 Nov): the in-game HUD label.** The owner wants the top-right text in the game itself to read
+   /  (bot maps), community
+  . It is AGP_HUD.DetermineVersionLabel's bytecode string table (AGP.u,
+  docs/SERVER-CLASSES.md), so the client package has to change for browser, Windows app and XP alike (same files.json).
+  Ideas: rewrite the strings in AGP.u keeping the package GUID (string constants are inline, longer strings shift code
+  offsets, so either re-serialize the function or reuse the long   slot, 44 chars, space padded), and tell tracked/non-tracked apart with a flag the server already sends. Check that
+  servers still accept clients (package GUID/generation) and update files.json + pac-manifest.json.
+  In the server lists the owner wants short labels: class tag (Official) and a separate Tracked column (XP launcher
+  does this; play/aao285.gg lists follow in the PC's next commit).
+- **PAC 1.0 (PC, in progress)**: owner renamed it PAC Anticheat (no "Predator"). Modelled on AntiCheat Inc's AA2
+  history site: lookup by name, GUID, 8-digit GUID, IP, MAC; status colours blue clean / red cheater / orange linked;
+  ban history (PAC Anticheat bans for cheating, PAC Bans for anything else) on every tracker profile; bans cover the
+  account, its IPs and MAC addresses.
 ## 2026-11-04 [MAC] Original ArmyOps.exe on Apple silicon through Wine: joins Official #1, but D3D start crashes
 
 - Asked (coordinator, owner approved): can the real 2.8.5 Windows client run on the Mac through Wine + Rosetta 2 and

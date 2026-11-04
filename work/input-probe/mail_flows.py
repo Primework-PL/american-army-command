@@ -52,7 +52,7 @@ class Flows:
     @staticmethod
     def _by(by):
         by=str(by or '')
-        if by=='PAC':return 'PAC (Predator AntiCheat)'
+        if by=='PAC':return 'PAC Anticheat'
         return 'AAO285 Command' if by.startswith('admin:') or not by else by
     def _lifted(self,user,ban):
         self.mail.event('ban.lifted',user,{'username':user['username'],'login_url':self._play('/'),'issued_at':when(ban.get('at') or time.time())})

@@ -1,4 +1,4 @@
-"""PAC: Predator AntiCheat, server side (docs/PAC-PLAN.md).
+"""PAC Anticheat 1.0, server side (docs/PAC-PLAN.md, docs/PAC-1.0.md).
 
 The desktop app (and later the browser launcher) reports what its checks found; PAC decides and keeps the record:
   layer 'settings'  banned ini values (settings_policy.py), already set back by the app      -> 'fixed'  PAC-C01
@@ -7,10 +7,16 @@ The desktop app (and later the browser launcher) reports what its checks found; 
   any finding that matches a signature (exact SHA-256 of a cheat file, module or tool name)  -> 'ban'    PAC-S01
 A ban is an account ban (accounts.ban, the same one admins give, reason "PAC ...") plus a hardware ban on the
 machine id the app sends (a salted hash, never the raw id). Only signatures ban by themselves; everything else is a
-record for staff (and a report in the reports inbox, reporter "PAC (Predator AntiCheat)").
-Data: aa-pac.json {'detections': [...], 'hwbans': [...], 'signatures': [...]}.
+record for staff (and a report in the reports inbox, reporter "PAC Anticheat").
+PAC 1.0 (owner, 4 Nov; modelled on AntiCheat Inc's AA2 history): every sign-in, page visit and game start leaves an
+identity record (IP, MAC addresses and machine id from the apps); every account has a PAC GUID (32 hex) and its 8-digit
+short GUID; staff look players up by name, GUID, 8-digit GUID, IP or MAC and see linked accounts; a ban is a
+PAC Anticheat ban (cheating) or a PAC Ban (anything else) and covers the account plus its IPs and MACs (net bans).
+Public status on every tracker profile: clean (blue), cheater (red: a PAC Anticheat ban, ever), linked (orange:
+shares an IP or MAC with a cheater), with the ban history.
+Data: aa-pac.json {'detections','hwbans','signatures','logins','netbans','guidKey'}.
 """
-import json,os,re,threading,time,secrets
+import json,os,re,threading,time,secrets,hmac,hashlib
 
 CODES={'settings':'PAC-C01','modified':'PAC-F01','extra':'PAC-F02','process':'PAC-P01','signature':'PAC-S01','hwban':'PAC-B01','manual':'PAC-M01'}
 # Owner (4 Nov): Cheat Engine and the like have no business running next to a match: permanent ban. Tool signatures
@@ -21,7 +27,10 @@ DEFAULT_SIGNATURES=[('tool','cheat engine','Cheat Engine'),('tool','cheatengine'
  ('tool','extreme injector','Extreme Injector'),('tool','xenos injector','Xenos injector'),('tool','winject','Winject'),
  ('tool','shadowbot','ShadowBot'),('tool','shadow bot','ShadowBot'),('tool','x64dbg','x64dbg debugger'),('tool','ollydbg','OllyDbg debugger')]
 SIG_KINDS=('sha256','module','tool')
-MAX_FINDINGS=60;KEEP=5000
+MAX_FINDINGS=60;KEEP=5000;KEEP_LOGINS=50000;SAME_VISIT=600
+MAC=re.compile(r'^([0-9A-F]{2}[:-]){5}[0-9A-F]{2}$',re.I)
+IPV=re.compile(r'^[0-9a-fA-F:.]{3,45}$')
+BAN_KINDS=('anticheat','ban')
 HEX64=re.compile(r'^[0-9a-f]{64}$')
 
 class PacError(Exception):
@@ -32,7 +41,7 @@ def _clean(s,n):return ''.join(c for c in str(s or '') if c.isprintable())[:n]
 class Pac:
  def __init__(self,path,accounts,reports=None,chat=None):
   self.path=path;self.accounts=accounts;self.reports=reports;self.chat=chat;self.lock=threading.Lock()
-  self.data={'detections':[],'hwbans':[],'signatures':[],'seeded':False}
+  self.data={'detections':[],'hwbans':[],'signatures':[],'seeded':False,'logins':[],'netbans':[]}
   if path and os.path.exists(path):
    with open(path) as f:self.data.update(json.load(f))
   if not self.data.get('seeded'):
@@ -40,6 +49,9 @@ class Pac:
     if not any(s['kind']==kind and s['value']==value for s in self.data['signatures']):
      self.data['signatures'].append({'id':secrets.token_hex(4),'kind':kind,'value':value,'name':name,'by':'PAC defaults','at':int(time.time())})
    self.data['seeded']=True;self._save()
+  self._index=None
+  if not self.data.get('guidKey'):self.data['guidKey']=secrets.token_hex(32);self._save()
+  self.data.setdefault('logins',[]);self.data.setdefault('netbans',[])
  def _announce(self,player,what):
   """Red PAC line in the lobby chat for a permanent ban (players can react)."""
   if self.chat:
@@ -50,8 +62,9 @@ class Pac:
   cheat=_clean(cheat,80).strip()
   if len(cheat)<3:raise PacError(400,'Name the cheat (shown in the ban reason and in the chat)')
   user=self.accounts._admin_user(name);reason=f"PAC {CODES['manual']}: {cheat}"
-  b=self.accounts.ban(user['username'],None,reason,by);hw=self.last_hwid(user['username'])
+  b=self._ban_account(user['username'],None,reason,by,'anticheat');hw=self.last_hwid(user['username'])
   if hw and not self._hwban(hw,now):self.hwban(hw,user['username'],reason,by,now=now)
+  self.net_ban_for(user,reason,by,None,'anticheat',now)
   self._announce(user['username'],cheat);return b
  def _save(self):
   if not self.path:return
@@ -144,8 +157,9 @@ class Pac:
    self.data['detections'].append(d);self.data['detections']=self.data['detections'][-KEEP:];self._save()
   if sig:
    reason=f"PAC {code}: {sig['name']}"
-   self.accounts.ban(user['username'],None,reason,'PAC')
+   self._ban_account(user['username'],None,reason,'PAC','anticheat')
    if hw and not self._hwban(hw,now):self.hwban(hw,user['username'],reason,'PAC',now=now)
+   self.record(user,ip,'pac',hw,None,now);self.net_ban_for(user,reason,'PAC',None,'anticheat',now)
    self._announce(user['username'],sig['name'])
   if self.reports:
    what='; '.join((r['kind']+' '+r['path']+(' '+r['detail'] if r['detail'] else '')).strip() for r in rows[:6])
@@ -165,3 +179,198 @@ class Pac:
    if not d:raise PacError(404,'No such detection')
    d.update({'status':status,'note':_clean(note,300),'handledBy':str(by),'handledAt':int(now or time.time())});self._save()
   return d
+
+ # ---------- PAC 1.0: identity records, GUIDs, statuses, net bans, lookup ----------
+ def guid(self,user):
+  """PAC GUID: 32 hex characters, stable for the account (keyed hash of its id, so it reveals nothing)."""
+  return hmac.new(bytes.fromhex(self.data['guidKey']),str(user.get('id') or user['username']).encode(),hashlib.sha256).hexdigest()[:32].upper()
+ def guid8(self,user):return self.guid(user)[-8:]
+ @staticmethod
+ def _macs(macs):
+  out=[]
+  for m in macs if isinstance(macs,list) else []:
+   m=str(m or '').strip().upper().replace('-',':')
+   if MAC.match(m) and m not in ('00:00:00:00:00:00','FF:FF:FF:FF:FF:FF') and m not in out:out.append(m)
+  return out[:8]
+ def record(self,user,ip,source,hwid=None,macs=None,now=None):
+  """One identity record (sign-in, visit, game start, PAC check). Repeats within 10 minutes only refresh the time."""
+  if not user:return
+  now=int(now or time.time());ip=str(ip or '')[:45] if IPV.match(str(ip or '')) else '';hw=hwid if HEX64.match(str(hwid or '')) else None;mc=self._macs(macs)
+  src=_clean(source,20) or 'web'
+  with self.lock:
+   L=self.data['logins']
+   for x in reversed(L[-200:]):
+    if x['u']==user.get('id'):
+     if x['ip']==ip and x.get('src')==src and (x.get('hw')==hw or not hw) and (not mc or set(mc)<=set(x.get('mac') or [])) and now-x['last']<SAME_VISIT:
+      x['last']=now;x['n']=x.get('n',1)+1;return
+     break
+   L.append({'u':user.get('id'),'name':user['username'],'at':now,'last':now,'ip':ip,'mac':mc,'hw':hw,'src':src,'n':1})
+   del L[:-KEEP_LOGINS];self._index=None;self._save()
+ def _idx(self):
+  """value -> account ids, per kind (ip, mac, hw); rebuilt after new records."""
+  if self._index is None:
+   ix={'ip':{},'mac':{},'hw':{}}
+   for x in self.data['logins']:
+    if x['ip']:ix['ip'].setdefault(x['ip'],set()).add(x['u'])
+    for m in x.get('mac') or []:ix['mac'].setdefault(m,set()).add(x['u'])
+    if x.get('hw'):ix['hw'].setdefault(x['hw'],set()).add(x['u'])
+   self._index=ix
+  return self._index
+ def identity(self,user):
+  """IPs, MACs and machine ids an account was seen with: {kind: {value: {first,last,count}}}."""
+  out={'ip':{},'mac':{},'hw':{}};uid=user.get('id')
+  for x in self.data['logins']:
+   if x['u']!=uid:continue
+   for kind,vals in (('ip',[x['ip']] if x['ip'] else []),('mac',x.get('mac') or []),('hw',[x['hw']] if x.get('hw') else [])):
+    for v in vals:
+     e=out[kind].setdefault(v,{'first':x['at'],'last':x['last'],'count':0});e['last']=max(e['last'],x['last']);e['count']+=x.get('n',1)
+  return out
+ def linked(self,user):
+  """Other accounts sharing an IP, a MAC or a machine id: [{account, via: [kind:value]}]."""
+  ix=self._idx();me=user.get('id');idt=self.identity(user);links={}
+  for kind in ('ip','mac','hw'):
+   for v in idt[kind]:
+    for uid in ix[kind].get(v,()):
+     if uid!=me:links.setdefault(uid,[]).append(kind+':'+v)
+  out=[]
+  for uid,via in links.items():
+   u=self.accounts.by_id(uid)
+   if u:out.append({'user':u,'via':via})
+  return out
+ @staticmethod
+ def _history(user):
+  return [b for b in (user.get('banHistory') or []) if isinstance(b,dict)]
+ def _is_cheater(self,user):
+  return any(b.get('type')=='anticheat' or str(b.get('reason','')).startswith('PAC PAC-') for b in self._history(user))
+ def player_status(self,user,now=None):
+  """clean (blue) / cheater (red) / linked (orange: shares an IP or MAC with a cheater). Machine ids count too."""
+  if self._is_cheater(user):return 'cheater'
+  for l in self.linked(user):
+   if self._is_cheater(l['user']):return 'linked'
+  return 'clean'
+ def ban_history(self,user,public=False):
+  now=time.time();out=[]
+  for b in self._history(user):
+   kind=b.get('type') or ('anticheat' if str(b.get('reason','')).startswith('PAC PAC-') else 'ban')
+   active=user.get('ban') is b or (user.get('ban') and user['ban'].get('at')==b.get('at') and user['ban'].get('reason')==b.get('reason'))
+   if active and b.get('until') and b['until']<=now:active=False
+   row={'type':kind,'reason':b.get('reason') or '','at':b.get('at'),'until':b.get('until'),'active':bool(active),'lifted':b.get('liftedAt')}
+   row['by']='PAC' if b.get('by')=='PAC' else 'Staff' if public else b.get('by')
+   out.append(row)
+  return out
+ def public_profile(self,name):
+  u=self.accounts.find(name)
+  if not u:raise PacError(404,'No such player')
+  return {'name':u['username'],'guid':self.guid(u),'guid8':self.guid8(u),'status':self.player_status(u),'bans':self.ban_history(u,True),
+          'names':[h['name'] for h in self.accounts.name_history(u)][:10]}
+ def public_search(self,q,limit=50):
+  """Players by name (current or earlier), PAC GUID or 8-digit GUID. IPs and MACs are for staff only."""
+  q=str(q or '').strip()
+  if len(q)<2:return []
+  ql=q.lower();qh=re.sub(r'[^0-9A-Fa-f]','',q).upper();out=[]
+  for u in self.accounts.data['users'].values():
+   g=self.guid(u)
+   if (len(qh)==32 and g==qh) or (len(qh)==8 and g.endswith(qh)) or ql in u['username'].lower() or any(ql in str(h.get('name','')).lower() for h in u.get('nameHistory',[])):
+    b=self.accounts.active_ban(u)
+    out.append({'name':u['username'],'guid8':g[-8:],'status':self.player_status(u),'banned':bool(b),'banType':(b or {}).get('type')})
+    if len(out)>=limit:break
+  return out
+
+ # ---------- bans: account + its IPs and MACs ----------
+ def _ban_account(self,name,until,reason,by,kind):
+  try:return self.accounts.ban(name,until,reason,by,kind=kind)
+  except TypeError:return self.accounts.ban(name,until,reason,by)
+ def net_ban_for(self,user,reason,by,until,kind,now=None):
+  """Net bans for every IP, MAC and machine id the account was seen with."""
+  now=int(now or time.time());idt=self.identity(user);n=0
+  with self.lock:
+   for k in ('ip','mac','hw'):
+    for v in idt[k]:
+     if any(b['kind']==k and b['value']==v and b['player']==user['username'] and (b.get('until') is None or b['until']>now) for b in self.data['netbans']):continue
+     self.data['netbans'].append({'id':secrets.token_hex(4),'kind':k,'value':v,'player':user['username'],'type':kind,'reason':_clean(reason,200),'by':str(by),'at':now,'until':until});n+=1
+   if n:self._save()
+  return n
+ def pac_ban(self,name,kind,reason,days,by,net=True,now=None):
+  """Admin console: PAC Anticheat ban (cheating, permanent unless days) or PAC Ban (any other reason)."""
+  if kind not in BAN_KINDS:raise PacError(400,'Ban type: anticheat or ban')
+  reason=_clean(reason,200).strip()
+  if len(reason)<3:raise PacError(400,'Give the reason (shown on the player\'s PAC profile)')
+  user=self.accounts._admin_user(name);now=int(now or time.time())
+  until=now+int(float(days)*86400) if days not in (None,'',0,'0') else None
+  full=('PAC Anticheat: ' if kind=='anticheat' else 'PAC Ban: ')+reason
+  b=self._ban_account(user['username'],until,full,by,kind)
+  nb=self.net_ban_for(user,full,by,until,kind,now) if net else 0
+  if kind=='anticheat' and until is None:self._announce(user['username'],reason)
+  return {'ban':b,'netBans':nb}
+ def pac_unban(self,name,by):
+  user=self.accounts._admin_user(name)
+  self.accounts.unban(user['username'])
+  with self.lock:
+   n=len(self.data['netbans']);self.data['netbans']=[b for b in self.data['netbans'] if b['player'].lower()!=user['username'].lower()]
+   self.data['hwbans']=[b for b in self.data['hwbans'] if b['player'].lower()!=user['username'].lower()]
+   self._save()
+  return {'liftedNetBans':n-len(self.data['netbans'])}
+ def lift_netban(self,bid):
+  with self.lock:
+   n=len(self.data['netbans']);self.data['netbans']=[b for b in self.data['netbans'] if b['id']!=bid]
+   if len(self.data['netbans'])==n:raise PacError(404,'No such net ban')
+   self._save()
+ def gate(self,ip=None,hwid=None,macs=None,now=None):
+  """None, or the net ban that stops this connection (sign-in, sign-up, game start, PAC check)."""
+  now=now or time.time();vals={('ip',str(ip or '')),('hw',str(hwid or ''))}|{('mac',m) for m in self._macs(macs)}
+  for b in self.data['netbans']:
+   if (b['kind'],b['value']) in vals and (b.get('until') is None or b['until']>now):return b
+  h=self._hwban(hwid if HEX64.match(str(hwid or '')) else None,now)
+  if h:return {'kind':'hw','value':hwid,'player':h['player'],'type':'anticheat','reason':h['reason'],'until':h.get('until')}
+  return None
+ def gate_check(self,ip=None,hwid=None,macs=None):
+  b=self.gate(ip,hwid,macs)
+  if b:
+   until='permanently' if not b.get('until') else 'until '+time.strftime('%Y-%m-%d %H:%M UTC',time.gmtime(b['until']))
+   what={'ip':'This network (IP address)','mac':'This computer (MAC address)','hw':'This computer'}[b['kind']]
+   raise PacError(403,f"{what} is banned {until} by PAC Anticheat. Reason: {b.get('reason') or 'not given'}")
+
+ # ---------- staff lookup ----------
+ LOOKUP_TYPES=('auto','name','prevname','guid','guid8','ip','mac')
+ def lookup(self,q,kind='auto',limit=200):
+  q=str(q or '').strip();kind=kind if kind in self.LOOKUP_TYPES else 'auto'
+  if not q:return {'type':kind,'results':[]}
+  qh=re.sub(r'[^0-9A-Fa-f]','',q).upper()
+  if kind=='auto':
+   kind='mac' if MAC.match(q) else 'ip' if re.match(r'^\d{1,3}(\.\d{1,3}){1,3}\.?$',q) or (':' in q and IPV.match(q)) else 'guid' if len(q)==32 and len(qh)==32 else 'guid8' if len(q)==8 and len(qh)==8 and not q.isalpha() else 'name'
+  users=list(self.accounts.data['users'].values());hits={}
+  if kind in ('name','prevname'):
+   ql=q.lower()
+   for u in users:
+    if (kind=='name' and ql in u['username'].lower()) or any(ql in str(h.get('name','')).lower() for h in u.get('nameHistory',[])):hits[u['id']]='name'
+  elif kind in ('guid','guid8'):
+   for u in users:
+    g=self.guid(u)
+    if (kind=='guid' and g==qh) or (kind=='guid8' and g.endswith(qh)):hits[u['id']]=kind
+  else:
+   v=q.upper().replace('-',':') if kind=='mac' else q
+   for x in self.data['logins']:
+    if (kind=='ip' and x['ip'].startswith(v)) or (kind=='mac' and v in (x.get('mac') or [])):hits[x['u']]=kind+':'+(x['ip'] if kind=='ip' else v)
+  out=[]
+  for uid,why in list(hits.items())[:limit]:
+   u=self.accounts.by_id(uid)
+   if not u:continue
+   last=next((x for x in reversed(self.data['logins']) if x['u']==uid),None)
+   out.append({'name':u['username'],'guid':self.guid(u),'guid8':self.guid8(u),'status':self.player_status(u),'banned':bool(self.accounts.active_ban(u)),
+               'lastSeen':last['last'] if last else None,'lastIp':last['ip'] if last else None,'match':why})
+  out.sort(key=lambda r:-(r['lastSeen'] or 0))
+  return {'type':kind,'results':out}
+ def profile(self,name):
+  """Staff view of one player: identity, linked accounts, logins, bans, detections."""
+  u=self.accounts._admin_user(name);idt=self.identity(u);uid=u.get('id')
+  def rows(k):return sorted(({'value':v,**e} for v,e in idt[k].items()),key=lambda r:-r['last'])
+  links=[{'name':l['user']['username'],'status':self.player_status(l['user']),'banned':bool(self.accounts.active_ban(l['user'])),'via':l['via'][:6]} for l in self.linked(u)]
+  links.sort(key=lambda r:(r['status']!='cheater',r['name'].lower()))
+  logins=[{k:x.get(k) for k in ('at','last','ip','mac','src','n')} for x in reversed(self.data['logins']) if x['u']==uid][:200]
+  nb=[b for b in self.data['netbans'] if b['player'].lower()==u['username'].lower()]
+  return {'name':u['username'],'guid':self.guid(u),'guid8':self.guid8(u),'status':self.player_status(u),'created':u.get('created'),'email':u.get('email') or '',
+   'names':self.accounts.name_history(u),'ips':rows('ip'),'macs':rows('mac'),'machines':rows('hw'),'linked':links,'logins':logins,
+   'bans':self.ban_history(u),'activeBan':self.accounts.active_ban(u),'netBans':nb,
+   'detections':[d for d in reversed(self.data['detections']) if d.get('playerId')==uid or d['player'].lower()==u['username'].lower()][:100]}
+ def netbans_view(self):
+  now=time.time();return [b for b in reversed(self.data['netbans']) if b.get('until') is None or b['until']>now][:500]

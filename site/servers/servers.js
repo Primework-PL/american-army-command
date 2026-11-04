@@ -11,10 +11,10 @@
   const W = {
     en: { eyebrow: "America's Army 2.8.5 · live servers", playOnline: 'Play online', home: 'Home', loading: 'Loading...',
       footNote: "Fan project, non-commercial, not affiliated with or endorsed by the U.S. Army. America's Army is a trademark of the U.S. Army.",
-      listDown: 'The server list is not reachable right now. Try again in a moment.' },
+      listDown: 'The server list is not reachable right now. Try again in a moment.', srvAuthShort: 'Authorized', srvTracked: 'Tracked', srvUntracked: 'Non-tracked', colStats: 'Stats' },
     pl: { eyebrow: "America's Army 2.8.5 · serwery na żywo", playOnline: 'Graj online', home: 'Start', loading: 'Wczytywanie...',
       footNote: 'Projekt fanowski, niekomercyjny, niezwiązany z armią USA ani przez nią wspierany. America\'s Army jest znakiem towarowym armii USA.',
-      listDown: 'Lista serwerów jest teraz niedostępna. Spróbuj za chwilę.' },
+      listDown: 'Lista serwerów jest teraz niedostępna. Spróbuj za chwilę.', srvAuthShort: 'Autoryzowany', srvTracked: 'Tracked', srvUntracked: 'Non-tracked', colStats: 'Statystyki' },
     /*I18N-MORE*/
     de: {"eyebrow":"America's Army 2.8.5 · Live-Server","playOnline":"Online spielen","home":"Start","loading":"Lädt...","footNote":"Fanprojekt, nichtkommerziell, nicht mit der U.S. Army verbunden oder von ihr unterstützt. America's Army ist eine Marke der U.S. Army.","listDown":"Die Serverliste ist gerade nicht erreichbar. Versuch es gleich noch mal."},
     nl: {"eyebrow":"America's Army 2.8.5 · live servers","playOnline":"Online spelen","home":"Home","loading":"Laden...","footNote":"Fanproject, niet-commercieel, niet gelieerd aan of goedgekeurd door het U.S. Army. America's Army is een handelsmerk van het U.S. Army.","listDown":"De serverlijst is nu niet bereikbaar. Probeer het zo opnieuw."},
@@ -59,7 +59,7 @@
     else { th.style.background = PH_TONES[[...s.map].reduce((a, c) => a + c.charCodeAt(0), 0) % PH_TONES.length]; th.appendChild(el('span', 'ph', placeholder(s.map))); } return th; }
   const pingClass = p => p < 60 ? 'good' : p < 150 ? 'mid' : 'bad';
   const LOCK_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5zm-3 8V7a3 3 0 1 1 6 0v3H9zm3 4a2 2 0 0 1 1 3.7V19h-2v-1.3A2 2 0 0 1 12 14z"/></svg>';
-  function serverTags(s) { const out = []; if (s.test) out.push(['tag-test', 'test']); if (s.official) out.push(['tag-official', s.tracked === false ? 'srvOfficialNo' : 'srvOfficial']); if (s.class === 'authorized') out.push(['tag-official', s.tracked === false ? 'srvAuthorizedNo' : 'srvAuthorized']); return out; }
+  function serverTags(s) { const out = []; if (s.test) out.push(['tag-test', 'test']); if (s.official) out.push(['tag-official', 'official']); if (s.class === 'authorized') out.push(['tag-official', 'srvAuthShort']); return out; }
   function visibleServers() { const q = sbFilter.q.trim().toLowerCase(); return servers.filter(s =>
     (sbFilter.type === 'all' || (sbFilter.type === 'official') === !!s.official) && (!q || s.name.toLowerCase().includes(q) || s.map.toLowerCase().includes(q)) &&
     (!sbFilter.map || s.map === sbFilter.map) && (!sbFilter.country || s.country === sbFilter.country) && !(sbFilter.hideEmpty && s.players === 0) && !(sbFilter.hideFull && s.players >= s.maxPlayers))
@@ -77,7 +77,8 @@
       who.append(line, el('span', 'sub smapline', s.map));
       const full = s.players >= s.maxPlayers, fill = el('span', 'fill'), meter = el('span', 'meter' + (full ? ' full' : '')), bar = el('span');
       bar.style.width = Math.round(Math.min(1, s.players / s.maxPlayers) * 100) + '%'; meter.appendChild(bar); fill.append(el('span', 'mono', s.players + ' / ' + s.maxPlayers), meter);
-      b.append(thumbEl(s), flagImg(s.country, countryName(s.country)), who, el('span', 'smap', s.map), fill, el('span', 'ping ' + pingClass(s.ping), String(s.ping)));
+      const tr = el('span', 'strack'); tr.appendChild(el('span', 'tag ' + (s.tracked !== false ? 'tag-tracked' : 'tag-untracked'), t(s.tracked !== false ? 'srvTracked' : 'srvUntracked')));
+      b.append(thumbEl(s), flagImg(s.country, countryName(s.country)), who, el('span', 'smap', s.map), fill, tr, el('span', 'ping ' + pingClass(s.ping), String(s.ping)));
       b.onclick = () => { selectedServer = s.id; renderServers(); if (matchMedia('(max-width: 900px)').matches) requestAnimationFrame(() => $('#serverDetail')?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' })); }; b.ondblclick = () => { selectedServer = s.id; renderServers(); const go = $('#playGo'); if (go.getAttribute('aria-disabled') !== 'true') location.href = go.href; };
       box.appendChild(b); }
     renderDetail(); }
