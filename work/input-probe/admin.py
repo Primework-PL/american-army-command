@@ -362,7 +362,7 @@ class AdminConsole:
                 order={r['id']:i for i,r in enumerate(ROLE_INFO)};rows.sort(key=lambda r:(-order[r['role']],r['username'].lower()))
                 return 200,{'roles':ROLE_INFO,'rows':rows},None
             if path=='/api/admin/sanctions':return 200,{'rows':self.sanctions(query.get('status','active'))},None
-            if path=='/api/admin/servers':return 200,{'servers':self.servers(),'services':self.services()},None
+            if path=='/api/admin/servers':return 200,{'servers':self.servers(),'services':self.services(),'maintenance':self.maint.public() if getattr(self,'maint',None) else None},None
             m=re.fullmatch(r'/api/admin/server/([a-z0-9]+)/live',path)
             if m:return 200,self.server_live(m.group(1)),None
             if path=='/api/admin/registry':
@@ -486,6 +486,14 @@ class AdminConsole:
             if not nm.strip() or any(c in nm for c in '\n\r="$`\\'):raise AdminError(400,'Name: one line, no quotes')
             r=self._control('create',sid,who,map=mp,name=nm);self.audit(who,'server.create',sid,{'map':mp,'name':nm},ip);return 200,r,None
         # PAC: a detection's status, permanent ban for cheating (account + machine + red chat line), signatures, hardware bans.
+        # update announcement (maintenance.py)
+        if path in ('/api/admin/maintenance','/api/admin/maintenance/cancel') and getattr(self,'maint',None):
+            from maintenance import MaintenanceError
+            try:
+                if path.endswith('/cancel'):r=self.maint.cancel(who);self.audit(who,'maintenance.cancel','servers',None,ip);return 200,r,None
+                r=self.maint.start(body.get('minutes',5),body.get('note',''),body.get('restart',True) is not False,who)
+                self.audit(who,'maintenance.start','servers',{'minutes':body.get('minutes'),'restart':body.get('restart',True),'note':body.get('note')},ip);return 200,r,None
+            except MaintenanceError as e:raise AdminError(e.status,str(e))
         if path.startswith('/api/admin/pac/') and getattr(self,'pac',None):
             from pac import PacError
             act=path[len('/api/admin/pac/'):]

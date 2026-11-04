@@ -1501,5 +1501,7 @@
 "updOnQuit":"Das Update wird installiert, wenn du AAO285 schließt.",
 "updAfterGame":"Verlasse zuerst das Spiel: das Update wird danach installiert.",
 "updNew":"Launcher {v} ist da (du hast {c}).",
-"updNow":"Jetzt aktualisieren"
+"updNow":"Jetzt aktualisieren",
+"maintRestart":"Update: die Spielserver starten in {t} neu. Danach wieder beitreten (der Launcher aktualisiert sich selbst).",
+"maintSoon":"Update in {t}."
 }

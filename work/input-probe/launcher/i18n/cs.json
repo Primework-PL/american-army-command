@@ -1501,5 +1501,7 @@
 "updOnQuit":"Aktualizace se nainstaluje po zavření AAO285.",
 "updAfterGame":"Nejdřív opusť hru: aktualizace se nainstaluje potom.",
 "updNew":"Vyšel launcher {v} (máš {c}).",
-"updNow":"Aktualizovat teď"
+"updNow":"Aktualizovat teď",
+"maintRestart":"Aktualizace: herní servery se restartují za {t}. Pak se připoj znovu (launcher se aktualizuje sám).",
+"maintSoon":"Aktualizace za {t}."
 }

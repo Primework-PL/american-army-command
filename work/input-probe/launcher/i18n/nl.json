@@ -1501,5 +1501,7 @@
 "updOnQuit":"De update wordt geïnstalleerd als je AAO285 sluit.",
 "updAfterGame":"Verlaat eerst het spel: de update wordt daarna geïnstalleerd.",
 "updNew":"Launcher {v} is uit (je hebt {c}).",
-"updNow":"Nu bijwerken"
+"updNow":"Nu bijwerken",
+"maintRestart":"Update: de gameservers herstarten over {t}. Doe daarna weer mee (de launcher werkt zichzelf bij).",
+"maintSoon":"Update over {t}."
 }

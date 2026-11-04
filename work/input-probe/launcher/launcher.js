@@ -42,6 +42,7 @@ async function loadPack(l){if(l==='en'||l==='en-GB'||l==='pl'||PACKS[l])return;t
 const browserLang=()=>{for(const l of navigator.languages||[navigator.language]){const s=String(l||'').toLowerCase();if(s==='en-gb'||s==='en-ie')return 'en-GB';const c=s.split('-')[0];if(LANGS[c])return c;}return 'en';};
 // Texts the launcher needs that are not on the design screens (messages and states).
 const EXTRA={
+ maintRestart:{en:'Update: the game servers restart in {t}. Rejoin afterwards (the launcher updates itself).',pl:'Aktualizacja: serwery gry zrestartują się za {t}. Potem wejdź ponownie (launcher zaktualizuje się sam).'},maintSoon:{en:'Update in {t}.',pl:'Aktualizacja za {t}.'},
  updNew:{en:'Launcher {v} is out (you have {c}).',pl:'Jest nowy launcher {v} (masz {c}).'},updNow:{en:'Update now',pl:'Aktualizuj teraz'},
  updReady:{en:'Launcher {v} is ready.',pl:'Launcher {v} jest gotowy.'},updRestart:{en:'Restart now',pl:'Uruchom ponownie'},updLater:{en:'Later',pl:'Później'},updOnQuit:{en:'The update installs when you close AAO285.',pl:'Aktualizacja zainstaluje się po zamknięciu AAO285.'},updAfterGame:{en:'Leave the game first: the update installs after it.',pl:'Najpierw wyjdź z gry: aktualizacja zainstaluje się po niej.'},
  updWaiting:{en:'Launcher {v} is ready: it installs when you leave the game.',pl:'Launcher {v} jest gotowy: zainstaluje się, gdy wyjdziesz z gry.'},updDownloading:{en:'Downloading launcher {v} in the background...',pl:'Pobieranie launchera {v} w tle...'},updInstalling:{en:'Installing launcher {v}: AAO285 restarts in a moment.',pl:'Instalowanie launchera {v}: AAO285 za chwilę uruchomi się ponownie.'},updFailed:{en:'Launcher {v} could not update by itself.',pl:'Launcher {v} nie mógł zaktualizować się sam.'},
@@ -351,8 +352,18 @@ function demoServers(){const real=new Set(servers.filter(s=>!s.demo).map(s=>s.na
  return (SAMPLES.servers||[]).filter(s=>!real.has(s.name)&&![...real].some(n=>n.startsWith(s.name+' '))).map(s=>{const d=SAMPLES.serverDetail?.server===s.name?SAMPLES.serverDetail:null;
   return {id:'demo:'+s.name,name:s.name,map:s.map,mode:s.mode,country:s.country,official:s.tags.includes('official'),test:s.tags.includes('test'),password:s.tags.includes('password'),
    players:s.players,maxPlayers:s.maxPlayers,ping:s.ping,thumb:mapThumbKey(s.map),demo:true,address:d?.address,round:d?.round,timeLeft:d?.timeLeft,playerList:d?.players,morePlayers:d?.morePlayers};});}
+// Update announcement (maintenance.py, admin console Servers > Announce update): a bar with the countdown in every open
+// launcher; the server list answer carries it, and a light poll keeps it fresh when the list is not refreshed.
+let maint=null,maintTimer=0;
+function showMaintenance(m){maint=m&&!m.done?{...m,until:Date.now()+m.secondsLeft*1000}:null;let b=document.getElementById('maintBar');
+ if(!maint){if(b)b.remove();clearInterval(maintTimer);maintTimer=0;return;}
+ if(!b){b=document.createElement('div');b.id='maintBar';b.className='maint-bar';b.setAttribute('role','status');document.body.appendChild(b);}
+ const paint=()=>{if(!maint)return;const left=Math.max(0,Math.round((maint.until-Date.now())/1000));const mm=Math.floor(left/60),ss=String(left%60).padStart(2,'0');
+  b.textContent=t(maint.restart?'maintRestart':'maintSoon',{t:mm+':'+ss})+(maint.note?' · '+maint.note:'');if(!left){clearInterval(maintTimer);maintTimer=0;}};
+ paint();if(!maintTimer)maintTimer=setInterval(paint,1000);}
+setInterval(()=>{if(document.hidden)return;api('servers').then(d=>showMaintenance(d.maintenance)).catch(()=>{});},45000);
 async function refreshServers(){const t0=performance.now();let real=[];
- try{const d=await api('servers');const rtt=Math.round(performance.now()-t0);real=d.servers.map(s=>({...s,ping:s.ping??rtt,thumb:mapThumbKey(s.map)}));online=d.online;$('#onlineCount').textContent=d.online;$('#hubOnline').textContent=d.online;}catch{}
+ try{const d=await api('servers');showMaintenance(d.maintenance);const rtt=Math.round(performance.now()-t0);real=d.servers.map(s=>({...s,ping:s.ping??rtt,thumb:mapThumbKey(s.map)}));online=d.online;$('#onlineCount').textContent=d.online;$('#hubOnline').textContent=d.online;}catch{}
  servers=real;// only servers that really run (the design's sample servers are no longer listed)
  if(!servers.some(s=>s.id===selectedServer))selectedServer=servers[0]?.id??null;
  renderServers();refreshFriendsInGame();}

@@ -917,16 +917,27 @@
   }
 
   /* Servers */
+  document.addEventListener('click', async e => { if (!e.target.closest('#maintCancel')) return; await api('maintenance/cancel', {}); toast(T('Update cancelled')); route(); });
   VIEWS.servers = async gen => {
-    page(T('Game'), T('Servers'), { lead: T('Our game servers (aac-game@<id> units), live control, logs and the registry of authorized community servers.'), tools: `<button class="btn btn-primary btn-small" type="button" id="newSrv">${esc(T('New server'))}</button>${refreshIcon()}` });
+    page(T('Game'), T('Servers'), { lead: T('Our game servers (aac-game@<id> units), live control, logs and the registry of authorized community servers.'), tools: `<button class="btn btn-small" type="button" id="maintBtn">${esc(T('Announce update'))}</button><button class="btn btn-primary btn-small" type="button" id="newSrv">${esc(T('New server'))}</button>${refreshIcon()}` });
     $('#newSrv').onclick = newServer;
+    // Update announcement (maintenance.py): countdown in game + in every launcher, no new matches, restart at the end
+    $('#maintBtn').onclick = async () => {
+      const res = await modal({ title: T('Announce update'), confirm: T('Announce'), danger: true,
+        body: esc(T('Every game server shows the countdown in game (at the start, 5 min, 3 min, 1 min, 30 s, 10 s), every open launcher shows a bar, the lobby chat gets a line and matchmaking starts no new matches. At the end the public servers restart; a server hosting a ranked match restarts when its match is over.')),
+        fields: [{ name: 'minutes', label: T('Minutes'), value: '5', max: 2 }, { name: 'note', label: T('Note (optional, shown to players)'), max: 120 },
+          { name: 'restart', label: T('Restart the servers at the end'), type: 'select', options: [['yes', T('Yes')], ['no', T('No, only inform')]], value: 'yes' }],
+        onSubmit: v => api('maintenance', { minutes: Number(v.minutes), note: v.note || '', restart: v.restart !== 'no' }) });
+      if (res) { toast(T('Update announced')); route(); }
+    };
     let firstLoad = true;
     const load = async passive => {
       const [d, reg] = await Promise.all([api('servers', undefined, { passive }), api('registry', undefined, { passive }).catch(() => ({ servers: [] }))]);
       const lives = await Promise.all(d.servers.map(s => s.control && s.state === 'active' ? api(`server/${s.id}/live`, undefined, { passive: true }).catch(() => null) : null));
       if (gen !== routeGen) return;
       badge('#navServers', d.servers.filter(s => s.state !== 'active').length);
-      view.innerHTML = `${d.servers.length ? `<div class="srv-grid">${d.servers.map((s, i) => { const L = lives[i], max = s.maxPlayers || L?.maxPlayers; return `<article class="srv ${s.state === 'active' ? '' : 'down'}">
+      const mt = d.maintenance; const maintHtml = mt && !mt.done ? `<section class="panel maint-panel"><div class="panel-head"><h2>${esc(T('Update announced'))}: ${Math.floor(mt.secondsLeft / 60)}:${String(mt.secondsLeft % 60).padStart(2, '0')}</h2><button class="btn btn-small btn-outline" type="button" id="maintCancel">${esc(T('Cancel'))}</button></div><p class="hint">${esc(mt.restart ? T('The servers restart at the end.') : T('Players are only informed.'))}${mt.note ? ' · ' + esc(mt.note) : ''}</p></section>` : '';
+      view.innerHTML = maintHtml + `${d.servers.length ? `<div class="srv-grid">${d.servers.map((s, i) => { const L = lives[i], max = s.maxPlayers || L?.maxPlayers; return `<article class="srv ${s.state === 'active' ? '' : 'down'}">
         <div class="srv-shot">${mapImg(s.map)}<div class="shot-tags"><span class="tags">${classTag(s)}<span class="tag">${esc(s.id)}</span></span>${stateText(s.state)}</div><span class="map-name">${esc(mapTitle(L?.map || s.map) || '-')}</span></div>
         <div class="srv-body"><div class="srv-name" title="${esc(s.name || s.id)}">${esc(s.name || s.id)}</div>
         <div class="meta"><div><span class="label">${esc(T('Players'))}</span><span class="mono">${num(s.players)}${max ? ' / ' + max : ''}</span></div><div><span class="label">${esc(T('Round'))}</span><span class="mono" title="${esc(T('Time left in the round'))}">${L && L.remainingTime != null ? mmss(L.remainingTime) : '-'}</span></div><div><span class="label">${esc(T('On list'))}</span><span class="mono ${s.listed ? 'ok' : 'bad'}">${esc(s.listed ? T('Yes') : T('No'))}</span></div></div>

@@ -1501,5 +1501,7 @@
 "updOnQuit":"Ažuriranje će se instalirati kad zatvoriš AAO285.",
 "updAfterGame":"Najprije izađi iz igre: ažuriranje se instalira nakon toga.",
 "updNew":"Izašao je launcher {v} (imaš {c}).",
-"updNow":"Ažuriraj sada"
+"updNow":"Ažuriraj sada",
+"maintRestart":"Ažuriranje: serveri igre ponovno se pokreću za {t}. Zatim se ponovno spoji (launcher se sam ažurira).",
+"maintSoon":"Ažuriranje za {t}."
 }

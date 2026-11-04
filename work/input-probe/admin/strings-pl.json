@@ -1006,5 +1006,16 @@
 "Queue: {n}": "Kolejka: {n}",
 "Save mailbox passwords": "Zapisz hasła skrzynek",
 "Mail settings saved": "Ustawienia poczty zapisane",
-"Connected": "Połączono"
+"Connected": "Połączono",
+"Announce update": "Ogłoś aktualizację",
+"Announce": "Ogłoś",
+"Every game server shows the countdown in game (at the start, 5 min, 3 min, 1 min, 30 s, 10 s), every open launcher shows a bar, the lobby chat gets a line and matchmaking starts no new matches. At the end the public servers restart; a server hosting a ranked match restarts when its match is over.": "Każdy serwer gry pokazuje odliczanie w grze (na start, 5 min, 3 min, 1 min, 30 s, 10 s), każdy otwarty launcher pokazuje pasek, czat lobby dostaje wpis, a matchmaking nie startuje nowych meczów. Na koniec serwery publiczne się restartują; serwer z trwającym meczem rankingowym restartuje się po jego końcu.",
+"Minutes": "Minuty",
+"Note (optional, shown to players)": "Notatka (opcjonalna, widoczna dla graczy)",
+"Restart the servers at the end": "Zrestartuj serwery na koniec",
+"No, only inform": "Nie, tylko poinformuj",
+"Update announced": "Aktualizacja ogłoszona",
+"The servers restart at the end.": "Serwery zrestartują się na koniec.",
+"Players are only informed.": "Gracze są tylko informowani.",
+"Update cancelled": "Aktualizacja odwołana"
 }

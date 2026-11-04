@@ -1501,5 +1501,7 @@
 "updOnQuit":"La mise à jour s'installe quand tu fermes AAO285.",
 "updAfterGame":"Quitte d'abord le jeu : la mise à jour s'installe ensuite.",
 "updNew":"Le launcher {v} est sorti (tu as {c}).",
-"updNow":"Mettre à jour"
+"updNow":"Mettre à jour",
+"maintRestart":"Mise à jour : les serveurs redémarrent dans {t}. Reviens ensuite (le launcher se met à jour tout seul).",
+"maintSoon":"Mise à jour dans {t}."
 }

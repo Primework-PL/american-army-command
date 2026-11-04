@@ -84,6 +84,9 @@ _alloc=os.environ.get('AAC_MM_ALLOCATOR') or ('pool' if os.path.isdir('/opt/aac/
 if _alloc=='pool':MM.allocator=PoolAllocator(lambda:MM)
 elif _alloc=='local':MM.allocator=LocalAllocator(lambda:MM,os.environ.get('AAC_MM_RELAY',''),os.environ.get('AAC_MM_LAUNCHER',''),TRACKER_KEY,DATA/'match-logs')
 ADMIN.mm=MM
+# Update announcement (maintenance.py): countdown in game and in the launchers, no new matches, servers restart at the end
+from maintenance import Maintenance,MaintenanceError
+MAINT=Maintenance(str(DATA/'aa-maintenance.json'),ADMIN,CHAT,MM);ADMIN.maint=MAINT;MAINT.ensure_thread()
 # Deploy migration: the account named in AAC_OWNER (e.g. zibi) gets the Owner role and the red "AAO285 DEV" mark at
 # start; written to the audit log once, when something changed.
 OWNER=os.environ.get('AAC_OWNER','').strip()
@@ -310,7 +313,7 @@ class Handler(SimpleHTTPRequestHandler):
      # maps with bots (tracker.BOT_MAPS) never count, even on official and authorized servers
      x['botMap']=is_bot_map(x['mapPackage'])
      if x['botMap']:x['tracked']=False
-    return self._json(200,{'servers':live+ACCOUNTS.servers(),'online':ACCOUNTS.online()})
+    return self._json(200,{'servers':live+ACCOUNTS.servers(),'online':ACCOUNTS.online(),'maintenance':MAINT.public()})
    if method=='GET' and path=='/api/game/identity':
     # For our own game servers only (official key): which launcher account holds a player's virtual address, and
     # whether that account is server admin (staff from Game Admin up), so staff are logged in as admin on join.
@@ -615,6 +618,9 @@ class Handler(SimpleHTTPRequestHandler):
    if method=='GET' and path=='/api/mm/state':return self._json(200,MM.state(u))
    if method!='POST':return self._json(404,{'error':'Unknown matchmaking address'})
    b=self._body();act=path[len('/api/mm/'):]
+   if act in ('queue','party/invite','party/accept'):
+    try:MAINT.check_queue()
+    except MaintenanceError as e:return self._json(e.status,{'error':str(e)})
    acts={'queue':lambda:MM.join_queue(u,str(b.get('mode','')),str(b.get('platform') or 'any')),'leave':lambda:MM.leave_queue(u),
          'accept':lambda:MM.accept(u,str(b.get('id',''))),'decline':lambda:MM.accept(u,str(b.get('id','')),ok=False),
          'ban':lambda:MM.ban(u,str(b.get('match','')),str(b.get('map',''))),
