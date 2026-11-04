@@ -487,7 +487,7 @@
   }
 
   /* Players (accounts, player reports, sanctions, tracker) */
-  const PLAYER_TABS = () => [['', T('Accounts')], ['reports', T('Player reports'), counts.reports], ['sanctions', T('Sanctions')], ['tracker', T('Tracker')]];
+  const PLAYER_TABS = () => [['', T('Accounts')], ['reports', T('Player reports'), counts.reports], ['sanctions', T('Sanctions')], ['pac', 'PAC'], ['tracker', T('Tracker')]];
   const ptabs = (tabs, cur, base) => `<div class="ptabs" role="tablist">${tabs.map(([k, l, n]) => `<button type="button" role="tab" aria-selected="${k === cur}" data-href="${base}${k ? '/' + k : ''}">${esc(l)}${n ? `<span class="n">${n}</span>` : ''}</button>`).join('')}</div>`;
   document.addEventListener('click', e => { const b = e.target.closest('.ptabs [data-href]'); if (b) go(b.dataset.href); });
   VIEWS.players = async gen => {
@@ -495,6 +495,7 @@
     const tools = ptabs(PLAYER_TABS(), sub, 'players');
     if (sub === 'reports') return playerReports(gen, tools);
     if (sub === 'sanctions') return sanctions(gen, tools);
+    if (sub === 'pac') return pacView(gen, tools);
     if (sub === 'tracker') return trackerView(gen, tools);
     const p = params(); let q = p.get('q') || '', filter = p.get('filter') || '', pg = +p.get('page') || 1; const exact = p.get('exact');
     page(T('Community'), T('Players'), { lead: T('Every launcher account. Open a player for the card: sanctions, reports, bug reports, clan, notes and account tools.'), tools });
@@ -754,6 +755,59 @@
       onSubmit: v => api('report/' + r.id, { status: to, note: to === 'open' ? '' : v.outcome + (v.note ? ': ' + v.note : '') })
     });
     if (res) { toast(T('Report #{n} updated', { n: r.id })); route(); }
+  }
+
+  /* PAC: Predator AntiCheat (pac.py, docs/PAC-PLAN.md) */
+  const PAC_ACTION = { ban: 'tag-red', block: 'tag-gold', review: 'tag-blue', fixed: '' };
+  async function pacView(gen, tools) {
+    const st = params().get('status') ?? 'open', q = params().get('q') || '';
+    page(T('Community'), 'PAC · Predator AntiCheat', { lead: T('What PAC found in the game files, the game process and the settings of players. Signatures ban by themselves (permanent, account and machine, red line in the chat); everything else waits here for a decision.'), tools });
+    const d = await api('pac?status=' + enc(st) + '&q=' + enc(q)); if (gen !== routeGen) return;
+    const finding = f => `<span class="sub-line">${esc(f.kind)} <b>${esc(f.path || '')}</b>${f.detail ? ' · ' + esc(f.detail) : ''}${f.sha256 ? ` <span class="mono faint">${esc(f.sha256.slice(0, 12))}…</span>` : ''}</span>`;
+    view.innerHTML = `<section class="panel"><div class="filters"><div class="seg s" role="group" aria-label="${esc(T('Status'))}">${[['open', T('Open')], ['confirmed', T('Confirmed')], ['cleared', T('Cleared')], ['', T('All')]].map(([k, l]) => `<button type="button" data-pst="${k}" aria-pressed="${st === k}">${esc(l)}${k === 'open' ? ' ' + d.open : ''}</button>`).join('')}</div>
+      <form id="pacSearch" class="search"><input class="input s" name="q" value="${esc(q)}" placeholder="${esc(T('Player'))}"></form>
+      <button class="btn btn-small btn-primary" type="button" id="pacBan">${esc(T('Permanent ban for cheating'))}</button></div>
+      ${d.detections.length ? `<div class="table-wrap"><table class="t"><thead><tr><th>${esc(T('Received'))}</th><th>${esc(T('Player'))}</th><th>PAC</th><th>${esc(T('Details'))}</th><th></th></tr></thead><tbody>
+      ${d.detections.map(x => `<tr><td class="nowrap">${esc(ago(x.at))}<span class="sub-line">${esc(fmtDate(x.at))}</span></td>
+        <td class="nowrap"><button class="pname" data-player="${esc(x.player)}"><span>${esc(x.player)}</span></button><span class="sub-line faint">${esc(x.source || '')} ${esc(x.ip || '')}</span></td>
+        <td class="nowrap"><span class="tag ${PAC_ACTION[x.action] || ''}">${esc(x.code)} · ${esc(x.action)}</span><span class="sub-line">${esc(x.layer)}${x.stage ? ' · ' + esc(x.stage) : ''}${x.signature ? ' · <b>' + esc(x.signature.name) + '</b>' : ''}</span></td>
+        <td class="wrap">${x.findings.slice(0, 8).map(finding).join('')}${x.findings.length > 8 ? `<span class="sub-line faint">+${x.findings.length - 8}</span>` : ''}</td>
+        <td class="act">${x.status === 'open' ? `<button class="btn btn-small btn-outline" data-pdet="${x.id}" data-to="cleared">${esc(T('False alarm'))}</button><button class="btn btn-small" data-pdet="${x.id}" data-to="confirmed">${esc(T('Confirm'))}</button>${x.action !== 'ban' ? `<button class="btn btn-small btn-primary" data-pban="${esc(x.player)}">${esc(T('Ban'))}</button>` : ''}`
+          : `<span class="hint">${esc(x.status)} · ${esc(x.handledBy || '')}</span>${x.note ? `<span class="sub-line">${esc(x.note)}</span>` : ''}`}</td></tr>`).join('')}</tbody></table></div>`
+        : empty(T('Nothing here'), esc(T('No PAC detections with this filter.')), 'shield')}</section>
+      <section class="panel"><div class="panel-head"><h2>${esc(T('Signatures'))}</h2><button class="btn btn-small" type="button" id="pacSigAdd">${esc(T('Add signature'))}</button></div>
+        <p class="hint">${esc(T('sha256: exact cheat file. module: DLL name loaded into the game. tool: running program (process name or window title, part of it). A match bans permanently.'))}</p>
+        <div class="table-wrap"><table class="t"><thead><tr><th>${esc(T('Type'))}</th><th>${esc(T('Value'))}</th><th>${esc(T('Name'))}</th><th>${esc(T('Added'))}</th><th></th></tr></thead><tbody>
+        ${d.signatures.map(s => `<tr><td>${esc(s.kind)}</td><td class="mono wrap">${esc(s.value)}</td><td>${esc(s.name)}</td><td class="nowrap">${esc(s.by)} · ${esc(ago(s.at))}</td><td class="act"><button class="btn btn-small btn-outline" data-psig="${s.id}">${esc(T('Delete'))}</button></td></tr>`).join('')}</tbody></table></div></section>
+      <section class="panel"><div class="panel-head"><h2>${esc(T('Hardware bans'))}</h2></div>
+        ${d.hwbans.length ? `<div class="table-wrap"><table class="t"><thead><tr><th>${esc(T('Player'))}</th><th>${esc(T('Reason'))}</th><th>${esc(T('Machine'))}</th><th>${esc(T('Since'))}</th><th></th></tr></thead><tbody>
+        ${d.hwbans.map(b => `<tr><td><button class="pname" data-player="${esc(b.player)}"><span>${esc(b.player)}</span></button></td><td class="wrap">${esc(b.reason)}</td><td class="mono">${esc(b.hwid.slice(0, 12))}…</td><td class="nowrap">${esc(b.by)} · ${esc(ago(b.at))}</td><td class="act"><button class="btn btn-small btn-outline" data-phw="${b.id}">${esc(T('Lift'))}</button></td></tr>`).join('')}</tbody></table></div>`
+          : empty(T('Nothing here'), esc(T('No machine is banned.')), 'shield')}</section>`;
+    $$('[data-pst]').forEach(b => b.onclick = () => go('players/pac?status=' + b.dataset.pst + (q ? '&q=' + enc(q) : '')));
+    $('#pacSearch').onsubmit = e => { e.preventDefault(); go('players/pac?status=' + st + '&q=' + enc(e.target.q.value.trim())); };
+    $$('[data-pdet]').forEach(b => b.onclick = async () => {
+      const res = await modal({ title: b.dataset.to === 'cleared' ? T('False alarm') : T('Confirm detection'), confirm: T('Save'), body: '', fields: [{ name: 'note', label: T('Note'), type: 'textarea', max: 300 }],
+        onSubmit: v => api('pac/detection', { id: b.dataset.pdet, status: b.dataset.to, note: v.note || '' }) });
+      if (res) route();
+    });
+    const banModal = async (player = '') => {
+      const res = await modal({ title: T('Permanent ban for cheating'), confirm: T('Ban'), danger: true, stepUp: true,
+        body: esc(T('Account and machine are banned for good, the jacket shows it and a red PAC line goes to the lobby chat.')),
+        fields: [{ name: 'player', label: T('Player'), value: player, max: 40 }, { name: 'cheat', label: T('Cheat'), placeholder: 'Cheat Engine, aimbot, wallhack…', max: 80 }],
+        onSubmit: v => api('pac/ban', { player: v.player, cheat: v.cheat, code: v.code }) });
+      if (res) { toast(T('Banned')); route(); }
+    };
+    $('#pacBan').onclick = () => banModal();
+    $$('[data-pban]').forEach(b => b.onclick = () => banModal(b.dataset.pban));
+    $('#pacSigAdd').onclick = async () => {
+      const res = await modal({ title: T('Add signature'), confirm: T('Add'),
+        fields: [{ name: 'kind', label: T('Type'), type: 'select', options: [['tool', 'tool'], ['module', 'module'], ['sha256', 'sha256']], value: 'tool' }, { name: 'value', label: T('Value'), max: 80 }, { name: 'name', label: T('Name'), max: 80 }],
+        onSubmit: v => api('pac/signature', v) });
+      if (res) route();
+    };
+    $$('[data-psig]').forEach(b => b.onclick = async () => { await busy(b, () => api('pac/signature/delete', { id: b.dataset.psig })); route(); });
+    $$('[data-phw]').forEach(b => b.onclick = async () => { await busy(b, () => api('pac/hwban/delete', { id: b.dataset.phw })); route(); });
+    stamp();
   }
 
   /* Sanctions */

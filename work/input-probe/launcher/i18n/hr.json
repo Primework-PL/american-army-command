@@ -1284,5 +1284,18 @@
 "ncClose":"Zatvori",
 "ncHint":"igra se otvara u vlastitom prozoru",
 "bannedSettingsFixed":"Nije dopušteno na AAO285 serverima, vraćeno na zadano: {list}. Admini su obaviješteni.",
-"pcAddress":"PC igra"
+"pcAddress":"PC igra",
+"jkBannedPerm":"Trajno zabranjen",
+"jkBannedUntil":"Zabranjen do {d}",
+"jkBannedPac":"PAC (Predator AntiCheat): varanje",
+"jkBannedStaff":"Zabranu dala administracija",
+"pacTag":"PAC",
+"pacBanLine":"{name} je trajno zabranjen zbog varanja ({cheat}).",
+"ncPacCheck":"PAC: provjera datoteka igre",
+"ncPacFiles":"Predator AntiCheat · {p}%",
+"pacDetected":"PAC: otkriveno kršenje",
+"pacDetectedShort":"PAC: otkriveno kršenje.",
+"pacBlocked":"Datoteke igre su izmijenjene ili dodane ({code}). Popravak vraća izvorne datoteke, zatim se ponovno spoji.",
+"pacBannedPlay":"Ovaj račun ili računalo ima zabranu od Predator AntiCheata ({code}).",
+"pacRepair":"Popravi datoteke"
 }

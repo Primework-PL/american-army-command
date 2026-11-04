@@ -1055,3 +1055,7 @@ body.hfx-intro .hfx-stamp .hfx-logo .g2{animation:hfxLogoG2 .5s steps(1) .1s bot
 .game-settings-note{margin:0 0 10px}
 /* Launcher settings opened over the running game (above #game). */
 .overlay.over-game{z-index:70}
+/* PAC (Predator AntiCheat) ban line in the lobby chat (owner 4 Nov): red, players react to it. */
+.chat-msg.pac{background:linear-gradient(90deg,rgba(224,96,90,.24),rgba(224,96,90,.05));box-shadow:inset 3px 0 0 #e0605a;flex-wrap:wrap}
+.chat-msg.pac .pac-text{color:#ff8a82;font-weight:600}
+.pac-tag{padding:0 6px;border-radius:3px;background:#e0605a;color:#fff;font:700 11px/18px var(--aac-font-display);letter-spacing:.14em;text-transform:uppercase}

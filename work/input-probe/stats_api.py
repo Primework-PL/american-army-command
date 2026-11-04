@@ -144,6 +144,9 @@ class Stats:
         return {'vip':self.accounts.is_vip(u),'name':u['username'],'serviceNo':'AAC-%06d'%self.accounts.service_number(u),'country':u.get('country'),'avatar':u.get('avatar'),
             'created':u['created'],'online':self.accounts.is_online(u['username']),'inGame':self.accounts.is_online(u['username'],'game'),
             'lastSeen':self.accounts.last_seen(u),'badge':self.accounts.badge(u) if hasattr(self.accounts,'badge') else None,'nameHistory':self.accounts.name_history(u),
+            # Ban shown on the jacket (owner, 4 Nov): permanent or until a date, and whether PAC (cheating) gave it.
+            # The reason text itself stays with staff.
+            'banned':(lambda b:{'permanent':not b.get('until'),'until':b.get('until'),'pac':str(b.get('reason','')).startswith('PAC')} if b else None)(self.accounts.active_ban(u) if hasattr(self.accounts,'active_ban') else None),
             'clan':{'tag':clan['tag'],'name':clan['name'],**({'role':clan['role']} if clan.get('role') else {})} if clan else None,'friends':list(u.get('friends',[])),
             'tracked':bool(t['rounds'] or t['seconds']),'stats':s,'positions':self._positions(u),
             'longestSession':rec.get('longest',0),'lastTracked':rec.get('lastTracked'),

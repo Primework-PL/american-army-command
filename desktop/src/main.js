@@ -3,7 +3,7 @@
 const {app,BrowserWindow,Menu,ipcMain,dialog,shell,session,nativeTheme,net,screen}=require('electron');
 const fs=require('fs');const path=require('path');
 const config=require('./config');const {log}=require('./log');const {GameFiles}=require('./game-files');const protocol=require('./protocol');
-const {NativeGame}=require('./native-game');
+const {NativeGame}=require('./native-game');const {Pac}=require('./pac');
 
 const ROOT=path.join(__dirname,'..');const UI=path.join(ROOT,'ui');const ICON=path.join(ROOT,'build','icon.png');
 const BG='#0b0c0e';
@@ -20,7 +20,7 @@ if(config.flag('unsafe-webgpu')||process.platform==='linux')app.commandLine.appe
 if(config.flag('user-data'))app.setPath('userData',path.resolve(String(config.flag('user-data'))));
 app.setAppLogsPath(path.join(app.getPath('userData'),'logs'));
 
-let win=null,splash=null,installer=null,gameFiles=null,stats=null,nativeGame=null;
+let win=null,splash=null,installer=null,gameFiles=null,stats=null,nativeGame=null,pac=null,pacFindings=[];
 // Windows: games start as the original ArmyOps.exe (native-game.js); --no-native keeps the built-in engine (tests).
 const HELPER=app.isPackaged?path.join(process.resourcesPath,'native','aao285-run.exe'):path.join(__dirname,'..','native','aao285-run.exe');
 // Play gate (owner, 4 Nov): sign in first, then install every game file, only then play. The launcher page reports its
@@ -211,6 +211,14 @@ function setupSession(){
   body:JSON.stringify({files,stage,source:'desktop-'+process.platform}),bypassCustomProtocolHandlers:true});
   if(!r.ok){log('settings check: HTTP',r.status);return null;}return r.json();};
  nativeGame=new NativeGame({gameDir:()=>gameFiles.dir,helper:HELPER,log,check});
+ // PAC client (pac.js): GET without a body, POST JSON with one; the session cookie goes along.
+ const fetchJson=async(p,body)=>{const r=await ses.fetch(APP_ORIGIN+p,body===undefined?{cache:'no-store',bypassCustomProtocolHandlers:true}
+  :{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),bypassCustomProtocolHandlers:true});
+  if(!r.ok)throw Object.assign(Error('HTTP '+r.status),{status:r.status});return r.json();};
+ pac=new Pac({gameDir:()=>gameFiles.dir,fetchJson,log});
+ nativeGame.on('state',s=>{if(s.state==='joined'||s.state==='playing')pac.watchGame(r=>{log('PAC ban while playing',JSON.stringify(r));nativeGame.close();
+   if(win&&!win.isDestroyed())win.webContents.send('desktop:native',{state:'pac-ban',code:r.code,kind:s.kind});});
+  if(s.state==='closed'||s.state==='failed')pac.stopWatch();});
  nativeGame.on('state',s=>{if(win&&!win.isDestroyed()){win.webContents.send('desktop:native',s);
   // back in the launcher when the game ends
   if(s.state==='closed'||s.state==='failed'){if(win.isMinimized())win.restore();win.show();win.focus();}}});
@@ -229,7 +237,23 @@ function setupIpc(){
  // The original game (Windows). The page passes what to start; the gate is checked here again.
  ipcMain.handle('desktop:play-native',async(e,o)=>{if(!fromApp(e))return {ok:false,error:'not allowed'};
   if(!gate.signedIn)return {ok:false,error:'signin'};const r=await filesReady();if(!r.ready)return {ok:false,error:'files',files:r.files,need:r.need};
+  if(nativeGame.running())return {ok:false,error:'running'};
+  // PAC before the game: banned account or machine, then (servers) the game files.
+  const st=await pac.status();
+  if(st.banned)return {ok:false,error:'pac-banned',code:st.code,reason:st.reason};
+  if(o&&o.kind==='server'){
+   const send=(done,total)=>{if(win&&!win.isDestroyed())win.webContents.send('desktop:native',{state:'pac-check',done,total,kind:'server'});};
+   let findings=[];try{findings=await pac.scanFiles(send);}catch(e){log('PAC files scan skipped',String(e));}
+   if(findings.length){log('PAC files',JSON.stringify(findings.slice(0,10).map(f=>f.kind+' '+f.path)));const rep=await pac.report('files',findings,'start');
+    if(rep.action==='block'||rep.action==='ban'){pacFindings=findings.filter(f=>f.kind==='modified'||f.kind==='extra-code');
+     return {ok:false,error:'pac-'+rep.action,code:rep.code,files:pacFindings.slice(0,8).map(f=>f.path)};}}
+  }
   return nativeGame.start({...(o||{}),name:o&&o.name||gate.name});});
+ // PAC "Repair": the files PAC blocked on are removed (only inside the game folder) and Game Files downloads the
+ // originals again; extra code files are simply removed.
+ ipcMain.handle('desktop:pac-repair',async e=>{if(!fromApp(e))return false;let n=0;
+  for(const f of pacFindings){const full=gameFiles.safePath(f.path);if(!full)continue;try{fs.unlinkSync(full);n++;}catch{}delete gameFiles.index.files[f.path];gameFiles.checked.delete(f.path);}
+  gameFiles._saveIndex();pacFindings=[];log('PAC repair: removed',n,'files');openInstaller();return n;});
  ipcMain.handle('desktop:close-native',e=>{if(fromApp(e))nativeGame.close();return true;});
  ipcMain.handle('desktop:gate',(e,s)=>{if(fromApp(e))setGate(!!(s&&s.signedIn),s&&s.name);return true;});
  // Asked by the page before every game start: {ready, need (bytes), files (count still to install), signedIn}.

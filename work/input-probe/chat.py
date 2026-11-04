@@ -74,7 +74,8 @@ class Chat:
    if len(recent)>=20:raise ChatError(429,'Too many reactions, wait a moment')
    recent.append(now);self.reacts[key]=recent
    m=self.get(msg_id)
-   if not m or m.get('kind') or m.get('hidden'):raise ChatError(404,'No such message')
+   # PAC ban lines take reactions (owner: players react to them); other system lines do not
+   if not m or (m.get('kind') and m.get('kind')!='pac') or m.get('hidden'):raise ChatError(404,'No such message')
    r=m.setdefault('reactions',{});who=r.setdefault(emoji,{})
    if key in who:who.pop(key)
    else:who[key]=user['username']
@@ -110,6 +111,10 @@ class Chat:
   text=clean(text,limit=MAX_LEN)
   if not text:raise ChatError(400,'Empty announcement')
   with self.lock:return self._add({'at':int(now or time.time()),'kind':'announcement','name':None,'text':text})
+ def pac_ban(self,player,cheat,now=None):
+  """PAC (Predator AntiCheat) line in the lobby chat when a player is banned permanently for cheating: shown in red,
+  players can react to it (owner, 4 Nov). player: the banned name; cheat: what PAC found (signature name)."""
+  with self.lock:return self._add({'at':int(now or time.time()),'kind':'pac','name':None,'player':clean(player,limit=40),'text':clean(cheat,limit=80)})
  def donation(self,name,amount,message='',anonymous=False,country=None,now=None):
   """Thank-you line in the lobby chat for a donation: '<name> supported the project with $<amount>' plus the
   donor's optional short message. Posted by the payment handler (later Stripe) or by an admin (donation.py)."""

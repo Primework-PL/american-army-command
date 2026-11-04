@@ -168,6 +168,14 @@ const EXTRA={
  trainingHeroEyebrow:{en:'Fully qualified',pl:'Pełne kwalifikacje'},trainingHeroTitle:{en:'All training completed',pl:'Wszystkie szkolenia ukończone'},
  trainingMissionCount:{en:'{n} missions',pl:'Misje: {n}'},trainingSubtitle:{en:'All courses are completed for every player. Play any mission for fun.',pl:'Każdy gracz ma ukończone wszystkie kursy. Każdą misję możesz zagrać dla przyjemności.'},trainingPlay:{en:'Play',pl:'Zagraj'},trainingMissions:{en:'{n} missions, all completed.',pl:'Misje: {n}, wszystkie ukończone.'},
  stillOnServer:{en:'You are still on this server from your previous session. Wait about 30 seconds until the server frees your seat, then join again.',pl:'Wciąż jesteś na tym serwerze z poprzedniej sesji. Poczekaj około 30 sekund, aż serwer zwolni Twoje miejsce, i dołącz ponownie.'},
+ ncPacCheck:{en:'PAC: checking game files',pl:'PAC: sprawdzanie plików gry'},ncPacFiles:{en:'Predator AntiCheat · {p}%',pl:'Predator AntiCheat · {p}%'},
+ pacDetected:{en:'PAC: violation detected',pl:'PAC: wykryto naruszenie'},pacDetectedShort:{en:'PAC: violation detected.',pl:'PAC: wykryto naruszenie.'},
+ pacBlocked:{en:'Game files were changed or added ({code}). Repair restores the original files, then join again.',pl:'Pliki gry zostały zmienione lub dodane ({code}). Napraw przywróci oryginalne pliki, potem dołącz ponownie.'},
+ pacBannedPlay:{en:'This account or this computer is banned by Predator AntiCheat ({code}).',pl:'To konto lub ten komputer ma bana od Predator AntiCheat ({code}).'},
+ pacRepair:{en:'Repair files',pl:'Napraw pliki'},
+ jkBannedPerm:{en:'Banned permanently',pl:'Zbanowany permanentnie'},jkBannedUntil:{en:'Banned until {d}',pl:'Zbanowany do {d}'},
+ jkBannedPac:{en:'PAC (Predator AntiCheat): cheating',pl:'PAC (Predator AntiCheat): cheatowanie'},jkBannedStaff:{en:'Banned by the staff',pl:'Ban od administracji'},
+ pacTag:{en:'PAC',pl:'PAC'},pacBanLine:{en:'{name} has been permanently banned for cheating ({cheat}).',pl:'{name} dostał permanentnego bana za cheatowanie ({cheat}).'},
  bannedSettingsFixed:{en:'Not allowed on AAO285 servers and set back to default: {list}. Admins are notified.',pl:'Niedozwolone na serwerach AAO285, przywrócono domyślne: {list}. Admini zostali powiadomieni.'},
  ncStarting:{en:'Starting the game',pl:'Uruchamianie gry'},ncConnecting:{en:'Connecting to the server',pl:'Łączenie z serwerem'},
  ncLoading:{en:'Loading the map',pl:'Wczytywanie mapy'},ncReady:{en:'Ready. Hooah!',pl:'Gotowe. Hooah!'},ncFailed:{en:'Could not start',pl:'Nie udało się'},
@@ -773,13 +781,16 @@ const NC_CSS=`#nativeCard{position:fixed;inset:0;z-index:9000;display:flex;align
 @keyframes ncSpin{to{transform:rotate(360deg)}}@keyframes ncGlow{0%,100%{filter:drop-shadow(0 10px 28px rgba(0,0,0,.6))}50%{filter:drop-shadow(0 8px 34px rgba(217,164,65,.4)) brightness(1.08)}}
 @media (prefers-reduced-motion:reduce){.nc-box img,.nc-ring{animation:none}}`;
 let ncTimer=0;
-function nativeCard(stage,label,kind){
+function nativeCard(stage,label,kind,action){
  let c=$('#nativeCard');
  if(!c){const st=document.createElement('style');st.textContent=NC_CSS;document.head.appendChild(st);
   c=el('div');c.id='nativeCard';c.setAttribute('role','status');c.setAttribute('aria-live','polite');
   const box=el('div','nc-box'),img=document.createElement('img');img.src='launcher/assets/img/aao285-logo.png';img.alt='AAO285';
   const cancel=el('button','btn btn-ghost nc-cancel');cancel.type='button';cancel.onclick=()=>{DESKTOP.closeNative();hideNativeCard(0);};
-  box.append(img,el('div','nc-ring'),el('p','nc-stage'),el('p','nc-label'),cancel);c.appendChild(box);document.body.appendChild(c);}
+  const act=el('button','btn btn-primary nc-act hidden');act.type='button';
+  const btns=el('div','nc-btns');btns.style.cssText='display:flex;gap:12px';btns.append(act,cancel);
+  box.append(img,el('div','nc-ring'),el('p','nc-stage'),el('p','nc-label'),btns);c.appendChild(box);document.body.appendChild(c);}
+ {const a=c.querySelector('.nc-act');a.classList.toggle('hidden',!action);if(action){a.textContent=action.label;a.onclick=()=>{hideNativeCard(0);action.fn();};}}
  clearTimeout(ncTimer);c.classList.toggle('done',kind==='done');c.classList.toggle('bad',kind==='bad');
  c.querySelector('.nc-stage').textContent=t(stage);if(label!==undefined)c.querySelector('.nc-label').textContent=label;
  const cb=c.querySelector('.nc-cancel');cb.textContent=t(kind==='bad'?'ncClose':'ncCancel');cb.classList.toggle('hidden',kind==='done');
@@ -815,15 +826,22 @@ async function playNative(srv){
  if(nativeOn)return say('nativeRunning',true);
  const port=server?Number(srv.publicPort||srv.publicPorts?.['1716']):0;if(server&&!(port>0))return say('nativeNoPort',true);
  const settings=nativeSettings({...DEFAULTS,...localSettings()});
+ if(server)nativeCard('ncPacCheck',(srv.name||'')+' · PAC');
  const r=await DESKTOP.playNative(server?{kind:'server',host:location.hostname,port,password:srv.joinPassword||'',label:srv.name,settings}
   :{kind:'map',map:String(srv?.mapPackage||'').split('?')[0],label:srv?.name||'',settings}).catch(()=>null);
  if(r?.violations?.length)toast(t('bannedSettingsFixed',{list:bannedText(r.violations)}));
- if(!r?.ok){if(r?.error==='files'){say('desktopFilesNeeded',true);DESKTOP.openGameFiles();}else if(r?.error==='running')say('nativeRunning',true);else say('nativeFailed',true);return;}
+ if(!r?.ok){
+  // PAC (Predator AntiCheat): banned, or game files changed / added (Repair removes them and downloads the originals)
+  if(r?.error==='pac-banned'){nativeCard('pacDetected',t('pacBannedPlay',{code:r.code||'PAC'}),'bad');say('pacDetectedShort',true);return;}
+  if(r?.error==='pac-block'||r?.error==='pac-ban'){nativeCard('pacDetected',t(r.error==='pac-ban'?'pacBannedPlay':'pacBlocked',{code:r.code||'PAC'})+(r.files?.length?' · '+r.files.join(', '):''),'bad',r.error==='pac-block'?{label:t('pacRepair'),fn:()=>DESKTOP.pacRepair()}:null);say('pacDetectedShort',true);return;}
+  if(r?.error==='files'){say('desktopFilesNeeded',true);DESKTOP.openGameFiles();}else if(r?.error==='running')say('nativeRunning',true);else say('nativeFailed',true);hideNativeCard(0);return;}
  nativeOn=true;$('#playGo').disabled=true;if(st&&server){st.textContent=t('nativeStarting');st.className='detail-status';}
  nativeCard('ncStarting',(server?srv.name:(srv?.name||''))+' · '+t('ncHint'));}
 DESKTOP?.onNative?.(s=>{const st=$('#sdStatus'),server=s.kind==='server';
  const say=(k,bad)=>{const m=t(k);if(st&&server){st.textContent=m;st.className='detail-status'+(bad?' bad':'');}};
- if(s.state==='connecting')nativeCard('ncConnecting');
+ if(s.state==='pac-check')nativeCard('ncPacCheck',t('ncPacFiles',{p:s.total?Math.floor(s.done/s.total*100):0}));
+ else if(s.state==='pac-ban'){nativeCard('pacDetected',t('pacBannedPlay',{code:s.code||'PAC'}),'bad');say('pacDetectedShort',true);}
+ else if(s.state==='connecting')nativeCard('ncConnecting');
  else if(s.state==='loading')nativeCard('ncLoading');
  else if(s.state==='joined'||s.state==='playing'){say(server?'nativeJoined':'nativeStarting');nativeCard('ncReady',undefined,'done');hideNativeCard(1400);}
  else if(s.state==='failed'){const k=s.error==='join'?'nativeJoinFailed':'nativeFailed';say(k,true);nativeCard('ncFailed',t(k),'bad');hideNativeCard(6000);}
@@ -1238,6 +1256,12 @@ function renderChatLog(){const log=$('#chatLog');const atBottom=log.scrollHeight
    const line=el('span','txt');const who=m.name?el('a','who',m.name):el('strong','who',t('donorAnonymous'));if(m.name){who.href='#/player/'+encodeURIComponent(m.name);who.style.color=nameColor(m.name);}
    line.append(who,' ',t('donatedLine'),' ',el('strong','amt','$'+Number(m.amount).toLocaleString('en-US',{maximumFractionDigits:2})));if(m.text){line.append(el('span','dmsg','“'+m.text+'”'));}
    row.append(line);log.appendChild(row);prev=null;continue;}
+  // PAC (Predator AntiCheat) permanent ban for cheating: red line for everyone, with reactions (owner, 4 Nov).
+  if(m.kind==='pac'){const row=el('div','chat-msg pac sys');row.dataset.id=m.id;
+   row.append(el('span','pac-tag',t('pacTag')),el('time','',fmtTime(m.at)),el('span','pac-text',t('pacBanLine',{name:m.player||'?',cheat:m.text||'?'})));
+   if(m.reactions?.length){const rs=el('div','reacts');for(const r of m.reactions){const b=el('button','react'+(r.mine?' mine':''));b.type='button';b.append(el('span','re',r.e),el('span','rn',String(r.n)));
+    b.title=r.names.join(', ')+(r.n>r.names.length?' +'+(r.n-r.names.length):'');b.setAttribute('aria-pressed',String(r.mine));b.onclick=()=>react(m.id,r.e);rs.appendChild(b);}row.appendChild(rs);}
+   row.appendChild(msgTools(m,{noReply:true}));log.appendChild(row);prev=null;continue;}
   if(m.kind==='announcement'){const row=el('div','chat-msg announcement sys');row.dataset.id=m.id;row.append(el('span','ann-tag',t('announcement')),el('time','',fmtTime(m.at)),richText(m.text));
    if(canStaff('chat.announce'))row.append(msgTools(m,{noReply:true}));log.appendChild(row);prev=null;continue;}
   // Grouping: same author within 5 minutes, no quote, not after a system line -> no header, time on hover.
@@ -1267,7 +1291,7 @@ function renderThreadHead(){const h=$('#dmHead'),n=chat.view,info=(chat.dm?.thre
 function jumpTo(id){const r=$('#chatLog').querySelector(`[data-id="${CSS.escape(String(id))}"]`);if(!r)return chatError(t('quoteGone'));r.scrollIntoView({block:'center',behavior:'smooth'});r.classList.remove('flash');void r.offsetWidth;r.classList.add('flash');}
 // Hover tools on a message: react, reply, more (profile, private message, report, block; staff: hide, delete, mute, card).
 function msgTools(m,o={}){const box=el('div','msg-tools');const add=(label,txt,fn)=>{const b=el('button','mt',txt);b.type='button';b.title=label;b.setAttribute('aria-label',label);b.onclick=e=>{e.stopPropagation();fn(b);};box.appendChild(b);return b;};
- if(!m.dm&&!m.hidden&&!m.kind)add(t('addReaction'),'☺',b=>reactPop(m,b));
+ if(!m.dm&&!m.hidden&&(!m.kind||m.kind==='pac'))add(t('addReaction'),'☺',b=>reactPop(m,b));
  if(!o.noReply&&!m.hidden)add(t('reply'),'↩',()=>startReply(m));
  add(t('moreActions'),'⋯',b=>menuPop(m,b));return box;}
 function placePop(pop,anchor){const main=$('#chat .chat-main').getBoundingClientRect(),a=anchor.getBoundingClientRect();pop.classList.remove('hidden');

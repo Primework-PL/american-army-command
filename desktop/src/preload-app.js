@@ -32,6 +32,8 @@ contextBridge.exposeInMainWorld('aao285Desktop',{
    Object.fromEntries(['ArmyOps.ini','User.ini'].filter(n=>typeof o.settings.base[n]==='string').map(n=>[n,o.settings.base[n].slice(0,512*1024)])):{},
    set:Array.isArray(o.settings.set)?o.settings.set.slice(0,64).map(s=>({file:String(s.file),section:String(s.section),key:String(s.key),value:String(s.value)})):[]}:null}:{}),
  closeNative:()=>ipcRenderer.invoke('desktop:close-native'),
+ // PAC: remove the files PAC blocked on and open Game Files to download the originals
+ pacRepair:()=>ipcRenderer.invoke('desktop:pac-repair'),
  onNative:cb=>{if(typeof cb==='function')nativeListeners.add(cb);return ()=>nativeListeners.delete(cb);},
 });
 const mark=()=>{if(document.documentElement)document.documentElement.dataset.desktop='1';};

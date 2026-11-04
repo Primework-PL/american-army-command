@@ -26,6 +26,8 @@ export const TRACKER_KEYS=['tracker','honor','honorN','honorToNext','maxHonor','
  'sotBest','sotNoData','sotWeekOf','sotPerDay','sotPerWeek','sotPerMonth','sotHonorAll','sotChart','sotShowMore','sotHint'];
 
 // Ranked tab (matchmaking leaderboard per mode and season, /api/stats/ranked): its texts.
+// Ban banner on the jacket (owner 4 Nov): permanent / until a date, PAC (cheating) or staff.
+export const BAN_KEYS=['jkBannedPerm','jkBannedUntil','jkBannedPac','jkBannedStaff'];TRACKER_KEYS.push(...BAN_KEYS);
 export const RANKED_KEYS=['tkrTab','tkrLead','tkrElo','tkrLevel','tkrMatches','tkrWld','tkrWin','tkrNone','tkrSeason'];TRACKER_KEYS.push(...RANKED_KEYS);
 const SVG='http://www.w3.org/2000/svg';
 const svgEl=(html,cls,label)=>{const s=document.createElementNS(SVG,'svg');s.setAttribute('viewBox','0 0 24 24');if(cls)s.setAttribute('class',cls);
@@ -187,6 +189,8 @@ export function createTrackerUI(ctx){
   const av=el('span','avatar s128');ctx.paintAvatar(av,{username:p.name,avatar:p.avatar});
   const avWrap=el('div','jacket-av');avWrap.append(av,el('span','status-dot '+(p.online?'on':'off')));avWrap.title=p.online?t('online'):t('offline');
   const nameRow=el('div','name-row');nameRow.appendChild(el('h1','jacket-name'+(p.badge&&(p.badge.dev||p.badge.role==='owner')?' staff-red':''),p.name));{const rb=roleBadge(p.badge,'big');if(rb)nameRow.appendChild(rb);}
+  // Banned players: a red line under the name for everyone (permanent or until a date; PAC = anti-cheat).
+  const banLine=p.banned?(()=>{const b=el('div','jacket-ban');b.setAttribute('role','status');b.append(el('strong','',p.banned.permanent?t('jkBannedPerm'):t('jkBannedUntil',{d:dateStr(p.banned.until)})),el('span','',t(p.banned.pac?'jkBannedPac':'jkBannedStaff')));return b;})():null;
   const earlier=(p.nameHistory||[]).filter(h=>!h.current);
   if(earlier.length){const hw=el('div','hist-wrap'),hb2=el('button','hist-arrow');hb2.type='button';hb2.title=t('player_name_history');hb2.setAttribute('aria-expanded','false');hb2.textContent='▾';
    const pop=el('div','hist-pop glass hidden');pop.appendChild(i18nEl('span','label','player_name_history'));
@@ -199,7 +203,7 @@ export function createTrackerUI(ctx){
   const acts=el('div','jacket-actions');
   ctx.jacketActions?.(p,acts,{iconBtn,btnEl,own});
   const share=iconBtn('btn-outline icon-only','share',t('share_profile'),()=>copyText(share.lastChild,ctx.shareUrl(p.name)));share.title=t('share_profile');share.lastChild.dataset.i18n='share_profile';acts.appendChild(share);
-  const who=el('div','jacket-who');who.append(nameRow,meta,acts);
+  const who=el('div','jacket-who');who.append(nameRow,...(banLine?[banLine]:[]),meta,acts);
   const left=el('div','jacket-id');left.append(avWrap,who);
   // Honor box: the level in a badge, one bar, what is left (or Max honor); global/country position in the corner.
   const hb=el('div','honor-box'),hh=el('div','between');

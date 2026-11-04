@@ -1284,5 +1284,18 @@
 "ncClose":"Fermer",
 "ncHint":"le jeu s'ouvre dans sa propre fenêtre",
 "bannedSettingsFixed":"Interdit sur les serveurs AAO285, remis par défaut : {list}. Les admins ont été prévenus.",
-"pcAddress":"Jeu PC"
+"pcAddress":"Jeu PC",
+"jkBannedPerm":"Banni définitivement",
+"jkBannedUntil":"Banni jusqu'au {d}",
+"jkBannedPac":"PAC (Predator AntiCheat) : triche",
+"jkBannedStaff":"Banni par l'équipe",
+"pacTag":"PAC",
+"pacBanLine":"{name} a été banni définitivement pour triche ({cheat}).",
+"ncPacCheck":"PAC : vérification des fichiers du jeu",
+"ncPacFiles":"Predator AntiCheat · {p} %",
+"pacDetected":"PAC : infraction détectée",
+"pacDetectedShort":"PAC : infraction détectée.",
+"pacBlocked":"Des fichiers du jeu ont été modifiés ou ajoutés ({code}). Réparer restaure les fichiers d’origine, puis rejoins à nouveau.",
+"pacBannedPlay":"Ce compte ou cet ordinateur est banni par Predator AntiCheat ({code}).",
+"pacRepair":"Réparer les fichiers"
 }

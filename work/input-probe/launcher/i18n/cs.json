@@ -1284,5 +1284,18 @@
 "ncClose":"Zavřít",
 "ncHint":"hra se otevře ve vlastním okně",
 "bannedSettingsFixed":"Na serverech AAO285 nepovoleno, vráceno na výchozí: {list}. Admini byli upozorněni.",
-"pcAddress":"PC hra"
+"pcAddress":"PC hra",
+"jkBannedPerm":"Trvale zabanován",
+"jkBannedUntil":"Zabanován do {d}",
+"jkBannedPac":"PAC (Predator AntiCheat): podvádění",
+"jkBannedStaff":"Zabanován administrací",
+"pacTag":"PAC",
+"pacBanLine":"{name} dostal trvalý ban za podvádění ({cheat}).",
+"ncPacCheck":"PAC: kontrola herních souborů",
+"ncPacFiles":"Predator AntiCheat · {p}%",
+"pacDetected":"PAC: zjištěno porušení",
+"pacDetectedShort":"PAC: zjištěno porušení.",
+"pacBlocked":"Herní soubory byly změněny nebo přidány ({code}). Oprava obnoví původní soubory, pak se připoj znovu.",
+"pacBannedPlay":"Tento účet nebo počítač má ban od Predator AntiCheat ({code}).",
+"pacRepair":"Opravit soubory"
 }

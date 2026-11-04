@@ -365,6 +365,8 @@ class AdminConsole:
                 return 200,{'servers':[{'id':h[:12],**{k:v for k,v in x.items()}} for h,x in reg.items()]},None
             m=re.fullmatch(r'/api/admin/logs/([a-z0-9@.-]+)',path)
             if m:return 200,{'lines':self.logs(m.group(1),query.get('lines',200))},None
+            # PAC (Predator AntiCheat, pac.py): detections, hardware bans, signatures.
+            if path=='/api/admin/pac' and getattr(self,'pac',None):return 200,self.pac.admin_view(query),None
             if path=='/api/admin/reports':
                 st=query.get('status','open');rows=[r for r in self.reports.items if st=='all' or r.get('status','open')==st]
                 counts={k:sum(1 for r in self.reports.items if r.get('status','open')==k) for k in ('open','resolved','dismissed')}
@@ -472,6 +474,24 @@ class AdminConsole:
             if not MAP_NAME.match(mp):raise AdminError(400,'Map: package name such as Urban_Assault')
             if not nm.strip() or any(c in nm for c in '\n\r="$`\\'):raise AdminError(400,'Name: one line, no quotes')
             r=self._control('create',sid,who,map=mp,name=nm);self.audit(who,'server.create',sid,{'map':mp,'name':nm},ip);return 200,r,None
+        # PAC: a detection's status, permanent ban for cheating (account + machine + red chat line), signatures, hardware bans.
+        if path.startswith('/api/admin/pac/') and getattr(self,'pac',None):
+            from pac import PacError
+            act=path[len('/api/admin/pac/'):]
+            try:
+                if act=='detection':
+                    d=self.pac.set_status(str(body.get('id','')),str(body.get('status','')),body.get('note',''),who);self.audit(who,'pac.detection.'+d['status'],d['player'],{'id':d['id'],'note':d.get('note')},ip);return 200,d,None
+                if act=='ban':
+                    self.step_up(who,body.get('code'));name=str(body.get('player',''));cheat=str(body.get('cheat',''))
+                    b=self.pac.manual_ban(name,cheat,who);self.audit(who,'pac.ban',name,{'cheat':cheat},ip);return 200,{'ban':b},None
+                if act=='signature':
+                    s=self.pac.add_signature(body.get('kind'),body.get('value'),body.get('name'),who);self.audit(who,'pac.signature.add',s['name'],{'kind':s['kind'],'value':s['value']},ip);return 200,s,None
+                if act=='signature/delete':
+                    self.pac.remove_signature(str(body.get('id','')));self.audit(who,'pac.signature.delete',str(body.get('id','')),ip=ip);return 200,{'ok':True},None
+                if act=='hwban/delete':
+                    self.pac.lift_hwban(str(body.get('id','')));self.audit(who,'pac.hwban.lift',str(body.get('id','')),ip=ip);return 200,{'ok':True},None
+            except PacError as e:raise AdminError(e.status,str(e))
+            raise AdminError(404,'Unknown PAC action')
         m=re.fullmatch(r'/api/admin/report/(\d+)',path)
         if m:
             r=self.reports.resolve(m.group(1),body.get('status','resolved'),body.get('note',''),who);self.audit(who,'report.'+r['status'],str(r['id']),{'note':r.get('note'),'target':r.get('target')},ip);return 200,r,None

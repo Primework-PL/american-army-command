@@ -1284,5 +1284,18 @@
 "ncClose":"Schließen",
 "ncHint":"das Spiel öffnet sich in einem eigenen Fenster",
 "bannedSettingsFixed":"Auf AAO285-Servern nicht erlaubt, auf Standard zurückgesetzt: {list}. Die Admins wurden informiert.",
-"pcAddress":"PC-Spiel"
+"pcAddress":"PC-Spiel",
+"jkBannedPerm":"Dauerhaft gesperrt",
+"jkBannedUntil":"Gesperrt bis {d}",
+"jkBannedPac":"PAC (Predator AntiCheat): Cheaten",
+"jkBannedStaff":"Von der Administration gesperrt",
+"pacTag":"PAC",
+"pacBanLine":"{name} wurde dauerhaft wegen Cheatens gesperrt ({cheat}).",
+"ncPacCheck":"PAC: Spieldateien werden geprüft",
+"ncPacFiles":"Predator AntiCheat · {p}%",
+"pacDetected":"PAC: Verstoß erkannt",
+"pacDetectedShort":"PAC: Verstoß erkannt.",
+"pacBlocked":"Spieldateien wurden verändert oder hinzugefügt ({code}). Reparieren stellt die Originaldateien wieder her, danach erneut beitreten.",
+"pacBannedPlay":"Dieses Konto oder dieser Computer ist von Predator AntiCheat gesperrt ({code}).",
+"pacRepair":"Dateien reparieren"
 }

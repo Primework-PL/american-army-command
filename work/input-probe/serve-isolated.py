@@ -5,6 +5,7 @@ from pathlib import Path
 import argparse,json,os,re,time
 from accounts import Accounts,AccountError
 from settings_policy import check_files as check_settings_files,summary as settings_summary
+from pac import Pac,PacError
 from oauth import OAuth,OAuthError
 from udp_relay import Relay
 from chat import Chat,ChatError
@@ -47,6 +48,8 @@ def server_class_of(entry):return entry.get('classInfo') or UNCLASSIFIED
 OAUTH=OAuth(str(DATA/'oauth.json'))
 # Staff tools on play (staff.py) share the accounts, chat, reports and audit log with the admin console.
 STAFF=Staff(ACCOUNTS,CHAT,REPORTS,ADMIN.audit,STATS)
+# PAC: Predator AntiCheat (pac.py, docs/PAC-PLAN.md): detections, signatures, hardware bans; reports to staff, red line in the chat.
+PAC=Pac(str(DATA/'aa-pac.json'),ACCOUNTS,REPORTS,CHAT);ADMIN.pac=PAC
 DMS=DirectMessages(str(DATA/'aa-dm.json'));ADMIN.dm=DMS
 GIFS=Gifs()
 # Clans (clans.py, aa-clans.json); their stats are the members' tracked stats summed by stats_api/clan_tracker.
@@ -307,8 +310,15 @@ class Handler(SimpleHTTPRequestHandler):
     u=ACCOUNTS.user(t);files=b.get('files') if isinstance(b.get('files'),dict) else {}
     files={k:v for k,v in files.items() if k in ('ArmyOps.ini','User.ini') and isinstance(v,str) and len(v.encode())<=512*1024}
     bad,fixed=check_settings_files(files)
-    if bad:REPORTS.system_alert(u,f"Banned settings ({str(b.get('source') or 'desktop')[:20]}, {str(b.get('stage') or '')[:20]}): "+'; '.join(settings_summary(bad)))
+    if bad:PAC.report(u,'settings',[{'kind':'ini','path':v['file'],'detail':s} for v,s in zip(bad,settings_summary(bad))],b.get('hwid'),b.get('stage'),b.get('source') or 'desktop',self._ip())
     return self._json(200,{'violations':bad,'fixed':fixed})
+   # PAC reports from the desktop app (files before a start, the game process while it runs) -> {action, code}:
+   # ok, fixed, block (no start on our servers), review (staff look), ban (signature: permanent, chat line).
+   if path=='/api/pac/report':
+    u=ACCOUNTS.user(t)
+    try:return self._json(200,PAC.report(u,str(b.get('layer') or ''),b.get('findings'),b.get('hwid'),b.get('stage'),b.get('source'),self._ip()))
+    except PacError as e:return self._json(e.status,{'error':str(e)})
+   if path=='/api/pac/status':return self._json(200,PAC.status(ACCOUNTS.user(t),b.get('hwid')))
    if path=='/api/rename':u=ACCOUNTS.rename(t,b.get('username'));return self._json(200,{'ok':True,'nextRenameAt':ACCOUNTS.next_rename_at(u)})
    if path in ('/api/chat','/api/chat/react','/api/dm/send'):
     u=ACCOUNTS.user(t)

@@ -1284,5 +1284,18 @@
 "ncClose":"Sluiten",
 "ncHint":"het spel opent in een eigen venster",
 "bannedSettingsFixed":"Niet toegestaan op AAO285-servers, teruggezet naar standaard: {list}. De admins zijn op de hoogte gebracht.",
-"pcAddress":"pc-spel"
+"pcAddress":"pc-spel",
+"jkBannedPerm":"Permanent verbannen",
+"jkBannedUntil":"Verbannen tot {d}",
+"jkBannedPac":"PAC (Predator AntiCheat): valsspelen",
+"jkBannedStaff":"Verbannen door de staf",
+"pacTag":"PAC",
+"pacBanLine":"{name} is permanent verbannen wegens valsspelen ({cheat}).",
+"ncPacCheck":"PAC: spelbestanden controleren",
+"ncPacFiles":"Predator AntiCheat · {p}%",
+"pacDetected":"PAC: overtreding gedetecteerd",
+"pacDetectedShort":"PAC: overtreding gedetecteerd.",
+"pacBlocked":"Spelbestanden zijn gewijzigd of toegevoegd ({code}). Herstellen zet de originele bestanden terug; doe daarna opnieuw mee.",
+"pacBannedPlay":"Dit account of deze computer is verbannen door Predator AntiCheat ({code}).",
+"pacRepair":"Bestanden herstellen"
 }

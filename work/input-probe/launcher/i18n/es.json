@@ -1284,5 +1284,18 @@
 "ncClose":"Cerrar",
 "ncHint":"el juego se abre en su propia ventana",
 "bannedSettingsFixed":"No permitido en los servidores de AAO285, restablecido al valor por defecto: {list}. Los admins han sido avisados.",
-"pcAddress":"Juego de PC"
+"pcAddress":"Juego de PC",
+"jkBannedPerm":"Baneado permanentemente",
+"jkBannedUntil":"Baneado hasta el {d}",
+"jkBannedPac":"PAC (Predator AntiCheat): trampas",
+"jkBannedStaff":"Baneado por el staff",
+"pacTag":"PAC",
+"pacBanLine":"{name} ha sido baneado permanentemente por hacer trampas ({cheat}).",
+"ncPacCheck":"PAC: comprobando los archivos del juego",
+"ncPacFiles":"Predator AntiCheat · {p}%",
+"pacDetected":"PAC: infracción detectada",
+"pacDetectedShort":"PAC: infracción detectada.",
+"pacBlocked":"Se han modificado o añadido archivos del juego ({code}). Reparar restaura los originales; después vuelve a entrar.",
+"pacBannedPlay":"Esta cuenta o este equipo está baneado por Predator AntiCheat ({code}).",
+"pacRepair":"Reparar archivos"
 }
