@@ -1,0 +1,6 @@
+#!/bin/sh
+# Fails when the exe imports a function Windows XP SP3 does not have (Vista+ APIs a toolchain or library might pull in).
+exe=$1; imports=$(objdump -p "$exe" | awk '/DLL Name:/{d=$3} /^\t[0-9a-f]+ +<none> +[0-9a-f]+ +/{print d":"$4}')
+bad=$(echo "$imports" | grep -E ":(GetTickCount64|.*SRWLock.*|.*ConditionVariable.*|InitOnce.*|CreateEventEx.|CreateMutexEx.|CreateSemaphoreEx.|InitializeCriticalSectionEx|Fls(Alloc|Free|GetValue|SetValue)|GetFileInformationByHandleEx|SetFileInformationByHandle|GetFinalPathNameByHandle.|QueryFullProcessImageName.|CompareStringEx|LCIDToLocaleName|LocaleNameToLCID|GetLocaleInfoEx|GetUserDefaultLocaleName|CreateSymbolicLink.|CancelIoEx|GetSystemTimePreciseAsFileTime|GetErrorMode|SetThreadErrorMode|AddDllDirectory|SetDefaultDllDirectories|GetCurrentProcessorNumber|RegGetValue.|RegDeleteTree.|SHGetKnownFolderPath|TaskDialog.*|SetProcessDPIAware|BCrypt.*|WSAPoll|inet_pton|inet_ntop|InetPton.|InetNtop.|_gmtime64_s|gmtime_s|_localtime64_s|_wfopen_s|fopen_s|_get_errno|strerror_s|_vsnprintf_s|_ctime64_s|GetDpiForWindow|K32.*|GetLogicalProcessorInformationEx|InitializeProcThreadAttributeList)$" || true)
+if [ -n "$bad" ]; then echo "NOT XP-COMPATIBLE imports:"; echo "$bad"; exit 1; fi
+echo "XP import check OK ($(echo "$imports" | wc -l) imports from $(echo "$imports" | cut -d: -f1 | sort -u | tr '\n' ' '))"
