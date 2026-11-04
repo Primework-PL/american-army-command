@@ -3,6 +3,18 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-04 [PC] First bug reports #1-#3 fixed (live, backup /root/backup-bugs-2303)
+
+- **#3 / #2 (^this.is.alex, Linux, Chromium + Firefox):** "Engine init boundary: Unexpected write path
+  save\^this.is.alex.dat". Account names allow = [ ] { } ( ) | ^ ~ ! * + but test-core.mjs only let the game write
+  save\<name>.dat with [A-Za-z0-9_.-]: every such player stopped at the profile write in the browser. 397c373 allows the
+  account-name characters (no slashes). #2 ("Files fail to download", Firefox, no log) is most likely the same.
+- **#1 (radny, Linux AppImage, NVIDIA 840M, 10-12 fps, CPU 100%):** renderer was WebGPU (auto) under Electron's
+  --enable-unsafe-webgpu on Linux while the GPU's WebGL driver was there. Auto = WebGL2 on Linux now (WebGPU still
+  selectable), and d3d-webgpu.mjs refuses software adapters (fallback / SwiftShader / llvmpipe / lavapipe) everywhere.
+- Open: the native Windows client cannot create save\<name>.dat when the name holds | or * (Windows file names); not
+  reported yet, check with such a name in the app. Bug statuses / replies left to the owner (mails go to reporters).
+
 ## 2026-11-04 [PC] Medals (jacket, website Tracker, in-game player card)
 
 - a918301: medals.py computes them from the Tracker totals (test-medals.py in npm test): Marksman kills 100/1,000/5,000,
