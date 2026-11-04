@@ -28,6 +28,8 @@ SETTING_FLAGS={'muteInBackground','invertMouse','rawMouse','lockKeys','fpsBar','
 EMAIL_RE=re.compile(r'^[^@\s<>"]+@[^@\s<>"]+\.[^@\s<>"]+$')
 TOKEN_TTL={'verify':86400,'reset':3600,'lock':7*86400}
 CODE_TTL=600;CODE_TRIES=5
+LOGIN_CODE_ALPHABET='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';LOGIN_CODE_LEN=8;LOGIN_CODE_TTL=600
+LOGIN_CODE_BAD='Invalid or expired sign-in code'
 class AccountError(Exception):
  def __init__(self,status,message,extra=None):super().__init__(message);self.status=status;self.extra=extra or {}
 class Accounts:
@@ -176,6 +178,35 @@ class Accounts:
    if x:self._save()
   if not x or x['expires']<time.time() or x['user']!=self._key(str(username)):raise AccountError(401,'Nieprawidłowy bilet gry')
   return self.data['users'][x['user']]
+ # Sign-in code for the AAO285 Classic launcher (Windows XP, desktop/xp): accounts made with Google/Discord have no
+ # password, so a signed-in player asks play.aao285.gg for a code and types it there. 8 characters from an alphabet
+ # without look-alikes (no 0/O, 1/I), one active code per account (a new one replaces it), one use, 10 minutes.
+ # Only SHA-256 of the code is stored; brute force is held back by ratelimit.py in serve-isolated.py.
+ def new_login_code(self,token,now=None):
+  """Returns (code, expiresAt) for the signed-in account; any earlier code of that account stops working."""
+  user=self.user(token);now=int(now or time.time())
+  code=''.join(secrets.choice(LOGIN_CODE_ALPHABET) for _ in range(LOGIN_CODE_LEN))
+  with self.lock:
+   codes={k:x for k,x in self.data.get('loginCodes',{}).items() if x['expires']>now}
+   codes[user['id']]={'hash':hashlib.sha256(code.encode()).hexdigest(),'expires':now+LOGIN_CODE_TTL}
+   self.data['loginCodes']=codes;self._save()
+  return code,now+LOGIN_CODE_TTL
+ @staticmethod
+ def normalize_login_code(code):return re.sub(r'[\s\-]','',str(code or '')).upper()[:32]
+ def redeem_login_code(self,code,now=None):
+  """One-use: a session token (same as login) for the code's account, or AccountError 401 / 403 (banned)."""
+  now=now or time.time();h=hashlib.sha256(self.normalize_login_code(code).encode()).hexdigest();hit=None
+  with self.lock:
+   codes=self.data.get('loginCodes',{})
+   for uid,x in list(codes.items()):  # every entry compared, constant time each: no early exit on a match
+    if hmac.compare_digest(x['hash'],h) and hit is None:hit=uid
+   x=codes.pop(hit,None) if hit else None
+   if x:self._save()
+  if not x or x['expires']<=now:raise AccountError(401,LOGIN_CODE_BAD)
+  user=self.by_id(hit)
+  if not user:raise AccountError(401,LOGIN_CODE_BAD)
+  self._check_ban(user)
+  return self._session(self._key(user['username']))
  def logout(self,token):
   with self.lock:
    if self.data['sessions'].pop(token,None):self._save()

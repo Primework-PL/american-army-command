@@ -357,6 +357,11 @@
         <ul class="dl-facts row"><li><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="m9.5 16.6-4.1-4.1 1.4-1.4 2.7 2.7 7.7-7.7 1.4 1.4z"/></svg><span data-i18n="dlBrowserF1"></span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="m9.5 16.6-4.1-4.1 1.4-1.4 2.7 2.7 7.7-7.7 1.4 1.4z"/></svg><span data-i18n="dlBrowserF2"></span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="m9.5 16.6-4.1-4.1 1.4-1.4 2.7 2.7 7.7-7.7 1.4 1.4z"/></svg><span data-i18n="dlBrowserF3"></span></li></ul></div>
       <button type="button" class="btn btn-outline" id="dlPlayBrowser" data-i18n="dlBrowserGo">Play now</button>
     </article>
+    <article class="dl-alt dl-code hidden" id="dlClassicCode">
+      <span class="dl-alt-ico" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="8" cy="15" r="4.5"/><path d="M11.2 11.8 20 3M16.5 6.5l2.5 2.5M14 9l2 2"/></svg></span>
+      <div class="dl-alt-body"><h3 data-i18n="lcTitle">Sign-in code for the Classic launcher</h3><p data-i18n="lcDlText"></p></div>
+      <div class="login-code" data-login-code><div class="actions"><button type="button" class="btn btn-outline lc-new" data-i18n="lcNew">Get a code</button></div><div class="lc-show hidden"><output class="lc-code mono"></output><button type="button" class="btn btn-outline lc-copy" data-i18n="lcCopy">Copy</button></div><span class="hint lc-left" role="status"></span><p class="field-error lc-err hidden" role="alert"></p></div>
+    </article>
     <article class="dl-alt">
       <span class="dl-alt-ico" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="4" width="17" height="6.5" rx="1.6"/><rect x="3.5" y="13.5" width="17" height="6.5" rx="1.6"/><path d="M7 7.25h.01M7 16.75h.01M11 7.25h6M11 16.75h6"/></svg></span>
       <div class="dl-alt-body"><h3 data-i18n="dlHostTitle">Host a server</h3><p data-i18n="dlHostText"></p></div>
@@ -437,6 +442,8 @@
       <input class="input" id="psNew" name="password" type="password" minlength="8" autocomplete="new-password" data-i18n-placeholder="newPassword">
       <div class="actions ps-end"><button type="submit" class="btn btn-outline" data-i18n="save">Save</button></div></form>
     <div class="field"><span class="label" data-i18n="linkedAccounts">Sign-in</span><p class="hint" id="psLinked"></p></div>
+    <div class="field" id="psLoginCode"><span class="label" data-i18n="lcTitle">Sign-in code for the Classic launcher</span><p class="hint" data-i18n="lcHint"></p>
+      <div class="login-code" data-login-code><div class="actions"><button type="button" class="btn btn-outline lc-new" data-i18n="lcNew">Get a code</button></div><div class="lc-show hidden"><output class="lc-code mono"></output><button type="button" class="btn btn-outline lc-copy" data-i18n="lcCopy">Copy</button></div><span class="hint lc-left" role="status"></span><p class="field-error lc-err hidden" role="alert"></p></div></div>
     <form id="psEmailForm" class="field" novalidate><span class="label" data-i18n="psEmail">Email</span>
       <p class="hint" id="psEmailState"></p>
       <div class="actions"><input class="input" id="psEmail" name="email" type="email" autocomplete="email" placeholder="you@example.com"><button type="submit" class="btn btn-outline" id="psEmailSend" data-i18n="psEmailSend">Send code</button></div>

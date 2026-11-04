@@ -1397,5 +1397,13 @@
 "pacNoMatch":"Nema odgovarajućeg igrača.",
 "pacTypeMore":"Upiši barem dva znaka: ime igrača (i ranije), GUID od 32 znaka ili 8-znamenkasti GUID.",
 "pacBannedNow":"Trenutno zabranjen",
-"pacFrom":"Dao: {who}"
+"pacFrom":"Dao: {who}",
+"lcTitle":"Kod za prijavu u launcher Classic",
+"lcHint":"AAO285 Classic (Windows XP do 11) prijavljuje se imenom igrača i lozinkom. Račun si napravio preko Googlea ili Discorda? Ovdje generiraj kod i upiši ga u Classic pod „Prijava kodom”. Vrijedi jednom, 10 minuta; novi kod zamjenjuje prethodni.",
+"lcDlText":"Za AAO285 Classic, naš launcher za starije Windowse (XP SP3 i noviji). Računi s Googlea ili Discorda tamo se prijavljuju jednokratnim kodom.",
+"lcNew":"Dohvati kod",
+"lcAgain":"Novi kod",
+"lcCopy":"Kopiraj",
+"lcLeft":"Vrijedi još {t}",
+"lcExpired":"Kod je istekao. Dohvati novi."
 }

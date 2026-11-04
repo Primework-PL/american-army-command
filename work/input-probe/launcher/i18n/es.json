@@ -1397,5 +1397,13 @@
 "pacNoMatch":"Ningún jugador coincide.",
 "pacTypeMore":"Escribe al menos dos caracteres: un nombre (también anteriores), el GUID de 32 caracteres o el GUID de 8 dígitos.",
 "pacBannedNow":"Baneado ahora",
-"pacFrom":"Por {who}"
+"pacFrom":"Por {who}",
+"lcTitle":"Código de inicio de sesión para el launcher Classic",
+"lcHint":"AAO285 Classic (Windows XP a 11) inicia sesión con nombre de jugador y contraseña. ¿Creaste tu cuenta con Google o Discord? Genera aquí un código e introdúcelo en Classic en «Iniciar sesión con un código». Sirve una vez, durante 10 minutos; un código nuevo sustituye al anterior.",
+"lcDlText":"Para AAO285 Classic, nuestro launcher para Windows antiguos (XP SP3 y posteriores). Las cuentas de Google o Discord inician sesión allí con un código de un solo uso.",
+"lcNew":"Obtener código",
+"lcAgain":"Código nuevo",
+"lcCopy":"Copiar",
+"lcLeft":"Válido durante {t}",
+"lcExpired":"El código ha caducado. Obtén uno nuevo."
 }

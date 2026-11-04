@@ -346,12 +346,20 @@ class Handler(SimpleHTTPRequestHandler):
    if path=='/api/bugs' or path.startswith('/api/bugs/'):return self._bugs(method,path,t)
    if method!='POST':raise AccountError(404,'Nieznany adres API')
    b=self._body()
-   if path in ('/api/register','/api/login'):PAC.gate_check(self._ip(),b.get('hwid'),b.get('macs'))
+   if path in ('/api/register','/api/login','/api/login-code/redeem'):PAC.gate_check(self._ip(),b.get('hwid'),b.get('macs'))
    if path=='/api/register':return self._pac_signed(b,ACCOUNTS.register(b.get('username'),b.get('password'),b.get('email',''),b.get('country') or None))
    if path=='/api/oauth/complete':
     token=ACCOUNTS.complete_oauth(self._cookie('aa_pending'),b.get('username'),b.get('country'))
     return self._send(200,json.dumps({'ok':True}),'application/json; charset=utf-8',[cookie_header(COOKIE,token,30*86400),cookie_header('aa_pending','',0,'Lax')])
    if path=='/api/login':return self._pac_signed(b,ACCOUNTS.login(b.get('username'),b.get('password')))
+   # Sign-in code (accounts.py new_login_code): shown on play to a signed-in player, typed into the AAO285 Classic
+   # launcher (or any app) that has no Google/Discord sign-in. Redeem = /api/login with a code: same session cookie, PAC
+   # net-ban and account-ban checks, PAC identity record with the client's source + "-code" (signed in with a code).
+   if path=='/api/login-code/new':
+    code,exp=ACCOUNTS.new_login_code(t);return self._json(200,{'code':code,'expiresAt':exp,'ttl':max(0,exp-int(time.time()))})
+   if path=='/api/login-code/redeem':
+    src=re.sub(r'[^a-z]','',str(b.get('source') or 'web').lower())[:12] or 'web'
+    return self._pac_signed({**b,'source':src+'-code'},ACCOUNTS.redeem_login_code(b.get('code')))
    if path=='/api/oauth/link':
     token=ACCOUNTS.confirm_link_code(self._cookie('aa_pending'),b.get('code'))
     return self._send(200,json.dumps({'ok':True}),'application/json; charset=utf-8',[cookie_header(COOKIE,token,30*86400),cookie_header('aa_pending','',0,'Lax')])
@@ -642,11 +650,14 @@ class Handler(SimpleHTTPRequestHandler):
   if not isinstance(self._peeked,dict):return self._json(400,{'error':'Bad request'})
   ip=self._ip();name=str(self._peeked.get('username') or '')[:64]
   try:
-   if path=='/api/login':LIMITER.check(ip,name)
+   if path=='/api/login-code/redeem':LIMITER.code_check(ip)
+   elif path=='/api/login':LIMITER.check(ip,name)
    else:LIMITER.register_check(ip)
   except Limited as e:return self._send(429,json.dumps({'error':str(e),'retryAfter':e.retry_after}),'application/json; charset=utf-8',headers=[('Retry-After',str(e.retry_after))])
   self._status=None;self._api('POST')
-  if path=='/api/login':
+  if path=='/api/login-code/redeem':
+   if self._status==401:LIMITER.code_failed(ip)
+  elif path=='/api/login':
    if self._status==200:LIMITER.succeeded(ip,name)
    elif self._status==401:LIMITER.failed(ip,name)
   elif self._status==200:LIMITER.registered(ip)
@@ -657,7 +668,7 @@ class Handler(SimpleHTTPRequestHandler):
     path=self.path.split('?')[0]
     if not path.startswith(CSRF_EXEMPT) and cross_site(self.headers):return self._json(403,{'error':'Cross-site request refused'})
     # Limits apply to everything that comes through nginx (X-Real-IP); direct local calls (tests, tools) are not limited.
-    if path in ('/api/login','/api/register') and self.headers.get('X-Real-IP'):return self._limited_auth(path)
+    if path in ('/api/login','/api/register','/api/login-code/redeem') and self.headers.get('X-Real-IP'):return self._limited_auth(path)
     return self._api('POST')
   finally:self._peeked=None
   if self.path!='/__test-result':self.send_error(404);return

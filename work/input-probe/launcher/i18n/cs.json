@@ -1397,5 +1397,13 @@
 "pacNoMatch":"Žádný hráč neodpovídá.",
 "pacTypeMore":"Napiš aspoň dva znaky: jméno hráče (i dřívější), 32znakový GUID nebo 8místný GUID.",
 "pacBannedNow":"Nyní zabanován",
-"pacFrom":"Udělil: {who}"
+"pacFrom":"Udělil: {who}",
+"lcTitle":"Přihlašovací kód pro launcher Classic",
+"lcHint":"AAO285 Classic (Windows XP až 11) se přihlašuje jménem hráče a heslem. Založil sis účet přes Google nebo Discord? Vygeneruj si tu kód a zadej ho v Classic pod „Přihlásit kódem“. Funguje jednou, 10 minut; nový kód nahradí předchozí.",
+"lcDlText":"Pro AAO285 Classic, náš launcher pro starší Windows (XP SP3 a novější). Účty z Googlu nebo Discordu se tam přihlašují jednorázovým kódem.",
+"lcNew":"Získat kód",
+"lcAgain":"Nový kód",
+"lcCopy":"Kopírovat",
+"lcLeft":"Platí ještě {t}",
+"lcExpired":"Platnost kódu vypršela. Získej nový."
 }

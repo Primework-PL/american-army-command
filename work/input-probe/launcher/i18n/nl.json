@@ -1397,5 +1397,13 @@
 "pacNoMatch":"Geen speler gevonden.",
 "pacTypeMore":"Typ minstens twee tekens: een spelernaam (ook eerdere), de 32-tekens GUID of de 8-cijferige GUID.",
 "pacBannedNow":"Nu verbannen",
-"pacFrom":"Door {who}"
+"pacFrom":"Door {who}",
+"lcTitle":"Inlogcode voor de Classic-launcher",
+"lcHint":"AAO285 Classic (Windows XP t/m 11) logt in met spelersnaam en wachtwoord. Account gemaakt met Google of Discord? Vraag hier een code aan en vul die in Classic in onder \"Inloggen met een code\". Hij werkt één keer, 10 minuten lang; een nieuwe code vervangt de vorige.",
+"lcDlText":"Voor AAO285 Classic, onze launcher voor oudere Windows-versies (XP SP3 en nieuwer). Accounts van Google of Discord loggen daar in met een eenmalige code.",
+"lcNew":"Code aanvragen",
+"lcAgain":"Nieuwe code",
+"lcCopy":"Kopiëren",
+"lcLeft":"Nog {t} geldig",
+"lcExpired":"De code is verlopen. Vraag een nieuwe aan."
 }

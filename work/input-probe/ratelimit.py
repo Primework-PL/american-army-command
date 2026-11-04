@@ -42,6 +42,16 @@ class AuthLimiter:
  def succeeded(self,ip,name):
   n=str(name or '').lower()
   with self.lock:self.fails.pop('user:'+n,None);self.fails.pop('pair:'+str(ip)+'|'+n,None)
+ # Sign-in codes (POST /api/login-code/redeem): there is no account name to count against, so only per address, on
+ # their own key ('code:'): FREE wrong codes in WINDOW, then the same exponential backoff as wrong passwords.
+ def code_check(self,ip,now=None):
+  now=now or time.time()
+  with self.lock:
+   w=self._wait('code:'+str(ip),now)
+   if len(self.fails)>50000:self.fails.clear()
+  if w>0:raise Limited(w)
+ def code_failed(self,ip,now=None):
+  with self.lock:k='code:'+str(ip);self.fails.setdefault(k,[]).append(now or time.time());self.fails[k]=self.fails[k][-64:]
  def register_check(self,ip,now=None):
   """Raises Limited when this address used up its hourly or daily allowance of new accounts."""
   now=now or time.time()

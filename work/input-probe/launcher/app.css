@@ -1245,3 +1245,9 @@ body.hub .page-view .page{padding:var(--frame-top) var(--frame-x) calc(var(--fra
 @media (max-width:760px){.srow .strack,.srow-head .strack-h{display:none}}
 /* class tag and Stats tag never cut ("OFICJ..."); the server name takes the ellipsis */
 .browser .srow .line .tag-official,.browser .srow .strack .tag,body.hub .srow .strack .tag{flex:none;max-width:none;overflow:visible}
+/* Sign-in code for AAO285 Classic (Edit profile, Downloads) */
+.login-code{display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.lc-show{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.lc-code{font-size:26px;letter-spacing:.18em;padding:6px 14px;border-radius:6px;background:rgba(0,0,0,.35);box-shadow:inset 0 0 0 1px rgba(217,164,65,.45);color:var(--aac-text);user-select:all}
+.dl-code .login-code{align-items:flex-end;text-align:right}
+@media (max-width:860px){.dl-code .login-code{align-items:flex-start;text-align:left}}

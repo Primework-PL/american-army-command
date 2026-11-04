@@ -15,15 +15,16 @@
 extern char *g_account_ini[2];
 #define T(en,plx) (pl?L##plx:L##en)
 #define WM_APP_API (WM_APP+10)
+#define IDC_CODE 101/* Enter in the sign-in code field */
 enum{AT_ME=1,AT_LOGIN,AT_SERVERS,AT_SAVE,AT_LOGOUT,AT_INI};
 enum{V_LOGIN,V_HOME};
 /* clickable regions, rebuilt on every paint */
-enum{H_NONE,H_LOGIN,H_REGISTER,H_SITE,H_SETTINGS,H_ACCOUNT,H_SERVER,H_JOIN,H_REFRESH,H_INSTALL,H_PAUSE,H_REPAIR,H_FOLDER,
+enum{H_NONE,H_LOGIN,H_CODE,H_REGISTER,H_SITE,H_SETTINGS,H_ACCOUNT,H_SERVER,H_JOIN,H_REFRESH,H_INSTALL,H_PAUSE,H_REPAIR,H_FOLDER,
  H_CLOSESET,H_TAB,H_SEG,H_RANGE,H_CHECK,H_SELECT,H_INI_SAVE,H_INI_GAME,H_INI_FILE,H_INI_CLEAR,H_DEFAULTS};
 typedef struct{RECT r;int id,arg,arg2;}hit;
 static hit hits[160];static int nhits;static int hover_id=-1,hover_arg=-1,hover_arg2=-1;
 
-static HWND hw,hUser,hPass,hSrvPass,hIni[2];static HBRUSH field_brush;static int pl,view=V_LOGIN,set_open,tab,busy;
+static HWND hw,hUser,hPass,hCode,hSrvPass,hIni[2];static HBRUSH field_brush;static int pl,view=V_LOGIN,set_open,tab,busy;
 static char g_name[40];static WCHAR g_dir[MAX_PATH]=L"C:\\AAO285";static json *g_servers;static int sel_server,g_ready_files=-1,g_missing_files;static long long g_missing_bytes;
 static WCHAR g_status[400],g_auth_err[300],g_ini_msg[300];static int status_err,ini_err;static int game_state;/* 0 idle 1 starting 2 in game */
 static int res_w[64],res_h[64],res_n;static int drag_row=-1;static RECT drag_rect;
@@ -103,7 +104,8 @@ static void save_settings(void){sb b={0};int i;sb_add(&b,"{");
 static WNDPROC edit_proc;
 static LRESULT CALLBACK edit_sub(HWND h,UINT m,WPARAM w,LPARAM l){
  if(m==WM_KEYDOWN&&w==VK_RETURN&&(h==hUser||h==hPass)){PostMessageW(hw,WM_COMMAND,IDOK,0);return 0;}
- if(m==WM_CHAR&&w==VK_RETURN&&(h==hUser||h==hPass))return 0;
+ if(m==WM_KEYDOWN&&w==VK_RETURN&&h==hCode){PostMessageW(hw,WM_COMMAND,IDC_CODE,0);return 0;}
+ if(m==WM_CHAR&&w==VK_RETURN&&(h==hUser||h==hPass||h==hCode))return 0;
  if(m==WM_KEYDOWN&&w=='A'&&GetKeyState(VK_CONTROL)<0){SendMessageW(h,EM_SETSEL,0,-1);return 0;}
  if(m==WM_SETFOCUS||m==WM_KILLFOCUS)InvalidateRect(hw,NULL,FALSE);
  return CallWindowProcW(edit_proc,h,m,w,l);}
@@ -140,20 +142,23 @@ static void top_bar(HDC dc,int W){
   ui_text(dc,F_BODYB,C_TEXT,x+48,26,n,0);ui_text(dc,F_SMALL,C_MUTED,x+48,44,T("Account","Konto"),0);add_hit(x,22,nw+64,44,H_ACCOUNT,0,0);}}
 
 static void draw_login(HDC dc,int W,int H){
- int cw=460,ch=480,x=(W-cw)/2,y=(H-ch)/2+30,yy;RECT r;if(y<96)y=96;
+ int cw=460,ch=548,x=(W-cw)/2,y=(H-ch)/2+30,yy;RECT r;if(y<80)y=80;
  ui_round(dc,x,y,cw,ch,10,A_GLASS,A_EDGE);
  ui_text(dc,F_TITLE,C_TEXT,x+36,y+30,T("SIGN IN TO PLAY","ZALOGUJ SIĘ, ABY GRAĆ"),1);
  ui_round(dc,x+36,y+88,cw-72,62,6,A_TILE,0);
  r.left=x+50;r.top=y+98;r.right=x+cw-50;r.bottom=y+146;
  ui_text_box(dc,F_BODY,C_BODY,r,T("Player accounts live on our own server. Old americasarmy.com accounts no longer work: those servers are gone.","Konta graczy działają na naszym własnym serwerze. Stare konta americasarmy.com nie zadziałają, bo tamte serwery już nie istnieją."),DT_WORDBREAK,0);
- yy=y+170;label(dc,x+36,yy,T("ACCOUNT NAME","NAZWA GRACZA"),C_MUTED);field(dc,hUser,x+36,yy+22,cw-72,44,0);
+ yy=y+162;label(dc,x+36,yy,T("ACCOUNT NAME","NAZWA GRACZA"),C_MUTED);field(dc,hUser,x+36,yy+22,cw-72,44,0);
  yy+=82;label(dc,x+36,yy,T("PASSWORD","HASŁO"),C_MUTED);field(dc,hPass,x+36,yy+22,cw-72,44,0);
  yy+=78;if(g_auth_err[0]){r.left=x+36;r.top=yy;r.right=x+cw-36;r.bottom=yy+20;ui_text_box(dc,F_BODY,C_RED,r,g_auth_err,DT_END_ELLIPSIS|DT_SINGLELINE,0);}
  yy+=24;button(dc,x+36,yy,cw-72,50,busy?T("SIGNING IN...","LOGOWANIE..."):T("SIGN IN AND PLAY","ZALOGUJ I GRAJ"),0,H_LOGIN,0,busy,F_BTN);
- yy+=62;{const WCHAR *a=T("No account yet? Create one on play.aao285.gg","Nie masz konta? Załóż je na play.aao285.gg");int aw=ui_text_w(dc,F_BODY,a,0);
+ yy+=58;{const WCHAR *a=T("No account yet? Create one on play.aao285.gg","Nie masz konta? Załóż je na play.aao285.gg");int aw=ui_text_w(dc,F_BODY,a,0);
   ui_text(dc,F_BODY,hov(H_REGISTER,0,0)?C_GOLD:C_GOLDT,x+(cw-aw)/2,yy,a,0);add_hit(x+(cw-aw)/2,yy,aw,18,H_REGISTER,0,0);}
- r.left=x+36;r.top=yy+24;r.right=x+cw-36;r.bottom=y+ch-8;
- ui_text_box(dc,F_SMALL,C_MUTED,r,T("Google or Discord account? Set a password in Account settings on play.aao285.gg, then sign in here with it.","Konto z Google lub Discord? Ustaw hasło w ustawieniach konta na play.aao285.gg i zaloguj się nim tutaj."),DT_WORDBREAK|DT_CENTER,0);
+ /* Google/Discord accounts have no password: a one-time code from play.aao285.gg (POST /api/login-code/redeem) */
+ yy+=30;label(dc,x+36,yy,T("OR SIGN IN WITH A CODE","LUB ZALOGUJ KODEM"),C_MUTED);field(dc,hCode,x+36,yy+22,cw-72-200-12,44,0);
+ button(dc,x+cw-36-200,yy+22,200,44,T("SIGN IN WITH CODE","ZALOGUJ KODEM"),1,H_CODE,0,busy,F_BTN);
+ r.left=x+36;r.top=yy+72;r.right=x+cw-36;r.bottom=y+ch-6;
+ ui_text_box(dc,F_SMALL,C_MUTED,r,T("Google or Discord account? Get a code on play.aao285.gg (Edit profile or Downloads). It works once, for 10 minutes.","Konto z Google lub Discord? Weź kod na play.aao285.gg (Edytuj profil lub Pobieranie). Działa raz, przez 10 minut."),DT_WORDBREAK|DT_CENTER,0);
  place(hSrvPass,0,0,0,0,0);place(hIni[0],0,0,0,0,0);place(hIni[1],0,0,0,0,0);}
 
 static json *server_at(int i){json *s=json_get(g_servers,"servers"),*c;int k=0;for(c=s?s->child:NULL;c;c=c->next){if(!json_str(json_get(c,"nativeAddress"),NULL))continue;if(k++==i)return c;}return NULL;}
@@ -220,7 +225,7 @@ static void draw_home(HDC dc,int W,int H){
     r.left=rx+24;r.right=rx+rw-24;r.top=jy-24;r.bottom=jy-4;ui_text_box(dc,F_SMALL,C_MUTED,r,why,DT_CENTER|DT_SINGLELINE,0);}}}
  files_panel(dc,lx,H-48-bh,W-80,bh,0);
  if(!set_open){place(hIni[0],0,0,0,0,0);place(hIni[1],0,0,0,0,0);}
- place(hUser,0,0,0,0,0);place(hPass,0,0,0,0,0);}
+ place(hUser,0,0,0,0,0);place(hPass,0,0,0,0,0);place(hCode,0,0,0,0,0);}
 
 static void fmt_val(const srow *r,double v,WCHAR *o){if(r->fmt==9)_snwprintf(o,16,L"%d%%",(int)(v*100+.5));else if(r->fmt==2)_snwprintf(o,16,L"%.2f",v);else _snwprintf(o,16,L"%.1f",v);}
 static void draw_settings(HDC dc,int W,int H){
@@ -283,6 +288,12 @@ static void do_login(void){WCHAR u[64],p[128];char uu[200],pp[400];sb b={0};if(b
  if(!uu[0]||!pp[0]){wcscpy(g_auth_err,T("Enter your account name and password.","Wpisz nazwę gracza i hasło."));InvalidateRect(hw,NULL,FALSE);return;}
  g_auth_err[0]=0;busy=1;sb_add(&b,"{\"username\":");sb_esc(&b,uu);sb_add(&b,",\"password\":");sb_esc(&b,pp);pac_identity(&b);sb_add(&b,"}");SecureZeroMemory(pp,sizeof pp);SecureZeroMemory(p,sizeof p);
  async(AT_LOGIN,"/api/login",b.s);SecureZeroMemory(b.s,b.len);free(b.s);SetWindowTextW(hPass,L"");InvalidateRect(hw,NULL,FALSE);}
+/* Sign-in code (8 characters, no 0/O/1/I; spaces and dashes ignored): same reply and session cookie as /api/login */
+static void do_code(void){WCHAR c[24];char cu[16];int i,k=0;sb b={0};if(busy)return;GetWindowTextW(hCode,c,24);
+ for(i=0;c[i]&&k<12;i++){WCHAR ch=c[i];if(ch==L' '||ch==L'-')continue;if(ch>=L'a'&&ch<=L'z')ch-=32;if(!((ch>=L'A'&&ch<=L'Z')||(ch>=L'0'&&ch<=L'9'))){k=-1;break;}cu[k++]=(char)ch;}
+ if(k!=8){wcscpy(g_auth_err,T("Enter the 8-character code from play.aao285.gg.","Wpisz 8-znakowy kod z play.aao285.gg."));InvalidateRect(hw,NULL,FALSE);return;}
+ cu[k]=0;g_auth_err[0]=0;busy=1;sb_add(&b,"{\"code\":");sb_esc(&b,cu);pac_identity(&b);sb_add(&b,"}");
+ async(AT_LOGIN,"/api/login-code/redeem",b.s);SecureZeroMemory(b.s,b.len);free(b.s);SecureZeroMemory(cu,sizeof cu);SetWindowTextW(hCode,L"");InvalidateRect(hw,NULL,FALSE);}
 static void do_join(void){json *s=server_at(sel_server);game_start *g;WCHAR pw[64];char pwu[200],clean[64];int k=0;const char *q;
  if(!s||!g_name[0]||g_ready_files!=1||game_running())return;
  {/* PAC Anticheat: account, network and computer not banned (server: /api/pac/status) */
@@ -326,6 +337,7 @@ static void ini_from_file(void){OPENFILENAMEW o;WCHAR f[MAX_PATH]=L"";char *t;me
 static void click(int id,int arg,int arg2,int x,int y){
  switch(id){
  case H_LOGIN:do_login();break;
+ case H_CODE:do_code();break;
  case H_REGISTER:case H_SITE:ShellExecuteW(hw,L"open",L"https://play.aao285.gg/",NULL,NULL,SW_SHOWNORMAL);break;
  case H_SETTINGS:set_open=1;ini_to_edits();g_ini_msg[0]=0;InvalidateRect(hw,NULL,FALSE);break;
  case H_CLOSESET:set_open=0;SetFocus(hw);InvalidateRect(hw,NULL,FALSE);break;
@@ -394,7 +406,7 @@ static void on_api(ares *o){
 static LRESULT CALLBACK wndproc(HWND h,UINT m,WPARAM w,LPARAM l){
  switch(m){
  case WM_CREATE:hw=h;field_brush=CreateSolidBrush(RGB(12,13,15));
-  hUser=mkedit(0);hPass=mkedit(ES_PASSWORD);hSrvPass=mkedit(ES_PASSWORD);SendMessageW(hUser,EM_SETLIMITTEXT,19,0);
+  hUser=mkedit(0);hPass=mkedit(ES_PASSWORD);hCode=mkedit(ES_UPPERCASE);hSrvPass=mkedit(ES_PASSWORD);SendMessageW(hUser,EM_SETLIMITTEXT,19,0);SendMessageW(hCode,EM_SETLIMITTEXT,12,0);
   hIni[0]=mkedit(ES_MULTILINE|ES_WANTRETURN|ES_AUTOVSCROLL|WS_VSCROLL|WS_HSCROLL);hIni[1]=mkedit(ES_MULTILINE|ES_WANTRETURN|ES_AUTOVSCROLL|WS_VSCROLL|WS_HSCROLL);
   SendMessageW(hIni[0],EM_SETLIMITTEXT,512*1024,0);SendMessageW(hIni[1],EM_SETLIMITTEXT,512*1024,0);
   set_defaults();fill_res();load_cfg();SetTimer(h,1,30,NULL);SetTimer(h,2,60000,NULL);return 0;
@@ -409,7 +421,7 @@ static LRESULT CALLBACK wndproc(HWND h,UINT m,WPARAM w,LPARAM l){
  case WM_GETMINMAXINFO:((MINMAXINFO*)l)->ptMinTrackSize.x=1040;((MINMAXINFO*)l)->ptMinTrackSize.y=680;return 0;
  case WM_ERASEBKGND:return 1;
  case WM_PAINT:{PAINTSTRUCT ps;RECT r;HDC dc=BeginPaint(h,&ps);GetClientRect(h,&r);paint(dc,r.right,r.bottom);EndPaint(h,&ps);
-  {HWND e[5]={hUser,hPass,hSrvPass,hIni[0],hIni[1]};int i;for(i=0;i<5;i++)if(IsWindowVisible(e[i]))InvalidateRect(e[i],NULL,FALSE);}return 0;}
+  {HWND e[6]={hUser,hPass,hCode,hSrvPass,hIni[0],hIni[1]};int i;for(i=0;i<6;i++)if(IsWindowVisible(e[i]))InvalidateRect(e[i],NULL,FALSE);}return 0;}
  case WM_CTLCOLOREDIT:case WM_CTLCOLORSTATIC:SetTextColor((HDC)w,C_TEXT);SetBkColor((HDC)w,RGB(12,13,15));return (LRESULT)field_brush;
  case WM_MOUSEMOVE:{int x=(short)LOWORD(l),y=(short)HIWORD(l),i,id=-1,a=-1,a2=-1;TRACKMOUSEEVENT t;
   if(drag_row>=0){range_set(drag_row,x);return 0;}
@@ -425,6 +437,7 @@ static LRESULT CALLBACK wndproc(HWND h,UINT m,WPARAM w,LPARAM l){
  case WM_LBUTTONDBLCLK:{int x=(short)LOWORD(l),y=(short)HIWORD(l),i;for(i=nhits-1;i>=0;i--){POINT p={x,y};if(PtInRect(&hits[i].r,p)){if(hits[i].id==H_SERVER)do_join();break;}}return 0;}
  case WM_KEYDOWN:if(w==VK_ESCAPE&&set_open){set_open=0;InvalidateRect(h,NULL,FALSE);}return 0;
  case WM_COMMAND:if(LOWORD(w)==IDOK&&view==V_LOGIN)do_login();
+  if(LOWORD(w)==IDC_CODE&&HIWORD(w)==0&&view==V_LOGIN)do_code();
   if(HIWORD(w)==EN_SETFOCUS||HIWORD(w)==EN_KILLFOCUS)InvalidateRect(h,NULL,FALSE);return 0;
  case WM_APP_API:on_api((ares*)l);return 0;
  case WM_APP_INSTALL:if(w)refresh_files();if(w&&g_inst.error[0])set_status_u(g_inst.error,1);else if(w)set_status(g_inst.cancel?T("Download paused. Install goes on where it stopped.","Pobieranie wstrzymane. Instaluj wznowi je od miejsca przerwania."):T("Game files ready.","Pliki gry gotowe."),0);

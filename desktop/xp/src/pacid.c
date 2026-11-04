@@ -18,7 +18,7 @@ void pac_identity(sb *b){/* appends ,"macs":[...],"hwid":"...","source":"xp" to 
    sprintf(m,"%02X:%02X:%02X:%02X:%02X:%02X",a->Address[0],a->Address[1],a->Address[2],a->Address[3],a->Address[4],a->Address[5]);if(n)sb_add(b,",");sb_esc(b,m);n++;}
   free(ai);}
  sb_add(b,"]");
- if(RegOpenKeyExW(HKEY_LOCAL_MACHINE,L"SOFTWARE\Microsoft\Cryptography",0,KEY_READ|0x0100/*KEY_WOW64_64KEY*/,&k)==ERROR_SUCCESS){
+ if(RegOpenKeyExW(HKEY_LOCAL_MACHINE,L"SOFTWARE\\Microsoft\\Cryptography",0,KEY_READ|0x0100/*KEY_WOW64_64KEY*/,&k)==ERROR_SUCCESS){
   WCHAR g[80];DWORD sz=sizeof g,type;
   if(RegQueryValueExW(k,L"MachineGuid",NULL,&type,(BYTE*)g,&sz)==ERROR_SUCCESS&&type==REG_SZ){char u[100],raw[140],hex[65];unsigned char d[32];int i;
    g[79]=0;w2u(g,u,sizeof u);for(i=0;u[i];i++)if(u[i]>='A'&&u[i]<='Z')u[i]+=32;snprintf(raw,sizeof raw,"aao285-pac:%s",u);

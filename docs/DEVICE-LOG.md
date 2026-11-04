@@ -3,6 +3,32 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-04 [MAC] Sign-in code for AAO285 Classic (Google/Discord accounts); PC: build + test on XP
+
+- Asked (PC note "MAC: a sign-in code endpoint ..."): Google/Discord accounts have no password for the XP launcher.
+- **play:** Edit profile > Sign-in and security and Downloads (card "Sign-in code for the Classic launcher", signed in
+  only) -> `POST /api/login-code/new` -> 8 characters (no 0/O/1/I), 10-minute countdown, Copy. One code per account; a
+  new one replaces the old. Texts in all 8 languages.
+- **Server:** `POST /api/login-code/redeem {code, source, hwid, macs}` = /api/login with a code: same `aa_session`
+  cookie (30 days), PAC net-ban check before, account-ban check, one use, 10 min, only SHA-256 stored, constant-time
+  compare. Wrong codes: per address 5 free in 15 min, then backoff (429 + Retry-After, ratelimit.py `code_check`);
+  nginx `aac_auth` 10/min on the path (deploy/nginx/aac-play.conf). PAC record source `<source>-code` (`xp-code`), still
+  an app source for `recent_account`. No CSRF exemption: a native client passes the shared check exactly like its
+  /api/login (no Origin, no Sec-Fetch-Site, `Content-Type: application/json`); a foreign Origin gets 403.
+  Accepts lower case, spaces and dashes. Test: work/input-probe/test-login-code.py (in npm test).
+- **XP launcher source (desktop/xp/src/main.c), not built (no Windows toolchain on the MAC):** login card has
+  "OR SIGN IN WITH A CODE" field (upper case, Enter submits) + "SIGN IN WITH CODE" button -> do_code() -> redeem with
+  pac_identity(), answer handled like AT_LOGIN (session.bin, /api/me). Card is 548 px high now (was 480, top clamp 80).
+  EN/PL texts; the old "set a password first" hint is replaced.
+- **Bug fixed in desktop/xp/src/pacid.c:** the registry path was `L"SOFTWARE\Microsoft\Cryptography"` with single
+  backslashes (`\M`, `\C` are unknown escapes -> "SOFTWAREMicrosoftCryptography"), so the XP launcher never sent a
+  machine id (hwid). Now escaped. Please check gcc no longer warns about unknown escape sequences.
+- **PC, task:** `sh build.sh` + `xpcheck.sh`, then on Windows 11 and on the owner's XP: get a code on play (after the
+  MAC/coordinator deploys), sign in with it, check the card layout at the minimum window size (1040x680), the error
+  line for a wrong/used code, and that PAC sees a hwid now. Upload the rebuilt exe and note its SHA-256 here.
+- Deploy (not done): Python changed -> rsync + `aac-safe-restart aac-launcher` at 0 players; nginx conf -> copy
+  aac-play.conf, `nginx -t`, reload. launcher.html/js/css and i18n are static files.
+
 ## 2026-11-04 [MAC] Wine step 3: DXVK d3d9 on KosmicKrisp blocked (no x86_64 driver binary)
 
 - Asked (coordinator, owner chose option 2): DXVK d3d9 on KosmicKrisp with Wine 11.x. Details: docs/MAC-WINE-TEST.md "Step 3".

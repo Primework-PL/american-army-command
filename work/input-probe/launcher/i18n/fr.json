@@ -1397,5 +1397,13 @@
 "pacNoMatch":"Aucun joueur trouvé.",
 "pacTypeMore":"Tape au moins deux caractères : un nom de joueur (anciens aussi), le GUID de 32 caractères ou le GUID à 8 chiffres.",
 "pacBannedNow":"Banni en ce moment",
-"pacFrom":"Par {who}"
+"pacFrom":"Par {who}",
+"lcTitle":"Code de connexion pour le launcher Classic",
+"lcHint":"AAO285 Classic (Windows XP à 11) se connecte avec un nom de joueur et un mot de passe. Compte créé avec Google ou Discord ? Obtiens ici un code et saisis-le dans Classic sous « Se connecter avec un code ». Il sert une fois, pendant 10 minutes ; un nouveau code remplace le précédent.",
+"lcDlText":"Pour AAO285 Classic, notre launcher pour les anciens Windows (XP SP3 et plus récents). Les comptes Google ou Discord s'y connectent avec un code à usage unique.",
+"lcNew":"Obtenir un code",
+"lcAgain":"Nouveau code",
+"lcCopy":"Copier",
+"lcLeft":"Valable encore {t}",
+"lcExpired":"Le code a expiré. Obtiens-en un nouveau."
 }

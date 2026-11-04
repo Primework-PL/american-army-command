@@ -6,7 +6,8 @@ Plan and reasons: docs/XP-LAUNCHER-PLAN.md (option A). One native 32-bit exe, no
   at TLS 1.0, which play.aao285.gg refuses. Random numbers from RtlGenRandom (BCryptGenRandom needs Vista).
 - **Look:** the play.aao285.gg launcher: winter fortress photo, glass panels, gold actions, Barlow Condensed
   (embedded, OFL, res/OFL.txt), drawn with GDI + GDI+ (gdiplus.dll ships with XP).
-- **Flow:** sign in (account name + password; Google/Discord accounts set a password on play.aao285.gg first) ->
+- **Flow:** sign in (account name + password, or a one-time sign-in code from play.aao285.gg Edit profile /
+  Downloads for Google/Discord accounts: POST /api/login-code/redeem) ->
   game files (files.json, 4 parallel downloads, resume with Range + If-Range, Check files = HEAD size/ETag) ->
   servers with nativeAddress -> Join: ArmyOps.exe started as a debuggee, LAN flags written into Core.dll at load
   (same as desktop/native/aao285-run.cs), then detached. ArmyOps.log closes the game when it is back at its menu.

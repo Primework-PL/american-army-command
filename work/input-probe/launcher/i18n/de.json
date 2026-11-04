@@ -1397,5 +1397,13 @@
 "pacNoMatch":"Kein passender Spieler.",
 "pacTypeMore":"Gib mindestens zwei Zeichen ein: einen Spielernamen (auch frühere), die 32-stellige GUID oder die 8-stellige GUID.",
 "pacBannedNow":"Derzeit gesperrt",
-"pacFrom":"Von {who}"
+"pacFrom":"Von {who}",
+"lcTitle":"Anmeldecode für den Classic-Launcher",
+"lcHint":"AAO285 Classic (Windows XP bis 11) meldet sich mit Spielername und Passwort an. Konto mit Google oder Discord erstellt? Hol dir hier einen Code und gib ihn in Classic unter „Mit Code anmelden“ ein. Er gilt einmal, 10 Minuten lang; ein neuer Code ersetzt den vorherigen.",
+"lcDlText":"Für AAO285 Classic, unseren Launcher für ältere Windows-Versionen (XP SP3 und neuer). Konten mit Google oder Discord melden sich dort mit einem Einmalcode an.",
+"lcNew":"Code holen",
+"lcAgain":"Neuer Code",
+"lcCopy":"Kopieren",
+"lcLeft":"Noch {t} gültig",
+"lcExpired":"Der Code ist abgelaufen. Hol dir einen neuen."
 }

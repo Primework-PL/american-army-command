@@ -214,6 +214,7 @@ const EXTRA={
  psEmailOk:{en:'{e} · confirmed',pl:'{e} · potwierdzony'},
  psEmailUnverified:{en:'{e} · not confirmed yet',pl:'{e} · jeszcze niepotwierdzony'},
  psEmailSend:{en:'Send code',pl:'Wyślij kod'},
+ lcTitle:{en:'Sign-in code for the Classic launcher',pl:'Kod logowania do launchera Classic'},lcHint:{en:'AAO285 Classic (Windows XP to 11) signs in with a player name and password. Made your account with Google or Discord? Get a code here and enter it in Classic under "Sign in with a code". It works once, for 10 minutes; a new code replaces the previous one.',pl:'AAO285 Classic (Windows XP do 11) loguje nazwą gracza i hasłem. Konto założone przez Google lub Discord? Wygeneruj tu kod i wpisz go w Classic w polu „Zaloguj kodem”. Działa raz, przez 10 minut; nowy kod zastępuje poprzedni.'},lcDlText:{en:'For AAO285 Classic, our launcher for older Windows (XP SP3 and newer). Accounts made with Google or Discord sign in there with a one-time code.',pl:'Do AAO285 Classic, naszego launchera dla starszych Windows (XP SP3 i nowsze). Konta z Google lub Discord logują się tam jednorazowym kodem.'},lcNew:{en:'Get a code',pl:'Wygeneruj kod'},lcAgain:{en:'New code',pl:'Nowy kod'},lcCopy:{en:'Copy',pl:'Kopiuj'},lcLeft:{en:'Valid for {t}',pl:'Ważny jeszcze {t}'},lcExpired:{en:'The code has expired. Get a new one.',pl:'Kod wygasł. Wygeneruj nowy.'},
  psEmailSent:{en:'A 6-digit code went to {e} (valid for 10 minutes). Enter it below.',pl:'6-cyfrowy kod poszedł na {e} (ważny 10 minut). Wpisz go poniżej.'},
  psEmailConfirm:{en:'Confirm',pl:'Potwierdź'},
  psEmailDone:{en:'Email confirmed.',pl:'Email potwierdzony.'},
@@ -279,7 +280,19 @@ async function refreshMe(){try{me=await api('me');}catch{me=null;}
  clanUI?.refresh();bugUI?.refresh(false);
  if(me)try{const p=await api('stats/player/'+encodeURIComponent(me.username));me.stats={...me.stats,honor:p.stats.honor.level};me.rank=p.stats.rank;}catch{}
  if(me?.settings?.language&&me.settings.language!==lang&&LANGS[me.settings.language]){await loadPack(me.settings.language);lang=me.settings.language;localStorage.setItem('aaLang',lang);applyLanguage();}else renderMe();}
-function renderMe(){document.body.classList.toggle('signed-in',!!me);$('#guest').classList.toggle('hidden',!!me);$('#account').classList.toggle('hidden',!me);if(!me)return $('#userMenu').classList.add('hidden');
+// Sign-in code for AAO285 Classic (desktop/xp; accounts.py new_login_code): one active code per account, shown in
+// Edit profile and in Downloads with a 10-minute countdown and Copy. A new code replaces the old one on the server too.
+var LC={code:null,exp:0,timer:0};
+function paintLoginCodes(){if(!LC)return;if(!me&&LC.code){LC.code=null;LC.exp=0;}const left=Math.round(LC.exp-Date.now()/1000),live=!!LC.code&&left>0;
+ for(const w of $$('[data-login-code]')){w.querySelector('.lc-show').classList.toggle('hidden',!live);w.querySelector('.lc-code').textContent=live?LC.code:'';
+  const b=w.querySelector('.lc-new');b.dataset.i18n=LC.code?'lcAgain':'lcNew';b.textContent=t(b.dataset.i18n);
+  w.querySelector('.lc-left').textContent=live?t('lcLeft',{t:Math.floor(left/60)+':'+String(left%60).padStart(2,'0')}):LC.code?t('lcExpired'):'';}
+ $('#dlClassicCode')?.classList.toggle('hidden',!me);if(!live&&LC.timer){clearInterval(LC.timer);LC.timer=0;}}
+async function newLoginCode(w){const err=w.querySelector('.lc-err');err.classList.add('hidden');
+ try{const r=await api('login-code/new',{});LC.code=r.code;LC.exp=Date.now()/1000+r.ttl;if(!LC.timer)LC.timer=setInterval(paintLoginCodes,1000);}
+ catch(e){err.textContent=e.message;err.classList.remove('hidden');}paintLoginCodes();}
+for(const w of document.querySelectorAll('[data-login-code]')){w.querySelector('.lc-new').onclick=()=>newLoginCode(w);w.querySelector('.lc-copy').onclick=e=>{if(LC.code)copyText(e.currentTarget,LC.code);};}
+function renderMe(){document.body.classList.toggle('signed-in',!!me);paintLoginCodes();$('#guest').classList.toggle('hidden',!!me);$('#account').classList.toggle('hidden',!me);if(!me)return $('#userMenu').classList.add('hidden');
  for(const el of [$('#userAvatar'),$('#menuAvatar')])paintAvatar(el,me);
  $('#userName').textContent=me.username;$('#menuName').textContent=me.username;$('#userHonor').textContent=t('honorN',{n:me.stats?.honor??10});
  $('#menuSince').textContent=t('memberSince',{d:monthYear(me.created)});renderChipRank();psCountryPick?.refresh();}
