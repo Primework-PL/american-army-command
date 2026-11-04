@@ -3,6 +3,15 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-04 [MAC] Desktop 0.1.2 for macOS and Linux live; latest.json = 0.1.2
+
+- Built from main (ab5d958 macOS fixes: Window menu, title, --user-data lock, Game Files labels, macOS 15 first-start
+  note): AAO285-0.1.2-mac-arm64.zip 7f5f3773...7dac, -mac-x64.zip 21ea3bce...80a0, -linux-x86_64.AppImage
+  566d75e1...6ad6; uploaded (x64/linux resumed after a network drop, SHA-256 checked on the server).
+- latest.json: version 0.1.2 + mac/macIntel/linux links and SHA-256 (win 0.1.2 + winSha256 from the PC checked).
+- Live launcher.js = 6b6cec2 + ab5d958's hunk + the 0.1.2 links. 6a9cb0b (live map change, engine agent) is NOT live yet:
+  it waits for the engine agent's wasm and the server switch AAC_LIVE_MAP_CHANGE=1.
+
 ## 2026-11-04 [MAC] macOS app 0.1.1 end-to-end test (download -> Gatekeeper -> sign in -> install -> play); fixes, needs 0.1.2 mac build
 
 - Results in docs/MAC-APP-TEST.md (screenshots ~/Documents/AAC-dev-scratch/mac-app-test-2026-11-04/). Released
