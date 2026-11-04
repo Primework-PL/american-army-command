@@ -3,6 +3,30 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-04 [PC] Release audit: tests green, fixes live; freeze 5 s; nobody-spawned fix; side swap; voice plan
+
+- **Tests:** Python 25/25 on the VDS, Node 50/50 (test-offline-files fails only on a CRLF checkout, passes on LF).
+- **Audit fixes live** (8cc9ffa, 734af67): waiting accounts blocked from friend requests / avatar / rename / reports /
+  clans and from pressing Join (they used to load and get kicked as "Banned"); tracked servers need the launcher
+  account for browser joins (private-window bypass); friend requests 20/h; password change backoff; admin session
+  races; malformed admin JSON -> 400; Remember me off = session cookie; Suggest tab visible in the hub; review card
+  polls /api/me; join chooser download link + hidden-frame app link.
+- **Round start freeze 5 s** (158488f): AGP_GameInfo.iDelayedRoundStartTimeSeconds (found with the new control `props`
+  diagnostic), set on every map load, all servers; log "round start freeze 10 s -> 5 s".
+- **Nobody spawned (SF Snake Plain)** (66a82c8): the round runs from the server start (Coop 20 min); joiners waited as
+  spectators ("Locating this player will take a moment"). Now a running round with players on teams but nobody
+  alive for 5 s is cut to 10 s. Tested in Chrome on production: zibi spawned next to the CROWS Humvees, 28 NPCs +
+  7 civilians, BMP + T-62 created. Urban Assault join + spawn also fine. Server tick on SF Snake Plain with NPCs:
+  ~12 ticks/s (29 empty) - watch with more players.
+- **Half time side swap** (2d345e6) on public servers after RoundsPerMatch/2 (pl1 RoundsPerMatch is 8 -> after 4;
+  owner said "after 6" = 12 rounds: set roundsPerMatch 12 if wanted). **Fast grenades** experiment: NextSwapAllowed
+  cleared 5x/s; to be tested in game (if the client checks it too, no effect).
+- **Open / seen:** "You do not have sufficient rights to be a player administrator on this official server" shown
+  when staff join (auto admin refused by the game on official servers); docs/VOICE-PLAN.md written.
+- **Owner asks next (not started):** dev "view as player" (read-only look at another account's settings/ini/files with
+  a banner and return), settings sync game <-> launcher (sensitivity, resolution up to Full HD default, fullscreen
+  kept), in-game scoreboard ranks/badges (MAC task above).
+
 ## 2026-11-04 [MAC] Desktop 0.1.9 for macOS + Linux live (aao285:// links on the Mac)
 
 - Built from main: AAO285-0.1.9-mac-arm64.zip 327ba744...0deb, -mac-x64.zip 8c3edeb1...2aed (CFBundleURLSchemes aao285,
