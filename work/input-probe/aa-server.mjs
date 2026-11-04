@@ -206,12 +206,12 @@ if(match)setInterval(()=>{try{match.step();}catch(e){log('match: '+e.message);}}
 
 // Connected players for the relay's server list: names (launcher refuses a second join of the same account) and rows
 // for the server details (name, team, honor, kills, deaths, score). The engine objects are the source; the names from
-// the login lines fill in while a player is still connecting.
+// the login lines fill in while a player is still connecting. Every 2 s: the launcher counts players by this list.
 const rosterTeam=t=>t===0||t===1?t:null;
 setInterval(()=>{try{let players=[];try{players=livePlayers().filter(p=>p.name);}catch{}
  const rows=players.map(p=>({name:p.name,team:rosterTeam(p.team),honor:p.honor,kills:p.kills,deaths:p.deaths,score:p.score}));
  for(const name of addressName.values())if(!rows.some(r=>r.name.toLowerCase()===name.toLowerCase()))rows.push({name,team:null});
- datagrams.names?.(rows.map(r=>r.name),rows);}catch{}},5000).unref?.();
+ datagrams.names?.(rows.map(r=>r.name),rows);}catch{}},2000).unref?.();
 const frameMs=1000/tickRate;let last=performance.now(),ticks=0,second=last,stopped=false;
 const frame=()=>{if(stopped)return;const now=performance.now();const r=session.tick(Math.min(0.1,(now-last)/1000));last=now;ticks++;if(announcements.length&&r.ok)flushAnnouncements();if(r.ok&&control.pending())control.runQueued();
  if(!r.ok){console.error('Server stopped: '+r.error);process.exit(1);}

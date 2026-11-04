@@ -361,6 +361,9 @@ class Handler(SimpleHTTPRequestHandler):
     roster={x['address']:x.get('roster') for x in RELAY.server_list()}
     for x in live:
      x['playerList']=server_players(roster.get(x['address']),x['playerNames'])
+     # The count follows the list (owner, 4 Nov): relay traffic counts a player while he is still connecting, before
+     # his name is known, so "1 / 24" showed with an empty list. Servers that send a roster are counted by it.
+     if roster.get(x['address']) is not None or x['playerNames']:x['players']=len(x['playerList'])
      # maps with bots (tracker.BOT_MAPS) never count, even on official and authorized servers
      x['botMap']=is_bot_map(x['mapPackage'])
      if x['botMap']:x['tracked']=False
