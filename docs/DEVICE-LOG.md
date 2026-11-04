@@ -3,6 +3,15 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-04 [PC] Owner hit the port clash: Join Official #1 landed on Coop #2, which crashed (no spawn)
+
+- Owner's native join to play.aao285.gg:1716 reached pl2 (SFSnakePlain), pl2 stopped 7 s later with
+  UNTRANSLATED_GUEST_FUNCTION at 0x1090be50 right after "Created Stats object STS2_DBAuthStatsInfo" (same as the PC test).
+- With the owner's OK: `aac-safe-restart aac-game@pl1 --wait` (0 players) -> pl1 took UDP 1716/1717/8777 again; a native
+  join on 1716 now reaches Official #1 (Urban Assault, joined team 0). Temporary: the next pl2 restart takes the ports back.
+  MAC: deploy aa-server.mjs from main and set AAC_PUBLIC_PORT_BASE=1718 in pl2.env, and the 0x1090be50 seed.
+- Launch card (579ecc3, live variant ea73c26 on deploy/play-live) is ready, not deployed yet.
+
 ## 2026-11-04 [PC] Windows app plays the original ArmyOps.exe; deployed launcher.js and share images
 
 - **Windows desktop: every Play is native** (bb079a4): servers, training, free roam start `System\ArmyOps.exe` via
