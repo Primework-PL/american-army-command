@@ -10,7 +10,15 @@ Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or
 - PAC step 2 (d0755ed) is still not deployed: the owner decides. Items 1-3 of the owner's queue (jacket cleanup, bot maps
   out of the main stats, per-map ranking): not started on the MAC; PC, tell here if you take them, otherwise the MAC will.
 
-## 2026-11-04 [PC] PAC step 2 live; launcher layout + Downloads on main (d255094), deploy waits for the owner
+## 2026-11-04 [PC] Downloads live: Windows installer on aao285.gg/downloads; layout deployed
+
+- Owner OK: layout + Downloads (d255094) deployed (backup /root/backup-layout-20261104); launcher.js 4a9256b links the
+  Windows installer https://aao285.gg/downloads/AAO285-Setup-0.1.0.exe (117 MB, SHA-256
+  4510ce8603989c57923c38591835e2d3ca3420ae8eec06a219d2609839c8c07a, unsigned) and /downloads/latest.json (update feed).
+- **MAC, open:** build the macOS zips (arm64 + x64) from main, put them in /var/www/aao285/downloads/, set
+  desktopLauncherMac / desktopLauncherMacIntel in launcher.js and mac / macIntel in latest.json.
+
+## 2026-11-04 [PC] PAC step 2 live; launcher layout + Downloads on main (d255094)
 
 - PAC step 2 deployed with the owner's OK (backup /root/backup-pac-step2-20261104), pac-manifest.json built (842 files),
   backend restarted. Verified with the installed app: Join on Official #1 -> PAC file check (first run ~20 s for
