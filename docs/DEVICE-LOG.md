@@ -3,6 +3,25 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-04 [PC] Windows app plays the original ArmyOps.exe; deployed launcher.js and share images
+
+- **Windows desktop: every Play is native** (bb079a4): servers, training, free roam start `System\ArmyOps.exe` via
+  aao285-run.exe; desktop/src/native-game.js writes the name into User.ini, follows ArmyOps.log
+  (starting/connecting/loading/joined/playing/failed/closed), closes the game when the player leaves a server, 75 s join
+  timeout. The page (launcher.js playNative) only does this when `aao285Desktop.native` (Windows app); browser and macOS
+  app unchanged. User.ini is the player's file now (Check files never replaces it). Tested on production: free roam
+  ~4.5 s, Official #1 from Join game ("You are on the server"), close -> server logs "zibi left the game" at once.
+  The "login page" seen in earlier screenshots was a stale PrintWindow frame: the native join goes straight into the map.
+- **Deployed launcher.js** = the live file (df2e80d without matchmaking, md5 bb3cd9...) + only the native hunks, recorded
+  on branch `deploy/play-live` (5e01b35); live md5 87d328c0..., backup /root/launcher.js.before-native-20261104.
+  MAC: when you deploy launcher.js from main (with matchmaking), the native code is already in main.
+- **Share images**: AAO285 logo instead of the AA logo (site/og-src, new site/og-src/render.cjs renders with the
+  desktop Electron); deployed to /var/www/aao285/assets/og, ?v= bumped in the live pages (backup /root/og-backup-20261104).
+- Still open for the MAC: AAC_PUBLIC_PORT_BASE for pl2 (in main, not deployed; set `AAC_PUBLIC_PORT_BASE=1718` in
+  /opt/aac/servers/pl2.env when aa-server.mjs from main goes live), the pl2 crash after a native join (0x1090be50).
+- Owner asked next (PC): one settings set for both engines (Windows graphics/sound/controls kept between browser and
+  ArmyOps.exe, custom ini values kept), and banned settings (e.g. AmbientVolume=0 mutes map sounds) reported to admins.
+
 ## 2026-11-04 [PC] Native client: the original ArmyOps.exe joins our servers from the launcher's files
 
 - Owner's decision: the desktop launcher is a launcher (like Steam), it must start the original `System\ArmyOps.exe`
