@@ -3,6 +3,29 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-04 [MAC] Staff admin with only bAdmin (AAC_ADMIN_NO_PLAYER_FLAG=1) tested locally: commands work, message not reproduced
+
+- Setup: local serve-isolated.py (throwaway AAC_DATA_DIR, AAC_TRACKER_KEY test key, port 8947) + `node aa-server.mjs
+  --map Urban_Assault` (server class Official, control channel on), accounts StaffT1 (game_admin, set with
+  Accounts.set_role in the throwaway data) and PlainP1 (player); two headless Chrome contexts joining through the
+  launcher (login, Browser choice). Script: scratchpad sa.mjs (based on duel.mjs). Not on the VDS.
+- **Without the option** (bAdmin + bPlayerAdmin, today's live behaviour): "admin: StaffT1 (game_admin) logged in as
+  server admin"; staff client log has NO "sufficient rights" / "player administrator" line (only "Server is not
+  running in authorized mode." once, and the usual join lines), and 12 HUD shots over 24 s show only the team menu /
+  "(Official Server) 2.8.5". admin say / kick / RestartMap all worked. So the message is not reproduced in the browser
+  client; it may come from the native client (ArmyOps.exe through the app) or from something else on production.
+- **With AAC_ADMIN_NO_PLAYER_FLAG=1:** server PRI bAdmin=True, bPlayerAdmin=False (control `props`), the client sees
+  the same (GETALL). `admin say test` -> both clients "[Admin] StaffT1 messaged: test"; `admin kick PlainP1` ->
+  PlainP1 "KICK NOTIFICATION: PlainP1 has been kicked by an Administrator.", gone from the control status;
+  `admin RestartMap` -> server "ProcessServerTravel: ?restart", staff stayed connected and was logged in as admin again
+  on the new level. Control channel status: StaffT1 admin:true throughout. No "Connection lost" / native kick: staff
+  stayed 2+ min after the admin login (PRI +0x700 copy kept in step by setAdminFlags) and through the restart.
+- Result: the option is safe to turn on (nothing lost with only bAdmin). Whether it removes the owner's message must be
+  seen by the owner (PC: set it on pl1/pl2, safe restart; owner joins as staff, ideally with the native app too).
+- Note: a `git pull --rebase --autostash` here hit a conflict in test-core.mjs with another MAC agent's uncommitted
+  work (kill feed, ChatLogs write path); merged by hand (both regexes kept), the autostash copy is still in `git stash
+  list` as a backup.
+
 ## 2026-11-04 [PC] OUTAGE 22:22-23:25: no key press reached the game (browser + built-in engine apps) - fixed
 
 - Cause: 7f58235 (in-game scoreboard) put "// our scoreboard..." before send({kind:'key',...down:true}) on the same
