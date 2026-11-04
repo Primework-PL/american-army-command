@@ -41,7 +41,9 @@ MAPS={'Urban_Assault':'confirmed','SFSnakePlain':'confirmed',
       'Tunnel':'confirmed','Insurgent_Camp':'confirmed','Pipeline':'confirmed','Rummage':'confirmed','Radio_Tower':'confirmed',
       'Bridge':'confirmed','Weapons_Cache':'confirmed','MOUT_McKenna':'confirmed','HQ_Raid':'confirmed','JRTC_Farm':'confirmed',
       'SFDockside':'confirmed','FLS':'confirmed','Mountain_Pass':'confirmed'}
-POOLS={'1v1':['Urban_Assault','SFSnakePlain','Tunnel','Insurgent_Camp','Pipeline','Rummage','Radio_Tower'],
+# 1v1 (owner, 4 Nov): small maps only; SF Snake Plain (big co-op map with bots) is out, MOUT McKenna in. Pool Day joins as
+# soon as its package (Maps/PoolDay.aao or its real name) is in the game root and verified.
+POOLS={'1v1':['Urban_Assault','MOUT_McKenna','Tunnel','Insurgent_Camp','Pipeline','Rummage','Radio_Tower'],
        '4v4':['Urban_Assault','SFSnakePlain','Bridge','Weapons_Cache','MOUT_McKenna','HQ_Raid','JRTC_Farm','SFDockside'],
        '5v5':['Urban_Assault','SFSnakePlain','Bridge','Weapons_Cache','MOUT_McKenna','HQ_Raid','JRTC_Farm','FLS','Mountain_Pass']}
 START=1000;FLOOR=100;PLACEMENT=10
