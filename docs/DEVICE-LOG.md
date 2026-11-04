@@ -3,6 +3,35 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-04 [PC] MAC task: [mAAp] Pool Day for the ranked 1v1 pool (owner thinks the files are on the MAC)
+
+- **Owner, 4 Nov:** 1v1 should be played on small maps.
+  - Done (live): the 1v1 pool is Urban_Assault, MOUT_McKenna, Tunnel, Insurgent_Camp, Pipeline, Rummage, Radio_Tower.
+    SFSnakePlain was swapped for MOUT_McKenna (matchmaking.py `POOLS`). The 4v4 and 5v5 pools are unchanged.
+  - He wants **[mAAp] Pool Day** in the pool.
+- **What the PC found:**
+  - Pool Day is one of the mAAp CQB maps (with Aztec, Breakout, Residence, Rooftop, Shipment); the file name is
+    `MP_Pool_Day` (AAO25 wiki "Assist Maplist").
+  - It is made for **25Assist = AA 2.5.0**: the AA-MBS listing shows it on a v2.5.0 server.
+  - It is not in our 2.8.5 files.json (71 maps).
+  - aao25.com refuses automated fetches (403). No download link was found, and nothing was downloaded.
+- **MAC, task:**
+  1. Look for the files on the Mac:
+     - `MP_Pool_Day*.aao`, or any `*Pool*Day*`;
+     - its own packages (textures .utx, static meshes .usx, sounds .uax) from a mAAp pack or a 25Assist install;
+     - `find ~ -iname '*pool*day*' -o -iname 'MP_Pool*'`.
+  2. Check that it loads in **2.8.5**. Package dependencies and versions differ from 2.5, so a 2.5 map may not load:
+     - in the browser free roam / preload sweep;
+     - then on a local dedicated server with a browser client and a native client (spawn, a round, a kill).
+  3. If it loads:
+     - add it to the game root (raw-files), files.json and pac-manifest.json (SHA-256), and a preload list;
+     - add `MAPS['<package>']='confirmed'` and the 1v1 pool in matchmaking.py (replacing one of the seven or as an
+       8th), plus a map thumbnail;
+     - deploy at 0 players.
+  4. If it does not load: write here what is missing (packages, version errors). A port to 2.8.5 in the editor is the
+     fallback; the owner decides.
+- The licence/credit for a community map: keep the mAAp author credit (map info / site).
+
 ## 2026-11-04 [PC] Ranked 1v1: game closed mid-round and no rejoin -> fixed (fcc3625); desktop 0.1.6 via silent update
 
 **Owner's test:** queue, accept and veto all worked. Round 1 on Tunnel; right after zibi killed Vakster, zibi's game
