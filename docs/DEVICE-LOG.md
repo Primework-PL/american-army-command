@@ -3,6 +3,22 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-04 [PC] Owner asks: kill feed with icons (CS style), top right; research first (MAC + PC)
+
+- Owner (screenshot of a CS-like feed): in the top right corner, per kill: killer (team colour), weapon ICON, victim
+  (team colour); a headshot icon on headshots; grenade / fragment kills shown as such; icons instead of text.
+- Found on the PC: we have no per-kill data. aa-server.mjs only reads the PRI counters (_cumKills/_cumDeaths) every
+  few seconds; nothing knows who killed whom, with what, or the hit zone.
+- **MAC, research (uscript tools / engine):** (1) the server-side function that sees each kill with killer, victim,
+  pawn and damage type (GameInfo.Killed / ScoreKill / BroadcastDeathMessage or AGP's own) and how aa-server.mjs can
+  hook it (seed, control session, or a log line); (2) does AA 2.8.5 keep the hit zone (head) for the killing shot
+  (HitLocation / bone / AGP damage zones)? (3) the damage types / weapon classes for each rifle, pistol, grenade, frag
+  and explosives, to map them to icons; (4) can a server send a client-side script package (ServerPackages) to native
+  ArmyOps.exe clients in 2.8.5 (needed to draw the feed in the original game) or is that blocked.
+- **PC, after (1):** the server sends kill events over the relay; the browser launcher draws the feed as an overlay
+  (top right, team colours, weapon / headshot / grenade icons drawn by us, no text besides names), 5-6 rows, fading.
+  Native clients only if (4) works.
+
 ## 2026-11-04 [PC] XP: Classic 0.1.2 live + on /download; map vote and fast grenades started
 
 - **Correction:** the XP question below ("waiting for A/B") was wrong: AAO285 Classic (desktop/xp, built on the PC this
