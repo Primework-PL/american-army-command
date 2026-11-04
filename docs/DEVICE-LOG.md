@@ -3,6 +3,29 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-04 [PC] Full audit (4 agents + live screenshots): fixes live, desktop 0.1.2 for Windows
+
+- Critical, fixed and live: launcher `getField` (a `//` comment from c5e54fb swallowed the seg branch: display mode,
+  textures, network speed were never saved); Windows app `buildSettings` crashed on the hidden sound-card row and
+  stopped the page start; admin Mail subpages crashed (`$$` turned into `$` by String.replace); PAC tool signatures
+  banned on any window title (now: process image name only); native address regex (`\d`) so the Windows app reaches
+  ranked match servers.
+- Also live: phone layout (landing / pages under the top bar, dialogs above it, chat scroll, tables scroll sideways),
+  mail admin hardening, backend races and limits (see b456b49, 6226a5c), tracker bot maps by any spelling.
+- **Windows 0.1.2** (desktop security: exact Google hosts, IPC only from the launcher top frame, no file: navigation,
+  second instance exits, quitting closes the game first, ArmyOps.ini local, `[Core.System] Paths` from Default.ini,
+  update offer guards). Installer AAO285-Setup-0.1.2.exe (SHA-256
+  01637d2d3f103dc73b8efbd16f19ebf7858e3d296e92db954676523be9308df2) live; Downloads + latest.json `win` point to it,
+  latest.json `version` stays 0.1.1. **MAC: build 0.1.2 mac/linux from main, upload, then set version 0.1.2 and the
+  mac/macIntel/linux links + SHA-256.**
+- Deploy note: `git archive` on the PC wrote CRLF files to the VDS (7691280); since b456b49 every deploy uses
+  `git show` (LF) and the live files were normalised.
+- Still open from the audit (bigger work): PAC heartbeat / server-side enforcement (native clients and browser
+  `/net` are not tied to an account or ban; tracker credits by in-game name), PAC cache can be forged and the files
+  scan fails open, hwid bans not checked at sign-in, clearing a PAC detection does not lift the ban, ranked match
+  server spoofing via relay `match`, admin console phone layout, Polish strings for the Mail section, game files
+  installer pause/resume race and no SHA-256 check of downloads.
+
 ## 2026-11-04 [PC] Servers "Unauthorized" fixed; Windows app settings; avatars; aao285.gg/host; Mail system live
 
 - **Servers showed "(Unauthorized Server)"** in game: 5aad070 pasted a comment mid-line in server-control.mjs
