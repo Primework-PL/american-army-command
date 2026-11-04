@@ -12,7 +12,7 @@ owner's test), **done** (owner confirmed), **owner** (waits for the owner), **la
 | 4 | Kill feed with icons in the top right (CS style): killer / weapon icon / victim, team colours, headshot icon, grenade and fragment kills, no text | MAC research, then PC | **doing** | MAC agent researching the kill hook / hit zone / damage types / native ServerPackages (4 Nov 22:0x). | No per-kill data yet (DEVICE-LOG 4 Nov "kill feed"). Browser overlay certain; native only if a server package can draw it. |
 | 5 | New scoreboard like CS2/CS:GO in our style: avatars, rank, Elo, stats; click a player -> card with stats, medals, rank, Elo; keep the settings panels on top | PC (browser), MAC (native limits) | **todo** | Browser: our own overlay from the server roster (every 2 s) + profiles. Native: only what 2.8.5's scoreboard can draw (task 6). |
 | 6 | Scoreboard rank icon for every player; owner/dev rank icon AND DEV icon; no ADMIN/MOD icons | MAC | **doing** | DEV icon (_Group 1) live since 20:30. One Group slot per player: MAC agent checks a second slot or combined rank+DEV textures. |
-| 7 | Windows XP must play the same as Windows 10 | PC | **live** | AAO285 Classic 0.1.3 on /download (self-update from 0.1.1+); owner tests on his real XP PC. |
+| 7 | Windows XP must play the same as Windows 10 | PC | **live** | AAO285 Classic 0.1.4 on /download (0.1.1-0.1.3 did not start on XP: two manifests; fixed 837aa5e); owner tests on his real XP PC. |
 | 8 | Settings in Classic like ours or better (graphics, sound, ini upload) | PC | **live** | Tabs Video/Audio/Controls/Game/.ini/Game files; 0.1.2 adds Auto and game-menu read-back. |
 | 9 | Team voice chat (push-to-talk V, speaking overlay) | PC + owner | **owner** | Backend live; owner runs install-livekit.sh on the VDS, then PC builds the client. |
 | 10 | Browser: changes in the game's own menu come back into the account | PC | **todo** | Needs an 'ini' message from gpu-init-worker on leave. |
@@ -33,5 +33,5 @@ owner's test), **done** (owner confirmed), **owner** (waits for the owner), **la
 | 25 | Discord invite set to never expire (QR code + links) | owner | **owner** | Current invite says 30 days. |
 | 26 | Legal pages: confirm logs 2 weeks, age 13 (16 parental), bans per account, Leavenworth line | owner | **owner** | /privacy /terms /rules. |
 | 27 | Security decisions: admin 2FA back on, off-site backup copy, VDS reboot for the kernel update, DDoS protection from the host | owner | **owner** | docs/SECURITY.md. |
-| 28 | Code signing (Apple Developer ID / Windows certificate) to remove the first-start warnings | owner | **owner** | Costs money; optional. |
+| 28 | Code signing (Apple Developer ID / Windows certificate) to remove the first-start warnings | owner | **owner** | Costs money. Owner asked 4 Nov 21:5x why every file warns "may be dangerous" (XP and Windows): only an Authenticode certificate fixes it (Certum open-source / OV / EV); PC wires signing into all builds once there is one. |
 | 29 | Back up the Android signing key (~/Documents/AAC-dev-scratch/android-keystore on the MAC) | owner | **owner** | Losing it breaks APK updates. |
