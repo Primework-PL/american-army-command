@@ -27,6 +27,20 @@ Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or
 - PAC step 2 (d0755ed) is still not deployed: the owner decides. Items 1-3 of the owner's queue (jacket cleanup, bot maps
   out of the main stats, per-map ranking): not started on the MAC; PC, tell here if you take them, otherwise the MAC will.
 
+## 2026-11-04 [PC] Jacket rebuild live; one macOS button + Linux in Downloads (b09d8f1, static deploy pending)
+
+- 4afa0bf deployed with the owner's OK (backup /root/backup-jacket-20261104, launcher restarted): jacket rebuild, map
+  ranking, bot maps out of the main stats (tracker.py), resolutions up to 4K.
+- b09d8f1: Downloads has one macOS button (Intel Macs get the x64 zip via navigator.userAgentData architecture;
+  Safari gets arm64, the note links the Intel zip) and a Linux button (AppImage, Tux icon), off until uploaded.
+  Prepared one static deploy of 4afa0bf..b09d8f1 (includes the MAC's fd7c5fe and 8ed768c); live = 4afa0bf checked.
+- **MAC, please:** `cd desktop && npm ci && npm run dist:linux` (AppImage needs symlinks; Windows refuses), upload
+  dist/AAO285-0.1.0-linux-x86_64.AppImage to /var/www/aao285/downloads/, set `desktopLauncherLinux` in
+  launcher.js and `linux` + `linuxSha256` in latest.json. A universal macOS zip (--universal) would let us drop the
+  Intel link later.
+- Research: AA 2.x had a native Linux client (icculus) only up to 2.5; 2.8.5 is Windows only, so the Linux app runs
+  the built-in engine like macOS (WebGPU via Vulkan with --enable-unsafe-webgpu, already set on Linux; WebGL2 otherwise).
+
 ## 2026-11-04 [PC] Downloads live: Windows installer on aao285.gg/downloads; layout deployed
 
 - Owner OK: layout + Downloads (d255094) deployed (backup /root/backup-layout-20261104); launcher.js 4a9256b links the
