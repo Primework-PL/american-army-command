@@ -6,7 +6,7 @@
   const L = window.AAO_LANG, $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
   const T = {
     en: { playOnline: 'Play online', eyebrow: 'Download', title: 'Launcher', lead: "America's Army 2.8.5 in its own window. Free, updates itself.",
-      download: 'Download', for: 'for', all: 'All platforms', reqWin: 'Windows 10 / 11, 64-bit', reqMac: 'Apple silicon or Intel', reqLinux: 'x86-64, AppImage',
+      download: 'Download', for: 'for', all: 'All platforms', reqWin: 'Windows 10 / 11, 64-bit', reqXp: 'XP SP3, Vista, 7, 8 · Launcher Classic', reqMac: 'Apple silicon or Intel', reqLinux: 'x86-64, AppImage',
       reqAndroid: 'Phones and tablets, APK', browserQ: 'iPhone, iPad or no install?', browserA: 'Play in the browser', faq: 'Questions',
       q1: 'Is AAO285 free?', a1: 'Yes. The launcher, the game and the servers are free.',
       q2: 'Do I have to download anything?', a2: 'No. You can also play at play.aao285.gg in your browser. The launcher runs the same game in its own window, full screen, and opens server links from aao285.gg.',
@@ -14,7 +14,7 @@
       q4: 'How do I check the file?', a4: 'Compare the SHA-256 of the downloaded file with the one below.',
       intel: 'Mac with Intel?', silicon: 'Mac with Apple silicon?', ios: 'iPhone and iPad play in Safari: open the page, tap Share, then Add to Home Screen.', iosBtn: 'Open play.aao285.gg' },
     pl: { playOnline: 'Graj online', eyebrow: 'Pobierz', title: 'Launcher', lead: "America's Army 2.8.5 we własnym oknie. Za darmo, aktualizuje się sama.",
-      download: 'Pobierz', for: 'na', all: 'Wszystkie systemy', reqWin: 'Windows 10 / 11, 64-bit', reqMac: 'Apple silicon albo Intel', reqLinux: 'x86-64, AppImage',
+      download: 'Pobierz', for: 'na', all: 'Wszystkie systemy', reqWin: 'Windows 10 / 11, 64-bit', reqXp: 'XP SP3, Vista, 7, 8 · Launcher Classic', reqMac: 'Apple silicon albo Intel', reqLinux: 'x86-64, AppImage',
       reqAndroid: 'Telefony i tablety, APK', browserQ: 'iPhone, iPad albo bez instalacji?', browserA: 'Graj w przeglądarce', faq: 'Pytania',
       q1: 'Czy AAO285 jest darmowe?', a1: 'Tak. Launcher, gra i serwery są za darmo.',
       q2: 'Czy muszę coś pobierać?', a2: 'Nie. Możesz też grać w przeglądarce na play.aao285.gg. Launcher uruchamia tę samą grę we własnym oknie, na pełnym ekranie, i otwiera linki do serwerów z aao285.gg.',
@@ -22,7 +22,7 @@
       q4: 'Jak sprawdzić plik?', a4: 'Porównaj SHA-256 pobranego pliku z podanym niżej.',
       intel: 'Mac z procesorem Intel?', silicon: 'Mac z Apple silicon?', ios: 'Na iPhonie i iPadzie grasz w Safari: otwórz stronę, stuknij Udostępnij, potem Do ekranu początkowego.', iosBtn: 'Otwórz play.aao285.gg' },
     de: { playOnline: 'Online spielen', eyebrow: 'Download', title: 'Launcher', lead: "America's Army 2.8.5 im eigenen Fenster. Kostenlos, aktualisiert sich selbst.",
-      download: 'Herunterladen', for: 'für', all: 'Alle Plattformen', reqWin: 'Windows 10 / 11, 64-Bit', reqMac: 'Apple Silicon oder Intel', reqLinux: 'x86-64, AppImage',
+      download: 'Herunterladen', for: 'für', all: 'Alle Plattformen', reqWin: 'Windows 10 / 11, 64-Bit', reqXp: 'XP SP3, Vista, 7, 8 · Launcher Classic', reqMac: 'Apple Silicon oder Intel', reqLinux: 'x86-64, AppImage',
       reqAndroid: 'Smartphones und Tablets, APK', browserQ: 'iPhone, iPad oder ohne Installation?', browserA: 'Im Browser spielen', faq: 'Fragen',
       q1: 'Ist AAO285 kostenlos?', a1: 'Ja. Launcher, Spiel und Server sind kostenlos.',
       q2: 'Muss ich etwas herunterladen?', a2: 'Nein. Du kannst auch im Browser auf play.aao285.gg spielen. Der Launcher startet dasselbe Spiel im eigenen Fenster, im Vollbild, und öffnet Server-Links von aao285.gg.',
@@ -30,7 +30,7 @@
       q4: 'Wie prüfe ich die Datei?', a4: 'Vergleiche den SHA-256 der Datei mit dem unten.',
       intel: 'Mac mit Intel?', silicon: 'Mac mit Apple Silicon?', ios: 'iPhone und iPad spielen in Safari: Seite öffnen, Teilen, dann Zum Home-Bildschirm.', iosBtn: 'play.aao285.gg öffnen' },
     nl: { playOnline: 'Online spelen', eyebrow: 'Download', title: 'Launcher', lead: "America's Army 2.8.5 in een eigen venster. Gratis, werkt zichzelf bij.",
-      download: 'Downloaden', for: 'voor', all: 'Alle platforms', reqWin: 'Windows 10 / 11, 64-bit', reqMac: 'Apple silicon of Intel', reqLinux: 'x86-64, AppImage',
+      download: 'Downloaden', for: 'voor', all: 'Alle platforms', reqWin: 'Windows 10 / 11, 64-bit', reqXp: 'XP SP3, Vista, 7, 8 · Launcher Classic', reqMac: 'Apple silicon of Intel', reqLinux: 'x86-64, AppImage',
       reqAndroid: 'Telefoons en tablets, APK', browserQ: 'iPhone, iPad of zonder installatie?', browserA: 'Speel in de browser', faq: 'Vragen',
       q1: 'Is AAO285 gratis?', a1: 'Ja. De launcher, de game en de servers zijn gratis.',
       q2: 'Moet ik iets downloaden?', a2: 'Nee. Je kunt ook in je browser spelen op play.aao285.gg. De launcher draait dezelfde game in een eigen venster, schermvullend, en opent serverlinks van aao285.gg.',
@@ -38,7 +38,7 @@
       q4: 'Hoe controleer ik het bestand?', a4: 'Vergelijk de SHA-256 van het bestand met die hieronder.',
       intel: 'Mac met Intel?', silicon: 'Mac met Apple silicon?', ios: 'iPhone en iPad spelen in Safari: open de pagina, tik op Deel en dan Zet op beginscherm.', iosBtn: 'Open play.aao285.gg' },
     cs: { playOnline: 'Hrát online', eyebrow: 'Stáhnout', title: 'Launcher', lead: "America's Army 2.8.5 ve vlastním okně. Zdarma, aktualizuje se sama.",
-      download: 'Stáhnout', for: 'pro', all: 'Všechny platformy', reqWin: 'Windows 10 / 11, 64bitové', reqMac: 'Apple silicon nebo Intel', reqLinux: 'x86-64, AppImage',
+      download: 'Stáhnout', for: 'pro', all: 'Všechny platformy', reqWin: 'Windows 10 / 11, 64bitové', reqXp: 'XP SP3, Vista, 7, 8 · Launcher Classic', reqMac: 'Apple silicon nebo Intel', reqLinux: 'x86-64, AppImage',
       reqAndroid: 'Telefony a tablety, APK', browserQ: 'iPhone, iPad nebo bez instalace?', browserA: 'Hrát v prohlížeči', faq: 'Otázky',
       q1: 'Je AAO285 zdarma?', a1: 'Ano. Launcher, hra i servery jsou zdarma.',
       q2: 'Musím něco stahovat?', a2: 'Ne. Hrát můžeš i v prohlížeči na play.aao285.gg. Launcher spouští stejnou hru ve vlastním okně, na celou obrazovku, a otevírá odkazy na servery z aao285.gg.',
@@ -46,7 +46,7 @@
       q4: 'Jak ověřím soubor?', a4: 'Porovnej SHA-256 staženého souboru s hodnotou níže.',
       intel: 'Mac s Intelem?', silicon: 'Mac s Apple silicon?', ios: 'Na iPhonu a iPadu se hraje v Safari: otevři stránku, klepni na Sdílet a pak Přidat na plochu.', iosBtn: 'Otevřít play.aao285.gg' },
     hr: { playOnline: 'Igraj online', eyebrow: 'Preuzimanje', title: 'Launcher', lead: "America's Army 2.8.5 u vlastitom prozoru. Besplatno, sama se ažurira.",
-      download: 'Preuzmi', for: 'za', all: 'Sve platforme', reqWin: 'Windows 10 / 11, 64-bitni', reqMac: 'Apple silicon ili Intel', reqLinux: 'x86-64, AppImage',
+      download: 'Preuzmi', for: 'za', all: 'Sve platforme', reqWin: 'Windows 10 / 11, 64-bitni', reqXp: 'XP SP3, Vista, 7, 8 · Launcher Classic', reqMac: 'Apple silicon ili Intel', reqLinux: 'x86-64, AppImage',
       reqAndroid: 'Mobiteli i tableti, APK', browserQ: 'iPhone, iPad ili bez instalacije?', browserA: 'Igraj u pregledniku', faq: 'Pitanja',
       q1: 'Je li AAO285 besplatan?', a1: 'Da. Launcher, igra i serveri su besplatni.',
       q2: 'Moram li išta preuzeti?', a2: 'Ne. Možeš igrati i u pregledniku na play.aao285.gg. Launcher pokreće istu igru u vlastitom prozoru, preko cijelog zaslona, i otvara poveznice na servere s aao285.gg.',
@@ -54,7 +54,7 @@
       q4: 'Kako provjeriti datoteku?', a4: 'Usporedi SHA-256 preuzete datoteke s onim ispod.',
       intel: 'Mac s Intelom?', silicon: 'Mac s Apple siliconom?', ios: 'Na iPhoneu i iPadu igra se u Safariju: otvori stranicu, dodirni Dijeli pa Dodaj na početni zaslon.', iosBtn: 'Otvori play.aao285.gg' },
     es: { playOnline: 'Jugar online', eyebrow: 'Descargar', title: 'Launcher', lead: "America's Army 2.8.5 en su propia ventana. Gratis, se actualiza sola.",
-      download: 'Descargar', for: 'para', all: 'Todas las plataformas', reqWin: 'Windows 10 / 11, 64 bits', reqMac: 'Apple silicon o Intel', reqLinux: 'x86-64, AppImage',
+      download: 'Descargar', for: 'para', all: 'Todas las plataformas', reqWin: 'Windows 10 / 11, 64 bits', reqXp: 'XP SP3, Vista, 7, 8 · Launcher Classic', reqMac: 'Apple silicon o Intel', reqLinux: 'x86-64, AppImage',
       reqAndroid: 'Móviles y tabletas, APK', browserQ: '¿iPhone, iPad o sin instalar?', browserA: 'Juega en el navegador', faq: 'Preguntas',
       q1: '¿AAO285 es gratis?', a1: 'Sí. El launcher, el juego y los servidores son gratis.',
       q2: '¿Tengo que descargar algo?', a2: 'No. También puedes jugar en el navegador en play.aao285.gg. El launcher ejecuta el mismo juego en su propia ventana, a pantalla completa, y abre los enlaces de servidores de aao285.gg.',
@@ -62,7 +62,7 @@
       q4: '¿Cómo compruebo el archivo?', a4: 'Compara el SHA-256 del archivo descargado con el de abajo.',
       intel: '¿Mac con Intel?', silicon: '¿Mac con Apple silicon?', ios: 'En iPhone y iPad se juega en Safari: abre la página, toca Compartir y luego Añadir a pantalla de inicio.', iosBtn: 'Abrir play.aao285.gg' },
     fr: { playOnline: 'Jouer en ligne', eyebrow: 'Télécharger', title: 'Launcher', lead: "America's Army 2.8.5 dans sa propre fenêtre. Gratuit, se met à jour tout seul.",
-      download: 'Télécharger', for: 'pour', all: 'Toutes les plateformes', reqWin: 'Windows 10 / 11, 64 bits', reqMac: 'Apple silicon ou Intel', reqLinux: 'x86-64, AppImage',
+      download: 'Télécharger', for: 'pour', all: 'Toutes les plateformes', reqWin: 'Windows 10 / 11, 64 bits', reqXp: 'XP SP3, Vista, 7, 8 · Launcher Classic', reqMac: 'Apple silicon ou Intel', reqLinux: 'x86-64, AppImage',
       reqAndroid: 'Téléphones et tablettes, APK', browserQ: 'iPhone, iPad ou sans installation ?', browserA: 'Jouer dans le navigateur', faq: 'Questions',
       q1: 'AAO285 est-il gratuit ?', a1: "Oui. Le launcher, le jeu et les serveurs sont gratuits.",
       q2: 'Dois-je télécharger quelque chose ?', a2: "Non. Tu peux aussi jouer dans ton navigateur sur play.aao285.gg. Le launcher lance le même jeu dans sa propre fenêtre, en plein écran, et ouvre les liens de serveurs d'aao285.gg.",
@@ -77,6 +77,7 @@
   const BASE = 'https://aao285.gg/downloads/';
   const P = {
     win: { name: 'Windows', ver: 'winVersion', sha: 'winZipSha256' },
+    xp: { name: 'Windows XP – 8', label: 'Classic', ver: 'xpVersion', sha: 'xpZipSha256' },
     mac: { name: 'macOS', label: 'Apple silicon', ver: 'macVersion', sha: 'macSha256' },
     macIntel: { name: 'macOS', label: 'Intel', ver: 'macVersion', sha: 'macIntelSha256' },
     linux: { name: 'Linux', ver: 'linuxVersion', sha: 'linuxSha256' },
@@ -88,7 +89,7 @@
 
   const ua = navigator.userAgent || '';
   const ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && (navigator.maxTouchPoints || 0) > 1);
-  const os = ios ? 'ios' : /Android/.test(ua) ? 'android' : /Mac OS X|Macintosh/.test(ua) ? 'mac' : /Linux|X11|CrOS/.test(ua) ? 'linux' : 'win';
+  const os = ios ? 'ios' : /Android/.test(ua) ? 'android' : /Windows NT (5\.|6\.[0-3])/.test(ua) ? 'xp' : /Mac OS X|Macintosh/.test(ua) ? 'mac' : /Linux|X11|CrOS/.test(ua) ? 'linux' : 'win';
   let macFile = 'mac';   // Apple silicon unless the browser says x86 (Chromium tells, Safari does not: the other one is one click away)
 
   const mb = n => n >= 1e6 ? (n / 1048576).toFixed(n >= 1e8 ? 0 : 1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB';
@@ -144,7 +145,8 @@
   // Current files: latest.json, then the size of each file (HEAD, same site).
   fetch('/downloads/latest.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(async j => {
     if (!j) return;
-    const url = { win: j.winZip || (j.winVersion ? `${BASE}AAO285-Setup-${j.winVersion}-win-x64.zip` : ''), mac: j.mac, macIntel: j.macIntel, linux: j.linux, android: j.android };
+    if (j.xp && j.xp.version) j.xpVersion = j.xp.version;   // Classic launcher (Windows XP to 8): {version, url, sha256} for its updater, zip for the page
+    const url = { win: j.winZip || (j.winVersion ? `${BASE}AAO285-Setup-${j.winVersion}-win-x64.zip` : ''), mac: j.mac, macIntel: j.macIntel, linux: j.linux, android: j.android, xp: j.xpZip };
     for (const [f, p] of Object.entries(P)) {
       if (!/^https:\/\/aao285\.gg\/downloads\//.test(url[f] || '')) continue;
       info[f] = { url: url[f], version: j[p.ver] || '', size: info[f]?.size || '', sha: j[p.sha] || '' };
