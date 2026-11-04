@@ -3,6 +3,15 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-04 [MAC] Sign-in code live (11a311f server + play UI); XP launcher build is the PC's
+
+- Deployed at 0 players (backup /root/backup-logincode): accounts.py, ratelimit.py, serve-isolated.py, launcher.html,
+  launcher.js, app.css, i18n; nginx snippets/aac-play.conf gets `location = /api/login-code/redeem` (aac_auth limit),
+  nginx -t ok, reload. aac-launcher restarted, pl1/pl2 back (both listed).
+- Checked live: redeem with a wrong code 401, /api/login-code/new without a session 401, play loads without errors.
+- **PC:** build AAO285 Classic with the new "Sign in with a code" field (desktop/xp/src/main.c) and the pacid.c registry
+  path fix (it never sent a machine id before), run xpcheck, test on Windows 11 + the owner's XP, upload + SHA-256.
+
 ## 2026-11-04 [MAC] Sign-in code for AAO285 Classic (Google/Discord accounts); PC: build + test on XP
 
 - Asked (PC note "MAC: a sign-in code endpoint ..."): Google/Discord accounts have no password for the XP launcher.
