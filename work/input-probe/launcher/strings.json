@@ -4330,5 +4330,149 @@
  "rvApprove": {
   "en": "Approve",
   "pl": "Zatwierdź"
+ },
+ "sb2Title": {
+  "en": "Scoreboard",
+  "pl": "Tabela wyników"
+ },
+ "sb2EloN": {
+  "en": "{n} Elo",
+  "pl": "{n} Elo"
+ },
+ "sb2Open": {
+  "en": "Open the profile of {n}",
+  "pl": "Otwórz profil gracza {n}"
+ },
+ "sb2Players": {
+  "en": "{n} players",
+  "pl": "Graczy: {n}"
+ },
+ "sb2ColPlayer": {
+  "en": "Player",
+  "pl": "Gracz"
+ },
+ "sb2ColHonor": {
+  "en": "Honor",
+  "pl": "Honor"
+ },
+ "sb2ColScore": {
+  "en": "Score",
+  "pl": "Wynik"
+ },
+ "sb2ColKills": {
+  "en": "Kills",
+  "pl": "Zabicia"
+ },
+ "sb2ColKia": {
+  "en": "KIA",
+  "pl": "KIA"
+ },
+ "sb2ColKd": {
+  "en": "K/D",
+  "pl": "K/D"
+ },
+ "sb2ColElo": {
+  "en": "Elo",
+  "pl": "Elo"
+ },
+ "sb2NoPlayers": {
+  "en": "No players",
+  "pl": "Brak graczy"
+ },
+ "sb2NoServer": {
+  "en": "Server",
+  "pl": "Serwer"
+ },
+ "sb2Settings": {
+  "en": "Settings",
+  "pl": "Ustawienia"
+ },
+ "sb2Close": {
+  "en": "Close",
+  "pl": "Zamknij"
+ },
+ "sb2YourTeam": {
+  "en": "Your team",
+  "pl": "Twoja drużyna"
+ },
+ "sb2EnemyTeam": {
+  "en": "Opposing team",
+  "pl": "Drużyna przeciwna"
+ },
+ "sb2TeamN": {
+  "en": "Team {n}",
+  "pl": "Drużyna {n}"
+ },
+ "sb2Spectators": {
+  "en": "Spectators",
+  "pl": "Widzowie"
+ },
+ "sb2Hint": {
+  "en": "F1 or Esc closes · click a player for the profile",
+  "pl": "F1 albo Esc zamyka · kliknij gracza, żeby zobaczyć profil"
+ },
+ "sb2Back": {
+  "en": "Back",
+  "pl": "Wstecz"
+ },
+ "sb2Loading": {
+  "en": "Loading…",
+  "pl": "Wczytywanie…"
+ },
+ "sb2NoProfile": {
+  "en": "No profile yet",
+  "pl": "Brak profilu"
+ },
+ "sb2HonorN": {
+  "en": "Honor {n}",
+  "pl": "Honor {n}"
+ },
+ "sb2Next": {
+  "en": "{r} at honor {n}",
+  "pl": "{r} od honoru {n}"
+ },
+ "sb2RoundKd": {
+  "en": "K/D this round",
+  "pl": "K/D w rundzie"
+ },
+ "sb2TotalKills": {
+  "en": "Kills total",
+  "pl": "Zabicia łącznie"
+ },
+ "sb2TotalKd": {
+  "en": "K/D total",
+  "pl": "K/D łącznie"
+ },
+ "sb2Hours": {
+  "en": "Hours played",
+  "pl": "Godziny gry"
+ },
+ "sb2Tracker": {
+  "en": "Tracker",
+  "pl": "Tracker"
+ },
+ "sb2Ranked": {
+  "en": "Matchmaking",
+  "pl": "Matchmaking"
+ },
+ "sb2NoRanked": {
+  "en": "No ranked matches yet",
+  "pl": "Brak meczów w matchmakingu"
+ },
+ "sb2LevelN": {
+  "en": "Level {n}",
+  "pl": "Poziom {n}"
+ },
+ "sb2Placement": {
+  "en": "Placement",
+  "pl": "Kwalifikacje"
+ },
+ "sb2PlacementLeft": {
+  "en": "{n} placement matches left",
+  "pl": "Mecze kwalifikacyjne do końca: {n}"
+ },
+ "sb2Record": {
+  "en": "{w} W · {l} L",
+  "pl": "{w} W · {l} P"
  }
 }

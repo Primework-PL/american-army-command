@@ -7,6 +7,7 @@ import {createTrackerUI} from './tracker-ui.mjs';
 import {initClans} from './clans.mjs';
 import {initBugs} from './bugs.mjs';
 import {initIdeas} from './ideas.mjs';
+import {initScoreboard} from './scoreboard.mjs';
 import {initMatchmaking} from './matchmaking.mjs';
 import {initMobileApp} from './mobile-app.mjs';
 import {initOfflineFiles} from './offline-files.mjs';
@@ -1926,7 +1927,7 @@ $('#exitGame').onclick=()=>leaveGame('exit');
 //   "Game's own settings" button keeps the original page (key bindings) open instead.
 const serverSession=()=>!!(selectedTarget&&selectedTarget.address);
 let gameLeave=null;const gameWatch={lastLive:0,panel:null,kind:''};
-function leaveGame(reason){if(gameLeave)return;gameLeave={reason,at:Date.now()};const b=$('#exitGame');if(b)b.disabled=true;hideGamePanel();
+function leaveGame(reason){if(gameLeave)return;gameLeave={reason,at:Date.now()};sbUI?.close();const b=$('#exitGame');if(b)b.disabled=true;hideGamePanel();
  let finished=false;const finish=frozen=>{if(finished)return;finished=true;const note=frozen?'frozen':reason==='lost'||reason==='stopped'?reason:'';
   if(note)try{sessionStorage.setItem('aaLeaveNote',note);}catch{}
   try{worker?.terminate();}catch{}worker=null;location.reload();};
@@ -2038,9 +2039,10 @@ function captureMouse(){if(document.pointerLockElement===screen||!screen.request
  try{const r=screen.requestPointerLock({unadjustedMovement:true});if(r?.catch)r.catch(()=>{try{screen.requestPointerLock()?.catch?.(()=>{});}catch{}});}catch{try{screen.requestPointerLock();}catch{}}}
 document.addEventListener('pointerlockchange',()=>{const locked=document.pointerLockElement===screen;if(locked&&enterCount>=2)$('#gameHint').textContent='';else if(!locked&&gameRunning&&enterCount>=2)$('#gameHint').innerHTML=t('mouseHint');});
 function bindScreen(c){screen=c;
- c.addEventListener('keydown',ev=>{if(ev.metaKey)return;ev.preventDefault();send({kind:'key',code:ev.code,down:true,repeat:ev.repeat});
+ c.addEventListener('keydown',ev=>{if(ev.metaKey)return;ev.preventDefault();
+  if(ev.code==='F1'&&gameRunning&&serverSession()){if(!ev.repeat)sbUI?.toggle();return;}// our scoreboard instead of the game's ScoreTogglesend({kind:'key',code:ev.code,down:true,repeat:ev.repeat});
   if(ev.code==='Enter'&&!ev.repeat&&enterCount<2){enterCount++;if(enterCount>=2)$('#gameHint').innerHTML=t('mouseHint');else $('#gameHint').textContent=t('enterHint2');}});
- c.addEventListener('keyup',ev=>{ev.preventDefault();send({kind:'key',code:ev.code,down:false});});
+ c.addEventListener('keyup',ev=>{ev.preventDefault();if(ev.code==='F1'&&gameRunning&&serverSession())return;send({kind:'key',code:ev.code,down:false});});
  c.addEventListener('mousemove',ev=>{const p=toGame(ev);send({kind:'move',dx:ev.movementX,dy:ev.movementY,x:p.x,y:p.y});});
  c.addEventListener('mousedown',ev=>{c.focus();ev.preventDefault();captureMouse();send({kind:'button',button:ev.button,down:true});});
  c.addEventListener('mouseup',ev=>{ev.preventDefault();send({kind:'button',button:ev.button,down:false});});
@@ -2097,6 +2099,12 @@ var ideasUI=initIdeas({el,t,api,toast,ago,dateTime,open,closeAll,canStaff,flagIm
 // Ranked matchmaking (matchmaking.mjs): Ranked page, match found window, lobby / map veto, results, jacket panel.
 var mmUI=initMatchmaking({el,t,api,toast,go,showPage,mapThumbEl,flagImg,playerLink,countryName,nf,dateTime,launchGame,me:()=>me,lang:()=>lang,
  gameRunning:()=>gameRunning||running,musicVolume:()=>musicVolume(localSettings())});
+// In-game scoreboard (scoreboard.mjs, owner 4 Nov: like CS2, click a player for his card): F1 in the browser game on a
+// server opens it instead of the 2.8.5 scoreboard; the Scoreboard button in the game bar does the same (phones, mouse).
+var sbUI=initScoreboard({el,t,api,nf,flagImg,countryName,insignia,levelBadge:(...a)=>mmUI.levelBadge(...a),me:()=>me,
+ inGame:()=>gameRunning&&!gameLeave&&serverSession(),address:()=>selectedTarget?.address,stage:()=>$('.game-stage'),
+ openSettings:()=>openGameSettings(false),focusGame:()=>screen?.focus()});
+$('#scoreBtn')?.addEventListener('click',()=>sbUI.toggle());
 $('#gameBug').onclick=async()=>{document.exitPointerLock?.();const b=await gameSnapshot();bugUI.openReport({shotBlob:b});};
 
 // Player profile (personnel jacket) and Tracker: shared with the website (tracker-ui.mjs, tracker-ui.css).
