@@ -95,7 +95,7 @@ print('test-pac10: false alarm lifts the PAC ban')
 H=acc.find('charlie');assert not p.hb_capable(H)
 r=p.heartbeat(H,'192.0.2.50','e'*64,['AA:00:00:00:00:77'],'desktop-win32');assert r=={'banned':False,'every':60} and p.hb_capable(H)
 age=p.last_beat(H,'192.0.2.50');assert age is not None and age<5
-assert p.last_beat(H,'192.0.2.99') is None
+assert p.last_beat(H,'198.18.0.1') is None
 n=len(p.data['logins']);p.heartbeat(H,'192.0.2.50','e'*64,['AA:00:00:00:00:77'],'desktop-win32');assert len(p.data['logins'])==n  # same visit refreshed
 p.pac_ban('charlie','anticheat','Aimbot (test)',None,'owner')
 assert p.heartbeat(H,'192.0.2.50','e'*64,['AA:00:00:00:00:77'],'xp')['banned'] is True
