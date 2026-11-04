@@ -1093,6 +1093,9 @@ async function launchGame(srv){
  // launcher stays open and follows it (desktop/src/native-game.js).
  if(DESKTOP?.native)return playNative(srv);
  const s={...DEFAULTS,...localSettings()};if(running||!crossOriginIsolated)return;selectedTarget=srv;
+ // phones: screen aspect x render scale (DEFAULTS above). It sat outside this function (d9bb0a9) and stopped the
+ // launcher's start on every phone: Play online did nothing on iPhones (4 Nov).
+ if(MOBILE)s.resolution=mobileResolution(s.renderScale);
  running=true;$('#playGo').disabled=true;startLoadingSlides(srv&&srv.mapPackage);
  // One loading screen from Join to the map: the download card stays up while the engine starts (its GPU check frame),
  // the original loading screens run and the map precaches; the game appears when it can be played (revealGame).
@@ -1139,7 +1142,6 @@ let selectedTarget=null;
 const dl={bytes:0,stored:0,file:'',samples:[],expected:0,timer:0};
 const nf=(v,d=0)=>new Intl.NumberFormat(loc(),{minimumFractionDigits:d,maximumFractionDigits:d}).format(v);
 const mb=b=>{const m=b/1048576;return nf(m,m<100?1:0);};
- if(MOBILE)s.resolution=mobileResolution(s.renderScale);// phones: screen aspect x render scale (DEFAULTS above)
 function startDownload(srv){Object.assign(dl,{bytes:0,stored:0,file:'',samples:[[performance.now(),0]],expected:Number(localStorage.getItem('aaLoadBytes'))||0});
  if(hubOn)leaveHub();else closeAll();$('#home').classList.add('hidden');$('#pageView').classList.add('hidden');document.body.classList.remove('paging');$('#download').classList.remove('hidden');
  $('#dlServer').textContent=srv.name+' · '+srv.map;$('#progressText').textContent=t('downloading_game_files');
