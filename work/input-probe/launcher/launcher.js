@@ -6,7 +6,6 @@ import {attachTouchControls,wantsTouchControls} from './touch-controls.mjs';
 import {createTrackerUI} from './tracker-ui.mjs';
 import {initClans} from './clans.mjs';
 import {initBugs} from './bugs.mjs';
-import {initMatchmaking} from './matchmaking.mjs';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 // Owner placeholders from design/README.md section 8. Replace them here when the real values exist; a value that still
 // contains [BRACKETS] is shown as text and its button stays disabled.
@@ -15,9 +14,8 @@ const PROJECT_LINKS={
  vipPrice:'[AMOUNT]€',                 // Donate panel: monthly VIP donation
  supportUrl:'[SUPPORT_URL]',           // Donate button: donation page (PayPal, Patronite, Ko-fi...)
  discordInvite:'discord.gg/qvRBXsCzH',  // Discord modal: invite shown and opened
- desktopLauncher:'[DESKTOP_LAUNCHER_URL]', // Downloads: Windows installer of the desktop launcher (desktop/dist/AAO285-Setup-<v>.exe)
- desktopLauncherMac:'[DESKTOP_LAUNCHER_MAC_URL]', // Downloads: macOS zip (desktop/dist/AAO285-<v>-mac-arm64.zip; Intel: -mac-x64.zip)
- desktopLauncherMeta:'',               // Downloads: e.g. 'v0.1.0 · Windows 117 MB · macOS 140 MB'
+ desktopLauncher:'[DESKTOP_LAUNCHER_URL]', // Downloads: Windows installer of the desktop launcher
+ desktopLauncherMeta:'',               // Downloads: e.g. 'v1.0 · 4 MB · SHA-256 …'
 };
 // Donate hidden for now (owner's decision 2026-11-03): true brings back the button, panel and slider.
 const DONATE_ENABLED=false;document.body.classList.toggle('no-donate',!DONATE_ENABLED);
@@ -46,8 +44,8 @@ const EXTRA={
  dlOption1:{en:'Option 1',pl:'Opcja 1'},dlOption2:{en:'Option 2',pl:'Opcja 2'},comingSoon:{en:'Coming soon',pl:'Wkrótce'},
  dlBrowserTitle:{en:'Play in the browser',pl:'Graj w przeglądarce'},dlBrowserText:{en:'Play from Chrome or Edge on Windows, macOS or Linux. The first start downloads the game files; later starts use the copy stored in your browser.',pl:'Graj w Chrome lub Edge na Windows, macOS albo Linuksie. Pierwszy start pobiera pliki gry; kolejne korzystają z kopii zapisanej w przeglądarce.'},
  dlBrowserF1:{en:'Windows, macOS and Linux',pl:'Windows, macOS i Linux'},dlBrowserF2:{en:'Any up-to-date browser',pl:'Dowolna aktualna przeglądarka'},dlBrowserF3:{en:'Starts in under a minute',pl:'Start w mniej niż minutę'},dlBrowserGo:{en:'Play now',pl:'Graj teraz'},
- dlDesktopTitle:{en:'Desktop launcher',pl:'Launcher na komputer'},dlDesktopText:{en:'Download our launcher: it installs the full America\'s Army 2.8.5 game files on your computer and runs the game from disk in its own window. Same account, servers and version as in the browser.',pl:'Pobierz nasz launcher: instaluje pełne pliki America\'s Army 2.8.5 na komputerze i uruchamia grę z dysku we własnym oknie. To samo konto, serwery i wersja co w przeglądarce.'},
- dlDesktopF1:{en:'Windows 10/11 (64-bit) and macOS 12 or newer',pl:'Windows 10/11 (64-bit) i macOS 12 lub nowszy'},dlDesktopF2:{en:'About 4.5 GB of disk space',pl:'Około 4,5 GB na dysku'},dlDesktopF3:{en:'Installs and updates the game for you',pl:'Instaluje i aktualizuje grę za Ciebie'},dlDesktopGo:{en:'Download for Windows',pl:'Pobierz na Windows'},dlDesktopGoMac:{en:'Download for macOS',pl:'Pobierz na macOS'},
+ dlDesktopTitle:{en:'Desktop launcher',pl:'Launcher na komputer'},dlDesktopText:{en:'Download our launcher, install the full America\'s Army 2.8.5 on your PC and play straight from your computer: full native performance and offline LAN.',pl:'Pobierz nasz launcher, zainstaluj pełne America\'s Army 2.8.5 na komputerze i graj bezpośrednio z PC: pełna wydajność i LAN bez internetu.'},
+ dlDesktopF1:{en:'Windows XP SP3 to Windows 11, 32 and 64-bit',pl:'Windows XP SP3 do Windows 11, 32 i 64-bit'},dlDesktopF2:{en:'About 2.5 GB of disk space',pl:'Około 2,5 GB na dysku'},dlDesktopF3:{en:'Installs and updates the game for you',pl:'Instaluje i aktualizuje grę za Ciebie'},dlDesktopGo:{en:'Download for Windows',pl:'Pobierz na Windows'},
  adminLogin:{en:'Log in as administrator',pl:'Zaloguj jako administrator'},adminPassword:{en:'Admin password',pl:'Hasło administratora'},joinSpectator:{en:'Join as spectator',pl:'Dołącz jako widz'},
  enterAdminPassword:{en:'Enter the admin password.',pl:'Wpisz hasło administratora.'},passwordProtected:{en:'Password required',pl:'Wymagane hasło'},
  donate:{en:'Donate',pl:'Wesprzyj'},perMonth:{en:'per month',pl:'miesięcznie'},
@@ -366,7 +364,7 @@ $('#setupCancel').onclick=()=>{pendingInfo=null;closeAll();};
 const overlays=()=>$$('.overlay');
 // After sign-in the launcher is a menu like the original AA2 one: sections on the left (Servers, Settings, Tracker,
 // Support, Help, Discord), the open section on the right. Small windows (friends, profile settings) open over it.
-const HUB_SECTIONS=['profile','play','ranked','training','downloads','friends','chat','settings','tracker','supportModal','helpModal','discordModal'];let hubOn=false,hubSection=null;
+const HUB_SECTIONS=['profile','play','training','downloads','friends','chat','settings','tracker','supportModal','helpModal','discordModal'];let hubOn=false,hubSection=null;
 function setHub(on){if(on!==hubOn)(on?hubIntro:hubOutro)();hubOn=on;document.body.classList.toggle('hub',on);$('#hubNav').classList.toggle('hidden',!on);if(on)document.body.classList.add('dimmed');}
 function markHub(id){if(HUB_SECTIONS.includes(id)){if(id!==hubSection)hubSwitch();hubSection=id;}$$('#hubNav [data-hub]').forEach(b=>{if(b.dataset.hub===hubSection)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});}
 const hideOverlays=()=>overlays().forEach(m=>m.classList.add('hidden'));
@@ -468,7 +466,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-donate]');
 function renderLinks(){$('#supportGoal').textContent=PROJECT_LINKS.supportGoal;$('#vipPrice').textContent=PROJECT_LINKS.vipPrice;
  const vs=$('#vipStatus');vs.classList.toggle('hidden',!me?.vip);if(me?.vip)vs.textContent=t('vipActive',{d:dateStr(me.vipUntil)});$('#discordInvite').textContent=PROJECT_LINKS.discordInvite;
  $('#dlSoon').classList.toggle('hidden',!isPlaceholder(PROJECT_LINKS.desktopLauncher));$('#dlDesktopMeta').textContent=PROJECT_LINKS.desktopLauncherMeta||'';
- for(const [id,url] of [['#supportLink',PROJECT_LINKS.supportUrl],['#discordLink',PROJECT_LINKS.discordInvite],['#dlDesktopLink',PROJECT_LINKS.desktopLauncher],['#dlDesktopMac',PROJECT_LINKS.desktopLauncherMac]]){const a=$(id),off=isPlaceholder(url);if(!a)continue;
+ for(const [id,url] of [['#supportLink',PROJECT_LINKS.supportUrl],['#discordLink',PROJECT_LINKS.discordInvite],['#dlDesktopLink',PROJECT_LINKS.desktopLauncher]]){const a=$(id),off=isPlaceholder(url);
   if(off){a.removeAttribute('href');a.setAttribute('aria-disabled','true');a.title=t('notSetUp');}else{a.href=/^https?:/.test(url)?url:'https://'+url;a.removeAttribute('aria-disabled');a.title='';}}}
 const vipBadge=(cls='')=>{const b=el('span','vip-badge'+(cls?' '+cls:''),'\u2605 VIP');b.title='VIP';return b;};
 // Report a player: opened over the Personnel Jacket (the page stays behind it); reasons and cheat types match reports.py.
@@ -1443,7 +1441,7 @@ bindScreen(screen);
 
 // Stats pages (design profile.html, toplist.html, clan-profile.html; README sections 5 and 7). Routes: #/tracker/<name>
 // (old #/player/<name>), #/tracker (old #/ranking), #/clan/<tag>; /tracker and /tracker/<name> open them directly. Data comes from /api/stats/*; empty data shows empty states, never invented numbers.
-const PAGES={profile:1,tracker:1,clan:1,ranked:1};
+const PAGES={profile:1,tracker:1,clan:1};
 const fmtN=v=>v==null?'-':nf(v);
 const fmtKD=v=>v==null?'-':nf(v,2);
 // K/D ("frag rate") is what players play for: a coloured chip, red below 1, orange to 1.69, light green to 1.99, green from 2.
@@ -1467,7 +1465,6 @@ async function renderRoute(){const h=decodeURIComponent(location.hash||'');let m
  if((m=/^#\/(?:tracker|player)\/(.+)$/.exec(h)))return renderJacket(m[1]);
  if(h==='#/tracker'||h==='#/ranking')return renderTracker();
  if((m=/^#\/clan\/(.+)$/.exec(h)))return renderClan(m[1]);
- if(h==='#/ranked')return mmUI.render();
  if(h.startsWith('#/')||h==='#'||h==='')hidePages();}
 window.addEventListener('hashchange',route);
 function go(hash){if(location.hash===hash)route();else location.hash=hash;}
@@ -1481,9 +1478,6 @@ setInterval(()=>{if(me)clanUI.refresh();},60000);
 var bugUI=initBugs({el,t,api,toast,dateTime,ago,go,closeAll,userCard,canStaff,open,me:()=>me,gameRunning:()=>gameRunning,
  diagnostics:bugDiagnostics,snapshot:gameSnapshot,canSnapshot});
 // In game: the next frame is taken first, then the window opens over the game (the mouse is already released).
-// Ranked matchmaking (matchmaking.mjs): Ranked page, match found window, lobby / map veto, results, jacket panel.
-var mmUI=initMatchmaking({el,t,api,toast,go,showPage,mapThumbEl,flagImg,playerLink,countryName,nf,dateTime,launchGame,me:()=>me,lang:()=>lang,
- gameRunning:()=>gameRunning||running,musicVolume:()=>musicVolume(localSettings())});
 $('#gameBug').onclick=async()=>{document.exitPointerLock?.();const b=await gameSnapshot();bugUI.openReport({shotBlob:b});};
 
 // Player profile (personnel jacket) and Tracker: shared with the website (tracker-ui.mjs, tracker-ui.css).
@@ -1501,7 +1495,7 @@ const trackerUI=createTrackerUI({t,el,nf,api,lang:()=>lang,me:()=>me,asset:p=>'l
   if(me&&!own&&canStaff('user.card'))acts.appendChild(iconBtn('btn-outline btn-staff','shield',t('userCard'),()=>userCard(p.name)));
   if(me&&!own)acts.appendChild(iconBtn('btn-outline btn-report','flag',t('reportPlayer'),()=>openReport(p.name)));},
  jacketMeta:(p,own,meta)=>clanUI.jacketMeta(p,own,meta),   // clan line: [TAG] name, or No clan yet (clans.mjs)
- sidePanels:(p,side,{panel,emptyEl,i18nEl,own})=>{mmUI.jacketPanel(p,side,{panel});if(!own)return;const fo=panel('',i18nEl('h2','','friends_online'));const list=el('div','fo-list');fo.appendChild(list);side.appendChild(fo);
+ sidePanels:(p,side,{panel,emptyEl,i18nEl,own})=>{if(!own)return;const fo=panel('',i18nEl('h2','','friends_online'));const list=el('div','fo-list');fo.appendChild(list);side.appendChild(fo);
   Promise.all(p.friends.map(n=>api('profile/'+encodeURIComponent(n)).catch(()=>null))).then(ps=>{const on=ps.filter(x=>x?.online);if(!on.length)return list.replaceChildren(emptyEl('noFriendsOnline'));
    list.replaceChildren(...on.map(f=>{const r=el('div','friend fo'+(f.inGame?' game':' on'));const a=el('span','avatar');paintAvatar(a,f);const w=el('div','who');w.append(playerLink(f.username,'n'),el('span','s',t(f.inGame?'onlineInGame':'onlineLauncher')));r.append(a,w);
     if(f.inGame)r.appendChild(btnEl('btn-row btn-xs','join',()=>{go('#');open('play');refreshServers();}));return r;}));});}});
