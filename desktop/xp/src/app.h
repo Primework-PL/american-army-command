@@ -4,7 +4,7 @@
 #include <windows.h>
 #include <stddef.h>
 
-#define APP_VERSION "0.1.4"
+#define APP_VERSION "0.1.5"
 
 /* ---- json.c ---- */
 enum{J_NULL,J_BOOL,J_NUM,J_STR,J_ARR,J_OBJ};
@@ -53,7 +53,7 @@ void files_install_start(const WCHAR *dir,HWND notify,int repair);/* background;
 #define WM_APP_DONE    (WM_APP+3)
 
 /* ---- game.c: ArmyOps.exe in LAN mode (no americasarmy.com authorization), ini files ---- */
-typedef struct{int file;char section[40],key[40],value[24];}ini_set_t;/* file 0 ArmyOps.ini, 1 User.ini */
+typedef struct{int file;char section[40],key[40],value[48];}ini_set_t;/* file 0 ArmyOps.ini, 1 User.ini */
 typedef struct{char url[300];char name[40];WCHAR dir[MAX_PATH];HWND notify;ini_set_t set[40];int nset;}game_start;
 int game_start_async(const game_start *g);       /* posts WM_APP_GAME with wParam: 1 started, 2 joined/playing, 0 closed, -1 failed */
 int game_running(void);

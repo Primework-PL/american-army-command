@@ -99,6 +99,12 @@ static int prepare_ini(void){
 static void collect_ini(void){
  char *files[2];int i,changed=0;
  for(i=0;i<2;i++){files[i]=read_sys(INIW[i]);if(!files[i])files[i]=_strdup("");}
+ /* server join without the original menu (main.c quiet_join): the player's own menu and music level go back before the
+    files reach the account; the music level is the first MusicVolume the launcher set (the account's) */
+ {const char *mv=NULL;int k;for(k=0;k<g_cur.nset;k++)if(!strcmp(g_cur.set[k].key,"MusicVolume")){mv=g_cur.set[k].value;break;}
+  if(strstr(files[0],"MainMenuClass=AGP_Interface.AAServerLoading"))files[0]=ini_set(files[0],"Engine.GameEngine","MainMenuClass","AGP_Interface.AAMainMenu");
+  if(mv)files[0]=ini_set(files[0],"ALAudio.ALAudioSubsystem","MusicVolume",mv);
+  {WCHAR p[MAX_PATH];sys_path(p,INIW[0]);write_file(p,files[0],strlen(files[0]));}}
  if(check_files(files,"exit"))for(i=0;i<2;i++){WCHAR p[MAX_PATH];sys_path(p,INIW[i]);write_file(p,files[i],strlen(files[i]));}
  {sb b={0};int st;char err[160];json *j;sb_add(&b,"{\"ini\":{");
   for(i=0;i<2;i++){char *u=latin1_to_utf8(files[i]);if(!g_account_ini[i]||strcmp(u,g_account_ini[i]))changed=1;if(i)sb_add(&b,",");sb_esc(&b,INI[i]);sb_add(&b,":");sb_esc(&b,u);

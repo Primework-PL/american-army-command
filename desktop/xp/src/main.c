@@ -343,6 +343,9 @@ static void do_join(void){json *s=server_at(sel_server);game_start *g;WCHAR pw[6
  GetWindowTextW(hSrvPass,pw,64);w2u(pw,pwu,sizeof pwu);for(q=pwu;*q&&k<60;q++)if(*q!='?'&&*q!='#'&&*q!=' '&&*q!='"')clean[k++]=*q;clean[k]=0;
  snprintf(g->url,sizeof g->url,"%s%s%s",json_str(json_get(s,"nativeAddress"),""),json_true(json_get(s,"password"))&&clean[0]?"?password=":"",json_true(json_get(s,"password"))?clean:"");
  snprintf(g->name,sizeof g->name,"%s",g_name);wcscpy(g->dir,g_dir);g->notify=hw;native_settings(g);
+ /* server join without the original menu (owner, 4 Nov): ArmyOps.exe opens its loading screen instead of the main menu
+    (sign-in page, menu music) while it connects, music off; game.c collect_ini puts the player's values back */
+ push(g,0,"Engine.GameEngine","MainMenuClass","AGP_Interface.AAServerLoading");push(g,0,"ALAudio.ALAudioSubsystem","MusicVolume","0.000000");
  if(game_start_async(g)==0){game_state=1;set_status(T("Starting America's Army...","Uruchamianie America's Army..."),0);}free(g);InvalidateRect(hw,NULL,FALSE);}
 static void pick_folder(void){BROWSEINFOW bi;LPITEMIDLIST id;WCHAR p[MAX_PATH];if(g_inst.running)return;memset(&bi,0,sizeof bi);bi.hwndOwner=hw;bi.lpszTitle=T("Folder for the game files","Folder na pliki gry");bi.ulFlags=BIF_RETURNONLYFSDIRS|BIF_NEWDIALOGSTYLE;
  id=SHBrowseForFolderW(&bi);if(id&&SHGetPathFromIDListW(id,p)){size_t n=wcslen(p);if(n>3&&p[n-1]=='\\')p[n-1]=0;

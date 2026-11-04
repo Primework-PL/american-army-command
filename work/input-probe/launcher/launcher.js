@@ -1194,7 +1194,19 @@ function settingsFromIni(files,s){const D=DEFAULTS,out={},A=files['ArmyOps.ini']
  if(c>=0&&c<=1&&!near(c,Math.min(1,0.7*(s.contrast??1))))out.contrast=Math.round(c/0.7*100)/100;
  if(ga>=0.5&&ga<=2.5&&!near(ga,Number(s.gamma??1)))out.gamma=Math.round(ga*100)/100;
  return out;}
-async function saveNativeIni(files){if(!me||!files)return;const cur=me.settings?.ini||{};
+// Server joins without the original menu (owner, 4 Nov): ArmyOps.exe first comes up in Entry and opens its main menu
+// (sign-in page, menu music) until its loading screen opens; slow PCs see it for a moment, and again when the game falls
+// back to Entry. For a server join the menu ArmyOps.exe opens is the loading screen and the music is off; after the game
+// both go back to the player's values before the files reach the account (the browser keeps the normal menu).
+const JOIN_MENU=['Engine.GameEngine','MainMenuClass','AGP_Interface.AAServerLoading','AGP_Interface.AAMainMenu'];
+const quietJoin=settings=>{settings.set.push({file:'ArmyOps.ini',section:JOIN_MENU[0],key:JOIN_MENU[1],value:JOIN_MENU[2]},
+ {file:'ArmyOps.ini',section:'ALAudio.ALAudioSubsystem',key:'MusicVolume',value:'0.000000'});return settings;};
+function unquietIni(files){const A=files&&files['ArmyOps.ini'];if(typeof A!=='string')return files;const s={...DEFAULTS,...(me?.settings||{})};
+ let t=A;if(new RegExp('^'+JOIN_MENU[1]+'\\s*=\\s*'+JOIN_MENU[2].replace(/\./g,'\\.')+'\\s*$','mi').test(t))t=setSectionKey(t,JOIN_MENU[0],JOIN_MENU[1],JOIN_MENU[3]);
+ if(iniKey(t,'ALAudio.ALAudioSubsystem','MusicVolume')!==undefined&&Number(iniKey(t,'ALAudio.ALAudioSubsystem','MusicVolume'))===0)
+  t=setSectionKey(t,'ALAudio.ALAudioSubsystem','MusicVolume',Math.min(1,Number(s.masterVolume??1)*Number(s.musicVolume??1)).toFixed(6));
+ return {...files,'ArmyOps.ini':t};}
+async function saveNativeIni(files){if(!me||!files)return;const cur=me.settings?.ini||{};files=unquietIni(files);
  {const ch=settingsFromIni(files,me.settings||{});if(Object.keys(ch).length){await api('settings',ch).catch(e=>console.warn('game settings not saved',e.message));await refreshMe();}}
  const next=Object.fromEntries(['ArmyOps.ini','User.ini'].filter(n=>typeof files[n]==='string'&&files[n].trim()).map(n=>[n,files[n]]));
  if(!Object.keys(next).length||Object.keys(next).every(n=>cur[n]===next[n]))return;
@@ -1207,7 +1219,7 @@ async function playNative(srv){
  // Native address: nativeAddress / native ("host:port", match servers) or the public game port on this host.
  const na=/^([A-Za-z0-9.-]+):(\d{1,5})$/.exec(String(srv?.nativeAddress||srv?.native||''));
  const host=na?na[1]:location.hostname,port=server?Number(na?na[2]:srv.publicPort||srv.publicPorts?.['1716']):0;if(server&&!(port>0))return say('nativeNoPort',true);
- const settings=nativeSettings({...DEFAULTS,...localSettings()});
+ const settings=nativeSettings({...DEFAULTS,...localSettings()});if(server)quietJoin(settings);
  if(server)nativeCard('ncPacCheck',(srv.name||'')+' · PAC');
  const r=await DESKTOP.playNative(server?{kind:'server',host,port,password:srv.joinPassword||'',label:srv.name,settings}
   :{kind:'map',map:String(srv?.mapPackage||'').split('?')[0],label:srv?.name||'',settings}).catch(()=>null);
