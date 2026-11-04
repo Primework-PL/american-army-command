@@ -71,6 +71,12 @@ for bad in [{'preset':'x','c':{}},{'preset':'two','c':{'fire':{'x':2}}},{'preset
  except AccountError:pass
 assert b.update_settings(st,{'ini':{'User.ini':'[Engine.PlayerInput]\nMouseSensitivity=3.2\n','ArmyOps.ini':'  '}})['ini']=={'User.ini':'[Engine.PlayerInput]\nMouseSensitivity=3.2\n'}
 assert Accounts(os.path.join(d,'a.json')).user(st)['settings']['networkSpeed']=='high'
+# A saved ArmyOps.ini naming D3DDrv (Direct3D 8, not in the AAO285 builds) is stored with D3D9Drv; older accounts are fixed on load
+d3d8='[Engine.Engine]\nRenderDevice=D3DDrv.D3DRenderDevice\nViewportManager=WinDrv.WindowsClient\n'
+assert b.update_settings(st,{'ini':{'ArmyOps.ini':d3d8}})['ini']['ArmyOps.ini']=='[Engine.Engine]\nRenderDevice=D3D9Drv.D3D9RenderDevice\nViewportManager=WinDrv.WindowsClient\n'
+import json as _j;raw=_j.load(open(os.path.join(d,'a.json')));next(u for u in raw['users'].values() if u['username']=='=PL=Sarge^')['settings']['ini']={'ArmyOps.ini':d3d8};_j.dump(raw,open(os.path.join(d,'a.json'),'w'))
+assert 'RenderDevice=D3D9Drv.D3D9RenderDevice' in Accounts(os.path.join(d,'a.json')).user(st)['settings']['ini']['ArmyOps.ini']
+assert 'D3DDrv' not in open(os.path.join(d,'a.json')).read()  # the fix is saved
 # Profile settings: country and password
 pt2=b.login('=PL=Sarge^','haslo1234');assert b.set_country(pt2,'de')=='de' and b.user(pt2)['country']=='de'
 try:b.set_country(pt2,'xyz');raise SystemExit('bad country accepted')

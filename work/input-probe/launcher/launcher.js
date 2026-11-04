@@ -1172,6 +1172,7 @@ async function startGame(srv){
  // AAO285 Desktop on Windows: the original game (ArmyOps.exe) starts in its own window, like a game from Steam; the
  // launcher stays open and follows it (desktop/src/native-game.js).
  if(DESKTOP?.native)return playNative(srv);
+ if(MOBILE&&!localSettings().mobileSetup&&!running)await mobileFirstRun();
  const s={...DEFAULTS,...localSettings()};if(running)return toast(t('joinRunning'));{const r=launchRequirement();if(r)return launchError(t(r));}selectedTarget=srv;
  // phones: screen aspect x render scale (DEFAULTS above). It sat outside this function (d9bb0a9) and stopped the
  // launcher's start on every phone: Play online did nothing on iPhones (4 Nov).
@@ -1214,7 +1215,6 @@ async function startGame(srv){
  presence('game');}
 let selectedTarget=null;
 
- if(MOBILE&&!localSettings().mobileSetup&&!running)await mobileFirstRun();
 // Download panel (design 06). Files are fetched the first time the engine opens them, so the total is unknown up front:
 // the bar is determinate only when the previous successful start recorded its size (localStorage aaLoadBytes: bytes
 // downloaded plus bytes the browser already had). 'Downloaded' and the speed count the network only; pages kept in the
@@ -1819,11 +1819,12 @@ function serverTravelLog(line){if(/^PreClientTravel\b/.test(line)){serverTravel.
   serverTravel.at=0;}}
 const inServerTravel=()=>serverTravel.at>0&&Date.now()-serverTravel.at<90000;
 setInterval(()=>{if(serverTravel.at&&!inServerTravel()&&gameRunning&&!gameLeave&&serverSession()){serverTravel.at=0;leaveGame('lost');}},2000);
-function gameSessionMessage({data}){if(!data||gameLeave)return;
- if(data.status==='LOG')serverTravelLog(data.line);
+function gameSessionMessage({data}){gameWatch.lastMsg=Date.now();if(!data||gameLeave)return;
+ if(data.status==='LOG'){serverTravelLog(data.line);gameDisplayLog(data.line);}
  if(data.status==='LIVE'){gameWatch.lastLive=Date.now();if(gameWatch.kind==='stalled')hideGamePanel();return;}
  if(data.status==='LEAVE')return leaveGame('exit');
  if(data.status==='GAME_SETTINGS')return openGameSettings(true);
+ if(data.status==='GUI_PAGE'){touchUI?.setMenu(!!data.page);return;}
  if(data.status==='LOG'){const m=/^Browse: Entry\.aao\?(disconnect|failed|closed)/i.exec(data.line);if(m&&serverSession()&&!(m[1].toLowerCase()==='closed'&&inServerTravel()))leaveGame(m[1].toLowerCase()==='disconnect'?'disconnect':'lost');return;}
  // After the launcher's own handler (it shows the game if the stop came during loading): never a frozen picture.
  if(data.status==='LIVE_STOPPED'||data.status==='FAIL')setTimeout(()=>{if(gameRunning)showGamePanel('stopped');},0);}
@@ -1839,7 +1840,7 @@ function showGamePanel(kind){if(gameLeave)return;hideGamePanel();gameWatch.kind=
 function hideGamePanel(){gameWatch.panel?.remove();gameWatch.panel=null;gameWatch.kind='';}
 {let n=null;try{n=sessionStorage.getItem('aaLeaveNote');sessionStorage.removeItem('aaLeaveNote');}catch{}if(n)setTimeout(()=>toast(t('leave_'+n)),1500);}
 // Settings over the running game.
-let gameSettings=null;const GAME_RESTART_KEYS=['renderer','displayMode','resolution','textureQuality','audioDevice','speakerLayout','sampleRate','audioLatency','networkSpeed'];
+let gameSettings=null;const GAME_RESTART_KEYS=['renderer','textureQuality','audioDevice','speakerLayout','sampleRate','audioLatency','networkSpeed'];
 function openGameSettings(fromGame){if(!gameRunning||gameLeave||!worker)return;if(gameSettings){if(fromGame)gameSettings.fromGame=true;paintGameSettingsExtras();return;}
  document.exitPointerLock?.();const o=$('#settingsOverlay');gameSettings={fromGame,keep:false,before:{...localSettings()},home:null,next:null};
  // In fullscreen only the game element is shown: the panel moves into it while open.
@@ -1855,7 +1856,7 @@ function closeGameSettings(){const g=gameSettings;if(!g)return;gameSettings=null
  if(g.home)g.home.insertBefore(o,g.next);
  if(g.fromGame&&!g.keep&&worker)worker.postMessage({kind:'closeGameSettings',id:Date.now()});
  // The original page saves its own controls (sensitivity 3 ...) when it closes: apply ours after it is gone.
- const now=localSettings();if(g.fromGame&&!g.keep)setTimeout(()=>applyGameSettings(g.before,now),1000);else applyGameSettings(g.before,now);if(gameRunning)$('#screen').focus();}
+ const now=localSettings();gameDisplayChange(g.before,now);if(g.fromGame&&!g.keep)setTimeout(()=>applyGameSettings(g.before,now),1000);else applyGameSettings(g.before,now);if(gameRunning)$('#screen').focus();}
 // Saved settings that the running game can take at once; the others wait for the next join (message).
 function applyGameSettings(a,b){if(!worker||!gameRunning)return;const ch=k=>String(a[k])!==String(b[k]);const cmd=c=>worker.postMessage({kind:'exec',command:c,id:Date.now()});
  if(ch('mouseSensitivity'))cmd('p:SetSensitivity '+Number(b.mouseSensitivity).toFixed(2));
@@ -1863,7 +1864,6 @@ function applyGameSettings(a,b){if(!worker||!gameRunning)return;const ch=k=>Stri
  if(ch('masterVolume')||ch('effectsVolume')||ch('musicVolume')){const fx=Number(b.masterVolume??1)*Number(b.effectsVolume??1),mu=Number(b.masterVolume??1)*Number(b.musicVolume??1);
   cmd('set ini:Engine.Engine.AudioDevice SoundVolume '+fx.toFixed(4));cmd('set ini:Engine.Engine.AudioDevice MusicVolume '+mu.toFixed(4));gameAudio?.setVolume(document.hidden&&b.muteInBackground?0:fx);}
  if(ch('fpsLimit'))worker.postMessage({kind:'fpsLimit',fps:b.fpsLimit==='auto'?0:Number(b.fpsLimit)||0});
- if(data.status==='GUI_PAGE'){touchUI?.setMenu(!!data.page);return;}
  if(GAME_RESTART_KEYS.some(ch)||JSON.stringify(a.ini||{})!==JSON.stringify(b.ini||{}))toast(t('gameSettingsNextJoin'));}
 $('#gameSettingsBtn')&&($('#gameSettingsBtn').onclick=()=>openGameSettings(false));
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&gameSettings&&!$('#settingsOverlay').classList.contains('hidden')){e.preventDefault();e.stopPropagation();closeAll();}},true);
@@ -1872,6 +1872,33 @@ window.addEventListener('pagehide',()=>{try{if(worker&&gameRunning)worker.postMe
 // Lock browser shortcuts (Chrome and Edge): in fullscreen, Ctrl+W/Ctrl+T go to the game; holding Esc leaves fullscreen.
 document.addEventListener('fullscreenchange',()=>{if(!CAN_KB_LOCK)return;if(document.fullscreenElement&&gameRunning&&localSettings().lockKeys)navigator.keyboard.lock().catch(()=>{});else navigator.keyboard.unlock();});
 $('#fullscreenBtn').onclick=()=>{document.fullscreenElement?document.exitFullscreen():$('#game').requestFullscreen?.();$('#screen').focus();};
+// Window / fullscreen and resolution while playing (owner report 4 Nov 2026: changing them in the game froze it).
+// In the browser "fullscreen" is the browser's Fullscreen API around the game (the engine itself always runs in its
+// fullscreen mode on the virtual display, so nothing in the engine changes): it switches at once, inside the Save
+// click. The resolution is the engine's back buffer, set when the engine starts: it applies at the next join, and the
+// message says so with the new size.
+Object.assign(EXTRA,{
+ resNextJoin:{en:'Saved. The game switches to {r} the next time you join.',pl:'Zapisano. Gra przełączy się na {r} przy następnym dołączeniu.',de:'Gespeichert. Das Spiel wechselt beim nächsten Beitritt auf {r}.',nl:'Opgeslagen. Het spel schakelt bij de volgende keer meedoen over op {r}.',cs:'Uloženo. Hra se přepne na {r} při příštím připojení.',hr:'Spremljeno. Igra prelazi na {r} sljedeći put kad se pridružiš.',es:'Guardado. El juego cambiará a {r} la próxima vez que entres.',fr:'Enregistré. Le jeu passera en {r} la prochaine fois que tu rejoindras.'},
+ fsBlocked:{en:'The browser did not allow fullscreen here: use the fullscreen button in the game bar.',pl:'Przeglądarka nie pozwoliła tu na pełny ekran: użyj przycisku pełnego ekranu na pasku gry.',de:'Der Browser hat hier keinen Vollbildmodus erlaubt: nutze die Vollbild-Taste in der Spielleiste.',nl:'De browser stond hier geen volledig scherm toe: gebruik de knop voor volledig scherm in de spelbalk.',cs:'Prohlížeč zde nepovolil celou obrazovku: použij tlačítko celé obrazovky v herní liště.',hr:'Preglednik ovdje nije dopustio cijeli zaslon: koristi gumb za cijeli zaslon na traci igre.',es:'El navegador no permitió la pantalla completa aquí: usa el botón de pantalla completa de la barra del juego.',fr:'Le navigateur n’a pas autorisé le plein écran ici : utilise le bouton plein écran de la barre du jeu.'}});
+function gameDisplayChange(a,b){if(!gameRunning||MOBILE)return;
+ if(String(a.displayMode)!==String(b.displayMode)){
+  if(b.displayMode==='fullscreen'&&!document.fullscreenElement){try{const r=$('#game').requestFullscreen?.();r?.catch?.(()=>toast(t('fsBlocked')));}catch{toast(t('fsBlocked'));}}
+  else if(b.displayMode!=='fullscreen'&&document.fullscreenElement)document.exitFullscreen?.().catch(()=>{});}
+ if(String(a.resolution)!==String(b.resolution))toast(t('resNextJoin',{r:b.resolution==='ini'?t('from_armyops_ini'):String(b.resolution).replace('x',' × ')}));}
+// The game's own Display page (Esc > Settings > Game's own settings > Video): a new resolution there runs the original
+// SetRes, which in the browser keeps the size the engine started with (the page then offers "Accept these settings?"
+// and restores). The launcher says where the resolution is set instead of leaving the player guessing.
+Object.assign(EXTRA,{resInGame:{en:'In the browser the resolution is set in Settings > Video (AAO285) and applies the next time you join.',pl:'W przeglądarce rozdzielczość ustawiasz w Ustawienia > Obraz (AAO285); zadziała przy następnym dołączeniu.',de:'Im Browser wird die Auflösung unter Einstellungen > Grafik (AAO285) gesetzt und gilt ab dem nächsten Beitritt.',nl:'In de browser stel je de resolutie in bij Instellingen > Beeld (AAO285); die geldt vanaf de volgende keer meedoen.',cs:'V prohlížeči se rozlišení nastavuje v Nastavení > Obraz (AAO285) a projeví se při příštím připojení.',hr:'U pregledniku se razlučivost postavlja u Postavke > Slika (AAO285) i vrijedi od sljedećeg pridruživanja.',es:'En el navegador la resolución se elige en Ajustes > Vídeo (AAO285) y se aplica la próxima vez que entres.',fr:'Dans le navigateur, la résolution se règle dans Paramètres > Vidéo (AAO285) et s’applique la prochaine fois que tu rejoins.'}});
+let resInGameAt=0;
+function gameDisplayLog(line){if(!gameRunning)return;const m=/^Enter SetRes: (\d+)x(\d+)/.exec(line);if(!m)return;
+ if((+m[1]!==gameSize.width||+m[2]!==gameSize.height)&&Date.now()-resInGameAt>20000){resInGameAt=Date.now();toast(t('resInGame'));}}
+// Start watchdog: the engine reports files, log lines and progress all the time while it starts. Silent for 90 s
+// before the game is up means it hangs (production reports stuck at "RUNNING"): the loading card says so, and
+// Cancel takes the player back, instead of a loading screen that never ends.
+Object.assign(EXTRA,{loadStalledText:{en:'The game has not answered for 90 seconds while starting. Press Cancel to go back to the launcher, then join again; if it happens again, report a bug.',pl:'Gra nie odpowiada od 90 sekund podczas uruchamiania. Naciśnij Anuluj, aby wrócić do launchera, i dołącz ponownie; jeśli to się powtórzy, zgłoś błąd.',de:'Das Spiel antwortet seit 90 Sekunden nicht beim Start. Drücke Abbrechen, um zum Launcher zurückzukehren, und tritt erneut bei; passiert es wieder, melde einen Fehler.',nl:'Het spel reageert al 90 seconden niet tijdens het starten. Druk op Annuleren om terug te gaan naar de launcher en doe opnieuw mee; gebeurt het weer, meld dan een fout.',cs:'Hra při spouštění 90 sekund neodpovídá. Stiskni Zrušit, vrať se do launcheru a připoj se znovu; pokud se to opakuje, nahlas chybu.',hr:'Igra ne odgovara 90 sekundi tijekom pokretanja. Pritisni Odustani za povratak u launcher i ponovno se pridruži; ako se ponovi, prijavi grešku.',es:'El juego no responde desde hace 90 segundos al iniciar. Pulsa Cancelar para volver al launcher y entra de nuevo; si vuelve a pasar, informa de un error.',fr:'Le jeu ne répond plus depuis 90 secondes pendant le démarrage. Appuie sur Annuler pour revenir au launcher, puis rejoins à nouveau ; si cela se reproduit, signale un bug.'}});
+setInterval(()=>{if(!running||gameRunning||!worker||gameLeave||document.hidden||!gameWatch.lastMsg||Date.now()-gameWatch.lastMsg<90000||gameWatch.loadStalled===worker)return;
+ gameWatch.loadStalled=worker;stopDownloadTimer();$('#progressText').textContent=t('gameStalledTitle');$('#progressDetail').textContent=t('loadStalledText');$('#progressDetail').classList.remove('hidden');$('#dlCancel')?.focus();},5000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&gameWatch.lastMsg)gameWatch.lastMsg=Math.max(gameWatch.lastMsg,Date.now()-30000);});
 
 // Input to the original game window. The canvas is replaced after a cancelled start, so listeners are bound per canvas.
 let screen=$('#screen');const send=m=>worker&&worker.postMessage(m);

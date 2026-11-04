@@ -4,6 +4,7 @@ Stores players in a JSON file next to the evidence outputs. Passwords use PBKDF2
 sessions are random tokens in an HttpOnly cookie. Presence heartbeats give the real online count."""
 import hashlib,hmac,json,os,re,secrets,threading,time
 from pathlib import Path
+from settings_policy import compat_files
 # Player name rules. The original 2.8.5 login page asks for at least 4 characters (AGP_Interface.int InvalidWarning);
 # the owner set the maximum to 19. Clan-tag characters (=PL=, [SF], {SF}, -=Viper=-, Sarge^) are allowed, spaces are not.
 NAME_MIN,NAME_MAX=4,19
@@ -78,6 +79,11 @@ class Accounts:
    if not u.get('id'):u['id']=secrets.token_hex(8);changed=True
    if not u.get('serviceNo'):u['serviceNo']=self._next_service_no();changed=True
    if 'nameHistory' not in u:u['nameHistory']=[];changed=True
+   # Saved ini files from before 4 Nov 2026 may name a renderer the AAO285 builds do not have (settings_policy.compat_files).
+   ini=(u.get('settings') or {}).get('ini')
+   if isinstance(ini,dict) and ini:
+    fixes,fixed=compat_files(ini)
+    if fixes:u['settings']['ini']=fixed;changed=True
   if changed and self.path.parent.exists():self._save()
  def _next_service_no(self):return 1+max([u.get('serviceNo') or 0 for u in self.data['users'].values()] or [0])
  def account_id(self,user):return user['id']
@@ -442,7 +448,7 @@ class Accounts:
     if not isinstance(v,dict) or set(v)-{'ArmyOps.ini','User.ini'}:raise AccountError(400,'Dozwolone pliki: ArmyOps.ini, User.ini')
     for name,text in v.items():
      if not isinstance(text,str) or len(text.encode())>MAX_INI:raise AccountError(400,name+' jest za duży (maks. 256 KB)')
-    merged['ini']={n:t for n,t in v.items() if t.strip()}
+    merged['ini']=compat_files({n:t for n,t in v.items() if t.strip()})[1]
   with self.lock:user['settings']=merged;self._save()
   return merged
  def set_avatar(self,token,data_url):

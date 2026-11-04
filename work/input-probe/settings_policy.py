@@ -89,3 +89,41 @@ def summary(violations):
   if k in seen:continue
   seen.append(k);out.append(f"{v['key']}={v['value']} (allowed {v['allowed']}) [{v['section']}]")
  return out
+
+# Engine drivers the AAO285 builds provide (owner report 4 Nov 2026): the browser engine has only D3D9Drv translated,
+# the Mac runtime runs ArmyOps.exe through DXVK's d3d9, and D3D9Drv is the 2.8.5 default on Windows. A saved ArmyOps.ini
+# that came back from the original game with RenderDevice=D3DDrv.D3DRenderDevice (Direct3D 8) made the next browser
+# start fail with "Module not loaded: C:\AA285\System\D3DDrv". These are compatibility fixes, not banned settings:
+# they are applied silently (no Anticheat report) whenever ini files are saved to an account or loaded from one.
+# (section, key, required value). Viewport sizes must be whole numbers in range (else the 2.8.5 default 1024x768).
+DRIVERS=[('Engine.Engine','RenderDevice','D3D9Drv.D3D9RenderDevice'),('Engine.Engine','ViewportManager','WinDrv.WindowsClient')]
+VIEWPORT_KEYS={'WindowedViewportX':'1024','WindowedViewportY':'768','FullscreenViewportX':'1024','FullscreenViewportY':'768','MenuViewportX':'1024','MenuViewportY':'768'}
+VIEWPORT_MIN,VIEWPORT_MAX=320,8192
+
+def compat_files(files):
+ """files: {'ArmyOps.ini': text, ...} -> (changes, fixed_files). changes: [{'file','section','key','value','fixed'}].
+ Only ArmyOps.ini is touched; User.ini and unknown names pass through unchanged."""
+ changes=[];fixed=dict(files or {})
+ text=fixed.get('ArmyOps.ini')
+ if not isinstance(text,str):return changes,fixed
+ nl='\r\n' if '\r\n' in text else '\n'
+ edits=[]
+ for section,key,want in DRIVERS:
+  vals=_values(text,section,key)
+  for value,a,b in vals:
+   if value!=want:changes.append({'file':'ArmyOps.ini','section':section,'key':key,'value':value[:60],'fixed':want});edits.append((a,b,want))
+  if not vals:
+   head=next(((n,a) for n,a,_ in _sections(text) if n.lower()==section.lower()),None)
+   if head:edits.append((head[1],head[1],nl+key+'='+want));changes.append({'file':'ArmyOps.ini','section':section,'key':key,'value':None,'fixed':want})
+ for key,default in VIEWPORT_KEYS.items():
+  for value,a,b in _values(text,'WinDrv.WindowsClient',key):
+   n=_num(value)
+   if n is None or n!=int(n) or not VIEWPORT_MIN<=n<=VIEWPORT_MAX:
+    changes.append({'file':'ArmyOps.ini','section':'WinDrv.WindowsClient','key':key,'value':value[:60],'fixed':default});edits.append((a,b,default))
+   elif value!=str(int(n)):edits.append((a,b,str(int(n))))
+ for a,b,v in sorted(edits,key=lambda e:(e[0],e[1]),reverse=True):text=text[:a]+v+text[b:]
+ if not any(n.lower()=='engine.engine' for n,_,_ in _sections(text)):
+  text=text.rstrip()+nl+nl+'[Engine.Engine]'+nl+''.join(k+'='+v+nl for _,k,v in DRIVERS)
+  changes+=[{'file':'ArmyOps.ini','section':s,'key':k,'value':None,'fixed':v} for s,k,v in DRIVERS]
+ fixed['ArmyOps.ini']=text
+ return changes,fixed

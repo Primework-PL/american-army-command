@@ -19,7 +19,11 @@ export function createDirect3D9({view,registerMethod,backend,arenaStart=0x2a0000
  const table=alloc(68),result=(value,slot)=>({value:value>>>0,bytes:counts[slot]*4});
  const guid=p=>valid(p,16)?Array.from(new Uint8Array(view.buffer,p,16),v=>v.toString(16).padStart(2,'0')).join(''):'';
  counts.forEach((_,slot)=>put(table+slot*4,registerMethod('IDirect3D9.'+names[slot],a=>{
-  const ptr=a(0),o=objects.get(ptr);if(!o)return result(0x80004003,slot);
+  // A released object: E_POINTER, except for the two methods that return a count (UINT, not HRESULT). Owner report
+  // 4 Nov 2026: unchecking Full Screen on the game's own Display page ran D3D9Drv's SetRes on the released adapter;
+  // GetAdapterModeCount's 0x80004003 was taken as a mode count and the mode list grew until the guest heap refused it
+  // ("Guest allocation size out of bounds"). No adapter, no modes.
+  const ptr=a(0),o=objects.get(ptr);if(!o)return result(slot===4||slot===6?0:0x80004003,slot);
   events.push({method:names[slot],adapter:slot>=5?a(1):undefined});
   if(slot===0){if(!valid(a(2),4))return result(0x80004003,slot);put(a(2),0);if(!['0000000000000000c000000000000046','cacbbd81d4646d42ae8dad0147f4275c'].includes(guid(a(1))))return result(0x80004002,slot);o.refs++;put(a(2),ptr);return result(0,slot);}
   if(slot===1)return result(++o.refs,slot);

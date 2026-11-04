@@ -3,6 +3,41 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-04 [MAC] Resolution / fullscreen froze the game, next start "Module not loaded: D3DDrv"; fixed, not deployed
+
+- Owner (Mac): in the game changed the resolution and switched to full screen, something froze; production report
+  browser-init-12453322 (12:09): `Engine init boundary: Module not loaded: C:\AA285\System\D3DDrv`.
+- Causes found (details in docs/LEAVE-AND-SETTINGS.md, "Resolution, fullscreen and the renderer"):
+  1. Account zibi's saved ArmyOps.ini has `[Engine.Engine] RenderDevice=D3DDrv.D3DRenderDevice` (Direct3D 8; came back
+     from the original game through saveNativeIni). The browser engine only has D3D9Drv, so every start failed.
+  2. Unchecking Full Screen on the game's own Display page (Esc > Settings > Game's own settings > Video) stopped the
+     engine: `Guest allocation size out of bounds: 85830256`. D3D9Drv's SetRes (0x100122d0, via UWindowsViewport::Exec
+     SETRES) used the IDirect3D9 after its last Release; our released object answered GetAdapterModeCount with
+     E_POINTER 0x80004003, taken as a mode count, so the mode list grew until the heap refused it.
+  3. In-game Settings Save threw a ReferenceError (`data.status==='GUI_PAGE'` line inside applyGameSettings since
+     d9bb0a9): no "next join" message, and from the game bar's Settings the canvas did not get the keyboard back.
+- Fixes: settings_policy.compat_files + accounts.py (saved ini fixed on save and for all accounts when the server
+  starts: RenderDevice/ViewportManager forced, bad viewport sizes back to 1024x768; no Anticheat report);
+  game-ini.mjs compatIni on the ini the engine starts with (test-core.mjs); released IDirect3D9 counts return 0;
+  SetRes windowed requests run fullscreen (the browser engine has no window mode; logged); virtual display grows to
+  the ini's fullscreen size (3024x1964 Retina, 2560x1600 now really render at that size, before: silently 1920x1080);
+  launcher: window/fullscreen applies at once (Fullscreen API), resolution says "switches to W x H at the next join",
+  the game's own resolution list says where to set it, start watchdog (90 s without any engine message while starting).
+  Also in this commit: the top-level `await mobileFirstRun()` moved into launchGame (on a phone's first run it held up
+  the launcher's start script); the stray GUI_PAGE line removed from applyGameSettings.
+- Tested 3x each in headless Chrome (local launcher 8955 + local dedicated server): launcher Settings over the game
+  (4 resolution/window/fullscreen saves, then rejoin at 2560x1600), game's own Full Screen checkbox (twice per run,
+  "Accept these settings?" shown, no stop), game's own resolution list (toast), fullscreen button on/off x4, console
+  setres/fullscreen/set ini RenderDevice D3DDrv/setres 3024x1964, console relaunch (ShellExecuteW not emulated: console
+  error, game keeps running), start with the owner's saved ini (D3DDrv), start at 3024x1964, start with
+  StartupFullscreen=False; phone emulation 844x390@3 -> engine 1182x546, 932x430@3 -> 1280x590. npm test passes
+  (test-game-ini.mjs, test-settings-policy.py added).
+- Open: live resolution change from the game's own list does not apply (the released adapter has no modes) - the
+  launcher says to use Settings > Video; the game's "Render Device" list is empty in the browser.
+- Deploy (not done): work/input-probe/{game-ini.mjs (new), test-core.mjs, direct3d9.mjs, settings_policy.py,
+  accounts.py, launcher/launcher.js}; back up outputs/aa-accounts.json first, restart aac-launcher (the start fixes the
+  stored ini of zibi); game servers need no restart for this.
+
 ## 2026-11-04 [MAC] iPhone fix (833fc94) live
 
 - Deployed static (backup /root/backup-ios): launcher.js (Safari block removed for good, replaces the live hot-patch;

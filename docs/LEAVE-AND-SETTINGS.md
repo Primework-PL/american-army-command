@@ -62,3 +62,54 @@ In-game EXIT GAME first shows the game's own "Are you sure you wish to exit?" (E
   against a local launcher server (`AAC_GAME_ROOT=... AAC_DATA_DIR=<throwaway> python3 serve-isolated.py --port 8871
   --udp-host 127.0.0.1 --udp-offset 900`), `node aa-server.mjs --relay ws://127.0.0.1:8871/net` and headless Chrome
   with `--remote-debugging-port=9671`.
+
+## Resolution, fullscreen and the renderer (owner report 4 Nov 2026)
+
+Owner (Mac): in the game, changed the resolution settings and switched to full screen, "something froze"; the next
+start stopped with `Engine init boundary: Module not loaded: C:\AA285\System\D3DDrv` (production report
+browser-init-12453322, 12:09).
+
+What was wrong:
+
+- The owner's account had a saved ArmyOps.ini with `[Engine.Engine] RenderDevice=D3DDrv.D3DRenderDevice` (Direct3D 8).
+  Saved ini files reach the account from the original game (desktop app: `saveNativeIni` after ArmyOps.exe closes,
+  Windows or the Mac runtime); the game's own Display tab writes RenderDevice from its "Render Device" combo
+  ("Direct 3D" = D3DDrv). The browser engine has only D3D9Drv translated, so every later browser start failed at init.
+  Production: accounts `zibi` (owner) and `vakster`'s Editor section; only zibi's [Engine.Engine] was wrong.
+- Unchecking Full Screen on the game's own Display page (Esc > Settings > Game's own settings > Video) stopped the
+  engine with `Guest allocation size out of bounds: 85830256`. UWindowsViewport::Exec SETRES -> D3D9Drv SetRes
+  (0x100122d0) enumerates the display modes on the IDirect3D9 after its last Release; our released object answered
+  every call with E_POINTER, GetAdapterModeCount's 0x80004003 was taken as a count and the mode list grew until the
+  guest heap refused it. (Making the device's GetDirect3D add a reference, or keeping the object alive, changed the
+  start path: a hang or `UNIMPLEMENTED_IMPORT: GDI32.dll!CreateFontIndirectA`; so the released object stays, only its
+  two count methods answer 0.)
+- The virtual display was fixed at 1920x1080, so resolutions above it ("Your screen" 3024x1964 on a Retina Mac,
+  2560x1600, 4K) were not offered as display modes: the engine's fullscreen CreateDevice failed.
+- `applyGameSettings` contained a line from `gameSessionMessage` (`data.status==='GUI_PAGE'`): a ReferenceError on every
+  Save in the in-game Settings panel, so the "applies at the next join" message never came and, from the game bar's
+  Settings button, the canvas did not get the keyboard back (looked frozen until clicked).
+
+What happens now:
+
+| Path | Result |
+|---|---|
+| Saved ini with another renderer / viewport manager / broken viewport sizes | fixed silently: `settings_policy.compat_files` when an account saves ini files and for every stored account when the server starts (accounts.py); `game-ini.mjs compatIni` on the ini the engine starts with (test-core.mjs), logged as `[launcher] ArmyOps.ini [Engine.Engine] RenderDevice=... -> D3D9Drv.D3D9RenderDevice` |
+| Launcher Settings over the game: Window / Fullscreen | applies at once with the browser Fullscreen API (inside the Save click); the engine keeps its own fullscreen mode on the virtual display |
+| Launcher Settings over the game: Resolution | saved, message "The game switches to W × H the next time you join" (the back buffer size is set when the engine starts) |
+| Resolution above 1920x1080 at the next start | the virtual display grows to the ini's FullscreenViewportX/Y, the mode is offered, the game starts at that size |
+| Game's own Display page: Full Screen unchecked | SetRes runs fullscreen (the browser engine has no window mode, logged `[launcher] SetRes ... windowed -> fullscreen`); the game shows "Accept these settings?" and restores |
+| Game's own Display page: another resolution | SetRes keeps the size (no modes on the released adapter), the game restores; the launcher says "In the browser the resolution is set in Settings > Video" |
+| Console `setres WxH[f|w]`, `fullscreen`, `set ini:Engine.Engine.RenderDevice D3DDrv...` | no effect on the running game, no stop; a saved RenderDevice is fixed at the next start |
+| Console `relaunch` | `ShellExecuteW` is not emulated: the console command fails, the game keeps running |
+| Fullscreen button / F11 while playing | browser fullscreen only; the canvas scales, the engine is not touched |
+| Engine silent for 90 s while starting | loading card: "The game is not responding" + Cancel (production had many reports stuck at RUNNING) |
+| Engine silent for 25 s while playing | panel "The game is not responding" (unchanged) |
+
+Compatibility fixes are not banned settings: no Anticheat report, no toast. D3D9Drv is the 2.8.5 default and what the
+Mac runtime (DXVK d3d9) needs, so the fix is right for the original game as well.
+
+Code: `work/input-probe/game-ini.mjs` (+ test-game-ini.mjs), `settings_policy.py compat_files` (+ test-settings-policy.py),
+`accounts.py`, `direct3d9.mjs` (released adapter counts 0), `test-core.mjs` (ini overlay, virtual display, SetRes
+fullscreen, `[alloc]` trace for impossible allocations), `launcher/launcher.js` (`gameDisplayChange`, start watchdog).
+Test: scratchpad `res-agent/rt.mjs` + `scen.mjs` (scenarios probe, console2, relaunch, ownerini, ownerfixed, overlay,
+fsbutton, ownpage, windowedini, phone; copied to ~/Documents/AAC-dev-scratch/res-test) against a local launcher (port 8955) and a local dedicated server.

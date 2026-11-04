@@ -56,4 +56,18 @@ assert 'sSavedUserName=zibi' in f['User.ini'] and 'Brightness=3.0' in f['ArmyOps
 v,_=check_files({'ArmyOps.ini':ARMY.replace('AmbientVolume=0.500000','AmbientVolume=loud'),'Other.ini':'x'})
 assert [x['key'] for x in v]==['AmbientVolume'],v
 assert check_files({})==([],{}) and check_files(None)==([],{})
+
+# compat_files: the renderer and viewport manager the AAO285 builds have; bad viewport sizes back to 1024x768
+from settings_policy import compat_files
+ENG="[URL]\r\nMap=Entry.aao\r\n\r\n[Engine.Engine]\r\n;RenderDevice=D3DDrv.D3DRenderDevice\r\nRenderDevice=D3DDrv.D3DRenderDevice\r\nViewportManager=SDLDrv.SDLClient\r\n\r\n[WinDrv.WindowsClient]\r\nFullscreenViewportX=3024\r\nFullscreenViewportY=big\r\nWindowedViewportX=1280.0\r\n\r\n[Editor.EditorEngine]\r\nRenderDevice=D3DDrv.D3DRenderDevice\r\n"
+c,f=compat_files({'ArmyOps.ini':ENG,'User.ini':USER})
+a2=f['ArmyOps.ini']
+assert [x['key'] for x in c]==['RenderDevice','ViewportManager','FullscreenViewportY'],c
+assert '\r\nRenderDevice=D3D9Drv.D3D9RenderDevice\r\n' in a2 and ';RenderDevice=D3DDrv.D3DRenderDevice' in a2  # comment kept
+assert 'ViewportManager=WinDrv.WindowsClient' in a2 and 'FullscreenViewportX=3024' in a2 and 'FullscreenViewportY=768' in a2 and 'WindowedViewportX=1280\r' in a2
+assert a2.endswith('[Editor.EditorEngine]\r\nRenderDevice=D3DDrv.D3DRenderDevice\r\n')  # other sections untouched
+assert f['User.ini']==USER and compat_files(f)==([],f)  # idempotent
+c,f=compat_files({'ArmyOps.ini':'[Engine.Engine]\nLanguage=int\n'});assert 'RenderDevice=D3D9Drv.D3D9RenderDevice' in f['ArmyOps.ini'] and len(c)==2,c  # missing keys added
+c,f=compat_files({'ArmyOps.ini':'[URL]\nMap=Entry.aao\n'});assert '[Engine.Engine]\nRenderDevice=D3D9Drv.D3D9RenderDevice\nViewportManager=WinDrv.WindowsClient\n' in f['ArmyOps.ini'],f
+assert compat_files({})==([],{}) and compat_files(None)==([],{}) and compat_files({'User.ini':'x'})==([],{'User.ini':'x'})
 print('settings policy: ok')
