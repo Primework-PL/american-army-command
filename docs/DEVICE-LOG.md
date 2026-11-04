@@ -3,6 +3,27 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-04 [MAC] Phones: Play online, Servers Join and aao285.gg/servers header
+
+- Asked (owner): fix the Servers layout on mobile, "Play online" could not be clicked at all.
+- Found (390x844, 360x740, 412x915, 844x390, touch + iPhone UA): on the play start page the hero grew upwards under the
+  top bar; in landscape (844x390) the AAO285 logo covered "Play online" (elementFromPoint = the logo img, the tap did
+  nothing). Signed in, the Join game button of the selected server sat under the bottom menu (elementFromPoint = a
+  hub-item), in landscape the whole server list was clipped inside a fixed-height window; Tracker / Jacket headings
+  slid under the top bar.
+- Done (launcher/app.css, phone section at the end; also applies to landscape phones up to 500 px high): one compact
+  top bar row (logo max 30 px, flag-only language, icon-only Discord and bug, Sign in), the hero in its own scroll area
+  below the bar, short hero in landscape; Back / Join game of the selected server in a fixed bar right above the bottom
+  menu (window.browser drops its backdrop blur on phones, else it would contain the fixed bar); landscape keeps a
+  narrower scrolling side menu and one scrolling column; safe-area insets everywhere (launcher.html viewport-fit=cover).
+  The PC's guest phone rules for top bar / home / overlay (b456b49) are replaced by this section; its window padding,
+  action wrapping, tag and chat rules stay. site/servers: one-row header on phones, sticky Join; play-browser.css
+  re-synced.
+- Verified with elementFromPoint at each button centre: Play online, Sign in, language, Discord, bug, server row,
+  Join game, Find match = the element itself on all four phone sizes and 1440x900; Play online opens the auth dialog,
+  Join and Find match receive the click; no horizontal scroll; 1440x900 layout unchanged (959 element rects identical).
+- Open: not deployed.
+
 ## 2026-11-04 [PC] Full audit (4 agents + live screenshots): fixes live, desktop 0.1.2 for Windows
 
 - Critical, fixed and live: launcher `getField` (a `//` comment from c5e54fb swallowed the seg branch: display mode,
