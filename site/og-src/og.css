@@ -2,7 +2,7 @@
 body{width:1200px;height:630px;overflow:hidden;background:#0b0c0e;font-family:'Inter',sans-serif;color:#e9ecef}
 .bg{position:absolute;inset:0;background-size:cover;background-position:center}
 .shade{position:absolute;inset:0}
-.logo{position:absolute;top:44px;left:56px;width:96px}
+.logo{position:absolute;top:50px;left:50px;width:300px;filter:drop-shadow(0 6px 18px rgba(0,0,0,.55))}
 .eyebrow{font:600 22px/1 'Barlow Condensed';letter-spacing:.26em;text-transform:uppercase;color:#d9a441}
 .title{font:700 104px/.9 'Barlow Condensed';text-transform:uppercase;letter-spacing:.005em;text-shadow:0 6px 40px rgba(0,0,0,.45)}
 .sub{font:500 26px/1.4 'Inter';color:#c3cad1}
