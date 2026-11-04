@@ -162,12 +162,14 @@ x=mm2.rating(U['Alpha']['id'],'1v1');assert x['r']==1300 and x['n']==0     # sof
 assert mm2.leaderboard('1v1')['rows']==[] and [r['name'] for r in mm2.leaderboard('1v1',season=1)['rows']]==['Alpha','Bravo']
 
 # --- confirmed-only pool by default; pool allocator writes control requests ---
-mm3=Matchmaking(None,A,clock=clock,testing_maps=False);assert mm3.pool('1v1')==['Urban_Assault','SFSnakePlain']
+mm3=Matchmaking(None,A,clock=clock,testing_maps=False);assert mm3.pool('1v1')==[m for m in mmod.POOLS['1v1'] if mmod.MAPS[m]=='confirmed'] and len(mm3.pool('1v1'))==7
 cdir=os.path.join(tmp,'control');pa=PoolAllocator(lambda:mm3,ids='mm1,mm2,bad id',control_dir=cdir);mm3.allocator=pa
 mm3.join_queue(U['Alpha'],'1v1');mm3.join_queue(U['Bravo'],'1v1');rid=mm3.state(U['Alpha'])['ready']['id'];mm3.accept(U['Alpha'],rid);mm3.accept(U['Bravo'],rid)
 mid=mm3.state(U['Alpha'])['match']['id'];m=mm3.data['matches'][mid]
-mm3.ban(U[mm3._name(m['captains'][m['turn']])],mid,m['pool'][0])
-assert m['status']=='starting' and m['map']=='SFSnakePlain' and m['server']['id']=='mm1'
+for _ in range(len(m['pool'])-1):
+ if m['status']=='starting':break
+ mm3.ban(U[mm3._name(m['captains'][m['turn']])],mid,mm3._left(m)[0])
+assert m['status']=='starting' and m['map']==mmod.POOLS['1v1'][-1] and m['server']['id']=='mm1'
 req=[json.load(open(os.path.join(cdir,f))) for f in os.listdir(cdir)];assert len(req)==1 and req[0]['action']=='match' and req[0]['id']=='mm1'
 assert req[0]['password']==m['password'] and req[0]['matchKey']==m['serverKey'] and req[0]['maxPlayers']==2 and req[0]['controlPort']==18811
 assert mm3.state(U['Alpha'])['match']['server']['ready'] is False
@@ -176,7 +178,8 @@ assert mm3.state(U['Alpha'])['match']['server']['native']=='play.example:1720'  
 mm3.server_event(mid,m['serverKey'],{'event':'live'});assert m['status']=='live'
 # no server answer: the match is cancelled after the wait
 mm3.join_queue(U['Charlie'],'1v1');mm3.join_queue(U['Delta'],'1v1');rid=mm3.state(U['Charlie'])['ready']['id'];mm3.accept(U['Charlie'],rid);mm3.accept(U['Delta'],rid)
-mid2=mm3.state(U['Charlie'])['match']['id'];m2=mm3.data['matches'][mid2];mm3.ban(U[mm3._name(m2['captains'][m2['turn']])],mid2,m2['pool'][0])
+mid2=mm3.state(U['Charlie'])['match']['id'];m2=mm3.data['matches'][mid2];
+while m2['status']=='veto':mm3.ban(U[mm3._name(m2['captains'][m2['turn']])],mid2,mm3._left(m2)[0])
 assert m2['server']['id']=='mm2'
 clock.t+=mmod.SERVER_WAIT+1;mm3.tick();assert m2['status']=='cancelled'
 assert any(json.load(open(os.path.join(cdir,f)))['action']=='matchstop' for f in os.listdir(cdir))

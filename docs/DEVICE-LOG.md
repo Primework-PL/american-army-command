@@ -3,6 +3,40 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-04 [MAC] All 69 free roam maps load in the browser; 13 more maps confirmed for matchmaking; not deployed
+
+- Free roam sweep of every map in launcher.js FREE_ROAM_MAPS (headless Chrome, WebGPU, engine-agent fr.mjs): 69/69 load,
+  walk and keep running. Per map: docs/MAPS-STATUS.md (new). Fixes by failure category:
+  - UNTRANSLATED 0x317bd15 (Border, Canyon, Dusk) and binkw32 0x12f19c70 / 0x12f26190 (Recruiting Station): seeded.
+  - Guest allocator exhausted (District, ES2 McKenna, Recruiting Station, SF Hospital SE, SF PCR): +256 MB browser guest
+    heap (previous entry).
+  - MSVCR71 longjmp (River Basin, Steamroller, Swamp Raid): it is qhull (Karma convex hulls, qh_errexit / joggle
+    restart). engine-extra/build.py routes qh_new_qhull (0x33035d0) and qh_build_withrestart (0x331db80) through slots
+    in Engine's .bss; test-core.mjs runs the original bodies as nested calls and, on a longjmp to a jmp_buf set inside
+    them, restores the CPU (new harness.c exports cpu_state_save/restore, cpu_set_eax) and re-runs the function with that
+    setjmp returning the longjmp value. Result as on Windows: "(Karma): QHull failed, exitcode = 1", the map goes on.
+  - "Maximum call stack size exceeded" (SF Snake Plain, Interdiction, ES2 Border; Safari after MP loads): GC marking
+    (FArchiveTagUsed::operator<<, Core 0x1063f60) recursed per reference. paths/build.py sends its Serialize call through
+    a helper in Core's .text slack (0x10821a0) that recurses 20 levels deep and queues deeper objects (list allocated by
+    test-core.mjs, 1M entries; `AAC_GC_QUEUE=0` turns it off on a server); the outermost level drains the queue.
+  - Javelin Training (write to Technical.ini), M24 Range (`_wfopen`), M82 Range (vorbisfile.dll `ov_open`: reports "not
+    Vorbis", silent): test-core.mjs.
+- Matchmaking: Tunnel, Insurgent Camp, Pipeline, Rummage, Radio Tower, Bridge, Weapons Cache, MOUT McKenna, HQ Raid,
+  JRTC Farm, SF Dockside, FLS, Mountain Pass verified on a local dedicated server with a browser player (server travel
+  to each map, client loaded and spawned): matchmaking.py MAPS -> confirmed (test-matchmaking.py adapted to 7-map
+  vetoes), docs/COMPETITIVE-PLAN.md. Once, a travel Tunnel -> Insurgent Camp stopped the server ("Assertion failed:
+  Index<=ArrayNum", UnTemplate.h 585, right after GC) while a hung client (display asleep) was still connected; not
+  reproduced in two retries (with and without a player).
+- SF Snake Plain co-op (item 4): see the next entry.
+- npm test green.
+- Gate on the final build: 10/10 joins and duel rounds 1-3, no crash. startup.wasm (Codex root) md5
+  1481334ed0347da1c392c32e152edeb3, 50,488,665 bytes. Build files changed (Codex root, not git, backups in
+  ~/Documents/AAC-dev-scratch/engine-agent-backups): paths/build.py (GC helper), engine-extra/build.py (qhull slots,
+  0x317bd15), harness.c (cpu_state_* exports), agp_interface/ and binkw32/ seeds.json.
+- Deploy (owner decides): startup.wasm to /opt/aac/game-root together with test-core.mjs (the GC list and the qhull
+  slots are set there: an old test-core with the new wasm would jump to slot 0 on the first qhull call), launcher files,
+  matchmaking.py (aac-safe-restart aac-launcher), game servers restarted.
+
 ## 2026-11-04 [PC] PAC Anticheat 1.0 live: lookup, GUIDs, blue/red/orange status, bans on account + IP + MAC; server lists get a Stats column
 
 - **PAC 1.0** is described in docs/PAC-1.0.md. Owner: modelled on AntiCheat Inc's AA2 history, done in a modern way.

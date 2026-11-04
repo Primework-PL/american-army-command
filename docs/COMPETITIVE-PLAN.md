@@ -125,14 +125,14 @@ Only maps that really run on our dedicated server and in browser clients are in 
 | Map | Status | Evidence |
 |---|---|---|
 | Urban_Assault | **confirmed** | Dedicated server + 2 browser players: spawn, move, shoot, rounds (DEVICE-LOG 2026-11-03) |
-| SFSnakePlain | **confirmed** | Runs on our servers (coordinator). Free roam in the browser hit a stack overflow on 2026-11-03: re-check a client join. |
-| Tunnel, Insurgent_Camp, Pipeline, Rummage, Radio_Tower, Bridge, Weapons_Cache, MOUT_McKenna, HQ_Raid, JRTC_Farm, SFDockside, FLS, Mountain_Pass | testing | Free roam loads in the browser (preload list recorded); no dedicated-server match verified yet |
-| Border, Canyon, Dusk, District, ES2*, Interdiction, River_Basin, Steamroller, Swamp_Raid, SFPCR, SFHospitalSE, Recruiting_Station … | not in a pool | Free roam fails on HEAD (untranslated function, allocator, stack, longjmp: DEVICE-LOG) |
+| SFSnakePlain | **confirmed** | Co-op dedicated server (27 NPC bots) + browser join: loads, spawns, walks (DEVICE-LOG 2026-11-04; the stack overflow is fixed) |
+| Tunnel, Insurgent_Camp, Pipeline, Rummage, Radio_Tower, Bridge, Weapons_Cache, MOUT_McKenna, HQ_Raid, JRTC_Farm, SFDockside, FLS, Mountain_Pass | **confirmed** | Local dedicated server, browser player connected, server travel to the map: the client loaded it and spawned (DEVICE-LOG 2026-11-04) |
+| All other free roam maps | not in a pool | Free roam works in the browser for all 69 maps (docs/MAPS-STATUS.md); no dedicated-server run yet |
 
 Pools per mode, in matchmaking.py `POOLS`:
 
-- **1v1:** Urban_Assault, SFSnakePlain + testing Tunnel, Insurgent_Camp, Pipeline, Rummage, Radio_Tower.
-- **4v4:** Urban_Assault, SFSnakePlain + testing Bridge, Weapons_Cache, MOUT_McKenna, HQ_Raid, JRTC_Farm, SFDockside.
+- **1v1:** Urban_Assault, SFSnakePlain, Tunnel, Insurgent_Camp, Pipeline, Rummage, Radio_Tower.
+- **4v4:** Urban_Assault, SFSnakePlain, Bridge, Weapons_Cache, MOUT_McKenna, HQ_Raid, JRTC_Farm, SFDockside.
 - **5v5:** the same as 4v4, plus FLS and Mountain_Pass.
 
 How the pool works:

@@ -35,10 +35,12 @@ for _m in MODES.values():
 # 'testing' = the map loads in the browser (free roam preload list recorded) but a dedicated-server match on it has not
 # been verified. Only confirmed maps are in the active pool unless AAC_MM_TESTING_MAPS=1 (local tests, staff events).
 # Pool Day (the community's 1v1 map) is not part of 2.8.5: it can join the 1v1 pool once its package is in the game root.
+# 4 Nov (MAC): every pool map verified on a local dedicated server with a browser client that loaded it (server travel,
+# spawn) - DEVICE-LOG 2026-11-04 "free roam sweep"; SFSnakePlain co-op joined and spawned in the browser.
 MAPS={'Urban_Assault':'confirmed','SFSnakePlain':'confirmed',
-      'Tunnel':'testing','Insurgent_Camp':'testing','Pipeline':'testing','Rummage':'testing','Radio_Tower':'testing',
-      'Bridge':'testing','Weapons_Cache':'testing','MOUT_McKenna':'testing','HQ_Raid':'testing','JRTC_Farm':'testing',
-      'SFDockside':'testing','FLS':'testing','Mountain_Pass':'testing'}
+      'Tunnel':'confirmed','Insurgent_Camp':'confirmed','Pipeline':'confirmed','Rummage':'confirmed','Radio_Tower':'confirmed',
+      'Bridge':'confirmed','Weapons_Cache':'confirmed','MOUT_McKenna':'confirmed','HQ_Raid':'confirmed','JRTC_Farm':'confirmed',
+      'SFDockside':'confirmed','FLS':'confirmed','Mountain_Pass':'confirmed'}
 POOLS={'1v1':['Urban_Assault','SFSnakePlain','Tunnel','Insurgent_Camp','Pipeline','Rummage','Radio_Tower'],
        '4v4':['Urban_Assault','SFSnakePlain','Bridge','Weapons_Cache','MOUT_McKenna','HQ_Raid','JRTC_Farm','SFDockside'],
        '5v5':['Urban_Assault','SFSnakePlain','Bridge','Weapons_Cache','MOUT_McKenna','HQ_Raid','JRTC_Farm','FLS','Mountain_Pass']}
