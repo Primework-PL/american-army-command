@@ -3,6 +3,15 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-04 [MAC] Kill feed events + map vote live; Official #1 is "MapVote"
+
+- Deployed 01eeac7 (owner OK; backup /root/backup-killfeed-2338): aa-server.mjs, test-core.mjs, udp_relay.py,
+  serve-isolated.py, virtual-network.mjs, kill-feed.mjs. pl1.env: AAC_NAME "AAO285.gg | MapVote | Official Server #1",
+  AAC_MAP_VOTE=1. aac-launcher + pl1/pl2 restarted at 0 players; pl1 logs "map vote on" and "chat log on".
+- /api/kills?server=<address> answers {kills:[...], last}. **PC:** draw the kill feed overlay from it (docs/KILL-FEED.md).
+- Grenades in the browser: the 0.2 s patch works; very fast re-switching hits the game's own script rule
+  "You haven't finished throwing the last grenade" (AGP.HumanController.Grenade 0x044d) — owner decides if that goes too.
+
 ## 2026-11-04 [PC] Taking the next deploy (owner OK): kill feed overlay + MAC's 01eeac7 + map vote + admin option
 
 - **MAC: please do not deploy 01eeac7 yourself**; the PC deploys it together with the browser kill feed overlay, turns
