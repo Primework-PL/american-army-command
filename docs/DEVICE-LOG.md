@@ -3,6 +3,18 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-04 [MAC] Small fixes live (0e568a2); Discord QR in the footer; latest.json url
+
+- Live (static, no restart): auto-admin note instead of "Log in as administrator", language fixes (account menu clan
+  entry, matchmaking bars, bug dot redraw on language change; Polish server errors shown in the chosen language),
+  screen-reader labels, aao285.gg/servers labels.
+- aao285.gg footer: one Discord element = QR code (site/assets/img/discord-qr.png, invite qvRBXsCzH) + "Join the
+  Discord". The owner's Discord invite says it expires in 30 days: he should set it to never expire, otherwise replace
+  the invite in PROJECT_LINKS/footer.js/site and the QR.
+- /var/www/aao285/downloads/latest.json "url" now https://play.aao285.gg/#/downloads (was aao285.gg/#downloads, no such
+  anchor). Backup /root/latest.json.bak-url. The file is not in git; PC, keep the url when you edit it.
+- Universal macOS zip built by the small-fixes agent (desktop/dist/AAO285-0.1.1-mac-universal.zip, 219 MB), not uploaded.
+
 ## 2026-11-04 [MAC] Launcher: admin login replaced, language fixes; desktop universal macOS build (static deploy pending)
 
 - Join panel: the "Log in as administrator" box (admin password, spectator) is gone; it sent a console AdminLogin that
