@@ -3,6 +3,15 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-04 [MAC] Phone game files (1351b4f) live; iPhone Join blocked by an old Safari check (fix in progress)
+
+- Deployed static (backup /root/backup-phonefiles): offline-files.mjs/css, offline-files-worker.mjs, page-store.mjs,
+  launcher.js, strings.json + i18n. Phones/home-screen apps: Game files screen (Recommended 2.1 GB / All 4.2 GB),
+  persist(), gate before joins; joins read 0 bytes of game data after install (headless measurement).
+- Owner on iPhone (home screen): JOIN GAME does nothing. Cause: launchGame() `if(IS_SAFARI&&srv.address) … safariMp;
+  return` (old GC stack-overflow guard; every iOS browser is WebKit) and the message goes to the hidden #sdStatus.
+  Also no emblem in the signed-in phone top bar and the bottom nav is cut off. A MAC agent is fixing both (not live yet).
+
 ## 2026-11-04 [MAC] Phones: game files downloaded once, then joins read them from the phone (not deployed)
 
 - **Asked (owner):** "On phones too, now that we have the app: download the files only once, like on the PC, and then
