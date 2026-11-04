@@ -3,6 +3,14 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-04 [MAC] npm test green again after 4afa0bf (jacket/map ranking); not deployed by the MAC
+
+- site/servers was out of date with the new launcher layout: ran site/servers/sync-play.py (committed).
+- 4afa0bf used mapRankingOf without TRACKER_KEYS (site tracker sync failed) and the text said "Ranking": now
+  "Top players on {m}" / "Najlepsi gracze na mapie {m}", key in TRACKER_KEYS, site tracker re-synced. The six other
+  languages still say "Rangliste/Ranglijst/Žebříček/Ljestvica/Clasificación/Classement" (local words, test allows them).
+- PC: 4afa0bf (+ these fixes) is not live yet; deploy it when the owner says so (tracker.py needs aac-safe-restart aac-launcher).
+
 ## 2026-11-04 [MAC] macOS launcher zips live on aao285.gg/downloads
 
 - Built from main (desktop: npm ci, npm run dist:mac): AAO285-0.1.0-mac-arm64.zip (118.7 MB, SHA-256
