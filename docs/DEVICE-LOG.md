@@ -3,6 +3,63 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-04 [MAC] Phones: game files downloaded once, then joins read them from the phone (not deployed)
+
+- **Asked (owner):** "On phones too, now that we have the app: download the files only once, like on the PC, and then
+  connect straight to the server."
+- **Built.** New module `launcher/offline-files.mjs` + `.css`, worker `offline-files-worker.mjs`, a few hooks in launcher.js.
+  - Where it runs: phones in the Android app (`?app=android`), the iPhone home-screen app, and any installed PWA on a phone
+    (display-mode standalone). The desktop browser is unchanged: no panel, no menu entry, no gate (checked). `?offline=1`/`0` for tests.
+  - **"Game files" screen**, shown after sign-in and from the account menu. It uses the desktop app's install window
+    layout and offers two sets:
+    - **Recommended (multiplayer maps):** the ranked pools (`/api/mm/state`) plus the maps of the official servers
+      (`/api/servers`), 16 maps, 2.1 GB. If the server lists cannot be read, the pools from matchmaking.py are used.
+    - **All maps:** files.json, 4.2 GB.
+  - The screen also shows sizes and free storage (`navigator.storage.estimate`) and asks for `persist()` at the first
+    install. If the browser refuses, the screen explains what that means.
+  - Downloads: 6 range requests in flight, sizes checked against files.json, ETags kept. Pause and Resume work. A
+    download interrupted by closing the app resumes when the app opens again (`localStorage aaOfflineJob`). The screen
+    stays awake during the download (Wake Lock). Also: **Check files** (HEAD on every file; changed files are dropped,
+    then Repair) and **Remove**.
+  - **Storage:** the same OPFS page store the engine reads (`aac-pages/`). A new `installed.json` lists the pages to
+    keep. page-store.mjs pins them (eviction skips them) and raises its limit to hold them plus 256 MB of cache.
+  - **A map's set:** its preload list plus **every file the list touches, whole**, the map package and the briefings.
+    The list alone (1.7 GB for Recommended) was not enough: play reads other pages. Measured: 36 MB of
+    S_AA2_ES2Border.uax in the first match, 94 MB of T_AA2_Characters.utx in the next.
+  - **Gate:** Play / Join / free roam / ranked Connect on a map whose files are not all on the phone opens "Required to
+    play: <map> needs N GB" with "Download and play". It downloads that map's set, then joins. A running install is
+    paused for the game and resumes after it.
+  - Texts: 42 `of*` keys in strings.json (EN/PL) and the 6 i18n packs. New test: test-offline-files.mjs (in npm test).
+- **Measured** (headless Chrome, Android UA, 412x915, `?app=android`, local launcher on 8977, throwaway AAC_DATA_DIR):
+  - Installing Recommended: 2.1 GB at ~430-480 MB/s from localhost. Pause stopped it at 19%, Resume continued, and
+    closing the page mid-download then reopening it auto-resumed and finished. The files were still there after
+    reopening.
+  - Free roam Urban_Assault after the install, two joins, the second in a new page:
+    - Network for game data: **0 bytes from the engine**. 263 HEAD requests (the store's ETag check, no bodies). The
+      only raw-files GET is 77 KB of the launcher's menu music (`<audio>`, not the engine).
+    - Preload: "0 of 1112 pages to download, 1112 from the browser store".
+    - Time to the map ("Bringing Level") 24 s, playable 37 s (headless, SwiftShader).
+  - Gate: free roam Canyon (not installed) showed "Canyon needs 1.3 GB". Download and play finished in about 3 s, then
+    the map loaded with "0 of 543 pages to download". Remove emptied the store. Check files reported what was missing.
+  - Code (startup.wasm 50 MB and the other engine files, ~96 MB) downloads again on every start locally, because
+    serve-isolated.py sends `Cache-Control: no-store`. On play.aao285.gg nginx sends `no-cache` with ETags, so the code
+    is revalidated (304). This feature does not change that.
+- **iOS (WebKit, Safari 17+ storage policy):**
+  - A home-screen web app has the browser-app quota, up to ~60% of the disk per origin.
+  - `persist()` is granted by heuristics. The home-screen app is the case WebKit names. A persistent origin is not
+    evicted under storage pressure.
+  - Home-screen apps are not subject to Safari's 7-day ITP data removal.
+  - Quota errors stop the download and keep what fits. After a quota error, "All maps" is turned off and only
+    Recommended is offered (`aaOfflineAllQuota`). All maps is also turned off up front when the estimate shows it
+    does not fit.
+  - Not tested on a real iPhone or Android phone yet.
+- **Open:**
+  - Deploy: the repo files only, no game-root change. Then test on a real phone: TWA and iPhone home screen, persist(),
+    and the quota on a 64 GB iPhone.
+  - Downloads continue only while the app is open: no Background Fetch, and iOS has none.
+  - Maps without a preload list (SFSnakePlain) get _start plus the map package; other pages come from the network on
+    the first join, then from the cache.
+
 ## 2026-11-04 [PC] Ranked: Pool Day 1v1 fixes live (ad9953f); MAC task: round start freeze 10 s -> 7 s
 
 **Owner's Pool Day 1v1.** The map plays well. Three problems:

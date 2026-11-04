@@ -1,0 +1,41 @@
+/* Game files on phones (offline-files.mjs): the desktop app's Game files window (desktop/ui/install.html) as a full-screen
+   panel. Colors from tokens.css. */
+.of-overlay{position:fixed;inset:0;z-index:95;display:flex;align-items:stretch;justify-content:center;background:rgba(5,6,8,.72);
+ padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.of-overlay.hidden{display:none!important}
+body:has(#game:not(.hidden)) .of-overlay{display:none}
+.of-window{display:flex;flex-direction:column;width:min(640px,100%);max-height:100%;margin:auto;color:var(--aac-text);font-size:14px;line-height:1.45;
+ background:radial-gradient(ellipse at 50% -10%,#1b1e22 0,#0b0c0e 60%);border-radius:var(--aac-radius-window,10px);box-shadow:var(--aac-shadow-window),inset 0 0 0 1px var(--aac-edge-glass);overflow:hidden}
+.of-head{display:flex;align-items:center;gap:14px;padding:18px 20px 10px}
+.of-head img{width:44px;height:44px;flex:none}
+.of-head h1{margin:0;font:700 26px var(--aac-font-display);letter-spacing:.04em;text-transform:uppercase}
+.of-head p{margin:0;font-size:13px}
+.of-main{flex:1;display:flex;flex-direction:column;gap:12px;padding:6px 20px 16px;min-height:0;overflow:auto}
+.of-card{background:var(--aac-tile);border:1px solid var(--aac-edge-glass);border-radius:8px;padding:12px 14px}
+.of-row{display:flex;align-items:center;gap:10px}.of-grow{flex:1;min-width:0}
+.of-label{font:600 13px var(--aac-font-display);letter-spacing:.1em;text-transform:uppercase;color:var(--aac-muted)}
+.of-muted{color:var(--aac-muted)}.of-faint{color:var(--aac-faint);font-size:12px}.of-err{color:var(--aac-error-text);font-size:12px;margin-top:4px}
+.of-err:empty{display:none}
+.of-space{margin-top:6px}
+.of-pack{display:flex;align-items:center;gap:10px;padding:10px;border-radius:6px;cursor:pointer;margin-top:4px}
+.of-pack:has(input:checked){background:var(--aac-tile-active)}
+.of-pack input{accent-color:var(--aac-gold);width:18px;height:18px;flex:none}
+.of-pack .of-n{flex:1;min-width:0;display:flex;flex-direction:column}.of-pack .of-n small{font-size:12px}
+.of-pack .of-s{color:var(--aac-muted);font-size:12px;white-space:nowrap}
+.of-pack.of-disabled{opacity:.45;cursor:default}
+.of-locked .of-pack{pointer-events:none}
+.of-pct{font:700 18px var(--aac-font-display)}
+.of-bar{height:10px;margin:8px 0 6px;border-radius:5px;background:rgba(8,9,11,.5);overflow:hidden;border:1px solid var(--aac-edge-glass)}
+.of-bar>i{display:block;height:100%;width:0;background:var(--aac-gold);transition:width .25s}
+.of-pline{display:flex;justify-content:space-between;gap:12px;font-size:12px}
+.of-hint{margin-top:6px}
+.of-required{border-color:rgba(214,168,74,.45);background:rgba(214,168,74,.08)}
+.of-required b{font:700 14px var(--aac-font-display);letter-spacing:.08em;text-transform:uppercase;color:var(--aac-gold)}
+.of-required p{margin:2px 0 0;font-size:13px}
+.of-foot{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 20px 16px;border-top:1px solid var(--aac-edge-glass)}
+.of-btn{appearance:none;min-height:44px;border:1px solid var(--aac-edge-glass);background:var(--aac-tile-strong);color:var(--aac-text);font:600 15px var(--aac-font-display);
+ letter-spacing:.06em;text-transform:uppercase;padding:9px 18px;border-radius:6px;cursor:pointer}
+.of-btn:disabled{opacity:.45;cursor:default}
+.of-btn.of-primary{background:var(--aac-gold);color:var(--aac-on-gold);border-color:transparent}
+.of-btn.of-link{background:none;border:none;color:var(--aac-muted);padding:6px 8px}
+@media (max-width:480px){.of-head h1{font-size:22px}.of-foot .of-grow{flex-basis:100%;height:0}.of-foot .of-btn:not(.of-link){flex:1}}

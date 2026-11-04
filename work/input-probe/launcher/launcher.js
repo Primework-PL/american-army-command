@@ -8,6 +8,7 @@ import {initClans} from './clans.mjs';
 import {initBugs} from './bugs.mjs';
 import {initMatchmaking} from './matchmaking.mjs';
 import {initMobileApp} from './mobile-app.mjs';
+import {initOfflineFiles} from './offline-files.mjs';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 // Owner placeholders from design/README.md section 8. Replace them here when the real values exist; a value that still
 // contains [BRACKETS] is shown as text and its button stays disabled.
@@ -313,6 +314,7 @@ if(DESKTOP){DESKTOP.info?.().then(i=>{if(!i?.version)return;const p=document.cre
   else if(s.state==='installing')toast(t('updInstalling',{v:s.version}));else if(s.state==='failed')toast(t('updFailed',{v:s.version}));});}
 async function refreshMe(){try{me=await api('me');}catch{me=null;}
  DESKTOP?.gate({signedIn:!!me,name:me?.username||''}).catch(()=>{});
+ OFFLINE?.signedIn(!!me);// phones: Game files screen after sign-in (offline-files.mjs)
  clanUI?.refresh();bugUI?.refresh(false);
  if(me)try{const p=await api('stats/player/'+encodeURIComponent(me.username));me.stats={...me.stats,honor:p.stats.honor.level};me.rank=p.stats.rank;}catch{}
  if(me?.settings?.language&&me.settings.language!==lang&&LANGS[me.settings.language]){await loadPack(me.settings.language);lang=me.settings.language;localStorage.setItem('aaLang',lang);applyLanguage();}else renderMe();}
@@ -1104,6 +1106,8 @@ async function launchGame(srv){
   const g=await DESKTOP.gameFilesReady().catch(()=>null);
   if(g&&g.update){const st=$('#sdStatus'),msg=t('desktopUpdateRequired');if(st){st.textContent=msg;st.className='detail-status bad';}toast(msg);return;}
   if(g&&!g.ready){const st=$('#sdStatus'),msg=t('desktopFilesNeeded');if(st){st.textContent=msg;st.className='detail-status bad';}toast(msg);DESKTOP.openGameFiles();return;}}
+ // Phone app / home-screen app: sign in, then the map's game files on the phone (offline-files.mjs), then play.
+ if(OFFLINE?.enabled&&!running){if(!me){afterAuth='play';open('auth');return;}if(!await OFFLINE.gate(srv))return;}
  if(IS_SAFARI&&srv&&srv.address){const st=$('#sdStatus');if(st){st.textContent=t('safariMp');st.className='detail-status bad';}else alert(t('safariMp'));return;}
  // One account, one seat: if the server still lists this account (previous session not closed yet), say so instead of
  // joining twice. The server frees the seat within 30 s after a crash or closed tab.
@@ -1912,6 +1916,8 @@ let where='launcher';function presence(w){if(w)where=w;if(me)api('presence',{whe
 setInterval(()=>presence(),30000);
 
 buildSettings();applyLanguage();await refreshMe();
+// Phones: game files downloaded once into the browser's page store (offline-files.mjs; desktop browser unchanged).
+var OFFLINE=initOfflineFiles({t,api,toast,me:()=>me,mobile:MOBILE,loc});if(me)OFFLINE.signedIn(true);
 initMobileApp({t,links:PROJECT_LINKS,isPlaceholder});applyLiveSettings();route();await refreshServers();presence();await checkOAuthReturn();openLinkedServer();
 if(DESKTOP&&!me&&!pendingInfo&&$('#authOverlay').classList.contains('hidden'))open('auth');// desktop app: sign in first
 // aao285.gg/servers links its Join buttons here as ?server=<address> (or the server name): select it and open the server browser.

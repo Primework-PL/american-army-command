@@ -3914,5 +3914,173 @@
  "pacFrom": {
   "en": "By {who}",
   "pl": "Nadał: {who}"
+ },
+ "ofTitle": {
+  "en": "Game files",
+  "pl": "Pliki gry"
+ },
+ "ofIntro": {
+  "en": "Download the game files to this phone once. Joining a server then loads them from the phone instead of downloading them every time.",
+  "pl": "Pobierz pliki gry na ten telefon raz. Dołączanie do serwera wczytuje je potem z telefonu, zamiast pobierać je za każdym razem."
+ },
+ "ofRequiredTitle": {
+  "en": "Required to play",
+  "pl": "Wymagane do gry"
+ },
+ "ofStorage": {
+  "en": "Phone storage",
+  "pl": "Pamięć telefonu"
+ },
+ "ofWhat": {
+  "en": "What to install",
+  "pl": "Co zainstalować"
+ },
+ "ofRecommended": {
+  "en": "Recommended (multiplayer maps)",
+  "pl": "Zalecane (mapy multiplayer)"
+ },
+ "ofAll": {
+  "en": "All maps",
+  "pl": "Wszystkie mapy"
+ },
+ "ofAllText": {
+  "en": "Every map of America's Army 2.8.5, including training and co-op.",
+  "pl": "Każda mapa America's Army 2.8.5, także szkolenie i co-op."
+ },
+ "ofResumeHint": {
+  "en": "The download runs while this screen is open. If you close the app, it continues the next time you open it.",
+  "pl": "Pobieranie trwa, gdy ten ekran jest otwarty. Jeśli zamkniesz aplikację, będzie kontynuowane przy następnym otwarciu."
+ },
+ "ofCheck": {
+  "en": "Check files",
+  "pl": "Sprawdź pliki"
+ },
+ "ofRemove": {
+  "en": "Remove",
+  "pl": "Usuń"
+ },
+ "ofBack": {
+  "en": "Back to launcher",
+  "pl": "Wróć do launchera"
+ },
+ "ofHide": {
+  "en": "Hide",
+  "pl": "Ukryj"
+ },
+ "ofCancel": {
+  "en": "Cancel",
+  "pl": "Anuluj"
+ },
+ "ofInstall": {
+  "en": "Install",
+  "pl": "Zainstaluj"
+ },
+ "ofPause": {
+  "en": "Pause",
+  "pl": "Wstrzymaj"
+ },
+ "ofResume": {
+  "en": "Resume",
+  "pl": "Wznów"
+ },
+ "ofRepair": {
+  "en": "Repair",
+  "pl": "Napraw"
+ },
+ "ofGetAndPlay": {
+  "en": "Download and play",
+  "pl": "Pobierz i graj"
+ },
+ "ofDone": {
+  "en": "Installed",
+  "pl": "Zainstalowane"
+ },
+ "ofInstalledTag": {
+  "en": "Installed",
+  "pl": "Zainstalowane"
+ },
+ "ofReady": {
+  "en": "Ready",
+  "pl": "Gotowe"
+ },
+ "ofPaused": {
+  "en": "Paused",
+  "pl": "Wstrzymane"
+ },
+ "ofDownloading": {
+  "en": "Downloading",
+  "pl": "Pobieranie"
+ },
+ "ofChecking": {
+  "en": "Checking files…",
+  "pl": "Sprawdzanie plików…"
+ },
+ "ofProgress": {
+  "en": "{done} of {total}",
+  "pl": "{done} z {total}"
+ },
+ "ofSpeed": {
+  "en": "{speed} MB/s · about {min} min left",
+  "pl": "{speed} MB/s · zostało ok. {min} min"
+ },
+ "ofLeft": {
+  "en": "{size} left",
+  "pl": "zostało {size}"
+ },
+ "ofFree": {
+  "en": "{free} free for the game",
+  "pl": "{free} wolne dla gry"
+ },
+ "ofUsed": {
+  "en": "{used} used",
+  "pl": "{used} zajęte"
+ },
+ "ofFreeUnknown": {
+  "en": "Free space unknown",
+  "pl": "Wolne miejsce nieznane"
+ },
+ "ofPersistOk": {
+  "en": "Kept permanently: the phone does not delete these files on its own.",
+  "pl": "Zachowane na stałe: telefon sam nie usunie tych plików."
+ },
+ "ofPersistNo": {
+  "en": "The browser did not allow permanent storage. The files stay, but the phone may delete them when it runs low on space; then they download again. On iPhone, open AAO285 from the Home Screen.",
+  "pl": "Przeglądarka nie zgodziła się na trwałe przechowywanie. Pliki zostają, ale telefon może je usunąć, gdy zabraknie miejsca; wtedy pobiorą się ponownie. Na iPhonie otwieraj AAO285 z ekranu początkowego."
+ },
+ "ofNoStore": {
+  "en": "This browser cannot keep game files. The game downloads them each time it starts.",
+  "pl": "Ta przeglądarka nie może przechowywać plików gry. Gra pobiera je przy każdym uruchomieniu."
+ },
+ "ofQuotaAll": {
+  "en": "All maps do not fit in this phone's browser storage. Use Recommended.",
+  "pl": "Wszystkie mapy nie mieszczą się w pamięci przeglądarki na tym telefonie. Wybierz Zalecane."
+ },
+ "ofQuota": {
+  "en": "Not enough storage. {have} are installed. Free space on the phone, then tap Resume.",
+  "pl": "Za mało miejsca. Zainstalowano {have}. Zwolnij miejsce w telefonie i dotknij Wznów."
+ },
+ "ofNetwork": {
+  "en": "Some files could not be downloaded. Check the connection and tap Resume.",
+  "pl": "Części plików nie udało się pobrać. Sprawdź połączenie i dotknij Wznów."
+ },
+ "ofCheckMissing": {
+  "en": "{size} missing or changed on the server. Tap Repair.",
+  "pl": "Brakuje {size} albo zmieniło się na serwerze. Dotknij Napraw."
+ },
+ "ofCheckOk": {
+  "en": "All files are here and up to date.",
+  "pl": "Wszystkie pliki są na miejscu i aktualne."
+ },
+ "ofRemoveConfirm": {
+  "en": "Remove the game files from this phone? They download again the next time you play.",
+  "pl": "Usunąć pliki gry z tego telefonu? Pobiorą się ponownie przy następnej grze."
+ },
+ "ofRemoved": {
+  "en": "Game files removed.",
+  "pl": "Pliki gry usunięte."
+ },
+ "ofNeedMap": {
+  "en": "{map} needs {size} of game files on this phone. Download them once, then you join straight away.",
+  "pl": "{map} potrzebuje {size} plików gry na tym telefonie. Pobierz je raz, potem dołączasz od razu."
  }
 }

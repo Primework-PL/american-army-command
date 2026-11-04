@@ -5,12 +5,17 @@
 // ETag). A page is used only when the file still has the size in files.json and, once the server's ETag for the file
 // is seen again, the same ETag; anything else is dropped. Least recently used pages go first when the store is full
 // (limit from the browser quota), and quota errors just stop writing: the game then reads from the network as before.
+// Installed game files (phones, launcher/offline-files.mjs): installed.json next to the index lists the pages the player
+// chose to keep ("want", 'path#page'); those pages are pinned (never evicted to make room) and the limit grows to hold
+// them. The page bytes stay in the same pack file, so the engine reads installed files exactly like cached ones.
 const FORMAT=1;
+export const INSTALLED_FILE='installed.json';
 const enc=new TextEncoder(),dec=new TextDecoder();
 
 // handles: {data,index}, objects with the FileSystemSyncAccessHandle methods read/write/getSize/truncate/flush/close.
 // sizes: game-file sizes (files.json + files-extra.json); pages of files not listed or of another size are dropped.
-export function createPageStore(handles,{pageSize=1<<20,maxBytes=4*2**30,sizes={},log=()=>{}}={}){
+// pinned: Set of 'path#page' keys that eviction leaves alone (installed files).
+export function createPageStore(handles,{pageSize=1<<20,maxBytes=4*2**30,sizes={},log=()=>{},pinned=null}={}){
  const {data,index}=handles;
  const slots=[];const bySlot=k=>slots[k];const keys=new Map();const free=[];const files={};let gen=0,dirty=0,writable=true;const fresh=new Set();
  const stats={hits:0,readBytes:0,writes:0,writtenBytes:0,dropped:0,evicted:0,writeErrors:0};
@@ -30,7 +35,7 @@ export function createPageStore(handles,{pageSize=1<<20,maxBytes=4*2**30,sizes={
  const release=slot=>{const s=slots[slot];if(!s)return;keys.delete(s.path+'#'+s.page);slots[slot]=null;free.push(slot);dirty++;};
  // Free the least recently used eighth (at least 16 slots) and save the index before any of them is overwritten, so a
  // crash never leaves the index pointing at another page's bytes.
- function evict(){const used=[];slots.forEach((s,k)=>{if(s)used.push(k);});if(!used.length)return false;used.sort((a,b)=>slots[a].gen-slots[b].gen);
+ function evict(){const used=[];slots.forEach((s,k)=>{if(s&&!(pinned&&pinned.has(s.path+'#'+s.page)))used.push(k);});if(!used.length)return false;used.sort((a,b)=>slots[a].gen-slots[b].gen);
   const n=Math.min(used.length,Math.max(16,used.length>>3));for(let i=0;i<n;i++)release(used[i]);stats.evicted+=n;flush();return true;}
  function allocate(){if(free.length)return free.pop();if(slots.length<maxSlots){slots.push(null);return slots.length-1;}return evict()?free.pop():-1;}
  function dropFile(path){let n=0;for(const [k,slot] of keys)if(slots[slot].path===path){release(slot);n++;}delete files[path];stats.dropped+=n;if(n)flush();return n;}
@@ -63,7 +68,10 @@ export function createPageStore(handles,{pageSize=1<<20,maxBytes=4*2**30,sizes={
 
 // Open the store in this worker's origin private file system. Null when not available: no OPFS (old browsers, some
 // private windows), the store is open in another tab (sync handles are exclusive), or handles are not synchronous.
-export async function openPageStore({pageSize=1<<20,sizes={},log=()=>{},dir='aac-pages'}={}){
+// maxBytes: a fixed limit instead of the one from the quota (the installer passes what the browser allows); pinned:
+// keys to keep (default: the "want" list of installed.json).
+export async function readInstalled(d){try{const f=await (await d.getFileHandle(INSTALLED_FILE)).getFile();if(!f.size)return null;const j=JSON.parse(await f.text());return j&&j.format===1&&Array.isArray(j.want)?j:null;}catch{return null;}}
+export async function openPageStore({pageSize=1<<20,sizes={},log=()=>{},dir='aac-pages',maxBytes:fixedMax=0,pinned=null}={}){
  const opened=[];
  try{
   if(!globalThis.navigator?.storage?.getDirectory||typeof FileSystemFileHandle==='undefined'||!FileSystemFileHandle.prototype.createSyncAccessHandle)return null;
@@ -76,7 +84,11 @@ export async function openPageStore({pageSize=1<<20,sizes={},log=()=>{},dir='aac
   if(typeof data.getSize()!=='number')throw Error('asynchronous access handles');
   // Use up to half of what the browser allows this site (at most 6 GB: the whole game is 4.4 GB), minus what other
   // site data (Cache Storage, IndexedDB) already takes.
-  let maxBytes=2<<30;try{const e=await navigator.storage.estimate();if(e&&e.quota){const mine=data.getSize()+index.getSize();maxBytes=Math.min(6*2**30,Math.max(256<<20,e.quota*0.5-Math.max(0,(e.usage||0)-mine)));}}catch{}
-  return createPageStore({data,index},{pageSize,maxBytes,sizes,log});
+  let maxBytes=2<<30,room=0;try{const e=await navigator.storage.estimate();if(e&&e.quota){const mine=data.getSize()+index.getSize();const other=Math.max(0,(e.usage||0)-mine);maxBytes=Math.min(6*2**30,Math.max(256<<20,e.quota*0.5-other));room=e.quota*0.95-other;}}catch{}
+  // Installed files: their pages are pinned and the limit holds all of them plus 256 MB of ordinary cache (within the quota).
+  if(!pinned){const inst=await readInstalled(d);if(inst){pinned=new Set(inst.want);log('[store] installed files: '+pinned.size+' pages pinned');}}
+  if(pinned&&pinned.size)maxBytes=Math.max(maxBytes,Math.min(room>0?room:Infinity,(pinned.size*pageSize)+(256<<20)));
+  if(fixedMax)maxBytes=fixedMax;
+  return createPageStore({data,index},{pageSize,maxBytes,sizes,log,pinned});
  }catch(e){for(const h of opened)try{h.close();}catch{}log('[store] browser storage not available: '+(e&&e.message||e));return null;}
 }
