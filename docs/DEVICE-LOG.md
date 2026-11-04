@@ -3,6 +3,36 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-04 [PC] Suggest a change, approvals on play, mail live, default avatar, honor at join; MAC task: scoreboard ranks and badges
+
+- **Suggest a change** (09adef7, live): a tab on the launcher's right edge for signed-in players (hidden in game and
+  behind windows) opens Suggestions: Top / New / My ideas, category filter, + New idea (category, title 6-100, idea
+  10-2000; 60 s gap, 3/h, 10/day), one vote per account, statuses new / under review / planned / in progress / done /
+  declined, public staff answer, hide. Server: suggestions.py (aa-suggestions.json), /api/ideas. Staff (every role,
+  idea.manage) edit on the cards; admin console Support > Suggestions (filters, search, status, answer, hide, delete,
+  nav badge). Texts in 8 languages. Checked in Chrome on production (window, form, staff menu items), no console errors.
+- **Account approvals on play** (09adef7, live): Staff tools > Account approvals for Game Admin and up (staff.py
+  account.review): who waits (country, signed up, e-mail confirmed), approve / reject with a reason; same queue and
+  mails as Players > Approvals in the console; audited with via=play.
+- **Mail live**: owner set up no-reply@ and admin@. Port 465 on smtp.dpoczta.pl does not answer TLS from the VDS
+  (WRONG_VERSION_NUMBER); 587 + STARTTLS works for both. aa-mail.json: sender port 587 / starttls, inbox smtpPort 587,
+  enabled true (backup /opt/aac/backup-aa-mail-202611041552.json). All 17 templates sent from no-reply@ to admin@ as
+  "[TEST] ..." and all 17 arrived in INBOX (none in SPAM). No test accounts made on production (not allowed for the
+  assistant there); owner registers one himself to see the real flow.
+- **Default avatar** (c4466bd, live): players without a picture get the soldier avatar from zibi
+  (launcher/assets/img/default-avatar.jpg, site /assets/img/default-avatar.jpg) in the launcher and the site tracker.
+- **Honor at join** (c4466bd, live, game servers restarted while empty): the profile honor is fetched at "New Player"
+  and applied every 1 s, so the scoreboard no longer shows the engine's 15 for a few seconds.
+- **No "<name> is server admin"** message any more when staff join (still made server admins quietly).
+- **test-admin flake fixed** (b7341e7): Sanctions counted a lifted ban as active when the next ban came in the same second.
+- **MAC task: in-game scoreboard (Esc)** - owner wants our ranks and badges there:
+  1. Show our rank (Recruit, Private, ... from aac_stats.RANKS by profile honor) per player, not only honor.
+  2. Staff badge instead of the rank for staff: owner/dev "DEV" (or "AAO285 DEV"), admins "ADMIN", moderators "MOD".
+  3. Later (not now): a "US Army" badge for real soldiers.
+  Needs the 2.8.5 scoreboard script (which PRI fields it draws: honor icon, any group / title / medal / special status
+  field we could set from aa-server.mjs like _iTrust). If the scoreboard cannot show text beyond the name and honor,
+  write the options here (e.g. a tag in the scoreboard name only, stats keep the account name) before building.
+
 ## 2026-11-04 [MAC] Resolution/fullscreen fix (93207d2) live; zibi's saved ini repaired
 
 - Deployed at 0 players (backup /root/backup-resfix-202611041605 incl. aa-accounts.json): game-ini.mjs (new),
