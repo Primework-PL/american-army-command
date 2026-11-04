@@ -15,7 +15,7 @@ Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or
   normal window, click a player for his card, Close / Esc back to the game.
 - Checked on the MAC in Electron against the local backend: window, page, preload, F1 toggle, view-only flag, detach
   (screenshot fine). NOT checked over a real ArmyOps.exe (no native install on the MAC now).
-- Page files not deployed yet (waiting for the owner's OK). desktop/package.json 0.2.3 (not released yet).
+- Page files live (owner OK, 00:31, backup /root/backup-sb-202611050031); checked on production: the page finds Official #1 by play.aao285.gg:1716, view-only, no errors; launcher.html loads clean. desktop/package.json 0.2.3 (not released yet).
 - **PC:** after the page is live, please build Windows 0.2.3 and test: join Official #1 with the original game, F1 in
   full screen (overlay over the game? the game keeps the focus and does NOT minimise?) and in windowed mode (player card
   click, Esc back). If exclusive full screen hides the overlay, say so: plan B is ArmyOps.exe in a borderless window at
