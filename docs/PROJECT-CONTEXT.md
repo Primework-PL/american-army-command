@@ -1,0 +1,115 @@
+# AAO285 — project context (read this first, every session)
+
+Last full update: 4 Nov 2026 (MAC). Keep it current: when a decision or a big piece of work changes what is written
+here, update this file in the same commit. Day-to-day details stay in `docs/DEVICE-LOG.md` (newest on top).
+
+## 1. What we are building
+
+**AAO285 = America's Army 2.8.5 (2009, Unreal Engine 2) brought back as a living community game**, playable:
+- **in any browser** (play.aao285.gg) — the original x86 game translated to WebAssembly, D3D9 emulated on WebGPU/WebGL2;
+- **in our own desktop launcher** (Windows / macOS / Linux, like Epic's or Steam's launcher) — on Windows (and XP) it
+  starts the **original ArmyOps.exe**; on Apple-silicon Macs the original exe through our bundled Wine runtime (beta);
+  elsewhere the built-in browser engine;
+- **on phones** — Android app (APK, our own download, no store), iPhone "Add to Home Screen" web app.
+
+**Everyone plays together** on the same servers, same accounts, same tracker, same matchmaking queue (cross-play).
+
+Owner: **zibi** (account `zibi`, role owner, writes Polish). Brand: AAO285, aao285.gg. Battle cry is always **"Hooah"**
+(never translated). The game look/feel: dark glass, gold accent, military; logos: wide metal "AAO★285" badge
+(`aao285-logo.png`) for signed-out pages, square star emblem (`aao285-emblem.png`) once signed in.
+
+## 2. Where things live
+
+| Thing | Where |
+|---|---|
+| Website | **aao285.gg** — static, repo `site/` → VDS `/var/www/aao285` (home, /servers, /tracker, /privacy /terms /rules, /host, /downloads) |
+| Launcher / game | **play.aao285.gg** — repo `work/input-probe/launcher.html` + `launcher/*`, backend `work/input-probe/serve-isolated.py` (systemd `aac-launcher`, 127.0.0.1:8767) |
+| Admin console | **admin.aao285.gg** — `work/input-probe/admin.py` + `admin/` |
+| Game servers | `aa-server.mjs` under node, systemd `aac-game@pl1` (Official #1, Urban_Assault, UDP 1716) and `aac-game@pl2` (Coop #2, SF Snake Plain, UDP 1718); match servers `mm1..` on demand; env `/opt/aac/servers/<id>.env` |
+| VDS | 83.168.68.126 (SkillHost), `ssh -i ~/.ssh/aac_server_ed25519 root@…` (MAC) / the PC key `aao285-PC-Konrad`; code `/opt/aac/repo/work/input-probe`, data `/opt/aac/repo/outputs` (accounts, stats, chat…), game root `/opt/aac/game-root` (startup.wasm, raw-files, files.json, raw-files.json, pac-manifest.json) |
+| Desktop app | repo `desktop/` (Electron); `desktop/native/` (ArmyOps.exe runner), `desktop/mac-runtime/` (Wine bundle), `desktop/xp/` (XP launcher, native Win32 + mbedTLS), `desktop/android/` (TWA) |
+| Downloads | `https://aao285.gg/downloads/` + update feed `latest.json` (per-platform versions + SHA-256; not in git) |
+| Engine translation | **MAC only**: Codex game root `/Users/pracaai/Documents/Codex/2026-10-30/lovable-plugin-lovable-openai-curated-remote-2/work/input-probe` (not git): seed untranslated addresses in `engine-extra/build.py` `pending=[`, `launch/build.py`, `d3d9drv/seeds.json`…, rebuild `startup.wasm` (`build-wasm.py`); tools in `~/Documents/AAC-dev-scratch` (advance-joins.sh, imm-fnptrs.py, join-timeline.mjs, duel.mjs, uscript/) |
+| Original files archive | MAC `~/Documents/AA285-Archiwum` (MediaFire downloads: client, server, patches, ~400 community maps in .rar, AA 2.5 install) |
+
+## 3. Architecture in one breath
+
+Browser: `launcher.js` → worker `gpu-init-worker.mjs` → `test-core.mjs` (Windows/CRT/engine emulation) runs
+`startup.wasm`; D3D9 → `d3d-device.mjs`/`d3d-webgpu.mjs` (WebGL2 fallback `d3d-geometry.mjs`); game files paged from
+`/raw-files` into OPFS (`page-store.mjs`, preload lists `preload/*.json`); networking = WebSocket `/net` relay
+(`udp_relay.py`) that also bridges native UDP clients. Dedicated servers run the same wasm in node (`aa-server.mjs`):
+INI overrides, auto-team, honor sync (`_iTrust` from the profile), scoreboard badge (`_Group`), staff auto-admin,
+live map change (`AAC_LIVE_MAP_CHANGE=1`), control channel (`server-control.mjs`) for the admin console, stats to the
+tracker, server classes (Official / Authorized / Unauthorized / Modded; only the first two are tracked).
+
+## 4. What is done and live (state 4 Nov 2026)
+
+- **Game in the browser**: joins in ~45 s with picture and sound together; all 69 free-roam maps load; grenades, radar/
+  compass, live map change, co-op SF Snake Plain with bots; in-game Disconnect/Exit/Quit = leave like the red Exit;
+  in-game Settings opens our panel; resolution/fullscreen changes never freeze (browser Fullscreen API, resolution at
+  next join); WebGPU default.
+- **Accounts**: one account for everything; sign-in name/password, Google/Discord; staff approval of new accounts;
+  name change once per 24 h; country picker with flags; same password game/admin for zibi.
+- **Tracker** (play + aao285.gg/tracker, one shared code `launcher/tracker-ui.mjs` synced to the site): profiles
+  ("personnel jacket"), honor, ranks (aac_stats.RANKS, start from zero — old AATracker data hidden), stats over time,
+  per-map ranking, clans (create/invite/roles/clan tracker), bot maps excluded from main stats, PAC status.
+- **Matchmaking ("MATCHMAKING" gold button)**: 1v1 / 4v4 / 5v5 queues, 20 s accept with countdown music, map veto,
+  locked match servers, Elo levels 1–10, seasons; 1v1 pool = 8 small maps incl. Pool Day ([mAAp], ruption & avalanche).
+- **PAC Anticheat** (PC): file/process checks, settings policy (no muted ambience, FOV 90, no DecoLayers/Weather off…),
+  bans on account + IP + MAC + machine, red/orange/blue status.
+- **Admin console** in the play look: dashboard, players, servers control (map, round time, kick/ban, say, restart),
+  bug reports, chat moderation, clans, staff & roles, audit, mail, suggestions.
+- **Community**: chat (GIFs, emoji, reactions, replies, DMs), Report a bug, Suggest a change, mail (no-reply@/admin@).
+- **Desktop launcher 0.2.0** on all platforms; Mac runtime 11.21-1 (Wine + KosmicKrisp + DXVK) for the original game on
+  Apple silicon (beta); XP launcher "AAO285 Classic" (PC, sign-in code flow for Google/Discord accounts).
+- **Phones**: touch controls (mobile-shooter layout, HUD editor, sprint lock, gyro), phone performance presets, trimmed
+  settings, game files downloaded once, Android APK 1.0.0, iPhone home-screen app (Join fixed).
+- **Website**: hero, servers, tracker, legal pages, footer with Discord QR, OG images with the AAO285 logo, 8 languages
+  (EN-US/EN-UK, PL, DE, NL, CS, HR, ES, FR) everywhere on play and the site (admin EN/PL).
+- **Security**: CSRF check on all POSTs, sign-in backoff, relay limits, CSP/headers, nightly backups, fail2ban.
+
+## 5. Owner's standing decisions (follow them)
+
+- "Tracker", never "ranking", in UI text. "Hooah" never translated. Donate hidden (`DONATE_ENABLED=false`) until he asks.
+- Ranks start from zero; old AATracker data not shown.
+- No Google Play / App Store: own downloads like Epic. iPhone = home-screen web app.
+- On the scoreboard: rank as an ICON (not a tag in the name); staff icon instead of rank (DEV for owner/dev; own
+  ADMIN/MOD icons) — work in progress on the MAC.
+- Cross-play always: one server pool, no separate servers per platform ("mobile only" maybe later).
+- Ranked 1v1 only on small maps.
+- Players never install Wine: the Mac launcher bundles its runtime.
+
+## 6. Working rules (both machines)
+
+- Session start: `git pull --rebase --autostash`, read this file and the top of `docs/DEVICE-LOG.md`.
+- Commits end with `Device: MAC` / `Device: PC` then `Co-Authored-By: …`; log decisions/results/open tasks in DEVICE-LOG.
+- **Deploy only committed content from main**; before replacing a live file compare its md5 with the commit you expect
+  (the other machine may have deployed something newer); back up to `/root/backup-*`; static files need no restart.
+- **Never restart with players online**: only `/opt/aac/bin/aac-safe-restart <units> [--wait]`. Restarting
+  aac-launcher also restarts the game servers (PartOf) and drops every player.
+- Never bulk-delete accounts by a flag alone (zibi's own account was once an imported+claimed one); list candidates and
+  ask the owner first.
+- Never type real passwords on production; test with throwaway accounts on a local launcher (`AAC_DATA_DIR`).
+- Every UI text in all 8 languages (`test-tracker-ui.mjs` enforces); `npm test` must be green before committing.
+- Engine translation (startup.wasm) is built only on the MAC; the PC asks for it in DEVICE-LOG.
+- Downloads: Windows builds on the PC (icon, NSIS); macOS/Linux/Android on the MAC; Linux AppImage shipped zipped
+  (mode 0755); every release updates `latest.json` (per-platform version + SHA-256) and the Downloads links in
+  `launcher.js` (`PROJECT_LINKS`).
+
+## 7. Where we are going (next)
+
+1. Real-device testing: iPhone/Android join + FPS, Mac original game (one freeze seen in 1 of 4 sessions), XP launcher
+   on the owner's XP PC, native client "Failure: BG" check with the DEV badge.
+2. Scoreboard rank icons + ADMIN/MOD icons (MAC, in progress).
+3. Matchmaking end-to-end with real players (1v1 PC vs MAC), then 4v4/5v5.
+4. More maps: test the small 2.8.5 community maps from the archive (Residence26P, BigRoom, Bunker, Pball, GlassKillhouse,
+   fx_cqb_*, Breakdown, Insanity…); port mAAp 2.5 maps (Aztec, Berg, Breakout, Rooftop, Shipment) if the owner wants.
+5. Voice chat (VOICE-PLAN.md, PC started the backend), PAC next steps (PAC-1.0.md), updates/self-update polish.
+6. Open technical items: SFSnakePlain/Interdiction "Guest allocator exhausted" on phones, LGPL source mirror for Wine,
+   KosmicKrisp driver build in CI, Developer ID / code signing (owner decision), admin 2FA back on (owner decision).
+
+## 8. Key docs
+
+ARCHITECTURE.md, ROADMAP.md, SERVER-CLASSES.md, COMPETITIVE-PLAN.md, PAC-1.0.md, SECURITY.md, MAPS-STATUS.md,
+LEAVE-AND-SETTINGS.md, JOIN-TIMELINE.md, MAC-WINE-TEST.md, XP-LAUNCHER-PLAN.md, VOICE-PLAN.md, UPDATES-PLAN.md,
+BUG-REPORTS.md, MAIL.md, desktop/README.md, desktop/mac-runtime/README.md, desktop/android/README.md.

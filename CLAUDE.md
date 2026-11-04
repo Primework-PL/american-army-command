@@ -1,3 +1,6 @@
+**Start every session by reading `docs/PROJECT-CONTEXT.md`** (what AAO285 is, where everything lives, what is done,
+the owner's standing decisions, working rules, what is next), then the top of `docs/DEVICE-LOG.md`.
+
 Design source of truth: design/README.md (exported from the Claude design canvas on 2026-11-01).
 
 ## Devices
@@ -8,7 +11,7 @@ conversations from the other, only what is in git. Identify the machine at sessi
 | Name | Machine | How to recognise | Notes |
 |---|---|---|---|
 | **MAC** | MacBook, user `pracaai`, LAN 192.168.0.105 | platform darwin | Has the game root (`AAC_GAME_ROOT`, startup.wasm, raw-files/), Python, runs `serve-isolated.py` on 127.0.0.1:8767 |
-| **PC** | Windows 11 desktop, user `Konrad`, AMD RX 7900 XTX, 16 cores, 32 GB | platform win32 | No Python, no game files. Tests the game in Chrome through an SSH tunnel to the MAC: `ssh -N -L 8767:127.0.0.1:8767 pracaai@192.168.0.105`, then http://localhost:8767/launcher.html |
+| **PC** | Windows 11 desktop, user `Konrad`, AMD RX 7900 XTX, 16 cores, 32 GB | platform win32 | Cursor + Claude, GitHub connected. No game root (no engine builds). Tests on production play.aao285.gg; SSH to the VDS with its own key; builds the Windows desktop app and the XP launcher |
 
 Rules:
 - Every commit message ends with a `Device: MAC` or `Device: PC` trailer (before Co-Authored-By).
