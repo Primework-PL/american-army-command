@@ -1243,3 +1243,5 @@ body.hub .page-view .page{padding:var(--frame-top) var(--frame-x) calc(var(--fra
 .tag-tracked{background:rgba(163,191,107,.16);color:var(--aac-online)}.tag-untracked{background:rgba(255,255,255,.07);color:var(--aac-muted)}
 .srow .strack{display:flex;min-width:0}.srow .strack .tag{white-space:nowrap}
 @media (max-width:760px){.srow .strack,.srow-head .strack-h{display:none}}
+/* class tag and Stats tag never cut ("OFICJ..."); the server name takes the ellipsis */
+.browser .srow .line .tag-official,.browser .srow .strack .tag,body.hub .srow .strack .tag{flex:none;max-width:none;overflow:visible}
