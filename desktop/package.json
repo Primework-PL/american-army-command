@@ -15,7 +15,8 @@
     "dist:mac": "npm run sync-preload && electron-builder --mac zip --arm64 --x64",
     "dist:win": "npm run sync-preload && npm run native && electron-builder --win zip --x64",
     "dist": "npm run dist:mac && npm run dist:win",
-    "native": "node scripts/build-native.js"
+    "native": "node scripts/build-native.js",
+    "dist:linux": "npm run sync-preload && electron-builder --linux AppImage --x64"
   },
   "devDependencies": {
     "electron": "45.2.1",
@@ -85,6 +86,20 @@
       "artifactName": "AAO285-Setup-${version}.${ext}"
     },
     "publish": null,
-    "afterPack": "scripts/after-pack.js"
+    "afterPack": "scripts/after-pack.js",
+    "linux": {
+      "target": [
+        {
+          "target": "AppImage",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png",
+      "category": "Game",
+      "synopsis": "AAO285: America's Army 2.8.5 launcher",
+      "artifactName": "AAO285-${version}-linux-x86_64.${ext}"
+    }
   }
 }

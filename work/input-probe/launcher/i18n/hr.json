@@ -858,8 +858,8 @@
 "dlBrowserF3":"Pokreće se za manje od minute",
 "dlBrowserGo":"Igraj odmah",
 "dlDesktopTitle":"Desktop launcher",
-"dlDesktopText":"Naš launcher instalira cijeli America's Army 2.8.5 i održava ga ažurnim. Na Windowsima pokreće izvornu igru punom snagom računala, na macOS-u ugrađeni engine. Isti račun, serveri i prijatelji kao u pregledniku.",
-"dlDesktopF1":"Windows 10/11 (64-bitni) i macOS 12 ili noviji",
+"dlDesktopText":"Naš launcher instalira cijeli America's Army 2.8.5 i održava ga ažurnim. Na Windowsima pokreće izvornu igru punom snagom računala, na macOS-u i Linuxu ugrađeni engine. Isti račun, serveri i prijatelji kao u pregledniku.",
+"dlDesktopF1":"Windows 10/11, macOS 12+ i Linux (64-bitni)",
 "dlDesktopF2":"Oko 4,5 GB prostora na disku",
 "dlDesktopF3":"Instalira i ažurira igru umjesto tebe",
 "dlDesktopGo":"Preuzmi za Windows",
@@ -1304,10 +1304,13 @@
 "dlOsWindows":"Windows",
 "dlOsWindowsReq":"Windows 10 / 11 · 64-bitni · instalacija",
 "dlOsMac":"macOS",
-"dlOsMacReq":"Apple silicon (M1 i noviji) · macOS 12+",
+"dlOsMacReq":"Apple silicon i Intel · macOS 12+",
 "dlOsMacIntel":"macOS Intel",
 "dlOsMacIntelReq":"Intel Mac · macOS 12+",
 "dlUnsignedNote":"Prvo pokretanje na Windowsima: ako se pojavi „Windows je zaštitio vaše računalo“, klikni Više informacija pa Svejedno pokreni. Na macOS-u: desni klik na aplikaciju, Otvori.",
 "mapRankingOf":"Ljestvica na mapi {m}",
-"resolutionScreen":"Tvoj zaslon: {r}"
+"resolutionScreen":"Tvoj zaslon: {r}",
+"dlOsLinux":"Linux",
+"dlOsLinuxReq":"AppImage · 64-bitni · Ubuntu, Fedora, Arch, SteamOS",
+"dlMacIntelLink":"Intel Mac: izravno preuzimanje"
 }

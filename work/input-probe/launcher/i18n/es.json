@@ -858,8 +858,8 @@
 "dlBrowserF3":"Arranca en menos de un minuto",
 "dlBrowserGo":"Jugar ahora",
 "dlDesktopTitle":"Launcher de escritorio",
-"dlDesktopText":"Nuestro launcher instala America's Army 2.8.5 completo y lo mantiene actualizado. En Windows inicia el juego original con toda la potencia de tu PC; en macOS, el motor integrado. La misma cuenta, servidores y amigos que en el navegador.",
-"dlDesktopF1":"Windows 10/11 (64 bits) y macOS 12 o posterior",
+"dlDesktopText":"Nuestro launcher instala America's Army 2.8.5 completo y lo mantiene actualizado. En Windows inicia el juego original con toda la potencia de tu PC; en macOS y Linux, el motor integrado. La misma cuenta, servidores y amigos que en el navegador.",
+"dlDesktopF1":"Windows 10/11, macOS 12+ y Linux (64 bits)",
 "dlDesktopF2":"Unos 4,5 GB de espacio en disco",
 "dlDesktopF3":"Instala y actualiza el juego por ti",
 "dlDesktopGo":"Descargar para Windows",
@@ -1304,10 +1304,13 @@
 "dlOsWindows":"Windows",
 "dlOsWindowsReq":"Windows 10 / 11 · 64 bits · instalador",
 "dlOsMac":"macOS",
-"dlOsMacReq":"Apple silicon (M1 y posteriores) · macOS 12+",
+"dlOsMacReq":"Apple silicon e Intel · macOS 12+",
 "dlOsMacIntel":"macOS Intel",
 "dlOsMacIntelReq":"Mac Intel · macOS 12+",
 "dlUnsignedNote":"Primer inicio en Windows: si aparece «Windows protegió su PC», pulsa Más información y luego Ejecutar de todas formas. En macOS: clic derecho en la app, Abrir.",
 "mapRankingOf":"Clasificación en {m}",
-"resolutionScreen":"Tu pantalla: {r}"
+"resolutionScreen":"Tu pantalla: {r}",
+"dlOsLinux":"Linux",
+"dlOsLinuxReq":"AppImage · 64 bits · Ubuntu, Fedora, Arch, SteamOS",
+"dlMacIntelLink":"Mac Intel: descarga directa"
 }
