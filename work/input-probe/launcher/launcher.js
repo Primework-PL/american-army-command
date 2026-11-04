@@ -2,7 +2,7 @@
 // Look and copy follow design/ (source of truth: design/README.md); UI text comes from strings.json and EXTRA (EN default, PL) and
 // i18n/<code>.json (the other languages, one file each, loaded only when chosen).
 import {createAudioPlayer} from './audio-player.mjs';
-import {attachTouchControls,wantsTouchControls} from './touch-controls.mjs';
+import {attachTouchControls,wantsTouchControls,isMobileDevice,normalizeLayout} from './touch-controls.mjs';
 import {createTrackerUI} from './tracker-ui.mjs';
 import {initClans} from './clans.mjs';
 import {initBugs} from './bugs.mjs';
@@ -53,6 +53,8 @@ const EXTRA={
  allCountries:{en:'All countries',pl:'Wszystkie kraje'},sortDefault:{en:'Default order (fullest first)',pl:'Domyślna kolejność (najpełniejsze na górze)'},
  touchMenu:{en:'Menu',pl:'Menu'},touchScore:{en:'Score',pl:'Wyniki'},touchReload:{en:'Reload',pl:'Przeład.'},touchUse:{en:'Use',pl:'Użyj'},touchProne:{en:'Prone',pl:'Leżeć'},
  touchCrouch:{en:'Crouch',pl:'Kucnij'},touchJump:{en:'Jump',pl:'Skok'},touchAim:{en:'Aim',pl:'Celuj'},touchFire:{en:'Fire',pl:'Ognia'},touchRotate:{en:'Turn your phone sideways to play',pl:'Obróć telefon poziomo, aby grać'},
+ tcStick:{en:"Move stick",pl:"Drążek ruchu"},tcFireLeft:{en:"Fire (left)",pl:"Ognia (lewy)"},tcGrenade:{en:"Grenade",pl:"Granat"},tcWeapon:{en:"Swap weapon",pl:"Zmień broń"},tcPistol:{en:"Pistol",pl:"Pistolet"},tcLeanL:{en:"Lean left",pl:"Wychyl w lewo"},tcLeanR:{en:"Lean right",pl:"Wychyl w prawo"},tcFireMode:{en:"Fire mode",pl:"Tryb ognia"},tcMap:{en:"Map",pl:"Mapa"},tcRadio:{en:"Radio",pl:"Radio"},tcTeam:{en:"Team",pl:"Drużyna"},tcFrag:{en:"Frag",pl:"Odłamkowy"},tcFlash:{en:"Flashbang",pl:"Hukowy"},tcSmoke:{en:"Smoke",pl:"Dymny"},tcR_hooah:{en:"Hooah!",pl:"Hooah!"},tcR_enemy:{en:"Enemy spotted",pl:"Wróg w zasięgu"},tcR_report:{en:"Report in",pl:"Melduję"},tcR_medic:{en:"Medic!",pl:"Sanitariusz!"},tcR_roger:{en:"Roger",pl:"Zrozumiałem"},tcR_negative:{en:"Negative",pl:"Negatyw"},tcR_moveout:{en:"Move out",pl:"Ruszamy"},tcR_cover:{en:"Cover me",pl:"Osłaniaj mnie"},tcR_takecover:{en:"Take cover",pl:"Kryć się"},tcR_secure:{en:"Area secure",pl:"Teren czysty"},tcR_fragout:{en:"Frag out",pl:"Granat!"},tcChat:{en:"Chat",pl:"Czat"},tcTeamChat:{en:"Team",pl:"Drużyna"},tcSend:{en:"Send",pl:"Wyślij"},tcEditHint:{en:"Drag a button to move it. Tap it to change its size, opacity or hide it.",pl:"Przeciągnij przycisk, aby go przesunąć. Stuknij, aby zmienić rozmiar, przezroczystość lub go ukryć."},tcPreset2:{en:"2 fingers",pl:"2 palce"},tcPreset3:{en:"3 fingers",pl:"3 palce"},tcPreset4:{en:"4-finger claw",pl:"4 palce (claw)"},tcReset:{en:"Reset",pl:"Domyślne"},tcSave:{en:"Save",pl:"Zapisz"},tcCancel:{en:"Cancel",pl:"Anuluj"},tcSize:{en:"Size",pl:"Rozmiar"},tcOpacity:{en:"Opacity",pl:"Krycie"},tcShown:{en:"Shown",pl:"Widoczny"},tcFeel:{en:"Sensitivity",pl:"Czułość"},tcLookSens:{en:"Look speed",pl:"Szybkość rozglądania"},tcAimSens:{en:"Look speed while aiming",pl:"Szybkość przy celowaniu"},tcGyro:{en:"Gyro aim",pl:"Celowanie żyroskopem"},tcGyroOff:{en:"Off",pl:"Wył."},tcGyroAim:{en:"While aiming",pl:"Przy celowaniu"},tcGyroAlways:{en:"Always",pl:"Zawsze"},tcGyroSens:{en:"Gyro speed",pl:"Czułość żyroskopu"},tcHaptics:{en:"Vibration",pl:"Wibracje"},tcSprintLock:{en:"Sprint locked",pl:"Sprint zablokowany"},tcGyroDenied:{en:"Motion sensors are not available",pl:"Czujniki ruchu są niedostępne"},tcMenuMode:{en:"Tap the menu to choose",pl:"Stuknij w menu, aby wybrać"},tcSaved:{en:"Touch layout saved",pl:"Układ dotykowy zapisany"},tcTouchH:{en:"Touch controls",pl:"Sterowanie dotykowe"},tcEditLayout:{en:"On-screen buttons",pl:"Przyciski na ekranie"},tcTouchRowHint:{en:"Move, resize and hide the buttons; presets for 2, 3 and 4 fingers; look, aim and gyro speed. Saved to your account.",pl:"Przesuwaj, zmieniaj rozmiar i ukrywaj przyciski; układy na 2, 3 i 4 palce; czułość rozglądania, celowania i żyroskopu. Zapis na koncie."},tcEditBtn:{en:"Edit layout",pl:"Edytuj układ"},
+ tcGraphicsH:{en:"Graphics",pl:"Grafika"},tcPreset:{en:"Graphics preset",pl:"Profil grafiki"},tcPresetHint:{en:"Battery: 30 FPS, lower resolution, fewer effects. Balanced: the default for your phone. Quality: sharper picture, more effects, warmer phone.",pl:"Bateria: 30 FPS, niższa rozdzielczość, mniej efektów. Zrównoważony: domyślny dla Twojego telefonu. Jakość: ostrzejszy obraz, więcej efektów, cieplejszy telefon."},tcBattery:{en:"Battery",pl:"Bateria"},tcBalanced:{en:"Balanced",pl:"Zrównoważony"},tcQuality:{en:"Quality",pl:"Jakość"},tcRenderScale:{en:"Render scale",pl:"Skala renderowania"},tcRenderScaleHint:{en:"The game draws at this share of your screen's pixels (at most 1280 × 720) and is scaled up. Lower is faster and saves battery.",pl:"Gra rysuje obraz w tej części pikseli ekranu (maks. 1280 × 720) i go powiększa. Mniej = szybciej i oszczędniej dla baterii."},tcLanguageH:{en:"Language",pl:"Język"},tcLanguage:{en:"Language",pl:"Język"},tcLanguageHint:{en:"Language of the launcher.",pl:"Język launchera."},tcLookHint:{en:"How fast the view turns when you drag on the right side.",pl:"Jak szybko obraca się widok, gdy przeciągasz po prawej stronie."},tcAimHint:{en:"Turn speed while looking through the sights.",pl:"Szybkość obrotu przy celowaniu przez przyrządy."},tcGyroHint:{en:"Aim by moving the phone (motion sensor; iPhone asks for permission).",pl:"Celuj, poruszając telefonem (czujnik ruchu; iPhone pyta o zgodę)."},tcGyroSensHint:{en:"How far the view turns per turn of the phone.",pl:"Jak mocno obraca się widok przy obrocie telefonu."},
  downloads:{en:'Downloads',pl:'Pobieranie'},downloadsSubtitle:{en:'Two ways to play. Same account, servers, friends and chat.',pl:'Dwa sposoby gry. To samo konto, serwery, znajomi i czat.'},
  dlOption1:{en:'Option 1',pl:'Opcja 1'},dlOption2:{en:'Option 2',pl:'Opcja 2'},comingSoon:{en:'Coming soon',pl:'Wkrótce'},
  dlHostTitle:{en:'Host a server',pl:'Postaw serwer'},dlHostText:{en:'Run your own AAO285 server: we host it for you, or you run it on your own machine with a server key (Authorized, stats tracked).',pl:'Własny serwer AAO285: uruchomimy go dla Ciebie albo postawisz go na swojej maszynie z kluczem serwera (Authorized, statystyki liczone).'},dlHostGo:{en:'How to host',pl:'Jak postawić'},
@@ -626,7 +628,33 @@ function resolutionOpts(){const own=screenRes();const lbl=v=>v.replace('x',' × 
  return [...(own&&!RESOLUTIONS.includes(own)?[[own,t('resolutionScreen',{r:own.replace('x',' × ')})]]:[]),...RESOLUTIONS.map(v=>[v,v==='1024x768'?'resolutionDefault':v===own?t('resolutionScreen',{r:lbl(v)}):lbl(v)]),['ini','from_armyops_ini']];}
 const DEFAULTS={renderer:'auto',resolution:'1024x768',displayMode:'window',fpsLimit:'auto',textureQuality:'high',brightness:1,contrast:1,gamma:1,
  audioDevice:'',speakerLayout:'stereo',sampleRate:'auto',audioLatency:'balanced',masterVolume:1,effectsVolume:1,musicVolume:1,muteInBackground:true,
- mouseSensitivity:3,invertMouse:false,rawMouse:true,lockKeys:true,serverRefresh:'1',fpsBar:true,fpsOverlay:true,networkSpeed:'standard'};
+ mouseSensitivity:3,invertMouse:false,rawMouse:true,lockKeys:true,serverRefresh:'1',fpsBar:true,fpsOverlay:true,networkSpeed:'standard',
+ graphicsPreset:'balanced',renderScale:0.7,mobileSetup:false};
+// Phones and tablets (owner 4 Nov): a mobile performance profile and a trimmed Settings panel; desktop is unchanged.
+// - First run picks a preset from the device (deviceMemory, CPU cores, the WebGPU adapter): Battery on weak phones,
+//   Balanced otherwise (60 fps only on strong devices). Quality is the player's choice.
+// - Render scale: the game renders at that share of the screen (CSS px x up to 2x density, capped at 1280x720) as a
+//   fullscreen mode of the screen's shape (direct3d9.mjs extraModes); the canvas is upscaled.
+// - Battery / Balanced switch off decals, coronas, projectors (projected shadows) and detail textures / high-detail
+//   actors. DecoLayers and WeatherEffects stay on: PAC bans turning them off (settings_policy.py).
+// - The game ticks at 5 fps while the page is hidden (gpu-init-worker.mjs {kind:'background'}).
+const MOBILE=isMobileDevice();document.body.classList.toggle('mobile-profile',MOBILE);
+const MOBILE_KEYS=new Set(['graphicsPreset','renderScale','fpsLimit','uiLanguage','masterVolume','effectsVolume','musicVolume','touchLayoutEdit','touchLook','touchAim','touchGyro','touchGyroSens']);
+const GFX_PRESETS={battery:{fpsLimit:'30',renderScale:0.6,textureQuality:'low'},balanced:{fpsLimit:'30',renderScale:0.7,textureQuality:'medium'},quality:{fpsLimit:'60',renderScale:0.85,textureQuality:'high'}};
+async function deviceTier(){const mem=Number(navigator.deviceMemory||0),cores=Number(navigator.hardwareConcurrency||4);let gpu='';
+ try{const a=await navigator.gpu?.requestAdapter?.();const i=a?.info||{};gpu=[i.vendor,i.architecture,i.description].filter(Boolean).join(' ');}catch{}
+ const weakGpu=/mali-g(5|6[0-8]|7[0-2])|adreno[^\d]*(5|6[0-4])\d\d|powervr|swiftshader/i.test(gpu);
+ const tier=(mem&&mem<4)||cores<6||weakGpu?'low':(mem>=8||(!mem&&cores>=8))&&!weakGpu?'high':'mid';return {tier,mem,cores,gpu};}
+function presetSettings(name,tier){const p={...GFX_PRESETS[name]};if(name==='balanced'&&tier==='high')p.fpsLimit='60';return p;}
+async function mobileFirstRun(){if(!MOBILE||localSettings().mobileSetup)return;const d=await deviceTier();const name=d.tier==='low'?'battery':'balanced';
+ const s={...presetSettings(name,d.tier),graphicsPreset:name,mobileSetup:true};window.aaDeviceTier=d;
+ try{if(me){await api('settings',s);await refreshMe();}else localStorage.setItem('aaSettings',JSON.stringify({...JSON.parse(localStorage.getItem('aaSettings')||'{}'),...s}));}catch(e){console.warn('mobile preset not saved',e.message);}}
+// Internal resolution on phones: the screen in CSS px x min(2, devicePixelRatio) x render scale, capped at 1280x720, even numbers.
+function mobileResolution(scale){const dpr=Math.min(2,window.devicePixelRatio||1),// scale is of a 2x screen: 3x phones would hit the cap at every setting
+ vw=innerWidth||screen.width,vh=innerHeight||screen.height,long=Math.max(vw,vh)*dpr,short=Math.min(vw,vh)*dpr;
+ const k=Math.min(1,Math.max(0.5,Number(scale)||0.7)),cap=Math.min(1,1280/(long*k),720/(short*k));
+ return Math.max(640,Math.round(long*k*cap/2)*2)+'x'+Math.max(300,Math.round(short*k*cap/2)*2);}
+
 const LAUNCHER_VERSION='0.1';
 const CAN_SINK=typeof AudioContext!=='undefined'&&'setSinkId' in AudioContext.prototype;
 const CAN_KB_LOCK=!!navigator.keyboard?.lock;
@@ -641,6 +669,12 @@ Object.assign(EXTRA,{nativeResLabel:{en:'Game resolution (ArmyOps.exe)',pl:'Rozd
  nativeBrightHint:{en:'Brightness, contrast and gamma of the game (WinDrv settings of ArmyOps.ini).',pl:'Jasność, kontrast i gamma gry (ustawienia WinDrv w ArmyOps.ini).'}});
 const SETTINGS_TABS=[
  {id:'video',label:'video',groups:[
+  {h:'tcGraphicsH',rows:[
+   {k:'graphicsPreset',mob:true,type:'seg',label:'tcPreset',hint:'tcPresetHint',opts:[['battery','tcBattery'],['balanced','tcBalanced'],['quality','tcQuality']],
+    onpick:v=>{const p=presetSettings(v,window.aaDeviceTier?.tier);setField('fpsLimit',p.fpsLimit);setField('renderScale',p.renderScale);}},
+   {k:'renderScale',mob:true,type:'range',label:'tcRenderScale',hint:'tcRenderScaleHint',min:.5,max:1,step:.05,fmt:pct}]},
+  {h:'tcLanguageH',rows:[{k:'uiLanguage',mob:true,type:'select',raw:true,label:'tcLanguage',hint:'tcLanguageHint',opts:Object.entries(LANGS).map(([k,[n]])=>[k,n]),
+    onpick:v=>$(`#language [data-lang="${v}"]`)?.click()}]},
   {h:'display',rows:[
    {k:'renderer',web:true,type:'select',label:'graphics_engine',hint:'rendererInfo',opts:[['auto','auto_renderer'],['webgpu','WebGPU'],['webgl','WebGL2']]},
    {k:'displayMode',type:'seg',label:'display_mode',hint:NATIVE_SET?'nativeDisplayHint':'fullscreen_turns_on_when_you_click_play_the_brow',opts:[['window','window'],['fullscreen','fullscreen']]},
@@ -668,7 +702,13 @@ const SETTINGS_TABS=[
    {k:'mouseSensitivity',type:'range',label:'mouse_sensitivity',hint:'the_mousesensitivity_value_from_user_ini',min:.5,max:10,step:.1,fmt:fix(1)},
    {k:'invertMouse',type:'check',label:'invert_y_axis',hint:'moving_the_mouse_up_looks_down'},
    {k:'rawMouse',web:true,type:'check',label:'raw_mouse_input',hint:'skips_system_mouse_acceleration_so_aim_is_more_p',chrome:true},
-   {k:'lockKeys',web:true,type:'check',label:'lock_browser_shortcuts',hint:'in_fullscreen_ctrl_w_ctrl_t_and_similar_shortcut',chrome:true}]}]},
+   {k:'lockKeys',web:true,type:'check',label:'lock_browser_shortcuts',hint:'in_fullscreen_ctrl_w_ctrl_t_and_similar_shortcut',chrome:true}]},
+  ...(wantsTouchControls()||MOBILE?[{h:'tcTouchH',rows:[{k:'touchLayoutEdit',type:'action',label:'tcEditLayout',hint:'tcTouchRowHint',btn:'tcEditBtn',run:()=>openTouchEditor()},
+   // Look / aim / gyro speed live in the touch layout (touchLayout.opts), the same values as in the HUD editor.
+   {k:'touchLook',mob:true,type:'range',label:'tcLookSens',hint:'tcLookHint',min:.2,max:3,step:.05,fmt:fix(2)},
+   {k:'touchAim',mob:true,type:'range',label:'tcAimSens',hint:'tcAimHint',min:.1,max:3,step:.05,fmt:fix(2)},
+   {k:'touchGyro',mob:true,type:'seg',label:'tcGyro',hint:'tcGyroHint',opts:[['off','tcGyroOff'],['aim','tcGyroAim'],['always','tcGyroAlways']]},
+   {k:'touchGyroSens',mob:true,type:'range',label:'tcGyroSens',hint:'tcGyroSensHint',min:.2,max:3,step:.05,fmt:fix(2)}]}]:[])]},
  {id:'game',label:'game_network',groups:[
   {h:'launcherH',rows:[
    {k:'serverRefresh',type:'select',label:'refresh_server_list',hint:'how_often_the_launcher_fetches_a_new_list_of_ser',opts:[['1','every_minute'],['2','every_2_minutes'],['5','every_5_minutes'],['manual','manual_only']]},
@@ -679,26 +719,30 @@ const SETTINGS_TABS=[
 const ROW_BY_KEY={};
 function i18nEl(tag,cls,key){const e=el(tag,cls,t(key));e.dataset.i18n=key;return e;}
 function buildSettings(){const nav=$('#settingsNav'),panels=$('#settingsPanels');
- for(const tab of SETTINGS_TABS){const b=i18nEl('button','btn',tab.label);b.type='button';b.setAttribute('role','tab');b.dataset.tab=tab.id;b.onclick=()=>showSettingsTab(tab.id);nav.appendChild(b);
+ // Phones: only the rows in MOBILE_KEYS (and the tabs that keep any); rows marked mob exist only there.
+ const showRow=r=>!(NATIVE_SET&&r.web)&&(MOBILE?MOBILE_KEYS.has(r.k):!r.mob);
+ for(const tab of SETTINGS_TABS){if(MOBILE&&!(tab.groups||[]).some(g=>g.rows.some(showRow)))continue;
+  const b=i18nEl('button','btn',tab.label);b.type='button';b.setAttribute('role','tab');b.dataset.tab=tab.id;b.onclick=()=>showSettingsTab(tab.id);nav.appendChild(b);
   if(!tab.groups)continue;const panel=el('div','settings-panel hidden');panel.id='setPanel-'+tab.id;panel.setAttribute('role','tabpanel');
-  for(const g of tab.groups){const rows=g.rows.filter(r=>!(NATIVE_SET&&r.web));if(!rows.length)continue;panel.appendChild(i18nEl('h3','set-h',g.h));const box=el('div','set-group');
+  for(const g of tab.groups){const rows=g.rows.filter(showRow);if(!rows.length)continue;panel.appendChild(i18nEl('h3','set-h',g.h));const box=el('div','set-group');
    for(const r of rows){ROW_BY_KEY[r.k]=r;const row=el('div','srow-set');row.dataset.key=r.k;const text=el('div','set-text'),title=el('div','set-title');
     const lab=i18nEl(r.type==='select'||r.type==='range'||r.type==='device'?'label':'span','set-label',r.label);if(lab.tagName==='LABEL')lab.htmlFor=r.k;title.appendChild(lab);
     if(r.chrome)title.appendChild(i18nEl('span','tag tag-chrome','chrome_and_edge'));text.append(title,i18nEl('span','set-hint',r.hint));
     const c=el('div','set-control');
-    if(r.type==='select'||r.type==='device'){const s=el('select','input');s.id=r.k;for(const [v,l] of r.opts||[['','system_default']]){const o=i18nEl('option','',l);o.value=v;s.appendChild(o);}c.appendChild(s);
+    if(r.type==='select'||r.type==='device'){const s=el('select','input');s.id=r.k;for(const [v,l] of r.opts||[['','system_default']]){const o=r.raw?el('option','',l):i18nEl('option','',l);o.value=v;s.appendChild(o);}if(r.onpick)s.onchange=()=>r.onpick(s.value);c.appendChild(s);
      if(r.type==='device'){const sub=el('div','set-sub');const det=el('span','mono');det.id='audioDetected';const test=i18nEl('button','btn btn-outline','test_sound');test.type='button';test.id='audioTest';
       const allow=i18nEl('button','btn btn-outline hidden','showDevices');allow.type='button';allow.id='audioAllow';sub.append(det,allow,test);c.appendChild(sub);}}
     else if(r.type==='seg'){const s=el('div','seg seg-wide');s.id=r.k;s.setAttribute('role','group');s.setAttribute('aria-label',t(r.label));
-     for(const [v,l] of r.opts){const o=i18nEl('button','btn',l);o.type='button';o.dataset.v=v;o.setAttribute('aria-pressed','false');o.onclick=()=>{setField(r.k,v);};s.appendChild(o);}c.appendChild(s);
+     for(const [v,l] of r.opts){const o=i18nEl('button','btn',l);o.type='button';o.dataset.v=v;o.setAttribute('aria-pressed','false');o.onclick=()=>{setField(r.k,v);r.onpick?.(v);};s.appendChild(o);}c.appendChild(s);
      if(r.note){const n=el('p','set-note');n.id=r.k+'Note';c.appendChild(n);}}
     else if(r.type==='range'){const w=el('div','range'),i=el('input');i.type='range';i.id=r.k;i.min=r.min;i.max=r.max;i.step=r.step;const v=el('span','mono');v.id=r.k+'Value';i.oninput=()=>{v.textContent=r.fmt(i.value);};w.append(i,v);c.appendChild(w);}
     else if(r.type==='check'){const l=el('label','check'),i=el('input'),s=el('span');i.type='checkbox';i.id=r.k;i.setAttribute('aria-label',t(r.label));i.onchange=()=>{s.textContent=t(i.checked?'on':'off');};l.append(i,s);c.appendChild(l);}
     else if(r.type==='info'){const v=el('span','set-value');v.id=r.k;c.appendChild(v);}
+    else if(r.type==='action'){const b=i18nEl('button','btn btn-outline',r.btn);b.type='button';b.id=r.k;b.onclick=r.run;c.appendChild(b);}
     row.append(text,c);box.appendChild(row);}
    panel.appendChild(box);}
   panels.insertBefore(panel,$('#setPanel-ini'));}
- if((CAN_SINK&&!NATIVE_SET)){$('#audioDevice').onchange=()=>probeAudioDevice();$('#audioTest').onclick=testSound;$('#audioAllow').onclick=allowDeviceList;}}
+ if((CAN_SINK&&!NATIVE_SET)&&$('#audioDevice')){$('#audioDevice').onchange=()=>probeAudioDevice();$('#audioTest').onclick=testSound;$('#audioAllow').onclick=allowDeviceList;}}
 function getField(k){const e=$('#'+k),r=ROW_BY_KEY[k];if(!e)return localSettings()[k]??DEFAULTS[k];/* rows hidden here (Windows app) keep their value */if(r.type==='seg')return e.querySelector('[aria-pressed="true"]')?.dataset.v??DEFAULTS[k];
  if(r.type==='check')return e.checked;if(r.type==='range')return Number(e.value);return e.value;}
 function setField(k,v){const e=$('#'+k),r=ROW_BY_KEY[k];if(!e||!r)return;
@@ -713,9 +757,12 @@ function showSettingsTab(id){settingsTab=id;$$('#settingsNav [data-tab]').forEac
 
 let iniDraft={},iniTab='ArmyOps.ini';
 function localSettings(){return {...DEFAULTS,...(me?.settings||JSON.parse(localStorage.getItem('aaSettings')||'{}'))};}
-async function loadSettingsForm(){const s=localSettings();for(const k of FIELD_KEYS)setField(k,s[k]);iniDraft={...(s.ini||{})};iniTab=null;showIni('ArmyOps.ini');$('#settingsError').textContent='';
+async function loadSettingsForm(){if(MOBILE&&!localSettings().mobileSetup)await mobileFirstRun();if(MOBILE&&!window.aaDeviceTier)window.aaDeviceTier=await deviceTier();const s=localSettings();for(const k of FIELD_KEYS)setField(k,s[k]);iniDraft={...(s.ini||{})};iniTab=null;showIni('ArmyOps.ini');$('#settingsError').textContent='';
  $('#iniSyncNote').textContent=t('iniSync',{name:me?.username||''});$('#iniSyncState').textContent=me?t('iniSaved'):'';
+ if(MOBILE){const o=normalizeLayout(savedTouchLayout()).opts;setField('touchLook',o.look);setField('touchAim',o.aim);setField('touchGyro',o.gyro);setField('touchGyroSens',o.gyroSens);setField('uiLanguage',lang);
+  if(!$('#settingsNav [data-tab="'+settingsTab+'"]'))settingsTab='video';}
  showSettingsTab(settingsTab);
+ if(MOBILE&&!$('#audioDevice'))return;// phones: no sound card rows
  if((CAN_SINK&&!NATIVE_SET)){await listAudioDevices(s.audioDevice);probeAudioDevice();}else probeAudioDevice();}
 function showIni(name){if(iniTab)iniDraft[iniTab]=$('#iniText').value;iniTab=name;$('#iniText').value=iniDraft[name]||'';$('#iniLabel').textContent=t('iniContents',{f:name});
  $$('.ini-tabs [data-ini]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.ini===name)));}
@@ -727,6 +774,10 @@ $('#iniDefault').onclick=async()=>{const r=await fetch(iniTab==='ArmyOps.ini'?'/
 $('#iniClear').onclick=()=>{$('#iniText').value='';};
 $('#settingsReset').onclick=()=>{for(const k of FIELD_KEYS)setField(k,DEFAULTS[k]);iniDraft={};$('#iniText').value='';};
 $('#settingsSave').onclick=async()=>{iniDraft[iniTab]=$('#iniText').value;const s={};for(const k of FIELD_KEYS)s[k]=getField(k);s.ini=Object.fromEntries(Object.entries(iniDraft).filter(([,v])=>v.trim()));
+ // Phones: the preset sets the texture level (its row is hidden there); look / aim / gyro go into the touch layout.
+ if(MOBILE){s.textureQuality=GFX_PRESETS[s.graphicsPreset]?.textureQuality||s.textureQuality;const l=normalizeLayout(savedTouchLayout());
+  const o={look:getField('touchLook'),aim:getField('touchAim'),gyro:getField('touchGyro'),gyroSens:getField('touchGyroSens')};
+  if(Object.keys(o).some(k=>o[k]!==l.opts[k])){Object.assign(l.opts,o);saveTouchLayout(l,true);touchUI?.setLayout(l);}}
  try{if(me){await api('settings',s);await refreshMe();}else localStorage.setItem('aaSettings',JSON.stringify(s));applyLiveSettings();closeAll();}catch(err){$('#settingsError').textContent=err.message;}};
 
 // Sound card (owner request, README section 6): AudioContext.setSinkId in Chrome and Edge. Device names need a one-time
@@ -842,6 +893,10 @@ async function iniOverrides(s){const out={},D=DEFAULTS;
  if(vol){text=setIniKey(text,'ALAudio.ALAudioSubsystem','SoundVolume',(s.masterVolume*s.effectsVolume).toFixed(6));text=setIniKey(text,'ALAudio.ALAudioSubsystem','MusicVolume',(s.masterVolume*s.musicVolume).toFixed(6));}
  if(s.speakerLayout==='hrtf')text=setIniKey(text,'ALAudio.ALAudioSubsystem','Use3DSound','True');
  text=setSectionKey(text,'D3D9Drv.D3D9RenderDevice','ReduceMouseLag','False');
+ // Phones, Battery / Balanced: fewer effects. Never DecoLayers or WeatherEffects (PAC, settings_policy.py).
+ if(MOBILE&&s.graphicsPreset!=='quality'){for(const [k,v] of [['Decals','False'],['Coronas','False'],['Projectors','False']])text=setSectionKey(text,'WinDrv.WindowsClient',k,v);
+  for(const [k,v] of [['DetailTextures','False'],['HighDetailActors','False'],['SuperHighDetailActors','False']])text=setSectionKey(text,'D3D9Drv.D3D9RenderDevice',k,v);}
+ // Phones: the engine offers the screen-shaped size as a display mode (direct3d9.mjs extraModes), so it stays fullscreen.
  out['ArmyOps.ini']=text;return out;}
 
 // Play flow
@@ -850,6 +905,7 @@ $('#playBack').onclick=closeAll;
 $('#dlPlayBrowser').onclick=()=>{refreshServers();open('play');};
 let gameAudio=null;
 // Muted while the tab is hidden when the player chose so in Settings > Sound.
+document.addEventListener('visibilitychange',()=>{if(MOBILE&&worker)worker.postMessage({kind:'background',hidden:document.hidden});});
 document.addEventListener('visibilitychange',()=>{if(!gameAudio)return;const s={...DEFAULTS,...localSettings()};gameAudio.setVolume(document.hidden&&s.muteInBackground?0:Number(s.masterVolume??1)*Number(s.effectsVolume??1));if(!document.hidden)gameAudio.resume();});
 let worker=null,gameRunning=false,gameSize={width:1024,height:768},enterCount=0;
 $('#playGo').onclick=()=>{const srv=servers.find(x=>x.id===selectedServer);if(!srv||srv.demo||srv.players>=srv.maxPlayers)return;
@@ -1018,6 +1074,7 @@ async function launchGame(srv){
  presence('game');}
 let selectedTarget=null;
 
+ if(MOBILE&&!localSettings().mobileSetup&&!running)await mobileFirstRun();
 // Download panel (design 06). Files are fetched the first time the engine opens them, so the total is unknown up front:
 // the bar is determinate only when the previous successful start recorded its size (localStorage aaLoadBytes: bytes
 // downloaded plus bytes the browser already had). 'Downloaded' and the speed count the network only; pages kept in the
@@ -1025,6 +1082,7 @@ let selectedTarget=null;
 const dl={bytes:0,stored:0,file:'',samples:[],expected:0,timer:0};
 const nf=(v,d=0)=>new Intl.NumberFormat(loc(),{minimumFractionDigits:d,maximumFractionDigits:d}).format(v);
 const mb=b=>{const m=b/1048576;return nf(m,m<100?1:0);};
+ if(MOBILE)s.resolution=mobileResolution(s.renderScale);// phones: screen aspect x render scale (DEFAULTS above)
 function startDownload(srv){Object.assign(dl,{bytes:0,stored:0,file:'',samples:[[performance.now(),0]],expected:Number(localStorage.getItem('aaLoadBytes'))||0});
  if(hubOn)leaveHub();else closeAll();$('#home').classList.add('hidden');$('#pageView').classList.add('hidden');document.body.classList.remove('paging');$('#download').classList.remove('hidden');
  $('#dlServer').textContent=srv.name+' · '+srv.map;$('#progressText').textContent=t('downloading_game_files');
@@ -1061,11 +1119,24 @@ function setGameStatus(fps){lastFps=fps||lastFps;const st=$('#gameStatus');st.cl
  const o=$('#fpsCounter');if(!o)return;const show=!!fps&&set.fpsOverlay!==false;o.classList.toggle('hidden',!show);
  if(show){o.className='fps-overlay '+fpsTier(fps);const n=el('span','fps-num',String(Math.round(fps))),u=el('span','fps-unit','FPS');o.replaceChildren(n,u);}}
 let touchUI=null;
-// Phones and tablets: on-screen stick, look area and buttons press the game's own bindings.
+// Phones and tablets: on-screen stick, look area and buttons press the game's own bindings (touch-controls.mjs). The HUD
+// layout (positions, sizes, opacity, presets, look/aim/gyro speed) is kept in the account settings (touchLayout) and in
+// localStorage (aaTouchLayout) for guests and as a fallback.
+const touchText=k=>t(k);
+function savedTouchLayout(){if(me?.settings?.touchLayout)return me.settings.touchLayout;try{return JSON.parse(localStorage.getItem('aaTouchLayout')||'null');}catch{return null;}}
+async function saveTouchLayout(l,quiet){try{localStorage.setItem('aaTouchLayout',JSON.stringify(l));}catch{}
+ if(me){try{await api('settings',{touchLayout:l});await refreshMe();}catch(e){console.warn('touch layout not saved',e.message);}}if(!quiet)toast(t('tcSaved'));}
 function startTouchControls(){if(touchUI||!wantsTouchControls())return;document.body.classList.add('touch-play');
- touchUI=attachTouchControls({host:$('.game-stage'),send:m=>send(m),lookSensitivity:Number(localSettings().mouseSensitivity??3)/3,
-  labels:{menu:t('touchMenu'),score:t('touchScore'),reload:t('touchReload'),use:t('touchUse'),prone:t('touchProne'),crouch:t('touchCrouch'),jump:t('touchJump'),aim:t('touchAim'),fire:t('touchFire'),rotate:t('touchRotate')}});
- document.documentElement.requestFullscreen?.().catch(()=>{});window.screen.orientation?.lock?.('landscape').catch(()=>{});}
+ touchUI=attachTouchControls({host:$('.game-stage'),send:m=>send(m),t:touchText,layout:savedTouchLayout(),onSave:saveTouchLayout,
+  exec:c=>worker?.postMessage({kind:'exec',command:c,id:Date.now()}),
+  // Original menus (Esc menu, team / class pages): a tap clicks there (cursor glides to the point, as menuClick does).
+  menuTap:(cx,cy)=>{const r=screen.getBoundingClientRect();if(!r.width)return;menuClick(Math.round((cx-r.left)*gameSize.width/r.width),Math.round((cy-r.top)*gameSize.height/r.height));}});
+ window.aaTouch=touchUI;}
+// HUD editor: on the running game's HUD, or (Settings > Controls outside the game) on a preview over the launcher.
+function openTouchEditor(){if(touchUI&&gameRunning){closeAll();touchUI.edit();return;}
+ const host=el('div','touch-preview');document.body.appendChild(host);hideOverlays();
+ const ui=attachTouchControls({host,send:()=>{},t:touchText,layout:savedTouchLayout(),onSave:saveTouchLayout,fullscreen:false});
+ ui.edit({onClose:()=>{ui.remove();host.remove();}});window.aaTouchPreview=ui;}
 let reveal={wantMap:false,entered:false,live:false,timer:0,server:false};
 // Engine running: without a map to enter (original menu) it shows at once; otherwise the card says what happens next.
 function engineLive(){if(reveal.live)return;reveal.live=true;if(!reveal.wantMap)return revealGame();
@@ -1653,6 +1724,7 @@ function applyGameSettings(a,b){if(!worker||!gameRunning)return;const ch=k=>Stri
  if(ch('masterVolume')||ch('effectsVolume')||ch('musicVolume')){const fx=Number(b.masterVolume??1)*Number(b.effectsVolume??1),mu=Number(b.masterVolume??1)*Number(b.musicVolume??1);
   cmd('set ini:Engine.Engine.AudioDevice SoundVolume '+fx.toFixed(4));cmd('set ini:Engine.Engine.AudioDevice MusicVolume '+mu.toFixed(4));gameAudio?.setVolume(document.hidden&&b.muteInBackground?0:fx);}
  if(ch('fpsLimit'))worker.postMessage({kind:'fpsLimit',fps:b.fpsLimit==='auto'?0:Number(b.fpsLimit)||0});
+ if(data.status==='GUI_PAGE'){touchUI?.setMenu(!!data.page);return;}
  if(GAME_RESTART_KEYS.some(ch)||JSON.stringify(a.ini||{})!==JSON.stringify(b.ini||{}))toast(t('gameSettingsNextJoin'));}
 $('#gameSettingsBtn')&&($('#gameSettingsBtn').onclick=()=>openGameSettings(false));
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&gameSettings&&!$('#settingsOverlay').classList.contains('hidden')){e.preventDefault();e.stopPropagation();closeAll();}},true);

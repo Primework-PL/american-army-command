@@ -708,29 +708,69 @@ button.tr-card:focus-visible{outline:2px solid var(--aac-gold);outline-offset:2p
 .tr-pic.shot{background-size:cover,cover;background-position:center,center}
 .tr-card .tr-pic .tr-patch{position:absolute;top:10px;right:10px;width:54px;height:54px;object-fit:contain;filter:drop-shadow(0 2px 6px rgba(0,0,0,.6))}
 .tr-hero{position:relative}.tr-hero>.tr-patch{position:absolute;right:28px;top:50%;transform:translateY(-50%);width:120px;height:120px;object-fit:contain;filter:drop-shadow(0 4px 12px rgba(0,0,0,.6))}
-/* Touch controls (phones, tablets) */
-.touch-ui{position:absolute;inset:0;z-index:5;pointer-events:none;user-select:none;-webkit-user-select:none;touch-action:none}
-.touch-ui button{pointer-events:auto;touch-action:none;border:1px solid rgba(255,255,255,.25);background:rgba(15,17,20,.38);color:#fff;border-radius:50%;
- font-family:var(--aac-font-display);font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-size:12px;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
-.touch-ui button.on{background:rgba(217,164,65,.55);border-color:var(--aac-gold)}
-.touch-look{position:absolute;top:0;right:0;width:62%;height:100%;pointer-events:auto;touch-action:none}
-.touch-stick{position:absolute;left:4%;bottom:8%;width:min(32vh,170px);height:min(32vh,170px);border-radius:50%;background:rgba(15,17,20,.28);border:2px solid rgba(255,255,255,.22);pointer-events:auto;touch-action:none}
-.touch-knob{position:absolute;left:50%;top:50%;width:42%;height:42%;margin:-21% 0 0 -21%;border-radius:50%;background:rgba(255,255,255,.35);border:2px solid rgba(255,255,255,.5)}
-.touch-buttons{position:absolute;inset:0;pointer-events:none}
-.touch-buttons .t-fire{position:absolute;right:4%;bottom:12%;width:min(24vh,120px);height:min(24vh,120px);font-size:15px;background:rgba(200,60,50,.45)}
-.touch-buttons .t-aim{position:absolute;right:calc(4% + min(24vh,120px) + 14px);bottom:6%;width:min(16vh,78px);height:min(16vh,78px)}
-.touch-buttons .t-jump{position:absolute;right:calc(4% + min(24vh,120px) + 10px);bottom:calc(6% + min(16vh,78px) + 12px);width:min(13vh,64px);height:min(13vh,64px)}
-.touch-buttons .t-crouch{position:absolute;right:calc(4% + 6px);bottom:calc(12% + min(24vh,120px) + 14px);width:min(13vh,64px);height:min(13vh,64px)}
-.touch-buttons .t-prone{position:absolute;right:calc(4% + min(13vh,64px) + 18px);bottom:calc(12% + min(24vh,120px) + 40px);width:min(11vh,56px);height:min(11vh,56px);font-size:10px}
-.touch-buttons .t-reload{position:absolute;right:calc(4% + 4px);top:30%;width:min(13vh,64px);height:min(13vh,64px);font-size:10px}
-.touch-buttons .t-use{position:absolute;right:calc(4% + min(13vh,64px) + 16px);top:30%;width:min(11vh,56px);height:min(11vh,56px);font-size:11px}
-.touch-buttons .t-small{position:absolute;top:3%;width:auto;height:34px;padding:0 14px;border-radius:8px}
-.touch-buttons .t-menu{left:2%}.touch-buttons .t-score{left:calc(2% + 86px)}
-.touch-buttons .t-weapons{position:absolute;top:3%;left:50%;transform:translateX(-50%);display:flex;gap:8px}
-.touch-buttons .t-weapons button{width:42px;height:42px;border-radius:8px;font-size:15px}
+/* Touch controls (phones, tablets; touch-controls.mjs). Positions/sizes come from the saved layout (inline styles). */
+html.touch-lock,html.touch-lock body{overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+.touch-ui{position:absolute;top:env(safe-area-inset-top);right:env(safe-area-inset-right);bottom:env(safe-area-inset-bottom);left:env(safe-area-inset-left);z-index:5;
+ pointer-events:auto;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;contain:layout style}
+.touch-ui .tc,.tc-stick{position:absolute;box-sizing:border-box;will-change:transform}
+.touch-ui .tc{display:grid;place-items:center;border-radius:50%;color:#f1e2bf;background:rgba(12,14,17,.42);border:1.5px solid rgba(217,164,65,.55);
+ box-shadow:0 1px 6px rgba(0,0,0,.35)}
+.touch-ui .tc svg{width:52%;height:52%;pointer-events:none}
+.touch-ui .tc.on{background:rgba(217,164,65,.5);border-color:#e8b65a;color:#fff}
+.touch-ui .tc.ads{background:rgba(217,164,65,.32);border-color:#e8b65a;color:#fff}
+.touch-ui .tc-fire{background:rgba(120,30,24,.46);border-color:rgba(232,182,90,.8)}
+.touch-ui .tc-fire.on{background:rgba(200,60,45,.65)}
+.touch-ui .tc-label{display:none;position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:2px;white-space:nowrap;font:700 10px/1 var(--aac-font-display);
+ letter-spacing:.06em;text-transform:uppercase;color:#f1e2bf;text-shadow:0 1px 2px #000;pointer-events:none}
+.touch-ui .tc-badge{position:absolute;right:-2px;top:-2px;min-width:16px;height:16px;border-radius:8px;background:#d9a441;color:#14110a;font:800 10px/16px var(--aac-font-display);text-align:center;pointer-events:none}
+.touch-ui .tc-hidden{display:none}
+.tc-stick{border-radius:50%;background:radial-gradient(circle,rgba(12,14,17,.15),rgba(12,14,17,.4));border:1.5px solid rgba(217,164,65,.4)}
+.tc-stick:not(.active){background:rgba(12,14,17,.08);border-style:dashed}.tc-stick:not(.active) .tc-knob{opacity:.55}
+.tc-stick.active{border-color:rgba(232,182,90,.8)}
+.tc-knob{position:absolute;left:30%;top:30%;width:40%;height:40%;border-radius:50%;background:rgba(217,164,65,.45);border:1.5px solid #e8b65a;pointer-events:none}
+.tc-sprint{position:absolute;left:50%;bottom:calc(100% + 10px);width:38px;height:38px;margin-left:-19px;border-radius:50%;display:none;place-items:center;color:#f1e2bf;
+ background:rgba(12,14,17,.5);border:1.5px dashed rgba(217,164,65,.6);pointer-events:none}
+.tc-sprint svg{width:60%;height:60%}
+.tc-stick.active .tc-sprint{display:grid}.tc-stick.armed .tc-sprint{background:#d9a441;color:#14110a;border-style:solid}
+.tc-lock{position:absolute;left:50%;top:50%;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;display:grid;place-items:center;background:#d9a441;color:#14110a;pointer-events:none}
+.tc-lock svg{width:60%;height:60%}.tc-lock.hidden{display:none}
+.tc-gpick{position:absolute;width:170px;display:flex;justify-content:space-between;pointer-events:none}
+.tc-gpick.hidden{display:none}
+.tc-gopt{position:relative;width:50px;height:50px;border-radius:50%;display:grid;place-items:center;color:#f1e2bf;background:rgba(12,14,17,.75);border:1.5px solid rgba(217,164,65,.6)}
+.tc-gopt svg{width:55%;height:55%}.tc-gopt.on{background:#d9a441;color:#14110a}.tc-gopt .tc-label{display:block}
+.tc-pop{position:absolute;right:8px;top:48px;z-index:3;max-height:calc(100% - 60px);overflow-y:auto;touch-action:pan-y;user-select:text;-webkit-user-select:text;
+ background:rgba(11,14,18,.94);border:1px solid rgba(217,164,65,.45);border-radius:10px;padding:8px;width:min(330px,60vw);box-sizing:border-box}
+.tc-pop.hidden{display:none}
+.tc-rlist{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.tc-ritem{height:34px;border-radius:6px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:#f1e2bf;font:700 13px var(--aac-font-display);letter-spacing:.05em;text-transform:uppercase}
+.tc-ritem:active{background:rgba(217,164,65,.4)}
+.tc-chat{display:flex;gap:6px;align-items:center;margin-top:8px}.tc-chat .input{flex:1;min-width:0;height:34px;font-size:16px}
+.tc-teamchat{display:flex;align-items:center;gap:4px;color:#aeb5bd;font-size:12px;white-space:nowrap}.tc-chat .btn{height:34px;padding:0 12px}
+.tc-menuhint{display:none;position:absolute;left:50%;bottom:8px;transform:translateX(-50%);padding:4px 10px;border-radius:6px;background:rgba(11,14,18,.75);color:#aeb5bd;font:600 12px var(--aac-font-display);letter-spacing:.06em;text-transform:uppercase;pointer-events:none}
+.touch-ui[data-mode=menu] .tc,.touch-ui[data-mode=menu] .tc-stick{display:none}
+.touch-ui[data-mode=menu] .tc[data-c=menu]{display:grid}
+.touch-ui[data-mode=menu] .tc-menuhint{display:block}
+/* Editor */
+.touch-ui[data-mode=edit]{background:rgba(5,7,9,.35)}
+.touch-ui[data-mode=edit] .tc-hidden{display:grid;opacity:.3!important;border-style:dashed}
+.touch-ui[data-mode=edit] .tc-stick.tc-hidden{display:block}
+.touch-ui[data-mode=edit] .tc-label{display:block}
+.touch-ui[data-mode=edit] .tc.sel,.touch-ui[data-mode=edit] .tc-stick.sel{outline:2px solid #e8b65a;outline-offset:3px}
+.tc-editor{position:absolute;left:50%;top:6px;transform:translateX(-50%);z-index:4;width:min(560px,calc(100% - 12px));box-sizing:border-box;padding:6px 8px;border-radius:10px;
+ background:rgba(11,14,18,.94);border:1px solid rgba(217,164,65,.5);color:#dfe3e7;font-size:12px;touch-action:manipulation}
+.tc-editor.hidden,.tc-editor .hidden{display:none}
+.tc-erow{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.tc-erow .btn{height:28px;padding:0 9px;font-size:12px}
+.tc-ehint{margin:4px 0;color:#aeb5bd;font-size:11px}
+.tc-ename{font:700 13px var(--aac-font-display);letter-spacing:.06em;text-transform:uppercase;color:#e8bd68;min-width:70px}
+.tc-erange{display:flex;align-items:center;gap:5px}.tc-erange input[type=range]{width:90px}.tc-erange .mono{min-width:30px;color:#aeb5bd}
+.tc-erange select{height:28px;font-size:13px;padding:0 6px}.tc-enote{color:#e88;font-size:11px}
+.tc-esel,.tc-efeel{margin-top:4px;padding-top:4px;border-top:1px solid rgba(255,255,255,.08)}
+.touch-preview{position:fixed;inset:0;z-index:60;background:#0b0e12 url(background.png) center/cover}
 .touch-rotate{display:none}
-@media (orientation:portrait){body.touch-play .touch-rotate{display:grid;place-items:center;position:fixed;inset:0;z-index:20;background:rgba(8,9,11,.92);color:#fff;font-family:var(--aac-font-display);font-size:22px;text-transform:uppercase;letter-spacing:.06em;text-align:center;padding:24px;pointer-events:auto}}
+@media (orientation:portrait){body.touch-play .touch-rotate,.touch-preview .touch-rotate{display:grid;place-items:center;position:fixed;inset:0;z-index:20;background:rgba(8,9,11,.92);color:#fff;font-family:var(--aac-font-display);font-size:22px;text-transform:uppercase;letter-spacing:.06em;text-align:center;padding:24px;pointer-events:auto}}
 body.touch-play .game-bar{display:none}body.touch-play .game-stage{position:fixed;inset:0}
+body.touch-play .fps-overlay{left:50%;top:calc(4px + env(safe-area-inset-top));transform:translateX(-50%);padding:2px 8px;pointer-events:none}
 /* Training layout: courses 3 x 2, missions as banners, a clear green 'Completed' */
 .tr-grid.tr-courses{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
 .tr-courses .tr-card .tr-pic{aspect-ratio:21/9}

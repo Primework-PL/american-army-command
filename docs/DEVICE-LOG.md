@@ -3,6 +3,54 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-04 [MAC] Phone controls (mobile-shooter style), HUD editor, phone performance profile, trimmed phone Settings; not deployed
+
+- Owner: play AA on a phone with PUBG-style controls (our own scheme and icons, no PUBG assets), then a phone
+  performance profile and a trimmed Settings panel.
+- **Controls** (launcher/touch-controls.mjs, rewritten): floating stick in the left half (pushed past its top edge =
+  Sprint, let go there = sprint lock, the next touch on the stick unlocks), right half drags to look (own speed while
+  aiming, optional gyro via DeviceMotion with the iOS permission), Fire right + optional left Fire, Aim (toggle),
+  Crouch, Prone, Jump, Reload, Use, Swap weapon, Pistol, Grenade (tap = current type, hold / slide up = frag / flash /
+  smoke picker), Lean L/R, Fire mode, Score, Map (radar size), Radio quick list + chat (Say / TeamSay), Team, Menu.
+  Bindings checked against 2.8.5 User.ini / KeyBindings.ini: Alt = Sprint ("tap while moving forward"; the old code held
+  Shift = FastMove, a speed toggle), right mouse = Zoom (the old Aim sent button 1 = middle = AltFire), Backslash =
+  AltFire (fire mode), 1 SwapHands, 8 Pistol, 2/4/3 frag/flash/smoke, Q/E lean, F Action, F1 score, F3 team, F4 radar,
+  H Hooah, Z/U/M; other radio calls are `p:CommoSendMessage n` (the VRCommo* aliases). test-touch-controls.mjs (npm test).
+- Pointer events with capture on one root, look moves summed and sent once per frame, no pinch/double-tap zoom,
+  pull-to-refresh, long-press menus or selection (CSS + touch/gesture listeners + viewport meta while attached),
+  navigator.vibrate, fullscreen + landscape lock on the first touch, safe areas.
+- Original menus: the worker now reports `{status:'GUI_PAGE',page}` (gpu-init-worker.mjs watchSession); while a page is
+  open the HUD hides and a tap clicks the menu there (menuClick), Menu stays as Esc.
+- **HUD editor**: drag, size, opacity, shown per control; presets 2 fingers / 3 fingers / 4-finger claw; Reset; look /
+  aim / gyro speed, vibration. Opened from Settings > Controls ("On-screen buttons", also in the in-game Settings) on
+  touch devices; outside the game it edits a preview. Saved as `touchLayout` in the account settings (accounts.py
+  validates it) and in localStorage.
+- **Phone profile** (launcher.js MOBILE: coarse touch and a small screen or mobile UA; `?mobile=1/0` forces it): first
+  run picks Battery (weak: <4 GB, <6 cores, weak GPU) or Balanced (60 fps only on strong devices). Battery 30 fps,
+  scale 0.6, low textures; Balanced 30/60, 0.7, medium; Quality 60, 0.85, high. The game renders at CSS px x min(2,dpr)
+  x scale (cap 1280x720) in the screen's shape: direct3d9.mjs offers that size as an extra fullscreen mode
+  (test-core.mjs passes FullscreenViewportX/Y), because windowed SetRes hits an untranslated function (0x1101a2d0).
+  Battery/Balanced: Decals, Coronas, Projectors, DetailTextures, (Super)HighDetailActors off; DecoLayers/WeatherEffects
+  never touched (PAC). Hidden page: 5 fps ticks (`{kind:'background'}`), back on show. Heap stays 0 extra on phones.
+- **Phone Settings**: Video (preset, render scale, language, FPS cap), Sound (volumes), Controls (HUD editor, look, aim,
+  gyro, gyro speed). Same account storage; desktop rows/tabs unchanged. Fixed on the way: building Settings without the
+  sound-card row threw and stopped the launcher start (no sign-in) on phones.
+- Texts in all 8 languages ("Hooah" kept).
+- Checked in headless Chrome (touch emulation, Input.dispatchTouchEvent, Android UA) on a local launcher, free roam
+  Urban_Assault, 844x390 and 932x430: stick W/A, look 10 moves, three fingers at once (stick + look + fire), Aim
+  (right mouse), Crouch, Prone, Jump, Reload, Use, weapon 1/8, lean Q/E, Backslash, F1, grenade tap Digit2, picker ->
+  flashbang Digit4, fire with it, radio Hooah (H) + Roger (exec ok), sprint lock (W held, Alt tapped, unlock), F1 opened
+  the training page -> menu mode -> Esc back, editor from in-game Settings: drag + resize + save -> account + local,
+  page reload -> preview shows the saved layout. Map (F4) / Team (F3) went to the open training page in that run (the
+  mapping itself is in the unit test). Hidden page 5 fps, shown 53-58. Grenade throw on a server (after "Mission
+  Starting") not run.
+- FPS (headless Chrome on this MAC, 844x390 @3x, 20 s turning; the MAC is not GPU-bound and CPU throttling does not reach
+  the worker, so this shows the settings work, not phone speed): desktop defaults 1024x768 61.3 avg; Battery 1012x468
+  64.2 (uncapped) / 29.1 with its 30 cap; Balanced 1182x546 60.7; Quality 1280x592 63.2; 932x430 Balanced 1280x590.
+  Real phone numbers still needed (owner / PC with a phone).
+- Not deployed. Files: launcher/touch-controls.mjs, launcher.js, app.css, i18n/*.json, gpu-init-worker.mjs,
+  direct3d9.mjs, test-core.mjs, accounts.py, test-accounts.py, test-touch-controls.mjs, package.json.
+
 ## 2026-11-04 [MAC] Wine step 4: original ArmyOps.exe on the Mac PASSES with DXVK d3d9 + our x86_64 KosmicKrisp
 
 - Asked (coordinator, owner approved): build Gcenx/kosmickrisp-dxvk as x86_64 and test with wine-devel 11.21.

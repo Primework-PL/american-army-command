@@ -21,15 +21,49 @@ DEFAULT_SETTINGS={'language':'en','resolution':'1024x768','displayMode':'window'
 # Launcher settings (design settings tabs, README section 6): allowed values per key.
 SETTING_CHOICES={'language':{'en','en-GB','pl','de','nl','cs','hr','es','fr'},'displayMode':{'window','fullscreen'},'fpsLimit':{'auto','30','60','90','120','144'},
  'textureQuality':{'high','medium','low'},'speakerLayout':{'stereo','hrtf','quad','surround51'},'sampleRate':{'auto','44100','48000'},
- 'audioLatency':{'balanced','low'},'renderer':{'auto','webgpu','webgl'},'serverRefresh':{'1','2','5','manual'},'networkSpeed':{'standard','high'}}
-SETTING_RANGES={'brightness':(0.5,1.5),'contrast':(0.5,1.5),'gamma':(0.5,2.5),'masterVolume':(0,2),'effectsVolume':(0,1),'musicVolume':(0,1),'mouseSensitivity':(0.5,10)}
-SETTING_FLAGS={'muteInBackground','invertMouse','rawMouse','lockKeys','fpsBar','fpsOverlay','mailSocial','mailProgress'}
+ 'audioLatency':{'balanced','low'},'renderer':{'auto','webgpu','webgl'},'graphicsPreset':{'battery','balanced','quality'},'serverRefresh':{'1','2','5','manual'},'networkSpeed':{'standard','high'}}
+SETTING_RANGES={'brightness':(0.5,1.5),'contrast':(0.5,1.5),'gamma':(0.5,2.5),'masterVolume':(0,2),'effectsVolume':(0,1),'musicVolume':(0,1),'mouseSensitivity':(0.5,10),'renderScale':(0.5,1)}
+SETTING_FLAGS={'muteInBackground','invertMouse','rawMouse','lockKeys','fpsBar','fpsOverlay','mailSocial','mailProgress','mobileSetup'}
 # Email (mail.py, docs/MAIL.md): one-use links and codes. Tokens are stored as SHA-256 only.
 EMAIL_RE=re.compile(r'^[^@\s<>"]+@[^@\s<>"]+\.[^@\s<>"]+$')
 TOKEN_TTL={'verify':86400,'reset':3600,'lock':7*86400}
 CODE_TTL=600;CODE_TRIES=5
 LOGIN_CODE_ALPHABET='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';LOGIN_CODE_LEN=8;LOGIN_CODE_TTL=600
 LOGIN_CODE_BAD='Invalid or expired sign-in code'
+# Touch HUD layout (launcher/touch-controls.mjs): presets, per-control x/y/size/opacity/shown, look/aim/gyro options.
+TOUCH_PRESETS={'two','three','claw'};TOUCH_CONTROL_RE=re.compile(r'^[A-Za-z]{2,12}$')
+TOUCH_RANGES={'x':(0,1),'y':(0,1),'s':(0.5,1.8),'o':(0.15,1)};TOUCH_OPTS={'look':(0.2,3),'aim':(0.1,3),'gyroSens':(0.2,3)}
+def clean_touch_layout(v):
+ bad=AccountError(400,'Nieprawidłowy układ sterowania dotykowego')
+ if v is None:return None
+ if not isinstance(v,dict) or len(json.dumps(v))>8192 or v.get('preset') not in TOUCH_PRESETS or not isinstance(v.get('c'),dict) or len(v['c'])>40:raise bad
+ num=lambda x,lo,hi:not isinstance(x,bool) and isinstance(x,(int,float)) and lo<=x<=hi
+ c={}
+ for cid,e in v['c'].items():
+  if not TOUCH_CONTROL_RE.match(cid) or not isinstance(e,dict):raise bad
+  out={}
+  for f,(lo,hi) in TOUCH_RANGES.items():
+   if f in e:
+    if not num(e[f],lo,hi):raise bad
+    out[f]=e[f]
+  if 'h' in e:
+   if not isinstance(e['h'],bool):raise bad
+   out['h']=e['h']
+  c[cid]=out
+ o=v.get('opts') or {}
+ if not isinstance(o,dict):raise bad
+ opts={}
+ for f,(lo,hi) in TOUCH_OPTS.items():
+  if f in o:
+   if not num(o[f],lo,hi):raise bad
+   opts[f]=o[f]
+ if 'gyro' in o:
+  if o['gyro'] not in ('off','aim','always'):raise bad
+  opts['gyro']=o['gyro']
+ if 'haptics' in o:
+  if not isinstance(o['haptics'],bool):raise bad
+  opts['haptics']=o['haptics']
+ return {'v':1,'preset':v['preset'],'c':c,'opts':opts}
 class AccountError(Exception):
  def __init__(self,status,message,extra=None):super().__init__(message);self.status=status;self.extra=extra or {}
 class Accounts:
@@ -398,6 +432,8 @@ class Accounts:
    elif k=='resolution':
     if v!='ini' and not re.match(r'^\d{3,4}x\d{3,4}$',str(v)):raise AccountError(400,'Nieprawidłowa rozdzielczość')
     merged[k]=v
+   elif k=='touchLayout':
+    merged[k]=clean_touch_layout(v)
    elif k=='ini':
     if not isinstance(v,dict) or set(v)-{'ArmyOps.ini','User.ini'}:raise AccountError(400,'Dozwolone pliki: ArmyOps.ini, User.ini')
     for name,text in v.items():

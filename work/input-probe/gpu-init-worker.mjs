@@ -52,7 +52,11 @@ function reportLevelFrames(){if(!frameWatch||!frameWatch.draws)return;frameWatch
 //   second (no hook in the engine's hot paths).
 // - {kind:'fpsLimit',fps} changes the frame limit of the running game (0 = unlimited).
 let frameLimitMs=0,exitReported=false;const menuWatch={ctrl:0,scanAt:-1e9,frames:0,top:null};
-function sessionControl(m){if(m.kind==='fpsLimit'){const f=Number(m.fps)||0;frameLimitMs=f>0?1000/f:0;return true;}
+// - {kind:'background',hidden} (phones): while the page is hidden the game ticks at 5 fps (no full-speed rendering for
+//   nobody; a server connection stays alive), the frame limit comes back when the page is shown again.
+let backgroundLimit=null;
+function sessionControl(m){if(m.kind==='fpsLimit'){const f=Number(m.fps)||0;if(backgroundLimit!==null)backgroundLimit=f>0?1000/f:0;else frameLimitMs=f>0?1000/f:0;return true;}
+ if(m.kind==='background'){if(m.hidden&&backgroundLimit===null){backgroundLimit=frameLimitMs;frameLimitMs=200;}else if(!m.hidden&&backgroundLimit!==null){frameLimitMs=backgroundLimit;backgroundLimit=null;}return true;}
  if(m.kind==='closeGameSettings'){const s=liveSession;let r={ok:false,error:'no settings page'};
   try{const page=menuWatch.ctrl&&s.readObject(menuWatch.ctrl,['ActivePage']).ActivePage;if(page&&s.objectClass(page)==='AAMainMenu'){s.key('Escape',true);setTimeout(()=>liveSession.key('Escape',false),120);r={ok:true};}}
   catch(err){r={ok:false,error:String(err&&err.message||err)};}
@@ -64,7 +68,9 @@ function watchSession(session){
  try{if(!menuWatch.ctrl||!/GUIController$/.test(session.objectClass(menuWatch.ctrl)||'')){menuWatch.ctrl=0;const now=performance.now();if(now-menuWatch.scanAt<5000)return;menuWatch.scanAt=now;
    const found=session.liveObjects('GUIController',[]);menuWatch.ctrl=found.length?found[found.length-1].address:0;if(!menuWatch.ctrl)return;}
   const page=session.readObject(menuWatch.ctrl,['ActivePage']).ActivePage;const top=page?session.objectClass(page):null;const before=menuWatch.top;menuWatch.top=top;
-  if(top==='AAMainMenu'&&before==='AAGameMenu')self.postMessage({status:'GAME_SETTINGS'});}
+  if(top==='AAMainMenu'&&before==='AAGameMenu')self.postMessage({status:'GAME_SETTINGS'});
+  // Touch controls: an original menu page is open (taps click it) or closed (HUD back).
+  if(top!==before)self.postMessage({status:'GUI_PAGE',page:top});}
  catch(err){menuWatch.ctrl=0;}}
 function runLive(session,fpsLimit){
  frameLimitMs=fpsLimit>0?1000/fpsLimit:0;

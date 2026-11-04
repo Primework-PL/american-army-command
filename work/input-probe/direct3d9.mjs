@@ -3,12 +3,13 @@ import {writeDeviceCaps,CAPS_PROFILE} from './d3d-caps.mjs';
 import {createDeviceInterface} from './d3d-device.mjs';
 import {TEXTURE_FORMATS} from './d3d-resources.mjs';
 // Interface discovery only. No IDirect3DDevice9 or drawing success is provided.
-export function createDirect3D9({view,registerMethod,backend,arenaStart=0x2a00000,arenaSize=65536,resourceArena={start:0x2c00000,end:0x3000000},display={width:1920,height:1080,refreshRate:60},allocate:heapAllocate=null,free=null}){
+export function createDirect3D9({view,registerMethod,backend,arenaStart=0x2a00000,arenaSize=65536,resourceArena={start:0x2c00000,end:0x3000000},display={width:1920,height:1080,refreshRate:60},extraModes=[],allocate:heapAllocate=null,free=null}){
  const objects=new Map(),events=cappedLog(),devices=new Map();let cursor=arenaStart,resourceCursor=resourceArena.start;
  const allocate=heapAllocate||(n=>{const p=(resourceCursor+15)&~15;if(p+n>resourceArena.end)throw new Error('D3D resource arena exhausted');resourceCursor=p+n;new Uint8Array(view.buffer,p,n).fill(0);return p;});
  // Virtual display modes offered to the original SetRes. X8R8G8B8 (22) only; the current mode is the virtual display itself.
+ // extraModes: [[w,h]] added after the standard list (phones: the screen's shape from ArmyOps.ini FullscreenViewportX/Y).
  const DISPLAY_FORMAT=22,NOTAVAILABLE=0x8876086a,INVALIDCALL=0x8876086c;
- const modes=[[640,480],[800,600],[1024,768],[1280,720],[1280,800],[1280,960],[1280,1024],[1440,900],[1600,900],[1600,1200],[1680,1050],[1920,1080]].filter(([w,h])=>w<=display.width&&h<=display.height).map(([w,h])=>({width:w,height:h,refreshRate:display.refreshRate,format:DISPLAY_FORMAT}));
+ const modes=[[640,480],[800,600],[1024,768],[1280,720],[1280,800],[1280,960],[1280,1024],[1440,900],[1600,900],[1600,1200],[1680,1050],[1920,1080],...extraModes.filter(([w,h])=>Number.isInteger(w)&&Number.isInteger(h)&&w>=320&&h>=240&&![[640,480],[800,600],[1024,768],[1280,720],[1280,800],[1280,960],[1280,1024],[1440,900],[1600,900],[1600,1200],[1680,1050],[1920,1080]].some(m=>m[0]===w&&m[1]===h))].filter(([w,h])=>w<=display.width&&h<=display.height).map(([w,h])=>({width:w,height:h,refreshRate:display.refreshRate,format:DISPLAY_FORMAT}));
  const writeMode=(p,m)=>{if(!valid(p,16))return false;[m.width,m.height,m.refreshRate,m.format].forEach((v,i)=>put(p+i*4,v));return true;};
  const backBufferFormats=[DISPLAY_FORMAT,21],depthFormats=[80,75,77,71];
  const put=(p,v)=>view.setUint32(p,v>>>0,true),valid=(p,n)=>Number.isInteger(p)&&p>0&&p+n<=view.byteLength;

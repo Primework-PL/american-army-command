@@ -51,6 +51,17 @@ saved=b.update_settings(st,full);assert all(saved[k]==v for k,v in full.items() 
 for bad in ({'masterVolume':2.5},{'gamma':'1'},{'brightness':True},{'invertMouse':'yes'},{'speakerLayout':'7.1'},{'serverRefresh':'10'},{'audioDevice':'<x>'},{'resolution':'big'},{'fpsLimit':'75'}):
  try:b.update_settings(st,bad);raise SystemExit('bad setting accepted: '+str(bad))
  except AccountError as e:assert e.status==400
+# Phone profile (graphics preset, render scale, first-run flag).
+m=b.update_settings(st,{'graphicsPreset':'battery','renderScale':0.6,'mobileSetup':True});assert m['graphicsPreset']=='battery' and m['renderScale']==0.6 and m['mobileSetup'] is True
+for bad in [{'graphicsPreset':'ultra'},{'renderScale':0.2},{'mobileSetup':'yes'}]:
+ try:b.update_settings(st,bad);raise SystemExit('bad phone setting accepted: '+str(bad))
+ except AccountError:pass
+# Touch HUD layout: kept when valid, refused when out of range or of the wrong shape.
+tl={'v':1,'preset':'claw','c':{'fire':{'x':.8,'y':.6,'s':1.2,'o':.7,'h':False},'fireL':{'h':True}},'opts':{'look':1.2,'aim':.5,'gyro':'aim','gyroSens':1,'haptics':False}}
+assert b.update_settings(st,{'touchLayout':tl})['touchLayout']==tl
+for bad in [{'preset':'x','c':{}},{'preset':'two','c':{'fire':{'x':2}}},{'preset':'two','c':{'a b':{}}},{'preset':'two','c':{},'opts':{'gyro':'on'}},'x',{'preset':'two','c':{'fire':{'h':1}}}]:
+ try:b.update_settings(st,{'touchLayout':bad});raise SystemExit('bad touch layout accepted: '+str(bad))
+ except AccountError:pass
 assert b.update_settings(st,{'ini':{'User.ini':'[Engine.PlayerInput]\nMouseSensitivity=3.2\n','ArmyOps.ini':'  '}})['ini']=={'User.ini':'[Engine.PlayerInput]\nMouseSensitivity=3.2\n'}
 assert Accounts(os.path.join(d,'a.json')).user(st)['settings']['networkSpeed']=='high'
 # Profile settings: country and password
