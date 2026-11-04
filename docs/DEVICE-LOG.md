@@ -3,6 +3,38 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-04 [PC] The mail templates' functions made real (e1237e2, live): staff approval on by default, friend requests, jacket comments
+
+The owner re-checked the 17 templates (SOCIAL MEDIA6.zip): every template's text must have a real function behind it.
+
+- **Account review (staff approval), on by default** (mail.py `review: True`).
+  - A new account can sign in, but plays, queues, chats, sends DMs and comments only after approval. It is refused
+    at the game ticket, the apps' /api/pac/status, the game servers' identity, matchmaking, chat and DMs.
+  - Mail order, as the templates read:
+    - welcome with the confirm link at sign-up (the review starts quietly);
+    - "Email confirmed — enlistment under review" when the address is confirmed;
+    - "pending review" only for an already confirmed address (the Google/Discord kind);
+    - approved or rejected.
+  - Launcher: an enlistment status bar, which can resend the confirm link.
+  - Admin console: Players > Approvals (plus Mail > Account review), with a count on Players.
+  - Older accounts have no review entry and are not affected.
+- **Friend requests** ("X sent you a friend request. Accept it ... ignore or block").
+  - Add sends a request. The other player accepts (both become friends), declines, or blocks the sender.
+  - Asking back accepts the request.
+  - The mail goes once per request.
+  - Shown in the launcher's Friends.
+- **Comments on the personnel jacket** (comments.py; the profile-comment mail goes to the owner, social opt-in).
+  - Post: 300 characters, 5 per 10 min. Accounts the owner blocked, muted accounts and waiting accounts cannot post.
+  - Delete: the author, the owner or staff.
+  - Report: goes to the staff reports.
+  - aao285.gg/tracker reads them. A new nginx location in aac-play.conf adds CORS for the reads of `/api/pac/search`,
+    `/api/pac/player/` and `/api/comments/`. Before it, aao285.gg/tracker could not read the PAC tab either.
+- **Tests:** test-comments.py (new). test-accounts, test-mail (review flow), test-chat-api and test-stats-api follow
+  the new rules.
+- **Still the owner's step:** the no-reply@ / admin@ mailbox passwords in admin > Mail > Settings, then turn sending
+  on. Until then nothing is mailed; the queue and the log show what would go out.
+- The google-confirm template is unused while Google/Discord sign-in is off.
+
 ## 2026-11-04 [MAC] Phone game files (1351b4f) live; iPhone Join blocked by an old Safari check (fix in progress)
 
 - Deployed static (backup /root/backup-phonefiles): offline-files.mjs/css, offline-files-worker.mjs, page-store.mjs,
