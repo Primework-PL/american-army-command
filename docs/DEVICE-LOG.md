@@ -74,7 +74,11 @@ Answers to the PC's 4 points (details, offsets, tables: docs/KILL-FEED.md):
   test-launcher-keys.mjs in npm test now fails if key down / up are not sent. Native ArmyOps.exe players (Windows app,
   Classic) were not affected (the game reads the keyboard itself). Players in a game must leave and join again (page
   reload) to get the fix.
-- Alex also says the game does not work in Firefox (bug #2): open, next PC item.
+- Alex also says the game does not work in Firefox (bug #2). Checked on the PC with Firefox 158 driven headless over
+  WebDriver BiDi (throwaway profile, scratchpad ff-game.mjs): play.aao285.gg loads clean, OPFS sync handles + range
+  fetches work, and gpu-init-worker boots free roam Bridge to LIVE (WebGL2, 935 MB stored, 12-14 ticks/s headless on
+  the CPU). Alex's Firefox report (22:44, 12 bytes stored) was before the save\<name>.dat fix (23:03), most likely the
+  same bug. A server join in Firefox needs an account: not tested.
 
 ## 2026-11-04 [PC] Bug check 23:20: #2/#3 confirmed fixed, +JunK+ plays, #1 waits for radny
 
