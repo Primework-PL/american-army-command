@@ -1420,5 +1420,9 @@
 "lcAgain":"Neuer Code",
 "lcCopy":"Kopieren",
 "lcLeft":"Noch {t} gültig",
-"lcExpired":"Der Code ist abgelaufen. Hol dir einen neuen."
+"lcExpired":"Der Code ist abgelaufen. Hol dir einen neuen.",
+"updWaiting":"Launcher {v} ist bereit: er installiert sich, wenn du das Spiel verlässt.",
+"updDownloading":"Launcher {v} wird im Hintergrund geladen...",
+"updInstalling":"Launcher {v} wird installiert: AAO285 startet gleich neu.",
+"updFailed":"Launcher {v} konnte sich nicht selbst aktualisieren."
 }

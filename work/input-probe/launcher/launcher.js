@@ -16,12 +16,12 @@ const PROJECT_LINKS={
  vipPrice:'[AMOUNT]€',                 // Donate panel: monthly VIP donation
  supportUrl:'[SUPPORT_URL]',           // Donate button: donation page (PayPal, Patronite, Ko-fi...)
  discordInvite:'discord.gg/qvRBXsCzH',  // Discord modal: invite shown and opened
- desktopLauncher:'https://aao285.gg/downloads/AAO285-Setup-0.1.4-win-x64.zip', // Downloads: Windows installer, zipped (owner 4 Nov: every download is a .zip; latest.json keeps the .exe for the in-app updater)
+ desktopLauncher:'https://aao285.gg/downloads/AAO285-Setup-0.1.5-win-x64.zip', // Downloads: Windows installer, zipped (owner 4 Nov: every download is a .zip; latest.json keeps the .exe for the in-app updater)
  desktopLauncherMac:'https://aao285.gg/downloads/AAO285-0.1.3-mac-arm64.zip',
  desktopLauncherMacIntel:'https://aao285.gg/downloads/AAO285-0.1.3-mac-x64.zip', // macOS Intel zip: the macOS button uses it on Intel Macs
  desktopLauncherLinux:'https://aao285.gg/downloads/AAO285-0.1.3-linux-x86_64.zip', // Downloads: Linux AppImage in a zip (executable bit kept)
  // Downloads: macOS zip (desktop/dist/AAO285-<v>-mac-arm64.zip; Intel: -mac-x64.zip)
- desktopLauncherMeta:'v0.1.4 · Windows .zip 117 MB · SHA-256 cce8b242…689c90',             // Downloads: e.g. 'v0.1.0 · Windows 117 MB · macOS 140 MB'
+ desktopLauncherMeta:'v0.1.5 · Windows .zip 117 MB · SHA-256 f95944a2…7ec240',             // Downloads: e.g. 'v0.1.0 · Windows 117 MB · macOS 140 MB'
  // Phones (mobile-app.mjs): the Android app (desktop/android/, AAO285-<version>.apk). androidApkReady:true once the APK is
  // uploaded to aao285.gg/downloads/ (until then the button says Coming soon and there is no install hint).
  androidApk:'https://aao285.gg/downloads/AAO285-1.0.0.apk',androidApkReady:true,
@@ -42,6 +42,7 @@ async function loadPack(l){if(l==='en'||l==='en-GB'||l==='pl'||PACKS[l])return;t
 const browserLang=()=>{for(const l of navigator.languages||[navigator.language]){const s=String(l||'').toLowerCase();if(s==='en-gb'||s==='en-ie')return 'en-GB';const c=s.split('-')[0];if(LANGS[c])return c;}return 'en';};
 // Texts the launcher needs that are not on the design screens (messages and states).
 const EXTRA={
+ updWaiting:{en:'Launcher {v} is ready: it installs when you leave the game.',pl:'Launcher {v} jest gotowy: zainstaluje się, gdy wyjdziesz z gry.'},updDownloading:{en:'Downloading launcher {v} in the background...',pl:'Pobieranie launchera {v} w tle...'},updInstalling:{en:'Installing launcher {v}: AAO285 restarts in a moment.',pl:'Instalowanie launchera {v}: AAO285 za chwilę uruchomi się ponownie.'},updFailed:{en:'Launcher {v} could not update by itself.',pl:'Launcher {v} nie mógł zaktualizować się sam.'},
  courseN:{en:'Course {n}',pl:'Kurs {n}'},missionN:{en:'Mission {n}',pl:'Misja {n}'},
  tour_basic_training:{en:'Basic Training',pl:'Szkolenie podstawowe'},tour_airborne_school:{en:'Airborne School',pl:'Szkoła spadochronowa'},tour_medic_training:{en:'Medic Training',pl:'Szkolenie medyczne'},
  tour_adv_marksmanship:{en:'Adv. Marksmanship',pl:'Strzelec wyborowy'},tour_sf_training:{en:'SF Training',pl:'Szkolenie sił specjalnych'},tour_advanced_training:{en:'Advanced Training',pl:'Szkolenie zaawansowane'},
@@ -283,6 +284,11 @@ const monthYear=ts=>/^(pl|cs|hr)$/.test(lang)?new Date(ts*1000).toLocaleDateStri
 // Phones: the landing copy starts under the top bar, whose height depends on how its buttons wrap (app.css --topbar-h).
 {const tb=document.querySelector('.topbar');if(tb&&'ResizeObserver' in window)new ResizeObserver(()=>document.documentElement.style.setProperty('--topbar-h',tb.offsetHeight+'px')).observe(tb);}
 const DESKTOP=typeof window.aao285Desktop?.gate==='function'?window.aao285Desktop:null;
+// Desktop app: its version under the side menu (owner, 4 Nov) and toasts while it updates itself in the background.
+if(DESKTOP){DESKTOP.info?.().then(i=>{if(!i?.version)return;const p=document.createElement('p');p.className='hub-version hub-launcher-ver';p.textContent='Launcher v'+i.version+(i.build?' · '+i.build:'');
+  const v=document.querySelector('.hub-version');if(v)v.after(p);}).catch(()=>{});
+ DESKTOP.onUpdate?.(s=>{if(!s?.version)return;if(s.state==='waiting')toast(t('updWaiting',{v:s.version}));else if(s.state==='downloading'&&!s.progress)toast(t('updDownloading',{v:s.version}));
+  else if(s.state==='installing')toast(t('updInstalling',{v:s.version}));else if(s.state==='failed')toast(t('updFailed',{v:s.version}));});}
 async function refreshMe(){try{me=await api('me');}catch{me=null;}
  DESKTOP?.gate({signedIn:!!me,name:me?.username||''}).catch(()=>{});
  clanUI?.refresh();bugUI?.refresh(false);

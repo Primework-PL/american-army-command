@@ -1420,5 +1420,9 @@
 "lcAgain":"Código nuevo",
 "lcCopy":"Copiar",
 "lcLeft":"Válido durante {t}",
-"lcExpired":"El código ha caducado. Obtén uno nuevo."
+"lcExpired":"El código ha caducado. Obtén uno nuevo.",
+"updWaiting":"El launcher {v} está listo: se instala cuando salgas del juego.",
+"updDownloading":"Descargando el launcher {v} en segundo plano...",
+"updInstalling":"Instalando el launcher {v}: AAO285 se reinicia enseguida.",
+"updFailed":"El launcher {v} no pudo actualizarse solo."
 }

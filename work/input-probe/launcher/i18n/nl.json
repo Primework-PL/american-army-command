@@ -1420,5 +1420,9 @@
 "lcAgain":"Nieuwe code",
 "lcCopy":"Kopiëren",
 "lcLeft":"Nog {t} geldig",
-"lcExpired":"De code is verlopen. Vraag een nieuwe aan."
+"lcExpired":"De code is verlopen. Vraag een nieuwe aan.",
+"updWaiting":"Launcher {v} is klaar: hij installeert zodra je het spel verlaat.",
+"updDownloading":"Launcher {v} wordt op de achtergrond gedownload...",
+"updInstalling":"Launcher {v} wordt geïnstalleerd: AAO285 start zo opnieuw.",
+"updFailed":"Launcher {v} kon zichzelf niet bijwerken."
 }

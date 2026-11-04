@@ -1420,5 +1420,9 @@
 "lcAgain":"Nový kód",
 "lcCopy":"Kopírovat",
 "lcLeft":"Platí ještě {t}",
-"lcExpired":"Platnost kódu vypršela. Získej nový."
+"lcExpired":"Platnost kódu vypršela. Získej nový.",
+"updWaiting":"Launcher {v} je připraven: nainstaluje se, až opustíš hru.",
+"updDownloading":"Stahuji launcher {v} na pozadí...",
+"updInstalling":"Instaluji launcher {v}: AAO285 se za chvíli restartuje.",
+"updFailed":"Launcher {v} se nemohl aktualizovat sám."
 }

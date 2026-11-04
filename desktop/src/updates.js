@@ -10,6 +10,10 @@
 //   (the NSIS installer replaces the installed version). macOS and Linux: the download opens in the browser
 //   (unsigned zips / AppImage cannot replace themselves).
 // The feed is checked at start and every 30 minutes, so a long session also learns about a required update.
+// Windows (owner, 4 Nov: "the launcher updates itself"): a newer version downloads in the background, is checked
+// against winSha256 and installs silently into the same folder (NSIS /S --force-run starts the new version), no dialog.
+// While ArmyOps.exe runs it waits until the game is closed. The page gets the steps (desktop:update-state) for a toast.
+// A failed silent update falls back to the dialog. macOS / Linux keep the dialog (the download opens in the browser).
 const {app,dialog,shell,net}=require('electron');
 const fs=require('fs');const path=require('path');const os=require('os');const crypto=require('crypto');const {spawn}=require('child_process');
 
@@ -45,10 +49,18 @@ class Updates{
   let u;try{u=await this.read();}catch(e){this.log('update check failed',this.feed,String(e));
    if(interactive)dialog.showMessageBox(this.win()||undefined,{type:'warning',title:'Updates',message:'Could not check for updates.',detail:`${this.feed}\n${e.message||e}`});return null;}
   this.log('update check',this.feed,u.version,u.newer?(u.required?'required':'newer'):'same');
+  if(u.newer&&!interactive&&this.silentOk(u)){this.auto(u);return u;}
   if(!u.newer){if(interactive)dialog.showMessageBox(this.win()||undefined,{type:'info',title:'Updates',message:'AAO285 is up to date.',detail:`Version ${app.getVersion()}`});return u;}
   if(interactive||u.required||!this.shown.has(u.version)){this.shown.add(u.version);await this.offer(u);}
   return u;
  }
+ silentOk(u){return process.platform==='win32'&&/.exe$/i.test(String(u.link||''))&&!!u.sha256&&app.isPackaged&&!this.failedSilent;}
+ state(s){const w=this.win();if(w&&!w.isDestroyed())w.webContents.send('desktop:update-state',s);}
+ // silent update: wait for the game to close, then download, verify, install, restart
+ auto(u){if(this.busy||this.waiting)return;
+  if(this.gameRunning&&this.gameRunning()){this.waiting=setInterval(()=>{if(!this.gameRunning()){clearInterval(this.waiting);this.waiting=null;this.auto(u);}},15000);this.waiting.unref?.();
+   this.state({state:'waiting',version:u.version});return;}
+  this.install(u,true);}
  async offer(u=this.info){
   if(!u||!u.newer||this.busy||this.dialogOpen)return false;
   // never during a game: the installer could not replace a running helper, and the match would be lost
@@ -63,26 +75,30 @@ class Updates{
   if(u.required)app.quit();
   return false;
  }
- async install(u=this.info){
+ async install(u=this.info,silent=false){
   if(!u||this.busy)return false;
   if(!/^https:\/\//i.test(String(u.link||'')))return false;
   if(process.platform!=='win32'||!/\.exe$/i.test(u.link)||!u.sha256){shell.openExternal(u.link);return true;}
   this.busy=true;const w=this.win();const file=path.join(os.tmpdir(),path.basename(new URL(u.link).pathname));
   try{
-   this.log('update download',u.link,'->',file);
+   this.log('update download',u.link,'->',file,silent?'(silent)':'');this.state({state:'downloading',version:u.version,progress:0});
    const r=await net.fetch(u.link,{cache:'no-store',bypassCustomProtocolHandlers:true,signal:AbortSignal.timeout(15*60*1000)});if(!r.ok||!r.body)throw Error('HTTP '+r.status);
    const total=Number(r.headers.get('content-length'))||0;const h=crypto.createHash('sha256');const out=fs.createWriteStream(file+'.part');let outErr=null;out.on('error',e=>{outErr=e;});
    let done=0;const reader=r.body.getReader();
    for(;;){const {value,done:end}=await reader.read();if(end)break;const b=Buffer.from(value);h.update(b);done+=b.length;
     if(outErr)throw outErr;
     if(!out.write(b))await new Promise(res=>{out.once('drain',res);out.once('error',res);});
-    if(w&&!w.isDestroyed()&&total)w.setProgressBar(done/total);}
+    if(w&&!w.isDestroyed()&&total){w.setProgressBar(done/total);if(done%(8<<20)<b.length)this.state({state:'downloading',version:u.version,progress:done/total});}}
    await new Promise((res,rej)=>out.end(e=>e?rej(e):res()));
    const sum=h.digest('hex');if(sum!==u.sha256.toLowerCase())throw Error('SHA-256 does not match ('+sum+')');
    fs.renameSync(file+'.part',file);this.log('update verified',sum,done,'bytes; starting the installer');
-   await new Promise((res,rej)=>{const c=spawn(file,[],{detached:true,stdio:'ignore'});c.once('error',rej);c.once('spawn',()=>{c.unref();res();});});
+   if(silent&&this.gameRunning&&this.gameRunning()){this.log('update ready, the game started meanwhile: installing after it');this.busy=false;return this.auto(u);}
+   this.state({state:'installing',version:u.version});
+   // silent: NSIS /S installs over the current version (same folder, per user) and --force-run starts it again
+   await new Promise((res,rej)=>{const c=spawn(file,silent?['/S','--force-run']:[],{detached:true,stdio:'ignore'});c.once('error',rej);c.once('spawn',()=>{c.unref();res();});});
    setTimeout(()=>app.quit(),800);return true;
   }catch(e){this.log('update install failed',String(e));try{fs.unlinkSync(file+'.part');}catch{}
+   this.state({state:'failed',version:u.version});if(silent){this.failedSilent=true;this.busy=false;return this.offer(u);}
    const r=await dialog.showMessageBox(w||undefined,{type:'error',title:'Update',message:'The update could not be installed.',
     detail:`${e.message||e}\n\nDownload it from ${u.page} instead.`,buttons:['Open download page','Close'],defaultId:0,cancelId:1});
    if(r.response===0)shell.openExternal(u.page);return false;

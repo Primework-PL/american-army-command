@@ -1420,5 +1420,9 @@
 "lcAgain":"Novi kod",
 "lcCopy":"Kopiraj",
 "lcLeft":"Vrijedi još {t}",
-"lcExpired":"Kod je istekao. Dohvati novi."
+"lcExpired":"Kod je istekao. Dohvati novi.",
+"updWaiting":"Launcher {v} je spreman: instalirat će se kad izađeš iz igre.",
+"updDownloading":"Preuzimanje launchera {v} u pozadini...",
+"updInstalling":"Instaliranje launchera {v}: AAO285 se uskoro ponovno pokreće.",
+"updFailed":"Launcher {v} se nije mogao sam ažurirati."
 }

@@ -56,9 +56,11 @@ function savedBounds(){
 function createMain(){
  const {bounds,maximized}=savedBounds();
  win=new BrowserWindow({...bounds,minWidth:config.MIN_SIZE.width,minHeight:config.MIN_SIZE.height,show:false,backgroundColor:BG,
-  title:'AAO285',icon:ICON,autoHideMenuBar:true,fullscreenable:true,useContentSize:true,
+  title:'AAO285 '+app.getVersion(),icon:ICON,autoHideMenuBar:true,fullscreenable:true,useContentSize:true,
   webPreferences:{preload:path.join(__dirname,'preload-app.js'),contextIsolation:true,sandbox:true,backgroundThrottling:false,spellcheck:false}});
  if(maximized)win.maximize();
+ // the window title always names the launcher version (owner, 4 Nov: which version am I on?)
+ win.on('page-title-updated',e=>{e.preventDefault();win.setTitle('AAO285 '+app.getVersion());});
  let t=null;const remember=()=>{clearTimeout(t);t=setTimeout(()=>{if(!win||win.isDestroyed()||win.isFullScreen()||win.isMinimized())return;
   saveState();},400);};
  win.on('resize',remember);win.on('move',remember);win.on('maximize',remember);win.on('unmaximize',remember);
