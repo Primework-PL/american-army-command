@@ -1,5 +1,5 @@
 import {probeGraphics} from './gpu-backend.mjs';import {createDeviceBackend} from './d3d-device.mjs';import {createWebGPUContext,createWebGPUBackend} from './d3d-webgpu.mjs';
-import {testEngine} from './test-core.mjs';import {openPageStore} from './page-store.mjs';import {createPrefetchShared,createPrefetchClient} from './page-prefetch.mjs';import {virtualNetwork,udpRelayLink} from './virtual-network.mjs';
+import {testEngine} from './test-core.mjs';import {groupIconEntries} from './rank-icons.mjs';import {openPageStore} from './page-store.mjs';import {createPrefetchShared,createPrefetchClient} from './page-prefetch.mjs';import {virtualNetwork,udpRelayLink} from './virtual-network.mjs';
 // Guest heap above the built-in 448 MB (test-core options.extraHeapMB, as dedicated servers have): big maps (District,
 // ES2 McKenna, Recruiting Station, SF Hospital SE, SF PCR) and a live map change (two maps' objects until the old one is
 // collected) exhausted the allocator. Grows the wasm memory to ~830 MB, touched only when used; phones and small
@@ -64,7 +64,17 @@ function sessionControl(m){if(m.kind==='fpsLimit'){const f=Number(m.fps)||0;if(b
   catch(err){r={ok:false,error:String(err&&err.message||err)};}
   self.postMessage({status:'EXEC',id:m.id,command:'closeGameSettings',ok:!!r.ok,error:r.error});return true;}
  return false;}
+// Scoreboard rank icons (rank-icons.mjs): once AGP_Interface.AATeamList is loaded, its Group / GroupDescriptions
+// arrays get our entries 25..50 (textures from Textures/AAO285_Ranks.utx); re-checked every 60 s so scoreboard lists
+// made before that are patched too. Gives up after 5 failed tries (e.g. the package missing from the game root).
+const rankIcons={next:0,done:false,fails:0};
+function watchRankIcons(session){const now=performance.now();if(!session.groupIcons||now<rankIcons.next||rankIcons.fails>=5)return;
+ let r;try{r=session.groupIcons(groupIconEntries());}catch(err){r={ok:false,error:String(err&&err.message||err)};}
+ if(r.ok){rankIcons.next=now+60000;if(!rankIcons.done||r.failed){rankIcons.done=true;self.postMessage({status:'LOG',line:'[rank icons] '+r.entries+' scoreboard icons, '+r.patched+' lists updated'+(r.failed?', '+r.failed+' skipped: '+r.lastError:'')});}return;}
+ rankIcons.next=now+2000;if(/not loaded/.test(r.error))return;
+ if(++rankIcons.fails>=5)self.postMessage({status:'LOG',line:'[rank icons] off: '+r.error});}
 function watchSession(session){
+ watchRankIcons(session);
  if(!exitReported&&session.exitRequested?.()){exitReported=true;self.postMessage({status:'LEAVE',reason:'exit'});}
  if(++menuWatch.frames%8||!session.readObject||!session.objectClass)return;
  try{if(!menuWatch.ctrl||!/GUIController$/.test(session.objectClass(menuWatch.ctrl)||'')){menuWatch.ctrl=0;const now=performance.now();if(now-menuWatch.scanAt<5000)return;menuWatch.scanAt=now;

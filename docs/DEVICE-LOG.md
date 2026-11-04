@@ -3,6 +3,42 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-04 [MAC] Rank icons on the in-game scoreboard built (browser clients), not deployed
+
+- **Owner decision (final, PROJECT-CONTEXT 3ee1d86):** every player shows his RANK icon; owner/dev show rank + DEV;
+  no ADMIN/MOD icons. The slot is one icon per player (AATeamList.Group[PRI.GetGroup()]), so rank + DEV is one
+  combined texture per rank (rank insignia + the stock AA Dev Team mark in the corner). No second slot exists.
+- **Where the icons come from (AGP_Interface):** AATeamList has its own `var array<Material> Group` and
+  `array<string> GroupDescriptions` (25 entries 0..24, defaults in the encrypted AGP_Interface.u, not localized: no .int
+  override); AAScoreboard_TeamSummary / AutoScaleTeamSummary subclass it. GetGroupIcon returns None when the index is
+  >= Group.Length, so an unknown index draws nothing (native clients: no crash). Server-side defaults do not replicate
+  and the console `set` is blocked ("not allowed"), so the client must change its own array.
+- **Package:** `Textures/AAO285_Ranks.utx` (110 576 bytes, sha256 7551af80...2f41d): rank_<icon> x13 and rankdev_<icon>
+  x13, 32x32 RGBA8, alpha. Hand-written packages do not load (AA 2.8.5 format: bit-scrambled body, extra fields in
+  names/imports/exports/UTexture); this one is written by the engine itself (UObject::SavePackage in a throwaway dev
+  server, sources + scripts in ~/Documents/AAC-dev-scratch/rank-icons/). Loads on the stock runtime (server and browser),
+  the engine's CPS signed-package check lets it through (same as community maps).
+- **Code:** rank-icons.mjs (table = aac_stats.RANKS, groups 25..37 rank, 38..50 rank+DEV; none of 1/2/3/7/20 or
+  160/161/180); test-core.mjs `groupIcons()` appends the 26 entries to AATeamList (+subclass) defaults and live lists
+  (new blocks from the guest heap, FString::operator= for texts); gpu-init-worker.mjs runs it once the class is loaded
+  (log "[rank icons] 26 scoreboard icons ..."). aa-server.mjs badge block: everyone -> rankGroup(profile honor), owner/dev
+  -> rank+DEV; AAC_BADGE_GROUPS still forces a fixed group per role (dev, owner, admin, mod, rank; e.g. "dev=1" = stock
+  Dev icon that native clients also see, "rank=0" = ranks off); AAC_BADGE_SYNC=0 off. test-rank-icons.mjs in npm test.
+- **Verified locally** (throwaway AAC_DATA_DIR, launcher 8795, dev server, two headless Chrome players ScoreA = owner,
+  ScoreB): ScoreA CPT+DEV (48), ScoreB SGT (29) on both clients' scoreboards; all 26 values 25..50 cycled on ScoreB
+  while the scoreboard was open, every icon drawn, no "Failure: BG", no stop. Client: bIsAuthorizedServer = False and
+  iCDG = 0 (the BG check in HumanController.PlayerTick only runs on authorized servers, ours never are). Hover text:
+  no tooltip appeared over the icon (not verified). Icons are small (row height ~12 px): rank+DEV reads as rank + flag.
+- **Native ArmyOps.exe:** stock array, so 25..50 draw no icon; owner/dev lose the stock Dev icon there (set
+  AAC_BADGE_GROUPS=dev=1,owner=1 to keep it for native at the cost of no rank for them). SaveJacket writes the group
+  into save\<name>.dat field 37; harmless on our servers (unauthorized). PC check: join pl with native ArmyOps.exe while
+  a browser player with a rank is on, open Esc scoreboard: no crash, no icon for 25..50, no "Internal Error - Failure:
+  BG" after leaving and rejoining twice; note field 37 in save\<name>.dat.
+- **Deploy (not done):** copy AAO285_Ranks.utx to /opt/aac/game-root/raw-files/Textures/, add
+  "Textures/AAO285_Ranks.utx": 110576 to files.json and the path to raw-files.json, `python3 pac_manifest.py
+  /opt/aac/game-root`; repo files rank-icons.mjs, test-core.mjs, gpu-init-worker.mjs (browser, static) and
+  aa-server.mjs (game servers: aac-safe-restart at 0 players). The native desktop app ignores the new file (not used).
+
 ## 2026-11-04 [PC] First bug reports #1-#3 fixed (live, backup /root/backup-bugs-2303)
 
 - **#3 / #2 (^this.is.alex, Linux, Chromium + Firefox):** "Engine init boundary: Unexpected write path

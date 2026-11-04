@@ -11,6 +11,7 @@ import path from 'node:path';
 import readline from 'node:readline';
 import {fileURLToPath} from 'node:url';
 import {testEngine} from './test-core.mjs';
+import {rankGroup} from './rank-icons.mjs';
 import {createFixtureDevice} from './d3d-fixture.mjs';
 import {virtualNetwork,udpRelayLink} from './virtual-network.mjs';
 import {createServerControl,readServerSettings} from './server-control.mjs';
@@ -173,25 +174,32 @@ if(process.env.AAC_HONOR_SYNC!=='0')setInterval(()=>{try{honorSync();}catch(e){l
 
 // Scoreboard badge (owner, 4 Nov): the in-game scoreboard (Esc / F1, AGP_Interface.AAScoreboard_TeamSummary) draws,
 // after the class icons, one group icon per player: AATeamList.Group[PRI.GetGroup()], where PlayerReplicationInfo._Group
-// is the replicated byte the original auth servers set from the jacket. Icons in T_AA2_UI: 1 Dev Team, 2 Army Dev Team,
-// 4 Beta Tester, 5 U.S. Army Active, 9 Navy, 10 Air Force, 11 Marine, 12 Coast Guard, 22 EvenBalance, 23 AACM,
-// 24 Volunteers. There is no text field next to the name (only PlayerName), so ranks cannot be shown this way.
+// is the replicated byte the original auth servers set from the jacket. Stock icons in T_AA2_UI: 1 Dev Team, 2 Army Dev
+// Team, 4 Beta Tester, 5 U.S. Army Active, 9 Navy, 10 Air Force, 11 Marine, 12 Coast Guard, 22 EvenBalance, 23 AACM,
+// 24 Volunteers. There is no text field next to the name (only PlayerName).
+// Owner decision (final, 4 Nov): every player shows his RANK icon, the owner and developers the rank icon with the DEV
+// mark (one combined texture, the slot holds one icon), no ADMIN / MOD icons. Values from rank-icons.mjs: 25..37 rank,
+// 38..50 rank + DEV, by the profile's honor (aac_stats.RANKS). Those textures exist only in browser clients
+// (Textures/AAO285_Ranks.utx, appended to the array at run time); native ArmyOps.exe draws no icon for them.
 // Side effects of the value (UnrealScript, checked 4 Nov): 1/2/3/7/20 make PRI.SuperUser() true (devkick, admin
 // spectator check: both only with IsRequireAuthorization, off on our servers); 1/20 skip the "CHEATER" kick in
-// ServerSetINISetting for admins. The client-side check in HumanController.PlayerTick ("Failure: BG") fires only when
-// the player's own saved jacket (save\<name>.dat field 37) holds a group > 0 that differs from the replicated one.
-// The staff badge comes with the profile the honor sync already fetches (stats API badge {role, tag, dev}).
-// Default: owner or developer mark -> 1 (Dev Team). AAC_BADGE_GROUPS adds more, e.g. "admin=23,mod=24" (keys: dev,
-// owner, admin = Game/Head Admin, mod = Moderator/Chat Mod); "dev=0" turns the badge off.
-const badgeGroups={dev:1,owner:1};
+// ServerSetINISetting for admins; 25..50 have none. The client check in HumanController.PlayerTick ("Failure: BG", the
+// saved jacket's group vs the replicated one) only runs when the server is an authorized one (bIsAuthorizedServer from
+// Level.IsAuthorizedServer(), false on our servers), so a changing rank cannot trigger it.
+// The badge comes with the profile the honor sync already fetches (stats API badge {role, tag, dev}, stats.honor.level).
+// AAC_BADGE_GROUPS sets a fixed group per role instead, e.g. "dev=1" (the stock Dev Team icon, also seen by native
+// clients) or "admin=23,mod=24" (keys: dev, owner, admin = Game/Head Admin, mod = Moderator/Chat Mod, rank = everyone
+// else; "rank=0" turns the rank icons off). AAC_BADGE_SYNC=0 leaves _Group alone.
+const badgeGroups={};
 for(const part of String(process.env.AAC_BADGE_GROUPS||'').split(',')){const [k,v]=part.split('=').map(x=>x.trim());if(k&&/^\d+$/.test(v||''))badgeGroups[k]=Math.min(255,Number(v));}
-const badgeGroup=b=>{if(!b)return 0;const role=b.role||'';
- const key=b.dev?'dev':role==='owner'?'owner':/^(game_admin|head_admin)$/.test(role)?'admin':/^(moderator|chat_mod)$/.test(role)?'mod':'';
- return key?(badgeGroups[key]||0):0;};
+const badgeGroup=hit=>{const b=hit?.badge,role=b?.role||'';
+ const key=b?.dev?'dev':role==='owner'?'owner':/^(game_admin|head_admin)$/.test(role)?'admin':/^(moderator|chat_mod)$/.test(role)?'mod':'rank';
+ if(key in badgeGroups)return badgeGroups[key];if(key!=='dev'&&key!=='owner'&&'rank' in badgeGroups)return badgeGroups.rank;
+ return rankGroup(hit?.level,key==='dev'||key==='owner');};
 const groupSync=()=>{if(!session?.liveObjects)return;
  for(const pri of session.liveObjects('PlayerReplicationInfo',['PlayerName','_Group'])){const name=String(pri.values.PlayerName||'').trim();
   if(!name||/^Entry\./i.test(pri.path)||pri.values._Group===undefined)continue;const hit=honorCache.get(name);if(!hit)continue;
-  const want=badgeGroup(hit.badge);if(pri.values._Group===want)continue;const r=session.writeProperty(pri.address,'_Group',want);
+  const want=badgeGroup(hit);if(pri.values._Group===want)continue;const r=session.writeProperty(pri.address,'_Group',want);
   if(r.ok)log(`badge: ${name} group ${pri.values._Group} -> ${want}`);else log(`badge: ${name}: ${r.error}`);}};
 if(process.env.AAC_HONOR_SYNC!=='0'&&process.env.AAC_BADGE_SYNC!=='0')setInterval(()=>{try{groupSync();}catch(e){log('badge: '+e.message);}},1000).unref?.();
 

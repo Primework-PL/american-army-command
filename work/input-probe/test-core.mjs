@@ -909,6 +909,35 @@ export async function testEngine(read, clock={unixMs:()=>Date.now(),monotonicMs:
     objectClass(address){try{return address?objectName(get(address+0x28)):null;}catch{return null;}},
     // Load an object by full name through the original UObject::StaticLoadObject (packages are decrypted by the engine's
     // own reader) and return its raw memory, for extracting textures such as T_AA2_Maps.LevelShots.* map pictures.
+    // Scoreboard rank icons (rank-icons.mjs): append entries to AATeamList.Group (textures) and GroupDescriptions
+    // (hover texts) in the class defaults and in live AATeamList objects. Texts are set with the engine's own
+    // FString::operator=, textures load through StaticLoadObject. Idempotent;
+    // returns ok:false while the class or a texture is not there yet (the caller retries).
+    groupIcons(entries){const safe=p=>{try{return p?objectName(p):null;}catch{return null;}};const st=this.groupIconState||(this.groupIconState={});
+     const assign=exports['??4FString@@QAEAAV0@PBG@Z'];if(!assign||!entries?.length)return {ok:false,error:'exports missing'};
+     const objects=get(0x121ce98),count=get(0x121ce9c);
+     if(!st.cls){for(let i=0;i<count;i++){const o=get(objects+i*4);if(o&&safe(o)==='AATeamList'&&safe(get(o+0x28))==='Class'&&safe(get(o+0x1c))==='AGP_Interface'){st.cls=o;break;}}if(!st.cls)return {ok:false,error:'AATeamList not loaded'};}
+     if(!st.offsets){const off={};for(let c=st.cls,d=0;c&&d<16;c=get(c+0x38),d++){const seen=new Set();for(let p=get(c+0x4c);p&&!seen.has(p)&&seen.size<3000;p=get(p+0x3c)){seen.add(p);const n=safe(p);if((n==='Group'||n==='GroupDescriptions')&&!(n in off)&&safe(get(p+0x28))==='ArrayProperty')off[n]=get(p+0x58);}}
+      if(off.Group===undefined||off.GroupDescriptions===undefined)return {ok:false,error:'Group arrays not found'};st.offsets=off;}
+     if(!st.textures){const t=[];for(const x of entries){const r=this.loadObject(x.texture,'Texture',4);if(!r.ok)return {ok:false,error:x.texture+': '+r.error};t.push(r.object);}st.textures=t;}
+     const need=Math.max(...entries.map(x=>x.index))+1;const text=allocate(512);
+     // Growing an array: a new zeroed block from the guest heap (the one the engine's allocator uses), old elements
+     // copied, the old block left alone (a list may hold data the heap does not know, e.g. copied from its class
+     // defaults, which FArray::Realloc refuses).
+     const grow=(arr,size)=>{const num=get(arr+4)|0;if(num>=need)return false;const data=allocate(need*size);for(let k=0;k<need*size;k+=4)put(data+k,0);
+      const old=get(arr);for(let k=0;k<num*size;k+=4)put(data+k,get(old+k));put(arr,data);put(arr+4,need);put(arr+8,need);return true;};
+     const fill=base=>{const g=base+st.offsets.Group,s=base+st.offsets.GroupDescriptions;let changed=false;
+      if(grow(g,4))changed=true;if(grow(s,12))changed=true;
+      entries.forEach((x,i)=>{const slot=get(g)+x.index*4;if(get(slot)!==st.textures[i]){put(slot,st.textures[i]);changed=true;}
+       const str=get(s)+x.index*12;if((get(str+4)|0)<=1){writeWide(text,String(x.text).slice(0,200));e.method(assign,str,1,text,0,0,0);changed=true;}});return changed;};
+     // Targets: the class defaults of AATeamList and of every loaded subclass (AAScoreboard_TeamSummary, ...: new lists
+     // copy their arrays from these), then live lists made before (an object that fails is skipped, not fatal).
+     const isA=c=>{for(let d=0;c&&d<16;c=get(c+0x38),d++)if(c===st.cls)return true;return false;};
+     let patched=0,failed=0,lastError='';const tryFill=base=>{try{if(fill(base))patched++;}catch(err){failed++;lastError=String(err&&err.message||err).slice(0,120);}};
+     try{for(let i=0;i<count;i++){const o=get(objects+i*4);if(o&&safe(get(o+0x28))==='Class'&&isA(o)){const defaults=get(o+0x4f8);if(defaults)tryFill(defaults);}}
+      for(let i=0;i<count;i++){const o=get(objects+i*4);if(o&&safe(get(o+0x28))!=='Class'&&isA(get(o+0x28)))tryFill(o);}}
+     finally{try{guestMemory.free(text);}catch{}}
+     return {ok:true,patched,failed,lastError,entries:entries.length};},
     loadObject(fullName,className='Texture',bytes=0x200){const sl=exports[Object.keys(exports).find(k=>k.startsWith('?StaticLoadObject@UObject@@'))];
      const sc=engineExports['?StaticClass@'+(/^[AU][A-Z]/.test(className)?className:'U'+className)+'@@SAPAVUClass@@XZ'];if(!sl||!sc)return {ok:false,error:'loader export missing'};
      const text=allocate((fullName.length+1)*2);writeWide(text,fullName);
