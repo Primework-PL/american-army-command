@@ -3,6 +3,23 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-04 [PC] Owner decision: rank on the scoreboard as an ICON (MAC task)
+
+- Owner: "rangę pokazywać, ale w formie ikonki". Not as a tag in the name (identity stays untouched).
+- Plan for the MAC (only machine with the game root and the 2.8.5 scripts), in line with the owner's first ask
+  ("staff badge instead of the rank for staff"):
+  1. The per-player icon slot found earlier (`AATeamList.Group[PRI.GetGroup()]`, driven by `PRI._Group`) shows our
+     rank insignia for everyone: 13 ranks from aac_stats.RANKS (recruit, pvt, pfc, cpl, sgt, ssg, sfc, msg, sgm, 1lt,
+     cpt, maj, gen), artwork = launcher/assets/ranks/<icon>.svg rasterised to the slot's texture size.
+  2. Staff keep a staff icon there instead of the rank: DEV (1, Dev Team), and own ADMIN / MOD textures made the same
+     way (better than AACM 23 / Volunteers 24, whose hover texts say AACM / Volunteers). That settles decision 1.
+  3. Needs: free group indices + textures added to the package that holds the Group icons (served to browser players
+     from the game root), hover texts (GroupDescriptions) = rank name; aa-server.mjs badge block maps profile
+     honor -> rank index (the honor sync already fetches the profile).
+  4. Check before deploy: native ArmyOps.exe (original files) with an unknown group index (no crash, blank icon is
+     fine) and the "Failure: BG" jacket check (save\<name>.dat field 37) for every new value; browser + native together.
+  If the slot cannot take new indices/textures, write the alternatives here; do not fall back to name tags.
+
 ## 2026-11-04 [PC] DEV badge live; every launcher section has its own address; aao285.gg/download
 
 - **Scoreboard DEV badge live** (cc583ea): live aa-server.mjs was 66a82c8 (md5 4c2c37c4), replaced with cc583ea
