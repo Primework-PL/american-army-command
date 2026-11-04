@@ -3,6 +3,29 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-04 [PC] Desktop 0.2.0 (Windows) live; settings sync with the game; dev view-as; voice P0/P1 backend
+
+- **Desktop 0.2.0 (Windows)** published: AAO285-Setup-0.2.0.exe SHA-256 1a7f3cd8...dae1eb8, zip 78c15893...112102552;
+  latest.json version/winVersion 0.2.0; Downloads link 0.2.0. Change in the app: a waiting account cannot start a
+  server join (403 from PAC status). Version line under the menu shows no build hash any more (page side).
+  **MAC task:** build macOS + Linux 0.2.0 from main (zip), latest.json macVersion/linuxVersion 0.2.0.
+- **Settings in sync with the game** (69906e4, live, page side so every app version has it): resolution 'auto' =
+  the screen fitted into 1920x1080, display mode 'auto' = full screen in the app / window in the browser (450 accounts
+  with the untouched 1024x768 defaults moved to auto; backup /opt/aac/backup-settings-sync-*); after a native game the
+  game's own changes come back into the account: resolution / full screen, mouse sensitivity, invert, sound / music
+  volume, brightness / contrast / gamma; the launcher always writes the account's values into the ini.
+  Browser: the game's own menu changes are NOT read back yet (the worker keeps the ini in memory; needs an 'ini'
+  message from gpu-init-worker.mjs on LEAVE - MAC/engine side or next PC step).
+- **Dev "view as player"** (dd3c1c4): owner only, Staff tools > View as player, read-only Settings / profile / PAC,
+  red bar with Back to my account; GET /api/staff/view/<name> audited.
+- **Hero texts:** "The legend returns!", "Legendary America's Army", footer the same (8 languages).
+- **Voice (docs/VOICE-PLAN.md):** P1 backend live (/api/voice/token, voice.py, test-voice.py). P0 not installed: the
+  assistant may not download and run the LiveKit binary on the VDS - owner runs
+  `bash /opt/aac/repo/work/input-probe/deploy/voice/install-livekit.sh` (checks the release SHA-256, keys into
+  /etc/aac/voice.env, aac-voice unit, ufw 7881/tcp 7882/udp 3478/udp), then add deploy/voice/nginx-voice.conf to the
+  play server block, `nginx -t && systemctl reload nginx`, `aac-safe-restart aac-launcher --wait`. Next PC step: the
+  client (livekit-client, push-to-talk V, speaking overlay with flag + name).
+
 ## 2026-11-04 [PC] Release audit: tests green, fixes live; freeze 5 s; nobody-spawned fix; side swap; voice plan
 
 - **Tests:** Python 25/25 on the VDS, Node 50/50 (test-offline-files fails only on a CRLF checkout, passes on LF).
