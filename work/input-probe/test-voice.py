@@ -1,0 +1,23 @@
+"""Tests for voice.py (python3 work/input-probe/test-voice.py): team voice tokens from the server roster."""
+import base64,hashlib,hmac,json,os,sys
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+from voice import Voice,VoiceError,room_name
+
+def dec(p):return json.loads(base64.urlsafe_b64decode(p+'='*(-len(p)%4)))
+def err(code,f,*a,**k):
+    try:f(*a,**k);raise SystemExit('accepted')
+    except VoiceError as e:assert e.status==code,(e.status,str(e))
+V=Voice('APIkey1','s3cret-value','wss://example/voice',clock=lambda:1_800_000_000)
+u={'id':'abc123','username':'Zibi','country':'pl'}
+roster=[{'name':'zibi','team':1},{'name':'Spec','team':None},{'name':'Other','team':0}]
+t=V.token(u,'10.88.0.7',roster)
+h,b,s=t['token'].split('.')
+assert hmac.compare_digest(s,base64.urlsafe_b64encode(hmac.new(b's3cret-value',f'{h}.{b}'.encode(),hashlib.sha256).digest()).rstrip(b'=').decode())
+c=dec(b);assert dec(h)=={'alg':'HS256','typ':'JWT'} and c['iss']=='APIkey1' and c['sub']=='abc123' and c['exp']-c['nbf']==605
+assert c['video']['room']=='srv:10.88.0.7:t1'==t['room']==room_name('10.88.0.7',1) and c['video']['canPublish'] and c['video']['canPublishSources']==['microphone'] and not c['video']['canPublishData']
+assert json.loads(c['metadata'])=={'name':'Zibi','cc':'pl','team':1,'server':'10.88.0.7'} and t['url']=='wss://example/voice'
+assert dec(V.token(u,'10.88.0.7',roster,muted=True)['token'].split('.')[1])['video']['canPublish'] is False  # muted: listen only
+err(403,V.token,{'id':'x','username':'Spec'},'10.88.0.7',roster)   # spectator
+err(403,V.token,{'id':'y','username':'Ghost'},'10.88.0.7',roster)  # not on the server
+err(503,Voice('','',None).token,u,'10.88.0.7',roster)               # not set up
+print('PASS voice: signed HS256 token for the own team room, metadata, muted = listen only, spectators / absent players refused, off without keys')

@@ -1,0 +1,56 @@
+"""Team voice chat tokens (docs/VOICE-PLAN.md, phase P1): our backend decides who may talk where; LiveKit (the SFU on
+the VDS, deploy/voice/) only checks the signature.
+
+A player gets a token for the room of HIS team on the server he is on: srv:<server address>:t<0|1>. The check uses the
+game server's roster (aa-server.mjs sends names + teams every 2 s through the relay): the account name must be on that
+server and on team 0 or 1 (spectators and players still connecting get none). Muted players may listen but not talk
+(canPublish false). Tokens live 10 minutes; LiveKit keeps a running connection, so a new token is only needed to
+join or switch rooms. Keys: AAC_VOICE_KEY / AAC_VOICE_SECRET (/etc/aac/voice.env), AAC_VOICE_URL for the client.
+
+JWT HS256 as LiveKit expects it (no external library): iss = API key, sub = identity (account id), name, metadata,
+video grant {room, roomJoin, canPublish, canSubscribe, canPublishData, canPublishSources, canUpdateOwnMetadata}."""
+import base64,hashlib,hmac,json,os,time
+
+TTL=600
+
+
+class VoiceError(Exception):
+    def __init__(self,status,message):super().__init__(message);self.status=status
+
+
+def _b64(b):return base64.urlsafe_b64encode(b).rstrip(b'=').decode()
+
+
+def sign(claims,secret):
+    head=_b64(json.dumps({'alg':'HS256','typ':'JWT'},separators=(',',':')).encode())
+    body=_b64(json.dumps(claims,separators=(',',':')).encode())
+    sig=_b64(hmac.new(secret.encode(),f'{head}.{body}'.encode(),hashlib.sha256).digest())
+    return f'{head}.{body}.{sig}'
+
+
+def room_name(address,team):return f'srv:{address}:t{int(team)}'
+
+
+class Voice:
+    def __init__(self,key=None,secret=None,url=None,clock=time.time):
+        self.key=key if key is not None else os.environ.get('AAC_VOICE_KEY','')
+        self.secret=secret if secret is not None else os.environ.get('AAC_VOICE_SECRET','')
+        self.url=url if url is not None else os.environ.get('AAC_VOICE_URL','wss://play.aao285.gg/voice')
+        self.clock=clock
+
+    def configured(self):return bool(self.key and self.secret)
+
+    def token(self,user,address,roster,muted=False):
+        """user: account dict; address: game server address; roster: [{name, team}] of that server."""
+        if not self.configured():raise VoiceError(503,'Voice chat is not set up on this server yet')
+        name=str(user.get('username') or '')
+        row=next((r for r in (roster or []) if str(r.get('name','')).lower()==name.lower()),None)
+        if not row:raise VoiceError(403,'Join this server first: voice is for the players on it')
+        team=row.get('team')
+        if team not in (0,1):raise VoiceError(403,'Pick a team first: voice is per team')
+        now=int(self.clock());room=room_name(address,team)
+        claims={'iss':self.key,'sub':str(user.get('id') or name.lower()),'nbf':now-5,'exp':now+TTL,'name':name,
+                'metadata':json.dumps({'name':name,'cc':user.get('country'),'team':team,'server':address}),
+                'video':{'room':room,'roomJoin':True,'canPublish':not muted,'canSubscribe':True,'canPublishData':False,
+                         'canPublishSources':['microphone'],'canUpdateOwnMetadata':False}}
+        return {'url':self.url,'token':sign(claims,self.secret),'room':room,'team':team,'canTalk':not muted,'expires':now+TTL}

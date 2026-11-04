@@ -27,5 +27,10 @@ install -o root -g root -m 644 "$HERE/livekit.yaml" /etc/aac/livekit.yaml
 install -o root -g root -m 644 "$HERE/aac-voice.service" /etc/systemd/system/aac-voice.service
 ufw allow 7881/tcp comment 'voice tcp' >/dev/null; ufw allow 7882/udp comment 'voice media' >/dev/null; ufw allow 3478/udp comment 'voice turn' >/dev/null
 systemctl daemon-reload; systemctl enable --now aac-voice; sleep 2; systemctl is-active aac-voice
+# the launcher backend signs the tokens with the same key
+mkdir -p /etc/systemd/system/aac-launcher.service.d
+printf "[Service]
+EnvironmentFile=-/etc/aac/voice.env
+" > /etc/systemd/system/aac-launcher.service.d/voice.conf; systemctl daemon-reload
 curl -fsS http://127.0.0.1:7880/ && echo " <- LiveKit answers on 127.0.0.1:7880"
 echo "Next: nginx location /voice/ (deploy/voice/nginx-voice.conf) and EnvironmentFile=/etc/aac/voice.env for aac-launcher."

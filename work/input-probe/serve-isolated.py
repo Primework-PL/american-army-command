@@ -19,6 +19,7 @@ from gif import Gifs,GifError
 from clans import Clans,ClanError
 from bugs import Bugs,BugError,STATUSES as BUG_STATUSES
 from suggestions import Suggestions,SuggestionError
+from voice import Voice,VoiceError
 from mail import Mail,MailError
 from mail_flows import Flows
 from comments import Comments,CommentError
@@ -64,6 +65,8 @@ CLANS=Clans(DATA/'aa-clans.json',ACCOUNTS);STATS.attach_clans(CLANS);ADMIN.clans
 BUGS=Bugs(DATA/'aa-bugs.json');ADMIN.bugs=BUGS
 # Suggestions (suggestions.py, aa-suggestions.json): "Suggest a change" on the launcher's right edge, votes, staff answers.
 IDEAS=Suggestions(DATA/'aa-suggestions.json');ADMIN.ideas=IDEAS
+# Team voice (voice.py, docs/VOICE-PLAN.md): tokens for the LiveKit SFU; keys in /etc/aac/voice.env
+VOICE=Voice()
 # Email (mail.py, mail_flows.py, docs/MAIL.md): templates, automations, the admin@ inbox; Mail in the admin console.
 MAIL=Mail(DATA,ACCOUNTS);COMMENTS=Comments(str(DATA/'aa-comments.json'),ACCOUNTS)
 FLOWS=Flows(MAIL,ACCOUNTS,STATS);TRACKER.on_progress=FLOWS.progress;ADMIN.mail=MAIL;ADMIN.flows=FLOWS
@@ -426,6 +429,14 @@ class Handler(SimpleHTTPRequestHandler):
    if path=='/api/bugs' or path.startswith('/api/bugs/'):return self._bugs(method,path,t)
    if path=='/api/ideas' or path.startswith('/api/ideas/'):return self._ideas(method,path,t)
    if path=='/api/staff/review':return self._staff_review(method,t)
+   if path=='/api/voice/token':
+    if method!='POST':return self._json(405,{'error':'Method not allowed'})
+    if cross_site(self.headers):return self._json(403,{'error':'Cross-site request refused'})
+    u=ACCOUNTS.user(t);ACCOUNTS.check_review(u);b=self._body();addr=str(b.get('server') or '').replace('srv:','')
+    srv=next((x for x in RELAY.server_list() if x.get('address')==addr),None)
+    if not srv:return self._json(404,{'error':'That server is not online'})
+    try:return self._json(200,VOICE.token(u,addr,srv.get('roster') or [{'name':n,'team':None} for n in srv.get('names',[])],muted=bool(ACCOUNTS.active_mute(u))))
+    except VoiceError as e:return self._json(e.status,{'error':str(e)})
    if method!='POST':raise AccountError(404,'Nieznany adres API')
    b=self._body()
    if path in ('/api/register','/api/login','/api/login-code/redeem'):PAC.gate_check(self._ip(),b.get('hwid'),b.get('macs'))
