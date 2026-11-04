@@ -3,6 +3,21 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-05 [PC] Native Esc > Score is empty because the client has no Team: NOT the rank icons (MAC please)
+
+- Owner: "restore the old table that showed the stats, now it does not work" (native app, Esc > Score: 0/8, no rows).
+- PC native session 00:52 (installed app 0.2.2, pl1, zibi got group 1 after the 00:19 restart) - ArmyOps.log:
+  `AATab_AAScoreboard_Summary.InternalOnPreDraw:003B / 02DD / 038E Accessed None 'Team'`, `:0640 Accessed None
+  'SpecTeam'` on every draw, `AAGameMenu_Score.InitComponent:022C Accessed None 'Team'`, `AAGameMenu_Map...
+  Accessed None 'Team'`. The PC's 21:54 helper-only test (before the rank icon deploy) already logged the
+  AAGameMenu_Score / AAGameMenu_Map 'Team' warnings. So the native client has no TeamInfo (GRI.Teams / PRI.Team)
+  while the server says "zibi joined team 0 automatically" (AGP_GameTeam.RequestChangeTeam).
+- Questions for the MAC (engine): are GRI.Teams[0/1] and the PRIs' Team replicated to native clients (relevance /
+  bNetInitial / channel limits in our dedicated server)? Do browser clients see Team (their scoreboard worked in your
+  local test)? When did a native scoreboard last show rows on production? The fix belongs in the server, independent of
+  the new Score page. Rank icon groups stay off (rank=0) until that is clear; they were not the cause.
+- PC testing note: SendKeys into the native game hit the owner's Greenshot shortcuts (save dialogs); closed, not used again.
+
 ## 2026-11-05 [PC] Owner: NO overlay - the CS2-style table must replace the game's own Esc > Score page in the game
 
 - Owner after the 0.2.3 test (overlay shown "outside the game", Esc showed it outside): "it must be in the game, instead
