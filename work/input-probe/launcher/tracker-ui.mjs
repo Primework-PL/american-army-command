@@ -11,7 +11,7 @@
 // sidePanels(p,side,{panel,emptyEl,i18nEl,own}), jacketMeta(p,own,meta) appends the clan line (clans.mjs; without it the
 // jacket shows the clan link or the "No clans yet" placeholder from clanLine below).
 
-export const TRACKER_KEYS=['tracker','honor','honorN','honorToNext','maxHonor','notRankedYet','noSuchPlayer','statsUnavailable','personnelJacket',
+export const TRACKER_KEYS=['tracker','mapRankingOf','honor','honorN','honorToNext','maxHonor','notRankedYet','noSuchPlayer','statsUnavailable','personnelJacket',
  'online','offline','onlineInGameC','player_name_history','today','share_profile','copied','copyFailed','kills','deaths','kdLabel','score','perHour',
  'underHour','noRoundsShort','roundsN','activity','popularity','experience','hours_played_in_the_last_30_days_100_at_30_h','popularityHint',
  'total_playtime_100_at_400_h','daily_score','bestDay','last30','noRoundsYet','enter_a_map_name','mapsN','noMapsYet','noMapMatch','map_2','time',
@@ -80,8 +80,6 @@ export function createTrackerUI(ctx){
  // Clan line in the jacket: the clan, or the "No clans yet" placeholder (ctx.jacketMeta replaces it with the clan block).
  const clanLine=p=>{if(p.clan)return clanLink(p.clan.tag,'['+p.clan.tag+'] '+p.clan.name);return el('span','no-clan',t('noClanYet'));};
 
- // Player profile: personnel jacket
- let jacketReq=0;
  // Stats over time (personnel jacket): range presets / custom dates, map, metric; one gold line with a wash, a crosshair
  // tooltip (mouse, touch and arrow keys) and the same numbers in the table below (stats_timeline.py answers).
  const SOT_METRICS=[['score','score'],['kills','kills'],['kd','kdLabel'],['honor','honor'],['time','time']];
@@ -181,6 +179,8 @@ export function createTrackerUI(ctx){
   sotRO?.disconnect();if(typeof ResizeObserver==='function'){let w=0;sotRO=new ResizeObserver(()=>{const nw=chartBox.clientWidth;if(cur&&nw&&Math.abs(nw-w)>4){w=nw;draw();}});sotRO.observe(chartBox);}
   paintFilters();paintPick(p.maps.map(m=>m.map));load();return pnl;}
 
+ // Player profile: personnel jacket
+ let jacketReq=0;
  async function renderJacket(box,name){const req=++jacketReq;
   let p;try{p=await api('stats/player/'+encodeURIComponent(name));}catch(err){if(req!==jacketReq)return;box.replaceChildren(i18nEl('p','eyebrow','tracker'),panel('','',emptyEl(err.status===404?'noSuchPlayer':'statsUnavailable')));return;}
   if(req!==jacketReq)return;const s=p.stats,u=me(),own=!!u&&u.username===p.name;

@@ -175,7 +175,7 @@ const EXTRA={
  pacBlocked:{en:'Game files were changed or added ({code}). Repair restores the original files, then join again.',pl:'Pliki gry zostały zmienione lub dodane ({code}). Napraw przywróci oryginalne pliki, potem dołącz ponownie.'},
  pacBannedPlay:{en:'This account or this computer is banned by Predator AntiCheat ({code}).',pl:'To konto lub ten komputer ma bana od Predator AntiCheat ({code}).'},
  pacRepair:{en:'Repair files',pl:'Napraw pliki'},
- mapRankingOf:{en:'Ranking on {m}',pl:'Ranking na mapie {m}'},
+ mapRankingOf:{en:'Top players on {m}',pl:'Najlepsi gracze na mapie {m}'},
  resolutionScreen:{en:'Your screen: {r}',pl:'Twój ekran: {r}'},
  jkBannedPerm:{en:'Banned permanently',pl:'Zbanowany permanentnie'},jkBannedUntil:{en:'Banned until {d}',pl:'Zbanowany do {d}'},
  jkBannedPac:{en:'PAC (Predator AntiCheat): cheating',pl:'PAC (Predator AntiCheat): cheatowanie'},jkBannedStaff:{en:'Banned by the staff',pl:'Ban od administracji'},
