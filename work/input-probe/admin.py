@@ -83,11 +83,12 @@ class AdminConsole:
         if not force and now-self._saved<60:return
         self._saved=now
         try:
-            with self.lock:data=json.dumps({t:x for t,x in self.sessions.items() if not self._expired(x,now)})
-            tmp=self.sessions_path.with_suffix('.tmp');fd=os.open(tmp,os.O_WRONLY|os.O_CREAT|os.O_TRUNC,0o600)
-            with os.fdopen(fd,'w') as f:f.write(data)
-            os.replace(tmp,self.sessions_path)
-        except OSError:pass
+            with self.lock:
+                data=json.dumps({t:x for t,x in self.sessions.items() if not self._expired(x,now)})
+                tmp=self.sessions_path.with_suffix('.tmp');fd=os.open(tmp,os.O_WRONLY|os.O_CREAT|os.O_TRUNC,0o600)
+                with os.fdopen(fd,'w') as f:f.write(data)
+                os.replace(tmp,self.sessions_path)
+        except (OSError,RuntimeError,ValueError):pass
     def login(self,name,password,code,ip='',remember=False):
         key=str(name or '').lower();now=time.time()
         with self.lock:
@@ -105,8 +106,9 @@ class AdminConsole:
     def session(self,token,touch=True):
         """touch=False for background refreshes, so an open tab alone does not keep the session alive."""
         s=self.sessions.get(token or '');now=time.time()
-        if not s or self._expired(s,now):
-            if self.sessions.pop(token or '',None):self._save_sessions()
+        if not s or self._expired(s,now) or str(s.get('name','')).lower() not in self._admins():  # removed admin: session ends
+            with self.lock:gone=self.sessions.pop(token or '',None)
+            if gone:self._save_sessions()
             raise AdminError(401,'Not signed in')
         if touch:s['last']=now;self._save_sessions(force=False)
         return s['name']
@@ -124,7 +126,9 @@ class AdminConsole:
         if not a or not totp_ok(a['totp'],code):raise AdminError(403,'Enter a current 2FA code to confirm this action')
     @staticmethod
     def _sid(token):return hashlib.sha256(token.encode()).hexdigest()[:12]
-    def logout(self,token):self.sessions.pop(token or '',None);self._save_sessions()
+    def logout(self,token):
+        with self.lock:self.sessions.pop(token or '',None)
+        self._save_sessions()
 
     # Read-only helpers
     @staticmethod
@@ -610,7 +614,8 @@ class AdminConsole:
             self.audit(who,'donation.record',body.get('name',''),{'amount':body.get('amount')},ip);return 200,msg,None
         if path=='/api/admin/security/revoke':
             sid=str(body.get('id',''));gone=[t for t,x in list(self.sessions.items()) if self._sid(t)==sid or (sid=='others' and t!=token)]
-            for t in gone:self.sessions.pop(t,None)
+            with self.lock:
+                for t in gone:self.sessions.pop(t,None)
             self._save_sessions()
             self.audit(who,'security.revoke',sid,{'sessions':len(gone)},ip);return 200,{'revoked':len(gone)},None
         raise AdminError(404,'Unknown admin address')

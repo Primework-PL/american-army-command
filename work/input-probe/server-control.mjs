@@ -128,6 +128,12 @@ export function createServerControl({currentMap=()=>'',getSession,log,getName,se
   if(who?.native&&requireApp()&&serverClass.tracked){
    if(!account)return pacKick(name,'Join through the AAO285 launcher: aao285.gg/downloads');
    if(account.toLowerCase()!==String(name).toLowerCase())return pacKick(name,'Play under your account name ('+account+')');}
+  // Browser clients (audit 4 Nov): on tracked servers the game page must come from a signed-in launcher (the relay
+  // socket has an account) and play under that account's name; otherwise a banned or waiting player could join from
+  // a private window. No answer from the backend (who===null) lets the player in, as before.
+  if(who&&!who.native&&requireApp()&&serverClass.tracked&&process.env.AAC_PAC_BROWSER_ACCOUNT!=='0'){
+   if(!account)return pacKick(name,'Sign in at play.aao285.gg to play on official servers');
+   if(account.toLowerCase()!==String(name).toLowerCase())return pacKick(name,'Play under your account name ('+account+')');}
   joined.set(name,ip);
   const ban=activeBan(account||name)||(account&&account.toLowerCase()!==name.toLowerCase()?activeBan(name):null);
   if(ban){await queue(s=>{const p=findPlayer(s,name);if(p){kick(s,p,'Banned from this server'+(ban.reason?': '+ban.reason:''));log(`ban: ${name} kicked (${ban.reason||'banned'})`);}}).catch(()=>{});return;}

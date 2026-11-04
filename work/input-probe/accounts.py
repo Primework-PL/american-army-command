@@ -102,7 +102,12 @@ class Accounts:
   """Profile settings: change the password. Accounts made with Google/Discord have none yet and may set one."""
   user=self.user(token)
   if not isinstance(new,str) or len(new)<8:raise AccountError(400,'Hasło musi mieć co najmniej 8 znaków')
-  if user.get('hash') and not hmac.compare_digest(user['hash'],self._hash(str(current or ''),user['salt'])):raise AccountError(401,'Obecne hasło jest nieprawidłowe')
+  # 5 wrong current passwords in 15 minutes: wait (each try is a slow hash; audit 4 Nov)
+  now=time.time();fails=[x for x in getattr(self,'_pw_fails',{}).get(user['username'],[]) if x>now-900]
+  if len(fails)>=5:raise AccountError(429,'Too many wrong passwords, try again in 15 minutes')
+  if user.get('hash') and not hmac.compare_digest(user['hash'],self._hash(str(current or ''),user['salt'])):
+   if not hasattr(self,'_pw_fails'):self._pw_fails={}
+   self._pw_fails[user['username']]=fails+[now];raise AccountError(401,'Obecne hasło jest nieprawidłowe')
   salt=secrets.token_hex(16)
   with self.lock:user['salt']=salt;user['hash']=self._hash(new,salt);self._save()
   self._emit('password.changed',user)
@@ -468,6 +473,11 @@ class Accounts:
    if other['username'] in user['friends'] and user['username'] in other['friends']:return {'status':'friends'}
    reqs=other.setdefault('friendRequests',[])
    new=not any(r['from'].lower()==user['username'].lower() for r in reqs)
+   if new:  # at most 20 new requests an hour per account: each one sends a mail (audit 4 Nov)
+    if not hasattr(self,'_fr_sent'):self._fr_sent={}
+    now=time.time();sent=[x for x in self._fr_sent.get(user['id'],[]) if x>now-3600]
+    if len(sent)>=20:raise AccountError(429,'Too many friend requests, try again later')
+    self._fr_sent[user['id']]=sent+[now]
    if new:reqs.append({'from':user['username'],'at':int(time.time())});del reqs[:-100];self._save()
   if new:self._emit('friend.added',other,{'actor':user})
   return {'status':'requested'}

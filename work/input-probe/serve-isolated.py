@@ -84,7 +84,9 @@ def geo_country(tz,accept_language=''):
  if c:return c
  m=re.search(r'[a-z]{2,3}-([A-Za-z]{2})\b',str(accept_language or ''))
  return m.group(1).lower() if m else None
-REVIEW_GATED=('/api/pac/status','/api/chat','/api/chat/react','/api/dm/send','/api/mm/queue','/api/mm/party/invite','/api/mm/party/accept')
+REVIEW_GATED=('/api/pac/status','/api/chat','/api/chat/react','/api/dm/send','/api/mm/queue','/api/mm/party/invite','/api/mm/party/accept',
+ # release audit (4 Nov): a waiting account also cannot make public changes or send things to other players
+ '/api/friends/add','/api/avatar','/api/rename','/api/report')
 CLIENT_ERR={}  # ip -> times of client error reports (10 per hour)
 PAC_RATE={}  # account id -> times of PAC reports (20 per 10 minutes)
 # Ranked matchmaking (matchmaking.py, docs/COMPETITIVE-PLAN.md): queues, ready check, veto, match servers, Elo, seasons.
@@ -255,6 +257,7 @@ class Handler(SimpleHTTPRequestHandler):
   try:
    status,body,new=ADMIN.handle(method,path,q,self._body() if method=='POST' else {},tok,ip)
   except (AdminError,AccountError,ReportError,ChatError,StaffError,BugError) as e:return self._json(getattr(e,'status',400),{'error':str(e)})
+  except ValueError:return self._json(400,{'error':'Bad request'})  # malformed JSON body
   if isinstance(body,dict) and '__html__' in body:
    # Mail previews and inbox messages (mail_admin.py): a document of its own for a sandboxed frame in the console,
    # inline styles and https pictures only, no scripts (nginx gives /api/admin/mail/render/ the same policy).
@@ -381,7 +384,8 @@ class Handler(SimpleHTTPRequestHandler):
     if native and peer:u=PAC.recent_account(peer,q.get('name'));gate=PAC.gate(peer)
     role=ACCOUNTS.role(u) if u else 'player';ban=ACCOUNTS.active_ban(u) if u else None
     nm=ACCOUNTS.find(q.get('name','')) if q.get('name') else None;nban=ACCOUNTS.active_ban(nm) if nm else None
-    if not (ban or nban) and u and (u.get('review') or {}).get('status') in ('pending','rejected'):nban={'reason':'Account waiting for approval by the AAO285 staff'}
+    for x in (u,nm):  # the socket's account and the account of the in-game name (audit 4 Nov: a waiting player in a private window)
+     if not (ban or nban) and x and (x.get('review') or {}).get('status') in ('pending','rejected'):nban={'reason':'Account waiting for approval by the AAO285 staff'}
     why=(ban or nban or gate or {}).get('reason')
     # heartbeat: seconds since the app's last beat from that IP, and whether this account's app sends beats at all
     beat=PAC.last_beat(u,peer) if native and u else None
@@ -586,6 +590,7 @@ class Handler(SimpleHTTPRequestHandler):
  def _clans(self,method,path,t):
   q=dict(urllib.parse.parse_qsl(urllib.parse.urlsplit(self.path).query));rest=urllib.parse.unquote(path[len('/api/clans'):].lstrip('/'))
   try:
+   if method=='POST':ACCOUNTS.check_review(ACCOUNTS.user(t))  # waiting accounts cannot make or change clans (audit 4 Nov)
    if method=='GET':
     if not rest:return self._json(*STATS.handle('/api/stats/clans',urllib.parse.urlsplit(self.path).query,t))
     if rest=='me':return self._json(200,CLANS.mine(ACCOUNTS.user(t)))
