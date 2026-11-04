@@ -1621,5 +1621,20 @@
 "rvStep1":"Account aangemaakt",
 "rvStep2":"E-mail bevestigd",
 "rvStep3":"Goedkeuring door het team",
-"rvHide":"Minimaliseren"
+"rvHide":"Minimaliseren",
+"joinHowT":"Hoe wil je spelen?",
+"joinAppName":"AAO285-app",
+"joinAppSubWin":"Geïnstalleerde launcher voor Windows: het originele spel, beste prestaties",
+"joinAppSubMac":"Geïnstalleerde launcher voor macOS",
+"joinBrowserName":"Browser",
+"joinBrowserSub":"Hier, niets te installeren",
+"joinRemember":"Mijn keuze onthouden",
+"joinAppOpening":"De AAO285-app wordt geopend...",
+"joinAppMissing":"De app ging niet open. Nog niet geïnstalleerd of ouder dan 0.1.9?",
+"joinAppDownload":"App downloaden",
+"joinBrowserInstead":"Speel in de browser",
+"joinWithNow":"Deelnemen via: {w} · wijzigen",
+"joinWithChange":"Volgende keer opnieuw vragen",
+"joinAskAgain":"Join game vraagt weer waar je wilt spelen.",
+"joinLinkGone":"Die server is nu niet online."
 }

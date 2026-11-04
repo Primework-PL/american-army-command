@@ -1621,5 +1621,20 @@
 "rvStep1":"Konto erstellt",
 "rvStep2":"E-Mail bestätigt",
 "rvStep3":"Freigabe durch das Team",
-"rvHide":"Minimieren"
+"rvHide":"Minimieren",
+"joinHowT":"Wie möchtest du spielen?",
+"joinAppName":"AAO285-App",
+"joinAppSubWin":"Installierter Launcher für Windows: das Originalspiel, beste Leistung",
+"joinAppSubMac":"Installierter Launcher für macOS",
+"joinBrowserName":"Browser",
+"joinBrowserSub":"Direkt hier, ohne Installation",
+"joinRemember":"Meine Wahl merken",
+"joinAppOpening":"Die AAO285-App wird geöffnet...",
+"joinAppMissing":"Die App hat sich nicht geöffnet. Noch nicht installiert oder älter als 0.1.9?",
+"joinAppDownload":"App herunterladen",
+"joinBrowserInstead":"Im Browser spielen",
+"joinWithNow":"Beitreten mit: {w} · ändern",
+"joinWithChange":"Beim nächsten Mal wieder fragen",
+"joinAskAgain":"Join game fragt wieder, wo du spielen willst.",
+"joinLinkGone":"Dieser Server ist gerade nicht online."
 }

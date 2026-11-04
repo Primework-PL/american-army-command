@@ -1621,5 +1621,20 @@
 "rvStep1":"Račun izrađen",
 "rvStep2":"E-pošta potvrđena",
 "rvStep3":"Odobrenje tima",
-"rvHide":"Smanji"
+"rvHide":"Smanji",
+"joinHowT":"Kako želiš igrati?",
+"joinAppName":"Aplikacija AAO285",
+"joinAppSubWin":"Instalirani launcher za Windows: originalna igra, najbolje performanse",
+"joinAppSubMac":"Instalirani launcher za macOS",
+"joinBrowserName":"Preglednik",
+"joinBrowserSub":"Ovdje, bez instalacije",
+"joinRemember":"Zapamti moj izbor",
+"joinAppOpening":"Otvaram aplikaciju AAO285...",
+"joinAppMissing":"Aplikacija se nije otvorila. Nije instalirana ili je starija od 0.1.9?",
+"joinAppDownload":"Preuzmi aplikaciju",
+"joinBrowserInstead":"Igraj u pregledniku",
+"joinWithNow":"Pridruživanje: {w} · promijeni",
+"joinWithChange":"Sljedeći put ponovno pitaj",
+"joinAskAgain":"Join game će ponovno pitati gdje igrati.",
+"joinLinkGone":"Taj poslužitelj trenutno nije online."
 }

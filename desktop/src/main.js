@@ -17,12 +17,15 @@ app.setName('AAO285');
 if(config.flag('user-data'))app.setPath('userData',path.resolve(String(config.flag('user-data'))));
 // second start: the first window comes to the front (second-instance); this process stops before any setup
 if(!app.requestSingleInstanceLock()){app.exit(0);}
+// aao285:// opens this app (installer registers it too; dev runs register electron + this folder)
+if(process.defaultApp){if(process.argv.length>=2)app.setAsDefaultProtocolClient('aao285',process.execPath,[path.resolve(process.argv[1])]);}else app.setAsDefaultProtocolClient('aao285');
 // Dual-GPU Macs: use the discrete GPU for the game. WebGPU itself is on by default in Electron (Chromium) on macOS
 // and Windows; --unsafe-webgpu turns it on where Chromium still keeps it behind a flag (Linux).
 app.commandLine.appendSwitch('force_high_performance_gpu');
 if(config.flag('unsafe-webgpu')||process.platform==='linux')app.commandLine.appendSwitch('enable-unsafe-webgpu');
 app.setAppLogsPath(path.join(app.getPath('userData'),'logs'));
 
+let pendingLink=(process.argv||[]).map(String).find(a=>/^aao285:/i.test(a))||null;
 let win=null,splash=null,installer=null,gameFiles=null,stats=null,nativeGame=null,pac=null,pacFindings=[],macRuntime=null,licenses=null;
 // no update install while ArmyOps.exe runs (audit 4 Nov: the hook existed but was never passed)
 const updates=new Updates({feed:config.flag('update-feed')||config.UPDATE_FEED,win:()=>win,log,gameRunning:()=>!!(nativeGame&&nativeGame.running())});
@@ -87,7 +90,8 @@ function createMain(){
   if(lvl==='warning'||lvl==='error')log('[page '+lvl+']',String(d.message).slice(0,800),d.sourceId?`(${d.sourceId}:${d.lineNumber})`:'');});
  // A page that hangs on a slow network still shows the window after a while (the splash says what is going on).
  setTimeout(reveal,25000);
- log('loading',START_URL);win.loadURL(START_URL);
+ const first=linkUrl(pendingLink);pendingLink=null;
+ log('loading',first||START_URL);win.loadURL(first||START_URL);
 }
 // Remembers the content size (the page's resolution) and the window position; a maximized window keeps the old size.
 function saveState(){
@@ -357,7 +361,21 @@ function setupIpc(){
 }
 
 // ---------------- start ----------------
-app.on('second-instance',()=>{if(win){if(win.isMinimized())win.restore();win.show();win.focus();}});
+app.on('second-instance',(e,argv)=>{const l=linkFrom(argv);if(l)return openLink(l);if(win){if(win.isMinimized())win.restore();win.show();win.focus();}});
+// aao285:// links (desktop 0.1.9, owner 4 Nov): Join game in a web browser can open the installed app with
+// aao285://join/<server address>; the app loads play.aao285.gg?server=<address>&join=1 and the page selects the server
+// and joins it (natively, as the app's own Join game). Windows hands the link over as an argument (first start or
+// second-instance), macOS through open-url. Only join links with a plain address are taken; while the game runs the
+// link only brings the window to the front.
+function linkFrom(argv){return (argv||[]).map(String).find(a=>/^aao285:/i.test(a))||null;}
+function linkUrl(url){if(!url)return null;let s=String(url);try{s=decodeURIComponent(s);}catch{}
+ const m=/^aao285:\/\/join\/([A-Za-z0-9.:_-]{3,64})\/?$/i.exec(s);if(!m){log('link ignored',s.slice(0,80));return null;}
+ const u=new URL(START_URL);u.searchParams.set('server',m[1]);u.searchParams.set('join','1');return u.href;}
+function openLink(url){if(!win){pendingLink=url;return;}
+ if(win.isMinimized())win.restore();win.show();win.focus();
+ if(nativeGame&&nativeGame.running()){log('link while the game runs: window to the front only');return;}
+ const u=linkUrl(url);if(u){log('link: join',u);win.loadURL(u);}}
+app.on('open-url',(e,url)=>{e.preventDefault();openLink(url);});
 app.on('window-all-closed',()=>{if(gameFiles&&gameFiles.state==='running')gameFiles.pause();
  if(nativeGame&&nativeGame.running()){log('quit: closing the game first');nativeGame.once('state',()=>{});nativeGame.close();
   const t0=Date.now();const wait=setInterval(()=>{if(!nativeGame.running()||Date.now()-t0>15000){clearInterval(wait);app.quit();}},300);return;}

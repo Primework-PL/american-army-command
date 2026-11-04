@@ -44,7 +44,7 @@ async function loadPack(l){if(l==='en'||l==='en-GB'||l==='pl'||PACKS[l])return;t
 const browserLang=()=>{for(const l of navigator.languages||[navigator.language]){const s=String(l||'').toLowerCase();if(s==='en-gb'||s==='en-ie')return 'en-GB';const c=s.split('-')[0];if(LANGS[c])return c;}return 'en';};
 // Texts the launcher needs that are not on the design screens (messages and states).
 const EXTRA={
- rvStep1:{en:'Account created',pl:'Konto utworzone'},rvStep2:{en:'E-mail confirmed',pl:'E-mail potwierdzony'},rvStep3:{en:'Approved by staff',pl:'Akceptacja admina'},rvHide:{en:'Minimize',pl:'Zwiń'},rvPendingT:{en:'Awaiting approval',pl:'Czeka na akceptację'},rvPending:{en:'Usually within 24 h. We will e-mail you.',pl:'Zwykle do 24 h. Dostaniesz maila.'},rvRejectedT:{en:'Account not approved',pl:'Konto nie zostało zaakceptowane'},rvRejected:{en:'The reason is in your e-mail. Questions: admin@aao285.gg',pl:'Powód jest w mailu. Pytania: admin@aao285.gg'},rvResend:{en:'Resend link',pl:'Wyślij link ponownie'},
+ joinHowT:{en:'How do you want to play?',pl:'Jak chcesz zagrać?'},joinAppName:{en:'AAO285 app',pl:'Aplikacja AAO285'},joinAppSubWin:{en:'Installed launcher for Windows: the original game, best performance',pl:'Zainstalowany launcher dla Windows: oryginalna gra, najlepsza wydajność'},joinAppSubMac:{en:'Installed launcher for macOS',pl:'Zainstalowany launcher dla macOS'},joinBrowserName:{en:'Browser',pl:'Przeglądarka'},joinBrowserSub:{en:'Right here, nothing to install',pl:'Tutaj, bez instalowania'},joinRemember:{en:'Remember my choice',pl:'Zapamiętaj mój wybór'},joinAppOpening:{en:'Opening the AAO285 app...',pl:'Otwieram aplikację AAO285...'},joinAppMissing:{en:'The app did not open. Not installed yet, or older than 0.1.9?',pl:'Aplikacja się nie otworzyła. Nie jest zainstalowana albo jest starsza niż 0.1.9?'},joinAppDownload:{en:'Download the app',pl:'Pobierz aplikację'},joinBrowserInstead:{en:'Play in the browser',pl:'Zagraj w przeglądarce'},joinWithNow:{en:'Joining with: {w} · change',pl:'Dołączanie: {w} · zmień'},joinWithChange:{en:'Ask me again next time',pl:'Pytaj ponownie następnym razem'},joinAskAgain:{en:'Join game will ask again where to play.',pl:'Join game znów zapyta, gdzie grać.'},joinLinkGone:{en:'That server is not online right now.',pl:'Ten serwer nie jest teraz online.'},rvStep1:{en:'Account created',pl:'Konto utworzone'},rvStep2:{en:'E-mail confirmed',pl:'E-mail potwierdzony'},rvStep3:{en:'Approved by staff',pl:'Akceptacja admina'},rvHide:{en:'Minimize',pl:'Zwiń'},rvPendingT:{en:'Awaiting approval',pl:'Czeka na akceptację'},rvPending:{en:'Usually within 24 h. We will e-mail you.',pl:'Zwykle do 24 h. Dostaniesz maila.'},rvRejectedT:{en:'Account not approved',pl:'Konto nie zostało zaakceptowane'},rvRejected:{en:'The reason is in your e-mail. Questions: admin@aao285.gg',pl:'Powód jest w mailu. Pytania: admin@aao285.gg'},rvResend:{en:'Resend link',pl:'Wyślij link ponownie'},
  frWants:{en:'wants to be your friend',pl:'chce zostać Twoim znajomym'},frAccept:{en:'Accept',pl:'Akceptuj'},frDecline:{en:'Decline',pl:'Odrzuć'},frBlock:{en:'Block',pl:'Zablokuj'},frSent:{en:'Friend request sent to {n}.',pl:'Wysłano zaproszenie do {n}.'},
  emailRequired:{en:'Enter your email address: the confirmation link goes there.',pl:'Wpisz swój adres e-mail: wyślemy na niego link potwierdzający.'},
  maintRestart:{en:'Update: the game servers restart in {t}. Rejoin afterwards (the launcher updates itself).',pl:'Aktualizacja: serwery gry zrestartują się za {t}. Potem wejdź ponownie (launcher zaktualizuje się sam).'},maintSoon:{en:'Update in {t}.',pl:'Aktualizacja za {t}.'},
@@ -998,10 +998,52 @@ document.addEventListener('visibilitychange',()=>{if(!gameAudio)return;const s={
 let worker=null,gameRunning=false,gameSize={width:1024,height:768},enterCount=0;
 $('#playGo').onclick=()=>{const srv=servers.find(x=>x.id===selectedServer);
  if(!srv)return launchError(t('joinPickServer'));if(srv.demo)return launchError(t('joinDemo'));if(srv.players>=srv.maxPlayers)return launchError(t('joinFull'));
- if(srv.password&&!$('#srvPassword').value){launchError(t('enterPassword'));$('#srvPassword').focus();return;}
- {const r=launchRequirement();if(r)return launchError(t(r));}
- launchGame({...srv,joinPassword:srv.password?$('#srvPassword').value:''});
- $('#srvPassword').value='';};
+ const inBrowser=()=>{if(srv.password&&!$('#srvPassword').value){launchError(t('enterPassword'));$('#srvPassword').focus();return;}
+  {const r=launchRequirement();if(r)return launchError(t(r));}
+  launchGame({...srv,joinPassword:srv.password?$('#srvPassword').value:''});
+  $('#srvPassword').value='';};
+ joinChooser(srv,inBrowser);};
+// Join game in a web browser on Windows / macOS (owner, 4 Nov): choose the browser or the installed AAO285 app (it is
+// opened through the aao285:// link, desktop 0.1.9+, with the server selected and joined). The desktop app and phones
+// join directly as before. "Remember my choice" is kept in localStorage (aaJoinWith); the line under Join game shows
+// it and clears it. If the app does not open within a few seconds, the window offers the download or the browser.
+const APP_OS=visitorOs();
+const canChooseApp=()=>!DESKTOP&&!MOBILE&&(APP_OS==='win'||APP_OS==='mac');
+function paintJoinWith(){let l=$('#joinWith');const w=canChooseApp()?localStorage.getItem('aaJoinWith'):null;
+ if(!w){l?.remove();return;}
+ if(!l){l=el('button','join-with');l.type='button';l.id='joinWith';$('#playGo').closest('.detail-actions').after(l);l.onclick=()=>{localStorage.removeItem('aaJoinWith');paintJoinWith();toast(t('joinAskAgain'));};}
+ l.textContent=t('joinWithNow',{w:w==='app'?t('joinAppName'):t('joinBrowserName')});l.title=t('joinWithChange');}
+function openInApp(srv,box){const before=Date.now();let left=false;const onBlur=()=>{left=true;};window.addEventListener('blur',onBlur,{once:true});
+ location.href='aao285://join/'+encodeURIComponent(srv.address||'');
+ setTimeout(()=>{window.removeEventListener('blur',onBlur);if(left||document.hidden){closeAll();return;}
+  if(!box||!box.isConnected)return;// the app did not take the link: probably not installed (or older than 0.1.9)
+  const n=box.querySelector('.jc-note');n.replaceChildren(el('span','',t('joinAppMissing')));
+  const dl=el('a','btn btn-primary btn-small',t('joinAppDownload'));dl.href='#/downloads';dl.onclick=()=>{closeAll();};
+  const br=el('button','btn btn-outline btn-small',t('joinBrowserInstead'));br.type='button';br.onclick=()=>{localStorage.removeItem('aaJoinWith');paintJoinWith();closeAll();box._browser?.();};
+  n.append(dl,br);n.classList.remove('hidden');},Date.now()-before+2500);}
+function joinChooser(srv,inBrowser){
+ if(!canChooseApp()||!srv.address)return inBrowser();
+ const saved=localStorage.getItem('aaJoinWith');
+ if(saved==='browser')return inBrowser();
+ let ov=$('#joinChoiceOverlay');
+ if(!ov){ov=el('div','overlay hidden');ov.id='joinChoiceOverlay';const w=el('section','window w560 modal join-choice');w.id='joinChoice';w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');ov.append(w);document.body.append(ov);}
+ const box=$('#joinChoice');box._browser=inBrowser;
+ const svg=p=>'<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+p+'</svg>';
+ const GLOBE=svg('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/>');
+ const WIN='<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M3 5.5 10.5 4.4v7.1H3zM11.5 4.3 21 3v8.5h-9.5zM3 12.5h7.5v7.1L3 18.5zM11.5 12.5H21V21l-9.5-1.3z"/></svg>';
+ const MAC='<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M16.4 12.6c0-2.4 2-3.5 2-3.6-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.2-2.8.8-3.5.8s-1.8-.8-3-.8C6.9 7.2 5.4 8.1 4.6 9.6c-1.7 2.9-.4 7.2 1.2 9.6.8 1.2 1.7 2.4 3 2.4 1.2-.1 1.6-.8 3.1-.8s1.8.8 3 .8c1.3 0 2.1-1.2 2.9-2.3.9-1.3 1.3-2.6 1.3-2.7-.1 0-2.6-1-2.7-4zM14.2 5.6c.6-.8 1.1-1.9 1-3-.9 0-2.1.6-2.7 1.4-.6.7-1.1 1.8-1 2.9 1 .1 2.1-.5 2.7-1.3z"/></svg>';
+ const tile=(cls,ico,title,sub,fn)=>{const b=el('button','jc-tile '+cls);b.type='button';const i=el('span','jc-ico');i.innerHTML=ico;const tx=el('span','jc-txt');tx.append(el('strong','',title),el('span','',sub));b.append(i,tx);b.onclick=fn;return b;};
+ const remember=el('input');remember.type='checkbox';remember.id='jcRemember';const rl=el('label','check jc-remember');rl.htmlFor='jcRemember';rl.append(remember,el('span','',t('joinRemember')));
+ const keep=w=>{if(remember.checked){localStorage.setItem('aaJoinWith',w);paintJoinWith();}};
+ const note=el('div','jc-note hidden');
+ const head=el('div','modal-head');const hw=el('div');hw.append(el('h2','',t('joinHowT')),el('p','sub',srv.name));const cl=el('button','btn btn-outline',t('close'));cl.type='button';cl.dataset.close='';head.append(hw,cl);
+ const app=tile('jc-app',APP_OS==='mac'?MAC:WIN,t('joinAppName'),t(APP_OS==='mac'?'joinAppSubMac':'joinAppSubWin'),()=>{keep('app');note.replaceChildren(el('span','jc-wait',t('joinAppOpening')));note.classList.remove('hidden');openInApp(srv,box);});
+ const web=tile('jc-web',GLOBE,t('joinBrowserName'),t('joinBrowserSub'),()=>{keep('browser');closeAll();inBrowser();});
+ const tiles=el('div','jc-tiles');tiles.append(app,web);
+ box.replaceChildren(head,tiles,rl,note);
+ if(saved==='app'){open('joinChoice');app.click();return;}
+ open('joinChoice');}
+paintJoinWith();
 // Starts the game for a server or a training mission: {name, map, mapPackage, gameClass, listen}. Join game and the
 // training missions use the same path (download panel, menu theme, then straight into the map).
 // Every start error is shown where the player looks: the server card's status line and a toast (on phones the status
@@ -2022,9 +2064,10 @@ var OFFLINE=initOfflineFiles({t,api,toast,me:()=>me,mobile:MOBILE,loc});if(me)OF
 initMobileApp({t,links:PROJECT_LINKS,isPlaceholder});applyLiveSettings();route();await refreshServers();presence();await checkOAuthReturn();openLinkedServer();
 if(DESKTOP&&!me&&!pendingInfo&&$('#authOverlay').classList.contains('hidden'))open('auth');// desktop app: sign in first
 // aao285.gg/servers links its Join buttons here as ?server=<address> (or the server name): select it and open the server browser.
-function openLinkedServer(){const q=new URLSearchParams(location.search),want=q.get('server');if(!want)return;q.delete('server');
+function openLinkedServer(){const q=new URLSearchParams(location.search),want=q.get('server');if(!want)return;q.delete('server');const q0join=q.get('join')==='1';q.delete('join');
  history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash);
  const s=servers.find(x=>x.address===want||x.id===want||x.id==='srv:'+want)||servers.find(x=>x.name.toLowerCase()===want.toLowerCase());if(s){selectedServer=s.id;renderServers();}
- if(!me){afterAuth='play';return open('auth');}open('play');}
+ if(!me){afterAuth='play';return open('auth');}open('play');
+ if(q0join&&s)setTimeout(()=>{if(!$('#playGo').disabled)$('#playGo').click();},400);else if(q0join)toast(t('joinLinkGone'));}
 // the start check in launcher.html: the module ran to the end (buttons work)
 window.__aaoReady=true;

@@ -1377,3 +1377,24 @@ body.hub .page-view .page{padding:var(--frame-top) var(--frame-x) calc(var(--fra
  body.hub .server-detail .detail-actions{left:var(--hub-w);bottom:0;padding:8px max(12px,env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) 12px}
  body.hub .chat-toast{bottom:calc(84px + env(safe-area-inset-bottom))}
 }
+
+/* Join game chooser in a web browser (launcher.js joinChooser): installed app or the browser */
+.join-choice{display:flex;flex-direction:column;gap:18px}
+.jc-tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.jc-tile{display:flex;flex-direction:column;align-items:flex-start;gap:14px;padding:20px;border:1px solid rgba(255,255,255,.12);border-radius:16px;background:rgba(255,255,255,.04);color:inherit;font:inherit;text-align:left;cursor:pointer;transition:border-color .15s,background .15s,transform .15s}
+.jc-tile:hover,.jc-tile:focus-visible{border-color:var(--aac-gold);background:rgba(217,164,65,.1);transform:translateY(-2px)}
+.jc-ico{display:grid;place-items:center;width:52px;height:52px;border-radius:14px;background:rgba(255,255,255,.07)}
+.jc-ico svg{width:28px;height:28px}
+.jc-app .jc-ico{background:rgba(217,164,65,.16);color:var(--aac-gold)}
+.jc-txt{display:flex;flex-direction:column;gap:4px}
+.jc-txt strong{font-family:var(--aac-font-display);font-size:20px;letter-spacing:.05em;text-transform:uppercase;color:#f3ead6}
+.jc-txt span{font-size:13.5px;color:var(--aac-text-2);line-height:1.4}
+.jc-remember{display:flex;align-items:center;gap:9px;font-size:14px;color:var(--aac-text-2);cursor:pointer}
+.jc-remember input{width:18px;height:18px;accent-color:var(--aac-gold);margin:0}
+.jc-note{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:12px 14px;border-radius:12px;background:rgba(217,164,65,.08);border:1px solid rgba(217,164,65,.25);font-size:14px}
+.jc-note>span:first-child{flex:1 1 100%}
+.jc-wait::before{content:"";display:inline-block;width:12px;height:12px;margin-right:9px;vertical-align:-1px;border:2px solid var(--aac-gold);border-right-color:transparent;border-radius:50%;animation:jcSpin .8s linear infinite}
+@keyframes jcSpin{to{transform:rotate(360deg)}}
+.join-with{display:block;margin:8px 0 0 auto;padding:0;border:0;background:none;color:var(--aac-text-3,#8c949c);font:inherit;font-size:12.5px;cursor:pointer;text-decoration:underline dotted}
+.join-with:hover{color:var(--aac-gold-text)}
+@media (max-width:560px){.jc-tiles{grid-template-columns:1fr}}

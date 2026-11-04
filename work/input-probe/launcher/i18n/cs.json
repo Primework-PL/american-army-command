@@ -1621,5 +1621,20 @@
 "rvStep1":"Účet vytvořen",
 "rvStep2":"E-mail potvrzen",
 "rvStep3":"Schválení týmem",
-"rvHide":"Minimalizovat"
+"rvHide":"Minimalizovat",
+"joinHowT":"Jak chceš hrát?",
+"joinAppName":"Aplikace AAO285",
+"joinAppSubWin":"Nainstalovaný launcher pro Windows: původní hra, nejlepší výkon",
+"joinAppSubMac":"Nainstalovaný launcher pro macOS",
+"joinBrowserName":"Prohlížeč",
+"joinBrowserSub":"Přímo tady, bez instalace",
+"joinRemember":"Zapamatovat volbu",
+"joinAppOpening":"Otevírám aplikaci AAO285...",
+"joinAppMissing":"Aplikace se neotevřela. Není nainstalovaná, nebo je starší než 0.1.9?",
+"joinAppDownload":"Stáhnout aplikaci",
+"joinBrowserInstead":"Hrát v prohlížeči",
+"joinWithNow":"Připojení přes: {w} · změnit",
+"joinWithChange":"Příště se znovu zeptat",
+"joinAskAgain":"Join game se znovu zeptá, kde hrát.",
+"joinLinkGone":"Ten server teď není online."
 }
