@@ -3,6 +3,24 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-04 [PC] Join game in a browser: app or browser; desktop 0.1.9 (Windows) live; count follows the player list; review card
+
+- **Join game in a web browser** (b37ab6d, live): on Windows / macOS (not the app, not phones) Join game asks "How do
+  you want to play?": AAO285 app (Windows / Apple icon) or Browser, "Remember my choice" (aaJoinWith; the line under
+  Join game shows it, a click clears it). The app tile opens `aao285://join/<server address>`; if nothing takes the
+  link within ~2.5 s the window offers Download the app / Play in the browser. In the app Join game stays direct.
+- **Desktop 0.1.9 (Windows) published**: registers aao285:// (NSIS protocols + setAsDefaultProtocolClient); a link
+  (first start argv, second-instance, macOS open-url) loads play.aao285.gg?server=<address>&join=1 and the page selects
+  the server and presses Join (native). Tested: unpacked build with a test profile + link -> "loading
+  https://play.aao285.gg/?server=10.88.0.1&join=1" (test registry key removed afterwards). AAO285-Setup-0.1.9.exe
+  SHA-256 810b5da6...82b4c, zip 18de2f2e...342f0; latest.json version/winVersion 0.1.9; Downloads link 0.1.9.
+  **MAC task:** build macOS 0.1.9 from main (protocols are in desktop/package.json -> CFBundleURLTypes), zip, latest.json
+  macVersion; the launcher's Mac tile works once a Mac app 0.1.9+ is installed.
+- **Server list count** (fef2509, live): "1 / 24" with an empty list -> the count now follows the player list (servers
+  with a roster), roster sent every 2 s.
+- **Account review card** (be218ec, acf4930, live): shield badge, "Awaiting approval", one line, steps Account
+  created / E-mail confirmed / Approved by staff, minimize to a pill; rejected = red card.
+
 ## 2026-11-04 [PC] Suggest a change, approvals on play, mail live, default avatar, honor at join; MAC task: scoreboard ranks and badges
 
 - **Suggest a change** (09adef7, live): a tab on the launcher's right edge for signed-in players (hidden in game and
