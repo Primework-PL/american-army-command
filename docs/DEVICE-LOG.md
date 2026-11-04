@@ -3,6 +3,14 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-04 [MAC] Owner: launcher for Windows XP SP3 too -> plan in docs/XP-LAUNCHER-PLAN.md
+
+- The Electron app can't run on XP (Chromium dropped XP in 2016), and our servers speak TLS 1.2+ only (XP Schannel is
+  TLS 1.0): the XP launcher is a small native launcher around ArmyOps.exe with its own TLS 1.2 (mbedTLS) and bundled
+  Let's Encrypt roots. Plan, options A (C/Win32 + mbedTLS, recommended) and B (C# .NET 4.0 + BouncyCastle), compat mode
+  and test plan in docs/XP-LAUNCHER-PLAN.md. Waiting for the owner: who builds it (the PC has Windows and aao285-run.cs)
+  and whether he has an XP ISO for a VM.
+
 ## 2026-11-04 [MAC] Live map change works for browser clients (admin map change, RestartMap, rotation); not deployed
 
 - Cause of the "crash" on a server travel: the client gets PreClientTravel and browses to `<server>/<map>`; when the server
