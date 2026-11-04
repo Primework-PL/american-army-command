@@ -15,11 +15,11 @@ const PROJECT_LINKS={
  vipPrice:'[AMOUNT]€',                 // Donate panel: monthly VIP donation
  supportUrl:'[SUPPORT_URL]',           // Donate button: donation page (PayPal, Patronite, Ko-fi...)
  discordInvite:'discord.gg/qvRBXsCzH',  // Discord modal: invite shown and opened
- desktopLauncher:'[DESKTOP_LAUNCHER_URL]', // Downloads: Windows installer of the desktop launcher (desktop/dist/AAO285-Setup-<v>.exe)
+ desktopLauncher:'https://aao285.gg/downloads/AAO285-Setup-0.1.0.exe', // Downloads: Windows installer of the desktop launcher (desktop/dist/AAO285-Setup-<v>.exe)
  desktopLauncherMac:'[DESKTOP_LAUNCHER_MAC_URL]',
  desktopLauncherMacIntel:'[DESKTOP_LAUNCHER_MAC_INTEL_URL]', // Downloads: macOS Intel zip (-mac-x64.zip)
  // Downloads: macOS zip (desktop/dist/AAO285-<v>-mac-arm64.zip; Intel: -mac-x64.zip)
- desktopLauncherMeta:'',               // Downloads: e.g. 'v0.1.0 · Windows 117 MB · macOS 140 MB'
+ desktopLauncherMeta:'v0.1.0 · Windows 117 MB · SHA-256 4510ce86…c8c07a',             // Downloads: e.g. 'v0.1.0 · Windows 117 MB · macOS 140 MB'
 };
 // Donate hidden for now (owner's decision 2026-11-03): true brings back the button, panel and slider.
 const DONATE_ENABLED=false;document.body.classList.toggle('no-donate',!DONATE_ENABLED);
