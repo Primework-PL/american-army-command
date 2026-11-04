@@ -3,6 +3,16 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-05 [MAC] Desktop 0.2.2 for macOS and Linux (all platforms on 0.2.2 now)
+
+- Owner asked whether Windows and Mac are in step. They were not: Windows 0.2.2 (PC), macOS/Linux still 0.2.0, so the
+  Mac Wine path lacked the fast grenade draw, the grenade switch during a throw and joins without the original menu
+  (all in aao285-run.exe). Built from main (bundled aao285-run.exe md5 7f9c97f0..., same as desktop/native).
+- AAO285-0.2.2-mac-arm64.zip cccd9340...8416, -mac-x64.zip b4ef7516...ba5e, -linux-x86_64.zip (AppImage, 0755)
+  47db07b0...084e; SHA-256 checked on the VDS; latest.json mac/macIntel/linux + macVersion/linuxVersion 0.2.2
+  (backup /root/backup-latest-*). Downloads links in launcher.js PROJECT_LINKS and site/download updated and deployed
+  (live = PC's fd259ba/352d2ae before replacing). Forced updates (PC) are page-side, so no desktop rebuild needed for them.
+
 ## 2026-11-05 [PC] Launcher updates are forced now (owner: "always force")
 
 - latest.json `required: true` (live; backup /root/latest.json.bak-*): updates.js makes a newer version of the app's

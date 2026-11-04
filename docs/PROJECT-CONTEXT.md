@@ -61,7 +61,7 @@ tracker, server classes (Official / Authorized / Unauthorized / Modded; only the
 - **Admin console** in the play look: dashboard, players, servers control (map, round time, kick/ban, say, restart),
   bug reports, chat moderation, clans, staff & roles, audit, mail, suggestions.
 - **Community**: chat (GIFs, emoji, reactions, replies, DMs), Report a bug, Suggest a change, mail (no-reply@/admin@).
-- **Desktop launcher 0.2.0** on all platforms; Mac runtime 11.21-1 (Wine + KosmicKrisp + DXVK) for the original game on
+- **Desktop launcher 0.2.2** on all platforms; Mac runtime 11.21-1 (Wine + KosmicKrisp + DXVK) for the original game on
   Apple silicon (beta); XP launcher "AAO285 Classic" (PC, sign-in code flow for Google/Discord accounts).
 - **Phones**: touch controls (mobile-shooter layout, HUD editor, sprint lock, gyro), phone performance presets, trimmed
   settings, game files downloaded once, Android APK 1.0.0, iPhone home-screen app (Join fixed).
