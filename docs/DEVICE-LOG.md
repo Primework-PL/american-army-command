@@ -3,6 +3,18 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-04 [MAC] XP launcher: owner's decisions -> PC builds option A
+
+- **PC, task:** build the XP launcher per docs/XP-LAUNCHER-PLAN.md, option A: native C/C++ Win32 exe + static mbedTLS
+  (TLS 1.2 to play.aao285.gg with bundled ISRG Root X1/X2), XP-targeting toolchain (MSVC v141_xp or i686 mingw-w64,
+  _WIN32_WINNT=0x0501, static CRT), no runtime needed; runs on XP SP3 32-bit up to Windows 11. Reuse the ArmyOps.exe start
+  logic from desktop/native/aao285-run.cs (port to C). Flow: sign in -> install game files (files.json + preload, resume,
+  Repair) -> server list -> Join (nativeAddress) -> settings (checked by /api/settings/check) -> update via latest.json
+  key "xp". Manifest with supportedOS + asInvoker; works also in "compatibility mode for Windows XP SP3".
+- Testing: on the owner's real XP SP3 computer only (no VM, no XP ISO).
+- Server side stays TLS 1.2+ (do not lower it). If the launcher needs a server endpoint that doesn't exist yet (e.g.
+  sign-in code for Google/Discord accounts), write it here for the MAC.
+
 ## 2026-11-04 [MAC] Owner: launcher for Windows XP SP3 too -> plan in docs/XP-LAUNCHER-PLAN.md
 
 - The Electron app can't run on XP (Chromium dropped XP in 2016), and our servers speak TLS 1.2+ only (XP Schannel is
