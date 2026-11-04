@@ -16,7 +16,7 @@ owner's test), **done** (owner confirmed), **owner** (waits for the owner), **la
 | 8 | Settings in Classic like ours or better (graphics, sound, ini upload) | PC | **live** | Tabs Video/Audio/Controls/Game/.ini/Game files; 0.1.2 adds Auto and game-menu read-back. |
 | 9 | Team voice chat (push-to-talk V, speaking overlay) | PC + owner | **owner** | Backend live; owner runs install-livekit.sh on the VDS, then PC builds the client. |
 | 10 | Browser: changes in the game's own menu come back into the account | PC | **live** | 04d6ffd: on leave the browser compares the game's ini with the session start and saves what changed (mouse, invert, volumes, brightness / contrast / gamma). Owner: change e.g. sensitivity in the game menu, leave, check Settings. |
-| 11 | Staff join: "You do not have sufficient rights to be a player administrator" message | PC | **todo** | |
+| 11 | Staff join: "You do not have sufficient rights to be a player administrator" message | PC + MAC | **built** | Not from the AA packages text (no plain strings); likely bPlayerAdmin on an official server without AA authorization (Default.ini: "Authorization is required to have player admins"). Built: AAC_ADMIN_NO_PLAYER_FLAG=1 sets only bAdmin. MAC: test with a staff headless client (message gone? kick / restartmap still work?), then the PC turns it on. |
 | 12 | test-matchmaking.py fails on the VDS (1v1 pool) | PC | **todo** | Not from recent changes. |
 | 13 | Half-time side swap after 6 rounds? (now after 4) | owner | **owner** | Say yes -> roundsPerMatch 12. |
 | 14 | Native "Failure: BG" check with the DEV icon | owner | **owner** | Join + leave twice with ArmyOps.exe. |

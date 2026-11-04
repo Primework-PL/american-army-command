@@ -102,8 +102,13 @@ export function createServerControl({currentMap=()=>'',getSession,log,getName,se
  // RestartMap, ForceClass, CommandPost...) then checks PlayerReplicationInfo.bAdmin. A staff player who is already in
  // the game is made a player admin: bPlayerAdmin + bAdmin on his PRI (replicated) and the engine's private copy of
  // both (test-core setAdminFlags), what a PAPassword login gives.
+ // Staff see "You do not have sufficient rights to be a player administrator on this official server" when they join
+ // (owner, 4 Nov): Default.ini says player admins need the (gone) AA authorization. AAC_ADMIN_NO_PLAYER_FLAG=1 sets only
+ // bAdmin (what the admin commands check) and leaves bPlayerAdmin off; off by default until a test with staff clients
+ // shows the commands still work and the message is gone (DEVICE-LOG 4 Nov, OWNER-TASKS 11).
+ const playerAdminFlag=process.env.AAC_ADMIN_NO_PLAYER_FLAG!=='1';
  const adminLogin=(s,p)=>{const pri=s.readProperties(p.controller,['PlayerReplicationInfo']).PlayerReplicationInfo;if(!pri)return {ok:false,error:'no PRI'};
-  const r=s.setAdminFlags(pri,true,true);if(!r.ok)return r;const gi=one(s,'GameInfo');if(gi){const n=s.readProperties(gi,['NumAdmins']).NumAdmins;if(Number.isInteger(n))s.writeProperty(gi,'NumAdmins',n+1);}
+  const r=s.setAdminFlags(pri,true,playerAdminFlag);if(!r.ok)return r;const gi=one(s,'GameInfo');if(gi){const n=s.readProperties(gi,['NumAdmins']).NumAdmins;if(Number.isInteger(n))s.writeProperty(gi,'NumAdmins',n+1);}
   return {ok:!!s.readProperties(pri,['bAdmin']).bAdmin};};
  // PAC Anticheat 1.0 on our servers: banned accounts / networks / computers are kicked; on tracked servers a native PC
  // client has to come through our app (desktop app or XP launcher: it checks in with the MAC and machine id) and play
