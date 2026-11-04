@@ -236,7 +236,7 @@ export function createDeviceInterface({view,registerMethod,backend,recreateBacke
   if(slot===65){if(a(1)>15)return done(INVALID);if(a(2)){const o=resources.get(a(2));if(!o||o.kind!=='texture')return done(INVALID);}state.textures.set(a(1),a(2));return done(0);}
   if(slot===81||slot===82){const type=a(1);const primitives=slot===81?a(3):a(6);const stream=state.streams.get(0);
    if(!inScene||type<1||type>6||primitives<1||!stream||!stream.buffer||!stream.stride)return done(INVALID);
-   if(state.renderTarget!==backBuffer.pointer){own.draw={type,primitives,skipped:'render-target texture bound; render-to-texture not implemented'};return done(0);}
+   if(state.renderTarget!==backBuffer.pointer){own.draw={type,primitives,skipped:'render-target texture bound; render-to-texture not implemented'};backend.noteSkip?.('render-to-texture '+(resources.get(state.renderTarget)?.width||'?')+'x'+(resources.get(state.renderTarget)?.height||'?'));return done(0);}
    const buffer=resources.get(stream.buffer);if(!buffer||buffer.kind!=='vertexBuffer')return done(INVALID);
    if(!fvf&&!state.vertexDeclaration)return done(INVALID);const draw={type,primitives,fvf,declaration:state.vertexDeclaration?resources.get(state.vertexDeclaration)?.summary:null,shaders:{vertex:state.vertexShader,pixel:state.pixelShader},stride:stream.stride,vertexBuffer:stream.buffer,textures:[...state.textures.entries()].filter(([,t])=>t).map(([stage])=>stage)};
    if(slot===82){const indices=resources.get(state.indices);if(!indices||indices.kind!=='indexBuffer')return done(INVALID);Object.assign(draw,{indexBuffer:state.indices,baseVertex:a(2)|0,minIndex:a(3),vertices:a(4),startIndex:a(5)});}else draw.startVertex=a(2);

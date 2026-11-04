@@ -48,8 +48,10 @@ function combiner(stages,problems){
   if(!OPS[colorOp]){problems.push('stage '+s+' colour op '+colorOp);break;}
   if(!OPS[alphaOp]||alphaOp===1&&s===0){problems.push('stage '+s+' alpha op '+alphaOp);break;}
   const generated=st.coordIndex&0xffff0000,set=Math.min(st.coordIndex&0xffff,3);
-  const source=generated===0?`vec4f(in.t${set},0.0,1.0)`:generated===0x10000?'vec4f(normalize(in.cnormal),1.0)':generated===0x20000?'vec4f(in.cpos,1.0)':generated===0x30000?'vec4f(reflect(normalize(in.cpos),normalize(in.cnormal)),1.0)':null;
+  const source=generated===0?(st.transform?`vec4f(in.t${set},1.0,0.0)`:`vec4f(in.t${set},0.0,1.0)`):generated===0x10000?'vec4f(normalize(in.cnormal),1.0)':generated===0x20000?'vec4f(in.cpos,1.0)':generated===0x30000?'vec4f(reflect(normalize(in.cpos),normalize(in.cnormal)),1.0)':null;
   if(!source){problems.push('stage '+s+' generated texture coordinates 0x'+st.coordIndex.toString(16));break;}
+  // D3D fixed function pads a 2D texture coordinate to (u,v,1,0) for the texture transform: the 2D translation sits
+  // in the matrix's third row (_31,_32), as UE2's TexPanner/TexRotator/TexScaler write it (radar map and compass).
   const uv=st.transform?`(u.texMat[${s}]*${source}).xy`:`(${source}).xy`;
   // Every stage samples (uniform control flow); an unbound stage reads the 1x1 white texture.
   src+=` { let tex=textureSample(t${s},s${s},${uv});var a0=${arg(st.colorArg0,problems)};var a1=${arg(st.colorArg1,problems)};var a2=${arg(st.colorArg2,problems)};let c=(${OPS[colorOp]});`;
@@ -302,7 +304,7 @@ export function createWebGPUBackend(canvas,gpu,{events=cappedLog(),log=()=>{}}={
   if(upCursor+data.byteLength>UP_RING)flush();queue.writeBuffer(upRing,upCursor,data);const p=beginPass();p.setPipeline(upPipeline);p.setViewport(0,0,W,H,0,1);p.setScissorRect(0,0,W,H);p.setVertexBuffer(0,upRing,upCursor,data.byteLength);p.draw(vertices.length);upCursor+=(data.byteLength+255)&~255;
  }
  const ready=()=>!disposed&&!lost;
- return {ready,states,renderer:'WebGPU',geometry:{events,caches:()=>({pipelines:pipelines.size,buffers:buffers.size,textures:textures.size})},
+ return {ready,states,renderer:'WebGPU',noteSkip:k=>skippedWhy.set(k,(skippedWhy.get(k)||0)+1),geometry:{events,caches:()=>({pipelines:pipelines.size,buffers:buffers.size,textures:textures.size})},
   drawBuffers(payload){if(!ready())throw new Error('Device lost');return draw(payload);},
   releaseResource(resource){const map=resource.kind==='texture'?textures:buffers;const e=map.get(resource.pointer);if(!e)return;if(e.texture)retire('texture',e.texture);else retire('buffer',e.buffer,e.size,e.usage);map.delete(resource.pointer);if(resource.kind==='texture')texGroups.clear();},
   draw(vertices){if(!ready())throw new Error('Device lost');drawUP(vertices);},

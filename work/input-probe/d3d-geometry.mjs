@@ -65,7 +65,7 @@ export function combinerSource(stages,problems){
   if(!OPS[alphaOp]||alphaOp===1&&s===0){problems.push('stage '+s+' alpha op '+alphaOp);break;}
   const generated=st.coordIndex&0xffff0000,set=st.coordIndex&0xffff;
   // D3DTSS_TCI_*: 0x10000 camera-space normal, 0x20000 camera-space position, 0x30000 camera-space reflection vector; anything else stops here.
-  const source=generated===0?'vec4(vTexcoord'+Math.min(set,3)+',0.0,1.0)':generated===0x10000?'vec4(normalize(vCameraNormal),1.0)':generated===0x20000?'vec4(vCameraPosition,1.0)':generated===0x30000?'vec4(reflect(normalize(vCameraPosition),normalize(vCameraNormal)),1.0)':null;
+  const source=generated===0?(st.transform?'vec4(vTexcoord'+Math.min(set,3)+',1.0,0.0)':'vec4(vTexcoord'+Math.min(set,3)+',0.0,1.0)'):generated===0x10000?'vec4(normalize(vCameraNormal),1.0)':generated===0x20000?'vec4(vCameraPosition,1.0)':generated===0x30000?'vec4(reflect(normalize(vCameraPosition),normalize(vCameraNormal)),1.0)':null;
   if(!source){problems.push('stage '+s+' generated texture coordinates 0x'+st.coordIndex.toString(16));break;}
   const sample=st.bound?'texture(uTexture'+s+', '+(st.transform?'(uTextureMatrix'+s+'*'+source+').xy':'('+source+').xy')+')':'vec4(0.0)';
   src+=' { vec4 tex='+sample+';vec4 a0='+argExpression(st.colorArg0,problems)+';vec4 a1='+argExpression(st.colorArg1,problems)+';vec4 a2='+argExpression(st.colorArg2,problems)+';vec4 c=('+OPS[colorOp]+');';

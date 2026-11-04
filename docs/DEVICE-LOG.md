@@ -3,6 +3,29 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-04 [MAC] Radar/compass fixed (texture transform); grenades work; SF Snake Plain co-op in the browser; not deployed
+
+- Radar/compass (item 5): the HUD radar is the map overview through a TexRotator/TexScaler (stage 0, texture transform)
+  masked by a circle (stage 1 alpha), plus the compass ring with its own rotation. Both renderers fed a 2D texture
+  coordinate to the texture matrix as (u,v,0,1); D3D's fixed function pads it to (u,v,1,0), so the 2D translation in the
+  matrix's third row (_31,_32, where UE2 writes it) was dropped: the map showed the wrong area and the compass ring sampled
+  outside its texture (invisible). d3d-webgpu.mjs and d3d-geometry.mjs (WebGL2) now pad (u,v,1,0) when a stage has a
+  transform. Checked in headless Chrome, WebGPU: free roam Urban Assault and a dedicated-server client show the map
+  inside the disc and the ring with N/NE/E/... letters (before: no ring, map unclipped in free roam / black disc online).
+  Every TexPanner/TexRotator/TexScaler material in the world gets the same correction. d3d-device.mjs: draws into a render
+  target texture are now counted in the "[webgpu] skipped" line (render-to-texture is still not implemented; the radar
+  does not use it).
+- Grenades (item 3): `Digit2` is the M67 frag (4 = flashbang, 3 = smoke). Thrown after "--- Mission Starting ---"
+  (weapons are locked during the Mission Preparation Period; duel.mjs' old start regex matched the prep message itself):
+  dedicated server with one player (flash 2x, smoke, frag: "Frag Out!", health drop, no crash) and a two-player duel
+  where the frag at the victim's feet killed him and rounds 2-3 followed (engine-agent duel-frag.mjs, FRAG_ROUND=1).
+  0x100036d3 did not come back. Listen server: not testable, the listen player gets a team but never a pawn (old bug,
+  the live site has no listen servers).
+- SF Snake Plain co-op (item 4): dedicated server `--map SFSnakePlain` (27 NPC bots, Coop game) + browser join: loads (no
+  stack overflow), team menu, Escape, the player has a pawn and walks; 9-20 fps headless with three clients on the MAC.
+- Gate on the same build (startup.wasm 1481334e…, these renderer files): 10/10 joins, duel rounds 1-3; npm test green.
+- Deploy (owner decides): d3d-webgpu.mjs, d3d-geometry.mjs, d3d-device.mjs (static launcher files, no restart).
+
 ## 2026-11-04 [MAC] All 69 free roam maps load in the browser; 13 more maps confirmed for matchmaking; not deployed
 
 - Free roam sweep of every map in launcher.js FREE_ROAM_MAPS (headless Chrome, WebGPU, engine-agent fr.mjs): 69/69 load,
