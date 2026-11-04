@@ -3,6 +3,21 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-05 [PC] Desktop 0.2.3 (scoreboard overlay) built and tested over real ArmyOps.exe: data OK, full screen NOT OK
+
+- Built Windows 0.2.3 from main (dist/AAO285-Setup-0.2.3.exe, not uploaded, latest.json unchanged). Test on the PC:
+  dist/win-unpacked/AAO285.exe "aao285://join/10.88.0.5" (signed-in profile), game StartupFullscreen=True (account
+  'auto'), joined Official #1, screenshots every 10 s, F1 sent with SendKeys after 50 s.
+- **The overlay works as a page:** "AAO285.GG | MAPVOTE | OFFICIAL SERVER #1", Your team with zibi (DEV, flag, honor),
+  Opposing team "No players", same look as the browser scoreboard.
+- **Full screen problem:** while the overlay was up the game was not visible at all: the shots show the desktop, the
+  launcher window and other windows behind the dimmed overlay, i.e. the full-screen game lost its screen / went to the
+  background; after the second F1 the screen was black again (game back in exclusive full screen; the GDI screenshot of
+  a D3D9 exclusive surface is black anyway). So over exclusive full screen the overlay does not sit on top of the game.
+- Windowed mode not tested yet. Proposal = the MAC's plan B: the app starts ArmyOps.exe as a borderless window at the
+  desktop size (StartupFullscreen=False, WindowedViewport = screen, no border / always the game's own monitor) whenever
+  the overlay is wanted; then a topmost transparent overlay can sit over it. Not released until that works.
+
 ## 2026-11-05 [MAC] CS2-style scoreboard over the original game (owner: "cs2 style scoreboard ma działać wszędzie")
 
 - Owner wants the new scoreboard everywhere, not only in the browser game. The desktop app now shows the same
