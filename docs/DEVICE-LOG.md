@@ -3,6 +3,15 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-04 [MAC] Desktop 0.1.1 for macOS and Linux live; latest.json = 0.1.1
+
+- Built on the MAC from main (desktop 0.1.1): AAO285-0.1.1-mac-arm64.zip (SHA-256 2ea7d401...e086),
+  AAO285-0.1.1-mac-x64.zip (83e9cd62...4dba), AAO285-0.1.1-linux-x86_64.AppImage (17e2ee79...58c2); uploaded to
+  /var/www/aao285/downloads/ (0.1.0 files kept). latest.json: version 0.1.1, win -> AAO285-Setup-0.1.1.exe + winSha256
+  d1e2f811...5b6e, mac/macIntel/linux + SHA-256, no minVersion (backup /root/latest.json.bak-011).
+- launcher.js desktopLauncherMac/MacIntel/Linux -> 0.1.1 (deployed, static).
+- Footer: the contact note line removed (owner).
+
 ## 2026-11-04 [MAC] Small fixes live (0e568a2); Discord QR in the footer; latest.json url
 
 - Live (static, no restart): auto-admin note instead of "Log in as administrator", language fixes (account menu clan
