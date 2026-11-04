@@ -3,6 +3,15 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-04 [MAC] iPhone fix (833fc94) live
+
+- Deployed static (backup /root/backup-ios): launcher.js (Safari block removed for good, replaces the live hot-patch;
+  launchError/launchRequirement visible errors), app.css "Phones II", launcher.html (#hubHomeTop emblem), d3d-geometry.mjs
+  (DXT1/3/5 decoded to RGBA when S3TC is missing, for iPhone GPUs), i18n.
+- WebKit test: local-server join OK (Urban Assault, WebGPU, 38 fps). Open: "Guest allocator exhausted" for SFSnakePlain
+  free roam in WebKit and Interdiction in Chrome mobile emulation (also before this change); engine started at
+  640x480/1024x768 in emulation instead of the phone size (for the resolution agent).
+
 ## 2026-11-04 [MAC] iPhone: JOIN GAME works, visible start errors, emblem and phone layout (not deployed)
 
 - **Asked (owner, iPhone home-screen app):** no AAO285 emblem in the signed-in top bar; everything full screen on every
