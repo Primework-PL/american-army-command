@@ -1333,5 +1333,8 @@
 "dlOsLinux":"Linux",
 "dlOsLinuxReq":"AppImage · 64bit · Ubuntu, Fedora, Arch, SteamOS",
 "dlMacIntelLink":"Mac s Intelem: přímé stažení",
-"desktopUpdateRequired":"Ke hraní je potřeba aktualizace launcheru: nainstaluj ji z okna aktualizace (na Windows se aplikace spustí sama)."
+"desktopUpdateRequired":"Ke hraní je potřeba aktualizace launcheru: nainstaluj ji z okna aktualizace (na Windows se aplikace spustí sama).",
+"dlHostTitle":"Postav server",
+"dlHostText":"Vlastní server AAO285: spustíme ho pro tebe, nebo ho provozuješ na svém stroji se serverovým klíčem (Authorized, statistiky se počítají).",
+"dlHostGo":"Jak na to"
 }

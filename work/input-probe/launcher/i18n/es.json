@@ -1333,5 +1333,8 @@
 "dlOsLinux":"Linux",
 "dlOsLinuxReq":"AppImage · 64 bits · Ubuntu, Fedora, Arch, SteamOS",
 "dlMacIntelLink":"Mac Intel: descarga directa",
-"desktopUpdateRequired":"Para jugar hace falta una actualización del launcher: instálala desde la ventana de actualización (en Windows la app se reinicia sola)."
+"desktopUpdateRequired":"Para jugar hace falta una actualización del launcher: instálala desde la ventana de actualización (en Windows la app se reinicia sola).",
+"dlHostTitle":"Aloja un servidor",
+"dlHostText":"Tu propio servidor AAO285: lo alojamos por ti o lo ejecutas en tu máquina con una clave de servidor (Authorized, estadísticas contadas).",
+"dlHostGo":"Cómo alojarlo"
 }

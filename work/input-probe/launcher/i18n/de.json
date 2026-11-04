@@ -1333,5 +1333,8 @@
 "dlOsLinux":"Linux",
 "dlOsLinuxReq":"AppImage · 64 Bit · Ubuntu, Fedora, Arch, SteamOS",
 "dlMacIntelLink":"Intel-Mac: direkter Download",
-"desktopUpdateRequired":"Zum Spielen ist ein Launcher-Update nötig: installiere es über das Update-Fenster (unter Windows startet die App von selbst neu)."
+"desktopUpdateRequired":"Zum Spielen ist ein Launcher-Update nötig: installiere es über das Update-Fenster (unter Windows startet die App von selbst neu).",
+"dlHostTitle":"Server hosten",
+"dlHostText":"Dein eigener AAO285-Server: wir betreiben ihn für dich, oder du startest ihn mit einem Server-Schlüssel auf deinem Rechner (Authorized, Statistiken zählen).",
+"dlHostGo":"So geht es"
 }

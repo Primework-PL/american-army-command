@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Host a server · AAO285</title>
+<meta name="description" content="How to host an America&#x27;s Army 2.8.5 server on AAO285: a server run by us, or your own machine with an AAO285 server key (Authorized, tracked).">
+<link rel="canonical" href="https://aao285.gg/host/">
+<meta name="robots" content="index,follow">
+<link rel="icon" href="https://aao285.gg/favicon.ico?v=4" sizes="32x32">
+<link rel="icon" type="image/png" sizes="32x32" href="https://aao285.gg/assets/img/favicon-32.png?v=4">
+<link rel="apple-touch-icon" href="https://aao285.gg/assets/img/apple-touch-icon.png?v=4">
+<link rel="manifest" href="https://aao285.gg/site.webmanifest">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="AAO285">
+<meta property="og:url" content="https://aao285.gg/host/">
+<meta property="og:title" content="Host a server · AAO285">
+<meta property="og:description" content="How to host an America&#x27;s Army 2.8.5 server on AAO285: a server run by us, or your own machine with an AAO285 server key (Authorized, tracked).">
+<meta property="og:image" content="https://aao285.gg/assets/og/home.jpg?v=5">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="pl_PL">
+<meta name="theme-color" content="#0b0c0e">
+<link rel="stylesheet" href="/assets/fonts.css">
+<link rel="stylesheet" href="/assets/tokens.css?v=202611031039">
+<link rel="stylesheet" href="/site.css?v=202611040335">
+</head>
+<body class="scrolled legal-page">
+<div class="photo" aria-hidden="true"></div>
+
+<header class="topbar">
+  <div class="pblur" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="wrap topbar-in">
+    <a class="logo" href="/" aria-label="AAO285 home"><img src="/assets/img/aao285-logo.png" alt="AAO285"></a>
+    <nav class="topnav" aria-label="Main">
+      <div class="lang">
+        <button type="button" class="btn btn-top lang-current" aria-haspopup="menu" aria-expanded="false" aria-label="Language"><img class="lang-flag" src="/assets/icons/flag-en-small.svg" alt=""><span class="lang-name">English (US)</span><svg class="chev" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+        <div class="lang-menu" role="menu" hidden>
+          <button type="button" role="menuitemradio" data-lang="en" aria-pressed="true"><img src="/assets/icons/flag-en-small.svg" alt="">English (US)</button>
+          <button type="button" role="menuitemradio" data-lang="pl" aria-pressed="false"><img src="/assets/icons/flag-pl-small.svg" alt="">Polski</button>
+        </div>
+      </div>
+      <a class="btn btn-top btn-discord hide-sm" href="https://discord.gg/qvRBXsCzH" target="_blank" rel="noopener"><svg class="ico-discord" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.317 4.37a19.79 19.79 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.865-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.74 19.74 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.1 13.1 0 0 1-1.872-.892.077.077 0 0 1-.008-.128c.126-.094.252-.192.372-.291a.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.009c.12.1.246.198.373.292a.077.077 0 0 1-.006.127 12.3 12.3 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.029 19.84 19.84 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.095 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.095 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg><span>Discord</span></a>
+      <a class="btn btn-top btn-signin" href="https://play.aao285.gg/" data-i18n="playOnline">Play online</a>
+    </nav>
+  </div>
+</header>
+
+<!-- Server hosting guide in English and Polish (legal.js shows the one for the picked language; other languages get the English
+     text with a short note). Keep both articles in step and change "Last updated" in both. -->
+<main class="wrap legal">
+  <p class="legal-note" id="legalNote" role="note" hidden></p>
+  <article class="glass legal-doc" lang="en" data-legal="en" data-title="Host a server · AAO285">
+    <p class="eyebrow">Servers</p>
+    <h1>Host an AAO285 server</h1>
+    <p class="updated">Last updated 4 November 2026</p>
+    <p class="lead-in">Every AAO285 server is played from the browser, the AAO285 app and the original game on PC at the same time. You can get a server two ways: we run it for you on our machines, or you run it on your own machine with an AAO285 server key.</p>
+
+    <h2>1. What the server list shows</h2>
+    <ul>
+    <li><strong>(AAO285 Official Server) - Tracked</strong>: our own servers. Stats, honor and ranks count.</li>
+    <li><strong>(AAO285 Official Server) - Non-tracked</strong>: our servers on maps with bots (SF Snake Plain, Interdiction and any round with bots). Only the map's own stats count, never the main stats, K/D or honor.</li>
+    <li><strong>(Authorized) - Tracked</strong>: a community server registered with us, standard game rules. Stats count.</li>
+    <li><strong>(Authorized) - Non-tracked</strong>: a registered community server on a map with bots.</li>
+    <li>Servers with mods, cheats, forced classes or changed rules are marked <strong>modded</strong> and never count. Servers without a key are listed but not tracked.</li>
+    </ul>
+
+    <h2>2. Option A: we host it for you (ready now)</h2>
+    <ol>
+    <li>Write to <a href="mailto:admin@aao285.gg?subject=Server%20request">admin@aao285.gg</a> or open a ticket on <a href="https://discord.gg/qvRBXsCzH" target="_blank" rel="noopener">our Discord</a> with: the server name, the maps (one map or a rotation), the number of slots (up to 24), a password if it should be private, and who should be server admin.</li>
+    <li>We start the server on our machines and register it as <strong>Authorized</strong>. It appears in the server list of play.aao285.gg, the AAO285 app and aao285.gg/servers within a minute.</li>
+    <li>The admins you named become server admins automatically when they join with their AAO285 account (kick, restart the map, change the map). Changes to the map rotation, round time or rounds go through the AAO285 staff.</li>
+    </ol>
+    <p>No cost, no files to download. Servers that stay empty for a long time can be stopped to free the machine for others.</p>
+
+    <h2>3. Option B: your own machine (Authorized)</h2>
+    <p>For clans and communities that already run a server machine. The server connects to our network, so browser players, AAO285 app players and players with the original game all join it.</p>
+    <h3>What you need</h3>
+    <ul>
+    <li>Linux (Ubuntu 22.04 or newer, Debian 12), Windows 10/11 or macOS 12+, 64-bit.</li>
+    <li>2 CPU cores and 2 GB of RAM per server, about 5 GB of disk.</li>
+    <li>Node.js 24 (<a href="https://nodejs.org/" target="_blank" rel="noopener">nodejs.org</a>) and an internet connection that stays up (players connect through our relay, so no ports have to be opened on your router).</li>
+    </ul>
+    <h3>Steps</h3>
+    <ol>
+    <li><strong>Ask for a server key</strong>: write to <a href="mailto:admin@aao285.gg?subject=Server%20key">admin@aao285.gg</a> or on Discord with the server name and who runs it. You get a key once; keep it secret, it proves the server is yours. One key per server.</li>
+    <li><strong>Get the AAO285 server package</strong>: with the key we send you the link to the server package (the game server and the AA 2.8.5 game files it needs). Unpack it to a folder, for example <code>/srv/aao285</code> or <code>C:\aao285-server</code>.</li>
+    <li><strong>Start the server</strong> in that folder:
+      <pre><code>AAC_SERVER_KEY=&lt;your key&gt; AAC_GAME_ROOT=./game node --stack-size=48000 aa-server.mjs \
+  --relay wss://play.aao285.gg/net \
+  --map Urban_Assault \
+  --name "[TAG] Clan Server #1" \
+  --options "?MaxPlayers=24"</code></pre>
+      On Windows (PowerShell): <code>$env:AAC_SERVER_KEY="&lt;your key&gt;"; $env:AAC_GAME_ROOT=".\game"; node --stack-size=48000 aa-server.mjs --relay wss://play.aao285.gg/net --map Urban_Assault --name "[TAG] Clan Server #1"</code></li>
+    <li>The log shows <code>server class: Authorized · stats tracked</code> and the server is in the server list. A private server: add <code>?GamePassword=yourpassword</code> to <code>--options</code>.</li>
+    <li><strong>Keep it running</strong>: on Linux use a systemd service (the package has an example), on Windows Task Scheduler "at startup". The server reconnects by itself after a network drop.</li>
+    </ol>
+    <h3>Options</h3>
+    <ul>
+    <li><code>--map</code>: the map file without <code>.aao</code>, for example <code>Bridge</code>, <code>Pipeline</code>, <code>Mountain_Pass</code>, <code>Urban_Assault</code>.</li>
+    <li><code>--name</code>: the name in the server list (up to 60 characters). Do not use "Official" or "AAO285" in the name of your own server.</li>
+    <li><code>--options</code>: extra game options, for example <code>?MaxPlayers=16?GamePassword=secret</code>.</li>
+    </ul>
+
+    <h2>4. Rules for every server</h2>
+    <ul>
+    <li>The <a href="/rules/">Rules of conduct</a> and the AAO285 terms apply on every listed server. Predator AntiCheat (PAC) protects all of them: players banned by PAC or staff cannot join.</li>
+    <li>Stats count only with the standard game rules: no cheats (<code>bMPCheatsEnabled</code>), no forced classes, no extra packages or mutators. Changed rules turn the server into <strong>modded</strong> automatically.</li>
+    <li>A key that is shared, sold or used for a server that breaks the rules is revoked; the server then shows as not tracked.</li>
+    </ul>
+
+    <h2>5. Help</h2>
+    <p>Questions or problems: <a href="mailto:admin@aao285.gg">admin@aao285.gg</a> or the #servers channel on <a href="https://discord.gg/qvRBXsCzH" target="_blank" rel="noopener">Discord</a>. Send the last lines of the server log with your question.</p>
+  </article>
+  <article class="glass legal-doc" lang="pl" data-legal="pl" data-title="Postaw serwer · AAO285" hidden>
+    <p class="eyebrow">Serwery</p>
+    <h1>Postaw serwer AAO285</h1>
+    <p class="updated">Ostatnia zmiana 4 listopada 2026</p>
+    <p class="lead-in">Na każdym serwerze AAO285 grają jednocześnie gracze z przeglądarki, z aplikacji AAO285 i z oryginalnej gry na PC. Serwer można dostać na dwa sposoby: uruchomimy go dla Ciebie na naszych maszynach albo postawisz go na własnej maszynie z kluczem serwera AAO285.</p>
+
+    <h2>1. Co pokazuje lista serwerów</h2>
+    <ul>
+    <li><strong>(AAO285 Official Server) - Tracked</strong>: nasze serwery. Liczą się statystyki, honor i stopnie.</li>
+    <li><strong>(AAO285 Official Server) - Non-tracked</strong>: nasze serwery na mapach z botami (SF Snake Plain, Interdiction i każda runda z botami). Liczą się tylko statystyki samej mapy, nigdy główne statystyki, K/D ani honor.</li>
+    <li><strong>(Authorized) - Tracked</strong>: serwer społeczności zarejestrowany u nas, standardowe zasady gry. Statystyki się liczą.</li>
+    <li><strong>(Authorized) - Non-tracked</strong>: zarejestrowany serwer społeczności na mapie z botami.</li>
+    <li>Serwery z modami, cheatami, wymuszonymi klasami albo zmienionymi zasadami są oznaczone jako <strong>modded</strong> i nigdy się nie liczą. Serwery bez klucza są na liście, ale się nie liczą.</li>
+    </ul>
+
+    <h2>2. Sposób A: serwer u nas (dostępne od razu)</h2>
+    <ol>
+    <li>Napisz na <a href="mailto:admin@aao285.gg?subject=Server%20request">admin@aao285.gg</a> albo otwórz zgłoszenie na <a href="https://discord.gg/qvRBXsCzH" target="_blank" rel="noopener">naszym Discordzie</a>: nazwa serwera, mapy (jedna albo rotacja), liczba miejsc (do 24), hasło, jeśli ma być prywatny, i kto ma być adminem serwera.</li>
+    <li>Uruchamiamy serwer na naszych maszynach i rejestrujemy go jako <strong>Authorized</strong>. W ciągu minuty pojawia się na liście serwerów play.aao285.gg, w aplikacji AAO285 i na aao285.gg/servers.</li>
+    <li>Wskazani admini dostają uprawnienia admina serwera automatycznie, gdy wchodzą swoim kontem AAO285 (kick, restart mapy, zmiana mapy). Zmiany rotacji map, czasu rundy i liczby rund robi ekipa AAO285.</li>
+    </ol>
+    <p>Bez opłat i bez pobierania plików. Serwery długo puste możemy wyłączyć, żeby zwolnić maszynę dla innych.</p>
+
+    <h2>3. Sposób B: własna maszyna (Authorized)</h2>
+    <p>Dla klanów i społeczności, które mają już maszynę na serwery. Serwer łączy się z naszą siecią, więc wchodzą na niego gracze z przeglądarki, z aplikacji AAO285 i z oryginalnej gry.</p>
+    <h3>Czego potrzeba</h3>
+    <ul>
+    <li>Linux (Ubuntu 22.04 lub nowszy, Debian 12), Windows 10/11 albo macOS 12+, 64-bit.</li>
+    <li>2 rdzenie i 2 GB RAM na serwer, około 5 GB dysku.</li>
+    <li>Node.js 24 (<a href="https://nodejs.org/" target="_blank" rel="noopener">nodejs.org</a>) i stałe łącze (gracze łączą się przez nasz przekaźnik, nie trzeba otwierać portów na routerze).</li>
+    </ul>
+    <h3>Kroki</h3>
+    <ol>
+    <li><strong>Poproś o klucz serwera</strong>: napisz na <a href="mailto:admin@aao285.gg?subject=Server%20key">admin@aao285.gg</a> albo na Discordzie, podaj nazwę serwera i kto go prowadzi. Klucz dostajesz raz; trzymaj go w tajemnicy, to on potwierdza, że serwer jest Twój. Jeden klucz na serwer.</li>
+    <li><strong>Pobierz paczkę serwera AAO285</strong>: razem z kluczem wysyłamy link do paczki (serwer gry i potrzebne mu pliki AA 2.8.5). Rozpakuj ją do folderu, np. <code>/srv/aao285</code> albo <code>C:\aao285-server</code>.</li>
+    <li><strong>Uruchom serwer</strong> w tym folderze:
+      <pre><code>AAC_SERVER_KEY=&lt;twój klucz&gt; AAC_GAME_ROOT=./game node --stack-size=48000 aa-server.mjs \
+  --relay wss://play.aao285.gg/net \
+  --map Urban_Assault \
+  --name "[TAG] Clan Server #1" \
+  --options "?MaxPlayers=24"</code></pre>
+      Na Windows (PowerShell): <code>$env:AAC_SERVER_KEY="&lt;twój klucz&gt;"; $env:AAC_GAME_ROOT=".\game"; node --stack-size=48000 aa-server.mjs --relay wss://play.aao285.gg/net --map Urban_Assault --name "[TAG] Clan Server #1"</code></li>
+    <li>W logu pojawia się <code>server class: Authorized · stats tracked</code>, a serwer jest na liście. Serwer prywatny: dopisz <code>?GamePassword=twojehaslo</code> do <code>--options</code>.</li>
+    <li><strong>Żeby działał stale</strong>: na Linuksie usługa systemd (przykład jest w paczce), na Windows Harmonogram zadań „przy starcie”. Po zerwaniu sieci serwer łączy się sam.</li>
+    </ol>
+    <h3>Opcje</h3>
+    <ul>
+    <li><code>--map</code>: plik mapy bez <code>.aao</code>, np. <code>Bridge</code>, <code>Pipeline</code>, <code>Mountain_Pass</code>, <code>Urban_Assault</code>.</li>
+    <li><code>--name</code>: nazwa na liście serwerów (do 60 znaków). W nazwie własnego serwera nie używaj „Official” ani „AAO285”.</li>
+    <li><code>--options</code>: dodatkowe opcje gry, np. <code>?MaxPlayers=16?GamePassword=tajne</code>.</li>
+    </ul>
+
+    <h2>4. Zasady dla każdego serwera</h2>
+    <ul>
+    <li>Na każdym serwerze z listy obowiązują <a href="/rules/">Zasady zachowania</a> i regulamin AAO285. Wszystkie chroni Predator AntiCheat (PAC): gracze zbanowani przez PAC albo ekipę nie wejdą.</li>
+    <li>Statystyki liczą się tylko przy standardowych zasadach gry: bez cheatów (<code>bMPCheatsEnabled</code>), bez wymuszonych klas, bez dodatkowych pakietów i mutatorów. Zmienione zasady automatycznie robią z serwera <strong>modded</strong>.</li>
+    <li>Klucz udostępniony, sprzedany albo użyty dla serwera łamiącego zasady jest unieważniany; serwer pokazuje się wtedy jako nieliczony.</li>
+    </ul>
+
+    <h2>5. Pomoc</h2>
+    <p>Pytania i problemy: <a href="mailto:admin@aao285.gg">admin@aao285.gg</a> albo kanał #servers na <a href="https://discord.gg/qvRBXsCzH" target="_blank" rel="noopener">Discordzie</a>. Dołącz ostatnie linie logu serwera.</p>
+  </article>
+</main>
+
+<footer class="foot" id="siteFoot">
+  <!-- Filled by /footer.js (one footer for every page); these links stay for visitors without JavaScript. -->
+  <nav class="wrap foot-fallback" aria-label="Footer"><a href="/privacy/">Privacy policy</a><a href="/terms/">Terms of service</a><a href="/rules/">Rules of conduct</a><a href="mailto:admin@aao285.gg">admin@aao285.gg</a></nav>
+</footer>
+<script src="/lang.js?v=202611032350" defer></script>
+<script src="/footer.js?v=202611040500" defer></script>
+<script src="/legal.js?v=202611032350" defer></script>
+</body>
+</html>

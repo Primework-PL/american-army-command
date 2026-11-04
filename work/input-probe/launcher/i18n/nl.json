@@ -1333,5 +1333,8 @@
 "dlOsLinux":"Linux",
 "dlOsLinuxReq":"AppImage · 64-bit · Ubuntu, Fedora, Arch, SteamOS",
 "dlMacIntelLink":"Intel-Mac: directe download",
-"desktopUpdateRequired":"Om te spelen is een launcher-update nodig: installeer hem via het updatevenster (op Windows start de app vanzelf opnieuw)."
+"desktopUpdateRequired":"Om te spelen is een launcher-update nodig: installeer hem via het updatevenster (op Windows start de app vanzelf opnieuw).",
+"dlHostTitle":"Server hosten",
+"dlHostText":"Je eigen AAO285-server: wij draaien hem voor je, of je draait hem op je eigen machine met een serversleutel (Authorized, statistieken tellen).",
+"dlHostGo":"Zo werkt het"
 }

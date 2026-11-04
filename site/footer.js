@@ -8,42 +8,42 @@
   const T = {
     en: { pitch: "The classic America's Army, kept alive by the people who never stopped playing it. Free, in your browser, no installer.",
       tag: 'Community revival since 2.8.5', game: 'Game', legal: 'Legal', contact: 'Contact', playOnline: 'Play online', servers: 'Servers',
-      privacy: 'Privacy policy', terms: 'Terms of service', rules: 'Rules of conduct', contactNote: 'Bug reports, server abuse, account recovery. One inbox, read by a human.',
+      privacy: 'Privacy policy', terms: 'Terms of service', rules: 'Rules of conduct', host: 'Host a server', contactNote: 'Bug reports, server abuse, account recovery. One inbox, read by a human.',
       discord: 'Join the Discord', qr: 'Scan to join our Discord', build: 'Build 2.8.5', foot: 'Footer',
       note: "Fan project, non-commercial, not affiliated with or endorsed by the U.S. Army. America's Army is a trademark of the U.S. Army. Game content belongs to its respective owners." },
     pl: { pitch: "Klasyczne America's Army, utrzymywane przy życiu przez ludzi, którzy nigdy nie przestali w nie grać. Za darmo, w przeglądarce, bez instalatora.",
       tag: 'Odrodzenie społeczności od 2.8.5', game: 'Gra', legal: 'Prawne', contact: 'Kontakt', playOnline: 'Graj online', servers: 'Serwery',
-      privacy: 'Polityka prywatności', terms: 'Regulamin', rules: 'Zasady zachowania', contactNote: 'Zgłoszenia błędów, nadużycia na serwerach, odzyskiwanie konta. Jedna skrzynka, czyta ją człowiek.',
+      privacy: 'Polityka prywatności', terms: 'Regulamin', rules: 'Zasady zachowania', host: 'Postaw serwer', contactNote: 'Zgłoszenia błędów, nadużycia na serwerach, odzyskiwanie konta. Jedna skrzynka, czyta ją człowiek.',
       discord: 'Dołącz do Discorda', qr: 'Zeskanuj i dołącz do Discorda', build: 'Wersja 2.8.5', foot: 'Stopka',
       note: "Projekt fanowski, niekomercyjny, niezwiązany z armią USA ani przez nią wspierany. America's Army jest znakiem towarowym armii USA. Treści gry należą do ich właścicieli." },
     de: { pitch: "Das klassische America's Army, am Leben gehalten von den Leuten, die nie aufgehört haben, es zu spielen. Kostenlos, im Browser, ohne Installation.",
       tag: 'Community-Revival seit 2.8.5', game: 'Spiel', legal: 'Rechtliches', contact: 'Kontakt', playOnline: 'Online spielen', servers: 'Server',
-      privacy: 'Datenschutz', terms: 'Nutzungsbedingungen', rules: 'Verhaltensregeln', contactNote: 'Fehlermeldungen, Missbrauch auf Servern, Kontowiederherstellung. Ein Postfach, von einem Menschen gelesen.',
+      privacy: 'Datenschutz', terms: 'Nutzungsbedingungen', rules: 'Verhaltensregeln', host: 'Server hosten', contactNote: 'Fehlermeldungen, Missbrauch auf Servern, Kontowiederherstellung. Ein Postfach, von einem Menschen gelesen.',
       discord: 'Zum Discord', qr: 'Scannen und dem Discord beitreten', build: 'Build 2.8.5', foot: 'Fußzeile',
       note: "Fanprojekt, nichtkommerziell, nicht mit der U.S. Army verbunden oder von ihr unterstützt. America's Army ist eine Marke der U.S. Army. Spielinhalte gehören ihren jeweiligen Eigentümern." },
     nl: { pitch: "Het klassieke America's Army, in leven gehouden door de mensen die er nooit mee zijn gestopt. Gratis, in je browser, zonder installatie.",
       tag: 'Communityrevival sinds 2.8.5', game: 'Game', legal: 'Juridisch', contact: 'Contact', playOnline: 'Online spelen', servers: 'Servers',
-      privacy: 'Privacybeleid', terms: 'Gebruiksvoorwaarden', rules: 'Gedragsregels', contactNote: 'Bugmeldingen, misbruik op servers, accountherstel. Eén inbox, gelezen door een mens.',
+      privacy: 'Privacybeleid', terms: 'Gebruiksvoorwaarden', rules: 'Gedragsregels', host: 'Server hosten', contactNote: 'Bugmeldingen, misbruik op servers, accountherstel. Eén inbox, gelezen door een mens.',
       discord: 'Join de Discord', qr: 'Scan en join onze Discord', build: 'Build 2.8.5', foot: 'Voettekst',
       note: "Fanproject, niet-commercieel, niet gelieerd aan of goedgekeurd door het U.S. Army. America's Army is een handelsmerk van het U.S. Army. Gamecontent is eigendom van de respectieve eigenaren." },
     cs: { pitch: "Klasické America's Army, které drží při životě lidé, kteří ho nikdy nepřestali hrát. Zdarma, v prohlížeči, bez instalace.",
       tag: 'Komunitní obnova od 2.8.5', game: 'Hra', legal: 'Právní', contact: 'Kontakt', playOnline: 'Hrát online', servers: 'Servery',
-      privacy: 'Ochrana soukromí', terms: 'Podmínky použití', rules: 'Pravidla chování', contactNote: 'Hlášení chyb, zneužívání serverů, obnova účtu. Jedna schránka, čte ji člověk.',
+      privacy: 'Ochrana soukromí', terms: 'Podmínky použití', rules: 'Pravidla chování', host: 'Postav server', contactNote: 'Hlášení chyb, zneužívání serverů, obnova účtu. Jedna schránka, čte ji člověk.',
       discord: 'Přidej se na Discord', qr: 'Naskenuj a přidej se na Discord', build: 'Sestavení 2.8.5', foot: 'Zápatí',
       note: "Fanouškovský projekt, nekomerční, bez vazby na U.S. Army a bez její podpory. America's Army je ochranná známka U.S. Army. Herní obsah patří příslušným vlastníkům." },
     hr: { pitch: "Klasični America's Army, koji na životu drže ljudi koji ga nikad nisu prestali igrati. Besplatno, u pregledniku, bez instalacije.",
       tag: 'Obnova zajednice od 2.8.5', game: 'Igra', legal: 'Pravno', contact: 'Kontakt', playOnline: 'Igraj online', servers: 'Serveri',
-      privacy: 'Pravila privatnosti', terms: 'Uvjeti korištenja', rules: 'Pravila ponašanja', contactNote: 'Prijave grešaka, zlouporaba servera, oporavak računa. Jedan sandučić, čita ga čovjek.',
+      privacy: 'Pravila privatnosti', terms: 'Uvjeti korištenja', rules: 'Pravila ponašanja', host: 'Postavi server', contactNote: 'Prijave grešaka, zlouporaba servera, oporavak računa. Jedan sandučić, čita ga čovjek.',
       discord: 'Pridruži se Discordu', qr: 'Skeniraj i pridruži se Discordu', build: 'Verzija 2.8.5', foot: 'Podnožje',
       note: "Projekt obožavatelja, nekomercijalan, nije povezan s U.S. Army niti ga ona podržava. America's Army zaštitni je znak U.S. Army. Sadržaj igre pripada njegovim vlasnicima." },
     es: { pitch: "El America's Army clásico, mantenido vivo por quienes nunca dejaron de jugarlo. Gratis, en tu navegador, sin instalador.",
       tag: 'Renacer de la comunidad desde 2.8.5', game: 'Juego', legal: 'Legal', contact: 'Contacto', playOnline: 'Jugar online', servers: 'Servidores',
-      privacy: 'Política de privacidad', terms: 'Términos del servicio', rules: 'Normas de conducta', contactNote: 'Informes de errores, abusos en servidores, recuperación de cuentas. Un solo buzón, leído por una persona.',
+      privacy: 'Política de privacidad', terms: 'Términos del servicio', rules: 'Normas de conducta', host: 'Aloja un servidor', contactNote: 'Informes de errores, abusos en servidores, recuperación de cuentas. Un solo buzón, leído por una persona.',
       discord: 'Únete al Discord', qr: 'Escanea y únete a nuestro Discord', build: 'Versión 2.8.5', foot: 'Pie de página',
       note: "Proyecto de fans sin ánimo de lucro, no afiliado ni respaldado por el U.S. Army. America's Army es una marca registrada del U.S. Army. El contenido del juego pertenece a sus respectivos propietarios." },
     fr: { pitch: "Le America's Army classique, maintenu en vie par ceux qui n'ont jamais arrêté d'y jouer. Gratuit, dans ton navigateur, sans installation.",
       tag: 'Renouveau communautaire depuis 2.8.5', game: 'Jeu', legal: 'Légal', contact: 'Contact', playOnline: 'Jouer en ligne', servers: 'Serveurs',
-      privacy: 'Politique de confidentialité', terms: "Conditions d'utilisation", rules: 'Règles de conduite', contactNote: 'Rapports de bugs, abus sur les serveurs, récupération de compte. Une seule boîte, lue par un humain.',
+      privacy: 'Politique de confidentialité', terms: "Conditions d'utilisation", rules: 'Règles de conduite', host: 'Héberger un serveur', contactNote: 'Rapports de bugs, abus sur les serveurs, récupération de compte. Une seule boîte, lue par un humain.',
       discord: 'Rejoindre le Discord', qr: 'Scanne pour rejoindre notre Discord', build: 'Version 2.8.5', foot: 'Pied de page',
       note: "Projet de fans, non commercial, ni affilié à l'U.S. Army ni approuvé par elle. America's Army est une marque de l'U.S. Army. Le contenu du jeu appartient à ses propriétaires respectifs." }
   };
@@ -58,7 +58,7 @@
       <span class="foot-tag" data-f="tag">${T.en.tag}</span>
     </div>
     <nav class="foot-col foot-game" aria-labelledby="footGame"><h2 class="foot-h" id="footGame" data-f="game">${T.en.game}</h2><ul>
-      ${link('https://play.aao285.gg/', 'playOnline')}${link('/servers/', 'servers')}${link('/tracker/', '', 'Tracker')}${link('/#faq', '', 'FAQ')}</ul></nav>
+      ${link('https://play.aao285.gg/', 'playOnline')}${link('/servers/', 'servers')}${link('/tracker/', '', 'Tracker')}${link('/host/', 'host')}${link('/#faq', '', 'FAQ')}</ul></nav>
     <nav class="foot-col foot-legal" aria-labelledby="footLegal"><h2 class="foot-h" id="footLegal" data-f="legal">${T.en.legal}</h2><ul>
       ${link('/privacy/', 'privacy')}${link('/terms/', 'terms')}${link('/rules/', 'rules')}</ul></nav>
     <div class="foot-col foot-contact"><h2 class="foot-h" data-f="contact">${T.en.contact}</h2>
