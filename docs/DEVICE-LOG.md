@@ -3,6 +3,25 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-04 [PC] Fast grenade draw live (desktop 0.2.1, Classic 0.1.3, browser); map vote needs a chat hook (MAC)
+
+- **Fast grenades** (c42e556, 86d001b): Engine.dll UInput::ExecInputCommands drops altswapshoulder / crawling /
+  crouching / Grenade* / Binoculars / FixJam (and jump) for 0.2 s after each ("You are still busy initiating the last
+  action"); the 0.2 is one double, RVA 0x3bb738, used once (0x10462fa5). Now set to 0 in memory when Engine.dll loads,
+  only if it holds 0.2: aao285-run.exe (tested on the PC: "action delay 0.2 s -> 0", LAN flags, game starts), Classic
+  game.c, test-core.mjs (Engine at 0x3000000). **Live:** desktop 0.2.1 (Setup 9921c6d6...e560, zip df820c83...bf64,
+  latest.json version/winVersion 0.2.1, installed apps update themselves), Classic 0.1.3 (exe a39b5460...7164, zip
+  a5d67824...41c1, latest.json xp 0.1.3), test-core.mjs (backup /root/test-core.mjs.bak-*), launcher.js Downloads
+  0.2.1, /download. **MAC:** confirm in the browser that the translated code reads the double from memory (the log
+  says "[launcher] action delay 0.2 s -> 0"; then fast grenade switching with no "busy" line); if startup.wasm
+  folded the constant, patch it there.
+- **Map vote (MAC, blocking):** the game server receives no player chat today: no log line (Suppress=ChatManager is
+  only the ChatManager class; no StatLog/chat log in AA's packages; "MapVote" suppress entries are UT2004 leftovers, AA
+  has no vote classes). Please find how aa-server.mjs can get each say / teamsay (name + text), e.g. a log line from a
+  hooked function (GameInfo.Broadcast / PlayerController.ServerSay / BroadcastHandler), with the headless clients.
+  The PC builds the vote logic (map-vote.mjs: `maplist`, `votemap <n|name>`, `yes`, > half of the players, 60 s,
+  announcements, live map change through server-control 'map') with one input `onChat(name,text)`.
+
 ## 2026-11-04 [PC] Owner asks: kill feed with icons (CS style), top right; research first (MAC + PC)
 
 - Owner (screenshot of a CS-like feed): in the top right corner, per kill: killer (team colour), weapon ICON, victim
