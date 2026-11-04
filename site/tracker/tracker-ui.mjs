@@ -23,7 +23,8 @@ export const TRACKER_KEYS=['tracker','mapRankingOf','honor','honorN','honorToNex
  'no_players_match_these_filters','noTrackerYet','previous','next','show_me','killsKd','noClanYet','roleDev','role_owner','role_head_admin',
  'role_game_admin','role_moderator','role_chat_mod','role_player',
  'stats_over_time','sot7d','sot30d','sot90d','sotAll','sotCustom','sotFrom','sotTo','sotRange','sotMetric','sotDate','sotTotal','sotRounds','sotPlayedN',
- 'sotBest','sotNoData','sotWeekOf','sotPerDay','sotPerWeek','sotPerMonth','sotHonorAll','sotChart','sotShowMore','sotHint'];
+ 'sotBest','sotNoData','sotWeekOf','sotPerDay','sotPerWeek','sotPerMonth','sotHonorAll','sotChart','sotShowMore','sotHint',
+ 'medals','noMedalsYet','mdTier1','mdTier2','mdTier3','mdProgress','md_founder','md_topTen','md_elite','md_marksman','md_service','md_veteran','md_leader','md_mapExpert','md_conduct','mdd_founder','mdd_topTen','mdd_elite','mdd_marksman','mdd_service','mdd_veteran','mdd_leader','mdd_mapExpert','mdd_conduct'];
 
 // Ranked tab (matchmaking leaderboard per mode and season, /api/stats/ranked): its texts.
 // Ban banner on the jacket (owner 4 Nov): permanent / until a date, PAC (cheating) or staff.
@@ -52,6 +53,30 @@ export function trophy(pos,size=22,label=''){const [hi,mid,lo]=CUP[pos]||CUP[3];
   `<path fill="url(#${id})" d="M6 2.5h12v1.6h3.1v2.3c0 2.9-2.1 5.1-4.9 5.5A6.3 6.3 0 0 1 13 15.1v2.3h2.8c.9 0 1.6.7 1.6 1.6v1.2H6.6V19c0-.9.7-1.6 1.6-1.6H11v-2.3a6.3 6.3 0 0 1-3.2-3.2C5 11.5 2.9 9.3 2.9 6.4V4.1H6zm-1.4 3.3v.6c0 1.7 1.1 3.1 2.6 3.6A9 9 0 0 1 6 5.8zm14.8 0H18a9 9 0 0 1-1.2 4.2c1.5-.5 2.6-1.9 2.6-3.6z"/>`+
   `<path fill="${lo}" opacity=".55" d="m12 5.3 1.1 2.2 2.4.3-1.8 1.7.5 2.4-2.2-1.2-2.2 1.2.5-2.4-1.8-1.7 2.4-.3z"/>`,'trophy t'+pos,label);
  s.setAttribute('width',size);s.setAttribute('height',size);return s;}
+
+// Medals (stats_api.py 'medals', medals.py): our own ribbons, a rack like on a dress uniform. Tier 1-3 = bronze / silver /
+// gold stars on the ribbon, single awards have none. Shared by the jacket (launcher and website) and the in-game player
+// card (scoreboard.mjs). Hover / focus shows name, tier, what it is for and the progress to the next tier.
+const RIBBON={founder:[['#1e3a5f',2],['#e9ecef',1],['#b3261e',2],['#e9ecef',1],['#1e3a5f',2]],topTen:[['#b8862f',2],['#fff3cf',1],['#b8862f',2]],
+ elite:[['#141414',1],['#b3261e',1],['#141414',2],['#b3261e',1],['#141414',1]],marksman:[['#2d4a2b',3],['#d9a441',1],['#2d4a2b',3]],
+ service:[['#8a1f1f',2],['#e9ecef',1],['#1f3a8a',2],['#e9ecef',1],['#8a1f1f',2]],veteran:[['#5b3a1e',2],['#c9a26b',3],['#5b3a1e',2]],
+ leader:[['#1f3a8a',2],['#d9a441',1],['#1f3a8a',1],['#d9a441',1],['#1f3a8a',2]],mapExpert:[['#3f6b5a',2],['#e8e2c8',1],['#3f6b5a',2]],
+ conduct:[['#6b1d2a',3],['#e9ecef',1],['#6b1d2a',3]]};
+const MEDAL_TEXT={founder:['md_founder','mdd_founder'],topTen:['md_topTen','mdd_topTen'],elite:['md_elite','mdd_elite'],marksman:['md_marksman','mdd_marksman'],
+ service:['md_service','mdd_service'],veteran:['md_veteran','mdd_veteran'],leader:['md_leader','mdd_leader'],mapExpert:['md_mapExpert','mdd_mapExpert'],conduct:['md_conduct','mdd_conduct']};
+const TIER_TEXT=[null,'mdTier1','mdTier2','mdTier3'];
+const STAR_C=['#d9a441','#b0793b','#c9cfd6','#e8bd68'];
+function ribbonSvg(id,tier){const st=RIBBON[id]||[['#555',1]],sum=st.reduce((a,[,w])=>a+w,0);let x=0,r='';
+ for(const [c,w] of st){const ww=44*w/sum;r+='<rect x="'+x.toFixed(2)+'" y="0" width="'+(ww+0.05).toFixed(2)+'" height="14" fill="'+c+'"/>';x+=ww;}
+ const star=(cx,c)=>'<polygon points="'+[0,1,2,3,4,5,6,7,8,9].map(i=>{const a=Math.PI/2*3+i*Math.PI/5,rr=i%2?1.7:4;return (cx+rr*Math.cos(a)).toFixed(2)+','+(7+rr*Math.sin(a)).toFixed(2);}).join(' ')+'" fill="'+c+'" stroke="rgba(0,0,0,.45)" stroke-width=".5"/>';
+ for(let i=0;i<tier;i++)r+=star(22+(i-(tier-1)/2)*9,STAR_C[tier]);
+ return '<svg viewBox="0 0 44 14" width="44" height="14" aria-hidden="true">'+r+'<rect x=".5" y=".5" width="43" height="13" fill="none" stroke="rgba(0,0,0,.5)"/></svg>';}
+export function medalRack(list,{el,t,nf}){const rack=el('div','medal-rack');
+ for(const m of list||[]){if(!RIBBON[m.id])continue;const b=el('span','medal');b.tabIndex=0;b.innerHTML=ribbonSvg(m.id,m.tier||0);
+  const [nk,dk]=MEDAL_TEXT[m.id],name=t(nk)+(m.tier?' · '+t(TIER_TEXT[m.tier]):''),tip=el('span','medal-tip');tip.append(el('strong','',name),el('span','',t(dk)));
+  if(m.next)tip.append(el('span','medal-prog',t('mdProgress',{v:nf(Math.floor(m.value)),n:nf(m.next)})));
+  b.setAttribute('aria-label',name);b.appendChild(tip);rack.appendChild(b);}
+ return rack;}
 
 export function createTrackerUI(ctx){
  const {t,el,nf,api}=ctx;const lang=()=>ctx.lang();const me=()=>ctx.me?.()||null;
@@ -263,6 +288,7 @@ export function createTrackerUI(ctx){
   const service=panel('',i18nEl('h2','','service_record'),kv([['in_service_since',dateStr(p.created)],['playtime',p.tracked?t('playtimeDay',{h:nf(Math.round(s.hours)),d:nf(s.hours/days,2)}):'0 h'],
    ['longest_session',p.longestSession?hm(p.longestSession,':').replace('m',''):'-'],['rounds_played',nf(s.rounds)],['last_online',p.online?t('online'):p.lastSeen?dateTime(p.lastSeen):'-'],['last_server',p.lastTracked?.server||'-']]));
   const side=el('aside','jacket-side');side.appendChild(service);
+  side.appendChild(panel('medals-panel',i18nEl('h2','','medals'),p.medals?.length?medalRack(p.medals,{el,t,nf}):emptyEl('noMedalsYet')));
   ctx.sidePanels?.(p,side,{panel,emptyEl,i18nEl,own});
   const url=ctx.shareUrl(p.name);
   const banner=el('div','banner');const bi=el('div','bi');bi.append(insignia(s.rank,28));const bt=el('div','bt');bt.append(el('span','bn',p.name),el('span','bs',s.rank.name+' · '+t('honorN',{n:s.honor.level})));

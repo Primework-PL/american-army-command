@@ -4474,5 +4474,101 @@
  "sb2Record": {
   "en": "{w} W · {l} L",
   "pl": "{w} W · {l} P"
+ },
+ "medals": {
+  "en": "Medals",
+  "pl": "Medale"
+ },
+ "noMedalsYet": {
+  "en": "No medals yet",
+  "pl": "Brak medali"
+ },
+ "mdTier1": {
+  "en": "Bronze",
+  "pl": "Brąz"
+ },
+ "mdTier2": {
+  "en": "Silver",
+  "pl": "Srebro"
+ },
+ "mdTier3": {
+  "en": "Gold",
+  "pl": "Złoto"
+ },
+ "mdProgress": {
+  "en": "{v} / {n} to the next tier",
+  "pl": "{v} / {n} do następnego stopnia"
+ },
+ "md_founder": {
+  "en": "Founder",
+  "pl": "Założyciel"
+ },
+ "md_topTen": {
+  "en": "Top ten",
+  "pl": "Czołówka"
+ },
+ "md_elite": {
+  "en": "Elite",
+  "pl": "Elita"
+ },
+ "md_marksman": {
+  "en": "Marksman",
+  "pl": "Strzelec"
+ },
+ "md_service": {
+  "en": "Service",
+  "pl": "Służba"
+ },
+ "md_veteran": {
+  "en": "Veteran",
+  "pl": "Weteran"
+ },
+ "md_leader": {
+  "en": "Leadership",
+  "pl": "Dowódca"
+ },
+ "md_mapExpert": {
+  "en": "Map expert",
+  "pl": "Znawca map"
+ },
+ "md_conduct": {
+  "en": "Good conduct",
+  "pl": "Wzorowa postawa"
+ },
+ "mdd_founder": {
+  "en": "Account from before 1 December 2026.",
+  "pl": "Konto założone przed 1 grudnia 2026."
+ },
+ "mdd_topTen": {
+  "en": "In the Tracker top ten.",
+  "pl": "W pierwszej dziesiątce trackera."
+ },
+ "mdd_elite": {
+  "en": "K/D of 2.0 or better with 500 kills or more.",
+  "pl": "K/D 2,0 lub lepsze przy co najmniej 500 zabiciach."
+ },
+ "mdd_marksman": {
+  "en": "Kills: bronze 100, silver 1,000, gold 5,000.",
+  "pl": "Zabicia: brąz 100, srebro 1000, złoto 5000."
+ },
+ "mdd_service": {
+  "en": "Hours played: bronze 10, silver 50, gold 200.",
+  "pl": "Godziny gry: brąz 10, srebro 50, złoto 200."
+ },
+ "mdd_veteran": {
+  "en": "Rounds played: bronze 50, silver 250, gold 1,000.",
+  "pl": "Rozegrane rundy: brąz 50, srebro 250, złoto 1000."
+ },
+ "mdd_leader": {
+  "en": "Leader points: bronze 100, silver 1,000, gold 5,000.",
+  "pl": "Punkty dowodzenia: brąz 100, srebro 1000, złoto 5000."
+ },
+ "mdd_mapExpert": {
+  "en": "Played 20 different maps.",
+  "pl": "Rozegrane 20 różnych map."
+ },
+ "mdd_conduct": {
+  "en": "100 rounds without ROE penalties.",
+  "pl": "100 rund bez kar ROE."
  }
 }

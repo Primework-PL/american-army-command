@@ -5,6 +5,7 @@
 // Each player's profile (/api/stats/player: avatar, rank, badge, tracker position) and matchmaking rating
 // (/api/mm/history: Elo and level per mode) are fetched once per minute and shown on the row and on the player card.
 // Text: strings.json keys sb2* (EN/PL) and launcher/i18n/<code>.json. Styles: scoreboard.css.
+import {medalRack} from './tracker-ui.mjs';
 export function initScoreboard(x){
  const {el,t,api,nf,flagImg,countryName,insignia,levelBadge}=x;
  {const l=document.createElement('link');l.rel='stylesheet';l.href=new URL('scoreboard.css',import.meta.url).href;document.head.appendChild(l);}
@@ -107,7 +108,9 @@ export function initScoreboard(x){
    m.append(levelBadge(r.level,40,null,r.level?t('sb2LevelN',{n:r.level}):t('sb2Placement')));const tx=el('div');
    tx.append(el('strong','',mode.toUpperCase()),el('span','mono',r.elo!=null?t('sb2EloN',{n:nf(r.elo)}):t('sb2PlacementLeft',{n:r.placementLeft??10})),
     el('span','sb2-rec',t('sb2Record',{w:r.wins||0,l:r.losses||0})));m.append(tx);mm.append(m);}
-  w.append(bar,top,grid,mm);return w;}
+  const md=el('div','sb2-medals');md.append(el('h3','',t('medals')));
+  md.append(p?.medals?.length?medalRack(p.medals,{el,t,nf}):el('p','sb2-load',e?t('noMedalsYet'):t('sb2Loading')));
+  w.append(bar,top,grid,md,mm);return w;}
 
  function paint(){if(!root)return;root.replaceChildren(card?paintCard():paintTable());}
 
