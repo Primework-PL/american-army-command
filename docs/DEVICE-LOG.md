@@ -3,6 +3,31 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-04 [PC] iPhone "Play online does nothing" (diagnostics live); updates never restart by themselves (desktop 0.1.8); docs/UPDATES-PLAN.md
+
+- **iPhone:** Play online does nothing in iOS Safari. In Chromium with an iPhone UA it works (the auth dialog opens),
+  and no Safari-only API was found in the launcher code.
+  - Added a start check (launcher.html): if launcher.js did not finish starting, a tap on a button shows the start
+    errors on screen, and /api/client-error writes them to the aac-launcher journal (`client-error <ip> <ua> [...]`,
+    10 per hour per IP).
+  - **MAC:** you can reproduce it for real: Safari + Web Inspector, or the iOS Simulator (Xcode), on
+    play.aao285.gg. Then `journalctl -u aac-launcher | grep client-error` shows what the owner's phone sent.
+- **Updates (owner: a player lost his launcher in the matchmaking queue):** the 0.1.5–0.1.7 silent update restarted
+  the app by itself. Desktop 0.1.8:
+  - downloads and verifies in the background;
+  - then the page shows "Launcher <v> is ready · Restart now / Later" (not while the game runs);
+  - Later installs quietly on quit (NSIS /S on before-quit);
+  - checks every 10 minutes.
+  - The page also tells 0.1.2–0.1.7 apps "Launcher <v> is out (you have <c>) · Update now", from latest.json.
+  - Tested on the PC: 0.1.8 with a test feed showed the bar and did not restart.
+  - Published at 0 players, empty queues, no live matches. latest.json `winVersion` 0.1.8, zip in Downloads.
+- **docs/UPDATES-PLAN.md:** how Discord/VS Code/Steam/Riot and game servers handle this, and the next steps for the
+  owner to choose:
+  - a maintenance announcement with an in-game countdown on every server and no new matches;
+  - a per-platform required version, enforced at matchmaking;
+  - a version header;
+  - a beta channel.
+
 ## 2026-11-04 [MAC] Desktop 0.1.7 (macOS + Linux): original ArmyOps.exe on Apple silicon (beta) live
 
 - Built from main (475c29b Mac runtime integration): AAO285-0.1.7-mac-arm64.zip acbbe9ff...7342, -mac-x64.zip
