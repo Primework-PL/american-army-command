@@ -37,6 +37,7 @@
       "src/**",
       "ui/**",
       "assets/**",
+      "mac-runtime/licenses/**",
       "preload/**",
       "build/icon.png",
       "build-info.json",
@@ -62,7 +63,13 @@
       "extendInfo": {
         "NSHighResolutionCapable": true,
         "LSMinimumSystemVersion": "12.0"
-      }
+      },
+      "extraResources": [
+        {
+          "to": "native/aao285-run.exe",
+          "from": "native/aao285-run.exe"
+        }
+      ]
     },
     "win": {
       "icon": "build/icon.ico",

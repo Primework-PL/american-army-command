@@ -1,0 +1,37 @@
+AAO285 Mac runtime: third-party software
+==========================================
+
+This package lets the AAO285 desktop launcher run the original America's Army 2.8.5 client (ArmyOps.exe) on
+Apple silicon Macs. It contains the following free software, unmodified unless stated. None of it is linked into
+the launcher; it runs as separate programs and libraries.
+
+Wine 11.21 (wine-devel, macOS build by Gcenx)
+  Licence: GNU Lesser General Public License 2.1 or later (Wine-LICENSE.txt, Wine-COPYING.LIB.txt)
+  Binary: https://github.com/Gcenx/macOS_Wine_builds/releases/download/11.21/wine-devel-11.21-osx64.tar.xz
+          SHA-256 9909b486657e10ab66c7279371ae1f990345b596b3b1b3a0cf21f28af24fa0ce
+  Source: https://gitlab.winehq.org/wine/wine/-/tree/wine-11.21
+          (https://dl.winehq.org/wine/source/11.x/wine-11.21.tar.xz), build scripts:
+          https://github.com/Gcenx/macOS_Wine_builds
+  Changes: the wine-gecko folder (share/wine/gecko) is left out; nothing else is changed.
+  The Wine build also bundles libraries with their own licences (all free software; their sources are linked
+  from the Gcenx build scripts): MoltenVK (Apache-2.0, MoltenVK-LICENSE-Apache-2.0.txt), the Khronos Vulkan
+  loader (Apache-2.0), GStreamer (LGPL-2.1+), GnuTLS / Nettle / GMP / libtasn1 / p11-kit / libunistring / libidn2
+  (LGPL / GPL-compatible), FreeType (FTL or GPL-2), SDL2 (zlib), ICU (Unicode licence), libxml2 / libxslt (MIT),
+  libffi (MIT), zlib, bzip2, xz/liblzma, zstd, brotli, lz4, libpng, libiconv / gettext (LGPL), libpcap (BSD),
+  libinotify-kqueue (MIT), MacPorts legacy-support (APSL-2.0 / MIT).
+
+Wine Mono 11.3.0 (inside the Wine build, share/wine/mono)
+  Licence: MIT X11 / LGPL / MSPL parts, see wine-mono-COPYING.txt
+  Source: https://github.com/wine-mono/wine-mono/releases/tag/wine-mono-11.3.0
+
+Mesa / KosmicKrisp Vulkan driver (libvulkan_kosmickrisp.dylib, x86_64)
+  Licence: MIT (Mesa-MIT.txt, Mesa-license.rst)
+  Source: https://github.com/Gcenx/kosmickrisp-dxvk commit f703efcde5c38db31aa5da2a9700adc8138f7201
+          (Mesa 26.2.0-devel with the fork's DXVK patches), built by AAO285 without further changes.
+          Build recipe: desktop/mac-runtime/README.md in the AAO285 repository.
+
+DXVK 2.6.2 (x32/d3d9.dll)
+  Licence: zlib/libpng (DXVK-LICENSE.txt)
+  Binary and source: https://github.com/doitsujin/dxvk/releases/tag/v2.6.2
+
+America's Army is a trademark of the U.S. Army. AAO285 is a community project.

@@ -11,6 +11,8 @@ const listeners=new Set();ipcRenderer.on('desktop:fullscreen',(e,on)=>{for(const
 // Windows: games run as the original ArmyOps.exe; native:true tells the page before it starts anything.
 const NATIVE=(()=>{try{return !!ipcRenderer.sendSync('desktop:native-sync');}catch{return false;}})();
 const nativeListeners=new Set();ipcRenderer.on('desktop:native',(e,s)=>{for(const cb of nativeListeners)try{cb(s);}catch{}});
+// macOS: {available (Apple silicon), installed (Mac runtime), engine:'original'|'builtin', native} (desktop/src/mac-native.js)
+const ENGINE=(()=>{try{return ipcRenderer.sendSync('desktop:engine-sync')||null;}catch{return null;}})();
 const readyListeners=new Set();ipcRenderer.on('desktop:files-ready',()=>{for(const cb of readyListeners)try{cb();}catch{}});
 contextBridge.exposeInMainWorld('aao285Desktop',{
  isDesktop:true,platform:process.platform,
@@ -38,6 +40,12 @@ contextBridge.exposeInMainWorld('aao285Desktop',{
  update:()=>ipcRenderer.invoke('desktop:update'),
  // silent update steps: {state:'waiting'|'downloading'|'installing'|'failed', version, progress?}
  onUpdate:cb=>{if(typeof cb!=='function')return ()=>{};const f=(e,s)=>{try{cb(s);}catch{}};ipcRenderer.on('desktop:update-state',f);return ()=>ipcRenderer.removeListener('desktop:update-state',f);},
+ // Game engine on the Mac: engine (state at page load), engineState() -> Promise<same>, setEngine('original'|'builtin'),
+ // onEngine(cb) when it changes (runtime installed, engine switched, crash fallback); native above follows it after a reload
+ engine:ENGINE,
+ engineState:()=>ipcRenderer.invoke('desktop:engine'),
+ setEngine:v=>ipcRenderer.invoke('desktop:set-engine',v==='builtin'?'builtin':'original'),
+ onEngine:cb=>{if(typeof cb!=='function')return ()=>{};const f=(e,s)=>{try{cb(s);}catch{}};ipcRenderer.on('desktop:engine',f);return ()=>ipcRenderer.removeListener('desktop:engine',f);},
  onNative:cb=>{if(typeof cb==='function')nativeListeners.add(cb);return ()=>nativeListeners.delete(cb);},
 });
 const mark=()=>{if(document.documentElement)document.documentElement.dataset.desktop='1';};

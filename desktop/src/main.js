@@ -3,7 +3,7 @@
 const {app,BrowserWindow,Menu,ipcMain,dialog,shell,session,nativeTheme,net,screen}=require('electron');
 const fs=require('fs');const path=require('path');
 const config=require('./config');const {log}=require('./log');const {GameFiles}=require('./game-files');const protocol=require('./protocol');
-const {NativeGame}=require('./native-game');const {Pac}=require('./pac');const {Updates}=require('./updates');
+const {NativeGame}=require('./native-game');const {MacRuntime}=require('./mac-native');const {Pac}=require('./pac');const {Updates}=require('./updates');
 
 const ROOT=path.join(__dirname,'..');const UI=path.join(ROOT,'ui');const ICON=path.join(ROOT,'build','icon.png');
 const BG='#0b0c0e';
@@ -23,7 +23,7 @@ app.commandLine.appendSwitch('force_high_performance_gpu');
 if(config.flag('unsafe-webgpu')||process.platform==='linux')app.commandLine.appendSwitch('enable-unsafe-webgpu');
 app.setAppLogsPath(path.join(app.getPath('userData'),'logs'));
 
-let win=null,splash=null,installer=null,gameFiles=null,stats=null,nativeGame=null,pac=null,pacFindings=[];
+let win=null,splash=null,installer=null,gameFiles=null,stats=null,nativeGame=null,pac=null,pacFindings=[],macRuntime=null,licenses=null;
 // no update install while ArmyOps.exe runs (audit 4 Nov: the hook existed but was never passed)
 const updates=new Updates({feed:config.flag('update-feed')||config.UPDATE_FEED,win:()=>win,log,gameRunning:()=>!!(nativeGame&&nativeGame.running())});
 // Windows: games start as the original ArmyOps.exe (native-game.js); --no-native keeps the built-in engine (tests).
@@ -107,7 +107,9 @@ function guardNavigation(wc){
  wc.on('did-create-window',child=>guardNavigation(child.webContents));
 }
 // Native play on Windows (helper present); the game files themselves are checked by the gate at every start.
-const useNative=()=>process.platform==='win32'&&!config.flag('no-native')&&fs.existsSync(HELPER);
+// macOS (Apple silicon): the original game through the bundled runtime once it is installed, unless the player picked
+// the built-in engine (mac-native.js); Intel Macs keep the built-in engine.
+const useNative=()=>!config.flag('no-native')&&fs.existsSync(HELPER)&&(process.platform==='win32'||!!(macRuntime&&macRuntime.nativeReady()));
 async function filesReady(){if(!gameFiles.sizes)await gameFiles.loadManifest().catch(()=>{});return gameFiles.ready();}
 function pushFilesState(){if(installer&&!installer.isDestroyed())installer.webContents.send('files:progress',{...gameFiles.summary(),signedIn:gate.signedIn});}
 async function setGate(signedIn,name){
@@ -167,7 +169,10 @@ function showAbout(){
  const v=process.versions;
  dialog.showMessageBox(win||undefined,{type:'info',title:'About AAO285',icon:ICON,message:`AAO285 Desktop ${app.getVersion()}`,
   detail:[`Build ${BUILD.build}${BUILD.date?' ('+BUILD.date+')':''}`,`Server: ${START_URL}`,`Game files: ${gameFiles.dir}`,`Logs: ${app.getPath('logs')}`,'',
-   `Electron ${v.electron} · Chromium ${v.chrome} · Node ${v.node}`,`${process.platform} ${process.arch}`].join('\n'),buttons:['OK']});
+   `Electron ${v.electron} · Chromium ${v.chrome} · Node ${v.node}`,`${process.platform} ${process.arch}`,
+   ...(macRuntime&&macRuntime.supported()?['',`Mac runtime: ${macRuntime.current()?macRuntime.current().version:'not installed'} (Wine 11.21 LGPL-2.1+, KosmicKrisp/Mesa MIT, DXVK zlib, MoltenVK Apache-2.0, wine-mono MIT/LGPL)`]:[]),
+   '','Licences and source code of the bundled free software: Licences…'].join('\n'),buttons:['OK','Licences…'],defaultId:0,cancelId:0})
+  .then(r=>{if(r.response===1)openLicenses();});
 }
 async function clearCache(){
  const r=await dialog.showMessageBox(win||undefined,{type:'question',title:'Clear cache',message:'What should be cleared?',
@@ -208,18 +213,74 @@ function setupSession(){
  const check=async(files,stage)=>{const r=await ses.fetch(APP_ORIGIN+'/api/settings/check',{method:'POST',headers:{'Content-Type':'application/json'},
   body:JSON.stringify({files,stage,source:'desktop-'+process.platform}),bypassCustomProtocolHandlers:true});
   if(!r.ok){log('settings check: HTTP',r.status);return null;}return r.json();};
- nativeGame=new NativeGame({gameDir:()=>gameFiles.dir,helper:HELPER,log,check});
+ macRuntime=new MacRuntime({userData:app.getPath('userData'),feed:String(config.flag('mac-runtime-feed')||config.flag('update-feed')||config.UPDATE_FEED),
+  fetch:(u,o)=>ses.fetch(u,{...o,bypassCustomProtocolHandlers:true}),log,getEngine:()=>config.load().macEngine||''});
+ setupMacRuntime();
+ nativeGame=new NativeGame({gameDir:()=>gameFiles.dir,helper:HELPER,log,check,runner:macRuntime.supported()?macRuntime.runner():null});
  // PAC client (pac.js): GET without a body, POST JSON with one; the session cookie goes along.
  const fetchJson=async(p,body)=>{const r=await ses.fetch(APP_ORIGIN+p,body===undefined?{cache:'no-store',bypassCustomProtocolHandlers:true}
   :{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),bypassCustomProtocolHandlers:true});
   if(!r.ok)throw Object.assign(Error('HTTP '+r.status),{status:r.status});return r.json();};
- pac=new Pac({gameDir:()=>gameFiles.dir,fetchJson,log});
+ pac=new Pac({gameDir:()=>gameFiles.dir,fetchJson,log,allowExtra:(rel,sha)=>rel==='System/d3d9.dll'&&!!macRuntime&&macRuntime.supported()&&sha===macRuntime.d3d9Sha256()});
  nativeGame.on('state',s=>{if((s.state==='joined'||s.state==='playing')&&nativeGame.info?.kind==='server')pac.watchGame(r=>{log('PAC ban while playing',JSON.stringify(r));nativeGame.close();
    if(win&&!win.isDestroyed())win.webContents.send('desktop:native',{state:'pac-ban',code:r.code,kind:s.kind});});
   if(s.state==='closed'||s.state==='failed')pac.stopWatch();});
  nativeGame.on('state',s=>{if(win&&!win.isDestroyed()){win.webContents.send('desktop:native',s);
   // back in the launcher when the game ends
   if(s.state==='closed'||s.state==='failed'){if(win.isMinimized())win.restore();win.show();win.focus();}}});
+ nativeGame.on('state',s=>{if(s.state==='closed'&&macRuntime.supported()&&(s.crash||(s.code&&!s.reason)))offerBuiltin(s);});
+}
+
+// ---------------- Mac runtime (mac-native.js) ----------------
+const sendPage=(ch,d)=>{if(win&&!win.isDestroyed())win.webContents.send(ch,d);};
+// engine: 'original' (default once the runtime is installed) or 'builtin'; native = what the next Play starts
+function engineInfo(){const m=macRuntime;const sup=!!(m&&m.supported());
+ return {available:sup,installed:sup&&m.installed(),engine:sup?(config.load().macEngine==='builtin'?'builtin':'original'):(process.platform==='win32'?'original':'builtin'),
+  native:useNative(),runtime:sup?m.summary().version:null,state:sup?m.state:null};}
+function setEngine(v){v=v==='builtin'?'builtin':'original';if((config.load().macEngine||'original')===v)return;config.save({macEngine:v});log('engine set to',v);
+ sendPage('desktop:engine',engineInfo());if(v==='original'&&macRuntime.supported()&&!macRuntime.installed())macRuntime.install();}
+function setupMacRuntime(){
+ if(!macRuntime.supported())return;
+ macRuntime.on('progress',s=>{if(installer&&!installer.isDestroyed())installer.webContents.send('files:progress',{macRuntime:s});});
+ macRuntime.on('installed',()=>sendPage('desktop:engine',engineInfo()));
+ // a newer runtime listed in latest.json: download it in the background (the installed one keeps working until then)
+ setTimeout(()=>macRuntime.readFeed().then(w=>{const c=macRuntime.current();log('mac runtime feed',w.version,c?'installed '+c.version:'not installed');
+  if(c&&c.version!==w.version&&config.load().macEngine!=='builtin'&&!(nativeGame&&nativeGame.running()))macRuntime.install();}).catch(e=>log('mac runtime feed',String(e))),5000);
+}
+// Rosetta 2: asked only when it is missing; Apple's installer runs only after the player clicks
+async function askRosetta(parent){
+ if(await macRuntime.rosetta())return true;
+ const r=await dialog.showMessageBox(parent||win||undefined,{type:'question',title:'Rosetta 2',message:'The original game needs Rosetta 2.',
+  detail:'Rosetta 2 is Apple\'s free translator for Intel programs; the original America\'s Army (through the bundled Wine runtime) runs with it on Apple silicon.\n\nInstall it now? macOS shows Apple\'s licence and may ask for your password. You can also install it yourself in Terminal:\nsoftwareupdate --install-rosetta --agree-to-license\n\nOr play with the built-in engine, which needs nothing extra.',
+  buttons:['Install Rosetta','Use the built-in engine','Cancel'],defaultId:0,cancelId:2,noLink:true});
+ if(r.response===1){setEngine('builtin');return false;}
+ if(r.response!==0)return false;
+ const x=await macRuntime.installRosetta();
+ if(!x.ok)await dialog.showMessageBox(parent||win||undefined,{type:'warning',title:'Rosetta 2',message:'Rosetta 2 could not be installed from here.',
+  detail:'Open Terminal and run:\nsoftwareupdate --install-rosetta --agree-to-license\n\nThen press Play again.'+(x.output?'\n\n'+x.output:''),buttons:['OK']});
+ return x.ok;
+}
+// before every original-game start on the Mac: Rosetta, then (first time) our own Wine prefix
+async function macPrepare(){
+ if(!(await askRosetta()))return {ok:false,error:'rosetta'};
+ try{await macRuntime.ensurePrefix(()=>sendPage('desktop:native',{state:'mac-prefix'}));}
+ catch(e){log('mac prefix failed',String(e));offerBuiltin({prefix:true,error:String(e.message||e)});return {ok:false,error:'prefix'};}
+ return null;
+}
+// the original game crashed (or the runtime failed): say so and offer the built-in engine
+async function offerBuiltin(s){
+ if(!win||win.isDestroyed())return;
+ const r=await dialog.showMessageBox(win,{type:'warning',title:'AAO285',message:s.prefix?'The Mac runtime could not be prepared.':'The original game closed unexpectedly.',
+  detail:(s.prefix?s.error:`Exit code ${s.code}${s.crash?' (the game reported a crash)':''}. Logs: ${app.getPath('logs')}`)+'\n\nPlay with the built-in engine instead? You can switch back any time in Settings (Game engine) or Game > Game Files > Repair.',
+  buttons:['Use the built-in engine','Keep the original game'],defaultId:0,cancelId:1,noLink:true});
+ if(r.response===0)setEngine('builtin');
+}
+function openLicenses(){
+ if(licenses&&!licenses.isDestroyed()){licenses.show();licenses.focus();return;}
+ licenses=new BrowserWindow({width:720,height:640,show:false,backgroundColor:BG,title:'AAO285 – Licences',icon:ICON,autoHideMenuBar:true,webPreferences:{sandbox:true}});
+ licenses.webContents.setWindowOpenHandler(({url})=>{if(/^https:\/\//.test(url))shell.openExternal(url);else if(url.startsWith('file:'))licenses.loadURL(url);return {action:'deny'};});
+ licenses.webContents.on('will-navigate',(e,url)=>{if(/^https?:/.test(url)){e.preventDefault();shell.openExternal(url);}});
+ licenses.loadFile(path.join(UI,'licenses.html'));licenses.once('ready-to-show',()=>licenses.show());licenses.on('closed',()=>{licenses=null;});
 }
 
 // ---------------- IPC ----------------
@@ -237,6 +298,7 @@ function setupIpc(){
   if(!gate.signedIn)return {ok:false,error:'signin'};const r=await filesReady();if(!r.ready)return {ok:false,error:'files',files:r.files,need:r.need};
   const up=updates.required();if(up){updates.offer(up);return {ok:false,error:'update',version:up.version};}
   if(nativeGame.running())return {ok:false,error:'running'};
+  if(macRuntime.supported()){const m=await macPrepare();if(m)return m;}
   // PAC before the game: banned account or machine, then (servers) the game files.
   const st=await pac.status();
   if(st.banned)return {ok:false,error:'pac-banned',code:st.code,reason:st.reason};
@@ -261,14 +323,25 @@ function setupIpc(){
   // A required launcher update blocks every game start (built-in engine too) until it is installed.
   const up=updates.required();if(up){log('play blocked: update',up.version,'required');updates.offer(up);return {...r,ready:false,update:up.version,signedIn:gate.signedIn};}
   return {...r,signedIn:gate.signedIn};});
+ // macOS: which engine plays (original game through the Mac runtime, or the built-in browser engine)
+ ipcMain.on('desktop:engine-sync',e=>{e.returnValue=engineInfo();});
+ ipcMain.handle('desktop:engine',()=>engineInfo());
+ ipcMain.handle('desktop:set-engine',(e,v)=>{if(!fromApp(e))return engineInfo();setEngine(v);return engineInfo();});
  ipcMain.handle('desktop:update',e=>fromApp(e)&&updates.info?.newer?updates.offer(updates.info):false);
  const ui=e=>installer&&e.sender===installer.webContents;
  const guard=fn=>async(e,...a)=>{if(!ui(e))throw Error('not allowed');return fn(...a);};
  ipcMain.handle('files:state',guard(async()=>{if(!gameFiles.sizes)await gameFiles.loadManifest().catch(()=>{});
-  return {...gameFiles.summary(),packs:gameFiles.packs(),free:await gameFiles.freeSpace(),manifest:!!gameFiles.sizes,signedIn:gate.signedIn,hooked:gate.hooked};}));
- ipcMain.handle('files:install',guard(async ids=>{gameFiles.install(Array.isArray(ids)&&ids.length?ids.map(String):['full']).catch(e=>log('install',String(e)));return true;}));
- ipcMain.handle('files:pause',guard(async()=>{gameFiles.pause();return true;}));
- ipcMain.handle('files:resume',guard(async()=>{gameFiles.resume()?.catch?.(e=>log('resume',String(e)));return true;}));
+  if(macRuntime.supported()&&!macRuntime.wanted)await macRuntime.readFeed().catch(e=>log('mac runtime feed',String(e)));
+  if(macRuntime.supported()&&macRuntime.rosettaOk===null)await macRuntime.rosetta();
+  return {...gameFiles.summary(),macRuntime:macRuntime.supported()?macRuntime.summary():null,packs:gameFiles.packs(),free:await gameFiles.freeSpace(),manifest:!!gameFiles.sizes,signedIn:gate.signedIn,hooked:gate.hooked};}));
+ // the Mac runtime installs with the game files (Apple silicon, unless the player chose the built-in engine)
+ const withRuntime=()=>{if(macRuntime.supported()&&config.load().macEngine!=='builtin')macRuntime.install();};
+ ipcMain.handle('files:install',guard(async ids=>{gameFiles.install(Array.isArray(ids)&&ids.length?ids.map(String):['full']).catch(e=>log('install',String(e)));withRuntime();return true;}));
+ ipcMain.handle('files:pause',guard(async()=>{gameFiles.pause();macRuntime.pause();return true;}));
+ ipcMain.handle('files:resume',guard(async()=>{gameFiles.resume()?.catch?.(e=>log('resume',String(e)));withRuntime();return true;}));
+ ipcMain.handle('files:mac-install',guard(async()=>{macRuntime.install();return true;}));
+ ipcMain.handle('files:mac-repair',guard(async()=>{if(nativeGame.running())return false;macRuntime.repair().catch(e=>log('mac runtime repair',String(e)));return true;}));
+ ipcMain.handle('files:mac-rosetta',guard(async()=>askRosetta(installer)));
  ipcMain.handle('files:verify',guard(async()=>gameFiles.verify((i,n)=>installer&&installer.webContents.send('files:verify',{i,n}))));
  ipcMain.handle('files:remove',guard(async()=>{const r=await dialog.showMessageBox(installer,{type:'warning',message:'Remove all installed game files?',
   detail:gameFiles.dir,buttons:['Remove','Cancel'],defaultId:1,cancelId:1});if(r.response!==0)return false;await gameFiles.removeAll();return true;}));

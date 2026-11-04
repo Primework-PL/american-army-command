@@ -1,0 +1,38 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>AAO285 – Licences</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'">
+<link rel="stylesheet" href="ui.css">
+<style>html,body{height:auto;min-height:100%;-webkit-user-select:text;user-select:text}main{padding:22px 26px 30px;max-width:820px}
+h1{font-size:26px;margin-bottom:6px}h2{font-size:18px;margin:22px 0 6px;color:var(--gold)}p,li{margin:4px 0;color:var(--text-2)}
+a{color:var(--gold)}a:hover{color:var(--gold-hover)}code{font:12px ui-monospace,Menlo,monospace;color:var(--muted);word-break:break-all}ul{padding-left:20px;margin:4px 0}</style></head><body><main>
+<h1>Licences</h1>
+<p class="muted">AAO285 Desktop uses the free software below. Links open in your browser; the licence texts open here.</p>
+
+<h2>Mac runtime (Apple silicon, original game)</h2>
+<p>Downloaded on the first Play together with the game files, into <code>~/Library/Application Support/AAO285/runtime/</code>. It runs as separate programs, not linked into the launcher.</p>
+<ul>
+<li><b>Wine 11.21</b> (wine-devel macOS build by Gcenx, without wine-gecko, otherwise unchanged): GNU LGPL 2.1 or later.
+ <a href="../mac-runtime/licenses/Wine-LICENSE.txt">Licence</a> · <a href="../mac-runtime/licenses/Wine-COPYING.LIB.txt">LGPL-2.1 text</a> ·
+ <a href="https://gitlab.winehq.org/wine/wine/-/tree/wine-11.21" target="_blank">Source code (wine-11.21)</a> ·
+ <a href="https://dl.winehq.org/wine/source/11.x/wine-11.21.tar.xz" target="_blank">Source tarball</a> ·
+ <a href="https://github.com/Gcenx/macOS_Wine_builds/releases/tag/11.21" target="_blank">macOS build</a></li>
+<li><b>Wine Mono 11.3.0</b> (inside the Wine build): MIT X11 / LGPL / MSPL parts.
+ <a href="../mac-runtime/licenses/wine-mono-COPYING.txt">Licence</a> · <a href="https://github.com/wine-mono/wine-mono/releases/tag/wine-mono-11.3.0" target="_blank">Source code</a></li>
+<li><b>Mesa KosmicKrisp Vulkan driver</b> (x86_64, built by AAO285 from the Gcenx/kosmickrisp-dxvk fork, commit f703efcde5, no further changes): MIT.
+ <a href="../mac-runtime/licenses/Mesa-MIT.txt">Licence</a> · <a href="../mac-runtime/licenses/Mesa-license.rst">Mesa licensing</a> ·
+ <a href="https://github.com/Gcenx/kosmickrisp-dxvk/tree/f703efcde5c38db31aa5da2a9700adc8138f7201" target="_blank">Source code</a></li>
+<li><b>DXVK 2.6.2</b> (d3d9.dll, placed next to ArmyOps.exe): zlib/libpng licence.
+ <a href="../mac-runtime/licenses/DXVK-LICENSE.txt">Licence</a> · <a href="https://github.com/doitsujin/dxvk/releases/tag/v2.6.2" target="_blank">Source code</a></li>
+<li><b>MoltenVK</b> (shipped inside the Wine build, not used by the game): Apache License 2.0.
+ <a href="../mac-runtime/licenses/MoltenVK-LICENSE-Apache-2.0.txt">Licence</a> · <a href="https://github.com/KhronosGroup/MoltenVK" target="_blank">Source code</a></li>
+<li>Other libraries inside the Wine build (GStreamer, GnuTLS, FreeType, SDL2, ICU, libxml2, zlib and more):
+ <a href="../mac-runtime/licenses/NOTICE.txt">full list with their licences</a>.</li>
+</ul>
+
+<h2>The launcher</h2>
+<ul>
+<li><b>Electron</b>: MIT. <a href="https://github.com/electron/electron" target="_blank">Source code</a></li>
+<li><b>Chromium</b>: BSD-style and others, see <code>LICENSES.chromium.html</code> inside the app. <a href="https://www.chromium.org/" target="_blank">chromium.org</a></li>
+<li><b>Barlow Condensed</b> font: SIL Open Font License 1.1.</li>
+</ul>
+<p class="faint">America's Army is a trademark of the U.S. Army. AAO285 is a community project.</p>
+</main></body></html>

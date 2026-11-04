@@ -1021,6 +1021,45 @@ DESKTOP?.onNative?.(s=>{const st=$('#sdStatus'),server=s.kind==='server';
  else if(s.state==='closed'){nativeOn=false;$('#playGo').disabled=false;if(!$('#nativeCard')?.classList.contains('bad'))hideNativeCard(0);
   if(s.violations?.length)toast(t('bannedSettingsFixed',{list:bannedText(s.violations)}));saveNativeIni(s.ini);
   if(server&&st&&!st.classList.contains('bad')){st.textContent=t('nativeClosed');st.className='detail-status';}refreshServers();}});
+// AAO285 Desktop on Apple silicon (desktop/src/mac-native.js): the original game through the app's own Mac runtime
+// (beta) or the built-in engine. A row at the top of Settings > Video, the first-start stage on the launch card, and a
+// reload when the engine changes while nothing runs (aao285Desktop.native is read when the page loads).
+Object.assign(EXTRA,{
+ macEngineLabel:{en:'Game engine (Mac)',pl:'Silnik gry (Mac)',de:'Spiel-Engine (Mac)',nl:'Game-engine (Mac)',cs:'Herní engine (Mac)',hr:'Pogon igre (Mac)',es:'Motor del juego (Mac)',fr:'Moteur du jeu (Mac)'},
+ macEngineHint:{en:'Original game (beta): the real ArmyOps.exe through the runtime the app installs with the game files. Built-in engine: the browser version, needs nothing extra.',
+  pl:'Oryginalna gra (beta): prawdziwy ArmyOps.exe przez środowisko, które aplikacja instaluje razem z plikami gry. Wbudowany silnik: wersja przeglądarkowa, nie wymaga niczego więcej.',
+  de:'Originalspiel (Beta): die echte ArmyOps.exe über die Laufzeitumgebung, die die App mit den Spieldateien installiert. Eingebaute Engine: die Browserversion, braucht nichts weiter.',
+  nl:'Origineel spel (bèta): de echte ArmyOps.exe via de runtime die de app met de gamebestanden installeert. Ingebouwde engine: de browserversie, heeft niets extra nodig.',
+  cs:'Původní hra (beta): skutečný ArmyOps.exe přes běhové prostředí, které aplikace instaluje s herními soubory. Vestavěný engine: verze z prohlížeče, nic dalšího nepotřebuje.',
+  hr:'Originalna igra (beta): pravi ArmyOps.exe kroz okruženje koje aplikacija instalira s datotekama igre. Ugrađeni pogon: verzija iz preglednika, ne treba ništa dodatno.',
+  es:'Juego original (beta): el ArmyOps.exe real mediante el entorno que la app instala con los archivos del juego. Motor integrado: la versión de navegador, no necesita nada más.',
+  fr:'Jeu original (bêta) : le vrai ArmyOps.exe via l’environnement que l’app installe avec les fichiers du jeu. Moteur intégré : la version navigateur, rien de plus à installer.'},
+ macEngineOriginal:{en:'Original game (beta)',pl:'Oryginalna gra (beta)',de:'Originalspiel (Beta)',nl:'Origineel spel (bèta)',cs:'Původní hra (beta)',hr:'Originalna igra (beta)',es:'Juego original (beta)',fr:'Jeu original (bêta)'},
+ macEngineBuiltin:{en:'Built-in engine',pl:'Wbudowany silnik',de:'Eingebaute Engine',nl:'Ingebouwde engine',cs:'Vestavěný engine',hr:'Ugrađeni pogon',es:'Motor integrado',fr:'Moteur intégré'},
+ macEngineMissing:{en:'The Mac runtime is not installed yet: it downloads with Game Files (about 140 MB).',pl:'Środowisko Mac nie jest jeszcze zainstalowane: pobiera się w Plikach gry (ok. 140 MB).',
+  de:'Die Mac-Laufzeitumgebung ist noch nicht installiert: Sie lädt mit den Spieldateien (etwa 140 MB).',nl:'De Mac-runtime is nog niet geïnstalleerd: hij downloadt met Gamebestanden (ongeveer 140 MB).',
+  cs:'Běhové prostředí pro Mac ještě není nainstalované: stáhne se s herními soubory (asi 140 MB).',hr:'Mac okruženje još nije instalirano: preuzima se s datotekama igre (oko 140 MB).',
+  es:'El entorno para Mac aún no está instalado: se descarga con Archivos del juego (unos 140 MB).',fr:'L’environnement Mac n’est pas encore installé : il se télécharge avec Fichiers du jeu (environ 140 Mo).'},
+ ncMacPrefix:{en:'Preparing the game',pl:'Przygotowanie gry',de:'Spiel wird vorbereitet',nl:'Spel voorbereiden',cs:'Příprava hry',hr:'Priprema igre',es:'Preparando el juego',fr:'Préparation du jeu'},
+ ncMacPrefixHint:{en:'First start on this Mac: setting up the runtime (about 30 s, only once).',pl:'Pierwsze uruchomienie na tym Macu: konfiguracja środowiska (ok. 30 s, tylko raz).',
+  de:'Erster Start auf diesem Mac: Laufzeitumgebung wird eingerichtet (etwa 30 s, nur einmal).',nl:'Eerste start op deze Mac: de runtime wordt ingericht (ongeveer 30 s, één keer).',
+  cs:'První spuštění na tomto Macu: nastavení běhového prostředí (asi 30 s, jen jednou).',hr:'Prvo pokretanje na ovom Macu: postavljanje okruženja (oko 30 s, samo jednom).',
+  es:'Primer inicio en este Mac: preparando el entorno (unos 30 s, solo una vez).',fr:'Premier lancement sur ce Mac : préparation de l’environnement (environ 30 s, une seule fois).'}});
+function desktopMacEngine(){
+ if(!DESKTOP?.engine?.available)return;let info=DESKTOP.engine,tries=0;
+ const paint=()=>{const row=$('#macEngineRow');if(!row)return;row.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===info.engine)));
+  row.querySelector('.set-note').textContent=info.installed?'':t('macEngineMissing');};
+ const add=()=>{const box=$('#setPanel-video .set-group');if(!box){if(++tries<40)setTimeout(add,500);return;}if($('#macEngineRow'))return paint();
+  const row=el('div','srow-set');row.id='macEngineRow';row.dataset.key='macEngine';const text=el('div','set-text'),title=el('div','set-title');
+  title.appendChild(i18nEl('span','set-label','macEngineLabel'));text.append(title,i18nEl('span','set-hint','macEngineHint'));
+  const c=el('div','set-control'),seg=el('div','seg seg-wide');seg.setAttribute('role','group');seg.setAttribute('aria-label',t('macEngineLabel'));
+  for(const [v,l] of [['original','macEngineOriginal'],['builtin','macEngineBuiltin']]){const b=i18nEl('button','btn',l);b.type='button';b.dataset.v=v;
+   b.onclick=async()=>{info=await DESKTOP.setEngine(v).catch(()=>info)||info;paint();};seg.appendChild(b);}
+  c.append(seg,el('p','set-note'));row.append(text,c);box.prepend(row);paint();};
+ add();
+ DESKTOP.onEngine?.(s=>{if(!s)return;info=s;paint();if(s.native!==!!DESKTOP.native&&!running&&!nativeOn)location.reload();});
+ DESKTOP.onNative?.(s=>{if(s?.state==='mac-prefix')nativeCard('ncMacPrefix',t('ncMacPrefixHint'));});}
+desktopMacEngine();
 async function launchGame(srv){
  if(DESKTOP&&!running){if(!me){afterAuth='play';open('auth');return;}
   const g=await DESKTOP.gameFilesReady().catch(()=>null);

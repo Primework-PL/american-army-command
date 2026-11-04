@@ -50,7 +50,7 @@ function render(s){
   $('#pbar').style.width=(all?100:have*100)+'%';$('#pct').textContent=state.total?Math.floor(all?100:have*100)+'%':'';$('#cur').textContent='';
   $('#speed').textContent=state.total?fmt(state.bytes)+' installed'+(state.need?' · '+fmt(state.need)+' to go':''):'';}
  $('#error').textContent=state.error||'';
- renderRequired();renderButtons();
+ renderRequired();renderButtons();renderMac();
 }
 async function refresh(){const s=await aao.invoke('files:state');state={...state,...s};renderPacks();render(s);}
 let lastRefresh=0;
@@ -62,4 +62,24 @@ $('#open').onclick=()=>aao.invoke('files:open-dir');
 $('#verify').onclick=async()=>{const r=await aao.invoke('files:verify');await refresh();$('#ptitle').textContent='Checked '+r.checked+' files, '+r.changed+' changed or damaged'+(r.changed?' (they download again with Install)':'');};
 $('#remove').onclick=async()=>{if(await aao.invoke('files:remove'))refresh();};
 $('#play').onclick=()=>aao.invoke('files:play');
+// Apple silicon: the Mac runtime (Wine + Vulkan driver + DXVK, ~140 MB) that runs the original ArmyOps.exe; it installs
+// with the game files (Install / Resume) and can be checked again (Repair).
+function renderMac(){
+ const m=state&&state.macRuntime;$('#macrt').classList.toggle('hidden',!m);if(!m)return;
+ const p=m.progress,busy=['downloading','verifying','extracting'].includes(m.state);let text,f=m.installed?1:0;
+ if(m.state==='downloading'&&p){f=p.total?p.done/p.total:0;text='Downloading '+fmt(p.done)+' of '+fmt(p.total)+(p.speed?' · '+fmt(p.speed)+'/s':'')+(time(p.eta)?' · '+time(p.eta):'');}
+ else if(m.state==='verifying')text=p&&p.check?'Checking files '+p.done+' of '+p.total:'Checking the download (SHA-256)…';
+ else if(m.state==='extracting')text='Unpacking…';
+ else if(m.state==='paused')text='Paused'+(p&&p.total?' at '+fmt(p.done)+' of '+fmt(p.total):'')+'. Resume continues where it stopped.';
+ else if(m.state==='error')text=m.error;
+ else if(m.installed)text='Installed · version '+m.version+(m.update?' · update '+m.wanted.version+' available (installs with Install)':'')+(m.engine==='builtin'?' · built-in engine selected in Settings':'');
+ else text=m.engine==='builtin'?'Not installed: the built-in engine is selected. Install downloads it anyway.':'Not installed yet'+(m.wanted&&m.wanted.size?' ('+fmt(m.wanted.size)+')':'')+'. Installs with the game files; until then the built-in engine plays.';
+ if(m.rosetta===false)text+=' · Rosetta 2 is missing.';
+ $('#mrText').textContent=text;$('#mrText').classList.toggle('err',m.state==='error');
+ $('#mrBar').style.width=(f*100).toFixed(1)+'%';$('#mrPct').textContent=busy&&m.state==='downloading'?Math.floor(f*100)+'%':m.installed?'✓':'';
+ $('#mrRepair').textContent=m.installed?'Repair':m.state==='paused'?'Resume':'Install';$('#mrRepair').disabled=busy;
+ $('#mrRosetta').classList.toggle('hidden',m.rosetta!==false);
+}
+$('#mrRepair').onclick=()=>aao.invoke(state.macRuntime&&state.macRuntime.installed?'files:mac-repair':'files:mac-install');
+$('#mrRosetta').onclick=async()=>{await aao.invoke('files:mac-rosetta');refresh();};
 refresh();

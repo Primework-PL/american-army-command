@@ -28,7 +28,8 @@ async function machineId(){
 function sha256(file){return new Promise((res,rej)=>{const h=crypto.createHash('sha256');fs.createReadStream(file).on('data',d=>h.update(d)).on('error',rej).on('end',()=>res(h.digest('hex')));});}
 
 class Pac{
- constructor({gameDir,fetchJson,log}){this.gameDir=gameDir;this.fetchJson=fetchJson;this.log=log||(()=>{});this.manifest=null;this.manifestAt=0;this.watch={tools:[],modules:[]};this.timer=null;}
+ // allowExtra(rel, sha256): files the launcher itself adds (macOS: DXVK's System/d3d9.dll, exact build only)
+ constructor({gameDir,fetchJson,log,allowExtra}){this.gameDir=gameDir;this.allowExtra=allowExtra||null;this.fetchJson=fetchJson;this.log=log||(()=>{});this.manifest=null;this.manifestAt=0;this.watch={tools:[],modules:[]};this.timer=null;}
  async status(){const hwid=await machineId();const s=await this.fetchJson('/api/pac/status',{hwid,macs:macs(),source:'desktop-'+process.platform}).catch(e=>({error:String(e)}));if(s&&s.watch)this.watch=s.watch;return {...s,hwid};}
  async report(layer,findings,stage){const hwid=await machineId();
   return this.fetchJson('/api/pac/report',{layer,findings,hwid,stage,source:'desktop-'+process.platform}).catch(e=>({action:'ok',error:String(e)}));}
@@ -55,6 +56,7 @@ class Pac{
    for(const d of names){if(!d.isFile())continue;const rel=dir+'/'+d.name;const ext=path.extname(d.name).toLowerCase();
     if(files[rel]||LOCAL.has(rel)||!(CODE_EXT.has(ext)||CONTENT_EXT.has(ext)))continue;
     const file=path.join(root,...rel.split('/'));let st,sha=null;try{st=await fsp.stat(file);sha=await sha256(file);}catch{}
+    if(sha&&this.allowExtra&&this.allowExtra(rel,sha))continue;
     findings.push({kind:CODE_EXT.has(ext)?'extra-code':'extra',path:rel,size:st?st.size:null,sha256:sha});}}
   onProgress&&onProgress(list.length,list.length);
   return findings;

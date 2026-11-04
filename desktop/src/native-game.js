@@ -23,7 +23,8 @@ function setSectionKey(text,section,key,value){
 
 class NativeGame extends EventEmitter{
  // check(files, stage) -> {violations, fixed} from the server's settings policy (or null when it can't be reached)
- constructor({gameDir,helper,log,check}){super();this.gameDir=gameDir;this.helper=helper;this.log=log||(()=>{});this.check=check||(async()=>null);this.proc=null;this.state='idle';this.info=null;}
+ // runner (macOS, mac-native.js): {available(system), spawn(helper,[system,url],opts), close(force,stage)}; none = Windows
+ constructor({gameDir,helper,log,check,runner}){super();this.gameDir=gameDir;this.helper=helper;this.runner=runner||null;this.log=log||(()=>{});this.check=check||(async()=>null);this.proc=null;this.state='idle';this.info=null;}
  _readDefault(name){try{return fs.readFileSync(path.join(this.system,INI_DEFAULTS[name]),'latin1');}catch{return '';}}
  _read(name){for(const f of [name,INI_DEFAULTS[name]]){try{return fs.readFileSync(path.join(this.system,f),'latin1');}catch{}}return '';}
  // The ini files ArmyOps.exe starts with: the player's own files from the account (the same ones the browser uses) or
@@ -53,7 +54,7 @@ class NativeGame extends EventEmitter{
   return {files,violations};
  }
  get system(){return path.join(this.gameDir(),'System');}
- available(){return process.platform==='win32'&&fs.existsSync(this.helper)&&fs.existsSync(path.join(this.system,'ArmyOps.exe'));}
+ available(){if(this.runner)return fs.existsSync(this.helper)&&this.runner.available(this.system);return process.platform==='win32'&&fs.existsSync(this.helper)&&fs.existsSync(path.join(this.system,'ArmyOps.exe'));}
  running(){return !!this.proc;}
  _set(state,extra={}){this.state=state;const s={state,...(this.info||{}),...extra};
   const {ini,...shown}=extra;this.log('native game:',state,JSON.stringify(shown));this.emit('state',s);}
@@ -75,7 +76,8 @@ class NativeGame extends EventEmitter{
   this.info={kind,label:String(label||'').slice(0,80),map:kind==='map'?map:undefined};
   const logFile=path.join(this.system,'ArmyOps.log');try{fs.unlinkSync(logFile);}catch{}
   this.log('native game: start',kind,kind==='server'?`${host}:${port}`:map);
-  const p=this.proc=spawn(this.helper,[this.system,url],{cwd:this.system,windowsHide:true,stdio:['ignore','pipe','pipe']});
+  const opts={cwd:this.system,windowsHide:true,stdio:['ignore','pipe','pipe']};this.crashed=false;
+  const p=this.proc=this.runner?this.runner.spawn(this.helper,[this.system,url],opts):spawn(this.helper,[this.system,url],opts);
   p.stdout.on('data',d=>String(d).split(/\r?\n/).filter(Boolean).forEach(l=>this.log('[run]',l)));
   p.stderr.on('data',d=>this.log('[run err]',String(d).trim()));
   p.on('error',e=>{this.log('native game: helper failed',String(e));this.proc=null;this._stopWatch();this._set('failed',{error:'start'});});
@@ -83,7 +85,7 @@ class NativeGame extends EventEmitter{
    // aao285-run waits for the game and returns its exit code; the ini files go back to the page for the account
    const ini=await this.collectIni().catch(()=>({files:null,violations:[]}));
    if(s==='failed')this._set('failed',{code,reason:this.closeReason||''});
-   this._set('closed',{code,reason:this.closeReason||'',ini:ini.files,violations:ini.violations});this.closeReason='';this.info=null;});
+   this._set('closed',{code,reason:this.closeReason||'',crash:!!this.crashed,ini:ini.files,violations:ini.violations});this.closeReason='';this.info=null;});
   this._set('starting',{violations});this._watch(logFile,kind);
   return {ok:true,violations};
  }
@@ -107,6 +109,8 @@ class NativeGame extends EventEmitter{
     // Back to the game's own menu after a server or a map: Disconnect, kick, lost connection, failed join.
     const back=/^Log: Browse: Entry\.aao\?(disconnect|failed|closed)/i.exec(l)||(inMap&&lvl&&lvl[1].toLowerCase()==='entry'?[l,'menu']:null);
     if(back){self.closeReason=back[1].toLowerCase();if(!joined&&kind==='server')self._set('failed',{error:'join',reason:self.closeReason});self.close();}
+    // the engine's own crash report (General protection fault / Critical Error): the launcher offers help afterwards
+    if(!self.crashed&&/^(Critical|Exit): .*(General protection fault|Critical Error|appError)|^Critical: /.test(l)){self.crashed=true;self.log('[game crash]',l.slice(0,300));}
     if(/Server stopped|Failed to connect|Connection timed out|Your connection to the server/i.test(l))self.log('[game]',l.slice(0,200));
    }
   };
@@ -116,6 +120,8 @@ class NativeGame extends EventEmitter{
  // Polite close (WM_CLOSE: the game saves its settings), then a hard stop when it does not end.
  close(){
   if(!this.proc)return;
+  if(!this.closeReason)this.closeReason='launcher';// closed from the launcher (Cancel, quit, PAC): not a crash
+  if(this.runner){const r=this.runner;r.close(false);setTimeout(()=>{if(this.proc)r.close(true);},8000);setTimeout(()=>{if(this.proc)r.close(true,'server');},14000);return;}
   const kill=force=>execFile('taskkill',['/IM','ArmyOps.exe',...(force?['/F']:[])],{windowsHide:true},()=>{});
   kill(false);setTimeout(()=>{if(this.proc)kill(true);},8000);
  }

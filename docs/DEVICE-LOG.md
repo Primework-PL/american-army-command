@@ -136,6 +136,32 @@ Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or
 - Not deployed. Files: launcher/touch-controls.mjs, launcher.js, app.css, i18n/*.json, gpu-init-worker.mjs,
   direct3d9.mjs, test-core.mjs, accounts.py, test-accounts.py, test-touch-controls.mjs, package.json.
 
+## 2026-11-04 [MAC] Desktop: original game on Apple silicon through a bundled Mac runtime (not released yet)
+
+- Asked (coordinator, owner's decision): players never install Wine; the macOS launcher downloads its own tested
+  runtime with the game files (Apple silicon only; Intel keeps the built-in engine).
+- Runtime package: desktop/mac-runtime/build-runtime.sh -> `aao285-mac-runtime-11.21-1.tar.xz`, 141,677,740 B,
+  SHA-256 1ab543092fd4aace49b82afe9ccd6444f4420768a297dc479beda1f706b3466f (wine-devel 11.21 without gecko + wine-mono
+  11.3.0, x86_64 KosmicKrisp f703efcde5, DXVK 2.6.2 d3d9, LICENSES/, runtime.json, MANIFEST.sha256). Provenance and
+  SHA-256 of each part: desktop/mac-runtime/README.md. Built into desktop/dist (git-ignored), NOT uploaded.
+- Launcher: desktop/src/mac-native.js (download with SHA-256 check and HTTP-range resume, Repair, install to
+  ~/Library/Application Support/AAO285/runtime/<ver>, Rosetta 2 check + install prompt, prefix on the first Play,
+  DXVK d3d9.dll next to ArmyOps.exe, wine taskkill -> /F -> wineserver -k for our prefix). native-game.js gets a
+  `runner` hook (Windows path unchanged; `closeReason` 'launcher' when the launcher closes the game), PAC accepts
+  exactly our System/d3d9.dll, Game Files has a Mac runtime card (layout also fixed: the list scrolls in its own card,
+  nothing overlaps at 760x700 or 640x520), About > Licences…, crash -> offer the built-in engine.
+  Page: `desktopMacEngine()` in launcher.js (Settings > Video "Game engine (Mac)", 8 languages, reload on change).
+- E2E on this Mac (throwaway profile, local launcher :8931 with a throwaway data dir, local aa-server.mjs through the
+  UDP gateway 127.0.0.1:1916, runtime from a local feed server): install (game files + runtime, pause/resume used a
+  Range request) -> first Play made the prefix (50 s) -> joined in 13-25 s -> in game (spawned, Urban Assault) ->
+  console `disconnect` -> launcher closed the game (exit 0, reason disconnect), server: "MacIntTest left the game" ->
+  Play again: 3 of 4 joins clean. In game ~46-55 fps (avg), with Electron + aa-server.mjs on the same Mac.
+- Open: 1 of 4 sessions froze about 30 s after the join (no frames, server timed it out; not reproduced, no
+  sample caught); after a clean disconnect the server briefly counted a nameless player again (a late packet from the
+  client re-opened a connection; it times out). Release still needs: bump desktop version, build the mac zips,
+  upload runtime + zips, latest.json keys macRuntime/macRuntimeVersion/macRuntimeSha256/macRuntimeSize, deploy
+  launcher.js. The Game Files window is English-only (no PL texts there).
+
 ## 2026-11-04 [MAC] Wine step 4: original ArmyOps.exe on the Mac PASSES with DXVK d3d9 + our x86_64 KosmicKrisp
 
 - Asked (coordinator, owner approved): build Gcenx/kosmickrisp-dxvk as x86_64 and test with wine-devel 11.21.

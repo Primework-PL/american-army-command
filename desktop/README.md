@@ -38,6 +38,35 @@ Game Files instead while files are missing. When everything is installed the Gam
 - To try a page change before deploying it: `npm run dev -- --dev-override=/launcher/launcher.js=../work/input-probe/launcher/launcher.js`
   (unpackaged runs only; several as `path=file;path=file`).
 
+## The original game on Apple silicon Macs (beta)
+
+Owner's decision (4 Nov 2026): players never install Wine. On an Apple silicon Mac the app downloads its own tested
+runtime (Wine 11.21 + an x86_64 KosmicKrisp Vulkan driver + DXVK 2.6.2 d3d9, ~140 MB, see `mac-runtime/README.md`)
+together with the game files and then starts the original ArmyOps.exe the same way as on Windows (ini files,
+User.ini name, aao285-run.exe LAN mode, launch card, ArmyOps.log watcher, PAC). Intel Macs keep the built-in engine.
+
+- Game Files shows a **Mac runtime** card: it installs with Install/Resume (SHA-256 checked, resumable with HTTP
+  ranges, also after a restart), Repair checks every file against the package's MANIFEST.sha256 and downloads again
+  when something is wrong. Location `~/Library/Application Support/AAO285/runtime/<version>/`, prefix
+  `.../AAO285/wine-prefix/` (made on the first Play, ~50 s, Windows XP mode), DXVK cache `.../AAO285/dxvk-cache/`.
+  A newer runtime in latest.json downloads in the background at start.
+- latest.json keys: `macRuntime` (URL), `macRuntimeVersion`, `macRuntimeSha256`, `macRuntimeSize` (optional).
+- **Engine**: Settings > Video > "Game engine (Mac)" = Original game (beta) / Built-in engine (8 languages, page side
+  `desktopMacEngine()` in launcher.js). Default: original once the runtime is installed. The page reloads itself
+  when the engine changes and no game runs (`aao285Desktop.native` is read at page load).
+- Rosetta 2 is checked (`arch -x86_64 /usr/bin/true`) before the first start; when it is missing the app asks and
+  runs `softwareupdate --install-rosetta --agree-to-license` only after the click (or explains the Terminal command).
+- Quit: `wine taskkill /IM ArmyOps.exe` (clean leave), `/F` after 8 s, `wineserver -k` for our prefix after 14 s.
+  A crash (engine crash report or a non-zero exit the launcher did not ask for) shows a message and offers the
+  built-in engine.
+- The only file added to the game folder is `System/d3d9.dll` (DXVK); PAC accepts exactly that build on macOS.
+- Bridge: `aao285Desktop.engine` {available, installed, engine, native}, `engineState()`, `setEngine('original'|'builtin')`,
+  `onEngine(cb)`; native states also include `mac-prefix` (first start).
+- Dev: `--mac-runtime-feed=http://127.0.0.1:<port>/latest.json` (http only for loopback; otherwise `--update-feed`
+  or the production feed), `AAO285_WINEDEBUG=-all,trace+fps` puts Wine's FPS lines into main.log.
+- About > Licences… lists Wine (LGPL-2.1+, source links), wine-mono, Mesa/KosmicKrisp (MIT), DXVK (zlib), MoltenVK
+  (Apache-2.0) with the licence texts (`mac-runtime/licenses/`, packaged in the app).
+
 ## Cross-play with the browser version
 
 The app has **no game build of its own**. Every run loads the live launcher page, the WebAssembly engine,
@@ -89,6 +118,8 @@ If `npm run dev` says Electron is not installed, run `node node_modules/electron
 | `--update-feed=<url>` | another update manifest |
 | `--unsafe-webgpu` | add Chromium's `--enable-unsafe-webgpu` (Linux, or GPUs Chromium blocks) |
 | `--test-script=<file.js>` | dev only (ignored in packaged builds): run a script in the main process after start |
+| `--mac-runtime-feed=<url>` | another latest.json for the Mac runtime (http allowed only on 127.0.0.1/localhost) |
+| `--no-native` | never start the original game (built-in engine only) |
 | `--dev-override=<path>=<file>` | dev only: answer `<path>` of the launcher's origin from a local file (e.g. a launcher.js not deployed yet) |
 
 Packaged app: macOS `open AAO285.app --args --url=...`; Windows `AAO285.exe --url=...`.
