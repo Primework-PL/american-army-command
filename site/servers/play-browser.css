@@ -151,3 +151,5 @@
 .sbw .sort-h.on[data-dir="asc"] .sort-ico::before,.sbw .sort-h.on[data-dir="desc"] .sort-ico::after{opacity:1}
 .sbw .sort-reset{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:24px;height:24px;border-radius:50%;border:1px solid rgba(217,164,65,.5);background:rgba(217,164,65,.12);color:var(--aac-gold-text);cursor:pointer;font-size:14px;line-height:1}
 .sbw .srow-head{position:relative}
+@media (max-width:760px){.sbw .srow{grid-template-columns:64px minmax(0,1fr) 58px 40px!important;gap:8px}.sbw .srow>:nth-child(2),.sbw .srow-head>:nth-child(2){display:none}}
+@media (max-width:760px){.sbw .srow>:first-child{width:64px!important;min-width:0;max-width:64px}}
