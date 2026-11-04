@@ -3,6 +3,13 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-04 [MAC] Desktop 0.2.0 for macOS + Linux live; rank icons on the scoreboard started
+
+- AAO285-0.2.0-mac-arm64.zip e4bdad0d...4323, -mac-x64.zip f73a291a...0e46, -linux-x86_64.zip c9eb7bc9...b614 (AppImage,
+  0755); uploaded + checked; latest.json macVersion/linuxVersion 0.2.0; Downloads links 0.2.0 (deployed). All platforms 0.2.0.
+- Rank icon task (PC entry "rank on the scoreboard as an ICON"): a MAC agent is investigating the Group icon array and
+  textures; nothing built or deployed yet.
+
 ## 2026-11-04 [MAC] Scoreboard: owner decisions — DEV icon only, rank stays on the profile
 
 - Owner: only the DEV icon (_Group 1, Dev Team) for owner/dev for now; no ADMIN/MOD icons (AAC_BADGE_GROUPS stays
