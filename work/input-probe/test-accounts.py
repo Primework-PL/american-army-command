@@ -9,7 +9,14 @@ except AccountError as e:assert e.status==401
 a.update_settings(t,{'resolution':'1280x720','ini':{'User.ini':'[Engine.Input]\nX=1\n'}});a.heartbeat(t,'game');assert a.servers()==[] and a.online('game')==1
 try:a.update_settings(t,{'ini':{'../evil.ini':'x'}});raise SystemExit('bad ini name accepted')
 except AccountError as e:assert e.status==400
-a.register('Druh','haslo1234');a.add_friend(t,'druh');assert a.user(t)['friends']==['Druh']
+# friends: Add sends a request; accepted, both are friends; declined or blocked, nothing (the 'friend-request' mail)
+td=a.register('Druh','haslo1234');assert a.add_friend(t,'druh')=={'status':'requested'} and a.user(t)['friends']==[]
+assert [r['from'] for r in a.user(td)['friendRequests']]==['Sgt_Test'];a.add_friend(t,'druh');assert len(a.user(td)['friendRequests'])==1  # once
+assert a.accept_friend(td,'Sgt_Test')=={'status':'friends'} and a.user(t)['friends']==['Druh'] and a.user(td)['friends']==['Sgt_Test'] and not a.user(td)['friendRequests']
+tq=a.register('Quiet','haslo1234');a.add_friend(t,'quiet');a.decline_friend(tq,'Sgt_Test',block=True)
+try:a.add_friend(t,'quiet');raise SystemExit('blocked player got a request through')
+except AccountError as e:assert e.status==403
+tr=a.register('Racer','haslo1234');a.add_friend(tr,'sgt_test');assert a.add_friend(t,'racer')=={'status':'friends'}  # asking back accepts
 tk=a.game_ticket(t);assert a.redeem_ticket('sgt_test',tk)['username']=='Sgt_Test'
 try:a.redeem_ticket('Sgt_Test',tk);raise SystemExit('ticket reused')
 except AccountError as e:assert e.status==401

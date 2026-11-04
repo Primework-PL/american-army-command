@@ -33,7 +33,7 @@ c=st.clan('aac',now);assert c['members'][0]['name']=='Sierra_7' and c['members']
 cl=st.ranking('clans',now=now)['rows'];assert cl[0]['tag']=='AAC' and cl[0]['members']==2
 
 # Name change: logged with dates, stats stay on the account, friends lists follow
-a.add_friend(a.login('Kowal','haslo1234'),'Konrad')
+a.add_friend(a.login('Kowal','haslo1234'),'Konrad');a.accept_friend(tk,'Kowal')  # friend requests: accepted
 a.rename(tk,'[AAC]Konrad');h=st.player('[aac]konrad',now)['nameHistory'];assert [x['name'] for x in h]==['[AAC]Konrad','Konrad'] and h[1]['to'] and h[0]['current']
 assert st.player('[AAC]Konrad',now)['stats']['kills']==3412 and a.data['users']['kowal']['friends']==['[AAC]Konrad'] and a.user(tk)['username']=='[AAC]Konrad'
 try:a.rename(tk,'Sierra_7');raise SystemExit('taken name accepted')

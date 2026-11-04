@@ -1297,3 +1297,7 @@ body.hub .page-view .page{padding:var(--frame-top) var(--frame-x) calc(var(--fra
 
 /* update announcement countdown (launcher.js showMaintenance) */
 .maint-bar{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:130;max-width:min(760px,calc(100vw - 24px));padding:10px 18px;border-radius:10px;background:rgba(60,40,10,.96);border:1px solid var(--aac-gold);color:#ffe6b0;font-weight:600;font-size:14px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+
+/* account review (launcher.js paintReview) */
+.review-bar{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:119;display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;max-width:min(860px,calc(100vw - 24px));padding:12px 18px;border-radius:10px;background:rgba(18,20,23,.96);border:1px solid rgba(217,164,65,.5);box-shadow:0 10px 30px rgba(0,0,0,.5);font-size:14px;color:var(--aac-text-2)}
+.review-bar strong{color:var(--aac-gold-text);font-family:var(--aac-font-display);letter-spacing:.08em;text-transform:uppercase}

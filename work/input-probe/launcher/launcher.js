@@ -43,6 +43,8 @@ async function loadPack(l){if(l==='en'||l==='en-GB'||l==='pl'||PACKS[l])return;t
 const browserLang=()=>{for(const l of navigator.languages||[navigator.language]){const s=String(l||'').toLowerCase();if(s==='en-gb'||s==='en-ie')return 'en-GB';const c=s.split('-')[0];if(LANGS[c])return c;}return 'en';};
 // Texts the launcher needs that are not on the design screens (messages and states).
 const EXTRA={
+ rvPendingT:{en:'Enlistment under review',pl:'Konto czeka na akceptację'},rvPending:{en:'The AAO285 staff approve every new account by hand, usually within 24 hours. You get an email when you are cleared. Until then you can look around; servers, matches and chat unlock with the approval.',pl:'Ekipa AAO285 akceptuje każde nowe konto ręcznie, zwykle w ciągu 24 godzin. Dostaniesz maila, gdy konto zostanie aktywowane. Do tego czasu możesz się rozejrzeć; serwery, mecze i czat odblokują się po akceptacji.'},rvRejectedT:{en:'Enlistment not approved',pl:'Konto nie zostało zaakceptowane'},rvRejected:{en:'The reason is in the email we sent. Questions: admin@aao285.gg.',pl:'Powód jest w mailu, który wysłaliśmy. Pytania: admin@aao285.gg.'},rvResend:{en:'Resend the confirmation link',pl:'Wyślij ponownie link potwierdzający'},
+ frWants:{en:'wants to be your friend',pl:'chce zostać Twoim znajomym'},frAccept:{en:'Accept',pl:'Akceptuj'},frDecline:{en:'Decline',pl:'Odrzuć'},frBlock:{en:'Block',pl:'Zablokuj'},frSent:{en:'Friend request sent to {n}.',pl:'Wysłano zaproszenie do {n}.'},
  emailRequired:{en:'Enter your email address: the confirmation link goes there.',pl:'Wpisz swój adres e-mail: wyślemy na niego link potwierdzający.'},
  maintRestart:{en:'Update: the game servers restart in {t}. Rejoin afterwards (the launcher updates itself).',pl:'Aktualizacja: serwery gry zrestartują się za {t}. Potem wejdź ponownie (launcher zaktualizuje się sam).'},maintSoon:{en:'Update in {t}.',pl:'Aktualizacja za {t}.'},
  updNew:{en:'Launcher {v} is out (you have {c}).',pl:'Jest nowy launcher {v} (masz {c}).'},updNow:{en:'Update now',pl:'Aktualizuj teraz'},
@@ -312,7 +314,17 @@ if(DESKTOP){DESKTOP.info?.().then(i=>{if(!i?.version)return;const p=document.cre
   setTimeout(chk,15000);setInterval(chk,10*60*1000);}
  DESKTOP.onUpdate?.(s=>{if(!s?.version)return;if(s.state==='ready')updBar(s.version);else if(s.state==='downloading'&&!s.progress)toast(t('updDownloading',{v:s.version}));
   else if(s.state==='installing')toast(t('updInstalling',{v:s.version}));else if(s.state==='failed')toast(t('updFailed',{v:s.version}));});}
+// Account review (owner, 4 Nov): a new account is active only once the staff approved it. Until then a bar says so;
+// servers, matches and chat answer 403 with the same text. The bar offers to resend the confirmation link.
+function paintReview(){let b=document.getElementById('reviewBar');const st=me?.review;
+ if(st!=='pending'&&st!=='rejected'){if(b)b.remove();return;}
+ if(!b){b=document.createElement('div');b.id='reviewBar';b.className='review-bar';b.setAttribute('role','status');document.body.appendChild(b);}
+ const txt=el('span','',st==='rejected'?t('rvRejected'):t('rvPending'));const kids=[el('strong','',t(st==='rejected'?'rvRejectedT':'rvPendingT')),txt];
+ if(st==='pending'&&me.email&&!me.emailState?.verified){const r=el('button','btn btn-outline btn-small',t('rvResend'));r.type='button';
+  r.onclick=async()=>{r.disabled=true;try{const x=await api('email/resend',{});toast(x.status==='queued'?t('psEmailResent'):t('mailUnavailable'));}catch(e){toast(e.message);}};kids.push(r);}
+ b.replaceChildren(...kids);}
 async function refreshMe(){try{me=await api('me');}catch{me=null;}
+ paintReview();
  DESKTOP?.gate({signedIn:!!me,name:me?.username||''}).catch(()=>{});
  OFFLINE?.signedIn(!!me);// phones: Game files screen after sign-in (offline-files.mjs)
  clanUI?.refresh();bugUI?.refresh(false);
@@ -644,7 +656,14 @@ $('#reportForm').onsubmit=async e=>{e.preventDefault();const f=e.target,err=$('#
 const ago=ts=>{const s=Math.max(0,Date.now()/1000-ts),rtf=new Intl.RelativeTimeFormat(lang,{numeric:'auto',style:'short'});
  return s<3600?rtf.format(-Math.max(1,Math.round(s/60)),'minute'):s<86400?rtf.format(-Math.round(s/3600),'hour'):rtf.format(-Math.round(s/86400),'day');};
 async function renderFriends(){const list=$('#friendList');if(!me)return;
- if(!me.friends.length){list.replaceChildren(el('p','empty-state',t('noFriends')));$('#friendCount').textContent='';return;}
+ // incoming friend requests first (the 'friend-request' mail links here): Accept, Decline, Block
+ const reqs=(me.friendRequests||[]).map(n=>{const row=el('div','friend req');const av=el('span','avatar');av.setAttribute('aria-hidden','true');paintAvatar(av,{username:n});
+  const who=el('div','who');who.append(el('span','n',n),el('span','s',t('frWants')));row.append(av,who);
+  const act=(path,extra)=>async()=>{row.querySelectorAll('button').forEach(b=>b.disabled=true);await api('friends/'+path,{username:n,...extra}).catch(()=>{});await refreshMe();renderFriends();};
+  const ok=el('button','btn btn-primary btn-small',t('frAccept'));ok.type='button';ok.onclick=act('accept');
+  const no=el('button','btn btn-outline btn-small',t('frDecline'));no.type='button';no.onclick=act('decline');
+  const bl=el('button','btn btn-ghost btn-small',t('frBlock'));bl.type='button';bl.onclick=act('decline',{block:true});row.append(ok,no,bl);return row;});
+ if(!me.friends.length){list.replaceChildren(...reqs,el('p','empty-state',t('noFriends')));$('#friendCount').textContent='';return;}
  const ps=await Promise.all(me.friends.map(n=>api('profile/'+encodeURIComponent(n)).catch(()=>({username:n}))));
  $('#friendCount').textContent=t('friendsOnline',{n:ps.filter(p=>p.online).length,total:ps.length});
  // Online first (in game, then launcher), then by name.
@@ -654,11 +673,11 @@ async function renderFriends(){const list=$('#friendList');if(!me)return;
   row.append(av,who);
   if(p.inGame){const j=el('button','btn btn-row',t('join'));j.type='button';j.onclick=()=>{open('play');refreshServers();};row.appendChild(j);}
   const rm=el('button','btn btn-outline',t('remove'));rm.type='button';rm.setAttribute('aria-label',t('remove_x_from_friends').replace('{{f.name}}',p.username));
-  rm.onclick=async()=>{rm.disabled=true;await api('friends/remove',{username:p.username}).catch(()=>{});await refreshMe();renderFriends();};row.appendChild(rm);return row;}));}
+  rm.onclick=async()=>{rm.disabled=true;await api('friends/remove',{username:p.username}).catch(()=>{});await refreshMe();renderFriends();};row.appendChild(rm);return row;}));list.prepend(...reqs);}
 $('#friendForm').onsubmit=async e=>{e.preventDefault();const f=e.target,err=$('#friendError'),name=f.username.value.trim();err.classList.add('hidden');f.classList.remove('error');if(!name)return f.username.focus();
  const fail=m=>{err.textContent=m;err.classList.remove('hidden');f.classList.add('error');};
  if(me.friends.some(x=>x.toLowerCase()===name.toLowerCase()))return fail(t('alreadyFriend'));
- try{await api('friends/add',{username:name});f.reset();await refreshMe();renderFriends();}catch(x){fail(x.status===404?t('noSuchPlayer'):x.status===400?t('cantAddSelf'):x.message);}};
+ try{const r=await api('friends/add',{username:name});f.reset();await refreshMe();renderFriends();if(r?.status==='requested')toast(t('frSent',{n:name}));}catch(x){fail(x.status===404?t('noSuchPlayer'):x.status===400?t('cantAddSelf'):x.message);}};
 
 // Settings (design settings-*.html, README section 6). Saved to the account (POST /api/settings) and handed to the game
 // through iniOverrides(). Only options the original game or the browser can really apply are shown.
@@ -1886,7 +1905,7 @@ var mmUI=initMatchmaking({el,t,api,toast,go,showPage,mapThumbEl,flagImg,playerLi
 $('#gameBug').onclick=async()=>{document.exitPointerLock?.();const b=await gameSnapshot();bugUI.openReport({shotBlob:b});};
 
 // Player profile (personnel jacket) and Tracker: shared with the website (tracker-ui.mjs, tracker-ui.css).
-const trackerUI=createTrackerUI({t,el,nf,api,lang:()=>lang,me:()=>me,asset:p=>'launcher/assets/'+p,
+const trackerUI=createTrackerUI({t,el,nf,api,post:(p,b)=>api(p,b),lang:()=>lang,me:()=>me,asset:p=>'launcher/assets/'+p,
  flagImg:(c,alt)=>flagImg(c,alt),countryName,paintAvatar,mapThumbEl,roleBadge,
  fillCountries:(sel,value)=>{fillCountries(sel,value,false);},
  hrefPlayer:name=>'#/tracker/'+encodeURIComponent(name),hrefMap:map=>'#/map/'+encodeURIComponent(map),hrefClan:tag=>'#/clan/'+encodeURIComponent(tag),

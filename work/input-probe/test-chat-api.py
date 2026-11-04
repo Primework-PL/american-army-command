@@ -6,6 +6,8 @@ HERE=os.path.dirname(os.path.abspath(__file__))
 def free():
  s=socket.socket();s.bind(('127.0.0.1',0));p=s.getsockname()[1];s.close();return p
 data=tempfile.mkdtemp()
+# account review is on by default (new accounts wait for staff); this test is about chat, so it starts with review off
+open(os.path.join(data,'aa-mail.json'),'w').write(json.dumps({'review':False}))
 def start(owner=''):
  port=free();env={**os.environ,'AAC_DATA_DIR':data,'AAC_OWNER':owner,'AAC_GIF_KEY':''}
  p=subprocess.Popen([sys.executable,os.path.join(HERE,'serve-isolated.py'),'--port',str(port)],cwd=HERE,env=env,stdout=subprocess.DEVNULL,stderr=subprocess.PIPE)
@@ -25,7 +27,7 @@ class Client:
 srv,port=start()
 try:
  Z,P,Q=Client(port),Client(port),Client(port)
- for c,n in ((Z,'zibi'),(P,'Player1'),(Q,'Player2')):assert c('register',{'username':n,'password':'haslo1234','country':'pl'})[0]==200
+ for c,n in ((Z,'zibi'),(P,'Player1'),(Q,'Player2')):assert c('register',{'username':n,'password':'haslo1234','country':'pl','email':n.lower()+'@example.com'})[0]==200
  assert Z('me')[1]['staff'] is None
 finally:srv.terminate();srv.wait()
 srv,port=start('zibi')

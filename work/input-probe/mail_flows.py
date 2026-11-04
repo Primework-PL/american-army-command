@@ -27,13 +27,14 @@ class Flows:
     def on(self,name,user,info):
         m=self.mail;A=self.accounts
         if name=='account.registered':
-            if m.cfg.get('review'):A.set_review(user['username'],'pending',by='system')
+            if m.cfg.get('review'):A.set_review(user['username'],'pending',by='system',quiet=True)
             if user.get('email'):m.event('account.registered',user,{'username':user['username'],'email':user['email'],'verify_url':self._play('/api/mail/verify?t='+A.verify_link(user))})
         elif name=='account.created':
             if m.cfg.get('review'):A.set_review(user['username'],'pending',by='system')
         elif name=='email.verified':
             if (user.get('review') or {}).get('status')=='pending':m.event('email.verified',user,{'email':user['email'],'login_url':self._play('/')})
-        elif name=='review.pending':m.event('review.pending',user,{'username':user['username']})
+        elif name=='review.pending':
+            if user.get('emailVerified') or not info.get('quiet'):m.event('review.pending',user,{'username':user['username']})
         elif name=='review.approved':m.event('review.approved',user,{'username':user['username'],'login_url':self._play('/')})
         elif name=='review.rejected':m.event('review.rejected',user,{'username':user['username'],'reason':info.get('reason') or 'Not given'})
         elif name=='password.changed':
@@ -45,6 +46,10 @@ class Flows:
             if b.get('until'):m.event('ban.temp',user,{**common,'ban_until':when(b['until']),'scope':SCOPE})
             else:m.event('ban.perm',user,common)
         elif name=='unban':self._lifted(user,info)
+        elif name=='profile.comment':
+            actor=info['actor'];lv,rk=self._progress(actor)
+            m.event('profile.comment',user,{'actor_name':actor['username'],'actor_initial':actor['username'][:1].upper(),'actor_rank':rk['name'],'comment_text':info.get('text',''),
+                'timestamp':when(info.get('at') or time.time()),'profile_url':self.profile_url(user['username']),'settings_url':self._play('/#/settings')})
         elif name=='friend.added':
             actor=info['actor'];lv,rk=self._progress(actor)
             m.event('friend.added',user,{'actor_name':actor['username'],'actor_initial':actor['username'][:1].upper(),'actor_rank':rk['name'],'actor_honor':lv,

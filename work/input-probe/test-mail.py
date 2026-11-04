@@ -29,6 +29,8 @@ d=Path(tempfile.mkdtemp());A=Accounts(d/'aa-accounts.json');M=Mail(d,A,log=lambd
 class S:  # stats stand-in: totals per account id
     def __init__(s):s.data={'players':{}}
 st=S();F=Flows(M,A,st)
+assert M.cfg['review'] is True  # account review is on by default (owner, 4 Nov); sections 2-8 test the mails without it
+M.set_config({'review':False})
 
 # 1. every built-in template renders with its sample values: no {{...}} left, pictures from the asset URL, small HTML
 for key,c in CATALOG.items():
@@ -68,7 +70,8 @@ print('PASS email code: sent to the new address, wrong code refused, right one c
 # 5. forgot password -> reset link (60 min, once) -> password changed mail with lock link; sessions signed out
 sent.clear()
 for x in A.reset_targets('new@example.com'):M.event('password.reset',x,{'username':x['username'],'reset_url':M.url('/#/reset/'+A.reset_link(x)),**F._where()})
-wait(1);rt=re.search(r'#/reset/([\w-]+)',body_of(sent[-1])).group(1);assert A.check_reset(rt)['username']=='Recruit1'
+wait(1);rt=next(m.group(1) for m in (re.search(r'#/reset/([\w-]+)',body_of(x)) for x in reversed(sent)) if m);  # review on: 'email confirmed' may come in between
+assert A.check_reset(rt)['username']=='Recruit1'
 A.reset_password(rt,'newpassword');wait(2)
 assert 'password was changed' in sent[-1]['Subject'];lock=re.search(r'/api/mail/lock\?t=([\w-]+)',body_of(sent[-1])).group(1)
 try:A.user(tok);raise SystemExit('session survived the reset')
@@ -90,10 +93,10 @@ assert F.sweep()==1 and F.sweep()==0;wait(n+1)
 print('PASS discipline: rename, temp ban, perm ban (PAC), unban and expired ban each mailed once')
 
 # 7. friend added -> optional mail only to a confirmed address, unsubscribe link, settings respected
-A.register('Buddy','password2','buddy@example.com','de');b=A.find('Buddy');sent.clear()
+tb=A.register('Buddy','password2','buddy@example.com','de');b=A.find('Buddy');sent.clear()
 A.unban('Recruit_1');tr=A.login('Recruit_1','newpassword');A.add_friend(tr,'Buddy');time.sleep(0.3)
 assert not any(m['To']=='buddy@example.com' and 'team up' in m['Subject'] for m in sent)  # not confirmed: no social mail
-b['emailVerified']=int(time.time());A.remove_friend(tr,'Buddy');time.sleep(0.3);n=len(sent);A.add_friend(tr,'Buddy');wait(n+1)
+b['emailVerified']=int(time.time());A.decline_friend(tb,'Recruit_1');time.sleep(0.3);n=len(sent);A.add_friend(tr,'Buddy');wait(n+1)  # a new request mails again
 m=sent[-1];assert 'Recruit_1 wants to team up' in m['Subject'] and m['List-Unsubscribe']
 u2=re.search(r'u=(\w+)&c=social&s=(\w+)',m['List-Unsubscribe']);assert M.check_unsub(u2.group(1),'social',u2.group(2)) and not M.check_unsub(u2.group(1),'social','x')
 b['settings']['mailSocial']=False;A.remove_friend(tr,'Buddy');n=len(sent);A.add_friend(tr,'Buddy');time.sleep(0.3);assert len(sent)==n
@@ -110,6 +113,10 @@ print('PASS progress: honor-up, rank-up once per level, nothing on the same leve
 # 9. review mode: sign-up pending (no game ticket), approve / reject mails
 M.set_config({'review':True});sent.clear();t3=A.register('Newbie','password3','nb@example.com','pl');time.sleep(0.3)
 nb=A.find('Newbie');assert nb['review']['status']=='pending'
+# the templates' order: 'welcome' with the confirm link at sign-up (no 'under review' mail at the same time), then
+# 'email confirmed - enlistment under review' when the address is confirmed, then approved / rejected
+wait(1);subs=[x['Subject'] for x in sent];assert any('confirm your email' in s for s in subs) and not any('under review' in s for s in subs),subs
+A.confirm_link(re.search(r'/api/mail/verify\?t=([\w-]+)',body_of(sent[-1])).group(1));wait_subject('enlistment under review')
 try:A.game_ticket(t3);raise SystemExit('pending account got a ticket')
 except AccountError as e:assert e.status==403
 A.set_review('Newbie','approved','', 'admin:boss');wait_subject('cleared to deploy');assert A.game_ticket(t3)

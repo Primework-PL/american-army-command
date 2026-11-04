@@ -20,6 +20,7 @@ from clans import Clans,ClanError
 from bugs import Bugs,BugError,STATUSES as BUG_STATUSES
 from mail import Mail,MailError
 from mail_flows import Flows
+from comments import Comments,CommentError
 import hmac
 import html,urllib.parse
 ROOT=Path(__file__).resolve().parent
@@ -61,7 +62,8 @@ CLANS=Clans(DATA/'aa-clans.json',ACCOUNTS);STATS.attach_clans(CLANS);ADMIN.clans
 # Bug reports (bugs.py, aa-bugs.json + bug-shots/): players and guests send, staff triage in play, admins in the console.
 BUGS=Bugs(DATA/'aa-bugs.json');ADMIN.bugs=BUGS
 # Email (mail.py, mail_flows.py, docs/MAIL.md): templates, automations, the admin@ inbox; Mail in the admin console.
-MAIL=Mail(DATA,ACCOUNTS);FLOWS=Flows(MAIL,ACCOUNTS,STATS);TRACKER.on_progress=FLOWS.progress;ADMIN.mail=MAIL;ADMIN.flows=FLOWS
+MAIL=Mail(DATA,ACCOUNTS);COMMENTS=Comments(str(DATA/'aa-comments.json'),ACCOUNTS)
+FLOWS=Flows(MAIL,ACCOUNTS,STATS);TRACKER.on_progress=FLOWS.progress;ADMIN.mail=MAIL;ADMIN.flows=FLOWS
 FORGOT={}  # ip -> times of 'forgot password' requests (10 per hour)
 def _zone_tab():
  out={}
@@ -79,6 +81,7 @@ def geo_country(tz,accept_language=''):
  if c:return c
  m=re.search(r'[a-z]{2,3}-([A-Za-z]{2})\b',str(accept_language or ''))
  return m.group(1).lower() if m else None
+REVIEW_GATED=('/api/pac/status','/api/chat','/api/chat/react','/api/dm/send','/api/mm/queue','/api/mm/party/invite','/api/mm/party/accept')
 CLIENT_ERR={}  # ip -> times of client error reports (10 per hour)
 PAC_RATE={}  # account id -> times of PAC reports (20 per 10 minutes)
 # Ranked matchmaking (matchmaking.py, docs/COMPETITIVE-PLAN.md): queues, ready check, veto, match servers, Elo, seasons.
@@ -300,6 +303,29 @@ class Handler(SimpleHTTPRequestHandler):
     try:return self._json(200,PAC.public_profile(urllib.parse.unquote(path.rsplit('/',1)[1])))
     except PacError as e:return self._json(e.status,{'error':str(e)})
    # the country a new player is from, without asking: the browser's time zone (zone.tab), else Accept-Language
+   # comments on the personnel jacket (comments.py): GET /api/comments/<name>; POST /api/comments/<name> {text};
+   # POST /api/comments/<name>/delete {id}
+   if path.startswith('/api/comments/'):
+    parts=urllib.parse.unquote(path[len('/api/comments/'):]).split('/');name=parts[0];viewer=None
+    try:viewer=ACCOUNTS.user(t) if t else None
+    except AccountError:viewer=None
+    try:
+     if method=='GET':return self._json(200,COMMENTS.list(name,viewer,bool(viewer) and STAFF.is_staff(viewer)))
+     if not viewer:raise AccountError(401,'Sign in to comment')
+     b=self._body()
+     if len(parts)>1 and parts[1]=='delete':return self._json(200,COMMENTS.delete(viewer,name,str(b.get('id','')),STAFF.is_staff(viewer)))
+     # report a comment that breaks the rules (the 'profile-comment' mail says so): to the staff's reports inbox
+     if len(parts)>1 and parts[1]=='report':
+      c=next((x for x in COMMENTS.list(name,viewer)['comments'] if x['id']==str(b.get('id',''))),None)
+      if not c:raise CommentError(404,'No such comment')
+      au=ACCOUNTS.find(c['author'])
+      if au:REPORTS.system_alert(au,f"Profile comment on {name} reported by {viewer['username']}: \"{c['text'][:200]}\"")
+      return self._json(200,{'ok':True})
+     owner,c=COMMENTS.add(viewer,name,b.get('text'))
+     try:FLOWS.on('profile.comment',owner,{'actor':viewer,'text':c['text'],'at':c['at']})
+     except Exception as e:print('comment mail',e,flush=True)
+     return self._json(200,COMMENTS.list(name,viewer,STAFF.is_staff(viewer)))
+    except CommentError as e:return self._json(e.status,{'error':str(e)})
    if method=='GET' and path=='/api/geo':
     q=dict(urllib.parse.parse_qsl(urllib.parse.urlsplit(self.path).query));return self._json(200,{'country':geo_country(q.get('tz',''),self.headers.get('Accept-Language',''))})
    if method=='GET' and path=='/api/oauth/providers':return self._json(200,OAUTH.enabled())
@@ -312,7 +338,7 @@ class Handler(SimpleHTTPRequestHandler):
     if OWNER and u['username'].lower()==OWNER.lower() and not (u.get('dev') and ACCOUNTS.role(u)=='owner'):apply_owner()  # owner registered after start
     return self._json(200,{**ACCOUNTS.public(u),'email':u['email'],'hasPassword':bool(u.get('hash')),'linked':sorted(u.get('identities',{})),'settings':u['settings'],
      'staff':STAFF.info(u),'mute':{'until':m.get('until'),'reason':m.get('reason')} if m else None,'blocked':ACCOUNTS.blocked_names(u),'gif':GIFS.info(),
-     'nextRenameAt':ACCOUNTS.next_rename_at(u),'emailState':ACCOUNTS.email_state(u),'review':(u.get('review') or {}).get('status'),'mailOn':MAIL.configured(),
+     'nextRenameAt':ACCOUNTS.next_rename_at(u),'friendRequests':[r['from'] for r in u.get('friendRequests',[])],'emailState':ACCOUNTS.email_state(u),'review':(u.get('review') or {}).get('status'),'mailOn':MAIL.configured(),
      # Bug reports: the player's reports with news from staff; staff also get the number of new reports in the inbox.
      'bugs':{'unseen':BUGS.unseen(u),**({'new':sum(1 for x in BUGS.items if x['status']=='new')} if STAFF.can(u,'bug.view') else {})}})
    if method=='GET' and path=='/api/servers':
@@ -346,6 +372,7 @@ class Handler(SimpleHTTPRequestHandler):
     if native and peer:u=PAC.recent_account(peer,q.get('name'));gate=PAC.gate(peer)
     role=ACCOUNTS.role(u) if u else 'player';ban=ACCOUNTS.active_ban(u) if u else None
     nm=ACCOUNTS.find(q.get('name','')) if q.get('name') else None;nban=ACCOUNTS.active_ban(nm) if nm else None
+    if not (ban or nban) and u and (u.get('review') or {}).get('status') in ('pending','rejected'):nban={'reason':'Account waiting for approval by the AAO285 staff'}
     why=(ban or nban or gate or {}).get('reason')
     # heartbeat: seconds since the app's last beat from that IP, and whether this account's app sends beats at all
     beat=PAC.last_beat(u,peer) if native and u else None
@@ -450,6 +477,11 @@ class Handler(SimpleHTTPRequestHandler):
      CLIENT_ERR[ip].append(now);errs=[str(x)[:300] for x in (b.get('errors') or [])[:20]]
      print('client-error',ip,str(b.get('ua',''))[:200],json.dumps(errs),flush=True)
     return self._json(200,{'ok':True})
+   # account review (owner, 4 Nov): a new account signs in but plays, queues and chats only once staff approved it
+   if path in REVIEW_GATED and t:
+    try:ru=ACCOUNTS.user(t)
+    except AccountError:ru=None
+    if ru:ACCOUNTS.check_review(ru)
    if path=='/api/pac/heartbeat':return self._json(200,PAC.heartbeat(ACCOUNTS.user(t),self._ip(),b.get('hwid'),b.get('macs'),b.get('source') or 'desktop'))
    if path=='/api/pac/status':
     u=ACCOUNTS.user(t);PAC.record(u,self._ip(),b.get('source') or 'desktop',b.get('hwid'),b.get('macs'));g=PAC.gate(self._ip(),b.get('hwid'),b.get('macs'))
@@ -505,7 +537,9 @@ class Handler(SimpleHTTPRequestHandler):
    if path=='/api/country':return self._json(200,{'country':ACCOUNTS.set_country(t,b.get('country'))})
    if path=='/api/password':ACCOUNTS.change_password(t,b.get('current'),b.get('password'));return self._json(200,{'ok':True})
    if path=='/api/avatar':ACCOUNTS.set_avatar(t,b.get('avatar'));return self._json(200,{'ok':True})
-   if path=='/api/friends/add':ACCOUNTS.add_friend(t,b.get('username'));return self._json(200,{'ok':True})
+   if path=='/api/friends/add':return self._json(200,{'ok':True,**ACCOUNTS.add_friend(t,b.get('username'))})
+   if path=='/api/friends/accept':return self._json(200,{'ok':True,**ACCOUNTS.accept_friend(t,b.get('username'))})
+   if path=='/api/friends/decline':return self._json(200,{'ok':True,**ACCOUNTS.decline_friend(t,b.get('username'),bool(b.get('block')))})
    if path=='/api/friends/remove':ACCOUNTS.remove_friend(t,b.get('username'));return self._json(200,{'ok':True})
    if path=='/api/presence':ACCOUNTS.heartbeat(t,b.get('where'));return self._json(200,{'online':ACCOUNTS.online()})
    raise AccountError(404,'Nieznany adres API')
@@ -640,6 +674,8 @@ class Handler(SimpleHTTPRequestHandler):
    if method!='POST':return self._json(404,{'error':'Unknown matchmaking address'})
    b=self._body();act=path[len('/api/mm/'):]
    if act in ('queue','party/invite','party/accept'):
+    try:ACCOUNTS.check_review(u)
+    except AccountError as e:return self._json(e.status,{'error':str(e)})
     try:MAINT.check_queue()
     except MaintenanceError as e:return self._json(e.status,{'error':str(e)})
    acts={'queue':lambda:MM.join_queue(u,str(b.get('mode','')),str(b.get('platform') or 'any')),'leave':lambda:MM.leave_queue(u),

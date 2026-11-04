@@ -4082,5 +4082,37 @@
  "ofNeedMap": {
   "en": "{map} needs {size} of game files on this phone. Download them once, then you join straight away.",
   "pl": "{map} potrzebuje {size} plików gry na tym telefonie. Pobierz je raz, potem dołączasz od razu."
+ },
+ "cmTitle": {
+  "en": "Comments",
+  "pl": "Komentarze"
+ },
+ "cmEmpty": {
+  "en": "No comments yet.",
+  "pl": "Jeszcze nie ma komentarzy."
+ },
+ "cmPlaceholder": {
+  "en": "Write a comment (300 characters)",
+  "pl": "Napisz komentarz (300 znaków)"
+ },
+ "cmSend": {
+  "en": "Post",
+  "pl": "Wyślij"
+ },
+ "cmDelete": {
+  "en": "Delete",
+  "pl": "Usuń"
+ },
+ "cmReport": {
+  "en": "Report",
+  "pl": "Zgłoś"
+ },
+ "cmReported": {
+  "en": "Reported",
+  "pl": "Zgłoszono"
+ },
+ "cmSignIn": {
+  "en": "Sign in to the launcher to comment.",
+  "pl": "Zaloguj się w launcherze, aby komentować."
  }
 }

@@ -32,6 +32,8 @@ export const BAN_KEYS=['jkBannedPerm','jkBannedUntil','jkBannedPac','jkBannedSta
 // PAC panel on every jacket: status blue clean / red cheater / orange linked, GUIDs, ban history.
 export const PAC_KEYS=['pacTab','pacLead','pacSearchPh','pacClean','pacCheater','pacLinked','pacLegClean','pacLegCheater','pacLegLinked','pacGuid','pacGuid8',
  'pacStatus','pacBans','pacNoBans','pacTypeAnticheat','pacTypeBan','pacPermanent','pacUntilD','pacLifted','pacEnded','pacNoMatch','pacTypeMore','pacBannedNow','pacPanel','pacFrom'];TRACKER_KEYS.push(...PAC_KEYS);
+// Comments on the jacket (comments.py): read by everyone, written in the launcher by signed-in players.
+export const COMMENT_KEYS=['cmTitle','cmEmpty','cmPlaceholder','cmSend','cmDelete','cmReport','cmReported','cmSignIn'];TRACKER_KEYS.push(...COMMENT_KEYS);
 export const RANKED_KEYS=['tkrTab','tkrLead','tkrElo','tkrLevel','tkrMatches','tkrWld','tkrWin','tkrNone','tkrSeason'];TRACKER_KEYS.push(...RANKED_KEYS);
 const SVG='http://www.w3.org/2000/svg';
 const svgEl=(html,cls,label)=>{const s=document.createElementNS(SVG,'svg');s.setAttribute('viewBox','0 0 24 24');if(cls)s.setAttribute('class',cls);
@@ -270,7 +272,7 @@ export function createTrackerUI(ctx){
   side.appendChild(panel('',i18nEl('h2','','player_banner'),banner,i18nEl('p','hint','bannerHint'),bRow));
   side.insertBefore(pacPanel(p.name,panel),side.firstChild);
   // The map table gets the full width; match history stays next to the side panels.
-  const main=el('div','jacket-main');main.append(dailyPanel,mhPanel);const cols=el('div','jacket-cols');cols.append(main,side);mapsPanel.classList.add('maps-wide');
+  const main=el('div','jacket-main');main.append(dailyPanel,mhPanel,commentsPanel(p.name,panel));const cols=el('div','jacket-cols');cols.append(main,side);mapsPanel.classList.add('maps-wide');
   box.replaceChildren(i18nEl('p','eyebrow','personnelJacket'),head,tiles,ind,mapsPanel,cols);}
 
  // Tracker: Players / Ranks / Clans
@@ -355,6 +357,21 @@ export function createTrackerUI(ctx){
  // the other tabs remove the ranked filter bar again
  const rkdOff=()=>{rkBox?.querySelector('.tkr-bar')?.remove();};
 
+ // ---------- comments on the jacket ----------
+ function commentsPanel(name,panel){const list=el('div','cm-list');const box=panel('cm-panel',i18nEl('h2','','cmTitle'),list);
+  const load=()=>api('comments/'+encodeURIComponent(name)).then(d=>{const rows=d.comments.map(c=>{const r=el('div','cm-row');const head=el('div','cm-head');
+    const who=el('a','cm-who',c.author);who.href=ctx.hrefPlayer(c.author);const f=c.country&&flag(c.country);if(f)head.appendChild(f);head.append(who,el('span','hint mono',dateTime(c.at)));
+    if(me()&&ctx.post){if(c.canDelete){const del=el('button','btn btn-link btn-xs',t('cmDelete'));del.type='button';del.onclick=async()=>{del.disabled=true;await ctx.post('comments/'+encodeURIComponent(name)+'/delete',{id:c.id}).catch(()=>{});load();};head.appendChild(del);}
+     if(c.author!==me().username){const rp=el('button','btn btn-link btn-xs',t('cmReport'));rp.type='button';rp.onclick=async()=>{rp.disabled=true;await ctx.post('comments/'+encodeURIComponent(name)+'/report',{id:c.id}).catch(()=>{});rp.textContent=t('cmReported');};head.appendChild(rp);}}
+    r.append(head,el('p','cm-text',c.text));return r;});
+   list.replaceChildren(...(rows.length?rows:[i18nEl('p','hint','cmEmpty')]));
+   const old=box.querySelector('.cm-form');if(old)old.remove();
+   if(me()&&ctx.post&&d.canComment){const f=el('form','cm-form');const inp=el('input','input');inp.maxLength=300;inp.placeholder=t('cmPlaceholder');inp.setAttribute('aria-label',t('cmPlaceholder'));
+    const go=el('button','btn btn-primary btn-small',t('cmSend'));go.type='submit';const er=el('p','cm-err hint');
+    f.onsubmit=async e=>{e.preventDefault();const v=inp.value.trim();if(!v)return;go.disabled=true;try{await ctx.post('comments/'+encodeURIComponent(name),{text:v});inp.value='';load();}catch(x){er.textContent=x.message;}finally{go.disabled=false;}};
+    f.append(inp,go,er);box.appendChild(f);}
+   else if(!me()&&!box.querySelector('.cm-signin'))box.appendChild(i18nEl('p','hint cm-signin','cmSignIn'));}).catch(()=>list.replaceChildren(i18nEl('p','hint','statsUnavailable')));
+  load();return box;}
  // ---------- PAC Anticheat 1.0 ----------
  const pacChip=(st,big)=>el('span','pac-chip pac-'+st+(big?' big':''),t(st==='cheater'?'pacCheater':st==='linked'?'pacLinked':'pacClean'));
  const pacLegend=()=>{const l=el('div','pac-legend');for(const [k,st] of [['pacLegClean','clean'],['pacLegCheater','cheater'],['pacLegLinked','linked']]){const r=el('span','pac-leg');r.append(pacChip(st),el('span','hint',t(k)));l.appendChild(r);}return l;};

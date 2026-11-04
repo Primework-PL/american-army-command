@@ -60,12 +60,12 @@ EVENTS={
  'ban.lifted':{'template':'ban-lifted','label':'Ban lifted by staff or expired'},
  'name.changed':{'template':'nickname-changed','label':'Player name changed (player or admin)'},
  'friend.added':{'template':'friend-request','label':'Someone added the player as a friend'},
- 'profile.comment':{'template':'profile-comment','label':'Comment on the personnel jacket (comments not built yet)'},
+ 'profile.comment':{'template':'profile-comment','label':'Someone commented on the player\'s personnel jacket'},
  'rank.up':{'template':'rank-up','label':'Rank goes up (tracker)'},
  'honor.up':{'template':'honor-up','label':'Honor level goes up without a new rank (tracker)'},
 }
 # Not wired yet: the template exists, the platform feature behind it does not.
-WAITING={'profile.comment':'Profile comments are not built yet'}
+WAITING={}
 OPTIONAL={'social':'mailSocial','progress':'mailProgress'}
 # Per recipient and template: at most this many in an hour (codes and resets can be asked for again and again).
 HOURLY={'verify-code':5,'reset-password':3,'google-confirm':5,'welcome':3,'friend-request':3}
@@ -73,7 +73,7 @@ DEFAULT_CONFIG={'enabled':False,
  'sender':{'name':'AAO285','address':'no-reply@aao285.gg','host':'smtp.dpoczta.pl','port':465,'security':'ssl','user':'no-reply@aao285.gg'},
  'inbox':{'name':'AAO285 Command','address':'admin@aao285.gg','imapHost':'imap.dpoczta.pl','imapPort':993,'smtpHost':'smtp.dpoczta.pl','smtpPort':465,'user':'admin@aao285.gg'},
  'replyTo':'admin@aao285.gg','assetUrl':'https://aao285.gg/assets/mail','playUrl':'https://play.aao285.gg',
- 'review':False,'automations':{},'overrides':{},'custom':{},'hourlyLimit':300}
+ 'review':True,'automations':{},'overrides':{},'custom':{},'hourlyLimit':300}
 
 class MailError(Exception):
     def __init__(self,status,message):super().__init__(message);self.status=status

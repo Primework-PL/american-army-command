@@ -128,7 +128,10 @@ class Accounts:
     if s['user']==self._key(old):s['user']=self._key(new_name)
    for t in self.data.get('tickets',{}).values():
     if t['user']==self._key(old):t['user']=self._key(new_name)
-   for u in self.data['users'].values():u['friends']=[new_name if f.lower()==old.lower() else f for f in u.get('friends',[])]
+   for u in self.data['users'].values():
+    u['friends']=[new_name if f.lower()==old.lower() else f for f in u.get('friends',[])]
+    for r in u.get('friendRequests',[]):
+     if r['from'].lower()==old.lower():r['from']=new_name
    if old in self.presence:self.presence[new_name]=self.presence.pop(old)
    self._save()
   self._emit('name.changed',user,{'old':old,'new':new_name,'by':'player' if limit else 'admin'})
@@ -391,7 +394,8 @@ class Accounts:
   with self.lock:
    self.data['users'].pop(key,None);self._ids=None;self.data['sessions']={t:s for t,s in self.data['sessions'].items() if s['user']!=key}
    self.data['tickets']={t:x for t,x in self.data.get('tickets',{}).items() if x['user']!=key}
-   for u in self.data['users'].values():u['friends']=[f for f in u.get('friends',[]) if f.lower()!=key]
+   for u in self.data['users'].values():
+    u['friends']=[f for f in u.get('friends',[]) if f.lower()!=key];u['friendRequests']=[r for r in u.get('friendRequests',[]) if r['from'].lower()!=key]
    self.presence.pop(user['username'],None);self._save()
   return user['username']
  def admin_row(self,u):
@@ -445,14 +449,37 @@ class Accounts:
   user=self.user(token)
   if data_url is not None and (not isinstance(data_url,str) or not re.match(r'^data:image/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$',data_url) or len(data_url)>MAX_AVATAR*4//3+64):raise AccountError(400,'Zdjęcie: PNG, JPEG lub WebP do 200 KB')
   with self.lock:user['avatar']=data_url;self._save()
+ # Friends (the 'friend-request' mail, owner 4 Nov): Add sends a request; the other player accepts (both are friends),
+ # declines, or blocks the sender. Adding someone who already asked you accepts his request. 'friend.added' mails the
+ # request once. Requests: user['friendRequests'] = [{'from': name, 'at': time}] (incoming).
  def add_friend(self,token,name):
   user=self.user(token);other=self.data['users'].get(self._key(str(name)))
   if not other:raise AccountError(404,'Nie ma gracza o tej nazwie')
   if other is user:raise AccountError(400,'Nie możesz dodać siebie')
+  if self.is_blocked(other,user):raise AccountError(403,'This player does not take friend requests from you')
+  if any(r['from'].lower()==other['username'].lower() for r in user.get('friendRequests',[])):return self.accept_friend(token,other['username'])
   with self.lock:
-   new=other['username'] not in user['friends']
-   if new:user['friends'].append(other['username']);self._save()
+   if other['username'] in user['friends'] and user['username'] in other['friends']:return {'status':'friends'}
+   reqs=other.setdefault('friendRequests',[])
+   new=not any(r['from'].lower()==user['username'].lower() for r in reqs)
+   if new:reqs.append({'from':user['username'],'at':int(time.time())});del reqs[:-100];self._save()
   if new:self._emit('friend.added',other,{'actor':user})
+  return {'status':'requested'}
+ def accept_friend(self,token,name):
+  user=self.user(token);other=self.find(name)
+  with self.lock:
+   reqs=user.get('friendRequests',[]);had=any(r['from'].lower()==str(name).lower() for r in reqs)
+   user['friendRequests']=[r for r in reqs if r['from'].lower()!=str(name).lower()]
+   if not had or not other:self._save();raise AccountError(404,'No such friend request')
+   for a,b in ((user,other),(other,user)):
+    if b['username'] not in a['friends']:a['friends'].append(b['username'])
+   self._save()
+  return {'status':'friends'}
+ def decline_friend(self,token,name,block=False):
+  user=self.user(token)
+  with self.lock:user['friendRequests']=[r for r in user.get('friendRequests',[]) if r['from'].lower()!=str(name).lower()];self._save()
+  if block:self.set_block(token,name,True)
+  return {'status':'declined'}
  def remove_friend(self,token,name):
   user=self.user(token)
   with self.lock:user['friends']=[f for f in user['friends'] if f.lower()!=str(name).lower()];self._save()
@@ -549,15 +576,16 @@ class Accounts:
   """'Lock down my account' in the security mails: every session and game ticket is signed out."""
   u,_=self._use_token('lock',raw);self.revoke_sessions(u['username']);return u
  # ---------- account review (optional, Mail > Settings "Review new accounts") ----------
+ def check_review(self,user):self._check_review(user)
  def _check_review(self,user):
   r=(user.get('review') or {}).get('status')
   if r=='pending':raise AccountError(403,'Your account is waiting for approval by the AAO285 staff. You will get an email when it is approved.')
   if r=='rejected':raise AccountError(403,'Your account was not approved. Reason: '+((user.get('review') or {}).get('reason') or 'not given'))
- def set_review(self,name,status,reason='',by=''):
+ def set_review(self,name,status,reason='',by='',quiet=False):
   user=self._admin_user(name)
   if status not in ('pending','approved','rejected'):raise AccountError(400,'Unknown review status')
   with self.lock:user['review']={'status':status,'reason':str(reason or '')[:300],'by':str(by),'at':int(time.time())};self._save()
-  self._emit('review.'+status,user,user['review']);return user['review']
+  self._emit('review.'+status,user,{**user['review'],'quiet':quiet});return user['review']
  def review_queue(self):
   return [self.admin_row(u)|{'review':u.get('review')} for u in sorted(self.data['users'].values(),key=lambda u:-(u.get('created') or 0)) if (u.get('review') or {}).get('status')=='pending']
  # ---------- Google / Discord sign-in that matches an existing account by email ----------
