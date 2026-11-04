@@ -4,20 +4,20 @@ const time=s=>s==null||!isFinite(s)?'':s<60?Math.ceil(s)+' s left':s<3600?Math.c
 // Play gate: once the player is signed in, every game file must be installed before the launcher lets them play.
 // Then only "All game files" can be chosen (a single map's set is not enough).
 const required=()=>!!(state&&state.signedIn&&state.hooked);
+// Owner (4 Nov): one package with every game file, no list of maps; when the server has newer files it says Update
+// with the version (the date files.json changed), and the button says Update.
+const hasUpdate=()=>!!(state&&state.files>0&&!state.ready&&state.need>0);
 function renderPacks(){
- const box=$('#packs');box.textContent='';
+ const box=$('#packs');box.textContent='';chosen.clear();chosen.add('full');
  if(!state.manifest){box.innerHTML='<p class="err" style="padding:8px">The file list could not be loaded from the server. Check the connection and reopen this window.</p>';return;}
- if(required()){chosen.clear();chosen.add('full');}
- for(const p of state.packs){
-  // "All game files" is done when every file the server serves is installed (files it answers 404 for count in
-  // p.total but are skipped), which is state.ready.
-  const full=p.id==='full';const dis=(!full&&chosen.has('full'))||(full&&required());const done=(p.total>0&&p.installed>=p.total)||(full&&!!state.ready);
-  const row=document.createElement('label');row.className='pack'+(full?' full':'')+(chosen.has(p.id)?' sel':'')+(dis&&!full?' disabled':'');
-  const cb=document.createElement('input');cb.type='checkbox';cb.checked=chosen.has(p.id)||dis;cb.disabled=dis;
-  cb.onchange=()=>{cb.checked?chosen.add(p.id):chosen.delete(p.id);if(full&&cb.checked)[...chosen].forEach(x=>x!=='full'&&chosen.delete(x));renderPacks();renderButtons();};
-  const n=document.createElement('span');n.className='n';n.textContent=p.name+(full&&required()?' · required':'');
-  const s=document.createElement('span');s.className='s'+(done?' ok':'');s.textContent=done?'Installed · '+fmt(p.total):(p.installed?fmt(p.installed)+' of ':'')+fmt(p.total)+' · '+p.files+' files';
-  row.append(cb,n,s);box.append(row);}
+ const p=(state.packs||[]).find(x=>x.id==='full')||{total:state.total,files:0,installed:state.bytes};const v=state.version?'version '+state.version:'';
+ const row=document.createElement('div');row.className='pack full sel';
+ const n=document.createElement('span');n.className='n';n.textContent="America's Army 2.8.5 · AAO285 game files"+(v?' · '+v:'');
+ const s=document.createElement('span');
+ if(state.ready){s.className='s ok';s.textContent='Installed · '+fmt(p.total);}
+ else if(hasUpdate()){s.className='s upd';s.textContent='Update'+(v?' '+state.version:'')+' · '+fmt(state.need)+' · '+state.needFiles+' files';}
+ else{s.className='s';s.textContent=(p.installed?fmt(p.installed)+' of ':'')+fmt(p.total)+' · '+p.files+' files';}
+ row.append(n,s);box.append(row);
 }
 function need(){if(!state||!state.packs)return 0;if(chosen.has('full')&&state.needFiles!=null)return state.needFiles;let n=0;for(const p of state.packs)if(chosen.has(p.id))n=Math.max(n,p.total-p.installed);return n;}
 function renderRequired(){
@@ -31,7 +31,7 @@ function renderButtons(){
  const run=state.state==='running',paused=state.state==='paused';
  // A download paused (or stopped by quitting) in an earlier run: Install carries on where it stopped, so say Resume.
  const partial=!run&&!paused&&state.files>0&&!state.ready&&required();
- $('#go').textContent=run?'Pause':paused||partial?'Resume':'Install';
+ $('#go').textContent=run?'Pause':paused||(partial&&state.partial)?'Resume':hasUpdate()?'Update':'Install';
  $('#go').disabled=!state.manifest||(!run&&!paused&&(chosen.size===0||need()===0));
  for(const id of ['#choose','#verify','#remove'])$(id).disabled=run;
  const play=required()&&state.ready;$('#play').textContent=play?'Play':'Back to launcher';$('#play').classList.toggle('primary',play);

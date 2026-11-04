@@ -37,7 +37,10 @@ class GameFiles extends EventEmitter{
  async loadManifest(){
   const sizes={};
   for(const name of ['files.json','files-extra.json']){
-   try{const r=await this.fetch(new URL(name,this.origin).href,{cache:'no-cache'});if(r.ok)Object.assign(sizes,await r.json());else if(name==='files.json')throw Error('HTTP '+r.status);}
+   try{const r=await this.fetch(new URL(name,this.origin).href,{cache:'no-cache'});if(r.ok){Object.assign(sizes,await r.json());
+     // the game files' version shown in Game Files: the date files.json last changed on the server (YYYY.MM.DD)
+     if(name==='files.json'){const lm=Date.parse(r.headers.get('last-modified')||'');if(lm)this.version=new Date(lm).toISOString().slice(0,10).replace(/-/g,'.');}}
+    else if(name==='files.json')throw Error('HTTP '+r.status);}
    catch(e){if(name==='files.json'){this.log('files.json not loaded',String(e));throw e;}}
   }
   this.sizes=sizes;return sizes;
@@ -86,6 +89,7 @@ class GameFiles extends EventEmitter{
   const total=this.sizes?Object.values(this.sizes).reduce((a,b)=>a+b,0):0;
   const r=this.ready();
   return {dir:this.dir,origin:this.origin,files,bytes,total,state:this.state,error:this.lastError,progress:this.progress||null,
+   version:this.version||'',partial:Object.keys(this.index.partial||{}).length,
    ready:r.ready,need:r.need,needFiles:r.files,missing:Object.keys(this.index.missing||{}).length};
  }
  // Files files.json lists but the server answers 404 for (not uploaded there). They are skipped (the browser version

@@ -8,16 +8,16 @@
  main{flex:1;display:flex;flex-direction:column;gap:12px;padding:6px 22px 14px;min-height:0;overflow-y:auto}
  main>.card{flex-shrink:0}
  /* the install list keeps at least ~4 rows and scrolls inside its own card; the cards below never overlap it */
- main>#packsCard{flex:1 1 200px;min-height:190px;display:flex;flex-direction:column}
+ main>#packsCard{flex:none;display:flex;flex-direction:column}
  .card{background:var(--tile);border:1px solid var(--edge-glass);border-radius:8px;padding:12px 14px}
  .row{display:flex;align-items:center;gap:10px}.grow{flex:1;min-width:0}
  .path{font:12px ui-monospace,Menlo,monospace;color:var(--text-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
  .label{font:600 13px var(--display);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
- #packs{flex:1 1 0;overflow:auto;min-height:0;padding:4px}
+ #packs{padding:4px}
  .pack{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:6px;cursor:pointer}
  .pack:hover{background:var(--tile-strong)}.pack.sel{background:var(--tile-active)}
  .pack input{accent-color:var(--gold);width:16px;height:16px}.pack .n{flex:1}.pack .s{color:var(--muted);font-size:12px;white-space:nowrap}
- .pack .ok{color:var(--online)}.pack.full .n{font-weight:600}
+ .pack .ok{color:var(--online)}.pack .upd{color:var(--gold);font-weight:600}.pack.full .n{font-weight:600}
  .pack.disabled{opacity:.45}
  #progress .bar{height:10px;margin:8px 0 6px}
  #pline{display:flex;justify-content:space-between;gap:12px;font-size:12px}#cur{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -30,7 +30,7 @@
  #macrt .bar{height:8px}
  /* short windows (minimum 520 px): smaller header and gaps so the cards fit; main scrolls if they still don't */
  @media (max-height:640px){header{padding:10px 22px 6px}header img{width:34px;height:34px}header h1{font-size:22px}header p{display:none}
-  main{gap:8px;padding-bottom:8px}.card{padding:9px 12px}main>#packsCard{min-height:150px}footer{padding:8px 22px 10px}}
+  main{gap:8px;padding-bottom:8px}.card{padding:9px 12px}main>#packsCard{min-height:0}footer{padding:8px 22px 10px}}
  .hidden{display:none!important}
 </style></head><body>
 <header><img src="../assets/aao285-emblem.png" alt=""><div><h1>Game files</h1>
@@ -41,7 +41,7 @@
   <div class="row" style="margin-top:6px"><div class="path grow" id="dir"></div>
   <button class="btn link" id="open">Open</button><button class="btn" id="choose">Change…</button></div>
   <div class="faint" id="space" style="font-size:12px;margin-top:4px"></div></div>
- <div class="card" id="packsCard"><div class="row"><div class="label grow">What to install</div><span class="faint" id="installed" style="font-size:12px"></span></div>
+ <div class="card" id="packsCard"><div class="row"><div class="label grow">Game files</div><span class="faint" id="installed" style="font-size:12px"></span></div>
   <div id="packs"></div></div>
  <div class="card hidden" id="macrt"><div class="row"><div class="grow"><div class="label">Mac runtime · original game (beta)</div>
   <div id="mrText" class="muted" style="font-size:12px;margin-top:2px"></div></div><span id="mrPct" class="display" style="font-size:16px"></span>

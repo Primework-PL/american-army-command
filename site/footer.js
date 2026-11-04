@@ -83,3 +83,38 @@
   document.addEventListener('aao:lang', e => apply(e.detail));
   if (window.AAO_LANG) apply(window.AAO_LANG.initial());
 })();
+
+// Phones (owner, 4 Nov): on aao285.gg a smartphone is offered the app right away. Android: the AAO285 APK (link and
+// version from downloads/latest.json, "android"); iPhone/iPad: the play.aao285.gg web app via Share > Add to Home
+// Screen. Shown once per device (a closed hint stays closed), never inside the installed app.
+(() => {
+  const ua = navigator.userAgent || '';
+  const ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && (navigator.maxTouchPoints || 0) > 1);
+  const android = /Android/.test(ua);
+  const standalone = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+  if ((!ios && !android) || standalone) return;
+  try { if (localStorage.getItem('aaoPhoneHint')) return; } catch { return; }
+  const T = {
+    en: { a: 'Play AAO285 on your phone', ab: 'Get the Android app', at: 'The free AAO285 app: touch controls, updates by itself.', i: 'AAO285 on your iPhone', ib: 'Open play.aao285.gg', it: 'Then tap Share and "Add to Home Screen": AAO285 starts like an app.', x: 'Close' },
+    pl: { a: 'Graj w AAO285 na telefonie', ab: 'Pobierz aplikację na Androida', at: 'Darmowa aplikacja AAO285: sterowanie dotykowe, aktualizuje się sama.', i: 'AAO285 na iPhonie', ib: 'Otwórz play.aao285.gg', it: 'Potem stuknij Udostępnij i „Do ekranu początkowego”: AAO285 uruchomi się jak aplikacja.', x: 'Zamknij' },
+    de: { a: 'AAO285 auf dem Handy spielen', ab: 'Android-App holen', at: 'Die kostenlose AAO285-App: Touch-Steuerung, aktualisiert sich selbst.', i: 'AAO285 auf dem iPhone', ib: 'play.aao285.gg öffnen', it: 'Dann Teilen und „Zum Home-Bildschirm“: AAO285 startet wie eine App.', x: 'Schließen' },
+    nl: { a: 'Speel AAO285 op je telefoon', ab: 'Download de Android-app', at: 'De gratis AAO285-app: aanraakbediening, werkt zichzelf bij.', i: 'AAO285 op je iPhone', ib: 'Open play.aao285.gg', it: 'Tik dan op Deel en "Zet op beginscherm": AAO285 start als een app.', x: 'Sluiten' },
+    cs: { a: 'Hraj AAO285 na telefonu', ab: 'Stáhnout aplikaci pro Android', at: 'Bezplatná aplikace AAO285: dotykové ovládání, aktualizuje se sama.', i: 'AAO285 na iPhonu', ib: 'Otevřít play.aao285.gg', it: 'Pak klepni na Sdílet a „Přidat na plochu“: AAO285 se spustí jako aplikace.', x: 'Zavřít' },
+    hr: { a: 'Igraj AAO285 na mobitelu', ab: 'Preuzmi Android aplikaciju', at: 'Besplatna AAO285 aplikacija: dodirne kontrole, sama se ažurira.', i: 'AAO285 na iPhoneu', ib: 'Otvori play.aao285.gg', it: 'Zatim dodirni Dijeli i „Dodaj na početni zaslon“: AAO285 se pokreće kao aplikacija.', x: 'Zatvori' },
+    es: { a: 'Juega a AAO285 en el móvil', ab: 'Descarga la app de Android', at: 'La app gratuita de AAO285: controles táctiles, se actualiza sola.', i: 'AAO285 en tu iPhone', ib: 'Abrir play.aao285.gg', it: 'Luego toca Compartir y "Añadir a pantalla de inicio": AAO285 se abre como una app.', x: 'Cerrar' },
+    fr: { a: 'Joue à AAO285 sur ton téléphone', ab: "Télécharger l'app Android", at: "L'app AAO285 gratuite : commandes tactiles, mise à jour automatique.", i: 'AAO285 sur ton iPhone', ib: 'Ouvrir play.aao285.gg', it: "Puis touche Partager et « Sur l'écran d'accueil » : AAO285 s'ouvre comme une app.", x: 'Fermer' } };
+  const lang = window.AAO_LANG ? window.AAO_LANG.initial() : 'en';const d = T[lang] || T.en;
+  const show = href => {
+    const b = document.createElement('div');b.className = 'phone-hint';b.setAttribute('role', 'dialog');b.setAttribute('aria-label', android ? d.a : d.i);
+    const h = document.createElement('strong');h.textContent = android ? d.a : d.i;
+    const p = document.createElement('p');p.textContent = android ? d.at : d.it;
+    const go = document.createElement('a');go.className = 'phone-hint-go';go.href = href;go.textContent = android ? d.ab : d.ib;
+    const x = document.createElement('button');x.type = 'button';x.className = 'phone-hint-x';x.setAttribute('aria-label', d.x);x.textContent = '×';
+    const done = () => { try { localStorage.setItem('aaoPhoneHint', '1'); } catch {} b.remove(); };
+    x.onclick = done;go.addEventListener('click', () => { try { localStorage.setItem('aaoPhoneHint', '1'); } catch {} });
+    b.append(x, h, p, go);document.body.appendChild(b);requestAnimationFrame(() => b.classList.add('show'));
+  };
+  if (ios) return show('https://play.aao285.gg/');
+  fetch('/downloads/latest.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : null)
+    .then(j => { if (j && /^https:\/\//.test(j.android || '')) show(j.android); }).catch(() => {});
+})();
