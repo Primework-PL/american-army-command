@@ -3,6 +3,17 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-04 [PC] Medals (jacket, website Tracker, in-game player card)
+
+- a918301: medals.py computes them from the Tracker totals (test-medals.py in npm test): Marksman kills 100/1,000/5,000,
+  Service hours 10/50/200, Veteran rounds 50/250/1,000, Leadership leader points 100/1,000/5,000 (bronze/silver/gold);
+  Elite (K/D 2.0+ with 500+ kills), Map expert (20 maps), Top ten (Tracker), Good conduct (100 rounds, roe 0), Founder
+  (account before 1 Dec 2026). stats_api player() 'medals' [{id,tier,value,next}]. tracker-ui.mjs medalRack(): own
+  ribbons as SVG with tier stars and a tooltip; Medals panel in the jacket (launcher + aao285.gg/tracker via
+  sync-site-tracker.mjs) and on the scoreboard card. 24 texts x 8 languages. Objectives and wins are not in the Tracker
+  totals, so no medals for them yet. Deployed (backup /root/backup-medals-2257), aac-launcher safe restart for Python.
+- Voice client waits for the owner's OK to download livekit-client from npm (and the LiveKit install on the VDS).
+
 ## 2026-11-04 [PC] Staff admin message (option built, MAC test); VDS test files synced
 
 - **Staff "sufficient rights to be a player administrator" (OWNER-TASKS 11):** the text is not plain in the 2.8.5
