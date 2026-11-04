@@ -166,6 +166,9 @@ const EXTRA={
  trainingHeroEyebrow:{en:'Fully qualified',pl:'Pełne kwalifikacje'},trainingHeroTitle:{en:'All training completed',pl:'Wszystkie szkolenia ukończone'},
  trainingMissionCount:{en:'{n} missions',pl:'Misje: {n}'},trainingSubtitle:{en:'All courses are completed for every player. Play any mission for fun.',pl:'Każdy gracz ma ukończone wszystkie kursy. Każdą misję możesz zagrać dla przyjemności.'},trainingPlay:{en:'Play',pl:'Zagraj'},trainingMissions:{en:'{n} missions, all completed.',pl:'Misje: {n}, wszystkie ukończone.'},
  stillOnServer:{en:'You are still on this server from your previous session. Wait about 30 seconds until the server frees your seat, then join again.',pl:'Wciąż jesteś na tym serwerze z poprzedniej sesji. Poczekaj około 30 sekund, aż serwer zwolni Twoje miejsce, i dołącz ponownie.'},
+ ncStarting:{en:'Starting the game',pl:'Uruchamianie gry'},ncConnecting:{en:'Connecting to the server',pl:'Łączenie z serwerem'},
+ ncLoading:{en:'Loading the map',pl:'Wczytywanie mapy'},ncReady:{en:'Ready. Hooah!',pl:'Gotowe. Hooah!'},ncFailed:{en:'Could not start',pl:'Nie udało się'},
+ ncCancel:{en:'Cancel',pl:'Anuluj'},ncClose:{en:'Close',pl:'Zamknij'},ncHint:{en:'the game opens in its own window',pl:'gra otworzy się we własnym oknie'},
  nativeStarting:{en:'Starting America\'s Army…',pl:'Uruchamianie America\'s Army…'},
  nativeJoined:{en:'You are on the server. Good luck, soldier!',pl:'Jesteś na serwerze. Powodzenia, żołnierzu!'},
  nativeJoinFailed:{en:'Could not join the server. Try again in a moment.',pl:'Nie udało się dołączyć do serwera. Spróbuj ponownie za chwilę.'},
@@ -751,6 +754,31 @@ function stopLoadingSlides(){clearInterval(slideTimer);slideTimer=null;const bg=
 // training and free roam start the map offline. The app reports starting / connecting / loading / joined / playing /
 // failed / closed.
 let nativeOn=false;
+// Launch card (owner 4 Nov): the AAO285 logo with a gold loading ring and the stage while the original game starts,
+// connects and loads the map; it leaves once the player is in (or says what went wrong).
+const NC_CSS=`#nativeCard{position:fixed;inset:0;z-index:9000;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at center,rgba(11,12,14,.8),rgba(11,12,14,.95));backdrop-filter:blur(6px);opacity:0;pointer-events:none;transition:opacity .35s}
+#nativeCard.on{opacity:1;pointer-events:auto}.nc-box{display:flex;flex-direction:column;align-items:center;gap:20px;text-align:center;padding:24px}
+.nc-box img{width:min(440px,70vw);animation:ncGlow 2.6s ease-in-out infinite}
+.nc-ring{width:56px;height:56px;border-radius:50%;border:3px solid rgba(217,164,65,.18);border-top-color:#d9a441;animation:ncSpin .9s linear infinite}
+#nativeCard.done .nc-ring{animation:none;border-color:#a3bf6b}#nativeCard.bad .nc-ring{animation:none;border-color:#e0605a}
+.nc-stage{margin:0;font:700 28px/1 'Barlow Condensed',sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#e9ecef}
+#nativeCard.bad .nc-stage{color:#f07a74}.nc-label{margin:0;font:500 15px/1.45 Inter,system-ui,sans-serif;color:#9aa3ad;max-width:520px}
+@keyframes ncSpin{to{transform:rotate(360deg)}}@keyframes ncGlow{0%,100%{filter:drop-shadow(0 10px 28px rgba(0,0,0,.6))}50%{filter:drop-shadow(0 8px 34px rgba(217,164,65,.4)) brightness(1.08)}}
+@media (prefers-reduced-motion:reduce){.nc-box img,.nc-ring{animation:none}}`;
+let ncTimer=0;
+function nativeCard(stage,label,kind){
+ let c=$('#nativeCard');
+ if(!c){const st=document.createElement('style');st.textContent=NC_CSS;document.head.appendChild(st);
+  c=el('div');c.id='nativeCard';c.setAttribute('role','status');c.setAttribute('aria-live','polite');
+  const box=el('div','nc-box'),img=document.createElement('img');img.src='launcher/assets/img/aao285-logo.png';img.alt='AAO285';
+  const cancel=el('button','btn btn-ghost nc-cancel');cancel.type='button';cancel.onclick=()=>{DESKTOP.closeNative();hideNativeCard(0);};
+  box.append(img,el('div','nc-ring'),el('p','nc-stage'),el('p','nc-label'),cancel);c.appendChild(box);document.body.appendChild(c);}
+ clearTimeout(ncTimer);c.classList.toggle('done',kind==='done');c.classList.toggle('bad',kind==='bad');
+ c.querySelector('.nc-stage').textContent=t(stage);if(label!==undefined)c.querySelector('.nc-label').textContent=label;
+ const cb=c.querySelector('.nc-cancel');cb.textContent=t(kind==='bad'?'ncClose':'ncCancel');cb.classList.toggle('hidden',kind==='done');
+ if(kind==='bad')cb.onclick=()=>hideNativeCard(0);else cb.onclick=()=>{DESKTOP.closeNative();hideNativeCard(0);};
+ void c.offsetWidth;c.classList.add('on');}
+function hideNativeCard(ms){clearTimeout(ncTimer);ncTimer=setTimeout(()=>$('#nativeCard')?.classList.remove('on'),ms);}
 async function playNative(srv){
  const server=!!srv?.address,st=$('#sdStatus');
  const say=(k,bad)=>{const m=t(k);if(st&&server){st.textContent=m;st.className='detail-status'+(bad?' bad':'');}toast(m);};
@@ -759,12 +787,16 @@ async function playNative(srv){
  const r=await DESKTOP.playNative(server?{kind:'server',host:location.hostname,port,password:srv.joinPassword||'',label:srv.name}
   :{kind:'map',map:String(srv?.mapPackage||'').split('?')[0],label:srv?.name||''}).catch(()=>null);
  if(!r?.ok){if(r?.error==='files'){say('desktopFilesNeeded',true);DESKTOP.openGameFiles();}else if(r?.error==='running')say('nativeRunning',true);else say('nativeFailed',true);return;}
- nativeOn=true;$('#playGo').disabled=true;say('nativeStarting');}
+ nativeOn=true;$('#playGo').disabled=true;if(st&&server){st.textContent=t('nativeStarting');st.className='detail-status';}
+ nativeCard('ncStarting',(server?srv.name:(srv?.name||''))+' · '+t('ncHint'));}
 DESKTOP?.onNative?.(s=>{const st=$('#sdStatus'),server=s.kind==='server';
- const say=(k,bad)=>{const m=t(k);if(st&&server){st.textContent=m;st.className='detail-status'+(bad?' bad':'');}toast(m);};
- if(s.state==='joined')say('nativeJoined');
- else if(s.state==='failed')say(s.error==='join'?'nativeJoinFailed':'nativeFailed',true);
- else if(s.state==='closed'){nativeOn=false;$('#playGo').disabled=false;if(server&&st){st.textContent=t('nativeClosed');st.className='detail-status';}refreshServers();}});
+ const say=(k,bad)=>{const m=t(k);if(st&&server){st.textContent=m;st.className='detail-status'+(bad?' bad':'');}};
+ if(s.state==='connecting')nativeCard('ncConnecting');
+ else if(s.state==='loading')nativeCard('ncLoading');
+ else if(s.state==='joined'||s.state==='playing'){say(server?'nativeJoined':'nativeStarting');nativeCard('ncReady',undefined,'done');hideNativeCard(1400);}
+ else if(s.state==='failed'){const k=s.error==='join'?'nativeJoinFailed':'nativeFailed';say(k,true);nativeCard('ncFailed',t(k),'bad');hideNativeCard(6000);}
+ else if(s.state==='closed'){nativeOn=false;$('#playGo').disabled=false;if(!$('#nativeCard')?.classList.contains('bad'))hideNativeCard(0);
+  if(server&&st&&!st.classList.contains('bad')){st.textContent=t('nativeClosed');st.className='detail-status';}refreshServers();}});
 async function launchGame(srv){
  if(DESKTOP&&!running){if(!me){afterAuth='play';open('auth');return;}
   const g=await DESKTOP.gameFilesReady().catch(()=>null);
