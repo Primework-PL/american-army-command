@@ -16,9 +16,9 @@ const PROJECT_LINKS={
  supportUrl:'[SUPPORT_URL]',           // Donate button: donation page (PayPal, Patronite, Ko-fi...)
  discordInvite:'discord.gg/qvRBXsCzH',  // Discord modal: invite shown and opened
  desktopLauncher:'https://aao285.gg/downloads/AAO285-Setup-0.1.1.exe', // Downloads: Windows installer of the desktop launcher (desktop/dist/AAO285-Setup-<v>.exe)
- desktopLauncherMac:'https://aao285.gg/downloads/AAO285-0.1.0-mac-arm64.zip',
- desktopLauncherMacIntel:'https://aao285.gg/downloads/AAO285-0.1.0-mac-x64.zip', // macOS Intel zip: the macOS button uses it on Intel Macs
- desktopLauncherLinux:'https://aao285.gg/downloads/AAO285-0.1.0-linux-x86_64.AppImage', // Downloads: Linux AppImage (desktop/dist/AAO285-<v>-linux-x86_64.AppImage)
+ desktopLauncherMac:'https://aao285.gg/downloads/AAO285-0.1.1-mac-arm64.zip',
+ desktopLauncherMacIntel:'https://aao285.gg/downloads/AAO285-0.1.1-mac-x64.zip', // macOS Intel zip: the macOS button uses it on Intel Macs
+ desktopLauncherLinux:'https://aao285.gg/downloads/AAO285-0.1.1-linux-x86_64.AppImage', // Downloads: Linux AppImage (desktop/dist/AAO285-<v>-linux-x86_64.AppImage)
  // Downloads: macOS zip (desktop/dist/AAO285-<v>-mac-arm64.zip; Intel: -mac-x64.zip)
  desktopLauncherMeta:'v0.1.1 · Windows 117 MB · SHA-256 d1e2f811…f35b6e',             // Downloads: e.g. 'v0.1.0 · Windows 117 MB · macOS 140 MB'
 };
