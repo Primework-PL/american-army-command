@@ -1283,5 +1283,6 @@
 "ncCancel":"Zrušit",
 "ncClose":"Zavřít",
 "ncHint":"hra se otevře ve vlastním okně",
-"bannedSettingsFixed":"Na serverech AAO285 nepovoleno, vráceno na výchozí: {list}. Admini byli upozorněni."
+"bannedSettingsFixed":"Na serverech AAO285 nepovoleno, vráceno na výchozí: {list}. Admini byli upozorněni.",
+"pcAddress":"PC hra"
 }

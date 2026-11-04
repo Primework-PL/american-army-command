@@ -14,6 +14,7 @@
 //   half of AAC_ROUNDS (or all rounds are played); a team with nobody left for 120 s forfeits; a hard time limit ends it
 //   with the score so far. The result goes to POST /api/mm/server/<id> with the server key and the match key.
 // The engine's own RoundsPerMatch is set above AAC_ROUNDS so the engine never ends or restarts the match by itself.
+import {nativePorts} from './native-ports.mjs';
 const env=process.env;
 export const matchModeOn=()=>!!env.AAC_MATCH_ID;
 export function createMatchMode({getSession,log,launcherBase,trackerKey,broadcast,levelObject}){
@@ -108,9 +109,8 @@ export function createMatchMode({getSession,log,launcherBase,trackerKey,broadcas
   if(now-liveAt>(rounds*(timeLimit+1)+10)*60000)return finish(players,wins,'timeout');};
  fetchRoster();
  // Cross-play: native PC players join the same match server. Each reserved server gets its own public game ports next to
- // the public servers (1716/1717/8777): mmN -> game 1718+2N, query 1719+2N, 8780+N (mm1: 1720, 1721, 8781), or
- // AAC_PUBLIC_PORT_BASE (game port; query +1, 8777 -> base+7061). The engine keeps listening on its own ports.
- const nativePorts=()=>{const n=Number((/^mm(\d{1,2})$/.exec(env.AAC_SERVER_ID||'')||[])[1]);const base=Number(env.AAC_PUBLIC_PORT_BASE)||(n>=1&&n<=5?1718+2*n:0);
-  if(!base)return {ports:[]};return {ports:[1716,1717,8777],portMap:{1716:base,1717:base+1,8777:env.AAC_PUBLIC_PORT_BASE?base+7061:8780+n}};};
- return {iniOverrides,onJoin,onLeave,teamOf,step,publishInfo:()=>({match:id,password:true,...nativePorts()}),phase:()=>phase};
+ // the public servers (native-ports.mjs: mmN -> 1718+2N, 1719+2N, 8778+N, so mm1 1720/1721/8779; or AAC_PUBLIC_PORT_BASE).
+ // A match server that is neither mmN nor given a base takes browser players only. The engine keeps its own ports.
+ const nativePortsFor=()=>/^mm\d{1,2}$/.test(env.AAC_SERVER_ID||'')||env.AAC_PUBLIC_PORT_BASE?nativePorts(env):{ports:[]};
+ return {iniOverrides,onJoin,onLeave,teamOf,step,publishInfo:()=>({match:id,password:true,...nativePortsFor()}),phase:()=>phase};
 }

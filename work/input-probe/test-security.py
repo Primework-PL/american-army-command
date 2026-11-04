@@ -78,6 +78,12 @@ r=Relay();r.public_host='127.0.0.1';r.port_offset=42000;s1=r._assign();s2=r._ass
 assert r.publish(s1,{'name':'x','ports':[22,1716]})=={'22':'unavailable: port not allowed','1716':43716}
 assert r.publish(s2,{'name':'fake','ports':[1716]})=={'1716':'unavailable: port in use'}
 assert r.publish(s1,{'name':'x','ports':[1716]})=={'1716':43716}  # the same server again: replaces its own socket
+# our own servers on this machine (trusted) don't take a port over either; each one publishes its own ports
+r._tl.trusted=True;s3=r._assign()
+assert r.publish(s3,{'name':'pl2','ports':[1716,1717,8777]})=={'1716':'unavailable: port in use','1717':42000+1717,'8777':42000+8777}
+assert r.publish(s3,{'name':'pl2','ports':[1716,1717,8777],'portMap':{'1716':1718,'1717':1719,'8777':8778}})=={'1716':43718,'1717':43719,'8777':50778}
+assert r.gateways[43716]['server']==s1 and r.gateways[43718]['server']==s3 and 43717 not in r.gateways  # republish dropped its old 1717
+r.unpublish(s3);r._tl.trusted=False
 r._tl.ip='203.0.113.9';r._tl.trusted=False
 for i in range(udp_relay.MAX_SERVERS_PER_IP):x=r._assign();r.servers[x]={};r.pub_ip[x]='203.0.113.9'
 assert str(r.publish(r._assign(),{'name':'y','ports':[]})).startswith('refused')

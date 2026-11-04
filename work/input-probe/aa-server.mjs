@@ -15,6 +15,7 @@ import {createFixtureDevice} from './d3d-fixture.mjs';
 import {virtualNetwork,udpRelayLink} from './virtual-network.mjs';
 import {createServerControl,readServerSettings} from './server-control.mjs';
 import {createMatchMode,matchModeOn} from './match-mode.mjs';
+import {nativePorts} from './native-ports.mjs';
 
 const args=process.argv.slice(2);const arg=(name,fallback)=>{const i=args.indexOf('--'+name);return i>=0&&i+1<args.length?args[i+1]:fallback;};
 const here=path.dirname(fileURLToPath(import.meta.url)); // URL.pathname gives '/C:/...' on Windows
@@ -96,13 +97,13 @@ const sockets=session.sockets?session.sockets():null;
 log(`server running at ${address}:1716 · sockets ${JSON.stringify(sockets?.sockets?.map(s=>s.type+' '+s.local)||[])}`);
 const serverName=(saved.name||arg('name',`AAC ${map.replace(/_/g,' ')}`)).slice(0,60);
 control.prepare();
-const ports=await datagrams.publish({...control.publishInfo(),name:serverName,map,game,maxPlayers:Number((/MaxPlayers=(\d+)/i.exec(extra)||[])[1])||24,password:/\?GamePassword=/i.test(extra),ports:[1716,1717,8777],
- // Public servers on one machine need their own public UDP ports for native PC players (all of them listening on
- // 1716/1717/8777 made the last one started take the ports, PC 4 Nov): AAC_PUBLIC_PORT_BASE=<game port> in the
- // server's env -> game port, query port +1, 8777 -> base+7061 (pl2: 1718 -> 1718, 1719, 8779), inside the firewall's
- // 1716-1730 / 8777-8790. Without it the server keeps 1716/1717/8777 (pl1).
- ...(!match&&Number(process.env.AAC_PUBLIC_PORT_BASE)?{portMap:{1716:Number(process.env.AAC_PUBLIC_PORT_BASE),1717:Number(process.env.AAC_PUBLIC_PORT_BASE)+1,8777:Number(process.env.AAC_PUBLIC_PORT_BASE)+7061}}:{}),
- // match servers: browser players only (no native UDP ports, so no clash with the public servers), hidden from the list
+const nativePortsOrWarn=()=>{const p=nativePorts();if(p.error)log('native PC clients: '+p.error+', no public UDP ports');return {ports:p.ports,...(p.portMap?{portMap:p.portMap}:{})};};
+const ports=await datagrams.publish({...control.publishInfo(),name:serverName,map,game,maxPlayers:Number((/MaxPlayers=(\d+)/i.exec(extra)||[])[1])||24,password:/\?GamePassword=/i.test(extra),
+ // Native PC players: every public server on one machine needs its own public UDP ports (all of them on
+ // 1716/1717/8777 gave the ports to the last one started, PC 4 Nov). AAC_PUBLIC_PORT_BASE=<game port> in the server's
+ // env (pl2: 1718 -> 1718, 1719, 8778); without it 1716/1717/8777 (pl1). See native-ports.mjs.
+ ...(match?{}:nativePortsOrWarn()),
+ // match servers: their own native ports per mmN (match-mode.mjs), hidden from the list
  ...(match?{...match.publishInfo(),maxPlayers:Number(process.env.AAC_MAX_PLAYERS)||2}:{})});
 log(`listed as "${serverName}" · browser players join with launcher.html?map=${address} · native PC clients: ${ports?Object.entries(ports).map(([k,v])=>k+'->'+v).join(', '):'no public UDP ports'}`);
 

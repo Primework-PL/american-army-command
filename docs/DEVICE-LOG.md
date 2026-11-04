@@ -3,6 +3,43 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-04 [MAC] Answer to the PC's native-client bugs: own UDP ports per server, crash 0x1090be50 seeded, auth resolve noise
+
+1. **Ports.** New `work/input-probe/native-ports.mjs`, one rule for every server on a machine: base =
+   `AAC_PUBLIC_PORT_BASE` (even, 1716-1728), else `mmN` -> 1718+2N, else 1716; game = base, query = base+1,
+   8777 -> 8777+(base-1716)/2. pl1 1716/1717/8777, **pl2 1718/1719/8778**, mm1 1720/1721/8779 ... mm5 1728/1729/8783
+   (all inside ufw 1716-1730 / 8777-8790). aa-server.mjs and match-mode.mjs both use it (mm1's third port moves from
+   8781 to 8779; matchmaking reads the published value, nothing hard-coded). udp_relay.py: a public port another
+   server holds is refused for everybody, also our own trusted servers (`unavailable: port in use`), the relay binds
+   without SO_REUSEADDR, and a re-publish closes all of that server's earlier sockets first. `/api/servers` adds
+   `publicPort` (the game port native clients use, null if none) and `nativeAddress` (AAC_PUBLIC_HOST:port); the
+   server details panel shows "PC game <host>:<port>" next to the address; launcher.js playNative uses `publicPort`.
+   **VDS env:** `/opt/aac/servers/pl2.env` needs `AAC_PUBLIC_PORT_BASE=1718` (pl1.env nothing, or `=1716`).
+2. **pl2 crash 0x1090be50** is in **ArmyOps.exe** (translation unit `launch`, relocated to 0x10900000, size 0x43000),
+   slot 8 of the vtable at 0x10913ca8 (a class of the exe: uses GFileManager, appStrcpy into a 284-char buffer).
+   Only 67 functions of the exe were translated. Seeded it plus every entry of the 12 function tables in the exe's
+   .rdata (169 new entries: this vtable's 11 siblings, the WLog/WWizard/dialog classes) in the Codex game root's
+   `launch/build.py` `pending=[`; 67 -> 258 functions. startup.wasm 50278153 -> 50434017 bytes,
+   md5 a185d7547edb808d6fdd74459fde9d24 -> **8bfed2f33889b548e02a2c10821847b8**. Backups in ~/Documents/AAC-dev-scratch:
+   startup.wasm.native-agent-20261104-0122-before, launch-build/-metadata/-functions.native-agent-20261104-0122-before.*.
+   A native client can only be tested on Windows: **PC, please retest the native join on pl2 (and pl1) once deployed.**
+3. **autheast resolve noise:** DBAuth (DBAuth.dll holds the host name; its STSRequest stats upload / auth requests)
+   asks for autheast.login.americasarmy.com again and again; locally it was seen as 4 lookups every 2 s for 20 s after
+   a kicked player left (stats upload of STS2_DBAuthStatsInfo); on pl1 the PC saw it several times a second. The lookup was already an immediate "not found";
+   virtual-network.mjs now remembers missing names and logs the first miss once, then one summary per name at most
+   every 10 minutes. No engine or auth setting changed (browser joins, honor sync and auto-admin untouched).
+- Verified locally (own launcher on 18871 with relay offset 30000, throwaway AAC_DATA_DIR, tracker key set, two
+  dedicated Urban_Assault servers: one without a base, one with AAC_PUBLIC_PORT_BASE=1718; headless Chrome CDP 9871):
+  the relay opened 31716/31717/38777 for #1 and 31718/31719/38778 for #2 (one socket per port in lsof); a UDP datagram
+  to each public game port reached its own server only; /api/servers and the details panel show the right port;
+  join-timeline.mjs 10/10 joins clean (reveal, live, no UNTRANSLATED) on the new startup.wasm; duel.mjs: rounds 1-4
+  each with a death and round 5 starting, no client crash, no server stop; `npm test` passes (new checks in
+  test-security.py: no takeover by our own servers, re-publish with a port map; test-udp.mjs: missing name logged once).
+- **Deploy (coordinator):** startup.wasm (md5 8bfed2f3...) to /opt/aac/game-root; work/input-probe: native-ports.mjs (new),
+  aa-server.mjs, match-mode.mjs, virtual-network.mjs, udp_relay.py, serve-isolated.py, launcher/launcher.js,
+  launcher/i18n/{de,nl,cs,hr,es,fr}.json; `AAC_PUBLIC_PORT_BASE=1718` in pl2.env; restart aac-launcher (relay) and then
+  aac-game@pl1, aac-game@pl2 with aac-safe-restart at 0 players. Not deployed, matchmaking still not deployed.
+
 ## 2026-11-04 [PC] Live: settings policy (PAC step 1), launch card; backend restarted with the owner's OK
 
 - Deployed (branch deploy/play-live a86441b = live variants): serve-isolated.py (live + /api/settings/check and the

@@ -10,4 +10,6 @@ const r=net.receiveFrom(game,2);eq([[...r.data],r.address,r.port],[[5,6],[10,88,
 eq(net.receiveFrom(game,10),null,'empty queue');
 for(let i=0;i<600;i++)receive([10,88,0,3],1,7777,new Uint8Array([i&255]));eq(net.udpStats().dropped,88,'bounded queue drops oldest');
 const closed=virtualNetwork({});eq(closed.receiveFrom(game,10),null,'without a relay UDP stays closed');
-console.log('PASS udp: relay framing, loopback, per-port queues, truncation, bounded queue, closed without relay');
+{const lines=[];const q=virtualNetwork({log:l=>lines.push(l)});for(let i=0;i<300;i++)eq(q.resolve('autheast.login.americasarmy.com'),null,'gone host not found');
+ eq(lines.filter(l=>/autheast/.test(l)).length,1,'a name that is not found is logged once, not on every retry');}
+console.log('PASS udp: relay framing, loopback, per-port queues, truncation, bounded queue, closed without relay, unknown names logged once');

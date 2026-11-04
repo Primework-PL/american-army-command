@@ -178,6 +178,7 @@ const EXTRA={
  nativeClosed:{en:'Game closed. Welcome back.',pl:'Gra zamknięta. Witaj z powrotem.'},
  nativeRunning:{en:'The game is already running.',pl:'Gra już działa.'},
  nativeNoPort:{en:'This server does not take PC game connections right now.',pl:'Ten serwer nie przyjmuje teraz połączeń z gry na PC.'},
+ pcAddress:{en:'PC game',pl:'Gra na PC'},
  nativeFailed:{en:'The game could not start. Check the game files (Game > Game Files).',pl:'Nie udało się uruchomić gry. Sprawdź pliki gry (Game > Game Files).'},
  desktopFilesNeeded:{en:'Install all game files first: the Game Files window shows the download.',pl:'Najpierw zainstaluj wszystkie pliki gry: okno Game Files pokazuje pobieranie.'},
  trainingFreeRoam:{en:'Free roam',pl:'Wolny spacer'},trainingWarmup:{en:'Warm-up',pl:'Rozgrzewka'},soonTag:{en:'soon',pl:'wkrótce'},
@@ -314,7 +315,10 @@ function renderDetail(){const s=servers.find(x=>x.id===selectedServer);$('#serve
  if(s.thumb){const i=el('img');i.src='launcher/assets/maps/'+s.thumb+'.jpg';i.alt=t('map_thumbnail')+' '+s.map;mapBox.prepend(i);}
  else mapBox.style.background=PH_TONES[[...s.map].reduce((a,c)=>a+c.charCodeAt(0),0)%PH_TONES.length];
  $('#sdMapName').textContent=s.map;const flag=$('#sdFlag');flag.src='launcher/assets/flags/'+s.country+'.svg';flag.alt=countryName(s.country);
- $('#sdName').textContent=s.name;$('#sdAddr').textContent=s.address||'';$('#sdAddr').classList.toggle('hidden',!s.address);
+ $('#sdName').textContent=s.name;
+ // the public UDP game port of this server for the original game on PC (each server has its own; /api/servers publicPort)
+ const pc=s.address&&s.publicPort>0?' · '+t('pcAddress')+' '+(s.nativeAddress||location.hostname+':'+s.publicPort):'';
+ $('#sdAddr').textContent=(s.address||'')+pc;$('#sdAddr').classList.toggle('hidden',!s.address);
  $('#sdPlayers').textContent=s.players+' / '+s.maxPlayers;$('#sdRound').textContent=s.round||'-';$('#sdTime').textContent=s.timeLeft||'-';
  const full=s.players>=s.maxPlayers,st=$('#sdStatus');
  [st.textContent,st.className]=s.demo?[t('demoServer'),'detail-status info']:full?[t('server_full'),'detail-status bad']:s.password?[t('password_required'),'detail-status warn']:[t('ready_to_join'),'detail-status'];
@@ -809,7 +813,7 @@ async function playNative(srv){
  const server=!!srv?.address,st=$('#sdStatus');
  const say=(k,bad)=>{const m=t(k);if(st&&server){st.textContent=m;st.className='detail-status'+(bad?' bad':'');}toast(m);};
  if(nativeOn)return say('nativeRunning',true);
- const port=server?Number(srv.publicPorts?.['1716']):0;if(server&&!(port>0))return say('nativeNoPort',true);
+ const port=server?Number(srv.publicPort||srv.publicPorts?.['1716']):0;if(server&&!(port>0))return say('nativeNoPort',true);
  const settings=nativeSettings({...DEFAULTS,...localSettings()});
  const r=await DESKTOP.playNative(server?{kind:'server',host:location.hostname,port,password:srv.joinPassword||'',label:srv.name,settings}
   :{kind:'map',map:String(srv?.mapPackage||'').split('?')[0],label:srv?.name||'',settings}).catch(()=>null);

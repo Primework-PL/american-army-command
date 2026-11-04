@@ -1283,5 +1283,6 @@
 "ncCancel":"Odustani",
 "ncClose":"Zatvori",
 "ncHint":"igra se otvara u vlastitom prozoru",
-"bannedSettingsFixed":"Nije dopušteno na AAO285 serverima, vraćeno na zadano: {list}. Admini su obaviješteni."
+"bannedSettingsFixed":"Nije dopušteno na AAO285 serverima, vraćeno na zadano: {list}. Admini su obaviješteni.",
+"pcAddress":"PC igra"
 }

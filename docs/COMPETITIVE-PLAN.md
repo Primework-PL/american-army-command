@@ -267,12 +267,12 @@ The default is `pool` when `/opt/aac/servers` exists, otherwise `stub`. Set `AAC
 
 Browser, desktop-launcher and native PC players share the same queues and the same match servers.
 
-- **Native ports.** Each `mmN` publishes its own public game ports through the relay's new `portMap`, so it does not clash with the public servers on 1716/1717/8777:
+- **Native ports.** Each `mmN` publishes its own public game ports through the relay's `portMap` (native-ports.mjs, the same rule as the public servers pl1 1716/1717/8777 and pl2 1718/1719/8778), so it does not clash with them:
   - game port 1718 + 2N
   - query port 1719 + 2N
-  - 8780 + N
+  - 8778 + N
 
-  For mm1 that is 1720, 1721 and 8781. All of these are inside the open firewall ranges.
+  For mm1 that is 1720, 1721 and 8779 (mm5: 1728, 1729, 8783). All of these are inside the open firewall ranges.
 - **Native identity.** Native clients have no launcher session, so they are admitted by roster name + password (identity `native: true`). This is weaker than the browser check; see section 9.
 - **Platform field.** The queue entry keeps a `platform` field (browser / desktop / native / mobile). Matching does not use it; it is there for a possible "mobile only" queue later.
 
@@ -422,7 +422,7 @@ Servers:
 - No pre-created mmN.env is needed: the helper writes it on the first match.
 - `aac-game@mmN` must **not** be enabled. They are started per match, and the template's Restart=always is fine while a match runs.
 
-Firewall: nothing to change. The mm ports 1720-1729 and 8781-8784 are inside the open 1716-1730 / 8777-8790 ranges.
+Firewall: nothing to change. The mm ports 1720-1729 and 8779-8783 are inside the open 1716-1730 / 8777-8790 ranges.
 
 CPU: each running match server is one engine (about one core at 30 ticks/s). On the 4-vCPU VDS, keep at most 2-3 match servers next to pl1/pl2, so set `AAC_MM_SERVERS=mm1,mm2` to start with.
 

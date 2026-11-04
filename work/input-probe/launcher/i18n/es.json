@@ -1283,5 +1283,6 @@
 "ncCancel":"Cancelar",
 "ncClose":"Cerrar",
 "ncHint":"el juego se abre en su propia ventana",
-"bannedSettingsFixed":"No permitido en los servidores de AAO285, restablecido al valor por defecto: {list}. Los admins han sido avisados."
+"bannedSettingsFixed":"No permitido en los servidores de AAO285, restablecido al valor por defecto: {list}. Los admins han sido avisados.",
+"pcAddress":"Juego de PC"
 }

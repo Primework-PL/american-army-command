@@ -11,7 +11,7 @@ import {closedNetwork,WSA} from './winsock.mjs';
 // game servers; without it UDP stays closed as before. Datagrams to the guest's own address or 127.x loop back locally.
 export function virtualNetwork({events=cappedLog(),hostName='aa285-guest',guestAddress=[10,0,0,2],log=()=>{},datagrams=null}={}){
  const closed=closedNetwork(events);
- const hosts=new Map(),services=new Map(),streams=new Map();let nextHost=10;
+ const hosts=new Map(),services=new Map(),streams=new Map(),missing=new Map();let nextHost=10;
  const key=(address,port)=>address.join('.')+':'+port;
  const hex=bytes=>Array.from(bytes.slice(0,48),b=>b.toString(16).padStart(2,'0')).join('');
  const net={name:'virtual network',
@@ -21,7 +21,14 @@ export function virtualNetwork({events=cappedLog(),hostName='aa285-guest',guestA
   resolve(name){const lower=String(name).toLowerCase();
    if(lower===hostName.toLowerCase()){events.push({operation:'resolve',name,result:guestAddress.join('.')});return guestAddress;}
    const address=hosts.get(lower);if(address){events.push({operation:'resolve',name,result:address.join('.')});log(`[net] resolve ${name} -> ${address.join('.')}`);return address;}
-   log(`[net] resolve ${name} -> not found`);return closed.resolve(name);},
+   // Names that are not found are remembered: the engine's DBAuth asks for the gone americasarmy.com hosts again and
+   // again (stats upload STSRequest after each player leaves, auth requests: autheast.login.americasarmy.com several
+   // times a second on pl1, PC 4 Nov). The answer stays an immediate "not found"; only the first miss of a name is
+   // logged, then one summary line per name at most every 10 minutes.
+   const miss=missing.get(lower)||{n:0,at:0};miss.n++;missing.set(lower,miss);const now=Date.now();
+   if(miss.n===1){miss.at=now;log(`[net] resolve ${name} -> not found (repeats of this name are counted, not logged)`);}
+   else if(now-miss.at>=600000){log(`[net] resolve ${name} -> not found, ${miss.n-1} more times since the first`);miss.at=now;}
+   return closed.resolve(name);},
   connect(socket){const r=socket.remote;const entry=services.get(key(r.address,r.port))||services.get(key(r.address,'*'));
    if(!entry){log(`[net] connect ${key(r.address,r.port)} refused`);return closed.connect(socket);}
    const stream={entry,inbound:[],sent:0,received:0,closed:false,state:null};stream.state=entry.service.open?.({remote:r,port:r.port,log})??{};streams.set(socket.handle,stream);

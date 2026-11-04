@@ -6,7 +6,7 @@ Datagrams to x.x.x.255 or 255.255.255.255 go to every other player (LAN server d
 
 Cross-play with the native PC client: a dedicated server publishes itself with a text frame
   {"publish": {"name": "...", "map": "...", "ports": [1716, 1717, 8777]}}
-and the relay opens the same ports as real UDP sockets (plus an optional offset per server). A native client that
+and the relay opens the same ports as real UDP sockets (or the ones its "portMap" names, plus the relay's offset). A native client that
 sends to <host>:1716 gets its own virtual address 10.88.200-254.x; its datagrams go to the server like a browser
 player's, and the server's replies to that address leave through the real socket to the client (a small NAT)."""
 import base64,hashlib,json,re,socket,struct,threading,time,urllib.parse
@@ -162,25 +162,22 @@ class Relay:
    try:entry['classInfo']=self.classify(info,info.get('key'))
    except Exception:entry['classInfo']=None
   cfg=info.get('config');entry['config']=cfg if isinstance(cfg,dict) and len(json.dumps(cfg))<4000 else {}
-  # Optional port map {server port: public port} (ranked match servers: each mmN gets its own public game ports so native
-  # PC players reach it next to the public servers, which all keep 1716/1717/8777); the server still listens on its port.
+  # Optional port map {server port: public port}: every server on this machine gets its own public game ports (pl1
+  # 1716/1717/8777, pl2 1718/1719/8778, ranked mmN next to them; native-ports.mjs); the server still listens on its port.
   pmap=info.get('portMap') if isinstance(info.get('portMap'),dict) else {}
+  # publishing again: this server's earlier sockets close first (also ports it no longer asks for)
+  self._close_gateways(address)
   for port in ports:
    want=pmap.get(str(port),port);want=want if isinstance(want,int) else port
    public=want+self.port_offset
-   # Only the game ports the firewall opens; a port another server holds is not taken over (except by our own servers on
-   # this machine, as before); publishing again from the same server replaces its own earlier socket.
+   # Only the game ports the firewall opens; a port another server holds is never taken over, not even by our own
+   # servers on this machine (pl1 and pl2 both on 1716 left two sockets on one port and Linux gave the native players
+   # to the last one bound, PC 4 Nov): every public server needs its own ports (native-ports.mjs).
    if port not in ALLOWED_PORTS or want not in ALLOWED_PORTS:entry['public'][str(port)]='unavailable: port not allowed';continue
-   old=self.gateways.get(public)
-   if old and old['server']==address:
-    self.gateways.pop(public,None)
-    with self.lock:
-     for virt in list(old['byaddr']):self.clients.pop(virt,None)
-    try:old['sock'].close()
-    except OSError:pass
-   elif old and not getattr(self._tl,'trusted',False):entry['public'][str(port)]='unavailable: port in use';continue
+   if public in self.gateways:entry['public'][str(port)]='unavailable: port in use';continue
    try:
-    sock=socket.socket(socket.AF_INET,socket.SOCK_DGRAM);sock.setsockopt(socket.SOL_SOCKET,socket.SO_REUSEADDR,1);sock.bind((self.public_host,public))
+    # no SO_REUSEADDR: a port another process holds fails here instead of being shared
+    sock=socket.socket(socket.AF_INET,socket.SOCK_DGRAM);sock.bind((self.public_host,public))
    except OSError as e:entry['public'][str(port)]='unavailable: '+str(e);continue
    gw={'sock':sock,'server':address,'port':port,'peers':{},'byaddr':{}};self.gateways[public]=gw;entry['public'][str(port)]=public
    threading.Thread(target=self._gateway,args=(public,gw),daemon=True).start()
@@ -188,6 +185,8 @@ class Relay:
   return entry['public']
  def unpublish(self,address):
   with self.lock:self.servers.pop(address,None)
+  self._close_gateways(address)
+ def _close_gateways(self,address):
   for public,gw in list(self.gateways.items()):
    if gw['server']==address:
     self.gateways.pop(public,None)
