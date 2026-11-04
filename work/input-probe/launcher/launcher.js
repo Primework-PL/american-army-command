@@ -24,7 +24,7 @@ const PROJECT_LINKS={
  desktopLauncherMeta:'v0.1.4 · Windows .zip 117 MB · SHA-256 cce8b242…689c90',             // Downloads: e.g. 'v0.1.0 · Windows 117 MB · macOS 140 MB'
  // Phones (mobile-app.mjs): the Android app (desktop/android/, AAO285-<version>.apk). androidApkReady:true once the APK is
  // uploaded to aao285.gg/downloads/ (until then the button says Coming soon and there is no install hint).
- androidApk:'https://aao285.gg/downloads/AAO285-1.0.0.apk',androidApkReady:false,
+ androidApk:'https://aao285.gg/downloads/AAO285-1.0.0.apk',androidApkReady:true,
  androidApkMeta:'v1.0.0 · Android APK 1.3 MB · SHA-256 5b8fa41d…4f2c71',
  // In-app update feed for the Android app ("android", "androidVersion", "androidSha256"); aao285.gg sends CORS for play.
  appFeed:'https://aao285.gg/downloads/latest.json',

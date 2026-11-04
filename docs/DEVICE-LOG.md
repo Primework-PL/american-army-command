@@ -3,6 +3,20 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-04 [MAC] Android app 1.0.0 live (own download, no store); iPhone = Add to Home Screen
+
+- Owner: no Google Play, no App Store; distribution like Epic's own launcher. APK https://aao285.gg/downloads/AAO285-1.0.0.apk
+  (1.3 MB, SHA-256 5b8fa41d...2c71, package gg.aao285.play, TWA in Chrome, landscape), served as
+  application/vnd.android.package-archive. latest.json: android, androidVersion 1.0.0, androidSha256.
+- nginx: play /.well-known/assetlinks.json (Digital Asset Links, signing SHA-256 1C:6A:1A:73:...:CE:3C), aao285.gg
+  /downloads/latest.json with CORS for play (in-app update check), .apk MIME. Repo deploy/nginx/sites-available-aac.conf
+  now = the live file (it was missing the PC's mail render block).
+- Live web: manifest.webmanifest, mobile-app.mjs/css (iOS Add-to-Home-Screen hint, Android install hint, in-app update
+  banner), Downloads "On your phone" card, androidApkReady:true.
+- Signing key: ~/Documents/AAC-dev-scratch/android-keystore/ on the MAC (600). Every update must use it; owner must back it up.
+- Not yet tested on a real phone (no device here). PC/owner: install the APK on an Android phone and report.
+- In progress on the MAC: PUBG-style touch controls + phone performance preset + trimmed phone settings (separate agent).
+
 ## 2026-11-04 [MAC] Phone apps: Android APK (TWA) built, iPhone = home-screen web app; not deployed
 
 - Owner: no Google Play, no App Store. Our own download from aao285.gg only, like Epic's launcher.
