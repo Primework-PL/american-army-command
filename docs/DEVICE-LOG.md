@@ -3,6 +3,22 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-04 [MAC] macOS app 0.1.1 end-to-end test (download -> Gatekeeper -> sign in -> install -> play); fixes, needs 0.1.2 mac build
+
+- Results in docs/MAC-APP-TEST.md (screenshots ~/Documents/AAC-dev-scratch/mac-app-test-2026-11-04/). Released
+  mac-arm64 zip: SHA-256 matches latest.json, ad-hoc signature valid, `spctl` rejected (unsigned). A browser download
+  shows **"AAO285" Not Opened** (Apple could not verify ... free of malware), not "damaged"; on macOS 15+ the way in is
+  Privacy & Security > Open Anyway (right-click Open no longer works there) or `xattr -dr com.apple.quarantine`.
+- Works: splash, 1280x800 Retina, crossOriginIsolated, WebGPU (apple metal-3), servers, language, full screen,
+  update check (0.1.1 = same), external links in the browser, offline page; against a local launcher: register,
+  gate opens Game Files, install all (4.48 GB), pause / quit / resume, Check files, Urban_Assault free roam from disk
+  ~55 fps (0 raw-files from the server), local dedicated server join ~40-45 fps.
+- Fixed (desktop source + launcher.js text, not deployed): `--user-data` before the single-instance lock, window title
+  "AAO285", macOS Window menu (Cmd+M, Cmd+W), standard Toggle Full Screen, logs path in About, Game Files "Installed" /
+  "Resume" / "changed or damaged", Downloads note for macOS 15+ (en/pl), README first-launch steps.
+- **Coordinator:** build mac (arm64 + x64) and linux 0.1.2 from main, upload, latest.json version 0.1.2 + links +
+  SHA-256, desktopLauncherMac/MacIntel/Linux in launcher.js, deploy launcher.js (dlUnsignedNote).
+
 ## 2026-11-04 [MAC] XP launcher: owner's decisions -> PC builds option A
 
 - **PC, task:** build the XP launcher per docs/XP-LAUNCHER-PLAN.md, option A: native C/C++ Win32 exe + static mbedTLS

@@ -9,7 +9,9 @@ function renderPacks(){
  if(!state.manifest){box.innerHTML='<p class="err" style="padding:8px">The file list could not be loaded from the server. Check the connection and reopen this window.</p>';return;}
  if(required()){chosen.clear();chosen.add('full');}
  for(const p of state.packs){
-  const full=p.id==='full';const dis=(!full&&chosen.has('full'))||(full&&required());const done=p.total>0&&p.installed>=p.total;
+  // "All game files" is done when every file the server serves is installed (files it answers 404 for count in
+  // p.total but are skipped), which is state.ready.
+  const full=p.id==='full';const dis=(!full&&chosen.has('full'))||(full&&required());const done=(p.total>0&&p.installed>=p.total)||(full&&!!state.ready);
   const row=document.createElement('label');row.className='pack'+(full?' full':'')+(chosen.has(p.id)?' sel':'')+(dis&&!full?' disabled':'');
   const cb=document.createElement('input');cb.type='checkbox';cb.checked=chosen.has(p.id)||dis;cb.disabled=dis;
   cb.onchange=()=>{cb.checked?chosen.add(p.id):chosen.delete(p.id);if(full&&cb.checked)[...chosen].forEach(x=>x!=='full'&&chosen.delete(x));renderPacks();renderButtons();};
@@ -27,7 +29,9 @@ function renderRequired(){
 }
 function renderButtons(){
  const run=state.state==='running',paused=state.state==='paused';
- $('#go').textContent=run?'Pause':paused?'Resume':'Install';
+ // A download paused (or stopped by quitting) in an earlier run: Install carries on where it stopped, so say Resume.
+ const partial=!run&&!paused&&state.files>0&&!state.ready&&required();
+ $('#go').textContent=run?'Pause':paused||partial?'Resume':'Install';
  $('#go').disabled=!state.manifest||(!run&&!paused&&(chosen.size===0||need()===0));
  for(const id of ['#choose','#verify','#remove'])$(id).disabled=run;
  const play=required()&&state.ready;$('#play').textContent=play?'Play':'Back to launcher';$('#play').classList.toggle('primary',play);
@@ -55,7 +59,7 @@ aao.on('files:verify',({i,n})=>{$('#ptitle').textContent='Checking files';$('#cu
 $('#go').onclick=async()=>{if(state.state==='running')await aao.invoke('files:pause');else if(state.state==='paused')await aao.invoke('files:resume');else await aao.invoke('files:install',[...chosen]);};
 $('#choose').onclick=async()=>{await aao.invoke('files:choose-dir');refresh();};
 $('#open').onclick=()=>aao.invoke('files:open-dir');
-$('#verify').onclick=async()=>{const r=await aao.invoke('files:verify');await refresh();$('#ptitle').textContent='Checked '+r.checked+' files, '+r.changed+' changed on the server'+(r.changed?' (they will download again)':'');};
+$('#verify').onclick=async()=>{const r=await aao.invoke('files:verify');await refresh();$('#ptitle').textContent='Checked '+r.checked+' files, '+r.changed+' changed or damaged'+(r.changed?' (they download again with Install)':'');};
 $('#remove').onclick=async()=>{if(await aao.invoke('files:remove'))refresh();};
 $('#play').onclick=()=>aao.invoke('files:play');
 refresh();

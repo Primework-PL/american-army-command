@@ -4,8 +4,10 @@ The desktop launcher for AAO285 (America's Army 2.8.5). It opens **https://play.
 exactly the same launcher as in the browser (sign-in, server list, training, tracker, chat), and adds:
 
 - its own window: 1280x800 by default (minimum 1024x640), remembers its size and position, **F11** (or
-  Ctrl+Cmd+F on macOS, View > Toggle Full Screen) switches fullscreen, dark title bar, AAO285 icon, a splash
-  screen with the logo while the launcher loads, and an "offline" page with Try again
+  Ctrl+Cmd+F on macOS, View > Toggle Full Screen) switches fullscreen (on macOS also the green
+  button), window title "AAO285", dark title bar, AAO285 icon, a splash screen with the logo while the launcher
+  loads, and an "offline" page with Try again. macOS: AAO285 and Window menus (Cmd+M minimize, Cmd+W close, Cmd+Q quit;
+  closing the launcher window quits the app)
 - **game files on disk**: Game > Game Files... installs the game's raw files (all of them, about 4.5 GB, or the
   set one map needs) into a folder you choose. Downloads run 8 at a time with byte ranges, can be paused and
   resumed (also after closing the app), check free disk space first, and compare size and ETag with the server.
@@ -81,7 +83,7 @@ If `npm run dev` says Electron is not installed, run `node node_modules/electron
 | Option | Meaning |
 |---|---|
 | `--url=<url>` | open another launcher, e.g. `--url=http://127.0.0.1:8767/launcher.html` (also `AAO285_URL=...`, or `"url"` in settings.json) |
-| `--user-data=<dir>` | separate profile (settings, cookies, cache, game files by default) |
+| `--user-data=<dir>` | separate profile (settings, cookies, cache, game files by default); runs next to the normal app (own single-instance lock) |
 | `--no-install-prompt` | don't open Game Files by itself on the first start |
 | `--no-update-check` | skip the silent update check at start |
 | `--update-feed=<url>` | another update manifest |
@@ -91,7 +93,8 @@ If `npm run dev` says Electron is not installed, run `node node_modules/electron
 
 Packaged app: macOS `open AAO285.app --args --url=...`; Windows `AAO285.exe --url=...`.
 
-Profile folder (settings.json, logs/, game-files/): macOS `~/Library/Application Support/AAO285`, Windows
+Profile folder (settings.json, logs/, game-files/): macOS `~/Library/Application Support/AAO285` (logs in
+`~/Library/Application Support/AAO285/logs/main.log`, path also in About), Windows
 `%APPDATA%\AAO285`. Logs: Help > Open Logs Folder (`main.log`: start, loads, page errors and warnings, downloads).
 
 ## Updates
@@ -112,13 +115,19 @@ and latest.json in `/downloads/` on aao285.gg when you release.
 
 The builds are **not signed**.
 
-**macOS**: after unzipping, a double-click says *"AAO285" can't be opened because Apple cannot check it for
-malicious software* (or, for a downloaded zip, *is damaged and can't be opened*). To open it:
-1. Move AAO285.app to Applications (optional).
-2. Right-click (or Control-click) AAO285.app > **Open** > **Open**. On macOS 15 and newer: try to open it once, then
-   System Settings > Privacy & Security > scroll down > **Open Anyway** next to "AAO285", and confirm.
-3. If macOS says the app is damaged, the download is quarantined. Run `xattr -dr com.apple.quarantine /Applications/AAO285.app`
-   in Terminal, then open the app again.
+**macOS** (tested on macOS 26 with the downloaded 0.1.1 zip, see docs/MAC-APP-TEST.md): the app is ad-hoc signed
+(`scripts/after-pack.js`), so its signature is valid and macOS does **not** say "damaged". A zip downloaded with a
+browser is quarantined, and the first double-click shows *"AAO285" Not Opened: Apple could not verify "AAO285" is free
+of malware that may harm your Mac or compromise your privacy.* (buttons Done / Move to Trash). To open it:
+1. Unzip (double-click the zip) and move AAO285.app to Applications.
+2. Double-click it once and click **Done**.
+3. System Settings > **Privacy & Security** > scroll down to *"AAO285" was blocked to protect your Mac* > **Open
+   Anyway**, confirm with your password or Touch ID, then **Open**. macOS remembers this; later starts are normal.
+   (macOS 14 and older: right-click / Control-click AAO285.app > **Open** > **Open** does the same. Since macOS 15
+   that shortcut no longer skips the check.)
+4. Alternative in Terminal: `xattr -dr com.apple.quarantine /Applications/AAO285.app` removes the quarantine, then
+   the app opens with a double-click. Only needed if a copy was damaged in transit (the SHA-256 in latest.json then
+   does not match, download again instead).
 
 Download `-mac-arm64.zip` for Apple silicon (M1 and newer) and `-mac-x64.zip` for Intel Macs.
 To remove these steps you need an Apple Developer ID ($99/year): set `mac.identity` and `hardenedRuntime: true` in

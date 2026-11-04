@@ -11,14 +11,16 @@ const BG='#0b0c0e';
 // system browser.
 const OAUTH_HOSTS=[/^accounts\.google\.com$/,/^accounts\.youtube\.com$/,/^(www\.)?google\.(com|pl|de|nl|cz|hr|es|fr|co\.uk)$/,/^(www\.|canary\.|ptb\.)?discord\.com$/];
 
+app.setName('AAO285');
+// --user-data first: the single-instance lock lives in the profile folder, so a separate profile (tests, a second
+// account) runs next to the normal app instead of only bringing the other window to the front.
+if(config.flag('user-data'))app.setPath('userData',path.resolve(String(config.flag('user-data'))));
 // second start: the first window comes to the front (second-instance); this process stops before any setup
 if(!app.requestSingleInstanceLock()){app.exit(0);}
-app.setName('AAO285');
 // Dual-GPU Macs: use the discrete GPU for the game. WebGPU itself is on by default in Electron (Chromium) on macOS
 // and Windows; --unsafe-webgpu turns it on where Chromium still keeps it behind a flag (Linux).
 app.commandLine.appendSwitch('force_high_performance_gpu');
 if(config.flag('unsafe-webgpu')||process.platform==='linux')app.commandLine.appendSwitch('enable-unsafe-webgpu');
-if(config.flag('user-data'))app.setPath('userData',path.resolve(String(config.flag('user-data'))));
 app.setAppLogsPath(path.join(app.getPath('userData'),'logs'));
 
 let win=null,splash=null,installer=null,gameFiles=null,stats=null,nativeGame=null,pac=null,pacFindings=[];
@@ -64,6 +66,8 @@ function createMain(){
  win.on('enter-full-screen',()=>win.webContents.send('desktop:fullscreen',true));
  win.on('leave-full-screen',()=>win.webContents.send('desktop:fullscreen',false));
  const wc=win.webContents;
+ // The window (title bar, Mission Control, Window menu, Dock) is called AAO285, not the page's long <title>.
+ win.on('page-title-updated',e=>e.preventDefault());
  guardNavigation(wc);
  let shown=false;const reveal=()=>{if(shown||!win)return;shown=true;win.show();win.focus();
   if(splash&&!splash.isDestroyed())setTimeout(()=>splash&&splash.close(),150);};
@@ -141,11 +145,14 @@ function buildMenu(){
    ...(mac?[]:[{type:'separator'},{role:'quit'}])]},
   {label:'Edit',submenu:[{role:'undo'},{role:'redo'},{type:'separator'},{role:'cut'},{role:'copy'},{role:'paste'},{role:'selectAll'}]},
   {label:'View',submenu:[
-   {label:'Toggle Full Screen',accelerator:'F11',click:toggleFullscreen},
-   ...(mac?[{label:'Toggle Full Screen ',accelerator:'Ctrl+Cmd+F',click:toggleFullscreen,visible:false}]:[]),
+   // macOS: the standard item (Ctrl+Cmd+F, same native full screen as the green button); F11 works on every system.
+   ...(mac?[{role:'togglefullscreen'},{label:'Toggle Full Screen (F11)',accelerator:'F11',click:toggleFullscreen,visible:false}]
+    :[{label:'Toggle Full Screen',accelerator:'F11',click:toggleFullscreen}]),
    {type:'separator'},{role:'resetZoom'},{role:'zoomIn'},{role:'zoomOut'},
    {type:'separator'},{label:'Developer Tools',accelerator:mac?'Alt+Cmd+I':'Ctrl+Alt+I',click:()=>win&&win.webContents.toggleDevTools()}]},
-  {label:'Help',submenu:[
+  // macOS: Minimize (Cmd+M), Zoom, Close Window (Cmd+W: the Game Files window, or the launcher, which quits the app)
+  ...(mac?[{role:'window',submenu:[{role:'minimize'},{role:'zoom'},{type:'separator'},{role:'close'},{type:'separator'},{role:'front'}]}]:[]),
+  {role:'help',label:'Help',submenu:[
    {label:'aao285.gg Website',click:()=>shell.openExternal('https://aao285.gg/')},
    {type:'separator'},
    {label:'Open Logs Folder',click:()=>shell.openPath(app.getPath('logs'))},
@@ -156,7 +163,7 @@ function buildMenu(){
 function showAbout(){
  const v=process.versions;
  dialog.showMessageBox(win||undefined,{type:'info',title:'About AAO285',icon:ICON,message:`AAO285 Desktop ${app.getVersion()}`,
-  detail:[`Build ${BUILD.build}${BUILD.date?' ('+BUILD.date+')':''}`,`Server: ${START_URL}`,`Game files: ${gameFiles.dir}`,'',
+  detail:[`Build ${BUILD.build}${BUILD.date?' ('+BUILD.date+')':''}`,`Server: ${START_URL}`,`Game files: ${gameFiles.dir}`,`Logs: ${app.getPath('logs')}`,'',
    `Electron ${v.electron} · Chromium ${v.chrome} · Node ${v.node}`,`${process.platform} ${process.arch}`].join('\n'),buttons:['OK']});
 }
 async function clearCache(){
