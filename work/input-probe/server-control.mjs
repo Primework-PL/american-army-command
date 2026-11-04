@@ -202,7 +202,7 @@ export function createServerControl({currentMap=()=>'',getSession,log,getName,se
  // ("Recording round ended stat", only while players are on) and after roundsPerMatch rounds (default 8) travels to the
  // next map of settings.mapRotation, with the 10 s warning.
  let roundsDone=0,rotating=false;
- const onRoundEnded=playersOn=>{const rot=(settings.mapRotation||[]).filter(m=>MAP_NAME.test(m)&&knownMaps().includes(m));
+ const onRoundEnded=playersOn=>{if(playersOn)halfTime();const rot=(settings.mapRotation||[]).filter(m=>MAP_NAME.test(m)&&knownMaps().includes(m));
   if(!liveMapChange()||rot.length<2||rotating||!playersOn)return;roundsDone++;const per=Number(settings.roundsPerMatch)>=1?Math.round(settings.roundsPerMatch):8;
   if(roundsDone<per)return;roundsDone=0;rotating=true;const cur=currentMap().toLowerCase();const i=rot.findIndex(m=>m.toLowerCase()===cur);const next=rot[(i+1)%rot.length];
   log(`rotation: ${per} rounds played, next map ${next}`);
@@ -214,6 +214,25 @@ export function createServerControl({currentMap=()=>'',getSession,log,getName,se
  const applyPrep=()=>queue(s=>{const gi=one(s,'GameInfo');if(!gi)return;const cur=s.readProperties(gi,['iDelayedRoundStartTimeSeconds']).iDelayedRoundStartTimeSeconds;
   if(!Number.isInteger(cur)||cur===PREP)return;const r=s.writeProperty(gi,'iDelayedRoundStartTimeSeconds',PREP);log(`round start freeze ${cur} s -> ${PREP} s${r&&r.ok===false?' failed: '+r.error:''}`);}).catch(()=>{});
  setInterval(applyPrep,20000).unref?.();
- const onLevel=()=>{roundsDone=0;setTimeout(applyPrep,3000);};
+ // Half time (owner, 4 Nov): on public servers the teams switch sides after half of the match's rounds (RoundsPerMatch,
+ // e.g. 12 -> after round 6): every player on a team asks for the other team through the original
+ // AGP_GameTeam.RequestChangeTeam (applied at the next round start, as a menu switch). Ranked match servers keep their
+ // own team order (match-mode.mjs). AAC_SWAP_SIDES=0 turns it off.
+ let halfRounds=0,halfDone=false;
+ const swapSidesOn=()=>env.AAC_SWAP_SIDES!=='0'&&!env.AAC_MATCH_ID&&!/^mm/i.test(String(env.AAC_SERVER_ID||''));
+ const swapSides=()=>queue(s=>{const game=s.liveObjects('AGP_GameTeam',[]).filter(notEntry)[0];if(!game)return;let n=0;
+  for(const p of players(s)){if(p.team==='spectator')continue;const r=s.callFunction(game.address,'RequestChangeTeam',{Other:p.controller,Num:p.team==='assault'?1:0});if(r.ok)n++;else log(`half time: ${p.name}: ${r.error}`);}
+  log(`half time: ${n} player(s) switch sides next round`);
+  if(n)s.callFunction(one(s,'GameInfo'),'AdminSay',{Msg:'Half time: teams switch sides from the next round.'});}).catch(e=>log('half time: '+e.message));
+ const halfTime=()=>{if(!swapSidesOn()||halfDone)return;halfRounds++;
+  queue(s=>{const gi=one(s,'GameInfo');return gi?s.readProperties(gi,['RoundsPerMatch']).RoundsPerMatch:0;}).then(per=>{
+   const half=Math.floor((Number(per)||0)/2);if(half>=1&&halfRounds===half){halfDone=true;swapSides();}}).catch(()=>{});};
+ // Fast grenades (owner, 4 Nov; experiment): AA 2.8.5 blocks a quick weapon -> grenade switch until
+ // HumanController.NextSwapAllowed; 2.5 allowed it. With AAC_FAST_GRENADE=1 (default on public servers) the server
+ // clears it 5 times a second. If the client checks it as well, this has no effect (to be tested in game).
+ const fastGrenade=env.AAC_FAST_GRENADE!=='0';
+ if(fastGrenade)setInterval(()=>{if(jobs.length)return;queue(s=>{for(const pc of s.liveObjects('HumanController',[]).filter(notEntry)){
+  const v=s.readProperties(pc.address,['NextSwapAllowed']).NextSwapAllowed;if(typeof v==='number'&&v>0)s.writeProperty(pc.address,'NextSwapAllowed',0);}}).catch(()=>{});},200).unref?.();
+ const onLevel=()=>{roundsDone=0;halfRounds=0;halfDone=false;setTimeout(applyPrep,3000);};
  return {onRoundEnded,onLevel,settings:()=>settings,adminPassword,iniOverrides,runQueued,pending:()=>jobs.length>0,prepare,publishInfo,fetchClass,joinWatch,onJoin,startHttp,serverClass:()=>serverClass,command};
 }
