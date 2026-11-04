@@ -78,7 +78,6 @@ const EXTRA={
  perkChat:{en:'Highlighted messages in the chat',pl:'Podświetlone wiadomości w czacie'},
  perkDiscord:{en:'VIP role and a private VIP channel on our Discord',pl:'Ranga VIP i prywatny kanał VIP na naszym Discordzie'},
  perkEarly:{en:'Early access to new maps and test servers',pl:'Wcześniejszy dostęp do nowych map i serwerów testowych'},
- safariMp:{en:'Multiplayer does not work in Safari yet. Please use Chrome, Edge or Firefox. Free roam and training work in Safari.',pl:'Multiplayer nie działa jeszcze w Safari. Użyj Chrome, Edge albo Firefoksa. Free roam i treningi działają w Safari.'},
  donorAnonymous:{en:'Someone',pl:'Ktoś'},donatedLine:{en:'supported the project with',pl:'wsparł projekt kwotą'},
  donateIntro2:{en:'AAO285 is free and stays free. Every donation keeps it alive and growing, and every donor is thanked in the chat.',pl:'AAO285 jest darmowe i takie zostanie. Każda wpłata utrzymuje projekt przy życiu i pozwala mu rosnąć, a każdy darczyńca dostaje podziękowanie na czacie.'},
  donateAmount:{en:'Amount',pl:'Kwota'},donateShowName:{en:'Show my name in the chat',pl:'Pokaż mój nick na czacie'},
@@ -522,7 +521,13 @@ const overlays=()=>$$('.overlay');
 // Support, Help, Discord), the open section on the right. Small windows (friends, profile settings) open over it.
 const HUB_SECTIONS=['profile','play','ranked','training','downloads','friends','chat','settings','tracker','supportModal','helpModal','discordModal'];let hubOn=false,hubSection=null;
 function setHub(on){if(on!==hubOn)(on?hubIntro:hubOutro)();hubOn=on;document.body.classList.toggle('hub',on);$('#hubNav').classList.toggle('hidden',!on);if(on)document.body.classList.add('dimmed');}
-function markHub(id){if(HUB_SECTIONS.includes(id)){if(id!==hubSection)hubSwitch();hubSection=id;}$$('#hubNav [data-hub]').forEach(b=>{if(b.dataset.hub===hubSection)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});}
+function markHub(id){if(HUB_SECTIONS.includes(id)){if(id!==hubSection)hubSwitch();hubSection=id;}$$('#hubNav [data-hub]').forEach(b=>{if(b.dataset.hub===hubSection)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});hubStripShow();}
+// Phones: the bottom menu is a sideways strip. Edge fades say there is more (fade-l / fade-r on .hub-items, app.css) and
+// the open section's button scrolls into view (owner's iPhone: "PERSONNEL JA..." cut at the edge, nothing hinted at more).
+function hubStripFade(){const x=$('#hubNav .hub-items');if(!x)return;const max=x.scrollWidth-x.clientWidth;x.classList.toggle('fade-l',x.scrollLeft>2);x.classList.toggle('fade-r',max>2&&x.scrollLeft<max-2);}
+function hubStripShow(){const x=$('#hubNav .hub-items'),b=x?.querySelector('[aria-current="page"]');if(!x)return;
+ if(b&&x.scrollWidth>x.clientWidth+2){const l=b.getBoundingClientRect().left-x.getBoundingClientRect().left+x.scrollLeft,r=l+b.offsetWidth;if(l<x.scrollLeft||r>x.scrollLeft+x.clientWidth)x.scrollTo({left:Math.max(0,l-24),behavior:'smooth'});}requestAnimationFrame(hubStripFade);}
+$('#hubNav .hub-items')?.addEventListener('scroll',hubStripFade,{passive:true});addEventListener('resize',hubStripFade);
 const hideOverlays=()=>overlays().forEach(m=>m.classList.add('hidden'));
 function open(id){if(id==='supportModal'&&!DONATE_ENABLED)return;if(id==='supportModal'&&!me)id='auth';// Donate is for signed-in players: a guest gets the sign-in window
  if(me&&(HUB_SECTIONS.includes(id)||hubOn)){setHub(true);markHub(id);}
@@ -567,7 +572,7 @@ document.addEventListener('click',e=>{if(e.target.closest('#hubSignOut')){e.prev
  const hb=e.target.closest('[data-hub]');if(hb){e.preventDefault();
   // Discord opens our server straight away once the invite link is set; until then the Discord window explains it.
   if(hb.dataset.hub==='discordModal'&&!isPlaceholder(PROJECT_LINKS.discordInvite)){const u=PROJECT_LINKS.discordInvite;window.open(/^https?:/.test(u)?u:'https://'+u,'_blank','noopener');return;}
-  open(hb.dataset.hub);return;}if(e.target.closest('#hubHome')){e.preventDefault();leaveHub();return;}
+  open(hb.dataset.hub);return;}if(e.target.closest('#hubHome,#hubHomeTop')){e.preventDefault();leaveHub();return;}
  const o=e.target.closest('[data-open]');if(o){e.preventDefault();if(['profile','friends','settings','myBugs','bugInbox','chat'].includes(o.dataset.open)&&!me){afterAuth=o.dataset.open;return open('auth');}open(o.dataset.open);return;}
  if(e.target.closest('[data-close]'))closeAll();if(e.target.classList.contains('overlay')&&!gameRunning&&!(hubOn&&HUB_SECTIONS.includes(e.target.id.replace(/Overlay$/,''))))closeAll();
  if(!e.target.closest('#userMenu')&&!e.target.closest('#userButton'))$('#userMenu').classList.add('hidden');});
@@ -965,19 +970,46 @@ $('#playBack').onclick=closeAll;
 $('#dlPlayBrowser').onclick=()=>{refreshServers();open('play');};
 let gameAudio=null;
 // Muted while the tab is hidden when the player chose so in Settings > Sound.
-document.addEventListener('visibilitychange',()=>{if(MOBILE&&worker)worker.postMessage({kind:'background',hidden:document.hidden});});
+// Phones: the game is played in landscape. iPhones have no Fullscreen API and no orientation lock, so a game shown in
+// portrait gets the "Turn your phone sideways" cover (touch-controls.mjs .touch-rotate) and ticks at 5 fps under it like
+// a hidden page; turning the phone resumes full speed. The engine always renders the landscape size (mobileResolution).
+const PORTRAIT=matchMedia('(orientation: portrait)');
+function phoneIdle(){if(MOBILE&&worker)worker.postMessage({kind:'background',hidden:document.hidden||(gameRunning&&PORTRAIT.matches)});}
+document.addEventListener('visibilitychange',phoneIdle);PORTRAIT.addEventListener?.('change',phoneIdle);
 document.addEventListener('visibilitychange',()=>{if(!gameAudio)return;const s={...DEFAULTS,...localSettings()};gameAudio.setVolume(document.hidden&&s.muteInBackground?0:Number(s.masterVolume??1)*Number(s.effectsVolume??1));if(!document.hidden)gameAudio.resume();});
 let worker=null,gameRunning=false,gameSize={width:1024,height:768},enterCount=0;
-$('#playGo').onclick=()=>{const srv=servers.find(x=>x.id===selectedServer);if(!srv||srv.demo||srv.players>=srv.maxPlayers)return;
- if(srv.password&&!$('#srvPassword').value){$('#sdStatus').textContent=t('enterPassword');$('#sdStatus').className='detail-status bad';$('#srvPassword').focus();return;}
- if(!crossOriginIsolated){$('#sdStatus').textContent=t('noIsolation');$('#sdStatus').className='detail-status bad';return;}
+$('#playGo').onclick=()=>{const srv=servers.find(x=>x.id===selectedServer);
+ if(!srv)return launchError(t('joinPickServer'));if(srv.demo)return launchError(t('joinDemo'));if(srv.players>=srv.maxPlayers)return launchError(t('joinFull'));
+ if(srv.password&&!$('#srvPassword').value){launchError(t('enterPassword'));$('#srvPassword').focus();return;}
+ {const r=launchRequirement();if(r)return launchError(t(r));}
  launchGame({...srv,joinPassword:srv.password?$('#srvPassword').value:''});
  $('#srvPassword').value='';};
 // Starts the game for a server or a training mission: {name, map, mapPackage, gameClass, listen}. Join game and the
 // training missions use the same path (download panel, menu theme, then straight into the map).
-// Safari runs out of stack while the engine collects garbage after a multiplayer map load (known, being fixed):
-// joining a server there is stopped with a clear message instead of a crash after a long load.
-const IS_SAFARI=/Safari\//.test(navigator.userAgent)&&!/Chrome\/|Chromium\/|CriOS\/|Edg\/|Firefox\/|FxiOS\//.test(navigator.userAgent);
+// Every start error is shown where the player looks: the server card's status line and a toast (on phones the status
+// line can sit off screen under the Join bar). Owner report 4 Nov (iPhone): JOIN GAME did nothing. Cause: an old block
+// stopped joins in Safari (GC stack overflow, fixed by the capped marking queue eb7f687, AAC_GC_QUEUE); every iPhone
+// browser is WebKit, so no iPhone could join, and its message went to the status line hidden on phones. Removed.
+function launchError(msg){const st=$('#sdStatus');if(st){st.textContent=msg;st.className='detail-status bad';}toast(msg,6000);}
+// Hard requirements only (no fallback): cross-origin isolation with SharedArrayBuffer, OffscreenCanvas for the game
+// worker, and WebGPU or WebGL2. iOS 17+/Safari 17+ has all of them; WebGPU (Safari 26) is tried first, WebGL2 is the
+// fallback (gpu-init-worker.mjs), DXT textures are decoded in software where S3TC is missing (d3d-geometry.mjs). The
+// OPFS page store, Wake Lock and the Fullscreen API are optional (the game streams / runs without them).
+let launchReq=null;
+function launchRequirement(){if(launchReq!==null)return launchReq;
+ if(!self.crossOriginIsolated||typeof SharedArrayBuffer==='undefined')return launchReq='reqIsolation';
+ if(typeof OffscreenCanvas==='undefined'||!HTMLCanvasElement.prototype.transferControlToOffscreen)return launchReq='reqOffscreen';
+ if(!navigator.gpu){let ok=false;try{const gl=document.createElement('canvas').getContext('webgl2');ok=!!gl;gl?.getExtension('WEBGL_lose_context')?.loseContext();}catch{}if(!ok)return launchReq='reqWebGL';}
+ return launchReq='';}
+Object.assign(EXTRA,{
+ reqIsolation:{en:'This browser cannot run the game here: shared memory (cross-origin isolation) is off. Update the browser, or open play.aao285.gg directly instead of inside another app.',pl:'Ta przeglądarka nie uruchomi tu gry: pamięć współdzielona (izolacja cross-origin) jest wyłączona. Zaktualizuj przeglądarkę albo otwórz play.aao285.gg bezpośrednio, nie wewnątrz innej aplikacji.',de:'Dieser Browser kann das Spiel hier nicht starten: gemeinsamer Speicher (Cross-Origin-Isolation) ist aus. Aktualisiere den Browser oder öffne play.aao285.gg direkt statt in einer anderen App.',nl:'Deze browser kan het spel hier niet starten: gedeeld geheugen (cross-origin-isolatie) staat uit. Werk de browser bij of open play.aao285.gg direct in plaats van in een andere app.',cs:'Tento prohlížeč zde hru nespustí: sdílená paměť (izolace cross-origin) je vypnutá. Aktualizuj prohlížeč nebo otevři play.aao285.gg přímo, ne uvnitř jiné aplikace.',hr:'Ovaj preglednik ovdje ne može pokrenuti igru: dijeljena memorija (cross-origin izolacija) je isključena. Ažuriraj preglednik ili otvori play.aao285.gg izravno, ne unutar druge aplikacije.',es:'Este navegador no puede ejecutar el juego aquí: la memoria compartida (aislamiento de origen cruzado) está desactivada. Actualiza el navegador o abre play.aao285.gg directamente, no dentro de otra app.',fr:'Ce navigateur ne peut pas lancer le jeu ici : la mémoire partagée (isolation cross-origin) est désactivée. Mets le navigateur à jour ou ouvre play.aao285.gg directement, pas dans une autre app.'},
+ reqOffscreen:{en:'This browser is too old for the game (no OffscreenCanvas). Update it: iPhone iOS 17 or newer, or a current Chrome, Edge or Firefox.',pl:'Ta przeglądarka jest za stara na grę (brak OffscreenCanvas). Zaktualizuj ją: iPhone z iOS 17 lub nowszym albo aktualny Chrome, Edge lub Firefox.',de:'Dieser Browser ist zu alt für das Spiel (kein OffscreenCanvas). Aktualisiere ihn: iPhone mit iOS 17 oder neuer oder ein aktuelles Chrome, Edge oder Firefox.',nl:'Deze browser is te oud voor het spel (geen OffscreenCanvas). Werk hem bij: iPhone met iOS 17 of nieuwer, of een actuele Chrome, Edge of Firefox.',cs:'Tento prohlížeč je na hru příliš starý (chybí OffscreenCanvas). Aktualizuj ho: iPhone s iOS 17 nebo novějším, nebo aktuální Chrome, Edge či Firefox.',hr:'Ovaj preglednik je prestar za igru (nema OffscreenCanvas). Ažuriraj ga: iPhone s iOS 17 ili novijim, ili aktualni Chrome, Edge ili Firefox.',es:'Este navegador es demasiado antiguo para el juego (sin OffscreenCanvas). Actualízalo: iPhone con iOS 17 o posterior, o un Chrome, Edge o Firefox actual.',fr:'Ce navigateur est trop ancien pour le jeu (pas d’OffscreenCanvas). Mets-le à jour : iPhone sous iOS 17 ou plus récent, ou un Chrome, Edge ou Firefox récent.'},
+ reqWebGL:{en:'This device offers neither WebGPU nor WebGL2, which the game needs to draw. Update the browser or turn on hardware acceleration.',pl:'To urządzenie nie ma ani WebGPU, ani WebGL2, których gra potrzebuje do rysowania. Zaktualizuj przeglądarkę albo włącz akcelerację sprzętową.',de:'Dieses Gerät bietet weder WebGPU noch WebGL2, die das Spiel zum Zeichnen braucht. Aktualisiere den Browser oder schalte die Hardwarebeschleunigung ein.',nl:'Dit apparaat biedt geen WebGPU en geen WebGL2, die het spel nodig heeft om te tekenen. Werk de browser bij of zet hardwareversnelling aan.',cs:'Toto zařízení nemá WebGPU ani WebGL2, které hra potřebuje ke kreslení. Aktualizuj prohlížeč nebo zapni hardwarovou akceleraci.',hr:'Ovaj uređaj nema ni WebGPU ni WebGL2, koje igra treba za crtanje. Ažuriraj preglednik ili uključi hardversko ubrzanje.',es:'Este dispositivo no ofrece ni WebGPU ni WebGL2, que el juego necesita para dibujar. Actualiza el navegador o activa la aceleración por hardware.',fr:'Cet appareil ne propose ni WebGPU ni WebGL2, nécessaires au jeu pour l’affichage. Mets le navigateur à jour ou active l’accélération matérielle.'},
+ joinPickServer:{en:'Pick a server in the list first.',pl:'Najpierw wybierz serwer z listy.',de:'Wähle zuerst einen Server in der Liste.',nl:'Kies eerst een server in de lijst.',cs:'Nejdřív vyber server ze seznamu.',hr:'Najprije odaberi poslužitelj s popisa.',es:'Primero elige un servidor de la lista.',fr:'Choisis d’abord un serveur dans la liste.'},
+ joinDemo:{en:'This is a sample server for the layout; it cannot be joined.',pl:'To przykładowy serwer do podglądu wyglądu; nie da się do niego dołączyć.',de:'Das ist ein Beispielserver für die Ansicht; ihm kann man nicht beitreten.',nl:'Dit is een voorbeeldserver voor de weergave; je kunt er niet aan meedoen.',cs:'Toto je ukázkový server pro náhled; nelze se k němu připojit.',hr:'Ovo je ogledni poslužitelj za prikaz; ne možeš mu se pridružiti.',es:'Es un servidor de ejemplo para la vista; no se puede entrar.',fr:'C’est un serveur d’exemple pour l’affichage ; on ne peut pas le rejoindre.'},
+ joinFull:{en:'The server is full. Pick another one or try again in a moment.',pl:'Serwer jest pełny. Wybierz inny albo spróbuj za chwilę.',de:'Der Server ist voll. Wähle einen anderen oder versuche es gleich noch einmal.',nl:'De server is vol. Kies een andere of probeer het zo opnieuw.',cs:'Server je plný. Vyber jiný nebo to zkus za chvíli.',hr:'Poslužitelj je pun. Odaberi drugi ili pokušaj za trenutak.',es:'El servidor está lleno. Elige otro o inténtalo en un momento.',fr:'Le serveur est plein. Choisis-en un autre ou réessaie dans un instant.'},
+ joinRunning:{en:'The game is already starting.',pl:'Gra już się uruchamia.',de:'Das Spiel startet bereits.',nl:'Het spel start al.',cs:'Hra se už spouští.',hr:'Igra se već pokreće.',es:'El juego ya se está iniciando.',fr:'Le jeu est déjà en train de démarrer.'},
+ joinFailed:{en:'The game could not start: {e}',pl:'Nie udało się uruchomić gry: {e}',de:'Das Spiel konnte nicht starten: {e}',nl:'Het spel kon niet starten: {e}',cs:'Hru se nepodařilo spustit: {e}',hr:'Igra se nije mogla pokrenuti: {e}',es:'El juego no pudo iniciarse: {e}',fr:'Le jeu n’a pas pu démarrer : {e}'}});
 // Loading-screen slideshow per map (owner's pictures): slow crossfade with a Ken Burns drift (gentle zoom and pan, the
 // usual game loading-screen treatment). Changes by itself every 7 s; no controls. Other maps keep the default picture.
 const LOADING_SLIDES={Urban_Assault:['urban-assault-1','urban-assault-2','urban-assault-3'],SFSnakePlain:['sf-snake-plain-1']};
@@ -1120,14 +1152,17 @@ function desktopMacEngine(){
  DESKTOP.onEngine?.(s=>{if(!s)return;info=s;paint();if(s.native!==!!DESKTOP.native&&!running&&!nativeOn)location.reload();});
  DESKTOP.onNative?.(s=>{if(s?.state==='mac-prefix')nativeCard('ncMacPrefix',t('ncMacPrefixHint'));});}
 desktopMacEngine();
-async function launchGame(srv){
+// Never a silent stop: any error on the way in (offline gate, server list, worker start) is shown (launchError).
+async function launchGame(srv){try{return await startGame(srv);}catch(e){console.error('launch',e);launchError(t('joinFailed',{e:String(e?.message||e).slice(0,160)}));
+ if(running&&!gameRunning){$('#progressText').textContent=t('stopped');$('#progressDetail').textContent=String(e?.message||e).slice(0,300);$('#progressDetail').classList.remove('hidden');}}}
+async function startGame(srv){
+ if(running)return toast(t('joinRunning'));
  if(DESKTOP&&!running){if(!me){afterAuth='play';open('auth');return;}
   const g=await DESKTOP.gameFilesReady().catch(()=>null);
   if(g&&g.update){const st=$('#sdStatus'),msg=t('desktopUpdateRequired');if(st){st.textContent=msg;st.className='detail-status bad';}toast(msg);return;}
   if(g&&!g.ready){const st=$('#sdStatus'),msg=t('desktopFilesNeeded');if(st){st.textContent=msg;st.className='detail-status bad';}toast(msg);DESKTOP.openGameFiles();return;}}
  // Phone app / home-screen app: sign in, then the map's game files on the phone (offline-files.mjs), then play.
  if(OFFLINE?.enabled&&!running){if(!me){afterAuth='play';open('auth');return;}if(!await OFFLINE.gate(srv))return;}
- if(IS_SAFARI&&srv&&srv.address){const st=$('#sdStatus');if(st){st.textContent=t('safariMp');st.className='detail-status bad';}else alert(t('safariMp'));return;}
  // One account, one seat: if the server still lists this account (previous session not closed yet), say so instead of
  // joining twice. The server frees the seat within 30 s after a crash or closed tab.
  if(srv&&srv.address&&me&&!running){try{const d=await api('servers');const live=d.servers.find(x=>x.address===srv.address);
@@ -1136,7 +1171,7 @@ async function launchGame(srv){
  // AAO285 Desktop on Windows: the original game (ArmyOps.exe) starts in its own window, like a game from Steam; the
  // launcher stays open and follows it (desktop/src/native-game.js).
  if(DESKTOP?.native)return playNative(srv);
- const s={...DEFAULTS,...localSettings()};if(running||!crossOriginIsolated)return;selectedTarget=srv;
+ const s={...DEFAULTS,...localSettings()};if(running)return toast(t('joinRunning'));{const r=launchRequirement();if(r)return launchError(t(r));}selectedTarget=srv;
  // phones: screen aspect x render scale (DEFAULTS above). It sat outside this function (d9bb0a9) and stopped the
  // launcher's start on every phone: Play online did nothing on iPhones (4 Nov).
  if(MOBILE)s.resolution=mobileResolution(s.renderScale);
@@ -1266,7 +1301,7 @@ function revealGame(){clearTimeout(reveal.timer);if(gameRunning)return;if(dl.byt
  setTimeout(leaveLoadingView,REVEAL_FADE_MS+60);}
 // The loading card and slideshow stay under the fading-in game until the fade ends (crossfade, not via black).
 function leaveLoadingView(){stopLoadingSlides();$('#download').classList.add('hidden');document.body.classList.add('playing');$('#home').classList.add('hidden');}
-function showGame(crossfade){if(gameRunning)return;gameRunning=true;gameAudio?.release(REVEAL_FADE_MS);startTouchControls();closeAll();stopDownloadTimer();if(!crossfade)leaveLoadingView();$('#game').classList.remove('hidden');$('#screen').focus();
+function showGame(crossfade){if(gameRunning)return;gameRunning=true;gameAudio?.release(REVEAL_FADE_MS);startTouchControls();phoneIdle();closeAll();stopDownloadTimer();if(!crossfade)leaveLoadingView();$('#game').classList.remove('hidden');$('#screen').focus();
  const srv=selectedTarget||servers.find(x=>x.id===selectedServer);$('#gameServer').textContent=srv?srv.name+' · '+srv.map:'';setGameStatus(0);
  $('#gameHint').innerHTML=t('mouseHint');enterCount=2;setTimeout(()=>{$('#gameHint').textContent='';},8000);}
 // Opening intro and menu music (owner's decision). The engine's own Bink intro (Movies/m_bink_aasf_intro.bik) does not
@@ -1641,7 +1676,7 @@ function renderComposer(){const m=chat.mute,muted=!!m&&(!m.until||m.until*1000>D
  $('#chatInput').placeholder=chat.view==='lobby'?t('chatPlaceholder'):t('dmPlaceholder',{n:chat.view});}
 async function toggleBlock(name,block){try{const r=await api('block',{username:name,block});me.blocked=r.blocked;renderChatLog();renderChatSide();}catch(err){chatError(err.message);}}
 async function staffDo(act,body,okMsg){try{await api('staff/'+act,body);if(okMsg)toast(okMsg);await pollChat();return true;}catch(err){chatError(err.message);return false;}}
-function toast(msg){let b=$('#chatToast');if(!b){b=el('div','chat-toast');b.id='chatToast';b.setAttribute('role','status');document.body.appendChild(b);}b.textContent=msg;b.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>b.classList.remove('show'),2600);}
+function toast(msg,ms=2600){let b=$('#chatToast');if(!b){b=el('div','chat-toast');b.id='chatToast';b.setAttribute('role','status');document.body.appendChild(b);}b.textContent=msg;b.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>b.classList.remove('show'),ms);}
 // Dialogs for staff (native <dialog>, above every window): fields are built with textContent only.
 function dialog({title,sub,body=[],confirm,danger,onSubmit,cancel=t('cancel')}){const d=$('#chatDialog');const f=el('form','dlg');f.noValidate=true;
  const head=el('div','modal-head');const hw=el('div');const h=el('h2','',title);h.id='chatDialogTitle';hw.append(h);if(sub)hw.append(el('p','sub',sub));head.append(hw);

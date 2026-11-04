@@ -1301,3 +1301,56 @@ body.hub .page-view .page{padding:var(--frame-top) var(--frame-x) calc(var(--fra
 /* account review (launcher.js paintReview) */
 .review-bar{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:119;display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;max-width:min(860px,calc(100vw - 24px));padding:12px 18px;border-radius:10px;background:rgba(18,20,23,.96);border:1px solid rgba(217,164,65,.5);box-shadow:0 10px 30px rgba(0,0,0,.5);font-size:14px;color:var(--aac-text-2)}
 .review-bar strong{color:var(--aac-gold-text);font-family:var(--aac-font-display);letter-spacing:.08em;text-transform:uppercase}
+
+/* ==== Phones II (MAC, 4 Nov, owner's iPhone report): emblem, bottom strip, landscape side menu, SE landscape ===========
+   Signed-in top bar: the AAO285 emblem on the left (the side menu and its emblem are the bottom strip on phones), flag
+   and account chip on the right, inside the safe areas. Bottom strip: MATCHMAKING becomes a gold icon button so the
+   sections get the width; the strip scrolls sideways with edge fades (launcher.js hubStripFade). Landscape: the side
+   menu widens by the notch inset and its labels stay on one line. Small landscape phones (iPhone SE 667x375) get the
+   side menu too: the bottom strip plus the Join bar left 160 px of content there. */
+.topbar .hub-emblem{display:none}
+@media (max-width:760px),(max-height:500px){
+ body.hub .topbar .hub-emblem{display:flex;align-items:center;flex:none;height:44px;margin-right:auto;border-radius:8px}
+ body.hub .topbar .hub-emblem img{display:block;width:auto;height:36px;filter:drop-shadow(0 2px 6px rgba(0,0,0,.5))}
+ body.hub .topbar .hub-emblem:focus-visible{outline:2px solid var(--aac-gold);outline-offset:2px}
+ body.hub .topbar nav{margin-left:0}
+ /* solid menu: content scrolling under a see-through strip made labels unreadable (WebKit without the blur) */
+ body.hub .hub-nav{background:rgba(11,12,14,.97);-webkit-backdrop-filter:none;backdrop-filter:none}
+ body.hub .topbar .account-btn{max-width:min(240px,calc(100vw - 150px));min-width:0}
+ body.hub .topbar .account-btn .who{min-width:0;overflow:hidden}
+ body.hub .topbar .account-btn .name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ body.hub .chat-toast{bottom:calc(var(--ph-nav,0px) + 84px);width:max-content;max-width:min(520px,calc(100vw - 24px));box-sizing:border-box;text-align:center;z-index:140}
+ .touch-rotate{padding:max(24px,env(safe-area-inset-top)) max(24px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(24px,env(safe-area-inset-left))!important}
+}
+@media (max-width:760px) and (min-height:501px){
+ body.hub .hub-mm{width:50px;padding:0;gap:0}
+ body.hub .hub-mm span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+ body.hub .hub-mm svg{width:24px;height:24px}
+ body.hub .hub-items{scroll-snap-type:x proximity;scroll-padding:0 24px;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+ body.hub .hub-item{scroll-snap-align:start;padding:0 12px;font-size:13px;letter-spacing:.1em}
+ body.hub .hub-items.fade-r{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent)}
+ body.hub .hub-items.fade-l{-webkit-mask-image:linear-gradient(90deg,transparent,#000 36px);mask-image:linear-gradient(90deg,transparent,#000 36px)}
+ body.hub .hub-items.fade-l.fade-r{-webkit-mask-image:linear-gradient(90deg,transparent,#000 36px,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(90deg,transparent,#000 36px,#000 calc(100% - 36px),transparent)}
+}
+@media (max-height:500px) and (min-width:761px){
+ :root{--hub-w:calc(176px + env(safe-area-inset-left))}
+ body.hub .topbar{padding-left:12px}
+ body.hub .hub-mm{gap:8px;padding:0 8px;font-size:14px;letter-spacing:.08em}
+ body.hub .hub-mm svg{width:18px;height:18px}
+ body.hub .hub-item{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px;letter-spacing:.08em;min-height:36px}
+}
+@media (max-height:500px) and (min-width:561px) and (max-width:760px){
+ :root{--hub-w:calc(168px + env(safe-area-inset-left));--ph-nav:0px;--frame-top:calc(var(--ph-tb) + 8px);--frame-x:12px;--frame-bottom:calc(12px + env(safe-area-inset-bottom))}
+ body.hub .hub-nav{top:0;bottom:0;left:0;right:auto;width:var(--hub-w);height:auto;flex-direction:column;gap:8px;overflow-y:auto;
+  padding:max(10px,env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));box-shadow:inset -1px 0 0 var(--aac-edge-glass)}
+ body.hub .hub-mm{flex:none;width:auto;height:42px;margin:0;gap:8px;padding:0 8px;font-size:14px;letter-spacing:.08em}
+ body.hub .hub-mm svg{width:18px;height:18px}
+ body.hub .hub-items{flex-direction:column;gap:4px;overflow:visible;width:auto;padding-right:0}
+ body.hub .hub-item{flex:none;height:36px;padding:0 10px;font-size:13px;letter-spacing:.08em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ body.hub .topbar{left:var(--hub-w);padding-left:12px}
+ body.hub .browser-body{flex-direction:column}
+ body.hub .browser-head p{display:none}
+ body.hub .window.browser:has(.server-detail:not(.hidden)){padding-bottom:72px}
+ body.hub .server-detail .detail-actions{left:var(--hub-w);bottom:0;padding:8px max(12px,env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) 12px}
+ body.hub .chat-toast{bottom:calc(84px + env(safe-area-inset-bottom))}
+}

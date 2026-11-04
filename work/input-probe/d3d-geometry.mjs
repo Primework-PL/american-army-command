@@ -48,6 +48,26 @@ export function decodeLevel(format,level,heap){
  if(format===51){const out=new Uint8Array(count*4);for(let i=0;i<count;i++){out[i*4]=out[i*4+1]=out[i*4+2]=bytes[i*2];out[i*4+3]=bytes[i*2+1];}return {name:f.name,data:out,channels:4};}
  return null;
 }
+// DXT1/3/5 blocks to RGBA8, for WebGL2 without WEBGL_compressed_texture_s3tc (iPhones: Apple GPUs have no BC formats,
+// so WebKit offers neither S3TC in WebGL nor texture-compression-bc in WebGPU). Same rules as the D3D9 decoder: DXT1
+// with color0 <= color1 has three colors and transparent black; DXT3/DXT5 always use the four-color mode.
+export function decodeDXT(name,width,height,bytes){
+ const out=new Uint8Array(width*height*4),bw=Math.max(1,(width+3)>>2),bh=Math.max(1,(height+3)>>2),bs=name==='DXT1'?8:16;
+ const pal=new Uint8Array(16),alpha=new Uint8Array(16),av=new Uint8Array(8);
+ for(let by=0;by<bh;by++)for(let bx=0;bx<bw;bx++){const o=(by*bw+bx)*bs;if(o+bs>bytes.length)return out;
+  const c=name==='DXT1'?o:o+8,c0=bytes[c]|(bytes[c+1]<<8),c1=bytes[c+2]|(bytes[c+3]<<8);
+  const rgb=v=>[((v>>11)&31)*255/31|0,((v>>5)&63)*255/63|0,(v&31)*255/31|0];const a0=rgb(c0),a1=rgb(c1);
+  for(let k=0;k<3;k++){pal[k]=a0[k];pal[4+k]=a1[k];
+   if(c0>c1||name!=='DXT1'){pal[8+k]=(2*a0[k]+a1[k])/3|0;pal[12+k]=(a0[k]+2*a1[k])/3|0;}else{pal[8+k]=(a0[k]+a1[k])>>1;pal[12+k]=0;}}
+  pal[3]=pal[7]=pal[11]=255;pal[15]=name==='DXT1'&&c0<=c1?0:255;
+  if(name==='DXT3')for(let i=0;i<16;i++)alpha[i]=((bytes[o+(i>>1)]>>((i&1)*4))&15)*17;
+  else if(name==='DXT5'){const x=bytes[o],y=bytes[o+1];av[0]=x;av[1]=y;
+   if(x>y)for(let i=1;i<7;i++)av[i+1]=((7-i)*x+i*y)/7|0;else{for(let i=1;i<5;i++)av[i+1]=((5-i)*x+i*y)/5|0;av[6]=0;av[7]=255;}
+   let bits=0n;for(let i=5;i>=0;i--)bits=(bits<<8n)|BigInt(bytes[o+2+i]);for(let i=0;i<16;i++)alpha[i]=av[Number((bits>>BigInt(3*i))&7n)];}
+  for(let i=0;i<16;i++){const px=bx*4+(i&3),py=by*4+(i>>2);if(px>=width||py>=height)continue;
+   const idx=(bytes[c+4+(i>>2)]>>((i&3)*2))&3,d=(py*width+px)*4;
+   out[d]=pal[idx*4];out[d+1]=pal[idx*4+1];out[d+2]=pal[idx*4+2];out[d+3]=name==='DXT1'?pal[idx*4+3]:alpha[i];}}
+ return out;}
 // Row-vector D3D matrices: result = a * b, both stored row-major as 16 floats.
 export function multiply(a,b){const r=new Float32Array(16);for(let i=0;i<4;i++)for(let j=0;j<4;j++){let s=0;for(let k=0;k<4;k++)s+=a[i*4+k]*b[k*4+j];r[i*4+j]=s;}return r;}
 const IDENTITY=Object.freeze([1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]);
@@ -134,7 +154,8 @@ ${combinerSource(stages,problems)}
   if(entry.version!==version){
    gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);
    for(let i=0;i<resource.levels.length;i++){const level=resource.levels[i],decoded=decodeLevel(resource.format,level,heap);if(!decoded){problems.push('texture format '+resource.format);return null;}
-    if(decoded.compressed){if(!s3tc){problems.push('S3TC extension unavailable for '+decoded.name);return null;}const fmt={DXT1:s3tc.COMPRESSED_RGBA_S3TC_DXT1_EXT,DXT3:s3tc.COMPRESSED_RGBA_S3TC_DXT3_EXT,DXT5:s3tc.COMPRESSED_RGBA_S3TC_DXT5_EXT}[decoded.name];gl.compressedTexImage2D(gl.TEXTURE_2D,i,fmt,level.width,level.height,0,decoded.data);}
+    if(decoded.compressed&&!s3tc){gl.texImage2D(gl.TEXTURE_2D,i,gl.RGBA8,level.width,level.height,0,gl.RGBA,gl.UNSIGNED_BYTE,decodeDXT(decoded.name,level.width,level.height,decoded.data));}
+    else if(decoded.compressed){const fmt={DXT1:s3tc.COMPRESSED_RGBA_S3TC_DXT1_EXT,DXT3:s3tc.COMPRESSED_RGBA_S3TC_DXT3_EXT,DXT5:s3tc.COMPRESSED_RGBA_S3TC_DXT5_EXT}[decoded.name];gl.compressedTexImage2D(gl.TEXTURE_2D,i,fmt,level.width,level.height,0,decoded.data);}
     else gl.texImage2D(gl.TEXTURE_2D,i,gl.RGBA8,level.width,level.height,0,gl.RGBA,gl.UNSIGNED_BYTE,decoded.data);}
    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAX_LEVEL,resource.levels.length-1);entry.version=version;
   }

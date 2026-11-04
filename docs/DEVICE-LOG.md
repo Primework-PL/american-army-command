@@ -3,6 +3,47 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-04 [MAC] iPhone: JOIN GAME works, visible start errors, emblem and phone layout (not deployed)
+
+- **Asked (owner, iPhone home-screen app):** no AAO285 emblem in the signed-in top bar; everything full screen on every
+  phone size and orientation; JOIN GAME did nothing.
+- **JOIN GAME cause:** launchGame() still had the old Safari block (`IS_SAFARI&&srv.address` -> 'safariMp', return).
+  Every iOS browser is WebKit (Chrome/Firefox on iOS too), so no iPhone could join, and the message went to #sdStatus,
+  which on phones sits off screen under the Join bar. The GC stack overflow it guarded against is fixed (eb7f687).
+  Block, `IS_SAFARI` and the `safariMp` texts (8 languages) removed. (The coordinator hot-patched the live file to
+  `if(false&&...)`; this commit replaces it at the next deploy.)
+- **No silent stop any more:** launchError() = status line + 6 s toast above the Join bar. Join with no server / demo /
+  full / no password, and the hard requirements (launchRequirement: crossOriginIsolated + SharedArrayBuffer,
+  OffscreenCanvas transfer, WebGPU or WebGL2) say why. launchGame() wraps the start (startGame) in try/catch: offline
+  gate, server list or worker errors show "The game could not start: ..." on the toast and the loading card. Pressing
+  Join while starting says so. New texts in all 8 languages.
+- **Renderer on iPhones:** WebGPU is used only with texture-compression-bc. Apple A-series GPUs (iPhones) have no BC
+  formats, so WebKit offers neither that nor WEBGL_compressed_texture_s3tc, and the WebGL2 path skipped every DXT
+  texture. New decodeDXT() in d3d-geometry.mjs decodes DXT1/3/5 to RGBA8 when S3TC is missing (test in test-d3d-geometry).
+- **Phone layout (app.css "Phones II", launcher.html, launcher.js):** emblem (aao285-emblem.png, 36 px, #hubHomeTop ->
+  home) left in the signed-in top bar, flag and account chip right, safe areas kept. Portrait bottom strip: MATCHMAKING
+  is a gold icon button, the sections scroll sideways with edge fades (hubStripFade) and the open one scrolls into view;
+  solid strip background. Landscape: the side menu widens by the notch inset, one-line labels; small landscape phones
+  (iPhone SE 667x375) get the side menu too (bottom strip + Join bar left 160 px). Toast above the Join bar.
+- **Game in portrait:** iPhones have no Fullscreen API or orientation lock. The existing "Turn your phone sideways"
+  cover now also drops the game to 5 fps while the phone is portrait (phoneIdle, same as a hidden page); turning it
+  resumes full speed. The engine always gets the landscape size (mobileResolution).
+- **Tested** (throwaway AAC_DATA_DIR, launcher on 8991, own aa-server "iOS Agent Test" Urban_Assault):
+  - Playwright WebKit (build 2370, macOS, iPhone UA, ?mobile=1): crossOriginIsolated, SAB, OffscreenCanvas WebGL2,
+    WebGPU all present. **Server join works:** Urban Assault map in 75 s, team 0 auto, 38 fps, WebGPU, no page errors.
+  - Free roam SFSnakePlain stops with "Guest allocator exhausted" at the engine init boundary in WebKit, also at
+    unchanged HEAD and with ?mobile=0 (Interdiction the same in Chrome mobile emulation): not caused by this change,
+    open for the engine side. The error is shown on the loading card.
+  - Error paths in WebKit: no isolation / no WebGPU+WebGL2 -> the toast with the reason above the Join bar.
+  - Screenshots, Chrome 156 mobile emulation with display-mode standalone and iPhone safe-area insets, plus WebKit:
+    375x667, 390x844, 430x932, 360x740, 412x915, 844x390, 932x430, 667x375: emblem shown, no sideways overflow, Join
+    bar above the menu. Headless WebKit draws page text faintly through the fixed bottom strip (not in Chrome); to
+    check on a real iPhone.
+  - npm test passes; node --check on a .mjs copy of launcher.js.
+- **Open:** deploy; real iPhone test (join, the portrait cover, DXT textures without S3TC, memory with RGBA textures);
+  the free-roam allocator stop; the engine still started at 640x480 / 1024x768 in emulation instead of the phone
+  size (mobileResolution), to check with the resolution work in progress.
+
 ## 2026-11-04 [PC] Admin sign-in remembers you (0a512ff, live)
 
 - Login card: the note under the title is gone, footer reads only "For AAO285 Staff only"; new checkbox "Remember me on this device (30 days)" (on by default), admin name prefilled.

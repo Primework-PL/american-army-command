@@ -1,5 +1,10 @@
 import assert from 'node:assert/strict';
-import {vertexLayout,decodeLevel,multiply,combinerSource,createGeometryRenderer,PRIMITIVES} from './d3d-geometry.mjs';
+import {vertexLayout,decodeLevel,decodeDXT,multiply,combinerSource,createGeometryRenderer,PRIMITIVES} from './d3d-geometry.mjs';
+// DXT to RGBA8 (WebGL2 without S3TC, iPhones): DXT1 four/three-color modes, DXT3 explicit and DXT5 interpolated alpha, levels under 4x4.
+{let o=decodeDXT('DXT1',4,4,new Uint8Array([0x00,0xf8,0x1f,0x00,0,0,0,0]));assert.deepEqual([...o.slice(0,4)],[255,0,0,255]);
+ o=decodeDXT('DXT1',4,4,new Uint8Array([0x1f,0x00,0x00,0xf8,0xff,0xff,0xff,0xff]));assert.deepEqual([...o.slice(0,4)],[0,0,0,0]);
+ o=decodeDXT('DXT5',2,2,new Uint8Array([255,0,0x49,0x92,0x24,0x49,0x92,0x24,0x00,0xf8,0x1f,0x00,0,0,0,0]));assert.equal(o.length,16);assert.deepEqual([...o.slice(0,4)],[255,0,0,0]);
+ o=decodeDXT('DXT3',4,4,new Uint8Array([0xff,0,0,0,0,0,0,0,0x00,0xf8,0x1f,0x00,0,0,0,0]));assert.deepEqual([o[3],o[7],o[11]],[255,255,0]);console.log('PASS DXT1/3/5 software decode for WebGL2 without S3TC');}
 {const l=vertexLayout({fvf:0x44,stride:20});assert.deepEqual(l.problems,[]);assert.deepEqual(l.attributes.map(a=>[a.name,a.offset,a.size,a.type]),[['positionT',0,4,'FLOAT'],['diffuse',16,4,'UNSIGNED_BYTE']]);assert.ok(l.attributes[1].bgra);
  const m=vertexLayout({fvf:0x112,stride:32});assert.deepEqual(m.attributes.map(a=>[a.name,a.offset,a.size]),[['position',0,3],['normal',12,3],['texcoord0',24,2]]);assert.deepEqual(m.problems,[]);
  const two=vertexLayout({fvf:0x252|(1<<16),stride:48});assert.deepEqual(two.attributes.map(a=>[a.name,a.offset,a.size]),[['position',0,3],['normal',12,3],['diffuse',24,4],['texcoord0',28,3],['texcoord1',40,2]]);
