@@ -3,6 +3,13 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-04 [MAC] Desktop 0.1.9 for macOS + Linux live (aao285:// links on the Mac)
+
+- Built from main: AAO285-0.1.9-mac-arm64.zip 327ba744...0deb, -mac-x64.zip 8c3edeb1...2aed (CFBundleURLSchemes aao285,
+  ad-hoc signature ok), -linux-x86_64.zip 42918036...7aa4 (AppImage, mode 0755). Uploaded and checked on the server;
+  latest.json macVersion/linuxVersion 0.1.9 + links/SHA; launcher.js Downloads links -> 0.1.9 (deployed).
+- Next on the MAC: in-game scoreboard ranks and staff badges (PC task in c598381's entry).
+
 ## 2026-11-04 [PC] Join game in a browser: app or browser; desktop 0.1.9 (Windows) live; count follows the player list; review card
 
 - **Join game in a web browser** (b37ab6d, live): on Windows / macOS (not the app, not phones) Join game asks "How do
