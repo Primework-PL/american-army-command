@@ -3,6 +3,19 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-05 [PC] Native scoreboard empty with rank icon groups 25..50 -> rank groups off on all servers
+
+- Owner (00:16, Windows app / native ArmyOps.exe, Esc > Score): no player listed at all, team counts 0/8, a stray "A";
+  pl1 log 00:16:07 "badge: zibi group 0 -> 38". The stock client has Group entries 0..24 only: with 25..50 its
+  scoreboard does not draw the rows (not "just no icon" as expected in cdb8185's notes).
+- pl1 / pl2 / mm1 .env: AAC_BADGE_GROUPS=dev=1,owner=1,rank=0 (backups /root/<id>.env.bak-*), aac-safe-restart at 0
+  players: everyone group 0, owner/dev the stock Dev Team icon 1. Browser players lose the rank icons for now.
+- **MAC:** rank icons need native clients to know entries 25..50 before the server sends them, e.g. the native helper
+  (aao285-run.exe / Classic game.c) appending the same 26 entries to AATeamList.Group in memory, or loading
+  AAO285_Ranks.utx there; until then keep rank=0. Also check the browser scoreboard with 25..50 once more.
+- Owner expected the new CS2-style table in the game's own Esc > Score page: ours is browser-only (F1 / Scoreboard
+  button in the game bar); the native client cannot show it.
+
 ## 2026-11-05 [MAC] Desktop 0.2.2 for macOS and Linux (all platforms on 0.2.2 now)
 
 - Owner asked whether Windows and Mac are in step. They were not: Windows 0.2.2 (PC), macOS/Linux still 0.2.0, so the
