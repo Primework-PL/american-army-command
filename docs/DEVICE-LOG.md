@@ -3,6 +3,18 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-04 [PC] Live: settings policy (PAC step 1), launch card; backend restarted with the owner's OK
+
+- Deployed (branch deploy/play-live a86441b = live variants): serve-isolated.py (live + /api/settings/check and the
+  custom-ini refusal), reports.py (system_alert, same as main), new settings_policy.py, launcher.js (+ launch card,
+  nativeSettings/saveNativeIni). Backups /root/deploy-backup-settings-20261104, /root/launcher.js.before-card-20261104.
+- Owner approved the rule list and the name: **PAC (Predator AntiCheat)**, ban list **PACBan**.
+- `aac-safe-restart aac-launcher` then `aac-game@pl1` (owner's command). pl2 (PartOf the launcher) published 12 s after
+  pl1 and took UDP 1716 again, so pl1 was restarted once more: pl1 published last (00:48:58 UTC) and a native join on
+  1716 reaches Official #1. **MAC: every launcher restart needs pl1 restarted after pl2 is up** until pl2 has
+  AAC_PUBLIC_PORT_BASE=1718 (aa-server.mjs from main).
+- Windows installer rebuilt with the settings sync (dist, not uploaded).
+
 ## 2026-11-04 [PC] Owner hit the port clash: Join Official #1 landed on Coop #2, which crashed (no spawn)
 
 - Owner's native join to play.aao285.gg:1716 reached pl2 (SFSnakePlain), pl2 stopped 7 s later with
