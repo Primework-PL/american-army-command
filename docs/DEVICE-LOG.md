@@ -3,6 +3,15 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-04 [MAC] macOS launcher zips live on aao285.gg/downloads
+
+- Built from main (desktop: npm ci, npm run dist:mac): AAO285-0.1.0-mac-arm64.zip (118.7 MB, SHA-256
+  79526117504b57ffae72f0aad55ca551f9a7aa45f9f751d3f9c201acddd743ef) and AAO285-0.1.0-mac-x64.zip (125.8 MB, SHA-256
+  bc873e7a3190076b843e1cbdf5cce81cb771a4f908cd69d2494e6fbea01f84d1); ad-hoc signed, macOS 12+, `codesign -v --deep` ok.
+- Uploaded to /var/www/aao285/downloads/; latest.json has mac, macIntel, macSha256, macIntelSha256 (backup /root/latest.json.bak-mac);
+  launcher.js desktopLauncherMac / desktopLauncherMacIntel set and deployed. All three URLs answer 200.
+- On macOS first launch: right-click > Open (or Privacy & Security > Open Anyway); no Developer ID yet.
+
 ## 2026-11-04 [MAC] Owner queue item 4 done: MATCHMAKING button; PAC step 2 deploy waits for the owner
 
 - MATCHMAKING: a gold button right under the emblem in the hub menu (the "Ranked" list item is gone); the page and the
