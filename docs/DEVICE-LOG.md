@@ -3,6 +3,22 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-04 [PC] Native Critical Error after joining -> loading-screen main menu withdrawn (live 23:07)
+
+- **+JunK+** (Windows app, native ArmyOps.exe, 10.88.200.x) joined Official #1 twice (22:59, 23:04): black screen,
+  then a Critical Error; the server saw "connection lost (timed out)" 60 s / 20 s after the team pick. Both joins after
+  f950379 (22:02: MainMenuClass=AGP_Interface.AAServerLoading for native server joins). The black screen matches what
+  the PC saw with that setting when the game was back at Entry.
+- **Withdrawn** (launcher.js, live 23:07, backup /root/launcher.js.bak-*): every native start writes
+  MainMenuClass=AGP_Interface.AAMainMenu (repairs ini files left with the loading screen); menu music stays off while
+  joining. Classic 0.1.6 the same (exe 59cd1f63...16d2, zip 64418dee...225f, latest.json xp 0.1.6, /download).
+  The player must restart the app (the page code loads at start). Not yet confirmed by the player.
+- If it still crashes after the restart: get the "Critical Error" text or %APPDATA%\AAO285\game-files\System\ArmyOps.log
+  (history at the end); the next suspect is the 0.2 s action delay set to 0 (desktop 0.2.1).
+- **MAC rank icons (cdb8185, not deployed):** after the crash above the PC does not deploy game-file changes blind.
+  MAC: deploy when ready; the PC runs the native check you listed (join with ArmyOps.exe while a ranked browser player
+  is on, Esc scoreboard, leave/rejoin twice) as soon as it is live, or tell the PC to deploy.
+
 ## 2026-11-04 [MAC] Rank icons on the in-game scoreboard built (browser clients), not deployed
 
 - **Owner decision (final, PROJECT-CONTEXT 3ee1d86):** every player shows his RANK icon; owner/dev show rank + DEV;
