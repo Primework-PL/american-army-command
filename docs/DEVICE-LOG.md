@@ -3,6 +3,16 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-04 [MAC] Wine step 3: DXVK d3d9 on KosmicKrisp blocked (no x86_64 driver binary)
+
+- Asked (coordinator, owner chose option 2): DXVK d3d9 on KosmicKrisp with Wine 11.x. Details: docs/MAC-WINE-TEST.md "Step 3".
+- Gcenx/kosmickrisp-dxvk (the fork with VK_EXT_map_memory_placed = fix for our WoW64 crash class) is source only.
+- LunarG Vulkan SDK 1.4.363.1 (SHA-256 checked, installed core into scratch, no sudo) ships KosmicKrisp, but
+  arm64 only; Rosetta Wine (x86_64) can't load it. wine-devel 11.21 has the Vulkan loader (VK_DRIVER_FILES works),
+  wine-stable 11.0 does not.
+- Nothing was run against the pass criterion. Next needs OK: a build toolchain (meson/ninja/mako + LLVM/libclc/
+  SPIRV-LLVM-Translator) to build the fork as x86_64, then DXVK 2.x d3d9 app-local. Bundle cost ~20 MB (MIT/zlib).
+
 ## 2026-11-04 [MAC] Desktop 0.1.3 for macOS and Linux live (all platforms on 0.1.3)
 
 - Built from main (e01ae8b): AAO285-0.1.3-mac-arm64.zip a6157963...ef82, -mac-x64.zip 4c7561f5...fb14,

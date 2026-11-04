@@ -101,6 +101,42 @@ So the pass criterion (20/20 menu, join, offline map) is not met by any approved
 3. Report the WoW64 GL crash to WineHQ bugzilla with the logs (wow64cpu + opengl32 trace) and retest new wine-devel builds.
 Until then the macOS launcher keeps the built-in browser engine only.
 
+## Step 3 (owner chose option 2): DXVK d3d9 on KosmicKrisp -> blocked, no x86_64 KosmicKrisp binary exists
+
+**Gcenx/kosmickrisp-dxvk** (https://github.com/Gcenx/kosmickrisp-dxvk, last push 2026-07-06): a Mesa fork with 7 commits
+(geometryShader/fillModeNonSolid/depth_clip advertised for DXVK, `VK_EXT_map_memory_placed` via mach_vm_remap so Wine's
+WoW64 keeps Vulkan mappings inside the 32-bit address space - exactly our crash class -, 16 KB page alignment, lenient
+vkGetInstanceProcAddr). **Source only, no releases/binaries.** Verified by its author with GTA IV (D3D9) under
+CrossOver 26.2 (`CX_LIBVULKAN=`), not with upstream Wine. Building it (x86_64 dylib for Rosetta Wine) needs meson,
+ninja, pkg-config, Python mako, LLVM + libclc + SPIRV-LLVM-Translator (mesa_clc): none is on this Mac (only Apple
+clang, bison, flex). Not downloaded (compilers need the coordinator's OK).
+
+**Official LunarG KosmicKrisp ICD:** Vulkan SDK for macOS 1.4.363.1,
+`https://sdk.lunarg.com/sdk/download/1.4.363.1/mac/vulkansdk-macos-1.4.363.1.zip`, 397,584,552 B, published SHA-256
+(vulkan.lunarg.com/sdk/sha) a65c707cf0a32bf8c2ca6b9af1985b7af61dbadfc19b352dae51a323f3a547a6, verified; installer signed
+"Developer ID Application: LunarG, Inc. (4777T3625D)". Installed only `com.lunarg.vulkan.core` with
+`--root <scratch>` (no sudo, no "System Global Installation"; the installer's metadata cache in
+~/Library/Caches/qt-installer-framework was removed afterwards). It contains `macOS/lib/libvulkan_kosmickrisp.dylib`
+(15.4 MB, Mesa commit 269a955c, MIT) + `share/vulkan/icd.d/libkosmickrisp_icd.json`, **but the driver is arm64 only**
+(`lipo`: "Non-fat ... arm64"; KosmicKrisp.framework too). The Mac Wine builds are x86_64 under Rosetta 2, and an
+x86_64 process can't load an arm64 dylib, so `VK_ICD_FILENAMES` can't point Wine at it. (The SDK's MoltenVK and
+loader are universal, but MoltenVK is what already fails DXVK d3d9.) Upstream DXVK 2.x was therefore not downloaded;
+it also needs geometryShader, which only the Gcenx fork advertises.
+
+Wine side, checked: wine-devel 11.21 ships the Khronos loader (`lib/libvulkan.1.4.350.dylib`), so a future x86_64 ICD
+can be selected with `VK_DRIVER_FILES`/`VK_ICD_FILENAMES` only; wine-stable 11.0 has no loader (win32u opens
+libMoltenVK.dylib directly), so it can't.
+
+**Pass criterion not reachable** (20/20 menu / offline map / local server join, 10 min FPS): nothing was run.
+
+**What option 2 would need (for the owner / coordinator):** OK to download a build toolchain (meson, ninja, mako via
+pip into the scratch folder; LLVM 19/20 with libclc and SPIRV-LLVM-Translator, ~1-2 GB, e.g. LLVM release tarballs) and
+build the Gcenx fork as x86_64 (`meson setup --cross-file x86_64-macos-cross.txt -Dvulkan-drivers=kosmickrisp
+-Dplatforms=macos`), then DXVK 2.x x32 d3d9.dll (zlib) app-local + `VK_DRIVER_FILES=<our icd.json>` +
+`KK_ENABLE_PLACED_MAPS=1` with wine-devel 11.21. Bundle cost would be small: driver ~15 MB + DXVK d3d9 ~4 MB
+(MIT + zlib, notices in About). Untested risk: the fork targets CrossOver's winevulkan; upstream Wine 11.x's
+winevulkan uses `VK_EXT_map_memory_placed` too (Wine >= 9.x), so it should apply, but this is not proven.
+
 ## Integration plan for the macOS desktop launcher (owner's direction: players never install Wine)
 
 The launcher bundles its own tested Wine runtime, wrapper-style (like CrossOver / Porting Kit). The built-in browser
