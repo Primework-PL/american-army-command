@@ -148,6 +148,11 @@ export function createServerControl({currentMap=()=>'',getSession,log,getName,se
  const clean=t=>String(t||'').replace(/[\r\n\t]+/g,' ').replace(/[^\x20-\x7e -ſ]/g,'').trim().slice(0,200);
  const command=async c=>{const a=String(c.action||'');
   if(a==='status')return queue(status);
+  // Diagnostics (control key, localhost only): declared properties of a game class matching a pattern, with the
+  // values of its live objects, e.g. to find the round start "Mission Preparation Period" timer.
+  if(a==='props'){const cls=String(c.class||'').replace(/[^\w]/g,'').slice(0,60),pat=String(c.pattern||'').slice(0,60);if(!cls)throw Error('no class');
+   return queue(s=>{const decl=s.properties?s.properties(cls,pat||null):[];const names=decl.map(x=>x.split(':')[0]).filter(n=>/^\w+$/.test(n)).slice(0,60);
+    const live=s.liveObjects(cls,[]).filter(notEntry).slice(0,3).map(o=>({path:o.path,values:s.readProperties(o.address,names)}));return {declared:decl,live};});}
   if(a==='say'){const text=clean(c.text);if(!text)throw Error('empty message');return queue(s=>s.callFunction(one(s,'GameInfo'),'AdminSay',{Msg:text}));}
   if(a==='kick'||a==='ban'){const name=clean(c.name),reason=clean(c.reason)||(a==='ban'?'Banned by an admin':'Kicked by an admin');if(!name)throw Error('no player');
    if(a==='ban'){const hours=Number(c.hours)||0;settings.bans=(settings.bans||[]).filter(b=>String(b.name).toLowerCase()!==name.toLowerCase());
