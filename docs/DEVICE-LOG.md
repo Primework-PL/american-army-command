@@ -3,6 +3,17 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-04 [MAC] Live = main again: engine queue deployed (live map change, 69 maps, grenade, co-op, radar)
+
+- Deployed main (backup /root/backup-engine-202611041109) at 0 players: work/input-probe, site/, startup.wasm md5
+  1481334ed0347da1c392c32e152edeb3 (with its test-core.mjs: GC list + qhull slots), AAC_LIVE_MAP_CHANGE=1 in pl1.env/pl2.env,
+  aac-launcher then pl1/pl2 restarted. Both servers listed (Official, stats tracked); play loads without errors.
+- Live now: map change / RestartMap from the admin panel without a server restart, map rotation (mapRotation +
+  roundsPerMatch in the server settings; empty for now), all 69 free roam maps, grenades, SF Snake Plain co-op in the
+  browser, radar/compass, 15 maps in the matchmaking pools, +256 MB guest heap for browsers (not on phones / <4 GB).
+- Also synced site/servers with 725f721 (npm test was red).
+- pl2 logs "Failed to load Weapon_AK47_suRifle" at start (old, harmless so far).
+
 ## 2026-11-04 [MAC] Radar/compass fixed (texture transform); grenades work; SF Snake Plain co-op in the browser; not deployed
 
 - Radar/compass (item 5): the HUD radar is the map overview through a TexRotator/TexScaler (stage 0, texture transform)
