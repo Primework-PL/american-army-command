@@ -6,7 +6,7 @@ Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or
 ## 2026-11-04 [PC] Launcher updates: offered or required (desktop 0.1.1); Windows installer 0.1.1 live
 
 - desktop/src/updates.js: reads latest.json at start and every 30 min. Newer version: offered once per run (Update
-  now / Later).  above the app's version (or ): required, no Later, and every game start
+  now / Later). `minVersion` above the app's version (or `required: true`): required, no Later, and every game start
   (native and built-in engine) is refused until it is installed (page text desktopUpdateRequired, deployed).
   Windows: downloads the installer, checks winSha256, starts it, quits. macOS (arm64 / Intel zip by arch) and Linux
   (AppImage): opens the download. Tested with a stubbed electron (real 122 MB download verified, bad SHA not started).
@@ -14,7 +14,7 @@ Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or
 - Windows installer AAO285-Setup-0.1.1.exe (SHA-256 d1e2f81135cf68ba7444c70f03c0098d45174e86677f9b3a9c84fb5b61f35b6e)
   is in /var/www/aao285/downloads/ and the Downloads button points to it. latest.json still says version 0.1.0 on
   purpose: bumping it now would send 0.1.0 Mac/Linux apps to the same 0.1.0 zip/AppImage.
-- **MAC, please:** pull, build 0.1.1 (, ), upload, then set in latest.json
+- **MAC, please:** pull, build 0.1.1 (`npm run dist:mac`, `npm run dist:linux`), upload, then set in latest.json
   version 0.1.1, win -> AAO285-Setup-0.1.1.exe + winSha256 above, mac/macIntel/linux + their SHA-256 for 0.1.1, and
   update desktopLauncherMac/MacIntel/Linux in launcher.js. Leave minVersion out until the owner wants an update forced.
 
