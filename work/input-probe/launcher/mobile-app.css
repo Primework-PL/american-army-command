@@ -1,0 +1,16 @@
+/* Phones (mobile-app.mjs): install / update banner at the bottom, Downloads "On your phone" card. */
+.app-hint{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));z-index:90;transform:translateX(-50%);display:flex;align-items:center;gap:12px;
+ width:min(560px,calc(100vw - 24px));padding:10px 10px 10px 12px;border-radius:12px;background:rgba(22,24,28,.97);color:var(--aac-text);font-size:14px;line-height:1.35;
+ box-shadow:var(--aac-shadow-window),inset 0 0 0 1px var(--aac-edge-glass)}
+.app-hint-ico{width:36px;height:36px;flex:none;border-radius:8px}
+.app-hint-t{flex:1;min-width:0}
+.app-hint-go{flex:none}
+.app-hint-x{flex:none;width:36px;height:36px;border:0;border-radius:8px;background:transparent;color:var(--aac-text-2);font-size:22px;line-height:1;cursor:pointer}
+.app-hint-x:hover,.app-hint-x:focus-visible{color:var(--aac-text);background:rgba(255,255,255,.06)}
+/* Never over the game */
+body:has(#game:not(.hidden)) .app-hint{display:none}
+.dl-mobile .dl-mobile-get{display:flex;flex-direction:column;gap:10px;min-width:260px}
+.dl-mobile .dl-os[aria-disabled=true]{opacity:.55;cursor:default}
+.dl-mobile .dl-steps{margin:0;font-size:13px;line-height:1.5;color:var(--aac-text-2)}
+@media (max-width:860px){.dl-mobile .dl-mobile-get{min-width:0}}
+.dl-mobile button.dl-os{width:100%;border:0;font:inherit;text-align:left;cursor:pointer}

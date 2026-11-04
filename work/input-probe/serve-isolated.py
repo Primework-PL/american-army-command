@@ -638,6 +638,8 @@ class Handler(SimpleHTTPRequestHandler):
   if re.fullmatch(r'/tracker(/[^?]*)?',self.path.split('?')[0]):self.path='/launcher.html'
   # Account data never leaves through the static file handler.
   if 'aa-accounts' in self.path or 'oauth.json' in self.path:return self.send_error(404)
+  # Android app (desktop/android/): Digital Asset Links for the Trusted Web Activity (nginx serves the same file).
+  if self.path.split('?')[0]=='/.well-known/assetlinks.json':self.path='/well-known/assetlinks.json'
   super().do_GET()
  def _secure(self):
   # Behind nginx with HTTPS the cookies are Secure (never sent over plain http); local http:// development keeps working.

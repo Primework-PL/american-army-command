@@ -1,0 +1,21 @@
+{
+ "id": "/",
+ "name": "AAO285 · America's Army 2.8.5",
+ "short_name": "AAO285",
+ "description": "Play America's Army 2.8.5 online: live servers, training, the Tracker and squad chat.",
+ "start_url": "/?source=homescreen",
+ "scope": "/",
+ "display": "fullscreen",
+ "display_override": ["fullscreen", "standalone"],
+ "orientation": "landscape",
+ "background_color": "#0b0c0e",
+ "theme_color": "#0b0c0e",
+ "lang": "en",
+ "categories": ["games"],
+ "icons": [
+  {"src": "/launcher/assets/img/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+  {"src": "/launcher/assets/img/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+  {"src": "/launcher/assets/img/icon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable"},
+  {"src": "/launcher/assets/img/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+ ]
+}

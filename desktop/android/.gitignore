@@ -1,0 +1,9 @@
+# Build outputs and machine-local files (the release keystore lives outside the repo, see README.md)
+.gradle/
+build/
+app/build/
+dist/
+local.properties
+*.jks
+*.keystore
+keystore.properties

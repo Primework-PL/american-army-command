@@ -3,6 +3,35 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-04 [MAC] Phone apps: Android APK (TWA) built, iPhone = home-screen web app; not deployed
+
+- Owner: no Google Play, no App Store. Our own download from aao285.gg only, like Epic's launcher.
+- **Android:** desktop/android/ is a Trusted Web Activity (androidbrowserhelper 2.7.4, AGP 8.13.2, Gradle wrapper
+  8.14.3). The game runs in the phone's Chrome, not in a WebView. Details in desktop/android/README.md.
+  - Package gg.aao285.play, minSdk 24, target 36, sensorLandscape, sticky-immersive, emblem splash and adaptive icon.
+  - Start URL https://play.aao285.gg/?app=android&av=1.0.0. Deep links for play.aao285.gg. Custom Tab fallback.
+  - Built on the MAC: desktop/android/dist/AAO285-1.0.0.apk (gitignored), 1,328,258 bytes,
+    SHA-256 5b8fa41d3ba964a25597ba2b0f927f85bf3dc896c97de1268cd0282b394f2c71. apksigner verify passes (v2).
+    No AAB (no Play Store). No emulator run (no device here).
+  - Release key: ~/Documents/AAC-dev-scratch/android-keystore/ on the MAC (outside git, chmod 600). Cert SHA-256
+    1C:6A:1A:73:D5:F1:94:54:60:FC:C7:96:FD:1A:11:F8:4E:4B:B8:DE:65:46:B5:C6:B1:18:0A:53:61:11:CE:3C.
+    **Every update must use this key. Back it up.**
+  - Updates: in the app, launcher/mobile-app.mjs reads latest.json at start and every 30 min, using the keys
+    "android", "androidVersion" and "androidSha256". If the feed is newer, it shows "Update available", which opens the APK.
+- **Web (play):**
+  - launcher/manifest.webmanifest: fullscreen, landscape, maskable icons 192/512. launcher.html links it instead of
+    /site.webmanifest.
+  - Meta tags for the iPhone home-screen app. A one-time iOS Safari hint: Share, then Add to Home Screen.
+  - An Android "Install the app" hint. It is not shown inside the app, and only appears once `androidApkReady`.
+  - Downloads has an "On your phone" card: Android APK (Coming soon until uploaded) and iPhone steps, with sideload help.
+  - Texts are in all 8 languages. test-mobile-app.mjs is in npm test.
+- **Deploy needs:**
+  1. Upload the APK as aao285.gg/downloads/AAO285-1.0.0.apk.
+  2. nginx play: `location = /.well-known/assetlinks.json` (aac-play.conf).
+  3. nginx site: CORS for /downloads/latest.json (sites-available-aac.conf).
+  4. Add android / androidVersion / androidSha256 to latest.json.
+  5. Set `androidApkReady:true` in launcher.js.
+
 ## 2026-11-04 [PC] PAC heartbeat live; desktop 0.1.4 Windows, XP launcher 0.1.1; every download is a .zip
 
 - **PAC heartbeat (5c2c128):**

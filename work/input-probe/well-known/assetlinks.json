@@ -1,0 +1,10 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "gg.aao285.play",
+      "sha256_cert_fingerprints": ["1C:6A:1A:73:D5:F1:94:54:60:FC:C7:96:FD:1A:11:F8:4E:4B:B8:DE:65:46:B5:C6:B1:18:0A:53:61:11:CE:3C"]
+    }
+  }
+]

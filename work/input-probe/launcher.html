@@ -12,8 +12,13 @@
 <link rel="icon" href="/favicon.ico?v=4" sizes="32x32">
 <link rel="icon" type="image/png" sizes="32x32" href="/launcher/assets/img/favicon-32.png?v=4">
 <link rel="apple-touch-icon" href="/launcher/assets/img/apple-touch-icon.png?v=4">
-<link rel="manifest" href="/site.webmanifest">
+<link rel="manifest" href="/launcher/manifest.webmanifest">
 <meta name="theme-color" content="#0b0c0e">
+<!-- iPhone / iPad home-screen web app (Share, Add to Home Screen) and Android: full screen, dark status bar -->
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="AAO285">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="AAO285">
 <meta property="og:url" content="https://play.aao285.gg/">
@@ -356,6 +361,18 @@
       <div class="dl-alt-body"><h3 data-i18n="dlBrowserTitle">Play in the browser</h3><p data-i18n="dlBrowserText"></p>
         <ul class="dl-facts row"><li><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="m9.5 16.6-4.1-4.1 1.4-1.4 2.7 2.7 7.7-7.7 1.4 1.4z"/></svg><span data-i18n="dlBrowserF1"></span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="m9.5 16.6-4.1-4.1 1.4-1.4 2.7 2.7 7.7-7.7 1.4 1.4z"/></svg><span data-i18n="dlBrowserF2"></span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="m9.5 16.6-4.1-4.1 1.4-1.4 2.7 2.7 7.7-7.7 1.4 1.4z"/></svg><span data-i18n="dlBrowserF3"></span></li></ul></div>
       <button type="button" class="btn btn-outline" id="dlPlayBrowser" data-i18n="dlBrowserGo">Play now</button>
+    </article>
+    <!-- Phones (mobile-app.mjs): Android app (APK, PROJECT_LINKS.androidApk) and the iPhone home-screen web app -->
+    <article class="dl-alt dl-mobile">
+      <span class="dl-alt-ico" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="6.5" y="2.5" width="11" height="19" rx="2.2"/><path d="M10.5 18.5h3"/></svg></span>
+      <div class="dl-alt-body"><h3><span data-i18n="dlMobileTitle">On your phone</span> <span class="tag tag-soon hidden" id="dlAndroidSoon" data-i18n="comingSoon">Coming soon</span></h3><p data-i18n="dlMobileText"></p>
+        <p class="dl-steps" data-i18n="dlAndroidNote"></p>
+        <p class="dl-steps hidden" id="dlIphoneSteps" data-i18n="dlIphoneSteps"></p>
+        <span class="hint mono" id="dlMobileMeta"></span></div>
+      <div class="dl-mobile-get">
+        <a class="dl-os" id="dlAndroid" data-os="android" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M17.6 9.48 19.44 6.3a.38.38 0 0 0-.66-.38l-1.87 3.23a11.4 11.4 0 0 0-9.82 0L5.22 5.92a.38.38 0 0 0-.66.38L6.4 9.48A10.8 10.8 0 0 0 1 18h22a10.8 10.8 0 0 0-5.4-8.52M7 15.25a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5m10 0a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5"/></svg><span class="dl-os-t"><b data-i18n="dlOsAndroid">Android</b><small data-i18n="dlOsAndroidReq"></small></span><span class="dl-os-you" data-i18n="dlForYourPhone"></span></a>
+        <button type="button" class="dl-os" id="dlIphone" data-os="ios" aria-expanded="false" aria-controls="dlIphoneSteps"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12.15 6.9c-.95 0-2.42-1.08-3.96-1.04-2.04.03-3.91 1.18-4.96 3.01-2.12 3.68-.55 9.1 1.52 12.09 1.01 1.45 2.2 3.09 3.79 3.04 1.52-.07 2.09-.99 3.93-.99 1.83 0 2.35.99 3.96.95 1.64-.03 2.68-1.48 3.68-2.95 1.16-1.69 1.64-3.33 1.66-3.42-.04-.01-3.18-1.22-3.22-4.86-.03-3.04 2.48-4.49 2.6-4.56-1.43-2.09-3.62-2.32-4.39-2.38-2-.16-3.68 1.09-4.61 1.09zm3.38-3.07c.84-1.01 1.4-2.43 1.25-3.83-1.21.05-2.66.8-3.53 1.82-.78.9-1.46 2.34-1.27 3.71 1.34.1 2.71-.69 3.55-1.7"/></svg><span class="dl-os-t"><b data-i18n="dlOsIphone">iPhone and iPad</b><small data-i18n="dlOsIphoneReq"></small></span><span class="dl-os-you" data-i18n="dlForYourPhone"></span></button>
+      </div>
     </article>
     <article class="dl-alt dl-code hidden" id="dlClassicCode">
       <span class="dl-alt-ico" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="8" cy="15" r="4.5"/><path d="M11.2 11.8 20 3M16.5 6.5l2.5 2.5M14 9l2 2"/></svg></span>

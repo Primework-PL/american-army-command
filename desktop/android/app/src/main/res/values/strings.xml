@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">AAO285</string>
+    <!-- Digital Asset Links: this app trusts play.aao285.gg; the site's assetlinks.json trusts this app's signing key. -->
+    <string name="asset_statements" translatable="false">[{\"relation\": [\"delegate_permission/common.handle_all_urls\"], \"target\": {\"namespace\": \"web\", \"site\": \"https://play.aao285.gg\"}}]</string>
+</resources>

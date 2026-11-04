@@ -1,0 +1,68 @@
+plugins {
+    id 'com.android.application'
+}
+
+// Version: bump both for every release (the in-app update check compares versionName with latest.json "androidVersion").
+def appVersionName = '1.0.0'
+def appVersionCode = 1
+
+// Release signing: the keystore and its passwords stay outside the repo (see README.md). Path override:
+// AAO285_KEYSTORE_PROPS=/path/to/keystore.properties (storeFile, storePassword, keyAlias, keyPassword).
+def ksPropsFile = file(System.getenv('AAO285_KEYSTORE_PROPS') ?:
+        "${System.getProperty('user.home')}/Documents/AAC-dev-scratch/android-keystore/keystore.properties")
+def ksProps = new Properties()
+if (ksPropsFile.exists()) ksPropsFile.withInputStream { ksProps.load(it) }
+
+android {
+    namespace 'gg.aao285.play'
+    compileSdk 36
+
+    defaultConfig {
+        applicationId 'gg.aao285.play'
+        minSdk 24
+        targetSdk 36
+        versionCode appVersionCode
+        versionName appVersionName
+
+        def host = 'play.aao285.gg'
+        manifestPlaceholders = [
+            hostName        : host,
+            // ?app=android tells the launcher it runs inside the app (no install hint; update check against av=)
+            defaultUrl      : "https://${host}/?app=android&av=${appVersionName}",
+            launcherName    : 'AAO285',
+            themeColor      : '#0B0C0E',
+            navColor        : '#0B0C0E',
+            backgroundColor : '#0B0C0E',
+        ]
+        resValue 'string', 'app_version', appVersionName
+    }
+
+    signingConfigs {
+        release {
+            if (ksProps['storeFile']) {
+                storeFile file(ksProps['storeFile'])
+                storePassword ksProps['storePassword']
+                keyAlias ksProps['keyAlias']
+                keyPassword ksProps['keyPassword']
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt')
+            signingConfig ksProps['storeFile'] ? signingConfigs.release : null
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    buildFeatures { resValues true }
+}
+
+dependencies {
+    implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.7.4'
+}
