@@ -3,6 +3,27 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-04 [PC] DEV badge live; every launcher section has its own address; aao285.gg/download
+
+- **Scoreboard DEV badge live** (cc583ea): live aa-server.mjs was 66a82c8 (md5 4c2c37c4), replaced with cc583ea
+  (68a7459d); backup /root/backup-badge-202611042029; pl1, pl2, mm1 aac-safe-restart at 0 players 20:30, active, no
+  errors. Still to check on the PC with native ArmyOps.exe: Dev icon at the owner, no "Failure: BG", save\<name>.dat
+  field 37 stays 0. Owner decisions on ADMIN/MOD icons and ranks still open (MAC entry below).
+- **Launcher addresses** (34502c0, live, aac-launcher restarted): the address stayed #/ranked on every tab. Window
+  sections now push #/servers, #/training, #/chat, #/settings, #/downloads, #/friends, #/help, #/donate, #/discord,
+  #/account; Back/Forward and reload follow; Back past the first section leaves the menu. **#/settings = game settings
+  now, account settings = #/account** (mail links and the unsubscribe page changed with it; old mails land on game
+  settings). Backup /root/backup-routes-202611042033. Not clicked through in Chrome yet (Chrome on the PC was not
+  answering).
+- **aao285.gg/download** (e19a14d, live): public app download page, no sign-in; own system first (Mac: Apple silicon /
+  Intel switch; iPhone/iPad: the browser), all platforms with version + size, FAQ, SHA-256; JSON-LD SoftwareApplication +
+  FAQPage, sitemap. Footer: Download under Play online (8 languages); home: the Windows/macOS/Linux line links to it.
+  footer.js / site.css ?v=202611042100 on every page. Backup /root/backup-site-dl-202611042038.
+  **latest.json has two new keys: `winZip` and `winZipSha256`** (the page lists the zip, `winSha256` is the .exe for the
+  updater). Every release must update them too; MAC: also when doing macOS/Linux 0.2.0.
+- **Found:** test-matchmaking.py fails on the VDS (1v1 map pool assert, line 64) with the live files too, not from
+  these changes.
+
 ## 2026-11-04 [MAC] Scoreboard ranks and badges: what the 2.8.5 scoreboard can show; DEV badge built (not deployed)
 
 - **What the scoreboard draws** (disassembled from the live engine, AGP_Interface.AAScoreboard_TeamSummary /
