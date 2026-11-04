@@ -1,13 +1,13 @@
 {
  "mmRanked": {
-  "en": "Ranked",
-  "pl": "Ranked",
-  "de": "Ranked",
-  "nl": "Ranked",
-  "cs": "Ranked",
-  "hr": "Ranked",
-  "es": "Ranked",
-  "fr": "Ranked"
+  "en": "Matchmaking",
+  "pl": "Matchmaking",
+  "de": "Matchmaking",
+  "nl": "Matchmaking",
+  "cs": "Matchmaking",
+  "hr": "Matchmaking",
+  "es": "Matchmaking",
+  "fr": "Matchmaking"
  },
  "mmCompetitive": {
   "en": "Competitive",
@@ -430,14 +430,14 @@
   "fr": "Ouvrir"
  },
  "mmRankedMode": {
-  "en": "Ranked {m}",
-  "pl": "Ranked {m}",
-  "de": "Ranked {m}",
-  "nl": "Ranked {m}",
-  "cs": "Ranked {m}",
-  "hr": "Ranked {m}",
-  "es": "Ranked {m}",
-  "fr": "Ranked {m}"
+  "en": "Matchmaking {m}",
+  "pl": "Matchmaking {m}",
+  "de": "Matchmaking {m}",
+  "nl": "Matchmaking {m}",
+  "cs": "Matchmaking {m}",
+  "hr": "Matchmaking {m}",
+  "es": "Matchmaking {m}",
+  "fr": "Matchmaking {m}"
  },
  "mmFound": {
   "en": "Match found",

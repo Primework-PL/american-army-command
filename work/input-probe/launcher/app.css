@@ -943,7 +943,7 @@ body.hfx-intro #hubFx,body.hfx-switch #hubFx,body.hfx-outro #hubFx{visibility:vi
  body.hfx-intro #bg{animation:hfxPush 1s cubic-bezier(.2,.7,.2,1) both}
  body.hfx-intro .topbar{animation:hfxDrop .42s cubic-bezier(.2,.8,.2,1) .3s both}
  body.hfx-intro .hub-nav{animation:hfxSlideL .4s cubic-bezier(.2,.8,.2,1) .26s both}
- body.hfx-intro .hub-nav .hub-logo,body.hfx-intro .hub-nav .hub-item,body.hfx-intro .hub-nav .hub-bottom{animation:hfxItem .3s cubic-bezier(.2,.8,.2,1) calc(.34s + var(--hfx-i,0)*28ms) both}
+ body.hfx-intro .hub-nav .hub-logo,body.hfx-intro .hub-nav .hub-mm,body.hfx-intro .hub-nav .hub-item,body.hfx-intro .hub-nav .hub-bottom{animation:hfxItem .3s cubic-bezier(.2,.8,.2,1) calc(.34s + var(--hfx-i,0)*28ms) both}
  body.hfx-intro .overlay:not(.hidden)>*,body.hfx-intro .page-view:not(.hidden){animation:hfxPanel .52s cubic-bezier(.2,.8,.2,1) .4s both}
  /* switching sections */
  body.hfx-switch .overlay:not(.hidden)>*,body.hfx-switch .page-view:not(.hidden){animation:hfxSwitch .26s cubic-bezier(.2,.8,.2,1) both}
@@ -1059,3 +1059,15 @@ body.hfx-intro .hfx-stamp .hfx-logo .g2{animation:hfxLogoG2 .5s steps(1) .1s bot
 .chat-msg.pac{background:linear-gradient(90deg,rgba(224,96,90,.24),rgba(224,96,90,.05));box-shadow:inset 3px 0 0 #e0605a;flex-wrap:wrap}
 .chat-msg.pac .pac-text{color:#ff8a82;font-weight:600}
 .pac-tag{padding:0 6px;border-radius:3px;background:#e0605a;color:#fff;font:700 11px/18px var(--aac-font-display);letter-spacing:.14em;text-transform:uppercase}
+
+/* MATCHMAKING: the first, gold button right under the emblem (owner 4 Nov) */
+.hub-mm{position:relative;flex:none;min-height:44px;display:flex;align-items:center;justify-content:center;gap:10px;height:48px;margin:0 0 2px;padding:0 16px;border:0;border-radius:var(--aac-radius-control);
+ background:linear-gradient(180deg,#f0c35d 0%,#d9a441 55%,#b9852c 100%);color:var(--aac-on-gold,#15110a);cursor:pointer;
+ font:700 18px/1 var(--aac-font-display);letter-spacing:.14em;text-transform:uppercase;
+ box-shadow:0 0 0 1px rgba(255,214,130,.55) inset,0 10px 26px rgba(217,164,65,.28);transition:transform .15s,box-shadow .2s,filter .2s}
+.hub-mm svg{width:20px;height:20px;flex:none}
+.hub-mm:hover{filter:brightness(1.07);box-shadow:0 0 0 1px rgba(255,230,170,.75) inset,0 12px 30px rgba(217,164,65,.42)}
+.hub-mm:active{transform:translateY(1px)}
+.hub-mm:focus-visible{outline:2px solid #fff3d6;outline-offset:3px}
+.hub-mm[aria-current="page"]{box-shadow:0 0 0 2px #fff3d6 inset,0 12px 30px rgba(217,164,65,.45)}
+@media (max-height:860px){.hub-mm{height:44px;font-size:16px}}

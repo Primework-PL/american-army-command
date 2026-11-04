@@ -420,7 +420,7 @@ function hubFxStop(){clearTimeout(hubFx.timer);if(hubFx.kind)document.body.class
 function hubFxRun(kind,ms){hubFxStop();hubFxLayer();void document.body.offsetWidth;// restarts the CSS animations when the same kind runs again
  hubFx.kind=kind;document.body.classList.add('hfx-'+kind);hubFx.timer=setTimeout(hubFxStop,matchMedia('(prefers-reduced-motion: reduce)').matches?240:ms);}
 function hubIntro(){if(gameRunning||running)return;hubFxLayer().querySelector('.hfx-who').textContent=me?.username||'';
- $$('#hubNav .hub-logo,#hubNav .hub-item,#hubNav .hub-bottom').forEach((el,i)=>el.style.setProperty('--hfx-i',i));hubFxRun('intro',1050);}
+ $$('#hubNav .hub-logo,#hubNav .hub-mm,#hubNav .hub-item,#hubNav .hub-bottom').forEach((el,i)=>el.style.setProperty('--hfx-i',i));hubFxRun('intro',1050);}
 function hubSwitch(){if(!hubOn||hubFx.kind==='intro'||gameRunning||running)return;hubFxRun('switch',300);}
 function hubOutro(){if(gameRunning||running)return;hubFxRun('outro',540);}
 document.addEventListener('pointerdown',()=>{if(hubFx.kind==='intro')hubFxStop();},true);// the click itself still goes through
