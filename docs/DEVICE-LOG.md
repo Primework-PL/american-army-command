@@ -3,6 +3,28 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-05 [PC] Owner: NO overlay - the CS2-style table must replace the game's own Esc > Score page in the game
+
+- Owner after the 0.2.3 test (overlay shown "outside the game", Esc showed it outside): "it must be in the game, instead
+  of the current scoreboard after Esc, not an overlay; make it a real table". So: **do not release desktop 0.2.3 / the
+  overlay** (latest.json stays 0.2.2; the overlay page may stay on the server unused).
+- Checked on the PC: the Esc menu tabs are fixed in AGP_Interface (no ini key like MainMenuClass for the Score page);
+  the game files have AAEditor.exe / Editor.u but no UCC and no script sources.
+- **MAC (engine/package tooling), proposed plan:** (1) a new Score page in UnrealScript (AA 2.8.5 package written by
+  the engine like AAO285_Ranks.utx), CS2 look in our style: team blocks with totals, rank icon, name, DEV, honor,
+  score, kills, KIA, K/D, Elo level (server replicates what the client needs, e.g. via PRI fields / a string), own row
+  highlighted, click -> player card drawn by the game; no avatar photos inside the engine. (2) make AAGameMenu use it
+  (bytecode patch of the tab class reference at load, like the grenade rule, or a subclass). (3) native clients load the
+  same package (game files + PAC manifest) and know rank entries 25..50, which also fixes the empty native scoreboard.
+  PC: hook it into aao285-run.exe / Classic if needed and test on ArmyOps.exe. Owner told it is a multi-day job.
+- **Same for the kill feed** (owner, right after): "the killing with rifles, who killed whom, must be IN the game instead
+  of the game's own messages; use everything the game has, in our style". So the game's own death messages (HUD text
+  like "X was killed by Y's grenade", Engine.GameInfo.BroadcastDeathMessage / the AGP death LocalMessage) become a
+  top-right feed drawn by the game HUD: killer / weapon icon / victim, team colours, headshot and grenade icons (the
+  server-side events of 01eeac7 already know all of it; the client gets the same data the death message carries).
+  Weapon icons as engine textures (our silhouettes from kill-feed-ui.mjs can be rasterised like the rank icons). The
+  browser HTML overlay (f36a6b4) stays until the in-game one works, then it goes.
+
 ## 2026-11-05 [PC] Desktop 0.2.3 (scoreboard overlay) built and tested over real ArmyOps.exe: data OK, full screen NOT OK
 
 - Built Windows 0.2.3 from main (dist/AAO285-Setup-0.2.3.exe, not uploaded, latest.json unchanged). Test on the PC:
