@@ -3,6 +3,16 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-04 [PC] OUTAGE 22:22-23:25: no key press reached the game (browser + built-in engine apps) - fixed
+
+- Cause: 7f58235 (in-game scoreboard) put "// our scoreboard..." before send({kind:'key',...down:true}) on the same
+  line of bindScreen's keydown handler: every key down was dropped, mouse worked (Alex, Linux AppImage: "keyboard is
+  not picked up, can't move or reload"). Fixed and live ~23:25 (backup /root/launcher.js.bak-keys-*);
+  test-launcher-keys.mjs in npm test now fails if key down / up are not sent. Native ArmyOps.exe players (Windows app,
+  Classic) were not affected (the game reads the keyboard itself). Players in a game must leave and join again (page
+  reload) to get the fix.
+- Alex also says the game does not work in Firefox (bug #2): open, next PC item.
+
 ## 2026-11-04 [PC] Bug check 23:20: #2/#3 confirmed fixed, +JunK+ plays, #1 waits for radny
 
 - **#2/#3 (^this.is.alex):** joined Official #1 from the browser at 23:08 (after 397c373), played ~3 min, left normally.
