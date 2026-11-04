@@ -3,6 +3,22 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-05 [PC] Grenade switch during a throw (owner: "usuwamy"): browser live, desktop 0.2.2, Classic 0.1.7
+
+- AGP.HumanController.Grenade, script 0x477 (behind the JumpIfNot at 0x44d): [08 <name:4> 28 "You haven't finished
+  throwing the last grenade." 00 16 15 1c] = ClientMessage + Return Nothing -> 57 x 0x1c (AA's EX_Nothing; all 12
+  "message + return" blocks in the function end with 15 1c, so 0x1c is the no-op). Bytecode dumped with the worker's
+  findScript / readMemory in headless Firefox (scratchpad ff-grenade.mjs).
+- Browser (3f27b02, live, backup /root/backup-grenade-0000): test-core grenadeRule(), gpu-init-worker every 2 s. Checked
+  on production in offscreen Electron: "[launcher] grenade switch while throwing allowed (57 bytes at script 0x477)",
+  Bridge LIVE at 24-27 ticks/s, 16 fast Digit4/Digit5 presses, no script errors.
+- Native: aao285-run.exe and Classic game.c search the game's private RW memory every 2 s after the detach and patch each
+  match; tested with ArmyOps.exe on the PC ("1 script copies patched" 2 s after the detach). Desktop 0.2.2 (Setup
+  56f7ae22...d3a4, zip 732e8b43...5b5b), Classic 0.1.7 (exe d351ea20...9acf, zip edfe6b5c...1449), latest.json + links.
+- Not tested in a real fight (throwing and switching); server-side rules may still refuse a switch. Owner tests.
+- PC tool note: from ~23:45 the Bash tool had no network (localhost and GitHub: "getaddrinfo() thread failed to
+  start"); PowerShell works, deploys went through it.
+
 ## 2026-11-04 [PC] Kill feed overlay live; staff admin option on for pl1/pl2
 
 - The MAC had already deployed 01eeac7 + map vote at 23:38 (live files = 01eeac7, checked), so the PC only deployed its
