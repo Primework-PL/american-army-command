@@ -64,8 +64,7 @@
     <div class="foot-col foot-contact"><h2 class="foot-h" data-f="contact">${T.en.contact}</h2>
       <a class="foot-mail" href="mailto:admin@aao285.gg">admin@aao285.gg</a>
       <p class="foot-small" data-f="contactNote">${T.en.contactNote}</p>
-      <a class="foot-discord" href="https://discord.gg/qvRBXsCzH" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="${DISCORD}"/></svg><span data-f="discord">${T.en.discord}</span></a>
-      <a class="foot-qr" href="https://discord.gg/qvRBXsCzH" target="_blank" rel="noopener"><img src="/assets/img/discord-qr.png" alt="Discord QR" width="104" height="104" loading="lazy"><span data-f="qr">${T.en.qr}</span></a>
+            <a class="foot-qr" href="https://discord.gg/qvRBXsCzH" target="_blank" rel="noopener"><img src="/assets/img/discord-qr.png" alt="Discord QR" width="104" height="104" loading="lazy"><span class="foot-qr-t"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="${DISCORD}"/></svg><span data-f="discord">${T.en.discord}</span></span></a>
     </div>
   </div>
   <div class="foot-bar"><div class="wrap foot-bar-in">
