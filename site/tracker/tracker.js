@@ -45,7 +45,7 @@ function fillCountries(sel,value){const list=DATA.flags.filter(c=>c.length===2).
  sel.replaceChildren(Object.assign(el('option','',''),{value:''}),...list.map(([c,n])=>Object.assign(el('option','',n),{value:c})));sel.value=value||'';}
 const playerHref=name=>'/tracker/'+encodeURIComponent(name);
 const ui=createTrackerUI({t,el,nf,api,lang:()=>lang,asset:p=>'/assets/'+p,flagImg,countryName,paintAvatar,mapThumbEl,fillCountries,
- hrefPlayer:playerHref,hrefClan:tag=>'/tracker/clan/'+encodeURIComponent(tag),shareUrl:name=>location.origin+playerHref(name)});
+ hrefPlayer:playerHref,hrefMap:map=>'/tracker/?map='+encodeURIComponent(map),hrefClan:tag=>'/tracker/clan/'+encodeURIComponent(tag),shareUrl:name=>location.origin+playerHref(name)});
 
 // Clan profile: the launcher's clans.mjs read-only (same look as play), data from /api/stats/clan/<tag>; Join / Request
 // open the clan in the launcher.
@@ -71,7 +71,7 @@ async function route(){const name=wanted(),clan=wantedClan();const list=$('#tkLi
  list.classList.toggle('hidden',!!(name||clan));jacket.classList.toggle('hidden',!name);cbox.classList.toggle('hidden',!clan);
  if(clan){const c=await clans.renderClan(clan);document.title=(c?'['+c.tag+'] '+c.name:clan)+' · '+t('clan_profile')+' · AAO285';return;}
  if(name){document.title=name+' · '+t('personnelJacket')+' · AAO285';await ui.renderJacket(jacket,name);}
- else{document.title=baseTitle;await ui.renderTracker(list);}}
+ else{document.title=baseTitle;const mp=new URLSearchParams(location.search).get('map');if(mp)ui.setMap(mp);await ui.renderTracker(list);}}
 document.addEventListener('click',e=>{const a=e.target.closest('a[href^="/tracker/"]');if(!a||e.ctrlKey||e.metaKey||e.shiftKey||e.button)return;
  e.preventDefault();history.pushState(null,'',a.getAttribute('href'));scrollTo(0,0);route();});
 addEventListener('popstate',route);

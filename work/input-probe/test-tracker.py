@@ -29,6 +29,18 @@ tr.ingest({'server':'S1','map':'Urban Assault','players':[p('Zibi',kills=1),p('K
 assert st.data['players'][pid]['totals']['seconds']<=15+15+15+15+60+60
 # The profile endpoint sees the tracked data.
 assert st.player('Zibi',t+3675)['stats']['kills']==3
+# Maps with bots (owner 4 Nov): a co-op map (AAC_BOT_MAPS) or any read with a bot counts only for the map and 'bots'.
+before={k:st.data['players'][pid]['totals'].get(k,0) for k in ('kills','score','seconds','rounds')};mbefore=len(st.data['players'][pid].get('matches',[]))
+tr.ingest({'server':'S2','map':'SFSnakePlain','players':[p('Zibi'),p('Kowal'),p('Sierra')]},t+4000)
+tr.ingest({'server':'S2','map':'SFSnakePlain','players':[p('Zibi',kills=9,total=50,rounds=1),p('Kowal'),p('Sierra')]},t+4015)
+rec=st.data['players'][pid]
+assert {k:rec['totals'].get(k,0) for k in before}==before,rec['totals']
+assert rec['maps']['SFSnakePlain']['kills']==9 and rec['maps']['SFSnakePlain']['bots'] is True and rec['bots']['kills']==9
+assert len(rec.get('matches',[]))==mbefore  # no match history entry for a bot round
+tr.ingest({'server':'S3','map':'Bridge','players':[p('Zibi'),p('Kowal'),p('Sierra'),p('AI',bot=True)]},t+4100)
+tr.ingest({'server':'S3','map':'Bridge','players':[p('Zibi',kills=4,total=8),p('Kowal'),p('Sierra'),p('AI',bot=True)]},t+4115)
+assert rec['totals'].get('kills',0)==before['kills'] and rec['maps']['Bridge']['kills']==4 and rec['bots']['kills']==13
+assert st.player('Zibi',t+4115)['stats']['kills']==before['kills']  # the jacket's headline numbers leave bots out
 try:tr.ingest({'players':'x'});raise SystemExit('expected error')
 except TrackerError as e:assert e.status==400
 print('tracker ok')

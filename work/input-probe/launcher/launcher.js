@@ -175,6 +175,8 @@ const EXTRA={
  pacBlocked:{en:'Game files were changed or added ({code}). Repair restores the original files, then join again.',pl:'Pliki gry zostały zmienione lub dodane ({code}). Napraw przywróci oryginalne pliki, potem dołącz ponownie.'},
  pacBannedPlay:{en:'This account or this computer is banned by Predator AntiCheat ({code}).',pl:'To konto lub ten komputer ma bana od Predator AntiCheat ({code}).'},
  pacRepair:{en:'Repair files',pl:'Napraw pliki'},
+ mapRankingOf:{en:'Ranking on {m}',pl:'Ranking na mapie {m}'},
+ resolutionScreen:{en:'Your screen: {r}',pl:'Twój ekran: {r}'},
  jkBannedPerm:{en:'Banned permanently',pl:'Zbanowany permanentnie'},jkBannedUntil:{en:'Banned until {d}',pl:'Zbanowany do {d}'},
  jkBannedPac:{en:'PAC (Predator AntiCheat): cheating',pl:'PAC (Predator AntiCheat): cheatowanie'},jkBannedStaff:{en:'Banned by the staff',pl:'Ban od administracji'},
  pacTag:{en:'PAC',pl:'PAC'},pacBanLine:{en:'{name} has been permanently banned for cheating ({cheat}).',pl:'{name} dostał permanentnego bana za cheatowanie ({cheat}).'},
@@ -524,6 +526,11 @@ $('#friendForm').onsubmit=async e=>{e.preventDefault();const f=e.target,err=$('#
 
 // Settings (design settings-*.html, README section 6). Saved to the account (POST /api/settings) and handed to the game
 // through iniOverrides(). Only options the original game or the browser can really apply are shown.
+// Resolutions: 4:3, 5:4, 16:10, 16:9 and 21:9 up to 4K, plus the screen this launcher runs on (its real pixels).
+const RESOLUTIONS=['800x600','1024x768','1152x864','1280x960','1280x1024','1600x1200','1280x720','1366x768','1600x900','1920x1080','2560x1440','3840x2160','1280x800','1440x900','1680x1050','1920x1200','2560x1600','2560x1080','3440x1440'];
+const screenRes=()=>{const r=Math.max(1,window.devicePixelRatio||1);const w=Math.round(window.screen.width*r),h=Math.round(window.screen.height*r);return w>=640&&h>=480?w+'x'+h:'';};
+function resolutionOpts(){const own=screenRes();const lbl=v=>v.replace('x',' × ')+({'1920x1080':' (Full HD)','2560x1440':' (2K)','3840x2160':' (4K)','3440x1440':' (21:9)','2560x1080':' (21:9)'}[v]||'');
+ return [...(own&&!RESOLUTIONS.includes(own)?[[own,t('resolutionScreen',{r:own.replace('x',' × ')})]]:[]),...RESOLUTIONS.map(v=>[v,v==='1024x768'?'resolutionDefault':v===own?t('resolutionScreen',{r:lbl(v)}):lbl(v)]),['ini','from_armyops_ini']];}
 const DEFAULTS={renderer:'auto',resolution:'1024x768',displayMode:'window',fpsLimit:'auto',textureQuality:'high',brightness:1,contrast:1,gamma:1,
  audioDevice:'',speakerLayout:'stereo',sampleRate:'auto',audioLatency:'balanced',masterVolume:1,effectsVolume:1,musicVolume:1,muteInBackground:true,
  mouseSensitivity:3,invertMouse:false,rawMouse:true,lockKeys:true,serverRefresh:'1',fpsBar:true,fpsOverlay:true,networkSpeed:'standard'};
@@ -537,7 +544,7 @@ const SETTINGS_TABS=[
   {h:'display',rows:[
    {k:'renderer',type:'select',label:'graphics_engine',hint:'rendererInfo',opts:[['auto','auto_renderer'],['webgpu','WebGPU'],['webgl','WebGL2']]},
    {k:'displayMode',type:'seg',label:'display_mode',hint:'fullscreen_turns_on_when_you_click_play_the_brow',opts:[['window','window'],['fullscreen','fullscreen']]},
-   {k:'resolution',type:'select',label:'render_resolution',hint:'resolutionHint',opts:[['800x600','800 × 600'],['1024x768','resolutionDefault'],['1280x960','1280 × 960'],['1280x1024','1280 × 1024'],['1600x1200','1600 × 1200'],['1280x720','1280 × 720'],['1600x900','1600 × 900'],['1920x1080','1920 × 1080'],['ini','from_armyops_ini']]},
+   {k:'resolution',type:'select',label:'render_resolution',hint:'resolutionHint',opts:resolutionOpts()},
    {k:'fpsLimit',type:'select',label:'frame_limit',hint:'the_browser_can_t_show_more_frames_than_your_mon',opts:[['auto','match_display_default'],['30','30 FPS'],['60','60 FPS'],['90','90 FPS'],['120','120 FPS'],['144','144 FPS']]}]},
   {h:'quality',rows:[
    {k:'textureQuality',type:'seg',label:'texture_quality',hint:'low_and_medium_load_smaller_textures_which_saves',opts:[['low','low'],['medium','medium'],['high','high']]}]},
@@ -807,7 +814,7 @@ function nativeSettings(s){const D=DEFAULTS,set=[],A='ArmyOps.ini',U='User.ini',
  const push=(file,section,key,value)=>set.push({file,section,key,value:String(value)});
  if(s.displayMode==='fullscreen')push(A,W,'StartupFullscreen','True');
  const res=s.resolution||D.resolution;if(res!=='ini'&&res!==D.resolution){const [w,h]=res.split('x');
-  for(const k of ['WindowedViewportX','FullscreenViewportX'])push(A,W,k,w);for(const k of ['WindowedViewportY','FullscreenViewportY'])push(A,W,k,h);}
+  for(const k of ['WindowedViewportX','FullscreenViewportX','MenuViewportX'])push(A,W,k,w);for(const k of ['WindowedViewportY','FullscreenViewportY','MenuViewportY'])push(A,W,k,h);}
  const level=TEXTURE_LEVEL[s.textureQuality||'high'];
  if(level)for(const k of ['TextureDetailInterface','TextureDetailTerrain','TextureDetailWeaponSkin','TextureDetailPlayerSkin','TextureDetailWorld','TextureDetailRenderMap'])push(A,W,k,level);
  if(s.masterVolume!=D.masterVolume||s.effectsVolume!=D.effectsVolume||s.musicVolume!=D.musicVolume){
@@ -1557,6 +1564,7 @@ function route(){hideOverlays();renderRoute();}
 async function renderRoute(){const h=decodeURIComponent(location.hash||'');let m;
  if((m=/^#\/(?:tracker|player)\/(.+)$/.exec(h)))return renderJacket(m[1]);
  if(h==='#/tracker'||h==='#/ranking')return renderTracker();
+ if((m=/^#\/map\/(.+)$/.exec(h))){trackerUI.setMap(m[1]);return renderTracker();}   // map ranking (jacket map names)
  if((m=/^#\/clan\/(.+)$/.exec(h)))return renderClan(m[1]);
  if(h==='#/ranked')return mmUI.render();
  if(h.startsWith('#/')||h==='#'||h==='')hidePages();}
@@ -1581,16 +1589,17 @@ $('#gameBug').onclick=async()=>{document.exitPointerLock?.();const b=await gameS
 const trackerUI=createTrackerUI({t,el,nf,api,lang:()=>lang,me:()=>me,asset:p=>'launcher/assets/'+p,
  flagImg:(c,alt)=>flagImg(c,alt),countryName,paintAvatar,mapThumbEl,roleBadge,
  fillCountries:(sel,value)=>{fillCountries(sel,value,false);},
- hrefPlayer:name=>'#/tracker/'+encodeURIComponent(name),hrefClan:tag=>'#/clan/'+encodeURIComponent(tag),
+ hrefPlayer:name=>'#/tracker/'+encodeURIComponent(name),hrefMap:map=>'#/map/'+encodeURIComponent(map),hrefClan:tag=>'#/clan/'+encodeURIComponent(tag),
  shareUrl:name=>location.origin+'/tracker/'+encodeURIComponent(name),
  // Buttons only a signed-in player has (the website shows the guest view: Share only).
  jacketActions:(p,acts,{iconBtn,own})=>{
   if(own)acts.appendChild(iconBtn('btn-outline','edit',t('editProfile'),()=>open('profileSettings')));
-  if(me&&!own&&!me.friends.some(f=>f.toLowerCase()===p.name.toLowerCase())){const b=iconBtn('btn-row','friend',t('add_friend'),async()=>{b.disabled=true;try{await api('friends/add',{username:p.name});await refreshMe();b.lastChild.textContent=t('friendAdded');}catch(err){b.disabled=false;b.lastChild.textContent=err.message;}});acts.appendChild(b);}
-  clanUI.jacketActions(p,own,acts);   // Open clan / Create clan / Invite to my clan (clans.mjs)
-  if(me&&!own)acts.appendChild(iconBtn('btn-outline','chat',t('messagePrivately'),()=>messagePlayer(p.name)));
-  if(me&&!own&&canStaff('user.card'))acts.appendChild(iconBtn('btn-outline btn-staff','shield',t('userCard'),()=>userCard(p.name)));
-  if(me&&!own)acts.appendChild(iconBtn('btn-outline btn-report','flag',t('reportPlayer'),()=>openReport(p.name)));},
+  if(me&&!own&&!me.friends.some(f=>f.toLowerCase()===p.name.toLowerCase())){const b=iconBtn('btn-outline icon-only','friend',t('add_friend'),async()=>{b.disabled=true;try{await api('friends/add',{username:p.name});await refreshMe();b.title=t('friendAdded');b.classList.add('done');toast(t('friendAdded'));}catch(err){b.disabled=false;toast(err.message);}});b.title=t('add_friend');acts.appendChild(b);}
+  clanUI.jacketActions(p,own,acts);   // Create clan / Invitations / Invite to my clan (clans.mjs); the clan name opens the clan
+  const tipped=b=>{b.title=b.getAttribute('aria-label');return b;};
+  if(me&&!own)acts.appendChild(tipped(iconBtn('btn-outline icon-only','chat',t('messagePrivately'),()=>messagePlayer(p.name))));
+  if(me&&!own&&canStaff('user.card'))acts.appendChild(tipped(iconBtn('btn-outline btn-staff icon-only','shield',t('userCard'),()=>userCard(p.name))));
+  if(me&&!own)acts.appendChild(tipped(iconBtn('btn-outline btn-report icon-only','flag',t('reportPlayer'),()=>openReport(p.name))));},
  jacketMeta:(p,own,meta)=>clanUI.jacketMeta(p,own,meta),   // clan line: [TAG] name, or No clan yet (clans.mjs)
  sidePanels:(p,side,{panel,emptyEl,i18nEl,own})=>{mmUI.jacketPanel(p,side,{panel});if(!own)return;const fo=panel('',i18nEl('h2','','friends_online'));const list=el('div','fo-list');fo.appendChild(list);side.appendChild(fo);
   Promise.all(p.friends.map(n=>api('profile/'+encodeURIComponent(n)).catch(()=>null))).then(ps=>{const on=ps.filter(x=>x?.online);if(!on.length)return list.replaceChildren(emptyEl('noFriendsOnline'));

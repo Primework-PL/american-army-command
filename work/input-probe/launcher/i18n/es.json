@@ -1307,5 +1307,7 @@
 "dlOsMacReq":"Apple silicon (M1 y posteriores) · macOS 12+",
 "dlOsMacIntel":"macOS Intel",
 "dlOsMacIntelReq":"Mac Intel · macOS 12+",
-"dlUnsignedNote":"Primer inicio en Windows: si aparece «Windows protegió su PC», pulsa Más información y luego Ejecutar de todas formas. En macOS: clic derecho en la app, Abrir."
+"dlUnsignedNote":"Primer inicio en Windows: si aparece «Windows protegió su PC», pulsa Más información y luego Ejecutar de todas formas. En macOS: clic derecho en la app, Abrir.",
+"mapRankingOf":"Clasificación en {m}",
+"resolutionScreen":"Tu pantalla: {r}"
 }

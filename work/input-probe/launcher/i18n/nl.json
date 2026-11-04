@@ -1307,5 +1307,7 @@
 "dlOsMacReq":"Apple silicon (M1 en nieuwer) · macOS 12+",
 "dlOsMacIntel":"macOS Intel",
 "dlOsMacIntelReq":"Intel-Mac · macOS 12+",
-"dlUnsignedNote":"Eerste start op Windows: verschijnt \"Windows heeft uw pc beschermd\", klik op Meer informatie en dan Toch uitvoeren. Op macOS: klik met rechts op de app, Openen."
+"dlUnsignedNote":"Eerste start op Windows: verschijnt \"Windows heeft uw pc beschermd\", klik op Meer informatie en dan Toch uitvoeren. Op macOS: klik met rechts op de app, Openen.",
+"mapRankingOf":"Ranglijst op {m}",
+"resolutionScreen":"Jouw scherm: {r}"
 }

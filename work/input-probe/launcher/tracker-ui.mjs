@@ -202,7 +202,6 @@ export function createTrackerUI(ctx){
   meta.appendChild(el('span',p.online?'status-on':'status-off',p.inGame?t('onlineInGameC'):p.online?t('online'):t('offline')));
   const acts=el('div','jacket-actions');
   ctx.jacketActions?.(p,acts,{iconBtn,btnEl,own});
-  const share=iconBtn('btn-outline icon-only','share',t('share_profile'),()=>copyText(share.lastChild,ctx.shareUrl(p.name)));share.title=t('share_profile');share.lastChild.dataset.i18n='share_profile';acts.appendChild(share);
   const who=el('div','jacket-who');who.append(nameRow,...(banLine?[banLine]:[]),meta,acts);
   const left=el('div','jacket-id');left.append(avWrap,who);
   // Honor box: the level in a badge, one bar, what is left (or Max honor); global/country position in the corner.
@@ -221,11 +220,11 @@ export function createTrackerUI(ctx){
   const tiles=el('div','stat-tiles');tiles.append(tile('kills',fmtN(s.kills),'k',per(s.killsPerHour)),tile('deaths',fmtN(s.deaths),'d',per(s.deathsPerHour)),
    tile('kdLabel',p.tracked?fmtKD(s.kd):'-',p.tracked?'kdv '+kdTier(s.kd):'',p.tracked?t('roundsN',{n:nf(s.rounds)}):t('noRoundsShort')),tile('score',fmtN(s.score),'sc',per(s.scorePerHour)));
   // Indicators
-  const ind=el('div','ind-tiles');
+  const ind=el('div','ind-row');
   for(const [k,label,hint,color] of [['activity','activity','hours_played_in_the_last_30_days_100_at_30_h','var(--aac-activity)'],['popularity','popularity','popularityHint','var(--aac-popularity)'],['experience','experience','total_playtime_100_at_400_h','var(--aac-experience)']]){
-   const x=el('div','ind-tile'),ic=el('span','ind-icon'),img=el('img');img.src=ctx.asset('icons/'+k+'.svg');img.alt='';ic.appendChild(img);
-   const body=el('div','ind-body'),top=el('div','between');top.append(i18nEl('span','ind-name',label),el('span','mono ind-pct',nf(s.indicators[k],0)+'%'));top.lastChild.style.color=color;
-   body.append(top,meterEl(s.indicators[k],color),i18nEl('span','hint',hint));x.append(ic,body);ind.appendChild(x);}
+   // one compact chip per indicator (Battle Tracker look); the explanation is the tooltip
+   const x=el('div','ind-chip'),ic=el('img','ind-ico');ic.src=ctx.asset('icons/'+k+'.svg');ic.alt='';x.title=t(hint);
+   const pct=el('span','mono ind-pct',nf(s.indicators[k],0)+'%');pct.style.color=color;x.append(ic,i18nEl('span','ind-name',label),meterEl(s.indicators[k],color),pct);ind.appendChild(x);}
   // Stats over time (replaced the Daily score bars on 2026-11-03): its own panel, data from .../timeline
   const dailyPanel=statsOverTime(p);
   // Maps (Battletracker style: numbers plus activity (red), popularity (green) and experience (blue) bars)
@@ -233,17 +232,12 @@ export function createTrackerUI(ctx){
   mHead.append(el('h2','',t('mapsN',{n:p.maps.length})),mSearch);const mList=el('div','maps-list');mapsPanel.append(mHead,mList);let openMap=null;
   const drawMaps=()=>{const q=mSearch.value.trim().toLowerCase();const list=p.maps.filter(m=>!q||m.map.toLowerCase().includes(q));
    if(!p.maps.length)return mList.replaceChildren(emptyEl('noMapsYet'));if(!list.length)return mList.replaceChildren(emptyEl('noMapMatch'));
-   const head=el('div','mrow mrow-head');head.append(i18nEl('span','label','map_2'),el('span'),i18nEl('span','label r','score'),i18nEl('span','label r','kills'),i18nEl('span','label r','deaths'),i18nEl('span','label r','kdLabel'),i18nEl('span','label','activity'),i18nEl('span','label','popularity'),i18nEl('span','label','experience'),i18nEl('span','label r','time'),el('span'));
+   const head=el('div','mrow mrow-head');head.append(i18nEl('span','label','map_2'),el('span'),i18nEl('span','label r','score'),i18nEl('span','label r','kills'),i18nEl('span','label r','deaths'),i18nEl('span','label r','kdLabel'),i18nEl('span','label','activity'),i18nEl('span','label','popularity'),i18nEl('span','label','experience'),i18nEl('span','label r','time'));
    mList.replaceChildren(head,...list.map(m=>{const wrap=el('div','map-item'+(openMap===m.map?' open':''));const row=el('div','mrow');
-    const det=btnEl('btn-link',openMap===m.map?'hide':'details',()=>{openMap=openMap===m.map?null:m.map;drawMaps();});
     const bar=(k,cls)=>{const b=el('span','mbar '+cls);b.title=t(k)+': '+Math.round(m.indicators?.[k]||0)+'%';const f=el('i');f.style.width=(m.indicators?.[k]||0)+'%';b.appendChild(f);return b;};
-    row.append(ctx.mapThumbEl(m.map),el('span','mname',m.map),el('span','mono r sc',fmtN(m.score)),el('span','mono r k',fmtN(m.kills)),el('span','mono r d',m.deaths==null?'-':fmtN(m.deaths)),kdEl(m.kd,'r'),
-     bar('activity','act'),bar('popularity','pop'),bar('experience','exp'),el('span','mono r',hm(m.seconds)),det);wrap.appendChild(row);
-    if(openMap===m.map){const g=el('div','map-detail');const cell=(l,v,c)=>{const x=el('div','cell');x.append(i18nEl('span','label',l),el('span','mono '+(c||''),v));return x;};
-     const last=el('div','cell');last.append(i18nEl('span','label','last_seen'),el('span','v',m.lastServer||'-'),el('span','hint',dateTime(m.lastAt)));
-     g.append(cell('kills',fmtN(m.kills),'k'),cell('deaths',m.deaths==null?'-':fmtN(m.deaths),'d'),cell('kdLabel',fmtKD(m.kd),'kdv '+kdTier(m.kd)),cell('time_played',hm(m.seconds)),cell('score',fmtN(m.score),'sc'),last);
-     const bars=el('div','map-ind');for(const [k,c] of [['activity','var(--aac-activity)'],['popularity','var(--aac-popularity)'],['experience','var(--aac-experience)']]){const x=el('div');x.append(i18nEl('span','label',k),meterEl(m.indicators[k],c));bars.appendChild(x);}
-     wrap.append(g,bars);}
+    const nm=el('a','mname',m.map);nm.href=ctx.hrefMap?ctx.hrefMap(m.map):'#';nm.title=t('mapRankingOf',{m:m.map});
+    row.append(ctx.mapThumbEl(m.map),nm,el('span','mono r sc',fmtN(m.score)),el('span','mono r k',fmtN(m.kills)),el('span','mono r d',m.deaths==null?'-':fmtN(m.deaths)),kdEl(m.kd,'r'),
+     bar('activity','act'),bar('popularity','pop'),bar('experience','exp'),el('span','mono r',hm(m.seconds)));wrap.appendChild(row);
     return wrap;}));};
   mSearch.oninput=drawMaps;drawMaps();
   // Match history
@@ -264,7 +258,6 @@ export function createTrackerUI(ctx){
    ['longest_session',p.longestSession?hm(p.longestSession,':').replace('m',''):'-'],['rounds_played',nf(s.rounds)],['last_online',p.online?t('online'):p.lastSeen?dateTime(p.lastSeen):'-'],['last_server',p.lastTracked?.server||'-']]));
   const side=el('aside','jacket-side');side.appendChild(service);
   ctx.sidePanels?.(p,side,{panel,emptyEl,i18nEl,own});
-  for(const [key,data] of [['coop_missions',p.coop],['community_maps',p.community]])side.appendChild(panel('',i18nEl('h2','',key),data?kv([['playtime',hm(data.hours*3600)],['kills',nf(data.kills)],['deaths',nf(data.deaths)],['kdLabel',fmtKD(data.kd)],['score',nf(data.score)]]):emptyEl('noRoundsShortFull')));
   const url=ctx.shareUrl(p.name);
   const banner=el('div','banner');const bi=el('div','bi');bi.append(insignia(s.rank,28));const bt=el('div','bt');bt.append(el('span','bn',p.name),el('span','bs',s.rank.name+' · '+t('honorN',{n:s.honor.level})));
   const bk=el('div','bk mono');bk.append(el('span','',p.tracked?'K/D '+fmtKD(s.kd):''),el('span','',nf(Math.round(s.hours))+' h'+(p.positions?' · #'+p.positions.global:'')));banner.append(bi,bt,bk);
@@ -273,7 +266,7 @@ export function createTrackerUI(ctx){
   side.appendChild(panel('',i18nEl('h2','','player_banner'),banner,i18nEl('p','hint','bannerHint'),bRow));
   // The map table gets the full width; match history stays next to the side panels.
   const main=el('div','jacket-main');main.append(dailyPanel,mhPanel);const cols=el('div','jacket-cols');cols.append(main,side);mapsPanel.classList.add('maps-wide');
-  box.replaceChildren(i18nEl('p','eyebrow','personnelJacket'),head,tiles,ind,cols,mapsPanel);}
+  box.replaceChildren(i18nEl('p','eyebrow','personnelJacket'),head,tiles,ind,mapsPanel,cols);}
 
  // Tracker: Players / Ranks / Clans
  const rk={tab:'players',period:'all',country:'',map:'',q:'',page:1,sort:null};let rkReq=0,rkData=null,rkBox=null;const $=s=>rkBox.querySelector(s),$$=s=>[...rkBox.querySelectorAll(s)];
@@ -359,4 +352,6 @@ export function createTrackerUI(ctx){
 
  // setTab: open the Tracker on a tab (e.g. clans.mjs "See all clans"); the caller then shows the Tracker page.
  const setTab=tab=>{rk.tab=tab;rk.page=1;rk.sort=null;};
- return {renderJacket,renderTracker,setTab,redraw:()=>{if(rkData)drawTracker();},honorBadge,trophy,flag};}
+ // setMap: the player ranking for one map (the map name in a jacket links here: ctx.hrefMap)
+ const setMap=map=>{rk.tab='players';rk.map=String(map||'');rk.page=1;rk.sort=null;};
+ return {renderJacket,renderTracker,setTab,setMap,redraw:()=>{if(rkData)drawTracker();},honorBadge,trophy,flag};}

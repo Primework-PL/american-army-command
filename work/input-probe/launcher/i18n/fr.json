@@ -1307,5 +1307,7 @@
 "dlOsMacReq":"Apple silicon (M1 et plus récent) · macOS 12+",
 "dlOsMacIntel":"macOS Intel",
 "dlOsMacIntelReq":"Mac Intel · macOS 12+",
-"dlUnsignedNote":"Premier lancement sous Windows : si « Windows a protégé votre ordinateur » s’affiche, clique sur Informations complémentaires puis Exécuter quand même. Sous macOS : clic droit sur l’app, Ouvrir."
+"dlUnsignedNote":"Premier lancement sous Windows : si « Windows a protégé votre ordinateur » s’affiche, clique sur Informations complémentaires puis Exécuter quand même. Sous macOS : clic droit sur l’app, Ouvrir.",
+"mapRankingOf":"Classement sur {m}",
+"resolutionScreen":"Ton écran : {r}"
 }

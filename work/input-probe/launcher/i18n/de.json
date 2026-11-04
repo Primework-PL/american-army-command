@@ -1307,5 +1307,7 @@
 "dlOsMacReq":"Apple Silicon (M1 und neuer) · macOS 12+",
 "dlOsMacIntel":"macOS Intel",
 "dlOsMacIntelReq":"Intel-Mac · macOS 12+",
-"dlUnsignedNote":"Erster Start unter Windows: Erscheint „Der Computer wurde durch Windows geschützt“, klicke auf Weitere Informationen und dann Trotzdem ausführen. Unter macOS: Rechtsklick auf die App, Öffnen."
+"dlUnsignedNote":"Erster Start unter Windows: Erscheint „Der Computer wurde durch Windows geschützt“, klicke auf Weitere Informationen und dann Trotzdem ausführen. Unter macOS: Rechtsklick auf die App, Öffnen.",
+"mapRankingOf":"Rangliste auf {m}",
+"resolutionScreen":"Dein Bildschirm: {r}"
 }

@@ -130,15 +130,15 @@
 .kd-none{color:var(--aac-muted)}
 .kdv.kd-low{color:#ff8a80}.kdv.kd-mid{color:#f6b34d}.kdv.kd-good{color:#cdeb8b}.kdv.kd-top{color:#7ef0a0;text-shadow:0 0 14px rgba(80,220,130,.45)}
 /* Personnel Jacket map table (Battletracker style): numbers + activity / popularity / experience bars */
-.mrow{grid-template-columns:62px minmax(120px,1fr) 84px 70px 70px 66px minmax(70px,96px) minmax(70px,96px) minmax(70px,96px) 76px 64px;gap:12px}
+.mrow{grid-template-columns:62px minmax(120px,1fr) 84px 70px 70px 66px minmax(70px,96px) minmax(70px,96px) minmax(70px,96px) 76px;gap:12px}
 .mbar{position:relative;display:block;height:12px;border-radius:3px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);overflow:hidden}
 .mbar>i{position:absolute;left:0;top:0;bottom:0;border-radius:2px}
 .mbar.act>i{background:linear-gradient(180deg,#f06a5f,#c43c33)}
 .mbar.pop>i{background:linear-gradient(180deg,#7fd36a,#3e9a37)}
 .mbar.exp>i{background:linear-gradient(180deg,#7fb4ec,#3d76b8)}
 .mrow .mono.k{color:var(--aac-online)}.mrow .mono.d{color:var(--aac-error-text)}
-@media (max-width:1300px){.mrow{grid-template-columns:52px minmax(110px,1fr) 76px 62px 62px 60px 70px 70px 70px 70px 56px;gap:8px}}
-.panel.maps-wide{margin-top:18px}.panel.maps-wide .mrow{grid-template-columns:72px minmax(160px,1.4fr) 90px 80px 80px 72px minmax(90px,1fr) minmax(90px,1fr) minmax(90px,1fr) 86px 72px}
+@media (max-width:1300px){.mrow{grid-template-columns:52px minmax(110px,1fr) 76px 62px 62px 60px 70px 70px 70px 70px;gap:8px}}
+.panel.maps-wide{margin-top:18px}.panel.maps-wide .mrow{grid-template-columns:72px minmax(160px,1.4fr) 90px 80px 80px 72px minmax(90px,1fr) minmax(90px,1fr) minmax(90px,1fr) 86px}
 
 /* Jacket header v2: avatar online dot, history arrow, rank chip, icon buttons */
 .jacket-av{position:relative;flex:none}
@@ -236,3 +236,10 @@
 /* Banned player (owner 4 Nov): red line under the name on the jacket, for everyone. */
 .jacket-ban{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:2px 0 4px;padding:8px 12px;border-radius:6px;background:rgba(224,96,90,.14);box-shadow:inset 0 0 0 1px rgba(224,96,90,.55);color:#f07a74;font-size:14px}
 .jacket-ban strong{font-family:var(--aac-font-display);font-weight:700;font-size:18px;letter-spacing:.1em;text-transform:uppercase;color:#ff5a4f}
+/* Jacket (owner 4 Nov): Activity / Popularity / Experience in one compact row; the map name opens the map ranking */
+.ind-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.ind-chip{display:grid;grid-template-columns:22px auto minmax(60px,1fr) auto;align-items:center;gap:10px;padding:10px 14px;border-radius:10px;background:rgba(255,255,255,.035);box-shadow:inset 0 0 0 1px rgba(255,255,255,.07);cursor:help}
+.ind-chip .ind-ico{width:20px;height:20px;opacity:.9}.ind-chip .ind-name{font-family:var(--aac-font-display);font-weight:700;font-size:15px;letter-spacing:.1em;text-transform:uppercase}
+.ind-chip .meter{height:6px}.ind-chip .ind-pct{font-size:15px}
+a.mname{color:inherit;text-decoration:none;font-weight:600}a.mname:hover{color:var(--aac-gold-text);text-decoration:underline}
+@media (max-width:760px){.ind-row{grid-template-columns:1fr}}

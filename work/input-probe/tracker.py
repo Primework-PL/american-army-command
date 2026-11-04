@@ -18,6 +18,10 @@ import json,os,threading,time,datetime
 from pathlib import Path
 
 MIN_PLAYERS=int(os.environ.get('AAC_STATS_MIN_PLAYERS','3'))
+# Maps with bots (owner, 4 Nov): co-op maps such as SF Snake Plain and Interdiction, or any round where the server
+# reports a bot. Those rounds count in the map's own stats only (maps, mapDays and a separate 'bots' total), never in
+# the main totals, days, match history, Tracker ranking, honor or K/D: bot kills would inflate them.
+BOT_MAPS={m.strip().lower() for m in os.environ.get('AAC_BOT_MAPS','SFSnakePlain,Interdiction').split(',') if m.strip()}
 MAX_GAP=60          # seconds of playtime credited per read at most (a stalled server must not add hours)
 MATCHES_KEPT=50
 CUM_KEYS={'total':'score','kills':'kills','deaths':'deaths','objectives':'objectives','leadership':'leader','wins':'wins','roe':'roe','rounds':'rounds'}
@@ -46,6 +50,7 @@ class Tracker:
         players=[p for p in report['players'] if isinstance(p,dict) and p.get('name')]
         active=[p for p in players if not p.get('spectator') and not p.get('bot')]
         counting=len(active)>=self.min_players;today=_day(now);written=0
+        with_bots=any(p.get('bot') for p in players) or map_name.lower() in BOT_MAPS
         with self.stats.lock,self.lock:
             seen=set()
             for p in active:
@@ -64,9 +69,11 @@ class Tracker:
                     # Imported AATracker history is not counted: the first real round starts a fresh record (the old one
                     # is kept under 'aatracker' in case the owner ever turns AAC_AATRACKER_LEGACY back on).
                     rec=self.stats.data['players'][pid]={'aatracker':rec}
-                self._add(rec.setdefault('totals',{}),gain,seconds)
-                self._add(rec.setdefault('days',{}).setdefault(today,{}),gain,seconds)
-                m=rec.setdefault('maps',{}).setdefault(map_name,{})
+                if with_bots:self._add(rec.setdefault('bots',{}),gain,seconds)
+                else:
+                    self._add(rec.setdefault('totals',{}),gain,seconds)
+                    self._add(rec.setdefault('days',{}).setdefault(today,{}),gain,seconds)
+                m=rec.setdefault('maps',{}).setdefault(map_name,{});m['bots']=bool(with_bots or m.get('bots'))
                 self._add(m,gain,seconds);m['lastAt']=int(now);m['lastServer']=server
                 md=m.setdefault('days',{});md[today]=md.get(today,0)+seconds
                 # Stats over time for one map (stats_timeline.py): full counters per map and day.
@@ -75,7 +82,7 @@ class Tracker:
                 r=self.round.setdefault(key,{'at':now,'score':0,'kills':0,'deaths':0,'seconds':0})
                 for k in ('score','kills','deaths'):r[k]+=gain.get(k,0)
                 r['seconds']+=seconds
-                if gain.get('rounds',0)>0:
+                if gain.get('rounds',0)>0 and not with_bots:
                     others=[q['name'] for q in active if q is not p][:15]
                     rec.setdefault('matches',[]).insert(0,{'at':int(now),'server':server,'map':map_name,'with':others,
                         'score':r['score'],'kills':r['kills'],'deaths':r['deaths'],'seconds':r['seconds']})

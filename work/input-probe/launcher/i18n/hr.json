@@ -1307,5 +1307,7 @@
 "dlOsMacReq":"Apple silicon (M1 i noviji) · macOS 12+",
 "dlOsMacIntel":"macOS Intel",
 "dlOsMacIntelReq":"Intel Mac · macOS 12+",
-"dlUnsignedNote":"Prvo pokretanje na Windowsima: ako se pojavi „Windows je zaštitio vaše računalo“, klikni Više informacija pa Svejedno pokreni. Na macOS-u: desni klik na aplikaciju, Otvori."
+"dlUnsignedNote":"Prvo pokretanje na Windowsima: ako se pojavi „Windows je zaštitio vaše računalo“, klikni Više informacija pa Svejedno pokreni. Na macOS-u: desni klik na aplikaciju, Otvori.",
+"mapRankingOf":"Ljestvica na mapi {m}",
+"resolutionScreen":"Tvoj zaslon: {r}"
 }

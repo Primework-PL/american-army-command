@@ -1307,5 +1307,7 @@
 "dlOsMacReq":"Apple silicon (M1 a novější) · macOS 12+",
 "dlOsMacIntel":"macOS Intel",
 "dlOsMacIntelReq":"Mac s Intelem · macOS 12+",
-"dlUnsignedNote":"První spuštění na Windows: pokud se objeví „Systém Windows ochránil váš počítač“, klikni na Další informace a pak Přesto spustit. Na macOS: pravým tlačítkem na aplikaci, Otevřít."
+"dlUnsignedNote":"První spuštění na Windows: pokud se objeví „Systém Windows ochránil váš počítač“, klikni na Další informace a pak Přesto spustit. Na macOS: pravým tlačítkem na aplikaci, Otevřít.",
+"mapRankingOf":"Žebříček na mapě {m}",
+"resolutionScreen":"Tvoje obrazovka: {r}"
 }

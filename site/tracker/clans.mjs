@@ -76,7 +76,6 @@ export function initClans(x){
    if(p.clan.role&&p.clan.role!=='member')a.appendChild(roleTag(p.clan.role));meta.appendChild(a);}
   else meta.appendChild(el('span','hint cl-none no-clan',t('noClanYet')));}
  function jacketActions(p,own,acts){
-  if(p.clan)acts.appendChild(btnEl('btn-outline','open_clan',()=>go('#/clan/'+encodeURIComponent(p.clan.tag))));
   if(!me())return;
   if(own&&!p.clan){const b=el('button','btn btn-outline',t('clCreate'));b.type='button';b.onclick=createDialog;acts.appendChild(b);
    const n=mine?.invites?.length||0;const i=el('button','btn btn-outline',n?t('clInvitesN',{n}):t('clInvitations'));i.type='button';i.onclick=openCenter;acts.appendChild(i);}
