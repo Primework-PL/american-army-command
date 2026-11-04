@@ -78,7 +78,7 @@
       const full = s.players >= s.maxPlayers, fill = el('span', 'fill'), meter = el('span', 'meter' + (full ? ' full' : '')), bar = el('span');
       bar.style.width = Math.round(Math.min(1, s.players / s.maxPlayers) * 100) + '%'; meter.appendChild(bar); fill.append(el('span', 'mono', s.players + ' / ' + s.maxPlayers), meter);
       b.append(thumbEl(s), flagImg(s.country, countryName(s.country)), who, el('span', 'smap', s.map), fill, el('span', 'ping ' + pingClass(s.ping), String(s.ping)));
-      b.onclick = () => { selectedServer = s.id; renderServers(); }; b.ondblclick = () => { selectedServer = s.id; renderServers(); const go = $('#playGo'); if (go.getAttribute('aria-disabled') !== 'true') location.href = go.href; };
+      b.onclick = () => { selectedServer = s.id; renderServers(); if (matchMedia('(max-width: 900px)').matches) requestAnimationFrame(() => $('#serverDetail')?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' })); }; b.ondblclick = () => { selectedServer = s.id; renderServers(); const go = $('#playGo'); if (go.getAttribute('aria-disabled') !== 'true') location.href = go.href; };
       box.appendChild(b); }
     renderDetail(); }
   // Map and country pickers: drop-downs with map pictures / flags and how many servers use each.
@@ -119,8 +119,6 @@
     const go = $('#playGo'); go.href = PLAY + '/?server=' + encodeURIComponent(s.address || s.name); go.setAttribute('aria-disabled', String(full)); }
   $$('#play .seg [data-type]').forEach(b => b.onclick = () => { sbFilter.type = b.dataset.type; $$('#play .seg [data-type]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); renderServers(); });
   $('#sbSearch').oninput = e => { sbFilter.q = e.target.value; renderServers(); };
-  $('#hideEmpty').onchange = e => { sbFilter.hideEmpty = e.target.checked; renderServers(); };
-  $('#hideFull').onchange = e => { sbFilter.hideFull = e.target.checked; renderServers(); };
   $('#sbRefresh').onclick = async () => { const b = $('#sbRefresh'); if (b.classList.contains('spin')) return; b.classList.add('spin'); const t0 = Date.now(); try { await refreshServers(); } finally { setTimeout(() => b.classList.remove('spin'), Math.max(0, 600 - (Date.now() - t0))); } };
   $('#serverList').addEventListener('keydown', e => { if (!['ArrowDown', 'ArrowUp'].includes(e.key)) return; e.preventDefault(); const rows = $$('#serverList .srow'); const i = rows.findIndex(r => r === document.activeElement);
     const n = rows[Math.max(0, Math.min(rows.length - 1, i + (e.key === 'ArrowDown' ? 1 : -1)))]; if (n) { n.click(); $$('#serverList .srow')[rows.indexOf(n)]?.focus(); } });
