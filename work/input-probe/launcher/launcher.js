@@ -247,7 +247,7 @@ let lang=LANGS[localStorage.getItem('aaLang')]?localStorage.getItem('aaLang'):br
 const SAMPLES=await (await fetch(new URL('design-samples.json',import.meta.url))).json().catch(()=>({servers:[]}));
 await loadPack(lang);
 const loc=()=>LANGS[lang]?.[1]||lang;// locale for dates and numbers
-const t=(k,vars)=>{const e=EXTRA[k]||STRINGS[k];let v=PACKS[lang]?.[k]??(e?(e[lang]??e.en):k);/* en-GB uses the English texts */if(vars)for(const [a,b] of Object.entries(vars))v=v.replace('{'+a+'}',b);return v;};
+const t=(k,vars)=>{const e=EXTRA[k]||STRINGS[k];let v=PACKS[lang]?.[k]??(e?(e[lang]??e.en):k);/* en-GB uses the English texts */if(vars)for(const [a,b] of Object.entries(vars))v=v.split('{'+a+'}').join(b);return v;};
 function applyLanguage(){document.documentElement.lang=lang;$$('#language [data-lang]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lang===lang)));{const cur=$(`#language [data-lang="${lang}"]`),box=$('#langCurrent');if(cur&&box){box.querySelector('.lang-flag').innerHTML=cur.querySelector('svg,img').outerHTML;box.querySelector('.lang-name').textContent=LANGS[lang]?.[0]||lang;}}
  $$('[data-i18n]').forEach(el=>el.textContent=t(el.dataset.i18n));$$('[data-i18n-html]').forEach(el=>el.innerHTML=t(el.dataset.i18nHtml));
  $$('[data-i18n-placeholder]').forEach(el=>{el.placeholder=t(el.dataset.i18nPlaceholder);el.setAttribute('aria-label',el.placeholder);});$$('[data-i18n-aria]').forEach(el=>{el.setAttribute('aria-label',t(el.dataset.i18nAria));if(el.hasAttribute('title'))el.title=t(el.dataset.i18nAria);});setAuthMode(authMode);renderMe();clanUI?.paintMenu();bugUI?.paint();mmUI?.paintAll();renderServers();if(!$('#pageView').classList.contains('hidden'))renderRoute();}
@@ -271,6 +271,8 @@ const monthYear=ts=>/^(pl|cs|hr)$/.test(lang)?new Date(ts*1000).toLocaleDateStri
 
 // AAO285 Desktop (owner 4 Nov): sign in first, then every game file installed, then play. Only inside the desktop app
 // (window.aao285Desktop with the gate); the browser launcher is unchanged.
+// Phones: the landing copy starts under the top bar, whose height depends on how its buttons wrap (app.css --topbar-h).
+{const tb=document.querySelector('.topbar');if(tb&&'ResizeObserver' in window)new ResizeObserver(()=>document.documentElement.style.setProperty('--topbar-h',tb.offsetHeight+'px')).observe(tb);}
 const DESKTOP=typeof window.aao285Desktop?.gate==='function'?window.aao285Desktop:null;
 async function refreshMe(){try{me=await api('me');}catch{me=null;}
  DESKTOP?.gate({signedIn:!!me,name:me?.username||''}).catch(()=>{});
@@ -421,7 +423,7 @@ const nameError=(err)=>err.status===409?t('nameTaken'):/Nazwa gracza/.test(err.m
 // which opens the profile setup (player name + country) before anything else.
 let pendingInfo=null;
 async function checkOAuthReturn(){const q=new URLSearchParams(location.search);const err=q.get('oauth_error');
- const mr=q.get('mail');if(mr&&['verified','locked','expired'].includes(mr)){history.replaceState(null,'',location.pathname+location.hash);toast(t('mail_'+mr));if(mr==='verified')refreshMe();}
+ const mr=q.get('mail');if(mr&&['verified','locked','expired'].includes(mr)){q.delete('mail');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash);toast(t('mail_'+mr));if(mr==='verified')refreshMe();}
  if(err){history.replaceState(null,'',location.pathname);open('auth');
   $('#authAlert .t').textContent=t('sign_in_failed');$('#authError').textContent=t(['not_configured','cancelled','state'].includes(err)?'oauth_'+err:'oauth_failed');$('#authAlert').classList.remove('hidden');return;}
  if(me)return;try{pendingInfo=await api('oauth/pending');}catch{pendingInfo=null;return;}openSetup();}
@@ -667,8 +669,8 @@ function buildSettings(){const nav=$('#settingsNav'),panels=$('#settingsPanels')
     row.append(text,c);box.appendChild(row);}
    panel.appendChild(box);}
   panels.insertBefore(panel,$('#setPanel-ini'));}
- if(CAN_SINK){$('#audioDevice').onchange=()=>probeAudioDevice();$('#audioTest').onclick=testSound;$('#audioAllow').onclick=allowDeviceList;}}
-function getField(k){const e=$('#'+k),r=ROW_BY_KEY[k];if(!e)return localSettings()[k]??DEFAULTS[k];// rows hidden here (Windows app) keep their valueif(r.type==='seg')return e.querySelector('[aria-pressed="true"]')?.dataset.v??DEFAULTS[k];
+ if((CAN_SINK&&!NATIVE_SET)){$('#audioDevice').onchange=()=>probeAudioDevice();$('#audioTest').onclick=testSound;$('#audioAllow').onclick=allowDeviceList;}}
+function getField(k){const e=$('#'+k),r=ROW_BY_KEY[k];if(!e)return localSettings()[k]??DEFAULTS[k];/* rows hidden here (Windows app) keep their value */if(r.type==='seg')return e.querySelector('[aria-pressed="true"]')?.dataset.v??DEFAULTS[k];
  if(r.type==='check')return e.checked;if(r.type==='range')return Number(e.value);return e.value;}
 function setField(k,v){const e=$('#'+k),r=ROW_BY_KEY[k];if(!e||!r)return;
  if(r.type==='seg'){const btns=[...e.querySelectorAll('button')];if(!btns.some(b=>b.dataset.v===v&&!b.disabled))v=DEFAULTS[k];btns.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===v)));if(r.note)$('#'+k+'Note').textContent=r.note(v);}
@@ -685,7 +687,7 @@ function localSettings(){return {...DEFAULTS,...(me?.settings||JSON.parse(localS
 async function loadSettingsForm(){const s=localSettings();for(const k of FIELD_KEYS)setField(k,s[k]);iniDraft={...(s.ini||{})};iniTab=null;showIni('ArmyOps.ini');$('#settingsError').textContent='';
  $('#iniSyncNote').textContent=t('iniSync',{name:me?.username||''});$('#iniSyncState').textContent=me?t('iniSaved'):'';
  showSettingsTab(settingsTab);
- if(CAN_SINK){await listAudioDevices(s.audioDevice);probeAudioDevice();}else probeAudioDevice();}
+ if((CAN_SINK&&!NATIVE_SET)){await listAudioDevices(s.audioDevice);probeAudioDevice();}else probeAudioDevice();}
 function showIni(name){if(iniTab)iniDraft[iniTab]=$('#iniText').value;iniTab=name;$('#iniText').value=iniDraft[name]||'';$('#iniLabel').textContent=t('iniContents',{f:name});
  $$('.ini-tabs [data-ini]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.ini===name)));}
 $$('.ini-tabs [data-ini]').forEach(b=>b.onclick=()=>showIni(b.dataset.ini));
@@ -708,10 +710,10 @@ async function listAudioDevices(want){const sel=$('#audioDevice');let devs=[];tr
 async function allowDeviceList(){try{if(navigator.mediaDevices.selectAudioOutput){const d=await navigator.mediaDevices.selectAudioOutput();await listAudioDevices(d.deviceId);}
  else{const st=await navigator.mediaDevices.getUserMedia({audio:true});st.getTracks().forEach(x=>x.stop());await listAudioDevices(getField('audioDevice'));}probeAudioDevice();}catch{}}
 function audioOptions(){const rate=getField('sampleRate');return {latencyHint:getField('audioLatency')==='low'?'interactive':'balanced',...(rate!=='auto'?{sampleRate:Number(rate)}:{})};}
-async function openAudio(){const ctx=new AudioContext(audioOptions());const id=CAN_SINK?getField('audioDevice'):'';if(id)await ctx.setSinkId(id);return ctx;}
+async function openAudio(){const ctx=new AudioContext(audioOptions());const id=(CAN_SINK&&!NATIVE_SET)?getField('audioDevice'):'';if(id)await ctx.setSinkId(id);return ctx;}
 async function probeAudioDevice(){let ch=2,rate=0;try{audioProbe?.close();audioProbe=await openAudio();ch=audioProbe.destination.maxChannelCount||2;rate=audioProbe.sampleRate;}catch{}
  audioInfo={channels:ch,rate};if($('#audioDetected'))$('#audioDetected').textContent=rate?t('detectedAudio',{c:ch,r:nf(rate)}):'';
- const seg=$('#speakerLayout');for(const b of seg.querySelectorAll('button'))b.disabled=(b.dataset.v==='quad'&&ch<4)||(b.dataset.v==='surround51'&&ch<6);
+ const seg=$('#speakerLayout');if(seg)for(const b of seg.querySelectorAll('button'))b.disabled=(b.dataset.v==='quad'&&ch<4)||(b.dataset.v==='surround51'&&ch<6);
  setField('speakerLayout',getField('speakerLayout'));
  const autoOpt=$('#sampleRate option[value="auto"]');if(autoOpt&&rate)autoOpt.textContent=t('sampleRateAutoN',{r:nf(rate)});}
 let audioInfo={channels:0,rate:0};
@@ -748,7 +750,7 @@ const canSnapshot=()=>!!worker&&gameRunning;
 function gameSnapshot(){if(!canSnapshot())return Promise.resolve(null);return new Promise(r=>{const done=b=>{clearTimeout(tm);snapWait=null;r(b);};const tm=setTimeout(()=>done(null),3000);snapWait=done;send({kind:'snapshot'});});}
 async function renderGameFiles(){const d=lastDiag=await diagnostics();const box=$('#statusTiles');
  const tile=(label,v,s,ok)=>{const x=el('div','tile');x.append(i18nEl('span','label',label),el('span','v',v),el('span','s'+(ok?' ok':''),s||''));return x;};
- const devLabel=CAN_SINK&&getField('audioDevice')?$('#audioDevice').selectedOptions[0]?.textContent:t('system_default');
+ const devLabel=(CAN_SINK&&!NATIVE_SET)&&getField('audioDevice')?$('#audioDevice')?.selectedOptions[0]?.textContent:t('system_default');
  const allFeatures=CAN_SINK&&CAN_KB_LOCK;
  box.replaceChildren(
   tile('game',"America's Army 2.8.5",d.lastStartBytes?t('lastStart',{n:mb(d.lastStartBytes)}):t('filesOnDemand'),!!d.lastStartBytes),
@@ -879,7 +881,8 @@ function hideNativeCard(ms){clearTimeout(ncTimer);ncTimer=setTimeout(()=>$('#nat
 function nativeSettings(s){const D=DEFAULTS,set=[],A='ArmyOps.ini',U='User.ini',W='WinDrv.WindowsClient';
  const push=(file,section,key,value)=>set.push({file,section,key,value:String(value)});
  const res=s.resolution||D.resolution;
- if(res!=='ini'){push(A,W,'StartupFullscreen',s.displayMode==='fullscreen'?'True':'False');const [w,h]=res.split('x');
+ push(A,W,'StartupFullscreen',s.displayMode==='fullscreen'?'True':'False');
+ if(res!=='ini'){const [w,h]=res.split('x');
   for(const k of ['WindowedViewportX','FullscreenViewportX','MenuViewportX'])push(A,W,k,w);for(const k of ['WindowedViewportY','FullscreenViewportY','MenuViewportY'])push(A,W,k,h);}
  // ArmyOps.exe defaults: Brightness 0.8, Contrast 0.7, Gamma 1.0; our sliders are 1.0 = the game's default
  const cl=(v,a,b)=>Math.min(b,Math.max(a,v));
@@ -897,7 +900,7 @@ function iniWinDrv(text){const m=/^\[WinDrv\.WindowsClient\]\s*$([\s\S]*?)(?=^\[
  return m?{fs:/^true$/i.test(v('StartupFullscreen')||''),x:v('FullscreenViewportX'),y:v('FullscreenViewportY'),wx:v('WindowedViewportX'),wy:v('WindowedViewportY')}:null;}
 async function saveNativeIni(files){if(!me||!files)return;const cur=me.settings?.ini||{};
  {const g=iniWinDrv(files['ArmyOps.ini']),s=me.settings||{};if(g&&s.resolution!=='ini'){const res=g.fs?g.x+'x'+g.y:g.wx+'x'+g.wy,mode=g.fs?'fullscreen':'window';
-  if(/^\d{3,4}x\d{3,4}$/.test(res)&&(res!==s.resolution||mode!==s.displayMode))await api('settings',{resolution:res,displayMode:mode}).catch(()=>{});}}
+  if(/^\d{3,4}x\d{3,4}$/.test(res)&&(res!==s.resolution||mode!==s.displayMode)){await api('settings',{resolution:res,displayMode:mode}).catch(()=>{});await refreshMe();}}}
  const next=Object.fromEntries(['ArmyOps.ini','User.ini'].filter(n=>typeof files[n]==='string'&&files[n].trim()).map(n=>[n,files[n]]));
  if(!Object.keys(next).length||Object.keys(next).every(n=>cur[n]===next[n]))return;
  try{await api('settings',{ini:{...cur,...next}});await refreshMe();}catch(e){console.warn('native ini not saved',e.message);}}
@@ -907,7 +910,7 @@ async function playNative(srv){
  const say=(k,bad)=>{const m=t(k);if(st&&server){st.textContent=m;st.className='detail-status'+(bad?' bad':'');}toast(m);};
  if(nativeOn)return say('nativeRunning',true);
  // Native address: nativeAddress / native ("host:port", match servers) or the public game port on this host.
- const na=/^([A-Za-z0-9.-]+):(d{1,5})$/.exec(String(srv?.nativeAddress||srv?.native||''));
+ const na=/^([A-Za-z0-9.-]+):(\d{1,5})$/.exec(String(srv?.nativeAddress||srv?.native||''));
  const host=na?na[1]:location.hostname,port=server?Number(na?na[2]:srv.publicPort||srv.publicPorts?.['1716']):0;if(server&&!(port>0))return say('nativeNoPort',true);
  const settings=nativeSettings({...DEFAULTS,...localSettings()});
  if(server)nativeCard('ncPacCheck',(srv.name||'')+' · PAC');
@@ -1104,7 +1107,7 @@ $('#psAvatarPick').onclick=()=>$('#avatarFile').click();
 // Email (mail.py): add or change with a 6-digit code, confirm link again, remove; optional mails on / off.
 function paintEmail(){const s=me?.emailState||{email:me?.email||'',verified:false};
  $('#psEmailState').textContent=!s.email?t('psEmailNone'):s.verified?t('psEmailOk',{e:s.email}):t('psEmailUnverified',{e:s.email});
- $('#psEmail').value='';$('#psCodeRow').classList.add('hidden');$('#psEmailResend').classList.toggle('hidden',!s.email||s.verified||!me?.mailOn);$('#psEmailRemove').classList.toggle('hidden',!s.email);
+ $('#psEmail').value='';$('#psCodeRow').classList.toggle('hidden',!s.pending);$('#psEmailResend').classList.toggle('hidden',!s.email||s.verified||!me?.mailOn);$('#psEmailRemove').classList.toggle('hidden',!s.email);
  $('#psMailSocial').checked=me?.settings?.mailSocial!==false;$('#psMailProgress').checked=me?.settings?.mailProgress!==false;
  $('#psEmailSend').disabled=!me?.mailOn;$('#psEmail').disabled=!me?.mailOn;if(!me?.mailOn)$('#psEmailState').textContent+=' '+t('mailUnavailable');}
 $('#psEmailForm').onsubmit=async e=>{e.preventDefault();const v=$('#psEmail').value.trim();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v))return psMessage(false,t('psEmailBad'));
@@ -1120,10 +1123,10 @@ $('#forgotForm').onsubmit=async e=>{e.preventDefault();const who=$('#forgotWho')
 let resetToken=null;
 async function openReset(tok){resetToken=tok;history.replaceState(null,'',location.pathname);open('reset');$('#resetAlert').classList.add('hidden');$('#resetForm').reset();
  try{const r=await api('password/reset?t='+encodeURIComponent(tok));$('#resetNote').textContent=t('resetNote',{n:r.username});$('#resetForm').classList.remove('hidden');}
- catch(err){$('#resetNote').textContent=err.message;$('#resetForm').classList.add('hidden');}}
+ catch(err){$('#resetNote').textContent=err.message+' ';const a=el('a','',t('forgotSend'));a.href='#';a.dataset.open='forgot';$('#resetNote').appendChild(a);$('#resetForm').classList.add('hidden');}}
 $('#resetForm').onsubmit=async e=>{e.preventDefault();const a=$('#resetNew').value,b=$('#resetRepeat').value,fail=m=>{$('#resetMsg').textContent=m;$('#resetAlert').className='alert';};
  if(a.length<8)return fail(t('at_least_8_characters'));if(a!==b)return fail(t('resetMismatch'));
- try{await api('password/reset',{token:resetToken,password:a});resetToken=null;toast(t('resetDone'));open('auth');}catch(err){fail(err.message);}};
+ try{await api('password/reset',{token:resetToken,password:a});resetToken=null;me=null;await refreshMe();toast(t('resetDone'));open('auth');}catch(err){fail(err.message);}};
 $('#psAvatarRemove').onclick=async()=>{try{await api('avatar',{avatar:null});await refreshMe();loadProfileSettings();psMessage(true,t('saved'));}catch(err){psMessage(false,err.message);}};
 // Name change: once per 24 hours (the server enforces it; /api/me and a refused rename say when it is possible again).
 const fmtLeft=ms=>{const mins=Math.max(1,Math.ceil(ms/60000)),h=Math.floor(mins/60),m=mins%60;return h?t('durHM',{h,m}):t('durM',{m});};
@@ -1664,7 +1667,7 @@ async function renderRoute(){const h=decodeURIComponent(location.hash||'');let m
  if((m=/^#\/map\/(.+)$/.exec(h))){trackerUI.setMap(m[1]);return renderTracker();}   // map ranking (jacket map names)
  if((m=/^#\/clan\/(.+)$/.exec(h)))return renderClan(m[1]);
  if((m=/^#\/reset\/([\w-]+)$/.exec(h)))return openReset(m[1]);
- if(h==='#/settings'){hidePages();if(!me){afterAuth='profileSettings';return open('auth');}return open('profileSettings');}
+ if(h==='#/settings'){history.replaceState(null,'',location.pathname+location.search);hidePages();if(!me){afterAuth='profileSettings';return open('auth');}return open('profileSettings');}
  if(h==='#/ranked')return mmUI.render();
  if(h.startsWith('#/')||h==='#'||h==='')hidePages();}
 window.addEventListener('hashchange',route);

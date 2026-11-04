@@ -24,6 +24,7 @@ function setSectionKey(text,section,key,value){
 class NativeGame extends EventEmitter{
  // check(files, stage) -> {violations, fixed} from the server's settings policy (or null when it can't be reached)
  constructor({gameDir,helper,log,check}){super();this.gameDir=gameDir;this.helper=helper;this.log=log||(()=>{});this.check=check||(async()=>null);this.proc=null;this.state='idle';this.info=null;}
+ _readDefault(name){try{return fs.readFileSync(path.join(this.system,INI_DEFAULTS[name]),'latin1');}catch{return '';}}
  _read(name){for(const f of [name,INI_DEFAULTS[name]]){try{return fs.readFileSync(path.join(this.system,f),'latin1');}catch{}}return '';}
  // The ini files ArmyOps.exe starts with: the player's own files from the account (the same ones the browser uses) or
  // the ones on disk, then the launcher's settings for the Windows engine (settings.set), then the player name.
@@ -31,6 +32,8 @@ class NativeGame extends EventEmitter{
  async prepareIni(settings,name){
   const base=settings&&typeof settings.base==='object'&&settings.base||{};let files={};
   for(const n of INI_FILES)files[n]=typeof base[n]==='string'&&base[n].trim()?base[n]:this._read(n);
+  {const def=this._readDefault('ArmyOps.ini');const paths=(def.match(/^\[Core\.System\][\s\S]*?(?=^\[|(?![\s\S]))/mi)||[''])[0].split(/\r?\n/).filter(l=>/^Paths\s*=/i.test(l));
+   if(paths.length)files['ArmyOps.ini']=files['ArmyOps.ini'].replace(/^(\[Core\.System\]\s*$)([\s\S]*?)(?=^\[|(?![\s\S]))/mi,(m,h,body)=>h+'\r\n'+paths.join('\r\n')+'\r\n'+body.split(/\r?\n/).filter(l=>l&&!/^Paths\s*=/i.test(l)).join('\r\n')+'\r\n\r\n');}
   for(const s of Array.isArray(settings&&settings.set)?settings.set:[]){
    if(!INI_FILES.includes(s.file)||!/^[\w.]{1,64}$/.test(String(s.section))||!/^\w{1,64}$/.test(String(s.key))||!/^[\w.\-]{0,64}$/.test(String(s.value)))continue;
    files[s.file]=setSectionKey(files[s.file],s.section,s.key,s.value);}

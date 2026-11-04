@@ -297,3 +297,7 @@ body.scrolled .pblur{opacity:var(--sc,1)}
 .foot-qr:hover{color:var(--aac-text)}.foot-qr:hover img{transform:scale(1.04)}
 @media (hover:none) and (max-width:700px){.foot-qr img{width:88px;height:88px}}
 .foot-qr-t{display:flex;align-items:center;gap:8px;font:600 14px/1.2 var(--aac-font-display);letter-spacing:.1em;text-transform:uppercase;color:#aab4ff}.foot-qr-t svg{width:18px;height:18px;flex:none}.foot-qr:hover .foot-qr-t{color:#c9d0ff}
+/* Phones (audit 4 Nov): the home ranking keeps #, player, honor and K/D; code samples on /host wrap. */
+@media (max-width:480px){.rk th,.rk td{padding:8px 6px}.rk th:nth-child(4),.rk td.kills{display:none}.rk .pl{gap:6px}}
+.legal-doc pre{white-space:pre-wrap;overflow-wrap:anywhere;background:rgba(255,255,255,.05);padding:12px 14px;border-radius:8px;font-size:13px}
+.legal-doc code{overflow-wrap:anywhere}

@@ -243,3 +243,16 @@
 .ind-chip .meter{height:6px}.ind-chip .ind-pct{font-size:15px}
 a.mname{color:inherit;text-decoration:none;font-weight:600}a.mname:hover{color:var(--aac-gold-text);text-decoration:underline}
 @media (max-width:760px){.ind-row{grid-template-columns:1fr}}
+/* Phones (audit 4 Nov): ranking tables scroll sideways inside their panel instead of widening the page; the Tracker
+   tabs scroll as one row. */
+@media (max-width:760px){
+ .rk-table{overflow-x:auto;-webkit-overflow-scrolling:touch}
+ .rk-table .rk-row{min-width:max-content}
+ .tk-tabs,.tk-period{overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none;max-width:100%}
+ .tk-tabs::-webkit-scrollbar,.tk-period::-webkit-scrollbar{display:none}
+ .tk-tabs>button,.tk-period>button{flex:none}
+}
+
+/* Audit 4 Nov: the jacket's maps table and match history scroll sideways when the window is narrower than the rows */
+.maps-list,.match-list{overflow-x:auto}
+@media (max-width:1300px){.panel.maps-wide .mrow,.hrow{min-width:max-content}}

@@ -68,7 +68,7 @@ EVENTS={
 WAITING={'profile.comment':'Profile comments are not built yet'}
 OPTIONAL={'social':'mailSocial','progress':'mailProgress'}
 # Per recipient and template: at most this many in an hour (codes and resets can be asked for again and again).
-HOURLY={'verify-code':5,'reset-password':3,'google-confirm':5,'welcome':3}
+HOURLY={'verify-code':5,'reset-password':3,'google-confirm':5,'welcome':3,'friend-request':3}
 DEFAULT_CONFIG={'enabled':False,
  'sender':{'name':'AAO285','address':'no-reply@aao285.gg','host':'smtp.dpoczta.pl','port':465,'security':'ssl','user':'no-reply@aao285.gg'},
  'inbox':{'name':'AAO285 Command','address':'admin@aao285.gg','imapHost':'imap.dpoczta.pl','imapPort':993,'smtpHost':'smtp.dpoczta.pl','smtpPort':465,'user':'admin@aao285.gg'},
@@ -258,9 +258,9 @@ class Mail:
         to=str(to or '').strip()
         if not EMAIL.match(to):raise MailError(400,'Not an email address: '+to)
         subject,body,text=self.render(key,values,unsub)
-        now=time.time();row={'id':secrets.token_hex(6),'at':int(now),'to':to,'template':key,'event':event,'subject':subject,'user':(user or {}).get('username'),'by':by,'status':'queued','tries':0}
-        cap=HOURLY.get(key)
-        if cap and sum(1 for r in self.recent if r['to'].lower()==to.lower() and r['template']==key and r['at']>now-3600 and r['status'] in ('sent','queued'))>=cap:row['status']='limited'
+        now=time.time();row={'id':secrets.token_hex(6),'at':int(now),'to':to,'template':key,'event':event,'subject':re.sub(r'\b\d{6}\b','******',subject),'user':(user or {}).get('username'),'by':by,'status':'queued','tries':0}
+        cap=HOURLY.get(key,10)
+        if cap and sum(1 for r in self.recent if r['to'].lower()==to.lower() and r['template']==key and r['at']>now-3600 and r['status'] in ('sent','queued','retry'))>=cap:row['status']='limited'
         elif len([t for t in self.sent_at if t>now-3600])>=int(self.cfg.get('hourlyLimit') or 300):row['status']='limited';row['error']='hourly limit of the platform'
         elif not self.configured():row['status']='off';row['error']='mail sending is off or not configured'
         self._log(row)
@@ -283,7 +283,8 @@ class Mail:
                 row['tries']+=1;row['error']=str(e)[:300]
                 if row['tries']<=len(RETRY) and not isinstance(e,smtplib.SMTPRecipientsRefused):row['status']='retry';row['wait']=time.time()+RETRY[row['tries']-1];self.q.put((row,m))
                 else:row['status']='failed'
-            self._log(row,update=True)
+            try:self._log(row,update=True)
+            except Exception as e:self.log('mail log failed',repr(e))
     def _message(self,to,m,sender=None,reply=None):
         s=sender or self.cfg['sender'];msg=EmailMessage()
         msg['From']=formataddr((s.get('name') or 'AAO285',s['address']));msg['To']=to;msg['Subject']=m['subject']
@@ -360,7 +361,14 @@ class Mail:
                 s.login(a['user'],p or '')
             finally:s.quit()
             return {'ok':True,'detail':f"SMTP {a['host']}:{a['port']} as {a['user']}"}
-        im=self._imap();im.logout();return {'ok':True,'detail':f"IMAP {self.cfg['inbox']['imapHost']} as {self.cfg['inbox']['user']}"}
+        im=self._imap();im.logout()
+        a=self.cfg['inbox'];p=self._secret('inbox');ctx=ssl.create_default_context()
+        s=smtplib.SMTP_SSL(a['smtpHost'],int(a['smtpPort']),timeout=15,context=ctx) if int(a['smtpPort'])==465 else smtplib.SMTP(a['smtpHost'],int(a['smtpPort']),timeout=15)
+        try:
+            if int(a['smtpPort'])!=465:s.starttls(context=ctx)
+            s.login(a['user'],p or '')
+        finally:s.quit()
+        return {'ok':True,'detail':f"IMAP {a['imapHost']} and SMTP {a['smtpHost']} as {a['user']}"}
     # ---------- inbox (admin@) ----------
     def _imap(self):
         a=self.cfg['inbox'];p=self._secret('inbox')
@@ -454,8 +462,13 @@ class Mail:
         if not re.match(r'^\d+$',str(uid)):raise MailError(400,'Bad message')
         im=self._imap()
         try:
-            im.select(self._folder(folder));t=next((f['name'] for f in self.folders_of(im) if '\\Trash' in f['flags']),None)
-            if t and t!=folder:im.uid('copy',str(uid),self._folder(t))
-            im.uid('store',str(uid),'+FLAGS','(\\Deleted)');im.expunge()
+            im.select(self._folder(folder));t=next((f['name'] for f in self.folders_of(im) if '\\Trash' in f['flags'] or f['name'].lower() in ('trash','inbox.trash','kosz','deleted items')),None)
+            if not t:raise MailError(400,'This mailbox has no Trash folder; the message stays')
+            if t==folder:raise MailError(400,'The message is already in the trash')
+            typ,_=im.uid('move',str(uid),self._folder(t))
+            if typ!='OK':  # server without MOVE: copy, then remove only this message
+                im.uid('copy',str(uid),self._folder(t));im.uid('store',str(uid),'+FLAGS','(\\Deleted)')
+                try:im.uid('expunge',str(uid))
+                except imaplib.IMAP4.error:pass
         finally:im.logout()
         return {'ok':True}

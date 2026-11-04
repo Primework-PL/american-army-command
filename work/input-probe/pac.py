@@ -66,7 +66,11 @@ class Pac:
    v=s['value']
    if s['kind']=='sha256' and sha and sha==v:return s
    if s['kind']=='module' and base and base==v:return s
-   if s['kind']=='tool' and finding.get('kind')=='tool' and v in tool:return s
+   # tool: only the image name of the process counts (letters and digits compared, so 'Cheat Engine' matches
+   # cheatengine-x86_64.exe). Window titles never ban: a browser tab about a cheat is not a cheat (audit 4 Nov).
+   if s['kind']=='tool' and finding.get('kind')=='tool':
+    img=re.sub(r'[^a-z0-9]','',os.path.basename(finding.get('path') or '').lower().removesuffix('.exe'));sig=re.sub(r'[^a-z0-9]','',v)
+    if img and sig and sig in img:return s
   return None
  def add_signature(self,kind,value,name,by,now=None):
   kind=str(kind);value=str(value or '').strip().lower();name=_clean(name,80).strip()

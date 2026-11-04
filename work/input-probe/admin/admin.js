@@ -392,8 +392,8 @@
   }
   function badge(id, n) { const b = $(id); b.textContent = n || ''; b.classList.toggle('hidden', !n); }
   function navCounts(d) {
-    counts = { reports: d.reportsOpen, bugsNew: d.bugs?.new || 0, down: d.servers.filter(s => s.state !== 'active').length };
-    badge('#navPlayers', d.reportsOpen); badge('#navBugs', d.bugs?.new || 0); badge('#navServers', counts.down);
+    counts = { ...counts, reports: d.reportsOpen, bugsNew: d.bugs?.new || 0, down: d.servers.filter(s => s.state !== 'active').length, ...(d.review != null ? { review: d.review } : {}) };
+    badge('#navMail', counts.review || 0); badge('#navPlayers', d.reportsOpen); badge('#navBugs', d.bugs?.new || 0); badge('#navServers', counts.down);
     $('#hubOnline').textContent = num(d.online); $('#hubOnlineBox').classList.toggle('zero', !d.online);
   }
 
@@ -1427,18 +1427,18 @@
         <td class="wrap mono small">${t.vars.map(esc).join(', ')}</td>
         <td class="act"><button class="btn btn-small btn-outline" data-mtv="${esc(t.key)}">${esc(T('Preview'))}</button><button class="btn btn-small btn-outline" data-mte="${esc(t.key)}">${esc(T('Edit'))}</button><button class="btn btn-small btn-outline" data-mtt="${esc(t.key)}">${esc(T('Test'))}</button>
           ${t.custom ? `<button class="btn btn-small btn-outline" data-mtd="${esc(t.key)}">${esc(T('Delete'))}</button>` : t.overridden ? `<button class="btn btn-small btn-outline" data-mtd="${esc(t.key)}">${esc(T('Original'))}</button>` : ''}</td></tr>`).join('')}</tbody></table></div></section>`;
-    $('[data-mtv]').forEach(b => b.onclick = () => busy(b, () => previewMail({ key: b.dataset.mtv }, b.closest('tr').querySelector('b').textContent)).catch(fail));
-    $('[data-mtt]').forEach(b => b.onclick = async () => {
+    $$('[data-mtv]').forEach(b => b.onclick = () => busy(b, () => previewMail({ key: b.dataset.mtv }, b.closest('tr').querySelector('b').textContent)).catch(fail));
+    $$('[data-mtt]').forEach(b => b.onclick = async () => {
       const r = await modal({ title: T('Test send'), confirm: T('Send'), body: `<p class="hint">${esc(T('The template goes out with its sample values.'))}</p>`,
         fields: [{ name: 'to', label: T('Send to'), type: 'email', required: true, value: localStorage.getItem('aacMailTest') || '' }],
         onSubmit: v => { localStorage.setItem('aacMailTest', v.to); return api('mail/test', { key: b.dataset.mtt, to: v.to }); } });
       if (r) toast(r.status === 'queued' ? T('Test mail queued to {t}', { t: r.to }) : T('Not sent: {e}', { e: r.error || r.status }), r.status !== 'queued');
     });
-    $('[data-mtd]').forEach(b => b.onclick = async () => {
+    $$('[data-mtd]').forEach(b => b.onclick = async () => {
       if (!await confirmAction(T('Delete'), `<p>${esc(T('Remove {k}? A built-in template goes back to the original design.', { k: b.dataset.mtd }))}</p>`, T('Delete'))) return;
       try { await api('mail/template/delete', { key: b.dataset.mtd }); toast(T('Deleted')); route(); } catch (x) { fail(x); }
     });
-    $('[data-mte]').forEach(b => b.onclick = async () => { try { const t = await api('mail/template/' + b.dataset.mte); t.blocks ? builder(t) : htmlEditor(t); } catch (x) { fail(x); } });
+    $$('[data-mte]').forEach(b => b.onclick = async () => { try { const t = await api('mail/template/' + b.dataset.mte); t.blocks ? builder(t) : htmlEditor(t); } catch (x) { fail(x); } });
     $('#mtNew').onclick = () => builder(null);
     $('#mtUpload').onclick = () => { const i = document.createElement('input'); i.type = 'file'; i.accept = '.html,.htm,text/html'; i.onchange = async () => { const f = i.files[0]; if (!f) return; htmlEditor({ key: f.name.toLowerCase().replace(/\.html?$/, '').replace(/[^a-z0-9-]+/g, '-').slice(0, 40), name: f.name, subject: '', html: await f.text(), custom: true, category: 'news' }); }; i.click(); };
   }
@@ -1469,11 +1469,12 @@
       onSubmit: v => { read(); return api('mail/template', { ...v, blocks }); } });
     const form = modal.form, box = $('#mbBlocks', form);
     const draw = () => { box.innerHTML = blocks.map(row).join(''); };
-    const read = () => { blocks = $('.mb-row', box).map(r => { const b = { type: $('[data-k=type]', r).value }; const g = k => $(`[data-k=${k}]`, r)?.value ?? '';
+    const read = () => { blocks = $$('.mb-row', box).map(r => { const b = { type: $('[data-k=type]', r).value }; const g = k => $(`[data-k=${k}]`, r)?.value ?? '';
       if (b.type === 'rows') b.rows = g('rows').split('\n').filter(x => x.trim()).map(x => { const [l, ...v] = x.split('|'); return { label: l.trim(), value: v.join('|').trim() }; });
       else if (b.type !== 'divider') b.text = g('text');
       if (b.type === 'button') b.url = g('url'); if (b.type === 'image') b.src = g('src'); return b; }); };
     draw();
+    box.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('input')) e.preventDefault(); });
     box.addEventListener('change', e => { if (e.target.dataset.k === 'type') { read(); draw(); } });
     box.addEventListener('click', e => { const r = e.target.closest('.mb-row'); if (!r) return; const i = +r.dataset.i; read();
       if (e.target.closest('[data-rm]')) blocks.splice(i, 1); else if (e.target.closest('[data-mv]')) { const j = i + +e.target.closest('[data-mv]').dataset.mv; if (j >= 0 && j < blocks.length) [blocks[i], blocks[j]] = [blocks[j], blocks[i]]; } else return; draw(); });
@@ -1489,8 +1490,8 @@
         <td><select class="input s" data-mat="${esc(a.event)}">${d.templates.map(t => `<option value="${esc(t.key)}" ${t.key === a.template ? 'selected' : ''}>${esc(t.name)}</option>`).join('')}</select></td>
         <td class="nowrap">${esc(T('{a} in 24 h · {b} in 7 days', { a: s.sent24h || 0, b: s.sent7d || 0 }))}${s.failed7d ? `<span class="sub-line"><span class="tag tag-gold">${esc(T('{n} not sent', { n: s.failed7d }))}</span></span>` : ''}${s.last ? `<span class="sub-line faint">${esc(ago(s.last))}</span>` : ''}</td>
         <td><label class="check"><input type="checkbox" data-mae="${esc(a.event)}" ${a.enabled ? 'checked' : ''} ${a.waiting ? 'disabled' : ''}></label></td></tr>`; }).join('')}</tbody></table></div></section>`;
-    $('[data-mae]').forEach(i => i.onchange = () => api('mail/automation', { event: i.dataset.mae, enabled: i.checked }).then(() => toast(i.checked ? T('Automation on') : T('Automation off'))).catch(x => { i.checked = !i.checked; fail(x); }));
-    $('[data-mat]').forEach(s => s.onchange = () => api('mail/automation', { event: s.dataset.mat, template: s.value }).then(() => toast(T('Template changed'))).catch(fail));
+    $$('[data-mae]').forEach(i => i.onchange = () => api('mail/automation', { event: i.dataset.mae, enabled: i.checked }).then(() => toast(i.checked ? T('Automation on') : T('Automation off'))).catch(x => { i.checked = !i.checked; fail(x); }));
+    $$('[data-mat]').forEach(s => s.onchange = () => api('mail/automation', { event: s.dataset.mat, template: s.value }).then(() => toast(T('Template changed'))).catch(fail));
     stamp();
   }
   async function mailLog(gen, tools) {
@@ -1499,9 +1500,9 @@
     const d = await api('mail/log?status=' + enc(st) + '&q=' + enc(q) + '&limit=300'); if (gen !== routeGen) return;
     view.innerHTML = `<section class="panel"><div class="filters"><div class="seg s" role="group">${[['', T('All')], ['sent', T('Sent')], ['failed', T('Failed')], ['off', T('Off')], ['limited', T('Limited')], ['retry', T('Retrying')]].map(([k, l]) => `<button type="button" data-mls="${k}" aria-pressed="${st === k}">${esc(l)}</button>`).join('')}</div>
       <form id="mlSearch" class="search"><input class="input s" name="q" value="${esc(q)}" placeholder="${esc(T('Address, player or subject'))}"></form></div>${logTable(d.rows)}</section>`;
-    $('[data-mls]').forEach(b => b.onclick = () => go('mail/log?status=' + b.dataset.mls + (q ? '&q=' + enc(q) : '')));
+    $$('[data-mls]').forEach(b => b.onclick = () => go('mail/log?status=' + b.dataset.mls + (q ? '&q=' + enc(q) : '')));
     $('#mlSearch').onsubmit = e => { e.preventDefault(); go('mail/log?status=' + st + '&q=' + enc(e.target.q.value.trim())); };
-    stamp(); every(30000, () => mailLog(routeGen, tools));
+    stamp();
   }
   async function mailInbox(gen, tools) {
     const p = params(), folder = p.get('folder') || 'INBOX', uid = p.get('m');
@@ -1513,7 +1514,7 @@
     view.innerHTML = `<div class="mail-inbox"><section class="panel mi-list"><div class="panel-head"><h2>${esc(folder)}</h2><span class="grow"></span><button class="btn btn-small" id="miFolders">${esc(T('Folders'))}</button><button class="btn btn-small btn-primary" id="miNew">${esc(T('Write'))}</button></div>
       ${d.messages.length ? `<ul class="mi-items">${d.messages.map(m => `<li><button type="button" class="mi-item ${m.seen ? '' : 'unread'} ${m.uid === uid ? 'on' : ''}" data-mi="${esc(m.uid)}"><b>${esc(m.from)}</b><span>${esc(m.subject || T('(no subject)'))}</span><span class="faint">${esc(m.at ? ago(m.at) : '')}</span></button></li>`).join('')}</ul>` : empty(T('Nothing here'), '', 'inbox', true)}</section>
       <section class="panel mi-read" id="miRead">${uid ? skeleton(4) : empty(T('Pick a message'), '', 'inbox', true)}</section></div>`;
-    $('[data-mi]').forEach(b => b.onclick = () => go('mail/inbox?folder=' + enc(folder) + '&m=' + b.dataset.mi));
+    $$('[data-mi]').forEach(b => b.onclick = () => go('mail/inbox?folder=' + enc(folder) + '&m=' + b.dataset.mi));
     $('#miNew').onclick = () => composeMail({});
     $('#miFolders').onclick = async () => { try { const f = await api('mail/inbox/folders'); const r = await modal({ title: T('Folders'), confirm: T('Open'), fields: [{ name: 'f', label: T('Folder'), type: 'select', value: folder, options: f.folders.map(x => [x.name, x.name]) }] }); if (r) go('mail/inbox?folder=' + enc(r.f)); } catch (x) { fail(x); } };
     if (uid) {
@@ -1545,7 +1546,7 @@
       ${d.rows.map(r => `<tr><td><button class="pname" data-player="${esc(r.username)}"><span>${esc(r.username)}</span></button>${r.country ? ' ' + flag(r.country, 'flag s') : ''}<span class="sub-line faint">${esc(r.providers.join(', '))}</span></td><td>${esc(r.email || '-')}</td><td class="nowrap">${esc(ago(r.created))}</td>
         <td class="act"><button class="btn btn-small btn-primary" data-rv="${esc(r.username)}" data-to="approved">${esc(T('Approve'))}</button><button class="btn btn-small btn-outline" data-rv="${esc(r.username)}" data-to="rejected">${esc(T('Reject'))}</button></td></tr>`).join('')}</tbody></table></div>`
         : empty(T('Nothing here'), esc(T('No account waits for review.')), 'shield')}</section>`;
-    $('[data-rv]').forEach(b => b.onclick = async () => {
+    $$('[data-rv]').forEach(b => b.onclick = async () => {
       const rej = b.dataset.to === 'rejected';
       const r = await modal({ title: rej ? T('Reject {p}', { p: b.dataset.rv }) : T('Approve {p}', { p: b.dataset.rv }), confirm: rej ? T('Reject') : T('Approve'), danger: rej,
         fields: rej ? [{ name: 'reason', label: T('Reason (sent to the player)'), type: 'textarea', max: 300, required: true }] : [],
@@ -1587,7 +1588,7 @@
         else await api('mail/settings', body);
         toast(T('Mail settings saved')); route();
       } catch (x) { fail(x); } };
-    $('[data-mtest]').forEach(b => b.onclick = () => busy(b, async () => { try { const r = await api('mail/settings/test', { which: b.dataset.mtest }); toast(r.detail, false, T('Connected')); } catch (x) { toast(x.message, true); } }));
+    $$('[data-mtest]').forEach(b => b.onclick = () => busy(b, async () => { try { const r = await api('mail/settings/test', { which: b.dataset.mtest }); toast(r.detail, false, T('Connected')); } catch (x) { toast(x.message, true); } }));
   }
 
   VIEWS.settings = async gen => {

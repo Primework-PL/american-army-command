@@ -189,13 +189,13 @@
 
 <!-- Forgot password and the reset link from the email (#/reset/<token>) -->
 <div class="overlay hidden" id="forgotOverlay"><section id="forgot" class="window w480" role="dialog" aria-modal="true" aria-labelledby="forgotTitle">
-  <h2 id="forgotTitle" data-i18n="forgotTitle">Forgot your password?</h2><p class="note" data-i18n="forgotNote"></p>
+  <div class="modal-head"><h2 id="forgotTitle" data-i18n="forgotTitle">Forgot your password?</h2><button type="button" class="btn btn-outline" data-close data-i18n="close">Close</button></div><p class="note" data-i18n="forgotNote"></p>
   <form id="forgotForm" class="form" novalidate><div class="alert hidden" id="forgotAlert" role="alert"><span class="d" id="forgotMsg"></span></div>
     <div class="field"><label class="label" for="forgotWho" data-i18n="forgotWho">Player name or email</label><input class="input" id="forgotWho" name="who" autocomplete="username" spellcheck="false" required></div>
     <div class="actions"><button type="button" class="btn btn-ghost" data-open="auth" data-i18n="back">Back</button><button type="submit" class="btn btn-primary" data-i18n="forgotSend">Send the link</button></div></form>
 </section></div>
 <div class="overlay hidden" id="resetOverlay"><section id="reset" class="window w480" role="dialog" aria-modal="true" aria-labelledby="resetTitle">
-  <h2 id="resetTitle" data-i18n="resetTitle">Set a new password</h2><p class="note" id="resetNote"></p>
+  <div class="modal-head"><h2 id="resetTitle" data-i18n="resetTitle">Set a new password</h2><button type="button" class="btn btn-outline" data-close data-i18n="close">Close</button></div><p class="note" id="resetNote"></p>
   <form id="resetForm" class="form" novalidate><div class="alert hidden" id="resetAlert" role="alert"><span class="d" id="resetMsg"></span></div>
     <div class="field"><label class="label" for="resetNew" data-i18n="newPassword">New password</label><input class="input" id="resetNew" name="password" type="password" minlength="8" autocomplete="new-password" required></div>
     <div class="field"><label class="label" for="resetRepeat" data-i18n="resetRepeat">Repeat the new password</label><input class="input" id="resetRepeat" name="repeat" type="password" minlength="8" autocomplete="new-password" required></div>

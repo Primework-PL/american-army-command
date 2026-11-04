@@ -220,7 +220,7 @@ class Handler(SimpleHTTPRequestHandler):
    # Mail previews and inbox messages (mail_admin.py): a document of its own for a sandboxed frame in the console,
    # inline styles and https pictures only, no scripts (nginx gives /api/admin/mail/render/ the same policy).
    data=body['__html__'].encode();self.send_response(status);self.send_header('Content-Type','text/html; charset=utf-8');self.send_header('Content-Length',str(len(data)))
-   self.send_header('Content-Security-Policy',"default-src 'none'; img-src https: data:; style-src 'unsafe-inline'; font-src https: data:; frame-ancestors 'self'");self.send_header('Cache-Control','no-store')
+   self.send_header('Content-Security-Policy',body.get('__csp__') or "default-src 'none'; img-src https: data:; style-src 'unsafe-inline'; font-src https: data:; frame-ancestors 'self'");self.send_header('Cache-Control','no-store')
    self.end_headers_plain();self.wfile.write(data);return
   data=json.dumps(body,ensure_ascii=False).encode();self.send_response(status);self.send_header('Content-Type','application/json; charset=utf-8');self.send_header('Content-Length',str(len(data)))
   if new is not None:self.send_header('Set-Cookie',f"aa_admin={new}; Path=/api/admin; HttpOnly; Secure; SameSite=Strict; Max-Age={8*3600 if new else 0}")

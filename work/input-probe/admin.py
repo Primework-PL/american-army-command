@@ -259,6 +259,7 @@ class AdminConsole:
                 'accounts':len(users),'online':self.accounts.online(),'onlineGame':self.accounts.online('game'),
                 'vip':sum(1 for u in users if self.accounts.is_vip(u)),'banned':sum(1 for u in users if self.accounts.active_ban(u)),
                 'staff':sum(1 for u in users if self.accounts.role(u)!='player'),'newToday':sum(1 for u in users if (u.get('created') or 0)>now-86400),
+                'review':sum(1 for u in users if (u.get('review') or {}).get('status')=='pending'),
                 'reportsOpen':sum(1 for r in reports if r.get('status','open')=='open'),'reportsToday':sum(1 for r in reports if r.get('at',0)>now-86400),
                 'sanctionsToday':bans,'failedLogins24h':failed,'servers':servers,'system':system,'services':self.services(),'alerts':alerts,
                 'tracker':{'players':len(tracked),'lastAt':last or None,'minPlayers':getattr(self.tracker,'min_players',None)}}

@@ -6,10 +6,11 @@ mailbox passwords and sending to players need the step-up confirmation (2FA code
 import re,secrets,time
 from mail import MailError,CATALOG,EVENTS,WAITING,EMAIL
 
-def view(M,html):
+INBOX_CSP="default-src 'none'; img-src data: https://aao285.gg https://play.aao285.gg; style-src 'unsafe-inline'; frame-ancestors 'self'"
+def view(M,html,csp=None):
     """Keep a rendered document for 10 minutes; the console shows it in a sandboxed frame (/api/admin/mail/render/<id>)."""
     if not hasattr(M,'previews'):M.previews={}
-    now=time.time();M.previews={k:v for k,v in M.previews.items() if v[0]>now};vid=secrets.token_hex(8);M.previews[vid]=(now+600,html);return vid
+    now=time.time();M.previews={k:v for k,v in M.previews.items() if v[0]>now};vid=secrets.token_hex(8);M.previews[vid]=(now+600,html,csp);return vid
 def handle(console,method,rest,query,body,who,ip):
     M=console.mail;A=console.accounts;audit=lambda act,target='',detail=None:console.audit(who,act,target,detail,ip)
     try:
@@ -28,13 +29,13 @@ def handle(console,method,rest,query,body,who,ip):
             m=re.fullmatch(r'inbox/(\d+)',rest)
             if m:
                 r=M.read(m.group(1),query.get('folder','INBOX'))
-                if r.get('html'):r['view']=view(M,r.pop('html'))
+                if r.get('html'):r['view']=view(M,r.pop('html'),INBOX_CSP)  # no remote pictures: tracking pixels would tell the sender
                 return 200,r,None
             if rest=='review':return 200,{'rows':A.review_queue(),'enabled':bool(M.cfg.get('review'))},None
             m=re.fullmatch(r'render/([a-f0-9]{16})',rest)
             if m:
                 h=M.previews.get(m.group(1))
-                return (200,{'__html__':h[1]},None) if h and h[0]>time.time() else (404,{'__html__':'<p>Preview expired</p>'},None)
+                return (200,{'__html__':h[1],'__csp__':h[2] if len(h)>2 else None},None) if h and h[0]>time.time() else (404,{'__html__':'<p>Preview expired</p>'},None)
             raise MailError(404,'Unknown mail address')
         # ---------- POST ----------
         if rest=='preview':
@@ -74,7 +75,13 @@ def handle(console,method,rest,query,body,who,ip):
             t=M.template(str(body.get('key')));vals={'username':user['username'] if user else '',**(body.get('values') or {})}
             row=M.send(target,t['key'],vals,event='manual',user=user,by=who);audit('mail.send',t['key'],{'to':target,'player':user['username'] if user else None,'status':row['status']});return 200,row,None
         if rest=='settings':
-            if body.get('senderPassword') or body.get('inboxPassword'):console.step_up(who,body.get('code'))
+            # a changed host, port or login could send the saved password elsewhere (connection test): confirm, and the
+            # saved password of that mailbox is dropped unless a new one comes with the change
+            moved=[part for part,keys in (('sender',('host','port','user')),('inbox',('imapHost','imapPort','smtpHost','smtpPort','user')))
+                   if isinstance(body.get(part),dict) and any(k in body[part] and str(body[part][k]).strip()!=str(M.cfg[part].get(k)) for k in keys)]
+            if body.get('senderPassword') or body.get('inboxPassword') or moved:console.step_up(who,body.get('code'))
+            for part in moved:
+                if not body.get(part+'Password'):M._set_secret(part,None)
             c=M.set_config({k:v for k,v in body.items() if k!='code'})
             audit('mail.settings','',{'enabled':c['enabled'],'review':c['review'],'senderPassword':bool(body.get('senderPassword')),'inboxPassword':bool(body.get('inboxPassword'))});return 200,c,None
         if rest=='settings/test':
@@ -97,3 +104,7 @@ def handle(console,method,rest,query,body,who,ip):
     except MailError as e:
         from admin import AdminError
         raise AdminError(e.status,str(e))
+    except (OSError,EOFError,__import__('imaplib').IMAP4.error,__import__('smtplib').SMTPException) as e:
+        # mailbox unreachable, refused or timed out: a readable answer instead of a dropped request
+        from admin import AdminError
+        raise AdminError(502,'Mailbox error: '+str(e)[:200])

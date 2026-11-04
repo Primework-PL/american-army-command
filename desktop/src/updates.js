@@ -47,32 +47,37 @@ class Updates{
   return u;
  }
  async offer(u=this.info){
-  if(!u||this.busy)return false;
+  if(!u||!u.newer||this.busy||this.dialogOpen)return false;
+  // never during a game: the installer could not replace a running helper, and the match would be lost
+  if(this.gameRunning&&this.gameRunning())return false;
+  this.dialogOpen=true;
   const buttons=u.required?['Update now','Quit']:['Update now','Later'];
   const res=await dialog.showMessageBox(this.win()||undefined,{type:u.required?'warning':'info',title:u.required?'Update required':'Update available',
    message:u.required?`AAO285 ${u.version} is required to play.`:`AAO285 ${u.version} is available.`,
    detail:(u.notes?u.notes+'\n\n':'')+`You have ${app.getVersion()}.`+(process.platform==='win32'?'\nThe installer downloads now and starts by itself.':''),
-   buttons,defaultId:0,cancelId:1,noLink:true});
+   buttons,defaultId:0,cancelId:1,noLink:true}).finally(()=>{this.dialogOpen=false;});
   if(res.response===0)return this.install(u);
   if(u.required)app.quit();
   return false;
  }
  async install(u=this.info){
   if(!u||this.busy)return false;
+  if(!/^https:\/\//i.test(String(u.link||'')))return false;
   if(process.platform!=='win32'||!/\.exe$/i.test(u.link)||!u.sha256){shell.openExternal(u.link);return true;}
   this.busy=true;const w=this.win();const file=path.join(os.tmpdir(),path.basename(new URL(u.link).pathname));
   try{
    this.log('update download',u.link,'->',file);
-   const r=await net.fetch(u.link,{cache:'no-store',bypassCustomProtocolHandlers:true});if(!r.ok||!r.body)throw Error('HTTP '+r.status);
-   const total=Number(r.headers.get('content-length'))||0;const h=crypto.createHash('sha256');const out=fs.createWriteStream(file+'.part');
+   const r=await net.fetch(u.link,{cache:'no-store',bypassCustomProtocolHandlers:true,signal:AbortSignal.timeout(15*60*1000)});if(!r.ok||!r.body)throw Error('HTTP '+r.status);
+   const total=Number(r.headers.get('content-length'))||0;const h=crypto.createHash('sha256');const out=fs.createWriteStream(file+'.part');let outErr=null;out.on('error',e=>{outErr=e;});
    let done=0;const reader=r.body.getReader();
    for(;;){const {value,done:end}=await reader.read();if(end)break;const b=Buffer.from(value);h.update(b);done+=b.length;
-    if(!out.write(b))await new Promise(res=>out.once('drain',res));
+    if(outErr)throw outErr;
+    if(!out.write(b))await new Promise(res=>{out.once('drain',res);out.once('error',res);});
     if(w&&!w.isDestroyed()&&total)w.setProgressBar(done/total);}
    await new Promise((res,rej)=>out.end(e=>e?rej(e):res()));
    const sum=h.digest('hex');if(sum!==u.sha256.toLowerCase())throw Error('SHA-256 does not match ('+sum+')');
    fs.renameSync(file+'.part',file);this.log('update verified',sum,done,'bytes; starting the installer');
-   spawn(file,[],{detached:true,stdio:'ignore'}).unref();
+   await new Promise((res,rej)=>{const c=spawn(file,[],{detached:true,stdio:'ignore'});c.once('error',rej);c.once('spawn',()=>{c.unref();res();});});
    setTimeout(()=>app.quit(),800);return true;
   }catch(e){this.log('update install failed',String(e));try{fs.unlinkSync(file+'.part');}catch{}
    const r=await dialog.showMessageBox(w||undefined,{type:'error',title:'Update',message:'The update could not be installed.',

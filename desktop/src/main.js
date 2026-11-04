@@ -9,9 +9,10 @@ const ROOT=path.join(__dirname,'..');const UI=path.join(ROOT,'ui');const ICON=pa
 const BG='#0b0c0e';
 // Hosts the sign-in flow may visit inside the window (Google and Discord OAuth pages); any other site opens in the
 // system browser.
-const OAUTH_HOSTS=[/^accounts\.google\.com$/,/^accounts\.youtube\.com$/,/^(www\.)?google\.[a-z.]+$/,/^(www\.|canary\.|ptb\.)?discord\.com$/];
+const OAUTH_HOSTS=[/^accounts\.google\.com$/,/^accounts\.youtube\.com$/,/^(www\.)?google\.(com|pl|de|nl|cz|hr|es|fr|co\.uk)$/,/^(www\.|canary\.|ptb\.)?discord\.com$/];
 
-if(!app.requestSingleInstanceLock()){app.quit();}
+// second start: the first window comes to the front (second-instance); this process stops before any setup
+if(!app.requestSingleInstanceLock()){app.exit(0);}
 app.setName('AAO285');
 // Dual-GPU Macs: use the discrete GPU for the game. WebGPU itself is on by default in Electron (Chromium) on macOS
 // and Windows; --unsafe-webgpu turns it on where Chromium still keeps it behind a flag (Linux).
@@ -88,7 +89,7 @@ function saveState(){
  const [width,height]=win.getContentSize();const {x,y}=win.getBounds();config.save({window:{x,y,width,height,maximized:false}});
 }
 function guardNavigation(wc){
- const allowed=url=>{try{const u=new URL(url);if(u.origin===APP_ORIGIN||u.protocol==='file:'||u.protocol==='devtools:')return true;
+ const allowed=url=>{try{const u=new URL(url);if(u.origin===APP_ORIGIN||u.protocol==='devtools:')return true;
   return u.protocol==='https:'&&OAUTH_HOSTS.some(r=>r.test(u.hostname));}catch{return false;}};
  const external=url=>{if(/^(https?|mailto):/i.test(url)){log('external',url);shell.openExternal(url);}};
  wc.on('will-navigate',(e,url)=>{if(!allowed(url)){e.preventDefault();external(url);}});
@@ -203,7 +204,7 @@ function setupSession(){
   :{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),bypassCustomProtocolHandlers:true});
   if(!r.ok)throw Object.assign(Error('HTTP '+r.status),{status:r.status});return r.json();};
  pac=new Pac({gameDir:()=>gameFiles.dir,fetchJson,log});
- nativeGame.on('state',s=>{if(s.state==='joined'||s.state==='playing')pac.watchGame(r=>{log('PAC ban while playing',JSON.stringify(r));nativeGame.close();
+ nativeGame.on('state',s=>{if((s.state==='joined'||s.state==='playing')&&nativeGame.info?.kind==='server')pac.watchGame(r=>{log('PAC ban while playing',JSON.stringify(r));nativeGame.close();
    if(win&&!win.isDestroyed())win.webContents.send('desktop:native',{state:'pac-ban',code:r.code,kind:s.kind});});
   if(s.state==='closed'||s.state==='failed')pac.stopWatch();});
  nativeGame.on('state',s=>{if(win&&!win.isDestroyed()){win.webContents.send('desktop:native',s);
@@ -213,7 +214,7 @@ function setupSession(){
 
 // ---------------- IPC ----------------
 function setupIpc(){
- const fromApp=e=>win&&e.sender===win.webContents;
+ const fromApp=e=>{if(!win||e.sender!==win.webContents)return false;try{return new URL(e.senderFrame?.url||e.sender.getURL()).origin===APP_ORIGIN&&(!e.senderFrame||e.senderFrame===e.sender.mainFrame);}catch{return false;}};
  ipcMain.handle('desktop:info',()=>({version:app.getVersion(),build:BUILD.build,platform:process.platform,arch:process.arch,
   url:START_URL,fullscreen:!!(win&&win.isFullScreen()),gameFiles:gameFiles.summary(),
   native:useNative(),nativeState:nativeGame?nativeGame.state:'idle'}));
@@ -250,7 +251,7 @@ function setupIpc(){
   // A required launcher update blocks every game start (built-in engine too) until it is installed.
   const up=updates.required();if(up){log('play blocked: update',up.version,'required');updates.offer(up);return {...r,ready:false,update:up.version,signedIn:gate.signedIn};}
   return {...r,signedIn:gate.signedIn};});
- ipcMain.handle('desktop:update',e=>fromApp(e)?updates.offer(updates.info||undefined):false);
+ ipcMain.handle('desktop:update',e=>fromApp(e)&&updates.info?.newer?updates.offer(updates.info):false);
  const ui=e=>installer&&e.sender===installer.webContents;
  const guard=fn=>async(e,...a)=>{if(!ui(e))throw Error('not allowed');return fn(...a);};
  ipcMain.handle('files:state',guard(async()=>{if(!gameFiles.sizes)await gameFiles.loadManifest().catch(()=>{});
@@ -272,7 +273,10 @@ function setupIpc(){
 
 // ---------------- start ----------------
 app.on('second-instance',()=>{if(win){if(win.isMinimized())win.restore();win.show();win.focus();}});
-app.on('window-all-closed',()=>{if(gameFiles&&gameFiles.state==='running')gameFiles.pause();app.quit();});
+app.on('window-all-closed',()=>{if(gameFiles&&gameFiles.state==='running')gameFiles.pause();
+ if(nativeGame&&nativeGame.running()){log('quit: closing the game first');nativeGame.once('state',()=>{});nativeGame.close();
+  const t0=Date.now();const wait=setInterval(()=>{if(!nativeGame.running()||Date.now()-t0>15000){clearInterval(wait);app.quit();}},300);return;}
+ app.quit();});
 app.on('before-quit',()=>{if(gameFiles){if(gameFiles.state==='running')gameFiles.pause();gameFiles._saveIndex();}});
 app.whenReady().then(async()=>{
  nativeTheme.themeSource='dark';

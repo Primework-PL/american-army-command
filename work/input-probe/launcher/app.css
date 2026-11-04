@@ -1141,3 +1141,23 @@ body.hub .page-view .page{padding:var(--frame-top) var(--frame-x) calc(var(--fra
  body.hub .server-detail .detail-actions{position:static;margin:0;padding:4px 0 0;background:none}
  body.hub .filters>.seg{flex:1 1 100%}body.hub .filters>.seg button{flex:1}
 }
+/* Phones without the hub (guests, the landing page): the top bar is compact and the landing copy starts under it and
+   scrolls, instead of growing upwards behind the bar; dialogs sit above the bar with small margins (audit 4 Nov). */
+@media (max-width:760px){
+ body:not(.hub) .topbar{padding:10px 12px;gap:8px 8px}
+ body:not(.hub) .topbar .logo img{height:36px}
+ body:not(.hub) .topbar nav{gap:6px}
+ body:not(.hub) .topbar nav .btn-top,body:not(.hub) .topbar nav .lang-current{height:36px;padding:0 10px;font-size:13px}
+ body:not(.hub) .home{top:var(--topbar-h,112px);overflow-y:auto;align-items:flex-start;align-content:flex-start;padding:12px 16px 28px;gap:18px}
+ body:not(.hub) .home .copy{gap:14px}
+ body:not(.hub) .hero{font-size:clamp(34px,11.5vw,50px)}
+ .overlay{z-index:35;padding:10px 8px calc(10px + env(safe-area-inset-bottom))}
+ .window{padding:22px 16px 24px;gap:18px}
+ .window .actions{flex-wrap:wrap}.window .actions>.btn{flex:1 1 auto}
+}
+@media (max-width:760px){body:not(.hub) .page-view .page{padding-top:calc(var(--topbar-h,112px) + 12px)}}
+
+/* Audit 4 Nov: server class labels never push the server name out; chat keeps its own scroll on phones */
+.browser .srow .tag{min-width:0;overflow:hidden;text-overflow:ellipsis;max-width:46%}
+.browser .srow .sname{flex:0 1 auto;min-width:40%}
+@media (max-width:760px){body.hub .overlay-wide>.window.chat-window{height:100%;min-height:0}.browser .srow .tag{max-width:100%}}

@@ -11,7 +11,8 @@ const EventEmitter=require('events');const fs=require('fs');const fsp=fs.promise
 const INDEX='aao285-install.json';const CHUNK=8*1024*1024;const PARALLEL=8;const MARGIN=256*1024*1024;
 // The player's own settings: installed once from the server, then written by the game (and by the launcher before a
 // native start: the player name). Kept as they are by Check files and the startup check, never downloaded again.
-const LOCAL_CONFIG=new Set(['System/User.ini']);
+// the player's own ini files: rewritten by the game and the launcher, never checked against the server or re-downloaded
+const LOCAL_CONFIG=new Set(['System/User.ini','System/ArmyOps.ini']);
 
 class GameFiles extends EventEmitter{
  constructor({dir,origin,fetch,preloadDir,log}){

@@ -55,7 +55,8 @@ assert p.last_hwid('ZIBI')==HW
 p.add_signature('module','evilhook.dll','D3D hook','admin')
 r=p.report(v,'process',[{'kind':'module','path':'C:/x/EvilHook.dll'}],'d'*64);assert r['action']=='ban',r
 w={'id':'u3','username':'third'}
-r=p.report(w,'process',[{'kind':'tool','detail':'cheatengine-x86_64.exe Cheat Engine 7.5'}]);assert r['action']=='ban',r
+r=p.report(w,'process',[{'kind':'tool','path':'chrome.exe','detail':'chrome.exe Cheat Engine tutorial - YouTube'}]);assert r['action']!='ban',r  # a window title never bans
+r=p.report(w,'process',[{'kind':'tool','path':'cheatengine-x86_64.exe','detail':'cheatengine-x86_64.exe Cheat Engine 7.5'}]);assert r['action']=='ban',r
 assert acc.bans['third']['until'] is None and chat.lines[-1]==('third','Cheat Engine')
 p.manual_ban('fifth','Aimbot (demo review)','admin');assert acc.bans['fifth']['reason']=='PAC PAC-M01: Aimbot (demo review)' and chat.lines[-1]==('fifth','Aimbot (demo review)')
 try:p.manual_ban('x','ab','admin');raise SystemExit('short reason')
