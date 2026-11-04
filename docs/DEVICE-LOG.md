@@ -3,6 +3,21 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-04 [PC] Staff admin message (option built, MAC test); VDS test files synced
+
+- **Staff "sufficient rights to be a player administrator" (OWNER-TASKS 11):** the text is not plain in the 2.8.5
+  packages; the server gives staff bAdmin + bPlayerAdmin, and Default.ini says player admins need the AA
+  authorization we run without. 95e74e6 (server-control.mjs deployed, inactive): AAC_ADMIN_NO_PLAYER_FLAG=1 in
+  /opt/aac/servers/<id>.env sets only bAdmin. **MAC:** with a staff headless client on a local server, check the message
+  is gone and kick / restartmap / say still work with only bAdmin; then the PC sets it on pl1/pl2 (safe restart).
+  The PC could not test it: a join without the launcher is kicked by PAC before the admin login (correct).
+- Live server-control.mjs was the pre-map-vote version (2c039bc not deployed); the new one only adds knownMaps to the
+  export (compatible with the live aa-server.mjs, which stays pre-map-vote).
+- **VDS tests:** deploys had copied code only, so 7 test files were old and 7 missing (test-matchmaking.py expected 7
+  maps, the pool has 8 since Pool Day). All 90 test-* files are synced from main; the 29 Python tests of npm test pass
+  in a copy of the live folder. 7 engine-translation tests (catch-transfer, continuation-lift, guest-thread,
+  lift-movmskps, nested-compare, setjmp3, window-callback) need the MAC tools; not in npm test.
+
 ## 2026-11-04 [PC] Browser: game menu changes go into the account on leave (OWNER-TASKS 10)
 
 - 04d6ffd (live, backup /root/backup-ini-2231): test-core.mjs snapshots the ini files after appInit (iniAtStart) and
