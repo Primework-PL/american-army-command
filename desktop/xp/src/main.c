@@ -36,8 +36,8 @@ static char sv[S_N][24];static double nv[S_N];
 enum{R_SEG,R_RANGE,R_CHECK,R_SELECT};
 typedef struct{int s,type,tab;const WCHAR *en,*pl,*hen,*hpl;double mn,mx,st;int fmt;int nopt;const char *ov[3];const WCHAR *oen[3],*opl[3];}srow;
 static const srow ROWS[]={
- {S_DISPLAY,R_SEG,0,L"Display mode",L"Tryb wyświetlania",L"Full screen or a window, used when the game starts.",L"Pełny ekran albo okno, przy starcie gry.",0,0,0,0,2,{"window","fullscreen"},{L"Window",L"Fullscreen"},{L"Okno",L"Pełny ekran"}},
- {S_RES,R_SELECT,0,L"Game resolution",L"Rozdzielczość gry",L"The size ArmyOps.exe starts with. 1920 x 1080 works on every Full HD screen.",L"Rozmiar, z jakim startuje ArmyOps.exe. 1920 x 1080 działa na każdym ekranie Full HD.",0,0,0,0,0,{0},{0},{0}},
+ {S_DISPLAY,R_SEG,0,L"Display mode",L"Tryb wyświetlania",L"Auto starts the game full screen. Changes made in the game's own menu come back here.",L"Auto uruchamia grę na pełnym ekranie. Zmiany z menu gry wracają tutaj.",0,0,0,0,3,{"auto","window","fullscreen"},{L"Auto",L"Window",L"Fullscreen"},{L"Auto",L"Okno",L"Pełny ekran"}},
+ {S_RES,R_SELECT,0,L"Game resolution",L"Rozdzielczość gry",L"Auto: your screen, at most Full HD. A size set in the game's menu comes back here.",L"Auto: Twój ekran, najwyżej Full HD. Rozmiar ustawiony w menu gry wraca tutaj.",0,0,0,0,0,{0},{0},{0}},
  {S_TEX,R_SEG,0,L"Texture quality",L"Jakość tekstur",L"Low and Medium load smaller textures (older graphics cards).",L"Niska i Średnia wczytują mniejsze tekstury (starsze karty graficzne).",0,0,0,0,3,{"low","medium","high"},{L"Low",L"Medium",L"High"},{L"Niska",L"Średnia",L"Wysoka"}},
  {S_BRIGHT,R_RANGE,0,L"Brightness",L"Jasność",L"Helps on dark maps and night missions.",L"Pomaga na ciemnych mapach i nocnych misjach.",.5,1.5,.05,2,0,{0},{0},{0}},
  {S_CONTRAST,R_RANGE,0,L"Contrast",L"Kontrast",L"How punchy the in-game image looks.",L"Jak wyrazisty jest obraz w grze.",.5,1.5,.05,2,0,{0},{0},{0}},
@@ -52,25 +52,63 @@ static const srow ROWS[]={
 static const WCHAR *TABS_EN[6]={L"VIDEO",L"AUDIO",L"CONTROLS",L"GAME & NETWORK",L".INI FILES",L"GAME FILES"};
 static const WCHAR *TABS_PL[6]={L"OBRAZ",L"DŹWIĘK",L"STEROWANIE",L"GRA I SIEĆ",L"PLIKI .INI",L"PLIKI GRY"};
 
-static void set_defaults(void){strcpy(sv[S_DISPLAY],"window");strcpy(sv[S_RES],"1024x768");strcpy(sv[S_TEX],"high");strcpy(sv[S_NET],"standard");
+static void set_defaults(void){strcpy(sv[S_DISPLAY],"auto");strcpy(sv[S_RES],"auto");strcpy(sv[S_TEX],"high");strcpy(sv[S_NET],"standard");
  nv[S_BRIGHT]=nv[S_CONTRAST]=nv[S_GAMMA]=1;nv[S_MASTER]=nv[S_EFFECTS]=nv[S_MUSIC]=1;nv[S_SENS]=3;nv[S_INVERT]=0;}
 static void settings_from(json *s){int i;if(!s)return;for(i=0;i<S_N;i++){json *v=json_get(s,SKEY[i]);if(!v)continue;
  if(v->type==J_STR)snprintf(sv[i],sizeof sv[i],"%s",v->s);else if(v->type==J_NUM||v->type==J_BOOL)nv[i]=v->num;}}
 
+static void save_settings(void);
 /* launcher.js nativeSettings: the account settings as ini values for ArmyOps.exe */
 static void push(game_start *g,int file,const char *sec,const char *key,const char *val){ini_set_t *s;if(g->nset>=40)return;s=&g->set[g->nset++];s->file=file;
  snprintf(s->section,sizeof s->section,"%s",sec);snprintf(s->key,sizeof s->key,"%s",key);snprintf(s->value,sizeof s->value,"%s",val);}
 static double cl(double v,double a,double b){return v<a?a:v>b?b:v;}
+/* launcher.js autoRes / resolveRes / resolveMode (0.2.0): 'auto' = the screen's real pixels fitted into 1920x1080
+   (aspect kept), full screen. */
+static void auto_res(int *w,int *h){DEVMODEW dm;int sw,sh;double k=1;memset(&dm,0,sizeof dm);dm.dmSize=sizeof dm;
+ if(EnumDisplaySettingsW(NULL,ENUM_CURRENT_SETTINGS,&dm)){sw=dm.dmPelsWidth;sh=dm.dmPelsHeight;}else{sw=GetSystemMetrics(SM_CXSCREEN);sh=GetSystemMetrics(SM_CYSCREEN);}
+ if(sw<640||sh<480){*w=1920;*h=1080;return;}
+ if(1920.0/sw<k)k=1920.0/sw;if(1080.0/sh<k)k=1080.0/sh;*w=(int)(sw*k/2+.5)*2;*h=(int)(sh*k/2+.5)*2;}
+static int res_eff(int *w,int *h){if(!strcmp(sv[S_RES],"ini"))return 0;if(!sv[S_RES][0]||!strcmp(sv[S_RES],"auto")){auto_res(w,h);return 1;}return sscanf(sv[S_RES],"%dx%d",w,h)==2;}
+static int full_eff(void){return strcmp(sv[S_DISPLAY],"window")!=0;}
 static void native_settings(game_start *g){const char *W="WinDrv.WindowsClient",*A="ALAudio.ALAudioSubsystem";char t[24];int w,h,i;
- push(g,0,W,"StartupFullscreen",!strcmp(sv[S_DISPLAY],"fullscreen")?"True":"False");
- if(strcmp(sv[S_RES],"ini")&&sscanf(sv[S_RES],"%dx%d",&w,&h)==2){const char *kx[3]={"WindowedViewportX","FullscreenViewportX","MenuViewportX"},*ky[3]={"WindowedViewportY","FullscreenViewportY","MenuViewportY"};
+ push(g,0,W,"StartupFullscreen",full_eff()?"True":"False");
+ if(res_eff(&w,&h)){const char *kx[3]={"WindowedViewportX","FullscreenViewportX","MenuViewportX"},*ky[3]={"WindowedViewportY","FullscreenViewportY","MenuViewportY"};
   for(i=0;i<3;i++){sprintf(t,"%d",w);push(g,0,W,kx[i],t);sprintf(t,"%d",h);push(g,0,W,ky[i],t);}}
  sprintf(t,"%.6f",cl(0.8*nv[S_BRIGHT],0,1));push(g,0,W,"Brightness",t);sprintf(t,"%.6f",cl(0.7*nv[S_CONTRAST],0,1));push(g,0,W,"Contrast",t);sprintf(t,"%.6f",cl(nv[S_GAMMA],.5,2.5));push(g,0,W,"Gamma",t);
  if(strcmp(sv[S_TEX],"high")){const char *lv=!strcmp(sv[S_TEX],"medium")?"Lower":"Low";const char *k[6]={"TextureDetailInterface","TextureDetailTerrain","TextureDetailWeaponSkin","TextureDetailPlayerSkin","TextureDetailWorld","TextureDetailRenderMap"};for(i=0;i<6;i++)push(g,0,W,k[i],lv);}
- if(nv[S_MASTER]!=1||nv[S_EFFECTS]!=1||nv[S_MUSIC]!=1){sprintf(t,"%.6f",nv[S_MASTER]*nv[S_EFFECTS]);push(g,0,A,"SoundVolume",t);sprintf(t,"%.6f",nv[S_MASTER]*nv[S_MUSIC]);push(g,0,A,"MusicVolume",t);}
- if(nv[S_SENS]!=3){sprintf(t,"%.6f",nv[S_SENS]);push(g,1,"Engine.PlayerInput","MouseSensitivity",t);}
- if(nv[S_INVERT])push(g,1,"Engine.PlayerInput","bInvertMouse","True");
+ /* always written: the account holds what the game had last time (settings_from_game reads the game's changes back) */
+ sprintf(t,"%.6f",cl(nv[S_MASTER]*nv[S_EFFECTS],0,1));push(g,0,A,"SoundVolume",t);sprintf(t,"%.6f",cl(nv[S_MASTER]*nv[S_MUSIC],0,1));push(g,0,A,"MusicVolume",t);
+ sprintf(t,"%.6f",nv[S_SENS]);push(g,1,"Engine.PlayerInput","MouseSensitivity",t);
+ push(g,1,"Engine.PlayerInput","bInvertMouse",nv[S_INVERT]?"True":"False");
  if(strcmp(sv[S_NET],"standard"))push(g,1,"Engine.Player","ConfiguredInternetSpeed",!strcmp(sv[S_NET],"high")?"20000":"10000");}
+
+/* launcher.js settingsFromIni (0.2.0): what the player changed in the game's own menus (resolution, full screen, mouse,
+   volumes, brightness / contrast / gamma) comes back into the launcher and the account after the game, so the next
+   start (here, the Windows app or the browser) keeps it instead of writing the old values over it. */
+static int ini_get(const char *text,const char *section,const char *key,char *out,int n){char head[96];const char *p=text;size_t hl,kl=strlen(key);int in=0;
+ if(!text)return 0;snprintf(head,sizeof head,"[%s]",section);hl=strlen(head);
+ while(*p){const char *eol=strchr(p,'\n');size_t ll=eol?(size_t)(eol-p):strlen(p);while(ll&&(p[ll-1]=='\r'||p[ll-1]==' '||p[ll-1]=='\t'))ll--;
+  if(ll&&*p=='[')in=ll==hl&&!_strnicmp(p,head,hl);
+  else if(in&&ll>kl&&!_strnicmp(p,key,kl)){const char *q=p+kl;while(*q==' '||*q=='\t')q++;
+   if(*q=='='){int m=0;q++;while(*q==' '||*q=='\t')q++;while(q<p+ll&&m<n-1)out[m++]=*q++;out[m]=0;return 1;}}
+  if(!eol)break;p=eol+1;}
+ return 0;}
+static int near_(double a,double b){return a-b<0.005&&b-a<0.005;}
+static void settings_from_game(void){const char *A=g_account_ini[0],*U=g_account_ini[1],*W="WinDrv.WindowsClient",*AL="ALAudio.ALAudioSubsystem";char v[64],x[16],y[16];int ch=0,w,h;double d;
+ if(!A&&!U)return;
+ if(strcmp(sv[S_RES],"ini")&&ini_get(A,W,"StartupFullscreen",v,sizeof v)){int fs=!_stricmp(v,"true");
+  if(ini_get(A,W,fs?"FullscreenViewportX":"WindowedViewportX",x,sizeof x)&&ini_get(A,W,fs?"FullscreenViewportY":"WindowedViewportY",y,sizeof y)){int gx=atoi(x),gy=atoi(y);
+   if(gx>=320&&gx<=9999&&gy>=200&&gy<=9999&&!(res_eff(&w,&h)&&w==gx&&h==gy)){snprintf(sv[S_RES],sizeof sv[S_RES],"%dx%d",gx,gy);ch=1;}}
+  if(fs!=full_eff()){strcpy(sv[S_DISPLAY],fs?"fullscreen":"window");ch=1;}}
+ if(ini_get(U,"Engine.PlayerInput","MouseSensitivity",v,sizeof v)){d=atof(v);if(d>0&&d<=100&&!near_(d,nv[S_SENS])){nv[S_SENS]=(int)(d*100+.5)/100.0;ch=1;}}
+ if(ini_get(U,"Engine.PlayerInput","bInvertMouse",v,sizeof v)&&(!_stricmp(v,"true")||!_stricmp(v,"false"))){int inv=!_stricmp(v,"true");if(inv!=(nv[S_INVERT]!=0)){nv[S_INVERT]=inv;ch=1;}}
+ {double mv=nv[S_MASTER]>0?nv[S_MASTER]:1;
+  if(ini_get(A,AL,"SoundVolume",v,sizeof v)){d=atof(v);if(d>=0&&d<=1&&!near_(d,cl(mv*nv[S_EFFECTS],0,1))){nv[S_EFFECTS]=(int)(cl(d/mv,0,1)*100+.5)/100.0;ch=1;}}
+  if(ini_get(A,AL,"MusicVolume",v,sizeof v)){d=atof(v);if(d>=0&&d<=1&&!near_(d,cl(mv*nv[S_MUSIC],0,1))){nv[S_MUSIC]=(int)(cl(d/mv,0,1)*100+.5)/100.0;ch=1;}}}
+ if(ini_get(A,W,"Brightness",v,sizeof v)){d=atof(v);if(d>=0&&d<=1&&!near_(d,cl(0.8*nv[S_BRIGHT],0,1))){nv[S_BRIGHT]=(int)(d/0.8*100+.5)/100.0;ch=1;}}
+ if(ini_get(A,W,"Contrast",v,sizeof v)){d=atof(v);if(d>=0&&d<=1&&!near_(d,cl(0.7*nv[S_CONTRAST],0,1))){nv[S_CONTRAST]=(int)(d/0.7*100+.5)/100.0;ch=1;}}
+ if(ini_get(A,W,"Gamma",v,sizeof v)){d=atof(v);if(d>=.5&&d<=2.5&&!near_(d,nv[S_GAMMA])){nv[S_GAMMA]=(int)(d*100+.5)/100.0;ch=1;}}
+ if(ch){log_line("settings changed in the game came back into the launcher");save_settings();}}
 
 /* ---- async API ---- */
 typedef struct{int tag,st;json *j;char err[200];}ares;
@@ -253,7 +291,7 @@ static void draw_settings(HDC dc,int W,int H){
     fmt_val(rw,nv[rw->s],v);ui_round(dc,tx+tw+14,ry+16,56,32,6,0x8008090B,0);{int vw=ui_text_w(dc,F_MONO,v,0);ui_text(dc,F_MONO,C_TEXT,tx+tw+14+(56-vw)/2,ry+23,v,0);}
     add_hit(tx-8,ry+14,tw+16,36,H_RANGE,i,0);if(drag_row==i){drag_rect.left=tx;drag_rect.right=tx+tw;}}
    else if(rw->type==R_CHECK){int on=nv[rw->s]!=0;ui_round(dc,ctl+300-56,ry+18,56,28,14,on?A_GOLD:0xFF2A2E33,0);ui_dot(dc,on?ctl+300-56+30:ctl+300-56+4,ry+22,20,0xFFFFFFFF);add_hit(ctl+300-60,ry+14,60,36,H_CHECK,i,0);}
-   else if(rw->type==R_SELECT){WCHAR v[60];int w2,h2;if(!strcmp(sv[S_RES],"ini"))wcscpy(v,T("From ArmyOps.ini","Z ArmyOps.ini"));else if(sscanf(sv[S_RES],"%dx%d",&w2,&h2)==2)_snwprintf(v,60,L"%d × %d%s",w2,h2,w2==1920&&h2==1080?L" (Full HD)":L"");else u2w(sv[S_RES],v,60);
+   else if(rw->type==R_SELECT){WCHAR v[60];int w2,h2;if(!strcmp(sv[S_RES],"ini"))wcscpy(v,T("From ArmyOps.ini","Z ArmyOps.ini"));else if(!sv[S_RES][0]||!strcmp(sv[S_RES],"auto")){auto_res(&w2,&h2);_snwprintf(v,60,L"Auto (%d × %d)",w2,h2);}else if(sscanf(sv[S_RES],"%dx%d",&w2,&h2)==2)_snwprintf(v,60,L"%d × %d%s",w2,h2,w2==1920&&h2==1080?L" (Full HD)":L"");else u2w(sv[S_RES],v,60);
     ui_round(dc,ctl,ry+14,300,36,6,A_FIELD,hov(H_SELECT,i,0)?A_GOLD:A_FIELD_EDGE);ui_text(dc,F_BODY,C_TEXT,ctl+14,ry+23,v,0);ui_text(dc,F_BODY,C_MUTED,ctl+300-24,ry+22,L"\x25BE",0);add_hit(ctl,ry+14,300,36,H_SELECT,i,0);}}
   {const WCHAR *dt=T("RESTORE DEFAULTS","PRZYWRÓĆ DOMYŚLNE");int dw=ui_text_w(dc,F_BTN,dt,2)+36;button(dc,px+pw-32-120-12-dw,py+28,dw,36,dt,1,H_DEFAULTS,0,0,F_BTN);}
   place(hIni[0],0,0,0,0,0);place(hIni[1],0,0,0,0,0);}
@@ -312,10 +350,11 @@ static void pick_folder(void){BROWSEINFOW bi;LPITEMIDLIST id;WCHAR p[MAX_PATH];i
    if(GetFileAttributesW(t)==INVALID_FILE_ATTRIBUTES&&_wcsicmp(bn?bn+1:p,L"AAO285"))wcscat(p,L"\\AAO285");wcscpy(g_dir,p);save_cfg();refresh_files();}}
  if(id)CoTaskMemFree(id);}
 static void res_menu(int x,int y){HMENU m=CreatePopupMenu();int k;POINT pt={x,y};
+ {int aw,ah;WCHAR t[80];auto_res(&aw,&ah);_snwprintf(t,80,L"Auto (%d × %d)",aw,ah);AppendMenuW(m,MF_STRING|(!strcmp(sv[S_RES],"auto")||!sv[S_RES][0]?MF_CHECKED:0),999,t);}
  AppendMenuW(m,MF_STRING|(!strcmp(sv[S_RES],"ini")?MF_CHECKED:0),1000,T("From ArmyOps.ini","Z ArmyOps.ini"));
  for(k=0;k<res_n;k++){WCHAR t[60];char c[24];snprintf(c,sizeof c,"%dx%d",res_w[k],res_h[k]);_snwprintf(t,60,L"%d × %d%s",res_w[k],res_h[k],res_w[k]==1920&&res_h[k]==1080?L"  (Full HD)":L"");AppendMenuW(m,MF_STRING|(!strcmp(sv[S_RES],c)?MF_CHECKED:0),1001+k,t);}
  ClientToScreen(hw,&pt);k=TrackPopupMenu(m,TPM_RETURNCMD|TPM_LEFTALIGN,pt.x,pt.y,0,hw,NULL);DestroyMenu(m);
- if(k==1000)strcpy(sv[S_RES],"ini");else if(k>1000)snprintf(sv[S_RES],sizeof sv[S_RES],"%dx%d",res_w[k-1001],res_h[k-1001]);if(k)save_settings_soon();InvalidateRect(hw,NULL,FALSE);}
+ if(k==999)strcpy(sv[S_RES],"auto");else if(k==1000)strcpy(sv[S_RES],"ini");else if(k>1000)snprintf(sv[S_RES],sizeof sv[S_RES],"%dx%d",res_w[k-1001],res_h[k-1001]);if(k)save_settings_soon();InvalidateRect(hw,NULL,FALSE);}
 static void fill_res(void){DEVMODEW dm;DWORD i;int k,j;static const int std[][2]={{1024,768},{1280,720},{1280,1024},{1366,768},{1600,900},{1920,1080}};
  memset(&dm,0,sizeof dm);dm.dmSize=sizeof dm;
  for(i=0;EnumDisplaySettingsW(NULL,i,&dm)&&res_n<58;i++){int dup=0;if(dm.dmPelsWidth<800||dm.dmBitsPerPel<16)continue;for(k=0;k<res_n;k++)if(res_w[k]==(int)dm.dmPelsWidth&&res_h[k]==(int)dm.dmPelsHeight)dup=1;
@@ -446,7 +485,7 @@ static LRESULT CALLBACK wndproc(HWND h,UINT m,WPARAM w,LPARAM l){
   if(s==1){game_state=1;set_status(T("America's Army is starting...","America's Army się uruchamia..."),0);}
   else if(s==2){game_state=2;set_status(T("In game. The launcher waits until you leave.","W grze. Launcher czeka, aż wyjdziesz."),0);}
   else if(s==-1){game_state=0;set_status(l==1?T("The server did not answer (75 s).","Serwer nie odpowiedział (75 s)."):l==7?T("PAC Anticheat: this account, network or computer is banned.","PAC Anticheat: to konto, sieć lub komputer ma bana."):l==5?T("Core.dll missing or unknown: use Check files.","Brak lub nieznany Core.dll: użyj Sprawdź pliki."):l==4?T("The game's ini files could not be written.","Nie można zapisać plików ini gry."):T("The game could not join the server.","Gra nie mogła dołączyć do serwera."),1);}
-  else if(s==0){game_state=0;if(!status_err)set_status(T("Back in the launcher.","Z powrotem w launcherze."),0);}
+  else if(s==0){game_state=0;if(l==0)settings_from_game();/* game.c posts (0,0) after collect_ini */if(!status_err)set_status(T("Back in the launcher.","Z powrotem w launcherze."),0);}
   if(s!=1&&s!=2){ShowWindow(h,SW_RESTORE);SetForegroundWindow(h);}InvalidateRect(h,NULL,FALSE);return 0;}
  case WM_APP_DONE:if(l==1){if(w)set_status(T("play.aao285.gg cannot be reached. Check the internet connection.","Brak połączenia z play.aao285.gg. Sprawdź internet."),1);else if(!status_err)set_status(L"",0);}
   if(!game_running())game_state=0;refresh_files();if(view==V_HOME&&l!=1)async(AT_SERVERS,"/api/servers",NULL);return 0;
