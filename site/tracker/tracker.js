@@ -31,8 +31,9 @@ async function api(path){const r=await fetch(API+path,{credentials:'omit'});cons
  if(!r.ok)throw Object.assign(new Error(data.error||'HTTP '+r.status),{status:r.status});return data;}
 const countryName=c=>{try{return new Intl.DisplayNames([lang],{type:'region'}).of(c.toUpperCase());}catch{return c.toUpperCase();}};
 const flagImg=(c,alt='')=>{const i=el('img','flag');i.src='/assets/flags/'+c+'.svg';i.alt=alt;return i;};
-function paintAvatar(box,user){box.textContent='';if(user?.avatar){const i=document.createElement('img');i.alt='';i.src=user.avatar.startsWith('/')?PLAY+user.avatar:user.avatar;box.appendChild(i);}
- else box.textContent=(user?.username||'?').slice(0,1).toUpperCase();}
+// No picture of his own: the default soldier avatar (owner, 4 Nov), as in the launcher.
+function paintAvatar(box,user){box.textContent='';const i=document.createElement('img');i.alt='';
+ i.src=user?.avatar?(user.avatar.startsWith('/')?PLAY+user.avatar:user.avatar):'/assets/img/default-avatar.jpg';box.appendChild(i);}
 // Map pictures: the launcher's level shots and aliases (same choice as mapThumbKey in launcher.js).
 const THUMBS=new Set(DATA.maps.thumbs),ALIAS=DATA.maps.aliases,slug=m=>m.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 function mapKey(name){if(!name)return null;const pick=k=>THUMBS.has(k)?k:ALIAS[k]&&THUMBS.has(ALIAS[k])?ALIAS[k]:null;

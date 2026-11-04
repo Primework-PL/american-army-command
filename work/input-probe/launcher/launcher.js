@@ -283,7 +283,8 @@ function serverText(msg){for(const [re,k,v] of SERVER_TEXTS){const m=re.exec(Str
 async function api(path,body){const r=await fetch('/api/'+path,body===undefined?{credentials:'same-origin'}:{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
  const data=await r.json().catch(()=>({error:'HTTP '+r.status}));if(!r.ok)throw Object.assign(new Error(serverText(data.error||'HTTP '+r.status)),{status:r.status,data});return data;}
 // Avatar: the uploaded picture, otherwise the first letter on olive (design).
-function paintAvatar(el,user){el.textContent='';if(user?.avatar){const i=document.createElement('img');i.alt='';i.src=user.avatar;el.appendChild(i);}else el.textContent=(user?.username||'?').slice(0,1).toUpperCase();}
+// No picture of his own: everyone gets the default soldier avatar (owner, 4 Nov), not the first letter of the name.
+function paintAvatar(el,user){el.textContent='';const i=document.createElement('img');i.alt='';i.src=user?.avatar||'launcher/assets/img/default-avatar.jpg';el.appendChild(i);}
 // Polish, Czech and Croatian need the genitive month ("od listopada 2026"): format with a day, then drop it.
 const monthYear=ts=>/^(pl|cs|hr)$/.test(lang)?new Date(ts*1000).toLocaleDateString(loc(),{day:'numeric',month:'long',year:'numeric'}).replace(/^\d+\.?\s+/,''):new Date(ts*1000).toLocaleDateString(loc(),{month:'long',year:'numeric'});
 

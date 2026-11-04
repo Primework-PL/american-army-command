@@ -48,7 +48,7 @@ let onLevelUp=()=>{},liveMap=map;
 const watchLog=line=>{let m;
  if((m=/^Bringing Level (\w+)\.myLevel up for play/.exec(line))&&m[1].toLowerCase()!=='entry'){control.onLevel();onLevelUp(m[1]);}
  else if(/^Recording round ended stat/.test(line))control.onRoundEnded(addressName.size>0);
- else if((m=/^New Player (.+?) id=/.exec(line))){const now=Date.now();while(pendingNames.length&&now-pendingNames[0].at>30000)pendingNames.shift();pendingNames.push({name:m[1],at:now});}
+ else if((m=/^New Player (.+?) id=/.exec(line))){const now=Date.now();while(pendingNames.length&&now-pendingNames[0].at>30000)pendingNames.shift();pendingNames.push({name:m[1],at:now});try{lookupHonor(m[1].trim());}catch{}}
  else if((m=/^Evaluating incoming player IP: "([\d.]+):\d+"/.exec(line))){const p=pendingNames.shift();if(p){addressName.set(m[1],p.name);control.onJoin(p.name,m[1]).catch(()=>{});match?.onJoin(p.name,m[1]);}}
  else if((m=/^Close TcpipConnection ([\d.]+):\d+/.exec(line))){const ip=m[1],name=addressName.get(ip);addressName.delete(ip);if(!name)return;
   match?.onLeave(name);
@@ -145,6 +145,8 @@ else log('tracker off (no AAC_TRACKER_KEY)');
 // auth servers sent at login; without them every player gets the engine's 15). The server sets each player's _iTrust to
 // the honor of his account profile (launcher /api/stats/player/<name> -> stats.honor.level) and re-applies it every 3 s,
 // so the scoreboard of every client shows the same number as the profile page. Profiles are re-read every 60 s.
+// The profile is already fetched at "New Player <name>" (login) and the check runs every second, so a joining player
+// has his real honor before his map has loaded, not the engine's 15 for a few seconds (owner, 4 Nov).
 const honorApi=process.env.AAC_HONOR_URL||trackerUrl.replace(/\/api\/tracker\/?$/,'/api/stats/player/');
 const honorCache=new Map(),honorPending=new Set();
 const lookupHonor=name=>{const hit=honorCache.get(name);if((hit&&Date.now()-hit.at<60000)||honorPending.has(name))return;honorPending.add(name);
@@ -156,7 +158,7 @@ const honorSync=()=>{if(!session?.liveObjects)return;
   if(!name||/^Entry\./i.test(pri.path)||pri.values._iTrust===undefined)continue;lookupHonor(name);const want=honorCache.get(name)?.level;
   if(want===undefined||pri.values._iTrust===want)continue;const r=session.setIntProperty(pri.address,'_iTrust',want);
   if(r.ok)log(`honor: ${name} ${r.old} -> ${want}`);else log(`honor: ${name}: ${r.error}`);}};
-if(process.env.AAC_HONOR_SYNC!=='0')setInterval(()=>{try{honorSync();}catch(e){log('honor: '+e.message);}},3000).unref?.();
+if(process.env.AAC_HONOR_SYNC!=='0')setInterval(()=>{try{honorSync();}catch(e){log('honor: '+e.message);}},1000).unref?.();
 
 // Live players, read from the engine's own objects (between ticks): every HumanController of the running level with
 // its PlayerReplicationInfo (name, team, honor _iTrust, match counters _cumKills/_cumDeaths/_cumTotal) and team state.

@@ -132,8 +132,8 @@ export function createServerControl({currentMap=()=>'',getSession,log,getName,se
   const ban=activeBan(account||name)||(account&&account.toLowerCase()!==name.toLowerCase()?activeBan(name):null);
   if(ban){await queue(s=>{const p=findPlayer(s,name);if(p){kick(s,p,'Banned from this server'+(ban.reason?': '+ban.reason:''));log(`ban: ${name} kicked (${ban.reason||'banned'})`);}}).catch(()=>{});return;}
   if(who?.admin&&account&&account.toLowerCase()===name.toLowerCase()){
-   await queue(s=>{const p=findPlayer(s,name);if(!p)return;const r=adminLogin(s,p);log(`admin: ${name} (${who.role}) ${r.ok?'logged in as server admin':'admin login failed: '+(r.error||'refused')}`);
-    if(r.ok)s.callFunction(one(s,'GameInfo'),'AdminSay',{Msg:`${name} is server admin`});}).catch(()=>{});}};
+   await queue(s=>{const p=findPlayer(s,name);if(!p)return;const r=adminLogin(s,p);log(`admin: ${name} (${who.role}) ${r.ok?'logged in as server admin':'admin login failed: '+(r.error||'refused')}`);}).catch(()=>{});}};
+ // (quiet: no "<name> is server admin" message in the game any more, owner 4 Nov)
  const joinWatch=line=>{const m=/^Evaluating incoming player IP: "([\d.]+):\d+"/.exec(line);return m?m[1]:null;};
 
  // --- commands (admin panel) ---------------------------------------------------------------------------------------
