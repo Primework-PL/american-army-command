@@ -71,14 +71,14 @@ const setSectionKey=(text,section,key,value)=>{const lines=text.split(/\r?\n/);l
 // Server class, in-game admins and the admin-panel control channel (server-control.mjs).
 const control=createServerControl({getSession:()=>session,log,getName:()=>serverName,serverId:process.env.AAC_SERVER_ID||arg('name',map),map,game,root,here,
  trackerKey:process.env.AAC_TRACKER_KEY||'',launcherBase:(process.env.AAC_TRACKER_URL||'http://127.0.0.1:8767/api/tracker').replace(/\/api\/tracker\/?$/,'')});
+// Ranked match server (AAC_MATCH_ID from matchmaking): password, roster lock, match teams, result report (match-mode.mjs).
+const match=matchModeOn()?createMatchMode({getSession:()=>session,log,broadcast,trackerKey:process.env.AAC_TRACKER_KEY||'',
+ launcherBase:(process.env.AAC_TRACKER_URL||'http://127.0.0.1:8767/api/tracker').replace(/\/api\/tracker\/?$/,''),levelObject:o=>!/^Entry\./i.test(o.path)&&!/\.Default__/.test(o.path)}):null;
 let armyOps=null;
 if(process.env.AAC_REQUIRE_AUTH!=='1'){try{armyOps=fs.readFileSync(resolveFile('Default.ini'),'latin1');
  for(const sec of ['AGP_Gameplay.AGP_GameMultiPlayer','AGP_Gameplay.AGP_GameTeamObjective'])armyOps=setSectionKey(armyOps,sec,'bRequireAuthorization','False');
  // A player whose browser closed or crashed leaves after 30 s instead of the original 180 s (the slot frees quickly);
  // first connects keep a long timeout, browser map loads take time.
-// Ranked match server (AAC_MATCH_ID from matchmaking): password, roster lock, match teams, result report (match-mode.mjs).
-const match=matchModeOn()?createMatchMode({getSession:()=>session,log,broadcast,trackerKey:process.env.AAC_TRACKER_KEY||'',
- launcherBase:(process.env.AAC_TRACKER_URL||'http://127.0.0.1:8767/api/tracker').replace(/\/api\/tracker\/?$/,''),levelObject:o=>!/^Entry\./i.test(o.path)&&!/\.Default__/.test(o.path)}):null;
  armyOps=setSectionKey(armyOps,'IpDrv.TcpNetDriver','ConnectionTimeout',process.env.AAC_CONNECTION_TIMEOUT||'30.0');armyOps=setSectionKey(armyOps,'IpDrv.TcpNetDriver','InitialConnectTimeout','600.0');
  // Round length in minutes (owner: 3 for now, later per server from the admin console).
  for(const sec of ['AGP_Gameplay.AGP_GameTeamObjective','Engine.GameInfo'])armyOps=setSectionKey(armyOps,sec,'TimeLimit',process.env.AAC_TIME_LIMIT||'3');
@@ -188,6 +188,7 @@ const autoTeam=()=>{if(!session?.callFunction||!session.readObject)return;
    if(g.RemainingTime>autoTeamRestart){session.setIntProperty(game.address,'RemainingTime',autoTeamRestart);log(`team: both sides have players, new round in ${autoTeamRestart} s`);broadcast(`Both teams have players now: new round in ${autoTeamRestart} seconds`);}}
   else if(g.$state!=='DelayedMatchInProgress')autoTeamRoundCut=false;}};
 if(process.env.AAC_AUTO_TEAM!=='0')setInterval(()=>{try{autoTeam();}catch(e){log('team: '+e.message);}},1000).unref?.();
+if(match)setInterval(()=>{try{match.step();}catch(e){log('match: '+e.message);}},1000).unref?.();
 
 // Connected players for the relay's server list: names (launcher refuses a second join of the same account) and rows
 // for the server details (name, team, honor, kills, deaths, score). The engine objects are the source; the names from
@@ -202,7 +203,6 @@ const frame=()=>{if(stopped)return;const now=performance.now();const r=session.t
  if(!r.ok){console.error('Server stopped: '+r.error);process.exit(1);}
  if(now-second>=60000){log(`alive · ${Math.round(ticks*1000/(now-second))} ticks/s`);second=now;ticks=0;}
  setTimeout(frame,Math.max(0,frameMs-(performance.now()-now)));};
-if(match)setInterval(()=>{try{match.step();}catch(e){log('match: '+e.message);}},1000).unref?.();
 setTimeout(frame,0);
 
 const rl=readline.createInterface({input:process.stdin});
