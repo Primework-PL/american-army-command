@@ -3,6 +3,18 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-04 [MAC] Resolution/fullscreen fix (93207d2) live; zibi's saved ini repaired
+
+- Deployed at 0 players (backup /root/backup-resfix-202611041605 incl. aa-accounts.json): game-ini.mjs (new),
+  test-core.mjs, direct3d9.mjs, settings_policy.py (compat_files), accounts.py; launcher.js = live + only 93207d2's hunk
+  (09adef7 "Suggest a change" launcher part is NOT in the live launcher.js — PC deploys its own feature).
+- aac-launcher restarted: zibi's [Engine.Engine] RenderDevice is now D3D9Drv.D3D9RenderDevice (was D3DDrv, the cause of
+  the 12:09 start failure). Likely source: saveNativeIni from the original game — PC: the native path should keep
+  RenderDevice per platform (Windows D3DDrv is fine for ArmyOps.exe; the browser forces D3D9Drv via game-ini.mjs anyway).
+- Behaviour: window mode in the engine -> fullscreen (browser Fullscreen API is the window/fullscreen switch);
+  resolution changes apply at the next join with a message; "Your screen" now really renders at that size (may lower fps
+  on Retina Macs); start watchdog 90 s.
+
 ## 2026-11-04 [MAC] Resolution / fullscreen froze the game, next start "Module not loaded: D3DDrv"; fixed, not deployed
 
 - Owner (Mac): in the game changed the resolution and switched to full screen, something froze; production report
