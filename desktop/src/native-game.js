@@ -73,7 +73,7 @@ class NativeGame extends EventEmitter{
   try{violations=await this.prepareIni(settings,name);}catch(e){this.log('ini',String(e));return {ok:false,error:'userini'};}
   finally{this.starting=false;}
   if(violations.length)this.log('native game: banned settings set back',JSON.stringify(violations.map(v=>v.key+'='+v.value)));
-  this.info={kind,label:String(label||'').slice(0,80),map:kind==='map'?map:undefined};
+  this.info={kind,label:String(label||'').slice(0,80),map:kind==='map'?map:undefined,host:kind==='server'?host:undefined,port:kind==='server'?Number(port):undefined};
   const logFile=path.join(this.system,'ArmyOps.log');try{fs.unlinkSync(logFile);}catch{}
   this.log('native game: start',kind,kind==='server'?`${host}:${port}`:map);
   const opts={cwd:this.system,windowsHide:true,stdio:['ignore','pipe','pipe']};this.crashed=false;

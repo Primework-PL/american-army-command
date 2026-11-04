@@ -73,3 +73,7 @@
 .sb2-medals h3{margin:0 0 8px;font:700 15px/1 var(--aac-font-display);letter-spacing:.12em;text-transform:uppercase;color:var(--aac-gold)}
 .sb2-medals .medal-rack{max-width:none}
 .sb2-medals .medal{width:62px;height:20px}
+
+/* Over the original game (scoreboard-overlay.html): view only while the game is full screen (no focus, no clicks). */
+.sb-view-only .sb2-acts,.sb-view-only .sb2-hint{display:none}
+.sb-view-only .sb2-row{cursor:default;pointer-events:none}

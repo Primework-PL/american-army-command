@@ -3,6 +3,25 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-05 [MAC] CS2-style scoreboard over the original game (owner: "cs2 style scoreboard ma działać wszędzie")
+
+- Owner wants the new scoreboard everywhere, not only in the browser game. The desktop app now shows the same
+  scoreboard.mjs over ArmyOps.exe (Windows, Mac Wine): desktop/src/score-overlay.js + preload-overlay.js, page
+  play.aao285.gg/scoreboard-overlay.html (launcher/scoreboard-overlay.mjs; the server is found by its native address in
+  /api/servers). While the original game is on a server, F1 (global shortcut, taken from the game like the browser
+  game does) shows / hides it, Esc hides it.
+- Full-screen game (ArmyOps.ini StartupFullscreen=True): transparent always-on-top window that never takes the focus and
+  lets the mouse through (view only: no buttons, no player cards), so the game does not minimise. Windowed game: a
+  normal window, click a player for his card, Close / Esc back to the game.
+- Checked on the MAC in Electron against the local backend: window, page, preload, F1 toggle, view-only flag, detach
+  (screenshot fine). NOT checked over a real ArmyOps.exe (no native install on the MAC now).
+- Page files not deployed yet (waiting for the owner's OK). desktop/package.json 0.2.3 (not released yet).
+- **PC:** after the page is live, please build Windows 0.2.3 and test: join Official #1 with the original game, F1 in
+  full screen (overlay over the game? the game keeps the focus and does NOT minimise?) and in windowed mode (player card
+  click, Esc back). If exclusive full screen hides the overlay, say so: plan B is ArmyOps.exe in a borderless window at
+  desktop size. When Windows works I release Mac/Linux 0.2.3 the same hour, so all platforms move together.
+- Classic (XP) cannot show this page (no browser engine): it needs a native Win32 version of the scoreboard; open item.
+
 ## 2026-11-05 [PC] Native scoreboard empty with rank icon groups 25..50 -> rank groups off on all servers
 
 - Owner (00:16, Windows app / native ArmyOps.exe, Esc > Score): no player listed at all, team counts 0/8, a stray "A";

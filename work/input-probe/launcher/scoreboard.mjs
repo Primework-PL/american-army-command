@@ -4,6 +4,7 @@
 // Rows come from the server's roster (/api/servers playerList, every 2 s while open): team, honor, score, kills, KIA.
 // Each player's profile (/api/stats/player: avatar, rank, badge, tracker position) and matchmaking rating
 // (/api/mm/history: Elo and level per mode) are fetched once per minute and shown on the row and on the player card.
+// The desktop launcher shows the same scoreboard over the original game (scoreboard-overlay.mjs, no Settings there).
 // Text: strings.json keys sb2* (EN/PL) and launcher/i18n/<code>.json. Styles: scoreboard.css.
 import {medalRack} from './tracker-ui.mjs';
 export function initScoreboard(x){
@@ -69,7 +70,7 @@ export function initScoreboard(x){
   const meta=el('p','sb2-meta');if(server)meta.append(el('span','',server.map||''),el('span','mono',`${list.length} / ${server.maxPlayers||'-'}`));title.append(meta);
   const acts=el('div','sb2-acts');
   const st=el('button','btn btn-ghost sb2-set',t('sb2Settings'));st.type='button';st.onclick=()=>{close();x.openSettings?.();};
-  const cl=el('button','btn btn-ghost sb2-x',t('sb2Close'));cl.type='button';cl.onclick=close;acts.append(st,cl);head.append(title,acts);
+  const cl=el('button','btn btn-ghost sb2-x',t('sb2Close'));cl.type='button';cl.onclick=close;if(x.openSettings)acts.append(st);acts.append(cl);head.append(title,acts);
   const teams=el('div','sb2-teams');
   teams.append(teamBlock('ours',myTeam!=null?t('sb2YourTeam'):t('sb2TeamN',{n:A+1}),list.filter(p=>p.team===A)),
    teamBlock('theirs',myTeam!=null?t('sb2EnemyTeam'):t('sb2TeamN',{n:B+1}),list.filter(p=>p.team===B)));

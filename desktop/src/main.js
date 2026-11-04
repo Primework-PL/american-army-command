@@ -1,9 +1,9 @@
 // AAO285 desktop launcher: play.aao285.gg in its own window (1:1 the web launcher), with the game files installed on
 // disk and served to the page from there. See desktop/README.md.
-const {app,BrowserWindow,Menu,ipcMain,dialog,shell,session,nativeTheme,net,screen}=require('electron');
+const {app,BrowserWindow,Menu,ipcMain,dialog,shell,session,nativeTheme,net,screen,globalShortcut}=require('electron');
 const fs=require('fs');const path=require('path');
 const config=require('./config');const {log}=require('./log');const {GameFiles}=require('./game-files');const protocol=require('./protocol');
-const {NativeGame}=require('./native-game');const {MacRuntime}=require('./mac-native');const {Pac}=require('./pac');const {Updates}=require('./updates');
+const {NativeGame}=require('./native-game');const {ScoreOverlay}=require('./score-overlay');const {MacRuntime}=require('./mac-native');const {Pac}=require('./pac');const {Updates}=require('./updates');
 
 const ROOT=path.join(__dirname,'..');const UI=path.join(ROOT,'ui');const ICON=path.join(ROOT,'build','icon.png');
 const BG='#0b0c0e';
@@ -26,7 +26,7 @@ if(config.flag('unsafe-webgpu')||process.platform==='linux')app.commandLine.appe
 app.setAppLogsPath(path.join(app.getPath('userData'),'logs'));
 
 let pendingLink=(process.argv||[]).map(String).find(a=>/^aao285:/i.test(a))||null;
-let win=null,splash=null,installer=null,gameFiles=null,stats=null,nativeGame=null,pac=null,pacFindings=[],macRuntime=null,licenses=null;
+let scoreOverlay=null,win=null,splash=null,installer=null,gameFiles=null,stats=null,nativeGame=null,pac=null,pacFindings=[],macRuntime=null,licenses=null;
 // no update install while ArmyOps.exe runs (audit 4 Nov: the hook existed but was never passed)
 const updates=new Updates({feed:config.flag('update-feed')||config.UPDATE_FEED,win:()=>win,log,gameRunning:()=>!!(nativeGame&&nativeGame.running())});
 // Windows: games start as the original ArmyOps.exe (native-game.js); --no-native keeps the built-in engine (tests).
@@ -233,6 +233,11 @@ function setupSession(){
   // back in the launcher when the game ends
   if(s.state==='closed'||s.state==='failed'){if(win.isMinimized())win.restore();win.show();win.focus();}}});
  nativeGame.on('state',s=>{if(s.state==='closed'&&macRuntime.supported()&&(s.crash||(s.code&&!s.reason)))offerBuiltin(s);});
+ // CS2-style scoreboard over the original game (score-overlay.js): F1 while it is on a server.
+ scoreOverlay=new ScoreOverlay({origin:APP_ORIGIN,log,preload:path.join(__dirname,'preload-overlay.js'),system:()=>nativeGame.system});
+ nativeGame.on('state',s=>{if(s.state==='joined'&&nativeGame.info?.kind==='server')scoreOverlay.attach(nativeGame.info.host,nativeGame.info.port);
+  if(s.state==='closed'||s.state==='failed')scoreOverlay.detach();});
+ ipcMain.on('overlay:hide',e=>{if(scoreOverlay.owns(e.sender))scoreOverlay.hide();});
 }
 
 // ---------------- Mac runtime (mac-native.js) ----------------
@@ -382,6 +387,7 @@ app.on('window-all-closed',()=>{if(gameFiles&&gameFiles.state==='running')gameFi
  if(nativeGame&&nativeGame.running()){log('quit: closing the game first');nativeGame.once('state',()=>{});nativeGame.close();
   const t0=Date.now();const wait=setInterval(()=>{if(!nativeGame.running()||Date.now()-t0>15000){clearInterval(wait);app.quit();}},300);return;}
  app.quit();});
+app.on('will-quit',()=>{try{globalShortcut.unregisterAll();}catch{}});
 app.on('before-quit',()=>{updates.installOnQuit();if(gameFiles){if(gameFiles.state==='running')gameFiles.pause();gameFiles._saveIndex();}});
 app.whenReady().then(async()=>{
  nativeTheme.themeSource='dark';

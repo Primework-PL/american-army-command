@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- The CS2-style scoreboard over the ORIGINAL game (owner, 5 Nov: "cs2 style scoreboard ma działać wszędzie"): the
+     desktop launcher shows this page in a transparent window on top of ArmyOps.exe (Windows, Mac Wine) when the player
+     presses F1. Same scoreboard.mjs and the same server data as in the browser game. See launcher/scoreboard-overlay.mjs. -->
+<title>AAO285 Scoreboard</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="launcher/app.css">
+<link rel="stylesheet" href="launcher/tracker-ui.css">
+<link rel="stylesheet" href="launcher/matchmaking.css">
+<style>html,body{margin:0;height:100%;background:transparent!important;overflow:hidden}
+body{position:relative}body::before,body::after{display:none!important}
+#stage{position:absolute;inset:0}</style>
+</head>
+<body class="sb-overlay">
+<div id="stage"></div>
+<script type="module" src="launcher/scoreboard-overlay.mjs"></script>
+</body>
+</html>
