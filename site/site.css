@@ -308,3 +308,39 @@ body.scrolled .pblur{opacity:var(--sc,1)}
 .phone-hint p{margin:6px 0 12px;font-size:14px;color:var(--aac-text-2,#c3cad1)}
 .phone-hint-go{display:inline-flex;align-items:center;height:42px;padding:0 18px;border-radius:6px;background:var(--aac-gold);color:#15171a;font-family:var(--aac-font-display);font-weight:700;letter-spacing:.12em;text-transform:uppercase;text-decoration:none}
 .phone-hint-x{position:absolute;top:6px;right:6px;width:36px;height:36px;border:0;border-radius:50%;background:transparent;color:var(--aac-muted,#9aa3ad);font-size:24px;cursor:pointer}
+
+/* Download page (/download/): the visitor's own system on top, every platform below, short FAQ. */
+.dl{padding-top:clamp(120px,14vw,150px);padding-bottom:40px;max-width:calc(1040px + 2*var(--pad))}
+.dl-head h1{margin:12px 0 12px;font:700 clamp(44px,6vw,76px)/.95 var(--aac-font-display);text-transform:uppercase;letter-spacing:.01em;color:var(--aac-text)}
+.dl-lead{margin:0 0 28px;font-size:var(--aac-text-body-lg,17px);line-height:1.6;color:var(--aac-text-2);text-shadow:0 2px 14px rgba(0,0,0,.6)}
+.dl-main{display:flex;align-items:center;gap:24px 32px;flex-wrap:wrap;padding:clamp(22px,3vw,34px)}
+.dl-main-os{display:flex;align-items:center;gap:18px;flex:1 1 300px;min-width:0}
+.dl-main-os .dl-ico{width:56px;height:56px}
+.dl-main-for{margin:0;font:700 30px/1.05 var(--aac-font-display);text-transform:uppercase;letter-spacing:.04em;color:var(--aac-text)}
+.dl-meta{margin:6px 0 0;font-size:14px;color:var(--aac-muted);letter-spacing:.04em;line-height:1.5}
+.dl-main .btn-play{min-width:260px}
+.dl-alt{flex-basis:100%;margin:-6px 0 0;font-size:14px;color:var(--aac-text-2)}
+.dl-alt a,.dl-browser a{color:var(--aac-gold-text)}
+.dl-h{margin:48px 0 16px;font:700 22px/1.15 var(--aac-font-display);letter-spacing:.06em;text-transform:uppercase;color:var(--aac-text)}
+.dl-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.dl-card{display:flex;flex-direction:column;gap:10px;padding:22px 20px}
+.dl-card.is-you{box-shadow:inset 0 0 0 1px rgba(217,164,65,.55)}
+.dl-card h3{margin:4px 0 0;font:700 22px/1 var(--aac-font-display);text-transform:uppercase;letter-spacing:.05em;color:var(--aac-text)}
+.dl-req{margin:0 0 6px;font-size:14px;color:var(--aac-muted)}
+.dl-ico{display:inline-flex;width:36px;height:36px;color:var(--aac-text-2)}
+.dl-ico svg{width:100%;height:100%}
+.dl-get{justify-content:space-between;width:100%;margin-top:auto;font-size:14px}
+.dl-get+.dl-get{margin-top:0}
+.dl-v{font-family:var(--aac-font-data);font-size:12px;letter-spacing:.02em;text-transform:none;color:var(--aac-muted)}
+.dl-browser{margin:22px 0 0;font-size:15px;color:var(--aac-text-2)}
+.dl-faq details{border-top:1px solid rgba(255,255,255,.08);padding:14px 0}
+.dl-faq details:last-child{border-bottom:1px solid rgba(255,255,255,.08)}
+.dl-faq summary{cursor:pointer;font:600 17px/1.3 var(--aac-font-body);color:var(--aac-text)}
+.dl-faq p{margin:10px 0 0;font-size:15px;line-height:1.65;color:var(--aac-text-body);max-width:760px}
+.dl-sha{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:12px 0 0;font-size:12px;color:var(--aac-text-2)}
+.dl-sha dt{color:var(--aac-muted)}.dl-sha dd{margin:0;overflow-wrap:anywhere}
+.dl-faq details[hidden]{display:none}
+@media (max-width:960px){.dl-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.dl-grid{grid-template-columns:1fr}.dl-main .btn-play{min-width:0;width:100%;font-size:22px}.dl-sha{grid-template-columns:1fr}}
+
+a.os-list{text-decoration:none}a.os-list:hover .os{color:var(--aac-text)}
