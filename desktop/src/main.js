@@ -3,6 +3,7 @@
 const {app,BrowserWindow,Menu,ipcMain,dialog,shell,session,nativeTheme,net,screen}=require('electron');
 const fs=require('fs');const path=require('path');
 const config=require('./config');const {log}=require('./log');const {GameFiles}=require('./game-files');const protocol=require('./protocol');
+const {NativeGame}=require('./native-game');
 
 const ROOT=path.join(__dirname,'..');const UI=path.join(ROOT,'ui');const ICON=path.join(ROOT,'build','icon.png');
 const BG='#0b0c0e';
@@ -19,7 +20,9 @@ if(config.flag('unsafe-webgpu')||process.platform==='linux')app.commandLine.appe
 if(config.flag('user-data'))app.setPath('userData',path.resolve(String(config.flag('user-data'))));
 app.setAppLogsPath(path.join(app.getPath('userData'),'logs'));
 
-let win=null,splash=null,installer=null,gameFiles=null,stats=null;
+let win=null,splash=null,installer=null,gameFiles=null,stats=null,nativeGame=null;
+// Windows: games start as the original ArmyOps.exe (native-game.js); --no-native keeps the built-in engine (tests).
+const HELPER=app.isPackaged?path.join(process.resourcesPath,'native','aao285-run.exe'):path.join(__dirname,'..','native','aao285-run.exe');
 // Play gate (owner, 4 Nov): sign in first, then install every game file, only then play. The launcher page reports its
 // sign-in state (aao285Desktop.gate) and asks before every game start (aao285Desktop.gameFilesReady); a page without
 // that hook (older play.aao285.gg) gets the old behaviour: Game Files offered once at the first start.
@@ -94,6 +97,8 @@ function guardNavigation(wc){
   external(url);return {action:'deny'};});
  wc.on('did-create-window',child=>guardNavigation(child.webContents));
 }
+// Native play on Windows (helper present); the game files themselves are checked by the gate at every start.
+const useNative=()=>process.platform==='win32'&&!config.flag('no-native')&&fs.existsSync(HELPER);
 async function filesReady(){if(!gameFiles.sizes)await gameFiles.loadManifest().catch(()=>{});return gameFiles.ready();}
 function pushFilesState(){if(installer&&!installer.isDestroyed())installer.webContents.send('files:progress',{...gameFiles.summary(),signedIn:gate.signedIn});}
 async function setGate(signedIn,name){
@@ -200,16 +205,27 @@ function setupSession(){
  const overrides={};if(!app.isPackaged&&typeof config.flag('dev-override')==='string')for(const pair of config.flag('dev-override').split(';')){
   const i=pair.indexOf('=');if(i>0){overrides[pair.slice(0,i)]=path.resolve(pair.slice(i+1));log('dev override',pair.slice(0,i),'->',overrides[pair.slice(0,i)]);}}
  stats=protocol.install(ses,{appOrigin:APP_ORIGIN,gameFiles:()=>gameFiles,log,overrides});
+ nativeGame=new NativeGame({gameDir:()=>gameFiles.dir,helper:HELPER,log});
+ nativeGame.on('state',s=>{if(win&&!win.isDestroyed()){win.webContents.send('desktop:native',s);
+  // back in the launcher when the game ends
+  if(s.state==='closed'||s.state==='failed'){if(win.isMinimized())win.restore();win.show();win.focus();}}});
 }
 
 // ---------------- IPC ----------------
 function setupIpc(){
  const fromApp=e=>win&&e.sender===win.webContents;
  ipcMain.handle('desktop:info',()=>({version:app.getVersion(),build:BUILD.build,platform:process.platform,arch:process.arch,
-  url:START_URL,fullscreen:!!(win&&win.isFullScreen()),gameFiles:gameFiles.summary()}));
+  url:START_URL,fullscreen:!!(win&&win.isFullScreen()),gameFiles:gameFiles.summary(),
+  native:useNative(),nativeState:nativeGame?nativeGame.state:'idle'}));
+ ipcMain.on('desktop:native-sync',e=>{e.returnValue=useNative();});
  ipcMain.handle('desktop:toggle-fullscreen',e=>fromApp(e)?toggleFullscreen():false);
  ipcMain.handle('desktop:set-fullscreen',(e,on)=>{if(fromApp(e)&&win)win.setFullScreen(!!on);return !!on;});
  ipcMain.handle('desktop:open-installer',e=>{if(fromApp(e))openInstaller();});
+ // The original game (Windows). The page passes what to start; the gate is checked here again.
+ ipcMain.handle('desktop:play-native',async(e,o)=>{if(!fromApp(e))return {ok:false,error:'not allowed'};
+  if(!gate.signedIn)return {ok:false,error:'signin'};const r=await filesReady();if(!r.ready)return {ok:false,error:'files',files:r.files,need:r.need};
+  return nativeGame.start({...(o||{}),name:o&&o.name||gate.name});});
+ ipcMain.handle('desktop:close-native',e=>{if(fromApp(e))nativeGame.close();return true;});
  ipcMain.handle('desktop:gate',(e,s)=>{if(fromApp(e))setGate(!!(s&&s.signedIn),s&&s.name);return true;});
  // Asked by the page before every game start: {ready, need (bytes), files (count still to install), signedIn}.
  ipcMain.handle('desktop:files-ready',async e=>{if(!fromApp(e))return {ready:false};const r=await filesReady();

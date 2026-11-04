@@ -54,8 +54,10 @@ function install(ses,{appOrigin,gameFiles,log,overrides={}}){
  ses.protocol.handle(scheme,async req=>{
   let u;try{u=new URL(req.url);}catch{return ses.fetch(req,{bypassCustomProtocolHandlers:true});}
   const own=u.origin===appOrigin;
-  if(own&&overrides[u.pathname]){try{const st=fs.statSync(overrides[u.pathname]);
-   return serveLocal(req,{file:overrides[u.pathname],size:st.size,etag:''});}catch(e){log('override failed',u.pathname,String(e));}}
+  // a key ending in "/" maps a whole folder ("/launcher/" -> work/input-probe/launcher)
+  const ov=own&&(overrides[u.pathname]||(()=>{const k=Object.keys(overrides).find(k=>k.endsWith('/')&&u.pathname.startsWith(k));
+   if(!k)return null;const rel=decodeURIComponent(u.pathname.slice(k.length));if(!rel||rel.split('/').includes('..'))return null;return require('path').join(overrides[k],...rel.split('/'));})());
+  if(ov){try{const st=fs.statSync(ov);if(st.isFile())return serveLocal(req,{file:ov,size:st.size,etag:''});}catch(e){log('override failed',u.pathname,String(e));}}
   if(own&&(req.method==='GET'||req.method==='HEAD')&&u.pathname.startsWith('/raw-files/')){
    let rel;try{rel=decodeURIComponent(u.pathname.slice('/raw-files/'.length));}catch{rel=null;}
    const hit=rel&&gameFiles().lookup(rel);

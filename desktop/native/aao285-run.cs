@@ -53,6 +53,8 @@ static class Run{
   string sys=Path.GetFullPath(args[0]);string exe=Path.Combine(sys,"ArmyOps.exe");
   var rest=new List<string>();for(int i=1;i<args.Length;i++)rest.Add(args[i]);
   uint rvaReset=ExportRva(Path.Combine(sys,"Core.dll"),"?G_AGPResetFlagsMask@@3KA"),rvaFlags=ExportRva(Path.Combine(sys,"Core.dll"),"?G_AGPFlags@@3KA"),rvaFlags4=ExportRva(Path.Combine(sys,"Core.dll"),"?G_AGPFlags4@@3KA");
+  uint rvaAuto=ExportRva(Path.Combine(sys,"Core.dll"),"?G_AGP_UserHasAutoLoggedInOnce@@3KA");
+  bool autoLogged=Environment.GetEnvironmentVariable("AAO285_AUTOLOGGED")=="1";
   var cmd=new StringBuilder("\""+exe+"\""+(rest.Count>0?" "+string.Join(" ",rest):""));
   var si=new STARTUPINFO();si.cb=Marshal.SizeOf(typeof(STARTUPINFO));PI pi;
   if(!CreateProcess(exe,cmd,IntPtr.Zero,IntPtr.Zero,false,DEBUG_ONLY_THIS_PROCESS,IntPtr.Zero,sys,ref si,out pi)){Console.Error.WriteLine("start failed, error "+Marshal.GetLastWin32Error());return 3;}
@@ -70,7 +72,7 @@ static class Run{
     if(name=="core.dll")core=baseAddr.ToInt64();
     if(core!=0&&(name=="core.dll"||driver)){
      try{
-      Write32(pi.hp,core+rvaReset,0x88);Write32(pi.hp,core+rvaFlags,Read32(pi.hp,core+rvaFlags)|0x80);Write32(pi.hp,core+rvaFlags4,Read32(pi.hp,core+rvaFlags4)|0x80);writes++;
+      Write32(pi.hp,core+rvaReset,0x88);Write32(pi.hp,core+rvaFlags,Read32(pi.hp,core+rvaFlags)|0x80);Write32(pi.hp,core+rvaFlags4,Read32(pi.hp,core+rvaFlags4)|0x80);if(autoLogged)Write32(pi.hp,core+rvaAuto,1);writes++;
       Log("LAN flags set at "+name+" load: reset=0x"+Read32(pi.hp,core+rvaReset).ToString("x")+" flags=0x"+Read32(pi.hp,core+rvaFlags).ToString("x")+" flags4=0x"+Read32(pi.hp,core+rvaFlags4).ToString("x"));
      }catch(Exception x){Log("flag write failed: "+x.Message);}
     }

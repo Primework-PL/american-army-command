@@ -168,6 +168,13 @@ const EXTRA={
  trainingHeroEyebrow:{en:'Fully qualified',pl:'Pełne kwalifikacje'},trainingHeroTitle:{en:'All training completed',pl:'Wszystkie szkolenia ukończone'},
  trainingMissionCount:{en:'{n} missions',pl:'Misje: {n}'},trainingSubtitle:{en:'All courses are completed for every player. Play any mission for fun.',pl:'Każdy gracz ma ukończone wszystkie kursy. Każdą misję możesz zagrać dla przyjemności.'},trainingPlay:{en:'Play',pl:'Zagraj'},trainingMissions:{en:'{n} missions, all completed.',pl:'Misje: {n}, wszystkie ukończone.'},
  stillOnServer:{en:'You are still on this server from your previous session. Wait about 30 seconds until the server frees your seat, then join again.',pl:'Wciąż jesteś na tym serwerze z poprzedniej sesji. Poczekaj około 30 sekund, aż serwer zwolni Twoje miejsce, i dołącz ponownie.'},
+ nativeStarting:{en:'Starting America\'s Army…',pl:'Uruchamianie America\'s Army…'},
+ nativeJoined:{en:'You are on the server. Good luck, soldier!',pl:'Jesteś na serwerze. Powodzenia, żołnierzu!'},
+ nativeJoinFailed:{en:'Could not join the server. Try again in a moment.',pl:'Nie udało się dołączyć do serwera. Spróbuj ponownie za chwilę.'},
+ nativeClosed:{en:'Game closed. Welcome back.',pl:'Gra zamknięta. Witaj z powrotem.'},
+ nativeRunning:{en:'The game is already running.',pl:'Gra już działa.'},
+ nativeNoPort:{en:'This server does not take PC game connections right now.',pl:'Ten serwer nie przyjmuje teraz połączeń z gry na PC.'},
+ nativeFailed:{en:'The game could not start. Check the game files (Game > Game Files).',pl:'Nie udało się uruchomić gry. Sprawdź pliki gry (Game > Game Files).'},
  desktopFilesNeeded:{en:'Install all game files first: the Game Files window shows the download.',pl:'Najpierw zainstaluj wszystkie pliki gry: okno Game Files pokazuje pobieranie.'},
  trainingFreeRoam:{en:'Free roam',pl:'Wolny spacer'},trainingWarmup:{en:'Warm-up',pl:'Rozgrzewka'},soonTag:{en:'soon',pl:'wkrótce'},
  frEyebrow:{en:'Explore any map',pl:'Zwiedzaj dowolną mapę'},frTitle:{en:'Free roam',pl:'Wolny spacer'},frLead:{en:'Walk any map alone, at your own pace. No server, no teams, no score: pick a map and you are in.',pl:'Przejdź dowolną mapę sam, we własnym tempie. Bez serwera, drużyn i punktów: wybierz mapę i wchodzisz.'},
@@ -742,6 +749,24 @@ function startLoadingSlides(mapPackage){stopLoadingSlides();const list=LOADING_S
  let i=0;const show=()=>{imgs.forEach((im,k)=>{if(k===i){im.classList.remove('on');void im.offsetWidth;im.classList.add('on');}else im.classList.remove('on');});i=(i+1)%imgs.length;};
  show();if(imgs.length>1)slideTimer=setInterval(show,7000);}
 function stopLoadingSlides(){clearInterval(slideTimer);slideTimer=null;const bg=$('#bg');bg.classList.remove('slides');bg.querySelectorAll('img.slide').forEach(x=>x.remove());}
+// Native game (desktop app, Windows): a server is joined on its public game port (the relay's UDP gateway on this host),
+// training and free roam start the map offline. The app reports starting / connecting / loading / joined / playing /
+// failed / closed.
+let nativeOn=false;
+async function playNative(srv){
+ const server=!!srv?.address,st=$('#sdStatus');
+ const say=(k,bad)=>{const m=t(k);if(st&&server){st.textContent=m;st.className='detail-status'+(bad?' bad':'');}toast(m);};
+ if(nativeOn)return say('nativeRunning',true);
+ const port=server?Number(srv.publicPorts?.['1716']):0;if(server&&!(port>0))return say('nativeNoPort',true);
+ const r=await DESKTOP.playNative(server?{kind:'server',host:location.hostname,port,password:srv.joinPassword||'',label:srv.name}
+  :{kind:'map',map:String(srv?.mapPackage||'').split('?')[0],label:srv?.name||''}).catch(()=>null);
+ if(!r?.ok){if(r?.error==='files'){say('desktopFilesNeeded',true);DESKTOP.openGameFiles();}else if(r?.error==='running')say('nativeRunning',true);else say('nativeFailed',true);return;}
+ nativeOn=true;$('#playGo').disabled=true;say('nativeStarting');}
+DESKTOP?.onNative?.(s=>{const st=$('#sdStatus'),server=s.kind==='server';
+ const say=(k,bad)=>{const m=t(k);if(st&&server){st.textContent=m;st.className='detail-status'+(bad?' bad':'');}toast(m);};
+ if(s.state==='joined')say('nativeJoined');
+ else if(s.state==='failed')say(s.error==='join'?'nativeJoinFailed':'nativeFailed',true);
+ else if(s.state==='closed'){nativeOn=false;$('#playGo').disabled=false;if(server&&st){st.textContent=t('nativeClosed');st.className='detail-status';}refreshServers();}});
 async function launchGame(srv){
  if(DESKTOP&&!running){if(!me){afterAuth='play';open('auth');return;}
   const g=await DESKTOP.gameFilesReady().catch(()=>null);
@@ -752,6 +777,9 @@ async function launchGame(srv){
  if(srv&&srv.address&&me&&!running){try{const d=await api('servers');const live=d.servers.find(x=>x.address===srv.address);
   if(live&&(live.playerNames||[]).some(n=>String(n).toLowerCase()===me.username.toLowerCase())){const st=$('#sdStatus');const msg=t('stillOnServer');
    if(st){st.textContent=msg;st.className='detail-status bad';}toast(msg);return;}}catch{}}
+ // AAO285 Desktop on Windows: the original game (ArmyOps.exe) starts in its own window, like a game from Steam; the
+ // launcher stays open and follows it (desktop/src/native-game.js).
+ if(DESKTOP?.native)return playNative(srv);
  const s={...DEFAULTS,...localSettings()};if(running||!crossOriginIsolated)return;selectedTarget=srv;
  running=true;$('#playGo').disabled=true;startLoadingSlides(srv&&srv.mapPackage);
  // One loading screen from Join to the map: the download card stays up while the engine starts (its GPU check frame),

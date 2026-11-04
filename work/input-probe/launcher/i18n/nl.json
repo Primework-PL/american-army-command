@@ -1267,5 +1267,12 @@
 "tkrNone":"Nog geen ranked spelers in dit seizoen en deze modus.",
 "tkrSeason":"Seizoen",
 "desktopFilesNeeded":"Installeer eerst alle spelbestanden: het venster Game Files toont de download.",
-"dlDesktopGoMac":"Downloaden voor macOS"
+"dlDesktopGoMac":"Downloaden voor macOS",
+"nativeStarting":"America's Army wordt gestart…",
+"nativeJoined":"Je bent op de server. Succes, soldaat!",
+"nativeJoinFailed":"Kon niet met de server verbinden. Probeer het zo opnieuw.",
+"nativeClosed":"Spel gesloten. Welkom terug.",
+"nativeRunning":"Het spel draait al.",
+"nativeNoPort":"Deze server accepteert nu geen verbindingen van het pc-spel.",
+"nativeFailed":"Het spel kon niet starten. Controleer de spelbestanden (Game > Game Files)."
 }

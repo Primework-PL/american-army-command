@@ -97,6 +97,11 @@ log(`server running at ${address}:1716 · sockets ${JSON.stringify(sockets?.sock
 const serverName=(saved.name||arg('name',`AAC ${map.replace(/_/g,' ')}`)).slice(0,60);
 control.prepare();
 const ports=await datagrams.publish({...control.publishInfo(),name:serverName,map,game,maxPlayers:Number((/MaxPlayers=(\d+)/i.exec(extra)||[])[1])||24,password:/\?GamePassword=/i.test(extra),ports:[1716,1717,8777],
+ // Public servers on one machine need their own public UDP ports for native PC players (all of them listening on
+ // 1716/1717/8777 made the last one started take the ports, PC 4 Nov): AAC_PUBLIC_PORT_BASE=<game port> in the
+ // server's env -> game port, query port +1, 8777 -> base+7061 (pl2: 1718 -> 1718, 1719, 8779), inside the firewall's
+ // 1716-1730 / 8777-8790. Without it the server keeps 1716/1717/8777 (pl1).
+ ...(!match&&Number(process.env.AAC_PUBLIC_PORT_BASE)?{portMap:{1716:Number(process.env.AAC_PUBLIC_PORT_BASE),1717:Number(process.env.AAC_PUBLIC_PORT_BASE)+1,8777:Number(process.env.AAC_PUBLIC_PORT_BASE)+7061}}:{}),
  // match servers: browser players only (no native UDP ports, so no clash with the public servers), hidden from the list
  ...(match?{...match.publishInfo(),maxPlayers:Number(process.env.AAC_MAX_PLAYERS)||2}:{})});
 log(`listed as "${serverName}" · browser players join with launcher.html?map=${address} · native PC clients: ${ports?Object.entries(ports).map(([k,v])=>k+'->'+v).join(', '):'no public UDP ports'}`);

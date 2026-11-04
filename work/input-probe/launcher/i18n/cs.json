@@ -1267,5 +1267,12 @@
 "tkrNone":"V této sezóně a režimu zatím nejsou žádní ranked hráči.",
 "tkrSeason":"Sezóna",
 "desktopFilesNeeded":"Nejdřív nainstaluj všechny herní soubory: okno Game Files ukazuje stahování.",
-"dlDesktopGoMac":"Stáhnout pro macOS"
+"dlDesktopGoMac":"Stáhnout pro macOS",
+"nativeStarting":"Spouštím America's Army…",
+"nativeJoined":"Jsi na serveru. Hodně štěstí, vojáku!",
+"nativeJoinFailed":"Připojení k serveru se nepodařilo. Zkus to za chvíli znovu.",
+"nativeClosed":"Hra ukončena. Vítej zpět.",
+"nativeRunning":"Hra už běží.",
+"nativeNoPort":"Tento server teď nepřijímá připojení z PC hry.",
+"nativeFailed":"Hru se nepodařilo spustit. Zkontroluj herní soubory (Game > Game Files)."
 }

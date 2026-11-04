@@ -1267,5 +1267,12 @@
 "tkrNone":"Još nema ranked igrača u ovoj sezoni i načinu.",
 "tkrSeason":"Sezona",
 "desktopFilesNeeded":"Najprije instaliraj sve datoteke igre: prozor Game Files prikazuje preuzimanje.",
-"dlDesktopGoMac":"Preuzmi za macOS"
+"dlDesktopGoMac":"Preuzmi za macOS",
+"nativeStarting":"Pokrećem America's Army…",
+"nativeJoined":"Na serveru si. Sretno, vojniče!",
+"nativeJoinFailed":"Spajanje na server nije uspjelo. Pokušaj ponovno za trenutak.",
+"nativeClosed":"Igra zatvorena. Dobro došao natrag.",
+"nativeRunning":"Igra je već pokrenuta.",
+"nativeNoPort":"Ovaj server trenutno ne prima veze iz PC igre.",
+"nativeFailed":"Igra se nije mogla pokrenuti. Provjeri datoteke igre (Game > Game Files)."
 }

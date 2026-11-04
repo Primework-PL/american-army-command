@@ -1267,5 +1267,12 @@
 "tkrNone":"Pas encore de joueur ranked dans cette saison et ce mode.",
 "tkrSeason":"Saison",
 "desktopFilesNeeded":"Installe d’abord tous les fichiers du jeu : la fenêtre Game Files affiche le téléchargement.",
-"dlDesktopGoMac":"Télécharger pour macOS"
+"dlDesktopGoMac":"Télécharger pour macOS",
+"nativeStarting":"Lancement d'America's Army…",
+"nativeJoined":"Tu es sur le serveur. Bonne chance, soldat !",
+"nativeJoinFailed":"Impossible de rejoindre le serveur. Réessaie dans un instant.",
+"nativeClosed":"Jeu fermé. Bon retour.",
+"nativeRunning":"Le jeu est déjà lancé.",
+"nativeNoPort":"Ce serveur n'accepte pas de connexions du jeu PC pour le moment.",
+"nativeFailed":"Le jeu n'a pas pu démarrer. Vérifie les fichiers du jeu (Game > Game Files)."
 }

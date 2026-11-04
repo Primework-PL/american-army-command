@@ -13,8 +13,9 @@
     "icons": "node scripts/make-icons.js",
     "sync-preload": "node scripts/sync-preload.js",
     "dist:mac": "npm run sync-preload && electron-builder --mac zip --arm64 --x64",
-    "dist:win": "npm run sync-preload && electron-builder --win zip --x64",
-    "dist": "npm run dist:mac && npm run dist:win"
+    "dist:win": "npm run sync-preload && npm run native && electron-builder --win zip --x64",
+    "dist": "npm run dist:mac && npm run dist:win",
+    "native": "node scripts/build-native.js"
   },
   "devDependencies": {
     "electron": "45.2.1",
@@ -70,7 +71,13 @@
           ]
         }
       ],
-      "signAndEditExecutable": false
+      "signAndEditExecutable": false,
+      "extraResources": [
+        {
+          "to": "native/aao285-run.exe",
+          "from": "native/aao285-run.exe"
+        }
+      ]
     },
     "nsis": {
       "oneClick": false,

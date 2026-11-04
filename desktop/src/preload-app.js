@@ -1,12 +1,16 @@
 // Preload for the launcher page (play.aao285.gg): a small, read-mostly bridge the page can detect.
 //   window.aao285Desktop = {version, platform, isDesktop:true, info(), toggleFullscreen(), setFullscreen(on),
 //                           openGameFiles(), onFullscreen(cb),
-//                           gate({signedIn,name}), gameFilesReady(), onFilesReady(cb)}
+//                           gate({signedIn,name}), gameFilesReady(), onFilesReady(cb),
+//                           native, playNative(o), closeNative(), onNative(cb)}
 // Play gate: the page reports its sign-in state with gate() and calls gameFilesReady() before every game start;
 // {ready:false} means the game files are not all installed (the page then opens Game Files instead of the game).
 // It also marks <html data-desktop="1"> so the page's CSS can tell (nothing in the web launcher depends on it).
 const {contextBridge,ipcRenderer}=require('electron');
 const listeners=new Set();ipcRenderer.on('desktop:fullscreen',(e,on)=>{for(const cb of listeners)try{cb(!!on);}catch{}});
+// Windows: games run as the original ArmyOps.exe; native:true tells the page before it starts anything.
+const NATIVE=(()=>{try{return !!ipcRenderer.sendSync('desktop:native-sync');}catch{return false;}})();
+const nativeListeners=new Set();ipcRenderer.on('desktop:native',(e,s)=>{for(const cb of nativeListeners)try{cb(s);}catch{}});
 const readyListeners=new Set();ipcRenderer.on('desktop:files-ready',()=>{for(const cb of readyListeners)try{cb();}catch{}});
 contextBridge.exposeInMainWorld('aao285Desktop',{
  isDesktop:true,platform:process.platform,
@@ -18,6 +22,13 @@ contextBridge.exposeInMainWorld('aao285Desktop',{
  gate:s=>ipcRenderer.invoke('desktop:gate',{signedIn:!!(s&&s.signedIn),name:String((s&&s.name)||'')}),
  gameFilesReady:()=>ipcRenderer.invoke('desktop:files-ready'),
  onFilesReady:cb=>{if(typeof cb==='function')readyListeners.add(cb);return ()=>readyListeners.delete(cb);},
+ // {kind:'server', host, port, password?, label} or {kind:'map', map, label} -> {ok, error?}; states via onNative:
+ // starting, connecting, loading, joined, playing, failed {error, reason}, closed {reason}
+ native:NATIVE,
+ playNative:o=>ipcRenderer.invoke('desktop:play-native',o&&typeof o==='object'?{kind:String(o.kind||''),host:String(o.host||''),port:Number(o.port)||0,
+  password:String(o.password||''),map:String(o.map||''),label:String(o.label||'')}:{}),
+ closeNative:()=>ipcRenderer.invoke('desktop:close-native'),
+ onNative:cb=>{if(typeof cb==='function')nativeListeners.add(cb);return ()=>nativeListeners.delete(cb);},
 });
 const mark=()=>{if(document.documentElement)document.documentElement.dataset.desktop='1';};
 mark();window.addEventListener('DOMContentLoaded',mark);

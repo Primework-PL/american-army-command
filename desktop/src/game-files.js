@@ -9,6 +9,9 @@
 const EventEmitter=require('events');const fs=require('fs');const fsp=fs.promises;const path=require('path');
 
 const INDEX='aao285-install.json';const CHUNK=8*1024*1024;const PARALLEL=8;const MARGIN=256*1024*1024;
+// The player's own settings: installed once from the server, then written by the game (and by the launcher before a
+// native start: the player name). Kept as they are by Check files and the startup check, never downloaded again.
+const LOCAL_CONFIG=new Set(['System/User.ini']);
 
 class GameFiles extends EventEmitter{
  constructor({dir,origin,fetch,preloadDir,log}){
@@ -46,7 +49,9 @@ class GameFiles extends EventEmitter{
  }
  // The local copy of raw-files/<rel>, or null when it is not installed (or the server now has another size).
  lookup(rel,{unchecked=false}={}){
-  const e=this.index.files[rel];if(!e)return null;if(!unchecked&&!this.checked.has(rel))return null;
+  const e=this.index.files[rel];if(!e)return null;
+  if(LOCAL_CONFIG.has(rel)){const file=this.safePath(rel);try{const st=fs.statSync(file);return {file,size:st.size,etag:''};}catch{return null;}}
+  if(!unchecked&&!this.checked.has(rel))return null;
   if(this.sizes&&this.sizes[rel]!==undefined&&this.sizes[rel]!==e.size)return null;
   const file=this.safePath(rel);if(!file)return null;
   try{if(fs.statSync(file).size!==e.size)return null;}catch{return null;}
@@ -183,6 +188,7 @@ class GameFiles extends EventEmitter{
   if(!this.sizes)await this.loadManifest();
   const list=Object.entries(this.index.files);let bad=0,i=0;
   const work=[...list];await Promise.all(Array.from({length:8},async()=>{while(work.length){const [rel,e]=work.pop();i++;
+   if(LOCAL_CONFIG.has(rel)){if(this.lookup(rel))this.checked.add(rel);onStep&&onStep(i,list.length);continue;}
    let ok=this.sizes[rel]===e.size&&!!this.lookup(rel,{unchecked:true});
    let reached=false;
    if(ok){try{const r=await this.fetch(new URL('raw-files/'+rel.split('/').map(encodeURIComponent).join('/'),this.origin).href,{method:'HEAD',cache:'no-store'});
