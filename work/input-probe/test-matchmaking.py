@@ -61,7 +61,7 @@ assert mm.state(U['Alpha'])['penalty'] and mm.state(U['Charlie'])['status']=='qu
 mm.join_queue(U['Delta'],'1v1');rid=mm.state(U['Delta'])['ready']['id']
 mm.accept(U['Charlie'],rid);s=mm.accept(U['Delta'],rid)
 assert s['status']=='match' and s['match']['status']=='veto',s
-m=s['match'];mid=m['id'];pool=[p['map'] for p in m['pool']];assert pool==mmod.POOLS['1v1'] and len(pool)==7
+m=s['match'];mid=m['id'];pool=[p['map'] for p in m['pool']];assert pool==mmod.POOLS['1v1'] and len(pool)==8
 assert m['teams'][0]['captain'] in ('Charlie','Delta') and all(len(t['players'])==1 for t in m['teams'])
 turn=m['turn'];cap=m['teams'][turn]['captain'];other=[n for n in ('Charlie','Delta') if n!=cap][0]
 raises(403,mm.ban,U[other],mid,pool[0])                    # not his turn
@@ -162,7 +162,7 @@ x=mm2.rating(U['Alpha']['id'],'1v1');assert x['r']==1300 and x['n']==0     # sof
 assert mm2.leaderboard('1v1')['rows']==[] and [r['name'] for r in mm2.leaderboard('1v1',season=1)['rows']]==['Alpha','Bravo']
 
 # --- confirmed-only pool by default; pool allocator writes control requests ---
-mm3=Matchmaking(None,A,clock=clock,testing_maps=False);assert mm3.pool('1v1')==[m for m in mmod.POOLS['1v1'] if mmod.MAPS[m]=='confirmed'] and len(mm3.pool('1v1'))==7
+mm3=Matchmaking(None,A,clock=clock,testing_maps=False);assert mm3.pool('1v1')==[m for m in mmod.POOLS['1v1'] if mmod.MAPS[m]=='confirmed'] and len(mm3.pool('1v1'))==8
 cdir=os.path.join(tmp,'control');pa=PoolAllocator(lambda:mm3,ids='mm1,mm2,bad id',control_dir=cdir);mm3.allocator=pa
 mm3.join_queue(U['Alpha'],'1v1');mm3.join_queue(U['Bravo'],'1v1');rid=mm3.state(U['Alpha'])['ready']['id'];mm3.accept(U['Alpha'],rid);mm3.accept(U['Bravo'],rid)
 mid=mm3.state(U['Alpha'])['match']['id'];m=mm3.data['matches'][mid]

@@ -3,6 +3,67 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-04 [MAC] Pool Day: loads in 2.8.5, in the 1v1 pool (answer to the PC's "[mAAp] Pool Day" task)
+
+- **The file.** `Maps/Pool_day.aao` (1,232,553 bytes, SHA-256 45b6e959104d29e1ab1739adae2029d129dbd48775d87adbd02b0aaa818fdde0).
+  The same file is in the owner's archive, `04-Mapy-spolecznosci/Battlecommunity maps 1.rar`.
+  - It is a 2.8.5 package: version 128, licensee 33, the same as the stock maps.
+  - Title "Pool day". Author (LevelInfo and LevelSummary): **ruption & avalanche**.
+- **Dependencies.** Once loaded, the engine lists only stock 2.8.5 packages (`OBJ LINKERS`, 108 imports), e.g.
+  T_AA2_Tile, M_AA2_Bathroom, M_AA2_Office, T_AA2_Stone, M_AA2_Architectural. It loads no mAAp pack, and no
+  "can't find" line appears.
+  - The AA 2.5 install in the archive (`06-Edytor-map-i-AA2.5/Extract and find unrealed in system.rar`) has a different
+    file: `Maps/MP_Pool_Day.aao`, 4.5 MB, version 127/23. It imports 2.5-only packages (T-TILE, M-bathroom, M_AA3_Pack,
+    AntiPoke...). It is not needed.
+  - The mAAp packs in that rar are not needed either: T-mAAp_Pack_6/7/8, M-mAAp_Pack_6/8, S-mAAp_Pack_6, A-mAAp_Pack_6.
+- **Tests (local launcher on 8791, throwaway AAC_DATA_DIR, own headless Chrome):**
+  - Browser free roam: the map loads and renders (tiled rooms, pool), about 330 fps headless. The player walks.
+  - Local dedicated server `aa-server.mjs --map Pool_day` with two browser players (duel.mjs): auto teams, spawns, and
+    rounds 1-3, each with a death (suicides; the grenade did not leave the hand, a known open issue). Round 4 starts.
+    No client crash and no server stop.
+  - A suicide during the Mission Preparation Period does not end the round, so round 2 ran to the 3-min limit.
+  - The server logs "no required objectives found on map" at each round end. Elimination and the time limit still
+    end rounds.
+  - Native client: not tested (PC).
+- **Game root (Codex dir, not in git).**
+  - Added Maps/Pool_day.aao and Briefings/Pool_day.txt, _team0.txt, _team1.txt. The briefings are the 2.5
+    MP_Pool_Day*.txt: "SITUATION: Kill all of the enemy."
+  - The four paths are in **files.json** (path: size) and **raw-files.json** (staged list). The first duel crashed with
+    "File content not loaded: Briefings/Pool_day_team0.txt" because the briefing was listed in files.json but not in
+    raw-files.json.
+  - pac-manifest.json was built there by pac_manifest.py.
+- **Repo:**
+  - FREE_ROAM_MAPS: `['Pool_day','Pool Day','mp','[mAAp] · ruption & avalanche']`. The card shows the credit line.
+  - Thumbnail pool-day.jpg (256x256, from free roam) in launcher/, site/ and admin/assets/maps, and `pool-day` in
+    MAP_THUMBS. sync-play.py, sync-site-tracker.mjs and sync-admin-assets.py were re-run.
+  - preload/Pool_day.json: 773 pages.
+  - matchmaking.py: `MAPS['Pool_day']='confirmed'`, and Pool_day is the 8th map of the 1v1 pool. There is no size
+    limit; test-matchmaking.py now expects 8.
+  - matchmaking.mjs: title "Pool Day".
+  - docs/MAPS-STATUS.md: a row for Pool Day, plus the credit.
+- **Deploy (not done):**
+  1. To /opt/aac/game-root:
+     - copy raw-files/Maps/Pool_day.aao and raw-files/Briefings/Pool_day{,_team0,_team1}.txt;
+     - add the four paths to files.json (sizes 1232553, 76, 36, 36) and to raw-files.json, if the VDS root has one;
+     - run `python3 pac_manifest.py /opt/aac/game-root`.
+  2. Repo files: preload/Pool_day.json, launcher/launcher.js, launcher/matchmaking.mjs, matchmaking.py,
+     launcher/assets/maps/pool-day.jpg, admin/assets/maps/pool-day.jpg, and the site files (site/assets/maps/pool-day.jpg,
+     site/servers/play-data.js, site/tracker/tracker-data.json).
+  3. Restart aac-launcher with aac-safe-restart at 0 players (matchmaking.py).
+  4. The game servers pick up the map when they start on it. Desktop builds carry the preload lists
+     (`npm run sync-preload`).
+- **Other mAAp CQB maps, for later:**
+  - AA 2.5 versions (v127, need the 2.5 and mAAp packages, would need a port) in the 2.5 rar: MP_Aztec (8.6 MB),
+    MP_Berg (14.7 MB), MP_Breakout (9.3 MB), MP_Residence (6.7 MB), MP_Rooftop (8.2 MB) and MP_Shipment (0.8 MB),
+    each with its briefings.
+  - 2.8.5 version: only Residence26P.aao (14.7 MB, Battlecommunity rar; also in the repo's raw-files, not tested).
+- **Small maps for 1v1, untested:**
+  - Battlecommunity rar: BigRoom, Capitol_Building_Maccam912, Depot_Cruchot, Bunker, Pball, GlassKillhouse,
+    fx_cqb_bloodbath/snowglobe/tunnel_war_krustyklown, Office_Ambush_Overburned, Army_Raid.
+  - "1a-Over write maps and 7 new ones.rar": Breakdown, Insanity.
+  - "285 not selected maps.rar": Terrible_wonder, SnowCanyonRescueoriginal, Nightfight_Sp3xops, Prison_Stryke_Energymvr,
+    tw_clan_map_luigicpl.
+
 ## 2026-11-04 [MAC] Phone controls (d9bb0a9) live
 
 - Deployed at 0 players (backup /root/backup-touch): touch-controls.mjs, launcher.js, app.css, i18n, gpu-init-worker.mjs,

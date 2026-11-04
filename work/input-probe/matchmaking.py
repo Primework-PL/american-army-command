@@ -34,16 +34,16 @@ for _m in MODES.values():
 # Map pools. status 'confirmed' = runs on our dedicated server and browser clients join and play (verified);
 # 'testing' = the map loads in the browser (free roam preload list recorded) but a dedicated-server match on it has not
 # been verified. Only confirmed maps are in the active pool unless AAC_MM_TESTING_MAPS=1 (local tests, staff events).
-# Pool Day (the community's 1v1 map) is not part of 2.8.5: it can join the 1v1 pool once its package is in the game root.
+# Pool Day ([mAAp] Pool Day by ruption & avalanche, community CQB map; its 2.8.5 package Maps/Pool_day.aao uses only
+# stock 2.8.5 packages): added to the game root and verified 4 Nov (MAC), DEVICE-LOG "Pool Day".
 # 4 Nov (MAC): every pool map verified on a local dedicated server with a browser client that loaded it (server travel,
 # spawn) - DEVICE-LOG 2026-11-04 "free roam sweep"; SFSnakePlain co-op joined and spawned in the browser.
 MAPS={'Urban_Assault':'confirmed','SFSnakePlain':'confirmed',
       'Tunnel':'confirmed','Insurgent_Camp':'confirmed','Pipeline':'confirmed','Rummage':'confirmed','Radio_Tower':'confirmed',
       'Bridge':'confirmed','Weapons_Cache':'confirmed','MOUT_McKenna':'confirmed','HQ_Raid':'confirmed','JRTC_Farm':'confirmed',
-      'SFDockside':'confirmed','FLS':'confirmed','Mountain_Pass':'confirmed'}
-# 1v1 (owner, 4 Nov): small maps only; SF Snake Plain (big co-op map with bots) is out, MOUT McKenna in. Pool Day joins as
-# soon as its package (Maps/PoolDay.aao or its real name) is in the game root and verified.
-POOLS={'1v1':['Urban_Assault','MOUT_McKenna','Tunnel','Insurgent_Camp','Pipeline','Rummage','Radio_Tower'],
+      'SFDockside':'confirmed','FLS':'confirmed','Mountain_Pass':'confirmed','Pool_day':'confirmed'}
+# 1v1 (owner, 4 Nov): small maps only; SF Snake Plain (big co-op map with bots) is out, MOUT McKenna in, Pool Day 8th.
+POOLS={'1v1':['Urban_Assault','MOUT_McKenna','Tunnel','Insurgent_Camp','Pipeline','Rummage','Radio_Tower','Pool_day'],
        '4v4':['Urban_Assault','SFSnakePlain','Bridge','Weapons_Cache','MOUT_McKenna','HQ_Raid','JRTC_Farm','SFDockside'],
        '5v5':['Urban_Assault','SFSnakePlain','Bridge','Weapons_Cache','MOUT_McKenna','HQ_Raid','JRTC_Farm','FLS','Mountain_Pass']}
 START=1000;FLOOR=100;PLACEMENT=10

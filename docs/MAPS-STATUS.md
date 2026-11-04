@@ -10,6 +10,15 @@ compare maps with each other, not with a real player's machine.
 and spawned (server travel from another map with the player connected, or a fresh join), see DEVICE-LOG 2026-11-04.
 Maps with "verified" are `confirmed` in matchmaking.py `MAPS`.
 
+Community maps in the list (credit kept in the launcher's free-roam card and here):
+
+- **Pool Day** (`Maps/Pool_day.aao`, 1,232,553 bytes, SHA-256 45b6e959...8fdde0): "[mAAp] Pool Day" by
+  **ruption & avalanche** (LevelInfo/LevelSummary Author; title "Pool day"). Small CQB map (an indoor swimming pool and tiled
+  rooms), in the ranked 1v1 pool since 4 Nov. Source: owner's archive "Battlecommunity maps 1.rar" (same file as the
+  copy in the repo's raw-files). It is a 2.8.5 package (version 128/33) that loads only stock 2.8.5 packages; the
+  mAAp packs (T-/M-/S-/A-mAAp_Pack_6..8) are not needed. Briefings Pool_day*.txt come from the AA 2.5 install
+  (MP_Pool_Day*.txt).
+
 What was fixed for the maps that failed before (sweeps of 2026-11-03):
 
 - Border, Canyon, Dusk (UNTRANSLATED 0x317bd15): seeded.
@@ -45,6 +54,7 @@ What was fixed for the maps that failed before (sweeps of 2026-11-03):
 | Mountain Pass SE | Mountain_Pass_SE | mp | works (50 fps headless) | - |
 | Pipeline | Pipeline | mp | works (106 fps headless) | verified (join/travel, spawn) |
 | SF Pipeline | Pipeline_SF | sf | works (95 fps headless) | - |
+| Pool Day ([mAAp], community) | Pool_day | mp | works (~330 fps headless) | verified (fresh join, 1v1: spawn, rounds, deaths) |
 | Radio Tower | Radio_Tower | mp | works (307 fps headless) | verified (join/travel, spawn) |
 | Recruiting Station | Recruiting_Station | mp | works (31 fps headless) | - |
 | River Basin | River_Basin | mp | works (106 fps headless) | - |
