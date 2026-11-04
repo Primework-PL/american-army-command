@@ -3,6 +3,27 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-04 [PC] XP: Classic 0.1.2 live + on /download; map vote and fast grenades started
+
+- **Correction:** the XP question below ("waiting for A/B") was wrong: AAO285 Classic (desktop/xp, built on the PC this
+  morning, 0.1.1 on the server since 12:35) is the XP launcher; it only was not on the Downloads page.
+- **Classic 0.1.2** (afb1c00, live): 'auto' resolution (screen fitted into 1920x1080) and display mode (full screen),
+  like desktop 0.2.0; game menu changes (resolution, full screen, mouse, volumes, brightness/contrast/gamma) come back
+  into the settings and the account after the game; volumes/sensitivity/invert always written. xpcheck OK, starts on
+  Windows 11 and reads files.json over its own TLS. AAO285-Classic-0.1.2.exe c1932cfd...4a80, -xp.zip 2edff8df...4d19.
+  **latest.json: `xp` {version,url,sha256} (Classic self-update) + `xpZip`/`xpZipSha256`** (backup
+  /root/latest.json.bak-202611042135). Owner tests on his real XP PC.
+- **/download** (96640da, live): card "Windows XP – 8" (Launcher Classic); Windows NT 5.x-6.3 get it on the big button,
+  also through a plain inline script for the old XP browsers (Firefox 52 / Chrome 49 cannot run download.js).
+- **Fast grenades (owner, again):** "You are still busy initiating the last action" and "You haven't finished
+  initiating the last action and cannot jump right now" are **native, client side**: Engine.dll (UnIn.cpp,
+  UInput::ExecInputCommands), wide strings at 0x106bb740 / 0x106bb7a0, used at 0x10462f21 / 0x10462d74. So the
+  server-side NextSwapAllowed experiment could not work. Next (PC): find the timer check there; fix = patch it in
+  memory at load for native clients (Classic game.c + aao285-run.cs, like the LAN flags; no game file changed) and a
+  seed / patch for the browser engine (MAC: startup.wasm).
+- **Map vote (owner):** `maplist` numbered list, `votemap <n|name>`, `yes`; needs more than half of the players
+  (22 -> 12); server name "Multiplayer" -> "MapVote". PC builds it in aa-server.mjs (chat commands + live map change).
+
 ## 2026-11-04 [PC] FINAL owner decision on scoreboard icons (replaces the plan in the two entries below)
 
 - Owner (21:2x, to the PC): "wszyscy mają ikonę stopnia, a DEV dodatkowo DEV". So:

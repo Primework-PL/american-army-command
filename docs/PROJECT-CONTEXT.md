@@ -73,8 +73,12 @@ tracker, server classes (Official / Authorized / Unauthorized / Modded; only the
 - "Tracker", never "ranking", in UI text. "Hooah" never translated. Donate hidden (`DONATE_ENABLED=false`) until he asks.
 - Ranks start from zero; old AATracker data not shown.
 - No Google Play / App Store: own downloads like Epic. iPhone = home-screen web app.
-- On the scoreboard: rank as an ICON (not a tag in the name); staff icon instead of rank (DEV for owner/dev; own
-  ADMIN/MOD icons) — work in progress on the MAC.
+- On the scoreboard: rank as an ICON for every player (not a tag in the name); owner/dev get the rank icon AND the
+  DEV icon; no ADMIN/MOD icons (final, 4 Nov 21:2x) — work in progress on the MAC.
+- Windows XP must play "the same": AAO285 Classic (desktop/xp) is the XP-8 launcher, on aao285.gg/download.
+- Map vote on public servers (asked 4 Nov): `maplist` (numbered), `votemap <number|name>`, `yes`; passes with more
+  than half of the players (22 -> 12); server name "Multiplayer" -> "MapVote".
+- Fast grenade draw like 2.5 (no "You are still busy initiating the last action" block).
 - Cross-play always: one server pool, no separate servers per platform ("mobile only" maybe later).
 - Ranked 1v1 only on small maps.
 - Players never install Wine: the Mac launcher bundles its runtime.
@@ -100,7 +104,9 @@ tracker, server classes (Official / Authorized / Unauthorized / Modded; only the
 
 1. Real-device testing: iPhone/Android join + FPS, Mac original game (one freeze seen in 1 of 4 sessions), XP launcher
    on the owner's XP PC, native client "Failure: BG" check with the DEV badge.
-2. Scoreboard rank icons + ADMIN/MOD icons (MAC, in progress).
+2. Scoreboard rank icons for all + DEV icon for owner/dev (MAC, in progress).
+2a. Map vote + server name MapVote (PC); fast grenade draw (the busy block is native: Engine.dll
+    UInput::ExecInputCommands, so it needs a client-side fix).
 3. Matchmaking end-to-end with real players (1v1 PC vs MAC), then 4v4/5v5.
 4. More maps: test the small 2.8.5 community maps from the archive (Residence26P, BigRoom, Bunker, Pball, GlassKillhouse,
    fx_cqb_*, Breakdown, Insanity…); port mAAp 2.5 maps (Aztec, Berg, Breakout, Rooftop, Shipment) if the owner wants.
