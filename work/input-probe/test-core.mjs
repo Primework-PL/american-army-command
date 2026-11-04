@@ -817,7 +817,9 @@ export async function testEngine(read, clock={unixMs:()=>Date.now(),monotonicMs:
    const completeAllTraining=()=>{const objects=get(0x121ce98),count=get(0x121ce9c);
     if(trainingScanTick<0||live.ticks-trainingScanTick>600){trainingScanTick=live.ticks;trainingControllers=[];
      for(let i=0;i<count;i++){const o=get(objects+i*4);if(!o)continue;let c;try{c=objectName(get(o+0x28));}catch{continue;}if(c==='StudentController'||c==='HumanController')trainingControllers.push(o);}}
-    for(const o of trainingControllers){if(get(objects+get(o+4)*4)!==o)continue;for(let k=0;k<33;k++)put(o+0xcec+k*4,0xffffffff);}};
+    // A controller destroyed since the scan (player left, round restart) has a garbage UObject index: check it is in
+    // the object table before reading the slot, or the read runs past guest memory and stops the server.
+    for(const o of trainingControllers){const index=get(o+4);if(index>=count||get(objects+index*4)!==o)continue;for(let k=0;k<33;k++)put(o+0xcec+k*4,0xffffffff);}};
    leanEntries=current;
   return {interactive:{
     tick(seconds=1/60){try{pumpedMessages+=ui.session.pump();e.method(tickAddress,gameEngineResult,1,deltaBitsFor(Math.min(Math.max(seconds,0.001),0.1)),0,0,0);live.ticks++;if(unlockTraining&&live.ticks%120===1)completeAllTraining();return {ok:true};}catch(err){const where=err.target!==undefined?' at 0x'+err.target.toString(16):'';live.errors.push(err.message.slice(0,200)+where);

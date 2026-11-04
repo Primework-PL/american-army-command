@@ -32,6 +32,38 @@ Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or
   3. pl1 logs `resolve autheast.login.americasarmy.com -> not found` several times a second (noise or a retry loop).
 - PC, next: launcher "Play" on Windows = write User.ini name + run aao285-run.exe with the server's public address,
   hide the original login page (auto LAN PLAY), watch the process; required-update manifest; one-option download.
+## 2026-11-04 [MAC] Client crashes on join and on death (UNTRANSLATED_GUEST_FUNCTION) translated; server stop at round start fixed
+
+- Asked (coordinator): browser clients stop with UNTRANSLATED_GUEST_FUNCTION at 0x30b7230 in the first tick after the
+  map's precache on join (3 of 10 local joins) and at 0x32df950 / 0x30b7230 after a death in round 2 on a server.
+  Goal: 20 joins in a row without a crash, a 1v1 where players die and rounds 2-4 run, a grenade throw.
+- Engine seeds (Codex game root, engine-extra/build.py `pending=[`), in order:
+  - 0x30b7230, 0x32df950: the two reported boundaries.
+  - 0x30b9cc0: next boundary on join, same path as 0x30b7230 (both are callbacks the engine stores with
+    `mov [eax+0x1d4/0x1d0], imm`, so static call discovery never sees them).
+  - 0x32df520, 0x32dfd30: boundaries on death (round 1) and on join; called from 0x30c3d59 through a function
+    pointer stored with `mov [esp+18h], imm` (ecx and vtable 0, not a vtable call).
+  - 75 more addresses at once: every untranslated function start that Engine code stores as an immediate
+    (`mov [mem], imm32` with a code address; scan ~/Documents/AAC-dev-scratch/imm-fnptrs.py). These are the same kind
+    as the boundaries above; the death boundary 0x32f4860 was one of them. After the build the scan finds 0.
+  - 0x3327fd0: boundary on death in round 2 (vtable call from 0x3322939).
+  - startup.wasm 48769781 -> 50278153 bytes, md5 a185d7547edb808d6fdd74459fde9d24. Backups in ~/Documents/AAC-dev-scratch
+    (startup.wasm.crash-agent-20261103-2348 = before, startup.wasm.crash-agent-final-0018 = after; same for build.py).
+- Server fix (test-core.mjs): local dedicated servers stopped with "Offset is outside the bounds of the DataView"
+  right after a round start / a player leaving (also seen in an earlier agent's server log, before these seeds). JS
+  stack: completeAllTraining read the object table at a destroyed controller's garbage index. Now the index is checked
+  against the object count. Browser clients run the same code.
+- Verified locally (launcher + dedicated Urban_Assault server, headless Chrome; drivers join-timeline.mjs and
+  ~/Documents/AAC-dev-scratch/duel.mjs): 20 + 20 consecutive joins without a crash (the second 20 with the
+  test-core fix); 1v1 duels (two players, own browser contexts, auto teams), each player dies by suicide in turn:
+  5 runs with rounds 2-5 starting and no client crash (3 of them in a row after the server fix, with no server stop
+  either; before it, 2 runs ended when the server stopped at round 1).
+- Open: the grenade throw in the duel does not leave the hand (the frag is drawn, mouse press, the rifle comes back,
+  count stays 1); the old 0x100036d3 "Frag Out" crash is therefore not reproduced. During the first ~10 s of a round
+  `suicide` does nothing (Mission Preparation Period), the driver repeats it.
+- Deploy: startup.wasm to the game root and test-core.mjs; game servers need a restart. Rebuilding startup.wasm in a
+  game root that running servers use can coincide with them stopping; restart them after a rebuild.
+  Not deployed, not pushed.
 
 ## 2026-11-04 [MAC] PC SSH key added to the VDS
 
