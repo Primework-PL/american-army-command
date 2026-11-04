@@ -1878,3 +1878,5 @@ function openLinkedServer(){const q=new URLSearchParams(location.search),want=q.
  history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash);
  const s=servers.find(x=>x.address===want||x.id===want||x.id==='srv:'+want)||servers.find(x=>x.name.toLowerCase()===want.toLowerCase());if(s){selectedServer=s.id;renderServers();}
  if(!me){afterAuth='play';return open('auth');}open('play');}
+// the start check in launcher.html: the module ran to the end (buttons work)
+window.__aaoReady=true;

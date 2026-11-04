@@ -63,6 +63,7 @@ BUGS=Bugs(DATA/'aa-bugs.json');ADMIN.bugs=BUGS
 # Email (mail.py, mail_flows.py, docs/MAIL.md): templates, automations, the admin@ inbox; Mail in the admin console.
 MAIL=Mail(DATA,ACCOUNTS);FLOWS=Flows(MAIL,ACCOUNTS,STATS);TRACKER.on_progress=FLOWS.progress;ADMIN.mail=MAIL;ADMIN.flows=FLOWS
 FORGOT={}  # ip -> times of 'forgot password' requests (10 per hour)
+CLIENT_ERR={}  # ip -> times of client error reports (10 per hour)
 PAC_RATE={}  # account id -> times of PAC reports (20 per 10 minutes)
 # Ranked matchmaking (matchmaking.py, docs/COMPETITIVE-PLAN.md): queues, ready check, veto, match servers, Elo, seasons.
 # Match servers: AAC_MM_ALLOCATOR=pool (reserved aac-game@mm1..mm4 through aac-control; default when /opt/aac/servers
@@ -418,6 +419,13 @@ class Handler(SimpleHTTPRequestHandler):
     PAC_RATE[u['id']].append(now)
     try:return self._json(200,PAC.report(u,str(b.get('layer') or ''),b.get('findings'),b.get('hwid'),b.get('stage'),b.get('source'),self._ip()))
     except PacError as e:return self._json(e.status,{'error':str(e)})
+   # launcher start errors from a browser where the page did not start (launcher.html start check), into the log
+   if path=='/api/client-error':
+    ip=self._ip();now=time.time();CLIENT_ERR[ip]=[x for x in CLIENT_ERR.get(ip,[]) if x>now-3600]
+    if len(CLIENT_ERR[ip])<10:
+     CLIENT_ERR[ip].append(now);errs=[str(x)[:300] for x in (b.get('errors') or [])[:20]]
+     print('client-error',ip,str(b.get('ua',''))[:200],json.dumps(errs),flush=True)
+    return self._json(200,{'ok':True})
    if path=='/api/pac/heartbeat':return self._json(200,PAC.heartbeat(ACCOUNTS.user(t),self._ip(),b.get('hwid'),b.get('macs'),b.get('source') or 'desktop'))
    if path=='/api/pac/status':
     u=ACCOUNTS.user(t);PAC.record(u,self._ip(),b.get('source') or 'desktop',b.get('hwid'),b.get('macs'));g=PAC.gate(self._ip(),b.get('hwid'),b.get('macs'))
