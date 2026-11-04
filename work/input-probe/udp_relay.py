@@ -166,6 +166,7 @@ class Relay:
   # 1716/1717/8777, pl2 1718/1719/8778, ranked mmN next to them; native-ports.mjs); the server still listens on its port.
   pmap=info.get('portMap') if isinstance(info.get('portMap'),dict) else {}
   # publishing again: this server's earlier sockets close first (also ports it no longer asks for)
+  mine={p for p,g in self.gateways.items() if g['server']==address}
   self._close_gateways(address)
   for port in ports:
    want=pmap.get(str(port),port);want=want if isinstance(want,int) else port
@@ -177,7 +178,13 @@ class Relay:
    if public in self.gateways:entry['public'][str(port)]='unavailable: port in use';continue
    try:
     # no SO_REUSEADDR: a port another process holds fails here instead of being shared
-    sock=socket.socket(socket.AF_INET,socket.SOCK_DGRAM);sock.bind((self.public_host,public))
+    sock=socket.socket(socket.AF_INET,socket.SOCK_DGRAM)
+    # this server's own port, closed a moment ago: give the old gateway thread a little time to let go of it
+    for i in range(20 if public in mine else 1):
+     try:sock.bind((self.public_host,public));break
+     except OSError:
+      if i==(19 if public in mine else 0):raise
+      time.sleep(0.05)
    except OSError as e:entry['public'][str(port)]='unavailable: '+str(e);continue
    gw={'sock':sock,'server':address,'port':port,'peers':{},'byaddr':{}};self.gateways[public]=gw;entry['public'][str(port)]=public
    threading.Thread(target=self._gateway,args=(public,gw),daemon=True).start()
@@ -191,6 +198,9 @@ class Relay:
    if gw['server']==address:
     self.gateways.pop(public,None)
     for virt in list(gw['byaddr']):self.clients.pop(virt,None)
+    # shutdown wakes the gateway thread blocked in recvfrom; until it returns the kernel keeps the port bound
+    try:gw['sock'].shutdown(socket.SHUT_RDWR)
+    except OSError:pass
     try:gw['sock'].close()
     except OSError:pass
  def _native_address(self):
@@ -205,6 +215,7 @@ class Relay:
   while self.gateways.get(public) is gw:
    try:payload,peer=sock.recvfrom(65536)
    except OSError:break
+   if peer is None or self.gateways.get(public) is not gw:break  # woken by shutdown (gateway closed)
    now=time.time();virt=gw['peers'].get(peer)
    if not virt:
     if len(gw['peers'])>=NATIVE_PEERS_PER_GATEWAY or sum(1 for p in gw['peers'] if p[0]==peer[0])>=NATIVE_PEERS_PER_IP:continue

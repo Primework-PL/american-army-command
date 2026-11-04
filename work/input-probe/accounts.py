@@ -23,12 +23,18 @@ SETTING_CHOICES={'language':{'en','en-GB','pl','de','nl','cs','hr','es','fr'},'d
  'textureQuality':{'high','medium','low'},'speakerLayout':{'stereo','hrtf','quad','surround51'},'sampleRate':{'auto','44100','48000'},
  'audioLatency':{'balanced','low'},'renderer':{'auto','webgpu','webgl'},'serverRefresh':{'1','2','5','manual'},'networkSpeed':{'standard','high'}}
 SETTING_RANGES={'brightness':(0.5,1.5),'contrast':(0.5,1.5),'gamma':(0.5,2.5),'masterVolume':(0,2),'effectsVolume':(0,1),'musicVolume':(0,1),'mouseSensitivity':(0.5,10)}
-SETTING_FLAGS={'muteInBackground','invertMouse','rawMouse','lockKeys','fpsBar','fpsOverlay'}
+SETTING_FLAGS={'muteInBackground','invertMouse','rawMouse','lockKeys','fpsBar','fpsOverlay','mailSocial','mailProgress'}
+# Email (mail.py, docs/MAIL.md): one-use links and codes. Tokens are stored as SHA-256 only.
+EMAIL_RE=re.compile(r'^[^@\s<>"]+@[^@\s<>"]+\.[^@\s<>"]+$')
+TOKEN_TTL={'verify':86400,'reset':3600,'lock':7*86400}
+CODE_TTL=600;CODE_TRIES=5
 class AccountError(Exception):
  def __init__(self,status,message,extra=None):super().__init__(message);self.status=status;self.extra=extra or {}
 class Accounts:
  def __init__(self,path):
   self.path=Path(path);self.lock=threading.Lock();self.presence={}
+  # Account events for the mail automations (mail_flows.py): on(name, user, info). Never lets a failure through.
+  self.on=None
   self.data=json.loads(self.path.read_text()) if self.path.exists() else {'users':{},'sessions':{}}
   # Stable account id (stats key, survives name changes), service number for the personnel jacket, name history.
   changed=False
@@ -57,6 +63,7 @@ class Accounts:
   if user.get('hash') and not hmac.compare_digest(user['hash'],self._hash(str(current or ''),user['salt'])):raise AccountError(401,'Obecne hasło jest nieprawidłowe')
   salt=secrets.token_hex(16)
   with self.lock:user['salt']=salt;user['hash']=self._hash(new,salt);self._save()
+  self._emit('password.changed',user)
  def next_rename_at(self,user,now=None):
   """When the player may pick a new name again (unix time), or None when he may do it now."""
   last=user.get('renamedAt')
@@ -87,7 +94,12 @@ class Accounts:
    for u in self.data['users'].values():u['friends']=[new_name if f.lower()==old.lower() else f for f in u.get('friends',[])]
    if old in self.presence:self.presence[new_name]=self.presence.pop(old)
    self._save()
+  self._emit('name.changed',user,{'old':old,'new':new_name,'by':'player' if limit else 'admin'})
   return user
+ def _emit(self,name,user,info=None):
+  if self.on:
+   try:self.on(name,user,info or {})
+   except Exception as e:print('account event failed',name,repr(e),flush=True)
  def _save(self):
   tmp=self.path.with_suffix('.tmp');tmp.write_text(json.dumps(self.data,indent=1));os.replace(tmp,self.path)
  @staticmethod
@@ -97,8 +109,10 @@ class Accounts:
   if not isinstance(password,str) or len(password)<8:raise AccountError(400,'Hasło musi mieć co najmniej 8 znaków')
   if email and not re.match(r'^[^@\s]+@[^@\s]+\.[^@\s]+$',email):raise AccountError(400,'Nieprawidłowy adres e-mail')
   salt=secrets.token_hex(16)
-  self._create(username,country,email=email,salt=salt,hash=self._hash(password,salt))
-  return self.login(username,password)
+  user=self._create(username,country,email=email,salt=salt,hash=self._hash(password,salt))
+  token=self.login(username,password)
+  self._emit('account.registered',user)
+  return token
  def _check_name(self,username):
   if not isinstance(username,str) or not USERNAME.match(username):raise AccountError(400,NAME_RULE)
   if self._key(username) in self.data['users']:raise AccountError(409,'Ta nazwa gracza jest już zajęta')
@@ -137,8 +151,10 @@ class Accounts:
  def complete_oauth(self,token,username,country):
   info=self.pending(token);x=self.data['pending'][token]
   if not country or not COUNTRY.match(str(country)):raise AccountError(400,'Wybierz kraj')
-  self._create(username,country,email=x['email'],identities={x['provider']:x['subject']})
+  # Google and Discord give only verified addresses (oauth.py), so the email counts as confirmed.
+  user=self._create(username,country,email=x['email'],identities={x['provider']:x['subject']},**({'emailVerified':int(time.time())} if x['email'] else {}))
   with self.lock:self.data['pending'].pop(token,None);self._save()
+  self._emit('account.created',user,{'provider':x['provider']})
   return self._session(self._key(username))
  def login(self,username,password):
   user=self.data['users'].get(self._key(str(username)))
@@ -148,7 +164,7 @@ class Accounts:
   return self._session(self._key(username))
  def game_ticket(self,token):
   """Short-lived one-use ticket the game carries in place of the password (sSavedUserPassword); the real password never enters the game files."""
-  user=self.user(token);self._check_ban(user);ticket=secrets.token_hex(16)
+  user=self.user(token);self._check_ban(user);self._check_review(user);ticket=secrets.token_hex(16)
   with self.lock:
    now=int(time.time());self.data.setdefault('tickets',{});self.data['tickets']={t:x for t,x in self.data['tickets'].items() if x['expires']>now}
    self.data['tickets'][ticket]={'user':self._key(user['username']),'expires':now+600};self._save()
@@ -190,12 +206,14 @@ class Accounts:
    user.setdefault('banHistory',[]).insert(0,user['ban']);del user['banHistory'][20:]
    self.data['sessions']={t:x for t,x in self.data['sessions'].items() if x['user']!=self._key(user['username'])}
    self._save()
+  self._emit('ban',user,user['ban'])
   return user['ban']
  def unban(self,name):
   with self.lock:
    user=self.data['users'].get(self._key(str(name)))
    if not user:raise AccountError(404,'No such player')
-   user['ban']=None;self._save()
+   prev=self.active_ban(user);user['ban']=None;self._save()
+  if prev:self._emit('unban',user,prev)
  # Chat mutes (staff tools on play and the admin console): a muted player can sign in and play but cannot post in the
  # lobby, react or send private messages until the mute ends (until=None: permanent). History keeps the last 20.
  def active_mute(self,user,now=None):
@@ -361,7 +379,9 @@ class Accounts:
   if not other:raise AccountError(404,'Nie ma gracza o tej nazwie')
   if other is user:raise AccountError(400,'Nie możesz dodać siebie')
   with self.lock:
-   if other['username'] not in user['friends']:user['friends'].append(other['username']);self._save()
+   new=other['username'] not in user['friends']
+   if new:user['friends'].append(other['username']);self._save()
+  if new:self._emit('friend.added',other,{'actor':user})
  def remove_friend(self,token,name):
   user=self.user(token)
   with self.lock:user['friends']=[f for f in user['friends'] if f.lower()!=str(name).lower()];self._save()
@@ -386,6 +406,114 @@ class Accounts:
   return sorted(out,key=lambda x:x['name'].lower())
  def online(self,where=None):
   now=time.time();return sum(1 for p in self.presence.values() if now-p['at']<PRESENCE_SECONDS and (where is None or p['where']==where))
+ # ---------- email: confirmation, codes, password reset, lock-down (mail_flows.py sends the mails) ----------
+ def _token(self,kind,user,extra=None,ttl=None):
+  raw=secrets.token_urlsafe(32);now=int(time.time())
+  with self.lock:
+   t=self.data.setdefault('mailTokens',{});self.data['mailTokens']={h:x for h,x in t.items() if x['expires']>now}
+   self.data['mailTokens'][hashlib.sha256(raw.encode()).hexdigest()]={'kind':kind,'user':user['id'],'expires':now+(ttl or TOKEN_TTL[kind]),**(extra or {})};self._save()
+  return raw
+ def _use_token(self,kind,raw,consume=True):
+  h=hashlib.sha256(str(raw or '').encode()).hexdigest();x=self.data.get('mailTokens',{}).get(h)
+  if not x or x['kind']!=kind or x['expires']<time.time():raise AccountError(400,'This link is not valid any more. Ask for a new one.')
+  u=self.by_id(x['user'])
+  if not u:raise AccountError(404,'Account not found')
+  if consume:
+   with self.lock:self.data['mailTokens'].pop(h,None);self._save()
+  return u,x
+ def email_state(self,user):
+  return {'email':user.get('email') or '','verified':bool(user.get('email') and user.get('emailVerified')),'pending':(user.get('emailCode') or {}).get('email')}
+ def verify_link(self,user):
+  """Link in the welcome mail: confirms the address the account had when the mail was sent."""
+  return self._token('verify',user,{'email':(user.get('email') or '').lower()})
+ def confirm_link(self,raw):
+  u,x=self._use_token('verify',raw)
+  if (u.get('email') or '').lower()!=x.get('email'):raise AccountError(400,'The address of this account changed since this link was sent')
+  with self.lock:u['emailVerified']=int(time.time());self._save()
+  self._emit('email.verified',u);return u
+ def request_email_code(self,token,email):
+  """Settings: add or change the email. A 6-digit code goes to the new address; the address changes once confirmed."""
+  user=self.user(token);email=str(email or '').strip()
+  if not EMAIL_RE.match(email) or len(email)>120:raise AccountError(400,'Nieprawidłowy adres e-mail')
+  code=f'{secrets.randbelow(10**6):06d}';salt=secrets.token_hex(8)
+  with self.lock:user['emailCode']={'email':email,'salt':salt,'hash':hashlib.sha256((salt+code).encode()).hexdigest(),'expires':int(time.time())+CODE_TTL,'tries':0};self._save()
+  return user,code
+ def confirm_email_code(self,token,code):
+  user=self.user(token);c=user.get('emailCode')
+  if not c or c['expires']<time.time():raise AccountError(400,'The code expired. Ask for a new one.')
+  ok=hmac.compare_digest(c['hash'],hashlib.sha256((c['salt']+re.sub(r'\D','',str(code or ''))).encode()).hexdigest())
+  with self.lock:
+   if not ok:
+    c['tries']+=1
+    if c['tries']>=CODE_TRIES:user.pop('emailCode',None)
+    self._save();raise AccountError(400,'Wrong code' if c['tries']<CODE_TRIES else 'Too many wrong codes. Ask for a new one.')
+   user['email']=c['email'];user['emailVerified']=int(time.time());user.pop('emailCode',None);self._save()
+  self._emit('email.verified',user);return self.email_state(user)
+ def remove_email(self,token):
+  user=self.user(token)
+  with self.lock:user['email']='';user.pop('emailVerified',None);user.pop('emailCode',None);self._save()
+  return self.email_state(user)
+ def reset_targets(self,who):
+  """Forgot password: accounts for a player name or an email address (only accounts with an email get a mail)."""
+  who=str(who or '').strip()
+  if '@' in who:return [u for u in self.data['users'].values() if (u.get('email') or '').lower()==who.lower()]
+  u=self.find(who);return [u] if u and u.get('email') else []
+ def reset_link(self,user):return self._token('reset',user)
+ def check_reset(self,raw):
+  u,_=self._use_token('reset',raw,consume=False);return {'username':u['username']}
+ def reset_password(self,raw,new):
+  if not isinstance(new,str) or len(new)<8:raise AccountError(400,'Hasło musi mieć co najmniej 8 znaków')
+  u,_=self._use_token('reset',raw);salt=secrets.token_hex(16)
+  with self.lock:
+   u['salt']=salt;u['hash']=self._hash(new,salt)
+   # a reset through the mail also proves the address
+   if u.get('email'):u['emailVerified']=u.get('emailVerified') or int(time.time())
+   self._save()
+  self.revoke_sessions(u['username']);self._emit('password.changed',u,{'reset':True});return u
+ def lock_link(self,user):return self._token('lock',user)
+ def lock_down(self,raw):
+  """'Lock down my account' in the security mails: every session and game ticket is signed out."""
+  u,_=self._use_token('lock',raw);self.revoke_sessions(u['username']);return u
+ # ---------- account review (optional, Mail > Settings "Review new accounts") ----------
+ def _check_review(self,user):
+  r=(user.get('review') or {}).get('status')
+  if r=='pending':raise AccountError(403,'Your account is waiting for approval by the AAO285 staff. You will get an email when it is approved.')
+  if r=='rejected':raise AccountError(403,'Your account was not approved. Reason: '+((user.get('review') or {}).get('reason') or 'not given'))
+ def set_review(self,name,status,reason='',by=''):
+  user=self._admin_user(name)
+  if status not in ('pending','approved','rejected'):raise AccountError(400,'Unknown review status')
+  with self.lock:user['review']={'status':status,'reason':str(reason or '')[:300],'by':str(by),'at':int(time.time())};self._save()
+  self._emit('review.'+status,user,user['review']);return user['review']
+ def review_queue(self):
+  return [self.admin_row(u)|{'review':u.get('review')} for u in sorted(self.data['users'].values(),key=lambda u:-(u.get('created') or 0)) if (u.get('review') or {}).get('status')=='pending']
+ # ---------- Google / Discord sign-in that matches an existing account by email ----------
+ def link_candidate(self,email,provider):
+  """The account whose confirmed address equals the provider's (verified) address and that has no such link yet."""
+  if not email:return None
+  for u in self.data['users'].values():
+   if (u.get('email') or '').lower()==email.lower() and u.get('emailVerified') and provider not in (u.get('identities') or {}):return u
+  return None
+ def offer_link(self,pending_token,user):
+  code=f'{secrets.randbelow(10**6):06d}';salt=secrets.token_hex(8)
+  with self.lock:
+   x=self.data['pending'][pending_token];x['link']={'user':user['id'],'salt':salt,'hash':hashlib.sha256((salt+code).encode()).hexdigest(),'tries':0,'expires':int(time.time())+CODE_TTL};self._save()
+  return code
+ def link_info(self,pending_token):
+  x=self.data.get('pending',{}).get(pending_token or '') or {};l=x.get('link');u=self.by_id(l['user']) if l else None
+  return {'username':u['username'],'expires':l['expires']} if u and l['expires']>time.time() else None
+ def confirm_link_code(self,pending_token,code):
+  x=self.data.get('pending',{}).get(pending_token or '')
+  if not x or x['expires']<time.time() or not x.get('link'):raise AccountError(401,'Logowanie wygasło, zaloguj się ponownie')
+  l=x['link'];u=self.by_id(l['user'])
+  if not u or l['expires']<time.time():raise AccountError(400,'The code expired. Sign in again.')
+  ok=hmac.compare_digest(l['hash'],hashlib.sha256((l['salt']+re.sub(r'\D','',str(code or ''))).encode()).hexdigest())
+  with self.lock:
+   if not ok:
+    l['tries']+=1
+    if l['tries']>=CODE_TRIES:x.pop('link',None)
+    self._save();raise AccountError(400,'Wrong code' if l['tries']<CODE_TRIES else 'Too many wrong codes. Sign in again.')
+   u.setdefault('identities',{})[x['provider']]=x['subject'];self.data['pending'].pop(pending_token,None);self._save()
+  self._check_ban(u);return self._session(self._key(u['username']))
  def servers(self):
   # Only real servers are listed (dedicated servers published on the relay, added in serve-isolated.py). Free roam
   # (walking a map alone, no server) lives in the Training tab since 2026-11-03 (owner's decision).

@@ -34,6 +34,8 @@ class TrackerError(Exception):
 class Tracker:
     def __init__(self,stats,min_players=MIN_PLAYERS):
         self.stats=stats;self.min_players=min_players;self.last={};self.round={};self.lock=threading.Lock()
+        # mail_flows.Flows.progress(account ids): honor / rank mails after counted reads (set by serve-isolated.py)
+        self.on_progress=None
 
     def _save(self):
         path=self.stats.path;tmp=Path(str(path)+'.tmp');tmp.write_text(json.dumps(self.stats.data,separators=(',',':')));os.replace(tmp,path)
@@ -52,7 +54,7 @@ class Tracker:
         counting=len(active)>=self.min_players;today=_day(now);written=0
         with_bots=any(p.get('bot') for p in players) or map_name.lower() in BOT_MAPS
         with self.stats.lock,self.lock:
-            seen=set()
+            seen=set();moved=[]
             for p in active:
                 pid,username=self._account(p['name'])
                 if not pid:continue
@@ -89,8 +91,12 @@ class Tracker:
                     del rec['matches'][MATCHES_KEPT:]
                     self.round[key]={'at':now,'score':0,'kills':0,'deaths':0,'seconds':0}
                 written+=1
+                if counting and not with_bots:moved.append(pid)
             for key in [k for k in self.last if k[0]==server and k not in seen]:
                 self.last.pop(key,None);self.round.pop(key,None)
+            if moved and self.on_progress:
+                try:self.on_progress(moved)
+                except Exception as e:print('progress mails failed',repr(e),flush=True)
             if written:self._save()
         return {'counting':counting,'active':len(active),'minPlayers':self.min_players,'written':written}
 

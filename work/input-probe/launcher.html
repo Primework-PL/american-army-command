@@ -173,7 +173,7 @@
         <input class="input" id="authEmail" name="email" type="email" autocomplete="email" placeholder="you@example.com">
         <span class="hint" data-i18n="only_for_password_recovery_no_marketing_emails">Only for password recovery. No marketing emails.</span></div>
       <div class="between login-only"><label class="check"><input type="checkbox" name="remember" checked><span data-i18n="remember_me">Remember me</span></label>
-        <a href="#" data-open="helpModal" data-i18n="forgot_your_password">Forgot your password?</a></div>
+        <a href="#" data-open="forgot" data-i18n="forgot_your_password">Forgot your password?</a></div>
       <div class="actions"><button type="button" class="btn btn-ghost" data-close data-i18n="back">Back</button>
         <button type="submit" class="btn btn-primary" id="authSubmit" data-i18n="sign_in_and_play">Sign in and play</button></div>
     </form>
@@ -187,11 +187,28 @@
   </section>
 </div>
 
+<!-- Forgot password and the reset link from the email (#/reset/<token>) -->
+<div class="overlay hidden" id="forgotOverlay"><section id="forgot" class="window w480" role="dialog" aria-modal="true" aria-labelledby="forgotTitle">
+  <h2 id="forgotTitle" data-i18n="forgotTitle">Forgot your password?</h2><p class="note" data-i18n="forgotNote"></p>
+  <form id="forgotForm" class="form" novalidate><div class="alert hidden" id="forgotAlert" role="alert"><span class="d" id="forgotMsg"></span></div>
+    <div class="field"><label class="label" for="forgotWho" data-i18n="forgotWho">Player name or email</label><input class="input" id="forgotWho" name="who" autocomplete="username" spellcheck="false" required></div>
+    <div class="actions"><button type="button" class="btn btn-ghost" data-open="auth" data-i18n="back">Back</button><button type="submit" class="btn btn-primary" data-i18n="forgotSend">Send the link</button></div></form>
+</section></div>
+<div class="overlay hidden" id="resetOverlay"><section id="reset" class="window w480" role="dialog" aria-modal="true" aria-labelledby="resetTitle">
+  <h2 id="resetTitle" data-i18n="resetTitle">Set a new password</h2><p class="note" id="resetNote"></p>
+  <form id="resetForm" class="form" novalidate><div class="alert hidden" id="resetAlert" role="alert"><span class="d" id="resetMsg"></span></div>
+    <div class="field"><label class="label" for="resetNew" data-i18n="newPassword">New password</label><input class="input" id="resetNew" name="password" type="password" minlength="8" autocomplete="new-password" required></div>
+    <div class="field"><label class="label" for="resetRepeat" data-i18n="resetRepeat">Repeat the new password</label><input class="input" id="resetRepeat" name="repeat" type="password" minlength="8" autocomplete="new-password" required></div>
+    <div class="actions"><button type="submit" class="btn btn-primary" data-i18n="resetSave">Save the new password</button></div></form>
+</section></div>
 <!-- Profile setup after the first Google/Discord sign-in: the player name and country start everything -->
 <div class="overlay hidden" id="setupOverlay">
   <section id="setup" class="window w480" role="dialog" aria-modal="true" aria-labelledby="setupTitle">
     <h2 id="setupTitle" data-i18n="setupTitle">Set up your profile</h2>
     <p class="note" id="setupNote"></p>
+    <form id="setupLink" class="form hidden" novalidate><p class="note" id="setupLinkNote"></p>
+      <div class="field"><label class="label" for="setupCode" data-i18n="setupLinkCode">Code from the email</label><input class="input mono" id="setupCode" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000"></div>
+      <div class="actions"><button type="submit" class="btn btn-primary" data-i18n="setupLinkBtn">Link and sign in</button></div><p class="hint" data-i18n="setupLinkOr">Or make a new account below.</p></form>
     <form id="setupForm" class="form" novalidate>
       <div class="alert hidden" id="setupAlert" role="alert"><span class="t" data-i18n="setupFailed">Profile not saved</span><span class="d" id="setupError"></span></div>
       <div class="field"><label class="label" for="setupName" data-i18n="player_name">Player name</label>
@@ -420,6 +437,15 @@
       <input class="input" id="psNew" name="password" type="password" minlength="8" autocomplete="new-password" data-i18n-placeholder="newPassword">
       <div class="actions ps-end"><button type="submit" class="btn btn-outline" data-i18n="save">Save</button></div></form>
     <div class="field"><span class="label" data-i18n="linkedAccounts">Sign-in</span><p class="hint" id="psLinked"></p></div>
+    <form id="psEmailForm" class="field" novalidate><span class="label" data-i18n="psEmail">Email</span>
+      <p class="hint" id="psEmailState"></p>
+      <div class="actions"><input class="input" id="psEmail" name="email" type="email" autocomplete="email" placeholder="you@example.com"><button type="submit" class="btn btn-outline" id="psEmailSend" data-i18n="psEmailSend">Send code</button></div>
+      <div class="actions hidden" id="psCodeRow"><input class="input mono" id="psCode" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000"><button type="button" class="btn btn-outline" id="psCodeOk" data-i18n="psEmailConfirm">Confirm</button></div>
+      <div class="actions"><button type="button" class="btn btn-ghost hidden" id="psEmailResend" data-i18n="psEmailResend">Send the confirmation link again</button><button type="button" class="btn btn-ghost hidden" id="psEmailRemove" data-i18n="psEmailRemove">Remove</button></div></form>
+    <div class="field"><span class="label" data-i18n="psMailPrefs">Emails</span>
+      <label class="check"><input type="checkbox" id="psMailSocial"><span data-i18n="psMailSocial">New friends</span></label>
+      <label class="check"><input type="checkbox" id="psMailProgress"><span data-i18n="psMailProgress">Promotions and honor</span></label>
+      <span class="hint" data-i18n="psMailHint">Security and account emails always come.</span></div>
   </div>
   </div>
 </section></div>

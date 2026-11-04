@@ -195,6 +195,42 @@ const EXTRA={
  pcAddress:{en:'PC game',pl:'Gra na PC'},
  nativeFailed:{en:'The game could not start. Check the game files (Game > Game Files).',pl:'Nie udało się uruchomić gry. Sprawdź pliki gry (Game > Game Files).'},
  desktopUpdateRequired:{en:'A launcher update is required to play: install it from the update window (the app restarts by itself on Windows).',pl:'Aby grać, potrzebna jest aktualizacja launchera: zainstaluj ją z okna aktualizacji (na Windows aplikacja uruchomi się sama).'},
+ forgotTitle:{en:'Forgot your password?',pl:'Nie pamiętasz hasła?'},
+ forgotNote:{en:'Enter your player name or the email of your account. If the account has an email, we send a link to set a new password (valid for 60 minutes).',pl:'Wpisz nazwę gracza albo email konta. Jeśli konto ma email, wyślemy link do ustawienia nowego hasła (ważny 60 minut).'},
+ forgotWho:{en:'Player name or email',pl:'Nazwa gracza albo email'},
+ forgotSend:{en:'Send the link',pl:'Wyślij link'},
+ forgotSent:{en:'If this account has an email, the link is on its way. Check the inbox and the spam folder.',pl:'Jeśli to konto ma email, link już leci. Sprawdź skrzynkę i folder spam.'},
+ resetTitle:{en:'Set a new password',pl:'Ustaw nowe hasło'},
+ resetNote:{en:'New password for {n}. Every device is signed out afterwards.',pl:'Nowe hasło dla {n}. Potem wszystkie urządzenia zostaną wylogowane.'},
+ resetRepeat:{en:'Repeat the new password',pl:'Powtórz nowe hasło'},
+ resetSave:{en:'Save the new password',pl:'Zapisz nowe hasło'},
+ resetDone:{en:'Password changed. Sign in with the new password.',pl:'Hasło zmienione. Zaloguj się nowym hasłem.'},
+ resetMismatch:{en:'The two passwords are not the same.',pl:'Hasła nie są takie same.'},
+ mail_verified:{en:'Email confirmed. Thanks, Soldier.',pl:'Email potwierdzony. Dzięki, żołnierzu.'},
+ mail_locked:{en:'Account locked down: every session is signed out. A link to set a new password is in your email.',pl:'Konto zablokowane: wszystkie sesje wylogowane. Link do nowego hasła jest w Twojej poczcie.'},
+ mail_expired:{en:'This link is not valid any more. Ask for a new one.',pl:'Ten link już nie działa. Poproś o nowy.'},
+ psEmail:{en:'Email',pl:'Email'},
+ psEmailNone:{en:'No email yet: add one to reset a lost password and get your notifications.',pl:'Brak emaila: dodaj go, żeby odzyskać hasło i dostawać powiadomienia.'},
+ psEmailOk:{en:'{e} · confirmed',pl:'{e} · potwierdzony'},
+ psEmailUnverified:{en:'{e} · not confirmed yet',pl:'{e} · jeszcze niepotwierdzony'},
+ psEmailSend:{en:'Send code',pl:'Wyślij kod'},
+ psEmailSent:{en:'A 6-digit code went to {e} (valid for 10 minutes). Enter it below.',pl:'6-cyfrowy kod poszedł na {e} (ważny 10 minut). Wpisz go poniżej.'},
+ psEmailConfirm:{en:'Confirm',pl:'Potwierdź'},
+ psEmailDone:{en:'Email confirmed.',pl:'Email potwierdzony.'},
+ psEmailResend:{en:'Send the confirmation link again',pl:'Wyślij link potwierdzający jeszcze raz'},
+ psEmailResent:{en:'Confirmation link sent.',pl:'Link potwierdzający wysłany.'},
+ psEmailRemove:{en:'Remove email',pl:'Usuń email'},
+ psEmailBad:{en:'That is not an email address.',pl:'To nie jest adres email.'},
+ psMailPrefs:{en:'Emails',pl:'Emaile'},
+ psMailSocial:{en:'New friends',pl:'Nowi znajomi'},
+ psMailProgress:{en:'Promotions and honor',pl:'Awanse i honor'},
+ psMailHint:{en:'Security, account and ban emails always come.',pl:'Emaile o bezpieczeństwie, koncie i banach przychodzą zawsze.'},
+ mailUnavailable:{en:'(Email sending is being set up.)',pl:'(Wysyłka emaili jest w trakcie konfiguracji.)'},
+ setupLinkNote:{en:'This {p} address belongs to the account {u}. We sent a 6-digit code to it: enter it to link {p} to {u} and sign in.',pl:'Ten adres {p} należy do konta {u}. Wysłaliśmy na niego 6-cyfrowy kod: wpisz go, żeby połączyć {p} z kontem {u} i się zalogować.'},
+ setupLinkCode:{en:'Code from the email',pl:'Kod z emaila'},
+ setupLinkBtn:{en:'Link and sign in',pl:'Połącz i zaloguj'},
+ setupLinkOr:{en:'Or make a new account below.',pl:'Albo załóż nowe konto poniżej.'},
+ setupLinkDone:{en:'Linked. Welcome back, Soldier.',pl:'Połączono. Witaj z powrotem, żołnierzu.'},
  desktopFilesNeeded:{en:'Install all game files first: the Game Files window shows the download.',pl:'Najpierw zainstaluj wszystkie pliki gry: okno Game Files pokazuje pobieranie.'},
  trainingFreeRoam:{en:'Free roam',pl:'Wolny spacer'},trainingWarmup:{en:'Warm-up',pl:'Rozgrzewka'},soonTag:{en:'soon',pl:'wkrótce'},
  frEyebrow:{en:'Explore any map',pl:'Zwiedzaj dowolną mapę'},frTitle:{en:'Free roam',pl:'Wolny spacer'},frLead:{en:'Walk any map alone, at your own pace. No server, no teams, no score: pick a map and you are in.',pl:'Przejdź dowolną mapę sam, we własnym tempie. Bez serwera, drużyn i punktów: wybierz mapę i wchodzisz.'},
@@ -385,13 +421,18 @@ const nameError=(err)=>err.status===409?t('nameTaken'):/Nazwa gracza/.test(err.m
 // which opens the profile setup (player name + country) before anything else.
 let pendingInfo=null;
 async function checkOAuthReturn(){const q=new URLSearchParams(location.search);const err=q.get('oauth_error');
+ const mr=q.get('mail');if(mr&&['verified','locked','expired'].includes(mr)){history.replaceState(null,'',location.pathname+location.hash);toast(t('mail_'+mr));if(mr==='verified')refreshMe();}
  if(err){history.replaceState(null,'',location.pathname);open('auth');
   $('#authAlert .t').textContent=t('sign_in_failed');$('#authError').textContent=t(['not_configured','cancelled','state'].includes(err)?'oauth_'+err:'oauth_failed');$('#authAlert').classList.remove('hidden');return;}
  if(me)return;try{pendingInfo=await api('oauth/pending');}catch{pendingInfo=null;return;}openSetup();}
 function openSetup(){if(!pendingInfo)return;open('setup');const p=pendingInfo.provider==='google'?'Google':'Discord';
+ $('#setupLink').classList.toggle('hidden',!pendingInfo.link);if(pendingInfo.link)$('#setupLinkNote').textContent=t('setupLinkNote',{u:pendingInfo.link.username,p});
  $('#setupNote').textContent=t('setupNote',{p,e:pendingInfo.email?' ('+pendingInfo.email+')':''});
  const f=$('#setupForm');if(!f.username.value)f.username.value=pendingInfo.suggestedName||'';fillCountries(f.country,f.country.value||browserCountry(),true);
  $('#setupAlert').classList.add('hidden');f.classList.remove('error');f.username.focus();}
+$('#setupLink').onsubmit=async e=>{e.preventDefault();const code=$('#setupCode').value.replace(/\D/g,'');if(code.length!==6)return;
+ try{await api('oauth/link',{code});pendingInfo=null;await refreshMe();toast(t('setupLinkDone'));open('play');refreshServers();}
+ catch(err){$('#setupError').textContent=err.message;$('#setupAlert').classList.remove('hidden');}};
 $('#setupForm').onsubmit=async e=>{e.preventDefault();const f=e.target,fail=m=>{$('#setupError').textContent=m;$('#setupAlert').classList.remove('hidden');f.classList.add('error');};
  const name=f.username.value.trim();if(!NAME_RE.test(name))return fail(t('nameRule'));if(!f.country.value)return fail(t('countryRequired'));
  try{await api('oauth/complete',{username:name,country:f.country.value});await api('settings',{language:lang}).catch(()=>{});pendingInfo=null;await refreshMe();open('play');refreshServers();}
@@ -1058,8 +1099,31 @@ function psMessage(ok,text){$('#psOk').classList.toggle('hidden',!ok);$('#psAler
 function loadProfileSettings(){if(!me)return;$('#psOk').classList.add('hidden');$('#psAlert').classList.add('hidden');paintAvatar($('#psAvatar'),me);$('#psName').value=me.username;
  psCountryPick.value=me.country||'';paintRenameLimit();$('#psCurrent').value='';$('#psNew').value='';$('#psCurrent').classList.toggle('hidden',!me.hasPassword);
  $('#psPasswordLabel').textContent=t(me.hasPassword?'changePassword':'setPassword');const names=(me.linked||[]).map(p=>p==='google'?'Google':p==='discord'?'Discord':p);
- $('#psLinked').textContent=me.hasPassword?t('linkedWith',{p:names.length?' + '+names.join(', '):''}):t('linkedOnly',{p:names.join(', ')||'-'});$('#psAvatarRemove').disabled=!me.avatar;}
+ $('#psLinked').textContent=me.hasPassword?t('linkedWith',{p:names.length?' + '+names.join(', '):''}):t('linkedOnly',{p:names.join(', ')||'-'});$('#psAvatarRemove').disabled=!me.avatar;paintEmail();}
 $('#psAvatarPick').onclick=()=>$('#avatarFile').click();
+// Email (mail.py): add or change with a 6-digit code, confirm link again, remove; optional mails on / off.
+function paintEmail(){const s=me?.emailState||{email:me?.email||'',verified:false};
+ $('#psEmailState').textContent=!s.email?t('psEmailNone'):s.verified?t('psEmailOk',{e:s.email}):t('psEmailUnverified',{e:s.email});
+ $('#psEmail').value='';$('#psCodeRow').classList.add('hidden');$('#psEmailResend').classList.toggle('hidden',!s.email||s.verified||!me?.mailOn);$('#psEmailRemove').classList.toggle('hidden',!s.email);
+ $('#psMailSocial').checked=me?.settings?.mailSocial!==false;$('#psMailProgress').checked=me?.settings?.mailProgress!==false;
+ $('#psEmailSend').disabled=!me?.mailOn;$('#psEmail').disabled=!me?.mailOn;if(!me?.mailOn)$('#psEmailState').textContent+=' '+t('mailUnavailable');}
+$('#psEmailForm').onsubmit=async e=>{e.preventDefault();const v=$('#psEmail').value.trim();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v))return psMessage(false,t('psEmailBad'));
+ try{const r=await api('email',{email:v});$('#psCodeRow').classList.remove('hidden');$('#psCode').value='';$('#psCode').focus();psMessage(true,t('psEmailSent',{e:r.pending}));}catch(err){psMessage(false,err.message);}};
+$('#psCodeOk').onclick=async()=>{const c=$('#psCode').value.replace(/\D/g,'');if(c.length!==6)return;
+ try{await api('email/confirm',{code:c});await refreshMe();paintEmail();psMessage(true,t('psEmailDone'));}catch(err){psMessage(false,err.message);}};
+$('#psEmailResend').onclick=async()=>{try{const r=await api('email/resend',{});psMessage(r.status==='queued',r.status==='queued'?t('psEmailResent'):t('mailUnavailable'));}catch(err){psMessage(false,err.message);}};
+$('#psEmailRemove').onclick=async()=>{try{await api('email/remove',{});await refreshMe();paintEmail();psMessage(true,t('saved'));}catch(err){psMessage(false,err.message);}};
+for(const [id,k] of [['psMailSocial','mailSocial'],['psMailProgress','mailProgress']])$('#'+id).onchange=async e=>{try{await api('settings',{[k]:e.target.checked});await refreshMe();psMessage(true,t('saved'));}catch(err){e.target.checked=!e.target.checked;psMessage(false,err.message);}};
+// Forgot password: the same answer whether or not the account exists; the link opens #/reset/<token>.
+$('#forgotForm').onsubmit=async e=>{e.preventDefault();const who=$('#forgotWho').value.trim();if(!who)return;const box=$('#forgotAlert');
+ try{await api('password/forgot',{who});box.className='alert ok-alert';$('#forgotMsg').textContent=t('forgotSent');}catch(err){box.className='alert';$('#forgotMsg').textContent=err.message;}box.classList.remove('hidden');};
+let resetToken=null;
+async function openReset(tok){resetToken=tok;history.replaceState(null,'',location.pathname);open('reset');$('#resetAlert').classList.add('hidden');$('#resetForm').reset();
+ try{const r=await api('password/reset?t='+encodeURIComponent(tok));$('#resetNote').textContent=t('resetNote',{n:r.username});$('#resetForm').classList.remove('hidden');}
+ catch(err){$('#resetNote').textContent=err.message;$('#resetForm').classList.add('hidden');}}
+$('#resetForm').onsubmit=async e=>{e.preventDefault();const a=$('#resetNew').value,b=$('#resetRepeat').value,fail=m=>{$('#resetMsg').textContent=m;$('#resetAlert').className='alert';};
+ if(a.length<8)return fail(t('at_least_8_characters'));if(a!==b)return fail(t('resetMismatch'));
+ try{await api('password/reset',{token:resetToken,password:a});resetToken=null;toast(t('resetDone'));open('auth');}catch(err){fail(err.message);}};
 $('#psAvatarRemove').onclick=async()=>{try{await api('avatar',{avatar:null});await refreshMe();loadProfileSettings();psMessage(true,t('saved'));}catch(err){psMessage(false,err.message);}};
 // Name change: once per 24 hours (the server enforces it; /api/me and a refused rename say when it is possible again).
 const fmtLeft=ms=>{const mins=Math.max(1,Math.ceil(ms/60000)),h=Math.floor(mins/60),m=mins%60;return h?t('durHM',{h,m}):t('durM',{m});};
@@ -1599,6 +1663,8 @@ async function renderRoute(){const h=decodeURIComponent(location.hash||'');let m
  if(h==='#/tracker'||h==='#/ranking')return renderTracker();
  if((m=/^#\/map\/(.+)$/.exec(h))){trackerUI.setMap(m[1]);return renderTracker();}   // map ranking (jacket map names)
  if((m=/^#\/clan\/(.+)$/.exec(h)))return renderClan(m[1]);
+ if((m=/^#\/reset\/([\w-]+)$/.exec(h)))return openReset(m[1]);
+ if(h==='#/settings'){hidePages();if(!me){afterAuth='profileSettings';return open('auth');}return open('profileSettings');}
  if(h==='#/ranked')return mmUI.render();
  if(h.startsWith('#/')||h==='#'||h==='')hidePages();}
 window.addEventListener('hashchange',route);

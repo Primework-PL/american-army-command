@@ -1378,6 +1378,218 @@
   };
 
   /* Settings: language, console sessions, sign-in history, access policy, super-admins */
+  /* ---------------- Mail (mail.py, mail_admin.py, docs/MAIL.md) ---------------- */
+  // Templates (preview, edit, builder, test send), automations (platform event -> template), the send log, the
+  // admin@aao285.gg inbox, account review and the mailbox settings. Previews open in a sandboxed frame served by
+  // /api/admin/mail/render/<id> (inline styles and https pictures only, no scripts).
+  const MAIL_TABS = () => [['', T('Overview')], ['templates', T('Templates')], ['automations', T('Automations')], ['log', T('Sent log')], ['inbox', T('Inbox')], ['review', T('Account review'), counts.review], ['settings', T('Settings')]];
+  const MAIL_STATUS = { sent: 'tag-green', queued: '', retry: 'tag-gold', failed: 'tag-red', off: 'tag-gold', limited: 'tag-gold' };
+  const mailFrame = (id, h = 560) => `<iframe class="mail-frame" sandbox="" referrerpolicy="no-referrer" src="/api/admin/mail/render/${esc(id)}" height="${h}" title="${esc(T('Preview'))}"></iframe>`;
+  const BLOCK_TYPES = [['eyebrow', T('Small heading')], ['heading', T('Title')], ['text', T('Paragraph')], ['button', T('Button')], ['rows', T('Info rows')], ['note', T('Small print')], ['divider', T('Line')], ['image', T('Picture')]];
+  VIEWS.mail = async gen => {
+    const { sub } = parseHash(); const tools = ptabs(MAIL_TABS(), sub, 'mail');
+    const fn = { templates: mailTemplates, automations: mailAutomations, log: mailLog, inbox: mailInbox, review: mailReview, settings: mailSettings }[sub] || mailOverview;
+    return fn(gen, tools);
+  };
+  async function mailOverview(gen, tools) {
+    page(T('Community'), T('Mail'), { lead: T('Emails the platform sends from no-reply@aao285.gg, the admin@aao285.gg inbox and the automations behind them.'), tools });
+    const d = await api('mail'); if (gen !== routeGen) return; counts.review = d.review;
+    const c = d.config, sent = Object.values(d.stats).reduce((a, x) => a + x.sent24h, 0), failed = Object.values(d.stats).reduce((a, x) => a + x.failed7d, 0);
+    const warn = !c.configured ? `<div class="alert"><span class="t">${esc(T('Sending is off'))}</span><span class="d">${esc(c.senderPassword ? T('Turn sending on in Settings.') : T('Save the password of the sender mailbox (no-reply@aao285.gg) in Settings, then turn sending on.'))}</span></div>` : '';
+    view.innerHTML = `${warn}<div class="tiles mail-tiles">
+      <div class="tile"><span class="label">${esc(T('Sending'))}</span><b>${esc(c.configured ? T('On') : T('Off'))}</b><span class="sub-line">${esc(c.sender.address)} · ${esc(c.sender.host)}</span></div>
+      <div class="tile"><span class="label">${esc(T('Sent in 24 h'))}</span><b>${sent}</b><span class="sub-line">${esc(T('{n} not sent in 7 days', { n: failed }))}</span></div>
+      <div class="tile"><span class="label">${esc(T('Automations on'))}</span><b>${d.automations.filter(a => a.enabled && !a.waiting).length} / ${d.automations.length}</b><span class="sub-line">${esc(T('{n} templates', { n: d.templates }))}</span></div>
+      <div class="tile"><span class="label">${esc(T('Account review'))}</span><b>${esc(c.review ? T('On') : T('Off'))}</b><span class="sub-line">${esc(T('{n} waiting', { n: d.review }))}</span></div></div>
+      <section class="panel"><div class="panel-head"><h2>${esc(T('Latest mails'))}</h2><a class="btn btn-small btn-outline" href="#mail/log">${esc(T('Sent log'))}</a></div>${logTable(d.recent)}</section>`;
+    stamp();
+  }
+  const logTable = rows => rows.length ? `<div class="table-wrap"><table class="t"><thead><tr><th>${esc(T('Time'))}</th><th>${esc(T('To'))}</th><th>${esc(T('Mail'))}</th><th>${esc(T('Status'))}</th></tr></thead><tbody>
+    ${rows.map(r => `<tr><td class="nowrap">${esc(ago(r.at))}<span class="sub-line">${esc(fmtDate(r.at))}</span></td><td class="nowrap">${esc(r.to)}${r.user ? `<span class="sub-line"><button class="pname" data-player="${esc(r.user)}"><span>${esc(r.user)}</span></button></span>` : ''}</td>
+      <td class="wrap">${esc(r.subject)}<span class="sub-line faint">${esc(r.template || '')}${r.event ? ' · ' + esc(r.event) : ''}${r.by ? ' · ' + esc(r.by) : ''}</span></td>
+      <td class="nowrap"><span class="tag ${MAIL_STATUS[r.status] || ''}">${esc(r.status)}</span>${r.error ? `<span class="sub-line wrap">${esc(r.error)}</span>` : ''}</td></tr>`).join('')}</tbody></table></div>`
+    : empty(T('Nothing here'), esc(T('No mail sent yet.')), 'inbox');
+  async function previewMail(req, title) {
+    const p = await api('mail/preview', req);
+    await modal({ title: title || T('Preview'), size: 'wide', info: true, confirm: T('Close'),
+      body: `<p class="mail-subj"><span class="hint">${esc(T('Subject'))}</span> <b>${esc(p.subject)}</b> <span class="hint">· ${esc(Math.round(p.size / 1024))} KB</span></p>${mailFrame(p.view)}
+        ${p.vars?.length ? `<p class="hint">${esc(T('Variables'))}: ${p.vars.map(v => `<code>{{${esc(v)}}}</code>`).join(' ')}</p>` : ''}` });
+  }
+  async function mailTemplates(gen, tools) {
+    page(T('Community'), T('Mail templates'), { lead: T('The 17 AAO285 designs and your own templates. {{name}} is filled in when a mail is sent; pictures load from aao285.gg/assets/mail.'), tools });
+    const d = await api('mail/templates'); if (gen !== routeGen) return;
+    const cat = { account: T('Account'), security: T('Security'), discipline: T('Discipline'), social: T('Social'), progress: T('Progress'), news: T('News') };
+    view.innerHTML = `<section class="panel"><div class="panel-head"><h2>${esc(T('Templates'))}</h2><span class="grow"></span>
+      <button class="btn btn-small" type="button" id="mtUpload">${esc(T('Upload HTML'))}</button><button class="btn btn-small btn-primary" type="button" id="mtNew">${esc(T('New template'))}</button></div>
+      <div class="table-wrap"><table class="t"><thead><tr><th>${esc(T('Template'))}</th><th>${esc(T('Type'))}</th><th>${esc(T('Used by'))}</th><th>${esc(T('Variables'))}</th><th></th></tr></thead><tbody>
+      ${d.templates.map(t => `<tr><td class="wrap"><b>${esc(t.name)}</b> ${t.custom ? `<span class="tag">${esc(T('custom'))}</span>` : t.overridden ? `<span class="tag tag-gold">${esc(T('edited'))}</span>` : ''}<span class="sub-line mono faint">${esc(t.key)}</span><span class="sub-line">${esc(t.subject)}</span></td>
+        <td class="nowrap">${esc(cat[t.category] || t.category)}</td><td class="wrap">${t.events.map(e => `<span class="tag">${esc(e)}</span>`).join(' ') || '<span class="faint">-</span>'}</td>
+        <td class="wrap mono small">${t.vars.map(esc).join(', ')}</td>
+        <td class="act"><button class="btn btn-small btn-outline" data-mtv="${esc(t.key)}">${esc(T('Preview'))}</button><button class="btn btn-small btn-outline" data-mte="${esc(t.key)}">${esc(T('Edit'))}</button><button class="btn btn-small btn-outline" data-mtt="${esc(t.key)}">${esc(T('Test'))}</button>
+          ${t.custom ? `<button class="btn btn-small btn-outline" data-mtd="${esc(t.key)}">${esc(T('Delete'))}</button>` : t.overridden ? `<button class="btn btn-small btn-outline" data-mtd="${esc(t.key)}">${esc(T('Original'))}</button>` : ''}</td></tr>`).join('')}</tbody></table></div></section>`;
+    $('[data-mtv]').forEach(b => b.onclick = () => busy(b, () => previewMail({ key: b.dataset.mtv }, b.closest('tr').querySelector('b').textContent)).catch(fail));
+    $('[data-mtt]').forEach(b => b.onclick = async () => {
+      const r = await modal({ title: T('Test send'), confirm: T('Send'), body: `<p class="hint">${esc(T('The template goes out with its sample values.'))}</p>`,
+        fields: [{ name: 'to', label: T('Send to'), type: 'email', required: true, value: localStorage.getItem('aacMailTest') || '' }],
+        onSubmit: v => { localStorage.setItem('aacMailTest', v.to); return api('mail/test', { key: b.dataset.mtt, to: v.to }); } });
+      if (r) toast(r.status === 'queued' ? T('Test mail queued to {t}', { t: r.to }) : T('Not sent: {e}', { e: r.error || r.status }), r.status !== 'queued');
+    });
+    $('[data-mtd]').forEach(b => b.onclick = async () => {
+      if (!await confirmAction(T('Delete'), `<p>${esc(T('Remove {k}? A built-in template goes back to the original design.', { k: b.dataset.mtd }))}</p>`, T('Delete'))) return;
+      try { await api('mail/template/delete', { key: b.dataset.mtd }); toast(T('Deleted')); route(); } catch (x) { fail(x); }
+    });
+    $('[data-mte]').forEach(b => b.onclick = async () => { try { const t = await api('mail/template/' + b.dataset.mte); t.blocks ? builder(t) : htmlEditor(t); } catch (x) { fail(x); } });
+    $('#mtNew').onclick = () => builder(null);
+    $('#mtUpload').onclick = () => { const i = document.createElement('input'); i.type = 'file'; i.accept = '.html,.htm,text/html'; i.onchange = async () => { const f = i.files[0]; if (!f) return; htmlEditor({ key: f.name.toLowerCase().replace(/\.html?$/, '').replace(/[^a-z0-9-]+/g, '-').slice(0, 40), name: f.name, subject: '', html: await f.text(), custom: true, category: 'news' }); }; i.click(); };
+  }
+  async function htmlEditor(t) {
+    const isNew = !t.builtin && !t.custom ? true : false;
+    const r = await modal({ title: t.builtin ? T('Edit {n}', { n: t.name }) : T('Template'), size: 'wide', confirm: T('Save'),
+      body: t.builtin ? `<p class="hint">${esc(T('Your changes replace the original design for this template; "Original" in the list brings it back.'))}</p>` : '',
+      fields: [...(t.builtin ? [] : [{ name: 'key', label: T('Key'), value: t.key, required: true, hint: T('a-z, 0-9 and -, used in automations') }, { name: 'name', label: T('Name'), value: t.name, required: true },
+        { name: 'category', label: T('Type'), type: 'select', value: t.category || 'news', options: [['news', T('News')], ['account', T('Account')], ['security', T('Security')], ['discipline', T('Discipline')], ['social', T('Social')], ['progress', T('Progress')]] }]),
+        { name: 'subject', label: T('Subject'), value: t.subject, required: true }, { name: 'html', label: 'HTML', type: 'textarea', value: t.html, max: 200000, required: true }],
+      onSubmit: v => api('mail/template', { ...v, key: t.builtin ? t.key : v.key }) });
+    if (r) { toast(T('Template saved')); route(); }
+    void isNew;
+  }
+  // Builder: blocks in the house frame (header picture, logo, footer with the links), live preview on demand.
+  async function builder(t) {
+    let blocks = t?.blocks ? JSON.parse(JSON.stringify(t.blocks)) : [{ type: 'eyebrow', text: 'AAO285' }, { type: 'heading', text: 'Hello {{username}}' }, { type: 'text', text: '' }, { type: 'button', text: 'Play now', url: 'https://play.aao285.gg/' }];
+    const row = (b, i) => `<div class="mb-row" data-i="${i}"><select class="input s" data-k="type">${BLOCK_TYPES.map(([v, l]) => `<option value="${v}" ${v === b.type ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>
+      ${b.type === 'divider' ? '<span class="grow faint">—</span>' : b.type === 'rows' ? `<textarea class="input" data-k="rows" rows="3" placeholder="${esc(T('One row per line: Label | Value'))}">${esc((b.rows || []).map(x => x.label + ' | ' + x.value).join('\n'))}</textarea>`
+        : `<textarea class="input" data-k="text" rows="${b.type === 'text' || b.type === 'note' ? 3 : 1}" placeholder="${esc(b.type === 'image' ? T('Picture description') : T('Text, {{variables}} allowed'))}">${esc(b.text || '')}</textarea>`}
+      ${b.type === 'button' || b.type === 'image' ? `<input class="input s" data-k="${b.type === 'button' ? 'url' : 'src'}" value="${esc(b.url || b.src || '')}" placeholder="https://…">` : ''}
+      <span class="mb-act"><button type="button" class="btn btn-small btn-outline" data-mv="-1" aria-label="${esc(T('Up'))}">↑</button><button type="button" class="btn btn-small btn-outline" data-mv="1" aria-label="${esc(T('Down'))}">↓</button><button type="button" class="btn btn-small btn-outline" data-rm aria-label="${esc(T('Remove'))}">✕</button></span></div>`;
+    const p = modal({ title: t ? T('Edit {n}', { n: t.name }) : T('New template'), size: 'wide', confirm: T('Save'),
+      body: `<div class="mb"><div class="mb-blocks" id="mbBlocks"></div><div class="mb-tools"><select class="input s" id="mbAddType">${BLOCK_TYPES.map(([v, l]) => `<option value="${v}">${esc(l)}</option>`).join('')}</select><button type="button" class="btn btn-small" id="mbAdd">${esc(T('Add block'))}</button><span class="grow"></span><button type="button" class="btn btn-small btn-outline" id="mbPreview">${esc(T('Preview'))}</button></div><div id="mbFrame"></div></div>`,
+      fields: [{ name: 'key', label: T('Key'), value: t?.key || '', required: true, hint: T('a-z, 0-9 and -, used in automations') }, { name: 'name', label: T('Name'), value: t?.name || '', required: true },
+        { name: 'subject', label: T('Subject'), value: t?.subject || '', required: true }, { name: 'preheader', label: T('Preview line (inbox)'), value: t?.preheader || '' },
+        { name: 'category', label: T('Type'), type: 'select', value: t?.category || 'news', options: [['news', T('News')], ['account', T('Account')], ['security', T('Security')], ['discipline', T('Discipline')], ['social', T('Social')], ['progress', T('Progress')]] }],
+      onSubmit: v => { read(); return api('mail/template', { ...v, blocks }); } });
+    const form = modal.form, box = $('#mbBlocks', form);
+    const draw = () => { box.innerHTML = blocks.map(row).join(''); };
+    const read = () => { blocks = $('.mb-row', box).map(r => { const b = { type: $('[data-k=type]', r).value }; const g = k => $(`[data-k=${k}]`, r)?.value ?? '';
+      if (b.type === 'rows') b.rows = g('rows').split('\n').filter(x => x.trim()).map(x => { const [l, ...v] = x.split('|'); return { label: l.trim(), value: v.join('|').trim() }; });
+      else if (b.type !== 'divider') b.text = g('text');
+      if (b.type === 'button') b.url = g('url'); if (b.type === 'image') b.src = g('src'); return b; }); };
+    draw();
+    box.addEventListener('change', e => { if (e.target.dataset.k === 'type') { read(); draw(); } });
+    box.addEventListener('click', e => { const r = e.target.closest('.mb-row'); if (!r) return; const i = +r.dataset.i; read();
+      if (e.target.closest('[data-rm]')) blocks.splice(i, 1); else if (e.target.closest('[data-mv]')) { const j = i + +e.target.closest('[data-mv]').dataset.mv; if (j >= 0 && j < blocks.length) [blocks[i], blocks[j]] = [blocks[j], blocks[i]]; } else return; draw(); });
+    $('#mbAdd', form).onclick = () => { read(); blocks.push({ type: $('#mbAddType', form).value, text: '' }); draw(); };
+    $('#mbPreview', form).onclick = e => busy(e.target, async () => { read(); const r = await api('mail/preview', { blocks, preheader: form.elements.preheader.value, subject: form.elements.subject.value }); $('#mbFrame', form).innerHTML = mailFrame(r.view, 480); }).catch(x => toast(x.message, true));
+    if (await p) { toast(T('Template saved')); route(); }
+  }
+  async function mailAutomations(gen, tools) {
+    page(T('Community'), T('Mail automations'), { lead: T('What the platform mails by itself. Security and discipline mails always go out; social and progress mails only to confirmed addresses that did not turn them off.'), tools });
+    const d = await api('mail/automations'); if (gen !== routeGen) return;
+    view.innerHTML = `<section class="panel"><div class="table-wrap"><table class="t"><thead><tr><th>${esc(T('When'))}</th><th>${esc(T('Template'))}</th><th>${esc(T('Sent'))}</th><th>${esc(T('On'))}</th></tr></thead><tbody>
+      ${d.automations.map(a => { const s = d.stats[a.event] || {}; return `<tr><td class="wrap"><b>${esc(a.label)}</b><span class="sub-line mono faint">${esc(a.event)}</span>${a.waiting ? `<span class="sub-line"><span class="tag tag-gold">${esc(a.waiting)}</span></span>` : ''}</td>
+        <td><select class="input s" data-mat="${esc(a.event)}">${d.templates.map(t => `<option value="${esc(t.key)}" ${t.key === a.template ? 'selected' : ''}>${esc(t.name)}</option>`).join('')}</select></td>
+        <td class="nowrap">${esc(T('{a} in 24 h · {b} in 7 days', { a: s.sent24h || 0, b: s.sent7d || 0 }))}${s.failed7d ? `<span class="sub-line"><span class="tag tag-gold">${esc(T('{n} not sent', { n: s.failed7d }))}</span></span>` : ''}${s.last ? `<span class="sub-line faint">${esc(ago(s.last))}</span>` : ''}</td>
+        <td><label class="check"><input type="checkbox" data-mae="${esc(a.event)}" ${a.enabled ? 'checked' : ''} ${a.waiting ? 'disabled' : ''}></label></td></tr>`; }).join('')}</tbody></table></div></section>`;
+    $('[data-mae]').forEach(i => i.onchange = () => api('mail/automation', { event: i.dataset.mae, enabled: i.checked }).then(() => toast(i.checked ? T('Automation on') : T('Automation off'))).catch(x => { i.checked = !i.checked; fail(x); }));
+    $('[data-mat]').forEach(s => s.onchange = () => api('mail/automation', { event: s.dataset.mat, template: s.value }).then(() => toast(T('Template changed'))).catch(fail));
+    stamp();
+  }
+  async function mailLog(gen, tools) {
+    const p = params(), st = p.get('status') || '', q = p.get('q') || '';
+    page(T('Community'), T('Sent log'), { lead: T('Every mail the platform sent or tried to send, newest first.'), tools });
+    const d = await api('mail/log?status=' + enc(st) + '&q=' + enc(q) + '&limit=300'); if (gen !== routeGen) return;
+    view.innerHTML = `<section class="panel"><div class="filters"><div class="seg s" role="group">${[['', T('All')], ['sent', T('Sent')], ['failed', T('Failed')], ['off', T('Off')], ['limited', T('Limited')], ['retry', T('Retrying')]].map(([k, l]) => `<button type="button" data-mls="${k}" aria-pressed="${st === k}">${esc(l)}</button>`).join('')}</div>
+      <form id="mlSearch" class="search"><input class="input s" name="q" value="${esc(q)}" placeholder="${esc(T('Address, player or subject'))}"></form></div>${logTable(d.rows)}</section>`;
+    $('[data-mls]').forEach(b => b.onclick = () => go('mail/log?status=' + b.dataset.mls + (q ? '&q=' + enc(q) : '')));
+    $('#mlSearch').onsubmit = e => { e.preventDefault(); go('mail/log?status=' + st + '&q=' + enc(e.target.q.value.trim())); };
+    stamp(); every(30000, () => mailLog(routeGen, tools));
+  }
+  async function mailInbox(gen, tools) {
+    const p = params(), folder = p.get('folder') || 'INBOX', uid = p.get('m');
+    page(T('Community'), 'admin@aao285.gg', { lead: T('The inbox of admin@aao285.gg: appeals, server requests and replies from players. Replies go out from admin@aao285.gg.'), tools });
+    let d;
+    try { d = await api('mail/inbox?folder=' + enc(folder)); }
+    catch (x) { if (gen !== routeGen) return; view.innerHTML = `<section class="panel">${empty(T('Inbox not connected'), esc(x.message) + `<p><a class="btn btn-small" href="#mail/settings">${esc(T('Settings'))}</a></p>`, 'inbox')}</section>`; return; }
+    if (gen !== routeGen) return;
+    view.innerHTML = `<div class="mail-inbox"><section class="panel mi-list"><div class="panel-head"><h2>${esc(folder)}</h2><span class="grow"></span><button class="btn btn-small" id="miFolders">${esc(T('Folders'))}</button><button class="btn btn-small btn-primary" id="miNew">${esc(T('Write'))}</button></div>
+      ${d.messages.length ? `<ul class="mi-items">${d.messages.map(m => `<li><button type="button" class="mi-item ${m.seen ? '' : 'unread'} ${m.uid === uid ? 'on' : ''}" data-mi="${esc(m.uid)}"><b>${esc(m.from)}</b><span>${esc(m.subject || T('(no subject)'))}</span><span class="faint">${esc(m.at ? ago(m.at) : '')}</span></button></li>`).join('')}</ul>` : empty(T('Nothing here'), '', 'inbox', true)}</section>
+      <section class="panel mi-read" id="miRead">${uid ? skeleton(4) : empty(T('Pick a message'), '', 'inbox', true)}</section></div>`;
+    $('[data-mi]').forEach(b => b.onclick = () => go('mail/inbox?folder=' + enc(folder) + '&m=' + b.dataset.mi));
+    $('#miNew').onclick = () => composeMail({});
+    $('#miFolders').onclick = async () => { try { const f = await api('mail/inbox/folders'); const r = await modal({ title: T('Folders'), confirm: T('Open'), fields: [{ name: 'f', label: T('Folder'), type: 'select', value: folder, options: f.folders.map(x => [x.name, x.name]) }] }); if (r) go('mail/inbox?folder=' + enc(r.f)); } catch (x) { fail(x); } };
+    if (uid) {
+      try {
+        const m = await api('mail/inbox/' + uid + '?folder=' + enc(folder)); if (gen !== routeGen) return;
+        $('#miRead').innerHTML = `<div class="panel-head"><h2 class="wrap">${esc(m.subject || T('(no subject)'))}</h2></div>
+          <p class="mi-meta"><b>${esc(m.from)}</b><span class="faint"> → ${esc(m.to)}${m.cc ? ' · cc ' + esc(m.cc) : ''} · ${esc(m.date || '')}</span></p>
+          ${m.view ? mailFrame(m.view, 520) : `<pre class="mi-text">${esc(m.text)}</pre>`}
+          ${m.attachments.length ? `<p class="hint">${esc(T('Attachments'))}: ${m.attachments.map(a => esc(a.name) + ' (' + Math.round(a.size / 1024) + ' KB)').join(', ')}</p>` : ''}
+          <div class="foot-row"><button class="btn btn-primary" id="miReply">${esc(T('Reply'))}</button><button class="btn btn-outline" id="miTrash">${esc(T('Delete'))}</button></div>`;
+        $('#miReply').onclick = () => composeMail({ uid, folder, to: m.replyTo || m.from, subject: /^re:/i.test(m.subject) ? m.subject : 'Re: ' + m.subject });
+        $('#miTrash').onclick = async () => { if (!await confirmAction(T('Delete'), `<p>${esc(T('Move this message to the trash?'))}</p>`, T('Delete'))) return; try { await api('mail/inbox/trash', { uid, folder }); toast(T('Deleted')); go('mail/inbox?folder=' + enc(folder)); } catch (x) { fail(x); } };
+      } catch (x) { $('#miRead').innerHTML = empty(T('Not loaded'), esc(x.message), 'inbox', true); }
+    }
+    stamp();
+  }
+  async function composeMail({ uid, folder, to = '', subject = '' }) {
+    const r = await modal({ title: uid ? T('Reply') : T('New mail'), size: 'wide', confirm: T('Send'),
+      body: `<p class="hint">${esc(T('Sent from admin@aao285.gg and saved in Sent.'))}</p>`,
+      fields: [{ name: 'to', label: T('To'), value: to, required: true }, { name: 'subject', label: T('Subject'), value: subject }, { name: 'text', label: T('Message'), type: 'textarea', max: 20000, required: true }],
+      onSubmit: v => api(uid ? 'mail/inbox/reply' : 'mail/inbox/compose', { ...v, uid, folder }) });
+    if (r) toast(T('Sent to {t}', { t: r.to }));
+  }
+  async function mailReview(gen, tools) {
+    page(T('Community'), T('Account review'), { lead: T('With review on (Mail settings), new accounts can sign in but not join a server until staff approve them. The player gets an email for each step.'), tools });
+    const d = await api('mail/review'); if (gen !== routeGen) return; counts.review = d.rows.length;
+    view.innerHTML = `${d.enabled ? '' : `<div class="alert"><span class="t">${esc(T('Review is off'))}</span><span class="d">${esc(T('New accounts can play right away. Turn review on in Mail settings.'))}</span></div>`}
+      <section class="panel">${d.rows.length ? `<div class="table-wrap"><table class="t"><thead><tr><th>${esc(T('Player'))}</th><th>${esc(T('Email'))}</th><th>${esc(T('Created'))}</th><th></th></tr></thead><tbody>
+      ${d.rows.map(r => `<tr><td><button class="pname" data-player="${esc(r.username)}"><span>${esc(r.username)}</span></button>${r.country ? ' ' + flag(r.country, 'flag s') : ''}<span class="sub-line faint">${esc(r.providers.join(', '))}</span></td><td>${esc(r.email || '-')}</td><td class="nowrap">${esc(ago(r.created))}</td>
+        <td class="act"><button class="btn btn-small btn-primary" data-rv="${esc(r.username)}" data-to="approved">${esc(T('Approve'))}</button><button class="btn btn-small btn-outline" data-rv="${esc(r.username)}" data-to="rejected">${esc(T('Reject'))}</button></td></tr>`).join('')}</tbody></table></div>`
+        : empty(T('Nothing here'), esc(T('No account waits for review.')), 'shield')}</section>`;
+    $('[data-rv]').forEach(b => b.onclick = async () => {
+      const rej = b.dataset.to === 'rejected';
+      const r = await modal({ title: rej ? T('Reject {p}', { p: b.dataset.rv }) : T('Approve {p}', { p: b.dataset.rv }), confirm: rej ? T('Reject') : T('Approve'), danger: rej,
+        fields: rej ? [{ name: 'reason', label: T('Reason (sent to the player)'), type: 'textarea', max: 300, required: true }] : [],
+        onSubmit: v => api('mail/review', { player: b.dataset.rv, status: b.dataset.to, reason: v.reason || '' }) });
+      if (r) { toast(rej ? T('Rejected') : T('Approved')); route(); }
+    });
+    stamp();
+  }
+  async function mailSettings(gen, tools) {
+    page(T('Community'), T('Mail settings'), { lead: T('Mailboxes of aao285.gg at dhosting (SPF allows only their servers, so the mail goes out through their SMTP). Passwords are stored on the server only and never shown again.'), tools });
+    const c = await api('mail/settings'); if (gen !== routeGen) return;
+    const inp = (n, l, v, type = 'text', hint = '') => `<label class="field"><span class="label">${esc(l)}</span><input class="input" name="${n}" type="${type}" value="${esc(v ?? '')}" autocomplete="off">${hint ? `<span class="hint">${esc(hint)}</span>` : ''}</label>`;
+    const pw = (n, set) => `<label class="field"><span class="label">${esc(T('Password'))} ${set ? `<span class="tag tag-green">${esc(T('saved'))}</span>` : `<span class="tag tag-gold">${esc(T('not set'))}</span>`}</span><input class="input" name="${n}" type="password" autocomplete="new-password" placeholder="${esc(set ? T('Leave empty to keep it') : '')}"></label>`;
+    view.innerHTML = `<form id="msForm" class="ms-grid">
+      <section class="panel"><div class="panel-head"><h2>${esc(T('Sending'))}</h2><label class="check"><input type="checkbox" name="enabled" ${c.enabled ? 'checked' : ''}></label></div>
+        <p class="hint">${esc(T('Sender mailbox for every automatic mail (create it in the dhosting panel first).'))}</p>
+        ${inp('s_name', T('Sender name'), c.sender.name)}${inp('s_address', T('Sender address'), c.sender.address, 'email')}${inp('s_user', T('Login'), c.sender.user)}${pw('senderPassword', c.senderPassword)}
+        <div class="row2">${inp('s_host', 'SMTP', c.sender.host)}${inp('s_port', T('Port'), c.sender.port, 'number', '465 SSL · 587 STARTTLS')}</div>
+        <button type="button" class="btn btn-small btn-outline" data-mtest="sender">${esc(T('Test the sender login'))}</button></section>
+      <section class="panel"><div class="panel-head"><h2>admin@aao285.gg</h2></div>
+        <p class="hint">${esc(T('The inbox the console reads (IMAP) and answers from (SMTP).'))}</p>
+        ${inp('i_name', T('Sender name'), c.inbox.name)}${inp('i_address', T('Address'), c.inbox.address, 'email')}${inp('i_user', T('Login'), c.inbox.user)}${pw('inboxPassword', c.inboxPassword)}
+        <div class="row2">${inp('i_imapHost', 'IMAP', c.inbox.imapHost)}${inp('i_imapPort', T('Port'), c.inbox.imapPort, 'number')}</div>
+        <div class="row2">${inp('i_smtpHost', 'SMTP', c.inbox.smtpHost)}${inp('i_smtpPort', T('Port'), c.inbox.smtpPort, 'number')}</div>
+        <button type="button" class="btn btn-small btn-outline" data-mtest="inbox">${esc(T('Test the inbox login'))}</button></section>
+      <section class="panel"><div class="panel-head"><h2>${esc(T('Platform'))}</h2></div>
+        ${inp('replyTo', T('Replies go to'), c.replyTo, 'email')}${inp('assetUrl', T('Pictures from'), c.assetUrl)}${inp('playUrl', T('Links open'), c.playUrl)}${inp('hourlyLimit', T('Mails per hour at most'), c.hourlyLimit, 'number')}
+        <label class="check-row"><input type="checkbox" name="review" ${c.review ? 'checked' : ''}> <span>${esc(T('Review new accounts before they can join a server'))}</span></label></section>
+      <div class="ms-save"><button type="submit" class="btn btn-primary">${esc(T('Save'))}</button><span class="hint">${esc(T('Queue: {n}', { n: c.queue }))}</span></div></form>`;
+    const f = $('#msForm');
+    const collect = () => { const e = f.elements; const g = n => e[n].value.trim();
+      return { enabled: e.enabled.checked, review: e.review.checked, replyTo: g('replyTo'), assetUrl: g('assetUrl'), playUrl: g('playUrl'), hourlyLimit: +g('hourlyLimit') || 300,
+        sender: { name: g('s_name'), address: g('s_address'), user: g('s_user'), host: g('s_host'), port: +g('s_port') || 465, security: +g('s_port') === 587 ? 'starttls' : 'ssl' },
+        inbox: { name: g('i_name'), address: g('i_address'), user: g('i_user'), imapHost: g('i_imapHost'), imapPort: +g('i_imapPort') || 993, smtpHost: g('i_smtpHost'), smtpPort: +g('i_smtpPort') || 465 },
+        senderPassword: e.senderPassword.value, inboxPassword: e.inboxPassword.value }; };
+    f.onsubmit = async e => { e.preventDefault(); const body = collect();
+      try {
+        if (body.senderPassword || body.inboxPassword) { const r = await modal({ title: T('Save mailbox passwords'), confirm: T('Save'), stepUp: true, onSubmit: v => api('mail/settings', { ...body, code: v.code }) }); if (!r) return; }
+        else await api('mail/settings', body);
+        toast(T('Mail settings saved')); route();
+      } catch (x) { fail(x); } };
+    $('[data-mtest]').forEach(b => b.onclick = () => busy(b, async () => { try { const r = await api('mail/settings/test', { which: b.dataset.mtest }); toast(r.detail, false, T('Connected')); } catch (x) { toast(x.message, true); } }));
+  }
+
   VIEWS.settings = async gen => {
     page(T('Security'), T('Settings'), { lead: T('Console language, your sessions, sign-in history and how the console is protected.'), tools: refreshIcon() });
     const d = await api('security'); if (gen !== routeGen) return;

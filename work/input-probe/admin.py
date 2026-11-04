@@ -333,6 +333,10 @@ class AdminConsole:
             t,name=self.login(body.get('name'),body.get('password'),body.get('code'),ip);return 200,{'ok':True,'name':name},t
         who=self.session(token,touch=query.get('passive')!='1')
         if method=='POST' and path=='/api/admin/logout':self.logout(token);self.audit(who,'logout',ip=ip);return 200,{'ok':True},''
+        # Mail (mail_admin.py): templates, automations, log, inbox, settings, account review.
+        if (path=='/api/admin/mail' or path.startswith('/api/admin/mail/')) and getattr(self,'mail',None):
+            from mail_admin import handle as mail_handle
+            return mail_handle(self,method,path[len('/api/admin/mail'):].strip('/'),query,body,who,ip)
         if method=='GET':
             if path=='/api/admin/me':
                 s=self.sessions[token];now=time.time()

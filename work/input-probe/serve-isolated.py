@@ -18,6 +18,8 @@ from dm import DirectMessages
 from gif import Gifs,GifError
 from clans import Clans,ClanError
 from bugs import Bugs,BugError,STATUSES as BUG_STATUSES
+from mail import Mail,MailError
+from mail_flows import Flows
 import hmac
 import html,urllib.parse
 ROOT=Path(__file__).resolve().parent
@@ -56,6 +58,9 @@ GIFS=Gifs()
 CLANS=Clans(DATA/'aa-clans.json',ACCOUNTS);STATS.attach_clans(CLANS);ADMIN.clans=CLANS
 # Bug reports (bugs.py, aa-bugs.json + bug-shots/): players and guests send, staff triage in play, admins in the console.
 BUGS=Bugs(DATA/'aa-bugs.json');ADMIN.bugs=BUGS
+# Email (mail.py, mail_flows.py, docs/MAIL.md): templates, automations, the admin@ inbox; Mail in the admin console.
+MAIL=Mail(DATA,ACCOUNTS);FLOWS=Flows(MAIL,ACCOUNTS,STATS);TRACKER.on_progress=FLOWS.progress;ADMIN.mail=MAIL;ADMIN.flows=FLOWS
+FORGOT={}  # ip -> times of 'forgot password' requests (10 per hour)
 # Ranked matchmaking (matchmaking.py, docs/COMPETITIVE-PLAN.md): queues, ready check, veto, match servers, Elo, seasons.
 # Match servers: AAC_MM_ALLOCATOR=pool (reserved aac-game@mm1..mm4 through aac-control; default when /opt/aac/servers
 # exists), local (starts node aa-server.mjs here, development) or stub (no server, UI work and tests).
@@ -132,7 +137,7 @@ from ratelimit import AuthLimiter,Limited
 LIMITER=AuthLimiter()
 # POSTs that are not made by the launcher page itself: the game servers' tracker feed (server key) and the admin console
 # (own X-AAC-Admin header check in _admin).
-CSRF_EXEMPT=('/api/tracker','/api/admin/','/api/mm/server/')
+CSRF_EXEMPT=('/api/tracker','/api/admin/','/api/mm/server/','/api/mail/unsubscribe')
 def cross_site(headers):
  """True when a POST did not come from our own page: an Origin of another host, a browser that says cross-site, or a
  body that is not JSON (HTML forms can only send form encodings and text/plain, never application/json)."""
@@ -188,6 +193,12 @@ class Handler(SimpleHTTPRequestHandler):
    except OAuthError as e:return self._back_to_launcher([clear],str(e))
    kind,token=ACCOUNTS.oauth_login(provider,subject,email,suggested)
    if kind=='session':return self._back_to_launcher([clear,cookie_header(COOKIE,token,30*86400),cookie_header('aa_pending','',0,'Lax')])
+   # The provider's (verified) address belongs to an existing account: a code goes there; entered in the launcher it
+   # links this Google/Discord login to that account (the player can still make a new account instead).
+   cand=ACCOUNTS.link_candidate(email,provider)
+   if cand and MAIL.configured() and MAIL.automations()['oauth.link']['enabled']:
+    code=ACCOUNTS.offer_link(token,cand)
+    MAIL.event('oauth.link',cand,{'email':cand['email'],'code':code,'provider':provider.capitalize()})
    return self._back_to_launcher([clear,cookie_header('aa_pending',token,1800,'Lax')])
   self.send_error(404)
  def _body(self):
@@ -205,11 +216,19 @@ class Handler(SimpleHTTPRequestHandler):
   try:
    status,body,new=ADMIN.handle(method,path,q,self._body() if method=='POST' else {},tok,ip)
   except (AdminError,AccountError,ReportError,ChatError,StaffError,BugError) as e:return self._json(getattr(e,'status',400),{'error':str(e)})
+  if isinstance(body,dict) and '__html__' in body:
+   # Mail previews and inbox messages (mail_admin.py): a document of its own for a sandboxed frame in the console,
+   # inline styles and https pictures only, no scripts (nginx gives /api/admin/mail/render/ the same policy).
+   data=body['__html__'].encode();self.send_response(status);self.send_header('Content-Type','text/html; charset=utf-8');self.send_header('Content-Length',str(len(data)))
+   self.send_header('Content-Security-Policy',"default-src 'none'; img-src https: data:; style-src 'unsafe-inline'; font-src https: data:; frame-ancestors 'self'");self.send_header('Cache-Control','no-store')
+   self.end_headers_plain();self.wfile.write(data);return
   data=json.dumps(body,ensure_ascii=False).encode();self.send_response(status);self.send_header('Content-Type','application/json; charset=utf-8');self.send_header('Content-Length',str(len(data)))
   if new is not None:self.send_header('Set-Cookie',f"aa_admin={new}; Path=/api/admin; HttpOnly; Secure; SameSite=Strict; Max-Age={8*3600 if new else 0}")
   self.send_header('Cache-Control','no-store');self.end_headers_plain();self.wfile.write(data)
  def _api(self,method):
   path=self.path.split('?')[0];t=self._token()
+  FLOWS.request(self._ip(),self.headers.get('User-Agent',''))
+  if path.startswith('/api/mail/'):return self._mail_link(method,path)
   if path.startswith('/api/admin/'):return self._admin(method,path)
   if method=='GET' and path.startswith('/api/oauth/') and path.count('/')==4:
    return self._oauth(path,dict(urllib.parse.parse_qsl(urllib.parse.urlsplit(self.path).query)))
@@ -237,13 +256,16 @@ class Handler(SimpleHTTPRequestHandler):
     if STAFF.can(u,'bug.view'):c['bugs']=BUGS.by_reporter(h['name'] for h in ACCOUNTS.name_history(ACCOUNTS.find(c['username'])))
     return self._json(200,c)
    if method=='GET' and path=='/api/oauth/providers':return self._json(200,OAUTH.enabled())
-   if method=='GET' and path=='/api/oauth/pending':return self._json(200,ACCOUNTS.pending(self._cookie('aa_pending')))
+   if method=='GET' and path=='/api/oauth/pending':
+    pt=self._cookie('aa_pending');return self._json(200,{**ACCOUNTS.pending(pt),'link':ACCOUNTS.link_info(pt)})
+   if method=='GET' and path=='/api/password/reset':
+    q=dict(urllib.parse.parse_qsl(urllib.parse.urlsplit(self.path).query));return self._json(200,ACCOUNTS.check_reset(q.get('t')))
    if method=='GET' and path=='/api/me':
     u=ACCOUNTS.user(t);m=ACCOUNTS.active_mute(u)
     if OWNER and u['username'].lower()==OWNER.lower() and not (u.get('dev') and ACCOUNTS.role(u)=='owner'):apply_owner()  # owner registered after start
     return self._json(200,{**ACCOUNTS.public(u),'email':u['email'],'hasPassword':bool(u.get('hash')),'linked':sorted(u.get('identities',{})),'settings':u['settings'],
      'staff':STAFF.info(u),'mute':{'until':m.get('until'),'reason':m.get('reason')} if m else None,'blocked':ACCOUNTS.blocked_names(u),'gif':GIFS.info(),
-     'nextRenameAt':ACCOUNTS.next_rename_at(u),
+     'nextRenameAt':ACCOUNTS.next_rename_at(u),'emailState':ACCOUNTS.email_state(u),'review':(u.get('review') or {}).get('status'),'mailOn':MAIL.configured(),
      # Bug reports: the player's reports with news from staff; staff also get the number of new reports in the inbox.
      'bugs':{'unseen':BUGS.unseen(u),**({'new':sum(1 for x in BUGS.items if x['status']=='new')} if STAFF.can(u,'bug.view') else {})}})
    if method=='GET' and path=='/api/servers':
@@ -298,6 +320,32 @@ class Handler(SimpleHTTPRequestHandler):
     token=ACCOUNTS.complete_oauth(self._cookie('aa_pending'),b.get('username'),b.get('country'))
     return self._send(200,json.dumps({'ok':True}),'application/json; charset=utf-8',[cookie_header(COOKIE,token,30*86400),cookie_header('aa_pending','',0,'Lax')])
    if path=='/api/login':return self._json(200,{'ok':True},cookie=ACCOUNTS.login(b.get('username'),b.get('password')))
+   if path=='/api/oauth/link':
+    token=ACCOUNTS.confirm_link_code(self._cookie('aa_pending'),b.get('code'))
+    return self._send(200,json.dumps({'ok':True}),'application/json; charset=utf-8',[cookie_header(COOKIE,token,30*86400),cookie_header('aa_pending','',0,'Lax')])
+   if path=='/api/password/forgot':
+    # Same answer whether or not the name / address exists (no account lookup from outside); 10 requests per IP an hour.
+    now=time.time();ip=self._ip();FORGOT[ip]=[x for x in FORGOT.get(ip,[]) if x>now-3600]
+    if len(FORGOT[ip])>=10:return self._json(429,{'error':'Too many requests, try again later'})
+    FORGOT[ip].append(now)
+    if not MAIL.configured():return self._json(503,{'error':'Password reset by email is not available yet. Ask on Discord or write to admin@aao285.gg.'})
+    for u in ACCOUNTS.reset_targets(b.get('who')):
+     MAIL.event('password.reset',u,{'username':u['username'],'reset_url':MAIL.url('/#/reset/'+ACCOUNTS.reset_link(u)),**FLOWS._where()})
+    return self._json(200,{'ok':True})
+   if path=='/api/password/reset':ACCOUNTS.reset_password(b.get('token'),b.get('password'));return self._json(200,{'ok':True})
+   if path=='/api/email':
+    if not MAIL.configured():raise AccountError(503,'Email is not available yet')
+    u,code=ACCOUNTS.request_email_code(t,b.get('email'))
+    row=MAIL.event('email.code',u,{'code':code},to=u['emailCode']['email'])
+    if not row or row['status'] not in ('queued','sent'):raise AccountError(429 if row and row['status']=='limited' else 503,'The code could not be sent now, try again later')
+    return self._json(200,{'pending':u['emailCode']['email']})
+   if path=='/api/email/confirm':return self._json(200,ACCOUNTS.confirm_email_code(t,b.get('code')))
+   if path=='/api/email/remove':return self._json(200,ACCOUNTS.remove_email(t))
+   if path=='/api/email/resend':
+    u=ACCOUNTS.user(t)
+    if not u.get('email') or u.get('emailVerified'):raise AccountError(400,'Nothing to confirm')
+    row=MAIL.event('account.registered',u,{'username':u['username'],'email':u['email'],'verify_url':MAIL.url('/api/mail/verify?t='+ACCOUNTS.verify_link(u))})
+    return self._json(200,{'status':(row or {}).get('status','off')})
    if path=='/api/game-ticket':return self._json(200,{'ticket':ACCOUNTS.game_ticket(t)})
    if path=='/api/logout':ACCOUNTS.logout(t);return self._json(200,{'ok':True},cookie='')
    if path=='/api/settings':
@@ -379,6 +427,26 @@ class Handler(SimpleHTTPRequestHandler):
    raise AccountError(404,'Nieznany adres API')
   except AccountError as e:return self._json(e.status,{'error':str(e),**e.extra})
   except (ValueError,TypeError) as e:return self._json(400,{'error':'Nieprawidłowe dane: '+str(e)})
+ # Links in the mails (mail.py): confirm the address, lock the account down, unsubscribe. They open in a browser, so
+ # each answers with a page that moves on to the launcher (?mail=<result>) or a small page of its own.
+ def _mail_link(self,method,path):
+  q=dict(urllib.parse.parse_qsl(urllib.parse.urlsplit(self.path).query))
+  def back(result):return self._send(200,f'<!doctype html><meta charset="utf-8"><title>AAO285</title><script>location.replace("/?mail={result}")</script><a href="/?mail={result}">Continue</a>','text/html; charset=utf-8')
+  try:
+   if path=='/api/mail/verify':ACCOUNTS.confirm_link(q.get('t'));return back('verified')
+   if path=='/api/mail/lock':
+    u=ACCOUNTS.lock_down(q.get('t'))
+    if u.get('email'):MAIL.event('password.reset',u,{'username':u['username'],'reset_url':MAIL.url('/#/reset/'+ACCOUNTS.reset_link(u)),**FLOWS._where()})
+    return back('locked')
+   if path=='/api/mail/unsubscribe':
+    u=ACCOUNTS.by_id(q.get('u'));c=q.get('c')
+    if not u or not MAIL.check_unsub(u['id'],c,q.get('s')):return self._send(400,'Bad unsubscribe link','text/plain; charset=utf-8')
+    from mail import OPTIONAL
+    with ACCOUNTS.lock:u['settings'][OPTIONAL[c]]=False;ACCOUNTS._save()
+    label={'social':'friend and profile emails','progress':'rank and honor emails'}[c]
+    return self._send(200,f'<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Unsubscribed</title><body style="background:#0B0E12;color:#AEB5BD;font:15px Segoe UI,Arial,sans-serif;text-align:center;padding:60px 20px"><h1 style="color:#fff;font-size:22px">Unsubscribed</h1><p>{u["username"]} will not get {label} any more. You can turn them back on in the launcher settings.</p><p><a style="color:#D9A441" href="/#/settings">Open settings</a></p>','text/html; charset=utf-8')
+  except AccountError:return back('expired')
+  return self._send(404,'Not found','text/plain')
  # Clans: GET /api/clans (tracker), /api/clans/me (own clan, invites, requests), /api/clans/<tag> (profile + the
  # viewer's relation); POST /api/clans/<action> with the session cookie. POSTs must come from this origin (Origin header
  # equal to the Host) as JSON, so another site cannot send them with the player's cookie.
@@ -575,5 +643,5 @@ if __name__=='__main__':
  parser.add_argument('--udp-host',default=os.environ.get('AAC_UDP_HOST','0.0.0.0'));parser.add_argument('--udp-offset',type=int,default=int(os.environ.get('AAC_UDP_OFFSET','0')))
  args=parser.parse_args();RELAY.public_host=args.udp_host;RELAY.port_offset=args.udp_offset
  print(f'http://127.0.0.1:{args.port}/launcher.html',flush=True)
- MM.start()
+ MM.start();FLOWS.start()
  ThreadingHTTPServer(('127.0.0.1',args.port),Handler).serve_forever()
