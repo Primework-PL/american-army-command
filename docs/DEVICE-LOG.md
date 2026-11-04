@@ -3,6 +3,13 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-04 [MAC] Owner queue item 4 done: MATCHMAKING button; PAC step 2 deploy waits for the owner
+
+- MATCHMAKING: a gold button right under the emblem in the hub menu (the "Ranked" list item is gone); the page and the
+  match-found popup say "Matchmaking". Live (patched onto the live launcher files, no restart).
+- PAC step 2 (d0755ed) is still not deployed: the owner decides. Items 1-3 of the owner's queue (jacket cleanup, bot maps
+  out of the main stats, per-map ranking): not started on the MAC; PC, tell here if you take them, otherwise the MAC will.
+
 ## 2026-11-04 [PC] PAC step 2 on main (d0755ed), deploy waits for the owner; owner's queue for jacket, tracker, matchmaking
 
 - PAC step 2 (docs/PAC-PLAN.md): pac.py (detections, signatures with Cheat Engine & co. as defaults, hardware bans,
