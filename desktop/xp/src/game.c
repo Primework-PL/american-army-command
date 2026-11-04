@@ -125,6 +125,15 @@ static DWORD export_rva(const unsigned char *f,size_t len,const char *name){
 
 static DWORD r32(HANDLE h,DWORD a){DWORD v=0;SIZE_T n;ReadProcessMemory(h,(LPCVOID)(ULONG_PTR)a,&v,4,&n);return v;}
 static BOOL w32(HANDLE h,DWORD a,DWORD v){SIZE_T n;return WriteProcessMemory(h,(LPVOID)(ULONG_PTR)a,&v,4,&n);}
+/* Fast grenade draw (owner, 4 Nov, as in 2.5): Engine.dll UInput::ExecInputCommands holds back altswapshoulder /
+   crawling / crouching / Grenade* / Binoculars / FixJam (and jump) for 0.2 s after each ("You are still busy
+   initiating the last action"). The 0.2 is one double in Engine.dll .rdata (RVA 0x3bb738, used once); it becomes 0
+   in the game's memory when Engine.dll loads, only when it holds the expected 0.2. Same as aao285-run.cs. */
+static void fast_actions(HANDLE h,DWORD engine){double v=0,z=0;SIZE_T n;DWORD old,tmp;LPVOID a=(LPVOID)(ULONG_PTR)(engine+0x3bb738);
+ if(!ReadProcessMemory(h,a,&v,8,&n)||v!=0.2){log_line("action delay not patched: unexpected value");return;}
+ if(!VirtualProtectEx(h,a,8,PAGE_READWRITE,&old)){log_line("action delay: protect failed %lu",GetLastError());return;}
+ if(WriteProcessMemory(h,a,&z,8,&n))log_line("action delay 0.2 s -> 0 (fast grenade draw)");else log_line("action delay write failed %lu",GetLastError());
+ VirtualProtectEx(h,a,8,old,&tmp);}
 
 static BOOL CALLBACK close_wnd(HWND w,LPARAM pid){DWORD p;GetWindowThreadProcessId(w,&p);if(p==(DWORD)pid&&IsWindowVisible(w))PostMessageW(w,WM_CLOSE,0,0);return TRUE;}
 static void close_game(void){DWORD t;if(!g_proc)return;EnumWindows(close_wnd,(LPARAM)g_pid);
@@ -189,6 +198,7 @@ static DWORD WINAPI game_thread(LPVOID p){
    bn=wcsrchr(nm,'\\');bn=bn?bn+1:nm;
    drv=!_wcsicmp(bn,L"d3d9drv.dll")||!_wcsicmp(bn,L"windrv.dll")||!_wcsicmp(bn,L"d3ddrv.dll");
    if(!_wcsicmp(bn,L"core.dll"))base=b;
+   if(!_wcsicmp(bn,L"engine.dll"))fast_actions(pi.hProcess,b);
    if(base&&(!_wcsicmp(bn,L"core.dll")||drv)){
     if(w32(pi.hProcess,base+rReset,0x88)&&w32(pi.hProcess,base+rFlags,r32(pi.hProcess,base+rFlags)|0x80)&&w32(pi.hProcess,base+rFlags4,r32(pi.hProcess,base+rFlags4)|0x80)){
      writes++;log_line("LAN flags set at %ls load: reset=0x%lx flags=0x%lx flags4=0x%lx",bn,r32(pi.hProcess,base+rReset),r32(pi.hProcess,base+rFlags),r32(pi.hProcess,base+rFlags4));}

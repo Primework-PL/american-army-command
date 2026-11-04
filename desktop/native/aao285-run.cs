@@ -31,8 +31,21 @@ static class Run{
  [DllImport("kernel32")] static extern bool CloseHandle(IntPtr h);
  [DllImport("kernel32")] static extern uint WaitForSingleObject(IntPtr h,uint ms);
  [DllImport("kernel32")] static extern bool GetExitCodeProcess(IntPtr h,out uint c);
+ [DllImport("kernel32",SetLastError=true)] static extern bool VirtualProtectEx(IntPtr h,IntPtr a,UIntPtr n,uint prot,out uint old);
 
  static void Log(string s){Console.WriteLine(DateTime.Now.ToString("HH:mm:ss.fff")+" "+s);}
+
+ // Fast grenade draw (owner, 4 Nov, as in 2.5): Engine.dll UInput::ExecInputCommands holds back altswapshoulder /
+ // crawling / crouching / Grenade* / Binoculars / FixJam (and jump) for 0.2 s after each of them ("You are still busy
+ // initiating the last action"). The 0.2 is one double in Engine.dll's .rdata (RVA 0x3bb738, used once); it becomes 0
+ // in the game's memory when Engine.dll loads. Only when it holds the expected 0.2 (same Engine.dll); no file changes.
+ const uint ACTION_DELAY_RVA=0x3bb738;
+ static void FastActions(IntPtr h,long engine){
+  var a=new IntPtr(engine+ACTION_DELAY_RVA);var b=new byte[8];IntPtr n;
+  if(!ReadProcessMemory(h,a,b,8,out n)||BitConverter.ToDouble(b,0)!=0.2){Log("action delay not patched: unexpected value");return;}
+  uint old;if(!VirtualProtectEx(h,a,new UIntPtr(8),0x04,out old)){Log("action delay: protect failed "+Marshal.GetLastWin32Error());return;}
+  bool ok=WriteProcessMemory(h,a,BitConverter.GetBytes(0.0),8,out n);uint tmp;VirtualProtectEx(h,a,new UIntPtr(8),old,out tmp);
+  Log(ok?"action delay 0.2 s -> 0 (fast grenade draw)":"action delay write failed "+Marshal.GetLastWin32Error());}
 
  // RVA of an exported symbol, read from the DLL file (PE32 export directory).
  static uint ExportRva(string dll,string name){
@@ -70,6 +83,7 @@ static class Run{
     if(file!=IntPtr.Zero){var sb=new StringBuilder(1024);if(GetFinalPathNameByHandle(file,sb,1024,0)>0)name=Path.GetFileName(sb.ToString()).ToLowerInvariant();CloseHandle(file);}
     bool driver=name=="d3d9drv.dll"||name=="windrv.dll";
     if(name=="core.dll")core=baseAddr.ToInt64();
+    if(name=="engine.dll")FastActions(pi.hp,baseAddr.ToInt64());
     if(core!=0&&(name=="core.dll"||driver)){
      try{
       Write32(pi.hp,core+rvaReset,0x88);Write32(pi.hp,core+rvaFlags,Read32(pi.hp,core+rvaFlags)|0x80);Write32(pi.hp,core+rvaFlags4,Read32(pi.hp,core+rvaFlags4)|0x80);if(autoLogged)Write32(pi.hp,core+rvaAuto,1);writes++;

@@ -747,6 +747,11 @@ export async function testEngine(read, clock={unixMs:()=>Date.now(),monotonicMs:
  const lanMode=options.lan??(dedicated||/\?listen\b/i.test(startupMap||'')||/^\d{1,3}(\.\d{1,3}){3}/.test(startupMap||''));
  if(lanMode){const reset=exports['?G_AGPResetFlagsMask@@3KA'],flags=exports['?G_AGPFlags@@3KA'],flags4=exports['?G_AGPFlags4@@3KA'];if(!reset||!flags||!flags4)throw new Error('AGP LAN flag exports missing');
   put(reset,0x88);put(flags,get(flags)|0x80);put(flags4,get(flags4)|0x80);logs.push('[launcher] LAN mode flags set (Server.exe LAN token equivalent)');}
+ // Fast grenade draw (owner, 4 Nov, as in 2.5): Engine.dll UInput::ExecInputCommands (UnIn.cpp) holds back
+ // altswapshoulder / crawling / crouching / Grenade* / Binoculars / FixJam (and jump) for 0.2 s after each of them and
+ // says "You are still busy initiating the last action". The 0.2 is one double in .rdata (RVA 0x3bb738, used only at
+ // 0x10462fa5); 0 lets the next action through at once. Only when the value is the expected 0.2 (same Engine.dll).
+ {const at=0x3000000+0x3bb738;if(view.getFloat64(at,true)===0.2){view.setFloat64(at,0,true);logs.push('[launcher] action delay 0.2 s -> 0 (fast grenade draw)');}}
  // The 2.8.5 client never hosts: only Server.exe sets GIsServer=1 (GIsClient stays 1 here, a listen host). Without it
  // LoadMap does not call Listen and no game socket is opened. Set for sessions that start with ?listen.
  if(/\?listen\b/i.test(startupMap||'')){put(exports['?GIsServer@@3HA'],1);logs.push('[launcher] GIsServer=1 for a listen host (as Server.exe sets it)');}
