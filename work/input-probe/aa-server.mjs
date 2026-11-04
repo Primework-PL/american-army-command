@@ -165,10 +165,10 @@ if(process.env.AAC_HONOR_SYNC!=='0')setInterval(()=>{try{honorSync();}catch(e){l
 // Entry.* (the empty start level) and class defaults are skipped.
 const levelObject=o=>!/^Entry\./i.test(o.path)&&!/\.Default__/.test(o.path);
 const livePlayers=()=>{if(!session?.readObject)return [];const out=[];
- for(const pc of session.liveObjects('HumanController',[]).filter(levelObject)){const c=session.readObject(pc.address,['PlayerReplicationInfo','bPBChecked']);if(!c.PlayerReplicationInfo)continue;
+ for(const pc of session.liveObjects('HumanController',[]).filter(levelObject)){const c=session.readObject(pc.address,['PlayerReplicationInfo','bPBChecked','Pawn']);if(!c.PlayerReplicationInfo)continue;
   const pri=session.readObject(c.PlayerReplicationInfo,['PlayerName','Team','DesiredTeam','bOnlySpectator','bBot','_iTrust','_cumKills','_cumDeaths','_cumTotal']);if(pri.bBot)continue;
   const team=pri.Team?session.readObject(pri.Team,['TeamIndex']).TeamIndex:255;
-  out.push({controller:pc.address,state:c.$state,checked:c.bPBChecked,name:String(pri.PlayerName||'').trim(),team,desired:pri.DesiredTeam,onlySpectator:!!pri.bOnlySpectator,
+  out.push({controller:pc.address,state:c.$state,checked:c.bPBChecked,pawn:!!c.Pawn,name:String(pri.PlayerName||'').trim(),team,desired:pri.DesiredTeam,onlySpectator:!!pri.bOnlySpectator,
    honor:pri._iTrust,kills:pri._cumKills||0,deaths:pri._cumDeaths||0,score:pri._cumTotal||0});}
  return out;};
 
@@ -200,7 +200,17 @@ const autoTeam=()=>{if(!session?.callFunction||!session.readObject)return;
  if(autoTeamRoundCut){const g=session.readObject(game.address,['RemainingTime','bWaitingToStartMatch']);
   if(g.$state==='MatchInProgress'){autoTeamRoundCut=false;
    if(g.RemainingTime>autoTeamRestart){session.setIntProperty(game.address,'RemainingTime',autoTeamRestart);log(`team: both sides have players, new round in ${autoTeamRestart} s`);broadcast(`Both teams have players now: new round in ${autoTeamRestart} seconds`);}}
-  else if(g.$state!=='DelayedMatchInProgress')autoTeamRoundCut=false;}};
+  else if(g.$state!=='DelayedMatchInProgress')autoTeamRoundCut=false;}
+ // Nobody alive (owner, 4 Nov: "nobody spawned" on SF Snake Plain): the round runs from the server start even with no
+ // one on it (Coop: 20 min against the NPCs), and whoever joins mid-round waits as a spectator ("Locating this player
+ // will take a moment") until it ends. When players are on a team but none of them has a body for 5 s, the round is
+ // cut to AAC_AUTO_TEAM_RESTART seconds so they spawn in the next one. Ranked matches keep their own rules.
+ if(!match){const g=session.readObject(game.address,['RemainingTime']);const onTeams=players.filter(p=>p.team===0||p.team===1);
+  if(g.$state==='MatchInProgress'&&onTeams.length&&!onTeams.some(p=>p.pawn)){autoTeamNoneAlive=autoTeamNoneAlive||now;
+   if(now-autoTeamNoneAlive>5000&&g.RemainingTime>autoTeamRestart){session.setIntProperty(game.address,'RemainingTime',autoTeamRestart);autoTeamNoneAlive=0;
+    log(`team: nobody alive in a running round, new round in ${autoTeamRestart} s`);broadcast(`New round in ${autoTeamRestart} seconds: get ready to deploy`);}}
+  else autoTeamNoneAlive=0;}};
+let autoTeamNoneAlive=0;
 if(process.env.AAC_AUTO_TEAM!=='0')setInterval(()=>{try{autoTeam();}catch(e){log('team: '+e.message);}},1000).unref?.();
 if(match)setInterval(()=>{try{match.step();}catch(e){log('match: '+e.message);}},1000).unref?.();
 
