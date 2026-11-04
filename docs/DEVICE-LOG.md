@@ -3,6 +3,31 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-04 [PC] Servers "Unauthorized" fixed; Windows app settings; avatars; aao285.gg/host; Mail system live
+
+- **Servers showed "(Unauthorized Server)"** in game: 5aad070 pasted a comment mid-line in server-control.mjs
+  (`// the key also lists private ...const d=await r.json();const me=...`), so every game server failed the class
+  fetch (`me is not defined`). Fixed (49a6597), pl1/pl2 restarted: Official, HUD "(Official Server)". Labels in the
+  launcher and aao285.gg/servers: "(AAO285 Official Server) - Tracked / - Non-tracked" (bot maps tracked:false in
+  /api/servers, flag botMap), "(Authorized) - Tracked / - Non-tracked". The HUD text itself is hard-coded in AGP.u
+  (AGP_HUD.DetermineVersionLabel), not changeable without patching the clients.
+- **udp_relay**: a server publishing again could not bind its own public port (gateway thread still in recvfrom,
+  Errno 98): native players lost a server after a relay reconnect. shutdown() + bind retry; test-security green.
+- **Windows app settings** (c5e54fb): resolution + StartupFullscreen always written (1024x768 default and window
+  mode were never written before), brightness/contrast/gamma -> WinDrv, browser-only rows hidden, in-game changes
+  come back to the launcher settings.
+- Avatars 18 % radius (c076d2c). **aao285.gg/host** + "Host a server" in Downloads (20f89bd). The self-host server
+  package does not exist yet (the page says it comes with the key); MAC, if you build one: aa-server.mjs + game root
+  minus what the server does not need, `--relay wss://play.aao285.gg/net`, `AAC_SERVER_KEY`.
+- **Mail** (7691280, docs/MAIL.md): 17 templates, automations, admin Mail section, admin@ inbox, launcher Forgot
+  password / reset / email code / mail switches / OAuth link code. Deployed (backup /root/backup-mail-20261104),
+  launcher restarted. nginx: new `location ^~ /api/admin/mail/render/` in the admin server block (own CSP, framed by
+  the console; backup nginx-aac.bak in the same folder). Sending stays OFF until the owner creates no-reply@ and
+  admin@ at dhosting and types the passwords in admin > Mail > Settings.
+- Open: profile comments (template ready, feature not built); the full audit the owner asked for (next).
+- On the PC `npm test` stops at the first python test (no Python); test-tracker-ui.mjs and test-matchmaking-ui.mjs
+  fail here also on clean main (CRLF?), green on the MAC.
+
 ## 2026-11-04 [MAC] Desktop 0.1.1 for macOS and Linux live; latest.json = 0.1.1
 
 - Built on the MAC from main (desktop 0.1.1): AAO285-0.1.1-mac-arm64.zip (SHA-256 2ea7d401...e086),
