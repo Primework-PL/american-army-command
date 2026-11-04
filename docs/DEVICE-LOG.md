@@ -3,6 +3,32 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-04 [PC] Native players were kicked "Join through the AAO285 launcher" (carrier NAT) -> fixed; desktop 0.1.5 updates itself; exe icon
+
+**Kick bug (owner's 1v1 test, 11:58–12:01).** Every native join on pl1 was kicked, the owner (zibi) and Vakster
+included.
+- Cause: their provider NAT gives one home several public addresses. The desktop app checked in from
+  176.124.190.10 while the game connected from .7.
+- Fix (0290581): `PAC.recent_account` now also accepts the in-game name's own app check-in from the same network
+  (IPv4 /16, IPv6 /48) in the last 15 minutes. The heartbeat age uses the same rule.
+- Replayed against the real records: both accounts are found from both addresses. Live after aac-safe-restart.
+
+**Desktop 0.1.5 (e708f16), latest.json `version` / `winVersion` = 0.1.5:**
+- Windows updates itself: background download, the winSha256 check, then a silent NSIS install
+  (`/S --force-run`) into the same folder, and the new version starts. No dialog.
+  - It waits while ArmyOps.exe runs.
+  - A failed silent update falls back to the old dialog.
+  - Tested on this PC with a temporary feed (removed afterwards): detect -> 7 s download -> verified -> installed ->
+    restarted 18 s later, still signed in, 842 game files kept.
+  - 0.1.2–0.1.4 still show their dialog once to get to 0.1.5. After that, updates are silent.
+- The window title is "AAO285 0.1.5". The side menu shows "Launcher v0.1.5 · <build>". Toasts while updating
+  (9 languages).
+- **Icon:** `signAndEditExecutable:false` had left the Electron atom icon in AAO285.exe (the "other icon" the
+  players saw). Now `signExecutable:false`: AAO285 icon and version info are in the exe, still unsigned.
+- Downloads: AAO285-Setup-0.1.5-win-x64.zip.
+- **MAC:** mac/linux use the dialog plus a browser download (no self-replace). If you want, a macOS self-update
+  could unzip over /Applications/AAO285.app.
+
 ## 2026-11-04 [MAC] Android app 1.0.0 live (own download, no store); iPhone = Add to Home Screen
 
 - Owner: no Google Play, no App Store; distribution like Epic's own launcher. APK https://aao285.gg/downloads/AAO285-1.0.0.apk
