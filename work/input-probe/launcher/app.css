@@ -47,9 +47,10 @@ body.dimmed #bg::after{background:radial-gradient(ellipse 85% 78% at 56% 44%,rgb
 .account-btn .who{display:flex;flex-direction:column;align-items:flex-start;gap:2px}
 .account-btn .name{font-family:var(--aac-font-body);font-weight:600;font-size:14px;line-height:1.1}
 .account-btn .sub{font-family:var(--aac-font-body);font-weight:500;font-size:11px;letter-spacing:.02em;color:var(--aac-muted);line-height:1.1}
-.avatar{flex:none;display:flex;align-items:center;justify-content:center;background:var(--aac-olive);color:#eef2e4;border-radius:var(--aac-radius-control);font-family:var(--aac-font-display);font-weight:700;overflow:hidden}
-.avatar img{width:100%;height:100%;object-fit:cover}
-.avatar.s32{width:32px;height:32px;font-size:17px}.avatar.s44{width:44px;height:44px;font-size:22px}.avatar.s120{width:120px;height:120px;font-size:56px;border-radius:var(--aac-radius-row)}
+.avatar{flex:none;display:flex;align-items:center;justify-content:center;background:var(--aac-olive);color:#eef2e4;border-radius:18%;font-family:var(--aac-font-display);font-weight:700;overflow:hidden}
+/* 18 %: rounder than the frame drawn into the AAO285 avatar pictures, so their dark corners never show (owner, 4 Nov) */
+.avatar img{width:100%;height:100%;object-fit:cover;border-radius:inherit}
+.avatar.s32{width:32px;height:32px;font-size:17px}.avatar.s44{width:44px;height:44px;font-size:22px}.avatar.s120{width:120px;height:120px;font-size:56px}
 
 /* Account menu */
 .menu{position:fixed;top:96px;right:40px;z-index:40;width:280px;padding:8px;border-radius:var(--aac-radius-row);background:var(--aac-glass);-webkit-backdrop-filter:var(--aac-blur);backdrop-filter:var(--aac-blur);box-shadow:var(--aac-shadow-window);display:flex;flex-direction:column;gap:2px}
@@ -1000,7 +1001,7 @@ body.hfx-intro #hubFx,body.hfx-switch #hubFx,body.hfx-outro #hubFx{visibility:vi
 .ps-card .field{gap:6px}.ps-card .label{font-size:12px}.ps-card .input{height:42px}.ps-card .btn-outline{height:42px}
 .ps-card .hint{font-size:12.5px;line-height:1.45;color:var(--aac-muted);margin:0}
 .ps-row{gap:16px;align-items:flex-start}.ps-col{gap:8px;min-width:0}.ps-col .actions{flex-wrap:wrap;gap:8px}.ps-col .btn-outline{height:36px;font-size:13px;padding:0 12px}
-.avatar.s88{width:88px;height:88px;font-size:42px;border-radius:var(--aac-radius-row);flex:none}
+.avatar.s88{width:88px;height:88px;font-size:42px;flex:none}
 #psPasswordForm .input+.input{margin-top:2px}.ps-end{justify-content:flex-end}
 @media (max-width:860px){.ps-grid{grid-template-columns:1fr}}
 /* Help: answers open and close, then Report a bug right above Discord */
