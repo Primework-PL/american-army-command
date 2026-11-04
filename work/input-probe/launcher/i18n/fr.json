@@ -858,7 +858,7 @@
 "dlBrowserF3":"Démarre en moins d'une minute",
 "dlBrowserGo":"Jouer maintenant",
 "dlDesktopTitle":"Launcher PC",
-"dlDesktopText":"Télécharge notre launcher : il installe tous les fichiers d'America's Army 2.8.5 sur ton ordinateur et lance le jeu depuis le disque dans sa propre fenêtre. Même compte, mêmes serveurs et même version que dans le navigateur.",
+"dlDesktopText":"Notre launcher installe America's Army 2.8.5 complet et le tient à jour. Sous Windows, il lance le jeu original avec toute la puissance de ton PC ; sous macOS, le moteur intégré. Même compte, mêmes serveurs et amis que dans le navigateur.",
 "dlDesktopF1":"Windows 10/11 (64 bits) et macOS 12 ou plus récent",
 "dlDesktopF2":"Environ 4,5 Go d’espace disque",
 "dlDesktopF3":"Installe et met à jour le jeu pour toi",
@@ -1297,5 +1297,15 @@
 "pacDetectedShort":"PAC : infraction détectée.",
 "pacBlocked":"Des fichiers du jeu ont été modifiés ou ajoutés ({code}). Réparer restaure les fichiers d’origine, puis rejoins à nouveau.",
 "pacBannedPlay":"Ce compte ou cet ordinateur est banni par Predator AntiCheat ({code}).",
-"pacRepair":"Réparer les fichiers"
+"pacRepair":"Réparer les fichiers",
+"dlRecommended":"Recommandé",
+"dlForYou":"Pour ton ordinateur",
+"dlDesktopF4":"Predator AntiCheat intégré",
+"dlOsWindows":"Windows",
+"dlOsWindowsReq":"Windows 10 / 11 · 64 bits · installeur",
+"dlOsMac":"macOS",
+"dlOsMacReq":"Apple silicon (M1 et plus récent) · macOS 12+",
+"dlOsMacIntel":"macOS Intel",
+"dlOsMacIntelReq":"Mac Intel · macOS 12+",
+"dlUnsignedNote":"Premier lancement sous Windows : si « Windows a protégé votre ordinateur » s’affiche, clique sur Informations complémentaires puis Exécuter quand même. Sous macOS : clic droit sur l’app, Ouvrir."
 }

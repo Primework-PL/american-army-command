@@ -858,7 +858,7 @@
 "dlBrowserF3":"Spuštění za méně než minutu",
 "dlBrowserGo":"Hrát hned",
 "dlDesktopTitle":"Launcher pro počítač",
-"dlDesktopText":"Stáhni si náš launcher: nainstaluje všechny herní soubory America's Army 2.8.5 do počítače a spustí hru z disku ve vlastním okně. Stejný účet, servery i verze jako v prohlížeči.",
+"dlDesktopText":"Náš launcher nainstaluje celé America's Army 2.8.5 a udržuje ho aktuální. Na Windows spouští původní hru s plným výkonem počítače, na macOS vestavěný engine. Stejný účet, servery i přátelé jako v prohlížeči.",
 "dlDesktopF1":"Windows 10/11 (64bit) a macOS 12 nebo novější",
 "dlDesktopF2":"Asi 4,5 GB místa na disku",
 "dlDesktopF3":"Nainstaluje a aktualizuje hru za tebe",
@@ -1297,5 +1297,15 @@
 "pacDetectedShort":"PAC: zjištěno porušení.",
 "pacBlocked":"Herní soubory byly změněny nebo přidány ({code}). Oprava obnoví původní soubory, pak se připoj znovu.",
 "pacBannedPlay":"Tento účet nebo počítač má ban od Predator AntiCheat ({code}).",
-"pacRepair":"Opravit soubory"
+"pacRepair":"Opravit soubory",
+"dlRecommended":"Doporučeno",
+"dlForYou":"Pro tvůj počítač",
+"dlDesktopF4":"Vestavěný Predator AntiCheat",
+"dlOsWindows":"Windows",
+"dlOsWindowsReq":"Windows 10 / 11 · 64bit · instalátor",
+"dlOsMac":"macOS",
+"dlOsMacReq":"Apple silicon (M1 a novější) · macOS 12+",
+"dlOsMacIntel":"macOS Intel",
+"dlOsMacIntelReq":"Mac s Intelem · macOS 12+",
+"dlUnsignedNote":"První spuštění na Windows: pokud se objeví „Systém Windows ochránil váš počítač“, klikni na Další informace a pak Přesto spustit. Na macOS: pravým tlačítkem na aplikaci, Otevřít."
 }

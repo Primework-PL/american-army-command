@@ -858,7 +858,7 @@
 "dlBrowserF3":"Start in minder dan een minuut",
 "dlBrowserGo":"Nu spelen",
 "dlDesktopTitle":"Desktoplauncher",
-"dlDesktopText":"Download onze launcher: hij installeert alle spelbestanden van America's Army 2.8.5 op je computer en start het spel vanaf je schijf in een eigen venster. Hetzelfde account, dezelfde servers en versie als in de browser.",
+"dlDesktopText":"Onze launcher installeert het volledige America's Army 2.8.5 en houdt het up-to-date. Op Windows start hij het originele spel met de volle kracht van je pc, op macOS de ingebouwde engine. Hetzelfde account, dezelfde servers en vrienden als in de browser.",
 "dlDesktopF1":"Windows 10/11 (64-bit) en macOS 12 of nieuwer",
 "dlDesktopF2":"Ongeveer 4,5 GB schijfruimte",
 "dlDesktopF3":"Installeert en updatet de game voor je",
@@ -1297,5 +1297,15 @@
 "pacDetectedShort":"PAC: overtreding gedetecteerd.",
 "pacBlocked":"Spelbestanden zijn gewijzigd of toegevoegd ({code}). Herstellen zet de originele bestanden terug; doe daarna opnieuw mee.",
 "pacBannedPlay":"Dit account of deze computer is verbannen door Predator AntiCheat ({code}).",
-"pacRepair":"Bestanden herstellen"
+"pacRepair":"Bestanden herstellen",
+"dlRecommended":"Aanbevolen",
+"dlForYou":"Voor jouw computer",
+"dlDesktopF4":"Predator AntiCheat ingebouwd",
+"dlOsWindows":"Windows",
+"dlOsWindowsReq":"Windows 10 / 11 · 64-bit · installer",
+"dlOsMac":"macOS",
+"dlOsMacReq":"Apple silicon (M1 en nieuwer) · macOS 12+",
+"dlOsMacIntel":"macOS Intel",
+"dlOsMacIntelReq":"Intel-Mac · macOS 12+",
+"dlUnsignedNote":"Eerste start op Windows: verschijnt \"Windows heeft uw pc beschermd\", klik op Meer informatie en dan Toch uitvoeren. Op macOS: klik met rechts op de app, Openen."
 }

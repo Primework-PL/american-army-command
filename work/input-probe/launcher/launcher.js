@@ -16,7 +16,9 @@ const PROJECT_LINKS={
  supportUrl:'[SUPPORT_URL]',           // Donate button: donation page (PayPal, Patronite, Ko-fi...)
  discordInvite:'discord.gg/qvRBXsCzH',  // Discord modal: invite shown and opened
  desktopLauncher:'[DESKTOP_LAUNCHER_URL]', // Downloads: Windows installer of the desktop launcher (desktop/dist/AAO285-Setup-<v>.exe)
- desktopLauncherMac:'[DESKTOP_LAUNCHER_MAC_URL]', // Downloads: macOS zip (desktop/dist/AAO285-<v>-mac-arm64.zip; Intel: -mac-x64.zip)
+ desktopLauncherMac:'[DESKTOP_LAUNCHER_MAC_URL]',
+ desktopLauncherMacIntel:'[DESKTOP_LAUNCHER_MAC_INTEL_URL]', // Downloads: macOS Intel zip (-mac-x64.zip)
+ // Downloads: macOS zip (desktop/dist/AAO285-<v>-mac-arm64.zip; Intel: -mac-x64.zip)
  desktopLauncherMeta:'',               // Downloads: e.g. 'v0.1.0 · Windows 117 MB · macOS 140 MB'
 };
 // Donate hidden for now (owner's decision 2026-11-03): true brings back the button, panel and slider.
@@ -46,7 +48,7 @@ const EXTRA={
  dlOption1:{en:'Option 1',pl:'Opcja 1'},dlOption2:{en:'Option 2',pl:'Opcja 2'},comingSoon:{en:'Coming soon',pl:'Wkrótce'},
  dlBrowserTitle:{en:'Play in the browser',pl:'Graj w przeglądarce'},dlBrowserText:{en:'Play from Chrome or Edge on Windows, macOS or Linux. The first start downloads the game files; later starts use the copy stored in your browser.',pl:'Graj w Chrome lub Edge na Windows, macOS albo Linuksie. Pierwszy start pobiera pliki gry; kolejne korzystają z kopii zapisanej w przeglądarce.'},
  dlBrowserF1:{en:'Windows, macOS and Linux',pl:'Windows, macOS i Linux'},dlBrowserF2:{en:'Any up-to-date browser',pl:'Dowolna aktualna przeglądarka'},dlBrowserF3:{en:'Starts in under a minute',pl:'Start w mniej niż minutę'},dlBrowserGo:{en:'Play now',pl:'Graj teraz'},
- dlDesktopTitle:{en:'Desktop launcher',pl:'Launcher na komputer'},dlDesktopText:{en:'Download our launcher: it installs the full America\'s Army 2.8.5 game files on your computer and runs the game from disk in its own window. Same account, servers and version as in the browser.',pl:'Pobierz nasz launcher: instaluje pełne pliki America\'s Army 2.8.5 na komputerze i uruchamia grę z dysku we własnym oknie. To samo konto, serwery i wersja co w przeglądarce.'},
+ dlRecommended:{en:'Recommended',pl:'Polecane'}, dlForYou:{en:'For your computer',pl:'Dla Twojego komputera'}, dlDesktopF4:{en:'Predator AntiCheat built in',pl:'Wbudowany Predator AntiCheat'}, dlOsWindows:{en:'Windows',pl:'Windows'}, dlOsWindowsReq:{en:'Windows 10 / 11 · 64-bit · installer',pl:'Windows 10 / 11 · 64-bit · instalator'}, dlOsMac:{en:'macOS',pl:'macOS'}, dlOsMacReq:{en:'Apple silicon (M1 and newer) · macOS 12+',pl:'Apple silicon (M1 i nowsze) · macOS 12+'}, dlOsMacIntel:{en:'macOS Intel',pl:'macOS Intel'}, dlOsMacIntelReq:{en:'Intel Mac · macOS 12+',pl:'Mac z Intelem · macOS 12+'}, dlUnsignedNote:{en:'First start on Windows: if "Windows protected your PC" appears, click More info, then Run anyway. On macOS: right-click the app, Open.',pl:'Pierwszy start na Windows: jeśli pojawi się „System Windows ochronił ten komputer”, kliknij Więcej informacji, potem Uruchom mimo to. Na macOS: prawy przycisk na aplikacji, Otwórz.'}, dlDesktopTitle:{en:'Desktop launcher',pl:'Launcher na komputer'},dlDesktopText:{en:'Our launcher installs the full America\'s Army 2.8.5 and keeps it up to date. On Windows it starts the original game with your PC\'s full power; on macOS it runs the built-in engine. Same account, servers and friends as in the browser.',pl:'Nasz launcher instaluje pełne America\'s Army 2.8.5 i dba o aktualizacje. Na Windows uruchamia oryginalną grę z pełną mocą komputera, na macOS wbudowany silnik. To samo konto, serwery i znajomi co w przeglądarce.'},
  dlDesktopF1:{en:'Windows 10/11 (64-bit) and macOS 12 or newer',pl:'Windows 10/11 (64-bit) i macOS 12 lub nowszy'},dlDesktopF2:{en:'About 4.5 GB of disk space',pl:'Około 4,5 GB na dysku'},dlDesktopF3:{en:'Installs and updates the game for you',pl:'Instaluje i aktualizuje grę za Ciebie'},dlDesktopGo:{en:'Download for Windows',pl:'Pobierz na Windows'},dlDesktopGoMac:{en:'Download for macOS',pl:'Pobierz na macOS'},
  adminLogin:{en:'Log in as administrator',pl:'Zaloguj jako administrator'},adminPassword:{en:'Admin password',pl:'Hasło administratora'},joinSpectator:{en:'Join as spectator',pl:'Dołącz jako widz'},
  enterAdminPassword:{en:'Enter the admin password.',pl:'Wpisz hasło administratora.'},passwordProtected:{en:'Password required',pl:'Wymagane hasło'},
@@ -341,8 +343,6 @@ let running=false,pendingAdminLogin='';
 $$('#play .seg [data-type]').forEach(b=>b.onclick=()=>{sbFilter.type=b.dataset.type;$$('#play .seg [data-type]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));renderServers();});
 $('#sbSearch').oninput=e=>{sbFilter.q=e.target.value;renderServers();};
 
-$('#hideEmpty').onchange=e=>{sbFilter.hideEmpty=e.target.checked;renderServers();};
-$('#hideFull').onchange=e=>{sbFilter.hideFull=e.target.checked;renderServers();};
 $('#sbRefresh').onclick=async()=>{const b=$('#sbRefresh');if(b.classList.contains('spin'))return;b.classList.add('spin');const t=Date.now();try{await refreshServers();}finally{setTimeout(()=>b.classList.remove('spin'),Math.max(0,600-(Date.now()-t)));}};
 $('#serverList').addEventListener('keydown',e=>{if(!['ArrowDown','ArrowUp'].includes(e.key))return;e.preventDefault();const rows=$$('#serverList .srow');const i=rows.findIndex(r=>r===document.activeElement);
  const n=rows[Math.max(0,Math.min(rows.length-1,i+(e.key==='ArrowDown'?1:-1)))];if(n){n.click();$$('#serverList .srow')[rows.indexOf(n)]?.focus();}});
@@ -481,10 +481,12 @@ function setDonate(i){const r=$('#donateRange');if(!r)return;i=Math.max(0,Math.m
  for(const b of document.querySelectorAll('[data-donate]'))b.classList.toggle('active',Number(b.dataset.donate)===a);}
 document.addEventListener('input',e=>{if(e.target.id==='donateRange')setDonate(Number(e.target.value));});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-donate]');if(b)setDonate(DONATE_STEPS.indexOf(Number(b.dataset.donate)));});
-function renderLinks(){$('#supportGoal').textContent=PROJECT_LINKS.supportGoal;$('#vipPrice').textContent=PROJECT_LINKS.vipPrice;
+// Downloads: the button for the visitor's system is highlighted ("for your computer").
+const visitorOs=()=>{const p=(navigator.userAgentData?.platform||navigator.platform||'').toLowerCase();return /mac/.test(p)?'mac':/win/.test(p)?'win':'';};
+function renderLinks(){$$('.dl-os').forEach(a=>a.classList.toggle('yours',a.dataset.os===visitorOs()));$('#supportGoal').textContent=PROJECT_LINKS.supportGoal;$('#vipPrice').textContent=PROJECT_LINKS.vipPrice;
  const vs=$('#vipStatus');vs.classList.toggle('hidden',!me?.vip);if(me?.vip)vs.textContent=t('vipActive',{d:dateStr(me.vipUntil)});$('#discordInvite').textContent=PROJECT_LINKS.discordInvite;
  $('#dlSoon').classList.toggle('hidden',!isPlaceholder(PROJECT_LINKS.desktopLauncher));$('#dlDesktopMeta').textContent=PROJECT_LINKS.desktopLauncherMeta||'';
- for(const [id,url] of [['#supportLink',PROJECT_LINKS.supportUrl],['#discordLink',PROJECT_LINKS.discordInvite],['#dlDesktopLink',PROJECT_LINKS.desktopLauncher],['#dlDesktopMac',PROJECT_LINKS.desktopLauncherMac]]){const a=$(id),off=isPlaceholder(url);if(!a)continue;
+ for(const [id,url] of [['#supportLink',PROJECT_LINKS.supportUrl],['#discordLink',PROJECT_LINKS.discordInvite],['#dlDesktopLink',PROJECT_LINKS.desktopLauncher],['#dlDesktopMac',PROJECT_LINKS.desktopLauncherMac],['#dlDesktopMacIntel',PROJECT_LINKS.desktopLauncherMacIntel]]){const a=$(id),off=isPlaceholder(url);if(!a)continue;
   if(off){a.removeAttribute('href');a.setAttribute('aria-disabled','true');a.title=t('notSetUp');}else{a.href=/^https?:/.test(url)?url:'https://'+url;a.removeAttribute('aria-disabled');a.title='';}}}
 const vipBadge=(cls='')=>{const b=el('span','vip-badge'+(cls?' '+cls:''),'\u2605 VIP');b.title='VIP';return b;};
 // Report a player: opened over the Personnel Jacket (the page stays behind it); reasons and cheat types match reports.py.
@@ -824,10 +826,12 @@ async function playNative(srv){
  const server=!!srv?.address,st=$('#sdStatus');
  const say=(k,bad)=>{const m=t(k);if(st&&server){st.textContent=m;st.className='detail-status'+(bad?' bad':'');}toast(m);};
  if(nativeOn)return say('nativeRunning',true);
- const port=server?Number(srv.publicPort||srv.publicPorts?.['1716']):0;if(server&&!(port>0))return say('nativeNoPort',true);
+ // Native address: nativeAddress / native ("host:port", match servers) or the public game port on this host.
+ const na=/^([A-Za-z0-9.-]+):(d{1,5})$/.exec(String(srv?.nativeAddress||srv?.native||''));
+ const host=na?na[1]:location.hostname,port=server?Number(na?na[2]:srv.publicPort||srv.publicPorts?.['1716']):0;if(server&&!(port>0))return say('nativeNoPort',true);
  const settings=nativeSettings({...DEFAULTS,...localSettings()});
  if(server)nativeCard('ncPacCheck',(srv.name||'')+' · PAC');
- const r=await DESKTOP.playNative(server?{kind:'server',host:location.hostname,port,password:srv.joinPassword||'',label:srv.name,settings}
+ const r=await DESKTOP.playNative(server?{kind:'server',host,port,password:srv.joinPassword||'',label:srv.name,settings}
   :{kind:'map',map:String(srv?.mapPackage||'').split('?')[0],label:srv?.name||'',settings}).catch(()=>null);
  if(r?.violations?.length)toast(t('bannedSettingsFixed',{list:bannedText(r.violations)}));
  if(!r?.ok){

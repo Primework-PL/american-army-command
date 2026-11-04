@@ -185,7 +185,7 @@ export function initMatchmaking(x){
    mid.appendChild(pick);}
   body.append(mid,teamCol(m.teams[1],1,m));w.appendChild(body);o.replaceChildren(w);}
  function connect(m){if(!m.server?.address)return;connecting=m.id;
-  launchGame({id:'mm:'+m.id,name:m.server.name||('AAO285.gg | Ranked '+m.mode+' #'+m.id),map:mapTitle(m.map),mapPackage:m.map,address:m.server.address,listen:false,official:true,joinPassword:m.server.password||''});}
+  launchGame({id:'mm:'+m.id,name:m.server.name||('AAO285.gg | Ranked '+m.mode+' #'+m.id),map:mapTitle(m.map),mapPackage:m.map,address:m.server.address,native:m.server.native||'',listen:false,official:true,joinPassword:m.server.password||''});}
 
  // --- results -------------------------------------------------------------------------------------------------------
  function paintResult(){let o=$('#mmResult');const m=st?.status==='idle'?st.last:null;

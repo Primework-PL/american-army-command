@@ -1071,3 +1071,72 @@ body.hfx-intro .hfx-stamp .hfx-logo .g2{animation:hfxLogoG2 .5s steps(1) .1s bot
 .hub-mm:focus-visible{outline:2px solid #fff3d6;outline-offset:3px}
 .hub-mm[aria-current="page"]{box-shadow:0 0 0 2px #fff3d6 inset,0 12px 30px rgba(217,164,65,.45)}
 @media (max-height:860px){.hub-mm{height:44px;font-size:16px}}
+/* One frame for every hub section (owner 4 Nov): Servers, Downloads, Training, Chat, Settings, Friends and the Tracker
+   pages keep the same distance from the menu, the top bar and the edges; content up to 1440 px, centred. */
+:root{--frame-top:100px;--frame-x:32px;--frame-bottom:24px;--frame-max:1440px}
+body.hub .overlay-wide,body.hub .overlay-top{padding:var(--frame-top) var(--frame-x) var(--frame-bottom)}
+body.hub .overlay-wide>.window,body.hub .overlay-top>.window{width:100%;max-width:var(--frame-max);margin-left:auto;margin-right:auto}
+body.hub .page-view .page{padding:var(--frame-top) var(--frame-x) calc(var(--frame-bottom) + 24px);max-width:calc(var(--frame-max) + 2*var(--frame-x));margin-left:auto;margin-right:auto}
+@media (max-width:1280px){:root{--frame-x:24px;--frame-top:92px}}
+@media (max-width:1024px){:root{--frame-x:16px;--frame-top:84px;--frame-bottom:16px}}
+/* Phones and narrow windows: the menu becomes a bar at the bottom (scrolls sideways), sections use the full width. */
+@media (max-width:760px){
+ :root{--hub-w:0px;--frame-x:10px;--frame-top:70px;--frame-bottom:82px}
+ body.hub .hub-nav{top:auto;left:0;right:0;bottom:0;width:auto;height:66px;flex-direction:row;gap:0;padding:7px 8px calc(7px + env(safe-area-inset-bottom));box-shadow:inset 0 1px 0 rgba(255,255,255,.09)}
+ body.hub .hub-logo,body.hub .hub-bottom{display:none}
+ body.hub .hub-items{flex-direction:row;gap:4px;overflow-x:auto;scrollbar-width:none;width:100%}
+ body.hub .hub-items::-webkit-scrollbar{display:none}
+ body.hub .hub-item{flex:none;height:50px;padding:0 14px;font-size:14px;white-space:nowrap}
+ body.hub .topbar{left:0}
+ body.hub .overlay{overflow-y:auto}
+ body.hub .overlay-wide>.window,body.hub .overlay-top>.window{height:auto;max-height:none;min-height:100%;padding:16px 14px}
+ .dl-grid{grid-template-columns:1fr}
+}
+/* Downloads (owner 4 Nov): one featured card for the desktop app with a button per system (icon, requirement, "for your
+   computer" on the visitor's system), the browser as a slim second option. */
+.window.downloads{display:flex;flex-direction:column;gap:18px}
+.dl-hero{display:grid;grid-template-columns:minmax(200px,260px) minmax(0,1fr) minmax(260px,320px);gap:28px;align-items:center;padding:28px;border-radius:14px;
+ background:radial-gradient(ellipse at 0 0,rgba(217,164,65,.16),transparent 60%),linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02));box-shadow:inset 0 0 0 1px rgba(217,164,65,.28)}
+.dl-hero-pic{display:grid;place-items:center;align-self:stretch;border-radius:10px;background:linear-gradient(180deg,rgba(11,12,14,.2),rgba(11,12,14,.75)),url(assets/img/winter-fortress.jpg) 30% 55%/cover;padding:18px}
+.dl-hero-pic img{width:100%;max-width:220px;filter:drop-shadow(0 8px 22px rgba(0,0,0,.6))}
+.dl-hero-body{display:flex;flex-direction:column;gap:12px;min-width:0}
+.dl-hero-body h3,.dl-alt-body h3{margin:0;font-family:var(--aac-font-display);font-size:34px;line-height:1;text-transform:uppercase;letter-spacing:.02em}
+.dl-hero-body p,.dl-alt-body p{margin:0;color:var(--aac-text-2);line-height:1.5}
+.dl-facts li::before{display:none}
+.dl-facts li svg{flex:none;width:18px;height:18px;color:var(--aac-online)}
+.dl-facts.row{flex-direction:row;flex-wrap:wrap;gap:6px 18px}
+.dl-hero-get{display:flex;flex-direction:column;gap:10px}
+.dl-os{position:relative;display:flex;align-items:center;gap:14px;min-height:64px;padding:10px 16px;border-radius:10px;text-decoration:none;color:var(--aac-text);
+ background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);transition:background .15s,box-shadow .15s}
+.dl-os:hover{background:rgba(255,255,255,.09);box-shadow:inset 0 0 0 1px rgba(255,255,255,.24)}
+.dl-os svg{flex:none;width:28px;height:28px}
+.dl-os-t{display:flex;flex-direction:column;gap:2px;min-width:0}
+.dl-os-t b{font-family:var(--aac-font-display);font-size:20px;letter-spacing:.06em;text-transform:uppercase}
+.dl-os-t small{color:var(--aac-faint);font-size:12px}
+.dl-os-you{display:none;margin-left:auto;padding:2px 8px;border-radius:4px;background:rgba(217,164,65,.18);color:var(--aac-gold-text);font:700 11px/16px var(--aac-font-display);letter-spacing:.1em;text-transform:uppercase;white-space:nowrap}
+.dl-os.yours{background:var(--aac-gold);color:#141619;box-shadow:0 10px 30px rgba(217,164,65,.25)}
+.dl-os.yours .dl-os-t small{color:rgba(20,22,25,.7)}.dl-os.yours .dl-os-you{display:inline-block;background:rgba(20,22,25,.16);color:#141619}
+.dl-os[aria-disabled="true"]{opacity:.55;cursor:not-allowed;pointer-events:none}
+.dl-note{margin:2px 0 0;font-size:12px;line-height:1.45;color:var(--aac-faint)}
+.dl-alt{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:20px;align-items:center;padding:20px 24px;border-radius:12px;background:rgba(255,255,255,.035);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.dl-alt-ico{display:grid;place-items:center;width:56px;height:56px;border-radius:50%;background:rgba(111,168,220,.14);color:var(--aac-honor)}.dl-alt-ico svg{width:28px;height:28px}
+.dl-alt-body{display:flex;flex-direction:column;gap:8px;min-width:0}.dl-alt-body h3{font-size:24px}
+@media (max-width:1280px){.dl-hero{grid-template-columns:minmax(0,1fr) minmax(240px,300px)}.dl-hero-pic{display:none}}
+@media (max-width:860px){.dl-hero{grid-template-columns:1fr;padding:20px}.dl-alt{grid-template-columns:1fr;text-align:left}.dl-alt-ico{display:none}.dl-hero-body h3{font-size:28px}}
+/* Phones: the MATCHMAKING button leads the bottom bar */
+@media (max-width:760px){body.hub .hub-mm{flex:none;height:50px;margin:0 6px 0 0;padding:0 14px;font-size:14px;letter-spacing:.1em}}
+/* Phones: Servers as one scrolling column (list, then the selected server), compact rows, wrapping filters */
+@media (max-width:760px){
+ body.hub .window.browser{height:auto;overflow:visible}
+ body.hub .browser-body,body.hub .server-rows{flex:none;overflow:visible;min-height:auto}
+ body.hub .server-detail{flex:none;overflow:visible}
+ body.hub .server-detail .detail-actions{position:sticky;bottom:72px}
+ .srow{grid-template-columns:64px minmax(0,1fr) 58px 40px!important;gap:8px}.srow>:nth-child(2),.srow-head>:nth-child(2){display:none}
+ body.hub .browser-head{flex-direction:column;align-items:flex-start;gap:10px}body.hub .figures{flex-wrap:wrap;gap:8px}
+ body.hub .filters{flex-wrap:wrap}body.hub .filters>*{flex:1 1 140px;min-width:0}
+}
+@media (max-width:760px){
+ .srow>:first-child{width:64px!important;min-width:0;max-width:64px}
+ body.hub .server-detail .detail-actions{position:static;margin:0;padding:4px 0 0;background:none}
+ body.hub .filters>.seg{flex:1 1 100%}body.hub .filters>.seg button{flex:1}
+}

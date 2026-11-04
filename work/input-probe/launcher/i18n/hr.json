@@ -858,7 +858,7 @@
 "dlBrowserF3":"Pokreće se za manje od minute",
 "dlBrowserGo":"Igraj odmah",
 "dlDesktopTitle":"Desktop launcher",
-"dlDesktopText":"Preuzmi naš launcher: instalira sve datoteke igre America's Army 2.8.5 na tvoje računalo i pokreće igru s diska u vlastitom prozoru. Isti račun, serveri i verzija kao u pregledniku.",
+"dlDesktopText":"Naš launcher instalira cijeli America's Army 2.8.5 i održava ga ažurnim. Na Windowsima pokreće izvornu igru punom snagom računala, na macOS-u ugrađeni engine. Isti račun, serveri i prijatelji kao u pregledniku.",
 "dlDesktopF1":"Windows 10/11 (64-bitni) i macOS 12 ili noviji",
 "dlDesktopF2":"Oko 4,5 GB prostora na disku",
 "dlDesktopF3":"Instalira i ažurira igru umjesto tebe",
@@ -1297,5 +1297,15 @@
 "pacDetectedShort":"PAC: otkriveno kršenje.",
 "pacBlocked":"Datoteke igre su izmijenjene ili dodane ({code}). Popravak vraća izvorne datoteke, zatim se ponovno spoji.",
 "pacBannedPlay":"Ovaj račun ili računalo ima zabranu od Predator AntiCheata ({code}).",
-"pacRepair":"Popravi datoteke"
+"pacRepair":"Popravi datoteke",
+"dlRecommended":"Preporučeno",
+"dlForYou":"Za tvoje računalo",
+"dlDesktopF4":"Ugrađeni Predator AntiCheat",
+"dlOsWindows":"Windows",
+"dlOsWindowsReq":"Windows 10 / 11 · 64-bitni · instalacija",
+"dlOsMac":"macOS",
+"dlOsMacReq":"Apple silicon (M1 i noviji) · macOS 12+",
+"dlOsMacIntel":"macOS Intel",
+"dlOsMacIntelReq":"Intel Mac · macOS 12+",
+"dlUnsignedNote":"Prvo pokretanje na Windowsima: ako se pojavi „Windows je zaštitio vaše računalo“, klikni Više informacija pa Svejedno pokreni. Na macOS-u: desni klik na aplikaciju, Otvori."
 }

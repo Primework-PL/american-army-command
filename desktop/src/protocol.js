@@ -6,7 +6,7 @@
 //   so SharedArrayBuffer works also against a plain local server.
 const fs=require('fs');const {Readable}=require('stream');const {net}=require('electron');
 
-const MIME={'.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.html':'text/html; charset=utf-8','.ogg':'audio/ogg','.ini':'text/plain; charset=utf-8','.int':'text/plain; charset=utf-8','.txt':'text/plain; charset=utf-8','.json':'application/json'};
+const MIME={'.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.woff2':'font/woff2','.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.html':'text/html; charset=utf-8','.ogg':'audio/ogg','.ini':'text/plain; charset=utf-8','.int':'text/plain; charset=utf-8','.txt':'text/plain; charset=utf-8','.json':'application/json'};
 const mime=f=>MIME[(f.match(/\.[^./\\]+$/)||[''])[0].toLowerCase()]||'application/octet-stream';
 
 function isolation(headers,isDocument){
@@ -55,7 +55,7 @@ function install(ses,{appOrigin,gameFiles,log,overrides={}}){
   let u;try{u=new URL(req.url);}catch{return ses.fetch(req,{bypassCustomProtocolHandlers:true});}
   const own=u.origin===appOrigin;
   // a key ending in "/" maps a whole folder ("/launcher/" -> work/input-probe/launcher)
-  const ov=own&&(overrides[u.pathname]||(()=>{const k=Object.keys(overrides).find(k=>k.endsWith('/')&&u.pathname.startsWith(k));
+  const ov=own&&(overrides[u.pathname]||(()=>{const k=Object.keys(overrides).filter(k=>k.endsWith('/')&&k.length>1&&u.pathname.startsWith(k)).sort((a,b)=>b.length-a.length)[0];
    if(!k)return null;const rel=decodeURIComponent(u.pathname.slice(k.length));if(!rel||rel.split('/').includes('..'))return null;return require('path').join(overrides[k],...rel.split('/'));})());
   if(ov){try{const st=fs.statSync(ov);if(st.isFile())return serveLocal(req,{file:ov,size:st.size,etag:''});}catch(e){log('override failed',u.pathname,String(e));}}
   if(own&&(req.method==='GET'||req.method==='HEAD')&&u.pathname.startsWith('/raw-files/')){
