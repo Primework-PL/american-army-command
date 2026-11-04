@@ -49,3 +49,6 @@ body.dimmed .idea-edge{opacity:0;pointer-events:none}
 .rv-card{display:flex;flex-direction:column;gap:6px;padding:14px 16px;border-radius:14px;background:rgba(255,255,255,.05)}
 .rv-who{display:flex;flex-wrap:wrap;align-items:center;gap:12px;font-size:16px}
 @media (max-width:760px){.idea-staff{grid-template-columns:1fr}.idea-add{margin-left:0;width:100%}}
+.window.w880{max-width:880px}
+.idea-form textarea.input{height:auto;min-height:120px;padding-top:12px;padding-bottom:12px;resize:vertical;line-height:1.5}
+.idea-staff textarea.input{height:auto;min-height:64px;padding-top:8px;resize:vertical}
