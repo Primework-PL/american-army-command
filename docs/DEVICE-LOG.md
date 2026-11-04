@@ -3,6 +3,16 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-04 [PC] Bug check 23:20: #2/#3 confirmed fixed, +JunK+ plays, #1 waits for radny
+
+- **#2/#3 (^this.is.alex):** joined Official #1 from the browser at 23:08 (after 397c373), played ~3 min, left normally.
+- **+JunK+ (native):** 23:06-23:12 on pl1 and ranked match 3 (Pool Day, mm1, with zibi) 23:14-23:16, both ended with a
+  normal leave, no time-out. Note: the 23:06 session may still have had the old page code (revert live 23:07), so the
+  two crashes are not proven to come from the loading-screen menu; watch for more.
+- The ranked match 23:14 ran after the MAC's rank icon deploy (23:12) with a native ArmyOps.exe client: no crash.
+- **#1 (radny, Linux low FPS):** fix live (Auto = WebGL2 on Linux), no session from him since. Statuses of #1-#3 are
+  still "new" in the bug inbox (the owner answers / closes them).
+
 ## 2026-11-04 [MAC] Scoreboard rank icons (cdb8185) live
 
 - Game root (backup /root/backup-rankicons-2308): raw-files/Textures/AAO285_Ranks.utx (110576 B, sha256 7551af80...2f41d)
