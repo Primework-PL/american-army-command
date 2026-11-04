@@ -10,7 +10,7 @@ Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or
   is the top element at its centre; no console errors on play.
 - 9d474cf's phone section replaces b456b49's top bar/home/dialog phone rules (kept its window padding, button wrapping,
   tag and chat rules). PC: if you change phone CSS again, edit that section at the end of app.css.
-- Open: aao285.gg/servers still shows "Hide empty / Hide full"; tapping a row there doesn't scroll to its details.
+- Done later (live): aao285.gg/servers without "Hide empty / Hide full"; on phones a tapped row scrolls to its details.
 
 ## 2026-11-04 [MAC] Phones: Play online, Servers Join and aao285.gg/servers header
 
