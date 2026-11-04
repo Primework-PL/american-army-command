@@ -3,6 +3,17 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-04 [MAC] Scoreboard rank icons (cdb8185) live
+
+- Game root (backup /root/backup-rankicons-2308): raw-files/Textures/AAO285_Ranks.utx (110576 B, sha256 7551af80...2f41d)
+  + files.json + raw-files.json; pac-manifest.json regenerated (847 files, 0 missing).
+- Code: rank-icons.mjs, test-core.mjs (groupIcons), gpu-init-worker.mjs, aa-server.mjs (badge: rank 25..37 by honor,
+  rank+DEV 38..50 for owner/dev; includes 2c039bc map vote, inactive without AAC_MAP_VOTE=1), map-vote.mjs.
+  pl1/pl2 restarted by aac-safe-restart --wait once the 2 players had left; both listed.
+- Native ArmyOps.exe shows no icon for 25..50 (stock 25-entry array): the owner loses the native Dev icon.
+  AAC_BADGE_GROUPS=dev=1,owner=1 restores it (then no rank for owner/dev in browsers) — owner decides. PC: native test
+  steps in cdb8185's entry.
+
 ## 2026-11-04 [PC] Native Critical Error after joining -> loading-screen main menu withdrawn (live 23:07)
 
 - **+JunK+** (Windows app, native ArmyOps.exe, 10.88.200.x) joined Official #1 twice (22:59, 23:04): black screen,
