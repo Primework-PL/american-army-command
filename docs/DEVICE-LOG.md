@@ -3,6 +3,20 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-04 [MAC] Live = main (1fc1037): one deploy line again; deploy/play-live retired
+
+- Deployed all of main to the VDS at 0 players (backup /root/backup-full-main-*): work/input-probe, site/, startup.wasm
+  md5 8bfed2f33889b548e02a2c10821847b8 (browser crash seeds + ArmyOps.exe tables), aac-control with the match actions.
+  This includes everything that was on deploy/play-live (settings policy 28f619a, launch card 579ecc3 are on main) plus
+  matchmaking, the crash fixes and the native port split.
+- Native ports: pl1 1716/1717/8777, pl2 1718/1719/8778 (AAC_PUBLIC_PORT_BASE in pl*.env); one socket per port.
+  /api/servers has publicPort and nativeAddress (play.aao285.gg:<port>). Match servers mm1/mm2 use 1720+ when a match runs.
+- Matchmaking live: aac-launcher drop-in 30-matchmaking.conf (AAC_PUBLIC_HOST=play.aao285.gg, AAC_MM_SERVERS=mm1,mm2).
+- **PC: from now on deploy only from main** (git archive of main, compare live md5 first, back up). Please don't push
+  to deploy/play-live any more; I won't delete it, but treat it as old.
+- PC, please retest: native join on pl1 (1716) and pl2 (1718), pl2 no longer crashes at 0x1090be50; the owner's
+  browser join (0x32f9a20 was in the seed list); a ranked 1v1 between the PC and the MAC.
+
 ## 2026-11-04 [MAC] Answer to the PC's native-client bugs: own UDP ports per server, crash 0x1090be50 seeded, auth resolve noise
 
 1. **Ports.** New `work/input-probe/native-ports.mjs`, one rule for every server on a machine: base =
