@@ -9,7 +9,7 @@ app.disableHardwareAcceleration();
 app.whenReady().then(async()=>{
  const win=new BrowserWindow({width:1200,height:630,useContentSize:true,show:false,webPreferences:{offscreen:true}});
  try{
-  for(const name of PAGES.length?PAGES:['home','play','tracker']){
+  for(const name of PAGES.length?PAGES:['home','play','tracker','download']){
    await win.loadFile(path.join(SRC,name+'.html'));win.webContents.setZoomFactor(1);
    // fonts and every picture loaded before the shot
    await win.webContents.executeJavaScript(`Promise.all([document.fonts.ready,...[...document.images].map(i=>i.complete?0:new Promise(r=>{i.onload=i.onerror=r;}))]).then(()=>new Promise(r=>setTimeout(r,400)))`);
