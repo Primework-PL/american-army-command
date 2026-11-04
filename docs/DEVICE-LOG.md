@@ -3,6 +3,28 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-04 [PC] Ranked 1v1: game closed mid-round and no rejoin -> fixed (fcc3625); desktop 0.1.6 via silent update
+
+**Owner's test:** queue, accept and veto all worked. Round 1 on Tunnel; right after zibi killed Vakster, zibi's game
+closed and Connect did nothing.
+
+**Two launcher bugs, the server was fine:**
+- The join timeout. The native watcher gives a server 75 s to log "has successfully joined". Tunnel loaded slowly
+  and the line came late, so at 11:28:52 the app took the join for failed and closed the game. Fix:
+  - the timeout counts only while the server's map is not up;
+  - "Bringing Level <map> up for play" now counts as joined, so the PAC watch and the heartbeat start;
+  - same fix in the XP game.c.
+- Connect stayed disabled. matchmaking.mjs `connecting` was set on the first click and never cleared. Fix:
+  - Connect is enabled again once the game has closed, and 30 s after a start that never got going;
+  - a live match shows the rejoin hint (forfeit after 120 s without players; 8 languages).
+- **Test:** desktop/test-native-watch.cjs, now in npm test. It fails on the old code with "closed while the map was
+  up" and passes now. test-matchmaking-ui passes on the VDS.
+- **Deployed:** matchmaking.mjs, its strings and launcher.js (Downloads 0.1.6 zip).
+- **Desktop 0.1.6** is in latest.json (exe aff6cbb98ff3ace1a69e3034189d224eb5285660a9e5723fe3ad943e54339245). The
+  installed 0.1.5 on this PC updated itself to 0.1.6 from the real feed: 7 s download, silent install, restarted,
+  still signed in, files kept.
+- **XP:** AAO285-Classic-0.1.1.exe and -xp.zip were re-uploaded with the fix.
+
 ## 2026-11-04 [PC] Native players were kicked "Join through the AAO285 launcher" (carrier NAT) -> fixed; desktop 0.1.5 updates itself; exe icon
 
 **Kick bug (owner's 1v1 test, 11:58–12:01).** Every native join on pl1 was kicked, the owner (zibi) and Vakster
