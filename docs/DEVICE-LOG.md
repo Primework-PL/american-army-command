@@ -3,6 +3,15 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-04 [MAC] Desktop 0.1.3 for macOS and Linux live (all platforms on 0.1.3)
+
+- Built from main (e01ae8b): AAO285-0.1.3-mac-arm64.zip a6157963...ef82, -mac-x64.zip 4c7561f5...fb14,
+  -linux-x86_64.AppImage fc8021a0...70d7 (ad-hoc signature ok); uploaded and checked on the server.
+- latest.json: mac/macIntel/linux links + SHA-256, macVersion and linuxVersion 0.1.3 (backup /root/latest.json.bak-013);
+  launcher.js Downloads links -> 0.1.3 (deployed, live = HEAD before the change).
+- Open for the MAC from earlier PC notes: sign-in code endpoint for Google/Discord accounts in the XP launcher (line
+  "MAC: a sign-in code endpoint ..."); matchmaking native join (connect() passes native: m.server.native) — check it is in.
+
 ## 2026-11-04 [PC] PAC enforced on our game servers; desktop 0.1.3 for Windows live; audit leftovers done (e01ae8b)
 
 **Deploy:** live since 12:2x. The md5 of every file matched the previous main before the copy. Backup:
