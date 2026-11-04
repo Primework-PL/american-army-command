@@ -157,8 +157,3 @@
 .sbw .browser .srow .tag{min-width:0;overflow:hidden;text-overflow:ellipsis;max-width:46%}
 .sbw .browser .srow .sname{flex:0 1 auto;min-width:40%}
 @media (max-width:760px){.sbw .browser .srow .tag{max-width:100%}}
-.sbw .tag-tracked{background:rgba(163,191,107,.16);color:var(--aac-online)}.sbw .tag-untracked{background:rgba(255,255,255,.07);color:var(--aac-muted)}
-.sbw .srow .strack{display:flex;min-width:0}.sbw .srow .strack .tag{white-space:nowrap}
-@media (max-width:760px){.sbw .srow .strack,.sbw .srow-head .strack-h{display:none}}
-/* class tag and Stats tag never cut ("OFICJ..."); the server name takes the ellipsis */
-.sbw .srow .line .tag-official,.sbw .srow .strack .tag{flex:none;max-width:none;overflow:visible}
