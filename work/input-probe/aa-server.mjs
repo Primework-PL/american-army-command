@@ -36,7 +36,11 @@ let lastStatus='';const log=line=>{if(/\(\d+ players?\)$/.test(line)){if(line===
 // connection, a recent packet means a normal exit (Exit in the launcher sends DISCONNECT); silence means the browser
 // closed or crashed and the connection timed out: the other players get a "kicked: connection lost" line, like
 // PunkBuster used to print. The name comes from the login lines the engine logs for that address.
-const lastSeen=new Map(),addressName=new Map();let pendingName='',session=null;
+const lastSeen=new Map(),addressName=new Map();let session=null;
+// join order: the engine logs 'New Player <name>' for each login, then 'Evaluating incoming player IP' for each, so two
+// players joining at once give name, name, address, address (4 Nov: with one pending name the first player was never
+// seen and his team forfeited). Names wait in a queue; a name older than 30 s is dropped.
+const pendingNames=[];
 // Never call into the engine from its own log callback: messages are queued and sent between ticks (frame loop).
 const announcements=[];const broadcast=text=>{announcements.push(text);};
 const flushAnnouncements=()=>{while(session&&announcements.length){const text=announcements.shift();try{session.exec('SAY '+text);}catch{}}};
@@ -44,8 +48,8 @@ let onLevelUp=()=>{},liveMap=map;
 const watchLog=line=>{let m;
  if((m=/^Bringing Level (\w+)\.myLevel up for play/.exec(line))&&m[1].toLowerCase()!=='entry'){control.onLevel();onLevelUp(m[1]);}
  else if(/^Recording round ended stat/.test(line))control.onRoundEnded(addressName.size>0);
- else if((m=/^New Player (.+?) id=/.exec(line)))pendingName=m[1];
- else if((m=/^Evaluating incoming player IP: "([\d.]+):\d+"/.exec(line))){if(pendingName){addressName.set(m[1],pendingName);control.onJoin(pendingName,m[1]).catch(()=>{});match?.onJoin(pendingName,m[1]);}pendingName='';}
+ else if((m=/^New Player (.+?) id=/.exec(line))){const now=Date.now();while(pendingNames.length&&now-pendingNames[0].at>30000)pendingNames.shift();pendingNames.push({name:m[1],at:now});}
+ else if((m=/^Evaluating incoming player IP: "([\d.]+):\d+"/.exec(line))){const p=pendingNames.shift();if(p){addressName.set(m[1],p.name);control.onJoin(p.name,m[1]).catch(()=>{});match?.onJoin(p.name,m[1]);}}
  else if((m=/^Close TcpipConnection ([\d.]+):\d+/.exec(line))){const ip=m[1],name=addressName.get(ip);addressName.delete(ip);if(!name)return;
   match?.onLeave(name);
   const idle=Date.now()-(lastSeen.get(ip)||0);const text=idle>8000?`${name} was kicked: connection lost (timed out)`:`${name} left the game`;console.log(`[${stamp()}] ${text}`);broadcast(text);}};

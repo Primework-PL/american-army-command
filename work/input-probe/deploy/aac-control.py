@@ -39,7 +39,7 @@ for req in sorted(CONTROL.glob('*.json')):
                   'AAC_GAME_PASSWORD':str(r.get('password','')),'AAC_TIME_LIMIT':str(r.get('timeLimit','')),'AAC_ROUNDS':str(r.get('rounds','')),
                   'AAC_TEAM_SIZE':str(r.get('teamSize','')),'AAC_MAX_PLAYERS':str(r.get('maxPlayers','')),'AAC_CONTROL_PORT':str(r.get('controlPort',''))}
             checks={'AAC_MATCH_ID':r'^\d{1,9}$','AAC_MATCH_KEY':r'^[0-9a-f]{32}$','AAC_GAME_PASSWORD':r'^[0-9a-f]{8,16}$','AAC_TIME_LIMIT':r'^([1-9]|[1-5][0-9]|60)$',
-                    'AAC_ROUNDS':r'^([1-9]|1[0-9]|20)$','AAC_TEAM_SIZE':r'^[1-8]$','AAC_MAX_PLAYERS':r'^([2-9]|1[0-6])$','AAC_CONTROL_PORT':r'^188[1-9][0-9]$'}
+                    'AAC_ROUNDS':r'^([1-9]|[12][0-9]|30)$','AAC_TEAM_SIZE':r'^[1-8]$','AAC_MAX_PLAYERS':r'^([2-9]|1[0-6])$','AAC_CONTROL_PORT':r'^188[1-9][0-9]$'}
             for k,rx in checks.items():
                 if not re.match(rx,vals[k]):raise ValueError('bad '+k)
             if env.is_symlink() or (env.exists() and not env.is_file()):raise ValueError('bad env file')

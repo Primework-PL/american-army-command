@@ -40,7 +40,9 @@ export function createMatchMode({getSession,log,launcherBase,trackerKey,broadcas
   if(env.AAC_GAME_PASSWORD)text=setSectionKey(text,'Engine.AccessControl','GamePassword',env.AAC_GAME_PASSWORD);
   const max=String(Math.max(2,Number(env.AAC_MAX_PLAYERS||2)));for(const sec of ['Engine.GameInfo','AGP_Gameplay.AGP_GameTeamObjective'])text=setSectionKey(text,sec,'MaxPlayers',max);
   const team=String(Math.max(1,Number(env.AAC_TEAM_SIZE||1)));for(const sec of ['AGP_Gameplay.AGP_GameTeam','AGP_Gameplay.AGP_GameTeamObjective'])text=setSectionKey(text,sec,'MaxTeamSize',team);
-  for(const sec of ['AGP_Gameplay.AGP_GameDeathMatch','AGP_Gameplay.AGP_GameTeamObjective'])text=setSectionKey(text,sec,'RoundsPerMatch',String(Math.min(20,rounds+10)));
+  // the HUD shows the match's own round count (4 Nov: 17 showed for a 7-round 1v1); the engine never counts
+  // RemainingRounds down here, so it does not end the match by itself: match-mode does
+  for(const sec of ['AGP_Gameplay.AGP_GameDeathMatch','AGP_Gameplay.AGP_GameTeamObjective'])text=setSectionKey(text,sec,'RoundsPerMatch',String(Math.min(30,rounds)));
   for(const sec of ['AGP_Gameplay.AGP_GameTeamObjective','Engine.GameInfo'])text=setSectionKey(text,sec,'TimeLimit',String(timeLimit));
   return text;};
  // Presence comes from the connection itself (aa-server's login and close lines), not from the object scan: a dead
@@ -51,23 +53,31 @@ export function createMatchMode({getSession,log,launcherBase,trackerKey,broadcas
  const connected=name=>joined.has(lower(name))&&!left.has(lower(name));
  // the engine's objects: players with team, PRI counters, and the team objects (TeamInfo.Score = round wins)
  const read=s=>{const players=[],teams=new Map();
-  for(const pc of s.liveObjects('HumanController',[]).filter(levelObject)){const c=s.readObject(pc.address,['PlayerReplicationInfo']);if(!c.PlayerReplicationInfo)continue;
+  for(const pc of s.liveObjects('HumanController',[]).filter(levelObject)){const c=s.readObject(pc.address,['PlayerReplicationInfo','Pawn']);if(!c.PlayerReplicationInfo)continue;
+   let alive=false;if(c.Pawn){try{const pw=s.readObject(c.Pawn,['Health']);alive=Number(pw.Health)>0;}catch{}}
    const pri=s.readObject(c.PlayerReplicationInfo,['PlayerName','Team','DesiredTeam','bBot','_cumKills','_cumDeaths','_cumTotal']);if(pri.bBot)continue;
    let team=255;if(pri.Team){const t=s.readObject(pri.Team,['TeamIndex','Score']);team=t.TeamIndex;if(team===0||team===1)teams.set(team,Number(t.Score)||0);}
-   players.push({controller:pc.address,name:String(pri.PlayerName||'').trim(),team,desired:pri.DesiredTeam,kills:pri._cumKills||0,deaths:pri._cumDeaths||0,score:pri._cumTotal||0});}
+   players.push({controller:pc.address,name:String(pri.PlayerName||'').trim(),team,desired:pri.DesiredTeam,alive,kills:pri._cumKills||0,deaths:pri._cumDeaths||0,score:pri._cumTotal||0});}
   // round wins: TeamInfo.Score through the players' team pointers (verified 2026-11-03: a round won by elimination
   // counted 0:1); a team without a player in the scan falls back to the team objects themselves (finite values only)
   if(!teams.has(0)||!teams.has(1))try{for(const t of s.liveObjects('AGP_TeamInfo',['TeamIndex','Score']).filter(levelObject)){const i=t.values.TeamIndex,v=Number(t.values.Score);
    if((i===0||i===1)&&!teams.has(i)&&Number.isFinite(v))teams.set(i,v);}}catch{}
   return {players,score:[teams.get(0),teams.get(1)]};};
- let lastScore=[0,0];
+ let lastScore=[0,0],tally=[0,0],played=0,inRound=false,aliveNow=[0,0],scoreAtRound=[0,0];
  const statsRows=players=>roster.map(r=>{const p=players.find(x=>lower(x.name)===lower(r.name));const b=baseStats.get(lower(r.name))||{kills:0,deaths:0,score:0};
   const st=p?{kills:Math.max(0,p.kills-b.kills),deaths:Math.max(0,p.deaths-b.deaths),score:Math.max(0,p.score-b.score)}:lastStats.get(lower(r.name))||{};
   return {name:r.name,team:r.team,present:connected(r.name),...st};});
  const lastStats=new Map();
+ const names=t=>roster.filter(r=>r.team===t).map(r=>r.name).join(', ');
  const finish=(players,score,reason)=>{if(reported)return;reported=true;phase='over';
-  const msg=`Match over: Team A ${score[0]} - ${score[1]} Team B${reason==='finished'?'':' ('+reason+')'}. Results and Elo are in the launcher.`;log(`match ${id}: ${msg}`);broadcast(msg);
-  post({event:'result',score,reason,players:statsRows(players)});};
+  const w=score[0]===score[1]?null:score[0]>score[1]?0:1;
+  const msg=(w==null?`Match over: draw ${score[0]} - ${score[1]}`:`${names(w)} ${roster.filter(r=>r.team===w).length>1?'win':'wins'} the match ${score[w]} - ${score[1-w]}`)+(reason==='finished'?'':' ('+reason+')')+'. Results and Elo are in the launcher.';
+  log(`match ${id}: ${msg}`);broadcast(msg);post({event:'result',score,reason,players:statsRows(players)});
+  // everybody back to the launcher after 12 s (the winner can read it); the launcher shows the result (4 Nov: the
+  // game went on after the deciding round)
+  setTimeout(()=>{const s=getSession();if(!s?.callFunction)return;const gi=s.liveObjects('GameInfo',[]).filter(levelObject)[0];if(!gi)return;
+   for(const p of read(s).players)try{s.callFunction(gi.address,'KickByController',{C:p.controller,Reason:msg.slice(0,120),bMaybeFail:false});}catch{}
+   log(`match ${id}: players sent back to the launcher`);},12000).unref?.();};
  // every second, between engine ticks (aa-server's setInterval, like autoTeam)
  const step=()=>{const s=getSession();if(!s?.readObject||!roster||reported)return;
   const game=s.liveObjects('AGP_GameTeam',[]).filter(levelObject)[0];if(!game)return;const g=s.readObject(game.address,['RemainingTime']);
@@ -95,11 +105,20 @@ export function createMatchMode({getSession,log,launcherBase,trackerKey,broadcas
    return;}
   if(phase==='restarting'){if(g.$state!=='MatchInProgress')sawBreak=true;
    if((sawBreak&&g.$state==='MatchInProgress')||now-cutAt>60000){phase='live';liveAt=now;base=sc.slice();baseStats=new Map(mine.map(p=>[lower(p.name),{kills:p.kills,deaths:p.deaths,score:p.score}]));
-    log(`match ${id}: live, round wins counted from ${base.join(':')}`);broadcast(`Ranked match live: first to ${Math.floor(rounds/2)+1} round wins.`);}
+    tally=[0,0];played=0;inRound=g.$state==='MatchInProgress';scoreAtRound=sc.slice();
+    log(`match ${id}: live, round wins counted from ${base.join(':')}`);broadcast(`Ranked match live: first to ${Math.floor(rounds/2)+1} round wins (${rounds} rounds at most).`);}
    return;}
   if(phase!=='live')return;
-  const wins=[Math.max(0,sc[0]-base[0]),Math.max(0,sc[1]-base[1])];
-  if(wins[0]>rounds/2||wins[1]>rounds/2||wins[0]+wins[1]>=rounds)return finish(players,wins,'finished');
+  // rounds: while one is on, who is alive; when it ends, the winner is the team the engine scored (TeamInfo.Score), else
+  // the team still alive when the other is out (elimination: the engine's own score never moves here), else a draw
+  if(g.$state==='MatchInProgress'){inRound=true;aliveNow=[0,1].map(t=>mine.filter(p=>p.team===t&&p.alive).length);}
+  else if(inRound){inRound=false;played++;const d=[sc[0]-scoreAtRound[0],sc[1]-scoreAtRound[1]];
+   const w=d[0]>d[1]?0:d[1]>d[0]?1:aliveNow[0]>0&&aliveNow[1]===0?0:aliveNow[1]>0&&aliveNow[0]===0?1:null;if(w!=null)tally[w]++;
+   log(`match ${id}: round ${played} ${w==null?'draw':'won by team '+'AB'[w]} (alive ${aliveNow.join(':')}), ${tally.join(':')}`);
+   if(w!=null&&tally[w]<=rounds/2)broadcast(`Round ${played}: ${names(w)} · ${tally[0]} - ${tally[1]} (first to ${Math.floor(rounds/2)+1})`);}
+  if(!inRound)scoreAtRound=sc.slice();
+  const wins=tally;
+  if(wins[0]>rounds/2||wins[1]>rounds/2||played>=rounds)return finish(players,wins,'finished');
   // everybody gone (both teams) for forfeitSeconds: the match is abandoned (cancelled, no Elo, no penalty: usually a
   // server or client crash); one team gone: that team forfeits
   if(!roster.some(r=>connected(r.name))){if(!emptySince[2])emptySince[2]=now;if(now-emptySince[2]>forfeitSeconds*1000){phase='over';reported=true;log(`match ${id}: everybody left, abandoned`);post({event:'abandoned'});}return;}

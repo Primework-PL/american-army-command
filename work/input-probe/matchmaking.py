@@ -25,11 +25,15 @@ LocalAllocator (development: starts node aa-server.mjs itself) and StubAllocator
 import itertools,json,os,random,re,secrets,subprocess,threading,time
 from pathlib import Path
 
-MODES={'1v1':{'team':1,'rounds':7,'timeLimit':3},'4v4':{'team':4,'rounds':9,'timeLimit':4},'5v5':{'team':5,'rounds':9,'timeLimit':4}}
+# Two server configs (owner, 4 Nov): 1v1 on small maps, 7 rounds (first to 4, 3-min rounds); 4v4 and 5v5 share one
+# config for the big maps: first to 13 round wins (at most 25 rounds), 4-min rounds. A match ends at more than
+# rounds/2 wins (match-mode.mjs), so 'rounds' is the most a match can last and wins = rounds//2+1.
+TEAM_CONFIG={'rounds':25,'timeLimit':4}
+MODES={'1v1':{'team':1,'rounds':7,'timeLimit':3},'4v4':{'team':4,**TEAM_CONFIG},'5v5':{'team':5,**TEAM_CONFIG}}
 MODE_ORDER=('1v1','4v4','5v5')
 # Development only: shorter matches for local tests (AAC_MM_ROUNDS / AAC_MM_TIME_LIMIT for every mode).
 for _m in MODES.values():
- if os.environ.get('AAC_MM_ROUNDS'):_m['rounds']=max(1,min(20,int(os.environ['AAC_MM_ROUNDS'])))
+ if os.environ.get('AAC_MM_ROUNDS'):_m['rounds']=max(1,min(30,int(os.environ['AAC_MM_ROUNDS'])))
  if os.environ.get('AAC_MM_TIME_LIMIT'):_m['timeLimit']=max(1,min(60,int(os.environ['AAC_MM_TIME_LIMIT'])))
 # Map pools. status 'confirmed' = runs on our dedicated server and browser clients join and play (verified);
 # 'testing' = the map loads in the browser (free roam preload list recorded) but a dedicated-server match on it has not
@@ -43,9 +47,10 @@ MAPS={'Urban_Assault':'confirmed','SFSnakePlain':'confirmed',
       'Bridge':'confirmed','Weapons_Cache':'confirmed','MOUT_McKenna':'confirmed','HQ_Raid':'confirmed','JRTC_Farm':'confirmed',
       'SFDockside':'confirmed','FLS':'confirmed','Mountain_Pass':'confirmed','Pool_day':'confirmed'}
 # 1v1 (owner, 4 Nov): small maps only; SF Snake Plain (big co-op map with bots) is out, MOUT McKenna in, Pool Day 8th.
+TEAM_POOL=['Urban_Assault','Bridge','Weapons_Cache','MOUT_McKenna','HQ_Raid','JRTC_Farm','SFDockside','FLS','Mountain_Pass']
 POOLS={'1v1':['Urban_Assault','MOUT_McKenna','Tunnel','Insurgent_Camp','Pipeline','Rummage','Radio_Tower','Pool_day'],
-       '4v4':['Urban_Assault','SFSnakePlain','Bridge','Weapons_Cache','MOUT_McKenna','HQ_Raid','JRTC_Farm','SFDockside'],
-       '5v5':['Urban_Assault','SFSnakePlain','Bridge','Weapons_Cache','MOUT_McKenna','HQ_Raid','JRTC_Farm','FLS','Mountain_Pass']}
+       # 4v4 and 5v5: one pool of the big maps (SF Snake Plain is a co-op map with bots: not ranked)
+       '4v4':TEAM_POOL,'5v5':TEAM_POOL}
 START=1000;FLOOR=100;PLACEMENT=10
 # Visible level from MMR (FACEIT-like 1-10 scale, our own insignia): level n from LEVELS[n-1].
 LEVELS=(100,501,751,901,1051,1201,1351,1531,1751,2001)

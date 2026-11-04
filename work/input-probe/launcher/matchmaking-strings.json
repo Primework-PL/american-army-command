@@ -100,14 +100,14 @@
   "fr": "Annuler"
  },
  "mmFormat": {
-  "en": "{r} rounds · {m} min",
-  "pl": "{r} rund · {m} min",
-  "de": "{r} Runden · {m} Min.",
-  "nl": "{r} rondes · {m} min",
-  "cs": "{r} kol · {m} min",
-  "hr": "{r} rundi · {m} min",
-  "es": "{r} rondas · {m} min",
-  "fr": "{r} manches · {m} min"
+  "en": "First to {w} wins · {r} rounds max · {m} min",
+  "pl": "Do {w} wygranych · maks. {r} rund · {m} min",
+  "de": "Bis {w} Siege · max. {r} Runden · {m} Min.",
+  "nl": "Tot {w} winst · max. {r} rondes · {m} min",
+  "cs": "Do {w} výher · max. {r} kol · {m} min",
+  "hr": "Do {w} pobjeda · najviše {r} rundi · {m} min",
+  "es": "A {w} victorias · máx. {r} rondas · {m} min",
+  "fr": "En {w} victoires · {r} manches max · {m} min"
  },
  "mmSearching": {
   "en": "{n} searching",

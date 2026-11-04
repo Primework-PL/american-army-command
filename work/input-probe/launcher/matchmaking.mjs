@@ -87,7 +87,7 @@ export function initMatchmaking(x){
    const r=m.rating;const line=el('div','mm-mode-elo');line.append(el('span','mono',eloText(r)),el('span','hint',levelText(r)));
    const wl=el('div','mm-mode-wl hint',t('mmRecord',{w:r.wins,l:r.losses,d:r.draws}));
    const maps=el('div','mm-mode-maps');for(const p of m.pool.slice(0,6)){const th=mapThumbEl(mapTitle(p));th.title=mapTitle(p);maps.appendChild(th);}if(m.pool.length>6)maps.appendChild(el('span','mm-more','+'+(m.pool.length-6)));
-   const info=el('div','mm-mode-info hint',t('mmFormat',{r:m.rounds,m:m.timeLimit})+' · '+t('mmSearching',{n:m.searching}));
+   const info=el('div','mm-mode-info hint',t('mmFormat',{w:Math.floor(m.rounds/2)+1,r:m.rounds,m:m.timeLimit})+' · '+t('mmSearching',{n:m.searching}));
    const party=st.party?st.party.members.length:1;const tooBig=party>m.teamSize;const lead=!st.party||st.party.leader===me().username;
    let b;
    if(q){b=btn('btn-outline mm-find','',()=>act('leave'));b.append(el('span','mm-spin'),el('span','',t('mmCancel')),el('span','mono mm-timer',mmss(st.queue.waited)));}
@@ -179,7 +179,7 @@ export function initMatchmaking(x){
     else if(canBan)tile.appendChild(el('span','mm-tile-x',t('mmBan')));
     tile.onclick=()=>{tile.disabled=true;act('ban',{match:m.id,map:p.map});};tiles.appendChild(tile);}
    mid.append(tiles,el('p','hint',t('mmVetoHint',{s:m.banSeconds})));}
-  else{const pick=el('div','mm-pick');const th=mapThumbEl(mapTitle(m.map));pick.append(th,el('span','eyebrow',t('mmMap')),el('span','mm-pick-n',mapTitle(m.map)),el('span','hint',t('mmFormat',{r:m.rounds,m:m.timeLimit})));
+  else{const pick=el('div','mm-pick');const th=mapThumbEl(mapTitle(m.map));pick.append(th,el('span','eyebrow',t('mmMap')),el('span','mm-pick-n',mapTitle(m.map)),el('span','hint',t('mmFormat',{w:Math.floor(m.rounds/2)+1,r:m.rounds,m:m.timeLimit})));
    const go2=btn('btn-primary mm-connect',t('mmConnect'),()=>connect(m));go2.disabled=!m.server?.ready||!m.server?.address||connecting===m.id;
    if(m.server?.stub)pick.appendChild(el('p','hint',t('mmStub')));
    pick.append(go2,el('p','hint',m.server?.ready?(m.status==='live'?t('mmRejoinHint',{s:m.forfeitSeconds||120}):t('mmConnectHint')):t('mmStartingHint')));
