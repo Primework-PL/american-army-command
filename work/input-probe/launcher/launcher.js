@@ -18,7 +18,7 @@ const PROJECT_LINKS={
  desktopLauncher:'https://aao285.gg/downloads/AAO285-Setup-0.1.0.exe', // Downloads: Windows installer of the desktop launcher (desktop/dist/AAO285-Setup-<v>.exe)
  desktopLauncherMac:'https://aao285.gg/downloads/AAO285-0.1.0-mac-arm64.zip',
  desktopLauncherMacIntel:'https://aao285.gg/downloads/AAO285-0.1.0-mac-x64.zip', // macOS Intel zip: the macOS button uses it on Intel Macs
- desktopLauncherLinux:'[DESKTOP_LAUNCHER_LINUX_URL]', // Downloads: Linux AppImage (desktop/dist/AAO285-<v>-linux-x86_64.AppImage)
+ desktopLauncherLinux:'https://aao285.gg/downloads/AAO285-0.1.0-linux-x86_64.AppImage', // Downloads: Linux AppImage (desktop/dist/AAO285-<v>-linux-x86_64.AppImage)
  // Downloads: macOS zip (desktop/dist/AAO285-<v>-mac-arm64.zip; Intel: -mac-x64.zip)
  desktopLauncherMeta:'v0.1.0 · Windows 117 MB · SHA-256 4510ce86…c8c07a',             // Downloads: e.g. 'v0.1.0 · Windows 117 MB · macOS 140 MB'
 };
