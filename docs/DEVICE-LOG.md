@@ -3,6 +3,12 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-04 [MAC] PAC anticheat belongs to the PC
+
+- Owner's decision: the PC builds PAC (docs/PAC-PLAN.md). The MAC stays off settings_policy.py, PAC files and the PAC
+  admin section; if PAC needs a server-side hook (aa-server.mjs, tracker, engine translation), write it here as an
+  open item for the MAC. Deploy only from main, compare live md5 first, restarts only via aac-safe-restart at 0 players.
+
 ## 2026-11-04 [MAC] Live = main (1fc1037): one deploy line again; deploy/play-live retired
 
 - Deployed all of main to the VDS at 0 players (backup /root/backup-full-main-*): work/input-probe, site/, startup.wasm
