@@ -11,7 +11,7 @@ assert M.compute({'kills':99},{})==[]
 r=M.compute({'kills':100},{});assert r==[{'id':'marksman','tier':1,'value':100,'next':1000}],r
 assert M.compute({'kills':1000},{})[0]['tier']==2 and M.compute({'kills':1000},{})[0]['next']==5000
 assert M.compute({'kills':7000},{})[0]=={'id':'marksman','tier':3,'value':7000,'next':None}
-r=M.compute({'hours':55.5,'rounds':260},{'leader':1200})
+r=M.compute({'hours':55.5,'rounds':260},{'leader':1200,'roe':2})
 assert [(m['id'],m['tier']) for m in r]==[('service',2),('veteran',2),('leader',2)],r
 # elite: K/D 2+ with 500+ kills only
 assert 'elite' not in ids(M.compute({'kills':499,'kd':3.0},{}))
