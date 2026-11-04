@@ -1,0 +1,17 @@
+# LiveKit server for AAO285 team voice (docs/VOICE-PLAN.md). Keys come from LIVEKIT_KEYS in /etc/aac/voice.env.
+port: 7880
+bind_addresses:
+  - 127.0.0.1
+rtc:
+  tcp_port: 7881
+  udp_port: 7882
+  use_external_ip: true
+turn:
+  enabled: true
+  udp_port: 3478
+room:
+  # rooms are srv:<serverId>:t0 / t1, made on the first join, closed when empty
+  empty_timeout: 300
+  max_participants: 32
+logging:
+  level: info

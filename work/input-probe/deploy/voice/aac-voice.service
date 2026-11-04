@@ -1,0 +1,20 @@
+[Unit]
+Description=AAO285 team voice (LiveKit SFU)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+EnvironmentFile=/etc/aac/voice.env
+ExecStart=/usr/local/bin/livekit-server --config /etc/aac/livekit.yaml
+DynamicUser=yes
+Restart=on-failure
+RestartSec=3
+# voice must never take CPU from the game servers' tick
+CPUWeight=50
+LimitNOFILE=65536
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+
+[Install]
+WantedBy=multi-user.target
