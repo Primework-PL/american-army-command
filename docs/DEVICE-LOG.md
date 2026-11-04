@@ -3,6 +3,13 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-04 [PC] Admin sign-in remembers you (0a512ff, live)
+
+- Login card: the note under the title is gone, footer reads only "For AAO285 Staff only"; new checkbox "Remember me on this device (30 days)" (on by default), admin name prefilled.
+- Cause of "remembering does not work": admin sessions lived only in memory (every aac-launcher restart signed staff out) and lasted 8 h / 60 min idle. Now remembered sessions last 30 days (7 days idle), the cookie Max-Age follows, and sessions are kept in outputs/aa-admin-sessions.json (0600). Without the checkbox: 8 h / 60 min as before.
+- test-admin covers it. Note: test-admin.py line 46 (sanctions count) fails about 1 run in 4 on the old commit too (pre-existing flake, not this change).
+- Deploy note: git archive on the PC writes CRLF; fixed on the server with sed, md5 now equal to HEAD. Use git show per file (as before), not git archive, for deploys from the PC.
+
 ## 2026-11-04 [PC] The mail templates' functions made real (e1237e2, live): staff approval on by default, friend requests, jacket comments
 
 The owner re-checked the 17 templates (SOCIAL MEDIA6.zip): every template's text must have a real function behind it.
