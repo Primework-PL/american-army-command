@@ -96,7 +96,7 @@ export function createServerControl({currentMap=()=>'',getSession,log,getName,se
  // --- bans and admins on join --------------------------------------------------------------------------------------
  const activeBan=name=>{const n=String(name).toLowerCase();return (settings.bans||[]).find(b=>String(b.name).toLowerCase()===n&&(!b.until||b.until>Date.now()/1000));};
  const kick=(s,p,reason)=>s.callFunction(one(s,'GameInfo'),'KickByController',{C:p.controller,Reason:reason,bMaybeFail:false});
- const identity=async ip=>{if(!trackerKey)return null;try{const r=await fetch(launcherBase+'/api/game/identity?address='+encodeURIComponent(ip),{headers:{'X-Tracker-Key':trackerKey},signal:AbortSignal.timeout(5000)});return r.ok?await r.json():null;}catch{return null;}};
+ const identity=async(ip,name='')=>{if(!trackerKey)return null;try{const r=await fetch(launcherBase+'/api/game/identity?address='+encodeURIComponent(ip)+'&name='+encodeURIComponent(name),{headers:{'X-Tracker-Key':trackerKey},signal:AbortSignal.timeout(5000)});return r.ok?await r.json():null;}catch{return null;}};
  // AA 2.8.5 admins: AGP_GameInfo.Login checks the AdminName/Password (SuperAdmin, a spectator admin) or PAPassword
  // (player admin) URL options at connect time; every admin command (HumanController.ServerAdminCommand: Kick,
  // RestartMap, ForceClass, CommandPost...) then checks PlayerReplicationInfo.bAdmin. A staff player who is already in
@@ -105,7 +105,16 @@ export function createServerControl({currentMap=()=>'',getSession,log,getName,se
  const adminLogin=(s,p)=>{const pri=s.readProperties(p.controller,['PlayerReplicationInfo']).PlayerReplicationInfo;if(!pri)return {ok:false,error:'no PRI'};
   const r=s.setAdminFlags(pri,true,true);if(!r.ok)return r;const gi=one(s,'GameInfo');if(gi){const n=s.readProperties(gi,['NumAdmins']).NumAdmins;if(Number.isInteger(n))s.writeProperty(gi,'NumAdmins',n+1);}
   return {ok:!!s.readProperties(pri,['bAdmin']).bAdmin};};
- const onJoin=async(name,ip)=>{const who=await identity(ip);const account=who?.account||null;
+ // PAC Anticheat 1.0 on our servers: banned accounts / networks / computers are kicked; on tracked servers a native PC
+ // client has to come through our app (desktop app or XP launcher: it checks in with the MAC and machine id) and play
+ // under its account name (stats are credited by name). AAC_PAC_REQUIRE_APP=0 turns the app rule off.
+ const requireApp=()=>process.env.AAC_PAC_REQUIRE_APP!=='0';
+ const pacKick=async(name,reason)=>{await queue(s=>{const p=findPlayer(s,name);if(p){kick(s,p,reason);log('pac: '+name+' kicked ('+reason+')');}}).catch(()=>{});};
+ const onJoin=async(name,ip)=>{const who=await identity(ip,name);const account=who?.account||null;
+  if(who?.banned)return pacKick(name,'Banned by PAC Anticheat'+(who.reason?': '+String(who.reason).replace(/^PAC (Anticheat|Ban): /,'').slice(0,80):''));
+  if(who?.native&&requireApp()&&serverClass.tracked){
+   if(!account)return pacKick(name,'Join through the AAO285 launcher: aao285.gg/downloads');
+   if(account.toLowerCase()!==String(name).toLowerCase())return pacKick(name,'Play under your account name ('+account+')');}
   const ban=activeBan(account||name)||(account&&account.toLowerCase()!==name.toLowerCase()?activeBan(name):null);
   if(ban){await queue(s=>{const p=findPlayer(s,name);if(p){kick(s,p,'Banned from this server'+(ban.reason?': '+ban.reason:''));log(`ban: ${name} kicked (${ban.reason||'banned'})`);}}).catch(()=>{});return;}
   if(who?.admin&&account&&account.toLowerCase()===name.toLowerCase()){

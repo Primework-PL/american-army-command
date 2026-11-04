@@ -241,6 +241,14 @@ class Relay:
   try:a=tuple(int(x) for x in str(address).split('.'))
   except ValueError:return False
   return any(a in gw['byaddr'] for gw in list(self.gateways.values()))
+ def native_peer_ip(self,address):
+  """Public IP of the native PC client behind this virtual address (PAC: net bans, the launcher record of that IP)."""
+  try:a=tuple(int(x) for x in str(address).split('.'))
+  except ValueError:return None
+  for gw in list(self.gateways.values()):
+   info=gw['byaddr'].get(a)
+   if info:return info['peer'][0]
+  return None
  def owner_of(self,address):
   """Launcher account whose browser holds this virtual address ('10.88.x.y'), None for native clients and guests."""
   try:a=tuple(int(x) for x in str(address).split('.'))

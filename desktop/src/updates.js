@@ -1,7 +1,8 @@
 // Launcher updates (owner, 4 Nov: "required updates for all versions").
 // Feed: https://aao285.gg/downloads/latest.json
 //   {version, notes, url, minVersion?, required?,
-//    win, winSha256, mac, macSha256, macIntel, macIntelSha256, linux, linuxSha256}
+//    win, winSha256, mac, macSha256, macIntel, macIntelSha256, linux, linuxSha256,
+//    winVersion?, macVersion?, linuxVersion?}  per-platform version when one platform is ahead (0.1.3+)
 // - version newer than ours: offered (Update now / Later), once per version per run.
 // - minVersion newer than ours (or required:true on a newer version): required. The dialog has no "Later", and
 //   play is blocked (main.js asks required()) until the user updates.
@@ -25,13 +26,15 @@ function pick(m){
 }
 
 class Updates{
- constructor({feed,win,log}){this.feed=feed;this.win=win;this.log=log;this.info=null;this.shown=new Set();this.busy=false;this.timer=null;}
+ constructor({feed,win,log,gameRunning}){this.feed=feed;this.win=win;this.log=log;this.gameRunning=gameRunning||null;this.info=null;this.shown=new Set();this.busy=false;this.timer=null;}
  // {version, newer, required, link, sha256, notes} or null (feed not read yet / failed)
  required(){return this.info&&this.info.required?this.info:null;}
  start(){this.check(false);this.timer=setInterval(()=>this.check(false),EVERY);this.timer.unref?.();}
  async read(){
   const r=await net.fetch(this.feed,{cache:'no-store',bypassCustomProtocolHandlers:true});if(!r.ok)throw Error('HTTP '+r.status);
-  const m=await r.json();const mine=app.getVersion();const newer=cmp(m.version,mine)>0;
+  const m=await r.json();const mine=app.getVersion();
+  {const pv=m[{win32:'winVersion',darwin:'macVersion',linux:'linuxVersion'}[process.platform]];if(pv)m.version=pv;}
+  const newer=cmp(m.version,mine)>0;
   const required=(m.minVersion&&cmp(m.minVersion,mine)>0)||(m.required===true&&newer);
   const p=pick(m);
   this.info={version:String(m.version||''),newer,required:!!(required&&newer),notes:String(m.notes||''),

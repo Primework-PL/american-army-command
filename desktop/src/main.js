@@ -24,7 +24,8 @@ if(config.flag('unsafe-webgpu')||process.platform==='linux')app.commandLine.appe
 app.setAppLogsPath(path.join(app.getPath('userData'),'logs'));
 
 let win=null,splash=null,installer=null,gameFiles=null,stats=null,nativeGame=null,pac=null,pacFindings=[];
-const updates=new Updates({feed:config.flag('update-feed')||config.UPDATE_FEED,win:()=>win,log});
+// no update install while ArmyOps.exe runs (audit 4 Nov: the hook existed but was never passed)
+const updates=new Updates({feed:config.flag('update-feed')||config.UPDATE_FEED,win:()=>win,log,gameRunning:()=>!!(nativeGame&&nativeGame.running())});
 // Windows: games start as the original ArmyOps.exe (native-game.js); --no-native keeps the built-in engine (tests).
 const HELPER=app.isPackaged?path.join(process.resourcesPath,'native','aao285-run.exe'):path.join(__dirname,'..','native','aao285-run.exe');
 // Play gate (owner, 4 Nov): sign in first, then install every game file, only then play. The launcher page reports its

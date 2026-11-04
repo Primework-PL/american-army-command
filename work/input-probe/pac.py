@@ -178,6 +178,11 @@ class Pac:
    d=next((x for x in self.data['detections'] if x['id']==did),None)
    if not d:raise PacError(404,'No such detection')
    d.update({'status':status,'note':_clean(note,300),'handledBy':str(by),'handledAt':int(now or time.time())});self._save()
+  # False alarm on a signature ban: the automatic ban goes (account, net bans, machine); a staff ban stays (audit 4 Nov).
+  if status=='cleared' and d.get('action')=='ban':
+   u=self.accounts.find(d['player']) if hasattr(self.accounts,'find') else None;b=self.accounts.active_ban(u) if u else None
+   if b and str(b.get('reason','')).startswith('PAC '+CODES['signature']):
+    self.pac_unban(u['username'],by);d['lifted']=True
   return d
 
  # ---------- PAC 1.0: identity records, GUIDs, statuses, net bans, lookup ----------
@@ -372,5 +377,17 @@ class Pac:
    'names':self.accounts.name_history(u),'ips':rows('ip'),'macs':rows('mac'),'machines':rows('hw'),'linked':links,'logins':logins,
    'bans':self.ban_history(u),'activeBan':self.accounts.active_ban(u),'netBans':nb,
    'detections':[d for d in reversed(self.data['detections']) if d.get('playerId')==uid or d['player'].lower()==u['username'].lower()][:100]}
+ APP_SOURCES=('desktop','xp','game','pac')
+ def recent_account(self,ip,name=None,within=6*3600,now=None):
+  """Account whose desktop app / XP launcher checked in from this IP lately: who a native PC client is (the original
+  ArmyOps.exe has no session of its own). Several players behind one router: the one whose name is the in-game name.
+  None when no app came from there."""
+  now=now or time.time();first=None;n=str(name or '').lower()
+  for x in reversed(self.data['logins']):
+   if now-x['last']>within:break
+   if x['ip']==ip and str(x.get('src','')).startswith(self.APP_SOURCES):
+    if not n or str(x.get('name','')).lower()==n:return self.accounts.by_id(x['u'])
+    first=first or x
+  return self.accounts.by_id(first['u']) if first else None
  def netbans_view(self):
   now=time.time();return [b for b in reversed(self.data['netbans']) if b.get('until') is None or b['until']>now][:500]

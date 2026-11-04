@@ -40,7 +40,9 @@ ADMIN=AdminConsole(DATA,ACCOUNTS,CHAT,REPORTS,STATS,RELAY,TRACKER)
 # Server classes (docs/SERVER-CLASSES.md): our servers present the tracker key when they publish themselves on the
 # relay (official); registered third-party servers present their own key (authorized, outputs/authorized-servers.json).
 from server_classes import ServerClasses
-CLASSES=ServerClasses(TRACKER_KEY,DATA/'authorized-servers.json');RELAY.classify=CLASSES.classify;ADMIN.classes=CLASSES
+CLASSES=ServerClasses(TRACKER_KEY,DATA/'authorized-servers.json');ADMIN.classes=CLASSES
+# 'ours': published with our own server key, whatever its config (only those may host ranked matches, _match_server)
+RELAY.classify=lambda info,key=None:{**CLASSES.classify(info,key),'ours':CLASSES.operator_of(key)=='official'}
 def _relay_owner(handler):
  try:return ACCOUNTS.user(handler._token())['username']
  except Exception:return None
@@ -70,7 +72,9 @@ PUBLIC_HOST=os.environ.get('AAC_PUBLIC_HOST','')  # shown to native PC players i
 def _match_server(mid):
  # the relay entry of the server that published itself for this match (aa-server.mjs sends {"match": id}); native PC
  # players connect to its public game port (cross-play: browser, desktop launcher and native clients share the server)
- x=next((x for x in RELAY.server_list() if str(x.get('match') or '')==str(mid)),None)
+ # only a server that published with our own server key can host a ranked match (a third-party server claiming the
+ # match id would otherwise get the players: audit 4 Nov)
+ x=next((x for x in RELAY.server_list() if str(x.get('match') or '')==str(mid) and server_class_of(x).get('ours')),None)
  if not x:return None
  port=(x.get('public') or {}).get('1716')
  return {'address':x['address'],'native':f'{PUBLIC_HOST or RELAY.public_host}:{port}' if isinstance(port,int) else None}
@@ -311,10 +315,17 @@ class Handler(SimpleHTTPRequestHandler):
     # whether that account is server admin (staff from Game Admin up), so staff are logged in as admin on join.
     key=self.headers.get('X-Tracker-Key','')
     if not TRACKER_KEY or not hmac.compare_digest(key,TRACKER_KEY):return self._json(403,{'error':'forbidden'})
-    q=dict(urllib.parse.parse_qsl(urllib.parse.urlsplit(self.path).query));name=RELAY.owner_of(q.get('address',''));u=ACCOUNTS.find(name) if name else None
+    q=dict(urllib.parse.parse_qsl(urllib.parse.urlsplit(self.path).query));addr=q.get('address','');name=RELAY.owner_of(addr);u=ACCOUNTS.find(name) if name else None
+    native=RELAY.is_native(addr);peer=RELAY.native_peer_ip(addr) if native else None;gate=None
+    # PAC 1.0: a native PC client (original ArmyOps.exe through a UDP gateway) is the account whose app checked in from
+    # the same public IP in the last 30 minutes (desktop app / XP launcher /api/pac/status, game ticket); its IP is
+    # checked against the PAC net bans. The in-game name of a banned account is refused too.
+    if native and peer:u=PAC.recent_account(peer,q.get('name'));gate=PAC.gate(peer)
     role=ACCOUNTS.role(u) if u else 'player';ban=ACCOUNTS.active_ban(u) if u else None
-    return self._json(200,{'account':u['username'] if u else None,'role':role,'admin':role in ('game_admin','head_admin','owner'),'banned':bool(ban),
-                           'native':RELAY.is_native(q.get('address',''))})  # native PC client through a UDP gateway (no launcher session)
+    nm=ACCOUNTS.find(q.get('name','')) if q.get('name') else None;nban=ACCOUNTS.active_ban(nm) if nm else None
+    why=(ban or nban or gate or {}).get('reason')
+    return self._json(200,{'account':u['username'] if u else None,'role':role,'admin':role in ('game_admin','head_admin','owner'),'banned':bool(ban or nban or gate),'reason':why,
+                           'native':native,'viaApp':bool(native and u)})  # native PC client through a UDP gateway (no launcher session)
    if method=='POST' and path=='/api/tracker':
     key=self.headers.get('X-Tracker-Key','')
     if not key or CLASSES.operator_of(key) is None:return self._json(403,{'error':'forbidden'})

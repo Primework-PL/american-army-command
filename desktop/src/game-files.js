@@ -102,7 +102,11 @@ class GameFiles extends EventEmitter{
   try{const s=await fsp.statfs(d);return s.bavail*s.bsize;}catch{return null;}
  }
  // ---------- install ----------
- async install(packIds){
+ // Install runs one at a time: Resume right after Pause waits until the paused run has stopped its workers, so two
+ // runs never write the same .part files or finish a file twice (audit 4 Nov).
+ install(packIds){if(this.state==='running')return this._run;const prev=this._run;
+  const run=this._run=(async()=>{if(prev)await prev.catch(()=>{});if(this.state==='running')return;return this._install(packIds);})();return run;}
+ async _install(packIds){
   if(this.state==='running')return;
   if(!this.sizes)await this.loadManifest();
   this.index.missing={};// tried again on every install

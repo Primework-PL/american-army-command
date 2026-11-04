@@ -72,3 +72,21 @@ assert p.player_status(acc.find('alpha'))=='cheater'
 pr=p.profile('bravo');assert pr['status']=='linked' and pr['linked'][0]['name']=='alpha' and pr['linked'][0]['status']=='cheater' and pr['ips'][0]['value']=='10.0.0.2'
 assert p.profile('alpha')['macs'][0]['value']=='AA:BB:CC:DD:EE:01'
 print('test-pac10: all PAC 1.0 checks passed')
+
+# native PC clients: the account whose app checked in from that IP (name preferred when several share the router)
+t1=int(time.time())
+E=acc.find('delta');F=acc.find('charlie')
+p.record(E,'203.0.113.9','desktop-win32',now=t1-100);p.record(F,'203.0.113.9','xp',now=t1-50);p.record(D,'203.0.113.10','web',now=t1)
+assert p.recent_account('203.0.113.9')['username']=='charlie'            # latest app check-in
+assert p.recent_account('203.0.113.9','delta')['username']=='delta'      # the in-game name picks the right one
+assert p.recent_account('203.0.113.10') is None                         # a browser visit is no app check-in
+assert p.recent_account('198.51.100.1') is None
+print('test-pac10: native identity checks passed')
+
+# a false alarm on a signature ban lifts the automatic ban (account + net bans), not a staff ban
+G=acc.find('bravo');p.record(G,'10.9.9.9','desktop-win32',HW.replace('c','d'),now=int(time.time()))
+r=p.report(G,'process',[{'kind':'tool','path':'C:/x/cheatengine-x86_64.exe','detail':'Cheat Engine 7.5'}],HW.replace('c','d'),'play','desktop-win32','10.9.9.9')
+assert r['action']=='ban' and acc.active_ban(acc.find('bravo'))
+d2=p.set_status(r['id'],'cleared','was a test','owner');assert d2.get('lifted') and not acc.active_ban(acc.find('bravo'))
+p.gate_check('10.9.9.9')
+print('test-pac10: false alarm lifts the PAC ban')
