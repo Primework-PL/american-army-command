@@ -1494,5 +1494,12 @@
 "tcLookHint":"Wie schnell sich die Sicht dreht, wenn du rechts ziehst.",
 "tcAimHint":"Drehgeschwindigkeit beim Zielen über Kimme und Korn.",
 "tcGyroHint":"Zielen durch Bewegen des Handys (Bewegungssensor; das iPhone fragt nach Erlaubnis).",
-"tcGyroSensHint":"Wie weit sich die Sicht pro Handydrehung dreht."
+"tcGyroSensHint":"Wie weit sich die Sicht pro Handydrehung dreht.",
+"updReady":"Launcher {v} ist bereit.",
+"updRestart":"Jetzt neu starten",
+"updLater":"Später",
+"updOnQuit":"Das Update wird installiert, wenn du AAO285 schließt.",
+"updAfterGame":"Verlasse zuerst das Spiel: das Update wird danach installiert.",
+"updNew":"Launcher {v} ist da (du hast {c}).",
+"updNow":"Jetzt aktualisieren"
 }

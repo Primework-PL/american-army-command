@@ -1494,5 +1494,12 @@
 "tcLookHint":"Koliko brzo se pogled okreće kad povlačiš desno.",
 "tcAimHint":"Brzina okretanja pri ciljanju kroz nišan.",
 "tcGyroHint":"Ciljaj pomicanjem telefona (senzor pokreta; iPhone traži dopuštenje).",
-"tcGyroSensHint":"Koliko se pogled okrene po okretu telefona."
+"tcGyroSensHint":"Koliko se pogled okrene po okretu telefona.",
+"updReady":"Launcher {v} je spreman.",
+"updRestart":"Ponovno pokreni",
+"updLater":"Kasnije",
+"updOnQuit":"Ažuriranje će se instalirati kad zatvoriš AAO285.",
+"updAfterGame":"Najprije izađi iz igre: ažuriranje se instalira nakon toga.",
+"updNew":"Izašao je launcher {v} (imaš {c}).",
+"updNow":"Ažuriraj sada"
 }

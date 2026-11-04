@@ -1494,5 +1494,12 @@
 "tcLookHint":"Jak rychle se pohled otáčí při tažení vpravo.",
 "tcAimHint":"Rychlost otáčení při míření mířidly.",
 "tcGyroHint":"Miř pohybem telefonu (snímač pohybu; iPhone požádá o svolení).",
-"tcGyroSensHint":"Jak moc se pohled otočí při otočení telefonu."
+"tcGyroSensHint":"Jak moc se pohled otočí při otočení telefonu.",
+"updReady":"Launcher {v} je připraven.",
+"updRestart":"Restartovat teď",
+"updLater":"Později",
+"updOnQuit":"Aktualizace se nainstaluje po zavření AAO285.",
+"updAfterGame":"Nejdřív opusť hru: aktualizace se nainstaluje potom.",
+"updNew":"Vyšel launcher {v} (máš {c}).",
+"updNow":"Aktualizovat teď"
 }

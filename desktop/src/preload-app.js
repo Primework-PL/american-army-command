@@ -38,6 +38,7 @@ contextBridge.exposeInMainWorld('aao285Desktop',{
  pacRepair:()=>ipcRenderer.invoke('desktop:pac-repair'),
  // launcher update: shows the update dialog again (required updates block play; gameFilesReady() then has update:'<version>')
  update:()=>ipcRenderer.invoke('desktop:update'),
+ applyUpdate:()=>ipcRenderer.invoke('desktop:update-apply'),updateStatus:()=>ipcRenderer.invoke('desktop:update-status'),
  // silent update steps: {state:'waiting'|'downloading'|'installing'|'failed', version, progress?}
  onUpdate:cb=>{if(typeof cb!=='function')return ()=>{};const f=(e,s)=>{try{cb(s);}catch{}};ipcRenderer.on('desktop:update-state',f);return ()=>ipcRenderer.removeListener('desktop:update-state',f);},
  // Game engine on the Mac: engine (state at page load), engineState() -> Promise<same>, setEngine('original'|'builtin'),

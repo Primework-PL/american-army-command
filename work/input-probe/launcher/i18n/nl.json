@@ -1494,5 +1494,12 @@
 "tcLookHint":"Hoe snel het beeld draait als je rechts sleept.",
 "tcAimHint":"Draaisnelheid tijdens het richten.",
 "tcGyroHint":"Richt door de telefoon te bewegen (bewegingssensor; iPhone vraagt toestemming).",
-"tcGyroSensHint":"Hoe ver het beeld draait per draai van de telefoon."
+"tcGyroSensHint":"Hoe ver het beeld draait per draai van de telefoon.",
+"updReady":"Launcher {v} is klaar.",
+"updRestart":"Nu herstarten",
+"updLater":"Later",
+"updOnQuit":"De update wordt geïnstalleerd als je AAO285 sluit.",
+"updAfterGame":"Verlaat eerst het spel: de update wordt daarna geïnstalleerd.",
+"updNew":"Launcher {v} is uit (je hebt {c}).",
+"updNow":"Nu bijwerken"
 }

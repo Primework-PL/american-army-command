@@ -328,6 +328,8 @@ function setupIpc(){
  ipcMain.handle('desktop:engine',()=>engineInfo());
  ipcMain.handle('desktop:set-engine',(e,v)=>{if(!fromApp(e))return engineInfo();setEngine(v);return engineInfo();});
  ipcMain.handle('desktop:update',e=>fromApp(e)&&updates.info?.newer?updates.offer(updates.info):false);
+ ipcMain.handle('desktop:update-apply',e=>fromApp(e)?updates.apply():false);
+ ipcMain.handle('desktop:update-status',e=>fromApp(e)?updates.status():null);
  const ui=e=>installer&&e.sender===installer.webContents;
  const guard=fn=>async(e,...a)=>{if(!ui(e))throw Error('not allowed');return fn(...a);};
  ipcMain.handle('files:state',guard(async()=>{if(!gameFiles.sizes)await gameFiles.loadManifest().catch(()=>{});
@@ -360,7 +362,7 @@ app.on('window-all-closed',()=>{if(gameFiles&&gameFiles.state==='running')gameFi
  if(nativeGame&&nativeGame.running()){log('quit: closing the game first');nativeGame.once('state',()=>{});nativeGame.close();
   const t0=Date.now();const wait=setInterval(()=>{if(!nativeGame.running()||Date.now()-t0>15000){clearInterval(wait);app.quit();}},300);return;}
  app.quit();});
-app.on('before-quit',()=>{if(gameFiles){if(gameFiles.state==='running')gameFiles.pause();gameFiles._saveIndex();}});
+app.on('before-quit',()=>{updates.installOnQuit();if(gameFiles){if(gameFiles.state==='running')gameFiles.pause();gameFiles._saveIndex();}});
 app.whenReady().then(async()=>{
  nativeTheme.themeSource='dark';
  log(`AAO285 ${app.getVersion()} (${BUILD.build}) Electron ${process.versions.electron} Chromium ${process.versions.chrome}`,process.platform,process.arch,'url',START_URL);

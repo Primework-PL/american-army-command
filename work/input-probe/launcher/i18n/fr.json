@@ -1494,5 +1494,12 @@
 "tcLookHint":"Vitesse de rotation de la vue quand tu glisses à droite.",
 "tcAimHint":"Vitesse de rotation en visant.",
 "tcGyroHint":"Vise en bougeant le téléphone (capteur de mouvement ; l'iPhone demande l'autorisation).",
-"tcGyroSensHint":"Rotation de la vue par rotation du téléphone."
+"tcGyroSensHint":"Rotation de la vue par rotation du téléphone.",
+"updReady":"Le launcher {v} est prêt.",
+"updRestart":"Redémarrer maintenant",
+"updLater":"Plus tard",
+"updOnQuit":"La mise à jour s'installe quand tu fermes AAO285.",
+"updAfterGame":"Quitte d'abord le jeu : la mise à jour s'installe ensuite.",
+"updNew":"Le launcher {v} est sorti (tu as {c}).",
+"updNow":"Mettre à jour"
 }

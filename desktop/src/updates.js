@@ -17,7 +17,8 @@
 const {app,dialog,shell,net}=require('electron');
 const fs=require('fs');const path=require('path');const os=require('os');const crypto=require('crypto');const {spawn}=require('child_process');
 
-const EVERY=30*60*1000;
+// 10 minutes: an open launcher learns about a new version soon (owner, 4 Nov)
+const EVERY=10*60*1000;
 const cmp=(a,b)=>{const p=s=>String(s||'0').split(/[.-]/).map(x=>parseInt(x,10)||0);const x=p(a),y=p(b);
  for(let i=0;i<3;i++)if((x[i]||0)!==(y[i]||0))return (x[i]||0)-(y[i]||0);return 0;};
 
@@ -61,6 +62,13 @@ class Updates{
   if(this.gameRunning&&this.gameRunning()){this.waiting=setInterval(()=>{if(!this.gameRunning()){clearInterval(this.waiting);this.waiting=null;this.auto(u);}},15000);this.waiting.unref?.();
    this.state({state:'waiting',version:u.version});return;}
   this.install(u,true);}
+ // the player chose Restart now (never while the game runs)
+ apply(){if(!this.ready||(this.gameRunning&&this.gameRunning()))return false;const f=this.ready.file;this.applied=true;this.state({state:'installing',version:this.ready.version});
+  try{const c=spawn(f,['/S','--force-run'],{detached:true,stdio:'ignore'});c.unref();}catch(e){this.log('update apply failed',String(e));this.applied=false;return false;}
+  setTimeout(()=>app.quit(),800);return true;}
+ // AAO285 closes with a downloaded update: it installs now, quietly; the next start is the new version
+ installOnQuit(){if(!this.ready||this.applied)return;this.applied=true;try{const c=spawn(this.ready.file,['/S'],{detached:true,stdio:'ignore'});c.unref();this.log('update installs on quit',this.ready.version);}catch(e){this.log('update on quit failed',String(e));}}
+ status(){return this.ready?{state:'ready',version:this.ready.version}:null;}
  async offer(u=this.info){
   if(!u||!u.newer||this.busy||this.dialogOpen)return false;
   // never during a game: the installer could not replace a running helper, and the match would be lost
@@ -92,7 +100,9 @@ class Updates{
    await new Promise((res,rej)=>out.end(e=>e?rej(e):res()));
    const sum=h.digest('hex');if(sum!==u.sha256.toLowerCase())throw Error('SHA-256 does not match ('+sum+')');
    fs.renameSync(file+'.part',file);this.log('update verified',sum,done,'bytes; starting the installer');
-   if(silent&&this.gameRunning&&this.gameRunning()){this.log('update ready, the game started meanwhile: installing after it');this.busy=false;return this.auto(u);}
+   // silent: never restart by itself (4 Nov: a player in the matchmaking queue lost his launcher to an update). The
+   // page shows 'Launcher <v> ready · Restart now'; otherwise it installs when AAO285 is closed.
+   if(silent){this.ready={file,version:u.version};this.log('update ready',u.version,'(restart from the page or on quit)');this.state({state:'ready',version:u.version});return true;}
    this.state({state:'installing',version:u.version});
    // silent: NSIS /S installs over the current version (same folder, per user) and --force-run starts it again
    await new Promise((res,rej)=>{const c=spawn(file,silent?['/S','--force-run']:[],{detached:true,stdio:'ignore'});c.once('error',rej);c.once('spawn',()=>{c.unref();res();});});

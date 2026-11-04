@@ -42,6 +42,8 @@ async function loadPack(l){if(l==='en'||l==='en-GB'||l==='pl'||PACKS[l])return;t
 const browserLang=()=>{for(const l of navigator.languages||[navigator.language]){const s=String(l||'').toLowerCase();if(s==='en-gb'||s==='en-ie')return 'en-GB';const c=s.split('-')[0];if(LANGS[c])return c;}return 'en';};
 // Texts the launcher needs that are not on the design screens (messages and states).
 const EXTRA={
+ updNew:{en:'Launcher {v} is out (you have {c}).',pl:'Jest nowy launcher {v} (masz {c}).'},updNow:{en:'Update now',pl:'Aktualizuj teraz'},
+ updReady:{en:'Launcher {v} is ready.',pl:'Launcher {v} jest gotowy.'},updRestart:{en:'Restart now',pl:'Uruchom ponownie'},updLater:{en:'Later',pl:'Później'},updOnQuit:{en:'The update installs when you close AAO285.',pl:'Aktualizacja zainstaluje się po zamknięciu AAO285.'},updAfterGame:{en:'Leave the game first: the update installs after it.',pl:'Najpierw wyjdź z gry: aktualizacja zainstaluje się po niej.'},
  updWaiting:{en:'Launcher {v} is ready: it installs when you leave the game.',pl:'Launcher {v} jest gotowy: zainstaluje się, gdy wyjdziesz z gry.'},updDownloading:{en:'Downloading launcher {v} in the background...',pl:'Pobieranie launchera {v} w tle...'},updInstalling:{en:'Installing launcher {v}: AAO285 restarts in a moment.',pl:'Instalowanie launchera {v}: AAO285 za chwilę uruchomi się ponownie.'},updFailed:{en:'Launcher {v} could not update by itself.',pl:'Launcher {v} nie mógł zaktualizować się sam.'},
  courseN:{en:'Course {n}',pl:'Kurs {n}'},missionN:{en:'Mission {n}',pl:'Misja {n}'},
  tour_basic_training:{en:'Basic Training',pl:'Szkolenie podstawowe'},tour_airborne_school:{en:'Airborne School',pl:'Szkoła spadochronowa'},tour_medic_training:{en:'Medic Training',pl:'Szkolenie medyczne'},
@@ -289,7 +291,23 @@ const DESKTOP=typeof window.aao285Desktop?.gate==='function'?window.aao285Deskto
 // Desktop app: its version under the side menu (owner, 4 Nov) and toasts while it updates itself in the background.
 if(DESKTOP){DESKTOP.info?.().then(i=>{if(!i?.version)return;const p=document.createElement('p');p.className='hub-version hub-launcher-ver';p.textContent='Launcher v'+i.version+(i.build?' · '+i.build:'');
   const v=document.querySelector('.hub-version');if(v)v.after(p);}).catch(()=>{});
- DESKTOP.onUpdate?.(s=>{if(!s?.version)return;if(s.state==='waiting')toast(t('updWaiting',{v:s.version}));else if(s.state==='downloading'&&!s.progress)toast(t('updDownloading',{v:s.version}));
+ // a downloaded update waits for the player: a bar 'Launcher <v> is ready · Restart now / Later' (Later: it installs when
+ // AAO285 is closed); never a restart by itself (4 Nov: a player in the queue lost his launcher)
+ const updBar=v=>{let b=document.getElementById('updBar');if(!b){b=document.createElement('div');b.id='updBar';b.className='upd-bar';b.setAttribute('role','status');document.body.appendChild(b);}
+  const txt=document.createElement('span');txt.textContent=t('updReady',{v});const go=document.createElement('button');go.type='button';go.className='btn btn-primary btn-small';go.textContent=t('updRestart');
+  go.onclick=async()=>{if(gameRunning){toast(t('updAfterGame'));return;}go.disabled=true;if(!await DESKTOP.applyUpdate?.()){go.disabled=false;toast(t('updAfterGame'));}};
+  const later=document.createElement('button');later.type='button';later.className='btn btn-ghost btn-small';later.textContent=t('updLater');later.onclick=()=>{b.remove();toast(t('updOnQuit'));};b.replaceChildren(txt,go,later);};
+ DESKTOP.updateStatus?.().then(s=>{if(s?.state==='ready')updBar(s.version);}).catch(()=>{});
+ // older apps (0.1.2-0.1.7) have no bar of their own: the page (always the newest) compares latest.json with the app's
+ // version every 10 minutes and offers the update (their own dialog / silent install)
+ if(!DESKTOP.applyUpdate){const cmpV=(x,y)=>{const p=v=>String(v||'0').split('.').map(n=>parseInt(n,10)||0);const A=p(x),B=p(y);for(let i=0;i<3;i++)if((A[i]||0)!==(B[i]||0))return (A[i]||0)-(B[i]||0);return 0;};
+  const chk=async()=>{try{const i=await DESKTOP.info();const j=await (await fetch('https://aao285.gg/downloads/latest.json',{cache:'no-store'})).json();
+   const v=j[{win32:'winVersion',darwin:'macVersion',linux:'linuxVersion'}[i.platform]]||j.version;if(!v||cmpV(v,i.version)<=0||document.getElementById('updBar'))return;
+   const b=document.createElement('div');b.id='updBar';b.className='upd-bar';b.setAttribute('role','status');const tx=document.createElement('span');tx.textContent=t('updNew',{v,c:i.version});
+   const go=document.createElement('button');go.type='button';go.className='btn btn-primary btn-small';go.textContent=t('updNow');go.onclick=()=>{if(gameRunning){toast(t('updAfterGame'));return;}DESKTOP.update?.();};
+   const x=document.createElement('button');x.type='button';x.className='btn btn-ghost btn-small';x.textContent=t('updLater');x.onclick=()=>b.remove();b.append(tx,go,x);document.body.appendChild(b);}catch{}};
+  setTimeout(chk,15000);setInterval(chk,10*60*1000);}
+ DESKTOP.onUpdate?.(s=>{if(!s?.version)return;if(s.state==='ready')updBar(s.version);else if(s.state==='downloading'&&!s.progress)toast(t('updDownloading',{v:s.version}));
   else if(s.state==='installing')toast(t('updInstalling',{v:s.version}));else if(s.state==='failed')toast(t('updFailed',{v:s.version}));});}
 async function refreshMe(){try{me=await api('me');}catch{me=null;}
  DESKTOP?.gate({signedIn:!!me,name:me?.username||''}).catch(()=>{});
