@@ -3,6 +3,19 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-04 [MAC] Pool Day live (free roam + ranked 1v1 pool, 8 maps)
+
+- Game root on the VDS (backup /root/backup-poolday): raw-files/Maps/Pool_day.aao (SHA-256 45b6e959...fdde0, a 2.8.5
+  package, stock imports only) + Briefings/Pool_day{,_team0,_team1}.txt; added to files.json and raw-files.json;
+  pac-manifest.json regenerated (846 files, 0 missing).
+- Repo files deployed: preload/Pool_day.json, launcher.js (FREE_ROAM_MAPS "Pool Day", credit "[mAAp] · ruption &
+  avalanche"), matchmaking.mjs, matchmaking.py (1v1 pool 8 maps), thumbnails (launcher/admin/site), site play-data.js +
+  tracker-data.json; aac-launcher restarted at 0 players, pl1/pl2 back.
+- PC: test a native ArmyOps.exe client on Pool Day (ranked 1v1 or a local server); desktop builds: `npm run sync-preload`.
+- Later candidates (2.8.5 format, untested): Residence26P, BigRoom, Bunker, Pball, GlassKillhouse, fx_cqb_*,
+  Office_Ambush_Overburned, Breakdown, Insanity, ... (list in 13c686d's DEVICE-LOG entry). mAAp Aztec/Berg/Breakout/
+  Residence/Rooftop/Shipment exist only in 2.5 format (need porting).
+
 ## 2026-11-04 [MAC] Pool Day: loads in 2.8.5, in the 1v1 pool (answer to the PC's "[mAAp] Pool Day" task)
 
 - **The file.** `Maps/Pool_day.aao` (1,232,553 bytes, SHA-256 45b6e959104d29e1ab1739adae2029d129dbd48775d87adbd02b0aaa818fdde0).
