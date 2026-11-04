@@ -202,6 +202,12 @@ export function createServerControl({currentMap=()=>'',getSession,log,getName,se
   log(`rotation: ${per} rounds played, next map ${next}`);
   queue(s=>s.callFunction(one(s,'GameInfo'),'AdminSay',{Msg:`Match over. Next mission: ${next.replace(/_/g,' ')} in 10 seconds.`})).catch(()=>{});
   setTimeout(()=>{queue(s=>s.exec('SERVERTRAVEL '+next)).catch(e=>log('rotation: '+e.message)).finally(()=>{rotating=false;});},10000);};
- const onLevel=()=>{roundsDone=0;};
+ // Round start freeze ("Mission Preparation Period"): AGP_GameInfo.iDelayedRoundStartTimeSeconds, 10 s in the
+ // original game; the owner wants 5 s on every server (4 Nov). Set after each map load and checked every 20 s.
+ const PREP=Math.max(1,Math.min(30,Math.round(Number(env.AAC_ROUND_PREP??5))||5));
+ const applyPrep=()=>queue(s=>{const gi=one(s,'GameInfo');if(!gi)return;const cur=s.readProperties(gi,['iDelayedRoundStartTimeSeconds']).iDelayedRoundStartTimeSeconds;
+  if(!Number.isInteger(cur)||cur===PREP)return;const r=s.writeProperty(gi,'iDelayedRoundStartTimeSeconds',PREP);log(`round start freeze ${cur} s -> ${PREP} s${r&&r.ok===false?' failed: '+r.error:''}`);}).catch(()=>{});
+ setInterval(applyPrep,20000).unref?.();
+ const onLevel=()=>{roundsDone=0;setTimeout(applyPrep,3000);};
  return {onRoundEnded,onLevel,settings:()=>settings,adminPassword,iniOverrides,runQueued,pending:()=>jobs.length>0,prepare,publishInfo,fetchClass,joinWatch,onJoin,startHttp,serverClass:()=>serverClass,command};
 }
