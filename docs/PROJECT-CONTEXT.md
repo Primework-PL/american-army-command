@@ -39,7 +39,8 @@ Browser: `launcher.js` → worker `gpu-init-worker.mjs` → `test-core.mjs` (Win
 `/raw-files` into OPFS (`page-store.mjs`, preload lists `preload/*.json`); networking = WebSocket `/net` relay
 (`udp_relay.py`) that also bridges native UDP clients. Dedicated servers run the same wasm in node (`aa-server.mjs`):
 INI overrides, auto-team, honor sync (`_iTrust` from the profile), scoreboard badge (`_Group`), staff auto-admin,
-live map change (`AAC_LIVE_MAP_CHANGE=1`), control channel (`server-control.mjs`) for the admin console, stats to the
+live map change (`AAC_LIVE_MAP_CHANGE=1`), kill feed events + chat lines from the game's own match / chat logs
+(`kill-feed.mjs`, `GET /api/kills`, docs/KILL-FEED.md), control channel (`server-control.mjs`) for the admin console, stats to the
 tracker, server classes (Official / Authorized / Unauthorized / Modded; only the first two are tracked).
 
 ## 4. What is done and live (state 4 Nov 2026)

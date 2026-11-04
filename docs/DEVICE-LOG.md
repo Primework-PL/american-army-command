@@ -3,6 +3,46 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-04 [MAC] Kill feed research + server hook; map vote chat hook; fast grenades in the browser checked
+
+Answers to the PC's 4 points (details, offsets, tables: docs/KILL-FEED.md):
+1. **Who sees each kill:** AGP_Pawn.TakeDamage -> Died -> AGP.AGP_GameInfo.Killed(Killer, Killed, KilledPawn,
+   DamageType), which at 0x0c11 writes the match log line `ScriptLog:<date>:<time>:<killer>:Killed:<victim>:<DamageType>`
+   (LogFileWrite; only player-vs-player, suicides/falls as killer = victim). **Built:** test-core.mjs hands logs/*.log
+   writes to `onMatchLog` (and no longer keeps them: a server running for days would have hit the 1 MB overlay limit
+   and stopped); kill-feed.mjs adds teams, the killer's weapon and the headshot flag after the tick; aa-server.mjs sends
+   `{kills:[...]}` over the relay; udp_relay.py keeps the last 30 per server; **`GET /api/kills?server=<address>&since=<n>`**
+   -> `{kills:[{t,killer,killerTeam,victim,victimTeam,weapon,weaponName,damageType,headshot,grenade,suicide,teamkill,n}],last}`.
+   Server log: `kill: A [m16a2 headshot] B (...)`. Leaving players (Logout "suicide") are dropped. AAC_KILL_FEED=0 stops it.
+2. **Hit zone:** bullets trace per bone (BoneInfo {HitBone, Name, DamageModifier, ...}); AGP_Ammunition.ProcessTraceHit
+   0x006e counts a headshot when the bone is "Head"/"Neck" (STS2_PlayerStatsInfo.iESSCombatHeadshots); the bone is not
+   stored anywhere after the shot. headshot = that counter went up in the kill's tick (bullets only).
+3. **Damage types are per calibre** (M16A2 and M4A1 both ProjectileDamage556mm): the icon for bullets is the killer's
+   weapon class at the kill (Weapon_M16A2_Rifle ...); explosives by damage type (GrenadeM67Damage / GrenadeExplosionDamage /
+   FragDamage = frag, ProjectileDamageUS40mmGrenade = m203, Rocket*/Javelin*/BDM*, Breacher*, Incendiary*, FallDamage,
+   Engine.Suicided ...). Icon ids for the PC: m16a2 m4a1 ak47 aks74u mp5 m249 rpk m24 m82 svd mosin spr vintorez m870 m9
+   makarov m203 gp30 at4 rpg7 bdm javelin m2 hmg frag incendiary flashbang smoke rocket breach explosion mortar
+   artillery missile fall suicide crushed impact vehicle bullet; flags headshot / grenade / teamkill / suicide.
+4. **Client package for native ArmyOps.exe: no.** AllowDownloads=False on clients ("Downloading '%s' not allowed"), AA's
+   CPS signed-package check (Core.dll AGP_CPS.cpp), and no compiler for AA's permuted bytecode. Native players already
+   get the original text death message (seen: "DuelB_9kja was killed by DuelA_r4ug's grenade."). Icons = browser /
+   launcher overlay only.
+
+- **Map vote chat hook (PC's blocking item): done.** AGP.CommoHandler.Broadcast calls WritePRIChatLog for every say /
+  teamsay / whisper / shout / radio; it writes `<name> (Team:n) (<Type>): <text>` through the native WriteChatLog only with
+  bLogChats + iLogChatLevel >= 1 (off by default). kill-feed.mjs turns both on in the live BroadcastHandlers;
+  test-core.mjs gives the chat log (fopen ChatLogs\ChatLog-*.log, fprintf/fputs; CreateDirectoryW added) to
+  onMatchLog; aa-server.mjs prints `AACChat <name>: <text>` into watchLog. Tested with two headless players:
+  `p:say maplist`, `p:say votemap 2`, `p:teamsay yes` -> "map vote passed: Bridge_SE". The change then failed locally
+  only because server-control could not write /opt/aac/servers/kfdev.json.tmp (Mac); fine on the VDS.
+- **Fast grenades in the browser:** the translation reads the double from memory (engine-extra/compile-0316.c:
+  `03162fa5 fadd qword ptr [0x33bb738]` -> `MRF64(0x33bb738u)`, a guest memory load, not folded); in a running engine
+  the value is 0 after test-core's patch. The "[launcher] action delay" line goes to the engine's internal log, not to
+  window.aaLog. Switching grenades fast (Digit4/5 every 180 ms) gave **no "still busy initiating"** line; it gives
+  "You haven't finished throwing the last grenade." instead: that is UnrealScript, AGP.HumanController.Grenade 0x044d
+  (pawn in state BusyThrowingGrenade / BusyDrawingBack), not the native 0.2 s block. No startup.wasm rebuild needed.
+- Not deployed. PC next: draw the overlay from /api/kills; after deploy pl1 can get AAC_MAP_VOTE=1.
+
 ## 2026-11-04 [MAC] Staff admin with only bAdmin (AAC_ADMIN_NO_PLAYER_FLAG=1) tested locally: commands work, message not reproduced
 
 - Setup: local serve-isolated.py (throwaway AAC_DATA_DIR, AAC_TRACKER_KEY test key, port 8947) + `node aa-server.mjs

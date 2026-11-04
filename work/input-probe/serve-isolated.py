@@ -368,6 +368,12 @@ class Handler(SimpleHTTPRequestHandler):
      # Suggestions: answers from staff on the player's ideas; staff see new ideas; admins the accounts waiting for approval.
      'ideas':{'unseen':IDEAS.unseen(u),**({'new':sum(1 for x in IDEAS.items if x['status']=='new' and not x.get('hidden'))} if STAFF.can(u,'idea.manage') else {})},
      **({'reviewWaiting':len(ACCOUNTS.review_queue())} if STAFF.can(u,'account.review') else {})})
+   if method=='GET' and path=='/api/kills':
+    # Kill feed (docs/KILL-FEED.md): ?server=<virtual address from /api/servers>&since=<last n seen>.
+    q=dict(urllib.parse.parse_qsl(urllib.parse.urlsplit(self.path).query))
+    try:since=int(q.get('since') or 0)
+    except ValueError:since=0
+    ks=RELAY.kill_events(str(q.get('server',''))[:15],since);return self._json(200,{'kills':ks,'last':ks[-1]['n'] if ks else since})
    if method=='GET' and path=='/api/servers':
     # Every dedicated server currently published on the relay (browser and native players share them).
     live=[{'id':'srv:'+x['address'],'name':x['name'] or 'AAC Server','map':map_title(x['map']),'mapPackage':x['map'],'gameClass':x['game'],'address':x['address'],

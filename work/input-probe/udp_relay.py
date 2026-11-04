@@ -23,6 +23,15 @@ NATIVE_RATE,NATIVE_BURST=300,600      # per native PC client (UDP source address
 NATIVE_PEERS_PER_GATEWAY,NATIVE_PEERS_PER_IP=512,8   # native PC clients per public port, and per source address
 # Ports a published server may open (the firewall opens only these; the offset is added on top).
 ALLOWED_PORTS=set(range(1716,1731))|set(range(8777,8791))
+KILLS_KEPT=30
+def _kill_row(k):
+ """One kill feed event from a dedicated server (kill-feed.mjs), with only the expected small fields."""
+ txt=lambda v,n:str(v)[:n] if isinstance(v,str) else None
+ team=lambda v:v if v in (0,1) else None
+ return {'t':int(k['t']) if isinstance(k.get('t'),(int,float)) and not isinstance(k.get('t'),bool) else int(time.time()*1000),
+  'killer':txt(k.get('killer'),24),'killerTeam':team(k.get('killerTeam')),'victim':txt(k.get('victim'),24),'victimTeam':team(k.get('victimTeam')),
+  'weapon':re.sub(r'[^a-z0-9_]','',str(k.get('weapon') or ''))[:16] or 'bullet','weaponName':txt(k.get('weaponName'),32),'damageType':txt(k.get('damageType'),64),
+  **{f:bool(k.get(f)) for f in ('headshot','grenade','suicide','teamkill')}}
 def _roster_row(r):
  num=lambda v:int(v) if isinstance(v,(int,float)) and not isinstance(v,bool) and -10**7<v<10**7 else None
  team=r.get('team');return {'name':str(r.get('name'))[:24],'team':team if team in (0,1) else None,'honor':num(r.get('honor')),'kills':num(r.get('kills')),'deaths':num(r.get('deaths')),'score':num(r.get('score'))}
@@ -34,6 +43,7 @@ class Relay:
   # Hooks set by serve-isolated.py: identify(handler) -> launcher account name of the browser that opened this socket
   # (session cookie) or None; classify(info, key) -> server class (server_classes.py). See docs/SERVER-CLASSES.md.
   self.identify=None;self.classify=None;self.owners={}
+  self.kills={};self.kill_seq=0  # kill feed: last KILLS_KEPT events per server address, numbered n
  def _assign(self):
   with self.lock:
    for _ in range(65000):
@@ -120,6 +130,8 @@ class Relay:
        # Optional rows for the server details: name, team (0/1/None), honor, kills, deaths, score (all small numbers).
        rows=msg.get('players')
        if address in self.servers and isinstance(rows,list):self.servers[address]['roster']=[_roster_row(r) for r in rows[:64] if isinstance(r,dict) and r.get('name')]
+     # A dedicated server's kill feed events (kill-feed.mjs): kept per server for GET /api/kills.
+     if isinstance(msg,dict) and isinstance(msg.get('kills'),list):self.add_kills(address,msg['kills'])
   finally:
    with self.lock:self.clients.pop(address,None);self.owners.pop(address,None)
    self.unpublish(address)
@@ -191,7 +203,7 @@ class Relay:
   with self.lock:self.servers[address]=entry
   return entry['public']
  def unpublish(self,address):
-  with self.lock:self.servers.pop(address,None)
+  with self.lock:self.servers.pop(address,None);self.kills.pop(address,None)
   self._close_gateways(address)
  def _close_gateways(self,address):
   for public,gw in list(self.gateways.items()):
@@ -254,6 +266,20 @@ class Relay:
   try:a=tuple(int(x) for x in str(address).split('.'))
   except ValueError:return None
   with self.lock:return self.owners.get(a)
+ def add_kills(self,address,kills):
+  """Kill feed events from the published server at this address; kept the last KILLS_KEPT, numbered n."""
+  with self.lock:
+   if address not in self.servers:return
+   q=self.kills.setdefault(address,[])
+   for k in kills[:16]:
+    if isinstance(k,dict) and isinstance(k.get('killer'),str) and isinstance(k.get('victim'),str):self.kill_seq+=1;q.append({**_kill_row(k),'n':self.kill_seq})
+   del q[:-KILLS_KEPT]
+ def kill_events(self,server,since=0):
+  """Kill feed events of the server at virtual address 'a.b.c.d' newer than number since (oldest first)."""
+  with self.lock:
+   for a,q in self.kills.items():
+    if '.'.join(map(str,a))==server:return [k for k in q if k['n']>since]
+  return []
  def server_list(self):
   now=time.time();out=[]
   with self.lock:

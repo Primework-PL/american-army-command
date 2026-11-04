@@ -18,6 +18,7 @@ import {createServerControl,readServerSettings} from './server-control.mjs';
 import {createMapVote} from './map-vote.mjs';
 import {createMatchMode,matchModeOn} from './match-mode.mjs';
 import {nativePorts} from './native-ports.mjs';
+import {createKillFeed} from './kill-feed.mjs';
 
 const args=process.argv.slice(2);const arg=(name,fallback)=>{const i=args.indexOf('--'+name);return i>=0&&i+1<args.length?args[i+1]:fallback;};
 const here=path.dirname(fileURLToPath(import.meta.url)); // URL.pathname gives '/C:/...' on Windows
@@ -94,6 +95,14 @@ const mapVote=process.env.AAC_MAP_VOTE==='1'&&!match?createMapVote({log,say:broa
  players:()=>livePlayers().filter(p=>p.name&&!p.onlySpectator).length,
  change:m=>control.command({action:'map',map:m,by:'map vote'})}):null;
 if(mapVote)log('map vote on (maplist / votemap / yes)');
+// Kill feed (docs/KILL-FEED.md): one event per player kill from the original match log line AGP_GameInfo.Killed
+// writes, sent to the relay ({kills:[...]}, kept per server, GET /api/kills) and logged as 'kill: A [weapon] B'; and
+// every player chat line from the game's own chat log.
+// AAC_KILL_FEED=0 turns the kill events off (the chat line stays).
+const killFeed=createKillFeed({getSession:()=>session,log,levelObject:o=>!/^Entry\./i.test(o.path)&&!/\.Default__/.test(o.path),
+ emit:ev=>{if(process.env.AAC_KILL_FEED!=='0')datagrams?.kills?.([ev]);},
+ // chat: the original chat log (bLogChats) -> the 'AACChat <name>: <text>' line watchLog gives to the map vote
+ onChat:(name,text)=>{const line=`AACChat ${name}: ${text}`;log(line);try{watchLog(line);}catch{}}});
 let armyOps=null;
 if(process.env.AAC_REQUIRE_AUTH!=='1'){try{armyOps=fs.readFileSync(resolveFile('Default.ini'),'latin1');
  for(const sec of ['AGP_Gameplay.AGP_GameMultiPlayer','AGP_Gameplay.AGP_GameTeamObjective'])armyOps=setSectionKey(armyOps,sec,'bRequireAuthorization','False');
@@ -107,7 +116,7 @@ if(process.env.AAC_REQUIRE_AUTH!=='1'){try{armyOps=fs.readFileSync(resolveFile('
 
 const graphicsBackend={source:'Dedicated server: no rendering',available:()=>true,createDevice:parameters=>createFixtureDevice(parameters)};
 try{
- const r=await testEngine(read,undefined,{network,graphicsBackend,readSync,extraHeapMB:Number(process.env.AAC_EXTRA_HEAP_MB||512),map:`${map}?game=${game}${extra}?dedicated`,interactive:true,onLog:line=>{log(line);try{watchLog(line);}catch{}},iniOverrides:armyOps?{'ArmyOps.ini':armyOps}:{},
+ const r=await testEngine(read,undefined,{network,graphicsBackend,readSync,extraHeapMB:Number(process.env.AAC_EXTRA_HEAP_MB||512),map:`${map}?game=${game}${extra}?dedicated`,interactive:true,onLog:line=>{log(line);try{watchLog(line);}catch{}},onMatchLog:(file,bytes)=>killFeed?.onMatchLog(file,bytes),iniOverrides:armyOps?{'ArmyOps.ini':armyOps}:{},
   executionBudgetMs:3600000,executionBudgetNow:()=>{const t=process.cpuUsage();return (t.user+t.system)/1000;}});
  session=r.interactive;if(!session)throw Error('engine did not reach the live loop: '+(r.status||'unknown'));
 }catch(error){console.error('Server failed to start: '+error.message.slice(0,2000));process.exit(1);}

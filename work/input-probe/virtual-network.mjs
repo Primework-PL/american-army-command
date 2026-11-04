@@ -81,5 +81,7 @@ export async function udpRelayLink(url,{log=()=>{},timeoutMs=5000}={}){
   // Dedicated servers: announce name/map/ports; the relay answers with the public UDP ports for native clients.
   // names: who is connected; players (optional): rows for the server details {name, team, honor, kills, deaths, score}.
   names(list,players){if(ws.readyState===1)ws.send(JSON.stringify(players?{names:list,players}:{names:list}));},
+  // kills: kill feed events {t, killer, killerTeam, victim, victimTeam, weapon, headshot, grenade, teamkill...} (kill-feed.mjs).
+  kills(list){if(ws.readyState===1)ws.send(JSON.stringify({kills:list}));},
   publish(info){return new Promise(resolve=>{published=resolve;ws.send(JSON.stringify({publish:info}));setTimeout(()=>resolve(null),3000);});}};
 }

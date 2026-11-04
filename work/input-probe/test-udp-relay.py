@@ -26,6 +26,12 @@ assert inbox and inbox[0][8:]==b'hello server' and inbox[0][6:8]==(1716).to_byte
 virt=tuple(inbox[0][0:4]);assert virt[2]>=200 and r2.stats['native']==1
 r2.route(srv,bytes(virt)+(native.getsockname()[1]).to_bytes(2,'big')+(1716).to_bytes(2,'big')+b'welcome')
 data,addr=native.recvfrom(100);assert data==b'welcome' and addr==('127.0.0.1',42716)
-r2.unpublish(srv);assert not r2.server_list() and virt not in r2.clients
+# Kill feed events (kill-feed.mjs): only from a published server, cleaned, numbered, newest 30 kept, gone on unpublish.
+r2.add_kills((10,88,7,7),[{'killer':'x','victim':'y'}]);assert r2.kill_events('10.88.7.7')==[]
+r2.add_kills(srv,[{'t':1,'killer':'A'*40,'killerTeam':0,'victim':'B','victimTeam':5,'weapon':'M16<b>','headshot':1,'evil':'x'},{'killer':'A'},'junk'])
+ev=r2.kill_events('.'.join(map(str,srv)));assert len(ev)==1 and ev[0]['killer']=='A'*24 and ev[0]['victimTeam'] is None and ev[0]['weapon']=='16b' and ev[0]['headshot'] is True and 'evil' not in ev[0],ev
+[r2.add_kills(srv,[{'killer':'A','victim':str(i)} for i in range(20)]) for _ in range(3)];ev=r2.kill_events('.'.join(map(str,srv)));assert len(ev)==30 and ev[-1]['victim']=='15'
+assert r2.kill_events('.'.join(map(str,srv)),since=ev[-2]['n'])==[ev[-1]]
+r2.unpublish(srv);assert not r2.server_list() and virt not in r2.clients and r2.kill_events('.'.join(map(str,srv)))==[]
 native.close()
-print('PASS udp relay: address assignment, unicast with source rewrite, broadcast to others, unknown destination dropped, native client gateway for published servers')
+print('PASS udp relay: address assignment, unicast with source rewrite, broadcast to others, unknown destination dropped, native client gateway for published servers, kill feed events')

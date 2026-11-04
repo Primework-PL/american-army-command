@@ -197,19 +197,29 @@ export async function testEngine(read, clock={unixMs:()=>Date.now(),monotonicMs:
     fileEvents.push({operation:symbol==='FindFirstFileW'?'find':symbol,pattern,handle:arg(0),result:result.value,error:result.error,matches:result.matches,name:result.item?.name});
     e.ret_std(result.value,symbol==='FindClose'?4:8);return;
    }
+   // CreateDirectoryW (stdcall, 2 args): BroadcastHandler.WriteChatLog creates System\ChatLogs (bLogChats chat log,
+   // kill-feed.mjs / aa-server chat hook): a session-only directory, like _mkdir; nothing is created on the host.
+   if(symbol==='CreateDirectoryW'){const path=wide(arg(0)),key=path.replaceAll('\\','/').toLowerCase();const existed=sessionDirectories.has(key);sessionDirectories.add(key);fileEvents.push({operation:'mkdir',path,scope:'session-only directory'});
+    if(existed){lastError=183;e.ret_std(0,8);}else e.ret_std(1,8);return;}
    if(symbol==='SetFileAttributesW'){
     const path=wide(arg(0)),file=resolveFile(path),attributes=arg(1);if(['System/ArmyOps.ini','System/User.ini'].includes(file)&&overlay.has(file)&&attributes===128){fileEvents.push({operation:'setAttributes',file,attributes,scope:'session overlay'});e.ret_std(1,8);return;}
     fileEvents.push({operation:'setAttributes',path,file,attributes,result:0,error:120});lastError=120;e.ret_std(0,8);return;
    }
    if(symbol==='CreateFileA'||symbol==='CreateFileW'){
-    const path=symbol.endsWith('W')?wide(arg(0)):ansi(arg(0));if(arg(1)===0x40000000&&(arg(4)===2||arg(4)===4)){const sessionPath=path.replaceAll('\\','/');if(!['ArmyOps.ini','User.ini','Technical.ini'].includes(sessionPath)&&!/^save\/[A-Za-z0-9_.\-=\[\]{}()|^~!*+]{1,32}\.dat$/.test(sessionPath)&&!/^\.\.\/Speech\/[A-Za-z0-9_]+\.xml$/.test(sessionPath)&&!/^C:\/AA285\/logs\/[A-Za-z0-9_.\-]{1,40}\.log$/i.test(sessionPath))throw new Error('Unexpected write path '+path);
+    const path=symbol.endsWith('W')?wide(arg(0)):ansi(arg(0));if(arg(1)===0x40000000&&(arg(4)===2||arg(4)===4)){const sessionPath=path.replaceAll('\\','/');if(!['ArmyOps.ini','User.ini','Technical.ini'].includes(sessionPath)&&!/^save\/[A-Za-z0-9_.\-=\[\]{}()|^~!*+]{1,32}\.dat$/.test(sessionPath)&&!/^\.\.\/Speech\/[A-Za-z0-9_]+\.xml$/.test(sessionPath)&&!/^C:\/AA285\/logs\/[A-Za-z0-9_.\-]{1,40}\.log$/i.test(sessionPath)&&!/^(\.\.\/)?ChatLogs\/ChatLog-[A-Za-z0-9_.\-]{1,40}\.log$/i.test(sessionPath))throw new Error('Unexpected write path '+path);
      // Server match logs (C:\AA285\logs\<date>.log, written by the dedicated server's stats) stay in session memory.
      const file=/^C:\/AA285\//i.test(sessionPath)?sessionPath.slice(9):sessionPath.startsWith('../')?sessionPath.slice(3):'System/'+sessionPath;const existed=overlay.has(file);if(arg(4)===4&&!existed&&file in fileManifest)throw new Error('OPEN_ALWAYS on staged original file unsupported: '+file);if(arg(4)===2||!existed){overlay.set(file,new Uint8Array());fileManifest[file]=0;}lastError=arg(4)===4&&existed?183:0;writeIntent={path,flags:0};const handle=nextHandle++;fileHandles.set(handle,{file,position:0,writable:true});fileEvents.push({operation:arg(4)===2?'create':existed?'open-write':'create',file});e.ret_std(handle,28);return;}if(arg(4)!==3||arg(1)!==0x80000000)throw new Error('Unsupported file access mode '+arg(1)+'/'+arg(4));
     const file=resolveFile(path);fileEvents.push({operation:'open',path,resolved:file});if(!file){lastError=2;e.ret_std(0xffffffff,28);return;}
     const handle=nextHandle++;fileHandles.set(handle,{file,position:0});e.ret_std(handle,28);return;
    }
    if(symbol==='WriteFile'){
-    const h=fileHandles.get(arg(0));if(!h?.writable||arg(4))throw new Error('Unsupported write');const n=arg(2),old=overlay.get(h.file),end=h.position+n;if(end>1048576)throw new Error('Overlay limit');const data=new Uint8Array(Math.max(old.length,end));data.set(old);data.set(new Uint8Array(e.memory.buffer,arg(1),n),h.position);overlay.set(h.file,data);h.position=end;fileManifest[h.file]=data.length;put(arg(3),n);fileEvents.push({operation:'write',file:h.file,bytes:n});e.ret_std(1,20);return;
+    const h=fileHandles.get(arg(0));if(!h?.writable||arg(4))throw new Error('Unsupported write');
+    // Server match logs (logs/<date>.log: the original LogFileWrite lines, e.g. "ScriptLog:<date>:<time>:A:Killed:B:
+    // <DamageType>") go to options.onMatchLog and are not kept in memory (a server running for days would reach the
+    // 1 MB overlay limit below and stop).
+    // The chat log (System/ChatLogs/ChatLog-<date>.log, BroadcastHandler.WriteChatLog with bLogChats) goes the same way.
+    if(/^(logs|System\/ChatLogs|ChatLogs)\//i.test(h.file)){const n=arg(2);try{options.onMatchLog?.(h.file,new Uint8Array(e.memory.buffer,arg(1),n).slice());}catch{}h.position+=n;fileManifest[h.file]=h.position;put(arg(3),n);e.ret_std(1,20);return;}
+    const n=arg(2),old=overlay.get(h.file),end=h.position+n;if(end>1048576)throw new Error('Overlay limit');const data=new Uint8Array(Math.max(old.length,end));data.set(old);data.set(new Uint8Array(e.memory.buffer,arg(1),n),h.position);overlay.set(h.file,data);h.position=end;fileManifest[h.file]=data.length;put(arg(3),n);fileEvents.push({operation:'write',file:h.file,bytes:n});e.ret_std(1,20);return;
    }
    if(symbol==='GetFileSize'){
     const h=fileHandles.get(arg(0));if(!h){lastError=6;e.ret_std(0xffffffff,8);return;}
@@ -459,9 +469,14 @@ export async function testEngine(read, clock={unixMs:()=>Date.now(),monotonicMs:
      const data=keep||append?new Uint8Array(existing||[]):new Uint8Array(0);if(keep&&!existing){e.ret(0);return;}
      const handle=nextCrtFile++;crtFiles.set(handle,{file,data,position:append?data.length:0,eof:false,text:null,writable:true});fileEvents.push({operation:'fopen',file,mode,scope:'session-memory write'});e.ret(handle);return;}
     if(!['rb','r','rt'].includes(mode))throw new Error('CRT fopen mode unsupported: '+JSON.stringify({path,mode}));const file=resolveFile(path),data=overlay.get(file)||extraFilesGet(file)||(file==='System/Default.ini'?defaultIni:file==='Maps/Bridge.aao'?bridge:null);if(!file){e.ret(0);return;}if(!data)throw new Error('CRT file data not loaded: '+file);const handle=nextCrtFile++;crtFiles.set(handle,{file,data,position:0,eof:false,text:mode==='rb'?null:createTextReader(data.paged?data.subarray():data)});fileEvents.push({operation:'fopen',file,mode});e.ret(handle);return;}
+  // The chat log (BroadcastHandler.WriteChatLog with bLogChats: fopen "ChatLogs\ChatLog-<date>.log" "a+", fprintf the
+  // "<yyyymmdd>:<hhmmss> (MT: m:ss): " prefix, fputs the line, fputs "\n", fclose): its text goes to options.onMatchLog
+  // (aa-server's chat hook for the map vote, kill-feed.mjs) and is not kept.
+  const chatLogStream=handle=>{const h=crtFiles.get(handle);return !!(h?.writable&&/(^|\/)ChatLogs\//i.test(h.file));};
+  const chatLogWrite=(handle,text)=>{try{options.onMatchLog?.(crtFiles.get(handle).file,new TextEncoder().encode(text));}catch{}};
   if(symbol==='fputs'||symbol==='fputws'){
    // Text written to a CRT stream. Known read-only files reject it (EOF); anything else is treated as console output and kept in the engine log.
-   const handle=arg(1),text=symbol==='fputs'?ansi(arg(0)):wide(arg(0));if(crtFiles.has(handle)){e.ret(-1);return;}
+   const handle=arg(1),text=symbol==='fputs'?ansi(arg(0)):wide(arg(0));if(chatLogStream(handle)){chatLogWrite(handle,text);e.ret(1);return;}if(crtFiles.has(handle)){e.ret(-1);return;}
    logs.push('CRT stream 0x'+handle.toString(16)+': '+text.replace(/\r?\n$/,''));fileEvents.push({operation:symbol,handle,bytes:text.length});e.ret(text.length>0?1:0);return;
   }
   const isStdStream=f=>f>=iobArea&&f<iobArea+3*32;
@@ -530,7 +545,7 @@ export async function testEngine(read, clock={unixMs:()=>Date.now(),monotonicMs:
    let result=over?4294967295:value;if(neg&&!over)result=(4294967296-result)%4294967296;if(arg(1))put(arg(1),used?q:start);e.ret(result>>>0);return;}
   if(symbol==='strtoul'){const start=arg(0),base=arg(2)|0;let q=start;while([32,9,10,11,12,13].includes(view.getUint8(q)))q++;let neg=false;if(view.getUint8(q)===43||view.getUint8(q)===45){neg=view.getUint8(q)===45;q++;}let radix=base;if((radix===0||radix===16)&&view.getUint8(q)===48&&(view.getUint8(q+1)|32)===120){radix=16;q+=2;}else if(radix===0)radix=view.getUint8(q)===48?8:10;let value=0,used=0;for(;;q++){const c=view.getUint8(q);const d=c>=48&&c<=57?c-48:(c|32)>=97&&(c|32)<=122?(c|32)-87:99;if(d>=radix)break;value=(value*radix+d)%4294967296;used++;}if(neg)value=(4294967296-value)%4294967296;if(arg(1))put(arg(1),used?q:start);e.ret(value>>>0);return;}
   if(symbol==='_vsnprintf'){const d=arg(0),count=arg(1),tmp=guestMemory.allocate(65536);const n=vsprintfBytes(view,tmp,arg(2),arg(3));const copy=Math.min(n,count);new Uint8Array(e.memory.buffer).copyWithin(d,tmp,tmp+copy);if(n<count)view.setUint8(d+n,0);guestMemory.free(tmp);e.ret(n<=count?n:-1);return;}
-  if(['printf','fprintf','vfprintf'].includes(symbol)){const tmp=guestMemory.allocate(65536);const n=symbol==='printf'?vsprintfBytes(view,tmp,arg(0),e.cpu_esp()+8):symbol==='fprintf'?vsprintfBytes(view,tmp,arg(1),e.cpu_esp()+12):vsprintfBytes(view,tmp,arg(1),arg(2));logs.push('CRT '+symbol+': '+ansi(tmp).replace(/\n$/,''));guestMemory.free(tmp);e.ret(n);return;}
+  if(['printf','fprintf','vfprintf'].includes(symbol)){const tmp=guestMemory.allocate(65536);const n=symbol==='printf'?vsprintfBytes(view,tmp,arg(0),e.cpu_esp()+8):symbol==='fprintf'?vsprintfBytes(view,tmp,arg(1),e.cpu_esp()+12):vsprintfBytes(view,tmp,arg(1),arg(2));if(symbol!=='printf'&&chatLogStream(arg(0))){chatLogWrite(arg(0),ansi(tmp));guestMemory.free(tmp);e.ret(n);return;}logs.push('CRT '+symbol+': '+ansi(tmp).replace(/\n$/,''));guestMemory.free(tmp);e.ret(n);return;}
   if(symbol==='puts'){logs.push('CRT puts: '+ansi(arg(0)));e.ret(1);return;}
   if(symbol==='putchar'||symbol==='fputc'||symbol==='putc'){e.ret(arg(0)&255);return;}
   if(symbol==='fflush'){e.ret(0);return;}
@@ -1051,7 +1066,7 @@ export async function testEngine(read, clock={unixMs:()=>Date.now(),monotonicMs:
        if(kind==='IntProperty')out[n]=view.getInt32(at,true);else if(kind==='ByteProperty')out[n]=view.getUint8(at);else if(kind==='FloatProperty')out[n]=view.getFloat32(at,true);
        else if(kind==='BoolProperty')out[n]=!!(get(at)&get(p+0x7c));else if(kind==='ObjectProperty')out[n]=get(at)>>>0;
        else if(kind==='StrProperty'){const d=get(at),len=get(at+4);out[n]=d&&len>0&&len<4096?wide(d):'';}}}
-     const frame=get(address+0x0c);out.$state=frame?safe(get(frame+0x1c)):null;return out;},
+     const frame=get(address+0x0c);out.$state=frame?safe(get(frame+0x1c)):null;out.$class=safe(get(address+0x28));return out;},
     // Game-file pages used so far ('path#index', 1 MB pages) and cache counters: material for per-map preload lists.
     pages:()=>pageCache?{used:pageCache.used(),stats:pageCache.stats()}:null,
     logs:()=>logs,state:()=>({ticks:live.ticks,errors:live.errors.slice(-5),activePage:null})
