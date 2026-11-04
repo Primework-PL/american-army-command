@@ -198,9 +198,9 @@ class Handler(SimpleHTTPRequestHandler):
   return own
  def _token(self):
   c=SimpleCookie(self.headers.get('Cookie',''));return c[COOKIE].value if COOKIE in c else None
- def _json(self,status,body,cookie=None):
+ def _json(self,status,body,cookie=None,persist=True):
   data=json.dumps(body).encode();self.send_response(status);self.send_header('Content-Type','application/json; charset=utf-8');self.send_header('Content-Length',str(len(data)))
-  if cookie is not None:self.send_header('Set-Cookie',f'{COOKIE}={cookie}; Path=/; HttpOnly; SameSite=Strict; Max-Age={30*86400 if cookie else 0}'+self._secure())
+  if cookie is not None:self.send_header('Set-Cookie',f'{COOKIE}={cookie}; Path=/; HttpOnly; SameSite=Strict'+(f'; Max-Age={30*86400 if cookie else 0}' if persist or not cookie else '')+self._secure())
   self.end_headers();self.wfile.write(data)
  def _cookie(self,name):
   c=SimpleCookie(self.headers.get('Cookie',''));return c[name].value if name in c else None
@@ -271,7 +271,8 @@ class Handler(SimpleHTTPRequestHandler):
   """Sign-in / sign-up answered: the identity record (IP, and MACs / machine id the apps send) for PAC 1.0."""
   try:PAC.record(ACCOUNTS.user(token),self._ip(),b.get('source') or 'web',b.get('hwid'),b.get('macs'))
   except AccountError:pass
-  return self._json(200,{'ok':True},cookie=token)
+  # Remember me off (shared PCs): a session cookie without Max-Age, gone when the browser closes (audit 4 Nov)
+  return self._json(200,{'ok':True},cookie=token,persist=b.get('remember') is not False)
  def _api(self,method):
   path=self.path.split('?')[0];t=self._token()
   FLOWS.request(self._ip(),self.headers.get('User-Agent',''))

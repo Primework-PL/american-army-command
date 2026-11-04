@@ -1636,5 +1636,7 @@
 "joinWithNow":"Pridruživanje: {w} · promijeni",
 "joinWithChange":"Sljedeći put ponovno pitaj",
 "joinAskAgain":"Join game će ponovno pitati gdje igrati.",
-"joinLinkGone":"Taj poslužitelj trenutno nije online."
+"joinLinkGone":"Taj poslužitelj trenutno nije online.",
+"rvJoinWait":"Tvoj račun čeka odobrenje tima. Poslužitelji se otključavaju nakon odobrenja.",
+"rvNowApproved":"Tvoj račun je odobren. Dobrodošao, vojniče!"
 }

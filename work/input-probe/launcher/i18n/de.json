@@ -1636,5 +1636,7 @@
 "joinWithNow":"Beitreten mit: {w} · ändern",
 "joinWithChange":"Beim nächsten Mal wieder fragen",
 "joinAskAgain":"Join game fragt wieder, wo du spielen willst.",
-"joinLinkGone":"Dieser Server ist gerade nicht online."
+"joinLinkGone":"Dieser Server ist gerade nicht online.",
+"rvJoinWait":"Dein Konto wartet auf die Freigabe durch das Team. Die Server werden danach freigeschaltet.",
+"rvNowApproved":"Dein Konto ist freigegeben. Willkommen, Soldat!"
 }

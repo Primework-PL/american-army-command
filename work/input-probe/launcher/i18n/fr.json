@@ -1636,5 +1636,7 @@
 "joinWithNow":"Rejoindre avec : {w} · changer",
 "joinWithChange":"Me redemander la prochaine fois",
 "joinAskAgain":"Join game redemandera où jouer.",
-"joinLinkGone":"Ce serveur n'est pas en ligne pour le moment."
+"joinLinkGone":"Ce serveur n'est pas en ligne pour le moment.",
+"rvJoinWait":"Ton compte attend la validation de l'équipe. Les serveurs se débloquent une fois validé.",
+"rvNowApproved":"Ton compte est validé. Bienvenue, soldat !"
 }

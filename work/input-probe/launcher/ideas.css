@@ -7,7 +7,6 @@
 .idea-edge svg{width:22px;height:22px}
 .idea-edge-t{writing-mode:vertical-rl;transform:rotate(180deg);font-family:var(--aac-font-display);font-weight:700;font-size:15px;letter-spacing:.12em;text-transform:uppercase;white-space:nowrap}
 .idea-edge-dot{position:absolute;top:8px;left:8px;width:9px;height:9px;border-radius:50%;background:#e0605a;box-shadow:0 0 0 2px rgba(20,24,28,.9)}
-body.dimmed .idea-edge{opacity:0;pointer-events:none}
 @media (max-width:760px){.idea-edge{padding:12px 6px}.idea-edge-t{font-size:12px}.idea-edge svg{width:18px;height:18px}}
 
 .idea-window{display:flex;flex-direction:column;gap:18px}

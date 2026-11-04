@@ -1636,5 +1636,7 @@
 "joinWithNow":"Unirse con: {w} · cambiar",
 "joinWithChange":"Preguntarme de nuevo la próxima vez",
 "joinAskAgain":"Join game volverá a preguntar dónde jugar.",
-"joinLinkGone":"Ese servidor no está en línea ahora."
+"joinLinkGone":"Ese servidor no está en línea ahora.",
+"rvJoinWait":"Tu cuenta está pendiente de aprobación por el equipo. Los servidores se desbloquean al aprobarla.",
+"rvNowApproved":"Tu cuenta está aprobada. ¡Bienvenido, soldado!"
 }

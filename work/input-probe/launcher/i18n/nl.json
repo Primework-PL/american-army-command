@@ -1636,5 +1636,7 @@
 "joinWithNow":"Deelnemen via: {w} · wijzigen",
 "joinWithChange":"Volgende keer opnieuw vragen",
 "joinAskAgain":"Join game vraagt weer waar je wilt spelen.",
-"joinLinkGone":"Die server is nu niet online."
+"joinLinkGone":"Die server is nu niet online.",
+"rvJoinWait":"Je account wacht op goedkeuring door het team. Servers worden daarna vrijgegeven.",
+"rvNowApproved":"Je account is goedgekeurd. Welkom, soldaat!"
 }

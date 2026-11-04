@@ -1636,5 +1636,7 @@
 "joinWithNow":"Připojení přes: {w} · změnit",
 "joinWithChange":"Příště se znovu zeptat",
 "joinAskAgain":"Join game se znovu zeptá, kde hrát.",
-"joinLinkGone":"Ten server teď není online."
+"joinLinkGone":"Ten server teď není online.",
+"rvJoinWait":"Tvůj účet čeká na schválení týmem. Servery se odemknou po schválení.",
+"rvNowApproved":"Tvůj účet je schválen. Vítej, vojáku!"
 }
