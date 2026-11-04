@@ -559,40 +559,47 @@ const CAN_SINK=typeof AudioContext!=='undefined'&&'setSinkId' in AudioContext.pr
 const CAN_KB_LOCK=!!navigator.keyboard?.lock;
 const fix=(d)=>v=>Number(v).toFixed(d),pct=v=>Math.round(v*100)+'%';
 // Row types: select, seg (segmented buttons), range, check, info, device (sound card picker). Labels are strings.json/EXTRA keys.
+// Windows app (owner, 4 Nov): games run as the original ArmyOps.exe, so Settings show only what that game reads
+// (rows with web:true are browser-engine only and hidden there); the values go into its ini files (nativeSettings).
+const NATIVE_SET=!!(typeof DESKTOP!=='undefined'&&DESKTOP&&DESKTOP.native);
+Object.assign(EXTRA,{nativeResLabel:{en:'Game resolution (ArmyOps.exe)',pl:'Rozdzielczość gry (ArmyOps.exe)'},
+ nativeResHint:{en:'The original game starts in this resolution, in a window or full screen. "From ArmyOps.ini" keeps what you set in the game itself.',pl:'Oryginalna gra startuje w tej rozdzielczości, w oknie lub na pełnym ekranie. „Z ArmyOps.ini” zostawia to, co ustawisz w samej grze.'},
+ nativeDisplayHint:{en:'Full screen uses the resolution above as the screen mode; in a window the game opens at that size.',pl:'Pełny ekran używa rozdzielczości powyżej jako trybu ekranu; w oknie gra otwiera się w tym rozmiarze.'},
+ nativeBrightHint:{en:'Brightness, contrast and gamma of the game (WinDrv settings of ArmyOps.ini).',pl:'Jasność, kontrast i gamma gry (ustawienia WinDrv w ArmyOps.ini).'}});
 const SETTINGS_TABS=[
  {id:'video',label:'video',groups:[
   {h:'display',rows:[
-   {k:'renderer',type:'select',label:'graphics_engine',hint:'rendererInfo',opts:[['auto','auto_renderer'],['webgpu','WebGPU'],['webgl','WebGL2']]},
-   {k:'displayMode',type:'seg',label:'display_mode',hint:'fullscreen_turns_on_when_you_click_play_the_brow',opts:[['window','window'],['fullscreen','fullscreen']]},
-   {k:'resolution',type:'select',label:'render_resolution',hint:'resolutionHint',opts:resolutionOpts()},
-   {k:'fpsLimit',type:'select',label:'frame_limit',hint:'the_browser_can_t_show_more_frames_than_your_mon',opts:[['auto','match_display_default'],['30','30 FPS'],['60','60 FPS'],['90','90 FPS'],['120','120 FPS'],['144','144 FPS']]}]},
+   {k:'renderer',web:true,type:'select',label:'graphics_engine',hint:'rendererInfo',opts:[['auto','auto_renderer'],['webgpu','WebGPU'],['webgl','WebGL2']]},
+   {k:'displayMode',type:'seg',label:'display_mode',hint:NATIVE_SET?'nativeDisplayHint':'fullscreen_turns_on_when_you_click_play_the_brow',opts:[['window','window'],['fullscreen','fullscreen']]},
+   {k:'resolution',type:'select',label:NATIVE_SET?'nativeResLabel':'render_resolution',hint:NATIVE_SET?'nativeResHint':'resolutionHint',opts:resolutionOpts()},
+   {k:'fpsLimit',web:true,type:'select',label:'frame_limit',hint:'the_browser_can_t_show_more_frames_than_your_mon',opts:[['auto','match_display_default'],['30','30 FPS'],['60','60 FPS'],['90','90 FPS'],['120','120 FPS'],['144','144 FPS']]}]},
   {h:'quality',rows:[
    {k:'textureQuality',type:'seg',label:'texture_quality',hint:'low_and_medium_load_smaller_textures_which_saves',opts:[['low','low'],['medium','medium'],['high','high']]}]},
   {h:'video',rows:[
-   {k:'brightness',type:'range',label:'brightness',hint:'helps_on_dark_maps_and_night_missions',min:.5,max:1.5,step:.05,fmt:fix(2)},
+   {k:'brightness',type:'range',label:'brightness',hint:NATIVE_SET?'nativeBrightHint':'helps_on_dark_maps_and_night_missions',min:.5,max:1.5,step:.05,fmt:fix(2)},
    {k:'contrast',type:'range',label:'contrast',hint:'how_punchy_the_in_game_image_looks',min:.5,max:1.5,step:.05,fmt:fix(2)},
    {k:'gamma',type:'range',label:'gammaLabel',hint:'only_affects_the_game_window_not_your_monitor_se',min:.5,max:2.5,step:.05,fmt:fix(2)}]}]},
  {id:'audio',label:'audio',groups:[
   {h:'device',rows:[
-   ...(CAN_SINK?[{k:'audioDevice',type:'device',label:'sound_card',hint:'pick_the_device_the_game_plays_on_the_list_needs',chrome:true}]:[]),
-   {k:'speakerLayout',type:'seg',label:'speaker_layout',hint:'4_0_and_5_1_work_when_the_card_reports_that_many',opts:[['stereo','Stereo'],['hrtf','3d_phones'],['quad','4.0'],['surround51','5.1']]},
-   {k:'sampleRate',type:'select',label:'sample_rate',hint:'change_only_if_you_hear_crackling_or_sound_plays',opts:[['auto','sampleRateAuto'],['44100','44,100 Hz'],['48000','48,000 Hz']]},
-   {k:'audioLatency',type:'seg',label:'audio_latency',hint:'low_reacts_faster_but_may_crackle_on_weaker_hard',opts:[['low','low'],['balanced','balanced']]}]},
+   ...(CAN_SINK&&!NATIVE_SET?[{k:'audioDevice',type:'device',label:'sound_card',hint:'pick_the_device_the_game_plays_on_the_list_needs',chrome:true}]:[]),
+   {k:'speakerLayout',web:true,type:'seg',label:'speaker_layout',hint:'4_0_and_5_1_work_when_the_card_reports_that_many',opts:[['stereo','Stereo'],['hrtf','3d_phones'],['quad','4.0'],['surround51','5.1']]},
+   {k:'sampleRate',web:true,type:'select',label:'sample_rate',hint:'change_only_if_you_hear_crackling_or_sound_plays',opts:[['auto','sampleRateAuto'],['44100','44,100 Hz'],['48000','48,000 Hz']]},
+   {k:'audioLatency',web:true,type:'seg',label:'audio_latency',hint:'low_reacts_faster_but_may_crackle_on_weaker_hard',opts:[['low','low'],['balanced','balanced']]}]},
   {h:'volume',rows:[
    {k:'masterVolume',type:'range',label:'master_volume',hint:'above_1_0_sound_is_amplified_like_in_the_old_lau',min:0,max:2,step:.1,fmt:fix(1)},
    {k:'effectsVolume',type:'range',label:'effects_and_weapons',hint:'shots_footsteps_explosions_and_radio_calls',min:0,max:1,step:.05,fmt:pct},
    {k:'musicVolume',type:'range',label:'music',hint:'music_in_menus_and_loading_screens',min:0,max:1,step:.05,fmt:pct},
-   {k:'muteInBackground',type:'check',label:'mute_in_background',hint:'when_you_switch_browser_tabs_or_minimize_the_win'}]}]},
+   {k:'muteInBackground',web:true,type:'check',label:'mute_in_background',hint:'when_you_switch_browser_tabs_or_minimize_the_win'}]}]},
  {id:'controls',label:'controls',groups:[
   {h:'mouse',rows:[
    {k:'mouseSensitivity',type:'range',label:'mouse_sensitivity',hint:'the_mousesensitivity_value_from_user_ini',min:.5,max:10,step:.1,fmt:fix(1)},
    {k:'invertMouse',type:'check',label:'invert_y_axis',hint:'moving_the_mouse_up_looks_down'},
-   {k:'rawMouse',type:'check',label:'raw_mouse_input',hint:'skips_system_mouse_acceleration_so_aim_is_more_p',chrome:true},
-   {k:'lockKeys',type:'check',label:'lock_browser_shortcuts',hint:'in_fullscreen_ctrl_w_ctrl_t_and_similar_shortcut',chrome:true}]}]},
+   {k:'rawMouse',web:true,type:'check',label:'raw_mouse_input',hint:'skips_system_mouse_acceleration_so_aim_is_more_p',chrome:true},
+   {k:'lockKeys',web:true,type:'check',label:'lock_browser_shortcuts',hint:'in_fullscreen_ctrl_w_ctrl_t_and_similar_shortcut',chrome:true}]}]},
  {id:'game',label:'game_network',groups:[
   {h:'launcherH',rows:[
    {k:'serverRefresh',type:'select',label:'refresh_server_list',hint:'how_often_the_launcher_fetches_a_new_list_of_ser',opts:[['1','every_minute'],['2','every_2_minutes'],['5','every_5_minutes'],['manual','manual_only']]},
-   {k:'fpsBar',type:'check',label:'fpsBarLabel',hint:'fpsBarHint'},{k:'fpsOverlay',type:'check',label:'fpsOverlayLabel',hint:'fpsOverlayHint'}]},
+   {k:'fpsBar',web:true,type:'check',label:'fpsBarLabel',hint:'fpsBarHint'},{k:'fpsOverlay',web:true,type:'check',label:'fpsOverlayLabel',hint:'fpsOverlayHint'}]},
   {h:'network',rows:[
    {k:'networkSpeed',type:'seg',label:'network_speed',hint:'high_sends_more_updates_per_second_pick_it_on_a_',opts:[['standard','Standard'],['high','high']],note:v=>'ConfiguredInternetSpeed='+(v==='high'?20000:10000)}]}]},
  {id:'ini',label:'ini_files'},{id:'files',label:'game_files'}];
@@ -601,8 +608,8 @@ function i18nEl(tag,cls,key){const e=el(tag,cls,t(key));e.dataset.i18n=key;retur
 function buildSettings(){const nav=$('#settingsNav'),panels=$('#settingsPanels');
  for(const tab of SETTINGS_TABS){const b=i18nEl('button','btn',tab.label);b.type='button';b.setAttribute('role','tab');b.dataset.tab=tab.id;b.onclick=()=>showSettingsTab(tab.id);nav.appendChild(b);
   if(!tab.groups)continue;const panel=el('div','settings-panel hidden');panel.id='setPanel-'+tab.id;panel.setAttribute('role','tabpanel');
-  for(const g of tab.groups){panel.appendChild(i18nEl('h3','set-h',g.h));const box=el('div','set-group');
-   for(const r of g.rows){ROW_BY_KEY[r.k]=r;const row=el('div','srow-set');row.dataset.key=r.k;const text=el('div','set-text'),title=el('div','set-title');
+  for(const g of tab.groups){const rows=g.rows.filter(r=>!(NATIVE_SET&&r.web));if(!rows.length)continue;panel.appendChild(i18nEl('h3','set-h',g.h));const box=el('div','set-group');
+   for(const r of rows){ROW_BY_KEY[r.k]=r;const row=el('div','srow-set');row.dataset.key=r.k;const text=el('div','set-text'),title=el('div','set-title');
     const lab=i18nEl(r.type==='select'||r.type==='range'||r.type==='device'?'label':'span','set-label',r.label);if(lab.tagName==='LABEL')lab.htmlFor=r.k;title.appendChild(lab);
     if(r.chrome)title.appendChild(i18nEl('span','tag tag-chrome','chrome_and_edge'));text.append(title,i18nEl('span','set-hint',r.hint));
     const c=el('div','set-control');
@@ -619,7 +626,7 @@ function buildSettings(){const nav=$('#settingsNav'),panels=$('#settingsPanels')
    panel.appendChild(box);}
   panels.insertBefore(panel,$('#setPanel-ini'));}
  if(CAN_SINK){$('#audioDevice').onchange=()=>probeAudioDevice();$('#audioTest').onclick=testSound;$('#audioAllow').onclick=allowDeviceList;}}
-function getField(k){const e=$('#'+k),r=ROW_BY_KEY[k];if(!e)return DEFAULTS[k];if(r.type==='seg')return e.querySelector('[aria-pressed="true"]')?.dataset.v??DEFAULTS[k];
+function getField(k){const e=$('#'+k),r=ROW_BY_KEY[k];if(!e)return localSettings()[k]??DEFAULTS[k];// rows hidden here (Windows app) keep their valueif(r.type==='seg')return e.querySelector('[aria-pressed="true"]')?.dataset.v??DEFAULTS[k];
  if(r.type==='check')return e.checked;if(r.type==='range')return Number(e.value);return e.value;}
 function setField(k,v){const e=$('#'+k),r=ROW_BY_KEY[k];if(!e||!r)return;
  if(r.type==='seg'){const btns=[...e.querySelectorAll('button')];if(!btns.some(b=>b.dataset.v===v&&!b.disabled))v=DEFAULTS[k];btns.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===v)));if(r.note)$('#'+k+'Note').textContent=r.note(v);}
@@ -829,9 +836,12 @@ function hideNativeCard(ms){clearTimeout(ncTimer);ncTimer=setTimeout(()=>$('#nat
 // works in the browser and in the original game. Browser-only tweaks (ReduceMouseLag off, HRTF) are not written.
 function nativeSettings(s){const D=DEFAULTS,set=[],A='ArmyOps.ini',U='User.ini',W='WinDrv.WindowsClient';
  const push=(file,section,key,value)=>set.push({file,section,key,value:String(value)});
- if(s.displayMode==='fullscreen')push(A,W,'StartupFullscreen','True');
- const res=s.resolution||D.resolution;if(res!=='ini'&&res!==D.resolution){const [w,h]=res.split('x');
+ const res=s.resolution||D.resolution;
+ if(res!=='ini'){push(A,W,'StartupFullscreen',s.displayMode==='fullscreen'?'True':'False');const [w,h]=res.split('x');
   for(const k of ['WindowedViewportX','FullscreenViewportX','MenuViewportX'])push(A,W,k,w);for(const k of ['WindowedViewportY','FullscreenViewportY','MenuViewportY'])push(A,W,k,h);}
+ // ArmyOps.exe defaults: Brightness 0.8, Contrast 0.7, Gamma 1.0; our sliders are 1.0 = the game's default
+ const cl=(v,a,b)=>Math.min(b,Math.max(a,v));
+ push(A,W,'Brightness',cl(0.8*(s.brightness??1),0,1).toFixed(6));push(A,W,'Contrast',cl(0.7*(s.contrast??1),0,1).toFixed(6));push(A,W,'Gamma',cl(s.gamma??1,0.5,2.5).toFixed(6));
  const level=TEXTURE_LEVEL[s.textureQuality||'high'];
  if(level)for(const k of ['TextureDetailInterface','TextureDetailTerrain','TextureDetailWeaponSkin','TextureDetailPlayerSkin','TextureDetailWorld','TextureDetailRenderMap'])push(A,W,k,level);
  if(s.masterVolume!=D.masterVolume||s.effectsVolume!=D.effectsVolume||s.musicVolume!=D.musicVolume){
@@ -841,7 +851,11 @@ function nativeSettings(s){const D=DEFAULTS,set=[],A='ArmyOps.ini',U='User.ini',
  if(s.networkSpeed!==D.networkSpeed)push(U,'Engine.Player','ConfiguredInternetSpeed',s.networkSpeed==='high'?'20000':'10000');
  return {base:s.ini||{},set};}
 // The files as the game left them go to the account (only when they changed), for the next start here or in the browser.
+function iniWinDrv(text){const m=/^\[WinDrv\.WindowsClient\]\s*$([\s\S]*?)(?=^\[|(?![\s\S]))/m.exec(String(text||''));const v=k=>((new RegExp('^'+k+'\\s*=\\s*(.*)$','mi')).exec(m?m[1]:'')||[])[1]?.trim();
+ return m?{fs:/^true$/i.test(v('StartupFullscreen')||''),x:v('FullscreenViewportX'),y:v('FullscreenViewportY'),wx:v('WindowedViewportX'),wy:v('WindowedViewportY')}:null;}
 async function saveNativeIni(files){if(!me||!files)return;const cur=me.settings?.ini||{};
+ {const g=iniWinDrv(files['ArmyOps.ini']),s=me.settings||{};if(g&&s.resolution!=='ini'){const res=g.fs?g.x+'x'+g.y:g.wx+'x'+g.wy,mode=g.fs?'fullscreen':'window';
+  if(/^\d{3,4}x\d{3,4}$/.test(res)&&(res!==s.resolution||mode!==s.displayMode))await api('settings',{resolution:res,displayMode:mode}).catch(()=>{});}}
  const next=Object.fromEntries(['ArmyOps.ini','User.ini'].filter(n=>typeof files[n]==='string'&&files[n].trim()).map(n=>[n,files[n]]));
  if(!Object.keys(next).length||Object.keys(next).every(n=>cur[n]===next[n]))return;
  try{await api('settings',{ini:{...cur,...next}});await refreshMe();}catch(e){console.warn('native ini not saved',e.message);}}
