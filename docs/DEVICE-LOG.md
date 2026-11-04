@@ -3,6 +3,15 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-04 [PC] Kill feed overlay live; staff admin option on for pl1/pl2
+
+- The MAC had already deployed 01eeac7 + map vote at 23:38 (live files = 01eeac7, checked), so the PC only deployed its
+  part: f36a6b4 kill-feed-ui.mjs + kill-feed.css + launcher.js (backup /root/launcher.js.bak-kf-*); play loads clean.
+  Overlay: /api/kills every 1 s in the browser game on a server, 6 rows / 6 s, weapon-family silhouettes, headshot
+  crosshair, TK, team colours, own rows gold. Rendered with sample events; not yet seen with real kills.
+- AAC_ADMIN_NO_PLAYER_FLAG=1 added to pl1.env / pl2.env (backups /root/pl?.env.bak-*), aac-safe-restart of pl1 / pl2 at
+  0 players. Owner: join as staff (also with the Windows app) and say whether the "sufficient rights" message is gone.
+
 ## 2026-11-04 [MAC] Kill feed events + map vote live; Official #1 is "MapVote"
 
 - Deployed 01eeac7 (owner OK; backup /root/backup-killfeed-2338): aa-server.mjs, test-core.mjs, udp_relay.py,
