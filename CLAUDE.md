@@ -1,4 +1,4 @@
-**Start every session by reading `docs/PROJECT-CONTEXT.md`** (what AAO285 is, where everything lives, what is done,
+**Start every session by reading `docs/PROJECT-CONTEXT.md` and `docs/OWNER-TASKS.md`** (what AAO285 is, where everything lives, what is done,
 the owner's standing decisions, working rules, what is next), then the top of `docs/DEVICE-LOG.md`.
 
 Design source of truth: design/README.md (exported from the Claude design canvas on 2026-11-01).
