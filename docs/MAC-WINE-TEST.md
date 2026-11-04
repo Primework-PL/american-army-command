@@ -61,6 +61,46 @@ A retry loop gets past it for the menu/server start (joined on the 5th start), w
 3. Port aao285-run.cs to C (the PC builds it with mingw for the XP launcher anyway, desktop/native XP work): a 30 KB
    PE32 exe instead of the 99 MB wine-mono. Until then wine-mono works.
 
+## Step 2 (owner approved): wine-crossover and DXVK-macOS -> neither passes, no runtime chosen yet
+
+**Gcenx wine-crossover: no longer published.** The Gcenx/winecx repository is gone (API 404), the last cask
+(homebrew-wine `Casks/wine-crossover.rb`, version 23.7.1-1, sha256 e24ba084737c8823e8439f7cb75d436a917fd92fc34b832bcaa0c0037eb33d03)
+was deleted on 2026-04-16 and its URL
+`https://github.com/Gcenx/winecx/releases/download/crossover-wine-23.7.1-1/wine-crossover-23.7.1-1-osx64.tar.xz`
+answers 404, as does the older 20.0.2 link in Gcenx/wine-on-mac. Nothing was downloaded. Other sources exist but are
+NOT approved and were not downloaded: Sikarugir-App/Engines `WS12WineCX23.7.1_1.tar.xz` (173,869,096 B, Wineskin/WineCX
+engine, no published checksum) and the commercial CrossOver 26.3.0 demo (media.codeweavers.com, 387 MB, not
+redistributable without a CodeWeavers agreement).
+
+**DXVK-macOS (Gcenx):**
+- `dxvk-macOS-async-v1.10.3-20230507-repack-builtin.tar.gz` (https://github.com/Gcenx/DXVK-macOS/releases/download/v1.10.3-20230507-repack/,
+  2,785,833 B, published SHA-256 810b1e5caf8ce975b784fae866a130ad23fa0ea233b0e5609cbc4a45f3ef6f00, verified) contains
+  only d3d10core/d3d11 - **no d3d9**.
+- `dxvk-macOS-async-v1.10.3-20230507.tar.gz` (https://github.com/Gcenx/DXVK-macOS/releases/download/v1.10.3-20230507/,
+  7,077,450 B, no published checksum; SHA-256 here f67d99d0a8eeedd7d406b283a3df9f939b5965acb00efcb33d0c6235c195a516) has an
+  x32 d3d9.dll. The release notes say "only supports DirectX 10 & 11" and need CrossOver's patched MoltenVK. Tested
+  app-local (System\d3d9.dll + `WINEDLLOVERRIDES=d3d9=n,b`, wine-devel 11.21): DXVK loads, then every
+  `vkCreateDevice` fails, "VK_ERROR_FEATURE_NOT_PRESENT ... Metal does not support buffer robustness" (stock MoltenVK
+  1.4.0 lacks robustBufferAccess / geometryShader that DXVK d3d9 requires), game cannot create a device. **Fail, 0/N.**
+  (d3d9.dll removed from the copy afterwards.)
+
+**More wined3d/OpenGL attempts on wine-devel 11.21** (menu start, OK = alive after 25 s, no Critical Error, >=5 fps lines):
+baseline 2/6; `HKCU\Software\Wine\OpenGL DisabledExtensions` = map_buffer_range/buffer_storage/sync 0/6 (crash before the
+first frame); `Direct3D VideoMemorySize=128` 0/6; the game's D3D8 renderer (D3DDrv.D3DRenderDevice) 1/6;
+`-nosound` 2/6. The Wine log shows `opengl:wow64_map_buffer Doing a copy of a mapped buffer` right before the crashes,
+and every crash ends in "Exception frame is not in stack limits": the WoW64 OpenGL buffer-copy path is the suspect.
+So the pass criterion (20/20 menu, join, offline map) is not met by any approved combination; the local-server
+10-minute FPS test and the runner port to C were not started (no passing runtime). wine-mono stays the runner host
+(99 MB unpacked in the runtime; csc.exe is included, so a C# runner needs no extra compiler, but there is no C compiler).
+
+**Options to decide (each needs the owner's OK for the download / licence):**
+1. A CrossOver-based engine (32-on-64 instead of WoW64 for GL): Sikarugir WineCX 23.7.1 engine (LGPL, unofficial,
+   no checksum), or a licence with CodeWeavers for redistributing CrossOver's engine (what Porting Kit-style wrappers do).
+2. DXVK d3d9 over a Vulkan driver that has geometry shaders + robustness on Metal: LunarG/Mesa **KosmicKrisp**
+   (Gcenx/kosmickrisp-dxvk exists for exactly this) with upstream wine 11.x. Fits the "redistributable" rule (MIT/zlib).
+3. Report the WoW64 GL crash to WineHQ bugzilla with the logs (wow64cpu + opengl32 trace) and retest new wine-devel builds.
+Until then the macOS launcher keeps the built-in browser engine only.
+
 ## Integration plan for the macOS desktop launcher (owner's direction: players never install Wine)
 
 The launcher bundles its own tested Wine runtime, wrapper-style (like CrossOver / Porting Kit). The built-in browser

@@ -3,6 +3,18 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-04 [MAC] Wine step 2: wine-crossover unavailable, DXVK-macOS has no working d3d9 -> no Mac runtime passes
+
+- Asked (coordinator, owner approved): test Gcenx wine-crossover and DXVK-macOS; pass = 20/20 starts (menu, join,
+  offline map) without the CreateDirect3D crash. Details in docs/MAC-WINE-TEST.md "Step 2".
+- Gcenx wine-crossover is gone (winecx repo 404, cask deleted 2026-04-16): nothing to download from Gcenx.
+- DXVK-macOS 1.10.3: the checksummed "builtin" repack has no d3d9; the 20230507 package's x32 d3d9 fails
+  vkCreateDevice on stock MoltenVK (no robustBufferAccess/geometryShader). More wined3d knobs (disabled GL map
+  extensions, VideoMemorySize, D3D8 renderer, -nosound) don't fix the WoW64 GL crash (best 2/6).
+- Not done (nothing passes): local-server 10 min FPS, runner port to C. No production joins in step 2.
+- Owner to decide: Sikarugir WineCX 23.7.1 engine or a CodeWeavers licence (32-on-64), KosmicKrisp + DXVK d3d9, or a
+  WineHQ bug report. macOS keeps the browser engine meanwhile.
+
 ## 2026-11-04 [MAC] Live = main again: engine queue deployed (live map change, 69 maps, grenade, co-op, radar)
 
 - Deployed main (backup /root/backup-engine-202611041109) at 0 players: work/input-probe, site/, startup.wasm md5
