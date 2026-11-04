@@ -1638,5 +1638,14 @@
 "joinAskAgain":"Join game fragt wieder, wo du spielen willst.",
 "joinLinkGone":"Dieser Server ist gerade nicht online.",
 "rvJoinWait":"Dein Konto wartet auf die Freigabe durch das Team. Die Server werden danach freigeschaltet.",
-"rvNowApproved":"Dein Konto ist freigegeben. Willkommen, Soldat!"
+"rvNowApproved":"Dein Konto ist freigegeben. Willkommen, Soldat!",
+"vaMenu":"Als Spieler ansehen",
+"vaPrompt":"Wessen Konto möchtest du ansehen? (nur lesen)",
+"vaGo":"Ansehen",
+"vaBanner":"Konto von {n} · nur lesen",
+"vaReturn":"Zurück zu meinem Konto",
+"vaReadOnly":"Nur lesen: du siehst das Konto eines anderen Spielers.",
+"vaSettings":"Einstellungen",
+"vaProfile":"Profil",
+"vaPac":"PAC: {s} · {d} Datei-Funde"
 }

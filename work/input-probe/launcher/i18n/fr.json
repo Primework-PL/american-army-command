@@ -1638,5 +1638,14 @@
 "joinAskAgain":"Join game redemandera où jouer.",
 "joinLinkGone":"Ce serveur n'est pas en ligne pour le moment.",
 "rvJoinWait":"Ton compte attend la validation de l'équipe. Les serveurs se débloquent une fois validé.",
-"rvNowApproved":"Ton compte est validé. Bienvenue, soldat !"
+"rvNowApproved":"Ton compte est validé. Bienvenue, soldat !",
+"vaMenu":"Voir en tant que joueur",
+"vaPrompt":"Quel compte veux-tu voir ? (lecture seule)",
+"vaGo":"Voir",
+"vaBanner":"Compte de {n} · lecture seule",
+"vaReturn":"Revenir à mon compte",
+"vaReadOnly":"Lecture seule : tu regardes le compte d'un autre joueur.",
+"vaSettings":"Paramètres",
+"vaProfile":"Profil",
+"vaPac":"PAC : {s} · {d} détections de fichiers"
 }

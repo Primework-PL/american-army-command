@@ -1638,5 +1638,14 @@
 "joinAskAgain":"Join game vraagt weer waar je wilt spelen.",
 "joinLinkGone":"Die server is nu niet online.",
 "rvJoinWait":"Je account wacht op goedkeuring door het team. Servers worden daarna vrijgegeven.",
-"rvNowApproved":"Je account is goedgekeurd. Welkom, soldaat!"
+"rvNowApproved":"Je account is goedgekeurd. Welkom, soldaat!",
+"vaMenu":"Bekijken als speler",
+"vaPrompt":"Wiens account wil je bekijken? (alleen lezen)",
+"vaGo":"Bekijken",
+"vaBanner":"Account van {n} · alleen lezen",
+"vaReturn":"Terug naar mijn account",
+"vaReadOnly":"Alleen lezen: je bekijkt het account van een andere speler.",
+"vaSettings":"Instellingen",
+"vaProfile":"Profiel",
+"vaPac":"PAC: {s} · {d} bestandsdetecties"
 }

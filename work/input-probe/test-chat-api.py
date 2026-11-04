@@ -75,6 +75,9 @@ try:
  brd=Client(port)('ideas?sort=top')[1];assert brd['items'][0]['title']=='Ping column first' and not brd['signedIn'] and not brd['staff']
  assert Z('staff/review')[0]==200 and P('staff/review')[0]==403 and 'reviewWaiting' in Z('me')[1] and 'reviewWaiting' not in P('me')[1] and 'reviewWaiting' not in Q('me')[1]
  assert Z('staff/review',{'player':'Player1','status':'approved'})[0]==404  # not waiting
+ # Dev "view as player": the owner sees another account's settings read only (audited); nobody else may
+ st,va=Z('staff/view/Player2');assert st==200 and va['username']=='Player2' and 'settings' in va and 'hash' not in json.dumps(va) and 'email' not in va
+ assert P('staff/view/Player2')[0]==403 and Q('staff/view/zibi')[0]==403 and Z('staff/view/Nobody99')[0]==404
  # nothing secret in responses
  for c in (Z,P,Q):assert 'hash' not in json.dumps(c('me')[1]) and 'salt' not in json.dumps(c('me')[1])
 finally:srv.terminate();srv.wait()

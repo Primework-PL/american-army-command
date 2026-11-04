@@ -1638,5 +1638,14 @@
 "joinAskAgain":"Join game volverá a preguntar dónde jugar.",
 "joinLinkGone":"Ese servidor no está en línea ahora.",
 "rvJoinWait":"Tu cuenta está pendiente de aprobación por el equipo. Los servidores se desbloquean al aprobarla.",
-"rvNowApproved":"Tu cuenta está aprobada. ¡Bienvenido, soldado!"
+"rvNowApproved":"Tu cuenta está aprobada. ¡Bienvenido, soldado!",
+"vaMenu":"Ver como jugador",
+"vaPrompt":"¿Qué cuenta quieres ver? (solo lectura)",
+"vaGo":"Ver",
+"vaBanner":"Cuenta de {n} · solo lectura",
+"vaReturn":"Volver a mi cuenta",
+"vaReadOnly":"Solo lectura: estás viendo la cuenta de otro jugador.",
+"vaSettings":"Ajustes",
+"vaProfile":"Perfil",
+"vaPac":"PAC: {s} · {d} detecciones de archivos"
 }

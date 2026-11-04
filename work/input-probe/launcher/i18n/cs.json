@@ -1638,5 +1638,14 @@
 "joinAskAgain":"Join game se znovu zeptá, kde hrát.",
 "joinLinkGone":"Ten server teď není online.",
 "rvJoinWait":"Tvůj účet čeká na schválení týmem. Servery se odemknou po schválení.",
-"rvNowApproved":"Tvůj účet je schválen. Vítej, vojáku!"
+"rvNowApproved":"Tvůj účet je schválen. Vítej, vojáku!",
+"vaMenu":"Zobrazit jako hráč",
+"vaPrompt":"Čí účet chceš zobrazit? (jen pro čtení)",
+"vaGo":"Zobrazit",
+"vaBanner":"Účet {n} · jen pro čtení",
+"vaReturn":"Zpět na můj účet",
+"vaReadOnly":"Jen pro čtení: prohlížíš účet jiného hráče.",
+"vaSettings":"Nastavení",
+"vaProfile":"Profil",
+"vaPac":"PAC: {s} · {d} nálezů souborů"
 }

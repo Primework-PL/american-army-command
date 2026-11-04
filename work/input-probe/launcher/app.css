@@ -1398,3 +1398,12 @@ body.hub .page-view .page{padding:var(--frame-top) var(--frame-x) calc(var(--fra
 .join-with{display:block;margin:8px 0 0 auto;padding:0;border:0;background:none;color:var(--aac-text-3,#8c949c);font:inherit;font-size:12.5px;cursor:pointer;text-decoration:underline dotted}
 .join-with:hover{color:var(--aac-gold-text)}
 @media (max-width:560px){.jc-tiles{grid-template-columns:1fr}}
+
+/* Dev "view as player" (launcher.js paintViewAs): bar on top, Settings read only */
+.view-as-bar{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:45;display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;max-width:calc(100vw - 24px);padding:10px 14px;border-radius:14px;background:rgba(40,16,16,.95);border:1px solid rgba(224,96,90,.6);box-shadow:0 12px 30px rgba(0,0,0,.5);color:#f3ead6}
+.view-as-bar strong{display:flex;align-items:center;gap:8px;font-family:var(--aac-font-display);letter-spacing:.05em;text-transform:uppercase}
+.view-as-bar strong .flag{width:20px;height:14px;border-radius:2px}
+.va-pac{font-size:12.5px;padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.08)}.va-pac.st-cheater{background:rgba(224,96,90,.25);color:#ffb3ad}.va-pac.st-linked{background:rgba(230,150,60,.25);color:#ffd29a}.va-pac.st-clean{background:rgba(110,160,230,.2);color:#b9d2f5}
+.va-form{display:flex;gap:10px;margin-top:16px}.va-form .input{flex:1}
+#settingsOverlay.view-as input,#settingsOverlay.view-as select,#settingsOverlay.view-as textarea{pointer-events:none;opacity:.75}
+#settingsOverlay.view-as #settingsSave,#settingsOverlay.view-as #settingsReset,#settingsOverlay.view-as #iniClear{display:none}

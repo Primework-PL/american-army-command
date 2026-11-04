@@ -44,7 +44,7 @@ async function loadPack(l){if(l==='en'||l==='en-GB'||l==='pl'||PACKS[l])return;t
 const browserLang=()=>{for(const l of navigator.languages||[navigator.language]){const s=String(l||'').toLowerCase();if(s==='en-gb'||s==='en-ie')return 'en-GB';const c=s.split('-')[0];if(LANGS[c])return c;}return 'en';};
 // Texts the launcher needs that are not on the design screens (messages and states).
 const EXTRA={
- joinHowT:{en:'How do you want to play?',pl:'Jak chcesz zagrać?'},joinAppName:{en:'AAO285 app',pl:'Aplikacja AAO285'},joinAppSubWin:{en:'Installed launcher for Windows: the original game, best performance',pl:'Zainstalowany launcher dla Windows: oryginalna gra, najlepsza wydajność'},joinAppSubMac:{en:'Installed launcher for macOS',pl:'Zainstalowany launcher dla macOS'},joinBrowserName:{en:'Browser',pl:'Przeglądarka'},joinBrowserSub:{en:'Right here, nothing to install',pl:'Tutaj, bez instalowania'},joinRemember:{en:'Remember my choice',pl:'Zapamiętaj mój wybór'},joinAppOpening:{en:'Opening the AAO285 app...',pl:'Otwieram aplikację AAO285...'},joinAppMissing:{en:'The app did not open. Not installed yet, or older than 0.1.9?',pl:'Aplikacja się nie otworzyła. Nie jest zainstalowana albo jest starsza niż 0.1.9?'},joinAppDownload:{en:'Download the app',pl:'Pobierz aplikację'},joinBrowserInstead:{en:'Play in the browser',pl:'Zagraj w przeglądarce'},joinWithNow:{en:'Joining with: {w} · change',pl:'Dołączanie: {w} · zmień'},joinWithChange:{en:'Ask me again next time',pl:'Pytaj ponownie następnym razem'},joinAskAgain:{en:'Join game will ask again where to play.',pl:'Join game znów zapyta, gdzie grać.'},joinLinkGone:{en:'That server is not online right now.',pl:'Ten serwer nie jest teraz online.'},rvJoinWait:{en:'Your account is awaiting approval by the staff. Servers unlock once it is approved.',pl:'Twoje konto czeka na akceptację administratora. Serwery odblokują się po akceptacji.'},rvNowApproved:{en:'Your account is approved. Welcome, Soldier!',pl:'Twoje konto zostało zaakceptowane. Witaj, żołnierzu!'},rvStep1:{en:'Account created',pl:'Konto utworzone'},rvStep2:{en:'E-mail confirmed',pl:'E-mail potwierdzony'},rvStep3:{en:'Approved by staff',pl:'Akceptacja admina'},rvHide:{en:'Minimize',pl:'Zwiń'},rvPendingT:{en:'Awaiting approval',pl:'Czeka na akceptację'},rvPending:{en:'Usually within 24 h. We will e-mail you.',pl:'Zwykle do 24 h. Dostaniesz maila.'},rvRejectedT:{en:'Account not approved',pl:'Konto nie zostało zaakceptowane'},rvRejected:{en:'The reason is in your e-mail. Questions: admin@aao285.gg',pl:'Powód jest w mailu. Pytania: admin@aao285.gg'},rvResend:{en:'Resend link',pl:'Wyślij link ponownie'},
+ joinHowT:{en:'How do you want to play?',pl:'Jak chcesz zagrać?'},joinAppName:{en:'AAO285 app',pl:'Aplikacja AAO285'},joinAppSubWin:{en:'Installed launcher for Windows: the original game, best performance',pl:'Zainstalowany launcher dla Windows: oryginalna gra, najlepsza wydajność'},joinAppSubMac:{en:'Installed launcher for macOS',pl:'Zainstalowany launcher dla macOS'},joinBrowserName:{en:'Browser',pl:'Przeglądarka'},joinBrowserSub:{en:'Right here, nothing to install',pl:'Tutaj, bez instalowania'},joinRemember:{en:'Remember my choice',pl:'Zapamiętaj mój wybór'},joinAppOpening:{en:'Opening the AAO285 app...',pl:'Otwieram aplikację AAO285...'},joinAppMissing:{en:'The app did not open. Not installed yet, or older than 0.1.9?',pl:'Aplikacja się nie otworzyła. Nie jest zainstalowana albo jest starsza niż 0.1.9?'},joinAppDownload:{en:'Download the app',pl:'Pobierz aplikację'},joinBrowserInstead:{en:'Play in the browser',pl:'Zagraj w przeglądarce'},joinWithNow:{en:'Joining with: {w} · change',pl:'Dołączanie: {w} · zmień'},joinWithChange:{en:'Ask me again next time',pl:'Pytaj ponownie następnym razem'},joinAskAgain:{en:'Join game will ask again where to play.',pl:'Join game znów zapyta, gdzie grać.'},joinLinkGone:{en:'That server is not online right now.',pl:'Ten serwer nie jest teraz online.'},vaMenu:{en:'View as player',pl:'Podgląd konta gracza'},vaPrompt:{en:'Whose account do you want to view? (read only)',pl:'Czyje konto chcesz podejrzeć? (tylko podgląd)'},vaGo:{en:'View',pl:'Podejrzyj'},vaBanner:{en:'Viewing {n} · read only',pl:'Podgląd konta {n} · tylko odczyt'},vaReturn:{en:'Back to my account',pl:'Wróć do mojego konta'},vaReadOnly:{en:'Read only: you are viewing another player\'s account.',pl:'Tylko podgląd: oglądasz konto innego gracza.'},vaSettings:{en:'Settings',pl:'Ustawienia'},vaProfile:{en:'Profile',pl:'Profil'},vaPac:{en:'PAC: {s} · {d} file detections',pl:'PAC: {s} · wykryte pliki: {d}'},rvJoinWait:{en:'Your account is awaiting approval by the staff. Servers unlock once it is approved.',pl:'Twoje konto czeka na akceptację administratora. Serwery odblokują się po akceptacji.'},rvNowApproved:{en:'Your account is approved. Welcome, Soldier!',pl:'Twoje konto zostało zaakceptowane. Witaj, żołnierzu!'},rvStep1:{en:'Account created',pl:'Konto utworzone'},rvStep2:{en:'E-mail confirmed',pl:'E-mail potwierdzony'},rvStep3:{en:'Approved by staff',pl:'Akceptacja admina'},rvHide:{en:'Minimize',pl:'Zwiń'},rvPendingT:{en:'Awaiting approval',pl:'Czeka na akceptację'},rvPending:{en:'Usually within 24 h. We will e-mail you.',pl:'Zwykle do 24 h. Dostaniesz maila.'},rvRejectedT:{en:'Account not approved',pl:'Konto nie zostało zaakceptowane'},rvRejected:{en:'The reason is in your e-mail. Questions: admin@aao285.gg',pl:'Powód jest w mailu. Pytania: admin@aao285.gg'},rvResend:{en:'Resend link',pl:'Wyślij link ponownie'},
  frWants:{en:'wants to be your friend',pl:'chce zostać Twoim znajomym'},frAccept:{en:'Accept',pl:'Akceptuj'},frDecline:{en:'Decline',pl:'Odrzuć'},frBlock:{en:'Block',pl:'Zablokuj'},frSent:{en:'Friend request sent to {n}.',pl:'Wysłano zaproszenie do {n}.'},
  emailRequired:{en:'Enter your email address: the confirmation link goes there.',pl:'Wpisz swój adres e-mail: wyślemy na niego link potwierdzający.'},
  maintRestart:{en:'Update: the game servers restart in {t}. Rejoin afterwards (the launcher updates itself).',pl:'Aktualizacja: serwery gry zrestartują się za {t}. Potem wejdź ponownie (launcher zaktualizuje się sam).'},maintSoon:{en:'Update in {t}.',pl:'Aktualizacja za {t}.'},
@@ -267,7 +267,7 @@ const SAMPLES=await (await fetch(new URL('design-samples.json',import.meta.url))
 await loadPack(lang);
 const loc=()=>LANGS[lang]?.[1]||lang;// locale for dates and numbers
 const t=(k,vars)=>{const e=EXTRA[k]||STRINGS[k];let v=PACKS[lang]?.[k]??(e?(e[lang]??e.en):k);/* en-GB uses the English texts */if(vars)for(const [a,b] of Object.entries(vars))v=v.split('{'+a+'}').join(b);return v;};
-function applyLanguage(){document.documentElement.lang=lang;ideasUI?.paint();try{paintReview();paintJoinWith();}catch{}$$('#language [data-lang]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lang===lang)));{const cur=$(`#language [data-lang="${lang}"]`),box=$('#langCurrent');if(cur&&box){box.querySelector('.lang-flag').innerHTML=cur.querySelector('svg,img').outerHTML;box.querySelector('.lang-name').textContent=LANGS[lang]?.[0]||lang;}}
+function applyLanguage(){document.documentElement.lang=lang;ideasUI?.paint();try{paintReview();paintJoinWith();paintViewAsMenu();paintViewAs();}catch{}$$('#language [data-lang]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lang===lang)));{const cur=$(`#language [data-lang="${lang}"]`),box=$('#langCurrent');if(cur&&box){box.querySelector('.lang-flag').innerHTML=cur.querySelector('svg,img').outerHTML;box.querySelector('.lang-name').textContent=LANGS[lang]?.[0]||lang;}}
  $$('[data-i18n]').forEach(el=>el.textContent=t(el.dataset.i18n));$$('[data-i18n-html]').forEach(el=>el.innerHTML=t(el.dataset.i18nHtml));
  $$('[data-i18n-placeholder]').forEach(el=>{el.placeholder=t(el.dataset.i18nPlaceholder);el.setAttribute('aria-label',el.placeholder);});$$('[data-i18n-aria]').forEach(el=>{el.setAttribute('aria-label',t(el.dataset.i18nAria));if(el.hasAttribute('title'))el.title=t(el.dataset.i18nAria);});setAuthMode(authMode);renderMe();clanUI?.paintMenu();bugUI?.paint();mmUI?.paintAll();renderServers();if(!$('#pageView').classList.contains('hidden'))renderRoute();}
 
@@ -295,7 +295,7 @@ const monthYear=ts=>/^(pl|cs|hr)$/.test(lang)?new Date(ts*1000).toLocaleDateStri
 {const tb=document.querySelector('.topbar');if(tb&&'ResizeObserver' in window)new ResizeObserver(()=>document.documentElement.style.setProperty('--topbar-h',tb.offsetHeight+'px')).observe(tb);}
 const DESKTOP=typeof window.aao285Desktop?.gate==='function'?window.aao285Desktop:null;
 // Desktop app: its version under the side menu (owner, 4 Nov) and toasts while it updates itself in the background.
-if(DESKTOP){DESKTOP.info?.().then(i=>{if(!i?.version)return;const p=document.createElement('p');p.className='hub-version hub-launcher-ver';p.textContent='Launcher v'+i.version+(i.build?' · '+i.build:'');
+if(DESKTOP){DESKTOP.info?.().then(i=>{if(!i?.version)return;const p=document.createElement('p');p.className='hub-version hub-launcher-ver';p.textContent='Launcher v'+i.version;/* no build hash (owner, 4 Nov) */
   const v=document.querySelector('.hub-version');if(v)v.after(p);}).catch(()=>{});
  // a downloaded update waits for the player: a bar 'Launcher <v> is ready · Restart now / Later' (Later: it installs when
  // AAO285 is closed); never a restart by itself (4 Nov: a player in the queue lost his launcher)
@@ -319,6 +319,30 @@ if(DESKTOP){DESKTOP.info?.().then(i=>{if(!i?.version)return;const p=document.cre
 // servers, matches and chat answer 403 with the same text. The bar offers to resend the confirmation link.
 // Card (owner, 4 Nov: "too primitive, fewer words"): animated badge, a short line and three steps (account created,
 // e-mail confirmed, approved by staff); it folds into a small pill (remembered for the tab session).
+// Dev "view as player" (owner, 4 Nov): the developer account looks at another player's account read only - the Settings
+// window (video, audio, controls, game, ini files) with that player's values, his profile and PAC status - to check
+// for forbidden settings; nothing is saved and nobody plays as him. A bar on top says whose account it is and leads
+// back. Server: GET /api/staff/view/<name> (owner only, audited).
+let viewAs=null;
+function paintViewAs(){let b=document.getElementById('viewAsBar');
+ if(!viewAs){b?.remove();document.body.classList.remove('viewing-as');return;}
+ if(!b){b=el('div','view-as-bar');b.id='viewAsBar';b.setAttribute('role','status');document.body.appendChild(b);}document.body.classList.add('viewing-as');
+ const who=el('strong','',t('vaBanner',{n:viewAs.username}));if(viewAs.country)who.prepend(flagImg(viewAs.country));
+ const pac=el('span','va-pac st-'+(viewAs.pacStatus||'clean'),t('vaPac',{s:viewAs.pacStatus||'-',d:viewAs.pac?.detections?.length||0}));
+ const btn=(l,fn,cls='btn btn-outline btn-small')=>{const x=el('button',cls,l);x.type='button';x.onclick=fn;return x;};
+ b.replaceChildren(who,pac,btn(t('vaSettings'),()=>open('settings')),btn(t('vaProfile'),()=>{closeAll();go('#/tracker/'+encodeURIComponent(viewAs.username));}),
+  btn(t('vaReturn'),()=>{viewAs=null;paintViewAs();closeAll();toast(t('vaReturn'));},'btn btn-primary btn-small'));}
+async function startViewAs(name){try{viewAs=await api('staff/view/'+encodeURIComponent(name));paintViewAs();open('settings');}catch(e){toast(e.message);}}
+function viewAsPrompt(){let ov=$('#viewAsOverlay');
+ if(!ov){ov=el('div','overlay hidden');ov.id='viewAsOverlay';const w=el('section','window w480 modal');w.id='viewAs';w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');ov.append(w);document.body.append(ov);}
+ const w=$('#viewAs');const f=el('form','va-form');const inp=el('input','input');inp.maxLength=19;inp.placeholder=t('player');inp.setAttribute('aria-label',t('vaPrompt'));
+ const go_=el('button','btn btn-primary',t('vaGo'));go_.type='submit';const h=el('div','modal-head');const hw=el('div');hw.append(el('h2','',t('vaMenu')),el('p','sub',t('vaPrompt')));
+ const cl=el('button','btn btn-outline',t('close'));cl.type='button';cl.dataset.close='';h.append(hw,cl);f.append(inp,go_);f.onsubmit=e=>{e.preventDefault();const n=inp.value.trim();if(n){closeAll();startViewAs(n);}};
+ w.replaceChildren(h,f);open('viewAs');setTimeout(()=>inp.focus(),0);}
+function paintViewAsMenu(){const grp=$('#staffMenuGroup');let b=$('#staffViewAsItem');const owner=me?.staff?.role==='owner';
+ if(!owner){b?.remove();if(viewAs){viewAs=null;paintViewAs();}return;}if(!grp)return;
+ if(!b){b=el('button','menu-item');b.type='button';b.id='staffViewAsItem';b.setAttribute('role','menuitem');b.innerHTML='<svg class="mi-ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';b.append(el('span',''));b.onclick=()=>{$('#userMenu')?.classList.add('hidden');viewAsPrompt();};grp.append(b);}
+ b.querySelector('span').textContent=t('vaMenu');grp.classList.remove('hidden');}
 let reviewPoll=null;
 function paintReview(){let b=document.getElementById('reviewBar');const st=me?.review;
  if(st==='pending'&&!reviewPoll){reviewPoll=setInterval(()=>{if(!document.hidden&&me?.review==='pending')refreshMe();},60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&me?.review==='pending')refreshMe();});}
@@ -347,7 +371,7 @@ async function refreshMe(){try{me=await api('me');}catch{me=null;}
  paintReview();
  DESKTOP?.gate({signedIn:!!me,name:me?.username||''}).catch(()=>{});
  OFFLINE?.signedIn(!!me);// phones: Game files screen after sign-in (offline-files.mjs)
- clanUI?.refresh();bugUI?.refresh(false);ideasUI?.paint();
+ clanUI?.refresh();bugUI?.refresh(false);ideasUI?.paint();paintViewAsMenu();
  if(me)try{const p=await api('stats/player/'+encodeURIComponent(me.username));me.stats={...me.stats,honor:p.stats.honor.level};me.rank=p.stats.rank;}catch{}
  if(me?.settings?.language&&me.settings.language!==lang&&LANGS[me.settings.language]){await loadPack(me.settings.language);lang=me.settings.language;localStorage.setItem('aaLang',lang);applyLanguage();}else renderMe();}
 // Sign-in code for AAO285 Classic (desktop/xp; accounts.py new_login_code): one active code per account, shown in
@@ -843,8 +867,8 @@ function showSettingsTab(id){settingsTab=id;$$('#settingsNav [data-tab]').forEac
 
 let iniDraft={},iniTab='ArmyOps.ini';
 function localSettings(){return {...DEFAULTS,...(me?.settings||JSON.parse(localStorage.getItem('aaSettings')||'{}'))};}
-async function loadSettingsForm(){if(MOBILE&&!localSettings().mobileSetup)await mobileFirstRun();if(MOBILE&&!window.aaDeviceTier)window.aaDeviceTier=await deviceTier();const s=localSettings();for(const k of FIELD_KEYS)setField(k,s[k]);iniDraft={...(s.ini||{})};iniTab=null;showIni('ArmyOps.ini');$('#settingsError').textContent='';
- $('#iniSyncNote').textContent=t('iniSync',{name:me?.username||''});$('#iniSyncState').textContent=me?t('iniSaved'):'';
+async function loadSettingsForm(){if(MOBILE&&!viewAs&&!localSettings().mobileSetup)await mobileFirstRun();if(MOBILE&&!window.aaDeviceTier)window.aaDeviceTier=await deviceTier();const s=viewAs?{...DEFAULTS,...(viewAs.settings||{})}:localSettings();$('#settingsOverlay')?.classList.toggle('view-as',!!viewAs);for(const k of FIELD_KEYS)setField(k,s[k]);iniDraft={...(s.ini||{})};iniTab=null;showIni('ArmyOps.ini');$('#settingsError').textContent='';
+ $('#iniSyncNote').textContent=t('iniSync',{name:viewAs?.username||me?.username||''});$('#iniSyncState').textContent=me?t('iniSaved'):'';
  if(MOBILE){const o=normalizeLayout(savedTouchLayout()).opts;setField('touchLook',o.look);setField('touchAim',o.aim);setField('touchGyro',o.gyro);setField('touchGyroSens',o.gyroSens);setField('uiLanguage',lang);
   if(!$('#settingsNav [data-tab="'+settingsTab+'"]'))settingsTab='video';}
  showSettingsTab(settingsTab);
@@ -858,8 +882,8 @@ $('#iniFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(
 $('#iniExport').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([$('#iniText').value],{type:'text/plain'}));a.download=iniTab;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);};
 $('#iniDefault').onclick=async()=>{const r=await fetch(iniTab==='ArmyOps.ini'?'/Default.ini':'/User.ini');if(r.ok)$('#iniText').value=await r.text();else $('#settingsError').textContent=t('iniMissing',{f:iniTab});};
 $('#iniClear').onclick=()=>{$('#iniText').value='';};
-$('#settingsReset').onclick=()=>{for(const k of FIELD_KEYS)setField(k,DEFAULTS[k]);iniDraft={};$('#iniText').value='';};
-$('#settingsSave').onclick=async()=>{iniDraft[iniTab]=$('#iniText').value;const s={};for(const k of FIELD_KEYS)s[k]=getField(k);s.ini=Object.fromEntries(Object.entries(iniDraft).filter(([,v])=>v.trim()));
+$('#settingsReset').onclick=()=>{if(viewAs)return toast(t('vaReadOnly'));for(const k of FIELD_KEYS)setField(k,DEFAULTS[k]);iniDraft={};$('#iniText').value='';};
+$('#settingsSave').onclick=async()=>{if(viewAs)return toast(t('vaReadOnly'));iniDraft[iniTab]=$('#iniText').value;const s={};for(const k of FIELD_KEYS)s[k]=getField(k);s.ini=Object.fromEntries(Object.entries(iniDraft).filter(([,v])=>v.trim()));
  // Phones: the preset sets the texture level (its row is hidden there); look / aim / gyro go into the touch layout.
  if(MOBILE){s.textureQuality=GFX_PRESETS[s.graphicsPreset]?.textureQuality||s.textureQuality;const l=normalizeLayout(savedTouchLayout());
   const o={look:getField('touchLook'),aim:getField('touchAim'),gyro:getField('touchGyro'),gyroSens:getField('touchGyroSens')};

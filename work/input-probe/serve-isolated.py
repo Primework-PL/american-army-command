@@ -297,6 +297,20 @@ class Handler(SimpleHTTPRequestHandler):
     u=ACCOUNTS.user(t);q=dict(urllib.parse.parse_qsl(urllib.parse.urlsplit(self.path).query))
     try:return self._json(200,GIFS.search(u['id'],q.get('q',''),q.get('offset',0)))
     except GifError as e:return self._json(e.status,{'error':str(e)})
+   # Dev "view as player" (owner, 4 Nov): the owner (dev) looks at another account read-only - its launcher settings
+   # (video, audio, controls, game), saved ini files, PAC status and game-file detections - to check for forbidden
+   # settings. Nothing can be changed or played as that player; every view is in the audit log.
+   if method=='GET' and path.startswith('/api/staff/view/'):
+    u=ACCOUNTS.user(t)
+    if ACCOUNTS.role(u)!='owner':return self._json(403,{'error':'Only the developer account can view other accounts'})
+    v=ACCOUNTS.find(urllib.parse.unquote(path.rsplit('/',1)[1]))
+    if not v:return self._json(404,{'error':'No such player'})
+    try:pac=PAC.profile(v['username'])
+    except Exception:pac=None
+    STAFF.audit(u,'account.view',v['username'],None,self.headers.get('X-Real-IP') or self.client_address[0])
+    return self._json(200,{'username':v['username'],'country':v.get('country'),'created':v.get('created'),'role':ACCOUNTS.role(v),'review':(v.get('review') or {}).get('status'),
+     'lastSeen':ACCOUNTS.last_seen(v),'online':ACCOUNTS.is_online(v['username']),'settings':v.get('settings') or {},
+     'pacStatus':PAC.player_status(v) if pac is not None else None,'pac':{'detections':(pac or {}).get('detections',[])[:50],'bans':(pac or {}).get('bans',[])[:20]} if pac else None})
    if method=='GET' and path.startswith('/api/staff/card/'):
     u=ACCOUNTS.user(t)
     try:c=STAFF.card(u,urllib.parse.unquote(path.rsplit('/',1)[1]))
