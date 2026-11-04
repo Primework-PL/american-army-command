@@ -100,3 +100,11 @@ n=len(p.data['logins']);p.heartbeat(H,'192.0.2.50','e'*64,['AA:00:00:00:00:77'],
 p.pac_ban('charlie','anticheat','Aimbot (test)',None,'owner')
 assert p.heartbeat(H,'192.0.2.50','e'*64,['AA:00:00:00:00:77'],'xp')['banned'] is True
 print('test-pac10: heartbeat checks passed')
+
+# carrier NAT: the app checks in from one address, the game comes from another of the same provider network
+t2=int(time.time());V=acc.find('delta')
+p.record(V,'176.124.190.10','desktop-win32',now=t2-20)
+assert p.recent_account('176.124.190.7','delta')['username']=='delta'
+assert p.recent_account('176.124.190.7','nobody') is None and p.recent_account('81.2.3.4','delta') is None
+assert p.last_beat(V,'176.124.190.7') is not None
+print('test-pac10: carrier NAT checks passed')

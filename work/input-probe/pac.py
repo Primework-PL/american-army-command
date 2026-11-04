@@ -378,17 +378,29 @@ class Pac:
    'bans':self.ban_history(u),'activeBan':self.accounts.active_ban(u),'netBans':nb,
    'detections':[d for d in reversed(self.data['detections']) if d.get('playerId')==uid or d['player'].lower()==u['username'].lower()][:100]}
  APP_SOURCES=('desktop','xp','game','pac')
+ @staticmethod
+ def same_net(a,b):
+  """Same provider network: IPv4 /16, IPv6 /48. Carrier NAT hands one home several public addresses (4 Nov: the app
+  checked in from 176.124.190.10, the game came from .7), so the game's IP is not always the app's."""
+  a,b=str(a or ''),str(b or '')
+  if not a or not b:return False
+  if ':' in a or ':' in b:return a.split(':')[:3]==b.split(':')[:3]
+  return a.split('.')[:2]==b.split('.')[:2]
  def recent_account(self,ip,name=None,within=6*3600,now=None):
   """Account whose desktop app / XP launcher checked in from this IP lately: who a native PC client is (the original
   ArmyOps.exe has no session of its own). Several players behind one router: the one whose name is the in-game name.
   None when no app came from there."""
-  now=now or time.time();first=None;n=str(name or '').lower()
+  now=now or time.time();first=None;near=None;n=str(name or '').lower()
   for x in reversed(self.data['logins']):
    if now-x['last']>within:break
-   if x['ip']==ip and str(x.get('src','')).startswith(self.APP_SOURCES):
+   if not str(x.get('src','')).startswith(self.APP_SOURCES):continue
+   if x['ip']==ip:
     if not n or str(x.get('name','')).lower()==n:return self.accounts.by_id(x['u'])
     first=first or x
-  return self.accounts.by_id(first['u']) if first else None
+   # the in-game name's own app, from the same network, in the last 15 minutes (carrier NAT)
+   elif n and near is None and str(x.get('name','')).lower()==n and now-x['last']<900 and self.same_net(x['ip'],ip):near=x
+  x=near or first
+  return self.accounts.by_id(x['u']) if x else None
  # ---------- heartbeat while the game runs ----------
  def heartbeat(self,user,ip,hwid=None,macs=None,source='desktop',now=None):
   """The app says every 60 s that this computer still runs the game through the launcher. Marks the account as using a
@@ -407,7 +419,7 @@ class Pac:
   """Seconds since this account's app last checked in from this IP (None: never)."""
   uid=user.get('id') if user else None
   for x in reversed(self.data['logins']):
-   if x['u']==uid and x['ip']==ip and str(x.get('src','')).startswith(self.APP_SOURCES):return max(0,int(time.time()-x['last']))
+   if x['u']==uid and self.same_net(x['ip'],ip) and str(x.get('src','')).startswith(self.APP_SOURCES):return max(0,int(time.time()-x['last']))
   return None
  def netbans_view(self):
   now=time.time();return [b for b in reversed(self.data['netbans']) if b.get('until') is None or b['until']>now][:500]
