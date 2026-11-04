@@ -141,6 +141,26 @@ static void fast_actions(HANDLE h,DWORD engine){double v=0,z=0;SIZE_T n;DWORD ol
  if(WriteProcessMemory(h,a,&z,8,&n))log_line("action delay 0.2 s -> 0 (fast grenade draw)");else log_line("action delay write failed %lu",GetLastError());
  VirtualProtectEx(h,a,8,old,&tmp);}
 
+/* Fast grenade switch (owner, 4 Nov): AGP.HumanController.Grenade answers a grenade key during a throw with "You haven't
+   finished throwing the last grenade." and returns; its block [08 <name:4> 28 "<text>" 00 16 15 1c] becomes AA's
+   EX_Nothing (0x1c, a no-op statement) in the loaded bytecode. AGP.u loads after the detach: a thread searches the
+   game's private read/write memory every 2 s (up to 2 min). Same as aao285-run.cs GrenadeRule. */
+static int grenade_rule(HANDLE h){static const char T[]="You haven't finished throwing the last grenade.";const int tl=(int)sizeof T-1;
+ MEMORY_BASIC_INFORMATION m;unsigned char *buf=malloc(1<<20);ULONG_PTR a=0x10000;int patched=0;if(!buf)return 0;
+ while(VirtualQueryEx(h,(LPCVOID)a,&m,sizeof m)==sizeof m){ULONG_PTR b=(ULONG_PTR)m.BaseAddress,size=m.RegionSize;if(!size)break;
+  if(m.State==MEM_COMMIT&&m.Type==MEM_PRIVATE&&(m.Protect==PAGE_READWRITE||m.Protect==PAGE_EXECUTE_READWRITE)){ULONG_PTR o;
+   for(o=0;o<size;o+=(1<<20)-(tl+16)){SIZE_T len=size-o<(1<<20)?size-o:(1<<20),got=0;int i;if(len<=(SIZE_T)(tl+16)||!ReadProcessMemory(h,(LPCVOID)(b+o),buf,len,&got))break;
+    for(i=6;i+tl+4<=(int)got;i++){int e;if(buf[i]!='Y'||buf[i-1]!=0x28||buf[i-6]!=0x08||memcmp(buf+i,T,tl))continue;e=i+tl;
+     if(buf[e]!=0||buf[e+1]!=0x16||buf[e+2]!=0x15||buf[e+3]!=0x1c)continue;{unsigned char f[96];SIZE_T w;memset(f,0x1c,sizeof f);
+      if(e+4-(i-6)<=(int)sizeof f&&WriteProcessMemory(h,(LPVOID)(b+o+i-6),f,e+4-(i-6),&w))patched++;}}
+    if(len<(1<<20))break;}}
+  if(b+size<=a)break;a=b+size;}
+ free(buf);return patched;}
+static DWORD WINAPI grenade_thread(LPVOID p){HANDLE h=(HANDLE)p;int i,n;
+ for(i=0;i<60;i++){Sleep(2000);if(WaitForSingleObject(h,0)==WAIT_OBJECT_0)return 0;n=grenade_rule(h);
+  if(n>0){log_line("grenade switch while throwing allowed (%d script copies patched)",n);return 0;}}
+ log_line("grenade rule not found in 2 min");return 0;}
+
 static BOOL CALLBACK close_wnd(HWND w,LPARAM pid){DWORD p;GetWindowThreadProcessId(w,&p);if(p==(DWORD)pid&&IsWindowVisible(w))PostMessageW(w,WM_CLOSE,0,0);return TRUE;}
 static void close_game(void){DWORD t;if(!g_proc)return;EnumWindows(close_wnd,(LPARAM)g_pid);
  for(t=0;t<80;t++){if(WaitForSingleObject(g_proc,100)==WAIT_OBJECT_0)return;}TerminateProcess(g_proc,0);}
@@ -214,6 +234,7 @@ static DWORD WINAPI game_thread(LPVOID p){
    DWORD x=e.u.Exception.ExceptionRecord.ExceptionCode;status=(x==0x80000003u||x==0x4000001Fu)?DBG_CONTINUE:DBG_EXCEPTION_NOT_HANDLED;
   }else if(e.dwDebugEventCode==EXIT_PROCESS_DEBUG_EVENT){log_line("game exited during start");ContinueDebugEvent(e.dwProcessId,e.dwThreadId,DBG_CONTINUE);break;}
   ContinueDebugEvent(e.dwProcessId,e.dwThreadId,status);}
+ {HANDLE gt=CreateThread(NULL,0,grenade_thread,pi.hProcess,0,NULL);if(gt)CloseHandle(gt);}
  {HANDLE w=CreateThread(NULL,0,watch_thread,NULL,0,NULL);
   WaitForSingleObject(pi.hProcess,INFINITE);GetExitCodeProcess(pi.hProcess,&code);log_line("game exited, code %lu",code);
   WaitForSingleObject(w,3000);CloseHandle(w);}

@@ -73,8 +73,15 @@ function watchRankIcons(session){const now=performance.now();if(!session.groupIc
  if(r.ok){rankIcons.next=now+60000;if(!rankIcons.done||r.failed){rankIcons.done=true;self.postMessage({status:'LOG',line:'[rank icons] '+r.entries+' scoreboard icons, '+r.patched+' lists updated'+(r.failed?', '+r.failed+' skipped: '+r.lastError:'')});}return;}
  rankIcons.next=now+2000;if(/not loaded/.test(r.error))return;
  if(++rankIcons.fails>=5)self.postMessage({status:'LOG',line:'[rank icons] off: '+r.error});}
+// Fast grenade switch (test-core grenadeRule): once AGP.HumanController.Grenade is loaded its "You haven't finished
+// throwing the last grenade" block becomes a no-op; tried every 2 s until done or 30 tries.
+const grenadeRule={next:0,done:false,tries:0};
+function watchGrenadeRule(session){const now=performance.now();if(grenadeRule.done||!session.grenadeRule||now<grenadeRule.next||grenadeRule.tries>=30)return;
+ grenadeRule.next=now+2000;grenadeRule.tries++;let r;try{r=session.grenadeRule();}catch(err){r={ok:false,error:String(err&&err.message||err)};}
+ if(r.ok){grenadeRule.done=true;self.postMessage({status:'LOG',line:'[launcher] grenade switch while throwing allowed ('+r.length+' bytes at script 0x'+r.at.toString(16)+')'});return;}
+ if(!/not loaded/.test(r.error)){grenadeRule.done=true;self.postMessage({status:'LOG',line:'[launcher] grenade rule unchanged: '+r.error});}}
 function watchSession(session){
- watchRankIcons(session);
+ watchRankIcons(session);watchGrenadeRule(session);
  if(!exitReported&&session.exitRequested?.()){exitReported=true;self.postMessage({status:'LEAVE',reason:'exit'});}
  if(++menuWatch.frames%8||!session.readObject||!session.objectClass)return;
  try{if(!menuWatch.ctrl||!/GUIController$/.test(session.objectClass(menuWatch.ctrl)||'')){menuWatch.ctrl=0;const now=performance.now();if(now-menuWatch.scanAt<5000)return;menuWatch.scanAt=now;

@@ -47,6 +47,26 @@ static class Run{
   bool ok=WriteProcessMemory(h,a,BitConverter.GetBytes(0.0),8,out n);uint tmp;VirtualProtectEx(h,a,new UIntPtr(8),old,out tmp);
   Log(ok?"action delay 0.2 s -> 0 (fast grenade draw)":"action delay write failed "+Marshal.GetLastWin32Error());}
 
+ // Fast grenade switch (owner, 4 Nov): AGP.HumanController.Grenade answers a grenade key during a throw with "You haven't
+ // finished throwing the last grenade." and returns. Its block in the loaded script bytecode is
+ // [08 <name:4> 28 "<text>" 00 16 15 1c] (ClientMessage(text); return); every byte becomes AA's EX_Nothing (0x1c), a no-op
+ // statement (same as test-core.mjs grenadeRule). AGP.u loads after the helper detaches, so a thread searches the game's
+ // private read/write memory every 2 s (up to 2 min) and patches each exact match.
+ [StructLayout(LayoutKind.Sequential)] struct MBI{public IntPtr BaseAddress,AllocationBase;public uint AllocationProtect,a1;public IntPtr RegionSize;public uint State,Protect,Type,a2;}
+ [DllImport("kernel32",SetLastError=true)] static extern UIntPtr VirtualQueryEx(IntPtr h,IntPtr a,out MBI m,UIntPtr n);
+ static readonly byte[] GRENADE_TEXT=Encoding.ASCII.GetBytes("You haven't finished throwing the last grenade.");
+ static int GrenadeRule(IntPtr h){int patched=0;long a=0x10000;MBI m;var buf=new byte[1<<20];int tl=GRENADE_TEXT.Length;
+  while(a<0x100000000L&&VirtualQueryEx(h,new IntPtr(a),out m,new UIntPtr((uint)Marshal.SizeOf(typeof(MBI)))).ToUInt64()!=0){
+   long b=m.BaseAddress.ToInt64(),size=m.RegionSize.ToInt64();if(size<=0)break;
+   if(m.State==0x1000&&m.Type==0x20000&&(m.Protect==0x04||m.Protect==0x40))
+    for(long o=0;o<size;o+=buf.Length-(tl+16)){int len=(int)Math.Min(buf.Length,size-o);IntPtr got;if(len<=tl+16||!ReadProcessMemory(h,new IntPtr(b+o),buf,len,out got))break;int n=(int)got.ToInt64();
+     for(int i=6;i+tl+4<=n;i++){if(buf[i]!=(byte)'Y'||buf[i-1]!=0x28||buf[i-6]!=0x08)continue;bool ok=true;for(int k=1;k<tl;k++)if(buf[i+k]!=GRENADE_TEXT[k]){ok=false;break;}
+      int e=i+tl;if(!ok||buf[e]!=0||buf[e+1]!=0x16||buf[e+2]!=0x15||buf[e+3]!=0x1c)continue;
+      var fill=new byte[e+4-(i-6)];for(int k=0;k<fill.Length;k++)fill[k]=0x1c;IntPtr w;if(WriteProcessMemory(h,new IntPtr(b+o+i-6),fill,fill.Length,out w))patched++;}
+     if(len<buf.Length)break;}
+   a=b+size;}
+  return patched;}
+
  // RVA of an exported symbol, read from the DLL file (PE32 export directory).
  static uint ExportRva(string dll,string name){
   byte[] f=File.ReadAllBytes(dll);int pe=BitConverter.ToInt32(f,0x3C);int opt=pe+24;int nsec=BitConverter.ToUInt16(f,pe+6);int optSize=BitConverter.ToUInt16(f,pe+20);
@@ -99,6 +119,9 @@ static class Run{
    }else if(e.code==EXIT_PROCESS){Log("game exited during start");return (int)e.u0.ToInt64();}
    ContinueDebugEvent(e.pid,e.tid,status);
   }
+  {IntPtr hp=pi.hp;var t=new System.Threading.Thread(()=>{for(int i=0;i<60;i++){System.Threading.Thread.Sleep(2000);if(WaitForSingleObject(hp,0)==0)return;
+    int n=GrenadeRule(hp);if(n>0){Log("grenade switch while throwing allowed ("+n+" script copies patched)");return;}}Log("grenade rule not found in 2 min");});
+   t.IsBackground=true;t.Start();}
   WaitForSingleObject(pi.hp,0xFFFFFFFF);uint code;GetExitCodeProcess(pi.hp,out code);Log("game exited, code "+code);return (int)code;
  }
 }
