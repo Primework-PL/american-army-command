@@ -3,6 +3,24 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-04 [MAC] Original ArmyOps.exe on Apple silicon through Wine: joins Official #1, but D3D start crashes
+
+- Asked (coordinator, owner approved): can the real 2.8.5 Windows client run on the Mac through Wine + Rosetta 2 and
+  join our servers, so the macOS launcher could start it like on Windows. Full report: docs/MAC-WINE-TEST.md.
+- Wine: Gcenx builds linked from WineHQ (wine-stable 11.0 and wine-devel 11.21, SHA-256 checked), self-contained,
+  relocatable, WoW64 (no 32-bit Mac code needed), bundle wine-mono and MoltenVK. Rosetta 2 present.
+- Works: menu renders through wined3d/OpenGL at 104-116 fps, DirectSound/CoreAudio and input load;
+  desktop/native/aao285-run.exe runs unchanged under wine-mono and sets the LAN flags; **WineTest1 joined Official #1**
+  (ArmyOps.log "has successfully joined the server", /api/servers playerList WineTest1), left at once, list empty again
+  ~30 s later. User.ini needs bDontRememberUsernameAndPassword=False (as native-game.js already writes).
+- Blocking: the game crashes in UD3D9RenderDevice::Init in ~50% of menu starts, 5/6 server starts, 8/8 offline map
+  starts: access violation in wow64cpu/opengl32 (Wine WoW64 GL thunk, 32-bit buffer mapping). Not fixed by winxp/win7,
+  CSMT off, Vulkan renderer, other vendor id, large-address-aware exe.
+- Next (needs OK for new downloads): test a CrossOver-source build (32-on-64) and DXVK-macOS; target 20/20 starts.
+  Integration plan (bundled runtime ~120-150 MB on first "Play original", SHA-256 in the files manifest, latest.json
+  `wine` key, Rosetta check, LGPL notice + source link in About, browser engine stays fallback) in the doc.
+- Nothing deployed, VDS untouched, original game folder untouched; all Wine processes stopped.
+
 ## 2026-11-04 [MAC] Desktop 0.1.2 for macOS and Linux live; latest.json = 0.1.2
 
 - Built from main (ab5d958 macOS fixes: Window menu, title, --user-data lock, Game Files labels, macOS 15 first-start
