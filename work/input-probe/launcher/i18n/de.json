@@ -1559,11 +1559,11 @@
 "cmReport":"Melden",
 "cmReported":"Gemeldet",
 "cmSignIn":"Melde dich im Launcher an, um zu kommentieren.",
-"rvPendingT":"Rekrutierung wird geprüft",
-"rvPending":"Das AAO285-Team gibt jedes neue Konto von Hand frei, meist innerhalb von 24 Stunden. Du bekommst eine E-Mail, sobald es freigegeben ist. Bis dahin kannst du dich umsehen; Server, Matches und Chat werden mit der Freigabe frei.",
-"rvRejectedT":"Rekrutierung nicht freigegeben",
-"rvRejected":"Der Grund steht in unserer E-Mail. Fragen: admin@aao285.gg.",
-"rvResend":"Bestätigungslink erneut senden",
+"rvPendingT":"Wartet auf Freigabe",
+"rvPending":"Meist innerhalb von 24 h. Wir schicken dir eine E-Mail.",
+"rvRejectedT":"Konto nicht freigegeben",
+"rvRejected":"Der Grund steht in deiner E-Mail. Fragen: admin@aao285.gg",
+"rvResend":"Link erneut senden",
 "ideaEdge":"Änderung vorschlagen",
 "ideaEdgeTip":"Änderung vorschlagen: deine Ideen für Launcher und Spiel",
 "ideaTitleWin":"Vorschläge",
@@ -1617,5 +1617,9 @@
 "rvApproved":"{n} freigegeben: Willkommensmail gesendet",
 "rvRejectedDone":"{n} abgelehnt",
 "rvReject":"Ablehnen",
-"rvApprove":"Freigeben"
+"rvApprove":"Freigeben",
+"rvStep1":"Konto erstellt",
+"rvStep2":"E-Mail bestätigt",
+"rvStep3":"Freigabe durch das Team",
+"rvHide":"Minimieren"
 }

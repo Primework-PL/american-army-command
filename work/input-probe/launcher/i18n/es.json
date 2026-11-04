@@ -1559,11 +1559,11 @@
 "cmReport":"Denunciar",
 "cmReported":"Denunciado",
 "cmSignIn":"Inicia sesión en el launcher para comentar.",
-"rvPendingT":"Alistamiento en revisión",
-"rvPending":"El equipo de AAO285 aprueba cada cuenta nueva a mano, normalmente en 24 horas. Recibirás un correo cuando esté aprobada. Mientras tanto puedes echar un vistazo; servidores, partidas y chat se abren con la aprobación.",
-"rvRejectedT":"Alistamiento no aprobado",
-"rvRejected":"El motivo está en el correo que enviamos. Dudas: admin@aao285.gg.",
-"rvResend":"Reenviar el enlace de confirmación",
+"rvPendingT":"Pendiente de aprobación",
+"rvPending":"Normalmente en 24 h. Te avisaremos por correo.",
+"rvRejectedT":"Cuenta no aprobada",
+"rvRejected":"El motivo está en tu correo. Dudas: admin@aao285.gg",
+"rvResend":"Reenviar enlace",
 "ideaEdge":"Sugerir un cambio",
 "ideaEdgeTip":"Sugerir un cambio: tus ideas para el launcher y el juego",
 "ideaTitleWin":"Sugerencias",
@@ -1617,5 +1617,9 @@
 "rvApproved":"{n} aprobado: correo de bienvenida enviado",
 "rvRejectedDone":"{n} rechazado",
 "rvReject":"Rechazar",
-"rvApprove":"Aprobar"
+"rvApprove":"Aprobar",
+"rvStep1":"Cuenta creada",
+"rvStep2":"Correo confirmado",
+"rvStep3":"Aprobación del equipo",
+"rvHide":"Minimizar"
 }

@@ -1299,8 +1299,31 @@ body.hub .page-view .page{padding:var(--frame-top) var(--frame-x) calc(var(--fra
 .maint-bar{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:130;max-width:min(760px,calc(100vw - 24px));padding:10px 18px;border-radius:10px;background:rgba(60,40,10,.96);border:1px solid var(--aac-gold);color:#ffe6b0;font-weight:600;font-size:14px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.5)}
 
 /* account review (launcher.js paintReview) */
-.review-bar{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:119;display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;max-width:min(860px,calc(100vw - 24px));padding:12px 18px;border-radius:10px;background:rgba(18,20,23,.96);border:1px solid rgba(217,164,65,.5);box-shadow:0 10px 30px rgba(0,0,0,.5);font-size:14px;color:var(--aac-text-2)}
-.review-bar strong{color:var(--aac-gold-text);font-family:var(--aac-font-display);letter-spacing:.08em;text-transform:uppercase}
+.review-bar{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:119;display:flex;align-items:center;gap:16px;max-width:min(640px,calc(100vw - 24px));padding:14px 16px 14px 14px;border-radius:16px;background:linear-gradient(135deg,rgba(32,30,24,.94),rgba(16,18,21,.96));border:1px solid rgba(217,164,65,.35);box-shadow:0 18px 40px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.05);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:var(--aac-text-2);animation:rvIn .45s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes rvIn{from{opacity:0;transform:translate(-50%,24px)}to{opacity:1;transform:translate(-50%,0)}}
+.rv-badge{position:relative;flex:none;display:grid;place-items:center;width:52px;height:52px;border-radius:14px;background:rgba(217,164,65,.14);color:var(--aac-gold)}
+.rv-badge svg{width:28px;height:28px}
+.rv-badge::after{content:"";position:absolute;inset:-4px;border-radius:17px;border:2px solid rgba(217,164,65,.5);animation:rvPulse 2.2s ease-out infinite}
+@keyframes rvPulse{0%{opacity:.9;transform:scale(.92)}80%,100%{opacity:0;transform:scale(1.14)}}
+.rv-main{display:flex;flex-direction:column;gap:3px;min-width:0}
+.rv-title{color:#f3ead6;font-family:var(--aac-font-display);font-size:19px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;line-height:1.1}
+.rv-sub{font-size:13.5px}
+.rv-steps{display:flex;flex-wrap:wrap;gap:4px 16px;margin:6px 0 0;padding:0;list-style:none;font-size:12.5px;color:var(--aac-text-3,#8c949c)}
+.rv-steps li{display:flex;align-items:center;gap:6px}
+.rv-steps i{width:14px;height:14px;border-radius:50%;border:2px solid rgba(255,255,255,.22);flex:none}
+.rv-steps li.done{color:#b9d9a8}.rv-steps li.done i{border-color:#8fc979;background:#8fc979 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23141a12' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12 5 5 9-10'/%3E%3C/svg%3E") center/10px no-repeat}
+.rv-steps li.now{color:var(--aac-gold-text)}.rv-steps li.now i{border-color:var(--aac-gold);box-shadow:0 0 0 3px rgba(217,164,65,.2);animation:rvDot 1.4s ease-in-out infinite alternate}
+@keyframes rvDot{to{background:rgba(217,164,65,.6)}}
+.rv-btn{flex:none;margin-left:auto;height:36px;padding:0 14px;border-radius:10px;border:1px solid rgba(217,164,65,.5);background:none;color:var(--aac-gold-text);font:inherit;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap}
+.rv-btn:hover:not(:disabled){background:rgba(217,164,65,.14)}.rv-btn:disabled{opacity:.5;cursor:default}
+.rv-x{flex:none;display:grid;place-items:center;width:30px;height:30px;margin-left:auto;border:0;border-radius:8px;background:rgba(255,255,255,.06);color:var(--aac-text-2);cursor:pointer}
+.rv-btn+.rv-x{margin-left:0}.rv-x:hover{background:rgba(255,255,255,.12)}.rv-x svg{width:18px;height:18px}
+.review-bar.rv-rej{border-color:rgba(224,96,90,.45);background:linear-gradient(135deg,rgba(40,22,22,.95),rgba(16,18,21,.96))}
+.review-bar.rv-rej .rv-badge{background:rgba(224,96,90,.16);color:#ec8a84}.review-bar.rv-rej .rv-badge::after{display:none}
+.review-bar.rv-mini{gap:10px;padding:6px 16px 6px 6px;border-radius:999px;cursor:pointer}
+.review-bar.rv-mini .rv-badge{width:32px;height:32px;border-radius:50%}.review-bar.rv-mini .rv-badge svg{width:18px;height:18px}.review-bar.rv-mini .rv-badge::after{border-radius:50%}
+.review-bar.rv-mini .rv-title{font-size:14px}
+@media (max-width:640px){.review-bar{bottom:calc(70px + env(safe-area-inset-bottom));gap:12px;padding:12px}.rv-badge{width:42px;height:42px}.rv-title{font-size:16px}.review-bar{flex-wrap:wrap}.rv-btn{order:3;margin-left:54px}}
 
 /* ==== Phones II (MAC, 4 Nov, owner's iPhone report): emblem, bottom strip, landscape side menu, SE landscape ===========
    Signed-in top bar: the AAO285 emblem on the left (the side menu and its emblem are the bottom strip on phones), flag

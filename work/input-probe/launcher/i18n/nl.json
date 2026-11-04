@@ -1559,11 +1559,11 @@
 "cmReport":"Melden",
 "cmReported":"Gemeld",
 "cmSignIn":"Log in op de launcher om te reageren.",
-"rvPendingT":"Aanmelding wordt beoordeeld",
-"rvPending":"Het AAO285-team keurt elk nieuw account met de hand goed, meestal binnen 24 uur. Je krijgt een e-mail zodra het is goedgekeurd. Tot dan kun je rondkijken; servers, matches en chat gaan open na de goedkeuring.",
-"rvRejectedT":"Aanmelding niet goedgekeurd",
-"rvRejected":"De reden staat in onze e-mail. Vragen: admin@aao285.gg.",
-"rvResend":"Bevestigingslink opnieuw sturen",
+"rvPendingT":"Wacht op goedkeuring",
+"rvPending":"Meestal binnen 24 uur. Je krijgt een e-mail.",
+"rvRejectedT":"Account niet goedgekeurd",
+"rvRejected":"De reden staat in je e-mail. Vragen: admin@aao285.gg",
+"rvResend":"Link opnieuw sturen",
 "ideaEdge":"Wijziging voorstellen",
 "ideaEdgeTip":"Wijziging voorstellen: jouw ideeën voor de launcher en het spel",
 "ideaTitleWin":"Suggesties",
@@ -1617,5 +1617,9 @@
 "rvApproved":"{n} goedgekeurd: welkomstmail verstuurd",
 "rvRejectedDone":"{n} afgewezen",
 "rvReject":"Afwijzen",
-"rvApprove":"Goedkeuren"
+"rvApprove":"Goedkeuren",
+"rvStep1":"Account aangemaakt",
+"rvStep2":"E-mail bevestigd",
+"rvStep3":"Goedkeuring door het team",
+"rvHide":"Minimaliseren"
 }

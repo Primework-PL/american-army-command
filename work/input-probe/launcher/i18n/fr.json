@@ -1559,11 +1559,11 @@
 "cmReport":"Signaler",
 "cmReported":"Signalé",
 "cmSignIn":"Connecte-toi au launcher pour commenter.",
-"rvPendingT":"Engagement en cours de validation",
-"rvPending":"L'équipe AAO285 valide chaque nouveau compte à la main, en général sous 24 heures. Tu reçois un e-mail dès qu'il est validé. En attendant tu peux regarder ; serveurs, matchs et chat s'ouvrent avec la validation.",
-"rvRejectedT":"Engagement refusé",
-"rvRejected":"La raison est dans l'e-mail envoyé. Questions : admin@aao285.gg.",
-"rvResend":"Renvoyer le lien de confirmation",
+"rvPendingT":"En attente de validation",
+"rvPending":"En général sous 24 h. Tu recevras un e-mail.",
+"rvRejectedT":"Compte non validé",
+"rvRejected":"La raison est dans ton e-mail. Questions : admin@aao285.gg",
+"rvResend":"Renvoyer le lien",
 "ideaEdge":"Suggérer un changement",
 "ideaEdgeTip":"Suggérer un changement : tes idées pour le launcher et le jeu",
 "ideaTitleWin":"Suggestions",
@@ -1617,5 +1617,9 @@
 "rvApproved":"{n} validé : e-mail de bienvenue envoyé",
 "rvRejectedDone":"{n} refusé",
 "rvReject":"Refuser",
-"rvApprove":"Valider"
+"rvApprove":"Valider",
+"rvStep1":"Compte créé",
+"rvStep2":"E-mail confirmé",
+"rvStep3":"Validation par l'équipe",
+"rvHide":"Réduire"
 }

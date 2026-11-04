@@ -44,7 +44,7 @@ async function loadPack(l){if(l==='en'||l==='en-GB'||l==='pl'||PACKS[l])return;t
 const browserLang=()=>{for(const l of navigator.languages||[navigator.language]){const s=String(l||'').toLowerCase();if(s==='en-gb'||s==='en-ie')return 'en-GB';const c=s.split('-')[0];if(LANGS[c])return c;}return 'en';};
 // Texts the launcher needs that are not on the design screens (messages and states).
 const EXTRA={
- rvPendingT:{en:'Enlistment under review',pl:'Konto czeka na akceptację'},rvPending:{en:'The AAO285 staff approve every new account by hand, usually within 24 hours. You get an email when you are cleared. Until then you can look around; servers, matches and chat unlock with the approval.',pl:'Ekipa AAO285 akceptuje każde nowe konto ręcznie, zwykle w ciągu 24 godzin. Dostaniesz maila, gdy konto zostanie aktywowane. Do tego czasu możesz się rozejrzeć; serwery, mecze i czat odblokują się po akceptacji.'},rvRejectedT:{en:'Enlistment not approved',pl:'Konto nie zostało zaakceptowane'},rvRejected:{en:'The reason is in the email we sent. Questions: admin@aao285.gg.',pl:'Powód jest w mailu, który wysłaliśmy. Pytania: admin@aao285.gg.'},rvResend:{en:'Resend the confirmation link',pl:'Wyślij ponownie link potwierdzający'},
+ rvStep1:{en:'Account created',pl:'Konto utworzone'},rvStep2:{en:'E-mail confirmed',pl:'E-mail potwierdzony'},rvStep3:{en:'Approved by staff',pl:'Akceptacja admina'},rvHide:{en:'Minimize',pl:'Zwiń'},rvPendingT:{en:'Awaiting approval',pl:'Czeka na akceptację'},rvPending:{en:'Usually within 24 h. We will e-mail you.',pl:'Zwykle do 24 h. Dostaniesz maila.'},rvRejectedT:{en:'Account not approved',pl:'Konto nie zostało zaakceptowane'},rvRejected:{en:'The reason is in your e-mail. Questions: admin@aao285.gg',pl:'Powód jest w mailu. Pytania: admin@aao285.gg'},rvResend:{en:'Resend link',pl:'Wyślij link ponownie'},
  frWants:{en:'wants to be your friend',pl:'chce zostać Twoim znajomym'},frAccept:{en:'Accept',pl:'Akceptuj'},frDecline:{en:'Decline',pl:'Odrzuć'},frBlock:{en:'Block',pl:'Zablokuj'},frSent:{en:'Friend request sent to {n}.',pl:'Wysłano zaproszenie do {n}.'},
  emailRequired:{en:'Enter your email address: the confirmation link goes there.',pl:'Wpisz swój adres e-mail: wyślemy na niego link potwierdzający.'},
  maintRestart:{en:'Update: the game servers restart in {t}. Rejoin afterwards (the launcher updates itself).',pl:'Aktualizacja: serwery gry zrestartują się za {t}. Potem wejdź ponownie (launcher zaktualizuje się sam).'},maintSoon:{en:'Update in {t}.',pl:'Aktualizacja za {t}.'},
@@ -317,12 +317,28 @@ if(DESKTOP){DESKTOP.info?.().then(i=>{if(!i?.version)return;const p=document.cre
   else if(s.state==='installing')toast(t('updInstalling',{v:s.version}));else if(s.state==='failed')toast(t('updFailed',{v:s.version}));});}
 // Account review (owner, 4 Nov): a new account is active only once the staff approved it. Until then a bar says so;
 // servers, matches and chat answer 403 with the same text. The bar offers to resend the confirmation link.
+// Card (owner, 4 Nov: "too primitive, fewer words"): animated badge, a short line and three steps (account created,
+// e-mail confirmed, approved by staff); it folds into a small pill (remembered for the tab session).
 function paintReview(){let b=document.getElementById('reviewBar');const st=me?.review;
  if(st!=='pending'&&st!=='rejected'){if(b)b.remove();return;}
- if(!b){b=document.createElement('div');b.id='reviewBar';b.className='review-bar';b.setAttribute('role','status');document.body.appendChild(b);}
- const txt=el('span','',st==='rejected'?t('rvRejected'):t('rvPending'));const kids=[el('strong','',t(st==='rejected'?'rvRejectedT':'rvPendingT')),txt];
- if(st==='pending'&&me.email&&!me.emailState?.verified){const r=el('button','btn btn-outline btn-small',t('rvResend'));r.type='button';
-  r.onclick=async()=>{r.disabled=true;try{const x=await api('email/resend',{});toast(x.status==='queued'?t('psEmailResent'):t('mailUnavailable'));}catch(e){toast(e.message);}};kids.push(r);}
+ if(!b){b=document.createElement('div');b.id='reviewBar';b.setAttribute('role','status');document.body.appendChild(b);}
+ const rej=st==='rejected',mini=!rej&&sessionStorage.getItem('aaReviewMini')==='1';
+ b.className='review-bar'+(rej?' rv-rej':'')+(mini?' rv-mini':'');
+ const svg=p=>'<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+p+'</svg>';
+ const ico=el('span','rv-badge');ico.innerHTML=rej?svg('<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6l-8-3z"/><path d="m9.5 9.5 5 5M14.5 9.5l-5 5"/>')
+  :svg('<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6l-8-3z"/><path d="M12 8v4l2.5 1.5"/>');
+ const title=el('strong','rv-title',t(rej?'rvRejectedT':'rvPendingT'));
+ if(mini){b.replaceChildren(ico,title);b.title=t('rvPending');b.onclick=()=>{sessionStorage.removeItem('aaReviewMini');paintReview();};return;}
+ b.onclick=null;b.removeAttribute('title');
+ const main=el('div','rv-main');main.append(title,el('span','rv-sub',t(rej?'rvRejected':'rvPending')));
+ if(!rej){const mailOk=!!me.emailState?.verified||!me.email;const steps=el('ol','rv-steps');
+  for(const [k,s] of [['rvStep1','done'],['rvStep2',mailOk?'done':'now'],['rvStep3',mailOk?'now':'']]){const li=el('li',s);li.append(el('i'),el('span','',t(k)));steps.append(li);}
+  main.append(steps);}
+ const kids=[ico,main];
+ if(!rej&&me.email&&!me.emailState?.verified){const r=el('button','rv-btn',t('rvResend'));r.type='button';
+  r.onclick=async()=>{r.disabled=true;try{const x=await api('email/resend',{});toast(x.status==='queued'?t('psEmailResent'):t('mailUnavailable'));}catch(e){toast(e.message);r.disabled=false;}};kids.push(r);}
+ if(!rej){const x=el('button','rv-x');x.type='button';x.setAttribute('aria-label',t('rvHide'));x.title=t('rvHide');x.innerHTML=svg('<path d="M6 15l6-6 6 6" transform="rotate(180 12 12)"/>');
+  x.onclick=e=>{e.stopPropagation();sessionStorage.setItem('aaReviewMini','1');paintReview();};kids.push(x);}
  b.replaceChildren(...kids);}
 async function refreshMe(){try{me=await api('me');}catch{me=null;}
  paintReview();
