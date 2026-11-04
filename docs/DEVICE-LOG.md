@@ -3,6 +3,19 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-04 [MAC] Desktop 0.1.7 (macOS + Linux): original ArmyOps.exe on Apple silicon (beta) live
+
+- Built from main (475c29b Mac runtime integration): AAO285-0.1.7-mac-arm64.zip acbbe9ff...7342, -mac-x64.zip
+  7b3de10c...b5df, -linux-x86_64.zip a57cbad6...03d5 (AppImage zipped with mode 0755 like the PC's 0.1.3).
+- Mac runtime uploaded: aao285-mac-runtime-11.21-1.tar.xz (141,677,740 B, SHA-256 1ab54309...466f; wine-devel 11.21 +
+  x86_64 KosmicKrisp f703efcde5 + DXVK 2.6.2 d3d9 + wine-mono 11.3.0 + LICENSES/).
+- latest.json: macVersion/linuxVersion 0.1.7 + links/SHA, macRuntime/macRuntimeVersion/macRuntimeSha256/macRuntimeSize.
+  Windows stays 0.1.6 (PC): version field still 0.1.6 on purpose. PC: when you bump Windows, use 0.1.8+.
+- launcher.js deployed (engine row "Game engine (Mac)" + 0.1.7 links); desktop/package.json is 0.1.7 on main.
+- Open: 1 of 4 Mac test sessions froze ~30 s after joining (not reproduced); LGPL source: link to WineHQ/Gcenx
+  source in the app's licences page, a mirrored wine-11.21 source tarball on aao285.gg is still to do; build the
+  KosmicKrisp driver in CI.
+
 ## 2026-11-04 [MAC] Pool Day live (free roam + ranked 1v1 pool, 8 maps)
 
 - Game root on the VDS (backup /root/backup-poolday): raw-files/Maps/Pool_day.aao (SHA-256 45b6e959...fdde0, a 2.8.5
