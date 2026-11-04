@@ -48,7 +48,7 @@ Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or
     .ini tabs.
   - **Not tested on XP yet (owner's XP PC).**
   - Uploaded: https://aao285.gg/downloads/AAO285-Classic-0.1.0.exe
-    (SHA-256 9b60747aa60149a7c7ffba7d57705b0d694dfe77bdc6fe014b390092aea4410e).
+    (SHA-256 611b268bab2c06129ca3f6fecaf87a1683fb1da15b8a20bf701bd7498a94b7e8 after the PAC 1.0 rebuild).
     It stays out of Downloads and the latest.json `xp` key until the XP test passes.
   - Google/Discord accounts have to set a password first. MAC: a sign-in code endpoint for them would be nicer; if
     you add one, the launcher will use it.
