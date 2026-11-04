@@ -3,6 +3,15 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-04 [MAC] Linux AppImage live on aao285.gg/downloads
+
+- Built on the MAC (desktop: npm ci, npm run dist:linux): AAO285-0.1.0-linux-x86_64.AppImage (126.7 MB, ELF x86-64,
+  SHA-256 329ca581a6f51c6cd4ec5ae8351e579fec3e5d22d6e24d883843b400fec1829d). Not run on Linux (no Linux machine here).
+- Uploaded to /var/www/aao285/downloads/; latest.json has linux + linuxSha256 (backup /root/latest.json.bak-linux);
+  launcher.js desktopLauncherLinux set and deployed on top of the live b09d8f1 (live launcher.js = HEAD now).
+- electron-builder warned: set desktopName in package.json so desktop environments link the window to the .desktop entry.
+- Universal macOS zip: not built yet (both zips stay); can be done with `electron-builder --mac zip --universal` later.
+
 ## 2026-11-04 [MAC] npm test green again after 4afa0bf (jacket/map ranking); not deployed by the MAC
 
 - site/servers was out of date with the new launcher layout: ran site/servers/sync-play.py (committed).
