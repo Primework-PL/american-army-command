@@ -1647,5 +1647,7 @@
 "vaReadOnly":"Solo lectura: estás viendo la cuenta de otro jugador.",
 "vaSettings":"Ajustes",
 "vaProfile":"Perfil",
-"vaPac":"PAC: {s} · {d} detecciones de archivos"
+"vaPac":"PAC: {s} · {d} detecciones de archivos",
+"resAuto":"Automático: tu pantalla, hasta Full HD ({r})",
+"modeAuto":"Automático"
 }

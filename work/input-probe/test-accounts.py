@@ -97,3 +97,13 @@ except AccountError as e:assert e.status==429 and e.extra['code']=='rename_coold
 b.admin_rename('Kowal2','Kowal4');assert b.user(rt)['username']=='Kowal4' and [h['name'] for h in b.name_history(b.user(rt))]==['Kowal4','Kowal2','Kowal']
 b.user(rt)['renamedAt']-=86401;assert b.next_rename_at(b.user(rt)) is None;b.rename(rt,'Kowal5');assert b.user(rt)['username']=='Kowal5'
 print('PASS accounts: names 4-19 with clan tags, country, Google/Discord first sign-in -> profile setup -> session; registration, duplicate names, password check, sessions, settings/ini validation, friends, presence count, one-use game tickets, persistence, last seen, settings tabs, VIP status')
+# Automatic resolution (4 Nov): new accounts start with the screen up to Full HD and the automatic display mode; the
+# old untouched defaults (1024x768 in a window) are moved to automatic once, a chosen resolution stays.
+c=Accounts(os.path.join(tempfile.mkdtemp(),'a.json'));ct=c.register('AutoRes1','haslo1234');assert c.user(ct)['settings']['resolution']=='auto' and c.user(ct)['settings']['displayMode']=='auto'
+assert c.update_settings(ct,{'resolution':'auto','displayMode':'auto'})['resolution']=='auto'
+try:c.update_settings(ct,{'displayMode':'big'});raise SystemExit('bad display mode accepted')
+except AccountError as e:assert e.status==400
+c.data['users']['autores1']['settings'].update(resolution='1024x768',displayMode='window');c.data['users']['autores1']['settings'].pop('autoRes',None);c._save()
+ct2=c.register('Chosen1','haslo1234');c.update_settings(ct2,{'resolution':'1600x900','displayMode':'fullscreen'});c._save()
+c2=Accounts(c.path);assert c2.find('AutoRes1')['settings']['resolution']=='auto' and c2.find('Chosen1')['settings']['resolution']=='1600x900'
+print('PASS accounts: automatic resolution default, migration of untouched defaults, chosen resolution kept')

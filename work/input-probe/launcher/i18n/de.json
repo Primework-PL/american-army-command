@@ -1647,5 +1647,7 @@
 "vaReadOnly":"Nur lesen: du siehst das Konto eines anderen Spielers.",
 "vaSettings":"Einstellungen",
 "vaProfile":"Profil",
-"vaPac":"PAC: {s} · {d} Datei-Funde"
+"vaPac":"PAC: {s} · {d} Datei-Funde",
+"resAuto":"Automatisch: dein Bildschirm, bis Full HD ({r})",
+"modeAuto":"Automatisch"
 }

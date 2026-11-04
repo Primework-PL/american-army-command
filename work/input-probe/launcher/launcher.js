@@ -44,7 +44,7 @@ async function loadPack(l){if(l==='en'||l==='en-GB'||l==='pl'||PACKS[l])return;t
 const browserLang=()=>{for(const l of navigator.languages||[navigator.language]){const s=String(l||'').toLowerCase();if(s==='en-gb'||s==='en-ie')return 'en-GB';const c=s.split('-')[0];if(LANGS[c])return c;}return 'en';};
 // Texts the launcher needs that are not on the design screens (messages and states).
 const EXTRA={
- joinHowT:{en:'How do you want to play?',pl:'Jak chcesz zagrać?'},joinAppName:{en:'AAO285 app',pl:'Aplikacja AAO285'},joinAppSubWin:{en:'Installed launcher for Windows: the original game, best performance',pl:'Zainstalowany launcher dla Windows: oryginalna gra, najlepsza wydajność'},joinAppSubMac:{en:'Installed launcher for macOS',pl:'Zainstalowany launcher dla macOS'},joinBrowserName:{en:'Browser',pl:'Przeglądarka'},joinBrowserSub:{en:'Right here, nothing to install',pl:'Tutaj, bez instalowania'},joinRemember:{en:'Remember my choice',pl:'Zapamiętaj mój wybór'},joinAppOpening:{en:'Opening the AAO285 app...',pl:'Otwieram aplikację AAO285...'},joinAppMissing:{en:'The app did not open. Not installed yet, or older than 0.1.9?',pl:'Aplikacja się nie otworzyła. Nie jest zainstalowana albo jest starsza niż 0.1.9?'},joinAppDownload:{en:'Download the app',pl:'Pobierz aplikację'},joinBrowserInstead:{en:'Play in the browser',pl:'Zagraj w przeglądarce'},joinWithNow:{en:'Joining with: {w} · change',pl:'Dołączanie: {w} · zmień'},joinWithChange:{en:'Ask me again next time',pl:'Pytaj ponownie następnym razem'},joinAskAgain:{en:'Join game will ask again where to play.',pl:'Join game znów zapyta, gdzie grać.'},joinLinkGone:{en:'That server is not online right now.',pl:'Ten serwer nie jest teraz online.'},vaMenu:{en:'View as player',pl:'Podgląd konta gracza'},vaPrompt:{en:'Whose account do you want to view? (read only)',pl:'Czyje konto chcesz podejrzeć? (tylko podgląd)'},vaGo:{en:'View',pl:'Podejrzyj'},vaBanner:{en:'Viewing {n} · read only',pl:'Podgląd konta {n} · tylko odczyt'},vaReturn:{en:'Back to my account',pl:'Wróć do mojego konta'},vaReadOnly:{en:'Read only: you are viewing another player\'s account.',pl:'Tylko podgląd: oglądasz konto innego gracza.'},vaSettings:{en:'Settings',pl:'Ustawienia'},vaProfile:{en:'Profile',pl:'Profil'},vaPac:{en:'PAC: {s} · {d} file detections',pl:'PAC: {s} · wykryte pliki: {d}'},rvJoinWait:{en:'Your account is awaiting approval by the staff. Servers unlock once it is approved.',pl:'Twoje konto czeka na akceptację administratora. Serwery odblokują się po akceptacji.'},rvNowApproved:{en:'Your account is approved. Welcome, Soldier!',pl:'Twoje konto zostało zaakceptowane. Witaj, żołnierzu!'},rvStep1:{en:'Account created',pl:'Konto utworzone'},rvStep2:{en:'E-mail confirmed',pl:'E-mail potwierdzony'},rvStep3:{en:'Approved by staff',pl:'Akceptacja admina'},rvHide:{en:'Minimize',pl:'Zwiń'},rvPendingT:{en:'Awaiting approval',pl:'Czeka na akceptację'},rvPending:{en:'Usually within 24 h. We will e-mail you.',pl:'Zwykle do 24 h. Dostaniesz maila.'},rvRejectedT:{en:'Account not approved',pl:'Konto nie zostało zaakceptowane'},rvRejected:{en:'The reason is in your e-mail. Questions: admin@aao285.gg',pl:'Powód jest w mailu. Pytania: admin@aao285.gg'},rvResend:{en:'Resend link',pl:'Wyślij link ponownie'},
+ joinHowT:{en:'How do you want to play?',pl:'Jak chcesz zagrać?'},joinAppName:{en:'AAO285 app',pl:'Aplikacja AAO285'},joinAppSubWin:{en:'Installed launcher for Windows: the original game, best performance',pl:'Zainstalowany launcher dla Windows: oryginalna gra, najlepsza wydajność'},joinAppSubMac:{en:'Installed launcher for macOS',pl:'Zainstalowany launcher dla macOS'},joinBrowserName:{en:'Browser',pl:'Przeglądarka'},joinBrowserSub:{en:'Right here, nothing to install',pl:'Tutaj, bez instalowania'},joinRemember:{en:'Remember my choice',pl:'Zapamiętaj mój wybór'},joinAppOpening:{en:'Opening the AAO285 app...',pl:'Otwieram aplikację AAO285...'},joinAppMissing:{en:'The app did not open. Not installed yet, or older than 0.1.9?',pl:'Aplikacja się nie otworzyła. Nie jest zainstalowana albo jest starsza niż 0.1.9?'},joinAppDownload:{en:'Download the app',pl:'Pobierz aplikację'},joinBrowserInstead:{en:'Play in the browser',pl:'Zagraj w przeglądarce'},joinWithNow:{en:'Joining with: {w} · change',pl:'Dołączanie: {w} · zmień'},joinWithChange:{en:'Ask me again next time',pl:'Pytaj ponownie następnym razem'},joinAskAgain:{en:'Join game will ask again where to play.',pl:'Join game znów zapyta, gdzie grać.'},joinLinkGone:{en:'That server is not online right now.',pl:'Ten serwer nie jest teraz online.'},resAuto:{en:'Automatic: your screen, up to Full HD ({r})',pl:'Automatycznie: Twój ekran, maks. Full HD ({r})'},modeAuto:{en:'Automatic',pl:'Automatycznie'},vaMenu:{en:'View as player',pl:'Podgląd konta gracza'},vaPrompt:{en:'Whose account do you want to view? (read only)',pl:'Czyje konto chcesz podejrzeć? (tylko podgląd)'},vaGo:{en:'View',pl:'Podejrzyj'},vaBanner:{en:'Viewing {n} · read only',pl:'Podgląd konta {n} · tylko odczyt'},vaReturn:{en:'Back to my account',pl:'Wróć do mojego konta'},vaReadOnly:{en:'Read only: you are viewing another player\'s account.',pl:'Tylko podgląd: oglądasz konto innego gracza.'},vaSettings:{en:'Settings',pl:'Ustawienia'},vaProfile:{en:'Profile',pl:'Profil'},vaPac:{en:'PAC: {s} · {d} file detections',pl:'PAC: {s} · wykryte pliki: {d}'},rvJoinWait:{en:'Your account is awaiting approval by the staff. Servers unlock once it is approved.',pl:'Twoje konto czeka na akceptację administratora. Serwery odblokują się po akceptacji.'},rvNowApproved:{en:'Your account is approved. Welcome, Soldier!',pl:'Twoje konto zostało zaakceptowane. Witaj, żołnierzu!'},rvStep1:{en:'Account created',pl:'Konto utworzone'},rvStep2:{en:'E-mail confirmed',pl:'E-mail potwierdzony'},rvStep3:{en:'Approved by staff',pl:'Akceptacja admina'},rvHide:{en:'Minimize',pl:'Zwiń'},rvPendingT:{en:'Awaiting approval',pl:'Czeka na akceptację'},rvPending:{en:'Usually within 24 h. We will e-mail you.',pl:'Zwykle do 24 h. Dostaniesz maila.'},rvRejectedT:{en:'Account not approved',pl:'Konto nie zostało zaakceptowane'},rvRejected:{en:'The reason is in your e-mail. Questions: admin@aao285.gg',pl:'Powód jest w mailu. Pytania: admin@aao285.gg'},rvResend:{en:'Resend link',pl:'Wyślij link ponownie'},
  frWants:{en:'wants to be your friend',pl:'chce zostać Twoim znajomym'},frAccept:{en:'Accept',pl:'Akceptuj'},frDecline:{en:'Decline',pl:'Odrzuć'},frBlock:{en:'Block',pl:'Zablokuj'},frSent:{en:'Friend request sent to {n}.',pl:'Wysłano zaproszenie do {n}.'},
  emailRequired:{en:'Enter your email address: the confirmation link goes there.',pl:'Wpisz swój adres e-mail: wyślemy na niego link potwierdzający.'},
  maintRestart:{en:'Update: the game servers restart in {t}. Rejoin afterwards (the launcher updates itself).',pl:'Aktualizacja: serwery gry zrestartują się za {t}. Potem wejdź ponownie (launcher zaktualizuje się sam).'},maintSoon:{en:'Update in {t}.',pl:'Aktualizacja za {t}.'},
@@ -733,10 +733,16 @@ $('#friendForm').onsubmit=async e=>{e.preventDefault();const f=e.target,err=$('#
 // through iniOverrides(). Only options the original game or the browser can really apply are shown.
 // Resolutions: 4:3, 5:4, 16:10, 16:9 and 21:9 up to 4K, plus the screen this launcher runs on (its real pixels).
 const RESOLUTIONS=['800x600','1024x768','1152x864','1280x960','1280x1024','1600x1200','1280x720','1366x768','1600x900','1920x1080','2560x1440','3840x2160','1280x800','1440x900','1680x1050','1920x1200','2560x1600','2560x1080','3440x1440'];
+// Automatic resolution (owner, 4 Nov): the player's screen, at most Full HD (fitted into 1920x1080, aspect kept).
+// Automatic display mode: full screen in the desktop app (original game), a window in the browser.
+const autoRes=()=>{const r=Math.max(1,window.devicePixelRatio||1);let w=Math.round(window.screen.width*r),h=Math.round(window.screen.height*r);if(!(w>=640&&h>=480))return '1920x1080';
+ const k=Math.min(1,1920/w,1080/h);w=Math.round(w*k/2)*2;h=Math.round(h*k/2)*2;return w+'x'+h;};
+const resolveRes=v=>!v||v==='auto'?autoRes():v;
+const resolveMode=v=>!v||v==='auto'?(typeof NATIVE_SET!=='undefined'&&NATIVE_SET?'fullscreen':'window'):v;
 const screenRes=()=>{const r=Math.max(1,window.devicePixelRatio||1);const w=Math.round(window.screen.width*r),h=Math.round(window.screen.height*r);return w>=640&&h>=480?w+'x'+h:'';};
 function resolutionOpts(){const own=screenRes();const lbl=v=>v.replace('x',' × ')+({'1920x1080':' (Full HD)','2560x1440':' (2K)','3840x2160':' (4K)','3440x1440':' (21:9)','2560x1080':' (21:9)'}[v]||'');
- return [...(own&&!RESOLUTIONS.includes(own)?[[own,t('resolutionScreen',{r:own.replace('x',' × ')})]]:[]),...RESOLUTIONS.map(v=>[v,v==='1024x768'?'resolutionDefault':v===own?t('resolutionScreen',{r:lbl(v)}):lbl(v)]),['ini','from_armyops_ini']];}
-const DEFAULTS={renderer:'auto',resolution:'1024x768',displayMode:'window',fpsLimit:'auto',textureQuality:'high',brightness:1,contrast:1,gamma:1,
+ return [['auto',t('resAuto',{r:autoRes().replace('x',' × ')})],...(own&&!RESOLUTIONS.includes(own)?[[own,t('resolutionScreen',{r:own.replace('x',' × ')})]]:[]),...RESOLUTIONS.map(v=>[v,v==='1024x768'?'resolutionDefault':v===own?t('resolutionScreen',{r:lbl(v)}):lbl(v)]),['ini','from_armyops_ini']];}
+const DEFAULTS={renderer:'auto',resolution:'auto',displayMode:'auto',fpsLimit:'auto',textureQuality:'high',brightness:1,contrast:1,gamma:1,
  audioDevice:'',speakerLayout:'stereo',sampleRate:'auto',audioLatency:'balanced',masterVolume:1,effectsVolume:1,musicVolume:1,muteInBackground:true,
  mouseSensitivity:3,invertMouse:false,rawMouse:true,lockKeys:true,serverRefresh:'1',fpsBar:true,fpsOverlay:true,networkSpeed:'standard',
  graphicsPreset:'balanced',renderScale:0.7,mobileSetup:false};
@@ -787,7 +793,7 @@ const SETTINGS_TABS=[
     onpick:v=>$(`#language [data-lang="${v}"]`)?.click()}]},
   {h:'display',rows:[
    {k:'renderer',web:true,type:'select',label:'graphics_engine',hint:'rendererInfo',opts:[['auto','auto_renderer'],['webgpu','WebGPU'],['webgl','WebGL2']]},
-   {k:'displayMode',type:'seg',label:'display_mode',hint:NATIVE_SET?'nativeDisplayHint':'fullscreen_turns_on_when_you_click_play_the_brow',opts:[['window','window'],['fullscreen','fullscreen']]},
+   {k:'displayMode',type:'seg',label:'display_mode',hint:NATIVE_SET?'nativeDisplayHint':'fullscreen_turns_on_when_you_click_play_the_brow',opts:[['auto','modeAuto'],['window','window'],['fullscreen','fullscreen']]},
    {k:'resolution',type:'select',label:NATIVE_SET?'nativeResLabel':'render_resolution',hint:NATIVE_SET?'nativeResHint':'resolutionHint',opts:resolutionOpts()},
    {k:'fpsLimit',web:true,type:'select',label:'frame_limit',hint:'the_browser_can_t_show_more_frames_than_your_mon',opts:[['auto','match_display_default'],['30','30 FPS'],['60','60 FPS'],['90','90 FPS'],['120','120 FPS'],['144','144 FPS']]}]},
   {h:'quality',rows:[
@@ -991,12 +997,12 @@ async function iniOverrides(s){const out={},D=DEFAULTS;
   if(s.networkSpeed!==D.networkSpeed)user=setIniKey(user,'Engine.Player','ConfiguredInternetSpeed',s.networkSpeed==='high'?'20000':'10000');
   out['User.ini']=user;}
  // ArmyOps.ini: resolution, textures, volumes.
- const res=s.resolution||D.resolution,level=TEXTURE_LEVEL[s.textureQuality||'high'];
+ const res=resolveRes(s.resolution||D.resolution),level=TEXTURE_LEVEL[s.textureQuality||'high'];
  const vol=s.masterVolume!=D.masterVolume||s.effectsVolume!=D.effectsVolume||s.musicVolume!=D.musicVolume;
  // Always written: the renderer's ReduceMouseLag (on in the original) locks the backbuffer every frame to stop the GPU
  // from running ahead; in a browser that is a full WebGL readPixels stall per frame and does not reduce lag.
  let text=s.ini?.['ArmyOps.ini']||await fetchText('/Default.ini');if(text==null)return out;
- if(res!=='ini'&&res!==D.resolution){const [w,h]=res.split('x');
+ if(res!=='ini'){const [w,h]=res.split('x');
   for(const key of ['WindowedViewportX','FullscreenViewportX','MenuViewportX'])text=text.replace(new RegExp('^'+key+'=.*$','m'),key+'='+w);
   for(const key of ['WindowedViewportY','FullscreenViewportY','MenuViewportY'])text=text.replace(new RegExp('^'+key+'=.*$','m'),key+'='+h);}
  if(level)text=text.replace(/^(TextureDetail(?!Lightmap)\w*)=.*$/mg,'$1='+level);
@@ -1145,8 +1151,8 @@ function hideNativeCard(ms){clearTimeout(ncTimer);ncTimer=setTimeout(()=>$('#nat
 // works in the browser and in the original game. Browser-only tweaks (ReduceMouseLag off, HRTF) are not written.
 function nativeSettings(s){const D=DEFAULTS,set=[],A='ArmyOps.ini',U='User.ini',W='WinDrv.WindowsClient';
  const push=(file,section,key,value)=>set.push({file,section,key,value:String(value)});
- const res=s.resolution||D.resolution;
- push(A,W,'StartupFullscreen',s.displayMode==='fullscreen'?'True':'False');
+ const res=resolveRes(s.resolution||D.resolution);
+ push(A,W,'StartupFullscreen',resolveMode(s.displayMode)==='fullscreen'?'True':'False');
  if(res!=='ini'){const [w,h]=res.split('x');
   for(const k of ['WindowedViewportX','FullscreenViewportX','MenuViewportX'])push(A,W,k,w);for(const k of ['WindowedViewportY','FullscreenViewportY','MenuViewportY'])push(A,W,k,h);}
  // ArmyOps.exe defaults: Brightness 0.8, Contrast 0.7, Gamma 1.0; our sliders are 1.0 = the game's default
@@ -1154,18 +1160,36 @@ function nativeSettings(s){const D=DEFAULTS,set=[],A='ArmyOps.ini',U='User.ini',
  push(A,W,'Brightness',cl(0.8*(s.brightness??1),0,1).toFixed(6));push(A,W,'Contrast',cl(0.7*(s.contrast??1),0,1).toFixed(6));push(A,W,'Gamma',cl(s.gamma??1,0.5,2.5).toFixed(6));
  const level=TEXTURE_LEVEL[s.textureQuality||'high'];
  if(level)for(const k of ['TextureDetailInterface','TextureDetailTerrain','TextureDetailWeaponSkin','TextureDetailPlayerSkin','TextureDetailWorld','TextureDetailRenderMap'])push(A,W,k,level);
- if(s.masterVolume!=D.masterVolume||s.effectsVolume!=D.effectsVolume||s.musicVolume!=D.musicVolume){
-  push(A,'ALAudio.ALAudioSubsystem','SoundVolume',(s.masterVolume*s.effectsVolume).toFixed(6));push(A,'ALAudio.ALAudioSubsystem','MusicVolume',(s.masterVolume*s.musicVolume).toFixed(6));}
- if(s.mouseSensitivity!=D.mouseSensitivity)push(U,'Engine.PlayerInput','MouseSensitivity',Number(s.mouseSensitivity).toFixed(6));
- if(s.invertMouse!==D.invertMouse)push(U,'Engine.PlayerInput','bInvertMouse',s.invertMouse?'True':'False');
+ // always written: the account holds what the game had last time (saveNativeIni reads the game's changes back)
+ {const mv=Number(s.masterVolume??D.masterVolume),ev=Number(s.effectsVolume??D.effectsVolume),uv=Number(s.musicVolume??D.musicVolume);
+  push(A,'ALAudio.ALAudioSubsystem','SoundVolume',Math.min(1,mv*ev).toFixed(6));push(A,'ALAudio.ALAudioSubsystem','MusicVolume',Math.min(1,mv*uv).toFixed(6));}
+ push(U,'Engine.PlayerInput','MouseSensitivity',Number(s.mouseSensitivity??D.mouseSensitivity).toFixed(6));
+ push(U,'Engine.PlayerInput','bInvertMouse',(s.invertMouse??D.invertMouse)?'True':'False');
  if(s.networkSpeed!==D.networkSpeed)push(U,'Engine.Player','ConfiguredInternetSpeed',s.networkSpeed==='high'?'20000':'10000');
  return {base:s.ini||{},set};}
 // The files as the game left them go to the account (only when they changed), for the next start here or in the browser.
 function iniWinDrv(text){const m=/^\[WinDrv\.WindowsClient\]\s*$([\s\S]*?)(?=^\[|(?![\s\S]))/m.exec(String(text||''));const v=k=>((new RegExp('^'+k+'\\s*=\\s*(.*)$','mi')).exec(m?m[1]:'')||[])[1]?.trim();
  return m?{fs:/^true$/i.test(v('StartupFullscreen')||''),x:v('FullscreenViewportX'),y:v('FullscreenViewportY'),wx:v('WindowedViewportX'),wy:v('WindowedViewportY')}:null;}
+// Settings changed in the game's own menus come back into the launcher (owner, 4 Nov): resolution and full screen,
+// mouse sensitivity and invert, volumes, brightness / contrast / gamma, so the Settings window shows what the game
+// uses and the next start (app or browser) keeps it.
+function iniKey(text,section,key){const m=new RegExp('^\\['+section.replace(/\./g,'\\.')+'\\]\\s*$([\\s\\S]*?)(?=^\\[|(?![\\s\\S]))','m').exec(String(text||''));
+ return m?((new RegExp('^'+key+'\\s*=\\s*(.*)$','mi')).exec(m[1])||[])[1]?.trim():undefined;}
+function settingsFromIni(files,s){const D=DEFAULTS,out={},A=files['ArmyOps.ini'],U=files['User.ini'],num=v=>v===undefined||v===''?NaN:Number(v),near=(a,b)=>Math.abs(a-b)<0.005;
+ const g=iniWinDrv(A);if(g&&s.resolution!=='ini'){const res=g.fs?g.x+'x'+g.y:g.wx+'x'+g.wy,mode=g.fs?'fullscreen':'window';
+  if(/^\d{3,4}x\d{3,4}$/.test(res)&&res!==resolveRes(s.resolution))out.resolution=res;if(mode!==resolveMode(s.displayMode))out.displayMode=mode;}
+ const sens=num(iniKey(U,'Engine.PlayerInput','MouseSensitivity'));if(sens>0&&sens<=100&&!near(sens,Number(s.mouseSensitivity??D.mouseSensitivity)))out.mouseSensitivity=Math.round(sens*100)/100;
+ const inv=iniKey(U,'Engine.PlayerInput','bInvertMouse');if(inv!==undefined&&/^(true|false)$/i.test(inv)&&/^true$/i.test(inv)!==!!(s.invertMouse??D.invertMouse))out.invertMouse=/^true$/i.test(inv);
+ const mv=Number(s.masterVolume??D.masterVolume)||1,sv=num(iniKey(A,'ALAudio.ALAudioSubsystem','SoundVolume')),uv=num(iniKey(A,'ALAudio.ALAudioSubsystem','MusicVolume'));
+ if(sv>=0&&sv<=1&&!near(sv,Math.min(1,mv*Number(s.effectsVolume??D.effectsVolume))))out.effectsVolume=Math.round(Math.min(1,sv/mv)*100)/100;
+ if(uv>=0&&uv<=1&&!near(uv,Math.min(1,mv*Number(s.musicVolume??D.musicVolume))))out.musicVolume=Math.round(Math.min(1,uv/mv)*100)/100;
+ const W='WinDrv.WindowsClient',b=num(iniKey(A,W,'Brightness')),c=num(iniKey(A,W,'Contrast')),ga=num(iniKey(A,W,'Gamma'));
+ if(b>=0&&b<=1&&!near(b,Math.min(1,0.8*(s.brightness??1))))out.brightness=Math.round(b/0.8*100)/100;
+ if(c>=0&&c<=1&&!near(c,Math.min(1,0.7*(s.contrast??1))))out.contrast=Math.round(c/0.7*100)/100;
+ if(ga>=0.5&&ga<=2.5&&!near(ga,Number(s.gamma??1)))out.gamma=Math.round(ga*100)/100;
+ return out;}
 async function saveNativeIni(files){if(!me||!files)return;const cur=me.settings?.ini||{};
- {const g=iniWinDrv(files['ArmyOps.ini']),s=me.settings||{};if(g&&s.resolution!=='ini'){const res=g.fs?g.x+'x'+g.y:g.wx+'x'+g.wy,mode=g.fs?'fullscreen':'window';
-  if(/^\d{3,4}x\d{3,4}$/.test(res)&&(res!==s.resolution||mode!==s.displayMode)){await api('settings',{resolution:res,displayMode:mode}).catch(()=>{});await refreshMe();}}}
+ {const ch=settingsFromIni(files,me.settings||{});if(Object.keys(ch).length){await api('settings',ch).catch(e=>console.warn('game settings not saved',e.message));await refreshMe();}}
  const next=Object.fromEntries(['ArmyOps.ini','User.ini'].filter(n=>typeof files[n]==='string'&&files[n].trim()).map(n=>[n,files[n]]));
  if(!Object.keys(next).length||Object.keys(next).every(n=>cur[n]===next[n]))return;
  try{await api('settings',{ini:{...cur,...next}});await refreshMe();}catch(e){console.warn('native ini not saved',e.message);}}
@@ -1268,7 +1292,7 @@ async function startGame(srv){
  // One loading screen from Join to the map: the download card stays up while the engine starts (its GPU check frame),
  // the original loading screens run and the map precaches; the game appears when it can be played (revealGame).
  reveal={wantMap:!!(new URLSearchParams(location.search).get('map')||srv.address||srv.mapPackage),entered:false,live:false,timer:0,server:!!srv.address};
- if(s.displayMode==='fullscreen')$('#game').requestFullscreen?.().catch(()=>{});
+ if(resolveMode(s.displayMode)==='fullscreen')$('#game').requestFullscreen?.().catch(()=>{});
  startDownload(srv);startIntro(s);
  const ini=await iniOverrides(s);if(!running)return;
  const sens=Number(/^MenuMouseSens=([0-9.]+)/m.exec(ini['User.ini']||'')?.[1]);if(sens>0)menuMouseSens=sens;

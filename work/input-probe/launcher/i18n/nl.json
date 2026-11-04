@@ -1647,5 +1647,7 @@
 "vaReadOnly":"Alleen lezen: je bekijkt het account van een andere speler.",
 "vaSettings":"Instellingen",
 "vaProfile":"Profiel",
-"vaPac":"PAC: {s} · {d} bestandsdetecties"
+"vaPac":"PAC: {s} · {d} bestandsdetecties",
+"resAuto":"Automatisch: je scherm, tot Full HD ({r})",
+"modeAuto":"Automatisch"
 }

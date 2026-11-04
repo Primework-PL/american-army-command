@@ -1647,5 +1647,7 @@
 "vaReadOnly":"Samo čitanje: pregledavaš račun drugog igrača.",
 "vaSettings":"Postavke",
 "vaProfile":"Profil",
-"vaPac":"PAC: {s} · {d} otkrivenih datoteka"
+"vaPac":"PAC: {s} · {d} otkrivenih datoteka",
+"resAuto":"Automatski: tvoj zaslon, do Full HD ({r})",
+"modeAuto":"Automatski"
 }

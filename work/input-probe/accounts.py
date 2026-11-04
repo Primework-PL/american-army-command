@@ -18,9 +18,9 @@ SESSION_DAYS=30
 PRESENCE_SECONDS=60
 MAX_INI=256*1024
 MAX_AVATAR=200*1024
-DEFAULT_SETTINGS={'language':'en','resolution':'1024x768','displayMode':'window','fpsLimit':'auto','textureQuality':'high','ini':{}}
+DEFAULT_SETTINGS={'language':'en','resolution':'auto','displayMode':'auto','fpsLimit':'auto','textureQuality':'high','ini':{}}
 # Launcher settings (design settings tabs, README section 6): allowed values per key.
-SETTING_CHOICES={'language':{'en','en-GB','pl','de','nl','cs','hr','es','fr'},'displayMode':{'window','fullscreen'},'fpsLimit':{'auto','30','60','90','120','144'},
+SETTING_CHOICES={'language':{'en','en-GB','pl','de','nl','cs','hr','es','fr'},'displayMode':{'auto','window','fullscreen'},'fpsLimit':{'auto','30','60','90','120','144'},
  'textureQuality':{'high','medium','low'},'speakerLayout':{'stereo','hrtf','quad','surround51'},'sampleRate':{'auto','44100','48000'},
  'audioLatency':{'balanced','low'},'renderer':{'auto','webgpu','webgl'},'graphicsPreset':{'battery','balanced','quality'},'serverRefresh':{'1','2','5','manual'},'networkSpeed':{'standard','high'}}
 SETTING_RANGES={'brightness':(0.5,1.5),'contrast':(0.5,1.5),'gamma':(0.5,2.5),'masterVolume':(0,2),'effectsVolume':(0,1),'musicVolume':(0,1),'mouseSensitivity':(0.5,10),'renderScale':(0.5,1)}
@@ -80,6 +80,10 @@ class Accounts:
    if not u.get('serviceNo'):u['serviceNo']=self._next_service_no();changed=True
    if 'nameHistory' not in u:u['nameHistory']=[];changed=True
    # Saved ini files from before 4 Nov 2026 may name a renderer the AAO285 builds do not have (settings_policy.compat_files).
+   # 4 Nov: the old defaults (1024x768 in a window) become automatic: the screen up to Full HD, full screen in the app
+   st=u.get('settings') or {}
+   if not st.get('autoRes') and st.get('resolution') in (None,'1024x768') and st.get('displayMode') in (None,'window'):
+    st.update(resolution='auto',displayMode='auto',autoRes=1);u['settings']=st;changed=True
    ini=(u.get('settings') or {}).get('ini')
    if isinstance(ini,dict) and ini:
     fixes,fixed=compat_files(ini)
@@ -445,7 +449,7 @@ class Accounts:
     if not isinstance(v,str) or len(v)>256 or not re.match(r'^[A-Za-z0-9+/=_\-]*$',v):raise AccountError(400,'Nieprawidłowe urządzenie audio')
     merged[k]=v
    elif k=='resolution':
-    if v!='ini' and not re.match(r'^\d{3,4}x\d{3,4}$',str(v)):raise AccountError(400,'Nieprawidłowa rozdzielczość')
+    if v not in ('ini','auto') and not re.match(r'^\d{3,4}x\d{3,4}$',str(v)):raise AccountError(400,'Nieprawidłowa rozdzielczość')
     merged[k]=v
    elif k=='touchLayout':
     merged[k]=clean_touch_layout(v)

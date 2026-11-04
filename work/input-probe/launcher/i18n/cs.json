@@ -1647,5 +1647,7 @@
 "vaReadOnly":"Jen pro čtení: prohlížíš účet jiného hráče.",
 "vaSettings":"Nastavení",
 "vaProfile":"Profil",
-"vaPac":"PAC: {s} · {d} nálezů souborů"
+"vaPac":"PAC: {s} · {d} nálezů souborů",
+"resAuto":"Automaticky: tvá obrazovka, max. Full HD ({r})",
+"modeAuto":"Automaticky"
 }
