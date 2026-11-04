@@ -68,6 +68,13 @@ try:
  assert Q('block',{'username':'Player1','block':True})[1]['blocked']==['Player1'] and P('dm/send',{'to':'Player2','text':'again'})[0]==403
  assert Q('block',{'username':'Player1','block':False})[1]['blocked']==[]
  assert Q('gif?q=cat')[0]==404
+ # Suggest a change: a player posts, another votes, staff answer; account approvals only for admins
+ st,i1=P('ideas',{'category':'launcher','title':'Ping column first','text':'Sort the server list by ping by default'});assert st==200 and i1['votes']==1
+ assert Q(f"ideas/{i1['id']}/vote",{'on':True})[1]['votes']==2 and Q(f"ideas/{i1['id']}/update",{'status':'planned'})[0]==403
+ assert Z(f"ideas/{i1['id']}/update",{'status':'planned','answer':'Yes'})[1]['status']=='planned' and P('me')[1]['ideas']['unseen']==1
+ brd=Client(port)('ideas?sort=top')[1];assert brd['items'][0]['title']=='Ping column first' and not brd['signedIn'] and not brd['staff']
+ assert Z('staff/review')[0]==200 and P('staff/review')[0]==403 and 'reviewWaiting' in Z('me')[1] and 'reviewWaiting' not in P('me')[1] and 'reviewWaiting' not in Q('me')[1]
+ assert Z('staff/review',{'player':'Player1','status':'approved'})[0]==404  # not waiting
  # nothing secret in responses
  for c in (Z,P,Q):assert 'hash' not in json.dumps(c('me')[1]) and 'salt' not in json.dumps(c('me')[1])
 finally:srv.terminate();srv.wait()

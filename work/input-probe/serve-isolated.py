@@ -18,6 +18,7 @@ from dm import DirectMessages
 from gif import Gifs,GifError
 from clans import Clans,ClanError
 from bugs import Bugs,BugError,STATUSES as BUG_STATUSES
+from suggestions import Suggestions,SuggestionError
 from mail import Mail,MailError
 from mail_flows import Flows
 from comments import Comments,CommentError
@@ -61,6 +62,8 @@ GIFS=Gifs()
 CLANS=Clans(DATA/'aa-clans.json',ACCOUNTS);STATS.attach_clans(CLANS);ADMIN.clans=CLANS
 # Bug reports (bugs.py, aa-bugs.json + bug-shots/): players and guests send, staff triage in play, admins in the console.
 BUGS=Bugs(DATA/'aa-bugs.json');ADMIN.bugs=BUGS
+# Suggestions (suggestions.py, aa-suggestions.json): "Suggest a change" on the launcher's right edge, votes, staff answers.
+IDEAS=Suggestions(DATA/'aa-suggestions.json');ADMIN.ideas=IDEAS
 # Email (mail.py, mail_flows.py, docs/MAIL.md): templates, automations, the admin@ inbox; Mail in the admin console.
 MAIL=Mail(DATA,ACCOUNTS);COMMENTS=Comments(str(DATA/'aa-comments.json'),ACCOUNTS)
 FLOWS=Flows(MAIL,ACCOUNTS,STATS);TRACKER.on_progress=FLOWS.progress;ADMIN.mail=MAIL;ADMIN.flows=FLOWS
@@ -340,7 +343,10 @@ class Handler(SimpleHTTPRequestHandler):
      'staff':STAFF.info(u),'mute':{'until':m.get('until'),'reason':m.get('reason')} if m else None,'blocked':ACCOUNTS.blocked_names(u),'gif':GIFS.info(),
      'nextRenameAt':ACCOUNTS.next_rename_at(u),'friendRequests':[r['from'] for r in u.get('friendRequests',[])],'emailState':ACCOUNTS.email_state(u),'review':(u.get('review') or {}).get('status'),'mailOn':MAIL.configured(),
      # Bug reports: the player's reports with news from staff; staff also get the number of new reports in the inbox.
-     'bugs':{'unseen':BUGS.unseen(u),**({'new':sum(1 for x in BUGS.items if x['status']=='new')} if STAFF.can(u,'bug.view') else {})}})
+     'bugs':{'unseen':BUGS.unseen(u),**({'new':sum(1 for x in BUGS.items if x['status']=='new')} if STAFF.can(u,'bug.view') else {})},
+     # Suggestions: answers from staff on the player's ideas; staff see new ideas; admins the accounts waiting for approval.
+     'ideas':{'unseen':IDEAS.unseen(u),**({'new':sum(1 for x in IDEAS.items if x['status']=='new' and not x.get('hidden'))} if STAFF.can(u,'idea.manage') else {})},
+     **({'reviewWaiting':len(ACCOUNTS.review_queue())} if STAFF.can(u,'account.review') else {})})
    if method=='GET' and path=='/api/servers':
     # Every dedicated server currently published on the relay (browser and native players share them).
     live=[{'id':'srv:'+x['address'],'name':x['name'] or 'AAC Server','map':map_title(x['map']),'mapPackage':x['map'],'gameClass':x['game'],'address':x['address'],
@@ -396,6 +402,8 @@ class Handler(SimpleHTTPRequestHandler):
     return self._json(200,body)
    if path=='/api/clans' or path.startswith('/api/clans/'):return self._clans(method,path,t)
    if path=='/api/bugs' or path.startswith('/api/bugs/'):return self._bugs(method,path,t)
+   if path=='/api/ideas' or path.startswith('/api/ideas/'):return self._ideas(method,path,t)
+   if path=='/api/staff/review':return self._staff_review(method,t)
    if method!='POST':raise AccountError(404,'Nieznany adres API')
    b=self._body()
    if path in ('/api/register','/api/login','/api/login-code/redeem'):PAC.gate_check(self._ip(),b.get('hwid'),b.get('macs'))
@@ -647,6 +655,55 @@ class Handler(SimpleHTTPRequestHandler):
     return self._send(200,shot[0],shot[1],headers=[('X-Content-Type-Options','nosniff'),('Content-Security-Policy',"default-src 'none'")])
    return self._json(200,BUGS.view(bug,staff=staff))
   except BugError as e:return self._json(e.status,{'error':str(e)})
+ # Suggestions (suggestions.py): GET /api/ideas?sort=top|new&status=&category=&mine=1&q= (signed out: read only);
+ # POST /api/ideas (new idea), /api/ideas/<id>/vote {on}, /api/ideas/seen; staff: /api/ideas/<id>/update {status, answer, hidden}.
+ def _ideas(self,method,path,t):
+  q=dict(urllib.parse.parse_qsl(urllib.parse.urlsplit(self.path).query));rest=path[len('/api/ideas'):].strip('/');ip=self.headers.get('X-Real-IP') or self.client_address[0]
+  try:
+   if method=='GET':
+    try:u=ACCOUNTS.user(t) if t else None
+    except AccountError:u=None
+    staff=bool(u) and STAFF.can(u,'idea.manage')
+    if rest:return self._json(404,{'error':'Unknown address'})
+    out=IDEAS.board(u,sort=q.get('sort','top'),status=q.get('status',''),category=q.get('category',''),mine=q.get('mine')=='1',staff=staff,q=q.get('q',''))
+    out['staff']=staff;out['signedIn']=bool(u);return self._json(200,out)
+   if method!='POST':return self._json(405,{'error':'Method not allowed'})
+   if cross_site(self.headers):return self._json(403,{'error':'Cross-site request refused'})
+   b=self._body();u=ACCOUNTS.user(t)
+   if not rest:
+    ACCOUNTS.check_review(u)
+    if ACCOUNTS.active_mute(u):return self._json(403,{'error':'You are muted and cannot post right now'})
+    return self._json(200,IDEAS.submit(u,b))
+   if rest=='seen':return self._json(200,IDEAS.mark_seen(u))
+   m=re.fullmatch(r'(\d+)/(vote|update|delete)',rest)
+   if not m:return self._json(404,{'error':'Unknown address'})
+   if m.group(2)=='vote':ACCOUNTS.check_review(u);return self._json(200,IDEAS.vote(u,m.group(1),bool(b.get('on',True))))
+   if not STAFF.can(u,'idea.manage'):return self._json(403,{'error':'Your role does not allow this'})
+   if m.group(2)=='delete':
+    if not STAFF.can(u,'chat.announce'):return self._json(403,{'error':'Your role does not allow this'})
+    s=IDEAS.get(m.group(1));r=IDEAS.delete(m.group(1));STAFF.audit(u,'idea.delete',m.group(1),{'title':(s or {}).get('title')},ip);return self._json(200,r)
+   v,ch=IDEAS.update(m.group(1),u['username'],status=b.get('status'),answer=b.get('answer'),hidden=b.get('hidden'))
+   if ch:STAFF.audit(u,'idea.update',m.group(1),ch,ip)
+   return self._json(200,v)
+  except SuggestionError as e:return self._json(e.status,{'error':str(e)})
+ # Account approvals on play (owner, 4 Nov): admins (Game Admin and up) see who waits and approve or reject, as in the
+ # console (Players > Approvals). GET /api/staff/review; POST {player, status: approved|rejected, reason}.
+ def _staff_review(self,method,t):
+  u=ACCOUNTS.user(t);ip=self.headers.get('X-Real-IP') or self.client_address[0]
+  if not STAFF.can(u,'account.review'):return self._json(403,{'error':'Your role does not allow this'})
+  if method=='GET':
+   rows=[{'username':r['username'],'country':r.get('country'),'created':r.get('created'),'emailVerified':bool((ACCOUNTS.find(r['username']) or {}).get('emailVerified')),
+          'providers':r.get('providers',[]),'review':r.get('review')} for r in ACCOUNTS.review_queue()]
+   return self._json(200,{'rows':rows,'enabled':bool(MAIL.cfg.get('review'))})
+  if method!='POST':return self._json(405,{'error':'Method not allowed'})
+  if cross_site(self.headers):return self._json(403,{'error':'Cross-site request refused'})
+  b=self._body();st=b.get('status');reason=str(b.get('reason') or '').strip()[:300];name=str(b.get('player') or '')
+  if st not in ('approved','rejected'):return self._json(400,{'error':'Choose approve or reject'})
+  if st=='rejected' and len(reason)<3:return self._json(400,{'error':'Give a reason for the rejection (it goes to the player)'})
+  target=ACCOUNTS.find(name)
+  if not target or (target.get('review') or {}).get('status')!='pending':return self._json(404,{'error':'This account is not waiting for approval'})
+  r=ACCOUNTS.set_review(target['username'],st,reason,u['username']);STAFF.audit(u,'review.'+st,target['username'],{'reason':reason} if reason else None,ip)
+  return self._json(200,{'ok':True,'review':r,'waiting':len(ACCOUNTS.review_queue())})
  # Ranked matchmaking (matchmaking.py). Players: GET /api/mm/state (poll), /api/mm/history/<name>; POST /api/mm/queue
  # {mode}, /leave, /accept {id}, /decline {id}, /ban {match,map}, /party/invite {player}, /party/accept|decline {leader},
  # /party/leave, /party/kick {player}. Public: GET /api/stats/ranked?mode=&season=&page= (website CORS like /api/stats/).

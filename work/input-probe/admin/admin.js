@@ -399,7 +399,7 @@
   function badge(id, n) { const b = $(id); b.textContent = n || ''; b.classList.toggle('hidden', !n); }
   function navCounts(d) {
     counts = { ...counts, reports: d.reportsOpen, bugsNew: d.bugs?.new || 0, down: d.servers.filter(s => s.state !== 'active').length, ...(d.review != null ? { review: d.review } : {}) };
-    badge('#navMail', counts.review || 0); badge('#navPlayers', (d.reportsOpen || 0) + (counts.review || 0)); badge('#navBugs', d.bugs?.new || 0); badge('#navServers', counts.down);
+    badge('#navMail', counts.review || 0); badge('#navPlayers', (d.reportsOpen || 0) + (counts.review || 0)); badge('#navBugs', d.bugs?.new || 0); badge('#navIdeas', d.ideas?.new || 0); badge('#navServers', counts.down);
     $('#hubOnline').textContent = num(d.online); $('#hubOnlineBox').classList.toggle('zero', !d.online);
   }
 
@@ -1121,6 +1121,57 @@
   }
 
   /* Bug reports (bugs.py through /api/admin/bugs, docs/BUG-REPORTS.md) */
+  // Suggestions (suggestions.py): "Suggest a change" from the launcher's right edge. Status, public answer, hide, delete.
+  const IDEA_ST = { new: 'New', under_review: 'Under review', planned: 'Planned', in_progress: 'In progress', done: 'Done', declined: 'Declined' };
+  const IDEA_CATS = { launcher: 'Launcher', game: 'Game', maps: 'Maps', matchmaking: 'Matchmaking', website: 'Website', community: 'Community', other: 'Other' };
+  const ideaSt = s => `<span class="tag idea-st ist-${esc(s)}">${esc(T(IDEA_ST[s] || s))}</span>`;
+  VIEWS.ideas = async gen => {
+    const p = params();
+    const f = { status: p.get('status') || '', category: p.get('category') || '', sort: p.get('sort') || 'new', q: p.get('q') || '' };
+    page(T('Support'), T('Suggestions'), { lead: T('Ideas players send with Suggest a change in the launcher, with their votes. Set a status and answer: the author sees it in the launcher.'), tools: refreshIcon() });
+    const TABS = [['', T('All')], ...Object.entries(IDEA_ST).map(([v, l]) => [v, T(l)])];
+    view.innerHTML = `<section class="panel idea-shell">
+      <div class="seg s" role="tablist" aria-label="${esc(T('Status'))}">${TABS.map(([v, l]) => `<button type="button" role="tab" data-ist="${v}" aria-selected="${v === f.status}">${esc(l)} <span class="n" data-in="${v || 'all'}"></span></button>`).join('')}</div>
+      <div class="filters"><label class="search">${svg(ICON.search)}<input class="input s" id="iq" type="search" placeholder="${esc(T('Search title, text or author'))}" value="${esc(f.q)}" aria-label="${esc(T('Search suggestions'))}"></label>
+        ${pick({ id: 'icat', label: T('Category'), value: f.category, options: [{ v: '', t: T('All') }, ...Object.entries(IDEA_CATS).map(([v, t]) => ({ v, t: T(t) }))] })}
+        ${pick({ id: 'isort', label: T('Sort'), value: f.sort, options: [{ v: 'new', t: T('Newest') }, { v: 'top', t: T('Most votes') }] })}</div>
+      <div class="idea-list" id="ilist"><div class="skeleton">${'<i></i>'.repeat(6)}</div></div></section>`;
+    const load = async (passive = false) => {
+      setParams({ status: f.status, category: f.category, sort: f.sort === 'new' ? '' : f.sort, q: f.q });
+      const d = await api('ideas?' + new URLSearchParams(Object.entries(f).filter(([, v]) => v)).toString(), undefined, { passive }); if (gen !== routeGen) return;
+      for (const el of $$('[data-in]')) el.textContent = d.counts[el.dataset.in] || '';
+      badge('#navIdeas', d.counts.new);
+      $('#ilist').innerHTML = d.items.length ? d.items.map(s => `<article class="idea-card ${s.hidden ? 'is-hidden' : ''}" data-id="${s.id}">
+          <div class="idea-votes" title="${esc(T('Votes'))}"><b>${s.votes}</b><span>${esc(T('votes'))}</span></div>
+          <div class="idea-body">
+            <div class="idea-top"><span class="strong">#${s.id} ${esc(s.title)}</span>${ideaSt(s.status)}<span class="tag">${esc(T(IDEA_CATS[s.category] || s.category))}</span>${s.hidden ? `<span class="tag tag-red">${esc(T('Hidden'))}</span>` : ''}</div>
+            <p class="idea-text">${esc(s.text)}</p>
+            <div class="hint"><a class="pname" href="#players?open=${enc(s.author)}"><span>${esc(s.author)}</span></a> · <span title="${esc(fmtDate(s.at))}">${esc(ago(s.at))}</span>${s.answerBy ? ` · ${esc(T('answered by {n}', { n: s.answerBy }))}` : ''}</div>
+            <div class="idea-edit">
+              <select class="input s" data-ifield="status" aria-label="${esc(T('Status'))}">${Object.entries(IDEA_ST).map(([v, l]) => `<option value="${v}" ${v === s.status ? 'selected' : ''}>${esc(T(l))}</option>`).join('')}</select>
+              <textarea class="input s" data-ifield="answer" rows="2" maxlength="1000" placeholder="${esc(T('Public answer to the author and the players (optional)'))}">${esc(s.answer || '')}</textarea>
+              <div class="row gap"><button class="btn btn-xs btn-primary" type="button" data-isave>${esc(T('Save'))}</button>
+                <button class="btn btn-xs btn-outline" type="button" data-ihide="${s.hidden ? '0' : '1'}">${esc(s.hidden ? T('Show again') : T('Hide'))}</button>
+                <button class="btn btn-xs btn-ghost danger" type="button" data-idel>${esc(T('Delete'))}</button></div>
+            </div></div></article>`).join('')
+        : empty(f.q || f.category || f.status ? T('No suggestions match') : T('No suggestions yet'), esc(T('Ideas from Suggest a change in the launcher land here.')), 'inbox');
+      stamp();
+    };
+    const fail = e => { if (e.status !== 401) toast(e.message, true); };
+    const shell = $('.idea-shell');
+    shell.addEventListener('click', async e => {
+      const tab = e.target.closest('[data-ist]'); if (tab) { f.status = tab.dataset.ist; for (const b of $$('[data-ist]')) b.setAttribute('aria-selected', String(b === tab)); return load().catch(fail); }
+      const card = e.target.closest('.idea-card'); if (!card) return; const id = card.dataset.id;
+      const save = e.target.closest('[data-isave]'), hide = e.target.closest('[data-ihide]'), del = e.target.closest('[data-idel]');
+      if (save) { const r = await busy(save, () => api('idea/' + id, { status: $('[data-ifield=status]', card).value, answer: $('[data-ifield=answer]', card).value })).catch(fail); if (r) { toast(T('Suggestion #{n} saved', { n: id })); load().catch(fail); } }
+      if (hide) { const r = await busy(hide, () => api('idea/' + id, { hidden: hide.dataset.ihide === '1' })).catch(fail); if (r) load().catch(fail); }
+      if (del) { if (!await confirmAction(T('Delete suggestion'), T('Delete #{n} with its votes? This cannot be undone.', { n: id }), T('Delete'), true)) return; const r = await busy(del, () => api('idea/' + id + '/delete', {})).catch(fail); if (r) { toast(T('Deleted')); load().catch(fail); } }
+    });
+    shell.addEventListener('pick', e => { if (e.detail.id === 'icat') f.category = e.detail.value; if (e.detail.id === 'isort') f.sort = e.detail.value; load().catch(fail); });
+    let qt; $('#iq').addEventListener('input', e => { clearTimeout(qt); qt = setTimeout(() => { f.q = e.target.value.trim(); load().catch(fail); }, 300); });
+    await load();
+    every(30000, () => load(true));
+  };
   VIEWS.bugs = async gen => {
     const p = params();
     const f = { status: p.get('status') || 'open', category: p.get('category') || '', assignee: p.get('assignee') || '', q: p.get('q') || '', reporter: p.get('reporter') || '', page: +p.get('page') || 0 };

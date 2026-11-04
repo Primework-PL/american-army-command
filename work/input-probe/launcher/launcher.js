@@ -6,6 +6,7 @@ import {attachTouchControls,wantsTouchControls,isMobileDevice,normalizeLayout} f
 import {createTrackerUI} from './tracker-ui.mjs';
 import {initClans} from './clans.mjs';
 import {initBugs} from './bugs.mjs';
+import {initIdeas} from './ideas.mjs';
 import {initMatchmaking} from './matchmaking.mjs';
 import {initMobileApp} from './mobile-app.mjs';
 import {initOfflineFiles} from './offline-files.mjs';
@@ -266,7 +267,7 @@ const SAMPLES=await (await fetch(new URL('design-samples.json',import.meta.url))
 await loadPack(lang);
 const loc=()=>LANGS[lang]?.[1]||lang;// locale for dates and numbers
 const t=(k,vars)=>{const e=EXTRA[k]||STRINGS[k];let v=PACKS[lang]?.[k]??(e?(e[lang]??e.en):k);/* en-GB uses the English texts */if(vars)for(const [a,b] of Object.entries(vars))v=v.split('{'+a+'}').join(b);return v;};
-function applyLanguage(){document.documentElement.lang=lang;$$('#language [data-lang]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lang===lang)));{const cur=$(`#language [data-lang="${lang}"]`),box=$('#langCurrent');if(cur&&box){box.querySelector('.lang-flag').innerHTML=cur.querySelector('svg,img').outerHTML;box.querySelector('.lang-name').textContent=LANGS[lang]?.[0]||lang;}}
+function applyLanguage(){document.documentElement.lang=lang;ideasUI?.paint();$$('#language [data-lang]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lang===lang)));{const cur=$(`#language [data-lang="${lang}"]`),box=$('#langCurrent');if(cur&&box){box.querySelector('.lang-flag').innerHTML=cur.querySelector('svg,img').outerHTML;box.querySelector('.lang-name').textContent=LANGS[lang]?.[0]||lang;}}
  $$('[data-i18n]').forEach(el=>el.textContent=t(el.dataset.i18n));$$('[data-i18n-html]').forEach(el=>el.innerHTML=t(el.dataset.i18nHtml));
  $$('[data-i18n-placeholder]').forEach(el=>{el.placeholder=t(el.dataset.i18nPlaceholder);el.setAttribute('aria-label',el.placeholder);});$$('[data-i18n-aria]').forEach(el=>{el.setAttribute('aria-label',t(el.dataset.i18nAria));if(el.hasAttribute('title'))el.title=t(el.dataset.i18nAria);});setAuthMode(authMode);renderMe();clanUI?.paintMenu();bugUI?.paint();mmUI?.paintAll();renderServers();if(!$('#pageView').classList.contains('hidden'))renderRoute();}
 
@@ -327,7 +328,7 @@ async function refreshMe(){try{me=await api('me');}catch{me=null;}
  paintReview();
  DESKTOP?.gate({signedIn:!!me,name:me?.username||''}).catch(()=>{});
  OFFLINE?.signedIn(!!me);// phones: Game files screen after sign-in (offline-files.mjs)
- clanUI?.refresh();bugUI?.refresh(false);
+ clanUI?.refresh();bugUI?.refresh(false);ideasUI?.paint();
  if(me)try{const p=await api('stats/player/'+encodeURIComponent(me.username));me.stats={...me.stats,honor:p.stats.honor.level};me.rank=p.stats.rank;}catch{}
  if(me?.settings?.language&&me.settings.language!==lang&&LANGS[me.settings.language]){await loadPack(me.settings.language);lang=me.settings.language;localStorage.setItem('aaLang',lang);applyLanguage();}else renderMe();}
 // Sign-in code for AAO285 Classic (desktop/xp; accounts.py new_login_code): one active code per account, shown in
@@ -537,7 +538,7 @@ function open(id){if(id==='supportModal'&&!DONATE_ENABLED)return;if(id==='suppor
  hideOverlays();$('#userMenu').classList.add('hidden');const m=$('#'+id+'Overlay');if(!m)return;
  if(id==='profileSettings')loadProfileSettings();if(id==='chat')startChat();else stopChat();if(id==='training')renderTraining();
  if(id==='settings')loadSettingsForm();if(id==='friends'){$('#friendError').classList.add('hidden');$('#friendForm').classList.remove('error');renderFriends();}if(id==='supportModal')setDonate(Number($('#donateRange')?.value||13));if(id==='supportModal'||id==='discordModal'||id==='downloads')renderLinks();if(id==='auth')resetAuthError();
- bugUI?.onOpen(id);// bug report windows build their content first
+ bugUI?.onOpen(id);ideasUI?.onOpen(id);// bug report and suggestion windows build their content first
  m.classList.remove('hidden');document.body.classList.add('dimmed');(m.querySelector('input:not([type=checkbox]):not([type=file]),select,textarea')||m.querySelector('button'))?.focus();}
 // Closing a window inside the menu goes back to Servers; closing Servers (Back) leaves the menu for the start page.
 function closeAll(){
@@ -1961,6 +1962,8 @@ setInterval(()=>{if(me)clanUI.refresh();},60000);
 // Bug reports (bugs.mjs): Report a bug (Help, menu, top bar, game bar), My bug reports, the staff inbox.
 var bugUI=initBugs({el,t,api,toast,dateTime,ago,go,closeAll,userCard,canStaff,open,me:()=>me,gameRunning:()=>gameRunning,
  diagnostics:bugDiagnostics,snapshot:gameSnapshot,canSnapshot});
+// Suggest a change (ideas.mjs): the tab on the right edge, the board with votes; staff answers; Account approvals for admins.
+var ideasUI=initIdeas({el,t,api,toast,ago,dateTime,open,closeAll,canStaff,flagImg,countryName,playerLink,me:()=>me,gameRunning:()=>gameRunning});ideasUI.paint();
 // In game: the next frame is taken first, then the window opens over the game (the mouse is already released).
 // Ranked matchmaking (matchmaking.mjs): Ranked page, match found window, lobby / map veto, results, jacket panel.
 var mmUI=initMatchmaking({el,t,api,toast,go,showPage,mapThumbEl,flagImg,playerLink,countryName,nf,dateTime,launchGame,me:()=>me,lang:()=>lang,

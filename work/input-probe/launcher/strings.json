@@ -4114,5 +4114,221 @@
  "cmSignIn": {
   "en": "Sign in to the launcher to comment.",
   "pl": "Zaloguj się w launcherze, aby komentować."
+ },
+ "ideaEdge": {
+  "en": "Suggest a change",
+  "pl": "Zaproponuj zmianę"
+ },
+ "ideaEdgeTip": {
+  "en": "Suggest a change: your ideas for the launcher and the game",
+  "pl": "Zaproponuj zmianę: twoje pomysły na launcher i grę"
+ },
+ "ideaTitleWin": {
+  "en": "Suggestions",
+  "pl": "Propozycje zmian"
+ },
+ "ideaSub": {
+  "en": "Ideas that make AAO285 better. Vote for the ones you want; staff answer here.",
+  "pl": "Pomysły, które ulepszą AAO285. Głosuj na te, które chcesz; obsługa odpowiada tutaj."
+ },
+ "ideaTop": {
+  "en": "Top",
+  "pl": "Najlepsze"
+ },
+ "ideaNew": {
+  "en": "New",
+  "pl": "Nowe"
+ },
+ "ideaMine": {
+  "en": "My ideas",
+  "pl": "Moje pomysły"
+ },
+ "ideaAll": {
+  "en": "Everything",
+  "pl": "Wszystko"
+ },
+ "ideaAdd": {
+  "en": "+ New idea",
+  "pl": "+ Nowy pomysł"
+ },
+ "ideaAbout": {
+  "en": "What is it about?",
+  "pl": "Czego dotyczy?"
+ },
+ "ideaTitle": {
+  "en": "Title",
+  "pl": "Tytuł"
+ },
+ "ideaTitlePh": {
+  "en": "In one line: what should change?",
+  "pl": "W jednym zdaniu: co zmienić?"
+ },
+ "ideaText": {
+  "en": "Your idea",
+  "pl": "Twój pomysł"
+ },
+ "ideaTextPh": {
+  "en": "How would it work and why would it help players?",
+  "pl": "Jak miałoby to działać i dlaczego pomoże graczom?"
+ },
+ "ideaSend": {
+  "en": "Send idea",
+  "pl": "Wyślij pomysł"
+ },
+ "ideaNeedCat": {
+  "en": "Choose what your idea is about.",
+  "pl": "Wybierz, czego dotyczy pomysł."
+ },
+ "ideaNeedTitle": {
+  "en": "Give it a title (at least 6 characters).",
+  "pl": "Dodaj tytuł (co najmniej 6 znaków)."
+ },
+ "ideaNeedText": {
+  "en": "Describe the idea (at least 10 characters).",
+  "pl": "Opisz pomysł (co najmniej 10 znaków)."
+ },
+ "ideaThanks": {
+  "en": "Thanks, Soldier! Your idea is on the board.",
+  "pl": "Dzięki, żołnierzu! Twój pomysł jest na tablicy."
+ },
+ "ideaVote": {
+  "en": "Vote for this idea",
+  "pl": "Zagłosuj na ten pomysł"
+ },
+ "ideaUnvote": {
+  "en": "Take your vote back",
+  "pl": "Cofnij głos"
+ },
+ "ideaHidden": {
+  "en": "Hidden",
+  "pl": "Ukryty"
+ },
+ "ideaAnswerBy": {
+  "en": "Answer from {n}",
+  "pl": "Odpowiedź od {n}"
+ },
+ "ideaAnswerPh": {
+  "en": "Public answer to the author and the players (optional)",
+  "pl": "Publiczna odpowiedź dla autora i graczy (opcjonalnie)"
+ },
+ "ideaSaved": {
+  "en": "Suggestion saved",
+  "pl": "Propozycja zapisana"
+ },
+ "ideaShow": {
+  "en": "Show again",
+  "pl": "Pokaż ponownie"
+ },
+ "ideaHide": {
+  "en": "Hide",
+  "pl": "Ukryj"
+ },
+ "ideaNone": {
+  "en": "No ideas here yet. Be the first: + New idea.",
+  "pl": "Nie ma tu jeszcze pomysłów. Bądź pierwszy: + Nowy pomysł."
+ },
+ "ideaNoneMine": {
+  "en": "You have not sent an idea yet.",
+  "pl": "Nie wysłałeś jeszcze żadnego pomysłu."
+ },
+ "ideaCat_launcher": {
+  "en": "Launcher",
+  "pl": "Launcher"
+ },
+ "ideaCat_game": {
+  "en": "Game",
+  "pl": "Gra"
+ },
+ "ideaCat_maps": {
+  "en": "Maps",
+  "pl": "Mapy"
+ },
+ "ideaCat_matchmaking": {
+  "en": "Matchmaking",
+  "pl": "Matchmaking"
+ },
+ "ideaCat_website": {
+  "en": "Website",
+  "pl": "Strona"
+ },
+ "ideaCat_community": {
+  "en": "Community",
+  "pl": "Społeczność"
+ },
+ "ideaCat_other": {
+  "en": "Other",
+  "pl": "Inne"
+ },
+ "ideaSt_new": {
+  "en": "New",
+  "pl": "Nowy"
+ },
+ "ideaSt_under_review": {
+  "en": "Under review",
+  "pl": "W analizie"
+ },
+ "ideaSt_planned": {
+  "en": "Planned",
+  "pl": "Zaplanowany"
+ },
+ "ideaSt_in_progress": {
+  "en": "In progress",
+  "pl": "W trakcie"
+ },
+ "ideaSt_done": {
+  "en": "Done",
+  "pl": "Zrobione"
+ },
+ "ideaSt_declined": {
+  "en": "Declined",
+  "pl": "Odrzucony"
+ },
+ "rvTitle": {
+  "en": "Account approvals",
+  "pl": "Zatwierdzanie kont"
+ },
+ "rvSub": {
+  "en": "New players who signed up and wait for an admin. Approve to let them play, or reject with a reason (they get it by e-mail).",
+  "pl": "Nowi gracze, którzy się zarejestrowali i czekają na admina. Zatwierdź, aby mogli grać, albo odrzuć z powodem (dostaną go mailem)."
+ },
+ "rvOff": {
+  "en": "Account review is off right now: new accounts can play at once.",
+  "pl": "Weryfikacja kont jest teraz wyłączona: nowe konta mogą grać od razu."
+ },
+ "rvNone": {
+  "en": "Nobody is waiting for approval.",
+  "pl": "Nikt nie czeka na zatwierdzenie."
+ },
+ "rvSignedUp": {
+  "en": "signed up {t}",
+  "pl": "zarejestrowany {t}"
+ },
+ "rvEmailOk": {
+  "en": "e-mail confirmed",
+  "pl": "e-mail potwierdzony"
+ },
+ "rvEmailNo": {
+  "en": "e-mail not confirmed yet",
+  "pl": "e-mail jeszcze niepotwierdzony"
+ },
+ "rvReasonPh": {
+  "en": "Reason for the player (required to reject)",
+  "pl": "Powód dla gracza (wymagany przy odrzuceniu)"
+ },
+ "rvApproved": {
+  "en": "{n} approved: welcome mail sent",
+  "pl": "{n} zatwierdzony: wysłano mail powitalny"
+ },
+ "rvRejectedDone": {
+  "en": "{n} rejected",
+  "pl": "{n} odrzucony"
+ },
+ "rvReject": {
+  "en": "Reject",
+  "pl": "Odrzuć"
+ },
+ "rvApprove": {
+  "en": "Approve",
+  "pl": "Zatwierdź"
  }
 }

@@ -274,7 +274,9 @@ class AdminConsole:
         if failed>=10:alerts.append({'level':'warn','text':f'{failed} failed console sign-ins in the last 24 h'})
         bugs=getattr(self,'bugs',None);bug_items=bugs.items if bugs else []
         brief=lambda u:{'username':u['username'],'country':u.get('country'),'created':u.get('created'),'lastSeen':self.accounts.last_seen(u),'online':self.accounts.is_online(u['username']),'role':self.accounts.role(u)}
-        return {'bugs':{'new':sum(1 for b in bug_items if b['status']=='new'),'open':sum(1 for b in bug_items if b['status'] in ('new','confirmed','in_progress')),
+        ideas=getattr(self,'ideas',None)
+        return {'ideas':{'new':sum(1 for s in ideas.items if s['status']=='new' and not s.get('hidden')),'all':len(ideas.items)} if ideas else None,
+                'bugs':{'new':sum(1 for b in bug_items if b['status']=='new'),'open':sum(1 for b in bug_items if b['status'] in ('new','confirmed','in_progress')),
                         'today':sum(1 for b in bug_items if b.get('at',0)>now-86400)} if bugs else None,
                 'recentAccounts':[brief(u) for u in sorted(users,key=lambda u:-(u.get('created') or 0))[:6]],
                 'recentPlayers':[brief(u) for u in sorted(users,key=lambda u:-(self.accounts.last_seen(u) or 0))[:6] if self.accounts.last_seen(u)],
@@ -409,6 +411,9 @@ class AdminConsole:
                     if r.get('status','open')=='open':per_target[r['target'].lower()]=per_target.get(r['target'].lower(),0)+1
                 return 200,{'rows':sorted(rows,key=lambda r:-r['at'])[:300],'counts':counts,'openPerTarget':per_target},None
             # Bug reports (bugs.py, docs/BUG-REPORTS.md): inbox with filters, one report with e-mail and screenshot.
+            # Suggestions (suggestions.py): the board with hidden ideas too, newest or most voted first.
+            if path=='/api/admin/ideas' and getattr(self,'ideas',None):
+                return 200,self.ideas.board(None,sort=query.get('sort','new'),status=query.get('status',''),category=query.get('category',''),staff=True,q=query.get('q','')),None
             if path=='/api/admin/bugs' and getattr(self,'bugs',None):
                 out=self.bugs.query(query);out['staff']=self._bug_staff();return 200,out,None
             m=re.fullmatch(r'/api/admin/bug/(\d+)(/screenshot)?',path)
@@ -545,6 +550,13 @@ class AdminConsole:
         m=re.fullmatch(r'/api/admin/report/(\d+)',path)
         if m:
             r=self.reports.resolve(m.group(1),body.get('status','resolved'),body.get('note',''),who);self.audit(who,'report.'+r['status'],str(r['id']),{'note':r.get('note'),'target':r.get('target')},ip);return 200,r,None
+        m=re.fullmatch(r'/api/admin/idea/(\d+)(/delete)?',path)
+        if m and getattr(self,'ideas',None):
+            if m.group(2):
+                s=self.ideas.get(m.group(1));r=self.ideas.delete(m.group(1));self.audit(who,'idea.delete',m.group(1),{'title':(s or {}).get('title')},ip);return 200,r,None
+            v,ch=self.ideas.update(m.group(1),'admin:'+who,status=body.get('status'),answer=body.get('answer'),hidden=body.get('hidden'))
+            if ch:self.audit(who,'idea.update',m.group(1),ch,ip)
+            return 200,v,None
         m=re.fullmatch(r'/api/admin/bug/(\d+)',path)
         if m and getattr(self,'bugs',None):
             # One call: status (duplicate needs duplicateOf), assignee (a staff player's name or '' to clear), comment
