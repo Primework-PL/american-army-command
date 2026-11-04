@@ -143,7 +143,7 @@ static DWORD WINAPI watch_thread(LPVOID p){
  while(g_running&&g_proc&&WaitForSingleObject(g_proc,400)==WAIT_TIMEOUT){
   HANDLE h;LARGE_INTEGER sz;char *line,*nl;
   if(server&&(!beat||GetTickCount()-beat>60000)){beat=GetTickCount();if(pac_beat()){PostMessageW(g_cur.notify,WM_APP_GAME,(WPARAM)-1,7);close_game();break;}}
-  if(server&&!joined&&GetTickCount()-t0>75000){log_line("join timeout");PostMessageW(g_cur.notify,WM_APP_GAME,(WPARAM)-1,1);close_game();break;}
+  if(server&&!joined&&!inmap&&GetTickCount()-t0>75000){/* only without the server map: once it is up the player is in the game (4 Nov ranked 1v1) */log_line("join timeout");PostMessageW(g_cur.notify,WM_APP_GAME,(WPARAM)-1,1);close_game();break;}
   h=CreateFileW(logf,GENERIC_READ,FILE_SHARE_READ|FILE_SHARE_WRITE|FILE_SHARE_DELETE,NULL,OPEN_EXISTING,0,NULL);if(h==INVALID_HANDLE_VALUE)continue;
   if(GetFileSizeEx(h,&sz)){if(sz.QuadPart<pos)pos=0;
    if(sz.QuadPart>pos){DWORD want=(DWORD)((sz.QuadPart-pos)>1<<20?1<<20:(sz.QuadPart-pos)),got;char *t=malloc(want+1);LARGE_INTEGER z;z.QuadPart=pos;SetFilePointerEx(h,z,NULL,FILE_BEGIN);
@@ -151,7 +151,7 @@ static DWORD WINAPI watch_thread(LPVOID p){
   CloseHandle(h);
   for(line=buf.s;(nl=strchr(line,'\n'));line=nl+1){*nl=0;
    {const char *m="Log: Bringing Level ";if(!strncmp(line,m,strlen(m))){char lvl[64];int i=0;const char *q=line+strlen(m);while(q[i]&&q[i]!='.'&&i<63){lvl[i]=q[i];i++;}lvl[i]=0;
-     if(_stricmp(lvl,"Entry")){inmap=1;if(!server||joined)PostMessageW(g_cur.notify,WM_APP_GAME,2,0);}
+     if(_stricmp(lvl,"Entry")){inmap=1;joined=1;PostMessageW(g_cur.notify,WM_APP_GAME,2,0);}
      else if(inmap){log_line("back at the game menu");PostMessageW(g_cur.notify,WM_APP_GAME,0,2);close_game();}}}
    if(server&&!joined&&strstr(line,"has successfully joined the server")){joined=1;PostMessageW(g_cur.notify,WM_APP_GAME,2,0);}
    if(!strncmp(line,"Log: Browse: Entry.aao?",23)&&(strstr(line,"disconnect")||strstr(line,"failed")||strstr(line,"closed"))){

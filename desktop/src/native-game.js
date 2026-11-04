@@ -92,13 +92,16 @@ class NativeGame extends EventEmitter{
   let pos=0,buf='',joined=false,inMap=false;const self=this;const t0=Date.now();
   const step=()=>{
    // A server that never answers leaves the original client on its menu: give up after 75 s.
-   if(kind==='server'&&!joined&&Date.now()-t0>75000&&self.state!=='failed'){self.closeReason='timeout';self._set('failed',{error:'join',reason:'timeout'});self.close();}
+   // only a client still without the server's map gives up: once the map is up the player is in the game, whatever the
+   // join line says (4 Nov: a ranked 1v1 on Tunnel was closed after 75 s in the middle of the first round)
+   if(kind==='server'&&!joined&&!inMap&&Date.now()-t0>75000&&self.state!=='failed'){self.closeReason='timeout';self._set('failed',{error:'join',reason:'timeout'});self.close();}
    let fd;try{fd=fs.openSync(file,'r');}catch{return;}
    try{const size=fs.fstatSync(fd).size;if(size<pos)pos=0;if(size>pos){const b=Buffer.alloc(size-pos);fs.readSync(fd,b,0,b.length,pos);pos=size;buf+=b.toString('latin1');}}finally{fs.closeSync(fd);}
    const lines=buf.split(/\r?\n/);buf=lines.pop();
    for(const l of lines){
     const lvl=/^Log: Bringing Level (\w+)\.myLevel up for play/.exec(l);
-    if(lvl&&lvl[1].toLowerCase()!=='entry'){inMap=true;if(kind==='map')self._set('playing');else if(!joined)self._set('loading',{mapName:lvl[1]});}
+    // the server's map is up for play: the client is on the server (joined: PAC watch and heartbeat start)
+    if(lvl&&lvl[1].toLowerCase()!=='entry'){inMap=true;if(kind==='map')self._set('playing');else if(!joined){joined=true;self._set('joined',{mapName:lvl[1]});}}
     if(/^Log: Browse: .*\?Name=/.test(l)&&self.state==='starting'&&kind==='server')self._set('connecting');
     if(kind==='server'&&!joined&&/has successfully joined the server/.test(l)){joined=true;self._set('joined');}
     // Back to the game's own menu after a server or a map: Disconnect, kick, lost connection, failed join.

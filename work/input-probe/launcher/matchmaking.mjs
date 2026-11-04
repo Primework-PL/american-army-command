@@ -62,7 +62,7 @@ export function initMatchmaking(x){
  const ratingBadge=(r,size,levels)=>levelBadge(r?.level,size,levelProgress(r,levels||[]),r?.level?t('mmLevelN',{n:r.level}):t('mmPlacement'));
  const eloText=r=>r?.elo!=null?nf(r.elo)+' Elo':(10-(r?.placementLeft??10))+' / 10';
  const levelText=r=>r?.level?t('mmLevelN',{n:r.level}):t('mmPlacementLeft',{n:r?.placementLeft??10});
- let st=null,pollTimer=0,onPage=false,music=null,musicFor='',seenLast=localStorage.getItem('aaMmSeen')||'',connecting='',history=null,polling=false;
+ let st=null,pollTimer=0,onPage=false,music=null,musicFor='',seenLast=localStorage.getItem('aaMmSeen')||'',connecting='',inGame=false,history=null,polling=false;
  const volume=()=>{try{return x.musicVolume?.()??1;}catch{return 1;}};
  async function poll(){if(polling)return;polling=true;clearTimeout(pollTimer);
   try{if(me()){st=await api('mm/state');paintAll();}else st=null;}catch{}finally{polling=false;}
@@ -156,7 +156,10 @@ export function initMatchmaking(x){
  function paintLobby(){let o=$('#mmLobby');const m=st?.status==='match'?st.match:null;
   if(!m){if(o)o.classList.add('hidden');document.body.classList.remove('mm-in-lobby');return;}
   if(!o){o=el('div','overlay overlay-wide mm-lobby-ov');o.id='mmLobby';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');document.body.appendChild(o);}
-  if(x.gameRunning?.()){o.classList.add('hidden');return;}
+  if(x.gameRunning?.()){o.classList.add('hidden');inGame=true;return;}
+  // back from the game (left, kicked, crashed): Connect works again so the player can rejoin the running match
+  // (4 Nov: after the game closed, Connect stayed disabled for the rest of the match)
+  if(inGame){inGame=false;connecting='';}
   o.classList.remove('hidden');document.body.classList.add('mm-in-lobby');
   const w=el('div','window mm-lobby');
   const top=el('div','mm-ltop');const tt=el('div');tt.append(el('p','eyebrow',t('mmRankedMode',{m:m.mode})+' · #'+m.id),el('h2','',m.status==='veto'?t('mmVeto'):t('mmLobby')));top.appendChild(tt);
@@ -179,12 +182,14 @@ export function initMatchmaking(x){
   else{const pick=el('div','mm-pick');const th=mapThumbEl(mapTitle(m.map));pick.append(th,el('span','eyebrow',t('mmMap')),el('span','mm-pick-n',mapTitle(m.map)),el('span','hint',t('mmFormat',{r:m.rounds,m:m.timeLimit})));
    const go2=btn('btn-primary mm-connect',t('mmConnect'),()=>connect(m));go2.disabled=!m.server?.ready||!m.server?.address||connecting===m.id;
    if(m.server?.stub)pick.appendChild(el('p','hint',t('mmStub')));
-   pick.append(go2,el('p','hint',m.server?.ready?t('mmConnectHint'):t('mmStartingHint')));
+   pick.append(go2,el('p','hint',m.server?.ready?(m.status==='live'?t('mmRejoinHint',{s:m.forfeitSeconds||120}):t('mmConnectHint')):t('mmStartingHint')));
    // cross-play: the same server for the native PC game (its own public game port)
    if(m.server?.ready&&m.server.native&&m.server.password)pick.appendChild(el('p','hint mono mm-native',t('mmNative',{a:m.server.native,p:m.server.password})));
    mid.appendChild(pick);}
   body.append(mid,teamCol(m.teams[1],1,m));w.appendChild(body);o.replaceChildren(w);}
  function connect(m){if(!m.server?.address)return;connecting=m.id;
+  // a start that never got going (game files, PAC, closed at once): Connect again after 30 s
+  setTimeout(()=>{if(connecting===m.id&&!x.gameRunning?.()){connecting='';paintLobby();}},30000);
   launchGame({id:'mm:'+m.id,name:m.server.name||('AAO285.gg | Ranked '+m.mode+' #'+m.id),map:mapTitle(m.map),mapPackage:m.map,address:m.server.address,native:m.server.native||'',listen:false,official:true,joinPassword:m.server.password||''});}
 
  // --- results -------------------------------------------------------------------------------------------------------

@@ -808,5 +808,15 @@
   "hr": "PC igra (izvorna): upiši u konzolu: open {a}?password={p}",
   "es": "Juego de PC (nativo): escribe en la consola: open {a}?password={p}",
   "fr": "Jeu PC (natif) : tape dans la console : open {a}?password={p}"
+ },
+ "mmRejoinHint": {
+  "en": "The match is running. Left or dropped out? Connect again: your team forfeits after {s} s without players.",
+  "pl": "Mecz trwa. Wyszedłeś albo cię rozłączyło? Połącz się ponownie: drużyna bez graczy przegrywa walkowerem po {s} s.",
+  "de": "Das Match läuft. Raus oder rausgeflogen? Verbinde dich erneut: ein Team ohne Spieler verliert nach {s} s kampflos.",
+  "nl": "De match loopt. Weg of verbinding kwijt? Verbind opnieuw: een team zonder spelers verliest na {s} s reglementair.",
+  "cs": "Zápas běží. Odešel jsi nebo tě odpojilo? Připoj se znovu: tým bez hráčů prohraje kontumačně po {s} s.",
+  "hr": "Meč traje. Izašao si ili te izbacilo? Spoji se ponovno: tim bez igrača gubi bez borbe nakon {s} s.",
+  "es": "La partida sigue. ¿Saliste o se cortó? Vuelve a conectar: un equipo sin jugadores pierde por abandono tras {s} s.",
+  "fr": "Le match continue. Parti ou déconnecté ? Reconnecte-toi : une équipe sans joueur perd par forfait après {s} s."
  }
 }
