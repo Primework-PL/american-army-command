@@ -159,7 +159,7 @@
 "earned":"Behaald",
 "edge":"Edge",
 "effects_and_weapons":"Effecten en wapens",
-"email_optional":"E-mail (optioneel)",
+"email_optional":"E-mail",
 "enemy_kill":"Vijand gedood",
 "error":"Fout",
 "error_field_outline":"Rand van foutvelden",
@@ -355,7 +355,7 @@
 "online_in_the_launcher_2":"Online in de launcher",
 "online_status_good_ping":"Onlinestatus, goede ping",
 "only_affects_the_game_window_not_your_monitor_se":"Werkt alleen in het gamevenster, niet op je monitorinstellingen.",
-"only_for_password_recovery_no_marketing_emails":"Alleen voor wachtwoordherstel. Geen reclamemails.",
+"only_for_password_recovery_no_marketing_emails":"Voor je account: een bevestigingslink, wachtwoordherstel en belangrijke berichten. Geen reclame.",
 "only_work_in_those_browsers":"werken alleen in die browsers.",
 "open_discord":"Discord openen",
 "options_tagged":"Opties met label ",
@@ -549,7 +549,7 @@
 "the_original_america_s_army_runs_in_your_browser":"Het originele America's Army draait in je browser. Maak een account, kies een server en even later zit je in een squad. Geen patches, geen gezoek naar oude bestanden.",
 "the_original_game_zero_installs":"De klassieker is terug!<br><span class=\"huah\">Hooah,</span> soldaat!",
 "the_same_data_battletracker_collected_score_lead":"Dezelfde data die Battletracker verzamelde: score, leider, doelen, ROE, kills, doden, tijd, map voor map. Het verschil: we draaien eigen servers en accounts, dus de data is exact en niet geraden op basis van nicknames.",
-"this_is_your_name_in_game_3_to_20_characters":"Dit is je naam in de game. 4 tot 19 tekens, geen spaties. Clantags zoals =PL= of [SF] mogen.",
+"this_is_your_name_in_game_3_to_20_characters":"4 tot 19 tekens.",
 "this_month_s_goal":"Doel van deze maand",
 "thresholds_from_the_original_aa_2_x_players_with":"Drempels uit het originele AA 2.x. Spelers met oude Honor kunnen die herstellen na verificatie van hun oude account.",
 "tile":"Tegel",
@@ -1503,5 +1503,6 @@
 "updNew":"Launcher {v} is uit (je hebt {c}).",
 "updNow":"Nu bijwerken",
 "maintRestart":"Update: de gameservers herstarten over {t}. Doe daarna weer mee (de launcher werkt zichzelf bij).",
-"maintSoon":"Update over {t}."
+"maintSoon":"Update over {t}.",
+"emailRequired":"Vul je e-mailadres in: de bevestigingslink gaat daarheen."
 }

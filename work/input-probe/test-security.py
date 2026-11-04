@@ -37,8 +37,8 @@ def post(path,body,headers=None,ctype='application/json'):
  except urllib.error.HTTPError as e:return e.code,e.headers,json.loads(e.read() or b'{}')
 try:
  nginx={'X-Real-IP':'198.51.100.7','X-Forwarded-Proto':'https','Host':'play.aao285.gg','Origin':'https://play.aao285.gg'}
- s,h,_=post('register',{'username':'Secure1','password':'haslo1234','country':'pl'},nginx);assert s==200 and '; Secure' in h['Set-Cookie'],(s,h.get('Set-Cookie'))
- s,h,_=post('register',{'username':'Plain1','password':'haslo1234','country':'pl'});assert s==200 and 'Secure' not in h['Set-Cookie']  # local http
+ s,h,_=post('register',{'username':'Secure1','password':'haslo1234','country':'pl','email':'secure1@example.com'},nginx);assert s==200 and '; Secure' in h['Set-Cookie'],(s,h.get('Set-Cookie'))
+ s,h,_=post('register',{'username':'Plain1','password':'haslo1234','country':'pl','email':'plain1@example.com'});assert s==200 and 'Secure' not in h['Set-Cookie']  # local http
  assert post('login',{'username':'Secure1','password':'x'},{**nginx,'Origin':'https://evil.example'})[0]==403  # other site
  assert post('login',{'username':'Secure1','password':'x'},{**nginx,'Sec-Fetch-Site':'cross-site'})[0]==403
  assert post('login',{'username':'Secure1','password':'x'},nginx,ctype='text/plain')[0]==403  # what an HTML form could send

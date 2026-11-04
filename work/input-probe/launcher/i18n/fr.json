@@ -159,7 +159,7 @@
 "earned":"Obtenu",
 "edge":"Edge",
 "effects_and_weapons":"Effets et armes",
-"email_optional":"E-mail (facultatif)",
+"email_optional":"E-mail",
 "enemy_kill":"Ennemi tué",
 "error":"Erreur",
 "error_field_outline":"Contour de champ en erreur",
@@ -355,7 +355,7 @@
 "online_in_the_launcher_2":"En ligne dans le launcher",
 "online_status_good_ping":"Statut en ligne, bon ping",
 "only_affects_the_game_window_not_your_monitor_se":"Ne touche que la fenêtre du jeu, pas les réglages de ton écran.",
-"only_for_password_recovery_no_marketing_emails":"Uniquement pour récupérer ton mot de passe. Aucun e-mail publicitaire.",
+"only_for_password_recovery_no_marketing_emails":"Pour ton compte : un lien de confirmation, la réinitialisation du mot de passe et les avis importants. Pas de pub.",
 "only_work_in_those_browsers":"ne fonctionnent que dans ces navigateurs.",
 "open_discord":"Ouvrir Discord",
 "options_tagged":"Options marquées ",
@@ -549,7 +549,7 @@
 "the_original_america_s_army_runs_in_your_browser":"Le America's Army original tourne dans ton navigateur. Crée un compte, choisis un serveur et tu rejoins une escouade quelques instants plus tard. Pas de patchs, pas de chasse aux vieux fichiers.",
 "the_original_game_zero_installs":"Le classique est de retour !<br><span class=\"huah\">Hooah,</span> soldat !",
 "the_same_data_battletracker_collected_score_lead":"Les mêmes données que collectait Battletracker : score, chef, objectifs, ROE, kills, morts, temps, carte par carte. La différence : on gère nos propres serveurs et comptes, donc les données sont exactes au lieu d'être devinées d'après les pseudos.",
-"this_is_your_name_in_game_3_to_20_characters":"C'est ton nom en jeu. De 4 à 19 caractères, sans espaces. Les tags de clan comme =PL= ou [SF] sont acceptés.",
+"this_is_your_name_in_game_3_to_20_characters":"4 à 19 caractères.",
 "this_month_s_goal":"Objectif du mois",
 "thresholds_from_the_original_aa_2_x_players_with":"Seuils de l'AA 2.x original. Les joueurs avec un ancien Honneur peuvent le restaurer après vérification de leur ancien compte.",
 "tile":"Tuile",
@@ -1503,5 +1503,6 @@
 "updNew":"Le launcher {v} est sorti (tu as {c}).",
 "updNow":"Mettre à jour",
 "maintRestart":"Mise à jour : les serveurs redémarrent dans {t}. Reviens ensuite (le launcher se met à jour tout seul).",
-"maintSoon":"Mise à jour dans {t}."
+"maintSoon":"Mise à jour dans {t}.",
+"emailRequired":"Saisis ton e-mail : le lien de confirmation y est envoyé."
 }

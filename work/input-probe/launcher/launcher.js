@@ -42,6 +42,7 @@ async function loadPack(l){if(l==='en'||l==='en-GB'||l==='pl'||PACKS[l])return;t
 const browserLang=()=>{for(const l of navigator.languages||[navigator.language]){const s=String(l||'').toLowerCase();if(s==='en-gb'||s==='en-ie')return 'en-GB';const c=s.split('-')[0];if(LANGS[c])return c;}return 'en';};
 // Texts the launcher needs that are not on the design screens (messages and states).
 const EXTRA={
+ emailRequired:{en:'Enter your email address: the confirmation link goes there.',pl:'Wpisz swój adres e-mail: wyślemy na niego link potwierdzający.'},
  maintRestart:{en:'Update: the game servers restart in {t}. Rejoin afterwards (the launcher updates itself).',pl:'Aktualizacja: serwery gry zrestartują się za {t}. Potem wejdź ponownie (launcher zaktualizuje się sam).'},maintSoon:{en:'Update in {t}.',pl:'Aktualizacja za {t}.'},
  updNew:{en:'Launcher {v} is out (you have {c}).',pl:'Jest nowy launcher {v} (masz {c}).'},updNow:{en:'Update now',pl:'Aktualizuj teraz'},
  updReady:{en:'Launcher {v} is ready.',pl:'Launcher {v} jest gotowy.'},updRestart:{en:'Restart now',pl:'Uruchom ponownie'},updLater:{en:'Later',pl:'Później'},updOnQuit:{en:'The update installs when you close AAO285.',pl:'Aktualizacja zainstaluje się po zamknięciu AAO285.'},updAfterGame:{en:'Leave the game first: the update installs after it.',pl:'Najpierw wyjdź z gry: aktualizacja zainstaluje się po niej.'},
@@ -166,7 +167,7 @@ const EXTRA={
  setupTitle:{en:'Set up your profile',pl:'Ustaw swój profil'},setupFailed:{en:'Profile not saved',pl:'Nie zapisano profilu'},saveAndPlay:{en:'Save and play',pl:'Zapisz i graj'},
  setupNote:{en:'Signed in with {p}{e}. Pick the name you will play under and your country. This starts your personnel jacket: the name shows in game, in the Tracker and on your profile.',
   pl:'Zalogowano przez {p}{e}. Wybierz nazwę, pod którą będziesz grać, i swój kraj. Od tego zaczyna się Twoja teczka: nazwa jest widoczna w grze, w Trackerze i na profilu.'},
- this_is_your_name_in_game_3_to_20_characters:{en:'This is your name in game. 4 to 19 characters, no spaces. Clan tags like =PL= or [SF] are fine.',pl:'To Twoja nazwa w grze. Od 4 do 19 znaków, bez spacji. Tagi klanowe, np. =PL= albo [SF], są dozwolone.'},
+ this_is_your_name_in_game_3_to_20_characters:{en:'4 to 19 characters.',pl:'Od 4 do 19 znaków.'},
  nameRule:{en:'Player name: 4 to 19 characters, letters, digits and _ . - = [ ] { } ( ) | ^ ~ ! * +, no spaces.',pl:'Nazwa gracza: od 4 do 19 znaków, litery, cyfry i _ . - = [ ] { } ( ) | ^ ~ ! * +, bez spacji.'},
  nameTaken:{en:'This player name is already taken.',pl:'Ta nazwa gracza jest już zajęta.'},
  chooseCountry:{en:'Choose a country',pl:'Wybierz kraj'},countryRequired:{en:'Choose your country.',pl:'Wybierz swój kraj.'},
@@ -573,14 +574,23 @@ function setAuthMode(mode){authMode=mode;$$('#auth [role=tab]').forEach(b=>b.set
  $('#authTitle').textContent=t(mode==='login'?'sign_in_to_play':'create_a_player_account');$('#authSubmit').textContent=t(mode==='login'?'sign_in_and_play':'create_account_and_play');
  $('#authPass').autocomplete=mode==='login'?'current-password':'new-password';$('#authPass').placeholder=mode==='register'?t('at_least_8_characters'):'';
  $('#authName').placeholder=mode==='register'?t('e_g_sierra_7'):'';
- if(mode==='register'){const c=$('#authCountry');fillCountries(c,c.value||browserCountry(),false);}}
+ // country: a flag picker, filled in by itself from the time zone (server: /api/geo) or the browser language; the
+ // player can still pick another one (owner, 4 Nov)
+ if(mode==='register'){if(!authCountryPick)authCountryPick=countryPicker($('#authCountryPick'),'authCountryLabel');if(!authCountryPick.value)geoCountry().then(c=>{if(c&&!authCountryPick.value)authCountryPick.value=c;});}}
+let authCountryPick=null,geoCached=null;
+// the player's country without asking: the browser's time zone (Europe/Warsaw -> pl, server zone.tab), else the language
+function geoCountry(){if(!geoCached)geoCached=(async()=>{let tz='';try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||'';}catch{}
+  try{const d=await api('geo?tz='+encodeURIComponent(tz));if(d?.country)return d.country;}catch{}return browserCountry();})();return geoCached;}
 function resetAuthError(){$('#authAlert').classList.add('hidden');$('#authForm').classList.remove('error');}
 $$('#auth [role=tab]').forEach(b=>b.onclick=()=>{setAuthMode(b.dataset.tab);resetAuthError();});
 $('#authForm').onsubmit=async e=>{e.preventDefault();const f=e.target;resetAuthError();
  if(authMode==='register'&&!NAME_RE.test(f.username.value.trim())){$('#authAlert .t').textContent=t('registerFailed');$('#authError').textContent=t('nameRule');$('#authAlert').classList.remove('hidden');$('#authForm').classList.add('error');return;}
- try{await api(authMode,{username:f.username.value.trim(),password:f.password.value,email:f.email.value.trim(),country:f.country.value||undefined});f.password.value='';
+ if(authMode==='register'&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(f.email.value.trim())){$('#authAlert .t').textContent=t('registerFailed');$('#authError').textContent=t('emailRequired');$('#authAlert').classList.remove('hidden');$('#authForm').classList.add('error');f.email.focus();return;}
+ try{await api(authMode,{username:f.username.value.trim(),password:f.password.value,email:f.email.value.trim(),country:(authMode==='register'?authCountryPick?.value||await geoCountry():undefined)||undefined});f.password.value='';
   if(authMode==='register')await api('settings',{language:lang}).catch(()=>{});// a new account keeps the language picked in the launcher
-  await refreshMe();const next=afterAuth;afterAuth=null;open(next||'play');refreshServers();}
+  await refreshMe();const next=afterAuth;afterAuth=null;open(next||'play');refreshServers();
+  // an account without a country (older sign-ups) gets the detected one at sign-in; Edit profile changes it
+  if(me&&!me.country)geoCountry().then(c=>c&&api('country',{country:c}).then(refreshMe)).catch(()=>{});}
  catch(err){$('#authAlert .t').textContent=t(authMode==='login'?'sign_in_failed':'registerFailed');
   $('#authError').textContent=err.status===401?t('wrong_player_name_or_password_check_your_details'):authMode==='register'?nameError(err):err.message;$('#authAlert').classList.remove('hidden');$('#authForm').classList.add('error');}};
 async function doLogout(){await api('logout',{}).catch(()=>{});me=null;await refreshMe();closeAll();}

@@ -159,7 +159,7 @@
 "earned":"Verdient",
 "edge":"Edge",
 "effects_and_weapons":"Effekte und Waffen",
-"email_optional":"E-Mail (optional)",
+"email_optional":"E-Mail",
 "enemy_kill":"Feindkill",
 "error":"Fehler",
 "error_field_outline":"Kontur fehlerhafter Felder",
@@ -355,7 +355,7 @@
 "online_in_the_launcher_2":"Online im Launcher",
 "online_status_good_ping":"Onlinestatus, guter Ping",
 "only_affects_the_game_window_not_your_monitor_se":"Wirkt nur im Spielfenster, nicht auf deine Monitoreinstellungen.",
-"only_for_password_recovery_no_marketing_emails":"Nur zur Passwort-Wiederherstellung. Keine Werbe-E-Mails.",
+"only_for_password_recovery_no_marketing_emails":"Für dein Konto: ein Bestätigungslink, Passwort-Zurücksetzung und wichtige Hinweise. Keine Werbemails.",
 "only_work_in_those_browsers":"funktionieren nur in diesen Browsern.",
 "open_discord":"Discord öffnen",
 "options_tagged":"Optionen mit dem Tag ",
@@ -549,7 +549,7 @@
 "the_original_america_s_army_runs_in_your_browser":"Das originale America's Army läuft in deinem Browser. Konto erstellen, Server wählen und kurz darauf bist du im Squad. Keine Patches, keine Suche nach alten Dateien.",
 "the_original_game_zero_installs":"Der Klassiker ist zurück!<br><span class=\"huah\">Hooah,</span> Soldat!",
 "the_same_data_battletracker_collected_score_lead":"Dieselben Daten, die Battletracker gesammelt hat: Punkte, Leader, Ziele, ROE, Kills, Tode, Zeit, Map für Map. Der Unterschied: Wir betreiben eigene Server und Konten, daher sind die Daten exakt und nicht anhand von Nicknames geraten.",
-"this_is_your_name_in_game_3_to_20_characters":"Das ist dein Name im Spiel. 4 bis 19 Zeichen, keine Leerzeichen. Clan-Tags wie =PL= oder [SF] sind erlaubt.",
+"this_is_your_name_in_game_3_to_20_characters":"4 bis 19 Zeichen.",
 "this_month_s_goal":"Ziel für diesen Monat",
 "thresholds_from_the_original_aa_2_x_players_with":"Schwellen aus dem originalen AA 2.x. Spieler mit altem Honor können es nach Verifizierung ihres alten Kontos wiederherstellen.",
 "tile":"Kachel",
@@ -1503,5 +1503,6 @@
 "updNew":"Launcher {v} ist da (du hast {c}).",
 "updNow":"Jetzt aktualisieren",
 "maintRestart":"Update: die Spielserver starten in {t} neu. Danach wieder beitreten (der Launcher aktualisiert sich selbst).",
-"maintSoon":"Update in {t}."
+"maintSoon":"Update in {t}.",
+"emailRequired":"Gib deine E-Mail-Adresse ein: an sie geht der Bestätigungslink."
 }

@@ -63,6 +63,22 @@ BUGS=Bugs(DATA/'aa-bugs.json');ADMIN.bugs=BUGS
 # Email (mail.py, mail_flows.py, docs/MAIL.md): templates, automations, the admin@ inbox; Mail in the admin console.
 MAIL=Mail(DATA,ACCOUNTS);FLOWS=Flows(MAIL,ACCOUNTS,STATS);TRACKER.on_progress=FLOWS.progress;ADMIN.mail=MAIL;ADMIN.flows=FLOWS
 FORGOT={}  # ip -> times of 'forgot password' requests (10 per hour)
+def _zone_tab():
+ out={}
+ for f in ('/usr/share/zoneinfo/zone.tab','/usr/share/zoneinfo/zone1970.tab'):
+  try:
+   for l in open(f,encoding='utf-8'):
+    if l.startswith('#'):continue
+    p=l.rstrip('\n').split('\t')
+    if len(p)>=3:out.setdefault(p[2],p[0].split(',')[0].lower())
+  except OSError:pass
+ return out
+ZONES=_zone_tab()
+def geo_country(tz,accept_language=''):
+ c=ZONES.get(str(tz or '')[:64])
+ if c:return c
+ m=re.search(r'[a-z]{2,3}-([A-Za-z]{2})\b',str(accept_language or ''))
+ return m.group(1).lower() if m else None
 CLIENT_ERR={}  # ip -> times of client error reports (10 per hour)
 PAC_RATE={}  # account id -> times of PAC reports (20 per 10 minutes)
 # Ranked matchmaking (matchmaking.py, docs/COMPETITIVE-PLAN.md): queues, ready check, veto, match servers, Elo, seasons.
@@ -283,6 +299,9 @@ class Handler(SimpleHTTPRequestHandler):
    if method=='GET' and path.startswith('/api/pac/player/'):
     try:return self._json(200,PAC.public_profile(urllib.parse.unquote(path.rsplit('/',1)[1])))
     except PacError as e:return self._json(e.status,{'error':str(e)})
+   # the country a new player is from, without asking: the browser's time zone (zone.tab), else Accept-Language
+   if method=='GET' and path=='/api/geo':
+    q=dict(urllib.parse.parse_qsl(urllib.parse.urlsplit(self.path).query));return self._json(200,{'country':geo_country(q.get('tz',''),self.headers.get('Accept-Language',''))})
    if method=='GET' and path=='/api/oauth/providers':return self._json(200,OAUTH.enabled())
    if method=='GET' and path=='/api/oauth/pending':
     pt=self._cookie('aa_pending');return self._json(200,{**ACCOUNTS.pending(pt),'link':ACCOUNTS.link_info(pt)})
@@ -353,6 +372,8 @@ class Handler(SimpleHTTPRequestHandler):
    if method!='POST':raise AccountError(404,'Nieznany adres API')
    b=self._body()
    if path in ('/api/register','/api/login','/api/login-code/redeem'):PAC.gate_check(self._ip(),b.get('hwid'),b.get('macs'))
+   # sign-up: an e-mail address is required (owner, 4 Nov): the confirmation and welcome mails go there (mail_flows)
+   if path=='/api/register' and not re.match(r'^[^@\s]+@[^@\s]+\.[^@\s]+$',str(b.get('email') or '').strip()):raise AccountError(400,'Enter your email address: the confirmation link goes there.')
    if path=='/api/register':return self._pac_signed(b,ACCOUNTS.register(b.get('username'),b.get('password'),b.get('email',''),b.get('country') or None))
    if path=='/api/oauth/complete':
     token=ACCOUNTS.complete_oauth(self._cookie('aa_pending'),b.get('username'),b.get('country'))

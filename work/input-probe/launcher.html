@@ -169,20 +169,20 @@
       <div class="alert hidden" id="authAlert" role="alert"><span class="t" data-i18n="sign_in_failed">Sign-in failed</span><span class="d" id="authError"></span></div>
       <div class="field"><label class="label" for="authName" data-i18n="player_name">Player name</label>
         <input class="input" id="authName" name="username" required minlength="4" maxlength="19" autocomplete="username" spellcheck="false">
-        <span class="hint reg-only hidden" data-i18n="this_is_your_name_in_game_3_to_20_characters">This is your name in game. 3 to 20 characters.</span></div>
+        <span class="hint reg-only hidden" data-i18n="this_is_your_name_in_game_3_to_20_characters">4 to 19 characters.</span></div>
       <div class="field"><label class="label" for="authPass" data-i18n="password">Password</label>
         <input class="input" id="authPass" name="password" type="password" required minlength="8" autocomplete="current-password"></div>
-      <div class="field reg-only hidden"><label class="label" for="authCountry" data-i18n="country">Country</label>
-        <select class="input" id="authCountry" name="country"></select></div>
-      <div class="field reg-only hidden"><label class="label" for="authEmail" data-i18n="email_optional">Email (optional)</label>
-        <input class="input" id="authEmail" name="email" type="email" autocomplete="email" placeholder="you@example.com">
+      <div class="field reg-only hidden"><span class="label" id="authCountryLabel" data-i18n="country">Country</span>
+        <div id="authCountryPick"></div></div>
+      <div class="field reg-only hidden"><label class="label" for="authEmail" data-i18n="email_optional">Email</label>
+        <input class="input" id="authEmail" name="email" type="email" autocomplete="email" placeholder="you@example.com" required>
         <span class="hint" data-i18n="only_for_password_recovery_no_marketing_emails">Only for password recovery. No marketing emails.</span></div>
       <div class="between login-only"><label class="check"><input type="checkbox" name="remember" checked><span data-i18n="remember_me">Remember me</span></label>
         <a href="#" data-open="forgot" data-i18n="forgot_your_password">Forgot your password?</a></div>
       <div class="actions"><button type="button" class="btn btn-ghost" data-close data-i18n="back">Back</button>
         <button type="submit" class="btn btn-primary" id="authSubmit" data-i18n="sign_in_and_play">Sign in and play</button></div>
     </form>
-    <div class="providers" aria-labelledby="providersLabel">
+    <div class="providers hidden" aria-labelledby="providersLabel"><!-- Google / Discord sign-in off for now (owner, 4 Nov) -->
       <span class="label" id="providersLabel" data-i18n="orSignInWith">Or sign in with</span>
       <div class="provider-row">
         <a class="btn btn-provider" id="authGoogle" href="/api/oauth/google/start"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/><path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/></svg><span>Google</span></a>

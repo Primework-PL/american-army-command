@@ -159,7 +159,7 @@
 "earned":"Obtenido",
 "edge":"Edge",
 "effects_and_weapons":"Efectos y armas",
-"email_optional":"Correo (opcional)",
+"email_optional":"Correo",
 "enemy_kill":"Baja enemiga",
 "error":"Error",
 "error_field_outline":"Contorno de campo con error",
@@ -355,7 +355,7 @@
 "online_in_the_launcher_2":"Conectado en el launcher",
 "online_status_good_ping":"Estado en línea, buen ping",
 "only_affects_the_game_window_not_your_monitor_se":"Solo afecta a la ventana del juego, no a los ajustes del monitor.",
-"only_for_password_recovery_no_marketing_emails":"Solo para recuperar la contraseña. Sin correos publicitarios.",
+"only_for_password_recovery_no_marketing_emails":"Para tu cuenta: un enlace de confirmación, restablecer la contraseña y avisos importantes. Sin publicidad.",
 "only_work_in_those_browsers":"solo funcionan en esos navegadores.",
 "open_discord":"Abrir Discord",
 "options_tagged":"Opciones marcadas con ",
@@ -549,7 +549,7 @@
 "the_original_america_s_army_runs_in_your_browser":"El America's Army original funciona en tu navegador. Crea una cuenta, elige un servidor y en un momento estarás en un pelotón. Sin parches ni búsquedas de archivos antiguos.",
 "the_original_game_zero_installs":"¡Vuelve el clásico!<br><span class=\"huah\">Hooah,</span> ¡soldado!",
 "the_same_data_battletracker_collected_score_lead":"Los mismos datos que recogía Battletracker: puntuación, líder, objetivos, ROE, bajas, muertes, tiempo, mapa a mapa. La diferencia: tenemos nuestros propios servidores y cuentas, así que los datos son exactos y no se deducen por nicks.",
-"this_is_your_name_in_game_3_to_20_characters":"Este es tu nombre en el juego. De 4 a 19 caracteres, sin espacios. Se permiten tags de clan como =PL= o [SF].",
+"this_is_your_name_in_game_3_to_20_characters":"De 4 a 19 caracteres.",
 "this_month_s_goal":"Objetivo de este mes",
 "thresholds_from_the_original_aa_2_x_players_with":"Umbrales del AA 2.x original. Los jugadores con Honor antiguo pueden recuperarlo tras verificar su cuenta antigua.",
 "tile":"Mosaico",
@@ -1503,5 +1503,6 @@
 "updNew":"Ya está el launcher {v} (tienes {c}).",
 "updNow":"Actualizar ahora",
 "maintRestart":"Actualización: los servidores se reinician en {t}. Vuelve a entrar después (el launcher se actualiza solo).",
-"maintSoon":"Actualización en {t}."
+"maintSoon":"Actualización en {t}.",
+"emailRequired":"Escribe tu correo: allí enviamos el enlace de confirmación."
 }

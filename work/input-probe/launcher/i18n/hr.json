@@ -159,7 +159,7 @@
 "earned":"Osvojeno",
 "edge":"Rub",
 "effects_and_weapons":"Efekti i oružje",
-"email_optional":"E-pošta (neobavezno)",
+"email_optional":"E-pošta",
 "enemy_kill":"Ubojstvo neprijatelja",
 "error":"Greška",
 "error_field_outline":"Obrub polja s greškom",
@@ -355,7 +355,7 @@
 "online_in_the_launcher_2":"Online u launcheru",
 "online_status_good_ping":"Status online, dobar ping",
 "only_affects_the_game_window_not_your_monitor_se":"Utječe samo na prozor igre, ne na postavke monitora.",
-"only_for_password_recovery_no_marketing_emails":"Samo za oporavak lozinke. Bez reklamnih poruka.",
+"only_for_password_recovery_no_marketing_emails":"Za tvoj račun: poveznica za potvrdu, poništavanje lozinke i važne obavijesti. Bez reklama.",
 "only_work_in_those_browsers":"rade samo u tim preglednicima.",
 "open_discord":"Otvori Discord",
 "options_tagged":"Opcije s oznakom ",
@@ -549,7 +549,7 @@
 "the_original_america_s_army_runs_in_your_browser":"Originalni America's Army radi u tvom pregledniku. Izradi račun, odaberi server i za tren si u odredu. Bez zakrpa, bez traženja starih datoteka.",
 "the_original_game_zero_installs":"Klasik se vraća!<br><span class=\"huah\">Hooah,</span> vojniče!",
 "the_same_data_battletracker_collected_score_lead":"Isti podaci koje je skupljao Battletracker: rezultat, vođa, ciljevi, ROE, ubojstva, smrti, vrijeme, mapu po mapu. Razlika: imamo vlastite servere i račune, pa su podaci točni, a ne nagađani po nickovima.",
-"this_is_your_name_in_game_3_to_20_characters":"Ovo je tvoje ime u igri. Od 4 do 19 znakova, bez razmaka. Klanske oznake poput =PL= ili [SF] su u redu.",
+"this_is_your_name_in_game_3_to_20_characters":"Od 4 do 19 znakova.",
 "this_month_s_goal":"Cilj ovog mjeseca",
 "thresholds_from_the_original_aa_2_x_players_with":"Pragovi iz originalnog AA 2.x. Igrači sa starim Honorom mogu ga vratiti nakon provjere starog računa.",
 "tile":"Pločica",
@@ -1503,5 +1503,6 @@
 "updNew":"Izašao je launcher {v} (imaš {c}).",
 "updNow":"Ažuriraj sada",
 "maintRestart":"Ažuriranje: serveri igre ponovno se pokreću za {t}. Zatim se ponovno spoji (launcher se sam ažurira).",
-"maintSoon":"Ažuriranje za {t}."
+"maintSoon":"Ažuriranje za {t}.",
+"emailRequired":"Upiši svoju e-poštu: na nju šaljemo poveznicu za potvrdu."
 }
