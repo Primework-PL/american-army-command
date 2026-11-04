@@ -3,6 +3,17 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-04 [MAC] Phone controls (d9bb0a9) live
+
+- Deployed at 0 players (backup /root/backup-touch): touch-controls.mjs, launcher.js, app.css, i18n, gpu-init-worker.mjs,
+  direct3d9.mjs, test-core.mjs (phone fullscreen mode from the ini), accounts.py (touchLayout setting); aac-launcher and
+  pl1/pl2 restarted, both listed; play loads (desktop + 390x844 phone) without errors.
+- Live: mobile-shooter controls with sprint lock, look/aim/gyro, grenade picker, radio, lean; HUD editor (presets 2/3/4
+  fingers, saved per account); phone presets Battery/Balanced/Quality (FPS cap, render scale, textures; DecoLayers and
+  WeatherEffects never touched because of PAC); trimmed phone Settings; startup fix on phones (Settings threw, player
+  never signed in). Fixed bindings: sprint = Alt (Shift is walk/run), aim = right mouse (middle is fire mode).
+- Not measured on a real phone yet; owner/PC: test on Android (APK) and iPhone (home screen).
+
 ## 2026-11-04 [MAC] Phone controls (mobile-shooter style), HUD editor, phone performance profile, trimmed phone Settings; not deployed
 
 - Owner: play AA on a phone with PUBG-style controls (our own scheme and icons, no PUBG assets), then a phone
