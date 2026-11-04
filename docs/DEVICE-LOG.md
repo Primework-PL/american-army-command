@@ -3,6 +3,18 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-04 [MAC] Wine step 4: original ArmyOps.exe on the Mac PASSES with DXVK d3d9 + our x86_64 KosmicKrisp
+
+- Asked (coordinator, owner approved): build Gcenx/kosmickrisp-dxvk as x86_64 and test with wine-devel 11.21.
+  Details, exact builds, SHA-256s and licences: docs/MAC-WINE-TEST.md "Step 4".
+- Built libvulkan_kosmickrisp.dylib x86_64 (commit f703efcde5, 15.9 MB, MIT) with LLVM 22.1.8 + libclc +
+  SPIRV-LLVM-Translator in scratch (~1 h). D3D9 = DXVK 2.6.2 x32 d3d9.dll next to ArmyOps.exe (2.7.1 needs
+  VK_KHR_pipeline_library -> no adapter). Env only: VK_DRIVER_FILES, KK_ENABLE_PLACED_MAPS=1, WINEDLLOVERRIDES=d3d9=n,b.
+- Results: menu 20/20 (~118 fps), offline map 20/20 (~93 fps), local Server.exe LAN join 20/20 ("has successfully
+  joined", clean quit via WM_CLOSE, exit 0), 10 min in game avg 57.7 fps (min 45.6). The WoW64 GL crash is gone.
+- Not on production in this step; no deploy. Toolchain and downloads deleted; driver, recipe (kkdrv/BUILD.txt) and
+  logs kept in the scratch folder. Next (coordinator): desktop/ integration; the driver should be built in CI.
+
 ## 2026-11-04 [PC] MAC task: [mAAp] Pool Day for the ranked 1v1 pool (owner thinks the files are on the MAC)
 
 - **Owner, 4 Nov:** 1v1 should be played on small maps.

@@ -137,6 +137,54 @@ build the Gcenx fork as x86_64 (`meson setup --cross-file x86_64-macos-cross.txt
 (MIT + zlib, notices in About). Untested risk: the fork targets CrossOver's winevulkan; upstream Wine 11.x's
 winevulkan uses `VK_EXT_map_memory_placed` too (Wine >= 9.x), so it should apply, but this is not proven.
 
+## Step 4 (owner approved): Gcenx KosmicKrisp fork built as x86_64 + DXVK 2.6.2 d3d9 -> PASSES
+
+**Chosen runtime (tested combination):**
+
+| Part | Exact build | Size | SHA-256 | Licence |
+|---|---|---|---|---|
+| Wine | wine-devel 11.21, `https://github.com/Gcenx/macOS_Wine_builds/releases/download/11.21/wine-devel-11.21-osx64.tar.xz` | 225,612,636 B (.app 853 MB unpacked, gecko 219 MB of it droppable) | 9909b486657e10ab66c7279371ae1f990345b596b3b1b3a0cf21f28af24fa0ce (published) | LGPL-2.1+ |
+| Vulkan driver | `libvulkan_kosmickrisp.dylib` x86_64, built here from https://github.com/Gcenx/kosmickrisp-dxvk commit f703efcde5 (Mesa 26.2.0-devel + 7 DXVK patches) | 15,863,192 B | 5707666f2adb1a24dbfce1864250822c11c4f35e32ca2a386a3ea38c9abb8fef (our build) | MIT (Mesa) |
+| ICD json | `{"file_format_version":"1.0.0","ICD":{"library_path":"./libvulkan_kosmickrisp.dylib","api_version":"1.3.0"}}` | | | |
+| D3D9 | DXVK 2.6.2 `x32/d3d9.dll` from `https://github.com/doitsujin/dxvk/releases/download/v2.6.2/dxvk-2.6.2.tar.gz` (10,107,492 B, published SHA-256 17761876556afd55736cb895d184f5a1c55d43350f1b1e3b129f8d28706d7992) | 4,460,558 B | 00bc142e98ddad1e334a4d88fa630038e092b0758b3d79e295172b181a4c772d (dll) | zlib |
+| Runner | desktop/native/aao285-run.exe unchanged, on wine-mono 10.4.1 (in the Wine build, 99 MB unpacked; no C compiler comes with Wine, so no port to C) | | | |
+
+**Settings:** placed next to ArmyOps.exe: `System\d3d9.dll` (DXVK). Environment only (no prefix/registry change for
+the driver): `VK_DRIVER_FILES=<dir>/kosmickrisp_icd.json` (and `VK_ICD_FILENAMES` for older loaders),
+`KK_ENABLE_PLACED_MAPS=1`, `WINEDLLOVERRIDES=d3d9=n,b`, `WINEPREFIX=<own prefix>` (64-bit WoW64, `winecfg /v winxp`).
+wine-devel's own Khronos loader (libvulkan.1.4.350) picks up the ICD; wine-stable 11.0 can't (no loader).
+DXVK 2.7.1 does NOT work: it requires VK_KHR_pipeline_library, which KosmicKrisp lacks ("No adapters found");
+2.6.2 is the newest that runs.
+
+**Results (pass criterion met):**
+
+| Test | Result |
+|---|---|
+| 20 starts into the menu (OK = alive after 25 s, no Critical Error, presents running) | **20/20**, 116-120 fps (wined3d before: 2/6) |
+| 20 starts of an offline map (`aao285-run.exe <System> urban_assault`) | **20/20**, 85-96 fps in game (before: 0/8); screenshot correct (lighting, shadows, HUD, minimap) |
+| 20 joins of a LOCAL dedicated server (`Server.exe LAN urban_assault.aao` under the same Wine, port 1736 because the MAC's serve-isolated.py holds 127.0.0.1:1716), Auto Select, then clean quit | **20/20**: "WineTest1 has successfully joined the server.", exit code 0 each time, no forced kill, server stayed up |
+| 10 min in game on the local server (spawned as a medic, Urban Assault, 12:20:37-12:31:05) | 419 samples, **avg 57.7 fps, min 45.6, 5th percentile 55.5, max 67.5**; no crash, no access violation |
+| Clean quit | `taskkill /IM ArmyOps.exe` (WM_CLOSE) ends the game in ~1 s with exit code 0 ("Socket shut down"); the server logs the player leaving. The launcher should use this instead of `wineserver -k`. |
+
+Online FPS (about 58) is lower than offline (about 92) at the same spot; not investigated (net tick / vsync with a
+server). The first start compiles shaders synchronously (stutter on a cold cache, as the fork's README warns);
+DXVK's state cache files land next to the exe (`ArmyOps.dxvk-cache`) unless `DXVK_STATE_CACHE_PATH` is set.
+Not tested: sound by ear, long sessions with many players, Retina/fullscreen modes, other maps, macOS versions
+other than 26.7, Intel Macs (KosmicKrisp needs Apple silicon / Metal 3+).
+
+**Build (time-box held, ~1 h):** toolchain only in scratch, all verified downloads (LLVM 22.1.8 macOS-ARM64 release,
+1,479,903,744 B, SHA-256 f260f4f7...; llvm-project 22.1.8 source for libclc, 922f1817...; SPIRV-LLVM-Translator v22.1.8
+source; SPIRV-Headers cb42dec; zstd 1.5.7, eb33e51f... (published .sha256); Python 3.12.16 python-build-standalone
+fbf4afef...; pip meson/ninja/mako/pyyaml/packaging/pkgconf/cmake; SPIRV-Tools + glslang from the LunarG SDK 1.4.363.1).
+Step-by-step recipe and the gotchas (MacOSX27 beta SDK tbd breaks ld, LTO-bitcode LLVM libs need
+`-Wl,-lto_library`, llvm-config points at /opt/homebrew zstd, native tools must use the system libc++) are kept with
+the driver: scratch `kkdrv/BUILD.txt`. For the release this belongs in CI (GitHub macOS arm64 runner) so the driver
+is reproducible; the toolchain (~8 GB) was deleted here.
+
+**Bundle cost:** runtime package = Wine (without gecko ~470 MB unpacked / ~150 MB xz) + driver 16 MB + d3d9.dll 4.5 MB.
+Licence notices for About: Wine LGPL-2.1+ (source link), Mesa/KosmicKrisp MIT (+ fork source link and our patches =
+none beyond the fork), DXVK zlib, MoltenVK Apache-2.0 (shipped in Wine, unused here), wine-mono MIT/LGPL parts.
+
 ## Integration plan for the macOS desktop launcher (owner's direction: players never install Wine)
 
 The launcher bundles its own tested Wine runtime, wrapper-style (like CrossOver / Porting Kit). The built-in browser
