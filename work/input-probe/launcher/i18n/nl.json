@@ -1312,5 +1312,6 @@
 "resolutionScreen":"Jouw scherm: {r}",
 "dlOsLinux":"Linux",
 "dlOsLinuxReq":"AppImage · 64-bit · Ubuntu, Fedora, Arch, SteamOS",
-"dlMacIntelLink":"Intel-Mac: directe download"
+"dlMacIntelLink":"Intel-Mac: directe download",
+"desktopUpdateRequired":"Om te spelen is een launcher-update nodig: installeer hem via het updatevenster (op Windows start de app vanzelf opnieuw)."
 }

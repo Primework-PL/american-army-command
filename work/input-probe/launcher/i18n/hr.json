@@ -1312,5 +1312,6 @@
 "resolutionScreen":"Tvoj zaslon: {r}",
 "dlOsLinux":"Linux",
 "dlOsLinuxReq":"AppImage · 64-bitni · Ubuntu, Fedora, Arch, SteamOS",
-"dlMacIntelLink":"Intel Mac: izravno preuzimanje"
+"dlMacIntelLink":"Intel Mac: izravno preuzimanje",
+"desktopUpdateRequired":"Za igru je potrebno ažuriranje launchera: instaliraj ga iz prozora za ažuriranje (na Windowsima se aplikacija sama ponovno pokreće)."
 }

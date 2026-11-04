@@ -193,6 +193,7 @@ const EXTRA={
  nativeNoPort:{en:'This server does not take PC game connections right now.',pl:'Ten serwer nie przyjmuje teraz połączeń z gry na PC.'},
  pcAddress:{en:'PC game',pl:'Gra na PC'},
  nativeFailed:{en:'The game could not start. Check the game files (Game > Game Files).',pl:'Nie udało się uruchomić gry. Sprawdź pliki gry (Game > Game Files).'},
+ desktopUpdateRequired:{en:'A launcher update is required to play: install it from the update window (the app restarts by itself on Windows).',pl:'Aby grać, potrzebna jest aktualizacja launchera: zainstaluj ją z okna aktualizacji (na Windows aplikacja uruchomi się sama).'},
  desktopFilesNeeded:{en:'Install all game files first: the Game Files window shows the download.',pl:'Najpierw zainstaluj wszystkie pliki gry: okno Game Files pokazuje pobieranie.'},
  trainingFreeRoam:{en:'Free roam',pl:'Wolny spacer'},trainingWarmup:{en:'Warm-up',pl:'Rozgrzewka'},soonTag:{en:'soon',pl:'wkrótce'},
  frEyebrow:{en:'Explore any map',pl:'Zwiedzaj dowolną mapę'},frTitle:{en:'Free roam',pl:'Wolny spacer'},frLead:{en:'Walk any map alone, at your own pace. No server, no teams, no score: pick a map and you are in.',pl:'Przejdź dowolną mapę sam, we własnym tempie. Bez serwera, drużyn i punktów: wybierz mapę i wchodzisz.'},
@@ -849,6 +850,7 @@ async function playNative(srv){
   // PAC (Predator AntiCheat): banned, or game files changed / added (Repair removes them and downloads the originals)
   if(r?.error==='pac-banned'){nativeCard('pacDetected',t('pacBannedPlay',{code:r.code||'PAC'}),'bad');say('pacDetectedShort',true);return;}
   if(r?.error==='pac-block'||r?.error==='pac-ban'){nativeCard('pacDetected',t(r.error==='pac-ban'?'pacBannedPlay':'pacBlocked',{code:r.code||'PAC'})+(r.files?.length?' · '+r.files.join(', '):''),'bad',r.error==='pac-block'?{label:t('pacRepair'),fn:()=>DESKTOP.pacRepair()}:null);say('pacDetectedShort',true);return;}
+  if(r?.error==='update'){say('desktopUpdateRequired',true);toast(t('desktopUpdateRequired'));hideNativeCard(0);return;}
   if(r?.error==='files'){say('desktopFilesNeeded',true);DESKTOP.openGameFiles();}else if(r?.error==='running')say('nativeRunning',true);else say('nativeFailed',true);hideNativeCard(0);return;}
  nativeOn=true;$('#playGo').disabled=true;if(st&&server){st.textContent=t('nativeStarting');st.className='detail-status';}
  nativeCard('ncStarting',(server?srv.name:(srv?.name||''))+' · '+t('ncHint'));}
@@ -866,6 +868,7 @@ DESKTOP?.onNative?.(s=>{const st=$('#sdStatus'),server=s.kind==='server';
 async function launchGame(srv){
  if(DESKTOP&&!running){if(!me){afterAuth='play';open('auth');return;}
   const g=await DESKTOP.gameFilesReady().catch(()=>null);
+  if(g&&g.update){const st=$('#sdStatus'),msg=t('desktopUpdateRequired');if(st){st.textContent=msg;st.className='detail-status bad';}toast(msg);return;}
   if(g&&!g.ready){const st=$('#sdStatus'),msg=t('desktopFilesNeeded');if(st){st.textContent=msg;st.className='detail-status bad';}toast(msg);DESKTOP.openGameFiles();return;}}
  if(IS_SAFARI&&srv&&srv.address){const st=$('#sdStatus');if(st){st.textContent=t('safariMp');st.className='detail-status bad';}else alert(t('safariMp'));return;}
  // One account, one seat: if the server still lists this account (previous session not closed yet), say so instead of

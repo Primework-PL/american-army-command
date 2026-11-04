@@ -34,6 +34,8 @@ contextBridge.exposeInMainWorld('aao285Desktop',{
  closeNative:()=>ipcRenderer.invoke('desktop:close-native'),
  // PAC: remove the files PAC blocked on and open Game Files to download the originals
  pacRepair:()=>ipcRenderer.invoke('desktop:pac-repair'),
+ // launcher update: shows the update dialog again (required updates block play; gameFilesReady() then has update:'<version>')
+ update:()=>ipcRenderer.invoke('desktop:update'),
  onNative:cb=>{if(typeof cb==='function')nativeListeners.add(cb);return ()=>nativeListeners.delete(cb);},
 });
 const mark=()=>{if(document.documentElement)document.documentElement.dataset.desktop='1';};

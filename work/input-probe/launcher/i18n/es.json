@@ -1312,5 +1312,6 @@
 "resolutionScreen":"Tu pantalla: {r}",
 "dlOsLinux":"Linux",
 "dlOsLinuxReq":"AppImage · 64 bits · Ubuntu, Fedora, Arch, SteamOS",
-"dlMacIntelLink":"Mac Intel: descarga directa"
+"dlMacIntelLink":"Mac Intel: descarga directa",
+"desktopUpdateRequired":"Para jugar hace falta una actualización del launcher: instálala desde la ventana de actualización (en Windows la app se reinicia sola)."
 }

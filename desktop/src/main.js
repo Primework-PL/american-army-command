@@ -3,7 +3,7 @@
 const {app,BrowserWindow,Menu,ipcMain,dialog,shell,session,nativeTheme,net,screen}=require('electron');
 const fs=require('fs');const path=require('path');
 const config=require('./config');const {log}=require('./log');const {GameFiles}=require('./game-files');const protocol=require('./protocol');
-const {NativeGame}=require('./native-game');const {Pac}=require('./pac');
+const {NativeGame}=require('./native-game');const {Pac}=require('./pac');const {Updates}=require('./updates');
 
 const ROOT=path.join(__dirname,'..');const UI=path.join(ROOT,'ui');const ICON=path.join(ROOT,'build','icon.png');
 const BG='#0b0c0e';
@@ -21,6 +21,7 @@ if(config.flag('user-data'))app.setPath('userData',path.resolve(String(config.fl
 app.setAppLogsPath(path.join(app.getPath('userData'),'logs'));
 
 let win=null,splash=null,installer=null,gameFiles=null,stats=null,nativeGame=null,pac=null,pacFindings=[];
+const updates=new Updates({feed:config.flag('update-feed')||config.UPDATE_FEED,win:()=>win,log});
 // Windows: games start as the original ArmyOps.exe (native-game.js); --no-native keeps the built-in engine (tests).
 const HELPER=app.isPackaged?path.join(process.resourcesPath,'native','aao285-run.exe'):path.join(__dirname,'..','native','aao285-run.exe');
 // Play gate (owner, 4 Nov): sign in first, then install every game file, only then play. The launcher page reports its
@@ -167,22 +168,8 @@ async function clearCache(){
  else return;
  log('cache cleared',r.response===1?'all':'web');if(win)win.loadURL(START_URL);
 }
-// Stub: reads https://aao285.gg/downloads/latest.json = {"version":"0.2.0","notes":"…","url":"https://aao285.gg/downloads/",
-// "mac":"…zip","win":"…zip"} and offers to open the download page. Nothing installs by itself (the zips are unsigned).
-async function checkForUpdates(interactive){
- const url=config.flag('update-feed')||config.UPDATE_FEED;
- try{
-  const r=await net.fetch(url,{cache:'no-store',bypassCustomProtocolHandlers:true});if(!r.ok)throw Error('HTTP '+r.status);const m=await r.json();
-  const newer=cmp(String(m.version||'0'),app.getVersion())>0;log('update check',url,m.version,newer?'newer':'same');
-  if(!newer){if(interactive)dialog.showMessageBox(win||undefined,{type:'info',title:'Updates',message:'AAO285 is up to date.',detail:`Version ${app.getVersion()}`});return;}
-  const link=m[process.platform==='darwin'?'mac':'win']||m.url||'https://aao285.gg/downloads/';
-  const res=await dialog.showMessageBox(win||undefined,{type:'info',title:'Update available',message:`AAO285 ${m.version} is available.`,
-   detail:(m.notes?m.notes+'\n\n':'')+`You have ${app.getVersion()}.`,buttons:['Download','Later'],defaultId:0,cancelId:1});
-  if(res.response===0)shell.openExternal(link);
- }catch(e){log('update check failed',url,String(e));
-  if(interactive)dialog.showMessageBox(win||undefined,{type:'warning',title:'Updates',message:'Could not check for updates.',detail:`${url}\n${e.message||e}`});}
-}
-const cmp=(a,b)=>{const p=s=>s.split(/[.-]/).map(x=>parseInt(x,10)||0);const x=p(a),y=p(b);for(let i=0;i<3;i++)if((x[i]||0)!==(y[i]||0))return (x[i]||0)-(y[i]||0);return 0;};
+// Updates (updates.js): offered or required from latest.json; Windows downloads, verifies and starts the installer.
+const checkForUpdates=interactive=>updates.check(interactive);
 
 // ---------------- session ----------------
 function setupSession(){
@@ -237,6 +224,7 @@ function setupIpc(){
  // The original game (Windows). The page passes what to start; the gate is checked here again.
  ipcMain.handle('desktop:play-native',async(e,o)=>{if(!fromApp(e))return {ok:false,error:'not allowed'};
   if(!gate.signedIn)return {ok:false,error:'signin'};const r=await filesReady();if(!r.ready)return {ok:false,error:'files',files:r.files,need:r.need};
+  const up=updates.required();if(up){updates.offer(up);return {ok:false,error:'update',version:up.version};}
   if(nativeGame.running())return {ok:false,error:'running'};
   // PAC before the game: banned account or machine, then (servers) the game files.
   const st=await pac.status();
@@ -258,7 +246,11 @@ function setupIpc(){
  ipcMain.handle('desktop:gate',(e,s)=>{if(fromApp(e))setGate(!!(s&&s.signedIn),s&&s.name);return true;});
  // Asked by the page before every game start: {ready, need (bytes), files (count still to install), signedIn}.
  ipcMain.handle('desktop:files-ready',async e=>{if(!fromApp(e))return {ready:false};const r=await filesReady();
-  if(!r.ready)log('play blocked: game files missing',r.files,'files',r.need,'bytes');return {...r,signedIn:gate.signedIn};});
+  if(!r.ready)log('play blocked: game files missing',r.files,'files',r.need,'bytes');
+  // A required launcher update blocks every game start (built-in engine too) until it is installed.
+  const up=updates.required();if(up){log('play blocked: update',up.version,'required');updates.offer(up);return {...r,ready:false,update:up.version,signedIn:gate.signedIn};}
+  return {...r,signedIn:gate.signedIn};});
+ ipcMain.handle('desktop:update',e=>fromApp(e)?updates.offer(updates.info||undefined):false);
  const ui=e=>installer&&e.sender===installer.webContents;
  const guard=fn=>async(e,...a)=>{if(!ui(e))throw Error('not allowed');return fn(...a);};
  ipcMain.handle('files:state',guard(async()=>{if(!gameFiles.sizes)await gameFiles.loadManifest().catch(()=>{});
@@ -287,7 +279,7 @@ app.whenReady().then(async()=>{
  log(`AAO285 ${app.getVersion()} (${BUILD.build}) Electron ${process.versions.electron} Chromium ${process.versions.chrome}`,process.platform,process.arch,'url',START_URL);
  if(process.platform==='darwin'&&!app.isPackaged)app.dock?.setIcon(ICON);
  setupSession();setupIpc();buildMenu();createSplash();createMain();
- if(!config.flag('no-update-check'))setTimeout(()=>checkForUpdates(false),8000);
+ if(!config.flag('no-update-check'))setTimeout(()=>updates.start(),8000);
  const script=config.flag('test-script');
  if(script&&!app.isPackaged){try{await require(path.resolve(String(script)))({app,win:()=>win,installer:()=>installer,openInstaller,gameFiles:()=>gameFiles,stats:()=>stats,log,config});}
   catch(e){log('test script failed',e);app.exit(1);}}

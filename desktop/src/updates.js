@@ -1,0 +1,84 @@
+// Launcher updates (owner, 4 Nov: "required updates for all versions").
+// Feed: https://aao285.gg/downloads/latest.json
+//   {version, notes, url, minVersion?, required?,
+//    win, winSha256, mac, macSha256, macIntel, macIntelSha256, linux, linuxSha256}
+// - version newer than ours: offered (Update now / Later), once per version per run.
+// - minVersion newer than ours (or required:true on a newer version): required. The dialog has no "Later", and
+//   play is blocked (main.js asks required()) until the user updates.
+// - Windows: the installer is downloaded to the temp folder, checked against winSha256, started, and the app quits
+//   (the NSIS installer replaces the installed version). macOS and Linux: the download opens in the browser
+//   (unsigned zips / AppImage cannot replace themselves).
+// The feed is checked at start and every 30 minutes, so a long session also learns about a required update.
+const {app,dialog,shell,net}=require('electron');
+const fs=require('fs');const path=require('path');const os=require('os');const crypto=require('crypto');const {spawn}=require('child_process');
+
+const EVERY=30*60*1000;
+const cmp=(a,b)=>{const p=s=>String(s||'0').split(/[.-]/).map(x=>parseInt(x,10)||0);const x=p(a),y=p(b);
+ for(let i=0;i<3;i++)if((x[i]||0)!==(y[i]||0))return (x[i]||0)-(y[i]||0);return 0;};
+
+// Which download fits this computer: {link, sha256}
+function pick(m){
+ if(process.platform==='win32')return {link:m.win,sha256:m.winSha256};
+ if(process.platform==='darwin')return process.arch==='x64'&&m.macIntel?{link:m.macIntel,sha256:m.macIntelSha256}:{link:m.mac,sha256:m.macSha256};
+ if(process.platform==='linux')return {link:m.linux,sha256:m.linuxSha256};
+ return {};
+}
+
+class Updates{
+ constructor({feed,win,log}){this.feed=feed;this.win=win;this.log=log;this.info=null;this.shown=new Set();this.busy=false;this.timer=null;}
+ // {version, newer, required, link, sha256, notes} or null (feed not read yet / failed)
+ required(){return this.info&&this.info.required?this.info:null;}
+ start(){this.check(false);this.timer=setInterval(()=>this.check(false),EVERY);this.timer.unref?.();}
+ async read(){
+  const r=await net.fetch(this.feed,{cache:'no-store',bypassCustomProtocolHandlers:true});if(!r.ok)throw Error('HTTP '+r.status);
+  const m=await r.json();const mine=app.getVersion();const newer=cmp(m.version,mine)>0;
+  const required=(m.minVersion&&cmp(m.minVersion,mine)>0)||(m.required===true&&newer);
+  const p=pick(m);
+  this.info={version:String(m.version||''),newer,required:!!(required&&newer),notes:String(m.notes||''),
+   link:p.link||m.url||'https://aao285.gg/downloads/',sha256:p.sha256||'',page:m.url||'https://aao285.gg/downloads/'};
+  return this.info;
+ }
+ async check(interactive){
+  let u;try{u=await this.read();}catch(e){this.log('update check failed',this.feed,String(e));
+   if(interactive)dialog.showMessageBox(this.win()||undefined,{type:'warning',title:'Updates',message:'Could not check for updates.',detail:`${this.feed}\n${e.message||e}`});return null;}
+  this.log('update check',this.feed,u.version,u.newer?(u.required?'required':'newer'):'same');
+  if(!u.newer){if(interactive)dialog.showMessageBox(this.win()||undefined,{type:'info',title:'Updates',message:'AAO285 is up to date.',detail:`Version ${app.getVersion()}`});return u;}
+  if(interactive||u.required||!this.shown.has(u.version)){this.shown.add(u.version);await this.offer(u);}
+  return u;
+ }
+ async offer(u=this.info){
+  if(!u||this.busy)return false;
+  const buttons=u.required?['Update now','Quit']:['Update now','Later'];
+  const res=await dialog.showMessageBox(this.win()||undefined,{type:u.required?'warning':'info',title:u.required?'Update required':'Update available',
+   message:u.required?`AAO285 ${u.version} is required to play.`:`AAO285 ${u.version} is available.`,
+   detail:(u.notes?u.notes+'\n\n':'')+`You have ${app.getVersion()}.`+(process.platform==='win32'?'\nThe installer downloads now and starts by itself.':''),
+   buttons,defaultId:0,cancelId:1,noLink:true});
+  if(res.response===0)return this.install(u);
+  if(u.required)app.quit();
+  return false;
+ }
+ async install(u=this.info){
+  if(!u||this.busy)return false;
+  if(process.platform!=='win32'||!/\.exe$/i.test(u.link)||!u.sha256){shell.openExternal(u.link);return true;}
+  this.busy=true;const w=this.win();const file=path.join(os.tmpdir(),path.basename(new URL(u.link).pathname));
+  try{
+   this.log('update download',u.link,'->',file);
+   const r=await net.fetch(u.link,{cache:'no-store',bypassCustomProtocolHandlers:true});if(!r.ok||!r.body)throw Error('HTTP '+r.status);
+   const total=Number(r.headers.get('content-length'))||0;const h=crypto.createHash('sha256');const out=fs.createWriteStream(file+'.part');
+   let done=0;const reader=r.body.getReader();
+   for(;;){const {value,done:end}=await reader.read();if(end)break;const b=Buffer.from(value);h.update(b);done+=b.length;
+    if(!out.write(b))await new Promise(res=>out.once('drain',res));
+    if(w&&!w.isDestroyed()&&total)w.setProgressBar(done/total);}
+   await new Promise((res,rej)=>out.end(e=>e?rej(e):res()));
+   const sum=h.digest('hex');if(sum!==u.sha256.toLowerCase())throw Error('SHA-256 does not match ('+sum+')');
+   fs.renameSync(file+'.part',file);this.log('update verified',sum,done,'bytes; starting the installer');
+   spawn(file,[],{detached:true,stdio:'ignore'}).unref();
+   setTimeout(()=>app.quit(),800);return true;
+  }catch(e){this.log('update install failed',String(e));try{fs.unlinkSync(file+'.part');}catch{}
+   const r=await dialog.showMessageBox(w||undefined,{type:'error',title:'Update',message:'The update could not be installed.',
+    detail:`${e.message||e}\n\nDownload it from ${u.page} instead.`,buttons:['Open download page','Close'],defaultId:0,cancelId:1});
+   if(r.response===0)shell.openExternal(u.page);return false;
+  }finally{this.busy=false;if(w&&!w.isDestroyed())w.setProgressBar(-1);}
+ }
+}
+module.exports={Updates,cmp,pick};

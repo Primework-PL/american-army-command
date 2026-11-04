@@ -1312,5 +1312,6 @@
 "resolutionScreen":"Tvoje obrazovka: {r}",
 "dlOsLinux":"Linux",
 "dlOsLinuxReq":"AppImage · 64bit · Ubuntu, Fedora, Arch, SteamOS",
-"dlMacIntelLink":"Mac s Intelem: přímé stažení"
+"dlMacIntelLink":"Mac s Intelem: přímé stažení",
+"desktopUpdateRequired":"Ke hraní je potřeba aktualizace launcheru: nainstaluj ji z okna aktualizace (na Windows se aplikace spustí sama)."
 }
