@@ -8,9 +8,9 @@ from staff import PERMS
 class Clock:
     def __init__(self):self.t=1_800_000_000.0
     def __call__(self):return self.t
-def err(status,f,*a,**k):
+def err(code,f,*a,**k):
     try:f(*a,**k);raise SystemExit('accepted')
-    except SuggestionError as e:assert e.status==status,(e.status,str(e))
+    except SuggestionError as e:assert e.status==code,(e.status,str(e))
 d=tempfile.mkdtemp();clock=Clock();S=Suggestions(os.path.join(d,'s.json'),clock)
 A={'id':'a1','username':'Alpha'};B={'id':'b2','username':'Bravo'};C={'id':'c3','username':'Charlie'}
 err(400,S.submit,A,{'category':'nope','title':'Better server list','text':'Show the ping first please'})

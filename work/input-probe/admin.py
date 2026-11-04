@@ -247,7 +247,8 @@ class AdminConsole:
         for u in self.accounts.data['users'].values():
             cur=self.accounts.active_ban(u)
             for b in u.get('banHistory',[]) or ([u['ban']] if u.get('ban') else []):
-                active=bool(cur) and b.get('at')==cur.get('at')
+                # a lifted ban is never the active one, even when the next ban came in the same second (test-admin flake)
+                active=bool(cur) and not b.get('liftedAt') and b.get('at')==cur.get('at') and b.get('reason')==cur.get('reason')
                 if status=='active' and not active:continue
                 rows.append({'player':u['username'],'kind':'ban','at':b.get('at'),'until':b.get('until'),'reason':b.get('reason',''),'by':b.get('by',''),'active':active})
             mcur=self.accounts.active_mute(u)
