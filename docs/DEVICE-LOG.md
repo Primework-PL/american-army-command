@@ -3,6 +3,15 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-04 [MAC] Phone layout (9d474cf) live
+
+- Deployed static (no restart, backup /root/backup-mobile): launcher/app.css, launcher.html, site/servers/{servers.css,
+  index.html,play-browser.css}. Checked live at 390x844 (iPhone UA, touch): compact top bar, hero below it, "Play online"
+  is the top element at its centre; no console errors on play.
+- 9d474cf's phone section replaces b456b49's top bar/home/dialog phone rules (kept its window padding, button wrapping,
+  tag and chat rules). PC: if you change phone CSS again, edit that section at the end of app.css.
+- Open: aao285.gg/servers still shows "Hide empty / Hide full"; tapping a row there doesn't scroll to its details.
+
 ## 2026-11-04 [MAC] Phones: Play online, Servers Join and aao285.gg/servers header
 
 - Asked (owner): fix the Servers layout on mobile, "Play online" could not be clicked at all.
