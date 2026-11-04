@@ -19,6 +19,9 @@ Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or
   Intel switch; iPhone/iPad: the browser), all platforms with version + size, FAQ, SHA-256; JSON-LD SoftwareApplication +
   FAQPage, sitemap. Footer: Download under Play online (8 languages); home: the Windows/macOS/Linux line links to it.
   footer.js / site.css ?v=202611042100 on every page. Backup /root/backup-site-dl-202611042038.
+  Then (owner): heading and texts say **Launcher**, not "AAO285 app"; own share image assets/og/download.jpg
+  (site/og-src/download.html, render.cjs default list). Site files redeployed from git blobs (LF; the first upload
+  was CRLF from git archive), live md5 = HEAD. Rule: every new site page gets its own OG image.
   **latest.json has two new keys: `winZip` and `winZipSha256`** (the page lists the zip, `winSha256` is the .exe for the
   updater). Every release must update them too; MAC: also when doing macOS/Linux 0.2.0.
 - **Found:** test-matchmaking.py fails on the VDS (1v1 map pool assert, line 64) with the live files too, not from
