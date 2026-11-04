@@ -3,6 +3,17 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-04 [PC] In-game scoreboard like CS2 (browser) live
+
+- 7f58235 (live, backup /root/backup-scoreboard-2222): launcher/scoreboard.mjs + scoreboard.css. In the browser game
+  on a server F1 (the game's ScoreToggle; not sent to the game any more there) or the new Scoreboard button in the game
+  bar opens our table: your team (blue) / opposing team (red) with totals, spectators; rows with avatar, rank
+  insignia, name, DEV badge, flag, honor, score, kills, KIA, K/D, matchmaking level; click -> player card (rank and
+  honor progress, round + total stats, Tracker position, Elo/level/record per mode). Data: /api/servers roster every
+  2 s while open, /api/stats/player and /api/mm/history cached. 36 texts in 8 languages. Rendered with sample data in
+  Electron; play.aao285.gg loads without errors with it. Not seen in a live game yet.
+- Native ArmyOps.exe keeps its own F1 scoreboard (task 6, MAC: rank icons there). Medals: there is no medal data yet.
+
 ## 2026-11-04 [PC] XP start fixed (Classic 0.1.4/0.1.5); joins without the AA menu and music
 
 - **XP:** Classic 0.1.1-0.1.3 never started on XP ("Parametr jest niepoprawny" on the owner's XP PC): two RT_MANIFEST
