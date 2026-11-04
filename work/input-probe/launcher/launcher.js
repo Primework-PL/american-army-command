@@ -1199,13 +1199,13 @@ function settingsFromIni(files,s){const D=DEFAULTS,out={},A=files['ArmyOps.ini']
  if(c>=0&&c<=1&&!near(c,Math.min(1,0.7*(s.contrast??1))))out.contrast=Math.round(c/0.7*100)/100;
  if(ga>=0.5&&ga<=2.5&&!near(ga,Number(s.gamma??1)))out.gamma=Math.round(ga*100)/100;
  return out;}
-// Server joins without the original menu (owner, 4 Nov): ArmyOps.exe first comes up in Entry and opens its main menu
-// (sign-in page, menu music) until its loading screen opens; slow PCs see it for a moment, and again when the game falls
-// back to Entry. For a server join the menu ArmyOps.exe opens is the loading screen and the music is off; after the game
-// both go back to the player's values before the files reach the account (the browser keeps the normal menu).
+// Server joins: the menu music is off while ArmyOps.exe connects (owner, 4 Nov). The loading screen as MainMenuClass
+// (f950379) is WITHDRAWN: players got a black screen and then a Critical Error right after joining (+JunK+, 4 Nov
+// 23:00 and 23:05). Every native start now writes the original MainMenuClass back, which also repairs ini files that
+// kept the loading screen after such a crash. unquietIni still restores both before the files reach the account.
 const JOIN_MENU=['Engine.GameEngine','MainMenuClass','AGP_Interface.AAServerLoading','AGP_Interface.AAMainMenu'];
-const quietJoin=settings=>{settings.set.push({file:'ArmyOps.ini',section:JOIN_MENU[0],key:JOIN_MENU[1],value:JOIN_MENU[2]},
- {file:'ArmyOps.ini',section:'ALAudio.ALAudioSubsystem',key:'MusicVolume',value:'0.000000'});return settings;};
+const quietJoin=(settings,server)=>{settings.set.push({file:'ArmyOps.ini',section:JOIN_MENU[0],key:JOIN_MENU[1],value:JOIN_MENU[3]});
+ if(server)settings.set.push({file:'ArmyOps.ini',section:'ALAudio.ALAudioSubsystem',key:'MusicVolume',value:'0.000000'});return settings;};
 function unquietIni(files){const A=files&&files['ArmyOps.ini'];if(typeof A!=='string')return files;const s={...DEFAULTS,...(me?.settings||{})};
  let t=A;if(new RegExp('^'+JOIN_MENU[1]+'\\s*=\\s*'+JOIN_MENU[2].replace(/\./g,'\\.')+'\\s*$','mi').test(t))t=setSectionKey(t,JOIN_MENU[0],JOIN_MENU[1],JOIN_MENU[3]);
  if(iniKey(t,'ALAudio.ALAudioSubsystem','MusicVolume')!==undefined&&Number(iniKey(t,'ALAudio.ALAudioSubsystem','MusicVolume'))===0)
@@ -1224,7 +1224,7 @@ async function playNative(srv){
  // Native address: nativeAddress / native ("host:port", match servers) or the public game port on this host.
  const na=/^([A-Za-z0-9.-]+):(\d{1,5})$/.exec(String(srv?.nativeAddress||srv?.native||''));
  const host=na?na[1]:location.hostname,port=server?Number(na?na[2]:srv.publicPort||srv.publicPorts?.['1716']):0;if(server&&!(port>0))return say('nativeNoPort',true);
- const settings=nativeSettings({...DEFAULTS,...localSettings()});if(server)quietJoin(settings);
+ const settings=nativeSettings({...DEFAULTS,...localSettings()});quietJoin(settings,server);
  if(server)nativeCard('ncPacCheck',(srv.name||'')+' · PAC');
  const r=await DESKTOP.playNative(server?{kind:'server',host,port,password:srv.joinPassword||'',label:srv.name,settings}
   :{kind:'map',map:String(srv?.mapPackage||'').split('?')[0],label:srv?.name||'',settings}).catch(()=>null);
