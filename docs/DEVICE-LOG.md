@@ -3,6 +3,23 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-04 [PC] PAC step 2 on main (d0755ed), deploy waits for the owner; owner's queue for jacket, tracker, matchmaking
+
+- PAC step 2 (docs/PAC-PLAN.md): pac.py (detections, signatures with Cheat Engine & co. as defaults, hardware bans,
+  permanent ban + red chat line on a signature), pac_manifest.py, /api/pac/report + /api/pac/status, chat kind 'pac'
+  with reactions, ban line on the jacket (stats_api 'banned'), admin console Players > PAC, desktop pac.js (machine id,
+  file scan before a server join, Repair, program/module watch while playing). Tests: test-pac.py (run on the VDS in /tmp).
+- Live files checked equal to a2c79f5 before; the deploy itself (files + `pac_manifest.py /opt/aac/game-root` +
+  aac-safe-restart aac-launcher) was refused by the PC's permission classifier and waits for the owner.
+- Owner's queue (4 Nov), not started:
+  1. Jacket: drop Co-op Mission and Community Maps; bot maps (SF Snake Plain, Interdiction, any map with bots) count in
+     their own map stats only, never in the main stats or the tracker (they inflate K/D).
+  2. Jacket buttons as icons (message, add friend, staff card, report); remove "Open clan" (the clan name opens it) and
+     "Share profile"; Activity / Popularity / Experience in one smaller row (Battle Tracker look); Maps before Match
+     history; no "Details" in Maps.
+  3. Per-map ranking: search a map, list of players with their stats on it, who is first.
+  4. MAC, matchmaking: owner wants it called "MATCHMAKING" (not "Ranked") with a button at the very top under the AA logo.
+
 ## 2026-11-04 [MAC] PAC anticheat belongs to the PC
 
 - Owner's decision: the PC builds PAC (docs/PAC-PLAN.md). The MAC stays off settings_policy.py, PAC files and the PAC
