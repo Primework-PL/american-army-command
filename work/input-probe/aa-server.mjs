@@ -151,7 +151,7 @@ const honorApi=process.env.AAC_HONOR_URL||trackerUrl.replace(/\/api\/tracker\/?$
 const honorCache=new Map(),honorPending=new Set();
 const lookupHonor=name=>{const hit=honorCache.get(name);if((hit&&Date.now()-hit.at<60000)||honorPending.has(name))return;honorPending.add(name);
  fetch(honorApi+encodeURIComponent(name),{signal:AbortSignal.timeout(5000)}).then(r=>r.ok?r.json():null).then(d=>{const level=Number(d?.stats?.honor?.level);
-  if(Number.isFinite(level)&&level>=0)honorCache.set(name,{level:Math.round(level),at:Date.now()});else if(hit)hit.at=Date.now();})
+  if(Number.isFinite(level)&&level>=0)honorCache.set(name,{level:Math.round(level),badge:d?.badge||null,at:Date.now()});else if(hit)hit.at=Date.now();})
   .catch(()=>{}).finally(()=>honorPending.delete(name));};
 const honorSync=()=>{if(!session?.liveObjects)return;
  for(const pri of session.liveObjects('PlayerReplicationInfo',['PlayerName','_iTrust'])){const name=String(pri.values.PlayerName||'').trim();
@@ -159,6 +159,30 @@ const honorSync=()=>{if(!session?.liveObjects)return;
   if(want===undefined||pri.values._iTrust===want)continue;const r=session.setIntProperty(pri.address,'_iTrust',want);
   if(r.ok)log(`honor: ${name} ${r.old} -> ${want}`);else log(`honor: ${name}: ${r.error}`);}};
 if(process.env.AAC_HONOR_SYNC!=='0')setInterval(()=>{try{honorSync();}catch(e){log('honor: '+e.message);}},1000).unref?.();
+
+// Scoreboard badge (owner, 4 Nov): the in-game scoreboard (Esc / F1, AGP_Interface.AAScoreboard_TeamSummary) draws,
+// after the class icons, one group icon per player: AATeamList.Group[PRI.GetGroup()], where PlayerReplicationInfo._Group
+// is the replicated byte the original auth servers set from the jacket. Icons in T_AA2_UI: 1 Dev Team, 2 Army Dev Team,
+// 4 Beta Tester, 5 U.S. Army Active, 9 Navy, 10 Air Force, 11 Marine, 12 Coast Guard, 22 EvenBalance, 23 AACM,
+// 24 Volunteers. There is no text field next to the name (only PlayerName), so ranks cannot be shown this way.
+// Side effects of the value (UnrealScript, checked 4 Nov): 1/2/3/7/20 make PRI.SuperUser() true (devkick, admin
+// spectator check: both only with IsRequireAuthorization, off on our servers); 1/20 skip the "CHEATER" kick in
+// ServerSetINISetting for admins. The client-side check in HumanController.PlayerTick ("Failure: BG") fires only when
+// the player's own saved jacket (save\<name>.dat field 37) holds a group > 0 that differs from the replicated one.
+// The staff badge comes with the profile the honor sync already fetches (stats API badge {role, tag, dev}).
+// Default: owner or developer mark -> 1 (Dev Team). AAC_BADGE_GROUPS adds more, e.g. "admin=23,mod=24" (keys: dev,
+// owner, admin = Game/Head Admin, mod = Moderator/Chat Mod); "dev=0" turns the badge off.
+const badgeGroups={dev:1,owner:1};
+for(const part of String(process.env.AAC_BADGE_GROUPS||'').split(',')){const [k,v]=part.split('=').map(x=>x.trim());if(k&&/^\d+$/.test(v||''))badgeGroups[k]=Math.min(255,Number(v));}
+const badgeGroup=b=>{if(!b)return 0;const role=b.role||'';
+ const key=b.dev?'dev':role==='owner'?'owner':/^(game_admin|head_admin)$/.test(role)?'admin':/^(moderator|chat_mod)$/.test(role)?'mod':'';
+ return key?(badgeGroups[key]||0):0;};
+const groupSync=()=>{if(!session?.liveObjects)return;
+ for(const pri of session.liveObjects('PlayerReplicationInfo',['PlayerName','_Group'])){const name=String(pri.values.PlayerName||'').trim();
+  if(!name||/^Entry\./i.test(pri.path)||pri.values._Group===undefined)continue;const hit=honorCache.get(name);if(!hit)continue;
+  const want=badgeGroup(hit.badge);if(pri.values._Group===want)continue;const r=session.writeProperty(pri.address,'_Group',want);
+  if(r.ok)log(`badge: ${name} group ${pri.values._Group} -> ${want}`);else log(`badge: ${name}: ${r.error}`);}};
+if(process.env.AAC_HONOR_SYNC!=='0'&&process.env.AAC_BADGE_SYNC!=='0')setInterval(()=>{try{groupSync();}catch(e){log('badge: '+e.message);}},1000).unref?.();
 
 // Live players, read from the engine's own objects (between ticks): every HumanController of the running level with
 // its PlayerReplicationInfo (name, team, honor _iTrust, match counters _cumKills/_cumDeaths/_cumTotal) and team state.
