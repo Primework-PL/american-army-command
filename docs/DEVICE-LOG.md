@@ -15,7 +15,10 @@ Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or
 - Native: aao285-run.exe and Classic game.c search the game's private RW memory every 2 s after the detach and patch each
   match; tested with ArmyOps.exe on the PC ("1 script copies patched" 2 s after the detach). Desktop 0.2.2 (Setup
   56f7ae22...d3a4, zip 732e8b43...5b5b), Classic 0.1.7 (exe d351ea20...9acf, zip edfe6b5c...1449), latest.json + links.
-- Not tested in a real fight (throwing and switching); server-side rules may still refuse a switch. Owner tests.
+- Owner (5 Nov 00:1x): grenades already checked by him and good (also reported on the MAC).
+- **Accounts activate automatically now** (owner changed his decision): aa-mail.json review=false (backup
+  /root/aa-mail.json.bak-*), 0 accounts were waiting; aac-launcher safe restart to load it (the mail config is read at
+  start). PROJECT-CONTEXT standing decision updated.
 - PC tool note: from ~23:45 the Bash tool had no network (localhost and GitHub: "getaddrinfo() thread failed to
   start"); PowerShell works, deploys went through it.
 

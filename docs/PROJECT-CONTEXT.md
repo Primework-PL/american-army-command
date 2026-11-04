@@ -82,8 +82,8 @@ tracker, server classes (Official / Authorized / Unauthorized / Modded; only the
 - Fast grenade draw like 2.5 (no "You are still busy initiating the last action" block).
 - Cross-play always: one server pool, no separate servers per platform ("mobile only" maybe later).
 - Ranked 1v1 only on small maps.
-- New accounts stay approved by staff by hand (owner, 4 Nov 23:3x, after a player asked for automatic approval):
-  no automatic approval for now.
+- New accounts are activated automatically (owner, 5 Nov 00:1x, changed from manual approval): Mail > Settings
+  "Review new accounts" is off (aa-mail.json review=false). Staff can still reject / ban afterwards.
 - Players never install Wine: the Mac launcher bundles its runtime.
 
 ## 6. Working rules (both machines)
