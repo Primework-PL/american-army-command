@@ -607,7 +607,7 @@ class Handler(SimpleHTTPRequestHandler):
     from mail import OPTIONAL
     with ACCOUNTS.lock:u['settings'][OPTIONAL[c]]=False;ACCOUNTS._save()
     label={'social':'friend and profile emails','progress':'rank and honor emails'}[c]
-    return self._send(200,f'<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Unsubscribed</title><body style="background:#0B0E12;color:#AEB5BD;font:15px Segoe UI,Arial,sans-serif;text-align:center;padding:60px 20px"><h1 style="color:#fff;font-size:22px">Unsubscribed</h1><p>{u["username"]} will not get {label} any more. You can turn them back on in the launcher settings.</p><p><a style="color:#D9A441" href="/#/settings">Open settings</a></p>','text/html; charset=utf-8')
+    return self._send(200,f'<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Unsubscribed</title><body style="background:#0B0E12;color:#AEB5BD;font:15px Segoe UI,Arial,sans-serif;text-align:center;padding:60px 20px"><h1 style="color:#fff;font-size:22px">Unsubscribed</h1><p>{u["username"]} will not get {label} any more. You can turn them back on in the launcher settings.</p><p><a style="color:#D9A441" href="/#/account">Open settings</a></p>','text/html; charset=utf-8')
   except AccountError:return back('expired')
   return self._send(404,'Not found','text/plain')
  # Clans: GET /api/clans (tracker), /api/clans/me (own clan, invites, requests), /api/clans/<tag> (profile + the

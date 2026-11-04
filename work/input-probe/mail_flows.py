@@ -49,11 +49,11 @@ class Flows:
         elif name=='profile.comment':
             actor=info['actor'];lv,rk=self._progress(actor)
             m.event('profile.comment',user,{'actor_name':actor['username'],'actor_initial':actor['username'][:1].upper(),'actor_rank':rk['name'],'comment_text':info.get('text',''),
-                'timestamp':when(info.get('at') or time.time()),'profile_url':self.profile_url(user['username']),'settings_url':self._play('/#/settings')})
+                'timestamp':when(info.get('at') or time.time()),'profile_url':self.profile_url(user['username']),'settings_url':self._play('/#/account')})
         elif name=='friend.added':
             actor=info['actor'];lv,rk=self._progress(actor)
             m.event('friend.added',user,{'actor_name':actor['username'],'actor_initial':actor['username'][:1].upper(),'actor_rank':rk['name'],'actor_honor':lv,
-                'request_url':self.profile_url(actor['username']),'settings_url':self._play('/#/settings')})
+                'request_url':self.profile_url(actor['username']),'settings_url':self._play('/#/account')})
     @staticmethod
     def _by(by):
         by=str(by or '')
@@ -88,6 +88,6 @@ class Flows:
             if lv<=seen['honor']:continue
             old_rank=aac_stats.RANKS[seen.get('rank',0)][0];rec['mailed']={'honor':lv,'rank':rk['index']}
             common={'honor':lv,'next_rank':rk['nextName'] or 'Top rank reached','next_honor':rk['next'] or aac_stats.MAX_HONOR,'timestamp':when(time.time()),
-                    'profile_url':self.profile_url(user['username']),'settings_url':self._play('/#/settings')}
+                    'profile_url':self.profile_url(user['username']),'settings_url':self._play('/#/account')}
             if rk['index']>seen.get('rank',0):self.mail.event('rank.up',user,{**common,'old_rank':old_rank,'new_rank':rk['name']})
             else:self.mail.event('honor.up',user,{**common,'old_honor':seen['honor'],'rank':rk['name']})

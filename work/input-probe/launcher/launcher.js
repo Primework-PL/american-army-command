@@ -565,6 +565,12 @@ const overlays=()=>$$('.overlay');
 // After sign-in the launcher is a menu like the original AA2 one: sections on the left (Servers, Settings, Tracker,
 // Support, Help, Discord), the open section on the right. Small windows (friends, profile settings) open over it.
 const HUB_SECTIONS=['profile','play','ranked','training','downloads','friends','chat','settings','tracker','supportModal','helpModal','discordModal'];let hubOn=false,hubSection=null;
+// Every menu section has its own address (owner 4 Nov: the address stayed #/ranked on every tab). Windows over the menu
+// push #/<slug>, so Back/Forward and a reload or a shared link land on the same section. Pages (ranked, tracker, clan,
+// jacket) already use go('#/...').
+const ROUTES={play:'servers',training:'training',chat:'chat',settings:'settings',downloads:'downloads',friends:'friends',helpModal:'help',supportModal:'donate',discordModal:'discord',profileSettings:'account'};
+const ROUTE_IDS=Object.fromEntries(Object.entries(ROUTES).map(([k,v])=>[v,k]));
+function setRoute(id){const s=ROUTES[id];if(!s||!hubOn)return;const h='#/'+s;if(location.hash!==h)history.pushState(null,'',location.pathname+location.search+h);}
 function setHub(on){if(on!==hubOn)(on?hubIntro:hubOutro)();hubOn=on;document.body.classList.toggle('hub',on);$('#hubNav').classList.toggle('hidden',!on);if(on)document.body.classList.add('dimmed');}
 function markHub(id){if(HUB_SECTIONS.includes(id)){if(id!==hubSection)hubSwitch();hubSection=id;}$$('#hubNav [data-hub]').forEach(b=>{if(b.dataset.hub===hubSection)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});hubStripShow();}
 // Phones: the bottom menu is a sideways strip. Edge fades say there is more (fade-l / fade-r on .hub-items, app.css) and
@@ -582,7 +588,7 @@ function open(id){if(id==='supportModal'&&!DONATE_ENABLED)return;if(id==='suppor
  if(id==='profileSettings')loadProfileSettings();if(id==='chat')startChat();else stopChat();if(id==='training')renderTraining();
  if(id==='settings')loadSettingsForm();if(id==='friends'){$('#friendError').classList.add('hidden');$('#friendForm').classList.remove('error');renderFriends();}if(id==='supportModal')setDonate(Number($('#donateRange')?.value||13));if(id==='supportModal'||id==='discordModal'||id==='downloads')renderLinks();if(id==='auth')resetAuthError();
  bugUI?.onOpen(id);ideasUI?.onOpen(id);// bug report and suggestion windows build their content first
- m.classList.remove('hidden');document.body.classList.add('dimmed');(m.querySelector('input:not([type=checkbox]):not([type=file]),select,textarea')||m.querySelector('button'))?.focus();}
+ m.classList.remove('hidden');document.body.classList.add('dimmed');setRoute(id);(m.querySelector('input:not([type=checkbox]):not([type=file]),select,textarea')||m.querySelector('button'))?.focus();}
 // Closing a window inside the menu goes back to Servers; closing Servers (Back) leaves the menu for the start page.
 function closeAll(){
  // Desktop app: nothing but the sign-in window until the player is signed in (Esc, Back and a click outside keep it).
@@ -2054,12 +2060,13 @@ function hidePages(){$('#pageView').classList.add('hidden');document.body.classL
 function route(){hideOverlays();renderRoute();}
 async function renderRoute(){const h=decodeURIComponent(location.hash||'');let m;
  if((m=/^#\/(?:tracker|player)\/(.+)$/.exec(h)))return renderJacket(m[1]);
- if(h==='#/tracker'||h==='#/ranking')return renderTracker();
+ if(h==='#/tracker'||h==='#/ranking'){if(hubOn)markHub('tracker');return renderTracker();}
  if((m=/^#\/map\/(.+)$/.exec(h))){trackerUI.setMap(m[1]);return renderTracker();}   // map ranking (jacket map names)
  if((m=/^#\/clan\/(.+)$/.exec(h)))return renderClan(m[1]);
  if((m=/^#\/reset\/([\w-]+)$/.exec(h)))return openReset(m[1]);
- if(h==='#/settings'){history.replaceState(null,'',location.pathname+location.search);hidePages();if(!me){afterAuth='profileSettings';return open('auth');}return open('profileSettings');}
- if(h==='#/ranked')return mmUI.render();
+ if((m=/^#\/([a-z]+)$/.exec(h))&&ROUTE_IDS[m[1]]){const id=ROUTE_IDS[m[1]];hidePages();if(!me){afterAuth=id;return open('auth');}return open(id);}
+ if(h==='#/ranked'){if(hubOn)markHub('ranked');return mmUI.render();}
+ if((h==='#'||h==='')&&hubOn&&!gameRunning&&!running)return leaveHub();   // Back past the first menu section: start page
  if(h.startsWith('#/')||h==='#'||h==='')hidePages();}
 window.addEventListener('hashchange',route);
 function go(hash){if(location.hash===hash)route();else location.hash=hash;}
