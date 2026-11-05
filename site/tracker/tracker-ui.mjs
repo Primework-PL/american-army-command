@@ -277,7 +277,7 @@ export function createTrackerUI(ctx){
   const drawMatches=()=>{const q=mhFilter.value.trim().toLowerCase();const list=p.matches.filter(m=>!q||(m.with||[]).some(n=>n.toLowerCase().includes(q)));
    if(!p.matches.length)mhList.replaceChildren(emptyEl('noMatchesYet'));else if(!list.length)mhList.replaceChildren(emptyEl('noMatchMatch'));
    else{const head=el('div','hrow hrow-head');for(const [k,c] of [['server_and_map',''],['played',''],['score','r'],['kdPair','r'],['kdr','r'],['length','r']])head.appendChild(i18nEl('span','label '+c,k));head.prepend(el('span'));
-    mhList.replaceChildren(head,...list.slice(0,shown).map(m=>{const r=el('div','hrow'),w=el('div','who');w.append(el('span','sm',m.server+' · '+m.map),el('span','hint',(m.with||[]).length?t('withN',{n:m.with.join(', ')}):''));
+    mhList.replaceChildren(head,...list.slice(0,shown).map(m=>{const r=el('div','hrow'),w=el('div','who');w.append(el('span','sm',m.server),el('span','hint',m.map));if((m.with||[]).length)w.title=t('withN',{n:m.with.join(', ')});
      r.append(ctx.mapThumbEl(m.map),w,el('span','hint',dateTime(m.at)),el('span','mono r sc',fmtN(m.score)),el('span','mono r',m.kills+' / '+m.deaths),kdEl(m.deaths?m.kills/m.deaths:m.kills,'r'),el('span','mono r',hm(m.seconds)));return r;}));}
    mhFoot.replaceChildren();if(list.length>shown){mhFoot.appendChild(btnEl('btn-outline','load_more_matches',()=>{shown+=10;drawMatches();}));}
    const lt=el('span','hint');lt.textContent=p.lastTracked?t('lastTracked',{s:p.lastTracked.server+' · '+p.lastTracked.map,d:dateTime(p.lastTracked.at)}):'';mhFoot.appendChild(lt);};
