@@ -839,11 +839,11 @@ function LayoutMenuChrome(Canvas C)
  {
   StyledPage.c_Tabs.WinHeight = FMax(TabPixels,
    StyledPage.i_MidGamePanel.ActualTop() - 12 - (Edge + 4)) / C.SizeY;
-  // The active child keeps its own height; resizing the tab control alone
-  // left its capture bounds over the footer. Use the engine's conversion so
-  // the child height respects its parent scaling and the next native layout.
-  WinHeight = RelativeHeight(FMax(1,
-   StyledPage.i_MidGamePanel.ActualTop() - 12 - ActualTop()));
+  // Native tab layout stretches this child through the footer regardless of
+  // WinHeight. Only accept/capture mouse input in the actual content region;
+  // native footer controls retain their own delegates and disabled state.
+  bAcceptsInput = Controller.MouseY < StyledPage.i_MidGamePanel.ActualTop() - 12;
+  bCaptureMouse = bAcceptsInput;
  }
 }
 

@@ -3,6 +3,12 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-05 [MAC] Child-height fix ineffective; content-only capture candidate built
+
+- Installed c3112da2 diagnostic package locally, restarted only isolated test server (10.88.0.88, port 35716). Fresh browser click at (812.50,912.50) still went to AAOScore with Bounds=(28,69,1252,961); Settings IsInBounds=True. Native layout overrides the child's requested height, so 0e95941 did not fix footer input.
+- Replaced the ineffective WinHeight assignment with content-region acceptance/capture: AAOScore bAcceptsInput and bCaptureMouse are false when the native pointer is over/below the footer boundary. Original footer delegates and disabled state remain unchanged. Native compilation passes; runtime validation still required, especially moving back into rows and keyboard scrolling.
+- Currently running runtime remains c3112da2; the new capture candidate is only in build/layout-input/AAO285UI.u.
+
 ## 2026-11-05 [MAC] Footer capture cause measured; child-height correction under test
 
 - Main-page diagnostic console now provides actual native click state. At mouse (812.50,912.50), Settings Bounds=(740,896,884,940), IsInBounds=True, MenuState=0; nevertheless AAOScore received the click. AAOScore Bounds=(28,69,1252,961), overlapping the entire footer. Screenshot /tmp/aac-footer-capture-before.png.
