@@ -3,6 +3,11 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-05 [MAC] Footer capture cause measured; child-height correction under test
+
+- Main-page diagnostic console now provides actual native click state. At mouse (812.50,912.50), Settings Bounds=(740,896,884,940), IsInBounds=True, MenuState=0; nevertheless AAOScore received the click. AAOScore Bounds=(28,69,1252,961), overlapping the entire footer. Screenshot /tmp/aac-footer-capture-before.png.
+- Bounds/ClientBounds are const in UnrealScript (compiler correctly rejects assignment). Candidate correction sets the active score child's WinHeight using RelativeHeight(footer top - 12 - ActualTop), alongside the existing tab-control size. This preserves original native button delegates; runtime validation is required to see whether the native tab layout respects the child height.
+
 ## 2026-11-05 [MAC] Input trace installed on isolated runtime
 
 - Atomically installed layout-input fixture 1daf672e into ingame-ui-runtime (updated files.json size); previous package saved at scratch ucc/AAO285UI-before-input-trace.u. Deliberately restarted only local test server for the package change; relay address now 10.88.0.85, native port 35716, name LOCAL UI INPUT TEST - synthetic roster, log codex-score/input-server.log.

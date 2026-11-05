@@ -836,8 +836,15 @@ function LayoutMenuChrome(Canvas C)
  LayoutFooter(C);
  // The tab panel must end before the footer, including its mouse-capture area.
  if (StyledPage.i_MidGamePanel != None)
+ {
   StyledPage.c_Tabs.WinHeight = FMax(TabPixels,
    StyledPage.i_MidGamePanel.ActualTop() - 12 - (Edge + 4)) / C.SizeY;
+  // The active child keeps its own height; resizing the tab control alone
+  // left its capture bounds over the footer. Use the engine's conversion so
+  // the child height respects its parent scaling and the next native layout.
+  WinHeight = RelativeHeight(FMax(1,
+   StyledPage.i_MidGamePanel.ActualTop() - 12 - ActualTop()));
+ }
 }
 
 // ---- frame / input --------------------------------------------------------------------------------------------
