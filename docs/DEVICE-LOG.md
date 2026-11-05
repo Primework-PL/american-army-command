@@ -3,6 +3,13 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-05 [PC] Show jacket @demo for the owner to compare the two looks
+
+- 7d961f5 (live 16:41, static, backup /root/backup-jacket-demo-1641): the reserved name @demo (not a valid account name)
+  renders demoPlayer() from tracker-ui.mjs: Sergeant, honor 54, #7, K/D 1.40, 612 rounds, 5v5 level 7 / 1742 Elo, 1v1 + 4v4,
+  15 medals, 6 maps with map medals, public + ranked matches, clan, friends. Nothing is read from or written to the server.
+  Links: aao285.gg/tracker/#player/%40demo and play.aao285.gg/#/tracker/%40demo. Remove it once the owner has chosen.
+
 ## 2026-11-05 [PC] Tracker jacket: two looks with a switch (owner: keep the current one, add the proposal 1:1)
 
 - 7bc3d92, live 16:36 (static only, backup /root/backup-jacket-styles-1636). Switch "Look: Style 1 / Style 2" at the end of
