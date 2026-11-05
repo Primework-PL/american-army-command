@@ -3,6 +3,20 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-05 [MAC] WebGL colour fix verified in the actual native menu
+
+- Reloaded WebGL client on isolated8945 / server10.88.0.60, same fixturebccb6035,
+ 1280x960. Gold active Score / own-player row, red Exit and red/blue team rows now
+ correct; screenshot /tmp/aac-panels-webgl-colours-fixed.png. Before correction:
+ /tmp/aac-panels-webgl-1280.png. Native engine menu, not an HTML overlay.
+- Menu12–13FPS / gameplay29–31FPS observational samples on WebGL. Performance still
+ unresolved; no valid before/after measurement for panel optimization on one renderer.
+- Full tests pass; source commit99d91b9 pushed to feat/ingame-ui. No public deployment.
+- Tab and a mouse drag did not visibly move native focus/cursor (still upper-left).
+ Do not claim Settings click verified. CUA input or game's input mapping remains to
+ diagnose. Current live browser is joined with menu open, renderer=webgl; preserve it.
+ Local account resolution still1280x960; restore1024x768 after the responsive test series.
+
 ## 2026-11-05 [MAC] WebGL test reveals vertex colour channel swap
 
 - Default renderer launch stayed at0% from17:28:43 until navigation17:34; worker
