@@ -34,6 +34,13 @@ function bool DrawCaption(Canvas C, eMenuState MenuState, float Left, float Top,
  local float TW, X, Tracking;
  local int Face;
  Text = Caps(Text);
+ // Original captions contain line breaks; keep reference labels on one line.
+ Text = Repl(Text,Chr(13),"");
+ Text = Repl(Text,Chr(10)," ");
+ if (Text == "ADD PLAYER AS BATTLE BUDDY") Text = "ADD BATTLE BUDDY";
+ else if (Text == "REMOVE PLAYER AS BATTLE BUDDY") Text = "REMOVE BATTLE BUDDY";
+ else if (Text == "ADD SERVER TO FAVORITES") Text = "ADD TO FAVORITES";
+ else if (Text == "REMOVE SERVER FROM FAVORITES") Text = "REMOVE FAVORITE";
  Face = 9; Tracking = 1.8;
  if (TabControl != None) { Face = 8; Tracking = 1.92; }
  // Use full render dimensions; ClipX/ClipY may already be restricted to this button.

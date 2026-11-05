@@ -3,6 +3,19 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-05 [MAC] Footer runtime verified; long captions corrected in source
+
+- Installed fixtureca6a74d5 locally8945, restarted server, browser joined relay10.88.0.41. Pushed47b4966.
+- Native rounded footer visible with margins, spacing and no scoreboard overlap at1024x768.
+  Screenshot /tmp/aac-native-footer-layout.png. Original buddy selector still uses original visual style.
+- Runtime showed old multiline buddy/favorite captions falling back to engine font. Normalize CR/LF in
+  AAOMenuStyle and shorten exact English action labels to ADD BATTLE BUDDY / ADD TO FAVORITES etc.
+  Does not change native actions. New fixturecfe5d92d compiles2324 lines322 statements; full npm test exit0.
+  Label fix not yet installed; runtime remainsca6a74d5.
+- Attempted native Settings click did not navigate; relative cursor targeting not conclusively verified.
+  Do NOT claim Settings action tested or broken from this attempt. Needs rendered native cursor positioning.
+- No production deployment; remaining fidelity/responsiveness/input checks still open.
+
 ## 2026-11-05 [MAC] Native footer reference layout implementation
 
 - Replaced original MidGamePanel image drawing via its native OnDraw delegate with radius12 glass
