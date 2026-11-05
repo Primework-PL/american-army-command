@@ -3,6 +3,13 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-05 [MAC] Sparse roster and country card verified at1024x768
+
+- Installed sparse eb8c0254 into isolated runtime/files.json; only previous preview PID26836 restarted, new exec61656/relay10.88.0.126. Both AAC_HONOR_SYNC=0 and AAC_BADGE_SYNC=0. Restored browser resolution from1680x1050 to original1024x768 through launcher and rejoined; DOM canvas confirms1024x768.
+- /tmp/aac-sparse-1024.png: one synthetic actor per team plus local client (West2/East1); Alive1/2 and1/1; emblems/name/Alive fit without crossing team/observer bounds. T Say/Y Team say and original action buttons fit; black combo absent. No global hard24row cap.
+- /tmp/aac-sparse-card-1024.png: Milo card opens upward within panel; ADMIN and Poland | Spectator with flag do not overlap. Missing AuthUserName leaves buddy button disabled. Honor10/13 remain fixture values, confirming sync isolation for observed actors.
+- On-screen samples24–27fps on this sparse case, not comparable to a full-roster benchmark. Full visual design/actions/performance/original-client checks remain open. Live local package is diagnostic sparse; restore normal preview6dbc3b82 after tests. No public deployment.
+
 ## 2026-11-05 [MAC] Sparse native layout diagnostic built
 
 - Added --sparse-layout requiring --preview-layout and --layout-fixture. Generated scratch fixture spawns2team actors (one each); original preview source and shipping package untouched. Separate build/layout-sparse output; exact spawn/cleanup anchors checked before substitution.
