@@ -615,6 +615,15 @@ function CollectSpectators(out array<PlayerReplicationInfo> List)
   for (J=0; J<List.Length; J++) if (List[J] == P) break;
   if (J == List.Length) List[List.Length] = P;
  }
+ // Network PRI insertion order is not a presentation order. Keep existing
+ // players in join-ID order when replication rebuilds the array.
+ for (I=1; I<List.Length; I++)
+ {
+  P=List[I]; J=I;
+  while (J>0 && List[J-1].PlayerID>P.PlayerID)
+  { List[J]=List[J-1]; J--; }
+  List[J]=P;
+ }
 }
 
 // Measure and draw with the same geometry. Two wrapped rows, then native paging.
@@ -691,6 +700,8 @@ function float SpectatorStrip(Canvas C, float L, float Y, float W, bool bDraw)
   else Txt(C,"MORE",SpecMoreL+12,Y+14,cText2);
  }
  TypeFace=SavedFace;
+ // A shorter final page must not move the navigation button or team rows.
+ if (SpecStart>0) return 82;
  return FMin(DY,46)+36;
 }
 

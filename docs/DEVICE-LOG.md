@@ -3,6 +3,12 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-05 [MAC] Stable spectator page ordering and height
+
+- Sort explicit spectator PRI references by PlayerID before layout; network array insertion order no longer determines page placement. Preserve two-row strip height on later pages so a short last page does not shift team capacity and navigation vertically.
+- Native fixture compile PASS: aff01bf3c8caabf3db1e73f8ff31c38e7e25684ec1b2e6e83205a006db875770,18538298 bytes; root npm test PASS and diff check PASS. Logs /tmp/aac-spectator-stability-{build,tests}.log. Not installed yet; live package remains f35e0106.
+- Browser round transition closed native menu as the next round started; Esc reopened Score and retained spectator chips. MORE/FIRST remains unverified due coordinate input versus native relative cursor mismatch. Do not report pagination as tested. No public deployment.
+
 ## 2026-11-05 [MAC] Spectator card interaction verified in browser
 
 - Live fixture: clicked TEST_SPEC_7 chip and obtained its card, honor58/Sergeant, above that chip (/tmp/aac-spectator-card.png). Selected TEST_SPEC_5 subsequently: card shows honor42/Corporal and clamps within right panel edge (/tmp/aac-spectator-card-right.png). This proves chip-specific hit mapping and bottom/right card placement in this canvas; not complete card design fidelity.
