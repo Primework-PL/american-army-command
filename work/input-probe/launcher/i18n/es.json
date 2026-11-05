@@ -1795,5 +1795,18 @@
 "jkMedalsOf":"Medallas de {n}",
 "jkMapMaster":"Maestro del mapa",
 "jkClan":"Clan",
-"jkScoreHour":"Puntuación por hora"
+"jkScoreHour":"Puntuación por hora",
+"hudH":"HUD",
+"hudOpacityLabel":"Opacidad del HUD",
+"hudOpacityHint":"Lo opaco que se dibuja el HUD del juego. Nunca baja del 30 %, así que el HUD no desaparece por error.",
+"hudAmmoLabel":"Contador de munición",
+"hudWeaponLabel":"Arma y modo de disparo",
+"hudGrenadesLabel":"Granadas",
+"hudHealthLabel":"Salud",
+"hudMedicalLabel":"Estado médico",
+"hudCompassLabel":"Brújula",
+"hudRadarLabel":"Radar (minimapa)",
+"hudTimerLabel":"Tiempo de ronda",
+"hudObjectivesLabel":"Objetivos",
+"hudShowHint":"Se muestra en el HUD del juego (en el navegador y en el juego original)."
 }

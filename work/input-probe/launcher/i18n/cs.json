@@ -1795,5 +1795,18 @@
 "jkMedalsOf":"Medaile hráče {n}",
 "jkMapMaster":"Mistr mapy",
 "jkClan":"Klan",
-"jkScoreHour":"Skóre za hodinu"
+"jkScoreHour":"Skóre za hodinu",
+"hudH":"HUD",
+"hudOpacityLabel":"Průhlednost HUD",
+"hudOpacityHint":"Jak výrazně se HUD hry kreslí. Nikdy pod 30 %, takže HUD omylem nezmizí.",
+"hudAmmoLabel":"Počet nábojů",
+"hudWeaponLabel":"Zbraň a režim palby",
+"hudGrenadesLabel":"Granáty",
+"hudHealthLabel":"Zdraví",
+"hudMedicalLabel":"Zdravotní stav",
+"hudCompassLabel":"Kompas",
+"hudRadarLabel":"Radar (minimapa)",
+"hudTimerLabel":"Čas kola",
+"hudObjectivesLabel":"Cíle",
+"hudShowHint":"Zobrazeno na HUD hry (v prohlížeči i v původní hře)."
 }

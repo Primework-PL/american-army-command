@@ -1795,5 +1795,18 @@
 "jkMedalsOf":"Medaillen von {n}",
 "jkMapMaster":"Kartenmeister",
 "jkClan":"Clan",
-"jkScoreHour":"Punkte pro Stunde"
+"jkScoreHour":"Punkte pro Stunde",
+"hudH":"HUD",
+"hudOpacityLabel":"HUD-Deckkraft",
+"hudOpacityHint":"Wie deckend das Spiel-HUD gezeichnet wird. Nie unter 30 %, damit das HUD nicht versehentlich verschwindet.",
+"hudAmmoLabel":"Munitionsanzeige",
+"hudWeaponLabel":"Waffe und Feuermodus",
+"hudGrenadesLabel":"Granaten",
+"hudHealthLabel":"Gesundheit",
+"hudMedicalLabel":"Medizinischer Status",
+"hudCompassLabel":"Kompass",
+"hudRadarLabel":"Radar (Minikarte)",
+"hudTimerLabel":"Rundenzeit",
+"hudObjectivesLabel":"Ziele",
+"hudShowHint":"Auf dem Spiel-HUD angezeigt (im Browser und im Originalspiel)."
 }

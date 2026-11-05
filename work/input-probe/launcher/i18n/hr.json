@@ -1795,5 +1795,18 @@
 "jkMedalsOf":"Medalje igrača {n}",
 "jkMapMaster":"Majstor mape",
 "jkClan":"Klan",
-"jkScoreHour":"Bodovi po satu"
+"jkScoreHour":"Bodovi po satu",
+"hudH":"HUD",
+"hudOpacityLabel":"Prozirnost HUD-a",
+"hudOpacityHint":"Koliko je HUD igre neproziran. Nikad ispod 30 %, pa HUD ne može slučajno nestati.",
+"hudAmmoLabel":"Brojač streljiva",
+"hudWeaponLabel":"Oružje i način paljbe",
+"hudGrenadesLabel":"Granate",
+"hudHealthLabel":"Zdravlje",
+"hudMedicalLabel":"Medicinsko stanje",
+"hudCompassLabel":"Kompas",
+"hudRadarLabel":"Radar (minikarta)",
+"hudTimerLabel":"Vrijeme runde",
+"hudObjectivesLabel":"Ciljevi",
+"hudShowHint":"Prikazano na HUD-u igre (u pregledniku i u izvornoj igri)."
 }

@@ -1795,5 +1795,18 @@
 "jkMedalsOf":"Medailles van {n}",
 "jkMapMaster":"Kaartmeester",
 "jkClan":"Clan",
-"jkScoreHour":"Score per uur"
+"jkScoreHour":"Score per uur",
+"hudH":"HUD",
+"hudOpacityLabel":"HUD-dekking",
+"hudOpacityHint":"Hoe vol de HUD van het spel wordt getekend. Nooit onder 30%, zodat de HUD niet per ongeluk verdwijnt.",
+"hudAmmoLabel":"Munitieteller",
+"hudWeaponLabel":"Wapen en vuurmodus",
+"hudGrenadesLabel":"Granaten",
+"hudHealthLabel":"Gezondheid",
+"hudMedicalLabel":"Medische status",
+"hudCompassLabel":"Kompas",
+"hudRadarLabel":"Radar (minikaart)",
+"hudTimerLabel":"Rondetimer",
+"hudObjectivesLabel":"Doelen",
+"hudShowHint":"Zichtbaar op de HUD van het spel (in de browser en in het originele spel)."
 }

@@ -118,7 +118,7 @@ const EXTRA={
  resolutionDefault:{en:'1024 × 768 (default)',pl:'1024 × 768 (domyślnie)'},gammaLabel:{en:'Gamma',pl:'Gamma'},Stereo:{en:'Stereo',pl:'Stereo'},Standard:{en:'Standard',pl:'Standard'},
  sampleRateAuto:{en:'Automatic',pl:'Automatycznie'},sampleRateAutoN:{en:'Automatic ({r} Hz)',pl:'Automatycznie ({r} Hz)'},showDevices:{en:'Show devices',pl:'Pokaż urządzenia'},
  detectedAudio:{en:'Detected: {c} channels, {r} Hz',pl:'Wykryto: {c} kanały, {r} Hz'},channelsRate:{en:'{c} channels, {r} Hz',pl:'{c} kanały, {r} Hz'},
- launcherH:{en:'Launcher',pl:'Launcher'},fpsOverlayLabel:{en:'FPS counter on the game screen',pl:'Licznik FPS na ekranie gry'},fpsOverlayHint:{en:'A small counter in the corner of the game, also in fullscreen. Green 50+, yellow 30+, red below 30.',pl:'Mały licznik w rogu gry, także na pełnym ekranie. Zielony 50+, żółty 30+, czerwony poniżej 30.'},fpsBarLabel:{en:'FPS in the top bar',pl:'FPS w górnym pasku'},fpsBarHint:{en:'Shows FPS in the top bar while playing.',pl:'Pokazuje FPS w górnym pasku podczas gry.'},
+ launcherH:{en:'Launcher',pl:'Launcher'},hudH:{en:"HUD",pl:"HUD"},hudOpacityLabel:{en:"HUD opacity",pl:"Przezroczystość HUD"},hudOpacityHint:{en:"How solid the game HUD is drawn. It never goes below 30 %, so the HUD cannot disappear by accident.",pl:"Jak wyraźnie rysowany jest HUD gry. Nigdy poniżej 30%, więc HUD nie zniknie przez przypadek."},hudAmmoLabel:{en:"Ammo count",pl:"Licznik amunicji"},hudWeaponLabel:{en:"Weapon and fire mode",pl:"Broń i tryb ognia"},hudGrenadesLabel:{en:"Grenades",pl:"Granaty"},hudHealthLabel:{en:"Health",pl:"Zdrowie"},hudMedicalLabel:{en:"Medical status",pl:"Stan medyczny"},hudCompassLabel:{en:"Compass",pl:"Kompas"},hudRadarLabel:{en:"Radar (minimap)",pl:"Radar (minimapa)"},hudTimerLabel:{en:"Round timer",pl:"Czas rundy"},hudObjectivesLabel:{en:"Objectives",pl:"Cele misji"},hudShowHint:{en:"Shown on the game HUD (in the browser and in the original game).",pl:"Widoczne na HUD gry (w przeglądarce i w oryginalnej grze)."},fpsOverlayLabel:{en:'FPS counter on the game screen',pl:'Licznik FPS na ekranie gry'},fpsOverlayHint:{en:'A small counter in the corner of the game, also in fullscreen. Green 50+, yellow 30+, red below 30.',pl:'Mały licznik w rogu gry, także na pełnym ekranie. Zielony 50+, żółty 30+, czerwony poniżej 30.'},fpsBarLabel:{en:'FPS in the top bar',pl:'FPS w górnym pasku'},fpsBarHint:{en:'Shows FPS in the top bar while playing.',pl:'Pokazuje FPS w górnym pasku podczas gry.'},
  iniClear:{en:'Clear',pl:'Wyczyść'},iniEmptyNote:{en:'An empty file means the game uses its original file with the options from the other tabs.',pl:'Pusty plik oznacza, że gra używa oryginalnego pliku z opcjami z pozostałych zakładek.'},
  optionsTagged:{en:'Options tagged',pl:'Opcje oznaczone'},iniSync:{en:"Files are saved to {name}'s account and loaded on any computer after sign-in.",pl:'Pliki zapisują się na koncie {name} i wczytują na każdym komputerze po zalogowaniu.'},
  iniSaved:{en:'Saved with Save below',pl:'Zapisywane przyciskiem Zapisz'},iniContents:{en:'{f} contents',pl:'Zawartość {f}'},iniMissing:{en:'The original {f} is not available on this server.',pl:'Oryginalny {f} nie jest dostępny na tym serwerze.'},
@@ -754,7 +754,7 @@ const resolveMode=v=>!v||v==='auto'?(typeof NATIVE_SET!=='undefined'&&NATIVE_SET
 const screenRes=()=>{const r=Math.max(1,window.devicePixelRatio||1);const w=Math.round(window.screen.width*r),h=Math.round(window.screen.height*r);return w>=640&&h>=480?w+'x'+h:'';};
 function resolutionOpts(){const own=screenRes();const lbl=v=>v.replace('x',' × ')+({'1920x1080':' (Full HD)','2560x1440':' (2K)','3840x2160':' (4K)','3440x1440':' (21:9)','2560x1080':' (21:9)'}[v]||'');
  return [['auto',t('resAuto',{r:autoRes().replace('x',' × ')})],...(own&&!RESOLUTIONS.includes(own)?[[own,t('resolutionScreen',{r:own.replace('x',' × ')})]]:[]),...RESOLUTIONS.map(v=>[v,v==='1024x768'?'resolutionDefault':v===own?t('resolutionScreen',{r:lbl(v)}):lbl(v)]),['ini','from_armyops_ini']];}
-const DEFAULTS={renderer:'auto',resolution:'auto',displayMode:'auto',fpsLimit:'auto',textureQuality:'high',brightness:1,contrast:1,gamma:1,
+const DEFAULTS={hudOpacity:1,hudAmmo:true,hudWeapon:true,hudGrenades:true,hudHealth:true,hudMedical:true,hudCompass:true,hudRadar:true,hudTimer:true,hudObjectives:true,renderer:'auto',resolution:'auto',displayMode:'auto',fpsLimit:'auto',textureQuality:'high',brightness:1,contrast:1,gamma:1,
  audioDevice:'',speakerLayout:'stereo',sampleRate:'auto',audioLatency:'balanced',masterVolume:1,effectsVolume:1,musicVolume:1,muteInBackground:true,
  mouseSensitivity:3,invertMouse:false,rawMouse:true,lockKeys:true,serverRefresh:'1',fpsBar:true,fpsOverlay:true,networkSpeed:'standard',
  graphicsPreset:'balanced',renderScale:0.7,mobileSetup:false};
@@ -841,6 +841,17 @@ const SETTINGS_TABS=[
   {h:'launcherH',rows:[
    {k:'serverRefresh',type:'select',label:'refresh_server_list',hint:'how_often_the_launcher_fetches_a_new_list_of_ser',opts:[['1','every_minute'],['2','every_2_minutes'],['5','every_5_minutes'],['manual','manual_only']]},
    {k:'fpsBar',web:true,type:'check',label:'fpsBarLabel',hint:'fpsBarHint'},{k:'fpsOverlay',web:true,type:'check',label:'fpsOverlayLabel',hint:'fpsOverlayHint'}]},
+  {h:'hudH',rows:[
+   {k:'hudOpacity',type:'range',label:'hudOpacityLabel',hint:'hudOpacityHint',min:.3,max:1,step:.05,fmt:pct},
+   {k:'hudAmmo',type:'check',label:'hudAmmoLabel',hint:'hudShowHint'},
+   {k:'hudWeapon',type:'check',label:'hudWeaponLabel',hint:'hudShowHint'},
+   {k:'hudGrenades',type:'check',label:'hudGrenadesLabel',hint:'hudShowHint'},
+   {k:'hudHealth',type:'check',label:'hudHealthLabel',hint:'hudShowHint'},
+   {k:'hudMedical',type:'check',label:'hudMedicalLabel',hint:'hudShowHint'},
+   {k:'hudCompass',type:'check',label:'hudCompassLabel',hint:'hudShowHint'},
+   {k:'hudRadar',type:'check',label:'hudRadarLabel',hint:'hudShowHint'},
+   {k:'hudTimer',type:'check',label:'hudTimerLabel',hint:'hudShowHint'},
+   {k:'hudObjectives',type:'check',label:'hudObjectivesLabel',hint:'hudShowHint'},]},
   {h:'network',rows:[
    {k:'networkSpeed',type:'seg',label:'network_speed',hint:'high_sends_more_updates_per_second_pick_it_on_a_',opts:[['standard','Standard'],['high','high']],note:v=>'ConfiguredInternetSpeed='+(v==='high'?25000:20000)}]}]},
  {id:'ini',label:'ini_files'},{id:'files',label:'game_files'}];
@@ -991,6 +1002,8 @@ let serverTimer=0;
 // Ini files handed to the game. The player's own ArmyOps.ini/User.ini (or the originals) are the base; options from the
 // other tabs are written into their keys, and keys added by hand stay. "From ArmyOps.ini" leaves the resolution alone.
 const TEXTURE_LEVEL={high:null,medium:'Lower',low:'Low'};
+const HUD_KEYS=[["hudAmmo",["bHUDHideAmmoCount"]],["hudWeapon",["bHUDHideWeapon","bHUDHideWeaponStatus"]],["hudGrenades",["bHUDHideGrenades"]],["hudHealth",["bHUDHideHealth"]],["hudMedical",["bHUDHideMedical"]],["hudCompass",["bHUDHideCompass"]],["hudRadar",["bHUDHideRadar"]],["hudTimer",["bHUDHideTimer"]],["hudObjectives",["bHUDHideObjectives"]]];
+const hudAlpha=s=>(255*Math.min(1,Math.max(.3,Number(s.hudOpacity??1)||1))).toFixed(6);
 function setIniKey(text,section,key,value){const re=new RegExp('^'+key+'=.*$','m');if(re.test(text))return text.replace(re,key+'='+value);
  const head=new RegExp('^\\['+section.replace(/\./g,'\\.')+'\\]\\s*$','m');return head.test(text)?text.replace(head,'$&\n'+key+'='+value):text.replace(/\s*$/,'\n\n['+section+']\n'+key+'='+value+'\n');}
 // Like setIniKey, but only inside [section] (keys such as ReduceMouseLag exist in several renderer sections).
@@ -1011,6 +1024,9 @@ async function iniOverrides(s){const out={},D=DEFAULTS;
   if(s.mouseSensitivity!=D.mouseSensitivity)user=setIniKey(user,'Engine.PlayerInput','MouseSensitivity',Number(s.mouseSensitivity).toFixed(6));
   if(s.invertMouse!==D.invertMouse)user=setIniKey(user,'Engine.PlayerInput','bInvertMouse',s.invertMouse?'True':'False');
   user=setIniKey(user,'Engine.Player','ConfiguredInternetSpeed',s.networkSpeed==='high'?'25000':'20000');
+  // HUD (Settings > Game & network > HUD): what is shown and how solid, never below 30 % (owner, 5 Nov 2026)
+  for(const [k,keys] of HUD_KEYS)for(const key of keys)user=setSectionKey(user,'Engine.PlayerController',key,(s[k]??D[k])?'False':'True');
+  user=setSectionKey(user,'Engine.HUD','HudOpacity',hudAlpha(s));user=setSectionKey(user,'Engine.HUD','bHideHUD','False');
   user=setSectionKey(user,'AAO285UI.AAOScore','Lang','en');
   out['User.ini']=user;}
  // ArmyOps.ini: resolution, textures, volumes.
@@ -1186,6 +1202,8 @@ function nativeSettings(s){const D=DEFAULTS,set=[],A='ArmyOps.ini',U='User.ini',
  push(U,'Engine.PlayerInput','bInvertMouse',(s.invertMouse??D.invertMouse)?'True':'False');
  // always: the 2.8.5 default 9636 bytes/s made movement choppy on busy servers (owner, 5 Nov 2026); servers allow 20000
  push(U,'Engine.Player','ConfiguredInternetSpeed',s.networkSpeed==='high'?'25000':'20000');
+ for(const [k,keys] of HUD_KEYS)for(const key of keys)push(U,'Engine.PlayerController',key,(s[k]??D[k])?'False':'True');
+ push(U,'Engine.HUD','HudOpacity',hudAlpha(s));push(U,'Engine.HUD','bHideHUD','False');
  return {base:s.ini||{},set};}
 // The files as the game left them go to the account (only when they changed), for the next start here or in the browser.
 function iniWinDrv(text){const m=/^\[WinDrv\.WindowsClient\]\s*$([\s\S]*?)(?=^\[|(?![\s\S]))/m.exec(String(text||''));const v=k=>((new RegExp('^'+k+'\\s*=\\s*(.*)$','mi')).exec(m?m[1]:'')||[])[1]?.trim();
