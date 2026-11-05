@@ -3,6 +3,13 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-05 [MAC] macOS / Linux 0.3.0 released (all platforms on 0.3.0)
+
+- Built from main (bundled aao285-run.exe = repo, PC build b2e833b7..., deathmatch patches inside): mac-arm64
+  b6dd48bd..., mac-x64 239693c4..., linux cc627764...; hashes checked on the VDS; latest.json version / mac / linux
+  0.3.0 (backup /root/backup-latest-*); Downloads links in launcher.js and site/download (live files patched on the
+  link lines only, live = unchanged since read; backup /root/backup-30-*).
+
 ## 2026-11-05 [PC] Deathmatch lag found and fixed (liveObjects 7x faster); server ticks on a fixed schedule; site lighter
 
 - **DM rubber-banding cause**: ffa-mode.mjs tick() (once a second) makes 7-8 session.liveObjects() scans; each scan cost ~16 ms
