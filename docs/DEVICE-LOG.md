@@ -3,6 +3,26 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-05 [MAC] Scoreboard glass and spacing correction after owner review
+
+- Owner rejected the opaque, edge-to-edge scoreboard. Code `4c9d307` replaces that surface with an inset,
+  content-height rounded panel, 24 px inner padding, 14 px team spacing, map title and translucent own-row gold.
+- Important renderer finding: Canvas style 5 on WhiteSquareTexture remained nearly black, including a trial
+  using ColorModulate.W. Explicit cached ConstantColor + FinalBlend(FB_AlphaBlend) materials give visible,
+  genuine transparency in the browser. Text and rank icons retain their normal rendering. No backdrop blur.
+- Player card: name/rank/honor spacing corrected, rounded stat tiles, footer contained within panel.
+- Verified in running original Esc/Score menu on local Urban Assault, with the JS watchScoreTab fallback disabled:
+  map visible through panels, table/player-card click/Back, one real connected player and server counters.
+  Final package compiles without errors/warnings; full npm test passes. Native Windows/macOS visual review and
+  full-roster layout remain unverified; this is a visual correction, not a claim that all scoreboard testing is done.
+- Preview-only update: `AAO285UI.u` 57,200 bytes, SHA256
+  `c44161f44eb1fa62b576dac0d80dc3dd8b08ff29c39ac47b904f0e163d62b2bf`.
+  Checked preview empty before stopping it; replaced package, files.json size, pac-manifest size/hash;
+  restarted only aac-score-preview. Public HTTPS package/hash/manifests verified. Backup:
+  `/root/backup-score-glass-20261105-113937`. Main game services and launcher not restarted.
+- Restart launcher to refresh game manifest, download changed package, join Scoreboard Preview and open Esc/Score.
+  Screenshots on MAC: `/tmp/aac-scoreboard-glass.png`, `/tmp/aac-scorecard-glass.png`.
+
 ## 2026-11-05 [MAC] Deathmatch step 3 (browser): everyone is an enemy on the client
 
 - Client appearance: AGP_Character.SetSkinsAndMeshes picks the friendly / enemy mesh + skins with the local
