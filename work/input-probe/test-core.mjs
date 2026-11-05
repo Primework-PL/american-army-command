@@ -762,6 +762,8 @@ export async function testEngine(read, clock={unixMs:()=>Date.now(),monotonicMs:
  const lanMode=options.lan??(dedicated||/\?listen\b/i.test(startupMap||'')||/^\d{1,3}(\.\d{1,3}){3}/.test(startupMap||''));
  if(lanMode){const reset=exports['?G_AGPResetFlagsMask@@3KA'],flags=exports['?G_AGPFlags@@3KA'],flags4=exports['?G_AGPFlags4@@3KA'];if(!reset||!flags||!flags4)throw new Error('AGP LAN flag exports missing');
   put(reset,0x88);put(flags,get(flags)|0x80);put(flags4,get(flags4)|0x80);logs.push('[launcher] LAN mode flags set (Server.exe LAN token equivalent)');}
+ // Refusal messages taken out of HumanController (session.grenadeRule); same list in aao285-run.cs and desktop/xp game.c.
+ var BUSY_TEXTS=["You haven't finished throwing the last grenade.","You cannot swap weapons while sprinting.","You cannot change weapons while you are busy.","You cannot swap weapons while you are busy adjusting your position.","Your weapon is busy and you cannot select a grenade yet.","You are busy reloading and cannot select a grenade yet."];
  // Fast grenade draw (owner, 4 Nov, as in 2.5): Engine.dll UInput::ExecInputCommands (UnIn.cpp) holds back
  // altswapshoulder / crawling / crouching / Grenade* / Binoculars / FixJam (and jump) for 0.2 s after each of them and
  // says "You are still busy initiating the last action". The 0.2 is one double in .rdata (RVA 0x3bb738, used only at
@@ -965,19 +967,24 @@ export async function testEngine(read, clock={unixMs:()=>Date.now(),monotonicMs:
       const out=[];for(let i=0;i<n;i++){const mip=mips+i*0x28,lazy=mip+0x10,vt=get(lazy);if(!get(lazy+0xc)){e.method(get(vt),lazy,0,0,0,0,0);}
        out.push({usize:get(mip+4),vsize:get(mip+8),data:get(lazy+0xc)>>>0,bytes:get(lazy+0x10)});}
       return {ok:true,format:get(object+0x54)&0xff,mips:out};}catch(err){return {ok:false,error:err.message.slice(0,200)};}},
-    // Fast grenade switch (owner, 4 Nov: "usuwamy"): AGP.HumanController.Grenade answers a grenade key while the pawn is
-    // throwing (BusyThrowingGrenade / BusyDrawingBack) with "You haven't finished throwing the last grenade." and returns.
-    // That block (script offset 0x476..0x4af behind the JumpIfNot at 0x44d) is [08 <name:4> 28 "<text>" 00 16 15 1c]:
-    // ClientMessage(text); return. Each byte becomes AA's EX_Nothing (0x1c, a no-op statement), so the function goes on to
-    // the switch. Only where the exact pattern is found inside the bytecode of AGP.HumanController.Grenade.
-    grenadeRule(){const text="You haven't finished throwing the last grenade.";const u8=new Uint8Array(view.buffer);const t=new TextEncoder().encode(text);
-     const objects=get(0x121ce98),count=get(0x121ce9c);const safe=o=>{try{return objectName(o);}catch{return '?';}};
-     for(let i=0;i<count;i++){const o=get(objects+i*4);if(!o||safe(o)!=='Grenade'||safe(get(o+0x28))!=='Function'||safe(get(o+0x1c))!=='HumanController')continue;
+    // No "busy" refusals (owner, 4-5 Nov: "usuwamy", "wywalmy calkowicie"): AGP.HumanController.Grenade / CanSwapHands /
+    // CanSwapAltShoulder answer a key with ClientMessage("<text>") and return (Grenade: return; CanSwap*: return false).
+    // Each such block is [08 <name:4> 28 "<text>" 00 16 15 1c|20]; every byte becomes AA's EX_Nothing (0x1c, a no-op
+    // statement), so the function goes on as if the check had passed. Only these texts, only inside those functions:
+    // ladder / parachute / binoculars / fire-while-sprinting stay as in the original.
+    grenadeRule(){const texts=BUSY_TEXTS.map(x=>new TextEncoder().encode(x));const u8=new Uint8Array(view.buffer);const fns=new Set(['Grenade','CanSwapHands','CanSwapAltShoulder']);
+     const objects=get(0x121ce98),count=get(0x121ce9c);const safe=o=>{try{return objectName(o);}catch{return '?';}};let found=0,patched=0,length=0,at=0;
+     for(let i=0;i<count;i++){const o=get(objects+i*4);if(!o||!fns.has(safe(o))||safe(get(o+0x28))!=='Function'||safe(get(o+0x1c))!=='HumanController')continue;found++;
       for(let off=0x30;off<0xa0;off+=4){const d=get(o+off)>>>0,n=get(o+off+4),m=get(o+off+8);if(!(n>0&&n<=m&&m<1<<16&&d>0&&d+n<=u8.length))continue;
-       for(let p=d;p+6+t.length+4<=d+n;p++){if(u8[p]!==0x08||u8[p+5]!==0x28)continue;let ok=true;for(let k=0;k<t.length;k++)if(u8[p+6+k]!==t[k]){ok=false;break;}
-        const e=p+6+t.length;if(!ok||u8[e]!==0||u8[e+1]!==0x16||u8[e+2]!==0x15||u8[e+3]!==0x1c)continue;u8.fill(0x1c,p,e+4);return {ok:true,at:p-d,length:e+4-p};}}
-      return {ok:false,error:'pattern not found (already patched or another AGP.u)'};}
-     return {ok:false,error:'not loaded'};},
+       for(let p=d;p+10<=d+n;p++){if(u8[p]!==0x08||u8[p+5]!==0x28)continue;
+        for(const t of texts){if(p+6+t.length+4>d+n)continue;let ok=true;for(let k=0;k<t.length;k++)if(u8[p+6+k]!==t[k]){ok=false;break;}
+         const e=p+6+t.length;if(!ok||u8[e]!==0||u8[e+1]!==0x16||u8[e+2]!==0x15||(u8[e+3]!==0x1c&&u8[e+3]!==0x20))continue;u8.fill(0x1c,p,e+4);patched++;length+=e+4-p;at=p-d;break;}}}}
+     if(!found)return {ok:false,error:'not loaded'};
+     return patched?{ok:true,at,length,patched}:{ok:false,error:'pattern not found (already patched or another AGP.u)'};},
+    // Engine "You are still busy initiating the last action": UInput::ExecInputCommands refuses those actions while
+    // Level.TimeSeconds < a float global (Engine RVA 0x53f38c, the next allowed time). With the 0.2 s delay at 0 it only
+    // bites after a map change (the old map's time is larger than the new one's for a few seconds); kept at 0 every frame.
+    clearBusy(){const at=0x3000000+0x53f38c;if(view.getFloat32(at,true)!==0)view.setFloat32(at,0,true);},
     // Find text in guest memory (ASCII and UTF-16) and name the UnrealScript function/state whose bytecode holds it:
     // a Function/State object with a TArray (data, num, max) covering the address.
     findScript(text,limit=8){const u8=new Uint8Array(view.buffer);const pats=[new TextEncoder().encode(text),new Uint8Array([...text].flatMap(c=>[c.charCodeAt(0)&255,c.charCodeAt(0)>>8]))];

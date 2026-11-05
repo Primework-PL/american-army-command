@@ -4,7 +4,7 @@
 #include <windows.h>
 #include <stddef.h>
 
-#define APP_VERSION "0.1.8"
+#define APP_VERSION "0.1.9"
 
 /* ---- json.c ---- */
 enum{J_NULL,J_BOOL,J_NUM,J_STR,J_ARR,J_OBJ};

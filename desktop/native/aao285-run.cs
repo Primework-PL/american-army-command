@@ -10,7 +10,7 @@
 // Usage: aao285-run.exe <game System folder> [ArmyOps.exe arguments, e.g. 83.168.68.126:1716?Name=zibi]
 // Exit code: the game's exit code (the helper waits for the game), 2 = bad arguments, 3 = start failed.
 // Build: C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe /nologo /optimize /platform:x64 /out:aao285-run.exe aao285-run.cs
-using System;using System.IO;using System.Runtime.InteropServices;using System.Text;using System.Collections.Generic;
+using System;using System.Linq;using System.IO;using System.Runtime.InteropServices;using System.Text;using System.Collections.Generic;
 
 static class Run{
  const uint DEBUG_ONLY_THIS_PROCESS=2,CREATE_LOAD_DLL=6,EXIT_PROCESS=5,EXCEPTION=1,CREATE_PROCESS=3,LOAD_DLL=6;
@@ -39,7 +39,7 @@ static class Run{
  // crawling / crouching / Grenade* / Binoculars / FixJam (and jump) for 0.2 s after each of them ("You are still busy
  // initiating the last action"). The 0.2 is one double in Engine.dll's .rdata (RVA 0x3bb738, used once); it becomes 0
  // in the game's memory when Engine.dll loads. Only when it holds the expected 0.2 (same Engine.dll); no file changes.
- const uint ACTION_DELAY_RVA=0x3bb738;
+ const uint ACTION_DELAY_RVA=0x3bb738,BUSY_TIME_RVA=0x53f38c;static long engineBase;
  static void FastActions(IntPtr h,long engine){
   var a=new IntPtr(engine+ACTION_DELAY_RVA);var b=new byte[8];IntPtr n;
   if(!ReadProcessMemory(h,a,b,8,out n)||BitConverter.ToDouble(b,0)!=0.2){Log("action delay not patched: unexpected value");return;}
@@ -47,21 +47,22 @@ static class Run{
   bool ok=WriteProcessMemory(h,a,BitConverter.GetBytes(0.0),8,out n);uint tmp;VirtualProtectEx(h,a,new UIntPtr(8),old,out tmp);
   Log(ok?"action delay 0.2 s -> 0 (fast grenade draw)":"action delay write failed "+Marshal.GetLastWin32Error());}
 
- // Fast grenade switch (owner, 4 Nov): AGP.HumanController.Grenade answers a grenade key during a throw with "You haven't
- // finished throwing the last grenade." and returns. Its block in the loaded script bytecode is
- // [08 <name:4> 28 "<text>" 00 16 15 1c] (ClientMessage(text); return); every byte becomes AA's EX_Nothing (0x1c), a no-op
- // statement (same as test-core.mjs grenadeRule). AGP.u loads after the helper detaches, so a thread searches the game's
+ // No "busy" refusals (owner, 4-5 Nov): AGP.HumanController.Grenade / CanSwapHands / CanSwapAltShoulder answer a key
+ // with ClientMessage("<text>") and return. Each block in the loaded script bytecode is [08 <name:4> 28 "<text>" 00 16 15
+ // 1c|20] (ClientMessage(text); return / return false); every byte becomes AA's EX_Nothing (0x1c), a no-op statement (same
+ // texts as test-core.mjs BUSY_TEXTS; ladder / parachute / binoculars / fire-while-sprinting stay). AGP.u loads after the helper detaches, so a thread searches the game's
  // private read/write memory every 2 s (up to 2 min) and patches each exact match.
  [StructLayout(LayoutKind.Sequential)] struct MBI{public IntPtr BaseAddress,AllocationBase;public uint AllocationProtect,a1;public IntPtr RegionSize;public uint State,Protect,Type,a2;}
  [DllImport("kernel32",SetLastError=true)] static extern UIntPtr VirtualQueryEx(IntPtr h,IntPtr a,out MBI m,UIntPtr n);
- static readonly byte[] GRENADE_TEXT=Encoding.ASCII.GetBytes("You haven't finished throwing the last grenade.");
- static int GrenadeRule(IntPtr h){int patched=0;long a=0x10000;MBI m;var buf=new byte[1<<20];int tl=GRENADE_TEXT.Length;
+ static readonly byte[][] BUSY_TEXTS=new string[]{"You haven't finished throwing the last grenade.","You cannot swap weapons while sprinting.","You cannot change weapons while you are busy.","You cannot swap weapons while you are busy adjusting your position.","Your weapon is busy and you cannot select a grenade yet.","You are busy reloading and cannot select a grenade yet."}.Select(t=>Encoding.ASCII.GetBytes(t)).ToArray();
+ static int GrenadeRule(IntPtr h){int patched=0;long a=0x10000;MBI m;var buf=new byte[1<<20];int tl=BUSY_TEXTS.Max(t=>t.Length);
   while(a<0x100000000L&&VirtualQueryEx(h,new IntPtr(a),out m,new UIntPtr((uint)Marshal.SizeOf(typeof(MBI)))).ToUInt64()!=0){
    long b=m.BaseAddress.ToInt64(),size=m.RegionSize.ToInt64();if(size<=0)break;
    if(m.State==0x1000&&m.Type==0x20000&&(m.Protect==0x04||m.Protect==0x40))
     for(long o=0;o<size;o+=buf.Length-(tl+16)){int len=(int)Math.Min(buf.Length,size-o);IntPtr got;if(len<=tl+16||!ReadProcessMemory(h,new IntPtr(b+o),buf,len,out got))break;int n=(int)got.ToInt64();
-     for(int i=6;i+tl+4<=n;i++){if(buf[i]!=(byte)'Y'||buf[i-1]!=0x28||buf[i-6]!=0x08)continue;bool ok=true;for(int k=1;k<tl;k++)if(buf[i+k]!=GRENADE_TEXT[k]){ok=false;break;}
-      int e=i+tl;if(!ok||buf[e]!=0||buf[e+1]!=0x16||buf[e+2]!=0x15||buf[e+3]!=0x1c)continue;
+     for(int i=6;i+4<n;i++){if(buf[i]!=(byte)'Y'||buf[i-1]!=0x28||buf[i-6]!=0x08)continue;int e=-1;
+      foreach(var T in BUSY_TEXTS){if(i+T.Length+4>n)continue;bool ok=true;for(int k=1;k<T.Length;k++)if(buf[i+k]!=T[k]){ok=false;break;}if(ok){e=i+T.Length;break;}}
+      if(e<0||buf[e]!=0||buf[e+1]!=0x16||buf[e+2]!=0x15||(buf[e+3]!=0x1c&&buf[e+3]!=0x20))continue;
       var fill=new byte[e+4-(i-6)];for(int k=0;k<fill.Length;k++)fill[k]=0x1c;IntPtr w;if(WriteProcessMemory(h,new IntPtr(b+o+i-6),fill,fill.Length,out w))patched++;}
      if(len<buf.Length)break;}
    a=b+size;}
@@ -103,7 +104,7 @@ static class Run{
     if(file!=IntPtr.Zero){var sb=new StringBuilder(1024);if(GetFinalPathNameByHandle(file,sb,1024,0)>0)name=Path.GetFileName(sb.ToString()).ToLowerInvariant();CloseHandle(file);}
     bool driver=name=="d3d9drv.dll"||name=="windrv.dll";
     if(name=="core.dll")core=baseAddr.ToInt64();
-    if(name=="engine.dll")FastActions(pi.hp,baseAddr.ToInt64());
+    if(name=="engine.dll"){FastActions(pi.hp,baseAddr.ToInt64());engineBase=baseAddr.ToInt64();}
     if(core!=0&&(name=="core.dll"||driver)){
      try{
       Write32(pi.hp,core+rvaReset,0x88);Write32(pi.hp,core+rvaFlags,Read32(pi.hp,core+rvaFlags)|0x80);Write32(pi.hp,core+rvaFlags4,Read32(pi.hp,core+rvaFlags4)|0x80);if(autoLogged)Write32(pi.hp,core+rvaAuto,1);writes++;
@@ -120,8 +121,14 @@ static class Run{
    ContinueDebugEvent(e.pid,e.tid,status);
   }
   {IntPtr hp=pi.hp;var t=new System.Threading.Thread(()=>{for(int i=0;i<60;i++){System.Threading.Thread.Sleep(2000);if(WaitForSingleObject(hp,0)==0)return;
-    int n=GrenadeRule(hp);if(n>0){Log("grenade switch while throwing allowed ("+n+" script copies patched)");return;}}Log("grenade rule not found in 2 min");});
-   t.IsBackground=true;t.Start();}
+    int n=GrenadeRule(hp);if(n>0){Log("busy refusals removed ("+n+" script blocks patched)");return;}}Log("busy refusals not found in 2 min");});
+   t.IsBackground=true;t.Start();
+   // "You are still busy initiating the last action": Engine.dll UInput::ExecInputCommands refuses while Level.TimeSeconds
+   // is below a float global (RVA 0x53f38c, next allowed time). With the delay at 0 that only happens after a map change
+   // (old map's time > new map's); kept at 0 every 100 ms while the game runs.
+   long eb=engineBase;if(eb!=0){var t2=new System.Threading.Thread(()=>{var a=new IntPtr(eb+BUSY_TIME_RVA);var z=new byte[4];var cur=new byte[4];IntPtr n;
+     while(WaitForSingleObject(hp,100)!=0){if(ReadProcessMemory(hp,a,cur,4,out n)&&BitConverter.ToSingle(cur,0)!=0)WriteProcessMemory(hp,a,z,4,out n);}});
+    t2.IsBackground=true;t2.Start();Log("busy time kept at 0");}}
   WaitForSingleObject(pi.hp,0xFFFFFFFF);uint code;GetExitCodeProcess(pi.hp,out code);Log("game exited, code "+code);return (int)code;
  }
 }

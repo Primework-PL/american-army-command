@@ -141,25 +141,33 @@ static void fast_actions(HANDLE h,DWORD engine){double v=0,z=0;SIZE_T n;DWORD ol
  if(WriteProcessMemory(h,a,&z,8,&n))log_line("action delay 0.2 s -> 0 (fast grenade draw)");else log_line("action delay write failed %lu",GetLastError());
  VirtualProtectEx(h,a,8,old,&tmp);}
 
-/* Fast grenade switch (owner, 4 Nov): AGP.HumanController.Grenade answers a grenade key during a throw with "You haven't
-   finished throwing the last grenade." and returns; its block [08 <name:4> 28 "<text>" 00 16 15 1c] becomes AA's
-   EX_Nothing (0x1c, a no-op statement) in the loaded bytecode. AGP.u loads after the detach: a thread searches the
+/* No "busy" refusals (owner, 4-5 Nov): AGP.HumanController.Grenade / CanSwapHands / CanSwapAltShoulder answer a key
+   with ClientMessage("<text>") and return; each block [08 <name:4> 28 "<text>" 00 16 15 1c|20] becomes AA's EX_Nothing
+   (0x1c, a no-op statement) in the loaded bytecode. Same texts as test-core.mjs BUSY_TEXTS. AGP.u loads after the detach: a thread searches the
    game's private read/write memory every 2 s (up to 2 min). Same as aao285-run.cs GrenadeRule. */
-static int grenade_rule(HANDLE h){static const char T[]="You haven't finished throwing the last grenade.";const int tl=(int)sizeof T-1;
+static const char *const BUSY_TEXTS[]={"You haven't finished throwing the last grenade.","You cannot swap weapons while sprinting.","You cannot change weapons while you are busy.","You cannot swap weapons while you are busy adjusting your position.","Your weapon is busy and you cannot select a grenade yet.","You are busy reloading and cannot select a grenade yet."};
+static int grenade_rule(HANDLE h){const int tl=80;
  MEMORY_BASIC_INFORMATION m;unsigned char *buf=malloc(1<<20);ULONG_PTR a=0x10000;int patched=0;if(!buf)return 0;
  while(VirtualQueryEx(h,(LPCVOID)a,&m,sizeof m)==sizeof m){ULONG_PTR b=(ULONG_PTR)m.BaseAddress,size=m.RegionSize;if(!size)break;
   if(m.State==MEM_COMMIT&&m.Type==MEM_PRIVATE&&(m.Protect==PAGE_READWRITE||m.Protect==PAGE_EXECUTE_READWRITE)){ULONG_PTR o;
    for(o=0;o<size;o+=(1<<20)-(tl+16)){SIZE_T len=size-o<(1<<20)?size-o:(1<<20),got=0;int i;if(len<=(SIZE_T)(tl+16)||!ReadProcessMemory(h,(LPCVOID)(b+o),buf,len,&got))break;
-    for(i=6;i+tl+4<=(int)got;i++){int e;if(buf[i]!='Y'||buf[i-1]!=0x28||buf[i-6]!=0x08||memcmp(buf+i,T,tl))continue;e=i+tl;
-     if(buf[e]!=0||buf[e+1]!=0x16||buf[e+2]!=0x15||buf[e+3]!=0x1c)continue;{unsigned char f[96];SIZE_T w;memset(f,0x1c,sizeof f);
+    for(i=6;i+4<(int)got;i++){int e=-1,k;if(buf[i]!='Y'||buf[i-1]!=0x28||buf[i-6]!=0x08)continue;
+     for(k=0;k<(int)(sizeof BUSY_TEXTS/sizeof *BUSY_TEXTS);k++){int l=(int)strlen(BUSY_TEXTS[k]);if(i+l+4<=(int)got&&!memcmp(buf+i,BUSY_TEXTS[k],l)){e=i+l;break;}}
+     if(e<0||buf[e]!=0||buf[e+1]!=0x16||buf[e+2]!=0x15||(buf[e+3]!=0x1c&&buf[e+3]!=0x20))continue;{unsigned char f[96];SIZE_T w;memset(f,0x1c,sizeof f);
       if(e+4-(i-6)<=(int)sizeof f&&WriteProcessMemory(h,(LPVOID)(b+o+i-6),f,e+4-(i-6),&w))patched++;}}
     if(len<(1<<20))break;}}
   if(b+size<=a)break;a=b+size;}
  free(buf);return patched;}
 static DWORD WINAPI grenade_thread(LPVOID p){HANDLE h=(HANDLE)p;int i,n;
  for(i=0;i<60;i++){Sleep(2000);if(WaitForSingleObject(h,0)==WAIT_OBJECT_0)return 0;n=grenade_rule(h);
-  if(n>0){log_line("grenade switch while throwing allowed (%d script copies patched)",n);return 0;}}
- log_line("grenade rule not found in 2 min");return 0;}
+  if(n>0){log_line("busy refusals removed (%d script blocks patched)",n);return 0;}}
+ log_line("busy refusals not found in 2 min");return 0;}
+/* "You are still busy initiating the last action": Engine.dll UInput::ExecInputCommands refuses while Level.TimeSeconds
+   is below a float global (RVA 0x53f38c, next allowed time). With the delay at 0 that only happens after a map change
+   (old map's time > new map's); kept at 0 every 100 ms while the game runs. Same as aao285-run.cs. */
+static DWORD g_engine;
+static DWORD WINAPI busy_thread(LPVOID p){HANDLE h=(HANDLE)p;LPVOID a=(LPVOID)(ULONG_PTR)(g_engine+0x53f38c);float v,z=0;SIZE_T n;
+ while(WaitForSingleObject(h,100)!=WAIT_OBJECT_0)if(ReadProcessMemory(h,a,&v,4,&n)&&v!=0)WriteProcessMemory(h,a,&z,4,&n);return 0;}
 
 static BOOL CALLBACK close_wnd(HWND w,LPARAM pid){DWORD p;GetWindowThreadProcessId(w,&p);if(p==(DWORD)pid&&IsWindowVisible(w))PostMessageW(w,WM_CLOSE,0,0);return TRUE;}
 static void close_game(void){DWORD t;if(!g_proc)return;EnumWindows(close_wnd,(LPARAM)g_pid);
@@ -224,7 +232,7 @@ static DWORD WINAPI game_thread(LPVOID p){
    bn=wcsrchr(nm,'\\');bn=bn?bn+1:nm;
    drv=!_wcsicmp(bn,L"d3d9drv.dll")||!_wcsicmp(bn,L"windrv.dll")||!_wcsicmp(bn,L"d3ddrv.dll");
    if(!_wcsicmp(bn,L"core.dll"))base=b;
-   if(!_wcsicmp(bn,L"engine.dll"))fast_actions(pi.hProcess,b);
+   if(!_wcsicmp(bn,L"engine.dll")){fast_actions(pi.hProcess,b);g_engine=b;}
    if(base&&(!_wcsicmp(bn,L"core.dll")||drv)){
     if(w32(pi.hProcess,base+rReset,0x88)&&w32(pi.hProcess,base+rFlags,r32(pi.hProcess,base+rFlags)|0x80)&&w32(pi.hProcess,base+rFlags4,r32(pi.hProcess,base+rFlags4)|0x80)){
      writes++;log_line("LAN flags set at %ls load: reset=0x%lx flags=0x%lx flags4=0x%lx",bn,r32(pi.hProcess,base+rReset),r32(pi.hProcess,base+rFlags),r32(pi.hProcess,base+rFlags4));}
@@ -235,6 +243,7 @@ static DWORD WINAPI game_thread(LPVOID p){
   }else if(e.dwDebugEventCode==EXIT_PROCESS_DEBUG_EVENT){log_line("game exited during start");ContinueDebugEvent(e.dwProcessId,e.dwThreadId,DBG_CONTINUE);break;}
   ContinueDebugEvent(e.dwProcessId,e.dwThreadId,status);}
  {HANDLE gt=CreateThread(NULL,0,grenade_thread,pi.hProcess,0,NULL);if(gt)CloseHandle(gt);}
+ if(g_engine){HANDLE bt=CreateThread(NULL,0,busy_thread,pi.hProcess,0,NULL);if(bt)CloseHandle(bt);log_line("busy time kept at 0");}
  {HANDLE w=CreateThread(NULL,0,watch_thread,NULL,0,NULL);
   WaitForSingleObject(pi.hProcess,INFINITE);GetExitCodeProcess(pi.hProcess,&code);log_line("game exited, code %lu",code);
   WaitForSingleObject(w,3000);CloseHandle(w);}
