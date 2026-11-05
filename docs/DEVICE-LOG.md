@@ -3,6 +3,13 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-05 [MAC] Dead marker candidate running; visual acceptance still pending
+
+- Installed e395786a25e9e67015946af5962352796032f70f3c9078eeb1a61cab1a7d7e52 (18220768 bytes) in isolated runtime and restarted only synthetic server. Relay10.88.0.98, native localhost35716, client1024x768. Fresh join/Score succeeds. Evidence /tmp/aac-dead-cross-runtime.png.
+- Markers are present but appear very faint after texture sampling; mathematical source-alpha equivalence alone does not establish rendered equivalence. Compare the rendered strokes/linear filtering before accepting this optimization. No FPS gain proven.
+- Before installing, unchanged prior package ranged from8-9 to15 FPS. Host ps showed concurrent Chrome renderer/GPU, Node and Logitech processes consuming substantial CPU. New join snapshot4FPS is not an isolated benchmark. Do not stop unrelated user processes or attribute changing system load to this code change.
+- Production untouched; local candidate remains for investigation. Next: sampling/contrast comparison, then controlled performance measurement.
+
 ## 2026-11-05 [MAC] Dead-row marker draw cost reduced, candidate awaiting runtime
 
 - Existing seven-pixel X used fourteen separate Box/SetPos/DrawTile sequences per dead row. Baked those diagonals into an 8x8 alpha texture and added cached native FinalBlend drawing the 7x7 region once. Same color (154,163,173), alpha140, centre alpha203 from overlapping strokes. Saves13 DrawTile calls per visible dead row; no measured FPS claim.
