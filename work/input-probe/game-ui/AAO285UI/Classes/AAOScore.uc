@@ -375,7 +375,8 @@ function DrawPlayerRoles(Canvas C, PlayerReplicationInfo P, float X, float Y)
 function float DrawTeam(Canvas C, float X, float Y, float W, int Team, string Label, color TeamCol, PlayerReplicationInfo Me)
 {
 	local array<PlayerReplicationInfo> List;
-	local int i, Total, R, Living, Visible, RankSlot;
+	local int i, Total, R, Living, Visible, RankSlot, CountrySlot;
+ local byte FlagAlpha;
 	local float RowH, HeadH, CY, ColW, NameX, IconS, TH, BadgeX, BadgeW, BlockH, WinW, WinH, EmblemSize, BadgeGap, TagReserve, TagX, NameWidth, NameHeight;
 	local string PlayerCount, DisplayName;
 	local PlayerReplicationInfo P;
@@ -499,6 +500,11 @@ function float DrawTeam(Canvas C, float X, float Y, float W, int Team, string La
 		}
 		DrawPlayerRoles(C, P, X + 88, CY + (RowH - 20) / 2);
 		NameX = X + 174;
+  CountrySlot = CountSlot(P);
+  FlagAlpha = 255;
+  if (DrawingDeadRow) FlagAlpha = 140;
+  if (CountrySlot >= 0 && class'AAOFlags'.static.Draw(C, SharedState.GetCountry(CountrySlot), NameX, CY + (RowH - 12) / 2, FlagAlpha))
+   NameX += 26;
 		if (P == Me)
 			Col = cGold;
 		else

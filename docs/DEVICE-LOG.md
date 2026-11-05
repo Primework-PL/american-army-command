@@ -3,6 +3,13 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-05 [MAC] Native flag artwork and scoreboard drawing
+
+- Added build-flags.py: converts the 18 SVG flags supplied in design/ingame-ui/assets/flags into native alpha textures with rounded corners; rejects unsupported SVG geometry. Generated AAOFlags caches materials and draws 18x12 flags with cropped UVs. No runtime SVG/HTML dependency.
+- Score row reads the exact PRI country from AAOGameState, draws the supported flag before the name, reserves 26px only when drawn, and fades it with dead-row data. Missing/unsupported countries have no invented substitute. This collection currently covers ONLY the 18 supplied countries, not all account-picker countries.
+- Native fixture build PASS: /tmp/aac-flags-build.log; candidate SHA256 b225f5a025615170061be248efae9f23e45edd3315b83a5110b695117f31cfe3, 18523614 bytes. Contact sheet inspected at /tmp/aac-flags-contact.png. Root tests: /tmp/aac-flags-tests.log.
+- Candidate not installed. Live country transport, row spacing/full roster and original-client rendering remain unverified. No performance claim, public deployment or owner approval.
+
 ## 2026-11-05 [MAC] Account country bridge to native PRI
 
 - Optional AAC_GAME_UI identity callback captures controller, PRI, PlayerID and object path before account lookup; checks the same connection before publishing. Existing join and 60-second identity refresh feed it. No producer enabled when game UI is disabled.
