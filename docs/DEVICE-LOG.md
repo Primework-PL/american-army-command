@@ -3,6 +3,16 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-05 [MAC] Country/team card visual checks PASS at1680x1050
+
+- Joined package4978018c on local relay10.88.0.119. TEST_SPEC_1 card shows Polish flag + Poland | Spectator; ADMIN occupies separate left area without overlap. Evidence /tmp/aac-card-country-spectator.png.
+- TEST_3 card shows Brazil | ASSAULT WEST with its flag; score850/ping16 preserved (/tmp/aac-card-country-team.png). TEST_20 with unknown ZZ country shows only ASSAULT EAST, no guessed flag/name or dangling separator; score-425/ping152 preserved (/tmp/aac-card-country-unknown.png).
+- These are synthetic fixture identity tests, not verification of real-account country synchronization. Compact1024x768 checks for the new card line and original-client tests remain open. Menu sampled10fps; performance remains unresolved. No public deployment.
+
+## 2026-11-05 [MAC] Country/team card installed in isolated runtime
+
+- Atomically copied committed fixture4978018c (18541280bytes) to local runtime and updated files.json. Restarted only identified local fixture server PID24520; new exec47058. Browser server listing confirms new relay10.88.0.119, native127.0.0.1:35716. Joining1680x1050 for card visual checks; public services untouched.
+
 ## 2026-11-05 [MAC] Native player card country/team metadata built
 
 - Card now draws the replicated country flag and English country name beside the actual team label, or Spectator for either game spectator flag. Uses CountSlot/GetCountry (same source as roster), not name/IP inference. Unknown country stays hidden; missing team has no invented fallback. Long metadata fits available card width; staff marker retains its separate area.
