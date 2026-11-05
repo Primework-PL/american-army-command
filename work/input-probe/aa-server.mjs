@@ -337,10 +337,16 @@ const idleRate=Math.max(0,Math.min(tickRate,Number(process.env.AAC_IDLE_TICKRATE
 let idleCheck=0,idleNow=false;
 const serverIdle=now=>{if(!idleRate)return false;if(now-lastPacket<15000||addressName.size)return false;if(now-idleCheck<1000)return idleNow;idleCheck=now;
  idleNow=![...lastSeen.values()].some(t=>now-t<15000);return idleNow;};
+// Ticks are planned on an absolute schedule (next += step), so the ~1 ms a timer fires late is not added to every frame
+// (that alone held a 64-tick server near 50); a server that falls more than a frame behind starts a fresh schedule instead
+// of bursting. The minute line also reports what a tick costs, which tells CPU limits from timer limits.
+let next=performance.now(),workSum=0,workMax=0;
 const frame=()=>{if(stopped)return;const now=performance.now();const r=session.tick(Math.min(0.1,(now-last)/1000));last=now;ticks++;if(announcements.length&&r.ok)flushAnnouncements();if(r.ok&&control.pending())control.runQueued();if(r.ok)ffa?.tick();if(r.ok)gameUI?.tick();
  if(!r.ok){console.error('Server stopped: '+r.error);process.exit(1);}
- if(now-second>=60000){log(`alive · ${Math.round(ticks*1000/(now-second))} ticks/s`);second=now;ticks=0;}
- setTimeout(frame,Math.max(0,(serverIdle(Date.now())?idleMs:frameMs)-(performance.now()-now)));};
+ const done=performance.now(),work=done-now;workSum+=work;if(work>workMax)workMax=work;
+ if(now-second>=60000){log(`alive · ${Math.round(ticks*1000/(now-second))} ticks/s · tick ${(workSum/Math.max(1,ticks)).toFixed(1)} ms avg, ${workMax.toFixed(0)} ms max`);second=now;ticks=0;workSum=0;workMax=0;}
+ const step=serverIdle(Date.now())?idleMs:frameMs;next+=step;if(next<done-step)next=done;
+ setTimeout(frame,Math.max(0,next-done));};
 setTimeout(frame,0);
 
 const rl=readline.createInterface({input:process.stdin});
