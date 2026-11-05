@@ -3,6 +3,17 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-05 [MAC] Exit chrome runtime verification
+
+- c557bee pushed. Fixture6276bb6d loaded successfully on local8945, relay10.88.0.71.
+ WebGL1280x960; atlas text restored, red Exit caption/outline visible in footer.
+ Screenshot /tmp/aac-exit-chrome-native.png. Settled menu13–14FPS versus gameplay40–41.
+- Automated row click did not open a card and native cursor stayed upper-left.
+ Input is still unverified; cannot conclude whether CUA relative-mouse delivery or
+ game input is responsible. Do not claim Settings/card fully tested.
+- Server session84833 and browser tab1960151554 retained for continuation.
+ No public deployment; no acceptance of native-font prototype or complete-menu claim.
+
 ## 2026-11-05 [MAC] Native font smoothing result and reference Exit outline
 
 - Smoothed local font probe b46fd272 joined successfully. Screenshot
