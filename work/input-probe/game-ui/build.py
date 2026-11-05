@@ -43,6 +43,13 @@ if '--text-only' in sys.argv:sys.exit(0)
 # compile in the scratch copy
 dst=GAME/'AAO285UI/Classes';shutil.rmtree(GAME/'AAO285UI',ignore_errors=True);dst.mkdir(parents=True)
 for f in (HERE/'AAO285UI/Classes').glob('*.uc'):shutil.copy(f,dst/f.name)
+if '--design-type' in sys.argv:
+ subprocess.run([sys.executable,str(HERE/'tools/build-type.py')],check=True)
+ generated=HERE/'build/type'
+ shutil.copy(generated/'AAOType.uc',dst/'AAOType.uc')
+ textures=GAME/'AAO285UI/Textures';textures.mkdir(exist_ok=True)
+ for f in generated.glob('*.tga'):shutil.copy(f,textures/f.name)
+
 ini=GAME/'System/ArmyOps.ini';t=ini.read_text('latin1')
 if 'EditPackages=AAO285UI' not in t:
  i=t.index('EditPackages=FSTS');j=t.index('\n',i);ini.write_text(t[:j+1]+'EditPackages=AAO285UI\r\n'+t[j+1:],'latin1')

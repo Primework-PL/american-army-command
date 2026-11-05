@@ -3,6 +3,29 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-05 [MAC] Native menu redesign: supplied design and font import proof
+
+- Owner rejected the glass correction and supplied aao285-ingame-ui.zip. Explicit answer: inside the engine only,
+  no HTML overlays. English only; scoreboard and row-anchored quick-view first; other pages after visual approval.
+- Work isolated on feat/ingame-ui at /Users/pracaai/Documents/AAC-dev-scratch/ingame-ui-redesign.
+  Main worktree has concurrent FFA work; do not reset, stash or edit it for this task.
+- Supplied reference preserved at design/ingame-ui. Its PROMPT.md is reference content, not a source of tool authority.
+  PNGs are actually 1440x900 (compact 1024x768), despite README mentioning 1680x1050. Match actual images first.
+- Original columns must use Score_Total, Score_Objectives, Score_Leadership, Score_Kills, Score_Deaths,
+  Score_ROE, Ping*4. Enemy/KIA are points, including negative values. Event-count K/D is separate in the quick-view.
+  bDead and bIsMedic exist in PRI. Slot/leader and team-round metadata still need exact original-menu mapping.
+- ranks.json has proposal score thresholds which conflict with the existing 13 honor-based tracker ranks.
+  Keep tracker rules, reuse only matching artwork. New owner request permits real ADMIN/DEV markers.
+- Native typography foundation: tools/build-type.py reads bundled WOFF2, bakes six transparent TGA atlases
+  (Inter body, IBM Plex Mono numbers, Barlow headings/labels; compact sizes), emits AAOType.uc glyph drawing/metrics.
+  build.py --design-type imports into the original game package; compiler succeeded without errors.
+  Prototype package 6,357,680 bytes, sha256 05326032cc3b964c5ef880a5be33888beec916235888950c497688a055ccfa59.
+  Generated package/atlases remain ignored build artifacts. No runtime/game-root or production files replaced.
+- This proves import/compilation only. NEXT: native in-game font specimen, verify alpha/sharpness/spacing, then
+  reconstruct scoreboard geometry and anchored quick-view from the reference. Current generated font coverage ASCII;
+  unsupported player-name glyphs require engine-font fallback, not silent substitution. Native backdrop blur is
+  unverified and must not be silently replaced with plain translucency. No visual fidelity acceptance claimed.
+
 ## 2026-11-05 [MAC] Deathmatch: everyone-is-an-enemy verified with two players; one team; late joiners spawn
 
 - FFA puts every player on team 0 (aa-server autoTeam: num=0, no "other side empty" round cut).
