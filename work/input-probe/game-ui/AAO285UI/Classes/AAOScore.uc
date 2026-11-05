@@ -458,8 +458,6 @@ function float DrawTeam(Canvas C, float X, float Y, float W, int Team, string La
 	{
 		P = List[i];
   DrawingDeadRow = P.bDead;
-  if (P.bDead)
-   class'AAOArt'.static.DrawDeadCross(C, X + 2, CY + (RowH - 7) / 2);
 
 		if (P == Me)
 		{
@@ -470,6 +468,11 @@ function float DrawTeam(Canvas C, float X, float Y, float W, int Team, string La
 			Panel(C, X, CY, W, RowH, 6, cHover);
   else if (Team == 0) Panel(C, X, CY, W, RowH, 6, cWestRow);
   else Panel(C, X, CY, W, RowH, 6, cEastRow);
+
+  // The reference death marker sits above the row fill and is not faded.
+  if (P.bDead)
+   class'AAOArt'.static.DrawDeadCross(C, X + 2, CY + (RowH - 7) / 2);
+
 
 		// rank icon (rank + DEV corner for owner / developers)
 		R = RankOf(P._iTrust);

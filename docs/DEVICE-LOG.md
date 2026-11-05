@@ -3,6 +3,12 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-05 [MAC] Death marker contrast corrected to the supplied design
+
+- Reference HTML death span uses #9aa3ad at full opacity; only other dead-row cells have opacity .55. Prior implementation incorrectly faded the marker too and painted it before the row background.
+- DeadCross now has full-opacity muted ink and is drawn after the row fill. Transparent padding retains the same RGB to prevent dark bilinear-filter fringes. Still one draw per dead row. This supersedes the prior goal of reproducing the old, incorrect alpha140 strokes.
+- Generated pixel check PASS (all64 RGBA pixels), native compilation PASS (/tmp/aac-cross-contrast-build.log), full npm test PASS (/tmp/aac-cross-contrast-tests.log). Candidate not yet installed; runtime still e395786a. Requires runtime visual confirmation; no FPS claim or public deployment.
+
 ## 2026-11-05 [MAC] Dead marker candidate running; visual acceptance still pending
 
 - Installed e395786a25e9e67015946af5962352796032f70f3c9078eeb1a61cab1a7d7e52 (18220768 bytes) in isolated runtime and restarted only synthetic server. Relay10.88.0.98, native localhost35716, client1024x768. Fresh join/Score succeeds. Evidence /tmp/aac-dead-cross-runtime.png.

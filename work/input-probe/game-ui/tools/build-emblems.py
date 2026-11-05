@@ -63,13 +63,12 @@ for name, title in [('Squad', 'Squad leader'), ('Fireteam', 'Fireteam leader'), 
         draw.polygon(points, fill=fill)
     badge.resize((64,64), Image.Resampling.LANCZOS).save(OUT / f'Role{name}.tga')
     imports.append(f'#exec TEXTURE IMPORT NAME=Role{name} FILE="Textures\\Role{name}.tga" GROUP="UI" MIPS=OFF FLAGS=2')
-# One alpha texture replaces fourteen one-pixel draws per dead player.
-# Bake the existing two diagonals, including their overlapping centre alpha.
-cross = Image.new('RGBA', (8,8))
+# Reference death cross has muted ink at full opacity, unlike the faded row data.
+# Keep the same RGB in transparent padding to avoid dark bilinear-filter fringes.
+cross = Image.new('RGBA', (8,8), (154,163,173,0))
 for i in range(7):
     for x in (i,6-i):
-        old = cross.getpixel((x,i))[3]
-        cross.putpixel((x,i),(154,163,173,round(140 + old*(1-140/255))))
+        cross.putpixel((x,i),(154,163,173,255))
 cross.save(OUT/'DeadCross.tga')
 imports.append('#exec TEXTURE IMPORT NAME=DeadCross FILE="Textures\\DeadCross.tga" GROUP="UI" MIPS=OFF FLAGS=2')
 uc = '''// Generated from the owner's scoreboard reference SVGs. No mock round values.
