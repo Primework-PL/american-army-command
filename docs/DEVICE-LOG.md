@@ -3,6 +3,14 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-06 [MAC] Tracker profile status: Online (green dot) / Offline (grey) with a hover card (owner request)
+
+- 8394fbb tracker-ui.mjs/.css (launcher + site copy via sync-site-tracker.mjs): the three lines under the name (Last
+  seen / In service since / No clans yet) became one status: "Online" green with a green dot, "Offline" grey without a
+  dot; on hover / focus a card shows last seen (offline only), in service since and the clan line. Existing texts only.
+- Live (owner OK) at play launcher/ and aao285.gg/tracker/, live = previous commit before replacing; backup
+  /root/backup-status-*. Static, no restart.
+
 ## 2026-11-05 [MAC] macOS / Linux 0.3.0 released (all platforms on 0.3.0)
 
 - Built from main (bundled aao285-run.exe = repo, PC build b2e833b7..., deathmatch patches inside): mac-arm64
