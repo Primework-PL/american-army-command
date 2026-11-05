@@ -113,6 +113,43 @@ export function medalRack(list,{el,t,nf}){const rack=el('div','medal-rack');
   b.setAttribute('aria-label',name);b.appendChild(tip);rack.appendChild(b);}
  return rack;}
 
+// Show jacket (owner, 5 Nov 2026: "one profile with stats everywhere, Elo, ranks, level 7"): the reserved name @demo
+// (not a valid account name) opens a built-in sample player, nothing is read from or written to the server.
+// Launcher #/tracker/%40demo, website /tracker/#player/%40demo. Same thresholds as medals.py.
+export const DEMO_NAME='@demo';
+export function demoPlayer(now=Math.floor(Date.now()/1000)){
+ const D=86400,tiers=(v,st)=>st.filter(x=>v>=x).length;
+ const tot={kills:2291,deaths:1637,score:48210,leader:1320,rounds:612,hours:58.4,headshots:412,grenadeKills:38,bestRound:9,multi3:41,multi5:8,multi10:0,objectives:64,wins:331};
+ const TIERED=[['multiKill','bestRound',[3,5,10]],['marksman','kills',[100,1000,5000]],['headhunter','headshots',[100,1000,3000]],['grenadier','grenadeKills',[25,250,1000]],
+  ['objective','objectives',[10,50,250]],['winner','wins',[10,100,500]],['service','hours',[10,50,200]],['veteran','rounds',[50,250,1000]],['leader','leader',[100,1000,5000]]];
+ const single={founder:3,topTen:3,elite:0,mapExpert:0,conduct:3};
+ const ORDER=['founder','topTen','elite','multiKill','marksman','headhunter','grenadier','objective','winner','service','veteran','leader','mapExpert','conduct'];
+ const medalBook=ORDER.map(id=>{const tr=TIERED.find(x=>x[0]===id);if(tr){const v=tot[tr[1]];return {id,tier:tiers(v,tr[2]),value:v,steps:tr[2]};}return {id,tier:single[id],value:0,steps:[]};});
+ const MM=[['mapRounds','rounds',[100,500,1000]],['mapMulti','bestRound',[3,5,10]],['mapObjective','objectives',[10,50,200]],['mapWins','wins',[25,100,250]],['mapHeadshots','headshots',[50,250,1000]]];
+ const map=(name,score,kills,deaths,rounds,hours,best,obj,wins,hs)=>{const m={map:name,score,kills,deaths,kd:deaths?Math.round(100*kills/deaths)/100:kills,seconds:Math.round(hours*3600),rounds,lastAt:now-D,lastServer:'AAO285.gg | MapVote | Official Server #1',
+  objectives:obj,wins,headshots:hs,bestRound:best,indicators:{activity:Math.min(100,rounds/3),popularity:Math.min(100,rounds/3.12),experience:Math.min(100,hours*2)}};
+  m.medals=MM.map(([id,k,st])=>({id,tier:tiers(m[k],st),value:m[k],steps:st}));return m;};
+ const maps=[map('Urban Assault',21840,1010,640,312,27.5,9,31,170,190),map('Pipeline',9120,452,350,118,10.6,7,14,61,82),map('Bridge Crossing',6230,301,262,74,7.1,5,9,38,51),
+  map('Pool Day',4310,288,201,52,4.2,8,0,27,47),map('Insurgent Camp',3880,140,112,32,4.6,4,6,20,25),map('Mountain Pass',2830,100,72,24,4.4,3,4,15,17)];
+ const srv='AAO285.gg | MapVote | Official Server #1';
+ const matches=[[2,'Urban Assault',145,9,4],[3,'Urban Assault',98,6,5],[5,'Pipeline',120,7,3],[26,'Bridge Crossing',80,5,6],[27,'Urban Assault',160,11,2],[50,'Pool Day',60,4,4],[52,'Pipeline',74,5,5],[75,'Insurgent Camp',55,3,4]]
+  .map(([h,m,score,k,d])=>({at:now-h*3600,server:srv,map:m,with:['zibi','+JunK+','radny','Yung'],score,kills:k,deaths:d,seconds:600}));
+ const ranked={name:DEMO_NAME,season:{id:1,name:'Season 1'},ratings:{
+   '1v1':{elo:1612,mmr:1612,level:6,matches:24,wins:14,losses:10,draws:0,placementLeft:0,peak:1650},
+   '4v4':{elo:1590,mmr:1590,level:6,matches:13,wins:7,losses:6,draws:0,placementLeft:0,peak:1601},
+   '5v5':{elo:1742,mmr:1742,level:7,matches:37,wins:22,losses:14,draws:1,placementLeft:0,peak:1801}},
+  matches:[[1,'5v5',31,'Urban Assault','win',[13,9],24,23,12],[6,'1v1',3,'Pool Day','loss',[5,7],-19,5,7],[24,'4v4',12,'Bridge Crossing','win',[7,3],21,14,8],[49,'5v5',18,'Insurgent Camp','loss',[6,7],-22,12,15],[73,'5v5',17,'Pipeline','win',[7,4],19,16,9]]
+   .map(([h,mode,id,m,outcome,score,delta,k,d])=>({id,mode,map:m,status:'finished',at:now-h*3600,outcome,score,delta,kills:k,deaths:d}))};
+ const honorLevel=54;
+ return {vip:false,name:DEMO_NAME,serviceNo:'AAC-000000',country:'pl',avatar:null,created:now-400*D,online:true,inGame:true,lastSeen:now,badge:null,nameHistory:[],banned:null,
+  clan:{tag:'AAO',name:'AAO285 Staff',role:'leader'},friends:['zibi','+JunK+','radny','Yung','drobban','mbg'],tracked:true,
+  stats:{kills:tot.kills,deaths:tot.deaths,kd:Math.round(100*tot.kills/tot.deaths)/100,score:tot.score,killsPerHour:39,deathsPerHour:28,scorePerHour:826,hours:tot.hours,rounds:tot.rounds,honorPoints:46890,
+   honor:{level:honorLevel,into:620,need:1000,toGo:380,percent:62},rank:{index:4,name:'Sergeant',abbr:'SGT',icon:'sgt',from:50,next:60,nextName:'Staff Sergeant',percent:46},
+   indicators:{activity:64,popularity:41,experience:15}},
+  combat:{objectives:tot.objectives,wins:tot.wins,headshots:tot.headshots,grenadeKills:tot.grenadeKills,bestRound:tot.bestRound,multi3:tot.multi3,multi5:tot.multi5,multi10:tot.multi10},
+  positions:{global:7,country:3},medals:medalBook.filter(m=>m.tier>0).map(m=>({id:m.id,tier:m.steps.length?m.tier:0,value:m.value,next:null})),medalBook,mapMedalSteps:[100,500,1000],
+  longestSession:15120,lastTracked:{at:now-2*3600,server:srv,map:'Urban Assault'},daily:[],maps,matches,coop:null,community:null,imported:false,ranked,demo:true};
+}
 export function createTrackerUI(ctx){
  const {t,el,nf,api}=ctx;const lang=()=>ctx.lang();const me=()=>ctx.me?.()||null;
  const i18nEl=(tag,cls,key)=>{const e=el(tag,cls,t(key));e.dataset.i18n=key;return e;};
@@ -254,7 +291,7 @@ export function createTrackerUI(ctx){
  const styleSwitch=()=>{const w=el('div','jk-style');w.appendChild(i18nEl('span','label','jkStyle'));for(const [k,key] of [ ['v1','jkStyle1'],['v2','jkStyle2']]){const b=i18nEl('button',jacketStyle()===k?'on':'',key);b.type='button';b.setAttribute('aria-pressed',String(jacketStyle()===k));
   b.onclick=()=>{try{localStorage.setItem('aao.jacketStyle',k);}catch{}if(jacketLast)renderJacket(jacketLast.box,jacketLast.name);};w.appendChild(b);}return w;};
  async function renderJacket(box,name){const req=++jacketReq;jacketLast={box,name};
-  let p;try{p=await api('stats/player/'+encodeURIComponent(name));}catch(err){if(req!==jacketReq)return;box.replaceChildren(i18nEl('p','eyebrow','tracker'),panel('','',emptyEl(err.status===404?'noSuchPlayer':'statsUnavailable')));return;}
+  let p;try{p=name===DEMO_NAME?demoPlayer():await api('stats/player/'+encodeURIComponent(name));}catch(err){if(req!==jacketReq)return;box.replaceChildren(i18nEl('p','eyebrow','tracker'),panel('','',emptyEl(err.status===404?'noSuchPlayer':'statsUnavailable')));return;}
   if(req!==jacketReq)return;const s=p.stats,u=me(),own=!!u&&u.username===p.name;
   // Header: avatar with an online dot; name, staff badge, earlier names behind a small arrow; one line with rank,
   // country, clan and status; icon buttons. Honor box: honor badge, one bar, what is left to the next level.
