@@ -724,10 +724,35 @@ function ApplyMenuStyle()
    TabStyle.Configure(Controller);
    TabStyle.TabControl = Page.c_Tabs;
    TabStyle.TabButton = Page.c_Tabs.TabStack[I];
+   if (I == 0) TabStyle.NavigationPage = Self;
    Page.c_Tabs.TabStack[I].Style = TabStyle;
   }
  if (Page.i_MidGamePanel != None) Page.i_MidGamePanel.OnDraw = DrawFooterSurface;
  StyledPage = Page;
+}
+
+// Draw the reference navigation container behind the original native tab buttons.
+function bool DrawNavigationSurface(Canvas C)
+{
+ local float X, Y, R, H;
+ local int I;
+ local byte SavedStyle;
+ local color SavedColor;
+ local Plane SavedModulate;
+ if (StyledPage == None || StyledPage.c_Tabs == None) return false;
+ if (StyledPage.c_Tabs.TabStack.Length == 0) return true;
+ X = StyledPage.c_Tabs.ActualLeft() - 4;
+ Y = StyledPage.c_Tabs.ActualTop() - 4;
+ R = X;
+ for (I=0; I<StyledPage.c_Tabs.TabStack.Length; I++)
+  R = FMax(R, StyledPage.c_Tabs.TabStack[I].ActualLeft() + StyledPage.c_Tabs.TabStack[I].ActualWidth());
+ H = StyledPage.c_Tabs.TabHeight * C.SizeY + 8;
+ SavedStyle=C.Style; SavedColor=C.DrawColor; SavedModulate=C.ColorModulate;
+ C.ColorModulate.X=1; C.ColorModulate.Y=1; C.ColorModulate.Z=1; C.ColorModulate.W=1;
+ Panel(C,X,Y,FMin(R+4,C.SizeX)-X,H,10,class'Canvas'.static.MakeColor(14,16,19,140));
+ RoundedFrame(C,X,Y,FMin(R+4,C.SizeX)-X,H,10,class'Canvas'.static.MakeColor(255,255,255,20));
+ C.Style=SavedStyle; C.DrawColor=SavedColor; C.ColorModulate=SavedModulate;
+ return true;
 }
 
 // Replace only the original footer image; original controls keep their native delegates.
@@ -804,9 +829,9 @@ function LayoutMenuChrome(Canvas C)
  if (StyledPage == None || StyledPage.c_Tabs == None || C.SizeX < 1 || C.SizeY < 1) return;
  Edge = 24; TabPixels = 40;
  if (C.SizeX <= 1100 || C.SizeY <= 800) { Edge = 12; TabPixels = 36; }
- StyledPage.c_Tabs.WinLeft = Edge / C.SizeX;
- StyledPage.c_Tabs.WinTop = Edge / C.SizeY;
- StyledPage.c_Tabs.WinWidth = 1 - 2 * Edge / C.SizeX;
+ StyledPage.c_Tabs.WinLeft = (Edge + 4) / C.SizeX;
+ StyledPage.c_Tabs.WinTop = (Edge + 4) / C.SizeY;
+ StyledPage.c_Tabs.WinWidth = 1 - 2 * (Edge + 4) / C.SizeX;
  StyledPage.c_Tabs.TabHeight = TabPixels / C.SizeY;
  // Use native tab layout so spacing also separates the actual click targets.
  // The supplied navigation uses a four-pixel gap between buttons.
@@ -817,7 +842,7 @@ function LayoutMenuChrome(Canvas C)
  // The tab panel must end before the footer, including its mouse-capture area.
  if (StyledPage.i_MidGamePanel != None)
   StyledPage.c_Tabs.WinHeight = FMax(TabPixels,
-   StyledPage.i_MidGamePanel.ActualTop() - 12 - Edge) / C.SizeY;
+   StyledPage.i_MidGamePanel.ActualTop() - 12 - (Edge + 4)) / C.SizeY;
 }
 
 // ---- frame / input --------------------------------------------------------------------------------------------

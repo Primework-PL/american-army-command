@@ -3,6 +3,50 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-05 [MAC] Native navigation glass background verified
+
+- Previously stalled browser join progressed without another server restart; engine/map
+  loaded and client connected. Cause of initial download delay is still unknown.
+- Fixture fca2862a at1024x768: full dark rounded navigation container is visible under
+  all seven original tabs, with padding, border and active gold Score legible. Screenshot
+  /tmp/aac-native-nav-glass.png. This confirms first-tab paint hook works where original
+  i_Background delegate did not. Only one tab style owns background draw.
+- Full npm test passed exit0 (/tmp/aac-nav-paint-tests.log); UCC build passed.
+- Not a performance benchmark (toolbar FPS sampled immediately after menu toggle is
+  stale); no FPS improvement claimed. Other resolutions/tab actions/native launcher
+  and exact design comparison remain incomplete. No public deployment.
+
+## 2026-11-05 [MAC] Navigation paint candidate installed; client download stalled
+
+- Installed fca2862a atomically; isolated server relay10.88.0.51 live, ticks22/s.
+  npm test passed exit0 (/tmp/aac-nav-paint-tests.log). UCC build succeeded.
+- Browser join remains at download0% before entering engine. After >40s unchanged,
+  Cancel and one retry also stayed0%. Browser error/warn logs empty. Backend77112 is
+  live and GET /files.json returned200 in0.002s. Do not restart game server on this evidence.
+- Native navigation background visual result remains UNVERIFIED. Diagnose client loading
+  (cache/worker/download) next; do not attribute stall to menu without evidence.
+- Local source changes remain uncommitted pending visual verification; no public deploy.
+
+## 2026-11-05 [MAC] Background delegate path failed visual check; corrected candidate
+
+- Installed06b23f38 at isolated relay10.88.0.49. Game1024x768 confirms tabs inset4px,
+  but NO shared dark navigation background. i_Background binding is ineffective here.
+- Removed that binding; first tab's AAOMenuStyle now calls AAOScore.DrawNavigationSurface
+  before its own surface, giving a known paint path behind all tab buttons. Native
+  original Settings/action delegates unchanged. Rebuild in progress at this entry.
+- Corrected c_Tabs.WinHeight for4px new top inset to retain footer clearance.
+- npm test passed for06b23f38, not yet rerun for revised paint path. Current runtime is
+  still06b23f38. This uncommitted candidate must be visually checked before committing.
+
+## 2026-11-05 [MAC] Navigation glass container candidate
+
+- Uncommitted AAOScore change binds original i_Background.OnDraw (when present) to
+  DrawNavigationSurface: radius10, rgba14/16/19/140, white20 border, four-pixel padding.
+  Native tab bounds inset4px. UCC compiled2404 lines331 statements, candidate2c78595a.
+- NOT installed. Must verify that i_Background is present/painted before tabs; its default
+  dump does not prove that. Also adjust bottom bound for the new4px top inset before
+  release. Runtime still536940eb (spacing-only). No claim of background visual success.
+
 ## 2026-11-05 [MAC] Native tab gap verified at 1024x768
 
 - Installed536940eb locally, relay10.88.0.47. Original Escape menu now shows distinct

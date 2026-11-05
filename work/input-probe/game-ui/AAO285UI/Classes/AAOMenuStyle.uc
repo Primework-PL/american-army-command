@@ -4,6 +4,7 @@ class AAOMenuStyle extends GUIStyles;
 var bool bExitAction;
 var GUITabControl TabControl;
 var GUITabButton TabButton;
+var AAOScore NavigationPage;
 
 function Configure(GUIController MenuController)
 {
@@ -19,6 +20,7 @@ function Configure(GUIController MenuController)
 function bool DrawSurface(Canvas C, eMenuState MenuState, float Left, float Top, float Width, float Height)
 {
  local int StateIndex, Palette;
+ if (NavigationPage != None) NavigationPage.DrawNavigationSurface(C);
  StateIndex = Clamp(MenuState,0,4);
  if (TabControl != None && TabControl.ActiveTab == TabButton) StateIndex = 5;
  if (StateIndex == 5) Palette = 2;
