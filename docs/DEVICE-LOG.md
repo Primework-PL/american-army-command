@@ -3,6 +3,22 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-05 [MAC] Deathmatch test server live on the VDS (owner OK: "tak lecimy dalej")
+
+- Service **aac-dm-preview** (new unit, PartOf aac-launcher like aac-score-preview), code = committed HEAD a09eb43
+  unpacked to /opt/aac/dm-preview (archive /root/dm-preview-a09eb43.tgz). Env AAC_FFA=1, AAC_SERVER_ID=dmtest,
+  AAC_PUBLIC_PORT_BASE=1728 (native play.aao285.gg:1728, 1729, query 8783), AAC_CONTROL_PORT=18807,
+  AAC_ADMIN_NO_PLAYER_FLAG=1. Listed as "AAO285.gg | Deathmatch | Test" (class Unauthorized, not tracked).
+  Started at 0 players; pl1, pl2, score-preview and aac-launcher were not restarted (all active).
+- Server log: "Game class is 'AGP_GameTeamObjective'", "ffa: instant respawn on", "ffa: no teamkill punishment".
+  Walked spawn spots are saved in /opt/aac/servers/ffa-spots-Urban_Assault.json.
+- Server-side features live there: instant respawn (2 s), spawns spread over the map, no teamkill punishment.
+  NOT live: everyone-is-an-enemy on clients (browser files on play.aao285.gg were NOT updated: that would also turn on
+  the new Esc > Score page for everyone before the owner approves it; native needs the PC's helper patch).
+- Not joined from the MAC: production needs a signed-in account (no test accounts on production). Owner test.
+- Stop / remove: `systemctl stop aac-dm-preview` at 0 players (only this server), unit
+  /etc/systemd/system/aac-dm-preview.service, folder /opt/aac/dm-preview.
+
 ## 2026-11-05 [MAC] Scoreboard glass and spacing correction after owner review
 
 - Owner rejected the opaque, edge-to-edge scoreboard. Code `4c9d307` replaces that surface with an inset,
