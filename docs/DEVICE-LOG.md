@@ -3,6 +3,21 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-05 [MAC] Full cache runtime: appearance retained, no demonstrated FPS improvement
+
+- 3088c4c pushed. df772c2e joined local server10.88.0.81 successfully in WebGL1280x960.
+ Full normal menu renders all visible rows, headers and footer; screenshot
+ /tmp/aac-text-cache-runtime.png. Gameplay36–39FPS, settled full menu13FPS.
+- Do NOT claim the cache improved FPS. Semantic tests pass but this runtime sample is
+ essentially the prior baseline. Treat metric-cache performance as experimental pending
+ hit/miss/cost measurement; it has not been deployed publicly. No removal of content.
+- Profile2/3 differences do not by themselves separate script measurement, row-data
+ preparation, native Canvas submission and backend drawing. Next diagnostic should
+ isolate these or measure cache hit rate; avoid assuming typography alone is the bottleneck.
+- Browser1960151554 remains on full cached menu, server session72041. No profile mode is
+ installed in this runtime. Original Settings, card input, native launcher, responsive matrix,
+ exact visual fidelity and real blur still remain unverified/incomplete.
+
 ## 2026-11-05 [MAC] Text metric cache validated in original engine; full runtime comparison next
 
 - Draw isolation: full mode0=13FPS (first manual probe), no custom text draw mode1=18FPS,
