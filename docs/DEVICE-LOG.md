@@ -3,6 +3,17 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-05 [MAC] Footer caption fix visually verified locally
+
+- Installed fixture f5971548 atomically into isolated runtime; restarted only the port8945
+  test server, relay 10.88.0.45. Joined through browser, original Escape menu rendered.
+- At game resolution 1024x768, ADD BATTLE BUDDY and ADD TO FAVORITES now visibly fit
+  single lines alongside SETTINGS / DISCONNECT / EXIT GAME. Screenshot:
+  /tmp/aac-footer-single-line.png. This confirms caption shortening before native wrapping.
+- Original buddy combo still uses old styling; tabs need spacing/backplate; full design
+  fidelity, Settings action, other resolutions/native client and performance remain open.
+- No public game deployment. Code commit6684d2f pushed to feat/ingame-ui.
+
 ## 2026-11-05 [MAC] Normalize footer labels before native wrapping
 
 - Original AAGameMenu.PrepareBattleBuddyActionButton disassembly confirms it assigns full
