@@ -3,6 +3,23 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-05 [PC] Deathmatch lag found and fixed (liveObjects 7x faster); server ticks on a fixed schedule; site lighter
+
+- **DM rubber-banding cause**: ffa-mode.mjs tick() (once a second) makes 7-8 session.liveObjects() scans; each scan cost ~16 ms
+  because liveObjects rebuilt every class layout and decoded every name on each call. Result: ~115 ms freeze every second
+  even with nobody on (measured on a profiling copy of the DM server on the VDS, /tmp/dmprof, fake relay, not public).
+- Fix in **test-core.mjs liveObjects** (engine core, used by the server and the browser worker): names cached per name index
+  (checked against the name table entry), class layouts cached across calls (checked against the class's name index).
+  Old vs new compared live on 9 classes / 3079 objects: identical results. Scan 16 ms -> 2.3 ms, DM tick 115 ms -> 18 ms.
+  Deployed to repo, dm-preview and score-preview copies (score-preview's own test-core patched in place, MAC changes kept).
+- **aa-server.mjs**: ticks planned on an absolute schedule (timer overshoot no longer adds up per frame); the minute line now
+  says "alive · N ticks/s · tick X ms avg, Y ms max". Same block patched in the dm-preview and score-preview copies.
+  Idle cost seen: pl1 1 ms, pl2 2 ms, DM 12 ms, Scoreboard Preview 16 ms (gameUI.tick, worth the same look).
+- **MAC, when you touch ffa-mode.mjs next**: GameInfo and HumanController are scanned twice per tick; one scan each would
+  save another ~5 ms. game-ui-state.mjs probably has the same pattern.
+- Site: logo/background/footer emblem as WebP with PNG/JPEG fallback (~400 KB less on first visit), map tiles lazy.
+  Note for Electron test scripts: the first localStorage access in a fresh headless profile takes ~6 s (test artefact only).
+
 ## 2026-11-05 [PC] Website in the Tracker's Style 2 look live; ghost roster gone
 
 - 8008015 (agent worktree, reviewed on before/after screenshots): site.css/servers.css rounded glass cards, tiles, buttons, icons in dark
