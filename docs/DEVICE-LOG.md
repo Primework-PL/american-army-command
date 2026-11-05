@@ -3,6 +3,12 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-05 [MAC] Combined Score panel outline loaded in game
+
+- Installed fixture add6ae9796cf10a0af65cab17d29ce2c6dc9eb31fb4b5c36a527a3bfaf370124 atomically in isolated game root, updated files.json size 17165149, deliberately restarted only LOCAL UI INPUT TEST for package consistency. Relay now 10.88.0.92, native localhost:35716; backend remains localhost:8945.
+- Fresh browser join succeeded; Esc renders the new panel with transparent fill and faint perimeter. Game canvas confirmed 1280x960. Evidence /tmp/aac-panel-outline-runtime.png. No claim of performance improvement (snapshot 15 FPS, not a benchmark).
+- Compared supplied png/ingame-01b-scoreboard-1024x768.png and HTML: reference also dims the entire game scene rgba(6,7,9,.38), besides panel alpha and blur. Our background remains bright, hurting contrast. Next investigate an original parent-menu background draw hook that precedes tabs/content/footer; do not draw a late overlay over controls. Typography/row badges/spectator strip and footer buddy selector still diverge. Blur remains unimplemented.
+
 ## 2026-11-05 [MAC] Score panel reference outline prepared
 
 - Supplied ingame-01-scoreboard.html specifies rgba(14,16,19,.66), radius 14 and an inset white .09 outline. Native panel had the fill but no outline.
