@@ -238,7 +238,7 @@ body.scrolled .pblur{opacity:var(--sc,1)}
 
 /* Footer (footer.js fills #siteFoot on every page): brand column, Game / Legal link lists, contact, then a darker band
    with the fan-project note, build and copyright. Phones: brand on top, Game and Legal side by side, contact as a tile. */
-.foot{position:relative;margin-top:clamp(40px,6vw,80px);border-top:1px solid rgba(255,255,255,.07);background:linear-gradient(180deg,rgba(11,12,14,.35),rgba(11,12,14,.78) 40%,rgba(11,12,14,.9))}
+.foot{position:relative;margin-top:clamp(40px,6vw,80px);background:linear-gradient(180deg,rgba(11,12,14,.35),rgba(11,12,14,.78) 40%,rgba(11,12,14,.9))}
 .foot-main{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,.8fr) minmax(0,.8fr) minmax(0,1.25fr);gap:clamp(28px,4vw,64px);padding-top:clamp(44px,5vw,64px);padding-bottom:clamp(36px,4vw,52px)}
 .foot-brandcol{display:flex;flex-direction:column;align-items:flex-start;gap:18px;max-width:420px}
 .foot-brand{display:flex;align-items:center;gap:16px;text-decoration:none}
@@ -259,7 +259,7 @@ body.scrolled .pblur{opacity:var(--sc,1)}
 .foot-discord{display:inline-flex;align-items:center;gap:8px;font:600 14px/1 var(--aac-font-display);letter-spacing:.12em;text-transform:uppercase;color:#aab3ff;text-decoration:none}
 .foot-discord svg{width:18px;height:18px}
 .foot-discord:hover{color:#c9cfff}
-.foot-bar{background:rgba(5,6,7,.72);border-top:1px solid rgba(255,255,255,.06)}
+.foot-bar{background:rgba(5,6,7,.72)}
 .foot-bar-in{display:flex;align-items:center;justify-content:space-between;gap:16px 40px;padding-top:18px;padding-bottom:18px}
 .foot-note{margin:0;max-width:760px;font-size:12px;line-height:1.55;color:var(--aac-faint)}
 .foot-meta{margin:0;display:flex;gap:22px;flex:none;font:500 12px/1 var(--aac-font-data);letter-spacing:.1em;text-transform:uppercase;color:var(--aac-muted)}
@@ -289,7 +289,7 @@ body.scrolled .pblur{opacity:var(--sc,1)}
 .legal-doc .lead-in{font-size:17px;color:var(--aac-text-2)}
 .legal-note{max-width:860px;margin:0 auto 16px;padding:12px 18px;border-radius:var(--aac-radius-row,10px);background:rgba(217,164,65,.1);box-shadow:inset 0 0 0 1px rgba(217,164,65,.35);color:var(--aac-gold-text);font-size:14px}
 .legal-note[hidden]{display:none}
-.legal-also{display:flex;gap:10px;flex-wrap:wrap;margin-top:36px;padding-top:24px;border-top:1px solid rgba(255,255,255,.08)}
+.legal-also{display:flex;gap:10px;flex-wrap:wrap;margin-top:36px;padding-top:8px}
 
 /* Footer: Discord QR code (scan with a phone to join the server) */
 .foot-qr{display:flex;align-items:center;gap:14px;margin-top:16px;text-decoration:none;color:var(--aac-text-2);font-size:13px;line-height:1.35;max-width:300px}
@@ -333,8 +333,7 @@ body.scrolled .pblur{opacity:var(--sc,1)}
 .dl-get+.dl-get{margin-top:0}
 .dl-v{font-family:var(--aac-font-data);font-size:12px;letter-spacing:.02em;text-transform:none;color:var(--aac-muted)}
 .dl-browser{margin:22px 0 0;font-size:15px;color:var(--aac-text-2)}
-.dl-faq details{border-top:1px solid rgba(255,255,255,.08);padding:14px 0}
-.dl-faq details:last-child{border-bottom:1px solid rgba(255,255,255,.08)}
+.dl-faq details{padding:14px 18px;margin-bottom:8px;border-radius:12px;background:var(--aac-tile);box-shadow:inset 0 0 0 1px rgba(255,255,255,.05)}
 .dl-faq summary{cursor:pointer;font:600 17px/1.3 var(--aac-font-body);color:var(--aac-text)}
 .dl-faq p{margin:10px 0 0;font-size:15px;line-height:1.65;color:var(--aac-text-body);max-width:760px}
 .dl-sha{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:12px 0 0;font-size:12px;color:var(--aac-text-2)}
@@ -344,3 +343,61 @@ body.scrolled .pblur{opacity:var(--sc,1)}
 @media (max-width:560px){.dl-grid{grid-template-columns:1fr}.dl-main .btn-play{min-width:0;width:100%;font-size:22px}.dl-sha{grid-template-columns:1fr}}
 
 a.os-list{text-decoration:none}a.os-list:hover .os{color:var(--aac-text)}
+
+/* Style 2 (owner 5 Nov 2026, "work everywhere on looks"): the site follows the Tracker's tabbed jacket (tracker-ui.css
+   .jk-*, design/profile-v2-proposal.html). Windows and big cards 16 px, tiles and rows 12 px, buttons 8 px, tags 5 px;
+   glass rgba(18,20,23,.62) with the 1 px inner outline and a soft drop shadow; icons sit in dark 12 px slots.
+   Classes the Tracker page shares (.tiles, .pod, .panel) are changed on the home page only (:not(.tracker-page)). */
+:root{--s2-win:16px;--s2-card:12px;--s2-btn:8px;--s2-tag:5px;--s2-glass:rgba(18,20,23,.62);--s2-slot:rgba(8,9,11,.45);
+  --s2-edge:inset 0 0 0 1px rgba(255,255,255,.09);--s2-drop:0 18px 44px rgba(0,0,0,.28)}
+.glass{border-radius:var(--s2-win);background:var(--s2-glass);box-shadow:var(--s2-edge),var(--s2-drop)}
+.btn{border-radius:var(--s2-btn)}
+.btn-play{border-radius:10px}
+.tag,.foot-tag,.platforms .f2p{border-radius:var(--s2-tag)}
+.lang-menu{border-radius:var(--s2-card)}.lang-menu button{border-radius:var(--s2-btn)}
+.lang-flag,.lang-menu img{border-radius:3px}
+
+/* Home: hero card, number tiles, server rows, ranking */
+.server-card{border-radius:var(--s2-win);background:var(--s2-glass);box-shadow:var(--s2-edge),var(--s2-drop)}
+.server-card:hover{background:rgba(30,33,37,.68)}
+body:not(.tracker-page) .tiles{gap:14px}
+body:not(.tracker-page) .tile{padding:20px 22px;border-radius:var(--s2-card);background:var(--s2-glass);box-shadow:var(--s2-edge)}
+body:not(.tracker-page) .tile .big{font-size:36px}
+body:not(.tracker-page) .glass.panel{padding:20px 22px}
+#servers .srow{border-radius:var(--s2-card);padding:8px 12px 8px 8px}
+#servers .srow-head{padding-top:0;padding-bottom:0}
+#servers .srow .thumb{border-radius:8px}
+#servers .srow .flag,#tracker .rk .pl img.f,#podium .pod .who strong img{border-radius:3px}
+#rkTable tr td:first-child{border-radius:var(--s2-card) 0 0 var(--s2-card)}
+#rkTable tr td:last-child{border-radius:0 var(--s2-card) var(--s2-card) 0}
+#podium .pod{border-radius:var(--s2-win);background:var(--s2-glass);box-shadow:var(--s2-edge),var(--s2-drop)}
+#podium .pod.p1{box-shadow:var(--s2-drop),inset 0 0 0 1px rgba(217,164,65,.5);background:linear-gradient(135deg,rgba(217,164,65,.13),var(--s2-glass) 55%)}
+
+/* Home: steps, features, ranks, maps, community, FAQ, call to action */
+.steps,.features,.community{gap:18px}
+.step-no{display:inline-flex;align-items:center;justify-content:center;width:52px;height:44px;margin-bottom:20px;border-radius:var(--s2-card);background:var(--s2-slot);font-size:16px;font-weight:600;letter-spacing:.06em}
+.feature .f-ico{width:64px;height:64px;padding:10px;margin-bottom:18px;border-radius:var(--s2-card);background:var(--s2-slot)}
+.ranks{gap:10px;padding:22px}
+.rank{border-radius:var(--s2-card);padding:16px 6px 14px}
+.map-tile{border-radius:var(--s2-win);box-shadow:var(--s2-edge),var(--s2-drop)}
+.uses li{border-radius:10px;padding:10px 14px}
+.qa{border-radius:var(--s2-card)}
+.qa[open]{background:rgba(24,27,31,.72)}
+.cta{border-radius:var(--s2-win);background:linear-gradient(120deg,rgba(75,90,46,.5),var(--s2-glass) 60%)}
+
+/* Download: the visitor's own system is the primary card (gold tint, like the jacket's matchmaking card) */
+.glass.dl-main{background:linear-gradient(135deg,rgba(217,164,65,.13),var(--s2-glass) 55%)}
+.dl-main-os .dl-ico{flex:none;width:72px;height:72px;padding:14px;border-radius:var(--s2-card);background:var(--s2-slot)}
+.dl-card .dl-ico{width:52px;height:52px;padding:12px;border-radius:var(--s2-card);background:var(--s2-slot)}
+.glass.dl-card.is-you{box-shadow:inset 0 0 0 1px rgba(217,164,65,.55),var(--s2-drop)}
+.dl-get{height:auto;min-height:44px;padding:9px 14px;flex-wrap:wrap;gap:2px 10px;white-space:normal;text-align:left}
+
+/* Legal pages, /host, /security: notes and code blocks as tiles */
+.legal-note{border-radius:var(--s2-card)}
+.legal-doc pre{border-radius:10px;background:var(--s2-slot);box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
+
+/* Footer and phone hint */
+.foot-qr img{border-radius:var(--s2-card)}
+.phone-hint{border-radius:var(--s2-win)}
+.phone-hint-go{border-radius:var(--s2-btn)}
+@media (max-width:720px){.foot-contact{border-radius:var(--s2-win)}}

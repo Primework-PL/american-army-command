@@ -2,7 +2,7 @@
    Only layout for the website lives here; the browser itself must look like play's, so change it in the launcher. */
 .servers-page .photo{filter:brightness(.5) saturate(.9)}
 .sbw{padding-top:120px;display:flex;flex-direction:column;gap:14px}
-.sbw .window.browser{height:calc(100vh - 210px);min-height:640px;max-height:980px}
+.sbw .window.browser{border-radius:16px;height:calc(100vh - 210px);min-height:640px;max-height:980px}
 .sbw .browser-head h1{margin:0;font-family:var(--aac-font-display);font-weight:700;font-size:36px;line-height:1;letter-spacing:.03em;text-transform:uppercase;color:var(--aac-text)}
 /* site.css styles the home page's .srow / .sname differently: undo what the launcher rules do not set */
 .sbw .srow{margin-bottom:0}.sbw .srow-head{margin-bottom:0;padding-top:0;padding-bottom:0}
