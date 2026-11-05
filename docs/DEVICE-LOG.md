@@ -3,6 +3,12 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-05 [MAC] Reference-name preview visible in live local game
+
+- Installed7bcdfa82 + files.json; restarted only fixture PID25785, new exec20751/relay10.88.0.123, label LOCAL DESIGN PREVIEW - sample names. Screenshot /tmp/aac-reference-names-preview.png shows all16reference team names plus joined test client,2reference spectators, no scrolling at1680x1050; Alive/top-aligned emblems intact. Footer black combo absent and T Say/Y Team say visible; original buttons retained.
+- Preview honors for some names differ from fixture assignment (e.g. .YOshii^102): likely existing server nickname-based honor synchronization. Do not present these mixed test values as those players' real match statistics. No real AuthUserName assigned by fixture. Investigate identity synchronization isolation before further realistic fixtures.
+- No completed buddy-service action test; buttons visibly disabled in unauthorized local fixture as expected. No public deployment.
+
 ## 2026-11-05 [MAC] Owner: reference names and representative preview size
 
 - Added optional --layout-fixture --preview-layout build (output build/layout-preview), using AAOPreviewFixture.uc copied under original fixture class name.16team names (8per team) and2spectators copied from supplied scoreboard HTML; identities remain synthetic with no AuthUserName. Original32+12 stress fixture retained separately. A real joined client may add one row; no production scoreboard truncation introduced.
