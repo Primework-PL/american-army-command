@@ -3,6 +3,23 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-05 [MAC] Critical Error "Bad expr token 4c" on Deathmatch fixed; 0.2.7 released (owner OK)
+
+- Owner (Windows, 0.2.6): Critical Error "Bad expr token 4c" after joining Deathmatch. Reproduced on the MAC with the
+  real ArmyOps.exe under the Mac Wine runtime joining play.aao285.gg:1728: with --ffa 3x the crash (UField::Serialize /
+  UProperty::Serialize), without --ffa fine.
+- Cause: the 9-byte copy left 4 bytes of the old 13-byte statement (0xa8-0xb4); the engine's script serializer (map
+  load / garbage collection) walks every token and hit them. Also the raw memory search could match loader-buffer copies.
+  Fix: the 13 bytes = 9 copied + 4 x EX_Nothing (0x1c), native and browser (test-core ffaFriends); native finds the live
+  UFunction through Core.dll GObjObjects / FName::Names (Outer PlayerReplicationInfo, class Function) and checks the
+  masked signature; patched once the server map is up, re-checked every 5 s. Test: patched, garbage collection, Login
+  complete, ~2 min, 0 Critical.
+- Released 0.2.7 all platforms (mac arm64 78050be4..., mac x64 c91dbac0..., linux b31d3365..., Setup 9241baf3...,
+  Setup zip 3a981025...), latest.json, links; live test-core.mjs = HEAD (only the ffaFriends change vs. live), static,
+  no restart. Backups /root/backup-fix27-*, /root/backup-latest-*.
+- Lesson: every bytecode patch must keep the whole function a valid token stream (replace with EX_Nothing), and native
+  patches must target the live object, not a memory search, unless the pattern is a unique text (busy texts).
+
 ## 2026-11-05 [MAC] Deathmatch: no weapon-less spawns, weapon choice, original game sees everyone as an enemy; 0.2.6 built
 
 - Released (owner OK 14:1x): latest.json all platforms 0.2.6, Downloads links live (launcher.js link lines only).
