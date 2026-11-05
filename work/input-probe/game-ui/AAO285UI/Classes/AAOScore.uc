@@ -683,7 +683,7 @@ function DrawCard(Canvas C, float L, float T0, float W, float H)
  SetFont(C, "AAFontHeader");
  Txt(C, Fit(C, P.PlayerName, CardW - 120), CardL + 82, CardT + 14, cText);
  SetFont(C, "AAFontSmall");
- Txt(C, RankName[R] $ " | Honor " $ string(P._iTrust), CardL + 108, CardT + 46, cText2);
+ Txt(C, Fit(C, RankName[R] $ " | Honor " $ string(P._iTrust), CardW - 122), CardL + 108, CardT + 46, cText2);
  if (IsDev(P)) Txt(C, "DEV", CardL + 16, CardT + 78, cDev);
  else if (P.bAdmin) Txt(C, "ADMIN", CardL + 16, CardT + 78, cGold);
  BackL = CardL + CardW - 32; BackT = CardT + 8;

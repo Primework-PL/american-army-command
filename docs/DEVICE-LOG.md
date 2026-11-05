@@ -3,6 +3,12 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-05 [MAC] Constrain player-card rank label to its available width
+
+- Compared the supplied package data-contract/ranks proposal with AAOScore and current tracker: keep the tracker honor-based rank mapping, not the ZIP's proposed score thresholds.
+- Card rank/honor label now uses the existing measured Fit function with CardW - 122 available pixels. Previously only the player name was bounded; long rank names could escape a narrowed card. Values are unchanged; only visible text is fitted.
+- Native UCC build succeeds (2473 lines / 347 statements); fixture SHA-256 ad83d3998e4a721555ec0bee58bec69ecbdc011cd4141a98f75797c6b9c5b999. Not installed into the running runtime yet: current browser evidence still uses df772c2e. Visual verification pending.
+
 ## 2026-11-05 [MAC] Keep native Settings free of legacy launcher interception
 
 - Removed the legacy GAME_SETTINGS event path that opened HTML launcher settings over the native menu. Current worker has no producer of that event, so this is protection against stale/legacy events, not a claim to fix an observed native-button failure.
