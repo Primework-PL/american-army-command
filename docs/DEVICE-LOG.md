@@ -3,6 +3,25 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-05 [PC] Missing HUD, lowered textures, lag: fixed; owner missing from the stock Score table: diagnosing
+
+- HUD (ERMIN^^, native): his account User.ini had [AGP.AGP_HUD] bUsingCustomHUDColor=True, CustomHUDAlpha=0 -> ammo / weapon /
+  health / grenades invisible. settings_policy.compat_files now restores CustomHUDAlpha (custom colour) and HudOpacity below 60
+  to 255 and bHideHUD to False (account load + every save) -> fixed in the database (alpha 255).
+- Textures: zibi had textureQuality low from the phone preset "battery", and nativeSettings wrote it into ArmyOps.exe. Now:
+  textures never written for the original game, phone presets not saved to the account, account ini texture levels Low/Lower ->
+  Normal and D3D9 detail back on, one-time textureQuality -> high (texFix).
+- Lag: 5 game servers on 4 cores, empty ones at ~50% CPU each. Now: empty servers tick 10/s (AAC_IDLE_TICKRATE) and skip the
+  periodic object scans (honor, badges, teams, roster, kill-feed 250 ms, fast grenades 200 ms); tick 64 (Coop pl2.env
+  AAC_TICKRATE=30), NetServerMaxTickRate=tick, MaxClientRate / MaxInternetClientRate 20000 (2.5 developer advice), players'
+  ConfiguredInternetSpeed 20000 (launcher, and account ini repair for the app / Classic). Same loop + guards patched into
+  /opt/aac/dm-preview and /opt/aac/score-preview (MAC: they are in your copies now, please keep them when you redeploy).
+- Measured: idle CPU total ~20% (was load 2.3); Official #1 with one player 53 ticks/s (was 26-29); Deathmatch with a
+  browser player 43-44 ticks/s (was 21-26; one core cannot do 64 there).
+- Owner: "I see the others in the Score table but not myself" (Official #1, badges already off, he had a pawn, admin login on).
+  4ebb0d4 logs pri: <name> {_Group,bAdmin,bIsSpectator,bOnlySpectator,Team...} at join; pl1/pl2 restart queued (--wait).
+  Next: compare zibi's fields with another player's; suspect bAdmin (staff auto-admin) hides the PRI like _Group 1 did.
+
 ## 2026-11-05 [PC] SQLite phase 2 + PAC machine id re-key + @demo removed
 
 - 34e6ca9: chat, DMs, clans, matchmaking, bugs, reports, comments, suggestions on datastore.Store (aac.db). Store(list_rows=...)
