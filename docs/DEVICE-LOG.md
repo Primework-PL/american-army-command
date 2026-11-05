@@ -3,6 +3,13 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-05 [MAC] Local flag coverage fixture installed for visual testing
+
+- Added test-only synthetic country assignment covering all 18 supplied flags plus empty/unsupported codes. build.py injects the call only into the scratch AAOGameState for --layout-fixture; normal source and builds contain no synthetic metadata.
+- First compilation rejected reserved parameter name State; renamed GameState and native build passed. Full root tests pass (/tmp/aac-flags-fixture-tests.log).
+- Atomically installed candidate 808a8e4c0d42f2f8976702f1f54ca905f89b21efd4579b29bd612eede49489ca (18525088 bytes) into the isolated ingame-ui-runtime and updated its file size. Restarted only local synthetic server on relay8945 to load the changed package. Public services untouched.
+- Live visual checks pending; this synthetic fixture cannot prove the authenticated account-country transport. Local backend has not been restarted for the new identity endpoint.
+
 ## 2026-11-05 [MAC] Native flag artwork and scoreboard drawing
 
 - Added build-flags.py: converts the 18 SVG flags supplied in design/ingame-ui/assets/flags into native alpha textures with rounded corners; rejects unsupported SVG geometry. Generated AAOFlags caches materials and draws 18x12 flags with cropped UVs. No runtime SVG/HTML dependency.

@@ -40,6 +40,23 @@ function Timer()
  }
  Log("AAO LAYOUT FIXTURE: 32 synthetic players; local visual test only");
 }
+// Synthetic country coverage, invoked only by the fixture build's state timer.
+function PopulateCountries(AAOGameState GameState)
+{
+ local int I;
+ local string Codes[20];
+ Codes[0]="AT"; Codes[1]="BE"; Codes[2]="BR"; Codes[3]="CZ";
+ Codes[4]="DE"; Codes[5]="FI"; Codes[6]="FR"; Codes[7]="GB";
+ Codes[8]="HU"; Codes[9]="IT"; Codes[10]="LT"; Codes[11]="NL";
+ Codes[12]="PL"; Codes[13]="PT"; Codes[14]="RO"; Codes[15]="SE";
+ Codes[16]="UA"; Codes[17]="US"; Codes[18]=""; Codes[19]="ZZ";
+ for (I=0;I<32;I++)
+ {
+  if (Fixtures[I] == None) continue;
+  GameState.UpdatePlayer(32+I,Fixtures[I],-1,-1);
+  GameState.SetCountry(Fixtures[I],Codes[I%20]);
+ }
+}
 function Destroyed()
 {
  local int I;

@@ -49,6 +49,14 @@ dst=GAME/'AAO285UI/Classes';shutil.rmtree(GAME/'AAO285UI',ignore_errors=True);ds
 for f in (HERE/'AAO285UI/Classes').glob('*.uc'):shutil.copy(f,dst/f.name)
 if '--layout-fixture' in sys.argv:
  shutil.copy(HERE/'tests/AAOLayoutFixture.uc',dst/'AAOLayoutFixture.uc')
+ # Fixture-only synthetic metadata; never patch the shipping state source.
+ state=dst/'AAOGameState.uc';t=state.read_text()
+ t=t.replace(' local PlayerController PC;', ' local PlayerController PC;\n local AAOLayoutFixture Fixture;',1)
+ anchor=' while (I < 64) { UpdatePlayer(I, None, -1, -1); I++; }'
+ if t.count(anchor)!=1:sys.exit('fixture state timer anchor missing')
+ t=t.replace(anchor,anchor+"\n foreach DynamicActors(class'AAOLayoutFixture', Fixture) Fixture.PopulateCountries(self);")
+ state.write_text(t)
+
 # Local-only click diagnostics: never included in the normal game package.
 if '--trace-input' in sys.argv:
  score=dst/'AAOScore.uc';t=score.read_text()
