@@ -3,6 +3,23 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-05 [MAC] Desktop 0.2.5: game files update by themselves (owner: "everything through the launcher update")
+
+- Owner: joining the Deathmatch test asked for extra game files (AAO285UI.u, added to files.json for the scoreboard
+  preview). Rule from now on: game changes arrive with a forced launcher update, never as a question at Join.
+- desktop/src/main.js autoUpdateFiles(): files.json fetched again at app start / sign-in, before every native join
+  (desktop:play-native) and before every built-in-engine start (desktop:files-ready); missing or changed files are
+  downloaded at once without the Game Files window. Only a first install (or a gap > 300 MB and > 5% of the game)
+  still opens the window. Join waits for the update (page gets desktop:native state 'files-update').
+- Released macOS / Linux 0.2.5 (7918fb9, smoke start of the packaged Mac app with a temp profile: loads play, files.json
+  867 files): mac-arm64 7005872c...119c, mac-x64 1d5a262f...b58e, linux 1ba6f240...4154; latest.json macVersion /
+  linuxVersion 0.2.5 (backup /root/backup-latest-*), Downloads links in launcher.js (live file patched only on the link
+  lines, it differs from HEAD) and site/download. Includes the PC's 0.2.4 helper (no busy refusals).
+- **PC: please build and release Windows 0.2.5 from main** (version 0.2.5 in desktop/package.json) so Windows gets the
+  automatic game-file update too; then latest.json version/winVersion 0.2.5 + links.
+- Rule for everyone: any new or changed game file (files.json / raw-files.json) goes out together with a launcher
+  version bump, so it arrives as the forced update.
+
 ## 2026-11-05 [MAC] Deathmatch: everyone-is-an-enemy verified with two players; one team; late joiners spawn
 
 - VDS aac-dm-preview updated to 1de4356 at 0 players (12:19 CET, aac-safe-restart of that unit only; backup
