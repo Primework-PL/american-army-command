@@ -211,9 +211,14 @@ const lookupHonor=name=>{const hit=honorCache.get(name);if((hit&&Date.now()-hit.
  fetch(honorApi+encodeURIComponent(name),{signal:AbortSignal.timeout(5000)}).then(r=>r.ok?r.json():null).then(d=>{const level=Number(d?.stats?.honor?.level);
   if(Number.isFinite(level)&&level>=0)honorCache.set(name,{level:Math.round(level),badge:d?.badge||null,at:Date.now()});else if(hit)hit.at=Date.now();})
   .catch(()=>{}).finally(()=>honorPending.delete(name));};
+const priDiag=new Map();
 const honorSync=()=>{if(!session?.liveObjects)return;
  for(const pri of session.liveObjects('PlayerReplicationInfo',['PlayerName','_iTrust'])){const name=String(pri.values.PlayerName||'').trim();
   if(!name||/^Entry\./i.test(pri.path)||pri.values._iTrust===undefined)continue;lookupHonor(name);const want=honorCache.get(name)?.level;
+  // Diagnostics (owner, 5 Nov 2026: "I see the others in the Score table but not myself"): what the stock scoreboard reads,
+  // logged at join and when it changes.
+  try{const d=session.readProperties(pri.address,['_Group','bAdmin','bIsSpectator','bOnlySpectator','bIsBot','Team','bWaitingPlayer','bOutOfLives','bReadyToPlay']);
+   const key=JSON.stringify(d);if(priDiag.get(name)!==key){priDiag.set(name,key);log(`pri: ${name} ${key}`);}}catch{}
   if(want===undefined||pri.values._iTrust===want)continue;const r=session.setIntProperty(pri.address,'_iTrust',want);
   if(r.ok)log(`honor: ${name} ${r.old} -> ${want}`);else log(`honor: ${name}: ${r.error}`);}};
 if(process.env.AAC_HONOR_SYNC!=='0')setInterval(()=>{if(!playersActive())return;try{honorSync();}catch(e){log('honor: '+e.message);}},1000).unref?.();
