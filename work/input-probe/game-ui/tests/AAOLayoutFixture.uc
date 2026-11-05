@@ -2,6 +2,7 @@
 // Synthetic replicated actors exercise long names, signed points and roster scrolling.
 class AAOLayoutFixture extends Mutator;
 var PlayerReplicationInfo Fixtures[32];
+var bool LoggedCountries;
 function PostBeginPlay()
 {
  Super.PostBeginPlay();
@@ -55,7 +56,9 @@ function PopulateCountries(AAOGameState GameState)
   if (Fixtures[I] == None) continue;
   GameState.UpdatePlayer(32+I,Fixtures[I],-1,-1);
   GameState.SetCountry(Fixtures[I],Codes[I%20]);
+  if (!LoggedCountries) Log("AAO FLAG SOURCE " $ Fixtures[I].PlayerName $ " slot=" $ GameState.PlayerSlot(Fixtures[I]) $ " code=" $ GameState.GetCountry(GameState.PlayerSlot(Fixtures[I])));
  }
+ LoggedCountries = Fixtures[0] != None;
 }
 function Destroyed()
 {

@@ -56,6 +56,14 @@ if '--layout-fixture' in sys.argv:
  if t.count(anchor)!=1:sys.exit('fixture state timer anchor missing')
  t=t.replace(anchor,anchor+"\n foreach DynamicActors(class'AAOLayoutFixture', Fixture) Fixture.PopulateCountries(self);")
  state.write_text(t)
+ # Read-only client trace to distinguish absent replicated metadata from missing art.
+ score=dst/'AAOScore.uc';t=score.read_text()
+ t=t.replace('var config string Lang;', 'var config string Lang;\nvar byte LoggedFlagRows[64];',1)
+ anchor='  CountrySlot = CountSlot(P);'
+ if t.count(anchor)!=1:sys.exit('fixture country trace anchor missing')
+ t=t.replace(anchor,anchor+"\n  if (CountrySlot >= 0 && LoggedFlagRows[CountrySlot] == 0)\n  {\n   Log(\"AAO FLAG CLIENT \" $ P.PlayerName $ \" slot=\" $ CountrySlot $ \" code=\" $ SharedState.GetCountry(CountrySlot));\n   LoggedFlagRows[CountrySlot] = 1;\n  }")
+ score.write_text(t)
+
 
 # Local-only click diagnostics: never included in the normal game package.
 if '--trace-input' in sys.argv:

@@ -3,6 +3,12 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-05 [MAC] Flag diagnostics narrow failure beyond server assignment
+
+- Fixture-only one-shot source/client trace added to distinguish absent metadata from rendering lookup. Old compiler rejects bool arrays; diagnostic guard uses byte[64]. Native build and root tests pass (/tmp/aac-flags-trace-build.log, /tmp/aac-flags-trace-tests.log).
+- Installed b3dd6c67019bfca832ac94e47d322f9ac7fb5cebdd850dc54c82f4f5df51c3c6 (18526030 bytes) in isolated runtime; restarted only local fixture server (exec15079, relay10.88.0.102, UDP35716).
+- Live server trace confirms TEST1..TEST6 slots32..37 contain AT, BE, BR, CZ, DE, FI. Thus source assignment is correct; client trace/render inspection remains necessary. Tests do not yet prove full flags correctness.
+
 ## 2026-11-05 [MAC] First live native flag render — partial, needs diagnosis
 
 - Joined local fixture server 10.88.0.100 / native127.0.0.1:35716 through Chrome on port8945. New package loaded and Score opened in the running game at the existing1024x768 resolution.
