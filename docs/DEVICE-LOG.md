@@ -3,6 +3,17 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-05 [MAC] Shape refactor runtime observation
+
+- Commit5666ed9 pushed to feat/ingame-ui after full npm test exit0.
+- Local fixture713d717f now loads successfully in browser against restarted synthetic server (relay10.88.0.31).
+  Toolbar opens native Score. Rounded geometry/transparency remain visible; no runtime compile/load failure.
+- Observed 45–47 FPS before menu, 16 FPS in two menu observations (prior13–15).
+  Different live scene/time means this is only preliminary evidence, not a controlled FPS improvement claim.
+  Severe menu cost remains; reducing cache lookups alone is insufficient.
+- Screenshot /tmp/aac-native-shape-optimized.png. Native footer still has original frame/dropdown;
+  tabs lack reference grouping/gaps, card input and blur remain unresolved. Do not call this design complete.
+
 ## 2026-11-05 [MAC] Native glass performance preparation
 
 - Browser toolbar E2E verified: new Escape pair opens the native Score menu and a second click closes it.
