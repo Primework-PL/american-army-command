@@ -15,9 +15,10 @@ verified rather than assumed. The in-game kill feed is deferred; it is no longer
 
 ### Scoreboard refinement — 5 Nov 2026
 
-Owner: remove the per-team Alive x/y and TOTAL summary lines. Keep the emblem,
-round-win number and team name aligned as one group beside each roster.
-Implemented and visually verified in the local browser game; owner review pending.
+Owner amendment at23:18: restore per-team Alive x/y, keep TOTAL removed.
+Align the emblem/round-win number at the first player row (top of roster),
+with the team name and Alive below, rather than vertically centering the group.
+Implementation in progress; visual verification pending.
 
 ### Scope clarification — 5 Nov 2026, global native menu
 

@@ -3,6 +3,13 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-05 [MAC] Owner amendment: restore Alive and top-align team score
+
+- Owner reference at23:18 supersedes earlier removal/centering: Alive restored, TOTAL remains absent. DrawTeam positions emblem at first player row (Y+header+label height), followed by team name and centered Alive x/y. No dependence on roster block height for emblem position.
+- Alive counts !bDead over the entire collected team, not just visible rows. Original points/wins unchanged. Updated OWNER-TASKS.
+- Fixture compile PASS ee5cb06ed7e5aef0a349c820f5337ec0266689999c52fe76496755922f5be8a6,18541832bytes; root npm test PASS; /tmp/aac-alive-top-{build,tests}.log. Built, not yet installed/visually verified. Check full and short rosters, compact spacing before accepting. Live isolated runtime still4978018c.
+- Footer investigation remains unfinished; disassembly session57344 was read-only. Do not hide buddy selector before preserving its native AuthUserName selection and action state.
+
 ## 2026-11-05 [MAC] Country/team card visual checks PASS at1680x1050
 
 - Joined package4978018c on local relay10.88.0.119. TEST_SPEC_1 card shows Polish flag + Poland | Spectator; ADMIN occupies separate left area without overlap. Evidence /tmp/aac-card-country-spectator.png.

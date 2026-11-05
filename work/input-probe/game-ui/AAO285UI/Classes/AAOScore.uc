@@ -402,10 +402,10 @@ function DrawPlayerRoles(Canvas C, PlayerReplicationInfo P, float X, float Y)
 function float DrawTeam(Canvas C, float X, float Y, float W, int Team, string Label, color TeamCol, PlayerReplicationInfo Me)
 {
 	local array<PlayerReplicationInfo> List;
-	local int i, R, Visible, RankSlot, CountrySlot;
+	local int i, R, Visible, RankSlot, CountrySlot, Living;
  local byte FlagAlpha;
 	local float RowH, HeadH, CY, ColW, NameX, IconS, TH, BadgeX, BadgeW, BadgeY, BlockH, WinW, WinH, EmblemSize, BadgeGap, TagReserve, TagX, NameWidth, NameHeight;
-	local string DisplayName, TeamLabel;
+	local string DisplayName, TeamLabel, AliveLabel;
 	local PlayerReplicationInfo P;
 	local color Col;
 	local Texture Icon;
@@ -427,12 +427,12 @@ function float DrawTeam(Canvas C, float X, float Y, float W, int Team, string La
  Visible = Min(List.Length, TeamCapacity[Team]);
  TeamOffset[Team] = Clamp(TeamOffset[Team], 0, Max(0, List.Length - Visible));
  BlockH = FMax(TeamMinHeight(C), HeadH + TH * 1.6 + RowH * Max(Visible, 1) + 8);
- // Center the emblem and team label as one group beside the roster.
- // Owner removed the Alive and TOTAL summary lines.
+ // Align the score emblem with the first player row, independent of roster height.
+ // Alive counts the entire team, including rows outside the visible scroll area.
  TypeFace = 5;
  TeamLabel = Fit(C, Label, BadgeW);
  Measure(C, TeamLabel, WinW, WinH);
- BadgeY = Y + FMax(0, (BlockH - EmblemSize - 10 - WinH) / 2);
+ BadgeY = Y + HeadH + TH * 1.6;
  class'AAOArt'.static.DrawTeam(C, Team, BadgeX + (BadgeW - EmblemSize) / 2, BadgeY, EmblemSize);
  TypeFace = 6;
  if (EmblemSize == 76) TypeFace = 7;
@@ -444,6 +444,12 @@ function float DrawTeam(Canvas C, float X, float Y, float W, int Team, string La
  Measure(C, TeamLabel, WinW, WinH);
  Txt(C, TeamLabel, BadgeX + (BadgeW - WinW) / 2, BadgeY + EmblemSize + 10, TeamCol);
  SetFont(C, "AAFontSmall");
+ for (i = 0; i < List.Length; i++)
+  if (!List[i].bDead) Living++;
+ AliveLabel = "Alive " $ string(Living) $ "/" $ string(List.Length);
+ Measure(C, AliveLabel, WinW, WinH);
+ Txt(C, AliveLabel, BadgeX + (BadgeW - WinW) / 2,
+  BadgeY + EmblemSize + 32, cMuted);
  CY = Y + HeadH;
 
 	// Original AA scoring points, in the supplied design's order.
