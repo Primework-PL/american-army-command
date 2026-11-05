@@ -14,11 +14,15 @@ class AAOScore extends AATeamGamePanel config(User);
 var config string Lang;
 
 var Texture White;
+var ConstantColor SurfaceColor[16];
+var FinalBlend SurfaceBlend[16];
+var int SurfaceCount;
 var Texture RankTex[13], RankDevTex[13];
 var string RankIcon[13], RankName[13];
 var int RankHonor[13];
 var color cGold, cText, cText2, cMuted, cBlue, cRed, cGlass, cBlock, cRowLine, cMine, cHover, cDev;
 var int LangIdx;
+var float TableRowH;
 var AAOGameState SharedState;
 
 // what the last frame drew, for clicks
@@ -50,9 +54,44 @@ function string T(string Key) { return class'AAOText'.static.Get(Key, LangIdx); 
 // ---- small drawing helpers ------------------------------------------------------------------------------------
 function Box(Canvas C, float X, float Y, float W, float H, color Col)
 {
-	C.DrawColor = Col;
+	local byte SavedStyle;
+	local int I;
+	SavedStyle = C.Style;
+	// Explicit alpha material: Canvas styles on a plain texture do not preserve surface alpha.
+	C.Style = 1;
+	for (I = 0; I < SurfaceCount; I++)
+		if (SurfaceColor[I].Color.R == Col.R && SurfaceColor[I].Color.G == Col.G &&
+			SurfaceColor[I].Color.B == Col.B && SurfaceColor[I].Color.A == Col.A) break;
+	if (I == SurfaceCount)
+	{
+		if (SurfaceCount == 16) { C.Style = SavedStyle; return; }
+		SurfaceColor[I] = new class'ConstantColor';
+		SurfaceColor[I].Color = Col;
+		SurfaceBlend[I] = new class'FinalBlend';
+		SurfaceBlend[I].Material = SurfaceColor[I];
+		SurfaceBlend[I].FrameBufferBlending = FB_AlphaBlend;
+		SurfaceBlend[I].ZWrite = false;
+		SurfaceBlend[I].ZTest = false;
+		SurfaceCount++;
+	}
+	C.DrawColor = class'Canvas'.static.MakeColor(255, 255, 255, 255);
 	C.SetPos(X, Y);
-	C.DrawTile(White, W, H, 0, 0, 2, 2);
+	C.DrawTile(SurfaceBlend[I], W, H, 0, 0, 2, 2);
+	C.Style = SavedStyle;
+}
+// Rounded panels use non-overlapping strips so alpha is blended exactly once.
+function Panel(Canvas C, float X, float Y, float W, float H, float Radius, color Col)
+{
+ local int I, R;
+ local float Inset;
+ R = int(FMin(Radius, FMin(W, H) / 2));
+ Box(C, X, Y + R, W, H - 2 * R, Col);
+ for (I = 0; I < R; I++)
+ {
+  Inset = R - Sqrt(R * R - (R - I - 0.5) * (R - I - 0.5));
+  Box(C, X + Inset, Y + I, W - 2 * Inset, 1, Col);
+  Box(C, X + Inset, Y + H - I - 1, W - 2 * Inset, 1, Col);
+ }
 }
 function Frame(Canvas C, float X, float Y, float W, float H, color Col)
 {
@@ -214,6 +253,7 @@ function float DrawTeam(Canvas C, float X, float Y, float W, int Team, string La
 	local array<PlayerReplicationInfo> List;
 	local int i, Total, R;
 	local float RowH, HeadH, CY, ColW, NameX, IconS, TH;
+	local string PlayerCount;
 	local PlayerReplicationInfo P;
 	local color Col;
 	local Texture Icon;
@@ -224,13 +264,13 @@ function float DrawTeam(Canvas C, float X, float Y, float W, int Team, string La
 
 	SetFont(C, "AAFontSmall");
 	TH = TextH(C);
-	RowH = FMax(TH * 1.9, 26);
-	HeadH = RowH * 1.25;
-	ColW = FMax(W * 0.085, 54);
+	RowH = TableRowH;
+	HeadH = FMax(TH * 2.2, 34);
+	ColW = W * 0.085;
 
 	// block: glass, team colour bar on the left
-	Box(C, X, Y, W, HeadH + TH * 1.6 + RowH * Max(List.Length, 1) + 8, cBlock);
-	Box(C, X, Y, 3, HeadH + TH * 1.6 + RowH * Max(List.Length, 1) + 8, TeamCol);
+	Panel(C, X, Y, W, HeadH + TH * 1.6 + RowH * Max(List.Length, 1) + 8, 10, cBlock);
+	Box(C, X, Y + 10, 3, HeadH + TH * 1.6 + RowH * Max(List.Length, 1) - 12, TeamCol);
 
 	// head: team name, players, total score
 	SetFont(C, "AAFontHeader");
@@ -247,7 +287,9 @@ function float DrawTeam(Canvas C, float X, float Y, float W, int Team, string La
 	TxtR(C, Caps(T("sb2ColKills")), X + W - 14 - ColW * 3, CY, cMuted);
 	TxtR(C, Caps(T("sb2ColScore")), X + W - 14 - ColW * 4, CY, cMuted);
 	TxtR(C, Caps(T("sb2ColHonor")), X + W - 14 - ColW * 5, CY, cMuted);
-	TxtR(C, Repl(T("sb2Players"), "{n}", string(List.Length)), X + W - 14 - ColW * 6.2, Y + (HeadH - TH) / 2, cText2);
+	PlayerCount = Repl(T("sb2Players"), "{n}", string(List.Length));
+	if (List.Length == 1) PlayerCount = "1 player";
+	TxtR(C, PlayerCount, X + W - 14 - ColW * 6.2, Y + (HeadH - TH) / 2, cText2);
 	CY += TH * 1.6;
 
 	if (List.Length == 0)
@@ -259,14 +301,12 @@ function float DrawTeam(Canvas C, float X, float Y, float W, int Team, string La
 	for (i = 0; i < List.Length; i++)
 	{
 		P = List[i];
-		Box(C, X + 10, CY, W - 20, 1, cRowLine);
 		if (P == Me)
 		{
-			Box(C, X + 10, CY, W - 20, RowH, cMine);
-			Frame(C, X + 10, CY, W - 20, RowH, cGold);
+			Panel(C, X + 10, CY, W - 20, RowH, 6, cMine);
 		}
 		else if (Controller.MouseX >= X && Controller.MouseX <= X + W && Controller.MouseY >= CY && Controller.MouseY < CY + RowH)
-			Box(C, X + 10, CY, W - 20, RowH, cHover);
+			Panel(C, X + 10, CY, W - 20, RowH, 6, cHover);
 
 		// rank icon (rank + DEV corner for owner / developers)
 		R = RankOf(P._iTrust);
@@ -317,6 +357,7 @@ function DrawTable(Canvas C, float L, float T0, float W, float H)
 	local PlayerReplicationInfo Me;
 	local int MyTeam, A, B, i, NSpec;
 	local float Y, TH;
+	local string MapTitle;
 	local string Spec;
 	local GameReplicationInfo GRI;
 
@@ -339,16 +380,22 @@ function DrawTable(Canvas C, float L, float T0, float W, float H)
 	TH = TextH(C);
 	Txt(C, Caps(T("sb2Title")), L + 4, T0, cGold);
 	Y = T0 + TH * 1.5;
+	MapTitle = "AMERICA'S ARMY";
+	if (PlayerOwner() != None && PlayerOwner().Level.Title != "")
+		MapTitle = PlayerOwner().Level.Title;
+	SetFont(C, "AAFontLarge");
+	Txt(C, Caps(Fit(C, MapTitle, W - 8)), L + 4, Y, cText);
+	Y += TextH(C) + 18;
 
 	if (MyTeam == 0 || MyTeam == 1)
 	{
 		Y = DrawTeam(C, L, Y, W, A, T("sb2YourTeam"), cBlue, Me);
-		Y = DrawTeam(C, L, Y + 6, W, B, T("sb2EnemyTeam"), cRed, Me);
+		Y = DrawTeam(C, L, Y + 14, W, B, T("sb2EnemyTeam"), cRed, Me);
 	}
 	else
 	{
 		Y = DrawTeam(C, L, Y, W, 0, Repl(T("sb2TeamN"), "{n}", "1"), cBlue, Me);
-		Y = DrawTeam(C, L, Y + 6, W, 1, Repl(T("sb2TeamN"), "{n}", "2"), cRed, Me);
+		Y = DrawTeam(C, L, Y + 14, W, 1, Repl(T("sb2TeamN"), "{n}", "2"), cRed, Me);
 	}
 
 	// spectators
@@ -377,19 +424,19 @@ function DrawTable(Canvas C, float L, float T0, float W, float H)
 function Stat(Canvas C, float X, float Y, float W, string Label, string Value)
 {
 	local float TH;
-	Box(C, X, Y, W - 8, 1, cRowLine);
+	Panel(C, X, Y, W - 8, 64, 8, cBlock);
 	SetFont(C, "AAFontHeader");
 	TH = TextH(C);
-	Txt(C, Value, X, Y + 8, cText);
+	Txt(C, Value, X + 12, Y + 8, cText);
 	SetFont(C, "AAFontSmall");
-	Txt(C, Caps(Label), X, Y + 12 + TH, cMuted);
+	Txt(C, Caps(Label), X + 12, Y + 12 + TH, cMuted);
 }
 
 function DrawCard(Canvas C, float L, float T0, float W, float H)
 {
 	local PlayerReplicationInfo P;
 	local int R;
-	local float Y, TH, IS, CW;
+	local float Y, TH, IS, CW, NameH, RankY;
 	local Texture Icon;
 	local string BackS;
 	local float XL, YL;
@@ -407,7 +454,7 @@ function DrawCard(Canvas C, float L, float T0, float W, float H)
 	Txt(C, BackS, L + 12, T0 + TH * 0.4, cText);
 
 	Y = BackB + 16;
-	Box(C, L, Y, W, H - (Y - T0), cBlock);
+	Panel(C, L, Y, W, H - (Y - T0), 10, cBlock);
 	Box(C, L, Y, 3, H - (Y - T0), cGold);
 
 	// rank icon, name, rank and honor
@@ -416,7 +463,7 @@ function DrawCard(Canvas C, float L, float T0, float W, float H)
 		Icon = RankDevTex[R];
 	else
 		Icon = RankTex[R];
-	IS = FMin(H * 0.22, 128);
+	IS = 112;
 	if (Icon != None)
 	{
 		C.DrawColor = class'Canvas'.static.MakeColor(255, 255, 255, 255);
@@ -424,17 +471,21 @@ function DrawCard(Canvas C, float L, float T0, float W, float H)
 		C.DrawTile(Icon, IS, IS, 0, 0, Icon.USize, Icon.VSize);
 	}
 	SetFont(C, "AAFontLarge");
-	Txt(C, P.PlayerName, L + 48 + IS, Y + 22, cText);
+	Txt(C, Fit(C, P.PlayerName, W - IS - 72), L + 48 + IS, Y + 22, cText);
+	NameH = TextH(C);
+	RankY = Y + 22 + NameH + 12;
 	if (IsDev(P))
 	{
 		C.StrLen(P.PlayerName, XL, YL);
 		SetFont(C, "AAFontSmall");
-		Txt(C, "DEV  AAO285 Dev Team", L + 48 + IS, Y + 22 + YL + 4, cDev);
+		Txt(C, "DEV  AAO285 Dev Team", L + 48 + IS, RankY, cDev);
+		RankY += TextH(C) + 8;
 	}
 	SetFont(C, "AAFontHeader");
-	Txt(C, RankName[R], L + 48 + IS, Y + 20 + IS - TextH(C) * 2.2, cGold);
+	Txt(C, RankName[R], L + 48 + IS, RankY, cGold);
+	RankY += TextH(C) + 6;
 	SetFont(C, "AAFontSmall");
-	Txt(C, T("sb2ColHonor") $ " " $ string(P._iTrust), L + 48 + IS, Y + 20 + IS - TextH(C) * 0.9, cText2);
+	Txt(C, T("sb2ColHonor") $ " " $ string(P._iTrust), L + 48 + IS, RankY, cText2);
 
 	// round stats
 	Y += IS + 48;
@@ -453,7 +504,9 @@ function DrawCard(Canvas C, float L, float T0, float W, float H)
 // ---- frame / input --------------------------------------------------------------------------------------------
 function bool InternalOnDraw(Canvas C)
 {
-	local float L, T0, W, H;
+	local float L, T0, W, H, Margin, TH, HeaderH, PanelH;
+	local int I, N0, N1;
+	local GameReplicationInfo GRI;
 	local byte OldStyle;
 	local color OldColor;
 	local Plane OldModulate;
@@ -471,15 +524,35 @@ function bool InternalOnDraw(Canvas C)
 	C.ColorModulate.Y = 1;
 	C.ColorModulate.Z = 1;
 	C.ColorModulate.W = 1;
-	// Opaque Canvas drawing: style 5 makes this panel nearly black in the browser renderer.
-	C.Style = 1; // STY_Normal
-	Box(C, L, T0, W, H, cGlass);
+	C.Style = 1; // Text and rank icons stay opaque.
+	Margin = FMax(24, W * 0.055);
+	L += Margin;
+	T0 += 24;
+	W -= 2 * Margin;
+	H -= 48;
+	SetFont(C, "AAFontSmall");
+	TH = TextH(C);
+	if (PlayerOwner() != None) GRI = PlayerOwner().GameReplicationInfo;
+	if (GRI != None)
+		for (I = 0; I < GRI.PRIArray.Length; I++)
+		{
+			if (TeamOf(GRI.PRIArray[I]) == 0) N0++;
+			if (TeamOf(GRI.PRIArray[I]) == 1) N1++;
+		}
+	SetFont(C, "AAFontLarge");
+	HeaderH = TH * 1.5 + TextH(C) + 18;
+	TableRowH = FMax(TH + 6, FMin(FMax(TH * 2.3, 34),
+		(H - 48 - HeaderH - 14 - TH * 3 - 2 * (FMax(TH * 2.2, 34) + TH * 1.6 + 8)) / (Max(N0, 1) + Max(N1, 1))));
+	PanelH = FMin(H, 48 + HeaderH + 14 + TH * 3 +
+		2 * (FMax(TH * 2.2, 34) + TH * 1.6 + 8) + TableRowH * (Max(N0, 1) + Max(N1, 1)));
+	if (CardPRI != None) PanelH = FMin(H, 560);
+	Panel(C, L, T0, W, PanelH, 14, cGlass);
 	if (CardPRI != None && !Alive(CardPRI))
 		CardPRI = None;
 	if (CardPRI != None)
-		DrawCard(C, L + 18, T0 + 14, W - 36, H - 28);
+		DrawCard(C, L + 24, T0 + 24, W - 48, PanelH - 48);
 	else
-		DrawTable(C, L + 18, T0 + 14, W - 36, H - 28);
+		DrawTable(C, L + 24, T0 + 24, W - 48, PanelH - 48);
 	C.Style = OldStyle;
 	C.DrawColor = OldColor;
 	C.ColorModulate = OldModulate;
@@ -559,10 +632,10 @@ defaultproperties
 	cMuted=(R=154,G=163,B=173,A=255)
 	cBlue=(R=90,G=160,B=230,A=255)
 	cRed=(R=224,G=97,B=79,A=255)
-	cGlass=(R=11,G=12,B=14,A=215)
-	cBlock=(R=20,G=22,B=25,A=200)
+	cGlass=(R=18,G=20,B=23,A=148)
+	cBlock=(R=255,G=255,B=255,A=8)
 	cRowLine=(R=39,G=41,B=44,A=255)
-	cMine=(R=42,G=34,B=17,A=255)
-	cHover=(R=34,G=36,B=39,A=255)
+	cMine=(R=217,G=164,B=65,A=31)
+	cHover=(R=255,G=255,B=255,A=15)
 	cDev=(R=232,G=189,B=104,A=255)
 }
