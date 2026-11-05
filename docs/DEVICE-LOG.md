@@ -3,6 +3,16 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-05 [PC] Website in the Tracker's Style 2 look live; ghost roster gone
+
+- 8008015 (agent worktree, reviewed on before/after screenshots): site.css/servers.css rounded glass cards, tiles, buttons, icons in dark
+  slots, gold primary card on /download and the #1 podium; download buttons no longer overflow their cards; footer/legal/FAQ dividers
+  replaced by tone; ?v= bumped on 9 pages. Deployed to /var/www/aao285 from git blobs (live = previous HEAD before, md5 = HEAD after,
+  backup /root/backup-site-look-*). All pages 200. test-tracker-ui PASS on main.
+- 306e59b roster fix: pl1/pl2 restarted 20:06 via aac-safe-restart; all four servers now report empty rosters (no ghost dmtest1).
+- Open for the owner: check the Score table (you should be listed; type !admin to get admin, !admin off to drop it), HUD settings,
+  smoothness. MAC: build macOS/Linux 0.3.0.
+
 ## 2026-11-05 [PC] Settings > HUD live; parallel work started (site look, launcher polling)
 
 - 9eb63de, live 20:00 (static): Settings > Game & network > HUD: opacity 30-100 % ([Engine.HUD] HudOpacity, bHideHUD False) and
