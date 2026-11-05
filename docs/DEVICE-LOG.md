@@ -3,6 +3,11 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-05 [MAC] Spectator card interaction verified in browser
+
+- Live fixture: clicked TEST_SPEC_7 chip and obtained its card, honor58/Sergeant, above that chip (/tmp/aac-spectator-card.png). Selected TEST_SPEC_5 subsequently: card shows honor42/Corporal and clamps within right panel edge (/tmp/aac-spectator-card-right.png). This proves chip-specific hit mapping and bottom/right card placement in this canvas; not complete card design fidelity.
+- MORE interaction remains unverified: browser-coordinate actions and relative native cursor differed; intended MORE click selected TEST_SPEC_5 instead. No claim that pagination passed or failed. Need reliable cursor placement and subsequent last-page/FIRST test. No production changes.
+
 ## 2026-11-05 [MAC] Spectator chips first live render
 
 - Browser joined isolated fixture server and Esc opened native Score. /tmp/aac-native-spectator-chips.png shows two wrapped chip rows, country flags, rank icons, honor/name and MORE; tables and footer remain visible. Names TEST_SPEC_9,7,12,5,10,8,6,11 visible on first page; missing/unsupported country slots correctly omit flags there.
