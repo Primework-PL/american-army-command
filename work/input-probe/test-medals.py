@@ -26,3 +26,11 @@ assert 'conduct' in ids(M.compute({'rounds':100},{'roe':0})) and 'conduct' not i
 r=M.compute({'kills':6000,'kd':2.5,'hours':300,'rounds':1500},{'leader':6000,'roe':0},25,{'global':2},M.FOUNDER_BEFORE-5)
 assert ids(r)==['founder','topTen','elite','marksman','service','veteran','leader','mapExpert','conduct'],ids(r)
 print('PASS medals: tiers and thresholds, single awards, order, progress to the next tier')
+# book(): every medal with progress, earned or not (jacket Medals tab)
+b={m["id"]:m for m in M.book({'kills':1500,'hours':4,'rounds':60,'kd':1.2},{'leader':0},maps_count=3,positions={'global':40},created=1)}
+assert list(b)==M.ORDER,list(b)
+assert b['marksman']=={'id':'marksman','tier':2,'value':1500,'steps':[100,1000,5000]}
+assert b['service']['tier']==0 and b['service']['value']==4 and b['veteran']['tier']==1
+assert b['founder']['tier']==3 and b['elite']['tier']==0 and b['conduct']['tier']==0 and b['mapExpert']['value']==3
+assert M.MAP_ROUNDS==(100,500,1000)
+print('PASS medal book')

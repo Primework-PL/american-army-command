@@ -150,7 +150,7 @@ class Stats:
             'banned':(lambda b:{'permanent':not b.get('until'),'until':b.get('until'),'pac':str(b.get('reason','')).startswith('PAC')} if b else None)(self.accounts.active_ban(u) if hasattr(self.accounts,'active_ban') else None),
             'clan':{'tag':clan['tag'],'name':clan['name'],**({'role':clan['role']} if clan.get('role') else {})} if clan else None,'friends':list(u.get('friends',[])),
             'tracked':bool(t['rounds'] or t['seconds']),'stats':s,'positions':(pos:=self._positions(u)),
-            'medals':medals_mod.compute(s,t,len(maps),pos,u.get('created')),
+            'medals':medals_mod.compute(s,t,len(maps),pos,u.get('created')),'medalBook':medals_mod.book(s,t,len(maps),pos,u.get('created')),'mapMedalSteps':list(medals_mod.MAP_ROUNDS),
             'longestSession':rec.get('longest',0),'lastTracked':rec.get('lastTracked'),
             'daily':daily,'maps':maps,'matches':sorted(rec.get('matches',[]),key=lambda m:-m.get('at',0))[:50],
             'coop':side('coop'),'community':side('community'),'imported':s.get('imported')}

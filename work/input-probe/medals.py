@@ -31,3 +31,26 @@ def compute(stats,totals,maps_count=0,positions=None,created=None):
     if vals['rounds']>=100 and int(totals.get('roe') or 0)==0:out['conduct']={'id':'conduct','tier':0,'value':vals['rounds'],'next':None}
     if isinstance(created,(int,float)) and created<FOUNDER_BEFORE:out['founder']={'id':'founder','tier':0,'value':int(created),'next':None}
     return [out[k] for k in ORDER if k in out]
+
+# Map medals (owner, 5 Nov 2026: every map has its own medals to collect). Rounds played on the map is counted today;
+# kills in one round, objectives, rounds won and headshots per map need per-round counting on the server (not yet).
+MAP_ROUNDS=(100,500,1000)
+
+def book(stats,totals,maps_count=0,positions=None,created=None,now=None):
+    """Every medal with its progress for the jacket's Medals tab, earned or not: [{id, tier, value, steps}] where
+    steps are the tier thresholds (tiered) or [] (single award; tier 3 = earned, 0 = not yet)."""
+    import time
+    stats=stats or {};totals=totals or {};positions=positions or {};now=now or time.time()
+    earned={m['id']:m for m in compute(stats,totals,maps_count,positions,created)}
+    vals={'kills':int(stats.get('kills') or 0),'hours':float(stats.get('hours') or 0),'rounds':int(stats.get('rounds') or 0),
+          'leader':int(totals.get('leader') or 0)}
+    out=[]
+    for mid in ORDER:
+        tiered=next((x for x in TIERED if x[0]==mid),None)
+        if tiered:
+            v=vals[tiered[1]];out.append({'id':mid,'tier':sum(1 for s in tiered[2] if v>=s),'value':v,'steps':list(tiered[2])})
+        else:
+            v={'founder':1 if mid in earned else 0,'topTen':positions.get('global'),'elite':stats.get('kd') or 0,
+               'mapExpert':maps_count,'conduct':vals['rounds']}.get(mid)
+            out.append({'id':mid,'tier':3 if mid in earned else 0,'value':v,'steps':[]})
+    return out

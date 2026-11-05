@@ -427,7 +427,13 @@ class Handler(SimpleHTTPRequestHandler):
     try:return self._json(200,TRACKER.ingest(report))
     except TrackerError as e:return self._json(e.status,{'error':str(e)})
    if path.startswith('/api/mm/') or path=='/api/stats/ranked':return self._mm(method,path,t)
-   if method=='GET' and path.startswith('/api/stats/'):return self._json(*STATS.handle(path,urllib.parse.urlsplit(self.path).query,t))
+   if method=='GET' and path.startswith('/api/stats/'):
+    status,body=STATS.handle(path,urllib.parse.urlsplit(self.path).query,t)
+    # Personnel jacket: the player's matchmaking (Elo, level per mode, last ranked matches) next to the server stats.
+    if status==200 and path.startswith('/api/stats/player/') and isinstance(body,dict) and body.get('name'):
+     try:body['ranked']=MM.history(body['name'],limit=10)
+     except Exception:body['ranked']=None
+    return self._json(status,body)
    if method=='GET' and path.startswith('/api/profile/'):
     body=ACCOUNTS.profile(urllib.parse.unquote(path.rsplit('/',1)[1]));pu=ACCOUNTS.find(body['username']);body['clan']=CLANS.brief(pu['id']) if pu else None
     return self._json(200,body)

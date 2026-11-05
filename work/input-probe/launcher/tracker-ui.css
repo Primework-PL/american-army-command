@@ -288,3 +288,67 @@ a.mname{color:inherit;text-decoration:none;font-weight:600}a.mname:hover{color:v
 .medal-prog{color:var(--aac-gold-text,#e8bd68)}
 .medal:hover .medal-tip,.medal:focus .medal-tip{display:flex}
 .medal svg{display:block;width:100%;height:100%}
+/* Tabbed jacket (5 Nov 2026, Esplay / Faceit style in our look): hero strip with the medal showcase, id card with honor
+   + matchmaking and tabs, one view at a time; medal book, map medals, friends. */
+.jk-hero{height:150px;margin-bottom:-58px;border-radius:16px 16px 0 0;position:relative;overflow:hidden;
+ background:linear-gradient(180deg,rgba(11,12,14,0) 35%,rgba(11,12,14,.9)),repeating-linear-gradient(115deg,rgba(255,255,255,.02) 0 2px,transparent 2px 14px),radial-gradient(700px 240px at 70% 30%,#3b3320,#1b1d1f 55%,#111214)}
+.jk-showcase{position:absolute;left:24px;top:20px;display:flex;gap:10px}
+.jk-slot{width:54px;height:54px;border-radius:12px;background:rgba(18,20,23,.6);backdrop-filter:blur(10px);display:grid;place-items:center}
+.jk-slot svg{width:42px;height:42px}
+.panel.jacket-head{border-radius:16px;padding-bottom:0}
+.jk-mmbox .tkr-lv{width:44px;height:38px;font-size:18px;flex:none}
+.jk-mmbox .honor-bar{display:flex;flex-direction:column;gap:2px}
+.jk-elo{font-size:20px;font-weight:600;color:var(--aac-text)}
+.jk-tabs{flex:1 1 100%;display:flex;gap:4px;overflow-x:auto;margin:4px -6px 0}
+.jk-tab{font:700 17px/1 var(--aac-font-display);letter-spacing:.1em;text-transform:uppercase;color:var(--aac-muted);background:none;border:0;padding:14px 18px;border-radius:10px 10px 0 0;cursor:pointer;white-space:nowrap}
+.jk-tab:hover{color:var(--aac-text)}
+.jk-tab[aria-selected="true"]{color:var(--aac-gold-text);background:var(--aac-tile)}
+.jk-tab small{font-size:12px;color:var(--aac-faint);margin-left:6px;letter-spacing:0}
+.jk-body{display:flex;flex-direction:column;gap:22px;margin-top:22px}
+.jk-split{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.panel.jk-mode{border-radius:16px}
+.panel.jk-mode.mm{background:linear-gradient(135deg,rgba(217,164,65,.13),rgba(18,20,23,.58) 55%)}
+.jk-big{display:flex;align-items:center;gap:16px;margin:4px 0 16px}
+.jk-bign{font:700 30px/1 var(--aac-font-display);letter-spacing:.04em;text-transform:uppercase}
+.jk-kv{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.jk-kv div{border-radius:10px;background:var(--aac-tile);padding:10px 12px;display:flex;flex-direction:column;gap:2px}
+.jk-kv b{font-size:18px}.jk-kv span{font-size:12px;color:var(--aac-muted)}
+.jk-modes{display:flex;flex-direction:column;gap:8px}
+.jk-moderow{display:grid;grid-template-columns:34px 48px 1fr;gap:12px;align-items:center;padding:8px 10px;border-radius:10px;background:var(--aac-tile)}
+.jk-moderow .tkr-lv{width:30px;height:26px}
+.jk-moderow b{font:700 18px var(--aac-font-display);letter-spacing:.06em}
+.jk-form{display:flex;align-items:center;gap:5px;margin-top:6px}.jk-form .label{margin-right:6px;font-size:11px}
+.jk-form i{font:700 12px/22px var(--aac-font-display);font-style:normal;width:22px;text-align:center;border-radius:6px}
+.jk-win{background:#a3bf6b33;color:var(--aac-online)}.jk-loss{background:#f07a7433;color:var(--aac-error-text)}.jk-draw{background:var(--aac-tile-strong);color:var(--aac-muted)}
+.hrow.jk-rrow{grid-template-columns:62px minmax(0,1fr) 110px 150px 70px 80px 50px}
+.hrow.res-win{box-shadow:inset 3px 0 0 var(--aac-online)}.hrow.res-loss{box-shadow:inset 3px 0 0 var(--aac-error-text)}
+.jk-type{font:700 11px/1 var(--aac-font-display);letter-spacing:.12em;text-transform:uppercase;padding:5px 7px;border-radius:5px;justify-self:start;background:var(--aac-tile-strong);color:var(--aac-muted)}
+.jk-type.mm{background:#d9a44122;color:var(--aac-gold-text)}
+.jk-delta.up{color:var(--aac-online)}.jk-delta.down{color:var(--aac-error-text)}
+.jk-prog{display:flex;align-items:center;gap:12px}.jk-prog .meter{width:200px}
+.jk-medals{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+.jk-medal{border-radius:16px;background:var(--aac-tile);padding:16px 16px 14px;text-align:center;display:flex;flex-direction:column;gap:6px}
+.jk-medal.earned{background:linear-gradient(180deg,rgba(217,164,65,.10),var(--aac-tile) 60%)}
+.jk-medal.locked .jk-em{filter:grayscale(1) brightness(.6)}
+.jk-got{font:700 12px/16px var(--aac-font-display);letter-spacing:.16em;color:var(--aac-gold-text);text-transform:uppercase;height:16px}
+.jk-em svg{width:86px;height:86px}
+.jk-mt{font:700 20px/1.1 var(--aac-font-display);letter-spacing:.03em;text-transform:uppercase}
+.jk-md{font-size:13px;color:var(--aac-muted);min-height:36px}
+.jk-tiers,.mm-pips{display:flex;justify-content:center;gap:5px}
+.jk-tiers b{width:28px;height:5px;border-radius:3px;background:var(--aac-field)}
+.jk-tiers b.t1,.mm-pips b.t1{background:#c07a45}.jk-tiers b.t2,.mm-pips b.t2{background:#c9d2da}.jk-tiers b.t3,.mm-pips b.t3{background:#e9b84e}
+.jk-mp{display:flex;justify-content:space-between;font-size:12px;color:var(--aac-faint)}
+.map-medals{display:flex;align-items:center;gap:10px;min-width:0}
+.mm-em svg{width:30px;height:30px;display:block}
+.mm-pips b{width:12px;height:12px;border-radius:50%;background:var(--aac-field)}
+.panel.maps-wide .mrow{grid-template-columns:72px minmax(160px,1.4fr) 90px 80px 80px 72px 70px minmax(200px,1.3fr) 86px}
+.jk-friends{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}
+.jk-friend{border-radius:16px;background:var(--aac-tile);padding:16px 10px;display:flex;flex-direction:column;align-items:center;gap:10px;text-decoration:none;color:var(--aac-text)}
+.jk-friend:hover{background:var(--aac-tile-strong)}
+.jk-friend .avatar{border-radius:14px}
+.jk-fn{font:700 18px var(--aac-font-display);letter-spacing:.03em;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-width:1100px){.jk-split{grid-template-columns:1fr}.jk-kv{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:1300px){.panel.maps-wide .mrow,.hrow.jk-rrow{min-width:max-content}}
+.avatar.s64{width:64px;height:64px;font-size:30px}
+.jk-boxes{flex:0 1 400px;min-width:300px;display:flex;flex-direction:column;gap:10px}
+.jk-boxes .honor-box{flex:none;min-width:0;padding:16px 20px}

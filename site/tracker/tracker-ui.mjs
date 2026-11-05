@@ -35,7 +35,11 @@ export const PAC_KEYS=['pacTab','pacLead','pacSearchPh','pacClean','pacCheater',
  'pacStatus','pacBans','pacNoBans','pacTypeAnticheat','pacTypeBan','pacPermanent','pacUntilD','pacLifted','pacEnded','pacNoMatch','pacTypeMore','pacBannedNow','pacPanel','pacFrom'];TRACKER_KEYS.push(...PAC_KEYS);
 // Comments on the jacket (comments.py): read by everyone, written in the launcher by signed-in players.
 export const COMMENT_KEYS=['cmTitle','cmEmpty','cmPlaceholder','cmSend','cmDelete','cmReport','cmReported','cmSignIn'];TRACKER_KEYS.push(...COMMENT_KEYS);
-export const RANKED_KEYS=['tkrTab','tkrLead','tkrElo','tkrLevel','tkrMatches','tkrWld','tkrWin','tkrNone','tkrSeason'];TRACKER_KEYS.push(...RANKED_KEYS);
+// Tabbed jacket (5 Nov 2026): tabs, public / matchmaking cards, medal book, map medals, friends.
+export const JACKET_KEYS=['jkTabOverview','jkTabStats','jkTabMatches','jkTabMedals','jkTabMaps','jkTabFriends','jkPublic','jkMM','jkMMNone','jkPlacementLeft',
+ 'jkRecent','jkFullHistory','jkRankedMatches','jkEarned','jkNextTier','jkComplete','jkMapMedals','jkMapRounds','jkNoFriends','jkLast','jkPeak','jkMedalsCount',
+ 'jkRounds','jkHours','jkTrackerPos','jkWin','jkLoss','jkDraw','jkModeLevel','jkMoreSoon'];
+export const RANKED_KEYS=['tkrTab','tkrLead','tkrElo','tkrLevel','tkrMatches','tkrWld','tkrWin','tkrNone','tkrSeason'];TRACKER_KEYS.push(...RANKED_KEYS);TRACKER_KEYS.push(...JACKET_KEYS);
 const SVG='http://www.w3.org/2000/svg';
 const svgEl=(html,cls,label)=>{const s=document.createElementNS(SVG,'svg');s.setAttribute('viewBox','0 0 24 24');if(cls)s.setAttribute('class',cls);
  if(label){s.setAttribute('role','img');s.setAttribute('aria-label',label);}else s.setAttribute('aria-hidden','true');s.innerHTML=html;return s;};
@@ -71,6 +75,22 @@ function ribbonSvg(id,tier){const st=RIBBON[id]||[['#555',1]],sum=st.reduce((a,[
  const star=(cx,c)=>'<polygon points="'+[0,1,2,3,4,5,6,7,8,9].map(i=>{const a=Math.PI/2*3+i*Math.PI/5,rr=i%2?1.7:4;return (cx+rr*Math.cos(a)).toFixed(2)+','+(7+rr*Math.sin(a)).toFixed(2);}).join(' ')+'" fill="'+c+'" stroke="rgba(0,0,0,.45)" stroke-width=".5"/>';
  for(let i=0;i<tier;i++)r+=star(22+(i-(tier-1)/2)*9,STAR_C[tier]);
  return '<svg viewBox="0 0 44 14" width="44" height="14" aria-hidden="true">'+r+'<rect x=".5" y=".5" width="43" height="13" fill="none" stroke="rgba(0,0,0,.5)"/></svg>';}
+const EMBLEM_SHAPE={hex:'<path d="M50 6l38 22v44L50 94 12 72V28z"/>',shield:'<path d="M50 6l38 12v26c0 26-17 41-38 50C29 85 12 70 12 44V18z"/>',round:'<circle cx="50" cy="50" r="44"/>',star:'<path d="M50 4l12 26 28 3-21 19 6 28-25-14-25 14 6-28L10 33l28-3z"/>'};
+const EMBLEM_GLYPH={kills:'<path d="M30 66l36-36M44 30h22v22" stroke="#141619" stroke-width="7" fill="none" stroke-linecap="round"/>',
+ head:'<g fill="none" stroke="#141619" stroke-width="5"><circle cx="50" cy="48" r="13"/><path d="M50 28v9M50 59v9M30 48h9M61 48h9"/></g>',
+ time:'<g fill="none" stroke="#141619" stroke-width="5"><circle cx="50" cy="48" r="16"/><path d="M50 38v11l7 5"/></g>',
+ rounds:'<g fill="#141619"><rect x="34" y="33" width="7" height="30" rx="3"/><rect x="46" y="33" width="7" height="30" rx="3"/><rect x="58" y="33" width="7" height="30" rx="3"/></g>',
+ win:'<path d="M36 30h28v8a14 14 0 0 1-28 0zM46 52h8v8h6v6H40v-6h6z" fill="#141619"/>',
+ star:'<path d="M50 28l6 13 14 1-11 9 4 14-13-8-13 8 4-14-11-9 14-1z" fill="#141619"/>',
+ shield:'<path d="M50 28l18 6v12c0 12-8 19-18 23-10-4-18-11-18-23V34z" fill="#141619"/>',
+ map:'<path d="M32 34l12-5 12 5 12-5v32l-12 5-12-5-12 5z" fill="#141619"/>'};
+// medal id -> glyph, shape
+export const MEDAL_ART={founder:['star','star'],topTen:['win','star'],elite:['head','hex'],marksman:['kills','hex'],service:['time','hex'],veteran:['rounds','hex'],
+ leader:['shield','shield'],mapExpert:['map','round'],conduct:['shield','shield'],mapRounds:['rounds','hex']};
+let emblemN=0;
+export function medalEmblem(id,tier){const [g,sh]=MEDAL_ART[id]||['star','round'],c=['#5d636b','#c07a45','#c9d2da','#e9b84e'][tier]||'#5d636b',d=['#2c3035','#6e4123','#6f7881','#8a6420'][tier]||'#2c3035',k='tkm'+(++emblemN),p=EMBLEM_SHAPE[sh];
+ let stars='';for(let i=0;i<tier;i++)stars+='<path transform="translate('+(50+(i-(tier-1)/2)*11)+' 84)" d="M0-5l1.5 3.3 3.6.3-2.7 2.4.8 3.5L0 2.6l-3.2 1.9.8-3.5L-5.1-1.4l3.6-.3z" fill="#141619"/>';
+ return '<svg viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="'+k+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+c+'"/><stop offset="1" stop-color="'+d+'"/></linearGradient></defs><g fill="url(#'+k+')">'+p+'</g><g fill="none" stroke="rgba(255,255,255,.3)" stroke-width="2" transform="translate(50 50) scale(.86) translate(-50 -50)">'+p+'</g>'+(EMBLEM_GLYPH[g]||'')+stars+'</svg>';}
 export function medalRack(list,{el,t,nf}){const rack=el('div','medal-rack');
  for(const m of list||[]){if(!RIBBON[m.id])continue;const b=el('span','medal');b.tabIndex=0;b.innerHTML=ribbonSvg(m.id,m.tier||0);
   const [nk,dk]=MEDAL_TEXT[m.id],name=t(nk)+(m.tier?' · '+t(TIER_TEXT[m.tier]):''),tip=el('span','medal-tip');tip.append(el('strong','',name),el('span','',t(dk)));
@@ -211,7 +231,7 @@ export function createTrackerUI(ctx){
   paintFilters();paintPick(p.maps.map(m=>m.map));load();return pnl;}
 
  // Player profile: personnel jacket
- let jacketReq=0;
+ let jacketReq=0,jacketTab='overview';
  async function renderJacket(box,name){const req=++jacketReq;
   let p;try{p=await api('stats/player/'+encodeURIComponent(name));}catch(err){if(req!==jacketReq)return;box.replaceChildren(i18nEl('p','eyebrow','tracker'),panel('','',emptyEl(err.status===404?'noSuchPlayer':'statsUnavailable')));return;}
   if(req!==jacketReq)return;const s=p.stats,u=me(),own=!!u&&u.username===p.name;
@@ -258,17 +278,21 @@ export function createTrackerUI(ctx){
    const pct=el('span','mono ind-pct',nf(s.indicators[k],0)+'%');pct.style.color=color;x.append(ic,i18nEl('span','ind-name',label),meterEl(s.indicators[k],color),pct);ind.appendChild(x);}
   // Stats over time (replaced the Daily score bars on 2026-11-03): its own panel, data from .../timeline
   const dailyPanel=statsOverTime(p);
+  const MSTEPS=p.mapMedalSteps||[100,500,1000];
+  const mapMedalsEl=m=>{const r=Number(m.rounds)||0,tier=MSTEPS.filter(x=>r>=x).length,next=MSTEPS[Math.min(tier,MSTEPS.length-1)];const c=el('span','map-medals');
+   const em=el('span','mm-em');em.innerHTML=medalEmblem('mapRounds',tier);const pips=el('span','mm-pips');for(let i=0;i<3;i++)pips.appendChild(el('b',i<tier?'t'+(i+1):''));
+   c.append(em,pips,el('span','hint mono',tier>=3?t('jkComplete'):nf(r)+' / '+nf(next)));c.title=t('jkMapRounds',{v:nf(r),n:nf(next)})+' · '+t('jkMoreSoon');return c;};
   // Maps (Battletracker style: numbers plus activity (red), popularity (green) and experience (blue) bars)
   const mapsPanel=el('section','panel'),mHead=el('div','panel-head'),mSearch=el('input','input input-s');mSearch.type='search';mSearch.placeholder=t('enter_a_map_name');mSearch.setAttribute('aria-label',mSearch.placeholder);
   mHead.append(el('h2','',t('mapsN',{n:p.maps.length})),mSearch);const mList=el('div','maps-list');mapsPanel.append(mHead,mList);let openMap=null;
   const drawMaps=()=>{const q=mSearch.value.trim().toLowerCase();const list=p.maps.filter(m=>!q||m.map.toLowerCase().includes(q));
    if(!p.maps.length)return mList.replaceChildren(emptyEl('noMapsYet'));if(!list.length)return mList.replaceChildren(emptyEl('noMapMatch'));
-   const head=el('div','mrow mrow-head');head.append(i18nEl('span','label','map_2'),el('span'),i18nEl('span','label r','score'),i18nEl('span','label r','kills'),i18nEl('span','label r','deaths'),i18nEl('span','label r','kdLabel'),i18nEl('span','label','activity'),i18nEl('span','label','popularity'),i18nEl('span','label','experience'),i18nEl('span','label r','time'));
+   const head=el('div','mrow mrow-head');head.append(i18nEl('span','label','map_2'),el('span'),i18nEl('span','label r','score'),i18nEl('span','label r','kills'),i18nEl('span','label r','deaths'),i18nEl('span','label r','kdLabel'),i18nEl('span','label r','jkRounds'),i18nEl('span','label','jkMapMedals'),i18nEl('span','label r','time'));
    mList.replaceChildren(head,...list.map(m=>{const wrap=el('div','map-item'+(openMap===m.map?' open':''));const row=el('div','mrow');
     const bar=(k,cls)=>{const b=el('span','mbar '+cls);b.title=t(k)+': '+Math.round(m.indicators?.[k]||0)+'%';const f=el('i');f.style.width=(m.indicators?.[k]||0)+'%';b.appendChild(f);return b;};
     const nm=el('a','mname',m.map);nm.href=ctx.hrefMap?ctx.hrefMap(m.map):'#';nm.title=t('mapRankingOf',{m:m.map});
     row.append(ctx.mapThumbEl(m.map),nm,el('span','mono r sc',fmtN(m.score)),el('span','mono r k',fmtN(m.kills)),el('span','mono r d',m.deaths==null?'-':fmtN(m.deaths)),kdEl(m.kd,'r'),
-     bar('activity','act'),bar('popularity','pop'),bar('experience','exp'),el('span','mono r',hm(m.seconds)));wrap.appendChild(row);
+     el('span','mono r',fmtN(m.rounds)),mapMedalsEl(m),el('span','mono r',hm(m.seconds)));wrap.appendChild(row);
     return wrap;}));};
   mSearch.oninput=drawMaps;drawMaps();
   // Match history
@@ -297,9 +321,74 @@ export function createTrackerUI(ctx){
   const lnBtn=btnEl('btn-outline btn-xs','copy_link',()=>copyText(lnBtn,url));const bRow=el('div','btn-line');bRow.append(bbBtn,lnBtn);
   side.appendChild(panel('',i18nEl('h2','','player_banner'),banner,i18nEl('p','hint','bannerHint'),bRow));
   side.insertBefore(pacPanel(p.name,panel),side.firstChild);
-  // The map table gets the full width; match history stays next to the side panels.
-  const main=el('div','jacket-main');main.append(dailyPanel,mhPanel,commentsPanel(p.name,panel));const cols=el('div','jacket-cols');cols.append(main,side);mapsPanel.classList.add('maps-wide');
-  box.replaceChildren(i18nEl('p','eyebrow','personnelJacket'),head,tiles,ind,mapsPanel,cols);}
+  mapsPanel.classList.add('maps-wide');
+  const book=p.medalBook||(p.medals||[]).map(m=>({id:m.id,tier:m.tier||3,value:m.value,steps:[]})),earnedN=book.filter(m=>m.tier>0).length;
+  // Hero: banner strip with up to 3 medals (highest tier first) like a showcase
+  const hero=el('div','jk-hero'),show=el('div','jk-showcase');
+  for(const m of [...book].filter(m=>m.tier>0).sort((a,b)=>b.tier-a.tier||(b.steps.length?1:0)-(a.steps.length?1:0)).slice(0,3)){const x=el('span','jk-slot');x.innerHTML=medalEmblem(m.id,m.tier);x.title=t(MEDAL_TEXT[m.id][0])+(m.steps.length?' · '+t(TIER_TEXT[m.tier]):'');show.appendChild(x);}
+  hero.appendChild(show);
+  // Matchmaking box next to the honor box (best placed mode; placement count otherwise)
+  const rd=p.ranked,modes=rd?.ratings?Object.entries(rd.ratings):[];const best=modes.filter(([,r])=>r.elo!=null).sort((a,b)=>b[1].elo-a[1].elo)[0];
+  const levelBadge=lv=>el('span','tkr-lv mono tkr-lv'+(lv||0),lv?String(lv):'-');
+  const mmBox=el('div','honor-box jk-mmbox');{const hh2=el('div','between');hh2.append(i18nEl('span','label','jkMM'),el('span','label hb-pos',rd?.season?.name||''));
+   const line=el('div','honor-line');if(best){const [mode,r]=best;const txt=el('div','honor-bar');txt.append(el('span','mono jk-elo',nf(r.elo)+' Elo'),el('span','hint',t('jkModeLevel',{m:mode,l:r.level})+(r.peak?' · '+t('jkPeak',{n:nf(r.peak)}):'')));line.append(levelBadge(r.level),txt);}
+   else{const pl=modes.find(([,r])=>r.matches>0);const txt=el('div','honor-bar');txt.append(el('span','hint',pl?t('jkPlacementLeft',{n:pl[1].placementLeft,m:pl[0]}):t('jkMMNone')));line.append(levelBadge(0),txt);}
+   mmBox.append(hh2,line);}
+  {const boxes=el('div','jk-boxes');hb.replaceWith(boxes);boxes.append(hb,mmBox);}
+  // Tabs
+  const TABS=[ ['overview','jkTabOverview'],['stats','jkTabStats'],['matches','jkTabMatches'],['medals','jkTabMedals',earnedN+' / '+book.length],['maps','jkTabMaps',String(p.maps.length)],['friends','jkTabFriends',String((p.friends||[]).length)]];
+  const tabBar=el('div','jk-tabs');tabBar.setAttribute('role','tablist');const views={};
+  // Overview: tiles, public servers + matchmaking cards, recent matches, side column
+  const recentPanel=el('section','panel');{const hd=el('div','panel-head');const more=el('button','btn btn-outline btn-xs',t('jkFullHistory'));more.type='button';more.onclick=()=>showTab('matches');hd.append(i18nEl('h2','','jkRecent'),more);
+   const list=el('div','match-list');const rows=[...p.matches.slice(0,5).map(m=>({at:m.at,server:m.server,map:m.map,kd:m.kills+' / '+m.deaths,score:fmtN(m.score),mm:false})),
+    ...((rd?.matches)||[]).filter(m=>m.status==='finished').slice(0,5).map(m=>({at:m.at,server:'Ranked '+m.mode,map:m.map,kd:m.kills==null?'-':m.kills+' / '+m.deaths,score:m.score?m.score[0]+' : '+m.score[1]:'-',mm:true,outcome:m.outcome,delta:m.delta}))].sort((a,b)=>b.at-a.at).slice(0,6);
+   if(!rows.length)list.appendChild(emptyEl('noMatchesYet'));
+   for(const m of rows){const r=el('div','hrow jk-rrow'+(m.outcome?' res-'+m.outcome:''));const w=el('div','who');w.append(el('span','sm',m.server),el('span','hint',m.map));
+    const ty=el('span','jk-type '+(m.mm?'mm':'pub'),m.mm?t('jkMM'):t('jkPublic'));const d=el('span','mono r jk-delta'+(m.delta>0?' up':m.delta<0?' down':''),m.delta==null?'':(m.delta>0?'+':'')+m.delta);
+    r.append(ctx.mapThumbEl(m.map),w,ty,el('span','hint',dateTime(m.at)),el('span','mono r',m.score),el('span','mono r',m.kd),d);list.appendChild(r);}
+   recentPanel.append(hd,list);}
+  const pubCard=el('section','panel jk-mode');{const hd=el('div','panel-head');hd.append(i18nEl('h2','','jkPublic'));const big=el('div','jk-big');big.append(insignia(s.rank,48),(()=>{const x=el('div');x.append(el('div','jk-bign',s.rank.name),el('div','hint',t('honorN',{n:s.honor.level})));return x;})());
+   const kv=el('div','jk-kv');for(const [k,v] of [['jkRounds',nf(s.rounds)],['kdLabel',p.tracked?fmtKD(s.kd):'-'],['jkHours',nf(Math.round(s.hours))+' h'],['jkTrackerPos',p.positions?'#'+nf(p.positions.global):'-']]){const x=el('div');x.append(el('b','mono',v),i18nEl('span','',k));kv.appendChild(x);}
+   pubCard.append(hd,big,kv);}
+  const mmCard=el('section','panel jk-mode mm');{const hd=el('div','panel-head');hd.append(i18nEl('h2','','jkMM'),el('span','label',rd?.season?.name||''));mmCard.appendChild(hd);
+   if(!modes.some(([,r])=>r.matches>0))mmCard.appendChild(emptyEl('jkMMNone'));
+   else{const list=el('div','jk-modes');for(const [mode,r] of modes){if(!r.matches)continue;const row=el('div','jk-moderow');const nm=el('b','',mode);
+     const info=el('span','hint',r.elo!=null?nf(r.elo)+' Elo · '+r.wins+'-'+r.losses+'-'+r.draws:t('jkPlacementLeft',{n:r.placementLeft,m:mode}));row.append(levelBadge(r.level),nm,info);list.appendChild(row);}
+    const fin=((rd?.matches)||[]).filter(m=>m.outcome).slice(0,5);if(fin.length){const fm=el('div','jk-form');fm.appendChild(i18nEl('span','label','jkLast'));for(const m of fin)fm.appendChild(el('i','jk-'+m.outcome,t(m.outcome==='win'?'jkWin':m.outcome==='loss'?'jkLoss':'jkDraw')));list.appendChild(fm);}
+    mmCard.appendChild(list);}}
+  const split=el('div','jk-split');split.append(pubCard,mmCard);
+  const tiles2=el('div','stat-tiles');tiles2.append(tile('jkRounds',fmtN(s.rounds),'',p.tracked?nf(Math.round(s.hours))+' h':t('noRoundsShort')),tile('kdLabel',p.tracked?fmtKD(s.kd):'-',p.tracked?'kdv '+kdTier(s.kd):'',t('roundsN',{n:nf(s.rounds)})),tile('honor',String(s.honor.level),'',s.rank.name),tile('jkMedalsCount',String(earnedN),'sc',earnedN+' / '+book.length));
+  const ovMain=el('div','jacket-main');ovMain.append(recentPanel,commentsPanel(p.name,panel));const ovCols=el('div','jacket-cols');ovCols.append(ovMain,side);
+  views.overview=[tiles2,split,ovCols];
+  views.stats=[tiles,ind,dailyPanel];
+  // Matches: public servers (tracked) and ranked matches
+  const rkPanel=el('section','panel');{const hd=el('div','panel-head');hd.appendChild(i18nEl('h2','','jkRankedMatches'));rkPanel.appendChild(hd);
+   const ms=((rd?.matches)||[]);if(!ms.length)rkPanel.appendChild(emptyEl('jkMMNone'));else{const list=el('div','match-list');
+    for(const m of ms){const r=el('div','hrow jk-rrow'+(m.outcome?' res-'+m.outcome:''));const w=el('div','who');w.append(el('span','sm','Ranked '+m.mode+' #'+m.id),el('span','hint',m.map));
+     const d=el('span','mono r jk-delta'+(m.delta>0?' up':m.delta<0?' down':''),m.delta==null?'-':(m.delta>0?'+':'')+m.delta);
+     r.append(ctx.mapThumbEl(m.map),w,el('span','jk-type mm',m.outcome?t(m.outcome==='win'?'jkWin':m.outcome==='loss'?'jkLoss':'jkDraw'):m.status),el('span','hint',dateTime(m.at)),el('span','mono r',m.score?m.score[0]+' : '+m.score[1]:'-'),el('span','mono r',m.kills==null?'-':m.kills+' / '+m.deaths),d);list.appendChild(r);}
+    rkPanel.appendChild(list);}}
+  views.matches=[mhPanel,rkPanel];
+  // Medals: every medal with its progress (earned ones on top in their order)
+  const mPanel=el('section','panel');{const hd=el('div','panel-head');const pr=el('div','jk-prog');pr.append(el('span','mono',earnedN+' / '+book.length),meterEl(book.length?100*earnedN/book.length:0,'var(--aac-gold)'));hd.append(i18nEl('h2','','medals'),pr);
+   const grid=el('div','jk-medals');for(const m of [...book].sort((a,b)=>(b.tier>0)-(a.tier>0))){const tiered=m.steps.length>0,done=tiered?m.tier>=m.steps.length:m.tier>0,next=tiered?m.steps[Math.min(m.tier,m.steps.length-1)]:null;
+    const c=el('div','jk-medal'+(m.tier>0?' earned':' locked'));c.appendChild(el('div','jk-got',m.tier>0?t('jkEarned'):''));const em=el('div','jk-em');em.innerHTML=medalEmblem(m.id,tiered?m.tier:(m.tier>0?3:0));
+    c.append(em,el('div','jk-mt',t(MEDAL_TEXT[m.id][0])),el('div','jk-md',t(MEDAL_TEXT[m.id][1])));
+    if(tiered){const tr=el('div','jk-tiers');for(let i=0;i<m.steps.length;i++)tr.appendChild(el('b',i<m.tier?'t'+(i+1):''));c.appendChild(tr);
+     c.appendChild(meterEl(done?100:100*Math.min(m.value,next)/next,'var(--aac-gold)'));const ft=el('div','jk-mp mono');ft.append(el('span','',done?t('jkComplete'):t('jkNextTier',{t:t(TIER_TEXT[m.tier+1]),n:nf(next)})),el('span','',nf(Math.floor(Math.min(m.value,next)))+' / '+nf(next)));c.appendChild(ft);}
+    grid.appendChild(c);}
+   mPanel.append(hd,grid,i18nEl('p','hint','jkMoreSoon'));}
+  views.medals=[mPanel];
+  views.maps=[mapsPanel];
+  // Friends: cards linking to their jackets
+  const fPanel=el('section','panel');{const hd=el('div','panel-head');hd.appendChild(i18nEl('h2','','jkTabFriends'));fPanel.appendChild(hd);const fr=p.friends||[];
+   if(!fr.length)fPanel.appendChild(emptyEl('jkNoFriends'));else{const g=el('div','jk-friends');for(const n of fr){const a=el('a','jk-friend');a.href=ctx.hrefPlayer(n);const av2=el('span','avatar s64');ctx.paintAvatar(av2,{username:n});a.append(av2,el('span','jk-fn',n));g.appendChild(a);}fPanel.appendChild(g);}}
+  views.friends=[fPanel];
+  const body=el('div','jk-body');
+  const showTab=k=>{if(!views[k])k='overview';jacketTab=k;for(const b of tabBar.children)b.setAttribute('aria-selected',String(b.dataset.tab===k));body.replaceChildren(...views[k]);if(k==='stats')window.dispatchEvent(new Event('resize'));};
+  for(const [k,key,n] of TABS){const b=el('button','jk-tab');b.type='button';b.setAttribute('role','tab');b.dataset.tab=k;b.appendChild(i18nEl('span','',key));if(n)b.appendChild(el('small','mono',n));b.onclick=()=>showTab(k);tabBar.appendChild(b);}
+  head.appendChild(tabBar);
+  box.replaceChildren(i18nEl('p','eyebrow','personnelJacket'),hero,head,body);showTab(jacketTab);}
 
  // Tracker: Players / Ranks / Clans
  const rk={tab:'players',period:'all',country:'',map:'',q:'',page:1,sort:null};let rkReq=0,rkData=null,rkBox=null;const $=s=>rkBox.querySelector(s),$$=s=>[...rkBox.querySelectorAll(s)];

@@ -4594,5 +4594,125 @@
  "sb2CardHint": {
   "en": "Round stats from the server. The full profile is in the Tracker.",
   "pl": "Statystyki rundy z serwera. Pełny profil jest w Trackerze."
+ },
+ "jkTabOverview": {
+  "en": "Overview",
+  "pl": "Przegląd"
+ },
+ "jkTabStats": {
+  "en": "Stats",
+  "pl": "Statystyki"
+ },
+ "jkTabMatches": {
+  "en": "Matches",
+  "pl": "Mecze"
+ },
+ "jkTabMedals": {
+  "en": "Medals",
+  "pl": "Medale"
+ },
+ "jkTabMaps": {
+  "en": "Maps",
+  "pl": "Mapy"
+ },
+ "jkTabFriends": {
+  "en": "Friends",
+  "pl": "Znajomi"
+ },
+ "jkPublic": {
+  "en": "Public servers",
+  "pl": "Serwery publiczne"
+ },
+ "jkMM": {
+  "en": "Matchmaking",
+  "pl": "Matchmaking"
+ },
+ "jkMMNone": {
+  "en": "No ranked matches yet",
+  "pl": "Brak meczów w matchmakingu"
+ },
+ "jkPlacementLeft": {
+  "en": "{n} placement matches left ({m})",
+  "pl": "Zostało {n} meczów kwalifikacyjnych ({m})"
+ },
+ "jkRecent": {
+  "en": "Recent matches",
+  "pl": "Ostatnie mecze"
+ },
+ "jkFullHistory": {
+  "en": "Full history",
+  "pl": "Pełna historia"
+ },
+ "jkRankedMatches": {
+  "en": "Ranked matches",
+  "pl": "Mecze matchmakingu"
+ },
+ "jkEarned": {
+  "en": "Earned",
+  "pl": "Zdobyto"
+ },
+ "jkNextTier": {
+  "en": "{t} at {n}",
+  "pl": "{t} od {n}"
+ },
+ "jkComplete": {
+  "en": "Complete",
+  "pl": "Ukończono"
+ },
+ "jkMapMedals": {
+  "en": "Map medals",
+  "pl": "Medale mapy"
+ },
+ "jkMapRounds": {
+  "en": "Rounds played on the map: {v} / {n}",
+  "pl": "Rundy na tej mapie: {v} / {n}"
+ },
+ "jkNoFriends": {
+  "en": "No friends yet",
+  "pl": "Brak znajomych"
+ },
+ "jkLast": {
+  "en": "Last",
+  "pl": "Ostatnie"
+ },
+ "jkPeak": {
+  "en": "peak {n}",
+  "pl": "najwyżej {n}"
+ },
+ "jkMedalsCount": {
+  "en": "Medals",
+  "pl": "Medale"
+ },
+ "jkRounds": {
+  "en": "Rounds",
+  "pl": "Rundy"
+ },
+ "jkHours": {
+  "en": "Played",
+  "pl": "Czas gry"
+ },
+ "jkTrackerPos": {
+  "en": "Tracker",
+  "pl": "Tracker"
+ },
+ "jkWin": {
+  "en": "W",
+  "pl": "W"
+ },
+ "jkLoss": {
+  "en": "L",
+  "pl": "P"
+ },
+ "jkDraw": {
+  "en": "D",
+  "pl": "R"
+ },
+ "jkModeLevel": {
+  "en": "{m} · level {l}",
+  "pl": "{m} · poziom {l}"
+ },
+ "jkMoreSoon": {
+  "en": "More medals are coming: kills in one round, objectives, rounds won and headshots, also for every map.",
+  "pl": "Wkrótce kolejne medale: zabójstwa w jednej rundzie, objective, wygrane rundy i headshoty, także dla każdej mapy."
  }
 }
