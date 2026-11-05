@@ -279,8 +279,8 @@ function CollectTeam(int Team, out array<PlayerReplicationInfo> Out)
 function float DrawTeam(Canvas C, float X, float Y, float W, int Team, string Label, color TeamCol, PlayerReplicationInfo Me)
 {
 	local array<PlayerReplicationInfo> List;
-	local int i, Total, R;
-	local float RowH, HeadH, CY, ColW, NameX, IconS, TH;
+	local int i, Total, R, Living;
+	local float RowH, HeadH, CY, ColW, NameX, IconS, TH, BadgeX, BadgeW, BlockH;
 	local string PlayerCount;
 	local PlayerReplicationInfo P;
 	local color Col;
@@ -288,24 +288,31 @@ function float DrawTeam(Canvas C, float X, float Y, float W, int Team, string La
 
 	CollectTeam(Team, List);
 	for (i = 0; i < List.Length; i++)
-		Total += List[i].Score_Total;
+ {
+  Total += List[i].Score_Total;
+  if (!List[i].bDead) Living++;
+ }
 
 	SetFont(C, "AAFontSmall");
 	TH = TextH(C);
 	RowH = TableRowH;
-	HeadH = FMax(TH * 2.2, 34);
-	ColW = W * 0.065;
-
-	// block: glass, team colour bar on the left
-	Panel(C, X, Y, W, HeadH + TH * 1.6 + RowH * Max(List.Length, 1) + 8, 10, cBlock);
-	Box(C, X, Y + 10, 3, HeadH + TH * 1.6 + RowH * Max(List.Length, 1) - 12, TeamCol);
-
-	// head: team name, players, total score
-	SetFont(C, "AAFontHeader");
-	Txt(C, Label, X + 16, Y + (HeadH - TextH(C)) / 2, TeamCol);
-	TxtR(C, string(Total), X + W - 14, Y + (HeadH - TextH(C)) / 2, cText);
-	SetFont(C, "AAFontSmall");
-	CY = Y + HeadH;
+ HeadH = 8;
+ BadgeX = X;
+ BadgeW = 130;
+ X += BadgeW + 14;
+ W -= BadgeW + 14;
+ ColW = W * 0.065;
+ BlockH = FMax(114, HeadH + TH * 1.6 + RowH * Max(List.Length, 1) + 8);
+ // Team identity is beside the roster, matching the supplied reference hierarchy.
+ Panel(C, BadgeX, Y, BadgeW, BlockH, 8, cBlock);
+ Box(C, BadgeX, Y + 8, 2, BlockH - 16, TeamCol);
+ SetFont(C, "AAFontHeader");
+ Txt(C, Fit(C, Label, BadgeW - 24), BadgeX + 12, Y + 12, TeamCol);
+ SetFont(C, "AAFontSmall");
+ Txt(C, string(Living) $ " / " $ string(List.Length) $ " alive", BadgeX + 12, Y + 48, cText2);
+ Txt(C, "TOTAL", BadgeX + 12, Y + 77, cMuted);
+ NumR(C, string(Total), BadgeX + BadgeW - 12, Y + 77, cText);
+ CY = Y + HeadH;
 
 	// Original AA scoring points, in the supplied design's order.
 	Txt(C, "HONOR", X + 16, CY, cMuted);
@@ -317,15 +324,12 @@ function float DrawTeam(Canvas C, float X, float Y, float W, int Team, string La
 	TxtR(C, "KIA", X + W - 14 - ColW * 2, CY, cMuted);
 	TxtR(C, "ROE", X + W - 14 - ColW * 1, CY, cMuted);
 	TxtR(C, "Ping", X + W - 14 - ColW * 0, CY, cMuted);
-	PlayerCount = Repl(T("sb2Players"), "{n}", string(List.Length));
-	if (List.Length == 1) PlayerCount = "1 player";
-	TxtR(C, PlayerCount, X + W - 14 - ColW * 6.2, Y + (HeadH - TH) / 2, cText2);
 	CY += TH * 1.6;
 
 	if (List.Length == 0)
 	{
 		Txt(C, T("sb2NoPlayers"), X + 16, CY + (RowH - TH) / 2, cMuted);
-		return CY + RowH + 8;
+		return Y + BlockH;
 	}
 	IconS = RowH - 6;
 	for (i = 0; i < List.Length; i++)
@@ -382,7 +386,24 @@ function float DrawTeam(Canvas C, float X, float Y, float W, int Team, string La
 	}
 	RowLeft = X;
 	RowRight = X + W;
-	return CY + 8;
+	return Y + BlockH;
+}
+
+function string TeamLabel(int Index, string Fallback)
+{
+ local string Label, TournamentName;
+ local HumanController HC;
+ if (PlayerOwner() == None || Index < 0 || Index > 1) return Fallback;
+ // Match original AAGameMenu_Score.InitComponent, including tournament names.
+ Label = PlayerOwner().Level.TeamName[Index];
+ if (Label == "") Label = Fallback;
+ HC = HumanController(PlayerOwner());
+ if (HC != None && HC.bTournamentServer)
+ {
+  TournamentName = HC.GetTeamName(Index);
+  if (TournamentName != "") Label = Label $ " [" $ TournamentName $ "]";
+ }
+ return Label;
 }
 
 function DrawTable(Canvas C, float L, float T0, float W, float H)
@@ -422,13 +443,13 @@ function DrawTable(Canvas C, float L, float T0, float W, float H)
 
 	if (MyTeam == 0 || MyTeam == 1)
 	{
-		Y = DrawTeam(C, L, Y, W, A, T("sb2YourTeam"), cBlue, Me);
-		Y = DrawTeam(C, L, Y + 14, W, B, T("sb2EnemyTeam"), cRed, Me);
+		Y = DrawTeam(C, L, Y, W, A, TeamLabel(A, T("sb2YourTeam")), cBlue, Me);
+		Y = DrawTeam(C, L, Y + 14, W, B, TeamLabel(B, T("sb2EnemyTeam")), cRed, Me);
 	}
 	else
 	{
-		Y = DrawTeam(C, L, Y, W, 0, Repl(T("sb2TeamN"), "{n}", "1"), cBlue, Me);
-		Y = DrawTeam(C, L, Y + 14, W, 1, Repl(T("sb2TeamN"), "{n}", "2"), cRed, Me);
+		Y = DrawTeam(C, L, Y, W, 0, TeamLabel(0, Repl(T("sb2TeamN"), "{n}", "1")), cBlue, Me);
+		Y = DrawTeam(C, L, Y + 14, W, 1, TeamLabel(1, Repl(T("sb2TeamN"), "{n}", "2")), cRed, Me);
 	}
 
 	// spectators

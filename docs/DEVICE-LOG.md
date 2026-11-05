@@ -3,6 +3,44 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-05 [MAC] Round metadata inspection
+
+- Original Engine.GameReplicationInfo exposes RemainingTime, RoundsPerMatch and RemainingRounds, plus Teams[2].
+  These are candidates for the header timer/round counter; exact current-round timing semantics still need
+  original HUD script or a controlled round-transition test. They do not establish per-team wins.
+- Reflection evidence saved outside git: /Users/pracaai/Documents/AAC-dev-scratch/ucc/dump-game-replication.txt.
+
+## 2026-11-05 [MAC] Team side-panel layout in progress
+
+- DrawTeam now places a 130 px team panel beside the roster with original-map team label, living/total count
+  from PRI.bDead and summed Score_Total. No fabricated round-win number: mapping still needs confirmation.
+- Build passes, package 6,360,860 bytes SHA256 cee4e82c9b792a10dd236d79e3c2ef0c42161491c15abb7e432561e6fcb105bc.
+  Installed in isolated ingame-ui-runtime and own Native Design Test restarted. Browser client loading;
+  visual layout/overflow check is pending. Full npm test launched in design-side-badges-tests.log.
+- Prior team-label full tests completed successfully. Side-panel geometry still needs full roster and compact tests.
+
+## 2026-11-05 [MAC] Original team-label semantics verified
+
+- Disassembled original AAGameMenu_Score.InitComponent: captions come from Level.TeamName[0/1], with
+  HumanController.GetTeamName(index) appended in brackets on tournament servers. Therefore the prior
+  TeamInfo.TeamName candidate was not an exact match and has been replaced before deployment.
+- AAOScore.TeamLabel now follows that original behavior, with a fallback only for empty map labels.
+  Build passes: 6,360,706 bytes, sha256 f83b6b064c8a49c055bcfeca58b53dd0f250dd58adcdb51c59d651071952cbc4.
+- Evidence dump stays outside git: /Users/pracaai/Documents/AAC-dev-scratch/ucc/dis-score-init.txt.
+  Round-win field semantics still unresolved; no speculative round count added. Local runtime not yet updated.
+
+## 2026-11-05 [MAC] Team labels and close-button verification
+
+- Native game test confirms quick-view X closes the card, in addition to outside click. Current live local
+  test package remains the anchored-card build from the prior entry.
+- Inspected original Engine.TeamInfo and AGP_Interface.AAGameMenu_Score via compiler reflection.
+  TeamInfo has TeamName, Score, teamScore and TeamIndex. Do not infer rounds won from a field name alone.
+- AAOScore now prefers GRI.Teams[index].TeamName, with existing captions only if unavailable.
+  Compiles successfully; not yet installed or visually checked. Package sha256
+  ed66318d9f1b70d9f847cb293f67f3bbdd131ddad10643ef773349c48193e4ff.
+- Remaining: confirm round-score semantics from original script, implement side badges and full layout,
+  actionable quick-view controls, then resolution/full-roster/native-client checks.
+
 ## 2026-11-05 [MAC] Anchored player card in progress
 
 - Replaced full-page card rendering with a native panel drawn after the scoreboard. Resolve selected PRI's
