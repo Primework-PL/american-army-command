@@ -802,6 +802,10 @@ function LayoutMenuChrome(Canvas C)
  StyledPage.c_Tabs.WinWidth = 1 - 2 * Edge / C.SizeX;
  StyledPage.c_Tabs.TabHeight = TabPixels / C.SizeY;
  LayoutFooter(C);
+ // The tab panel must end before the footer, including its mouse-capture area.
+ if (StyledPage.i_MidGamePanel != None)
+  StyledPage.c_Tabs.WinHeight = FMax(TabPixels,
+   StyledPage.i_MidGamePanel.ActualTop() - 12 - Edge) / C.SizeY;
 }
 
 // ---- frame / input --------------------------------------------------------------------------------------------
@@ -926,14 +930,14 @@ function bool InternalOnClick(GUIComponent Sender)
   CardPRI = None;
 	}
 	if (MX < RowLeft || MX > RowRight)
-		return true;
+		return false;
 	for (i = 0; i < NumRows; i++)
 		if (MY >= RowTop[i] && MY < RowBottom[i])
 		{
 			CardPRI = RowPRI[i];
-			break;
+			return true;
 		}
-	return true;
+	return false;
 }
 
 defaultproperties

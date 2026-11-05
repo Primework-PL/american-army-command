@@ -3,6 +3,18 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-05 [MAC] Footer input ownership correction
+
+- Repeated Settings targeting after round transition still did not navigate on localca6a74d5. No claim of
+  verified action; cursor targeting vs control capture not fully isolated. Round transition closed menu once.
+- Found AAOScore.InternalOnClick always returnedtrue even outside rows/card/scrollbar. It now reportsfalse
+  for unhandled clicks andtrue only when handling a row or card/scroll action.
+- Bound c_Tabs.WinHeight above footer (12px clearance) to keep its capturing panel out of footer hit area.
+  Existing native delegates unchanged. This addresses a concrete ownership problem; Settings root cause
+  is not proven until runtime retest.
+- Fixture6a0e9e29 (17120733 bytes), UCC success2332 lines322 statements. Full npm test exit0,
+  /tmp/aac-footer-input-tests.log; diff clean. Not installed: runtime stillca6a74d5.
+
 ## 2026-11-05 [MAC] Footer runtime verified; long captions corrected in source
 
 - Installed fixtureca6a74d5 locally8945, restarted server, browser joined relay10.88.0.41. Pushed47b4966.
