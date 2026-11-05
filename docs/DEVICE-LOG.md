@@ -3,6 +3,11 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-05 [MAC] Sparse native layout diagnostic built
+
+- Added --sparse-layout requiring --preview-layout and --layout-fixture. Generated scratch fixture spawns2team actors (one each); original preview source and shipping package untouched. Separate build/layout-sparse output; exact spawn/cleanup anchors checked before substitution.
+- Compile PASS eb8c025480b1c5eb7ddaaa47801e400425bc7daa7573dabfe347b7cac680bb23,18546182bytes. Root npm test PASS /tmp/aac-sparse-tests.log; build /tmp/aac-sparse-build.log. Runtime checks next. Preserve normal preview6dbc3b82 for restoration after test.
+
 ## 2026-11-05 [MAC] Reserve actual emblem/Alive height for short teams
 
 - Found TeamMinHeight still150compact/170normal after owner restored Alive and top alignment. Actual content needs168.2compact/190.8normal using atlas small-font heights17/18; old minima could let Alive cross the block on sparse/empty rosters.
