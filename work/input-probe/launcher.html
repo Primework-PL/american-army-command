@@ -243,10 +243,8 @@
       </div>
     </div>
     <div class="filters">
-      <div class="seg" role="group" aria-label="Server type" data-i18n-aria="server_type">
-        <button type="button" class="btn" data-type="all" aria-pressed="true" data-i18n="all">All</button>
-        <button type="button" class="btn" data-type="official" aria-pressed="false" data-i18n="official">Official</button>
-        <button type="button" class="btn" data-type="community" aria-pressed="false" data-i18n="community">Community</button>
+      <div class="seg" role="group" aria-label="Favorite servers">
+        <button type="button" class="btn" id="sbFavorites" aria-pressed="false">Favorites <span id="sbFavoritesCount">0</span></button>
       </div>
       <input type="search" class="input" id="sbSearch" data-i18n-placeholder="search_server_or_map" placeholder="Search server or map" aria-label="Search server or map">
       <div class="pick" id="sbMapPick"><button type="button" class="input pick-btn" id="sbMapBtn" aria-haspopup="listbox" aria-expanded="false"></button><div class="pick-pop maps hidden" id="sbMapPop" role="listbox" aria-label="Map" data-i18n-aria="map_2"></div></div>
@@ -259,7 +257,8 @@
       </div>
       <aside class="server-detail" aria-label="Server details" data-i18n-aria="server_details" id="serverDetail">
         <div class="detail-map" id="sdMap"><span class="map-name" id="sdMapName"></span></div>
-        <div class="detail-name"><div class="row"><img id="sdFlag" class="flag" alt=""><span id="sdName"></span></div><span class="mono addr" id="sdAddr"></span></div>
+        <div class="detail-name"><div class="row"><img id="sdFlag" class="flag" alt=""><span id="sdName"></span>
+        <button type="button" class="btn" id="sdFavorite">Add to Favorites</button></div><span class="mono addr" id="sdAddr"></span></div>
         <div class="detail-figures">
           <div><span class="label" data-i18n="players_2">Players</span><span class="mono" id="sdPlayers">-</span></div>
           <div><span class="label" data-i18n="round">Round</span><span class="mono" id="sdRound">-</span></div>

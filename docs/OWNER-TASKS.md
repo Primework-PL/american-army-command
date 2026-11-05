@@ -19,7 +19,7 @@ Remove Battle Buddy entirely from the new native menu, including footer and sele
 Keep Add to Favorites for servers. Replace Servers All / Official / Community segmented filter with
 one Favorites toggle and saved-count badge: off shows all, on shows favorites. Favorites must share
 account state across browser/launcher; connect native favorite action rather than creating unrelated lists.
-Status: native removal built; account storage, Servers control, native bridge and cross-client tests pending.
+Status: native removal, account storage/API and Servers Favorites toggle/count built; local UI verification, native bridge and cross-client tests pending.
 
 ### Player card replacement — owner package, 5 Nov 2026
 

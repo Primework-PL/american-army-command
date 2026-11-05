@@ -374,6 +374,8 @@ class Handler(SimpleHTTPRequestHandler):
     try:since=int(q.get('since') or 0)
     except ValueError:since=0
     ks=RELAY.kill_events(str(q.get('server',''))[:15],since);return self._json(200,{'kills':ks,'last':ks[-1]['n'] if ks else since})
+   if method=='GET' and path=='/api/server-favorites':
+    return self._json(200,{'favorites':ACCOUNTS.server_favorites(t)})
    if method=='GET' and path=='/api/servers':
     # Every dedicated server currently published on the relay (browser and native players share them).
     live=[{'id':'srv:'+x['address'],'name':x['name'] or 'AAC Server','map':map_title(x['map']),'mapPackage':x['map'],'gameClass':x['game'],'address':x['address'],
@@ -496,6 +498,8 @@ class Handler(SimpleHTTPRequestHandler):
     u=ACCOUNTS.user(t);PAC.gate_check(self._ip(),b.get('hwid'),b.get('macs'));PAC.record(u,self._ip(),b.get('source') or 'game',b.get('hwid'),b.get('macs'))
     return self._json(200,{'ticket':ACCOUNTS.game_ticket(t)})
    if path=='/api/logout':ACCOUNTS.logout(t);return self._json(200,{'ok':True},cookie='')
+   if path=='/api/server-favorites':
+    return self._json(200,{'favorites':ACCOUNTS.server_favorites(t,b.get('endpoint',''),b.get('enabled'))})
    if path=='/api/settings':
     # Custom ini files with banned values (settings_policy.py) are refused, and staff get an Anticheat report.
     if isinstance(b.get('ini'),dict):

@@ -3,6 +3,13 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-05 [MAC] Account-backed server favorites and Servers toggle implemented
+
+- Accounts.server_favorites adds/removes one normalized host:port under account lock; GET/POST /api/server-favorites use current authenticated account.200entry bound, port/type/path validation, idempotent operations. Stable native endpoint chosen instead of relay virtual IP; servers without native endpoint/port and demo entries cannot be saved.
+- Servers replaces All/Official/Community with Favorites count/pressed toggle. Off lists all; on intersects saved endpoints with current search/map/country filters. Detail pane Add to Favorites / Remove Favorite saves through API and only updates on response; errors surface. Count includes saved offline endpoints. Account-switch response guards and list reset prevent previous user's list persisting in UI.
+- Added account persistence/normalization/idempotence/isolation/invalid-input tests. First root npm test PASS (/tmp/aac-favorites-tests.log). Final root run after account-switch guard PASS exit0 (/tmp/aac-favorites-final-tests.log). Syntax and diff checks PASS.
+- Not deployed or browser-verified: running backend8945 predates new route and needs controlled restart before UI tests. Native in-game Favorite Server still uses original service and is NOT connected to account favorites yet; that bridge and desktop/native checks remain required. No global-completion claim.
+
 ## 2026-11-05 [MAC] New player-card package ingested; CLASS and Battle Buddy removal built
 
 - Read new ZIP README first, then data-contract, CSS and JS. Full safe extraction: AAC-dev-scratch/player-card-reference/aao285-player-card. Stored README/data-contract/strings in design/player-card. Prototype calls are demo stubs, not evidence of real integration. English remains owner requirement despite optional Polish in reference.

@@ -372,7 +372,8 @@ function paintReview(){let b=document.getElementById('reviewBar');const st=me?.r
  if(!rej){const x=el('button','rv-x');x.type='button';x.setAttribute('aria-label',t('rvHide'));x.title=t('rvHide');x.innerHTML=svg('<path d="M6 15l6-6 6 6" transform="rotate(180 12 12)"/>');
   x.onclick=e=>{e.stopPropagation();sessionStorage.setItem('aaReviewMini','1');paintReview();};kids.push(x);}
  b.replaceChildren(...kids);}
-async function refreshMe(){try{me=await api('me');}catch{me=null;}
+async function refreshMe(){const priorUser=me?.username;try{me=await api('me');}catch{me=null;}
+ if(priorUser!==me?.username)serverFavorites=new Set();
  paintReview();
  DESKTOP?.gate({signedIn:!!me,name:me?.username||''}).catch(()=>{});
  OFFLINE?.signedIn(!!me);// phones: Game files screen after sign-in (offline-files.mjs)
@@ -408,7 +409,27 @@ const TRAINING_PICS=new Set(["BRM_range", "ES2McKenna", "Eagle_Tower", "JavelinT
 const PH_TONES=['#2b3138','#2a2f37','#352e23','#2b3440','#30332b','#2e2a33'];
 const placeholder=m=>{const w=m.replace(/[^A-Za-z0-9 ]+/g,' ').trim().split(/\s+/).filter(x=>x&&x!=='SF');return (w.length>1?w[0][0]+w[1][0]:w[0].slice(0,2)).toUpperCase();};
 const countryName=c=>{try{return new Intl.DisplayNames([lang],{type:'region'}).of(c.toUpperCase());}catch{return c.toUpperCase();}};
-const sbFilter={type:'all',q:'',map:'',country:'',hideEmpty:false,hideFull:false};
+const sbFilter={favorites:false,q:'',map:'',country:'',hideEmpty:false,hideFull:false};
+let serverFavorites=new Set(),favoriteBusy=false;
+function favoriteEndpoint(s){
+ if(!s||s.demo)return '';
+ if(s.nativeAddress)return String(s.nativeAddress).toLowerCase();
+ return s.publicPort>0?location.hostname.toLowerCase()+':'+s.publicPort:'';
+}
+async function refreshFavorites(){
+ if(!me){serverFavorites=new Set();return;}
+ const owner=me.username;
+ const d=await api('server-favorites');if(me?.username===owner)serverFavorites=new Set(d.favorites||[]);
+}
+async function toggleServerFavorite(){
+ const s=servers.find(x=>x.id===selectedServer),endpoint=favoriteEndpoint(s);
+ if(!me||!endpoint||favoriteBusy)return;
+ const owner=me.username;
+ favoriteBusy=true;renderDetail();
+ try{const d=await api('server-favorites',{endpoint,enabled:!serverFavorites.has(endpoint)});if(me?.username===owner)serverFavorites=new Set(d.favorites);}
+ catch(e){toast(e.message);}
+ finally{favoriteBusy=false;renderServers();}
+}
 // Order: by default the fullest servers first (then lower ping); Players and Ping headers switch the order, ↺ restores it.
 const sbSort={key:'players',dir:'desc'};const sortDefault=()=>sbSort.key==='players'&&sbSort.dir==='desc';
 function demoServers(){const real=new Set(servers.filter(s=>!s.demo).map(s=>s.name));
@@ -427,19 +448,20 @@ function showMaintenance(m){maint=m&&!m.done?{...m,until:Date.now()+m.secondsLef
  paint();if(!maintTimer)maintTimer=setInterval(paint,1000);}
 setInterval(()=>{if(document.hidden)return;api('servers').then(d=>showMaintenance(d.maintenance)).catch(()=>{});},45000);
 async function refreshServers(){const t0=performance.now();let real=[];
+ try{await refreshFavorites();}catch{serverFavorites=new Set();}
  try{const d=await api('servers');showMaintenance(d.maintenance);const rtt=Math.round(performance.now()-t0);real=d.servers.map(s=>({...s,ping:s.ping??rtt,thumb:mapThumbKey(s.map)}));online=d.online;$('#onlineCount').textContent=d.online;$('#hubOnline').textContent=d.online;}catch{}
  servers=real;// only servers that really run (the design's sample servers are no longer listed)
  if(!servers.some(s=>s.id===selectedServer))selectedServer=servers[0]?.id??null;
  renderServers();refreshFriendsInGame();}
 async function refreshFriendsInGame(){if(!me?.friends?.length){friendsInGame=0;return renderHeader();}
  const ps=await Promise.all(me.friends.map(n=>api('profile/'+encodeURIComponent(n)).catch(()=>null)));friendsInGame=ps.filter(p=>p?.inGame).length;renderHeader();}
-function renderHeader(){$('#sbOnline').textContent=online;$('#sbServers').textContent=servers.length;$('#sbFriends').textContent=friendsInGame;
+function renderHeader(){$('#sbFavoritesCount').textContent=serverFavorites.size;$('#sbFavorites').setAttribute('aria-pressed',String(sbFilter.favorites));$('#sbOnline').textContent=online;$('#sbServers').textContent=servers.length;$('#sbFriends').textContent=friendsInGame;
  // Players online: green when anyone is on, neutral otherwise. Servers and friends: green when there are some, red when none.
  const mark=(id,n,redWhenZero)=>{const el=$(id);el.classList.toggle('up',n>0);el.classList.toggle('down',redWhenZero&&!(n>0));};
  mark('#figOnline',online,false);mark('#figServers',servers.length,true);mark('#figFriends',friendsInGame,true);
  document.querySelector('.hub-online')?.classList.toggle('up',online>0);}
 function visibleServers(){const q=sbFilter.q.trim().toLowerCase();return servers.filter(s=>
- (sbFilter.type==='all'||(sbFilter.type==='official')===!!s.official)&&(!q||s.name.toLowerCase().includes(q)||s.map.toLowerCase().includes(q))&&
+ (!sbFilter.favorites||serverFavorites.has(favoriteEndpoint(s)))&&(!q||s.name.toLowerCase().includes(q)||s.map.toLowerCase().includes(q))&&
  (!sbFilter.map||s.map===sbFilter.map)&&(!sbFilter.country||s.country===sbFilter.country)&&!(sbFilter.hideEmpty&&s.players===0)&&!(sbFilter.hideFull&&s.players>=s.maxPlayers))
  // Servers you can actually join come before the design samples (DEMO), whatever the sort column.
  .sort((a,b)=>{if(!!a.demo!==!!b.demo)return a.demo?1:-1;const m=sbSort.dir==='desc'?-1:1;if(sbSort.key==='ping')return m*((a.ping??9999)-(b.ping??9999))||(b.players-a.players);
@@ -506,6 +528,8 @@ function renderDetail(){const s=servers.find(x=>x.id===selectedServer);$('#serve
  else mapBox.style.background=PH_TONES[[...s.map].reduce((a,c)=>a+c.charCodeAt(0),0)%PH_TONES.length];
  $('#sdMapName').textContent=s.map;const flag=$('#sdFlag');flag.src='launcher/assets/flags/'+s.country+'.svg';flag.alt=countryName(s.country);
  $('#sdName').textContent=s.name;
+ $('#sdFavorite').textContent=serverFavorites.has(favoriteEndpoint(s))?'Remove Favorite':'Add to Favorites';
+ $('#sdFavorite').disabled=!me||!favoriteEndpoint(s)||favoriteBusy;
  // the public UDP game port of this server for the original game on PC (each server has its own; /api/servers publicPort)
  const pc=s.address&&s.publicPort>0?' · '+t('pcAddress')+' '+(s.nativeAddress||location.hostname+':'+s.publicPort):'';
  $('#sdAddr').textContent=(s.address||'')+pc;$('#sdAddr').classList.toggle('hidden',!s.address);
@@ -522,7 +546,8 @@ function renderDetail(){const s=servers.find(x=>x.id===selectedServer);$('#serve
  $('#sdAdminBox').classList.toggle('hidden',!(s.official&&!s.demo&&['game_admin','head_admin','owner'].includes(me?.staff?.role)));
  $('#playGo').disabled=s.demo||full||running;}
 let running=false;
-$$('#play .seg [data-type]').forEach(b=>b.onclick=()=>{sbFilter.type=b.dataset.type;$$('#play .seg [data-type]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));renderServers();});
+$('#sbFavorites').onclick=()=>{sbFilter.favorites=!sbFilter.favorites;renderServers();};
+$('#sdFavorite').onclick=toggleServerFavorite;
 $('#sbSearch').oninput=e=>{sbFilter.q=e.target.value;renderServers();};
 
 $('#sbRefresh').onclick=async()=>{const b=$('#sbRefresh');if(b.classList.contains('spin'))return;b.classList.add('spin');const t=Date.now();try{await refreshServers();}finally{setTimeout(()=>b.classList.remove('spin'),Math.max(0,600-(Date.now()-t)));}};
