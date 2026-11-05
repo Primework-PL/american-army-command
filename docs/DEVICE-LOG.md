@@ -3,6 +3,20 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-05 [MAC] Six-stage runtime identifies substantial chrome rendering cost
+
+- Installed profile44e49d2a on isolated8945, restarted local synthetic server, browser joined relay10.88.0.37.
+  Commit9ce95fb pushed. Diagnostic package remains local only.
+- Same camera/session observations: phase1(no atlas text)17FPS, phase2(no scoreboard surfaces)14FPS;
+  phase4(chrome only, scoreboard body skipped)31–32FPS; phase5(scoreboard body and custom chrome draws skipped)48FPS.
+  Phase3(no button surfaces but full table) not captured yet. Values are UI-counter samples, not averaged benchmarks.
+- Screenshots /tmp/aac-profile-chrome-only.png and /tmp/aac-profile-empty-menu.png. Native original footer
+  frame/dropdown remain in phase5, original GUI processing remains; near-gameplay FPS returns when custom draws skip.
+- Actionable result: custom button rendering alone is substantial (~31–32 versus48FPS). Current rounded
+  button surface uses13 fill strips plus26 border strips (radius6), around39draws/button before caption glyphs.
+  Next reduce this submission count using reusable corner/edge textures while retaining radius/color/alpha.
+  This finding does not justify removing buttons, fonts, transparency, or changing the owner's reference.
+
 ## 2026-11-05 [MAC] Separate chrome and scoreboard profiling stages
 
 - Expanded local profile cycle to6 phases: previous0full/1no atlas text/2no scoreboard surfaces;
