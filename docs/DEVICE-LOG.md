@@ -3,6 +3,23 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-05 [MAC] Native-font runtime works; calibrated probe awaits comparison
+
+- First native-font probe26b3e449 joined successfully on WebGL1280x960. Full table
+ about15FPS sample vs earlier atlas12–13FPS (not controlled benchmark). Fonts are visibly
+ too large (~4/3 scale), so this probe is NOT design-faithful or a production candidate.
+ Screenshot /tmp/aac-native-font-probe-uncalibrated.png.
+- Editor.dll's own property strings expose USize/VSize and Height. Second scratch probe
+ sets Height=referenceSize*0.75 and USize=VSize=512. Compiler accepts fractional heights;
+ each small/body face now one texture (was2), heading1(was3), wins3(was18), compact wins2(was10).
+- Calibrated probe2fdbdcf8 size24029327 copied to font-probe/AAO285UI-calibrated.u and
+ installed atomically into8945 runtime. Only isolated server restarted: session59292,
+ LOCAL UI FONT TEST - synthetic roster. Reload/rejoin browser, renderer=webgl, inspect
+ exact text sizes/placement, then FPS. Do not rebuild normal package before preserving
+ scratch experiment; sources and compile-calibrated.log retained in ucc/font-probe.
+- Normal repository code remains atlas-based apart from the fitted-width fixb773a35,
+ pushed. Prototype private-font import is scratch-only. No public server changes.
+
 ## 2026-11-05 [MAC] Native-font experiment compiles; width fitting corrected
 
 - AAOScore.Fit now returns empty when even the ellipsis cannot fit, instead of one
