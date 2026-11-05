@@ -1933,8 +1933,8 @@ $('#exitGame').onclick=()=>leaveGame('exit');
 //   torn down anyway (message after the reload). Nothing waits on the engine.
 // - The engine stops (LIVE_STOPPED) or sends no frame report for 25 s while playing: a panel over the game offers
 //   "Back to the launcher" and "Report a bug" (the stall panel goes away by itself when frames come back).
-// - Settings: the game's in-game menu Settings button (worker: GAME_SETTINGS) and the Settings button in the game bar
-//   open the launcher's settings over the game. Mouse sensitivity, invert, volumes, picture filters and the frame limit
+// - Settings: only the Settings button in the launcher game bar opens launcher settings.
+//   The native in-game Settings button stays in the original engine. Mouse sensitivity, invert, volumes, picture filters and the frame limit
 //   apply to the running game when saved; the rest applies at the next join. Closing returns to the game; the panel's
 //   "Game's own settings" button keeps the original page (key bindings) open instead.
 const serverSession=()=>!!(selectedTarget&&selectedTarget.address);
@@ -1986,7 +1986,8 @@ function gameSessionMessage({data}){gameWatch.lastMsg=Date.now();if(!data||gameL
  if(data.status==='LOG'){serverTravelLog(data.line);gameDisplayLog(data.line);}
  if(data.status==='LIVE'){gameWatch.lastLive=Date.now();if(gameWatch.kind==='stalled')hideGamePanel();return;}
  if(data.status==='LEAVE')return leaveGame('exit');
- if(data.status==='GAME_SETTINGS')return openGameSettings(true);
+ // Native Settings remains inside the original game; do not intercept it with launcher UI.
+ if(data.status==='GAME_SETTINGS')return;
  if(data.status==='GUI_PAGE'){touchUI?.setMenu(!!data.page);return;}
  if(data.status==='LOG'){const m=/^Browse: Entry\.aao\?(disconnect|failed|closed)/i.exec(data.line);if(m&&serverSession()&&!(m[1].toLowerCase()==='closed'&&inServerTravel()))leaveGame(m[1].toLowerCase()==='disconnect'?'disconnect':'lost');return;}
  // After the launcher's own handler (it shows the game if the stop came during loading): never a frozen picture.

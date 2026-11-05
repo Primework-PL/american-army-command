@@ -3,6 +3,11 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-05 [MAC] Keep native Settings free of legacy launcher interception
+
+- Removed the legacy GAME_SETTINGS event path that opened HTML launcher settings over the native menu. Current worker has no producer of that event, so this is protection against stale/legacy events, not a claim to fix an observed native-button failure.
+- Launcher toolbar Settings remains available separately. Native Settings button runtime validation remains pending; do not count a source inspection as a completed button test.
+
 ## 2026-11-05 [MAC] Full roster keyboard scrolling and bottom-edge card verified
 
 - In the existing local WebGL browser session, End with the native cursor over Assault West scrolled that list to TEST_31 while Assault East remained at its initial offset. Moving to East and pressing End scrolled it to TEST_32_Last_Player_With_Long_Name independently; the open card closed as intended.
