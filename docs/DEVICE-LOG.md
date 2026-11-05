@@ -3,6 +3,18 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-05 [PC] Tracker jacket: two looks with a switch (owner: keep the current one, add the proposal 1:1)
+
+- 7bc3d92, live 16:36 (static only, backup /root/backup-jacket-styles-1636). Switch "Look: Style 1 / Style 2" at the end of
+  the tab bar (localStorage aao.jacketStyle, default Style 1). Style 1 = the tabbed classic jacket (84ea26e / b6076b8).
+  Style 2 = design/profile-v2-proposal.html 1:1 on real data: hero with 3 medals, id card (square avatar + flag, name,
+  role + Founder tags, status / in service since / clan), rank box (insignia, honor bar) + Elo box (level ring 1-10),
+  actions; 6 tiles; Public servers / Matchmaking cards; left column Latest medals, Clan, service record, PAC, banner;
+  right Recent matches table (date, server / map, type, result, K/D, Elo) + comments; Matches tab with All / Public /
+  Matchmaking filter; Medals with categories; Maps as cards (score, kills, deaths, K/D, rounds, time + 5 map medals);
+  Friends as cards (avatar, flag, online from /api/profile). 20 more texts x 8 languages.
+- Owner picks one later; the other look can then be removed.
+
 ## 2026-11-05 [PC] Tracker medals from the rounds live (owner: "rob dalej profil tracker dokoncz to wszystko")
 
 - b6076b8, live 16:24 (backup /root/backup-medals-rounds-1624; aac-safe-restart aac-launcher ran at 0 players, pl1/pl2/
