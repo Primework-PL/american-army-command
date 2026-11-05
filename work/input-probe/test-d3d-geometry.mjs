@@ -48,5 +48,23 @@ import {vertexLayout,decodeLevel,decodeDXT,multiply,combinerSource,createGeometr
  const two=r.draw({...base,fvf:0,elements:[{stream:0,offset:0,type:2,usage:0,usageIndex:0},{stream:1,offset:0,type:1,usage:5,usageIndex:0}],streams:[{buffer:vb,offset:0,stride:12},{buffer:vb1,offset:4,stride:8},null],baseVertex:1});assert.equal(two.drawn,6);assert.equal(two.streams,2);
  assert.ok(calls.some(c=>c[0]==='vertexAttribPointer'&&c[1]===4&&c[5]===8&&c[6]===4+8));assert.ok(calls.some(c=>c[0]==='vertexAttribPointer'&&c[1]===0&&c[5]===12&&c[6]===12));
  const unbound=r.draw({...base,fvf:0,elements:[{stream:0,offset:0,type:2,usage:0,usageIndex:0},{stream:2,offset:0,type:1,usage:5,usageIndex:0}],streams:[{buffer:vb,offset:0,stride:12},null,null]});assert.equal(unbound.skipped,true);assert.ok(unbound.problems[0].includes('stream 2'));
+ // D3DCOLOR is BGRA in little-endian vertex memory; UBYTE4N is already RGBA.
+ // Switching formats with identical semantic names must not reuse the wrong shader.
+ const colours=type=>({...base,fvf:0,stride:20,elements:[
+  {stream:0,offset:0,type:2,usage:0,usageIndex:0},
+  {stream:0,offset:12,type,usage:10,usageIndex:0},
+  {stream:0,offset:16,type,usage:10,usageIndex:1}]});
+ calls.length=0;assert.equal(r.draw(colours(4)).drawn,6);
+ let vertexSource=calls.find(c=>c[0]==='shaderSource'&&c[2].includes('void main()')&&c[2].includes('aDiffuse'))?.[2];
+ assert.ok(vertexSource?.includes('vec4 colour0=aDiffuse.bgra'));
+ assert.ok(vertexSource?.includes('vSpecular=aSpecular.bgra'));
+ const colourPrograms=r.caches().programs;
+ calls.length=0;assert.equal(r.draw(colours(8)).drawn,6);
+ vertexSource=calls.find(c=>c[0]==='shaderSource'&&c[2].includes('aDiffuse'))?.[2];
+ assert.ok(vertexSource?.includes('vec4 colour0=aDiffuse;'));
+ assert.ok(vertexSource?.includes('vSpecular=aSpecular;'));
+ assert.equal(r.caches().programs,colourPrograms+1);
+ calls.length=0;r.draw(colours(4));assert.ok(!calls.some(c=>c[0]==='shaderSource'));
+ console.log('PASS D3DCOLOR diffuse/specular swizzle and distinct RGBA shader cache');
  r.dispose();assert.deepEqual(r.caches(),{programs:0,buffers:0,textures:0});
  console.log('PASS geometry renderer on a recording GL: cached uploads by write count, base-vertex re-pointing, arrays vs elements, texture levels and samplers, alpha test, cull, explicit skips for shaders and generated coordinates');}

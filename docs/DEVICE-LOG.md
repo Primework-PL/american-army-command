@@ -3,6 +3,22 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-05 [MAC] WebGL test reveals vertex colour channel swap
+
+- Default renderer launch stayed at0% from17:28:43 until navigation17:34; worker
+  modules returned200 but no graphics RUNNING report or engine-file requests followed.
+  Switching URL to renderer=webgl advanced into the engine immediately and joined the
+  same server. This narrows the startup delay to graphics initialization; no exact
+  awaited WebGPU call is proven. Do not compare FPS between these renderer paths.
+- Fixturebccb6035 visible on WebGL at1280x960: rounded panels and transparency present,
+  full menu13FPS sample. Screenshot /tmp/aac-panels-webgl-1280.png. Palette WRONG:
+  gold labels blue, team row red/blue swapped. This affects both old chrome and new masks.
+- Found D3DCOLOR layout.bgra marked at attribute binding but unused in the WebGL vertex
+  shader (WebGPU already swizzles). Added conditional diffuse/specular .bgra and included
+  the flag in the shader cache key, preserving UBYTE4N/RGBA inputs.
+- Focused recording-GL regression test passes for both colour semantics, format switches
+  and cache reuse. Full npm test passes (/tmp/aac-webgl-colour-tests.log); corrected runtime comparison pending.
+
 ## 2026-11-05 [MAC] Score surfaces use tinted nine-slice masks; runtime check pending
 
 - Replaced AAOScore.Panel scanline/square-root drawing with generated white alpha masks

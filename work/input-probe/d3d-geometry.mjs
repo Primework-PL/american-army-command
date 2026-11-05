@@ -100,6 +100,7 @@ export function createGeometryRenderer(gl,{framebuffer,width,height,events=cappe
  const compile=(type,src)=>{const shader=gl.createShader(type);gl.shaderSource(shader,src);gl.compileShader(shader);if(!gl.getShaderParameter(shader,gl.COMPILE_STATUS)){const log=gl.getShaderInfoLog(shader);gl.deleteShader(shader);throw new Error('Shader compile failed: '+log+'\n'+src);}return shader;};
  function program(key,attributes,stageCount,stages,positionT,alphaTest,problems){
   if(programs.has(key))return programs.get(key);
+  // D3DCOLOR bytes arrive BGRA; normalized RGBA declarations must keep their order.
   const names=new Set(attributes.map(a=>a.name));
   const vs=`#version 300 es
 layout(location=0) in vec4 aPosition;layout(location=1) in vec3 aNormal;layout(location=2) in vec4 aDiffuse;layout(location=3) in vec4 aSpecular;
@@ -120,7 +121,7 @@ vec4 lit(vec3 n,vec3 p,vec4 colour0){
 void main(){
  vCameraPosition=(uModelView*vec4(aPosition.xyz,1.0)).xyz;vCameraNormal=mat3(uModelView)*${names.has('normal')?'aNormal':'vec3(0.0,0.0,1.0)'};
  ${positionT?'float w=aPosition.w>0.0?1.0/aPosition.w:1.0;vec2 ndc=vec2(aPosition.x/uTargetSize.x*2.0-1.0,1.0-aPosition.y/uTargetSize.y*2.0);gl_Position=vec4(ndc*w,(aPosition.z*2.0-1.0)*w,w);':'vec4 p=uMatrix*vec4(aPosition.xyz,1.0);gl_Position=vec4(p.x,p.y,2.0*p.z-p.w,p.w);'}
- vec4 colour0=${names.has('diffuse')?'aDiffuse':'vec4(1.0)'};vDiffuse=uLighting==1?lit(normalize(vCameraNormal),vCameraPosition,colour0):colour0;vSpecular=${names.has('specular')?'aSpecular':'vec4(0.0)'};
+ vec4 colour0=${names.has('diffuse')?(attributes.find(a=>a.name==='diffuse').bgra?'aDiffuse.bgra':'aDiffuse'):'vec4(1.0)'};vDiffuse=uLighting==1?lit(normalize(vCameraNormal),vCameraPosition,colour0):colour0;vSpecular=${names.has('specular')?(attributes.find(a=>a.name==='specular').bgra?'aSpecular.bgra':'aSpecular'):'vec4(0.0)'};
  vTexcoord0=aTexcoord0.xy;vTexcoord1=aTexcoord1.xy;vTexcoord2=aTexcoord2.xy;vTexcoord3=aTexcoord3.xy;}`;
   const fs=`#version 300 es
 precision highp float;in vec4 vDiffuse;in vec4 vSpecular;in vec2 vTexcoord0;in vec2 vTexcoord1;in vec2 vTexcoord2;in vec2 vTexcoord3;in vec3 vCameraPosition;in vec3 vCameraNormal;
@@ -191,7 +192,7 @@ ${combinerSource(stages,problems)}
   const stages=[];for(let s=0;s<4;s++){const st=payload.stages[s]||{};const bound=!!payload.textures[s];stages.push({colorOp:st[1]??(s===0?4:1),colorArg1:st[2]??2,colorArg2:st[3]??1,colorArg0:st[26]??1,alphaOp:st[4]??(s===0?2:1),alphaArg1:st[5]??2,alphaArg2:st[6]??1,alphaArg0:st[27]??1,coordIndex:st[11]??s,transform:(st[24]??0)!==0,bound});}
   const prim=PRIMITIVES[payload.type];if(!prim)problems.push('primitive type '+payload.type);
   const rs=payload.renderStates;const alphaFunc=rs[15]?(rs[25]??8):8;
-  const key=JSON.stringify([layout.attributes.map(a=>a.name),stages.map(s=>[s.colorOp,s.colorArg0,s.colorArg1,s.colorArg2,s.alphaOp,s.alphaArg0,s.alphaArg1,s.alphaArg2,s.coordIndex,s.transform,s.bound]),positionT]);
+  const key=JSON.stringify([layout.attributes.map(a=>[a.name,!!a.bgra]),stages.map(s=>[s.colorOp,s.colorArg0,s.colorArg1,s.colorArg2,s.alphaOp,s.alphaArg0,s.alphaArg1,s.alphaArg2,s.coordIndex,s.transform,s.bound]),positionT]);
 
   if(rs[60]!==undefined&&rs[60]!==0xffffffff)record.factor=rs[60]>>>0;
   const entry=problems.length?null:program(key,layout.attributes,stages.length,stages,positionT,alphaFunc,problems);
