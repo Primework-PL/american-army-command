@@ -3,6 +3,12 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-05 [MAC] Reference card grid and unlocked clicks verified locally
+
+- Local relay10.88.0.130 with package6ffb62e4 and launcher c93e0b2: native Esc Score displayed full reference roster. Direct Milo spectator click opened the card above its row; centered Battle Buddy button occupies middle third with36pxheight. Screenshot /tmp/aac-card-grid-disabled.png.
+- Clicking the disabled synthetic-account action did not close the card or initiate a visible action. X then closed the card; screenshot confirms roster remained open and cursor stayed available instead of moving camera. This verifies the observed unlocked menu path, not a comprehensive pointer-lock race matrix.
+- No real buddy request sent, no positive service test, no native launcher test. Remaining: other reference actions/visual fidelity, performance (14–16fps samples full table), captured-gameplay reopen regression, other resolutions. Goal remains incomplete. Tab1960151567 retained for continuation.
+
 ## 2026-11-05 [MAC] Release captured browser mouse for native menus
 
 - Code inspection after failed card interaction: GUI_PAGE updated nativeMenuOpen but did not release an existing pointer lock; syncNativeMenuPointer deliberately rejects locked movement. Added exitPointerLock when a native page opens and a pointerlockchange guard for a late capture completion. Gameplay still captures on click when no native page is open.
