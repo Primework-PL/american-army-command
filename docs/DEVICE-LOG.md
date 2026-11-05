@@ -3,6 +3,13 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-06 [MAC] Owner adds launcher square brand and account avatars to card scope
+
+- Native header now imports the exact launcher/assets/img/aao285-emblem.png into AAOArt and draws it at44px with56px reserved title/server offset. No table columns or scores changed.
+- Preview compile PASS:6474f5c02b6227878a7c402362b883dbf9ded2a2eeb1d308c373162390dcec7e,18611530bytes. Root npm test PASS; diff check PASS. /tmp/aac-card-brand-{build,tests}.log. Brand package not installed or visually verified yet.
+- Owner requests account avatars in native card, retaining standard fallback. accounts.py public/profile expose avatar; launcher paintAvatar uses launcher/assets/img/default-avatar.jpg (soldier). Native dynamic image bridge and change/removal/error fallback still to implement; do not claim sync complete.
+- Installed previous viewport package96b14971 to isolated runtime and restarted only local fixture. New exec59410. Browser joins server10.88.0.3; native scoreboard and CLASS render. Card click attempts coincided with round transitions; open/close remains unverified. No production changes.
+
 ## 2026-11-06 [MAC] Approved player-card scope; dedicated branch and viewport placement
 
 - Owner approved step-1 discovery/plan. Branch feat/player-card starts at 7edb87a; scope now limited to card and voice/vote/report integrations. No main push or deployment.

@@ -762,12 +762,13 @@ function DrawTable(Canvas C, float L, float T0, float W, float H)
   MapTitle = PlayerOwner().Level.Title;
  if (GRI != None && GRI.GameName != "") MapTitle = GRI.GameName $ " | " $ MapTitle;
  SetFont(C, "AAFontLarge");
- Txt(C, Caps(Fit(C, MapTitle, W - 150)), L + 4, T0, cText);
+ class'AAOArt'.static.DrawBrand(C,L+4,T0,44);
+ Txt(C, Caps(Fit(C, MapTitle, W - 210)), L + 60, T0, cText);
  if (GRI != None) TxtR(C, MatchClock(GRI), L + W - 4, T0, cText);
  SetFont(C, "AAFontSmall");
  TH = TextH(C);
  if (GRI != None)
-  Txt(C, Fit(C, GRI.ServerName, W - 150), L + 4, T0 + 32, cText2);
+  Txt(C, Fit(C, GRI.ServerName, W - 210), L + 60, T0 + 32, cText2);
  Y = T0 + 64;
 
  // Stable map-side colors: West/side 0 red, East/side 1 blue, independent of viewer.

@@ -71,11 +71,31 @@ for i in range(7):
         cross.putpixel((x,i),(154,163,173,255))
 cross.save(OUT/'DeadCross.tga')
 imports.append('#exec TEXTURE IMPORT NAME=DeadCross FILE="Textures\\DeadCross.tga" GROUP="UI" MIPS=OFF FLAGS=2')
+# Use the actual launcher brand, not the placeholder from the design.
+Image.open(HERE.parent/'launcher/assets/img/aao285-emblem.png').convert('RGBA').resize((128,128), Image.Resampling.LANCZOS).save(OUT/'BrandSquare.tga')
+imports.append('#exec TEXTURE IMPORT NAME=BrandSquare FILE="Textures\\BrandSquare.tga" GROUP="UI" MIPS=OFF FLAGS=2')
 uc = '''// Generated from the owner's scoreboard reference SVGs. No mock round values.
 class AAOArt extends Object;
 ''' + '\n'.join(imports) + '''
 var FinalBlend TeamBlend[2], RoleBlend[3];
-var FinalBlend DeadBlend;
+var FinalBlend DeadBlend, BrandBlend;
+static function DrawBrand(Canvas C, float X, float Y, float Size)
+{
+ local byte OldStyle;
+ local color OldColor;
+ if (default.BrandBlend == None)
+ {
+  default.BrandBlend = new class'FinalBlend';
+  default.BrandBlend.Material = Texture'AAO285UI.UI.BrandSquare';
+  default.BrandBlend.FrameBufferBlending = FB_AlphaBlend;
+  default.BrandBlend.ZWrite = false;
+  default.BrandBlend.ZTest = false;
+ }
+ OldStyle=C.Style; OldColor=C.DrawColor;
+ C.Style=1; C.DrawColor=class'Canvas'.static.MakeColor(255,255,255,255);
+ C.SetPos(X,Y); C.DrawTile(default.BrandBlend,Size,Size,0,0,128,128);
+ C.Style=OldStyle; C.DrawColor=OldColor;
+}
 static function DrawDeadCross(Canvas C, float X, float Y)
 {
  local byte OldStyle;
