@@ -3,6 +3,22 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-05 [PC] Security audit after community questions (database, password hash, anticheat, data); Cloudflare plan
+
+- 4e8ece6, live 17:14 (backup /root/backup-security-1714; aac-safe-restart aac-launcher at 0 players, all 4 servers back).
+  Details and the findings table: docs/SECURITY.md "Audit 5 Nov 2026". Public answer page: https://aao285.gg/security/ (EN/PL,
+  OG image, footer link in 8 languages, sitemap), /.well-known/security.txt; privacy policy PAC paragraph updated.
+- Fixed: player + admin session tokens, game tickets, OAuth pending tokens stored as SHA-256 only (verified on production:
+  483 sessions hashed; the one admin session file entry is rewritten hashed at its next use); password change ends the
+  other sessions; PAC MACs stored as mac:+HMAC(guidKey) (679 records migrated, 0 raw left), sign-in records dropped after
+  180 days (AAC_PAC_KEEP_DAYS); staff PAC lookup/profile in the audit log; aa-mail.json 664 -> 600.
+- desktop/src/pac.js: tasklist without /V (no window titles read or sent). **Needs the next Windows desktop release** (PC
+  or MAC build) to reach players.
+- Cloudflare: docs/CLOUDFLARE.md + work/input-probe/deploy/cloudflare/aac-cf-ips.sh (real IP for nginx, weekly refresh, --lock
+  origin lock). NOT installed: the auto-mode permission filter refused the cron/systemd change from this session; owner
+  decides. Native UDP needs a grey-cloud name game.aao285.gg + AAC_PUBLIC_HOST; Bot Fight Mode must stay off (apps).
+- Open: machine-id hash re-key on the server (#25), code signing + signed latest.json (#26), OAuth AAC_BASE_URL when enabled.
+
 ## 2026-11-05 [MAC] Coop #2 unreachable for the original game: UDP 1718/1719 filtered -> Coop moved to 1728
 
 - Owner: Coop #2 not playable at all (original game: AA intro + login menu, never joins). The server ran fine; a native
