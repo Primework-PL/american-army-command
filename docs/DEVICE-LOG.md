@@ -3,6 +3,13 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-05 [MAC] Spectator identity preparation for reference chips
+
+- Reference bottom strip contains separate spectator chips (flag, rank, honor, name/admin) rather than the current comma-separated text. Inspected native footer too: original buddy controls still occupy the area intended for chat hints; their actions must be preserved when redesigning.
+- Extracted CollectSpectators retaining PRI objects, ignoring deleted entries and duplicate object references. Uses explicit bIsSpectator/bOnlySpectator rather than treating every teamless/joining player as a spectator. Existing text now consumes that collection; chips and per-chip card hit areas are NOT implemented yet.
+- Native fixture compile PASS:aaad4c166690a46ac084ce3af15fd60616669b082167d81188ce37ff21037b26,18528577bytes (/tmp/aac-spectator-source-build.log). Root tests PASS (/tmp/aac-spectator-source-tests.log). Need native lifecycle tests for joining/dead/spectating states before claiming this classification fully verified.
+- Candidate not installed; runtime remains6597fc63. No deployment or visual completion claim.
+
 ## 2026-11-05 [MAC] Point colors verified in running browser
 
 - Installed6597fc637f29dc1a2911e8edf6a1b042d4ec21ea35c44b0fbaac991da88821b3 into the isolated runtime, restarted only local fixture server (exec40927, relay10.88.0.107, native35716). Public services unchanged.

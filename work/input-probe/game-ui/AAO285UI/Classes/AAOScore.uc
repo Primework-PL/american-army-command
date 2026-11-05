@@ -592,10 +592,32 @@ function string MatchClock(GameReplicationInfo G)
  return string(Minutes) $ ":" $ SecondText;
 }
 
+// Keep spectator identity objects available for native chips and anchored cards.
+// Do not infer spectators from a missing team alone: a player can be joining.
+function CollectSpectators(out array<PlayerReplicationInfo> List)
+{
+ local GameReplicationInfo G;
+ local PlayerReplicationInfo P;
+ local int I, J;
+ List.Length = 0;
+ if (PlayerOwner() == None) return;
+ G = PlayerOwner().GameReplicationInfo;
+ if (G == None) return;
+ for (I=0; I<G.PRIArray.Length; I++)
+ {
+  P = G.PRIArray[I];
+  if (P == None || P.bDeleteMe || !(P.bIsSpectator || P.bOnlySpectator)) continue;
+  // The same replicated object must not acquire two clickable chips.
+  for (J=0; J<List.Length; J++) if (List[J] == P) break;
+  if (J == List.Length) List[List.Length] = P;
+ }
+}
+
 function DrawTable(Canvas C, float L, float T0, float W, float H)
 {
 	local PlayerReplicationInfo Me;
 	local int i, NSpec;
+ local array<PlayerReplicationInfo> Spectators;
 	local float Y, TH;
 	local string MapTitle;
 	local string Spec;
@@ -626,19 +648,14 @@ function DrawTable(Canvas C, float L, float T0, float W, float H)
  Y = DrawTeam(C, L, Y, W, 0, TeamLabel(0, Repl(T("sb2TeamN"), "{n}", "1")), cRed, Me);
  Y = DrawTeam(C, L, Y + 14, W, 1, TeamLabel(1, Repl(T("sb2TeamN"), "{n}", "2")), cBlue, Me);
 
-	// spectators
-	GRI = None;
-	if (PlayerOwner() != None)
-		GRI = PlayerOwner().GameReplicationInfo;
-	if (GRI != None)
-		for (i = 0; i < GRI.PRIArray.Length; i++)
-			if (GRI.PRIArray[i] != None && TeamOf(GRI.PRIArray[i]) == 255)
-			{
-				if (NSpec > 0)
-					Spec = Spec $ ", ";
-				Spec = Spec $ GRI.PRIArray[i].PlayerName;
-				NSpec++;
-			}
+ // Use explicit replicated spectator state, not all unassigned/joining players.
+ CollectSpectators(Spectators);
+ NSpec = Spectators.Length;
+ for (i=0; i<NSpec; i++)
+ {
+  if (i>0) Spec = Spec $ ", ";
+  Spec = Spec $ Spectators[i].PlayerName;
+ }
 	SetFont(C, "AAFontSmall");
 	if (NSpec > 0)
 	{
