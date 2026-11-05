@@ -3,6 +3,12 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-05 [MAC] Scene dimming verified in browser runtime
+
+- Installed candidate 5a27f3d8 (17165961 bytes), restarted only isolated synthetic-roster server for matching package. Relay 10.88.0.94, localhost native 35716. Fresh browser join/Score successful at game resolution 1280x960.
+- Evidence: /tmp/aac-scene-dim-open.png and /tmp/aac-scene-dim-closed.png. Same sky pixel (1050,115) is RGB 98/127/159 before change and with menu closed, 60/78/98 with menu open (~38% scene dimming). Parent background works before menu content; panel/controls remain visible above it. Escape restores gameplay brightness.
+- Still not blur, no performance claim (menu snapshot ~14 FPS, gameplay ~45 FPS). Original client and actual resolution matrix remain unverified. No public deployment.
+
 ## 2026-11-05 [MAC] Native scene dimming candidate compiled, not installed
 
 - AAOScore.ApplyMenuStyle assigns a uniform SceneDim texture (6,7,9, alpha97 = reference .38) to the parent GUIPage Background, white BackgroundColor, BackgroundRStyle=MSTY_Alpha. Existing page handlers remain untouched. Needs runtime verification of draw order and opacity before acceptance.
