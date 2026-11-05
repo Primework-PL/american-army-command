@@ -3,6 +3,12 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-05 [MAC] Score column typography aligned with supplied HTML
+
+- Column labels previously used Inter body text and mixed-case score headings. Added a dedicated supplied Barlow Condensed 600 face, 11 px, tracking 1.54 px (.14em), uppercase, preserving numeric columns and hit areas.
+- Native fixture compiles (/tmp/aac-column-type-build.log). Baked metrics: longest labels PLAYER/LEADER 37.70 px; cache commandlet source extended to cover face 12 and new clamp (not rerun yet). Root npm test PASS (/tmp/aac-column-type-tests.log).
+- Candidate not installed: browser currently runs the scene-dimming package 5a27f3d8. Runtime comparison and compact-resolution review remain required. No public deployment.
+
 ## 2026-11-05 [MAC] Scene dimming verified in browser runtime
 
 - Installed candidate 5a27f3d8 (17165961 bytes), restarted only isolated synthetic-roster server for matching package. Relay 10.88.0.94, localhost native 35716. Fresh browser join/Score successful at game resolution 1280x960.

@@ -24,7 +24,8 @@ STYLES = [('Body', 'inter-latin-500-normal', 14),
           ('Tab', 'barlow-condensed-latin-700-normal', 16),
           ('Button', 'barlow-condensed-latin-700-normal', 15),
           ('TabCompact', 'barlow-condensed-latin-700-normal', 14),
-          ('ButtonCompact', 'barlow-condensed-latin-700-normal', 13)]
+          ('ButtonCompact', 'barlow-condensed-latin-700-normal', 13),
+          ('ColumnLabel', 'barlow-condensed-latin-600-normal', 11)]
 # ASCII covers the English UI. Unsupported player-name glyphs must use the engine font.
 FIRST, LAST = 32, 126
 manifest = {'first': FIRST, 'last': LAST, 'styles': []}
@@ -80,12 +81,12 @@ var string CoverageKey[256], WidthKey[256];
 var byte CoverageValue[256];
 var int WidthFace[256];
 var float WidthTracking[256], WidthValue[256];
-var Texture Atlas[12];
-var FinalBlend GlyphBlend[12];
-var float Advance[1140];
-var int InkX[1140], InkY[1140], InkW[1140], InkH[1140];
-var int LineHeight[12], Baseline[12];
-var int CellSize[12], Columns[12];
+var Texture Atlas[13];
+var FinalBlend GlyphBlend[13];
+var float Advance[1235];
+var int InkX[1235], InkY[1235], InkW[1235], InkH[1235];
+var int LineHeight[13], Baseline[13];
+var int CellSize[13], Columns[13];
 
 static function int TextSlot(string S, int Face)
 {
@@ -114,7 +115,7 @@ static function float Width(string S, int Face, optional float Tracking)
 {
  local int I, N, Slot;
  local float W;
- Face = Clamp(Face, 0, 11);
+ Face = Clamp(Face, 0, 12);
  if (S == "") return 0;
  Slot = TextSlot(S,Face);
  if (default.WidthKey[Slot] == S && default.WidthFace[Slot] == Face &&
@@ -136,7 +137,7 @@ static function Draw(Canvas C, string S, float X, float Y, int Face, color Ink, 
  local int I, N, G;
  local byte OldStyle;
  local color OldColor;
- Face = Clamp(Face, 0, 11);
+ Face = Clamp(Face, 0, 12);
  OldStyle = C.Style;
  OldColor = C.DrawColor;
  if (default.GlyphBlend[Face] == None)

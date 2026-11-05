@@ -22,7 +22,7 @@ event int Main(string Params)
  Check(class'AAOType'.static.Supports("A"), "ASCII after collision");
  Check(!class'AAOType'.static.Supports(Chr(31)), "lower boundary");
  Check(!class'AAOType'.static.Supports(Chr(127)), "upper boundary");
- for (Face=0;Face<12;Face++)
+ for (Face=0;Face<13;Face++)
   for (Code=32;Code<=126;Code++)
   {
    S = Chr(Code) $ "A0";
@@ -37,7 +37,7 @@ event int Main(string Params)
    Check(class'AAOType'.static.Width(S,Face) == Expected, "tracking reset");
   }
  Check(class'AAOType'.static.Width("ABC",-1) == class'AAOType'.static.Width("ABC",0), "lower face clamp");
- Check(class'AAOType'.static.Width("ABC",99) == class'AAOType'.static.Width("ABC",11), "upper face clamp");
+ Check(class'AAOType'.static.Width("ABC",99) == class'AAOType'.static.Width("ABC",12), "upper face clamp");
  if (Failures == 0) Log("PASS native font cache: " $ Checks $ " checks");
  else Log("Error: font cache failures=" $ Failures);
  return Failures;

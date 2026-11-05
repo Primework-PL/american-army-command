@@ -192,6 +192,13 @@ function NumR(Canvas C, string S, float RightX, float Y, color Col)
  TxtR(C, S, RightX, Y, Col);
  TypeFace = SavedFace;
 }
+// Reference column labels: Barlow Condensed 600, 11 px, .14em tracking.
+function ColumnLabel(Canvas C, string S, float X, float Y, optional bool bRight)
+{
+ S = Caps(S);
+ if (bRight) X -= class'AAOType'.static.Width(S, 12, 1.54);
+ class'AAOType'.static.Draw(C, S, X, Y, 12, cMuted, 1.54);
+}
 function Measure(Canvas C, string S, out float XL, out float YL)
 {
  if (class'AAOType'.static.Supports(S))
@@ -421,15 +428,15 @@ function float DrawTeam(Canvas C, float X, float Y, float W, int Team, string La
  CY = Y + HeadH;
 
 	// Original AA scoring points, in the supplied design's order.
-	Txt(C, "HONOR", X + 16, CY, cMuted);
-	Txt(C, "PLAYER", X + 174, CY, cMuted);
-	TxtR(C, "Score", X + W - 14 - ColW * 6, CY, cMuted);
-	TxtR(C, "Goals", X + W - 14 - ColW * 5, CY, cMuted);
-	TxtR(C, "Leader", X + W - 14 - ColW * 4, CY, cMuted);
-	TxtR(C, "Enemy", X + W - 14 - ColW * 3, CY, cMuted);
-	TxtR(C, "KIA", X + W - 14 - ColW * 2, CY, cMuted);
-	TxtR(C, "ROE", X + W - 14 - ColW * 1, CY, cMuted);
-	TxtR(C, "Ping", X + W - 14 - ColW * 0, CY, cMuted);
+	ColumnLabel(C, "HONOR", X + 16, CY);
+	ColumnLabel(C, "PLAYER", X + 174, CY);
+	ColumnLabel(C, "Score", X + W - 14 - ColW * 6, CY, true);
+	ColumnLabel(C, "Goals", X + W - 14 - ColW * 5, CY, true);
+	ColumnLabel(C, "Leader", X + W - 14 - ColW * 4, CY, true);
+	ColumnLabel(C, "Enemy", X + W - 14 - ColW * 3, CY, true);
+	ColumnLabel(C, "KIA", X + W - 14 - ColW * 2, CY, true);
+	ColumnLabel(C, "ROE", X + W - 14 - ColW * 1, CY, true);
+	ColumnLabel(C, "Ping", X + W - 14 - ColW * 0, CY, true);
 	CY += TH * 1.6;
 
 	if (List.Length == 0)
