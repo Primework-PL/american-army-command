@@ -70,8 +70,11 @@ shutil.copy(generated/'AAOChrome.uc',dst/'AAOChrome.uc')
 # Cycle isolated rendering stages every 20 seconds; preserve data and actions.
 if '--profile-layout' in sys.argv:
  font=dst/'AAOType.uc';t=font.read_text()
- t=t.replace('var Texture Atlas[12];','var bool ProfileHideText;\nvar Texture Atlas[12];')
- t=t.replace(' Face = Clamp(Face, 0, 11);\n OldStyle', ' if (default.ProfileHideText) return;\n Face = Clamp(Face, 0, 11);\n OldStyle')
+ # Follow the generated face count: new font faces must not silently disable profiling.
+ t,n=re.subn(r'(var Texture Atlas\[\d+\];)',r'var bool ProfileHideText;\n\1',t,count=1)
+ if n != 1:sys.exit('profile font declaration anchor missing')
+ t,n=re.subn(r'( Face = Clamp\(Face, 0, \d+\);\n OldStyle)',r' if (default.ProfileHideText) return;\n\1',t,count=1)
+ if n != 1:sys.exit('profile font draw anchor missing')
  font.write_text(t)
  score=dst/'AAOScore.uc';t=score.read_text()
  t=t.replace('var config string Lang;', 'var config string Lang;\nvar int ProfilePhase;')

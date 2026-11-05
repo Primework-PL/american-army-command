@@ -3,6 +3,12 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-05 [MAC] New column font verified by original-engine commandlet
+
+- Copied test-only cache classes to compiler scratch, rebuilt and ran AAO285UI.AAOTypeCacheTest under original Wine/UCC: PASS 7421 checks, including all 13 faces and clamping to face 12. Logs ucc/type-cache-test/compile-column.log and run-column.log. Test classes never copied to the runtime game root; subsequent profile build cleaned scratch sources.
+- Fixed --profile-layout injection previously hardcoded to Atlas[12]/face 11; now matches generated numeric face count and fails explicitly if either injection anchor is missing. Verified generated ProfileHideText field and draw early return; profile fixture compiled 3e4b4876, separate build/layout-profile output. Do not install profiling artifact for normal UI review.
+- Full npm test PASS (/tmp/aac-profile-font-count-tests.log). Browser runtime remains scene-dim package 5a27f3d8; visual review of column-font fixture remains next.
+
 ## 2026-11-05 [MAC] Score column typography aligned with supplied HTML
 
 - Column labels previously used Inter body text and mixed-case score headings. Added a dedicated supplied Barlow Condensed 600 face, 11 px, tracking 1.54 px (.14em), uppercase, preserving numeric columns and hit areas.
