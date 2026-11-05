@@ -3,6 +3,22 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-05 [MAC] Normalize footer labels before native wrapping
+
+- Original AAGameMenu.PrepareBattleBuddyActionButton disassembly confirms it assigns full
+  ADD/REMOVE PLAYER AS BATTLE BUDDY captions. DrawCaption-only normalization is too late
+  when native GUIButton has already split the caption into lines.
+- Extracted AAOMenuStyle.CompactCaption and apply it to the actual buddy/favorite button
+  captions in LayoutFooter. Original action state, hints and delegates are untouched.
+  Reapplied each layout because the original menu refreshes captions after selection changes.
+- Fixture UCC build succeeded (2354 lines, 324 statements), SHA256
+  f5971548e0310878d0ee581efa850c3b491167b7f21f399b048f2fd84f455556.
+- Full npm test passed (exit 0; /tmp/aac-caption-prewrap-tests.log).
+- Not installed or visually verified yet. Previous runtime 6a0e9e29 still has multiline
+  labels. Native Settings click remains inconclusive: browser and game cursors diverge
+  during automated targeting. Do not report Settings as verified.
+- Glass alpha exists; real backdrop blur and performance improvements remain unproven.
+
 ## 2026-11-05 [MAC] Footer input ownership correction
 
 - Repeated Settings targeting after round transition still did not navigate on localca6a74d5. No claim of

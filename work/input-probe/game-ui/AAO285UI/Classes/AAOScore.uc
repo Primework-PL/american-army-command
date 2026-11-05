@@ -757,6 +757,13 @@ function LayoutFooter(Canvas C)
  local float Edge, Padding, Gap, ButtonH, Y, X, Available, Width;
  local int I;
  if (StyledPage == None) return;
+ // Native actions refresh these captions when the selected buddy/server changes.
+ // Shorten the actual label before GUIButton measures and wraps it; leave
+ // action state, hints and delegates intact.
+ if (StyledPage.b_BattleBuddyAction != None)
+  StyledPage.b_BattleBuddyAction.Caption = class'AAOMenuStyle'.static.CompactCaption(StyledPage.b_BattleBuddyAction.Caption);
+ if (StyledPage.b_FavoriteServerAction != None)
+  StyledPage.b_FavoriteServerAction.Caption = class'AAOMenuStyle'.static.CompactCaption(StyledPage.b_FavoriteServerAction.Caption);
  Edge=12; Padding=8; Gap=8; ButtonH=44;
  if (C.SizeX<=1100 || C.SizeY<=800) ButtonH=40;
  Y=C.SizeY-Edge-Padding-ButtonH;

@@ -28,11 +28,9 @@ function bool DrawSurface(Canvas C, eMenuState MenuState, float Left, float Top,
  class'AAOChrome'.static.Draw(C,Palette,Left,Top,Width,Height);
  return true;
 }
-function bool DrawCaption(Canvas C, eMenuState MenuState, float Left, float Top, float Width, float Height, eTextAlign Align, string Text, eFontScale FontScale)
+// Normalize before native GUIButton wrapping as well as during custom drawing.
+static function string CompactCaption(string Text)
 {
- local color Ink;
- local float TW, X, Tracking;
- local int Face;
  Text = Caps(Text);
  // Original captions contain line breaks; keep reference labels on one line.
  Text = Repl(Text,Chr(13),"");
@@ -41,6 +39,14 @@ function bool DrawCaption(Canvas C, eMenuState MenuState, float Left, float Top,
  else if (Text == "REMOVE PLAYER AS BATTLE BUDDY") Text = "REMOVE BATTLE BUDDY";
  else if (Text == "ADD SERVER TO FAVORITES") Text = "ADD TO FAVORITES";
  else if (Text == "REMOVE SERVER FROM FAVORITES") Text = "REMOVE FAVORITE";
+ return Text;
+}
+function bool DrawCaption(Canvas C, eMenuState MenuState, float Left, float Top, float Width, float Height, eTextAlign Align, string Text, eFontScale FontScale)
+{
+ local color Ink;
+ local float TW, X, Tracking;
+ local int Face;
+ Text = CompactCaption(Text);
  Face = 9; Tracking = 1.8;
  if (TabControl != None) { Face = 8; Tracking = 1.92; }
  // Use full render dimensions; ClipX/ClipY may already be restricted to this button.
