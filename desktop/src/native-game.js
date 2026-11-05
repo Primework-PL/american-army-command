@@ -105,12 +105,17 @@ class NativeGame extends EventEmitter{
    for(const l of lines){
     const lvl=/^Log: Bringing Level (\w+)\.myLevel up for play/.exec(l);
     // the server's map is up for play: the client is on the server (joined: PAC watch and heartbeat start)
-    if(lvl&&lvl[1].toLowerCase()!=='entry'){inMap=true;if(kind==='map')self._set('playing');else if(!joined){joined=true;self._set('joined',{mapName:lvl[1]});}}
+    if(lvl&&lvl[1].toLowerCase()!=='entry'){inMap=true;if(kind==='map'&&self.state!=='joined')self._set('playing');else if(!joined||self.state==='menu'){joined=true;self._set('joined',{mapName:lvl[1]});}}
     if(/^Log: Browse: .*\?Name=/.test(l)&&self.state==='starting'&&kind==='server')self._set('connecting');
     if(kind==='server'&&!joined&&/has successfully joined the server/.test(l)){joined=true;self._set('joined');}
     // Back to the game's own menu after a server or a map: Disconnect, kick, lost connection, failed join.
+    // Back to the game's own menu (Disconnect, kick, lost connection, Leave Mission): the original game keeps running on
+    // its main menu (owner, 5 Nov: Disconnect as in the original; only Exit Game ends the game and the launcher comes
+    // back when the process ends). A server join that never got in still closes (the launcher shows why).
     const back=/^Log: Browse: Entry\.aao\?(disconnect|failed|closed)/i.exec(l)||(inMap&&lvl&&lvl[1].toLowerCase()==='entry'?[l,'menu']:null);
-    if(back){self.closeReason=back[1].toLowerCase();if(!joined&&kind==='server')self._set('failed',{error:'join',reason:self.closeReason});self.close();}
+    if(back){const why=back[1].toLowerCase();
+     if(!joined&&kind==='server'){self.closeReason=why;self._set('failed',{error:'join',reason:why});self.close();}
+     else if(self.state!=='menu'){inMap=false;self._set('menu',{reason:why});}}
     // the engine's own crash report (General protection fault / Critical Error): the launcher offers help afterwards
     if(!self.crashed&&/^(Critical|Exit): .*(General protection fault|Critical Error|appError)|^Critical: /.test(l)){self.crashed=true;self.log('[game crash]',l.slice(0,300));}
     if(/Server stopped|Failed to connect|Connection timed out|Your connection to the server/i.test(l))self.log('[game]',l.slice(0,200));

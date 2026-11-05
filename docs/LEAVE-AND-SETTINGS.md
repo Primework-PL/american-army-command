@@ -1,6 +1,7 @@
 # Leaving the game and settings over the game (browser launcher)
 
-Owner request 2026-11-03: in multiplayer, the game's own Disconnect, Exit Game and Quit must take the player out
+Owner request 2026-11-03 (Disconnect changed 2026-11-05: back to the game's own main menu, as in the original; only
+Exit Game / Quit leave the game): in multiplayer, the game's own Exit Game and Quit must take the player out
 exactly like the red Exit in the launcher's game bar (leave the server, back to the launcher, no hang). Settings in the
 in-game menu opens the launcher's settings panel, where mouse sensitivity and the rest really change. Nothing may hang;
 every button does a concrete thing. The downloadable desktop launcher may later use the original AA settings pages.
@@ -19,7 +20,7 @@ every button does a concrete thing. The downloadable desktop launcher may later 
 
 | Action | Engine | Launcher |
 |---|---|---|
-| Esc -> DISCONNECT (on a server) | sends the goodbye, travels to Entry | sees `Browse: Entry.aao?disconnect`, reloads to the start page (0.4 s for the packet to go out) |
+| Esc -> DISCONNECT (on a server) | sends the goodbye, travels to Entry, shows its own main menu | owner 5 Nov ("as in the original"): the game stays on the AA main menu (`offServer`; no launcher menu steps, no settings panel); desktop app: the original game keeps running (state `menu`) |
 | Esc -> EXIT GAME, console `exit` / `quit` | `appRequestExit`; `PostQuitMessage` is now kept as a request (window-session.mjs) | worker reports `{status:'LEAVE'}` (test-core `exitRequested()`), launcher sends DISCONNECT like the red Exit, reloads |
 | Red Exit | - | same function (`leaveGame('exit')`) |
 | Server gone / kicked / timed out (`?failed`, `?closed`) | travels to Entry | back to the start page with "The connection to the server was lost." |

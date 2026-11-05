@@ -19,11 +19,17 @@ assert.equal(r.closed,0,'closed while the map was up: '+r.states);assert(r.state
 // 2) a server that never answers: no map for 75 s -> failed (timeout) and closed
 r=run([[4000,'Log: Browse: play.aao285.gg:1720?Name=zibi'],[40000,''],[40000,'']]);
 assert(r.states.includes('failed')&&r.closed>=1,'no timeout for a dead server: '+r.states);
-// 3) back at the game's own menu after the map -> closed
-r=run([[1000,'Log: Bringing Level tunnel.myLevel up for play/0...'],[5000,'Log: Browse: Entry.aao?closed']]);
-assert(r.closed>=1,'not closed after leaving the server');
+// 3) owner, 5 Nov: Disconnect (or kick) after the map -> the game stays on its own main menu ('menu'), not closed;
+//    joining a server again from that menu -> 'joined' again
+r=run([[1000,'Log: Bringing Level tunnel.myLevel up for play/0...'],[5000,'Log: Browse: Entry.aao?disconnect'],[1000,'Log: Bringing Level Entry.myLevel up for play/0...'],[60000,'']]);
+assert.equal(r.closed,0,'closed after Disconnect: '+r.states);assert(r.states.includes('menu'),'no menu state: '+r.states);
+r=run([[1000,'Log: Bringing Level tunnel.myLevel up for play/0...'],[5000,'Log: Browse: Entry.aao?closed'],[3000,'Log: Bringing Level Urban_Assault.myLevel up for play/0...']]);
+assert(r.closed===0&&r.states.filter(x=>x==='joined').length===2,'rejoin from the menu: '+r.states);
+// 3b) a join that never gets in and the game falls back to its menu -> failed and closed (the launcher says why)
+r=run([[1000,'Log: Browse: play.aao285.gg:1720?Name=zibi'],[3000,'Log: Browse: Entry.aao?failed']]);
+assert(r.states.includes('failed')&&r.closed>=1,'failed join not closed: '+r.states);
 // 4) offline map: playing, never a timeout
 r=run([[1000,'Log: Bringing Level Urban_Assault.myLevel up for play/0...'],[200000,'']],{kind:'map'});
 assert(r.states.includes('playing')&&r.closed===0,r.states.join());
 Date.now=realNow;global.setInterval=realSI;global.clearInterval=realCI;fs.rmSync(dir,{recursive:true,force:true});
-console.log('PASS native watch: long map load is not a failed join, dead server times out, menu closes, offline map plays');
+console.log('PASS native watch: long map load is not a failed join, dead server times out, Disconnect keeps the game on its menu, failed join closes, offline map plays');

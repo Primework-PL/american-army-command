@@ -1564,7 +1564,9 @@ $('#psPasswordForm').onsubmit=async e=>{e.preventDefault();const n=$('#psNew').v
 let mapEntered=false;
 // Order matters: Escape skips the intro movie page (black without the movie), then LAN PLAY on the login page. Enter
 // there would log in to the Internet browser, whose master server no longer exists ('Internet Servers Failure').
-function toOriginalMenu(){if(serverSession())return;mapEntered=false;lanPlayed=true;const press=()=>{send({kind:'key',code:'Escape',down:true,repeat:false});setTimeout(()=>send({kind:'key',code:'Escape',down:false}),120);};
+function toOriginalMenu(){if(serverSession())return;
+ // after a server Disconnect the game is already on its main menu: an Escape there opens "Are you sure you wish to exit?"
+ if(offServer)return;mapEntered=false;lanPlayed=true;const press=()=>{send({kind:'key',code:'Escape',down:true,repeat:false});setTimeout(()=>send({kind:'key',code:'Escape',down:false}),120);};
  setTimeout(press,3000);setTimeout(()=>{lanPlayed=false;lanPlay();},6500);
 }
 // The AA Browser opens on its Internet tab and asks the old master server (mbs1.americasarmy.com), which no longer
@@ -1923,10 +1925,10 @@ function leaveServer(){return new Promise(resolve=>{if(!worker||!gameRunning)ret
  const prev=worker.onmessage;worker.addEventListener('message',({data})=>{if(data&&data.status==='EXEC'&&data.id===id)setTimeout(finish,400);});
  try{worker.postMessage({kind:'exec',command:'disconnect',id});}catch{finish();}setTimeout(finish,1200);});}
 $('#exitGame').onclick=()=>leaveGame('exit');
-// Leaving the game and settings over the game (owner 3 Nov). In-game Disconnect, the game's Exit Game / Quit (menu or
-// console EXIT/QUIT) and the red Exit all do one thing: leave the server and go back to the launcher.
-// - Disconnect: the engine itself sends the goodbye to the server and travels to its Entry level ("Browse:
-//   Entry.aao?disconnect"); on a server the launcher then goes back to its start page instead of the AA2 menu.
+// Leaving the game and settings over the game (owner 3 Nov; changed 5 Nov). The game's Exit Game / Quit (menu or
+// console EXIT/QUIT) and the red Exit leave the server and go back to the launcher.
+// - Disconnect (owner, 5 Nov: "as in the original"): the engine sends the goodbye to the server and travels to its
+//   Entry level ("Browse: Entry.aao?disconnect"); the game stays on its own main menu (offServer), nothing else.
 //   "?failed" / "?closed" (server gone, kicked, timed out) do the same with a short message.
 // - Exit / Quit: the engine asks to end the process (appRequestExit, WM_QUIT); the worker reports {status:'LEAVE'} and
 //   the launcher sends the original DISCONNECT, as the red Exit does, then reloads.
@@ -1938,7 +1940,9 @@ $('#exitGame').onclick=()=>leaveGame('exit');
 //   open the launcher's settings over the game. Mouse sensitivity, invert, volumes, picture filters and the frame limit
 //   apply to the running game when saved; the rest applies at the next join. Closing returns to the game; the panel's
 //   "Game's own settings" button keeps the original page (key bindings) open instead.
-const serverSession=()=>!!(selectedTarget&&selectedTarget.address);
+// after the in-game Disconnect the game stays on its own main menu (owner, 5 Nov: as in the original), off the server
+let offServer=false;
+const serverSession=()=>!!(selectedTarget&&selectedTarget.address)&&!offServer;
 let gameLeave=null;const gameWatch={lastLive:0,panel:null,kind:''};
 // Browser game (owner, 4 Nov): what the player changed in the game's own menus (mouse sensitivity / invert, sound and
 // music volume, brightness / contrast / gamma) goes into the account when he leaves, like after the original game in the
@@ -1987,9 +1991,14 @@ function gameSessionMessage({data}){gameWatch.lastMsg=Date.now();if(!data||gameL
  if(data.status==='LOG'){serverTravelLog(data.line);gameDisplayLog(data.line);}
  if(data.status==='LIVE'){gameWatch.lastLive=Date.now();if(gameWatch.kind==='stalled')hideGamePanel();return;}
  if(data.status==='LEAVE')return leaveGame('exit');
- if(data.status==='GAME_SETTINGS')return openGameSettings(true);
+ // after Disconnect the game is on its own main menu: the in-game menu -> main menu change is not "Settings" then
+ // (opening and closing our panel there sent an Escape: the game's "Are you sure you wish to exit?" page)
+ if(data.status==='GAME_SETTINGS'){if(offServer)return;return openGameSettings(true);}
  if(data.status==='GUI_PAGE'){touchUI?.setMenu(!!data.page);return;}
- if(data.status==='LOG'){const m=/^Browse: Entry\.aao\?(disconnect|failed|closed)/i.exec(data.line);if(m&&serverSession()&&!(m[1].toLowerCase()==='closed'&&inServerTravel()))leaveGame(m[1].toLowerCase()==='disconnect'?'disconnect':'lost');return;}
+ if(data.status==='LOG'){const m=/^Browse: Entry\.aao\?(disconnect|failed|closed)/i.exec(data.line);if(m&&serverSession()&&!(m[1].toLowerCase()==='closed'&&inServerTravel())){
+  // Disconnect: the engine has left the server and shows its own main menu - the game keeps running there (Exit Game
+  // or the red Exit go back to the launcher). Lost connection / kicked: back to the launcher with the message.
+  if(m[1].toLowerCase()==='disconnect'){offServer=true;return;}leaveGame('lost');}return;}
  // After the launcher's own handler (it shows the game if the stop came during loading): never a frozen picture.
  if(data.status==='LIVE_STOPPED'||data.status==='FAIL')setTimeout(()=>{if(gameRunning)showGamePanel('stopped');},0);}
 setInterval(()=>{if(gameRunning&&!gameLeave&&worker&&gameWatch.lastLive&&!document.hidden&&!gameWatch.kind&&Date.now()-gameWatch.lastLive>25000)showGamePanel('stalled');},2000);
