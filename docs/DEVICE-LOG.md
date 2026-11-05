@@ -3,6 +3,13 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-05 [MAC] Actual 1024x768 column-font and bottom-card runtime test
+
+- Installed normal layout fixture 58ac5644c8f02507800b202a50306d2a7474c15004320b197535fdd446b8c778 (18219279 bytes), not profiling/test-commandlet package. Isolated server relay now 10.88.0.96, localhost native35716; public server untouched.
+- Used local launcher Settings > Video to change the synthetic test account from 1280x960 to 1024x768. Fresh join canvas DOM confirms width1024/height768 (not CSS viewport scaling). Local setting remains1024x768 for continuing tests.
+- ColumnLabel renders condensed uppercase headings without visible column overlap. TEST_12 card opens above its lower row. End closes it and independently scrolls East to TEST_32_Last_Player_With_Long_Name, while West stays at top. Last-row click opens correct card above row; long card name ellipsized before X, rank/honor and all three stat boxes inside panel. Evidence /tmp/aac-1024-card.png, /tmp/aac-1024-last-player-card.png.
+- Snapshot FPS8-9: still unacceptable; different runtime conditions mean this alone does not prove a typography regression. Remaining: performance, blur, further design differences, wheel/scrollbar and other resolutions, original launcher client, real counts. No completion claim.
+
 ## 2026-11-05 [MAC] New column font verified by original-engine commandlet
 
 - Copied test-only cache classes to compiler scratch, rebuilt and ran AAO285UI.AAOTypeCacheTest under original Wine/UCC: PASS 7421 checks, including all 13 faces and clamping to face 12. Logs ucc/type-cache-test/compile-column.log and run-column.log. Test classes never copied to the runtime game root; subsequent profile build cleaned scratch sources.
