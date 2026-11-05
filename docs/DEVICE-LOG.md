@@ -3,6 +3,21 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-05 [MAC] Scoreboard Preview deployed for owner's launcher test
+
+- Live service aac-score-preview, public name AAO285.gg | Scoreboard Preview, native address
+  play.aao285.gg:1726 (query 1727/8782). API confirms online, Urban Assault, Modded, untracked.
+- Deployed committed source 2c20f1e to /opt/aac/score-preview. Original public server code and
+  service processes were not replaced/restarted. Main pl1 start timestamp remains 01:11:47 CET.
+- Added only System/AAO285UI.u to shared files.json, raw-files.json and pac-manifest.json;
+  public HTTPS download verified 51,256 bytes and SHA256 0a9303afe5026536d0247d41b188d2046e0d8a79d010226e7a8e37c4d71d0892.
+- Backup: /root/backup-score-preview-20261105-105547. Before replacing any manifests again,
+  compare current hashes; other deployment work is active. Preview has no tracker/control key.
+- Owner: fully restart launcher, install the newly offered game file, select All servers and
+  Scoreboard Preview, then original Esc > Score. Native appearance and combat are preview tests.
+- Rollback: stop preview only once empty; leave the harmless downloaded package in place.
+  Restore manifests only after checking no later changes would be lost. Do not restart launcher.
+
 ## 2026-11-05 [PC] Deathmatch test: plain AGP_GameDeathMatch loads but nobody spawns (no teams) (confirms the MAC finding on production)
 
 - Test 09:40-09:55 UTC on the VDS: temporary `aa-server.mjs --game AGP_Gameplay.AGP_GameDeathMatch` (Urban_Assault,
