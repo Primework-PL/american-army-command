@@ -76,7 +76,7 @@ except AdminError as e:assert e.status==400
 try:h('GET','/api/admin/logs/sshd');raise SystemExit('expected 400')
 except AdminError as e:assert e.status==400
 # Passive refreshes do not keep an idle session alive.
-ad.sessions[tok]['last']-=1000;before=ad.sessions[tok]['last'];h('GET','/api/admin/dashboard',q={'passive':'1'});assert ad.sessions[tok]['last']==before
+ad.sessions[ad._k(tok)]['last']-=1000;before=ad.sessions[ad._k(tok)]['last'];h('GET','/api/admin/dashboard',q={'passive':'1'});assert ad.sessions[ad._k(tok)]['last']==before
 me=h('GET','/api/admin/me')[1];assert me['name']=='Zibi' and me['idleLeft']>3500
 tok2,_=ad.login('zibi','very-long-password-1',totp(sec),'5.6.7.8');sec_=h('GET','/api/admin/security')[1]
 assert len(sec_['sessions'])==2 and sum(s['current'] for s in sec_['sessions'])==1 and 'totp' not in json.dumps(sec_) and 'hash' not in json.dumps(sec_)
@@ -86,13 +86,13 @@ except AdminError as e:assert e.status==401
 # Remember me: 30-day session, 7-day idle limit, cookie age to match; sessions survive a restart (aa-admin-sessions.json, 0600)
 _,_,tr=ad.handle('POST','/api/admin/login',{},{'name':'zibi','password':'very-long-password-1','code':totp(sec),'remember':True},None,'1.2.3.4')
 assert ad.max_age(tr)==30*86400 and ad.max_age(tok)==8*3600
-ad.sessions[tr]['last']-=2*3600;assert ad.handle('GET','/api/admin/me',{},{},tr,'1.2.3.4')[1]['remember']  # 2 h idle is fine when remembered
-ad.sessions[tok]['last']-=2*3600
+ad.sessions[ad._k(tr)]['last']-=2*3600;assert ad.handle('GET','/api/admin/me',{},{},tr,'1.2.3.4')[1]['remember']  # 2 h idle is fine when remembered
+ad.sessions[ad._k(tok)]['last']-=2*3600
 try:ad.handle('GET','/api/admin/me',{},{},tok,'1.2.3.4');raise SystemExit('an 8-hour session must end after 60 min idle')
 except AdminError as e:assert e.status==401
 ad3=AdminConsole(d,a,c,r,st,None);assert ad3.handle('GET','/api/admin/me',{},{},tr,'1.2.3.4')[1]['name']=='Zibi' and tok2 not in ad3.sessions
 if os.name=='posix':assert os.stat(os.path.join(d,'aa-admin-sessions.json')).st_mode&0o077==0
-ad3.sessions[tr]['start']-=31*86400
+ad3.sessions[ad3._k(tr)]['start']-=31*86400
 try:ad3.handle('GET','/api/admin/me',{},{},tr,'1.2.3.4');raise SystemExit('a remembered session must end after 30 days')
 except AdminError as e:assert e.status==401
 tok,_=ad.login('zibi','very-long-password-1',totp(sec),'1.2.3.4')
@@ -129,3 +129,6 @@ ad.logout(tok)
 try:h('GET','/api/admin/me');raise SystemExit('expected 401')
 except AdminError as e:assert e.status==401
 print('admin ok')
+# Security audit 5 Nov 2026: admin and player sessions are stored only as SHA-256 of the cookie token
+assert all(len(k)==64 for k in ad.sessions) and tok not in open(ad.sessions_path).read()
+print('PASS admin sessions stored hashed')

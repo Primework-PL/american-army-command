@@ -46,7 +46,7 @@ class AdminConsole:
         self.dir=Path(data_dir);self.accounts=accounts;self.chat=chat;self.reports=reports;self.stats=stats;self.relay=relay;self.tracker=tracker
         self.store=self.dir/'aa-admins.json';self.audit_path=self.dir/'aa-audit.jsonl'
         self.sessions={};self.fails={};self.lock=threading.Lock();self.sessions_path=self.dir/'aa-admin-sessions.json';self._saved=0
-        try:self.sessions={t:x for t,x in json.loads(self.sessions_path.read_text()).items() if not self._expired(x,time.time())}
+        try:self.sessions={(t if re.match(r'^[0-9a-f]{64}$',t) else self._k(t)):x for t,x in json.loads(self.sessions_path.read_text()).items() if not self._expired(x,time.time())}
         except (OSError,ValueError,AttributeError,KeyError,TypeError):self.sessions={}
         self.control=Path(os.environ.get('AAC_CONTROL_DIR','/opt/aac/control'));self.servers_dir=Path(os.environ.get('AAC_SERVERS_DIR','/opt/aac/servers'))
         # Optional IP allowlist for the console (ADMIN-PLAN section 4, Security): comma-separated addresses or networks.
@@ -76,7 +76,7 @@ class AdminConsole:
     def _expired(self,s,now):
         life,idle=self.limits(s);return now-s['start']>life or now-s['last']>idle
     def max_age(self,token):
-        s=self.sessions.get(token or '');return int(self.limits(s)[0]) if s else 0
+        s=self.sessions.get(self._k(token));return int(self.limits(s)[0]) if s else 0
     def _save_sessions(self,force=True):
         """Kept on disk so a restart of aac-launcher does not sign everyone out; activity is written at most once a minute."""
         now=time.time()
@@ -101,13 +101,13 @@ class AdminConsole:
                 for k in (key,ip):self.fails.setdefault(k,[]).append(now)
             self.audit(key or '?','login.failed',ip=ip);raise AdminError(401,'Wrong name, password or code')
         token=secrets.token_urlsafe(32)
-        with self.lock:self.sessions[token]={'name':a['name'],'start':now,'last':now,'ip':ip,'remember':bool(remember)};self.fails.pop(key,None)
+        with self.lock:self.sessions[self._k(token)]={'name':a['name'],'start':now,'last':now,'ip':ip,'remember':bool(remember)};self.fails.pop(key,None)
         self._save_sessions();self.audit(a['name'],'login',detail={'remember':True} if remember else None,ip=ip);return token,a['name']
     def session(self,token,touch=True):
         """touch=False for background refreshes, so an open tab alone does not keep the session alive."""
-        s=self.sessions.get(token or '');now=time.time()
+        s=self.sessions.get(self._k(token));now=time.time()
         if not s or self._expired(s,now) or str(s.get('name','')).lower() not in self._admins():  # removed admin: session ends
-            with self.lock:gone=self.sessions.pop(token or '',None)
+            with self.lock:gone=self.sessions.pop(self._k(token),None)
             if gone:self._save_sessions()
             raise AdminError(401,'Not signed in')
         if touch:s['last']=now;self._save_sessions(force=False)
@@ -125,9 +125,12 @@ class AdminConsole:
             return
         if not a or not totp_ok(a['totp'],code):raise AdminError(403,'Enter a current 2FA code to confirm this action')
     @staticmethod
-    def _sid(token):return hashlib.sha256(token.encode()).hexdigest()[:12]
+    def _sid(key):return hashlib.sha256(key.encode()).hexdigest()[:12]
+    # admin sessions are stored as SHA-256 of the cookie token (security audit 5 Nov 2026)
+    @staticmethod
+    def _k(token):return hashlib.sha256(str(token or '').encode()).hexdigest()
     def logout(self,token):
-        with self.lock:self.sessions.pop(token or '',None)
+        with self.lock:self.sessions.pop(self._k(token),None)
         self._save_sessions()
 
     # Read-only helpers
@@ -370,7 +373,7 @@ class AdminConsole:
             return mail_handle(self,method,path[len('/api/admin/mail'):].strip('/'),query,body,who,ip)
         if method=='GET':
             if path=='/api/admin/me':
-                s=self.sessions[token];now=time.time();life,idle=self.limits(s)
+                s=self.sessions[self._k(token)];now=time.time();life,idle=self.limits(s)
                 return 200,{'name':who,'idleLeft':int(idle-(now-s['last'])),'sessionLeft':int(life-(now-s['start'])),'idleSeconds':idle,'remember':bool(s.get('remember'))},None
             if path=='/api/admin/dashboard':return 200,self.dashboard(),None
             if path=='/api/admin/players':
@@ -403,9 +406,12 @@ class AdminConsole:
             # PAC (PAC Anticheat, pac.py): detections, hardware bans, signatures.
             if path=='/api/admin/pac' and getattr(self,'pac',None):return 200,{**self.pac.admin_view(query),'netbans':self.pac.netbans_view()},None
             # PAC 1.0 lookup (name, previous name, GUID, 8-digit GUID, IP, MAC) and a player's full PAC profile
-            if path=='/api/admin/pac/lookup' and getattr(self,'pac',None):return 200,self.pac.lookup(query.get('q',''),query.get('type','auto')),None
+            # identity data (IPs, hashed MACs, machine ids, e-mail): every staff lookup is written to the audit log (audit 5 Nov 2026)
+            if path=='/api/admin/pac/lookup' and getattr(self,'pac',None):
+                self.audit(who,'pac.lookup',str(query.get('q',''))[:60],{'type':query.get('type','auto')},ip);return 200,self.pac.lookup(query.get('q',''),query.get('type','auto')),None
             if path=='/api/admin/pac/profile' and getattr(self,'pac',None):
                 from pac import PacError
+                self.audit(who,'pac.profile',str(query.get('name',''))[:40],None,ip)
                 try:return 200,self.pac.profile(query.get('name','')),None
                 except Exception as e:raise AdminError(getattr(e,'status',404),str(e))
             if path=='/api/admin/reports':
@@ -447,7 +453,7 @@ class AdminConsole:
                 return 200,{'minPlayers':getattr(self.tracker,'min_players',None),'rows':rows[:500]},None
             if path=='/api/admin/audit':return 200,self.audit_query(query),None
             if path=='/api/admin/security':
-                now=time.time();cur=self._sid(token or '')
+                now=time.time();cur=self._sid(self._k(token))
                 sess=[{'id':self._sid(t),'name':x['name'],'ip':x.get('ip',''),'start':int(x['start']),'last':int(x['last']),'current':self._sid(t)==cur,'remember':bool(x.get('remember'))}
                       for t,x in list(self.sessions.items()) if not self._expired(x,now)]
                 logins=[r for r in reversed(self._audit_rows()) if r.get('action') in ('login','login.failed','logout')][:100]
@@ -613,7 +619,7 @@ class AdminConsole:
             msg=self.chat.donation(body.get('name',''),body.get('amount'),body.get('message',''),anonymous=bool(body.get('anonymous')))
             self.audit(who,'donation.record',body.get('name',''),{'amount':body.get('amount')},ip);return 200,msg,None
         if path=='/api/admin/security/revoke':
-            sid=str(body.get('id',''));gone=[t for t,x in list(self.sessions.items()) if self._sid(t)==sid or (sid=='others' and t!=token)]
+            sid=str(body.get('id',''));gone=[t for t,x in list(self.sessions.items()) if self._sid(t)==sid or (sid=='others' and t!=self._k(token))]
             with self.lock:
                 for t in gone:self.sessions.pop(t,None)
             self._save_sessions()

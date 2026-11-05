@@ -34,8 +34,8 @@ needs a bit more (a victim's click, a sustained flood) or hurts less. **Low** is
 | 12 | Low | **`/api/net/status` was public.** It lists every virtual address, traffic pairs and server configs. | **Fixed.** nginx allows it only from 127.0.0.1 (dev runners and the SSH tunnel entrance still work). |
 | 13 | Low | Usernames, avatars, GIF URLs, clan Discord links and chat links are validated server-side. A separate read-only XSS audit of every innerHTML/href sink found **no unsafe sink**. The launcher builds the DOM with `textContent`, and admin and site escape `& < > " '`. | OK, nothing to fix. Rule for new code: never put data in `innerHTML` without `esc()`. |
 | 14 | Low | The admin console's audit CSV export does not neutralise a leading `= + - @` (formula injection when opened in Excel). | Fixed 2026-11-03 (admin restyle): cells starting with = + - @ tab or CR get a leading `'` in admin.js. |
-| 15 | Low | Changing the password does not sign out other sessions. Session tokens are stored in clear in `aa-accounts.json`. | Open (recommendation). Revoke other sessions on password change, and store `sha256(token)`. |
-| 16 | Low | OAuth builds `redirect_uri` from the `Host` header, and nginx's play block is the catch-all `_`. Google and Discord only accept registered URIs, so this cannot be exploited. | Open (recommendation). Use a fixed public base URL. |
+| 15 | Low | Changing the password does not sign out other sessions. Session tokens are stored in clear in `aa-accounts.json`. | **Fixed 5 Nov 2026.** Sessions, game tickets, OAuth sign-up tokens and admin console sessions are stored only as SHA-256 of the token (old clear tokens migrated on start, cookies keep working). A password change ends every other session of the account. |
+| 16 | Low | OAuth builds `redirect_uri` from the `Host` header, and nginx's play block is the catch-all `_`. Google and Discord only accept registered URIs, so this cannot be exploited. | OAuth is not configured on production (providers off). `AAC_BASE_URL=https://play.aao285.gg` to be set with it (oauth.py already uses it). |
 | 17 | Low | systemd reads `EnvironmentFile=/opt/aac/servers/%i.env` as root from an aac-owned directory, so a planted symlink could hand root-readable text to the aac process. | Open (recommendation). Make `/opt/aac/servers` root-owned and writable only through aac-control. |
 | 18 | Info | Non-official servers can still *name* themselves "Official Server #1". | Labelled "Unauthorized" by the server-classes work (docs/SERVER-CLASSES.md). Not duplicated here. Refusing "Official" in non-official names is a possible next step there. |
 
@@ -65,6 +65,26 @@ Already good, verified:
 
 nginx limits also added: the API and `/net` get 30 requests/s per address (burst 200) and at most 64 concurrent;
 `/api/admin/` gets 30/s (burst 100). Over the limit is 429. The limits are generous for a LAN party behind one router.
+
+## Audit 5 Nov 2026 (community questions: database, password hash, anticheat, data collection)
+
+Public answer page: **aao285.gg/security/** (EN + PL; other languages show the English text). Also
+`/.well-known/security.txt`. The privacy policy (PAC paragraph) was updated to match.
+
+| # | Sev | Finding | Status |
+|---|-----|---------|--------|
+| 19 | Medium | Session tokens in clear in aa-accounts.json and aa-admin-sessions.json (#15) | **Fixed**: SHA-256 only, migration on load; password change ends other sessions (test-accounts.py, test-admin.py). |
+| 20 | Medium | PAC stored raw MAC addresses | **Fixed**: kept as `mac:` + HMAC-SHA256(guidKey, MAC)[:24]; existing logins and MAC net bans migrated on load; bans and staff MAC lookups still match (test-pac10.py). |
+| 21 | Medium | PAC sign-in/visit records (with IP) had no time limit (only a 50,000 cap) | **Fixed**: dropped after 180 days (`AAC_PAC_KEEP_DAYS`); net bans keep what they cover. |
+| 22 | Medium | Desktop PAC ran `tasklist /V` (every window title on the PC was read, titles of matches were sent) | **Fixed in desktop/src/pac.js** (image names only, no title in the finding). Ships with the next desktop release. |
+| 23 | Low | Staff PAC lookups (IPs, MACs, machine ids, e-mail) were not audited | **Fixed**: pac.lookup / pac.profile written to the audit log with the staff name and IP. |
+| 24 | Low | aa-mail.json was 664 | **Fixed** on the VDS (600). |
+| 25 | Low | Machine id hash uses a public prefix (`aao285-pac:`) | Open: re-key on the server (HMAC with guidKey) together with a migration of hwbans/detections. |
+| 26 | Info | Releases not code-signed; `latest.json` SHA-256 comes from the same server | Open (owner: certificate). Plan: sign releases and latest.json with an offline key. |
+| 27 | Info | No Cloudflare / DDoS filtering for the web part | Plan in docs/CLOUDFLARE.md; `work/input-probe/deploy/cloudflare/aac-cf-ips.sh` (real IP behind Cloudflare, origin lock). Needs the owner's Cloudflare account + nameserver switch. |
+
+Verified facts used on the public page: TLS 1.0/1.1 refused, 1.2/1.3 accepted on play.aao285.gg; data files 600 in a
+700 folder owned by the service user; backups 700 root; session cookie HttpOnly, Secure, SameSite=Strict.
 
 ## Needs the owner's decision
 

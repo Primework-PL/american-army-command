@@ -73,6 +73,11 @@ class Accounts:
   # Account events for the mail automations (mail_flows.py): on(name, user, info). Never lets a failure through.
   self.on=None
   self.data=json.loads(self.path.read_text()) if self.path.exists() else {'users':{},'sessions':{}}
+  # tokens saved in clear before 5 Nov 2026 become their SHA-256 (the players' cookies keep working)
+  hashed=re.compile(r'^[0-9a-f]{64}$');migrated=False
+  for k in ('sessions','tickets','pending'):
+   d=self.data.get(k)
+   if isinstance(d,dict) and any(not hashed.match(t) for t in d):self.data[k]={(t if hashed.match(t) else self._tk(t)):x for t,x in d.items()};migrated=True
   # Stable account id (stats key, survives name changes), service number for the personnel jacket, name history.
   changed=False
   for u in sorted(self.data['users'].values(),key=lambda u:(u.get('created',0),u['username'].lower())):
@@ -88,7 +93,7 @@ class Accounts:
    if isinstance(ini,dict) and ini:
     fixes,fixed=compat_files(ini)
     if fixes:u['settings']['ini']=fixed;changed=True
-  if changed and self.path.parent.exists():self._save()
+  if (changed or migrated) and self.path.parent.exists():self._save()
  def _next_service_no(self):return 1+max([u.get('serviceNo') or 0 for u in self.data['users'].values()] or [0])
  def account_id(self,user):return user['id']
  def service_number(self,user):return user['serviceNo']
@@ -113,7 +118,10 @@ class Accounts:
    if not hasattr(self,'_pw_fails'):self._pw_fails={}
    self._pw_fails[user['username']]=fails+[now];raise AccountError(401,'Obecne hasło jest nieprawidłowe')
   salt=secrets.token_hex(16)
-  with self.lock:user['salt']=salt;user['hash']=self._hash(new,salt);self._save()
+  with self.lock:
+   user['salt']=salt;user['hash']=self._hash(new,salt);keep=self._tk(token);key=self._key(user['username'])
+   self.data['sessions']={t:s for t,s in self.data['sessions'].items() if s['user']!=key or t==keep}
+   self.data['tickets']={t:x for t,x in self.data.get('tickets',{}).items() if x['user']!=key};self._save()
   self._emit('password.changed',user)
  def next_rename_at(self,user,now=None):
   """When the player may pick a new name again (unix time), or None when he may do it now."""
@@ -157,6 +165,10 @@ class Accounts:
    except Exception as e:print('account event failed',name,repr(e),flush=True)
  def _save(self):
   tmp=self.path.with_suffix('.tmp');tmp.write_text(json.dumps(self.data,indent=1));os.replace(tmp,self.path)
+ # Session cookies, game tickets and OAuth sign-up tokens are kept only as SHA-256 (security audit 5 Nov 2026): a copy of
+ # aa-accounts.json or a backup cannot be used to sign in. The cookie keeps the random token itself.
+ @staticmethod
+ def _tk(token):return hashlib.sha256(str(token or '').encode()).hexdigest()
  @staticmethod
  def _hash(password,salt):return hashlib.pbkdf2_hmac("sha256",password.encode(),bytes.fromhex(salt),600000).hex()
  def _key(self,username):return username.lower()
@@ -185,7 +197,7 @@ class Accounts:
   token=secrets.token_urlsafe(32)
   with self.lock:
    now=int(time.time());self.data['sessions']={t:s for t,s in self.data['sessions'].items() if s['expires']>now}
-   self.data['sessions'][token]={'user':key,'expires':now+SESSION_DAYS*86400};self._save()
+   self.data['sessions'][self._tk(token)]={'user':key,'expires':now+SESSION_DAYS*86400};self._save()
   return token
  # Sign-in with Google or Discord. The provider proves who the person is; the player name is always chosen here, so a
  # first sign-in leaves a pending sign-up (provider, subject) until the player picks a name and country.
@@ -197,18 +209,18 @@ class Accounts:
   name=re.sub(r'[^A-Za-z0-9_.\-=\[\]{}()|^~!*+]','',str(suggested or ''))[:NAME_MAX]
   with self.lock:
    self.data.setdefault('pending',{});self.data['pending']={t:x for t,x in self.data['pending'].items() if x['expires']>now}
-   self.data['pending'][token]={'provider':provider,'subject':str(subject),'email':email or '','suggested':name,'expires':now+PENDING_SECONDS};self._save()
+   self.data['pending'][self._tk(token)]={'provider':provider,'subject':str(subject),'email':email or '','suggested':name,'expires':now+PENDING_SECONDS};self._save()
   return 'pending',token
  def pending(self,token):
-  x=self.data.get('pending',{}).get(token or '')
+  x=self.data.get('pending',{}).get(self._tk(token))
   if not x or x['expires']<time.time():raise AccountError(401,'Logowanie wygasło, zaloguj się ponownie')
   return {'provider':x['provider'],'email':x['email'],'suggestedName':x['suggested'],'nameMin':NAME_MIN,'nameMax':NAME_MAX}
  def complete_oauth(self,token,username,country):
-  info=self.pending(token);x=self.data['pending'][token]
+  info=self.pending(token);x=self.data['pending'][self._tk(token)]
   if not country or not COUNTRY.match(str(country)):raise AccountError(400,'Wybierz kraj')
   # Google and Discord give only verified addresses (oauth.py), so the email counts as confirmed.
   user=self._create(username,country,email=x['email'],identities={x['provider']:x['subject']},**({'emailVerified':int(time.time())} if x['email'] else {}))
-  with self.lock:self.data['pending'].pop(token,None);self._save()
+  with self.lock:self.data['pending'].pop(self._tk(token),None);self._save()
   self._emit('account.created',user,{'provider':x['provider']})
   return self._session(self._key(username))
  def login(self,username,password):
@@ -222,11 +234,11 @@ class Accounts:
   user=self.user(token);self._check_ban(user);self._check_review(user);ticket=secrets.token_hex(16)
   with self.lock:
    now=int(time.time());self.data.setdefault('tickets',{});self.data['tickets']={t:x for t,x in self.data['tickets'].items() if x['expires']>now}
-   self.data['tickets'][ticket]={'user':self._key(user['username']),'expires':now+600};self._save()
+   self.data['tickets'][self._tk(ticket)]={'user':self._key(user['username']),'expires':now+600};self._save()
   return ticket
  def redeem_ticket(self,username,ticket):
   with self.lock:
-   x=self.data.get('tickets',{}).pop(str(ticket),None)
+   x=self.data.get('tickets',{}).pop(self._tk(ticket),None)
    if x:self._save()
   if not x or x['expires']<time.time() or x['user']!=self._key(str(username)):raise AccountError(401,'Nieprawidłowy bilet gry')
   return self.data['users'][x['user']]
@@ -261,9 +273,9 @@ class Accounts:
   return self._session(self._key(user['username']))
  def logout(self,token):
   with self.lock:
-   if self.data['sessions'].pop(token,None):self._save()
+   if self.data['sessions'].pop(self._tk(token),None):self._save()
  def user(self,token):
-  s=self.data['sessions'].get(token or '')
+  s=self.data['sessions'].get(self._tk(token))
   if not s or s['expires']<time.time():raise AccountError(401,'Nie zalogowano')
   u=self.data['users'][s['user']];self._check_ban(u);return u
  # Staff roles (docs/ADMIN-PLAN.md): player < chat_mod < moderator < game_admin < head_admin < owner. Bans block sign-in,
@@ -618,13 +630,13 @@ class Accounts:
  def offer_link(self,pending_token,user):
   code=f'{secrets.randbelow(10**6):06d}';salt=secrets.token_hex(8)
   with self.lock:
-   x=self.data['pending'][pending_token];x['link']={'user':user['id'],'salt':salt,'hash':hashlib.sha256((salt+code).encode()).hexdigest(),'tries':0,'expires':int(time.time())+CODE_TTL};self._save()
+   x=self.data['pending'][self._tk(pending_token)];x['link']={'user':user['id'],'salt':salt,'hash':hashlib.sha256((salt+code).encode()).hexdigest(),'tries':0,'expires':int(time.time())+CODE_TTL};self._save()
   return code
  def link_info(self,pending_token):
-  x=self.data.get('pending',{}).get(pending_token or '') or {};l=x.get('link');u=self.by_id(l['user']) if l else None
+  x=self.data.get('pending',{}).get(self._tk(pending_token)) or {};l=x.get('link');u=self.by_id(l['user']) if l else None
   return {'username':u['username'],'expires':l['expires']} if u and l['expires']>time.time() else None
  def confirm_link_code(self,pending_token,code):
-  x=self.data.get('pending',{}).get(pending_token or '')
+  x=self.data.get('pending',{}).get(self._tk(pending_token))
   if not x or x['expires']<time.time() or not x.get('link'):raise AccountError(401,'Logowanie wygasło, zaloguj się ponownie')
   l=x['link'];u=self.by_id(l['user'])
   if not u or l['expires']<time.time():raise AccountError(400,'The code expired. Sign in again.')
@@ -635,7 +647,7 @@ class Accounts:
    if not ok:
     if l['tries']>=CODE_TRIES:x.pop('link',None)
     self._save();raise AccountError(400,'Wrong code' if l['tries']<CODE_TRIES else 'Too many wrong codes. Sign in again.')
-   u.setdefault('identities',{})[x['provider']]=x['subject'];self.data['pending'].pop(pending_token,None);self._save()
+   u.setdefault('identities',{})[x['provider']]=x['subject'];self.data['pending'].pop(self._tk(pending_token),None);self._save()
   self._check_ban(u);return self._session(self._key(u['username']))
  def servers(self):
   # Only real servers are listed (dedicated servers published on the relay, added in serve-isolated.py). Free roam

@@ -1,6 +1,6 @@
 """Tests for PAC Anticheat 1.0 (pac.py): identity records, GUIDs, statuses, bans on account + IP + MAC, lookup.
 python3 work/input-probe/test-pac10.py"""
-import os,sys,tempfile,time
+import os,sys,tempfile,time,json
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from accounts import Accounts,AccountError
 from pac import Pac,PacError
@@ -19,7 +19,7 @@ t0=1_800_000_000
 p.record(A,'10.0.0.1','web',now=t0);p.record(A,'10.0.0.1','web',now=t0+60)
 assert len(p.data['logins'])==1 and p.data['logins'][0]['n']==2
 p.record(A,'10.0.0.2','desktop-win32',HW,[MAC1,'00:00:00:00:00:00','bad'],now=t0+120)
-idt=p.identity(A);assert set(idt['ip'])=={'10.0.0.1','10.0.0.2'} and list(idt['mac'])==['AA:BB:CC:DD:EE:01'] and HW in idt['hw'],idt
+idt=p.identity(A);assert set(idt['ip'])=={'10.0.0.1','10.0.0.2'} and list(idt['mac'])==[p._mh('AA:BB:CC:DD:EE:01')] and 'AA:BB:CC:DD:EE:01' not in json.dumps(p.data) and HW in idt['hw'],idt
 p.record(B,'10.0.0.2','web',now=t0+200)           # B shares A's IP
 p.record(C,'192.168.5.5','xp',None,[MAC1],now=t0+300)  # C shares A's MAC
 p.record(D,'172.16.0.9','web',now=t0+400)          # D: nobody
@@ -70,7 +70,7 @@ assert p.player_status(acc.find('alpha'))=='cheater'
 
 # staff profile
 pr=p.profile('bravo');assert pr['status']=='linked' and pr['linked'][0]['name']=='alpha' and pr['linked'][0]['status']=='cheater' and pr['ips'][0]['value']=='10.0.0.2'
-assert p.profile('alpha')['macs'][0]['value']=='AA:BB:CC:DD:EE:01'
+assert p.profile('alpha')['macs'][0]['value']==p._mh('aa-bb-cc-dd-ee-01')
 print('test-pac10: all PAC 1.0 checks passed')
 
 # native PC clients: the account whose app checked in from that IP (name preferred when several share the router)
@@ -108,3 +108,12 @@ assert p.recent_account('176.124.190.7','delta')['username']=='delta'
 assert p.recent_account('176.124.190.7','nobody') is None and p.recent_account('81.2.3.4','delta') is None
 assert p.last_beat(V,'176.124.190.7') is not None
 print('test-pac10: carrier NAT checks passed')
+# Security audit 5 Nov 2026: raw MACs from older data become keyed hashes on load; old PAC records (with IPs) expire.
+import tempfile as _tf,os as _os
+_d=_tf.mkdtemp();_f=_os.path.join(_d,'p.json');json.dump({'logins':[{'u':'x','name':'x','at':1,'last':1,'ip':'1.2.3.4','mac':['AA:BB:CC:DD:EE:09'],'hw':None,'src':'web','n':1}],'netbans':[{'id':'b1','kind':'mac','value':'AA:BB:CC:DD:EE:09','player':'x','type':'ban','reason':'','by':'t','at':1,'until':None}],'seeded':True},open(_f,'w'))
+_p=Pac(_f,p.accounts)
+assert _p.data['logins'][0]['mac']==[_p._mh('AA:BB:CC:DD:EE:09')] and _p.data['netbans'][0]['value']==_p._mh('AA:BB:CC:DD:EE:09')
+assert _p.gate(macs=['aa:bb:cc:dd:ee:09']) is not None   # the ban still stops that computer
+_p.record({'id':'y','username':'y'},'5.6.7.8','web',now=1+400*86400)
+assert [x['u'] for x in _p.data['logins']]==['y']        # the 400-day-old record is gone
+print('PASS pac: MACs stored as keyed hashes (old data migrated), bans still match, old records expire')

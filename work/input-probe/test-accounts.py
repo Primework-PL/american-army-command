@@ -107,3 +107,15 @@ c.data['users']['autores1']['settings'].update(resolution='1024x768',displayMode
 ct2=c.register('Chosen1','haslo1234');c.update_settings(ct2,{'resolution':'1600x900','displayMode':'fullscreen'});c._save()
 c2=Accounts(c.path);assert c2.find('AutoRes1')['settings']['resolution']=='auto' and c2.find('Chosen1')['settings']['resolution']=='1600x900'
 print('PASS accounts: automatic resolution default, migration of untouched defaults, chosen resolution kept')
+# Security audit 5 Nov 2026: session tokens stored as SHA-256 only; old clear tokens are migrated and still work; a password
+# change signs out the other sessions of the account.
+import tempfile as _t,os as _o,json as _j
+_d=_t.mkdtemp();_a=Accounts(_o.path.join(_d,'a.json'));_t1=_a.register('Hashy','password123');_t2=_a.login('Hashy','password123')
+_raw=open(_o.path.join(_d,'a.json')).read();assert _t1 not in _raw and _t2 not in _raw and _a._tk(_t1) in _a.data['sessions']
+_x=_j.load(open(_o.path.join(_d,'a.json')));_x['sessions']['OLDCLEARTOKEN']={'user':'hashy','expires':int(time.time())+999};_j.dump(_x,open(_o.path.join(_d,'a.json'),'w'))
+_b=Accounts(_o.path.join(_d,'a.json'));assert _b.user('OLDCLEARTOKEN')['username']=='Hashy' and 'OLDCLEARTOKEN' not in open(_o.path.join(_d,'a.json')).read()
+_b.change_password(_t1,'password123','newpassword9');assert _b.user(_t1)['username']=='Hashy'
+for _old in (_t2,'OLDCLEARTOKEN'):
+ try:_b.user(_old);raise SystemExit('other session survived the password change')
+ except AccountError:pass
+print('PASS accounts: hashed session tokens, migration of clear tokens, password change signs out other sessions')

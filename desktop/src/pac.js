@@ -65,11 +65,12 @@ class Pac{
  async scanProcess(){
   const findings=[];const tools=(this.watch.tools||[]).map(s=>s.toLowerCase());const mods=new Set((this.watch.modules||[]).map(s=>s.toLowerCase()));
   if(process.platform!=='win32')return findings;
-  if(tools.length){const out=await run('tasklist',['/V','/FO','CSV','/NH']);
-   for(const line of out.split(/\r?\n/)){const cols=line.match(/"([^"]*)"/g);if(!cols)continue;const name=cols[0].slice(1,-1),title=(cols[8]||'""').slice(1,-1);
-    // the image name decides (pac.py matches it); the window title is context for staff only
+  // Only program (image) names are read, never window titles (security audit 5 Nov 2026: titles of browser tabs and
+  // documents are private and were never used for a ban).
+  if(tools.length){const out=await run('tasklist',['/FO','CSV','/NH']);
+   for(const line of out.split(/\r?\n/)){const cols=line.match(/"([^"]*)"/g);if(!cols)continue;const name=cols[0].slice(1,-1);
     const img=name.toLowerCase().replace(/\.exe$/,'').replace(/[^a-z0-9]/g,'');const hit=tools.find(t=>{const n=t.replace(/[^a-z0-9]/g,'');return n&&img.includes(n);});
-    if(hit)findings.push({kind:'tool',path:name,detail:(name+' '+title).slice(0,200)});}}
+    if(hit)findings.push({kind:'tool',path:name,detail:name.slice(0,200)});}}
   if(mods.size){const out=await run('tasklist',['/M','/FI','IMAGENAME eq ArmyOps.exe','/FO','CSV','/NH']);
    for(const name of (out.match(/[\w.\- ]+\.dll/gi)||[]))if(mods.has(name.trim().toLowerCase()))findings.push({kind:'module',path:name.trim()});}
   return findings;

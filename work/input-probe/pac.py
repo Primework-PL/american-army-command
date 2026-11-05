@@ -28,6 +28,8 @@ DEFAULT_SIGNATURES=[('tool','cheat engine','Cheat Engine'),('tool','cheatengine'
  ('tool','shadowbot','ShadowBot'),('tool','shadow bot','ShadowBot'),('tool','x64dbg','x64dbg debugger'),('tool','ollydbg','OllyDbg debugger')]
 SIG_KINDS=('sha256','module','tool')
 MAX_FINDINGS=60;KEEP=5000;KEEP_LOGINS=50000;SAME_VISIT=600
+# sign-in / visit / game-start records (they hold the IP address) are dropped after this many days (audit 5 Nov 2026)
+KEEP_LOGIN_DAYS=int(os.environ.get('AAC_PAC_KEEP_DAYS','180'))
 MAC=re.compile(r'^([0-9A-F]{2}[:-]){5}[0-9A-F]{2}$',re.I)
 IPV=re.compile(r'^[0-9a-fA-F:.]{3,45}$')
 BAN_KINDS=('anticheat','ban')
@@ -52,6 +54,14 @@ class Pac:
   self._index=None
   if not self.data.get('guidKey'):self.data['guidKey']=secrets.token_hex(32);self._save()
   self.data.setdefault('logins',[]);self.data.setdefault('netbans',[])
+  # MAC addresses are kept only as keyed hashes (security audit 5 Nov 2026): records from before become hashes too.
+  moved=False
+  for x in self.data['logins']:
+   ms=x.get('mac') or []
+   if any(MAC.match(str(m)) for m in ms):x['mac']=[self._mh(m) if MAC.match(str(m)) else m for m in ms];moved=True
+  for b in self.data['netbans']:
+   if b.get('kind')=='mac' and MAC.match(str(b.get('value',''))):b['value']=self._mh(b['value']);moved=True
+  if moved:self._save()
  def _announce(self,player,what):
   """Red PAC line in the lobby chat for a permanent ban (players can react)."""
   if self.chat:
@@ -190,13 +200,17 @@ class Pac:
   """PAC GUID: 32 hex characters, stable for the account (keyed hash of its id, so it reveals nothing)."""
   return hmac.new(bytes.fromhex(self.data['guidKey']),str(user.get('id') or user['username']).encode(),hashlib.sha256).hexdigest()[:32].upper()
  def guid8(self,user):return self.guid(user)[-8:]
- @staticmethod
- def _macs(macs):
+ def _mh(self,mac):
+  """Keyed hash of one MAC address (HMAC-SHA256 with this server's secret key): bans and staff matches still work, the
+  address itself is not stored."""
+  m=str(mac or '').strip().upper().replace('-',':')
+  return 'mac:'+hmac.new(bytes.fromhex(self.data['guidKey']),('mac:'+m).encode(),hashlib.sha256).hexdigest()[:24]
+ def _macs(self,macs):
   out=[]
   for m in macs if isinstance(macs,list) else []:
    m=str(m or '').strip().upper().replace('-',':')
    if MAC.match(m) and m not in ('00:00:00:00:00:00','FF:FF:FF:FF:FF:FF') and m not in out:out.append(m)
-  return out[:8]
+  return [self._mh(m) for m in out[:8]]
  def record(self,user,ip,source,hwid=None,macs=None,now=None):
   """One identity record (sign-in, visit, game start, PAC check). Repeats within 10 minutes only refresh the time."""
   if not user:return
@@ -210,6 +224,7 @@ class Pac:
       x['last']=now;x['n']=x.get('n',1)+1;return
      break
    L.append({'u':user.get('id'),'name':user['username'],'at':now,'last':now,'ip':ip,'mac':mc,'hw':hw,'src':src,'n':1})
+   if L and L[0].get('last',now)<now-KEEP_LOGIN_DAYS*86400:L[:]=[x for x in L if x.get('last',now)>=now-KEEP_LOGIN_DAYS*86400]
    del L[:-KEEP_LOGINS];self._index=None;self._save()
  def _idx(self):
   """value -> account ids, per kind (ip, mac, hw); rebuilt after new records."""
@@ -353,7 +368,7 @@ class Pac:
     g=self.guid(u)
     if (kind=='guid' and g==qh) or (kind=='guid8' and g.endswith(qh)):hits[u['id']]=kind
   else:
-   v=q.upper().replace('-',':') if kind=='mac' else q
+   v=self._mh(q) if kind=='mac' else q
    for x in self.data['logins']:
     if (kind=='ip' and x['ip'].startswith(v)) or (kind=='mac' and v in (x.get('mac') or [])):hits[x['u']]=kind+':'+(x['ip'] if kind=='ip' else v)
   out=[]
