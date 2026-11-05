@@ -1034,7 +1034,6 @@ export async function testEngine(read, clock={unixMs:()=>Date.now(),monotonicMs:
       if(argKey===undefined)continue;const v=args[argKey];
       if(kind==='IntProperty'||kind==='ObjectProperty'||kind==='ClassProperty')put(at,Number(v)|0);else if(kind==='FloatProperty')view.setFloat32(at,Number(v),true);
       else if(kind==='ByteProperty')view.setUint8(at,Number(v)&255);else if(kind==='BoolProperty')put(at,v?1:0);
-      else if(kind==='StructProperty'&&get(p+0x48)===12&&v&&typeof v==='object'){if('Pitch' in v){put(at,v.Pitch|0);put(at+4,v.Yaw|0);put(at+8,v.Roll|0);}else{view.setFloat32(at,Number(v.X)||0,true);view.setFloat32(at+4,Number(v.Y)||0,true);view.setFloat32(at+8,Number(v.Z)||0,true);}}
       else if(kind==='StrProperty'){const s=String(v).slice(0,1000);const d=allocate((s.length+1)*2);writeWide(d,s);put(at,d);put(at+4,s.length+1);put(at+8,s.length+1);strings.push(d);}
       else return {ok:false,error:'unsupported parameter '+name+' '+kind};}
      try{e.method(PE,address,3,fn,parms,0,0);const out={};
@@ -1050,7 +1049,6 @@ export async function testEngine(read, clock={unixMs:()=>Date.now(),monotonicMs:
       for(let p=get(c+0x4c);p&&!seen.has(p)&&seen.size<3000;p=get(p+0x3c)){seen.add(p);const n=safe(p);if(!want.has(n))continue;want.delete(n);const kind=safe(get(p+0x28)),at=address+get(p+0x58);
        if(kind==='IntProperty')out[n]=view.getInt32(at,true);else if(kind==='FloatProperty')out[n]=view.getFloat32(at,true);else if(kind==='ByteProperty')out[n]=view.getUint8(at);
        else if(kind==='BoolProperty')out[n]=!!(get(at)&get(p+0x7c));else if(kind==='ObjectProperty')out[n]=get(at)>>>0;
-       else if(kind==='StructProperty'&&get(p+0x48)===12)out[n]={X:view.getFloat32(at,true),Y:view.getFloat32(at+4,true),Z:view.getFloat32(at+8,true),i:[get(at)|0,get(at+4)|0,get(at+8)|0]};
        else if(kind==='StrProperty'){const d=get(at),len=get(at+4);out[n]=d&&len>0&&len<4096?wide(d):'';}}}
      return out;},
     // Write one Bool/Int/Byte/Float property of a live object (e.g. PlayerReplicationInfo.bAdmin, the flag the original
