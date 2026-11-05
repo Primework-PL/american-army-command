@@ -3,6 +3,23 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-05 [MAC] Deathmatch: no grenades, weapon class without admin messages, radar only yourself; 0.2.8 released
+
+- No grenades: AA keeps them as counters on the pawn (AGP_Pawn._InvGrenades[7]), not as items; FFA zeroes all 7 every
+  second (test-core writeProperty now writes byte arrays). Client: (0,0,0,0,0,0,0).
+- Weapon class: AdminForceClass printed "class choice overruled by the Administrator / scoring is reduced"; now
+  HumanController.newTeamClass(sclass) (what AdminForceClass calls after its messages): R ClassRifleman, AR
+  ClassAutomaticRifleman, S AGP_Characters.ClassSniper24_US. The spawn point class does NOT decide the kit. Test: M24
+  after respawn, only our message. AAC_FFA_DEFAULT_CLASS r/ar/s; chat r / ar / s = next spawn.
+- Radar (Deathmatch only): the real minimap is AGP_Gameplay.HUDRadar (UIHUD_Radar is not used in game). DrawTeam (593)
+  / DrawTeamNames (291) and AGP_UI.UIHUDCompass.DrawTeam (276): first statement -> return + EX_Nothing (browser
+  test-core ffaRadar, native aao285-run.exe in the same object-list pass as IsFriend). Native test on the live DM
+  server: all 3 + IsFriend patched, 0 Critical; browser "[ffa] radar shows only you". Two-player visual check open.
+- New tool modes: aao285-ucc grepdis (search disassembly of all functions), sig (bytes + operand mask).
+- Released 0.2.8 (all platforms; Setup 0a275c6c..., zip fc135431..., mac b168aa65... / 5e0f296f..., linux bbac585b...),
+  live test-core.mjs = HEAD, gpu-init-worker.mjs = live + new FFA block (Score switch still off), links;
+  aac-dm-preview on df5a88e restarted 15:36 at 0 players; pl1/pl2 untouched.
+
 ## 2026-11-05 [MAC] Critical Error "Bad expr token 4c" on Deathmatch fixed; 0.2.7 released (owner OK)
 
 - Owner (Windows, 0.2.6): Critical Error "Bad expr token 4c" after joining Deathmatch. Reproduced on the MAC with the
