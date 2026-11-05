@@ -3,6 +3,13 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-05 [MAC] Reference point-color correction
+
+- Re-read supplied scoreboard HTML numeric spans: total score uses #ffffff; negative total and negative ROE use #f07a74; other point columns remain #c3cad1. Existing rendering incorrectly used secondary gray for all values.
+- Added separate score/penalty colors, preserving team accent cRed and original Score_Total/Score_ROE fields. Dead-row .55 alpha still flows through the existing text renderer. No scoring, sorting or statistics changes. Numeric font weight remains a separate fidelity item.
+- Native fixture build PASS:6597fc637f29dc1a2911e8edf6a1b042d4ec21ea35c44b0fbaac991da88821b3,18527276bytes (/tmp/aac-score-color-build.log). Root tests PASS (/tmp/aac-score-color-tests.log).
+- Candidate not installed; running test remains491ac65e. Live contrast/readability confirmation is pending. No public deployment.
+
 ## 2026-11-05 [MAC] Missing first-six flags recovered in live browser test
 
 - Installed candidate491ac65e in isolated runtime and restarted only local fixture server (exec96474, relay10.88.0.105, native35716). Joined browser test at1024x768.

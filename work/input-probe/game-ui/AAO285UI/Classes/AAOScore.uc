@@ -24,6 +24,7 @@ var FinalBlend RankBlend[26];
 var bool DrawingDeadRow;
 var string RankIcon[13], RankName[13];
 var int RankHonor[13];
+var color cScoreValue, cPenalty;
 var color cGold, cText, cText2, cMuted, cBlue, cRed, cGlass, cBlock, cRowLine, cMine, cHover, cDev, cHonor, cWestRow, cEastRow, cMineEdge;
 var int LangIdx;
 var float TableRowH;
@@ -521,12 +522,16 @@ function float DrawTeam(Canvas C, float X, float Y, float W, int Team, string La
   if (P.bAdmin) TagX = PlayerTag(C, "ADMIN", TagX, CY + (RowH - 18) / 2, cGold);
   if (IsDev(P)) TagX = PlayerTag(C, "DEV", TagX, CY + (RowH - 18) / 2, cDev);
 		NumR(C, string(P._iTrust), X + 48, CY + (RowH - TH) / 2, cHonor);
-		NumR(C, string(P.Score_Total), X + W - 14 - ColW * 6, CY + (RowH - TH) / 2, cText2);
+  Col = cScoreValue;
+  if (P.Score_Total < 0) Col = cPenalty;
+		NumR(C, string(P.Score_Total), X + W - 14 - ColW * 6, CY + (RowH - TH) / 2, Col);
 		NumR(C, string(P.Score_Objectives), X + W - 14 - ColW * 5, CY + (RowH - TH) / 2, cText2);
 		NumR(C, string(P.Score_Leadership), X + W - 14 - ColW * 4, CY + (RowH - TH) / 2, cText2);
 		NumR(C, string(P.Score_Kills), X + W - 14 - ColW * 3, CY + (RowH - TH) / 2, cText2);
 		NumR(C, string(P.Score_Deaths), X + W - 14 - ColW * 2, CY + (RowH - TH) / 2, cText2);
-		NumR(C, string(P.Score_ROE), X + W - 14 - ColW * 1, CY + (RowH - TH) / 2, cText2);
+  Col = cText2;
+  if (P.Score_ROE < 0) Col = cPenalty;
+		NumR(C, string(P.Score_ROE), X + W - 14 - ColW * 1, CY + (RowH - TH) / 2, Col);
 		NumR(C, string(int(P.Ping) * 4), X + W - 14 - ColW * 0, CY + (RowH - TH) / 2, cText2);
 
 
@@ -1044,6 +1049,8 @@ defaultproperties
 	cMuted=(R=154,G=163,B=173,A=255)
 	cBlue=(R=143,G=176,B=240,A=255)
 	cRed=(R=240,G=122,B=131,A=255)
+ cScoreValue=(R=255,G=255,B=255,A=255)
+ cPenalty=(R=240,G=122,B=116,A=255)
 	cGlass=(R=14,G=16,B=19,A=168)
  cHonor=(R=111,G=168,B=220,A=255)
 	cBlock=(R=255,G=255,B=255,A=8)
