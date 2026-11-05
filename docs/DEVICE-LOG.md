@@ -3,6 +3,26 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-05 [PC] No "busy" refusals anywhere; round start freeze 7 s on every server; desktop 0.2.4, Classic 0.1.9
+
+- Owner: "wywalmy calkowicie ... you are still busy initiating the last action, you cannot swap weapons while
+  sprinting, zadnych tego typu" and "z 5 sekund spawna na 7 sekund ... wszedzie globalnie".
+- Freeze: server-control.mjs default AAC_ROUND_PREP 7 (5797084, live, backup /root/backup-prep7); pl1/pl2/mm1 logged
+  "round start freeze 10 s -> 7 s" after the safe restart. The countdown on screen is the game's own Mission
+  Preparation message; a big centre countdown would be HUD work (MAC, together with the in-game Score page).
+- Busy refusals (c2d192c): HumanController blocks [08 ClientMessage 28 "text" 00 16 15 1c|20] become no-ops for 6 texts
+  (BUSY_TEXTS: grenade throw, swap while sprinting, change weapons while busy, swap while adjusting position, weapon
+  busy / reloading -> grenade); 10 blocks in Grenade, CanSwapHands, CanSwapAltShoulder. Kept: ladder, parachute,
+  binoculars, fire while sprinting/going prone. Engine "still busy initiating the last action": the float at Engine
+  RVA 0x53f38c (next allowed time) kept at 0 - every frame in the browser (session.clearBusy), every 100 ms in
+  aao285-run.cs and Classic game.c (it was left over from the previous map after a map change).
+- Checked: production engine in offscreen Electron "busy refusals removed (10 blocks, 580 bytes)", float 0, no copies
+  left; aao285-run.exe on ArmyOps.exe on the PC "busy refusals removed (10 script blocks patched)", "busy time kept at 0".
+- Released: desktop 0.2.4 (Setup 9f786c02...3508, zip ba0ab7d2...8cdc), Classic 0.1.9 (exe 313b10b7...e6, zip
+  ed28f8f1...250f), latest.json required, /download + launcher links. Backup /root/backup-busy-0123.
+- **Desktop 0.2.4 has the MAC score overlay switched off** (main.js: only with --score-overlay), owner wants the board
+  inside the game. MAC: next Windows build is 0.2.5+.
+
 ## 2026-11-05 [PC] Native Esc > Score is empty because the client has no Team: NOT the rank icons (MAC please)
 
 - Owner: "restore the old table that showed the stats, now it does not work" (native app, Esc > Score: 0/8, no rows).
