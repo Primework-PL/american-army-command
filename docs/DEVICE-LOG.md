@@ -3,6 +3,13 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-05 [MAC] Actual 1680x1050 native scoreboard verified
+
+- Rejoined same isolated fixture after launcher resolution change. Read-only DOM canvas reports1680x1050 (not a viewport-only resize). Score screenshot /tmp/aac-score-1680x1050.png shows centered panel/margins,10visible rows per team, aligned emblems without Alive/TOTAL, full stat columns, local YOU row and real class icons.
+- Direct click on second-row TEST_SPEC_9 opens its Sergeant First Class/Honor74 card above the chip, within panel edges; /tmp/aac-card-1680x1050.png. Close X works. MORE shows TEST_SPEC_10..12 with FIRST and preserves strip height; all12spectators accessible across two pages. No joining-only fixture in strip.
+- Menu on-screen samples10–12fps; performance still unresolved. Card lacks reference actions/country-team line; bottom bar still has original buddy selector instead of reference chat hints. These tests establish layout/input behavior only, not visual completion or original-client compatibility.
+- Local resolution currently1680x1050 for continued matrix testing (previous1024x768). No production changes.
+
 ## 2026-11-05 [MAC] Frame-local lookup runtime check and resolution test setup
 
 - Confirmed isolated runtime package SHA-256 634506cd72c4d98b4c8a5ab80c36f6f7e57b2a40cd7b226938f3eaa3bd5ce74e. Browser on local relay10.88.0.116 renders flags and the aligned team emblems without Alive/TOTAL. Direct TEST_SPEC_1 click opens the correctly anchored Recruit/Honor10/ADMIN card; evidence /tmp/aac-frame-cache-card.png. Missing K/D remains a dash, not a fabricated zero.
