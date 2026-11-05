@@ -3,6 +3,20 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-05 [MAC] Deathmatch (owner chose option 2: stock team mode, everyone an enemy): step 1 instant respawn works locally
+
+- Hidden AGP_GameDeathMatch starts but is not playable (players stay on the Team tab: HumanController needs GRI.Teams,
+  "Accessed None 'Teams'", "Client Restart Failed"). Owner picked option 2: keep AGP_GameTeamObjective.
+- ffa-mode.mjs (aa-server, AAC_FFA=1, off by default): sets LevelInfo.bAllowRespawn + bUnlimitedRespawn (stock
+  CanRespawn rules, disassembled with the new `aao285-ucc dis`), and starts dead players again after AAC_FFA_RESPAWN_S
+  (2 s) with GameInfo.RestartPlayer. Needed: AGP_PlayerStart._NumSpawned reset, and bWaitingToStartMatch true for that
+  one call (AGP_GameTeam.FindPlayerStart only returns the player's StartSpot before a round). AAC_FFA_TEST_KILL=<s>
+  is a test-only server-side kill.
+- Local result (Urban_Assault, browser player): killed at 20 s, "respawned after 3.0 s", rifle + HUD back, round
+  clock running; the in-game Score page (AAOScore) showed while dead. Not on the VDS.
+- Next: spawn spread over the map (record walkable spots, teleport to the farthest), everyone shown as enemy + no
+  friendly tags (client side), no teamkill/ROE punishment, then a pl3 server and matchmaking/warm-up entry.
+
 ## 2026-11-05 [MAC] Scoreboard checkpoint: bootstrap actor now starts; client validation blocked
 
 - Added AAOBootstrap mutator: PostBeginPlay spawns AAOGameState. The local server with

@@ -155,6 +155,81 @@ static void list_objs(const wchar_t* pkg,const wchar_t* cname){
  for(int i=0;i<objs->n;i++){void* o=objs->d[i];if(!o||outermost(o)!=P||(cname&&_wcsicmp(oname(ocls(o)),cname)))continue;
   void* g=ofield(o,0x1c);swprintf(line,400,L"%ls %ls.%ls%ls%ls",oname(ocls(o)),pkg,g&&g!=P?oname(g):L"",g&&g!=P?L".":L"",oname(o));out(line);}}
 
+// ---- dis <Package> <Class> <Function> [State]: UnrealScript bytecode of a function, as text (port of the browser
+// tool uscript/dis.js). Natives are named from the exec* exports of the loaded game DLLs.
+static const char* MODS[]={"Core.dll","Engine.dll","Fire.dll","IpDrv.dll","Editor.dll","AGP.dll","AGP_Gameplay.dll","AGP_Inventory.dll","AGP_Characters.dll","AGP_Interface.dll","AGP_UI.dll","AGP_Effects.dll","AGP_Game.dll","AGP_AI.dll","AGP_Vehicles.dll","AGP_Armory.dll","AGP_Script.dll","AGP_Objects.dll","AGP_Security.dll","AGP_Utils.dll","Gameplay.dll","XInterface.dll","DBAuth.dll","UTelnet.dll","FSTS.dll",0};
+static void native_name(DWORD a,char* outp,int n){
+ for(int m=0;MODS[m];m++){HMODULE h=GetModuleHandleA(MODS[m]);if(!h)continue;BYTE* b=(BYTE*)h;IMAGE_NT_HEADERS* nt=(IMAGE_NT_HEADERS*)(b+((IMAGE_DOS_HEADER*)b)->e_lfanew);
+  IMAGE_DATA_DIRECTORY d=nt->OptionalHeader.DataDirectory[IMAGE_DIRECTORY_ENTRY_EXPORT];if(!d.VirtualAddress)continue;
+  IMAGE_EXPORT_DIRECTORY* ed=(IMAGE_EXPORT_DIRECTORY*)(b+d.VirtualAddress);DWORD* fn=(DWORD*)(b+ed->AddressOfFunctions);DWORD* nm=(DWORD*)(b+ed->AddressOfNames);WORD* ord=(WORD*)(b+ed->AddressOfNameOrdinals);
+  for(DWORD i=0;i<ed->NumberOfNames;i++){if((DWORD)(UINT_PTR)(b+fn[ord[i]])!=a)continue;const char* s=(const char*)(b+nm[i]);
+   if(!strncmp(s,"?exec",5)){const char* at=strchr(s+5,'@');const char* c2=at?strchr(at+1,'@'):0;if(at&&c2){snprintf(outp,n,"%.*s.%.*s",(int)(c2-at-1),at+1,(int)(at-s-5),s+5);return;}}}}
+ snprintf(outp,n,"native_%08lx",(unsigned long)a);}
+typedef struct{const BYTE* b;int i,len;}Dis;
+static void* findfield(void* cls,const wchar_t* name){for(void* c=cls;c;c=ofield(c,0x38)){int g=0;for(void* f=ofield(c,0x4c);f&&g<5000;f=ofield(f,0x3c),g++)if(!_wcsicmp(oname(f),name))return f;}return NULL;}
+static const wchar_t* fnm(int id){struct{void** d;int n,m;}*names=sym("?Names@FName@@0V?$TArray@PAUFNameEntry@@@@A");if(id<0||id>=names->n||!names->d[id])return L"?";return (const wchar_t*)((char*)names->d[id]+12);}
+static void ex(Dis* d,wchar_t* o,int n);
+static DWORD u32d(Dis* d){DWORD v=d->b[d->i]|d->b[d->i+1]<<8|d->b[d->i+2]<<16|(DWORD)d->b[d->i+3]<<24;d->i+=4;return v;}
+static int u16d(Dis* d){int v=d->b[d->i]|d->b[d->i+1]<<8;d->i+=2;return v;}
+static void parms(Dis* d,wchar_t* o,int n){wchar_t t[2000];int g=0;wcscat(o,L"(");while(d->i<d->len&&d->b[d->i]!=0x16&&g++<40){t[0]=0;ex(d,t,2000);if(g>1)wcsncat(o,L", ",n-wcslen(o)-1);wcsncat(o,t,n-wcslen(o)-1);}d->i++;wcsncat(o,L")",n-wcslen(o)-1);}
+#define CAT(...) do{wchar_t _t[2400];swprintf(_t,2400,__VA_ARGS__);wcsncat(o,_t,n-wcslen(o)-1);}while(0)
+static void sub(Dis* d,wchar_t* o,int n){wchar_t t[2400];t[0]=0;ex(d,t,2400);wcsncat(o,t,n-wcslen(o)-1);}
+static void ex(Dis* d,wchar_t* o,int n){
+ if(d->i>=d->len){CAT(L"<eof>");return;}int at=d->i;int t=d->b[d->i++];
+ struct{void** d;int n,m;}*G0=sym("?GNatives@@3PAP8UObject@@AEXAAUFFrame@@QAX@ZA");(void)G0;
+ if(t>=0x60){int num=t>=0x70?t:(((t-0x60)<<8)|d->b[d->i++]);DWORD* gn=(DWORD*)sym("?GNatives@@3PAP8UObject@@AEXAAUFFrame@@QAX@ZA");char nn[200];native_name(gn[num],nn,200);CAT(L"%hs",nn);parms(d,o,n);return;}
+ switch(t){
+  case 0:case 1:case 2:case 0x2a:CAT(L"%ls%ls",t==2?L"default.":L"",oname((void*)(UINT_PTR)u32d(d)));return;
+  case 0x34:sub(d,o,n);return;
+  case 4:d->i++;CAT(L"switch(");sub(d,o,n);CAT(L")");return;
+  case 5:case 0x11:{sub(d,o,n);u16d(d);d->i++;CAT(L".");sub(d,o,n);return;}
+  case 6:CAT(L"goto 0x%x",u16d(d));return;
+  case 7:CAT(L"GotoLabel ");sub(d,o,n);return;
+  case 8:case 0x45:{int id=u32d(d);CAT(L"%ls%ls",t==0x45?L"global.":L"",fnm(id));parms(d,o,n);return;}
+  case 0x39:{void* p=(void*)(UINT_PTR)u32d(d);int id=u32d(d);CAT(L"delegate %ls:%ls",oname(p),fnm(id));parms(d,o,n);return;}
+  case 9:CAT(L"%d",(int)u32d(d));return;
+  case 0xa:{int off=u16d(d);CAT(L"if !(");sub(d,o,n);CAT(L") goto 0x%x",off);return;}
+  case 0xc:{void* f=(void*)(UINT_PTR)u32d(d);CAT(L"%ls",oname(f));parms(d,o,n);return;}
+  case 0xd:sub(d,o,n);return;
+  case 0xe:case 0x18:case 0x1f:sub(d,o,n);CAT(L" = ");sub(d,o,n);return;
+  case 0xf:CAT(L"stop");return;
+  case 0x10:CAT(L"new(");sub(d,o,n);CAT(L",");sub(d,o,n);CAT(L",");sub(d,o,n);CAT(L") ");sub(d,o,n);return;
+  case 0x12:{void* c=(void*)(UINT_PTR)u32d(d);CAT(L"class<%ls>(",oname(c));sub(d,o,n);CAT(L")");return;}
+  case 0x31:{void* c=(void*)(UINT_PTR)u32d(d);CAT(L"%ls(",oname(c));sub(d,o,n);CAT(L")");return;}
+  case 0x13:u16d(d);sub(d,o,n);return;
+  case 0x2e:CAT(L"IteratorNext");return;case 0x35:CAT(L"IteratorPop");return;
+  case 0x14:CAT(L"self");return;case 0x15:CAT(L"return ");sub(d,o,n);return;case 0x16:CAT(L")");return;case 0x1c:return;case 0x22:CAT(L"END");return;
+  case 0x19:case 0x21:{wchar_t ix[800];ix[0]=0;ex(d,ix,800);sub(d,o,n);CAT(L"[%ls]",ix);return;}
+  case 0x1a:u16d(d);CAT(L"assert(");sub(d,o,n);CAT(L")");return;
+  case 0x1b:case 0x33:CAT(L"%d",d->b[d->i++]);return;
+  case 0x1d:CAT(L"delegate %ls",fnm(u32d(d)));return;
+  case 0x1e:CAT(L"0");return;case 0x27:CAT(L"1");return;case 0x20:CAT(L"false");return;case 0x23:CAT(L"true");return;case 0x29:CAT(L"None");return;
+  case 0x25:{float f;memcpy(&f,d->b+d->i,4);d->i+=4;CAT(L"%g",(double)f);return;}
+  case 0x26:{int off=u16d(d);if(off==0xffff)CAT(L"default:");else{CAT(L"case ");sub(d,o,n);CAT(L": (next 0x%x)",off);}return;}
+  case 0x28:{CAT(L"\"");while(d->b[d->i]&&d->i<d->len){CAT(L"%c",d->b[d->i]);d->i++;}d->i++;CAT(L"\"");return;}
+  case 0x36:{CAT(L"\"");while((d->b[d->i]|d->b[d->i+1])&&d->i<d->len){CAT(L"%lc",(wchar_t)(d->b[d->i]|d->b[d->i+1]<<8));d->i+=2;}d->i+=2;CAT(L"\"");return;}
+  case 0x2c:d->i+=13;return;
+  case 0x2d:case 0x30:u32d(d);sub(d,o,n);CAT(t==0x2d?L" == ":L" != ");sub(d,o,n);return;
+  case 0x2f:case 0x43:sub(d,o,n);CAT(t==0x2f?L".Remove(":L".Insert(");sub(d,o,n);CAT(L",");sub(d,o,n);CAT(L")");return;
+  case 0x42:sub(d,o,n);CAT(L".Length");return;
+  case 0x32:sub(d,o,n);u16d(d);CAT(L" foreach");return;
+  case 0x37:{void* m=(void*)(UINT_PTR)u32d(d);sub(d,o,n);CAT(L".%ls",oname(m));return;}
+  case 0x40:{void* x=(void*)(UINT_PTR)u32d(d);CAT(L"obj:%ls'%ls'",oname(ocls(x)),oname(x));return;}
+  case 0x41:CAT(L"'%ls'",fnm(u32d(d)));return;
+  case 0x44:{int k=d->b[d->i++];CAT(L"cast%d(",k);sub(d,o,n);CAT(L")");return;}
+  case 0x46:case 0x47:d->i+=12;CAT(L"<vec>");return;
+  default:CAT(L"<tok 0x%x @%x>",t,at);d->i=d->len;return;}}
+static void disasm(const wchar_t* pkg,const wchar_t* cls,const wchar_t* fname,const wchar_t* state){
+ LoadPkg_t load=(LoadPkg_t)sym("?LoadPackage@UObject@@SAPAV1@PAV1@PBGK@Z");void* P=load(NULL,pkg,0);if(!P){out(L"dis: package not loaded");return;}
+ struct{void** d;int n,m;}*objs=sym("?GObjObjects@UObject@@0V?$TArray@PAVUObject@@@@A");void* C=NULL;
+ for(int i=0;i<objs->n&&!C;i++){void* o=objs->d[i];if(o&&!wcscmp(oname(ocls(o)),L"Class")&&!_wcsicmp(oname(o),cls))C=o;}
+ if(!C){out(L"dis: class not found");return;}
+ void* f=NULL;if(state){void* s=findfield(C,state);if(s){int g=0;for(void* k=ofield(s,0x4c);k&&g<2000;k=ofield(k,0x3c),g++)if(!_wcsicmp(oname(k),fname)){f=k;break;}}}else f=findfield(C,fname);
+ if(!f){out(L"dis: function not found");return;}
+ wchar_t line[8192];swprintf(line,8192,L"%ls.%ls%ls%ls (owner %ls)",cls,state?state:L"",state?L".":L"",fname,oname(ofield(f,0x1c)));out(line);
+ Dis d={*(BYTE**)((char*)f+0x58),0,*(int*)((char*)f+0x5c)};int g=0;
+ while(d.i<d.len&&g++<4000){int at=d.i;line[0]=0;wchar_t body[8000];body[0]=0;ex(&d,body,8000);swprintf(line,8192,L"%04x: %ls",at,body);out(line);}}
+
 typedef void (__cdecl *appInit_t)(const TCHAR_*,const TCHAR_*,void*,void*,void*,void*,void*,void*(__cdecl*)(void),int);
 typedef void* (__cdecl *LoadClass_t)(void* base,void* outer,const TCHAR_* name,const TCHAR_* file,DWORD flags,void* sandbox);
 typedef void* (__cdecl *Construct_t)(void* cls,void* outer,int fname,DWORD flags,void* tmpl,void* err,void* root);
@@ -189,6 +264,7 @@ int wmain(int argc,wchar_t** argv){
  // as UCC for an editor commandlet: no client, no server, the editor and script on, everything loaded at once
  *(int*)sym("?GIsClient@@3HA")=0;*(int*)sym("?GIsServer@@3HA")=0;*(int*)sym("?GIsEditor@@3HA")=1;
  *(int*)sym("?GIsScriptable@@3HA")=1;*(int*)sym("?GLazyLoad@@3HA")=0;
+ if(!_wcsicmp(argv[1],L"dis")&&argc>4){disasm(argv[2],argv[3],argv[4],argc>5?argv[5]:NULL);((Void_t)sym("?appPreExit@@YAXXZ"))();fflush(stdout);ExitProcess(0);}
  if(!_wcsicmp(argv[1],L"objs")){list_objs(argc>2?argv[2]:L"Engine",argc>3?argv[3]:NULL);((Void_t)sym("?appPreExit@@YAXXZ"))();fflush(stdout);ExitProcess(0);}
  if(!_wcsicmp(argv[1],L"dump")){dump(argc>2?argv[2]:L"AGP_Interface",argc>3?argv[3]:NULL);((Void_t)sym("?appPreExit@@YAXXZ"))();fflush(stdout);ExitProcess(0);}
  if(!_wcsicmp(argv[1],L"make"))preload_and_detach();

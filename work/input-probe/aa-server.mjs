@@ -19,6 +19,7 @@ import {createMapVote} from './map-vote.mjs';
 import {createMatchMode,matchModeOn} from './match-mode.mjs';
 import {nativePorts} from './native-ports.mjs';
 import {createKillFeed} from './kill-feed.mjs';
+import {createFFA,ffaOn} from './ffa-mode.mjs';
 import {createGameUIState} from './game-ui-state.mjs';
 
 const args=process.argv.slice(2);const arg=(name,fallback)=>{const i=args.indexOf('--'+name);return i>=0&&i+1<args.length?args[i+1]:fallback;};
@@ -101,6 +102,9 @@ if(mapVote)log('map vote on (maplist / votemap / yes)');
 // every player chat line from the game's own chat log.
 // AAC_KILL_FEED=0 turns the kill events off (the chat line stays).
 const gameUI=process.env.AAC_GAME_UI==='1'?createGameUIState({getSession:()=>session,levelObject:o=>!/^Entry\./i.test(o.path)&&!/\.Default__/.test(o.path),log}):null;
+// Free-for-all (ffa-mode.mjs, AAC_FFA=1): instant respawn etc. on the stock team mode.
+const ffa=ffaOn()?createFFA({getSession:()=>session,levelObject:o=>!/^Entry\./i.test(o.path)&&!/\.Default__/.test(o.path),log}):null;
+if(ffa)log('free-for-all mode on (AAC_FFA=1)');
 const killFeed=createKillFeed({getSession:()=>session,log,levelObject:o=>!/^Entry\./i.test(o.path)&&!/\.Default__/.test(o.path),
  emit:ev=>{gameUI?.onKill(ev);if(process.env.AAC_KILL_FEED!=='0')datagrams?.kills?.([ev]);},
  // chat: the original chat log (bLogChats) -> the 'AACChat <name>: <text>' line watchLog gives to the map vote
@@ -285,7 +289,7 @@ setInterval(()=>{try{let players=[];try{players=livePlayers().filter(p=>p.name);
  for(const name of addressName.values())if(!rows.some(r=>r.name.toLowerCase()===name.toLowerCase()))rows.push({name,team:null});
  datagrams.names?.(rows.map(r=>r.name),rows);}catch{}},2000).unref?.();
 const frameMs=1000/tickRate;let last=performance.now(),ticks=0,second=last,stopped=false;
-const frame=()=>{if(stopped)return;const now=performance.now();const r=session.tick(Math.min(0.1,(now-last)/1000));last=now;ticks++;if(announcements.length&&r.ok)flushAnnouncements();if(r.ok&&control.pending())control.runQueued();if(r.ok)gameUI?.tick();
+const frame=()=>{if(stopped)return;const now=performance.now();const r=session.tick(Math.min(0.1,(now-last)/1000));last=now;ticks++;if(announcements.length&&r.ok)flushAnnouncements();if(r.ok&&control.pending())control.runQueued();if(r.ok)ffa?.tick();if(r.ok)gameUI?.tick();
  if(!r.ok){console.error('Server stopped: '+r.error);process.exit(1);}
  if(now-second>=60000){log(`alive · ${Math.round(ticks*1000/(now-second))} ticks/s`);second=now;ticks=0;}
  setTimeout(frame,Math.max(0,frameMs-(performance.now()-now)));};
