@@ -42,7 +42,7 @@ let lastStatus='';const log=line=>{if(/\(\d+ players?\)$/.test(line)){if(line===
 // connection, a recent packet means a normal exit (Exit in the launcher sends DISCONNECT); silence means the browser
 // closed or crashed and the connection timed out: the other players get a "kicked: connection lost" line, like
 // PunkBuster used to print. The name comes from the login lines the engine logs for that address.
-const lastSeen=new Map(),addressName=new Map();let session=null;
+const lastSeen=new Map(),addressName=new Map();let session=null,lastPacket=0;
 // join order: the engine logs 'New Player <name>' for each login, then 'Evaluating incoming player IP' for each, so two
 // players joining at once give name, name, address, address (4 Nov: with one pending name the first player was never
 // seen and his team forfeited). Names wait in a queue; a name older than 30 s is dropped.
@@ -72,7 +72,7 @@ const readSync=n=>{try{return toArrayBuffer(fs.readFileSync(resolveFile(n)));}ca
 let datagrams=null;
 try{datagrams=await udpRelayLink(relay,{log});}
 catch(error){console.error(`Relay ${relay} not reachable (${error.message}). Start the launcher server first.`);process.exit(1);}
-{const on=datagrams.onReceive.bind(datagrams);datagrams.onReceive=fn=>on((src,...rest)=>{lastSeen.set(src.join('.'),Date.now());return fn(src,...rest);});}
+{const on=datagrams.onReceive.bind(datagrams);datagrams.onReceive=fn=>on((src,...rest)=>{const t=Date.now();lastSeen.set(src.join('.'),t);lastPacket=t;return fn(src,...rest);});}
 const network=virtualNetwork({log,datagrams,guestAddress:datagrams.address});
 const address=datagrams.address.join('.');
 log(`starting ${map} (${game}) as dedicated server, relay address ${address}:1716`);
@@ -315,10 +315,17 @@ setInterval(()=>{try{let players=[];try{players=livePlayers().filter(p=>p.name);
  for(const name of addressName.values())if(!rows.some(r=>r.name.toLowerCase()===name.toLowerCase()))rows.push({name,team:null});
  datagrams.names?.(rows.map(r=>r.name),rows);}catch{}},2000).unref?.();
 const frameMs=1000/tickRate;let last=performance.now(),ticks=0,second=last,stopped=false;
+// Idle servers sleep (owner, 5 Nov 2026: lag when several servers share the VDS's 4 cores): with nobody connected and no
+// datagram from a player for 15 s the engine ticks AAC_IDLE_TICKRATE times a second (default 10, 0 = never slow down);
+// the first datagram of a joining player brings it back to the full rate at once.
+const idleRate=Math.max(0,Math.min(tickRate,Number(process.env.AAC_IDLE_TICKRATE??10)||0)),idleMs=idleRate?1000/idleRate:frameMs;
+let idleCheck=0,idleNow=false;
+const serverIdle=now=>{if(!idleRate)return false;if(now-lastPacket<15000||addressName.size)return false;if(now-idleCheck<1000)return idleNow;idleCheck=now;
+ idleNow=![...lastSeen.values()].some(t=>now-t<15000);return idleNow;};
 const frame=()=>{if(stopped)return;const now=performance.now();const r=session.tick(Math.min(0.1,(now-last)/1000));last=now;ticks++;if(announcements.length&&r.ok)flushAnnouncements();if(r.ok&&control.pending())control.runQueued();if(r.ok)ffa?.tick();if(r.ok)gameUI?.tick();
  if(!r.ok){console.error('Server stopped: '+r.error);process.exit(1);}
  if(now-second>=60000){log(`alive · ${Math.round(ticks*1000/(now-second))} ticks/s`);second=now;ticks=0;}
- setTimeout(frame,Math.max(0,frameMs-(performance.now()-now)));};
+ setTimeout(frame,Math.max(0,(serverIdle(Date.now())?idleMs:frameMs)-(performance.now()-now)));};
 setTimeout(frame,0);
 
 const rl=readline.createInterface({input:process.stdin});

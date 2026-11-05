@@ -93,6 +93,8 @@ class Accounts:
    st=u.get('settings') or {}
    if not st.get('autoRes') and st.get('resolution') in (None,'1024x768') and st.get('displayMode') in (None,'window'):
     st.update(resolution='auto',displayMode='auto',autoRes=1);u['settings']=st;changed=True
+   # 5 Nov: a phone preset saved its low / medium texture level to the account and the PC game used it; once back to high
+   if st.get('textureQuality') in ('low','medium') and not st.get('texFix'):st.update(textureQuality='high',texFix=1);u['settings']=st;changed=True
    ini=(u.get('settings') or {}).get('ini')
    if isinstance(ini,dict) and ini:
     fixes,fixed=compat_files(ini)

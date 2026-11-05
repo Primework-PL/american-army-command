@@ -903,7 +903,7 @@ $('#iniClear').onclick=()=>{$('#iniText').value='';};
 $('#settingsReset').onclick=()=>{if(viewAs)return toast(t('vaReadOnly'));for(const k of FIELD_KEYS)setField(k,DEFAULTS[k]);iniDraft={};$('#iniText').value='';};
 $('#settingsSave').onclick=async()=>{if(viewAs)return toast(t('vaReadOnly'));iniDraft[iniTab]=$('#iniText').value;const s={};for(const k of FIELD_KEYS)s[k]=getField(k);s.ini=Object.fromEntries(Object.entries(iniDraft).filter(([,v])=>v.trim()));
  // Phones: the preset sets the texture level (its row is hidden there); look / aim / gyro go into the touch layout.
- if(MOBILE){s.textureQuality=GFX_PRESETS[s.graphicsPreset]?.textureQuality||s.textureQuality;const l=normalizeLayout(savedTouchLayout());
+ if(MOBILE){const l=normalizeLayout(savedTouchLayout());
   const o={look:getField('touchLook'),aim:getField('touchAim'),gyro:getField('touchGyro'),gyroSens:getField('touchGyroSens')};
   if(Object.keys(o).some(k=>o[k]!==l.opts[k])){Object.assign(l.opts,o);saveTouchLayout(l,true);touchUI?.setLayout(l);}}
  try{if(me){await api('settings',s);await refreshMe();}else localStorage.setItem('aaSettings',JSON.stringify(s));applyLiveSettings();closeAll();}catch(err){$('#settingsError').textContent=err.message;}};
@@ -1014,7 +1014,8 @@ async function iniOverrides(s){const out={},D=DEFAULTS;
   user=setSectionKey(user,'AAO285UI.AAOScore','Lang','en');
   out['User.ini']=user;}
  // ArmyOps.ini: resolution, textures, volumes.
- const res=resolveRes(s.resolution||D.resolution),level=TEXTURE_LEVEL[s.textureQuality||'high'];
+ // phones: the texture level comes from the graphics preset (not saved to the account, so the PC keeps its own)
+ const res=resolveRes(s.resolution||D.resolution),level=TEXTURE_LEVEL[(MOBILE&&GFX_PRESETS[s.graphicsPreset]?.textureQuality)||s.textureQuality||'high'];
  const vol=s.masterVolume!=D.masterVolume||s.effectsVolume!=D.effectsVolume||s.musicVolume!=D.musicVolume;
  // Always written: the renderer's ReduceMouseLag (on in the original) locks the backbuffer every frame to stop the GPU
  // from running ahead; in a browser that is a full WebGL readPixels stall per frame and does not reduce lag.
@@ -1176,8 +1177,8 @@ function nativeSettings(s){const D=DEFAULTS,set=[],A='ArmyOps.ini',U='User.ini',
  // ArmyOps.exe defaults: Brightness 0.8, Contrast 0.7, Gamma 1.0; our sliders are 1.0 = the game's default
  const cl=(v,a,b)=>Math.min(b,Math.max(a,v));
  push(A,W,'Brightness',cl(0.8*(s.brightness??1),0,1).toFixed(6));push(A,W,'Contrast',cl(0.7*(s.contrast??1),0,1).toFixed(6));push(A,W,'Gamma',cl(s.gamma??1,0.5,2.5).toFixed(6));
- const level=TEXTURE_LEVEL[s.textureQuality||'high'];
- if(level)for(const k of ['TextureDetailInterface','TextureDetailTerrain','TextureDetailWeaponSkin','TextureDetailPlayerSkin','TextureDetailWorld','TextureDetailRenderMap'])push(A,W,k,level);
+ // Textures are NOT written for ArmyOps.exe (owner, 5 Nov 2026: "they must always be as in the ini"): the original game on
+ // the PC keeps the levels of its ini files; the launcher's texture setting is for the browser engine only.
  // always written: the account holds what the game had last time (saveNativeIni reads the game's changes back)
  {const mv=Number(s.masterVolume??D.masterVolume),ev=Number(s.effectsVolume??D.effectsVolume),uv=Number(s.musicVolume??D.musicVolume);
   push(A,'ALAudio.ALAudioSubsystem','SoundVolume',Math.min(1,mv*ev).toFixed(6));push(A,'ALAudio.ALAudioSubsystem','MusicVolume',Math.min(1,mv*uv).toFixed(6));}

@@ -71,3 +71,15 @@ c,f=compat_files({'ArmyOps.ini':'[Engine.Engine]\nLanguage=int\n'});assert 'Rend
 c,f=compat_files({'ArmyOps.ini':'[URL]\nMap=Entry.aao\n'});assert '[Engine.Engine]\nRenderDevice=D3D9Drv.D3D9RenderDevice\nViewportManager=WinDrv.WindowsClient\n' in f['ArmyOps.ini'],f
 assert compat_files({})==([],{}) and compat_files(None)==([],{}) and compat_files({'User.ini':'x'})==([],{'User.ini':'x'})
 print('settings policy: ok')
+# 5 Nov 2026: HUD made visible again (custom colour alpha 0, hidden / transparent engine HUD); lowered textures and
+# D3D9 detail restored to the 2.8.5 defaults in the account copy.
+import settings_policy as SP
+u='[Engine.HUD]\nbHideHUD=True\nHudOpacity=20.000000\n[AGP.AGP_HUD]\nbUsingCustomHUDColor=True\nCustomHUDAlpha=0.000000\n'
+a='[Engine.Engine]\nRenderDevice=D3D9Drv.D3D9RenderDevice\nViewportManager=WinDrv.WindowsClient\n[WinDrv.WindowsClient]\nTextureDetailWorld=Low\nTextureDetailTerrain=Lower\nTextureDetailLightmap=UltraHigh\nTextureDetailWeaponSkin=Normal\n[D3D9Drv.D3D9RenderDevice]\nDetailTextures=False\nHighDetailActors=True\n'
+ch,fx=SP.compat_files({'User.ini':u,'ArmyOps.ini':a})
+assert 'CustomHUDAlpha=255.000000' in fx['User.ini'] and 'bHideHUD=False' in fx['User.ini'] and 'HudOpacity=255.000000' in fx['User.ini'],fx['User.ini']
+assert 'TextureDetailWorld=Normal' in fx['ArmyOps.ini'] and 'TextureDetailTerrain=Normal' in fx['ArmyOps.ini'] and 'TextureDetailLightmap=UltraHigh' in fx['ArmyOps.ini'] and 'DetailTextures=True' in fx['ArmyOps.ini'],fx['ArmyOps.ini']
+# a visible custom colour and default-quality files stay as they are
+ch2,fx2=SP.compat_files({'User.ini':'[AGP.AGP_HUD]\nbUsingCustomHUDColor=True\nCustomHUDAlpha=180.000000\n'});assert ch2==[] and 'CustomHUDAlpha=180' in fx2['User.ini']
+ch3,_=SP.compat_files({'User.ini':'[AGP.AGP_HUD]\nbUsingCustomHUDColor=False\nCustomHUDAlpha=0.000000\n'});assert ch3==[]
+print('PASS settings policy 5 Nov: HUD visible again, textures and D3D9 detail back to the defaults')

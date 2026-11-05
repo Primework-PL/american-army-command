@@ -99,11 +99,33 @@ def summary(violations):
 DRIVERS=[('Engine.Engine','RenderDevice','D3D9Drv.D3D9RenderDevice'),('Engine.Engine','ViewportManager','WinDrv.WindowsClient')]
 VIEWPORT_KEYS={'WindowedViewportX':'1024','WindowedViewportY':'768','FullscreenViewportX':'1024','FullscreenViewportY':'768','MenuViewportX':'1024','MenuViewportY':'768'}
 VIEWPORT_MIN,VIEWPORT_MAX=320,8192
+# Owner, 5 Nov 2026 ("settings changed by themselves, the map looked worse"): a phone preset or the launcher's texture
+# setting used to be written into the account's ArmyOps.ini and from there into the original game on the PC. The
+# account copy keeps the full 2.8.5 quality: lowered texture levels go back to the default, D3D9 detail back on.
+# (The browser and phones still lower them at start-up, without saving.)
+TEXTURE_KEYS=('TextureDetailInterface','TextureDetailTerrain','TextureDetailWeaponSkin','TextureDetailPlayerSkin','TextureDetailWorld','TextureDetailRenderMap')
+TEXTURE_LOW={'lower','low','verylow','ultralow'};TEXTURE_DEFAULT='Normal'
+D3D9_DETAIL=('DetailTextures','HighDetailActors','SuperHighDetailActors')
+# A player's HUD must stay visible (owner, 5 Nov 2026: one player had no ammo, weapon or health on screen): a custom HUD
+# colour with alpha 0 ([AGP.AGP_HUD] CustomHUDAlpha) or a hidden / transparent engine HUD is set back to visible.
+HUD_MIN_ALPHA=60
 
 def compat_files(files):
  """files: {'ArmyOps.ini': text, ...} -> (changes, fixed_files). changes: [{'file','section','key','value','fixed'}].
  Only ArmyOps.ini is touched; User.ini and unknown names pass through unchanged."""
  changes=[];fixed=dict(files or {})
+ u=fixed.get('User.ini')
+ if isinstance(u,str):
+  edits=[]
+  custom=any(v.strip().lower()=='true' for v,_,_ in _values(u,'AGP.AGP_HUD','bUsingCustomHUDColor'))
+  for section,key,low,want,only in (('AGP.AGP_HUD','CustomHUDAlpha',HUD_MIN_ALPHA,'255.000000',custom),('Engine.HUD','HudOpacity',HUD_MIN_ALPHA,'255.000000',True)):
+   for value,a,b in _values(u,section,key):
+    n=_num(value)
+    if only and n is not None and n<low:changes.append({'file':'User.ini','section':section,'key':key,'value':value[:60],'fixed':want});edits.append((a,b,want))
+  for value,a,b in _values(u,'Engine.HUD','bHideHUD'):
+   if value.strip().lower()=='true':changes.append({'file':'User.ini','section':'Engine.HUD','key':'bHideHUD','value':value,'fixed':'False'});edits.append((a,b,'False'))
+  for a,b,v in sorted(edits,reverse=True):u=u[:a]+v+u[b:]
+  fixed['User.ini']=u
  text=fixed.get('ArmyOps.ini')
  if not isinstance(text,str):return changes,fixed
  nl='\r\n' if '\r\n' in text else '\n'
@@ -115,6 +137,12 @@ def compat_files(files):
   if not vals:
    head=next(((n,a) for n,a,_ in _sections(text) if n.lower()==section.lower()),None)
    if head:edits.append((head[1],head[1],nl+key+'='+want));changes.append({'file':'ArmyOps.ini','section':section,'key':key,'value':None,'fixed':want})
+ for key in TEXTURE_KEYS:
+  for value,a,b in _values(text,'WinDrv.WindowsClient',key):
+   if value.strip().lower() in TEXTURE_LOW:changes.append({'file':'ArmyOps.ini','section':'WinDrv.WindowsClient','key':key,'value':value[:60],'fixed':TEXTURE_DEFAULT});edits.append((a,b,TEXTURE_DEFAULT))
+ for key in D3D9_DETAIL:
+  for value,a,b in _values(text,'D3D9Drv.D3D9RenderDevice',key):
+   if value.strip().lower()=='false':changes.append({'file':'ArmyOps.ini','section':'D3D9Drv.D3D9RenderDevice','key':key,'value':value,'fixed':'True'});edits.append((a,b,'True'))
  for key,default in VIEWPORT_KEYS.items():
   for value,a,b in _values(text,'WinDrv.WindowsClient',key):
    n=_num(value)
