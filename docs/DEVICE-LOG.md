@@ -3,6 +3,18 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-05 [MAC] Deployed (owner OK "ok", 13:20 CET, 0 players): team rules + deathmatch fixes
+
+- /opt/aac/repo: aa-server.mjs, ffa-mode.mjs, game-ui-state.mjs, test-core.mjs = HEAD 1c306ee/150130d; browser
+  gpu-init-worker.mjs and launcher/launcher.js = live files + ONLY the free-for-all pieces (watchFFA, serverName in the
+  start message) - the new Esc > Score switch (watchScoreTab) is still NOT live. Backup /root/backup-ffa-1320.
+- aac-dm-preview code = 150130d (backup /root/backup-dm-preview-*). aac-safe-restart aac-game@pl1 aac-game@pl2
+  aac-dm-preview at 13:20:56; score-preview and aac-launcher not restarted.
+- pl1 log: teams: balance {bPlayersBalanceTeams:true, bAutoBalanceBetweenRounds:true, bNeverAutoBalance:false}.
+  Deathmatch log: instant respawn, no teamkill punishment / no cease-fire message, RoundsPerMatch 1, TimeLimit 20.
+- PC: native clients still need the PlayerReplicationInfo.IsFriend copy + dead-body LifeSpan for deathmatch, and
+  Windows 0.2.5 (automatic game-file updates).
+
 ## 2026-11-05 [MAC] Deathmatch fixes from the owner's test (local, verified)
 
 - One match instead of 3-minute rounds: FFA TimeLimit = AAC_TIME_LIMIT or 20, RoundsPerMatch 1 (set in
