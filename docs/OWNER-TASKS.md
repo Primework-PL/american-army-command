@@ -18,7 +18,8 @@ verified rather than assumed. The in-game kill feed is deferred; it is no longer
 Owner amendment at23:18: restore per-team Alive x/y, keep TOTAL removed.
 Align the emblem/round-win number at the first player row (top of roster),
 with the team name and Alive below, rather than vertically centering the group.
-Implementation in progress; visual verification pending.
+Implemented and visually verified locally at1680x1050 with full rosters;
+compact/short-roster checks and owner review pending.
 
 ### Scope clarification — 5 Nov 2026, global native menu
 

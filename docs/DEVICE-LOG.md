@@ -3,6 +3,12 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-05 [MAC] Alive restoration/top alignment verified live
+
+- Installed fixtureee5cb06e atomically with files.json size18541832; restarted only local fixture PID25366, new exec85400/relay10.88.0.121. Browser actual canvas1680x1050 verified via DOM.
+- Screenshot /tmp/aac-alive-top-verified.png: both team score emblems begin at first player row; name and Alive immediately beneath. TOTAL absent. West11/17 matches10alive of16fixtures plus local player; East11/16 matches fixture dead pattern. Counts remain unchanged after scrolling West to hide TEST_1 and reveal TEST_19. No overlapping lines in this full-roster layout.
+- Compact/short-roster spacing still to verify; full menu fidelity/performance/original-client checks remain open. Public server untouched.
+
 ## 2026-11-05 [MAC] Owner amendment: restore Alive and top-align team score
 
 - Owner reference at23:18 supersedes earlier removal/centering: Alive restored, TOTAL remains absent. DrawTeam positions emblem at first player row (Y+header+label height), followed by team name and centered Alive x/y. No dependence on roster block height for emblem position.
