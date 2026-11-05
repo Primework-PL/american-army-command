@@ -2,7 +2,7 @@
   "name": "aao285-desktop",
   "productName": "AAO285",
   "desktopName": "aao285.desktop",
-  "version": "0.2.4",
+  "version": "0.2.5",
   "description": "AAO285 desktop launcher: America's Army 2.8.5 from play.aao285.gg in its own window, with the game files installed on disk",
   "main": "src/main.js",
   "author": "AAO285",

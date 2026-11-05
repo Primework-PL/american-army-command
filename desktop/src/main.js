@@ -115,13 +115,29 @@ function guardNavigation(wc){
 // the built-in engine (mac-native.js); Intel Macs keep the built-in engine.
 const useNative=()=>!config.flag('no-native')&&fs.existsSync(HELPER)&&(process.platform==='win32'||!!(macRuntime&&macRuntime.nativeReady()));
 async function filesReady(){if(!gameFiles.sizes)await gameFiles.loadManifest().catch(()=>{});return gameFiles.ready();}
+// Game file updates (owner, 5 Nov 2026: "everything must come with the launcher update, not when joining a map"):
+// once the game is installed, new or changed game files (files.json on the server) are downloaded at once, without the
+// Game Files window or a question: when the app starts / the player signs in (so a new launcher version brings them
+// along) and again before every game start (files.json fetched again; Join waits for it). Only a first install, or a
+// very large gap (more than 300 MB and more than 5% of the game), still opens the Game Files window.
+const UPDATE_LIMIT=300*2**20;let fileUpdate=null;
+function autoUpdateFiles(reason){if(fileUpdate)return fileUpdate;
+ fileUpdate=(async()=>{try{await gameFiles.loadManifest().catch(e=>log('game files: manifest',String(e)));let r=gameFiles.ready();if(r.ready||!gameFiles.sizes)return r;
+  const total=Object.values(gameFiles.sizes).reduce((a,b)=>a+b,0);if(r.need>UPDATE_LIMIT&&r.need>total*0.05)return r;
+  log('game files: update,',r.files,'files,',r.need,'bytes ('+reason+')');
+  if(win&&!win.isDestroyed())win.webContents.send('desktop:native',{state:'files-update',files:r.files,bytes:r.need});
+  await gameFiles.install(['full']).catch(e=>log('game files: update failed',String(e)));
+  r=gameFiles.ready();log('game files: update',r.ready?'done':'incomplete ('+r.files+' files left)');return r;}
+  finally{fileUpdate=null;}})();
+ return fileUpdate;}
 function pushFilesState(){if(installer&&!installer.isDestroyed())installer.webContents.send('files:progress',{...gameFiles.summary(),signedIn:gate.signedIn});}
 async function setGate(signedIn,name){
  const was=gate.signedIn;gate.hooked=true;gate.signedIn=!!signedIn;gate.name=signedIn?String(name||'').slice(0,40):'';
  if(was!==gate.signedIn)log('gate: signed',gate.signedIn?'in as '+gate.name:'out');
  pushFilesState();
- // Just signed in (or already signed in when the app starts) and files missing: the Game Files window comes up.
- if(gate.signedIn&&!was&&!(await filesReady()).ready)setTimeout(openInstaller,600);
+ // Just signed in (or already signed in when the app starts) and files missing: an update downloads by itself
+ // (autoUpdateFiles); only a first install brings up the Game Files window.
+ if(gate.signedIn&&!was&&!(await filesReady()).ready&&!(await autoUpdateFiles('start')).ready)setTimeout(openInstaller,600);
 }
 function openInstaller(){
  if(installer&&!installer.isDestroyed()){installer.show();installer.focus();return;}
@@ -305,7 +321,7 @@ function setupIpc(){
  ipcMain.handle('desktop:open-installer',e=>{if(fromApp(e))openInstaller();});
  // The original game (Windows). The page passes what to start; the gate is checked here again.
  ipcMain.handle('desktop:play-native',async(e,o)=>{if(!fromApp(e))return {ok:false,error:'not allowed'};
-  if(!gate.signedIn)return {ok:false,error:'signin'};const r=await filesReady();if(!r.ready)return {ok:false,error:'files',files:r.files,need:r.need};
+  if(!gate.signedIn)return {ok:false,error:'signin'};const r=await autoUpdateFiles('join');if(!r.ready)return {ok:false,error:'files',files:r.files,need:r.need};
   const up=updates.required();if(up){updates.offer(up);return {ok:false,error:'update',version:up.version};}
   if(nativeGame.running())return {ok:false,error:'running'};
   if(macRuntime.supported()){const m=await macPrepare();if(m)return m;}
@@ -330,7 +346,7 @@ function setupIpc(){
  ipcMain.handle('desktop:close-native',e=>{if(fromApp(e))nativeGame.close();return true;});
  ipcMain.handle('desktop:gate',(e,s)=>{if(fromApp(e))setGate(!!(s&&s.signedIn),s&&s.name);return true;});
  // Asked by the page before every game start: {ready, need (bytes), files (count still to install), signedIn}.
- ipcMain.handle('desktop:files-ready',async e=>{if(!fromApp(e))return {ready:false};const r=await filesReady();
+ ipcMain.handle('desktop:files-ready',async e=>{if(!fromApp(e))return {ready:false};const r=await autoUpdateFiles('play');
   if(!r.ready)log('play blocked: game files missing',r.files,'files',r.need,'bytes');
   // A required launcher update blocks every game start (built-in engine too) until it is installed.
   const up=updates.required();if(up){log('play blocked: update',up.version,'required');updates.offer(up);return {...r,ready:false,update:up.version,signedIn:gate.signedIn};}
