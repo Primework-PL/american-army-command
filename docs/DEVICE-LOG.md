@@ -3,6 +3,26 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-05 [MAC] Current diagnostic fixture installed
+
+- Corrected diagnostic caption injection and phase5 background suppression; renamed
+  phase5 native controls (original combo still visible). Verified generated scratch
+  sources contain guards in both DrawNavigationSurface and DrawFooterSurface, and
+  caption guard is in DrawCaption rather than string normalization.
+- UCC profile build8eb44d03 succeeded; full npm test exit0 (/tmp/aac-profile-hooks-tests.log).
+  Installed atomically into8945 runtime, restarted only local profile server session32380.
+- Browser reloaded to home, NOT joined yet. Name LOCAL UI PROFILE - synthetic roster.
+  Join, open Escape and capture phases0..5 (20s each). Normal fixture a3c246a4 remains
+  in build/layout-fixture for restoration. No public deployment or new FPS result.
+
+## 2026-11-05 [MAC] Refresh profiling hook after caption refactor
+
+- Found profile-layout caption suppression still inserted before Caps(Text), now inside
+ string CompactCaption helper instead of DrawCaption. Moved injection to DrawCaption's
+ CompactCaption call and fail explicitly if hook is absent. Diagnostic-only change.
+- Building --layout-fixture --profile-layout session39701, log
+ /tmp/aac-profile-current-build.log. Poll existing handle. Runtime remainsa3c246a4.
+
 ## 2026-11-05 [MAC] Nine-slice navigation/footer runtime verified; no measured gain
 
 - Same pending client join completed without cancelling. Runtimea3c246a4, canvas DOM

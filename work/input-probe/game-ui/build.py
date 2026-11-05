@@ -75,11 +75,20 @@ if '--profile-layout' in sys.argv:
  C.DrawText("LOCAL PROFILE: " $ ProfilePhase $ " (0 full / 1 no text / 2 no panels / 3 no buttons / 4 chrome / 5 empty)", false);
  ApplyMenuStyle();""",1)
  t=t.replace(' // Reference viewport frame:', ' if (ProfilePhase >= 4) return true;\n // Reference viewport frame:',1)
+ # The new navigation/footer use AAOChrome directly, outside ResolveSurface.
+ # Phase 5 must suppress those too, otherwise it is not a native-controls baseline.
+ for hook in (' if (StyledPage == None || StyledPage.c_Tabs == None) return false;',
+              ' if (StyledPage == None || StyledPage.i_MidGamePanel == None) return false;'):
+  if hook not in t:raise SystemExit('profile background draw hook missing')
+  t=t.replace(hook, ' if (ProfilePhase == 5) return true;\n'+hook,1)
+ t=t.replace('5 empty)', '5 native controls)')
  score.write_text(t)
  style=dst/'AAOMenuStyle.uc';t=style.read_text()
  t=t.replace('var bool bExitAction;', 'var bool bExitAction;\nvar bool ProfileHideSurface, ProfileHideCaption;')
  t=t.replace(' StateIndex = Clamp(MenuState,0,4);', ' if (default.ProfileHideSurface) return true;\n StateIndex = Clamp(MenuState,0,4);',1)
- t=t.replace(' Text = Caps(Text);', ' if (default.ProfileHideCaption) return true;\n Text = Caps(Text);',1)
+ needle=' Text = CompactCaption(Text);'
+ if needle not in t:raise SystemExit('profile caption draw hook missing')
+ t=t.replace(needle, ' if (default.ProfileHideCaption) return true;\n'+needle,1)
  style.write_text(t)
 
 textures=GAME/'AAO285UI/Textures';textures.mkdir(exist_ok=True)
