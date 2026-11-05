@@ -373,9 +373,16 @@ export function createTrackerUI(ctx){
   {const rb=roleBadge(p.badge);if(rb){rb.classList.add('jk-tag');nm.appendChild(rb);}}
   if(earned.some(m=>m.id==='founder'))nm.appendChild(el('span','jk-tag jk-tag-gold',t('md_founder')));
   {const hw=nameRow.querySelector('.hist-wrap');if(hw)nm.appendChild(hw);}
-  const sub=el('div','jk-sub');sub.appendChild(el('span',p.online?'on':'',p.inGame?t('onlineInGameC'):p.online?t('online'):(p.lastSeen?t('last_seen')+' '+dateTime(p.lastSeen):t('offline'))));
-  sub.appendChild(el('span','',t('in_service_since')+' '+dateStr(p.created)));
-  {const cl=el('span','jk-clan');if(ctx.jacketMeta){const tmp=el('span');ctx.jacketMeta(p,own,tmp);cl.append(...tmp.childNodes);}else cl.appendChild(clanLine(p));sub.appendChild(cl);}
+  // Status (owner, 6 Nov 2026): only "Online" (green, with a green dot) or "Offline" (grey, no dot); last seen, in service
+  // since and the clan line show in a small card on hover / focus instead of three lines under the name.
+  const sub=el('div','jk-sub');
+  {const st=el('span','jk-status'+(p.online?' on':''));st.tabIndex=0;st.appendChild(el('span','jk-status-tx',p.online?t('online'):t('offline')));
+   const tip=el('span','jk-status-tip');tip.setAttribute('role','tooltip');
+   const row=(label,value)=>{const r=el('span','jk-tip-row');r.append(el('span','jk-tip-l',label),value instanceof Node?value:el('span','jk-tip-v',value));return r;};
+   if(!p.online&&p.lastSeen)tip.appendChild(row(t('last_seen'),dateTime(p.lastSeen)));
+   tip.appendChild(row(t('in_service_since'),dateStr(p.created)));
+   {const cl=el('span','jk-tip-v jk-clan');if(ctx.jacketMeta){const tmp=el('span');ctx.jacketMeta(p,own,tmp);cl.append(...tmp.childNodes);}else cl.appendChild(clanLine(p));tip.appendChild(row(t('clanCol'),cl));}
+   st.appendChild(tip);sub.appendChild(st);}
   who.append(nm,...(banLine?[banLine]:[]),sub);
   const right=el('div','jk-rankbox');
   {const rk=el('div','jk-rk');rk.title=s.honor.need?t('honorToNext',{p:Math.floor(s.honor.percent),n:nf(s.honor.toGo),h:s.honor.level+1}):t('maxHonor');const tx=el('div');

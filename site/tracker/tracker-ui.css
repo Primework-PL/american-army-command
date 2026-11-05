@@ -494,3 +494,15 @@ a.mname{color:inherit;text-decoration:none;font-weight:600}a.mname:hover{color:v
 .jk-mmtx .meter{height:5px}
 .jk-mmtx .mm-pips{justify-content:flex-start}.jk-mmtx .mm-pips b{width:10px;height:10px}
 @media (max-width:1100px){.jk-mdet-in{grid-template-columns:1fr}.jk-mban{grid-row:auto;min-height:130px}.jk-mnums{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* Status under the name (6 Nov 2026): Online green with a dot, Offline grey; details in a card on hover / focus */
+.jk-status{position:relative;display:inline-flex;align-items:center;gap:7px;color:var(--aac-muted);font-weight:600;cursor:default;outline:none}
+.jk-status.on{color:var(--aac-online)}
+.jk-status.on::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--aac-online);box-shadow:0 0 0 3px rgba(163,191,107,.18)}
+.jk-status-tip{position:absolute;left:0;top:calc(100% + 8px);z-index:30;min-width:230px;display:flex;flex-direction:column;gap:6px;padding:10px 12px;
+ border-radius:10px;background:rgba(14,16,19,.96);box-shadow:inset 0 0 0 1px var(--aac-edge-glass),0 10px 28px rgba(0,0,0,.45);color:var(--aac-text-2);
+ font-weight:400;font-size:13px;white-space:nowrap;opacity:0;visibility:hidden;transform:translateY(-3px);transition:opacity .15s,transform .15s,visibility .15s}
+.jk-status:hover .jk-status-tip,.jk-status:focus .jk-status-tip,.jk-status:focus-within .jk-status-tip{opacity:1;visibility:visible;transform:none}
+.jk-tip-row{display:flex;justify-content:space-between;gap:14px}
+.jk-tip-l{color:var(--aac-faint);text-transform:uppercase;letter-spacing:.06em;font-size:11px;font-family:var(--aac-font-display)}
+.jk-tip-v{color:var(--aac-text)}
