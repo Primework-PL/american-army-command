@@ -38,7 +38,10 @@ export const COMMENT_KEYS=['cmTitle','cmEmpty','cmPlaceholder','cmSend','cmDelet
 // Tabbed jacket (5 Nov 2026): tabs, public / matchmaking cards, medal book, map medals, friends.
 export const JACKET_KEYS=['jkTabOverview','jkTabStats','jkTabMatches','jkTabMedals','jkTabMaps','jkTabFriends','jkPublic','jkMM','jkMMNone','jkPlacementLeft',
  'jkRecent','jkFullHistory','jkRankedMatches','jkEarned','jkNextTier','jkComplete','jkMapMedals','jkMapRounds','jkNoFriends','jkLast','jkPeak','jkMedalsCount',
- 'jkRounds','jkHours','jkTrackerPos','jkWin','jkLoss','jkDraw','jkModeLevel','jkMoreSoon'];
+ 'jkRounds','jkHours','jkTrackerPos','jkWin','jkLoss','jkDraw','jkModeLevel','jkMoreSoon',
+ 'jkHeadshots','jkGrenadeKills','jkBestRound','jkMultiRounds','jkObjectives','jkWins','jkCatAll','jkCatCombat','jkCatObjectives','jkCatCareer','jkMapStars',
+ 'md_multiKill','mdd_multiKill','md_headhunter','mdd_headhunter','md_grenadier','mdd_grenadier','md_objective','mdd_objective','md_winner','mdd_winner',
+ 'md_mmPlaced','mdd_mmPlaced','md_mmLevel','mdd_mmLevel','md_mmWins','mdd_mmWins','md_mapRounds','md_mapMulti','md_mapObjective','md_mapWins','md_mapHeadshots'];
 export const RANKED_KEYS=['tkrTab','tkrLead','tkrElo','tkrLevel','tkrMatches','tkrWld','tkrWin','tkrNone','tkrSeason'];TRACKER_KEYS.push(...RANKED_KEYS);TRACKER_KEYS.push(...JACKET_KEYS);
 const SVG='http://www.w3.org/2000/svg';
 const svgEl=(html,cls,label)=>{const s=document.createElementNS(SVG,'svg');s.setAttribute('viewBox','0 0 24 24');if(cls)s.setAttribute('class',cls);
@@ -67,7 +70,10 @@ const RIBBON={founder:[['#1e3a5f',2],['#e9ecef',1],['#b3261e',2],['#e9ecef',1],[
  leader:[['#1f3a8a',2],['#d9a441',1],['#1f3a8a',1],['#d9a441',1],['#1f3a8a',2]],mapExpert:[['#3f6b5a',2],['#e8e2c8',1],['#3f6b5a',2]],
  conduct:[['#6b1d2a',3],['#e9ecef',1],['#6b1d2a',3]]};
 const MEDAL_TEXT={founder:['md_founder','mdd_founder'],topTen:['md_topTen','mdd_topTen'],elite:['md_elite','mdd_elite'],marksman:['md_marksman','mdd_marksman'],
- service:['md_service','mdd_service'],veteran:['md_veteran','mdd_veteran'],leader:['md_leader','mdd_leader'],mapExpert:['md_mapExpert','mdd_mapExpert'],conduct:['md_conduct','mdd_conduct']};
+ service:['md_service','mdd_service'],veteran:['md_veteran','mdd_veteran'],leader:['md_leader','mdd_leader'],mapExpert:['md_mapExpert','mdd_mapExpert'],conduct:['md_conduct','mdd_conduct'],
+ multiKill:['md_multiKill','mdd_multiKill'],headhunter:['md_headhunter','mdd_headhunter'],grenadier:['md_grenadier','mdd_grenadier'],objective:['md_objective','mdd_objective'],winner:['md_winner','mdd_winner'],
+ mmPlaced:['md_mmPlaced','mdd_mmPlaced'],mmLevel:['md_mmLevel','mdd_mmLevel'],mmWins:['md_mmWins','mdd_mmWins'],
+ mapRounds:['md_mapRounds','md_mapRounds'],mapMulti:['md_mapMulti','md_mapMulti'],mapObjective:['md_mapObjective','md_mapObjective'],mapWins:['md_mapWins','md_mapWins'],mapHeadshots:['md_mapHeadshots','md_mapHeadshots']};
 const TIER_TEXT=[null,'mdTier1','mdTier2','mdTier3'];
 const STAR_C=['#d9a441','#b0793b','#c9cfd6','#e8bd68'];
 function ribbonSvg(id,tier){const st=RIBBON[id]||[['#555',1]],sum=st.reduce((a,[,w])=>a+w,0);let x=0,r='';
@@ -83,10 +89,18 @@ const EMBLEM_GLYPH={kills:'<path d="M30 66l36-36M44 30h22v22" stroke="#141619" s
  win:'<path d="M36 30h28v8a14 14 0 0 1-28 0zM46 52h8v8h6v6H40v-6h6z" fill="#141619"/>',
  star:'<path d="M50 28l6 13 14 1-11 9 4 14-13-8-13 8 4-14-11-9 14-1z" fill="#141619"/>',
  shield:'<path d="M50 28l18 6v12c0 12-8 19-18 23-10-4-18-11-18-23V34z" fill="#141619"/>',
- map:'<path d="M32 34l12-5 12 5 12-5v32l-12 5-12-5-12 5z" fill="#141619"/>'};
+ map:'<path d="M32 34l12-5 12 5 12-5v32l-12 5-12-5-12 5z" fill="#141619"/>',
+ multi:'<g fill="#141619"><circle cx="37" cy="40" r="6"/><circle cx="50" cy="40" r="6"/><circle cx="63" cy="40" r="6"/><rect x="33" y="52" width="34" height="8" rx="3"/></g>',
+ grenade:'<g fill="#141619"><ellipse cx="50" cy="52" rx="12" ry="15"/><rect x="45" y="30" width="10" height="8" rx="2"/><path d="M55 33l9-5" stroke="#141619" stroke-width="4"/></g>',
+ obj:'<path d="M40 28v40M40 30h22l-6 8 6 8H40" fill="#141619" stroke="#141619" stroke-width="4" stroke-linejoin="round"/>'};
 // medal id -> glyph, shape
 export const MEDAL_ART={founder:['star','star'],topTen:['win','star'],elite:['head','hex'],marksman:['kills','hex'],service:['time','hex'],veteran:['rounds','hex'],
- leader:['shield','shield'],mapExpert:['map','round'],conduct:['shield','shield'],mapRounds:['rounds','hex']};
+ leader:['shield','shield'],mapExpert:['map','round'],conduct:['shield','shield'],mapRounds:['rounds','hex'],
+ multiKill:['multi','hex'],headhunter:['head','round'],grenadier:['grenade','round'],objective:['obj','shield'],winner:['win','shield'],
+ mmPlaced:['star','star'],mmLevel:['win','star'],mmWins:['win','hex'],mapMulti:['multi','hex'],mapObjective:['obj','hex'],mapWins:['win','hex'],mapHeadshots:['head','hex']};
+// Medals tab categories
+const MEDAL_CAT={multiKill:'combat',marksman:'combat',headhunter:'combat',grenadier:'combat',elite:'combat',objective:'objectives',winner:'objectives',leader:'objectives',
+ founder:'career',topTen:'career',service:'career',veteran:'career',mapExpert:'career',conduct:'career',mmPlaced:'mm',mmLevel:'mm',mmWins:'mm'};
 let emblemN=0;
 export function medalEmblem(id,tier){const [g,sh]=MEDAL_ART[id]||['star','round'],c=['#5d636b','#c07a45','#c9d2da','#e9b84e'][tier]||'#5d636b',d=['#2c3035','#6e4123','#6f7881','#8a6420'][tier]||'#2c3035',k='tkm'+(++emblemN),p=EMBLEM_SHAPE[sh];
  let stars='';for(let i=0;i<tier;i++)stars+='<path transform="translate('+(50+(i-(tier-1)/2)*11)+' 84)" d="M0-5l1.5 3.3 3.6.3-2.7 2.4.8 3.5L0 2.6l-3.2 1.9.8-3.5L-5.1-1.4l3.6-.3z" fill="#141619"/>';
@@ -279,9 +293,11 @@ export function createTrackerUI(ctx){
   // Stats over time (replaced the Daily score bars on 2026-11-03): its own panel, data from .../timeline
   const dailyPanel=statsOverTime(p);
   const MSTEPS=p.mapMedalSteps||[100,500,1000];
-  const mapMedalsEl=m=>{const r=Number(m.rounds)||0,tier=MSTEPS.filter(x=>r>=x).length,next=MSTEPS[Math.min(tier,MSTEPS.length-1)];const c=el('span','map-medals');
-   const em=el('span','mm-em');em.innerHTML=medalEmblem('mapRounds',tier);const pips=el('span','mm-pips');for(let i=0;i<3;i++)pips.appendChild(el('b',i<tier?'t'+(i+1):''));
-   c.append(em,pips,el('span','hint mono',tier>=3?t('jkComplete'):nf(r)+' / '+nf(next)));c.title=t('jkMapRounds',{v:nf(r),n:nf(next)})+' · '+t('jkMoreSoon');return c;};
+  const mapMedalsEl=m=>{const list=m.medals||[(()=>{const r=Number(m.rounds)||0;return {id:'mapRounds',tier:MSTEPS.filter(x=>r>=x).length,value:r,steps:MSTEPS};})()];
+   const c=el('span','map-medals');let stars=0;
+   for(const x of list){stars+=x.tier;const em=el('span','mm-em');em.innerHTML=medalEmblem(x.id,x.tier);const next=x.steps[Math.min(x.tier,x.steps.length-1)];
+    em.title=t(MEDAL_TEXT[x.id]?.[0]||'medal')+(x.tier?' · '+t(TIER_TEXT[x.tier]):'')+': '+nf(x.value)+(x.tier>=x.steps.length?'':' / '+nf(next));c.appendChild(em);}
+   c.appendChild(el('span','hint mono',t('jkMapStars',{v:stars,n:list.length*3})));return c;};
   // Maps (Battletracker style: numbers plus activity (red), popularity (green) and experience (blue) bars)
   const mapsPanel=el('section','panel'),mHead=el('div','panel-head'),mSearch=el('input','input input-s');mSearch.type='search';mSearch.placeholder=t('enter_a_map_name');mSearch.setAttribute('aria-label',mSearch.placeholder);
   mHead.append(el('h2','',t('mapsN',{n:p.maps.length})),mSearch);const mList=el('div','maps-list');mapsPanel.append(mHead,mList);let openMap=null;
@@ -322,7 +338,11 @@ export function createTrackerUI(ctx){
   side.appendChild(panel('',i18nEl('h2','','player_banner'),banner,i18nEl('p','hint','bannerHint'),bRow));
   side.insertBefore(pacPanel(p.name,panel),side.firstChild);
   mapsPanel.classList.add('maps-wide');
-  const book=p.medalBook||(p.medals||[]).map(m=>({id:m.id,tier:m.tier||3,value:m.value,steps:[]})),earnedN=book.filter(m=>m.tier>0).length;
+  const book0=p.medalBook||(p.medals||[]).map(m=>({id:m.id,tier:m.tier||3,value:m.value,steps:[]}));
+  // matchmaking medals from this season's ratings: placed in any mode, best level 4 / 7 / 10, wins 10 / 50 / 200
+  const mmR=Object.values(p.ranked?.ratings||{}),mmBest=Math.max(0,...mmR.map(r=>r.level||0)),mmWinsN=mmR.reduce((a,r)=>a+(r.wins||0),0);
+  const book=p.ranked?[...book0,{id:'mmPlaced',tier:mmR.some(r=>r.elo!=null)?3:0,value:0,steps:[]},{id:'mmLevel',tier:[4,7,10].filter(x=>mmBest>=x).length,value:mmBest,steps:[4,7,10]},
+   {id:'mmWins',tier:[10,50,200].filter(x=>mmWinsN>=x).length,value:mmWinsN,steps:[10,50,200]}]:book0,earnedN=book.filter(m=>m.tier>0).length;
   // Hero: banner strip with up to 3 medals (highest tier first) like a showcase
   const hero=el('div','jk-hero'),show=el('div','jk-showcase');
   for(const m of [...book].filter(m=>m.tier>0).sort((a,b)=>b.tier-a.tier||(b.steps.length?1:0)-(a.steps.length?1:0)).slice(0,3)){const x=el('span','jk-slot');x.innerHTML=medalEmblem(m.id,m.tier);x.title=t(MEDAL_TEXT[m.id][0])+(m.steps.length?' · '+t(TIER_TEXT[m.tier]):'');show.appendChild(x);}
@@ -360,7 +380,10 @@ export function createTrackerUI(ctx){
   const tiles2=el('div','stat-tiles');tiles2.append(tile('jkRounds',fmtN(s.rounds),'',p.tracked?nf(Math.round(s.hours))+' h':t('noRoundsShort')),tile('kdLabel',p.tracked?fmtKD(s.kd):'-',p.tracked?'kdv '+kdTier(s.kd):'',t('roundsN',{n:nf(s.rounds)})),tile('honor',String(s.honor.level),'',s.rank.name),tile('jkMedalsCount',String(earnedN),'sc',earnedN+' / '+book.length));
   const ovMain=el('div','jacket-main');ovMain.append(recentPanel,commentsPanel(p.name,panel));const ovCols=el('div','jacket-cols');ovCols.append(ovMain,side);
   views.overview=[tiles2,split,ovCols];
-  views.stats=[tiles,ind,dailyPanel];
+  const cb=p.combat||{};const ctiles=el('div','stat-tiles jk-ctiles');
+  ctiles.append(tile('jkBestRound',fmtN(cb.bestRound),'k',t('jkMultiRounds',{a:nf(cb.multi3||0),b:nf(cb.multi5||0),c:nf(cb.multi10||0)})),tile('jkHeadshots',fmtN(cb.headshots),'',s.kills?Math.round(100*(cb.headshots||0)/s.kills)+'%':''),
+   tile('jkGrenadeKills',fmtN(cb.grenadeKills),'',''),tile('jkObjectives',fmtN(cb.objectives),'sc',''),tile('jkWins',fmtN(cb.wins),'',''));
+  views.stats=[tiles,ctiles,ind,dailyPanel];
   // Matches: public servers (tracked) and ranked matches
   const rkPanel=el('section','panel');{const hd=el('div','panel-head');hd.appendChild(i18nEl('h2','','jkRankedMatches'));rkPanel.appendChild(hd);
    const ms=((rd?.matches)||[]);if(!ms.length)rkPanel.appendChild(emptyEl('jkMMNone'));else{const list=el('div','match-list');
@@ -371,13 +394,16 @@ export function createTrackerUI(ctx){
   views.matches=[mhPanel,rkPanel];
   // Medals: every medal with its progress (earned ones on top in their order)
   const mPanel=el('section','panel');{const hd=el('div','panel-head');const pr=el('div','jk-prog');pr.append(el('span','mono',earnedN+' / '+book.length),meterEl(book.length?100*earnedN/book.length:0,'var(--aac-gold)'));hd.append(i18nEl('h2','','medals'),pr);
-   const grid=el('div','jk-medals');for(const m of [...book].sort((a,b)=>(b.tier>0)-(a.tier>0))){const tiered=m.steps.length>0,done=tiered?m.tier>=m.steps.length:m.tier>0,next=tiered?m.steps[Math.min(m.tier,m.steps.length-1)]:null;
+   const grid=el('div','jk-medals'),cats=el('div','seg jk-cats');let cat='all';
+   const drawBook=()=>{grid.replaceChildren();for(const m of [...book].filter(m=>cat==='all'||MEDAL_CAT[m.id]===cat).sort((a,b)=>(b.tier>0)-(a.tier>0))){const tiered=m.steps.length>0,done=tiered?m.tier>=m.steps.length:m.tier>0,next=tiered?m.steps[Math.min(m.tier,m.steps.length-1)]:null;
     const c=el('div','jk-medal'+(m.tier>0?' earned':' locked'));c.appendChild(el('div','jk-got',m.tier>0?t('jkEarned'):''));const em=el('div','jk-em');em.innerHTML=medalEmblem(m.id,tiered?m.tier:(m.tier>0?3:0));
     c.append(em,el('div','jk-mt',t(MEDAL_TEXT[m.id][0])),el('div','jk-md',t(MEDAL_TEXT[m.id][1])));
     if(tiered){const tr=el('div','jk-tiers');for(let i=0;i<m.steps.length;i++)tr.appendChild(el('b',i<m.tier?'t'+(i+1):''));c.appendChild(tr);
      c.appendChild(meterEl(done?100:100*Math.min(m.value,next)/next,'var(--aac-gold)'));const ft=el('div','jk-mp mono');ft.append(el('span','',done?t('jkComplete'):t('jkNextTier',{t:t(TIER_TEXT[m.tier+1]),n:nf(next)})),el('span','',nf(Math.floor(Math.min(m.value,next)))+' / '+nf(next)));c.appendChild(ft);}
-    grid.appendChild(c);}
-   mPanel.append(hd,grid,i18nEl('p','hint','jkMoreSoon'));}
+    grid.appendChild(c);}};
+   for(const [k,key] of [ ['all','jkCatAll'],['combat','jkCatCombat'],['objectives','jkCatObjectives'],['career','jkCatCareer'],['mm','jkMM']]){if(k==='mm'&&!p.ranked)continue;
+    const b=i18nEl('button','btn',key);b.type='button';b.setAttribute('aria-pressed',String(k===cat));b.onclick=()=>{cat=k;for(const x of cats.children)x.setAttribute('aria-pressed',String(x===b));drawBook();};cats.appendChild(b);}
+   drawBook();mPanel.append(hd,cats,grid,i18nEl('p','hint','jkMoreSoon'));}
   views.medals=[mPanel];
   views.maps=[mapsPanel];
   // Friends: cards linking to their jackets

@@ -25,7 +25,9 @@ BOT_MAPS={re.sub(r'[^a-z0-9]','',m.lower()) for m in os.environ.get('AAC_BOT_MAP
 def is_bot_map(name):return re.sub(r'[^a-z0-9]','',str(name or '').split('?')[0].split('.')[0].lower()) in BOT_MAPS
 MAX_GAP=60          # seconds of playtime credited per read at most (a stalled server must not add hours)
 MATCHES_KEPT=50
-CUM_KEYS={'total':'score','kills':'kills','deaths':'deaths','objectives':'objectives','leadership':'leader','wins':'wins','roe':'roe','rounds':'rounds'}
+CUM_KEYS={'total':'score','kills':'kills','deaths':'deaths','objectives':'objectives','leadership':'leader','wins':'wins','roe':'roe','rounds':'rounds',
+          # medals (aa-server round-stats.mjs, from the kill events): headshot kills, grenade kills, rounds with 3+ / 5+ / 10+ kills
+          'hs':'headshots','gren':'grenadeKills','k3':'multi3','k5':'multi5','k10':'multi10'}
 
 def _day(ts):return datetime.datetime.fromtimestamp(ts,datetime.timezone.utc).strftime('%Y-%m-%d')
 
@@ -77,7 +79,14 @@ class Tracker:
                     self._add(rec.setdefault('totals',{}),gain,seconds)
                     self._add(rec.setdefault('days',{}).setdefault(today,{}),gain,seconds)
                 m=rec.setdefault('maps',{}).setdefault(map_name,{});m['bots']=bool(with_bots or m.get('bots'))
-                self._add(m,gain,seconds);m['lastAt']=int(now);m['lastServer']=server
+                self._add(m,gain,seconds)
+                # most kills in one round (a maximum, reported by the server while counting): player and map
+                best=int(p.get('best') or 0) if counting else 0
+                if best>0:
+                    if not with_bots:
+                        tt=rec.setdefault('totals',{});tt['bestRound']=max(int(tt.get('bestRound',0) or 0),best)
+                    m['bestRound']=max(int(m.get('bestRound',0) or 0),best)
+                m['lastAt']=int(now);m['lastServer']=server
                 md=m.setdefault('days',{});md[today]=md.get(today,0)+seconds
                 # Stats over time for one map (stats_timeline.py): full counters per map and day.
                 self._add(rec.setdefault('mapDays',{}).setdefault(map_name,{}).setdefault(today,{}),gain,seconds)

@@ -128,7 +128,10 @@ class Stats:
             h30=sum(v for d,v in m.get('days',{}).items() if d>_day(now-30*86400))/3600
             maps.append({'map':name_,'score':m.get('score',0),'kills':m.get('kills',0),'deaths':m.get('deaths',0),'kd':aac_stats.kd(m.get('kills',0),m.get('deaths',0)),
                 'seconds':m.get('seconds',0),'rounds':m.get('rounds',0),'lastAt':m.get('lastAt'),'lastServer':m.get('lastServer'),
-                'indicators':aac_stats.map_indicators(h30,m.get('rounds',0),top_rounds,m.get('seconds',0)/3600)})
+                'indicators':aac_stats.map_indicators(h30,m.get('rounds',0),top_rounds,m.get('seconds',0)/3600),
+                # map medals (owner 5 Nov): objectives, round wins, headshots, most kills in one round on this map
+                'objectives':m.get('objectives',0),'wins':m.get('wins',0),'headshots':m.get('headshots',0),'bestRound':m.get('bestRound',0),
+                'medals':medals_mod.map_medals(m)})
         if rec.get('legacy'):
             # AATracker history has time, kills and score per map but no deaths or rounds: K/D per map is unknown,
             # popularity compares time on the map with the most played map, activity counts recent tracked matches there.
@@ -149,8 +152,8 @@ class Stats:
             # The reason text itself stays with staff.
             'banned':(lambda b:{'permanent':not b.get('until'),'until':b.get('until'),'pac':str(b.get('reason','')).startswith('PAC')} if b else None)(self.accounts.active_ban(u) if hasattr(self.accounts,'active_ban') else None),
             'clan':{'tag':clan['tag'],'name':clan['name'],**({'role':clan['role']} if clan.get('role') else {})} if clan else None,'friends':list(u.get('friends',[])),
-            'tracked':bool(t['rounds'] or t['seconds']),'stats':s,'positions':(pos:=self._positions(u)),
-            'medals':medals_mod.compute(s,t,len(maps),pos,u.get('created')),'medalBook':medals_mod.book(s,t,len(maps),pos,u.get('created')),'mapMedalSteps':list(medals_mod.MAP_ROUNDS),
+            'tracked':bool(t['rounds'] or t['seconds']),'stats':s,'combat':{k:int(t.get(k,0) or 0) for k in ('objectives','wins','headshots','grenadeKills','bestRound','multi3','multi5','multi10')},'positions':(pos:=self._positions(u)),
+            'medals':medals_mod.compute(s,t,len(maps),pos,u.get('created')),'medalBook':medals_mod.book(s,t,len(maps),pos,u.get('created')),'mapMedalSteps':list(medals_mod.MAP_ROUNDS),'mapMedalIds':[x[0] for x in medals_mod.MAP_MEDALS],
             'longestSession':rec.get('longest',0),'lastTracked':rec.get('lastTracked'),
             'daily':daily,'maps':maps,'matches':sorted(rec.get('matches',[]),key=lambda m:-m.get('at',0))[:50],
             'coop':side('coop'),'community':side('community'),'imported':s.get('imported')}

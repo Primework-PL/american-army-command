@@ -19,6 +19,7 @@ import {createMapVote} from './map-vote.mjs';
 import {createMatchMode,matchModeOn} from './match-mode.mjs';
 import {nativePorts} from './native-ports.mjs';
 import {createKillFeed} from './kill-feed.mjs';
+import {createRoundStats} from './round-stats.mjs';
 import {createFFA,ffaOn} from './ffa-mode.mjs';
 import {createGameUIState} from './game-ui-state.mjs';
 
@@ -106,8 +107,10 @@ const gameUI=process.env.AAC_GAME_UI==='1'?createGameUIState({getSession:()=>ses
 const ffa=ffaOn()?createFFA({getSession:()=>session,levelObject:o=>!/^Entry\./i.test(o.path)&&!/\.Default__/.test(o.path),log,
  settingsDir:(()=>{const f=settingsPathOf();return f?path.dirname(f):'';})(),mapName:()=>String(typeof liveMap!=='undefined'&&liveMap||map),say:t=>broadcast(t)}):null;
 if(ffa)log('free-for-all mode on (AAC_FFA=1)');
-const killFeed=createKillFeed({getSession:()=>session,log,levelObject:o=>!/^Entry\./i.test(o.path)&&!/\.Default__/.test(o.path),
- emit:ev=>{gameUI?.onKill(ev);if(process.env.AAC_KILL_FEED!=='0')datagrams?.kills?.([ev]);},
+// Tracker medals (round-stats.mjs): headshots, grenade kills, kills in one round, from the same kill events.
+const roundStats=createRoundStats({ffa:!!ffa});
+const killFeed=createKillFeed({onRound:kind=>roundStats.onRound(kind),getSession:()=>session,log,levelObject:o=>!/^Entry\./i.test(o.path)&&!/\.Default__/.test(o.path),
+ emit:ev=>{roundStats.onKill(ev);gameUI?.onKill(ev);if(process.env.AAC_KILL_FEED!=='0')datagrams?.kills?.([ev]);},
  // chat: the original chat log (bLogChats) -> the 'AACChat <name>: <text>' line watchLog gives to the map vote
  onChat:(name,text)=>{const line=`AACChat ${name}: ${text}`;log(line);try{ffa?.onChat(name,text);}catch{}try{watchLog(line);}catch{}}});
 let armyOps=null;
@@ -181,7 +184,7 @@ const trackerRead=()=>{const names=readProp('PlayerReplicationInfo','PlayerName'
  const spec=readProp('PlayerReplicationInfo','bIsSpectator'),bot=readProp('PlayerReplicationInfo','bBot');const cum={};for(const k of Object.keys(CUM))cum[k]=readProp('PlayerReplicationInfo',k);
  const title=[...readProp('LevelInfo','Title').entries()].filter(([o])=>!/^Entry\./i.test(o)).map(([,v])=>v)[0]||map.replace(/_/g,' ');
  const players=[...names.entries()].filter(([o])=>!/^Entry\./i.test(o)).map(([o,name])=>({name:name.trim(),spectator:spec.get(o)==='True',bot:bot.get(o)==='True',
-  cum:Object.fromEntries(Object.entries(CUM).map(([k,key])=>[key,Number(cum[k].get(o))||0]))}));
+  cum:{...Object.fromEntries(Object.entries(CUM).map(([k,key])=>[key,Number(cum[k].get(o))||0])),...(({best,...c})=>c)(roundStats.of(name.trim()))},best:roundStats.of(name.trim()).best}));
  return {server:serverName,address,map:title,players,config:control.publishInfo().config};};
 if(trackerKey)setInterval(async()=>{try{const report=trackerRead();if(!report||!report.players.length)return;
   const res=await fetch(trackerUrl,{method:'POST',headers:{'Content-Type':'application/json','X-Tracker-Key':trackerKey},body:JSON.stringify(report)});

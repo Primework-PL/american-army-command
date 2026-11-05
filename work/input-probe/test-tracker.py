@@ -44,3 +44,20 @@ assert st.player('Zibi',t+4115)['stats']['kills']==before['kills']  # the jacket
 try:tr.ingest({'players':'x'});raise SystemExit('expected error')
 except TrackerError as e:assert e.status==400
 print('tracker ok')
+# Medal counters from the kill events (aa-server round-stats.mjs): headshots / grenades / rounds with 3+ kills are added
+# like the others; the most kills in one round is kept as a maximum (player and map), only while counting.
+d2=tempfile.mkdtemp();a2=Accounts(os.path.join(d2,'a.json'));st2=Stats(os.path.join(d2,'s.json'),a2);tr2=Tracker(st2,min_players=3)
+for n in ('Anna','Boris','Cyrus'):a2.register(n,'haslo1234',country='pl')
+aid=a2.data['users']['anna']['id']
+def q(name,hs=0,gren=0,k3=0,best=0):
+    return {'name':name,'spectator':False,'bot':False,'best':best,'cum':{'total':0,'kills':0,'deaths':0,'objectives':0,'leadership':0,'wins':0,'roe':0,'rounds':0,'hs':hs,'gren':gren,'k3':k3,'k5':0,'k10':0}}
+tr2.ingest({'server':'S','map':'Pipeline','players':[q('Anna'),q('Boris'),q('Cyrus')]},t)
+tr2.ingest({'server':'S','map':'Pipeline','players':[q('Anna',hs=2,gren=1,k3=1,best=4),q('Boris'),q('Cyrus')]},t+15)
+tr2.ingest({'server':'S','map':'Pipeline','players':[q('Anna',hs=3,gren=1,k3=1,best=2),q('Boris'),q('Cyrus')]},t+30)
+rec=st2.data['players'][aid];tt=rec['totals'];mp=rec['maps']['Pipeline']
+assert tt['headshots']==3 and tt['grenadeKills']==1 and tt['multi3']==1 and tt['bestRound']==4,tt
+assert mp['headshots']==3 and mp['bestRound']==4,mp
+# below the minimum players nothing (also no best round)
+tr2.ingest({'server':'S','map':'Pipeline','players':[q('Anna',hs=3,gren=1,k3=1,best=9),q('Boris')]},t+45)
+assert st2.data['players'][aid]['totals']['bestRound']==4
+print('PASS tracker medal counters: headshots, grenades, rounds with 3+ kills, best round (max) per player and map')

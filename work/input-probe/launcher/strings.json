@@ -4712,7 +4712,135 @@
   "pl": "{m} · poziom {l}"
  },
  "jkMoreSoon": {
-  "en": "More medals are coming: kills in one round, objectives, rounds won and headshots, also for every map.",
-  "pl": "Wkrótce kolejne medale: zabójstwa w jednej rundzie, objective, wygrane rundy i headshoty, także dla każdej mapy."
+  "en": "Kills in one round, headshots and grenade kills count from 5 Nov 2026; objectives and round wins come from the game itself.",
+  "pl": "Zabójstwa w jednej rundzie, headshoty i zabójstwa granatem liczą się od 5 listopada 2026; objective i wygrane rundy podaje sama gra."
+ },
+ "jkHeadshots": {
+  "en": "Headshots",
+  "pl": "Headshoty"
+ },
+ "jkGrenadeKills": {
+  "en": "Grenade kills",
+  "pl": "Zabójstwa granatem"
+ },
+ "jkBestRound": {
+  "en": "Best round",
+  "pl": "Najlepsza runda"
+ },
+ "jkMultiRounds": {
+  "en": "3+ kills: {a} · 5+: {b} · 10+: {c}",
+  "pl": "3+ zabójstw: {a} · 5+: {b} · 10+: {c}"
+ },
+ "jkObjectives": {
+  "en": "Objectives",
+  "pl": "Objective"
+ },
+ "jkWins": {
+  "en": "Rounds won",
+  "pl": "Wygrane rundy"
+ },
+ "jkCatAll": {
+  "en": "All",
+  "pl": "Wszystkie"
+ },
+ "jkCatCombat": {
+  "en": "Combat",
+  "pl": "Walka"
+ },
+ "jkCatObjectives": {
+  "en": "Objectives",
+  "pl": "Objective"
+ },
+ "jkCatCareer": {
+  "en": "Career",
+  "pl": "Kariera"
+ },
+ "jkMapStars": {
+  "en": "{v} / {n}",
+  "pl": "{v} / {n}"
+ },
+ "md_multiKill": {
+  "en": "Multi-kill",
+  "pl": "Seria zabójstw"
+ },
+ "mdd_multiKill": {
+  "en": "Kill 3 / 5 / 10 enemies in one round.",
+  "pl": "Zabij 3 / 5 / 10 wrogów w jednej rundzie."
+ },
+ "md_headhunter": {
+  "en": "Headhunter",
+  "pl": "Łowca głów"
+ },
+ "mdd_headhunter": {
+  "en": "Headshot kills: bronze 100, silver 1,000, gold 3,000.",
+  "pl": "Zabójstwa headshotem: brąz 100, srebro 1000, złoto 3000."
+ },
+ "md_grenadier": {
+  "en": "Grenadier",
+  "pl": "Grenadier"
+ },
+ "mdd_grenadier": {
+  "en": "Grenade kills: bronze 25, silver 250, gold 1,000.",
+  "pl": "Zabójstwa granatem: brąz 25, srebro 250, złoto 1000."
+ },
+ "md_objective": {
+  "en": "Objective secured",
+  "pl": "Objective zdobyty"
+ },
+ "mdd_objective": {
+  "en": "Objectives taken: bronze 10, silver 50, gold 250.",
+  "pl": "Zdobyte objective: brąz 10, srebro 50, złoto 250."
+ },
+ "md_winner": {
+  "en": "Mission accomplished",
+  "pl": "Misja wykonana"
+ },
+ "mdd_winner": {
+  "en": "Rounds won: bronze 10, silver 100, gold 500.",
+  "pl": "Wygrane rundy: brąz 10, srebro 100, złoto 500."
+ },
+ "md_mmPlaced": {
+  "en": "Placed",
+  "pl": "Skwalifikowany"
+ },
+ "mdd_mmPlaced": {
+  "en": "Finish the placement matches of this season in any mode.",
+  "pl": "Rozegraj mecze kwalifikacyjne tego sezonu w dowolnym trybie."
+ },
+ "md_mmLevel": {
+  "en": "Matchmaking level",
+  "pl": "Poziom matchmakingu"
+ },
+ "mdd_mmLevel": {
+  "en": "Reach level 4 / 7 / 10 this season.",
+  "pl": "Osiągnij poziom 4 / 7 / 10 w tym sezonie."
+ },
+ "md_mmWins": {
+  "en": "Match winner",
+  "pl": "Zwycięzca meczów"
+ },
+ "mdd_mmWins": {
+  "en": "Matchmaking wins this season: bronze 10, silver 50, gold 200.",
+  "pl": "Wygrane mecze w matchmakingu w tym sezonie: brąz 10, srebro 50, złoto 200."
+ },
+ "md_mapRounds": {
+  "en": "Rounds played",
+  "pl": "Rozegrane rundy"
+ },
+ "md_mapMulti": {
+  "en": "Kills in one round",
+  "pl": "Zabójstwa w jednej rundzie"
+ },
+ "md_mapObjective": {
+  "en": "Objectives taken",
+  "pl": "Zdobyte objective"
+ },
+ "md_mapWins": {
+  "en": "Rounds won",
+  "pl": "Wygrane rundy"
+ },
+ "md_mapHeadshots": {
+  "en": "Headshots",
+  "pl": "Headshoty"
  }
 }

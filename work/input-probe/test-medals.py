@@ -34,3 +34,12 @@ assert b['service']['tier']==0 and b['service']['value']==4 and b['veteran']['ti
 assert b['founder']['tier']==3 and b['elite']['tier']==0 and b['conduct']['tier']==0 and b['mapExpert']['value']==3
 assert M.MAP_ROUNDS==(100,500,1000)
 print('PASS medal book')
+# 5 Nov: kills in one round (3/5/10), headshots, grenades, objectives, round wins; map medals
+r={m['id']:m for m in M.compute({'kills':10},{'bestRound':5,'headshots':120,'grenadeKills':3,'objectives':60,'wins':9})}
+assert r['multiKill']['tier']==2 and r['multiKill']['next']==10 and r['headhunter']['tier']==1 and 'grenadier' not in r
+assert r['objective']['tier']==2 and 'winner' not in r
+mm={x['id']:x for x in M.map_medals({'rounds':120,'bestRound':10,'objectives':0,'wins':30,'headshots':1000})}
+assert [x[0] for x in M.MAP_MEDALS]==['mapRounds','mapMulti','mapObjective','mapWins','mapHeadshots']
+assert mm['mapRounds']['tier']==1 and mm['mapMulti']['tier']==3 and mm['mapObjective']['tier']==0 and mm['mapWins']['tier']==1 and mm['mapHeadshots']['tier']==3
+assert len(M.book({},{}))==len(M.ORDER)
+print('PASS medals 5 Nov: multi-kill, headhunter, grenadier, objective, winner, map medals')

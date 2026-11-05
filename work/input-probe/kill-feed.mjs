@@ -44,6 +44,9 @@ const LABELS={frag:'Frag grenade',m203:'40 mm grenade',rocket:'Rocket',at4:'AT4'
  impact:'Impact',vehicle:'Vehicle',bleed:'Bled out',bullet:'Gunfire'};
 
 // One parsed match-log line, or null: "ScriptLog:20261104:123118:A:Killed:B:Engine.Suicided".
+// Round lines of the same match log (`ServerStatus:<date>:<time>:Round:Started`, `...:Round:Ended`): round-stats.mjs counts
+// the kills of each round between them (medals: kills in one round).
+export function parseRoundLine(line){const m=/^ServerStatus:.*?:Round:(Started|Ended)/.exec(line);return m?m[1].toLowerCase():null;}
 export function parseKillLine(line){const m=/^ScriptLog:\d{8}:\d{6}:(.*?):Killed:(.*):([A-Za-z0-9_]+\.[A-Za-z0-9_]+)\s*$/.exec(line);
  return m?{killer:m[1],victim:m[2],damageType:m[3]}:null;}
 
@@ -67,7 +70,7 @@ export function parseChatLine(line){const m=/^(?:\d{8}:\d{6} \(MT: [^)]*\): )?(.
 
 // getSession: the live engine session; emit(event) gets each finished event; onChat(name, text, type) each chat line
 // (needs the chat log on: chatLog() sets bLogChats / iLogChatLevel 1 on the live BroadcastHandlers).
-export function createKillFeed({getSession,emit,onChat=null,log=()=>{},levelObject=()=>true}){
+export function createKillFeed({getSession,emit,onChat=null,onRound=null,log=()=>{},levelObject=()=>true}){
  let text='',chatText='';const chats=[];const pending=[];let scheduled=false;const headshots=new Map();
  const players=()=>{const s=getSession();const out=new Map();if(!s?.liveObjects)return out;
   for(const pc of s.liveObjects('PlayerController',[]).filter(levelObject)){const c=s.readObject(pc.address,['PlayerReplicationInfo','Pawn']);if(!c.PlayerReplicationInfo)continue;
@@ -82,6 +85,7 @@ export function createKillFeed({getSession,emit,onChat=null,log=()=>{},levelObje
  const run=()=>{scheduled=false;const list=pending.splice(0);let roster=new Map(),counts=new Map(),read=false;
   try{roster=players();counts=headshotCounts();read=true;}catch(e){log('killfeed: '+e.message);}
   for(const k of list){
+   if(k.round){try{onRound?.(k.round);}catch{}continue;}
    // A player who leaves (or times out) dies as "X:Killed:X:Engine.Suicided" (Logout) after his controller is gone:
    // not a kill for the feed.
    if(k.killer===k.victim&&/\.Suicided$/.test(k.damageType)&&read&&!roster.has(k.victim)){log(`kill: ${k.victim} left (not in the feed)`);continue;}
@@ -106,8 +110,8 @@ export function createKillFeed({getSession,emit,onChat=null,log=()=>{},levelObje
      if(c){chats.push(c);if(chats.length===1)setImmediate(()=>{for(const x of chats.splice(0)){try{onChat(x.name,x.text,x.type);}catch{}}});}}
     if(chatText.length>4096)chatText='';return;}
    text+=chunk;
-   let i;while((i=text.search(/\r?\n/))>=0){const line=text.slice(0,i);text=text.slice(i+(text[i]==='\r'?2:1));const k=parseKillLine(line);
-    if(k){pending.push({...k,t:Date.now()});if(!scheduled){scheduled=true;setImmediate(run);}}}
+   let i;while((i=text.search(/\r?\n/))>=0){const line=text.slice(0,i);text=text.slice(i+(text[i]==='\r'?2:1));const k=parseKillLine(line),rd=k||!onRound?null:parseRoundLine(line);
+    if(k||rd){pending.push(k?{...k,t:Date.now()}:{round:rd,t:Date.now()});if(!scheduled){scheduled=true;setImmediate(run);}}}
    if(text.length>4096)text='';},
   stop(){clearInterval(timer);if(chatTimer)clearInterval(chatTimer);}};
 }
