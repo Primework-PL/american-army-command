@@ -3,6 +3,13 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-06 [MAC] Authenticated profile identity reaches native UI state
+
+- Added replicated PlayerRow.AccountName with authority-only SetAccount and read-only GetAccount. UpdatePlayer clears account together with country when a slot changes PRI or becomes empty.
+- game-ui-state publishes account from the existing authenticated identity response, bound to captured PRI and PlayerID. Missing account sends empty; no display-name fallback. This is groundwork only: tracker fetch/avatar upload are not connected yet.
+- Tests assert account differs from display nick, missing identity clears binding; existing disconnect/PRI reuse/map travel cases cover bridge no-write behavior. Native slot clear compiles but is not runtime tested.
+- Root npm test PASS; native preview compile PASS af6d1c93d820412168177210a13430bc0300e49659850a9feaab3c859ef0a50c,18679590bytes; diff check PASS. Logs /tmp/aac-card-account-{build,tests}.log. Not installed/deployed; browser still uses older96b14971. All card fidelity and service acceptance checks remain open.
+
 ## 2026-11-06 [MAC] Native card interaction evidence and texture API inspection
 
 - Local browser tab1960151624, package96b14971: clicked East first visible row pr0patrio^-Xan-[PL], observed card below row and white row outline. Clicking same row closed it. Reopened then Escape left table visible without card. Outside-click, expanded form and other resolutions still unverified. Brand/default soldier builds are not installed in this session.

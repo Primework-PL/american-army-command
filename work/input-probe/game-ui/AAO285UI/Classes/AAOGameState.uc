@@ -9,6 +9,7 @@ struct PlayerRow
  var int Kills;
  var int Deaths;
  var string Country;
+ var string AccountName; // Authenticated account, never the display nickname.
 };
 struct KillRow
 {
@@ -73,7 +74,11 @@ function UpdatePlayer(int Slot, PlayerReplicationInfo P, int K, int D)
 {
  if (Slot < 0 || Slot >= 64) return;
  // A reused roster slot must never inherit the previous player's flag.
- if (Players[Slot].PRI != P || P == None) Players[Slot].Country = "";
+ if (Players[Slot].PRI != P || P == None)
+ {
+  Players[Slot].Country = "";
+  Players[Slot].AccountName = "";
+ }
  Players[Slot].PRI = P;
  Players[Slot].PlayerKey = 0;
  if (P != None && P.PlayerID >= 0) Players[Slot].PlayerKey = P.PlayerID + 1;
@@ -91,6 +96,19 @@ function SetCountry(PlayerReplicationInfo P, string Code)
  A = Asc(Left(Code,1)); B = Asc(Mid(Code,1,1));
  if (Len(Code) != 2 || A < 65 || A > 90 || B < 65 || B > 90) Code = "";
  Players[Slot].Country = Code;
+}
+function SetAccount(PlayerReplicationInfo P, string Account)
+{
+ local int Slot;
+ if (Role != ROLE_Authority || P == None) return;
+ Slot = PlayerSlot(P);
+ if (Slot < 0) return;
+ Players[Slot].AccountName = Left(Account,64);
+}
+simulated function string GetAccount(int Slot)
+{
+ if (Slot < 0 || Slot >= 64) return "";
+ return Players[Slot].AccountName;
 }
 simulated function string GetCountry(int Slot)
 {

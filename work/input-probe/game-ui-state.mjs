@@ -8,7 +8,7 @@ export function createGameUIState({getSession,levelObject,log=()=>{}}){
   onIdentity({pri,id},who){
    if(!Number.isInteger(pri)||!pri||!Number.isInteger(id))return;
    const code=who?.account&&typeof who.country==='string'?who.country.toUpperCase():'';
-   countries.set(pri,{id,code:/^[A-Z]{2}$/.test(code)?code:''});
+   countries.set(pri,{id,code:/^[A-Z]{2}$/.test(code)?code:'',account:typeof who?.account==='string'?who.account.slice(0,64):''});
   },
   onKill(event){events.push({...event,queued:Date.now()});if(events.length>8)events.shift();},
   tick(now=Date.now()){
@@ -29,6 +29,7 @@ export function createGameUIState({getSession,levelObject,log=()=>{}}){
       const current=roster.find(p=>p.address===pri);
       if(!current||current.values?.PlayerID!==entry.id){countries.delete(pri);continue;}
       // Repeat after native Timer has registered/reordered slots; no display-name matching.
+      check(s.callFunction(actor,'SetAccount',{P:pri,Account:entry.account}));
       check(s.callFunction(actor,'SetCountry',{P:pri,Code:entry.code}));
      }
     }
