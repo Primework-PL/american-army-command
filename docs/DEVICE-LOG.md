@@ -3,6 +3,11 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-05 [MAC] Input trace installed on isolated runtime
+
+- Atomically installed layout-input fixture 1daf672e into ingame-ui-runtime (updated files.json size); previous package saved at scratch ucc/AAO285UI-before-input-trace.u. Deliberately restarted only local test server for the package change; relay address now 10.88.0.85, native port 35716, name LOCAL UI INPUT TEST - synthetic roster, log codex-score/input-server.log.
+- Browser loaded the package and row click still opened the card. Worker console diagnostics were not exposed by the browser observer, so moved AAO INPUT-only console output to the launcher's main-thread LOG handler. Normal packages never emit that prefix. Full npm test passes. Fresh client is loading to read the trace; footer diagnosis is still open.
+
 ## 2026-11-05 [MAC] Local-only native footer input trace prepared
 
 - build.py --layout-fixture --trace-input instruments scratch AAOScore click handling with mouse position, score Bounds and Settings Bounds/IsInBounds/MenuState. Normal source/package stays free of logging; missing --layout-fixture is rejected.
