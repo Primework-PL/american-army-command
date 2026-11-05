@@ -811,7 +811,8 @@ class Handler(SimpleHTTPRequestHandler):
   # Shared Tracker links (/tracker, /tracker/<name>) open the launcher (nginx does the same on the VDS).
   if re.fullmatch(r'/tracker(/[^?]*)?',self.path.split('?')[0]):self.path='/launcher.html'
   # Account data never leaves through the static file handler.
-  if 'aa-accounts' in self.path or 'oauth.json' in self.path:return self.send_error(404)
+  # (and the database: aac.db, its snapshot and the pre-migration .migrated copies, datastore.py)
+  if re.search(r'aa-accounts|aa-pac|aa-stats|oauth\.json|aac\.db|aac-snapshot|\.migrated|\.sqlite',self.path):return self.send_error(404)
   # Android app (desktop/android/): Digital Asset Links for the Trusted Web Activity (nginx serves the same file).
   if self.path.split('?')[0]=='/.well-known/assetlinks.json':self.path='/well-known/assetlinks.json'
   super().do_GET()

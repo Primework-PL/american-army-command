@@ -15,6 +15,7 @@ Store layout (JSON, keyed by the account id so name changes never split stats):
 import json,os,threading,time,datetime,urllib.parse
 from pathlib import Path
 import aac_stats
+from datastore import Store
 import medals as medals_mod
 
 PER_PAGE=25
@@ -37,8 +38,12 @@ class Stats:
     def __init__(self,path,accounts,legacy=None):
         self.path=Path(path);self.accounts=accounts;self.lock=threading.Lock()
         self.legacy=legacy_enabled() if legacy is None else bool(legacy)
-        self.data=json.loads(self.path.read_text()) if self.path.exists() else {'players':{},'clans':{}}
+        # aac.db (SQLite) when the data folder has one, else the JSON file (datastore.py); written by tracker.py
+        self.store=Store(self.path,'stats')
+        self.data=self.store.load() or {'players':{},'clans':{}}
         self.data.setdefault('players',{});self.data.setdefault('clans',{})
+
+    def _save(self):self.store.save(self.data)
 
     # Accounts: one launcher account = one player; the stats key is the account id.
     def _users(self):return self.accounts.data['users'].values()

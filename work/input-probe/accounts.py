@@ -5,6 +5,7 @@ sessions are random tokens in an HttpOnly cookie. Presence heartbeats give the r
 import hashlib,hmac,json,os,re,secrets,threading,time
 from pathlib import Path
 from settings_policy import compat_files
+from datastore import Store
 # Player name rules. The original 2.8.5 login page asks for at least 4 characters (AGP_Interface.int InvalidWarning);
 # the owner set the maximum to 19. Clan-tag characters (=PL=, [SF], {SF}, -=Viper=-, Sarge^) are allowed, spaces are not.
 NAME_MIN,NAME_MAX=4,19
@@ -72,7 +73,10 @@ class Accounts:
   self.path=Path(path);self.lock=threading.Lock();self.presence={}
   # Account events for the mail automations (mail_flows.py): on(name, user, info). Never lets a failure through.
   self.on=None
-  self.data=json.loads(self.path.read_text()) if self.path.exists() else {'users':{},'sessions':{}}
+  # aac.db (SQLite) when the data folder has one, else the JSON file (datastore.py)
+  self.store=Store(self.path,'accounts')
+  self.data=self.store.load() or {'users':{},'sessions':{}}
+  self.data.setdefault('users',{});self.data.setdefault('sessions',{})
   # tokens saved in clear before 5 Nov 2026 become their SHA-256 (the players' cookies keep working)
   hashed=re.compile(r'^[0-9a-f]{64}$');migrated=False
   for k in ('sessions','tickets','pending'):
@@ -163,8 +167,7 @@ class Accounts:
   if self.on:
    try:self.on(name,user,info or {})
    except Exception as e:print('account event failed',name,repr(e),flush=True)
- def _save(self):
-  tmp=self.path.with_suffix('.tmp');tmp.write_text(json.dumps(self.data,indent=1));os.replace(tmp,self.path)
+ def _save(self):self.store.save(self.data)
  # Session cookies, game tickets and OAuth sign-up tokens are kept only as SHA-256 (security audit 5 Nov 2026): a copy of
  # aa-accounts.json or a backup cannot be used to sign in. The cookie keeps the random token itself.
  @staticmethod

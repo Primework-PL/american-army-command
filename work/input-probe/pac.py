@@ -17,6 +17,7 @@ shares an IP or MAC with a cheater), with the ban history.
 Data: aa-pac.json {'detections','hwbans','signatures','logins','netbans','guidKey'}.
 """
 import json,os,re,threading,time,secrets,hmac,hashlib
+from datastore import Store
 
 CODES={'settings':'PAC-C01','modified':'PAC-F01','extra':'PAC-F02','process':'PAC-P01','signature':'PAC-S01','hwban':'PAC-B01','manual':'PAC-M01'}
 # Owner (4 Nov): Cheat Engine and the like have no business running next to a match: permanent ban. Tool signatures
@@ -44,8 +45,10 @@ class Pac:
  def __init__(self,path,accounts,reports=None,chat=None):
   self.path=path;self.accounts=accounts;self.reports=reports;self.chat=chat;self.lock=threading.Lock()
   self.data={'detections':[],'hwbans':[],'signatures':[],'seeded':False,'logins':[],'netbans':[]}
-  if path and os.path.exists(path):
-   with open(path) as f:self.data.update(json.load(f))
+  # aac.db (SQLite) when the data folder has one, else the JSON file (datastore.py)
+  self.store=Store(path,'pac') if path else None
+  loaded=self.store.load() if self.store else None
+  if loaded:self.data.update(loaded)
   if not self.data.get('seeded'):
    for kind,value,name in DEFAULT_SIGNATURES:
     if not any(s['kind']==kind and s['value']==value for s in self.data['signatures']):
@@ -77,10 +80,7 @@ class Pac:
   self.net_ban_for(user,reason,by,None,'anticheat',now)
   self._announce(user['username'],cheat);return b
  def _save(self):
-  if not self.path:return
-  tmp=self.path+'.tmp'
-  with open(tmp,'w') as f:json.dump(self.data,f,indent=1)
-  os.replace(tmp,self.path)
+  if self.store:self.store.save(self.data)
 
  # ---------- signatures ----------
  def _match(self,finding):

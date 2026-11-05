@@ -41,7 +41,7 @@ class Tracker:
         self.on_progress=None
 
     def _save(self):
-        path=self.stats.path;tmp=Path(str(path)+'.tmp');tmp.write_text(json.dumps(self.stats.data,separators=(',',':')));os.replace(tmp,path)
+        self.stats._save()   # aac.db or the JSON file (datastore.py)
 
     def _account(self,name):
         u=self.stats.accounts.data['users'].get(str(name).strip().lower())
