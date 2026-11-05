@@ -3,6 +3,13 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-05 [MAC] Missing first-six flags recovered in live browser test
+
+- Installed candidate491ac65e in isolated runtime and restarted only local fixture server (exec96474, relay10.88.0.105, native35716). Joined browser test at1024x768.
+- Live screenshot /tmp/aac-native-flags-fixed.png shows AT/BE/BR/CZ/DE/FI correctly restored alongside the previously working flags. Client trace21:19:24Z confirms TEST1..TEST6 slots32..37 with exact corresponding country codes. Stable server key candidate resolves the observed missing-row symptom; exact lower-level cause has not been independently instrumented.
+- End scroll reached West TEST19..TEST31; empty country TEST19 correctly shows no flag or reserved gap, other visible countries remain correctly associated. East End scroll subsequently reached TEST18..TEST32: US flag visible, unsupported ZZ on TEST20 omitted without a reserved gap, long TEST32 name fits next to NL flag (/tmp/aac-native-flags-bottom.png). Full18-country coverage still needs middle rows RO/UA verification. Original launcher client and real account-country end-to-end also pending.
+- Performance still poor (roughly7–9 menu FPS during this test), not fixed by flags. No public deployment or overall design acceptance.
+
 ## 2026-11-05 [MAC] Client trace narrows missing flags to PRI lookup; candidate stable key
 
 - Exposed test-only AAO FLAG logs through the existing console debug route. Live client logs TEST7/9/11/13 and TEST8/10/12/14/16 with correct slots/countries; no logs for first six (trace executes only when CountSlot >=0). Thus failure is at state/PRI lookup, not simply absent flag textures. Unmapped PRI references are a hypothesis, not yet confirmed by direct slot dump.
