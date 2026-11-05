@@ -5,6 +5,9 @@ Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or
 
 ## 2026-11-05 [MAC] Deathmatch: everyone-is-an-enemy verified with two players; one team; late joiners spawn
 
+- VDS aac-dm-preview updated to 1de4356 at 0 players (12:19 CET, aac-safe-restart of that unit only; backup
+  /root/backup-dm-preview-1219). pl1 / pl2 / score-preview / launcher not restarted (pl1 up since 01:11).
+
 - FFA puts every player on team 0 (aa-server autoTeam: num=0, no "other side empty" round cut).
 - Two headless players on team 0, local server: name "AAC Deathmatch Test" (client patch on) -> on each client its own
   pawn Mesh = A_AA2_CharactersUS.InfantryRiflemanACU, the other pawn = A_AA2_CharactersOpfor.OpforM_InfantryB.
