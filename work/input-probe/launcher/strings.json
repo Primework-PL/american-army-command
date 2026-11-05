@@ -4842,5 +4842,85 @@
  "md_mapHeadshots": {
   "en": "Headshots",
   "pl": "Headshoty"
+ },
+ "jkType": {
+  "en": "Type",
+  "pl": "Typ"
+ },
+ "jkResult": {
+  "en": "Result",
+  "pl": "Wynik"
+ },
+ "jkPublicShort": {
+  "en": "Public",
+  "pl": "Publiczny"
+ },
+ "jkRoundsMatches": {
+  "en": "Rounds + matches",
+  "pl": "Rundy + mecze"
+ },
+ "jkWinRate": {
+  "en": "Win rate",
+  "pl": "Wygrane"
+ },
+ "jkHsPct": {
+  "en": "Headshot %",
+  "pl": "Headshoty %"
+ },
+ "jkTracked": {
+  "en": "Tracked servers",
+  "pl": "Serwery liczone"
+ },
+ "jkLast5": {
+  "en": "Last 5",
+  "pl": "Ostatnie 5"
+ },
+ "jkLatestMedals": {
+  "en": "Latest medals",
+  "pl": "Ostatnie medale"
+ },
+ "jkAllMedals": {
+  "en": "All medals",
+  "pl": "Wszystkie medale"
+ },
+ "jkK3": {
+  "en": "Rounds with 3+ kills",
+  "pl": "Rundy z 3+ zabójstwami"
+ },
+ "jkK5": {
+  "en": "Rounds with 5+ kills",
+  "pl": "Rundy z 5+ zabójstwami"
+ },
+ "jkK10": {
+  "en": "Rounds with 10+ kills",
+  "pl": "Rundy z 10+ zabójstwami"
+ },
+ "jkKillsHour": {
+  "en": "Kills per hour",
+  "pl": "Zabójstwa na godzinę"
+ },
+ "jkMedalsOf": {
+  "en": "Medals of {n}",
+  "pl": "Medale gracza {n}"
+ },
+ "jkMapMaster": {
+  "en": "Map master",
+  "pl": "Mistrz mapy"
+ },
+ "jkClan": {
+  "en": "Clan",
+  "pl": "Klan"
+ },
+ "jkStyle": {
+  "en": "Look",
+  "pl": "Wygląd"
+ },
+ "jkStyle1": {
+  "en": "Style 1",
+  "pl": "Styl 1"
+ },
+ "jkStyle2": {
+  "en": "Style 2",
+  "pl": "Styl 2"
  }
 }

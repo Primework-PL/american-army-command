@@ -41,6 +41,7 @@ export const JACKET_KEYS=['jkTabOverview','jkTabStats','jkTabMatches','jkTabMeda
  'jkRounds','jkHours','jkTrackerPos','jkWin','jkLoss','jkDraw','jkModeLevel','jkMoreSoon',
  'jkHeadshots','jkGrenadeKills','jkBestRound','jkMultiRounds','jkObjectives','jkWins','jkCatAll','jkCatCombat','jkCatObjectives','jkCatCareer','jkMapStars',
  'md_multiKill','mdd_multiKill','md_headhunter','mdd_headhunter','md_grenadier','mdd_grenadier','md_objective','mdd_objective','md_winner','mdd_winner',
+ 'jkType','jkResult','jkPublicShort','jkRoundsMatches','jkWinRate','jkHsPct','jkTracked','jkLast5','jkLatestMedals','jkAllMedals','jkK3','jkK5','jkK10','jkKillsHour','jkMedalsOf','jkMapMaster','jkClan','jkStyle','jkStyle1','jkStyle2',
  'md_mmPlaced','mdd_mmPlaced','md_mmLevel','mdd_mmLevel','md_mmWins','mdd_mmWins','md_mapRounds','md_mapMulti','md_mapObjective','md_mapWins','md_mapHeadshots'];
 export const RANKED_KEYS=['tkrTab','tkrLead','tkrElo','tkrLevel','tkrMatches','tkrWld','tkrWin','tkrNone','tkrSeason'];TRACKER_KEYS.push(...RANKED_KEYS);TRACKER_KEYS.push(...JACKET_KEYS);
 const SVG='http://www.w3.org/2000/svg';
@@ -246,7 +247,13 @@ export function createTrackerUI(ctx){
 
  // Player profile: personnel jacket
  let jacketReq=0,jacketTab='overview';
- async function renderJacket(box,name){const req=++jacketReq;
+ // Two looks of the jacket (owner, 5 Nov 2026): 1 = tabs on the classic jacket, 2 = 1:1 the design proposal
+ // (design/profile-v2-proposal.html). The choice stays in this browser.
+ let jacketLast=null;
+ const jacketStyle=()=>{try{return localStorage.getItem('aao.jacketStyle')==='v2'?'v2':'v1';}catch{return 'v1';}};
+ const styleSwitch=()=>{const w=el('div','jk-style');w.appendChild(i18nEl('span','label','jkStyle'));for(const [k,key] of [ ['v1','jkStyle1'],['v2','jkStyle2']]){const b=i18nEl('button',jacketStyle()===k?'on':'',key);b.type='button';b.setAttribute('aria-pressed',String(jacketStyle()===k));
+  b.onclick=()=>{try{localStorage.setItem('aao.jacketStyle',k);}catch{}if(jacketLast)renderJacket(jacketLast.box,jacketLast.name);};w.appendChild(b);}return w;};
+ async function renderJacket(box,name){const req=++jacketReq;jacketLast={box,name};
   let p;try{p=await api('stats/player/'+encodeURIComponent(name));}catch(err){if(req!==jacketReq)return;box.replaceChildren(i18nEl('p','eyebrow','tracker'),panel('','',emptyEl(err.status===404?'noSuchPlayer':'statsUnavailable')));return;}
   if(req!==jacketReq)return;const s=p.stats,u=me(),own=!!u&&u.username===p.name;
   // Header: avatar with an online dot; name, staff badge, earlier names behind a small arrow; one line with rank,
@@ -337,7 +344,142 @@ export function createTrackerUI(ctx){
   const lnBtn=btnEl('btn-outline btn-xs','copy_link',()=>copyText(lnBtn,url));const bRow=el('div','btn-line');bRow.append(bbBtn,lnBtn);
   side.appendChild(panel('',i18nEl('h2','','player_banner'),banner,i18nEl('p','hint','bannerHint'),bRow));
   side.insertBefore(pacPanel(p.name,panel),side.firstChild);
+  if(jacketStyle()==='v2'){
+  // ===== Layout 1:1 with design/profile-v2-proposal.html (owner, 5 Nov 2026) =====
+  side.querySelector('.mm-jacket')?.remove();   // matchmaking has its own card and header box now
+  side.querySelector('.medals-panel')?.remove(); // medals: Latest medals card + Medals tab
+  const book0=p.medalBook||(p.medals||[]).map(m=>({id:m.id,tier:m.tier||3,value:m.value,steps:[]}));
+  const rd=p.ranked,modes=rd?.ratings?Object.entries(rd.ratings):[];
+  const mmR=modes.map(([,r])=>r),mmBest=Math.max(0,...mmR.map(r=>r.level||0)),mmWinsN=mmR.reduce((a,r)=>a+(r.wins||0),0);
+  const book=rd?[...book0,{id:'mmPlaced',tier:mmR.some(r=>r.elo!=null)?3:0,value:0,steps:[]},{id:'mmLevel',tier:[4,7,10].filter(x=>mmBest>=x).length,value:mmBest,steps:[4,7,10]},
+   {id:'mmWins',tier:[10,50,200].filter(x=>mmWinsN>=x).length,value:mmWinsN,steps:[10,50,200]}]:book0;
+  const earned=book.filter(m=>m.tier>0),earnedN=earned.length;
+  const best=modes.filter(([,r])=>r.elo!=null).sort((a,b)=>b[1].elo-a[1].elo)[0];
+  const cb=p.combat||{};
+  const ringC=['#9aa3ad','#9aa3ad','#a3bf6b','#a3bf6b','#d9c441','#d9c441','#d9a441','#e8903f','#e8903f','#f07a74','#f07a74'];
+  const ring=(lv,size=46)=>{const w=el('span','jk-lvl');w.style.width=w.style.height=size+'px';w.style.fontSize=Math.round(size*.41)+'px';const c=ringC[lv||0]||'#9aa3ad';
+   w.innerHTML='<svg viewBox="0 0 46 46"><circle cx="23" cy="23" r="20" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="4"/>'+(lv?'<circle cx="23" cy="23" r="20" fill="none" stroke="'+c+'" stroke-width="4" stroke-linecap="round" stroke-dasharray="'+(125.6*lv/10)+' 200" transform="rotate(-90 23 23)"/>':'')+'</svg>';
+   w.appendChild(el('span','',lv?String(lv):'-')).style.color=lv?c:'var(--aac-faint)';return w;};
+  const medalCard=m=>{const tiered=m.steps.length>0,done=tiered?m.tier>=m.steps.length:m.tier>0,next=tiered?m.steps[Math.min(m.tier,m.steps.length-1)]:null;
+   const c=el('div','jk-medal'+(m.tier>0?' earned':' locked'));c.appendChild(el('div','jk-got',m.tier>0?t('jkEarned'):''));const em=el('div','jk-em');em.innerHTML=medalEmblem(m.id,tiered?m.tier:(m.tier>0?3:0));
+   c.append(em,el('div','jk-mt',t(MEDAL_TEXT[m.id][0])),el('div','jk-md',t(MEDAL_TEXT[m.id][1])));
+   if(tiered){const tr=el('div','jk-tiers');for(let i=0;i<m.steps.length;i++)tr.appendChild(el('b',i<m.tier?'t'+(i+1):''));c.appendChild(tr);
+    c.appendChild(meterEl(done?100:100*Math.min(m.value,next)/next,'var(--aac-gold)'));const ft=el('div','jk-mp mono');ft.append(el('span','',done?t('jkComplete'):t('jkNextTier',{t:t(TIER_TEXT[m.tier+1]),n:nf(next)})),el('span','',nf(Math.floor(Math.min(m.value,next)))+' / '+nf(next)));c.appendChild(ft);}
+   return c;};
+  const card=(cls,titleKey,right,...kids)=>{const c=el('section','jk-card '+(cls||''));const hd=el('div','jk-chead');hd.appendChild(i18nEl('h2','',titleKey));if(right)hd.appendChild(right);c.append(hd,...kids);return c;};
+  const linkTab=(key,tab)=>{const a=i18nEl('button','jk-link',key);a.type='button';a.onclick=()=>showTab(tab);return a;};
+  // --- hero + id card ---
+  const hero=el('div','jk-hero'),show=el('div','jk-showcase');
+  for(const m of [...earned].sort((a,b)=>b.tier-a.tier||(b.steps.length?1:0)-(a.steps.length?1:0)).slice(0,3)){const x=el('span','jk-slot');x.innerHTML=medalEmblem(m.id,m.steps.length?m.tier:3);x.title=t(MEDAL_TEXT[m.id][0])+(m.steps.length?' · '+t(TIER_TEXT[m.tier]):'');show.appendChild(x);}
+  hero.appendChild(show);
+  const idc=el('section','jk-idcard'),idrow=el('div','jk-idrow');
+  const avBox=el('div','jk-avatar');const av2=el('span','avatar');ctx.paintAvatar(av2,{username:p.name,avatar:p.avatar});avBox.appendChild(av2);{const f=flag(p.country);if(f){f.classList.add('jk-flag');avBox.appendChild(f);}}
+  const who=el('div','jk-who');const nm=el('div','jk-name');nm.appendChild(el('span','jk-nm'+(p.badge&&(p.badge.dev||p.badge.role==='owner')?' staff-red':''),p.name));
+  {const rb=roleBadge(p.badge);if(rb){rb.classList.add('jk-tag');nm.appendChild(rb);}}
+  if(earned.some(m=>m.id==='founder'))nm.appendChild(el('span','jk-tag jk-tag-gold',t('md_founder')));
+  {const hw=nameRow.querySelector('.hist-wrap');if(hw)nm.appendChild(hw);}
+  const sub=el('div','jk-sub');sub.appendChild(el('span',p.online?'on':'',p.inGame?t('onlineInGameC'):p.online?t('online'):(p.lastSeen?t('last_seen')+' '+dateTime(p.lastSeen):t('offline'))));
+  sub.appendChild(el('span','',t('in_service_since')+' '+dateStr(p.created)));
+  {const cl=el('span','jk-clan');if(ctx.jacketMeta){const tmp=el('span');ctx.jacketMeta(p,own,tmp);cl.append(...tmp.childNodes);}else cl.appendChild(clanLine(p));sub.appendChild(cl);}
+  who.append(nm,...(banLine?[banLine]:[]),sub);
+  const right=el('div','jk-rankbox');
+  {const rk=el('div','jk-rk');rk.title=s.honor.need?t('honorToNext',{p:Math.floor(s.honor.percent),n:nf(s.honor.toGo),h:s.honor.level+1}):t('maxHonor');const tx=el('div');
+   tx.append(el('div','jk-rt',s.rank.name),el('div','label jk-rl',t('honorN',{n:s.honor.level})+(p.positions?' · #'+nf(p.positions.global):'')),meterEl(s.honor.percent,'var(--aac-honor)'));rk.append(insignia(s.rank,38),tx);right.appendChild(rk);}
+  {const rk=el('div','jk-rk');const tx=el('div');
+   if(best){const [mode,r]=best;tx.append(el('div','jk-rt',nf(r.elo)+' Elo'),el('div','label jk-rl',t('jkModeLevel',{m:mode,l:r.level})+(rd?.season?.name?' · '+rd.season.name:'')),meterEl(r.level*10,'var(--aac-gold)'));rk.append(ring(r.level),tx);}
+   else{const pl=modes.find(([,r])=>r.matches>0);tx.append(i18nEl('div','jk-rt','jkMM'),el('div','label jk-rl',pl?t('jkPlacementLeft',{n:pl[1].placementLeft,m:pl[0]}):t('jkMMNone')));rk.append(ring(0),tx);}
+   right.appendChild(rk);}
+  {const a2=el('div','jk-actions');a2.append(...acts.childNodes);right.appendChild(a2);}
+  idrow.append(avBox,who,right);
+  const TABS=[ ['overview','jkTabOverview'],['stats','jkTabStats'],['matches','jkTabMatches'],['medals','jkTabMedals',earnedN+' / '+book.length],['maps','jkTabMaps',String(p.maps.length)],['friends','jkTabFriends',String((p.friends||[]).length)]];
+  const tabBar=el('nav','jk-tabs');tabBar.setAttribute('role','tablist');idc.append(idrow,tabBar);
+  // --- shared rows: recent / full match table (public + ranked) ---
+  const allMatches=[...p.matches.map(m=>({at:m.at,server:m.server,map:m.map,kda:m.kills+' / '+m.deaths,mm:false,with:m.with||[]})),
+   ...((rd?.matches)||[]).filter(m=>m.status==='finished'||m.outcome).map(m=>({at:m.at,server:'Ranked '+m.mode+' #'+m.id,map:m.map,kda:m.kills==null?'-':m.kills+' / '+m.deaths,mm:true,score:m.score,outcome:m.outcome,delta:m.delta,with:[]}))].sort((a,b)=>b.at-a.at);
+  const matchTable=list=>{const tb=el('table','jk-tbl');const hr=el('tr');for(const [k,c] of [ ['sotDate',''],['server_and_map',''],['jkType',''],['jkResult','r'],['kdPair','r'],['tkrElo','r']])hr.appendChild(i18nEl('th','label '+c,k));tb.appendChild(hr);
+   if(!list.length){const tr=el('tr');const td=el('td');td.colSpan=6;td.appendChild(emptyEl('noMatchesYet'));tr.appendChild(td);tb.appendChild(tr);return tb;}
+   for(const m of list){const tr=el('tr',m.outcome==='win'?'win':m.outcome==='loss'?'loss':'');if(m.with.length)tr.title=t('withN',{n:m.with.join(', ')});
+    const d=new Date(m.at*1000);const dc=el('td');dc.append(el('b','',d.toLocaleDateString(loc(),{day:'numeric',month:'short'})),el('div','jk-mapn',d.toLocaleTimeString(loc(),{hour:'2-digit',minute:'2-digit'})));
+    const sc=el('td');const mc=el('div','jk-mapcell');const w=el('div');w.append(el('div','jk-srv',m.server),el('div','jk-mapn',m.map));mc.append(ctx.mapThumbEl(m.map),w);sc.appendChild(mc);
+    const ty=el('td');ty.appendChild(el('span','jk-type '+(m.mm?'mm':'pub'),m.mm?t('jkMM'):t('jkPublicShort')));
+    const rs=el('td','r');if(m.score){const s2=el('span','jk-score');s2.append(el('span',m.outcome==='win'?'a':'b',String(m.score[0])),el('span','jk-sep',' : '),String(m.score[1]));rs.appendChild(s2);}else rs.appendChild(el('span','jk-mapn','-'));
+    const el2=el('td','r');el2.appendChild(m.delta==null?el('span','jk-elo z','-'):el('span','jk-elo '+(m.delta>0?'up':'down'),(m.delta>0?'+':'')+m.delta));
+    tr.append(dc,sc,ty,rs,el('td','r mono',m.kda),el2);tb.appendChild(tr);}
+   return tb;};
+  // --- OVERVIEW ---
+  const winRate=s.rounds?Math.min(100,Math.round(100*(cb.wins||0)/s.rounds)):null,hsPct=s.kills?Math.round(100*(cb.headshots||0)/s.kills):null;
+  const tile6=(v,key,color)=>{const x=el('div','jk-tile');const vv=el('div','jk-v mono',v);if(color)vv.style.color=color;x.append(vv,i18nEl('div','jk-k',key));return x;};
+  const tilesO=el('div','jk-tiles');tilesO.append(tile6(nf((s.rounds||0)+mmR.reduce((a,r)=>a+(r.matches||0),0)),'jkRoundsMatches'),tile6(p.tracked?fmtKD(s.kd):'-','kdLabel','var(--aac-online)'),
+   tile6(winRate==null?'-':winRate+'%','jkWinRate'),tile6(hsPct==null?'-':hsPct+'%','jkHsPct'),tile6(String(s.honor.level),'honor','var(--aac-honor)'),tile6(String(earnedN),'jkMedalsCount','var(--aac-gold-text)'));
+  const kv4=rows=>{const k=el('div','jk-kv');for(const [v,key] of rows){const x=el('div');x.append(el('b','mono',v),i18nEl('span','',key));k.appendChild(x);}return k;};
+  const pubCard=card('jk-mode','jkPublic',el('span','label',t('jkTracked')));
+  {const big=el('div','jk-big');const tx=el('div');tx.append(el('div','jk-bign',s.rank.name),el('div','jk-mapn',t('honorN',{n:s.honor.level})+(s.honor.need?' · '+t('honorToNext',{p:Math.floor(s.honor.percent),n:nf(s.honor.toGo),h:s.honor.level+1}):'')));big.append(insignia(s.rank,52),tx);
+   pubCard.append(big,kv4([[nf(s.rounds),'jkRounds'],[p.tracked?fmtKD(s.kd):'-','kdLabel'],[nf(Math.round(s.hours))+' h','jkHours'],[p.positions?'#'+nf(p.positions.global):'-','jkTrackerPos']]));}
+  const mmCard=card('jk-mode mm','jkMM',el('span','label',(rd?.season?.name||'')+' · 5v5 / 4v4 / 1v1'));
+  {const big=el('div','jk-big');const tx=el('div');
+   if(best){const [mode,r]=best;tx.append(el('div','jk-bign mono',nf(r.elo)),el('div','jk-mapn',t('jkModeLevel',{m:mode,l:r.level})+(r.peak?' · '+t('jkPeak',{n:nf(r.peak)}):'')));big.append(ring(r.level,58),tx);}
+   else{const pl=modes.find(([,r])=>r.matches>0);tx.append(i18nEl('div','jk-bign','jkMMNone'),el('div','jk-mapn',pl?t('jkPlacementLeft',{n:pl[1].placementLeft,m:pl[0]}):''));big.append(ring(0,58),tx);}
+   const fin=((rd?.matches)||[]).filter(m=>m.outcome).slice(0,5),mmM=mmR.reduce((a,r)=>a+(r.matches||0),0),mmW=mmR.reduce((a,r)=>a+(r.wins||0),0);
+   const mk=((rd?.matches)||[]).reduce((a,m)=>a+(m.kills||0),0),md=((rd?.matches)||[]).reduce((a,m)=>a+(m.deaths||0),0);
+   const k=kv4([[nf(mmM),'tkrMatches'],[mmM?Math.round(100*mmW/mmM)+'%':'-','jkWinRate'],[md||mk?fmtKD(md?mk/md:mk):'-','kdLabel']]);
+   const fx=el('div');const fm=el('div','jk-form');for(const m of fin)fm.appendChild(el('i','jk-'+m.outcome,t(m.outcome==='win'?'jkWin':m.outcome==='loss'?'jkLoss':'jkDraw')));if(!fin.length)fm.appendChild(el('span','jk-mapn','-'));fx.append(fm,i18nEl('span','','jkLast5'));k.appendChild(fx);
+   mmCard.append(big,k);}
+  const split=el('div','jk-split');split.append(pubCard,mmCard);
+  const latest=card('','jkLatestMedals',linkTab('jkAllMedals','medals'));{const g=el('div','jk-medals jk-medals2');const pick=[...earned].sort((a,b)=>b.tier-a.tier).slice(0,2);if(pick.length)g.append(...pick.map(medalCard));else g.appendChild(emptyEl('noMedalsYet'));latest.appendChild(g);}
+  const clanCard=card('','jkClan',null);{const row=el('div','jk-clanrow');if(p.clan){const lg=el('div','jk-clanlogo',p.clan.tag);const tx=el('div');tx.append(clanLink(p.clan.tag,p.clan.name),el('div','jk-mapn','['+p.clan.tag+']'+(p.clan.role?' · '+p.clan.role:'')));row.append(lg,tx);}else row.appendChild(clanLine(p));clanCard.appendChild(row);}
+  const recent=card('','jkRecent',linkTab('jkFullHistory','matches'),matchTable(allMatches.slice(0,5)));
+  const left=el('div','jk-col');left.append(latest,clanCard,...side.children);
+  const rightC=el('div','jk-col');rightC.append(recent,commentsPanel(p.name,panel));
+  const grid=el('div','jk-grid');grid.append(left,rightC);
+  const views={overview:[tilesO,split,grid]};
+  // --- STATS ---
+  const ctiles=el('div','jk-tiles');ctiles.append(tile6(fmtN(s.kills),'kills','var(--aac-online)'),tile6(fmtN(s.deaths),'deaths','var(--aac-error-text)'),tile6(fmtN(s.score),'score','var(--aac-gold-text)'),
+   tile6(fmtN(cb.bestRound),'jkBestRound'),tile6(fmtN(cb.headshots),'jkHeadshots'),tile6(fmtN(cb.grenadeKills),'jkGrenadeKills'));
+  const ctiles2=el('div','jk-tiles');ctiles2.append(tile6(fmtN(cb.objectives),'jkObjectives'),tile6(fmtN(cb.wins),'jkWins'),tile6(nf(cb.multi3||0),'jkK3'),tile6(nf(cb.multi5||0),'jkK5'),tile6(nf(cb.multi10||0),'jkK10'),tile6(per(s.killsPerHour),'jkKillsHour'));
+  views.stats=[ctiles,ctiles2,ind,dailyPanel];
+  // --- MATCHES ---
+  const mCard=el('section','jk-card');{const hd=el('div','jk-chead');hd.appendChild(i18nEl('h2','','match_history'));const seg=el('div','jk-seg');let f='all';const body2=el('div');
+   const draw=()=>body2.replaceChildren(matchTable(allMatches.filter(m=>f==='all'||(f==='mm')===m.mm)));
+   for(const [k,key] of [ ['all','jkCatAll'],['pub','jkPublic'],['mm','jkMM']]){const b=i18nEl('button',k===f?'on':'',key);b.type='button';b.onclick=()=>{f=k;for(const x of seg.children)x.classList.toggle('on',x===b);draw();};seg.appendChild(b);}
+   hd.appendChild(seg);mCard.append(hd,body2);draw();}
+  views.matches=[mCard];
+  // --- MEDALS ---
+  const mPanel=el('section','jk-card');{const hd=el('div','jk-chead');const pr=el('div','jk-prog');pr.append(el('span','mono',earnedN+' / '+book.length),meterEl(book.length?100*earnedN/book.length:0,'var(--aac-gold)'));hd.append(el('h2','',t('jkMedalsOf',{n:p.name})),pr);
+   const bar=el('div','jk-chead');const cats=el('div','jk-seg');let cat='all';const g=el('div','jk-medals');
+   const drawBook=()=>g.replaceChildren(...[...book].filter(m=>cat==='all'||MEDAL_CAT[m.id]===cat).sort((a,b)=>(b.tier>0)-(a.tier>0)).map(medalCard));
+   for(const [k,key] of [ ['all','jkCatAll'],['combat','jkCatCombat'],['objectives','jkCatObjectives'],['career','jkCatCareer'],['mm','jkMM']]){if(k==='mm'&&!rd)continue;
+    const b=i18nEl('button',k===cat?'on':'',key);b.type='button';b.onclick=()=>{cat=k;for(const x of cats.children)x.classList.toggle('on',x===b);drawBook();};cats.appendChild(b);}
+   bar.append(cats,i18nEl('span','label','jkMoreSoon'));drawBook();mPanel.append(hd,bar,g);}
+  views.medals=[mPanel];
+  // --- MAPS: a card per map with its numbers and its 5 medals ---
+  const MAPI=[['mapRounds','rounds',[100,500,1000]],['mapMulti','bestRound',[3,5,10]],['mapObjective','objectives',[10,50,200]],['mapWins','wins',[25,100,250]],['mapHeadshots','headshots',[50,250,1000]]];
+  const mapsCard=el('section','jk-card');{const hd=el('div','jk-chead');const q=el('input','input input-s');q.type='search';q.placeholder=t('enter_a_map_name');q.setAttribute('aria-label',q.placeholder);hd.append(el('h2','',t('mapsN',{n:p.maps.length})),q);
+   const g=el('div','jk-maps');const draw=()=>{const list=p.maps.filter(m=>!q.value.trim()||m.map.toLowerCase().includes(q.value.trim().toLowerCase()));
+    if(!p.maps.length)return g.replaceChildren(emptyEl('noMapsYet'));if(!list.length)return g.replaceChildren(emptyEl('noMapMatch'));
+    g.replaceChildren(...list.map(m=>{const meds=m.medals||MAPI.map(([id,k,st])=>{const v=Number(m[k])||0;return {id,tier:st.filter(x=>v>=x).length,value:v,steps:st};});const stars=meds.reduce((a,x)=>a+x.tier,0);
+     const c=el('div','jk-mapcard');const head=el('a','jk-maphead');head.href=ctx.hrefMap?ctx.hrefMap(m.map):'#';head.title=t('mapRankingOf',{m:m.map});const th=ctx.mapThumbEl(m.map);th.classList.add('jk-mapbg');
+     head.append(th,el('h3','',m.map),el('span','jk-tag '+(stars>=15?'jk-tag-gold':'jk-tag-dim')+' jk-mast',stars>=15?t('jkMapMaster'):stars+' / '+meds.length*3));
+     const nums=el('div','jk-mapnums');for(const [v,key,col] of [ [fmtN(m.score),'score','var(--aac-gold-text)'],[fmtN(m.kills),'kills','var(--aac-online)'],[m.deaths==null?'-':fmtN(m.deaths),'deaths','var(--aac-error-text)'],[fmtKD(m.kd),'kdLabel',''],[fmtN(m.rounds),'jkRounds',''],[hm(m.seconds),'time','']]){const x=el('div');const b=el('b','mono',v);if(col)b.style.color=col;x.append(b,i18nEl('span','',key));nums.appendChild(x);}
+     const body3=el('div','jk-mapbody');body3.appendChild(nums);
+     for(const x of meds){const r=el('div','jk-mmrow');const em=el('div','jk-mmem');em.innerHTML=medalEmblem(x.id,x.tier);const next=x.steps[Math.min(x.tier,x.steps.length-1)];
+      const nm2=el('div','jk-mmnm');nm2.append(t(MEDAL_TEXT[x.id][0]),el('small','mono',nf(x.value)+' / '+nf(next)));const pips=el('div','mm-pips');for(let i=0;i<3;i++)pips.appendChild(el('b',i<x.tier?'t'+(i+1):''));r.append(em,nm2,pips);body3.appendChild(r);}
+     c.append(head,body3);return c;}));};
+   q.oninput=draw;draw();mapsCard.append(hd,g);}
+  views.maps=[mapsCard];
+  // --- FRIENDS ---
+  const fCard=el('section','jk-card');{const hd=el('div','jk-chead');hd.appendChild(i18nEl('h2','','jkTabFriends'));fCard.appendChild(hd);const fr=p.friends||[];
+   if(!fr.length)fCard.appendChild(emptyEl('jkNoFriends'));else{const g=el('div','jk-friends');for(const n of fr){const a=el('a','jk-friend');a.href=ctx.hrefPlayer(n);const avw=el('span','jk-fav');const av3=el('span','avatar');ctx.paintAvatar(av3,{username:n});avw.appendChild(av3);
+     const st=el('span','jk-fs','');a.append(avw,el('span','jk-fn',n),st);g.appendChild(a);
+     api('profile/'+encodeURIComponent(n)).then(pr=>{if(!pr)return;ctx.paintAvatar(av3,pr);const f=flag(pr.country);if(f){f.classList.add('jk-flag');avw.appendChild(f);}st.textContent=pr.online?t('online'):t('offline');st.classList.toggle('on',!!pr.online);}).catch(()=>{});}
+    fCard.appendChild(g);}}
+  views.friends=[fCard];
+  const body=el('div','jk-body');
+  const showTab=k=>{if(!views[k])k='overview';jacketTab=k;for(const b of tabBar.children)b.setAttribute('aria-selected',String(b.dataset.tab===k));body.replaceChildren(...views[k]);if(k==='stats')window.dispatchEvent(new Event('resize'));};
+  for(const [k,key,n] of TABS){const b=el('button','jk-tab');b.type='button';b.setAttribute('role','tab');b.dataset.tab=k;b.appendChild(i18nEl('span','',key));if(n)b.appendChild(el('small','mono',n));b.onclick=()=>showTab(k);tabBar.appendChild(b);}
+  tabBar.appendChild(styleSwitch());
+  box.replaceChildren(hero,idc,body);box.classList.add('jk-page');showTab(jacketTab);return;}
   mapsPanel.classList.add('maps-wide');
+  box.classList.remove('jk-page');
   const book0=p.medalBook||(p.medals||[]).map(m=>({id:m.id,tier:m.tier||3,value:m.value,steps:[]}));
   // matchmaking medals from this season's ratings: placed in any mode, best level 4 / 7 / 10, wins 10 / 50 / 200
   const mmR=Object.values(p.ranked?.ratings||{}),mmBest=Math.max(0,...mmR.map(r=>r.level||0)),mmWinsN=mmR.reduce((a,r)=>a+(r.wins||0),0);
@@ -413,6 +555,7 @@ export function createTrackerUI(ctx){
   const body=el('div','jk-body');
   const showTab=k=>{if(!views[k])k='overview';jacketTab=k;for(const b of tabBar.children)b.setAttribute('aria-selected',String(b.dataset.tab===k));body.replaceChildren(...views[k]);if(k==='stats')window.dispatchEvent(new Event('resize'));};
   for(const [k,key,n] of TABS){const b=el('button','jk-tab');b.type='button';b.setAttribute('role','tab');b.dataset.tab=k;b.appendChild(i18nEl('span','',key));if(n)b.appendChild(el('small','mono',n));b.onclick=()=>showTab(k);tabBar.appendChild(b);}
+  tabBar.appendChild(styleSwitch());
   head.appendChild(tabBar);
   box.replaceChildren(i18nEl('p','eyebrow','personnelJacket'),hero,head,body);showTab(jacketTab);}
 
