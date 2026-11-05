@@ -3,6 +3,11 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-05 [MAC] Footer hit-testing investigation: original engine bounds
+
+- Read the original GUIComponent IsInBounds and SetPosition through the local UCC inspection tool. IsInBounds compares Controller.MouseX/Y against cached Bounds[0..3]. SetPosition only assigns WinLeft/Top/Width/Height (or converts via Relative*); it does not refresh Bounds itself. Evidence in local /tmp/aac-is-in-bounds.txt and /tmp/aac-set-position.txt; no extracted game code added to git.
+- Therefore replacing direct Win* assignments with SetPosition alone is not a demonstrated fix. Next runtime diagnostic should compare Settings Bounds/ClientBounds, Actual* and the tab page's bounds; test which component receives the footer click. Do not replace the original button delegate speculatively.
+
 ## 2026-11-05 [MAC] Settings footer click fails in browser runtime
 
 - Tested with browser viewport 1440x1080 (canvas resolution unchanged; this is not a different game-resolution test). Native cursor was visibly placed over the footer Settings label using relative movement. First click closed an open player card; a second click at the same native position left the scoreboard visible, without opening original settings. Evidence /tmp/aac-settings-hit-test.png.
