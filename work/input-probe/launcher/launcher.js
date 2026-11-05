@@ -7,7 +7,6 @@ import {createTrackerUI} from './tracker-ui.mjs';
 import {initClans} from './clans.mjs';
 import {initBugs} from './bugs.mjs';
 import {initIdeas} from './ideas.mjs';
-import {initScoreboard} from './scoreboard.mjs';
 import {initKillFeed} from './kill-feed-ui.mjs';
 import {initMatchmaking} from './matchmaking.mjs';
 import {initMobileApp} from './mobile-app.mjs';
@@ -1960,7 +1959,7 @@ function takeGameIni(){if(!worker||!me||!gameRunning)return Promise.resolve();co
   const on=({data})=>{if(data?.status!=='INI'||data.id!==id)return;const ch=browserIniChanges(data.files,localSettings());
    if(!Object.keys(ch).length)return end();api('settings',ch).catch(e=>console.warn('game settings not saved',e.message)).finally(end);};
   w.addEventListener('message',on);try{w.postMessage({kind:'ini',id});}catch{end();}setTimeout(end,1500);});}
-function leaveGame(reason){if(gameLeave)return;gameLeave={reason,at:Date.now()};sbUI?.close();kfUI?.stop();const b=$('#exitGame');if(b)b.disabled=true;hideGamePanel();
+function leaveGame(reason){if(gameLeave)return;gameLeave={reason,at:Date.now()};kfUI?.stop();const b=$('#exitGame');if(b)b.disabled=true;hideGamePanel();
  const iniTaken=takeGameIni();
  let finished=false;const finish=frozen=>{if(finished)return;finished=true;const note=frozen?'frozen':reason==='lost'||reason==='stopped'?reason:'';
   if(note)try{sessionStorage.setItem('aaLeaveNote',note);}catch{}
@@ -2074,12 +2073,10 @@ function captureMouse(){if(document.pointerLockElement===screen||!screen.request
 document.addEventListener('pointerlockchange',()=>{const locked=document.pointerLockElement===screen;if(locked&&enterCount>=2)$('#gameHint').textContent='';else if(!locked&&gameRunning&&enterCount>=2)$('#gameHint').innerHTML=t('mouseHint');});
 function bindScreen(c){screen=c;
  c.addEventListener('keydown',ev=>{if(ev.metaKey)return;ev.preventDefault();
-  // F1 opens our scoreboard instead of the game's ScoreToggle (never put a // comment before code on this line: 7f58235
-  // swallowed the send below and no key reached the game from 22:22 to 23:2x on 4 Nov)
-  if(ev.code==='F1'&&gameRunning&&serverSession()){if(!ev.repeat)sbUI?.toggle();return;}
+  // Preserve game bindings, including F1; no HTML scoreboard intercept.
   send({kind:'key',code:ev.code,down:true,repeat:ev.repeat});
   if(ev.code==='Enter'&&!ev.repeat&&enterCount<2){enterCount++;if(enterCount>=2)$('#gameHint').innerHTML=t('mouseHint');else $('#gameHint').textContent=t('enterHint2');}});
- c.addEventListener('keyup',ev=>{ev.preventDefault();if(ev.code==='F1'&&gameRunning&&serverSession())return;send({kind:'key',code:ev.code,down:false});});
+ c.addEventListener('keyup',ev=>{ev.preventDefault();send({kind:'key',code:ev.code,down:false});});
  c.addEventListener('mousemove',ev=>{const p=toGame(ev);send({kind:'move',dx:ev.movementX,dy:ev.movementY,x:p.x,y:p.y});});
  c.addEventListener('mousedown',ev=>{c.focus();ev.preventDefault();captureMouse();send({kind:'button',button:ev.button,down:true});});
  c.addEventListener('mouseup',ev=>{ev.preventDefault();send({kind:'button',button:ev.button,down:false});});
@@ -2136,12 +2133,13 @@ var ideasUI=initIdeas({el,t,api,toast,ago,dateTime,open,closeAll,canStaff,flagIm
 // Ranked matchmaking (matchmaking.mjs): Ranked page, match found window, lobby / map veto, results, jacket panel.
 var mmUI=initMatchmaking({el,t,api,toast,go,showPage,mapThumbEl,flagImg,playerLink,countryName,nf,dateTime,launchGame,me:()=>me,lang:()=>lang,
  gameRunning:()=>gameRunning||running,musicVolume:()=>musicVolume(localSettings())});
-// In-game scoreboard (scoreboard.mjs, owner 4 Nov: like CS2, click a player for his card): F1 in the browser game on a
-// server opens it instead of the 2.8.5 scoreboard; the Scoreboard button in the game bar does the same (phones, mouse).
-var sbUI=initScoreboard({el,t,api,nf,flagImg,countryName,insignia,levelBadge:(...a)=>mmUI.levelBadge(...a),me:()=>me,
- inGame:()=>gameRunning&&!gameLeave&&serverSession(),address:()=>selectedTarget?.address,stage:()=>$('.game-stage'),
- openSettings:()=>openGameSettings(false),focusGame:()=>screen?.focus()});
-$('#scoreBtn')?.addEventListener('click',()=>sbUI.toggle());
+// Open the original native menu; its Score page is supplied by AAO285UI when installed.
+// F1 itself remains the user's original game binding (normally ScoreToggle).
+$('#scoreBtn')?.addEventListener('click',()=>{
+ if(!worker||!gameRunning||gameLeave)return;
+ screen?.focus();
+ send({kind:'exec',command:'ShowMenu',id:Date.now()});
+});
 // Kill feed top right (kill-feed-ui.mjs, events from /api/kills) while the browser game is on a server.
 var kfUI=initKillFeed({el,api,me:()=>me,inGame:()=>gameRunning&&!gameLeave&&serverSession(),address:()=>selectedTarget?.address,stage:()=>$('.game-stage')});
 $('#gameBug').onclick=async()=>{document.exitPointerLock?.();const b=await gameSnapshot();bugUI.openReport({shotBlob:b});};

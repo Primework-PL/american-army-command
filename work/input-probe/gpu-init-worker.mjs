@@ -43,13 +43,9 @@ function reportLevelFrames(){if(!frameWatch||!frameWatch.draws)return;frameWatch
 // Leaving and the game's own Settings page (the launcher side is gameSession* in launcher/launcher.js).
 // - Exit/Quit (menu button, console EXIT/QUIT): the engine asks to end the process (appRequestExit, WM_QUIT); the
 //   launcher gets {status:'LEAVE',reason:'exit'} once and leaves the server the same way as its red Exit button.
-// - Settings in the in-game menu (Esc): the game pushes its main menu page (AAMainMenu, Settings tab) over the in-game
-//   menu (AAGameMenu). The launcher gets {status:'GAME_SETTINGS'} and opens its own settings panel over the game; when
-//   that panel closes it sends {kind:'closeGameSettings'} and the original page gets an Esc key (its own close), so
-//   the player is back in the in-game menu. (Calling GUIController.CloseMenu through ProcessEvent did not close it and
-//   broke later console commands, so the engine's own key path is used.) The panel's "game's own settings" button leaves the
-//   original page open instead (key bindings). The top page is read from the GUIController's ActivePage a few times a
-//   second (no hook in the engine's hot paths).
+// - Settings in the in-game menu stays inside the original game (owner, 5 Nov 2026).
+//   AAMainMenu's settings page is allowed to open normally; do not substitute the launcher panel.
+//   The separate browser toolbar Settings button still controls browser/runtime preferences.
 // - {kind:'fpsLimit',fps} changes the frame limit of the running game (0 = unlimited).
 let frameLimitMs=0,exitReported=false;const menuWatch={ctrl:0,scanAt:-1e9,frames:0,top:null};
 // - {kind:'background',hidden} (phones): while the page is hidden the game ticks at 5 fps (no full-speed rendering for
@@ -106,7 +102,6 @@ function watchSession(session){
  try{if(!menuWatch.ctrl||!/GUIController$/.test(session.objectClass(menuWatch.ctrl)||'')){menuWatch.ctrl=0;const now=performance.now();if(now-menuWatch.scanAt<5000)return;menuWatch.scanAt=now;
    const found=session.liveObjects('GUIController',[]);menuWatch.ctrl=found.length?found[found.length-1].address:0;if(!menuWatch.ctrl)return;}
   const page=session.readObject(menuWatch.ctrl,['ActivePage']).ActivePage;const top=page?session.objectClass(page):null;const before=menuWatch.top;menuWatch.top=top;
-  if(top==='AAMainMenu'&&before==='AAGameMenu')self.postMessage({status:'GAME_SETTINGS'});
   // Touch controls: an original menu page is open (taps click it) or closed (HUD back).
   if(top!==before)self.postMessage({status:'GUI_PAGE',page:top});}
  catch(err){menuWatch.ctrl=0;}}

@@ -110,6 +110,7 @@ const killFeed=createKillFeed({getSession:()=>session,log,levelObject:o=>!/^Entr
  emit:ev=>{gameUI?.onKill(ev);if(process.env.AAC_KILL_FEED!=='0')datagrams?.kills?.([ev]);},
  // chat: the original chat log (bLogChats) -> the 'AACChat <name>: <text>' line watchLog gives to the map vote
  onChat:(name,text)=>{const line=`AACChat ${name}: ${text}`;log(line);try{watchLog(line);}catch{}}});
+const serverName=String(saved.name||arg('name',`AAC ${map.replace(/_/g,' ')}`)).slice(0,60).replace(/[\r\n]/g,' ');
 let armyOps=null;
 if(process.env.AAC_REQUIRE_AUTH!=='1'){try{armyOps=fs.readFileSync(resolveFile('Default.ini'),'latin1');
  for(const sec of ['AGP_Gameplay.AGP_GameMultiPlayer','AGP_Gameplay.AGP_GameTeamObjective'])armyOps=setSectionKey(armyOps,sec,'bRequireAuthorization','False');
@@ -119,9 +120,9 @@ if(process.env.AAC_REQUIRE_AUTH!=='1'){try{armyOps=fs.readFileSync(resolveFile('
  // Round length in minutes (owner: 3 for now, later per server from the admin console).
  for(const sec of ['AGP_Gameplay.AGP_GameTeamObjective','Engine.GameInfo'])armyOps=setSectionKey(armyOps,sec,'TimeLimit',process.env.AAC_TIME_LIMIT||'3');
  armyOps=control.iniOverrides(armyOps,setSectionKey);if(match)armyOps=match.iniOverrides(armyOps,setSectionKey);
- // free-for-all: the game's own server name (GRI.ServerName, "Another ArmyOps Server" by default) is the listed name, so
- // clients see "Deathmatch" / "FFA" in it and turn on everyone-is-an-enemy (gpu-init-worker watchFFA)
- if(ffa)armyOps=setSectionKey(armyOps,'Engine.GameReplicationInfo','ServerName',String(saved.name||arg('name',`AAC ${map.replace(/_/g,' ')}`)).slice(0,60).replace(/[\r\n]/g,' '));}
+ // Keep original/native scoreboard metadata identical to the browser listing in every mode.
+ // FFA clients also use this name to identify Deathmatch / FFA (gpu-init-worker watchFFA).
+ armyOps=setSectionKey(armyOps,'Engine.GameReplicationInfo','ServerName',serverName);}
  catch(e){log('settings: Default.ini not readable, original settings kept ('+e.message+')');armyOps=null;}}
 
 if(gameUI){
@@ -141,7 +142,6 @@ try{
 
 const sockets=session.sockets?session.sockets():null;
 log(`server running at ${address}:1716 · sockets ${JSON.stringify(sockets?.sockets?.map(s=>s.type+' '+s.local)||[])}`);
-const serverName=(saved.name||arg('name',`AAC ${map.replace(/_/g,' ')}`)).slice(0,60);
 control.prepare();
 const nativePortsOrWarn=()=>{const p=nativePorts();if(p.error)log('native PC clients: '+p.error+', no public UDP ports');return {ports:p.ports,...(p.portMap?{portMap:p.portMap}:{})};};
 // The listing follows the map the server runs: after a live map change (admin panel, map rotation, RestartMap) the

@@ -3,6 +3,239 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-05 [MAC] Native chrome checkpoint; latest fixture installed locally
+
+- Full npm test session90169 finished exit0 after browser scoreboard routing removal. Syntax/diff checks pass.
+- Installed verified87af9afe fixture atomically into isolated8945 runtime and updated files.json; stopped only
+  its previous process87870 and started new server session50987. Reload/rejoin browser to test latest layout
+  and launcher ShowMenu route together. Prior browser still had older loaded package/code.
+- Saving source checkpoint, NOT production-ready. Verified earlier: native compact tab/button captions,
+  active Score gold, row colors, metadata, role icons and viewport tab offset. Pending latest table frame/card
+  bounds, toolbar ShowMenu, native Settings destination, mouse, original launcher, full-size resolution.
+- Known incomplete: blur, bar surfaces/spacing, footer replacement, metadata details and performance~14FPS
+  with full fixture. Full-page redesign after Score approval remains pending. No public deployment.
+
+## 2026-11-05 [MAC] Browser HTML scoreboard entry points removed
+
+- Removed initScoreboard import/instance and sbUI leave handler from launcher.js. F1 keydown/keyup now pass
+  through to the game's own configured binding, like other keys; no browser HTML scoreboard interception.
+- Game toolbar score button sends original console command ShowMenu, focusing game canvas. Existing
+  native Score-tab hook supplies AAOScore when package is installed. This does NOT remap native ScoreToggle
+  to AAOScore; F1's original HUD scoreboard remains until explicitly integrated with native menu behavior.
+- Existing touch-control test defines default F1=ScoreToggle/Escape=ShowMenu. Native keyboard preference
+  preservation is intentional; do not claim final F-key integration achieved. Desktop overlay code remains
+  separate and still needs audit/removal for the final native-only scope.
+- node --check and git diff --check passed. Full npm test running session90169,
+  log codex-score/design-native-routing-tests.log. Browser must reload to test new routing; not tested live yet.
+- No public deployment. Latest built UI fixture87af9afe remains uninstalled locally (runtime5fdaca22).
+
+## 2026-11-05 [MAC] Input investigation, no unverified mouse fix
+
+- launcher bindScreen forwards movementX/Y and canvas-scaled absolute x/y; worker calls session.mouseMove;
+  test-core queues WM_MOUSEMOVE and feeds relative input. No evidence yet of a missing forwarding path.
+- Direct OS Chrome control via CUA getApp was refused ("Computer Use was not approved to use Google Chrome").
+  Did not bypass or change permissions. Browser keyboard actions remain available.
+- Current runtime5fdaca22: Escape opens native Score; Right did not visibly switch. Original GUITabControl
+  InternalOnKeyEvent disassembly confirms Left37/Right39 handled ONLY if FocusedControl==None, so test without
+  focus ownership cannot prove navigation broken. Disassembly ucc/dis-tab-keyevent.txt.
+- Also confirmed launcher F1 still intercepts into old HTML scoreboard, contrary to final native-only goal;
+  native F-key integration needs an explicit implementation preserving original navigation, not a new overlay.
+- No runtime package change in this turn; pending87af9afe frame/padding fixes still need installation/test.
+
+## 2026-11-05 [MAC] Scoreboard viewport frame aligned with reference
+
+- Replaced accumulated native docking/panel offsets with supplied viewport frame: compact top60/bottom68/
+  side12, normal top72/bottom80/side24; max width1240, horizontal centering. Short panels vertically centered.
+- Actual native Settings top remains an additional clearance cap while original bottom bar is still present.
+  Early small-frame guard occurs before Canvas state changes. Table/card remain in the same padded panel.
+- Fixture compiles sha25687af9afed1dc90d8a7a352b5979e273679b7c8d587dd7eefd533f270e19157e0.
+  NOT yet installed/runtime verified. Local runtime remains5fdaca22 (8945, session14868, relay10.88.0.26).
+- Next runtime check must cover all accumulated padding/clearance/frame edits, full roster and card.
+  Top navigation backing/padding/gaps, bottom bar, blur and performance remain unfinished.
+
+## 2026-11-05 [MAC] Reference panel padding and shared card bounds
+
+- Parsed supplied HTML section styles: compact padding14px vertical/16px horizontal, normal20/24,
+  radius14 in both. Replaced provisional24px everywhere; visible-row budget now reserves2*PadY.
+- DrawCard now receives the actual PanelH interior, matching DrawTable, instead of larger available H.
+  This closes a mismatch where a card could extend below a shorter scoreboard panel.
+- Fixture compiled sha256f93ac94be4c57b915aab13c9a5c219dedf797163302d47dc6f3f29f6102e1187.
+  NOT installed; runtime remains5fdaca22. Validate this plus pending duplicate-margin/bottom-clearance fixes.
+- Reference compact section sits in top60/bottom68/left12/right12 container with vertical centering;
+  current docked-panel layout is not yet equivalent. Native blur/shadow and small-height behavior unresolved.
+
+## 2026-11-05 [MAC] Scoreboard reserves native bottom-action space
+
+- After the observed lower-panel/action-bar overlap, available table height is now capped at the real
+  Settings button ActualTop minus panel top and12px gap, before calculating visible team row capacities.
+  Card bounds use that same available height. Existing overflow scrolling remains the mechanism for full rosters.
+- Together with removal of duplicate horizontal margin, fixture compiles, sha256
+  4a800c84dc569e940fb0d677a0b29644bcdb0caa862673cf6bb3b21806a6654e.
+- Not installed yet: local runtime still5fdaca22. Verify full roster/card/bottom clearance at1024x768 and
+  larger resolution; very short viewports and minimum team heights remain an open layout concern.
+- No production deployment; geometry, original Settings input test and performance still incomplete.
+
+## 2026-11-05 [MAC] Native outer-margin runtime check and double-margin correction
+
+- Installed fixture5fdaca22 locally, restarted only8945 (session14868), joined relay10.88.0.26.
+  At1024x768 tabs visibly move12px from top/left; native control geometry affects the docked Score panel too.
+  Screenshot /tmp/aac-native-menu-margins.png. Tab text fits; inter-tab padding and backing bar remain missing.
+- Found duplicate outer spacing: Score added24px after the control's12px. Removed minimum24 from scoreboard
+  margin; retain centering only for content over1240px. This correction is not built/installed yet.
+- npm test session30392 passed exit0 before this final margin correction. Log design-chrome-tests.log.
+- Mouse interaction and Settings route still unverified, performance remains ~14FPS after menu settles.
+  Original bottom frame overlaps panel lower area and needs complete layout replacement. No public deploy.
+
+## 2026-11-05 [MAC] Native tab geometry now resolution-dependent (unverified)
+
+- Inspected AAGUITabControl.AddTab: original GUITabButton objects own captions, panels, native click delegates.
+  Keep those objects; no separate drawn/clickable substitute. Dump ucc/dis-aa-addtab.txt outside repo.
+- Added LayoutMenuChrome(Canvas): real control WinLeft/Top/Width use12px compact/24px normal outer edge;
+  TabHeight36/40px normalized by render height. Called after style attachment on scoreboard draw.
+- Fixture compiles sha2565fdaca220bf2659a1e89189cdc75acbc422900060161681d17c9fa85aa3614b6.
+  NOT installed in runtime yet. Verify TabHeight native interpretation, docking/content position, actual hit
+  targets, all-resolution resizing before treating geometry as correct. Inter-tab gap remains unfinished.
+- Current runtime still24dd43c6 on8945. No commit/public deployment.
+
+## 2026-11-05 [MAC] Compact tab/button styling verified visually in browser
+
+- Rejoined8945 relay10.88.0.24 with fixture24dd43c65ef240311666e688b3d0f548402da7972b16a8fc776b05f146ce91e9.
+  At1024x768 all seven tab labels render in new Barlow uppercase/tracking, Score is gold, rounded outlines
+  visible. Bottom captions render including multiline Buddy/Favorites and red Exit. No visible tab text overlap.
+- Screenshot /tmp/aac-native-menu-type-compact.png. Top tabs still touch viewport edge and each other;
+  dark glass bar, margins, gaps, original bottom container replacement are unfinished. Fidelity not achieved.
+- Input test: CUA click/drag did not move native cursor from upper-left; therefore Settings destination and
+  tab switching NOT verified by this run. Need diagnose real input routing/control before claiming working.
+- Full menu settles at14FPS (gameplay ~44FPS). Continued performance regression confirmed.
+  Browser tab1960151554 retained; server session7689. No production deployment.
+
+## 2026-11-05 [MAC] Compact menu font variants built and installed locally
+
+- Added reference Barlow700 14px tab and 13px button faces, with .12em tracking. DrawCaption selects
+  compact faces using full Canvas.SizeX/SizeY (not component-clipped ClipX/Y), matching scoreboard breakpoint.
+  This is evaluated each draw so resolution changes update typography without reopening the menu.
+- Fixture compiled 2133 lines / 291 statements, sha256
+  24dd43c65ef240311666e688b3d0f548402da7972b16a8fc776b05f146ce91e9.
+- Atomically installed ONLY into ingame-ui-runtime, updated its files.json size, restarted ONLY local8945
+  fixture server (oldPID86196, new tool session7689). Browser tab must reload/rejoin to see new package.
+  Full tab/button typography + outline + active state still need runtime verification together.
+- Still pending: tab/button geometry, complete bar backgrounds, compact/normal click tests, native Settings
+  route and full-table performance. No public deployment or completion claim.
+
+## 2026-11-05 [MAC] Rounded native button outlines implemented
+
+- Added 1px inset rounded outlines drawn only as edge strips, preserving the transparent centre. Colors:
+  white .14 and active-tab gold .45, matching reference; disabled outline reduced. Materials cached by state.
+- Fixture builds, sha256 e7313cbc0d76c002fcca493f81ea1f578aec79dde40e36b635aafb410630f263.
+  NOT installed yet: local runtime still prior button-only fixture; server PID86196 on port8945.
+- Compact reference inspection reveals separate sizes: tab font700/14, height36, padding10; bottom font700/13,
+  height40, padding12. Full-size 16/15 faces alone are insufficient for responsive fidelity.
+  Need compact font faces, geometry and visual validation; do not claim all resolutions completed.
+- Current native DrawSurface ring adds draw calls: profile alongside existing full-table ~15FPS regression.
+  No commit or public deployment.
+
+## 2026-11-05 [MAC] Exact menu font faces and tracking added
+
+- Supplied Barlow Condensed 700 now baked at 16px (tabs) and 15px (bottom buttons), replacing provisional
+  600/14px captions. Native AAOType Width/Draw accept optional tracking, consistent for centering/drawing.
+  Menu captions use reference .12em: 1.92px tabs, 1.8px buttons. Existing scoreboard calls default to zero.
+- Ten atlases / 950 glyph advances compile successfully. Normal package sha256
+  565904469b44d6863038298fa354c31d56b41441d6c9d8e69add58f1c302ee37.
+- Previous full npm test session21744 finished exit0. No new runtime installation yet: captions may require
+  geometry changes before fitting old native tab widths. Need visual validation and responsive layout next.
+- Original reference exact borders, top bar and bottom container still pending. No public deployment.
+
+## 2026-11-05 [MAC] Native tab style attached, runtime verification pending
+
+- AAOScore now creates an AAOMenuStyle instance for each existing c_Tabs.TabStack button. Native tab
+  callbacks remain unchanged. Style reads TabControl.ActiveTab dynamically to select gold text/surface.
+- Six material states isolate active-tab material from the five original GUI states.
+- Normal package compiles: 1985 lines, 273 statements; sha256
+  3bda3c50d4f60e0e95875965cdb52529941fb18d3e55f042a693f28a58ad2c4d.
+  This version is NOT yet installed in local runtime; local runtime still runs prior button-caption fixture.
+- Reference extraction confirms active tab Barlow Condensed 700/16px, tracking .12em, height40, radius6,
+  gold .16 background/.45 outline; bottom buttons 700/15px height44, white .07/.14 outline.
+  Current shared atlas is still 600/14px: exact font, tracking, borders and geometry remain unfinished.
+- Full npm test started as session21744; log codex-score/design-tab-style-tests.log. No commit/deploy yet.
+
+## 2026-11-05 [MAC] Button captions verified in the running browser game
+
+- Isolated fixture package dccec0ed85d2eb8f207197e80e4765c8d0ab32c1c9522ac08d356de90896e3c4
+  tested on 8945, relay 10.88.0.22, 1024x768. Settings/Disconnect/Exit captions now visibly render
+  in the supplied atlas; Exit is red. Explicit enum-typed delegate bindings fix the invisible captions.
+- Screenshot: /tmp/aac-native-buttons-fixed.png. Still old tab bar and bottom container/combo; surfaces,
+  spacing and overall fidelity incomplete. Native Settings click destination not yet verified.
+- Full synthetic roster menu remains ~15 FPS; gameplay before opening ~48 FPS. Performance work required.
+  Public services untouched. Local server handle 37754; browser tab 1960151554 retained for continuation.
+
+## 2026-11-05 [MAC] Native button delegate signature corrected
+
+- Fixed AAOMenuStyle callback signatures to use the engine enums eMenuState, eTextAlign and eFontScale.
+  Byte parameters compiled with default bindings but failed explicit instance delegate assignment; the new
+  enum signatures compile successfully with runtime bindings and font initialization.
+- Built normal package sha256 59a0bd4fb1faa5c3da190970da502eeec24e19fa0c26d6638f3547775a0528e7.
+  Visual/runtime validation remains pending; do not treat compilation as proof that missing captions are fixed.
+- Whole-menu scope, original Settings destination and resolution-dependent hit targets remain required.
+  No public deployment.
+
+## 2026-11-05 [MAC] Native bottom-action style implementation in progress
+
+- Added AAOMenuStyle (GUIStyles subclass) with alpha rounded surfaces and supplied Barlow atlas captions;
+  separate exit color. Attach per-page style instances to original Settings/Leave/Exit/Buddy/Favorite buttons
+  from AAOScore.OwnerPage(), retaining existing action handlers and hit targets.
+- This does not yet restyle tabs, bottom-bar container/combo, exact border/spacing, or original Settings pages.
+- Compilation found reserved identifier State and unqualified enum constants; corrected identifier and
+  switched to qualified GUI enum lookup. Final compile passed (1938 lines / 266 statements), sha256
+  1bc92386f51c5d451b44c839f975f130d14fcf26151232ed4ea3c09244d8b700. Runtime validation pending.
+  No production deployment.
+- Previous full npm test completed successfully, including the native Settings routing change.
+
+## 2026-11-05 [MAC] Owner confirms whole-menu scope and original Settings destination
+
+- Global redesign includes section tabs, content pages, bottom actions, Disconnect and Exit Game, not just Score.
+  Settings button is restyled but its destination remains the original game settings/main menu settings page.
+  Updated OWNER-TASKS; scoreboard-first visual review remains a milestone within the full scope.
+- Removed browser worker's AAGameMenu -> AAMainMenu interception that opened the launcher settings overlay.
+  Original game navigation now remains in control. Separate browser toolbar settings retained.
+  This routing change needs browser and native-launcher runtime validation; not publicly deployed.
+- Responsive requirements include changed resolutions/aspect ratios, updated hit targets and edge-safe cards.
+
+## 2026-11-05 [MAC] Header/row style runtime check; server-name propagation fix
+
+- Isolated 1024x768 fixture sha256 bd3f4aeba8cae806c9d89e37ef271cc6e24f6769fc80006d3ae50fb58aae9f88
+  verified: red/blue row tints, rounded gold local outline and YOU label visible. Header clock visibly counts
+  down (02:50 then 02:00), no observed name/stat collision. Screenshot /tmp/aac-native-row-tints-header.png.
+- Runtime exposed a data bug: GRI.ServerName remained "Another ArmyOps Server" although browser listing used
+  the configured name. aa-server previously wrote Engine.GameReplicationInfo.ServerName only for FFA.
+  Now uses the same sanitized serverName in native INI and browser listing whenever normal INI overrides run.
+  AAC_REQUIRE_AUTH=1 behavior remains unchanged. This server-code fix still needs restart/runtime verification.
+- GameName is generic "America's Army", not reference "Assault"; verified mode-label mapping remains open.
+  Open-menu FPS ~15; card/admin/dev tag combinations still untested. No production deployment.
+- XInterface.GUIStyles inspected for next native chrome work: FontNames/Fonts, FontColors/ImgColors, Images.
+  Original AAGameMenu exposes c_Tabs and bottom buttons; preserve their functionality while restyling.
+
+## 2026-11-05 [MAC] Replicated header metadata connected
+
+- Replaced generic SCOREBOARD/map stack with game mode | map heading, server name below, clock at right.
+  Values come from GRI.GameName, Level.Title, GRI.ServerName and GRI.RemainingTime; no sample server metadata.
+- Original Engine.GameReplicationInfo.Timer disassembly confirms RemainingTime increments with bCountUp,
+  decrements otherwise, and respects bStopCountDown / round suspension. ElapsedTime is NOT the count-up
+  display source. Corrected helper accordingly before final build.
+- Header uses 64px allocation. Exact logo, font face/spacing, address, honor status and round-number semantics
+  remain open; this is incremental implementation, not a finished reference header. Native visual retest pending.
+
+## 2026-11-05 [MAC] Reference row tints and identity tags built
+
+- Added reference west rgba(194,42,55,.10), east rgba(47,95,196,.12), own-row gold .18 and inset gold .60
+  rounded outline. Native row backgrounds span the full roster width, matching the exported row geometry.
+- YOU uses local PRI identity, ADMIN uses PRI.bAdmin, DEV retains existing verified IsDev group mapping.
+  Names reserve label space; empty tags are not generated. Tags inherit dead-row opacity.
+- Original scoring untouched. Compiled 1776 lines / 241 statements; normal package sha256
+  1ddd714d16ad6bb433b80aedec6efd7e4af91f198081d135cbbeb3dcd668418b.
+- Running isolated game still uses prior roles package. Row tint/outline/tag combinations require visual
+  checks at compact and normal resolution. Tag font metrics and exact colors remain subject to comparison;
+  this is not a claim of full reference fidelity. Public deployment unchanged.
+
 ## 2026-11-05 [MAC] Compact native role/dead-row test verified
 
 - Test account SBraim7 render resolution changed through local launcher settings from Auto to 1024x768;

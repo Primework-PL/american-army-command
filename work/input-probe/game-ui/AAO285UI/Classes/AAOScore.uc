@@ -12,6 +12,8 @@
 class AAOScore extends AATeamGamePanel config(User);
 
 var config string Lang;
+var AAGameMenu StyledPage;
+var AAOMenuStyle MenuButtonStyle, ExitButtonStyle;
 
 var Texture White;
 var ConstantColor SurfaceColor[32];
@@ -22,7 +24,7 @@ var FinalBlend RankBlend[26];
 var bool DrawingDeadRow;
 var string RankIcon[13], RankName[13];
 var int RankHonor[13];
-var color cGold, cText, cText2, cMuted, cBlue, cRed, cGlass, cBlock, cRowLine, cMine, cHover, cDev, cHonor;
+var color cGold, cText, cText2, cMuted, cBlue, cRed, cGlass, cBlock, cRowLine, cMine, cHover, cDev, cHonor, cWestRow, cEastRow, cMineEdge;
 var int LangIdx;
 var float TableRowH;
 var int TypeFace, ActiveScrollTeam;
@@ -100,6 +102,43 @@ function Panel(Canvas C, float X, float Y, float W, float H, float Radius, color
   Box(C, X + Inset, Y + I, W - 2 * Inset, 1, Col);
   Box(C, X + Inset, Y + H - I - 1, W - 2 * Inset, 1, Col);
  }
+}
+// One-pixel rounded inset outline, preserving the reference row corners.
+function RoundedFrame(Canvas C, float X, float Y, float W, float H, float Radius, color Col)
+{
+ local int I, R;
+ local float OuterInset, InnerInset;
+ R = int(Radius);
+ Box(C, X, Y + R, 1, H - 2 * R, Col);
+ Box(C, X + W - 1, Y + R, 1, H - 2 * R, Col);
+ for (I = 0; I < R; I++)
+ {
+  OuterInset = R - Sqrt(R * R - (R - I - 0.5) * (R - I - 0.5));
+  if (I == 0)
+  {
+   Box(C, X + OuterInset, Y, W - 2 * OuterInset, 1, Col);
+   Box(C, X + OuterInset, Y + H - 1, W - 2 * OuterInset, 1, Col);
+  }
+  else
+  {
+   InnerInset = R - Sqrt((R - 1) * (R - 1) - (R - I - 0.5) * (R - I - 0.5));
+   Box(C, X + OuterInset, Y + I, InnerInset - OuterInset, 1, Col);
+   Box(C, X + W - InnerInset, Y + I, InnerInset - OuterInset, 1, Col);
+   Box(C, X + OuterInset, Y + H - I - 1, InnerInset - OuterInset, 1, Col);
+   Box(C, X + W - InnerInset, Y + H - I - 1, InnerInset - OuterInset, 1, Col);
+  }
+ }
+}
+function float PlayerTag(Canvas C, string Label, float X, float Y, color Ink)
+{
+ local int SavedFace;
+ local float TW, TH;
+ SavedFace = TypeFace; TypeFace = 5;
+ Measure(C, Label, TW, TH);
+ Panel(C, X, Y, TW + 10, 18, 4, cMine);
+ Txt(C, Label, X + 5, Y + (18 - TH) / 2, Ink);
+ TypeFace = SavedFace;
+ return X + TW + 16;
 }
 function Frame(Canvas C, float X, float Y, float W, float H, color Col)
 {
@@ -306,8 +345,8 @@ function float DrawTeam(Canvas C, float X, float Y, float W, int Team, string La
 {
 	local array<PlayerReplicationInfo> List;
 	local int i, Total, R, Living, Visible, J, RankSlot;
-	local float RowH, HeadH, CY, ColW, NameX, IconS, TH, BadgeX, BadgeW, BlockH, WinW, WinH, EmblemSize, BadgeGap;
-	local string PlayerCount;
+	local float RowH, HeadH, CY, ColW, NameX, IconS, TH, BadgeX, BadgeW, BlockH, WinW, WinH, EmblemSize, BadgeGap, TagReserve, TagX, NameWidth, NameHeight;
+	local string PlayerCount, DisplayName;
 	local PlayerReplicationInfo P;
 	local color Col;
 	local Texture Icon;
@@ -399,10 +438,13 @@ function float DrawTeam(Canvas C, float X, float Y, float W, int Team, string La
   }
 		if (P == Me)
 		{
-			Panel(C, X + 10, CY, W - 20, RowH, 6, cMine);
+			Panel(C, X, CY, W, RowH, 6, cMine);
+   RoundedFrame(C, X, CY, W, RowH, 6, cMineEdge);
 		}
 		else if (Controller.MouseX >= X && Controller.MouseX <= X + W && Controller.MouseY >= CY && Controller.MouseY < CY + RowH)
-			Panel(C, X + 10, CY, W - 20, RowH, 6, cHover);
+			Panel(C, X, CY, W, RowH, 6, cHover);
+  else if (Team == 0) Panel(C, X, CY, W, RowH, 6, cWestRow);
+  else Panel(C, X, CY, W, RowH, 6, cEastRow);
 
 		// rank icon (rank + DEV corner for owner / developers)
 		R = RankOf(P._iTrust);
@@ -433,12 +475,17 @@ function float DrawTeam(Canvas C, float X, float Y, float W, int Team, string La
 			Col = cGold;
 		else
 			Col = cText;
-		Txt(C, Fit(C, P.PlayerName, X + W - 14 - ColW * 7 - NameX - 40), NameX, CY + (RowH - TH) / 2, Col);
-		if (IsDev(P))
-		{
-			Measure(C, Fit(C, P.PlayerName, X + W - 14 - ColW * 7 - NameX - 40), RowLeft, RowRight);
-			Txt(C, "DEV", NameX + RowLeft + 8, CY + (RowH - TH) / 2, cDev);
-		}
+  TagReserve = 0;
+  if (P == Me) TagReserve += 40;
+  if (P.bAdmin) TagReserve += 52;
+  if (IsDev(P)) TagReserve += 40;
+  DisplayName = Fit(C, P.PlayerName, X + W - 14 - ColW * 7 - NameX - TagReserve);
+  Txt(C, DisplayName, NameX, CY + (RowH - TH) / 2, Col);
+  Measure(C, DisplayName, NameWidth, NameHeight);
+  TagX = NameX + NameWidth + 8;
+  if (P == Me) TagX = PlayerTag(C, "YOU", TagX, CY + (RowH - 18) / 2, cGold);
+  if (P.bAdmin) TagX = PlayerTag(C, "ADMIN", TagX, CY + (RowH - 18) / 2, cGold);
+  if (IsDev(P)) TagX = PlayerTag(C, "DEV", TagX, CY + (RowH - 18) / 2, cDev);
 		NumR(C, string(P._iTrust), X + 48, CY + (RowH - TH) / 2, cHonor);
 		NumR(C, string(P.Score_Total), X + W - 14 - ColW * 6, CY + (RowH - TH) / 2, cText2);
 		NumR(C, string(P.Score_Objectives), X + W - 14 - ColW * 5, CY + (RowH - TH) / 2, cText2);
@@ -491,6 +538,21 @@ function string TeamLabel(int Index, string Fallback)
  return Label;
 }
 
+function string MatchClock(GameReplicationInfo G)
+{
+ local int Seconds, Minutes;
+ local string SecondText;
+ if (G == None) return "--:--";
+ // Original GRI.Timer increments/decrements RemainingTime according to bCountUp.
+ Seconds = Max(0, G.RemainingTime);
+ Minutes = Seconds / 60;
+ Seconds = Seconds % 60;
+ SecondText = string(Seconds);
+ if (Seconds < 10) SecondText = "0" $ SecondText;
+ if (Minutes < 10) return "0" $ string(Minutes) $ ":" $ SecondText;
+ return string(Minutes) $ ":" $ SecondText;
+}
+
 function DrawTable(Canvas C, float L, float T0, float W, float H)
 {
 	local PlayerReplicationInfo Me;
@@ -505,17 +567,21 @@ function DrawTable(Canvas C, float L, float T0, float W, float H)
 	if (PlayerOwner() != None)
 		Me = PlayerOwner().PlayerReplicationInfo;
 
-	// title
-	SetFont(C, "AAFontSmall");
-	TH = TextH(C);
-	Txt(C, Caps(T("sb2Title")), L + 4, T0, cGold);
-	Y = T0 + TH * 1.5;
-	MapTitle = "AMERICA'S ARMY";
-	if (PlayerOwner() != None && PlayerOwner().Level.Title != "")
-		MapTitle = PlayerOwner().Level.Title;
-	SetFont(C, "AAFontLarge");
-	Txt(C, Caps(Fit(C, MapTitle, W - 8)), L + 4, Y, cText);
-	Y += TextH(C) + 18;
+ // Native replicated metadata, laid out as a title and secondary server line.
+ GRI = None;
+ if (PlayerOwner() != None) GRI = PlayerOwner().GameReplicationInfo;
+ MapTitle = "AMERICA'S ARMY";
+ if (PlayerOwner() != None && PlayerOwner().Level.Title != "")
+  MapTitle = PlayerOwner().Level.Title;
+ if (GRI != None && GRI.GameName != "") MapTitle = GRI.GameName $ " | " $ MapTitle;
+ SetFont(C, "AAFontLarge");
+ Txt(C, Caps(Fit(C, MapTitle, W - 150)), L + 4, T0, cText);
+ if (GRI != None) TxtR(C, MatchClock(GRI), L + W - 4, T0, cText);
+ SetFont(C, "AAFontSmall");
+ TH = TextH(C);
+ if (GRI != None)
+  Txt(C, Fit(C, GRI.ServerName, W - 150), L + 4, T0 + 32, cText2);
+ Y = T0 + 64;
 
  // Stable map-side colors: West/side 0 red, East/side 1 blue, independent of viewer.
  Y = DrawTeam(C, L, Y, W, 0, TeamLabel(0, Repl(T("sb2TeamN"), "{n}", "1")), cRed, Me);
@@ -607,35 +673,79 @@ function DrawCard(Canvas C, float L, float T0, float W, float H)
  Txt(C, "Click outside to close", CardL + 16, CardT + CardH - 30, cMuted);
 }
 
+function ApplyMenuStyle()
+{
+ local AAGameMenu Page;
+ local AAOMenuStyle TabStyle;
+ local int I;
+ Page = AAGameMenu(OwnerPage());
+ if (Page == None || Page == StyledPage) return;
+ MenuButtonStyle = new class'AAOMenuStyle';
+ ExitButtonStyle = new class'AAOMenuStyle';
+ ExitButtonStyle.bExitAction = true;
+ MenuButtonStyle.Configure(Controller);
+ ExitButtonStyle.Configure(Controller);
+ if (Page.b_Settings != None) Page.b_Settings.Style = MenuButtonStyle;
+ if (Page.b_Leave != None) Page.b_Leave.Style = MenuButtonStyle;
+ if (Page.b_Exit != None) Page.b_Exit.Style = ExitButtonStyle;
+ if (Page.b_BattleBuddyAction != None) Page.b_BattleBuddyAction.Style = MenuButtonStyle;
+ if (Page.b_FavoriteServerAction != None) Page.b_FavoriteServerAction.Style = MenuButtonStyle;
+ if (Page.c_Tabs != None)
+  for (I=0;I<Page.c_Tabs.TabStack.Length;I++)
+  {
+   TabStyle = new class'AAOMenuStyle';
+   TabStyle.Configure(Controller);
+   TabStyle.TabControl = Page.c_Tabs;
+   TabStyle.TabButton = Page.c_Tabs.TabStack[I];
+   Page.c_Tabs.TabStack[I].Style = TabStyle;
+  }
+ StyledPage = Page;
+}
+
+// Native control geometry, not a visual offset: hit testing follows the same bounds.
+function LayoutMenuChrome(Canvas C)
+{
+ local float Edge, TabPixels;
+ if (StyledPage == None || StyledPage.c_Tabs == None || C.SizeX < 1 || C.SizeY < 1) return;
+ Edge = 24; TabPixels = 40;
+ if (C.SizeX <= 1100 || C.SizeY <= 800) { Edge = 12; TabPixels = 36; }
+ StyledPage.c_Tabs.WinLeft = Edge / C.SizeX;
+ StyledPage.c_Tabs.WinTop = Edge / C.SizeY;
+ StyledPage.c_Tabs.WinWidth = 1 - 2 * Edge / C.SizeX;
+ StyledPage.c_Tabs.TabHeight = TabPixels / C.SizeY;
+}
+
 // ---- frame / input --------------------------------------------------------------------------------------------
 function bool InternalOnDraw(Canvas C)
 {
-	local float L, T0, W, H, Margin, TH, HeaderH, PanelH;
+	local float L, T0, W, H, Edge, BottomReserve, TH, HeaderH, PanelH, PadX, PadY;
 	local int I, N0, N1, Slots, BaseRows, Extra0, Extra1;
 	local GameReplicationInfo GRI;
 	local byte OldStyle;
 	local color OldColor;
 	local Plane OldModulate;
 
-	L = ActualLeft();
-	T0 = ActualTop();
-	W = ActualWidth();
-	H = ActualHeight();
-	if (White == None || W < 50 || H < 50)
-		return false;
-	OldStyle = C.Style;
-	OldColor = C.DrawColor;
-	OldModulate = C.ColorModulate;
-	C.ColorModulate.X = 1;
-	C.ColorModulate.Y = 1;
-	C.ColorModulate.Z = 1;
-	C.ColorModulate.W = 1;
-	C.Style = 1; // Text and rank icons stay opaque.
-	Margin = FMax(24, (W - 1240) / 2);
-	L += Margin;
-	T0 += 24;
-	W -= 2 * Margin;
-	H -= 48;
+ ApplyMenuStyle();
+ LayoutMenuChrome(C);
+ // Reference viewport frame: independent of native panel docking offsets.
+ Edge = 24; T0 = 72; BottomReserve = 80;
+ if (C.SizeX <= 1100 || C.SizeY <= 800)
+ { Edge = 12; T0 = 60; BottomReserve = 68; }
+ W = FMin(1240, C.SizeX - 2 * Edge);
+ L = (C.SizeX - W) / 2;
+ H = C.SizeY - T0 - BottomReserve;
+ // Keep clear of original actions until their full replacement layout is ready.
+ if (StyledPage != None && StyledPage.b_Settings != None)
+  H = FMin(H, StyledPage.b_Settings.ActualTop() - T0 - 12);
+ if (White == None || W < 50 || H < 50) return false;
+ OldStyle = C.Style;
+ OldColor = C.DrawColor;
+ OldModulate = C.ColorModulate;
+ C.ColorModulate.X = 1;
+ C.ColorModulate.Y = 1;
+ C.ColorModulate.Z = 1;
+ C.ColorModulate.W = 1;
+ C.Style = 1;
 	SetFont(C, "AAFontSmall");
 	TH = TextH(C);
 	if (PlayerOwner() != None) GRI = PlayerOwner().GameReplicationInfo;
@@ -646,25 +756,29 @@ function bool InternalOnDraw(Canvas C)
 			if (TeamOf(GRI.PRIArray[I]) == 1) N1++;
 		}
 	SetFont(C, "AAFontLarge");
-	HeaderH = TH * 1.5 + TextH(C) + 18;
+	HeaderH = 64;
+ PadX = 24; PadY = 20;
+ if (C.SizeX <= 1100 || C.SizeY <= 800) { PadX = 16; PadY = 14; }
  if (C.ClipX <= 1100 || C.ClipY <= 800) TableRowH = 24;
  else TableRowH = 28;
  BaseRows = Max(1, int((TeamMinHeight(C) - 16 - TH * 1.6) / TableRowH));
- Slots = Max(0, int((H - 48 - HeaderH - 14 - TH * 3 - 2 * TeamMinHeight(C)) / TableRowH));
+ Slots = Max(0, int((H - 2 * PadY - HeaderH - 14 - TH * 3 - 2 * TeamMinHeight(C)) / TableRowH));
  Extra0 = Min(Max(0, N0 - BaseRows), Slots / 2);
  Extra1 = Min(Max(0, N1 - BaseRows), Slots - Extra0);
  Extra0 = Min(Max(0, N0 - BaseRows), Slots - Extra1);
  TeamCapacity[0] = Min(Max(N0, 1), BaseRows + Extra0);
  TeamCapacity[1] = Min(Max(N1, 1), BaseRows + Extra1);
- PanelH = FMin(H, 48 + HeaderH + 14 + TH * 3 +
+ PanelH = FMin(H, 2 * PadY + HeaderH + 14 + TH * 3 +
   FMax(TeamMinHeight(C), 16 + TH * 1.6 + TableRowH * TeamCapacity[0]) +
   FMax(TeamMinHeight(C), 16 + TH * 1.6 + TableRowH * TeamCapacity[1]));
-	Panel(C, L, T0, W, PanelH, 10, cGlass);
+ // Reference vertically centres panels shorter than the available viewport frame.
+ T0 += FMax(0, (H - PanelH) / 2);
+	Panel(C, L, T0, W, PanelH, 14, cGlass);
 	if (CardPRI != None && !Alive(CardPRI))
 		CardPRI = None;
-	DrawTable(C, L + 24, T0 + 24, W - 48, PanelH - 48);
+	DrawTable(C, L + PadX, T0 + PadY, W - 2 * PadX, PanelH - 2 * PadY);
 	if (CardPRI != None)
-		DrawCard(C, L + 24, T0 + 24, W - 48, H - 48);
+		DrawCard(C, L + PadX, T0 + PadY, W - 2 * PadX, PanelH - 2 * PadY);
 	C.Style = OldStyle;
 	C.DrawColor = OldColor;
 	C.ColorModulate = OldModulate;
@@ -786,7 +900,10 @@ defaultproperties
  cHonor=(R=111,G=168,B=220,A=255)
 	cBlock=(R=255,G=255,B=255,A=8)
 	cRowLine=(R=39,G=41,B=44,A=255)
-	cMine=(R=217,G=164,B=65,A=31)
+	cMine=(R=217,G=164,B=65,A=46)
+ cMineEdge=(R=217,G=164,B=65,A=153)
+ cWestRow=(R=194,G=42,B=55,A=26)
+ cEastRow=(R=47,G=95,B=196,A=31)
 	cHover=(R=255,G=255,B=255,A=15)
 	cDev=(R=232,G=189,B=104,A=255)
 }
