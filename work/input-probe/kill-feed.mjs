@@ -97,7 +97,7 @@ export function createKillFeed({getSession,emit,onChat=null,onRound=null,log=()=
    try{emit(ev);}catch{}}
   snapshot();};
  // between kills the headshot counters are refreshed every 250 ms, so a kill compares with the state just before it
- const timer=setInterval(()=>{if(!pending.length)snapshot();},250);timer.unref?.();
+ const timer=setInterval(()=>{if(!pending.length&&(globalThis.aacPlayersActive?.()??true))snapshot();},250);timer.unref?.();
  let chatTick=0;const chatLog=()=>{const s=getSession();if(!onChat||!s?.liveObjects)return;
   for(const o of s.liveObjects('BroadcastHandler',['iLogChatLevel']).filter(levelObject)){if(o.values.iLogChatLevel>=1&&s.readObject(o.address,['bLogChats']).bLogChats)continue;
    s.writeProperty(o.address,'bLogChats',true);s.writeProperty(o.address,'iLogChatLevel',1);log('chat log on: '+o.path);}};

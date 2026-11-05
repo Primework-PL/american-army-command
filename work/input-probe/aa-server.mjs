@@ -45,6 +45,9 @@ let lastStatus='';const log=line=>{if(/\(\d+ players?\)$/.test(line)){if(line===
 // closed or crashed and the connection timed out: the other players get a "kicked: connection lost" line, like
 // PunkBuster used to print. The name comes from the login lines the engine logs for that address.
 const lastSeen=new Map(),addressName=new Map();let session=null,lastPacket=0;
+// Somebody is on (or joining) this server: the periodic object-table scans below (honor, badges, teams, roster, kill feed,
+// fast grenades) run only then; an empty server just sleeps (owner, 5 Nov 2026: CPU for smooth play).
+const playersActive=()=>addressName.size>0||Date.now()-lastPacket<15000;globalThis.aacPlayersActive=playersActive;
 // join order: the engine logs 'New Player <name>' for each login, then 'Evaluating incoming player IP' for each, so two
 // players joining at once give name, name, address, address (4 Nov: with one pending name the first player was never
 // seen and his team forfeited). Names wait in a queue; a name older than 30 s is dropped.
@@ -213,7 +216,7 @@ const honorSync=()=>{if(!session?.liveObjects)return;
   if(!name||/^Entry\./i.test(pri.path)||pri.values._iTrust===undefined)continue;lookupHonor(name);const want=honorCache.get(name)?.level;
   if(want===undefined||pri.values._iTrust===want)continue;const r=session.setIntProperty(pri.address,'_iTrust',want);
   if(r.ok)log(`honor: ${name} ${r.old} -> ${want}`);else log(`honor: ${name}: ${r.error}`);}};
-if(process.env.AAC_HONOR_SYNC!=='0')setInterval(()=>{try{honorSync();}catch(e){log('honor: '+e.message);}},1000).unref?.();
+if(process.env.AAC_HONOR_SYNC!=='0')setInterval(()=>{if(!playersActive())return;try{honorSync();}catch(e){log('honor: '+e.message);}},1000).unref?.();
 
 // Scoreboard badge (owner, 4 Nov): the in-game scoreboard (Esc / F1, AGP_Interface.AAScoreboard_TeamSummary) draws,
 // after the class icons, one group icon per player: AATeamList.Group[PRI.GetGroup()], where PlayerReplicationInfo._Group
@@ -244,7 +247,7 @@ const groupSync=()=>{if(!session?.liveObjects)return;
   if(!name||/^Entry\./i.test(pri.path)||pri.values._Group===undefined)continue;const hit=honorCache.get(name);if(!hit)continue;
   const want=badgeGroup(hit);if(pri.values._Group===want)continue;const r=session.writeProperty(pri.address,'_Group',want);
   if(r.ok)log(`badge: ${name} group ${pri.values._Group} -> ${want}`);else log(`badge: ${name}: ${r.error}`);}};
-if(process.env.AAC_HONOR_SYNC!=='0'&&process.env.AAC_BADGE_SYNC!=='0')setInterval(()=>{try{groupSync();}catch(e){log('badge: '+e.message);}},1000).unref?.();
+if(process.env.AAC_HONOR_SYNC!=='0'&&process.env.AAC_BADGE_SYNC!=='0')setInterval(()=>{if(!playersActive())return;try{groupSync();}catch(e){log('badge: '+e.message);}},1000).unref?.();
 
 // Live players, read from the engine's own objects (between ticks): every HumanController of the running level with
 // its PlayerReplicationInfo (name, team, honor _iTrust, match counters _cumKills/_cumDeaths/_cumTotal) and team state.
@@ -308,14 +311,14 @@ const autoTeam=()=>{if(!session?.callFunction||!session.readObject)return;
     log(`team: nobody alive in a running round, new round in ${autoTeamRestart} s`);broadcast(`New round in ${autoTeamRestart} seconds: get ready to deploy`);}}
   else autoTeamNoneAlive=0;}};
 let autoTeamNoneAlive=0;
-if(process.env.AAC_AUTO_TEAM!=='0')setInterval(()=>{try{autoTeam();}catch(e){log('team: '+e.message);}},1000).unref?.();
+if(process.env.AAC_AUTO_TEAM!=='0')setInterval(()=>{if(!playersActive())return;try{autoTeam();}catch(e){log('team: '+e.message);}},1000).unref?.();
 if(match)setInterval(()=>{try{match.step();}catch(e){log('match: '+e.message);}},1000).unref?.();
 
 // Connected players for the relay's server list: names (launcher refuses a second join of the same account) and rows
 // for the server details (name, team, honor, kills, deaths, score). The engine objects are the source; the names from
 // the login lines fill in while a player is still connecting. Every 2 s: the launcher counts players by this list.
 const rosterTeam=t=>t===0||t===1?t:null;
-setInterval(()=>{try{let players=[];try{players=livePlayers().filter(p=>p.name);}catch{}
+setInterval(()=>{if(!playersActive()&&!addressName.size)return;try{let players=[];try{players=livePlayers().filter(p=>p.name);}catch{}
  const rows=players.map(p=>({name:p.name,team:rosterTeam(p.team),honor:p.honor,kills:p.kills,deaths:p.deaths,score:p.score}));
  for(const name of addressName.values())if(!rows.some(r=>r.name.toLowerCase()===name.toLowerCase()))rows.push({name,team:null});
  datagrams.names?.(rows.map(r=>r.name),rows);}catch{}},2000).unref?.();
