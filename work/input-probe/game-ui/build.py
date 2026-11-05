@@ -11,6 +11,8 @@ import json,os,re,shutil,subprocess,sys,hashlib,pathlib
 HERE=pathlib.Path(__file__).resolve().parent;LAUNCHER=HERE.parent/'launcher'
 GAME=pathlib.Path(os.environ.get('UCC_GAME',os.path.expanduser('~/Documents/AAC-dev-scratch/ucc/game')))
 UCC_DIR=GAME.parent
+if '--profile-layout' in sys.argv and '--layout-fixture' not in sys.argv:
+ sys.exit('--profile-layout requires --layout-fixture (local synthetic test only)')
 LANGS=['en','en-GB','pl','de','nl','cs','hr','es','fr']
 src=(HERE/'AAO285UI/Classes/AAOScore.uc').read_text()
 keys=sorted(set(re.findall(r'T\("(\w+)"\)',src)))
@@ -51,6 +53,25 @@ subprocess.run([sys.executable,str(HERE/'tools/build-emblems.py')],check=True)
 generated=HERE/'build/type'
 shutil.copy(generated/'AAOType.uc',dst/'AAOType.uc')
 shutil.copy(generated/'AAOArt.uc',dst/'AAOArt.uc')
+
+# Diagnostic instrumentation exists only in scratch sources and an explicitly named artifact.
+# Cycle complete menu / no atlas text / no scoreboard surfaces every 20 seconds.
+if '--profile-layout' in sys.argv:
+ font=dst/'AAOType.uc';t=font.read_text()
+ t=t.replace('var Texture Atlas[12];','var bool ProfileHideText;\nvar Texture Atlas[12];')
+ t=t.replace(' Face = Clamp(Face, 0, 11);\n OldStyle', ' if (default.ProfileHideText) return;\n Face = Clamp(Face, 0, 11);\n OldStyle')
+ font.write_text(t)
+ score=dst/'AAOScore.uc';t=score.read_text()
+ t=t.replace('var config string Lang;', 'var config string Lang;\nvar int ProfilePhase;')
+ t=t.replace(' local int I;\n if (DrawingDeadRow)', ' local int I;\n if (ProfilePhase == 2) return None;\n if (DrawingDeadRow)',1)
+ t=t.replace(' ApplyMenuStyle();', """ ProfilePhase = int(PlayerOwner().Level.TimeSeconds / 20) % 3;
+ class'AAOType'.default.ProfileHideText = ProfilePhase == 1;
+ C.SetPos(12, 42);
+ C.DrawColor = class'Canvas'.static.MakeColor(255,255,255,255);
+ C.DrawText("LOCAL PROFILE: " $ ProfilePhase $ " (0 full / 1 no text / 2 no surfaces)", false);
+ ApplyMenuStyle();""",1)
+ score.write_text(t)
+
 textures=GAME/'AAO285UI/Textures';textures.mkdir(exist_ok=True)
 for f in generated.glob('*.tga'):shutil.copy(f,textures/f.name)
 
@@ -66,7 +87,7 @@ with open(log,'w') as f:subprocess.run([str(rt/'wine/bin/wine'),'aao285-ucc.exe'
 lines=[l for l in open(log,encoding='utf-8',errors='replace').read().splitlines() if not re.match(r'\s*(VK_|\[mvk|\t|Bound to|Unbound to)',l) and l.strip()]
 start=next((i for i,l in enumerate(lines) if 'Analyzing' in l),0);print('\n'.join(lines[start:start+60]))
 if not u.exists():sys.exit('compile failed (log: %s)'%log)
-output=HERE/('build/layout-fixture' if '--layout-fixture' in sys.argv else 'build')
+output=HERE/('build/layout-profile' if '--profile-layout' in sys.argv else 'build/layout-fixture' if '--layout-fixture' in sys.argv else 'build')
 output.mkdir(parents=True,exist_ok=True);shutil.copy(u,output/'AAO285UI.u')
 print('Output:', output/'AAO285UI.u')
 print('AAO285UI.u',u.stat().st_size,'bytes sha256',hashlib.sha256(u.read_bytes()).hexdigest())

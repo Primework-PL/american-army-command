@@ -3,6 +3,20 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-05 [MAC] Native rendering component comparison
+
+- Added --profile-layout build flag, rejected unless --layout-fixture is also supplied. Diagnostic changes
+  injected only into scratch UCC sources; separate build/layout-profile artifact. Normal UI sources unchanged.
+- Three20-second phases: 0full menu, 1skip AAOType.Draw (measurement/layout retained), 2skip AAOScore surface
+  materials (text/icons/native button surfaces retained). Onscreen label identifies phase. Not a production mode.
+- UCC success2232 lines306 statements, package3612242d installed on isolated8945; local server name explicitly
+  LOCAL UI PROFILE - synthetic roster, relay10.88.0.35. Full npm test exit0. Guard rejects nonfixture usage.
+- Same session/position observed49–50FPS gameplay, phase1no-text20FPS, phase0full16FPS, phase2no-surfaces17FPS.
+  Preliminary component comparison: text draw contributes, scoreboard surface removal alone little effect.
+  Still includes menu chrome/logic; not enough evidence to identify the dominant remaining cost.
+- Screenshots /tmp/aac-profile-no-text.png, /tmp/aac-profile-full.png, /tmp/aac-profile-no-surfaces.png.
+  Diagnostic fixture remains active locally for further measurement; restore normal fixture before owner review.
+
 ## 2026-11-05 [MAC] Cropped glyph runtime check
 
 - Isolated fixture4f6b3952 (17110590 bytes) installed atomically, backup /tmp/aac-ui-before-glyph.u.
