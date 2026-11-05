@@ -3,6 +3,24 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-05 [MAC] Native-font experiment compiles; width fitting corrected
+
+- AAOScore.Fit now returns empty when even the ellipsis cannot fit, instead of one
+ overflowing character. Binary prefix search replaces repeated one-character removal.
+ Normal fixture566a9027 compiles; full npm test passes (/tmp/aac-fit-tests.log).
+- Investigated Editor.dll directly: UTrueTypeFontFactory exists. Isolated scratch UCC
+ variant registers bundled fonts privately with AddFontResourceExW (no OS font install).
+ Imported all12 Inter/Plex/Barlow sizes successfully with the game's TrueTypeFontFactory.
+- Scratch-only prototype switches faces0..7 with no tracking to Canvas.DrawText and
+ measures them with Canvas.StrLen; navigation captions keep the atlas/tracking path.
+ Native import may change metrics and fidelity: NOT accepted as final until runtime checked.
+ Probe sources/compiler/logs: ~/Documents/AAC-dev-scratch/ucc/font-probe/ (sources/,
+ ucc-font-probe.c, compile-all.log). Normal build.py wipes scratch classes on rebuild.
+- Prototype26b3e449 size28063764 installed ONLY in isolated8945 runtime. New local
+ server session71527, name LOCAL UI FONT TEST - synthetic roster, starting.
+ Browser needs reload/rejoin using renderer=webgl. Previous normal fixture remains
+ game-ui/build/layout-fixture/AAO285UI.u (566a9027) for restoration. No public deployment.
+
 ## 2026-11-05 [MAC] WebGL colour fix verified in the actual native menu
 
 - Reloaded WebGL client on isolated8945 / server10.88.0.60, same fixturebccb6035,

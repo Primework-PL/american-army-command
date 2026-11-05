@@ -220,18 +220,24 @@ function SetFont(Canvas C, string FontName)
 }
 function string Fit(Canvas C, string S, float MaxW)
 {
-	local float XL, YL;
-	Measure(C, S, XL, YL);
-	if (XL <= MaxW)
-		return S;
-	while (Len(S) > 1)
-	{
-		S = Left(S, Len(S) - 1);
-		Measure(C, S $ "...", XL, YL);
-		if (XL <= MaxW)
-			return S $ "...";
-	}
-	return S;
+ local float XL, YL;
+ local int Low, High, Middle;
+ if (MaxW <= 0 || S == "") return "";
+ Measure(C, S, XL, YL);
+ if (XL <= MaxW) return S;
+ // Never return an overflowing character when even the ellipsis cannot fit.
+ Measure(C, "...", XL, YL);
+ if (XL > MaxW) return "";
+ // Find the longest fitting prefix without remeasuring every shorter string.
+ Low = 0; High = Len(S) - 1;
+ while (Low < High)
+ {
+  Middle = (Low + High + 1) / 2;
+  Measure(C, Left(S, Middle) $ "...", XL, YL);
+  if (XL <= MaxW) Low = Middle;
+  else High = Middle - 1;
+ }
+ return Left(S, Low) $ "...";
 }
 
 // ---- data -----------------------------------------------------------------------------------------------------
