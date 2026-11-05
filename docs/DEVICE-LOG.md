@@ -3,6 +3,21 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-05 [PC] Player data moved into SQLite (owner: "lecimy ze sporą zmianą")
+
+- 35fc307, live 18:22 (backup /root/backup-sqlite-1822 with the three JSON files; aac-safe-restart at 0 players).
+  datastore.py: aac.db in outputs/ (WAL, synchronous=FULL, 600): table docs(store, coll, k, v JSON), one row per account /
+  session / stats player, other top-level values one row each; save() = one transaction with only the changed rows.
+  First start imported aa-accounts.json (969 rows), aa-stats.json (65), aa-pac.json (13); the files are now *.json.migrated.
+  Dry run on a copy of production data first: identical after import, import 0.06 s, save of one changed player 7 ms.
+  Checks after the switch: 4 servers online, zibi jacket/Tracker/medals unchanged, PRAGMA integrity_check ok, new sessions
+  land in the database. Snapshot aac-snapshot.db (SQLite backup API) every 6 h for /opt/aac/bin/aac-backup (tar of outputs).
+- SQLite mode is chosen by the presence of outputs/aac.db (or the marker aac.db.migrate); folders without it (tests, local
+  launchers, MAC dev roots) keep the JSON files. claim.py / vip.py / password-reset.py go through Accounts, so they use the
+  database too. Read-only SQL: SELECT k, json_extract(v,'$.username') FROM docs WHERE store='accounts' AND coll='users'.
+- MAC: nothing to change in your code; a local launcher keeps JSON unless you create aac.db.migrate in its data folder.
+- Phase 2 (open): chat, DMs, clans, matchmaking, bugs, reports, comments, mail, admin into the same database.
+
 ## 2026-11-05 [MAC] Original scoreboard hid the owner on Official #1 / Coop #2: badge groups off (owner OK)
 
 - Owner: the original Esc > Score table showed him on Deathmatch but not on SF Snake Plain / other servers. pl1 / pl2 /

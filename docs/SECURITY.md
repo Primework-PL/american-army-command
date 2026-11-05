@@ -83,6 +83,8 @@ Public answer page: **aao285.gg/security/** (EN + PL; other languages show the E
 | 26 | Info | Releases not code-signed; `latest.json` SHA-256 comes from the same server | Open (owner: certificate). Plan: sign releases and latest.json with an offline key. |
 | 27 | Info | No Cloudflare / DDoS filtering for the web part | Plan in docs/CLOUDFLARE.md; `work/input-probe/deploy/cloudflare/aac-cf-ips.sh` (real IP behind Cloudflare, origin lock). Needs the owner's Cloudflare account + nameserver switch. |
 
+| 28 | Info | Player data in flat JSON files (community: "not even a database?") | **Done 5 Nov**: accounts, sessions, PAC, stats in SQLite `aac.db` (datastore.py: WAL, synchronous=FULL, one transaction per save, changed rows only, 600, 6-hourly snapshot `aac-snapshot.db` for the file backup). Other stores (chat, DMs, clans, matchmaking, bugs, reports, comments, mail, admin) still JSON: phase 2. |
+
 Verified facts used on the public page: TLS 1.0/1.1 refused, 1.2/1.3 accepted on play.aao285.gg; data files 600 in a
 700 folder owned by the service user; backups 700 root; session cookie HttpOnly, Secure, SameSite=Strict.
 
