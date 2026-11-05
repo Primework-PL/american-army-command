@@ -808,6 +808,11 @@ function LayoutMenuChrome(Canvas C)
  StyledPage.c_Tabs.WinTop = Edge / C.SizeY;
  StyledPage.c_Tabs.WinWidth = 1 - 2 * Edge / C.SizeX;
  StyledPage.c_Tabs.TabHeight = TabPixels / C.SizeY;
+ // Use native tab layout so spacing also separates the actual click targets.
+ // The supplied navigation uses a four-pixel gap between buttons.
+ if (AAGUITabControl(StyledPage.c_Tabs) != None)
+  AAGUITabControl(StyledPage.c_Tabs).TabHSpacing = 4;
+
  LayoutFooter(C);
  // The tab panel must end before the footer, including its mouse-capture area.
  if (StyledPage.i_MidGamePanel != None)

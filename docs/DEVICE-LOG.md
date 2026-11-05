@@ -3,6 +3,25 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-05 [MAC] Native tab gap verified at 1024x768
+
+- Installed536940eb locally, relay10.88.0.47. Original Escape menu now shows distinct
+  four-pixel gaps between all seven tabs, with Help still inside the viewport.
+  Screenshot /tmp/aac-native-tab-spacing.png; native layout owns the geometry.
+- npm test passed (exit0; /tmp/aac-tab-spacing-tests.log). No public deployment.
+- This verifies appearance at one resolution, not every tab's click target or resizing.
+  Navigation backplate/padding and other design differences remain to implement.
+
+## 2026-11-05 [MAC] Native tab spacing candidate (not installed)
+
+- Reference navigation specifies gap4/padding4/radius10, glass alpha0.55 and white border0.08.
+- Dumped AAGUITabControl exposes TabHSpacing; base GUITabControl does not. Added guarded
+  AAGUITabControl cast and TabHSpacing=4 in layout. UCC fixture compilation succeeds.
+- Candidate SHA256 536940eb6c52f4f3f87b37d61d3242fc5677cbe3d8e601aea04fa55e8713b97a.
+  Not installed; native spacing units/rendering must be visually checked before claiming
+  a four-pixel result. Runtime remains f5971548. Source change intentionally uncommitted
+  pending runtime verification and full tests. Navigation backplate still outstanding.
+
 ## 2026-11-05 [MAC] Footer caption fix visually verified locally
 
 - Installed fixture f5971548 atomically into isolated runtime; restarted only the port8945
