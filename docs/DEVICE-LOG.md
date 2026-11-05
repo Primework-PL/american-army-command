@@ -3,6 +3,22 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-05 [MAC] Deathmatch step 3 (browser): everyone is an enemy on the client
+
+- Client appearance: AGP_Character.SetSkinsAndMeshes picks the friendly / enemy mesh + skins with the local
+  Client.IsFriend(PRI) = Engine.PlayerReplicationInfo.IsFriend (184 bytes). Its last statement 0xa8 "return Team ==
+  otherTeam" gets the 9 bytes of 0x9f "return Other == self": only the player himself is a friend (test-core
+  ffaFriends(on), reversible). gpu-init-worker watchFFA turns it on when the server name has "Deathmatch" or "FFA"
+  (launcher.js now sends serverName in the worker start message; the game's own GRI.ServerName stays "Another ArmyOps
+  Server" on our servers even with the ini key, so it is not used).
+- Local: "[ffa] everyone is an enemy (AAC Deathmatch Test)", game kept running. NOT verified visually with two players
+  on one team (needs a 2-client test). Radar / other team-only HUD parts may still treat teammates as friends.
+- **PC (native ArmyOps.exe, aao285-run.exe + Classic):** same 9-byte copy inside PlayerReplicationInfo.IsFriend when
+  joining a Deathmatch/FFA server: find the function's script (184 bytes; bytes at +0x9f and +0xa8 are 0x15) like the
+  grenade patch, copy [+0x9f..+0xa7] over [+0xa8..+0xb0]. The desktop app knows the server name from the join.
+- Deploy notes: launcher.js + gpu-init-worker.mjs + test-core.mjs (static, browser); ffa-mode.mjs + aa-server.mjs
+  for a pl3 FFA server (AAC_FFA=1, name with "Deathmatch", native ports per PC note: 1728).
+
 ## 2026-11-05 [MAC] Deathmatch step 4: no teamkill punishment (local, AAC_FFA=1)
 
 - Disassembled AGP_GameTeam.RecordFriendlyFire (broadcast "Attacked Teammate", CommoEventRadio, PScoreFF) and

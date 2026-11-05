@@ -1354,7 +1354,7 @@ async function startGame(srv){
  const devMap=new URLSearchParams(location.search).get('map')||(srv.address&&srv.listen===false?srv.address:srv.mapPackage?srv.mapPackage+(srv.gameClass?'?game='+srv.gameClass:'')+(srv.listen===false?'':'?listen'):'');
  // Join options as the original client sends them: the server password in the URL (staff get admin from the server on join).
  const joinOptions=srv.joinPassword?'?password='+srv.joinPassword.replace(/[?#\s]/g,''):'';
- worker.postMessage({canvas:offscreen,live:true,preloadMap:srv.mapPackage||(devMap?String(devMap).split('?')[0]:''),audio:new URLSearchParams(location.search).get('audio')!=='0',map:devMap?devMap+joinOptions:devMap,ini,renderer:new URLSearchParams(location.search).get('renderer')||autoRenderer(s.renderer),fpsLimit:s.fpsLimit==='auto'?0:Number(s.fpsLimit)},[offscreen]);
+ worker.postMessage({canvas:offscreen,live:true,serverName:String(srv?.name||'').slice(0,80),preloadMap:srv.mapPackage||(devMap?String(devMap).split('?')[0]:''),audio:new URLSearchParams(location.search).get('audio')!=='0',map:devMap?devMap+joinOptions:devMap,ini,renderer:new URLSearchParams(location.search).get('renderer')||autoRenderer(s.renderer),fpsLimit:s.fpsLimit==='auto'?0:Number(s.fpsLimit)},[offscreen]);
  presence('game');}
 let selectedTarget=null;
 

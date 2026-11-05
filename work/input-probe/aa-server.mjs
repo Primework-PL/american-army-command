@@ -118,7 +118,10 @@ if(process.env.AAC_REQUIRE_AUTH!=='1'){try{armyOps=fs.readFileSync(resolveFile('
  armyOps=setSectionKey(armyOps,'IpDrv.TcpNetDriver','ConnectionTimeout',process.env.AAC_CONNECTION_TIMEOUT||'30.0');armyOps=setSectionKey(armyOps,'IpDrv.TcpNetDriver','InitialConnectTimeout','600.0');
  // Round length in minutes (owner: 3 for now, later per server from the admin console).
  for(const sec of ['AGP_Gameplay.AGP_GameTeamObjective','Engine.GameInfo'])armyOps=setSectionKey(armyOps,sec,'TimeLimit',process.env.AAC_TIME_LIMIT||'3');
- armyOps=control.iniOverrides(armyOps,setSectionKey);if(match)armyOps=match.iniOverrides(armyOps,setSectionKey);}
+ armyOps=control.iniOverrides(armyOps,setSectionKey);if(match)armyOps=match.iniOverrides(armyOps,setSectionKey);
+ // free-for-all: the game's own server name (GRI.ServerName, "Another ArmyOps Server" by default) is the listed name, so
+ // clients see "Deathmatch" / "FFA" in it and turn on everyone-is-an-enemy (gpu-init-worker watchFFA)
+ if(ffa)armyOps=setSectionKey(armyOps,'Engine.GameReplicationInfo','ServerName',String(saved.name||arg('name',`AAC ${map.replace(/_/g,' ')}`)).slice(0,60).replace(/[\r\n]/g,' '));}
  catch(e){log('settings: Default.ini not readable, original settings kept ('+e.message+')');armyOps=null;}}
 
 if(gameUI){

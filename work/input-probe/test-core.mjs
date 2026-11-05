@@ -944,6 +944,21 @@ export async function testEngine(read, clock={unixMs:()=>Date.now(),monotonicMs:
      const head=Array.from({length:Math.min(8,len)},(_,k)=>view.getUint8(data+k).toString(16).padStart(2,'0')).join('');
      if(head.startsWith('151c'))return {ok:true,already:true};if(expect&&!head.startsWith(expect))return {ok:false,error:'script differs: '+head};
      view.setUint8(data,0x15);view.setUint8(data+1,0x1c);return {ok:true,length:len,head};},
+    // Free-for-all on the client (owner, 5 Nov 2026: everyone is an enemy): Engine.PlayerReplicationInfo.IsFriend (184
+    // bytes) ends with "if (Team == None || otherTeam == None) return Other == self; return Team == otherTeam;" (0x9f /
+    // 0xa8). on=true copies the 9 bytes of "return Other == self" over "return Team == otherTeam", so only the player
+    // himself is a friend: other pawns get the enemy mesh and skins (AGP_Character.SetSkinsAndMeshes asks the local
+    // PRI.IsFriend), no friendly name tags. on=false puts the original bytes back.
+    ffaFriends(on){const safe=p=>{try{return p?objectName(p):null;}catch{return null;}};const objects=get(0x121ce98),count=get(0x121ce9c);const st=this.ffaState||(this.ffaState={});
+     if(!st.fn){let cls=0;for(let i=0;i<count&&!cls;i++){const o=get(objects+i*4);if(o&&safe(o)==='PlayerReplicationInfo'&&safe(get(o+0x28))==='Class'&&safe(get(o+0x1c))==='Engine')cls=o;}
+      if(!cls)return {ok:false,error:'PlayerReplicationInfo not loaded'};const seen=new Set();
+      for(let p=get(cls+0x4c);p&&!seen.has(p)&&seen.size<3000;p=get(p+0x3c)){seen.add(p);if(safe(p)==='IsFriend'&&safe(get(p+0x28))==='Function'){st.fn=p;break;}}
+      if(!st.fn)return {ok:false,error:'no IsFriend'};}
+     const data=get(st.fn+0x58),len=get(st.fn+0x5c);if(len!==0xb8||view.getUint8(data+0x9f)!==0x15||view.getUint8(data+0xa8)!==0x15)return {ok:false,error:'IsFriend differs (len '+len+')'};
+     if(!st.orig)st.orig=Array.from({length:9},(_,k)=>view.getUint8(data+0xa8+k));
+     const self9=Array.from({length:9},(_,k)=>view.getUint8(data+0x9f+k));const now=Array.from({length:9},(_,k)=>view.getUint8(data+0xa8+k));
+     const patched=now.every((b,k)=>b===self9[k]);if(on===patched)return {ok:true,changed:false,on};
+     (on?self9:st.orig).forEach((b,k)=>view.setUint8(data+0xa8+k,b));return {ok:true,changed:true,on};},
     scoreboardTab(from='AGP_Interface.AAGameMenu_Score',to='AAO285UI.AAOScore'){const safe=p=>{try{return p?objectName(p):null;}catch{return null;}};const st=this.scoreTabState||(this.scoreTabState={});
      const objects=get(0x121ce98),count=get(0x121ce9c);
      if(!st.cls){for(let i=0;i<count;i++){const o=get(objects+i*4);if(o&&safe(o)==='AAGameMenu'&&safe(get(o+0x28))==='Class'&&safe(get(o+0x1c))==='AGP_Interface'){st.cls=o;break;}}if(!st.cls)return {ok:false,error:'AAGameMenu not loaded'};}

@@ -89,8 +89,18 @@ function watchScoreTab(session){const now=performance.now();if(!session.scoreboa
  if(r.ok){scoreTab.next=now+10000;if(!scoreTab.done||r.patched){if(!scoreTab.done||r.patched)self.postMessage({status:'LOG',line:'[scoreboard] Esc > Score is AAO285UI.AAOScore ('+r.patched+' entries)'});scoreTab.done=true;}return;}
  scoreTab.next=now+2000;if(/not loaded/.test(r.error))return;
  if(++scoreTab.fails>=5)self.postMessage({status:'LOG',line:'[scoreboard] stock Score page kept: '+r.error});}
+// Free-for-all servers (server name with "Deathmatch" or "FFA", ffa-mode.mjs): every other player is an enemy on this
+// client (test-core ffaFriends); the name comes from the launcher's server list (start message serverName; the game's
+// own GRI.ServerName is "Another ArmyOps Server" on our servers), checked every 3 s, back to normal elsewhere.
+const ffaWatch={next:0,on:false,fails:0};
+function watchFFA(session){const now=performance.now();if(!session.ffaFriends||now<ffaWatch.next||ffaWatch.fails>=5)return;ffaWatch.next=now+3000;
+ let name=ffaWatch.serverName||'';if(!name)try{const g=session.liveObjects('GameReplicationInfo',['ServerName']).filter(o=>!/^Entry\./i.test(o.path)&&!/\.Default__/.test(o.path));name=g.length?String(g[g.length-1].values.ServerName||''):'';}catch{}
+ const want=/deathmatch|\bffa\b/i.test(name);if(want===ffaWatch.on)return;
+ let r;try{r=session.ffaFriends(want);}catch(err){r={ok:false,error:String(err&&err.message||err)};}
+ if(r.ok){ffaWatch.on=want;self.postMessage({status:'LOG',line:'[ffa] '+(want?'everyone is an enemy ('+name+')':'teams back to normal')});return;}
+ if(++ffaWatch.fails>=5)self.postMessage({status:'LOG',line:'[ffa] off: '+r.error});}
 function watchSession(session){
- watchRankIcons(session);watchGrenadeRule(session);watchScoreTab(session);try{session.clearBusy?.();}catch{}
+ watchRankIcons(session);watchGrenadeRule(session);watchScoreTab(session);watchFFA(session);try{session.clearBusy?.();}catch{}
  if(!exitReported&&session.exitRequested?.()){exitReported=true;self.postMessage({status:'LEAVE',reason:'exit'});}
  if(++menuWatch.frames%8||!session.readObject||!session.objectClass)return;
  try{if(!menuWatch.ctrl||!/GUIController$/.test(session.objectClass(menuWatch.ctrl)||'')){menuWatch.ctrl=0;const now=performance.now();if(now-menuWatch.scanAt<5000)return;menuWatch.scanAt=now;
@@ -120,7 +130,7 @@ function runLive(session,fpsLimit){
 }
 // SetGammaRamp: 3x256 16-bit entries -> 3x64 values 0..1 for the page's SVG filter (what fullscreen D3D9 does on the GPU).
 globalThis.aacGamma=ramp=>{const pick=c=>Array.from({length:64},(_,i)=>+(ramp[c*256+Math.round(i*255/63)]/65535).toFixed(4));self.postMessage({status:'GAMMA',r:pick(0),g:pick(1),b:pick(2)});};
-self.onmessage=async ({data})=>{
+self.onmessage=async ({data})=>{if(data&&data.canvas&&typeof data.serverName==='string')ffaWatch.serverName=data.serverName;
  if(data&&data.kind==='snapshot'){if(liveSession)wantSnap=true;else self.postMessage({status:'SNAPSHOT',blob:null});return;}
  if(data&&data.kind){applyInput(data);return;}
  if(started)return;started=true;
