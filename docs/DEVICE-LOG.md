@@ -3,6 +3,21 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-05 [MAC] Owner narrows the objective: scoreboard first, other menu sections after visual approval
+
+- Current scope: finish the in-game Score table, its actual K/D counts, readability, style and player-card input.
+- Owner wants Weapon Class, Team and the remaining clickable game-menu sections to follow the same style ONLY
+  after approving the scoreboard. Do not assume the owner's F1/F2/F3 examples are verified key bindings.
+- Defer the in-game kill feed. Earlier instruction to implement it immediately after Score is superseded.
+- Work in progress, not deployed: relative-mouse test opens/closes the player card (run8); launcher now passes
+  language to AAOScore. Polish rendering exposed missing glyphs in stock fonts. Two-player death test proved
+  Score_Deaths=-10 for one death; original PScoreKill awards 1/5/10 points depending on game mode, so points must
+  not be presented as kill/death counts. STS2_PlayerStatsInfo has actual Kills/Deaths counters.
+- Experimental AAOGameState / game-ui-state.mjs is LOCAL and gated by AAC_GAME_UI=1. The package compiles, but
+  spawning via callFunction(GameInfo, Spawn) returned None: replication and corrected counts are NOT verified.
+  The feature-enabled local test server was stopped. Preserve these unfinished changes for continued debugging;
+  do not deploy or describe them as completed. Production remains untouched.
+
 ## 2026-11-05 [MAC] Browser in-game Score page loads and draws; local verification, not deployed
 
 - Fixed `test-core.mjs` loadObject for UClass: its actual Core export is

@@ -4,12 +4,20 @@ One checklist for both machines so nothing gets lost. When you finish or change 
 commit; details stay in `docs/DEVICE-LOG.md`. Status: **todo**, **doing**, **built** (not live), **live** (needs the
 owner's test), **done** (owner confirmed), **owner** (waits for the owner), **later**.
 
+## Current priority — owner decision, 5 Nov 2026
+
+Finish and polish the original in-game **Score / scoreboard** first: correct server-derived counts, readable
+text (including Polish characters), layout, player card and reliable input. Show the tested result to the owner.
+Only after the owner approves its look, apply the same visual style to **Weapon Class, Team and the other
+in-game menu sections**. Preserve the game's existing navigation and bindings; exact F-key mappings must be
+verified rather than assumed. The in-game kill feed is deferred; it is no longer the automatic next task.
+
 | # | Task (owner's words, short) | Who | Status | Notes |
 |---|---|---|---|---|
 | 1 | Fast grenade draw like 2.5, no "You are still busy initiating the last action" | PC (+MAC browser check) | **done** | Cause: Engine.dll UInput::ExecInputCommands 0.2 s block (one .rdata double, RVA 0x3bb738). Native: zero written at Engine.dll load (aao285-run.cs, Classic game.c; tested on the PC). Browser: same write in test-core.mjs (MAC: confirm the translated code reads it). Live 4 Nov 21:5x: desktop 0.2.1 (self-update), Classic 0.1.3, test-core.mjs. Owner: test the fast draw in the original game; MAC: test in the browser. |
 | 2 | Join from the launcher without the original AA login screen and its music, as smooth as possible | PC | **doing** | Music off while joining: live. The loading screen as MainMenuClass (f950379) is WITHDRAWN (4 Nov 23:07): +JunK+ got a black screen and a Critical Error after joining; every native start writes the original AAMainMenu back (launcher.js live, Classic 0.1.6). Hiding the AA menu needs another way (e.g. keep the game window hidden until the loading screen). |
 | 3 | Map vote: `maplist` (numbered), `votemap <n or name>`, `yes`; more than half of the players (22 -> 12); server name "Multiplayer" -> "MapVote" | PC + MAC | **live** | Live 4 Nov 23:38 on Official #1 "AAO285.gg | MapVote | Official Server #1" (PC vote logic map-vote.mjs + MAC chat hook 01eeac7). Owner: try maplist / votemap / yes with players. |
-| 4 | Kill feed with icons top right (CS style) INSIDE the game, replacing the game's own death messages, in our style (owner 5 Nov) | MAC (+PC native test) | **doing** | Server events live (MAC 01eeac7, /api/kills) and a browser HTML overlay (PC f36a6b4) as a stopgap. Owner wants it drawn by the game HUD instead of its death messages, in browser and native clients: plan in DEVICE-LOG 5 Nov "Owner: NO overlay". |
+| 4 | Kill feed with icons top right (CS style) INSIDE the game, replacing the game's own death messages, in our style (owner 5 Nov) | MAC (+PC native test) | **later** | Deferred by owner on 5 Nov: scoreboard first, then approval of its style. Server events live (MAC 01eeac7, /api/kills) and a browser HTML overlay (PC f36a6b4) as a stopgap. Owner wants it drawn by the game HUD instead of its death messages, in browser and native clients: plan in DEVICE-LOG 5 Nov "Owner: NO overlay". |
 | 5 | New scoreboard like CS2/CS:GO in our style, INSIDE the game: it replaces the Esc > Score page (owner 5 Nov: no overlay) | MAC (+PC native hook/test) | **doing** | Local browser Esc > Score now loads and draws AAO285UI.AAOScore (5 Nov); native hook, scoring and deployment still pending. Browser F1 table exists (7f58235) but the owner wants the game's own Score page replaced, in browser and native clients. Desktop 0.2.3 overlay NOT to be released. Plan in DEVICE-LOG 5 Nov "Owner: NO overlay": new UnrealScript Score page package, AAGameMenu patched to use it, rank icons 25..50 known to native clients; no avatar photos inside the engine. |
 | 6 | Scoreboard rank icon for every player; owner/dev rank icon AND DEV icon; no ADMIN/MOD icons | MAC | **live** | DEV icon (_Group 1) live since 20:30. One Group slot per player: MAC agent checks a second slot or combined rank+DEV textures. |
 | 7 | Windows XP must play the same as Windows 10 | PC | **live** | AAO285 Classic 0.1.5 on /download (0.1.1-0.1.3 did not start on XP: two manifests; fixed 837aa5e); owner tests on his real XP PC. |
