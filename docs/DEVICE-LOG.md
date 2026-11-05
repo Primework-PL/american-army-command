@@ -3,6 +3,17 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-05 [MAC] Partial current profile samples; idle disconnect excluded
+
+- Profile8eb44d03 on Urban_Assault at1280x960: phase1 no atlas text17FPS,
+  phase3 no button surfaces14FPS, phase5 native controls45FPS, phase0 full14FPS.
+  Phase2(no Score surfaces) and phase4(chrome-only) still need collection. Screens
+  /tmp/aac-profile-current-1.png and /tmp/aac-profile-current-5.png retained.
+- Session later displayed prelogin116FPS; EXCLUDED from all comparisons. Server log
+  confirms Kicking HumanController IdleRounds and SBraim7 left; server remained live.
+- Reloaded/rejoined same diagnostic server10.88.0.57, now loading. Do not restart server.
+  Continue missing phases2/4. These are observational samples, not final benchmark.
+
 ## 2026-11-05 [MAC] Current diagnostic fixture installed
 
 - Corrected diagnostic caption injection and phase5 background suppression; renamed
