@@ -54,7 +54,13 @@ class AAOFlags extends Object;
 var string Code[{count}];
 var Texture Atlas[{count}];
 var FinalBlend Blend[{count}];
-static function bool Draw(Canvas C, string Country, float X, float Y, byte Alpha)
+static function bool HasFlag(string Country)
+{{
+ local int I;
+ for (I=0;I<{count};I++) if (default.Code[I] == Caps(Country)) return true;
+ return false;
+}}
+static function bool Draw(Canvas C, string Country, float X, float Y, byte Alpha, optional float W, optional float H)
 {{
  local int I;
  local byte OldStyle;
@@ -71,7 +77,9 @@ static function bool Draw(Canvas C, string Country, float X, float Y, byte Alpha
  }}
  OldStyle=C.Style; OldColor=C.DrawColor;
  C.Style=1; C.DrawColor=class'Canvas'.static.MakeColor(255,255,255,Alpha);
- C.SetPos(X,Y); C.DrawTile(default.Blend[I],18,12,0,0,54,36);
+ if (W <= 0) W = 18;
+ if (H <= 0) H = 12;
+ C.SetPos(X,Y); C.DrawTile(default.Blend[I],W,H,0,0,54,36);
  C.Style=OldStyle; C.DrawColor=OldColor;
  return true;
 }}

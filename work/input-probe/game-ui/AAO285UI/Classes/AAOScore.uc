@@ -35,6 +35,9 @@ var AAOGameState SharedState;
 
 // what the last frame drew, for clicks
 var float RowTop[64], RowBottom[64], RowLeft, RowRight;
+var float RowStartX[64], RowEndX[64];
+var float SpectatorHeight, SpecMoreL, SpecMoreT, SpecMoreR, SpecMoreB;
+var int SpecStart, SpecNext;
 var PlayerReplicationInfo RowPRI[64];
 var int NumRows;
 var PlayerReplicationInfo CardPRI;
@@ -540,6 +543,7 @@ function float DrawTeam(Canvas C, float X, float Y, float W, int Team, string La
 			RowTop[NumRows] = CY;
 			RowBottom[NumRows] = CY + RowH;
 			RowPRI[NumRows] = P;
+   RowStartX[NumRows] = X; RowEndX[NumRows] = X + W;
 			NumRows++;
 		}
   DrawingDeadRow = false;
@@ -613,14 +617,90 @@ function CollectSpectators(out array<PlayerReplicationInfo> List)
  }
 }
 
+// Measure and draw with the same geometry. Two wrapped rows, then native paging.
+function float SpectatorStrip(Canvas C, float L, float Y, float W, bool bDraw)
+{
+ local array<PlayerReplicationInfo> List;
+ local PlayerReplicationInfo P;
+ local int I, Slot, R, SavedFace;
+ local float X, DY, CW, NW, NH, HW, HH, TX, BadgeW;
+ local string Country, NameText;
+ local bool HasFlag;
+ local Texture RankIcon;
+ local color StripColor, ChipColor;
+ CollectSpectators(List);
+ if (bDraw) { SpecMoreR=0; SpecNext=0; }
+ if (List.Length == 0) { SpecStart=0; return 0; }
+ if (SpecStart >= List.Length) SpecStart=0;
+ SavedFace=TypeFace; TypeFace=1;
+ X=L+115; DY=8;
+ StripColor=class'Canvas'.static.MakeColor(255,255,255,9);
+ ChipColor=class'Canvas'.static.MakeColor(255,255,255,15);
+ if (bDraw)
+ {
+  Panel(C,L,Y,W,SpectatorHeight,8,StripColor);
+  TypeFace=5; Txt(C,"SPECTATORS",L+10,Y+15,class'Canvas'.static.MakeColor(163,191,107,255)); TypeFace=1;
+ }
+ for (I=SpecStart; I<List.Length; I++)
+ {
+  P=List[I]; Country=""; Slot=CountSlot(P);
+  if (Slot>=0) Country=SharedState.GetCountry(Slot);
+  HasFlag=class'AAOFlags'.static.HasFlag(Country);
+  TypeFace=3; Measure(C,string(P._iTrust),HW,HH); TypeFace=1;
+  BadgeW=0; if (P.bAdmin) BadgeW=52; else if (IsDev(P)) BadgeW=40;
+  NameText=Fit(C,P.PlayerName,FMax(30,FMin(190,W-250-BadgeW)));
+  Measure(C,NameText,NW,NH);
+  CW=20+18+8+HW+8+NW+BadgeW;
+  if (HasFlag) CW+=24;
+  if (X+CW>L+W-100) { X=L+10; DY+=38; }
+  if (DY>46) break;
+  if (bDraw)
+  {
+   Panel(C,X,Y+DY,CW,28,6,ChipColor); TX=X+10;
+   if (HasFlag) { class'AAOFlags'.static.Draw(C,Country,TX,Y+DY+8,255,16,11); TX+=24; }
+   R=RankOf(P._iTrust); if (IsDev(P)) R+=13;
+   if (R>=13) RankIcon=RankDevTex[R-13]; else RankIcon=RankTex[R];
+   if (RankBlend[R]==None)
+   {
+    RankBlend[R]=new class'FinalBlend';
+    RankBlend[R].Material=RankIcon;
+    RankBlend[R].FrameBufferBlending=FB_AlphaBlend;
+    RankBlend[R].ZWrite=false; RankBlend[R].ZTest=false;
+   }
+   C.Style=1; C.DrawColor=class'Canvas'.static.MakeColor(255,255,255,255);
+   C.SetPos(TX,Y+DY+5); C.DrawTile(RankBlend[R],18,18,0,0,RankIcon.USize,RankIcon.VSize); TX+=26;
+   TypeFace=3; Txt(C,string(P._iTrust),TX,Y+DY+(28-HH)/2,cHonor); TX+=HW+8;
+   TypeFace=1; Txt(C,NameText,TX,Y+DY+(28-NH)/2,cText); TX+=NW+8;
+   if (P.bAdmin) PlayerTag(C,"ADMIN",TX,Y+DY+5,cGold);
+   else if (IsDev(P)) PlayerTag(C,"DEV",TX,Y+DY+5,cDev);
+   if (NumRows<64)
+   {
+    RowPRI[NumRows]=P; RowTop[NumRows]=Y+DY; RowBottom[NumRows]=Y+DY+28;
+    RowStartX[NumRows]=X; RowEndX[NumRows]=X+CW; NumRows++;
+   }
+  }
+  X+=CW+10;
+ }
+ if (bDraw && (I<List.Length || SpecStart>0))
+ {
+  SpecNext=I; if (I>=List.Length) SpecNext=0;
+  SpecMoreL=L+W-90; SpecMoreR=L+W-10; SpecMoreT=Y+8; SpecMoreB=Y+36;
+  Panel(C,SpecMoreL,SpecMoreT,80,28,6,ChipColor);
+  TypeFace=5;
+  if (SpecNext==0) Txt(C,"FIRST",SpecMoreL+12,Y+14,cText2);
+  else Txt(C,"MORE",SpecMoreL+12,Y+14,cText2);
+ }
+ TypeFace=SavedFace;
+ return FMin(DY,46)+36;
+}
+
 function DrawTable(Canvas C, float L, float T0, float W, float H)
 {
 	local PlayerReplicationInfo Me;
-	local int i, NSpec;
- local array<PlayerReplicationInfo> Spectators;
+
 	local float Y, TH;
 	local string MapTitle;
-	local string Spec;
+
 	local GameReplicationInfo GRI;
 
 	NumRows = 0;
@@ -648,21 +728,9 @@ function DrawTable(Canvas C, float L, float T0, float W, float H)
  Y = DrawTeam(C, L, Y, W, 0, TeamLabel(0, Repl(T("sb2TeamN"), "{n}", "1")), cRed, Me);
  Y = DrawTeam(C, L, Y + 14, W, 1, TeamLabel(1, Repl(T("sb2TeamN"), "{n}", "2")), cBlue, Me);
 
- // Use explicit replicated spectator state, not all unassigned/joining players.
- CollectSpectators(Spectators);
- NSpec = Spectators.Length;
- for (i=0; i<NSpec; i++)
- {
-  if (i>0) Spec = Spec $ ", ";
-  Spec = Spec $ Spectators[i].PlayerName;
- }
-	SetFont(C, "AAFontSmall");
-	if (NSpec > 0)
-	{
-		Txt(C, T("sb2Spectators") $ ": " $ Fit(C, Spec, W - 200), L + 4, Y + 4, cMuted);
-		Y += TextH(C) * 1.4;
-	}
-	Txt(C, T("sb2HintGame"), L + 4, Y + 4, cMuted);
+ if (SpectatorHeight>0) SpectatorStrip(C,L,Y+10,W,true);
+ else { SpecMoreR=0; SetFont(C,"AAFontSmall"); TxtR(C,"Click a player for quick actions",L+W,Y+6,cMuted); }
+
 }
 
 // ---- player card ----------------------------------------------------------------------------------------------
@@ -693,7 +761,10 @@ function DrawCard(Canvas C, float L, float T0, float W, float H)
  if (AnchorY < 0) { CardPRI = None; return; }
  CardW = FMin(380, W);
  CardH = 238;
- CardL = FClamp(RowLeft + 150, L, L + W - CardW);
+ if (P.bIsSpectator || P.bOnlySpectator)
+  CardL = FClamp(RowStartX[I] + 10, L, L + W - CardW);
+ else
+  CardL = FClamp(RowLeft + 150, L, L + W - CardW);
  CardT = AnchorY + 4;
  if (CardT + CardH > T0 + H) CardT = RowTop[I] - CardH - 4;
  CardT = FMax(T0, CardT);
@@ -887,7 +958,7 @@ function LayoutMenuChrome(Canvas C)
 // ---- frame / input --------------------------------------------------------------------------------------------
 function bool InternalOnDraw(Canvas C)
 {
-	local float L, T0, W, H, Edge, BottomReserve, TH, HeaderH, PanelH, PadX, PadY;
+	local float L, T0, W, H, Edge, BottomReserve, TH, HeaderH, PanelH, PadX, PadY, BottomContent;
 	local int I, N0, N1, Slots, BaseRows, Extra0, Extra1;
 	local GameReplicationInfo GRI;
 	local byte OldStyle;
@@ -930,14 +1001,17 @@ function bool InternalOnDraw(Canvas C)
  if (C.SizeX <= 1100 || C.SizeY <= 800) { PadX = 16; PadY = 14; }
  if (C.SizeX <= 1100 || C.SizeY <= 800) TableRowH = 24;
  else TableRowH = 28;
+ SpectatorHeight=SpectatorStrip(C,L+PadX,0,W-2*PadX,false);
+ BottomContent=TH*3;
+ if (SpectatorHeight>0) BottomContent=SpectatorHeight+10;
  BaseRows = Max(1, int((TeamMinHeight(C) - 16 - TH * 1.6) / TableRowH));
- Slots = Max(0, int((H - 2 * PadY - HeaderH - 14 - TH * 3 - 2 * TeamMinHeight(C)) / TableRowH));
+ Slots = Max(0, int((H - 2 * PadY - HeaderH - 14 - BottomContent - 2 * TeamMinHeight(C)) / TableRowH));
  Extra0 = Min(Max(0, N0 - BaseRows), Slots / 2);
  Extra1 = Min(Max(0, N1 - BaseRows), Slots - Extra0);
  Extra0 = Min(Max(0, N0 - BaseRows), Slots - Extra1);
  TeamCapacity[0] = Min(Max(N0, 1), BaseRows + Extra0);
  TeamCapacity[1] = Min(Max(N1, 1), BaseRows + Extra1);
- PanelH = FMin(H, 2 * PadY + HeaderH + 14 + TH * 3 +
+ PanelH = FMin(H, 2 * PadY + HeaderH + 14 + BottomContent +
   FMax(TeamMinHeight(C), 16 + TH * 1.6 + TableRowH * TeamCapacity[0]) +
   FMax(TeamMinHeight(C), 16 + TH * 1.6 + TableRowH * TeamCapacity[1]));
  // Reference vertically centres panels shorter than the available viewport frame.
@@ -1006,10 +1080,10 @@ function bool InternalOnClick(GUIComponent Sender)
    return true;
   CardPRI = None;
 	}
-	if (MX < RowLeft || MX > RowRight)
-		return false;
+ if (SpecMoreR>0 && MX>=SpecMoreL && MX<=SpecMoreR && MY>=SpecMoreT && MY<=SpecMoreB)
+ { SpecStart=SpecNext; CardPRI=None; return true; }
 	for (i = 0; i < NumRows; i++)
-		if (MY >= RowTop[i] && MY < RowBottom[i])
+		if (MY >= RowTop[i] && MY < RowBottom[i] && MX >= RowStartX[i] && MX <= RowEndX[i])
 		{
 			CardPRI = RowPRI[i];
 			return true;

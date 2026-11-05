@@ -3,6 +3,8 @@
 class AAOLayoutFixture extends Mutator;
 var PlayerReplicationInfo Fixtures[32];
 var bool LoggedCountries;
+var PlayerReplicationInfo Spectators[12];
+var PlayerReplicationInfo Joining;
 function PostBeginPlay()
 {
  Super.PostBeginPlay();
@@ -40,7 +42,40 @@ function Timer()
    if (G.PRIArray[J] == P) Found = true;
   if (!Found) G.AddPRI(P);
  }
- Log("AAO LAYOUT FIXTURE: 32 synthetic players; local visual test only");
+ // Explicit spectator flags exercise both accepted states. A teamless joining
+ // actor below must not appear merely because it has no team.
+ for (I=0; I<12; I++)
+ {
+  P=Spawn(class'PlayerReplicationInfo');
+  if (P==None) continue;
+  Spectators[I]=P;
+  P.PlayerID=20000+I;
+  P.PlayerName="TEST_SPEC_" $ string(I+1);
+  if (I==2) P.PlayerName="TEST_SPEC_Long_Name_For_Chip_Ellipsis";
+  P.Team=None;
+  P.bIsSpectator=I%2==0;
+  P.bOnlySpectator=I%2!=0;
+  P._iTrust=10+I*8;
+  P.bAdmin=I==0;
+  Found=false;
+  for (J=0; J<G.PRIArray.Length; J++)
+   if (G.PRIArray[J]==P) Found=true;
+  if (!Found) G.AddPRI(P);
+ }
+ Joining=Spawn(class'PlayerReplicationInfo');
+ if (Joining!=None)
+ {
+  Joining.PlayerID=21000;
+  Joining.PlayerName="TEST_JOINING_NOT_SPECTATOR";
+  Joining.Team=None;
+  Joining.bIsSpectator=false;
+  Joining.bOnlySpectator=false;
+  Found=false;
+  for (J=0; J<G.PRIArray.Length; J++)
+   if (G.PRIArray[J]==Joining) Found=true;
+  if (!Found) G.AddPRI(Joining);
+ }
+ Log("AAO LAYOUT FIXTURE: 32 team players, 12 spectators, 1 joining; local only");
 }
 // Synthetic country coverage, invoked only by the fixture build's state timer.
 function PopulateCountries(AAOGameState GameState)
@@ -59,6 +94,13 @@ function PopulateCountries(AAOGameState GameState)
   GameState.SetCountry(Fixtures[I],Codes[I%20]);
   if (!LoggedCountries) Log("AAO FLAG SOURCE " $ Fixtures[I].PlayerName $ " slot=" $ GameState.PlayerSlot(Fixtures[I]) $ " code=" $ GameState.GetCountry(GameState.PlayerSlot(Fixtures[I])));
  }
+ // Slots 16..27 leave space for the real local test client and team fixtures.
+ for (I=0; I<12; I++)
+ {
+  if (Spectators[I]==None) continue;
+  GameState.UpdatePlayer(16+I,Spectators[I],-1,-1);
+  GameState.SetCountry(Spectators[I],Codes[(I+12)%20]);
+ }
  LoggedCountries = Fixtures[0] != None;
 }
 function Destroyed()
@@ -66,6 +108,9 @@ function Destroyed()
  local int I;
  for (I = 0; I < 32; I++)
   if (Fixtures[I] != None) Fixtures[I].Destroy();
+ for (I=0; I<12; I++)
+  if (Spectators[I]!=None) Spectators[I].Destroy();
+ if (Joining!=None) Joining.Destroy();
  Super.Destroyed();
 }
 defaultproperties
