@@ -3,6 +3,12 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-05 [MAC] First live native flag render — partial, needs diagnosis
+
+- Joined local fixture server 10.88.0.100 / native127.0.0.1:35716 through Chrome on port8945. New package loaded and Score opened in the running game at the existing1024x768 resolution.
+- Visible native flags for TEST7 onwards include FR/GB/HU/IT/LT/NL/PL/PT/SE; dead-row flags fade and names move right. First six fixture rows show no flag despite assigned supported codes. This is a real failing observation, not a complete visual pass; investigate replicated state/lookup before claiming all flags work.
+- Runtime remains active in exec56845. Browser tab1960151567 retained for continuation. Snapshot /tmp/aac-native-flags-first-run.png. Synthetic data only; no authenticated-country end-to-end or original-client validation yet. FPS varied6–15; no performance improvement claimed.
+
 ## 2026-11-05 [MAC] Local flag coverage fixture installed for visual testing
 
 - Added test-only synthetic country assignment covering all 18 supplied flags plus empty/unsupported codes. build.py injects the call only into the scratch AAOGameState for --layout-fixture; normal source and builds contain no synthetic metadata.
