@@ -52,7 +52,7 @@
   box.innerHTML = `
   <div class="wrap foot-main">
     <div class="foot-brandcol">
-      <a class="foot-brand" href="/" aria-label="AAO285"><img src="/assets/img/aao285-emblem.png" alt="" class="foot-emblem" width="72" height="72">
+      <a class="foot-brand" href="/" aria-label="AAO285"><picture><source srcset="/assets/img/aao285-emblem-144.webp" type="image/webp"><img src="/assets/img/aao285-emblem.png" alt="" class="foot-emblem" width="72" height="72" loading="lazy" decoding="async"></picture>
         <span class="foot-word"><span class="wordmark" aria-hidden="true"><span class="wm-aao">AAO</span><span class="wm-285">285</span></span><small>America's Army 2.8.5</small></span></a>
       <p class="foot-pitch" data-f="pitch">${T.en.pitch}</p>
       <span class="foot-tag" data-f="tag">${T.en.tag}</span>
