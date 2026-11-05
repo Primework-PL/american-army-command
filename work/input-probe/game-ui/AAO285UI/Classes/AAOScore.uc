@@ -196,7 +196,7 @@ function NumR(Canvas C, string S, float RightX, float Y, color Col)
 {
  local int SavedFace;
  SavedFace = TypeFace;
- if (C.ClipX <= 1100 || C.ClipY <= 800) TypeFace = 3;
+ if (C.SizeX <= 1100 || C.SizeY <= 800) TypeFace = 3;
  else TypeFace = 2;
  TxtR(C, S, RightX, Y, Col);
  TypeFace = SavedFace;
@@ -219,9 +219,9 @@ function SetFont(Canvas C, string FontName)
  local GUIFont F;
  // Keep the original font available solely for names outside atlas coverage.
  F = Controller.GetMenuFont(FontName);
- if (F != None) C.Font = F.GetFont(C.ClipX);
+ if (F != None) C.Font = F.GetFont(C.SizeX);
  if (FontName == "AAFontHeader" || FontName == "AAFontLarge") TypeFace = 4;
- else if (C.ClipX <= 1100 || C.ClipY <= 800) TypeFace = 1;
+ else if (C.SizeX <= 1100 || C.SizeY <= 800) TypeFace = 1;
  else TypeFace = 0;
 }
 function string Fit(Canvas C, string S, float MaxW)
@@ -350,7 +350,7 @@ function CollectTeam(int Team, out array<PlayerReplicationInfo> Out)
 
 function float TeamMinHeight(Canvas C)
 {
- if (C.ClipX <= 1100 || C.ClipY <= 800) return 150;
+ if (C.SizeX <= 1100 || C.SizeY <= 800) return 150;
  return 170;
 }
 
@@ -391,7 +391,7 @@ function float DrawTeam(Canvas C, float X, float Y, float W, int Team, string La
  HeadH = 8;
  BadgeX = X;
  BadgeW = 128; BadgeGap = 18; EmblemSize = 96;
- if (C.ClipX <= 1100 || C.ClipY <= 800)
+ if (C.SizeX <= 1100 || C.SizeY <= 800)
  { BadgeW = 96; BadgeGap = 12; EmblemSize = 76; }
  X += BadgeW + BadgeGap;
  W -= BadgeW + BadgeGap;
@@ -889,7 +889,7 @@ function bool InternalOnDraw(Canvas C)
 	HeaderH = 64;
  PadX = 24; PadY = 20;
  if (C.SizeX <= 1100 || C.SizeY <= 800) { PadX = 16; PadY = 14; }
- if (C.ClipX <= 1100 || C.ClipY <= 800) TableRowH = 24;
+ if (C.SizeX <= 1100 || C.SizeY <= 800) TableRowH = 24;
  else TableRowH = 28;
  BaseRows = Max(1, int((TeamMinHeight(C) - 16 - TH * 1.6) / TableRowH));
  Slots = Max(0, int((H - 2 * PadY - HeaderH - 14 - TH * 3 - 2 * TeamMinHeight(C)) / TableRowH));

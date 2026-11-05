@@ -3,6 +3,20 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-05 [MAC] Consistent viewport-based scoreboard breakpoint
+
+- AAOScore still used Canvas.ClipX/ClipY in six font/row/team sizing decisions while
+  outer frame and chrome used SizeX/SizeY. Clipping dimensions can differ from viewport,
+  making normal frame use compact internals. Changed all six to full viewport size,
+  including fallback engine font selection. Breakpoint remains1100x800 (either axis).
+- UCC fixture succeeds2407 lines332 statements; candidate SHA256
+  f413bdab01dadeeda1c909c94adcad090a4375a693133894dbfd53c97d10710d.
+- Full npm test passed exit0 (/tmp/aac-resolution-tests.log).
+- Not installed yet; runtime remains fca2862a. Requires normal/compact visual checks.
+- Text performance inspection: AAOType already indexes glyph metrics directly (no
+  linear glyph lookup). Fit repeatedly measures shortened strings; potential optimization
+  still to investigate. No FPS improvement claimed from breakpoint correction.
+
 ## 2026-11-05 [MAC] Native navigation glass background verified
 
 - Previously stalled browser join progressed without another server restart; engine/map
