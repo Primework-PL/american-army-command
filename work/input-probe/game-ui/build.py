@@ -55,7 +55,7 @@ shutil.copy(generated/'AAOType.uc',dst/'AAOType.uc')
 shutil.copy(generated/'AAOArt.uc',dst/'AAOArt.uc')
 
 # Diagnostic instrumentation exists only in scratch sources and an explicitly named artifact.
-# Cycle complete menu / no atlas text / no scoreboard surfaces every 20 seconds.
+# Cycle isolated rendering stages every 20 seconds; preserve data and actions.
 if '--profile-layout' in sys.argv:
  font=dst/'AAOType.uc';t=font.read_text()
  t=t.replace('var Texture Atlas[12];','var bool ProfileHideText;\nvar Texture Atlas[12];')
@@ -64,13 +64,21 @@ if '--profile-layout' in sys.argv:
  score=dst/'AAOScore.uc';t=score.read_text()
  t=t.replace('var config string Lang;', 'var config string Lang;\nvar int ProfilePhase;')
  t=t.replace(' local int I;\n if (DrawingDeadRow)', ' local int I;\n if (ProfilePhase == 2) return None;\n if (DrawingDeadRow)',1)
- t=t.replace(' ApplyMenuStyle();', """ ProfilePhase = int(PlayerOwner().Level.TimeSeconds / 20) % 3;
+ t=t.replace(' ApplyMenuStyle();', """ ProfilePhase = int(PlayerOwner().Level.TimeSeconds / 20) % 6;
  class'AAOType'.default.ProfileHideText = ProfilePhase == 1;
+ class'AAOMenuStyle'.default.ProfileHideSurface = ProfilePhase == 3 || ProfilePhase == 5;
+ class'AAOMenuStyle'.default.ProfileHideCaption = ProfilePhase == 5;
  C.SetPos(12, 42);
  C.DrawColor = class'Canvas'.static.MakeColor(255,255,255,255);
- C.DrawText("LOCAL PROFILE: " $ ProfilePhase $ " (0 full / 1 no text / 2 no surfaces)", false);
+ C.DrawText("LOCAL PROFILE: " $ ProfilePhase $ " (0 full / 1 no text / 2 no panels / 3 no buttons / 4 chrome / 5 empty)", false);
  ApplyMenuStyle();""",1)
+ t=t.replace(' // Reference viewport frame:', ' if (ProfilePhase >= 4) return true;\n // Reference viewport frame:',1)
  score.write_text(t)
+ style=dst/'AAOMenuStyle.uc';t=style.read_text()
+ t=t.replace('var bool bExitAction;', 'var bool bExitAction;\nvar bool ProfileHideSurface, ProfileHideCaption;')
+ t=t.replace(' StateIndex = Clamp(MenuState,0,4);', ' if (default.ProfileHideSurface) return true;\n StateIndex = Clamp(MenuState,0,4);',1)
+ t=t.replace(' Text = Caps(Text);', ' if (default.ProfileHideCaption) return true;\n Text = Caps(Text);',1)
+ style.write_text(t)
 
 textures=GAME/'AAO285UI/Textures';textures.mkdir(exist_ok=True)
 for f in generated.glob('*.tga'):shutil.copy(f,textures/f.name)

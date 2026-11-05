@@ -3,6 +3,18 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-05 [MAC] Separate chrome and scoreboard profiling stages
+
+- Expanded local profile cycle to6 phases: previous0full/1no atlas text/2no scoreboard surfaces;
+  3skip custom button surfaces; 4skip scoreboard body while retaining chrome; 5skip scoreboard body plus
+  custom button surfaces/captions. Original native control processing stays active. This narrows remaining cost.
+- Profile artifact44e49d2a (17112140 bytes) compiles successfully2243 lines307 statements. Not yet installed:
+  active isolated server/browser still3612242d three-phase diagnostic. Do not report six-phase measurements yet.
+- Built normal artifact678b3822 (17107495 bytes), compiler success2135 lines291 statements. Verified generated
+  normal sources exclude ProfileHide/ProfilePhase and AAOLayoutFixture class entirely. No public deployment.
+- Full npm test exit0 (/tmp/aac-profile-six-tests.log), diff check passes. Next: install six-phase fixture,
+  compare chrome vs table body with fixed camera, then restore regular fixture before visual owner review.
+
 ## 2026-11-05 [MAC] Native rendering component comparison
 
 - Added --profile-layout build flag, rejected unless --layout-fixture is also supplied. Diagnostic changes
