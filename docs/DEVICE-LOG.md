@@ -3,6 +3,12 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-05 [MAC] Native player-card Battle Buddy action built
+
+- Card now draws an action using native chrome and routes an intentional click through the original Battle Buddy button delegate. Revalidates selected PRI presence, non-self identity, nonempty AuthUserName, matching native combo selection and native enabled state at click time. Synthetic preview actors remain ineligible.
+- Native preview compile PASS: a78799c96526716dc27f1d7b1da66bff50e8bed281beea35c50f0191e47d88b3,18548932 bytes (/tmp/aac-card-buddy-build.log). Not installed or visually verified yet. Existing runtime remains sparse diagnostic; no public deployment and no buddy requests sent.
+- Root npm test PASS (exit0; /tmp/aac-card-buddy-tests.log), git diff --check PASS. Full card design/actions and original-client verification remain incomplete. Button placement requires comparison against reference in running game before claiming fidelity.
+
 ## 2026-11-05 [MAC] Sparse roster and country card verified at1024x768
 
 - Installed sparse eb8c0254 into isolated runtime/files.json; only previous preview PID26836 restarted, new exec61656/relay10.88.0.126. Both AAC_HONOR_SYNC=0 and AAC_BADGE_SYNC=0. Restored browser resolution from1680x1050 to original1024x768 through launcher and rejoined; DOM canvas confirms1024x768.

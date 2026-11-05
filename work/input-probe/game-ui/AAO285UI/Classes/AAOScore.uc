@@ -788,6 +788,18 @@ function Stat(Canvas C, float X, float Y, float W, string Label, string Value)
  TypeFace = SavedFace;
 }
 
+// Revalidate identity and the native service state at draw and click time.
+function bool CardBuddyAvailable()
+{
+ if (CardPRI == None || CardPRI != BuddyPRI || PlayerOwner() == None) return false;
+ if (!Alive(CardPRI) || CardPRI.bDeleteMe || CardPRI == PlayerOwner().PlayerReplicationInfo) return false;
+ if (CardPRI.AuthUserName == "" || StyledPage == None ||
+     StyledPage.co_BattleBuddyChoices == None || StyledPage.b_BattleBuddyAction == None) return false;
+ SyncBuddySelection();
+ return StyledPage.co_BattleBuddyChoices.GetText() == CardPRI.AuthUserName &&
+  GetEnum(enum'XInterface.GUI.eMenuState', StyledPage.b_BattleBuddyAction.MenuState) != 'MSAT_Disabled';
+}
+
 function DrawCard(Canvas C, float L, float T0, float W, float H)
 {
  local PlayerReplicationInfo P;
@@ -795,7 +807,9 @@ function DrawCard(Canvas C, float L, float T0, float W, float H)
  local string Country, Details, TeamText;
  local float AnchorY, CW, DetailsX;
  local Texture Icon;
- local color Surface, AvatarColor;
+ local color Surface, AvatarColor, ActionInk;
+ local int ActionPalette;
+ local string ActionCaption;
  P = CardPRI;
  // Resolve the anchor every frame: sorting must not detach the card from its player.
  AnchorY = -1;
@@ -855,6 +869,18 @@ function DrawCard(Canvas C, float L, float T0, float W, float H)
  Stat(C, CardL + 14 + CW, CardT + 104, CW, "K / D", CountText(KillCount(P)) $ " / " $ CountText(DeathCount(P)));
  Stat(C, CardL + 14 + CW * 2, CardT + 104, CW, "Ping", string(int(P.Ping) * 4));
  SetFont(C, "AAFontSmall");
+ ActionPalette = 3; ActionInk = cMuted;
+ ActionCaption = "Battle Buddy";
+ if (CardBuddyAvailable())
+ {
+  ActionPalette = 0; ActionInk = cText;
+  ActionCaption = class'AAOMenuStyle'.static.CompactCaption(StyledPage.b_BattleBuddyAction.Caption);
+  if (Controller.MouseX >= CardL + 14 && Controller.MouseX <= CardL + CardW - 14 &&
+      Controller.MouseY >= CardT + 168 && Controller.MouseY <= CardT + 200)
+   ActionPalette = 1;
+ }
+ class'AAOChrome'.static.Draw(C, ActionPalette, CardL + 14, CardT + 168, CardW - 28, 32);
+ Txt(C, Fit(C, ActionCaption, CardW - 48), CardL + 24, CardT + 175, ActionInk);
  Txt(C, "Click outside to close", CardL + 16, CardT + CardH - 30, cMuted);
 }
 
@@ -1175,6 +1201,12 @@ function bool InternalOnClick(GUIComponent Sender)
 	{
 		if (MX >= BackL && MX <= BackR && MY >= BackT && MY <= BackB)
   { CardPRI = None; return true; }
+  if (MX >= CardL + 14 && MX <= CardL + CardW - 14 && MY >= CardT + 168 && MY <= CardT + 200)
+  {
+   if (CardBuddyAvailable())
+    StyledPage.b_BattleBuddyAction.OnClick(StyledPage.b_BattleBuddyAction);
+   return true;
+  }
   if (MX >= CardL && MX <= CardL + CardW && MY >= CardT && MY <= CardT + CardH)
    return true;
   CardPRI = None;
