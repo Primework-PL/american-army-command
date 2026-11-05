@@ -3,6 +3,13 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-05 [MAC] Client trace narrows missing flags to PRI lookup; candidate stable key
+
+- Exposed test-only AAO FLAG logs through the existing console debug route. Live client logs TEST7/9/11/13 and TEST8/10/12/14/16 with correct slots/countries; no logs for first six (trace executes only when CountSlot >=0). Thus failure is at state/PRI lookup, not simply absent flag textures. Unmapped PRI references are a hypothesis, not yet confirmed by direct slot dump.
+- Candidate adds PlayerKey (server PlayerID+1, zero empty) to replicated rows and falls back by this key ONLY for a row with unresolved/null PRI. Exact object reference still wins. Empty rows clear the key. Fixture now uses unique IDs10000..10031 rather than default0. Never match by nickname.
+- Candidate native build PASS: 491ac65ef0bd6634f54c98d007d50b0adce58f445512de08d1e760dd06144504,18526901bytes (/tmp/aac-flag-player-key-build.log). Not installed; need live comparison proving initial six flags recovered, and original native client check. Root tests /tmp/aac-flag-player-key-tests.log.
+- Runtime remains b3dd6c67, server exec15079, browser tab1960151567 retained. No public deployment.
+
 ## 2026-11-05 [MAC] Flag diagnostics narrow failure beyond server assignment
 
 - Fixture-only one-shot source/client trace added to distinguish absent metadata from rendering lookup. Old compiler rejects bool arrays; diagnostic guard uses byte[64]. Native build and root tests pass (/tmp/aac-flags-trace-build.log, /tmp/aac-flags-trace-tests.log).

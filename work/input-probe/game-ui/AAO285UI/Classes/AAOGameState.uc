@@ -5,6 +5,7 @@ class AAOGameState extends ReplicationInfo;
 struct PlayerRow
 {
  var PlayerReplicationInfo PRI;
+ var int PlayerKey; // PlayerID + 1; zero means an empty/unreceived row.
  var int Kills;
  var int Deaths;
  var string Country;
@@ -74,6 +75,8 @@ function UpdatePlayer(int Slot, PlayerReplicationInfo P, int K, int D)
  // A reused roster slot must never inherit the previous player's flag.
  if (Players[Slot].PRI != P || P == None) Players[Slot].Country = "";
  Players[Slot].PRI = P;
+ Players[Slot].PlayerKey = 0;
+ if (P != None && P.PlayerID >= 0) Players[Slot].PlayerKey = P.PlayerID + 1;
  Players[Slot].Kills = Max(-1, K);
  Players[Slot].Deaths = Max(-1, D);
 }
@@ -121,6 +124,11 @@ simulated function int PlayerSlot(PlayerReplicationInfo P)
  if (P == None) return -1;
  for (I = 0; I < 64; I++)
   if (Players[I].PRI == P) return I;
+ // A PRI reference can arrive before its actor channel is mapped on the client.
+ // PlayerID is server-assigned for this level; never use a display name fallback.
+ if (P.PlayerID >= 0)
+  for (I = 0; I < 64; I++)
+   if (Players[I].PRI == None && Players[I].PlayerKey == P.PlayerID + 1) return I;
  return -1;
 }
 simulated function int GetKills(int Slot)

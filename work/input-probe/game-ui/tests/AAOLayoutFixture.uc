@@ -22,6 +22,7 @@ function Timer()
   P = Spawn(class'PlayerReplicationInfo');
   if (P == None) continue;
   Fixtures[I] = P;
+  P.PlayerID = 10000 + I; // Distinct fixture IDs, never production players.
   P.PlayerName = "TEST_" $ string(I + 1) $ "_Layout_Player";
   if (I == 31) P.PlayerName = "TEST_32_Last_Player_With_Long_Name";
   P.Team = G.Teams[I % 2];
