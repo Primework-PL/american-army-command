@@ -3,6 +3,14 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-05 [MAC] Native footer input fix verified in running browser game
+
+- Verified 4eb4403 with isolated diagnostic package SHA256 82801b2b0efdf9d092ff9dd4af3835f8962d782e76ceedb02a6223a52767b50c, WebGL, game resolution 1280x960, 32 synthetic roster entries plus local client.
+- Clicking the native Settings footer now opens the ORIGINAL game's Video/Audio/Input/Game/HUD/Parental settings. Escape returns to Score. This validates the content-region bAcceptsInput/bCaptureMouse guard; changing child WinHeight alone had failed.
+- After returning from Settings, TEST_3_Layout_Player opens its anchored card (Honor 16, score 850, unknown K/D remains dash). End closes the card and scrolls West to TEST_31 while East stays at the top.
+- Local visual evidence: /tmp/aac-native-settings-working.png and /tmp/aac-card-after-settings.png. No production deployment. Diagnostic package must not be shipped.
+- Still open: original launcher client validation, actual game-resolution matrix, design fidelity, blur feasibility and menu performance (~12-14 FPS in this WebGL run). These checks do not establish full UI completion.
+
 ## 2026-11-05 [MAC] Child-height fix ineffective; content-only capture candidate built
 
 - Installed c3112da2 diagnostic package locally, restarted only isolated test server (10.88.0.88, port 35716). Fresh browser click at (812.50,912.50) still went to AAOScore with Bounds=(28,69,1252,961); Settings IsInBounds=True. Native layout overrides the child's requested height, so 0e95941 did not fix footer input.
