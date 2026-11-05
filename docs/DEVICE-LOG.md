@@ -3,6 +3,12 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-05 [MAC] Settings footer click fails in browser runtime
+
+- Tested with browser viewport 1440x1080 (canvas resolution unchanged; this is not a different game-resolution test). Native cursor was visibly placed over the footer Settings label using relative movement. First click closed an open player card; a second click at the same native position left the scoreboard visible, without opening original settings. Evidence /tmp/aac-settings-hit-test.png.
+- The native card/row input works, but footer hit routing still needs investigation. Existing LayoutMenuChrome reduces tab-control height before footer; do not assume that also constrains the child page's capture bounds. Inspect original component bounds / parent relationship and delegates before modifying actions.
+- Restored browser viewport override after test. No production deployment; runtime package remains df772c2e, newer rank-label fixture not installed.
+
 ## 2026-11-05 [MAC] Constrain player-card rank label to its available width
 
 - Compared the supplied package data-contract/ranks proposal with AAOScore and current tracker: keep the tracker honor-based rank mapping, not the ZIP's proposed score thresholds.
