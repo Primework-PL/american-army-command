@@ -3,6 +3,12 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-05 [MAC] Local-only native footer input trace prepared
+
+- build.py --layout-fixture --trace-input instruments scratch AAOScore click handling with mouse position, score Bounds and Settings Bounds/IsInBounds/MenuState. Normal source/package stays free of logging; missing --layout-fixture is rejected.
+- Native UCC succeeded: 2479 lines, 347 statements, diagnostic fixture 1daf672e9bb5bb09aeb195c14d89702dabd8a394db2dc2574ce66609911633fd. Artifact build/layout-input/AAO285UI.u; not installed yet. Next: load this local package and reproduce footer click to inspect actual bounds.
+- Build script now requires the compiler's explicit Success: Compiled line as well as an output file; UCC process exit status/file existence alone can conceal a compile error.
+
 ## 2026-11-05 [MAC] Footer hit-testing investigation: original engine bounds
 
 - Read the original GUIComponent IsInBounds and SetPosition through the local UCC inspection tool. IsInBounds compares Controller.MouseX/Y against cached Bounds[0..3]. SetPosition only assigns WinLeft/Top/Width/Height (or converts via Relative*); it does not refresh Bounds itself. Evidence in local /tmp/aac-is-in-bounds.txt and /tmp/aac-set-position.txt; no extracted game code added to git.

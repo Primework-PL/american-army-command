@@ -22,3 +22,10 @@ Check in the running native menu at 1440x900 and 1024x768:
 - Row click opens the correct player after scrolling; the card flips above lower rows.
 - Names/point columns remain readable without overlap; panel bounds contain every visible row.
 - Scrolling closes an offscreen selection and never redirects a click to an invisible row.
+
+Local input diagnosis: build with `--layout-fixture --trace-input`. The separate
+`build/layout-input/AAO285UI.u` logs native mouse coordinates, scoreboard bounds,
+and Settings button bounds/state whenever the scoreboard receives a click.
+This flag requires the synthetic fixture and does not instrument normal builds.
+Use the trace to distinguish stale hit bounds from a button delegate failure;
+a successful compile alone does not verify input in the running game.
