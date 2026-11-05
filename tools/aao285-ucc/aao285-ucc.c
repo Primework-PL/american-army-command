@@ -16,6 +16,8 @@
 #include <stdlib.h>
 #include <wchar.h>
 #include <string.h>
+#include <ctype.h>
+#include <wctype.h>
 
 #define TC __attribute__((thiscall))
 typedef wchar_t TCHAR_;
@@ -143,6 +145,7 @@ static void dump(const wchar_t* pkg,const wchar_t* cls){
       else if(!wcscmp(k,L"ByteProperty"))swprintf(v,300,L" %d",*(unsigned char*)(def+off+e));
       else if(!wcscmp(k,L"ObjectProperty")||!wcscmp(k,L"ClassProperty")){void* r=*(void**)(def+off+e*4);if(r)swprintf(v,300,L" %ls'%ls'",oname(ocls(r)),oname(r));}
       if(*v&&wcslen(line)<900)wcscat(line,v);}
+     if(!wcscmp(k,L"StructProperty")){wchar_t w2[200];swprintf(w2,200,L"   (meta +40=%lx +44=%lx +48=%lx +4c=%lx +50=%lx)",*(DWORD*)((char*)f+0x40),*(DWORD*)((char*)f+0x44),*(DWORD*)((char*)f+0x48),*(DWORD*)((char*)f+0x4c),*(DWORD*)((char*)f+0x50));wcscat(line,w2);}
      out(line);}
     else{swprintf(line,1024,L"  %ls %ls",k,oname(f));out(line);}}
    if(c!=o&&!_wcsicmp(oname(c),L"Object"))break;}
@@ -230,6 +233,18 @@ static void disasm(const wchar_t* pkg,const wchar_t* cls,const wchar_t* fname,co
  Dis d={*(BYTE**)((char*)f+0x58),0,*(int*)((char*)f+0x5c)};int g=0;
  while(d.i<d.len&&g++<4000){int at=d.i;line[0]=0;wchar_t body[8000];body[0]=0;ex(&d,body,8000);swprintf(line,8192,L"%04x: %ls",at,body);out(line);}}
 
+// findstr <text> [Package...]: functions whose bytecode contains the text (ASCII or UTF-16 string constant)
+static void findstr(const wchar_t* text,int n,wchar_t** pk){LoadPkg_t load=(LoadPkg_t)sym("?LoadPackage@UObject@@SAPAV1@PAV1@PBGK@Z");
+ for(int i=0;i<n;i++)load(NULL,pk[i],0);
+ char a[256];int al=WideCharToMultiByte(CP_ACP,0,text,-1,a,256,NULL,NULL)-1;int wl=(int)wcslen(text);
+ struct{void** d;int n,m;}*objs=sym("?GObjObjects@UObject@@0V?$TArray@PAVUObject@@@@A");wchar_t line[600];int hits=0;
+ for(int i=0;i<objs->n;i++){void* o=objs->d[i];if(!o)continue;const wchar_t* cn=oname(ocls(o));if(wcscmp(cn,L"Function")&&wcscmp(cn,L"State"))continue;
+  BYTE* b=*(BYTE**)((char*)o+0x58);int len=*(int*)((char*)o+0x5c);if(!b||len<=0||len>200000||IsBadReadPtr(b,len))continue;
+  for(int k=0;k+al<=len;k++){int ok=1;for(int j=0;j<al&&ok;j++)if(tolower(b[k+j])!=tolower((BYTE)a[j]))ok=0;
+   int okw=k+wl*2<=len;for(int j=0;j<wl&&okw;j++)if(towlower(b[k+2*j]|b[k+2*j+1]<<8)!=towlower(text[j]))okw=0;
+   if(ok||okw){void* own=ofield(o,0x1c);swprintf(line,600,L"%ls.%ls.%ls @%x",oname(ofield(own,0x1c)),oname(own),oname(o),k);out(line);hits++;break;}}}
+ swprintf(line,600,L"findstr: %d functions",hits);out(line);}
+
 typedef void (__cdecl *appInit_t)(const TCHAR_*,const TCHAR_*,void*,void*,void*,void*,void*,void*(__cdecl*)(void),int);
 typedef void* (__cdecl *LoadClass_t)(void* base,void* outer,const TCHAR_* name,const TCHAR_* file,DWORD flags,void* sandbox);
 typedef void* (__cdecl *Construct_t)(void* cls,void* outer,int fname,DWORD flags,void* tmpl,void* err,void* root);
@@ -265,6 +280,7 @@ int wmain(int argc,wchar_t** argv){
  *(int*)sym("?GIsClient@@3HA")=0;*(int*)sym("?GIsServer@@3HA")=0;*(int*)sym("?GIsEditor@@3HA")=1;
  *(int*)sym("?GIsScriptable@@3HA")=1;*(int*)sym("?GLazyLoad@@3HA")=0;
  if(!_wcsicmp(argv[1],L"dis")&&argc>4){disasm(argv[2],argv[3],argv[4],argc>5?argv[5]:NULL);((Void_t)sym("?appPreExit@@YAXXZ"))();fflush(stdout);ExitProcess(0);}
+ if(!_wcsicmp(argv[1],L"findstr")&&argc>2){findstr(argv[2],argc-3,argv+3);((Void_t)sym("?appPreExit@@YAXXZ"))();fflush(stdout);ExitProcess(0);}
  if(!_wcsicmp(argv[1],L"objs")){list_objs(argc>2?argv[2]:L"Engine",argc>3?argv[3]:NULL);((Void_t)sym("?appPreExit@@YAXXZ"))();fflush(stdout);ExitProcess(0);}
  if(!_wcsicmp(argv[1],L"dump")){dump(argc>2?argv[2]:L"AGP_Interface",argc>3?argv[3]:NULL);((Void_t)sym("?appPreExit@@YAXXZ"))();fflush(stdout);ExitProcess(0);}
  if(!_wcsicmp(argv[1],L"make"))preload_and_detach();
