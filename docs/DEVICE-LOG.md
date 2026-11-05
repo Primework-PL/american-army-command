@@ -3,6 +3,15 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-05 [PC] Owner missing from the stock Score table: staff auto-admin is the cause, now on demand (!admin)
+
+- Logs: Deathmatch (owner listed): no admin login; Official #1 (owner missing, badges already off): "admin: zibi (owner) logged in
+  as server admin" at every join. The stock scoreboard leaves out a PRI with bAdmin, like it did with _Group 1.
+- f7d85f5: staff are no longer made admin at join; staff type !admin in the game chat to get the admin commands, !admin off to be
+  a player again (server-control onChat, logged "admin: <name> ... by chat"). AAC_STAFF_AUTO_ADMIN=1 restores the old way.
+- Deployed to the main code (pl1, pl2, mm); pl1/pl2 restart queued with --wait (a player on Deathmatch). The pri: diagnostics
+  line (4ebb0d4) stays to confirm bAdmin false and the owner listed.
+
 ## 2026-11-05 [PC] Missing HUD, lowered textures, lag: fixed; owner missing from the stock Score table: diagnosing
 
 - HUD (ERMIN^^, native): his account User.ini had [AGP.AGP_HUD] bUsingCustomHUDColor=True, CustomHUDAlpha=0 -> ammo / weapon /
