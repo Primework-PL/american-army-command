@@ -3,6 +3,72 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-05 [MAC] Nine-slice navigation/footer runtime verified; no measured gain
+
+- Same pending client join completed without cancelling. Runtimea3c246a4, canvas DOM
+ 1280x960. Escape then waited5s before observing: menu13FPS, prior same-size sample13FPS;
+ gameplay before opening47FPS. These samples do NOT demonstrate a performance gain.
+- Navigation/footer maintain dark glass, rounded edges, readable labels; no obvious
+ nine-slice seams. Screenshot /tmp/aac-glass-nine-slice-1280.png. Both backgrounds now
+ use9 DrawTile calls, replacing61 and73 strip calls respectively at full radii10/12.
+- Full tests previously passed (exit0 /tmp/aac-glass-slices-tests.log), UCC succeeds;
+ texture checks cover dimensions/transparency/symmetry/stretch-band uniformity.
+- Keep performance issue open; next profiling should isolate full table and text, not
+ repeat this background-only optimization. Native launcher, Settings, card/input and
+ remaining responsive/fidelity checks still required. Local test remains1280x960.
+
+## 2026-11-05 [MAC] Optimized glass installed; preserve pending client session
+
+- Installeda3c246a4 atomically, isolated relay10.88.0.55, server session52113 verified
+  live25ticks/s. Browser launched at1280x960; currently download0%, not cancelled.
+  Prior similar delayed joins eventually completed; do not assume process termination.
+- Source inspection: startGame calls iniOverrides before creating worker. User.ini and
+  Default.ini endpoints both HTTP200 in~1ms via backend read check; cause of browser
+  initial delay remains unknown. No console/network failure proven.
+- No visual/FPS comparison yet for this package. Source changes remain uncommitted;
+  test suite and texture checks already passed. Continue observing this same browser tab.
+
+## 2026-11-05 [MAC] Glass nine-slice candidate compiles after texture dimension fix
+
+- UCC live session85609 stopped progressing at Chrome4 import; generated new surfaces
+  were24x24/28x28. Inspected processes/log before stopping only its UCC processes2393/2333;
+  build returnedexit1. Generator now uses32x32 for radius10/12 (existing buttons16x16),
+  explicit TextureSize metrics and variable stretch span. New build15897 finishedexit0:
+  UCC Success2410 lines335 statements, SHA256
+  a3c246a48316181d491bfcec31f7d8c56fe75c9f864f5af3864e6369df1bd215.
+- Six texture checks pass power-of-two dimensions, transparent corners, symmetry and
+  uniform entire stretch bands. Nine tiles for each navigation/footer background.
+- Runtime stillf413bdab at1280x960; optimization NOT installed or visually/performance
+  verified yet. Changes remain uncommitted pending comparison. Full test log:
+  /tmp/aac-glass-slices-tests.log; session82423 completed exit0.
+
+## 2026-11-05 [MAC] 1280x960 viewport verified; glass slicing candidate builds
+
+- Browser canvas DOM confirms1280x960; screenshot /tmp/aac-score-1280x960.png, runtime
+  f413bdab. More rows visible, margins preserved, footer labels fit. Sample menu13FPS;
+  no improvement claim. Settings/click targets/card edges remain unverified at this size.
+- CUA screenshots immediately after Escape can show the previous frame: observe again
+  before sending another toggle. Do not mistake screenshot timing for failed menu opening.
+- Uncommitted optimization: build-chrome.py adds glass radius10/12 palettes and generalized
+  nine-slice coordinates. Navigation/footer now use9 tiles each instead of scanline
+  Panel+RoundedFrame calls. Colors retained. Image checks pass all6 palettes: dimensions,
+  symmetric corners, outer corner transparency, constant horizontal/vertical stretch bands.
+- Build still live session85609 (/tmp/aac-glass-slices-build.log); re-poll this handle,
+  do not restart on elapsed time alone. Not installed; performance/visuals unverified.
+- Local account remains1280x960 for continuing tests; restore1024x768 after the series.
+
+## 2026-11-05 [MAC] Resolution test setup in progress
+
+- Local launcher Settings > Video confirmed prior1024x768; selected1280x960 and saved.
+  Toast confirms it applies on next join. Account SBraim7 on isolated8945 only; restore
+  original1024x768 after resolution test series. Console typeText did NOT establish a
+  resolution change; do not treat that attempted setres as success.
+- Installed f413bdab viewport-breakpoint fixture atomically, restarted isolated server
+  (session39107), relay10.88.0.53. Client join started; latest observation download0%
+  at20s, similar delay to last join which eventually progressed. Do not assume failed.
+- Runtime test still pending. At prior fca2862a observed8-12FPS with menu vs33-43game;
+  these are samples, not controlled benchmark. Performance remains a material issue.
+
 ## 2026-11-05 [MAC] Consistent viewport-based scoreboard breakpoint
 
 - AAOScore still used Canvas.ClipX/ClipY in six font/row/team sizing decisions while

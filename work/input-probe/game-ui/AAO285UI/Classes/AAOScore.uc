@@ -749,8 +749,7 @@ function bool DrawNavigationSurface(Canvas C)
  H = StyledPage.c_Tabs.TabHeight * C.SizeY + 8;
  SavedStyle=C.Style; SavedColor=C.DrawColor; SavedModulate=C.ColorModulate;
  C.ColorModulate.X=1; C.ColorModulate.Y=1; C.ColorModulate.Z=1; C.ColorModulate.W=1;
- Panel(C,X,Y,FMin(R+4,C.SizeX)-X,H,10,class'Canvas'.static.MakeColor(14,16,19,140));
- RoundedFrame(C,X,Y,FMin(R+4,C.SizeX)-X,H,10,class'Canvas'.static.MakeColor(255,255,255,20));
+ class'AAOChrome'.static.Draw(C,4,X,Y,FMin(R+4,C.SizeX)-X,H);
  C.Style=SavedStyle; C.DrawColor=SavedColor; C.ColorModulate=SavedModulate;
  return true;
 }
@@ -770,8 +769,7 @@ function bool DrawFooterSurface(Canvas C)
  SavedStyle = C.Style; SavedColor = C.DrawColor; SavedModulate = C.ColorModulate;
  C.ColorModulate.X = 1; C.ColorModulate.Y = 1;
  C.ColorModulate.Z = 1; C.ColorModulate.W = 1;
- Panel(C,X,Y,W,H,12,class'Canvas'.static.MakeColor(14,16,19,140));
- RoundedFrame(C,X,Y,W,H,12,class'Canvas'.static.MakeColor(255,255,255,20));
+ class'AAOChrome'.static.Draw(C,5,X,Y,W,H);
  C.Style = SavedStyle; C.DrawColor = SavedColor; C.ColorModulate = SavedModulate;
  return true;
 }
