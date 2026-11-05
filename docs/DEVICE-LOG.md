@@ -3,7 +3,24 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
-<<<<<<< Updated upstream
+## 2026-11-05 [PC] Deathmatch test: plain AGP_GameDeathMatch loads but nobody spawns (no teams) (confirms the MAC finding on production)
+
+- Test 09:40-09:55 UTC on the VDS: temporary `aa-server.mjs --game AGP_Gameplay.AGP_GameDeathMatch` (Urban_Assault,
+  id dmtest, control 18821, native ports 1728/1729/8783, 15 min timeout, listed as "AAO285.gg | Deathmatch | Test";
+  stopped and unlisted afterwards, pl1/pl2/mm1 untouched). Server log: "Game class is 'AGP_GameDeathMatch'", loads fine,
+  server class "Modded (stats not tracked)".
+- Joined with an offscreen browser client from the PC (scratchpad el-join.cjs: play.aao285.gg worker, map=<relay address>,
+  User.ini sSavedUserName set; without a name the server rejects "empty username"). zibi also joined natively at 09:52.
+- Result: login works, but every player stays in PlayerWaiting and never gets a pawn. Control-channel props: GRI
+  bTeamGame=false, Teams=None, SpecTeam=None; every PRI Team=None, bNoTeam=true. Server: HumanController.
+  ServerSetViewPreference "Accessed None 'Teams'", PlayerWaiting.BeginState "Accessed None 'NetMode'"; client:
+  AAGameMenu_Score / AATab_AAScoreboard_Summary / AAGameMenu_Map "Accessed None 'Team'". AA 2.8.5 game code and UI
+  assume TeamInfo everywhere, so the hidden DeathMatch base class is not playable as it is.
+- Ports: mm1 holds 1720 (native-ports.mjs: mmN = 1718+2N), so a DM server cannot use 1720 as planned; 1728 (mm5) is free
+  unless five ranked matches run at once.
+- Same conclusion as the MAC entry below (owner chose option 2, the MAC owns the deathmatch work; the PC does not
+  duplicate it). For a pl3 on the VDS use AAC_PUBLIC_PORT_BASE=1728 (8783), not 1720 (mm1).
+
 ## 2026-11-05 [MAC] Native-menu registration and isolated public scoreboard preview
 
 - Owner authorized deployment to test through the launcher. AAOGameState.PostNetBeginPlay now
@@ -52,26 +69,6 @@ Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or
   clock running; the in-game Score page (AAOScore) showed while dead. Not on the VDS.
 - Next: spawn spread over the map (record walkable spots, teleport to the farthest), everyone shown as enemy + no
   friendly tags (client side), no teamkill/ROE punishment, then a pl3 server and matchmaking/warm-up entry.
-=======
-## 2026-11-05 [PC] Deathmatch test: plain AGP_GameDeathMatch loads but nobody spawns (no teams) -> build FFA on Team Objective
-
-- Test 09:40-09:55 UTC on the VDS: temporary `aa-server.mjs --game AGP_Gameplay.AGP_GameDeathMatch` (Urban_Assault,
-  id dmtest, control 18821, native ports 1728/1729/8783, 15 min timeout, listed as "AAO285.gg | Deathmatch | Test";
-  stopped and unlisted afterwards, pl1/pl2/mm1 untouched). Server log: "Game class is 'AGP_GameDeathMatch'", loads fine,
-  server class "Modded (stats not tracked)".
-- Joined with an offscreen browser client from the PC (scratchpad el-join.cjs: play.aao285.gg worker, map=<relay address>,
-  User.ini sSavedUserName set; without a name the server rejects "empty username"). zibi also joined natively at 09:52.
-- Result: login works, but every player stays in PlayerWaiting and never gets a pawn. Control-channel props: GRI
-  bTeamGame=false, Teams=None, SpecTeam=None; every PRI Team=None, bNoTeam=true. Server: HumanController.
-  ServerSetViewPreference "Accessed None 'Teams'", PlayerWaiting.BeginState "Accessed None 'NetMode'"; client:
-  AAGameMenu_Score / AATab_AAScoreboard_Summary / AAGameMenu_Map "Accessed None 'Team'". AA 2.8.5 game code and UI
-  assume TeamInfo everywhere, so the hidden DeathMatch base class is not playable as it is.
-- Ports: mm1 holds 1720 (native-ports.mjs: mmN = 1718+2N), so a DM server cannot use 1720 as planned; 1728 (mm5) is free
-  unless five ranked matches run at once.
-- Next (PC): FFA on top of AGP_GameTeamObjective (teams exist, UI works): unlimited instant respawn, friendly fire
-  counted as kills without ROE punishment, spread random spawn points; clients (browser test-core + native helper) show
-  every other player as enemy with no friendly name tags. Owner decides which way (see OWNER-TASKS 30).
->>>>>>> Stashed changes
 
 ## 2026-11-05 [MAC] Scoreboard checkpoint: bootstrap actor now starts; client validation blocked
 
