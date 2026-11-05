@@ -142,8 +142,17 @@ export function createServerControl({currentMap=()=>'',getSession,log,getName,se
   joined.set(name,ip);
   const ban=activeBan(account||name)||(account&&account.toLowerCase()!==name.toLowerCase()?activeBan(name):null);
   if(ban){await queue(s=>{const p=findPlayer(s,name);if(p){kick(s,p,'Banned from this server'+(ban.reason?': '+ban.reason:''));log(`ban: ${name} kicked (${ban.reason||'banned'})`);}}).catch(()=>{});return;}
-  if(who?.admin&&account&&account.toLowerCase()===name.toLowerCase()){
-   await queue(s=>{const p=findPlayer(s,name);if(!p)return;const r=adminLogin(s,p);log(`admin: ${name} (${who.role}) ${r.ok?'logged in as server admin':'admin login failed: '+(r.error||'refused')}`);}).catch(()=>{});}};
+  if(who?.admin&&account&&account.toLowerCase()===name.toLowerCase()){staffOn.set(name.toLowerCase(),who.role);
+   // Not automatic any more (owner, 5 Nov 2026: "I see the others in the Score table but not myself"): the stock scoreboard
+   // leaves out a PRI with bAdmin, so staff play as normal players and type !admin in the game chat when they need the
+   // admin commands (!admin off ends it). AAC_STAFF_AUTO_ADMIN=1 brings the login at join back.
+   if(process.env.AAC_STAFF_AUTO_ADMIN==='1')await queue(s=>{const p=findPlayer(s,name);if(!p)return;const r=adminLogin(s,p);log(`admin: ${name} (${who.role}) ${r.ok?'logged in as server admin':'admin login failed: '+(r.error||'refused')}`);}).catch(()=>{});
+   else log(`admin: ${name} (${who.role}) is staff; !admin in the chat makes him server admin`);}};
+ const staffOn=new Map();
+ const onChat=(name,text)=>{const t=String(text||'').trim().toLowerCase();if(t!=='!admin'&&t!=='!admin off')return false;const role=staffOn.get(String(name||'').toLowerCase());if(!role)return false;
+  const on=t==='!admin';queue(s=>{const p=findPlayer(s,name);if(!p)return;let r;
+   if(on)r=adminLogin(s,p);else{const pri=s.readProperties(p.controller,['PlayerReplicationInfo']).PlayerReplicationInfo;r=pri?s.setAdminFlags(pri,false,false):{ok:false,error:'no PRI'};}
+   log(`admin: ${name} (${role}) ${on?'logged in as server admin':'is a player again'} by chat${r&&r.ok===false?' (failed: '+(r.error||'refused')+')':''}`);}).catch(()=>{});return true;};
  // (quiet: no "<name> is server admin" message in the game any more, owner 4 Nov)
  const joinWatch=line=>{const m=/^Evaluating incoming player IP: "([\d.]+):\d+"/.exec(line);return m?m[1]:null;};
 
@@ -239,5 +248,5 @@ export function createServerControl({currentMap=()=>'',getSession,log,getName,se
  if(fastGrenade)setInterval(()=>{if(jobs.length||!(globalThis.aacPlayersActive?.()??true))return;queue(s=>{for(const pc of s.liveObjects('HumanController',[]).filter(notEntry)){
   const v=s.readProperties(pc.address,['NextSwapAllowed']).NextSwapAllowed;if(typeof v==='number'&&v>0)s.writeProperty(pc.address,'NextSwapAllowed',0);}}).catch(()=>{});},200).unref?.();
  const onLevel=()=>{roundsDone=0;halfRounds=0;halfDone=false;setTimeout(applyPrep,3000);};
- return {onRoundEnded,onLevel,knownMaps,settings:()=>settings,adminPassword,iniOverrides,runQueued,pending:()=>jobs.length>0,prepare,publishInfo,fetchClass,joinWatch,onJoin,startHttp,serverClass:()=>serverClass,command};
+ return {onRoundEnded,onLevel,knownMaps,settings:()=>settings,adminPassword,iniOverrides,runQueued,pending:()=>jobs.length>0,prepare,publishInfo,fetchClass,joinWatch,onJoin,onChat,startHttp,serverClass:()=>serverClass,command};
 }

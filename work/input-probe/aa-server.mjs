@@ -117,7 +117,7 @@ const roundStats=createRoundStats({ffa:!!ffa});
 const killFeed=createKillFeed({onRound:kind=>roundStats.onRound(kind),getSession:()=>session,log,levelObject:o=>!/^Entry\./i.test(o.path)&&!/\.Default__/.test(o.path),
  emit:ev=>{roundStats.onKill(ev);gameUI?.onKill(ev);if(process.env.AAC_KILL_FEED!=='0')datagrams?.kills?.([ev]);},
  // chat: the original chat log (bLogChats) -> the 'AACChat <name>: <text>' line watchLog gives to the map vote
- onChat:(name,text)=>{const line=`AACChat ${name}: ${text}`;log(line);try{ffa?.onChat(name,text);}catch{}try{watchLog(line);}catch{}}});
+ onChat:(name,text)=>{const line=`AACChat ${name}: ${text}`;log(line);try{control.onChat?.(name,text);}catch{}try{ffa?.onChat(name,text);}catch{}try{watchLog(line);}catch{}}});
 let armyOps=null;
 if(process.env.AAC_REQUIRE_AUTH!=='1'){try{armyOps=fs.readFileSync(resolveFile('Default.ini'),'latin1');
  for(const sec of ['AGP_Gameplay.AGP_GameMultiPlayer','AGP_Gameplay.AGP_GameTeamObjective'])armyOps=setSectionKey(armyOps,sec,'bRequireAuthorization','False');
