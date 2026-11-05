@@ -2138,7 +2138,9 @@ var mmUI=initMatchmaking({el,t,api,toast,go,showPage,mapThumbEl,flagImg,playerLi
 $('#scoreBtn')?.addEventListener('click',()=>{
  if(!worker||!gameRunning||gameLeave)return;
  screen?.focus();
- send({kind:'exec',command:'ShowMenu',id:Date.now()});
+ const menuWorker=worker;
+ menuWorker.postMessage({kind:'key',code:'Escape',down:true,repeat:false});
+ setTimeout(()=>{if(worker===menuWorker)menuWorker.postMessage({kind:'key',code:'Escape',down:false});},50);
 });
 // Kill feed top right (kill-feed-ui.mjs, events from /api/kills) while the browser game is on a server.
 var kfUI=initKillFeed({el,api,me:()=>me,inGame:()=>gameRunning&&!gameLeave&&serverSession(),address:()=>selectedTarget?.address,stage:()=>$('.game-stage')});

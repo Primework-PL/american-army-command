@@ -3,6 +3,46 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-05 [MAC] Native glass performance preparation
+
+- Browser toolbar E2E verified: new Escape pair opens the native Score menu and a second click closes it.
+  Screenshot /tmp/aac-native-toolbar-open.png; no HTML scoreboard. Prior full npm test completed exit 0.
+- Local 1024x768 synthetic full roster: gameplay about 47 FPS; menu about 13–15 FPS. This is an observation,
+  not a controlled benchmark or a claim that alpha alone causes the slowdown.
+- Owner requested glassmorphism. Keep native-only implementation; true backdrop blur remains unverified.
+- Refactored AAOScore rounded surfaces/frames to resolve their alpha material and set Canvas state once per
+  shape rather than for every scanline. Geometry, strip count, colors and dead-row alpha remain unchanged.
+  This reduces repeated UnrealScript cache searches; actual FPS benefit is NOT measured yet.
+- UCC fixture compile succeeds (2205 lines, 303 statements), package SHA256
+  713d717ff02fc4d935271a0e48865edc771de36ecfa019531aa02fcd4632b06f.
+  Not installed into the isolated runtime yet; it still uses 87af9afe. No production changes.
+- Full npm test for this refactor completed exit 0 (/tmp/aac-shape-tests.log); diff check passes.
+- Installed fixture713d717f atomically into isolated runtime8945 only, retaining /tmp/aac-ui-before-shape.u.
+  Restarted the local synthetic server; browser rejoin and runtime A/B comparison pending.
+
+## 2026-11-05 [MAC] Behavioral regression coverage for native menu input
+
+- Extended test-launcher-keys.mjs to execute actual bindScreen handlers in an isolated VM: F1/F2/F3/Escape
+  down/up reach game messages, and HTML scoreboard interception fails the test. Retained original comment
+  swallowing regression check. This goes beyond the prior regex-only test.
+- Executes actual scoreBtn handler too: Escape down/up pair, no input when game stopped, delayed release
+  cannot be sent to a different worker after session replacement. Focus stub only; no claim of browser E2E.
+- Targeted test passes. Full npm test running session39491, log design-native-key-tests.log. Diff check passes.
+- Browser still needs reload/rejoin to verify the new key-based toolbar handler against the actual engine.
+  Latest local UI87af9afe remains installed. No public deployment.
+
+## 2026-11-05 [MAC] Latest frame runtime verified; toolbar command corrected
+
+- Reloaded/rejoined8945 relay10.88.0.28 with87af9afe. Compact screenshot
+  /tmp/aac-native-frame-clearance.png verifies side margin/padding, centered panel and visible clearance
+  above bottom actions. Full roster now shows7west/8east with scrollbars; own row can be offscreen by sorting.
+- Toolbar score button's console ShowMenu had no visible effect after several seconds. Escape key path
+  still opens native Score. Replaced toolbar command with Escape key down/up50ms on same worker, matching
+  known working input route. Syntax/diff checks pass; this final fix requires reload/runtime verification.
+- No HTML table appeared on toolbar click. Does not establish new toolbar functionality; failure recorded.
+- Card/mouse not validated. Remaining reference fidelity gaps: nav background/gaps, original bottom frame,
+  blur/shadow, headers/metadata, full-size/native launcher and FPS. No public deploy.
+
 ## 2026-11-05 [MAC] Native chrome checkpoint; latest fixture installed locally
 
 - Full npm test session90169 finished exit0 after browser scoreboard routing removal. Syntax/diff checks pass.

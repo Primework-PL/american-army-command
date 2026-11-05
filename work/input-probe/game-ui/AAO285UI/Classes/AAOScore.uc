@@ -61,73 +61,100 @@ function InitComponent(GUIController MyController, GUIComponent MyOwner)
 function string T(string Key) { return class'AAOText'.static.Get(Key, LangIdx); }
 
 // ---- small drawing helpers ------------------------------------------------------------------------------------
+// Resolve a surface once per shape, not once per rounded scanline.
+function FinalBlend ResolveSurface(color Col)
+{
+ local int I;
+ if (DrawingDeadRow) Col.A = int(Col.A * 0.55);
+ for (I = 0; I < SurfaceCount; I++)
+  if (SurfaceColor[I].Color.R == Col.R && SurfaceColor[I].Color.G == Col.G &&
+      SurfaceColor[I].Color.B == Col.B && SurfaceColor[I].Color.A == Col.A) break;
+ if (I == SurfaceCount)
+ {
+  if (SurfaceCount == 32) return None;
+  SurfaceColor[I] = new class'ConstantColor';
+  SurfaceColor[I].Color = Col;
+  SurfaceBlend[I] = new class'FinalBlend';
+  SurfaceBlend[I].Material = SurfaceColor[I];
+  SurfaceBlend[I].FrameBufferBlending = FB_AlphaBlend;
+  SurfaceBlend[I].ZWrite = false;
+  SurfaceBlend[I].ZTest = false;
+  SurfaceCount++;
+ }
+ return SurfaceBlend[I];
+}
+function SurfaceTile(Canvas C, FinalBlend Surface, float X, float Y, float W, float H)
+{
+ C.SetPos(X, Y);
+ C.DrawTile(Surface, W, H, 0, 0, 2, 2);
+}
 function Box(Canvas C, float X, float Y, float W, float H, color Col)
 {
-	local byte SavedStyle;
-	local int I;
- if (DrawingDeadRow) Col.A = int(Col.A * 0.55);
-	SavedStyle = C.Style;
-	// Explicit alpha material: Canvas styles on a plain texture do not preserve surface alpha.
-	C.Style = 1;
-	for (I = 0; I < SurfaceCount; I++)
-		if (SurfaceColor[I].Color.R == Col.R && SurfaceColor[I].Color.G == Col.G &&
-			SurfaceColor[I].Color.B == Col.B && SurfaceColor[I].Color.A == Col.A) break;
-	if (I == SurfaceCount)
-	{
-		if (SurfaceCount == 32) { C.Style = SavedStyle; return; }
-		SurfaceColor[I] = new class'ConstantColor';
-		SurfaceColor[I].Color = Col;
-		SurfaceBlend[I] = new class'FinalBlend';
-		SurfaceBlend[I].Material = SurfaceColor[I];
-		SurfaceBlend[I].FrameBufferBlending = FB_AlphaBlend;
-		SurfaceBlend[I].ZWrite = false;
-		SurfaceBlend[I].ZTest = false;
-		SurfaceCount++;
-	}
-	C.DrawColor = class'Canvas'.static.MakeColor(255, 255, 255, 255);
-	C.SetPos(X, Y);
-	C.DrawTile(SurfaceBlend[I], W, H, 0, 0, 2, 2);
-	C.Style = SavedStyle;
+ local byte SavedStyle;
+ local FinalBlend Surface;
+ Surface = ResolveSurface(Col);
+ if (Surface == None) return;
+ SavedStyle = C.Style;
+ C.Style = 1;
+ C.DrawColor = class'Canvas'.static.MakeColor(255, 255, 255, 255);
+ SurfaceTile(C, Surface, X, Y, W, H);
+ C.Style = SavedStyle;
 }
 // Rounded panels use non-overlapping strips so alpha is blended exactly once.
 function Panel(Canvas C, float X, float Y, float W, float H, float Radius, color Col)
 {
  local int I, R;
+ local byte SavedStyle;
+ local FinalBlend Surface;
  local float Inset;
+ Surface = ResolveSurface(Col);
+ if (Surface == None) return;
+ SavedStyle = C.Style;
+ C.Style = 1;
+ C.DrawColor = class'Canvas'.static.MakeColor(255, 255, 255, 255);
  R = int(FMin(Radius, FMin(W, H) / 2));
- Box(C, X, Y + R, W, H - 2 * R, Col);
+ SurfaceTile(C, Surface, X, Y + R, W, H - 2 * R);
  for (I = 0; I < R; I++)
  {
   Inset = R - Sqrt(R * R - (R - I - 0.5) * (R - I - 0.5));
-  Box(C, X + Inset, Y + I, W - 2 * Inset, 1, Col);
-  Box(C, X + Inset, Y + H - I - 1, W - 2 * Inset, 1, Col);
+  SurfaceTile(C, Surface, X + Inset, Y + I, W - 2 * Inset, 1);
+  SurfaceTile(C, Surface, X + Inset, Y + H - I - 1, W - 2 * Inset, 1);
  }
+ C.Style = SavedStyle;
 }
 // One-pixel rounded inset outline, preserving the reference row corners.
 function RoundedFrame(Canvas C, float X, float Y, float W, float H, float Radius, color Col)
 {
  local int I, R;
+ local byte SavedStyle;
+ local FinalBlend Surface;
  local float OuterInset, InnerInset;
+ Surface = ResolveSurface(Col);
+ if (Surface == None) return;
+ SavedStyle = C.Style;
+ C.Style = 1;
+ C.DrawColor = class'Canvas'.static.MakeColor(255, 255, 255, 255);
  R = int(Radius);
- Box(C, X, Y + R, 1, H - 2 * R, Col);
- Box(C, X + W - 1, Y + R, 1, H - 2 * R, Col);
+ SurfaceTile(C, Surface, X, Y + R, 1, H - 2 * R);
+ SurfaceTile(C, Surface, X + W - 1, Y + R, 1, H - 2 * R);
  for (I = 0; I < R; I++)
  {
   OuterInset = R - Sqrt(R * R - (R - I - 0.5) * (R - I - 0.5));
   if (I == 0)
   {
-   Box(C, X + OuterInset, Y, W - 2 * OuterInset, 1, Col);
-   Box(C, X + OuterInset, Y + H - 1, W - 2 * OuterInset, 1, Col);
+   SurfaceTile(C, Surface, X + OuterInset, Y, W - 2 * OuterInset, 1);
+   SurfaceTile(C, Surface, X + OuterInset, Y + H - 1, W - 2 * OuterInset, 1);
   }
   else
   {
    InnerInset = R - Sqrt((R - 1) * (R - 1) - (R - I - 0.5) * (R - I - 0.5));
-   Box(C, X + OuterInset, Y + I, InnerInset - OuterInset, 1, Col);
-   Box(C, X + W - InnerInset, Y + I, InnerInset - OuterInset, 1, Col);
-   Box(C, X + OuterInset, Y + H - I - 1, InnerInset - OuterInset, 1, Col);
-   Box(C, X + W - InnerInset, Y + H - I - 1, InnerInset - OuterInset, 1, Col);
+   SurfaceTile(C, Surface, X + OuterInset, Y + I, InnerInset - OuterInset, 1);
+   SurfaceTile(C, Surface, X + W - InnerInset, Y + I, InnerInset - OuterInset, 1);
+   SurfaceTile(C, Surface, X + OuterInset, Y + H - I - 1, InnerInset - OuterInset, 1);
+   SurfaceTile(C, Surface, X + W - InnerInset, Y + H - I - 1, InnerInset - OuterInset, 1);
   }
  }
+ C.Style = SavedStyle;
 }
 function float PlayerTag(Canvas C, string Label, float X, float Y, color Ink)
 {
