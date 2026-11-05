@@ -3,6 +3,13 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-05 [MAC] Account country bridge to native PRI
+
+- Optional AAC_GAME_UI identity callback captures controller, PRI, PlayerID and object path before account lookup; checks the same connection before publishing. Existing join and 60-second identity refresh feed it. No producer enabled when game UI is disabled.
+- Game UI bridge supplies SetCountry to the exact current PRI/PlayerID, repeats to tolerate native Timer slot registration/reordering, drops disconnected/reused PRIs and clears its cache on game-object/map change. Counts remain authored by the original native statistics path.
+- Bridge unit tests cover normalization, missing account/invalid country, state actor replacement, PRI reuse, disconnect and map change. These are not an end-to-end async identity race or live-engine test; runtime confirmation and flag rendering still pending.
+- No production deployment or local runtime restart. Root test log: /tmp/aac-country-bridge-tests.log.
+
 ## 2026-11-05 [MAC] Authenticated country source for native flags
 
 - /api/game/identity now returns a validated uppercase country from the resolved socket/PAC account. Missing or malformed values return null; the requested display name is never used as a country fallback.
