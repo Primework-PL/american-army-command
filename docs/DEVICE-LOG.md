@@ -3,6 +3,12 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-05 [MAC] Authenticated country source for native flags
+
+- /api/game/identity now returns a validated uppercase country from the resolved socket/PAC account. Missing or malformed values return null; the requested display name is never used as a country fallback.
+- Added real HTTP-handler tests with isolated account data and mocked relay/PAC identity resolution: browser account differs from display name, native account, missing identity, invalid country, and wrong tracker key. Test passes; included in root npm test.
+- This completes the API source only. Server-control to exact PRI binding and native flag textures/rendering remain pending. No runtime install or public deployment; visible flags are not yet complete.
+
 ## 2026-11-05 [MAC] Native country replication groundwork (owner asks for flags)
 
 - Added Country to replicated AAOGameState.PlayerRow. Server-only SetCountry binds a two-letter uppercase country to an existing PRI slot; invalid/missing codes clear it. UpdatePlayer clears country whenever slot ownership changes or becomes empty, preventing stale flags on reconnect/slot reuse. GetCountry returns empty for invalid slots.
