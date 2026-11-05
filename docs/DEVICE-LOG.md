@@ -3,6 +3,15 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-05 [MAC] Original scoreboard hid the owner on Official #1 / Coop #2: badge groups off (owner OK)
+
+- Owner: the original Esc > Score table showed him on Deathmatch but not on SF Snake Plain / other servers. pl1 / pl2 /
+  mm1 had AAC_BADGE_GROUPS=dev=1,owner=1 -> zibi _Group 1 ("badge: zibi group 0 -> 1"); group 1 makes the PRI a
+  super-user and the stock scoreboard does not list it. The DM test server sets no group.
+- AAC_BADGE_SYNC=0 in pl1.env / pl2.env / mm1.env (backups /root/<id>.env.bak-badge-*): everyone keeps group 0, the
+  stock Dev icon is gone until the new scoreboard. pl1 restarted 18:17 (0 players), pl2 by aac-safe-restart --wait after
+  the owner left; mm1 at its next start. Scoreboard Preview untouched.
+
 ## 2026-11-05 [PC] Desktop 0.2.10 (Windows) released; final checks of the live service
 
 - 2123425: Windows 0.2.10 built on the PC (NSIS + zip, aao285-run.exe rebuilt), smoke start OK. Setup 1093f716...c3d1,
