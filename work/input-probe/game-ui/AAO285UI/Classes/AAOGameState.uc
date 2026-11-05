@@ -32,6 +32,14 @@ replication
   Players, Events, LastEvent, ServerClock;
 }
 
+// Register the Score panel from the replicated package, including original native clients.
+simulated function PostNetBeginPlay()
+{
+ Super.PostNetBeginPlay();
+ class'AAGameMenu'.default.PanelClasses[0] = "AAO285UI.AAOScore";
+ class'AAGameMenu'.default.TournamentPanelClasses[0] = "AAO285UI.AAOScore";
+}
+
 function PostBeginPlay()
 {
  Super.PostBeginPlay();

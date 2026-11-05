@@ -1,0 +1,27 @@
+[Unit]
+Description=AAO285 scoreboard preview (isolated code, shared game assets)
+After=aac-launcher.service
+Wants=aac-launcher.service
+PartOf=aac-launcher.service
+
+[Service]
+LimitSTACK=67108864
+User=aac
+Group=aac
+WorkingDirectory=/opt/aac/score-preview/work/input-probe
+Environment=AAC_GAME_ROOT=/opt/aac/game-root
+Environment=AAC_SERVER_ID=scorepreview
+Environment=AAC_GAME_UI=1
+Environment=AAC_PUBLIC_PORT_BASE=1726
+Environment=AAC_CONTROL_PORT=18806
+Environment=AAC_TIME_LIMIT=10
+Environment=AAC_ADMIN_NO_PLAYER_FLAG=1
+ExecStart=/usr/bin/node --stack-size=48000 aa-server.mjs --map Urban_Assault --name "AAO285.gg | Scoreboard Preview"
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=yes
+ProtectSystem=full
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target

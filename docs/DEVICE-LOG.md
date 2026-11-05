@@ -3,6 +3,20 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-05 [MAC] Native-menu registration and isolated public scoreboard preview
+
+- Owner authorized deployment to test through the launcher. AAOGameState.PostNetBeginPlay now
+  sets the original AAGameMenu Score panel defaults, so the package registers its own panel.
+- Verified locally with watchScoreTab disabled in an isolated browser test copy: new Esc > Score
+  loads and receives 0/0 counts without the JS menu patch. This tests the engine/script route;
+  actual Windows/native appearance remains the owner's next test.
+- Build: AAO285UI.u 51,256 bytes; SHA256
+  0a9303afe5026536d0247d41b188d2046e0d8a79d010226e7a8e37c4d71d0892.
+- Deployment target: separate aac-score-preview.service, code /opt/aac/score-preview, UDP 1726/1727/8782,
+  name AAO285.gg | Scoreboard Preview. Existing public game services must not be restarted.
+  Shared manifest/PAC gain only System/AAO285UI.u. Restart launcher to refresh files.json and install it.
+- Full npm test passed; original-game native rendering and two-player combat are still preview tests.
+
 ## 2026-11-05 [MAC] Scoreboard browser preview: replicated counters and player card verified
 
 - Fixed ProcessEvent argument matching to ignore case, as Unreal FNames do. Before this,
