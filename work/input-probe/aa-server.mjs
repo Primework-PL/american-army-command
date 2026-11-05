@@ -323,7 +323,9 @@ if(match)setInterval(()=>{try{match.step();}catch(e){log('match: '+e.message);}}
 // for the server details (name, team, honor, kills, deaths, score). The engine objects are the source; the names from
 // the login lines fill in while a player is still connecting. Every 2 s: the launcher counts players by this list.
 const rosterTeam=t=>t===0||t===1?t:null;
-setInterval(()=>{if(!playersActive()&&!addressName.size)return;try{let players=[];try{players=livePlayers().filter(p=>p.name);}catch{}
+let rosterEmptySent=false;
+setInterval(()=>{const idle=!playersActive()&&!addressName.size;if(idle&&rosterEmptySent)return;try{let players=[];if(!idle)try{players=livePlayers().filter(p=>p.name);}catch{}
+ rosterEmptySent=idle;
  const rows=players.map(p=>({name:p.name,team:rosterTeam(p.team),honor:p.honor,kills:p.kills,deaths:p.deaths,score:p.score}));
  for(const name of addressName.values())if(!rows.some(r=>r.name.toLowerCase()===name.toLowerCase()))rows.push({name,team:null});
  datagrams.names?.(rows.map(r=>r.name),rows);}catch{}},2000).unref?.();
