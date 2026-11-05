@@ -121,6 +121,12 @@ if(process.env.AAC_REQUIRE_AUTH!=='1'){try{armyOps=fs.readFileSync(resolveFile('
  armyOps=control.iniOverrides(armyOps,setSectionKey);if(match)armyOps=match.iniOverrides(armyOps,setSectionKey);
  // free-for-all: the game's own server name (GRI.ServerName, "Another ArmyOps Server" by default) is the listed name, so
  // clients see "Deathmatch" / "FFA" in it and turn on everyone-is-an-enemy (gpu-init-worker watchFFA)
+ // Team balance (owner, 5 Nov 2026: players choose their team themselves, but never onto the bigger team; equal teams =
+ // free choice), with the game's own rules: bPlayersBalanceTeams sends a request to the smaller team
+ // (AGP_GameTeam.PickTeam -> GetSmallerTeamIndex), bNeverAutoBalance off, teams evened between rounds.
+ // Free-for-all keeps all players on one team, so it stays off there; AAC_TEAM_BALANCE=0 turns it off.
+ if(!ffa&&process.env.AAC_TEAM_BALANCE!=='0')for(const sec of ['AGP_Gameplay.AGP_GameTeamObjective','AGP_Gameplay.AGP_GameTeam'])
+  for(const [k,v] of [['bPlayersBalanceTeams','True'],['bNeverAutoBalance','False'],['bAutoBalanceBetweenRounds','True']])armyOps=setSectionKey(armyOps,sec,k,v);
  if(ffa)armyOps=setSectionKey(armyOps,'Engine.GameReplicationInfo','ServerName',String(saved.name||arg('name',`AAC ${map.replace(/_/g,' ')}`)).slice(0,60).replace(/[\r\n]/g,' '));}
  catch(e){log('settings: Default.ini not readable, original settings kept ('+e.message+')');armyOps=null;}}
 
@@ -250,9 +256,13 @@ const livePlayers=()=>{if(!session?.readObject)return [];const out=[];
 // same function the menu's JOIN reaches; the menu still works for switching (applied at the next round, as in AA).
 // A player who joins an empty side while the other side plays alone mid-round would wait for the round to end, so the
 // round is shortened to AAC_AUTO_TEAM_RESTART seconds (default 10; through the game's own RemainingTime countdown) and
-// the 1v1 starts right after. AAC_AUTO_TEAM=0 turns all of this off; AAC_AUTO_TEAM_DELAY (seconds, default 2) is the
+// the 1v1 starts right after. AAC_AUTO_TEAM=0 turns all of this off; AAC_AUTO_TEAM_DELAY (seconds, see below) is the
 // time after joining before the server chooses.
-const autoTeamDelay=Math.max(0,Number(process.env.AAC_AUTO_TEAM_DELAY??2))*1000,autoTeamRestart=Math.max(3,Number(process.env.AAC_AUTO_TEAM_RESTART||10));
+// Owner, 5 Nov 2026: "we choose the team ourselves": a player who has not chosen is put on a team only when the round
+// is about to start: before a round after AAC_AUTO_TEAM_DELAY (default 20 s), during a round in its last
+// AAC_AUTO_TEAM_LAST seconds (default 15; he plays from the next round). Free-for-all: at once (2 s), everyone on team 0.
+const autoTeamLast=Math.max(0,Number(process.env.AAC_AUTO_TEAM_LAST??15));
+const autoTeamDelay=Math.max(0,Number(process.env.AAC_AUTO_TEAM_DELAY??(ffaOn()?2:20)))*1000,autoTeamRestart=Math.max(3,Number(process.env.AAC_AUTO_TEAM_RESTART||10));
 const autoTeamFirstSeen=new Map();let autoTeamRoundCut=false;
 const WAITING_STATES=new Set(['ValidatePB','ServerAuthorizePlayer','FailedAuthorization']);
 const autoTeam=()=>{if(!session?.callFunction||!session.readObject)return;
@@ -260,8 +270,14 @@ const autoTeam=()=>{if(!session?.callFunction||!session.readObject)return;
  const waiting=!!session.readObject(game.address,['bWaitingToStartMatch']).bWaitingToStartMatch;const players=livePlayers();const now=Date.now();const live=new Set(players.map(p=>p.controller));
  for(const k of autoTeamFirstSeen.keys())if(!live.has(k))autoTeamFirstSeen.delete(k);
  const size=[0,0];for(const p of players){const t=p.team<2?p.team:p.desired;if(t===0||t===1)size[t]++;}
+ const gameNow=session.readObject(game.address,['RemainingTime']);
+ if(!autoTeam.logged){autoTeam.logged=1;const f=session.readObject(game.address,['bPlayersBalanceTeams','bNeverAutoBalance','bAutoBalanceBetweenRounds','TimeLimit','RoundsPerMatch']);log('teams: balance '+JSON.stringify(f));}
+ // test only: a player who has not chosen asks for team 0 (West) after 5 s, as the menu's JOIN would
+ if(process.env.AAC_TEAM_TEST_WEST==='1')for(const p of players){if(p.team===255&&p.desired===255&&!p.onlySpectator&&p.checked&&!autoTeam['t'+p.controller]&&now-(autoTeamFirstSeen.get(p.controller)||now)>5000){autoTeam['t'+p.controller]=1;
+  session.callFunction(game.address,'RequestChangeTeam',{Other:p.controller,Num:0});setTimeout(()=>{const q=livePlayers().find(x=>x.controller===p.controller);log('team test: '+p.name+' asked for West (0) -> team '+(q?q.team:'?')+' desired '+(q?q.desired:'?'));},1500);}}
  for(const p of players){if(!autoTeamFirstSeen.has(p.controller))autoTeamFirstSeen.set(p.controller,now);
-  if(p.team!==255||p.desired!==255||p.onlySpectator||!p.checked||WAITING_STATES.has(p.state)||now-autoTeamFirstSeen.get(p.controller)<autoTeamDelay)continue;
+  if(p.team!==255||p.desired!==255||p.onlySpectator||!p.checked||WAITING_STATES.has(p.state)||now-autoTeamFirstSeen.get(p.controller)<(match?2000:autoTeamDelay))continue;
+  if(!ffa&&!match&&gameNow.$state==='MatchInProgress'&&!(gameNow.RemainingTime<=autoTeamLast))continue;// mid-round: he chooses; near the end he is placed
   // free-for-all: everyone on team 0 (the clients show every other player as an enemy, ffa-mode.mjs / watchFFA)
   const want=match?.teamOf(p.name);const num=ffa?0:want!==undefined?want:size[1]<size[0]?1:0,emptyBefore=size[num]===0,otherPlays=!ffa&&size[1-num]>0;
   const r=session.callFunction(game.address,'RequestChangeTeam',{Other:p.controller,Num:num});

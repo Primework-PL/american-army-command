@@ -3,6 +3,18 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-05 [MAC] Teams (all servers): players choose; never onto the bigger team (owner request)
+
+- Owner: auto-team placed players after ~1 s and let two join West with East empty. Now (aa-server, not deathmatch):
+  the game's own balance rules in [AGP_Gameplay.AGP_GameTeamObjective] and [AGP_Gameplay.AGP_GameTeam]:
+  bPlayersBalanceTeams=True (PickTeam -> GetSmallerTeamIndex: a request for the bigger team goes to the smaller one,
+  equal teams = free choice), bNeverAutoBalance=False, bAutoBalanceBetweenRounds=True. AAC_TEAM_BALANCE=0 = off.
+- Auto-team only places a player who has not chosen when the round is about to start: before a round after
+  AAC_AUTO_TEAM_DELAY (20 s), during a round only in its last AAC_AUTO_TEAM_LAST (15) seconds. Ranked matches 2 s,
+  free-for-all at once (team 0).
+- Local test: log "teams: balance {bPlayersBalanceTeams:true, bNeverAutoBalance:false, ...}"; A asked for West ->
+  team 0; B asked for West -> team 1. (AAC_TEAM_TEST_WEST=1 is a test-only hook.) Not deployed yet.
+
 ## 2026-11-05 [MAC] Desktop 0.2.5: game files update by themselves (owner: "everything through the launcher update")
 
 - Owner: joining the Deathmatch test asked for extra game files (AAO285UI.u, added to files.json for the scoreboard
