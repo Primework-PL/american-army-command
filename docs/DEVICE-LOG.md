@@ -3,6 +3,21 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-05 [MAC] Nine-slice runtime and first anchored-card click verified
+
+- Normal synthetic fixturefb90aa11 installed atomically on isolated8945, replacing profiling package.
+  Local server restarted, relay10.88.0.39; browser joined. Commit8fb73ff pushed to GitHub.
+- New button corners/edges render without obvious seams at1024x768; active/disabled surfaces remain visible.
+  Menu observations11–14FPS, gameplay29–38 this run. No demonstrated FPS improvement: load differs from earlier
+  runs. Nine-slice is NOT a completed performance fix; paired comparison still needed.
+- CUA drag finally moved native relative cursor; following click opened TEST_1_Layout_Player card beneath
+  its row. Card stays inside table bounds; name/rank/honor/score/ping displayed, unavailable K/D remains'-'.
+  Screenshot /tmp/aac-native-player-card-open.png. Synthetic roster, not real match-stat validation.
+- Drag away then click outside closes card, verified visually. Native cursor and browser pointer differ
+  (relative motion), so target must follow the rendered native cursor. No input code change in this check.
+- Remaining: card bottom-edge flip/other resolutions/X-close, actual roles/data, reference fidelity, footer,
+  original client and Settings actions. Do not describe scoreboard or full menu as ready.
+
 ## 2026-11-05 [MAC] Native nine-slice chrome implementation
 
 - Replaced AAOMenuStyle scanline surfaces/rings with generated AAOChrome textures and nine native Canvas tiles.
