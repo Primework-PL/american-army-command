@@ -43,10 +43,14 @@ if '--text-only' in sys.argv:sys.exit(0)
 # compile in the scratch copy
 dst=GAME/'AAO285UI/Classes';shutil.rmtree(GAME/'AAO285UI',ignore_errors=True);dst.mkdir(parents=True)
 for f in (HERE/'AAO285UI/Classes').glob('*.uc'):shutil.copy(f,dst/f.name)
+if '--layout-fixture' in sys.argv:
+ shutil.copy(HERE/'tests/AAOLayoutFixture.uc',dst/'AAOLayoutFixture.uc')
 # Native text is now a required part of AAOScore, not an optional overlay.
 subprocess.run([sys.executable,str(HERE/'tools/build-type.py')],check=True)
+subprocess.run([sys.executable,str(HERE/'tools/build-emblems.py')],check=True)
 generated=HERE/'build/type'
 shutil.copy(generated/'AAOType.uc',dst/'AAOType.uc')
+shutil.copy(generated/'AAOArt.uc',dst/'AAOArt.uc')
 textures=GAME/'AAO285UI/Textures';textures.mkdir(exist_ok=True)
 for f in generated.glob('*.tga'):shutil.copy(f,textures/f.name)
 
@@ -62,5 +66,7 @@ with open(log,'w') as f:subprocess.run([str(rt/'wine/bin/wine'),'aao285-ucc.exe'
 lines=[l for l in open(log,encoding='utf-8',errors='replace').read().splitlines() if not re.match(r'\s*(VK_|\[mvk|\t|Bound to|Unbound to)',l) and l.strip()]
 start=next((i for i,l in enumerate(lines) if 'Analyzing' in l),0);print('\n'.join(lines[start:start+60]))
 if not u.exists():sys.exit('compile failed (log: %s)'%log)
-(HERE/'build').mkdir(exist_ok=True);shutil.copy(u,HERE/'build/AAO285UI.u')
+output=HERE/('build/layout-fixture' if '--layout-fixture' in sys.argv else 'build')
+output.mkdir(parents=True,exist_ok=True);shutil.copy(u,output/'AAO285UI.u')
+print('Output:', output/'AAO285UI.u')
 print('AAO285UI.u',u.stat().st_size,'bytes sha256',hashlib.sha256(u.read_bytes()).hexdigest())

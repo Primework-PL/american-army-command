@@ -1,9 +1,9 @@
 //=============================================================================
 // AAOScore: the AAO285 scoreboard inside the game's own Esc menu (owner, 5 Nov 2026: "in the game, instead of the
-// current scoreboard after Esc, not an overlay; make it a real table"). CS2-like table in our look (dark glass, gold,
-// our team blue, the other team red): team blocks with player count and total score, then one row per player: rank
-// icon (from honor, as aac_stats.RANKS), name, DEV mark, honor, score, kills, KIA, K/D, ping; your own row framed in
-// gold. Click a player for his card (rank, honor, round stats), Back returns to the table.
+// current scoreboard after Esc, not an overlay"). Visual source: design/ingame-ui.
+// Native Canvas draws supplied font atlases, team emblems, original AA point columns and tracker ranks.
+// Enemy/KIA columns are game points, not event counts. The anchored card uses replicated actual K/D.
+// Team colors are fixed to side index; round wins come from TeamInfo.teamScore.
 //
 // AAGameMenu builds its tabs from PanelClasses[] / TournamentPanelClasses[] ("AGP_Interface.AAGameMenu_Score" is
 // entry 0): the browser runtime and the native helpers point that entry at "AAO285UI.AAOScore" in memory.
@@ -20,10 +20,12 @@ var int SurfaceCount;
 var Texture RankTex[13], RankDevTex[13];
 var string RankIcon[13], RankName[13];
 var int RankHonor[13];
-var color cGold, cText, cText2, cMuted, cBlue, cRed, cGlass, cBlock, cRowLine, cMine, cHover, cDev;
+var color cGold, cText, cText2, cMuted, cBlue, cRed, cGlass, cBlock, cRowLine, cMine, cHover, cDev, cHonor;
 var int LangIdx;
 var float TableRowH;
-var int TypeFace;
+var int TypeFace, ActiveScrollTeam;
+var int TeamCapacity[2], TeamOffset[2], TeamCount[2];
+var float ScrollX[2], ScrollT[2], ScrollB[2];
 var AAOGameState SharedState;
 
 // what the last frame drew, for clicks
@@ -41,6 +43,7 @@ function InitComponent(GUIController MyController, GUIComponent MyOwner)
 	Super.InitComponent(MyController, MyOwner);
 	OnDraw = InternalOnDraw;
 	OnClick = InternalOnClick;
+ OnKeyEvent = InternalOnKeyEvent;
 	White = Texture(DynamicLoadObject("Engine.WhiteSquareTexture", class'Texture'));
 	for (i = 0; i < 13; i++)
 	{
@@ -275,12 +278,18 @@ function CollectTeam(int Team, out array<PlayerReplicationInfo> Out)
 	}
 }
 
+function float TeamMinHeight(Canvas C)
+{
+ if (C.ClipX <= 1100 || C.ClipY <= 800) return 150;
+ return 170;
+}
+
 // ---- table ----------------------------------------------------------------------------------------------------
 function float DrawTeam(Canvas C, float X, float Y, float W, int Team, string Label, color TeamCol, PlayerReplicationInfo Me)
 {
 	local array<PlayerReplicationInfo> List;
-	local int i, Total, R, Living;
-	local float RowH, HeadH, CY, ColW, NameX, IconS, TH, BadgeX, BadgeW, BlockH;
+	local int i, Total, R, Living, Visible;
+	local float RowH, HeadH, CY, ColW, NameX, IconS, TH, BadgeX, BadgeW, BlockH, WinW, WinH, EmblemSize, BadgeGap;
 	local string PlayerCount;
 	local PlayerReplicationInfo P;
 	local color Col;
@@ -298,20 +307,37 @@ function float DrawTeam(Canvas C, float X, float Y, float W, int Team, string La
 	RowH = TableRowH;
  HeadH = 8;
  BadgeX = X;
- BadgeW = 130;
- X += BadgeW + 14;
- W -= BadgeW + 14;
+ BadgeW = 128; BadgeGap = 18; EmblemSize = 96;
+ if (C.ClipX <= 1100 || C.ClipY <= 800)
+ { BadgeW = 96; BadgeGap = 12; EmblemSize = 76; }
+ X += BadgeW + BadgeGap;
+ W -= BadgeW + BadgeGap;
  ColW = W * 0.065;
- BlockH = FMax(114, HeadH + TH * 1.6 + RowH * Max(List.Length, 1) + 8);
- // Team identity is beside the roster, matching the supplied reference hierarchy.
- Panel(C, BadgeX, Y, BadgeW, BlockH, 8, cBlock);
- Box(C, BadgeX, Y + 8, 2, BlockH - 16, TeamCol);
- SetFont(C, "AAFontHeader");
- Txt(C, Fit(C, Label, BadgeW - 24), BadgeX + 12, Y + 12, TeamCol);
+ TeamCount[Team] = List.Length;
+ Visible = Min(List.Length, TeamCapacity[Team]);
+ TeamOffset[Team] = Clamp(TeamOffset[Team], 0, Max(0, List.Length - Visible));
+ BlockH = FMax(TeamMinHeight(C), HeadH + TH * 1.6 + RowH * Max(Visible, 1) + 8);
+ // Exact reference emblem geometry; only the round number is live game data.
+ class'AAOArt'.static.DrawTeam(C, Team, BadgeX + (BadgeW - EmblemSize) / 2, Y + 4, EmblemSize);
+ TypeFace = 6;
+ if (EmblemSize == 76) TypeFace = 7;
+ Measure(C, TeamWins(Team), WinW, WinH);
+ Txt(C, TeamWins(Team), BadgeX + (BadgeW - WinW) / 2,
+  Y + 4 + EmblemSize * 0.70 - class'AAOType'.default.Baseline[TypeFace],
+  class'Canvas'.static.MakeColor(255,255,255,255));
+ TypeFace = 5;
+ Measure(C, Fit(C, Label, BadgeW), WinW, WinH);
+ Txt(C, Fit(C, Label, BadgeW), BadgeX + (BadgeW - WinW) / 2, Y + EmblemSize + 10, TeamCol);
  SetFont(C, "AAFontSmall");
- Txt(C, string(Living) $ " / " $ string(List.Length) $ " alive", BadgeX + 12, Y + 48, cText2);
- Txt(C, "TOTAL", BadgeX + 12, Y + 77, cMuted);
- NumR(C, string(Total), BadgeX + BadgeW - 12, Y + 77, cText);
+ PlayerCount = "Alive " $ string(Living) $ " / " $ string(List.Length);
+ Measure(C, PlayerCount, WinW, WinH);
+ Txt(C, PlayerCount, BadgeX + (BadgeW - WinW) / 2, Y + EmblemSize + 32, cText2);
+ TypeFace = 2;
+ if (EmblemSize == 76) TypeFace = 3;
+ PlayerCount = "TOTAL " $ string(Total);
+ Measure(C, PlayerCount, WinW, WinH);
+ Txt(C, PlayerCount, BadgeX + (BadgeW - WinW) / 2, Y + EmblemSize + 52, cText);
+ SetFont(C, "AAFontSmall");
  CY = Y + HeadH;
 
 	// Original AA scoring points, in the supplied design's order.
@@ -331,8 +357,17 @@ function float DrawTeam(Canvas C, float X, float Y, float W, int Team, string La
 		Txt(C, T("sb2NoPlayers"), X + 16, CY + (RowH - TH) / 2, cMuted);
 		return Y + BlockH;
 	}
+ ScrollX[Team] = X + W + 2;
+ ScrollT[Team] = CY;
+ ScrollB[Team] = Y + BlockH - 8;
+ if (List.Length > Visible)
+ {
+  Box(C, ScrollX[Team], CY, 6, ScrollB[Team] - CY, cBlock);
+  Box(C, ScrollX[Team], CY + (ScrollB[Team] - CY) * TeamOffset[Team] / List.Length,
+   6, (ScrollB[Team] - CY) * Visible / List.Length, cMuted);
+ }
 	IconS = RowH - 6;
-	for (i = 0; i < List.Length; i++)
+	for (i = TeamOffset[Team]; i < TeamOffset[Team] + Visible; i++)
 	{
 		P = List[i];
 		if (P == Me)
@@ -365,7 +400,7 @@ function float DrawTeam(Canvas C, float X, float Y, float W, int Team, string La
 			Measure(C, Fit(C, P.PlayerName, X + W - 14 - ColW * 7 - NameX - 40), RowLeft, RowRight);
 			Txt(C, "DEV", NameX + RowLeft + 8, CY + (RowH - TH) / 2, cDev);
 		}
-		NumR(C, string(P._iTrust), X + 48, CY + (RowH - TH) / 2, cBlue);
+		NumR(C, string(P._iTrust), X + 48, CY + (RowH - TH) / 2, cHonor);
 		NumR(C, string(P.Score_Total), X + W - 14 - ColW * 6, CY + (RowH - TH) / 2, cText2);
 		NumR(C, string(P.Score_Objectives), X + W - 14 - ColW * 5, CY + (RowH - TH) / 2, cText2);
 		NumR(C, string(P.Score_Leadership), X + W - 14 - ColW * 4, CY + (RowH - TH) / 2, cText2);
@@ -389,6 +424,16 @@ function float DrawTeam(Canvas C, float X, float Y, float W, int Team, string La
 	return Y + BlockH;
 }
 
+function string TeamWins(int Index)
+{
+ local GameReplicationInfo G;
+ if (PlayerOwner() == None || Index < 0 || Index > 1) return "-";
+ G = PlayerOwner().GameReplicationInfo;
+ if (G == None || G.Teams[Index] == None) return "-";
+ // AGP_TeamInfo.ScoreRound increments teamScore only when bWon is true.
+ return string(G.Teams[Index].teamScore);
+}
+
 function string TeamLabel(int Index, string Fallback)
 {
  local string Label, TournamentName;
@@ -409,7 +454,7 @@ function string TeamLabel(int Index, string Fallback)
 function DrawTable(Canvas C, float L, float T0, float W, float H)
 {
 	local PlayerReplicationInfo Me;
-	local int MyTeam, A, B, i, NSpec;
+	local int i, NSpec;
 	local float Y, TH;
 	local string MapTitle;
 	local string Spec;
@@ -419,15 +464,6 @@ function DrawTable(Canvas C, float L, float T0, float W, float H)
 	Me = None;
 	if (PlayerOwner() != None)
 		Me = PlayerOwner().PlayerReplicationInfo;
-	MyTeam = TeamOf(Me);
-	if (MyTeam == 1)
-	{
-		A = 1; B = 0;
-	}
-	else
-	{
-		A = 0; B = 1;
-	}
 
 	// title
 	SetFont(C, "AAFontSmall");
@@ -441,16 +477,9 @@ function DrawTable(Canvas C, float L, float T0, float W, float H)
 	Txt(C, Caps(Fit(C, MapTitle, W - 8)), L + 4, Y, cText);
 	Y += TextH(C) + 18;
 
-	if (MyTeam == 0 || MyTeam == 1)
-	{
-		Y = DrawTeam(C, L, Y, W, A, TeamLabel(A, T("sb2YourTeam")), cBlue, Me);
-		Y = DrawTeam(C, L, Y + 14, W, B, TeamLabel(B, T("sb2EnemyTeam")), cRed, Me);
-	}
-	else
-	{
-		Y = DrawTeam(C, L, Y, W, 0, TeamLabel(0, Repl(T("sb2TeamN"), "{n}", "1")), cBlue, Me);
-		Y = DrawTeam(C, L, Y + 14, W, 1, TeamLabel(1, Repl(T("sb2TeamN"), "{n}", "2")), cRed, Me);
-	}
+ // Stable map-side colors: West/side 0 red, East/side 1 blue, independent of viewer.
+ Y = DrawTeam(C, L, Y, W, 0, TeamLabel(0, Repl(T("sb2TeamN"), "{n}", "1")), cRed, Me);
+ Y = DrawTeam(C, L, Y + 14, W, 1, TeamLabel(1, Repl(T("sb2TeamN"), "{n}", "2")), cBlue, Me);
 
 	// spectators
 	GRI = None;
@@ -542,7 +571,7 @@ function DrawCard(Canvas C, float L, float T0, float W, float H)
 function bool InternalOnDraw(Canvas C)
 {
 	local float L, T0, W, H, Margin, TH, HeaderH, PanelH;
-	local int I, N0, N1;
+	local int I, N0, N1, Slots, BaseRows, Extra0, Extra1;
 	local GameReplicationInfo GRI;
 	local byte OldStyle;
 	local color OldColor;
@@ -562,7 +591,7 @@ function bool InternalOnDraw(Canvas C)
 	C.ColorModulate.Z = 1;
 	C.ColorModulate.W = 1;
 	C.Style = 1; // Text and rank icons stay opaque.
-	Margin = FMax(24, W * 0.055);
+	Margin = FMax(24, (W - 1240) / 2);
 	L += Margin;
 	T0 += 24;
 	W -= 2 * Margin;
@@ -578,11 +607,19 @@ function bool InternalOnDraw(Canvas C)
 		}
 	SetFont(C, "AAFontLarge");
 	HeaderH = TH * 1.5 + TextH(C) + 18;
-	TableRowH = FMax(TH + 6, FMin(FMax(TH * 2.3, 34),
-		(H - 48 - HeaderH - 14 - TH * 3 - 2 * (FMax(TH * 2.2, 34) + TH * 1.6 + 8)) / (Max(N0, 1) + Max(N1, 1))));
-	PanelH = FMin(H, 48 + HeaderH + 14 + TH * 3 +
-		2 * (FMax(TH * 2.2, 34) + TH * 1.6 + 8) + TableRowH * (Max(N0, 1) + Max(N1, 1)));
-	Panel(C, L, T0, W, PanelH, 14, cGlass);
+ if (C.ClipX <= 1100 || C.ClipY <= 800) TableRowH = 24;
+ else TableRowH = 28;
+ BaseRows = Max(1, int((TeamMinHeight(C) - 16 - TH * 1.6) / TableRowH));
+ Slots = Max(0, int((H - 48 - HeaderH - 14 - TH * 3 - 2 * TeamMinHeight(C)) / TableRowH));
+ Extra0 = Min(Max(0, N0 - BaseRows), Slots / 2);
+ Extra1 = Min(Max(0, N1 - BaseRows), Slots - Extra0);
+ Extra0 = Min(Max(0, N0 - BaseRows), Slots - Extra1);
+ TeamCapacity[0] = Min(Max(N0, 1), BaseRows + Extra0);
+ TeamCapacity[1] = Min(Max(N1, 1), BaseRows + Extra1);
+ PanelH = FMin(H, 48 + HeaderH + 14 + TH * 3 +
+  FMax(TeamMinHeight(C), 16 + TH * 1.6 + TableRowH * TeamCapacity[0]) +
+  FMax(TeamMinHeight(C), 16 + TH * 1.6 + TableRowH * TeamCapacity[1]));
+	Panel(C, L, T0, W, PanelH, 10, cGlass);
 	if (CardPRI != None && !Alive(CardPRI))
 		CardPRI = None;
 	DrawTable(C, L + 24, T0 + 24, W - 48, PanelH - 48);
@@ -594,6 +631,31 @@ function bool InternalOnDraw(Canvas C)
 	return true;
 }
 
+function bool InternalOnKeyEvent(out byte Key, out byte State, float Delta)
+{
+ local name KeyName, ActionName;
+ local int I, Step;
+ KeyName = GetEnum(enum'Engine.Interactions.EInputKey', Key);
+ ActionName = GetEnum(enum'Engine.Interactions.EInputAction', State);
+ if (ActionName != 'IST_Press' && ActionName != 'IST_Hold') return false;
+ for (I = 0; I < 2; I++)
+  if (Controller.MouseX >= RowLeft && Controller.MouseX <= ScrollX[I] + 9 &&
+      Controller.MouseY >= ScrollT[I] && Controller.MouseY <= ScrollB[I])
+   ActiveScrollTeam = I;
+ I = ActiveScrollTeam;
+ if (TeamCount[I] <= TeamCapacity[I]) return false;
+ if (KeyName == 'IK_MouseWheelDown' || KeyName == 'IK_Down') Step = 1;
+ else if (KeyName == 'IK_MouseWheelUp' || KeyName == 'IK_Up') Step = -1;
+ else if (KeyName == 'IK_PageDown') Step = TeamCapacity[I];
+ else if (KeyName == 'IK_PageUp') Step = -TeamCapacity[I];
+ else if (KeyName == 'IK_Home') Step = -TeamCount[I];
+ else if (KeyName == 'IK_End') Step = TeamCount[I];
+ else return false;
+ TeamOffset[I] = Clamp(TeamOffset[I] + Step, 0, TeamCount[I] - TeamCapacity[I]);
+ CardPRI = None;
+ return true;
+}
+
 function bool InternalOnClick(GUIComponent Sender)
 {
 	local int i;
@@ -601,6 +663,17 @@ function bool InternalOnClick(GUIComponent Sender)
 
 	MX = Controller.MouseX;
 	MY = Controller.MouseY;
+ for (i = 0; i < 2; i++)
+  if (TeamCount[i] > TeamCapacity[i] && MX >= ScrollX[i] - 3 && MX <= ScrollX[i] + 9 &&
+      MY >= ScrollT[i] && MY <= ScrollB[i])
+  {
+   ActiveScrollTeam = i;
+   TeamOffset[i] = Clamp(int((MY - ScrollT[i]) / FMax(1, ScrollB[i] - ScrollT[i]) *
+    (TeamCount[i] - TeamCapacity[i] + 1)), 0, TeamCount[i] - TeamCapacity[i]);
+   CardPRI = None;
+   return true;
+  }
+
 	if (CardPRI != None)
 	{
 		if (MX >= BackL && MX <= BackR && MY >= BackT && MY <= BackB)
@@ -667,9 +740,10 @@ defaultproperties
 	cText=(R=233,G=236,B=239,A=255)
 	cText2=(R=195,G=202,B=209,A=255)
 	cMuted=(R=154,G=163,B=173,A=255)
-	cBlue=(R=90,G=160,B=230,A=255)
-	cRed=(R=224,G=97,B=79,A=255)
-	cGlass=(R=18,G=20,B=23,A=148)
+	cBlue=(R=143,G=176,B=240,A=255)
+	cRed=(R=240,G=122,B=131,A=255)
+	cGlass=(R=14,G=16,B=19,A=168)
+ cHonor=(R=111,G=168,B=220,A=255)
 	cBlock=(R=255,G=255,B=255,A=8)
 	cRowLine=(R=39,G=41,B=44,A=255)
 	cMine=(R=217,G=164,B=65,A=31)

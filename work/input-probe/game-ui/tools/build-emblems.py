@@ -1,0 +1,70 @@
+"""Bake the supplied scoreboard's SVG team emblems for native UE2 Canvas.
+The dynamic round number is intentionally omitted; AAOScore draws real teamScore.
+"""
+from pathlib import Path
+import re
+from PIL import Image, ImageDraw
+
+HERE = Path(__file__).resolve().parents[1]
+ROOT = HERE.parents[2]
+OUT = HERE / 'build/type'
+OUT.mkdir(parents=True, exist_ok=True)
+source = (ROOT / 'design/ingame-ui/screens/ingame-01-scoreboard.html').read_text()
+emblems = [s for s in re.findall(r'<svg[^>]*>.*?</svg>', source) if 'rounds won' in s]
+assert len(emblems) == 2
+imports = []
+for name, svg in zip(('West', 'East'), emblems):
+    size = 512
+    scale = size / 100
+    polygons = re.findall(r'<polygon points="([^"]+)"', svg)
+    outer, inner = [[tuple(float(v) * scale for v in pair.split(','))
+                     for pair in points.split()] for points in polygons[:2]]
+    stops = re.findall(r'stop-color="#([0-9a-f]+)"', svg)
+    colors = [tuple(bytes.fromhex(c)) for c in stops]
+    image = Image.new('RGBA', (size, size))
+    ImageDraw.Draw(image).polygon(outer, fill='#08090b')
+    mask = Image.new('L', (size, size)); ImageDraw.Draw(mask).polygon(inner, fill=255)
+    gradient = Image.new('RGBA', (size, size))
+    pixels = gradient.load()
+    for y in range(size):
+        for x in range(size):
+            # SVG objectBoundingBox diagonal gradient projected on (1,1).
+            t = max(0, min(1, (x / scale + y / scale - 16) / 168))
+            pixels[x, y] = tuple(round(a + (b-a)*t) for a,b in zip(*colors)) + (255,)
+    image.paste(gradient, (0,0), mask)
+    stroke = Image.new('RGBA', (size, size))
+    ImageDraw.Draw(stroke).line(inner + [inner[0]], fill=(255,255,255,140),
+                               width=round(2.5*scale), joint='curve')
+    image = Image.alpha_composite(image, stroke).resize((128,128), Image.Resampling.LANCZOS)
+    image.save(OUT / f'Emblem{name}.tga')
+    imports.append(f'#exec TEXTURE IMPORT NAME=Emblem{name} FILE="Textures\\Emblem{name}.tga" GROUP="UI" MIPS=OFF FLAGS=2')
+uc = '''// Generated from the owner's scoreboard reference SVGs. No mock round values.
+class AAOArt extends Object;
+''' + '\n'.join(imports) + '''
+var FinalBlend TeamBlend[2];
+static function DrawTeam(Canvas C, int Team, float X, float Y, float Size)
+{
+ local byte OldStyle;
+ local color OldColor;
+ Team = Clamp(Team, 0, 1);
+ if (default.TeamBlend[Team] == None)
+ {
+  default.TeamBlend[Team] = new class'FinalBlend';
+  if (Team == 0) default.TeamBlend[Team].Material = Texture'AAO285UI.UI.EmblemWest';
+  else default.TeamBlend[Team].Material = Texture'AAO285UI.UI.EmblemEast';
+  default.TeamBlend[Team].FrameBufferBlending = FB_AlphaBlend;
+  default.TeamBlend[Team].ZWrite = false;
+  default.TeamBlend[Team].ZTest = false;
+ }
+ OldStyle = C.Style;
+ OldColor = C.DrawColor;
+ C.Style = 1;
+ C.DrawColor = class'Canvas'.static.MakeColor(255,255,255,255);
+ C.SetPos(X, Y);
+ C.DrawTile(default.TeamBlend[Team], Size, Size, 0, 0, 128, 128);
+ C.Style = OldStyle;
+ C.DrawColor = OldColor;
+}
+'''
+(OUT / 'AAOArt.uc').write_text(uc)
+print('Generated native team emblems from supplied reference')

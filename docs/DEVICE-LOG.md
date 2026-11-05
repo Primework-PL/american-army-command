@@ -3,6 +3,111 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-05 [MAC] Emblems and scrolled player card verified in browser
+
+- Isolated fixture package sha256 1953be3ef5816b5829abcf6a057c9e1e155c25d7fbc421ff1e1b7ea0c719aa79
+  installed only under ingame-ui-runtime; local server relaunched through relay 8945, assigned 10.88.0.14.
+- Native Esc menu visibly draws red/blue cut-corner emblems and centered white live round numbers.
+- Hover east roster + End reaches TEST_32_Last_Player_With_Long_Name. Clicking TEST_16 after scroll opens
+  its matching card (Honor 55, Score -125, Ping 120); K/D correctly unavailable for synthetic actor.
+- Screenshot /tmp/aac-native-emblems-card.png. Full npm test passed before this runtime test.
+- Browser viewport 1728x874 with letterboxed game; exact 1440x900 / 1024x768 comparisons still pending.
+  Table remains ~15–16 FPS; in-game chrome/row hierarchy/card styling/blur are not reference-complete.
+  No native launcher test, public deployment or owner approval implied.
+
+## 2026-11-05 [MAC] Reference team emblems implemented natively
+
+- Added tools/build-emblems.py: reads the two reference SVG badges from exported scoreboard HTML, bakes
+  cut-corner geometry, diagonal team gradients and translucent outline into alpha textures. Reference mock
+  round numbers are omitted; AAOScore draws real TeamInfo.teamScore with Barlow 700 over the emblem.
+- Normal / compact emblem sizes 96 / 76; side widths 128 / 96; roster gaps 18 / 12 from the export.
+  Removed old full-height side-panel fill and accent rule. Centered label, alive count and total below badge.
+- Added explicit font baseline metrics so round text aligns with SVG baseline at 70% of badge height.
+- Native package compiles successfully (1582 lines, 221 statements), sha256
+  3fc9c1b3e1c6a8883f7ae410c2a32bc07715a0644803e1621770acaabdd4c422.
+- Not yet installed in isolated fixture runtime or visually verified. Remaining badge differences include
+  label font/letter spacing, count font sizes and total prefix (TOTAL instead of sigma); no fidelity claim.
+  Original chrome, full row icon hierarchy, blur, card details and performance are still open.
+
+## 2026-11-05 [MAC] Large native round-win typography built
+
+- Re-read exported scoreboard HTML: normal emblem 96px, compact 76px, SVG text size 60/100 emblems.
+  Added Barlow Condensed 700 atlases at 58px / 46px (rounded displayed reference sizes).
+- Atlas cells/column counts now adapt to glyph height; atlas height remains power of two to avoid clipping
+  large glyphs. Original six faces retain their existing cell geometry. Native AAOType supports eight faces.
+- Side win number centered; label/alive/total moved below it; row capacity reserves 148px minimum per team.
+  This is incremental typography work: cut-corner gradient emblem, exact compact spacing, and native visual
+  retest remain pending. Normal package rebuilt, isolated running fixture still uses the previous version.
+- Per-character DrawTile calls are a profiling candidate for full-table slowdown, not a confirmed cause.
+
+## 2026-11-05 [MAC] Full roster rendered; first-team End verified
+
+- Isolated server log confirms 32 synthetic actors created at 12:09:12. Browser joined the fixture server;
+  native Esc scoreboard displays 17 west / 16 east entries including the real test client.
+- End key reaches TEST_31 (last west actor); screenshot /tmp/aac-full-roster-end.png. This verifies native
+  keyboard dispatch and west end bound, not wheel, east selection, compact layout or player-card mapping.
+- Full npm test passed (exit 0), scratch log codex-score/design-fixture-tests.log.
+- Visible fidelity gaps remain: side win value too small, original menu chrome, missing backdrop blur.
+  Current full-roster view reports about 16 FPS versus ~37–44 before opening: performance needs profiling;
+  synthetic actor/render overhead cannot yet be separated. No public deployment or owner approval.
+
+## 2026-11-05 [MAC] Separate synthetic roster fixture prepared
+
+- Added tests/AAOLayoutFixture.uc, included ONLY with build.py --layout-fixture. Normal package source copying
+  excludes it; output goes to build/layout-fixture, leaving normal build/AAO285UI.u intact.
+- 32 TEST_ PRI actors exercise full lists, long names, signed points, dead state and scrolling. These are test
+  actors, not real connected players. This proves layout only, never real gameplay/statistics.
+- Fixture compiled with 0 errors/warnings, sha256 57d81365c6c2794eb9d9df7099f9f99d6fed12bdb1d7119a59809eac15723ec0.
+  Installed only in isolated ingame-ui-runtime. Local server starting with explicit name
+  LOCAL UI FIXTURE - synthetic roster and Mutator=AAO285UI.AAOLayoutFixture; runtime log design-server.log.
+- Next: confirm 32 actors replicated, CUA native-menu test at full/compact resolution. Restore normal runtime
+  package and manifest after fixture testing. No public deployment.
+
+## 2026-11-05 [MAC] Per-team round-win source verified and connected
+
+- Original AGP_Gameplay.AGP_GameTeam.EndGame calls Teams[winner].ScoreRound(true), loser false.
+  AGP_Gameplay.AGP_TeamInfo.ScoreRound at bytecode 0x73 checks bWon and increments teamScore at 0x7c.
+  Tournament warmup / first-run-after-warmup returns before increment. This establishes teamScore as round wins,
+  unlike Score_Total or generic TeamInfo.Score. Dumps remain outside git in scratch ucc/dis-team-*.txt.
+- Native side badge now reads GRI.Teams[index].teamScore, with '-' if team data unavailable, and separates
+  round wins from summed player points. Visual size/placement and real round-transition replication test pending.
+- Prior full npm test for scrolling passed; newest team-win code is compiling. No public deployment.
+
+## 2026-11-05 [MAC] Native scroll input compiled
+
+- Added OnKeyEvent delegate using original Engine.Interactions EInputKey/EInputAction enum names, no guessed
+  numeric key codes. Wheel/Up/Down move one row, PageUp/PageDown one visible page, Home/End to bounds.
+  Hovered roster selects the scroll target; last active target is retained for keyboard use.
+- Package compiles: 6,365,480 bytes sha256 ef1f63a6613e64c22e496a1f5cb1e9e16ede0b325b97de1864a4a5497df4a44e.
+  Not deployed to isolated runtime yet. Input dispatch and last-row reachability remain unverified.
+- Server-control source identifies actual game class package AGP_Gameplay.AGP_GameTeamObjective, useful for
+  next original-script inspection of round scoring (previous AGP_Game package search was insufficient).
+
+## 2026-11-05 [MAC] Fixed row heights and roster overflow in progress
+
+- Set reference rows 28 px, compact 24 px. Add per-team viewport capacity/offset and clickable scrollbar.
+  Allocate visible rows from available height, reserving both minimum 114 px side panels and header/footer.
+  Only visible rows register hit targets; selected offscreen player card closes on next draw.
+- First scrollbar build compiled; revised capacity accounting for empty/unbalanced teams is rebuilding.
+  Runtime still uses earlier side-panel package. Mouse wheel/keyboard scroll and full-roster tests pending.
+  Do not call overflow handling complete until last-player access is verified in game at compact resolution.
+
+## 2026-11-05 [MAC] Reference palette and panel bounds
+
+- Match tokens.css ig-glass (14,16,19 at 0.66 alpha), team text colors, separate honor blue, panel max width
+  1240 and radius 10. Team 0/1 red/blue assignment no longer changes according to the viewer's team.
+- Removed obsolete viewer-relative team-order branch. Kept adaptive row sizing temporarily: exact 28/24 px
+  rows need overflow/scroll behavior before full-roster validation. This remains an explicit fidelity gap.
+- Native backdrop blur still unresolved; alpha transparency does not prove blur support or visual parity.
+  Current palette/width changes require an in-game retest; no public deployment.
+
+## 2026-11-05 [MAC] Side panels rendered; label clipping corrected in source
+
+- Actual browser screenshot /tmp/aac-side-panels-before-label-fix.png confirms side-by-side badge/roster layout,
+  but 24 px heading face truncates both map-side names. Switch badge label to bundled Barlow Label face (14 px),
+  matching its reference role. Atlas metrics checked against 106 px available width; in-game retest pending.
+- One-player test only. No full-roster, compact-resolution or native-launcher approval implied.
+
 ## 2026-11-05 [MAC] Round metadata inspection
 
 - Original Engine.GameReplicationInfo exposes RemainingTime, RoundsPerMatch and RemainingRounds, plus Teams[2].
