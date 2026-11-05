@@ -3,6 +3,12 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-05 [MAC] Full roster keyboard scrolling and bottom-edge card verified
+
+- In the existing local WebGL browser session, End with the native cursor over Assault West scrolled that list to TEST_31 while Assault East remained at its initial offset. Moving to East and pressing End scrolled it to TEST_32_Last_Player_With_Long_Name independently; the open card closed as intended.
+- Clicking TEST_18 in the bottom visible row opened its card ABOVE the row, inside the scoreboard bounds, with the X and all stat boxes visible. Evidence /tmp/aac-card-bottom-edge.png. The synthetic fixture has 32 test players plus the local client; this is not a live-player statistics test.
+- This checks the current resolution/session only. Mouse-wheel/scrollbar, alternate resolutions and original launcher remain to validate. Full-menu performance remains low (11–14 FPS during these observations).
+
 ## 2026-11-05 [MAC] Native player-card click and X verified with relative mouse input
 
 - Follow-up corrects the inference from the preceding click test: the game uses relative movement under pointer lock. Browser automation click coordinates do not directly place the native GUI cursor. A drag moved the native cursor; subsequent clicks using the observed relative offset highlighted the intended row.
