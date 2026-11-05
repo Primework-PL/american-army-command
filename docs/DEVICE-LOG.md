@@ -3,6 +3,13 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-05 [MAC] Native country replication groundwork (owner asks for flags)
+
+- Added Country to replicated AAOGameState.PlayerRow. Server-only SetCountry binds a two-letter uppercase country to an existing PRI slot; invalid/missing codes clear it. UpdatePlayer clears country whenever slot ownership changes or becomes empty, preventing stale flags on reconnect/slot reuse. GetCountry returns empty for invalid slots.
+- Native fixture compiles (/tmp/aac-country-state-build.log). This is groundwork only: no flag texture/render path or account-country producer is wired yet. Runtime remains e395786a and has no flags.
+- Preferred source: authenticated /api/game/identity response, already used by server-control with relay address/account binding. Add country from the resolved account, not a public nickname lookup. Wire to the exact current PRI and refresh/clear on identity changes. Renderer must omit missing/unsupported codes. Original client's replicated package needs the same update.
+- Deferred earlier point-color polish remains in scope; no stats values changed. Root test result /tmp/aac-country-state-tests.log. No deployment.
+
 ## 2026-11-05 [MAC] Death marker contrast corrected to the supplied design
 
 - Reference HTML death span uses #9aa3ad at full opacity; only other dead-row cells have opacity .55. Prior implementation incorrectly faded the marker too and painted it before the row background.

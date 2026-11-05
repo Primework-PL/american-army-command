@@ -7,6 +7,7 @@ struct PlayerRow
  var PlayerReplicationInfo PRI;
  var int Kills;
  var int Deaths;
+ var string Country;
 };
 struct KillRow
 {
@@ -70,9 +71,28 @@ function Timer()
 function UpdatePlayer(int Slot, PlayerReplicationInfo P, int K, int D)
 {
  if (Slot < 0 || Slot >= 64) return;
+ // A reused roster slot must never inherit the previous player's flag.
+ if (Players[Slot].PRI != P || P == None) Players[Slot].Country = "";
  Players[Slot].PRI = P;
  Players[Slot].Kills = Max(-1, K);
  Players[Slot].Deaths = Max(-1, D);
+}
+// Server bridge supplies an account country, never a value from a client nickname.
+function SetCountry(PlayerReplicationInfo P, string Code)
+{
+ local int Slot, A, B;
+ if (Role != ROLE_Authority || P == None) return;
+ Slot = PlayerSlot(P);
+ if (Slot < 0) return;
+ Code = Caps(Code);
+ A = Asc(Left(Code,1)); B = Asc(Mid(Code,1,1));
+ if (Len(Code) != 2 || A < 65 || A > 90 || B < 65 || B > 90) Code = "";
+ Players[Slot].Country = Code;
+}
+simulated function string GetCountry(int Slot)
+{
+ if (Slot < 0 || Slot >= 64) return "";
+ return Players[Slot].Country;
 }
 function AddKill(string KillerName, string VictimName, string Weapon, int KillerTeam, int VictimTeam,
  bool bHeadshot, bool bSuicide, bool bTeamkill)
