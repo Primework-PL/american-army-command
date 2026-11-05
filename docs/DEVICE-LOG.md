@@ -3,6 +3,11 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-05 [MAC] Profiling package installed in isolated runtime
+
+- Atomically installed60f8d456a51ca4631a05633c430ad1fafcd6dfc5c67013ee3b300a0338817f1f (18540007bytes) into ingame-ui-runtime and updated files.json. Restarted only local synthetic server, old PID22887, new exec76642. Browser reload in progress.
+- This is a DIAGNOSTIC package: cycles rendering phases every20game-seconds and intentionally hides selected drawing stages. Not the appearance to review or deploy. Restore normal layout-fixture after observations. Public services unchanged. Phase comparison results pending.
+
 ## 2026-11-05 [MAC] Repair panel profiling coverage
 
 - Found phase2 (no panels) suppressed only ResolveSurface while current rounded panels bypass it through AAOChrome. Added explicit Panel early return in generated profiling source; both anchors must match exactly or build fails. Shipping sources/appearance unchanged.
