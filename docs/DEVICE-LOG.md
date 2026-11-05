@@ -3,6 +3,22 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-05 [PC] Deathmatch on Urban Assault (owner request): research so far, not built yet
+
+- Owner: 3rd server, free-for-all deathmatch on Urban_Assault, 24 players, instant respawn at a random walkable spot
+  spread over the map (never 24 in one place, never inside geometry), everyone sees everyone as the enemy (OpFor model),
+  later also selectable in matchmaking / warm-up.
+- Found (production engine, Urban_Assault): AGP_Gameplay has a hidden **AGP_GameDeathMatch** class (overrides
+  IsTeamGame, FindPlayerStart, RatePlayerStart; it is the base of AGP_GameTeam / AGP_GameTeamObjective). Respawn hooks:
+  AGP_GameInfo.CanRespawn / IsUnlimitedRespawn / ShouldRespawn / RestartPlayer, AGP_GameTeam.CanRespawn. Servers run
+  AGP_GameTeamObjective (bTeamGame true). aa-server.mjs starts `${map}?game=${game}...?dedicated`, so a pl3 can try
+  game=AGP_Gameplay.AGP_GameDeathMatch first.
+- Plan: (1) pl3 (UDP 1720, control 18803) with AGP_GameDeathMatch; check spawn, scoring, respawn. (2) respawn via
+  script patch of IsUnlimitedRespawn/CanRespawn if needed. (3) spawn points: record real walkable pawn positions on
+  pl1, pick ~30-40 spread points, teleport each respawn to the point farthest from others. (4) clients: every other
+  pawn with the enemy mesh (AGP_Character.SetSkinsAndMeshes), no friendly name tags, no ROE teamkill punishment.
+  (5) matchmaking / warm-up entry. Tools: scratchpad el-eval.cjs (dbgEval on the offscreen engine).
+
 ## 2026-11-05 [PC] No "busy" refusals anywhere; round start freeze 7 s on every server; desktop 0.2.4, Classic 0.1.9
 
 - Owner: "wywalmy calkowicie ... you are still busy initiating the last action, you cannot swap weapons while
