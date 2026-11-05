@@ -3,6 +3,18 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-05 [PC] SQLite phase 2 + PAC machine id re-key + @demo removed
+
+- 34e6ca9: chat, DMs, clans, matchmaking, bugs, reports, comments, suggestions on datastore.Store (aac.db). Store(list_rows=...)
+  keeps chat messages, bugs, reports and suggestions one row per item (a new chat message = one row). Dry run on a copy of
+  production data: all 8 identical after import, 0.07 s; chat post save 1 ms.
+- PAC: machine ids stored as hw:+HMAC(guidKey) (the app sends sha256("aao285-pac:"+id), a public prefix); old values in
+  logins / detections / hwbans / net bans migrated on load (213 in the dry run). hwban() accepts raw or keyed ids.
+- @demo jacket removed (owner chose Style 2). Security page + SECURITY.md (#25 fixed, #28 phase 2) updated.
+- Deployed 18:53 (backup /root/backup-sqlite2-1853 incl. aac-before-phase2.db + the JSON files); the safe restart waits for
+  the 2 players online, then the new code imports the 8 files (*.json.migrated) and re-keys PAC. Still JSON on purpose:
+  admin accounts/sessions, mail settings/secrets, oauth (configuration, not player data).
+
 ## 2026-11-05 [PC] Windows desktop is 0.3.0 (owner: after 0.2.9 comes 0.3.0, not 0.2.10)
 
 - 9b97b39: same code as 0.2.10, version 0.3.0. Setup a20dd54c...88e6, zip c9e1dd41...962a; latest.json winVersion 0.3.0

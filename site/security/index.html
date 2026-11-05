@@ -57,8 +57,8 @@
 
     <h2>1. Where player data is stored</h2>
     <ul>
-    <li>On <strong>one server we rent in Poland (EU)</strong>, not in a cloud service run by someone else. Since 5 November 2026 accounts, sessions, PAC records and stats are kept in an <strong>SQLite database</strong> (WAL journal, full sync): every change is one transaction, so a crash can never leave half-written data. Our service runs as its own unprivileged system user.</li>
-    <li>The database and the remaining data files (chat, clans, matchmaking) can be read only by that service user (file mode 600 in a 700 folder). Nothing in them is served to the web; the website and the API only answer with what a page needs.</li>
+    <li>On <strong>one server we rent in Poland (EU)</strong>, not in a cloud service run by someone else. Since 5 November 2026 all player data (accounts, sessions, PAC records, stats, chat, private messages, clans, matchmaking and reports) is kept in an <strong>SQLite database</strong> (WAL journal, full sync): every change is one transaction, so a crash can never leave half-written data. Our service runs as its own unprivileged system user.</li>
+    <li>The database and the few remaining configuration files can be read only by that service user (file mode 600 in a 700 folder). Nothing in them is served to the web; the website and the API only answer with what a page needs.</li>
     <li>The service listens only on the server itself. The internet reaches it through nginx with HTTPS (TLS 1.2/1.3, HSTS), and the firewall allows only the web ports, SSH (key sign-in only) and the game ports.</li>
     <li>A consistent copy of the database is taken every 6 hours, a backup is made every night, kept for 14 days and readable only by the server administrator.</li>
     </ul>
@@ -78,7 +78,7 @@
     <ul>
     <li><strong>Game files</strong>: before you join a server the app computes SHA-256 hashes of the game's own files (from our published file list) to find modified ones. Your settings files are not part of this check.</li>
     <li><strong>Running programs</strong>: while you are on a server, every 10 seconds the app looks at the <strong>names</strong> of running programs and at the modules loaded into the game, and compares them on your computer with a short list of known cheat tools (Cheat Engine, injectors, debuggers and similar). <strong>Only a match is sent.</strong> It does not read window titles, browser tabs, documents, or any file outside the game folder.</li>
-    <li><strong>Computer identity</strong>: a SHA-256 hash of your Windows machine id (the id itself never leaves your computer) and your network cards' MAC addresses. On our server <strong>MAC addresses are kept only as a keyed hash</strong> (HMAC-SHA256 with a secret key), so the addresses themselves are not stored.</li>
+    <li><strong>Computer identity</strong>: a SHA-256 hash of your Windows machine id (the id itself never leaves your computer; our server hashes it again with a secret key before storing it) and your network cards' MAC addresses. On our server <strong>MAC addresses are kept only as a keyed hash</strong> (HMAC-SHA256 with a secret key), so the addresses themselves are not stored.</li>
     <li><strong>Heartbeat</strong>: while you are on a server the app tells PAC once a minute that it is still running.</li>
     <li>All of this goes over HTTPS to play.aao285.gg, signed in as you. Nothing is sent to anyone else.</li>
     </ul>
@@ -113,8 +113,8 @@
 
     <h2>1. Gdzie są dane graczy</h2>
     <ul>
-    <li>Na <strong>jednym wynajętym serwerze w Polsce (UE)</strong>, a nie w cudzej usłudze w chmurze. Od 5 listopada 2026 konta, sesje, zapisy PAC i statystyki są w <strong>bazie danych SQLite</strong> (dziennik WAL, pełna synchronizacja): każda zmiana to jedna transakcja, więc awaria nigdy nie zostawi danych zapisanych w połowie. Usługa działa jako osobny użytkownik systemu bez uprawnień administratora.</li>
-    <li>Bazę i pozostałe pliki z danymi (czat, klany, matchmaking) może czytać tylko ten użytkownik usługi (uprawnienia 600 w folderze 700). Nic z nich nie jest udostępniane w sieci; strona i API zwracają tylko to, czego potrzebuje dana strona.</li>
+    <li>Na <strong>jednym wynajętym serwerze w Polsce (UE)</strong>, a nie w cudzej usłudze w chmurze. Od 5 listopada 2026 wszystkie dane graczy (konta, sesje, zapisy PAC, statystyki, czat, wiadomości prywatne, klany, matchmaking i zgłoszenia) są w <strong>bazie danych SQLite</strong> (dziennik WAL, pełna synchronizacja): każda zmiana to jedna transakcja, więc awaria nigdy nie zostawi danych zapisanych w połowie. Usługa działa jako osobny użytkownik systemu bez uprawnień administratora.</li>
+    <li>Bazę i kilka pozostałych plików konfiguracyjnych może czytać tylko ten użytkownik usługi (uprawnienia 600 w folderze 700). Nic z nich nie jest udostępniane w sieci; strona i API zwracają tylko to, czego potrzebuje dana strona.</li>
     <li>Usługa nasłuchuje wyłącznie na samym serwerze. Z internetu dochodzi się do niej przez nginx po HTTPS (TLS 1.2/1.3, HSTS), a zapora przepuszcza tylko porty WWW, SSH (logowanie wyłącznie kluczem) i porty gry.</li>
     <li>Spójna kopia bazy powstaje co 6 godzin, kopia zapasowa co noc; jest trzymana 14 dni i może ją odczytać tylko administrator serwera.</li>
     </ul>
@@ -134,7 +134,7 @@
     <ul>
     <li><strong>Pliki gry</strong>: przed wejściem na serwer aplikacja liczy skróty SHA-256 plików samej gry (według naszej publicznej listy plików), żeby znaleźć zmienione. Pliki ustawień nie są sprawdzane.</li>
     <li><strong>Uruchomione programy</strong>: gdy jesteś na serwerze, co 10 sekund aplikacja sprawdza <strong>nazwy</strong> uruchomionych programów i moduły wczytane do gry, i porównuje je na Twoim komputerze z krótką listą znanych narzędzi do oszukiwania (Cheat Engine, injectory, debuggery i podobne). <strong>Wysyłane jest tylko trafienie.</strong> Aplikacja nie czyta tytułów okien, kart przeglądarki, dokumentów ani żadnych plików poza folderem gry.</li>
-    <li><strong>Tożsamość komputera</strong>: skrót SHA-256 identyfikatora komputera z Windows (sam identyfikator nie opuszcza komputera) oraz adresy MAC kart sieciowych. Na naszym serwerze <strong>adresy MAC są przechowywane wyłącznie jako skrót z tajnym kluczem</strong> (HMAC-SHA256), więc samych adresów nie trzymamy.</li>
+    <li><strong>Tożsamość komputera</strong>: skrót SHA-256 identyfikatora komputera z Windows (sam identyfikator nie opuszcza komputera; nasz serwer przed zapisem haszuje go jeszcze raz tajnym kluczem) oraz adresy MAC kart sieciowych. Na naszym serwerze <strong>adresy MAC są przechowywane wyłącznie jako skrót z tajnym kluczem</strong> (HMAC-SHA256), więc samych adresów nie trzymamy.</li>
     <li><strong>Sygnał obecności</strong>: gdy jesteś na serwerze, aplikacja raz na minutę informuje PAC, że nadal działa.</li>
     <li>Wszystko to idzie po HTTPS do play.aao285.gg, w ramach Twojego zalogowania. Nic nie trafia do nikogo innego.</li>
     </ul>
