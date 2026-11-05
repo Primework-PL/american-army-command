@@ -911,7 +911,8 @@ function bool DrawNavigationSurface(Canvas C)
 // Replace only the original footer image; original controls keep their native delegates.
 function bool DrawFooterSurface(Canvas C)
 {
- local float X, Y, W, H;
+ local float X, Y, W, H, HintY, HintW, HintH;
+ local int SavedFace;
  local byte SavedStyle;
  local color SavedColor;
  local Plane SavedModulate;
@@ -924,6 +925,18 @@ function bool DrawFooterSurface(Canvas C)
  C.ColorModulate.X = 1; C.ColorModulate.Y = 1;
  C.ColorModulate.Z = 1; C.ColorModulate.W = 1;
  class'AAOChrome'.static.Draw(C,5,X,Y,W,H);
+ // Reference chat hints are labels, not an input field or a second chat UI.
+ SavedFace = TypeFace;
+ TypeFace = 1;
+ Measure(C, "Team say", HintW, HintH);
+ HintY = Y + (H - HintH) / 2;
+ Box(C, X + 14, HintY - 1, 18, HintH + 2, cBlock);
+ Txt(C, "T", X + 19, HintY, cText2);
+ Txt(C, "Say", X + 38, HintY, cMuted);
+ Box(C, X + 76, HintY - 1, 18, HintH + 2, cBlock);
+ Txt(C, "Y", X + 81, HintY, cText2);
+ Txt(C, "Team say", X + 100, HintY, cMuted);
+ TypeFace = SavedFace;
  C.Style = SavedStyle; C.DrawColor = SavedColor; C.ColorModulate = SavedModulate;
  return true;
 }
@@ -931,7 +944,8 @@ function bool DrawFooterSurface(Canvas C)
 function SyncBuddySelection()
 {
  local string Account;
- if (StyledPage == None || StyledPage.co_BattleBuddyChoices == None) return;
+ if (StyledPage == None || StyledPage.co_BattleBuddyChoices == None ||
+     StyledPage.b_BattleBuddyAction == None || PlayerOwner() == None) return;
  if (BuddyPRI != None && (!Alive(BuddyPRI) || BuddyPRI.bDeleteMe)) BuddyPRI = None;
  if (BuddyPRI != None && BuddyPRI != PlayerOwner().PlayerReplicationInfo)
   Account = BuddyPRI.AuthUserName;

@@ -3,6 +3,13 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-05 [MAC] Owner: reference names and representative preview size
+
+- Added optional --layout-fixture --preview-layout build (output build/layout-preview), using AAOPreviewFixture.uc copied under original fixture class name.16team names (8per team) and2spectators copied from supplied scoreboard HTML; identities remain synthetic with no AuthUserName. Original32+12 stress fixture retained separately. A real joined client may add one row; no production scoreboard truncation introduced.
+- Capacity research: original2.8.5 AGP_GameTeamObjective dump /Users/pracaai/Documents/AAC-dev-scratch/ucc/dump-GTO.txt has MaxTeamSize13; our aa-server advertised default24 is configuration, not evidence of a universal engine limit. Search-indexed dodges-community.net AA2.8.5 server listing reports26slots; direct fetch timed out. Neither proves every map supports26active players. Do not claim24hard maximum or hide excess real PRI rows; map-slot audit remains open.
+- Also built footer T Say / Y Team say labels from supplied design, removed combo presentation through previous selection bridge, added null guards. Key hints currently represent design/default keys; custom binding display not verified.
+- Preview native compile PASS7bcdfa829f16e42c82e47933fd42d3bd2a6d0776f2d9ef4d5e20c8e1aa74c560,18545609bytes; /tmp/aac-design-preview-build.log. Root npm test PASS /tmp/aac-design-preview-tests.log; diff check PASS. Runtime review pending.
+
 ## 2026-11-05 [MAC] Footer buddy selection bridge built, runtime pending
 
 - Read original AAGameMenu PopulateBuddyChoices/PrepareBattleBuddyActionButton/DoBattleBuddyAction/InternalOnPreDraw and GUIComboBox SetText bytecode. Native service uses PRI.AuthUserName, not display nick; availability depends on original Favorites service. SetText respects readonly list membership; direct PrepareBattleBuddyActionButton call is private (initial compile correctly rejected it).

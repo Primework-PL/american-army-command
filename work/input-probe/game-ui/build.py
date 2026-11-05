@@ -11,6 +11,8 @@ import json,os,re,shutil,subprocess,sys,hashlib,pathlib
 HERE=pathlib.Path(__file__).resolve().parent;LAUNCHER=HERE.parent/'launcher'
 GAME=pathlib.Path(os.environ.get('UCC_GAME',os.path.expanduser('~/Documents/AAC-dev-scratch/ucc/game')))
 UCC_DIR=GAME.parent
+if '--preview-layout' in sys.argv and '--layout-fixture' not in sys.argv:
+ sys.exit('--preview-layout requires --layout-fixture (local only)')
 if '--profile-layout' in sys.argv and '--layout-fixture' not in sys.argv:
  sys.exit('--profile-layout requires --layout-fixture (local synthetic test only)')
 if '--trace-input' in sys.argv and '--layout-fixture' not in sys.argv:
@@ -48,7 +50,7 @@ if '--text-only' in sys.argv:sys.exit(0)
 dst=GAME/'AAO285UI/Classes';shutil.rmtree(GAME/'AAO285UI',ignore_errors=True);dst.mkdir(parents=True)
 for f in (HERE/'AAO285UI/Classes').glob('*.uc'):shutil.copy(f,dst/f.name)
 if '--layout-fixture' in sys.argv:
- shutil.copy(HERE/'tests/AAOLayoutFixture.uc',dst/'AAOLayoutFixture.uc')
+ shutil.copy(HERE/('tests/AAOPreviewFixture.uc' if '--preview-layout' in sys.argv else 'tests/AAOLayoutFixture.uc'),dst/'AAOLayoutFixture.uc')
  # Fixture-only synthetic metadata; never patch the shipping state source.
  state=dst/'AAOGameState.uc';t=state.read_text()
  t=t.replace(' local PlayerController PC;', ' local PlayerController PC;\n local AAOLayoutFixture Fixture;',1)
@@ -144,7 +146,7 @@ lines=[l for l in open(log,encoding='utf-8',errors='replace').read().splitlines(
 start=next((i for i,l in enumerate(lines) if 'Analyzing' in l),0);print('\n'.join(lines[start:start+60]))
 if not u.exists() or not any('Success: Compiled' in line for line in lines):
  sys.exit('compile failed (log: %s)'%log)
-output=HERE/('build/layout-input' if '--trace-input' in sys.argv else 'build/layout-profile' if '--profile-layout' in sys.argv else 'build/layout-fixture' if '--layout-fixture' in sys.argv else 'build')
+output=HERE/('build/layout-preview' if '--preview-layout' in sys.argv else 'build/layout-input' if '--trace-input' in sys.argv else 'build/layout-profile' if '--profile-layout' in sys.argv else 'build/layout-fixture' if '--layout-fixture' in sys.argv else 'build')
 output.mkdir(parents=True,exist_ok=True);shutil.copy(u,output/'AAO285UI.u')
 print('Output:', output/'AAO285UI.u')
 print('AAO285UI.u',u.stat().st_size,'bytes sha256',hashlib.sha256(u.read_bytes()).hexdigest())
