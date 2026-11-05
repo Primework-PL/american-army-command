@@ -3,6 +3,13 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-05 [MAC] Point colors verified in running browser
+
+- Installed6597fc637f29dc1a2911e8edf6a1b042d4ec21ea35c44b0fbaac991da88821b3 into the isolated runtime, restarted only local fixture server (exec40927, relay10.88.0.107, native35716). Public services unchanged.
+- Verified actual canvas1024x768 in DOM. /tmp/aac-score-colors-runtime.png shows white positive totals, red negative ROE, red negative total in TEST16, neutral gray KIA/other points, and preserved faded dead-row data. End scroll /tmp/aac-score-negative-runtime.png shows West TEST19..31 negative totals in red, including both alive and dead examples. Flags still render.
+- Browser viewport was1728x818 during these screenshots; this is not a new game-resolution test. Menu FPS16–17 observed versus44–47 gameplay; workload is uncontrolled, so no performance gain claim.
+- This verifies only the point-color change. Native original client, real-account country transport, complete country artwork coverage, player-card fidelity and remaining menu styling/performance work are still open. No owner acceptance or public deployment.
+
 ## 2026-11-05 [MAC] Reference point-color correction
 
 - Re-read supplied scoreboard HTML numeric spans: total score uses #ffffff; negative total and negative ROE use #f07a74; other point columns remain #c3cad1. Existing rendering incorrectly used secondary gray for all values.
