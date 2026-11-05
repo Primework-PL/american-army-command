@@ -109,6 +109,8 @@ D3D9_DETAIL=('DetailTextures','HighDetailActors','SuperHighDetailActors')
 # A player's HUD must stay visible (owner, 5 Nov 2026: one player had no ammo, weapon or health on screen): a custom HUD
 # colour with alpha 0 ([AGP.AGP_HUD] CustomHUDAlpha) or a hidden / transparent engine HUD is set back to visible.
 HUD_MIN_ALPHA=60
+# Network speed of the player (2.8.5 default 9636 bytes/s made movement choppy; servers allow 20000 since 5 Nov 2026).
+NETSPEED_MIN=20000
 
 def compat_files(files):
  """files: {'ArmyOps.ini': text, ...} -> (changes, fixed_files). changes: [{'file','section','key','value','fixed'}].
@@ -124,6 +126,9 @@ def compat_files(files):
     if only and n is not None and n<low:changes.append({'file':'User.ini','section':section,'key':key,'value':value[:60],'fixed':want});edits.append((a,b,want))
   for value,a,b in _values(u,'Engine.HUD','bHideHUD'):
    if value.strip().lower()=='true':changes.append({'file':'User.ini','section':'Engine.HUD','key':'bHideHUD','value':value,'fixed':'False'});edits.append((a,b,'False'))
+  for value,a,b in _values(u,'Engine.Player','ConfiguredInternetSpeed'):
+   n=_num(value)
+   if n is not None and n<NETSPEED_MIN:changes.append({'file':'User.ini','section':'Engine.Player','key':'ConfiguredInternetSpeed','value':value[:20],'fixed':str(NETSPEED_MIN)});edits.append((a,b,str(NETSPEED_MIN)))
   for a,b,v in sorted(edits,reverse=True):u=u[:a]+v+u[b:]
   fixed['User.ini']=u
  text=fixed.get('ArmyOps.ini')

@@ -83,3 +83,6 @@ assert 'TextureDetailWorld=Normal' in fx['ArmyOps.ini'] and 'TextureDetailTerrai
 ch2,fx2=SP.compat_files({'User.ini':'[AGP.AGP_HUD]\nbUsingCustomHUDColor=True\nCustomHUDAlpha=180.000000\n'});assert ch2==[] and 'CustomHUDAlpha=180' in fx2['User.ini']
 ch3,_=SP.compat_files({'User.ini':'[AGP.AGP_HUD]\nbUsingCustomHUDColor=False\nCustomHUDAlpha=0.000000\n'});assert ch3==[]
 print('PASS settings policy 5 Nov: HUD visible again, textures and D3D9 detail back to the defaults')
+ch4,fx4=SP.compat_files({'User.ini':'[Engine.Player]\nConfiguredInternetSpeed=9636\nConfiguredLanSpeed=20000\n'});assert 'ConfiguredInternetSpeed=20000' in fx4['User.ini'] and len(ch4)==1
+ch5,_=SP.compat_files({'User.ini':'[Engine.Player]\nConfiguredInternetSpeed=25000\n'});assert ch5==[]
+print('PASS settings policy: player network speed at least 20000')
