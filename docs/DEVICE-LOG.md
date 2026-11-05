@@ -3,6 +3,18 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-05 [MAC] Native footer reference layout implementation
+
+- Replaced original MidGamePanel image drawing via its native OnDraw delegate with radius12 glass
+  (14,16,19,140) and subtle white20 outline. Does not replace or intercept original button actions.
+- Footer gets12px screen margin,8px padding/gaps,44px normal/40px compact button height.
+  Existing six controls (buddy selector/actions, favorite, Settings, Disconnect, Exit) receive corresponding
+  Win bounds, so hit targets follow layout. Original settings route remains unchanged.
+- Fixtureca6a74d5 (17119647 bytes) compiles2310 lines322 statements. Not installed yet: runtime remainsfb90aa11.
+  Must verify image draw order/clipping, captions at compact widths and all actions; narrow widths need further
+  responsive review. This is an implementation step, not verified reference parity.
+- Full npm test exit0 (/tmp/aac-footer-tests.log); no production change.
+
 ## 2026-11-05 [MAC] Nine-slice runtime and first anchored-card click verified
 
 - Normal synthetic fixturefb90aa11 installed atomically on isolated8945, replacing profiling package.

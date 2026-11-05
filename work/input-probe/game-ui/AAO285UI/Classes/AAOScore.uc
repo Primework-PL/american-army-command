@@ -726,7 +726,68 @@ function ApplyMenuStyle()
    TabStyle.TabButton = Page.c_Tabs.TabStack[I];
    Page.c_Tabs.TabStack[I].Style = TabStyle;
   }
+ if (Page.i_MidGamePanel != None) Page.i_MidGamePanel.OnDraw = DrawFooterSurface;
  StyledPage = Page;
+}
+
+// Replace only the original footer image; original controls keep their native delegates.
+function bool DrawFooterSurface(Canvas C)
+{
+ local float X, Y, W, H;
+ local byte SavedStyle;
+ local color SavedColor;
+ local Plane SavedModulate;
+ if (StyledPage == None || StyledPage.i_MidGamePanel == None) return false;
+ X = StyledPage.i_MidGamePanel.ActualLeft();
+ Y = StyledPage.i_MidGamePanel.ActualTop();
+ W = StyledPage.i_MidGamePanel.ActualWidth();
+ H = StyledPage.i_MidGamePanel.ActualHeight();
+ SavedStyle = C.Style; SavedColor = C.DrawColor; SavedModulate = C.ColorModulate;
+ C.ColorModulate.X = 1; C.ColorModulate.Y = 1;
+ C.ColorModulate.Z = 1; C.ColorModulate.W = 1;
+ Panel(C,X,Y,W,H,12,class'Canvas'.static.MakeColor(14,16,19,140));
+ RoundedFrame(C,X,Y,W,H,12,class'Canvas'.static.MakeColor(255,255,255,20));
+ C.Style = SavedStyle; C.DrawColor = SavedColor; C.ColorModulate = SavedModulate;
+ return true;
+}
+function LayoutFooter(Canvas C)
+{
+ local GUIComponent Items[6];
+ local float Weights[6];
+ local float Edge, Padding, Gap, ButtonH, Y, X, Available, Width;
+ local int I;
+ if (StyledPage == None) return;
+ Edge=12; Padding=8; Gap=8; ButtonH=44;
+ if (C.SizeX<=1100 || C.SizeY<=800) ButtonH=40;
+ Y=C.SizeY-Edge-Padding-ButtonH;
+ X=Edge+Padding;
+ Available=C.SizeX-2*(Edge+Padding)-5*Gap;
+ if (Available<=0) return;
+ Items[0]=StyledPage.co_BattleBuddyChoices;
+ Items[1]=StyledPage.b_BattleBuddyAction;
+ Items[2]=StyledPage.b_FavoriteServerAction;
+ Items[3]=StyledPage.b_Settings;
+ Items[4]=StyledPage.b_Leave;
+ Items[5]=StyledPage.b_Exit;
+ Weights[0]=0.22; Weights[1]=0.18; Weights[2]=0.18;
+ Weights[3]=0.12; Weights[4]=0.15; Weights[5]=0.15;
+ for (I=0;I<6;I++)
+ {
+  Width=Available*Weights[I];
+  if (Items[I]!=None)
+  {
+   Items[I].WinLeft=X/C.SizeX; Items[I].WinTop=Y/C.SizeY;
+   Items[I].WinWidth=Width/C.SizeX; Items[I].WinHeight=ButtonH/C.SizeY;
+  }
+  X+=Width+Gap;
+ }
+ if (StyledPage.i_MidGamePanel!=None)
+ {
+  StyledPage.i_MidGamePanel.WinLeft=Edge/C.SizeX;
+  StyledPage.i_MidGamePanel.WinTop=(Y-Padding)/C.SizeY;
+  StyledPage.i_MidGamePanel.WinWidth=(C.SizeX-2*Edge)/C.SizeX;
+  StyledPage.i_MidGamePanel.WinHeight=(ButtonH+2*Padding)/C.SizeY;
+ }
 }
 
 // Native control geometry, not a visual offset: hit testing follows the same bounds.
@@ -740,6 +801,7 @@ function LayoutMenuChrome(Canvas C)
  StyledPage.c_Tabs.WinTop = Edge / C.SizeY;
  StyledPage.c_Tabs.WinWidth = 1 - 2 * Edge / C.SizeX;
  StyledPage.c_Tabs.TabHeight = TabPixels / C.SizeY;
+ LayoutFooter(C);
 }
 
 // ---- frame / input --------------------------------------------------------------------------------------------
