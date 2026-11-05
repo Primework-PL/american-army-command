@@ -32,6 +32,33 @@ replication
   Players, Events, LastEvent, ServerClock;
 }
 
+function PostBeginPlay()
+{
+ Super.PostBeginPlay();
+ if (Role == ROLE_Authority) SetTimer(0.25, true);
+}
+function Timer()
+{
+ local PlayerController PC;
+ local int I, J, K, D;
+ if (Role != ROLE_Authority) return;
+ foreach DynamicActors(class'PlayerController', PC)
+ {
+  if (PC.PlayerReplicationInfo == None || I >= 64) continue;
+  K = -1; D = -1;
+  J = PC.PlayerStatsIndex;
+  if (Level.Game != None && Level.Game.Stats != None && J >= 0
+      && J < Level.Game.Stats.PlayerStats.Length && STS2_PlayerStatsInfo(Level.Game.Stats.PlayerStats[J]) != None)
+  {
+   K = STS2_PlayerStatsInfo(Level.Game.Stats.PlayerStats[J]).Kills;
+   D = STS2_PlayerStatsInfo(Level.Game.Stats.PlayerStats[J]).Deaths;
+  }
+  UpdatePlayer(I, PC.PlayerReplicationInfo, K, D);
+  I++;
+ }
+ while (I < 64) { UpdatePlayer(I, None, -1, -1); I++; }
+}
+
 function UpdatePlayer(int Slot, PlayerReplicationInfo P, int K, int D)
 {
  if (Slot < 0 || Slot >= 64) return;

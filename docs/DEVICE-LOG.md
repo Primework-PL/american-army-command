@@ -3,6 +3,27 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-05 [MAC] Scoreboard browser preview: replicated counters and player card verified
+
+- Fixed ProcessEvent argument matching to ignore case, as Unreal FNames do. Before this,
+  UpdatePlayer returned success but left PRI unset. Server then correctly stored PRI and 0/0.
+- AAOBootstrap now sets bAddToServerPackages=True: browser previously only had the class,
+  not the replicated instance; after this package rebuild the client displays 0/0 and K/D 0.00.
+- AAOGameState now reads counts directly in its server Timer using PlayerStatsIndex and
+  STS2_PlayerStatsInfo. Removed the JS display-name-based writer to avoid two writers or
+  assigning another player's counters after a rename/reconnect.
+- Actual local browser test: original Esc > Score, test player SBraim7; console suicide invokes
+  the game's death path; server STS2 Deaths=1 and client KIA=1 (not -10 points). Player card
+  also shows KIA=1; Back returns to the table. Tested through browser keyboard/mouse.
+- Compiled package 50,602 bytes SHA256
+  5523c005a58a67d53e25e2e721620fa69a9efba6926048b059bd676320e0a3e4.
+- Local owner preview: launcher :8941, server Scoreboard Preview, original Esc > Score.
+  Public servers and download/PAC packages remain unchanged. This is ready for browser
+  appearance review, not a claim of native-client or full multiplayer release validation.
+- Still needed before public release: opponent-kill/two-player and round/reconnect checks,
+  native helper hook and native-client test, synchronized downloads/PAC, safe rollout.
+- Full npm test passed; focused state test rerun after removing the obsolete JS count writer.
+
 ## 2026-11-05 [MAC] Deathmatch (owner chose option 2: stock team mode, everyone an enemy): step 1 instant respawn works locally
 
 - Hidden AGP_GameDeathMatch starts but is not playable (players stay on the Team tab: HumanController needs GRI.Teams,

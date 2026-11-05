@@ -10,3 +10,8 @@ function PostBeginPlay()
  if (G == None) Log("AAO285 UI: state spawn failed");
  else Log("AAO285 UI: state spawned");
 }
+
+defaultproperties
+{
+ bAddToServerPackages=True
+}
