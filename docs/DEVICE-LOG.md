@@ -3,6 +3,13 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-05 [MAC] Native player-card click and X verified with relative mouse input
+
+- Follow-up corrects the inference from the preceding click test: the game uses relative movement under pointer lock. Browser automation click coordinates do not directly place the native GUI cursor. A drag moved the native cursor; subsequent clicks using the observed relative offset highlighted the intended row.
+- Click on TEST_3_Layout_Player opened its card below that row; the card showed that synthetic player's name, Honor 16, score 850 and ping 16. Unknown K/D remained `- / -`, not fabricated counts. Screenshot /tmp/aac-card-open-relative-input.png.
+- A subsequent click at the observed native X position closed the card. This proves row activation and X close for this browser session, not original-client parity or all resolutions. Menu still 13–14 FPS; visual fidelity and performance remain unfinished.
+- No production changes. Continue with card edge placement, scrolling, original Settings and native launcher validation.
+
 ## 2026-11-05 [MAC] Browser pointer position synchronized with GetCursorPos
 
 - Browser mouseMove previously posted WM_MOUSEMOVE and DirectInput movement but left the window session cursor position unchanged. GetCursorPos could therefore disagree with actual input.
