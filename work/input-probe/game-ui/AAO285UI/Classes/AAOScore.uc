@@ -14,10 +14,12 @@ class AAOScore extends AATeamGamePanel config(User);
 var config string Lang;
 
 var Texture White;
-var ConstantColor SurfaceColor[16];
-var FinalBlend SurfaceBlend[16];
+var ConstantColor SurfaceColor[32];
+var FinalBlend SurfaceBlend[32];
 var int SurfaceCount;
 var Texture RankTex[13], RankDevTex[13];
+var FinalBlend RankBlend[26];
+var bool DrawingDeadRow;
 var string RankIcon[13], RankName[13];
 var int RankHonor[13];
 var color cGold, cText, cText2, cMuted, cBlue, cRed, cGlass, cBlock, cRowLine, cMine, cHover, cDev, cHonor;
@@ -61,6 +63,7 @@ function Box(Canvas C, float X, float Y, float W, float H, color Col)
 {
 	local byte SavedStyle;
 	local int I;
+ if (DrawingDeadRow) Col.A = int(Col.A * 0.55);
 	SavedStyle = C.Style;
 	// Explicit alpha material: Canvas styles on a plain texture do not preserve surface alpha.
 	C.Style = 1;
@@ -69,7 +72,7 @@ function Box(Canvas C, float X, float Y, float W, float H, color Col)
 			SurfaceColor[I].Color.B == Col.B && SurfaceColor[I].Color.A == Col.A) break;
 	if (I == SurfaceCount)
 	{
-		if (SurfaceCount == 16) { C.Style = SavedStyle; return; }
+		if (SurfaceCount == 32) { C.Style = SavedStyle; return; }
 		SurfaceColor[I] = new class'ConstantColor';
 		SurfaceColor[I].Color = Col;
 		SurfaceBlend[I] = new class'FinalBlend';
@@ -105,6 +108,7 @@ function Frame(Canvas C, float X, float Y, float W, float H, color Col)
 }
 function Txt(Canvas C, string S, float X, float Y, color Col)
 {
+ if (DrawingDeadRow) Col.A = int(Col.A * 0.55);
 	if (class'AAOType'.static.Supports(S))
 	{
 		class'AAOType'.static.Draw(C, S, X, Y, TypeFace, Col);
@@ -284,11 +288,24 @@ function float TeamMinHeight(Canvas C)
  return 170;
 }
 
+function DrawPlayerRoles(Canvas C, PlayerReplicationInfo P, float X, float Y)
+{
+ local byte Alpha;
+ Alpha = 255;
+ if (P.bDead) Alpha = 140;
+ // Original PRI methods compare assigned leaders with self, not requested roles.
+ if (P.IsSquadLeader())
+ { class'AAOArt'.static.DrawRole(C, 0, X, Y, Alpha); X += 25; }
+ else if (P.isTeamLeader())
+ { class'AAOArt'.static.DrawRole(C, 1, X, Y, Alpha); X += 25; }
+ if (P.bIsMedic) class'AAOArt'.static.DrawRole(C, 2, X, Y, Alpha);
+}
+
 // ---- table ----------------------------------------------------------------------------------------------------
 function float DrawTeam(Canvas C, float X, float Y, float W, int Team, string Label, color TeamCol, PlayerReplicationInfo Me)
 {
 	local array<PlayerReplicationInfo> List;
-	local int i, Total, R, Living, Visible;
+	local int i, Total, R, Living, Visible, J, RankSlot;
 	local float RowH, HeadH, CY, ColW, NameX, IconS, TH, BadgeX, BadgeW, BlockH, WinW, WinH, EmblemSize, BadgeGap;
 	local string PlayerCount;
 	local PlayerReplicationInfo P;
@@ -342,7 +359,7 @@ function float DrawTeam(Canvas C, float X, float Y, float W, int Team, string La
 
 	// Original AA scoring points, in the supplied design's order.
 	Txt(C, "HONOR", X + 16, CY, cMuted);
-	Txt(C, "PLAYER", X + 76, CY, cMuted);
+	Txt(C, "PLAYER", X + 174, CY, cMuted);
 	TxtR(C, "Score", X + W - 14 - ColW * 6, CY, cMuted);
 	TxtR(C, "Goals", X + W - 14 - ColW * 5, CY, cMuted);
 	TxtR(C, "Leader", X + W - 14 - ColW * 4, CY, cMuted);
@@ -370,6 +387,16 @@ function float DrawTeam(Canvas C, float X, float Y, float W, int Team, string La
 	for (i = TeamOffset[Team]; i < TeamOffset[Team] + Visible; i++)
 	{
 		P = List[i];
+  DrawingDeadRow = P.bDead;
+  if (P.bDead)
+  {
+   // Native pixel strokes form the reference death cross; no guessed death count.
+   for (J = 0; J < 7; J++)
+   {
+    Box(C, X + 2 + J, CY + (RowH - 7) / 2 + J, 1, 1, cMuted);
+    Box(C, X + 8 - J, CY + (RowH - 7) / 2 + J, 1, 1, cMuted);
+   }
+  }
 		if (P == Me)
 		{
 			Panel(C, X + 10, CY, W - 20, RowH, 6, cMine);
@@ -385,11 +412,23 @@ function float DrawTeam(Canvas C, float X, float Y, float W, int Team, string La
 			Icon = RankTex[R];
 		if (Icon != None)
 		{
-			C.DrawColor = class'Canvas'.static.MakeColor(255, 255, 255, 255);
+			RankSlot = R;
+   if (IsDev(P)) RankSlot += 13;
+   if (RankBlend[RankSlot] == None)
+   {
+    RankBlend[RankSlot] = new class'FinalBlend';
+    RankBlend[RankSlot].Material = Icon;
+    RankBlend[RankSlot].FrameBufferBlending = FB_AlphaBlend;
+    RankBlend[RankSlot].ZWrite = false;
+    RankBlend[RankSlot].ZTest = false;
+   }
+   C.DrawColor = class'Canvas'.static.MakeColor(255, 255, 255, 255);
+   if (DrawingDeadRow) C.DrawColor.A = 140;
 			C.SetPos(X + 58, CY + 3);
-			C.DrawTile(Icon, IconS, IconS, 0, 0, Icon.USize, Icon.VSize);
+			C.DrawTile(RankBlend[RankSlot], IconS, IconS, 0, 0, Icon.USize, Icon.VSize);
 		}
-		NameX = X + 58 + IconS + 10;
+		DrawPlayerRoles(C, P, X + 88, CY + (RowH - 20) / 2);
+		NameX = X + 174;
 		if (P == Me)
 			Col = cGold;
 		else
@@ -417,6 +456,7 @@ function float DrawTeam(Canvas C, float X, float Y, float W, int Team, string La
 			RowPRI[NumRows] = P;
 			NumRows++;
 		}
+  DrawingDeadRow = false;
 		CY += RowH;
 	}
 	RowLeft = X;

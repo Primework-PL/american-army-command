@@ -38,10 +38,57 @@ for name, svg in zip(('West', 'East'), emblems):
     image = Image.alpha_composite(image, stroke).resize((128,128), Image.Resampling.LANCZOS)
     image.save(OUT / f'Emblem{name}.tga')
     imports.append(f'#exec TEXTURE IMPORT NAME=Emblem{name} FILE="Textures\\Emblem{name}.tga" GROUP="UI" MIPS=OFF FLAGS=2')
+# Role badge geometry and paths are read from the same supplied artboard.
+for name, title in [('Squad', 'Squad leader'), ('Fireteam', 'Fireteam leader'), ('Medic', 'Medic')]:
+    start = source.index('title="' + title + '"')
+    svg = re.search(r'<svg.*?</svg>', source[start:]).group()
+    width, height = map(int, re.search(r'width="(\d+)" height="(\d+)"', svg).groups())
+    factor = 12
+    badge = Image.new('RGBA', (22*factor, 20*factor))
+    draw = ImageDraw.Draw(badge)
+    draw.rounded_rectangle((0,0,22*factor-1,20*factor-1), radius=4*factor,
+                           fill=(0,0,0,64), outline=(255,255,255,56), width=factor)
+    for path, fill in re.findall(r'<path d="([^"]+)" fill="([^"]+)"', svg):
+        tokens = re.findall(r'[MLHVZ]|-?\d+(?:\.\d+)?', path)
+        points = []; x = y = 0; i = 0
+        while i < len(tokens):
+            command = tokens[i]; i += 1
+            if command == 'Z': break
+            if command in ('M','L'):
+                x, y = float(tokens[i]), float(tokens[i+1]); i += 2
+            elif command == 'H': x = float(tokens[i]); i += 1
+            elif command == 'V': y = float(tokens[i]); i += 1
+            else: raise ValueError('Unsupported reference path command: ' + command)
+            points.append(((x + (22-width)/2)*factor, (y + (20-height)/2)*factor))
+        draw.polygon(points, fill=fill)
+    badge.resize((64,64), Image.Resampling.LANCZOS).save(OUT / f'Role{name}.tga')
+    imports.append(f'#exec TEXTURE IMPORT NAME=Role{name} FILE="Textures\\Role{name}.tga" GROUP="UI" MIPS=OFF FLAGS=2')
 uc = '''// Generated from the owner's scoreboard reference SVGs. No mock round values.
 class AAOArt extends Object;
 ''' + '\n'.join(imports) + '''
-var FinalBlend TeamBlend[2];
+var FinalBlend TeamBlend[2], RoleBlend[3];
+static function DrawRole(Canvas C, int RoleIndex, float X, float Y, byte Alpha)
+{
+ local byte OldStyle;
+ local color OldColor;
+ RoleIndex = Clamp(RoleIndex, 0, 2);
+ if (default.RoleBlend[RoleIndex] == None)
+ {
+  default.RoleBlend[RoleIndex] = new class'FinalBlend';
+  if (RoleIndex == 0) default.RoleBlend[RoleIndex].Material = Texture'AAO285UI.UI.RoleSquad';
+  else if (RoleIndex == 1) default.RoleBlend[RoleIndex].Material = Texture'AAO285UI.UI.RoleFireteam';
+  else default.RoleBlend[RoleIndex].Material = Texture'AAO285UI.UI.RoleMedic';
+  default.RoleBlend[RoleIndex].FrameBufferBlending = FB_AlphaBlend;
+  default.RoleBlend[RoleIndex].ZWrite = false;
+  default.RoleBlend[RoleIndex].ZTest = false;
+ }
+ OldStyle = C.Style; OldColor = C.DrawColor;
+ C.Style = 1;
+ C.DrawColor = class'Canvas'.static.MakeColor(255,255,255,Alpha);
+ C.SetPos(X,Y);
+ C.DrawTile(default.RoleBlend[RoleIndex],22,20,0,0,64,64);
+ C.Style = OldStyle; C.DrawColor = OldColor;
+}
 static function DrawTeam(Canvas C, int Team, float X, float Y, float Size)
 {
  local byte OldStyle;

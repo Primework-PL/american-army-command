@@ -3,6 +3,44 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-05 [MAC] Compact native role/dead-row test verified
+
+- Test account SBraim7 render resolution changed through local launcher settings from Auto to 1024x768;
+  retained for ongoing compact testing (restore Auto after responsive checks). No production account changes.
+- Isolated fixture package sha256 73b233cb34e737210594a8ed2e015e92ae1cd7c4a3502326dcbaf0e77fb20616;
+  relay server assigned 10.88.0.16. Native Esc scoreboard shows actual local player's squad-leader chevrons
+  and medic cross. Synthetic dead rows visibly fade text/ranks and show death cross.
+- At 1024x768, eight rows per team visible, no observed name/stat overlap. End reaches west TEST_31;
+  Home returns to first west page. Screenshot /tmp/aac-native-roles-1024.png.
+- This does not verify every role combination, dead-state transition, east compact scrolling or native client.
+  Reported open-table FPS ~18–20 (gameplay ~47–50). Performance remains unresolved.
+- Direct comparison with compact design PNG confirms remaining row tint, local outline, spectators bar,
+  header/chrome, font sizes/spacing, blur and card details are still incomplete.
+
+## 2026-11-05 [MAC] Native leadership and medic badges connected
+
+- build-emblems.py now reads the supplied Squad leader / Fireteam leader / Medic SVG paths and bakes their
+  22x20 rounded badge styling into native alpha textures. Canvas uses cached FinalBlend materials.
+- AAOScore draws Squad when PRI.IsSquadLeader(), otherwise Fireteam when PRI.isTeamLeader(); original bytecode
+  confirms the latter checks GetFTLeader() == self. Medic uses bIsMedic, not wishes/qualifications.
+- Reserved role area between rank and player name. Dead-row alpha applies to role textures too.
+  Weapon R/AR/S, country/clan and explicit admin/you tags remain incomplete; do not invent class metadata.
+- Compile successful: 1697 lines / 233 statements, package sha256
+  b8599567ea0faee896dcaabc1a55fc69c49e46aa3cf19931de1e5a9a6e1baa89.
+- Running isolated fixture still uses prior emblems build. Role visibility, name space at compact width,
+  and 55% blending need a fresh in-game test before calling this verified. Public server untouched.
+
+## 2026-11-05 [MAC] Dead-row presentation built; role semantics inspected
+
+- Native scoreboard now uses PRI.bDead for the left death cross and 55% alpha on row text, rank icons,
+  and row highlight. Cached FinalBlend rank materials preserve alpha; surface color cache expanded to 32
+  for live/dead variants. State resets after each row so subsequent panels/card remain fully opaque.
+- Package compiled successfully (1632 lines, 223 statements). Runtime fixture still has the prior emblems
+  build: actual blending, dead/live transitions and native-launcher behavior require in-game verification.
+- Original Engine.PlayerReplicationInfo.IsSquadLeader bytecode returns GetSquadLeader() == self.
+  PRI also exposes bIsMedic separately from bWantsMedic/bWillBeMedic: only actual assigned state is appropriate.
+  No speculative weapon class or leadership labels have been added. Raw dump stays outside git.
+
 ## 2026-11-05 [MAC] Emblems and scrolled player card verified in browser
 
 - Isolated fixture package sha256 1953be3ef5816b5829abcf6a057c9e1e155c25d7fbc421ff1e1b7ea0c719aa79
