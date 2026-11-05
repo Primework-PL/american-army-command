@@ -3,6 +3,13 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-05 [MAC] Absolute menu pointer verified live
+
+- Fresh browser client using2d15cf2, live native package f35e0106. Direct click at visible MORE switched to remaining5spectators; same-position FIRST returned to initial7. Across both pages all12fixture spectators appeared; TEST_JOINING_NOT_SPECTATOR absent. /tmp/aac-spectators-last-page.png. Stable-sort candidate aff01bf3 still not installed, so no claim for that candidate.
+- Direct click TEST_SPEC_1 opened matching Recruit/Honor10 ADMIN card; direct X closed it. /tmp/aac-pointer-admin-card.png. Long spectator name visibly ellipsized in chip; RO flag appeared. Native GUI coordinates now align for these unlocked menu clicks, without corrective drags.
+- Direct footer Settings click opened ORIGINAL game Video settings at1024x768 (/tmp/aac-pointer-original-settings.png). No browser settings substitute. Other resolutions, captured-camera regression and original launcher client remain to test.
+- Score menu14–15fps, original settings~76fps observed; no optimization claim. No public deployment or whole-menu completion.
+
 ## 2026-11-05 [MAC] Browser native-menu absolute pointer candidate
 
 - Investigated repeated CUA/browser cursor mismatch: launcher always forwarded raw relative motion and captured pointer on every menu click; GetCursorPos synchronization alone did not align GUIController.MouseX/Y.
