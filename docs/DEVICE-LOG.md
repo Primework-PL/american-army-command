@@ -3,6 +3,19 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-05 [MAC] Calibrated native fonts: 16FPS sample, numeric readability regression
+
+- Calibrated scratch2fdbdcf8 joined server10.88.0.65 in WebGL1280x960. Menu settled
+ at16FPS (AX); initial38FPS was stale gameplay and is NOT the menu result.
+ Screenshot /tmp/aac-native-font-probe-calibrated.png. Size is closer to atlas/reference,
+ but small numeric glyphs appear broken/faint, so this is NOT an accepted replacement.
+- Possible next investigation: Canvas.DrawText render style/alpha for imported anti-aliased
+ font pages, and import metrics/quality. No evidence yet that this can meet fidelity.
+ Keep normal repository atlas path until quality is verified; no prototype integration.
+- Current runtime intentionally retains local font probe for diagnosis; server59292 live,
+ browser menu open. Normal fixture566a9027 available to restore. Do not claim the menu
+ finished, native Settings input verified, or FPS target met.
+
 ## 2026-11-05 [MAC] Native-font runtime works; calibrated probe awaits comparison
 
 - First native-font probe26b3e449 joined successfully on WebGL1280x960. Full table
