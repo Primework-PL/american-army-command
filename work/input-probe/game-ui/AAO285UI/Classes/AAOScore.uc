@@ -44,12 +44,9 @@ var float SpectatorHeight, SpecMoreL, SpecMoreT, SpecMoreR, SpecMoreB;
 var int SpecStart, SpecNext;
 var PlayerReplicationInfo RowPRI[64];
 var int NumRows;
-var PlayerReplicationInfo CardPRI, BuddyPRI;
-var string BuddyAccount;
-var bool BuddyInitialized;
+var PlayerReplicationInfo CardPRI;
 var float BackL, BackT, BackR, BackB;
 var float CardL, CardT, CardW, CardH;
-var float CardBuddyL, CardBuddyT, CardBuddyW, CardBuddyH;
 
 function InitComponent(GUIController MyController, GUIComponent MyOwner)
 {
@@ -466,6 +463,7 @@ function float DrawTeam(Canvas C, float X, float Y, float W, int Team, string La
 
 	// Original AA scoring points, in the supplied design's order.
 	ColumnLabel(C, "HONOR", X + 16, CY);
+ ColumnLabel(C, "CLASS", X + 88, CY);
 	ColumnLabel(C, "PLAYER", X + 174, CY);
 	ColumnLabel(C, "Score", X + W - 14 - ColW * 6, CY, true);
 	ColumnLabel(C, "Goals", X + W - 14 - ColW * 5, CY, true);
@@ -496,7 +494,12 @@ function float DrawTeam(Canvas C, float X, float Y, float W, int Team, string La
 		P = List[i];
   DrawingDeadRow = P.bDead;
 
-		if (P == Me)
+  if (P==CardPRI)
+  {
+   Panel(C,X,CY,W,RowH,6,class'Canvas'.static.MakeColor(255,255,255,31));
+   RoundedFrame(C,X,CY,W,RowH,6,class'Canvas'.static.MakeColor(255,255,255,77));
+  }
+  else if (P == Me)
 		{
 			Panel(C, X, CY, W, RowH, 6, cMine);
    RoundedFrame(C, X, CY, W, RowH, 6, cMineEdge);
@@ -789,106 +792,82 @@ function Stat(Canvas C, float X, float Y, float W, string Label, string Value)
  TypeFace = SavedFace;
 }
 
-// Revalidate identity and the native service state at draw and click time.
-function bool CardBuddyAvailable()
+function string CardInitial(string PlayerName)
 {
- if (CardPRI == None || CardPRI != BuddyPRI || PlayerOwner() == None) return false;
- if (!Alive(CardPRI) || CardPRI.bDeleteMe || CardPRI == PlayerOwner().PlayerReplicationInfo) return false;
- if (CardPRI.AuthUserName == "" || StyledPage == None ||
-     StyledPage.co_BattleBuddyChoices == None || StyledPage.b_BattleBuddyAction == None) return false;
- SyncBuddySelection();
- return StyledPage.co_BattleBuddyChoices.GetText() == CardPRI.AuthUserName &&
-  GetEnum(enum'XInterface.GUI.eMenuState', StyledPage.b_BattleBuddyAction.MenuState) != 'MSAT_Disabled';
+ local int I, N;
+ local string S;
+ for (I=0; I<Len(PlayerName); I++)
+ {
+  S=Caps(Mid(PlayerName,I,1)); N=Asc(S);
+  if ((N>=65 && N<=90) || (N>=48 && N<=57)) return S;
+ }
+ return "?";
 }
 
 function DrawCard(Canvas C, float L, float T0, float W, float H)
 {
  local PlayerReplicationInfo P;
  local int R, I, Slot;
- local string Country, Details, TeamText;
- local float AnchorY, CW, DetailsX;
+ local float AnchorY, Offset, NameW, TW, TH;
+ local string Country, Staff;
  local Texture Icon;
- local color Surface, AvatarColor, ActionInk;
- local int ActionPalette;
- local string ActionCaption;
- P = CardPRI;
- // Resolve the anchor every frame: sorting must not detach the card from its player.
- AnchorY = -1;
- for (I = 0; I < NumRows; I++)
-  if (RowPRI[I] == P) { AnchorY = RowBottom[I]; break; }
- if (AnchorY < 0) { CardPRI = None; return; }
- CardW = FMin(380, W);
- CardH = 238;
- if (P.bIsSpectator || P.bOnlySpectator)
-  CardL = FClamp(RowStartX[I] + 10, L, L + W - CardW);
- else
-  CardL = FClamp(RowLeft + 150, L, L + W - CardW);
- CardT = AnchorY + 4;
- if (CardT + CardH > T0 + H) CardT = RowTop[I] - CardH - 4;
- CardT = FMax(T0, CardT);
- Surface = class'Canvas'.static.MakeColor(16, 18, 22, 247);
- Panel(C, CardL, CardT, CardW, CardH, 12, Surface);
- AvatarColor = class'Canvas'.static.MakeColor(32, 63, 134, 255);
- Panel(C, CardL + 14, CardT + 14, 56, 56, 8, AvatarColor);
- SetFont(C, "AAFontHeader");
- Txt(C, Caps(Left(P.PlayerName, 1)), CardL + 34, CardT + 28, cText);
- R = RankOf(P._iTrust);
- Icon = RankTex[R];
- if (IsDev(P)) Icon = RankDevTex[R];
- if (Icon != None)
+ local color Surface, AvatarColor;
+ P=CardPRI;
+ AnchorY=-1;
+ for (I=0; I<NumRows; I++)
+  if (RowPRI[I]==P) { AnchorY=RowBottom[I]; break; }
+ if (AnchorY<0) { CardPRI=None; return; }
+ CardW=FMin(432,W);
+ // Tracker/action service data is not yet available here. Do not substitute round stats.
+ CardH=96;
+ Offset=150;
+ if (C.SizeX<=1100 || C.SizeY<=800) Offset=120;
+ CardL=FClamp(RowStartX[I]+Offset,L,L+W-CardW);
+ CardT=AnchorY+4;
+ if (CardT+CardH>T0+H) CardT=RowTop[I]-CardH-4;
+ CardT=FClamp(CardT,T0,FMax(T0,T0+H-CardH));
+ Surface=class'Canvas'.static.MakeColor(18,20,23,184);
+ Panel(C,CardL,CardT,CardW,CardH,16,Surface);
+ RoundedFrame(C,CardL,CardT,CardW,CardH,16,class'Canvas'.static.MakeColor(255,255,255,31));
+ AvatarColor=class'Canvas'.static.MakeColor(32,63,134,255);
+ if (P.Team!=None && P.Team.TeamIndex==0)
+  AvatarColor=class'Canvas'.static.MakeColor(143,30,41,255);
+ Panel(C,CardL+16,CardT+16,60,60,10,AvatarColor);
+ SetFont(C,"AAFontHeader");
+ Measure(C,CardInitial(P.PlayerName),TW,TH);
+ Txt(C,CardInitial(P.PlayerName),CardL+46-TW/2,CardT+46-TH/2,cText);
+ Country=""; Slot=CountSlot(P);
+ if (Slot>=0) Country=SharedState.GetCountry(Slot);
+ if (class'AAOFlags'.static.CountryName(Country)!="")
  {
-  C.DrawColor = class'Canvas'.static.MakeColor(255,255,255,255);
-  C.SetPos(CardL + 82, CardT + 45);
-  C.DrawTile(Icon, 20, 20, 0, 0, Icon.USize, Icon.VSize);
+  Panel(C,CardL+55,CardT+62,28,20,3,class'Canvas'.static.MakeColor(18,20,23,255));
+  class'AAOFlags'.static.Draw(C,Country,CardL+57,CardT+64,255,24,16);
  }
- SetFont(C, "AAFontHeader");
- Txt(C, Fit(C, P.PlayerName, CardW - 120), CardL + 82, CardT + 14, cText);
- SetFont(C, "AAFontSmall");
- Txt(C, Fit(C, RankName[R] $ " | Honor " $ string(P._iTrust), CardW - 122), CardL + 108, CardT + 46, cText2);
- if (IsDev(P)) Txt(C, "DEV", CardL + 16, CardT + 78, cDev);
- else if (P.bAdmin) Txt(C, "ADMIN", CardL + 16, CardT + 78, cGold);
- // Use the same replicated identity as the row. Never infer a country from a name.
- Country = "";
- Slot = CountSlot(P);
- if (Slot >= 0) Country = SharedState.GetCountry(Slot);
- Details = class'AAOFlags'.static.CountryName(Country);
- TeamText = "";
- if (P.bIsSpectator || P.bOnlySpectator) TeamText = "Spectator";
- else if (P.Team != None && P.Team.TeamIndex < 2)
-  TeamText = TeamLabel(P.Team.TeamIndex, "");
- if (Details != "" && TeamText != "") Details = Details $ " | ";
- Details = Details $ TeamText;
- DetailsX = CardL + 82;
- if (class'AAOFlags'.static.Draw(C, Country, DetailsX, CardT + 80, 255))
-  DetailsX += 24;
- Txt(C, Fit(C, Details, CardL + CardW - 14 - DetailsX), DetailsX, CardT + 78, cText2);
- BackL = CardL + CardW - 32; BackT = CardT + 8;
- BackR = CardL + CardW - 8; BackB = CardT + 32;
- Txt(C, "X", BackL + 6, BackT + 4, cMuted);
- CW = (CardW - 22) / 3;
- Stat(C, CardL + 14, CardT + 104, CW, "Score", string(P.Score_Total));
- Stat(C, CardL + 14 + CW, CardT + 104, CW, "K / D", CountText(KillCount(P)) $ " / " $ CountText(DeathCount(P)));
- Stat(C, CardL + 14 + CW * 2, CardT + 104, CW, "Ping", string(int(P.Ping) * 4));
- SetFont(C, "AAFontSmall");
- // Reference action grid: three equal columns, six-pixel gutters.
- CardBuddyW = (CardW - 28 - 12) / 3;
- CardBuddyL = CardL + 14 + CardBuddyW + 6;
- CardBuddyT = CardT + 168; CardBuddyH = 36;
- ActionPalette = 3; ActionInk = cMuted;
- ActionCaption = "Battle Buddy";
- if (CardBuddyAvailable())
+ Staff="";
+ if (IsDev(P)) Staff="DEV";
+ else if (P.bAdmin) Staff="ADMIN";
+ NameW=CardW-112;
+ if (Staff!="") NameW-=56;
+ SetFont(C,"AAFontHeader");
+ Txt(C,Fit(C,P.PlayerName,NameW),CardL+92,CardT+14,cText);
+ if (Staff!="")
  {
-  ActionPalette = 0; ActionInk = cText;
-  ActionCaption = "Battle Buddy";
-  if (Controller.MouseX >= CardBuddyL && Controller.MouseX <= CardBuddyL + CardBuddyW &&
-      Controller.MouseY >= CardBuddyT && Controller.MouseY <= CardBuddyT + CardBuddyH)
-   ActionPalette = 1;
+  SetFont(C,"AAFontSmall");
+  Txt(C,Staff,CardL+CardW-64,CardT+19,cGold);
  }
- class'AAOChrome'.static.Draw(C, ActionPalette, CardBuddyL, CardBuddyT, CardBuddyW, CardBuddyH);
- class'AAOType'.static.Draw(C, Caps(ActionCaption),
-  CardBuddyL + (CardBuddyW - class'AAOType'.static.Width(Caps(ActionCaption), 11, 0.4)) / 2,
-  CardBuddyT + (CardBuddyH - class'AAOType'.default.LineHeight[11]) / 2, 11, ActionInk, 0.4);
- Txt(C, "Click outside to close", CardL + 16, CardT + CardH - 30, cMuted);
+ R=RankOf(P._iTrust); Icon=RankTex[R];
+ if (IsDev(P)) Icon=RankDevTex[R];
+ if (Icon!=None)
+ {
+  C.DrawColor=class'Canvas'.static.MakeColor(255,255,255,255);
+  C.SetPos(CardL+92,CardT+43);
+  C.DrawTile(Icon,18,18,0,0,Icon.USize,Icon.VSize);
+ }
+ SetFont(C,"AAFontSmall");
+ Txt(C,Fit(C,RankName[R],CardW-132),CardL+116,CardT+43,cText2);
+ Txt(C,"Honor",CardL+92,CardT+65,cMuted);
+ Measure(C,"Honor ",TW,TH);
+ Txt(C,string(P._iTrust),CardL+92+TW,CardT+65,cHonor);
 }
 
 function ApplyMenuStyle()
@@ -911,7 +890,7 @@ function ApplyMenuStyle()
  if (Page.b_Settings != None) Page.b_Settings.Style = MenuButtonStyle;
  if (Page.b_Leave != None) Page.b_Leave.Style = MenuButtonStyle;
  if (Page.b_Exit != None) Page.b_Exit.Style = ExitButtonStyle;
- if (Page.b_BattleBuddyAction != None) Page.b_BattleBuddyAction.Style = MenuButtonStyle;
+
  if (Page.b_FavoriteServerAction != None) Page.b_FavoriteServerAction.Style = MenuButtonStyle;
  if (Page.c_Tabs != None)
   for (I=0;I<Page.c_Tabs.TabStack.Length;I++)
@@ -983,61 +962,34 @@ function bool DrawFooterSurface(Canvas C)
  return true;
 }
 // Keep the original Favorites service and its add/remove/disabled decisions.
-function SyncBuddySelection()
-{
- local string Account;
- if (StyledPage == None || StyledPage.co_BattleBuddyChoices == None ||
-     StyledPage.b_BattleBuddyAction == None || PlayerOwner() == None) return;
- if (BuddyPRI != None && (!Alive(BuddyPRI) || BuddyPRI.bDeleteMe)) BuddyPRI = None;
- if (BuddyPRI != None && BuddyPRI != PlayerOwner().PlayerReplicationInfo)
-  Account = BuddyPRI.AuthUserName;
- if (!BuddyInitialized || Account != BuddyAccount || StyledPage.co_BattleBuddyChoices.GetText() != Account)
- {
-  // Let the original selection delegate update add/remove/service availability.
-  if (Account != "" && StyledPage.co_BattleBuddyChoices.FindIndex(Account, true) >= 0)
-  {
-   StyledPage.co_BattleBuddyChoices.SetText(Account, true);
-   StyledPage.co_BattleBuddyChoices.OnChange(StyledPage.co_BattleBuddyChoices);
-  }
-  BuddyAccount = Account;
-  BuddyInitialized = true;
- }
- if (Account == "" || StyledPage.co_BattleBuddyChoices.GetText() != Account)
-  StyledPage.b_BattleBuddyAction.DisableMe();
- StyledPage.co_BattleBuddyChoices.bVisible = false;
- StyledPage.co_BattleBuddyChoices.bAcceptsInput = false;
-}
-
 function LayoutFooter(Canvas C)
 {
- local GUIComponent Items[6];
- local float Weights[6];
+ local GUIComponent Items[5];
+ local float Weights[5];
  local float Edge, Padding, Gap, ButtonH, Y, X, Available, Width;
  local int I;
  if (StyledPage == None) return;
- SyncBuddySelection();
- // Native actions refresh these captions when the selected buddy/server changes.
- // Shorten the actual label before GUIButton measures and wraps it; leave
- // action state, hints and delegates intact.
- if (StyledPage.b_BattleBuddyAction != None)
-  StyledPage.b_BattleBuddyAction.Caption = class'AAOMenuStyle'.static.CompactCaption(StyledPage.b_BattleBuddyAction.Caption);
+ // Retire both original buddy controls; retain only the server-favorite action.
+ if (StyledPage.co_BattleBuddyChoices!=None)
+ { StyledPage.co_BattleBuddyChoices.bVisible=false; StyledPage.co_BattleBuddyChoices.bAcceptsInput=false; }
+ if (StyledPage.b_BattleBuddyAction!=None)
+ { StyledPage.b_BattleBuddyAction.bVisible=false; StyledPage.b_BattleBuddyAction.bAcceptsInput=false; StyledPage.b_BattleBuddyAction.DisableMe(); }
  if (StyledPage.b_FavoriteServerAction != None)
   StyledPage.b_FavoriteServerAction.Caption = class'AAOMenuStyle'.static.CompactCaption(StyledPage.b_FavoriteServerAction.Caption);
  Edge=12; Padding=8; Gap=8; ButtonH=44;
  if (C.SizeX<=1100 || C.SizeY<=800) ButtonH=40;
  Y=C.SizeY-Edge-Padding-ButtonH;
  X=Edge+Padding;
- Available=C.SizeX-2*(Edge+Padding)-5*Gap;
+ Available=C.SizeX-2*(Edge+Padding)-4*Gap;
  if (Available<=0) return;
  Items[0]=None; // Reserved for the reference chat-key hints.
- Items[1]=StyledPage.b_BattleBuddyAction;
- Items[2]=StyledPage.b_FavoriteServerAction;
- Items[3]=StyledPage.b_Settings;
- Items[4]=StyledPage.b_Leave;
- Items[5]=StyledPage.b_Exit;
- Weights[0]=0.22; Weights[1]=0.18; Weights[2]=0.18;
- Weights[3]=0.12; Weights[4]=0.15; Weights[5]=0.15;
- for (I=0;I<6;I++)
+ Items[1]=StyledPage.b_FavoriteServerAction;
+ Items[2]=StyledPage.b_Settings;
+ Items[3]=StyledPage.b_Leave;
+ Items[4]=StyledPage.b_Exit;
+ Weights[0]=0.28; Weights[1]=0.24; Weights[2]=0.16;
+ Weights[3]=0.16; Weights[4]=0.16;
+ for (I=0;I<5;I++)
  {
   Width=Available*Weights[I];
   if (Items[I]!=None)
@@ -1168,6 +1120,7 @@ function bool InternalOnKeyEvent(out byte Key, out byte State, float Delta)
  KeyName = GetEnum(enum'Engine.Interactions.EInputKey', Key);
  ActionName = GetEnum(enum'Engine.Interactions.EInputAction', State);
  if (ActionName != 'IST_Press' && ActionName != 'IST_Hold') return false;
+ if (KeyName == 'IK_Escape' && CardPRI != None) { CardPRI=None; return true; }
  for (I = 0; I < 2; I++)
   if (Controller.MouseX >= RowLeft && Controller.MouseX <= ScrollX[I] + 9 &&
       Controller.MouseY >= ScrollT[I] && Controller.MouseY <= ScrollB[I])
@@ -1206,15 +1159,10 @@ function bool InternalOnClick(GUIComponent Sender)
 
 	if (CardPRI != None)
 	{
-		if (MX >= BackL && MX <= BackR && MY >= BackT && MY <= BackB)
-  { CardPRI = None; return true; }
-  if (MX >= CardBuddyL && MX <= CardBuddyL + CardBuddyW &&
-      MY >= CardBuddyT && MY <= CardBuddyT + CardBuddyH)
-  {
-   if (CardBuddyAvailable())
-    StyledPage.b_BattleBuddyAction.OnClick(StyledPage.b_BattleBuddyAction);
-   return true;
-  }
+  for (i=0;i<NumRows;i++)
+   if (RowPRI[i]==CardPRI && MY>=RowTop[i] && MY<RowBottom[i] && MX>=RowStartX[i] && MX<=RowEndX[i])
+   { CardPRI=None; return true; }
+
   if (MX >= CardL && MX <= CardL + CardW && MY >= CardT && MY <= CardT + CardH)
    return true;
   CardPRI = None;
@@ -1225,8 +1173,6 @@ function bool InternalOnClick(GUIComponent Sender)
 		if (MY >= RowTop[i] && MY < RowBottom[i] && MX >= RowStartX[i] && MX <= RowEndX[i])
 		{
 			CardPRI = RowPRI[i];
-   BuddyPRI = CardPRI;
-   SyncBuddySelection();
 			return true;
 		}
 	return false;

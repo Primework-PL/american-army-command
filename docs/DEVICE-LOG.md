@@ -3,6 +3,16 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-05 [MAC] New player-card package ingested; CLASS and Battle Buddy removal built
+
+- Read new ZIP README first, then data-contract, CSS and JS. Full safe extraction: AAC-dev-scratch/player-card-reference/aao285-player-card. Stored README/data-contract/strings in design/player-card. Prototype calls are demo stubs, not evidence of real integration. English remains owner requirement despite optional Polish in reference.
+- Added CLASS at actual role-column X+88. Replaced old card header with432px width,120px compact/150px regular anchor,60px team-colored initial avatar,24x16corner flag, separate Honor, staff tag; removed country/team text and misleading current-round Score/KD/Ping tiles. Missing all-time tracker data hidden. Selected team row gains white outline; same-row click toggles; Esc card-close handler added (runtime pending).
+- Owner then removed Battle Buddy globally: removed card helper and footer selection bridge, hid/disabled both original buddy widgets, redistributed five footer slots retaining Favorite Server. No new card action service is connected yet; these are incomplete header/layout changes, not a finished replacement.
+- Compile PASS3195lines before footer removal; latest preview706cf42624cb2a59daaa759e756c2c92bcdae5cfff1625d22fdd3a281ae4d6bf,18544053bytes (/tmp/aac-card-v2-nobuddy-build.log). New package NOT installed; runtime remains6ffb62e4. Root npm test PASS exit0 (/tmp/aac-card-v2-nobuddy-tests.log); diff check PASS. Latest compile3140lines/439statements.
+- Native HumanController.MutePlayer disassembly proves ADMIN-only ConsoleCommand mute; it is not suitable for local per-listener voice mute. Do not wire it to the new card. Need existing LiveKit/client voice integration.
+- Favorites follow-up: launcher currently has no favorite filter/storage. accounts.py:update_settings whitelists keys; /api/settings persists account settings. Need stable server identity plus native favorite bridge and cross-client consistency before claiming global Favorites. No public deployment.
+- Owner explicitly informed blur28px/saturation unavailable in current native renderer; not claimed implemented or silently replaced by darkening.
+
 ## 2026-11-05 [MAC] Reference card grid and unlocked clicks verified locally
 
 - Local relay10.88.0.130 with package6ffb62e4 and launcher c93e0b2: native Esc Score displayed full reference roster. Direct Milo spectator click opened the card above its row; centered Battle Buddy button occupies middle third with36pxheight. Screenshot /tmp/aac-card-grid-disabled.png.

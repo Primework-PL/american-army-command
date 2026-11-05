@@ -13,6 +13,27 @@ Only after the owner approves its look, apply the same visual style to **Weapon 
 in-game menu sections**. Preserve the game's existing navigation and bindings; exact F-key mappings must be
 verified rather than assumed. The in-game kill feed is deferred; it is no longer the automatic next task.
 
+### Server favorites / remove Battle Buddy — owner, latest amendment
+
+Remove Battle Buddy entirely from the new native menu, including footer and selection plumbing.
+Keep Add to Favorites for servers. Replace Servers All / Official / Community segmented filter with
+one Favorites toggle and saved-count badge: off shows all, on shows favorites. Favorites must share
+account state across browser/launcher; connect native favorite action rather than creating unrelated lists.
+Status: native removal built; account storage, Servers control, native bridge and cross-client tests pending.
+
+### Player card replacement — owner package, 5 Nov 2026
+
+New source: design/player-card/README.md and data-contract.md; full extracted reference at
+/Users/pracaai/Documents/AAC-dev-scratch/player-card-reference/aao285-player-card on MAC.
+Supersedes previous card: 432px width, 120px compact /150px regular anchor,60px avatar with24x16flag,
+name/staff/rank/separate Honor, tracker all-time tiles and ranked level; hide missing tracker data.
+Only Mute voice / Vote kick / Report actions; no Battle Buddy/Jacket/Message/admin actions inside card.
+Report expands in-card, multiselect reasons, authoritative send status and once-per-match limit.
+Live local voice indicators and authoritative vote strip required. Native engine in both clients remains mandatory.
+English-only owner decision remains; package Polish option deferred. CLASS heading explicitly requested.
+Blur28px/saturation is not implemented; owner informed before new changes, not substituted with darkening.
+Status: doing. Header/interaction changes built first; service integration and native runtime visual verification pending.
+
 ### Scoreboard refinement — 5 Nov 2026
 
 Owner amendment at23:18: restore per-team Alive x/y, keep TOTAL removed.

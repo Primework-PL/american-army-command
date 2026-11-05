@@ -1,0 +1,154 @@
+{
+ "qv_mute": {
+  "en": "Mute voice",
+  "pl": "Wycisz głos"
+ },
+ "qv_votekick": {
+  "en": "Vote kick",
+  "pl": "Głosuj za wyrzuceniem"
+ },
+ "qv_report": {
+  "en": "Report",
+  "pl": "Zgłoś"
+ },
+ "qv_kills": {
+  "en": "Kills",
+  "pl": "Zabójstwa"
+ },
+ "qv_deaths": {
+  "en": "Deaths",
+  "pl": "Zgony"
+ },
+ "qv_kd": {
+  "en": "K/D",
+  "pl": "K/D"
+ },
+ "qv_ranked": {
+  "en": "Ranked",
+  "pl": "Ranked"
+ },
+ "qv_level": {
+  "en": "Level {n}",
+  "pl": "Poziom {n}"
+ },
+ "qv_unranked": {
+  "en": "Unranked",
+  "pl": "Bez rangi"
+ },
+ "voice_speaking": {
+  "en": "Speaking",
+  "pl": "Mówi"
+ },
+ "voice_muted": {
+  "en": "Muted",
+  "pl": "Wyciszony"
+ },
+ "voice_muted_tip": {
+  "en": "Muted by you",
+  "pl": "Wyciszony przez Ciebie"
+ },
+ "qv_unmute_tip": {
+  "en": "Click to unmute",
+  "pl": "Kliknij, aby przywrócić głos"
+ },
+ "vote_kick": {
+  "en": "Vote kick",
+  "pl": "Głosowanie: wyrzuć"
+ },
+ "vote_started_by": {
+  "en": "started by {name}",
+  "pl": "rozpoczął {name}"
+ },
+ "vote_counts": {
+  "en": "{yes} yes · {no} no · {need} needed",
+  "pl": "{yes} tak · {no} nie · potrzeba {need}"
+ },
+ "vote_yes": {
+  "en": "Yes",
+  "pl": "Tak"
+ },
+ "vote_no": {
+  "en": "No",
+  "pl": "Nie"
+ },
+ "vote_running": {
+  "en": "Vote running",
+  "pl": "Trwa głosowanie"
+ },
+ "vote_other_tip": {
+  "en": "Another vote is running. One vote at a time.",
+  "pl": "Trwa inne głosowanie. Jedno naraz."
+ },
+ "report_title": {
+  "en": "Report {name}",
+  "pl": "Zgłoś {name}"
+ },
+ "report_cheat": {
+  "en": "Cheating",
+  "pl": "Oszustwo"
+ },
+ "report_tk": {
+  "en": "Teamkilling",
+  "pl": "Zabijanie swoich"
+ },
+ "report_voice": {
+  "en": "Voice / chat",
+  "pl": "Głos / czat"
+ },
+ "report_grief": {
+  "en": "Griefing",
+  "pl": "Psucie gry"
+ },
+ "report_name": {
+  "en": "Offensive name",
+  "pl": "Obraźliwy nick"
+ },
+ "report_other": {
+  "en": "Other",
+  "pl": "Inne"
+ },
+ "report_note": {
+  "en": "Sent to server admins and aao285.gg with the server, map, round, time and scoreboard.",
+  "pl": "Trafi do adminów serwera i aao285.gg razem z serwerem, mapą, rundą, czasem i tabelą."
+ },
+ "report_cancel": {
+  "en": "Cancel",
+  "pl": "Anuluj"
+ },
+ "report_send": {
+  "en": "Send report",
+  "pl": "Wyślij zgłoszenie"
+ },
+ "report_pick": {
+  "en": "Pick a reason",
+  "pl": "Wybierz powód"
+ },
+ "report_sent": {
+  "en": "Report sent. Thank you, admins will review it.",
+  "pl": "Zgłoszenie wysłane. Dziękujemy, admini je sprawdzą."
+ },
+ "report_done": {
+  "en": "Reported",
+  "pl": "Zgłoszono"
+ },
+ "tag_admin": {
+  "en": "Admin",
+  "pl": "Admin"
+ },
+ "tag_you": {
+  "en": "You",
+  "pl": "Ty"
+ },
+ "click_player_hint": {
+  "en": "Click a player for quick actions",
+  "pl": "Kliknij gracza, aby zobaczyć akcje"
+ },
+ "qv_tracker": {
+  "en": "Tracker · all time",
+  "pl": "Tracker · cały czas"
+ },
+ "qv_honor": {
+  "en": "Honor {n}",
+  "pl": "Honor {n}"
+ }
+}
