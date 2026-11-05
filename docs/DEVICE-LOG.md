@@ -3,6 +3,15 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-05 [MAC] Deathmatch step 4: no teamkill punishment (local, AAC_FFA=1)
+
+- Disassembled AGP_GameTeam.RecordFriendlyFire (broadcast "Attacked Teammate", CommoEventRadio, PScoreFF) and
+  CheckFriendlyFireLimit (ROE timer / kick / kill at FFScoreLimit 400). FFA: test-core scriptReturn() makes
+  RecordFriendlyFire return at once (bytes 15 1c, checked head 0a...), bEnableROEKick/Timer/Death false,
+  FFScoreLimit 1e9. Local test hook: RecordFriendlyFire(own PRI, own pawn, 100) -> "ROE 0 -> 0", no broadcast
+  (no control run without the patch).
+- Next: step 3, everyone shown as an enemy on the clients (needs client-side code: replicated AAO285UI actor).
+
 ## 2026-11-05 [MAC] Deathmatch step 2: spawns spread over the map (local, AAC_FFA=1)
 
 - Urban_Assault has no PathNode. Candidate spots: every NavigationPoint (both teams' player starts, ladders) + the 40

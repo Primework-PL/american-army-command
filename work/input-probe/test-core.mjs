@@ -934,6 +934,16 @@ export async function testEngine(read, clock={unixMs:()=>Date.now(),monotonicMs:
     // from the class names in PanelClasses[] / TournamentPanelClasses[]; entry "AGP_Interface.AAGameMenu_Score" becomes
     // "AAO285UI.AAOScore" (System/AAO285UI.u, game-ui/) in the class defaults and in menus already made. The new name is
     // shorter, so it is written into the same string. Nothing changes when our class does not load (the stock page stays).
+    // A script function returns at once (bytes [EX_Return, EX_Nothing] = 0x15 0x1c in AA 2.8.5's token table, as the
+    // disassembler shows them) - e.g. free-for-all: AGP_GameTeam.RecordFriendlyFire (teamkill broadcast + ROE penalty).
+    // Only the function of that exact class is changed; the first bytes must match `expect` (hex) when given.
+    scriptReturn(className,functionName,expect=''){const safe=p=>{try{return p?objectName(p):null;}catch{return null;}};const objects=get(0x121ce98),count=get(0x121ce9c);
+     let cls=0;for(let i=0;i<count&&!cls;i++){const o=get(objects+i*4);if(o&&safe(o)===className&&safe(get(o+0x28))==='Class')cls=o;}if(!cls)return {ok:false,error:className+' not loaded'};
+     let fn=0;const seen=new Set();for(let p=get(cls+0x4c);p&&!seen.has(p)&&seen.size<3000;p=get(p+0x3c)){seen.add(p);if(safe(p)===functionName&&safe(get(p+0x28))==='Function'){fn=p;break;}}
+     if(!fn)return {ok:false,error:'no '+className+'.'+functionName};const data=get(fn+0x58),len=get(fn+0x5c);if(!data||len<2)return {ok:false,error:'no script'};
+     const head=Array.from({length:Math.min(8,len)},(_,k)=>view.getUint8(data+k).toString(16).padStart(2,'0')).join('');
+     if(head.startsWith('151c'))return {ok:true,already:true};if(expect&&!head.startsWith(expect))return {ok:false,error:'script differs: '+head};
+     view.setUint8(data,0x15);view.setUint8(data+1,0x1c);return {ok:true,length:len,head};},
     scoreboardTab(from='AGP_Interface.AAGameMenu_Score',to='AAO285UI.AAOScore'){const safe=p=>{try{return p?objectName(p):null;}catch{return null;}};const st=this.scoreTabState||(this.scoreTabState={});
      const objects=get(0x121ce98),count=get(0x121ce9c);
      if(!st.cls){for(let i=0;i<count;i++){const o=get(objects+i*4);if(o&&safe(o)==='AAGameMenu'&&safe(get(o+0x28))==='Class'&&safe(get(o+0x1c))==='AGP_Interface'){st.cls=o;break;}}if(!st.cls)return {ok:false,error:'AAGameMenu not loaded'};}

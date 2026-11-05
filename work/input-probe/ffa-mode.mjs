@@ -13,16 +13,22 @@
 // Step 2, spread spawns: the player is started at the candidate spot farthest from every living pawn (his StartSpot is
 // moved there for the RestartPlayer call and put back; SetLocation on a freshly spawned pawn always fails).
 // AAC_FFA_SPREAD=0 keeps the team spawn.
-// Next steps (not here yet): everyone shown as an enemy, no teamkill penalty.
+// Step 4, no teamkill punishment: AGP_GameTeam.RecordFriendlyFire (broadcast "Attacked Teammate", radio, ROE points,
+// then CheckFriendlyFireLimit's kick / kill) returns at once on this server, and the game's ROE-kick switches are off
+// (bEnableROEKick, bEnableROEKickTimer, bEnableROEKickDeath; FFScoreLimit very high).
+// Next step (not here yet): everyone shown as an enemy on the clients.
 import fs from 'node:fs';import path from 'node:path';
 export const ffaOn=(env=process.env)=>env.AAC_FFA==='1';
 export function createFFA({getSession,levelObject=()=>true,log=()=>{},settingsDir='',mapName=()=>''}){
- let next=0,level=0,lastError='';const spread=process.env.AAC_FFA_SPREAD!=='0';let nodes=null,nodesLevel=0;const respawnMs=Math.max(0,Number(process.env.AAC_FFA_RESPAWN_S??2))*1000,life=new Map();
+ let next=0,level=0,lastError='',ffGame=0;const spread=process.env.AAC_FFA_SPREAD!=='0';let nodes=null,nodesLevel=0;const respawnMs=Math.max(0,Number(process.env.AAC_FFA_RESPAWN_S??2))*1000,life=new Map();
  // Test only (AAC_FFA_TEST_KILL=<seconds>): every player's pawn is killed once that long after it appears, and the log
  // says when the controller has a pawn again (the respawn check; no shooting needed).
  const testKill=Number(process.env.AAC_FFA_TEST_KILL||0)*1000,seen=new Map();
  const testTick=(s,now)=>{for(const c of s.liveObjects('HumanController',[]).filter(levelObject)){const k=c.address,st=seen.get(k)||{};seen.set(k,st);const pawn=s.readObject(c.address,['Pawn']).Pawn;
    if(pawn&&!st.first){st.first=now;st.pawn=pawn;log('ffa test: '+c.path+' has pawn '+pawn);}
+   if(pawn&&st.first&&!st.ff&&now-st.first>=5000){st.ff=1;const pri=s.readObject(c.address,['PlayerReplicationInfo']).PlayerReplicationInfo;const g=s.liveObjects('GameInfo',[]).find(levelObject);
+    const before=s.readObject(pri,['Score_ROE']).Score_ROE;const r=s.callFunction(g.address,'RecordFriendlyFire',{ShooterPRI:pri,VictimPawn:pawn,FFScore:100});
+    log('ffa test: friendly fire 100 -> '+(r.ok?'ok':r.error)+', ROE '+before+' -> '+s.readObject(pri,['Score_ROE']).Score_ROE);}
    if(pawn&&st.first&&!st.killed&&now-st.first>=testKill){const r=s.callFunction(pawn,'Died',{Killer:0});st.killed=now;log('ffa test: killed '+c.path+' ('+(r.ok?'ok':r.error)+')');}
    if(st.killed&&!st.back&&pawn&&pawn!==st.pawn){st.back=now;log('ffa test: '+c.path+' respawned after '+((now-st.killed)/1000).toFixed(1)+' s (pawn '+pawn+')');}
    if(st.killed&&!st.back&&!st.dead&&!pawn){st.dead=now;log('ffa test: '+c.path+' is dead (no pawn)');}}};
@@ -56,6 +62,12 @@ export function createFFA({getSession,levelObject=()=>true,log=()=>{},settingsDi
     for(const k of ['bAllowRespawn','bUnlimitedRespawn']){const r=s.writeProperty(l.address,k,true);if(!r.ok)throw new Error(k+': '+r.error);}
     if(level!==l.address){level=l.address;log('ffa: instant respawn on ('+l.path+')');}}
    if(spread)record(s,now,mapName());
+   // no teamkill punishment (once per game object)
+   const g0=s.liveObjects('GameInfo',[]).find(levelObject);
+   if(g0&&ffGame!==g0.address){const r=s.scriptReturn?.('AGP_GameTeam','RecordFriendlyFire','0a');
+    if(!r?.ok)throw new Error('RecordFriendlyFire: '+(r?.error||'scriptReturn missing'));
+    for(const k of ['bEnableROEKick','bEnableROEKickTimer','bEnableROEKickDeath'])s.writeProperty(g0.address,k,false);
+    s.writeProperty(g0.address,'FFScoreLimit',1000000000);ffGame=g0.address;log('ffa: no teamkill punishment (RecordFriendlyFire off, ROE kicks off)');}
    // instant respawn
    const game=s.liveObjects('GameInfo',[]).find(levelObject);
    if(game)for(const c of s.liveObjects('HumanController',[]).filter(levelObject)){const v=s.readObject(c.address,['Pawn','PlayerReplicationInfo']);
