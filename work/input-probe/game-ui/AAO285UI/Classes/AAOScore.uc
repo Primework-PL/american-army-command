@@ -905,7 +905,8 @@ function bool InternalOnDraw(Canvas C)
   FMax(TeamMinHeight(C), 16 + TH * 1.6 + TableRowH * TeamCapacity[1]));
  // Reference vertically centres panels shorter than the available viewport frame.
  T0 += FMax(0, (H - PanelH) / 2);
-	Panel(C, L, T0, W, PanelH, 14, cGlass);
+	// Combined fill and reference inset outline: same nine slices as the old fill.
+	class'AAOChrome'.static.Draw(C, 13, L, T0, W, PanelH);
 	if (CardPRI != None && !Alive(CardPRI))
 		CardPRI = None;
 	DrawTable(C, L + PadX, T0 + PadY, W - 2 * PadX, PanelH - 2 * PadY);

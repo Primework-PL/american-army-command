@@ -3,6 +3,12 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-05 [MAC] Score panel reference outline prepared
+
+- Supplied ingame-01-scoreboard.html specifies rgba(14,16,19,.66), radius 14 and an inset white .09 outline. Native panel had the fill but no outline.
+- Added combined fill/outline Chrome13 texture and switched the main Score panel to it; still nine slices, no extra per-frame border draws. Existing texture sizes preserved. This does not implement backdrop blur or the outer shadow.
+- Full npm test PASS (/tmp/aac-panel-outline-tests.log). Native fixture compilation and runtime visual comparison tracked separately; no deployment, diagnostic runtime remains the previous package.
+
 ## 2026-11-05 [MAC] Native footer input fix verified in running browser game
 
 - Verified 4eb4403 with isolated diagnostic package SHA256 82801b2b0efdf9d092ff9dd4af3835f8962d782e76ceedb02a6223a52767b50c, WebGL, game resolution 1280x960, 32 synthetic roster entries plus local client.
