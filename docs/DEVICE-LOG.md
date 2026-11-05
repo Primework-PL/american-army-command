@@ -3,6 +3,11 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-05 [MAC] Isolate preview honors from tracker lookup
+
+- Confirmed aa-server.mjs honorSync enumerates all PlayerReplicationInfo and looks up PlayerName; groupSync consumes that same cache. This explains changed reference-name honors in the previous preview. Existing AAC_HONOR_SYNC=0 disables both sync timers; also set AAC_BADGE_SYNC=0 explicitly. No production code or service changed.
+- Restarted only verified local preview PID26736 with both flags; new exec pending runtime reconnection. Added reproducible preview instructions in game-ui/tests/README.md. Synthetic names have no real AuthUserName and must not be treated as actual accounts.
+
 ## 2026-11-05 [MAC] Reference-name preview visible in live local game
 
 - Installed7bcdfa82 + files.json; restarted only fixture PID25785, new exec20751/relay10.88.0.123, label LOCAL DESIGN PREVIEW - sample names. Screenshot /tmp/aac-reference-names-preview.png shows all16reference team names plus joined test client,2reference spectators, no scrolling at1680x1050; Alive/top-aligned emblems intact. Footer black combo absent and T Say/Y Team say visible; original buttons retained.
