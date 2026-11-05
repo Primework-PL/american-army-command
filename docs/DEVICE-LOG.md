@@ -3,6 +3,14 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-05 [MAC] Browser pointer position synchronized with GetCursorPos
+
+- Browser mouseMove previously posted WM_MOUSEMOVE and DirectInput movement but left the window session cursor position unchanged. GetCursorPos could therefore disagree with actual input.
+- Added pointerMove(client coordinates) to the window session, converts through the actual window client origin and applies cursor clipping; interactive mouse input now calls it. Native clients are unaffected.
+- Regression checks cover moved/decorated windows, ScreenToClient round trip, clipping, unknown handles and non-finite coordinates. Focused window-session tests and the complete root npm test pass.
+- Runtime menu/card click verification is pending; this adapter fix is not evidence that native GUI input or the complete menu is finished. No production deployment.
+- Pulled GitHub: feat/ingame-ui remains at 3513851 before this change; origin/main advanced to ce02fa5. Read updated context, owner tasks and device log (SQLite, desktop 0.3.0, network/idle-server changes). Main has not been merged into this feature branch.
+
 ## 2026-11-05 [MAC] Full cache runtime: appearance retained, no demonstrated FPS improvement
 
 - 3088c4c pushed. df772c2e joined local server10.88.0.81 successfully in WebGL1280x960.

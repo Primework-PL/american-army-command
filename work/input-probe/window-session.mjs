@@ -47,6 +47,16 @@ export function createWindowSession({view,objects,events,invokeProc,display={wid
   if(moved)moveMessage(h,w);
   return true;
  }
+ // Browser input supplies client coordinates; Win32 GetCursorPos returns screen coordinates.
+ function setPointerPosition(x,y){
+  if(clip){x=Math.min(Math.max(x,clip[0]),clip[2]-1);y=Math.min(Math.max(y,clip[1]),clip[3]-1);}
+  position={x,y};
+ }
+ function pointerMove(h,x,y){
+  const w=window(h);if(!w||!Number.isFinite(x)||!Number.isFinite(y))return false;
+  setPointerPosition(Math.round(x)+w.x+w.insets.left,Math.round(y)+w.y+w.insets.top);
+  return true;
+ }
  function call(dll,symbol,a){
   if(dll==='user32.dll'){
    if(symbol==='SetFocus'){const r=focus(a(0));return out(r.previous,4,r.error||0);}
@@ -78,7 +88,7 @@ export function createWindowSession({view,objects,events,invokeProc,display={wid
    if(symbol==='GetSystemMetrics'){const i=a(0)|0,values={0:display.width,1:display.height,4:23,5:1,6:1,7:3,8:3,15:19,16:display.width,17:display.height-23,19:1,32:4,33:4,43:3,76:0,77:0,78:display.width,79:display.height,80:1};if(!(i in values))throw Error('Unsupported system metric '+i);return out(values[i],4);}
    if(symbol==='ClipCursor'){if(a(0)){const r=rectIn(a(0));if(r[2]<r[0]||r[3]<r[1])return out(0,4,87);clip=r;}else clip=null;events.push({operation:symbol,rect:clip});return out(1,4);}
    if(symbol==='GetCursorPos'){const p=a(0);if(!p||p+8>view.byteLength)return out(0,4,87);putInt(p,position.x);putInt(p+4,position.y);return out(1,4);}
-   if(symbol==='SetCursorPos'){let x=a(0)|0,y=a(1)|0;if(clip){x=Math.min(Math.max(x,clip[0]),clip[2]-1);y=Math.min(Math.max(y,clip[1]),clip[3]-1);}position={x,y};return out(1,8);}
+   if(symbol==='SetCursorPos'){setPointerPosition(a(0)|0,a(1)|0);return out(1,8);}
    if(symbol==='ShowCursor'){cursorShown+=a(0)?1:-1;return out(cursorShown,4);}
    if(symbol==='SetCursor'){const previous=cursor;if(a(0)&&!['cursor'].includes(objects.get(a(0))?.type))return out(previous,4,1402);cursor=a(0);return out(previous,4);}
    if(symbol==='GetCursor')return out(cursor,0);
@@ -124,5 +134,5 @@ export function createWindowSession({view,objects,events,invokeProc,display={wid
   if((m.message===0x100||m.message===0x104)){const vk=m.wparam;const ch=vk>=0x30&&vk<=0x39?vk:vk>=0x41&&vk<=0x5a?vk+32:vk===0x20?0x20:vk===0x0d?0x0d:vk===0x1b?0x1b:vk===0x08?0x08:vk===0x09?0x09:0;if(ch)queue.unshift({...m,message:m.message===0x104?0x106:0x102,wparam:ch});}
   if(m.handle&&window(m.handle))send(m.handle,m.message,m.wparam,m.lparam);}
   return n;}
- return {call,defaultMessage,queue,pump,peekStats,get quitRequested(){return quitCode!==null;},created:h=>onWindow(h,'created'),restyle:(h,style,exStyle)=>{const w=window(h);if(!w)throw Error('Restyle requires a window');restyle(h,w,style,exStyle);},show:(h,visible)=>{const w=window(h);if(!w)throw Error('Show requires a window');show(h,w,visible);},state:()=>({active,capture,cursorShown,cursor,clip,position})};
+ return {call,defaultMessage,queue,pump,pointerMove,peekStats,get quitRequested(){return quitCode!==null;},created:h=>onWindow(h,'created'),restyle:(h,style,exStyle)=>{const w=window(h);if(!w)throw Error('Restyle requires a window');restyle(h,w,style,exStyle);},show:(h,visible)=>{const w=window(h);if(!w)throw Error('Show requires a window');show(h,w,visible);},state:()=>({active,capture,cursorShown,cursor,clip,position})};
 }

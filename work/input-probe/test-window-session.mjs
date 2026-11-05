@@ -79,6 +79,24 @@ assert.equal(call('USER32.dll','GetCursorPos',0).error,87);
 assert.equal(call('USER32.dll','ShowCursor',0).value>>>0,0xffffffff);assert.equal(call('USER32.dll','ShowCursor',1).value,0);assert.equal(call('USER32.dll','ShowCursor',1).value,1);
 objects.set(0xd0000050,{type:'cursor',css:'default'});assert.equal(call('USER32.dll','SetCursor',0xd0000050).value,0);assert.equal(call('USER32.dll','GetCursor').value,0xd0000050);assert.equal(call('USER32.dll','SetCursor',0).value,0xd0000050);assert.equal(call('USER32.dll','SetCursor',A).error,1402);
 assert.equal(call('USER32.dll','GetCapture').value,0);assert.equal(call('USER32.dll','SetCapture',A).value,0);assert.equal(call('USER32.dll','SetCapture',B).value,A);assert.equal(call('USER32.dll','SetCapture',0xd0000099).error,1400);assert.equal(call('USER32.dll','ReleaseCapture').value,1);assert.equal(call('USER32.dll','GetCapture').value,0);
+// Real pointer motion must update the same position queried by the guest, including
+// the client origin of a decorated/moved window. Posting WM_MOUSEMOVE alone did not.
+assert.equal(session.pointerMove(A,100.4,200.4),true);
+call('USER32.dll','GetCursorPos',8192);
+assert.deepEqual([view.getInt32(8192,true),view.getInt32(8196,true)],[114,247]);
+call('USER32.dll','ScreenToClient',A,8192);
+assert.deepEqual([view.getInt32(8192,true),view.getInt32(8196,true)],[100,200]);
+[100,100,200,150].forEach((v,i)=>view.setInt32(4096+4*i,v,true));
+call('USER32.dll','ClipCursor',4096);
+assert.equal(session.pointerMove(A,900,900),true);
+call('USER32.dll','GetCursorPos',8192);
+assert.deepEqual([view.getInt32(8192,true),view.getInt32(8196,true)],[199,149]);
+assert.equal(session.pointerMove(0xd0000099,1,1),false);
+assert.equal(session.pointerMove(A,NaN,1),false);
+assert.equal(session.pointerMove(A,1,Infinity),false);
+call('USER32.dll','GetCursorPos',8192);
+assert.deepEqual([view.getInt32(8192,true),view.getInt32(8196,true)],[199,149]);
+call('USER32.dll','ClipCursor',0);
 console.log('PASS cursor/capture: position, clipping, invalid rectangle, show counter, cursor handles and capture ownership');
 
 // Window state queries
