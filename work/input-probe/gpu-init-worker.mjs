@@ -81,8 +81,16 @@ function watchGrenadeRule(session){const now=performance.now();if(grenadeRule.do
  grenadeRule.next=now+2000;grenadeRule.tries++;let r;try{r=session.grenadeRule();}catch(err){r={ok:false,error:String(err&&err.message||err)};}
  if(r.ok){grenadeRule.done=true;self.postMessage({status:'LOG',line:'[launcher] busy refusals removed ('+r.patched+' blocks, '+r.length+' bytes)'});return;}
  if(!/not loaded/.test(r.error)){grenadeRule.done=true;self.postMessage({status:'LOG',line:'[launcher] grenade rule unchanged: '+r.error});}}
+// In-game scoreboard (test-core scoreboardTab, game-ui/AAO285UI): the Esc menu's Score tab is our AAO285UI.AAOScore;
+// tried every 2 s until AAGameMenu is loaded, then every 10 s for menus made later; off after 5 failures (no package).
+const scoreTab={next:0,done:false,fails:0};
+function watchScoreTab(session){const now=performance.now();if(!session.scoreboardTab||now<scoreTab.next||scoreTab.fails>=5)return;
+ let r;try{r=session.scoreboardTab();}catch(err){r={ok:false,error:String(err&&err.message||err)};}
+ if(r.ok){scoreTab.next=now+10000;if(!scoreTab.done||r.patched){if(!scoreTab.done||r.patched)self.postMessage({status:'LOG',line:'[scoreboard] Esc > Score is AAO285UI.AAOScore ('+r.patched+' entries)'});scoreTab.done=true;}return;}
+ scoreTab.next=now+2000;if(/not loaded/.test(r.error))return;
+ if(++scoreTab.fails>=5)self.postMessage({status:'LOG',line:'[scoreboard] stock Score page kept: '+r.error});}
 function watchSession(session){
- watchRankIcons(session);watchGrenadeRule(session);try{session.clearBusy?.();}catch{}
+ watchRankIcons(session);watchGrenadeRule(session);watchScoreTab(session);try{session.clearBusy?.();}catch{}
  if(!exitReported&&session.exitRequested?.()){exitReported=true;self.postMessage({status:'LEAVE',reason:'exit'});}
  if(++menuWatch.frames%8||!session.readObject||!session.objectClass)return;
  try{if(!menuWatch.ctrl||!/GUIController$/.test(session.objectClass(menuWatch.ctrl)||'')){menuWatch.ctrl=0;const now=performance.now();if(now-menuWatch.scanAt<5000)return;menuWatch.scanAt=now;

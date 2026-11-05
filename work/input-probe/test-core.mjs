@@ -930,6 +930,23 @@ export async function testEngine(read, clock={unixMs:()=>Date.now(),monotonicMs:
     // (hover texts) in the class defaults and in live AATeamList objects. Texts are set with the engine's own
     // FString::operator=, textures load through StaticLoadObject. Idempotent;
     // returns ok:false while the class or a texture is not there yet (the caller retries).
+    // In-game scoreboard (owner, 5 Nov 2026: in the game's own Esc > Score page, not an overlay): AAGameMenu makes its tabs
+    // from the class names in PanelClasses[] / TournamentPanelClasses[]; entry "AGP_Interface.AAGameMenu_Score" becomes
+    // "AAO285UI.AAOScore" (System/AAO285UI.u, game-ui/) in the class defaults and in menus already made. The new name is
+    // shorter, so it is written into the same string. Nothing changes when our class does not load (the stock page stays).
+    scoreboardTab(from='AGP_Interface.AAGameMenu_Score',to='AAO285UI.AAOScore'){const safe=p=>{try{return p?objectName(p):null;}catch{return null;}};const st=this.scoreTabState||(this.scoreTabState={});
+     const objects=get(0x121ce98),count=get(0x121ce9c);
+     if(!st.cls){for(let i=0;i<count;i++){const o=get(objects+i*4);if(o&&safe(o)==='AAGameMenu'&&safe(get(o+0x28))==='Class'&&safe(get(o+0x1c))==='AGP_Interface'){st.cls=o;break;}}if(!st.cls)return {ok:false,error:'AAGameMenu not loaded'};}
+     if(!st.loaded){const r=this.loadObject(to,'Class',4);if(!r.ok)return {ok:false,error:to+': '+r.error};st.loaded=true;}
+     if(!st.props){const props=[];const seen=new Set();for(let p=get(st.cls+0x4c);p&&!seen.has(p)&&seen.size<3000;p=get(p+0x3c)){seen.add(p);const n=safe(p);
+       if((n==='PanelClasses'||n==='TournamentPanelClasses')&&safe(get(p+0x28))==='StrProperty')props.push({name:n,offset:get(p+0x58),dim:get(p+0x44)});}
+      if(!props.length)return {ok:false,error:'PanelClasses not found'};st.props=props;}
+     let patched=0;const fix=base=>{for(const pr of st.props)for(let k=0;k<Math.min(pr.dim,16);k++){const fs=base+pr.offset+k*12,data=get(fs),num=get(fs+4)|0;
+       if(!data||num!==from.length+1)continue;let same=true;for(let c=0;c<from.length&&same;c++)if(view.getUint16(data+c*2,true)!==from.charCodeAt(c))same=false;
+       if(!same)continue;writeWide(data,to);put(fs+4,to.length+1);patched++;}};
+     const defaults=get(st.cls+0x4f8);if(defaults)fix(defaults);
+     for(let i=0;i<count;i++){const o=get(objects+i*4);if(o&&get(o+0x28)===st.cls)fix(o);}
+     return {ok:true,patched};},
     groupIcons(entries){const safe=p=>{try{return p?objectName(p):null;}catch{return null;}};const st=this.groupIconState||(this.groupIconState={});
      const assign=exports['??4FString@@QAEAAV0@PBG@Z'];if(!assign||!entries?.length)return {ok:false,error:'exports missing'};
      const objects=get(0x121ce98),count=get(0x121ce9c);
@@ -956,7 +973,7 @@ export async function testEngine(read, clock={unixMs:()=>Date.now(),monotonicMs:
      finally{try{guestMemory.free(text);}catch{}}
      return {ok:true,patched,failed,lastError,entries:entries.length};},
     loadObject(fullName,className='Texture',bytes=0x200){const sl=exports[Object.keys(exports).find(k=>k.startsWith('?StaticLoadObject@UObject@@'))];
-     const sc=engineExports['?StaticClass@'+(/^[AU][A-Z]/.test(className)?className:'U'+className)+'@@SAPAVUClass@@XZ'];if(!sl||!sc)return {ok:false,error:'loader export missing'};
+     const scName='?StaticClass@'+(/^[AU][A-Z]/.test(className)?className:'U'+className)+'@@SAPAVUClass@@XZ';const sc=engineExports[scName]||exports[scName];if(!sl||!sc)return {ok:false,error:'loader export missing'};
      const text=allocate((fullName.length+1)*2);writeWide(text,fullName);
      try{const cls=ccall(sc);const obj=ccall(sl,cls,0,text,0,0x2002,0);if(!obj)return {ok:false,error:'not found'};
       return {ok:true,object:obj,name:objectName(obj),className:objectName(get(obj+0x28)),words:Array.from({length:bytes/4},(_,i)=>get(obj+i*4)>>>0)};}

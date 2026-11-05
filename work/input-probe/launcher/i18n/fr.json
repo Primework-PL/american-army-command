@@ -1712,5 +1712,8 @@
 "mdd_conduct":"100 manches sans pénalité ROE.",
 "updForced":"AAO285 {v} est requis : le launcher redémarre dans {n} s",
 "updForcedWait":"AAO285 {v} est requis : il s’installe dès que tu quittes la partie ou la file",
-"updForcedJoin":"Mets d’abord AAO285 à jour en {v} : installation en cours"
+"updForcedJoin":"Mets d’abord AAO285 à jour en {v} : installation en cours",
+"sb2ColPing":"Ping",
+"sb2HintGame":"Clique sur un joueur pour voir sa fiche · Échap ferme",
+"sb2CardHint":"Stats de la manche venant du serveur. Le profil complet est dans le Tracker."
 }

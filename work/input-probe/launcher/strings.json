@@ -4582,5 +4582,17 @@
  "updForcedJoin": {
   "en": "Update AAO285 to {v} first: it is installing now",
   "pl": "Najpierw zaktualizuj AAO285 do {v}: instalacja trwa"
+ },
+ "sb2ColPing": {
+  "en": "Ping",
+  "pl": "Ping"
+ },
+ "sb2HintGame": {
+  "en": "Click a player for his card · Esc closes",
+  "pl": "Kliknij gracza, żeby zobaczyć jego kartę · Esc zamyka"
+ },
+ "sb2CardHint": {
+  "en": "Round stats from the server. The full profile is in the Tracker.",
+  "pl": "Statystyki rundy z serwera. Pełny profil jest w Trackerze."
  }
 }

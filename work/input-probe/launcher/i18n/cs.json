@@ -1712,5 +1712,8 @@
 "mdd_conduct":"100 kol bez trestů ROE.",
 "updForced":"Je vyžadována verze AAO285 {v}: launcher se restartuje za {n} s",
 "updForcedWait":"Je vyžadována verze AAO285 {v}: nainstaluje se hned po odchodu ze hry nebo fronty",
-"updForcedJoin":"Nejprve aktualizuj AAO285 na {v}: instaluje se"
+"updForcedJoin":"Nejprve aktualizuj AAO285 na {v}: instaluje se",
+"sb2ColPing":"Ping",
+"sb2HintGame":"Klikni na hráče pro jeho kartu · Esc zavře",
+"sb2CardHint":"Statistiky kola ze serveru. Celý profil je v Trackeru."
 }

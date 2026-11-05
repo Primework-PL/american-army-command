@@ -1712,5 +1712,8 @@
 "mdd_conduct":"100 rundi bez ROE kazni.",
 "updForced":"Potrebna je verzija AAO285 {v}: launcher se ponovno pokreće za {n} s",
 "updForcedWait":"Potrebna je verzija AAO285 {v}: instalira se čim izađeš iz igre ili reda",
-"updForcedJoin":"Najprije ažuriraj AAO285 na {v}: instalacija je u tijeku"
+"updForcedJoin":"Najprije ažuriraj AAO285 na {v}: instalacija je u tijeku",
+"sb2ColPing":"Ping",
+"sb2HintGame":"Klikni igrača za njegovu karticu · Esc zatvara",
+"sb2CardHint":"Statistika runde sa servera. Cijeli profil je u Trackeru."
 }

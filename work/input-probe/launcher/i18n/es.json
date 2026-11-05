@@ -1712,5 +1712,8 @@
 "mdd_conduct":"100 rondas sin penalizaciones de ROE.",
 "updForced":"Se requiere AAO285 {v}: el launcher se reinicia en {n} s",
 "updForcedWait":"Se requiere AAO285 {v}: se instalará en cuanto salgas de la partida o de la cola",
-"updForcedJoin":"Primero actualiza AAO285 a {v}: se está instalando"
+"updForcedJoin":"Primero actualiza AAO285 a {v}: se está instalando",
+"sb2ColPing":"Ping",
+"sb2HintGame":"Haz clic en un jugador para ver su ficha · Esc cierra",
+"sb2CardHint":"Estadísticas de la ronda del servidor. El perfil completo está en el Tracker."
 }

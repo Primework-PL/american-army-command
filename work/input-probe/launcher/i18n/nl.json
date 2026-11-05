@@ -1712,5 +1712,8 @@
 "mdd_conduct":"100 rondes zonder ROE-straffen.",
 "updForced":"AAO285 {v} is vereist: de launcher herstart over {n} s",
 "updForcedWait":"AAO285 {v} is vereist: het wordt geïnstalleerd zodra je het spel of de wachtrij verlaat",
-"updForcedJoin":"Werk AAO285 eerst bij naar {v}: wordt nu geïnstalleerd"
+"updForcedJoin":"Werk AAO285 eerst bij naar {v}: wordt nu geïnstalleerd",
+"sb2ColPing":"Ping",
+"sb2HintGame":"Klik op een speler voor zijn kaart · Esc sluit",
+"sb2CardHint":"Rondestatistieken van de server. Het volledige profiel staat in de Tracker."
 }
