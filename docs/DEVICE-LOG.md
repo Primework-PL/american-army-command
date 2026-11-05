@@ -3,6 +3,18 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-05 [PC] Desktop 0.2.10 (Windows) released; final checks of the live service
+
+- 2123425: Windows 0.2.10 built on the PC (NSIS + zip, aao285-run.exe rebuilt), smoke start OK. Setup 1093f716...c3d1,
+  zip 9803cd7c...99ca. latest.json: winVersion 0.2.10 + win/winZip + sha256, notes, required true (mac/linux stay 0.2.9;
+  backup /root/backup-latest-0210-*). Links: /download page and launcher.js PROJECT_LINKS (live launcher.js patched on the
+  two link lines only: the live file is older than HEAD on purpose, MAC has not deployed the browser Disconnect/score Lang).
+- Checks: all site pages, play, admin, API (servers, player, ranked, tracker list, kills), files.json, startup.wasm (50 MB
+  in 7.8 s) answer 200. Browser join on Official #1 with a name that is not an account: joins, then PAC kicks it after 4 s
+  ("Sign in at play.aao285.gg to play on official servers"): correct for official servers; real signed-in play is the
+  owner test (no test accounts on production). Deathmatch Test with 2 browser clients: both join, auto team 0, the late
+  joiner gets a rifleman slot and respawns at a walked spot (63 fixed + 163 walked spots); no Critical errors.
+
 ## 2026-11-05 [PC] Security audit after community questions (database, password hash, anticheat, data); Cloudflare plan
 
 - 4e8ece6, live 17:14 (backup /root/backup-security-1714; aac-safe-restart aac-launcher at 0 players, all 4 servers back).
