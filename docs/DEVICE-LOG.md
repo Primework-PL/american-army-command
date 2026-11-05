@@ -3,6 +3,26 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-05 [PC] Tracker jacket with tabs live (owner: "lecimy z tym z nowym profilem"); backend waits for a safe restart
+
+- 84ea26e: jacket tabs Overview / Stats / Matches / Medals / Maps / Friends (launcher + aao285.gg/tracker, shared
+  tracker-ui.mjs/.css). Hero strip with up to 3 medals; honor box + new Matchmaking box (best placed mode: level, Elo,
+  peak; else placement left). Overview: tiles, Public servers / Matchmaking cards (modes, last 5 W/L), recent matches
+  (public + ranked mixed, type tag, Elo change), side column as before. Matches: tracked history + ranked matches.
+  Medals: every medal with tiers and progress (medalEmblem: own hex/shield/star emblems, bronze/silver/gold, grey =
+  not yet). Maps: owner asked to keep the numbers ("ile killi, deadow, jakie kd ... tylko medale dodatkowo"): score,
+  kills, deaths, K/D, time stay; rounds + the map's rounds-played medal (100/500/1000) replace activity/popularity/
+  experience. Friends: cards from p.friends. 30 texts x 8 languages (no "ranking": PL "matchmakingu").
+- Backend: stats_api player() + medalBook (medals.book) + mapMedalSteps; serve-isolated adds ranked = MM.history(name,
+  limit 10) to /api/stats/player/<name>. Python tests run on the VDS in a copy (/tmp/jktest): 24/25 pass, test-mail.py
+  fails there with and without this change (copy lacks site assets). Until the restart the jacket falls back to p.medals.
+- Deployed 16:13: static launcher tracker-ui/.css, strings.json, i18n x6 (live had only fewer keys, nothing lost; adds
+  MAC's sb2* texts too), site tracker-ui/.css/tracker-data.json (backup /root/backup-jacket-tabs-1613). Python files
+  copied (backup /root/backup-jacket-py-1613); `aac-safe-restart aac-launcher --wait` queued (nohup, log
+  /root/jacket-restart.log): restarts when 0 players.
+- Next: per-round counting on the server for multi-kill / headshots / grenades / ace and the other map medals (PC,
+  kill-feed events + Round:Started/Ended); objectives / rounds won / medic need STS2 counters (MAC).
+
 ## 2026-11-05 [PC] Tracker: match history shows the map under the server; profile redesign proposal (Esplay/Faceit style)
 
 - Owner: in Match history drop the map from the server line and drop "With zibi, ..." under it; put the map name there.
