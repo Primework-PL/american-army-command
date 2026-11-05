@@ -3,6 +3,28 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-05 [MAC] Cropped glyph runtime check
+
+- Isolated fixture4f6b3952 (17110590 bytes) installed atomically, backup /tmp/aac-ui-before-glyph.u.
+  UCC Success2216 lines304 statements. Local server restarted; browser joined relay10.88.0.33.
+- Native Score opens and text remains visually intact. Screenshot /tmp/aac-native-glyph-crop.png.
+  Observed gameplay42–47 FPS, menu15 FPS initially and12 later. No demonstrated performance benefit;
+  do not attribute an FPS win to the90% rectangle-area reduction. Need controlled text-vs-panel profiling.
+- Inspected supplied footer reference: edge12, padding8, gap8, radius12, background(14,16,19,.55),
+  normal button height44. Original footer frame/dropdown still present; styling/layout work remains.
+- No public deployment. Source change is a font atlas correctness/overdraw change, not a completed FPS fix.
+
+## 2026-11-05 [MAC] Native font transparent-area reduction
+
+- Font generator now records each glyph's ink rectangle plus one transparent filtering pixel. AAOType draws
+  only this rectangle, preserving advances/baselines/tracking, and skips empty space glyph draw calls.
+- Found atlas contamination during pixel validation: large Wins lowercase j can spill into previous glyph i.
+  Render each glyph into an isolated cell before composing the atlas so neighbors cannot contaminate it.
+- Pixel reconstruction check passes all1140 glyphs across12 faces (all RGBA channels): cropped draws reconstruct
+  their full isolated cells exactly. Submitted rectangle area is10.3% of original full cells across the alphabet;
+  this is NOT an FPS claim. Runtime visual/FPS comparison remains pending; local runtime still713d717f.
+- Full npm test exit0; final generator build checked separately. No production deployment.
+
 ## 2026-11-05 [MAC] Shape refactor runtime observation
 
 - Commit5666ed9 pushed to feat/ingame-ui after full npm test exit0.

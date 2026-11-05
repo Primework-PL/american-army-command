@@ -40,15 +40,27 @@ for index, (name, source, size) in enumerate(STYLES):
     rows = (LAST - FIRST + 1 + columns - 1) // columns
     atlas_height = 1 << (max(512, rows * cell) - 1).bit_length()
     atlas = Image.new('RGBA', (512, atlas_height))
-    draw = ImageDraw.Draw(atlas)
     glyphs = []
     for code in range(FIRST, LAST + 1):
         j = code - FIRST
         x, y = (j % columns) * cell, (j // columns) * cell
         # Common baseline preserves all ascenders and descenders without top-alignment jitter.
-        draw.text((x + 2, y + 2 + ascent), chr(code), font=font, fill='white', anchor='ls')
+        tile = Image.new('RGBA', (cell, cell))
+        ImageDraw.Draw(tile).text((2, 2 + ascent), chr(code), font=font, fill='white', anchor='ls')
+        atlas.paste(tile, (x, y))
         advance = font.getlength(chr(code))
-        glyphs.append({'code': code, 'u': x, 'v': y, 'advance': round(advance, 4)})
+        # Keep one transparent pixel around visible ink for linear filtering.
+        bounds = atlas.getchannel('A').crop((x, y, x + cell, y + cell)).getbbox()
+        if bounds:
+            left, top, right, bottom = bounds
+            left, top = max(0, left - 1), max(0, top - 1)
+            right, bottom = min(cell, right + 1), min(cell, bottom + 1)
+        else:
+            left = top = right = bottom = 0
+        glyphs.append({'code': code, 'u': x, 'v': y, 'advance': round(advance, 4),
+                       'crop': [left, top, right, bottom]})
+        for prop, value in [('InkX', left), ('InkY', top), ('InkW', right-left), ('InkH', bottom-top)]:
+            defaults.append(f'    {prop}({index * 95 + j})={value}')
         defaults.append(f'    Advance({index * 95 + j})={advance:.4f}')
     atlas.save(OUT / (name + '.tga'))
     atlas.save(OUT / (name + '.png'))
@@ -66,6 +78,7 @@ class AAOType extends Object;
 var Texture Atlas[12];
 var FinalBlend GlyphBlend[12];
 var float Advance[1140];
+var int InkX[1140], InkY[1140], InkW[1140], InkH[1140];
 var int LineHeight[12], Baseline[12];
 var int CellSize[12], Columns[12];
 
@@ -93,7 +106,7 @@ static function float Width(string S, int Face, optional float Tracking)
 }
 static function Draw(Canvas C, string S, float X, float Y, int Face, color Ink, optional float Tracking)
 {
- local int I, N;
+ local int I, N, G;
  local byte OldStyle;
  local color OldColor;
  Face = Clamp(Face, 0, 11);
@@ -112,10 +125,15 @@ static function Draw(Canvas C, string S, float X, float Y, int Face, color Ink, 
  for (I = 0; I < Len(S); I++)
  {
   N = Clamp(Asc(Mid(S, I, 1)), 32, 126) - 32;
-  C.SetPos(X - 2, Y - 2);
-  C.DrawTile(default.GlyphBlend[Face], default.CellSize[Face], default.CellSize[Face],
-   (N % default.Columns[Face]) * default.CellSize[Face],
-   (N / default.Columns[Face]) * default.CellSize[Face], default.CellSize[Face], default.CellSize[Face]);
+  G = Face * 95 + N;
+  if (default.InkW[G] > 0)
+  {
+   C.SetPos(X - 2 + default.InkX[G], Y - 2 + default.InkY[G]);
+   C.DrawTile(default.GlyphBlend[Face], default.InkW[G], default.InkH[G],
+    (N % default.Columns[Face]) * default.CellSize[Face] + default.InkX[G],
+    (N / default.Columns[Face]) * default.CellSize[Face] + default.InkY[G],
+    default.InkW[G], default.InkH[G]);
+  }
   X += default.Advance[Face * 95 + N] + Tracking;
  }
  C.Style = OldStyle;
