@@ -14,6 +14,9 @@ Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or
 - Deployed 18:53 (backup /root/backup-sqlite2-1853 incl. aac-before-phase2.db + the JSON files); the safe restart waits for
   the 2 players online, then the new code imports the 8 files (*.json.migrated) and re-keys PAC. Still JSON on purpose:
   admin accounts/sessions, mail settings/secrets, oauth (configuration, not player data).
+- Restart ran when the last player left: 7 files imported (chat 17, reports 3, dm 3, clans 3, bugs 4, comments 2,
+  matchmaking 12 rows; no suggestions file existed), PAC 221 machine ids keyed / 0 raw, integrity_check ok, no tracebacks,
+  4 servers online. outputs/ now holds only admin + mail JSON besides aac.db.
 
 ## 2026-11-05 [PC] Windows desktop is 0.3.0 (owner: after 0.2.9 comes 0.3.0, not 0.2.10)
 
