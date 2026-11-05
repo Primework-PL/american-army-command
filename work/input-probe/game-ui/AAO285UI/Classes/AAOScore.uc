@@ -383,8 +383,17 @@ function CollectTeam(int Team, out array<PlayerReplicationInfo> Out)
 
 function float TeamMinHeight(Canvas C)
 {
- if (C.SizeX <= 1100 || C.SizeY <= 800) return 150;
- return 170;
+ local float EmblemSize, LabelH;
+ EmblemSize = 96;
+ LabelH = class'AAOType'.default.LineHeight[0];
+ if (C.SizeX <= 1100 || C.SizeY <= 800)
+ {
+  EmblemSize = 76;
+  LabelH = class'AAOType'.default.LineHeight[1];
+ }
+ // Header + top-aligned emblem + team/Alive offsets + text + bottom inset.
+ // Shared by row capacity, panel height and drawing, including empty teams.
+ return 8 + LabelH * 1.6 + EmblemSize + 32 + LabelH + 8;
 }
 
 function DrawPlayerRoles(Canvas C, PlayerReplicationInfo P, float X, float Y)

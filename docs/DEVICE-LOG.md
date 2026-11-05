@@ -3,6 +3,12 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-05 [MAC] Reserve actual emblem/Alive height for short teams
+
+- Found TeamMinHeight still150compact/170normal after owner restored Alive and top alignment. Actual content needs168.2compact/190.8normal using atlas small-font heights17/18; old minima could let Alive cross the block on sparse/empty rosters.
+- TeamMinHeight now derives header offset, emblem size, Alive offset, font height and8px bottom inset. Same function already governs capacity allocation, total panel height and DrawTeam block height, avoiding a drawing-only patch. Full rosters still use their larger row requirement.
+- Preview compile PASS6dbc3b82b111f7074c59061fa4c0ebec3bbba4dcfe39336675bef3da44b73ced,18546186bytes; root npm test PASS; /tmp/aac-short-team-{build,tests}.log; diff check PASS. Built only, visual short/empty/compact verification pending. Live isolated runtime remains7bcdfa82 with honor/badge sync disabled (exec99885). No public deployment.
+
 ## 2026-11-05 [MAC] Header round-source audit: do not derive from stale GRI
 
 - Original AGP_GameDeathMatch.ResetRemainingRounds bytecode sets GRI.RemainingRounds=GetRoundsPerMatch (/tmp/aac-round-reset.txt). Existing match-mode.mjs and server-control.mjs explicitly document that this field does not count down in browser engine. RoundsPerMatch-RemainingRounds+1 would falsely stick at1; not implemented.
