@@ -74,11 +74,17 @@ imports.append('#exec TEXTURE IMPORT NAME=DeadCross FILE="Textures\\DeadCross.tg
 # Use the actual launcher brand, not the placeholder from the design.
 Image.open(HERE.parent/'launcher/assets/img/aao285-emblem.png').convert('RGBA').resize((128,128), Image.Resampling.LANCZOS).save(OUT/'BrandSquare.tga')
 imports.append('#exec TEXTURE IMPORT NAME=BrandSquare FILE="Textures\\BrandSquare.tga" GROUP="UI" MIPS=OFF FLAGS=2')
+# Owner's current fallback is the launcher's soldier, not a generated initial.
+avatar = Image.open(HERE.parent/'launcher/assets/img/default-avatar.jpg').convert('RGBA').resize((256,256), Image.Resampling.LANCZOS)
+mask = Image.new('L', (256,256)); ImageDraw.Draw(mask).rounded_rectangle((0,0,255,255), radius=43, fill=255)
+avatar.putalpha(mask)
+avatar.resize((128,128), Image.Resampling.LANCZOS).save(OUT/'DefaultAvatar.tga')
+imports.append('#exec TEXTURE IMPORT NAME=DefaultAvatar FILE="Textures\\DefaultAvatar.tga" GROUP="UI" MIPS=OFF FLAGS=2')
 uc = '''// Generated from the owner's scoreboard reference SVGs. No mock round values.
 class AAOArt extends Object;
 ''' + '\n'.join(imports) + '''
 var FinalBlend TeamBlend[2], RoleBlend[3];
-var FinalBlend DeadBlend, BrandBlend;
+var FinalBlend DeadBlend, BrandBlend, AvatarBlend;
 static function DrawBrand(Canvas C, float X, float Y, float Size)
 {
  local byte OldStyle;
@@ -94,6 +100,23 @@ static function DrawBrand(Canvas C, float X, float Y, float Size)
  OldStyle=C.Style; OldColor=C.DrawColor;
  C.Style=1; C.DrawColor=class'Canvas'.static.MakeColor(255,255,255,255);
  C.SetPos(X,Y); C.DrawTile(default.BrandBlend,Size,Size,0,0,128,128);
+ C.Style=OldStyle; C.DrawColor=OldColor;
+}
+static function DrawDefaultAvatar(Canvas C, float X, float Y, float Size)
+{
+ local byte OldStyle;
+ local color OldColor;
+ if (default.AvatarBlend == None)
+ {
+  default.AvatarBlend = new class'FinalBlend';
+  default.AvatarBlend.Material = Texture'AAO285UI.UI.DefaultAvatar';
+  default.AvatarBlend.FrameBufferBlending = FB_AlphaBlend;
+  default.AvatarBlend.ZWrite = false;
+  default.AvatarBlend.ZTest = false;
+ }
+ OldStyle=C.Style; OldColor=C.DrawColor;
+ C.Style=1; C.DrawColor=class'Canvas'.static.MakeColor(255,255,255,255);
+ C.SetPos(X,Y); C.DrawTile(default.AvatarBlend,Size,Size,0,0,128,128);
  C.Style=OldStyle; C.DrawColor=OldColor;
 }
 static function DrawDeadCross(Canvas C, float X, float Y)

@@ -836,9 +836,7 @@ function DrawCard(Canvas C, float L, float T0, float W, float H)
  if (P.Team!=None && P.Team.TeamIndex==0)
   AvatarColor=class'Canvas'.static.MakeColor(143,30,41,255);
  Panel(C,CardL+16,CardT+16,60,60,10,AvatarColor);
- SetFont(C,"AAFontHeader");
- Measure(C,CardInitial(P.PlayerName),TW,TH);
- Txt(C,CardInitial(P.PlayerName),CardL+46-TW/2,CardT+46-TH/2,cText);
+ class'AAOArt'.static.DrawDefaultAvatar(C,CardL+16,CardT+16,60);
  Country=""; Slot=CountSlot(P);
  if (Slot>=0) Country=SharedState.GetCountry(Slot);
  if (class'AAOFlags'.static.CountryName(Country)!="")

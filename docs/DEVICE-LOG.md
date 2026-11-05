@@ -3,6 +3,12 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-06 [MAC] Native card default soldier avatar
+
+- Following owner's latest avatar clarification, card fallback now uses the launcher's exact default-avatar.jpg instead of initials. Imported into native AAOArt with rounded alpha mask and preserved country flag overlay. No HTML overlay.
+- Preview compile PASS:9135ad0c26fa95c540081be0c38b7b44b268d2cb57c82607021a2968ed729112,18678551bytes. Root npm test PASS; build/tests logs /tmp/aac-card-avatar-{build,tests}.log. Not installed; no runtime appearance claim.
+- Custom profile avatar synchronization is NOT implemented. Accounts.profile/public exposes image data, but current native menu has no dynamic-image bridge. Must implement validated account binding, image transfer/texture upload, update/removal handling and default fallback in both browser/native clients. Remaining card steps and blur unchanged.
+
 ## 2026-11-06 [MAC] Owner adds launcher square brand and account avatars to card scope
 
 - Native header now imports the exact launcher/assets/img/aao285-emblem.png into AAOArt and draws it at44px with56px reserved title/server offset. No table columns or scores changed.
