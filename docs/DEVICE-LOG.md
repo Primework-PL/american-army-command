@@ -3,6 +3,41 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-05 [MAC] Native font smoothing result and reference Exit outline
+
+- Smoothed local font probe b46fd272 joined successfully. Screenshot
+ /tmp/aac-native-font-probe-smoothed.png; settled menu 15FPS. Numerals are smoother,
+ but still too faint/thin to accept. Repository keeps the atlas implementation.
+- Factory property dump confirms Height is FloatProperty and default Gamma=0.7.
+ Exported native font pages have equal RGB/alpha coverage values; whether blending
+ contributes to faint edges remains unverified. No global renderer change made.
+- Preserved complete final prototype sources under ucc/font-probe/sources/smoothed-final-*.
+- Reference scoreboard Exit game explicitly uses rgba(224,96,90,.45) inset border.
+ Added matching native normal/focus chrome palettes; disabled state remains disabled.
+ Fixture6276bb6d compiled successfully (2433 lines / 341 statements); full npm test
+ passed, /tmp/aac-exit-chrome-tests.log. Installed only to local8945 runtime; server
+ session84833, LOCAL UI EXIT CHROME TEST - synthetic roster. Visual check pending.
+ No public deployment.
+
+## 2026-11-05 [MAC] Numeric font aliasing traced to gasp table; corrected import ready
+
+- Exported actual generated font textures with scratch UCC commandlet
+ Editor.BatchExportCommandlet AAO285UI Texture tga <directory>. Alias batchexport alone
+ is NOT mapped by our wrapper (exit6); fully qualified Editor commandlet succeeds.
+- NativeNumbers font texture had exactly2 alpha levels (0/255), whereas NativeBody had16.
+ Source IBM Plex Mono gasp table: {8:10,16:5,65535:15}; range<=16 disables grayscale.
+ Inter/Barlow use{65535:15}. Explains why small numerals broke after size calibration.
+- Modified ONLY scratch derived Plex TTF gasp to{65535:15}; original bundled WOFF2
+ untouched. Rebuilt/exported: NativeNumbers now16 alpha levels,7061 intermediate pixels.
+ Evidence ucc/font-probe/export[-smoothed]/NativeNumbers.NativeNumbers_PageA.tga/png.
+- Separate Canvas.Style1/5 runtime probe: style5 makes text black (screenshot
+ /tmp/aac-native-font-style5.png), rejected. Clean smoothed probe fixes style1 and removes
+ diagnostic cycling/label. UCC success2467lines/356statements, b46fd272 size24029628.
+- Installed smoothed probe ONLY into8945 runtime. Server96187 starting, name
+ LOCAL UI SMOOTH FONT TEST - synthetic roster. Reload/rejoin renderer=webgl then check
+ numerals/fidelity/FPS. Sources compiler/fonts/logs/artifacts retained under ucc/font-probe;
+ original Plex TTF backup *.original.ttf. Repository rendering still atlas-based.
+
 ## 2026-11-05 [MAC] Calibrated native fonts: 16FPS sample, numeric readability regression
 
 - Calibrated scratch2fdbdcf8 joined server10.88.0.65 in WebGL1280x960. Menu settled

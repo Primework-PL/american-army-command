@@ -27,6 +27,12 @@ function bool DrawSurface(Canvas C, eMenuState MenuState, float Left, float Top,
  else if (GetEnum(enum'XInterface.GUI.eMenuState',MenuState) == 'MSAT_Disabled') Palette = 3;
  else if (GetEnum(enum'XInterface.GUI.eMenuState',MenuState) == 'MSAT_Focused' ||
           GetEnum(enum'XInterface.GUI.eMenuState',MenuState) == 'MSAT_Pressed') Palette = 1;
+ // Keep the reference danger outline in both normal and focused states.
+ if (bExitAction && Palette != 3)
+ {
+  if (Palette == 1) Palette = 12;
+  else Palette = 11;
+ }
  class'AAOChrome'.static.Draw(C,Palette,Left,Top,Width,Height);
  return true;
 }
