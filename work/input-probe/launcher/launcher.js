@@ -283,7 +283,17 @@ const SERVER_TEXTS=[[/^Ta nazwa gracza jest już zajęta$/,'nameTaken'],[/^Nazwa
  [/^Dozwolone pliki: ArmyOps\.ini, User\.ini$/,'errIniFiles'],[/^(.+) jest za duży \(maks\. 256 KB\)$/,'errIniTooBig','f'],[/^Zdjęcie: PNG, JPEG lub WebP do 200 KB$/,'errAvatar'],
  [/^Nazwę gracza można zmienić raz na 24 godziny\. Spróbuj ponownie za (.+)$/,'errRenameWait','t']];
 function serverText(msg){for(const [re,k,v] of SERVER_TEXTS){const m=re.exec(String(msg));if(m)return t(k,v?{[v]:m[1]}:undefined);}return msg;}
-async function api(path,body){const r=await fetch('/api/'+path,body===undefined?{credentials:'same-origin'}:{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+// Less load on the VDS and less work next to the game (owner, 5 Nov: "it must be smooth"): the same GET asked twice at
+// once (server list from the list, the scoreboard, the kill feed and the update-announcement poll) goes out once; the
+// server list answer is reused for 1.5 s and every answer refreshes the announcement bar. A POST forgets both, so a GET
+// asked after it always sees its result.
+const apiGets=new Map();let serversCache=null,serversRtt=0;
+function api(path,body){if(body!==undefined){apiGets.clear();serversCache=null;return apiFetch(path,body);}
+ if(path==='servers'&&serversCache&&Date.now()-serversCache.at<1500)return Promise.resolve(serversCache.d);
+ let p=apiGets.get(path);if(p)return p;const t0=performance.now();
+ p=apiFetch(path).then(d=>{if(path==='servers'){serversRtt=Math.round(performance.now()-t0);serversCache={at:Date.now(),d};try{showMaintenance(d.maintenance);}catch{}}return d;}).finally(()=>{if(apiGets.get(path)===p)apiGets.delete(path);});
+ apiGets.set(path,p);return p;}
+async function apiFetch(path,body){const r=await fetch('/api/'+path,body===undefined?{credentials:'same-origin'}:{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
  const data=await r.json().catch(()=>({error:'HTTP '+r.status}));if(!r.ok)throw Object.assign(new Error(serverText(data.error||'HTTP '+r.status)),{status:r.status,data});return data;}
 // Avatar: the uploaded picture, otherwise the first letter on olive (design).
 // No picture of his own: everyone gets the default soldier avatar (owner, 4 Nov), not the first letter of the name.
@@ -426,13 +436,20 @@ function showMaintenance(m){maint=m&&!m.done?{...m,until:Date.now()+m.secondsLef
  const paint=()=>{if(!maint)return;const left=Math.max(0,Math.round((maint.until-Date.now())/1000));const mm=Math.floor(left/60),ss=String(left%60).padStart(2,'0');
   b.textContent=t(maint.restart?'maintRestart':'maintSoon',{t:mm+':'+ss})+(maint.note?' · '+maint.note:'');if(!left){clearInterval(maintTimer);maintTimer=0;}};
  paint();if(!maintTimer)maintTimer=setInterval(paint,1000);}
-setInterval(()=>{if(document.hidden)return;api('servers').then(d=>showMaintenance(d.maintenance)).catch(()=>{});},45000);
-async function refreshServers(){const t0=performance.now();let real=[];
- try{const d=await api('servers');showMaintenance(d.maintenance);const rtt=Math.round(performance.now()-t0);real=d.servers.map(s=>({...s,ping:s.ping??rtt,thumb:mapThumbKey(s.map)}));online=d.online;$('#onlineCount').textContent=d.online;$('#hubOnline').textContent=d.online;}catch{}
+// skipped while any server list answer (list, scoreboard, kill feed) is under 40 s old: api() shows its announcement
+setInterval(()=>{if(document.hidden||(serversCache&&Date.now()-serversCache.at<40000))return;api('servers').catch(()=>{});},45000);
+let serversSig='';
+async function refreshServers(){let real=[],sig='';
+ try{const d=await api('servers');const rtt=serversRtt;sig=JSON.stringify(d.servers)+'|'+Math.round(rtt/25)+'|'+d.online;real=d.servers.map(s=>({...s,ping:s.ping??rtt,thumb:mapThumbKey(s.map)}));online=d.online;$('#onlineCount').textContent=d.online;$('#hubOnline').textContent=d.online;}catch{}
+ // the same answer as last time (and the same ping to within 25 ms): the list is not rebuilt
+ const same=!!sig&&sig===serversSig&&servers.length===real.length;serversSig=sig;
  servers=real;// only servers that really run (the design's sample servers are no longer listed)
  if(!servers.some(s=>s.id===selectedServer))selectedServer=servers[0]?.id??null;
- renderServers();refreshFriendsInGame();}
+ if(!same)renderServers();refreshFriendsInGame();}
+// one profile request per friend: at most every 2 minutes unless the friend list changed
+let friendsAt=0,friendsKey='';
 async function refreshFriendsInGame(){if(!me?.friends?.length){friendsInGame=0;return renderHeader();}
+ const k=me.friends.join('\n');if(k===friendsKey&&Date.now()-friendsAt<120000)return;friendsKey=k;friendsAt=Date.now();
  const ps=await Promise.all(me.friends.map(n=>api('profile/'+encodeURIComponent(n)).catch(()=>null)));friendsInGame=ps.filter(p=>p?.inGame).length;renderHeader();}
 function renderHeader(){$('#sbOnline').textContent=online;$('#sbServers').textContent=servers.length;$('#sbFriends').textContent=friendsInGame;
  // Players online: green when anyone is on, neutral otherwise. Servers and friends: green when there are some, red when none.
@@ -996,8 +1013,11 @@ function applyLiveSettings(){const s=localSettings();const g=1/Number(s.gamma||1
  // A CSS filter costs an extra compositing pass on every game frame: only set it when the player changed a value.
  const neutral=Number(s.brightness??1)===1&&Number(s.contrast??1)===1&&Number(s.gamma??1)===1;
  $('#game').style.setProperty('--game-filter',neutral?'none':`brightness(${s.brightness}) contrast(${s.contrast})${s.gamma!=1?' url(#gammaFilter)':''}`);
- clearInterval(serverTimer);serverTimer=0;if(s.serverRefresh!=='manual')serverTimer=setInterval(()=>{if(!gameRunning)refreshServers();},Number(s.serverRefresh||1)*60000);}
+ clearInterval(serverTimer);serverTimer=0;if(s.serverRefresh!=='manual')serverTimer=setInterval(()=>{if(!gameRunning&&!document.hidden)refreshServers();},Number(s.serverRefresh||1)*60000);}
 let serverTimer=0;
+// back to the tab (not in a game): a list older than the chosen refresh time is fetched at once
+document.addEventListener('visibilitychange',()=>{const r=localSettings().serverRefresh;if(document.hidden||gameRunning||r==='manual'||!serversCache)return;
+ if(Date.now()-serversCache.at>Number(r||1)*60000)refreshServers();});
 
 // Ini files handed to the game. The player's own ArmyOps.ini/User.ini (or the originals) are the base; options from the
 // other tabs are written into their keys, and keys added by hand stay. "From ArmyOps.ini" leaves the resolution alone.
@@ -1721,7 +1741,11 @@ function richText(text){const box=el('span','txt');const re=new RegExp('(https?:
   i=m.index+m[0].length;}
  if(i<text.length)box.append(text.slice(i));box.mention=mention;return box;}
 function gifEl(g){const f=el('figure','msg-gif');const i=document.createElement('img');i.src=g.url;i.width=Math.min(g.w,240);i.height=Math.round(g.h*Math.min(g.w,240)/g.w);i.alt=g.title||'GIF';i.loading='lazy';i.referrerPolicy='no-referrer';i.decoding='async';f.append(i,el('figcaption','','GIF'));return f;}
-async function pollChat(){if(!me)return;
+// One request at a time: overlapping polls asked for the same 'since' and could add a message twice; a call that comes
+// while one runs is done once right after it (sent message, opened conversation).
+async function pollChat(){if(chat.polling){chat.again=true;return;}chat.polling=true;chat.polledAt=Date.now();
+ try{await pollChatOnce();}finally{chat.polling=false;}if(chat.again){chat.again=false;return pollChat();}}
+async function pollChatOnce(){if(!me)return;
  const q='chat?since='+chat.last+'&rev='+chat.rev+(chat.view!=='lobby'?'&dm='+encodeURIComponent(chat.view)+'&dmSince='+(chat.thread?.last||0):'');
  try{const d=await api(q);let changed=false;
   if(d.reset){chat.msgs=[];changed=true;}
@@ -1917,9 +1941,12 @@ $('#chatInput').addEventListener('keydown',e=>{if(e.key==='Escape'&&chat.replyTo
 async function sendMessage(text,gif){const body={text,replyTo:chat.replyTo?.id??null,gif:gif?{url:gif.url,w:gif.w,h:gif.h,title:gif.title}:null};
  try{if(chat.view==='lobby')await api('chat',body);else await api('dm/send',{...body,to:chat.view});chat.replyTo=null;renderReply();chat.justOpened=true;await pollChat();return true;}
  catch(err){apiFail(err);return false;}}
-function startChat(){chat.open=true;chat.justOpened=true;chat.gifOn=!!me?.gif?.enabled;if(chat.pendingDm){const n=chat.pendingDm;chat.pendingDm=null;openThread(n);}else{renderChatLog();renderChatSide();renderComposer();}pollChat();clearInterval(chat.timer);chat.timer=setInterval(pollChat,2000);setTimeout(()=>$('#chatInput').focus(),50);}
+function startChat(){chat.open=true;chat.justOpened=true;chat.gifOn=!!me?.gif?.enabled;if(chat.pendingDm){const n=chat.pendingDm;chat.pendingDm=null;openThread(n);}else{renderChatLog();renderChatSide();renderComposer();}pollChat();clearInterval(chat.timer);chat.timer=setInterval(()=>{if(!document.hidden||Date.now()-(chat.polledAt||0)>=15000)pollChat();},2000);setTimeout(()=>$('#chatInput').focus(),50);}
 function stopChat(){if(!chat.open)return;chat.open=false;closePops();clearInterval(chat.timer);}
-chat.bg=setInterval(()=>{if(!chat.open&&me&&!gameRunning)pollChat();},20000);
+// Panel open: every 2 s (every 15 s while the tab is hidden). Closed: every 20 s for the badges, every 60 s while the
+// tab is hidden, not during a game; back to the tab: at once.
+chat.bg=setInterval(()=>{if(!chat.open&&me&&!gameRunning&&(!document.hidden||Date.now()-(chat.polledAt||0)>=60000))pollChat();},20000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&me&&(chat.open||!gameRunning)&&Date.now()-(chat.polledAt||0)>5000)pollChat();});
 $('#chatForm').onsubmit=async e=>{e.preventDefault();const input=$('#chatInput'),text=input.value.trim();if(!text)return;$('#chatError').classList.add('hidden');
  if(await sendMessage(text,null)){input.value='';updateCount();}};
 
@@ -2155,7 +2182,9 @@ const btnEl=(cls,key,onclick)=>{const b=i18nEl('button','btn '+cls,key);b.type='
 // Clans (clans.mjs): clan profile, Create clan, invitations in the account menu, invite from the jacket. var: refreshMe may run first.
 var clanUI=initClans({el,i18nEl,t,api,flagImg,countryName,insignia,playerLink,panel,emptyEl,btnEl,nf,kdEl,kdTier,fmtKD,hours,dateStr,dateTime,go,copyText,dialog,field,segPick,toast,showPage,mapThumbEl,canStaff,
  me:()=>me,refreshMe,renderRoute,openAuth:()=>open('auth'),openClansTab:()=>{trackerUI.setTab('clans');if(location.hash==='#/tracker')renderTracker();else go('#/tracker');}});
-setInterval(()=>{if(me)clanUI.refresh();},60000);
+// Own clan / invitations every 60 s: not during a game or in a hidden tab; back to the tab after 60 s or more: at once.
+let clansAt=Date.now();const clansTick=()=>{if(!me||gameRunning||document.hidden||Date.now()-clansAt<55000)return;clansAt=Date.now();clanUI.refresh();};
+setInterval(clansTick,60000);document.addEventListener('visibilitychange',clansTick);
 // Bug reports (bugs.mjs): Report a bug (Help, menu, top bar, game bar), My bug reports, the staff inbox.
 var bugUI=initBugs({el,t,api,toast,dateTime,ago,go,closeAll,userCard,canStaff,open,me:()=>me,gameRunning:()=>gameRunning,
  diagnostics:bugDiagnostics,snapshot:gameSnapshot,canSnapshot});

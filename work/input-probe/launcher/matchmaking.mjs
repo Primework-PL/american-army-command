@@ -66,7 +66,10 @@ export function initMatchmaking(x){
  const volume=()=>{try{return x.musicVolume?.()??1;}catch{return 1;}};
  async function poll(){if(polling)return;polling=true;clearTimeout(pollTimer);
   try{if(me()){st=await api('mm/state');paintAll();}else st=null;}catch{}finally{polling=false;}
-  const busy=st&&st.status!=='idle';pollTimer=setTimeout(poll,busy?1000:onPage?4000:15000);}
+  // idle, no party, no invitation and the tab hidden: every 30 s (a visible tab polls at once); a party member's queue
+  // can start without him (20 s to accept), so a party keeps 15 s
+  const busy=st&&st.status!=='idle',calm=!busy&&document.hidden&&!st?.party&&!st?.invites?.length;
+  pollTimer=setTimeout(poll,busy?1000:calm?30000:onPage?4000:15000);}
  async function act(path,body){try{st=await api('mm/'+path,body||{});paintAll();}catch(err){toast(err.status===429&&err.data?.penalty?t('mmCooldown',{t:mmss(err.data.penalty.until-Date.now()/1000)}):err.message);}
   clearTimeout(pollTimer);pollTimer=setTimeout(poll,600);}
  function paintAll(){if(!S.mmRanked)return;paintQueueBar();paintReady();paintLobby();paintResult();if(onPage)paintPage();}
