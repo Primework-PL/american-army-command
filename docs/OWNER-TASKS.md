@@ -7,7 +7,8 @@ owner's test), **done** (owner confirmed), **owner** (waits for the owner), **la
 ## Current priority — owner decision, 5 Nov 2026
 
 Finish and polish the original in-game **Score / scoreboard** first: correct server-derived counts, readable
-text (including Polish characters), layout, player card and reliable input. Show the tested result to the owner.
+English text, layout, player card and reliable input. Owner clarification: **English only for now**;
+translations and Polish glyph support are deferred. Show the tested result to the owner.
 Only after the owner approves its look, apply the same visual style to **Weapon Class, Team and the other
 in-game menu sections**. Preserve the game's existing navigation and bindings; exact F-key mappings must be
 verified rather than assumed. The in-game kill feed is deferred; it is no longer the automatic next task.

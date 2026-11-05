@@ -1,0 +1,91 @@
+// Server-authored counts and kill events shared by browser and original native clients.
+// Score_Kills/Score_Deaths are POINTS in AA 2.8.5, not event counts.
+class AAOGameState extends ReplicationInfo;
+
+struct PlayerRow
+{
+ var PlayerReplicationInfo PRI;
+ var int Kills;
+ var int Deaths;
+};
+struct KillRow
+{
+ var int Serial;
+ var float Stamp;
+ var string KillerName;
+ var string VictimName;
+ var string Weapon;
+ var byte KillerTeam;
+ var byte VictimTeam;
+ var bool bHeadshot;
+ var bool bSuicide;
+ var bool bTeamkill;
+};
+var PlayerRow Players[64];
+var KillRow Events[8];
+var int LastEvent;
+var float ServerClock;
+
+replication
+{
+ reliable if (Role == ROLE_Authority)
+  Players, Events, LastEvent, ServerClock;
+}
+
+function UpdatePlayer(int Slot, PlayerReplicationInfo P, int K, int D)
+{
+ if (Slot < 0 || Slot >= 64) return;
+ Players[Slot].PRI = P;
+ Players[Slot].Kills = Max(-1, K);
+ Players[Slot].Deaths = Max(-1, D);
+}
+function AddKill(string KillerName, string VictimName, string Weapon, int KillerTeam, int VictimTeam,
+ bool bHeadshot, bool bSuicide, bool bTeamkill)
+{
+ local int I;
+ LastEvent++;
+ I = (LastEvent - 1) % 8;
+ Events[I].Serial = LastEvent;
+ Events[I].Stamp = Level.TimeSeconds;
+ Events[I].KillerName = Left(KillerName, 40);
+ Events[I].VictimName = Left(VictimName, 40);
+ Events[I].Weapon = Left(Weapon, 32);
+ Events[I].KillerTeam = KillerTeam;
+ Events[I].VictimTeam = VictimTeam;
+ Events[I].bHeadshot = bHeadshot;
+ Events[I].bSuicide = bSuicide;
+ Events[I].bTeamkill = bTeamkill;
+}
+function Tick(float Delta)
+{
+ ServerClock = Level.TimeSeconds;
+}
+simulated function int PlayerSlot(PlayerReplicationInfo P)
+{
+ local int I;
+ if (P == None) return -1;
+ for (I = 0; I < 64; I++)
+  if (Players[I].PRI == P) return I;
+ return -1;
+}
+simulated function int GetKills(int Slot)
+{
+ if (Slot < 0 || Slot >= 64) return -1;
+ return Players[Slot].Kills;
+}
+simulated function int GetDeaths(int Slot)
+{
+ if (Slot < 0 || Slot >= 64) return -1;
+ return Players[Slot].Deaths;
+}
+simulated function KillRow GetEvent(int Slot)
+{
+ return Events[Clamp(Slot, 0, 7)];
+}
+defaultproperties
+{
+ bAlwaysRelevant=True
+ RemoteRole=ROLE_SimulatedProxy
+ NetUpdateFrequency=4
+ bHidden=True
+}

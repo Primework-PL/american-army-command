@@ -1011,6 +1011,7 @@ async function iniOverrides(s){const out={},D=DEFAULTS;
   if(s.mouseSensitivity!=D.mouseSensitivity)user=setIniKey(user,'Engine.PlayerInput','MouseSensitivity',Number(s.mouseSensitivity).toFixed(6));
   if(s.invertMouse!==D.invertMouse)user=setIniKey(user,'Engine.PlayerInput','bInvertMouse',s.invertMouse?'True':'False');
   if(s.networkSpeed!==D.networkSpeed)user=setIniKey(user,'Engine.Player','ConfiguredInternetSpeed',s.networkSpeed==='high'?'20000':'10000');
+  user=setSectionKey(user,'AAO285UI.AAOScore','Lang','en');
   out['User.ini']=user;}
  // ArmyOps.ini: resolution, textures, volumes.
  const res=resolveRes(s.resolution||D.resolution),level=TEXTURE_LEVEL[s.textureQuality||'high'];
@@ -1167,6 +1168,7 @@ function hideNativeCard(ms){clearTimeout(ncTimer);ncTimer=setTimeout(()=>$('#nat
 // works in the browser and in the original game. Browser-only tweaks (ReduceMouseLag off, HRTF) are not written.
 function nativeSettings(s){const D=DEFAULTS,set=[],A='ArmyOps.ini',U='User.ini',W='WinDrv.WindowsClient';
  const push=(file,section,key,value)=>set.push({file,section,key,value:String(value)});
+ push(U,'AAO285UI.AAOScore','Lang','en');
  const res=resolveRes(s.resolution||D.resolution);
  push(A,W,'StartupFullscreen',resolveMode(s.displayMode)==='fullscreen'?'True':'False');
  if(res!=='ini'){const [w,h]=res.split('x');

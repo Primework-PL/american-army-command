@@ -19,6 +19,7 @@ import {createMapVote} from './map-vote.mjs';
 import {createMatchMode,matchModeOn} from './match-mode.mjs';
 import {nativePorts} from './native-ports.mjs';
 import {createKillFeed} from './kill-feed.mjs';
+import {createGameUIState} from './game-ui-state.mjs';
 
 const args=process.argv.slice(2);const arg=(name,fallback)=>{const i=args.indexOf('--'+name);return i>=0&&i+1<args.length?args[i+1]:fallback;};
 const here=path.dirname(fileURLToPath(import.meta.url)); // URL.pathname gives '/C:/...' on Windows
@@ -99,8 +100,9 @@ if(mapVote)log('map vote on (maplist / votemap / yes)');
 // writes, sent to the relay ({kills:[...]}, kept per server, GET /api/kills) and logged as 'kill: A [weapon] B'; and
 // every player chat line from the game's own chat log.
 // AAC_KILL_FEED=0 turns the kill events off (the chat line stays).
+const gameUI=process.env.AAC_GAME_UI==='1'?createGameUIState({getSession:()=>session,levelObject:o=>!/^Entry\./i.test(o.path)&&!/\.Default__/.test(o.path),log}):null;
 const killFeed=createKillFeed({getSession:()=>session,log,levelObject:o=>!/^Entry\./i.test(o.path)&&!/\.Default__/.test(o.path),
- emit:ev=>{if(process.env.AAC_KILL_FEED!=='0')datagrams?.kills?.([ev]);},
+ emit:ev=>{gameUI?.onKill(ev);if(process.env.AAC_KILL_FEED!=='0')datagrams?.kills?.([ev]);},
  // chat: the original chat log (bLogChats) -> the 'AACChat <name>: <text>' line watchLog gives to the map vote
  onChat:(name,text)=>{const line=`AACChat ${name}: ${text}`;log(line);try{watchLog(line);}catch{}}});
 let armyOps=null;
@@ -114,9 +116,17 @@ if(process.env.AAC_REQUIRE_AUTH!=='1'){try{armyOps=fs.readFileSync(resolveFile('
  armyOps=control.iniOverrides(armyOps,setSectionKey);if(match)armyOps=match.iniOverrides(armyOps,setSectionKey);}
  catch(e){log('settings: Default.ini not readable, original settings kept ('+e.message+')');armyOps=null;}}
 
+if(gameUI){
+ if(!armyOps)throw new Error('Game UI needs readable Default.ini');
+ armyOps=armyOps.replace(/^(\[Engine\.GameEngine\][^\r\n]*)(\r?\n)/m,'$1$2ServerPackages=AAO285UI$2');
+}
+
+const uiOptions=!gameUI?extra:/\?Mutator=/i.test(extra)
+ ?extra.replace(/(\?Mutator=)([^?]*)/i,(_,key,value)=>key+value+',AAO285UI.AAOBootstrap')
+ :extra+'?Mutator=AAO285UI.AAOBootstrap';
 const graphicsBackend={source:'Dedicated server: no rendering',available:()=>true,createDevice:parameters=>createFixtureDevice(parameters)};
 try{
- const r=await testEngine(read,undefined,{network,graphicsBackend,readSync,extraHeapMB:Number(process.env.AAC_EXTRA_HEAP_MB||512),map:`${map}?game=${game}${extra}?dedicated`,interactive:true,onLog:line=>{log(line);try{watchLog(line);}catch{}},onMatchLog:(file,bytes)=>killFeed?.onMatchLog(file,bytes),iniOverrides:armyOps?{'ArmyOps.ini':armyOps}:{},
+ const r=await testEngine(read,undefined,{network,graphicsBackend,readSync,extraHeapMB:Number(process.env.AAC_EXTRA_HEAP_MB||512),map:`${map}?game=${game}${uiOptions}?dedicated`,interactive:true,onLog:line=>{log(line);try{watchLog(line);}catch{}},onMatchLog:(file,bytes)=>killFeed?.onMatchLog(file,bytes),iniOverrides:armyOps?{'ArmyOps.ini':armyOps}:{},
   executionBudgetMs:3600000,executionBudgetNow:()=>{const t=process.cpuUsage();return (t.user+t.system)/1000;}});
  session=r.interactive;if(!session)throw Error('engine did not reach the live loop: '+(r.status||'unknown'));
 }catch(error){console.error('Server failed to start: '+error.message.slice(0,2000));process.exit(1);}
@@ -275,7 +285,7 @@ setInterval(()=>{try{let players=[];try{players=livePlayers().filter(p=>p.name);
  for(const name of addressName.values())if(!rows.some(r=>r.name.toLowerCase()===name.toLowerCase()))rows.push({name,team:null});
  datagrams.names?.(rows.map(r=>r.name),rows);}catch{}},2000).unref?.();
 const frameMs=1000/tickRate;let last=performance.now(),ticks=0,second=last,stopped=false;
-const frame=()=>{if(stopped)return;const now=performance.now();const r=session.tick(Math.min(0.1,(now-last)/1000));last=now;ticks++;if(announcements.length&&r.ok)flushAnnouncements();if(r.ok&&control.pending())control.runQueued();
+const frame=()=>{if(stopped)return;const now=performance.now();const r=session.tick(Math.min(0.1,(now-last)/1000));last=now;ticks++;if(announcements.length&&r.ok)flushAnnouncements();if(r.ok&&control.pending())control.runQueued();if(r.ok)gameUI?.tick();
  if(!r.ok){console.error('Server stopped: '+r.error);process.exit(1);}
  if(now-second>=60000){log(`alive · ${Math.round(ticks*1000/(now-second))} ticks/s`);second=now;ticks=0;}
  setTimeout(frame,Math.max(0,frameMs-(performance.now()-now)));};

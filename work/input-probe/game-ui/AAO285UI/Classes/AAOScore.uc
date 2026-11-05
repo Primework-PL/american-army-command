@@ -7,8 +7,7 @@
 //
 // AAGameMenu builds its tabs from PanelClasses[] / TournamentPanelClasses[] ("AGP_Interface.AAGameMenu_Score" is
 // entry 0): the browser runtime and the native helpers point that entry at "AAO285UI.AAOScore" in memory.
-// Texts: AAOText (generated from launcher/strings.json, 8 languages); the language comes from User.ini
-// [AAO285UI.AAOScore] Lang=<code> (written by the launcher), English when missing.
+// Texts: AAOText (generated from launcher/strings.json). English is forced for the current owner review.
 //=============================================================================
 class AAOScore extends AATeamGamePanel config(User);
 
@@ -20,6 +19,7 @@ var string RankIcon[13], RankName[13];
 var int RankHonor[13];
 var color cGold, cText, cText2, cMuted, cBlue, cRed, cGlass, cBlock, cRowLine, cMine, cHover, cDev;
 var int LangIdx;
+var AAOGameState SharedState;
 
 // what the last frame drew, for clicks
 var float RowTop[64], RowBottom[64], RowLeft, RowRight;
@@ -41,7 +41,8 @@ function InitComponent(GUIController MyController, GUIComponent MyOwner)
 		RankTex[i] = Texture(DynamicLoadObject("AAO285_Ranks.rank_" $ RankIcon[i], class'Texture', true));
 		RankDevTex[i] = Texture(DynamicLoadObject("AAO285_Ranks.rankdev_" $ RankIcon[i], class'Texture', true));
 	}
-	LangIdx = class'AAOText'.static.LangIndex(Lang);
+	// Owner decision, 5 Nov 2026: English only until the scoreboard is approved.
+	LangIdx = class'AAOText'.static.LangIndex("en");
 }
 
 function string T(string Key) { return class'AAOText'.static.Get(Key, LangIdx); }
@@ -120,9 +121,43 @@ function int TeamOf(PlayerReplicationInfo P)
 		return 255;
 	return P.Team.TeamIndex;
 }
+// The engine's Score_* fields are points. Actual K/D comes from server STS2 event counts.
+function int CountSlot(PlayerReplicationInfo P)
+{
+ local AAOGameState G;
+ if (SharedState == None || SharedState.bDeleteMe)
+ {
+  SharedState = None;
+  if (PlayerOwner() != None)
+   foreach PlayerOwner().DynamicActors(class'AAOGameState', G)
+   { SharedState = G; break; }
+ }
+ if (SharedState == None) return -1;
+ return SharedState.PlayerSlot(P);
+}
+function int KillCount(PlayerReplicationInfo P)
+{
+ local int I;
+ I = CountSlot(P);
+ if (I < 0) return -1;
+ return SharedState.GetKills(I);
+}
+function int DeathCount(PlayerReplicationInfo P)
+{
+ local int I;
+ I = CountSlot(P);
+ if (I < 0) return -1;
+ return SharedState.GetDeaths(I);
+}
+function string CountText(int N)
+{
+ if (N < 0) return "-";
+ return string(N);
+}
 function string KD(int K, int D)
 {
 	local float R;
+	if (K < 0 || D < 0) return "-";
 	if (D <= 0)
 		R = K;
 	else
@@ -164,7 +199,7 @@ function CollectTeam(int Team, out array<PlayerReplicationInfo> Out)
 			continue;
 		j = Out.Length;
 		Out.Length = j + 1;
-		while (j > 0 && (Out[j - 1].Score_Total < P.Score_Total || (Out[j - 1].Score_Total == P.Score_Total && Out[j - 1].Score_Kills < P.Score_Kills)))
+		while (j > 0 && (Out[j - 1].Score_Total < P.Score_Total || (Out[j - 1].Score_Total == P.Score_Total && KillCount(Out[j - 1]) < KillCount(P))))
 		{
 			Out[j] = Out[j - 1];
 			j--;
@@ -258,9 +293,9 @@ function float DrawTeam(Canvas C, float X, float Y, float W, int Team, string La
 		}
 		TxtR(C, string(P._iTrust), X + W - 14 - ColW * 5, CY + (RowH - TH) / 2, cText2);
 		TxtR(C, string(P.Score_Total), X + W - 14 - ColW * 4, CY + (RowH - TH) / 2, cText);
-		TxtR(C, string(P.Score_Kills), X + W - 14 - ColW * 3, CY + (RowH - TH) / 2, cText2);
-		TxtR(C, string(P.Score_Deaths), X + W - 14 - ColW * 2, CY + (RowH - TH) / 2, cText2);
-		TxtR(C, KD(P.Score_Kills, P.Score_Deaths), X + W - 14 - ColW, CY + (RowH - TH) / 2, cText2);
+		TxtR(C, CountText(KillCount(P)), X + W - 14 - ColW * 3, CY + (RowH - TH) / 2, cText2);
+		TxtR(C, CountText(DeathCount(P)), X + W - 14 - ColW * 2, CY + (RowH - TH) / 2, cText2);
+		TxtR(C, KD(KillCount(P), DeathCount(P)), X + W - 14 - ColW, CY + (RowH - TH) / 2, cText2);
 		TxtR(C, string(int(P.Ping) * 4), X + W - 14, CY + (RowH - TH) / 2, cMuted);
 
 		if (NumRows < 64)
@@ -405,9 +440,9 @@ function DrawCard(Canvas C, float L, float T0, float W, float H)
 	Y += IS + 48;
 	CW = (W - 48) / 4;
 	Stat(C, L + 24, Y, CW, T("sb2ColScore"), string(P.Score_Total));
-	Stat(C, L + 24 + CW, Y, CW, T("sb2ColKills"), string(P.Score_Kills));
-	Stat(C, L + 24 + CW * 2, Y, CW, T("sb2ColKia"), string(P.Score_Deaths));
-	Stat(C, L + 24 + CW * 3, Y, CW, T("sb2RoundKd"), KD(P.Score_Kills, P.Score_Deaths));
+	Stat(C, L + 24 + CW, Y, CW, T("sb2ColKills"), CountText(KillCount(P)));
+	Stat(C, L + 24 + CW * 2, Y, CW, T("sb2ColKia"), CountText(DeathCount(P)));
+	Stat(C, L + 24 + CW * 3, Y, CW, T("sb2ColKd"), KD(KillCount(P), DeathCount(P)));
 	Y += TH * 5;
 	Stat(C, L + 24, Y, CW, "ROE", string(P.Score_ROE));
 	Stat(C, L + 24 + CW, Y, CW, T("sb2ColPing"), string(int(P.Ping) * 4));

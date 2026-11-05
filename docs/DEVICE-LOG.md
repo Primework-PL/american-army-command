@@ -3,6 +3,35 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-05 [MAC] Scoreboard checkpoint: bootstrap actor now starts; client validation blocked
+
+- Added AAOBootstrap mutator: PostBeginPlay spawns AAOGameState. The local server with
+  AAC_GAME_UI=1 and ?Mutator=AAO285UI.AAOBootstrap now reports replicated state ready;
+  GETALL confirms Urban_Assault.AAOGameState exists. Earlier ProcessEvent Spawn and
+  ServerActors approaches did not create the actor. The flag stays off by default.
+- UI package compiles: 48,585 bytes, SHA256
+  929aac4d39f25048ade0f741f7d39ff4bf325a8677a41659a1b88b5c7e959d51.
+  Package is staged only in the local external game root, not Git or production.
+- Bridge reads STS2 Kills/Deaths and writes per-PRI slots; unknown values render as dashes.
+  Tests cover count-vs-points, missing stats, departed slots, actor replacement and retry.
+  English is forced for owner review; player-card relative-input smoke check retained.
+- Current limitation: browser launch on isolated launcher :8941 stalled, then the browser
+  tool lost attachment and refused native Chrome access. No successful client reception,
+  real-kill test, native-client hook/test or production rollout is claimed by this checkpoint.
+  Prior run8 verified opening/closing player cards, not this new replicated-count path.
+- Validation: full npm test passes (exit 0), syntax and git diff checks pass. Local test server
+  stopped after the check; production unchanged. This is an unfinished implementation checkpoint.
+- Next: restore browser control, start/join the local feature-enabled server, verify 0 -> 1 death
+  and actual opponent kill plus card/back, reconnect and new round; then native integration.
+  Coordinate identical package in downloads/PAC before enabling any public server.
+
+## 2026-11-05 [MAC] Owner clarification: scoreboard in English only for now
+
+- English is the current language of the in-game scoreboard and the planned matching menu redesign.
+- Translations and Polish glyph support are deferred. This supersedes the language requirement below.
+- Local source now selects English in AAOScore regardless of stored Lang, and launcher game settings pass en.
+  These changes are not deployed; the remaining scoreboard implementation is still in progress.
+
 ## 2026-11-05 [MAC] Owner narrows the objective: scoreboard first, other menu sections after visual approval
 
 - Current scope: finish the in-game Score table, its actual K/D counts, readability, style and player-card input.

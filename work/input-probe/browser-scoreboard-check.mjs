@@ -40,12 +40,20 @@ await shot('1-ingame');
 const key=async(k,code,vk)=>{await send('Input.dispatchKeyEvent',{type:'keyDown',key:k,code,windowsVirtualKeyCode:vk},S);await sleep(120);await send('Input.dispatchKeyEvent',{type:'keyUp',key:k,code,windowsVirtualKeyCode:vk},S);};
 await send('Input.dispatchMouseEvent',{type:'mousePressed',x:640,y:400,button:'left',clickCount:1},S);await send('Input.dispatchMouseEvent',{type:'mouseReleased',x:640,y:400,button:'left',clickCount:1},S);await sleep(800);
 await key('Escape','Escape',27);await sleep(3000);await shot('2-esc');await sleep(3000);await shot('3-esc');
-// Click diagnostics only: relative in-game cursor position is not yet calibrated to CDP coordinates.
-// CardPRI=None must not be interpreted as a successful card test. Coordinates assume 1280x800.
-const click=async(x,y)=>{await send('Input.dispatchMouseEvent',{type:'mouseMoved',x,y},S);await sleep(200);await send('Input.dispatchMouseEvent',{type:'mousePressed',x,y,button:'left',clickCount:1},S);await sleep(200);await send('Input.dispatchMouseEvent',{type:'mouseReleased',x,y,button:'left',clickCount:1},S);await sleep(2000);};
-await click(400,216);await shot('4-player-card');
-console.log('CARD',JSON.stringify(await q('GETALL AAOScore CardPRI')));
-await click(200,120);await shot('5-back-to-table');
-console.log('BACK',JSON.stringify(await q('GETALL AAOScore CardPRI')));
-const state=JSON.parse(await ev(`JSON.stringify(__sb)`));fs.writeFileSync(`${out}/result.json`,JSON.stringify(state,null,2));console.log(JSON.stringify(state,null,1));console.log('user',user);
-chrome.kill();process.exit(state.stopped||!state.log.some(l=>l.includes('[scoreboard] Esc > Score is AAO285UI.AAOScore'))?1:0);
+// The original GUI cursor uses relative motion and MenuMouseSens (1.25 by default), not DOM coordinates.
+// Anchor it at the top-left, then move through the normal worker input path in separate frames.
+const click=async(x,y)=>ev(`(async()=>{const wait=ms=>new Promise(r=>setTimeout(r,ms));
+ for(let i=0;i<24;i++){aaInput({kind:'move',dx:-60,dy:-45,x:0,y:0});await wait(20);}await wait(150);
+ const tx=${x}/1.25,ty=${y}/1.25,n=Math.max(1,Math.ceil(Math.max(Math.abs(tx),Math.abs(ty))/30));let sx=0,sy=0;
+ for(let i=1;i<=n;i++){const nx=Math.round(tx*i/n),ny=Math.round(ty*i/n);aaInput({kind:'move',dx:nx-sx,dy:ny-sy,x:0,y:0});sx=nx;sy=ny;await wait(20);}
+ await wait(300);aaInput({kind:'button',button:0,down:true});await wait(250);aaInput({kind:'button',button:0,down:false});await wait(1000);})()`);
+// Convert the known table location in this viewport to the game's own canvas coordinates.
+const toGame=async(x,y)=>ev(`(()=>{const c=document.querySelector('#screen'),r=c.getBoundingClientRect();return [( ${x}-r.left)*c.width/r.width,(${y}-r.top)*c.height/r.height];})()`);
+await click(...await toGame(400,216));await shot('4-player-card');
+const card=await q('GETALL AAOScore CardPRI');console.log('CARD',JSON.stringify(card));
+await click(...await toGame(200,120));await shot('5-back-to-table');
+const back=await q('GETALL AAOScore CardPRI');console.log('BACK',JSON.stringify(back));
+const state=JSON.parse(await ev(`JSON.stringify(__sb)`));
+state.checks={hookLoaded:state.log.some(l=>l.includes('[scoreboard] Esc > Score is AAO285UI.AAOScore')),cardOpened:!!card?.lines?.some(l=>/CardPRI = PlayerReplicationInfo'/.test(l)),returnedToTable:!!back?.lines?.length&&!back.lines.some(l=>/CardPRI = PlayerReplicationInfo'/.test(l))};fs.writeFileSync(`${out}/result.json`,JSON.stringify(state,null,2));console.log(JSON.stringify(state,null,1));console.log('user',user);
+if(process.env.AAC_KEEP_CHECK_OPEN==='1'){console.log('READY_FOR_INSPECTION');await new Promise(()=>{});}
+chrome.kill();process.exit(state.stopped||!Object.values(state.checks).every(Boolean)?1:0);
