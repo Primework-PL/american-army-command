@@ -3,6 +3,12 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-05 [MAC] Header round-source audit: do not derive from stale GRI
+
+- Original AGP_GameDeathMatch.ResetRemainingRounds bytecode sets GRI.RemainingRounds=GetRoundsPerMatch (/tmp/aac-round-reset.txt). Existing match-mode.mjs and server-control.mjs explicitly document that this field does not count down in browser engine. RoundsPerMatch-RemainingRounds+1 would falsely stick at1; not implemented.
+- Existing server-control roundsDone is rotation-specific (increments only with live travel, >=2rotation maps and players); halfRounds stops after halftime/when swap disabled. Neither is a general display counter. A correct header needs a dedicated replicated round event source with map/reset/ranked semantics, not reuse of those conditional counters.
+- Current GRI.GameName is already rendered; observed AMERICA'S ARMY comes from engine data, not a hardcoded replacement of the actual mode. Do not force every mode to Assault. Header fidelity remains open. No production change.
+
 ## 2026-11-05 [MAC] Isolate preview honors from tracker lookup
 
 - Confirmed aa-server.mjs honorSync enumerates all PlayerReplicationInfo and looks up PlayerName; groupSync consumes that same cache. This explains changed reference-name honors in the previous preview. Existing AAC_HONOR_SYNC=0 disables both sync timers; also set AAC_BADGE_SYNC=0 explicitly. No production code or service changed.
