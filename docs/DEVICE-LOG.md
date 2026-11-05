@@ -3,6 +3,17 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-05 [MAC] Windows 0.2.5 built on the MAC and released (owner asked; PC had not built it yet)
+
+- Built on the MAC from main: `npx electron-builder --win nsis zip --x64 -c.win.signAndEditExecutable=true`, rcedit
+  through our Mac Wine runtime (wine on PATH -> ~/Documents/AAC-dev-scratch/ucc/rt/.../wine/bin/wine, scratch prefix).
+  Version info 0.2.5 / ProductName AAO285 in the exe; resources/native/aao285-run.exe = repo (md5 8f4bfa19...). Unsigned
+  as before.
+- AAO285-Setup-0.2.5.exe c5375c7b...cad2, AAO285-Setup-0.2.5-win-x64.zip (installer inside, like 0.2.4)
+  3494bedd...8993; latest.json version/winVersion 0.2.5 + notes (backup /root/backup-latest-*). All platforms 0.2.5.
+  Downloads links (launcher.js live file patched on the link lines only, keeps the FFA pieces) and site/download.
+- **PC: no need to build 0.2.5**; please check the 0.2.5 installer on Windows once (icon, start, update from 0.2.4).
+
 ## 2026-11-05 [MAC] Deployed (owner OK "ok", 13:20 CET, 0 players): team rules + deathmatch fixes
 
 - /opt/aac/repo: aa-server.mjs, ffa-mode.mjs, game-ui-state.mjs, test-core.mjs = HEAD 1c306ee/150130d; browser
