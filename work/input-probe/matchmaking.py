@@ -23,6 +23,7 @@ Server allocation is behind a small interface (allocate(match) -> server dict, r
 classes at the end: PoolAllocator (production: reserved ids mm1..mm4 through the root helper aac-control),
 LocalAllocator (development: starts node aa-server.mjs itself) and StubAllocator (tests, UI work without the engine)."""
 import itertools,json,os,random,re,secrets,subprocess,threading,time
+from datastore import Store
 from pathlib import Path
 
 # Two server configs (owner, 4 Nov): 1v1 on small maps, 7 rounds (first to 4, 3-min rounds); 4v4 and 5v5 share one
@@ -109,17 +110,17 @@ class Matchmaking:
   self.path=Path(path) if path else None;self.accounts=accounts;self.lock=threading.RLock();self.clock=clock
   self.allocator=allocator or StubAllocator();self.find_server=find_server or (lambda match_id:None)
   self.testing_maps=os.environ.get('AAC_MM_TESTING_MAPS')=='1' if testing_maps is None else testing_maps
-  d=json.loads(self.path.read_text()) if self.path and self.path.exists() else {}
+  # aac.db (SQLite) when the data folder has one, else the JSON file (datastore.py)
+  self.store=Store(self.path,'matchmaking') if self.path else None
+  d=(self.store.load() if self.store else None) or {}
   self.data={'season':d.get('season',1),'seasons':d.get('seasons') or [{'id':1,'name':'Season 1','start':int(clock()),'end':None}],
              'ratings':d.get('ratings',{}),'matches':d.get('matches',{}),'penalties':d.get('penalties',{}),'next':d.get('next',1)}
   self.queues={m:[] for m in MODES};self.ready={};self.parties={};self.party_of={};self.invites={}
   self._thread=None
  # ---------- store ----------
  def _save(self):
-  if not self.path:return
-  tmp=self.path.with_suffix('.tmp')
-  with open(tmp,'w') as f:json.dump(self.data,f,ensure_ascii=False)
-  os.chmod(tmp,0o600);os.replace(tmp,self.path)
+  if not self.store:return
+  self.store.save(self.data)
  def _season(self):return str(self.data['season'])
  def rating(self,uid,mode,season=None):
   s=self.data['ratings'].setdefault(str(season or self._season()),{}).setdefault(mode,{})

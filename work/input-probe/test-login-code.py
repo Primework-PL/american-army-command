@@ -51,7 +51,7 @@ try:
  hw='ab'*32;s,h,r=post('login-code/redeem',{'code':b['code'],'source':'xp','hwid':hw,'macs':['00:11:22:33:44:55']},xp);assert s==200 and r=={'ok':True},(s,r)
  sess=cookie(h);assert sess.startswith('aa_session=') and 'Max-Age=%d'%(30*86400) in h['Set-Cookie'] and '; Secure' in h['Set-Cookie'] and 'HttpOnly' in h['Set-Cookie']
  assert get('me',sess)==(200,get('me',me)[1]) and get('me',sess)[1]['username']=='Gmail_Guy'
- rec=[x for x in srv.PAC.data['logins'] if x['src']=='xp-code'][-1];assert rec['src']=='xp-code' and rec['ip']=='198.51.100.20' and rec['hw']==hw and rec['mac']==[srv.PAC._mh('00:11:22:33:44:55')],rec
+ rec=[x for x in srv.PAC.data['logins'] if x['src']=='xp-code'][-1];assert rec['src']=='xp-code' and rec['ip']=='198.51.100.20' and rec['hw']==srv.PAC._hw(hw) and rec['mac']==[srv.PAC._mh('00:11:22:33:44:55')],rec
  assert srv.PAC.recent_account('198.51.100.20')['username']=='Gmail_Guy'  # a code sign-in still counts as the XP app
  assert post('login-code/redeem',{'code':b['code'],'source':'xp'},xp)[0]==401  # one use
  # regenerate: the first code stops working

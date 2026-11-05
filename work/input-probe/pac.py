@@ -64,6 +64,13 @@ class Pac:
    if any(MAC.match(str(m)) for m in ms):x['mac']=[self._mh(m) if MAC.match(str(m)) else m for m in ms];moved=True
   for b in self.data['netbans']:
    if b.get('kind')=='mac' and MAC.match(str(b.get('value',''))):b['value']=self._mh(b['value']);moved=True
+   if b.get('kind')=='hw' and HEX64.match(str(b.get('value',''))):b['value']=self._hw(b['value']);moved=True
+  for x in self.data['logins']:
+   if HEX64.match(str(x.get('hw') or '')):x['hw']=self._hw(x['hw']);moved=True
+  for x in self.data['detections']:
+   if HEX64.match(str(x.get('hwid') or '')):x['hwid']=self._hw(x['hwid']);moved=True
+  for x in self.data['hwbans']:
+   if HEX64.match(str(x.get('hwid') or '')):x['hwid']=self._hw(x['hwid']);moved=True
   if moved:self._save()
  def _announce(self,player,what):
   """Red PAC line in the lobby chat for a permanent ban (players can react)."""
@@ -117,7 +124,8 @@ class Pac:
   now=now or time.time()
   return next((b for b in self.data['hwbans'] if hwid and b['hwid']==hwid and (b.get('until') is None or b['until']>now)),None)
  def hwban(self,hwid,player,reason,by,until=None,now=None):
-  if not HEX64.match(str(hwid or '')):raise PacError(400,'No machine id for this player')
+  hwid=self._hw(hwid)
+  if not hwid:raise PacError(400,'No machine id for this player')
   with self.lock:
    b={'id':secrets.token_hex(4),'hwid':hwid,'player':player,'reason':_clean(reason,200),'by':str(by),'at':int(now or time.time()),'until':until}
    self.data['hwbans'].append(b);self._save()
@@ -137,7 +145,7 @@ class Pac:
   """{'banned', 'code', 'reason', 'until'} for the launcher before Play (and at sign-in)."""
   b=self.accounts.active_ban(user,now) if user else None
   if b:return {'banned':True,'code':CODES['signature'] if str(b.get('reason','')).startswith('PAC') else 'BAN','reason':b.get('reason'),'until':b.get('until')}
-  h=self._hwban(hwid if HEX64.match(str(hwid or '')) else None,now)
+  h=self._hwban(self._hw(hwid),now)
   if h:return {'banned':True,'code':CODES['hwban'],'reason':h['reason'],'until':h.get('until')}
   # What the PAC client watches for while the game runs (matched on the player's machine; only matches are sent).
   return {'banned':False,'watch':{'tools':sorted({s['value'] for s in self.data['signatures'] if s['kind']=='tool'}),
@@ -151,7 +159,7 @@ class Pac:
    if not isinstance(f,dict):continue
    rows.append({'kind':_clean(f.get('kind'),20),'path':_clean(f.get('path'),200),'size':f.get('size') if isinstance(f.get('size'),int) else None,
     'sha256':(_clean(f.get('sha256'),64).lower() if HEX64.match(str(f.get('sha256') or '').lower()) else None),'detail':_clean(f.get('detail'),200)})
-  hw=hwid if HEX64.match(str(hwid or '')) else None
+  hw=self._hw(hwid)
   sig=next((s for s in map(self._match,rows) if s),None)
   if sig:action,code='ban',CODES['signature']
   elif layer=='settings':action,code='fixed',CODES['settings']
@@ -205,6 +213,13 @@ class Pac:
   address itself is not stored."""
   m=str(mac or '').strip().upper().replace('-',':')
   return 'mac:'+hmac.new(bytes.fromhex(self.data['guidKey']),('mac:'+m).encode(),hashlib.sha256).hexdigest()[:24]
+ def _hw(self,hwid):
+  """Machine id as stored: hw:+HMAC-SHA256(this server's key, the app's SHA-256 of the machine id). The app's value uses a
+  public prefix, so the server keys it again (security audit 5 Nov 2026, #25). Already keyed values pass through."""
+  v=str(hwid or '').strip().lower()
+  if v.startswith('hw:') and re.fullmatch(r'hw:[0-9a-f]{40}',v):return v
+  if not HEX64.match(v):return None
+  return 'hw:'+hmac.new(bytes.fromhex(self.data['guidKey']),('hw:'+v).encode(),hashlib.sha256).hexdigest()[:40]
  def _macs(self,macs):
   out=[]
   for m in macs if isinstance(macs,list) else []:
@@ -214,7 +229,7 @@ class Pac:
  def record(self,user,ip,source,hwid=None,macs=None,now=None):
   """One identity record (sign-in, visit, game start, PAC check). Repeats within 10 minutes only refresh the time."""
   if not user:return
-  now=int(now or time.time());ip=str(ip or '')[:45] if IPV.match(str(ip or '')) else '';hw=hwid if HEX64.match(str(hwid or '')) else None;mc=self._macs(macs)
+  now=int(now or time.time());ip=str(ip or '')[:45] if IPV.match(str(ip or '')) else '';hw=self._hw(hwid);mc=self._macs(macs)
   src=_clean(source,20) or 'web'
   with self.lock:
    L=self.data['logins']
@@ -337,11 +352,11 @@ class Pac:
    self._save()
  def gate(self,ip=None,hwid=None,macs=None,now=None):
   """None, or the net ban that stops this connection (sign-in, sign-up, game start, PAC check)."""
-  now=now or time.time();vals={('ip',str(ip or '')),('hw',str(hwid or ''))}|{('mac',m) for m in self._macs(macs)}
+  now=now or time.time();vals={('ip',str(ip or '')),('hw',self._hw(hwid) or '')}|{('mac',m) for m in self._macs(macs)}
   for b in self.data['netbans']:
    if (b['kind'],b['value']) in vals and (b.get('until') is None or b['until']>now):return b
-  h=self._hwban(hwid if HEX64.match(str(hwid or '')) else None,now)
-  if h:return {'kind':'hw','value':hwid,'player':h['player'],'type':'anticheat','reason':h['reason'],'until':h.get('until')}
+  h=self._hwban(self._hw(hwid),now)
+  if h:return {'kind':'hw','value':self._hw(hwid),'player':h['player'],'type':'anticheat','reason':h['reason'],'until':h.get('until')}
   return None
  def gate_check(self,ip=None,hwid=None,macs=None):
   b=self.gate(ip,hwid,macs)

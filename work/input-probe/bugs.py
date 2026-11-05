@@ -14,6 +14,7 @@ player sees before sending and can leave out.
   and every public comment sets 'unseen' for the reporter, so the launcher shows a dot and "My reports" lists it.
 - History keeps who changed what and when; the callers write the same change to the audit log."""
 import base64,json,os,re,threading,time,unicodedata
+from datastore import Store
 CATEGORIES=('crash','graphics','sound','controls','network','website','account','other')
 STATUSES=('new','confirmed','in_progress','fixed','wont_fix','duplicate')
 OPEN=('new','confirmed','in_progress')
@@ -62,13 +63,13 @@ class Bugs:
  def __init__(self,path):
   self.path=str(path) if path else None;self.lock=threading.Lock()
   self.shots=os.path.join(os.path.dirname(self.path),'bug-shots') if self.path else None
-  data=json.load(open(self.path)) if self.path and os.path.exists(self.path) else {}
+  # aac.db (SQLite) when the data folder has one, else the JSON file (datastore.py)
+  self.store=Store(self.path,'bugs',list_rows=('bugs',)) if self.path else None
+  data=(self.store.load() if self.store else None) or {}
   self.items=data.get('bugs',[]);self.guest_sent={}
  def _save(self):
-  if not self.path:return
-  tmp=self.path+'.tmp'
-  with open(tmp,'w') as f:json.dump({'bugs':self.items},f,ensure_ascii=False,indent=1)
-  os.chmod(tmp,0o600);os.replace(tmp,self.path)
+  if not self.store:return
+  self.store.save({'bugs':self.items})
  def get(self,bid):
   try:bid=int(bid)
   except (TypeError,ValueError):return None

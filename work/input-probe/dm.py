@@ -10,18 +10,19 @@ Rules (chosen after how Discord, Steam and Xbox handle it):
   and only that copy is visible to staff, in the report.
 - The last 500 messages per thread are kept in aa-dm.json; read markers give the unread badges."""
 import json,os,threading,time
+from datastore import Store
 from chat import clean,ChatError,URL,MAX_LEN,MAX_LINKS,QUOTE
 KEEP=500;NEW_THREADS_PER_HOUR=10
 class DirectMessages:
  def __init__(self,path):
   self.path=path;self.lock=threading.Lock();self.sent={};self.opened={}
-  data=json.load(open(path)) if path and os.path.exists(path) else {}
+  # aac.db (SQLite) when the data folder has one, else the JSON file (datastore.py)
+  self.store=Store(path,'dm') if path else None
+  data=(self.store.load() if self.store else None) or {}
   self.threads=data.get('threads',{});self.next=data.get('next',1)
  def _save(self):
-  if not self.path:return
-  tmp=self.path+'.tmp'
-  with open(tmp,'w') as f:json.dump({'threads':self.threads,'next':self.next},f,ensure_ascii=False)
-  os.chmod(tmp,0o600);os.replace(tmp,self.path)
+  if not self.store:return
+  self.store.save({'threads':self.threads,'next':self.next})
  @staticmethod
  def key(a,b):return '|'.join(sorted((a,b)))
  def send(self,sender,to,text,now=None,reply_to=None,gif=None,blocked=False):

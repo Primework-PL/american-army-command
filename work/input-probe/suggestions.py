@@ -11,6 +11,7 @@ Steam suggestions): the board is sorted by votes (Top) or by date (New).
   author only. A staff change sets 'unseen' for the author, so the launcher shows a dot.
 - Data: aa-suggestions.json {'items': [...]}, history of every staff change (who, what, when)."""
 import json,os,re,threading,time,unicodedata
+from datastore import Store
 
 CATEGORIES=('launcher','game','maps','matchmaking','website','community','other')
 STATUSES=('new','under_review','planned','in_progress','done','declined')
@@ -30,14 +31,14 @@ def clean(text,keep_lines=True):
 class Suggestions:
     def __init__(self,path,clock=time.time):
         self.path=str(path) if path else None;self.clock=clock;self.lock=threading.Lock()
-        data=json.load(open(self.path)) if self.path and os.path.exists(self.path) else {}
+        # aac.db (SQLite) when the data folder has one, else the JSON file (datastore.py)
+        self.store=Store(self.path,'suggestions',list_rows=('items',)) if self.path else None
+        data=(self.store.load() if self.store else None) or {}
         self.items=data.get('items',[])
 
     def _save(self):
-        if not self.path:return
-        tmp=self.path+'.tmp'
-        with open(tmp,'w') as f:json.dump({'items':self.items},f,ensure_ascii=False,indent=1)
-        os.chmod(tmp,0o600);os.replace(tmp,self.path)
+        if not self.store:return
+        self.store.save({'items':self.items})
 
     @staticmethod
     def _uid(user):return user.get('id') or user['username'].lower()

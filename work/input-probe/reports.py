@@ -2,6 +2,7 @@
 offensive chat or name, other. The reporter is always the signed-in account. Limits: no self-reports, one open report per
 reporter and player per 24 hours, at most 5 reports per reporter per hour. Reports persist in a JSON file for the admins."""
 import json,os,threading,time,unicodedata
+from datastore import Store
 CATEGORIES={'cheating':{'wallhack','aimbot','ghosting','speedhack','other'},'trolling':set(),'griefing':set(),'abuse':set(),'other':set()}
 MAX_DETAILS=500
 class ReportError(Exception):
@@ -9,12 +10,12 @@ class ReportError(Exception):
 class Reports:
  def __init__(self,path):
   self.path=path;self.lock=threading.Lock()
-  self.items=json.load(open(path))['reports'] if path and os.path.exists(path) else []
+  # aac.db (SQLite) when the data folder has one, else the JSON file (datastore.py)
+  self.store=Store(path,'reports',list_rows=('reports',)) if path else None
+  self.items=((self.store.load() if self.store else None) or {}).get('reports',[])
  def _save(self):
-  if not self.path:return
-  tmp=self.path+'.tmp'
-  with open(tmp,'w') as f:json.dump({'reports':self.items},f,indent=1)
-  os.replace(tmp,self.path)
+  if not self.store:return
+  self.store.save({'reports':self.items})
  def submit(self,reporter,target,category,kind=None,details='',now=None,evidence=None):
   """reporter: account dict; target: account dict of the reported player (None if no such player). evidence: copy of
   the reported chat or private message(s) ({'source':'lobby'|'dm','messages':[...]}), the only way staff see a DM."""

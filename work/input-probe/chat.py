@@ -11,6 +11,7 @@ still see it greyed and can unhide) or delete it (gone for everyone; the text st
 Clients poll (poll()): every change bumps a revision number, so a client that sends its last id and revision gets new
 messages, changed messages (reactions, hide/unhide, quotes of removed messages) and the ids of deleted ones."""
 import json,os,re,threading,time,unicodedata
+from datastore import Store
 MAX_LEN=300;KEEP=200;QUOTE=120;MAX_LINKS=3;KEEP_GONE=500
 REACTIONS=('👍','❤️','😂','😮','😢','🔥','🎯','🫡')
 URL=re.compile(r'https?://',re.I)
@@ -22,16 +23,16 @@ def clean(text,keep='',limit=None):
 class Chat:
  def __init__(self,path):
   self.path=path;self.lock=threading.Lock();self.sent={};self.reacts={}
-  data=json.load(open(path)) if path and os.path.exists(path) else {'messages':[],'next':1}
+  # aac.db (SQLite) when the data folder has one, else the JSON file (datastore.py)
+  self.store=Store(path,'chat',list_rows=('messages','gone')) if path else None
+  data=(self.store.load() if self.store else None) or {'messages':[],'next':1}
   self.messages=data['messages'][-KEEP:];self.next=data.get('next',len(self.messages)+1)
   self.rev=data.get('rev',0);self.gone=data.get('gone',[])
   for m in self.messages:
    if 'rev' not in m:self.rev+=1;m['rev']=self.rev
  def _save(self):
-  if not self.path:return
-  tmp=self.path+'.tmp'
-  with open(tmp,'w') as f:json.dump({'messages':self.messages[-KEEP:],'next':self.next,'rev':self.rev,'gone':self.gone[-KEEP_GONE:]},f,ensure_ascii=False)
-  os.replace(tmp,self.path)
+  if not self.store:return
+  self.store.save({'messages':self.messages[-KEEP:],'next':self.next,'rev':self.rev,'gone':self.gone[-KEEP_GONE:]})
  def _bump(self,m):self.rev+=1;m['rev']=self.rev
  def _add(self,m):
   m['id']=self.next;self.next+=1;self._bump(m);self.messages.append(m)

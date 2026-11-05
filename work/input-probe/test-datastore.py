@@ -53,3 +53,37 @@ assert 'sarge' in Accounts(A).data['users']
 assert os.path.exists(os.path.join(d,'aac-snapshot.db'))
 assert sqlite3.connect(os.path.join(d,'aac-snapshot.db')).execute("SELECT count(*) FROM docs WHERE store='accounts'").fetchone()[0]>0
 print('PASS datastore: JSON mode unchanged, SQLite import + .migrated copies, row updates/deletes, empty dicts, failed save leaves the database as it was, WAL, 600, snapshot')
+
+# Phase 2 (5 Nov 2026): chat, DMs, clans, matchmaking, bugs, reports, comments, suggestions in the same database;
+# chat messages / bugs / reports / suggestions are one row per item.
+from chat import Chat
+from dm import DirectMessages
+from clans import Clans
+from matchmaking import Matchmaking
+from bugs import Bugs
+from reports import Reports
+from comments import Comments
+from suggestions import Suggestions
+d=tempfile.mkdtemp();A=os.path.join(d,'aa-accounts.json');acc=Accounts(A);acc.register('Poster','password123');acc.register('Reader','password123')
+U=lambda n:acc.data['users'][n.lower()]
+ch=Chat(os.path.join(d,'aa-chat.json'));ch.post(U('Poster'),'hello one')
+json.dump({'threads':{},'next':1},open(os.path.join(d,'aa-dm.json'),'w'))
+json.dump({'clans':{},'invites':{}},open(os.path.join(d,'aa-clans.json'),'w'))
+json.dump({'reports':[{'id':1,'text':'x'}]},open(os.path.join(d,'aa-reports.json'),'w'))
+json.dump({'bugs':[{'id':1,'title':'b'}]},open(os.path.join(d,'aa-bugs.json'),'w'))
+json.dump({'items':[{'id':1,'title':'s'}]},open(os.path.join(d,'aa-suggestions.json'),'w'))
+json.dump({'profiles':{'x':[]}},open(os.path.join(d,'aa-comments.json'),'w'))
+open(os.path.join(d,'aac.db.migrate'),'w').close()
+acc2=Accounts(A);ch2=Chat(os.path.join(d,'aa-chat.json'));dm2=DirectMessages(os.path.join(d,'aa-dm.json'))
+cl2=Clans(os.path.join(d,'aa-clans.json'),acc2);mm2=Matchmaking(os.path.join(d,'aa-matchmaking.json'),acc2)
+bg2=Bugs(os.path.join(d,'aa-bugs.json'));rp2=Reports(os.path.join(d,'aa-reports.json'));cm2=Comments(os.path.join(d,'aa-comments.json'),acc2);sg2=Suggestions(os.path.join(d,'aa-suggestions.json'))
+for x in (ch2,dm2,cl2,mm2,bg2,rp2,cm2,sg2):assert x.store.kind=='sqlite',x
+assert [m['text'] for m in ch2.messages]==['hello one'] and rp2.items[0]['id']==1 and bg2.items[0]['title']=='b' and sg2.items[0]['title']=='s' and 'x' in cm2.data['profiles']
+c=sqlite3.connect(os.path.join(d,'aac.db'))
+rows=lambda s,cl:c.execute('SELECT count(*) FROM docs WHERE store=? AND coll=?',(s,cl)).fetchone()[0]
+assert rows('chat','messages')==1 and rows('reports','reports')==1
+ch2.post(U('Reader'),'hello two');assert rows('chat','messages')==2
+ch3=Chat(os.path.join(d,'aa-chat.json'));assert [m['text'] for m in ch3.messages]==['hello one','hello two']
+mm2._save();mm3=Matchmaking(os.path.join(d,'aa-matchmaking.json'),acc2);assert mm3.data['season']==mm2.data['season']
+for n in ('chat','dm','clans','reports','bugs','suggestions','comments'):assert os.path.exists(os.path.join(d,f'aa-{n}.json.migrated')),n
+print('PASS datastore phase 2: chat, DMs, clans, matchmaking, bugs, reports, comments, suggestions in SQLite (list items one row each)')

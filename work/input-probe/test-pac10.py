@@ -19,7 +19,7 @@ t0=1_800_000_000
 p.record(A,'10.0.0.1','web',now=t0);p.record(A,'10.0.0.1','web',now=t0+60)
 assert len(p.data['logins'])==1 and p.data['logins'][0]['n']==2
 p.record(A,'10.0.0.2','desktop-win32',HW,[MAC1,'00:00:00:00:00:00','bad'],now=t0+120)
-idt=p.identity(A);assert set(idt['ip'])=={'10.0.0.1','10.0.0.2'} and list(idt['mac'])==[p._mh('AA:BB:CC:DD:EE:01')] and 'AA:BB:CC:DD:EE:01' not in json.dumps(p.data) and HW in idt['hw'],idt
+idt=p.identity(A);assert set(idt['ip'])=={'10.0.0.1','10.0.0.2'} and list(idt['mac'])==[p._mh('AA:BB:CC:DD:EE:01')] and 'AA:BB:CC:DD:EE:01' not in json.dumps(p.data) and p._hw(HW) in idt['hw'] and HW not in json.dumps(p.data),idt
 p.record(B,'10.0.0.2','web',now=t0+200)           # B shares A's IP
 p.record(C,'192.168.5.5','xp',None,[MAC1],now=t0+300)  # C shares A's MAC
 p.record(D,'172.16.0.9','web',now=t0+400)          # D: nobody

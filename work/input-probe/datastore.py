@@ -18,6 +18,7 @@ from pathlib import Path
 
 DB_NAME='aac.db';MARKER='aac.db.migrate';SNAPSHOT='aac-snapshot.db';SNAPSHOT_EVERY=6*3600
 DICT_MARK='{"__dict__":1}'      # a top-level dict (kept even when it is empty)
+LIST_MARK='{"__list__":1}'      # a top-level list stored one row per item (Store(list_rows=...))
 _conns={};_glock=threading.Lock()
 
 def sqlite_db(path):
@@ -42,7 +43,10 @@ def _open(db):
 def _dump(v):return json.dumps(v,separators=(',',':'),ensure_ascii=False)
 
 class Store:
-    def __init__(self,path,name=None):
+    def __init__(self,path,name=None,list_rows=()):
+        """list_rows: top-level lists kept one row per item (chat messages, reports...), so adding one item writes one
+        row. Other lists are one row each (PAC's long sign-in list is trimmed from the front, which would move every row)."""
+        self.list_rows=set(list_rows)
         self.path=Path(path) if path else None
         self.name=name or (re.sub(r'^aa-','',self.path.stem) if self.path else '')
         self.db=sqlite_db(self.path) if self.path else None
@@ -57,7 +61,7 @@ class Store:
         if not self.db:return json.loads(self.path.read_text()) if self.path.exists() else None
         h=_open(self.db);c=h['conn']
         with h['lock']:
-            rows=c.execute('SELECT coll,k,v FROM docs WHERE store=?',(self.name,)).fetchall()
+            rows=c.execute('SELECT coll,k,v FROM docs WHERE store=? ORDER BY coll,k',(self.name,)).fetchall()
             done=c.execute('SELECT 1 FROM migrations WHERE store=?',(self.name,)).fetchone()
             if not rows and not done:
                 data=json.loads(self.path.read_text()) if self.path.exists() else None
@@ -71,7 +75,9 @@ class Store:
         for coll,k,v in rows:
             if coll=='':
                 if v==DICT_MARK:data.setdefault(k,{})
+                elif v==LIST_MARK:data.setdefault(k,[])
                 else:data[k]=json.loads(v)
+            elif isinstance(data.get(coll),list):data[coll].append(json.loads(v))
             else:data.setdefault(coll,{})[k]=json.loads(v)
             self._last[(coll,k)]=v
         return data
@@ -88,6 +94,9 @@ class Store:
             if isinstance(val,dict):
                 cur[('',name)]=DICT_MARK
                 for k,v in val.items():cur[(name,str(k))]=_dump(v)
+            elif isinstance(val,list) and name in self.list_rows:
+                cur[('',name)]=LIST_MARK
+                for i,v in enumerate(val):cur[(name,'%09d'%i)]=_dump(v)
             else:cur[('',name)]=_dump(val)
         h=_open(self.db);c=h['conn']
         with h['lock']:

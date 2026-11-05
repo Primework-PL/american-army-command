@@ -22,6 +22,7 @@ Store (aa-clans.json, keyed by account ids so name changes never matter):
 Earlier stats data kept clans in aa-stats.json as {TAG:{tag,name,country,created,leader,members:{id:joinedTs}}}; they
 are taken over on the first start (migrate())."""
 import json,os,re,secrets,threading,time,unicodedata
+from datastore import Store
 TAG=re.compile(r'^[A-Za-z0-9_.!^=~*\-]{2,6}$')
 NAME=re.compile(r"^[\w\-.'&!^:()\[\] ]{3,32}$",re.UNICODE)
 RESERVED={'ADMIN','ADMINS','AAO','AAO285','AAC','STAFF','MOD','MODS','DEV','OWNER','GM','SYSTEM','SERVER','OFFICIAL','ARMY','USARMY'}
@@ -44,14 +45,14 @@ def _norm_desc(text):
 class Clans:
  def __init__(self,path,accounts):
   self.path=str(path) if path else None;self.accounts=accounts;self.lock=threading.RLock();self.hits={}
-  data=json.load(open(self.path)) if self.path and os.path.exists(self.path) else {}
+  # aac.db (SQLite) when the data folder has one, else the JSON file (datastore.py)
+  self.store=Store(self.path,'clans') if self.path else None
+  data=(self.store.load() if self.store else None) or {}
   self.clans=data.get('clans',{});self.invites=data.get('invites',{});self._index=None
  def _save(self):
   self._index=None
-  if not self.path:return
-  tmp=self.path+'.tmp'
-  with open(tmp,'w') as f:json.dump({'clans':self.clans,'invites':self.invites},f,ensure_ascii=False)
-  os.chmod(tmp,0o600);os.replace(tmp,self.path)
+  if not self.store:return
+  self.store.save({'clans':self.clans,'invites':self.invites})
  def migrate(self,old):
   """Takes over clans written by the earlier stats store ({TAG:{...,members:{id:joinedTs}}}) once, when empty."""
   if self.clans or not old:return 0

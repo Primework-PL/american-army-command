@@ -49,7 +49,7 @@ assert chat.lines==[('zibi','ShadowBot 2.8.5')],chat.lines
 v={'id':'u2','username':'other'}
 st=p.status(v,HW);assert st['banned'] and st['code']=='PAC-B01',st
 assert p.status(v,'c'*64)['banned'] is False
-assert p.last_hwid('ZIBI')==HW
+assert p.last_hwid('ZIBI')==p._hw(HW)
 
 # module and tool signatures
 p.add_signature('module','evilhook.dll','D3D hook','admin')

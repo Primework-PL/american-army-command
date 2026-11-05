@@ -6,6 +6,7 @@ minutes per author; a profile's owner who blocked the author does not get his co
 owner and staff can delete one. 100 comments kept per profile. Data: aa-comments.json {profiles: {user id: [...]}}.
 """
 import json,os,re,secrets,threading,time
+from datastore import Store
 
 MAX_LEN=300;KEEP=100;RATE=(5,600)
 
@@ -23,14 +24,14 @@ class Comments:
     def __init__(self,path,accounts,clock=time.time):
         self.path=path;self.accounts=accounts;self.clock=clock;self.lock=threading.Lock();self.recent={}
         self.data={'profiles':{}}
-        if path and os.path.exists(path):
-            with open(path) as f:self.data.update(json.load(f))
+        # aac.db (SQLite) when the data folder has one, else the JSON file (datastore.py)
+        self.store=Store(path,'comments') if path else None
+        loaded=self.store.load() if self.store else None
+        if loaded:self.data.update(loaded)
 
     def _save(self):
-        if not self.path:return
-        tmp=self.path+'.tmp'
-        with open(tmp,'w') as f:json.dump(self.data,f)
-        os.chmod(tmp,0o600);os.replace(tmp,self.path)
+        if not self.store:return
+        self.store.save(self.data)
 
     def _view(self,c,owner,viewer,staff):
         a=self.accounts.by_id(c['a'])
