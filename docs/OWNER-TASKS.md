@@ -17,7 +17,7 @@ verified rather than assumed. The in-game kill feed is deferred; it is no longer
 
 Owner: remove the per-team Alive x/y and TOTAL summary lines. Keep the emblem,
 round-win number and team name aligned as one group beside each roster.
-Implemented locally; visual validation and owner review pending.
+Implemented and visually verified in the local browser game; owner review pending.
 
 ### Scope clarification — 5 Nov 2026, global native menu
 

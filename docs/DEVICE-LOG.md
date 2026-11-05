@@ -3,6 +3,11 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-05 [MAC] Alive/TOTAL removal verified live
+
+- Browser joined normal fixture fbd6ba63 on relay10.88.0.114. Esc Score screenshot /tmp/aac-team-aligned-no-summary.png: no Alive or TOTAL lines on either team; emblem/round-win number and team label centered together vertically beside each roster. Individual stat columns remain visible. Diagnostic label/cycling absent.
+- Also shows new spectator join-ID ordering TEST_SPEC_1..7 on first page. Screenshot at viewport1728x874; no claim of new game resolution or performance gain (menu14fps). Remaining original-client/resolution/full-design checks unchanged.
+
 ## 2026-11-05 [MAC] Owner: remove Alive/TOTAL and align team emblems
 
 - Removed both per-team Alive x/y and TOTAL score summary lines, including their unused aggregation loop. Individual player stats and round-win numbers remain unchanged. Vertically center emblem plus fitted team label together against that team's roster block; retain horizontal centering.
