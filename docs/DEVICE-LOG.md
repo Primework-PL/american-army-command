@@ -5,6 +5,10 @@ Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or
 
 ## 2026-11-05 [MAC] Deathmatch: no weapon-less spawns, weapon choice, original game sees everyone as an enemy; 0.2.6 built
 
+- Released (owner OK 14:1x): latest.json all platforms 0.2.6, Downloads links live (launcher.js link lines only).
+  aac-dm-preview on 00953d8 (restarted 14:17:48 at 0 players); /opt/aac/repo aa-server.mjs + ffa-mode.mjs updated
+  without restarting pl1/pl2 (they run the 13:20 code; ffa is off there). Backups /root/backup-ffa6-*, -dm-preview-*.
+
 - Owner: respawned without a weapon (critical). Log: the late-join path spawned him one second BEFORE his team was set
   (PRI.Team was not 0/1 yet) with a written StartSpot -> no class -> no weapon ("CanSprint Accessed None 'Weapon'").
   ffa-mode: late join only with Team.TeamIndex 0/1; after every respawn the class is applied with the game's own
