@@ -3,6 +3,12 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-05 [MAC] Native scene dimming candidate compiled, not installed
+
+- AAOScore.ApplyMenuStyle assigns a uniform SceneDim texture (6,7,9, alpha97 = reference .38) to the parent GUIPage Background, white BackgroundColor, BackgroundRStyle=MSTY_Alpha. Existing page handlers remain untouched. Needs runtime verification of draw order and opacity before acceptance.
+- Native compiler confirms BackgroundColor is Color and BackgroundRStyle requires the GUI enum (integer assignments fail). Final fixture compiled: SHA256 5a27f3d82ee3bb4ecd38c7fbe8f724a3e8bebc17ed4f4a1f4d7bd7888134871b, 17165961 bytes, /tmp/aac-scene-dim-build.log.
+- Runtime still add6ae97 panel-outline package; do not confuse candidate build with installed runtime. Full npm test PASS (/tmp/aac-scene-dim-tests.log). No production changes. Next install candidate only on isolated test and compare screenshot/control brightness.
+
 ## 2026-11-05 [MAC] Combined Score panel outline loaded in game
 
 - Installed fixture add6ae9796cf10a0af65cab17d29ce2c6dc9eb31fb4b5c36a527a3bfaf370124 atomically in isolated game root, updated files.json size 17165149, deliberately restarted only LOCAL UI INPUT TEST for package consistency. Relay now 10.88.0.92, native localhost:35716; backend remains localhost:8945.

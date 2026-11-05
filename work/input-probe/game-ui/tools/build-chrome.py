@@ -18,7 +18,10 @@ PALETTE += [((255,255,255,18),(224,96,90,115)),
 # Reference scoreboard: rgba(14,16,19,.66), inset white outline at .09.
 PALETTE += [((14,16,19,168),(255,255,255,23))]
 RADII = [6,6,6,6,10,12,4,6,8,12,14,6,6,14]
-imports, defaults = [], []
+# Uniform native page background; kept separate from the panel alpha.
+Image.new('RGBA', (2,2), (6,7,9,97)).save(OUT/'SceneDim.tga')
+imports = ['#exec TEXTURE IMPORT NAME=SceneDim FILE="Textures\\SceneDim.tga" GROUP="Chrome" MIPS=OFF FLAGS=2']
+defaults = []
 for i,(fill,edge) in enumerate(PALETTE):
     scale=8
     radius=RADII[i]; size=16 if i<4 or i in (11,12) else 32
