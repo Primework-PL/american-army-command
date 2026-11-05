@@ -3,6 +3,12 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-06 [MAC] Native card interaction evidence and texture API inspection
+
+- Local browser tab1960151624, package96b14971: clicked East first visible row pr0patrio^-Xan-[PL], observed card below row and white row outline. Clicking same row closed it. Reopened then Escape left table visible without card. Outside-click, expanded form and other resolutions still unverified. Brand/default soldier builds are not installed in this session.
+- PNG02 difference remains substantial: current card is header-only, underlying row text stays sharp (blur absent), no tracker/ring/actions. Observed menu counter17–18fps is not a performance acceptance result.
+- Read-only original Engine.Texture reflection via aao285-ucc dump completed, /tmp/aac-native-texture-api.txt. Texture exposes Mips at0xc4 but no dedicated public image-URL load function in this dump. DynamicLoadObject loads engine objects; cannot assume it decodes arbitrary profile JPEGs. Further cross-client image bridge investigation required.
+
 ## 2026-11-06 [MAC] Native card default soldier avatar
 
 - Following owner's latest avatar clarification, card fallback now uses the launcher's exact default-avatar.jpg instead of initials. Imported into native AAOArt with rounded alpha mask and preserved country flag overlay. No HTML overlay.
