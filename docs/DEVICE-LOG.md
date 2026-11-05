@@ -3,6 +3,16 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-05 [PC] Settings > HUD live; parallel work started (site look, launcher polling)
+
+- 9eb63de, live 20:00 (static): Settings > Game & network > HUD: opacity 30-100 % ([Engine.HUD] HudOpacity, bHideHUD False) and
+  show/hide ammo, weapon (+status), grenades, health, medical, compass, radar, timer, objectives ([Engine.PlayerController]
+  bHUDHide*). Browser: iniOverrides; original game: nativeSettings push. 12 texts x 8 languages. Live launcher.js patched
+  (it is older than HEAD on purpose), i18n packs = HEAD.
+- Owner took the MAC home; the PC runs two background tasks in their own worktrees (no deploy): (1) site/ look aligned with
+  the Style 2 jacket (rounded glass cards), (2) launcher polling / background load audit and reductions. Reviewed and
+  deployed by the PC afterwards.
+
 ## 2026-11-05 [PC] Owner missing from the stock Score table: staff auto-admin is the cause, now on demand (!admin)
 
 - Logs: Deathmatch (owner listed): no admin login; Official #1 (owner missing, badges already off): "admin: zibi (owner) logged in
