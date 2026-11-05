@@ -68,6 +68,28 @@ static class Run{
    a=b+size;}
   return patched;}
 
+
+ // Free-for-all (owner, 5 Nov 2026: on Deathmatch everyone sees everyone else as the enemy model): Engine.
+ // PlayerReplicationInfo.IsFriend (184 bytes) ends with "if (Team == None || otherTeam == None) return Other == self;
+ // return Team == otherTeam;" at 0x9f / 0xa8. The 9 bytes of "return Other == self" are copied over "return Team ==
+ // otherTeam", so only the player himself is a friend (AGP_Character.SetSkinsAndMeshes picks the OpFor mesh for everyone
+ // else). Same patch as test-core.mjs ffaFriends in the browser. Signature from tools/aao285-ucc `sig Engine
+ // PlayerReplicationInfo IsFriend`: '?' bytes are 4-byte operands (objects / names), different in every process.
+ const string FRIEND_HEX="0a2100827700e05301022916131000110118b3a4000600043401e8f901021615230a5b00827700e05301022916130700340110aaa300160a59009a111100e05301020500040170c4a20005000401c87fb2001e161523065b0015200a8700827200a857050229161309007700e05301022916160e00a85705021100e05301020500040170c4a2000aa80084720170c4a20029161309007200a8570502291616157200e0530102141615720170c4a20000a857050216151c22";
+ const string FRIEND_MASK="xxxxxx????xxxxxxx????xxxxx????xxxxxxxxx????xxxxxxx????xxxxxxxx????xxxx????xxxx????xxxxxxxxxxxxxxx????xxxxxxx????xxxxx????xx????xxxx????xxxxxx????xxxxxxx????xxxxxx????xxxxx????x????xxxx";
+ static int FriendRule(IntPtr h){byte[] sig=new byte[FRIEND_HEX.Length/2];for(int i=0;i<sig.Length;i++)sig[i]=Convert.ToByte(FRIEND_HEX.Substring(i*2,2),16);
+  int n=sig.Length,patched=0;long a=0x10000;MBI m;var buf=new byte[1<<20];
+  while(a<0x100000000L&&VirtualQueryEx(h,new IntPtr(a),out m,new UIntPtr((uint)Marshal.SizeOf(typeof(MBI)))).ToUInt64()!=0){
+   long b=m.BaseAddress.ToInt64(),size=m.RegionSize.ToInt64();if(size<=0)break;
+   if(m.State==0x1000&&m.Type==0x20000&&(m.Protect==0x04||m.Protect==0x40))
+    for(long o=0;o<size;o+=buf.Length-(n+16)){int len=(int)Math.Min(buf.Length,size-o);IntPtr got;if(len<=n+16||!ReadProcessMemory(h,new IntPtr(b+o),buf,len,out got))break;int got2=(int)got.ToInt64();
+     for(int i=0;i+n<=got2;i++){if(buf[i]!=sig[0]||buf[i+0x9f]!=0x15||buf[i+0xa8]!=0x15)continue;bool ok=true;
+      for(int k=0;k<n&&ok;k++)if(FRIEND_MASK[k]=='x'&&buf[i+k]!=sig[k])ok=false;
+      if(!ok)continue;bool done=true;for(int k=0;k<9;k++)if(buf[i+0xa8+k]!=buf[i+0x9f+k])done=false;if(done){patched++;continue;}
+      var self9=new byte[9];Array.Copy(buf,i+0x9f,self9,0,9);IntPtr w;if(WriteProcessMemory(h,new IntPtr(b+o+i+0xa8),self9,9,out w))patched++;}
+     if(len<buf.Length)break;}
+   a=b+size;}
+  return patched;}
  // RVA of an exported symbol, read from the DLL file (PE32 export directory).
  static uint ExportRva(string dll,string name){
   byte[] f=File.ReadAllBytes(dll);int pe=BitConverter.ToInt32(f,0x3C);int opt=pe+24;int nsec=BitConverter.ToUInt16(f,pe+6);int optSize=BitConverter.ToUInt16(f,pe+20);
@@ -85,7 +107,8 @@ static class Run{
  static int Main(string[] args){
   if(args.Length<1||!File.Exists(Path.Combine(args[0],"ArmyOps.exe"))){Console.Error.WriteLine("usage: aao285-run.exe <System folder> [ArmyOps.exe arguments]");return 2;}
   string sys=Path.GetFullPath(args[0]);string exe=Path.Combine(sys,"ArmyOps.exe");
-  var rest=new List<string>();for(int i=1;i<args.Length;i++)rest.Add(args[i]);
+  // --ffa (the desktop app adds it for Deathmatch / FFA servers): every other player is an enemy on this client
+  var rest=new List<string>();bool ffa=false;for(int i=1;i<args.Length;i++){if(args[i]=="--ffa"){ffa=true;continue;}rest.Add(args[i]);}
   uint rvaReset=ExportRva(Path.Combine(sys,"Core.dll"),"?G_AGPResetFlagsMask@@3KA"),rvaFlags=ExportRva(Path.Combine(sys,"Core.dll"),"?G_AGPFlags@@3KA"),rvaFlags4=ExportRva(Path.Combine(sys,"Core.dll"),"?G_AGPFlags4@@3KA");
   uint rvaAuto=ExportRva(Path.Combine(sys,"Core.dll"),"?G_AGP_UserHasAutoLoggedInOnce@@3KA");
   bool autoLogged=Environment.GetEnvironmentVariable("AAO285_AUTOLOGGED")=="1";
@@ -123,6 +146,9 @@ static class Run{
   {IntPtr hp=pi.hp;var t=new System.Threading.Thread(()=>{for(int i=0;i<60;i++){System.Threading.Thread.Sleep(2000);if(WaitForSingleObject(hp,0)==0)return;
     int n=GrenadeRule(hp);if(n>0){Log("busy refusals removed ("+n+" script blocks patched)");return;}}Log("busy refusals not found in 2 min");});
    t.IsBackground=true;t.Start();
+   if(ffa){var t3=new System.Threading.Thread(()=>{for(int i=0;i<60;i++){System.Threading.Thread.Sleep(2000);if(WaitForSingleObject(hp,0)==0)return;
+     int n=FriendRule(hp);if(n>0){Log("free-for-all: everyone else is an enemy (IsFriend patched, "+n+")");return;}}Log("free-for-all: IsFriend not found in 2 min");});
+    t3.IsBackground=true;t3.Start();}
    // "You are still busy initiating the last action": Engine.dll UInput::ExecInputCommands refuses while Level.TimeSeconds
    // is below a float global (RVA 0x53f38c, next allowed time). With the delay at 0 that only happens after a map change
    // (old map's time > new map's); kept at 0 every 100 ms while the game runs.

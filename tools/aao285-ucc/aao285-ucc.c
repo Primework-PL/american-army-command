@@ -172,7 +172,8 @@ typedef struct{const BYTE* b;int i,len;}Dis;
 static void* findfield(void* cls,const wchar_t* name){for(void* c=cls;c;c=ofield(c,0x38)){int g=0;for(void* f=ofield(c,0x4c);f&&g<5000;f=ofield(f,0x3c),g++)if(!_wcsicmp(oname(f),name))return f;}return NULL;}
 static const wchar_t* fnm(int id){struct{void** d;int n,m;}*names=sym("?Names@FName@@0V?$TArray@PAUFNameEntry@@@@A");if(id<0||id>=names->n||!names->d[id])return L"?";return (const wchar_t*)((char*)names->d[id]+12);}
 static void ex(Dis* d,wchar_t* o,int n);
-static DWORD u32d(Dis* d){DWORD v=d->b[d->i]|d->b[d->i+1]<<8|d->b[d->i+2]<<16|(DWORD)d->b[d->i+3]<<24;d->i+=4;return v;}
+static char gmask[100000];static int gmaskOn=0;
+static DWORD u32d(Dis* d){if(gmaskOn&&d->i+4<=d->len)memset(gmask+d->i,'?',4);DWORD v=d->b[d->i]|d->b[d->i+1]<<8|d->b[d->i+2]<<16|(DWORD)d->b[d->i+3]<<24;d->i+=4;return v;}
 static int u16d(Dis* d){int v=d->b[d->i]|d->b[d->i+1]<<8;d->i+=2;return v;}
 static void parms(Dis* d,wchar_t* o,int n){wchar_t t[2000];int g=0;wcscat(o,L"(");while(d->i<d->len&&d->b[d->i]!=0x16&&g++<40){t[0]=0;ex(d,t,2000);if(g>1)wcsncat(o,L", ",n-wcslen(o)-1);wcsncat(o,t,n-wcslen(o)-1);}d->i++;wcsncat(o,L")",n-wcslen(o)-1);}
 #define CAT(...) do{wchar_t _t[2400];swprintf(_t,2400,__VA_ARGS__);wcsncat(o,_t,n-wcslen(o)-1);}while(0)
@@ -245,6 +246,19 @@ static void findstr(const wchar_t* text,int n,wchar_t** pk){LoadPkg_t load=(Load
    if(ok||okw){void* own=ofield(o,0x1c);swprintf(line,600,L"%ls.%ls.%ls @%x",oname(ofield(own,0x1c)),oname(own),oname(o),k);out(line);hits++;break;}}}
  swprintf(line,600,L"findstr: %d functions",hits);out(line);}
 
+// sig <Package> <Class> <Function>: the script bytes as hex and a mask ('x' fixed, '?' 4-byte operand: object, name or
+// int, which differ between processes), for native memory search patches
+static void sig(const wchar_t* pkg,const wchar_t* cls,const wchar_t* fname){gmaskOn=1;memset(gmask,'x',sizeof gmask);
+ LoadPkg_t load=(LoadPkg_t)sym("?LoadPackage@UObject@@SAPAV1@PAV1@PBGK@Z");load(NULL,pkg,0);
+ struct{void** d;int n,m;}*objs=sym("?GObjObjects@UObject@@0V?$TArray@PAVUObject@@@@A");void* C=NULL;
+ for(int i=0;i<objs->n&&!C;i++){void* o=objs->d[i];if(o&&!wcscmp(oname(ocls(o)),L"Class")&&!_wcsicmp(oname(o),cls)&&!_wcsicmp(oname(outermost(o)),pkg))C=o;}
+ if(!C){out(L"sig: class not found");return;}void* f=NULL;int g=0;for(void* k=ofield(C,0x4c);k&&g<5000;k=ofield(k,0x3c),g++)if(!_wcsicmp(oname(k),fname)&&!wcscmp(oname(ocls(k)),L"Function")){f=k;break;}
+ if(!f){out(L"sig: function not found");return;}
+ Dis d={*(BYTE**)((char*)f+0x58),0,*(int*)((char*)f+0x5c)};wchar_t body[8000];while(d.i<d.len){body[0]=0;ex(&d,body,8000);}
+ static wchar_t hex[300000];hex[0]=0;for(int i=0;i<d.len;i++){wchar_t t[4];swprintf(t,4,L"%02x",d.b[i]);wcscat(hex,t);}
+ wchar_t line[200];swprintf(line,200,L"SIGLEN %d",d.len);out(line);
+ fputs("SIGHEX ",stdout);fputws(hex,stdout);fputs("\nSIGMASK ",stdout);fwrite(gmask,1,d.len,stdout);fputs("\n",stdout);fflush(stdout);}
+
 typedef void (__cdecl *appInit_t)(const TCHAR_*,const TCHAR_*,void*,void*,void*,void*,void*,void*(__cdecl*)(void),int);
 typedef void* (__cdecl *LoadClass_t)(void* base,void* outer,const TCHAR_* name,const TCHAR_* file,DWORD flags,void* sandbox);
 typedef void* (__cdecl *Construct_t)(void* cls,void* outer,int fname,DWORD flags,void* tmpl,void* err,void* root);
@@ -280,6 +294,7 @@ int wmain(int argc,wchar_t** argv){
  *(int*)sym("?GIsClient@@3HA")=0;*(int*)sym("?GIsServer@@3HA")=0;*(int*)sym("?GIsEditor@@3HA")=1;
  *(int*)sym("?GIsScriptable@@3HA")=1;*(int*)sym("?GLazyLoad@@3HA")=0;
  if(!_wcsicmp(argv[1],L"dis")&&argc>4){disasm(argv[2],argv[3],argv[4],argc>5?argv[5]:NULL);((Void_t)sym("?appPreExit@@YAXXZ"))();fflush(stdout);ExitProcess(0);}
+ if(!_wcsicmp(argv[1],L"sig")&&argc>4){sig(argv[2],argv[3],argv[4]);((Void_t)sym("?appPreExit@@YAXXZ"))();fflush(stdout);ExitProcess(0);}
  if(!_wcsicmp(argv[1],L"findstr")&&argc>2){findstr(argv[2],argc-3,argv+3);((Void_t)sym("?appPreExit@@YAXXZ"))();fflush(stdout);ExitProcess(0);}
  if(!_wcsicmp(argv[1],L"objs")){list_objs(argc>2?argv[2]:L"Engine",argc>3?argv[3]:NULL);((Void_t)sym("?appPreExit@@YAXXZ"))();fflush(stdout);ExitProcess(0);}
  if(!_wcsicmp(argv[1],L"dump")){dump(argc>2?argv[2]:L"AGP_Interface",argc>3?argv[3]:NULL);((Void_t)sym("?appPreExit@@YAXXZ"))();fflush(stdout);ExitProcess(0);}

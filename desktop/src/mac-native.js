@@ -142,8 +142,8 @@ class MacRuntime extends EventEmitter{
  // the runner interface NativeGame uses on macOS
  runner(){const self=this;return {
   available:system=>self.nativeReady()&&fs.existsSync(path.join(system,'ArmyOps.exe')),
-  spawn:(helper,[system,url],opts)=>{self.placeD3d9(system);
-   return spawn(self.wine(),[helper,self.winPath(system),...(url?[url]:[])],{...opts,env:self.env()});},
+  spawn:(helper,[system,...rest],opts)=>{self.placeD3d9(system);
+   return spawn(self.wine(),[helper,self.winPath(system),...rest.filter(Boolean)],{...opts,env:self.env()});},
   // WM_CLOSE (the game saves and leaves the server cleanly), then a forced stop, then the prefix's wineserver only
   close:(force,stage)=>{const env=self.env();
    if(stage==='server')return execFile(self.wineserver(),['-k'],{env},()=>{});

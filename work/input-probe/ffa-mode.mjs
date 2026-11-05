@@ -20,6 +20,7 @@
 // Step 5 (owner, 5 Nov): one match of AAC_TIME_LIMIT (20) minutes, RoundsPerMatch 1 (aa-server ini), the winner by kills
 // (STS2 counts) announced in its last seconds; no "Cease Fire" message (AGP_Pawn.TakeDamage statement blanked).
 // Clients: everyone an enemy + dead bodies gone after 20 s (gpu-init-worker watchFFA).
+// Step 6: weapon class by chat (r / ar / s), applied after every respawn; nobody stays without a weapon.
 import fs from 'node:fs';import path from 'node:path';
 // real kill / death counts per player name from the server's stats objects (Score_Kills / Score_Deaths are points)
 const playerEventCounts=(session,levelObject=()=>true)=>{const out=new Map();
@@ -28,7 +29,7 @@ const playerEventCounts=(session,levelObject=()=>true)=>{const out=new Map();
  return out;};
 export const ffaOn=(env=process.env)=>env.AAC_FFA==='1';
 export function createFFA({getSession,levelObject=()=>true,log=()=>{},settingsDir='',mapName=()=>'',say=null}){
- let next=0,level=0,lastError='',ffGame=0,announced=false;const spread=process.env.AAC_FFA_SPREAD!=='0';let nodes=null,nodesLevel=0;const respawnMs=Math.max(0,Number(process.env.AAC_FFA_RESPAWN_S??2))*1000,life=new Map();
+ let next=0,level=0,lastError='',ffGame=0,announced=false;const pendingChat=[];const spread=process.env.AAC_FFA_SPREAD!=='0';let nodes=null,nodesLevel=0;const respawnMs=Math.max(0,Number(process.env.AAC_FFA_RESPAWN_S??2))*1000,life=new Map();
  // Test only (AAC_FFA_TEST_KILL=<seconds>): every player's pawn is killed once that long after it appears, and the log
  // says when the controller has a pawn again (the respawn check; no shooting needed).
  const testKill=Number(process.env.AAC_FFA_TEST_KILL||0)*1000,seen=new Map();
@@ -68,7 +69,19 @@ export function createFFA({getSession,levelObject=()=>true,log=()=>{},settingsDi
   const others=s.liveObjects('Pawn',[]).filter(levelObject).map(p=>s.readObject(p.address,['Location','Health'])).filter(v=>v.Location&&v.Health>0).map(v=>v.Location);
   const ranked=list.map(v=>({v,d:others.length?Math.min(...others.map(o=>dist2(o,v))):Math.random()})).sort((a,b)=>b.d-a.d);
   const top=ranked.slice(0,Math.max(1,Math.min(5,Math.ceil(ranked.length/10))));return top[Math.floor(Math.random()*top.length)].v;};
- return {tick(now=Date.now()){if(now<next)return;next=now+1000;const s=getSession();if(!s)return;
+
+ // Weapon class (owner, 5 Nov: "choose between R, S and AR"; a respawn without a weapon is critical): the player types
+ // r / ar / s in chat (default r); it is applied with the game's own HumanController.AdminForceClass(Who, WhichClass)
+ // right after every respawn (and at once when alive). Codes as the game knows them: R = ClassRifleman, AR =
+ // ClassAutomaticRifleman, S24 = M24 sniper (Urban_Assault's sniper slots; "S" alone would be the M82).
+ const CLASSES={r:{code:'R',label:'Rifleman (M16)'},ar:{code:'AR',label:'Automatic Rifleman (M249)'},s:{code:'S24',label:'Sniper (M24)'}};
+ const choice=new Map(),told=new Set(),noWeapon=new Map(),forced=new Map();
+ const tell=(s,ctrl,text)=>{try{s.callFunction(ctrl,'ClientMessage',{S:text});}catch{}};
+ const forceClass=(s,ctrl,name,why)=>{const k=choice.get(String(name).toLowerCase())||'r';const c=CLASSES[k];
+  const r=s.callFunction(ctrl,'AdminForceClass',{Who:name,WhichClass:c.code});log('ffa: '+name+' -> '+c.code+' ('+why+(r.ok?'':', '+r.error)+')');return r.ok;};
+ return {onChat(name,text){const t=String(text||'').trim().toLowerCase().replace(/^[!\/]/,'');if(!CLASSES[t])return false;
+  choice.set(String(name).toLowerCase(),t);pendingChat.push(String(name));return true;},
+ tick(now=Date.now()){if(now<next)return;next=now+1000;const s=getSession();if(!s)return;
   try{const L=s.liveObjects('LevelInfo',[]).filter(levelObject);
    for(const l of L){const v=s.readObject(l.address,['bAllowRespawn','bUnlimitedRespawn','bAllowLateJoin']);if(v.bAllowRespawn===true&&v.bUnlimitedRespawn===true&&v.bAllowLateJoin===true)continue;
     for(const k of ['bAllowRespawn','bUnlimitedRespawn','bAllowLateJoin']){const r=s.writeProperty(l.address,k,true);if(!r.ok)throw new Error(k+': '+r.error);}
@@ -98,7 +111,8 @@ export function createFFA({getSession,levelObject=()=>true,log=()=>{},settingsDi
     if(!v.PlayerReplicationInfo)continue;
     // dead players, and players on a team who joined mid-round (they would watch until the round ends)
     const pri=s.readObject(v.PlayerReplicationInfo,['bOnlySpectator','bIsSpectator','PlayerName','Team']);if(pri.bOnlySpectator||(!pri.Team&&pri.bIsSpectator))continue;
-    if(!st.alive&&!(pri.Team&&gameState==='MatchInProgress'))continue;
+    const tIdx=pri.Team?s.readObject(pri.Team,['TeamIndex']).TeamIndex:255;
+    if(!st.alive&&!((tIdx===0||tIdx===1)&&gameState==='MatchInProgress'))continue;
     if(!st.deadAt){st.deadAt=now;continue;}
     if(now-st.deadAt<respawnMs)continue;
     // every AGP_PlayerStart allows MaxSpawns per round (_NumSpawned counts them): free them again first
@@ -120,7 +134,16 @@ export function createFFA({getSession,levelObject=()=>true,log=()=>{},settingsDi
     if(!r.ok)throw new Error('RestartPlayer: '+r.error);
     const np=s.readObject(c.address,['Pawn']).Pawn;
     // a pawn cannot be moved in the tick it was made (SetLocation fails even by 1 unit): moved on the next tick
+    if(np)forced.set(c.address,{name:pri.PlayerName||c.path,at:now+600,why:'respawn'});
     if(np)log('ffa: respawned '+(pri.PlayerName||c.path)+(at?' at '+[at.X,at.Y,at.Z].map(Math.round).join(','):'')+(at&&np?' (pawn at '+Object.values(s.readObject(np,['Location']).Location||{}).slice(0,3).map(Math.round).join(',')+')':''));}
+   // weapon classes: after a respawn, after a chat choice, and for any living player without a weapon for 3 s
+   if(game)for(const c of s.liveObjects('HumanController',[]).filter(levelObject)){const v=s.readObject(c.address,['Pawn','PlayerReplicationInfo']);if(!v.Pawn||!v.PlayerReplicationInfo)continue;
+    const name=s.readObject(v.PlayerReplicationInfo,['PlayerName']).PlayerName||'';if(!name)continue;
+    if(!told.has(name.toLowerCase())){told.add(name.toLowerCase());tell(s,c.address,'Deathmatch: type r (M16), ar (M249) or s (M24 sniper) in chat to choose your weapon.');}
+    const f=forced.get(c.address);if(f&&now>=f.at){forced.delete(c.address);forceClass(s,c.address,name,f.why);continue;}
+    const i=pendingChat.findIndex(n=>n.toLowerCase()===name.toLowerCase());if(i>=0){pendingChat.splice(i,1);if(forceClass(s,c.address,name,'chat'))tell(s,c.address,'Weapon: '+CLASSES[choice.get(name.toLowerCase())].label);continue;}
+    const w=s.readObject(v.Pawn,['Weapon','Health']);if(w.Weapon||!(w.Health>0)){noWeapon.delete(c.address);continue;}
+    if(!noWeapon.has(c.address))noWeapon.set(c.address,now);else if(now-noWeapon.get(c.address)>3000){noWeapon.delete(c.address);forceClass(s,c.address,name,'no weapon');}}
    if(testKill)testTick(s,now);
    lastError='';}
   catch(e){next=now+10000;if(e.message!==lastError){lastError=e.message;log('ffa: '+e.message);}}}};

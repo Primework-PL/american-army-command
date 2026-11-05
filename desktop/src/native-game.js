@@ -77,7 +77,9 @@ class NativeGame extends EventEmitter{
   const logFile=path.join(this.system,'ArmyOps.log');try{fs.unlinkSync(logFile);}catch{}
   this.log('native game: start',kind,kind==='server'?`${host}:${port}`:map);
   const opts={cwd:this.system,windowsHide:true,stdio:['ignore','pipe','pipe']};this.crashed=false;
-  const p=this.proc=this.runner?this.runner.spawn(this.helper,[this.system,url],opts):spawn(this.helper,[this.system,url],opts);
+  // Deathmatch / FFA servers (name with "Deathmatch" or "FFA"): aao285-run.exe --ffa makes every other player an enemy
+  const helperArgs=[this.system,...(kind==='server'&&/deathmatch|\bffa\b/i.test(String(label||''))?['--ffa']:[]),url];
+  const p=this.proc=this.runner?this.runner.spawn(this.helper,helperArgs,opts):spawn(this.helper,helperArgs,opts);
   p.stdout.on('data',d=>String(d).split(/\r?\n/).filter(Boolean).forEach(l=>this.log('[run]',l)));
   p.stderr.on('data',d=>this.log('[run err]',String(d).trim()));
   p.on('error',e=>{this.log('native game: helper failed',String(e));this.proc=null;this._stopWatch();this._set('failed',{error:'start'});});
