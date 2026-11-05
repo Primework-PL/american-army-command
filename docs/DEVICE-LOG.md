@@ -3,6 +3,12 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-05 [MAC] First live profiling observations
+
+- Profile60f8d456 joined successfully; browser DOM canvas1024x768, viewport1728x874. Visible phase2 (no ResolveSurface/Panel row-chip backgrounds)14fps; phase4 (early return before table/layout, chrome remains)40fps; phase0 full13fps; phase1 no atlas text17fps. These are individual on-screen samples, not averages or isolated CPU/GPU timings. No FPS improvement shipped.
+- Phase2 does NOT remove the outer main frame drawn directly through AAOChrome; interpret as row/chip/solid-surface suppression, not all backgrounds. Phase1 also hides button captions using AAOType. Inference: neither text drawing nor row-chip surfaces alone account for the entire gap; next inspect per-frame layout/data traversal and separate its cost from drawing.
+- Live normal appearance remains temporarily replaced by diagnostic cycling in isolated runtime. Restore normal fixture once measurements finish; no public deployment. Server exec76642, relay10.88.0.112; browser retained.
+
 ## 2026-11-05 [MAC] Profiling package installed in isolated runtime
 
 - Atomically installed60f8d456a51ca4631a05633c430ad1fafcd6dfc5c67013ee3b300a0338817f1f (18540007bytes) into ingame-ui-runtime and updated files.json. Restarted only local synthetic server, old PID22887, new exec76642. Browser reload in progress.
