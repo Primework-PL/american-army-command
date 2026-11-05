@@ -3,6 +3,28 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-05 [PC] Tracker medals from the rounds live (owner: "rob dalej profil tracker dokoncz to wszystko")
+
+- b6076b8, live 16:24 (backup /root/backup-medals-rounds-1624; aac-safe-restart aac-launcher ran at 0 players, pl1/pl2/
+  Deathmatch/Scoreboard Preview back online, no errors). The 84ea26e backend restart (medalBook, ranked) also ran.
+- round-stats.mjs (aa-server): from every kill event: headshot kills (hs), grenade kills (gren), rounds with 3+/5+/10+
+  kills (k3/k5/k10) and the most kills in one round (best). Rounds come from the match log `ServerStatus:...Round:Started`
+  / `Round:Ended` lines (kill-feed.mjs parseRoundLine, queued in order with the kills; a missing Ended is closed by the
+  next Started). Teamkills/suicides do not count, except on FFA (AAC_FFA=1: everyone on one team). Sent in the 15 s
+  tracker report as extra cum keys + best; tracker.py adds them like _cum* (headshots, grenadeKills, multi3/5/10) and keeps
+  bestRound as a maximum per player and per map, only while counting (3+ players). test-round-stats.mjs in npm test.
+- _cumObjectives / _cumWins were already read from the engine and stored (totals + per map): objective / round-win medals
+  need nothing from the MAC.
+- medals.py: new tiered multiKill (best round 3/5/10), headhunter (100/1000/3000), grenadier (25/250/1000), objective
+  (10/50/250), winner (rounds won 10/100/500); MAP_MEDALS per map: rounds 100/500/1000, kills in one round 3/5/10,
+  objectives 10/50/200, rounds won 25/100/250, headshots 50/250/1000 (stats_api maps[].medals). Player API: combat {...}.
+- Jacket: Medals tab with categories (All / Combat / Objectives / Career / Matchmaking; MM medals placed, level 4/7/10, wins
+  10/50/200 from this season's ratings); Maps table keeps every number and shows the 5 map medals (stars x / 15); Stats tab
+  combat tiles (best round, headshots, grenade kills, objectives, rounds won). 33 more texts x 8 languages.
+- Not live yet on the separate code copies /opt/aac/dm-preview and /opt/aac/score-preview (MAC units); they get it with
+  their next update from main. Counting starts now: old rounds have no headshot / round data.
+- Open (PC): watch the first real rounds on pl1 (kill lines + Round lines -> totals), then medal artwork polish.
+
 ## 2026-11-05 [PC] Tracker jacket with tabs live (owner: "lecimy z tym z nowym profilem"); backend waits for a safe restart
 
 - 84ea26e: jacket tabs Overview / Stats / Matches / Medals / Maps / Friends (launcher + aao285.gg/tracker, shared
