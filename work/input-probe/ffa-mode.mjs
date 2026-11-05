@@ -5,10 +5,11 @@
 //   AGP_GameInfo.CanRespawn        = Level.bAllowRespawn
 //   AGP_GameInfo.IsUnlimitedRespawn = Level.bUnlimitedRespawn
 //   AGP_GameTeam.CanRespawn        = bAllowRespawn && (bUnlimitedRespawn || FindPlayerStart(C) != None)
-// so the map's LevelInfo gets both flags (checked every 2 s, also after a map change).
+// so the map's LevelInfo gets both flags (checked every 2 s, also after a map change), and bAllowLateJoin: without it
+// AGP_GameInfo.ShouldSpectate keeps a player who joined mid-round watching (RestartPlayer then does nothing).
 // The flags alone are not enough: a dead player waits for the next round (checked 5 Nov on a local server). So a player
 // who had a pawn and lost it is started again after AAC_FFA_RESPAWN_S seconds (default 2) with the game's own
-// GameInfo.RestartPlayer(aPlayer) after the map's spawn points are freed (AGP_PlayerStart._NumSpawned = 0; each allows
+// GameInfo.RestartPlayer(aPlayer) (also players on a team who joined mid-round) after the map's spawn points are freed (AGP_PlayerStart._NumSpawned = 0; each allows
 // MaxSpawns per round); spectators and players still choosing are never touched.
 // Step 2, spread spawns: the player is started at the candidate spot farthest from every living pawn (his StartSpot is
 // moved there for the RestartPlayer call and put back; SetLocation on a freshly spawned pawn always fails).
@@ -58,8 +59,8 @@ export function createFFA({getSession,levelObject=()=>true,log=()=>{},settingsDi
   const top=ranked.slice(0,Math.max(1,Math.min(5,Math.ceil(ranked.length/10))));return top[Math.floor(Math.random()*top.length)].v;};
  return {tick(now=Date.now()){if(now<next)return;next=now+1000;const s=getSession();if(!s)return;
   try{const L=s.liveObjects('LevelInfo',[]).filter(levelObject);
-   for(const l of L){const v=s.readObject(l.address,['bAllowRespawn','bUnlimitedRespawn']);if(v.bAllowRespawn===true&&v.bUnlimitedRespawn===true)continue;
-    for(const k of ['bAllowRespawn','bUnlimitedRespawn']){const r=s.writeProperty(l.address,k,true);if(!r.ok)throw new Error(k+': '+r.error);}
+   for(const l of L){const v=s.readObject(l.address,['bAllowRespawn','bUnlimitedRespawn','bAllowLateJoin']);if(v.bAllowRespawn===true&&v.bUnlimitedRespawn===true&&v.bAllowLateJoin===true)continue;
+    for(const k of ['bAllowRespawn','bUnlimitedRespawn','bAllowLateJoin']){const r=s.writeProperty(l.address,k,true);if(!r.ok)throw new Error(k+': '+r.error);}
     if(level!==l.address){level=l.address;log('ffa: instant respawn on ('+l.path+')');}}
    if(spread)record(s,now,mapName());
    // no teamkill punishment (once per game object)
@@ -70,11 +71,14 @@ export function createFFA({getSession,levelObject=()=>true,log=()=>{},settingsDi
     s.writeProperty(g0.address,'FFScoreLimit',1000000000);ffGame=g0.address;log('ffa: no teamkill punishment (RecordFriendlyFire off, ROE kicks off)');}
    // instant respawn
    const game=s.liveObjects('GameInfo',[]).find(levelObject);
+   const gameState=game?s.readObject(game.address,[]).$state:'';
    if(game)for(const c of s.liveObjects('HumanController',[]).filter(levelObject)){const v=s.readObject(c.address,['Pawn','PlayerReplicationInfo']);
     const st=life.get(c.address)||{};life.set(c.address,st);
     if(v.Pawn){st.alive=true;st.deadAt=0;continue;}
-    if(!st.alive||!v.PlayerReplicationInfo)continue;
-    const pri=s.readObject(v.PlayerReplicationInfo,['bOnlySpectator','bIsSpectator','PlayerName']);if(pri.bOnlySpectator||pri.bIsSpectator)continue;
+    if(!v.PlayerReplicationInfo)continue;
+    // dead players, and players on a team who joined mid-round (they would watch until the round ends)
+    const pri=s.readObject(v.PlayerReplicationInfo,['bOnlySpectator','bIsSpectator','PlayerName','Team']);if(pri.bOnlySpectator||(!pri.Team&&pri.bIsSpectator))continue;
+    if(!st.alive&&!(pri.Team&&gameState==='MatchInProgress'))continue;
     if(!st.deadAt){st.deadAt=now;continue;}
     if(now-st.deadAt<respawnMs)continue;
     // every AGP_PlayerStart allows MaxSpawns per round (_NumSpawned counts them): free them again first
@@ -85,6 +89,10 @@ export function createFFA({getSession,levelObject=()=>true,log=()=>{},settingsDi
     if(!waiting)s.writeProperty(game.address,'bWaitingToStartMatch',true);
     // spread: the player's own start spot is moved to the chosen spot for this call (SetLocation on a fresh pawn fails;
     // the engine's spawn fits the new pawn at the start spot), then put back
+    // a player who joined mid-round has no StartSpot (it is the class slot picked in the round's menu): he gets a
+    // rifleman slot (any AGP_PlayerStart when none is called ClassRifleman*)
+    if(!s.readObject(c.address,['StartSpot']).StartSpot){const ps=s.liveObjects('AGP_PlayerStart',[]).filter(levelObject);
+     const pick=ps.find(p=>/ClassRifleman/i.test(p.path))||ps[0];if(pick){s.writeProperty(c.address,'StartSpot',pick.address);log('ffa: '+(pri.PlayerName||c.path)+' joined mid-round, slot '+pick.path);}}
     const spot=spread?s.readObject(c.address,['StartSpot']).StartSpot:0;const home=spot?s.readObject(spot,['Location']).Location:null;
     const at=home?pickFar(s,level):null;if(at)s.writeProperty(spot,'Location',{X:at.X,Y:at.Y,Z:at.Z+40});
     let r;try{r=s.callFunction(game.address,'RestartPlayer',{aPlayer:c.address});}finally{if(!waiting)s.writeProperty(game.address,'bWaitingToStartMatch',false);if(at)s.writeProperty(spot,'Location',home);}

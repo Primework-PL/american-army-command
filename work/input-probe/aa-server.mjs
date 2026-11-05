@@ -262,7 +262,8 @@ const autoTeam=()=>{if(!session?.callFunction||!session.readObject)return;
  const size=[0,0];for(const p of players){const t=p.team<2?p.team:p.desired;if(t===0||t===1)size[t]++;}
  for(const p of players){if(!autoTeamFirstSeen.has(p.controller))autoTeamFirstSeen.set(p.controller,now);
   if(p.team!==255||p.desired!==255||p.onlySpectator||!p.checked||WAITING_STATES.has(p.state)||now-autoTeamFirstSeen.get(p.controller)<autoTeamDelay)continue;
-  const want=match?.teamOf(p.name);const num=want!==undefined?want:size[1]<size[0]?1:0,emptyBefore=size[num]===0,otherPlays=size[1-num]>0;
+  // free-for-all: everyone on team 0 (the clients show every other player as an enemy, ffa-mode.mjs / watchFFA)
+  const want=match?.teamOf(p.name);const num=ffa?0:want!==undefined?want:size[1]<size[0]?1:0,emptyBefore=size[num]===0,otherPlays=!ffa&&size[1-num]>0;
   const r=session.callFunction(game.address,'RequestChangeTeam',{Other:p.controller,Num:num});
   if(!r.ok){log(`team: ${p.name}: ${r.error}`);continue;}
   size[num]++;log(`team: ${p.name} joined team ${num} automatically (teams ${size[0]}:${size[1]})`);

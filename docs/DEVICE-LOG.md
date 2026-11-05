@@ -3,6 +3,18 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-05 [MAC] Deathmatch: everyone-is-an-enemy verified with two players; one team; late joiners spawn
+
+- FFA puts every player on team 0 (aa-server autoTeam: num=0, no "other side empty" round cut).
+- Two headless players on team 0, local server: name "AAC Deathmatch Test" (client patch on) -> on each client its own
+  pawn Mesh = A_AA2_CharactersUS.InfantryRiflemanACU, the other pawn = A_AA2_CharactersOpfor.OpforM_InfantryB.
+  Control "AAC Control Test" (patch off, AAC_FFA_SPREAD=0 so both are near) -> both US. With spread spawns the other
+  player is often not network-relevant (far away), so mesh checks need them close.
+- Late joiners (joined after the round started) watched forever: ShouldSpectate = !Level.bAllowLateJoin, and they have
+  no StartSpot (class slot). FFA now sets bAllowLateJoin and writes a ClassRifleman* AGP_PlayerStart as StartSpot,
+  then the normal respawn: "joined mid-round, slot ClassRiflemanPS5", "respawned ... at -1154,2459,103".
+- test-core writeProperty: ObjectProperty (address).
+
 ## 2026-11-05 [MAC] Deathmatch test server live on the VDS (owner OK: "tak lecimy dalej")
 
 - Service **aac-dm-preview** (new unit, PartOf aac-launcher like aac-score-preview), code = committed HEAD a09eb43
