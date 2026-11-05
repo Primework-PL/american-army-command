@@ -3,6 +3,35 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-05 [MAC] Browser in-game Score page loads and draws; local verification, not deployed
+
+- Fixed `test-core.mjs` loadObject for UClass: its actual Core export is
+  `?StaticClass@UClass@@SAPAV1@XZ`, not the return signature used by the other classes. Before the fix the
+  hook kept the stock Score tab with "loader export missing"; afterwards it reports AAO285UI.AAOScore (2 entries).
+- Fixed the local browser check flow (Page.enable before the new-document Worker hook, registration email,
+  browser launch preference). Reusable `work/input-probe/browser-scoreboard-check.mjs` joins an isolated local
+  server, records team/counter diagnostics, opens Esc, and saves screenshots. A hook success is only a smoke
+  check, not proof of visual correctness. It requires Chrome on MAC and a local launcher/server already running.
+- Actual Urban_Assault browser test: original Score page showed the local player BEFORE the custom tab fix;
+  GETALL showed the current map's GameReplicationInfo.Teams and PlayerReplicationInfo.Team populated. Entry and
+  class-default objects had None, as expected. This does NOT reproduce or fix the reported native-client empty
+  table; do not patch replication solely from transient Accessed None Team messages during joining.
+- Custom Canvas style 5 produced a nearly black panel despite correct cText defaults. Resetting ColorModulate
+  alone did not help. Style 1 draws the table; use opaque dark row colours rather than low-alpha white/gold
+  backgrounds, and preserve/restore Canvas colour/modulation/style. Local screenshot shows the player, rank,
+  honor, score columns, ping and both team blocks. No kill/death event was generated: zero counters do not prove
+  scoring replication across rounds.
+- Validation: complete npm test passed after the loader fix; subsequent UnrealScript compilation passed with
+  0 errors/warnings; browser reaches LIVE without LIVE_STOPPED. Screenshots/logs are local under
+  ~/Documents/AAC-dev-scratch/codex-score (run2 stock, run3 black, run4 modulation-only, run5 opaque, run6 final, run7 mouse timing).
+- Player-card click is NOT verified: run6/run7 left CardPRI=None. Run7 added a 200 ms hold and move delay;
+  the screenshot still shows the Score-tab tooltip near the top-left, suggesting the headless relative mouse
+  position needs checking before blaming the panel callback. Keep this open; no claim that player cards work.
+- Final local UI build: 40165 bytes, SHA-256 f24946cc92602ec1ffaa34501a743a0f839c30a10a90e628db8a6f620a6c4c63.
+- No production changes/restarts. Original game packages, generated UI package, game binaries and screenshots
+  remain outside Git. Open: native helper hook/test, language propagation from launcher, multi-player and
+  nonzero score/round tests, then production package/manifest deployment and the in-game kill feed.
+
 ## 2026-11-05 [MAC] In-game scoreboard (Esc > Score) in progress: compiler works, AAO285UI.u built, NOT tested in game yet
 
 - tools/aao285-ucc: our own UCC for AA 2.8.5 (Core.dll + Editor.dll compiler under Wine, llvm-mingw i686; README).

@@ -420,6 +420,8 @@ function bool InternalOnDraw(Canvas C)
 {
 	local float L, T0, W, H;
 	local byte OldStyle;
+	local color OldColor;
+	local Plane OldModulate;
 
 	L = ActualLeft();
 	T0 = ActualTop();
@@ -428,7 +430,14 @@ function bool InternalOnDraw(Canvas C)
 	if (White == None || W < 50 || H < 50)
 		return false;
 	OldStyle = C.Style;
-	C.Style = 5; // STY_Alpha
+	OldColor = C.DrawColor;
+	OldModulate = C.ColorModulate;
+	C.ColorModulate.X = 1;
+	C.ColorModulate.Y = 1;
+	C.ColorModulate.Z = 1;
+	C.ColorModulate.W = 1;
+	// Opaque Canvas drawing: style 5 makes this panel nearly black in the browser renderer.
+	C.Style = 1; // STY_Normal
 	Box(C, L, T0, W, H, cGlass);
 	if (CardPRI != None && !Alive(CardPRI))
 		CardPRI = None;
@@ -437,6 +446,8 @@ function bool InternalOnDraw(Canvas C)
 	else
 		DrawTable(C, L + 18, T0 + 14, W - 36, H - 28);
 	C.Style = OldStyle;
+	C.DrawColor = OldColor;
+	C.ColorModulate = OldModulate;
 	return true;
 }
 
@@ -515,8 +526,8 @@ defaultproperties
 	cRed=(R=224,G=97,B=79,A=255)
 	cGlass=(R=11,G=12,B=14,A=215)
 	cBlock=(R=20,G=22,B=25,A=200)
-	cRowLine=(R=255,G=255,B=255,A=18)
-	cMine=(R=217,G=164,B=65,A=36)
-	cHover=(R=255,G=255,B=255,A=14)
+	cRowLine=(R=39,G=41,B=44,A=255)
+	cMine=(R=42,G=34,B=17,A=255)
+	cHover=(R=34,G=36,B=39,A=255)
 	cDev=(R=232,G=189,B=104,A=255)
 }

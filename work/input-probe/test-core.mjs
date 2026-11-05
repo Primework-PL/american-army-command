@@ -973,7 +973,9 @@ export async function testEngine(read, clock={unixMs:()=>Date.now(),monotonicMs:
      finally{try{guestMemory.free(text);}catch{}}
      return {ok:true,patched,failed,lastError,entries:entries.length};},
     loadObject(fullName,className='Texture',bytes=0x200){const sl=exports[Object.keys(exports).find(k=>k.startsWith('?StaticLoadObject@UObject@@'))];
-     const scName='?StaticClass@'+(/^[AU][A-Z]/.test(className)?className:'U'+className)+'@@SAPAVUClass@@XZ';const sc=engineExports[scName]||exports[scName];if(!sl||!sc)return {ok:false,error:'loader export missing'};
+     // UClass returns its own type: MSVC encodes that return as PAV1, unlike other StaticClass exports.
+     const nativeClass=/^[AU][A-Z]/.test(className)?className:'U'+className;
+     const scName='?StaticClass@'+nativeClass+(nativeClass==='UClass'?'@@SAPAV1@XZ':'@@SAPAVUClass@@XZ');const sc=engineExports[scName]||exports[scName];if(!sl||!sc)return {ok:false,error:'loader export missing'};
      const text=allocate((fullName.length+1)*2);writeWide(text,fullName);
      try{const cls=ccall(sc);const obj=ccall(sl,cls,0,text,0,0x2002,0);if(!obj)return {ok:false,error:'not found'};
       return {ok:true,object:obj,name:objectName(obj),className:objectName(get(obj+0x28)),words:Array.from({length:bytes/4},(_,i)=>get(obj+i*4)>>>0)};}
