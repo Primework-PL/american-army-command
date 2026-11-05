@@ -955,10 +955,12 @@ export async function testEngine(read, clock={unixMs:()=>Date.now(),monotonicMs:
       for(let p=get(cls+0x4c);p&&!seen.has(p)&&seen.size<3000;p=get(p+0x3c)){seen.add(p);if(safe(p)==='IsFriend'&&safe(get(p+0x28))==='Function'){st.fn=p;break;}}
       if(!st.fn)return {ok:false,error:'no IsFriend'};}
      const data=get(st.fn+0x58),len=get(st.fn+0x5c);if(len!==0xb8||view.getUint8(data+0x9f)!==0x15||view.getUint8(data+0xa8)!==0x15)return {ok:false,error:'IsFriend differs (len '+len+')'};
-     if(!st.orig)st.orig=Array.from({length:9},(_,k)=>view.getUint8(data+0xa8+k));
-     const self9=Array.from({length:9},(_,k)=>view.getUint8(data+0x9f+k));const now=Array.from({length:9},(_,k)=>view.getUint8(data+0xa8+k));
-     const patched=now.every((b,k)=>b===self9[k]);if(on===patched)return {ok:true,changed:false,on};
-     (on?self9:st.orig).forEach((b,k)=>view.setUint8(data+0xa8+k,b));return {ok:true,changed:true,on};},
+     // the old statement is 13 bytes (0xa8-0xb4): 9 copied + 4 EX_Nothing (0x1c), so the whole bytecode stays valid for the
+     // engine's script serializer (garbage collection at a map change walks every token; leftover bytes = "Bad expr token")
+     if(!st.orig)st.orig=Array.from({length:13},(_,k)=>view.getUint8(data+0xa8+k));
+     const rep=[...Array.from({length:9},(_,k)=>view.getUint8(data+0x9f+k)),0x1c,0x1c,0x1c,0x1c];const now=Array.from({length:13},(_,k)=>view.getUint8(data+0xa8+k));
+     const patched=now.every((b,k)=>b===rep[k]);if(on===patched)return {ok:true,changed:false,on};
+     (on?rep:st.orig).forEach((b,k)=>view.setUint8(data+0xa8+k,b));return {ok:true,changed:true,on};},
     // Bytes [from, to) of a script function become EX_Nothing (0x1c, a no-op statement in AA 2.8.5) - one whole statement,
     // e.g. free-for-all: the "Cease Fire - You are hitting a friendly." message in AGP_Pawn.TakeDamage. `mustContain`
     // (text) has to be inside the range, so another build of the function is never changed.
