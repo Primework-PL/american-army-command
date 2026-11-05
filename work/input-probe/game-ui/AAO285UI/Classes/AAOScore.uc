@@ -375,7 +375,7 @@ function DrawPlayerRoles(Canvas C, PlayerReplicationInfo P, float X, float Y)
 function float DrawTeam(Canvas C, float X, float Y, float W, int Team, string Label, color TeamCol, PlayerReplicationInfo Me)
 {
 	local array<PlayerReplicationInfo> List;
-	local int i, Total, R, Living, Visible, J, RankSlot;
+	local int i, Total, R, Living, Visible, RankSlot;
 	local float RowH, HeadH, CY, ColW, NameX, IconS, TH, BadgeX, BadgeW, BlockH, WinW, WinH, EmblemSize, BadgeGap, TagReserve, TagX, NameWidth, NameHeight;
 	local string PlayerCount, DisplayName;
 	local PlayerReplicationInfo P;
@@ -459,14 +459,8 @@ function float DrawTeam(Canvas C, float X, float Y, float W, int Team, string La
 		P = List[i];
   DrawingDeadRow = P.bDead;
   if (P.bDead)
-  {
-   // Native pixel strokes form the reference death cross; no guessed death count.
-   for (J = 0; J < 7; J++)
-   {
-    Box(C, X + 2 + J, CY + (RowH - 7) / 2 + J, 1, 1, cMuted);
-    Box(C, X + 8 - J, CY + (RowH - 7) / 2 + J, 1, 1, cMuted);
-   }
-  }
+   class'AAOArt'.static.DrawDeadCross(C, X + 2, CY + (RowH - 7) / 2);
+
 		if (P == Me)
 		{
 			Panel(C, X, CY, W, RowH, 6, cMine);

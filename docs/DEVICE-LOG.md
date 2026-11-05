@@ -3,6 +3,12 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-05 [MAC] Dead-row marker draw cost reduced, candidate awaiting runtime
+
+- Existing seven-pixel X used fourteen separate Box/SetPos/DrawTile sequences per dead row. Baked those diagonals into an 8x8 alpha texture and added cached native FinalBlend drawing the 7x7 region once. Same color (154,163,173), alpha140, centre alpha203 from overlapping strokes. Saves13 DrawTile calls per visible dead row; no measured FPS claim.
+- Pixel check PASS: all64 generated alpha pixels match original overlapping-diagonal composition. Native fixture compiled (/tmp/aac-dead-cross-build.log). Full npm test PASS (/tmp/aac-dead-cross-tests.log). Candidate not installed; runtime still58ac5644 at1024x768.
+- Must visually verify linear sampling and compare frame timings in the same conditions before calling the performance improvement proven. No production deployment.
+
 ## 2026-11-05 [MAC] Actual 1024x768 column-font and bottom-card runtime test
 
 - Installed normal layout fixture 58ac5644c8f02507800b202a50306d2a7474c15004320b197535fdd446b8c778 (18219279 bytes), not profiling/test-commandlet package. Isolated server relay now 10.88.0.96, localhost native35716; public server untouched.
