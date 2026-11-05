@@ -3,6 +3,12 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-05 [MAC] Footer buddy selection bridge built, runtime pending
+
+- Read original AAGameMenu PopulateBuddyChoices/PrepareBattleBuddyActionButton/DoBattleBuddyAction/InternalOnPreDraw and GUIComboBox SetText bytecode. Native service uses PRI.AuthUserName, not display nick; availability depends on original Favorites service. SetText respects readonly list membership; direct PrepareBattleBuddyActionButton call is private (initial compile correctly rejected it).
+- Score row click now retains BuddyPRI separately from the popup. Sync uses only a non-self existing PRI with account name present in original combo list, calls SetText then the existing OnChange delegate; original add/remove service is retained. Missing account/selection or mismatched selected text disables the button. Deleted/departed PRI is cleared. Hidden original combo no longer draws or accepts input; its footer slot is reserved for pending chat hints.
+- Final compile PASS453e345e77fc063edb279ea78a528cecb7f3691952f667025e6b9e6131ed3979,18544341bytes; root npm test PASS (/tmp/aac-footer-selection-{build,tests}.log); diff check PASS. These checks do not prove the native delegate behavior. Next: runtime selection/self/missing/departed cases and unavailable-service state; do not deploy until verified. Local live stillee5cb06e. No buddy requests sent to any service.
+
 ## 2026-11-05 [MAC] Alive restoration/top alignment verified live
 
 - Installed fixtureee5cb06e atomically with files.json size18541832; restarted only local fixture PID25366, new exec85400/relay10.88.0.121. Browser actual canvas1680x1050 verified via DOM.

@@ -44,7 +44,9 @@ var float SpectatorHeight, SpecMoreL, SpecMoreT, SpecMoreR, SpecMoreB;
 var int SpecStart, SpecNext;
 var PlayerReplicationInfo RowPRI[64];
 var int NumRows;
-var PlayerReplicationInfo CardPRI;
+var PlayerReplicationInfo CardPRI, BuddyPRI;
+var string BuddyAccount;
+var bool BuddyInitialized;
 var float BackL, BackT, BackR, BackB;
 var float CardL, CardT, CardW, CardH;
 
@@ -925,6 +927,31 @@ function bool DrawFooterSurface(Canvas C)
  C.Style = SavedStyle; C.DrawColor = SavedColor; C.ColorModulate = SavedModulate;
  return true;
 }
+// Keep the original Favorites service and its add/remove/disabled decisions.
+function SyncBuddySelection()
+{
+ local string Account;
+ if (StyledPage == None || StyledPage.co_BattleBuddyChoices == None) return;
+ if (BuddyPRI != None && (!Alive(BuddyPRI) || BuddyPRI.bDeleteMe)) BuddyPRI = None;
+ if (BuddyPRI != None && BuddyPRI != PlayerOwner().PlayerReplicationInfo)
+  Account = BuddyPRI.AuthUserName;
+ if (!BuddyInitialized || Account != BuddyAccount || StyledPage.co_BattleBuddyChoices.GetText() != Account)
+ {
+  // Let the original selection delegate update add/remove/service availability.
+  if (Account != "" && StyledPage.co_BattleBuddyChoices.FindIndex(Account, true) >= 0)
+  {
+   StyledPage.co_BattleBuddyChoices.SetText(Account, true);
+   StyledPage.co_BattleBuddyChoices.OnChange(StyledPage.co_BattleBuddyChoices);
+  }
+  BuddyAccount = Account;
+  BuddyInitialized = true;
+ }
+ if (Account == "" || StyledPage.co_BattleBuddyChoices.GetText() != Account)
+  StyledPage.b_BattleBuddyAction.DisableMe();
+ StyledPage.co_BattleBuddyChoices.bVisible = false;
+ StyledPage.co_BattleBuddyChoices.bAcceptsInput = false;
+}
+
 function LayoutFooter(Canvas C)
 {
  local GUIComponent Items[6];
@@ -932,6 +959,7 @@ function LayoutFooter(Canvas C)
  local float Edge, Padding, Gap, ButtonH, Y, X, Available, Width;
  local int I;
  if (StyledPage == None) return;
+ SyncBuddySelection();
  // Native actions refresh these captions when the selected buddy/server changes.
  // Shorten the actual label before GUIButton measures and wraps it; leave
  // action state, hints and delegates intact.
@@ -945,7 +973,7 @@ function LayoutFooter(Canvas C)
  X=Edge+Padding;
  Available=C.SizeX-2*(Edge+Padding)-5*Gap;
  if (Available<=0) return;
- Items[0]=StyledPage.co_BattleBuddyChoices;
+ Items[0]=None; // Reserved for the reference chat-key hints.
  Items[1]=StyledPage.b_BattleBuddyAction;
  Items[2]=StyledPage.b_FavoriteServerAction;
  Items[3]=StyledPage.b_Settings;
@@ -1134,6 +1162,8 @@ function bool InternalOnClick(GUIComponent Sender)
 		if (MY >= RowTop[i] && MY < RowBottom[i] && MX >= RowStartX[i] && MX <= RowEndX[i])
 		{
 			CardPRI = RowPRI[i];
+   BuddyPRI = CardPRI;
+   SyncBuddySelection();
 			return true;
 		}
 	return false;
