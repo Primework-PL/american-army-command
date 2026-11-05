@@ -3,6 +3,18 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-05 [MAC] Native nine-slice chrome implementation
+
+- Replaced AAOMenuStyle scanline surfaces/rings with generated AAOChrome textures and nine native Canvas tiles.
+  Normal/focused/active/disabled palettes retain existing RGB/alpha, radius6 and one-pixel inset outline.
+  Fixed corners/edges stretch only central regions. Existing GUI actions and geometry are unchanged.
+- Added tools/build-chrome.py: deterministic native RGBA textures, composited fill+border, no HTML overlay.
+  Nine draws/button instead of approximately39, with shared material per palette. Runtime FPS benefit unproven.
+- Four-palette pixel checks pass: symmetry, transparent outside corners, expected centre alpha, uniform
+  stretch regions. UCC fixture compiles2202 lines310 statements; fb90aa11,17114393 bytes.
+- Full npm test exit0 (/tmp/aac-nine-tests.log). New fixture NOT installed yet; isolated8945 still six-stage
+  diagnostic44e49d2a. Must verify visual sampling/seams, states, input and performance in running game.
+
 ## 2026-11-05 [MAC] Six-stage runtime identifies substantial chrome rendering cost
 
 - Installed profile44e49d2a on isolated8945, restarted local synthetic server, browser joined relay10.88.0.37.

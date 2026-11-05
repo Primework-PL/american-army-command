@@ -50,9 +50,11 @@ if '--layout-fixture' in sys.argv:
 # Native text is now a required part of AAOScore, not an optional overlay.
 subprocess.run([sys.executable,str(HERE/'tools/build-type.py')],check=True)
 subprocess.run([sys.executable,str(HERE/'tools/build-emblems.py')],check=True)
+subprocess.run([sys.executable,str(HERE/'tools/build-chrome.py')],check=True)
 generated=HERE/'build/type'
 shutil.copy(generated/'AAOType.uc',dst/'AAOType.uc')
 shutil.copy(generated/'AAOArt.uc',dst/'AAOArt.uc')
+shutil.copy(generated/'AAOChrome.uc',dst/'AAOChrome.uc')
 
 # Diagnostic instrumentation exists only in scratch sources and an explicitly named artifact.
 # Cycle isolated rendering stages every 20 seconds; preserve data and actions.
