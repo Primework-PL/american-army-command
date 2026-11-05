@@ -33,7 +33,9 @@ const map=(saved.map||arg('map','Urban_Assault')).replace(/\.aao$/i,'');
 const game=arg('game','AGP_Gameplay.AGP_GameTeamObjective');
 const extra=arg('options','');
 const relay=arg('relay','ws://127.0.0.1:8767/net');
-const tickRate=Math.max(5,Math.min(120,Number(arg('tickrate','30'))||30));
+// 64 ticks a second (owner, 5 Nov 2026, advice of a 2.5 server developer: "tickrate 64, maxclientrate 20000"); empty servers
+// sleep at AAC_IDLE_TICKRATE (see the main loop). --tickrate or AAC_TICKRATE override it.
+const tickRate=Math.max(5,Math.min(120,Number(arg('tickrate',process.env.AAC_TICKRATE||'64'))||64));
 if(!/^[A-Za-z0-9_]+$/.test(map)||!/^[A-Za-z0-9_.]+$/.test(game)||!/^(\?[A-Za-z0-9_.]+(=[A-Za-z0-9_.,\-]*)?)*$/.test(extra)){console.error('invalid --map, --game or --options');process.exit(2);}
 const stamp=()=>new Date().toISOString().slice(11,19);
 // The engine prints the server status ('<map>: <file> (N players)') every second; repeat it only when it changes.
@@ -118,6 +120,9 @@ if(process.env.AAC_REQUIRE_AUTH!=='1'){try{armyOps=fs.readFileSync(resolveFile('
  for(const sec of ['AGP_Gameplay.AGP_GameMultiPlayer','AGP_Gameplay.AGP_GameTeamObjective'])armyOps=setSectionKey(armyOps,sec,'bRequireAuthorization','False');
  // A player whose browser closed or crashed leaves after 30 s instead of the original 180 s (the slot frees quickly);
  // first connects keep a long timeout, browser map loads take time.
+ // Network update rate and bandwidth (2.8.5 defaults: 20 updates a second, 10000 / 15000 bytes per client): the engine sends
+ // every tick and up to 20000 bytes/s per player, the client's own ConfiguredInternetSpeed is 20000 from the launcher.
+ {const rate=String(process.env.AAC_CLIENT_RATE||'20000');for(const [k,v] of [['NetServerMaxTickRate',String(tickRate)],['LanServerMaxTickRate',String(tickRate)],['MaxClientRate',rate],['MaxInternetClientRate',rate]])armyOps=setSectionKey(armyOps,'IpDrv.TcpNetDriver',k,v);}
  armyOps=setSectionKey(armyOps,'IpDrv.TcpNetDriver','ConnectionTimeout',process.env.AAC_CONNECTION_TIMEOUT||'30.0');armyOps=setSectionKey(armyOps,'IpDrv.TcpNetDriver','InitialConnectTimeout','600.0');
  // Round length in minutes (owner: 3 for now, later per server from the admin console).
  for(const sec of ['AGP_Gameplay.AGP_GameTeamObjective','Engine.GameInfo'])armyOps=setSectionKey(armyOps,sec,'TimeLimit',process.env.AAC_TIME_LIMIT||(ffaOn()?'20':'3'));

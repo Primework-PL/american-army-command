@@ -842,7 +842,7 @@ const SETTINGS_TABS=[
    {k:'serverRefresh',type:'select',label:'refresh_server_list',hint:'how_often_the_launcher_fetches_a_new_list_of_ser',opts:[['1','every_minute'],['2','every_2_minutes'],['5','every_5_minutes'],['manual','manual_only']]},
    {k:'fpsBar',web:true,type:'check',label:'fpsBarLabel',hint:'fpsBarHint'},{k:'fpsOverlay',web:true,type:'check',label:'fpsOverlayLabel',hint:'fpsOverlayHint'}]},
   {h:'network',rows:[
-   {k:'networkSpeed',type:'seg',label:'network_speed',hint:'high_sends_more_updates_per_second_pick_it_on_a_',opts:[['standard','Standard'],['high','high']],note:v=>'ConfiguredInternetSpeed='+(v==='high'?20000:10000)}]}]},
+   {k:'networkSpeed',type:'seg',label:'network_speed',hint:'high_sends_more_updates_per_second_pick_it_on_a_',opts:[['standard','Standard'],['high','high']],note:v=>'ConfiguredInternetSpeed='+(v==='high'?25000:20000)}]}]},
  {id:'ini',label:'ini_files'},{id:'files',label:'game_files'}];
 const ROW_BY_KEY={};
 function i18nEl(tag,cls,key){const e=el(tag,cls,t(key));e.dataset.i18n=key;return e;}
@@ -1005,12 +1005,12 @@ function lanUserIni(text,name){const set=(k,v)=>{const re=new RegExp('^'+k+'=.*$
 const fetchText=async u=>{try{const r=await fetch(u);return r.ok?await r.text():null;}catch{return null;}};
 async function iniOverrides(s){const out={},D=DEFAULTS;
  // User.ini: player name, mouse and network options.
- const userChanged=s.mouseSensitivity!=D.mouseSensitivity||s.invertMouse!==D.invertMouse||s.networkSpeed!==D.networkSpeed;
+ const userChanged=true;   // the network speed below is always written (owner, 5 Nov 2026: smooth movement)
  let user=s.ini?.['User.ini']||((me||userChanged)?await fetchText('/User.ini'):null);
  if(user!=null){if(me)user=lanUserIni(user,me.username);
   if(s.mouseSensitivity!=D.mouseSensitivity)user=setIniKey(user,'Engine.PlayerInput','MouseSensitivity',Number(s.mouseSensitivity).toFixed(6));
   if(s.invertMouse!==D.invertMouse)user=setIniKey(user,'Engine.PlayerInput','bInvertMouse',s.invertMouse?'True':'False');
-  if(s.networkSpeed!==D.networkSpeed)user=setIniKey(user,'Engine.Player','ConfiguredInternetSpeed',s.networkSpeed==='high'?'20000':'10000');
+  user=setIniKey(user,'Engine.Player','ConfiguredInternetSpeed',s.networkSpeed==='high'?'25000':'20000');
   user=setSectionKey(user,'AAO285UI.AAOScore','Lang','en');
   out['User.ini']=user;}
  // ArmyOps.ini: resolution, textures, volumes.
@@ -1184,7 +1184,8 @@ function nativeSettings(s){const D=DEFAULTS,set=[],A='ArmyOps.ini',U='User.ini',
   push(A,'ALAudio.ALAudioSubsystem','SoundVolume',Math.min(1,mv*ev).toFixed(6));push(A,'ALAudio.ALAudioSubsystem','MusicVolume',Math.min(1,mv*uv).toFixed(6));}
  push(U,'Engine.PlayerInput','MouseSensitivity',Number(s.mouseSensitivity??D.mouseSensitivity).toFixed(6));
  push(U,'Engine.PlayerInput','bInvertMouse',(s.invertMouse??D.invertMouse)?'True':'False');
- if(s.networkSpeed!==D.networkSpeed)push(U,'Engine.Player','ConfiguredInternetSpeed',s.networkSpeed==='high'?'20000':'10000');
+ // always: the 2.8.5 default 9636 bytes/s made movement choppy on busy servers (owner, 5 Nov 2026); servers allow 20000
+ push(U,'Engine.Player','ConfiguredInternetSpeed',s.networkSpeed==='high'?'25000':'20000');
  return {base:s.ini||{},set};}
 // The files as the game left them go to the account (only when they changed), for the next start here or in the browser.
 function iniWinDrv(text){const m=/^\[WinDrv\.WindowsClient\]\s*$([\s\S]*?)(?=^\[|(?![\s\S]))/m.exec(String(text||''));const v=k=>((new RegExp('^'+k+'\\s*=\\s*(.*)$','mi')).exec(m?m[1]:'')||[])[1]?.trim();
