@@ -3,6 +3,25 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-05 [MAC] Deathmatch: no weapon-less spawns, weapon choice, original game sees everyone as an enemy; 0.2.6 built
+
+- Owner: respawned without a weapon (critical). Log: the late-join path spawned him one second BEFORE his team was set
+  (PRI.Team was not 0/1 yet) with a written StartSpot -> no class -> no weapon ("CanSprint Accessed None 'Weapon'").
+  ffa-mode: late join only with Team.TeamIndex 0/1; after every respawn the class is applied with the game's own
+  HumanController.AdminForceClass(Who, WhichClass) (disassembled: R = ClassRifleman, AR = ClassAutomaticRifleman,
+  S24 = M24); any living player without a weapon for 3 s gets his class. Local: "respawned ... -> R (respawn)",
+  M16 in hand. Choice by chat r / ar / s (default r, private ClientMessage on first spawn): NOT verified - console
+  "say" in the headless test never reaches the chat log; test with real chat.
+- Original game: aao285-run.exe --ffa (desktop adds it for servers named Deathmatch / FFA) searches the game's memory
+  for Engine.PlayerReplicationInfo.IsFriend (signature from `aao285-ucc sig`, 184 bytes, 4-byte operands masked) and
+  copies "return Other == self" over "return Team == otherTeam". Built with wine-mono mcs (x64) on the MAC; tested with
+  the real ArmyOps.exe under the Mac Wine runtime: "busy refusals removed (10 script blocks patched)", "free-for-all:
+  everyone else is an enemy (IsFriend patched, 1)". Mac runner passes extra helper args now. Dead-body LifeSpan is
+  browser-only so far. Classic (XP) not done.
+- Desktop 0.2.6 built (mac arm64 2e5f1f6b..., mac x64 d6f59283..., linux df3247c9..., Setup.exe 52db02e9..., Setup zip
+  6a77bec7...), uploaded to /var/www/aao285/downloads, hashes checked. latest.json + live links NOT switched yet
+  (needs the owner's OK). Server side (ffa-mode weapon classes) NOT deployed yet.
+
 ## 2026-11-05 [MAC] Windows 0.2.5 built on the MAC and released (owner asked; PC had not built it yet)
 
 - Built on the MAC from main: `npx electron-builder --win nsis zip --x64 -c.win.signAndEditExecutable=true`, rcedit
