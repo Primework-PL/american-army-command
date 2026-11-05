@@ -6,6 +6,13 @@ from PIL import Image, ImageDraw
 HERE=Path(__file__).resolve().parents[1]
 OUT=HERE/'build/type';OUT.mkdir(parents=True,exist_ok=True)
 SOURCE=HERE.parents[2]/'design/ingame-ui/assets/flags'
+COUNTRY_NAMES = {
+    'AT':'Austria', 'BE':'Belgium', 'BR':'Brazil', 'CZ':'Czechia',
+    'DE':'Germany', 'FI':'Finland', 'FR':'France', 'GB':'United Kingdom',
+    'HU':'Hungary', 'IT':'Italy', 'LT':'Lithuania', 'NL':'Netherlands',
+    'PL':'Poland', 'PT':'Portugal', 'RO':'Romania', 'SE':'Sweden',
+    'UA':'Ukraine', 'US':'United States',
+}
 imports=[];defaults=[]
 for i,path in enumerate(sorted(SOURCE.glob('*.svg'))):
     root=ET.parse(path).getroot()
@@ -47,13 +54,23 @@ for i,path in enumerate(sorted(SOURCE.glob('*.svg'))):
     imports.append(f'#exec TEXTURE IMPORT NAME={name} FILE="Textures\\{name}.tga" GROUP="Flags" MIPS=OFF FLAGS=2')
     defaults.extend([f' Code({i})="{path.stem.upper()}"',f" Atlas({i})=Texture'AAO285UI.Flags.{name}'"])
 count=len(defaults)//2
+for i,path in enumerate(sorted(SOURCE.glob('*.svg'))):
+    defaults.append(f' CountryLabel({i})="{COUNTRY_NAMES[path.stem.upper()]}"')
 assert count==18,'Review the flag collection before changing the native lookup'
 code='''// Generated from design/ingame-ui/assets/flags. Unknown countries draw nothing.
 class AAOFlags extends Object;
 '''+ '\n'.join(imports)+f'''
 var string Code[{count}];
+var string CountryLabel[{count}];
 var Texture Atlas[{count}];
 var FinalBlend Blend[{count}];
+static function string CountryName(string Country)
+{{
+ local int I;
+ for (I=0;I<{count};I++)
+  if (default.Code[I] == Caps(Country)) return default.CountryLabel[I];
+ return "";
+}}
 static function bool HasFlag(string Country)
 {{
  local int I;

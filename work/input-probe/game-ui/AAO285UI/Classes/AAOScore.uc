@@ -774,8 +774,9 @@ function Stat(Canvas C, float X, float Y, float W, string Label, string Value)
 function DrawCard(Canvas C, float L, float T0, float W, float H)
 {
  local PlayerReplicationInfo P;
- local int R, I;
- local float AnchorY, CW;
+ local int R, I, Slot;
+ local string Country, Details, TeamText;
+ local float AnchorY, CW, DetailsX;
  local Texture Icon;
  local color Surface, AvatarColor;
  P = CardPRI;
@@ -814,6 +815,21 @@ function DrawCard(Canvas C, float L, float T0, float W, float H)
  Txt(C, Fit(C, RankName[R] $ " | Honor " $ string(P._iTrust), CardW - 122), CardL + 108, CardT + 46, cText2);
  if (IsDev(P)) Txt(C, "DEV", CardL + 16, CardT + 78, cDev);
  else if (P.bAdmin) Txt(C, "ADMIN", CardL + 16, CardT + 78, cGold);
+ // Use the same replicated identity as the row. Never infer a country from a name.
+ Country = "";
+ Slot = CountSlot(P);
+ if (Slot >= 0) Country = SharedState.GetCountry(Slot);
+ Details = class'AAOFlags'.static.CountryName(Country);
+ TeamText = "";
+ if (P.bIsSpectator || P.bOnlySpectator) TeamText = "Spectator";
+ else if (P.Team != None && P.Team.TeamIndex < 2)
+  TeamText = TeamLabel(P.Team.TeamIndex, "");
+ if (Details != "" && TeamText != "") Details = Details $ " | ";
+ Details = Details $ TeamText;
+ DetailsX = CardL + 82;
+ if (class'AAOFlags'.static.Draw(C, Country, DetailsX, CardT + 80, 255))
+  DetailsX += 24;
+ Txt(C, Fit(C, Details, CardL + CardW - 14 - DetailsX), DetailsX, CardT + 78, cText2);
  BackL = CardL + CardW - 32; BackT = CardT + 8;
  BackR = CardL + CardW - 8; BackB = CardT + 32;
  Txt(C, "X", BackL + 6, BackT + 4, cMuted);

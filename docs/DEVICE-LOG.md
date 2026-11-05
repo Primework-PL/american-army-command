@@ -3,6 +3,12 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-05 [MAC] Native player card country/team metadata built
+
+- Card now draws the replicated country flag and English country name beside the actual team label, or Spectator for either game spectator flag. Uses CountSlot/GetCountry (same source as roster), not name/IP inference. Unknown country stays hidden; missing team has no invented fallback. Long metadata fits available card width; staff marker retains its separate area.
+- Flag generator adds English labels for the18 supplied country assets. First compile rejected a variable declaration after a function; corrected declaration ordering. Final fixture compile PASS:4978018ccc6d2ae01228fd270e3ff80dc5cc603aa678ab2a859a49cede504c38,18541280bytes; /tmp/aac-card-country-build.log. Root npm test PASS /tmp/aac-card-country-tests.log, diff check PASS.
+- Built only: not installed into isolated runtime yet. Next verify known/missing country, spectator and team cards at actual1680x1050 and1024x768. Live local runtime remains634506; no public deployment. Card actions and full visual fidelity remain incomplete.
+
 ## 2026-11-05 [MAC] Actual 1680x1050 native scoreboard verified
 
 - Rejoined same isolated fixture after launcher resolution change. Read-only DOM canvas reports1680x1050 (not a viewport-only resize). Score screenshot /tmp/aac-score-1680x1050.png shows centered panel/margins,10visible rows per team, aligned emblems without Alive/TOTAL, full stat columns, local YOU row and real class icons.
