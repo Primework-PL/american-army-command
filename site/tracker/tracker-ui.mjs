@@ -41,7 +41,7 @@ export const JACKET_KEYS=['jkTabOverview','jkTabStats','jkTabMatches','jkTabMeda
  'jkRounds','jkHours','jkTrackerPos','jkWin','jkLoss','jkDraw','jkModeLevel','jkMoreSoon',
  'jkHeadshots','jkGrenadeKills','jkBestRound','jkMultiRounds','jkObjectives','jkWins','jkCatAll','jkCatCombat','jkCatObjectives','jkCatCareer','jkMapStars',
  'md_multiKill','mdd_multiKill','md_headhunter','mdd_headhunter','md_grenadier','mdd_grenadier','md_objective','mdd_objective','md_winner','mdd_winner',
- 'jkType','jkResult','jkPublicShort','jkRoundsMatches','jkWinRate','jkHsPct','jkTracked','jkLast5','jkLatestMedals','jkAllMedals','jkK3','jkK5','jkK10','jkKillsHour','jkMedalsOf','jkMapMaster','jkClan','jkStyle','jkStyle1','jkStyle2',
+ 'jkType','jkResult','jkPublicShort','jkRoundsMatches','jkWinRate','jkHsPct','jkTracked','jkLast5','jkLatestMedals','jkAllMedals','jkK3','jkK5','jkK10','jkKillsHour','jkMedalsOf','jkMapMaster','jkClan','jkScoreHour',
  'md_mmPlaced','mdd_mmPlaced','md_mmLevel','mdd_mmLevel','md_mmWins','mdd_mmWins','md_mapRounds','md_mapMulti','md_mapObjective','md_mapWins','md_mapHeadshots'];
 export const RANKED_KEYS=['tkrTab','tkrLead','tkrElo','tkrLevel','tkrMatches','tkrWld','tkrWin','tkrNone','tkrSeason'];TRACKER_KEYS.push(...RANKED_KEYS);TRACKER_KEYS.push(...JACKET_KEYS);
 const SVG='http://www.w3.org/2000/svg';
@@ -284,12 +284,7 @@ export function createTrackerUI(ctx){
 
  // Player profile: personnel jacket
  let jacketReq=0,jacketTab='overview';
- // Two looks of the jacket (owner, 5 Nov 2026): 1 = tabs on the classic jacket, 2 = 1:1 the design proposal
- // (design/profile-v2-proposal.html). The choice stays in this browser.
- let jacketLast=null;
- const jacketStyle=()=>{try{return localStorage.getItem('aao.jacketStyle')==='v2'?'v2':'v1';}catch{return 'v1';}};
- const styleSwitch=()=>{const w=el('div','jk-style');w.appendChild(i18nEl('span','label','jkStyle'));for(const [k,key] of [ ['v1','jkStyle1'],['v2','jkStyle2']]){const b=i18nEl('button',jacketStyle()===k?'on':'',key);b.type='button';b.setAttribute('aria-pressed',String(jacketStyle()===k));
-  b.onclick=()=>{try{localStorage.setItem('aao.jacketStyle',k);}catch{}if(jacketLast)renderJacket(jacketLast.box,jacketLast.name);};w.appendChild(b);}return w;};
+ let jacketLast=null;  // the jacket on screen (kept for a re-render)
  async function renderJacket(box,name){const req=++jacketReq;jacketLast={box,name};
   let p;try{p=name===DEMO_NAME?demoPlayer():await api('stats/player/'+encodeURIComponent(name));}catch(err){if(req!==jacketReq)return;box.replaceChildren(i18nEl('p','eyebrow','tracker'),panel('','',emptyEl(err.status===404?'noSuchPlayer':'statsUnavailable')));return;}
   if(req!==jacketReq)return;const s=p.stats,u=me(),own=!!u&&u.username===p.name;
@@ -381,7 +376,7 @@ export function createTrackerUI(ctx){
   const lnBtn=btnEl('btn-outline btn-xs','copy_link',()=>copyText(lnBtn,url));const bRow=el('div','btn-line');bRow.append(bbBtn,lnBtn);
   side.appendChild(panel('',i18nEl('h2','','player_banner'),banner,i18nEl('p','hint','bannerHint'),bRow));
   side.insertBefore(pacPanel(p.name,panel),side.firstChild);
-  if(jacketStyle()==='v2'){
+  {
   // ===== Layout 1:1 with design/profile-v2-proposal.html (owner, 5 Nov 2026) =====
   side.querySelector('.mm-jacket')?.remove();   // matchmaking has its own card and header box now
   side.querySelector('.medals-panel')?.remove(); // medals: Latest medals card + Medals tab
@@ -490,18 +485,32 @@ export function createTrackerUI(ctx){
   views.medals=[mPanel];
   // --- MAPS: a card per map with its numbers and its 5 medals ---
   const MAPI=[['mapRounds','rounds',[100,500,1000]],['mapMulti','bestRound',[3,5,10]],['mapObjective','objectives',[10,50,200]],['mapWins','wins',[25,100,250]],['mapHeadshots','headshots',[50,250,1000]]];
+  // Maps (owner 5 Nov: a list, each row opens a panel with the map's data and its 5 medals)
   const mapsCard=el('section','jk-card');{const hd=el('div','jk-chead');const q=el('input','input input-s');q.type='search';q.placeholder=t('enter_a_map_name');q.setAttribute('aria-label',q.placeholder);hd.append(el('h2','',t('mapsN',{n:p.maps.length})),q);
-   const g=el('div','jk-maps');const draw=()=>{const list=p.maps.filter(m=>!q.value.trim()||m.map.toLowerCase().includes(q.value.trim().toLowerCase()));
-    if(!p.maps.length)return g.replaceChildren(emptyEl('noMapsYet'));if(!list.length)return g.replaceChildren(emptyEl('noMapMatch'));
-    g.replaceChildren(...list.map(m=>{const meds=m.medals||MAPI.map(([id,k,st])=>{const v=Number(m[k])||0;return {id,tier:st.filter(x=>v>=x).length,value:v,steps:st};});const stars=meds.reduce((a,x)=>a+x.tier,0);
-     const c=el('div','jk-mapcard');const head=el('a','jk-maphead');head.href=ctx.hrefMap?ctx.hrefMap(m.map):'#';head.title=t('mapRankingOf',{m:m.map});const th=ctx.mapThumbEl(m.map);th.classList.add('jk-mapbg');
-     head.append(th,el('h3','',m.map),el('span','jk-tag '+(stars>=15?'jk-tag-gold':'jk-tag-dim')+' jk-mast',stars>=15?t('jkMapMaster'):stars+' / '+meds.length*3));
-     const nums=el('div','jk-mapnums');for(const [v,key,col] of [ [fmtN(m.score),'score','var(--aac-gold-text)'],[fmtN(m.kills),'kills','var(--aac-online)'],[m.deaths==null?'-':fmtN(m.deaths),'deaths','var(--aac-error-text)'],[fmtKD(m.kd),'kdLabel',''],[fmtN(m.rounds),'jkRounds',''],[hm(m.seconds),'time','']]){const x=el('div');const b=el('b','mono',v);if(col)b.style.color=col;x.append(b,i18nEl('span','',key));nums.appendChild(x);}
-     const body3=el('div','jk-mapbody');body3.appendChild(nums);
-     for(const x of meds){const r=el('div','jk-mmrow');const em=el('div','jk-mmem');em.innerHTML=medalEmblem(x.id,x.tier);const next=x.steps[Math.min(x.tier,x.steps.length-1)];
-      const nm2=el('div','jk-mmnm');nm2.append(t(MEDAL_TEXT[x.id][0]),el('small','mono',nf(x.value)+' / '+nf(next)));const pips=el('div','mm-pips');for(let i=0;i<3;i++)pips.appendChild(el('b',i<x.tier?'t'+(i+1):''));r.append(em,nm2,pips);body3.appendChild(r);}
-     c.append(head,body3);return c;}));};
-   q.oninput=draw;draw();mapsCard.append(hd,g);}
+   const list=el('div','jk-mlist');let open=null;
+   const medsOf=m=>m.medals||MAPI.map(([id,k,st])=>{const v=Number(m[k])||0;return {id,tier:st.filter(x=>v>=x).length,value:v,steps:st};});
+   const perH=(v,sec)=>sec>=3600?nf(Math.round(v/(sec/3600))):'-';
+   const draw=()=>{const qs=q.value.trim().toLowerCase();const ms=p.maps.filter(m=>!qs||m.map.toLowerCase().includes(qs));
+    if(!p.maps.length)return list.replaceChildren(emptyEl('noMapsYet'));if(!ms.length)return list.replaceChildren(emptyEl('noMapMatch'));
+    const head=el('div','jk-mrow jk-mrow-head');for(const [k,c] of [ ['map_2',''],['score','r'],['kills','r'],['deaths','r'],['kdLabel','r'],['jkRounds','r'],['time','r'],['jkMapMedals','']])head.appendChild(i18nEl('span','label '+c,k));head.prepend(el('span'));head.appendChild(el('span'));
+    list.replaceChildren(head,...ms.map(m=>{const meds=medsOf(m),stars=meds.reduce((a,x)=>a+x.tier,0),isOpen=open===m.map;
+     const item=el('div','jk-mitem'+(isOpen?' open':''));const row=el('button','jk-mrow');row.type='button';row.setAttribute('aria-expanded',String(isOpen));
+     const mini=el('span','jk-mmini');for(const x of meds){const e2=el('span','');e2.innerHTML=medalEmblem(x.id,x.tier);mini.appendChild(e2);}mini.appendChild(el('span','jk-stars mono'+(stars>=meds.length*3?' full':''),stars+' / '+meds.length*3));
+     const chev=el('span','jk-chev');chev.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+     row.append(ctx.mapThumbEl(m.map),el('span','jk-mname',m.map),el('span','mono r jk-sc',fmtN(m.score)),el('span','mono r jk-kc',fmtN(m.kills)),el('span','mono r jk-dc',m.deaths==null?'-':fmtN(m.deaths)),kdEl(m.kd,'r'),el('span','mono r',fmtN(m.rounds)),el('span','mono r',hm(m.seconds)),mini,chev);
+     // details: a banner with the map picture, numbers per hour and the medals with progress
+     const det=el('div','jk-mdet');const inner=el('div','jk-mdet-in');
+     const ban=el('div','jk-mban');const bg=ctx.mapThumbEl(m.map);bg.classList.add('jk-mapbg');const bt=el('div','jk-mbant');const ln=el('a','jk-mlink',t('mapRankingOf',{m:m.map}));ln.href=ctx.hrefMap?ctx.hrefMap(m.map):'#';
+     bt.append(el('h3','',m.map),el('span','jk-mapn',m.lastAt?t('last_seen')+' '+dateTime(m.lastAt)+(m.lastServer?' · '+m.lastServer:''):''),ln);ban.append(bg,bt,el('span','jk-tag '+(stars>=15?'jk-tag-gold':'jk-tag-dim')+' jk-mast',stars>=15?t('jkMapMaster'):stars+' / '+meds.length*3));
+     const nums=el('div','jk-mnums');for(const [v,key,col] of [ [perH(m.score,m.seconds),'jkScoreHour','var(--aac-gold-text)'],[perH(m.kills,m.seconds),'jkKillsHour','var(--aac-online)'],[fmtN(m.bestRound),'jkBestRound',''],[fmtN(m.headshots),'jkHeadshots',''],[fmtN(m.objectives),'jkObjectives',''],[fmtN(m.wins),'jkWins','']]){const x=el('div');const b=el('b','mono',v);if(col)b.style.color=col;x.append(b,i18nEl('span','',key));nums.appendChild(x);}
+     const mg=el('div','jk-mmeds');for(const x of meds){const done=x.tier>=x.steps.length,next=x.steps[Math.min(x.tier,x.steps.length-1)];const r=el('div','jk-mmed'+(x.tier?' earned':''));const em=el('div','jk-mmem');em.innerHTML=medalEmblem(x.id,x.tier);
+      const tx=el('div','jk-mmtx');const top=el('div','jk-mmtop');top.append(el('span','',t(MEDAL_TEXT[x.id][0])),el('span','mono jk-mmv',nf(Math.min(x.value,next))+' / '+nf(next)));
+      const pips=el('div','mm-pips');for(let i=0;i<3;i++)pips.appendChild(el('b',i<x.tier?'t'+(i+1):''));tx.append(top,meterEl(done?100:100*Math.min(x.value,next)/next,'var(--aac-gold)'),pips);r.append(em,tx);mg.appendChild(r);}
+     inner.append(ban,nums,mg);det.appendChild(inner);
+     row.onclick=()=>{const was=item.classList.contains('open');for(const o of list.querySelectorAll('.jk-mitem.open')){o.classList.remove('open');o.querySelector('.jk-mrow').setAttribute('aria-expanded','false');}
+      if(!was){item.classList.add('open');row.setAttribute('aria-expanded','true');open=m.map;}else open=null;};
+     item.append(row,det);return item;}));};
+   q.oninput=draw;draw();mapsCard.append(hd,list);}
   views.maps=[mapsCard];
   // --- FRIENDS ---
   const fCard=el('section','jk-card');{const hd=el('div','jk-chead');hd.appendChild(i18nEl('h2','','jkTabFriends'));fCard.appendChild(hd);const fr=p.friends||[];
@@ -513,88 +522,8 @@ export function createTrackerUI(ctx){
   const body=el('div','jk-body');
   const showTab=k=>{if(!views[k])k='overview';jacketTab=k;for(const b of tabBar.children)b.setAttribute('aria-selected',String(b.dataset.tab===k));body.replaceChildren(...views[k]);if(k==='stats')window.dispatchEvent(new Event('resize'));};
   for(const [k,key,n] of TABS){const b=el('button','jk-tab');b.type='button';b.setAttribute('role','tab');b.dataset.tab=k;b.appendChild(i18nEl('span','',key));if(n)b.appendChild(el('small','mono',n));b.onclick=()=>showTab(k);tabBar.appendChild(b);}
-  tabBar.appendChild(styleSwitch());
   box.replaceChildren(hero,idc,body);box.classList.add('jk-page');showTab(jacketTab);return;}
-  mapsPanel.classList.add('maps-wide');
-  box.classList.remove('jk-page');
-  const book0=p.medalBook||(p.medals||[]).map(m=>({id:m.id,tier:m.tier||3,value:m.value,steps:[]}));
-  // matchmaking medals from this season's ratings: placed in any mode, best level 4 / 7 / 10, wins 10 / 50 / 200
-  const mmR=Object.values(p.ranked?.ratings||{}),mmBest=Math.max(0,...mmR.map(r=>r.level||0)),mmWinsN=mmR.reduce((a,r)=>a+(r.wins||0),0);
-  const book=p.ranked?[...book0,{id:'mmPlaced',tier:mmR.some(r=>r.elo!=null)?3:0,value:0,steps:[]},{id:'mmLevel',tier:[4,7,10].filter(x=>mmBest>=x).length,value:mmBest,steps:[4,7,10]},
-   {id:'mmWins',tier:[10,50,200].filter(x=>mmWinsN>=x).length,value:mmWinsN,steps:[10,50,200]}]:book0,earnedN=book.filter(m=>m.tier>0).length;
-  // Hero: banner strip with up to 3 medals (highest tier first) like a showcase
-  const hero=el('div','jk-hero'),show=el('div','jk-showcase');
-  for(const m of [...book].filter(m=>m.tier>0).sort((a,b)=>b.tier-a.tier||(b.steps.length?1:0)-(a.steps.length?1:0)).slice(0,3)){const x=el('span','jk-slot');x.innerHTML=medalEmblem(m.id,m.tier);x.title=t(MEDAL_TEXT[m.id][0])+(m.steps.length?' · '+t(TIER_TEXT[m.tier]):'');show.appendChild(x);}
-  hero.appendChild(show);
-  // Matchmaking box next to the honor box (best placed mode; placement count otherwise)
-  const rd=p.ranked,modes=rd?.ratings?Object.entries(rd.ratings):[];const best=modes.filter(([,r])=>r.elo!=null).sort((a,b)=>b[1].elo-a[1].elo)[0];
-  const levelBadge=lv=>el('span','tkr-lv mono tkr-lv'+(lv||0),lv?String(lv):'-');
-  const mmBox=el('div','honor-box jk-mmbox');{const hh2=el('div','between');hh2.append(i18nEl('span','label','jkMM'),el('span','label hb-pos',rd?.season?.name||''));
-   const line=el('div','honor-line');if(best){const [mode,r]=best;const txt=el('div','honor-bar');txt.append(el('span','mono jk-elo',nf(r.elo)+' Elo'),el('span','hint',t('jkModeLevel',{m:mode,l:r.level})+(r.peak?' · '+t('jkPeak',{n:nf(r.peak)}):'')));line.append(levelBadge(r.level),txt);}
-   else{const pl=modes.find(([,r])=>r.matches>0);const txt=el('div','honor-bar');txt.append(el('span','hint',pl?t('jkPlacementLeft',{n:pl[1].placementLeft,m:pl[0]}):t('jkMMNone')));line.append(levelBadge(0),txt);}
-   mmBox.append(hh2,line);}
-  {const boxes=el('div','jk-boxes');hb.replaceWith(boxes);boxes.append(hb,mmBox);}
-  // Tabs
-  const TABS=[ ['overview','jkTabOverview'],['stats','jkTabStats'],['matches','jkTabMatches'],['medals','jkTabMedals',earnedN+' / '+book.length],['maps','jkTabMaps',String(p.maps.length)],['friends','jkTabFriends',String((p.friends||[]).length)]];
-  const tabBar=el('div','jk-tabs');tabBar.setAttribute('role','tablist');const views={};
-  // Overview: tiles, public servers + matchmaking cards, recent matches, side column
-  const recentPanel=el('section','panel');{const hd=el('div','panel-head');const more=el('button','btn btn-outline btn-xs',t('jkFullHistory'));more.type='button';more.onclick=()=>showTab('matches');hd.append(i18nEl('h2','','jkRecent'),more);
-   const list=el('div','match-list');const rows=[...p.matches.slice(0,5).map(m=>({at:m.at,server:m.server,map:m.map,kd:m.kills+' / '+m.deaths,score:fmtN(m.score),mm:false})),
-    ...((rd?.matches)||[]).filter(m=>m.status==='finished').slice(0,5).map(m=>({at:m.at,server:'Ranked '+m.mode,map:m.map,kd:m.kills==null?'-':m.kills+' / '+m.deaths,score:m.score?m.score[0]+' : '+m.score[1]:'-',mm:true,outcome:m.outcome,delta:m.delta}))].sort((a,b)=>b.at-a.at).slice(0,6);
-   if(!rows.length)list.appendChild(emptyEl('noMatchesYet'));
-   for(const m of rows){const r=el('div','hrow jk-rrow'+(m.outcome?' res-'+m.outcome:''));const w=el('div','who');w.append(el('span','sm',m.server),el('span','hint',m.map));
-    const ty=el('span','jk-type '+(m.mm?'mm':'pub'),m.mm?t('jkMM'):t('jkPublic'));const d=el('span','mono r jk-delta'+(m.delta>0?' up':m.delta<0?' down':''),m.delta==null?'':(m.delta>0?'+':'')+m.delta);
-    r.append(ctx.mapThumbEl(m.map),w,ty,el('span','hint',dateTime(m.at)),el('span','mono r',m.score),el('span','mono r',m.kd),d);list.appendChild(r);}
-   recentPanel.append(hd,list);}
-  const pubCard=el('section','panel jk-mode');{const hd=el('div','panel-head');hd.append(i18nEl('h2','','jkPublic'));const big=el('div','jk-big');big.append(insignia(s.rank,48),(()=>{const x=el('div');x.append(el('div','jk-bign',s.rank.name),el('div','hint',t('honorN',{n:s.honor.level})));return x;})());
-   const kv=el('div','jk-kv');for(const [k,v] of [['jkRounds',nf(s.rounds)],['kdLabel',p.tracked?fmtKD(s.kd):'-'],['jkHours',nf(Math.round(s.hours))+' h'],['jkTrackerPos',p.positions?'#'+nf(p.positions.global):'-']]){const x=el('div');x.append(el('b','mono',v),i18nEl('span','',k));kv.appendChild(x);}
-   pubCard.append(hd,big,kv);}
-  const mmCard=el('section','panel jk-mode mm');{const hd=el('div','panel-head');hd.append(i18nEl('h2','','jkMM'),el('span','label',rd?.season?.name||''));mmCard.appendChild(hd);
-   if(!modes.some(([,r])=>r.matches>0))mmCard.appendChild(emptyEl('jkMMNone'));
-   else{const list=el('div','jk-modes');for(const [mode,r] of modes){if(!r.matches)continue;const row=el('div','jk-moderow');const nm=el('b','',mode);
-     const info=el('span','hint',r.elo!=null?nf(r.elo)+' Elo · '+r.wins+'-'+r.losses+'-'+r.draws:t('jkPlacementLeft',{n:r.placementLeft,m:mode}));row.append(levelBadge(r.level),nm,info);list.appendChild(row);}
-    const fin=((rd?.matches)||[]).filter(m=>m.outcome).slice(0,5);if(fin.length){const fm=el('div','jk-form');fm.appendChild(i18nEl('span','label','jkLast'));for(const m of fin)fm.appendChild(el('i','jk-'+m.outcome,t(m.outcome==='win'?'jkWin':m.outcome==='loss'?'jkLoss':'jkDraw')));list.appendChild(fm);}
-    mmCard.appendChild(list);}}
-  const split=el('div','jk-split');split.append(pubCard,mmCard);
-  const tiles2=el('div','stat-tiles');tiles2.append(tile('jkRounds',fmtN(s.rounds),'',p.tracked?nf(Math.round(s.hours))+' h':t('noRoundsShort')),tile('kdLabel',p.tracked?fmtKD(s.kd):'-',p.tracked?'kdv '+kdTier(s.kd):'',t('roundsN',{n:nf(s.rounds)})),tile('honor',String(s.honor.level),'',s.rank.name),tile('jkMedalsCount',String(earnedN),'sc',earnedN+' / '+book.length));
-  const ovMain=el('div','jacket-main');ovMain.append(recentPanel,commentsPanel(p.name,panel));const ovCols=el('div','jacket-cols');ovCols.append(ovMain,side);
-  views.overview=[tiles2,split,ovCols];
-  const cb=p.combat||{};const ctiles=el('div','stat-tiles jk-ctiles');
-  ctiles.append(tile('jkBestRound',fmtN(cb.bestRound),'k',t('jkMultiRounds',{a:nf(cb.multi3||0),b:nf(cb.multi5||0),c:nf(cb.multi10||0)})),tile('jkHeadshots',fmtN(cb.headshots),'',s.kills?Math.round(100*(cb.headshots||0)/s.kills)+'%':''),
-   tile('jkGrenadeKills',fmtN(cb.grenadeKills),'',''),tile('jkObjectives',fmtN(cb.objectives),'sc',''),tile('jkWins',fmtN(cb.wins),'',''));
-  views.stats=[tiles,ctiles,ind,dailyPanel];
-  // Matches: public servers (tracked) and ranked matches
-  const rkPanel=el('section','panel');{const hd=el('div','panel-head');hd.appendChild(i18nEl('h2','','jkRankedMatches'));rkPanel.appendChild(hd);
-   const ms=((rd?.matches)||[]);if(!ms.length)rkPanel.appendChild(emptyEl('jkMMNone'));else{const list=el('div','match-list');
-    for(const m of ms){const r=el('div','hrow jk-rrow'+(m.outcome?' res-'+m.outcome:''));const w=el('div','who');w.append(el('span','sm','Ranked '+m.mode+' #'+m.id),el('span','hint',m.map));
-     const d=el('span','mono r jk-delta'+(m.delta>0?' up':m.delta<0?' down':''),m.delta==null?'-':(m.delta>0?'+':'')+m.delta);
-     r.append(ctx.mapThumbEl(m.map),w,el('span','jk-type mm',m.outcome?t(m.outcome==='win'?'jkWin':m.outcome==='loss'?'jkLoss':'jkDraw'):m.status),el('span','hint',dateTime(m.at)),el('span','mono r',m.score?m.score[0]+' : '+m.score[1]:'-'),el('span','mono r',m.kills==null?'-':m.kills+' / '+m.deaths),d);list.appendChild(r);}
-    rkPanel.appendChild(list);}}
-  views.matches=[mhPanel,rkPanel];
-  // Medals: every medal with its progress (earned ones on top in their order)
-  const mPanel=el('section','panel');{const hd=el('div','panel-head');const pr=el('div','jk-prog');pr.append(el('span','mono',earnedN+' / '+book.length),meterEl(book.length?100*earnedN/book.length:0,'var(--aac-gold)'));hd.append(i18nEl('h2','','medals'),pr);
-   const grid=el('div','jk-medals'),cats=el('div','seg jk-cats');let cat='all';
-   const drawBook=()=>{grid.replaceChildren();for(const m of [...book].filter(m=>cat==='all'||MEDAL_CAT[m.id]===cat).sort((a,b)=>(b.tier>0)-(a.tier>0))){const tiered=m.steps.length>0,done=tiered?m.tier>=m.steps.length:m.tier>0,next=tiered?m.steps[Math.min(m.tier,m.steps.length-1)]:null;
-    const c=el('div','jk-medal'+(m.tier>0?' earned':' locked'));c.appendChild(el('div','jk-got',m.tier>0?t('jkEarned'):''));const em=el('div','jk-em');em.innerHTML=medalEmblem(m.id,tiered?m.tier:(m.tier>0?3:0));
-    c.append(em,el('div','jk-mt',t(MEDAL_TEXT[m.id][0])),el('div','jk-md',t(MEDAL_TEXT[m.id][1])));
-    if(tiered){const tr=el('div','jk-tiers');for(let i=0;i<m.steps.length;i++)tr.appendChild(el('b',i<m.tier?'t'+(i+1):''));c.appendChild(tr);
-     c.appendChild(meterEl(done?100:100*Math.min(m.value,next)/next,'var(--aac-gold)'));const ft=el('div','jk-mp mono');ft.append(el('span','',done?t('jkComplete'):t('jkNextTier',{t:t(TIER_TEXT[m.tier+1]),n:nf(next)})),el('span','',nf(Math.floor(Math.min(m.value,next)))+' / '+nf(next)));c.appendChild(ft);}
-    grid.appendChild(c);}};
-   for(const [k,key] of [ ['all','jkCatAll'],['combat','jkCatCombat'],['objectives','jkCatObjectives'],['career','jkCatCareer'],['mm','jkMM']]){if(k==='mm'&&!p.ranked)continue;
-    const b=i18nEl('button','btn',key);b.type='button';b.setAttribute('aria-pressed',String(k===cat));b.onclick=()=>{cat=k;for(const x of cats.children)x.setAttribute('aria-pressed',String(x===b));drawBook();};cats.appendChild(b);}
-   drawBook();mPanel.append(hd,cats,grid,i18nEl('p','hint','jkMoreSoon'));}
-  views.medals=[mPanel];
-  views.maps=[mapsPanel];
-  // Friends: cards linking to their jackets
-  const fPanel=el('section','panel');{const hd=el('div','panel-head');hd.appendChild(i18nEl('h2','','jkTabFriends'));fPanel.appendChild(hd);const fr=p.friends||[];
-   if(!fr.length)fPanel.appendChild(emptyEl('jkNoFriends'));else{const g=el('div','jk-friends');for(const n of fr){const a=el('a','jk-friend');a.href=ctx.hrefPlayer(n);const av2=el('span','avatar s64');ctx.paintAvatar(av2,{username:n});a.append(av2,el('span','jk-fn',n));g.appendChild(a);}fPanel.appendChild(g);}}
-  views.friends=[fPanel];
-  const body=el('div','jk-body');
-  const showTab=k=>{if(!views[k])k='overview';jacketTab=k;for(const b of tabBar.children)b.setAttribute('aria-selected',String(b.dataset.tab===k));body.replaceChildren(...views[k]);if(k==='stats')window.dispatchEvent(new Event('resize'));};
-  for(const [k,key,n] of TABS){const b=el('button','jk-tab');b.type='button';b.setAttribute('role','tab');b.dataset.tab=k;b.appendChild(i18nEl('span','',key));if(n)b.appendChild(el('small','mono',n));b.onclick=()=>showTab(k);tabBar.appendChild(b);}
-  tabBar.appendChild(styleSwitch());
-  head.appendChild(tabBar);
-  box.replaceChildren(i18nEl('p','eyebrow','personnelJacket'),hero,head,body);showTab(jacketTab);}
+  }
 
  // Tracker: Players / Ranks / Clans
  const rk={tab:'players',period:'all',country:'',map:'',q:'',page:1,sort:null};let rkReq=0,rkData=null,rkBox=null;const $=s=>rkBox.querySelector(s),$$=s=>[...rkBox.querySelectorAll(s)];

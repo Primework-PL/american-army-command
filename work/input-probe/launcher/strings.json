@@ -4911,16 +4911,8 @@
   "en": "Clan",
   "pl": "Klan"
  },
- "jkStyle": {
-  "en": "Look",
-  "pl": "Wygląd"
- },
- "jkStyle1": {
-  "en": "Style 1",
-  "pl": "Styl 1"
- },
- "jkStyle2": {
-  "en": "Style 2",
-  "pl": "Styl 2"
+ "jkScoreHour": {
+  "en": "Score per hour",
+  "pl": "Wynik na godzinę"
  }
 }
