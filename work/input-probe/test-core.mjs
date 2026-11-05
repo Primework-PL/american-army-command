@@ -74,6 +74,7 @@ export async function testEngine(read, clock={unixMs:()=>Date.now(),monotonicMs:
  const resolvePath=path=>{let value=path.replaceAll('/',sep);let parts=value.length>2&&value[1]===':'?[]:cwd.split(sep);for(const p of value.split(sep)){if(!p||p==='.')continue;if(p==='..'){if(parts.length<=2)return null;parts.pop();}else parts.push(p);}const key=parts.join(sep).toLowerCase();return directories.find(d=>d.toLowerCase()===key)||null;};
  const resolveFile=path=>{const value=path.replaceAll('/',sep);const parts=value.length>2&&value[1]===':'?[]:cwd.split(sep);for(const p of value.split(sep)){if(!p||p==='.')continue;if(p==='..'){if(parts.length<=2)return null;parts.pop();}else parts.push(p);}const full=parts.join(sep).toLowerCase(),prefix=(gameRoot+sep).toLowerCase();if(!full.startsWith(prefix))return null;const relative=full.slice(prefix.length).split(sep).join('/');return Object.keys(fileManifest).find(k=>k.toLowerCase()===relative)||null;};
  const get=a=>view.getUint32(a,true),put=(a,v)=>view.setUint32(a,v>>>0,true);
+ const liveNames=new Map(),liveLayouts=new Map();   // liveObjects caches (see liveObjects)
  let findDestination=0;const searches=createFileSearch({manifest:fileManifest,directories,root:gameRoot,resolveDirectory:resolvePath,writeData:item=>writeFindData(view,findDestination,item)});
  function attachPlatform(m){
   if(m.attached)return;
@@ -1141,17 +1142,24 @@ export async function testEngine(read, clock={unixMs:()=>Date.now(),monotonicMs:
     // so per-object work goes by address. Layout: UObject Outer +0x1c, Class +0x28; UStruct SuperField +0x38,
     // Children +0x4c; UField Next +0x3c; UProperty Offset +0x58; FString = TArray<TCHAR> (data, num). Replicated
     // properties written here reach the clients on the next net update like any script change.
-    liveObjects(className,propertyNames=[]){const objects=get(0x121ce98),count=get(0x121ce9c);const safe=p=>{try{return p?objectName(p):null;}catch{return null;}};
-     const layouts=new Map();const layout=cls=>{if(layouts.has(cls))return layouts.get(cls);let isA=false;const props={};
-      for(let c=cls,depth=0;c&&depth<16;c=get(c+0x38),depth++){if(safe(c)===className)isA=true;const seen=new Set();
-       for(let p=get(c+0x4c);p&&!seen.has(p)&&seen.size<1500;p=get(p+0x3c)){seen.add(p);const n=safe(p);if(propertyNames.includes(n)&&!props[n])props[n]={kind:safe(get(p+0x28)),offset:get(p+0x58)};}}
-      const r=isA?props:null;layouts.set(cls,r);return r;};
+    // Live objects of a class (and its subclasses) with a few property values. One call walks the whole object table, so
+    // the slow parts are cached across calls (5 Nov 2026: 16 ms a call held the deathmatch server ~115 ms every second):
+    // names per name index, checked against the name table entry; class layouts per class, checked against the class's
+    // name index (a class freed on a map change and its address reused is worked out again).
+    liveObjects(className,propertyNames=[]){const objects=get(0x121ce98),count=get(0x121ce9c);
+     const nameOf=p=>{if(!p)return null;try{const id=get(p+0x24);if(id>=get(0x1218e00))return null;const e=get(get(0x1218dfc)+id*4);const c=liveNames.get(id);if(c&&c[0]===e)return c[1];
+      const n=wide(e+12);liveNames.set(id,[e,n]);return n;}catch{return null;}};
+     const key=className+' '+propertyNames.join(' ');let layouts=liveLayouts.get(key);if(!layouts){layouts=new Map();liveLayouts.set(key,layouts);}
+     const layout=cls=>{const nid=get(cls+0x24),hit=layouts.get(cls);if(hit&&hit.nid===nid)return hit.props;let isA=false;const props={};
+      for(let c=cls,depth=0;c&&depth<16;c=get(c+0x38),depth++){if(nameOf(c)===className)isA=true;const seen=new Set();
+       for(let p=get(c+0x4c);p&&!seen.has(p)&&seen.size<1500;p=get(p+0x3c)){seen.add(p);const n=nameOf(p);if(propertyNames.includes(n)&&!props[n])props[n]={kind:nameOf(get(p+0x28)),offset:get(p+0x58)};}}
+      const r=isA?props:null;layouts.set(cls,{nid,props:r});return r;};
      const out=[];for(let i=0;i<count;i++){const o=get(objects+i*4);if(!o)continue;const cls=get(o+0x28);if(!cls)continue;const props=layout(cls);if(!props)continue;
       let top=o;for(let k=0;k<8&&get(top+0x1c);k++)top=get(top+0x1c);const values={};
       for(const [n,{kind,offset}] of Object.entries(props)){const at=o+offset;
        if(kind==='IntProperty')values[n]=view.getInt32(at,true);else if(kind==='StrProperty'){const d=get(at),len=get(at+4);values[n]=d&&len>0&&len<4096?wide(d):'';}
        else if(kind==='ByteProperty')values[n]=view.getUint8(at);else if(kind==='FloatProperty')values[n]=view.getFloat32(at,true);}
-      out.push({address:o,path:safe(top)+'.'+safe(o),values});}
+      out.push({address:o,path:nameOf(top)+'.'+nameOf(o),values});}
      return out;},
     setIntProperty(address,propertyName,value){const safe=p=>{try{return p?objectName(p):null;}catch{return null;}};
      for(let c=get(address+0x28),depth=0;c&&depth<16;c=get(c+0x38),depth++){const seen=new Set();
