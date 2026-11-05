@@ -49,6 +49,7 @@ var string BuddyAccount;
 var bool BuddyInitialized;
 var float BackL, BackT, BackR, BackB;
 var float CardL, CardT, CardW, CardH;
+var float CardBuddyL, CardBuddyT, CardBuddyW, CardBuddyH;
 
 function InitComponent(GUIController MyController, GUIComponent MyOwner)
 {
@@ -869,18 +870,24 @@ function DrawCard(Canvas C, float L, float T0, float W, float H)
  Stat(C, CardL + 14 + CW, CardT + 104, CW, "K / D", CountText(KillCount(P)) $ " / " $ CountText(DeathCount(P)));
  Stat(C, CardL + 14 + CW * 2, CardT + 104, CW, "Ping", string(int(P.Ping) * 4));
  SetFont(C, "AAFontSmall");
+ // Reference action grid: three equal columns, six-pixel gutters.
+ CardBuddyW = (CardW - 28 - 12) / 3;
+ CardBuddyL = CardL + 14 + CardBuddyW + 6;
+ CardBuddyT = CardT + 168; CardBuddyH = 36;
  ActionPalette = 3; ActionInk = cMuted;
  ActionCaption = "Battle Buddy";
  if (CardBuddyAvailable())
  {
   ActionPalette = 0; ActionInk = cText;
-  ActionCaption = class'AAOMenuStyle'.static.CompactCaption(StyledPage.b_BattleBuddyAction.Caption);
-  if (Controller.MouseX >= CardL + 14 && Controller.MouseX <= CardL + CardW - 14 &&
-      Controller.MouseY >= CardT + 168 && Controller.MouseY <= CardT + 200)
+  ActionCaption = "Battle Buddy";
+  if (Controller.MouseX >= CardBuddyL && Controller.MouseX <= CardBuddyL + CardBuddyW &&
+      Controller.MouseY >= CardBuddyT && Controller.MouseY <= CardBuddyT + CardBuddyH)
    ActionPalette = 1;
  }
- class'AAOChrome'.static.Draw(C, ActionPalette, CardL + 14, CardT + 168, CardW - 28, 32);
- Txt(C, Fit(C, ActionCaption, CardW - 48), CardL + 24, CardT + 175, ActionInk);
+ class'AAOChrome'.static.Draw(C, ActionPalette, CardBuddyL, CardBuddyT, CardBuddyW, CardBuddyH);
+ class'AAOType'.static.Draw(C, Caps(ActionCaption),
+  CardBuddyL + (CardBuddyW - class'AAOType'.static.Width(Caps(ActionCaption), 11, 0.4)) / 2,
+  CardBuddyT + (CardBuddyH - class'AAOType'.default.LineHeight[11]) / 2, 11, ActionInk, 0.4);
  Txt(C, "Click outside to close", CardL + 16, CardT + CardH - 30, cMuted);
 }
 
@@ -1201,7 +1208,8 @@ function bool InternalOnClick(GUIComponent Sender)
 	{
 		if (MX >= BackL && MX <= BackR && MY >= BackT && MY <= BackB)
   { CardPRI = None; return true; }
-  if (MX >= CardL + 14 && MX <= CardL + CardW - 14 && MY >= CardT + 168 && MY <= CardT + 200)
+  if (MX >= CardBuddyL && MX <= CardBuddyL + CardBuddyW &&
+      MY >= CardBuddyT && MY <= CardBuddyT + CardBuddyH)
   {
    if (CardBuddyAvailable())
     StyledPage.b_BattleBuddyAction.OnClick(StyledPage.b_BattleBuddyAction);

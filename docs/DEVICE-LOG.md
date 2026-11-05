@@ -3,6 +3,13 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-05 [MAC] Reference card action grid correction; runtime check incomplete
+
+- Compared supplied ingame-01-scoreboard.html: three equal action columns, 6px gutters,36px height. Corrected Battle Buddy from full-width temporary button to center column, using shared drawing/hit geometry and centered condensed caption. Other reference actions remain unimplemented.
+- Compile PASS3239lines:6ffb62e4a7cc2f999d9279812c29ff5d687143da839dbadc2930fdba0671c3f7,18549670bytes (/tmp/aac-card-grid-build.log). Root npm test exit0 (/tmp/aac-card-grid-tests.log); diff check PASS. New grid package NOT installed yet.
+- Installed previous a78799c9 full-reference preview into isolated runtime/files.json. Restarted only verified local PID27357; now PID27705/exec89951/relay10.88.0.128, LOCAL REFERENCE UI TEST, honor/badge sync disabled. Full reference names/Alive top-alignment rendered in Chrome at original canvas1024x768. Public services untouched.
+- Card click not verified: start-of-round transition closed menu; later clicks while captured moved camera instead of opening card. Need retest unlocked pointer and card before claiming action working. Screenshot /tmp/aac-reference-preview-buddy-check.png; browser tab1960151567 retained. Do not infer service success from compiler/tests.
+
 ## 2026-11-05 [MAC] Native player-card Battle Buddy action built
 
 - Card now draws an action using native chrome and routes an intentional click through the original Battle Buddy button delegate. Revalidates selected PRI presence, non-self identity, nonempty AuthUserName, matching native combo selection and native enabled state at click time. Synthetic preview actors remain ineligible.
