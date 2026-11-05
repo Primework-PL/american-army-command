@@ -23,6 +23,7 @@ var int RankHonor[13];
 var color cGold, cText, cText2, cMuted, cBlue, cRed, cGlass, cBlock, cRowLine, cMine, cHover, cDev;
 var int LangIdx;
 var float TableRowH;
+var int TypeFace;
 var AAOGameState SharedState;
 
 // what the last frame drew, for clicks
@@ -100,6 +101,12 @@ function Frame(Canvas C, float X, float Y, float W, float H, color Col)
 }
 function Txt(Canvas C, string S, float X, float Y, color Col)
 {
+	if (class'AAOType'.static.Supports(S))
+	{
+		class'AAOType'.static.Draw(C, S, X, Y, TypeFace, Col);
+		return;
+	}
+	// Preserve names outside the atlas coverage using the original Unicode font.
 	C.DrawColor = Col;
 	C.SetPos(X, Y);
 	C.DrawText(S, false);
@@ -107,32 +114,52 @@ function Txt(Canvas C, string S, float X, float Y, color Col)
 function TxtR(Canvas C, string S, float RightX, float Y, color Col)
 {
 	local float XL, YL;
-	C.StrLen(S, XL, YL);
+	Measure(C, S, XL, YL);
 	Txt(C, S, RightX - XL, Y, Col);
+}
+// Numeric values use the reference's monospaced face; labels retain their own face.
+function NumR(Canvas C, string S, float RightX, float Y, color Col)
+{
+ local int SavedFace;
+ SavedFace = TypeFace;
+ if (C.ClipX <= 1100 || C.ClipY <= 800) TypeFace = 3;
+ else TypeFace = 2;
+ TxtR(C, S, RightX, Y, Col);
+ TypeFace = SavedFace;
+}
+function Measure(Canvas C, string S, out float XL, out float YL)
+{
+ if (class'AAOType'.static.Supports(S))
+ {
+  XL = class'AAOType'.static.Width(S, TypeFace);
+  YL = class'AAOType'.default.LineHeight[TypeFace];
+ }
+ else C.StrLen(S, XL, YL);
 }
 function float TextH(Canvas C)
 {
-	local float XL, YL;
-	C.StrLen("Ag", XL, YL);
-	return YL;
+ return class'AAOType'.default.LineHeight[TypeFace];
 }
 function SetFont(Canvas C, string FontName)
 {
-	local GUIFont F;
-	F = Controller.GetMenuFont(FontName);
-	if (F != None)
-		C.Font = F.GetFont(C.ClipX);
+ local GUIFont F;
+ // Keep the original font available solely for names outside atlas coverage.
+ F = Controller.GetMenuFont(FontName);
+ if (F != None) C.Font = F.GetFont(C.ClipX);
+ if (FontName == "AAFontHeader" || FontName == "AAFontLarge") TypeFace = 4;
+ else if (C.ClipX <= 1100 || C.ClipY <= 800) TypeFace = 1;
+ else TypeFace = 0;
 }
 function string Fit(Canvas C, string S, float MaxW)
 {
 	local float XL, YL;
-	C.StrLen(S, XL, YL);
+	Measure(C, S, XL, YL);
 	if (XL <= MaxW)
 		return S;
 	while (Len(S) > 1)
 	{
 		S = Left(S, Len(S) - 1);
-		C.StrLen(S $ "...", XL, YL);
+		Measure(C, S $ "...", XL, YL);
 		if (XL <= MaxW)
 			return S $ "...";
 	}
@@ -266,7 +293,7 @@ function float DrawTeam(Canvas C, float X, float Y, float W, int Team, string La
 	TH = TextH(C);
 	RowH = TableRowH;
 	HeadH = FMax(TH * 2.2, 34);
-	ColW = W * 0.085;
+	ColW = W * 0.065;
 
 	// block: glass, team colour bar on the left
 	Panel(C, X, Y, W, HeadH + TH * 1.6 + RowH * Max(List.Length, 1) + 8, 10, cBlock);
@@ -279,14 +306,16 @@ function float DrawTeam(Canvas C, float X, float Y, float W, int Team, string La
 	SetFont(C, "AAFontSmall");
 	CY = Y + HeadH;
 
-	// column captions
-	Txt(C, Caps(T("sb2ColPlayer")), X + 16, CY, cMuted);
-	TxtR(C, Caps(T("sb2ColPing")), X + W - 14, CY, cMuted);
-	TxtR(C, Caps(T("sb2ColKd")), X + W - 14 - ColW, CY, cMuted);
-	TxtR(C, Caps(T("sb2ColKia")), X + W - 14 - ColW * 2, CY, cMuted);
-	TxtR(C, Caps(T("sb2ColKills")), X + W - 14 - ColW * 3, CY, cMuted);
-	TxtR(C, Caps(T("sb2ColScore")), X + W - 14 - ColW * 4, CY, cMuted);
-	TxtR(C, Caps(T("sb2ColHonor")), X + W - 14 - ColW * 5, CY, cMuted);
+	// Original AA scoring points, in the supplied design's order.
+	Txt(C, "HONOR", X + 16, CY, cMuted);
+	Txt(C, "PLAYER", X + 76, CY, cMuted);
+	TxtR(C, "Score", X + W - 14 - ColW * 6, CY, cMuted);
+	TxtR(C, "Goals", X + W - 14 - ColW * 5, CY, cMuted);
+	TxtR(C, "Leader", X + W - 14 - ColW * 4, CY, cMuted);
+	TxtR(C, "Enemy", X + W - 14 - ColW * 3, CY, cMuted);
+	TxtR(C, "KIA", X + W - 14 - ColW * 2, CY, cMuted);
+	TxtR(C, "ROE", X + W - 14 - ColW * 1, CY, cMuted);
+	TxtR(C, "Ping", X + W - 14 - ColW * 0, CY, cMuted);
 	PlayerCount = Repl(T("sb2Players"), "{n}", string(List.Length));
 	if (List.Length == 1) PlayerCount = "1 player";
 	TxtR(C, PlayerCount, X + W - 14 - ColW * 6.2, Y + (HeadH - TH) / 2, cText2);
@@ -317,26 +346,29 @@ function float DrawTeam(Canvas C, float X, float Y, float W, int Team, string La
 		if (Icon != None)
 		{
 			C.DrawColor = class'Canvas'.static.MakeColor(255, 255, 255, 255);
-			C.SetPos(X + 16, CY + 3);
+			C.SetPos(X + 58, CY + 3);
 			C.DrawTile(Icon, IconS, IconS, 0, 0, Icon.USize, Icon.VSize);
 		}
-		NameX = X + 16 + IconS + 10;
+		NameX = X + 58 + IconS + 10;
 		if (P == Me)
 			Col = cGold;
 		else
 			Col = cText;
-		Txt(C, Fit(C, P.PlayerName, X + W - 14 - ColW * 6 - NameX - 40), NameX, CY + (RowH - TH) / 2, Col);
+		Txt(C, Fit(C, P.PlayerName, X + W - 14 - ColW * 7 - NameX - 40), NameX, CY + (RowH - TH) / 2, Col);
 		if (IsDev(P))
 		{
-			C.StrLen(Fit(C, P.PlayerName, X + W - 14 - ColW * 6 - NameX - 40), RowLeft, RowRight);
+			Measure(C, Fit(C, P.PlayerName, X + W - 14 - ColW * 7 - NameX - 40), RowLeft, RowRight);
 			Txt(C, "DEV", NameX + RowLeft + 8, CY + (RowH - TH) / 2, cDev);
 		}
-		TxtR(C, string(P._iTrust), X + W - 14 - ColW * 5, CY + (RowH - TH) / 2, cText2);
-		TxtR(C, string(P.Score_Total), X + W - 14 - ColW * 4, CY + (RowH - TH) / 2, cText);
-		TxtR(C, CountText(KillCount(P)), X + W - 14 - ColW * 3, CY + (RowH - TH) / 2, cText2);
-		TxtR(C, CountText(DeathCount(P)), X + W - 14 - ColW * 2, CY + (RowH - TH) / 2, cText2);
-		TxtR(C, KD(KillCount(P), DeathCount(P)), X + W - 14 - ColW, CY + (RowH - TH) / 2, cText2);
-		TxtR(C, string(int(P.Ping) * 4), X + W - 14, CY + (RowH - TH) / 2, cMuted);
+		NumR(C, string(P._iTrust), X + 48, CY + (RowH - TH) / 2, cBlue);
+		NumR(C, string(P.Score_Total), X + W - 14 - ColW * 6, CY + (RowH - TH) / 2, cText2);
+		NumR(C, string(P.Score_Objectives), X + W - 14 - ColW * 5, CY + (RowH - TH) / 2, cText2);
+		NumR(C, string(P.Score_Leadership), X + W - 14 - ColW * 4, CY + (RowH - TH) / 2, cText2);
+		NumR(C, string(P.Score_Kills), X + W - 14 - ColW * 3, CY + (RowH - TH) / 2, cText2);
+		NumR(C, string(P.Score_Deaths), X + W - 14 - ColW * 2, CY + (RowH - TH) / 2, cText2);
+		NumR(C, string(P.Score_ROE), X + W - 14 - ColW * 1, CY + (RowH - TH) / 2, cText2);
+		NumR(C, string(int(P.Ping) * 4), X + W - 14 - ColW * 0, CY + (RowH - TH) / 2, cText2);
+
 
 		if (NumRows < 64)
 		{
@@ -447,7 +479,7 @@ function DrawCard(Canvas C, float L, float T0, float W, float H)
 
 	// Back
 	BackS = "< " $ T("sb2Back");
-	C.StrLen(BackS, XL, YL);
+	Measure(C, BackS, XL, YL);
 	BackL = L; BackT = T0; BackR = L + XL + 24; BackB = T0 + TH * 1.8;
 	Box(C, BackL, BackT, BackR - BackL, BackB - BackT, cBlock);
 	Frame(C, BackL, BackT, BackR - BackL, BackB - BackT, cRowLine);
@@ -476,7 +508,7 @@ function DrawCard(Canvas C, float L, float T0, float W, float H)
 	RankY = Y + 22 + NameH + 12;
 	if (IsDev(P))
 	{
-		C.StrLen(P.PlayerName, XL, YL);
+		Measure(C, P.PlayerName, XL, YL);
 		SetFont(C, "AAFontSmall");
 		Txt(C, "DEV  AAO285 Dev Team", L + 48 + IS, RankY, cDev);
 		RankY += TextH(C) + 8;

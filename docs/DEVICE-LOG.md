@@ -3,6 +3,21 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-05 [MAC] Native design integration and renderer defect found
+
+- AAOScore now measures/draws supplied Inter/Barlow fonts, retaining stock Unicode fallback for player names.
+  Numeric cells use IBM Plex Mono; font generation is required by build.py (use the documented font dependencies).
+- Browser runtime test on isolated port 8945 exposed opaque black glyph rectangles with Canvas Style=5.
+  Screenshot: /tmp/aac-font-alpha-before.png. Replaced that path with cached FinalBlend alpha materials;
+  compilation passes, visual retest pending. Do not claim font fidelity from compilation alone.
+- Scoreboard columns now use original PRI point fields: Score_Total, Score_Objectives, Score_Leadership,
+  Score_Kills, Score_Deaths, Score_ROE, Ping*4. Honor moves beside the player identity.
+  Kill/death event counts remain separate in the player card. Current geometry is still transitional.
+- Package built: 6,360,672 bytes, SHA256 5f4a79f8ccad2496842c663e6a2adb05b848bd52fdca037e230735a28aa01cb6.
+  Installed only in isolated ingame-ui-runtime; own Native Design Test server restarted. No public deployment.
+- Still required: visual alpha proof, exact reference geometry/spacing, team badge, anchored quick-view,
+  real role metadata, full-roster/resolution/input tests and native launcher checks. Backdrop blur unresolved.
+
 ## 2026-11-05 [MAC] Native menu redesign: supplied design and font import proof
 
 - Owner rejected the glass correction and supplied aao285-ingame-ui.zip. Explicit answer: inside the engine only,
