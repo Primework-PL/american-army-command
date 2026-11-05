@@ -3,6 +3,22 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-05 [MAC] Anchored player card in progress
+
+- Replaced full-page card rendering with a native panel drawn after the scoreboard. Resolve selected PRI's
+  row each frame so sorting keeps the anchor; place below the row or above when bottom space is insufficient.
+  Close button and outside-click dismissal added; clicking another row can change selection.
+- Reference card width 380 px, row-relative x offset 150 px, gap 4 px. Native card currently shows only real
+  identity/rank/honor, native ADMIN/DEV flags, score, replicated event-count K/D and ping.
+- Browser runtime verified: card opens below the real player row, table stays visible, outside click closes it.
+  Evidence /tmp/aac-native-card-open.png. Full npm test passed.
+- This is incomplete: actions, team/country metadata, exact typography/spacing, bottom-edge/full-roster tests,
+  close-X and native launcher verification remain. No owner visual acceptance claimed.
+  Reference-size/header/stat adjustment compiled successfully (6,359,283 bytes,
+  SHA256 9bb86f466308b2bb7ad80a73a1d093a4e2b88147f337c602ca9663afd2033ee2); local test runtime updated.
+  AAOText.uc changes are generated: build.py extracts T() keys, so removing the old full-page card
+  removes unused translations. No manual translation changes.
+
 ## 2026-11-05 [MAC] Native design integration and renderer defect found
 
 - AAOScore now measures/draws supplied Inter/Barlow fonts, retaining stock Unicode fallback for player names.

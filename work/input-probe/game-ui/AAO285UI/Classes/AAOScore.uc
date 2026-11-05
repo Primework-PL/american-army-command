@@ -32,6 +32,7 @@ var PlayerReplicationInfo RowPRI[64];
 var int NumRows;
 var PlayerReplicationInfo CardPRI;
 var float BackL, BackT, BackR, BackB;
+var float CardL, CardT, CardW, CardH;
 
 function InitComponent(GUIController MyController, GUIComponent MyOwner)
 {
@@ -455,82 +456,65 @@ function DrawTable(Canvas C, float L, float T0, float W, float H)
 // ---- player card ----------------------------------------------------------------------------------------------
 function Stat(Canvas C, float X, float Y, float W, string Label, string Value)
 {
-	local float TH;
-	Panel(C, X, Y, W - 8, 64, 8, cBlock);
-	SetFont(C, "AAFontHeader");
-	TH = TextH(C);
-	Txt(C, Value, X + 12, Y + 8, cText);
-	SetFont(C, "AAFontSmall");
-	Txt(C, Caps(Label), X + 12, Y + 12 + TH, cMuted);
+ local int SavedFace;
+ SavedFace = TypeFace;
+ Panel(C, X, Y, W - 6, 52, 8, cBlock);
+ TypeFace = 5;
+ Txt(C, Caps(Label), X + 10, Y + 7, cMuted);
+ TypeFace = 2;
+ Txt(C, Value, X + 10, Y + 26, cText);
+ TypeFace = SavedFace;
 }
 
 function DrawCard(Canvas C, float L, float T0, float W, float H)
 {
-	local PlayerReplicationInfo P;
-	local int R;
-	local float Y, TH, IS, CW, NameH, RankY;
-	local Texture Icon;
-	local string BackS;
-	local float XL, YL;
-
-	P = CardPRI;
-	SetFont(C, "AAFontSmall");
-	TH = TextH(C);
-
-	// Back
-	BackS = "< " $ T("sb2Back");
-	Measure(C, BackS, XL, YL);
-	BackL = L; BackT = T0; BackR = L + XL + 24; BackB = T0 + TH * 1.8;
-	Box(C, BackL, BackT, BackR - BackL, BackB - BackT, cBlock);
-	Frame(C, BackL, BackT, BackR - BackL, BackB - BackT, cRowLine);
-	Txt(C, BackS, L + 12, T0 + TH * 0.4, cText);
-
-	Y = BackB + 16;
-	Panel(C, L, Y, W, H - (Y - T0), 10, cBlock);
-	Box(C, L, Y, 3, H - (Y - T0), cGold);
-
-	// rank icon, name, rank and honor
-	R = RankOf(P._iTrust);
-	if (IsDev(P))
-		Icon = RankDevTex[R];
-	else
-		Icon = RankTex[R];
-	IS = 112;
-	if (Icon != None)
-	{
-		C.DrawColor = class'Canvas'.static.MakeColor(255, 255, 255, 255);
-		C.SetPos(L + 24, Y + 20);
-		C.DrawTile(Icon, IS, IS, 0, 0, Icon.USize, Icon.VSize);
-	}
-	SetFont(C, "AAFontLarge");
-	Txt(C, Fit(C, P.PlayerName, W - IS - 72), L + 48 + IS, Y + 22, cText);
-	NameH = TextH(C);
-	RankY = Y + 22 + NameH + 12;
-	if (IsDev(P))
-	{
-		Measure(C, P.PlayerName, XL, YL);
-		SetFont(C, "AAFontSmall");
-		Txt(C, "DEV  AAO285 Dev Team", L + 48 + IS, RankY, cDev);
-		RankY += TextH(C) + 8;
-	}
-	SetFont(C, "AAFontHeader");
-	Txt(C, RankName[R], L + 48 + IS, RankY, cGold);
-	RankY += TextH(C) + 6;
-	SetFont(C, "AAFontSmall");
-	Txt(C, T("sb2ColHonor") $ " " $ string(P._iTrust), L + 48 + IS, RankY, cText2);
-
-	// round stats
-	Y += IS + 48;
-	CW = (W - 48) / 4;
-	Stat(C, L + 24, Y, CW, T("sb2ColScore"), string(P.Score_Total));
-	Stat(C, L + 24 + CW, Y, CW, T("sb2ColKills"), CountText(KillCount(P)));
-	Stat(C, L + 24 + CW * 2, Y, CW, T("sb2ColKia"), CountText(DeathCount(P)));
-	Stat(C, L + 24 + CW * 3, Y, CW, T("sb2ColKd"), KD(KillCount(P), DeathCount(P)));
-	Y += TH * 5;
-	Stat(C, L + 24, Y, CW, "ROE", string(P.Score_ROE));
-	Stat(C, L + 24 + CW, Y, CW, T("sb2ColPing"), string(int(P.Ping) * 4));
-	SetFont(C, "AAFontSmall");
-	Txt(C, T("sb2CardHint"), L + 24, Y + TH * 5, cMuted);
+ local PlayerReplicationInfo P;
+ local int R, I;
+ local float AnchorY, CW;
+ local Texture Icon;
+ local color Surface, AvatarColor;
+ P = CardPRI;
+ // Resolve the anchor every frame: sorting must not detach the card from its player.
+ AnchorY = -1;
+ for (I = 0; I < NumRows; I++)
+  if (RowPRI[I] == P) { AnchorY = RowBottom[I]; break; }
+ if (AnchorY < 0) { CardPRI = None; return; }
+ CardW = FMin(380, W);
+ CardH = 238;
+ CardL = FClamp(RowLeft + 150, L, L + W - CardW);
+ CardT = AnchorY + 4;
+ if (CardT + CardH > T0 + H) CardT = RowTop[I] - CardH - 4;
+ CardT = FMax(T0, CardT);
+ Surface = class'Canvas'.static.MakeColor(16, 18, 22, 247);
+ Panel(C, CardL, CardT, CardW, CardH, 12, Surface);
+ AvatarColor = class'Canvas'.static.MakeColor(32, 63, 134, 255);
+ Panel(C, CardL + 14, CardT + 14, 56, 56, 8, AvatarColor);
+ SetFont(C, "AAFontHeader");
+ Txt(C, Caps(Left(P.PlayerName, 1)), CardL + 34, CardT + 28, cText);
+ R = RankOf(P._iTrust);
+ Icon = RankTex[R];
+ if (IsDev(P)) Icon = RankDevTex[R];
+ if (Icon != None)
+ {
+  C.DrawColor = class'Canvas'.static.MakeColor(255,255,255,255);
+  C.SetPos(CardL + 82, CardT + 45);
+  C.DrawTile(Icon, 20, 20, 0, 0, Icon.USize, Icon.VSize);
+ }
+ SetFont(C, "AAFontHeader");
+ Txt(C, Fit(C, P.PlayerName, CardW - 120), CardL + 82, CardT + 14, cText);
+ SetFont(C, "AAFontSmall");
+ Txt(C, RankName[R] $ " | Honor " $ string(P._iTrust), CardL + 108, CardT + 46, cText2);
+ if (IsDev(P)) Txt(C, "DEV", CardL + 16, CardT + 78, cDev);
+ else if (P.bAdmin) Txt(C, "ADMIN", CardL + 16, CardT + 78, cGold);
+ BackL = CardL + CardW - 32; BackT = CardT + 8;
+ BackR = CardL + CardW - 8; BackB = CardT + 32;
+ Txt(C, "X", BackL + 6, BackT + 4, cMuted);
+ CW = (CardW - 22) / 3;
+ Stat(C, CardL + 14, CardT + 104, CW, "Score", string(P.Score_Total));
+ Stat(C, CardL + 14 + CW, CardT + 104, CW, "K / D", CountText(KillCount(P)) $ " / " $ CountText(DeathCount(P)));
+ Stat(C, CardL + 14 + CW * 2, CardT + 104, CW, "Ping", string(int(P.Ping) * 4));
+ SetFont(C, "AAFontSmall");
+ Txt(C, "Click outside to close", CardL + 16, CardT + CardH - 30, cMuted);
 }
 
 // ---- frame / input --------------------------------------------------------------------------------------------
@@ -577,14 +561,12 @@ function bool InternalOnDraw(Canvas C)
 		(H - 48 - HeaderH - 14 - TH * 3 - 2 * (FMax(TH * 2.2, 34) + TH * 1.6 + 8)) / (Max(N0, 1) + Max(N1, 1))));
 	PanelH = FMin(H, 48 + HeaderH + 14 + TH * 3 +
 		2 * (FMax(TH * 2.2, 34) + TH * 1.6 + 8) + TableRowH * (Max(N0, 1) + Max(N1, 1)));
-	if (CardPRI != None) PanelH = FMin(H, 560);
 	Panel(C, L, T0, W, PanelH, 14, cGlass);
 	if (CardPRI != None && !Alive(CardPRI))
 		CardPRI = None;
+	DrawTable(C, L + 24, T0 + 24, W - 48, PanelH - 48);
 	if (CardPRI != None)
-		DrawCard(C, L + 24, T0 + 24, W - 48, PanelH - 48);
-	else
-		DrawTable(C, L + 24, T0 + 24, W - 48, PanelH - 48);
+		DrawCard(C, L + 24, T0 + 24, W - 48, H - 48);
 	C.Style = OldStyle;
 	C.DrawColor = OldColor;
 	C.ColorModulate = OldModulate;
@@ -601,8 +583,10 @@ function bool InternalOnClick(GUIComponent Sender)
 	if (CardPRI != None)
 	{
 		if (MX >= BackL && MX <= BackR && MY >= BackT && MY <= BackB)
-			CardPRI = None;
-		return true;
+  { CardPRI = None; return true; }
+  if (MX >= CardL && MX <= CardL + CardW && MY >= CardT && MY <= CardT + CardH)
+   return true;
+  CardPRI = None;
 	}
 	if (MX < RowLeft || MX > RowRight)
 		return true;
