@@ -3,6 +3,11 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-05 [MAC] Spectator chips first live render
+
+- Browser joined isolated fixture server and Esc opened native Score. /tmp/aac-native-spectator-chips.png shows two wrapped chip rows, country flags, rank icons, honor/name and MORE; tables and footer remain visible. Names TEST_SPEC_9,7,12,5,10,8,6,11 visible on first page; missing/unsupported country slots correctly omit flags there.
+- Screenshot is first-page rendering evidence only: MORE click, remaining spectators/admin/long name, anchored cards, joining exclusion across full list, other resolutions and original launcher client still unverified. Menu14fps observed; no performance improvement claimed. Live tab retained for continuation.
+
 ## 2026-11-05 [MAC] Spectator overflow fixture installed locally
 
 - Added fixture-only 12 explicit spectators (both flags), long name, admin, missing/unsupported countries; separate teamless joining actor must remain excluded. Existing 32 team players retained. Synthetic metadata uses slots16..27, leaving slot0 for the single real test client; not a production simulation.
