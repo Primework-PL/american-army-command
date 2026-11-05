@@ -3,6 +3,19 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-05 [MAC] Coop #2 unreachable for the original game: UDP 1718/1719 filtered -> Coop moved to 1728
+
+- Owner: Coop #2 not playable at all (original game: AA intro + login menu, never joins). The server ran fine; a native
+  join from the MAC never reached it: no packet on 1718/1719 at the VDS (tcpdump), DM on 1728 joined in the same minute.
+  UDP test datagrams from the MAC, 20 per port: 1716 20, 1728 20, 1720 8, 1726 7, 1718 0 (every run). 1718/1719 are the
+  H.323 ports, filtered or taken by routers / providers on the way.
+- pl2.env AAC_PUBLIC_PORT_BASE=1728 (backup /root/pl2.env.bak-*), aac-dm-preview -> 1724 (unit backup in /root);
+  aac-safe-restart of these two only (0 players), pl1 / launcher untouched. Now Coop = play.aao285.gg:1728 (query
+  1729, 8783), DM test = :1724. Native join from the MAC: "Requested client version: 2.8.5.0", SFSnakePlain up in 17 s.
+- native-ports.mjs: base 1718 refused, mm5 (1728) without native ports, scheme comment. Not deployed (only matters at the
+  next aa-server start; pl2 / DM use AAC_PUBLIC_PORT_BASE anyway).
+- PC: Coop is on 1728 now; please retest a native Coop join from Windows (owner's case).
+
 ## 2026-11-05 [PC] Show jacket @demo for the owner to compare the two looks
 
 - 7d961f5 (live 16:41, static, backup /root/backup-jacket-demo-1641): the reserved name @demo (not a valid account name)

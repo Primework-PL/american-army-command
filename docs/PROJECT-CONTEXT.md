@@ -25,7 +25,7 @@ Owner: **zibi** (account `zibi`, role owner, writes Polish). Brand: AAO285, aao2
 | Website | **aao285.gg** — static, repo `site/` → VDS `/var/www/aao285` (home, /servers, /tracker, /privacy /terms /rules, /host, /downloads) |
 | Launcher / game | **play.aao285.gg** — repo `work/input-probe/launcher.html` + `launcher/*`, backend `work/input-probe/serve-isolated.py` (systemd `aac-launcher`, 127.0.0.1:8767) |
 | Admin console | **admin.aao285.gg** — `work/input-probe/admin.py` + `admin/` |
-| Game servers | `aa-server.mjs` under node, systemd `aac-game@pl1` (Official #1, Urban_Assault, UDP 1716) and `aac-game@pl2` (Coop #2, SF Snake Plain, UDP 1718); match servers `mm1..` on demand; env `/opt/aac/servers/<id>.env` |
+| Game servers | `aa-server.mjs` under node, systemd `aac-game@pl1` (Official #1, Urban_Assault, UDP 1716) and `aac-game@pl2` (Coop #2, SF Snake Plain, UDP 1728: 1718/1719 are filtered on players' networks); match servers `mm1..` on demand; env `/opt/aac/servers/<id>.env` |
 | VDS | 83.168.68.126 (SkillHost), `ssh -i ~/.ssh/aac_server_ed25519 root@…` (MAC) / the PC key `aao285-PC-Konrad`; code `/opt/aac/repo/work/input-probe`, data `/opt/aac/repo/outputs` (accounts, stats, chat…), game root `/opt/aac/game-root` (startup.wasm, raw-files, files.json, raw-files.json, pac-manifest.json) |
 | Desktop app | repo `desktop/` (Electron); `desktop/native/` (ArmyOps.exe runner), `desktop/mac-runtime/` (Wine bundle), `desktop/xp/` (XP launcher, native Win32 + mbedTLS), `desktop/android/` (TWA) |
 | Downloads | `https://aao285.gg/downloads/` + update feed `latest.json` (per-platform versions + SHA-256; not in git) |
