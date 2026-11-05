@@ -3,6 +3,22 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-05 [MAC] Score surfaces use tinted nine-slice masks; runtime check pending
+
+- Replaced AAOScore.Panel scanline/square-root drawing with generated white alpha masks
+  for radii4/6/8/12/14, tinted by Canvas using the existing palette and dead-row alpha.
+  Nine non-overlapping tiles per panel; the main radius14 panel previously used29.
+  Existing rounded outlines remain unchanged. This is native engine rendering, no overlay.
+- UCC succeeds (2408 lines /338 statements), fixturebccb6035 size17155022.
+  Full npm test passes (/tmp/aac-panel-slices-tests.log); mask pixel checks pass for
+  power-of-two dimensions, transparent corners, opaque centre, symmetry and stretch bands.
+- Installed only into isolated8945 runtime. New server session7938, relay10.88.0.60,
+  LOCAL UI PANEL TEST - synthetic roster. Browser joined and is on download0%; preserve
+  pending session. No current visual/FPS result, do not deploy or claim a performance gain.
+- Prior profile current phase4 (chrome-only) observed38FPS, later37FPS. Phase2 still
+  not captured. Tests/build were concurrent with later samples, so those are not a benchmark.
+  Gameplay camera was moved after a round transition; comparisons must account for that.
+
 ## 2026-11-05 [MAC] Partial current profile samples; idle disconnect excluded
 
 - Profile8eb44d03 on Urban_Assault at1280x960: phase1 no atlas text17FPS,

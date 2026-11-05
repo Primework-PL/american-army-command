@@ -100,27 +100,21 @@ function Box(Canvas C, float X, float Y, float W, float H, color Col)
  SurfaceTile(C, Surface, X, Y, W, H);
  C.Style = SavedStyle;
 }
-// Rounded panels use non-overlapping strips so alpha is blended exactly once.
+// Fixed-radius alpha masks avoid per-frame square roots and scanline draw calls.
 function Panel(Canvas C, float X, float Y, float W, float H, float Radius, color Col)
 {
- local int I, R;
- local byte SavedStyle;
+ local int Index;
  local FinalBlend Surface;
- local float Inset;
+ // Keep surface resolution shared with Box and the diagnostic surface switch.
  Surface = ResolveSurface(Col);
  if (Surface == None) return;
- SavedStyle = C.Style;
- C.Style = 1;
- C.DrawColor = class'Canvas'.static.MakeColor(255, 255, 255, 255);
- R = int(FMin(Radius, FMin(W, H) / 2));
- SurfaceTile(C, Surface, X, Y + R, W, H - 2 * R);
- for (I = 0; I < R; I++)
- {
-  Inset = R - Sqrt(R * R - (R - I - 0.5) * (R - I - 0.5));
-  SurfaceTile(C, Surface, X + Inset, Y + I, W - 2 * Inset, 1);
-  SurfaceTile(C, Surface, X + Inset, Y + H - I - 1, W - 2 * Inset, 1);
- }
- C.Style = SavedStyle;
+ if (DrawingDeadRow) Col.A = int(Col.A * 0.55);
+ Index = 6;
+ if (Radius >= 14) Index = 10;
+ else if (Radius >= 12) Index = 9;
+ else if (Radius >= 8) Index = 8;
+ else if (Radius >= 6) Index = 7;
+ class'AAOChrome'.static.Draw(C, Index, X, Y, W, H, true, Col);
 }
 // One-pixel rounded inset outline, preserving the reference row corners.
 function RoundedFrame(Canvas C, float X, float Y, float W, float H, float Radius, color Col)
