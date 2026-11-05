@@ -1,0 +1,56 @@
+--- a/tools/aao285-ucc/aao285-ucc.c
++++ b/tools/aao285-ucc/aao285-ucc.c
+@@ -237,6 +237,45 @@
+ typedef int (TC *Main_t)(void* self,const TCHAR_* parms);
+ typedef void (TC *Ctor_t)(void* self);
+ 
++
++static int repack_fonts(const wchar_t* manifest,const wchar_t* dest){
++ LoadPkg_t load=(LoadPkg_t)sym("?LoadPackage@UObject@@SAPAV1@PAV1@PBGK@Z");
++ void* P=load(NULL,L"AAO285UI",0); if(!P)return 1;
++ struct Arr{void** d;int n,m;};
++ struct Arr* objs=sym("?GObjObjects@UObject@@0V?$TArray@PAVUObject@@@@A");
++ FILE* f=_wfopen(manifest,L"r");if(!f)return 2;
++ char name[80];int height,cell,cols;int count=0;
++ while(fscanf(f,"%79s %d %d %d",name,&height,&cell,&cols)==4){
++  wchar_t fn[100],tn[100];swprintf(fn,100,L"Native%hs",name);swprintf(tn,100,L"Type%hs",name);
++  void *font=NULL,*tex=NULL;
++  for(int i=0;i<objs->n;i++){void* o=objs->d[i];if(!o)continue;
++   if(!wcscmp(oname(o),fn)&&!wcscmp(oname(ocls(o)),L"Font"))font=o;
++   if(!wcscmp(oname(o),tn)&&!wcscmp(oname(ocls(o)),L"Texture"))tex=o;
++  }
++  if(!font||!tex){fprintf(stderr,"missing %s\n",name);fclose(f);return 3;}
++  struct Arr* chars=(struct Arr*)((char*)font+0x38);struct Arr* pages=(struct Arr*)((char*)font+0x44);
++  if(chars->n<128||chars->n>65536||pages->n<1||pages->n>32){fclose(f);return 4;}
++  chars->d=realloc(chars->d,256*20);chars->n=chars->m=256;memset(chars->d,0,256*20);
++  void* ap=findfield(ocls(tex),L"bAlphaTexture");
++  if(!ap||wcscmp(oname(ocls(ap)),L"BoolProperty"))return 8;
++  int off=*(int*)((char*)ap+0x58);DWORD mask=*(DWORD*)((char*)ap+0x7c);
++  if(off<0x38||off>0x400||!mask||(mask&(mask-1)))return 9;
++  DWORD original=*(DWORD*)((char*)pages->d[0]+off), before=*(DWORD*)((char*)tex+off);
++  fprintf(stdout,"alpha %s off=%x mask=%lx source=%d target=%d\n",name,off,(unsigned long)mask,!!(original&mask),!!(before&mask));
++  *(DWORD*)((char*)tex+off)=before|mask;
++  pages->d[0]=tex;pages->n=1;
++  for(int c=32;c<=126;c++){int w;if(fscanf(f,"%d",&w)!=1){fclose(f);return 5;}
++   int* g=(int*)((char*)chars->d+c*20);int j=c-32;
++   g[0]=(j%cols)*cell+2;g[1]=(j/cols)*cell+2;g[2]=w;g[3]=height;g[4]=0;
++  }
++  fprintf(stdout,"repacked %s height=%d\n",name,height);count++;
++ }
++ fclose(f);if(count!=12)return 6;
++ typedef int (__cdecl *Save_t)(void*,void*,DWORD,const wchar_t*,void*,void*);
++ int ok=((Save_t)sym("?SavePackage@UObject@@SAHPAV1@0KPBGPAVFOutputDevice@@PAVULinkerLoad@@@Z"))(P,NULL,4,dest,&Error,NULL);
++ fprintf(stdout,"atlas font save=%d fonts=%d\n",ok,count);return ok?0:7;
++}
++
+ int wmain(int argc,wchar_t** argv){
+  setvbuf(stdout,NULL,_IONBF,0);
+  if(argc<2){fprintf(stderr,"usage: aao285-ucc.exe <commandlet|make> [parameters]   (in the game's System folder)\n");return 2;}
+@@ -264,6 +303,7 @@
+  // as UCC for an editor commandlet: no client, no server, the editor and script on, everything loaded at once
+  *(int*)sym("?GIsClient@@3HA")=0;*(int*)sym("?GIsServer@@3HA")=0;*(int*)sym("?GIsEditor@@3HA")=1;
+  *(int*)sym("?GIsScriptable@@3HA")=1;*(int*)sym("?GLazyLoad@@3HA")=0;
++ if(!_wcsicmp(argv[1],L"atlasfonts")&&argc==4){int result=repack_fonts(argv[2],argv[3]);fflush(stdout);ExitProcess(result);}
+  if(!_wcsicmp(argv[1],L"dis")&&argc>4){disasm(argv[2],argv[3],argv[4],argc>5?argv[5]:NULL);((Void_t)sym("?appPreExit@@YAXXZ"))();fflush(stdout);ExitProcess(0);}
+  if(!_wcsicmp(argv[1],L"objs")){list_objs(argc>2?argv[2]:L"Engine",argc>3?argv[3]:NULL);((Void_t)sym("?appPreExit@@YAXXZ"))();fflush(stdout);ExitProcess(0);}
+  if(!_wcsicmp(argv[1],L"dump")){dump(argc>2?argv[2]:L"AGP_Interface",argc>3?argv[3]:NULL);((Void_t)sym("?appPreExit@@YAXXZ"))();fflush(stdout);ExitProcess(0);}

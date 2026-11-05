@@ -3,6 +3,39 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-05 [MAC] Native fonts using design atlases: alpha path verified, no speed claim
+
+- Built a scratch UCC extension loading AAO285UI-smoothed and replacing Native* font
+ glyph rectangles/page references with our existing Type* atlases and metrics. No DLL
+ modification. Saved through original UObject::SavePackage. Own extension captured in
+ tools/aao285-ucc/experiments/atlas-font-probe.patch; NOT applied to production compiler.
+- First probe ca9ffe91 (17212022 bytes) loads and renders but opaque black glyph boxes.
+ Actual UTexture bAlphaTexture reflection: property offset0x98, mask2; original native
+ font pages=true, our imported atlas textures=false. Enabling that bit removes the boxes.
+- Alpha probe b5c1bda4 (17212099 bytes) loaded in browser WebGL1280x960. Screenshot
+ /tmp/aac-native-atlas-font-alpha.png confirms transparent design glyphs. Menu14FPS,
+ gameplay37FPS sample; no demonstrated speed gain, no adoption as final implementation.
+- All1140 current atlas advances are integers (no rounding loss in this build). However,
+ some glyphs overhang their advance cell; current probe rectangles clip those margins.
+ Before adoption preserve bearings/filter padding and verify measured width. Canvas has
+ FloatProperty SpaceX (offset0x44); DrawText signature is Text, CR, Rotated, NOT scale args.
+- Probe layout from actual factory: UFont character array+0x38, pages+0x44; character
+ records20bytes (U,V,W,H ints, page byte). Do NOT assume font+0x50 is kerning: Serialize
+ uses it as a map; +0x6c resets to float1.0. Font data isn't exposed to UnrealScript.
+- Scratch files: ucc/font-probe/atlas-metrics.txt, ucc-atlas-font-probe.c,
+ repack-atlas[-alpha].log, AAO285UI-atlas-font[-alpha].u. Metrics rows are face name,
+ height, cell=max(40,height+4), cols=512/cell, then95 integer advances from metrics.json.
+ Compile extension like normal UCC, run atlasfonts <metrics path> <output package> with
+ the smoothed probe copied as System/AAO285UI.u. It deliberately requires all12 faces.
+- Full root npm test passed (/tmp/aac-atlas-font-tests.log); saved experimental patch
+ applies cleanly to current UCC source. Runtime proof covers the scratch build only.
+- Current isolated runtime8945 holds alpha probe, server session59176, relay10.88.0.75,
+ LOCAL UI ALPHA FONT TEST - synthetic roster. Browser1960151554 retained. Normal fixture
+ 6276bb6d and scratch AAO285UI-exit-backup.u remain available. No public deployment.
+- Input path review: launcher sends both relative and absolute move, test-core forwards
+ DirectInput delta and WM_MOUSEMOVE; button uses last cursor. This alone does not prove
+ why CUA click leaves native cursor upper-left. Settings/card input still unverified.
+
 ## 2026-11-05 [MAC] Exit chrome runtime verification
 
 - c557bee pushed. Fixture6276bb6d loaded successfully on local8945, relay10.88.0.71.
