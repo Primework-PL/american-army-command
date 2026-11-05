@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AAO285 player profile: redesign proposal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+ --ground:#0b0c0e;--panel:#141619;--glass:rgba(18,20,23,.62);--tile:rgba(255,255,255,.045);--tile2:rgba(255,255,255,.07);--tile3:rgba(255,255,255,.11);
+ --field:rgba(8,9,11,.5);--edge:rgba(255,255,255,.09);--text:#e9ecef;--text2:#c3cad1;--body:#b9c0c7;--muted:#9aa3ad;--faint:#8a929b;
+ --gold:#d9a441;--goldh:#e8b65a;--goldt:#e8bd68;--ongold:#141619;--green:#a3bf6b;--blue:#6fa8dc;--red:#f07a74;--olive:#4b5a2e;
+ --bronze:#c07a45;--silver:#b9c3cc;--gold-m:#e2b24c;
+ --disp:'Barlow Condensed','Arial Narrow',sans-serif;--sans:'Inter',system-ui,sans-serif;--mono:'IBM Plex Mono',ui-monospace,monospace;
+ --r-win:16px;--r-card:12px;--r-btn:8px;--r-tag:5px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--ground);color:var(--text);font:15px/1.5 var(--sans)}
+body{background:radial-gradient(1200px 520px at 50% -120px,#2a2416 0%,rgba(11,12,14,0) 70%),var(--ground);min-height:100vh}
+a{color:var(--goldt);text-decoration:none}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px 60px}
+.note{max-width:1240px;margin:16px auto 0;padding:14px 18px;border-radius:var(--r-card);background:rgba(217,164,65,.08);color:var(--text2);font-size:14px}
+.note b{color:var(--goldt)}
+.label{font:600 13px/1.2 var(--disp);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.mono{font-family:var(--mono)}
+h2{font:700 22px/1.1 var(--disp);letter-spacing:.06em;text-transform:uppercase;margin:0}
+/* hero */
+.hero{position:relative;margin-top:18px;height:210px;border-radius:var(--r-win) var(--r-win) 0 0;overflow:hidden;
+ background:linear-gradient(180deg,rgba(11,12,14,0) 30%,rgba(11,12,14,.95) 100%),
+ repeating-linear-gradient(115deg,rgba(255,255,255,.02) 0 2px,transparent 2px 14px),
+ radial-gradient(700px 260px at 70% 30%,#3b3320 0%,#1b1d1f 55%,#111214 100%)}
+.hero .tag-map{position:absolute;right:20px;top:16px}
+.showcase{position:absolute;left:24px;top:22px;display:flex;gap:10px}
+.showcase .slot{width:54px;height:54px;border-radius:12px;background:var(--glass);backdrop-filter:blur(10px);display:grid;place-items:center}
+.idcard{position:relative;margin-top:-64px;border-radius:var(--r-win);background:var(--glass);backdrop-filter:blur(18px);box-shadow:inset 0 0 0 1px var(--edge);padding:18px 22px 0}
+.idrow{display:grid;grid-template-columns:auto 1fr auto;gap:22px;align-items:center}
+.avatar{width:104px;height:104px;border-radius:18px;background:linear-gradient(135deg,#4b5a2e,#2b3320);display:grid;place-items:center;font:700 48px var(--disp);color:#dfe6cf;position:relative;margin-top:-52px;box-shadow:0 0 0 4px var(--ground)}
+.avatar .flag{position:absolute;right:-6px;bottom:-6px;width:28px;height:19px;border-radius:4px;overflow:hidden;box-shadow:0 0 0 3px var(--ground)}
+.flag-pl{background:linear-gradient(#fff 0 50%,#dc143c 50%)}
+.flag-no{background:#ba0c2f}.flag-se{background:#006aa7}.flag-de{background:linear-gradient(#000 0 33%,#d00 33% 66%,#ffce00 66%)}.flag-uk{background:#012169}.flag-nl{background:linear-gradient(#ae1c28 0 33%,#fff 33% 66%,#21468b 66%)}
+.name{font:700 46px/1 var(--disp);letter-spacing:.02em;display:flex;align-items:center;gap:12px}
+.tag{display:inline-block;font:700 12px/1 var(--disp);letter-spacing:.12em;padding:5px 7px;border-radius:var(--r-tag);text-transform:uppercase}
+.tag-dev{background:#6fa8dc22;color:var(--blue)}
+.tag-gold{background:#d9a44122;color:var(--goldt)}
+.sub{color:var(--muted);font-size:14px;margin-top:6px;display:flex;gap:16px;flex-wrap:wrap}
+.sub .on{color:var(--green)}
+.rankbox{display:flex;gap:12px;align-items:center}
+.rk{display:flex;gap:10px;align-items:center;padding:10px 14px;border-radius:var(--r-card);background:var(--tile)}
+.rk .t{font:700 20px/1 var(--disp);letter-spacing:.04em;text-transform:uppercase}
+.bar{height:5px;border-radius:3px;background:var(--field);overflow:hidden;margin-top:6px;width:120px}
+.bar i{display:block;height:100%;background:var(--gold)}
+.bar.blue i{background:var(--blue)}.bar.green i{background:var(--green)}
+.actions{display:flex;gap:8px}
+.btn{font:700 15px/1 var(--disp);letter-spacing:.1em;text-transform:uppercase;border:0;border-radius:var(--r-btn);padding:11px 16px;cursor:pointer;background:var(--tile2);color:var(--text)}
+.btn:hover{background:var(--tile3)}
+.btn.gold{background:var(--gold);color:var(--ongold)}.btn.gold:hover{background:var(--goldh)}
+.lvl{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font:700 19px var(--mono);position:relative}
+.lvl svg{position:absolute;inset:0}
+.tabs{display:flex;gap:4px;margin-top:16px;overflow-x:auto}
+.tabs a{font:700 17px/1 var(--disp);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);padding:14px 18px;border-radius:10px 10px 0 0;white-space:nowrap}
+.tabs a:hover{color:var(--text)}
+.tabs a.on{color:var(--goldt);background:var(--tile)}
+.tabs a small{font:600 12px var(--mono);color:var(--faint);margin-left:6px}
+/* layout */
+.view{display:none;margin-top:18px}.view.on{display:block}
+.grid{display:grid;grid-template-columns:360px 1fr;gap:18px}
+.card{border-radius:var(--r-win);background:var(--glass);backdrop-filter:blur(14px);box-shadow:inset 0 0 0 1px var(--edge);padding:18px}
+.card+.card{margin-top:18px}
+.chead{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;gap:10px}
+.tiles{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}
+.tile{border-radius:var(--r-card);background:var(--tile);padding:14px 16px;position:relative}
+.tile .v{font:600 28px/1 var(--mono)}
+.tile .k{margin-top:6px;font-size:13px;color:var(--muted)}
+.tile .ic{position:absolute;right:12px;top:12px;opacity:.85}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px}
+.mode{border-radius:var(--r-win);padding:18px;background:var(--glass);box-shadow:inset 0 0 0 1px var(--edge);position:relative;overflow:hidden}
+.mode.mm{background:linear-gradient(135deg,rgba(217,164,65,.14),rgba(18,20,23,.62) 55%)}
+.mode .big{display:flex;align-items:center;gap:16px;margin:12px 0 14px}
+.mode .big .n{font:600 40px/1 var(--mono)}
+.kv{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.kv div{border-radius:10px;background:var(--tile);padding:10px 12px}
+.kv b{display:block;font:600 18px var(--mono)}
+.kv span{font-size:12px;color:var(--muted)}
+.form{display:flex;gap:5px;align-items:center}
+.form i{width:22px;height:22px;border-radius:6px;display:grid;place-items:center;font:700 12px var(--disp);font-style:normal}
+.w{background:#a3bf6b33;color:var(--green)}.l{background:#f07a7433;color:var(--red)}
+.place{display:flex;align-items:center;gap:0;margin-top:14px}
+.place span{width:26px;height:26px;border-radius:50%;background:var(--field);display:grid;place-items:center;font:600 11px var(--mono);color:var(--faint)}
+.place span.w{background:#a3bf6b33;color:var(--green)}.place span.l{background:#f07a7433;color:var(--red)}
+.place em{flex:1;height:2px;background:var(--tile2)}
+/* tables */
+.tbl{width:100%;border-collapse:separate;border-spacing:0 6px}
+.tbl th{text-align:left;padding:4px 12px}
+.tbl td{background:var(--tile);padding:10px 12px;vertical-align:middle;white-space:nowrap}.tbl td .srv{white-space:normal}
+.tbl td:first-child{border-radius:10px 0 0 10px;box-shadow:inset 3px 0 0 var(--res,transparent)}
+.tbl td:last-child{border-radius:0 10px 10px 0}
+.tbl tr.win{--res:var(--green)}.tbl tr.loss{--res:var(--red)}
+.tbl .r{text-align:right}
+.srv{font-weight:600;color:var(--text)}
+.mapn{color:var(--muted);font-size:13px}
+.thumb{width:62px;height:38px;border-radius:7px;display:grid;place-items:center;font:700 13px var(--disp);letter-spacing:.06em;color:rgba(255,255,255,.75);flex:none}
+.mapcell{display:flex;gap:12px;align-items:center}
+.score{font:700 20px var(--mono)}.score .a{color:var(--green)}.score .b{color:var(--red)}
+.elo{font:600 14px var(--mono)}.elo.up{color:var(--green)}.elo.down{color:var(--red)}.elo.z{color:var(--faint)}
+.type{font:700 12px var(--disp);letter-spacing:.12em;text-transform:uppercase;padding:4px 7px;border-radius:var(--r-tag)}
+.type.mm{background:#d9a44122;color:var(--goldt)}.type.pub{background:var(--tile2);color:var(--muted)}
+.seg{display:flex;gap:4px;padding:4px;border-radius:10px;background:var(--field)}
+.seg button{font:700 14px/1 var(--disp);letter-spacing:.1em;text-transform:uppercase;border:0;border-radius:7px;padding:9px 12px;background:transparent;color:var(--muted);cursor:pointer}
+.seg button.on{background:var(--tile3);color:var(--text)}
+/* medals */
+.medals{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.medal{border-radius:var(--r-win);background:var(--tile);padding:18px 16px 16px;text-align:center;position:relative}
+.medal.earned{background:linear-gradient(180deg,rgba(217,164,65,.10),var(--tile) 60%)}
+.medal .em{width:92px;height:92px;margin:4px auto 10px}
+.medal.locked .em{filter:grayscale(1) brightness(.55)}
+.medal .t{font:700 20px/1.1 var(--disp);letter-spacing:.03em;text-transform:uppercase}
+.medal .d{font-size:13px;color:var(--muted);margin-top:6px;min-height:38px}
+.medal .p{display:flex;justify-content:space-between;font:500 12px var(--mono);color:var(--faint);margin-top:10px}
+.medal .pb{height:6px;border-radius:3px;background:var(--field);overflow:hidden;margin-top:6px}
+.medal .pb i{display:block;height:100%;background:var(--gold)}
+.medal .got{font:700 12px var(--disp);letter-spacing:.16em;color:var(--goldt);text-transform:uppercase;height:16px}
+.tiers{display:flex;justify-content:center;gap:6px;margin-top:8px}
+.tiers b{width:30px;height:5px;border-radius:3px;background:var(--field)}
+.tiers b.b1{background:var(--bronze)}.tiers b.b2{background:var(--silver)}.tiers b.b3{background:var(--gold-m)}
+.prog{display:flex;align-items:center;gap:12px}
+.prog .bar{width:220px;height:7px;margin:0}
+/* maps */
+.maps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.mapcard{border-radius:var(--r-win);overflow:hidden;background:var(--tile)}
+.mapcard .head{height:96px;position:relative;display:flex;align-items:flex-end;padding:12px 14px}
+.mapcard .head h3{margin:0;font:700 26px/1 var(--disp);letter-spacing:.04em;text-transform:uppercase;text-shadow:0 2px 8px #000}
+.mapcard .head .mast{position:absolute;right:12px;top:12px}
+.mapcard .body{padding:12px 14px 14px}
+.mm-row{display:grid;grid-template-columns:34px 1fr auto;gap:10px;align-items:center;padding:7px 0}
+.mm-row .nm{font-size:13px;color:var(--text2)}
+.mm-row .nm small{display:block;color:var(--faint);font:500 11px var(--mono)}
+.pips{display:flex;gap:4px}
+.pips b{width:16px;height:16px;border-radius:50%;background:var(--field)}
+.pips b.b1{background:var(--bronze)}.pips b.b2{background:var(--silver)}.pips b.b3{background:var(--gold-m)}
+/* stats */
+.heat{display:grid;grid-template-rows:repeat(7,12px);grid-auto-flow:column;grid-auto-columns:12px;gap:3px;overflow-x:auto;padding-bottom:4px}
+.heat i{border-radius:3px;background:var(--field)}
+.heat i.h1{background:#d9a44140}.heat i.h2{background:#d9a44180}.heat i.h3{background:#d9a441c0}.heat i.h4{background:var(--gold)}
+.wpn{display:grid;grid-template-columns:1fr 70px 70px 160px;gap:10px;align-items:center;padding:8px 12px;border-radius:10px;background:var(--tile);margin-bottom:6px;font-size:14px}
+.wpn .bar{width:100%}
+.body-fig{display:grid;grid-template-columns:120px 1fr;gap:16px;align-items:center}
+.zone{display:flex;justify-content:space-between;padding:6px 0;font-size:14px}
+.zone b{font-family:var(--mono)}
+/* friends */
+.friends{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}
+.friend{border-radius:var(--r-win);background:var(--tile);padding:16px 10px;text-align:center}
+.friend .av{width:62px;height:62px;border-radius:14px;margin:0 auto 10px;display:grid;place-items:center;font:700 26px var(--disp);position:relative}
+.friend .av .flag{position:absolute;right:-5px;bottom:-5px;width:20px;height:14px;border-radius:3px;box-shadow:0 0 0 2px var(--ground)}
+.friend .n{font:700 18px var(--disp);letter-spacing:.03em}
+.friend .s{font-size:12px;color:var(--faint);margin-top:2px}
+.friend .s.on{color:var(--green)}
+/* side */
+.side-kv .r{display:flex;justify-content:space-between;padding:7px 0;font-size:14px}
+.side-kv .r span:first-child{color:var(--muted)}
+.feed .it{display:flex;gap:12px;padding:9px 0;font-size:14px;color:var(--text2)}
+.feed .it .ico{width:32px;height:32px;border-radius:9px;background:var(--tile2);flex:none;display:grid;place-items:center}
+.feed .it small{display:block;color:var(--faint);font-size:12px}
+.clan{display:flex;gap:12px;align-items:center;padding:10px;border-radius:12px;background:var(--tile)}
+.clan .lg{width:44px;height:44px;border-radius:10px;background:linear-gradient(135deg,#6b5320,#2e2617);display:grid;place-items:center;font:700 16px var(--disp);color:var(--goldt)}
+.spec{margin-top:26px}
+.spec h3{font:700 20px var(--disp);letter-spacing:.06em;text-transform:uppercase;margin:18px 0 8px;color:var(--goldt)}
+.spec table{width:100%;border-collapse:collapse;font-size:14px}
+.spec td,.spec th{padding:8px 10px;text-align:left;vertical-align:top}
+.spec tr:nth-child(odd) td{background:var(--tile)}
+.spec .ok{color:var(--green)}.spec .new{color:var(--goldt)}.spec .eng{color:var(--blue)}
+@media (max-width:1000px){.grid,.split{grid-template-columns:1fr}.tiles{grid-template-columns:repeat(3,1fr)}.medals,.maps{grid-template-columns:repeat(2,1fr)}.friends{grid-template-columns:repeat(3,1fr)}.idrow{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="note"><b>Propozycja nowego profilu gracza (Tracker).</b> Makieta na danych przykładowych, w stylu AAO285: ciemne szkło, jeden złoty akcent, mocniejsze zaokrąglenia (okna 16 px, karty 12 px). Zakładki są klikalne. Inspiracje: Esplay (pasek nagłówka, kafelki statystyk, Kolekcje z medalami, gablota 3 medali), Faceit (poziom Elo 1-10, mecze kwalifikacyjne, ostatnie mecze), stary Faceit (osobno gry publiczne i turniejowe). Na dole zakładki <a href="#medals">Medals</a> jest pełna lista medali i to, skąd bierzemy dane.</div>
+<div class="wrap">
+ <div class="hero">
+  <div class="showcase" id="showcase"></div>
+  <span class="tag tag-gold tag-map">Banner: Urban Assault</span>
+ </div>
+ <div class="idcard">
+  <div class="idrow">
+   <div class="avatar">Z<span class="flag flag-pl"></span></div>
+   <div>
+    <div class="name">zibi <span class="tag tag-dev">DEV</span> <span class="tag tag-gold">Founder</span></div>
+    <div class="sub"><span class="on">Online · Official Server #1</span><span>In service since 2 Nov 2026</span><span>Clan <a href="#overview">[AAO]</a></span><span>PAC: clean</span></div>
+   </div>
+   <div class="rankbox">
+    <div class="rk" title="Rank from public servers (honor)">
+     <svg width="38" height="38" viewBox="0 0 40 40"><path d="M6 10l14-6 14 6v6L20 10 6 16z" fill="#d9a441"/><path d="M6 20l14-6 14 6v6L20 20 6 26z" fill="#d9a441"/><path d="M6 30l14-6 14 6v6L20 30 6 36z" fill="#8a6a2a"/></svg>
+     <div><div class="t">Sergeant</div><div class="label" style="font-size:11px">Honor 34</div><div class="bar blue"><i style="width:62%"></i></div></div>
+    </div>
+    <div class="rk" title="Matchmaking level and Elo">
+     <div class="lvl" id="lvlBadge"></div>
+     <div><div class="t">1 742 Elo</div><div class="label" style="font-size:11px">Level 7 · Season 1</div><div class="bar"><i style="width:48%"></i></div></div>
+    </div>
+    <div class="actions"><button class="btn gold">Add friend</button><button class="btn" title="Share">Share</button></div>
+   </div>
+  </div>
+  <nav class="tabs" id="tabs">
+   <a href="#overview">Overview</a><a href="#stats">Stats</a><a href="#matches">Matches</a><a href="#medals">Medals <small>23 / 96</small></a><a href="#maps">Maps</a><a href="#friends">Friends <small>14</small></a>
+  </nav>
+ </div>
+
+ <!-- OVERVIEW -->
+ <section class="view" id="v-overview">
+  <div class="tiles" id="tiles"></div>
+  <div class="split">
+   <div class="mode">
+    <div class="chead"><h2>Public servers</h2><span class="label">Tracked servers</span></div>
+    <div class="big"><svg width="52" height="52" viewBox="0 0 40 40"><path d="M6 10l14-6 14 6v6L20 10 6 16z" fill="#d9a441"/><path d="M6 20l14-6 14 6v6L20 20 6 26z" fill="#d9a441"/><path d="M6 30l14-6 14 6v6L20 30 6 36z" fill="#8a6a2a"/></svg>
+     <div><div class="n">Sergeant</div><div style="color:var(--muted);font-size:13px">Honor 34 · 1 240 / 2 000 to Staff Sergeant</div></div></div>
+    <div class="kv"><div><b>612</b><span>Rounds</span></div><div><b>1.42</b><span>K/D</span></div><div><b>58 h</b><span>Played</span></div><div><b>#41</b><span>Tracker</span></div></div>
+   </div>
+   <div class="mode mm">
+    <div class="chead"><h2>Matchmaking</h2><span class="label">Season 1 · 5v5 / 4v4 / 1v1</span></div>
+    <div class="big"><div class="lvl" id="lvlBig" style="width:58px;height:58px;font-size:24px"></div>
+     <div><div class="n">1 742</div><div style="color:var(--muted);font-size:13px">58 to level 8 · peak 1 801</div></div></div>
+    <div class="kv"><div><b>37</b><span>Matches</span></div><div><b>59%</b><span>Win rate</span></div><div><b>1.31</b><span>K/D</span></div><div><div class="form" id="form5"></div><span>Last 5</span></div></div>
+   </div>
+  </div>
+  <div class="grid" style="margin-top:18px">
+   <div>
+    <div class="card"><div class="chead"><h2>Latest medals</h2><a href="#medals" class="label" style="color:var(--goldt)">All medals</a></div><div class="medals" id="latestMedals" style="grid-template-columns:1fr 1fr"></div></div>
+    <div class="card"><div class="chead"><h2>Clan</h2></div><div class="clan"><div class="lg">AAO</div><div><b>AAO285 Staff</b><div style="color:var(--muted);font-size:13px">Leader · 8 members · clan Elo 1 690</div></div></div></div>
+    <div class="card"><div class="chead"><h2>Service record</h2></div><div class="side-kv">
+     <div class="r"><span>In service since</span><span>2 Nov 2026</span></div><div class="r"><span>Longest session</span><span class="mono">4:12</span></div>
+     <div class="r"><span>Favourite map</span><span>Urban Assault</span></div><div class="r"><span>Favourite weapon</span><span>M16A2</span></div><div class="r"><span>Last server</span><span>Official Server #1</span></div></div></div>
+   </div>
+   <div>
+    <div class="card"><div class="chead"><h2>Recent matches</h2><a href="#matches" class="label" style="color:var(--goldt)">Full history</a></div><table class="tbl" id="recent"></table></div>
+    <div class="card"><div class="chead"><h2>Activity</h2></div><div class="feed" id="feed"></div></div>
+   </div>
+  </div>
+ </section>
+
+ <!-- STATS -->
+ <section class="view" id="v-stats">
+  <div class="tiles" id="tiles2"></div>
+  <div class="split">
+   <div class="card"><div class="chead"><h2>Played days</h2><div class="seg"><button class="on">Rounds</button><button>Elo</button></div></div><div class="heat" id="heat"></div>
+    <div class="kv" style="margin-top:14px;grid-template-columns:repeat(3,1fr)"><div><b>Sunday</b><span>Busiest day</span></div><div><b>21:00</b><span>Busiest hour</span></div><div><b>12 days</b><span>Longest streak</span></div></div></div>
+   <div class="card"><div class="chead"><h2>Hit zones</h2><span class="label">Last 30 matches</span></div>
+    <div class="body-fig"><svg viewBox="0 0 60 130" width="110"><circle cx="30" cy="14" r="10" fill="#d9a441"/><rect x="16" y="27" width="28" height="36" rx="8" fill="#d9a441b0"/><rect x="18" y="63" width="24" height="16" rx="6" fill="#d9a44160"/><rect x="5" y="29" width="9" height="40" rx="4.5" fill="#d9a44145"/><rect x="46" y="29" width="9" height="40" rx="4.5" fill="#d9a44145"/><rect x="18" y="80" width="10" height="46" rx="5" fill="#d9a44130"/><rect x="32" y="80" width="10" height="46" rx="5" fill="#d9a44130"/></svg>
+     <div><div class="zone"><span>Head</span><b>31%</b></div><div class="zone"><span>Chest</span><b>44%</b></div><div class="zone"><span>Stomach</span><b>12%</b></div><div class="zone"><span>Arms</span><b>8%</b></div><div class="zone"><span>Legs</span><b>5%</b></div></div></div></div>
+  </div>
+  <div class="card" style="margin-top:18px"><div class="chead"><h2>Weapons</h2><span class="label">Kills · headshot % · share</span></div><div id="weapons"></div></div>
+ </section>
+
+ <!-- MATCHES -->
+ <section class="view" id="v-matches">
+  <div class="card"><div class="chead"><h2>Match history</h2><div class="seg" id="mfilter"><button class="on" data-f="all">All</button><button data-f="pub">Public servers</button><button data-f="mm">Matchmaking</button></div></div><table class="tbl" id="history"></table></div>
+ </section>
+
+ <!-- MEDALS -->
+ <section class="view" id="v-medals">
+  <div class="card">
+   <div class="chead"><h2>Medals of zibi</h2><div class="prog"><span class="mono" style="font-size:18px">23 / 96</span><div class="bar"><i style="width:24%"></i></div></div></div>
+   <div class="chead"><div class="seg" id="mcat"></div><span class="label">Pin up to 3 medals to the banner</span></div>
+   <div class="medals" id="medalGrid"></div>
+  </div>
+  <div class="card spec" id="spec"></div>
+ </section>
+
+ <!-- MAPS -->
+ <section class="view" id="v-maps">
+  <div class="card"><div class="chead"><h2>Map collection</h2><span class="label">Every map has its own medals. All gold = Map Master.</span></div><div class="maps" id="maps"></div></div>
+ </section>
+
+ <!-- FRIENDS -->
+ <section class="view" id="v-friends">
+  <div class="card"><div class="chead"><h2>Friends</h2><div class="seg"><button class="on">Online first</button><button>Elo</button><button>Name</button></div></div><div class="friends" id="friends"></div></div>
+ </section>
+</div>
+
+<script>
+const $=s=>document.querySelector(s),h=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.innerHTML=x;return e;};
+const TIER=['','var(--bronze)','var(--silver)','var(--gold-m)'];
+const LVLC=['#9aa3ad','#9aa3ad','#a3bf6b','#a3bf6b','#d9c441','#d9c441','#d9a441','#e8903f','#e8903f','#f07a74','#f07a74'];
+function lvl(n,size){const c=LVLC[n],p=n/10;return `<svg viewBox="0 0 46 46"><circle cx="23" cy="23" r="20" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="4"/><circle cx="23" cy="23" r="20" fill="none" stroke="${c}" stroke-width="4" stroke-linecap="round" stroke-dasharray="${125.6*p} 200" transform="rotate(-90 23 23)"/></svg><span style="color:${c};position:relative">${n}</span>`;}
+$('#lvlBadge').innerHTML=lvl(7);$('#lvlBig').innerHTML=lvl(7);
+// medal emblem: shield/hex/star shapes, tier colour ring, icon glyph
+const GLYPH={
+ kills:'<path d="M30 46l16-16M34 30l12 0 0 12" stroke="#141619" stroke-width="5" fill="none" stroke-linecap="round"/>',
+ multi:'<g fill="#141619"><circle cx="38" cy="36" r="5"/><circle cx="50" cy="36" r="5"/><circle cx="62" cy="36" r="5"/><rect x="34" y="46" width="32" height="7" rx="3"/></g>',
+ head:'<g fill="none" stroke="#141619" stroke-width="5"><circle cx="50" cy="44" r="13"/><path d="M50 24v9M50 55v9M30 44h9M61 44h9"/></g>',
+ obj:'<path d="M40 26v40M40 28h22l-6 8 6 8H40" fill="#141619" stroke="#141619" stroke-width="4" stroke-linejoin="round"/>',
+ grenade:'<g fill="#141619"><ellipse cx="50" cy="50" rx="12" ry="15"/><rect x="45" y="28" width="10" height="8" rx="2"/><path d="M55 30l9-5" stroke="#141619" stroke-width="4"/></g>',
+ time:'<g fill="none" stroke="#141619" stroke-width="5"><circle cx="50" cy="46" r="16"/><path d="M50 36v11l7 5"/></g>',
+ rounds:'<g fill="#141619"><rect x="34" y="30" width="7" height="30" rx="3"/><rect x="46" y="30" width="7" height="30" rx="3"/><rect x="58" y="30" width="7" height="30" rx="3"/></g>',
+ win:'<path d="M36 28h28v8a14 14 0 0 1-28 0zM46 50h8v8h6v6H40v-6h6z" fill="#141619"/>',
+ medic:'<path d="M45 28h10v13h13v10H55v13H45V51H32V41h13z" fill="#141619"/>',
+ star:'<path d="M50 26l6 13 14 1-11 9 4 14-13-8-13 8 4-14-11-9 14-1z" fill="#141619"/>',
+ shield:'<path d="M50 26l18 6v12c0 12-8 19-18 23-10-4-18-11-18-23V32z" fill="#141619"/>',
+ clutch:'<g fill="#141619"><circle cx="50" cy="34" r="7"/><path d="M38 64l4-20h16l4 20z"/></g>',
+ map:'<path d="M32 32l12-5 12 5 12-5v32l-12 5-12-5-12 5z" fill="#141619"/>',
+};
+let EID=0;function emblem(kind,tier,shape){const c=tier?{1:'#c07a45',2:'#c9d2da',3:'#e9b84e'}[tier]:'#5d636b',d=tier?{1:'#6e4123',2:'#6f7881',3:'#8a6420'}[tier]:'#2c3035';const id='e'+(++EID);
+ const shapes={hex:'<path d="M50 6l38 22v44L50 94 12 72V28z"/>',shield:'<path d="M50 6l38 12v26c0 26-17 41-38 50C29 85 12 70 12 44V18z"/>',round:'<circle cx="50" cy="50" r="44"/>',star:'<path d="M50 4l12 26 28 3-21 19 6 28-25-14-25 14 6-28L10 33l28-3z"/>'};
+ const s=shapes[shape||'hex'];
+ return `<svg viewBox="0 0 100 100"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c}"/><stop offset="1" stop-color="${d}"/></linearGradient></defs><g fill="url(#${id})">${s}</g><g fill="none" stroke="rgba(255,255,255,.35)" stroke-width="2" transform="translate(50 50) scale(.86) translate(-50 -50)">${s}</g><g transform="translate(0 4)">${GLYPH[kind]||''}</g>${tier?`<g>${'<circle r="3.4" fill="#141619"/>'.repeat(0)}${[...Array(tier)].map((_,i)=>`<path transform="translate(${50+(i-(tier-1)/2)*11} 84)" d="M0-5l1.5 3.3 3.6.3-2.7 2.4.8 3.5L0 2.6l-3.2 1.9.8-3.5L-5.1-1.4l3.6-.3z" fill="#141619"/>`).join('')}</g>`:''}</svg>`;}
+// data
+const MEDALS=[
+ {c:'combat',k:'multi',s:'hex',t:'Multi-kill',d:'Kill 3 / 5 / 10 enemies in one round',tier:2,v:6,steps:[3,5,10],src:'new'},
+ {c:'combat',k:'kills',s:'hex',t:'Marksman',d:'Kills on tracked servers',tier:2,v:1840,steps:[100,1000,5000],src:'ok'},
+ {c:'combat',k:'head',s:'round',t:'Headhunter',d:'Headshot kills',tier:1,v:412,steps:[100,1000,3000],src:'new'},
+ {c:'combat',k:'grenade',s:'round',t:'Grenadier',d:'Grenade kills',tier:1,v:38,steps:[25,250,1000],src:'new'},
+ {c:'combat',k:'clutch',s:'shield',t:'Last man standing',d:'Win a round as the last one alive against 2+ enemies',tier:1,v:4,steps:[1,10,50],src:'new'},
+ {c:'combat',k:'star',s:'star',t:'Ace',d:'Kill the whole enemy team alone in one round (4v4 / 5v5)',tier:0,v:0,steps:[1],src:'new'},
+ {c:'objectives',k:'obj',s:'shield',t:'Objective secured',d:'Take an objective (A, B, ...) and hold it until it is marked',tier:1,v:22,steps:[10,50,250],src:'eng'},
+ {c:'objectives',k:'win',s:'shield',t:'Mission accomplished',d:'Rounds won by the objective',tier:0,v:7,steps:[10,100,500],src:'eng'},
+ {c:'objectives',k:'medic',s:'round',t:'Combat lifesaver',d:'Treat wounded teammates',tier:0,v:3,steps:[10,100,500],src:'eng'},
+ {c:'objectives',k:'shield',s:'shield',t:'Squad leader',d:'Leader points',tier:2,v:1320,steps:[100,1000,5000],src:'ok'},
+ {c:'career',k:'time',s:'hex',t:'Service hours',d:'Hours played on tracked servers',tier:2,v:58,steps:[10,50,200],src:'ok'},
+ {c:'career',k:'rounds',s:'hex',t:'Veteran',d:'Rounds played',tier:2,v:612,steps:[50,250,1000],src:'ok'},
+ {c:'career',k:'shield',s:'shield',t:'Good conduct',d:'100 rounds with no ROE violation',tier:3,v:100,steps:[100],src:'ok',single:1},
+ {c:'career',k:'star',s:'star',t:'Founder',d:'Account created before 1 Dec 2026',tier:3,v:1,steps:[1],src:'ok',single:1},
+ {c:'career',k:'time',s:'round',t:'1 year in service',d:'Account older than 365 days',tier:0,v:3,steps:[365],src:'ok',single:1},
+ {c:'competitive',k:'win',s:'star',t:'Placement done',d:'Finish the 10 placement matches of a season',tier:3,v:10,steps:[10],src:'mm',single:1},
+ {c:'competitive',k:'star',s:'star',t:'Level 10',d:'Reach matchmaking level 10',tier:0,v:7,steps:[10],src:'mm',single:1},
+ {c:'competitive',k:'win',s:'hex',t:'Win streak',d:'Win 3 / 5 / 10 matches in a row',tier:1,v:4,steps:[3,5,10],src:'mm'},
+ {c:'events',k:'star',s:'round',t:'Season 1 2026',d:'Play a match in Season 1',tier:3,v:1,steps:[1],src:'mm',single:1},
+ {c:'events',k:'star',s:'round',t:'Opening night',d:'Play on the launch weekend',tier:3,v:1,steps:[1],src:'ok',single:1},
+];
+const CATS=[['all','All'],['combat','Combat'],['objectives','Objectives'],['career','Career'],['competitive','Matchmaking'],['events','Events']];
+function medalCard(m){const earned=m.tier>0,e=h('div','medal '+(earned?'earned':'locked'));const next=m.single?m.steps[0]:m.steps[Math.min(m.tier,m.steps.length-1)];const done=m.single?earned:m.tier>=m.steps.length;
+ e.innerHTML=`<div class="got">${earned?'Earned':''}</div><div class="em">${emblem(m.k,m.single?(earned?3:0):m.tier,m.s)}</div><div class="t">${m.t}</div><div class="d">${m.d}</div>`+
+ (m.single?'':`<div class="tiers">${m.steps.map((_,i)=>`<b class="${i<m.tier?'b'+(i+1):''}"></b>`).join('')}</div>`)+
+ `<div class="pb"><i style="width:${Math.min(100,done?100:100*m.v/next)}%"></i></div><div class="p"><span>${done?'Complete':(m.single?'':['Bronze','Silver','Gold'][m.tier]+' at '+next.toLocaleString('en'))}</span><span>${Math.min(m.v,next).toLocaleString('en')} / ${next.toLocaleString('en')}</span></div>`;return e;}
+function drawMedals(cat){const g=$('#medalGrid');g.replaceChildren(...MEDALS.filter(m=>cat==='all'||m.c===cat).map(medalCard));}
+const mc=$('#mcat');for(const [k,l] of CATS){const b=h('button',k==='all'?'on':'',l);b.onclick=()=>{mc.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));drawMedals(k);};mc.appendChild(b);}drawMedals('all');
+$('#latestMedals').replaceChildren(...[MEDALS[0],MEDALS[12]].map(medalCard));
+$('#showcase').innerHTML=[MEDALS[13],MEDALS[0],MEDALS[12]].map(m=>`<div class="slot" title="${m.t}"><div style="width:42px;height:42px">${emblem(m.k,m.single?3:m.tier,m.s)}</div></div>`).join('');
+// tiles
+const tiles=(id,arr)=>$(id).innerHTML=arr.map(([v,k,c])=>`<div class="tile"><div class="v" style="color:${c||'var(--text)'}">${v}</div><div class="k">${k}</div></div>`).join('');
+tiles('#tiles',[['649','Rounds + matches'],['1.40','K/D','var(--green)'],['57%','Win rate'],['31%','Headshot %'],['34','Honor','var(--blue)'],['23','Medals','var(--goldt)']]);
+tiles('#tiles2',[['2 291','Kills','var(--green)'],['1 637','Deaths','var(--red)'],['0.92','Kills / round'],['14','Best round (kills)'],['22','Objectives'],['41','Rounds won by objective']]);
+// maps
+const MAPS=[['Urban Assault','#5a4a2c','UA'],['Pipeline','#3c4a3a','PL'],['Bridge Crossing','#34424f','BR'],['Mountain Pass','#4a4a52','MP'],['Insurgent Camp','#57452e','IC'],['Weapons Cache','#41402c','WC'],['SF Snake Plain','#3d4b32','SP'],['Radio Tower','#3d3f4a','RT'],['Pool Day','#2e4a55','PD']];
+const thumb=m=>{const x=MAPS.find(a=>a[0]===m)||['','#333','?'];return `<div class="thumb" style="background:linear-gradient(135deg,${x[1]},#15171a)">${x[2]}</div>`;};
+const MAPMEDALS=[['rounds','Rounds played',[100,500,1000]],['multi','Kills in one round',[3,5,10]],['obj','Objectives taken',[10,50,200]],['win','Rounds won',[25,100,250]],['head','Headshots',[50,250,1000]]];
+const mapData={'Urban Assault':[[2,512],[2,7],[2,61],[2,140],[2,300]],'Pipeline':[[1,140],[1,4],[1,12],[1,31],[0,40]],'Bridge Crossing':[[0,40],[1,3],[0,4],[0,9],[0,12]],'Pool Day':[[3,1004],[3,11],[3,240],[3,260],[3,1100]]};
+$('#maps').replaceChildren(...MAPS.map(([n,c])=>{const d=mapData[n]||MAPMEDALS.map(()=>[0,0]);const all=d.every(x=>x[0]===3);const e=h('div','mapcard');
+ e.innerHTML=`<div class="head" style="background:linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,.7)),linear-gradient(135deg,${c},#121315)"><h3>${n}</h3>${all?'<span class="tag tag-gold mast">Map Master</span>':`<span class="tag mast" style="background:rgba(0,0,0,.45);color:var(--text2)">${d.reduce((a,x)=>a+x[0],0)} / 15</span>`}</div><div class="body">`+
+ MAPMEDALS.map(([k,l,st],i)=>`<div class="mm-row"><div style="width:34px;height:34px">${emblem(k,d[i][0],'hex')}</div><div class="nm">${l}<small>${d[i][1].toLocaleString('en')} / ${st[Math.min(d[i][0],2)].toLocaleString('en')}</small></div><div class="pips">${st.map((_,j)=>`<b class="${j<d[i][0]?'b'+(j+1):''}"></b>`).join('')}</div></div>`).join('')+'</div>';return e;}));
+// matches
+const M=[
+ ['5 Nov','21:42','mm','Ranked 5v5 #31','Urban Assault',13,9,'23 / 12 / 3',+24],
+ ['5 Nov','20:58','pub','AAO285.gg | MapVote | Official Server #1','Pipeline',null,null,'17 / 11 / 0',null],
+ ['5 Nov','19:30','mm','Ranked 1v1 #3','Pool Day',5,7,'5 / 7 / 0',-19],
+ ['4 Nov','23:12','pub','AAO285.gg | MapVote | Official Server #1','Urban Assault',null,null,'31 / 20 / 0',null],
+ ['4 Nov','22:01','mm','Ranked 4v4 #12','Bridge Crossing',7,3,'14 / 8 / 4',+21],
+ ['4 Nov','21:10','pub','AAO285.gg | Coop | Official Server #2','SF Snake Plain',null,null,'44 / 6 / 0',null],
+ ['3 Nov','20:44','mm','Ranked 5v5 #18','Insurgent Camp',6,7,'12 / 15 / 2',-22],
+];
+function rows(list){return '<tr><th class="label">Date</th><th class="label">Server / map</th><th class="label">Type</th><th class="label r">Result</th><th class="label r">K / D / A</th><th class="label r">Elo</th></tr>'+
+ list.map(m=>{const res=m[5]==null?'':m[5]>m[6]?'win':'loss';return `<tr class="${res}"><td><b>${m[0]}</b><div class="mapn">${m[1]}</div></td><td><div class="mapcell">${thumb(m[4])}<div><div class="srv">${m[3]}</div><div class="mapn">${m[4]}</div></div></div></td><td><span class="type ${m[2]}">${m[2]==='mm'?'Matchmaking':'Public'}</span></td><td class="r">${m[5]==null?'<span class="mapn">-</span>':`<span class="score"><span class="${res==='win'?'a':'b'}">${m[5]}</span><span style="color:var(--faint)"> : </span>${m[6]}</span>`}</td><td class="r mono">${m[7]}</td><td class="r">${m[8]==null?'<span class="elo z">-</span>':`<span class="elo ${m[8]>0?'up':'down'}">${m[8]>0?'+':''}${m[8]}</span>`}</td></tr>`;}).join('');}
+$('#recent').innerHTML=rows(M.slice(0,5));$('#history').innerHTML=rows(M);
+$('#mfilter').querySelectorAll('button').forEach(b=>b.onclick=()=>{$('#mfilter').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));$('#history').innerHTML=rows(M.filter(m=>b.dataset.f==='all'||m[2]===b.dataset.f));});
+$('#form5').innerHTML=['w','l','w','w','l'].map(x=>`<i class="${x}">${x.toUpperCase()}</i>`).join('');
+// feed
+$('#feed').innerHTML=[['Earned <b>Multi-kill</b> silver on Urban Assault','10 kills needed for gold','today 21:58'],['Reached matchmaking <b>level 7</b>','1 742 Elo','today 21:42'],['Promoted to <b>Sergeant</b>','Honor 34','yesterday'],['Added <b>+JunK+</b> as a friend','','3 Nov']].map(([a,b,c])=>`<div class="it"><div class="ico">${emblem('star',3,'round')}</div><div>${a}<small>${b?b+' · ':''}${c}</small></div></div>`).join('');
+// heat
+const ht=$('#heat');for(let i=0;i<7*40;i++){const r=Math.random(),c=r>.93?'h4':r>.82?'h3':r>.66?'h2':r>.5?'h1':'';ht.appendChild(h('i',c));}
+// weapons
+$('#weapons').innerHTML=[['M16A2',1102,34,48],['M4A1',412,29,18],['AK-47',301,27,13],['M24 sniper',190,61,8],['Frag grenade',38,0,2],['M9 pistol',30,22,1]].map(([n,k,hs,sh])=>`<div class="wpn"><span>${n}</span><span class="mono r">${k}</span><span class="mono r">${hs}%</span><div class="bar" style="margin:0"><i style="width:${sh*2}%"></i></div></div>`).join('');
+// friends
+const F=[['+JunK+','nl',9,1],['radny','pl',6,1],['Yung','pl',4,0],['Alex','de',7,0],['mbg','no',3,0],['drobban','se',10,0],['kordos','pl',8,0],['quattro','pl',5,0],['Graba','pl',0,0],['bh69','no',2,0],['Badylowicz','pl',6,0],['Akumahanta','uk',0,0]];
+$('#friends').innerHTML=F.map(([n,f,l,on])=>`<div class="friend"><div class="av" style="background:linear-gradient(135deg,#3a3f46,#1d2024)">${n.replace(/[^A-Za-z]/g,'')[0]}<span class="flag flag-${f}"></span></div><div class="n">${n}</div><div class="s ${on?'on':''}">${on?'Online':'Offline'}</div><div style="display:flex;justify-content:center;margin-top:8px"><div class="lvl" style="width:34px;height:34px;font-size:14px">${l?lvl(l):'<span style="color:var(--faint)">-</span>'}</div></div></div>`).join('');
+// spec (Polish: for the owner)
+$('#spec').innerHTML=`<h2>Jak to działa i skąd dane</h2>
+<p style="color:var(--text2)">Legenda źródła: <span class="ok">mamy już</span> (Tracker liczy to dziś) · <span class="new">nowe liczenie</span> (zdarzenia już są w logach serwera: zabójstwa z bronią i headshotem, początek i koniec rundy) · <span class="eng">silnik</span> (licznik z gry STS2_PlayerStatsInfo, MAC już czyta stąd K/D) · <span class="ok">MM</span> = matchmaking.</p>
+<h3>Zasady</h3><table>
+<tr><td>Dwa światy statystyk</td><td>Serwery publiczne: ranga z honoru (jak w AA). Matchmaking: poziom 1-10 i Elo, sezony, 10 meczów kwalifikacyjnych. Na profilu obok siebie, w historii meczów oznaczone typem.</td></tr>
+<tr><td>Medale stopniowane</td><td>Brąz / srebro / złoto, np. zabij 3 / 5 / 10 w jednej rundzie. Medale jednorazowe (Founder, Ace) mają jeden stopień.</td></tr>
+<tr><td>Medale map</td><td>Każda mapa ma 5 medali po 3 stopnie (15 gwiazdek): rundy 100/500/1000, zabójstwa w jednej rundzie 3/5/10, objective 10/50/200, wygrane rundy 25/100/250, headshoty 50/250/1000. Wszystko złote = odznaka Map Master. Zastępuje to dzisiejsze Activity / Popularity / Experience przy mapach.</td></tr>
+<tr><td>Gablota</td><td>Gracz wybiera 3 medale, które widać na banerze profilu, na karcie gracza w grze i w podglądzie znajomego.</td></tr>
+<tr><td>Historia meczów</td><td>Pierwsza linia nazwa serwera, druga mapa (wdrożone dziś na obecnym Trackerze). Mecze MM dostają wynik, K/D/A i zmianę Elo.</td></tr></table>
+<h3>Medale (pierwsza lista, 96 z mapami)</h3><table>
+<tr><th>Medal</th><th>Warunek</th><th>Źródło</th></tr>
+${MEDALS.map(m=>`<tr><td>${m.t}</td><td>${m.d}${m.single?'':' ('+m.steps.map(x=>x.toLocaleString('en')).join(' / ')+')'}</td><td class="${m.src==='mm'?'ok':m.src}">${{ok:'mamy już',new:'nowe liczenie',eng:'silnik',mm:'MM'}[m.src]}</td></tr>`).join('')}
+<tr><td>Medale map (9 map x 5)</td><td>jak wyżej, osobno dla każdej mapy</td><td class="new">nowe liczenie + silnik (objective)</td></tr></table>
+<h3>Kolejność prac (propozycja)</h3><table>
+<tr><td>1</td><td>Nowy wygląd profilu na obecnych danych (nagłówek, kafelki, zakładki, gablota, istniejące medale), launcher + aao285.gg/tracker, 8 języków.</td></tr>
+<tr><td>2</td><td>Serwer zapisuje na koniec rundy: zabójstwa gracza w rundzie, headshoty, granaty, broń, mapę (z kill feedu), więc działają Multi-kill, Headhunter, Grenadier, Ace, medale map.</td></tr>
+<tr><td>3</td><td>Liczniki z silnika: objective, wygrane rundy, medyk (MAC, ten sam odczyt STS2 co tablica wyników).</td></tr>
+<tr><td>4</td><td>Matchmaking na profilu: poziom, Elo, sezon, kwalifikacje, mecze MM w historii, medale MM.</td></tr>
+<tr><td>5</td><td>Własne grafiki medali (nie kopie Esplay/CS): seria emblematów AAO285 jak w makiecie, potem dopracowane.</td></tr></table>`;
+// routing
+const VIEWS=['overview','stats','matches','medals','maps','friends'];
+function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'overview';VIEWS.forEach(x=>$('#v-'+x).classList.toggle('on',x===v));$('#tabs').querySelectorAll('a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+v));}
+addEventListener('hashchange',route);route();
+</script>
+</body>
+</html>

@@ -3,6 +3,23 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-05 [PC] Tracker: match history shows the map under the server; profile redesign proposal (Esplay/Faceit style)
+
+- Owner: in Match history drop the map from the server line and drop "With zibi, ..." under it; put the map name there.
+  3f0e1f2 (live 15:43, launcher + aao285.gg/tracker, backup /root/backup-tracker-mh-1543): first line server name,
+  second line map; the players of that match are now a hover title on the row (filter by player still works).
+- Owner sent screenshots (Faceit, old Faceit, Esplay profiles) and asked for a new profile design adapted to AA:
+  rounded panels, server stats and matchmaking/Elo side by side, friends tab, medal showcase, medals to collect per
+  map (rounds 100/500/1000, kills in one round 3/5/10, objectives, rounds won, headshots; bronze/silver/gold),
+  instead of the Activity/Popularity/Experience map indicators.
+- Proposal (sample data, NOT built): design/profile-v2-proposal.html (also a private claude.ai artifact for the owner).
+  Tabs Overview / Stats / Matches / Medals / Maps / Friends; header with 3 pinned medals, honor rank + MM level/Elo;
+  96 medals incl. 9 maps x 5. Data plan in the page: existing Tracker totals; new per-round counting from kill-feed
+  events + Round:Started/Ended (multi-kill, headshots, grenades, ace, map medals); engine STS2 counters for
+  objectives / rounds won / medic (MAC, same read as the scoreboard); MM data from matchmaking.
+- Waits for the owner's feedback before any build. Then: (1) new look on current data, (2) per-round counting on the
+  server, (3) engine counters (MAC), (4) MM on the profile, (5) own medal artwork.
+
 ## 2026-11-05 [MAC] Deathmatch: no grenades, weapon class without admin messages, radar only yourself; 0.2.8 released
 
 - No grenades: AA keeps them as counters on the pawn (AGP_Pawn._InvGrenades[7]), not as items; FFA zeroes all 7 every
