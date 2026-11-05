@@ -3,6 +3,12 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-05 [MAC] Repair panel profiling coverage
+
+- Found phase2 (no panels) suppressed only ResolveSurface while current rounded panels bypass it through AAOChrome. Added explicit Panel early return in generated profiling source; both anchors must match exactly or build fails. Shipping sources/appearance unchanged.
+- Profile artifact60f8d456a51ca4631a05633c430ad1fafcd6dfc5c67013ee3b300a0338817f1f,18540007bytes compiles. Verified both phase2 guards in compiler scratch. Root npm test PASS (/tmp/aac-profile-panels-tests.log). Profile not installed yet; no FPS gain claimed.
+- After Esc closed Score, browser mouse drag rotated gameplay view (/tmp/aac-camera-after-menu.png). DOM pointerLockElement was null afterward, so this verifies closed-menu movement only, NOT captured-camera behavior. Live tab retained.
+
 ## 2026-11-05 [MAC] Absolute menu pointer verified live
 
 - Fresh browser client using2d15cf2, live native package f35e0106. Direct click at visible MORE switched to remaining5spectators; same-position FIRST returned to initial7. Across both pages all12fixture spectators appeared; TEST_JOINING_NOT_SPECTATOR absent. /tmp/aac-spectators-last-page.png. Stable-sort candidate aff01bf3 still not installed, so no claim for that candidate.

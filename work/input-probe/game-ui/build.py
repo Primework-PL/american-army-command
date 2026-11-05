@@ -96,7 +96,13 @@ if '--profile-layout' in sys.argv:
  font.write_text(t)
  score=dst/'AAOScore.uc';t=score.read_text()
  t=t.replace('var config string Lang;', 'var config string Lang;\nvar int ProfilePhase;')
- t=t.replace(' local int I;\n if (DrawingDeadRow)', ' local int I;\n if (ProfilePhase == 2) return None;\n if (DrawingDeadRow)',1)
+ # Both solid surfaces and the current nine-slice panels belong to phase 2.
+ # Fail closed if source changes would silently leave either path enabled.
+ for anchor, replacement in (
+  (' local int I;\n if (DrawingDeadRow)', ' local int I;\n if (ProfilePhase == 2) return None;\n if (DrawingDeadRow)'),
+  (' local int Index;\n // Nine-slice masks', ' local int Index;\n if (ProfilePhase == 2) return;\n // Nine-slice masks')):
+  if t.count(anchor) != 1:sys.exit('profile panel draw anchor missing or ambiguous')
+  t=t.replace(anchor,replacement,1)
  t=t.replace(' ApplyMenuStyle();', """ ProfilePhase = int(PlayerOwner().Level.TimeSeconds / 20) % 6;
  class'AAOType'.default.ProfileHideText = ProfilePhase == 1;
  class'AAOMenuStyle'.default.ProfileHideSurface = ProfilePhase == 3 || ProfilePhase == 5;
