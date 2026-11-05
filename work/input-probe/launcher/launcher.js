@@ -1988,7 +1988,7 @@ function gameSessionMessage({data}){gameWatch.lastMsg=Date.now();if(!data||gameL
  if(data.status==='LEAVE')return leaveGame('exit');
  // Native Settings remains inside the original game; do not intercept it with launcher UI.
  if(data.status==='GAME_SETTINGS')return;
- if(data.status==='GUI_PAGE'){nativeMenuOpen=!!data.page;touchUI?.setMenu(nativeMenuOpen);return;}
+ if(data.status==='GUI_PAGE'){nativeMenuOpen=!!data.page;touchUI?.setMenu(nativeMenuOpen);if(nativeMenuOpen&&document.pointerLockElement===screen)document.exitPointerLock();return;}
  if(data.status==='LOG'){const m=/^Browse: Entry\.aao\?(disconnect|failed|closed)/i.exec(data.line);if(m&&serverSession()&&!(m[1].toLowerCase()==='closed'&&inServerTravel()))leaveGame(m[1].toLowerCase()==='disconnect'?'disconnect':'lost');return;}
  // After the launcher's own handler (it shows the game if the stop came during loading): never a frozen picture.
  if(data.status==='LIVE_STOPPED'||data.status==='FAIL')setTimeout(()=>{if(gameRunning)showGamePanel('stopped');},0);}
@@ -2072,7 +2072,10 @@ const toGame=ev=>{const r=screen.getBoundingClientRect();return {x:(ev.clientX-r
 function captureMouse(){if(document.pointerLockElement===screen||!screen.requestPointerLock)return;
  if(localSettings().rawMouse===false){try{screen.requestPointerLock()?.catch?.(()=>{});}catch{}return;}
  try{const r=screen.requestPointerLock({unadjustedMovement:true});if(r?.catch)r.catch(()=>{try{screen.requestPointerLock()?.catch?.(()=>{});}catch{}});}catch{try{screen.requestPointerLock();}catch{}}}
-document.addEventListener('pointerlockchange',()=>{const locked=document.pointerLockElement===screen;if(locked&&enterCount>=2)$('#gameHint').textContent='';else if(!locked&&gameRunning&&enterCount>=2)$('#gameHint').innerHTML=t('mouseHint');});
+document.addEventListener('pointerlockchange',()=>{const locked=document.pointerLockElement===screen;
+ // A pending capture can resolve after the native menu opens. Menus need absolute input.
+ if(locked&&nativeMenuOpen){document.exitPointerLock();return;}
+ if(locked&&enterCount>=2)$('#gameHint').textContent='';else if(!locked&&gameRunning&&enterCount>=2)$('#gameHint').innerHTML=t('mouseHint');});
 function bindScreen(c){screen=c;
  c.addEventListener('keydown',ev=>{if(ev.metaKey)return;ev.preventDefault();
   // Preserve game bindings, including F1; no HTML scoreboard intercept.

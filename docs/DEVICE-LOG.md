@@ -3,6 +3,12 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-05 [MAC] Release captured browser mouse for native menus
+
+- Code inspection after failed card interaction: GUI_PAGE updated nativeMenuOpen but did not release an existing pointer lock; syncNativeMenuPointer deliberately rejects locked movement. Added exitPointerLock when a native page opens and a pointerlockchange guard for a late capture completion. Gameplay still captures on click when no native page is open.
+- node --check launcher/launcher.js and npm test PASS (/tmp/aac-menu-unlock-tests.log); diff check PASS. HTTP8945 serves the changed launcher. Runtime interaction proof still pending; do not claim the click regression fixed yet.
+- Installed grid package6ffb62e4 (18549670bytes) into isolated runtime/files.json; restarted only confirmed local fixture PID27705, new exec22791. Browser tab1960151567 reloaded with changed launcher, waiting for local server registration. No public service changes.
+
 ## 2026-11-05 [MAC] Reference card action grid correction; runtime check incomplete
 
 - Compared supplied ingame-01-scoreboard.html: three equal action columns, 6px gutters,36px height. Corrected Battle Buddy from full-width temporary button to center column, using shared drawing/hit geometry and centered condensed caption. Other reference actions remain unimplemented.
