@@ -3,6 +3,13 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-05 [MAC] Browser native-menu absolute pointer candidate
+
+- Investigated repeated CUA/browser cursor mismatch: launcher always forwarded raw relative motion and captured pointer on every menu click; GetCursorPos synchronization alone did not align GUIController.MouseX/Y.
+- Added reflected native-menu pointer synchronization only for explicitly unlocked events and a live GUIController with ActivePage. Successful absolute menu positioning suppresses duplicate relative delta; captured gameplay and unknown callers retain original movement. Launcher now supplies lock state, sends current position before mouse-down, and avoids new pointer capture while a native menu is reported open.
+- New tests cover captured gameplay, closed/stale controllers, nonfinite coordinates and failed-Y-write rollback. Root npm test PASS (/tmp/aac-native-menu-pointer-tests.log), JS syntax and diff checks PASS.
+- Candidate browser reload/join started; NOT yet runtime verified. Native package in live isolated server remains f35e0106; stable-order package aff01bf3 remains uninstalled. No production deployment.
+
 ## 2026-11-05 [MAC] Stable spectator page ordering and height
 
 - Sort explicit spectator PRI references by PlayerID before layout; network array insertion order no longer determines page placement. Preserve two-row strip height on later pages so a short last page does not shift team capacity and navigation vertically.

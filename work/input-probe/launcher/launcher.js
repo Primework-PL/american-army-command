@@ -1988,7 +1988,7 @@ function gameSessionMessage({data}){gameWatch.lastMsg=Date.now();if(!data||gameL
  if(data.status==='LEAVE')return leaveGame('exit');
  // Native Settings remains inside the original game; do not intercept it with launcher UI.
  if(data.status==='GAME_SETTINGS')return;
- if(data.status==='GUI_PAGE'){touchUI?.setMenu(!!data.page);return;}
+ if(data.status==='GUI_PAGE'){nativeMenuOpen=!!data.page;touchUI?.setMenu(nativeMenuOpen);return;}
  if(data.status==='LOG'){const m=/^Browse: Entry\.aao\?(disconnect|failed|closed)/i.exec(data.line);if(m&&serverSession()&&!(m[1].toLowerCase()==='closed'&&inServerTravel()))leaveGame(m[1].toLowerCase()==='disconnect'?'disconnect':'lost');return;}
  // After the launcher's own handler (it shows the game if the stop came during loading): never a frozen picture.
  if(data.status==='LIVE_STOPPED'||data.status==='FAIL')setTimeout(()=>{if(gameRunning)showGamePanel('stopped');},0);}
@@ -2065,6 +2065,7 @@ setInterval(()=>{if(!running||gameRunning||!worker||gameLeave||document.hidden||
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&gameWatch.lastMsg)gameWatch.lastMsg=Math.max(gameWatch.lastMsg,Date.now()-30000);});
 
 // Input to the original game window. The canvas is replaced after a cancelled start, so listeners are bound per canvas.
+let nativeMenuOpen=false;
 let screen=$('#screen');const send=m=>worker&&worker.postMessage(m);
 const toGame=ev=>{const r=screen.getBoundingClientRect();return {x:(ev.clientX-r.left)*gameSize.width/r.width,y:(ev.clientY-r.top)*gameSize.height/r.height};};
 // Click captures the mouse (pointer lock, raw input where the browser offers it); Esc releases it (browser rule).
@@ -2078,8 +2079,8 @@ function bindScreen(c){screen=c;
   send({kind:'key',code:ev.code,down:true,repeat:ev.repeat});
   if(ev.code==='Enter'&&!ev.repeat&&enterCount<2){enterCount++;if(enterCount>=2)$('#gameHint').innerHTML=t('mouseHint');else $('#gameHint').textContent=t('enterHint2');}});
  c.addEventListener('keyup',ev=>{ev.preventDefault();send({kind:'key',code:ev.code,down:false});});
- c.addEventListener('mousemove',ev=>{const p=toGame(ev);send({kind:'move',dx:ev.movementX,dy:ev.movementY,x:p.x,y:p.y});});
- c.addEventListener('mousedown',ev=>{c.focus();ev.preventDefault();captureMouse();send({kind:'button',button:ev.button,down:true});});
+ c.addEventListener('mousemove',ev=>{const p=toGame(ev);send({kind:'move',dx:ev.movementX,dy:ev.movementY,x:p.x,y:p.y,locked:document.pointerLockElement===c});});
+ c.addEventListener('mousedown',ev=>{c.focus();ev.preventDefault();const p=toGame(ev);send({kind:'move',dx:0,dy:0,x:p.x,y:p.y,locked:document.pointerLockElement===c});if(!nativeMenuOpen)captureMouse();send({kind:'button',button:ev.button,down:true});});
  c.addEventListener('mouseup',ev=>{ev.preventDefault();send({kind:'button',button:ev.button,down:false});});
  c.addEventListener('contextmenu',ev=>ev.preventDefault());
  c.addEventListener('wheel',ev=>{ev.preventDefault();send({kind:'wheel',delta:ev.deltaY<0?120:-120});},{passive:false});}
