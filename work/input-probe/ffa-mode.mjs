@@ -17,11 +17,18 @@
 // Step 4, no teamkill punishment: AGP_GameTeam.RecordFriendlyFire (broadcast "Attacked Teammate", radio, ROE points,
 // then CheckFriendlyFireLimit's kick / kill) returns at once on this server, and the game's ROE-kick switches are off
 // (bEnableROEKick, bEnableROEKickTimer, bEnableROEKickDeath; FFScoreLimit very high).
-// Next step (not here yet): everyone shown as an enemy on the clients.
+// Step 5 (owner, 5 Nov): one match of AAC_TIME_LIMIT (20) minutes, RoundsPerMatch 1 (aa-server ini), the winner by kills
+// (STS2 counts) announced in its last seconds; no "Cease Fire" message (AGP_Pawn.TakeDamage statement blanked).
+// Clients: everyone an enemy + dead bodies gone after 20 s (gpu-init-worker watchFFA).
 import fs from 'node:fs';import path from 'node:path';
+// real kill / death counts per player name from the server's stats objects (Score_Kills / Score_Deaths are points)
+const playerEventCounts=(session,levelObject=()=>true)=>{const out=new Map();
+ for(const o of session.liveObjects('STS2_PlayerStatsInfo',['PlayerName','Kills','Deaths']).filter(levelObject)){const n=String(o.values.PlayerName||'').trim().toLowerCase();
+  if(n&&Number.isInteger(o.values.Kills))out.set(n,{kills:Math.max(0,o.values.Kills),deaths:Math.max(0,o.values.Deaths|0)});}
+ return out;};
 export const ffaOn=(env=process.env)=>env.AAC_FFA==='1';
-export function createFFA({getSession,levelObject=()=>true,log=()=>{},settingsDir='',mapName=()=>''}){
- let next=0,level=0,lastError='',ffGame=0;const spread=process.env.AAC_FFA_SPREAD!=='0';let nodes=null,nodesLevel=0;const respawnMs=Math.max(0,Number(process.env.AAC_FFA_RESPAWN_S??2))*1000,life=new Map();
+export function createFFA({getSession,levelObject=()=>true,log=()=>{},settingsDir='',mapName=()=>'',say=null}){
+ let next=0,level=0,lastError='',ffGame=0,announced=false;const spread=process.env.AAC_FFA_SPREAD!=='0';let nodes=null,nodesLevel=0;const respawnMs=Math.max(0,Number(process.env.AAC_FFA_RESPAWN_S??2))*1000,life=new Map();
  // Test only (AAC_FFA_TEST_KILL=<seconds>): every player's pawn is killed once that long after it appears, and the log
  // says when the controller has a pawn again (the respawn check; no shooting needed).
  const testKill=Number(process.env.AAC_FFA_TEST_KILL||0)*1000,seen=new Map();
@@ -44,9 +51,13 @@ export function createFFA({getSession,levelObject=()=>true,log=()=>{},settingsDi
  const loadWalked=m=>{if(walkedMap===m)return;walkedMap=m;walked=new Map();const f=spotsFile(m);if(!f)return;
   try{for(const v of JSON.parse(fs.readFileSync(f,'utf8')))if(Number.isFinite(v.X))walked.set(key(v),v);}catch{}};
  const key=v=>[v.X,v.Y,v.Z].map(x=>Math.round(x/256)).join(',');
- const spots=(s,lvl)=>{if(nodes&&nodesLevel===lvl)return [...nodes,...walked.values()];nodesLevel=lvl;
+ let nodesWalked=0;const spots=(s,lvl)=>{if(nodes&&nodesLevel===lvl&&walked.size-nodesWalked<20)return [...nodes,...walked.values()];nodesLevel=lvl;nodesWalked=walked.size;
   const loc=o=>s.readObject(o.address,['Location']).Location;
-  const fixed=[...s.liveObjects('NavigationPoint',[]),...s.liveObjects('AGP_CoopESSObjective',[])].filter(levelObject).map(loc).filter(v=>v&&Number.isFinite(v.X));
+  const fixed=s.liveObjects('NavigationPoint',[]).filter(levelObject).map(loc).filter(v=>v&&Number.isFinite(v.X));
+  // coop objective points can be in the air (owner fell from one at Alpha on Urban_Assault): used only with a spot a
+  // player really walked within 400 units and 100 units of height
+  const near=v=>[...walked.values()].some(w=>(w.X-v.X)**2+(w.Y-v.Y)**2<400**2&&Math.abs(w.Z-v.Z)<100);
+  fixed.push(...s.liveObjects('AGP_CoopESSObjective',[]).filter(levelObject).map(loc).filter(v=>v&&Number.isFinite(v.X)&&near(v)));
   nodes=fixed;log('ffa: '+fixed.length+' fixed spawn spots + '+walked.size+' walked spots on this map');return [...nodes,...walked.values()];};
  const record=(s,now,mapName)=>{if(now<recordAt)return;recordAt=now+5000;loadWalked(mapName);let added=0;
   for(const p of s.liveObjects('Pawn',[]).filter(levelObject)){const v=s.readObject(p.address,['Location','Health','Physics']);
@@ -68,7 +79,16 @@ export function createFFA({getSession,levelObject=()=>true,log=()=>{},settingsDi
    if(g0&&ffGame!==g0.address){const r=s.scriptReturn?.('AGP_GameTeam','RecordFriendlyFire','0a');
     if(!r?.ok)throw new Error('RecordFriendlyFire: '+(r?.error||'scriptReturn missing'));
     for(const k of ['bEnableROEKick','bEnableROEKickTimer','bEnableROEKickDeath'])s.writeProperty(g0.address,k,false);
-    s.writeProperty(g0.address,'FFScoreLimit',1000000000);ffGame=g0.address;log('ffa: no teamkill punishment (RecordFriendlyFire off, ROE kicks off)');}
+    // AGP_Pawn.TakeDamage 0x0b5a-0x0ba1: HumanController.NotifyAdminMessage("Cease Fire - You are hitting a friendly.")
+    const cf=s.scriptNop?.('AGP_Pawn','TakeDamage',0x0b5a,0x0ba1,'Cease Fire');if(!cf?.ok)log('ffa: cease-fire message kept: '+(cf?.error||'scriptNop missing'));
+    s.writeProperty(g0.address,'FFScoreLimit',1000000000);ffGame=g0.address;log('ffa: no teamkill punishment (RecordFriendlyFire off, ROE kicks off, no cease-fire message)');}
+   // end of the deathmatch (one round of AAC_TIME_LIMIT minutes): the player with the most kills wins
+   if(g0&&say){const rt=s.readObject(g0.address,['RemainingTime']).RemainingTime;
+    if(rt>15)announced=false;
+    else if(!announced&&rt>0&&rt<=5){announced=true;const counts=playerEventCounts(s,levelObject);
+     const names=new Map(s.liveObjects('PlayerReplicationInfo',['PlayerName']).filter(levelObject).map(p=>[String(p.values.PlayerName||'').trim().toLowerCase(),String(p.values.PlayerName||'').trim()]));
+     const top=[...counts.entries()].filter(([n])=>names.has(n)).sort((a,b)=>b[1].kills-a[1].kills||a[1].deaths-b[1].deaths);
+     if(top.length){const [n,v]=top[0];const msg='Deathmatch over: '+names.get(n)+' wins with '+v.kills+' kills'+(top[1]?' ('+names.get(top[1][0])+' '+top[1][1].kills+')':'');say(msg);log('ffa: '+msg);}}}
    // instant respawn
    const game=s.liveObjects('GameInfo',[]).find(levelObject);
    const gameState=game?s.readObject(game.address,[]).$state:'';

@@ -959,6 +959,16 @@ export async function testEngine(read, clock={unixMs:()=>Date.now(),monotonicMs:
      const self9=Array.from({length:9},(_,k)=>view.getUint8(data+0x9f+k));const now=Array.from({length:9},(_,k)=>view.getUint8(data+0xa8+k));
      const patched=now.every((b,k)=>b===self9[k]);if(on===patched)return {ok:true,changed:false,on};
      (on?self9:st.orig).forEach((b,k)=>view.setUint8(data+0xa8+k,b));return {ok:true,changed:true,on};},
+    // Bytes [from, to) of a script function become EX_Nothing (0x1c, a no-op statement in AA 2.8.5) - one whole statement,
+    // e.g. free-for-all: the "Cease Fire - You are hitting a friendly." message in AGP_Pawn.TakeDamage. `mustContain`
+    // (text) has to be inside the range, so another build of the function is never changed.
+    scriptNop(className,functionName,from,to,mustContain=''){const safe=p=>{try{return p?objectName(p):null;}catch{return null;}};const objects=get(0x121ce98),count=get(0x121ce9c);
+     let cls=0;for(let i=0;i<count&&!cls;i++){const o=get(objects+i*4);if(o&&safe(o)===className&&safe(get(o+0x28))==='Class')cls=o;}if(!cls)return {ok:false,error:className+' not loaded'};
+     let fn=0;const seen=new Set();for(let p=get(cls+0x4c);p&&!seen.has(p)&&seen.size<3000;p=get(p+0x3c)){seen.add(p);if(safe(p)===functionName&&safe(get(p+0x28))==='Function'){fn=p;break;}}
+     if(!fn)return {ok:false,error:'no '+className+'.'+functionName};const data=get(fn+0x58),len=get(fn+0x5c);if(!data||to>len||from>=to)return {ok:false,error:'range outside the script ('+len+')'};
+     const bytes=Array.from({length:to-from},(_,k)=>view.getUint8(data+from+k));if(bytes.every(b=>b===0x1c))return {ok:true,already:true};
+     if(mustContain){const t=String.fromCharCode(...bytes).replace(/\0/g,'');if(!t.includes(mustContain))return {ok:false,error:'script differs (text not in range)'};}
+     for(let k=from;k<to;k++)view.setUint8(data+k,0x1c);return {ok:true,length:to-from};},
     scoreboardTab(from='AGP_Interface.AAGameMenu_Score',to='AAO285UI.AAOScore'){const safe=p=>{try{return p?objectName(p):null;}catch{return null;}};const st=this.scoreTabState||(this.scoreTabState={});
      const objects=get(0x121ce98),count=get(0x121ce9c);
      if(!st.cls){for(let i=0;i<count;i++){const o=get(objects+i*4);if(o&&safe(o)==='AAGameMenu'&&safe(get(o+0x28))==='Class'&&safe(get(o+0x1c))==='AGP_Interface'){st.cls=o;break;}}if(!st.cls)return {ok:false,error:'AAGameMenu not loaded'};}

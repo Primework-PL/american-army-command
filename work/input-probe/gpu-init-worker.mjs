@@ -95,7 +95,10 @@ function watchScoreTab(session){const now=performance.now();if(!session.scoreboa
 const ffaWatch={next:0,on:false,fails:0};
 function watchFFA(session){const now=performance.now();if(!session.ffaFriends||now<ffaWatch.next||ffaWatch.fails>=5)return;ffaWatch.next=now+3000;
  let name=ffaWatch.serverName||'';if(!name)try{const g=session.liveObjects('GameReplicationInfo',['ServerName']).filter(o=>!/^Entry\./i.test(o.path)&&!/\.Default__/.test(o.path));name=g.length?String(g[g.length-1].values.ServerName||''):'';}catch{}
- const want=/deathmatch|\bffa\b/i.test(name);if(want===ffaWatch.on)return;
+ const want=/deathmatch|\bffa\b/i.test(name);
+ // dead bodies go away after 20 s on free-for-all servers (they are client-side once the pawn is torn off)
+ if(want&&ffaWatch.on)try{for(const b of session.liveObjects('AGP_Character',['Health','LifeSpan']))if(b.values.Health<=0&&!(b.values.LifeSpan>0))session.writeProperty(b.address,'LifeSpan',20);}catch{}
+ if(want===ffaWatch.on)return;
  let r;try{r=session.ffaFriends(want);}catch(err){r={ok:false,error:String(err&&err.message||err)};}
  if(r.ok){ffaWatch.on=want;self.postMessage({status:'LOG',line:'[ffa] '+(want?'everyone is an enemy ('+name+')':'teams back to normal')});return;}
  if(++ffaWatch.fails>=5)self.postMessage({status:'LOG',line:'[ffa] off: '+r.error});}

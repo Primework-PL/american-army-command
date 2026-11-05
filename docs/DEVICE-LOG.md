@@ -3,6 +3,18 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-05 [MAC] Deathmatch fixes from the owner's test (local, verified)
+
+- One match instead of 3-minute rounds: FFA TimeLimit = AAC_TIME_LIMIT or 20, RoundsPerMatch 1 (set in
+  [AGP_Gameplay.AGP_GameDeathMatch], where the game reads it, and TeamObjective). In its last 5 s the server says
+  "Deathmatch over: <name> wins with N kills (<second> N)" (kills = STS2_PlayerStatsInfo.Kills). Local 2-min test ok.
+- No "Cease Fire - You are hitting a friendly." (found with the new `aao285-ucc findstr`: AGP_Pawn.TakeDamage
+  0x0b5a-0x0ba1 NotifyAdminMessage): blanked on FFA servers (test-core scriptNop, text checked inside the range).
+- No spawning in the air: coop objective points (the owner fell from one at Alpha) only count once a player walked
+  within 400 units / 100 height of them; player starts and walked spots always.
+- Dead bodies: on FFA clients a dead AGP_Character gets LifeSpan 20 (client log: LifeSpan 19.29 counting down).
+- Open: "a player who joined had no weapon" (seen on a09eb43, before the late-join fix; not reproduced yet).
+
 ## 2026-11-05 [MAC] Teams (all servers): players choose; never onto the bigger team (owner request)
 
 - Owner: auto-team placed players after ~1 s and let two join West with East empty. Now (aa-server, not deathmatch):
