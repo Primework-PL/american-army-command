@@ -379,20 +379,15 @@ function DrawPlayerRoles(Canvas C, PlayerReplicationInfo P, float X, float Y)
 function float DrawTeam(Canvas C, float X, float Y, float W, int Team, string Label, color TeamCol, PlayerReplicationInfo Me)
 {
 	local array<PlayerReplicationInfo> List;
-	local int i, Total, R, Living, Visible, RankSlot, CountrySlot;
+	local int i, R, Visible, RankSlot, CountrySlot;
  local byte FlagAlpha;
-	local float RowH, HeadH, CY, ColW, NameX, IconS, TH, BadgeX, BadgeW, BlockH, WinW, WinH, EmblemSize, BadgeGap, TagReserve, TagX, NameWidth, NameHeight;
-	local string PlayerCount, DisplayName;
+	local float RowH, HeadH, CY, ColW, NameX, IconS, TH, BadgeX, BadgeW, BadgeY, BlockH, WinW, WinH, EmblemSize, BadgeGap, TagReserve, TagX, NameWidth, NameHeight;
+	local string DisplayName, TeamLabel;
 	local PlayerReplicationInfo P;
 	local color Col;
 	local Texture Icon;
 
 	CollectTeam(Team, List);
-	for (i = 0; i < List.Length; i++)
- {
-  Total += List[i].Score_Total;
-  if (!List[i].bDead) Living++;
- }
 
 	SetFont(C, "AAFontSmall");
 	TH = TextH(C);
@@ -409,26 +404,22 @@ function float DrawTeam(Canvas C, float X, float Y, float W, int Team, string La
  Visible = Min(List.Length, TeamCapacity[Team]);
  TeamOffset[Team] = Clamp(TeamOffset[Team], 0, Max(0, List.Length - Visible));
  BlockH = FMax(TeamMinHeight(C), HeadH + TH * 1.6 + RowH * Max(Visible, 1) + 8);
- // Exact reference emblem geometry; only the round number is live game data.
- class'AAOArt'.static.DrawTeam(C, Team, BadgeX + (BadgeW - EmblemSize) / 2, Y + 4, EmblemSize);
+ // Center the emblem and team label as one group beside the roster.
+ // Owner removed the Alive and TOTAL summary lines.
+ TypeFace = 5;
+ TeamLabel = Fit(C, Label, BadgeW);
+ Measure(C, TeamLabel, WinW, WinH);
+ BadgeY = Y + FMax(0, (BlockH - EmblemSize - 10 - WinH) / 2);
+ class'AAOArt'.static.DrawTeam(C, Team, BadgeX + (BadgeW - EmblemSize) / 2, BadgeY, EmblemSize);
  TypeFace = 6;
  if (EmblemSize == 76) TypeFace = 7;
  Measure(C, TeamWins(Team), WinW, WinH);
  Txt(C, TeamWins(Team), BadgeX + (BadgeW - WinW) / 2,
-  Y + 4 + EmblemSize * 0.70 - class'AAOType'.default.Baseline[TypeFace],
+  BadgeY + EmblemSize * 0.70 - class'AAOType'.default.Baseline[TypeFace],
   class'Canvas'.static.MakeColor(255,255,255,255));
  TypeFace = 5;
- Measure(C, Fit(C, Label, BadgeW), WinW, WinH);
- Txt(C, Fit(C, Label, BadgeW), BadgeX + (BadgeW - WinW) / 2, Y + EmblemSize + 10, TeamCol);
- SetFont(C, "AAFontSmall");
- PlayerCount = "Alive " $ string(Living) $ " / " $ string(List.Length);
- Measure(C, PlayerCount, WinW, WinH);
- Txt(C, PlayerCount, BadgeX + (BadgeW - WinW) / 2, Y + EmblemSize + 32, cText2);
- TypeFace = 2;
- if (EmblemSize == 76) TypeFace = 3;
- PlayerCount = "TOTAL " $ string(Total);
- Measure(C, PlayerCount, WinW, WinH);
- Txt(C, PlayerCount, BadgeX + (BadgeW - WinW) / 2, Y + EmblemSize + 52, cText);
+ Measure(C, TeamLabel, WinW, WinH);
+ Txt(C, TeamLabel, BadgeX + (BadgeW - WinW) / 2, BadgeY + EmblemSize + 10, TeamCol);
  SetFont(C, "AAFontSmall");
  CY = Y + HeadH;
 

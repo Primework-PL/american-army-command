@@ -3,6 +3,12 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-05 [MAC] Owner: remove Alive/TOTAL and align team emblems
+
+- Removed both per-team Alive x/y and TOTAL score summary lines, including their unused aggregation loop. Individual player stats and round-win numbers remain unchanged. Vertically center emblem plus fitted team label together against that team's roster block; retain horizontal centering.
+- Normal fixture compile PASS fbd6ba63f53dfaf25b0ff4f5a744652996d4e49ede7914bf1f559b7b40f85833,18537590bytes. Root npm test PASS (/tmp/aac-team-clean-tests.log), diff check PASS.
+- Atomically installed normal fixture into isolated runtime, replacing diagnostic cycling; restarted only local server (old PID23856,new exec24080). Browser visual verification pending. No public deployment. This package also includes stable spectator ordering/height.
+
 ## 2026-11-05 [MAC] First live profiling observations
 
 - Profile60f8d456 joined successfully; browser DOM canvas1024x768, viewport1728x874. Visible phase2 (no ResolveSurface/Panel row-chip backgrounds)14fps; phase4 (early return before table/layout, chrome remains)40fps; phase0 full13fps; phase1 no atlas text17fps. These are individual on-screen samples, not averages or isolated CPU/GPU timings. No FPS improvement shipped.

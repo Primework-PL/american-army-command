@@ -13,6 +13,12 @@ Only after the owner approves its look, apply the same visual style to **Weapon 
 in-game menu sections**. Preserve the game's existing navigation and bindings; exact F-key mappings must be
 verified rather than assumed. The in-game kill feed is deferred; it is no longer the automatic next task.
 
+### Scoreboard refinement — 5 Nov 2026
+
+Owner: remove the per-team Alive x/y and TOTAL summary lines. Keep the emblem,
+round-win number and team name aligned as one group beside each roster.
+Implemented locally; visual validation and owner review pending.
+
 ### Scope clarification — 5 Nov 2026, global native menu
 
 The supplied in-game GUI design applies to the entire menu: Score, Weapon Class, Team, Map, Server Info,
