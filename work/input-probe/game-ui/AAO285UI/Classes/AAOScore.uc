@@ -817,15 +817,17 @@ function DrawCard(Canvas C, float L, float T0, float W, float H)
  for (I=0; I<NumRows; I++)
   if (RowPRI[I]==P) { AnchorY=RowBottom[I]; break; }
  if (AnchorY<0) { CardPRI=None; return; }
- CardW=FMin(432,W);
+ // The card is constrained by the viewport, not the scoreboard panel.
+ // Compact report cards may extend below the table (reference PNG 09).
+ CardW=FMin(432,C.SizeX-24);
  // Tracker/action service data is not yet available here. Do not substitute round stats.
  CardH=96;
  Offset=150;
  if (C.SizeX<=1100 || C.SizeY<=800) Offset=120;
- CardL=FClamp(RowStartX[I]+Offset,L,L+W-CardW);
+ CardL=FClamp(RowStartX[I]+Offset,12,FMax(12,C.SizeX-12-CardW));
  CardT=AnchorY+4;
- if (CardT+CardH>T0+H) CardT=RowTop[I]-CardH-4;
- CardT=FClamp(CardT,T0,FMax(T0,T0+H-CardH));
+ if (CardT+CardH>C.SizeY-12) CardT=RowTop[I]-CardH-4;
+ CardT=FClamp(CardT,12,FMax(12,C.SizeY-12-CardH));
  Surface=class'Canvas'.static.MakeColor(18,20,23,184);
  Panel(C,CardL,CardT,CardW,CardH,16,Surface);
  RoundedFrame(C,CardL,CardT,CardW,CardH,16,class'Canvas'.static.MakeColor(255,255,255,31));

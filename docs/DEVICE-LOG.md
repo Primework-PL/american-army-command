@@ -3,6 +3,14 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-06 [MAC] Approved player-card scope; dedicated branch and viewport placement
+
+- Owner approved step-1 discovery/plan. Branch feat/player-card starts at 7edb87a; scope now limited to card and voice/vote/report integrations. No main push or deployment.
+- Imported supplied PNG 01–09, prototype, original reference and local assets into design/player-card, alongside existing README/data-contract/strings. Prototype remains reference only; native UnrealScript remains the implementation.
+- Fixed native card placement to clamp against the viewport with 12px inset, not the scoreboard panel. This permits the compact card to extend below the table as PNG09 requires; 432px width and 150/120px row offsets remain.
+- Native preview compile PASS with existing fonts virtualenv: 96b149710d9556944c6302fc0120f78ff741750b31dd50ccae084aef45b2ed74,18544314bytes. Root npm test PASS; diff check PASS. Logs /tmp/aac-card-viewport-{build,tests}.log. System Python lacks Pillow; no dependency changes made.
+- Runtime visual comparison pending; package not installed. Card is still header-only: real backdrop blur, tracker/ranked ring, actions, voice events, live vote strip, report flow and final resolution/client checks remain incomplete. Do not treat compilation as PNG fidelity or interaction proof.
+
 ## 2026-11-05 [MAC] Account-backed server favorites and Servers toggle implemented
 
 - Accounts.server_favorites adds/removes one normalized host:port under account lock; GET/POST /api/server-favorites use current authenticated account.200entry bound, port/type/path validation, idempotent operations. Stable native endpoint chosen instead of relay virtual IP; servers without native endpoint/port and demo entries cannot be saved.
