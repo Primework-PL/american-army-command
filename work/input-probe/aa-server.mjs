@@ -14,7 +14,7 @@ import {testEngine} from './test-core.mjs';
 import {rankGroup} from './rank-icons.mjs';
 import {createFixtureDevice} from './d3d-fixture.mjs';
 import {virtualNetwork,udpRelayLink} from './virtual-network.mjs';
-import {createServerControl,readServerSettings} from './server-control.mjs';
+import {createServerControl,readServerSettings,settingsPathOf} from './server-control.mjs';
 import {createMapVote} from './map-vote.mjs';
 import {createMatchMode,matchModeOn} from './match-mode.mjs';
 import {nativePorts} from './native-ports.mjs';
@@ -103,7 +103,8 @@ if(mapVote)log('map vote on (maplist / votemap / yes)');
 // AAC_KILL_FEED=0 turns the kill events off (the chat line stays).
 const gameUI=process.env.AAC_GAME_UI==='1'?createGameUIState({getSession:()=>session,levelObject:o=>!/^Entry\./i.test(o.path)&&!/\.Default__/.test(o.path),log}):null;
 // Free-for-all (ffa-mode.mjs, AAC_FFA=1): instant respawn etc. on the stock team mode.
-const ffa=ffaOn()?createFFA({getSession:()=>session,levelObject:o=>!/^Entry\./i.test(o.path)&&!/\.Default__/.test(o.path),log}):null;
+const ffa=ffaOn()?createFFA({getSession:()=>session,levelObject:o=>!/^Entry\./i.test(o.path)&&!/\.Default__/.test(o.path),log,
+ settingsDir:(()=>{const f=settingsPathOf();return f?path.dirname(f):'';})(),mapName:()=>String(typeof liveMap!=='undefined'&&liveMap||map)}):null;
 if(ffa)log('free-for-all mode on (AAC_FFA=1)');
 const killFeed=createKillFeed({getSession:()=>session,log,levelObject:o=>!/^Entry\./i.test(o.path)&&!/\.Default__/.test(o.path),
  emit:ev=>{gameUI?.onKill(ev);if(process.env.AAC_KILL_FEED!=='0')datagrams?.kills?.([ev]);},

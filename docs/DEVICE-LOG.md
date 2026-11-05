@@ -3,6 +3,19 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-05 [MAC] Deathmatch step 2: spawns spread over the map (local, AAC_FFA=1)
+
+- Urban_Assault has no PathNode. Candidate spots: every NavigationPoint (both teams' player starts, ladders) + the 40
+  AGP_CoopESSObjective points (74 on Urban_Assault) + spots where players really walked (Physics walking, 256-unit grid,
+  saved in <AAC_FFA_SPOTS_DIR or /opt/aac/servers>/ffa-spots-<map>.json, grows with play).
+- Respawn picks a spot among the 5 farthest from every living pawn. Moving a fresh pawn with SetLocation always fails
+  (even by 1 unit), so the player's StartSpot.Location is moved to the spot for the RestartPlayer call (+40 Z, the
+  engine fits the pawn) and put back. Local: "respawned at 1690,-377,25 (pawn at 1690,-377,79)", screenshot standing
+  in an alley mid-map. AAC_FFA_SPREAD=0 keeps the team spawn.
+- test-core: readObject/readProperties return 12-byte structs as {X,Y,Z}; writeProperty writes {X,Y,Z}. callFunction
+  vector parameters are written but did NOT reach a native in a test (VSize(3,4,0) returned 0): do not rely on them.
+- Next: everyone shown as an enemy + no friendly tags (client side), no teamkill/ROE punishment, then pl3.
+
 ## 2026-11-05 [MAC] Scoreboard Preview deployed for owner's launcher test
 
 - Live service aac-score-preview, public name AAO285.gg | Scoreboard Preview, native address

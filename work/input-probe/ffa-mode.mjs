@@ -10,10 +10,14 @@
 // who had a pawn and lost it is started again after AAC_FFA_RESPAWN_S seconds (default 2) with the game's own
 // GameInfo.RestartPlayer(aPlayer) after the map's spawn points are freed (AGP_PlayerStart._NumSpawned = 0; each allows
 // MaxSpawns per round); spectators and players still choosing are never touched.
-// Next steps (not here yet): spawn points spread over the map, everyone shown as an enemy, no teamkill penalty.
+// Step 2, spread spawns: the player is started at the candidate spot farthest from every living pawn (his StartSpot is
+// moved there for the RestartPlayer call and put back; SetLocation on a freshly spawned pawn always fails).
+// AAC_FFA_SPREAD=0 keeps the team spawn.
+// Next steps (not here yet): everyone shown as an enemy, no teamkill penalty.
+import fs from 'node:fs';import path from 'node:path';
 export const ffaOn=(env=process.env)=>env.AAC_FFA==='1';
-export function createFFA({getSession,levelObject=()=>true,log=()=>{}}){
- let next=0,level=0,lastError='';const respawnMs=Math.max(0,Number(process.env.AAC_FFA_RESPAWN_S??2))*1000,life=new Map();
+export function createFFA({getSession,levelObject=()=>true,log=()=>{},settingsDir='',mapName=()=>''}){
+ let next=0,level=0,lastError='';const spread=process.env.AAC_FFA_SPREAD!=='0';let nodes=null,nodesLevel=0;const respawnMs=Math.max(0,Number(process.env.AAC_FFA_RESPAWN_S??2))*1000,life=new Map();
  // Test only (AAC_FFA_TEST_KILL=<seconds>): every player's pawn is killed once that long after it appears, and the log
  // says when the controller has a pawn again (the respawn check; no shooting needed).
  const testKill=Number(process.env.AAC_FFA_TEST_KILL||0)*1000,seen=new Map();
@@ -22,11 +26,36 @@ export function createFFA({getSession,levelObject=()=>true,log=()=>{}}){
    if(pawn&&st.first&&!st.killed&&now-st.first>=testKill){const r=s.callFunction(pawn,'Died',{Killer:0});st.killed=now;log('ffa test: killed '+c.path+' ('+(r.ok?'ok':r.error)+')');}
    if(st.killed&&!st.back&&pawn&&pawn!==st.pawn){st.back=now;log('ffa test: '+c.path+' respawned after '+((now-st.killed)/1000).toFixed(1)+' s (pawn '+pawn+')');}
    if(st.killed&&!st.back&&!st.dead&&!pawn){st.dead=now;log('ffa test: '+c.path+' is dead (no pawn)');}}};
+
+ const dist2=(a,b)=>(a.X-b.X)**2+(a.Y-b.Y)**2+(a.Z-b.Z)**2;
+ // Candidate spots of the current map (cached per LevelInfo): every player start of both teams, every coop / ESS
+ // objective point (Urban_Assault has 40 spread over the map and no PathNode at all) and spots where players really
+ // walked (recorded every 5 s, 256-unit grid, kept in <dir>/ffa-spots-<map>.json; dir = AAC_FFA_SPOTS_DIR or the folder of
+ // the server settings file, /opt/aac/servers on the VDS).
+ const spotsDir=process.env.AAC_FFA_SPOTS_DIR||(settingsDir||'');let walked=new Map(),walkedMap='',saveAt=0,recordAt=0;
+ const spotsFile=m=>spotsDir&&/^[\w-]{1,64}$/.test(m)?path.join(spotsDir,'ffa-spots-'+m+'.json'):'';
+ const loadWalked=m=>{if(walkedMap===m)return;walkedMap=m;walked=new Map();const f=spotsFile(m);if(!f)return;
+  try{for(const v of JSON.parse(fs.readFileSync(f,'utf8')))if(Number.isFinite(v.X))walked.set(key(v),v);}catch{}};
+ const key=v=>[v.X,v.Y,v.Z].map(x=>Math.round(x/256)).join(',');
+ const spots=(s,lvl)=>{if(nodes&&nodesLevel===lvl)return [...nodes,...walked.values()];nodesLevel=lvl;
+  const loc=o=>s.readObject(o.address,['Location']).Location;
+  const fixed=[...s.liveObjects('NavigationPoint',[]),...s.liveObjects('AGP_CoopESSObjective',[])].filter(levelObject).map(loc).filter(v=>v&&Number.isFinite(v.X));
+  nodes=fixed;log('ffa: '+fixed.length+' fixed spawn spots + '+walked.size+' walked spots on this map');return [...nodes,...walked.values()];};
+ const record=(s,now,mapName)=>{if(now<recordAt)return;recordAt=now+5000;loadWalked(mapName);let added=0;
+  for(const p of s.liveObjects('Pawn',[]).filter(levelObject)){const v=s.readObject(p.address,['Location','Health','Physics']);
+   if(!(v.Health>0)||v.Physics!==1||!v.Location)continue;const k=key(v.Location);if(walked.has(k))continue;walked.set(k,{X:v.Location.X,Y:v.Location.Y,Z:v.Location.Z});added++;}
+  const f=spotsFile(mapName);if(added&&f&&now>saveAt){saveAt=now+60000;try{fs.writeFileSync(f+'.tmp',JSON.stringify([...walked.values()].slice(-4000)));fs.renameSync(f+'.tmp',f);}catch(e){log('ffa: spots not saved: '+e.message);}}};
+ // the spot farthest from every living pawn (a little random among the best ones)
+ const pickFar=(s,lvl,skip=new Set())=>{const list=spots(s,lvl).filter(v=>!skip.has(key(v)));if(list.length<4)return null;
+  const others=s.liveObjects('Pawn',[]).filter(levelObject).map(p=>s.readObject(p.address,['Location','Health'])).filter(v=>v.Location&&v.Health>0).map(v=>v.Location);
+  const ranked=list.map(v=>({v,d:others.length?Math.min(...others.map(o=>dist2(o,v))):Math.random()})).sort((a,b)=>b.d-a.d);
+  const top=ranked.slice(0,Math.max(1,Math.min(5,Math.ceil(ranked.length/10))));return top[Math.floor(Math.random()*top.length)].v;};
  return {tick(now=Date.now()){if(now<next)return;next=now+1000;const s=getSession();if(!s)return;
   try{const L=s.liveObjects('LevelInfo',[]).filter(levelObject);
    for(const l of L){const v=s.readObject(l.address,['bAllowRespawn','bUnlimitedRespawn']);if(v.bAllowRespawn===true&&v.bUnlimitedRespawn===true)continue;
     for(const k of ['bAllowRespawn','bUnlimitedRespawn']){const r=s.writeProperty(l.address,k,true);if(!r.ok)throw new Error(k+': '+r.error);}
     if(level!==l.address){level=l.address;log('ffa: instant respawn on ('+l.path+')');}}
+   if(spread)record(s,now,mapName());
    // instant respawn
    const game=s.liveObjects('GameInfo',[]).find(levelObject);
    if(game)for(const c of s.liveObjects('HumanController',[]).filter(levelObject)){const v=s.readObject(c.address,['Pawn','PlayerReplicationInfo']);
@@ -42,10 +71,16 @@ export function createFFA({getSession,levelObject=()=>true,log=()=>{}}){
     // set for this one call, then back
     const waiting=s.readObject(game.address,['bWaitingToStartMatch']).bWaitingToStartMatch;
     if(!waiting)s.writeProperty(game.address,'bWaitingToStartMatch',true);
-    let r;try{r=s.callFunction(game.address,'RestartPlayer',{aPlayer:c.address});}finally{if(!waiting)s.writeProperty(game.address,'bWaitingToStartMatch',false);}
+    // spread: the player's own start spot is moved to the chosen spot for this call (SetLocation on a fresh pawn fails;
+    // the engine's spawn fits the new pawn at the start spot), then put back
+    const spot=spread?s.readObject(c.address,['StartSpot']).StartSpot:0;const home=spot?s.readObject(spot,['Location']).Location:null;
+    const at=home?pickFar(s,level):null;if(at)s.writeProperty(spot,'Location',{X:at.X,Y:at.Y,Z:at.Z+40});
+    let r;try{r=s.callFunction(game.address,'RestartPlayer',{aPlayer:c.address});}finally{if(!waiting)s.writeProperty(game.address,'bWaitingToStartMatch',false);if(at)s.writeProperty(spot,'Location',home);}
     st.deadAt=now;
     if(!r.ok)throw new Error('RestartPlayer: '+r.error);
-    if(s.readObject(c.address,['Pawn']).Pawn)log('ffa: respawned '+(pri.PlayerName||c.path));}
+    const np=s.readObject(c.address,['Pawn']).Pawn;
+    // a pawn cannot be moved in the tick it was made (SetLocation fails even by 1 unit): moved on the next tick
+    if(np)log('ffa: respawned '+(pri.PlayerName||c.path)+(at?' at '+[at.X,at.Y,at.Z].map(Math.round).join(','):'')+(at&&np?' (pawn at '+Object.values(s.readObject(np,['Location']).Location||{}).slice(0,3).map(Math.round).join(',')+')':''));}
    if(testKill)testTick(s,now);
    lastError='';}
   catch(e){next=now+10000;if(e.message!==lastError){lastError=e.message;log('ffa: '+e.message);}}}};
