@@ -21,6 +21,7 @@
 // (STS2 counts) announced in its last seconds; no "Cease Fire" message (AGP_Pawn.TakeDamage statement blanked).
 // Clients: everyone an enemy + dead bodies gone after 20 s (gpu-init-worker watchFFA).
 // Step 6: weapon class by chat (r / ar / s), applied after every respawn; nobody stays without a weapon.
+// Step 7: no grenades (every ThrowWeapon and ThrowWeaponPickup removed, checked every second).
 import fs from 'node:fs';import path from 'node:path';
 // real kill / death counts per player name from the server's stats objects (Score_Kills / Score_Deaths are points)
 const playerEventCounts=(session,levelObject=()=>true)=>{const out=new Map();
@@ -29,7 +30,7 @@ const playerEventCounts=(session,levelObject=()=>true)=>{const out=new Map();
  return out;};
 export const ffaOn=(env=process.env)=>env.AAC_FFA==='1';
 export function createFFA({getSession,levelObject=()=>true,log=()=>{},settingsDir='',mapName=()=>'',say=null}){
- let next=0,level=0,lastError='',ffGame=0,announced=false;const pendingChat=[];const spread=process.env.AAC_FFA_SPREAD!=='0';let nodes=null,nodesLevel=0;const respawnMs=Math.max(0,Number(process.env.AAC_FFA_RESPAWN_S??2))*1000,life=new Map();
+ let next=0,level=0,lastError='',ffGame=0,announced=false;const pendingChat=[];let grenLog=0;const spread=process.env.AAC_FFA_SPREAD!=='0';let nodes=null,nodesLevel=0;const respawnMs=Math.max(0,Number(process.env.AAC_FFA_RESPAWN_S??2))*1000,life=new Map();
  // Test only (AAC_FFA_TEST_KILL=<seconds>): every player's pawn is killed once that long after it appears, and the log
  // says when the controller has a pawn again (the respawn check; no shooting needed).
  const testKill=Number(process.env.AAC_FFA_TEST_KILL||0)*1000,seen=new Map();
@@ -71,13 +72,21 @@ export function createFFA({getSession,levelObject=()=>true,log=()=>{},settingsDi
   const top=ranked.slice(0,Math.max(1,Math.min(5,Math.ceil(ranked.length/10))));return top[Math.floor(Math.random()*top.length)].v;};
 
  // Weapon class (owner, 5 Nov: "choose between R, S and AR"; a respawn without a weapon is critical): the player types
- // r / ar / s in chat (default r); it is applied with the game's own HumanController.AdminForceClass(Who, WhichClass)
- // right after every respawn (and at once when alive). Codes as the game knows them: R = ClassRifleman, AR =
+ // r / ar / s in chat (default r); every respawn uses a spawn point of that class, so the game gives its own kit (no
+ // admin messages; HumanController.AdminForceClass is only the last resort for a player still without a weapon after 3 s). Codes as the game knows them: R = ClassRifleman, AR =
  // ClassAutomaticRifleman, S24 = M24 sniper (Urban_Assault's sniper slots; "S" alone would be the M82).
- const CLASSES={r:{code:'R',label:'Rifleman (M16)'},ar:{code:'AR',label:'Automatic Rifleman (M249)'},s:{code:'S24',label:'Sniper (M24)'}};
- const choice=new Map(),told=new Set(),noWeapon=new Map(),forced=new Map();
+ const CLASSES_DEFAULT=()=>['r','ar','s'].includes(String(process.env.AAC_FFA_DEFAULT_CLASS||'').toLowerCase())?String(process.env.AAC_FFA_DEFAULT_CLASS).toLowerCase():'r';// AAC_FFA_DEFAULT_CLASS r / ar / s
+ const CLASSES={r:{code:'R',cls:'AGP_Characters.ClassRifleman',label:'Rifleman (M16)',spot:/ClassRiflemanPS\d/i},ar:{code:'AR',cls:'AGP_Characters.ClassAutomaticRifleman',label:'Automatic Rifleman (M249)',spot:/ClassAutomaticRiflemanPS/i},s:{code:'S24',cls:'AGP_Characters.ClassSniper24_US',label:'Sniper (M24)',spot:/ClassSniper24PS/i}};
+ const defaultClass=CLASSES_DEFAULT();const choice=new Map(),told=new Set(),noWeapon=new Map(),forced=new Map();
  const tell=(s,ctrl,text)=>{try{s.callFunction(ctrl,'ClientMessage',{S:text});}catch{}};
- const forceClass=(s,ctrl,name,why)=>{const k=choice.get(String(name).toLowerCase())||'r';const c=CLASSES[k];
+ // the class change without the admin wrapper's messages: HumanController.newTeamClass(sclass) (spawns the class,
+ // EmptyInventory, addClassInventory / addTeamInventory) - what AdminForceClass calls after its checks and messages
+ const classObj=new Map();
+ const setClass=(s,ctrl,name,why)=>{const k=choice.get(String(name).toLowerCase())||defaultClass;const c=CLASSES[k];
+  if(!classObj.has(c.cls)){const r=s.loadObject(c.cls,'Class',4);classObj.set(c.cls,r.ok?r.object:0);if(!r.ok)log('ffa: class '+c.cls+': '+r.error);}
+  const o=classObj.get(c.cls);if(!o)return forceClass(s,ctrl,name,why);
+  const r=s.callFunction(ctrl,'newTeamClass',{sclass:o});log('ffa: '+name+' -> '+c.code+' ('+why+(r.ok?'':', '+r.error)+')');return r.ok;};
+ const forceClass=(s,ctrl,name,why)=>{const k=choice.get(String(name).toLowerCase())||defaultClass;const c=CLASSES[k];
   const r=s.callFunction(ctrl,'AdminForceClass',{Who:name,WhichClass:c.code});log('ffa: '+name+' -> '+c.code+' ('+why+(r.ok?'':', '+r.error)+')');return r.ok;};
  return {onChat(name,text){const t=String(text||'').trim().toLowerCase().replace(/^[!\/]/,'');if(!CLASSES[t])return false;
   choice.set(String(name).toLowerCase(),t);pendingChat.push(String(name));return true;},
@@ -125,25 +134,37 @@ export function createFFA({getSession,levelObject=()=>true,log=()=>{},settingsDi
     // the engine's spawn fits the new pawn at the start spot), then put back
     // a player who joined mid-round has no StartSpot (it is the class slot picked in the round's menu): he gets a
     // rifleman slot (any AGP_PlayerStart when none is called ClassRifleman*)
-    if(!s.readObject(c.address,['StartSpot']).StartSpot){const ps=s.liveObjects('AGP_PlayerStart',[]).filter(levelObject);
-     const pick=ps.find(p=>/ClassRifleman/i.test(p.path))||ps[0];if(pick){s.writeProperty(c.address,'StartSpot',pick.address);log('ffa: '+(pri.PlayerName||c.path)+' joined mid-round, slot '+pick.path);}}
+    // weapon class = the class of the spawn point (the game gives that class's own kit, no admin messages):
+    // r -> ClassRiflemanPS*, ar -> ClassAutomaticRiflemanPS*, s -> ClassSniper24PS*
+    {const want=CLASSES[choice.get(String(pri.PlayerName||'').toLowerCase())||defaultClass];const ps=s.liveObjects('AGP_PlayerStart',[]).filter(levelObject);
+     const pick=ps.find(p=>want.spot.test(p.path))||ps.find(p=>/ClassRiflemanPS\d/i.test(p.path))||ps[0];
+     const cur=s.readObject(c.address,['StartSpot']).StartSpot;
+     if(pick&&cur!==pick.address){s.writeProperty(c.address,'StartSpot',pick.address);if(!cur)log('ffa: '+(pri.PlayerName||c.path)+' joined mid-round, slot '+pick.path);}}
     const spot=spread?s.readObject(c.address,['StartSpot']).StartSpot:0;const home=spot?s.readObject(spot,['Location']).Location:null;
     const at=home?pickFar(s,level):null;if(at)s.writeProperty(spot,'Location',{X:at.X,Y:at.Y,Z:at.Z+40});
     let r;try{r=s.callFunction(game.address,'RestartPlayer',{aPlayer:c.address});}finally{if(!waiting)s.writeProperty(game.address,'bWaitingToStartMatch',false);if(at)s.writeProperty(spot,'Location',home);}
     st.deadAt=now;
     if(!r.ok)throw new Error('RestartPlayer: '+r.error);
     const np=s.readObject(c.address,['Pawn']).Pawn;
-    // a pawn cannot be moved in the tick it was made (SetLocation fails even by 1 unit): moved on the next tick
     if(np)forced.set(c.address,{name:pri.PlayerName||c.path,at:now+600,why:'respawn'});
+    // a pawn cannot be moved in the tick it was made (SetLocation fails even by 1 unit): moved on the next tick
     if(np)log('ffa: respawned '+(pri.PlayerName||c.path)+(at?' at '+[at.X,at.Y,at.Z].map(Math.round).join(','):'')+(at&&np?' (pawn at '+Object.values(s.readObject(np,['Location']).Location||{}).slice(0,3).map(Math.round).join(',')+')':''));}
    // weapon classes: after a respawn, after a chat choice, and for any living player without a weapon for 3 s
    if(game)for(const c of s.liveObjects('HumanController',[]).filter(levelObject)){const v=s.readObject(c.address,['Pawn','PlayerReplicationInfo']);if(!v.Pawn||!v.PlayerReplicationInfo)continue;
     const name=s.readObject(v.PlayerReplicationInfo,['PlayerName']).PlayerName||'';if(!name)continue;
-    if(!told.has(name.toLowerCase())){told.add(name.toLowerCase());tell(s,c.address,'Deathmatch: type r (M16), ar (M249) or s (M24 sniper) in chat to choose your weapon.');}
-    const f=forced.get(c.address);if(f&&now>=f.at){forced.delete(c.address);forceClass(s,c.address,name,f.why);continue;}
-    const i=pendingChat.findIndex(n=>n.toLowerCase()===name.toLowerCase());if(i>=0){pendingChat.splice(i,1);if(forceClass(s,c.address,name,'chat'))tell(s,c.address,'Weapon: '+CLASSES[choice.get(name.toLowerCase())].label);continue;}
+    if(!told.has(name.toLowerCase())){told.add(name.toLowerCase());tell(s,c.address,'Deathmatch: type r (M16), ar (M249) or s (M24 sniper) in chat to choose your weapon for the next spawn.');}
+    const f=forced.get(c.address);if(f&&now>=f.at){forced.delete(c.address);setClass(s,c.address,name,f.why);continue;}
+    const i=pendingChat.findIndex(n=>n.toLowerCase()===name.toLowerCase());if(i>=0){pendingChat.splice(i,1);tell(s,c.address,'Weapon from your next spawn: '+CLASSES[choice.get(name.toLowerCase())].label);log('ffa: '+name+' chose '+CLASSES[choice.get(name.toLowerCase())].code);}
+    // no grenades: the pawn's grenade counters (_InvGrenades[7], one per grenade type) stay at 0
+    s.writeProperty(v.Pawn,'_InvGrenades',[0,0,0,0,0,0,0]);
     const w=s.readObject(v.Pawn,['Weapon','Health']);if(w.Weapon||!(w.Health>0)){noWeapon.delete(c.address);continue;}
-    if(!noWeapon.has(c.address))noWeapon.set(c.address,now);else if(now-noWeapon.get(c.address)>3000){noWeapon.delete(c.address);forceClass(s,c.address,name,'no weapon');}}
+    if(!noWeapon.has(c.address))noWeapon.set(c.address,now);else if(now-noWeapon.get(c.address)>3000){noWeapon.delete(c.address);setClass(s,c.address,name,'no weapon');}}
+   // no grenades (owner, 5 Nov): every ThrowWeapon (M67 / RGD-5 frag, smoke, M84 stun, incendiary, flare, breacher) in
+   // a player's inventory is removed with Pawn.DeleteInventory + Destroy, and grenade pickups on the ground are destroyed
+   let gone=0;for(const t of s.liveObjects('ThrowWeapon',[]).filter(levelObject)){const o=s.readObject(t.address,['Owner']).Owner;
+    if(o)s.callFunction(o,'DeleteInventory',{Item:t.address});s.callFunction(t.address,'Destroy',{bForceDestroy:true});gone++;}
+   for(const t of s.liveObjects('ThrowWeaponPickup',[]).filter(levelObject)){s.callFunction(t.address,'Destroy',{bForceDestroy:true});gone++;}
+   if(gone&&now-(grenLog||0)>30000){grenLog=now;log('ffa: grenades removed ('+gone+')');}
    if(testKill)testTick(s,now);
    lastError='';}
   catch(e){next=now+10000;if(e.message!==lastError){lastError=e.message;log('ffa: '+e.message);}}}};

@@ -92,10 +92,20 @@ static class Run{
   Func<string,int> nameIdx=w=>{byte[] want=Encoding.Unicode.GetBytes(w+"\0");for(int i=0;i<nNum;i++){uint e=BitConverter.ToUInt32(names,i*4);if(e==0)continue;var t=rd(e+12,want.Length);
     if(t!=null){bool ok=true;for(int k=0;k<want.Length&&ok;k++)if(t[k]!=want[k])ok=false;if(ok)return i;}}return -1;};
   int nIs=nameIdx("IsFriend"),nPri=nameIdx("PlayerReplicationInfo"),nFn=nameIdx("Function");if(nIs<0||nPri<0||nFn<0)return -1;
+  int nRadar=nameIdx("HUDRadar"),nCompass=nameIdx("UIHUDCompass"),nDT=nameIdx("DrawTeam"),nDTN=nameIdx("DrawTeamNames");
+  var RADAR=new[]{new{nameIdx=nDT,outerIdx=nRadar,len=593,end=0x14,head=(byte)0x0e,label="HUDRadar.DrawTeam"},new{nameIdx=nDTN,outerIdx=nRadar,len=291,end=0x14,head=(byte)0x0e,label="HUDRadar.DrawTeamNames"},new{nameIdx=nDT,outerIdx=nCompass,len=276,end=0x0b,head=(byte)0x0a,label="UIHUDCompass.DrawTeam"}};
   byte[] sig=new byte[FRIEND_HEX.Length/2];for(int i=0;i<sig.Length;i++)sig[i]=Convert.ToByte(FRIEND_HEX.Substring(i*2,2),16);
   int patched=0;
   for(int i=0;i<oNum;i++){uint o=BitConverter.ToUInt32(objs,i*4);if(o==0)continue;var hd=rd(o,0x60);if(hd==null)continue;
-   if(BitConverter.ToInt32(hd,0x24)!=nIs)continue;uint outer=BitConverter.ToUInt32(hd,0x1c),cls=BitConverter.ToUInt32(hd,0x28);
+   int nm=BitConverter.ToInt32(hd,0x24);
+   // radar (owner, 5 Nov: on Deathmatch the minimap shows only yourself): HUDRadar.DrawTeam / DrawTeamNames and
+   // UIHUDCompass.DrawTeam draw the team mates; each function's first statement -> return + EX_Nothing (same as
+   // test-core.mjs ffaRadar), so only your own dot (HUDRadar.Draw) stays
+   foreach(var R in RADAR){if(nm!=R.nameIdx||R.nameIdx<0)continue;uint ro=BitConverter.ToUInt32(hd,0x1c),rc=BitConverter.ToUInt32(hd,0x28);var roh=ro!=0?rd(ro,0x28):null;var rch=rc!=0?rd(rc,0x28):null;
+    if(roh==null||rch==null||BitConverter.ToInt32(roh,0x24)!=R.outerIdx||BitConverter.ToInt32(rch,0x24)!=nFn||BitConverter.ToInt32(hd,0x5c)!=R.len)continue;
+    uint rdat=BitConverter.ToUInt32(hd,0x58);var rb=rd(rdat,R.end);if(rb==null)continue;bool pd=rb[0]==0x15;for(int k=1;k<R.end&&pd;k++)if(rb[k]!=0x1c)pd=false;if(pd||rb[0]!=R.head)continue;
+    var rr=new byte[R.end];rr[0]=0x15;for(int k=1;k<R.end;k++)rr[k]=0x1c;IntPtr rw;if(WriteProcessMemory(h,new IntPtr(rdat),rr,R.end,out rw)){patched++;Log("free-for-all: radar "+R.label+" shows only you");}}
+   if(nm!=nIs)continue;uint outer=BitConverter.ToUInt32(hd,0x1c),cls=BitConverter.ToUInt32(hd,0x28);
    var oh=outer!=0?rd(outer,0x28):null;var ch=cls!=0?rd(cls,0x28):null;if(oh==null||ch==null)continue;
    if(BitConverter.ToInt32(oh,0x24)!=nPri||BitConverter.ToInt32(ch,0x24)!=nFn)continue;
    uint data=BitConverter.ToUInt32(hd,0x58);int len=BitConverter.ToInt32(hd,0x5c);if(len!=sig.Length)continue;var code=rd(data,len);if(code==null)continue;
@@ -170,7 +180,7 @@ static class Run{
       if(!up){try{using(var fs=new FileStream(logf,FileMode.Open,FileAccess.Read,FileShare.ReadWrite|FileShare.Delete))using(var r=new StreamReader(fs,Encoding.Default)){string logText=r.ReadToEnd();
         foreach(System.Text.RegularExpressions.Match m in System.Text.RegularExpressions.Regex.Matches(logText,@"Bringing Level (\w+)\.myLevel up for play"))if(!m.Groups[1].Value.Equals("Entry",StringComparison.OrdinalIgnoreCase))up=true;}}catch{}
        if(!up)continue;System.Threading.Thread.Sleep(3000);}
-      int n=FriendRuleObj(hp,coreB,rvaObjs,rvaNames);if(n>0){total+=n;Log("free-for-all: everyone else is an enemy (IsFriend patched, "+n+")");}}});
+      int n=FriendRuleObj(hp,coreB,rvaObjs,rvaNames);if(n>0){total+=n;Log("free-for-all: deathmatch patches applied ("+n+")");}}});
     t3.IsBackground=true;t3.Start();}
    // "You are still busy initiating the last action": Engine.dll UInput::ExecInputCommands refuses while Level.TimeSeconds
    // is below a float global (RVA 0x53f38c, next allowed time). With the delay at 0 that only happens after a map change

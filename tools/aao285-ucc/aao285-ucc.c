@@ -259,6 +259,12 @@ static void sig(const wchar_t* pkg,const wchar_t* cls,const wchar_t* fname){gmas
  wchar_t line[200];swprintf(line,200,L"SIGLEN %d",d.len);out(line);
  fputs("SIGHEX ",stdout);fputws(hex,stdout);fputs("\nSIGMASK ",stdout);fwrite(gmask,1,d.len,stdout);fputs("\n",stdout);fflush(stdout);}
 
+// grepdis <text> <Package...>: every function (and state function) whose disassembly contains the text
+static void grepdis(const wchar_t* text,int n,wchar_t** pk){LoadPkg_t load=(LoadPkg_t)sym("?LoadPackage@UObject@@SAPAV1@PAV1@PBGK@Z");
+ for(int i=0;i<n;i++)load(NULL,pk[i],0);struct{void** d;int n,m;}*objs=sym("?GObjObjects@UObject@@0V?$TArray@PAVUObject@@@@A");static wchar_t body[20000];wchar_t line[20400];
+ for(int i=0;i<objs->n;i++){void* o=objs->d[i];if(!o||wcscmp(oname(ocls(o)),L"Function"))continue;BYTE* b=*(BYTE**)((char*)o+0x58);int len=*(int*)((char*)o+0x5c);if(!b||len<=0||len>60000)continue;
+  Dis d={b,0,len};int g=0;while(d.i<d.len&&g++<6000){int at=d.i;body[0]=0;ex(&d,body,20000);if(wcsstr(body,text)){void* own=ofield(o,0x1c);swprintf(line,20400,L"%ls.%ls.%ls %04x: %.300ls",oname(ofield(own,0x1c)),oname(own),oname(o),at,body);out(line);}}}}
+
 typedef void (__cdecl *appInit_t)(const TCHAR_*,const TCHAR_*,void*,void*,void*,void*,void*,void*(__cdecl*)(void),int);
 typedef void* (__cdecl *LoadClass_t)(void* base,void* outer,const TCHAR_* name,const TCHAR_* file,DWORD flags,void* sandbox);
 typedef void* (__cdecl *Construct_t)(void* cls,void* outer,int fname,DWORD flags,void* tmpl,void* err,void* root);
@@ -294,6 +300,7 @@ int wmain(int argc,wchar_t** argv){
  *(int*)sym("?GIsClient@@3HA")=0;*(int*)sym("?GIsServer@@3HA")=0;*(int*)sym("?GIsEditor@@3HA")=1;
  *(int*)sym("?GIsScriptable@@3HA")=1;*(int*)sym("?GLazyLoad@@3HA")=0;
  if(!_wcsicmp(argv[1],L"dis")&&argc>4){disasm(argv[2],argv[3],argv[4],argc>5?argv[5]:NULL);((Void_t)sym("?appPreExit@@YAXXZ"))();fflush(stdout);ExitProcess(0);}
+ if(!_wcsicmp(argv[1],L"grepdis")&&argc>2){grepdis(argv[2],argc-3,argv+3);((Void_t)sym("?appPreExit@@YAXXZ"))();fflush(stdout);ExitProcess(0);}
  if(!_wcsicmp(argv[1],L"sig")&&argc>4){sig(argv[2],argv[3],argv[4]);((Void_t)sym("?appPreExit@@YAXXZ"))();fflush(stdout);ExitProcess(0);}
  if(!_wcsicmp(argv[1],L"findstr")&&argc>2){findstr(argv[2],argc-3,argv+3);((Void_t)sym("?appPreExit@@YAXXZ"))();fflush(stdout);ExitProcess(0);}
  if(!_wcsicmp(argv[1],L"objs")){list_objs(argc>2?argv[2]:L"Engine",argc>3?argv[3]:NULL);((Void_t)sym("?appPreExit@@YAXXZ"))();fflush(stdout);ExitProcess(0);}

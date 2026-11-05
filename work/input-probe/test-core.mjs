@@ -971,6 +971,23 @@ export async function testEngine(read, clock={unixMs:()=>Date.now(),monotonicMs:
      const bytes=Array.from({length:to-from},(_,k)=>view.getUint8(data+from+k));if(bytes.every(b=>b===0x1c))return {ok:true,already:true};
      if(mustContain){const t=String.fromCharCode(...bytes).replace(/\0/g,'');if(!t.includes(mustContain))return {ok:false,error:'script differs (text not in range)'};}
      for(let k=from;k<to;k++)view.setUint8(data+k,0x1c);return {ok:true,length:to-from};},
+    // Free-for-all radar (owner, 5 Nov 2026: on Deathmatch the minimap shows only yourself; other servers unchanged):
+    // AGP_Gameplay.HUDRadar.DrawTeam (593 bytes) and DrawTeamNames (291) draw the team mates and their names, AGP_UI.
+    // UIHUDCompass.DrawTeam (276) their compass marks; your own dot is drawn by HUDRadar.Draw. Each function's FIRST
+    // statement becomes "return" + EX_Nothing (15 1c 1c..., the whole statement, so the bytecode stays valid for the
+    // engine's serializer). on=false puts the original bytes back.
+    ffaRadar(on){const safe=p=>{try{return p?objectName(p):null;}catch{return null;}};const objects=get(0x121ce98),count=get(0x121ce9c);const st=this.ffaRadarState||(this.ffaRadarState={fns:{}});
+     const LIST=[['HUDRadar','DrawTeam',593,0x14,0x0e],['HUDRadar','DrawTeamNames',291,0x14,0x0e],['UIHUDCompass','DrawTeam',276,0x0b,0x0a]];let done=0,missing=0;
+     for(const [cn,fnName,len,end,head] of LIST){const key=cn+'.'+fnName;let fn=st.fns[key];
+      if(!fn){let cls=0;for(let i=0;i<count&&!cls;i++){const o=get(objects+i*4);if(o&&safe(o)===cn&&safe(get(o+0x28))==='Class')cls=o;}
+       if(!cls){missing++;continue;}const seen=new Set();for(let p=get(cls+0x4c);p&&!seen.has(p)&&seen.size<3000;p=get(p+0x3c)){seen.add(p);if(safe(p)===fnName&&safe(get(p+0x28))==='Function'){fn=p;break;}}
+       if(!fn){missing++;continue;}st.fns[key]=fn;}
+      const data=get(fn+0x58),n=get(fn+0x5c);if(n!==len)return {ok:false,error:key+' differs (len '+n+')'};
+      const cur=Array.from({length:end},(_,k)=>view.getUint8(data+k));const patched=cur[0]===0x15&&cur.slice(1).every(b=>b===0x1c);
+      if(!patched&&cur[0]!==head)return {ok:false,error:key+' differs'};
+      if(on&&!patched){(st['o'+key]=cur);for(let k=0;k<end;k++)view.setUint8(data+k,k===0?0x15:0x1c);}
+      else if(!on&&patched&&st['o'+key])st['o'+key].forEach((b,k)=>view.setUint8(data+k,b));done++;}
+     if(missing)return {ok:false,error:'HUDRadar / UIHUDCompass not loaded'};return {ok:true,changed:true,on,done};},
     scoreboardTab(from='AGP_Interface.AAGameMenu_Score',to='AAO285UI.AAOScore'){const safe=p=>{try{return p?objectName(p):null;}catch{return null;}};const st=this.scoreTabState||(this.scoreTabState={});
      const objects=get(0x121ce98),count=get(0x121ce9c);
      if(!st.cls){for(let i=0;i<count;i++){const o=get(objects+i*4);if(o&&safe(o)==='AAGameMenu'&&safe(get(o+0x28))==='Class'&&safe(get(o+0x1c))==='AGP_Interface'){st.cls=o;break;}}if(!st.cls)return {ok:false,error:'AAGameMenu not loaded'};}
@@ -1096,6 +1113,7 @@ export async function testEngine(read, clock={unixMs:()=>Date.now(),monotonicMs:
      for(let c=get(address+0x28),depth=0;c&&depth<16;c=get(c+0x38),depth++){const seen=new Set();
       for(let p=get(c+0x4c);p&&!seen.has(p)&&seen.size<3000;p=get(p+0x3c)){seen.add(p);if(safe(p)!==name)continue;const kind=safe(get(p+0x28)),at=address+get(p+0x58);
        if(kind==='BoolProperty'){const m=get(p+0x7c)>>>0;put(at,value?(get(at)|m):(get(at)&~m));}else if(kind==='IntProperty')view.setInt32(at,Number(value)|0,true);
+       else if(kind==='ByteProperty'&&Array.isArray(value)){const dim=Math.max(1,get(p+0x44)|0);for(let k=0;k<Math.min(dim,value.length);k++)view.setUint8(at+k,Number(value[k])&255);}
        else if(kind==='ByteProperty')view.setUint8(at,Number(value)&255);else if(kind==='FloatProperty')view.setFloat32(at,Number(value),true);
        else if(kind==='ObjectProperty')put(at,Number(value)>>>0);
        else if(kind==='StructProperty'&&value&&typeof value==='object'&&'X' in value){view.setFloat32(at,Number(value.X)||0,true);view.setFloat32(at+4,Number(value.Y)||0,true);view.setFloat32(at+8,Number(value.Z)||0,true);}

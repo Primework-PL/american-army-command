@@ -98,6 +98,9 @@ function watchFFA(session){const now=performance.now();if(!session.ffaFriends||n
  const want=/deathmatch|\bffa\b/i.test(name);
  // dead bodies go away after 20 s on free-for-all servers (they are client-side once the pawn is torn off)
  if(want&&ffaWatch.on)try{for(const b of session.liveObjects('AGP_Character',['Health','LifeSpan']))if(b.values.Health<=0&&!(b.values.LifeSpan>0))session.writeProperty(b.address,'LifeSpan',20);}catch{}
+ // the radar class (HUD) loads later than PlayerReplicationInfo: tried on every check until it matches
+ if(session.ffaRadar&&want!==!!ffaWatch.radar&&(ffaWatch.radarFails||0)<20){let r2;try{r2=session.ffaRadar(want);}catch(err){r2={ok:false,error:String(err&&err.message||err)};}
+  if(r2.ok){ffaWatch.radar=want;self.postMessage({status:'LOG',line:'[ffa] radar '+(want?'shows only you':'back to normal')});}else if(!/not loaded/.test(r2.error)&&++ffaWatch.radarFails>=20)self.postMessage({status:'LOG',line:'[ffa] radar unchanged: '+r2.error});}
  if(want===ffaWatch.on)return;
  let r;try{r=session.ffaFriends(want);}catch(err){r={ok:false,error:String(err&&err.message||err)};}
  if(r.ok){ffaWatch.on=want;self.postMessage({status:'LOG',line:'[ffa] '+(want?'everyone is an enemy ('+name+')':'teams back to normal')});return;}
