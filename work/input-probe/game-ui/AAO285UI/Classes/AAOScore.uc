@@ -104,10 +104,7 @@ function Box(Canvas C, float X, float Y, float W, float H, color Col)
 function Panel(Canvas C, float X, float Y, float W, float H, float Radius, color Col)
 {
  local int Index;
- local FinalBlend Surface;
- // Keep surface resolution shared with Box and the diagnostic surface switch.
- Surface = ResolveSurface(Col);
- if (Surface == None) return;
+ // Nine-slice masks use the Canvas tint directly; no ConstantColor material is needed.
  if (DrawingDeadRow) Col.A = int(Col.A * 0.55);
  Index = 6;
  if (Radius >= 14) Index = 10;

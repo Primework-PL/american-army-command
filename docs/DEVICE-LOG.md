@@ -3,6 +3,50 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-05 [MAC] Text metric cache validated in original engine; full runtime comparison next
+
+- Draw isolation: full mode0=13FPS (first manual probe), no custom text draw mode1=18FPS,
+ no panels/chrome mode2=15FPS, no DrawTable/Card mode3=36FPS. Phase0 auto26FPS was a
+ transition sample and is NOT a settled baseline. Screens /tmp/aac-profile-auto-{1,2,3}.png.
+ Mode4 was not captured. This points to table content/measurement work, not just glass fill.
+- Added bounded256-slot ASCII-coverage and width caches to generated AAOType. Sampled
+ hash is only an index; complete string and, for width, clamped face and tracking must
+ match before reuse. Empty strings preserve their original results. Metrics are immutable.
+- Engine rejects bool arrays; coverage storage uses byte0/1. Initial test commandlet
+ hit UE2's255-byte cross-class array context limit; separate test-only AAOType subclass
+ reads inherited baked metrics without adding any API to production AAOType.
+- Actual original-engine commandlet PASS native font cache:6851 checks. Includes all95
+ printable ASCII glyphs across12faces, cold/warm widths, changed/negative/reset tracking,
+ empty text, face clamps, coverage boundaries, Unicode fallback and deliberate collision.
+ Logs ucc/type-cache-test/{compile,run}.log; full npm test passed /tmp/aac-type-cache-tests.log.
+- Normal fixture df772c2e (17160228 bytes), includes unused Panel lookup removal, is now
+ installed in local8945. Test commandlet excluded; scratch System package restored and
+ test classes removed. Server session72041, LOCAL UI TEXT CACHE TEST - synthetic roster.
+ Browser remains on launcher after previous auto-profile connection timed out (server log
+ confirms timeout, not server termination). New full visual/performance check pending.
+- Repro instructions added to tools/aao285-ucc/README.md. No public deployment or speed
+ claim yet; previous alpha-font experiment remains unadopted.
+
+## 2026-11-05 [MAC] Drawing cost isolation and unused panel material lookup removed
+
+- Panel's nine-slice path already uses Canvas tint. Removed its unused ResolveSurface
+ call, temporary FinalBlend and cache-capacity guard. Box/rounded outlines retain their
+ actual material usage. This avoids a linear colour lookup for every rounded panel and
+ prevents an unrelated full32-colour material cache from suppressing tinted panels.
+- Normal fixture d31cdb5d compiles (2428 lines,340 statements); full root npm test passed,
+ /tmp/aac-panel-cache-tests.log. Runtime visual check still pending; no FPS gain claimed.
+- Scratch drawing profiler under ucc/draw-profile, automatic20-second phases:
+ 0 full,1 skip AAOType.Draw only (measurement still runs),2 skip Box/Panel/RoundedFrame
+ and AAOChrome drawing,3 skip DrawTable/DrawCard,4 return after menu layout/label.
+ It is intentionally NOT a proposed simplified UI. Baseline source includes Exit chrome.
+- First F8-controlled probe87bee5cd: full mode13FPS. F8 reached the original screenshot
+ action and stopped client with Unexpected write path ..\ScreenShots\Shot00000.bmp.
+ This is an additional runtime bug, not evidence that all GUI keys fail. Replaced control
+ with automatic phases; no need to bypass game shortcuts. Original client was terminal.
+- Auto probe429e64e9 (17159578 bytes) compiled2460lines/344statements and is installed only
+ in8945 runtime. Live server session28365, relay10.88.0.79, LOCAL UI AUTO PROFILE - synthetic
+ roster. Browser1960151554 joining; collect phase-labelled FPS/screenshots before conclusions.
+
 ## 2026-11-05 [MAC] Native fonts using design atlases: alpha path verified, no speed claim
 
 - Built a scratch UCC extension loading AAO285UI-smoothed and replacing Native* font
