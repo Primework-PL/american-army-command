@@ -3,6 +3,13 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-05 [PC] Windows desktop is 0.3.0 (owner: after 0.2.9 comes 0.3.0, not 0.2.10)
+
+- 9b97b39: same code as 0.2.10, version 0.3.0. Setup a20dd54c...88e6, zip c9e1dd41...962a; latest.json winVersion 0.3.0
+  (required; backup /root/backup-latest-030-*), /download and launcher.js link lines (live). 0.2.10 files stay in downloads/
+  for anyone mid-download; 0.2.10 installs update to 0.3.0.
+- **MAC: next macOS / Linux build = 0.3.0 too** (desktop/package.json is 0.3.0 on main), so all platforms share one number.
+
 ## 2026-11-05 [PC] Player data moved into SQLite (owner: "lecimy ze sporą zmianą")
 
 - 35fc307, live 18:22 (backup /root/backup-sqlite-1822 with the three JSON files; aac-safe-restart at 0 players).
