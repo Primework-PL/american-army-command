@@ -32,6 +32,10 @@ var int TypeFace, ActiveScrollTeam;
 var int TeamCapacity[2], TeamOffset[2], TeamCount[2];
 var float ScrollX[2], ScrollT[2], ScrollB[2];
 var AAOGameState SharedState;
+// Valid only during one OnDraw; never retain a slot across replication updates.
+var PlayerReplicationInfo FrameSlotPRI[64];
+var int FrameSlotValue[64], FrameSlotCount;
+var bool FrameStateSearched;
 
 // what the last frame drew, for clicks
 var float RowTop[64], RowBottom[64], RowLeft, RowRight;
@@ -270,18 +274,37 @@ function int TeamOf(PlayerReplicationInfo P)
 	return P.Team.TeamIndex;
 }
 // The engine's Score_* fields are points. Actual K/D comes from server STS2 event counts.
+function ResetFrameSlots()
+{
+ local int I;
+ for (I=0; I<FrameSlotCount; I++) FrameSlotPRI[I]=None;
+ FrameSlotCount=0;
+ FrameStateSearched=false;
+}
 function int CountSlot(PlayerReplicationInfo P)
 {
  local AAOGameState G;
- if (SharedState == None || SharedState.bDeleteMe)
+ local int I, Slot;
+ if (P==None) return -1;
+ for (I=0; I<FrameSlotCount; I++)
+  if (FrameSlotPRI[I]==P) return FrameSlotValue[I];
+ if (SharedState != None && SharedState.bDeleteMe) SharedState=None;
+ if (SharedState == None && !FrameStateSearched)
  {
-  SharedState = None;
+  FrameStateSearched=true;
   if (PlayerOwner() != None)
    foreach PlayerOwner().DynamicActors(class'AAOGameState', G)
-   { SharedState = G; break; }
+   { if (!G.bDeleteMe) { SharedState=G; break; } }
  }
- if (SharedState == None) return -1;
- return SharedState.PlayerSlot(P);
+ Slot=-1;
+ if (SharedState != None) Slot=SharedState.PlayerSlot(P);
+ if (FrameSlotCount<64)
+ {
+  FrameSlotPRI[FrameSlotCount]=P;
+  FrameSlotValue[FrameSlotCount]=Slot;
+  FrameSlotCount++;
+ }
+ return Slot;
 }
 function int KillCount(PlayerReplicationInfo P)
 {
@@ -967,6 +990,7 @@ function bool InternalOnDraw(Canvas C)
 	local color OldColor;
 	local Plane OldModulate;
 
+ ResetFrameSlots();
  ApplyMenuStyle();
  LayoutMenuChrome(C);
  // Reference viewport frame: independent of native panel docking offsets.

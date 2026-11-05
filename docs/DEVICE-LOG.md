@@ -3,6 +3,12 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-05 [MAC] Frame-local player metadata lookup candidate
+
+- AAOScore CountSlot now reuses player-reference/slot matches only within one OnDraw, bounded64entries; ResetFrameSlots clears prior references and lookup results before rendering. Missing replicated state actor is searched at most once that frame. Stats/country values are still read from current state, not cached across frames.
+- Intended to remove repeated PlayerSlot scans in spectator measurement/drawing, tied-score sorting and cards; no claim of measured improvement. Native fixture compile PASS634506cd72c4d98b4c8a5ab80c36f6f7e57b2a40cd7b226938f3eaa3bd5ce74e,18539036bytes. Root npm test and diff check PASS (/tmp/aac-frame-slots-{build,tests}.log).
+- Candidate not installed or runtime verified. Live isolated runtime remains fbd6ba63 with owner Alive/TOTAL removal. Requires runtime flags/cards correctness and comparable frame-rate observations before retaining as a proven optimization. No public deployment.
+
 ## 2026-11-05 [MAC] Alive/TOTAL removal verified live
 
 - Browser joined normal fixture fbd6ba63 on relay10.88.0.114. Esc Score screenshot /tmp/aac-team-aligned-no-summary.png: no Alive or TOTAL lines on either team; emblem/round-win number and team label centered together vertically beside each roster. Individual stat columns remain visible. Diagnostic label/cycling absent.
