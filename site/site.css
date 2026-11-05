@@ -16,6 +16,11 @@ a{color:inherit}
   linear-gradient(0deg,rgba(11,12,14,.92) 0,rgba(11,12,14,.0) 45%),
   linear-gradient(180deg,rgba(11,12,14,.55) 0,rgba(11,12,14,0) 18%),
   url(assets/img/winter-fortress.jpg) center/cover no-repeat}
+/* WebP background (192 KB instead of 325 KB) where the browser supports it; the JPEG above stays the fallback */
+.photo{background-image:linear-gradient(90deg,rgba(11,12,14,.85) 0,rgba(11,12,14,.35) 45%,rgba(11,12,14,.05) 100%),
+  linear-gradient(0deg,rgba(11,12,14,.92) 0,rgba(11,12,14,.0) 45%),
+  linear-gradient(180deg,rgba(11,12,14,.55) 0,rgba(11,12,14,0) 18%),
+  image-set(url(assets/img/winter-fortress.webp) type("image/webp"),url(assets/img/winter-fortress.jpg) type("image/jpeg"))}
 body.scrolled .photo{filter:brightness(.55) saturate(.9);transition:filter .4s}
 .glass{background:var(--aac-glass);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);box-shadow:inset 0 0 0 1px var(--aac-edge-glass);border-radius:var(--aac-radius-window,14px)}
 
@@ -40,6 +45,7 @@ body.scrolled .photo{filter:brightness(.55) saturate(.9);transition:filter .4s}
 .topbar-in{display:flex;align-items:center;justify-content:space-between;gap:20px;padding-top:20px;padding-bottom:20px}
 
 body.scrolled .topbar-in{padding-top:12px;padding-bottom:12px}
+.logo picture{display:block}
 .logo img{display:block;width:auto;height:64px;object-fit:contain;transition:height .25s,opacity .25s}
 body.scrolled .logo img{height:64px}
 .topnav{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
