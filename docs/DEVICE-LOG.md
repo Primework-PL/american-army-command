@@ -3,6 +3,31 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-06 [PC] 19:45-20:10 (owner away, full consent): kernel reboot, Windows 0.3.3 released (Borderless + real Hz list), tests aligned
+
+- VDS rebooted 19:48 for the kernel update (0 players; 6.8.0-147, all 6 units active, no reboot pending). aac-dm-preview and
+  aac-score-preview were NOT enabled at boot - enabled now. Note for both machines: a plain "systemctl start aac-launcher"
+  does not start the game units (PartOf only follows stop / restart) - start them by name or use aac-safe-restart.
+- Duplication with the MAC on 33 / 35 (both worked on it 19:45-19:55): I dropped my launcher.js version and kept the MAC's
+  a7453f9 (ini-first, aaNativeDisplay, Hz list); on top of it only what the MAC asked the PC for: aao285-run.exe --modes
+  (EnumDisplaySettings, "WxH@Hz" lines + "current"; desktop IPC display-modes -> Hz picker lists the display's real rates,
+  141 modes here, 240 Hz current) and the new display mode **Borderless** (helper --borderless: frameless window over the
+  screen, re-applied when the game recreates its window; launcher writes StartupFullscreen=False + screen-size windowed
+  viewport; accounts.py SETTING_CHOICES borderless). Smoke test on this PC: helper --borderless on Preview -> "borderless
+  window 1920x1080", game fills the screen with no frame (screenshot). Minimize-freeze itself (34) not reproduced yet; the
+  borderless mode avoids the exclusive-mode device reset that causes it.
+- Desktop 0.3.3 built on the PC (electron-builder nsis + zip, helper rebuilt with csc): installed here as an update from
+  0.3.2 (silent setup OK, signed in, files checked). Released: Setup 17caf27e..., zip 3930f340... (uploaded, public hashes
+  checked), latest.json version / winVersion 0.3.3 (+ notes), mac / linux stay 0.3.2 - MAC: build those when you can.
+  /download + launcher Windows links 0.3.3 (zip 147 MB). Backups /root/backup-latest-033-2003, /root/backup-033-*.
+- Live: launcher.js (MAC a7453f9 + borderless / Hz list), i18n, accounts.py, stats_api.py; aac-launcher --wait restarts
+  queued/ran at 20:01 and after 20:10.
+- test-tracker-ui: texts added with Object.assign(EXTRA,{...}) are known keys now (the MAC's refreshRate texts broke the
+  test); 31 EN/PL-only texts (server classes, native display, mac engine, join errors) still to translate into the 6 others.
+- test-aatracker-import aligned: an imported AATracker account is listed only once it played here; registered accounts
+  are listed from day one. Owner's tracker: 36 accounts after the prune.
+- Open: Hz picker / Borderless seen only via the helper and code, not yet clicked through in the app's Settings (owner).
+
 ## 2026-11-06 [MAC] Display settings now belong to ArmyOps.ini (35), refresh-rate picker (33), slow-frame log (36)
 
 - Cause of "fullscreen must be set by hand every start" (owner): one account for browser + app. A browser session

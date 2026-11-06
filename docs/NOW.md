@@ -28,5 +28,6 @@ whether Deathmatch / Scoreboard Preview should get the tracker key (official + t
 
 ## PC
 
-**19:45:** test accounts pruned (36 left); native MapVote check for the MAC in DEVICE-LOG (rifle OK, stock table shown,
-client never loads AAO285UI). Join signs in first when signed out. Waiting for the owner: 2FA / admin IP / reboot hour / off-site backups.
+**20:10:** Windows 0.3.3 released (Borderless mode, real Hz list, MAC's ini-first display settings); VDS rebooted for the
+kernel; tests green on the VDS. Next on the PC: minimize-freeze repro (34) on exclusive full screen, translations of the 31
+EN/PL-only texts. Waiting for the owner: 2FA / admin IP / off-site backups; a click-through of Settings > Display in 0.3.3.
