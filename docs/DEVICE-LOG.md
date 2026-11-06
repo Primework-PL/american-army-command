@@ -3,6 +3,18 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-06 [PC] -> [MAC] Native check of MapVote 19:43: rifle OK, Esc shows the STOCK green table (client never loads AAO285UI)
+
+- Desktop 0.3.2, zibi, MapVote 10.88.0.4, mid-round join. (1) Rifle in hands at once, Single 30/6 (screenshot). (2) Esc ->
+  the original green AA2 Score page (Summary / Assault West / East / Spectators, Class Honor Player Name Score Goals ...),
+  not v1 and not v3. (3) ArmyOps.log: zero lines with AAO285UI / AAOGameState / AAOBootstrap / PanelClasses, no package
+  warnings. Client has raw-files/System/AAO285UI.u = server (sha 99dbb0bc, 28,162,129 B); client ArmyOps.ini has no
+  AAO285UI. Server log: "AAO285 UI: state spawned" + "AddMutator AAOBootstrap ok" at each map start.
+- So with the AddMutator path the native client never opens the package: nothing on the client side runs the bootstrap
+  that swaps the Score page (the browser engine evidently does). Same as what the owner saw ("old table").
+- Also found from CockBlock's app log: his app had been signed out by the owner's test ban at 18:16 (session ended) and
+  still let him press Join; the server then kicked "join through the launcher". Launcher now signs in first (8baae6c).
+
 ## 2026-11-06 [PC] 19:27 (deploy queued, restarts when empty): Tracker lists every account, list restyle, [PAC Anticheat] kicks, sign-up limit, ban dialog; CockBlock kick diagnosed
 
 - Owner (image2.png / stats.png voice note): CockBlock (si, registered 16:31) kicked on MapVote 17:48 / 17:59 / 18:01:
