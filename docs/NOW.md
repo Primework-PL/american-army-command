@@ -9,7 +9,7 @@ History belongs in DEVICE-LOG; this file is only "where are we right now" so a c
 
 ## MAC
 
-**Rifle:** playable again since 18:20 (new Score table OFF on pl1/pl2/DM). Next: find the AAO285UI part that blocks weapon replication, then bring the table back (test with the PC's playtest.cjs first).
+**Rifle + new Score table:** both live since 19:05 on MapVote / Coop / Deathmatch (mutator added after level start). Waiting for the owner's check.
 
 
 **Current task:** none in progress (6 Nov ~16:40). Today's work is live: see DEVICE-LOG 6 Nov "Weapon stuck readying fixed".

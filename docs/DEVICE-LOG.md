@@ -3,6 +3,17 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-06 [MAC] LIVE 19:05: new Score table back on MapVote / Coop / Deathmatch with the mutator fix (owner OK)
+
+- Owner: "wgraj nową tabelę wszędzie i zrestartuj". /opt/aac/repo aa-server.mjs + game-ui-state.mjs = 65d5b0c (live was
+  65d5b0c~1, checked); Deathmatch copy /opt/aac/dm-preview patched the same way (its own older aa-server.mjs: uiOptions
+  without ?Mutator, game-ui-state AddMutator; files kept in MAC scratchpad dmcopy/); AAC_GAME_UI=1 again in pl1/pl2.env
+  and score.conf. Package unchanged (live v3 99dbb0bc, same sources). Backup /root/backup-gameui-on-20261106190459.
+- Restart pl1 / pl2 / DM: each "AAO285 UI: state spawned", "AddMutator AAOBootstrap ok", "replicated state ready",
+  Official · stats tracked; no "Mutators ..." line at map start any more.
+- Scoreboard Preview unchanged (?Mutator=AAO285UI.AAOLayoutFixture on its URL -> weapons still broken there, test server).
+- To do: owner / PC playtest.cjs check on the live servers (rifle Idle + Esc table).
+
 ## 2026-11-06 [MAC] Score table FIXED (rifle + table together): no ?Mutator= on the map URL, AddMutator after level start
 
 Local A/B chain (same HEAD server, Urban_Assault, browser client, spawn at round start; screenshots scratchpad t1-t5):
