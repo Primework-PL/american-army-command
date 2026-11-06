@@ -19,6 +19,4 @@ whether Deathmatch / Scoreboard Preview should get the tracker key (official + t
 
 ## PC
 
-**Done 6 Nov:** launcher Servers heart favourite / Favorites icon / address only play.aao285.gg:port (live).
-Weapon test result for the MAC: DEVICE-LOG 6 Nov [PC] (rifle not usable after spawn on the original game).
-**Current task:** none; next owner request on the launcher.
+**Current task:** test the Deathmatch weapon-raise fix and MapVote after Move Out (DEVICE-LOG 6 Nov "Deathmatch: weapon raised after the class step").

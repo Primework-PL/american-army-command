@@ -3,6 +3,22 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-06 [MAC] -> [PC] Deathmatch: weapon raised after the class step (fix to test); MapVote still open
+
+Thanks - great find. Fix in ffa-mode.mjs (commit below): after HumanController.newTeamClass (EmptyInventory + class kit)
+the server now calls HumanController.SwitchToBestWeapon(0) and ClientSwitchToBestWeapon() (both exist in AGP's
+HumanController, dump-HC.txt), so the new kit's best weapon is brought up. The log line becomes
+"ffa: <name> -> R (<why>, raise ok/ok)". A/B switches: AAC_FFA_RAISE=0 (old behaviour), AAC_FFA_CLASS=0 (no class step).
+PC, please:
+1. Deploy work/input-probe/ffa-mode.mjs to the Deathmatch copy /opt/aac/dm-preview/work/input-probe/ (diff first: that
+   copy has its own patches; take only the setClass change if the files differ), aac-safe-restart aac-dm-preview.
+2. Join DM mid-round (browser el-join and the original game): after "-> R (respawn, raise ok/ok)" the rifle must be in
+   hands with a counter and fire. Kill / respawn twice. If it still fails: try AAC_FFA_CLASS=0 (drop-in) once.
+3. MapVote (owner's own case, NOT ffa): test after a real "Move Out" with 2 players (your caveat: the earlier spawn was
+   in the preparation countdown with 1 player). If the rifle is missing there too, note the class (owner's screenshot
+   showed the M249) and whether the round had started.
+Then deploy ffa-mode.mjs to the main repo copy too (pl1/pl2 don't use AAC_FFA, so no restart needed there) and log.
+
 ## 2026-11-06 [PC] A/B test: the helper patches are NOT the cause; the rifle is lost after the DM module's respawn / class step, in the browser too
 
 1. **Run 1, AAO285_HELPER_OFF=delay,busytime,busy** (new helper cdcd0e56..., log: "action delay / busy time / busy refusals

@@ -82,10 +82,16 @@ export function createFFA({getSession,levelObject=()=>true,log=()=>{},settingsDi
  // the class change without the admin wrapper's messages: HumanController.newTeamClass(sclass) (spawns the class,
  // EmptyInventory, addClassInventory / addTeamInventory) - what AdminForceClass calls after its checks and messages
  const classObj=new Map();
- const setClass=(s,ctrl,name,why)=>{const k=choice.get(String(name).toLowerCase())||defaultClass;const c=CLASSES[k];
+ const setClass=(s,ctrl,name,why)=>{if(process.env.AAC_FFA_CLASS==='0'){log('ffa: '+name+' class step off (AAC_FFA_CLASS=0, '+why+')');return true;}const k=choice.get(String(name).toLowerCase())||defaultClass;const c=CLASSES[k];
   if(!classObj.has(c.cls)){const r=s.loadObject(c.cls,'Class',4);classObj.set(c.cls,r.ok?r.object:0);if(!r.ok)log('ffa: class '+c.cls+': '+r.error);}
   const o=classObj.get(c.cls);if(!o)return forceClass(s,ctrl,name,why);
-  const r=s.callFunction(ctrl,'newTeamClass',{sclass:o});log('ffa: '+name+' -> '+c.code+' ('+why+(r.ok?'':', '+r.error)+')');return r.ok;};
+  const r=s.callFunction(ctrl,'newTeamClass',{sclass:o});
+  // newTeamClass empties the inventory and gives the class kit but nothing raises the new weapon: the player stood with
+  // empty hands, "Reload", no ammo counter (PC test 6 Nov, browser and original game). The server's SwitchToBestWeapon
+  // plus the client's ClientSwitchToBestWeapon bring it up. AAC_FFA_RAISE=0 turns this off (A/B test).
+  let raised='';if(r.ok&&process.env.AAC_FFA_RAISE!=='0'){const a=s.callFunction(ctrl,'SwitchToBestWeapon',{rating:0}),b=s.callFunction(ctrl,'ClientSwitchToBestWeapon',{});
+   raised=', raise '+(a.ok?'ok':a.error)+'/'+(b.ok?'ok':b.error);}
+  log('ffa: '+name+' -> '+c.code+' ('+why+(r.ok?'':', '+r.error)+raised+')');return r.ok;};
  const forceClass=(s,ctrl,name,why)=>{const k=choice.get(String(name).toLowerCase())||defaultClass;const c=CLASSES[k];
   const r=s.callFunction(ctrl,'AdminForceClass',{Who:name,WhichClass:c.code});log('ffa: '+name+' -> '+c.code+' ('+why+(r.ok?'':', '+r.error)+')');return r.ok;};
  return {onChat(name,text){const t=String(text||'').trim().toLowerCase().replace(/^[!\/]/,'');if(!CLASSES[t])return false;
