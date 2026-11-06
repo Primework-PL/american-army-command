@@ -145,6 +145,9 @@ export function createFFA({getSession,levelObject=()=>true,log=()=>{},settingsDi
     let r;try{r=s.callFunction(game.address,'RestartPlayer',{aPlayer:c.address});}finally{if(!waiting)s.writeProperty(game.address,'bWaitingToStartMatch',false);if(at)s.writeProperty(spot,'Location',home);}
     st.deadAt=now;
     if(!r.ok)throw new Error('RestartPlayer: '+r.error);
+    // RestartPlayer leaves the PRI's death flags set (the game clears them only at a round start): the radar then draws the
+    // player as dead after his first death (owner, 6 Nov), so they are cleared for the new life
+    try{s.writeProperty(v.PlayerReplicationInfo,'bDead',false);s.writeProperty(v.PlayerReplicationInfo,'bOutOfLives',false);}catch{}
     const np=s.readObject(c.address,['Pawn']).Pawn;
     if(np)forced.set(c.address,{name:pri.PlayerName||c.path,at:now+600,why:'respawn'});
     // a pawn cannot be moved in the tick it was made (SetLocation fails even by 1 unit): moved on the next tick

@@ -94,6 +94,8 @@ static class Run{
   int nIs=nameIdx("IsFriend"),nPri=nameIdx("PlayerReplicationInfo"),nFn=nameIdx("Function");if(nIs<0||nPri<0||nFn<0)return -1;
   int nRadar=nameIdx("HUDRadar"),nCompass=nameIdx("UIHUDCompass"),nDT=nameIdx("DrawTeam"),nDTN=nameIdx("DrawTeamNames");
   var RADAR=new[]{new{nameIdx=nDT,outerIdx=nRadar,len=593,end=0x14,head=(byte)0x0e,label="HUDRadar.DrawTeam"},new{nameIdx=nDTN,outerIdx=nRadar,len=291,end=0x14,head=(byte)0x0e,label="HUDRadar.DrawTeamNames"},new{nameIdx=nDT,outerIdx=nCompass,len=276,end=0x0b,head=(byte)0x0a,label="UIHUDCompass.DrawTeam"}};
+  int nDraw=nameIdx("Draw"),nDrawPlayer=nameIdx("DrawPlayer");
+  var EDITS=new[]{new{nameIdx=nDraw,len=605,at=0xf1,size=21,label="HUDRadar.Draw: you are the squad leader"},new{nameIdx=nDrawPlayer,len=5115,at=0x2ad,size=38,label="HUDRadar.DrawPlayer: no dead icon"}};
   byte[] sig=new byte[FRIEND_HEX.Length/2];for(int i=0;i<sig.Length;i++)sig[i]=Convert.ToByte(FRIEND_HEX.Substring(i*2,2),16);
   int patched=0;
   for(int i=0;i<oNum;i++){uint o=BitConverter.ToUInt32(objs,i*4);if(o==0)continue;var hd=rd(o,0x60);if(hd==null)continue;
@@ -105,6 +107,15 @@ static class Run{
     if(roh==null||rch==null||BitConverter.ToInt32(roh,0x24)!=R.outerIdx||BitConverter.ToInt32(rch,0x24)!=nFn||BitConverter.ToInt32(hd,0x5c)!=R.len)continue;
     uint rdat=BitConverter.ToUInt32(hd,0x58);var rb=rd(rdat,R.end);if(rb==null)continue;bool pd=rb[0]==0x15;for(int k=1;k<R.end&&pd;k++)if(rb[k]!=0x1c)pd=false;if(pd||rb[0]!=R.head)continue;
     var rr=new byte[R.end];rr[0]=0x15;for(int k=1;k<R.end;k++)rr[k]=0x1c;IntPtr rw;if(WriteProcessMemory(h,new IntPtr(rdat),rr,R.end,out rw)){patched++;Log("free-for-all: radar "+R.label+" shows only you");}}
+   // your own radar icon (owner, 6 Nov): always the squad leader's (captain) icon, never the dead one after a death (same
+   // as test-core.mjs ffaRadar EDITS): HUDRadar.Draw 0xf1 "MySQLPRI = myPRI.GetSquadLeader()" -> "MySQLPRI = myPRI" +
+   // EX_Nothing; HUDRadar.DrawPlayer 0x2ad "if (PRI.bDead || PRI.bOutOfLives) {dead icon}" -> "goto 0x3aa" + EX_Nothing
+   foreach(var E in EDITS){if(nm!=E.nameIdx||E.nameIdx<0)continue;uint eo=BitConverter.ToUInt32(hd,0x1c),ec=BitConverter.ToUInt32(hd,0x28);var eoh=eo!=0?rd(eo,0x28):null;var ech=ec!=0?rd(ec,0x28):null;
+    if(eoh==null||ech==null||BitConverter.ToInt32(eoh,0x24)!=nRadar||BitConverter.ToInt32(ech,0x24)!=nFn||BitConverter.ToInt32(hd,0x5c)!=E.len)continue;
+    uint edat=BitConverter.ToUInt32(hd,0x58);var eb=rd(edat+E.at,E.size);if(eb==null)continue;byte[] rep2=null;
+    if(E.at==0xf1&&eb[0]==0x0e&&eb[1]==0x01&&eb[6]==0x11&&eb[7]==0x01){rep2=new byte[E.size];rep2[0]=0x0e;Array.Copy(eb,1,rep2,1,5);Array.Copy(eb,7,rep2,6,5);for(int k=11;k<E.size;k++)rep2[k]=0x1c;}
+    else if(E.at==0x2ad&&eb[0]==0x0a&&eb[1]==0xaa&&eb[2]==0x03){rep2=new byte[E.size];rep2[0]=0x06;rep2[1]=0xaa;rep2[2]=0x03;for(int k=3;k<E.size;k++)rep2[k]=0x1c;}
+    if(rep2==null)continue;IntPtr ew;if(WriteProcessMemory(h,new IntPtr(edat+E.at),rep2,E.size,out ew)){patched++;Log("free-for-all: radar "+E.label);}}
    if(nm!=nIs)continue;uint outer=BitConverter.ToUInt32(hd,0x1c),cls=BitConverter.ToUInt32(hd,0x28);
    var oh=outer!=0?rd(outer,0x28):null;var ch=cls!=0?rd(cls,0x28):null;if(oh==null||ch==null)continue;
    if(BitConverter.ToInt32(oh,0x24)!=nPri||BitConverter.ToInt32(ch,0x24)!=nFn)continue;

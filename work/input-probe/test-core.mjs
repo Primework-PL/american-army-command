@@ -988,6 +988,21 @@ export async function testEngine(read, clock={unixMs:()=>Date.now(),monotonicMs:
       if(!patched&&cur[0]!==head)return {ok:false,error:key+' differs'};
       if(on&&!patched){(st['o'+key]=cur);for(let k=0;k<end;k++)view.setUint8(data+k,k===0?0x15:0x1c);}
       else if(!on&&patched&&st['o'+key])st['o'+key].forEach((b,k)=>view.setUint8(data+k,b));done++;}
+     // Your own icon (owner, 6 Nov): always the squad leader's (captain) icon, never the dead one after the first death.
+     // HUDRadar.Draw (605) at 0xf1 "MySQLPRI = myPRI.GetSquadLeader()" (21 bytes: 0e 01 <MySQLPRI> 11 01 <myPRI> ...)
+     // becomes "MySQLPRI = myPRI" (0e 01 <MySQLPRI> 01 <myPRI>) + EX_Nothing; HUDRadar.DrawPlayer (5115) at 0x2ad
+     // "if (PRI.bDead || PRI.bOutOfLives) { dead icon; return }" (38 bytes, 0a aa 03 ...) becomes "goto 0x3aa" + EX_Nothing.
+     const EDITS=[['HUDRadar','Draw',605,0xf1,21,c=>c[0]===0x0e&&c[1]===0x01&&c[6]===0x11&&c[7]===0x01,c=>[0x0e,...c.slice(1,6),...c.slice(7,12)]],
+      ['HUDRadar','DrawPlayer',5115,0x2ad,38,c=>c[0]===0x0a&&c[1]===0xaa&&c[2]===0x03,()=>[0x06,0xaa,0x03]]];
+     for(const [cn,fnName,len,at,size,isOrig,make] of EDITS){const key=cn+'.'+fnName+'@'+at;let fn=st.fns[key];
+      if(!fn){let cls=0;for(let i=0;i<count&&!cls;i++){const o=get(objects+i*4);if(o&&safe(o)===cn&&safe(get(o+0x28))==='Class')cls=o;}
+       if(!cls){missing++;continue;}const seen=new Set();for(let p=get(cls+0x4c);p&&!seen.has(p)&&seen.size<3000;p=get(p+0x3c)){seen.add(p);if(safe(p)===fnName&&safe(get(p+0x28))==='Function'){fn=p;break;}}
+       if(!fn){missing++;continue;}st.fns[key]=fn;}
+      const data=get(fn+0x58),n=get(fn+0x5c);if(n!==len)return {ok:false,error:key+' differs (len '+n+')'};
+      const cur=Array.from({length:size},(_,k)=>view.getUint8(data+at+k));
+      if(on&&isOrig(cur)){st['o'+key]=cur;const b=make(cur);for(let k=0;k<size;k++)view.setUint8(data+at+k,k<b.length?b[k]:0x1c);}
+      else if(!on&&!isOrig(cur)&&st['o'+key])st['o'+key].forEach((b,k)=>view.setUint8(data+at+k,b));
+      else if(on&&!(cur[size-1]===0x1c&&(cur[0]===0x0e||cur[0]===0x06)))return {ok:false,error:key+' differs'};done++;}
      if(missing)return {ok:false,error:'HUDRadar / UIHUDCompass not loaded'};return {ok:true,changed:true,on,done};},
     scoreboardTab(from='AGP_Interface.AAGameMenu_Score',to='AAO285UI.AAOScore'){const safe=p=>{try{return p?objectName(p):null;}catch{return null;}};const st=this.scoreTabState||(this.scoreTabState={});
      const objects=get(0x121ce98),count=get(0x121ce9c);
