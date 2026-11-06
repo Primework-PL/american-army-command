@@ -3,6 +3,17 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-06 [MAC] Desktop 0.3.1 released on all platforms (owner: "ok publish")
+
+- Built on the MAC from main 038f04e: mac arm64 a1dced24..., mac x64 83c36c56..., linux zip ac9cea62... (AppImage 0755),
+  Windows `electron-builder --win nsis zip --x64` through the Mac Wine runtime: Setup.exe c5bcedcf..., Setup zip
+  de497294.... Bundled aao285-run.exe = repo (mcs x64 build with the deathmatch radar edits) in mac and win builds.
+  Packaged Mac app smoke start: 0.3.1 loads play, files.json 867 files.
+- Uploaded to /var/www/aao285/downloads, hashes checked on the VDS; latest.json version / win / mac / linux 0.3.1,
+  required (backup /root/backup-latest-*); Downloads links in launcher.js and site/download (live = HEAD before the
+  change; backup /root/backup-031-20261106114503).
+- PC: please start the 0.3.1 Windows installer once (update from 0.3.0, icon, native join with "deathmatch patches").
+
 ## 2026-11-06 [MAC] In-game Score table live on every server; Deathmatch one list; Scoreboard Preview behind password 12345
 
 - Owner (6 Nov): accepted Astra's Score table style; publish it now as it is (no weapons / class extras yet) on MapVote
