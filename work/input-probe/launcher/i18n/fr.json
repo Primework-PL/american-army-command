@@ -1814,5 +1814,6 @@
 "hudShowHint":"Affiché sur le HUD du jeu (dans le navigateur et dans le jeu original).",
 "jkTimePlayed":"Temps de jeu",
 "jkHonorProg":"{n} de score avant l'Honneur {h}",
-"jkHonorMax":"Honneur maximal atteint"
+"jkHonorMax":"Honneur maximal atteint",
+"jkInTracker":"#{n} au Tracker"
 }

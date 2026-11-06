@@ -1814,5 +1814,6 @@
 "hudShowHint":"Zichtbaar op de HUD van het spel (in de browser en in het originele spel).",
 "jkTimePlayed":"Speeltijd",
 "jkHonorProg":"{n} score tot Honor {h}",
-"jkHonorMax":"Hoogste Honor bereikt"
+"jkHonorMax":"Hoogste Honor bereikt",
+"jkInTracker":"#{n} in de Tracker"
 }

@@ -1814,5 +1814,6 @@
 "hudShowHint":"Zobrazeno na HUD hry (v prohlížeči i v původní hře).",
 "jkTimePlayed":"Odehraný čas",
 "jkHonorProg":"{n} bodů do Honoru {h}",
-"jkHonorMax":"Nejvyšší Honor dosažen"
+"jkHonorMax":"Nejvyšší Honor dosažen",
+"jkInTracker":"#{n} v Trackeru"
 }

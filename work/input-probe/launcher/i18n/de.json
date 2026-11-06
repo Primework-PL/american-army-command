@@ -1814,5 +1814,6 @@
 "hudShowHint":"Auf dem Spiel-HUD angezeigt (im Browser und im Originalspiel).",
 "jkTimePlayed":"Spielzeit",
 "jkHonorProg":"noch {n} Punkte bis Honor {h}",
-"jkHonorMax":"Höchstes Honor erreicht"
+"jkHonorMax":"Höchstes Honor erreicht",
+"jkInTracker":"#{n} im Tracker"
 }

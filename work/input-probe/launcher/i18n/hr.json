@@ -1814,5 +1814,6 @@
 "hudShowHint":"Prikazano na HUD-u igre (u pregledniku i u izvornoj igri).",
 "jkTimePlayed":"Vrijeme igre",
 "jkHonorProg":"još {n} bodova do Honora {h}",
-"jkHonorMax":"Dosegnut najviši Honor"
+"jkHonorMax":"Dosegnut najviši Honor",
+"jkInTracker":"#{n} u Trackeru"
 }

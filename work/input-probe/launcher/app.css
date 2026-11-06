@@ -1419,3 +1419,6 @@ body.hub .topbar,body.hub .page-view{transition:left .38s cubic-bezier(.2,.8,.2,
 body.hub.jk-open .hub-nav{transform:translateX(-100%);opacity:0;pointer-events:none;visibility:hidden;transition:transform .38s cubic-bezier(.2,.8,.2,1),opacity .3s ease,visibility 0s linear .38s}
 body.hub.jk-open .page-view,body.hub.jk-open .topbar{left:0}
 @media (prefers-reduced-motion:reduce){.hub-nav,body.hub .topbar,body.hub .page-view{transition:none}}
+/* the menu is hidden on a jacket, so the AAO285 logo comes back in the top bar (owner, 6 Nov 2026) */
+body.hub.jk-open .topbar .logo{display:block}
+body.hub.jk-open .topbar{background:linear-gradient(rgba(10,11,13,.82),rgba(10,11,13,.6));-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:0 1px 0 rgba(255,255,255,.06)}

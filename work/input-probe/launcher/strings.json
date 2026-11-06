@@ -4926,5 +4926,9 @@
  "jkHonorMax": {
   "en": "Highest Honor reached",
   "pl": "Osiągnięto najwyższy Honor"
+ },
+ "jkInTracker": {
+  "en": "#{n} in Tracker",
+  "pl": "#{n} w Trackerze"
  }
 }

@@ -23,7 +23,7 @@ st.data['players'][ids['Konrad']]={'totals':{'score':58420,'kills':3412,'deaths'
 st.data['players'][ids['Sierra_7']]={'totals':{'score':74880,'kills':3120,'deaths':1840,'leader':500,'roe':100,'seconds':366*3600,'rounds':300},'days':{old:{'score':74880,'kills':3120,'deaths':1840,'seconds':366*3600,'rounds':300}}}
 st.data['clans']['AAC']={'tag':'AAC','name':'Army Command','country':'pl','created':int(now),'leader':ids['Sierra_7'],'members':{ids['Sierra_7']:int(now),ids['Konrad']:int(now)}}
 p=st.player('Konrad',now);assert p['tracked'] and p['stats']['kd']==1.57 and p['stats']['killsPerHour']==35 and p['stats']['rank']['abbr']==__import__('aac_stats').rank(p['stats']['honor']['level'])['abbr']
-assert p['positions']=={'global':2,'country':1} and p['clan']=={'tag':'AAC','name':'Army Command'} and p['maps'][0]['map']=='Urban Assault' and p['maps'][0]['indicators']['popularity']==100.0
+assert p['positions']=={'global':2,'country':1} and {k:v for k,v in p['clan'].items() if k!='country'}=={'tag':'AAC','name':'Army Command'} and p['maps'][0]['map']=='Urban Assault' and p['maps'][0]['indicators']['popularity']==100.0
 assert p['daily'][-1]['score']==1240
 r=st.ranking(now=now,me=a.user(tk));assert [x['name'] for x in r['rows']]==['Konrad','Sierra_7'] and r['totals']=={'players':2,'kills':6532} and r['me']['position']==1
 assert [x['name'] for x in st.ranking(period='30d',now=now)['rows']]==['Konrad'] and st.ranking(country='gb',now=now)['rows'][0]['position']==2

@@ -524,3 +524,18 @@ a.mname{color:inherit;text-decoration:none;font-weight:600}a.mname:hover{color:v
 .jk-hnote{font-size:13px;color:var(--aac-muted);white-space:nowrap}
 .jk-page{max-width:1240px;width:100%;margin:0 auto;padding:0 8px}
 @media (max-width:900px){.jk-honor{grid-template-columns:1fr}.jk-hnote{white-space:normal}}
+
+/* Jacket round 2 (owner, 6 Nov 2026): narrower page, five tiles, tracker position badge, clan flag, tidy PAC row */
+.jk-page{max-width:1120px}
+.page-view .page.jk-page,body.hub .page-view .page.jk-page{max-width:calc(1120px + 2*var(--frame-x,40px))}
+.jk-page .jk-tiles{grid-template-columns:repeat(5,minmax(0,1fr))}
+.jk-honor{grid-template-columns:auto minmax(0,1fr)}
+.jk-hbar{cursor:help}
+.jk-page .jk-kv{grid-template-columns:repeat(3,minmax(0,1fr))}
+.jk-pos{display:inline-flex;align-items:center;gap:5px;background:rgba(255,255,255,.07);color:var(--aac-text-2)}
+.jk-pos1{background:rgba(217,164,65,.2);color:#f2c35b}.jk-pos2{background:rgba(200,208,218,.16);color:#d8dee6}.jk-pos3{background:rgba(196,122,70,.2);color:#e19a64}
+.jk-clann{display:flex;align-items:center;gap:8px}.jk-clann img{width:20px;height:14px;border-radius:2px;object-fit:cover}
+.pac-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:4px 0 14px}
+.pac-top .pac-guid{display:flex;align-items:baseline;gap:8px;margin:0}
+.pac-top .pac-guid .mono{font-size:15px;letter-spacing:.08em;color:var(--aac-text)}
+@media (max-width:900px){.jk-page .jk-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
