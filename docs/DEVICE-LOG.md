@@ -3,6 +3,19 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-06 [MAC] Bounded GPU snapshot copies validated locally
+
+- Reloaded/rejoined Chrome8945 after32s seat-release wait; actual updated renderer loaded. Five menu samples17fps each, gameplay initial53fps; improvement small, menu performance NOT solved. Viewed range-menu.png: scene, text, flags and table geometry render without obvious corruption in this frame; not exhaustive graphics validation.
+- Upload instrumentation now14531calls/71402972bytes with47uniform uploads;31944-byte writes fell to47. Prior sample had29648calls/820378940bytes and145uniform uploads, so raw totals are NOT a controlled equal-frame comparison (worker scheduling/instrumentation affects duration). Per-draw sizes nevertheless confirm elimination of repeated whole-buffer snapshots.
+- Added byte-accurate uploader regression to root npm test: prior draw snapshots, narrow copy, subsequent expansion, version replacement and tail padding. Full npm test PASS /tmp/aac-range-final-tests.log, diff check PASS. Accept bounded copy change for reduced transfer waste; remaining native text/draw dispatch cost needs work. No production deployment.
+
+## 2026-11-06 [MAC] Measured oversized vertex uploads; bounded snapshot experiment pending runtime
+
+- Profile ancestry attributes most writeBuffer self-time to gpuBuffer, not fan indices. Live3s GPUQueue instrumentation:29648calls/820378940bytes;21315writes of31944bytes. Restored original GPUQueue method after observation. Scratch uploads.mjs reproduces measurement.
+- Uncommitted experiment in d3d-webgpu.mjs copies only requested aligned range when a new GPU snapshot is required by overlapping writes; later same-version reads fill missing intervals. New versions conservatively invalidate partial coverage. Preserves old draw buffers and byte padding.
+- Added test-webgpu-buffer-snapshot.mjs executing actual uploader against byte-accurate fake queue: earlier snapshots, narrow uploads, expansion, new versions, non4-byte tail all PASS. Root npm test PASS /tmp/aac-range-tests.log; diff check PASS.
+- NOT yet runtime verified or committed. Next reload/rejoin test browser, measure uploads/FPS and check geometry/text before accepting change. Current browser still uses prior rejected index-staging module until reload. No production changes.
+
 ## 2026-11-06 [MAC] CPU profile and rejected index-upload experiment
 
 - Attached CDP profiler to confirmed8945 gpu-init-worker,5s sample saved scratch/card-browser-qa/menu.cpuprofile; reusable profile.mjs alongside it. Top self-time: writeBuffer437ms, wasm031ef400302ms, WebGPU draw269ms, monotonicMs264ms, dispatch256ms, entry240ms, callSlot212ms. This is sampled CPU evidence, not precise wall-time attribution.
