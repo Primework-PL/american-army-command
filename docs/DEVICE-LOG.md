@@ -3,6 +3,13 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-06 [MAC] Latest card verified in running browser; fidelity/performance failures visible
+
+- Verified old local PIDs34676/34678 before stopping; installed latest77b81ba1 package with .u.pre-ranked-card backup and files.json size update. Created local-only CardQA account through Accounts without mail hooks (credentials scratch/card-browser-qa/login.json,0600). Initial uppercase GB rejected; lowercase gb succeeds.
+- Restarted isolated backend exec54623 and fixture exec72581. Chrome exec88125/CDP9228 remains live. Signed in through UI, joined10.88.0.1, selected Browser; native Urban Assault rendered after first-start download. Gameplay counter48–49fps (not benchmark).
+- Escape opened native scoreboard; initial capture showed old navigation/footer during style initialization, later capture shows restyled tabs and removed Battle Buddy. Click at CSS510,301 opened H.Blacksmith card below first row. Exact launcher square logo, default soldier and flag confirmed visible.
+- Evidence scratch/card-browser-qa/{join,score,card}.png. Native header-only card has no tracker/ranked for fixture row with no authenticated data (expected); ring/tile visual proof still missing. Scene becomes excessively dark and menu counter~15fps; blur absent. Do not call visual work complete. Need inspect dimming/style initialization and rendering cost before acceptance; multi-resolution, actions, live profile sync still open.
+
 ## 2026-11-06 [MAC] Browser QA access restored with isolated Playwright
 
 - Installed Playwright only in scratch/card-browser-qa (not repo dependencies). Launched separate Chrome process via channel chrome, debugging port9228, exec88125, viewport1440x1000. Local launcher8945 loaded and shows LOCAL REFERENCE UI TEST Urban Assault0/24.
