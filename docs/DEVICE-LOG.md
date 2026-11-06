@@ -3,6 +3,25 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-06 [MAC] Deployed: sign-in launcher (no start page), jacket round 2, Astra's merged Score table (owner OK)
+
+- Owner (14:40): "wgraj profil, dawaj launcher i nową tabelę w grze, rb od razu". 0 players online -> deployed 15:07.
+- Code: every git-tracked file under work/input-probe compared by git blob hash with f0be000; the 41 different / missing
+  live files were all older git versions (no hand edits) -> replaced; now identical to f0be000. site/tracker 4 files
+  (tracker-ui.css ?v=202611061430). Backup /root/backup-full-20261106140709 (code, site, old AAO285UI.u, files.json,
+  pac-manifest.json).
+- AAO285UI.u = layout-fixture build of 1ae0531+ (normal classes + the inert AAOLayoutFixture that Scoreboard Preview
+  uses): 28,162,032 bytes, sha256 fdc28f68...; files.json + pac-manifest.json updated; public raw-files hash checked.
+  Build: ~/Documents/AAC-dev-scratch/ingame-ui-fonts-venv/bin/python game-ui/build.py --layout-fixture.
+- aac-safe-restart aac-launcher (all game units PartOf): all 6 units active; every server "AAO285 UI: state spawned",
+  "replicated state ready"; MapVote + Coop Official and tracked (Coop now tracked in the list too, 6461db0).
+- What is new for players: sign-in screen instead of the start page (signed in -> Servers; Home left the menu; every
+  AAO285 logo opens aao285.gg); jacket round 2 (5 tiles, #N in Tracker badge with trophies, honor % with hover, short
+  PAC GUID, clan flag, logo on top, narrower); in-game Score table with Astra's 5-6 Nov work (flags, player cards,
+  ranked ring, score colours, no TOTAL / team summary lines), game fully visible under the menu, panel 45 % opaque.
+- Open: weapon stuck in reload / lowered for the owner on MapVote (native client) -> owner sends a screenshot; DM and
+  Scoreboard Preview still "unauthorized" (no tracker key, owner to confirm); in-game look not yet seen live.
+
 ## 2026-11-06 [MAC] Player jacket reworked (owner request 11:01); tracker "all modded" fixed; session crash recovered
 
 - VS Code closed mid-task around 12:06; nothing was lost (the uncommitted jacket edits were on disk, the transcript

@@ -89,6 +89,8 @@ tracker, server classes (Official / Authorized / Unauthorized / Modded; only the
 - New accounts are activated automatically (owner, 5 Nov 00:1x, changed from manual approval): Mail > Settings
   "Review new accounts" is off (aa-mail.json review=false). Staff can still reject / ban afterwards.
 - Players never install Wine: the Mac launcher bundles its runtime.
+- No start page in the launcher (owner, 6 Nov): signed out = full-screen sign-in screen (like the original game's login
+  window), signed in = Servers; every AAO285 logo opens aao285.gg.
 
 ## 6. Working rules (both machines)
 
