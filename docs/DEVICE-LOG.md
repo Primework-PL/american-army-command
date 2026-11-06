@@ -17,6 +17,32 @@ Added .legal-doc h3 to site.css, ?v bumped on 9 pages. Deployed from git blobs (
 backup /root/backup-site-<date>/site-files.tar). https://aao285.gg/terms/ shows the new text. Commit c98beef.
 Open: owner to read it through; the privacy policy may need a line about PAC data (check 1.4 against /privacy/).
 
+## 2026-11-06 [MAC] 23:45: native Score table test - ServerPackages position is NOT the cause; the client never opens AAO285UI.u
+
+Setup (Scoreboard Preview = test server, password 12345): HEAD work/input-probe rsynced into /opt/aac/score-preview (its copy
+was older, no AddMutator path; backup /opt/aac/backup-score-preview-202611062333 incl. preview.conf), aa-server.mjs there
+edited so ServerPackages=AAO285UI is inserted AFTER the last stock ServerPackages line, --options ?Mutator=AAOLayoutFixture
+removed from preview.conf, unit restarted (--force: Preview itself empty). Server log: "AAO285 UI: state spawned",
+"game UI: AddMutator AAOBootstrap ok". Native join from the MAC (0.3.4, Wine runtime 11.21-1, zibi): joined, 3 players on.
+Findings:
+1. Client ArmyOps.log: zero AAO285UI / AAOGameState / AAOBootstrap lines (as the PC saw) - but that log never lists loaded
+   packages anyway. Better probe: `lsof -p <ArmyOps.exe pid> | grep '\.u'` on the Wine process: Core, Engine, Fire, Editor,
+   IpDrv, GamePlay, XInterface, AGP_* (13), DBAuth open - AAO285UI.u NOT open although it is on disk next to them
+   (System/AAO285UI.u 28,162,129 B). So the server's package map sent at join does not contain it, line position or not.
+2. The engine does read the line: aa-server run locally (Codex root, AAC_GAME_UI=1, scratch srvq.mjs typing into its
+   stdin console) answers `GET Engine.GameEngine ServerPackages` with ("AAO285UI","Core","Engine",...,"AGP_Objects") -
+   the insert-before HEAD variant; the array is fine. (Control channel is off on Preview - no key - so asked locally.)
+3. Conclusion: ServerPackages is parsed but not turned into net package-map entries at Listen in our `?dedicated` start
+   (stock packages are in the map because the level and gametype reference them). A URL ?Mutator= adds the package to
+   the map (client loads it) but breaks weapons. Next ideas: a ServerActors=AAO285UI.<Info> entry that actually spawns
+   (the MAC kit ignored one before - check why; GameSpyQR from the same list works), a gametype/level reference to the
+   package, or write the package-map entry from aa-server at Listen (GPackageMap AddPackage) like the mutator path does.
+   Browser clients are unaffected (they resolve classes on demand).
+Preview left in this state (HEAD code, no URL mutator, "after" line) - fine as a second MapVote-like test server with the
+new table for browser clients; put the mutator back from the backup if the rifle-broken debugging setup is needed.
+Also this session: the app's engine switch was on "builtin" at 22:32 UTC (not me - the owner at the Mac?), the join went
+to the browser engine once; set back to "original" over the Settings button. Test state cleaned (NOW.md).
+
 ## 2026-11-06 [MAC] 22:55: macOS 0.3.4 verified (required update from 0.3.3, files update, full screen from the disk ini)
 
 Test install in ~/AAO285-test (settings.json installDir -> "AAO285 game files", APFS clone of raw-files + aao285-install.json),

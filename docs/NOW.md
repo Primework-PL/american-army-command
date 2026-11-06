@@ -9,12 +9,16 @@ History belongs in DEVICE-LOG; this file is only "where are we right now" so a c
 
 ## MAC
 
-**22:55:** macOS 0.3.4 test step 1 DONE (DEVICE-LOG [MAC] 22:55): 0.3.3 gets "0.3.4 required", 0.3.4 same + files update,
-full screen from the disk ini over the account "window" -> ArmyOps.log "Fullscreen 1". Now: native Score table test
-(ServerPackages=AAO285UI AFTER the stock lines on a passworded test server, AddMutator path, native join from the MAC).
-Test state on the MAC: settings.json installDir still -> ~/AAO285-test/"AAO285 game files" (put back to the default
-game-files dir when done); account zibi displayMode set to "window" for the test (set back to "fullscreen" when done).
-Windows "Couldn't bring window to foreground" / resolution crash (task 34) = PC, MAC does not touch it.
+**23:45:** macOS 0.3.4 test DONE and native Score table test DONE (DEVICE-LOG [MAC] 22:55 + 23:45). Result of the table test:
+ServerPackages=AAO285UI AFTER the stock lines changes nothing - the native client never opens AAO285UI.u (lsof on the
+Wine process: every stock .u open, AAO285UI not), while the server's live array (local console `GET Engine.GameEngine
+ServerPackages`) DOES contain AAO285UI. So the ini is parsed; the engine simply does not put ServerPackages into the
+net package map at Listen in our dedicated start. Next idea (PC or next MAC session): get the package referenced by
+something that IS in the map at Listen (a ServerActors entry that spawns, or a map/gametype reference), or send the
+package map ourselves. Test state cleaned: installDir back to default, account displayMode "fullscreen", engine
+"original", test app quit. Scoreboard Preview runs HEAD code without the URL mutator + the "after" line (backup
+/opt/aac/backup-score-preview-202611062333 incl. preview.conf) - restore the --options mutator if you need the old
+rifle-broken debugging setup.
 
 ## PC
 
