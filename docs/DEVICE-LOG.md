@@ -3273,7 +3273,7 @@ included.
   Launcher shows 1 player online and server card "Urban Assault, AAC Test #2, 0/24".
 - Open: sign in on PC, run AAC Test #1, measure FPS, check mouse/keyboard feel on Windows.
 
-### [MAC] 2026-11-06 Launcher chat: newest at the bottom, "Jump to present" bar
+## 2026-11-06 [MAC] Launcher chat: newest at the bottom, "Jump to present" bar
 - Chat (lobby and private messages, launcher in the browser and the desktop app; not the in-game chat) always opens at
   the newest message and keeps following new ones. Scrolling up stops the follow and shows a bar under the log, like
   Discord: "You're viewing older messages · Jump to present ↓", gold "N new messages" when messages come in meanwhile.
