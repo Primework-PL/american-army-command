@@ -9,7 +9,9 @@ History belongs in DEVICE-LOG; this file is only "where are we right now" so a c
 
 ## MAC
 
-**Current task:** waiting for the owner's screenshot of the weapon problem (native client, stuck reload / weapon
+**Current task (owner ~15:20):** sign-in screen layout: ONE wide AAO285 logo top-left (top bar), the square emblem
+above the sign-in panel, no original America's Army logo; tidy the layout. Status: in progress.
+Also waiting for the owner's screenshot of the weapon problem (native client, stuck reload / weapon
 lowered after joining MapVote). Everything else from today is LIVE (see DEVICE-LOG 6 Nov "Deployed: sign-in launcher").
 
 **Waiting for the owner:** the screenshot; whether Deathmatch / Scoreboard Preview should get the tracker key
