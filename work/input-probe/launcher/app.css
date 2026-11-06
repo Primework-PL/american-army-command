@@ -522,6 +522,11 @@ button.tr-card:focus-visible{outline:2px solid var(--aac-gold);outline-offset:2p
 .th-note{margin-left:auto;font-size:12px;color:var(--aac-faint)}
 .chat-thread-head .btn-small{height:32px;font-size:13px}
 .chat-log{flex:1 1 auto;min-height:0;overflow-y:auto;display:flex;flex-direction:column;padding:10px 6px 10px 10px;border-radius:12px;background:rgba(8,9,11,.35)}
+.chat-jump{align-self:stretch;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:-4px 0 0;padding:7px 14px;border:0;border-radius:10px;background:#2b2f36;color:var(--aac-muted,#c9ccd1);font:inherit;font-size:13px;cursor:pointer;box-shadow:0 -6px 18px rgba(0,0,0,.35)}
+.chat-jump.hidden{display:none}
+.chat-jump:hover{background:#353a43;color:var(--aac-text)}
+.chat-jump .jg{font-weight:700;color:var(--aac-text);white-space:nowrap}
+.chat-jump.new{background:var(--aac-gold,#d9a441);color:#14110a}.chat-jump.new .jg{color:#14110a}.chat-jump.new:hover{filter:brightness(1.08)}
 .chat-msg{position:relative;display:block;padding:6px 96px 4px 10px;margin-top:6px;border-radius:var(--aac-radius-control);font-size:14px;line-height:1.5}
 .chat-msg.cont{margin-top:0;padding-top:1px}
 .chat-msg:hover{background:rgba(255,255,255,.035)}

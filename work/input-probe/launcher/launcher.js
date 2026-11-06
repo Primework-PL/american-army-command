@@ -261,7 +261,7 @@ const EXTRA={
  trainingUnavailable:{en:'The training list comes from the game files and is not available right now.',pl:'Lista treningów pochodzi z plików gry i jest teraz niedostępna.'},
  personnelJacket:{en:'Personnel Jacket',pl:'Teczka'},chatSubtitle:{en:'Lobby for all players. Your name here is your name in game.',pl:'Lobby wszystkich graczy. Twój nick tutaj to Twój nick w grze.'},
  chatPlaceholder:{en:'Write a message',pl:'Napisz wiadomość'},send:{en:'Send',pl:'Wyślij'},onlineNow:{en:'Online now',pl:'Teraz online'},inGame:{en:'in game',pl:'w grze'},inLauncher:{en:'in launcher',pl:'w launcherze'},
- chatEmpty:{en:'No messages yet. Say hello!',pl:'Jeszcze nikt nic nie napisał. Przywitaj się!'},chatTooFast:{en:'Too many messages, wait a moment.',pl:'Za dużo wiadomości, poczekaj chwilę.'},today:{en:'Today',pl:'Dzisiaj'},home:{en:'Home',pl:'Start'},chat:{en:'Chat',pl:'Czat'},
+ chatEmpty:{en:'No messages yet. Say hello!',pl:'Jeszcze nikt nic nie napisał. Przywitaj się!'},chatOlder:{en:'You\'re viewing older messages',pl:'Przeglądasz starsze wiadomości'},chatJump:{en:'Jump to present',pl:'Przejdź do najnowszych'},chatNewN:{en:'{n} new messages',pl:'Nowe wiadomości: {n}'},chatTooFast:{en:'Too many messages, wait a moment.',pl:'Za dużo wiadomości, poczekaj chwilę.'},today:{en:'Today',pl:'Dzisiaj'},home:{en:'Home',pl:'Start'},chat:{en:'Chat',pl:'Czat'},
  enterHint:{en:'Enter skips the intro',pl:'Enter pomija intro'},enterHint2:{en:'Enter goes to the menu',pl:'Enter przechodzi do menu'}};
 let lang=LANGS[localStorage.getItem('aaLang')]?localStorage.getItem('aaLang'):browserLang(),me=null,servers=[],selectedServer=null,online=0,friendsInGame=0;
 // Example servers and players from the design screens (owner's choice until the multiplayer servers run), tagged Demo.
@@ -1774,8 +1774,8 @@ function renderChatSide(){$('#chatOnlineN').textContent=chat.online.total;$('#ch
   const w=el('span','dm-who');const nm=el('span','dm-n',x.name);const rb=roleBadge(x.badge,'xs');if(rb)nm.append(' ',rb);
   w.append(nm,el('span','dm-last',x.last?(x.last.mine?t('dmYou')+' ':'')+(x.last.gif&&!x.last.text?'GIF':x.last.text):t('dmStart')));
   b.append(av,w);if(x.unread)b.append(el('span','chan-badge',x.unread>99?'99+':String(x.unread)));b.onclick=()=>openThread(x.name);li.append(b);return li;}):[el('li','dm-empty',t('dmEmpty'))]));}
-function openThread(name){closePops();chat.view=name;chat.thread={with:name,msgs:[],last:0,loaded:false};chat.replyTo=null;renderReply();renderChatLog();renderChatSide();renderComposer();pollChat();$('#chatInput').focus();}
-function openLobby(){closePops();chat.view='lobby';chat.thread=null;chat.replyTo=null;chat.justOpened=true;renderReply();renderChatLog();renderChatSide();renderComposer();updateChatBadge();}
+function openThread(name){closePops();chat.view=name;chat.justOpened=true;chat.upFrom=null;chat.thread={with:name,msgs:[],last:0,loaded:false};chat.replyTo=null;renderReply();renderChatLog();renderChatSide();renderComposer();pollChat();$('#chatInput').focus();}
+function openLobby(){closePops();chat.view='lobby';chat.thread=null;chat.replyTo=null;chat.justOpened=true;chat.upFrom=null;renderReply();renderChatLog();renderChatSide();renderComposer();updateChatBadge();}
 $('#chanLobby').onclick=openLobby;
 $('#dmNewBtn').onclick=()=>{const f=$('#dmNewForm');f.classList.toggle('hidden');$('#dmNewError').classList.add('hidden');if(!f.classList.contains('hidden'))f.name.focus();};
 $('#dmNewForm').onsubmit=async e=>{e.preventDefault();const f=e.target,n=f.name.value.trim(),err=$('#dmNewError');if(!n)return;
@@ -1783,7 +1783,7 @@ $('#dmNewForm').onsubmit=async e=>{e.preventDefault();const f=e.target,n=f.name.
  try{const p=await api('profile/'+encodeURIComponent(n));f.reset();f.classList.add('hidden');openThread(p.username);}catch{err.textContent=t('noSuchPlayer');err.classList.remove('hidden');}};
 // Open a private conversation from anywhere (jacket, message menu).
 function messagePlayer(name){chat.pendingDm=name;open('chat');}
-function renderChatLog(){const log=$('#chatLog');const atBottom=log.scrollHeight-log.scrollTop-log.clientHeight<60;log.replaceChildren();
+function renderChatLog(){const log=$('#chatLog');if(chat.justOpened)chat.stick=true;const atBottom=chat.stick!==false;const keep=log.scrollTop;log.replaceChildren();
  const dm=chat.view!=='lobby';const head=$('#dmHead');head.classList.toggle('hidden',!dm);
  if(dm)renderThreadHead();
  const other=(chat.dm?.threads||[]).find(x=>x.name.toLowerCase()===chat.view.toLowerCase());
@@ -1819,7 +1819,20 @@ function renderChatLog(){const log=$('#chatLog');const atBottom=log.scrollHeight
   if(m.reactions?.length){const rs=el('div','reacts');for(const r of m.reactions){const b=el('button','react'+(r.mine?' mine':''));b.type='button';b.append(el('span','re',r.e),el('span','rn',String(r.n)));
     b.title=r.names.join(', ')+(r.n>r.names.length?' +'+(r.n-r.names.length):'');b.setAttribute('aria-pressed',String(r.mine));b.setAttribute('aria-label',r.e+' '+r.n+': '+b.title);b.onclick=()=>react(m.id,r.e);rs.appendChild(b);}row.appendChild(rs);}
   row.appendChild(msgTools(m));log.appendChild(row);}
- if(atBottom||chat.justOpened){log.scrollTop=log.scrollHeight;chat.justOpened=false;}}
+ if(atBottom){chatToBottom();chat.justOpened=false;}else log.scrollTop=keep;
+ updateJumpBar(list);}
+// The log always shows the newest message at the bottom. Scrolling up stops following new messages and shows a bar
+// (like Discord: "You're viewing older messages / Jump to present", or "N new messages"); a click goes back down.
+function chatToBottom(smooth){const log=$('#chatLog');chat.stick=true;if(smooth)log.scrollTo({top:log.scrollHeight,behavior:'smooth'});else{log.scrollTop=log.scrollHeight;requestAnimationFrame(()=>{if(chat.stick)log.scrollTop=log.scrollHeight;});}$('#chatJump').classList.add('hidden');}
+function updateJumpBar(list){const bar=$('#chatJump');if(chat.stick!==false){bar.classList.add('hidden');chat.upFrom=null;return;}
+ list=list||[];const last=list.length?list[list.length-1].id:0;if(chat.upFrom==null)chat.upFrom=last;
+ const n=list.filter(m=>m.id>chat.upFrom&&!(m.name&&m.name===me?.username&&!m.dm)&&!m.mine).length;
+ bar.querySelector('.jt').textContent=n?t('chatNewN',{n:n>99?'99+':n}):t('chatOlder');bar.classList.toggle('new',!!n);bar.classList.remove('hidden');}
+{const log=$('#chatLog');log.addEventListener('scroll',()=>{const at=log.scrollHeight-log.scrollTop-log.clientHeight<60;if(at===chat.stick)return;chat.stick=at;if(at){chat.upFrom=null;$('#chatJump').classList.add('hidden');}else updateJumpBar(chatList());},{passive:true});
+ // GIFs and images load after the render and make the log taller: stay at the bottom while following.
+ log.addEventListener('load',()=>{if(chat.stick)log.scrollTop=log.scrollHeight;},true);
+ $('#chatJump').onclick=()=>chatToBottom(true);}
+function chatList(){return chat.view!=='lobby'?(chat.thread?.msgs||[]).map(m=>({...m,dm:true})):chat.msgs;}
 function renderThreadHead(){const h=$('#dmHead'),n=chat.view,info=(chat.dm?.threads||[]).find(x=>x.name.toLowerCase()===n.toLowerCase());
  const back=el('button','chat-icon back','‹');back.type='button';back.setAttribute('aria-label',t('chatLobby'));back.onclick=openLobby;
  const who=el('div','th-who');const nm=nameEl('a',n,info?.badge);who.append(nm);const rb=roleBadge(info?.badge);if(rb)who.append(rb);

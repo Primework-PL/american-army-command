@@ -3272,3 +3272,12 @@ included.
   SharedArrayBuffer available, WebGL2 on AMD RX 7900 XTX (ANGLE/D3D11), no console errors.
   Launcher shows 1 player online and server card "Urban Assault, AAC Test #2, 0/24".
 - Open: sign in on PC, run AAC Test #1, measure FPS, check mouse/keyboard feel on Windows.
+
+### [MAC] 2026-11-06 Launcher chat: newest at the bottom, "Jump to present" bar
+- Chat (lobby and private messages, launcher in the browser and the desktop app; not the in-game chat) always opens at
+  the newest message and keeps following new ones. Scrolling up stops the follow and shows a bar under the log, like
+  Discord: "You're viewing older messages · Jump to present ↓", gold "N new messages" when messages come in meanwhile.
+  A click scrolls smoothly to the newest. GIFs that load late no longer leave the log above the bottom.
+- Files: launcher/launcher.js (renderChatLog, chatToBottom, updateJumpBar), launcher.html (#chatJump),
+  launcher/app.css (.chat-jump), 6 i18n packs (chatOlder, chatJump, chatNewN).
+- Tested in a headless Electron harness (open at bottom, bar on scroll up, count of 3 new, click back, follow again).
