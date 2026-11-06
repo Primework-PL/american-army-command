@@ -2170,9 +2170,10 @@ const insignia=(r,size=24)=>{const i=el('img','insignia');i.src='launcher/assets
 const meterEl=(p,color)=>{const m=el('span','meter');const b=el('span');b.style.width=Math.max(0,Math.min(100,p||0))+'%';if(color)b.style.background=color;m.appendChild(b);return m;};
 const emptyEl=key=>el('p','empty-state',t(key));
 const panel=(cls,title,...kids)=>{const s=el('section','panel '+(cls||''));if(title){const h=el('div','panel-head');h.appendChild(typeof title==='string'?el('h2','',title):title);s.appendChild(h);}s.append(...kids);return s;};
-function showPage(id){$('#home').classList.add('hidden');$('#download').classList.add('hidden');$('#pageView').classList.remove('hidden');document.body.classList.add('paging');
+// A player's jacket hides the left menu (owner, 6 Nov 2026: it slides away, the jacket's Back button returns)
+function showPage(id){$('#home').classList.add('hidden');$('#download').classList.add('hidden');$('#pageView').classList.remove('hidden');document.body.classList.add('paging');document.body.classList.toggle('jk-open',id==='profile');
  for(const p of Object.keys(PAGES))$('#'+p).classList.toggle('hidden',p!==id);$('#pageView').scrollTop=0;}
-function hidePages(){$('#pageView').classList.add('hidden');document.body.classList.remove('paging');if(!running)$('#home').classList.remove('hidden');}
+function hidePages(){$('#pageView').classList.add('hidden');document.body.classList.remove('paging','jk-open');if(!running)$('#home').classList.remove('hidden');}
 function route(){hideOverlays();renderRoute();}
 async function renderRoute(){const h=decodeURIComponent(location.hash||'');let m;
  if((m=/^#\/(?:tracker|player)\/(.+)$/.exec(h)))return renderJacket(m[1]);
@@ -2184,7 +2185,8 @@ async function renderRoute(){const h=decodeURIComponent(location.hash||'');let m
  if(h==='#/ranked'){if(hubOn)markHub('ranked');return mmUI.render();}
  if((h==='#'||h==='')&&hubOn&&!gameRunning&&!running)return leaveHub();   // Back past the first menu section: start page
  if(h.startsWith('#/')||h==='#'||h==='')hidePages();}
-window.addEventListener('hashchange',route);
+// hashNavs: in-launcher navigations so far; the jacket's Back goes back in history only if there is a launcher page to go to
+let hashNavs=0;window.addEventListener('hashchange',()=>{hashNavs++;route();});
 function go(hash){if(location.hash===hash)route();else location.hash=hash;}
 async function copyText(btn,text){try{await navigator.clipboard.writeText(text);btn.textContent=t('copied');}catch{btn.textContent=t('copyFailed');}const k=btn.dataset.i18n;setTimeout(()=>{btn.textContent=t(k);},2000);}
 const btnEl=(cls,key,onclick)=>{const b=i18nEl('button','btn '+cls,key);b.type='button';if(onclick)b.onclick=onclick;return b;};
@@ -2220,6 +2222,7 @@ $('#gameBug').onclick=async()=>{document.exitPointerLock?.();const b=await gameS
 const trackerUI=createTrackerUI({t,el,nf,api,post:(p,b)=>api(p,b),lang:()=>lang,me:()=>me,asset:p=>'launcher/assets/'+p,
  flagImg:(c,alt)=>flagImg(c,alt),countryName,paintAvatar,mapThumbEl,roleBadge,
  fillCountries:(sel,value)=>{fillCountries(sel,value,false);},
+ back:()=>{if(hashNavs>0)history.back();else go('#/tracker');},
  hrefPlayer:name=>'#/tracker/'+encodeURIComponent(name),hrefMap:map=>'#/map/'+encodeURIComponent(map),hrefClan:tag=>'#/clan/'+encodeURIComponent(tag),
  shareUrl:name=>location.origin+'/tracker/'+encodeURIComponent(name),
  // Buttons only a signed-in player has (the website shows the guest view: Share only).

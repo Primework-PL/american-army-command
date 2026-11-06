@@ -1811,5 +1811,8 @@
 "hudRadarLabel":"Radar (minimapa)",
 "hudTimerLabel":"Čas kola",
 "hudObjectivesLabel":"Cíle",
-"hudShowHint":"Zobrazeno na HUD hry (v prohlížeči i v původní hře)."
+"hudShowHint":"Zobrazeno na HUD hry (v prohlížeči i v původní hře).",
+"jkTimePlayed":"Odehraný čas",
+"jkHonorProg":"{n} bodů do Honoru {h}",
+"jkHonorMax":"Nejvyšší Honor dosažen"
 }

@@ -4914,5 +4914,17 @@
  "jkScoreHour": {
   "en": "Score per hour",
   "pl": "Wynik na godzinę"
+ },
+ "jkTimePlayed": {
+  "en": "Time played",
+  "pl": "Czas gry"
+ },
+ "jkHonorProg": {
+  "en": "{n} score to Honor {h}",
+  "pl": "Brakuje {n} pkt do Honoru {h}"
+ },
+ "jkHonorMax": {
+  "en": "Highest Honor reached",
+  "pl": "Osiągnięto najwyższy Honor"
  }
 }

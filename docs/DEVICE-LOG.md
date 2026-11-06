@@ -3,6 +3,25 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-06 [MAC] Player jacket reworked (owner request 11:01); tracker "all modded" fixed; session crash recovered
+
+- VS Code closed mid-task around 12:06; nothing was lost (the uncommitted jacket edits were on disk, the transcript
+  showed the owner's last request). Finished in a new session.
+- Jacket (tracker-ui.mjs/.css + launcher.js/app.css, site copy via sync-site-tracker.mjs): the left launcher menu
+  slides away on a player's jacket (body.jk-open) and comes back on any other page; Back button in the hero (launcher:
+  history back, or the tracker if the jacket was opened directly; site: browser history or /tracker); lower hero,
+  side margins (max 1240 px); honor strip under the name: rank, honor N -> N+1 bar with %, score still needed;
+  overview tiles = kills, deaths, K/D (red < 1, orange < 1.7, green), score, time played, rounds; headshots, win
+  rate, honor and medals left the overview (still in Stats / Medals); duplicate rank chip next to the name removed.
+  New texts jkTimePlayed / jkHonorProg / jkHonorMax in all languages. npm test green. NOT deployed yet.
+- Earlier today (fd2aac5, deployed 11:01): the AAO285UI Score table package no longer makes a server "Modded";
+  stats count from 2 players (was 3); co-op / bot rounds count only in the map's own stats.
+- 6461db0 (co-op / bot maps show as tracked in the server list) is committed but NOT live: needs an aac-launcher
+  restart (= all game servers) via aac-safe-restart. Production now: MapVote official tracked, Coop official
+  "tracked False" in the list, Deathmatch + Scoreboard Preview "unauthorized" (they lack the tracker server key).
+- Open for the owner: OK to deploy the jacket (static, no restart); OK for the launcher safe restart + giving
+  Deathmatch / Scoreboard Preview the server key (official, tracked).
+
 ## 2026-11-06 [MAC] Desktop 0.3.1 released on all platforms (owner: "ok publish")
 
 - Built on the MAC from main 038f04e: mac arm64 a1dced24..., mac x64 83c36c56..., linux zip ac9cea62... (AppImage 0755),

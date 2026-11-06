@@ -1811,5 +1811,8 @@
 "hudRadarLabel":"Radar (Minikarte)",
 "hudTimerLabel":"Rundenzeit",
 "hudObjectivesLabel":"Ziele",
-"hudShowHint":"Auf dem Spiel-HUD angezeigt (im Browser und im Originalspiel)."
+"hudShowHint":"Auf dem Spiel-HUD angezeigt (im Browser und im Originalspiel).",
+"jkTimePlayed":"Spielzeit",
+"jkHonorProg":"noch {n} Punkte bis Honor {h}",
+"jkHonorMax":"Höchstes Honor erreicht"
 }

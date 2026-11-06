@@ -1811,5 +1811,8 @@
 "hudRadarLabel":"Radar (minimapa)",
 "hudTimerLabel":"Tiempo de ronda",
 "hudObjectivesLabel":"Objetivos",
-"hudShowHint":"Se muestra en el HUD del juego (en el navegador y en el juego original)."
+"hudShowHint":"Se muestra en el HUD del juego (en el navegador y en el juego original).",
+"jkTimePlayed":"Tiempo jugado",
+"jkHonorProg":"{n} de puntuación para Honor {h}",
+"jkHonorMax":"Honor máximo alcanzado"
 }

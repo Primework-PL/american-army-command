@@ -1811,5 +1811,8 @@
 "hudRadarLabel":"Radar (minikaart)",
 "hudTimerLabel":"Rondetimer",
 "hudObjectivesLabel":"Doelen",
-"hudShowHint":"Zichtbaar op de HUD van het spel (in de browser en in het originele spel)."
+"hudShowHint":"Zichtbaar op de HUD van het spel (in de browser en in het originele spel).",
+"jkTimePlayed":"Speeltijd",
+"jkHonorProg":"{n} score tot Honor {h}",
+"jkHonorMax":"Hoogste Honor bereikt"
 }

@@ -364,9 +364,9 @@ a.mname{color:inherit;text-decoration:none;font-weight:600}a.mname:hover{color:v
 .jk-style button.on{background:var(--aac-tile-active);color:var(--aac-text)}
 /* ===== Style 2: 1:1 design/profile-v2-proposal.html ===== */
 .jk-page{display:flex;flex-direction:column}
-.jk-page .jk-hero{height:210px;margin:0;border-radius:16px 16px 0 0}
+.jk-page .jk-hero{height:120px;margin:0;border-radius:16px 16px 0 0}
 .jk-page .jk-showcase{left:24px;top:22px}
-.jk-idcard{position:relative;margin-top:-64px;border-radius:16px;background:rgba(18,20,23,.62);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.09);padding:18px 22px 0;z-index:2}
+.jk-idcard{position:relative;margin-top:-44px;border-radius:16px;background:rgba(18,20,23,.62);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.09);padding:18px 22px 0;z-index:2}
 .jk-idrow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:22px;align-items:center}
 .jk-avatar{position:relative;width:104px;height:104px;margin-top:-52px;flex:none}
 .jk-avatar .avatar{width:104px;height:104px;border-radius:18px;font-size:48px;box-shadow:0 0 0 4px #0b0c0e}
@@ -506,3 +506,21 @@ a.mname{color:inherit;text-decoration:none;font-weight:600}a.mname:hover{color:v
 .jk-tip-row{display:flex;justify-content:space-between;gap:14px}
 .jk-tip-l{color:var(--aac-faint);text-transform:uppercase;letter-spacing:.06em;font-size:11px;font-family:var(--aac-font-display)}
 .jk-tip-v{color:var(--aac-text)}
+
+/* Profile (owner, 6 Nov 2026): Back in the hero, honor strip with a progress bar, side margins, menu hidden */
+.jk-back{position:absolute;left:18px;top:16px;display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px 0 10px;border:0;border-radius:10px;
+ background:rgba(18,20,23,.66);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);color:var(--aac-text);
+ font:700 14px/1 var(--aac-font-display);letter-spacing:.12em;text-transform:uppercase;cursor:pointer;transition:background .15s,transform .15s}
+.jk-back:hover{background:rgba(217,164,65,.18);transform:translateX(-2px)}
+.jk-back:focus-visible{outline:2px solid var(--aac-gold);outline-offset:2px}
+.jk-honor{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:22px;align-items:center;margin-top:16px;padding:14px 16px;border-radius:12px;background:rgba(255,255,255,.035)}
+.jk-hrank{display:flex;gap:12px;align-items:center}
+.jk-hbar{display:flex;align-items:center;gap:12px;min-width:0}
+.jk-hlv{display:grid;place-items:center;min-width:44px;height:36px;padding:0 8px;border-radius:9px;font-size:18px;font-weight:700;background:rgba(0,0,0,.35);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.jk-hlv.cur{color:var(--aac-honor)}.jk-hlv.nxt{color:var(--aac-muted)}
+.jk-htrack{position:relative;flex:1;height:16px;border-radius:8px;background:rgba(0,0,0,.4);overflow:hidden;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
+.jk-htrack i{position:absolute;inset:0 auto 0 0;border-radius:8px;background:repeating-linear-gradient(115deg,rgba(255,255,255,.14) 0 6px,transparent 6px 12px),var(--aac-honor);transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.jk-hpct{position:absolute;inset:0;display:grid;place-items:center;font-size:11px;font-weight:700;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.7)}
+.jk-hnote{font-size:13px;color:var(--aac-muted);white-space:nowrap}
+.jk-page{max-width:1240px;width:100%;margin:0 auto;padding:0 8px}
+@media (max-width:900px){.jk-honor{grid-template-columns:1fr}.jk-hnote{white-space:normal}}

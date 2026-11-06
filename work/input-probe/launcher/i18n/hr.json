@@ -1811,5 +1811,8 @@
 "hudRadarLabel":"Radar (minikarta)",
 "hudTimerLabel":"Vrijeme runde",
 "hudObjectivesLabel":"Ciljevi",
-"hudShowHint":"Prikazano na HUD-u igre (u pregledniku i u izvornoj igri)."
+"hudShowHint":"Prikazano na HUD-u igre (u pregledniku i u izvornoj igri).",
+"jkTimePlayed":"Vrijeme igre",
+"jkHonorProg":"još {n} bodova do Honora {h}",
+"jkHonorMax":"Dosegnut najviši Honor"
 }

@@ -1811,5 +1811,8 @@
 "hudRadarLabel":"Radar (mini-carte)",
 "hudTimerLabel":"Chrono de manche",
 "hudObjectivesLabel":"Objectifs",
-"hudShowHint":"Affiché sur le HUD du jeu (dans le navigateur et dans le jeu original)."
+"hudShowHint":"Affiché sur le HUD du jeu (dans le navigateur et dans le jeu original).",
+"jkTimePlayed":"Temps de jeu",
+"jkHonorProg":"{n} de score avant l'Honneur {h}",
+"jkHonorMax":"Honneur maximal atteint"
 }
