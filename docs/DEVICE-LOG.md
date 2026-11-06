@@ -3,6 +3,24 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-06 [MAC] Weapon stuck "readying" fixed (desktop 0.3.2); Score table v3; sign-in layout; all live
+
+- Owner screenshot (MapVote, original game): "You cannot sprint while readying your weapon" on every input, weapon
+  never ready after a spawn; also on Deathmatch 09:09 (0.3.0, before today's changes). Cause: aao285-run.exe's
+  GrenadeRule searches ALL game memory and removed six "busy" refusals, incl. "You cannot change weapons while you are
+  busy", "...while sprinting", "...adjusting your position" from the normal weapon switch -> double bring-up, weapon
+  stuck. The browser (test-core grenadeRule) only patches Grenade / CanSwapHands / CanSwapAltShoulder, so it was fine.
+  b1d65fc: helper and Classic game.c keep only the three grenade refusals. Not reproduced / tested in the real game.
+- Desktop 0.3.2 released (owner: "publish"): mac arm64 68d5fd31..., mac x64 7929d5b5..., linux zip 31d1425f...,
+  Setup.exe fec749d1..., Setup zip 0b245c0d...; helper inside every build checked; Mac app smoke start OK; hashes
+  checked on the VDS; latest.json 0.3.2 required (backup /root/backup-latest-*); Downloads links in launcher.js and
+  site/download (live = HEAD before; backup /root/backup-032-20261106143652).
+- **PC: please rebuild AAO285 Classic with desktop/xp/src/game.c (b1d65fc: grenade refusals only) and release it.**
+- Score table v3 (b1d65fc, package 28,162,129 bytes sha256 99dbb0bc...): panel 75 % opaque, tab bar 70 %, up to
+  1440 px wide, 26 px rows. Sign-in screen: one wide AAO285 logo top left, square emblem above the form, no AA logo.
+  Deployed with backup /root/backup-table3-20261106143258, aac-safe-restart aac-launcher, all 4 servers "replicated
+  state ready", 0 critical.
+
 ## 2026-11-06 [MAC] Deployed: sign-in launcher (no start page), jacket round 2, Astra's merged Score table (owner OK)
 
 - Owner (14:40): "wgraj profil, dawaj launcher i nową tabelę w grze, rb od razu". 0 players online -> deployed 15:07.
