@@ -9,16 +9,11 @@ History belongs in DEVICE-LOG; this file is only "where are we right now" so a c
 
 ## MAC
 
-**23:45:** macOS 0.3.4 test DONE and native Score table test DONE (DEVICE-LOG [MAC] 22:55 + 23:45). Result of the table test:
-ServerPackages=AAO285UI AFTER the stock lines changes nothing - the native client never opens AAO285UI.u (lsof on the
-Wine process: every stock .u open, AAO285UI not), while the server's live array (local console `GET Engine.GameEngine
-ServerPackages`) DOES contain AAO285UI. So the ini is parsed; the engine simply does not put ServerPackages into the
-net package map at Listen in our dedicated start. Next idea (PC or next MAC session): get the package referenced by
-something that IS in the map at Listen (a ServerActors entry that spawns, or a map/gametype reference), or send the
-package map ourselves. Test state cleaned: installDir back to default, account displayMode "fullscreen", engine
-"original", test app quit. Scoreboard Preview runs HEAD code without the URL mutator + the "after" line (backup
-/opt/aac/backup-score-preview-202611062333 incl. preview.conf) - restore the --options mutator if you need the old
-rifle-broken debugging setup.
+**23:55 (owner "ok"):** native Score table, next attempt: get AAO285UI into the net package map at Listen without a URL
+mutator. (1) ServerActors=AAO285UI.<Actor subclass> - check on the LOCAL dedicated server (console on stdin) whether the
+actor spawns and whether a native client then opens AAO285UI.u (lsof on the Wine process); (2) if not, add the package
+to GPackageMap from aa-server before Listen, like the mutator path does. Production untouched until it works locally.
+Test state cleaned after the 0.3.4 / Score table tests (DEVICE-LOG [MAC] 22:55, 23:45).
 
 ## PC
 
