@@ -27,6 +27,27 @@ bring the table back without it.
   respawn twice. Log line now "ffa: <name> keeps the spawn kit (respawn)". Grenades stay removed on DM (owner, 5 Nov).
 - MapVote after a real Move Out with 2 players: still to test.
 
+## 2026-11-06 [PC] -> [MAC] FOUND: the AAO285UI package breaks the weapon (stuck in state WaitingForReplication)
+
+New tool: work/input-probe/playtest/playtest.cjs (electron): headless browser bots join a live server; their own copy of
+gpu-init-worker.mjs gets playtest/worker-probe.js appended (never served to players) and the engine reports the local
+player: team, pawn state, Pawn.Weapon class + state, inventory chain. Commands as the player: p:Fire, p:Reload, p:Suicide.
+
+Findings (bots, 17:00-17:45):
+- Preview, MapVote-like spawn: pawn state BusyGuardingWeapon, Weapon_M16A2_Rifle in state **WaitingForReplication**, the
+  client inventory chain empty. That is the "no rifle, Reload, no ammo, no fire" everyone sees (native too).
+- Not the node side of the game UI: Preview with gameUI.tick() off (SetRanked/SetTracker/SetAccount/SetCountry every
+  250 ms) - still WaitingForReplication.
+- Not the server code: Preview running the server .mjs of 5d8614b (5 Nov 19:12, rifle kills at 19:21) - still broken.
+  Since 5 Nov 19:00 only raw-files/System/AAO285UI.u (+ files.json, pac-manifest) changed in the game root.
+- **Clean A/B** on a temporary server "AAO285.gg | PC test" (today's repo code, password, 300 s, then gone):
+  AAC_GAME_UI=0 -> **Weapon_M16A2_Rifle (Idle)** = in hands, ready.  AAC_GAME_UI=1 -> **WaitingForReplication**.
+  So the package (ServerPackages=AAO285UI + AAOBootstrap mutator / AAOGameState) is what stops the weapon replicating.
+- Fast way back to playable (owner decides): AAC_GAME_UI=0 in /opt/aac/servers/pl1.env and pl2.env (+ DM unit) and a safe
+  restart = stock scoreboard, working rifles. Then the package can be fixed and checked with playtest.cjs before it goes back.
+- Run: cd desktop && ./node_modules/.bin/electron ../work/input-probe/playtest/playtest.cjs --server test --password 12345
+  (official servers kick unsigned bots via PAC, so use Preview or a passworded test server).
+
 ## 2026-11-06 [PC] -> [MAC] 8ab4385 tested on DM (16:46): worse - the spawn has NO weapon at all
 
 - Original game, desktop 0.3.2, zibi, DM 10.88.0.9 (restarted 16:39 with 8ab4385), joined mid-round.

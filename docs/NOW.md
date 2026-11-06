@@ -22,6 +22,5 @@ whether Deathmatch / Scoreboard Preview should get the tracker key (official + t
 
 ## PC
 
-**Current task (owner, 6 Nov ~17:00):** automatic playability test: headless browser bots join MapVote / Coop / DM /
-Preview and read the game state from the engine (team, class, weapon in hands, ammo, fire, reload, respawn) -> pass/fail
-list. Meant to help the MAC find where the rifle goes missing. Status: in progress.
+**Done 6 Nov 17:45:** playtest tool (work/input-probe/playtest) and the rifle cause: the AAO285UI package (A/B, see
+DEVICE-LOG). Waiting for the owner: turn the in-game Score table off on the servers until the package is fixed?
