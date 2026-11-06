@@ -17,6 +17,25 @@ Added .legal-doc h3 to site.css, ?v bumped on 9 pages. Deployed from git blobs (
 backup /root/backup-site-<date>/site-files.tar). https://aao285.gg/terms/ shows the new text. Commit c98beef.
 Open: owner to read it through; the privacy policy may need a line about PAC data (check 1.4 against /privacy/).
 
+## 2026-11-07 [PC] 00:25: team voice P0 live on the VDS - LiveKit installed, nginx /voice/, backend signs tokens LiveKit accepts
+
+Owner: "to zajmijmy sie teraz podpieciem livekit" (taken as the OK to run the install on the VDS; docs/VOICE-PLAN.md).
+- `install-livekit.sh` run as root: LiveKit **v1.13.11** (release tarball, SHA-256 from checksums.txt OK),
+  /usr/local/bin/livekit-server, keys generated into /etc/aac/voice.env (0640 root:aac), /etc/aac/livekit.yaml,
+  unit **aac-voice** enabled + active (DynamicUser, CPUWeight=50), ufw 7881/tcp 7882/udp 3478/udp. External IP found
+  via STUN (83.168.68.126 + v6), embedded TURN on 3478 (relay 30000-40000).
+- LiveKit asked for a bigger UDP buffer -> /etc/sysctl.d/90-aac-voice.conf (rmem/wmem_max 5000000), aac-voice restarted.
+- nginx: /etc/nginx/snippets/aac-voice.conf (= deploy/voice/nginx-voice.conf with `^~ /voice/` so the regex locations
+  cannot catch it), included at the end of snippets/aac-play.conf (backup /root/backup-voice-nginx-*), nginx -t OK, reload.
+  https://play.aao285.gg/voice/ -> 200 (LiveKit), /voice/rtc/validate -> 401 without a token.
+- aac-launcher: drop-in voice.conf (EnvironmentFile=-/etc/aac/voice.env) from the script, aac-safe-restart --wait, unit sees
+  the env file. POST /api/voice/token without a session -> 401 "Nie zalogowano" (route live).
+- Proof of the key pairing (nobody online to join a team at 00:20): token signed on the VDS with voice.py + the live keys
+  for a fake roster -> GET /voice/rtc/validate?access_token=... **200**; the same token with one char changed -> 401.
+Next (P1, PC): livekit-client 2.23.0 (Apache-2.0) vendored into launcher/vendor/, voice module in the launcher (enable
+toggle, push-to-talk V, team room from /api/voice/token, speaking overlay with flag + name), settings, texts, tests.
+MAC: nothing to do here; the Score table work is untouched.
+
 ## 2026-11-06 [MAC] 23:45: native Score table test - ServerPackages position is NOT the cause; the client never opens AAO285UI.u
 
 Setup (Scoreboard Preview = test server, password 12345): HEAD work/input-probe rsynced into /opt/aac/score-preview (its copy
