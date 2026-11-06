@@ -3,6 +3,25 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-06 [PC] 19:27 (deploy queued, restarts when empty): Tracker lists every account, list restyle, [PAC Anticheat] kicks, sign-up limit, ban dialog; CockBlock kick diagnosed
+
+- Owner (image2.png / stats.png voice note): CockBlock (si, registered 16:31) kicked on MapVote 17:48 / 17:59 / 18:01:
+  pac.py recent_account found no app check-in from his IP. PAC logins for his account: only src=web (16:37, 17:14, same
+  46.122.x.x). No desktop / xp / game record at all -> his app never posted /api/pac/status (not installed, not signed in
+  in the app, or its request blocked). Need his %APPDATA%AAO285logsmain.log to say which. The audit also shows a test
+  ban of CockBlock by zibi 18:16 with reason "Cheating" - the admin ban dialog preselected the first reason; fixed below.
+- Rifle: owner's screenshot 19:15 shows the M16 (Burst 30/5) on MapVote with the new table on (MAC 65d5b0c). Confirmed.
+- stats_api _ranked: every account is listed from registration (zeros), filters by period / map still only tracked;
+  _positions None until tracked (no "#N in Tracker" badge for a zero jacket); rows carry avatar. test-stats-api updated.
+- tracker-ui: sort icon + hover on every sortable column (aria-sort), kills green / deaths red, row hover; top 3 cards
+  rebuilt: trophy, 64 px avatar, name + flag, rank + honor, K / D / K/D chips; no staggered offsets.
+- server-control pacKick: every reason prefixed "[PAC Anticheat] " (repo + DM / Preview copies patched).
+- ratelimit: REGISTER_PER_HOUR 2, REGISTER_PER_DAY 4 (was 10 / 30). Admin ban dialog: reason starts empty, required.
+- Accounts: 477 in aac.db, ~440 generated test accounts from 1-3 Nov (Konrad****, X_abcdef, Alpha_/Bravo_, TestUser123,
+  never played) and ~35 real ones. Deleting waits for the owner's word (admin API player/delete exists; a VDS script
+  would do them in one go, with a backup first).
+- Files live (backup /root/backup-pac-202611061927), aac-safe-restart aac-launcher --wait queued at 19:27 with 2 players on.
+
 ## 2026-11-06 [PC] LIVE 19:13: Tracker counts kills / deaths / score again; jacket round 3; logos; (534fb7d)
 
 - **Why nothing was tracked** (owner: 1v1 and 2v1 played, all 0): the engine's PlayerReplicationInfo _cumKills / _cumDeaths /

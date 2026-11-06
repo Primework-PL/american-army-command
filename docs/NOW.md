@@ -22,5 +22,5 @@ whether Deathmatch / Scoreboard Preview should get the tracker key (official + t
 
 ## PC
 
-**Done 6 Nov 19:13:** Tracker counts kills / deaths / score again (kill feed + round Score_*), jacket round 3, logos.
-Classic 0.2.0 released earlier today. **Current task:** none; owner decisions pending (2FA, admin IP, reboot hour, backups off-site).
+**19:27:** tracker list (all accounts, restyle), [PAC Anticheat] kick prefix, sign-up limit 2/h 4/day, ban dialog fix: files live,
+restart queued (waits for 0 players). Waiting for the owner: OK to delete the ~440 generated test accounts; CockBlock's app log.
