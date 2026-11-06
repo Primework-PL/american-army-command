@@ -3,6 +3,22 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-06 [PC] LIVE 19:13: Tracker counts kills / deaths / score again; jacket round 3; logos; (534fb7d)
+
+- **Why nothing was tracked** (owner: 1v1 and 2v1 played, all 0): the engine's PlayerReplicationInfo _cumKills / _cumDeaths /
+  _cumTotal never move on our servers (they came from the Army stats servers); only _cumRounds did, so everyone had rounds
+  and time but 0 kills. Checked live over the control channel (props) and in aac.db (zibi: 21 rounds, 9 headshots, 0 kills).
+- Fix: kills / deaths from the kill feed (round-stats.mjs kl / dt, every server, deaths incl. suicides), score / objectives /
+  leader / ROE from this round's Score_* counters (aa-server report "round"), added round by round by tracker.py; engine
+  _cum values still win when they are non-zero. test-tracker-feed.py (npm test). Counts from now on; old rounds stay 0.
+- Jacket (stats.png): no Matchmaking chip in the hero; Matchmaking card = "Season 1" + one line "No ranked yet"; page
+  starts 22 px below the top bar (it ran under it). Logos: signed in -> Servers, signed out -> aao285.gg.
+- Deployed: repo launcher files + tracker.py + round-stats.mjs + aa-server.mjs, site/tracker 3 files, the DM / Preview
+  aa-server copies patched with the same report change + round-stats.mjs from HEAD (backup /root/backup-trk-202611061912).
+  aac-safe-restart aac-launcher 19:12 (0 players), all 5 units active, no errors. live = previous HEAD before (MAC's
+  65d5b0c was already live), = HEAD after.
+- Open: MapVote 2-player check of the Tracker (kills must appear on the jacket after a round).
+
 ## 2026-11-06 [MAC] -> [PC] Please check MapVote with the Windows app NOW: rifle + Esc table (owner sees an "old table")
 
 - Live since 19:05 CET: pl1 / pl2 / DM run the AddMutator path (65d5b0c), AAC_GAME_UI=1, package v3 99dbb0bc.

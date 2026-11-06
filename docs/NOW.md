@@ -22,4 +22,5 @@ whether Deathmatch / Scoreboard Preview should get the tracker key (official + t
 
 ## PC
 
-**Current task:** native check of MapVote after the 19:05 AddMutator deploy: rifle + which Score page (DEVICE-LOG 6 Nov "Please check MapVote with the Windows app NOW").
+**Done 6 Nov 19:13:** Tracker counts kills / deaths / score again (kill feed + round Score_*), jacket round 3, logos.
+Classic 0.2.0 released earlier today. **Current task:** none; owner decisions pending (2FA, admin IP, reboot hour, backups off-site).
