@@ -1838,5 +1838,9 @@
 "kindFfa":"Jeder gegen jeden",
 "kindTest":"Test & Entwicklung",
 "srvTickHint":"Server-Tickrate: {n} Updates pro Sekunde",
-"jkNoRankedYet":"Noch kein Ranked"
+"jkNoRankedYet":"Noch kein Ranked",
+"refreshRateLabel":"Bildwiederholrate (Hz)",
+"refreshRateHint":"Der Bildschirmmodus, den das Originalspiel im Vollbild anfordert. Auto behält den Wert aus ArmyOps.ini.",
+"refreshAuto":"Auto (wie in ArmyOps.ini)",
+"nativeDisplayHint":"Vollbild, Auflösung und Bildwiederholrate werden wie im Originalspiel in der ArmyOps.ini auf diesem Computer gespeichert: was du im Spiel einstellst, bleibt. Eine Wahl hier wird beim nächsten Start einmal geschrieben."
 }

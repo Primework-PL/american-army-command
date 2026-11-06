@@ -316,6 +316,7 @@ function setupIpc(){
   url:START_URL,fullscreen:!!(win&&win.isFullScreen()),gameFiles:gameFiles.summary(),
   native:useNative(),nativeState:nativeGame?nativeGame.state:'idle'}));
  ipcMain.on('desktop:native-sync',e=>{e.returnValue=useNative();});
+ ipcMain.on('desktop:display-hz',e=>{try{e.returnValue=Number(screen.getPrimaryDisplay().displayFrequency)||0;}catch{e.returnValue=0;}});
  ipcMain.handle('desktop:toggle-fullscreen',e=>fromApp(e)?toggleFullscreen():false);
  ipcMain.handle('desktop:set-fullscreen',(e,on)=>{if(fromApp(e)&&win)win.setFullScreen(!!on);return !!on;});
  ipcMain.handle('desktop:open-installer',e=>{if(fromApp(e))openInstaller();});

@@ -367,9 +367,16 @@ const serverIdle=now=>{if(!idleRate)return false;if(now-lastPacket<15000||addres
 // (that alone held a 64-tick server near 50); a server that falls more than a frame behind starts a fresh schedule instead
 // of bursting. The minute line also reports what a tick costs, which tells CPU limits from timer limits.
 let next=performance.now(),workSum=0,workMax=0;
-const frame=()=>{if(stopped)return;const now=performance.now();const r=session.tick(Math.min(0.1,(now-last)/1000));last=now;ticks++;if(announcements.length&&r.ok)flushAnnouncements();if(r.ok&&control.pending())control.runQueued();if(r.ok)ffa?.tick();if(r.ok)gameUI?.tick();if(r.ok)watchPassword(now);
+// Slow frames (owner, 6 Nov 2026: "bullets don't arrive"): every frame over AAC_SLOW_FRAME_MS (default 100) is logged
+// with where the time went (engine tick / queued control jobs / ffa / game UI) and the gap since the previous frame
+// (time spent in our interval jobs or the event loop), at most 6 lines a minute.
+const slowMs=Math.max(0,Number(process.env.AAC_SLOW_FRAME_MS??100)),slow={minute:0,n:0};
+const frame=()=>{if(stopped)return;const now=performance.now();const gap=now-last;const r=session.tick(Math.min(0.1,(now-last)/1000));last=now;ticks++;const tEngine=performance.now();
+ if(announcements.length&&r.ok)flushAnnouncements();if(r.ok&&control.pending())control.runQueued();const tCtl=performance.now();if(r.ok)ffa?.tick();const tFfa=performance.now();if(r.ok)gameUI?.tick();const tUi=performance.now();if(r.ok)watchPassword(now);
  if(!r.ok){console.error('Server stopped: '+r.error);process.exit(1);}
  const done=performance.now(),work=done-now;workSum+=work;if(work>workMax)workMax=work;
+ if(slowMs&&(work>slowMs||gap>frameMs+slowMs)){const m=Math.floor(now/60000);if(m!==slow.minute){slow.minute=m;slow.n=0;}
+  if(slow.n++<6)log(`slow frame: ${work.toFixed(0)} ms (engine ${(tEngine-now).toFixed(0)}, control ${(tCtl-tEngine).toFixed(0)}, ffa ${(tFfa-tCtl).toFixed(0)}, ui ${(tUi-tFfa).toFixed(0)}) · gap before ${gap.toFixed(0)} ms · ${addressName.size} player(s)`);}
  if(now-second>=60000){log(`alive · ${Math.round(ticks*1000/(now-second))} ticks/s · tick ${(workSum/Math.max(1,ticks)).toFixed(1)} ms avg, ${workMax.toFixed(0)} ms max`);second=now;ticks=0;workSum=0;workMax=0;}
  const step=serverIdle(Date.now())?idleMs:frameMs;next+=step;if(next<done-step)next=done;
  setTimeout(frame,Math.max(0,next-done));};

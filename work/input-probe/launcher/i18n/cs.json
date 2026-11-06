@@ -1838,5 +1838,9 @@
 "kindFfa":"Každý proti každému",
 "kindTest":"Testování a vývoj",
 "srvTickHint":"Tickrate serveru: {n} aktualizací za sekundu",
-"jkNoRankedYet":"Zatím žádný ranked"
+"jkNoRankedYet":"Zatím žádný ranked",
+"refreshRateLabel":"Obnovovací frekvence (Hz)",
+"refreshRateHint":"Režim obrazovky, o který si původní hra řekne na celé obrazovce. Auto ponechá hodnotu z ArmyOps.ini.",
+"refreshAuto":"Auto (jako v ArmyOps.ini)",
+"nativeDisplayHint":"Celá obrazovka, rozlišení a obnovovací frekvence se ukládají do ArmyOps.ini na tomto počítači jako v původní hře: co nastavíš ve hře, zůstane. Volba zde se zapíše jednou při příštím startu."
 }

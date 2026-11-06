@@ -822,9 +822,12 @@ const autoRes=()=>{const r=Math.max(1,window.devicePixelRatio||1);let w=Math.rou
 const resolveRes=v=>!v||v==='auto'?autoRes():v;
 const resolveMode=v=>!v||v==='auto'?(typeof NATIVE_SET!=='undefined'&&NATIVE_SET?'fullscreen':'window'):v;
 const screenRes=()=>{const r=Math.max(1,window.devicePixelRatio||1);const w=Math.round(window.screen.width*r),h=Math.round(window.screen.height*r);return w>=640&&h>=480?w+'x'+h:'';};
+// Refresh rates the original game can ask for (D3D9Drv DesiredRefreshRate); rates above the display's own (the app reports
+// it) are left out. The real list of the display's modes is the Windows helper's job (OWNER-TASKS 33).
+function refreshOpts(){const hz=Number(window.aao285Desktop?.displayHz||0);return [['auto',t('refreshAuto')+(hz?' · '+hz+' Hz':'')],...['60','75','85','100','120','144','165','240'].filter(r=>!hz||Number(r)<=hz+1).map(r=>[r,r+' Hz'])];}
 function resolutionOpts(){const own=screenRes();const lbl=v=>v.replace('x',' × ')+({'1920x1080':' (Full HD)','2560x1440':' (2K)','3840x2160':' (4K)','3440x1440':' (21:9)','2560x1080':' (21:9)'}[v]||'');
  return [['auto',t('resAuto',{r:autoRes().replace('x',' × ')})],...(own&&!RESOLUTIONS.includes(own)?[[own,t('resolutionScreen',{r:own.replace('x',' × ')})]]:[]),...RESOLUTIONS.map(v=>[v,v==='1024x768'?'resolutionDefault':v===own?t('resolutionScreen',{r:lbl(v)}):lbl(v)]),['ini','from_armyops_ini']];}
-const DEFAULTS={hudOpacity:1,hudAmmo:true,hudWeapon:true,hudGrenades:true,hudHealth:true,hudMedical:true,hudCompass:true,hudRadar:true,hudTimer:true,hudObjectives:true,renderer:'auto',resolution:'auto',displayMode:'auto',fpsLimit:'auto',textureQuality:'high',brightness:1,contrast:1,gamma:1,
+const DEFAULTS={hudOpacity:1,hudAmmo:true,hudWeapon:true,hudGrenades:true,hudHealth:true,hudMedical:true,hudCompass:true,hudRadar:true,hudTimer:true,hudObjectives:true,renderer:'auto',refreshRate:'auto',resolution:'auto',displayMode:'auto',fpsLimit:'auto',textureQuality:'high',brightness:1,contrast:1,gamma:1,
  audioDevice:'',speakerLayout:'stereo',sampleRate:'auto',audioLatency:'balanced',masterVolume:1,effectsVolume:1,musicVolume:1,muteInBackground:true,
  mouseSensitivity:3,invertMouse:false,rawMouse:true,lockKeys:true,serverRefresh:'1',fpsBar:true,fpsOverlay:true,networkSpeed:'standard',
  graphicsPreset:'balanced',renderScale:0.7,mobileSetup:false};
@@ -861,9 +864,10 @@ const fix=(d)=>v=>Number(v).toFixed(d),pct=v=>Math.round(v*100)+'%';
 // Windows app (owner, 4 Nov): games run as the original ArmyOps.exe, so Settings show only what that game reads
 // (rows with web:true are browser-engine only and hidden there); the values go into its ini files (nativeSettings).
 const NATIVE_SET=!!(typeof DESKTOP!=='undefined'&&DESKTOP&&DESKTOP.native);
-Object.assign(EXTRA,{nativeResLabel:{en:'Game resolution (ArmyOps.exe)',pl:'Rozdzielczość gry (ArmyOps.exe)'},
+Object.assign(EXTRA,{refreshRateLabel:{en:'Refresh rate (Hz)',pl:'Odświeżanie (Hz)'},refreshRateHint:{en:'The screen mode the original game asks for in full screen. Auto keeps the value from ArmyOps.ini.',pl:'Tryb ekranu, o który oryginalna gra prosi na pełnym ekranie. Auto zostawia wartość z ArmyOps.ini.'},refreshAuto:{en:'Auto (as in ArmyOps.ini)',pl:'Auto (jak w ArmyOps.ini)'},
+ nativeResLabel:{en:'Game resolution (ArmyOps.exe)',pl:'Rozdzielczość gry (ArmyOps.exe)'},
  nativeResHint:{en:'The original game starts in this resolution, in a window or full screen. "From ArmyOps.ini" keeps what you set in the game itself.',pl:'Oryginalna gra startuje w tej rozdzielczości, w oknie lub na pełnym ekranie. „Z ArmyOps.ini” zostawia to, co ustawisz w samej grze.'},
- nativeDisplayHint:{en:'Full screen uses the resolution above as the screen mode; in a window the game opens at that size.',pl:'Pełny ekran używa rozdzielczości powyżej jako trybu ekranu; w oknie gra otwiera się w tym rozmiarze.'},
+ nativeDisplayHint:{en:'Full screen, resolution and refresh rate are kept in ArmyOps.ini on this computer, like in the original game: what you set in the game stays. A choice here is written once at the next start.',pl:'Pełny ekran, rozdzielczość i odświeżanie są zapamiętywane w ArmyOps.ini na tym komputerze, jak w oryginalnej grze: to, co ustawisz w grze, zostaje. Wybór tutaj zapisuje się raz przy następnym starcie.'},
  nativeBrightHint:{en:'Brightness, contrast and gamma of the game (WinDrv settings of ArmyOps.ini).',pl:'Jasność, kontrast i gamma gry (ustawienia WinDrv w ArmyOps.ini).'}});
 const SETTINGS_TABS=[
  {id:'video',label:'video',groups:[
@@ -877,6 +881,7 @@ const SETTINGS_TABS=[
    {k:'renderer',web:true,type:'select',label:'graphics_engine',hint:'rendererInfo',opts:[['auto','auto_renderer'],['webgpu','WebGPU'],['webgl','WebGL2']]},
    {k:'displayMode',type:'seg',label:'display_mode',hint:NATIVE_SET?'nativeDisplayHint':'fullscreen_turns_on_when_you_click_play_the_brow',opts:[['auto','modeAuto'],['window','window'],['fullscreen','fullscreen']]},
    {k:'resolution',type:'select',label:NATIVE_SET?'nativeResLabel':'render_resolution',hint:NATIVE_SET?'nativeResHint':'resolutionHint',opts:resolutionOpts()},
+   ...(NATIVE_SET?[{k:'refreshRate',type:'select',label:'refreshRateLabel',hint:'refreshRateHint',opts:refreshOpts()}]:[]),
    {k:'fpsLimit',web:true,type:'select',label:'frame_limit',hint:'the_browser_can_t_show_more_frames_than_your_mon',opts:[['auto','match_display_default'],['30','30 FPS'],['60','60 FPS'],['90','90 FPS'],['120','120 FPS'],['144','144 FPS']]}]},
   {h:'quality',rows:[
    {k:'textureQuality',type:'seg',label:'texture_quality',hint:'low_and_medium_load_smaller_textures_which_saves',opts:[['low','low'],['medium','medium'],['high','high']]}]},
@@ -987,6 +992,7 @@ $('#settingsSave').onclick=async()=>{if(viewAs)return toast(t('vaReadOnly'));ini
  if(MOBILE){const l=normalizeLayout(savedTouchLayout());
   const o={look:getField('touchLook'),aim:getField('touchAim'),gyro:getField('touchGyro'),gyroSens:getField('touchGyroSens')};
   if(Object.keys(o).some(k=>o[k]!==l.opts[k])){Object.assign(l.opts,o);saveTouchLayout(l,true);touchUI?.setLayout(l);}}
+ {const was=me?.settings||JSON.parse(localStorage.getItem('aaSettings')||'{}');if(['displayMode','resolution','refreshRate'].some(k=>(s[k]??'auto')!==(was[k]??'auto')))localStorage.setItem('aaNativeDisplay','1');}
  try{if(me){await api('settings',s);await refreshMe();}else localStorage.setItem('aaSettings',JSON.stringify(s));applyLiveSettings();closeAll();}catch(err){$('#settingsError').textContent=err.message;}};
 
 // Sound card (owner request, README section 6): AudioContext.setSinkId in Chrome and Edge. Device names need a one-time
@@ -1262,10 +1268,17 @@ function hideNativeCard(ms){clearTimeout(ncTimer);ncTimer=setTimeout(()=>$('#nat
 function nativeSettings(s){const D=DEFAULTS,set=[],A='ArmyOps.ini',U='User.ini',W='WinDrv.WindowsClient';
  const push=(file,section,key,value)=>set.push({file,section,key,value:String(value)});
  push(U,'AAO285UI.AAOScore','Lang','en');
- const res=resolveRes(s.resolution||D.resolution);
- push(A,W,'StartupFullscreen',resolveMode(s.displayMode)==='fullscreen'?'True':'False');
- if(res!=='ini'){const [w,h]=res.split('x');
-  for(const k of ['WindowedViewportX','FullscreenViewportX','MenuViewportX'])push(A,W,k,w);for(const k of ['WindowedViewportY','FullscreenViewportY','MenuViewportY'])push(A,W,k,h);}
+ // Display settings belong to ArmyOps.ini on this computer, like in the original game (owner, 6 Nov 2026: the shared
+ // account carried a browser session's "window" into the app, so the game never started in full screen). They are
+ // written only when the player changed them in this launcher since the last native start (aaNativeDisplay, set by the
+ // Settings window); "auto" never writes. The app also keeps these keys from its own disk ini (native-game.js prepareIni).
+ if(localStorage.getItem('aaNativeDisplay')==='1'){
+  if(s.displayMode&&s.displayMode!=='auto')push(A,W,'StartupFullscreen',s.displayMode==='fullscreen'?'True':'False');
+  const res=s.resolution&&s.resolution!=='auto'&&s.resolution!=='ini'?resolveRes(s.resolution):'';
+  if(/^\d{3,4}x\d{3,4}$/.test(res)){const [w,h]=res.split('x');
+   for(const k of ['WindowedViewportX','FullscreenViewportX','MenuViewportX'])push(A,W,k,w);for(const k of ['WindowedViewportY','FullscreenViewportY','MenuViewportY'])push(A,W,k,h);}
+  if(/^\d{2,3}$/.test(String(s.refreshRate||'')))
+   {push(A,'D3D9Drv.D3D9RenderDevice','DesiredRefreshRate',s.refreshRate);push(A,'D3D9Drv.D3D9RenderDevice','OverrideDesktopRefreshRate','True');}}
  // ArmyOps.exe defaults: Brightness 0.8, Contrast 0.7, Gamma 1.0; our sliders are 1.0 = the game's default
  const cl=(v,a,b)=>Math.min(b,Math.max(a,v));
  push(A,W,'Brightness',cl(0.8*(s.brightness??1),0,1).toFixed(6));push(A,W,'Contrast',cl(0.7*(s.contrast??1),0,1).toFixed(6));push(A,W,'Gamma',cl(s.gamma??1,0.5,2.5).toFixed(6));
@@ -1315,7 +1328,8 @@ function unquietIni(files){const A=files&&files['ArmyOps.ini'];if(typeof A!=='st
   t=setSectionKey(t,'ALAudio.ALAudioSubsystem','MusicVolume',Math.min(1,Number(s.masterVolume??1)*Number(s.musicVolume??1)).toFixed(6));
  return {...files,'ArmyOps.ini':t};}
 async function saveNativeIni(files){if(!me||!files)return;const cur=me.settings?.ini||{};files=unquietIni(files);
- {const ch=settingsFromIni(files,me.settings||{});if(Object.keys(ch).length){await api('settings',ch).catch(e=>console.warn('game settings not saved',e.message));await refreshMe();}}
+ {const ch=settingsFromIni(files,me.settings||{});delete ch.displayMode;delete ch.resolution;// ini-owned for the original game
+  if(Object.keys(ch).length){await api('settings',ch).catch(e=>console.warn('game settings not saved',e.message));await refreshMe();}}
  const next=Object.fromEntries(['ArmyOps.ini','User.ini'].filter(n=>typeof files[n]==='string'&&files[n].trim()).map(n=>[n,files[n]]));
  if(!Object.keys(next).length||Object.keys(next).every(n=>cur[n]===next[n]))return;
  try{await api('settings',{ini:{...cur,...next}});await refreshMe();}catch(e){console.warn('native ini not saved',e.message);}}
@@ -1338,7 +1352,7 @@ async function playNative(srv){
   if(r?.error==='pac-block'||r?.error==='pac-ban'){nativeCard('pacDetected',t(r.error==='pac-ban'?'pacBannedPlay':'pacBlocked',{code:r.code||'PAC'})+(r.files?.length?' · '+r.files.join(', '):''),'bad',r.error==='pac-block'?{label:t('pacRepair'),fn:()=>DESKTOP.pacRepair()}:null);say('pacDetectedShort',true);return;}
   if(r?.error==='update'){say('desktopUpdateRequired',true);toast(t('desktopUpdateRequired'));hideNativeCard(0);return;}
   if(r?.error==='files'){say('desktopFilesNeeded',true);DESKTOP.openGameFiles();}else if(r?.error==='running')say('nativeRunning',true);else say('nativeFailed',true);hideNativeCard(0);return;}
- nativeOn=true;$('#playGo').disabled=true;if(st&&server){st.textContent=t('nativeStarting');st.className='detail-status';}
+ nativeOn=true;localStorage.removeItem('aaNativeDisplay');$('#playGo').disabled=true;if(st&&server){st.textContent=t('nativeStarting');st.className='detail-status';}
  nativeCard('ncStarting',(server?srv.name:(srv?.name||''))+' · '+t('ncHint'));}
 DESKTOP?.onNative?.(s=>{const st=$('#sdStatus'),server=s.kind==='server';
  const say=(k,bad)=>{const m=t(k);if(st&&server){st.textContent=m;st.className='detail-status'+(bad?' bad':'');}};

@@ -21,7 +21,7 @@ MAX_INI=256*1024
 MAX_AVATAR=200*1024
 DEFAULT_SETTINGS={'language':'en','resolution':'auto','displayMode':'auto','fpsLimit':'auto','textureQuality':'high','ini':{}}
 # Launcher settings (design settings tabs, README section 6): allowed values per key.
-SETTING_CHOICES={'language':{'en','en-GB','pl','de','nl','cs','hr','es','fr'},'displayMode':{'auto','window','fullscreen'},'fpsLimit':{'auto','30','60','90','120','144'},
+SETTING_CHOICES={'language':{'en','en-GB','pl','de','nl','cs','hr','es','fr'},'displayMode':{'auto','window','fullscreen'},'refreshRate':{'auto','60','75','85','100','120','144','165','240'},'fpsLimit':{'auto','30','60','90','120','144'},
  'textureQuality':{'high','medium','low'},'speakerLayout':{'stereo','hrtf','quad','surround51'},'sampleRate':{'auto','44100','48000'},
  'audioLatency':{'balanced','low'},'renderer':{'auto','webgpu','webgl'},'graphicsPreset':{'battery','balanced','quality'},'serverRefresh':{'1','2','5','manual'},'networkSpeed':{'standard','high'}}
 SETTING_RANGES={'brightness':(0.5,1.5),'contrast':(0.5,1.5),'gamma':(0.5,2.5),'masterVolume':(0,2),'effectsVolume':(0,1),'musicVolume':(0,1),'mouseSensitivity':(0.5,10),'renderScale':(0.5,1)}

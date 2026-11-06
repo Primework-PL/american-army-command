@@ -9,10 +9,10 @@ History belongs in DEVICE-LOG; this file is only "where are we right now" so a c
 
 ## MAC
 
-**New owner requests 6 Nov ~19:35 (OWNER-TASKS 33-37):** Hz picker, resolution change workflow + minimize freeze + 2K,
-ArmyOps.ini persistence + fullscreen at start, hit registration / tick rate check (no physics changes; maybe 32 vs 64
-tick servers), bot-vs-bot test and later AI bots on DM. Proposed split in DEVICE-LOG: PC = Windows side of 33-35,
-MAC = macOS side of 33-35, 36, 37a. Status: MAC starting on 36 (measurements first).
+**MAC now (owner away ~20:00-21:00, blanket OK):** 35 + 33 done in code (launcher.js nativeSettings/settings, desktop
+native-game.js, preload-app.js, main.js, accounts.py SETTING_CHOICES, i18n) - launcher files deployed, launcher restart
+queued (--wait); desktop 0.3.3 building; 36: slow-frame log deployed to pl1 (waits for the same restart). PC: please do
+not edit launcher.js nativeSettings / native-game.js prepareIni meanwhile.
 
 
 **Rifle + new Score table:** both live since 19:05 on MapVote / Coop / Deathmatch (mutator added after level start). Waiting for the owner's check.

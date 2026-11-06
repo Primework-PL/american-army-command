@@ -1838,5 +1838,9 @@
 "kindFfa":"Svatko za sebe",
 "kindTest":"Testiranje i razvoj",
 "srvTickHint":"Tickrate servera: {n} osvježavanja u sekundi",
-"jkNoRankedYet":"Još nema rankeda"
+"jkNoRankedYet":"Još nema rankeda",
+"refreshRateLabel":"Osvježavanje (Hz)",
+"refreshRateHint":"Način zaslona koji izvorna igra traži u cijelom zaslonu. Auto zadržava vrijednost iz ArmyOps.ini.",
+"refreshAuto":"Auto (kao u ArmyOps.ini)",
+"nativeDisplayHint":"Cijeli zaslon, razlučivost i osvježavanje čuvaju se u ArmyOps.ini na ovom računalu, kao u izvornoj igri: što postaviš u igri, ostaje. Odabir ovdje zapisuje se jednom pri sljedećem pokretanju."
 }

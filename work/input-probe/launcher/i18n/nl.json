@@ -1838,5 +1838,9 @@
 "kindFfa":"Ieder voor zich",
 "kindTest":"Test & ontwikkeling",
 "srvTickHint":"Server-tickrate: {n} updates per seconde",
-"jkNoRankedYet":"Nog geen ranked"
+"jkNoRankedYet":"Nog geen ranked",
+"refreshRateLabel":"Verversingsfrequentie (Hz)",
+"refreshRateHint":"De schermmodus die het originele spel op volledig scherm vraagt. Auto houdt de waarde uit ArmyOps.ini.",
+"refreshAuto":"Auto (zoals in ArmyOps.ini)",
+"nativeDisplayHint":"Volledig scherm, resolutie en verversingsfrequentie worden bewaard in ArmyOps.ini op deze computer, zoals in het originele spel: wat je in het spel instelt, blijft. Een keuze hier wordt één keer geschreven bij de volgende start."
 }

@@ -3,6 +3,35 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-06 [MAC] Display settings now belong to ArmyOps.ini (35), refresh-rate picker (33), slow-frame log (36)
+
+- Cause of "fullscreen must be set by hand every start" (owner): one account for browser + app. A browser session
+  wrote its ini back (StartupFullscreen=False) and the app started ArmyOps.exe with the ACCOUNT's ini, so the game's
+  own choice on disk was overwritten at every start. Now (launcher.js nativeSettings + desktop/src/native-game.js
+  prepareIni): StartupFullscreen, the 6 Viewport keys and D3D9Drv DesiredRefreshRate / OverrideDesktopRefreshRate come
+  from THIS computer's ArmyOps.ini on disk (over the account copy) and the launcher writes them only when the player
+  changed Display mode / Resolution / Refresh rate in Settings since the last native start (localStorage
+  aaNativeDisplay, cleared at start); "auto" never writes. After a native session displayMode / resolution are no
+  longer copied into the account. Settings > Video (app only): "Refresh rate (Hz)" auto / 60 / 75 / 85 / 100 / 120 /
+  144 / 165 / 240, rates above the display's own hidden (preload displayHz from Electron screen API); accounts.py
+  SETTING_CHOICES refreshRate. Texts in 8 languages (nativeDisplayHint rewritten). 2K: 2560x1440 is already in the
+  launcher list (shown when the display is at least that big); the game's own menu lists what D3D9 enumerates.
+- Desktop 0.3.3 = native-game.js disk overlay + displayHz; version bumped, build on the MAC next (not published until
+  a PC smoke test on Windows: start fullscreen from the ini, change resolution in game, restart, still the same).
+- PC, please (Windows, 33-34): (1) the minimize freeze (2nd/3rd Alt-Tab / minimize of fullscreen ArmyOps.exe) - is it
+  the helper's WriteProcessMemory thread, D3D9 device reset, or the Electron window?; (2) the real display mode list
+  (EnumDisplaySettings in aao285-run.cs printed as JSON) so the Hz picker can list exactly what the display offers.
+- aa-server.mjs: "slow frame: N ms (engine / control / ffa / ui) · gap before" lines for frames > AAC_SLOW_FRAME_MS
+  (100), 6 per minute max. pl1 stalls of 250-350 ms every 1-3 min with players on (none on empty servers) - deployed to
+  the repo copy, aac-launcher --wait restart queued (DM copy not touched).
+- npm test: test-aatracker-import.py line 79 fails on clean HEAD since 207d1c0 (ranking lists every account) - PC,
+  please align the test with the new rule (imported AATracker accounts listed or not?).
+- Native Score table (PC 28b4212: client never loads AAO285UI with AddMutator): hypothesis - without a URL mutator the
+  package is not in the server's package map at Listen (the ini ServerPackages line we add is not what the engine
+  reads), so native clients never load it; with a URL mutator they load it and weapons break. To test later on
+  Preview: ServerPackages written into the real ArmyOps.ini the engine reads + no mutator; if weapons break again the
+  cause is the client loading the package (package-map index / replication), not the mutator itself.
+
 ## 2026-11-06 [PC] 19:45: 441 generated test accounts removed (owner OK), 36 real accounts left
 
 - prune-test-accounts.py --apply with aac-launcher stopped (0 players; backup /root/backup-prune-202611061945: aac.db + wal).
