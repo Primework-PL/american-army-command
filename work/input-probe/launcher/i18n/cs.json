@@ -1842,5 +1842,7 @@
 "refreshRateLabel":"Obnovovací frekvence (Hz)",
 "refreshRateHint":"Režim obrazovky, o který si původní hra řekne na celé obrazovce. Auto ponechá hodnotu z ArmyOps.ini.",
 "refreshAuto":"Auto (jako v ArmyOps.ini)",
-"nativeDisplayHint":"Celá obrazovka, rozlišení a obnovovací frekvence se ukládají do ArmyOps.ini na tomto počítači jako v původní hře: co nastavíš ve hře, zůstane. Volba zde se zapíše jednou při příštím startu."
+"nativeDisplayHint":"Celá obrazovka, rozlišení a obnovovací frekvence se ukládají do ArmyOps.ini na tomto počítači jako v původní hře: co nastavíš ve hře, zůstane. Volba zde se zapíše jednou při příštím startu.",
+"modeBorderless":"Bez rámečku",
+"borderlessHint":"Bez rámečku: okno velikosti obrazovky bez rámečku. Žádná exkluzivní celá obrazovka, takže minimalizace, Alt+Tab a změny rozlišení zůstávají čisté (aplikace Windows)."
 }

@@ -316,7 +316,6 @@ function setupIpc(){
   url:START_URL,fullscreen:!!(win&&win.isFullScreen()),gameFiles:gameFiles.summary(),
   native:useNative(),nativeState:nativeGame?nativeGame.state:'idle'}));
  ipcMain.on('desktop:native-sync',e=>{e.returnValue=useNative();});
- ipcMain.on('desktop:display-hz',e=>{try{e.returnValue=Number(screen.getPrimaryDisplay().displayFrequency)||0;}catch{e.returnValue=0;}});
  ipcMain.handle('desktop:toggle-fullscreen',e=>fromApp(e)?toggleFullscreen():false);
  ipcMain.handle('desktop:set-fullscreen',(e,on)=>{if(fromApp(e)&&win)win.setFullScreen(!!on);return !!on;});
  ipcMain.handle('desktop:open-installer',e=>{if(fromApp(e))openInstaller();});
@@ -345,6 +344,12 @@ function setupIpc(){
   for(const f of pacFindings){const full=gameFiles.safePath(f.path);if(!full)continue;try{fs.unlinkSync(full);n++;}catch{}delete gameFiles.index.files[f.path];gameFiles.checked.delete(f.path);}
   gameFiles._saveIndex();pacFindings=[];log('PAC repair: removed',n,'files');openInstaller();return n;});
  ipcMain.handle('desktop:close-native',e=>{if(fromApp(e))nativeGame.close();return true;});
+ // Display modes of the primary screen ("WxH@Hz" list + "current WxH@Hz") from the native helper (Windows only; the
+ // launcher's refresh rate and resolution pickers, owner 6 Nov 2026 OWNER-TASKS 33)
+ ipcMain.handle('desktop:display-modes',async e=>{if(!fromApp(e)||process.platform!=='win32'||!fs.existsSync(nativeGame.helper))return null;
+  try{const out=await new Promise((res,rej)=>require('child_process').execFile(nativeGame.helper,['--modes'],{timeout:5000,windowsHide:true},(err,so)=>err?rej(err):res(String(so))));
+   const modes=[],cur=/^current (\d+x\d+@\d+)/m.exec(out);for(const m of out.matchAll(/^(\d+)x(\d+)@(\d+)$/gm))modes.push({w:+m[1],h:+m[2],hz:+m[3]});return {modes,current:cur?cur[1]:null};}
+  catch(err){log('display modes',String(err));return null;}});
  ipcMain.handle('desktop:gate',(e,s)=>{if(fromApp(e))setGate(!!(s&&s.signedIn),s&&s.name);return true;});
  // Asked by the page before every game start: {ready, need (bytes), files (count still to install), signedIn}.
  ipcMain.handle('desktop:files-ready',async e=>{if(!fromApp(e))return {ready:false};const r=await autoUpdateFiles('play');

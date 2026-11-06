@@ -17,9 +17,8 @@ const readyListeners=new Set();ipcRenderer.on('desktop:files-ready',()=>{for(con
 contextBridge.exposeInMainWorld('aao285Desktop',{
  isDesktop:true,platform:process.platform,
  info:()=>ipcRenderer.invoke('desktop:info'),
- // the display's refresh rate (Hz) for Settings > Video > Refresh rate (0 = unknown)
- displayHz:(()=>{try{return Number(ipcRenderer.sendSync('desktop:display-hz'))||0;}catch{return 0;}})(),
  toggleFullscreen:()=>ipcRenderer.invoke('desktop:toggle-fullscreen'),
+ displayModes:()=>ipcRenderer.invoke('desktop:display-modes'),
  setFullscreen:on=>ipcRenderer.invoke('desktop:set-fullscreen',!!on),
  openGameFiles:()=>ipcRenderer.invoke('desktop:open-installer'),
  onFullscreen:cb=>{if(typeof cb==='function')listeners.add(cb);return ()=>listeners.delete(cb);},

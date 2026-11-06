@@ -28,6 +28,34 @@ static class Run{
  [DllImport("kernel32",SetLastError=true)] static extern bool ReadProcessMemory(IntPtr h,IntPtr a,byte[] b,int n,out IntPtr r);
  [DllImport("kernel32",SetLastError=true)] static extern bool WriteProcessMemory(IntPtr h,IntPtr a,byte[] b,int n,out IntPtr w);
  [DllImport("kernel32",SetLastError=true,CharSet=CharSet.Unicode)] static extern uint GetFinalPathNameByHandle(IntPtr f,StringBuilder p,uint n,uint fl);
+ // display modes (--modes) and the borderless window (--borderless), owner 6 Nov 2026 (OWNER-TASKS 33 / 34)
+ [StructLayout(LayoutKind.Sequential,CharSet=CharSet.Unicode)] struct DEVMODE{[MarshalAs(UnmanagedType.ByValTStr,SizeConst=32)] public string dmDeviceName;public ushort dmSpecVersion,dmDriverVersion,dmSize,dmDriverExtra;public uint dmFields;public int dmPositionX,dmPositionY;public uint dmDisplayOrientation,dmDisplayFixedOutput;public short dmColor,dmDuplex,dmYResolution,dmTTOption,dmCollate;[MarshalAs(UnmanagedType.ByValTStr,SizeConst=32)] public string dmFormName;public ushort dmLogPixels;public uint dmBitsPerPel,dmPelsWidth,dmPelsHeight,dmDisplayFlags,dmDisplayFrequency,dmICMMethod,dmICMIntent,dmMediaType,dmDitherType,dmReserved1,dmReserved2,dmPanningWidth,dmPanningHeight;}
+ [DllImport("user32",CharSet=CharSet.Unicode)] static extern bool EnumDisplaySettings(string dev,int mode,ref DEVMODE dm);
+ delegate bool EnumWindowsProc(IntPtr h,IntPtr l);
+ [DllImport("user32")] static extern bool EnumWindows(EnumWindowsProc cb,IntPtr l);
+ [DllImport("user32")] static extern uint GetWindowThreadProcessId(IntPtr h,out uint pid);
+ [DllImport("user32")] static extern bool IsWindowVisible(IntPtr h);
+ [DllImport("user32",CharSet=CharSet.Unicode)] static extern int GetWindowText(IntPtr h,StringBuilder s,int n);
+ [DllImport("user32",EntryPoint="GetWindowLongW")] static extern int GetWindowLong(IntPtr h,int i);
+ [DllImport("user32",EntryPoint="SetWindowLongW")] static extern int SetWindowLong(IntPtr h,int i,int v);
+ [DllImport("user32")] static extern bool SetWindowPos(IntPtr h,IntPtr after,int x,int y,int w,int hh,uint flags);
+ [DllImport("user32")] static extern int GetSystemMetrics(int i);
+ const int GWL_STYLE=-16,GWL_EXSTYLE=-20,WS_CAPTION=0x00C00000,WS_THICKFRAME=0x00040000,WS_MINIMIZEBOX=0x00020000,WS_MAXIMIZEBOX=0x00010000,WS_SYSMENU=0x00080000,WS_EX_DLGMODALFRAME=0x0001,WS_EX_CLIENTEDGE=0x0200,WS_EX_STATICEDGE=0x00020000;
+ const uint SWP_FRAMECHANGED=0x0020,SWP_SHOWWINDOW=0x0040,SWP_NOZORDER=0x0004;
+ // "WxH@Hz" for every mode the primary display offers, one per line (the launcher's Hz / resolution pickers)
+ static int PrintModes(){var seen=new HashSet<string>();var dm=new DEVMODE();dm.dmSize=(ushort)Marshal.SizeOf(typeof(DEVMODE));
+  for(int i=0;EnumDisplaySettings(null,i,ref dm);i++){if(dm.dmBitsPerPel<32||dm.dmPelsWidth<640)continue;string k=dm.dmPelsWidth+"x"+dm.dmPelsHeight+"@"+dm.dmDisplayFrequency;if(seen.Add(k))Console.WriteLine(k);}
+  dm=new DEVMODE();dm.dmSize=(ushort)Marshal.SizeOf(typeof(DEVMODE));if(EnumDisplaySettings(null,-1,ref dm))Console.WriteLine("current "+dm.dmPelsWidth+"x"+dm.dmPelsHeight+"@"+dm.dmDisplayFrequency);return 0;}
+ // The game's window without its frame, covering the screen (a window, so no exclusive mode: minimizing and alt-tab do
+ // not reset the D3D device, resolution changes in the game only resize the window). Re-applied when the game makes a
+ // new window (its Settings recreate the viewport).
+ static IntPtr GameWindow(uint pid){IntPtr found=IntPtr.Zero;EnumWindows((h,l)=>{uint p;GetWindowThreadProcessId(h,out p);if(p!=pid||!IsWindowVisible(h))return true;var sb=new StringBuilder(128);GetWindowText(h,sb,128);if(sb.ToString().IndexOf("America",StringComparison.OrdinalIgnoreCase)<0)return true;found=h;return false;},IntPtr.Zero);return found;}
+ static void Borderless(IntPtr hp,uint pid){int sw=GetSystemMetrics(0),sh=GetSystemMetrics(1);int done=0;
+  while(WaitForSingleObject(hp,0)!=0){System.Threading.Thread.Sleep(done==0?500:2000);IntPtr h=GameWindow(pid);if(h==IntPtr.Zero)continue;
+   int st=GetWindowLong(h,GWL_STYLE);if((st&WS_CAPTION)==0&&(st&WS_THICKFRAME)==0)continue;
+   SetWindowLong(h,GWL_STYLE,st&~(WS_CAPTION|WS_THICKFRAME|WS_MINIMIZEBOX|WS_MAXIMIZEBOX|WS_SYSMENU));
+   SetWindowLong(h,GWL_EXSTYLE,GetWindowLong(h,GWL_EXSTYLE)&~(WS_EX_DLGMODALFRAME|WS_EX_CLIENTEDGE|WS_EX_STATICEDGE));
+   SetWindowPos(h,IntPtr.Zero,0,0,sw,sh,SWP_FRAMECHANGED|SWP_SHOWWINDOW|SWP_NOZORDER);done++;Log("borderless window "+sw+"x"+sh+(done>1?" (again)":""));}}
  [DllImport("kernel32")] static extern bool CloseHandle(IntPtr h);
  [DllImport("kernel32")] static extern uint WaitForSingleObject(IntPtr h,uint ms);
  [DllImport("kernel32")] static extern bool GetExitCodeProcess(IntPtr h,out uint c);
@@ -151,10 +179,12 @@ static class Run{
  static void Write32(IntPtr h,long a,uint v){IntPtr w;if(!WriteProcessMemory(h,new IntPtr(a),BitConverter.GetBytes(v),4,out w))throw new Exception("write failed at 0x"+a.ToString("x")+" error "+Marshal.GetLastWin32Error());}
 
  static int Main(string[] args){
-  if(args.Length<1||!File.Exists(Path.Combine(args[0],"ArmyOps.exe"))){Console.Error.WriteLine("usage: aao285-run.exe <System folder> [ArmyOps.exe arguments]");return 2;}
+  if(args.Length==1&&args[0]=="--modes")return PrintModes();
+  if(args.Length<1||!File.Exists(Path.Combine(args[0],"ArmyOps.exe"))){Console.Error.WriteLine("usage: aao285-run.exe <System folder> [--ffa] [--borderless] [ArmyOps.exe arguments]  |  aao285-run.exe --modes");return 2;}
   string sys=Path.GetFullPath(args[0]);string exe=Path.Combine(sys,"ArmyOps.exe");
   // --ffa (the desktop app adds it for Deathmatch / FFA servers): every other player is an enemy on this client
-  var rest=new List<string>();bool ffa=false;for(int i=1;i<args.Length;i++){if(args[i]=="--ffa"){ffa=true;continue;}rest.Add(args[i]);}
+  // --borderless (launcher display mode "Borderless"): the game's window without a frame over the whole screen
+  var rest=new List<string>();bool ffa=false,borderless=false;for(int i=1;i<args.Length;i++){if(args[i]=="--ffa"){ffa=true;continue;}if(args[i]=="--borderless"){borderless=true;continue;}rest.Add(args[i]);}
   uint rvaReset=ExportRva(Path.Combine(sys,"Core.dll"),"?G_AGPResetFlagsMask@@3KA"),rvaFlags=ExportRva(Path.Combine(sys,"Core.dll"),"?G_AGPFlags@@3KA"),rvaFlags4=ExportRva(Path.Combine(sys,"Core.dll"),"?G_AGPFlags4@@3KA");
   uint rvaAuto=ExportRva(Path.Combine(sys,"Core.dll"),"?G_AGP_UserHasAutoLoggedInOnce@@3KA");
   bool autoLogged=Environment.GetEnvironmentVariable("AAO285_AUTOLOGGED")=="1";
@@ -192,6 +222,7 @@ static class Run{
   {IntPtr hp=pi.hp;var t=new System.Threading.Thread(()=>{if(Off("busy")){Log("busy refusals patch OFF (AAO285_HELPER_OFF)");return;}for(int i=0;i<60;i++){System.Threading.Thread.Sleep(2000);if(WaitForSingleObject(hp,0)==0)return;
     int n=GrenadeRule(hp);if(n>0){Log("busy refusals removed ("+n+" script blocks patched)");return;}}Log("busy refusals not found in 2 min");});
    t.IsBackground=true;t.Start();
+   if(borderless){uint pidB=(uint)pi.pid;var tb=new System.Threading.Thread(()=>Borderless(hp,pidB));tb.IsBackground=true;tb.Start();}
    // Only once the server's map is up (ArmyOps.log "Bringing Level <map>.myLevel up for play", not Entry): patched 2 s
    // after the start, while the packages were still loading, the write hit code that moved -> "Critical: Bad expr token
    // 4c" on joining (5 Nov). Checked again every 5 s (a map change, a copy made later), each copy patched once.

@@ -1842,5 +1842,7 @@
 "refreshRateLabel":"Osvježavanje (Hz)",
 "refreshRateHint":"Način zaslona koji izvorna igra traži u cijelom zaslonu. Auto zadržava vrijednost iz ArmyOps.ini.",
 "refreshAuto":"Auto (kao u ArmyOps.ini)",
-"nativeDisplayHint":"Cijeli zaslon, razlučivost i osvježavanje čuvaju se u ArmyOps.ini na ovom računalu, kao u izvornoj igri: što postaviš u igri, ostaje. Odabir ovdje zapisuje se jednom pri sljedećem pokretanju."
+"nativeDisplayHint":"Cijeli zaslon, razlučivost i osvježavanje čuvaju se u ArmyOps.ini na ovom računalu, kao u izvornoj igri: što postaviš u igri, ostaje. Odabir ovdje zapisuje se jednom pri sljedećem pokretanju.",
+"modeBorderless":"Bez okvira",
+"borderlessHint":"Bez okvira: prozor veličine zaslona bez okvira. Nema ekskluzivnog cijelog zaslona, pa minimiziranje, Alt+Tab i promjene rezolucije ostaju čisti (Windows aplikacija)."
 }

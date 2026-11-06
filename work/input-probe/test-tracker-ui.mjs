@@ -20,11 +20,15 @@ for(const [k,v] of Object.entries(S))assert(!/ranking|rankingow/i.test((v.en||''
 // Every launcher text (strings.json and EXTRA) exists in every other language with the same placeholders and HTML, and
 // "Hooah" is never translated; the language menu in launcher.html has a button per language.
 {const a=js.indexOf('const EXTRA={')+12,b=js.indexOf('\nlet lang=',a);const EXTRA=Function('return '+js.slice(a,b).trim().replace(/;$/,''))();
+ // texts added later with Object.assign(EXTRA,{...}): known keys (a pack may translate them), not yet required in every
+ // language (31 of them are EN/PL only as of 6 Nov 2026: server classes, native display, mac engine, join errors)
+ const LATE={};for(const m of js.matchAll(/Object\.assign\(EXTRA,(\{[\s\S]*?\})\);/g)){try{Object.assign(LATE,Function('return '+m[1])());}catch{}}
  const all={...S,...EXTRA},ph=x=>(x.match(/\{\{[^}]+\}\}|\{[a-z]+\}|<[^>]+>/g)||[]).sort().join(' ');const html=fs.readFileSync(path.join(here,'launcher.html'),'utf8');
  for(const l of LANGS){assert(html.includes(`data-lang="${l}"`),'launcher.html language button '+l);if(l==='en'||l==='en-GB'||l==='pl')continue;
   const pack=JSON.parse(fs.readFileSync(path.join(here,'launcher','i18n',l+'.json'),'utf8'));
   for(const [k,v] of Object.entries(all)){assert(typeof pack[k]==='string'&&pack[k].trim(),l+' text for '+k);assert.equal(ph(pack[k]),ph(v.en),l+' placeholders/HTML in '+k);
    if(v.en.includes('Hooah'))assert(pack[k].includes('Hooah'),l+' Hooah in '+k);}
-  for(const k of Object.keys(pack))assert(k in all,l+'.json has an unknown key '+k);}}
+  for(const k of Object.keys(pack))assert(k in all||k in LATE,l+'.json has an unknown key '+k);
+  for(const [k,v] of Object.entries(LATE))if(typeof pack[k]==='string')assert.equal(ph(pack[k]),ph(v.en),l+' placeholders/HTML in '+k);}}
 const stale=run(true);assert.deepEqual(stale,[],'site tracker out of date, run: node work/input-probe/sync-site-tracker.mjs');
 console.log('PASS tracker UI: site copies in sync, '+TRACKER_KEYS.length+' texts in '+LANGS.length+' languages, every launcher text in every language, no "ranking" left');

@@ -1842,5 +1842,7 @@
 "refreshRateLabel":"Taux de rafraîchissement (Hz)",
 "refreshRateHint":"Le mode d'écran que le jeu original demande en plein écran. Auto garde la valeur d'ArmyOps.ini.",
 "refreshAuto":"Auto (comme dans ArmyOps.ini)",
-"nativeDisplayHint":"Plein écran, résolution et taux de rafraîchissement sont conservés dans ArmyOps.ini sur cet ordinateur, comme dans le jeu original : ce que tu règles dans le jeu reste. Un choix ici est écrit une fois au prochain démarrage."
+"nativeDisplayHint":"Plein écran, résolution et taux de rafraîchissement sont conservés dans ArmyOps.ini sur cet ordinateur, comme dans le jeu original : ce que tu règles dans le jeu reste. Un choix ici est écrit une fois au prochain démarrage.",
+"modeBorderless":"Sans bordure",
+"borderlessHint":"Sans bordure : une fenêtre de la taille de l'écran, sans cadre. Pas de plein écran exclusif, donc réduction, Alt+Tab et changements de résolution restent propres (appli Windows)."
 }

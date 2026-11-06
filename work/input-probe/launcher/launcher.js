@@ -211,7 +211,7 @@ const EXTRA={
  nativeClosed:{en:'Game closed. Welcome back.',pl:'Gra zamknięta. Witaj z powrotem.'},
  nativeRunning:{en:'The game is already running.',pl:'Gra już działa.'},
  nativeNoPort:{en:'This server does not take PC game connections right now.',pl:'Ten serwer nie przyjmuje teraz połączeń z gry na PC.'},
- pcAddress:{en:'PC game',pl:'Gra na PC'},kindMapvote:{en:"Core Gameplay",pl:"Klasyczna rozgrywka"},kindCoop:{en:"Team Play",pl:"Gra zespołowa"},kindFfa:{en:"Free For All",pl:"Każdy na każdego"},kindTest:{en:"Test & Development",pl:"Testy i rozwój"},srvTickHint:{en:"Server tick rate: {n} updates per second",pl:"Tickrate serwera: {n} aktualizacji na sekundę"},favorites:{en:"Favorites",pl:"Ulubione"},favAdd:{en:"Add to favorites",pl:"Dodaj do ulubionych"},favRemove:{en:"Remove from favorites",pl:"Usuń z ulubionych"},favSignIn:{en:"Sign in to save favorites",pl:"Zaloguj się, aby zapisywać ulubione"},
+ pcAddress:{en:'PC game',pl:'Gra na PC'},modeBorderless:{en:'Borderless',pl:'Bez ramki'},borderlessHint:{en:'Borderless: a window the size of the screen without a frame. No exclusive full screen, so minimizing, Alt+Tab and resolution changes stay clean (Windows app).',pl:'Bez ramki: okno wielkości ekranu bez ramki. Bez wyłącznego pełnego ekranu, więc minimalizowanie, Alt+Tab i zmiany rozdzielczości działają czysto (aplikacja Windows).'},kindMapvote:{en:"Core Gameplay",pl:"Klasyczna rozgrywka"},kindCoop:{en:"Team Play",pl:"Gra zespołowa"},kindFfa:{en:"Free For All",pl:"Każdy na każdego"},kindTest:{en:"Test & Development",pl:"Testy i rozwój"},srvTickHint:{en:"Server tick rate: {n} updates per second",pl:"Tickrate serwera: {n} aktualizacji na sekundę"},favorites:{en:"Favorites",pl:"Ulubione"},favAdd:{en:"Add to favorites",pl:"Dodaj do ulubionych"},favRemove:{en:"Remove from favorites",pl:"Usuń z ulubionych"},favSignIn:{en:"Sign in to save favorites",pl:"Zaloguj się, aby zapisywać ulubione"},
  nativeFailed:{en:'The game could not start. Check the game files (Game > Game Files).',pl:'Nie udało się uruchomić gry. Sprawdź pliki gry (Game > Game Files).'},
  desktopUpdateRequired:{en:'A launcher update is required to play: install it from the update window (the app restarts by itself on Windows).',pl:'Aby grać, potrzebna jest aktualizacja launchera: zainstaluj ją z okna aktualizacji (na Windows aplikacja uruchomi się sama).'},
  forgotTitle:{en:'Forgot your password?',pl:'Nie pamiętasz hasła?'},
@@ -824,7 +824,11 @@ const resolveMode=v=>!v||v==='auto'?(typeof NATIVE_SET!=='undefined'&&NATIVE_SET
 const screenRes=()=>{const r=Math.max(1,window.devicePixelRatio||1);const w=Math.round(window.screen.width*r),h=Math.round(window.screen.height*r);return w>=640&&h>=480?w+'x'+h:'';};
 // Refresh rates the original game can ask for (D3D9Drv DesiredRefreshRate); rates above the display's own (the app reports
 // it) are left out. The real list of the display's modes is the Windows helper's job (OWNER-TASKS 33).
-function refreshOpts(){const hz=Number(window.aao285Desktop?.displayHz||0);return [['auto',t('refreshAuto')+(hz?' · '+hz+' Hz':'')],...['60','75','85','100','120','144','165','240'].filter(r=>!hz||Number(r)<=hz+1).map(r=>[r,r+' Hz'])];}
+const DISPLAY_MODES=typeof DESKTOP!=='undefined'&&DESKTOP&&typeof DESKTOP.displayModes==='function'?await DESKTOP.displayModes().catch(()=>null):null;   // Windows app: aao285-run.exe --modes
+function refreshOpts(){const hz=Number(window.aao285Desktop?.displayHz||0)||Number((DISPLAY_MODES?.current||'').split('@')[1]||0);
+ const real=[...new Set((DISPLAY_MODES?.modes||[]).map(m=>String(m.hz)).filter(r=>Number(r)>=50))].sort((a,b)=>b-a);
+ const list=real.length?real:['60','75','85','100','120','144','165','240'].filter(r=>!hz||Number(r)<=hz+1);
+ return [['auto',t('refreshAuto')+(hz?' · '+hz+' Hz':'')],...list.map(r=>[r,r+' Hz'])];}
 function resolutionOpts(){const own=screenRes();const lbl=v=>v.replace('x',' × ')+({'1920x1080':' (Full HD)','2560x1440':' (2K)','3840x2160':' (4K)','3440x1440':' (21:9)','2560x1080':' (21:9)'}[v]||'');
  return [['auto',t('resAuto',{r:autoRes().replace('x',' × ')})],...(own&&!RESOLUTIONS.includes(own)?[[own,t('resolutionScreen',{r:own.replace('x',' × ')})]]:[]),...RESOLUTIONS.map(v=>[v,v==='1024x768'?'resolutionDefault':v===own?t('resolutionScreen',{r:lbl(v)}):lbl(v)]),['ini','from_armyops_ini']];}
 const DEFAULTS={hudOpacity:1,hudAmmo:true,hudWeapon:true,hudGrenades:true,hudHealth:true,hudMedical:true,hudCompass:true,hudRadar:true,hudTimer:true,hudObjectives:true,renderer:'auto',refreshRate:'auto',resolution:'auto',displayMode:'auto',fpsLimit:'auto',textureQuality:'high',brightness:1,contrast:1,gamma:1,
@@ -879,7 +883,7 @@ const SETTINGS_TABS=[
     onpick:v=>$(`#language [data-lang="${v}"]`)?.click()}]},
   {h:'display',rows:[
    {k:'renderer',web:true,type:'select',label:'graphics_engine',hint:'rendererInfo',opts:[['auto','auto_renderer'],['webgpu','WebGPU'],['webgl','WebGL2']]},
-   {k:'displayMode',type:'seg',label:'display_mode',hint:NATIVE_SET?'nativeDisplayHint':'fullscreen_turns_on_when_you_click_play_the_brow',opts:[['auto','modeAuto'],['window','window'],['fullscreen','fullscreen']]},
+   {k:'displayMode',type:'seg',label:'display_mode',hint:NATIVE_SET?'nativeDisplayHint':'fullscreen_turns_on_when_you_click_play_the_brow',opts:[['auto','modeAuto'],['window','window'],['fullscreen','fullscreen'],...(NATIVE_SET&&DESKTOP.platform==='win32'?[['borderless','modeBorderless']]:[])]},
    {k:'resolution',type:'select',label:NATIVE_SET?'nativeResLabel':'render_resolution',hint:NATIVE_SET?'nativeResHint':'resolutionHint',opts:resolutionOpts()},
    ...(NATIVE_SET?[{k:'refreshRate',type:'select',label:'refreshRateLabel',hint:'refreshRateHint',opts:refreshOpts()}]:[]),
    {k:'fpsLimit',web:true,type:'select',label:'frame_limit',hint:'the_browser_can_t_show_more_frames_than_your_mon',opts:[['auto','match_display_default'],['30','30 FPS'],['60','60 FPS'],['90','90 FPS'],['120','120 FPS'],['144','144 FPS']]}]},
@@ -1272,8 +1276,11 @@ function nativeSettings(s){const D=DEFAULTS,set=[],A='ArmyOps.ini',U='User.ini',
  // account carried a browser session's "window" into the app, so the game never started in full screen). They are
  // written only when the player changed them in this launcher since the last native start (aaNativeDisplay, set by the
  // Settings window); "auto" never writes. The app also keeps these keys from its own disk ini (native-game.js prepareIni).
+ const flags={};
+ if(s.displayMode==='borderless'){flags.borderless=true;push(A,W,'StartupFullscreen','False');const own=screenRes();if(/^\d{3,4}x\d{3,4}$/.test(own||'')){const [w,h]=own.split('x');
+  for(const k of ['WindowedViewportX','MenuViewportX'])push(A,W,k,w);for(const k of ['WindowedViewportY','MenuViewportY'])push(A,W,k,h);}}
  if(localStorage.getItem('aaNativeDisplay')==='1'){
-  if(s.displayMode&&s.displayMode!=='auto')push(A,W,'StartupFullscreen',s.displayMode==='fullscreen'?'True':'False');
+  if(s.displayMode&&s.displayMode!=='auto'&&s.displayMode!=='borderless')push(A,W,'StartupFullscreen',s.displayMode==='fullscreen'?'True':'False');
   const res=s.resolution&&s.resolution!=='auto'&&s.resolution!=='ini'?resolveRes(s.resolution):'';
   if(/^\d{3,4}x\d{3,4}$/.test(res)){const [w,h]=res.split('x');
    for(const k of ['WindowedViewportX','FullscreenViewportX','MenuViewportX'])push(A,W,k,w);for(const k of ['WindowedViewportY','FullscreenViewportY','MenuViewportY'])push(A,W,k,h);}
@@ -1293,7 +1300,7 @@ function nativeSettings(s){const D=DEFAULTS,set=[],A='ArmyOps.ini',U='User.ini',
  push(U,'Engine.Player','ConfiguredInternetSpeed',s.networkSpeed==='high'?'25000':'20000');
  for(const [k,keys] of HUD_KEYS)for(const key of keys)push(U,'Engine.PlayerController',key,(s[k]??D[k])?'False':'True');
  push(U,'Engine.HUD','HudOpacity',hudAlpha(s));push(U,'Engine.HUD','bHideHUD','False');
- return {base:s.ini||{},set};}
+ return {base:s.ini||{},set,flags};}
 // The files as the game left them go to the account (only when they changed), for the next start here or in the browser.
 function iniWinDrv(text){const m=/^\[WinDrv\.WindowsClient\]\s*$([\s\S]*?)(?=^\[|(?![\s\S]))/m.exec(String(text||''));const v=k=>((new RegExp('^'+k+'\\s*=\\s*(.*)$','mi')).exec(m?m[1]:'')||[])[1]?.trim();
  return m?{fs:/^true$/i.test(v('StartupFullscreen')||''),x:v('FullscreenViewportX'),y:v('FullscreenViewportY'),wx:v('WindowedViewportX'),wy:v('WindowedViewportY')}:null;}

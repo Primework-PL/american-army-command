@@ -33,13 +33,6 @@ class NativeGame extends EventEmitter{
  async prepareIni(settings,name){
   const base=settings&&typeof settings.base==='object'&&settings.base||{};let files={};
   for(const n of INI_FILES)files[n]=typeof base[n]==='string'&&base[n].trim()?base[n]:this._read(n);
-  // Display settings stay with this computer's ArmyOps.ini, like in the original game (owner, 6 Nov 2026): full screen,
-  // the viewport sizes and the refresh rate from the file on disk win over the account's copy; a value the player just
-  // chose in the launcher comes in settings.set below and still wins.
-  {const disk=(()=>{try{return fs.readFileSync(path.join(this.system,'ArmyOps.ini'),'latin1');}catch{return '';}})();
-   const get=(text,section,key)=>{const m=new RegExp('^\\['+section.replace(/\./g,'\\.')+'\\]\\s*$([\\s\\S]*?)(?=^\\[|(?![\\s\\S]))','m').exec(text);return m?((new RegExp('^'+key+'\\s*=\\s*(.*)$','mi')).exec(m[1])||[])[1]?.trim():undefined;};
-   if(disk&&typeof base['ArmyOps.ini']==='string'&&base['ArmyOps.ini'].trim())for(const [sec,keys] of [['WinDrv.WindowsClient',['StartupFullscreen','WindowedViewportX','WindowedViewportY','FullscreenViewportX','FullscreenViewportY','MenuViewportX','MenuViewportY']],['D3D9Drv.D3D9RenderDevice',['DesiredRefreshRate','OverrideDesktopRefreshRate']]])
-    for(const k of keys){const v=get(disk,sec,k);if(v!==undefined&&/^[\w.\-]{0,64}$/.test(v))files['ArmyOps.ini']=setSectionKey(files['ArmyOps.ini'],sec,k,v);}}
   {const def=this._readDefault('ArmyOps.ini');const paths=(def.match(/^\[Core\.System\][\s\S]*?(?=^\[|(?![\s\S]))/mi)||[''])[0].split(/\r?\n/).filter(l=>/^Paths\s*=/i.test(l));
    if(paths.length)files['ArmyOps.ini']=files['ArmyOps.ini'].replace(/^(\[Core\.System\]\s*$)([\s\S]*?)(?=^\[|(?![\s\S]))/mi,(m,h,body)=>h+'\r\n'+paths.join('\r\n')+'\r\n'+body.split(/\r?\n/).filter(l=>l&&!/^Paths\s*=/i.test(l)).join('\r\n')+'\r\n\r\n');}
   for(const s of Array.isArray(settings&&settings.set)?settings.set:[]){
@@ -85,7 +78,8 @@ class NativeGame extends EventEmitter{
   this.log('native game: start',kind,kind==='server'?`${host}:${port}`:map);
   const opts={cwd:this.system,windowsHide:true,stdio:['ignore','pipe','pipe']};this.crashed=false;
   // Deathmatch / FFA servers (name with "Deathmatch" or "FFA"): aao285-run.exe --ffa makes every other player an enemy
-  const helperArgs=[this.system,...(kind==='server'&&/deathmatch|\bffa\b/i.test(String(label||''))?['--ffa']:[]),url];
+  // --borderless: the launcher's display mode "Borderless" (settings.flags.borderless; owner 6 Nov 2026, OWNER-TASKS 34)
+  const helperArgs=[this.system,...(kind==='server'&&/deathmatch|\bffa\b/i.test(String(label||''))?['--ffa']:[]),...(settings&&settings.flags&&settings.flags.borderless?['--borderless']:[]),url];
   const p=this.proc=this.runner?this.runner.spawn(this.helper,helperArgs,opts):spawn(this.helper,helperArgs,opts);
   p.stdout.on('data',d=>String(d).split(/\r?\n/).filter(Boolean).forEach(l=>this.log('[run]',l)));
   p.stderr.on('data',d=>this.log('[run err]',String(d).trim()));

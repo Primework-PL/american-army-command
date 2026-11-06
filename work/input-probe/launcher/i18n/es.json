@@ -1842,5 +1842,7 @@
 "refreshRateLabel":"Frecuencia de actualización (Hz)",
 "refreshRateHint":"El modo de pantalla que el juego original pide a pantalla completa. Auto mantiene el valor de ArmyOps.ini.",
 "refreshAuto":"Auto (como en ArmyOps.ini)",
-"nativeDisplayHint":"Pantalla completa, resolución y frecuencia se guardan en ArmyOps.ini en este equipo, como en el juego original: lo que ajustes en el juego se mantiene. Una elección aquí se escribe una vez en el próximo inicio."
+"nativeDisplayHint":"Pantalla completa, resolución y frecuencia se guardan en ArmyOps.ini en este equipo, como en el juego original: lo que ajustes en el juego se mantiene. Una elección aquí se escribe una vez en el próximo inicio.",
+"modeBorderless":"Sin bordes",
+"borderlessHint":"Sin bordes: una ventana del tamaño de la pantalla sin marco. Sin pantalla completa exclusiva, así que minimizar, Alt+Tab y los cambios de resolución quedan limpios (app de Windows)."
 }
