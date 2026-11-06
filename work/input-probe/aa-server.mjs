@@ -160,9 +160,10 @@ if(gameUI){
  armyOps=armyOps.replace(/^(\[Engine\.GameEngine\][^\r\n]*)(\r?\n)/m,'$1$2ServerPackages=AAO285UI$2');
 }
 
-const uiOptions=!gameUI?extra:/\?Mutator=/i.test(extra)
- ?extra.replace(/(\?Mutator=)([^?]*)/i,(_,key,value)=>key+value+',AAO285UI.AAOBootstrap')
- :extra+'?Mutator=AAO285UI.AAOBootstrap';
+// No mutator on the URL (6 Nov 2026): any ?Mutator= - even one that does nothing - kept every spawn weapon in
+// WaitingForReplication (no rifle, "Reload", no fire; MAC + PC A/B). game-ui-state.mjs adds AAOBootstrap with
+// GameInfo.AddMutator once the level runs (weapons fine, AAOGameState spawned; MAC test 6 Nov 18:00).
+const uiOptions=extra;
 const graphicsBackend={source:'Dedicated server: no rendering',available:()=>true,createDevice:parameters=>createFixtureDevice(parameters)};
 try{
  const r=await testEngine(read,undefined,{network,graphicsBackend,readSync,extraHeapMB:Number(process.env.AAC_EXTRA_HEAP_MB||512),map:`${map}?game=${game}${uiOptions}?dedicated`,interactive:true,onLog:line=>{log(line);try{watchLog(line);}catch{}},onMatchLog:(file,bytes)=>killFeed?.onMatchLog(file,bytes),iniOverrides:armyOps?{'ArmyOps.ini':armyOps}:{},

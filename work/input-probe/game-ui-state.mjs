@@ -1,7 +1,7 @@
 // Optional native-engine UI bridge. Counts come from STS2 events, never from Score_Kills/Score_Deaths (points).
 // Enabled only with AAC_GAME_UI=1; every client must have the same AAO285UI package before deployment.
 export function createGameUIState({getSession,levelObject,log=()=>{},freeForAll=false}){
- let actor=0,game=0,next=0,lastError='';const events=[];const countries=new Map();
+ let actor=0,game=0,next=0,lastError='',spawnTried=0;const events=[];const countries=new Map();
  const check=r=>{if(!r?.ok)throw new Error(r?.error||'engine call failed');return r;};
  return {
   // Identity producer must capture this exact PRI and PlayerID before resolving the account.
@@ -24,7 +24,13 @@ export function createGameUIState({getSession,levelObject,log=()=>{},freeForAll=
     if(actor!==liveActor){actor=0;}
     if(!actor){
      actor=liveActor;
-     if(!actor)throw new Error('AAOGameState not created by AAOBootstrap');
+          if(!actor&&spawnTried!==g.address){spawnTried=g.address;
+      // AAOBootstrap added AFTER the level started (GameInfo.AddMutator), not on the map URL: with ?Mutator= the game
+      // kept every spawn weapon in WaitingForReplication. Its PostBeginPlay spawns AAOGameState.
+      const r=s.callFunction(g.address,'AddMutator',{mutname:'AAO285UI.AAOBootstrap',bUserAdded:false});
+      log('game UI: AddMutator AAOBootstrap '+(r.ok?'ok':'failed: '+r.error));
+      actor=s.liveObjects('AAOGameState',[]).find(levelObject)?.address||0;}
+     if(!actor)throw new Error('AAOGameState not created');
      log('game UI: replicated state ready');
     }
     // Deathmatch: the Score page shows one shared list (AAOGameState.bFreeForAll, replicated to every client)

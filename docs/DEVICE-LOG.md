@@ -3,6 +3,22 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-06 [MAC] Score table FIXED (rifle + table together): no ?Mutator= on the map URL, AddMutator after level start
+
+Local A/B chain (same HEAD server, Urban_Assault, browser client, spawn at round start; screenshots scratchpad t1-t5):
+1. package as ServerPackage, NO mutator: rifle OK (Single 30/5) -> the package itself is fine.
+2. ?Mutator=AAO285UI.AAOBootstrap that spawns NOTHING: rifle broken -> any mutator on the map URL breaks weapons.
+3. ServerActors=AAO285UI.AAOBootstrap (as Info): rifle OK but our engine never spawned it (no state).
+4. native Actor.Spawn through callFunction: "ok" but no actor.
+5. **GameInfo.AddMutator('AAO285UI.AAOBootstrap') from game-ui-state.mjs once the level runs: rifle OK AND
+   "AAO285 UI: state spawned", "replicated state ready", Esc > Score shows the new table (t5-esc.jpg).**
+Commit below: aa-server.mjs no longer appends ?Mutator=; game-ui-state.mjs calls AddMutator once per level.
+Package = 8382673d... (28,162,129 bytes, layout-fixture build of the unchanged sources, same classes as live v3).
+Deploy plan: package + aa-server.mjs + game-ui-state.mjs to /opt/aac/repo, AAC_GAME_UI=1 back in pl1/pl2.env, restart
+pl1/pl2. Deathmatch runs its own older aa-server.mjs copy (adds ?Mutator=): keep AAC_GAME_UI=0 there until that copy
+gets this change. Scoreboard Preview still uses ?Mutator=AAO285UI.AAOLayoutFixture -> weapons broken there (test only).
+PC: please confirm with playtest.cjs on a passworded test server before / after the deploy (weapon state Idle + table).
+
 ## 2026-11-06 [MAC] LIVE 18:20: new in-game Score table OFF on MapVote / Coop / Deathmatch (rifles back); owner OK
 
 - Owner: "dobra jest moja zgoda". AAC_GAME_UI=0 in /opt/aac/servers/pl1.env, pl2.env and
