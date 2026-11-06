@@ -3,6 +3,31 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-07 [MAC] 00:50: native Score table - a game class in AAO285UI gets the package to native clients (ServerActors does not)
+
+1. ServerActors=AAO285UI.AAOBootstrap (after the stock entries, local dedicated server, console on stdin): the array shows
+   it ("IpDrv.GameSpyQR","DBAuth.DBMBS","AAO285UI.AAOBootstrap"), GameSpyQR and DBMBS spawn, AAOBootstrap does NOT (only the
+   AddMutator one exists, bUserAdded False) and no "Package to CPS test" line for it - the engine logs that line only for
+   the two stock ServerActors packages (AA's signed-package check, Core.dll AGP_CPS.cpp; docs/KILL-FEED.md). ServerPackages
+   lines are parsed (array has AAO285UI) but never produce a loaded linker at Listen either. Dead end; code not kept.
+2. Game class route: AAOGame.uc (class AAOGame extends AGP_GameTeamObjective; empty) added to game-ui/AAO285UI/Classes,
+   built with game-ui/build.py (needs ~/Documents/AAC-dev-scratch/ingame-ui-fonts-venv/bin/python for Pillow; 20 s under
+   Wine) -> AAO285UI.u 28,154,687 B sha256 25a3e6067a8efb8fc79a5810af87572ea9d3fa1f798aeb878f8d5ddf0776998d. Local server
+   with --game AAO285UI.AAOGame: "Game class is 'AAOGame'", state spawned, AddMutator ok. (Local gotcha: files.json in the
+   Codex root must carry the package's real size or test-core throws "Seek bounds" / GObjBeginLoadCount assertions.)
+3. Preview with its own copy of the package + files.json in its cwd (resolveFile looks there first) and --game
+   AAO285UI.AAOGame; the Mac native client (test build copied into System by hand, helper started directly under Wine so
+   the app's file check would not replace it): lsof on ArmyOps.exe lists AAO285UI.u OPEN next to the stock packages,
+   client log clean (no mismatch / CPS line), server: joined, team 0, "Beginning delayed start". So this is the way the
+   package reaches native clients without a URL mutator.
+4. Open: weapons on this route. playtest.cjs bots could not join (one "Open myLevel", no login): browser clients fetch
+   the SHARED raw-files/System/AAO285UI.u (old build, other GUID) - expected mismatch, not a weapons result. The check
+   needs the new package in raw-files + files.json on the VDS (all clients re-download 28 MB) - owner's decision.
+   Also: server classifier says "Modded (game type AAO285UI.AAOGame) · stats not tracked" - our own game class must count
+   as official when this ships (server-control.mjs class rule).
+Restored: Preview = shared package, stock game class, HEAD code, no URL mutator (backups /opt/aac/backup-score-preview-*);
+local Codex root package + files.json as before; Mac test game closed. AAOGame.uc committed (unused until --game is set).
+
 ## 2026-11-06 [PC] 23:40: Terms of service rewritten in full (EN+PL) and deployed
 
 Owner pasted a full ToS of another fan project (nfsmwo.com) as the model: "create something for us based on it". Rewrote

@@ -9,11 +9,16 @@ History belongs in DEVICE-LOG; this file is only "where are we right now" so a c
 
 ## MAC
 
-**23:55 (owner "ok"):** native Score table, next attempt: get AAO285UI into the net package map at Listen without a URL
-mutator. (1) ServerActors=AAO285UI.<Actor subclass> - check on the LOCAL dedicated server (console on stdin) whether the
-actor spawns and whether a native client then opens AAO285UI.u (lsof on the Wine process); (2) if not, add the package
-to GPackageMap from aa-server before Listen, like the mutator path does. Production untouched until it works locally.
-Test state cleaned after the 0.3.4 / Score table tests (DEVICE-LOG [MAC] 22:55, 23:45).
+**00:50 (7 Nov):** native Score table: ROUTE FOUND, weapons still to check (DEVICE-LOG [MAC] 00:50). A game class inside the
+package (AAO285UI.AAOGame extends AGP_GameTeamObjective, started with --game AAO285UI.AAOGame) puts AAO285UI into the net
+package map: the native client opened AAO285UI.u on Preview (lsof), joined, team, round started. Not yet known: weapons
+with this route (the browser bots could not join Preview because the shared raw-files package differs from the test
+build - a GUID mismatch; the Mac native client had the test build copied by hand). Everything restored: Preview on the
+shared package + stock game class, local Codex root as before. To finish the check the new package (build/AAO285UI.u
+sha256 25a3e606...) must replace raw-files/System/AAO285UI.u + files.json size on the VDS (every client re-downloads
+28 MB) and Preview run with --game AAO285UI.AAOGame; then playtest.cjs --server test (weapon state) and a native look.
+Owner's call (shared package). Side effect to fix when adopted: the server classifier reports "Modded (game type
+AAO285UI.AAOGame) · stats not tracked" - allow our own game class as official.
 
 ## PC
 
