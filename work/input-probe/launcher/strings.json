@@ -4934,5 +4934,53 @@
  "gatePlayable": {
   "en": "Play in your browser or in our app on",
   "pl": "Graj w przeglądarce albo w naszej aplikacji na"
+ },
+ "jkTabDM": {
+  "en": "Deathmatch",
+  "pl": "Deathmatch"
+ },
+ "jkDmNone": {
+  "en": "No deathmatch played yet.",
+  "pl": "Jeszcze bez deathmatchu."
+ },
+ "jkDmWins": {
+  "en": "Wins",
+  "pl": "Zwycięstwa"
+ },
+ "jkPodiums": {
+  "en": "Top 3 finishes",
+  "pl": "Miejsca w top 3"
+ },
+ "jkBestMatch": {
+  "en": "Most kills in a match",
+  "pl": "Najwięcej killi w meczu"
+ },
+ "jkKillsMatch": {
+  "en": "Kills per match",
+  "pl": "Kille na mecz"
+ },
+ "jkPlace": {
+  "en": "Place",
+  "pl": "Miejsce"
+ },
+ "jkDmRecent": {
+  "en": "Recent deathmatches",
+  "pl": "Ostatnie deathmatche"
+ },
+ "jkDmMaps": {
+  "en": "Deathmatch maps",
+  "pl": "Mapy deathmatchu"
+ },
+ "jkDmAll": {
+  "en": "Deathmatch stats",
+  "pl": "Statystyki deathmatchu"
+ },
+ "jkHsRate": {
+  "en": "Headshot rate",
+  "pl": "Odsetek headshotów"
+ },
+ "jkDmApart": {
+  "en": "Counted apart from the team modes",
+  "pl": "Liczone osobno od trybów drużynowych"
  }
 }

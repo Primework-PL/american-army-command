@@ -1820,5 +1820,17 @@
 "favorites":"Favorieten",
 "favAdd":"Toevoegen aan favorieten",
 "favRemove":"Verwijderen uit favorieten",
-"favSignIn":"Log in om favorieten op te slaan"
+"favSignIn":"Log in om favorieten op te slaan",
+"jkTabDM":"Deathmatch",
+"jkDmNone":"Nog geen deathmatch gespeeld.",
+"jkDmWins":"Overwinningen",
+"jkPodiums":"Top 3-plaatsen",
+"jkBestMatch":"Meeste kills in een match",
+"jkKillsMatch":"Kills per match",
+"jkPlace":"Plaats",
+"jkDmRecent":"Recente deathmatches",
+"jkDmMaps":"Deathmatch-maps",
+"jkDmAll":"Deathmatch-statistieken",
+"jkHsRate":"Headshotpercentage",
+"jkDmApart":"Apart van de teammodi geteld"
 }

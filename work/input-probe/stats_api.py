@@ -175,7 +175,21 @@ class Stats:
             'medals':medals_mod.compute(s,t,len(maps),pos,u.get('created')),'medalBook':medals_mod.book(s,t,len(maps),pos,u.get('created')),'mapMedalSteps':list(medals_mod.MAP_ROUNDS),'mapMedalIds':[x[0] for x in medals_mod.MAP_MEDALS],
             'longestSession':rec.get('longest',0),'lastTracked':rec.get('lastTracked'),
             'daily':daily,'maps':maps,'matches':sorted(rec.get('matches',[]),key=lambda m:-m.get('at',0))[:50],
-            'coop':side('coop'),'community':side('community'),'imported':s.get('imported')}
+            'coop':side('coop'),'community':side('community'),'imported':s.get('imported'),'ffa':self._ffa(rec)}
+
+    @staticmethod
+    def _ffa(rec):
+        """Deathmatch stats (tracker.py 'ffa', kept apart from everything else): None until a deathmatch was tracked."""
+        f=rec.get('ffa') or {};t=f.get('totals') or {}
+        if not (t.get('seconds') or t.get('kills') or t.get('rounds')):return None
+        n=lambda d,k:int(d.get(k,0) or 0)
+        maps=sorted(({'map':m,'kills':n(v,'kills'),'deaths':n(v,'deaths'),'kd':aac_stats.kd(n(v,'kills'),n(v,'deaths')),'matches':n(v,'rounds'),
+                      'seconds':n(v,'seconds'),'bestMatch':n(v,'bestRound'),'lastAt':v.get('lastAt')} for m,v in (f.get('maps') or {}).items()),key=lambda x:(-x['kills'],-x['seconds']))
+        matches=sorted(f.get('matches') or [],key=lambda m:-m.get('at',0))[:20]
+        return {'kills':n(t,'kills'),'deaths':n(t,'deaths'),'kd':aac_stats.kd(n(t,'kills'),n(t,'deaths')),'matches':n(t,'rounds'),'wins':n(t,'wins'),
+                'seconds':n(t,'seconds'),'score':n(t,'score'),'bestMatch':n(t,'bestRound'),'headshots':n(t,'headshots'),'grenadeKills':n(t,'grenadeKills'),
+                'multi3':n(t,'multi3'),'multi5':n(t,'multi5'),'multi10':n(t,'multi10'),
+                'podiums':sum(1 for m in f.get('matches') or [] if m.get('place') and m['place']<=3),'maps':maps,'recent':matches}
 
     def ranking(self,tab='players',period='all',country='',map_name='',q='',page=1,me=None,now=None):
         now=now or time.time()

@@ -1820,5 +1820,17 @@
 "favorites":"Favoritos",
 "favAdd":"Añadir a favoritos",
 "favRemove":"Quitar de favoritos",
-"favSignIn":"Inicia sesión para guardar favoritos"
+"favSignIn":"Inicia sesión para guardar favoritos",
+"jkTabDM":"Deathmatch",
+"jkDmNone":"Todavía no ha jugado deathmatch.",
+"jkDmWins":"Victorias",
+"jkPodiums":"Top 3",
+"jkBestMatch":"Más bajas en una partida",
+"jkKillsMatch":"Bajas por partida",
+"jkPlace":"Puesto",
+"jkDmRecent":"Deathmatch recientes",
+"jkDmMaps":"Mapas de deathmatch",
+"jkDmAll":"Estadísticas de deathmatch",
+"jkHsRate":"Porcentaje de disparos a la cabeza",
+"jkDmApart":"Se cuenta aparte de los modos por equipos"
 }

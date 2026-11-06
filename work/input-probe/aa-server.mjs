@@ -202,7 +202,8 @@ const trackerRead=()=>{const names=readProp('PlayerReplicationInfo','PlayerName'
  const title=[...readProp('LevelInfo','Title').entries()].filter(([o])=>!/^Entry\./i.test(o)).map(([,v])=>v)[0]||map.replace(/_/g,' ');
  const players=[...names.entries()].filter(([o])=>!/^Entry\./i.test(o)).map(([o,name])=>({name:name.trim(),spectator:spec.get(o)==='True',bot:bot.get(o)==='True',
   cum:{...Object.fromEntries(Object.entries(CUM).map(([k,key])=>[key,Number(cum[k].get(o))||0])),...(({best,...c})=>c)(roundStats.of(name.trim()))},best:roundStats.of(name.trim()).best}));
- return {server:serverName,address,map:title,players,config:control.publishInfo().config};};
+ // mode 'ffa': a deathmatch server; tracker.py keeps its stats apart (owner, 6 Nov 2026)
+ return {server:serverName,address,map:title,players,config:control.publishInfo().config,...(ffaOn()?{mode:'ffa'}:{})};};
 if(trackerKey)setInterval(async()=>{try{const report=trackerRead();if(!report||!report.players.length)return;
   const res=await fetch(trackerUrl,{method:'POST',headers:{'Content-Type':'application/json','X-Tracker-Key':trackerKey},body:JSON.stringify(report)});
   if(!res.ok)log('tracker: HTTP '+res.status);}catch(e){log('tracker: '+e.message);}},15000).unref?.();

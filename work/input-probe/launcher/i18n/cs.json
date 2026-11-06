@@ -1820,5 +1820,17 @@
 "favorites":"Oblíbené",
 "favAdd":"Přidat do oblíbených",
 "favRemove":"Odebrat z oblíbených",
-"favSignIn":"Přihlas se pro ukládání oblíbených"
+"favSignIn":"Přihlas se pro ukládání oblíbených",
+"jkTabDM":"Deathmatch",
+"jkDmNone":"Zatím žádný deathmatch.",
+"jkDmWins":"Výhry",
+"jkPodiums":"Umístění v top 3",
+"jkBestMatch":"Nejvíc killů v zápase",
+"jkKillsMatch":"Killy na zápas",
+"jkPlace":"Místo",
+"jkDmRecent":"Poslední deathmatche",
+"jkDmMaps":"Mapy deathmatche",
+"jkDmAll":"Statistiky deathmatche",
+"jkHsRate":"Podíl headshotů",
+"jkDmApart":"Počítáno odděleně od týmových režimů"
 }

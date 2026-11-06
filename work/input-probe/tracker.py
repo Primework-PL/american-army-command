@@ -28,7 +28,11 @@ MAX_GAP=60          # seconds of playtime credited per read at most (a stalled s
 MATCHES_KEPT=50
 CUM_KEYS={'total':'score','kills':'kills','deaths':'deaths','objectives':'objectives','leadership':'leader','wins':'wins','roe':'roe','rounds':'rounds',
           # medals (aa-server round-stats.mjs, from the kill events): headshot kills, grenade kills, rounds with 3+ / 5+ / 10+ kills
-          'hs':'headshots','gren':'grenadeKills','k3':'multi3','k5':'multi5','k10':'multi10'}
+          'hs':'headshots','gren':'grenadeKills','k3':'multi3','k5':'multi5','k10':'multi10',
+          # deathmatch kills / deaths from the kill feed (round-stats.mjs fk / fd): in a free-for-all everyone is on one team, so
+          # the engine's own _cumKills do not count them
+          'fk':'ffaKills','fd':'ffaDeaths'}
+FFA_MATCHES_KEPT=20
 
 def _day(ts):return datetime.datetime.fromtimestamp(ts,datetime.timezone.utc).strftime('%Y-%m-%d')
 
@@ -57,8 +61,12 @@ class Tracker:
         active=[p for p in players if not p.get('spectator') and not p.get('bot')]
         counting=len(active)>=self.min_players;today=_day(now);written=0
         with_bots=any(p.get('bot') for p in players) or is_bot_map(map_name)
+        # Deathmatch (owner, 6 Nov 2026: tracked, its stats kept apart): a free-for-all server reports mode 'ffa'. Everything
+        # goes to the player's own 'ffa' record (totals, maps, matches, wins), never to the main totals, days, maps, match
+        # history, ranking or honor.
+        ffa=report.get('mode')=='ffa'
         with self.stats.lock,self.lock:
-            seen=set();moved=[]
+            seen=set();moved=[];ffa_ended=[]
             for p in active:
                 pid,username=self._account(p['name'])
                 if not pid:continue
@@ -69,12 +77,30 @@ class Tracker:
                     self.round[key]={'at':now,'score':0,'kills':0,'deaths':0,'seconds':0}
                     continue
                 gain={CUM_KEYS[k]:cum[k]-prev['cum'][k] for k in CUM_KEYS} if counting else {}
+                if not ffa:gain.pop('ffaKills',None);gain.pop('ffaDeaths',None)
                 seconds=max(0,min(MAX_GAP,int(now-prev['at'])))
                 rec=self.stats.data['players'].setdefault(pid,{})
                 if rec.get('legacy') and not getattr(self.stats,'legacy',False):
                     # Imported AATracker history is not counted: the first real round starts a fresh record (the old one
                     # is kept under 'aatracker' in case the owner ever turns AAC_AATRACKER_LEGACY back on).
                     rec=self.stats.data['players'][pid]={'aatracker':rec}
+                if ffa:
+                    g={k:v for k,v in gain.items() if k not in ('kills','deaths','wins','ffaKills','ffaDeaths')}
+                    if gain:g['kills']=gain.get('ffaKills',0);g['deaths']=gain.get('ffaDeaths',0)
+                    f=rec.setdefault('ffa',{});self._add(f.setdefault('totals',{}),g,seconds)
+                    fm=f.setdefault('maps',{}).setdefault(map_name,{});self._add(fm,g,seconds);fm['lastAt']=int(now)
+                    best=int(p.get('best') or 0) if counting else 0
+                    if best>0:
+                        for t_ in (f['totals'],fm):t_['bestRound']=max(int(t_.get('bestRound',0) or 0),best)
+                    rec['lastTracked']={'at':int(now),'server':server,'map':map_name}
+                    r=self.round.setdefault(key,{'at':now,'score':0,'kills':0,'deaths':0,'seconds':0})
+                    for k in ('score','kills','deaths'):r[k]+=g.get(k,0)
+                    r['seconds']+=seconds
+                    if gain.get('rounds',0)>0:
+                        ffa_ended.append((f,{'at':int(now),'server':server,'map':map_name,'with':[q['name'] for q in active if q is not p][:15],
+                            'score':r['score'],'kills':r['kills'],'deaths':r['deaths'],'seconds':r['seconds']}))
+                        self.round[key]={'at':now,'score':0,'kills':0,'deaths':0,'seconds':0}
+                    written+=1;continue
                 if with_bots:self._add(rec.setdefault('bots',{}),gain,seconds)
                 else:
                     self._add(rec.setdefault('totals',{}),gain,seconds)
@@ -103,6 +129,12 @@ class Tracker:
                     self.round[key]={'at':now,'score':0,'kills':0,'deaths':0,'seconds':0}
                 written+=1
                 if counting and not with_bots:moved.append(pid)
+            # a finished deathmatch: places by kills (fewer deaths first on a tie); the first place with a kill is a win
+            ffa_ended.sort(key=lambda x:(-x[1]['kills'],x[1]['deaths']))
+            for i,(f,m) in enumerate(ffa_ended):
+                m['place']=i+1;m['players']=len(ffa_ended);m['win']=i==0 and m['kills']>0
+                if m['win']:f['totals']['wins']=f['totals'].get('wins',0)+1
+                f.setdefault('matches',[]).insert(0,m);del f['matches'][FFA_MATCHES_KEPT:]
             for key in [k for k in self.last if k[0]==server and k not in seen]:
                 self.last.pop(key,None);self.round.pop(key,None)
             if moved and self.on_progress:

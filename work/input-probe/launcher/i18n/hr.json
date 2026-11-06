@@ -1820,5 +1820,17 @@
 "favorites":"Favoriti",
 "favAdd":"Dodaj u favorite",
 "favRemove":"Ukloni iz favorita",
-"favSignIn":"Prijavi se za spremanje favorita"
+"favSignIn":"Prijavi se za spremanje favorita",
+"jkTabDM":"Deathmatch",
+"jkDmNone":"Još nema odigranog deathmatcha.",
+"jkDmWins":"Pobjede",
+"jkPodiums":"Plasmani u top 3",
+"jkBestMatch":"Najviše killova u meču",
+"jkKillsMatch":"Killovi po meču",
+"jkPlace":"Mjesto",
+"jkDmRecent":"Nedavni deathmatchevi",
+"jkDmMaps":"Deathmatch mape",
+"jkDmAll":"Deathmatch statistika",
+"jkHsRate":"Udio headshotova",
+"jkDmApart":"Broji se odvojeno od timskih načina"
 }
