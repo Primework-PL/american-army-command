@@ -28,6 +28,4 @@ whether Deathmatch / Scoreboard Preview should get the tracker key (official + t
 
 ## PC
 
-**20:10:** Windows 0.3.3 released (Borderless mode, real Hz list, MAC's ini-first display settings); VDS rebooted for the
-kernel; tests green on the VDS. Next on the PC: minimize-freeze repro (34) on exclusive full screen, translations of the 31
-EN/PL-only texts. Waiting for the owner: 2FA / admin IP / off-site backups; a click-through of Settings > Display in 0.3.3.
+**Please now:** apply /root/dep4.tar on the VDS + aac-safe-restart aac-launcher --wait (DEVICE-LOG 6 Nov "PLEASE DEPLOY"); then the Windows check of fullscreen-from-ini and the Hz picker; fix test-aatracker-import.py line 79 (ranking lists every account).
