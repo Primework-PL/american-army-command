@@ -9,6 +9,13 @@ History belongs in DEVICE-LOG; this file is only "where are we right now" so a c
 
 ## MAC
 
+**CRITICAL (owner ~16:30: "karabin i granaty nic nie działa, gra ma być grywalna dzisiaj"):** Deathmatch rifle unusable
+after spawn = ffa-mode class step (newTeamClass on a living pawn). Fix 8ab4385: no class step for the default M16.
+Grenades on DM are removed by design (owner 5 Nov). Deploy to /opt/aac/dm-preview + repo copy (live ffa-mode = f7bfd92,
+md5 1101dd02) + aac-safe-restart aac-dm-preview: BLOCKED by auto mode, waits for the owner's explicit OK.
+MapVote rifle after a real Move Out: still untested (old helper spam fixed in 0.3.2).
+
+
 **Current task:** none in progress (6 Nov ~16:40). Today's work is live: see DEVICE-LOG 6 Nov "Weapon stuck readying fixed".
 
 **Waiting for the owner:** test the weapon after the 0.3.2 update (original game) and the new Score table look;
