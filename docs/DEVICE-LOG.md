@@ -3,6 +3,22 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-06 [PC] 22:13 owner's 0.3.4 run: full screen starts (real click), resolution change in game -> Critical Error (34)
+
+- Owner joined MapVote from the app by hand: ArmyOps.log "Enter SetRes: 1920x1080 Fullscreen 1" - full screen from the ini
+  works with a real click. My "Fullscreen 0" runs were the automation (no input, no foreground right); not a player problem.
+  The helper's foreground attempts (previous entry) can stay as they are; no further work on that.
+- Then Settings > Video > Resolution 1280x1024 in the game: "Enter SetRes: 1280x1024 Fullscreen 1" -> "Critical: Error setting
+  display mode: CreateDevice failed (D3DERR_INVALIDCALL)" -> crash (screenshots asasas.png / asass2.png). The mode exists on
+  the display (1280x1024 at 48-240 Hz per --modes; desktop 1920x1080@240), ini D3D9 DesiredRefreshRate 60, Override False,
+  UseVSync True. So this is the OWNER-TASKS 34 bug itself: the 2.8.5 D3D9 driver cannot recreate the exclusive device for a
+  new resolution on this Windows 11 / RX 7900 XTX. Not reproduced by the ini (it keeps 1920x1080 after the crash).
+- Workarounds available today: pick the resolution in the launcher (written to ArmyOps.ini for the next start) instead of
+  in the game, or the Borderless mode (a window: the engine resizes instead of recreating an exclusive device).
+- Next (PC): reproduce with the helper on Preview, compare UseTripleBuffering / ReduceMouseLag / UseVSync / DesiredRefresh
+  variants and the windowed path; if the exclusive path cannot be fixed, make the in-game resolution change restart the
+  viewport windowed or steer players to the launcher setting (hint text in the game Settings is not ours to change).
+
 ## 2026-11-06 [PC] 21:36: desktop 0.3.4 LIVE on every platform (owner: "switch")
 
 - latest.json: version / winVersion / macVersion / linuxVersion 0.3.4, required, urls + sha256 of the five files (= the

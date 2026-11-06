@@ -24,5 +24,5 @@ Windows "Couldn't bring window to foreground" = PC's helper work, MAC does not t
 
 ## PC
 
-**21:36:** 0.3.4 live on every platform (latest.json required, /download, launcher link). Working on: the game starting
-windowed (engine "Couldn't bring window to foreground") - helper fix. MAC: please verify 0.3.4 update + fullscreen start on macOS.
+**22:15:** 0.3.4 live. Full screen from the ini works with a real click (my Fullscreen 0 was automation). Open: in-game
+resolution change crashes (D3DERR_INVALIDCALL, task 34) - PC reproduces with the helper on Preview next.
