@@ -71,11 +71,93 @@ for i in range(7):
         cross.putpixel((x,i),(154,163,173,255))
 cross.save(OUT/'DeadCross.tga')
 imports.append('#exec TEXTURE IMPORT NAME=DeadCross FILE="Textures\\DeadCross.tga" GROUP="UI" MIPS=OFF FLAGS=2')
+# Use the actual launcher brand, not the placeholder from the design.
+Image.open(HERE.parent/'launcher/assets/img/aao285-emblem.png').convert('RGBA').resize((128,128), Image.Resampling.LANCZOS).save(OUT/'BrandSquare.tga')
+imports.append('#exec TEXTURE IMPORT NAME=BrandSquare FILE="Textures\\BrandSquare.tga" GROUP="UI" MIPS=OFF FLAGS=2')
+# Owner's current fallback is the launcher's soldier, not a generated initial.
+avatar = Image.open(HERE.parent/'launcher/assets/img/default-avatar.jpg').convert('RGBA').resize((256,256), Image.Resampling.LANCZOS)
+mask = Image.new('L', (256,256)); ImageDraw.Draw(mask).rounded_rectangle((0,0,255,255), radius=43, fill=255)
+avatar.putalpha(mask)
+avatar.resize((128,128), Image.Resampling.LANCZOS).save(OUT/'DefaultAvatar.tga')
+imports.append('#exec TEXTURE IMPORT NAME=DefaultAvatar FILE="Textures\\DefaultAvatar.tga" GROUP="UI" MIPS=OFF FLAGS=2')
+# Supersampled SVG-equivalent arcs: radius20, stroke4, round caps, 46px viewbox.
+# Each cell represents 1% progress; cell100 also supplies the full background track.
+import math
+atlas=Image.new('RGBA',(1024,512))
+for percent in range(101):
+    frame=Image.new('RGBA',(256,256)); d=ImageDraw.Draw(frame); scale=256/46
+    if percent:
+        pts=[((23+20*math.cos(math.radians(-90+3.6*percent*j/(percent*4))))*scale,
+              (23+20*math.sin(math.radians(-90+3.6*percent*j/(percent*4))))*scale) for j in range(percent*4+1)]
+        d.line(pts,fill='white',width=round(4*scale),joint='curve')
+        for x,y in (pts[0],pts[-1]):d.ellipse((x-2*scale,y-2*scale,x+2*scale,y+2*scale),fill='white')
+    atlas.paste(frame.resize((64,64),Image.Resampling.LANCZOS),((percent%16)*64,(percent//16)*64))
+atlas.save(OUT/'RankedRing.tga')
+imports.append('#exec TEXTURE IMPORT NAME=RankedRing FILE="Textures\\RankedRing.tga" GROUP="UI" MIPS=OFF FLAGS=2')
 uc = '''// Generated from the owner's scoreboard reference SVGs. No mock round values.
 class AAOArt extends Object;
 ''' + '\n'.join(imports) + '''
 var FinalBlend TeamBlend[2], RoleBlend[3];
-var FinalBlend DeadBlend;
+var FinalBlend DeadBlend, BrandBlend, AvatarBlend, RingBlend;
+static function DrawRankedRing(Canvas C, float X, float Y, float Progress, color Tint)
+{
+ local byte OldStyle;
+ local color OldColor;
+ local int Frame;
+ if (default.RingBlend == None)
+ {
+  default.RingBlend = new class'FinalBlend';
+  default.RingBlend.Material = Texture'AAO285UI.UI.RankedRing';
+  default.RingBlend.FrameBufferBlending = FB_AlphaBlend;
+  default.RingBlend.ZWrite = false;
+  default.RingBlend.ZTest = false;
+ }
+ OldStyle=C.Style; OldColor=C.DrawColor; C.Style=1;
+ C.DrawColor=class'Canvas'.static.MakeColor(255,255,255,20);
+ C.SetPos(X,Y); C.DrawTile(default.RingBlend,46,46,256,384,64,64);
+ Frame=Clamp(int(Progress*100+0.5),0,100);
+ if (Frame>0)
+ {
+  C.DrawColor=Tint; C.SetPos(X,Y);
+  C.DrawTile(default.RingBlend,46,46,(Frame%16)*64,(Frame/16)*64,64,64);
+ }
+ C.Style=OldStyle; C.DrawColor=OldColor;
+}
+
+static function DrawBrand(Canvas C, float X, float Y, float Size)
+{
+ local byte OldStyle;
+ local color OldColor;
+ if (default.BrandBlend == None)
+ {
+  default.BrandBlend = new class'FinalBlend';
+  default.BrandBlend.Material = Texture'AAO285UI.UI.BrandSquare';
+  default.BrandBlend.FrameBufferBlending = FB_AlphaBlend;
+  default.BrandBlend.ZWrite = false;
+  default.BrandBlend.ZTest = false;
+ }
+ OldStyle=C.Style; OldColor=C.DrawColor;
+ C.Style=1; C.DrawColor=class'Canvas'.static.MakeColor(255,255,255,255);
+ C.SetPos(X,Y); C.DrawTile(default.BrandBlend,Size,Size,0,0,128,128);
+ C.Style=OldStyle; C.DrawColor=OldColor;
+}
+static function DrawDefaultAvatar(Canvas C, float X, float Y, float Size)
+{
+ local byte OldStyle;
+ local color OldColor;
+ if (default.AvatarBlend == None)
+ {
+  default.AvatarBlend = new class'FinalBlend';
+  default.AvatarBlend.Material = Texture'AAO285UI.UI.DefaultAvatar';
+  default.AvatarBlend.FrameBufferBlending = FB_AlphaBlend;
+  default.AvatarBlend.ZWrite = false;
+  default.AvatarBlend.ZTest = false;
+ }
+ OldStyle=C.Style; OldColor=C.DrawColor;
+ C.Style=1; C.DrawColor=class'Canvas'.static.MakeColor(255,255,255,255);
+ C.SetPos(X,Y); C.DrawTile(default.AvatarBlend,Size,Size,0,0,128,128);
+ C.Style=OldStyle; C.DrawColor=OldColor;
+}
 static function DrawDeadCross(Canvas C, float X, float Y)
 {
  local byte OldStyle;

@@ -13,6 +13,39 @@ Only after the owner approves its look, apply the same visual style to **Weapon 
 in-game menu sections**. Preserve the game's existing navigation and bindings; exact F-key mappings must be
 verified rather than assumed. The in-game kill feed is deferred; it is no longer the automatic next task.
 
+### Server favorites / remove Battle Buddy — owner, latest amendment
+
+Remove Battle Buddy entirely from the new native menu, including footer and selection plumbing.
+Keep Add to Favorites for servers. Replace Servers All / Official / Community segmented filter with
+one Favorites toggle and saved-count badge: off shows all, on shows favorites. Favorites must share
+account state across browser/launcher; connect native favorite action rather than creating unrelated lists.
+Status: native removal, account storage/API and Servers Favorites toggle/count built; local UI verification, native bridge and cross-client tests pending.
+
+### Player card replacement — owner package, 5 Nov 2026
+
+New source: design/player-card/README.md and data-contract.md; full extracted reference at
+/Users/pracaai/Documents/AAC-dev-scratch/player-card-reference/aao285-player-card on MAC.
+Supersedes previous card: 432px width, 120px compact /150px regular anchor,60px avatar with24x16flag,
+name/staff/rank/separate Honor, tracker all-time tiles and ranked level; hide missing tracker data.
+Owner amendment: use the actual launcher square aao285-emblem.png in the scoreboard header.
+Player cards must synchronize custom account avatars, including changes and removal; missing or failed
+images fall back to the current launcher default-avatar.jpg soldier image, not reference initials.
+Logo and default avatar are built locally; dynamic profile images are not implemented or visually verified.
+Only Mute voice / Vote kick / Report actions; no Battle Buddy/Jacket/Message/admin actions inside card.
+Report expands in-card, multiselect reasons, authoritative send status and once-per-match limit.
+Live local voice indicators and authoritative vote strip required. Native engine in both clients remains mandatory.
+English-only owner decision remains; package Polish option deferred. CLASS heading explicitly requested.
+Blur28px/saturation is not implemented; owner informed before new changes, not substituted with darkening.
+Status: doing. Header/interaction changes built first; service integration and native runtime visual verification pending.
+
+### Scoreboard refinement — 5 Nov 2026
+
+Owner amendment at23:18: restore per-team Alive x/y, keep TOTAL removed.
+Align the emblem/round-win number at the first player row (top of roster),
+with the team name and Alive below, rather than vertically centering the group.
+Implemented and visually verified locally at1680x1050 with full rosters;
+compact/short-roster checks and owner review pending.
+
 ### Scope clarification — 5 Nov 2026, global native menu
 
 The supplied in-game GUI design applies to the entire menu: Score, Weapon Class, Team, Map, Server Info,
@@ -29,7 +62,7 @@ changes. Verify normal and compact sizes, long names/full rosters, cards near sc
 | 2 | Join from the launcher without the original AA login screen and its music, as smooth as possible | PC | **doing** | Music off while joining: live. The loading screen as MainMenuClass (f950379) is WITHDRAWN (4 Nov 23:07): +JunK+ got a black screen and a Critical Error after joining; every native start writes the original AAMainMenu back (launcher.js live, Classic 0.1.6). Hiding the AA menu needs another way (e.g. keep the game window hidden until the loading screen). |
 | 3 | Map vote: `maplist` (numbered), `votemap <n or name>`, `yes`; more than half of the players (22 -> 12); server name "Multiplayer" -> "MapVote" | PC + MAC | **live** | Live 4 Nov 23:38 on Official #1 "AAO285.gg | MapVote | Official Server #1" (PC vote logic map-vote.mjs + MAC chat hook 01eeac7). Owner: try maplist / votemap / yes with players. |
 | 4 | Kill feed with icons top right (CS style) INSIDE the game, replacing the game's own death messages, in our style (owner 5 Nov) | MAC (+PC native test) | **later** | Deferred by owner on 5 Nov: scoreboard first, then approval of its style. Server events live (MAC 01eeac7, /api/kills) and a browser HTML overlay (PC f36a6b4) as a stopgap. Owner wants it drawn by the game HUD instead of its death messages, in browser and native clients: plan in DEVICE-LOG 5 Nov "Owner: NO overlay". |
-| 5 | New scoreboard like CS2/CS:GO in our style, INSIDE the game: it replaces the Esc > Score page (owner 5 Nov: no overlay) | MAC (+PC native hook/test) | **doing** | Local browser Esc > Score now loads and draws AAO285UI.AAOScore (5 Nov); native hook, scoring and deployment still pending. Browser F1 table exists (7f58235) but the owner wants the game's own Score page replaced, in browser and native clients. Desktop 0.2.3 overlay NOT to be released. Plan in DEVICE-LOG 5 Nov "Owner: NO overlay": new UnrealScript Score page package, AAGameMenu patched to use it, rank icons 25..50 known to native clients; no avatar photos inside the engine. |
+| 5 | New scoreboard like CS2/CS:GO in our style, INSIDE the game: it replaces the Esc > Score page (owner 5 Nov: no overlay) | MAC (+PC native hook/test) | **doing** | Local browser Esc > Score now loads and draws AAO285UI.AAOScore (5 Nov); native hook, scoring and deployment still pending. Browser F1 table exists (7f58235) but the owner wants the game's own Score page replaced, in browser and native clients. Desktop 0.2.3 overlay NOT to be released. Plan in DEVICE-LOG 5 Nov "Owner: NO overlay": new UnrealScript Score page package, AAGameMenu patched to use it, rank icons 25..50 known to native clients; custom profile avatars inside the engine are now explicitly required by the owner; dynamic image integration is pending. |
 | 6 | Scoreboard rank icon for every player; owner/dev rank icon AND DEV icon; no ADMIN/MOD icons | MAC | **live** | DEV icon (_Group 1) live since 20:30. One Group slot per player: MAC agent checks a second slot or combined rank+DEV textures. |
 | 7 | Windows XP must play the same as Windows 10 | PC | **live** | AAO285 Classic 0.1.5 on /download (0.1.1-0.1.3 did not start on XP: two manifests; fixed 837aa5e); owner tests on his real XP PC. |
 | 8 | Settings in Classic like ours or better (graphics, sound, ini upload) | PC | **live** | Tabs Video/Audio/Controls/Game/.ini/Game files; 0.1.2 adds Auto and game-menu read-back. |

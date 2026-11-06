@@ -160,11 +160,29 @@ export function createWebGPUBackend(canvas,gpu,{events=cappedLog(),log=()=>{}}={
    // Only the bytes locked since the last upload (whole buffer the first time), widened to 4-byte alignment.
    const d=e.version<0?null:resource.dirty;let lo=0,hi=size;if(d){lo=d.lo&~3;hi=Math.min(size,(d.hi+3)&~3);}
    resource.dirty=null;
-   if(e.usedSubmit===submitId&&lo<e.usedHi&&hi>e.usedLo){retire('buffer',e.buffer,e.size,e.usage);e.buffer=newBuffer(e.size,e.usage);e.usedSubmit=-1;lo=0;hi=size;}
+   // A partial snapshot has no valid bytes outside its recorded interval.
+   // On a new version, conservatively rebuild it unless the overlap path below
+   // creates another independent snapshot for this draw.
+   if(e.partial){lo=0;hi=size;e.partial=false;}
+   if(e.usedSubmit===submitId&&lo<e.usedHi&&hi>e.usedLo){
+    retire('buffer',e.buffer,e.size,e.usage);e.buffer=newBuffer(e.size,e.usage);e.usedSubmit=-1;
+    // Preserve prior draws with a fresh buffer, but copy only what this draw reads.
+    lo=Math.max(0,(lo0|0)&~3);hi=Math.min(size,hi0===undefined?size:(Math.ceil(hi0)+3)&~3);
+    e.partial=true;e.validLo=lo;e.validHi=hi;
+   }
    if(hi>lo){if(hi>resource.size){const pad=new Uint8Array(hi-lo);pad.set(new Uint8Array(heap,resource.memory+lo,resource.size-lo));queue.writeBuffer(e.buffer,lo,pad);}
     else queue.writeBuffer(e.buffer,lo,heap,resource.memory+lo,hi-lo);}
    e.version=version;}
   const ulo=Math.max(0,lo0|0),uhi=Math.min(size,hi0===undefined?size:Math.ceil(hi0));
+  if(e.partial){
+   // Another draw may read more of the same unchanged version. Upload that
+   // missing interval before submit; already-recorded draws see identical bytes.
+   const lo=ulo&~3,hi=Math.min(size,(uhi+3)&~3);
+   const upload=(a,b)=>{if(b<=a)return;if(b>resource.size){const pad=new Uint8Array(b-a);pad.set(new Uint8Array(heap,resource.memory+a,Math.max(0,resource.size-a)));queue.writeBuffer(e.buffer,a,pad);}else queue.writeBuffer(e.buffer,a,heap,resource.memory+a,b-a);};
+   if(lo<e.validLo)upload(lo,e.validLo);
+   if(hi>e.validHi)upload(e.validHi,hi);
+   e.validLo=Math.min(lo,e.validLo);e.validHi=Math.max(hi,e.validHi);
+  }
   if(e.usedSubmit!==submitId){e.usedSubmit=submitId;e.usedLo=ulo;e.usedHi=uhi;}else{if(ulo<e.usedLo)e.usedLo=ulo;if(uhi>e.usedHi)e.usedHi=uhi;}
   return e.buffer;
  }

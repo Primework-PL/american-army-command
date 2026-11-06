@@ -23,6 +23,20 @@ except AccountError as e:assert e.status==401
 tk=a.game_ticket(t)
 try:a.redeem_ticket('Druh',tk);raise SystemExit('ticket for another user')
 except AccountError:pass
+# Server favorites are account-scoped, idempotent and survive reloads.
+assert a.server_favorites(t)==[]
+assert a.server_favorites(t,'EXAMPLE.com:01716',True)==['example.com:1716']
+assert a.server_favorites(t,'example.com:1716',True)==['example.com:1716']
+assert a.server_favorites(td)==[]
+assert a.server_favorites(td,'example.com:1718',True)==['example.com:1718']
+for endpoint,enabled in [('example.com:0',True),('example.com:65536',True),('bad/path:1716',True),('example.com:1716','yes')]:
+ try:a.server_favorites(t,endpoint,enabled);raise AssertionError('invalid favorite accepted')
+ except AccountError as e:assert e.status==400
+reloaded=Accounts(os.path.join(d,'a.json'))
+rt=reloaded.login('Sgt_Test','haslo1234')
+assert reloaded.server_favorites(rt)==['example.com:1716']
+assert a.server_favorites(t,'example.com:1716',False)==[]
+assert a.server_favorites(td)==['example.com:1718']
 a.logout(t)
 try:a.user(t);raise SystemExit('session survived logout')
 except AccountError:pass

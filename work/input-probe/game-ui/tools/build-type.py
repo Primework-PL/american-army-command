@@ -25,7 +25,14 @@ STYLES = [('Body', 'inter-latin-500-normal', 14),
           ('Button', 'barlow-condensed-latin-700-normal', 15),
           ('TabCompact', 'barlow-condensed-latin-700-normal', 14),
           ('ButtonCompact', 'barlow-condensed-latin-700-normal', 13),
-          ('ColumnLabel', 'barlow-condensed-latin-600-normal', 11)]
+          ('ColumnLabel', 'barlow-condensed-latin-600-normal', 11),
+          ('CardNumber', str(ROOT/'design/player-card/assets/fonts/ibm-plex-mono-latin-600-normal'), 20),
+          ('CardLabel', str(ROOT/'design/player-card/assets/fonts/inter-latin-400-normal'), 12),
+          ('CardRank', str(ROOT/'design/player-card/assets/fonts/inter-latin-400-normal'), 13),
+          ('CardRankedLabel', 'barlow-condensed-latin-600-normal', 10),
+          ('CardLevel', 'barlow-condensed-latin-700-normal', 17),
+          ('CardRingNumber', str(ROOT/'design/player-card/assets/fonts/ibm-plex-mono-latin-600-normal'), 19),
+          ('CardHonor', str(ROOT/'design/player-card/assets/fonts/ibm-plex-mono-latin-600-normal'), 12)]
 # ASCII covers the English UI. Unsupported player-name glyphs must use the engine font.
 FIRST, LAST = 32, 126
 manifest = {'first': FIRST, 'last': LAST, 'styles': []}
@@ -170,5 +177,6 @@ static function Draw(Canvas C, string S, float X, float Y, int Face, color Ink, 
 defaultproperties
 {
 ''' + '\n'.join(defaults) + '\n}\n'
+uc = uc.replace('[13]', f'[{len(STYLES)}]').replace('[1235]', f'[{len(STYLES)*95}]').replace('Clamp(Face, 0, 12)', f'Clamp(Face, 0, {len(STYLES)-1})')
 (OUT / 'AAOType.uc').write_text(uc)
 print(f'Generated {len(STYLES)} font atlases, {len(STYLES)*95} glyph metrics and native AAOType.uc:', OUT)

@@ -29,7 +29,7 @@ export function readServerSettings(file=settingsPathOf()){
  catch(e){console.error('settings: '+file+' unreadable ('+e.message+')');return {};}}
 
 const liveMapChange=()=>process.env.AAC_LIVE_MAP_CHANGE==='1';
-export function createServerControl({currentMap=()=>'',getSession,log,getName,serverId,map,game,root,here,trackerKey,launcherBase}){
+export function createServerControl({currentMap=()=>'',getSession,log,getName,serverId,map,game,root,here,trackerKey,launcherBase,onIdentity=null}){
  const env=process.env;const settingsPath=settingsPathOf(env);
  let settings=readServerSettings(settingsPath);
  const saveSettings=()=>{if(!settingsPath)return false;const tmp=settingsPath+'.tmp';fs.writeFileSync(tmp,JSON.stringify(settings,null,1));fs.renameSync(tmp,settingsPath);return true;};
@@ -65,7 +65,7 @@ export function createServerControl({currentMap=()=>'',getSession,log,getName,se
   for(const pc of s.liveObjects('PlayerController',[]).filter(notEntry)){const pri=s.readProperties(pc.address,['PlayerReplicationInfo']).PlayerReplicationInfo;if(!pri)continue;
    const p=s.readProperties(pri,['PlayerName','Score','Ping','PlayerID','bAdmin','bIsSpectator','bOnlySpectator','bBot','Team','Kills','Deaths']);if(p.bBot)continue;
    const team=p.Team?s.readProperties(p.Team,['TeamIndex']).TeamIndex:255;
-   out.push({controller:pc.address,name:String(p.PlayerName||'').trim(),id:p.PlayerID,score:Math.round(p.Score||0),ping:(p.Ping||0)*4,admin:!!p.bAdmin,
+   out.push({controller:pc.address,pri,path:pc.path,name:String(p.PlayerName||'').trim(),id:p.PlayerID,score:Math.round(p.Score||0),ping:(p.Ping||0)*4,admin:!!p.bAdmin,
     spectator:!!(p.bIsSpectator||p.bOnlySpectator),team:team===0?'assault':team===1?'defense':'spectator'});}
   return out;};
  const findPlayer=(s,name)=>players(s).find(p=>p.name.toLowerCase()===String(name).trim().toLowerCase());
@@ -119,16 +119,28 @@ export function createServerControl({currentMap=()=>'',getSession,log,getName,se
  // servers a native client whose app (desktop 0.1.4+ / XP launcher) stopped beating for 4 minutes is kicked (launcher
  // closed while the game runs). Apps without heartbeats (older desktop builds) are only checked at join until
  // AAC_PAC_HEARTBEAT=strict requires the beats from everyone.
+ // Capture the connection before async account lookup; discard results after reconnect/travel.
+ const identityPlayer=name=>onIdentity?queue(s=>findPlayer(s,name)).catch(()=>null):Promise.resolve(null);
+ const publishIdentity=async(name,before,who)=>{
+  if(!onIdentity||!before||!who)return;
+  await queue(s=>{const current=findPlayer(s,name);
+   if(current&&current.controller===before.controller&&current.pri===before.pri&&current.id===before.id&&current.path===before.path)
+    onIdentity({pri:current.pri,id:current.id},who);
+  }).catch(()=>{});
+ };
  const joined=new Map();
  setInterval(async()=>{if(!trackerKey||!joined.size)return;
   for(const [name,ip] of [...joined]){
    const here=await queue(s=>!!findPlayer(s,name)).catch(()=>true);if(!here){joined.delete(name);continue;}
+   const before=await identityPlayer(name);
    const who=await identity(ip,name);if(!who)continue;
+   await publishIdentity(name,before,who);
    if(who.banned){joined.delete(name);await pacKick(name,'Banned by PAC Anticheat'+(who.reason?': '+String(who.reason).replace(/^PAC (Anticheat|Ban): /,'').slice(0,80):''));continue;}
    if(who.native&&requireApp()&&serverClass.tracked&&(who.heartbeat||process.env.AAC_PAC_HEARTBEAT==='strict')&&(who.beatAge==null||who.beatAge>240)){
     joined.delete(name);await pacKick(name,'PAC heartbeat lost: keep the AAO285 launcher open while you play');}}
  },60000).unref?.();
- const onJoin=async(name,ip)=>{const who=await identity(ip,name);const account=who?.account||null;
+ const onJoin=async(name,ip)=>{const before=await identityPlayer(name);const who=await identity(ip,name);const account=who?.account||null;
+  await publishIdentity(name,before,who);
   if(who?.banned)return pacKick(name,'Banned by PAC Anticheat'+(who.reason?': '+String(who.reason).replace(/^PAC (Anticheat|Ban): /,'').slice(0,80):''));
   if(who?.native&&requireApp()&&serverClass.tracked){
    if(!account)return pacKick(name,'Join through the AAO285 launcher: aao285.gg/downloads');
@@ -164,7 +176,7 @@ export function createServerControl({currentMap=()=>'',getSession,log,getName,se
   const title=li?s.readProperties(li.address,['Title']).Title:'';const level=li?li.path.split('.')[0]:map;
   return {name:getName(),map:level,title,game,address,class:serverClass,config,settings:{...settings,bans:undefined},bans:settings.bans||[],maps:knownMaps(),
    timeLimit:g.TimeLimit,roundsPerMatch:g.RoundsPerMatch,maxPlayers:g.MaxPlayers,remainingTime:r.RemainingTime,elapsedTime:r.ElapsedTime,remainingRounds:r.RemainingRounds,
-   players:players(s).map(({controller,...p})=>p)};};
+   players:players(s).map(({controller,pri,path,...p})=>p)};};
  const clean=t=>String(t||'').replace(/[\r\n\t]+/g,' ').replace(/[^\x20-\x7e -ſ]/g,'').trim().slice(0,200);
  const command=async c=>{const a=String(c.action||'');
   if(a==='status')return queue(status);

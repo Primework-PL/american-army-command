@@ -186,3 +186,20 @@ assert any(json.load(open(os.path.join(cdir,f)))['action']=='matchstop' for f in
 # banned players cannot queue
 U['India']['banned']=True;raises(403,mm.join_queue,U['India'],'1v1')
 print('PASS matchmaking: queue, parties, ready check + penalties, balance, captains, veto + auto-ban, allocation, result, Elo, leaver, no-show, void, seasons, leaderboard')
+
+# Card ring uses authoritative per-mode levels; read-only for unranked accounts.
+cardmm=Matchmaking(None,A,allocator=StubAllocator(),clock=clock,testing_maps=True)
+before=json.dumps(cardmm.data,sort_keys=True)
+assert cardmm.card_rating('missing')=={'mode':'5v5','level':None,'progress':0.0}
+assert json.dumps(cardmm.data,sort_keys=True)==before
+for idx,lo in enumerate(mmod.LEVELS):
+ cardmm._set_rating('idalpha','5v5',{'r':lo,'n':mmod.PLACEMENT})
+ c=cardmm.card_rating('idalpha')
+ assert c['level']==idx+1 and c['progress']==(1.0 if idx==9 else 0.0)
+cardmm._set_rating('idalpha','5v5',{'r':1000,'n':mmod.PLACEMENT})
+c=cardmm.card_rating('idalpha');assert c['level']==level_of(1000) and 0<c['progress']<1
+assert cardmm.card_rating('idalpha','1v1')['level'] is None
+cardmm._set_rating('idalpha','5v5',{'r':2200,'n':mmod.PLACEMENT-1})
+assert cardmm.card_rating('idalpha')['level'] is None
+raises(400,cardmm.card_rating,'idalpha','invalid')
+print('PASS native card ranked: placement privacy, authoritative thresholds, progress and mode isolation')

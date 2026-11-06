@@ -382,7 +382,8 @@ function paintReview(){let b=document.getElementById('reviewBar');const st=me?.r
  if(!rej){const x=el('button','rv-x');x.type='button';x.setAttribute('aria-label',t('rvHide'));x.title=t('rvHide');x.innerHTML=svg('<path d="M6 15l6-6 6 6" transform="rotate(180 12 12)"/>');
   x.onclick=e=>{e.stopPropagation();sessionStorage.setItem('aaReviewMini','1');paintReview();};kids.push(x);}
  b.replaceChildren(...kids);}
-async function refreshMe(){try{me=await api('me');}catch{me=null;}
+async function refreshMe(){const priorUser=me?.username;try{me=await api('me');}catch{me=null;}
+ if(priorUser!==me?.username)serverFavorites=new Set();
  paintReview();
  DESKTOP?.gate({signedIn:!!me,name:me?.username||''}).catch(()=>{});
  OFFLINE?.signedIn(!!me);// phones: Game files screen after sign-in (offline-files.mjs)
@@ -418,7 +419,27 @@ const TRAINING_PICS=new Set(["BRM_range", "ES2McKenna", "Eagle_Tower", "JavelinT
 const PH_TONES=['#2b3138','#2a2f37','#352e23','#2b3440','#30332b','#2e2a33'];
 const placeholder=m=>{const w=m.replace(/[^A-Za-z0-9 ]+/g,' ').trim().split(/\s+/).filter(x=>x&&x!=='SF');return (w.length>1?w[0][0]+w[1][0]:w[0].slice(0,2)).toUpperCase();};
 const countryName=c=>{try{return new Intl.DisplayNames([lang],{type:'region'}).of(c.toUpperCase());}catch{return c.toUpperCase();}};
-const sbFilter={type:'all',q:'',map:'',country:'',hideEmpty:false,hideFull:false};
+const sbFilter={favorites:false,q:'',map:'',country:'',hideEmpty:false,hideFull:false};
+let serverFavorites=new Set(),favoriteBusy=false;
+function favoriteEndpoint(s){
+ if(!s||s.demo)return '';
+ if(s.nativeAddress)return String(s.nativeAddress).toLowerCase();
+ return s.publicPort>0?location.hostname.toLowerCase()+':'+s.publicPort:'';
+}
+async function refreshFavorites(){
+ if(!me){serverFavorites=new Set();return;}
+ const owner=me.username;
+ const d=await api('server-favorites');if(me?.username===owner)serverFavorites=new Set(d.favorites||[]);
+}
+async function toggleServerFavorite(){
+ const s=servers.find(x=>x.id===selectedServer),endpoint=favoriteEndpoint(s);
+ if(!me||!endpoint||favoriteBusy)return;
+ const owner=me.username;
+ favoriteBusy=true;renderDetail();
+ try{const d=await api('server-favorites',{endpoint,enabled:!serverFavorites.has(endpoint)});if(me?.username===owner)serverFavorites=new Set(d.favorites);}
+ catch(e){toast(e.message);}
+ finally{favoriteBusy=false;renderServers();}
+}
 // Order: by default the fullest servers first (then lower ping); Players and Ping headers switch the order, ↺ restores it.
 const sbSort={key:'players',dir:'desc'};const sortDefault=()=>sbSort.key==='players'&&sbSort.dir==='desc';
 function demoServers(){const real=new Set(servers.filter(s=>!s.demo).map(s=>s.name));
@@ -439,6 +460,7 @@ function showMaintenance(m){maint=m&&!m.done?{...m,until:Date.now()+m.secondsLef
 setInterval(()=>{if(document.hidden||(serversCache&&Date.now()-serversCache.at<40000))return;api('servers').catch(()=>{});},45000);
 let serversSig='';
 async function refreshServers(){let real=[],sig='';
+ try{await refreshFavorites();}catch{serverFavorites=new Set();}
  try{const d=await api('servers');const rtt=serversRtt;sig=JSON.stringify(d.servers)+'|'+Math.round(rtt/25)+'|'+d.online;real=d.servers.map(s=>({...s,ping:s.ping??rtt,thumb:mapThumbKey(s.map)}));online=d.online;$('#onlineCount').textContent=d.online;$('#hubOnline').textContent=d.online;}catch{}
  // the same answer as last time (and the same ping to within 25 ms): the list is not rebuilt
  const same=!!sig&&sig===serversSig&&servers.length===real.length;serversSig=sig;
@@ -450,13 +472,13 @@ let friendsAt=0,friendsKey='';
 async function refreshFriendsInGame(){if(!me?.friends?.length){friendsInGame=0;return renderHeader();}
  const k=me.friends.join('\n');if(k===friendsKey&&Date.now()-friendsAt<120000)return;friendsKey=k;friendsAt=Date.now();
  const ps=await Promise.all(me.friends.map(n=>api('profile/'+encodeURIComponent(n)).catch(()=>null)));friendsInGame=ps.filter(p=>p?.inGame).length;renderHeader();}
-function renderHeader(){$('#sbOnline').textContent=online;$('#sbServers').textContent=servers.length;$('#sbFriends').textContent=friendsInGame;
+function renderHeader(){$('#sbFavoritesCount').textContent=serverFavorites.size;$('#sbFavorites').setAttribute('aria-pressed',String(sbFilter.favorites));$('#sbOnline').textContent=online;$('#sbServers').textContent=servers.length;$('#sbFriends').textContent=friendsInGame;
  // Players online: green when anyone is on, neutral otherwise. Servers and friends: green when there are some, red when none.
  const mark=(id,n,redWhenZero)=>{const el=$(id);el.classList.toggle('up',n>0);el.classList.toggle('down',redWhenZero&&!(n>0));};
  mark('#figOnline',online,false);mark('#figServers',servers.length,true);mark('#figFriends',friendsInGame,true);
  document.querySelector('.hub-online')?.classList.toggle('up',online>0);}
 function visibleServers(){const q=sbFilter.q.trim().toLowerCase();return servers.filter(s=>
- (sbFilter.type==='all'||(sbFilter.type==='official')===!!s.official)&&(!q||s.name.toLowerCase().includes(q)||s.map.toLowerCase().includes(q))&&
+ (!sbFilter.favorites||serverFavorites.has(favoriteEndpoint(s)))&&(!q||s.name.toLowerCase().includes(q)||s.map.toLowerCase().includes(q))&&
  (!sbFilter.map||s.map===sbFilter.map)&&(!sbFilter.country||s.country===sbFilter.country)&&!(sbFilter.hideEmpty&&s.players===0)&&!(sbFilter.hideFull&&s.players>=s.maxPlayers))
  // Servers you can actually join come before the design samples (DEMO), whatever the sort column.
  .sort((a,b)=>{if(!!a.demo!==!!b.demo)return a.demo?1:-1;const m=sbSort.dir==='desc'?-1:1;if(sbSort.key==='ping')return m*((a.ping??9999)-(b.ping??9999))||(b.players-a.players);
@@ -523,6 +545,8 @@ function renderDetail(){const s=servers.find(x=>x.id===selectedServer);$('#serve
  else mapBox.style.background=PH_TONES[[...s.map].reduce((a,c)=>a+c.charCodeAt(0),0)%PH_TONES.length];
  $('#sdMapName').textContent=s.map;const flag=$('#sdFlag');flag.src='launcher/assets/flags/'+s.country+'.svg';flag.alt=countryName(s.country);
  $('#sdName').textContent=s.name;
+ $('#sdFavorite').textContent=serverFavorites.has(favoriteEndpoint(s))?'Remove Favorite':'Add to Favorites';
+ $('#sdFavorite').disabled=!me||!favoriteEndpoint(s)||favoriteBusy;
  // the public UDP game port of this server for the original game on PC (each server has its own; /api/servers publicPort)
  const pc=s.address&&s.publicPort>0?' · '+t('pcAddress')+' '+(s.nativeAddress||location.hostname+':'+s.publicPort):'';
  $('#sdAddr').textContent=(s.address||'')+pc;$('#sdAddr').classList.toggle('hidden',!s.address);
@@ -539,7 +563,8 @@ function renderDetail(){const s=servers.find(x=>x.id===selectedServer);$('#serve
  $('#sdAdminBox').classList.toggle('hidden',!(s.official&&!s.demo&&['game_admin','head_admin','owner'].includes(me?.staff?.role)));
  $('#playGo').disabled=s.demo||full||running;}
 let running=false;
-$$('#play .seg [data-type]').forEach(b=>b.onclick=()=>{sbFilter.type=b.dataset.type;$$('#play .seg [data-type]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));renderServers();});
+$('#sbFavorites').onclick=()=>{sbFilter.favorites=!sbFilter.favorites;renderServers();};
+$('#sdFavorite').onclick=toggleServerFavorite;
 $('#sbSearch').oninput=e=>{sbFilter.q=e.target.value;renderServers();};
 
 $('#sbRefresh').onclick=async()=>{const b=$('#sbRefresh');if(b.classList.contains('spin'))return;b.classList.add('spin');const t=Date.now();try{await refreshServers();}finally{setTimeout(()=>b.classList.remove('spin'),Math.max(0,600-(Date.now()-t)));}};
@@ -1374,7 +1399,7 @@ async function startGame(srv){
  worker.onmessage=({data})=>{
   if(data.status==='AUDIO'){gameAudio?.handle(data.ops);return;}
   if(data.status==='FRAME'){levelFrame(data);return;}
-  if(data.status==='LOG'){if(data.line.startsWith('AAO INPUT '))console.debug(data.line);recentLog.push(data.line);if(recentLog.length>120)recentLog.shift();if(!gameRunning)loadingStage(data.line);const lvl=/^Bringing Level (\w+)\.myLevel up for play/.exec(data.line);if(lvl&&lvl[1].toLowerCase()!=='entry'){stopMenuMusic();mapEntered=true;}if(mapEntered&&((lvl&&lvl[1].toLowerCase()==='entry')||/^Browse: Entry\.aao\?(disconnect|failed|closed)/i.test(data.line)))toOriginalMenu();(window.aaLog||=[]).push(data.line);if(window.aaLog.length>2000)window.aaLog.shift();if(/^AAPreLoginPage\.Opened\(\)/.test(data.line))lanPlay();if(/^Failed to obtain server list from MBS server/.test(data.line))onMasterServerFailure();return;}
+  if(data.status==='LOG'){if(data.line.startsWith('AAO INPUT ')||data.line.startsWith('AAO FLAG '))console.debug(data.line);recentLog.push(data.line);if(recentLog.length>120)recentLog.shift();if(!gameRunning)loadingStage(data.line);const lvl=/^Bringing Level (\w+)\.myLevel up for play/.exec(data.line);if(lvl&&lvl[1].toLowerCase()!=='entry'){stopMenuMusic();mapEntered=true;}if(mapEntered&&((lvl&&lvl[1].toLowerCase()==='entry')||/^Browse: Entry\.aao\?(disconnect|failed|closed)/i.test(data.line)))toOriginalMenu();(window.aaLog||=[]).push(data.line);if(window.aaLog.length>2000)window.aaLog.shift();if(/^AAPreLoginPage\.Opened\(\)/.test(data.line))lanPlay();if(/^Failed to obtain server list from MBS server/.test(data.line))onMasterServerFailure();return;}
   if(data.status==='FILES'){dl.bytes=data.bytes;dl.stored=data.stored||0;dl.file=data.name;dl.samples.push([performance.now(),data.bytes]);if(!gameRunning)renderDownload();return;}
   if(data.status==='EXEC'){(window.aaExec||=[]).push(data);return;}
   if(data.status==='SNAPSHOT'){snapWait?.(data.blob||null);return;}
@@ -2052,7 +2077,7 @@ function gameSessionMessage({data}){gameWatch.lastMsg=Date.now();if(!data||gameL
  if(data.status==='LEAVE')return leaveGame('exit');
  // Native Settings remains inside the original game; do not intercept it with launcher UI.
  if(data.status==='GAME_SETTINGS')return;
- if(data.status==='GUI_PAGE'){touchUI?.setMenu(!!data.page);return;}
+ if(data.status==='GUI_PAGE'){nativeMenuOpen=!!data.page;touchUI?.setMenu(nativeMenuOpen);if(nativeMenuOpen&&document.pointerLockElement===screen)document.exitPointerLock();return;}
  if(data.status==='LOG'){const m=/^Browse: Entry\.aao\?(disconnect|failed|closed)/i.exec(data.line);if(m&&serverSession()&&!(m[1].toLowerCase()==='closed'&&inServerTravel())){
   // Disconnect: the engine has left the server and shows its own main menu - the game keeps running there (Exit Game
   // or the red Exit go back to the launcher). Lost connection / kicked: back to the launcher with the message.
@@ -2132,21 +2157,25 @@ setInterval(()=>{if(!running||gameRunning||!worker||gameLeave||document.hidden||
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&gameWatch.lastMsg)gameWatch.lastMsg=Math.max(gameWatch.lastMsg,Date.now()-30000);});
 
 // Input to the original game window. The canvas is replaced after a cancelled start, so listeners are bound per canvas.
+let nativeMenuOpen=false;
 let screen=$('#screen');const send=m=>worker&&worker.postMessage(m);
 const toGame=ev=>{const r=screen.getBoundingClientRect();return {x:(ev.clientX-r.left)*gameSize.width/r.width,y:(ev.clientY-r.top)*gameSize.height/r.height};};
 // Click captures the mouse (pointer lock, raw input where the browser offers it); Esc releases it (browser rule).
 function captureMouse(){if(document.pointerLockElement===screen||!screen.requestPointerLock)return;
  if(localSettings().rawMouse===false){try{screen.requestPointerLock()?.catch?.(()=>{});}catch{}return;}
  try{const r=screen.requestPointerLock({unadjustedMovement:true});if(r?.catch)r.catch(()=>{try{screen.requestPointerLock()?.catch?.(()=>{});}catch{}});}catch{try{screen.requestPointerLock();}catch{}}}
-document.addEventListener('pointerlockchange',()=>{const locked=document.pointerLockElement===screen;if(locked&&enterCount>=2)$('#gameHint').textContent='';else if(!locked&&gameRunning&&enterCount>=2)$('#gameHint').innerHTML=t('mouseHint');});
+document.addEventListener('pointerlockchange',()=>{const locked=document.pointerLockElement===screen;
+ // A pending capture can resolve after the native menu opens. Menus need absolute input.
+ if(locked&&nativeMenuOpen){document.exitPointerLock();return;}
+ if(locked&&enterCount>=2)$('#gameHint').textContent='';else if(!locked&&gameRunning&&enterCount>=2)$('#gameHint').innerHTML=t('mouseHint');});
 function bindScreen(c){screen=c;
  c.addEventListener('keydown',ev=>{if(ev.metaKey)return;ev.preventDefault();
   // Preserve game bindings, including F1; no HTML scoreboard intercept.
   send({kind:'key',code:ev.code,down:true,repeat:ev.repeat});
   if(ev.code==='Enter'&&!ev.repeat&&enterCount<2){enterCount++;if(enterCount>=2)$('#gameHint').innerHTML=t('mouseHint');else $('#gameHint').textContent=t('enterHint2');}});
  c.addEventListener('keyup',ev=>{ev.preventDefault();send({kind:'key',code:ev.code,down:false});});
- c.addEventListener('mousemove',ev=>{const p=toGame(ev);send({kind:'move',dx:ev.movementX,dy:ev.movementY,x:p.x,y:p.y});});
- c.addEventListener('mousedown',ev=>{c.focus();ev.preventDefault();captureMouse();send({kind:'button',button:ev.button,down:true});});
+ c.addEventListener('mousemove',ev=>{const p=toGame(ev);send({kind:'move',dx:ev.movementX,dy:ev.movementY,x:p.x,y:p.y,locked:document.pointerLockElement===c});});
+ c.addEventListener('mousedown',ev=>{c.focus();ev.preventDefault();const p=toGame(ev);send({kind:'move',dx:0,dy:0,x:p.x,y:p.y,locked:document.pointerLockElement===c});if(!nativeMenuOpen)captureMouse();send({kind:'button',button:ev.button,down:true});});
  c.addEventListener('mouseup',ev=>{ev.preventDefault();send({kind:'button',button:ev.button,down:false});});
  c.addEventListener('contextmenu',ev=>ev.preventDefault());
  c.addEventListener('wheel',ev=>{ev.preventDefault();send({kind:'wheel',delta:ev.deltaY<0?120:-120});},{passive:false});}

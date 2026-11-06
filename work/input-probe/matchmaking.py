@@ -130,6 +130,16 @@ class Matchmaking:
   x=self.rating(uid,mode,season);placed=x['n']>=PLACEMENT
   return {'elo':x['r'] if placed else None,'mmr':x['r'],'level':level_of(x['r']) if placed else None,'matches':x['n'],'wins':x['w'],'losses':x['l'],'draws':x['d'],
           'placementLeft':max(0,PLACEMENT-x['n']),'peak':x['peak'] if placed else None}
+ def card_rating(self,uid,mode='5v5'):
+  """Public native-card level; use tracker thresholds, never expose placement MMR."""
+  if mode not in MODES:raise MatchmakingError(400,'Unknown ranked mode')
+  with self.lock:
+   x=self.data['ratings'].get(self._season(),{}).get(mode,{}).get(uid)
+   if not x or x['n']<PLACEMENT:
+    return {'mode':mode,'level':None,'progress':0.0}
+   lv=level_of(x['r'])
+   progress=1.0 if lv==len(LEVELS) else max(0.0,min(1.0,(x['r']-LEVELS[lv-1])/(LEVELS[lv]-LEVELS[lv-1])))
+   return {'mode':mode,'level':lv,'progress':progress}
  def pool(self,mode):return [m for m in POOLS[mode] if MAPS.get(m)=='confirmed' or self.testing_maps]
  # ---------- helpers ----------
  def _user(self,uid):return self.accounts.by_id(uid)

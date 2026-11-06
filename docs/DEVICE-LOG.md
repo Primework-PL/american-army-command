@@ -428,6 +428,433 @@ Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or
   automatic game-file update too; then latest.json version/winVersion 0.2.5 + links.
 - Rule for everyone: any new or changed game file (files.json / raw-files.json) goes out together with a launcher
   version bump, so it arrives as the forced update.
+
+## 2026-11-06 [MAC] Avoid repeating failed font experiment; resolve sampled native symbols
+
+- Read earlier native-font/atlas probes at5Nov log: transparent native fonts already tested14fps with clipped bearings; no evidence of speed gain. Do not repeat wholesale font replacement or discard reference typography.
+- Parsed local PE export tables: Engine031ef400 is exact FConvexVolume::BoxCheck,031d8350 FLevelSceneNode::Render,031d9240 FPlayerSceneNode::Render. Internal031f6390/031fac50 only have distant preceding export, so their identity is NOT established. Core1001a7d0 has an exported allocator alias, not sufficient to infer a unique semantic implementation.
+- Saved new menu-range.cpuprofile and game-range.cpuprofile using scratch profile.mjs optional filename. Menu writeBuffer self-time~109ms/5s versus earlier437ms; sampling and load differ, not a controlled benchmark. Gameplay capture after Escape dominated heap release/allocation and showed30fps, so likely transition-contaminated; cannot compare steady-state costs or attribute all menu cost to glyphs. Need stable gameplay/camera capture before performance conclusions.
+- No code changes or new visual acceptance. Browser currently gameplay after Escape; latest committed range-copy renderer loaded. Goal remains incomplete, including card service interactions and faithful blur.
+
+## 2026-11-06 [MAC] Bounded GPU snapshot copies validated locally
+
+- Reloaded/rejoined Chrome8945 after32s seat-release wait; actual updated renderer loaded. Five menu samples17fps each, gameplay initial53fps; improvement small, menu performance NOT solved. Viewed range-menu.png: scene, text, flags and table geometry render without obvious corruption in this frame; not exhaustive graphics validation.
+- Upload instrumentation now14531calls/71402972bytes with47uniform uploads;31944-byte writes fell to47. Prior sample had29648calls/820378940bytes and145uniform uploads, so raw totals are NOT a controlled equal-frame comparison (worker scheduling/instrumentation affects duration). Per-draw sizes nevertheless confirm elimination of repeated whole-buffer snapshots.
+- Added byte-accurate uploader regression to root npm test: prior draw snapshots, narrow copy, subsequent expansion, version replacement and tail padding. Full npm test PASS /tmp/aac-range-final-tests.log, diff check PASS. Accept bounded copy change for reduced transfer waste; remaining native text/draw dispatch cost needs work. No production deployment.
+
+## 2026-11-06 [MAC] Measured oversized vertex uploads; bounded snapshot experiment pending runtime
+
+- Profile ancestry attributes most writeBuffer self-time to gpuBuffer, not fan indices. Live3s GPUQueue instrumentation:29648calls/820378940bytes;21315writes of31944bytes. Restored original GPUQueue method after observation. Scratch uploads.mjs reproduces measurement.
+- Uncommitted experiment in d3d-webgpu.mjs copies only requested aligned range when a new GPU snapshot is required by overlapping writes; later same-version reads fill missing intervals. New versions conservatively invalidate partial coverage. Preserves old draw buffers and byte padding.
+- Added test-webgpu-buffer-snapshot.mjs executing actual uploader against byte-accurate fake queue: earlier snapshots, narrow uploads, expansion, new versions, non4-byte tail all PASS. Root npm test PASS /tmp/aac-range-tests.log; diff check PASS.
+- NOT yet runtime verified or committed. Next reload/rejoin test browser, measure uploads/FPS and check geometry/text before accepting change. Current browser still uses prior rejected index-staging module until reload. No production changes.
+
+## 2026-11-06 [MAC] CPU profile and rejected index-upload experiment
+
+- Attached CDP profiler to confirmed8945 gpu-init-worker,5s sample saved scratch/card-browser-qa/menu.cpuprofile; reusable profile.mjs alongside it. Top self-time: writeBuffer437ms, wasm031ef400302ms, WebGPU draw269ms, monotonicMs264ms, dispatch256ms, entry240ms, callSlot212ms. This is sampled CPU evidence, not precise wall-time attribution.
+- Tested staging fan-index uploads until submit (same approach as uniforms). Root npm test passed, then actual browser rejoin and5menu samples16,16,16,17,16fps versus baseline16 throughout. No meaningful gain; reverted experiment entirely, leaving committed renderer unchanged. Current loaded browser still has experimental module until next reload; do not confuse its renderer with HEAD.
+- Local screenshot index-stage.png recorded; no fidelity improvement claim. Next investigate per-glyph native/JS dispatch and draw overhead using profile ancestry and function mapping. Dimming fix remains installed and committed; goal incomplete.
+
+## 2026-11-06 [MAC] Dimming fix verified in browser; menu FPS issue isolated
+
+- Installed39170a1 locally after checking exact8945 process commands; backup .u.pre-dim-blend, updated manifest. Backend exec99838, fixture exec17136. Rejoined existing local QA account in Chrome9228; no production changes.
+- Screenshot scratch/card-browser-qa/dim-after.png shows scene clearly visible through stabilized native menu; prior card.png was near-black. Explicit FinalBlend fixes observed severe dimming. Blur is still absent and reference fidelity not complete.
+- Five counter samples each at1.1s: menu16,16,16,16,16; gameplay47,47,46,47,49. Saved fps-samples.json. Same browser/session, counter samples not full benchmark. Worker loop has no menu15fps cap (background cap5fps only); investigate rendering/engine CPU cost separately.
+- Reopened card and saved card-dim-after.png; next step CPU profile native menu versus gameplay, then optimize actual hot path. Ranked/tracker still untested with authenticated history; avatars/actions/resolutions remain open.
+
+## 2026-11-06 [MAC] Explicit alpha blend for scene dimming, runtime comparison pending
+
+- SceneDim has source alpha97/255. Unlike panel surfaces, GUIPage previously consumed its raw texture via BackgroundRStyle. Added cached FinalBlend with FB_AlphaBlend and depth writes/tests off, assigned through AAOChrome.SceneBackground. Preserved source opacity; this tests blending-path inconsistency, not an arbitrary visual darkening change.
+- Initial compile failed because generated variable declaration followed a function; moved all vars before functions. Final compile PASS39170a1de47a94e175466da3573796ab0ba964538b7d81b77cdbef5ebe0e2c2f,28157750bytes. npm test PASS /tmp/aac-dim-tests.log. Not installed; root cause and runtime improvement NOT yet proven. FPS investigation remains open.
+
+## 2026-11-06 [MAC] Latest card verified in running browser; fidelity/performance failures visible
+
+- Verified old local PIDs34676/34678 before stopping; installed latest77b81ba1 package with .u.pre-ranked-card backup and files.json size update. Created local-only CardQA account through Accounts without mail hooks (credentials scratch/card-browser-qa/login.json,0600). Initial uppercase GB rejected; lowercase gb succeeds.
+- Restarted isolated backend exec54623 and fixture exec72581. Chrome exec88125/CDP9228 remains live. Signed in through UI, joined10.88.0.1, selected Browser; native Urban Assault rendered after first-start download. Gameplay counter48–49fps (not benchmark).
+- Escape opened native scoreboard; initial capture showed old navigation/footer during style initialization, later capture shows restyled tabs and removed Battle Buddy. Click at CSS510,301 opened H.Blacksmith card below first row. Exact launcher square logo, default soldier and flag confirmed visible.
+- Evidence scratch/card-browser-qa/{join,score,card}.png. Native header-only card has no tracker/ranked for fixture row with no authenticated data (expected); ring/tile visual proof still missing. Scene becomes excessively dark and menu counter~15fps; blur absent. Do not call visual work complete. Need inspect dimming/style initialization and rendering cost before acceptance; multi-resolution, actions, live profile sync still open.
+
+## 2026-11-06 [MAC] Browser QA access restored with isolated Playwright
+
+- Installed Playwright only in scratch/card-browser-qa (not repo dependencies). Launched separate Chrome process via channel chrome, debugging port9228, exec88125, viewport1440x1000. Local launcher8945 loaded and shows LOCAL REFERENCE UI TEST Urban Assault0/24.
+- Screenshot scratch/card-browser-qa/launcher.png captures launcher only, NOT game/card proof. Browser set to English and auth dialog opened via playOnline. Sign-in selector exact uppercase failed because accessible text differs; inspected DOM and used visible button id instead.
+- Next: safely provision local-only test account without registration mail side effects, install latest native package in isolated runtime and join. Current fixture/backend remain live; latest font/ring build is NOT installed. No production interaction.
+
+## 2026-11-06 [MAC] Dedicated card typography
+
+- Added native font atlas faces for rank Inter40013px, Ranked label Barlow60010px, level Barlow70017px, ring number IBM Plex60019px and Honor IBM Plex60012px. Card uses these instead of general menu fonts; name explicitly uses existing Barlow70024px.
+- Reference ring asks for weight700 but supplied IBM assets only include500/600; current face uses available600. Letter spacing and runtime line alignment still require fidelity work; no pixel-match claim.
+- Root npm test PASS /tmp/aac-card-font-tests.log; compile PASS /tmp/aac-card-font-build.log, 77b81ba1f5fcf252c33ed868c8ad19b24a3a84eaa0f17959f9fb2a525436bda9,28157014bytes. No deployment/install.
+- Confirmed isolated backend actually listening on8945 (PID34676). No Playwright/Puppeteer module resolves in this worktree and no matching scratch scripts found; browser visual verification remains open.
+
+## 2026-11-06 [MAC] Native ranked ring rendering
+
+- Added native 46px ring using supersampled round-capped radius20/stroke4 art, matching reference palette. Atlas quantizes progress to 1%; no fabricated level/progress. Missing metadata hides badge; placement shows empty ring and Unranked.
+- Reserved header width for rank badge and truncated long names/rank labels rather than overlapping it. Generated AAOText now includes the newly referenced ranked labels.
+- npm test PASS /tmp/aac-ring-tests.log; native build PASS /tmp/aac-ring-build.log, beac49f3da893fd4de66469eea3efeb47437eb50ee39fa9694420ab4adb2d91f, 22893988 bytes. Not installed/deployed or visually verified. Header fonts still need precise reference matching; blur, custom avatars and actions remain incomplete.
+
+## 2026-11-06 [MAC] Authoritative ranked card data replicated
+
+- Added read-only Matchmaking.card_rating using existing LEVELS and placement rules; defaults to 5v5, matching tracker UI. Authenticated game identity now returns mode/level/progress without placement MMR.
+- Bridge rejects invalid levels/progress, wrong mode and unauthenticated payloads. Native state distinguishes missing from unranked and clears ranked metadata on roster identity changes. Ring drawing remains pending; no visual completion claim.
+- Root npm test PASS (/tmp/aac-ranked-tests.log); native preview build PASS (/tmp/aac-ranked-build.log), sha256 e26040b4801b5bededf2b50c2855a91924f49b02f28e74e2e20565a6c5656b07, 20792198 bytes. Tests cover level thresholds, placement, mode isolation and bridge validation. No deployment/runtime replacement.
+
+## 2026-11-06 [MAC] Preserve latest logo and avatar requirements
+
+- Confirmed AAOScore draws the launcher square logo and the existing default soldier avatar through AAOArt. These are local native changes, not a production or visual acceptance claim.
+- Corrected obsolete OWNER-TASKS wording excluding avatar photos and updated the card data contract fallback. Account avatar changes/removal must propagate; missing/failed images use the soldier fallback.
+- Custom image decoding/upload into native textures remains unimplemented. Existing account image storage alone does not make native card avatars synchronize. Uncommitted ranked work is separate and preserved.
+
+## 2026-11-06 [MAC] Latest card build installed in isolated local runtime
+
+- Authoritative process/port checks showed previous8945 backend and fixture gone. Installed committed preview6350db74 (20789731bytes) to ingame-ui-runtime/raw-files/System/AAO285UI.u, with backup .u.pre-tracker-tiles and atomic files.json size update.
+- Started isolated backend exec44786 with AAC_DATA_DIR=ingame-ui-data and game fixture exec22781, honor/badge sync off. HTTP launcher returns200; server log confirms AAOBootstrap state spawned. No production services affected.
+- Visual QA remains pending: CUA namespace removed; advertised Chrome/browser skill files missing even after hidden/no-ignore search. Do not use undocumented browser APIs or treat HTTP200 as visual verification. Real tracker-account route also needs configured isolated identity credentials and a test history, not synthetic scoreboard points.
+
+## 2026-11-06 [MAC] Clear profile metadata when native player ID changes
+
+- Audit found UpdatePlayer reset country/account/tracker only for changed PRI pointer or None. It now also compares server PlayerID+1 before assigning the row, so reuse of the same object with a new player identity clears stale metadata.
+- Native compile PASS6350db74687b4128e1312e6b63d5794a845d49599baa287231ee05e4f7a06737,20789731bytes; root npm test PASS (/tmp/aac-card-slot-{build,tests}.log). Existing JS bridge tests cover PlayerID reuse; native reset path is compile-checked, not a new end-to-end proof.
+- Runtime package still96b14971. Latest logo/avatar/tiles not yet installed/visually checked. Browser tool changed; supplied Chrome skill path missing and filesystem search found no control-chrome/SKILL.md, so no unsupported browser API used. Work can continue in code while browser tooling is rediscovered.
+
+## 2026-11-06 [MAC] Native tracker tiles drawn from replicated all-time data
+
+- Card grows only when HasTracker is true; draws Kills/Deaths/KD using dedicated getters, never round points/counts. Three tiles use number-above-label layout,6px gaps, green ratio. Header-only fallback remains when missing.
+- Build merges design/player-card/strings.json; card captions use qv keys. Added local reference IBM Plex Mono60020px/Inter40012px atlas faces. Fixed previously hardcoded atlas/metrics bounds to derive from style count (verified15faces/1425glyphs and clamp14).
+- Root npm test PASS /tmp/aac-card-tiles-tests.log; native compile PASS after font-bound fix:1ad746e7c4e1c4004a6a30c4a4ced9a63a905e2d5f0a915aef99229386498726,20789650bytes. Diff check PASS. Package not installed; no runtime tile/replication proof yet.
+- Fidelity gaps: blur, avatar sync, ranked ring, exact header/text layout, action/report/vote/voice flows, on-open refresh/loading and full resolution/native-client checks. Must compare tile rendering against PNG02 before declaring tracker stage complete.
+
+## 2026-11-06 [MAC] Replicated all-time tracker counts for native cards
+
+- Added separate TrackerKills/TrackerDeaths/bHasTracker to AAOGameState; authority-only setter and safe client getters. Roster slot replacement clears tracker alongside account/country. Existing round Kills/Deaths remain untouched.
+- Bridge accepts only authenticated account totals with integer nonnegative signed32-bit counts; malformed/absent data clears availability. True zero totals remain available. Existing PRI/PlayerID checks apply before writes.
+- Expanded bridge tests cover valid history, missing, negative, fractional, overflowing and unauthenticated values, plus genuine zero. Root npm test PASS; native compile PASS eb32d9730b4a0afa642979fb3279b1df1876ce8e9038e78b65260caa70322671,18681622bytes. Logs /tmp/aac-tracker-rep-{build,tests}.log; diff check PASS.
+- Tile drawing, on-open refresh/loading state, ranked metadata and runtime replication verification still required. No deployment or install; no end-to-end completion claim.
+
+## 2026-11-06 [MAC] Native card tracker payload from authoritative all-time totals
+
+- Stats.card_totals returns only kills/deaths/kd using the tracker's existing totals and legacy rules; no history returns None. Existing authenticated /api/game/identity response now includes this tracker payload for the resolved socket/PAC account, never the supplied nickname. No friends/history/private profile fields added.
+- Test confirms parity with existing tracker after rename, rejection of old name and absent history. Initial missing-history assertion used a populated fixture; corrected to a new explicitly empty account. Root npm test PASS /tmp/aac-card-totals-tests.log; Python compilation/diff check PASS.
+- Native replication of these totals and tile rendering remain to implement; this is not a completed tracker integration. Backend not restarted/deployed; runtime visual differences unchanged.
+
+## 2026-11-06 [MAC] Authenticated profile identity reaches native UI state
+
+- Added replicated PlayerRow.AccountName with authority-only SetAccount and read-only GetAccount. UpdatePlayer clears account together with country when a slot changes PRI or becomes empty.
+- game-ui-state publishes account from the existing authenticated identity response, bound to captured PRI and PlayerID. Missing account sends empty; no display-name fallback. This is groundwork only: tracker fetch/avatar upload are not connected yet.
+- Tests assert account differs from display nick, missing identity clears binding; existing disconnect/PRI reuse/map travel cases cover bridge no-write behavior. Native slot clear compiles but is not runtime tested.
+- Root npm test PASS; native preview compile PASS af6d1c93d820412168177210a13430bc0300e49659850a9feaab3c859ef0a50c,18679590bytes; diff check PASS. Logs /tmp/aac-card-account-{build,tests}.log. Not installed/deployed; browser still uses older96b14971. All card fidelity and service acceptance checks remain open.
+
+## 2026-11-06 [MAC] Native card interaction evidence and texture API inspection
+
+- Local browser tab1960151624, package96b14971: clicked East first visible row pr0patrio^-Xan-[PL], observed card below row and white row outline. Clicking same row closed it. Reopened then Escape left table visible without card. Outside-click, expanded form and other resolutions still unverified. Brand/default soldier builds are not installed in this session.
+- PNG02 difference remains substantial: current card is header-only, underlying row text stays sharp (blur absent), no tracker/ring/actions. Observed menu counter17–18fps is not a performance acceptance result.
+- Read-only original Engine.Texture reflection via aao285-ucc dump completed, /tmp/aac-native-texture-api.txt. Texture exposes Mips at0xc4 but no dedicated public image-URL load function in this dump. DynamicLoadObject loads engine objects; cannot assume it decodes arbitrary profile JPEGs. Further cross-client image bridge investigation required.
+
+## 2026-11-06 [MAC] Native card default soldier avatar
+
+- Following owner's latest avatar clarification, card fallback now uses the launcher's exact default-avatar.jpg instead of initials. Imported into native AAOArt with rounded alpha mask and preserved country flag overlay. No HTML overlay.
+- Preview compile PASS:9135ad0c26fa95c540081be0c38b7b44b268d2cb57c82607021a2968ed729112,18678551bytes. Root npm test PASS; build/tests logs /tmp/aac-card-avatar-{build,tests}.log. Not installed; no runtime appearance claim.
+- Custom profile avatar synchronization is NOT implemented. Accounts.profile/public exposes image data, but current native menu has no dynamic-image bridge. Must implement validated account binding, image transfer/texture upload, update/removal handling and default fallback in both browser/native clients. Remaining card steps and blur unchanged.
+
+## 2026-11-06 [MAC] Owner adds launcher square brand and account avatars to card scope
+
+- Native header now imports the exact launcher/assets/img/aao285-emblem.png into AAOArt and draws it at44px with56px reserved title/server offset. No table columns or scores changed.
+- Preview compile PASS:6474f5c02b6227878a7c402362b883dbf9ded2a2eeb1d308c373162390dcec7e,18611530bytes. Root npm test PASS; diff check PASS. /tmp/aac-card-brand-{build,tests}.log. Brand package not installed or visually verified yet.
+- Owner requests account avatars in native card, retaining standard fallback. accounts.py public/profile expose avatar; launcher paintAvatar uses launcher/assets/img/default-avatar.jpg (soldier). Native dynamic image bridge and change/removal/error fallback still to implement; do not claim sync complete.
+- Installed previous viewport package96b14971 to isolated runtime and restarted only local fixture. New exec59410. Browser joins server10.88.0.3; native scoreboard and CLASS render. Card click attempts coincided with round transitions; open/close remains unverified. No production changes.
+
+## 2026-11-06 [MAC] Approved player-card scope; dedicated branch and viewport placement
+
+- Owner approved step-1 discovery/plan. Branch feat/player-card starts at 7edb87a; scope now limited to card and voice/vote/report integrations. No main push or deployment.
+- Imported supplied PNG 01–09, prototype, original reference and local assets into design/player-card, alongside existing README/data-contract/strings. Prototype remains reference only; native UnrealScript remains the implementation.
+- Fixed native card placement to clamp against the viewport with 12px inset, not the scoreboard panel. This permits the compact card to extend below the table as PNG09 requires; 432px width and 150/120px row offsets remain.
+- Native preview compile PASS with existing fonts virtualenv: 96b149710d9556944c6302fc0120f78ff741750b31dd50ccae084aef45b2ed74,18544314bytes. Root npm test PASS; diff check PASS. Logs /tmp/aac-card-viewport-{build,tests}.log. System Python lacks Pillow; no dependency changes made.
+- Runtime visual comparison pending; package not installed. Card is still header-only: real backdrop blur, tracker/ranked ring, actions, voice events, live vote strip, report flow and final resolution/client checks remain incomplete. Do not treat compilation as PNG fidelity or interaction proof.
+
+## 2026-11-05 [MAC] Account-backed server favorites and Servers toggle implemented
+
+- Accounts.server_favorites adds/removes one normalized host:port under account lock; GET/POST /api/server-favorites use current authenticated account.200entry bound, port/type/path validation, idempotent operations. Stable native endpoint chosen instead of relay virtual IP; servers without native endpoint/port and demo entries cannot be saved.
+- Servers replaces All/Official/Community with Favorites count/pressed toggle. Off lists all; on intersects saved endpoints with current search/map/country filters. Detail pane Add to Favorites / Remove Favorite saves through API and only updates on response; errors surface. Count includes saved offline endpoints. Account-switch response guards and list reset prevent previous user's list persisting in UI.
+- Added account persistence/normalization/idempotence/isolation/invalid-input tests. First root npm test PASS (/tmp/aac-favorites-tests.log). Final root run after account-switch guard PASS exit0 (/tmp/aac-favorites-final-tests.log). Syntax and diff checks PASS.
+- Not deployed or browser-verified: running backend8945 predates new route and needs controlled restart before UI tests. Native in-game Favorite Server still uses original service and is NOT connected to account favorites yet; that bridge and desktop/native checks remain required. No global-completion claim.
+
+## 2026-11-05 [MAC] New player-card package ingested; CLASS and Battle Buddy removal built
+
+- Read new ZIP README first, then data-contract, CSS and JS. Full safe extraction: AAC-dev-scratch/player-card-reference/aao285-player-card. Stored README/data-contract/strings in design/player-card. Prototype calls are demo stubs, not evidence of real integration. English remains owner requirement despite optional Polish in reference.
+- Added CLASS at actual role-column X+88. Replaced old card header with432px width,120px compact/150px regular anchor,60px team-colored initial avatar,24x16corner flag, separate Honor, staff tag; removed country/team text and misleading current-round Score/KD/Ping tiles. Missing all-time tracker data hidden. Selected team row gains white outline; same-row click toggles; Esc card-close handler added (runtime pending).
+- Owner then removed Battle Buddy globally: removed card helper and footer selection bridge, hid/disabled both original buddy widgets, redistributed five footer slots retaining Favorite Server. No new card action service is connected yet; these are incomplete header/layout changes, not a finished replacement.
+- Compile PASS3195lines before footer removal; latest preview706cf42624cb2a59daaa759e756c2c92bcdae5cfff1625d22fdd3a281ae4d6bf,18544053bytes (/tmp/aac-card-v2-nobuddy-build.log). New package NOT installed; runtime remains6ffb62e4. Root npm test PASS exit0 (/tmp/aac-card-v2-nobuddy-tests.log); diff check PASS. Latest compile3140lines/439statements.
+- Native HumanController.MutePlayer disassembly proves ADMIN-only ConsoleCommand mute; it is not suitable for local per-listener voice mute. Do not wire it to the new card. Need existing LiveKit/client voice integration.
+- Favorites follow-up: launcher currently has no favorite filter/storage. accounts.py:update_settings whitelists keys; /api/settings persists account settings. Need stable server identity plus native favorite bridge and cross-client consistency before claiming global Favorites. No public deployment.
+- Owner explicitly informed blur28px/saturation unavailable in current native renderer; not claimed implemented or silently replaced by darkening.
+
+## 2026-11-05 [MAC] Reference card grid and unlocked clicks verified locally
+
+- Local relay10.88.0.130 with package6ffb62e4 and launcher c93e0b2: native Esc Score displayed full reference roster. Direct Milo spectator click opened the card above its row; centered Battle Buddy button occupies middle third with36pxheight. Screenshot /tmp/aac-card-grid-disabled.png.
+- Clicking the disabled synthetic-account action did not close the card or initiate a visible action. X then closed the card; screenshot confirms roster remained open and cursor stayed available instead of moving camera. This verifies the observed unlocked menu path, not a comprehensive pointer-lock race matrix.
+- No real buddy request sent, no positive service test, no native launcher test. Remaining: other reference actions/visual fidelity, performance (14–16fps samples full table), captured-gameplay reopen regression, other resolutions. Goal remains incomplete. Tab1960151567 retained for continuation.
+
+## 2026-11-05 [MAC] Release captured browser mouse for native menus
+
+- Code inspection after failed card interaction: GUI_PAGE updated nativeMenuOpen but did not release an existing pointer lock; syncNativeMenuPointer deliberately rejects locked movement. Added exitPointerLock when a native page opens and a pointerlockchange guard for a late capture completion. Gameplay still captures on click when no native page is open.
+- node --check launcher/launcher.js and npm test PASS (/tmp/aac-menu-unlock-tests.log); diff check PASS. HTTP8945 serves the changed launcher. Runtime interaction proof still pending; do not claim the click regression fixed yet.
+- Installed grid package6ffb62e4 (18549670bytes) into isolated runtime/files.json; restarted only confirmed local fixture PID27705, new exec22791. Browser tab1960151567 reloaded with changed launcher, waiting for local server registration. No public service changes.
+
+## 2026-11-05 [MAC] Reference card action grid correction; runtime check incomplete
+
+- Compared supplied ingame-01-scoreboard.html: three equal action columns, 6px gutters,36px height. Corrected Battle Buddy from full-width temporary button to center column, using shared drawing/hit geometry and centered condensed caption. Other reference actions remain unimplemented.
+- Compile PASS3239lines:6ffb62e4a7cc2f999d9279812c29ff5d687143da839dbadc2930fdba0671c3f7,18549670bytes (/tmp/aac-card-grid-build.log). Root npm test exit0 (/tmp/aac-card-grid-tests.log); diff check PASS. New grid package NOT installed yet.
+- Installed previous a78799c9 full-reference preview into isolated runtime/files.json. Restarted only verified local PID27357; now PID27705/exec89951/relay10.88.0.128, LOCAL REFERENCE UI TEST, honor/badge sync disabled. Full reference names/Alive top-alignment rendered in Chrome at original canvas1024x768. Public services untouched.
+- Card click not verified: start-of-round transition closed menu; later clicks while captured moved camera instead of opening card. Need retest unlocked pointer and card before claiming action working. Screenshot /tmp/aac-reference-preview-buddy-check.png; browser tab1960151567 retained. Do not infer service success from compiler/tests.
+
+## 2026-11-05 [MAC] Native player-card Battle Buddy action built
+
+- Card now draws an action using native chrome and routes an intentional click through the original Battle Buddy button delegate. Revalidates selected PRI presence, non-self identity, nonempty AuthUserName, matching native combo selection and native enabled state at click time. Synthetic preview actors remain ineligible.
+- Native preview compile PASS: a78799c96526716dc27f1d7b1da66bff50e8bed281beea35c50f0191e47d88b3,18548932 bytes (/tmp/aac-card-buddy-build.log). Not installed or visually verified yet. Existing runtime remains sparse diagnostic; no public deployment and no buddy requests sent.
+- Root npm test PASS (exit0; /tmp/aac-card-buddy-tests.log), git diff --check PASS. Full card design/actions and original-client verification remain incomplete. Button placement requires comparison against reference in running game before claiming fidelity.
+
+## 2026-11-05 [MAC] Sparse roster and country card verified at1024x768
+
+- Installed sparse eb8c0254 into isolated runtime/files.json; only previous preview PID26836 restarted, new exec61656/relay10.88.0.126. Both AAC_HONOR_SYNC=0 and AAC_BADGE_SYNC=0. Restored browser resolution from1680x1050 to original1024x768 through launcher and rejoined; DOM canvas confirms1024x768.
+- /tmp/aac-sparse-1024.png: one synthetic actor per team plus local client (West2/East1); Alive1/2 and1/1; emblems/name/Alive fit without crossing team/observer bounds. T Say/Y Team say and original action buttons fit; black combo absent. No global hard24row cap.
+- /tmp/aac-sparse-card-1024.png: Milo card opens upward within panel; ADMIN and Poland | Spectator with flag do not overlap. Missing AuthUserName leaves buddy button disabled. Honor10/13 remain fixture values, confirming sync isolation for observed actors.
+- On-screen samples24–27fps on this sparse case, not comparable to a full-roster benchmark. Full visual design/actions/performance/original-client checks remain open. Live local package is diagnostic sparse; restore normal preview6dbc3b82 after tests. No public deployment.
+
+## 2026-11-05 [MAC] Sparse native layout diagnostic built
+
+- Added --sparse-layout requiring --preview-layout and --layout-fixture. Generated scratch fixture spawns2team actors (one each); original preview source and shipping package untouched. Separate build/layout-sparse output; exact spawn/cleanup anchors checked before substitution.
+- Compile PASS eb8c025480b1c5eb7ddaaa47801e400425bc7daa7573dabfe347b7cac680bb23,18546182bytes. Root npm test PASS /tmp/aac-sparse-tests.log; build /tmp/aac-sparse-build.log. Runtime checks next. Preserve normal preview6dbc3b82 for restoration after test.
+
+## 2026-11-05 [MAC] Reserve actual emblem/Alive height for short teams
+
+- Found TeamMinHeight still150compact/170normal after owner restored Alive and top alignment. Actual content needs168.2compact/190.8normal using atlas small-font heights17/18; old minima could let Alive cross the block on sparse/empty rosters.
+- TeamMinHeight now derives header offset, emblem size, Alive offset, font height and8px bottom inset. Same function already governs capacity allocation, total panel height and DrawTeam block height, avoiding a drawing-only patch. Full rosters still use their larger row requirement.
+- Preview compile PASS6dbc3b82b111f7074c59061fa4c0ebec3bbba4dcfe39336675bef3da44b73ced,18546186bytes; root npm test PASS; /tmp/aac-short-team-{build,tests}.log; diff check PASS. Built only, visual short/empty/compact verification pending. Live isolated runtime remains7bcdfa82 with honor/badge sync disabled (exec99885). No public deployment.
+
+## 2026-11-05 [MAC] Header round-source audit: do not derive from stale GRI
+
+- Original AGP_GameDeathMatch.ResetRemainingRounds bytecode sets GRI.RemainingRounds=GetRoundsPerMatch (/tmp/aac-round-reset.txt). Existing match-mode.mjs and server-control.mjs explicitly document that this field does not count down in browser engine. RoundsPerMatch-RemainingRounds+1 would falsely stick at1; not implemented.
+- Existing server-control roundsDone is rotation-specific (increments only with live travel, >=2rotation maps and players); halfRounds stops after halftime/when swap disabled. Neither is a general display counter. A correct header needs a dedicated replicated round event source with map/reset/ranked semantics, not reuse of those conditional counters.
+- Current GRI.GameName is already rendered; observed AMERICA'S ARMY comes from engine data, not a hardcoded replacement of the actual mode. Do not force every mode to Assault. Header fidelity remains open. No production change.
+
+## 2026-11-05 [MAC] Isolate preview honors from tracker lookup
+
+- Confirmed aa-server.mjs honorSync enumerates all PlayerReplicationInfo and looks up PlayerName; groupSync consumes that same cache. This explains changed reference-name honors in the previous preview. Existing AAC_HONOR_SYNC=0 disables both sync timers; also set AAC_BADGE_SYNC=0 explicitly. No production code or service changed.
+- Restarted only verified local preview PID26736 with both flags; new exec pending runtime reconnection. Added reproducible preview instructions in game-ui/tests/README.md. Synthetic names have no real AuthUserName and must not be treated as actual accounts.
+
+## 2026-11-05 [MAC] Reference-name preview visible in live local game
+
+- Installed7bcdfa82 + files.json; restarted only fixture PID25785, new exec20751/relay10.88.0.123, label LOCAL DESIGN PREVIEW - sample names. Screenshot /tmp/aac-reference-names-preview.png shows all16reference team names plus joined test client,2reference spectators, no scrolling at1680x1050; Alive/top-aligned emblems intact. Footer black combo absent and T Say/Y Team say visible; original buttons retained.
+- Preview honors for some names differ from fixture assignment (e.g. .YOshii^102): likely existing server nickname-based honor synchronization. Do not present these mixed test values as those players' real match statistics. No real AuthUserName assigned by fixture. Investigate identity synchronization isolation before further realistic fixtures.
+- No completed buddy-service action test; buttons visibly disabled in unauthorized local fixture as expected. No public deployment.
+
+## 2026-11-05 [MAC] Owner: reference names and representative preview size
+
+- Added optional --layout-fixture --preview-layout build (output build/layout-preview), using AAOPreviewFixture.uc copied under original fixture class name.16team names (8per team) and2spectators copied from supplied scoreboard HTML; identities remain synthetic with no AuthUserName. Original32+12 stress fixture retained separately. A real joined client may add one row; no production scoreboard truncation introduced.
+- Capacity research: original2.8.5 AGP_GameTeamObjective dump /Users/pracaai/Documents/AAC-dev-scratch/ucc/dump-GTO.txt has MaxTeamSize13; our aa-server advertised default24 is configuration, not evidence of a universal engine limit. Search-indexed dodges-community.net AA2.8.5 server listing reports26slots; direct fetch timed out. Neither proves every map supports26active players. Do not claim24hard maximum or hide excess real PRI rows; map-slot audit remains open.
+- Also built footer T Say / Y Team say labels from supplied design, removed combo presentation through previous selection bridge, added null guards. Key hints currently represent design/default keys; custom binding display not verified.
+- Preview native compile PASS7bcdfa829f16e42c82e47933fd42d3bd2a6d0776f2d9ef4d5e20c8e1aa74c560,18545609bytes; /tmp/aac-design-preview-build.log. Root npm test PASS /tmp/aac-design-preview-tests.log; diff check PASS. Runtime review pending.
+
+## 2026-11-05 [MAC] Footer buddy selection bridge built, runtime pending
+
+- Read original AAGameMenu PopulateBuddyChoices/PrepareBattleBuddyActionButton/DoBattleBuddyAction/InternalOnPreDraw and GUIComboBox SetText bytecode. Native service uses PRI.AuthUserName, not display nick; availability depends on original Favorites service. SetText respects readonly list membership; direct PrepareBattleBuddyActionButton call is private (initial compile correctly rejected it).
+- Score row click now retains BuddyPRI separately from the popup. Sync uses only a non-self existing PRI with account name present in original combo list, calls SetText then the existing OnChange delegate; original add/remove service is retained. Missing account/selection or mismatched selected text disables the button. Deleted/departed PRI is cleared. Hidden original combo no longer draws or accepts input; its footer slot is reserved for pending chat hints.
+- Final compile PASS453e345e77fc063edb279ea78a528cecb7f3691952f667025e6b9e6131ed3979,18544341bytes; root npm test PASS (/tmp/aac-footer-selection-{build,tests}.log); diff check PASS. These checks do not prove the native delegate behavior. Next: runtime selection/self/missing/departed cases and unavailable-service state; do not deploy until verified. Local live stillee5cb06e. No buddy requests sent to any service.
+
+## 2026-11-05 [MAC] Alive restoration/top alignment verified live
+
+- Installed fixtureee5cb06e atomically with files.json size18541832; restarted only local fixture PID25366, new exec85400/relay10.88.0.121. Browser actual canvas1680x1050 verified via DOM.
+- Screenshot /tmp/aac-alive-top-verified.png: both team score emblems begin at first player row; name and Alive immediately beneath. TOTAL absent. West11/17 matches10alive of16fixtures plus local player; East11/16 matches fixture dead pattern. Counts remain unchanged after scrolling West to hide TEST_1 and reveal TEST_19. No overlapping lines in this full-roster layout.
+- Compact/short-roster spacing still to verify; full menu fidelity/performance/original-client checks remain open. Public server untouched.
+
+## 2026-11-05 [MAC] Owner amendment: restore Alive and top-align team score
+
+- Owner reference at23:18 supersedes earlier removal/centering: Alive restored, TOTAL remains absent. DrawTeam positions emblem at first player row (Y+header+label height), followed by team name and centered Alive x/y. No dependence on roster block height for emblem position.
+- Alive counts !bDead over the entire collected team, not just visible rows. Original points/wins unchanged. Updated OWNER-TASKS.
+- Fixture compile PASS ee5cb06ed7e5aef0a349c820f5337ec0266689999c52fe76496755922f5be8a6,18541832bytes; root npm test PASS; /tmp/aac-alive-top-{build,tests}.log. Built, not yet installed/visually verified. Check full and short rosters, compact spacing before accepting. Live isolated runtime still4978018c.
+- Footer investigation remains unfinished; disassembly session57344 was read-only. Do not hide buddy selector before preserving its native AuthUserName selection and action state.
+
+## 2026-11-05 [MAC] Country/team card visual checks PASS at1680x1050
+
+- Joined package4978018c on local relay10.88.0.119. TEST_SPEC_1 card shows Polish flag + Poland | Spectator; ADMIN occupies separate left area without overlap. Evidence /tmp/aac-card-country-spectator.png.
+- TEST_3 card shows Brazil | ASSAULT WEST with its flag; score850/ping16 preserved (/tmp/aac-card-country-team.png). TEST_20 with unknown ZZ country shows only ASSAULT EAST, no guessed flag/name or dangling separator; score-425/ping152 preserved (/tmp/aac-card-country-unknown.png).
+- These are synthetic fixture identity tests, not verification of real-account country synchronization. Compact1024x768 checks for the new card line and original-client tests remain open. Menu sampled10fps; performance remains unresolved. No public deployment.
+
+## 2026-11-05 [MAC] Country/team card installed in isolated runtime
+
+- Atomically copied committed fixture4978018c (18541280bytes) to local runtime and updated files.json. Restarted only identified local fixture server PID24520; new exec47058. Browser server listing confirms new relay10.88.0.119, native127.0.0.1:35716. Joining1680x1050 for card visual checks; public services untouched.
+
+## 2026-11-05 [MAC] Native player card country/team metadata built
+
+- Card now draws the replicated country flag and English country name beside the actual team label, or Spectator for either game spectator flag. Uses CountSlot/GetCountry (same source as roster), not name/IP inference. Unknown country stays hidden; missing team has no invented fallback. Long metadata fits available card width; staff marker retains its separate area.
+- Flag generator adds English labels for the18 supplied country assets. First compile rejected a variable declaration after a function; corrected declaration ordering. Final fixture compile PASS:4978018ccc6d2ae01228fd270e3ff80dc5cc603aa678ab2a859a49cede504c38,18541280bytes; /tmp/aac-card-country-build.log. Root npm test PASS /tmp/aac-card-country-tests.log, diff check PASS.
+- Built only: not installed into isolated runtime yet. Next verify known/missing country, spectator and team cards at actual1680x1050 and1024x768. Live local runtime remains634506; no public deployment. Card actions and full visual fidelity remain incomplete.
+
+## 2026-11-05 [MAC] Actual 1680x1050 native scoreboard verified
+
+- Rejoined same isolated fixture after launcher resolution change. Read-only DOM canvas reports1680x1050 (not a viewport-only resize). Score screenshot /tmp/aac-score-1680x1050.png shows centered panel/margins,10visible rows per team, aligned emblems without Alive/TOTAL, full stat columns, local YOU row and real class icons.
+- Direct click on second-row TEST_SPEC_9 opens its Sergeant First Class/Honor74 card above the chip, within panel edges; /tmp/aac-card-1680x1050.png. Close X works. MORE shows TEST_SPEC_10..12 with FIRST and preserves strip height; all12spectators accessible across two pages. No joining-only fixture in strip.
+- Menu on-screen samples10–12fps; performance still unresolved. Card lacks reference actions/country-team line; bottom bar still has original buddy selector instead of reference chat hints. These tests establish layout/input behavior only, not visual completion or original-client compatibility.
+- Local resolution currently1680x1050 for continued matrix testing (previous1024x768). No production changes.
+
+## 2026-11-05 [MAC] Frame-local lookup runtime check and resolution test setup
+
+- Confirmed isolated runtime package SHA-256 634506cd72c4d98b4c8a5ab80c36f6f7e57b2a40cd7b226938f3eaa3bd5ce74e. Browser on local relay10.88.0.116 renders flags and the aligned team emblems without Alive/TOTAL. Direct TEST_SPEC_1 click opens the correctly anchored Recruit/Honor10/ADMIN card; evidence /tmp/aac-frame-cache-card.png. Missing K/D remains a dash, not a fabricated zero.
+- Menu samples 9–12fps; original Settings sample54fps. These are uncontrolled observations, not a measured optimization gain. The frame-local cache remains a candidate, not a proven performance fix.
+- Original Settings still opens through the native footer. Selecting1680x1050 there triggers the existing browser notice that resolution must be changed in launcher settings and takes effect on next join; it did not demonstrate a native resolution change. Selected1680x1050 in local launcher settings and started a new join for actual canvas/layout verification. Previous setting1024x768; restore after matrix testing. No public deployment.
+- git pull --rebase --autostash: feature branch up to date.
+
+## 2026-11-05 [MAC] Frame-local player metadata lookup candidate
+
+- AAOScore CountSlot now reuses player-reference/slot matches only within one OnDraw, bounded64entries; ResetFrameSlots clears prior references and lookup results before rendering. Missing replicated state actor is searched at most once that frame. Stats/country values are still read from current state, not cached across frames.
+- Intended to remove repeated PlayerSlot scans in spectator measurement/drawing, tied-score sorting and cards; no claim of measured improvement. Native fixture compile PASS634506cd72c4d98b4c8a5ab80c36f6f7e57b2a40cd7b226938f3eaa3bd5ce74e,18539036bytes. Root npm test and diff check PASS (/tmp/aac-frame-slots-{build,tests}.log).
+- Candidate not installed or runtime verified. Live isolated runtime remains fbd6ba63 with owner Alive/TOTAL removal. Requires runtime flags/cards correctness and comparable frame-rate observations before retaining as a proven optimization. No public deployment.
+
+## 2026-11-05 [MAC] Alive/TOTAL removal verified live
+
+- Browser joined normal fixture fbd6ba63 on relay10.88.0.114. Esc Score screenshot /tmp/aac-team-aligned-no-summary.png: no Alive or TOTAL lines on either team; emblem/round-win number and team label centered together vertically beside each roster. Individual stat columns remain visible. Diagnostic label/cycling absent.
+- Also shows new spectator join-ID ordering TEST_SPEC_1..7 on first page. Screenshot at viewport1728x874; no claim of new game resolution or performance gain (menu14fps). Remaining original-client/resolution/full-design checks unchanged.
+
+## 2026-11-05 [MAC] Owner: remove Alive/TOTAL and align team emblems
+
+- Removed both per-team Alive x/y and TOTAL score summary lines, including their unused aggregation loop. Individual player stats and round-win numbers remain unchanged. Vertically center emblem plus fitted team label together against that team's roster block; retain horizontal centering.
+- Normal fixture compile PASS fbd6ba63f53dfaf25b0ff4f5a744652996d4e49ede7914bf1f559b7b40f85833,18537590bytes. Root npm test PASS (/tmp/aac-team-clean-tests.log), diff check PASS.
+- Atomically installed normal fixture into isolated runtime, replacing diagnostic cycling; restarted only local server (old PID23856,new exec24080). Browser visual verification pending. No public deployment. This package also includes stable spectator ordering/height.
+
+## 2026-11-05 [MAC] First live profiling observations
+
+- Profile60f8d456 joined successfully; browser DOM canvas1024x768, viewport1728x874. Visible phase2 (no ResolveSurface/Panel row-chip backgrounds)14fps; phase4 (early return before table/layout, chrome remains)40fps; phase0 full13fps; phase1 no atlas text17fps. These are individual on-screen samples, not averages or isolated CPU/GPU timings. No FPS improvement shipped.
+- Phase2 does NOT remove the outer main frame drawn directly through AAOChrome; interpret as row/chip/solid-surface suppression, not all backgrounds. Phase1 also hides button captions using AAOType. Inference: neither text drawing nor row-chip surfaces alone account for the entire gap; next inspect per-frame layout/data traversal and separate its cost from drawing.
+- Live normal appearance remains temporarily replaced by diagnostic cycling in isolated runtime. Restore normal fixture once measurements finish; no public deployment. Server exec76642, relay10.88.0.112; browser retained.
+
+## 2026-11-05 [MAC] Profiling package installed in isolated runtime
+
+- Atomically installed60f8d456a51ca4631a05633c430ad1fafcd6dfc5c67013ee3b300a0338817f1f (18540007bytes) into ingame-ui-runtime and updated files.json. Restarted only local synthetic server, old PID22887, new exec76642. Browser reload in progress.
+- This is a DIAGNOSTIC package: cycles rendering phases every20game-seconds and intentionally hides selected drawing stages. Not the appearance to review or deploy. Restore normal layout-fixture after observations. Public services unchanged. Phase comparison results pending.
+
+## 2026-11-05 [MAC] Repair panel profiling coverage
+
+- Found phase2 (no panels) suppressed only ResolveSurface while current rounded panels bypass it through AAOChrome. Added explicit Panel early return in generated profiling source; both anchors must match exactly or build fails. Shipping sources/appearance unchanged.
+- Profile artifact60f8d456a51ca4631a05633c430ad1fafcd6dfc5c67013ee3b300a0338817f1f,18540007bytes compiles. Verified both phase2 guards in compiler scratch. Root npm test PASS (/tmp/aac-profile-panels-tests.log). Profile not installed yet; no FPS gain claimed.
+- After Esc closed Score, browser mouse drag rotated gameplay view (/tmp/aac-camera-after-menu.png). DOM pointerLockElement was null afterward, so this verifies closed-menu movement only, NOT captured-camera behavior. Live tab retained.
+
+## 2026-11-05 [MAC] Absolute menu pointer verified live
+
+- Fresh browser client using2d15cf2, live native package f35e0106. Direct click at visible MORE switched to remaining5spectators; same-position FIRST returned to initial7. Across both pages all12fixture spectators appeared; TEST_JOINING_NOT_SPECTATOR absent. /tmp/aac-spectators-last-page.png. Stable-sort candidate aff01bf3 still not installed, so no claim for that candidate.
+- Direct click TEST_SPEC_1 opened matching Recruit/Honor10 ADMIN card; direct X closed it. /tmp/aac-pointer-admin-card.png. Long spectator name visibly ellipsized in chip; RO flag appeared. Native GUI coordinates now align for these unlocked menu clicks, without corrective drags.
+- Direct footer Settings click opened ORIGINAL game Video settings at1024x768 (/tmp/aac-pointer-original-settings.png). No browser settings substitute. Other resolutions, captured-camera regression and original launcher client remain to test.
+- Score menu14–15fps, original settings~76fps observed; no optimization claim. No public deployment or whole-menu completion.
+
+## 2026-11-05 [MAC] Browser native-menu absolute pointer candidate
+
+- Investigated repeated CUA/browser cursor mismatch: launcher always forwarded raw relative motion and captured pointer on every menu click; GetCursorPos synchronization alone did not align GUIController.MouseX/Y.
+- Added reflected native-menu pointer synchronization only for explicitly unlocked events and a live GUIController with ActivePage. Successful absolute menu positioning suppresses duplicate relative delta; captured gameplay and unknown callers retain original movement. Launcher now supplies lock state, sends current position before mouse-down, and avoids new pointer capture while a native menu is reported open.
+- New tests cover captured gameplay, closed/stale controllers, nonfinite coordinates and failed-Y-write rollback. Root npm test PASS (/tmp/aac-native-menu-pointer-tests.log), JS syntax and diff checks PASS.
+- Candidate browser reload/join started; NOT yet runtime verified. Native package in live isolated server remains f35e0106; stable-order package aff01bf3 remains uninstalled. No production deployment.
+
+## 2026-11-05 [MAC] Stable spectator page ordering and height
+
+- Sort explicit spectator PRI references by PlayerID before layout; network array insertion order no longer determines page placement. Preserve two-row strip height on later pages so a short last page does not shift team capacity and navigation vertically.
+- Native fixture compile PASS: aff01bf3c8caabf3db1e73f8ff31c38e7e25684ec1b2e6e83205a006db875770,18538298 bytes; root npm test PASS and diff check PASS. Logs /tmp/aac-spectator-stability-{build,tests}.log. Not installed yet; live package remains f35e0106.
+- Browser round transition closed native menu as the next round started; Esc reopened Score and retained spectator chips. MORE/FIRST remains unverified due coordinate input versus native relative cursor mismatch. Do not report pagination as tested. No public deployment.
+
+## 2026-11-05 [MAC] Spectator card interaction verified in browser
+
+- Live fixture: clicked TEST_SPEC_7 chip and obtained its card, honor58/Sergeant, above that chip (/tmp/aac-spectator-card.png). Selected TEST_SPEC_5 subsequently: card shows honor42/Corporal and clamps within right panel edge (/tmp/aac-spectator-card-right.png). This proves chip-specific hit mapping and bottom/right card placement in this canvas; not complete card design fidelity.
+- MORE interaction remains unverified: browser-coordinate actions and relative native cursor differed; intended MORE click selected TEST_SPEC_5 instead. No claim that pagination passed or failed. Need reliable cursor placement and subsequent last-page/FIRST test. No production changes.
+
+## 2026-11-05 [MAC] Spectator chips first live render
+
+- Browser joined isolated fixture server and Esc opened native Score. /tmp/aac-native-spectator-chips.png shows two wrapped chip rows, country flags, rank icons, honor/name and MORE; tables and footer remain visible. Names TEST_SPEC_9,7,12,5,10,8,6,11 visible on first page; missing/unsupported country slots correctly omit flags there.
+- Screenshot is first-page rendering evidence only: MORE click, remaining spectators/admin/long name, anchored cards, joining exclusion across full list, other resolutions and original launcher client still unverified. Menu14fps observed; no performance improvement claimed. Live tab retained for continuation.
+
+## 2026-11-05 [MAC] Spectator overflow fixture installed locally
+
+- Added fixture-only 12 explicit spectators (both flags), long name, admin, missing/unsupported countries; separate teamless joining actor must remain excluded. Existing 32 team players retained. Synthetic metadata uses slots16..27, leaving slot0 for the single real test client; not a production simulation.
+- Fixture build PASS f35e0106e01e91acee40c27e16c6872f6b1bee124f71a4167d173ffa2bf39bef,18537742 bytes; root npm test PASS (/tmp/aac-spectator-fixture-tests.log). Installed atomically into isolated ingame-ui-runtime and restarted only fixture server (old PID21930, new exec34728, relay10.88.0.109). Browser join/visual verification in progress, not yet claimed.
+- Reviewed generated AAOText change: removes old hint and spectator translation keys no longer referenced by new English-only native strip. No manual translation edits.
+
+## 2026-11-05 [MAC] Native spectator chips candidate — build and tests pass
+
+- Replaced comma-separated spectator text with native wrapped chips: optional known-country flag, tracker honor rank, honor, player name and real ADMIN/DEV badge. Added per-chip hit rectangles and two-row pagination; reserved strip height in scoreboard layout.
+- Corrected rank sampling to actual texture dimensions and preserved existing team-row card anchoring while anchoring spectator cards to their chips.
+- Fixture package compiles: 16ffc2bef5b57d6713018332b65f61f44a30a71cc86f955fcf701ce529a62d8a, 18535232 bytes. Root npm test and git diff --check pass. Logs: /tmp/aac-spectator-chips-build.log and /tmp/aac-spectator-chips-tests.log.
+- NOT runtime verified or deployed. Existing fixture still needs explicit spectators, a teamless joining negative case, overflow and chip-card interaction tests at multiple resolutions. Current isolated runtime remains previous package. AAOText.uc is regenerated by build.py; its working-tree difference must be reviewed before committing.
+
+## 2026-11-05 [MAC] Spectator identity preparation for reference chips
+
+- Reference bottom strip contains separate spectator chips (flag, rank, honor, name/admin) rather than the current comma-separated text. Inspected native footer too: original buddy controls still occupy the area intended for chat hints; their actions must be preserved when redesigning.
+- Extracted CollectSpectators retaining PRI objects, ignoring deleted entries and duplicate object references. Uses explicit bIsSpectator/bOnlySpectator rather than treating every teamless/joining player as a spectator. Existing text now consumes that collection; chips and per-chip card hit areas are NOT implemented yet.
+- Native fixture compile PASS:aaad4c166690a46ac084ce3af15fd60616669b082167d81188ce37ff21037b26,18528577bytes (/tmp/aac-spectator-source-build.log). Root tests PASS (/tmp/aac-spectator-source-tests.log). Need native lifecycle tests for joining/dead/spectating states before claiming this classification fully verified.
+- Candidate not installed; runtime remains6597fc63. No deployment or visual completion claim.
+
+## 2026-11-05 [MAC] Point colors verified in running browser
+
+- Installed6597fc637f29dc1a2911e8edf6a1b042d4ec21ea35c44b0fbaac991da88821b3 into the isolated runtime, restarted only local fixture server (exec40927, relay10.88.0.107, native35716). Public services unchanged.
+- Verified actual canvas1024x768 in DOM. /tmp/aac-score-colors-runtime.png shows white positive totals, red negative ROE, red negative total in TEST16, neutral gray KIA/other points, and preserved faded dead-row data. End scroll /tmp/aac-score-negative-runtime.png shows West TEST19..31 negative totals in red, including both alive and dead examples. Flags still render.
+- Browser viewport was1728x818 during these screenshots; this is not a new game-resolution test. Menu FPS16–17 observed versus44–47 gameplay; workload is uncontrolled, so no performance gain claim.
+- This verifies only the point-color change. Native original client, real-account country transport, complete country artwork coverage, player-card fidelity and remaining menu styling/performance work are still open. No owner acceptance or public deployment.
+
+## 2026-11-05 [MAC] Reference point-color correction
+
+- Re-read supplied scoreboard HTML numeric spans: total score uses #ffffff; negative total and negative ROE use #f07a74; other point columns remain #c3cad1. Existing rendering incorrectly used secondary gray for all values.
+- Added separate score/penalty colors, preserving team accent cRed and original Score_Total/Score_ROE fields. Dead-row .55 alpha still flows through the existing text renderer. No scoring, sorting or statistics changes. Numeric font weight remains a separate fidelity item.
+- Native fixture build PASS:6597fc637f29dc1a2911e8edf6a1b042d4ec21ea35c44b0fbaac991da88821b3,18527276bytes (/tmp/aac-score-color-build.log). Root tests PASS (/tmp/aac-score-color-tests.log).
+- Candidate not installed; running test remains491ac65e. Live contrast/readability confirmation is pending. No public deployment.
+
+## 2026-11-05 [MAC] Missing first-six flags recovered in live browser test
+
+- Installed candidate491ac65e in isolated runtime and restarted only local fixture server (exec96474, relay10.88.0.105, native35716). Joined browser test at1024x768.
+- Live screenshot /tmp/aac-native-flags-fixed.png shows AT/BE/BR/CZ/DE/FI correctly restored alongside the previously working flags. Client trace21:19:24Z confirms TEST1..TEST6 slots32..37 with exact corresponding country codes. Stable server key candidate resolves the observed missing-row symptom; exact lower-level cause has not been independently instrumented.
+- End scroll reached West TEST19..TEST31; empty country TEST19 correctly shows no flag or reserved gap, other visible countries remain correctly associated. East End scroll subsequently reached TEST18..TEST32: US flag visible, unsupported ZZ on TEST20 omitted without a reserved gap, long TEST32 name fits next to NL flag (/tmp/aac-native-flags-bottom.png). Full18-country coverage still needs middle rows RO/UA verification. Original launcher client and real account-country end-to-end also pending.
+- Performance still poor (roughly7–9 menu FPS during this test), not fixed by flags. No public deployment or overall design acceptance.
+
+## 2026-11-05 [MAC] Client trace narrows missing flags to PRI lookup; candidate stable key
+
+- Exposed test-only AAO FLAG logs through the existing console debug route. Live client logs TEST7/9/11/13 and TEST8/10/12/14/16 with correct slots/countries; no logs for first six (trace executes only when CountSlot >=0). Thus failure is at state/PRI lookup, not simply absent flag textures. Unmapped PRI references are a hypothesis, not yet confirmed by direct slot dump.
+- Candidate adds PlayerKey (server PlayerID+1, zero empty) to replicated rows and falls back by this key ONLY for a row with unresolved/null PRI. Exact object reference still wins. Empty rows clear the key. Fixture now uses unique IDs10000..10031 rather than default0. Never match by nickname.
+- Candidate native build PASS: 491ac65ef0bd6634f54c98d007d50b0adce58f445512de08d1e760dd06144504,18526901bytes (/tmp/aac-flag-player-key-build.log). Not installed; need live comparison proving initial six flags recovered, and original native client check. Root tests /tmp/aac-flag-player-key-tests.log.
+- Runtime remains b3dd6c67, server exec15079, browser tab1960151567 retained. No public deployment.
+
+## 2026-11-05 [MAC] Flag diagnostics narrow failure beyond server assignment
+
+- Fixture-only one-shot source/client trace added to distinguish absent metadata from rendering lookup. Old compiler rejects bool arrays; diagnostic guard uses byte[64]. Native build and root tests pass (/tmp/aac-flags-trace-build.log, /tmp/aac-flags-trace-tests.log).
+- Installed b3dd6c67019bfca832ac94e47d322f9ac7fb5cebdd850dc54c82f4f5df51c3c6 (18526030 bytes) in isolated runtime; restarted only local fixture server (exec15079, relay10.88.0.102, UDP35716).
+- Live server trace confirms TEST1..TEST6 slots32..37 contain AT, BE, BR, CZ, DE, FI. Thus source assignment is correct; client trace/render inspection remains necessary. Tests do not yet prove full flags correctness.
+
+## 2026-11-05 [MAC] First live native flag render — partial, needs diagnosis
+
+- Joined local fixture server 10.88.0.100 / native127.0.0.1:35716 through Chrome on port8945. New package loaded and Score opened in the running game at the existing1024x768 resolution.
+- Visible native flags for TEST7 onwards include FR/GB/HU/IT/LT/NL/PL/PT/SE; dead-row flags fade and names move right. First six fixture rows show no flag despite assigned supported codes. This is a real failing observation, not a complete visual pass; investigate replicated state/lookup before claiming all flags work.
+- Runtime remains active in exec56845. Browser tab1960151567 retained for continuation. Snapshot /tmp/aac-native-flags-first-run.png. Synthetic data only; no authenticated-country end-to-end or original-client validation yet. FPS varied6–15; no performance improvement claimed.
+
+## 2026-11-05 [MAC] Local flag coverage fixture installed for visual testing
+
+- Added test-only synthetic country assignment covering all 18 supplied flags plus empty/unsupported codes. build.py injects the call only into the scratch AAOGameState for --layout-fixture; normal source and builds contain no synthetic metadata.
+- First compilation rejected reserved parameter name State; renamed GameState and native build passed. Full root tests pass (/tmp/aac-flags-fixture-tests.log).
+- Atomically installed candidate 808a8e4c0d42f2f8976702f1f54ca905f89b21efd4579b29bd612eede49489ca (18525088 bytes) into the isolated ingame-ui-runtime and updated its file size. Restarted only local synthetic server on relay8945 to load the changed package. Public services untouched.
+- Live visual checks pending; this synthetic fixture cannot prove the authenticated account-country transport. Local backend has not been restarted for the new identity endpoint.
+
+## 2026-11-05 [MAC] Native flag artwork and scoreboard drawing
+
+- Added build-flags.py: converts the 18 SVG flags supplied in design/ingame-ui/assets/flags into native alpha textures with rounded corners; rejects unsupported SVG geometry. Generated AAOFlags caches materials and draws 18x12 flags with cropped UVs. No runtime SVG/HTML dependency.
+- Score row reads the exact PRI country from AAOGameState, draws the supported flag before the name, reserves 26px only when drawn, and fades it with dead-row data. Missing/unsupported countries have no invented substitute. This collection currently covers ONLY the 18 supplied countries, not all account-picker countries.
+- Native fixture build PASS: /tmp/aac-flags-build.log; candidate SHA256 b225f5a025615170061be248efae9f23e45edd3315b83a5110b695117f31cfe3, 18523614 bytes. Contact sheet inspected at /tmp/aac-flags-contact.png. Root tests: /tmp/aac-flags-tests.log.
+- Candidate not installed. Live country transport, row spacing/full roster and original-client rendering remain unverified. No performance claim, public deployment or owner approval.
+
+## 2026-11-05 [MAC] Account country bridge to native PRI
+
+- Optional AAC_GAME_UI identity callback captures controller, PRI, PlayerID and object path before account lookup; checks the same connection before publishing. Existing join and 60-second identity refresh feed it. No producer enabled when game UI is disabled.
+- Game UI bridge supplies SetCountry to the exact current PRI/PlayerID, repeats to tolerate native Timer slot registration/reordering, drops disconnected/reused PRIs and clears its cache on game-object/map change. Counts remain authored by the original native statistics path.
+- Bridge unit tests cover normalization, missing account/invalid country, state actor replacement, PRI reuse, disconnect and map change. These are not an end-to-end async identity race or live-engine test; runtime confirmation and flag rendering still pending.
+- No production deployment or local runtime restart. Root test log: /tmp/aac-country-bridge-tests.log.
+
+## 2026-11-05 [MAC] Authenticated country source for native flags
+
+- /api/game/identity now returns a validated uppercase country from the resolved socket/PAC account. Missing or malformed values return null; the requested display name is never used as a country fallback.
+- Added real HTTP-handler tests with isolated account data and mocked relay/PAC identity resolution: browser account differs from display name, native account, missing identity, invalid country, and wrong tracker key. Test passes; included in root npm test.
+- This completes the API source only. Server-control to exact PRI binding and native flag textures/rendering remain pending. No runtime install or public deployment; visible flags are not yet complete.
+
 ## 2026-11-05 [MAC] Native country replication groundwork (owner asks for flags)
 
 - Added Country to replicated AAOGameState.PlayerRow. Server-only SetCountry binds a two-letter uppercase country to an existing PRI slot; invalid/missing codes clear it. UpdatePlayer clears country whenever slot ownership changes or becomes empty, preventing stale flags on reconnect/slot reuse. GetCountry returns empty for invalid slots.

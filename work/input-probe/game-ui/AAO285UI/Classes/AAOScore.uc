@@ -24,6 +24,7 @@ var FinalBlend RankBlend[26];
 var bool DrawingDeadRow;
 var string RankIcon[13], RankName[13];
 var int RankHonor[13];
+var color cScoreValue, cPenalty;
 var color cGold, cText, cText2, cMuted, cBlue, cRed, cGlass, cBlock, cRowLine, cMine, cHover, cDev, cHonor, cWestRow, cEastRow, cMineEdge, cFFARow;
 var int LangIdx;
 var float TableRowH;
@@ -31,9 +32,16 @@ var int TypeFace, ActiveScrollTeam;
 var int TeamCapacity[2], TeamOffset[2], TeamCount[2];
 var float ScrollX[2], ScrollT[2], ScrollB[2];
 var AAOGameState SharedState;
+// Valid only during one OnDraw; never retain a slot across replication updates.
+var PlayerReplicationInfo FrameSlotPRI[64];
+var int FrameSlotValue[64], FrameSlotCount;
+var bool FrameStateSearched;
 
 // what the last frame drew, for clicks
 var float RowTop[64], RowBottom[64], RowLeft, RowRight;
+var float RowStartX[64], RowEndX[64];
+var float SpectatorHeight, SpecMoreL, SpecMoreT, SpecMoreR, SpecMoreB;
+var int SpecStart, SpecNext;
 var PlayerReplicationInfo RowPRI[64];
 var int NumRows;
 var PlayerReplicationInfo CardPRI;
@@ -269,12 +277,13 @@ function int TeamOf(PlayerReplicationInfo P)
 function AAOGameState State()
 {
  local AAOGameState G;
- if (SharedState == None || SharedState.bDeleteMe)
+ if (SharedState != None && SharedState.bDeleteMe) SharedState=None;
+ if (SharedState == None && !FrameStateSearched)
  {
-  SharedState = None;
+  FrameStateSearched=true;
   if (PlayerOwner() != None)
    foreach PlayerOwner().DynamicActors(class'AAOGameState', G)
-   { SharedState = G; break; }
+   { if (!G.bDeleteMe) { SharedState=G; break; } }
  }
  return SharedState;
 }
@@ -283,10 +292,37 @@ function bool FFA()
 {
  return State() != None && SharedState.bFreeForAll;
 }
+function ResetFrameSlots()
+{
+ local int I;
+ for (I=0; I<FrameSlotCount; I++) FrameSlotPRI[I]=None;
+ FrameSlotCount=0;
+ FrameStateSearched=false;
+}
 function int CountSlot(PlayerReplicationInfo P)
 {
- if (State() == None) return -1;
- return SharedState.PlayerSlot(P);
+ local AAOGameState G;
+ local int I, Slot;
+ if (P==None) return -1;
+ for (I=0; I<FrameSlotCount; I++)
+  if (FrameSlotPRI[I]==P) return FrameSlotValue[I];
+ if (SharedState != None && SharedState.bDeleteMe) SharedState=None;
+ if (SharedState == None && !FrameStateSearched)
+ {
+  FrameStateSearched=true;
+  if (PlayerOwner() != None)
+   foreach PlayerOwner().DynamicActors(class'AAOGameState', G)
+   { if (!G.bDeleteMe) { SharedState=G; break; } }
+ }
+ Slot=-1;
+ if (SharedState != None) Slot=SharedState.PlayerSlot(P);
+ if (FrameSlotCount<64)
+ {
+  FrameSlotPRI[FrameSlotCount]=P;
+  FrameSlotValue[FrameSlotCount]=Slot;
+  FrameSlotCount++;
+ }
+ return Slot;
 }
 function int KillCount(PlayerReplicationInfo P)
 {
@@ -375,8 +411,17 @@ function CollectTeam(int Team, out array<PlayerReplicationInfo> Out)
 
 function float TeamMinHeight(Canvas C)
 {
- if (C.SizeX <= 1100 || C.SizeY <= 800) return 150;
- return 170;
+ local float EmblemSize, LabelH;
+ EmblemSize = 96;
+ LabelH = class'AAOType'.default.LineHeight[0];
+ if (C.SizeX <= 1100 || C.SizeY <= 800)
+ {
+  EmblemSize = 76;
+  LabelH = class'AAOType'.default.LineHeight[1];
+ }
+ // Header + top-aligned emblem + team/Alive offsets + text + bottom inset.
+ // Shared by row capacity, panel height and drawing, including empty teams.
+ return 8 + LabelH * 1.6 + EmblemSize + 32 + LabelH + 8;
 }
 
 function DrawPlayerRoles(Canvas C, PlayerReplicationInfo P, float X, float Y)
@@ -396,9 +441,10 @@ function DrawPlayerRoles(Canvas C, PlayerReplicationInfo P, float X, float Y)
 function float DrawTeam(Canvas C, float X, float Y, float W, int Team, string Label, color TeamCol, PlayerReplicationInfo Me)
 {
 	local array<PlayerReplicationInfo> List;
-	local int i, Total, R, Living, Visible, RankSlot;
-	local float RowH, HeadH, CY, ColW, NameX, IconS, TH, BadgeX, BadgeW, BlockH, WinW, WinH, EmblemSize, BadgeGap, TagReserve, TagX, NameWidth, NameHeight;
-	local string PlayerCount, DisplayName;
+	local int i, R, Visible, RankSlot, CountrySlot, Living;
+ local byte FlagAlpha;
+	local float RowH, HeadH, CY, ColW, NameX, IconS, TH, BadgeX, BadgeW, BadgeY, BlockH, WinW, WinH, EmblemSize, BadgeGap, TagReserve, TagX, NameWidth, NameHeight;
+	local string DisplayName, TeamLabel, AliveLabel;
 	local PlayerReplicationInfo P;
 	local color Col;
 	local Texture Icon;
@@ -406,11 +452,6 @@ function float DrawTeam(Canvas C, float X, float Y, float W, int Team, string La
 
 	bAll = FFA();
 	CollectTeam(Team, List);
-	for (i = 0; i < List.Length; i++)
- {
-  Total += List[i].Score_Total;
-  if (!List[i].bDead) Living++;
- }
 
 	SetFont(C, "AAFontSmall");
 	TH = TextH(C);
@@ -430,32 +471,35 @@ function float DrawTeam(Canvas C, float X, float Y, float W, int Team, string La
  BlockH = FMax(TeamMinHeight(C), HeadH + TH * 1.6 + RowH * Max(Visible, 1) + 8);
  if (!bAll)
  {
- // Exact reference emblem geometry; only the round number is live game data.
- class'AAOArt'.static.DrawTeam(C, Team, BadgeX + (BadgeW - EmblemSize) / 2, Y + 4, EmblemSize);
+ // Align the score emblem with the first player row, independent of roster height.
+ // Alive counts the entire team, including rows outside the visible scroll area.
+ TypeFace = 5;
+ TeamLabel = Fit(C, Label, BadgeW);
+ Measure(C, TeamLabel, WinW, WinH);
+ BadgeY = Y + HeadH + TH * 1.6;
+ class'AAOArt'.static.DrawTeam(C, Team, BadgeX + (BadgeW - EmblemSize) / 2, BadgeY, EmblemSize);
  TypeFace = 6;
  if (EmblemSize == 76) TypeFace = 7;
  Measure(C, TeamWins(Team), WinW, WinH);
  Txt(C, TeamWins(Team), BadgeX + (BadgeW - WinW) / 2,
-  Y + 4 + EmblemSize * 0.70 - class'AAOType'.default.Baseline[TypeFace],
+  BadgeY + EmblemSize * 0.70 - class'AAOType'.default.Baseline[TypeFace],
   class'Canvas'.static.MakeColor(255,255,255,255));
  TypeFace = 5;
- Measure(C, Fit(C, Label, BadgeW), WinW, WinH);
- Txt(C, Fit(C, Label, BadgeW), BadgeX + (BadgeW - WinW) / 2, Y + EmblemSize + 10, TeamCol);
+ Measure(C, TeamLabel, WinW, WinH);
+ Txt(C, TeamLabel, BadgeX + (BadgeW - WinW) / 2, BadgeY + EmblemSize + 10, TeamCol);
  SetFont(C, "AAFontSmall");
- PlayerCount = "Alive " $ string(Living) $ " / " $ string(List.Length);
- Measure(C, PlayerCount, WinW, WinH);
- Txt(C, PlayerCount, BadgeX + (BadgeW - WinW) / 2, Y + EmblemSize + 32, cText2);
- TypeFace = 2;
- if (EmblemSize == 76) TypeFace = 3;
- PlayerCount = "TOTAL " $ string(Total);
- Measure(C, PlayerCount, WinW, WinH);
- Txt(C, PlayerCount, BadgeX + (BadgeW - WinW) / 2, Y + EmblemSize + 52, cText);
+ for (i = 0; i < List.Length; i++)
+  if (!List[i].bDead) Living++;
+ AliveLabel = "Alive " $ string(Living) $ "/" $ string(List.Length);
+ Measure(C, AliveLabel, WinW, WinH);
+ Txt(C, AliveLabel, BadgeX + (BadgeW - WinW) / 2,
+  BadgeY + EmblemSize + 32, cMuted);
  }
- SetFont(C, "AAFontSmall");
  CY = Y + HeadH;
 
 	// Original AA scoring points, in the supplied design's order.
 	ColumnLabel(C, "HONOR", X + 16, CY);
+ ColumnLabel(C, "CLASS", X + 88, CY);
 	ColumnLabel(C, "PLAYER", X + 174, CY);
 	if (bAll)
 	{
@@ -498,7 +542,12 @@ function float DrawTeam(Canvas C, float X, float Y, float W, int Team, string La
 		P = List[i];
   DrawingDeadRow = P.bDead;
 
-		if (P == Me)
+  if (P==CardPRI)
+  {
+   Panel(C,X,CY,W,RowH,6,class'Canvas'.static.MakeColor(255,255,255,31));
+   RoundedFrame(C,X,CY,W,RowH,6,class'Canvas'.static.MakeColor(255,255,255,77));
+  }
+  else if (P == Me)
 		{
 			Panel(C, X, CY, W, RowH, 6, cMine);
    RoundedFrame(C, X, CY, W, RowH, 6, cMineEdge);
@@ -539,6 +588,11 @@ function float DrawTeam(Canvas C, float X, float Y, float W, int Team, string La
 		}
 		DrawPlayerRoles(C, P, X + 88, CY + (RowH - 20) / 2);
 		NameX = X + 174;
+  CountrySlot = CountSlot(P);
+  FlagAlpha = 255;
+  if (DrawingDeadRow) FlagAlpha = 140;
+  if (CountrySlot >= 0 && class'AAOFlags'.static.Draw(C, SharedState.GetCountry(CountrySlot), NameX, CY + (RowH - 12) / 2, FlagAlpha))
+   NameX += 26;
 		if (P == Me)
 			Col = cGold;
 		else
@@ -560,16 +614,22 @@ function float DrawTeam(Canvas C, float X, float Y, float W, int Team, string La
 		NumR(C, CountText(KillCount(P)), X + W - 14 - ColW * 4, CY + (RowH - TH) / 2, cText);
 		NumR(C, CountText(DeathCount(P)), X + W - 14 - ColW * 3, CY + (RowH - TH) / 2, cText2);
 		NumR(C, KD(KillCount(P), DeathCount(P)), X + W - 14 - ColW * 2, CY + (RowH - TH) / 2, cText2);
-		NumR(C, string(P.Score_Total), X + W - 14 - ColW * 1, CY + (RowH - TH) / 2, cText2);
+		Col = cScoreValue;
+		if (P.Score_Total < 0) Col = cPenalty;
+		NumR(C, string(P.Score_Total), X + W - 14 - ColW * 1, CY + (RowH - TH) / 2, Col);
 		}
 		else
 		{
-		NumR(C, string(P.Score_Total), X + W - 14 - ColW * 6, CY + (RowH - TH) / 2, cText2);
+  Col = cScoreValue;
+  if (P.Score_Total < 0) Col = cPenalty;
+		NumR(C, string(P.Score_Total), X + W - 14 - ColW * 6, CY + (RowH - TH) / 2, Col);
 		NumR(C, string(P.Score_Objectives), X + W - 14 - ColW * 5, CY + (RowH - TH) / 2, cText2);
 		NumR(C, string(P.Score_Leadership), X + W - 14 - ColW * 4, CY + (RowH - TH) / 2, cText2);
 		NumR(C, string(P.Score_Kills), X + W - 14 - ColW * 3, CY + (RowH - TH) / 2, cText2);
 		NumR(C, string(P.Score_Deaths), X + W - 14 - ColW * 2, CY + (RowH - TH) / 2, cText2);
-		NumR(C, string(P.Score_ROE), X + W - 14 - ColW * 1, CY + (RowH - TH) / 2, cText2);
+  Col = cText2;
+  if (P.Score_ROE < 0) Col = cPenalty;
+		NumR(C, string(P.Score_ROE), X + W - 14 - ColW * 1, CY + (RowH - TH) / 2, Col);
 		}
 		NumR(C, string(int(P.Ping) * 4), X + W - 14 - ColW * 0, CY + (RowH - TH) / 2, cText2);
 
@@ -579,6 +639,7 @@ function float DrawTeam(Canvas C, float X, float Y, float W, int Team, string La
 			RowTop[NumRows] = CY;
 			RowBottom[NumRows] = CY + RowH;
 			RowPRI[NumRows] = P;
+   RowStartX[NumRows] = X; RowEndX[NumRows] = X + W;
 			NumRows++;
 		}
   DrawingDeadRow = false;
@@ -631,13 +692,122 @@ function string MatchClock(GameReplicationInfo G)
  return string(Minutes) $ ":" $ SecondText;
 }
 
+// Keep spectator identity objects available for native chips and anchored cards.
+// Do not infer spectators from a missing team alone: a player can be joining.
+function CollectSpectators(out array<PlayerReplicationInfo> List)
+{
+ local GameReplicationInfo G;
+ local PlayerReplicationInfo P;
+ local int I, J;
+ List.Length = 0;
+ if (PlayerOwner() == None) return;
+ G = PlayerOwner().GameReplicationInfo;
+ if (G == None) return;
+ for (I=0; I<G.PRIArray.Length; I++)
+ {
+  P = G.PRIArray[I];
+  if (P == None || P.bDeleteMe || !(P.bIsSpectator || P.bOnlySpectator)) continue;
+  // The same replicated object must not acquire two clickable chips.
+  for (J=0; J<List.Length; J++) if (List[J] == P) break;
+  if (J == List.Length) List[List.Length] = P;
+ }
+ // Network PRI insertion order is not a presentation order. Keep existing
+ // players in join-ID order when replication rebuilds the array.
+ for (I=1; I<List.Length; I++)
+ {
+  P=List[I]; J=I;
+  while (J>0 && List[J-1].PlayerID>P.PlayerID)
+  { List[J]=List[J-1]; J--; }
+  List[J]=P;
+ }
+}
+
+// Measure and draw with the same geometry. Two wrapped rows, then native paging.
+function float SpectatorStrip(Canvas C, float L, float Y, float W, bool bDraw)
+{
+ local array<PlayerReplicationInfo> List;
+ local PlayerReplicationInfo P;
+ local int I, Slot, R, SavedFace;
+ local float X, DY, CW, NW, NH, HW, HH, TX, BadgeW;
+ local string Country, NameText;
+ local bool HasFlag;
+ local Texture RankIcon;
+ local color StripColor, ChipColor;
+ CollectSpectators(List);
+ if (bDraw) { SpecMoreR=0; SpecNext=0; }
+ if (List.Length == 0) { SpecStart=0; return 0; }
+ if (SpecStart >= List.Length) SpecStart=0;
+ SavedFace=TypeFace; TypeFace=1;
+ X=L+115; DY=8;
+ StripColor=class'Canvas'.static.MakeColor(255,255,255,9);
+ ChipColor=class'Canvas'.static.MakeColor(255,255,255,15);
+ if (bDraw)
+ {
+  Panel(C,L,Y,W,SpectatorHeight,8,StripColor);
+  TypeFace=5; Txt(C,"SPECTATORS",L+10,Y+15,class'Canvas'.static.MakeColor(163,191,107,255)); TypeFace=1;
+ }
+ for (I=SpecStart; I<List.Length; I++)
+ {
+  P=List[I]; Country=""; Slot=CountSlot(P);
+  if (Slot>=0) Country=SharedState.GetCountry(Slot);
+  HasFlag=class'AAOFlags'.static.HasFlag(Country);
+  TypeFace=3; Measure(C,string(P._iTrust),HW,HH); TypeFace=1;
+  BadgeW=0; if (P.bAdmin) BadgeW=52; else if (IsDev(P)) BadgeW=40;
+  NameText=Fit(C,P.PlayerName,FMax(30,FMin(190,W-250-BadgeW)));
+  Measure(C,NameText,NW,NH);
+  CW=20+18+8+HW+8+NW+BadgeW;
+  if (HasFlag) CW+=24;
+  if (X+CW>L+W-100) { X=L+10; DY+=38; }
+  if (DY>46) break;
+  if (bDraw)
+  {
+   Panel(C,X,Y+DY,CW,28,6,ChipColor); TX=X+10;
+   if (HasFlag) { class'AAOFlags'.static.Draw(C,Country,TX,Y+DY+8,255,16,11); TX+=24; }
+   R=RankOf(P._iTrust); if (IsDev(P)) R+=13;
+   if (R>=13) RankIcon=RankDevTex[R-13]; else RankIcon=RankTex[R];
+   if (RankBlend[R]==None)
+   {
+    RankBlend[R]=new class'FinalBlend';
+    RankBlend[R].Material=RankIcon;
+    RankBlend[R].FrameBufferBlending=FB_AlphaBlend;
+    RankBlend[R].ZWrite=false; RankBlend[R].ZTest=false;
+   }
+   C.Style=1; C.DrawColor=class'Canvas'.static.MakeColor(255,255,255,255);
+   C.SetPos(TX,Y+DY+5); C.DrawTile(RankBlend[R],18,18,0,0,RankIcon.USize,RankIcon.VSize); TX+=26;
+   TypeFace=3; Txt(C,string(P._iTrust),TX,Y+DY+(28-HH)/2,cHonor); TX+=HW+8;
+   TypeFace=1; Txt(C,NameText,TX,Y+DY+(28-NH)/2,cText); TX+=NW+8;
+   if (P.bAdmin) PlayerTag(C,"ADMIN",TX,Y+DY+5,cGold);
+   else if (IsDev(P)) PlayerTag(C,"DEV",TX,Y+DY+5,cDev);
+   if (NumRows<64)
+   {
+    RowPRI[NumRows]=P; RowTop[NumRows]=Y+DY; RowBottom[NumRows]=Y+DY+28;
+    RowStartX[NumRows]=X; RowEndX[NumRows]=X+CW; NumRows++;
+   }
+  }
+  X+=CW+10;
+ }
+ if (bDraw && (I<List.Length || SpecStart>0))
+ {
+  SpecNext=I; if (I>=List.Length) SpecNext=0;
+  SpecMoreL=L+W-90; SpecMoreR=L+W-10; SpecMoreT=Y+8; SpecMoreB=Y+36;
+  Panel(C,SpecMoreL,SpecMoreT,80,28,6,ChipColor);
+  TypeFace=5;
+  if (SpecNext==0) Txt(C,"FIRST",SpecMoreL+12,Y+14,cText2);
+  else Txt(C,"MORE",SpecMoreL+12,Y+14,cText2);
+ }
+ TypeFace=SavedFace;
+ // A shorter final page must not move the navigation button or team rows.
+ if (SpecStart>0) return 82;
+ return FMin(DY,46)+36;
+}
+
 function DrawTable(Canvas C, float L, float T0, float W, float H)
 {
 	local PlayerReplicationInfo Me;
-	local int i, NSpec;
+
 	local float Y, TH;
 	local string MapTitle;
-	local string Spec;
+
 	local GameReplicationInfo GRI;
 
 	NumRows = 0;
@@ -653,12 +823,13 @@ function DrawTable(Canvas C, float L, float T0, float W, float H)
   MapTitle = PlayerOwner().Level.Title;
  if (GRI != None && GRI.GameName != "") MapTitle = GRI.GameName $ " | " $ MapTitle;
  SetFont(C, "AAFontLarge");
- Txt(C, Caps(Fit(C, MapTitle, W - 150)), L + 4, T0, cText);
+ class'AAOArt'.static.DrawBrand(C,L+4,T0,44);
+ Txt(C, Caps(Fit(C, MapTitle, W - 210)), L + 60, T0, cText);
  if (GRI != None) TxtR(C, MatchClock(GRI), L + W - 4, T0, cText);
  SetFont(C, "AAFontSmall");
  TH = TextH(C);
  if (GRI != None)
-  Txt(C, Fit(C, GRI.ServerName, W - 150), L + 4, T0 + 32, cText2);
+  Txt(C, Fit(C, GRI.ServerName, W - 210), L + 60, T0 + 32, cText2);
  Y = T0 + 64;
 
  // Stable map-side colors: West/side 0 red, East/side 1 blue, independent of viewer.
@@ -670,26 +841,9 @@ function DrawTable(Canvas C, float L, float T0, float W, float H)
  Y = DrawTeam(C, L, Y + 14, W, 1, TeamLabel(1, Repl(T("sb2TeamN"), "{n}", "2")), cBlue, Me);
  }
 
-	// spectators
-	GRI = None;
-	if (PlayerOwner() != None)
-		GRI = PlayerOwner().GameReplicationInfo;
-	if (GRI != None)
-		for (i = 0; i < GRI.PRIArray.Length; i++)
-			if (GRI.PRIArray[i] != None && TeamOf(GRI.PRIArray[i]) == 255)
-			{
-				if (NSpec > 0)
-					Spec = Spec $ ", ";
-				Spec = Spec $ GRI.PRIArray[i].PlayerName;
-				NSpec++;
-			}
-	SetFont(C, "AAFontSmall");
-	if (NSpec > 0)
-	{
-		Txt(C, T("sb2Spectators") $ ": " $ Fit(C, Spec, W - 200), L + 4, Y + 4, cMuted);
-		Y += TextH(C) * 1.4;
-	}
-	Txt(C, T("sb2HintGame"), L + 4, Y + 4, cMuted);
+ if (SpectatorHeight>0) SpectatorStrip(C,L,Y+10,W,true);
+ else { SpecMoreR=0; SetFont(C,"AAFontSmall"); TxtR(C,"Click a player for quick actions",L+W,Y+6,cMuted); }
+
 }
 
 // ---- player card ----------------------------------------------------------------------------------------------
@@ -705,55 +859,137 @@ function Stat(Canvas C, float X, float Y, float W, string Label, string Value)
  TypeFace = SavedFace;
 }
 
+function string CardInitial(string PlayerName)
+{
+ local int I, N;
+ local string S;
+ for (I=0; I<Len(PlayerName); I++)
+ {
+  S=Caps(Mid(PlayerName,I,1)); N=Asc(S);
+  if ((N>=65 && N<=90) || (N>=48 && N<=57)) return S;
+ }
+ return "?";
+}
+
+function CardStat(Canvas C, float X, float Y, float W, string Label, string Value, bool bRatio)
+{
+ local int SavedFace;
+ local color Ink;
+ SavedFace=TypeFace;
+ Panel(C,X,Y,W,60,10,class'Canvas'.static.MakeColor(12,14,17,128));
+ RoundedFrame(C,X,Y,W,60,10,class'Canvas'.static.MakeColor(255,255,255,15));
+ Ink=cText;
+ if (bRatio) Ink=class'Canvas'.static.MakeColor(163,191,107,255);
+ TypeFace=13;
+ Txt(C,Fit(C,Value,W-24),X+12,Y+10,Ink);
+ TypeFace=14;
+ Txt(C,Label,X+12,Y+35,cMuted);
+ TypeFace=SavedFace;
+}
+
 function DrawCard(Canvas C, float L, float T0, float W, float H)
 {
  local PlayerReplicationInfo P;
- local int R, I;
- local float AnchorY, CW;
+ local int R, I, Slot, RankedLevel;
+ local float AnchorY, Offset, NameW, TW, TH, TileW;
+ local bool bTracker, bRanked;
+ local string Country, Staff;
  local Texture Icon;
- local color Surface, AvatarColor;
- P = CardPRI;
- // Resolve the anchor every frame: sorting must not detach the card from its player.
- AnchorY = -1;
- for (I = 0; I < NumRows; I++)
-  if (RowPRI[I] == P) { AnchorY = RowBottom[I]; break; }
- if (AnchorY < 0) { CardPRI = None; return; }
- CardW = FMin(380, W);
- CardH = 238;
- CardL = FClamp(RowLeft + 150, L, L + W - CardW);
- CardT = AnchorY + 4;
- if (CardT + CardH > T0 + H) CardT = RowTop[I] - CardH - 4;
- CardT = FMax(T0, CardT);
- Surface = class'Canvas'.static.MakeColor(16, 18, 22, 247);
- Panel(C, CardL, CardT, CardW, CardH, 12, Surface);
- AvatarColor = class'Canvas'.static.MakeColor(32, 63, 134, 255);
- Panel(C, CardL + 14, CardT + 14, 56, 56, 8, AvatarColor);
- SetFont(C, "AAFontHeader");
- Txt(C, Caps(Left(P.PlayerName, 1)), CardL + 34, CardT + 28, cText);
- R = RankOf(P._iTrust);
- Icon = RankTex[R];
- if (IsDev(P)) Icon = RankDevTex[R];
- if (Icon != None)
+ local color Surface, AvatarColor, RankedColor;
+ P=CardPRI;
+ AnchorY=-1;
+ for (I=0; I<NumRows; I++)
+  if (RowPRI[I]==P) { AnchorY=RowBottom[I]; break; }
+ if (AnchorY<0) { CardPRI=None; return; }
+ // The card is constrained by the viewport, not the scoreboard panel.
+ // Compact report cards may extend below the table (reference PNG 09).
+ CardW=FMin(432,C.SizeX-24);
+ Slot=CountSlot(P);
+ bTracker=SharedState!=None && Slot>=0 && SharedState.HasTracker(Slot);
+ bRanked=SharedState!=None && Slot>=0 && SharedState.HasRanked(Slot);
+ CardH=96;
+ if (bTracker) CardH=188;
+ Offset=150;
+ if (C.SizeX<=1100 || C.SizeY<=800) Offset=120;
+ CardL=FClamp(RowStartX[I]+Offset,12,FMax(12,C.SizeX-12-CardW));
+ CardT=AnchorY+4;
+ if (CardT+CardH>C.SizeY-12) CardT=RowTop[I]-CardH-4;
+ CardT=FClamp(CardT,12,FMax(12,C.SizeY-12-CardH));
+ Surface=class'Canvas'.static.MakeColor(18,20,23,184);
+ Panel(C,CardL,CardT,CardW,CardH,16,Surface);
+ RoundedFrame(C,CardL,CardT,CardW,CardH,16,class'Canvas'.static.MakeColor(255,255,255,31));
+ AvatarColor=class'Canvas'.static.MakeColor(32,63,134,255);
+ if (P.Team!=None && P.Team.TeamIndex==0)
+  AvatarColor=class'Canvas'.static.MakeColor(143,30,41,255);
+ Panel(C,CardL+16,CardT+16,60,60,10,AvatarColor);
+ class'AAOArt'.static.DrawDefaultAvatar(C,CardL+16,CardT+16,60);
+ Country=""; Slot=CountSlot(P);
+ if (Slot>=0) Country=SharedState.GetCountry(Slot);
+ if (class'AAOFlags'.static.CountryName(Country)!="")
  {
-  C.DrawColor = class'Canvas'.static.MakeColor(255,255,255,255);
-  C.SetPos(CardL + 82, CardT + 45);
-  C.DrawTile(Icon, 20, 20, 0, 0, Icon.USize, Icon.VSize);
+  Panel(C,CardL+55,CardT+62,28,20,3,class'Canvas'.static.MakeColor(18,20,23,255));
+  class'AAOFlags'.static.Draw(C,Country,CardL+57,CardT+64,255,24,16);
  }
- SetFont(C, "AAFontHeader");
- Txt(C, Fit(C, P.PlayerName, CardW - 120), CardL + 82, CardT + 14, cText);
- SetFont(C, "AAFontSmall");
- Txt(C, Fit(C, RankName[R] $ " | Honor " $ string(P._iTrust), CardW - 122), CardL + 108, CardT + 46, cText2);
- if (IsDev(P)) Txt(C, "DEV", CardL + 16, CardT + 78, cDev);
- else if (P.bAdmin) Txt(C, "ADMIN", CardL + 16, CardT + 78, cGold);
- BackL = CardL + CardW - 32; BackT = CardT + 8;
- BackR = CardL + CardW - 8; BackB = CardT + 32;
- Txt(C, "X", BackL + 6, BackT + 4, cMuted);
- CW = (CardW - 22) / 3;
- Stat(C, CardL + 14, CardT + 104, CW, "Score", string(P.Score_Total));
- Stat(C, CardL + 14 + CW, CardT + 104, CW, "K / D", CountText(KillCount(P)) $ " / " $ CountText(DeathCount(P)));
- Stat(C, CardL + 14 + CW * 2, CardT + 104, CW, "Ping", string(int(P.Ping) * 4));
- SetFont(C, "AAFontSmall");
- Txt(C, "Click outside to close", CardL + 16, CardT + CardH - 30, cMuted);
+ Staff="";
+ if (IsDev(P)) Staff="DEV";
+ else if (P.bAdmin) Staff="ADMIN";
+ NameW=CardW-112;
+ if (bRanked) NameW-=126;
+ if (Staff!="") NameW-=56;
+ SetFont(C,"AAFontHeader");
+ TypeFace=4;
+ Txt(C,Fit(C,P.PlayerName,NameW),CardL+92,CardT+14,cText);
+ if (Staff!="")
+ {
+  SetFont(C,"AAFontSmall");
+  Txt(C,Staff,CardL+92+NameW+8,CardT+19,cGold);
+ }
+ R=RankOf(P._iTrust); Icon=RankTex[R];
+ if (IsDev(P)) Icon=RankDevTex[R];
+ if (Icon!=None)
+ {
+  C.DrawColor=class'Canvas'.static.MakeColor(255,255,255,255);
+  C.SetPos(CardL+92,CardT+43);
+  C.DrawTile(Icon,18,18,0,0,Icon.USize,Icon.VSize);
+ }
+ TypeFace=15;
+ Txt(C,Fit(C,RankName[R],NameW-24),CardL+116,CardT+43,cText2);
+ TypeFace=14;
+ Txt(C,"Honor",CardL+92,CardT+65,cMuted);
+ Measure(C,"Honor ",TW,TH);
+ TypeFace=19;
+ Txt(C,string(P._iTrust),CardL+92+TW,CardT+65,cHonor);
+ if (bRanked)
+ {
+  RankedLevel=SharedState.GetRankedLevel(Slot);
+  RankedColor=cMuted;
+  if (RankedLevel==2 || RankedLevel==3) RankedColor=class'Canvas'.static.MakeColor(163,191,107,255);
+  else if (RankedLevel>=4 && RankedLevel<=7) RankedColor=class'Canvas'.static.MakeColor(232,189,104,255);
+  else if (RankedLevel==8 || RankedLevel==9) RankedColor=class'Canvas'.static.MakeColor(224,135,74,255);
+  else if (RankedLevel==10) RankedColor=class'Canvas'.static.MakeColor(240,122,116,255);
+  class'AAOArt'.static.DrawRankedRing(C,CardL+CardW-62,CardT+16,SharedState.GetRankedProgress(Slot),RankedColor);
+  TypeFace=18;
+  Staff="-";
+  if (RankedLevel>0) Staff=string(RankedLevel);
+  Measure(C,Staff,TW,TH);
+  Txt(C,Staff,CardL+CardW-39-TW/2,CardT+39-TH/2,RankedColor);
+  TypeFace=16;
+  TxtR(C,Caps(T("qv_ranked")),CardL+CardW-72,CardT+20,cMuted);
+  TypeFace=17;
+  Staff=T("qv_unranked");
+  if (RankedLevel>0) Staff=Repl(T("qv_level"),"{n}",string(RankedLevel));
+  TxtR(C,Caps(Staff),CardL+CardW-72,CardT+36,cText);
+ }
+ if (bTracker)
+ {
+  TypeFace=12;
+  Txt(C,T("qv_tracker"),CardL+16,CardT+96,cMuted);
+  TileW=(CardW-44)/3;
+  CardStat(C,CardL+16,CardT+112,TileW,T("qv_kills"),string(SharedState.GetTrackerKills(Slot)),false);
+  CardStat(C,CardL+22+TileW,CardT+112,TileW,T("qv_deaths"),string(SharedState.GetTrackerDeaths(Slot)),false);
+  CardStat(C,CardL+28+2*TileW,CardT+112,TileW,T("qv_kd"),KD(SharedState.GetTrackerKills(Slot),SharedState.GetTrackerDeaths(Slot)),true);
+ }
+
 }
 
 function ApplyMenuStyle()
@@ -765,7 +1001,7 @@ function ApplyMenuStyle()
  if (Page == None || Page == StyledPage) return;
  // The reference dims the scene beneath all menu controls, independently of
  // the translucent panels. GUIPage paints Background before its children.
- Page.Background = Texture'AAO285UI.Chrome.SceneDim';
+ Page.Background = class'AAOChrome'.static.SceneBackground();
  Page.BackgroundColor = class'Canvas'.static.MakeColor(255,255,255,255);
  Page.BackgroundRStyle = MSTY_Alpha;
  MenuButtonStyle = new class'AAOMenuStyle';
@@ -776,7 +1012,7 @@ function ApplyMenuStyle()
  if (Page.b_Settings != None) Page.b_Settings.Style = MenuButtonStyle;
  if (Page.b_Leave != None) Page.b_Leave.Style = MenuButtonStyle;
  if (Page.b_Exit != None) Page.b_Exit.Style = ExitButtonStyle;
- if (Page.b_BattleBuddyAction != None) Page.b_BattleBuddyAction.Style = MenuButtonStyle;
+
  if (Page.b_FavoriteServerAction != None) Page.b_FavoriteServerAction.Style = MenuButtonStyle;
  if (Page.c_Tabs != None)
   for (I=0;I<Page.c_Tabs.TabStack.Length;I++)
@@ -818,7 +1054,8 @@ function bool DrawNavigationSurface(Canvas C)
 // Replace only the original footer image; original controls keep their native delegates.
 function bool DrawFooterSurface(Canvas C)
 {
- local float X, Y, W, H;
+ local float X, Y, W, H, HintY, HintW, HintH;
+ local int SavedFace;
  local byte SavedStyle;
  local color SavedColor;
  local Plane SavedModulate;
@@ -831,38 +1068,50 @@ function bool DrawFooterSurface(Canvas C)
  C.ColorModulate.X = 1; C.ColorModulate.Y = 1;
  C.ColorModulate.Z = 1; C.ColorModulate.W = 1;
  class'AAOChrome'.static.Draw(C,5,X,Y,W,H);
+ // Reference chat hints are labels, not an input field or a second chat UI.
+ SavedFace = TypeFace;
+ TypeFace = 1;
+ Measure(C, "Team say", HintW, HintH);
+ HintY = Y + (H - HintH) / 2;
+ Box(C, X + 14, HintY - 1, 18, HintH + 2, cBlock);
+ Txt(C, "T", X + 19, HintY, cText2);
+ Txt(C, "Say", X + 38, HintY, cMuted);
+ Box(C, X + 76, HintY - 1, 18, HintH + 2, cBlock);
+ Txt(C, "Y", X + 81, HintY, cText2);
+ Txt(C, "Team say", X + 100, HintY, cMuted);
+ TypeFace = SavedFace;
  C.Style = SavedStyle; C.DrawColor = SavedColor; C.ColorModulate = SavedModulate;
  return true;
 }
+// Keep the original Favorites service and its add/remove/disabled decisions.
 function LayoutFooter(Canvas C)
 {
- local GUIComponent Items[6];
- local float Weights[6];
+ local GUIComponent Items[5];
+ local float Weights[5];
  local float Edge, Padding, Gap, ButtonH, Y, X, Available, Width;
  local int I;
  if (StyledPage == None) return;
- // Native actions refresh these captions when the selected buddy/server changes.
- // Shorten the actual label before GUIButton measures and wraps it; leave
- // action state, hints and delegates intact.
- if (StyledPage.b_BattleBuddyAction != None)
-  StyledPage.b_BattleBuddyAction.Caption = class'AAOMenuStyle'.static.CompactCaption(StyledPage.b_BattleBuddyAction.Caption);
+ // Retire both original buddy controls; retain only the server-favorite action.
+ if (StyledPage.co_BattleBuddyChoices!=None)
+ { StyledPage.co_BattleBuddyChoices.bVisible=false; StyledPage.co_BattleBuddyChoices.bAcceptsInput=false; }
+ if (StyledPage.b_BattleBuddyAction!=None)
+ { StyledPage.b_BattleBuddyAction.bVisible=false; StyledPage.b_BattleBuddyAction.bAcceptsInput=false; StyledPage.b_BattleBuddyAction.DisableMe(); }
  if (StyledPage.b_FavoriteServerAction != None)
   StyledPage.b_FavoriteServerAction.Caption = class'AAOMenuStyle'.static.CompactCaption(StyledPage.b_FavoriteServerAction.Caption);
  Edge=12; Padding=8; Gap=8; ButtonH=44;
  if (C.SizeX<=1100 || C.SizeY<=800) ButtonH=40;
  Y=C.SizeY-Edge-Padding-ButtonH;
  X=Edge+Padding;
- Available=C.SizeX-2*(Edge+Padding)-5*Gap;
+ Available=C.SizeX-2*(Edge+Padding)-4*Gap;
  if (Available<=0) return;
- Items[0]=StyledPage.co_BattleBuddyChoices;
- Items[1]=StyledPage.b_BattleBuddyAction;
- Items[2]=StyledPage.b_FavoriteServerAction;
- Items[3]=StyledPage.b_Settings;
- Items[4]=StyledPage.b_Leave;
- Items[5]=StyledPage.b_Exit;
- Weights[0]=0.22; Weights[1]=0.18; Weights[2]=0.18;
- Weights[3]=0.12; Weights[4]=0.15; Weights[5]=0.15;
- for (I=0;I<6;I++)
+ Items[0]=None; // Reserved for the reference chat-key hints.
+ Items[1]=StyledPage.b_FavoriteServerAction;
+ Items[2]=StyledPage.b_Settings;
+ Items[3]=StyledPage.b_Leave;
+ Items[4]=StyledPage.b_Exit;
+ Weights[0]=0.28; Weights[1]=0.24; Weights[2]=0.16;
+ Weights[3]=0.16; Weights[4]=0.16;
+ for (I=0;I<5;I++)
  {
   Width=Available*Weights[I];
   if (Items[I]!=None)
@@ -914,13 +1163,14 @@ function LayoutMenuChrome(Canvas C)
 // ---- frame / input --------------------------------------------------------------------------------------------
 function bool InternalOnDraw(Canvas C)
 {
-	local float L, T0, W, H, Edge, BottomReserve, TH, HeaderH, PanelH, PadX, PadY;
+	local float L, T0, W, H, Edge, BottomReserve, TH, HeaderH, PanelH, PadX, PadY, BottomContent;
 	local int I, N0, N1, Slots, BaseRows, Extra0, Extra1;
 	local GameReplicationInfo GRI;
 	local byte OldStyle;
 	local color OldColor;
 	local Plane OldModulate;
 
+ ResetFrameSlots();
  ApplyMenuStyle();
  LayoutMenuChrome(C);
  // Reference viewport frame: independent of native panel docking offsets.
@@ -957,14 +1207,17 @@ function bool InternalOnDraw(Canvas C)
  if (C.SizeX <= 1100 || C.SizeY <= 800) { PadX = 16; PadY = 14; }
  if (C.SizeX <= 1100 || C.SizeY <= 800) TableRowH = 24;
  else TableRowH = 28;
+ SpectatorHeight=SpectatorStrip(C,L+PadX,0,W-2*PadX,false);
+ BottomContent=TH*3;
+ if (SpectatorHeight>0) BottomContent=SpectatorHeight+10;
  BaseRows = Max(1, int((TeamMinHeight(C) - 16 - TH * 1.6) / TableRowH));
- Slots = Max(0, int((H - 2 * PadY - HeaderH - 14 - TH * 3 - 2 * TeamMinHeight(C)) / TableRowH));
+ Slots = Max(0, int((H - 2 * PadY - HeaderH - 14 - BottomContent - 2 * TeamMinHeight(C)) / TableRowH));
  Extra0 = Min(Max(0, N0 - BaseRows), Slots / 2);
  Extra1 = Min(Max(0, N1 - BaseRows), Slots - Extra0);
  Extra0 = Min(Max(0, N0 - BaseRows), Slots - Extra1);
  TeamCapacity[0] = Min(Max(N0, 1), BaseRows + Extra0);
  TeamCapacity[1] = Min(Max(N1, 1), BaseRows + Extra1);
- PanelH = FMin(H, 2 * PadY + HeaderH + 14 + TH * 3 +
+ PanelH = FMin(H, 2 * PadY + HeaderH + 14 + BottomContent +
   FMax(TeamMinHeight(C), 16 + TH * 1.6 + TableRowH * TeamCapacity[0]) +
   FMax(TeamMinHeight(C), 16 + TH * 1.6 + TableRowH * TeamCapacity[1]));
  if (FFA())
@@ -998,6 +1251,7 @@ function bool InternalOnKeyEvent(out byte Key, out byte State, float Delta)
  KeyName = GetEnum(enum'Engine.Interactions.EInputKey', Key);
  ActionName = GetEnum(enum'Engine.Interactions.EInputAction', State);
  if (ActionName != 'IST_Press' && ActionName != 'IST_Hold') return false;
+ if (KeyName == 'IK_Escape' && CardPRI != None) { CardPRI=None; return true; }
  for (I = 0; I < 2; I++)
   if (Controller.MouseX >= RowLeft && Controller.MouseX <= ScrollX[I] + 9 &&
       Controller.MouseY >= ScrollT[I] && Controller.MouseY <= ScrollB[I])
@@ -1036,16 +1290,18 @@ function bool InternalOnClick(GUIComponent Sender)
 
 	if (CardPRI != None)
 	{
-		if (MX >= BackL && MX <= BackR && MY >= BackT && MY <= BackB)
-  { CardPRI = None; return true; }
+  for (i=0;i<NumRows;i++)
+   if (RowPRI[i]==CardPRI && MY>=RowTop[i] && MY<RowBottom[i] && MX>=RowStartX[i] && MX<=RowEndX[i])
+   { CardPRI=None; return true; }
+
   if (MX >= CardL && MX <= CardL + CardW && MY >= CardT && MY <= CardT + CardH)
    return true;
   CardPRI = None;
 	}
-	if (MX < RowLeft || MX > RowRight)
-		return false;
+ if (SpecMoreR>0 && MX>=SpecMoreL && MX<=SpecMoreR && MY>=SpecMoreT && MY<=SpecMoreB)
+ { SpecStart=SpecNext; CardPRI=None; return true; }
 	for (i = 0; i < NumRows; i++)
-		if (MY >= RowTop[i] && MY < RowBottom[i])
+		if (MY >= RowTop[i] && MY < RowBottom[i] && MX >= RowStartX[i] && MX <= RowEndX[i])
 		{
 			CardPRI = RowPRI[i];
 			return true;
@@ -1102,7 +1358,9 @@ defaultproperties
 	cMuted=(R=154,G=163,B=173,A=255)
 	cBlue=(R=143,G=176,B=240,A=255)
 	cRed=(R=240,G=122,B=131,A=255)
-	cGlass=(R=14,G=16,B=19,A=168)
+ cScoreValue=(R=255,G=255,B=255,A=255)
+ cPenalty=(R=240,G=122,B=116,A=255)
+	cGlass=(R=14,G=16,B=19,A=115)
  cHonor=(R=111,G=168,B=220,A=255)
 	cBlock=(R=255,G=255,B=255,A=8)
 	cRowLine=(R=39,G=41,B=44,A=255)

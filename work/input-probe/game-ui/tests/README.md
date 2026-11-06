@@ -29,3 +29,16 @@ and Settings button bounds/state whenever the scoreboard receives a click.
 This flag requires the synthetic fixture and does not instrument normal builds.
 Use the trace to distinguish stale hit bounds from a button delegate failure;
 a successful compile alone does not verify input in the running game.
+
+### Owner-facing design preview
+
+Build with `build.py --layout-fixture --preview-layout`. This selects the16
+reference team names and2spectators from the supplied design; output is
+`build/layout-preview/AAO285UI.u`. The ordinary `--layout-fixture` remains the
+32-player/12-spectator stress test. Neither package belongs on public servers.
+
+Run the isolated preview server with **both `AAC_HONOR_SYNC=0` and
+`AAC_BADGE_SYNC=0`**, plus `AAC_GAME_UI=1` and its isolated game root. Otherwise
+the existing nickname-based sync can replace synthetic Honor/group data with
+tracker values for matching display names. Never assign real AuthUserName or
+credentials to preview actors. A real joined client adds one additional row.

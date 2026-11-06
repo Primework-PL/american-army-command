@@ -90,7 +90,7 @@ const setSectionKey=(text,section,key,value)=>{const lines=text.split(/\r?\n/);l
   if(inSec&&new RegExp('^'+key+'=','i').test(lines[i])){lines[i]=key+'='+value;done=true;}}
  if(!done)lines.push('['+section+']',key+'='+value);return lines.join('\r\n');};
 // Server class, in-game admins and the admin-panel control channel (server-control.mjs).
-const control=createServerControl({currentMap:()=>liveMap,getSession:()=>session,log,getName:()=>serverName,serverId:process.env.AAC_SERVER_ID||arg('name',map),map,game,root,here,
+const control=createServerControl({onIdentity:process.env.AAC_GAME_UI==='1'?((player,who)=>gameUI?.onIdentity(player,who)):null,currentMap:()=>liveMap,getSession:()=>session,log,getName:()=>serverName,serverId:process.env.AAC_SERVER_ID||arg('name',map),map,game,root,here,
  trackerKey:process.env.AAC_TRACKER_KEY||'',launcherBase:(process.env.AAC_TRACKER_URL||'http://127.0.0.1:8767/api/tracker').replace(/\/api\/tracker\/?$/,'')});
 // Ranked match server (AAC_MATCH_ID from matchmaking): password, roster lock, match teams, result report (match-mode.mjs).
 const match=matchModeOn()?createMatchMode({getSession:()=>session,log,broadcast,trackerKey:process.env.AAC_TRACKER_KEY||'',

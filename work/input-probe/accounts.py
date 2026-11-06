@@ -446,6 +446,24 @@ class Accounts:
   return user.get('vipUntil')
  def public(self,user):
   return {'vip':self.is_vip(user),'vipUntil':user.get('vipUntil') if self.is_vip(user) else None,'username':user['username'],'created':user['created'],'avatar':user['avatar'],'friends':user['friends'],'stats':user['stats'],'country':user.get('country'),'online':self.is_online(user['username']),'inGame':self.is_online(user['username'],'game'),'lastSeen':self.last_seen(user),'badge':self.badge(user)}
+ def server_favorites(self,token,endpoint=None,enabled=None):
+  user=self.user(token)
+  if endpoint is not None:
+   if not isinstance(endpoint,str) or len(endpoint)>260 or not re.fullmatch(r'[A-Za-z0-9.-]+:[0-9]{1,5}',endpoint):
+    raise AccountError(400,'Invalid server address')
+   host,port=endpoint.rsplit(':',1)
+   if not 1<=int(port)<=65535 or not isinstance(enabled,bool):raise AccountError(400,'Invalid server favorite')
+   endpoint=host.lower()+':'+str(int(port))
+  with self.lock:
+   favorites=list(user.get('serverFavorites',[]))
+   if endpoint is not None:
+    if enabled and endpoint not in favorites:
+     if len(favorites)>=200:raise AccountError(400,'Too many favorite servers')
+     favorites.append(endpoint)
+    elif not enabled:favorites=[x for x in favorites if x!=endpoint]
+    user['serverFavorites']=favorites;self._save()
+   return list(favorites)
+
  def update_settings(self,token,settings):
   user=self.user(token)
   if not isinstance(settings,dict):raise AccountError(400,'Nieprawidłowe ustawienia')

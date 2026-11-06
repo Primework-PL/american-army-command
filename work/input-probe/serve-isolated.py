@@ -374,6 +374,8 @@ class Handler(SimpleHTTPRequestHandler):
     try:since=int(q.get('since') or 0)
     except ValueError:since=0
     ks=RELAY.kill_events(str(q.get('server',''))[:15],since);return self._json(200,{'kills':ks,'last':ks[-1]['n'] if ks else since})
+   if method=='GET' and path=='/api/server-favorites':
+    return self._json(200,{'favorites':ACCOUNTS.server_favorites(t)})
    if method=='GET' and path=='/api/servers':
     # Every dedicated server currently published on the relay (browser and native players share them).
     live=[{'id':'srv:'+x['address'],'name':x['name'] or 'AAC Server','map':map_title(x['map']),'mapPackage':x['map'],'gameClass':x['game'],'address':x['address'],
@@ -413,7 +415,10 @@ class Handler(SimpleHTTPRequestHandler):
     why=(ban or nban or gate or {}).get('reason')
     # heartbeat: seconds since the app's last beat from that IP, and whether this account's app sends beats at all
     beat=PAC.last_beat(u,peer) if native and u else None
-    return self._json(200,{'account':u['username'] if u else None,'role':role,'admin':role in ('game_admin','head_admin','owner'),'banned':bool(ban or nban or gate),'reason':why,
+    # Use the authenticated socket/PAC account, never the requested display name.
+    country=(u or {}).get('country')
+    country=country.upper() if isinstance(country,str) and re.fullmatch(r'[a-zA-Z]{2}',country) else None
+    return self._json(200,{'account':u['username'] if u else None,'tracker':STATS.card_totals(u['username']) if u else None,'ranked':MM.card_rating(u['id']) if u else None,'country':country,'role':role,'admin':role in ('game_admin','head_admin','owner'),'banned':bool(ban or nban or gate),'reason':why,
                            'native':native,'viaApp':bool(native and u),'beatAge':beat,'heartbeat':PAC.hb_capable(u) if native and u else False})  # native PC client through a UDP gateway (no launcher session)
    if method=='POST' and path=='/api/tracker':
     key=self.headers.get('X-Tracker-Key','')
@@ -499,6 +504,8 @@ class Handler(SimpleHTTPRequestHandler):
     u=ACCOUNTS.user(t);PAC.gate_check(self._ip(),b.get('hwid'),b.get('macs'));PAC.record(u,self._ip(),b.get('source') or 'game',b.get('hwid'),b.get('macs'))
     return self._json(200,{'ticket':ACCOUNTS.game_ticket(t)})
    if path=='/api/logout':ACCOUNTS.logout(t);return self._json(200,{'ok':True},cookie='')
+   if path=='/api/server-favorites':
+    return self._json(200,{'favorites':ACCOUNTS.server_favorites(t,b.get('endpoint',''),b.get('enabled'))})
    if path=='/api/settings':
     # Custom ini files with banned values (settings_policy.py) are refused, and staff get an Anticheat report.
     if isinstance(b.get('ini'),dict):

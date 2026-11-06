@@ -11,6 +11,10 @@ import json,os,re,shutil,subprocess,sys,hashlib,pathlib
 HERE=pathlib.Path(__file__).resolve().parent;LAUNCHER=HERE.parent/'launcher'
 GAME=pathlib.Path(os.environ.get('UCC_GAME',os.path.expanduser('~/Documents/AAC-dev-scratch/ucc/game')))
 UCC_DIR=GAME.parent
+if '--sparse-layout' in sys.argv and '--preview-layout' not in sys.argv:
+ sys.exit('--sparse-layout requires --preview-layout (local only)')
+if '--preview-layout' in sys.argv and '--layout-fixture' not in sys.argv:
+ sys.exit('--preview-layout requires --layout-fixture (local only)')
 if '--profile-layout' in sys.argv and '--layout-fixture' not in sys.argv:
  sys.exit('--profile-layout requires --layout-fixture (local synthetic test only)')
 if '--trace-input' in sys.argv and '--layout-fixture' not in sys.argv:
@@ -19,6 +23,8 @@ LANGS=['en','en-GB','pl','de','nl','cs','hr','es','fr']
 src=(HERE/'AAO285UI/Classes/AAOScore.uc').read_text()
 keys=sorted(set(re.findall(r'T\("(\w+)"\)',src)))
 S=json.load(open(LAUNCHER/'strings.json'));P={l:json.load(open(LAUNCHER/f'i18n/{l}.json')) for l in ['de','nl','cs','hr','es','fr']}
+CARD=json.load(open(HERE.parents[2]/'design/player-card/strings.json'))
+S.update(CARD)
 def text(k,l):
  if l in ('en','en-GB'):return S[k]['en']
  if l=='pl':return S[k]['pl']
@@ -48,7 +54,30 @@ if '--text-only' in sys.argv:sys.exit(0)
 dst=GAME/'AAO285UI/Classes';shutil.rmtree(GAME/'AAO285UI',ignore_errors=True);dst.mkdir(parents=True)
 for f in (HERE/'AAO285UI/Classes').glob('*.uc'):shutil.copy(f,dst/f.name)
 if '--layout-fixture' in sys.argv:
- shutil.copy(HERE/'tests/AAOLayoutFixture.uc',dst/'AAOLayoutFixture.uc')
+ shutil.copy(HERE/('tests/AAOPreviewFixture.uc' if '--preview-layout' in sys.argv else 'tests/AAOLayoutFixture.uc'),dst/'AAOLayoutFixture.uc')
+ if '--sparse-layout' in sys.argv:
+  fixture=dst/'AAOLayoutFixture.uc';f=fixture.read_text()
+  anchor='for (I = 0; I < 16; I++)'
+  if f.count(anchor)!=2:sys.exit('sparse fixture spawn/cleanup anchors missing')
+  f=f.replace(anchor,'for (I = 0; I < 2; I++)')
+  f=f.replace('DESIGN PREVIEW: 16 team players','SPARSE PREVIEW: 2 team players')
+  fixture.write_text(f)
+ # Fixture-only synthetic metadata; never patch the shipping state source.
+ state=dst/'AAOGameState.uc';t=state.read_text()
+ t=t.replace(' local PlayerController PC;', ' local PlayerController PC;\n local AAOLayoutFixture Fixture;',1)
+ anchor=' while (I < 64) { UpdatePlayer(I, None, -1, -1); I++; }'
+ if t.count(anchor)!=1:sys.exit('fixture state timer anchor missing')
+ t=t.replace(anchor,anchor+"\n foreach DynamicActors(class'AAOLayoutFixture', Fixture) Fixture.PopulateCountries(self);")
+ state.write_text(t)
+ # Read-only client trace to distinguish absent replicated metadata from missing art.
+ score=dst/'AAOScore.uc';t=score.read_text()
+ t=t.replace('var config string Lang;', 'var config string Lang;\nvar byte LoggedFlagRows[64];',1)
+ anchor='  CountrySlot = CountSlot(P);'
+ if t.count(anchor)!=1:sys.exit('fixture country trace anchor missing')
+ t=t.replace(anchor,anchor+"\n  if (CountrySlot >= 0 && LoggedFlagRows[CountrySlot] == 0)\n  {\n   Log(\"AAO FLAG CLIENT \" $ P.PlayerName $ \" slot=\" $ CountrySlot $ \" code=\" $ SharedState.GetCountry(CountrySlot));\n   LoggedFlagRows[CountrySlot] = 1;\n  }")
+ score.write_text(t)
+
+
 # Local-only click diagnostics: never included in the normal game package.
 if '--trace-input' in sys.argv:
  score=dst/'AAOScore.uc';t=score.read_text()
@@ -60,10 +89,12 @@ if '--trace-input' in sys.argv:
 # Native text is now a required part of AAOScore, not an optional overlay.
 subprocess.run([sys.executable,str(HERE/'tools/build-type.py')],check=True)
 subprocess.run([sys.executable,str(HERE/'tools/build-emblems.py')],check=True)
+subprocess.run([sys.executable,str(HERE/'tools/build-flags.py')],check=True)
 subprocess.run([sys.executable,str(HERE/'tools/build-chrome.py')],check=True)
 generated=HERE/'build/type'
 shutil.copy(generated/'AAOType.uc',dst/'AAOType.uc')
 shutil.copy(generated/'AAOArt.uc',dst/'AAOArt.uc')
+shutil.copy(generated/'AAOFlags.uc',dst/'AAOFlags.uc')
 shutil.copy(generated/'AAOChrome.uc',dst/'AAOChrome.uc')
 
 # Diagnostic instrumentation exists only in scratch sources and an explicitly named artifact.
@@ -78,7 +109,13 @@ if '--profile-layout' in sys.argv:
  font.write_text(t)
  score=dst/'AAOScore.uc';t=score.read_text()
  t=t.replace('var config string Lang;', 'var config string Lang;\nvar int ProfilePhase;')
- t=t.replace(' local int I;\n if (DrawingDeadRow)', ' local int I;\n if (ProfilePhase == 2) return None;\n if (DrawingDeadRow)',1)
+ # Both solid surfaces and the current nine-slice panels belong to phase 2.
+ # Fail closed if source changes would silently leave either path enabled.
+ for anchor, replacement in (
+  (' local int I;\n if (DrawingDeadRow)', ' local int I;\n if (ProfilePhase == 2) return None;\n if (DrawingDeadRow)'),
+  (' local int Index;\n // Nine-slice masks', ' local int Index;\n if (ProfilePhase == 2) return;\n // Nine-slice masks')):
+  if t.count(anchor) != 1:sys.exit('profile panel draw anchor missing or ambiguous')
+  t=t.replace(anchor,replacement,1)
  t=t.replace(' ApplyMenuStyle();', """ ProfilePhase = int(PlayerOwner().Level.TimeSeconds / 20) % 6;
  class'AAOType'.default.ProfileHideText = ProfilePhase == 1;
  class'AAOMenuStyle'.default.ProfileHideSurface = ProfilePhase == 3 || ProfilePhase == 5;
@@ -120,7 +157,7 @@ lines=[l for l in open(log,encoding='utf-8',errors='replace').read().splitlines(
 start=next((i for i,l in enumerate(lines) if 'Analyzing' in l),0);print('\n'.join(lines[start:start+60]))
 if not u.exists() or not any('Success: Compiled' in line for line in lines):
  sys.exit('compile failed (log: %s)'%log)
-output=HERE/('build/layout-input' if '--trace-input' in sys.argv else 'build/layout-profile' if '--profile-layout' in sys.argv else 'build/layout-fixture' if '--layout-fixture' in sys.argv else 'build')
+output=HERE/('build/layout-sparse' if '--sparse-layout' in sys.argv else 'build/layout-preview' if '--preview-layout' in sys.argv else 'build/layout-input' if '--trace-input' in sys.argv else 'build/layout-profile' if '--profile-layout' in sys.argv else 'build/layout-fixture' if '--layout-fixture' in sys.argv else 'build')
 output.mkdir(parents=True,exist_ok=True);shutil.copy(u,output/'AAO285UI.u')
 print('Output:', output/'AAO285UI.u')
 print('AAO285UI.u',u.stat().st_size,'bytes sha256',hashlib.sha256(u.read_bytes()).hexdigest())
