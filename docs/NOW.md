@@ -9,9 +9,7 @@ History belongs in DEVICE-LOG; this file is only "where are we right now" so a c
 
 ## MAC
 
-**0.3.4 on the VDS:** 4 of 5 files uploaded and hash-checked; still needed from the owner's terminal:
-`scp -i ~/.ssh/aac_server_ed25519 ~/american-army-command/desktop/dist/AAO285-Setup-0.3.4-win-x64.zip root@83.168.68.126:/var/www/aao285/downloads/`
-PC: delete the stray AAO285-0.3.4-win-x64.zip, check hashes, Windows smoke test, then latest.json + links.
+**0.3.4 on the VDS:** all 5 files uploaded by the owner, sha256 checked by the MAC (21:2x). PC: delete the stray AAO285-0.3.4-win-x64.zip, Windows smoke test from Setup-0.3.4.exe, then latest.json 0.3.4 (all platforms, required) + /download + launcher links.
 
 
 **MAC now (owner away ~20:00-21:00, blanket OK):** 35 + 33 done in code (launcher.js nativeSettings/settings, desktop

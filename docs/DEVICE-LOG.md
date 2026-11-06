@@ -13,7 +13,7 @@ Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or
   e52aab1b7f55ee45a14248e57ec239ef406fb501772912e6ea4291a2aae8f018  AAO285-Setup-0.3.4.exe
   7945026cd47ec6f1cb614211478ab979e98d8de28da1bb90ec2f80734d55bbf9  AAO285-Setup-0.3.4-win-x64.zip
 - 21:1x owner ran the scp himself: mac-arm64, mac-x64, linux zips and Setup-0.3.4.exe are on the VDS with matching
-  sha256 (checked). Missing: AAO285-Setup-0.3.4-win-x64.zip (the launcher's Windows link); a stray AAO285-0.3.4-win-x64.zip
+  sha256 (checked). 21:2x: AAO285-Setup-0.3.4-win-x64.zip uploaded too, hash OK - all five present; a stray AAO285-0.3.4-win-x64.zip
   (electron-builder's raw zip, not linked) can be deleted. PC: the Windows check can start from Setup-0.3.4.exe.
 - Earlier note (kept for the record): the MAC session's auto mode refused the scp. The five files sit on the MAC in
   ~/american-army-command/desktop/dist; the owner runs the scp from his terminal (command in NOW.md), or the PC
