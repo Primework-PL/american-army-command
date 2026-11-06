@@ -9,6 +9,9 @@ struct PlayerRow
  var int Kills;
  var int Deaths;
  var string Country;
+ var bool bHasTracker;
+ var int TrackerKills;
+ var int TrackerDeaths;
  var string AccountName; // Authenticated account, never the display nickname.
 };
 struct KillRow
@@ -78,6 +81,9 @@ function UpdatePlayer(int Slot, PlayerReplicationInfo P, int K, int D)
  {
   Players[Slot].Country = "";
   Players[Slot].AccountName = "";
+  Players[Slot].bHasTracker = false;
+  Players[Slot].TrackerKills = 0;
+  Players[Slot].TrackerDeaths = 0;
  }
  Players[Slot].PRI = P;
  Players[Slot].PlayerKey = 0;
@@ -96,6 +102,30 @@ function SetCountry(PlayerReplicationInfo P, string Code)
  A = Asc(Left(Code,1)); B = Asc(Mid(Code,1,1));
  if (Len(Code) != 2 || A < 65 || A > 90 || B < 65 || B > 90) Code = "";
  Players[Slot].Country = Code;
+}
+function SetTracker(PlayerReplicationInfo P, int K, int D)
+{
+ local int Slot;
+ if (Role != ROLE_Authority || P == None) return;
+ Slot = PlayerSlot(P);
+ if (Slot < 0) return;
+ Players[Slot].bHasTracker = K >= 0 && D >= 0;
+ Players[Slot].TrackerKills = Max(0,K);
+ Players[Slot].TrackerDeaths = Max(0,D);
+}
+simulated function bool HasTracker(int Slot)
+{
+ return Slot >= 0 && Slot < 64 && Players[Slot].bHasTracker;
+}
+simulated function int GetTrackerKills(int Slot)
+{
+ if (!HasTracker(Slot)) return -1;
+ return Players[Slot].TrackerKills;
+}
+simulated function int GetTrackerDeaths(int Slot)
+{
+ if (!HasTracker(Slot)) return -1;
+ return Players[Slot].TrackerDeaths;
 }
 function SetAccount(PlayerReplicationInfo P, string Account)
 {

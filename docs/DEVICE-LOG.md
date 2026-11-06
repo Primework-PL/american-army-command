@@ -3,6 +3,13 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-06 [MAC] Replicated all-time tracker counts for native cards
+
+- Added separate TrackerKills/TrackerDeaths/bHasTracker to AAOGameState; authority-only setter and safe client getters. Roster slot replacement clears tracker alongside account/country. Existing round Kills/Deaths remain untouched.
+- Bridge accepts only authenticated account totals with integer nonnegative signed32-bit counts; malformed/absent data clears availability. True zero totals remain available. Existing PRI/PlayerID checks apply before writes.
+- Expanded bridge tests cover valid history, missing, negative, fractional, overflowing and unauthenticated values, plus genuine zero. Root npm test PASS; native compile PASS eb32d9730b4a0afa642979fb3279b1df1876ce8e9038e78b65260caa70322671,18681622bytes. Logs /tmp/aac-tracker-rep-{build,tests}.log; diff check PASS.
+- Tile drawing, on-open refresh/loading state, ranked metadata and runtime replication verification still required. No deployment or install; no end-to-end completion claim.
+
 ## 2026-11-06 [MAC] Native card tracker payload from authoritative all-time totals
 
 - Stats.card_totals returns only kills/deaths/kd using the tracker's existing totals and legacy rules; no history returns None. Existing authenticated /api/game/identity response now includes this tracker payload for the resolved socket/PAC account, never the supplied nickname. No friends/history/private profile fields added.

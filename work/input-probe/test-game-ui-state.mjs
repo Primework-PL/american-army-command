@@ -39,3 +39,17 @@ const originalLive=session.liveObjects;
 session.liveObjects=function(cls,...args){return cls==='GameInfo'?[{address:11,path:'Urban_Assault.GameInfo'}]:originalLive.call(this,cls,...args);};
 bridge.tick(now+=300);assert.equal(calls.length,count,'map travel clears cached identity');
 console.log('game UI countries: exact PRI/ID, actor replacement, missing account, invalid code, disconnect and map travel ok');
+
+// All-time totals must be validated separately from round points.
+bridge.onIdentity({pri:30,id:8},{account:'Account',tracker:{kills:3412,deaths:2180}});
+bridge.tick(now+=300);
+assert.deepEqual(calls.at(-3).args,{P:30,K:3412,D:2180});
+for(const tracker of [null,{kills:-1,deaths:2},{kills:3.5,deaths:1},{kills:2147483648,deaths:0}]){
+ bridge.onIdentity({pri:30,id:8},{account:'Account',tracker});bridge.tick(now+=300);
+ assert.deepEqual(calls.at(-3).args,{P:30,K:-1,D:-1});
+}
+bridge.onIdentity({pri:30,id:8},{account:null,tracker:{kills:100,deaths:2}});bridge.tick(now+=300);
+assert.deepEqual(calls.at(-3).args,{P:30,K:-1,D:-1});
+bridge.onIdentity({pri:30,id:8},{account:'Account',tracker:{kills:0,deaths:0}});bridge.tick(now+=300);
+assert.deepEqual(calls.at(-3).args,{P:30,K:0,D:0});
+console.log('game UI tracker: validated all-time counts, absent vs real zero, no unauthenticated data');
