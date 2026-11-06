@@ -381,12 +381,14 @@ class Handler(SimpleHTTPRequestHandler):
     live=[{'id':'srv:'+x['address'],'name':x['name'] or 'AAC Server','map':map_title(x['map']),'mapPackage':x['map'],'gameClass':x['game'],'address':x['address'],
            'listen':False,'mode':'Standard','country':'pl','official':server_class_of(x)['class']=='official','test':False,'password':x['password'],'players':x['players'],'maxPlayers':x['maxPlayers'],
            'status':'online','publicPorts':x['public'],'playerNames':x.get('names',[]),
+           'tickRate':x.get('tickRate'),'kind':x.get('kind'),'order':x.get('order'),
            # the public UDP game port native PC players (original ArmyOps.exe) connect to on this host; None: browser only
            'publicPort':x['public'].get('1716') if isinstance(x['public'].get('1716'),int) else None,
            'nativeAddress':f"{PUBLIC_HOST}:{x['public']['1716']}" if PUBLIC_HOST and isinstance(x['public'].get('1716'),int) else None,
            # official / authorized / unauthorized / modded, its display label, whether stats count, and why it is modded.
            'class':server_class_of(x)['class'],'classLabel':server_class_of(x)['label'],'tracked':server_class_of(x)['tracked'],'classReasons':server_class_of(x)['reasons']} for x in RELAY.server_list() if not x.get('match') or self._server_key_ok()]  # ranked match servers are private (their players get the address from /api/mm; our game servers with the key see them)
-    live.sort(key=lambda s:(int(_re.search(r'#(\d+)',s['name']).group(1)) if _re.search(r'#(\d+)',s['name']) else 999,s['name'].lower()))# Official Server #1 before #2
+    # the server's own list place (AAC_LIST_ORDER / settings 'order'), else '#N' in the name (Official Server #1 before #2)
+    live.sort(key=lambda s:(s['order'] if isinstance(s.get('order'),int) else int(_re.search(r'#(\d+)',s['name']).group(1)) if _re.search(r'#(\d+)',s['name']) else 999,s['name'].lower()))
     roster={x['address']:x.get('roster') for x in RELAY.server_list()}
     for x in live:
      x['playerList']=server_players(roster.get(x['address']),x['playerNames'])

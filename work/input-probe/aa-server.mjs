@@ -28,7 +28,17 @@ const here=path.dirname(fileURLToPath(import.meta.url)); // URL.pathname gives '
 const root=path.resolve(arg('root',process.env.AAC_GAME_ROOT||here));
 // Settings saved from the admin panel (/opt/aac/servers/<AAC_SERVER_ID>.json: name, start map, rotation, round time,
 // bans) win over the command line; see server-control.mjs.
-const saved=matchModeOn()?{}:readServerSettings();  // a ranked match server takes its map and name from the match only
+const saved=matchModeOn()?{}:readServerSettings();
+// The server key (official = tracked) from a file (owner, 6 Nov 2026: Deathmatch tracked): a server whose unit has no
+// AAC_TRACKER_KEY can name the key file in its settings file (/opt/aac/servers/<id>.json "trackerKeyFile", e.g.
+// /etc/aac/tracker.env, readable by the aac group). Scoreboard Preview has none, so it stays untracked.
+const serverKey=(()=>{if(process.env.AAC_TRACKER_KEY)return process.env.AAC_TRACKER_KEY;const f=saved.trackerKeyFile;if(typeof f!=='string'||!/^\/[\w./-]+$/.test(f))return '';
+ try{const m=/^\s*AAC_TRACKER_KEY\s*=\s*"?([^"\s]+)"?\s*$/m.exec(fs.readFileSync(f,'utf8'));if(!m)console.error('tracker key file '+f+': no AAC_TRACKER_KEY');return m?m[1]:'';}
+ catch(e){console.error('tracker key file '+f+': '+e.message);return '';}})();
+// Server list (owner, 6 Nov 2026): kind = the launcher's "map - mode" line, order = the place in the list
+const serverKind=(()=>{const k=String(saved.kind||process.env.AAC_KIND||'').toLowerCase();if(/^[a-z]{2,12}$/.test(k))return k;
+ return process.env.AAC_FFA==='1'?'ffa':process.env.AAC_MAP_VOTE==='1'?'mapvote':'standard';})();
+const listOrder=(v=>v===undefined||v===null||v===''||!Number.isInteger(Number(v))?undefined:Number(v))(saved.order??process.env.AAC_LIST_ORDER);  // a ranked match server takes its map and name from the match only
 const map=(saved.map||arg('map','Urban_Assault')).replace(/\.aao$/i,'');
 const game=arg('game','AGP_Gameplay.AGP_GameTeamObjective');
 const extra=arg('options','');
@@ -91,7 +101,7 @@ const setSectionKey=(text,section,key,value)=>{const lines=text.split(/\r?\n/);l
  if(!done)lines.push('['+section+']',key+'='+value);return lines.join('\r\n');};
 // Server class, in-game admins and the admin-panel control channel (server-control.mjs).
 const control=createServerControl({onIdentity:process.env.AAC_GAME_UI==='1'?((player,who)=>gameUI?.onIdentity(player,who)):null,currentMap:()=>liveMap,getSession:()=>session,log,getName:()=>serverName,serverId:process.env.AAC_SERVER_ID||arg('name',map),map,game,root,here,
- trackerKey:process.env.AAC_TRACKER_KEY||'',launcherBase:(process.env.AAC_TRACKER_URL||'http://127.0.0.1:8767/api/tracker').replace(/\/api\/tracker\/?$/,'')});
+ trackerKey:serverKey,launcherBase:(process.env.AAC_TRACKER_URL||'http://127.0.0.1:8767/api/tracker').replace(/\/api\/tracker\/?$/,'')});
 // Ranked match server (AAC_MATCH_ID from matchmaking): password, roster lock, match teams, result report (match-mode.mjs).
 const match=matchModeOn()?createMatchMode({getSession:()=>session,log,broadcast,trackerKey:process.env.AAC_TRACKER_KEY||'',
  launcherBase:(process.env.AAC_TRACKER_URL||'http://127.0.0.1:8767/api/tracker').replace(/\/api\/tracker\/?$/,''),levelObject:o=>!/^Entry\./i.test(o.path)&&!/\.Default__/.test(o.path)}):null;
@@ -174,7 +184,7 @@ const watchPassword=now=>{if(now<passwordAt)return;passwordAt=now+5000;
  try{const ac=session.liveObjects('AccessControl',[]).find(o=>!/\.Default__/.test(o.path));if(!ac)return;
   const on=!!String(session.readObject(ac.address,['GamePassword']).GamePassword||'');
   if(on!==livePassword){livePassword=on;log('game password '+(on?'set':'cleared')+': listed again');publishFor(liveMap).catch(e=>log('republish: '+e.message));}}catch{}};
-const publishFor=m=>datagrams.publish({...control.publishInfo(),name:serverName,map:m,game,maxPlayers:Number((/MaxPlayers=(\d+)/i.exec(extra)||[])[1])||24,password:livePassword||/\?GamePassword=/i.test(extra),
+const publishFor=m=>datagrams.publish({...control.publishInfo(),name:serverName,map:m,game,tickRate,kind:serverKind,order:listOrder,maxPlayers:Number((/MaxPlayers=(\d+)/i.exec(extra)||[])[1])||24,password:livePassword||/\?GamePassword=/i.test(extra),
  // Native PC players: every public server on one machine needs its own public UDP ports (all of them on
  // 1716/1717/8777 gave the ports to the last one started, PC 4 Nov). AAC_PUBLIC_PORT_BASE=<game port> in the server's
  // env (pl2: 1718 -> 1718, 1719, 8778); without it 1716/1717/8777 (pl1). See native-ports.mjs.
@@ -190,7 +200,7 @@ control.fetchClass(address);control.startHttp();
 // Stats tracker: every 15 s the original engine's per-player counters (PlayerReplicationInfo._cum*, the same numbers
 // the game shows on its scoreboard and used for Honor) are read with console queries and posted to the launcher backend
 // (tracker.py adds the differences to the players' jackets; it applies the minimum-players rule). Needs AAC_TRACKER_KEY.
-const trackerKey=process.env.AAC_TRACKER_KEY||'',trackerUrl=process.env.AAC_TRACKER_URL||'http://127.0.0.1:8767/api/tracker';
+const trackerKey=serverKey,trackerUrl=process.env.AAC_TRACKER_URL||'http://127.0.0.1:8767/api/tracker';
 const CUM={_cumTotal:'total',_cumKills:'kills',_cumDeaths:'deaths',_cumObjectives:'objectives',_cumLeadership:'leadership',_cumWins:'wins',_cumROE:'roe',_cumRounds:'rounds'};
 const readProp=(cls,prop)=>{const r=session.exec('GETALL '+cls+' '+prop);const out=new Map();if(!r.ok)return out;
  const seen=new Map();

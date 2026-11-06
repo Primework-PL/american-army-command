@@ -1478,3 +1478,27 @@ body.gate #gate{gap:22px;padding:104px 24px 36px}
 #gate:has(#auth .reg-only:not(.hidden)) .gate-emblem{width:84px;height:84px}
 @media (max-height:820px){.gate-emblem{width:100px;height:100px}}
 @media (max-width:560px){body.gate .topbar .logo img{height:40px}.gate-emblem{width:96px;height:96px}}
+
+/* Servers list in the owner's style (6 Nov 2026): blue slash title, outlined tags with icons, N TICK, figure icon, search icon */
+.browser-head .title{align-items:center;gap:12px}
+.title-slash{display:inline-block;width:7px;height:34px;border-radius:2px;background:linear-gradient(180deg,#6fbcff,#2f80e6);transform:skewX(-16deg);box-shadow:0 0 14px rgba(70,150,255,.35);flex:none}
+.browser .srow .tag{display:inline-flex;align-items:center;gap:5px}
+.tag-official{box-shadow:inset 0 0 0 1px rgba(217,164,65,.55)}
+.tag-tracked{box-shadow:inset 0 0 0 1px rgba(163,191,107,.5)}
+.tag-untracked{box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
+.tag-tick{background:rgba(80,160,255,.12);color:#7cc0ff;box-shadow:inset 0 0 0 1px rgba(110,180,255,.55)}
+.browser .srow .sname{flex:0 1 auto;min-width:0}
+.browser .srow .line .lock{flex:none}
+.browser .srow .line .tag-official{flex:0 1 auto;min-width:0;overflow:hidden}
+.srow .smapline{display:flex;align-items:center;gap:8px;min-width:0}
+.srow .smapline .smode{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.srow .smapline .tag-tick{flex:none;font-size:10px;letter-spacing:.12em;padding:1px 5px 0}
+.srow .smapline .tag-tick .tag-ico{width:10px;height:10px}
+.tag .tag-ico{width:12px;height:12px;flex:none;fill:currentColor}
+.tag .tag-ico.gauge{fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
+.tag .tag-ico.gauge circle{fill:currentColor;stroke:none}
+.figure .fig-ico{width:18px;height:18px;flex:none;fill:var(--aac-online)}
+#sbSearch{padding-left:38px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a7adb6' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='M15.5 15.5L21 21'/%3E%3C/svg%3E") 13px 50%/16px no-repeat}
+/* narrow server column (small windows, the detail panel open): OFFICIAL becomes the star alone (its tooltip says it) */
+.browser .srow .who{min-width:0;overflow:hidden;container-type:inline-size}
+@container (max-width:340px){.browser .srow .line .tag-official .tag-txt{display:none}.browser .srow .line .tag-official{flex:none;padding:2px 5px 1px}}

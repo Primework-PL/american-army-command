@@ -1832,5 +1832,10 @@
 "jkDmMaps":"Mapy deathmatche",
 "jkDmAll":"Statistiky deathmatche",
 "jkHsRate":"Podíl headshotů",
-"jkDmApart":"Počítáno odděleně od týmových režimů"
+"jkDmApart":"Počítáno odděleně od týmových režimů",
+"kindMapvote":"Klasická hra",
+"kindCoop":"Týmová hra",
+"kindFfa":"Každý proti každému",
+"kindTest":"Testování a vývoj",
+"srvTickHint":"Tickrate serveru: {n} aktualizací za sekundu"
 }

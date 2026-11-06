@@ -211,7 +211,7 @@ const EXTRA={
  nativeClosed:{en:'Game closed. Welcome back.',pl:'Gra zamknięta. Witaj z powrotem.'},
  nativeRunning:{en:'The game is already running.',pl:'Gra już działa.'},
  nativeNoPort:{en:'This server does not take PC game connections right now.',pl:'Ten serwer nie przyjmuje teraz połączeń z gry na PC.'},
- pcAddress:{en:'PC game',pl:'Gra na PC'},favorites:{en:"Favorites",pl:"Ulubione"},favAdd:{en:"Add to favorites",pl:"Dodaj do ulubionych"},favRemove:{en:"Remove from favorites",pl:"Usuń z ulubionych"},favSignIn:{en:"Sign in to save favorites",pl:"Zaloguj się, aby zapisywać ulubione"},
+ pcAddress:{en:'PC game',pl:'Gra na PC'},kindMapvote:{en:"Core Gameplay",pl:"Klasyczna rozgrywka"},kindCoop:{en:"Team Play",pl:"Gra zespołowa"},kindFfa:{en:"Free For All",pl:"Każdy na każdego"},kindTest:{en:"Test & Development",pl:"Testy i rozwój"},srvTickHint:{en:"Server tick rate: {n} updates per second",pl:"Tickrate serwera: {n} aktualizacji na sekundę"},favorites:{en:"Favorites",pl:"Ulubione"},favAdd:{en:"Add to favorites",pl:"Dodaj do ulubionych"},favRemove:{en:"Remove from favorites",pl:"Usuń z ulubionych"},favSignIn:{en:"Sign in to save favorites",pl:"Zaloguj się, aby zapisywać ulubione"},
  nativeFailed:{en:'The game could not start. Check the game files (Game > Game Files).',pl:'Nie udało się uruchomić gry. Sprawdź pliki gry (Game > Game Files).'},
  desktopUpdateRequired:{en:'A launcher update is required to play: install it from the update window (the app restarts by itself on Windows).',pl:'Aby grać, potrzebna jest aktualizacja launchera: zainstaluj ją z okna aktualizacji (na Windows aplikacja uruchomi się sama).'},
  forgotTitle:{en:'Forgot your password?',pl:'Nie pamiętasz hasła?'},
@@ -482,12 +482,14 @@ function renderHeader(){$('#sbFavoritesCount').textContent=serverFavorites.size;
  const mark=(id,n,redWhenZero)=>{const el=$(id);el.classList.toggle('up',n>0);el.classList.toggle('down',redWhenZero&&!(n>0));};
  mark('#figOnline',online,false);mark('#figServers',servers.length,true);mark('#figFriends',friendsInGame,true);
  document.querySelector('.hub-online')?.classList.toggle('up',online>0);}
+// the server's own place in the list (/api/servers order), else '#N' in its name (owner, 6 Nov 2026)
+const listPlace=s=>Number.isInteger(s.order)?s.order:(+(/#(\d+)/.exec(s.name)||[])[1]||999);
 function visibleServers(){const q=sbFilter.q.trim().toLowerCase();return servers.filter(s=>
  (!sbFilter.favorites||serverFavorites.has(favoriteEndpoint(s)))&&(!q||s.name.toLowerCase().includes(q)||s.map.toLowerCase().includes(q))&&
  (!sbFilter.map||s.map===sbFilter.map)&&(!sbFilter.country||s.country===sbFilter.country)&&!(sbFilter.hideEmpty&&s.players===0)&&!(sbFilter.hideFull&&s.players>=s.maxPlayers))
  // Servers you can actually join come before the design samples (DEMO), whatever the sort column.
  .sort((a,b)=>{if(!!a.demo!==!!b.demo)return a.demo?1:-1;const m=sbSort.dir==='desc'?-1:1;if(sbSort.key==='ping')return m*((a.ping??9999)-(b.ping??9999))||(b.players-a.players);
-  return m*((a.players/a.maxPlayers)-(b.players/b.maxPlayers))||m*(a.players-b.players)||((+(/#(\d+)/.exec(a.name)||[])[1]||999)-(+(/#(\d+)/.exec(b.name)||[])[1]||999))||String(a.name).localeCompare(String(b.name),undefined,{numeric:true})||((a.ping??9999)-(b.ping??9999));});}
+  return m*((a.players/a.maxPlayers)-(b.players/b.maxPlayers))||m*(a.players-b.players)||(listPlace(a)-listPlace(b))||String(a.name).localeCompare(String(b.name),undefined,{numeric:true})||((a.ping??9999)-(b.ping??9999));});}
 function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;}
 function flagImg(c,alt=''){const i=el('img','flag');i.src='launcher/assets/flags/'+c+'.svg';i.alt=alt;return i;}
 // Map picture for any map name (our servers, AATracker history): exact name first, then known aliases and variants
@@ -509,6 +511,8 @@ const LOCK_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentC
 Object.assign(EXTRA,{srvAuthorized:{en:'(Authorized) - Tracked',pl:'(Authorized) - Tracked'},srvAuthorizedNo:{en:'(Authorized) - Non-tracked',pl:'(Authorized) - Non-tracked'},
  srvOfficial:{en:'(AAO285 Official Server) - Tracked',pl:'(AAO285 Official Server) - Tracked'},srvOfficialNo:{en:'(AAO285 Official Server) - Non-tracked',pl:'(AAO285 Official Server) - Non-tracked'},srvModded:{en:'modded',pl:'zmodyfikowany'},srvAuthShort:{en:'Authorized',pl:'Autoryzowany'},srvTracked:{en:'Tracked',pl:'Tracked'},srvUntracked:{en:'Non-tracked',pl:'Non-tracked'},colStats:{en:'Stats',pl:'Statystyki'}});
 // Owner (4 Nov): in the lists only the short class tag; whether stats count has its own column (trackTag).
+const STAR_SVG='<svg class="tag-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z"/></svg>',
+ GAUGE_SVG='<svg class="tag-ico gauge" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 17a8.5 8.5 0 1 1 15 0"/><path d="M12 13.5l4-4.5"/><circle cx="12" cy="14" r="1.4"/></svg>';
 function serverTags(s){const out=[];if(s.test)out.push(['tag-test','test']);if(s.official)out.push(['tag-official','official']);if(s.class==='authorized')out.push(['tag-official','srvAuthShort']);if(s.class==='modded')out.push(['tag-test','srvModded']);if(s.demo)out.push(['tag-demo','demo']);return out;}
 function trackTag(s){const on=s.tracked!==false;const e=el('span','strack'),tg=el('span','tag '+(on?'tag-tracked':'tag-untracked'),t(on?'srvTracked':'srvUntracked'));e.appendChild(tg);return e;}
 function renderServers(){const home=servers.find(s=>!s.demo);if(home){$('#homeServerMap').textContent=home.map;$('#homeServerName').textContent=home.name;{const lb=$('#homeServer .label');if(lb){delete lb.dataset.i18n;lb.textContent=String(home.name||'').split('|').pop().trim()||t('test_server');}$('#homeServer .tag-official')?.classList.toggle('hidden',!home.official);}$('#homeServerPlayers').textContent=home.players+' / '+home.maxPlayers;{const k=mapThumbKey(home.map);if(k)$('#homeServerShot').src='launcher/assets/maps/'+k+'.jpg';}}
@@ -517,8 +521,12 @@ function renderServers(){const home=servers.find(s=>!s.demo);if(home){$('#homeSe
  for(const s of list){const b=el('button','srow');b.type='button';b.setAttribute('role','row');b.setAttribute('aria-selected',String(s.id===selectedServer));
   const who=el('span','who'),line=el('span','line');line.appendChild(el('span','sname',s.name));
   if(s.password){const lk=el('span','lock');lk.innerHTML=LOCK_SVG;lk.title=t('passwordProtected');lk.setAttribute('role','img');lk.setAttribute('aria-label',t('passwordProtected'));line.appendChild(lk);}
-  for(const [cls,k] of serverTags(s))line.appendChild(el('span','tag '+cls,t(k)));
-  who.append(line,el('span','sub smapline',s.map));
+  // tags (owner, 6 Nov 2026): ★ OFFICIAL, N TICK (the server's tick rate, /api/servers tickRate); under the name "map - mode"
+  for(const [cls,k] of serverTags(s)){const tg=el('span','tag '+cls);if(cls==='tag-official'){tg.insertAdjacentHTML('beforeend',STAR_SVG);tg.title=t(k);}tg.append(el('span','tag-txt',t(k)));line.appendChild(tg);}
+  const kind={mapvote:'kindMapvote',coop:'kindCoop',ffa:'kindFfa',test:'kindTest'}[s.kind];
+  const sub=el('span','sub smapline');sub.append(el('span','smode',s.map+(kind?' — '+t(kind):'')));
+  if(s.tickRate){const tk=el('span','tag tag-tick');tk.insertAdjacentHTML('beforeend',GAUGE_SVG);tk.append(s.tickRate+' TICK');tk.title=t('srvTickHint',{n:s.tickRate});sub.appendChild(tk);}
+  who.append(line,sub);
   const full=s.players>=s.maxPlayers,fill=el('span','fill'),meter=el('span','meter'+(full?' full':'')),bar=el('span');
   bar.style.width=Math.round(Math.min(1,s.players/s.maxPlayers)*100)+'%';meter.appendChild(bar);fill.append(el('span','mono',s.players+' / '+s.maxPlayers),meter);
   b.append(thumbEl(s),flagImg(s.country,countryName(s.country)),who,el('span','smap',s.map),fill,trackTag(s),el('span','ping '+pingClass(s.ping),String(s.ping)));

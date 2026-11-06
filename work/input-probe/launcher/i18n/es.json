@@ -1832,5 +1832,10 @@
 "jkDmMaps":"Mapas de deathmatch",
 "jkDmAll":"Estadísticas de deathmatch",
 "jkHsRate":"Porcentaje de disparos a la cabeza",
-"jkDmApart":"Se cuenta aparte de los modos por equipos"
+"jkDmApart":"Se cuenta aparte de los modos por equipos",
+"kindMapvote":"Juego clásico",
+"kindCoop":"Juego en equipo",
+"kindFfa":"Todos contra todos",
+"kindTest":"Pruebas y desarrollo",
+"srvTickHint":"Tickrate del servidor: {n} actualizaciones por segundo"
 }

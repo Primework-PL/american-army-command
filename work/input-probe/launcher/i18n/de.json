@@ -1832,5 +1832,10 @@
 "jkDmMaps":"Deathmatch-Maps",
 "jkDmAll":"Deathmatch-Statistik",
 "jkHsRate":"Kopfschussquote",
-"jkDmApart":"Getrennt von den Teammodi gezählt"
+"jkDmApart":"Getrennt von den Teammodi gezählt",
+"kindMapvote":"Klassisches Gameplay",
+"kindCoop":"Teamspiel",
+"kindFfa":"Jeder gegen jeden",
+"kindTest":"Test & Entwicklung",
+"srvTickHint":"Server-Tickrate: {n} Updates pro Sekunde"
 }

@@ -1832,5 +1832,10 @@
 "jkDmMaps":"Deathmatch mape",
 "jkDmAll":"Deathmatch statistika",
 "jkHsRate":"Udio headshotova",
-"jkDmApart":"Broji se odvojeno od timskih načina"
+"jkDmApart":"Broji se odvojeno od timskih načina",
+"kindMapvote":"Klasična igra",
+"kindCoop":"Timska igra",
+"kindFfa":"Svatko za sebe",
+"kindTest":"Testiranje i razvoj",
+"srvTickHint":"Tickrate servera: {n} osvježavanja u sekundi"
 }

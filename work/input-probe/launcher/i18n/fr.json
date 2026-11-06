@@ -1832,5 +1832,10 @@
 "jkDmMaps":"Cartes deathmatch",
 "jkDmAll":"Stats deathmatch",
 "jkHsRate":"Taux de headshots",
-"jkDmApart":"Compté à part des modes en équipe"
+"jkDmApart":"Compté à part des modes en équipe",
+"kindMapvote":"Jeu classique",
+"kindCoop":"Jeu en équipe",
+"kindFfa":"Chacun pour soi",
+"kindTest":"Tests et développement",
+"srvTickHint":"Tickrate du serveur : {n} mises à jour par seconde"
 }

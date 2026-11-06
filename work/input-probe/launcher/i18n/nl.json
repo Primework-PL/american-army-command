@@ -1832,5 +1832,10 @@
 "jkDmMaps":"Deathmatch-maps",
 "jkDmAll":"Deathmatch-statistieken",
 "jkHsRate":"Headshotpercentage",
-"jkDmApart":"Apart van de teammodi geteld"
+"jkDmApart":"Apart van de teammodi geteld",
+"kindMapvote":"Klassieke gameplay",
+"kindCoop":"Teamspel",
+"kindFfa":"Ieder voor zich",
+"kindTest":"Test & ontwikkeling",
+"srvTickHint":"Server-tickrate: {n} updates per seconde"
 }

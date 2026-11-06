@@ -245,10 +245,10 @@
 <div class="overlay overlay-wide hidden" id="playOverlay">
   <section id="play" class="window browser" role="dialog" aria-modal="true" aria-labelledby="playTitle">
     <div class="browser-head">
-      <div class="title"><h2 id="playTitle" data-i18n="servers">Servers</h2></div>
+      <div class="title"><span class="title-slash" aria-hidden="true"></span><h2 id="playTitle" data-i18n="servers">Servers</h2></div>
       <div class="figures">
         <div class="figure" id="figOnline"><i class="dot" aria-hidden="true"></i><span class="mono" id="sbOnline">0</span><span class="label" data-i18n="players_online_2">Players online</span></div>
-        <div class="figure" id="figServers"><i class="dot" aria-hidden="true"></i><span class="mono" id="sbServers">0</span><span class="label" data-i18n="servers">Servers</span></div>
+        <div class="figure" id="figServers"><svg class="fig-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3.2 19c.6-3.3 2.9-5.2 5.8-5.2s5.2 1.9 5.8 5.2z"/><circle cx="16.6" cy="9" r="2.6"/><path d="M15.4 13.9c2.6-.3 4.9 1.3 5.4 4.6h-4.3"/></svg><span class="mono" id="sbServers">0</span><span class="label" data-i18n="servers">Servers</span></div>
         <div class="figure" id="figFriends"><i class="dot" aria-hidden="true"></i><span class="mono" id="sbFriends">0</span><span class="label" data-i18n="friends_in_game">Friends in game</span></div>
         <button type="button" class="icon-refresh" id="sbRefresh" data-i18n-aria="refresh_list" aria-label="Refresh list" title="Refresh list"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       </div>

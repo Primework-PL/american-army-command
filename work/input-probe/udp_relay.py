@@ -167,6 +167,11 @@ class Relay:
          'game':str(info.get('game',''))[:80],'maxPlayers':int(info.get('maxPlayers',24) or 24),'password':bool(info.get('password')),
          # ranked match servers (aa-server.mjs in match mode) say which match they host; /api/servers hides them
          'match':re.sub(r'[^0-9]','',str(info.get('match') or ''))[:9] or None,
+         # server list (owner, 6 Nov 2026): the server's tick rate, its kind (mapvote / coop / ffa / test / standard: the
+         # launcher's "map - mode" line) and its place in the list; all optional and checked
+         'tickRate':info['tickRate'] if isinstance(info.get('tickRate'),int) and 5<=info['tickRate']<=128 else None,
+         'kind':str(info['kind']) if isinstance(info.get('kind'),str) and re.fullmatch(r'[a-z]{2,12}',info['kind']) else None,
+         'order':info['order'] if isinstance(info.get('order'),int) and 0<=info['order']<=99 else None,
          'since':int(time.time()),'public':{}}
   # Server class (official / authorized / unauthorized / modded) from the server key and the configuration it reports;
   # the key itself is never stored or listed.
