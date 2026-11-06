@@ -33,6 +33,17 @@ class NativeGame extends EventEmitter{
  async prepareIni(settings,name){
   const base=settings&&typeof settings.base==='object'&&settings.base||{};let files={};
   for(const n of INI_FILES)files[n]=typeof base[n]==='string'&&base[n].trim()?base[n]:this._read(n);
+  // Display settings stay with this computer's ArmyOps.ini, like in the original game (owner, 6 Nov 2026): full screen,
+  // the viewport sizes and the refresh rate from the file on disk win over the account's copy (a browser session had
+  // written "window" into the shared account); a value the player just chose in the launcher comes in settings.set
+  // below and still wins. Re-added after 3b763c6 (the borderless change had dropped it).
+  {let disk='';try{disk=fs.readFileSync(path.join(this.system,'ArmyOps.ini'),'latin1');}catch{}
+   const get=(text,section,key)=>{const head=new RegExp('^\\['+section.replace(/[.\\[\]]/g,'\\$&')+'\\]\\s*$','m');const m=head.exec(text);if(!m)return undefined;
+    const start=m.index+m[0].length,next=text.slice(start).search(/^\[/m),body=text.slice(start,next<0?text.length:start+next);
+    const v=(new RegExp('^'+key+'\\s*=\\s*(.*)$','mi')).exec(body);return v?v[1].trim():undefined;};
+   if(disk&&typeof base['ArmyOps.ini']==='string'&&base['ArmyOps.ini'].trim())
+    for(const [sec,keys] of [['WinDrv.WindowsClient',['StartupFullscreen','WindowedViewportX','WindowedViewportY','FullscreenViewportX','FullscreenViewportY','MenuViewportX','MenuViewportY']],['D3D9Drv.D3D9RenderDevice',['DesiredRefreshRate','OverrideDesktopRefreshRate']]])
+     for(const k of keys){const v=get(disk,sec,k);if(v!==undefined&&/^[\w.\-]{0,64}$/.test(v))files['ArmyOps.ini']=setSectionKey(files['ArmyOps.ini'],sec,k,v);}}
   {const def=this._readDefault('ArmyOps.ini');const paths=(def.match(/^\[Core\.System\][\s\S]*?(?=^\[|(?![\s\S]))/mi)||[''])[0].split(/\r?\n/).filter(l=>/^Paths\s*=/i.test(l));
    if(paths.length)files['ArmyOps.ini']=files['ArmyOps.ini'].replace(/^(\[Core\.System\]\s*$)([\s\S]*?)(?=^\[|(?![\s\S]))/mi,(m,h,body)=>h+'\r\n'+paths.join('\r\n')+'\r\n'+body.split(/\r?\n/).filter(l=>l&&!/^Paths\s*=/i.test(l)).join('\r\n')+'\r\n\r\n');}
   for(const s of Array.isArray(settings&&settings.set)?settings.set:[]){

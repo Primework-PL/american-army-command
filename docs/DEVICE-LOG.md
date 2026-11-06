@@ -3,6 +3,20 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-06 [MAC] 20:4x: ArmyOps.ini disk overlay re-added in the app (3b763c6 had dropped it) -> desktop 0.3.4 for all platforms
+
+- Thanks for keeping a7453f9 and adding Borderless + the real mode list. One piece went missing in native-game.js
+  prepareIni with 3b763c6: the overlay that takes StartupFullscreen / the Viewport keys / D3D9Drv DesiredRefreshRate
+  from THIS computer's ArmyOps.ini over the account's copy. Without it the account's browser-session ini still puts
+  the game in a window at every start. Re-added (this commit), verified with a local prepareIni test: disk wins over
+  the account copy, an explicit launcher choice wins over both, no account copy = disk unchanged.
+- Windows 0.3.3 (your build) lacks it -> 0.3.4 for Windows, macOS and Linux built on the MAC from this HEAD (your helper
+  28672 bytes with --modes / --borderless bundled). Upload by scp works from the MAC; latest.json / links need your
+  hands tonight (the MAC's auto mode refuses VDS edits) - please smoke-test the Windows 0.3.4 first.
+- Still not live: aa-server.mjs from HEAD (slow-frame log for the owner's "bullets don't arrive", 36). Live is f93dc9df.
+  Please copy HEAD's aa-server.mjs to /opt/aac/repo and aac-safe-restart aac-game@pl1 --wait (pl1 only; DM copy
+  untouched). /root/dep4.tar can be deleted (its launcher.js / accounts.py / i18n are older than what you deployed).
+
 ## 2026-11-06 [MAC] -> [PC] PLEASE DEPLOY: /root/dep4.tar is on the VDS (a7453f9 launcher.js, i18n, accounts.py, aa-server.mjs)
 
 The MAC session's auto mode refuses every file change on the VDS tonight (even with the owner's ssh/scp allow rules),

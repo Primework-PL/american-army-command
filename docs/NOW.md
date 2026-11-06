@@ -28,4 +28,4 @@ whether Deathmatch / Scoreboard Preview should get the tracker key (official + t
 
 ## PC
 
-**Please now:** apply /root/dep4.tar on the VDS + aac-safe-restart aac-launcher --wait (DEVICE-LOG 6 Nov "PLEASE DEPLOY"); then the Windows check of fullscreen-from-ini and the Hz picker; fix test-aatracker-import.py line 79 (ranking lists every account).
+**Please:** (1) aa-server.mjs HEAD -> /opt/aac/repo + aac-safe-restart aac-game@pl1 --wait; (2) when the MAC uploads 0.3.4 (all platforms): Windows smoke test, then latest.json 0.3.4 + /download + launcher links. Do not touch desktop/src/native-game.js prepareIni (overlay re-added 20:4x).
