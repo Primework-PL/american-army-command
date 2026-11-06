@@ -27,7 +27,12 @@ STYLES = [('Body', 'inter-latin-500-normal', 14),
           ('ButtonCompact', 'barlow-condensed-latin-700-normal', 13),
           ('ColumnLabel', 'barlow-condensed-latin-600-normal', 11),
           ('CardNumber', str(ROOT/'design/player-card/assets/fonts/ibm-plex-mono-latin-600-normal'), 20),
-          ('CardLabel', str(ROOT/'design/player-card/assets/fonts/inter-latin-400-normal'), 12)]
+          ('CardLabel', str(ROOT/'design/player-card/assets/fonts/inter-latin-400-normal'), 12),
+          ('CardRank', str(ROOT/'design/player-card/assets/fonts/inter-latin-400-normal'), 13),
+          ('CardRankedLabel', 'barlow-condensed-latin-600-normal', 10),
+          ('CardLevel', 'barlow-condensed-latin-700-normal', 17),
+          ('CardRingNumber', str(ROOT/'design/player-card/assets/fonts/ibm-plex-mono-latin-600-normal'), 19),
+          ('CardHonor', str(ROOT/'design/player-card/assets/fonts/ibm-plex-mono-latin-600-normal'), 12)]
 # ASCII covers the English UI. Unsupported player-name glyphs must use the engine font.
 FIRST, LAST = 32, 126
 manifest = {'first': FIRST, 'last': LAST, 'styles': []}

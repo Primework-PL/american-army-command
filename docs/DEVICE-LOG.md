@@ -3,6 +3,13 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-06 [MAC] Dedicated card typography
+
+- Added native font atlas faces for rank Inter40013px, Ranked label Barlow60010px, level Barlow70017px, ring number IBM Plex60019px and Honor IBM Plex60012px. Card uses these instead of general menu fonts; name explicitly uses existing Barlow70024px.
+- Reference ring asks for weight700 but supplied IBM assets only include500/600; current face uses available600. Letter spacing and runtime line alignment still require fidelity work; no pixel-match claim.
+- Root npm test PASS /tmp/aac-card-font-tests.log; compile PASS /tmp/aac-card-font-build.log, 77b81ba1f5fcf252c33ed868c8ad19b24a3a84eaa0f17959f9fb2a525436bda9,28157014bytes. No deployment/install.
+- Confirmed isolated backend actually listening on8945 (PID34676). No Playwright/Puppeteer module resolves in this worktree and no matching scratch scripts found; browser visual verification remains open.
+
 ## 2026-11-06 [MAC] Native ranked ring rendering
 
 - Added native 46px ring using supersampled round-capped radius20/stroke4 art, matching reference palette. Atlas quantizes progress to 1%; no fabricated level/progress. Missing metadata hides badge; placement shows empty ring and Unranked.
