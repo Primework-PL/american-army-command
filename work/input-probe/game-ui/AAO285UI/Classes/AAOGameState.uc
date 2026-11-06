@@ -75,9 +75,11 @@ function Timer()
 
 function UpdatePlayer(int Slot, PlayerReplicationInfo P, int K, int D)
 {
+ local int Key;
  if (Slot < 0 || Slot >= 64) return;
+ if (P != None && P.PlayerID >= 0) Key=P.PlayerID+1;
  // A reused roster slot must never inherit the previous player's flag.
- if (Players[Slot].PRI != P || P == None)
+ if (Players[Slot].PRI != P || P == None || Players[Slot].PlayerKey != Key)
  {
   Players[Slot].Country = "";
   Players[Slot].AccountName = "";
@@ -86,8 +88,7 @@ function UpdatePlayer(int Slot, PlayerReplicationInfo P, int K, int D)
   Players[Slot].TrackerDeaths = 0;
  }
  Players[Slot].PRI = P;
- Players[Slot].PlayerKey = 0;
- if (P != None && P.PlayerID >= 0) Players[Slot].PlayerKey = P.PlayerID + 1;
+ Players[Slot].PlayerKey = Key;
  Players[Slot].Kills = Max(-1, K);
  Players[Slot].Deaths = Max(-1, D);
 }

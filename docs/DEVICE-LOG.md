@@ -3,6 +3,12 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-06 [MAC] Clear profile metadata when native player ID changes
+
+- Audit found UpdatePlayer reset country/account/tracker only for changed PRI pointer or None. It now also compares server PlayerID+1 before assigning the row, so reuse of the same object with a new player identity clears stale metadata.
+- Native compile PASS6350db74687b4128e1312e6b63d5794a845d49599baa287231ee05e4f7a06737,20789731bytes; root npm test PASS (/tmp/aac-card-slot-{build,tests}.log). Existing JS bridge tests cover PlayerID reuse; native reset path is compile-checked, not a new end-to-end proof.
+- Runtime package still96b14971. Latest logo/avatar/tiles not yet installed/visually checked. Browser tool changed; supplied Chrome skill path missing and filesystem search found no control-chrome/SKILL.md, so no unsupported browser API used. Work can continue in code while browser tooling is rediscovered.
+
 ## 2026-11-06 [MAC] Native tracker tiles drawn from replicated all-time data
 
 - Card grows only when HasTracker is true; draws Kills/Deaths/KD using dedicated getters, never round points/counts. Three tiles use number-above-label layout,6px gaps, green ratio. Header-only fallback remains when missing.
