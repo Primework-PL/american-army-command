@@ -593,7 +593,7 @@ class LocalAllocator:
  def allocate(self,m):
   size=MODES[m['mode']]['team'];sid='local'+m['id']
   env={**os.environ,'AAC_MATCH_ID':m['id'],'AAC_MATCH_KEY':m['serverKey'],'AAC_GAME_PASSWORD':m['password'],'AAC_TIME_LIMIT':str(m['timeLimit']),
-       'AAC_ROUNDS':str(m['rounds']),'AAC_TEAM_SIZE':str(size),'AAC_MAX_PLAYERS':str(2*size),'AAC_TRACKER_KEY':self.key,
+       'AAC_ROUNDS':str(m['rounds']),'AAC_TEAM_SIZE':str(size),'AAC_GAME_UI':'1','AAC_MAX_PLAYERS':str(2*size),'AAC_TRACKER_KEY':self.key,
        'AAC_TRACKER_URL':self.launcher.rstrip('/')+'/api/tracker','AAC_SERVER_ID':sid}
   env.pop('AAC_SETTINGS_FILE',None);env.pop('AAC_CONTROL_PORT',None)
   self.log_dir.mkdir(parents=True,exist_ok=True);log=open(self.log_dir/f'match-{m["id"]}.log','w')

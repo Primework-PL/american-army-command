@@ -107,7 +107,7 @@ if(mapVote)log('map vote on (maplist / votemap / yes)');
 // writes, sent to the relay ({kills:[...]}, kept per server, GET /api/kills) and logged as 'kill: A [weapon] B'; and
 // every player chat line from the game's own chat log.
 // AAC_KILL_FEED=0 turns the kill events off (the chat line stays).
-const gameUI=process.env.AAC_GAME_UI==='1'?createGameUIState({getSession:()=>session,levelObject:o=>!/^Entry\./i.test(o.path)&&!/\.Default__/.test(o.path),log}):null;
+const gameUI=process.env.AAC_GAME_UI==='1'?createGameUIState({getSession:()=>session,levelObject:o=>!/^Entry\./i.test(o.path)&&!/\.Default__/.test(o.path),log,freeForAll:process.env.AAC_FFA==='1'}):null;
 // Free-for-all (ffa-mode.mjs, AAC_FFA=1): instant respawn etc. on the stock team mode.
 const ffa=ffaOn()?createFFA({getSession:()=>session,levelObject:o=>!/^Entry\./i.test(o.path)&&!/\.Default__/.test(o.path),log,
  settingsDir:(()=>{const f=settingsPathOf();return f?path.dirname(f):'';})(),mapName:()=>String(typeof liveMap!=='undefined'&&liveMap||map),say:t=>broadcast(t)}):null;
@@ -141,7 +141,8 @@ if(process.env.AAC_REQUIRE_AUTH!=='1'){try{armyOps=fs.readFileSync(resolveFile('
   for(const [k,v] of [['bPlayersBalanceTeams','True'],['bNeverAutoBalance','False'],['bAutoBalanceBetweenRounds','True']])armyOps=setSectionKey(armyOps,sec,k,v);
  // Keep original/native scoreboard metadata identical to the browser listing in every mode.
  // FFA clients also use this name to identify Deathmatch / FFA (gpu-init-worker watchFFA).
- armyOps=setSectionKey(armyOps,'Engine.GameReplicationInfo','ServerName',serverName);}
+ armyOps=setSectionKey(armyOps,'Engine.GameReplicationInfo','ServerName',serverName);
+ if(process.env.AAC_GAME_PASSWORD&&!match)armyOps=setSectionKey(armyOps,'Engine.AccessControl','GamePassword',process.env.AAC_GAME_PASSWORD);}
  catch(e){log('settings: Default.ini not readable, original settings kept ('+e.message+')');armyOps=null;}}
 
 if(gameUI){
@@ -165,7 +166,15 @@ control.prepare();
 const nativePortsOrWarn=()=>{const p=nativePorts();if(p.error)log('native PC clients: '+p.error+', no public UDP ports');return {ports:p.ports,...(p.portMap?{portMap:p.portMap}:{})};};
 // The listing follows the map the server runs: after a live map change (admin panel, map rotation, RestartMap) the
 // server publishes itself again with the new map (watchLog sees the level come up).
-const publishFor=m=>datagrams.publish({...control.publishInfo(),name:serverName,map:m,game,maxPlayers:Number((/MaxPlayers=(\d+)/i.exec(extra)||[])[1])||24,password:/\?GamePassword=/i.test(extra),
+// Game password (the lock in the server list): AAC_GAME_PASSWORD at start ([Engine.AccessControl] GamePassword), and
+// the engine's own value read every 5 s, so a password set or cleared later (the original in-game admin panel,
+// "admin set Engine.AccessControl GamePassword ...") changes the listing too. Only "has a password" is published.
+let livePassword=!!process.env.AAC_GAME_PASSWORD,passwordAt=0;
+const watchPassword=now=>{if(now<passwordAt)return;passwordAt=now+5000;
+ try{const ac=session.liveObjects('AccessControl',[]).find(o=>!/\.Default__/.test(o.path));if(!ac)return;
+  const on=!!String(session.readObject(ac.address,['GamePassword']).GamePassword||'');
+  if(on!==livePassword){livePassword=on;log('game password '+(on?'set':'cleared')+': listed again');publishFor(liveMap).catch(e=>log('republish: '+e.message));}}catch{}};
+const publishFor=m=>datagrams.publish({...control.publishInfo(),name:serverName,map:m,game,maxPlayers:Number((/MaxPlayers=(\d+)/i.exec(extra)||[])[1])||24,password:livePassword||/\?GamePassword=/i.test(extra),
  // Native PC players: every public server on one machine needs its own public UDP ports (all of them on
  // 1716/1717/8777 gave the ports to the last one started, PC 4 Nov). AAC_PUBLIC_PORT_BASE=<game port> in the server's
  // env (pl2: 1718 -> 1718, 1719, 8778); without it 1716/1717/8777 (pl1). See native-ports.mjs.
@@ -341,7 +350,7 @@ const serverIdle=now=>{if(!idleRate)return false;if(now-lastPacket<15000||addres
 // (that alone held a 64-tick server near 50); a server that falls more than a frame behind starts a fresh schedule instead
 // of bursting. The minute line also reports what a tick costs, which tells CPU limits from timer limits.
 let next=performance.now(),workSum=0,workMax=0;
-const frame=()=>{if(stopped)return;const now=performance.now();const r=session.tick(Math.min(0.1,(now-last)/1000));last=now;ticks++;if(announcements.length&&r.ok)flushAnnouncements();if(r.ok&&control.pending())control.runQueued();if(r.ok)ffa?.tick();if(r.ok)gameUI?.tick();
+const frame=()=>{if(stopped)return;const now=performance.now();const r=session.tick(Math.min(0.1,(now-last)/1000));last=now;ticks++;if(announcements.length&&r.ok)flushAnnouncements();if(r.ok&&control.pending())control.runQueued();if(r.ok)ffa?.tick();if(r.ok)gameUI?.tick();if(r.ok)watchPassword(now);
  if(!r.ok){console.error('Server stopped: '+r.error);process.exit(1);}
  const done=performance.now(),work=done-now;workSum+=work;if(work>workMax)workMax=work;
  if(now-second>=60000){log(`alive · ${Math.round(ticks*1000/(now-second))} ticks/s · tick ${(workSum/Math.max(1,ticks)).toFixed(1)} ms avg, ${workMax.toFixed(0)} ms max`);second=now;ticks=0;workSum=0;workMax=0;}

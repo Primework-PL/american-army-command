@@ -37,7 +37,9 @@ for req in sorted(CONTROL.glob('*.json')):
             if not MAP.match(mp) or not MM_NAME.match(name):raise ValueError('bad map or name')
             vals={'AAC_MAP':mp,'AAC_NAME':name,'AAC_MATCH_ID':str(r.get('matchId','')),'AAC_MATCH_KEY':str(r.get('matchKey','')),
                   'AAC_GAME_PASSWORD':str(r.get('password','')),'AAC_TIME_LIMIT':str(r.get('timeLimit','')),'AAC_ROUNDS':str(r.get('rounds','')),
-                  'AAC_TEAM_SIZE':str(r.get('teamSize','')),'AAC_MAX_PLAYERS':str(r.get('maxPlayers','')),'AAC_CONTROL_PORT':str(r.get('controlPort',''))}
+                  'AAC_TEAM_SIZE':str(r.get('teamSize','')),'AAC_MAX_PLAYERS':str(r.get('maxPlayers','')),'AAC_CONTROL_PORT':str(r.get('controlPort','')),
+                  # fixed for every match server: the in-game Score table (AAO285UI) and no badge groups on the stock scoreboard
+                  'AAC_GAME_UI':'1','AAC_BADGE_GROUPS':'dev=1,owner=1,rank=0','AAC_BADGE_SYNC':'0'}
             checks={'AAC_MATCH_ID':r'^\d{1,9}$','AAC_MATCH_KEY':r'^[0-9a-f]{32}$','AAC_GAME_PASSWORD':r'^[0-9a-f]{8,16}$','AAC_TIME_LIMIT':r'^([1-9]|[1-5][0-9]|60)$',
                     'AAC_ROUNDS':r'^([1-9]|[12][0-9]|30)$','AAC_TEAM_SIZE':r'^[1-8]$','AAC_MAX_PLAYERS':r'^([2-9]|1[0-6])$','AAC_CONTROL_PORT':r'^188[1-9][0-9]$'}
             for k,rx in checks.items():

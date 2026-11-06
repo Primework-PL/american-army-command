@@ -26,11 +26,13 @@ var PlayerRow Players[64];
 var KillRow Events[8];
 var int LastEvent;
 var float ServerClock;
+// Deathmatch server (AAC_FFA=1, set by game-ui-state.mjs): the Score page shows one shared list
+var bool bFreeForAll;
 
 replication
 {
  reliable if (Role == ROLE_Authority)
-  Players, Events, LastEvent, ServerClock;
+  Players, Events, LastEvent, ServerClock, bFreeForAll;
 }
 
 // Register the Score panel from the replicated package, including original native clients.

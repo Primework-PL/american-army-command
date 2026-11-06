@@ -24,7 +24,7 @@ var FinalBlend RankBlend[26];
 var bool DrawingDeadRow;
 var string RankIcon[13], RankName[13];
 var int RankHonor[13];
-var color cGold, cText, cText2, cMuted, cBlue, cRed, cGlass, cBlock, cRowLine, cMine, cHover, cDev, cHonor, cWestRow, cEastRow, cMineEdge;
+var color cGold, cText, cText2, cMuted, cBlue, cRed, cGlass, cBlock, cRowLine, cMine, cHover, cDev, cHonor, cWestRow, cEastRow, cMineEdge, cFFARow;
 var int LangIdx;
 var float TableRowH;
 var int TypeFace, ActiveScrollTeam;
@@ -266,7 +266,7 @@ function int TeamOf(PlayerReplicationInfo P)
 	return P.Team.TeamIndex;
 }
 // The engine's Score_* fields are points. Actual K/D comes from server STS2 event counts.
-function int CountSlot(PlayerReplicationInfo P)
+function AAOGameState State()
 {
  local AAOGameState G;
  if (SharedState == None || SharedState.bDeleteMe)
@@ -276,7 +276,16 @@ function int CountSlot(PlayerReplicationInfo P)
    foreach PlayerOwner().DynamicActors(class'AAOGameState', G)
    { SharedState = G; break; }
  }
- if (SharedState == None) return -1;
+ return SharedState;
+}
+// Deathmatch (server sets AAOGameState.bFreeForAll): one shared list, no teams, no round wins (owner, 6 Nov).
+function bool FFA()
+{
+ return State() != None && SharedState.bFreeForAll;
+}
+function int CountSlot(PlayerReplicationInfo P)
+{
+ if (State() == None) return -1;
  return SharedState.PlayerSlot(P);
 }
 function int KillCount(PlayerReplicationInfo P)
@@ -323,15 +332,27 @@ function bool Alive(PlayerReplicationInfo P)
 	return false;
 }
 
+// list order: Deathmatch most kills first (then score); teams best score first (then kills)
+function bool Before(PlayerReplicationInfo A, PlayerReplicationInfo B, bool bKills)
+{
+	if (bKills)
+		return KillCount(B) < KillCount(A) || (KillCount(B) == KillCount(A) && B.Score_Total < A.Score_Total);
+	return B.Score_Total < A.Score_Total || (B.Score_Total == A.Score_Total && KillCount(B) < KillCount(A));
+}
+
 // players of one team, best score first
 function CollectTeam(int Team, out array<PlayerReplicationInfo> Out)
 {
 	local GameReplicationInfo GRI;
 	local int i, j;
 	local PlayerReplicationInfo P;
+	local bool bAll;
 
 	Out.Length = 0;
 	if (PlayerOwner() == None)
+		return;
+	bAll = FFA();
+	if (bAll && Team != 0)
 		return;
 	GRI = PlayerOwner().GameReplicationInfo;
 	if (GRI == None)
@@ -339,11 +360,11 @@ function CollectTeam(int Team, out array<PlayerReplicationInfo> Out)
 	for (i = 0; i < GRI.PRIArray.Length; i++)
 	{
 		P = GRI.PRIArray[i];
-		if (P == None || TeamOf(P) != Team)
+		if (P == None || (!bAll && TeamOf(P) != Team) || (bAll && TeamOf(P) == 255))
 			continue;
 		j = Out.Length;
 		Out.Length = j + 1;
-		while (j > 0 && (Out[j - 1].Score_Total < P.Score_Total || (Out[j - 1].Score_Total == P.Score_Total && KillCount(Out[j - 1]) < KillCount(P))))
+		while (j > 0 && Before(P, Out[j - 1], bAll))
 		{
 			Out[j] = Out[j - 1];
 			j--;
@@ -381,7 +402,9 @@ function float DrawTeam(Canvas C, float X, float Y, float W, int Team, string La
 	local PlayerReplicationInfo P;
 	local color Col;
 	local Texture Icon;
+	local bool bAll;
 
+	bAll = FFA();
 	CollectTeam(Team, List);
 	for (i = 0; i < List.Length; i++)
  {
@@ -397,6 +420,7 @@ function float DrawTeam(Canvas C, float X, float Y, float W, int Team, string La
  BadgeW = 128; BadgeGap = 18; EmblemSize = 96;
  if (C.SizeX <= 1100 || C.SizeY <= 800)
  { BadgeW = 96; BadgeGap = 12; EmblemSize = 76; }
+ if (bAll) { BadgeW = 0; BadgeGap = 0; }
  X += BadgeW + BadgeGap;
  W -= BadgeW + BadgeGap;
  ColW = W * 0.065;
@@ -404,6 +428,8 @@ function float DrawTeam(Canvas C, float X, float Y, float W, int Team, string La
  Visible = Min(List.Length, TeamCapacity[Team]);
  TeamOffset[Team] = Clamp(TeamOffset[Team], 0, Max(0, List.Length - Visible));
  BlockH = FMax(TeamMinHeight(C), HeadH + TH * 1.6 + RowH * Max(Visible, 1) + 8);
+ if (!bAll)
+ {
  // Exact reference emblem geometry; only the round number is live game data.
  class'AAOArt'.static.DrawTeam(C, Team, BadgeX + (BadgeW - EmblemSize) / 2, Y + 4, EmblemSize);
  TypeFace = 6;
@@ -424,12 +450,24 @@ function float DrawTeam(Canvas C, float X, float Y, float W, int Team, string La
  PlayerCount = "TOTAL " $ string(Total);
  Measure(C, PlayerCount, WinW, WinH);
  Txt(C, PlayerCount, BadgeX + (BadgeW - WinW) / 2, Y + EmblemSize + 52, cText);
+ }
  SetFont(C, "AAFontSmall");
  CY = Y + HeadH;
 
 	// Original AA scoring points, in the supplied design's order.
 	ColumnLabel(C, "HONOR", X + 16, CY);
 	ColumnLabel(C, "PLAYER", X + 174, CY);
+	if (bAll)
+	{
+	// Deathmatch: the winner is the one with most kills (server STS2 counts), then score.
+	ColumnLabel(C, "Kills", X + W - 14 - ColW * 4, CY, true);
+	ColumnLabel(C, "Deaths", X + W - 14 - ColW * 3, CY, true);
+	ColumnLabel(C, "K/D", X + W - 14 - ColW * 2, CY, true);
+	ColumnLabel(C, "Score", X + W - 14 - ColW * 1, CY, true);
+	ColumnLabel(C, "Ping", X + W - 14 - ColW * 0, CY, true);
+	}
+	else
+	{
 	ColumnLabel(C, "Score", X + W - 14 - ColW * 6, CY, true);
 	ColumnLabel(C, "Goals", X + W - 14 - ColW * 5, CY, true);
 	ColumnLabel(C, "Leader", X + W - 14 - ColW * 4, CY, true);
@@ -437,6 +475,7 @@ function float DrawTeam(Canvas C, float X, float Y, float W, int Team, string La
 	ColumnLabel(C, "KIA", X + W - 14 - ColW * 2, CY, true);
 	ColumnLabel(C, "ROE", X + W - 14 - ColW * 1, CY, true);
 	ColumnLabel(C, "Ping", X + W - 14 - ColW * 0, CY, true);
+	}
 	CY += TH * 1.6;
 
 	if (List.Length == 0)
@@ -466,6 +505,7 @@ function float DrawTeam(Canvas C, float X, float Y, float W, int Team, string La
 		}
 		else if (Controller.MouseX >= X && Controller.MouseX <= X + W && Controller.MouseY >= CY && Controller.MouseY < CY + RowH)
 			Panel(C, X, CY, W, RowH, 6, cHover);
+  else if (bAll) Panel(C, X, CY, W, RowH, 6, cFFARow);
   else if (Team == 0) Panel(C, X, CY, W, RowH, 6, cWestRow);
   else Panel(C, X, CY, W, RowH, 6, cEastRow);
 
@@ -515,12 +555,22 @@ function float DrawTeam(Canvas C, float X, float Y, float W, int Team, string La
   if (P.bAdmin) TagX = PlayerTag(C, "ADMIN", TagX, CY + (RowH - 18) / 2, cGold);
   if (IsDev(P)) TagX = PlayerTag(C, "DEV", TagX, CY + (RowH - 18) / 2, cDev);
 		NumR(C, string(P._iTrust), X + 48, CY + (RowH - TH) / 2, cHonor);
+		if (bAll)
+		{
+		NumR(C, CountText(KillCount(P)), X + W - 14 - ColW * 4, CY + (RowH - TH) / 2, cText);
+		NumR(C, CountText(DeathCount(P)), X + W - 14 - ColW * 3, CY + (RowH - TH) / 2, cText2);
+		NumR(C, KD(KillCount(P), DeathCount(P)), X + W - 14 - ColW * 2, CY + (RowH - TH) / 2, cText2);
+		NumR(C, string(P.Score_Total), X + W - 14 - ColW * 1, CY + (RowH - TH) / 2, cText2);
+		}
+		else
+		{
 		NumR(C, string(P.Score_Total), X + W - 14 - ColW * 6, CY + (RowH - TH) / 2, cText2);
 		NumR(C, string(P.Score_Objectives), X + W - 14 - ColW * 5, CY + (RowH - TH) / 2, cText2);
 		NumR(C, string(P.Score_Leadership), X + W - 14 - ColW * 4, CY + (RowH - TH) / 2, cText2);
 		NumR(C, string(P.Score_Kills), X + W - 14 - ColW * 3, CY + (RowH - TH) / 2, cText2);
 		NumR(C, string(P.Score_Deaths), X + W - 14 - ColW * 2, CY + (RowH - TH) / 2, cText2);
 		NumR(C, string(P.Score_ROE), X + W - 14 - ColW * 1, CY + (RowH - TH) / 2, cText2);
+		}
 		NumR(C, string(int(P.Ping) * 4), X + W - 14 - ColW * 0, CY + (RowH - TH) / 2, cText2);
 
 
@@ -612,8 +662,13 @@ function DrawTable(Canvas C, float L, float T0, float W, float H)
  Y = T0 + 64;
 
  // Stable map-side colors: West/side 0 red, East/side 1 blue, independent of viewer.
+ if (FFA())
+  Y = DrawTeam(C, L, Y, W, 0, "Deathmatch", cText, Me);
+ else
+ {
  Y = DrawTeam(C, L, Y, W, 0, TeamLabel(0, Repl(T("sb2TeamN"), "{n}", "1")), cRed, Me);
  Y = DrawTeam(C, L, Y + 14, W, 1, TeamLabel(1, Repl(T("sb2TeamN"), "{n}", "2")), cBlue, Me);
+ }
 
 	// spectators
 	GRI = None;
@@ -912,6 +967,15 @@ function bool InternalOnDraw(Canvas C)
  PanelH = FMin(H, 2 * PadY + HeaderH + 14 + TH * 3 +
   FMax(TeamMinHeight(C), 16 + TH * 1.6 + TableRowH * TeamCapacity[0]) +
   FMax(TeamMinHeight(C), 16 + TH * 1.6 + TableRowH * TeamCapacity[1]));
+ if (FFA())
+ {
+  // one list: the second team's room goes to it
+  N0 += N1; N1 = 0;
+  Slots = Max(0, int((H - 2 * PadY - HeaderH - 14 - TH * 3 - 16 - TH * 1.6) / TableRowH));
+  TeamCapacity[0] = Min(Max(N0, 1), Max(BaseRows, Slots));
+  TeamCapacity[1] = 1;
+  PanelH = FMin(H, 2 * PadY + HeaderH + 14 + TH * 3 + FMax(TeamMinHeight(C), 16 + TH * 1.6 + TableRowH * TeamCapacity[0]));
+ }
  // Reference vertically centres panels shorter than the available viewport frame.
  T0 += FMax(0, (H - PanelH) / 2);
 	// Combined fill and reference inset outline: same nine slices as the old fill.
@@ -1045,6 +1109,7 @@ defaultproperties
 	cMine=(R=217,G=164,B=65,A=46)
  cMineEdge=(R=217,G=164,B=65,A=153)
  cWestRow=(R=194,G=42,B=55,A=26)
+ cFFARow=(R=255,G=255,B=255,A=12)
  cEastRow=(R=47,G=95,B=196,A=31)
 	cHover=(R=255,G=255,B=255,A=15)
 	cDev=(R=232,G=189,B=104,A=255)

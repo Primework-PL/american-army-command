@@ -1,6 +1,6 @@
 // Optional native-engine UI bridge. Counts come from STS2 events, never from Score_Kills/Score_Deaths (points).
 // Enabled only with AAC_GAME_UI=1; every client must have the same AAO285UI package before deployment.
-export function createGameUIState({getSession,levelObject,log=()=>{}}){
+export function createGameUIState({getSession,levelObject,log=()=>{},freeForAll=false}){
  let actor=0,game=0,next=0,lastError='';const events=[];
  const check=r=>{if(!r?.ok)throw new Error(r?.error||'engine call failed');return r;};
  return {
@@ -17,6 +17,8 @@ export function createGameUIState({getSession,levelObject,log=()=>{}}){
      if(!actor)throw new Error('AAOGameState not created by AAOBootstrap');
      log('game UI: replicated state ready');
     }
+    // Deathmatch: the Score page shows one shared list (AAOGameState.bFreeForAll, replicated to every client)
+    if(freeForAll)check(s.writeProperty(actor,'bFreeForAll',true));
     // AAOGameState.Timer reads the authoritative PlayerStatsIndex in UnrealScript.
     // Do not overwrite it by matching display names (which can be reused).
     while(events.length){const e=events.shift();if(now-e.queued>8000)continue;
