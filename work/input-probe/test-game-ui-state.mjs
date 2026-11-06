@@ -53,3 +53,19 @@ assert.deepEqual(calls.at(-3).args,{P:30,K:-1,D:-1});
 bridge.onIdentity({pri:30,id:8},{account:'Account',tracker:{kills:0,deaths:0}});bridge.tick(now+=300);
 assert.deepEqual(calls.at(-3).args,{P:30,K:0,D:0});
 console.log('game UI tracker: validated all-time counts, absent vs real zero, no unauthenticated data');
+
+// Missing ranked data differs from a real placement/unranked account.
+for (const [ranked,account,available,level,progress] of [
+ [{mode:'5v5',level:9,progress:0.4},'Account',true,9,0.4],
+ [{mode:'5v5',level:null,progress:0},'Account',true,0,0],
+ [null,'Account',false,0,0],
+ [{mode:'1v1',level:9,progress:0.4},'Account',false,0,0],
+ [{mode:'5v5',level:11,progress:0.4},'Account',false,0,0],
+ [{mode:'5v5',level:2,progress:NaN},'Account',false,0,0],
+ [{mode:'5v5',level:2,progress:1.1},'Account',false,0,0],
+ [{mode:'5v5',level:2,progress:0.1},null,false,0,0],
+]) {
+ bridge.onIdentity({pri:30,id:8},{account,ranked});bridge.tick(now+=300);
+ assert.deepEqual(calls.at(-4),{actor:22,fn:'SetRanked',args:{P:30,bAvailable:available,RankLevel:level,Progress:progress}});
+}
+console.log('game UI ranked: valid levels, unranked, missing, wrong mode and invalid payloads');

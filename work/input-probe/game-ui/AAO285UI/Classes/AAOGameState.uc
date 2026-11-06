@@ -9,6 +9,9 @@ struct PlayerRow
  var int Kills;
  var int Deaths;
  var string Country;
+ var bool bHasRanked;
+ var byte RankedLevel; // 0 = placement/unranked, 1..10 = tracker level.
+ var float RankedProgress;
  var bool bHasTracker;
  var int TrackerKills;
  var int TrackerDeaths;
@@ -83,6 +86,9 @@ function UpdatePlayer(int Slot, PlayerReplicationInfo P, int K, int D)
  {
   Players[Slot].Country = "";
   Players[Slot].AccountName = "";
+  Players[Slot].bHasRanked = false;
+  Players[Slot].RankedLevel = 0;
+  Players[Slot].RankedProgress = 0;
   Players[Slot].bHasTracker = false;
   Players[Slot].TrackerKills = 0;
   Players[Slot].TrackerDeaths = 0;
@@ -103,6 +109,35 @@ function SetCountry(PlayerReplicationInfo P, string Code)
  A = Asc(Left(Code,1)); B = Asc(Mid(Code,1,1));
  if (Len(Code) != 2 || A < 65 || A > 90 || B < 65 || B > 90) Code = "";
  Players[Slot].Country = Code;
+}
+function SetRanked(PlayerReplicationInfo P, bool bAvailable, int RankLevel, float Progress)
+{
+ local int Slot;
+ if (Role != ROLE_Authority || P == None) return;
+ Slot = PlayerSlot(P);
+ if (Slot < 0) return;
+ Players[Slot].bHasRanked = bAvailable && RankLevel >= 0 && RankLevel <= 10;
+ Players[Slot].RankedLevel = 0;
+ Players[Slot].RankedProgress = 0;
+ if (Players[Slot].bHasRanked && RankLevel > 0)
+ {
+  Players[Slot].RankedLevel = RankLevel;
+  Players[Slot].RankedProgress = FClamp(Progress,0,1);
+ }
+}
+simulated function bool HasRanked(int Slot)
+{
+ return Slot >= 0 && Slot < 64 && Players[Slot].bHasRanked;
+}
+simulated function int GetRankedLevel(int Slot)
+{
+ if (!HasRanked(Slot)) return -1;
+ return Players[Slot].RankedLevel;
+}
+simulated function float GetRankedProgress(int Slot)
+{
+ if (!HasRanked(Slot)) return 0;
+ return Players[Slot].RankedProgress;
 }
 function SetTracker(PlayerReplicationInfo P, int K, int D)
 {

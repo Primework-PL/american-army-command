@@ -10,7 +10,9 @@ export function createGameUIState({getSession,levelObject,log=()=>{}}){
    const code=who?.account&&typeof who.country==='string'?who.country.toUpperCase():'';
    const t=who?.tracker, valid=!!who?.account&&t&&[t.kills,t.deaths].every(v=>Number.isInteger(v)&&v>=0&&v<=2147483647);
    const tracker=valid?{kills:t.kills,deaths:t.deaths}:null;
-   countries.set(pri,{id,tracker,code:/^[A-Z]{2}$/.test(code)?code:'',account:typeof who?.account==='string'?who.account.slice(0,64):''});
+   const r=who?.ranked;
+   const ranked=who?.account&&r?.mode==='5v5'&&(r.level===null||Number.isInteger(r.level)&&r.level>=1&&r.level<=10)&&Number.isFinite(r.progress)&&r.progress>=0&&r.progress<=1?r:null;
+   countries.set(pri,{id,tracker,ranked,code:/^[A-Z]{2}$/.test(code)?code:'',account:typeof who?.account==='string'?who.account.slice(0,64):''});
   },
   onKill(event){events.push({...event,queued:Date.now()});if(events.length>8)events.shift();},
   tick(now=Date.now()){
@@ -31,6 +33,7 @@ export function createGameUIState({getSession,levelObject,log=()=>{}}){
       const current=roster.find(p=>p.address===pri);
       if(!current||current.values?.PlayerID!==entry.id){countries.delete(pri);continue;}
       // Repeat after native Timer has registered/reordered slots; no display-name matching.
+      check(s.callFunction(actor,'SetRanked',{P:pri,bAvailable:!!entry.ranked,RankLevel:entry.ranked?.level??0,Progress:entry.ranked?.level?entry.ranked.progress:0}));
       check(s.callFunction(actor,'SetTracker',{P:pri,K:entry.tracker?.kills??-1,D:entry.tracker?.deaths??-1}));
       check(s.callFunction(actor,'SetAccount',{P:pri,Account:entry.account}));
       check(s.callFunction(actor,'SetCountry',{P:pri,Code:entry.code}));

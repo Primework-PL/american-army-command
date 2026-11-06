@@ -19,7 +19,7 @@ See `prototype/data.js` for a full sample in this shape.
 | clanTag | muted prefix before the name | nothing |
 | country { code, name } | flag in the row and on the avatar (tooltip = name) | no flag |
 | rank { key, name } | insignia + rank name (`assets/ranks/<key>.svg`) | hide insignia |
-| avatarUrl | avatar image (optional) | first letter on team color |
+| avatarUrl | avatar image (optional); bind to authenticated account, refresh on change/removal | existing launcher soldier image (`default-avatar.jpg`), per owner amendment |
 | tracker { kills, deaths, kd, rankedLevel 1–10 or null, levelProgress 0–1 } | tiles + level ring | hide tracker tiles and level badge; rankedLevel null → empty ring, "-", "Unranked" |
 
 Fetch the tracker data when the card opens, cache per player for the match, show "-" while loading.

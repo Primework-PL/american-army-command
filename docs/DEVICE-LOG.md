@@ -3,6 +3,18 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-06 [MAC] Authoritative ranked card data replicated
+
+- Added read-only Matchmaking.card_rating using existing LEVELS and placement rules; defaults to 5v5, matching tracker UI. Authenticated game identity now returns mode/level/progress without placement MMR.
+- Bridge rejects invalid levels/progress, wrong mode and unauthenticated payloads. Native state distinguishes missing from unranked and clears ranked metadata on roster identity changes. Ring drawing remains pending; no visual completion claim.
+- Root npm test PASS (/tmp/aac-ranked-tests.log); native preview build PASS (/tmp/aac-ranked-build.log), sha256 e26040b4801b5bededf2b50c2855a91924f49b02f28e74e2e20565a6c5656b07, 20792198 bytes. Tests cover level thresholds, placement, mode isolation and bridge validation. No deployment/runtime replacement.
+
+## 2026-11-06 [MAC] Preserve latest logo and avatar requirements
+
+- Confirmed AAOScore draws the launcher square logo and the existing default soldier avatar through AAOArt. These are local native changes, not a production or visual acceptance claim.
+- Corrected obsolete OWNER-TASKS wording excluding avatar photos and updated the card data contract fallback. Account avatar changes/removal must propagate; missing/failed images use the soldier fallback.
+- Custom image decoding/upload into native textures remains unimplemented. Existing account image storage alone does not make native card avatars synchronize. Uncommitted ranked work is separate and preserved.
+
 ## 2026-11-06 [MAC] Latest card build installed in isolated local runtime
 
 - Authoritative process/port checks showed previous8945 backend and fixture gone. Installed committed preview6350db74 (20789731bytes) to ingame-ui-runtime/raw-files/System/AAO285UI.u, with backup .u.pre-tracker-tiles and atomic files.json size update.
