@@ -9,7 +9,7 @@ History belongs in DEVICE-LOG; this file is only "where are we right now" so a c
 
 ## MAC
 
-**CRITICAL rifle: ROOT CAUSE = Game UI (AAC_GAME_UI=1), proven by local A/B.** Fix = AAC_GAME_UI=0 on pl1/pl2/DM + restart; waiting for the owner's OK. Then find the exact part of AAO285UI.
+**Rifle:** playable again since 18:20 (new Score table OFF on pl1/pl2/DM). Next: find the AAO285UI part that blocks weapon replication, then bring the table back (test with the PC's playtest.cjs first).
 
 
 **Current task:** none in progress (6 Nov ~16:40). Today's work is live: see DEVICE-LOG 6 Nov "Weapon stuck readying fixed".

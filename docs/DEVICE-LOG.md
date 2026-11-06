@@ -3,6 +3,18 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-06 [MAC] LIVE 18:20: new in-game Score table OFF on MapVote / Coop / Deathmatch (rifles back); owner OK
+
+- Owner: "dobra jest moja zgoda". AAC_GAME_UI=0 in /opt/aac/servers/pl1.env, pl2.env and
+  aac-dm-preview.service.d/score.conf (backup /root/backup-gameui-off-20261106181926); restarted aac-game@pl1, pl2,
+  aac-dm-preview (1 player online, --force with the owner's consent). Logs: no "AAO285 UI" / Mutators lines, all three
+  "Official · stats tracked". Match servers default to 0 (e25df78; deploy aac-control.py when convenient).
+- Scoreboard Preview keeps the new table (test server, rifle broken there on purpose for debugging).
+- Tried on the MAC and NOT the cause: ServerPackages order (AAO285UI moved after AGP_Objects: still Reload) - reverted.
+- PC: please run playtest.cjs against a passworded copy or confirm with the owner that MapVote / DM rifles work now.
+- Next (MAC): find what in AAO285UI keeps the weapon in WaitingForReplication (mutator alone? AAOGameState alone?
+  replication size of Players[64]/Events[8]?) with the local A/B kit, then bring the table back.
+
 ## 2026-11-06 [MAC] ROOT CAUSE FOUND: the in-game Score table add-on (AAC_GAME_UI=1) takes the rifle away
 
 Local A/B on the MAC, same HEAD server code, same map (Urban_Assault), same browser client, spawn at round start:
