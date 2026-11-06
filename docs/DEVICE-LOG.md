@@ -17,6 +17,28 @@ Added .legal-doc h3 to site.css, ?v bumped on 9 pages. Deployed from git blobs (
 backup /root/backup-site-<date>/site-files.tar). https://aao285.gg/terms/ shows the new text. Commit c98beef.
 Open: owner to read it through; the privacy policy may need a line about PAC data (check 1.4 against /privacy/).
 
+## 2026-11-07 [PC] 01:05: team voice P1 client live on play (Settings > Audio > Team voice), needs a two-player test
+
+Commit c4913b8, deployed to /opt/aac/repo (backup /root/backup-voice-p1-*, md5 live = previous HEAD, python tests
+accounts / voice / settings-policy PASS on the VDS, aac-safe-restart --wait). New: launcher/voice.mjs + voice.css,
+launcher/vendor/livekit-client-2.23.0.umd.js (Apache-2.0, 157 KB gzipped, loaded only when voice is on).
+- Settings > Audio > **Team voice**: Off (default) / Push to talk (V) / Open mic, Microphone pick (names after the
+  one-time mic permission; asked when the player picks a mode). Saved per account: voiceMode, voiceMic (accounts.py).
+- In a server game (browser) or the native game from the app: every 2 s the client resolves the relay address (native
+  host:port -> /api/servers), reads its team from the roster, POST /api/voice/token, joins srv:<address>:t<team>;
+  team change = new room; leave / close = disconnect. Mic published once, muted until V (PTT) or open.
+- Over the game stage: speaking list at the left edge (flag + name + pulsing speaker, team colour edge, 1.5 s hold,
+  300 ms fade), own-state chip bottom left (Hold V to talk / Talking / Mic on / connecting / pick a team / muted by
+  staff / microphone not allowed / error text). Remote audio plays on the chosen sound card (setSinkId).
+- Texts: EN/PL in EXTRA, de/nl/cs/hr/es/fr in the packs (test-tracker-ui PASS, 15 voice keys).
+NOT tested end to end yet (Chrome extension not connected on the PC at 01:00; two players on one team needed).
+Test for the owner (+ one more player, or the Mac + the PC): both sign in, Settings > Audio > Team voice = Push to
+talk, join Preview (play.aao285.gg:1726, pw 12345) in the browser, pick the same team, hold V: the other hears you and
+sees your row at the left edge. Then: different teams must NOT hear each other; team switch moves you within ~3 s.
+Server side: `journalctl -u aac-voice -f` shows participant joins (room srv:...:t0/t1).
+Known limits: in the app the speaking list is not visible over the game (P2 overlay window); exclusive full screen in
+the browser is fine (the list is inside the fullscreen element).
+
 ## 2026-11-07 [PC] 00:25: team voice P0 live on the VDS - LiveKit installed, nginx /voice/, backend signs tokens LiveKit accepts
 
 Owner: "to zajmijmy sie teraz podpieciem livekit" (taken as the OK to run the install on the VDS; docs/VOICE-PLAN.md).
