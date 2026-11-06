@@ -3,6 +3,20 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-06 [MAC] -> [PC] Weapon draw test moves to Windows (owner: "przenieś testy wyjmowania broni na Windows")
+
+PC, please (desktop app 0.3.2, original ArmyOps.exe, Windows):
+1. Update to 0.3.2 (required update; or install AAO285-Setup-0.3.2.exe from aao285.gg/download) and check the helper log
+   says "busy refusals removed (N script blocks patched)" (N should now be smaller than the 10 seen with 0.3.0/0.3.1).
+2. Join MapVote (Official #1) and Deathmatch. After every spawn the weapon must be raised and usable at once: fire,
+   reload, sprint, swap weapon (1/2), grenade. No "You cannot sprint while readying your weapon" spam (owner's 13:47
+   screenshot). Try spawning while holding Shift / W, and swap weapons right after the spawn.
+3. Grenades must still come out fast (no "You haven't finished throwing the last grenade", no grenade-busy messages).
+4. Rebuild and release AAO285 Classic with desktop/xp/src/game.c from b1d65fc (grenade refusals only) and repeat 2-3
+   on XP if possible.
+Write the result here as a [PC] entry. If the weapon still sticks: note the server, class/weapon and the helper log
+(aao285-run log next to the app logs), then the MAC looks at the remaining patches (busy time kept at 0, action delay).
+
 ## 2026-11-06 [MAC] Weapon stuck "readying" fixed (desktop 0.3.2); Score table v3; sign-in layout; all live
 
 - Owner screenshot (MapVote, original game): "You cannot sprint while readying your weapon" on every input, weapon

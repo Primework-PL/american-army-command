@@ -19,4 +19,5 @@ whether Deathmatch / Scoreboard Preview should get the tracker key (official + t
 
 ## PC
 
-**Current task:** (PC session: write here when you start one)
+**Current task (from the owner via MAC, 6 Nov):** weapon draw test on Windows with desktop 0.3.2 + Classic rebuild,
+see DEVICE-LOG 6 Nov "Weapon draw test moves to Windows".
