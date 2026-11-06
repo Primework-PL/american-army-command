@@ -9,13 +9,9 @@ History belongs in DEVICE-LOG; this file is only "where are we right now" so a c
 
 ## MAC
 
-**Current task:** none in progress (6 Nov 2026, 12:40).
-
-**Waiting for the owner:**
-- OK to deploy the new player jacket (49b20a7: left menu slides away, Back, honor strip, new overview tiles) to
-  play.aao285.gg and aao285.gg/tracker (static files, no restart).
-- OK for an aac-launcher safe restart (6461db0: Coop / bot maps shown as tracked) and for giving Deathmatch and
-  Scoreboard Preview the tracker server key (they show "unauthorized" / not tracked now).
+**Current task (owner "ok", 6 Nov ~12:45):** deploy (1) the player jacket 49b20a7 to play + aao285.gg/tracker
+(static), (2) aac-launcher safe restart for 6461db0 (Coop shown tracked), (3) tracker server key for Deathmatch and
+Scoreboard Preview (official + tracked). Status: starting (1).
 
 **Next (owner's priority list):** docs/OWNER-TASKS.md.
 
