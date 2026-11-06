@@ -1,6 +1,16 @@
 **Start every session by reading `docs/PROJECT-CONTEXT.md` and `docs/OWNER-TASKS.md`** (what AAO285 is, where everything lives, what is done,
 the owner's standing decisions, working rules, what is next), then the top of `docs/DEVICE-LOG.md`.
 
+## Never lose the thread (owner, 6 Nov 2026)
+
+VS Code / Cursor can close at any moment. So:
+- At session start run `node .claude/session-brief.mjs` (the SessionStart hook does it automatically once enabled): it shows
+  uncommitted files, unpushed commits, `docs/NOW.md`, the newest DEVICE-LOG entries and the owner's last messages from the
+  previous Claude session. If that session stopped mid-task, tell the owner what is left before starting anything new.
+- When the owner gives a task, first write it into `docs/NOW.md` (your machine's section: his words, plan, status), commit
+  and push (`NOW: ...`), then work. Update it after each step and when something waits for the owner's OK.
+- Commit and push finished steps often; never keep a big change uncommitted for long.
+
 Design source of truth: design/README.md (exported from the Claude design canvas on 2026-11-01).
 
 ## Devices

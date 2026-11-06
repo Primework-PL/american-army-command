@@ -93,6 +93,8 @@ tracker, server classes (Official / Authorized / Unauthorized / Modded; only the
 ## 6. Working rules (both machines)
 
 - Session start: `git pull --rebase --autostash`, read this file and the top of `docs/DEVICE-LOG.md`.
+- `docs/NOW.md` = what each machine is doing right now (written before work starts, committed at once);
+  `.claude/session-brief.mjs` prints it with git state and the previous session's last owner messages.
 - Commits end with `Device: MAC` / `Device: PC` then `Co-Authored-By: …`; log decisions/results/open tasks in DEVICE-LOG.
 - **Deploy only committed content from main**; before replacing a live file compare its md5 with the commit you expect
   (the other machine may have deployed something newer); back up to `/root/backup-*`; static files need no restart.
