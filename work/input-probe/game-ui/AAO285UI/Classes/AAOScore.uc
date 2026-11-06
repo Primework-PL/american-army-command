@@ -805,11 +805,28 @@ function string CardInitial(string PlayerName)
  return "?";
 }
 
+function CardStat(Canvas C, float X, float Y, float W, string Label, string Value, bool bRatio)
+{
+ local int SavedFace;
+ local color Ink;
+ SavedFace=TypeFace;
+ Panel(C,X,Y,W,60,10,class'Canvas'.static.MakeColor(12,14,17,128));
+ RoundedFrame(C,X,Y,W,60,10,class'Canvas'.static.MakeColor(255,255,255,15));
+ Ink=cText;
+ if (bRatio) Ink=class'Canvas'.static.MakeColor(163,191,107,255);
+ TypeFace=13;
+ Txt(C,Fit(C,Value,W-24),X+12,Y+10,Ink);
+ TypeFace=14;
+ Txt(C,Label,X+12,Y+35,cMuted);
+ TypeFace=SavedFace;
+}
+
 function DrawCard(Canvas C, float L, float T0, float W, float H)
 {
  local PlayerReplicationInfo P;
  local int R, I, Slot;
- local float AnchorY, Offset, NameW, TW, TH;
+ local float AnchorY, Offset, NameW, TW, TH, TileW;
+ local bool bTracker;
  local string Country, Staff;
  local Texture Icon;
  local color Surface, AvatarColor;
@@ -821,8 +838,10 @@ function DrawCard(Canvas C, float L, float T0, float W, float H)
  // The card is constrained by the viewport, not the scoreboard panel.
  // Compact report cards may extend below the table (reference PNG 09).
  CardW=FMin(432,C.SizeX-24);
- // Tracker/action service data is not yet available here. Do not substitute round stats.
+ Slot=CountSlot(P);
+ bTracker=SharedState!=None && Slot>=0 && SharedState.HasTracker(Slot);
  CardH=96;
+ if (bTracker) CardH=188;
  Offset=150;
  if (C.SizeX<=1100 || C.SizeY<=800) Offset=120;
  CardL=FClamp(RowStartX[I]+Offset,12,FMax(12,C.SizeX-12-CardW));
@@ -869,6 +888,16 @@ function DrawCard(Canvas C, float L, float T0, float W, float H)
  Txt(C,"Honor",CardL+92,CardT+65,cMuted);
  Measure(C,"Honor ",TW,TH);
  Txt(C,string(P._iTrust),CardL+92+TW,CardT+65,cHonor);
+ if (bTracker)
+ {
+  TypeFace=12;
+  Txt(C,T("qv_tracker"),CardL+16,CardT+96,cMuted);
+  TileW=(CardW-44)/3;
+  CardStat(C,CardL+16,CardT+112,TileW,T("qv_kills"),string(SharedState.GetTrackerKills(Slot)),false);
+  CardStat(C,CardL+22+TileW,CardT+112,TileW,T("qv_deaths"),string(SharedState.GetTrackerDeaths(Slot)),false);
+  CardStat(C,CardL+28+2*TileW,CardT+112,TileW,T("qv_kd"),KD(SharedState.GetTrackerKills(Slot),SharedState.GetTrackerDeaths(Slot)),true);
+ }
+
 }
 
 function ApplyMenuStyle()

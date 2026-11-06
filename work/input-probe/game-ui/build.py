@@ -23,6 +23,8 @@ LANGS=['en','en-GB','pl','de','nl','cs','hr','es','fr']
 src=(HERE/'AAO285UI/Classes/AAOScore.uc').read_text()
 keys=sorted(set(re.findall(r'T\("(\w+)"\)',src)))
 S=json.load(open(LAUNCHER/'strings.json'));P={l:json.load(open(LAUNCHER/f'i18n/{l}.json')) for l in ['de','nl','cs','hr','es','fr']}
+CARD=json.load(open(HERE.parents[2]/'design/player-card/strings.json'))
+S.update(CARD)
 def text(k,l):
  if l in ('en','en-GB'):return S[k]['en']
  if l=='pl':return S[k]['pl']

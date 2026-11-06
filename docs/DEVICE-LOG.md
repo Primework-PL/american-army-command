@@ -3,6 +3,13 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-06 [MAC] Native tracker tiles drawn from replicated all-time data
+
+- Card grows only when HasTracker is true; draws Kills/Deaths/KD using dedicated getters, never round points/counts. Three tiles use number-above-label layout,6px gaps, green ratio. Header-only fallback remains when missing.
+- Build merges design/player-card/strings.json; card captions use qv keys. Added local reference IBM Plex Mono60020px/Inter40012px atlas faces. Fixed previously hardcoded atlas/metrics bounds to derive from style count (verified15faces/1425glyphs and clamp14).
+- Root npm test PASS /tmp/aac-card-tiles-tests.log; native compile PASS after font-bound fix:1ad746e7c4e1c4004a6a30c4a4ced9a63a905e2d5f0a915aef99229386498726,20789650bytes. Diff check PASS. Package not installed; no runtime tile/replication proof yet.
+- Fidelity gaps: blur, avatar sync, ranked ring, exact header/text layout, action/report/vote/voice flows, on-open refresh/loading and full resolution/native-client checks. Must compare tile rendering against PNG02 before declaring tracker stage complete.
+
 ## 2026-11-06 [MAC] Replicated all-time tracker counts for native cards
 
 - Added separate TrackerKills/TrackerDeaths/bHasTracker to AAOGameState; authority-only setter and safe client getters. Roster slot replacement clears tracker alongside account/country. Existing round Kills/Deaths remain untouched.
