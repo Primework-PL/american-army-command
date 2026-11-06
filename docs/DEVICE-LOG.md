@@ -3,6 +3,13 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-06 [MAC] Dimming fix verified in browser; menu FPS issue isolated
+
+- Installed39170a1 locally after checking exact8945 process commands; backup .u.pre-dim-blend, updated manifest. Backend exec99838, fixture exec17136. Rejoined existing local QA account in Chrome9228; no production changes.
+- Screenshot scratch/card-browser-qa/dim-after.png shows scene clearly visible through stabilized native menu; prior card.png was near-black. Explicit FinalBlend fixes observed severe dimming. Blur is still absent and reference fidelity not complete.
+- Five counter samples each at1.1s: menu16,16,16,16,16; gameplay47,47,46,47,49. Saved fps-samples.json. Same browser/session, counter samples not full benchmark. Worker loop has no menu15fps cap (background cap5fps only); investigate rendering/engine CPU cost separately.
+- Reopened card and saved card-dim-after.png; next step CPU profile native menu versus gameplay, then optimize actual hot path. Ranked/tracker still untested with authenticated history; avatars/actions/resolutions remain open.
+
 ## 2026-11-06 [MAC] Explicit alpha blend for scene dimming, runtime comparison pending
 
 - SceneDim has source alpha97/255. Unlike panel surfaces, GUIPage previously consumed its raw texture via BackgroundRStyle. Added cached FinalBlend with FB_AlphaBlend and depth writes/tests off, assigned through AAOChrome.SceneBackground. Preserved source opacity; this tests blending-path inconsistency, not an arbitrary visual darkening change.
