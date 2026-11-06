@@ -3,6 +3,24 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-06 [MAC] 22:55: macOS 0.3.4 verified (required update from 0.3.3, files update, full screen from the disk ini)
+
+Test install in ~/AAO285-test (settings.json installDir -> "AAO285 game files", APFS clone of raw-files + aao285-install.json),
+apps unpacked from desktop/dist (0.3.3) and the VDS zip (0.3.4, sha256 OK), driven over CDP (--remote-debugging-port=9229;
+no Accessibility for the terminal, so native dialogs cannot be clicked - the logs are the proof).
+1. 0.3.3 (own profile --user-data): main.log "update check ... 0.3.4 required" within 8 s of start -> the required dialog
+   (Update now / Quit) path works on macOS. 0.3.4: "update check ... 0.3.4 same", no dialog.
+2. 0.3.4 game files: 847 installed, "checked 848, changed 1", Update -> "install complete 1 files"; 19 maps listed in
+   files.json are NOT served (raw-files/Maps/AA3_Headquarters.aao etc. = 404, app logs "not on the server (skipped) 19 files")
+   and the page still says READY TO PLAY - fine for players, but files.json carries 19 maps the VDS does not have (PC/owner:
+   drop them from files.json or upload them).
+3. Full screen (the a7453f9 overlay in 0.3.4): account zibi set to displayMode "window" + resolution 1920x1080 over
+   POST /api/settings (aaNativeDisplay unset = "browser session wrote window", the real-world case); disk
+   System/ArmyOps.ini StartupFullscreen=True, FullscreenViewport 1280x720. Join MapVote from the app (first start made the
+   Wine prefix, ~60 s): ArmyOps.log "Enter SetRes: 1280x720 Fullscreen 1", "native game: joined urban_assault". The disk
+   ini wins over the account copy on macOS too. Game closed after the check (exit code 1 = killed, not a crash).
+Open on the MAC after this: installDir and account displayMode still in the test state (NOW.md).
+
 ## 2026-11-06 [PC] 22:13 owner's 0.3.4 run: full screen starts (real click), resolution change in game -> Critical Error (34)
 
 - Owner joined MapVote from the app by hand: ArmyOps.log "Enter SetRes: 1920x1080 Fullscreen 1" - full screen from the ini

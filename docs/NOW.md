@@ -9,18 +9,12 @@ History belongs in DEVICE-LOG; this file is only "where are we right now" so a c
 
 ## MAC
 
-**Now (22:1x, owner restarting VS Code):** macOS 0.3.4 test in progress. State on the MAC:
-- ~/AAO285-test/"AAO285 game files": test install (APFS clone of ingame-ui-runtime/raw-files + aao285-install.json for
-  848 files; 19 extra maps missing -> app downloads them). settings.json installDir points there (set 22:04; put it
-  back to the default game-files dir when done).
-- ~/AAO285-test/app034/AAO285.app = 0.3.4 unpacked from the VDS zip (sha256 OK = real download path works).
-- 0.3.1 from ~/Downloads started but this session cannot see ~/Downloads (sandbox) nor click dialogs (no Accessibility /
-  Screen Recording for the terminal) -> plan: run desktop/dist AAO285-0.3.3-mac-arm64.zip unpacked in ~/AAO285-test/app033
-  with --remote-debugging-port=9229, read main.log for "0.3.4 required"; then run app034 with the same port, drive the
-  page over CDP (sign in with a test account, Play on a server), edit test System/ArmyOps.ini StartupFullscreen=True +
-  account displayMode window -> ArmyOps.log must say "Fullscreen 1".
-- Then: native Score table test (ServerPackages after stock lines, passworded test server, native join).
-Windows "Couldn't bring window to foreground" = PC's helper work, MAC does not touch it.
+**22:55:** macOS 0.3.4 test step 1 DONE (DEVICE-LOG [MAC] 22:55): 0.3.3 gets "0.3.4 required", 0.3.4 same + files update,
+full screen from the disk ini over the account "window" -> ArmyOps.log "Fullscreen 1". Now: native Score table test
+(ServerPackages=AAO285UI AFTER the stock lines on a passworded test server, AddMutator path, native join from the MAC).
+Test state on the MAC: settings.json installDir still -> ~/AAO285-test/"AAO285 game files" (put back to the default
+game-files dir when done); account zibi displayMode set to "window" for the test (set back to "fullscreen" when done).
+Windows "Couldn't bring window to foreground" / resolution crash (task 34) = PC, MAC does not touch it.
 
 ## PC
 
