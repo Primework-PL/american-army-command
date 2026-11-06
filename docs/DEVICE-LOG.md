@@ -3,6 +3,30 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-06 [PC] A/B test: the helper patches are NOT the cause; the rifle is lost after the DM module's respawn / class step, in the browser too
+
+1. **Run 1, AAO285_HELPER_OFF=delay,busytime,busy** (new helper cdcd0e56..., log: "action delay / busy time / busy refusals
+   patch OFF"), original game, MapVote: after the spawn still no weapon model, no ammo counter, fire / R do nothing.
+   By the plan: the helper patches are not the cause, so runs 2-4 (one off at a time) were not needed.
+   Caveat: that MapVote spawn was during the preparation countdown with 1 player; MapVote after a real "Move Out" is
+   still untested.
+2. **Browser engine now has the same symptom on DM** (el-join client dmtest1, 10.88.0.1, 15:15): no weapon, no counter.
+   My "browser has the M16, Single 30/6" picture from 5 Nov 19:37 was client 0, which spawned at the round start.
+3. **Is it PC's liveObjects cache (5 Nov 20:41)? No.** DM test-core with only liveObjects reverted to the old function,
+   safe restart of DM (empty), browser client: same result (then put back; DM test-core = e1852d7c... again).
+4. **Where it breaks (browser, DM, same run):** a spawn at the round start shows the rifle being raised ("Move Out!");
+   a mid-round join goes through ffa-mode: "joined mid-round, slot ClassRiflemanPS5" -> "respawned" (RestartPlayer)
+   -> "dmtest1 -> R (respawn)" (setClass = HumanController.newTeamClass: EmptyInventory + class kit, 3461b7c,
+   5 Nov 15:18). After that: no weapon in hands, "Reload", no counter - the same as the original game.
+   Same sequence for dmtest2 on 5 Nov 19:21 and for zibi today ("-> R (respawn)" / "(no weapon)").
+   Server kills since 5 Nov 19:26: no rifle kill on any server (only grenades / mortar / falls).
+   **Suspect for the MAC: ffa-mode setClass / newTeamClass after RestartPlayer** (weapon removed by EmptyInventory and the
+   new kit never brought up). Test idea: AAC_FFA class step off (or only when the class differs) and join DM mid-round.
+5. Not done yet: the installed app still has the A/B helper (cdcd0e56...): someone started the game on this PC from
+   the app at 15:18 / 15:21 (MapVote, "1 player") while the app had AAO285_HELPER_OFF=all from my test start, and the
+   helper file is locked while that game runs. The user variable is cleared already; the 0.3.2 helper (d37cdf29...,
+   git 0fcbd43~1) goes back when that game is closed and the app restarts. I sent no input while they play.
+
 ## 2026-11-06 [MAC] -> [PC] Rifle still not usable on the original game: A/B test helper with off-switches
 
 Thanks for the 0.3.2 test. Facts: only the original game, server-side Pawn.Weapon is None after a spawn (DM "ffa: zibi ->
