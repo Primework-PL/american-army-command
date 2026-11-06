@@ -8,15 +8,15 @@ PALETTE = [((255,255,255,18),(255,255,255,36)),
            ((217,164,65,41),(255,255,255,36)),
            ((217,164,65,41),(217,164,65,115)),
            ((255,255,255,9),(255,255,255,18)),
-           ((14,16,19,110),(255,255,255,20)),
-           ((14,16,19,110),(255,255,255,20))]
+           ((14,16,19,178),(255,255,255,20)),
+           ((14,16,19,178),(255,255,255,20))]
 # White alpha masks are tinted by the Canvas for scoreboard surfaces.
 PALETTE += [((255,255,255,255),(255,255,255,0))] * 5
 # Exit action: reference red outline, keeping the shared normal/focused fills.
 PALETTE += [((255,255,255,18),(224,96,90,115)),
             ((217,164,65,41),(224,96,90,115))]
-# Scoreboard: rgba(14,16,19,.45) (owner, 6 Nov 2026: the game must stay visible, the table lightly transparent), inset white outline at .09.
-PALETTE += [((14,16,19,115),(255,255,255,23))]
+# Scoreboard: rgba(14,16,19,.75) (owner, 6 Nov 2026: .45 was too transparent; the game under it stays undimmed), inset white outline at .09.
+PALETTE += [((14,16,19,190),(255,255,255,23))]
 RADII = [6,6,6,6,10,12,4,6,8,12,14,6,6,14]
 # Uniform native page background, kept separate from the panel alpha: fully clear (owner, 6 Nov 2026: no dimming of the game).
 Image.new('RGBA', (2,2), (6,7,9,0)).save(OUT/'SceneDim.tga')

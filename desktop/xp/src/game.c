@@ -145,7 +145,9 @@ static void fast_actions(HANDLE h,DWORD engine){double v=0,z=0;SIZE_T n;DWORD ol
    with ClientMessage("<text>") and return; each block [08 <name:4> 28 "<text>" 00 16 15 1c|20] becomes AA's EX_Nothing
    (0x1c, a no-op statement) in the loaded bytecode. Same texts as test-core.mjs BUSY_TEXTS. AGP.u loads after the detach: a thread searches the
    game's private read/write memory every 2 s (up to 2 min). Same as aao285-run.cs GrenadeRule. */
-static const char *const BUSY_TEXTS[]={"You haven't finished throwing the last grenade.","You cannot swap weapons while sprinting.","You cannot change weapons while you are busy.","You cannot swap weapons while you are busy adjusting your position.","Your weapon is busy and you cannot select a grenade yet.","You are busy reloading and cannot select a grenade yet."};
+/* Grenade refusals only (6 Nov 2026, as desktop/native/aao285-run.cs): the memory search is not limited to the grenade
+   functions, so removing the weapon-change refusals left the weapon "readying" for ever after a spawn. */
+static const char *const BUSY_TEXTS[]={"You haven't finished throwing the last grenade.","Your weapon is busy and you cannot select a grenade yet.","You are busy reloading and cannot select a grenade yet."};
 static int grenade_rule(HANDLE h){const int tl=80;
  MEMORY_BASIC_INFORMATION m;unsigned char *buf=malloc(1<<20);ULONG_PTR a=0x10000;int patched=0;if(!buf)return 0;
  while(VirtualQueryEx(h,(LPCVOID)a,&m,sizeof m)==sizeof m){ULONG_PTR b=(ULONG_PTR)m.BaseAddress,size=m.RegionSize;if(!size)break;

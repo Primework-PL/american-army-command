@@ -1174,10 +1174,11 @@ function bool InternalOnDraw(Canvas C)
  ApplyMenuStyle();
  LayoutMenuChrome(C);
  // Reference viewport frame: independent of native panel docking offsets.
- Edge = 24; T0 = 72; BottomReserve = 80;
+ // bigger table (owner, 6 Nov 2026: room for more players): wider, less top margin, 26 px rows
+ Edge = 20; T0 = 60; BottomReserve = 76;
  if (C.SizeX <= 1100 || C.SizeY <= 800)
  { Edge = 12; T0 = 60; BottomReserve = 68; }
- W = FMin(1240, C.SizeX - 2 * Edge);
+ W = FMin(1440, C.SizeX - 2 * Edge);
  L = (C.SizeX - W) / 2;
  H = C.SizeY - T0 - BottomReserve;
  // Keep clear of original actions until their full replacement layout is ready.
@@ -1205,8 +1206,8 @@ function bool InternalOnDraw(Canvas C)
 	HeaderH = 64;
  PadX = 24; PadY = 20;
  if (C.SizeX <= 1100 || C.SizeY <= 800) { PadX = 16; PadY = 14; }
- if (C.SizeX <= 1100 || C.SizeY <= 800) TableRowH = 24;
- else TableRowH = 28;
+ if (C.SizeX <= 1100 || C.SizeY <= 800) TableRowH = 22;
+ else TableRowH = 26;
  SpectatorHeight=SpectatorStrip(C,L+PadX,0,W-2*PadX,false);
  BottomContent=TH*3;
  if (SpectatorHeight>0) BottomContent=SpectatorHeight+10;
@@ -1360,7 +1361,7 @@ defaultproperties
 	cRed=(R=240,G=122,B=131,A=255)
  cScoreValue=(R=255,G=255,B=255,A=255)
  cPenalty=(R=240,G=122,B=116,A=255)
-	cGlass=(R=14,G=16,B=19,A=115)
+	cGlass=(R=14,G=16,B=19,A=190)
  cHonor=(R=111,G=168,B=220,A=255)
 	cBlock=(R=255,G=255,B=255,A=8)
 	cRowLine=(R=39,G=41,B=44,A=255)

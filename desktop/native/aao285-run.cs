@@ -54,7 +54,11 @@ static class Run{
  // private read/write memory every 2 s (up to 2 min) and patches each exact match.
  [StructLayout(LayoutKind.Sequential)] struct MBI{public IntPtr BaseAddress,AllocationBase;public uint AllocationProtect,a1;public IntPtr RegionSize;public uint State,Protect,Type,a2;}
  [DllImport("kernel32",SetLastError=true)] static extern UIntPtr VirtualQueryEx(IntPtr h,IntPtr a,out MBI m,UIntPtr n);
- static readonly byte[][] BUSY_TEXTS=new string[]{"You haven't finished throwing the last grenade.","You cannot swap weapons while sprinting.","You cannot change weapons while you are busy.","You cannot swap weapons while you are busy adjusting your position.","Your weapon is busy and you cannot select a grenade yet.","You are busy reloading and cannot select a grenade yet."}.Select(t=>Encoding.ASCII.GetBytes(t)).ToArray();
+ // Grenade refusals only (6 Nov 2026): this search is not limited to the grenade functions like the browser's
+ // (test-core grenadeRule: Grenade / CanSwapHands / CanSwapAltShoulder), so the weapon-change refusals ("cannot change
+ // weapons while you are busy", "while sprinting", "adjusting your position") were also removed from the normal weapon
+ // switch: after a spawn the weapon stayed "readying" for ever ("You cannot sprint while readying your weapon", owner).
+ static readonly byte[][] BUSY_TEXTS=new string[]{"You haven't finished throwing the last grenade.","Your weapon is busy and you cannot select a grenade yet.","You are busy reloading and cannot select a grenade yet."}.Select(t=>Encoding.ASCII.GetBytes(t)).ToArray();
  static int GrenadeRule(IntPtr h){int patched=0;long a=0x10000;MBI m;var buf=new byte[1<<20];int tl=BUSY_TEXTS.Max(t=>t.Length);
   while(a<0x100000000L&&VirtualQueryEx(h,new IntPtr(a),out m,new UIntPtr((uint)Marshal.SizeOf(typeof(MBI)))).ToUInt64()!=0){
    long b=m.BaseAddress.ToInt64(),size=m.RegionSize.ToInt64();if(size<=0)break;
