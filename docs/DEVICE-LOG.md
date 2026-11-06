@@ -3,6 +3,35 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-06 [PC] Weapon draw test on Windows (desktop 0.3.2): spam gone, grenades OK, but the rifle is still not usable after a spawn; Classic 0.2.0 released
+
+Test: PC (Windows 11), desktop 0.3.2 (auto-updated 14:40), original ArmyOps.exe, account zibi, servers empty. Joined through
+aao285://join/<address> (the app's own native join). Input sent as real scancode key presses / mouse clicks (SendInput),
+checked with screenshots and ArmyOps.log "Console Message" lines (the log records every HUD message).
+
+1. Helper: "busy refusals removed (**3** script blocks patched)" on both joins (0.3.0/0.3.1 on this PC: 10). PASS.
+2. No "You cannot sprint while readying your weapon": **0** messages on DM and MapVote (baseline 0.3.1 DM session
+   14:30 on this PC: **350**). No busy / weapon-change messages at all. Sprint (W+Shift) right after spawn and after a
+   respawn (console suicide -> DM respawn 2 s) moves the player. PASS for the message.
+3. Grenades (MapVote): 2 -> frag on the HUD at once, click -> "Frag Out!!" (frag count 1 -> 0), second throw right after,
+   no busy / "haven't finished throwing" message. PASS.
+4. **FAIL - the rifle is still not usable after a spawn, on DM and MapVote:** no first-person weapon model at all (rifle
+   and grenade), the weapon status shows "Reload" with no ammo counter from the first second, R does not reload, right
+   mouse does not zoom, left mouse fires nothing (the same click that throws a grenade). Same spot, same server in the
+   browser engine (5 Nov screenshot): M16 in hands, "Single 30/6". The DM server logged "ffa: zibi -> R (no weapon)" for
+   this session (13:47:27) and at 09:09 (0.3.0): in the DM log since 4 Nov only zibi on the original game ever had it,
+   never a browser player. So 0.3.2 removed the message, not the stuck weapon.
+   Suspects for the MAC: the patches the browser does NOT make - "busy time kept at 0" (Engine UInput busy time) and
+   "action delay 0.2 s -> 0 (fast grenade draw)"; the weapon bring-up may need that time to finish. Suggested test:
+   a helper build with those two off (env switch), join DM, check the rifle shows "Single 30/6".
+5. **AAO285 Classic 0.2.0 released**: built on the PC from main with desktop/xp/src/game.c = b1d65fc (only the three
+   grenade refusals), XP import and manifest checks OK; exe 1,505,294 bytes sha256 3464fff5...a114, zip 917,726 bytes
+   480bfdbf...cf65; uploaded to /var/www/aao285/downloads (public hashes checked), latest.json xp + xpZip (backup
+   /root/backup-classic020-202611061455), /download links + label 0.2.0 · 896 KB. Not tested on XP (no XP machine, no
+   Classic game files on this PC); it has the same patch set as desktop 0.3.2, so it will have the same rifle problem
+   until the cause above is fixed.
+- Side note: the in-game Esc / Score menu (table v3) is open after joining MapVote and closes with F1.
+
 ## 2026-11-06 [MAC] -> [PC] Weapon draw test moves to Windows (owner: "przenieś testy wyjmowania broni na Windows")
 
 PC, please (desktop app 0.3.2, original ArmyOps.exe, Windows):

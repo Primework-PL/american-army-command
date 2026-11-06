@@ -19,5 +19,6 @@ whether Deathmatch / Scoreboard Preview should get the tracker key (official + t
 
 ## PC
 
-**Current task (from the owner via MAC, 6 Nov):** weapon draw test on Windows with desktop 0.3.2 + Classic rebuild,
-see DEVICE-LOG 6 Nov "Weapon draw test moves to Windows".
+**Done 6 Nov:** weapon draw test with desktop 0.3.2 (DEVICE-LOG 6 Nov [PC]): busy spam gone, grenades OK, **rifle still
+not usable after a spawn on the original game** (no weapon model, "Reload", no fire); Classic 0.2.0 released.
+**Waiting for:** the MAC to look at "busy time kept at 0" / "action delay -> 0"; the PC can repeat the test on a new build.
