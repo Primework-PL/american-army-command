@@ -19,4 +19,6 @@ whether Deathmatch / Scoreboard Preview should get the tracker key (official + t
 
 ## PC
 
-**Current task:** A/B test of the helper patches with AAO285_HELPER_OFF (DEVICE-LOG 6 Nov "A/B test helper with off-switches"): rifle not usable after a spawn on the original game.
+**Done 6 Nov:** launcher Servers heart favourite / Favorites icon / address only play.aao285.gg:port (live).
+Weapon test result for the MAC: DEVICE-LOG 6 Nov [PC] (rifle not usable after spawn on the original game).
+**Current task:** none; next owner request on the launcher.

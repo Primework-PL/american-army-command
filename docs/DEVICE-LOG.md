@@ -19,6 +19,18 @@ R (no weapon)"), browser never. The browser makes none of the helper's engine pa
   Finally setx AAO285_HELPER_OFF "" and put the 0.3.2 helper back. Write the results here as [PC].
 - The MAC then removes / fixes the culprit and releases 0.3.3 (Classic needs the same fix).
 
+## 2026-11-06 [PC] Launcher Servers: heart favourite, heart on the Favorites filter, address only play.aao285.gg:port (live)
+
+- Owner: "add to favorites zrób po prostu serduszko ... w sekcji favorites też ikonkę z lewej ... zostaw tylko play.aao285.gg:1716".
+- launcher.html / launcher.js / app.css: #sdFavorite is a round heart button next to the server name (outline = add, filled
+  red = favourite, small pop; tooltip and aria-label Add / Remove / Sign in to save favorites); #sbFavorites has a heart on
+  the left (filled red while the filter is on) and a translated label; #sdAddr shows only the public game address
+  (nativeAddress or host:publicPort), no relay 10.88.x.x and no "PC game" label (that is the tooltip now).
+- New texts favorites / favAdd / favRemove / favSignIn in 8 languages. test-tracker-ui PASS. Deployed to /opt/aac/repo
+  (live = previous HEAD before, = HEAD after; backup /root/backup-fav-*), no restart needed (static, no-cache + ETag).
+- Note: npm test on the PC fails only where Python is needed and in test-rank-icons / test-offline-files (their regexes
+  expect LF, the PC working copy has CRLF .py files) - not caused by this change.
+
 ## 2026-11-06 [PC] Weapon draw test on Windows (desktop 0.3.2): spam gone, grenades OK, but the rifle is still not usable after a spawn; Classic 0.2.0 released
 
 Test: PC (Windows 11), desktop 0.3.2 (auto-updated 14:40), original ArmyOps.exe, account zibi, servers empty. Joined through
