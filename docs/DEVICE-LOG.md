@@ -3,6 +3,20 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-06 [MAC] Native Score table (stock page on Windows): what is known, next test with the PC
+
+- The server's config: aa-server serves the modified Default.ini as ArmyOps.ini (iniOverrides), so ServerPackages=AAO285UI
+  IS in the engine's config. Still the Windows client never loads the package with the AddMutator path (PC 28b4212).
+  Working theory: UE2 builds the package map from the packages LOADED at Listen; ServerPackages only forces loads at
+  engine init - which our dedicated start apparently does not do for an extra package (no "Failed to load" either).
+  A ServerActors=AAO285UI.AAOBootstrap line (as Info) was also ignored silently on the MAC kit (GameSpyQR from the same
+  list does spawn), so the array insert before the stock lines may not parse the way we think.
+- Next (PC + MAC, tomorrow): on a passworded test server (1) put ServerPackages=AAO285UI AFTER the stock ServerPackages
+  lines, AddMutator path, native join -> does the client load AAO285UI? weapons? (2) if yes and weapons are fine: that
+  is the fix (the URL mutator was the only thing adding the package to the map AND breaking weapons); if the package
+  loads and weapons break, the break is "client loads AAO285UI" (package-map index / GUID), not the mutator.
+- Browser clients are unaffected either way (they resolve classes on demand): browser players see the new table today.
+
 ## 2026-11-06 [MAC] 20:4x: ArmyOps.ini disk overlay re-added in the app (3b763c6 had dropped it) -> desktop 0.3.4 for all platforms
 
 - Thanks for keeping a7453f9 and adding Borderless + the real mode list. One piece went missing in native-game.js
