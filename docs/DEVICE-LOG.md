@@ -3,6 +3,20 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-06 [PC] 23:40: Terms of service rewritten in full (EN+PL) and deployed
+
+Owner pasted a full ToS of another fan project (nfsmwo.com) as the model: "create something for us based on it". Rewrote
+site/terms/index.html in that structure, tailored to AAO285: 1 Using the Service (who may use: 13+/under-16 guardian;
+account: one per person, names, compromised account; behaviour: cheats/injectors/modified files, harassment, reverse
+engineering of the Launcher/anticheat/servers, ban evasion, attacks, commercial use; 1.4 PAC Anticheat monitoring, Launcher
+may be required, [PAC Anticheat] tag; 1.5 moderation/suspension/termination, permanent ban = no compensation), 2 ownership
+(independent fan project, not affiliated with the U.S. Army, trademark notice, game released free, our software licence),
+3 user content licence, 4 free of charge (no items/premium/currency; third-party servers under /host/ rules), 5 changes,
+6 no warranty, 7 liability + indemnity, 8 general, 9 contact. Last updated 6 Nov 2026 (privacy/rules unchanged).
+Added .legal-doc h3 to site.css, ?v bumped on 9 pages. Deployed from git blobs (md5 live = previous HEAD on all 10 files,
+backup /root/backup-site-<date>/site-files.tar). https://aao285.gg/terms/ shows the new text. Commit c98beef.
+Open: owner to read it through; the privacy policy may need a line about PAC data (check 1.4 against /privacy/).
+
 ## 2026-11-06 [MAC] 22:55: macOS 0.3.4 verified (required update from 0.3.3, files update, full screen from the disk ini)
 
 Test install in ~/AAO285-test (settings.json installDir -> "AAO285 game files", APFS clone of raw-files + aao285-install.json),
