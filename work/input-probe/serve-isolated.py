@@ -391,9 +391,9 @@ class Handler(SimpleHTTPRequestHandler):
      # The count follows the list (owner, 4 Nov): relay traffic counts a player while he is still connecting, before
      # his name is known, so "1 / 24" showed with an empty list. Servers that send a roster are counted by it.
      if roster.get(x['address']) is not None or x['playerNames']:x['players']=len(x['playerList'])
-     # maps with bots (tracker.BOT_MAPS) never count, even on official and authorized servers
+     # maps with bots (tracker.BOT_MAPS, co-op): tracked like any official map, but only into that map's own stats
+     # (kills, deaths, score per map; never the main totals, K/D or honor) - owner, 6 Nov: the list shows them tracked
      x['botMap']=is_bot_map(x['mapPackage'])
-     if x['botMap']:x['tracked']=False
     return self._json(200,{'servers':live+ACCOUNTS.servers(),'online':ACCOUNTS.online(),'maintenance':MAINT.public()})
    if method=='GET' and path=='/api/game/identity':
     # For our own game servers only (official key): which launcher account holds a player's virtual address, and
