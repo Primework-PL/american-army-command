@@ -3,6 +3,36 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-06 [MAC] In-game Score table live on every server; Deathmatch one list; Scoreboard Preview behind password 12345
+
+- Owner (6 Nov): accepted Astra's Score table style; publish it now as it is (no weapons / class extras yet) on MapVote
+  (pl1), Coop (pl2), Deathmatch and ranked 1v1 / 4v4 / 5v5. Deathmatch: one shared list, no teams, no round counters.
+  Keep Scoreboard Preview (mock players) but with game password 12345.
+- Merged origin/feat/ingame-ui into main (e116414). The HTML F1 scoreboard is gone; the game bar's Scoreboard button
+  opens the original Esc menu (Score page = AAO285UI.AAOScore); browser pointer sync from the branch is live.
+- Deathmatch list (9782595): AAOGameState.bFreeForAll (replicated, set by game-ui-state.mjs when AAC_FFA=1). AAOScore
+  then draws one list of all players (no emblem / round wins / alive / total column), sorted by kills then score,
+  columns HONOR, PLAYER, Kills, Deaths, K/D, Score, Ping. Local test with 32 fixture players + 1 client: one list, no
+  teams (screenshot ~/Documents/AAC-dev-scratch/dm-score-ffa-0611.png).
+- Game password for any server: AAC_GAME_PASSWORD -> [Engine.AccessControl] GamePassword; aa-server reads the live
+  AccessControl.GamePassword every 5 s and republishes, so the list's lock also follows a password set or cleared in
+  game (original admin panel / "admin set Engine.AccessControl GamePassword ..."). The launcher already asks for the
+  password and joins with ?password= (browser and native).
+- Match servers: aac-control writes AAC_GAME_UI=1 (+ AAC_BADGE_GROUPS / AAC_BADGE_SYNC=0) into every mmN.env;
+  matchmaking.py local spawns too.
+- Deathmatch radar (5a9bf9a): own icon always the squad leader's (HUDRadar.Draw "MySQLPRI = myPRI"), dead icon branch
+  in HUDRadar.DrawPlayer skipped; the server also clears PRI bDead / bOutOfLives after each respawn. Browser live;
+  native helper aao285-run.exe rebuilt (mcs x64), ships with the next desktop release.
+- Deployed (owner's request): HEAD work/input-probe to /opt/aac/repo, dm-preview and score-preview; AAO285UI.u
+  18,226,192 bytes sha256 4d3ab4ca...aa5b8 (normal classes + the inert AAOLayoutFixture mutator, used only by
+  Scoreboard Preview) into raw-files, files.json and pac-manifest.json; pl1/pl2 env AAC_GAME_UI=1; drop-ins
+  aac-dm-preview.service.d/score.conf (AAC_GAME_UI=1), aac-score-preview.service.d/preview.conf (password 12345 +
+  ?Mutator=AAO285UI.AAOLayoutFixture). Restarted with aac-safe-restart, 0 players online; launcher not restarted.
+  All four servers: "AAO285 UI: state spawned", "game UI: replicated state ready"; listing shows the lock only on
+  Scoreboard Preview. Public raw-files package hash verified. Backup /root/backup-score-rollout-20261106-110739.
+- Open: owner test with real players (browser + Windows original game); menu FPS in the browser (Astra measured 8-15);
+  desktop 0.3.1 for the native radar helper; Astra: further work on main from now on (branch merged).
+
 ## 2026-11-06 [MAC] Tracker profile status: Online (green dot) / Offline (grey) with a hover card (owner request)
 
 - 8394fbb tracker-ui.mjs/.css (launcher + site copy via sync-site-tracker.mjs): the three lines under the name (Last
