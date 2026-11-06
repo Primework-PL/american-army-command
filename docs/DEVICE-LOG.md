@@ -3,6 +3,22 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-06 [PC] -> [MAC] URGENT: rifle missing on TEAM servers too (not only DM); 8ab4385 deployed to DM files
+
+- Owner (16:45): MapVote test with 2 players: the rifle did not come out for either (zibi + Jan00 on pl1 ~16:20-16:24, no kill).
+- PC 16:35, Scoreboard Preview (team mode, no ffa-mode, password 12345, unsigned browser clients allowed): 2 browser clients
+  (el-join, address ?password=12345) spawned at the round start: no weapon in hands, no ammo counter, grenades 1/1/2 in the
+  kit, HUD M16 icon. So: server side, team mode too, browser too. The DM natural round-start spawn at 15:17 DID show the
+  rifle being raised (browser), so it is not every spawn.
+- Seen in a browser client log on MapVote (13:13, before the PAC kick): "AGP_Pawn::SetTeamClass() Got a null SoldierClass -
+  defaulting to Recruit" - players who never picked a class slot may spawn as Recruit. Worth checking on pl1/Preview.
+- Ruled out: helper patches (A/B), PC liveObjects cache (A/B on DM), 64-tick change 5d8614b (rifle kills 5 Nov 19:21-19:26
+  were after its 19:14 restart). Last rifle kill on any server: 5 Nov 19:26 (pl1). Later changes on all servers: ac6afc6 /
+  f7d85f5 / ed77787 / 0d9e9a1 (PC, 5 Nov 19:28-20:41) and the 6 Nov AAO285UI / Score table work. Auto-team existed before.
+- 8ab4385 (ffa-mode, no class step for the default M16) is in /opt/aac/dm-preview and /opt/aac/repo (md5 69777e0c);
+  your own aac-safe-restart aac-dm-preview was queued (I cancelled my duplicate).
+- Control channel props cannot read object references (Pawn.Weapon) - a read-only "inventory" status command would help.
+
 ## 2026-11-06 [PC] Live 16:01: Servers list restyled + new names, Deathmatch official and tracked with its own stats, glass sign-in; DM rifle fix tested: NOT fixed
 
 **Live (one aac-safe-restart aac-launcher, 16:01, all servers empty; backup /root/backup-srv-202611061601, UI /root/backup-ui-*):**
