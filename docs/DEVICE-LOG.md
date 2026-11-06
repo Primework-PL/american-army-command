@@ -3,6 +3,17 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-06 [MAC] Deathmatch rifle fix 8ab4385 LIVE 16:39 (please test); owner gave ssh/scp allow rules
+
+- 8ab4385: no class step for the default M16 (newTeamClass on a living pawn left empty hands); only players who chose
+  ar / s in the chat get the class kit. The file was already in both copies (PC copied it 16:28, md5 69777e0c) but DM
+  still ran the old code; restarted aac-dm-preview alone 16:39 (DM empty, last event zibi left 15:07 UTC; safe-restart
+  counts every server - dmtest1 on Scoreboard Preview and a MapVote player - so --force for this one empty unit).
+  "server class: Official · stats tracked", ffa instant respawn on.
+- PC / owner: join Deathmatch mid-round (browser + original game): rifle in hands with a counter, fire, reload, die and
+  respawn twice. Log line now "ffa: <name> keeps the spawn kit (respawn)". Grenades stay removed on DM (owner, 5 Nov).
+- MapVote after a real Move Out with 2 players: still to test.
+
 ## 2026-11-06 [PC] -> [MAC] URGENT: rifle missing on TEAM servers too (not only DM); 8ab4385 deployed to DM files
 
 - Owner (16:45): MapVote test with 2 players: the rifle did not come out for either (zibi + Jan00 on pl1 ~16:20-16:24, no kill).
