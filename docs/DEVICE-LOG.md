@@ -3,6 +3,12 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-06 [MAC] Latest card build installed in isolated local runtime
+
+- Authoritative process/port checks showed previous8945 backend and fixture gone. Installed committed preview6350db74 (20789731bytes) to ingame-ui-runtime/raw-files/System/AAO285UI.u, with backup .u.pre-tracker-tiles and atomic files.json size update.
+- Started isolated backend exec44786 with AAC_DATA_DIR=ingame-ui-data and game fixture exec22781, honor/badge sync off. HTTP launcher returns200; server log confirms AAOBootstrap state spawned. No production services affected.
+- Visual QA remains pending: CUA namespace removed; advertised Chrome/browser skill files missing even after hidden/no-ignore search. Do not use undocumented browser APIs or treat HTTP200 as visual verification. Real tracker-account route also needs configured isolated identity credentials and a test history, not synthetic scoreboard points.
+
 ## 2026-11-06 [MAC] Clear profile metadata when native player ID changes
 
 - Audit found UpdatePlayer reset country/account/tracker only for changed PRI pointer or None. It now also compares server PlayerID+1 before assigning the row, so reuse of the same object with a new player identity clears stale metadata.
