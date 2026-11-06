@@ -94,7 +94,9 @@ class Stats:
         rows=[]
         for u in self._users():
             t=self._totals(self._rec(u),days,map_name,now)
-            if (days is None and not map_name) or t['rounds']>0 or t['seconds']>0:rows.append((u,t))
+            # an imported AATracker account (hidden history, never registered here) is listed only once it played here
+            raw=self.data['players'].get(self.accounts.account_id(u)) or {};hidden=bool(raw.get('legacy')) and not self.legacy
+            if (days is None and not map_name and not hidden) or t['rounds']>0 or t['seconds']>0:rows.append((u,t))
         rows.sort(key=lambda x:(-x[1]['kills'],-x[1]['score'],x[0]['username'].lower()))
         return rows
 
