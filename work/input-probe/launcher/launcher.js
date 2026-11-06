@@ -1137,6 +1137,9 @@ document.addEventListener('visibilitychange',phoneIdle);PORTRAIT.addEventListene
 document.addEventListener('visibilitychange',()=>{if(!gameAudio)return;const s={...DEFAULTS,...localSettings()};gameAudio.setVolume(document.hidden&&s.muteInBackground?0:Number(s.masterVolume??1)*Number(s.effectsVolume??1));if(!document.hidden)gameAudio.resume();});
 let worker=null,gameRunning=false,gameSize={width:1024,height:768},enterCount=0;
 $('#playGo').onclick=()=>{const srv=servers.find(x=>x.id===selectedServer);
+ // signed out (a session ended by a ban, a sign-out or an expiry while the page stayed open): sign in first, never start
+ // the game without an account (6 Nov 2026: a player's app started the original game signed out and PAC kicked him)
+ if(!me){afterAuth='play';return open('auth');}
  if(me&&(me.review==='pending'||me.review==='rejected'))return launchError(t(me.review==='rejected'?'rvRejected':'rvJoinWait'));// audit 4 Nov
  if(!srv)return launchError(t('joinPickServer'));if(srv.demo)return launchError(t('joinDemo'));if(srv.players>=srv.maxPlayers)return launchError(t('joinFull'));
  const inBrowser=()=>{if(srv.password&&!$('#srvPassword').value){launchError(t('enterPassword'));$('#srvPassword').focus();return;}
