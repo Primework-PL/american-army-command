@@ -11,7 +11,7 @@ Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or
   "Official · stats tracked". Match servers default to 0 (e25df78; deploy aac-control.py when convenient).
 - Scoreboard Preview keeps the new table (test server, rifle broken there on purpose for debugging).
 - Tried on the MAC and NOT the cause: ServerPackages order (AAO285UI moved after AGP_Objects: still Reload) - reverted.
-- PC: please run playtest.cjs against a passworded copy or confirm with the owner that MapVote / DM rifles work now.
+- Owner confirmed ~18:30: "tak działa" (rifle works).
 - Next (MAC): find what in AAO285UI keeps the weapon in WaitingForReplication (mutator alone? AAOGameState alone?
   replication size of Players[64]/Events[8]?) with the local A/B kit, then bring the table back.
 
