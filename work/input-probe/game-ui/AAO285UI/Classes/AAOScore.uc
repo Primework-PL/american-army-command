@@ -935,7 +935,7 @@ function ApplyMenuStyle()
  if (Page == None || Page == StyledPage) return;
  // The reference dims the scene beneath all menu controls, independently of
  // the translucent panels. GUIPage paints Background before its children.
- Page.Background = Texture'AAO285UI.Chrome.SceneDim';
+ Page.Background = class'AAOChrome'.static.SceneBackground();
  Page.BackgroundColor = class'Canvas'.static.MakeColor(255,255,255,255);
  Page.BackgroundRStyle = MSTY_Alpha;
  MenuButtonStyle = new class'AAOMenuStyle';

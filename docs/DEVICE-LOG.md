@@ -3,6 +3,11 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-06 [MAC] Explicit alpha blend for scene dimming, runtime comparison pending
+
+- SceneDim has source alpha97/255. Unlike panel surfaces, GUIPage previously consumed its raw texture via BackgroundRStyle. Added cached FinalBlend with FB_AlphaBlend and depth writes/tests off, assigned through AAOChrome.SceneBackground. Preserved source opacity; this tests blending-path inconsistency, not an arbitrary visual darkening change.
+- Initial compile failed because generated variable declaration followed a function; moved all vars before functions. Final compile PASS39170a1de47a94e175466da3573796ab0ba964538b7d81b77cdbef5ebe0e2c2f,28157750bytes. npm test PASS /tmp/aac-dim-tests.log. Not installed; root cause and runtime improvement NOT yet proven. FPS investigation remains open.
+
 ## 2026-11-06 [MAC] Latest card verified in running browser; fidelity/performance failures visible
 
 - Verified old local PIDs34676/34678 before stopping; installed latest77b81ba1 package with .u.pre-ranked-card backup and files.json size update. Created local-only CardQA account through Accounts without mail hooks (credentials scratch/card-browser-qa/login.json,0600). Initial uppercase GB rejected; lowercase gb succeeds.
