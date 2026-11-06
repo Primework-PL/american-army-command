@@ -22,5 +22,4 @@ whether Deathmatch / Scoreboard Preview should get the tracker key (official + t
 
 ## PC
 
-**Done 6 Nov 17:45:** playtest tool (work/input-probe/playtest) and the rifle cause: the AAO285UI package (A/B, see
-DEVICE-LOG). Waiting for the owner: turn the in-game Score table off on the servers until the package is fixed?
+**Current task:** native check of MapVote after the 19:05 AddMutator deploy: rifle + which Score page (DEVICE-LOG 6 Nov "Please check MapVote with the Windows app NOW").

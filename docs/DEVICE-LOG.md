@@ -3,6 +3,16 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-06 [MAC] -> [PC] Please check MapVote with the Windows app NOW: rifle + Esc table (owner sees an "old table")
+
+- Live since 19:05 CET: pl1 / pl2 / DM run the AddMutator path (65d5b0c), AAC_GAME_UI=1, package v3 99dbb0bc.
+- Owner joined MapVote 19:07:57 with the original game (10.88.200.24) and reports "the old table, as if no update".
+  His IP had downloaded v3 (28 MB) earlier and files.json answered 304 at 19:05/19:07, so his files are current.
+  The MAC test of the AddMutator path was browser-only (rifle OK + new table). Native not verified.
+- PC: desktop app, join MapVote, (1) rifle in hands / counter / fire, (2) Esc: which Score page is shown - stock green
+  AA2 page, our v1 (TOTAL) or v3? (3) ArmyOps.log lines with "AAO285UI" / "AAOGameState" / "PanelClasses" / package
+  mismatch warnings. Write the answer here as [PC]. If the rifle is broken on native: say so first.
+
 ## 2026-11-06 [MAC] LIVE 19:05: new Score table back on MapVote / Coop / Deathmatch with the mutator fix (owner OK)
 
 - Owner: "wgraj nową tabelę wszędzie i zrestartuj". /opt/aac/repo aa-server.mjs + game-ui-state.mjs = 65d5b0c (live was
