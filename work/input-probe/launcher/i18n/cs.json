@@ -1816,5 +1816,9 @@
 "jkHonorProg":"{n} bodů do Honoru {h}",
 "jkHonorMax":"Nejvyšší Honor dosažen",
 "jkInTracker":"#{n} v Trackeru",
-"gatePlayable":"Hraj v prohlížeči nebo v naší aplikaci na"
+"gatePlayable":"Hraj v prohlížeči nebo v naší aplikaci na",
+"favorites":"Oblíbené",
+"favAdd":"Přidat do oblíbených",
+"favRemove":"Odebrat z oblíbených",
+"favSignIn":"Přihlas se pro ukládání oblíbených"
 }

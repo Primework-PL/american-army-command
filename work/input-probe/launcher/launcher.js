@@ -211,7 +211,7 @@ const EXTRA={
  nativeClosed:{en:'Game closed. Welcome back.',pl:'Gra zamknięta. Witaj z powrotem.'},
  nativeRunning:{en:'The game is already running.',pl:'Gra już działa.'},
  nativeNoPort:{en:'This server does not take PC game connections right now.',pl:'Ten serwer nie przyjmuje teraz połączeń z gry na PC.'},
- pcAddress:{en:'PC game',pl:'Gra na PC'},
+ pcAddress:{en:'PC game',pl:'Gra na PC'},favorites:{en:"Favorites",pl:"Ulubione"},favAdd:{en:"Add to favorites",pl:"Dodaj do ulubionych"},favRemove:{en:"Remove from favorites",pl:"Usuń z ulubionych"},favSignIn:{en:"Sign in to save favorites",pl:"Zaloguj się, aby zapisywać ulubione"},
  nativeFailed:{en:'The game could not start. Check the game files (Game > Game Files).',pl:'Nie udało się uruchomić gry. Sprawdź pliki gry (Game > Game Files).'},
  desktopUpdateRequired:{en:'A launcher update is required to play: install it from the update window (the app restarts by itself on Windows).',pl:'Aby grać, potrzebna jest aktualizacja launchera: zainstaluj ją z okna aktualizacji (na Windows aplikacja uruchomi się sama).'},
  forgotTitle:{en:'Forgot your password?',pl:'Nie pamiętasz hasła?'},
@@ -550,11 +550,14 @@ function renderDetail(){const s=servers.find(x=>x.id===selectedServer);$('#serve
  else mapBox.style.background=PH_TONES[[...s.map].reduce((a,c)=>a+c.charCodeAt(0),0)%PH_TONES.length];
  $('#sdMapName').textContent=s.map;const flag=$('#sdFlag');flag.src='launcher/assets/flags/'+s.country+'.svg';flag.alt=countryName(s.country);
  $('#sdName').textContent=s.name;
- $('#sdFavorite').textContent=serverFavorites.has(favoriteEndpoint(s))?'Remove Favorite':'Add to Favorites';
- $('#sdFavorite').disabled=!me||!favoriteEndpoint(s)||favoriteBusy;
- // the public UDP game port of this server for the original game on PC (each server has its own; /api/servers publicPort)
- const pc=s.address&&s.publicPort>0?' · '+t('pcAddress')+' '+(s.nativeAddress||location.hostname+':'+s.publicPort):'';
- $('#sdAddr').textContent=(s.address||'')+pc;$('#sdAddr').classList.toggle('hidden',!s.address);
+ // favourite: a heart (owner, 6 Nov 2026), filled while the server is a favourite
+ {const b=$('#sdFavorite'),on=serverFavorites.has(favoriteEndpoint(s)),tip=t(!me?'favSignIn':on?'favRemove':'favAdd');
+  b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));b.setAttribute('aria-label',tip);b.title=tip;
+  b.disabled=!me||!favoriteEndpoint(s)||favoriteBusy;b.classList.toggle('hidden',!favoriteEndpoint(s));}
+ // address line: only the public game address (owner, 6 Nov 2026: no relay 10.88.x.x, no "PC game" label; the label is
+ // the tooltip). Each server has its own public UDP port (/api/servers publicPort).
+ const pc=s.address&&s.publicPort>0?(s.nativeAddress||location.hostname+':'+s.publicPort):'';
+ $('#sdAddr').textContent=pc;$('#sdAddr').title=pc?t('pcAddress'):'';$('#sdAddr').classList.toggle('hidden',!pc);
  $('#sdPlayers').textContent=s.players+' / '+s.maxPlayers;$('#sdRound').textContent=s.round||'-';$('#sdTime').textContent=s.timeLeft||'-';
  const full=s.players>=s.maxPlayers,st=$('#sdStatus');
  [st.textContent,st.className]=s.demo?[t('demoServer'),'detail-status info']:full?[t('server_full'),'detail-status bad']:s.password?[t('password_required'),'detail-status warn']:[t('ready_to_join'),'detail-status'];

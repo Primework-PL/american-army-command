@@ -1816,5 +1816,9 @@
 "jkHonorProg":"{n} de puntuación para Honor {h}",
 "jkHonorMax":"Honor máximo alcanzado",
 "jkInTracker":"#{n} en el Tracker",
-"gatePlayable":"Juega en el navegador o en nuestra app en"
+"gatePlayable":"Juega en el navegador o en nuestra app en",
+"favorites":"Favoritos",
+"favAdd":"Añadir a favoritos",
+"favRemove":"Quitar de favoritos",
+"favSignIn":"Inicia sesión para guardar favoritos"
 }

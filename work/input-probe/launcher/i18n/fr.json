@@ -1816,5 +1816,9 @@
 "jkHonorProg":"{n} de score avant l'Honneur {h}",
 "jkHonorMax":"Honneur maximal atteint",
 "jkInTracker":"#{n} au Tracker",
-"gatePlayable":"Joue dans ton navigateur ou dans notre appli sur"
+"gatePlayable":"Joue dans ton navigateur ou dans notre appli sur",
+"favorites":"Favoris",
+"favAdd":"Ajouter aux favoris",
+"favRemove":"Retirer des favoris",
+"favSignIn":"Connecte-toi pour enregistrer des favoris"
 }

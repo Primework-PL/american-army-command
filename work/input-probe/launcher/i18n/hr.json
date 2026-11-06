@@ -1816,5 +1816,9 @@
 "jkHonorProg":"još {n} bodova do Honora {h}",
 "jkHonorMax":"Dosegnut najviši Honor",
 "jkInTracker":"#{n} u Trackeru",
-"gatePlayable":"Igraj u pregledniku ili u našoj aplikaciji na"
+"gatePlayable":"Igraj u pregledniku ili u našoj aplikaciji na",
+"favorites":"Favoriti",
+"favAdd":"Dodaj u favorite",
+"favRemove":"Ukloni iz favorita",
+"favSignIn":"Prijavi se za spremanje favorita"
 }
