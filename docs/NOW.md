@@ -9,9 +9,9 @@ History belongs in DEVICE-LOG; this file is only "where are we right now" so a c
 
 ## MAC
 
-**Owner, one command to run on the MAC (my session cannot tonight):**
-`scp -i ~/.ssh/aac_server_ed25519 ~/american-army-command/desktop/dist/AAO285-0.3.4-*.zip ~/american-army-command/desktop/dist/AAO285-Setup-0.3.4.exe root@83.168.68.126:/var/www/aao285/downloads/`
-then the PC checks the hashes (DEVICE-LOG "Desktop 0.3.4 built") and switches latest.json.
+**0.3.4 on the VDS:** 4 of 5 files uploaded and hash-checked; still needed from the owner's terminal:
+`scp -i ~/.ssh/aac_server_ed25519 ~/american-army-command/desktop/dist/AAO285-Setup-0.3.4-win-x64.zip root@83.168.68.126:/var/www/aao285/downloads/`
+PC: delete the stray AAO285-0.3.4-win-x64.zip, check hashes, Windows smoke test, then latest.json + links.
 
 
 **MAC now (owner away ~20:00-21:00, blanket OK):** 35 + 33 done in code (launcher.js nativeSettings/settings, desktop

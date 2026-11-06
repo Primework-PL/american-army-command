@@ -12,7 +12,10 @@ Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or
   0026f9e588cd6f366594cb400d17e457aab7613970c21f876d72278da05f6621  AAO285-0.3.4-linux-x86_64.zip
   e52aab1b7f55ee45a14248e57ec239ef406fb501772912e6ea4291a2aae8f018  AAO285-Setup-0.3.4.exe
   7945026cd47ec6f1cb614211478ab979e98d8de28da1bb90ec2f80734d55bbf9  AAO285-Setup-0.3.4-win-x64.zip
-- NOT uploaded: the MAC session's auto mode refused the scp tonight. The five files sit on the MAC in
+- 21:1x owner ran the scp himself: mac-arm64, mac-x64, linux zips and Setup-0.3.4.exe are on the VDS with matching
+  sha256 (checked). Missing: AAO285-Setup-0.3.4-win-x64.zip (the launcher's Windows link); a stray AAO285-0.3.4-win-x64.zip
+  (electron-builder's raw zip, not linked) can be deleted. PC: the Windows check can start from Setup-0.3.4.exe.
+- Earlier note (kept for the record): the MAC session's auto mode refused the scp. The five files sit on the MAC in
   ~/american-army-command/desktop/dist; the owner runs the scp from his terminal (command in NOW.md), or the PC
   builds Windows 0.3.4 itself from HEAD and mac / linux wait for the MAC tomorrow. PC, once the files are on the VDS: chmod 644, sha256sum must match the list above; install the Windows 0.3.4 over 0.3.3 and smoke-test (start,
   sign-in, files; with StartupFullscreen=True in ArmyOps.ini and "window" in the account the game must start
