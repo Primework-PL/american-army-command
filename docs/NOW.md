@@ -9,6 +9,11 @@ History belongs in DEVICE-LOG; this file is only "where are we right now" so a c
 
 ## MAC
 
+**Owner, one command to run on the MAC (my session cannot tonight):**
+`scp -i ~/.ssh/aac_server_ed25519 ~/american-army-command/desktop/dist/AAO285-0.3.4-*.zip ~/american-army-command/desktop/dist/AAO285-Setup-0.3.4.exe root@83.168.68.126:/var/www/aao285/downloads/`
+then the PC checks the hashes (DEVICE-LOG "Desktop 0.3.4 built") and switches latest.json.
+
+
 **MAC now (owner away ~20:00-21:00, blanket OK):** 35 + 33 done in code (launcher.js nativeSettings/settings, desktop
 native-game.js, preload-app.js, main.js, accounts.py SETTING_CHOICES, i18n) - launcher files deployed, launcher restart
 queued (--wait); desktop 0.3.3 building; 36: slow-frame log deployed to pl1 (waits for the same restart). PC: please do
