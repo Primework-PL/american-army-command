@@ -64,3 +64,6 @@ except AdminError as x:assert x.status==503
 log=[json.loads(l) for l in open(os.path.join(d,'aa-audit.jsonl'))];assert [x['action'] for x in log]==['server.kick','server.settings'] and log[0]['detail']=={'name':'Kowal','reason':'AFK'}
 assert a.server_admin_password('pl1')==hmac.new(b'tk',b'aac-admin:pl1',hashlib.sha256).hexdigest()[:20]
 print('server classes ok')
+# AAO285's own Score table package keeps a server standard (owner, 6 Nov); any other extra package is still a mod
+assert config_problems({'game':'AGP_Gameplay.AGP_GameTeamObjective','config':{'packages':['Engine','AAO285UI']}})==[]
+assert config_problems({'game':'AGP_Gameplay.AGP_GameTeamObjective','config':{'packages':['Engine','AAO285UI','SomeMod']}})

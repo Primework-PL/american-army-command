@@ -23,7 +23,10 @@ LABELS={'official':'Official','authorized':'Authorized','unauthorized':'Unauthor
 # The original 2.8.5 server package list (Default.ini [Engine.GameEngine] ServerPackages); anything else is a mod.
 STANDARD_PACKAGES={p.lower() for p in ('Core','Engine','Fire','Editor','IpDrv','GamePlay','XInterface','Vehicles','AGP_Effects','AGP_UI','AGP',
  'AGP_Gameplay','AGP_Characters','AGP_AI','AGP_Inventory','AGP_Script','AGP_Objects','AGP_Vehicles','AGP_Interface','AGP_Armory','AGP_Game',
- 'AGP_Security','AGP_Utils','DBAuth','FSTS','UTelnet','AGP_Movies')}
+ 'AGP_Security','AGP_Utils','DBAuth','FSTS','UTelnet','AGP_Movies',
+ # AAO285's own in-game Score table (game-ui/AAO285UI): UI and read-only counters, no gameplay change (owner, 6 Nov:
+ # every one of our servers is tracked with it)
+ 'AAO285UI')}
 STANDARD_GAMES={'AGP_Gameplay.AGP_GameTeamObjective','AGP_Gameplay.AGP_GameMultiPlayer','AGP_Gameplay.AGP_GameTournament'}
 FORCE_GAMEPLAY={'FORCE_None','FORCE_Normal','FORCE_MILES',''}  # the Command Post "Fire Mode" choices are standard
 

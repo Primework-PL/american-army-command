@@ -17,7 +17,8 @@ Rules (stats model, section 6):
 import json,os,re,threading,time,datetime
 from pathlib import Path
 
-MIN_PLAYERS=int(os.environ.get('AAC_STATS_MIN_PLAYERS','3'))
+# owner, 6 Nov: everything counts from 2 players on (was 3)
+MIN_PLAYERS=int(os.environ.get('AAC_STATS_MIN_PLAYERS','2'))
 # Maps with bots (owner, 4 Nov): co-op maps such as SF Snake Plain and Interdiction, or any round where the server
 # reports a bot. Those rounds count in the map's own stats only (maps, mapDays and a separate 'bots' total), never in
 # the main totals, days, match history, Tracker ranking, honor or K/D: bot kills would inflate them.
