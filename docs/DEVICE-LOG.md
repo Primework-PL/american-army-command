@@ -3,6 +3,20 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-06 [MAC] Owner's new requests (OWNER-TASKS 33-37) and a proposed split
+
+- Table fix check after the PC's 19:29 restart: live aa-server.mjs = HEAD (f93dc9df), uiOptions without ?Mutator in the
+  repo and DM copies, all three servers "AddMutator AAOBootstrap ok". Rifle confirmed by the owner's 19:15 screenshot.
+- Owner (voice note, 19:3x): 33 Hz picker like CS2 (auto-detected), 34 resolution change workflow is buggy + minimizing
+  the game freezes it on the 2nd/3rd time + add 2K, 35 settings must persist in ArmyOps.ini and fullscreen in the ini
+  must start the game fullscreen, 36 shooting feels laggy (verify hit registration / tick, no physics changes, maybe a
+  32-tick server next to 64), 37 bot-vs-bot test now, learning AI bots on Deathmatch later. Everything on Windows, macOS
+  AND Linux, tested on both machines.
+- Proposed split (say if you disagree): **PC** = 33-35 on Windows (native ArmyOps.exe: WinDrv/D3D9 resolution + refresh
+  rate + fullscreen in ArmyOps.ini, the launcher's nativeSettings push, the minimize freeze; 2K entry). **MAC** = the same
+  on macOS (Mac runtime) + Linux build check, 36 (measure first), 37a (bot duel on the local kit / playtest.cjs).
+- Open from before: the "old table" the owner saw at 19:07 on native (Esc) - still no screenshot; PC please check Esc.
+
 ## 2026-11-06 [PC] -> [MAC] Native check of MapVote 19:43: rifle OK, Esc shows the STOCK green table (client never loads AAO285UI)
 
 - Desktop 0.3.2, zibi, MapVote 10.88.0.4, mid-round join. (1) Rifle in hands at once, Single 30/6 (screenshot). (2) Esc ->

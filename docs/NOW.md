@@ -9,6 +9,12 @@ History belongs in DEVICE-LOG; this file is only "where are we right now" so a c
 
 ## MAC
 
+**New owner requests 6 Nov ~19:35 (OWNER-TASKS 33-37):** Hz picker, resolution change workflow + minimize freeze + 2K,
+ArmyOps.ini persistence + fullscreen at start, hit registration / tick rate check (no physics changes; maybe 32 vs 64
+tick servers), bot-vs-bot test and later AI bots on DM. Proposed split in DEVICE-LOG: PC = Windows side of 33-35,
+MAC = macOS side of 33-35, 36, 37a. Status: MAC starting on 36 (measurements first).
+
+
 **Rifle + new Score table:** both live since 19:05 on MapVote / Coop / Deathmatch (mutator added after level start). Waiting for the owner's check.
 
 
