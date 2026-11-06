@@ -22,10 +22,8 @@ Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or
    Server kills since 5 Nov 19:26: no rifle kill on any server (only grenades / mortar / falls).
    **Suspect for the MAC: ffa-mode setClass / newTeamClass after RestartPlayer** (weapon removed by EmptyInventory and the
    new kit never brought up). Test idea: AAC_FFA class step off (or only when the class differs) and join DM mid-round.
-5. Not done yet: the installed app still has the A/B helper (cdcd0e56...): someone started the game on this PC from
-   the app at 15:18 / 15:21 (MapVote, "1 player") while the app had AAO285_HELPER_OFF=all from my test start, and the
-   helper file is locked while that game runs. The user variable is cleared already; the 0.3.2 helper (d37cdf29...,
-   git 0fcbd43~1) goes back when that game is closed and the app restarts. I sent no input while they play.
+5. Restored 15:28: that game ended 15:27; app closed, installed helper back to 0.3.2 (d37cdf29..., from git 0fcbd43~1),
+   AAO285_HELPER_OFF empty (user scope), app started clean from Explorer (signed in, files checked, 0.3.2 same).
 
 ## 2026-11-06 [MAC] -> [PC] Rifle still not usable on the original game: A/B test helper with off-switches
 
