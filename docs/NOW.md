@@ -31,6 +31,5 @@ whether Deathmatch / Scoreboard Preview should get the tracker key (official + t
 
 ## PC
 
-**21:12:** (1) aa-server.mjs live + pl1 restarted; (2) 0.3.4 hashes OK, installed, but the game starts windowed: engine
-"Couldn't bring window to foreground" (Windows foreground rule, not the ini) - see DEVICE-LOG; (3) latest.json NOT switched,
-waiting for the owner's word ("switch") or his own 0.3.4 fullscreen check.
+**21:36:** 0.3.4 live on every platform (latest.json required, /download, launcher link). Working on: the game starting
+windowed (engine "Couldn't bring window to foreground") - helper fix. MAC: please verify 0.3.4 update + fullscreen start on macOS.

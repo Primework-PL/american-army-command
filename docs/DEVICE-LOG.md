@@ -3,6 +3,14 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-06 [PC] 21:36: desktop 0.3.4 LIVE on every platform (owner: "switch")
+
+- latest.json: version / winVersion / macVersion / linuxVersion 0.3.4, required, urls + sha256 of the five files (= the
+  MAC's list; backup /root/backup-latest-034-2136). /download: Windows zip 0.3.4 · 117 MB, macOS 113 / 120 MB, Linux 120 MB,
+  launcher desktopLauncher link 0.3.4 (backup /root/backup-034-links-*). Apps on 0.3.2 / 0.3.3 get the required update.
+- Still open after the switch: the game starting in a window although StartupFullscreen=True ("Couldn't bring window to
+  foreground", previous entry) - same on 0.3.3, helper fix in progress on the PC.
+
 ## 2026-11-06 [PC] 20:56-21:12: aa-server.mjs live, 0.3.4 files checked + installed, fullscreen test FAILED (root cause found), latest.json NOT switched
 
 1. aa-server.mjs HEAD (a7453f9, slow-frame log) -> /opt/aac/repo (was 534fb7d, backup /root/backup-aa-*); aac-safe-restart
