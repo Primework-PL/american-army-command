@@ -1815,5 +1815,6 @@
 "jkTimePlayed":"Vrijeme igre",
 "jkHonorProg":"još {n} bodova do Honora {h}",
 "jkHonorMax":"Dosegnut najviši Honor",
-"jkInTracker":"#{n} u Trackeru"
+"jkInTracker":"#{n} u Trackeru",
+"gatePlayable":"Igraj u pregledniku ili u našoj aplikaciji na"
 }

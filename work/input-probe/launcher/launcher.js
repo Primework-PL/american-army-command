@@ -389,7 +389,12 @@ async function refreshMe(){const priorUser=me?.username;try{me=await api('me');}
  OFFLINE?.signedIn(!!me);// phones: Game files screen after sign-in (offline-files.mjs)
  clanUI?.refresh();bugUI?.refresh(false);ideasUI?.paint();paintViewAsMenu();
  if(me)try{const p=await api('stats/player/'+encodeURIComponent(me.username));me.stats={...me.stats,honor:p.stats.honor.level};me.rank=p.stats.rank;}catch{}
- if(me?.settings?.language&&me.settings.language!==lang&&LANGS[me.settings.language]){await loadPack(me.settings.language);lang=me.settings.language;localStorage.setItem('aaLang',lang);applyLanguage();}else renderMe();}
+ if(me?.settings?.language&&me.settings.language!==lang&&LANGS[me.settings.language]){await loadPack(me.settings.language);lang=me.settings.language;localStorage.setItem('aaLang',lang);applyLanguage();}else renderMe();applyGate();}
+// Sign-in screen (owner, 6 Nov 2026): signed out = the full-screen #gate with the sign-in / register form; signed in =
+// straight to Servers (there is no start page any more). The #auth form itself moves between the gate and its window.
+function applyGate(){const on=!me&&!pendingInfo&&!gameRunning&&!running;document.body.classList.toggle('gate',on);
+ const a=$('#auth'),home=on?$('#gatePanel'):$('#authOverlay');if(a&&home&&a.parentNode!==home)home.appendChild(a);
+ if(on){$('#authOverlay').classList.add('hidden');const pl=$('#gatePlatforms');if(pl&&!pl.childElementCount){const src=$('#home .platforms');if(src)pl.append(...src.cloneNode(true).childNodes);}}}
 // Sign-in code for AAO285 Classic (desktop/xp; accounts.py new_login_code): one active code per account, shown in
 // Edit profile and in Downloads with a 10-minute countdown and Copy. A new code replaces the old one on the server too.
 var LC={code:null,exp:0,timer:0};
@@ -627,7 +632,8 @@ function hubStripShow(){const x=$('#hubNav .hub-items'),b=x?.querySelector('[ari
  if(b&&x.scrollWidth>x.clientWidth+2){const l=b.getBoundingClientRect().left-x.getBoundingClientRect().left+x.scrollLeft,r=l+b.offsetWidth;if(l<x.scrollLeft||r>x.scrollLeft+x.clientWidth)x.scrollTo({left:Math.max(0,l-24),behavior:'smooth'});}requestAnimationFrame(hubStripFade);}
 $('#hubNav .hub-items')?.addEventListener('scroll',hubStripFade,{passive:true});addEventListener('resize',hubStripFade);
 const hideOverlays=()=>overlays().forEach(m=>m.classList.add('hidden'));
-function open(id){if(id==='supportModal'&&!DONATE_ENABLED)return;if(id==='supportModal'&&!me)id='auth';// Donate is for signed-in players: a guest gets the sign-in window
+function open(id){if(id==='auth'&&document.body.classList.contains('gate')){hideOverlays();document.body.classList.remove('dimmed');$('#authName')?.focus();return;}
+ if(id==='supportModal'&&!DONATE_ENABLED)return;if(id==='supportModal'&&!me)id='auth';// Donate is for signed-in players: a guest gets the sign-in window
  if(me&&(HUB_SECTIONS.includes(id)||hubOn)){setHub(true);markHub(id);}
  if(PAGES[id])return go(id==='profile'?'#/tracker/'+encodeURIComponent(me.username):'#/'+id);
  if(hubOn&&!$('#pageView').classList.contains('hidden')){$('#pageView').classList.add('hidden');document.body.classList.remove('paging');}
@@ -641,11 +647,12 @@ function closeAll(){
  // Desktop app: nothing but the sign-in window until the player is signed in (Esc, Back and a click outside keep it).
  // A Google/Discord sign-up still choosing its name keeps that window.
  if(DESKTOP&&!me&&!gameRunning&&!running){hideOverlays();return pendingInfo?openSetup():open('auth');}
+ if(document.body.classList.contains('gate')&&!gameRunning&&!running){hideOverlays();document.body.classList.remove('dimmed');return;}
  // The report window can sit over the chat: closing it leaves the chat open.
  if(!$('#reportModalOverlay').classList.contains('hidden')&&!$('#chatOverlay').classList.contains('hidden')){$('#reportModalOverlay').classList.add('hidden');return;}
  const shown=overlays().find(o=>!o.classList.contains('hidden'));const id=shown?shown.id.replace(/Overlay$/,''):null;hideOverlays();
  if(id==='reportModal'){document.body.classList.remove('dimmed');return;}
- if(hubOn&&!gameRunning){if(id&&!HUB_SECTIONS.includes(id))return open(hubSection||'play');if(id&&id!=='play')return open('play');if(id==='play')leaveHub();return;}
+ if(hubOn&&!gameRunning){if(id&&!HUB_SECTIONS.includes(id))return open(hubSection||'play');if(id&&id!=='play')return open('play');return;}
  document.body.classList.remove('dimmed');}
 function leaveHub(){stopChat();setHub(false);hubSection=null;hideOverlays();$('#pageView').classList.add('hidden');document.body.classList.remove('paging','dimmed');if(location.hash.startsWith('#/'))history.replaceState(null,'',location.pathname+location.search);if(!running)$('#home').classList.remove('hidden');}
 // Hub entry animation (owner 3 Nov): a gold scan line wipes the screen, the AAO285 stamp flickers in, then the top bar,
@@ -666,11 +673,11 @@ function hubSwitch(){if(!hubOn||hubFx.kind==='intro'||gameRunning||running)retur
 function hubOutro(){if(gameRunning||running)return;hubFxRun('outro',540);}
 document.addEventListener('pointerdown',()=>{if(hubFx.kind==='intro')hubFxStop();},true);// the click itself still goes through
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&hubFx.kind==='intro'){hubFxStop();e.stopImmediatePropagation();e.preventDefault();}},true);// Esc only skips
-document.addEventListener('click',e=>{if(e.target.closest('#hubSignOut')){e.preventDefault();leaveHub();doLogout();return;}if(e.target.closest('#hubHomeItem')){e.preventDefault();leaveHub();return;}
+document.addEventListener('click',e=>{if(e.target.closest('#hubSignOut')){e.preventDefault();leaveHub();doLogout();return;}
  const hb=e.target.closest('[data-hub]');if(hb){e.preventDefault();
   // Discord opens our server straight away once the invite link is set; until then the Discord window explains it.
   if(hb.dataset.hub==='discordModal'&&!isPlaceholder(PROJECT_LINKS.discordInvite)){const u=PROJECT_LINKS.discordInvite;window.open(/^https?:/.test(u)?u:'https://'+u,'_blank','noopener');return;}
-  open(hb.dataset.hub);return;}if(e.target.closest('#hubHome,#hubHomeTop')){e.preventDefault();leaveHub();return;}
+  open(hb.dataset.hub);return;}if(e.target.closest('#hubHome,#hubHomeTop')){e.preventDefault();if(me)open('play');return;}
  const o=e.target.closest('[data-open]');if(o){e.preventDefault();if(['profile','friends','settings','myBugs','bugInbox','chat'].includes(o.dataset.open)&&!me){afterAuth=o.dataset.open;return open('auth');}open(o.dataset.open);return;}
  if(e.target.closest('[data-close]'))closeAll();if(e.target.classList.contains('overlay')&&!gameRunning&&!(hubOn&&HUB_SECTIONS.includes(e.target.id.replace(/Overlay$/,''))))closeAll();
  if(!e.target.closest('#userMenu')&&!e.target.closest('#userButton'))$('#userMenu').classList.add('hidden');});
@@ -2212,7 +2219,7 @@ async function renderRoute(){const h=decodeURIComponent(location.hash||'');let m
  if((m=/^#\/reset\/([\w-]+)$/.exec(h)))return openReset(m[1]);
  if((m=/^#\/([a-z]+)$/.exec(h))&&ROUTE_IDS[m[1]]){const id=ROUTE_IDS[m[1]];hidePages();if(!me){afterAuth=id;return open('auth');}return open(id);}
  if(h==='#/ranked'){if(hubOn)markHub('ranked');return mmUI.render();}
- if((h==='#'||h==='')&&hubOn&&!gameRunning&&!running)return leaveHub();   // Back past the first menu section: start page
+ if((h==='#'||h==='')&&hubOn&&!gameRunning&&!running)return open('play');   // Back past the first menu section: Servers (no start page)
  if(h.startsWith('#/')||h==='#'||h==='')hidePages();}
 // hashNavs: in-launcher navigations so far; the jacket's Back goes back in history only if there is a launcher page to go to
 let hashNavs=0;window.addEventListener('hashchange',()=>{hashNavs++;route();});
@@ -2281,7 +2288,8 @@ setInterval(()=>presence(),30000);
 buildSettings();applyLanguage();await refreshMe();
 // Phones: game files downloaded once into the browser's page store (offline-files.mjs; desktop browser unchanged).
 var OFFLINE=initOfflineFiles({t,api,toast,me:()=>me,mobile:MOBILE,loc});if(me)OFFLINE.signedIn(true);
-initMobileApp({t,links:PROJECT_LINKS,isPlaceholder});applyLiveSettings();route();await refreshServers();presence();await checkOAuthReturn();openLinkedServer();
+initMobileApp({t,links:PROJECT_LINKS,isPlaceholder});applyLiveSettings();route();await refreshServers();presence();await checkOAuthReturn();openLinkedServer();applyGate();
+if(me&&!hubOn&&!running&&!gameRunning&&!/^#\/(tracker|player|clan|map|ranked|reset)/.test(location.hash))open('play');
 if(DESKTOP&&!me&&!pendingInfo&&$('#authOverlay').classList.contains('hidden'))open('auth');// desktop app: sign in first
 // aao285.gg/servers links its Join buttons here as ?server=<address> (or the server name): select it and open the server browser.
 function openLinkedServer(){const q=new URLSearchParams(location.search),want=q.get('server');if(!want)return;q.delete('server');const q0join=q.get('join')==='1';q.delete('join');

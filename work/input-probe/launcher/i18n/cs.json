@@ -1815,5 +1815,6 @@
 "jkTimePlayed":"Odehraný čas",
 "jkHonorProg":"{n} bodů do Honoru {h}",
 "jkHonorMax":"Nejvyšší Honor dosažen",
-"jkInTracker":"#{n} v Trackeru"
+"jkInTracker":"#{n} v Trackeru",
+"gatePlayable":"Hraj v prohlížeči nebo v naší aplikaci na"
 }

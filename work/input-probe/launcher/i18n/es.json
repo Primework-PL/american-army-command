@@ -1815,5 +1815,6 @@
 "jkTimePlayed":"Tiempo jugado",
 "jkHonorProg":"{n} de puntuación para Honor {h}",
 "jkHonorMax":"Honor máximo alcanzado",
-"jkInTracker":"#{n} en el Tracker"
+"jkInTracker":"#{n} en el Tracker",
+"gatePlayable":"Juega en el navegador o en nuestra app en"
 }

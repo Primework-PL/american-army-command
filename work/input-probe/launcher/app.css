@@ -1422,3 +1422,34 @@ body.hub.jk-open .page-view,body.hub.jk-open .topbar{left:0}
 /* the menu is hidden on a jacket, so the AAO285 logo comes back in the top bar (owner, 6 Nov 2026) */
 body.hub.jk-open .topbar .logo{display:block}
 body.hub.jk-open .topbar{background:linear-gradient(rgba(10,11,13,.82),rgba(10,11,13,.6));-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:0 1px 0 rgba(255,255,255,.06)}
+
+/* ===== Sign-in screen (owner, 6 Nov 2026; like the original game's login window, in our style) ===== */
+#gate{display:none}
+body.gate #gate{position:fixed;inset:0;z-index:15;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;padding:96px 24px 40px;overflow-y:auto;
+ background:radial-gradient(ellipse at 50% 38%,rgba(10,12,15,.15),rgba(6,7,9,.78) 70%),linear-gradient(rgba(6,7,9,.25),rgba(6,7,9,.7))}
+body.gate .home,body.gate .topbar .logo,body.gate #bugTop,body.gate #guest,body.gate #account{display:none!important}
+.gate-brand{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px}
+.gate-emblem{width:168px;height:168px;filter:drop-shadow(0 18px 40px rgba(0,0,0,.6)) drop-shadow(0 0 28px rgba(217,164,65,.18));animation:gateIn .7s cubic-bezier(.2,.8,.2,1) both}
+.gate-word{height:64px;width:auto;margin-top:-6px;animation:gateIn .7s cubic-bezier(.2,.8,.2,1) .08s both}
+.gate-eyebrow{display:flex;align-items:center;gap:10px;margin:4px 0 0;font:700 13px/1 var(--aac-font-display);letter-spacing:.22em;text-transform:uppercase;color:var(--aac-gold-text)}
+.gate-eyebrow img{height:22px;width:auto;opacity:.9}
+.gate-play{margin:6px 0 0;color:var(--aac-text-2);font-size:14px}
+.gate-platforms{display:flex;align-items:center;gap:14px;flex-wrap:wrap;justify-content:center}
+.gate-platforms .f2p{display:inline-flex;align-items:center;height:30px;padding:0 12px;border-radius:6px;background:rgba(217,164,65,.14);box-shadow:inset 0 0 0 1px rgba(217,164,65,.45);color:#e8bd68;font:700 14px/1 var(--aac-font-display);letter-spacing:.1em;text-transform:uppercase}
+.gate-platforms .os-list{display:flex;gap:16px;flex-wrap:wrap}
+.gate-platforms .os{display:inline-flex;align-items:center;gap:8px;color:var(--aac-text-2,#c3cad1);font:600 15px/1 var(--aac-font-body,Inter)}
+.gate-platforms .os svg{width:18px;height:18px;opacity:.9}
+.gate-panel{width:min(440px,100%);animation:gateIn .6s cubic-bezier(.2,.8,.2,1) .16s both}
+.gate-panel #auth{width:100%;max-width:none;margin:0;padding:22px 24px 20px;border-radius:16px;background:rgba(14,16,19,.72);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.09),0 24px 60px rgba(0,0,0,.45)}
+.gate-panel #auth>h2,.gate-panel #auth>.note,.gate-panel #auth .actions [data-close]{display:none}
+.gate-panel #auth .tabs{margin:0 0 16px}
+.gate-panel #auth .actions{justify-content:stretch}.gate-panel #auth .actions #authSubmit{flex:1}
+@keyframes gateIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.gate-emblem,.gate-word,.gate-panel{animation:none}}
+@media (max-height:820px){.gate-emblem{width:120px;height:120px}.gate-word{height:48px}body.gate #gate{gap:18px;justify-content:flex-start}}
+@media (max-width:560px){.gate-emblem{width:110px;height:110px}.gate-word{height:44px}.gate-eyebrow{font-size:11px;letter-spacing:.16em}}
+body.gate .topbar{justify-content:flex-end}body.gate .topbar nav{margin-left:auto}
+#gate:has(#auth .reg-only:not(.hidden)) .gate-emblem{width:92px;height:92px}
+#gate:has(#auth .reg-only:not(.hidden)) .gate-word{height:44px}
+#gate:has(#auth .reg-only:not(.hidden)){justify-content:flex-start;gap:16px}
+.gate-eyebrow img{height:26px}

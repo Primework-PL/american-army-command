@@ -4930,5 +4930,9 @@
  "jkInTracker": {
   "en": "#{n} in Tracker",
   "pl": "#{n} w Trackerze"
+ },
+ "gatePlayable": {
+  "en": "Play in your browser or in our app on",
+  "pl": "Graj w przeglądarce albo w naszej aplikacji na"
  }
 }

@@ -1815,5 +1815,6 @@
 "jkTimePlayed":"Temps de jeu",
 "jkHonorProg":"{n} de score avant l'Honneur {h}",
 "jkHonorMax":"Honneur maximal atteint",
-"jkInTracker":"#{n} au Tracker"
+"jkInTracker":"#{n} au Tracker",
+"gatePlayable":"Joue dans ton navigateur ou dans notre appli sur"
 }

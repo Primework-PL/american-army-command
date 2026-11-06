@@ -74,7 +74,6 @@
   <a class="hub-logo" href="#" id="hubHome" aria-label="AAO285, home"><img src="launcher/assets/img/aao285-emblem.png" alt="AAO285"></a>
   <button type="button" class="hub-mm" data-hub="ranked"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none"/><path d="M12 1.5v4M12 18.5v4M1.5 12h4M18.5 12h4"/></svg><span>Matchmaking</span></button>
   <div class="hub-items">
-    <button type="button" class="hub-item" id="hubHomeItem" data-i18n="home">Home</button>
     <button type="button" class="hub-item" data-hub="play" data-i18n="servers">Servers</button>
     <button type="button" class="hub-item" data-hub="profile" data-i18n="personnelJacket">Personnel Jacket</button>
     <button type="button" class="hub-item" data-hub="training" data-i18n="training">Training</button>
@@ -115,6 +114,18 @@
 </div>
 <input type="file" id="avatarFile" accept="image/png,image/jpeg,image/webp" hidden>
 
+<!-- Sign-in screen (owner, 6 Nov 2026): no start page any more; signed out, the launcher always opens here, like the
+     original game's login window. launcher.js moves the #auth form into #gatePanel while body.gate is on. -->
+<section id="gate" class="gate" aria-label="Sign in" data-i18n-aria="sign_in">
+  <div class="gate-brand">
+    <img class="gate-emblem" src="launcher/assets/img/aao285-emblem.png" alt="" width="168" height="168">
+    <img class="gate-word" src="launcher/assets/img/aao285-logo.png" alt="AAO285" height="64">
+    <p class="gate-eyebrow"><img src="launcher/assets/img/aa-logo.png" alt="America's Army" height="22"><span data-i18n="america_s_army_2_8_5_in_your_browser">America's Army 2.8.5 in your browser &amp; PC</span></p>
+    <p class="gate-play" data-i18n="gatePlayable">Play in your browser or in our app on</p>
+    <div class="gate-platforms" id="gatePlatforms"></div>
+  </div>
+  <div class="gate-panel" id="gatePanel"></div>
+</section>
 <main id="home" class="home">
   <div class="copy">
     <p class="eyebrow" data-i18n="america_s_army_2_8_5_in_your_browser">America's Army 2.8.5 in your browser &amp; PC</p>
