@@ -704,8 +704,13 @@ $('#homeServer').onclick=()=>$('#playOnline').click();
 
 // Auth (design 02 register, 03 sign-in error)
 let authMode='login',afterAuth=null;
-function setAuthMode(mode){authMode=mode;$$('#auth [role=tab]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===mode)));
+function setAuthMode(mode){const was=authMode;authMode=mode;$$('#auth [role=tab]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===mode)));
+ // On the sign-in screen the switch is animated (owner, 6 Nov 2026: "dziwnie przeskakuje"): the window grows / shrinks from
+ // its old height to the new one and the new fields fade in, so the centred column moves smoothly instead of jumping.
+ const box=$('#auth'),anim=was!==mode&&!!box?.closest('.gate-panel')&&!!box.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches,h0=anim?box.getBoundingClientRect().height:0;
  $$('#auth .reg-only').forEach(el=>el.classList.toggle('hidden',mode!=='register'));$$('#auth .login-only').forEach(el=>el.classList.toggle('hidden',mode==='register'));
+ if(anim&&h0){const h1=box.getBoundingClientRect().height;if(Math.abs(h1-h0)>2){box.getAnimations().forEach(a=>a.cancel());box.animate([{height:h0+'px',overflow:'hidden'},{height:h1+'px',overflow:'hidden'}],{duration:360,easing:'cubic-bezier(.2,.8,.2,1)'});
+  for(const el of $$(mode==='register'?'#auth .reg-only:not(.hidden)':'#auth .login-only:not(.hidden)'))el.animate([{opacity:0,transform:'translateY(-6px)'},{opacity:1,transform:'none'}],{duration:280,delay:110,easing:'ease-out',fill:'backwards'});}}
  $('#authTitle').textContent=t(mode==='login'?'sign_in_to_play':'create_a_player_account');$('#authSubmit').textContent=t(mode==='login'?'sign_in_and_play':'create_account_and_play');
  $('#authPass').autocomplete=mode==='login'?'current-password':'new-password';$('#authPass').placeholder=mode==='register'?t('at_least_8_characters'):'';
  $('#authName').placeholder=mode==='register'?t('e_g_sierra_7'):'';
