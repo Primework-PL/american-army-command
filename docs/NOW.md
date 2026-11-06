@@ -9,6 +9,12 @@ History belongs in DEVICE-LOG; this file is only "where are we right now" so a c
 
 ## MAC
 
+**Now (owner 6 Nov ~14:40: "wgraj profil, dawaj launcher i nową tabelę w grze, rb od razu"; restart OK now):**
+1. AAO285 logo click must open https://aao285.gg (browser), never hide the sign-in screen.
+2. Deploy: jacket round 2 + sign-in launcher + merged Score table (AAO285UI.u) + backend; aac-launcher restart
+   (+ dm-preview / score-preview). Owner sends a screenshot of the weapon problem after joining.
+Status: starting.
+
 **New task (owner 6 Nov ~14:00, dictated):**
 A. Jacket: AAO285 logo top-left also on a player's jacket; still too wide -> bigger side margins, aligned; matchmaking
    card without "Last 5"; public card without "Tracked servers" label / tracker tile; overview tiles only Kills,
