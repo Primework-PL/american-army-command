@@ -3,6 +3,12 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-06 [MAC] CPU profile and rejected index-upload experiment
+
+- Attached CDP profiler to confirmed8945 gpu-init-worker,5s sample saved scratch/card-browser-qa/menu.cpuprofile; reusable profile.mjs alongside it. Top self-time: writeBuffer437ms, wasm031ef400302ms, WebGPU draw269ms, monotonicMs264ms, dispatch256ms, entry240ms, callSlot212ms. This is sampled CPU evidence, not precise wall-time attribution.
+- Tested staging fan-index uploads until submit (same approach as uniforms). Root npm test passed, then actual browser rejoin and5menu samples16,16,16,17,16fps versus baseline16 throughout. No meaningful gain; reverted experiment entirely, leaving committed renderer unchanged. Current loaded browser still has experimental module until next reload; do not confuse its renderer with HEAD.
+- Local screenshot index-stage.png recorded; no fidelity improvement claim. Next investigate per-glyph native/JS dispatch and draw overhead using profile ancestry and function mapping. Dimming fix remains installed and committed; goal incomplete.
+
 ## 2026-11-06 [MAC] Dimming fix verified in browser; menu FPS issue isolated
 
 - Installed39170a1 locally after checking exact8945 process commands; backup .u.pre-dim-blend, updated manifest. Backend exec99838, fixture exec17136. Rejoined existing local QA account in Chrome9228; no production changes.
