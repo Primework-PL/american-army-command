@@ -9,7 +9,7 @@ History belongs in DEVICE-LOG; this file is only "where are we right now" so a c
 
 ## MAC
 
-**Current task (owner ~15:20):** sign-in screen layout: ONE wide AAO285 logo top-left (top bar), the square emblem
+**Current task (owner ~15:20):** sign-in screen layout DONE locally (commit after f0be000), deploy waits for the owner's "wgraj": ONE wide AAO285 logo top-left (top bar), the square emblem
 above the sign-in panel, no original America's Army logo; tidy the layout. Status: in progress.
 Also waiting for the owner's screenshot of the weapon problem (native client, stuck reload / weapon
 lowered after joining MapVote). Everything else from today is LIVE (see DEVICE-LOG 6 Nov "Deployed: sign-in launcher").
