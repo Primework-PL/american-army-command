@@ -11,6 +11,10 @@ import json,os,re,shutil,subprocess,sys,hashlib,pathlib
 HERE=pathlib.Path(__file__).resolve().parent;LAUNCHER=HERE.parent/'launcher'
 GAME=pathlib.Path(os.environ.get('UCC_GAME',os.path.expanduser('~/Documents/AAC-dev-scratch/ucc/game')))
 UCC_DIR=GAME.parent
+if '--profile-layout' in sys.argv and '--layout-fixture' not in sys.argv:
+ sys.exit('--profile-layout requires --layout-fixture (local synthetic test only)')
+if '--trace-input' in sys.argv and '--layout-fixture' not in sys.argv:
+ sys.exit('--trace-input requires --layout-fixture (local synthetic test only)')
 LANGS=['en','en-GB','pl','de','nl','cs','hr','es','fr']
 src=(HERE/'AAO285UI/Classes/AAOScore.uc').read_text()
 keys=sorted(set(re.findall(r'T\("(\w+)"\)',src)))
@@ -43,6 +47,66 @@ if '--text-only' in sys.argv:sys.exit(0)
 # compile in the scratch copy
 dst=GAME/'AAO285UI/Classes';shutil.rmtree(GAME/'AAO285UI',ignore_errors=True);dst.mkdir(parents=True)
 for f in (HERE/'AAO285UI/Classes').glob('*.uc'):shutil.copy(f,dst/f.name)
+if '--layout-fixture' in sys.argv:
+ shutil.copy(HERE/'tests/AAOLayoutFixture.uc',dst/'AAOLayoutFixture.uc')
+# Local-only click diagnostics: never included in the normal game package.
+if '--trace-input' in sys.argv:
+ score=dst/'AAOScore.uc';t=score.read_text()
+ trace=' Log("AAO INPUT score mouse=" $ Controller.MouseX $ "," $ Controller.MouseY $ " bounds=" $ Bounds[0] $ "," $ Bounds[1] $ "," $ Bounds[2] $ "," $ Bounds[3]);\n'
+ trace+=' if (StyledPage != None && StyledPage.b_Settings != None)\n  Log("AAO INPUT settings bounds=" $ StyledPage.b_Settings.Bounds[0] $ "," $ StyledPage.b_Settings.Bounds[1] $ "," $ StyledPage.b_Settings.Bounds[2] $ "," $ StyledPage.b_Settings.Bounds[3] $ " inBounds=" $ StyledPage.b_Settings.IsInBounds() $ " state=" $ StyledPage.b_Settings.MenuState);\n'
+ anchor='\tMX = Controller.MouseX;'
+ if t.count(anchor)!=1:sys.exit('input trace anchor missing or ambiguous')
+ score.write_text(t.replace(anchor,trace+anchor))
+# Native text is now a required part of AAOScore, not an optional overlay.
+subprocess.run([sys.executable,str(HERE/'tools/build-type.py')],check=True)
+subprocess.run([sys.executable,str(HERE/'tools/build-emblems.py')],check=True)
+subprocess.run([sys.executable,str(HERE/'tools/build-chrome.py')],check=True)
+generated=HERE/'build/type'
+shutil.copy(generated/'AAOType.uc',dst/'AAOType.uc')
+shutil.copy(generated/'AAOArt.uc',dst/'AAOArt.uc')
+shutil.copy(generated/'AAOChrome.uc',dst/'AAOChrome.uc')
+
+# Diagnostic instrumentation exists only in scratch sources and an explicitly named artifact.
+# Cycle isolated rendering stages every 20 seconds; preserve data and actions.
+if '--profile-layout' in sys.argv:
+ font=dst/'AAOType.uc';t=font.read_text()
+ # Follow the generated face count: new font faces must not silently disable profiling.
+ t,n=re.subn(r'(var Texture Atlas\[\d+\];)',r'var bool ProfileHideText;\n\1',t,count=1)
+ if n != 1:sys.exit('profile font declaration anchor missing')
+ t,n=re.subn(r'( Face = Clamp\(Face, 0, \d+\);\n OldStyle)',r' if (default.ProfileHideText) return;\n\1',t,count=1)
+ if n != 1:sys.exit('profile font draw anchor missing')
+ font.write_text(t)
+ score=dst/'AAOScore.uc';t=score.read_text()
+ t=t.replace('var config string Lang;', 'var config string Lang;\nvar int ProfilePhase;')
+ t=t.replace(' local int I;\n if (DrawingDeadRow)', ' local int I;\n if (ProfilePhase == 2) return None;\n if (DrawingDeadRow)',1)
+ t=t.replace(' ApplyMenuStyle();', """ ProfilePhase = int(PlayerOwner().Level.TimeSeconds / 20) % 6;
+ class'AAOType'.default.ProfileHideText = ProfilePhase == 1;
+ class'AAOMenuStyle'.default.ProfileHideSurface = ProfilePhase == 3 || ProfilePhase == 5;
+ class'AAOMenuStyle'.default.ProfileHideCaption = ProfilePhase == 5;
+ C.SetPos(12, 42);
+ C.DrawColor = class'Canvas'.static.MakeColor(255,255,255,255);
+ C.DrawText("LOCAL PROFILE: " $ ProfilePhase $ " (0 full / 1 no text / 2 no panels / 3 no buttons / 4 chrome / 5 empty)", false);
+ ApplyMenuStyle();""",1)
+ t=t.replace(' // Reference viewport frame:', ' if (ProfilePhase >= 4) return true;\n // Reference viewport frame:',1)
+ # The new navigation/footer use AAOChrome directly, outside ResolveSurface.
+ # Phase 5 must suppress those too, otherwise it is not a native-controls baseline.
+ for hook in (' if (StyledPage == None || StyledPage.c_Tabs == None) return false;',
+              ' if (StyledPage == None || StyledPage.i_MidGamePanel == None) return false;'):
+  if hook not in t:raise SystemExit('profile background draw hook missing')
+  t=t.replace(hook, ' if (ProfilePhase == 5) return true;\n'+hook,1)
+ t=t.replace('5 empty)', '5 native controls)')
+ score.write_text(t)
+ style=dst/'AAOMenuStyle.uc';t=style.read_text()
+ t=t.replace('var bool bExitAction;', 'var bool bExitAction;\nvar bool ProfileHideSurface, ProfileHideCaption;')
+ t=t.replace(' StateIndex = Clamp(MenuState,0,4);', ' if (default.ProfileHideSurface) return true;\n StateIndex = Clamp(MenuState,0,4);',1)
+ needle=' Text = CompactCaption(Text);'
+ if needle not in t:raise SystemExit('profile caption draw hook missing')
+ t=t.replace(needle, ' if (default.ProfileHideCaption) return true;\n'+needle,1)
+ style.write_text(t)
+
+textures=GAME/'AAO285UI/Textures';textures.mkdir(exist_ok=True)
+for f in generated.glob('*.tga'):shutil.copy(f,textures/f.name)
+
 ini=GAME/'System/ArmyOps.ini';t=ini.read_text('latin1')
 if 'EditPackages=AAO285UI' not in t:
  i=t.index('EditPackages=FSTS');j=t.index('\n',i);ini.write_text(t[:j+1]+'EditPackages=AAO285UI\r\n'+t[j+1:],'latin1')
@@ -54,6 +118,9 @@ log=UCC_DIR/'make-ui.txt'
 with open(log,'w') as f:subprocess.run([str(rt/'wine/bin/wine'),'aao285-ucc.exe','make','-noforcenative'],cwd=GAME/'System',env=env,stdout=f,stderr=subprocess.STDOUT,stdin=subprocess.DEVNULL,timeout=600)
 lines=[l for l in open(log,encoding='utf-8',errors='replace').read().splitlines() if not re.match(r'\s*(VK_|\[mvk|\t|Bound to|Unbound to)',l) and l.strip()]
 start=next((i for i,l in enumerate(lines) if 'Analyzing' in l),0);print('\n'.join(lines[start:start+60]))
-if not u.exists():sys.exit('compile failed (log: %s)'%log)
-(HERE/'build').mkdir(exist_ok=True);shutil.copy(u,HERE/'build/AAO285UI.u')
+if not u.exists() or not any('Success: Compiled' in line for line in lines):
+ sys.exit('compile failed (log: %s)'%log)
+output=HERE/('build/layout-input' if '--trace-input' in sys.argv else 'build/layout-profile' if '--profile-layout' in sys.argv else 'build/layout-fixture' if '--layout-fixture' in sys.argv else 'build')
+output.mkdir(parents=True,exist_ok=True);shutil.copy(u,output/'AAO285UI.u')
+print('Output:', output/'AAO285UI.u')
 print('AAO285UI.u',u.stat().st_size,'bytes sha256',hashlib.sha256(u.read_bytes()).hexdigest())

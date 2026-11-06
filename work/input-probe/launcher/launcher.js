@@ -7,7 +7,6 @@ import {createTrackerUI} from './tracker-ui.mjs';
 import {initClans} from './clans.mjs';
 import {initBugs} from './bugs.mjs';
 import {initIdeas} from './ideas.mjs';
-import {initScoreboard} from './scoreboard.mjs';
 import {initKillFeed} from './kill-feed-ui.mjs';
 import {initMatchmaking} from './matchmaking.mjs';
 import {initMobileApp} from './mobile-app.mjs';
@@ -1375,7 +1374,7 @@ async function startGame(srv){
  worker.onmessage=({data})=>{
   if(data.status==='AUDIO'){gameAudio?.handle(data.ops);return;}
   if(data.status==='FRAME'){levelFrame(data);return;}
-  if(data.status==='LOG'){recentLog.push(data.line);if(recentLog.length>120)recentLog.shift();if(!gameRunning)loadingStage(data.line);const lvl=/^Bringing Level (\w+)\.myLevel up for play/.exec(data.line);if(lvl&&lvl[1].toLowerCase()!=='entry'){stopMenuMusic();mapEntered=true;}if(mapEntered&&((lvl&&lvl[1].toLowerCase()==='entry')||/^Browse: Entry\.aao\?(disconnect|failed|closed)/i.test(data.line)))toOriginalMenu();(window.aaLog||=[]).push(data.line);if(window.aaLog.length>2000)window.aaLog.shift();if(/^AAPreLoginPage\.Opened\(\)/.test(data.line))lanPlay();if(/^Failed to obtain server list from MBS server/.test(data.line))onMasterServerFailure();return;}
+  if(data.status==='LOG'){if(data.line.startsWith('AAO INPUT '))console.debug(data.line);recentLog.push(data.line);if(recentLog.length>120)recentLog.shift();if(!gameRunning)loadingStage(data.line);const lvl=/^Bringing Level (\w+)\.myLevel up for play/.exec(data.line);if(lvl&&lvl[1].toLowerCase()!=='entry'){stopMenuMusic();mapEntered=true;}if(mapEntered&&((lvl&&lvl[1].toLowerCase()==='entry')||/^Browse: Entry\.aao\?(disconnect|failed|closed)/i.test(data.line)))toOriginalMenu();(window.aaLog||=[]).push(data.line);if(window.aaLog.length>2000)window.aaLog.shift();if(/^AAPreLoginPage\.Opened\(\)/.test(data.line))lanPlay();if(/^Failed to obtain server list from MBS server/.test(data.line))onMasterServerFailure();return;}
   if(data.status==='FILES'){dl.bytes=data.bytes;dl.stored=data.stored||0;dl.file=data.name;dl.samples.push([performance.now(),data.bytes]);if(!gameRunning)renderDownload();return;}
   if(data.status==='EXEC'){(window.aaExec||=[]).push(data);return;}
   if(data.status==='SNAPSHOT'){snapWait?.(data.blob||null);return;}
@@ -1996,8 +1995,8 @@ $('#exitGame').onclick=()=>leaveGame('exit');
 //   torn down anyway (message after the reload). Nothing waits on the engine.
 // - The engine stops (LIVE_STOPPED) or sends no frame report for 25 s while playing: a panel over the game offers
 //   "Back to the launcher" and "Report a bug" (the stall panel goes away by itself when frames come back).
-// - Settings: the game's in-game menu Settings button (worker: GAME_SETTINGS) and the Settings button in the game bar
-//   open the launcher's settings over the game. Mouse sensitivity, invert, volumes, picture filters and the frame limit
+// - Settings: only the Settings button in the launcher game bar opens launcher settings.
+//   The native in-game Settings button stays in the original engine. Mouse sensitivity, invert, volumes, picture filters and the frame limit
 //   apply to the running game when saved; the rest applies at the next join. Closing returns to the game; the panel's
 //   "Game's own settings" button keeps the original page (key bindings) open instead.
 // after the in-game Disconnect the game stays on its own main menu (owner, 5 Nov: as in the original), off the server
@@ -2024,7 +2023,7 @@ function takeGameIni(){if(!worker||!me||!gameRunning)return Promise.resolve();co
   const on=({data})=>{if(data?.status!=='INI'||data.id!==id)return;const ch=browserIniChanges(data.files,localSettings());
    if(!Object.keys(ch).length)return end();api('settings',ch).catch(e=>console.warn('game settings not saved',e.message)).finally(end);};
   w.addEventListener('message',on);try{w.postMessage({kind:'ini',id});}catch{end();}setTimeout(end,1500);});}
-function leaveGame(reason){if(gameLeave)return;gameLeave={reason,at:Date.now()};sbUI?.close();kfUI?.stop();const b=$('#exitGame');if(b)b.disabled=true;hideGamePanel();
+function leaveGame(reason){if(gameLeave)return;gameLeave={reason,at:Date.now()};kfUI?.stop();const b=$('#exitGame');if(b)b.disabled=true;hideGamePanel();
  const iniTaken=takeGameIni();
  let finished=false;const finish=frozen=>{if(finished)return;finished=true;const note=frozen?'frozen':reason==='lost'||reason==='stopped'?reason:'';
   if(note)try{sessionStorage.setItem('aaLeaveNote',note);}catch{}
@@ -2051,9 +2050,8 @@ function gameSessionMessage({data}){gameWatch.lastMsg=Date.now();if(!data||gameL
  if(data.status==='LOG'){serverTravelLog(data.line);gameDisplayLog(data.line);}
  if(data.status==='LIVE'){gameWatch.lastLive=Date.now();if(gameWatch.kind==='stalled')hideGamePanel();return;}
  if(data.status==='LEAVE')return leaveGame('exit');
- // after Disconnect the game is on its own main menu: the in-game menu -> main menu change is not "Settings" then
- // (opening and closing our panel there sent an Escape: the game's "Are you sure you wish to exit?" page)
- if(data.status==='GAME_SETTINGS'){if(offServer)return;return openGameSettings(true);}
+ // Native Settings remains inside the original game; do not intercept it with launcher UI.
+ if(data.status==='GAME_SETTINGS')return;
  if(data.status==='GUI_PAGE'){touchUI?.setMenu(!!data.page);return;}
  if(data.status==='LOG'){const m=/^Browse: Entry\.aao\?(disconnect|failed|closed)/i.exec(data.line);if(m&&serverSession()&&!(m[1].toLowerCase()==='closed'&&inServerTravel())){
   // Disconnect: the engine has left the server and shows its own main menu - the game keeps running there (Exit Game
@@ -2143,12 +2141,10 @@ function captureMouse(){if(document.pointerLockElement===screen||!screen.request
 document.addEventListener('pointerlockchange',()=>{const locked=document.pointerLockElement===screen;if(locked&&enterCount>=2)$('#gameHint').textContent='';else if(!locked&&gameRunning&&enterCount>=2)$('#gameHint').innerHTML=t('mouseHint');});
 function bindScreen(c){screen=c;
  c.addEventListener('keydown',ev=>{if(ev.metaKey)return;ev.preventDefault();
-  // F1 opens our scoreboard instead of the game's ScoreToggle (never put a // comment before code on this line: 7f58235
-  // swallowed the send below and no key reached the game from 22:22 to 23:2x on 4 Nov)
-  if(ev.code==='F1'&&gameRunning&&serverSession()){if(!ev.repeat)sbUI?.toggle();return;}
+  // Preserve game bindings, including F1; no HTML scoreboard intercept.
   send({kind:'key',code:ev.code,down:true,repeat:ev.repeat});
   if(ev.code==='Enter'&&!ev.repeat&&enterCount<2){enterCount++;if(enterCount>=2)$('#gameHint').innerHTML=t('mouseHint');else $('#gameHint').textContent=t('enterHint2');}});
- c.addEventListener('keyup',ev=>{ev.preventDefault();if(ev.code==='F1'&&gameRunning&&serverSession())return;send({kind:'key',code:ev.code,down:false});});
+ c.addEventListener('keyup',ev=>{ev.preventDefault();send({kind:'key',code:ev.code,down:false});});
  c.addEventListener('mousemove',ev=>{const p=toGame(ev);send({kind:'move',dx:ev.movementX,dy:ev.movementY,x:p.x,y:p.y});});
  c.addEventListener('mousedown',ev=>{c.focus();ev.preventDefault();captureMouse();send({kind:'button',button:ev.button,down:true});});
  c.addEventListener('mouseup',ev=>{ev.preventDefault();send({kind:'button',button:ev.button,down:false});});
@@ -2207,12 +2203,15 @@ var ideasUI=initIdeas({el,t,api,toast,ago,dateTime,open,closeAll,canStaff,flagIm
 // Ranked matchmaking (matchmaking.mjs): Ranked page, match found window, lobby / map veto, results, jacket panel.
 var mmUI=initMatchmaking({el,t,api,toast,go,showPage,mapThumbEl,flagImg,playerLink,countryName,nf,dateTime,launchGame,me:()=>me,lang:()=>lang,
  gameRunning:()=>gameRunning||running,musicVolume:()=>musicVolume(localSettings())});
-// In-game scoreboard (scoreboard.mjs, owner 4 Nov: like CS2, click a player for his card): F1 in the browser game on a
-// server opens it instead of the 2.8.5 scoreboard; the Scoreboard button in the game bar does the same (phones, mouse).
-var sbUI=initScoreboard({el,t,api,nf,flagImg,countryName,insignia,levelBadge:(...a)=>mmUI.levelBadge(...a),me:()=>me,
- inGame:()=>gameRunning&&!gameLeave&&serverSession(),address:()=>selectedTarget?.address,stage:()=>$('.game-stage'),
- openSettings:()=>openGameSettings(false),focusGame:()=>screen?.focus()});
-$('#scoreBtn')?.addEventListener('click',()=>sbUI.toggle());
+// Open the original native menu; its Score page is supplied by AAO285UI when installed.
+// F1 itself remains the user's original game binding (normally ScoreToggle).
+$('#scoreBtn')?.addEventListener('click',()=>{
+ if(!worker||!gameRunning||gameLeave)return;
+ screen?.focus();
+ const menuWorker=worker;
+ menuWorker.postMessage({kind:'key',code:'Escape',down:true,repeat:false});
+ setTimeout(()=>{if(worker===menuWorker)menuWorker.postMessage({kind:'key',code:'Escape',down:false});},50);
+});
 // Kill feed top right (kill-feed-ui.mjs, events from /api/kills) while the browser game is on a server.
 var kfUI=initKillFeed({el,api,me:()=>me,inGame:()=>gameRunning&&!gameLeave&&serverSession(),address:()=>selectedTarget?.address,stage:()=>$('.game-stage')});
 $('#gameBug').onclick=async()=>{document.exitPointerLock?.();const b=await gameSnapshot();bugUI.openReport({shotBlob:b});};

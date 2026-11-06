@@ -13,6 +13,16 @@ Only after the owner approves its look, apply the same visual style to **Weapon 
 in-game menu sections**. Preserve the game's existing navigation and bindings; exact F-key mappings must be
 verified rather than assumed. The in-game kill feed is deferred; it is no longer the automatic next task.
 
+### Scope clarification — 5 Nov 2026, global native menu
+
+The supplied in-game GUI design applies to the entire menu: Score, Weapon Class, Team, Map, Server Info,
+Match Stats, Help, tab buttons, bottom action bar, Disconnect and Exit Game. Scoreboard is the first review
+milestone, not the full scope. Preserve original actions and keyboard navigation.
+The Settings button gets the new visual style, but opens the ORIGINAL game settings/main-menu settings page;
+do not redirect that in-game button to the browser launcher settings. The original settings screens stay intact.
+All new menu layout and input hit areas must adapt to user-selected resolutions/aspect ratios and resolution
+changes. Verify normal and compact sizes, long names/full rosters, cards near screen edges and tab/action access.
+
 | # | Task (owner's words, short) | Who | Status | Notes |
 |---|---|---|---|---|
 | 1 | Fast grenade draw like 2.5, no "You are still busy initiating the last action" | PC (+MAC browser check) | **done** | Cause: Engine.dll UInput::ExecInputCommands 0.2 s block (one .rdata double, RVA 0x3bb738). Native: zero written at Engine.dll load (aao285-run.cs, Classic game.c; tested on the PC). Browser: same write in test-core.mjs (MAC: confirm the translated code reads it). Live 4 Nov 21:5x: desktop 0.2.1 (self-update), Classic 0.1.3, test-core.mjs. Owner: test the fast draw in the original game; MAC: test in the browser. |
