@@ -19,7 +19,10 @@ B. Launcher rebuild: no Home in the launcher; on start always a dedicated full-s
    owner's "25Assist Login" reference (our background, AAO285 / America's Army logo, "playable on Windows, Mac" with
    the Windows / Mac / Linux icons from the website, Discord + language top right, username / password, sign in <->
    register switch, forgot password, remember me); resizable / full screen.
-Status: starting A. Still open from before: owner's answers on the weapon bug; Score table deploy (1ae0531).
+Status: A committed 16a7f61 (deploy blocked by auto mode, needs the owner's explicit OK; static files only, clan flag needs
+   an aac-launcher restart). B committed (see git log): screenshots desktop + phone OK; launcher.js/launcher.html also carry
+   the merged Astra changes (favorites API in serve-isolated.py), so B goes live together with the Score table deploy +
+   launcher restart. Still open from before: owner's answers on the weapon bug; Score table deploy (1ae0531).
 
 **Current task (owner 6 Nov ~13:45: "wgraj profil i zrób tabele żeby wszystko działało wedle najnowszych rzeczy"):**
 - DONE: jacket live on play + aao285.gg/tracker (backup /root/backup-jacket-20261106124438, md5 checked).
