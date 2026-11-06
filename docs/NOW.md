@@ -19,4 +19,7 @@ whether Deathmatch / Scoreboard Preview should get the tracker key (official + t
 
 ## PC
 
-**Current task:** test the Deathmatch weapon-raise fix and MapVote after Move Out (DEVICE-LOG 6 Nov "Deathmatch: weapon raised after the class step").
+**Current task (owner, 6 Nov, screenshot):** launcher Servers list in the new style (blue slash title, full names, ★ OFFICIAL,
+N TICK badge, "map — mode" subtitle, icons); names: AAO285.gg | Public | MapVote, AAO285.gg | Coop, AAO285.gg | Deathmatch;
+Deathmatch official + tracked with its OWN stats (kept apart from team-mode stats). MAC: DM rifle bug stays yours.
+Status: in progress.
