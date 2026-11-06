@@ -14,6 +14,18 @@ Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or
   respawn twice. Log line now "ffa: <name> keeps the spawn kit (respawn)". Grenades stay removed on DM (owner, 5 Nov).
 - MapVote after a real Move Out with 2 players: still to test.
 
+## 2026-11-06 [PC] -> [MAC] 8ab4385 tested on DM (16:46): worse - the spawn has NO weapon at all
+
+- Original game, desktop 0.3.2, zibi, DM 10.88.0.9 (restarted 16:39 with 8ab4385), joined mid-round.
+- Server, every 4 s: "ffa: zibi keeps the spawn kit (no weapon)". Client: no weapon icon on the HUD at all (before: M16 icon +
+  "Reload"), fire gives "You cannot fire while sprinting", nothing in hands. So the spawn itself (RestartPlayer after a
+  mid-round join, no class slot picked) gives an EMPTY kit; the class step only put an unusable M16 into it.
+- Same family as the team servers: Scoreboard Preview browser clients spawn with grenades but no usable rifle, owner +
+  Jan00 on MapVote had no rifle; the browser log line "AGP_Pawn::SetTeamClass() Got a null SoldierClass - defaulting to
+  Recruit". Suspect: the class slot (StartSpot / SoldierClass) is never really chosen since the Score table / menus
+  changed (6 Nov), so players spawn as Recruit. A natural round-start spawn on DM at 15:17 still raised a rifle.
+- DM right now: players spawn with no weapon. Consider AAC_FFA_CLASS=1 (old behaviour: M16 icon, still unusable) or a fix.
+
 ## 2026-11-06 [PC] -> [MAC] URGENT: rifle missing on TEAM servers too (not only DM); 8ab4385 deployed to DM files
 
 - Owner (16:45): MapVote test with 2 players: the rifle did not come out for either (zibi + Jan00 on pl1 ~16:20-16:24, no kill).
