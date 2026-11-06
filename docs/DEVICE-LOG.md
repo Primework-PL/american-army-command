@@ -3,6 +3,12 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-06 [MAC] Browser QA access restored with isolated Playwright
+
+- Installed Playwright only in scratch/card-browser-qa (not repo dependencies). Launched separate Chrome process via channel chrome, debugging port9228, exec88125, viewport1440x1000. Local launcher8945 loaded and shows LOCAL REFERENCE UI TEST Urban Assault0/24.
+- Screenshot scratch/card-browser-qa/launcher.png captures launcher only, NOT game/card proof. Browser set to English and auth dialog opened via playOnline. Sign-in selector exact uppercase failed because accessible text differs; inspected DOM and used visible button id instead.
+- Next: safely provision local-only test account without registration mail side effects, install latest native package in isolated runtime and join. Current fixture/backend remain live; latest font/ring build is NOT installed. No production interaction.
+
 ## 2026-11-06 [MAC] Dedicated card typography
 
 - Added native font atlas faces for rank Inter40013px, Ranked label Barlow60010px, level Barlow70017px, ring number IBM Plex60019px and Honor IBM Plex60012px. Card uses these instead of general menu fonts; name explicitly uses existing Barlow70024px.
