@@ -286,6 +286,7 @@ body.scrolled .pblur{opacity:var(--sc,1)}
 .legal-doc h1{margin:0 0 10px;font:700 clamp(40px,5vw,60px)/1 var(--aac-font-display);text-transform:uppercase;letter-spacing:.01em;color:var(--aac-text)}
 .legal-doc .updated{margin:0 0 28px;font:500 13px/1.4 var(--aac-font-data);letter-spacing:.06em;color:var(--aac-muted)}
 .legal-doc h2{margin:36px 0 10px;font:700 22px/1.15 var(--aac-font-display);letter-spacing:.06em;text-transform:uppercase;color:var(--aac-text)}
+.legal-doc h3{margin:22px 0 8px;font:700 17px/1.2 var(--aac-font-display);letter-spacing:.04em;color:var(--aac-text)}
 .legal-doc p,.legal-doc li{font-size:16px;line-height:1.7;color:var(--aac-text-body)}
 .legal-doc p{margin:0 0 14px}
 .legal-doc ul{margin:0 0 14px;padding-left:22px}
