@@ -3,6 +3,12 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-06 [MAC] Native card tracker payload from authoritative all-time totals
+
+- Stats.card_totals returns only kills/deaths/kd using the tracker's existing totals and legacy rules; no history returns None. Existing authenticated /api/game/identity response now includes this tracker payload for the resolved socket/PAC account, never the supplied nickname. No friends/history/private profile fields added.
+- Test confirms parity with existing tracker after rename, rejection of old name and absent history. Initial missing-history assertion used a populated fixture; corrected to a new explicitly empty account. Root npm test PASS /tmp/aac-card-totals-tests.log; Python compilation/diff check PASS.
+- Native replication of these totals and tile rendering remain to implement; this is not a completed tracker integration. Backend not restarted/deployed; runtime visual differences unchanged.
+
 ## 2026-11-06 [MAC] Authenticated profile identity reaches native UI state
 
 - Added replicated PlayerRow.AccountName with authority-only SetAccount and read-only GetAccount. UpdatePlayer clears account together with country when a slot changes PRI or becomes empty.

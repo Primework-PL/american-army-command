@@ -42,3 +42,13 @@ try:st.player('Konrad');raise SystemExit('old name still resolves')
 except Exception as e:assert getattr(e,'status',0)==404
 b=Accounts(os.path.join(d,'a.json'));assert b.user(tk)['nameHistory'][0]['name']=='Konrad' and b.user(tk)['id']==ids['Konrad']
 print('PASS stats API: empty store gives empty answers; player jacket, ranking players/ranks/clans with periods, country and map filters, clan profile, name history across renames')
+
+# Native cards share all-time totals and never substitute score points or stale names.
+a.register('CardEmpty','haslo1234')
+assert st.card_totals('CardEmpty') is None
+card=st.card_totals('[AAC]Konrad')
+assert card=={k:st.player('[AAC]Konrad')['stats'][k] for k in ('kills','deaths','kd')}
+assert card['kills']==3412 and card['deaths']==2180
+try:st.card_totals('Konrad');raise AssertionError('old display name resolved')
+except Exception as e:assert getattr(e,'status',0)==404
+print('PASS native card totals: account identity, missing history, tracker parity')

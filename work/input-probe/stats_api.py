@@ -118,6 +118,20 @@ class Stats:
                 'rank':{k:s['rank'][k] for k in ('name','abbr','icon')},'kills':t['kills'],'deaths':t['deaths'],'kd':s['kd'],
                 'score':t['score'],'seconds':t['seconds'],'indicators':s['indicators']}
 
+    def card_totals(self,name):
+        """Small all-time payload for native cards; absent history is not a zero-result match.
+
+        Use the same totals and legacy handling as the tracker, without profile views,
+        match history, friends, or other unrelated account data.
+        """
+        u=self._user(name);rec=self._rec(u)
+        if not rec:return None
+        t=self._totals(rec)
+        if not (t['rounds'] or t['seconds']):return None
+        s=self._legacy(aac_stats.summary(t),rec)
+        if s.get('kills') is None or s.get('deaths') is None:return None
+        return {key:s[key] for key in ('kills','deaths','kd')}
+
     def player(self,name,now=None):
         now=now or time.time();u=self._user(name);rec=self._rec(u) or {};t=self._totals(rec)
         pid=self.accounts.account_id(u);clan=self._clan_of(pid)
