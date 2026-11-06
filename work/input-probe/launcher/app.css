@@ -1453,3 +1453,4 @@ body.gate .topbar{justify-content:flex-end}body.gate .topbar nav{margin-left:aut
 #gate:has(#auth .reg-only:not(.hidden)) .gate-word{height:44px}
 #gate:has(#auth .reg-only:not(.hidden)){justify-content:flex-start;gap:16px}
 .gate-eyebrow img{height:26px}
+.gate-home{display:flex;flex-direction:column;align-items:center;gap:10px;text-decoration:none}.gate-home:focus-visible{outline:2px solid var(--aac-gold);outline-offset:6px;border-radius:12px}

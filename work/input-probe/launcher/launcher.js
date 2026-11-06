@@ -677,7 +677,7 @@ document.addEventListener('click',e=>{if(e.target.closest('#hubSignOut')){e.prev
  const hb=e.target.closest('[data-hub]');if(hb){e.preventDefault();
   // Discord opens our server straight away once the invite link is set; until then the Discord window explains it.
   if(hb.dataset.hub==='discordModal'&&!isPlaceholder(PROJECT_LINKS.discordInvite)){const u=PROJECT_LINKS.discordInvite;window.open(/^https?:/.test(u)?u:'https://'+u,'_blank','noopener');return;}
-  open(hb.dataset.hub);return;}if(e.target.closest('#hubHome,#hubHomeTop')){e.preventDefault();if(me)open('play');return;}
+  open(hb.dataset.hub);return;}
  const o=e.target.closest('[data-open]');if(o){e.preventDefault();if(['profile','friends','settings','myBugs','bugInbox','chat'].includes(o.dataset.open)&&!me){afterAuth=o.dataset.open;return open('auth');}open(o.dataset.open);return;}
  if(e.target.closest('[data-close]'))closeAll();if(e.target.classList.contains('overlay')&&!gameRunning&&!(hubOn&&HUB_SECTIONS.includes(e.target.id.replace(/Overlay$/,''))))closeAll();
  if(!e.target.closest('#userMenu')&&!e.target.closest('#userButton'))$('#userMenu').classList.add('hidden');});
