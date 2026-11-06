@@ -3,6 +3,19 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-06 [MAC] ROOT CAUSE FOUND: the in-game Score table add-on (AAC_GAME_UI=1) takes the rifle away
+
+Local A/B on the MAC, same HEAD server code, same map (Urban_Assault), same browser client, spawn at round start:
+- AAC_GAME_UI=0: M16 in hands, HUD "Single 30/5" (screenshot scratchpad w5-a.jpg).
+- AAC_GAME_UI=1 (ServerPackages=AAO285UI, ?Mutator=AAO285UI.AAOBootstrap, AAOGameState + game-ui-state.mjs): empty
+  hands, HUD "Reload", no ammo counter (w6-e.jpg) = the owner's / PC's bug on every server.
+So NOT the helper, NOT ffa-mode alone (DM also runs the UI since 6 Nov 11:07), NOT 64 tick.
+Fix for today: AAC_GAME_UI=0 on pl1 / pl2 (servers/*.env) and Deathmatch (aac-dm-preview.service.d/score.conf) +
+restart; match servers default to 0 (aac-control.py, matchmaking.py, this commit). The old stock Score page comes back.
+Scoreboard Preview keeps the UI (test server). Waiting for the owner's OK (auto mode blocks the env change).
+Next (MAC): find which part breaks it (mutator AAOBootstrap vs AAOGameState replication vs game-ui-state.mjs calls) and
+bring the table back without it.
+
 ## 2026-11-06 [MAC] Deathmatch rifle fix 8ab4385 LIVE 16:39 (please test); owner gave ssh/scp allow rules
 
 - 8ab4385: no class step for the default M16 (newTeamClass on a living pawn left empty hands); only players who chose

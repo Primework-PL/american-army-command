@@ -9,7 +9,7 @@ History belongs in DEVICE-LOG; this file is only "where are we right now" so a c
 
 ## MAC
 
-**CRITICAL rifle:** DM fix 8ab4385 LIVE 16:39 (DM restarted alone). Waiting for the owner / PC test on DM and MapVote.
+**CRITICAL rifle: ROOT CAUSE = Game UI (AAC_GAME_UI=1), proven by local A/B.** Fix = AAC_GAME_UI=0 on pl1/pl2/DM + restart; waiting for the owner's OK. Then find the exact part of AAO285UI.
 
 
 **Current task:** none in progress (6 Nov ~16:40). Today's work is live: see DEVICE-LOG 6 Nov "Weapon stuck readying fixed".
