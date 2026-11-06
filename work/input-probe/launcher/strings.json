@@ -4982,5 +4982,9 @@
  "jkDmApart": {
   "en": "Counted apart from the team modes",
   "pl": "Liczone osobno od trybów drużynowych"
+ },
+ "jkNoRankedYet": {
+  "en": "No ranked yet",
+  "pl": "Jeszcze bez Ranked"
  }
 }

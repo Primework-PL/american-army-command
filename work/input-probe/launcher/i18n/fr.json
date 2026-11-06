@@ -1837,5 +1837,6 @@
 "kindCoop":"Jeu en équipe",
 "kindFfa":"Chacun pour soi",
 "kindTest":"Tests et développement",
-"srvTickHint":"Tickrate du serveur : {n} mises à jour par seconde"
+"srvTickHint":"Tickrate du serveur : {n} mises à jour par seconde",
+"jkNoRankedYet":"Pas encore de classé"
 }

@@ -36,7 +36,7 @@ export const PAC_KEYS=['pacTab','pacLead','pacSearchPh','pacClean','pacCheater',
 // Comments on the jacket (comments.py): read by everyone, written in the launcher by signed-in players.
 export const COMMENT_KEYS=['cmTitle','cmEmpty','cmPlaceholder','cmSend','cmDelete','cmReport','cmReported','cmSignIn'];TRACKER_KEYS.push(...COMMENT_KEYS);
 // Tabbed jacket (5 Nov 2026): tabs, public / matchmaking cards, medal book, map medals, friends.
-export const JACKET_KEYS=['back','jkTabDM','jkDmNone','jkDmWins','jkPodiums','jkBestMatch','jkKillsMatch','jkPlace','jkDmRecent','jkDmMaps','jkDmAll','jkHsRate','jkDmApart','jkInTracker','jkTimePlayed','jkHonorProg','jkHonorMax','jkTabOverview','jkTabStats','jkTabMatches','jkTabMedals','jkTabMaps','jkTabFriends','jkPublic','jkMM','jkMMNone','jkPlacementLeft',
+export const JACKET_KEYS=['back','jkNoRankedYet','jkTabDM','jkDmNone','jkDmWins','jkPodiums','jkBestMatch','jkKillsMatch','jkPlace','jkDmRecent','jkDmMaps','jkDmAll','jkHsRate','jkDmApart','jkInTracker','jkTimePlayed','jkHonorProg','jkHonorMax','jkTabOverview','jkTabStats','jkTabMatches','jkTabMedals','jkTabMaps','jkTabFriends','jkPublic','jkMM','jkMMNone','jkPlacementLeft',
  'jkRecent','jkFullHistory','jkRankedMatches','jkEarned','jkNextTier','jkComplete','jkMapMedals','jkMapRounds','jkNoFriends','jkLast','jkPeak','jkMedalsCount',
  'jkRounds','jkHours','jkTrackerPos','jkWin','jkLoss','jkDraw','jkModeLevel','jkMoreSoon',
  'jkHeadshots','jkGrenadeKills','jkBestRound','jkMultiRounds','jkObjectives','jkWins','jkCatAll','jkCatCombat','jkCatObjectives','jkCatCareer','jkMapStars',
@@ -390,11 +390,7 @@ export function createTrackerUI(ctx){
    st.appendChild(tip);sub.appendChild(st);}
   who.append(nm,...(banLine?[banLine]:[]),sub);
   const right=el('div','jk-rankbox');
-  // rank + honor: the honor strip below the name row (owner, 6 Nov 2026), so no second rank chip here
-  {const rk=el('div','jk-rk');const tx=el('div');
-   if(best){const [mode,r]=best;tx.append(el('div','jk-rt',nf(r.elo)+' Elo'),el('div','label jk-rl',t('jkModeLevel',{m:mode,l:r.level})+(rd?.season?.name?' · '+rd.season.name:'')),meterEl(r.level*10,'var(--aac-gold)'));rk.append(ring(r.level),tx);}
-   else{const pl=modes.find(([,r])=>r.matches>0);tx.append(i18nEl('div','jk-rt','jkMM'),el('div','label jk-rl',pl?t('jkPlacementLeft',{n:pl[1].placementLeft,m:pl[0]}):t('jkMMNone')));rk.append(ring(0),tx);}
-   right.appendChild(rk);}
+  // no rank / matchmaking chip here (owner, 6 Nov 2026): honor is the strip below, matchmaking is its own card
   {const a2=el('div','jk-actions');a2.append(...acts.childNodes);right.appendChild(a2);}
   idrow.append(avBox,who,right);
   const TABS=[ ['overview','jkTabOverview'],['stats','jkTabStats'],['matches','jkTabMatches'],['deathmatch','jkTabDM',p.ffa?String(p.ffa.matches):''],['medals','jkTabMedals',earnedN+' / '+book.length],['maps','jkTabMaps',String(p.maps.length)],['friends','jkTabFriends',String((p.friends||[]).length)]];
@@ -435,10 +431,10 @@ export function createTrackerUI(ctx){
   {const big=el('div','jk-big');const tx=el('div');const hn=el('div','jk-mapn',t('honorN',{n:s.honor.level})+(s.honor.need?' · '+Math.floor(s.honor.percent)+'%':''));hn.title=s.honor.need?t('jkHonorProg',{n:nf(s.honor.toGo),h:s.honor.level+1}):t('jkHonorMax');
    tx.append(el('div','jk-bign',s.rank.name),hn);big.append(insignia(s.rank,52),tx);
    pubCard.append(big,kv4([[String(s.honor.level),'honor'],[p.tracked?fmtKD(s.kd):'-','kdLabel'],[nf(Math.round(s.hours))+' h','jkHours']]));}
-  const mmCard=card('jk-mode mm','jkMM',el('span','label',(rd?.season?.name||'')+' · 5v5 / 4v4 / 1v1'));
+  const mmCard=card('jk-mode mm','jkMM',el('span','label',rd?.season?.name||''));
   {const big=el('div','jk-big');const tx=el('div');
    if(best){const [mode,r]=best;tx.append(el('div','jk-bign mono',nf(r.elo)),el('div','jk-mapn',t('jkModeLevel',{m:mode,l:r.level})+(r.peak?' · '+t('jkPeak',{n:nf(r.peak)}):'')));big.append(ring(r.level,58),tx);}
-   else{const pl=modes.find(([,r])=>r.matches>0);tx.append(i18nEl('div','jk-bign','jkMMNone'),el('div','jk-mapn',pl?t('jkPlacementLeft',{n:pl[1].placementLeft,m:pl[0]}):''));big.append(ring(0,58),tx);}
+   else{tx.append(i18nEl('div','jk-bign sm','jkNoRankedYet'));big.append(ring(0,58),tx);}   // one short line (owner, 6 Nov 2026)
    const mmM=mmR.reduce((a,r)=>a+(r.matches||0),0),mmW=mmR.reduce((a,r)=>a+(r.wins||0),0);
    const mk=((rd?.matches)||[]).reduce((a,m)=>a+(m.kills||0),0),md=((rd?.matches)||[]).reduce((a,m)=>a+(m.deaths||0),0);
    const k=kv4([[nf(mmM),'tkrMatches'],[mmM?Math.round(100*mmW/mmM)+'%':'-','jkWinRate'],[md||mk?fmtKD(md?mk/md:mk):'-','kdLabel']]);

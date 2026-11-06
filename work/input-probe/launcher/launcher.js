@@ -584,6 +584,9 @@ function renderDetail(){const s=servers.find(x=>x.id===selectedServer);$('#serve
 let running=false;
 $('#sbFavorites').onclick=()=>{sbFilter.favorites=!sbFilter.favorites;renderServers();};
 $('#sdFavorite').onclick=toggleServerFavorite;
+// Logos (owner, 6 Nov 2026): signed out they open aao285.gg (the sign-in screen); signed in they go to the launcher's
+// start page, Servers
+document.addEventListener('click',e=>{const a=e.target.closest('.topbar .logo, #hubHome');if(!a||!me)return;e.preventDefault();if(location.hash)history.replaceState(null,'',location.pathname+location.search);closeAll();hidePages();open('play');});
 $('#sbSearch').oninput=e=>{sbFilter.q=e.target.value;renderServers();};
 
 $('#sbRefresh').onclick=async()=>{const b=$('#sbRefresh');if(b.classList.contains('spin'))return;b.classList.add('spin');const t=Date.now();try{await refreshServers();}finally{setTimeout(()=>b.classList.remove('spin'),Math.max(0,600-(Date.now()-t)));}};

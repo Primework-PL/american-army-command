@@ -1837,5 +1837,6 @@
 "kindCoop":"Teamspiel",
 "kindFfa":"Jeder gegen jeden",
 "kindTest":"Test & Entwicklung",
-"srvTickHint":"Server-Tickrate: {n} Updates pro Sekunde"
+"srvTickHint":"Server-Tickrate: {n} Updates pro Sekunde",
+"jkNoRankedYet":"Noch kein Ranked"
 }

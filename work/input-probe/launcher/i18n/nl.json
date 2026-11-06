@@ -1837,5 +1837,6 @@
 "kindCoop":"Teamspel",
 "kindFfa":"Ieder voor zich",
 "kindTest":"Test & ontwikkeling",
-"srvTickHint":"Server-tickrate: {n} updates per seconde"
+"srvTickHint":"Server-tickrate: {n} updates per seconde",
+"jkNoRankedYet":"Nog geen ranked"
 }

@@ -1837,5 +1837,6 @@
 "kindCoop":"Týmová hra",
 "kindFfa":"Každý proti každému",
 "kindTest":"Testování a vývoj",
-"srvTickHint":"Tickrate serveru: {n} aktualizací za sekundu"
+"srvTickHint":"Tickrate serveru: {n} aktualizací za sekundu",
+"jkNoRankedYet":"Zatím žádný ranked"
 }

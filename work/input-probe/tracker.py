@@ -31,7 +31,14 @@ CUM_KEYS={'total':'score','kills':'kills','deaths':'deaths','objectives':'object
           'hs':'headshots','gren':'grenadeKills','k3':'multi3','k5':'multi5','k10':'multi10',
           # deathmatch kills / deaths from the kill feed (round-stats.mjs fk / fd): in a free-for-all everyone is on one team, so
           # the engine's own _cumKills do not count them
-          'fk':'ffaKills','fd':'ffaDeaths'}
+          'fk':'ffaKills','fd':'ffaDeaths',
+          # kills / deaths on every server from the kill feed (round-stats.mjs kl / dt; owner, 6 Nov 2026): the engine's
+          # _cumKills / _cumDeaths / _cumTotal stay 0 without the original Army stats servers, only _cumRounds moves
+          'kl':'feedKills','dt':'feedDeaths'}
+# This round's score counters (aa-server.mjs report 'round': Score_Total / Objectives / Leadership / ROE). They start again
+# at 0 every round, so they are added as differences between reads; a drop to 0 (or a new round) starts from the new value.
+# Used only while the engine's own _cum counter for the same field gives nothing.
+ROUND_KEYS={'total':'score','objectives':'objectives','leadership':'leader','roe':'roe'}
 FFA_MATCHES_KEPT=20
 
 def _day(ts):return datetime.datetime.fromtimestamp(ts,datetime.timezone.utc).strftime('%Y-%m-%d')
@@ -72,12 +79,22 @@ class Tracker:
                 if not pid:continue
                 key=(server,pid);seen.add(key)
                 cum={k:int((p.get('cum') or {}).get(k,0) or 0) for k in CUM_KEYS}
-                prev=self.last.get(key);self.last[key]={'at':now,'cum':cum,'map':map_name}
+                rnd={k:int((p.get('round') or {}).get(k,0) or 0) for k in ROUND_KEYS} if isinstance(p.get('round'),dict) else None
+                prev=self.last.get(key);self.last[key]={'at':now,'cum':cum,'map':map_name,'round':rnd}
                 if not prev or prev['map']!=map_name or any(cum[k]<prev['cum'][k] for k in CUM_KEYS):
                     self.round[key]={'at':now,'score':0,'kills':0,'deaths':0,'seconds':0}
                     continue
                 gain={CUM_KEYS[k]:cum[k]-prev['cum'][k] for k in CUM_KEYS} if counting else {}
                 if not ffa:gain.pop('ffaKills',None);gain.pop('ffaDeaths',None)
+                if counting:
+                    fk=gain.pop('feedKills',0);fd=gain.pop('feedDeaths',0)
+                    if not gain.get('kills'):gain['kills']=fk
+                    if not gain.get('deaths'):gain['deaths']=fd
+                    pr=prev.get('round')
+                    if rnd is not None and pr is not None:
+                        new_round=rnd['total']<pr['total'] and (rnd['total']==0 or gain.get('rounds',0)>0)
+                        for k,name in ROUND_KEYS.items():
+                            if not gain.get(name):gain[name]=rnd[k] if new_round else rnd[k]-pr[k]
                 seconds=max(0,min(MAX_GAP,int(now-prev['at'])))
                 rec=self.stats.data['players'].setdefault(pid,{})
                 if rec.get('legacy') and not getattr(self.stats,'legacy',False):

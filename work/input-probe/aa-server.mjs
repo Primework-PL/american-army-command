@@ -202,6 +202,7 @@ control.fetchClass(address);control.startHttp();
 // the game shows on its scoreboard and used for Honor) are read with console queries and posted to the launcher backend
 // (tracker.py adds the differences to the players' jackets; it applies the minimum-players rule). Needs AAC_TRACKER_KEY.
 const trackerKey=serverKey,trackerUrl=process.env.AAC_TRACKER_URL||'http://127.0.0.1:8767/api/tracker';
+const ROUND=[['Score_Total','total'],['Score_Objectives','objectives'],['Score_Leadership','leadership'],['Score_ROE','roe']];
 const CUM={_cumTotal:'total',_cumKills:'kills',_cumDeaths:'deaths',_cumObjectives:'objectives',_cumLeadership:'leadership',_cumWins:'wins',_cumROE:'roe',_cumRounds:'rounds'};
 const readProp=(cls,prop)=>{const r=session.exec('GETALL '+cls+' '+prop);const out=new Map();if(!r.ok)return out;
  const seen=new Map();
@@ -210,9 +211,13 @@ const readProp=(cls,prop)=>{const r=session.exec('GETALL '+cls+' '+prop);const o
  for(const line of r.lines){const m=/^\d+\) (\w+) (\S+)\.(\w+) = (.*)$/.exec(line);if(m&&m[1]!=='Class'&&m[3]===prop){const n=seen.get(m[2])||0;seen.set(m[2],n+1);out.set(m[2]+'#'+n,m[4]);}}return out;};
 const trackerRead=()=>{const names=readProp('PlayerReplicationInfo','PlayerName');if(!names.size)return null;
  const spec=readProp('PlayerReplicationInfo','bIsSpectator'),bot=readProp('PlayerReplicationInfo','bBot');const cum={};for(const k of Object.keys(CUM))cum[k]=readProp('PlayerReplicationInfo',k);
+ // this round's score counters (owner, 6 Nov 2026): the engine's _cum* totals stay 0 without the Army stats servers, the
+ // Score_* fields of the running round do count; they start again at 0 every round (tracker.py adds them round by round)
+ const rnd={};for(const [k,key] of ROUND)rnd[key]=readProp('PlayerReplicationInfo',k);
  const title=[...readProp('LevelInfo','Title').entries()].filter(([o])=>!/^Entry\./i.test(o)).map(([,v])=>v)[0]||map.replace(/_/g,' ');
  const players=[...names.entries()].filter(([o])=>!/^Entry\./i.test(o)).map(([o,name])=>({name:name.trim(),spectator:spec.get(o)==='True',bot:bot.get(o)==='True',
-  cum:{...Object.fromEntries(Object.entries(CUM).map(([k,key])=>[key,Number(cum[k].get(o))||0])),...(({best,...c})=>c)(roundStats.of(name.trim()))},best:roundStats.of(name.trim()).best}));
+  cum:{...Object.fromEntries(Object.entries(CUM).map(([k,key])=>[key,Number(cum[k].get(o))||0])),...(({best,...c})=>c)(roundStats.of(name.trim()))},best:roundStats.of(name.trim()).best,
+  round:Object.fromEntries(ROUND.map(([,key])=>[key,Number(rnd[key].get(o))||0]))}));
  // mode 'ffa': a deathmatch server; tracker.py keeps its stats apart (owner, 6 Nov 2026)
  return {server:serverName,address,map:title,players,config:control.publishInfo().config,...(ffaOn()?{mode:'ffa'}:{})};};
 if(trackerKey)setInterval(async()=>{try{const report=trackerRead();if(!report||!report.players.length)return;

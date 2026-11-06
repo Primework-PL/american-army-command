@@ -1837,5 +1837,6 @@
 "kindCoop":"Timska igra",
 "kindFfa":"Svatko za sebe",
 "kindTest":"Testiranje i razvoj",
-"srvTickHint":"Tickrate servera: {n} osvježavanja u sekundi"
+"srvTickHint":"Tickrate servera: {n} osvježavanja u sekundi",
+"jkNoRankedYet":"Još nema rankeda"
 }

@@ -1837,5 +1837,6 @@
 "kindCoop":"Juego en equipo",
 "kindFfa":"Todos contra todos",
 "kindTest":"Pruebas y desarrollo",
-"srvTickHint":"Tickrate del servidor: {n} actualizaciones por segundo"
+"srvTickHint":"Tickrate del servidor: {n} actualizaciones por segundo",
+"jkNoRankedYet":"Sin ranked aún"
 }
