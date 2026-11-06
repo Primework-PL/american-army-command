@@ -1875,5 +1875,20 @@
 "resNextJoin":"Enregistré. Le jeu passera à {r} à la prochaine connexion.",
 "fsBlocked":"Le navigateur n'a pas autorisé le plein écran ici : utilise le bouton plein écran de la barre du jeu.",
 "resInGame":"Dans le navigateur, la résolution se règle dans Réglages > Vidéo (AAO285) et s'applique à la prochaine connexion.",
-"loadStalledText":"Le jeu ne répond plus depuis 90 secondes au démarrage. Appuie sur Annuler pour revenir au launcher, puis rejoins à nouveau ; si cela se reproduit, signale un bug."
+"loadStalledText":"Le jeu ne répond plus depuis 90 secondes au démarrage. Appuie sur Annuler pour revenir au launcher, puis rejoins à nouveau ; si cela se reproduit, signale un bug.",
+"voiceGroup":"Voix d’équipe",
+"voiceLabel":"Chat vocal",
+"voiceHint":"Parle avec ton équipe pendant la partie. Ta voix ne va qu’aux joueurs de ton équipe, en direct, jamais enregistrée. Désactivé par défaut.",
+"voicePtt":"Appuyer pour parler (V)",
+"voiceOpen":"Micro ouvert",
+"voiceMic":"Microphone",
+"voiceMicHint":"Les noms apparaissent après que le navigateur a demandé le micro une fois.",
+"voiceJoining":"Voix : connexion…",
+"voiceHoldV":"Maintiens V pour parler",
+"voiceTalking":"Tu parles",
+"voiceMicOn":"Micro activé",
+"voiceStaffMute":"Voix : coupée par l’équipe",
+"voiceNoTeam":"Voix : choisis une équipe",
+"voiceMicDenied":"Voix : micro non autorisé",
+"voiceError":"Voix : {msg}"
 }

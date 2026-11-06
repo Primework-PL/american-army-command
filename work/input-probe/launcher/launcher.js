@@ -8,6 +8,7 @@ import {initClans} from './clans.mjs';
 import {initBugs} from './bugs.mjs';
 import {initIdeas} from './ideas.mjs';
 import {initKillFeed} from './kill-feed-ui.mjs';
+import {initVoice,listMicrophones} from './voice.mjs';
 import {initMatchmaking} from './matchmaking.mjs';
 import {initMobileApp} from './mobile-app.mjs';
 import {initOfflineFiles} from './offline-files.mjs';
@@ -832,7 +833,7 @@ function refreshOpts(){const hz=Number(window.aao285Desktop?.displayHz||0)||Numb
 function resolutionOpts(){const own=screenRes();const lbl=v=>v.replace('x',' × ')+({'1920x1080':' (Full HD)','2560x1440':' (2K)','3840x2160':' (4K)','3440x1440':' (21:9)','2560x1080':' (21:9)'}[v]||'');
  return [['auto',t('resAuto',{r:autoRes().replace('x',' × ')})],...(own&&!RESOLUTIONS.includes(own)?[[own,t('resolutionScreen',{r:own.replace('x',' × ')})]]:[]),...RESOLUTIONS.map(v=>[v,v==='1024x768'?'resolutionDefault':v===own?t('resolutionScreen',{r:lbl(v)}):lbl(v)]),['ini','from_armyops_ini']];}
 const DEFAULTS={hudOpacity:1,hudAmmo:true,hudWeapon:true,hudGrenades:true,hudHealth:true,hudMedical:true,hudCompass:true,hudRadar:true,hudTimer:true,hudObjectives:true,renderer:'auto',refreshRate:'auto',resolution:'auto',displayMode:'auto',fpsLimit:'auto',textureQuality:'high',brightness:1,contrast:1,gamma:1,
- audioDevice:'',speakerLayout:'stereo',sampleRate:'auto',audioLatency:'balanced',masterVolume:1,effectsVolume:1,musicVolume:1,muteInBackground:true,
+ audioDevice:'',speakerLayout:'stereo',sampleRate:'auto',audioLatency:'balanced',masterVolume:1,effectsVolume:1,musicVolume:1,muteInBackground:true,voiceMode:'off',voiceMic:'',
  mouseSensitivity:3,invertMouse:false,rawMouse:true,lockKeys:true,serverRefresh:'1',fpsBar:true,fpsOverlay:true,networkSpeed:'standard',
  graphicsPreset:'balanced',renderScale:0.7,mobileSetup:false};
 // Phones and tablets (owner 4 Nov): a mobile performance profile and a trimmed Settings panel; desktop is unchanged.
@@ -899,6 +900,10 @@ const SETTINGS_TABS=[
    {k:'speakerLayout',web:true,type:'seg',label:'speaker_layout',hint:'4_0_and_5_1_work_when_the_card_reports_that_many',opts:[['stereo','Stereo'],['hrtf','3d_phones'],['quad','4.0'],['surround51','5.1']]},
    {k:'sampleRate',web:true,type:'select',label:'sample_rate',hint:'change_only_if_you_hear_crackling_or_sound_plays',opts:[['auto','sampleRateAuto'],['44100','44,100 Hz'],['48000','48,000 Hz']]},
    {k:'audioLatency',web:true,type:'seg',label:'audio_latency',hint:'low_reacts_faster_but_may_crackle_on_weaker_hard',opts:[['low','low'],['balanced','balanced']]}]},
+  // Team voice (voice.mjs, docs/VOICE-PLAN.md): off until the player turns it on; push-to-talk V or an open mic.
+  {h:'voiceGroup',rows:[
+   {k:'voiceMode',type:'seg',label:'voiceLabel',hint:'voiceHint',opts:[['off','off'],['ptt','voicePtt'],['open','voiceOpen']],onpick:v=>{if(v!=='off')listMics(getField('voiceMic'));}},
+   {k:'voiceMic',type:'select',label:'voiceMic',hint:'voiceMicHint',opts:[['','system_default']]}]},
   {h:'volume',rows:[
    {k:'masterVolume',type:'range',label:'master_volume',hint:'above_1_0_sound_is_amplified_like_in_the_old_lau',min:0,max:2,step:.1,fmt:fix(1)},
    {k:'effectsVolume',type:'range',label:'effects_and_weapons',hint:'shots_footsteps_explosions_and_radio_calls',min:0,max:1,step:.05,fmt:pct},
@@ -980,8 +985,14 @@ async function loadSettingsForm(){if(MOBILE&&!viewAs&&!localSettings().mobileSet
  if(MOBILE){const o=normalizeLayout(savedTouchLayout()).opts;setField('touchLook',o.look);setField('touchAim',o.aim);setField('touchGyro',o.gyro);setField('touchGyroSens',o.gyroSens);setField('uiLanguage',lang);
   if(!$('#settingsNav [data-tab="'+settingsTab+'"]'))settingsTab='video';}
  showSettingsTab(settingsTab);
+ if($('#voiceMic'))listMics(s.voiceMic,false);
  if(MOBILE&&!$('#audioDevice'))return;// phones: no sound card rows
  if((CAN_SINK&&!NATIVE_SET)){await listAudioDevices(s.audioDevice);probeAudioDevice();}else probeAudioDevice();}
+// Microphones for team voice: names need the one-time mic permission; asked only when the player turns voice on.
+async function listMics(want,ask=true){const sel=$('#voiceMic');if(!sel||MOBILE&&!$('#voiceMode'))return;let devs=await listMicrophones();
+ if(ask&&!devs.some(d=>d.label)&&navigator.mediaDevices?.getUserMedia){try{const st=await navigator.mediaDevices.getUserMedia({audio:true});st.getTracks().forEach(x=>x.stop());devs=await listMicrophones();}catch{}}
+ sel.replaceChildren(Object.assign(i18nEl('option','','system_default'),{value:''}));for(const d of devs.filter(d=>d.label))sel.appendChild(Object.assign(el('option','',d.label),{value:d.deviceId}));
+ setField('voiceMic',want??sel.value);}
 function showIni(name){if(iniTab)iniDraft[iniTab]=$('#iniText').value;iniTab=name;$('#iniText').value=iniDraft[name]||'';$('#iniLabel').textContent=t('iniContents',{f:name});
  $$('.ini-tabs [data-ini]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.ini===name)));}
 $$('.ini-tabs [data-ini]').forEach(b=>b.onclick=()=>showIni(b.dataset.ini));
@@ -997,7 +1008,7 @@ $('#settingsSave').onclick=async()=>{if(viewAs)return toast(t('vaReadOnly'));ini
   const o={look:getField('touchLook'),aim:getField('touchAim'),gyro:getField('touchGyro'),gyroSens:getField('touchGyroSens')};
   if(Object.keys(o).some(k=>o[k]!==l.opts[k])){Object.assign(l.opts,o);saveTouchLayout(l,true);touchUI?.setLayout(l);}}
  {const was=me?.settings||JSON.parse(localStorage.getItem('aaSettings')||'{}');if(['displayMode','resolution','refreshRate'].some(k=>(s[k]??'auto')!==(was[k]??'auto')))localStorage.setItem('aaNativeDisplay','1');}
- try{if(me){await api('settings',s);await refreshMe();}else localStorage.setItem('aaSettings',JSON.stringify(s));applyLiveSettings();closeAll();}catch(err){$('#settingsError').textContent=err.message;}};
+ try{if(me){await api('settings',s);await refreshMe();}else localStorage.setItem('aaSettings',JSON.stringify(s));applyLiveSettings();voiceUI?.settingsChanged();closeAll();}catch(err){$('#settingsError').textContent=err.message;}};
 
 // Sound card (owner request, README section 6): AudioContext.setSinkId in Chrome and Edge. Device names need a one-time
 // permission; the speaker layout offers only as many channels as the chosen device reports (destination.maxChannelCount).
@@ -1236,7 +1247,7 @@ function stopLoadingSlides(){clearInterval(slideTimer);slideTimer=null;const bg=
 // Native game (desktop app, Windows): a server is joined on its public game port (the relay's UDP gateway on this host),
 // training and free roam start the map offline. The app reports starting / connecting / loading / joined / playing /
 // failed / closed.
-let nativeOn=false;
+let nativeOn=false,nativeJoined=false,nativeAddr='';// team voice follows the native game too (voice.mjs native())
 // Launch card (owner 4 Nov): the AAO285 logo with a gold loading ring and the stage while the original game starts,
 // connects and loads the map; it leaves once the player is in (or says what went wrong).
 const NC_CSS=`#nativeCard{position:fixed;inset:0;z-index:9000;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at center,rgba(11,12,14,.8),rgba(11,12,14,.95));backdrop-filter:blur(6px);opacity:0;pointer-events:none;transition:opacity .35s}
@@ -1359,7 +1370,7 @@ async function playNative(srv){
   if(r?.error==='pac-block'||r?.error==='pac-ban'){nativeCard('pacDetected',t(r.error==='pac-ban'?'pacBannedPlay':'pacBlocked',{code:r.code||'PAC'})+(r.files?.length?' · '+r.files.join(', '):''),'bad',r.error==='pac-block'?{label:t('pacRepair'),fn:()=>DESKTOP.pacRepair()}:null);say('pacDetectedShort',true);return;}
   if(r?.error==='update'){say('desktopUpdateRequired',true);toast(t('desktopUpdateRequired'));hideNativeCard(0);return;}
   if(r?.error==='files'){say('desktopFilesNeeded',true);DESKTOP.openGameFiles();}else if(r?.error==='running')say('nativeRunning',true);else say('nativeFailed',true);hideNativeCard(0);return;}
- nativeOn=true;localStorage.removeItem('aaNativeDisplay');$('#playGo').disabled=true;if(st&&server){st.textContent=t('nativeStarting');st.className='detail-status';}
+ nativeOn=true;nativeJoined=false;nativeAddr=server?host+':'+port:'';localStorage.removeItem('aaNativeDisplay');$('#playGo').disabled=true;if(st&&server){st.textContent=t('nativeStarting');st.className='detail-status';}
  nativeCard('ncStarting',(server?srv.name:(srv?.name||''))+' · '+t('ncHint'));}
 DESKTOP?.onNative?.(s=>{const st=$('#sdStatus'),server=s.kind==='server';
  const say=(k,bad)=>{const m=t(k);if(st&&server){st.textContent=m;st.className='detail-status'+(bad?' bad':'');}};
@@ -1367,9 +1378,9 @@ DESKTOP?.onNative?.(s=>{const st=$('#sdStatus'),server=s.kind==='server';
  else if(s.state==='pac-ban'){nativeCard('pacDetected',t('pacBannedPlay',{code:s.code||'PAC'}),'bad');say('pacDetectedShort',true);}
  else if(s.state==='connecting')nativeCard('ncConnecting');
  else if(s.state==='loading')nativeCard('ncLoading');
- else if(s.state==='joined'||s.state==='playing'){say(server?'nativeJoined':'nativeStarting');nativeCard('ncReady',undefined,'done');hideNativeCard(1400);}
+ else if(s.state==='joined'||s.state==='playing'){say(server?'nativeJoined':'nativeStarting');nativeCard('ncReady',undefined,'done');hideNativeCard(1400);if(server){nativeJoined=true;voiceUI?.start();}}
  else if(s.state==='failed'){const k=s.error==='join'?'nativeJoinFailed':'nativeFailed';say(k,true);nativeCard('ncFailed',t(k),'bad');hideNativeCard(6000);}
- else if(s.state==='closed'){nativeOn=false;$('#playGo').disabled=false;if(!$('#nativeCard')?.classList.contains('bad'))hideNativeCard(0);
+ else if(s.state==='closed'){nativeOn=false;nativeJoined=false;nativeAddr='';voiceUI?.stop();$('#playGo').disabled=false;if(!$('#nativeCard')?.classList.contains('bad'))hideNativeCard(0);
   if(s.violations?.length)toast(t('bannedSettingsFixed',{list:bannedText(s.violations)}));saveNativeIni(s.ini);
   if(server&&st&&!st.classList.contains('bad')){st.textContent=t('nativeClosed');st.className='detail-status';}refreshServers();}});
 // AAO285 Desktop on Apple silicon (desktop/src/mac-native.js): the original game through the app's own Mac runtime
@@ -1562,7 +1573,7 @@ function revealGame(){clearTimeout(reveal.timer);if(gameRunning)return;if(dl.byt
  setTimeout(leaveLoadingView,REVEAL_FADE_MS+60);}
 // The loading card and slideshow stay under the fading-in game until the fade ends (crossfade, not via black).
 function leaveLoadingView(){stopLoadingSlides();$('#download').classList.add('hidden');document.body.classList.add('playing');$('#home').classList.add('hidden');}
-function showGame(crossfade){if(gameRunning)return;gameRunning=true;if(serverSession())setTimeout(()=>kfUI?.start(),0);gameAudio?.release(REVEAL_FADE_MS);startTouchControls();phoneIdle();closeAll();stopDownloadTimer();if(!crossfade)leaveLoadingView();$('#game').classList.remove('hidden');$('#screen').focus();
+function showGame(crossfade){if(gameRunning)return;gameRunning=true;if(serverSession())setTimeout(()=>{kfUI?.start();voiceUI?.start();},0);gameAudio?.release(REVEAL_FADE_MS);startTouchControls();phoneIdle();closeAll();stopDownloadTimer();if(!crossfade)leaveLoadingView();$('#game').classList.remove('hidden');$('#screen').focus();
  const srv=selectedTarget||servers.find(x=>x.id===selectedServer);$('#gameServer').textContent=srv?srv.name+' · '+srv.map:'';setGameStatus(0);
  $('#gameHint').innerHTML=t('mouseHint');enterCount=2;setTimeout(()=>{$('#gameHint').textContent='';},8000);}
 // Opening intro and menu music (owner's decision). The engine's own Bink intro (Movies/m_bink_aasf_intro.bik) does not
@@ -2101,7 +2112,7 @@ function takeGameIni(){if(!worker||!me||!gameRunning)return Promise.resolve();co
   const on=({data})=>{if(data?.status!=='INI'||data.id!==id)return;const ch=browserIniChanges(data.files,localSettings());
    if(!Object.keys(ch).length)return end();api('settings',ch).catch(e=>console.warn('game settings not saved',e.message)).finally(end);};
   w.addEventListener('message',on);try{w.postMessage({kind:'ini',id});}catch{end();}setTimeout(end,1500);});}
-function leaveGame(reason){if(gameLeave)return;gameLeave={reason,at:Date.now()};kfUI?.stop();const b=$('#exitGame');if(b)b.disabled=true;hideGamePanel();
+function leaveGame(reason){if(gameLeave)return;gameLeave={reason,at:Date.now()};kfUI?.stop();voiceUI?.stop();const b=$('#exitGame');if(b)b.disabled=true;hideGamePanel();
  const iniTaken=takeGameIni();
  let finished=false;const finish=frozen=>{if(finished)return;finished=true;const note=frozen?'frozen':reason==='lost'||reason==='stopped'?reason:'';
   if(note)try{sessionStorage.setItem('aaLeaveNote',note);}catch{}
@@ -2298,6 +2309,18 @@ $('#scoreBtn')?.addEventListener('click',()=>{
 });
 // Kill feed top right (kill-feed-ui.mjs, events from /api/kills) while the browser game is on a server.
 var kfUI=initKillFeed({el,api,me:()=>me,inGame:()=>gameRunning&&!gameLeave&&serverSession(),address:()=>selectedTarget?.address,stage:()=>$('.game-stage')});
+// Team voice (voice.mjs, docs/VOICE-PLAN.md): browser game on a server, or the native game from the app (the launcher
+// window stays open behind it). Mode and microphone from Settings > Audio; the room comes from /api/voice/token.
+Object.assign(EXTRA,{voiceGroup:{en:'Team voice',pl:'Głos drużyny'},voiceLabel:{en:'Voice chat',pl:'Czat głosowy'},
+ voiceHint:{en:'Talk with your team while you play. Your voice goes only to the players on your team, live, never recorded. Off by default.',pl:'Rozmawiaj z drużyną podczas gry. Twój głos trafia tylko do graczy z Twojej drużyny, na żywo, bez nagrywania. Domyślnie wyłączony.'},
+ voicePtt:{en:'Push to talk (V)',pl:'Naciśnij, by mówić (V)'},voiceOpen:{en:'Open mic',pl:'Otwarty mikrofon'},
+ voiceMic:{en:'Microphone',pl:'Mikrofon'},voiceMicHint:{en:'Names appear after the browser asks for the microphone once.',pl:'Nazwy pojawią się, gdy przeglądarka raz zapyta o mikrofon.'},
+ voiceJoining:{en:'Voice: connecting…',pl:'Głos: łączenie…'},voiceHoldV:{en:'Hold V to talk',pl:'Przytrzymaj V, by mówić'},voiceTalking:{en:'Talking',pl:'Mówisz'},
+ voiceMicOn:{en:'Mic on',pl:'Mikrofon włączony'},voiceStaffMute:{en:'Voice: muted by staff',pl:'Głos: wyciszony przez ekipę'},
+ voiceNoTeam:{en:'Voice: pick a team',pl:'Głos: wybierz drużynę'},voiceMicDenied:{en:'Voice: microphone not allowed',pl:'Głos: brak dostępu do mikrofonu'},
+ voiceError:{en:'Voice: {msg}',pl:'Głos: {msg}'}});
+var voiceUI=initVoice({el,api,t,flagImg,me:()=>me,stage:()=>$('.game-stage'),mode:()=>localSettings().voiceMode,mic:()=>localSettings().voiceMic,sink:()=>(CAN_SINK&&!NATIVE_SET)?localSettings().audioDevice:'',
+ inGame:()=>(gameRunning&&!gameLeave&&serverSession())||(nativeOn&&nativeJoined),address:()=>gameRunning?selectedTarget?.address:'',native:()=>nativeOn?nativeAddr:''});
 $('#gameBug').onclick=async()=>{document.exitPointerLock?.();const b=await gameSnapshot();bugUI.openReport({shotBlob:b});};
 
 // Player profile (personnel jacket) and Tracker: shared with the website (tracker-ui.mjs, tracker-ui.css).

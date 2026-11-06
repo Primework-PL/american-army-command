@@ -1875,5 +1875,20 @@
 "resNextJoin":"Uloženo. Hra se při příštím připojení přepne na {r}.",
 "fsBlocked":"Prohlížeč tu celou obrazovku nepovolil: použij tlačítko celé obrazovky v herní liště.",
 "resInGame":"V prohlížeči se rozlišení nastavuje v Nastavení > Obraz (AAO285) a platí při příštím připojení.",
-"loadStalledText":"Hra při spouštění neodpovídá už 90 sekund. Stiskni Zrušit pro návrat do launcheru a připoj se znovu; pokud se to opakuje, nahlas chybu."
+"loadStalledText":"Hra při spouštění neodpovídá už 90 sekund. Stiskni Zrušit pro návrat do launcheru a připoj se znovu; pokud se to opakuje, nahlas chybu.",
+"voiceGroup":"Hlas týmu",
+"voiceLabel":"Hlasový chat",
+"voiceHint":"Mluv s týmem během hry. Tvůj hlas jde jen hráčům tvého týmu, živě, nikdy se nenahrává. Ve výchozím stavu vypnuto.",
+"voicePtt":"Stiskni a mluv (V)",
+"voiceOpen":"Otevřený mikrofon",
+"voiceMic":"Mikrofon",
+"voiceMicHint":"Názvy se objeví, až se prohlížeč jednou zeptá na mikrofon.",
+"voiceJoining":"Hlas: připojování…",
+"voiceHoldV":"Drž V a mluv",
+"voiceTalking":"Mluvíš",
+"voiceMicOn":"Mikrofon zapnutý",
+"voiceStaffMute":"Hlas: ztlumen týmem správců",
+"voiceNoTeam":"Hlas: vyber tým",
+"voiceMicDenied":"Hlas: bez přístupu k mikrofonu",
+"voiceError":"Hlas: {msg}"
 }

@@ -1875,5 +1875,20 @@
 "resNextJoin":"Spremljeno. Igra se prebacuje na {r} pri sljedećem pridruživanju.",
 "fsBlocked":"Preglednik ovdje nije dopustio cijeli zaslon: upotrijebi gumb za cijeli zaslon na traci igre.",
 "resInGame":"U pregledniku se rezolucija postavlja u Postavke > Slika (AAO285) i vrijedi pri sljedećem pridruživanju.",
-"loadStalledText":"Igra ne odgovara 90 sekundi tijekom pokretanja. Pritisni Odustani za povratak u launcher i pridruži se ponovno; ako se ponovi, prijavi grešku."
+"loadStalledText":"Igra ne odgovara 90 sekundi tijekom pokretanja. Pritisni Odustani za povratak u launcher i pridruži se ponovno; ako se ponovi, prijavi grešku.",
+"voiceGroup":"Glas tima",
+"voiceLabel":"Glasovni chat",
+"voiceHint":"Razgovaraj s timom dok igraš. Tvoj glas ide samo igračima tvog tima, uživo, nikad se ne snima. Zadano isključeno.",
+"voicePtt":"Pritisni za govor (V)",
+"voiceOpen":"Otvoreni mikrofon",
+"voiceMic":"Mikrofon",
+"voiceMicHint":"Nazivi se pojave nakon što preglednik jednom zatraži mikrofon.",
+"voiceJoining":"Glas: povezivanje…",
+"voiceHoldV":"Drži V za govor",
+"voiceTalking":"Govoriš",
+"voiceMicOn":"Mikrofon uključen",
+"voiceStaffMute":"Glas: utišan od strane osoblja",
+"voiceNoTeam":"Glas: odaberi tim",
+"voiceMicDenied":"Glas: nema pristupa mikrofonu",
+"voiceError":"Glas: {msg}"
 }

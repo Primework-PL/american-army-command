@@ -1875,5 +1875,20 @@
 "resNextJoin":"Guardado. El juego cambiará a {r} la próxima vez que entres.",
 "fsBlocked":"El navegador no permitió la pantalla completa aquí: usa el botón de pantalla completa de la barra del juego.",
 "resInGame":"En el navegador la resolución se ajusta en Ajustes > Vídeo (AAO285) y se aplica la próxima vez que entres.",
-"loadStalledText":"El juego lleva 90 segundos sin responder al iniciar. Pulsa Cancelar para volver al launcher y vuelve a entrar; si se repite, informa de un error."
+"loadStalledText":"El juego lleva 90 segundos sin responder al iniciar. Pulsa Cancelar para volver al launcher y vuelve a entrar; si se repite, informa de un error.",
+"voiceGroup":"Voz del equipo",
+"voiceLabel":"Chat de voz",
+"voiceHint":"Habla con tu equipo mientras juegas. Tu voz llega solo a los jugadores de tu equipo, en directo, nunca se graba. Desactivado por defecto.",
+"voicePtt":"Pulsar para hablar (V)",
+"voiceOpen":"Micrófono abierto",
+"voiceMic":"Micrófono",
+"voiceMicHint":"Los nombres aparecen después de que el navegador pida el micrófono una vez.",
+"voiceJoining":"Voz: conectando…",
+"voiceHoldV":"Mantén V para hablar",
+"voiceTalking":"Hablando",
+"voiceMicOn":"Micrófono activado",
+"voiceStaffMute":"Voz: silenciado por el equipo",
+"voiceNoTeam":"Voz: elige un equipo",
+"voiceMicDenied":"Voz: sin acceso al micrófono",
+"voiceError":"Voz: {msg}"
 }

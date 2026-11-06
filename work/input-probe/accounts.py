@@ -23,7 +23,7 @@ DEFAULT_SETTINGS={'language':'en','resolution':'auto','displayMode':'auto','fpsL
 # Launcher settings (design settings tabs, README section 6): allowed values per key.
 SETTING_CHOICES={'language':{'en','en-GB','pl','de','nl','cs','hr','es','fr'},'displayMode':{'auto','window','fullscreen','borderless'},'refreshRate':{'auto','60','75','85','100','120','144','165','240'},'fpsLimit':{'auto','30','60','90','120','144'},
  'textureQuality':{'high','medium','low'},'speakerLayout':{'stereo','hrtf','quad','surround51'},'sampleRate':{'auto','44100','48000'},
- 'audioLatency':{'balanced','low'},'renderer':{'auto','webgpu','webgl'},'graphicsPreset':{'battery','balanced','quality'},'serverRefresh':{'1','2','5','manual'},'networkSpeed':{'standard','high'}}
+ 'audioLatency':{'balanced','low'},'voiceMode':{'off','ptt','open'},'renderer':{'auto','webgpu','webgl'},'graphicsPreset':{'battery','balanced','quality'},'serverRefresh':{'1','2','5','manual'},'networkSpeed':{'standard','high'}}
 SETTING_RANGES={'brightness':(0.5,1.5),'contrast':(0.5,1.5),'gamma':(0.5,2.5),'masterVolume':(0,2),'effectsVolume':(0,1),'musicVolume':(0,1),'mouseSensitivity':(0.5,10),'renderScale':(0.5,1)}
 SETTING_FLAGS={'muteInBackground','invertMouse','rawMouse','lockKeys','fpsBar','fpsOverlay','mailSocial','mailProgress','mobileSetup'}
 # Email (mail.py, docs/MAIL.md): one-use links and codes. Tokens are stored as SHA-256 only.
@@ -479,7 +479,7 @@ class Accounts:
    elif k in SETTING_FLAGS:
     if not isinstance(v,bool):raise AccountError(400,'Nieprawidłowa wartość '+k)
     merged[k]=v
-   elif k=='audioDevice':
+   elif k in ('audioDevice','voiceMic'):
     # Opaque per-site device id from the browser (AudioContext.setSinkId); empty means the system default.
     if not isinstance(v,str) or len(v)>256 or not re.match(r'^[A-Za-z0-9+/=_\-]*$',v):raise AccountError(400,'Nieprawidłowe urządzenie audio')
     merged[k]=v

@@ -1875,5 +1875,20 @@
 "resNextJoin":"Gespeichert. Das Spiel wechselt beim nächsten Beitritt zu {r}.",
 "fsBlocked":"Der Browser hat Vollbild hier nicht erlaubt: nutze den Vollbild-Button in der Spielleiste.",
 "resInGame":"Im Browser wird die Auflösung in Einstellungen > Video (AAO285) gesetzt und gilt beim nächsten Beitritt.",
-"loadStalledText":"Das Spiel antwortet seit 90 Sekunden beim Start nicht. Drücke Abbrechen, um zum Launcher zurückzukehren, und tritt erneut bei; passiert es wieder, melde einen Fehler."
+"loadStalledText":"Das Spiel antwortet seit 90 Sekunden beim Start nicht. Drücke Abbrechen, um zum Launcher zurückzukehren, und tritt erneut bei; passiert es wieder, melde einen Fehler.",
+"voiceGroup":"Team-Sprachchat",
+"voiceLabel":"Sprachchat",
+"voiceHint":"Sprich beim Spielen mit deinem Team. Deine Stimme geht nur an die Spieler deines Teams, live, nie aufgezeichnet. Standardmäßig aus.",
+"voicePtt":"Push-to-Talk (V)",
+"voiceOpen":"Offenes Mikro",
+"voiceMic":"Mikrofon",
+"voiceMicHint":"Die Namen erscheinen, nachdem der Browser einmal nach dem Mikrofon gefragt hat.",
+"voiceJoining":"Sprache: verbinden…",
+"voiceHoldV":"V gedrückt halten zum Sprechen",
+"voiceTalking":"Du sprichst",
+"voiceMicOn":"Mikro an",
+"voiceStaffMute":"Sprache: vom Team stummgeschaltet",
+"voiceNoTeam":"Sprache: wähle ein Team",
+"voiceMicDenied":"Sprache: kein Zugriff auf das Mikrofon",
+"voiceError":"Sprache: {msg}"
 }

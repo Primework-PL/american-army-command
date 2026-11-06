@@ -1875,5 +1875,20 @@
 "resNextJoin":"Opgeslagen. Het spel schakelt bij de volgende deelname over naar {r}.",
 "fsBlocked":"De browser stond hier geen volledig scherm toe: gebruik de knop voor volledig scherm in de spelbalk.",
 "resInGame":"In de browser stel je de resolutie in bij Instellingen > Beeld (AAO285); die geldt bij de volgende deelname.",
-"loadStalledText":"Het spel reageert al 90 seconden niet tijdens het starten. Druk op Annuleren om terug te gaan naar de launcher en neem opnieuw deel; gebeurt het nog eens, meld dan een bug."
+"loadStalledText":"Het spel reageert al 90 seconden niet tijdens het starten. Druk op Annuleren om terug te gaan naar de launcher en neem opnieuw deel; gebeurt het nog eens, meld dan een bug.",
+"voiceGroup":"Teamspraak",
+"voiceLabel":"Spraakchat",
+"voiceHint":"Praat met je team terwijl je speelt. Je stem gaat alleen naar de spelers van jouw team, live, nooit opgenomen. Standaard uit.",
+"voicePtt":"Push-to-talk (V)",
+"voiceOpen":"Open microfoon",
+"voiceMic":"Microfoon",
+"voiceMicHint":"Namen verschijnen nadat de browser één keer om de microfoon heeft gevraagd.",
+"voiceJoining":"Spraak: verbinden…",
+"voiceHoldV":"Houd V ingedrukt om te praten",
+"voiceTalking":"Je praat",
+"voiceMicOn":"Microfoon aan",
+"voiceStaffMute":"Spraak: gedempt door de staf",
+"voiceNoTeam":"Spraak: kies een team",
+"voiceMicDenied":"Spraak: geen toegang tot de microfoon",
+"voiceError":"Spraak: {msg}"
 }
