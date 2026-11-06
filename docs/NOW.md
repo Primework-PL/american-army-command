@@ -9,7 +9,7 @@ History belongs in DEVICE-LOG; this file is only "where are we right now" so a c
 
 ## MAC
 
-**00:50 (7 Nov):** native Score table: ROUTE FOUND, weapons still to check (DEVICE-LOG [MAC] 00:50). A game class inside the
+**01:00 (7 Nov, owner "wgraj pakiet"):** deploying build/AAO285UI.u (sha 25a3e606) to raw-files + files.json on the VDS, restarting every game server (old package in memory = GUID mismatch), Preview with --game AAO285UI.AAOGame, then playtest bots. Previous state: native Score table: ROUTE FOUND, weapons still to check (DEVICE-LOG [MAC] 00:50). A game class inside the
 package (AAO285UI.AAOGame extends AGP_GameTeamObjective, started with --game AAO285UI.AAOGame) puts AAO285UI into the net
 package map: the native client opened AAO285UI.u on Preview (lsof), joined, team, round started. Not yet known: weapons
 with this route (the browser bots could not join Preview because the shared raw-files package differs from the test
