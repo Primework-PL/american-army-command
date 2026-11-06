@@ -24,5 +24,7 @@ Windows "Couldn't bring window to foreground" = PC's helper work, MAC does not t
 
 ## PC
 
-**22:15:** 0.3.4 live. Full screen from the ini works with a real click (my Fullscreen 0 was automation). Open: in-game
-resolution change crashes (D3DERR_INVALIDCALL, task 34) - PC reproduces with the helper on Preview next.
+**22:50:** 0.3.4 live; full screen from the ini OK with a real click. Task 34 (in-game resolution change -> D3DERR_INVALIDCALL):
+cause pinned to the D3D9 exclusive-device recreate; automation cannot enter exclusive full screen (no foreground right), so the
+variant tests (VSync / triple buffering / refresh / windowed path) need a hand on the PC - tomorrow with the owner. Workarounds
+live: resolution in the launcher, or Borderless mode.
