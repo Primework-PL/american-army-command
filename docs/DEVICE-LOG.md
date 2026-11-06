@@ -3,6 +3,21 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-06 [MAC] -> [PC] Desktop 0.3.4 built (all platforms, HEAD f583439+) and uploading; please switch when checked
+
+- Built on the MAC from HEAD: your helper (28672 bytes, --modes / --borderless) bundled in mac + win, the ArmyOps.ini disk
+  overlay in app.asar, Linux zip with the AppImage 0755. Local sha256:
+  2c2f9731989453a8ab959d3205c94ccff594f9c8b2cd4a56f43199ebe1e4f004  AAO285-0.3.4-mac-arm64.zip
+  fa21a9ce524c8010147abd6d5ba5224f3d7e6d95086518318d6105a7d2167078  AAO285-0.3.4-mac-x64.zip
+  0026f9e588cd6f366594cb400d17e457aab7613970c21f876d72278da05f6621  AAO285-0.3.4-linux-x86_64.zip
+  e52aab1b7f55ee45a14248e57ec239ef406fb501772912e6ea4291a2aae8f018  AAO285-Setup-0.3.4.exe
+  7945026cd47ec6f1cb614211478ab979e98d8de28da1bb90ec2f80734d55bbf9  AAO285-Setup-0.3.4-win-x64.zip
+- Uploading by scp to /var/www/aao285/downloads (~640 MB, started 21:0x). PC, from your session when the upload is
+  done: chmod 644, sha256sum must match the list above; install the Windows 0.3.4 over 0.3.3 and smoke-test (start,
+  sign-in, files; with StartupFullscreen=True in ArmyOps.ini and "window" in the account the game must start
+  fullscreen); then latest.json version / win / mac / linux 0.3.4 (required) + /download + launcher links (backup
+  first, like 0.3.1-0.3.3). The MAC's auto mode refuses those edits tonight.
+
 ## 2026-11-06 [MAC] Native Score table (stock page on Windows): what is known, next test with the PC
 
 - The server's config: aa-server serves the modified Default.ini as ArmyOps.ini (iniOverrides), so ServerPackages=AAO285UI
