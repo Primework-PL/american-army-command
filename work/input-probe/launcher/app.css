@@ -186,8 +186,8 @@ button.srow:focus-visible{outline:2px solid var(--aac-gold);outline-offset:2px}
 .detail-name .row{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px}
 .detail-name .addr{font-size:13px;color:var(--aac-muted)}
 /* Favourites (owner, 6 Nov 2026): a heart next to the server name, a heart on the Favorites filter */
-.fav-heart{margin-left:auto;flex:none;width:40px;height:40px;display:inline-grid;place-items:center;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.04);color:var(--aac-muted);cursor:pointer;transition:color .15s,background .15s,border-color .15s}
-.fav-heart svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;transition:transform .2s cubic-bezier(.2,.8,.2,1)}
+.fav-heart{margin-left:auto;flex:none;width:30px;height:30px;display:inline-grid;place-items:center;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.04);color:var(--aac-muted);cursor:pointer;transition:color .15s,background .15s,border-color .15s}
+.fav-heart svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;transition:transform .2s cubic-bezier(.2,.8,.2,1)}
 .fav-heart:hover:not(:disabled){color:#f0606c;border-color:rgba(240,96,108,.55);background:rgba(240,96,108,.08)}
 .fav-heart:active:not(:disabled) svg{transform:scale(.82)}
 .fav-heart.on{color:#f0606c;border-color:rgba(240,96,108,.5);background:rgba(240,96,108,.12)}
