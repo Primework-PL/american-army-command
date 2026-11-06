@@ -34,6 +34,11 @@ static class Run{
  [DllImport("kernel32",SetLastError=true)] static extern bool VirtualProtectEx(IntPtr h,IntPtr a,UIntPtr n,uint prot,out uint old);
 
  static void Log(string s){Console.WriteLine(DateTime.Now.ToString("HH:mm:ss.fff")+" "+s);}
+ // Test switch (6 Nov 2026, weapon not usable after a spawn on the original game only): AAO285_HELPER_OFF=delay,busytime,busy
+ // turns single patches off (delay = 0.2 s action delay, busytime = next-allowed-action time kept at 0, busy = the
+ // grenade refusals), e.g. `setx AAO285_HELPER_OFF delay,busytime` on Windows, then restart the app.
+ static readonly string HELPER_OFF=(Environment.GetEnvironmentVariable("AAO285_HELPER_OFF")??"").ToLowerInvariant();
+ static bool Off(string what){foreach(var p in HELPER_OFF.Split(',',';',' '))if(p.Trim()==what){return true;}return false;}
 
  // Fast grenade draw (owner, 4 Nov, as in 2.5): Engine.dll UInput::ExecInputCommands holds back altswapshoulder /
  // crawling / crouching / Grenade* / Binoculars / FixJam (and jump) for 0.2 s after each of them ("You are still busy
@@ -168,7 +173,7 @@ static class Run{
     if(file!=IntPtr.Zero){var sb=new StringBuilder(1024);if(GetFinalPathNameByHandle(file,sb,1024,0)>0)name=Path.GetFileName(sb.ToString()).ToLowerInvariant();CloseHandle(file);}
     bool driver=name=="d3d9drv.dll"||name=="windrv.dll";
     if(name=="core.dll")core=baseAddr.ToInt64();
-    if(name=="engine.dll"){FastActions(pi.hp,baseAddr.ToInt64());engineBase=baseAddr.ToInt64();}
+    if(name=="engine.dll"){if(Off("delay"))Log("action delay patch OFF (AAO285_HELPER_OFF)");else FastActions(pi.hp,baseAddr.ToInt64());engineBase=baseAddr.ToInt64();}
     if(core!=0&&(name=="core.dll"||driver)){
      try{
       Write32(pi.hp,core+rvaReset,0x88);Write32(pi.hp,core+rvaFlags,Read32(pi.hp,core+rvaFlags)|0x80);Write32(pi.hp,core+rvaFlags4,Read32(pi.hp,core+rvaFlags4)|0x80);if(autoLogged)Write32(pi.hp,core+rvaAuto,1);writes++;
@@ -184,7 +189,7 @@ static class Run{
    }else if(e.code==EXIT_PROCESS){Log("game exited during start");return (int)e.u0.ToInt64();}
    ContinueDebugEvent(e.pid,e.tid,status);
   }
-  {IntPtr hp=pi.hp;var t=new System.Threading.Thread(()=>{for(int i=0;i<60;i++){System.Threading.Thread.Sleep(2000);if(WaitForSingleObject(hp,0)==0)return;
+  {IntPtr hp=pi.hp;var t=new System.Threading.Thread(()=>{if(Off("busy")){Log("busy refusals patch OFF (AAO285_HELPER_OFF)");return;}for(int i=0;i<60;i++){System.Threading.Thread.Sleep(2000);if(WaitForSingleObject(hp,0)==0)return;
     int n=GrenadeRule(hp);if(n>0){Log("busy refusals removed ("+n+" script blocks patched)");return;}}Log("busy refusals not found in 2 min");});
    t.IsBackground=true;t.Start();
    // Only once the server's map is up (ArmyOps.log "Bringing Level <map>.myLevel up for play", not Entry): patched 2 s
@@ -200,7 +205,7 @@ static class Run{
    // "You are still busy initiating the last action": Engine.dll UInput::ExecInputCommands refuses while Level.TimeSeconds
    // is below a float global (RVA 0x53f38c, next allowed time). With the delay at 0 that only happens after a map change
    // (old map's time > new map's); kept at 0 every 100 ms while the game runs.
-   long eb=engineBase;if(eb!=0){var t2=new System.Threading.Thread(()=>{var a=new IntPtr(eb+BUSY_TIME_RVA);var z=new byte[4];var cur=new byte[4];IntPtr n;
+   long eb=Off("busytime")?0:engineBase;if(Off("busytime"))Log("busy time patch OFF (AAO285_HELPER_OFF)");if(eb!=0){var t2=new System.Threading.Thread(()=>{var a=new IntPtr(eb+BUSY_TIME_RVA);var z=new byte[4];var cur=new byte[4];IntPtr n;
      while(WaitForSingleObject(hp,100)!=0){if(ReadProcessMemory(hp,a,cur,4,out n)&&BitConverter.ToSingle(cur,0)!=0)WriteProcessMemory(hp,a,z,4,out n);}});
     t2.IsBackground=true;t2.Start();Log("busy time kept at 0");}}
   WaitForSingleObject(pi.hp,0xFFFFFFFF);uint code;GetExitCodeProcess(pi.hp,out code);Log("game exited, code "+code);return (int)code;
