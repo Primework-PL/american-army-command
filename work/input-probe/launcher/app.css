@@ -1522,3 +1522,17 @@ body.gate #gate{justify-content:flex-start;transition:gap .35s}
 .gate-panel #auth .tabs button{position:relative;z-index:1;transition:color .25s}
 .gate-panel #auth .tabs button[aria-selected="true"]{background:transparent}
 @media (prefers-reduced-motion:reduce){.gate-panel #auth .tabs::before,.gate-emblem,.gate-word{transition:none}}
+/* Player profile top bar (owner, 6 Nov 2026): the website's progressive blur (five stacked backdrop blurs, each masked a bit
+   shorter, plus a soft dark tint), instead of the flat dark bar; on weak-fx systems no background at all */
+.topbar .pblur{display:none}
+body.jk-open .topbar{background:none;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none;isolation:isolate}
+body.jk-open .topbar .pblur{display:block;position:absolute;left:0;right:0;top:0;height:calc(100% + 72px);z-index:-1;pointer-events:none}
+.pblur i{position:absolute;inset:0}
+.pblur i:nth-child(1){-webkit-backdrop-filter:blur(1px);backdrop-filter:blur(1px);-webkit-mask-image:linear-gradient(to bottom,#000 0,#000 62%,transparent 100%);mask-image:linear-gradient(to bottom,#000 0,#000 62%,transparent 100%)}
+.pblur i:nth-child(2){-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);-webkit-mask-image:linear-gradient(to bottom,#000 0,#000 52%,transparent 88%);mask-image:linear-gradient(to bottom,#000 0,#000 52%,transparent 88%)}
+.pblur i:nth-child(3){-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);-webkit-mask-image:linear-gradient(to bottom,#000 0,#000 42%,transparent 76%);mask-image:linear-gradient(to bottom,#000 0,#000 42%,transparent 76%)}
+.pblur i:nth-child(4){-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);-webkit-mask-image:linear-gradient(to bottom,#000 0,#000 32%,transparent 64%);mask-image:linear-gradient(to bottom,#000 0,#000 32%,transparent 64%)}
+.pblur i:nth-child(5){-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);-webkit-mask-image:linear-gradient(to bottom,#000 0,transparent 52%);mask-image:linear-gradient(to bottom,#000 0,transparent 52%)}
+.pblur::after{content:"";position:absolute;inset:0;background:linear-gradient(to bottom,rgba(8,9,11,.62) 0%,rgba(8,9,11,.38) 45%,rgba(8,9,11,0) 100%)}
+body.weak-fx.jk-open .topbar .pblur{display:none}
+@media (prefers-reduced-transparency:reduce){.pblur i{display:none}}

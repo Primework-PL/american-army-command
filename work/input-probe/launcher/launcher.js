@@ -513,6 +513,9 @@ Object.assign(EXTRA,{srvAuthorized:{en:'(Authorized) - Tracked',pl:'(Authorized)
 // Owner (4 Nov): in the lists only the short class tag; whether stats count has its own column (trackTag).
 const STAR_SVG='<svg class="tag-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z"/></svg>',
  GAUGE_SVG='<svg class="tag-ico gauge" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 17a8.5 8.5 0 1 1 15 0"/><path d="M12 13.5l4-4.5"/><circle cx="12" cy="14" r="1.4"/></svg>';
+// weak-fx (owner, 6 Nov 2026): no backdrop blur support, or a small machine (2 cores / 2 GB or less): glass effects that
+// need the GPU are left out (the profile's top bar then has no background at all instead of the blur)
+document.body.classList.toggle('weak-fx',!(window.CSS?.supports?.('backdrop-filter','blur(2px)')||window.CSS?.supports?.('-webkit-backdrop-filter','blur(2px)'))||(navigator.hardwareConcurrency||8)<=2||(navigator.deviceMemory||8)<=2);
 function serverTags(s){const out=[];if(s.test)out.push(['tag-test','test']);if(s.official)out.push(['tag-official','official']);if(s.class==='authorized')out.push(['tag-official','srvAuthShort']);if(s.class==='modded')out.push(['tag-test','srvModded']);if(s.demo)out.push(['tag-demo','demo']);return out;}
 function trackTag(s){const on=s.tracked!==false;const e=el('span','strack'),tg=el('span','tag '+(on?'tag-tracked':'tag-untracked'),t(on?'srvTracked':'srvUntracked'));e.appendChild(tg);return e;}
 function renderServers(){const home=servers.find(s=>!s.demo);if(home){$('#homeServerMap').textContent=home.map;$('#homeServerName').textContent=home.name;{const lb=$('#homeServer .label');if(lb){delete lb.dataset.i18n;lb.textContent=String(home.name||'').split('|').pop().trim()||t('test_server');}$('#homeServer .tag-official')?.classList.toggle('hidden',!home.official);}$('#homeServerPlayers').textContent=home.players+' / '+home.maxPlayers;{const k=mapThumbKey(home.map);if(k)$('#homeServerShot').src='launcher/assets/maps/'+k+'.jpg';}}
@@ -524,7 +527,7 @@ function renderServers(){const home=servers.find(s=>!s.demo);if(home){$('#homeSe
   // tags (owner, 6 Nov 2026): ★ OFFICIAL, N TICK (the server's tick rate, /api/servers tickRate); under the name "map - mode"
   for(const [cls,k] of serverTags(s)){const tg=el('span','tag '+cls);if(cls==='tag-official'){tg.insertAdjacentHTML('beforeend',STAR_SVG);tg.title=t(k);}tg.append(el('span','tag-txt',t(k)));line.appendChild(tg);}
   const kind={mapvote:'kindMapvote',coop:'kindCoop',ffa:'kindFfa',test:'kindTest'}[s.kind];
-  const sub=el('span','sub smapline');sub.append(el('span','smode',s.map+(kind?' — '+t(kind):'')));
+  const sub=el('span','sub smapline');sub.append(el('span','smode',s.map+(kind?' - '+t(kind):'')));
   if(s.tickRate){const tk=el('span','tag tag-tick');tk.insertAdjacentHTML('beforeend',GAUGE_SVG);tk.append(s.tickRate+' TICK');tk.title=t('srvTickHint',{n:s.tickRate});sub.appendChild(tk);}
   who.append(line,sub);
   const full=s.players>=s.maxPlayers,fill=el('span','fill'),meter=el('span','meter'+(full?' full':'')),bar=el('span');
@@ -565,7 +568,7 @@ function renderDetail(){const s=servers.find(x=>x.id===selectedServer);$('#serve
  // address line: only the public game address (owner, 6 Nov 2026: no relay 10.88.x.x, no "PC game" label; the label is
  // the tooltip). Each server has its own public UDP port (/api/servers publicPort).
  const pc=s.address&&s.publicPort>0?(s.nativeAddress||location.hostname+':'+s.publicPort):'';
- $('#sdAddr').textContent=pc;$('#sdAddr').title=pc?t('pcAddress'):'';$('#sdAddr').classList.toggle('hidden',!pc);
+ $('#sdAddr').textContent=pc?'IP: '+pc:'';$('#sdAddr').title=pc?t('pcAddress'):'';$('#sdAddr').classList.toggle('hidden',!pc);
  $('#sdPlayers').textContent=s.players+' / '+s.maxPlayers;$('#sdRound').textContent=s.round||'-';$('#sdTime').textContent=s.timeLeft||'-';
  const full=s.players>=s.maxPlayers,st=$('#sdStatus');
  [st.textContent,st.className]=s.demo?[t('demoServer'),'detail-status info']:full?[t('server_full'),'detail-status bad']:s.password?[t('password_required'),'detail-status warn']:[t('ready_to_join'),'detail-status'];
