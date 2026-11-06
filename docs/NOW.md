@@ -9,6 +9,18 @@ History belongs in DEVICE-LOG; this file is only "where are we right now" so a c
 
 ## MAC
 
+**New task (owner 6 Nov ~14:00, dictated):**
+A. Jacket: AAO285 logo top-left also on a player's jacket; still too wide -> bigger side margins, aligned; matchmaking
+   card without "Last 5"; public card without "Tracked servers" label / tracker tile; overview tiles only Kills,
+   Deaths, K/D, Score, Time played (no Rounds); no "Founder" badges; PAC section: short 8-char GUID, tidier "clean"
+   layout; clan card also shows the clan's flag; honor bar shows only % (what is left on hover); tracker position on
+   the jacket (trophy for #1/#2/#3, "#N in Tracker"), e.g. where Founder was.
+B. Launcher rebuild: no Home in the launcher; on start always a dedicated full-screen sign-in screen like the
+   owner's "25Assist Login" reference (our background, AAO285 / America's Army logo, "playable on Windows, Mac" with
+   the Windows / Mac / Linux icons from the website, Discord + language top right, username / password, sign in <->
+   register switch, forgot password, remember me); resizable / full screen.
+Status: starting A. Still open from before: owner's answers on the weapon bug; Score table deploy (1ae0531).
+
 **Current task (owner 6 Nov ~13:45: "wgraj profil i zrób tabele żeby wszystko działało wedle najnowszych rzeczy"):**
 - DONE: jacket live on play + aao285.gg/tracker (backup /root/backup-jacket-20261106124438, md5 checked).
 - DONE (not live): merge 1ae0531 of Astra's feat/player-card into main (conflicts resolved, FFA list kept), menu
