@@ -9,6 +9,15 @@ History belongs in DEVICE-LOG; this file is only "where are we right now" so a c
 
 ## MAC
 
+**Weapon stuck (owner screenshot 13:47, MapVote, original game): cause found and fixed in code, NOT released.**
+"You cannot sprint while readying your weapon" spam = weapon never finishes readying. aao285-run.exe (and Classic
+game.c) removed the busy / sprint / adjusting weapon-change refusals from ALL game memory (browser: only 3 grenade
+functions). Now only the 3 grenade refusals (commit after b056c24). Helper rebuilt (25,088 bytes, sha d37cdf29...).
+Needs desktop 0.3.2 (owner's "publish") and Classic rebuild on the PC. Not tested in the real game yet.
+Score table v3 built (opacity 75 %, wider, 26 px rows): game-ui/build/layout-fixture/AAO285UI.u sha 99dbb0bc...;
+deploy = package + manifests + server restart (owner OK needed). Sign-in layout fix b056c24 also waits for "wgraj".
+
+
 **Current task (owner ~15:20):** sign-in screen layout DONE locally (commit after f0be000), deploy waits for the owner's "wgraj": ONE wide AAO285 logo top-left (top bar), the square emblem
 above the sign-in panel, no original America's Army logo; tidy the layout. Status: in progress.
 Also waiting for the owner's screenshot of the weapon problem (native client, stuck reload / weapon
