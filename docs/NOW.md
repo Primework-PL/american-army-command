@@ -11,7 +11,7 @@ History belongs in DEVICE-LOG; this file is only "where are we right now" so a c
 
 **Current task (owner "ok", 6 Nov ~12:45):** deploy (1) the player jacket 49b20a7 to play + aao285.gg/tracker
 (static), (2) aac-launcher safe restart for 6461db0 (Coop shown tracked), (3) tracker server key for Deathmatch and
-Scoreboard Preview (official + tracked). Status: starting (1).
+Scoreboard Preview (official + tracked). Status: committed (101cb78 bumps the site CSS version); live files = previous commit (checked md5); deploy blocked by auto mode, waits for the owner's explicit "wgraj".
 
 **Next (owner's priority list):** docs/OWNER-TASKS.md.
 
