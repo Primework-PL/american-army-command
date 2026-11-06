@@ -19,12 +19,12 @@ const PROJECT_LINKS={
  vipPrice:'[AMOUNT]€',                 // Donate panel: monthly VIP donation
  supportUrl:'[SUPPORT_URL]',           // Donate button: donation page (PayPal, Patronite, Ko-fi...)
  discordInvite:'discord.gg/qvRBXsCzH',  // Discord modal: invite shown and opened
- desktopLauncher:'https://aao285.gg/downloads/AAO285-Setup-0.3.0-win-x64.zip', // Downloads: Windows installer, zipped (owner 4 Nov: every download is a .zip; latest.json keeps the .exe for the in-app updater)
- desktopLauncherMac:'https://aao285.gg/downloads/AAO285-0.3.0-mac-arm64.zip',
- desktopLauncherMacIntel:'https://aao285.gg/downloads/AAO285-0.3.0-mac-x64.zip', // macOS Intel zip: the macOS button uses it on Intel Macs
- desktopLauncherLinux:'https://aao285.gg/downloads/AAO285-0.3.0-linux-x86_64.zip', // Downloads: Linux AppImage in a zip (executable bit kept)
+ desktopLauncher:'https://aao285.gg/downloads/AAO285-Setup-0.3.1-win-x64.zip', // Downloads: Windows installer, zipped (owner 4 Nov: every download is a .zip; latest.json keeps the .exe for the in-app updater)
+ desktopLauncherMac:'https://aao285.gg/downloads/AAO285-0.3.1-mac-arm64.zip',
+ desktopLauncherMacIntel:'https://aao285.gg/downloads/AAO285-0.3.1-mac-x64.zip', // macOS Intel zip: the macOS button uses it on Intel Macs
+ desktopLauncherLinux:'https://aao285.gg/downloads/AAO285-0.3.1-linux-x86_64.zip', // Downloads: Linux AppImage in a zip (executable bit kept)
  // Downloads: macOS zip (desktop/dist/AAO285-<v>-mac-arm64.zip; Intel: -mac-x64.zip)
- desktopLauncherMeta:'Windows v0.3.0 117 MB · macOS v0.2.9 113 MB · Linux v0.2.9 120 MB',             // Downloads: e.g. 'v0.1.0 · Windows 117 MB · macOS 140 MB'
+ desktopLauncherMeta:'Windows v0.3.1 117 MB · macOS v0.3.1 113 MB · Linux v0.3.1 121 MB',             // Downloads: e.g. 'v0.1.0 · Windows 117 MB · macOS 140 MB'
  // Phones (mobile-app.mjs): the Android app (desktop/android/, AAO285-<version>.apk). androidApkReady:true once the APK is
  // uploaded to aao285.gg/downloads/ (until then the button says Coming soon and there is no install hint).
  androidApk:'https://aao285.gg/downloads/AAO285-1.0.0.apk',androidApkReady:true,
