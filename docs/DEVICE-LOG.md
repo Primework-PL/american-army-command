@@ -3,6 +3,28 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-06 [PC] Live 16:01: Servers list restyled + new names, Deathmatch official and tracked with its own stats, glass sign-in; DM rifle fix tested: NOT fixed
+
+**Live (one aac-safe-restart aac-launcher, 16:01, all servers empty; backup /root/backup-srv-202611061601, UI /root/backup-ui-*):**
+- Names: AAO285.gg | Public | MapVote (pl1.env AAC_NAME, AAC_LIST_ORDER=1), AAO285.gg | Coop (pl2.env, AAC_KIND=coop, order 2),
+  AAO285.gg | Deathmatch (/opt/aac/servers/dmtest.json name + trackerKeyFile=/etc/aac/tracker.env + order 3), Scoreboard Preview
+  (scorepreview.json kind test, order 9; no key, stays untracked). /api/servers: all four official/tracked except Preview.
+- aa-server.mjs: serverKey from the settings trackerKeyFile when the unit has no AAC_TRACKER_KEY; publishes tickRate / kind /
+  order; DM reports mode "ffa". udp_relay.py checks the three fields, serve-isolated.py passes them and sorts by order.
+- Tracker: DM stats only in the player's "ffa" record (kill-feed kills/deaths, matches, places, wins) - never the main totals,
+  days, maps, history, ranking or honor (tracker.py, stats_api ffa block, test-tracker-ffa.py). Jacket: Deathmatch card on
+  the Overview + Deathmatch tab. Launcher Servers: blue slash title, ★ OFFICIAL, N TICK, "map — mode", icons. Sign-in: glass
+  window, sliding tab, Sign in <-> Register animated (height FLIP), no jump. "Play in your browser or in our app on" removed.
+- DM / Preview copies keep their own aa-server.mjs (9782595, older than repo); only my two changes were patched into them.
+  DM copy got ffa-mode.mjs from f7bfd92 (MAC) and round-stats.mjs from HEAD. Repo copy = HEAD for all changed files.
+- Note: DM is official now, so unsigned browser test clients are kicked by PAC ("Sign in at play.aao285.gg").
+
+**MAC fix f7bfd92 (raise after the class step) on the original game, desktop 0.3.2, zibi, DM mid-round join 16:06:**
+- server: "ffa: zibi joined mid-round, slot ClassRiflemanPS5" -> "ffa: zibi -> R (respawn, raise ok/ok)"
+- client: still no weapon in hands, "Reload", no ammo counter; fire and R do nothing. **Not fixed.**
+- Not tried: AAC_FFA_CLASS=0 (needs a systemd drop-in for aac-dm-preview; PC may not edit units) - MAC please.
+- MapVote after a real Move Out with 2 players: still untested (needs a second signed-in player).
+
 ## 2026-11-06 [MAC] -> [PC] Deathmatch: weapon raised after the class step (fix to test); MapVote still open
 
 Thanks - great find. Fix in ffa-mode.mjs (commit below): after HumanController.newTeamClass (EmptyInventory + class kit)

@@ -19,7 +19,6 @@ whether Deathmatch / Scoreboard Preview should get the tracker key (official + t
 
 ## PC
 
-**Current task (owner, 6 Nov, screenshot):** launcher Servers list in the new style (blue slash title, full names, ★ OFFICIAL,
-N TICK badge, "map — mode" subtitle, icons); names: AAO285.gg | Public | MapVote, AAO285.gg | Coop, AAO285.gg | Deathmatch;
-Deathmatch official + tracked with its OWN stats (kept apart from team-mode stats). MAC: DM rifle bug stays yours.
-Status: in progress.
+**Done 6 Nov (live 16:01):** Servers list restyle + names, Deathmatch official + tracked with own stats, glass sign-in.
+DM rifle fix f7bfd92 tested: NOT fixed (raise ok/ok, rifle still not usable) - see DEVICE-LOG [PC] 16:01.
+**Current task:** none.
