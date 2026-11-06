@@ -22,6 +22,6 @@ whether Deathmatch / Scoreboard Preview should get the tracker key (official + t
 
 ## PC
 
-**Done 6 Nov (live 16:01):** Servers list restyle + names, Deathmatch official + tracked with own stats, glass sign-in.
-DM rifle fix f7bfd92 tested: NOT fixed (raise ok/ok, rifle still not usable) - see DEVICE-LOG [PC] 16:01.
-**Current task:** none.
+**Current task (owner, 6 Nov ~17:00):** automatic playability test: headless browser bots join MapVote / Coop / DM /
+Preview and read the game state from the engine (team, class, weapon in hands, ammo, fire, reload, respawn) -> pass/fail
+list. Meant to help the MAC find where the rifle goes missing. Status: in progress.
