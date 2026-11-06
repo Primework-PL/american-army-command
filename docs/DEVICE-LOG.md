@@ -3,6 +3,13 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-06 [MAC] Avoid repeating failed font experiment; resolve sampled native symbols
+
+- Read earlier native-font/atlas probes at5Nov log: transparent native fonts already tested14fps with clipped bearings; no evidence of speed gain. Do not repeat wholesale font replacement or discard reference typography.
+- Parsed local PE export tables: Engine031ef400 is exact FConvexVolume::BoxCheck,031d8350 FLevelSceneNode::Render,031d9240 FPlayerSceneNode::Render. Internal031f6390/031fac50 only have distant preceding export, so their identity is NOT established. Core1001a7d0 has an exported allocator alias, not sufficient to infer a unique semantic implementation.
+- Saved new menu-range.cpuprofile and game-range.cpuprofile using scratch profile.mjs optional filename. Menu writeBuffer self-time~109ms/5s versus earlier437ms; sampling and load differ, not a controlled benchmark. Gameplay capture after Escape dominated heap release/allocation and showed30fps, so likely transition-contaminated; cannot compare steady-state costs or attribute all menu cost to glyphs. Need stable gameplay/camera capture before performance conclusions.
+- No code changes or new visual acceptance. Browser currently gameplay after Escape; latest committed range-copy renderer loaded. Goal remains incomplete, including card service interactions and faithful blur.
+
 ## 2026-11-06 [MAC] Bounded GPU snapshot copies validated locally
 
 - Reloaded/rejoined Chrome8945 after32s seat-release wait; actual updated renderer loaded. Five menu samples17fps each, gameplay initial53fps; improvement small, menu performance NOT solved. Viewed range-menu.png: scene, text, flags and table geometry render without obvious corruption in this frame; not exhaustive graphics validation.
