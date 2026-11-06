@@ -3,6 +3,12 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-06 [MAC] Native ranked ring rendering
+
+- Added native 46px ring using supersampled round-capped radius20/stroke4 art, matching reference palette. Atlas quantizes progress to 1%; no fabricated level/progress. Missing metadata hides badge; placement shows empty ring and Unranked.
+- Reserved header width for rank badge and truncated long names/rank labels rather than overlapping it. Generated AAOText now includes the newly referenced ranked labels.
+- npm test PASS /tmp/aac-ring-tests.log; native build PASS /tmp/aac-ring-build.log, beac49f3da893fd4de66469eea3efeb47437eb50ee39fa9694420ab4adb2d91f, 22893988 bytes. Not installed/deployed or visually verified. Header fonts still need precise reference matching; blur, custom avatars and actions remain incomplete.
+
 ## 2026-11-06 [MAC] Authoritative ranked card data replicated
 
 - Added read-only Matchmaking.card_rating using existing LEVELS and placement rules; defaults to 5v5, matching tracker UI. Authenticated game identity now returns mode/level/progress without placement MMR.

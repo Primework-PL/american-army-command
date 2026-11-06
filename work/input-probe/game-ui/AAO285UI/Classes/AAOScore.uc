@@ -824,12 +824,12 @@ function CardStat(Canvas C, float X, float Y, float W, string Label, string Valu
 function DrawCard(Canvas C, float L, float T0, float W, float H)
 {
  local PlayerReplicationInfo P;
- local int R, I, Slot;
+ local int R, I, Slot, RankedLevel;
  local float AnchorY, Offset, NameW, TW, TH, TileW;
- local bool bTracker;
+ local bool bTracker, bRanked;
  local string Country, Staff;
  local Texture Icon;
- local color Surface, AvatarColor;
+ local color Surface, AvatarColor, RankedColor;
  P=CardPRI;
  AnchorY=-1;
  for (I=0; I<NumRows; I++)
@@ -840,6 +840,7 @@ function DrawCard(Canvas C, float L, float T0, float W, float H)
  CardW=FMin(432,C.SizeX-24);
  Slot=CountSlot(P);
  bTracker=SharedState!=None && Slot>=0 && SharedState.HasTracker(Slot);
+ bRanked=SharedState!=None && Slot>=0 && SharedState.HasRanked(Slot);
  CardH=96;
  if (bTracker) CardH=188;
  Offset=150;
@@ -867,13 +868,14 @@ function DrawCard(Canvas C, float L, float T0, float W, float H)
  if (IsDev(P)) Staff="DEV";
  else if (P.bAdmin) Staff="ADMIN";
  NameW=CardW-112;
+ if (bRanked) NameW-=126;
  if (Staff!="") NameW-=56;
  SetFont(C,"AAFontHeader");
  Txt(C,Fit(C,P.PlayerName,NameW),CardL+92,CardT+14,cText);
  if (Staff!="")
  {
   SetFont(C,"AAFontSmall");
-  Txt(C,Staff,CardL+CardW-64,CardT+19,cGold);
+  Txt(C,Staff,CardL+92+NameW+8,CardT+19,cGold);
  }
  R=RankOf(P._iTrust); Icon=RankTex[R];
  if (IsDev(P)) Icon=RankDevTex[R];
@@ -884,10 +886,31 @@ function DrawCard(Canvas C, float L, float T0, float W, float H)
   C.DrawTile(Icon,18,18,0,0,Icon.USize,Icon.VSize);
  }
  SetFont(C,"AAFontSmall");
- Txt(C,Fit(C,RankName[R],CardW-132),CardL+116,CardT+43,cText2);
+ Txt(C,Fit(C,RankName[R],NameW-24),CardL+116,CardT+43,cText2);
  Txt(C,"Honor",CardL+92,CardT+65,cMuted);
  Measure(C,"Honor ",TW,TH);
  Txt(C,string(P._iTrust),CardL+92+TW,CardT+65,cHonor);
+ if (bRanked)
+ {
+  RankedLevel=SharedState.GetRankedLevel(Slot);
+  RankedColor=cMuted;
+  if (RankedLevel==2 || RankedLevel==3) RankedColor=class'Canvas'.static.MakeColor(163,191,107,255);
+  else if (RankedLevel>=4 && RankedLevel<=7) RankedColor=class'Canvas'.static.MakeColor(232,189,104,255);
+  else if (RankedLevel==8 || RankedLevel==9) RankedColor=class'Canvas'.static.MakeColor(224,135,74,255);
+  else if (RankedLevel==10) RankedColor=class'Canvas'.static.MakeColor(240,122,116,255);
+  class'AAOArt'.static.DrawRankedRing(C,CardL+CardW-62,CardT+16,SharedState.GetRankedProgress(Slot),RankedColor);
+  TypeFace=13;
+  Staff="-";
+  if (RankedLevel>0) Staff=string(RankedLevel);
+  Measure(C,Staff,TW,TH);
+  Txt(C,Staff,CardL+CardW-39-TW/2,CardT+39-TH/2,RankedColor);
+  TypeFace=12;
+  TxtR(C,Caps(T("qv_ranked")),CardL+CardW-72,CardT+20,cMuted);
+  SetFont(C,"AAFontSmall");
+  Staff=T("qv_unranked");
+  if (RankedLevel>0) Staff=Repl(T("qv_level"),"{n}",string(RankedLevel));
+  TxtR(C,Caps(Staff),CardL+CardW-72,CardT+36,cText);
+ }
  if (bTracker)
  {
   TypeFace=12;
