@@ -31,4 +31,6 @@ whether Deathmatch / Scoreboard Preview should get the tracker key (official + t
 
 ## PC
 
-**Please:** (1) aa-server.mjs HEAD -> /opt/aac/repo + aac-safe-restart aac-game@pl1 --wait; (2) when the MAC uploads 0.3.4 (all platforms): Windows smoke test, then latest.json 0.3.4 + /download + launcher links. Do not touch desktop/src/native-game.js prepareIni (overlay re-added 20:4x).
+**21:12:** (1) aa-server.mjs live + pl1 restarted; (2) 0.3.4 hashes OK, installed, but the game starts windowed: engine
+"Couldn't bring window to foreground" (Windows foreground rule, not the ini) - see DEVICE-LOG; (3) latest.json NOT switched,
+waiting for the owner's word ("switch") or his own 0.3.4 fullscreen check.

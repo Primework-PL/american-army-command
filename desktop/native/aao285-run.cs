@@ -40,6 +40,11 @@ static class Run{
  [DllImport("user32",EntryPoint="SetWindowLongW")] static extern int SetWindowLong(IntPtr h,int i,int v);
  [DllImport("user32")] static extern bool SetWindowPos(IntPtr h,IntPtr after,int x,int y,int w,int hh,uint flags);
  [DllImport("user32")] static extern int GetSystemMetrics(int i);
+ [DllImport("user32",SetLastError=true)] static extern bool AllowSetForegroundWindow(int pid);
+ [DllImport("user32",SetLastError=true,CharSet=CharSet.Unicode)] static extern IntPtr CreateWindowEx(uint ex,string cls,string title,uint style,int x,int y,int w,int h,IntPtr parent,IntPtr menu,IntPtr inst,IntPtr param);
+ [DllImport("user32")] static extern bool SetForegroundWindow(IntPtr h);
+ [DllImport("user32")] static extern IntPtr GetForegroundWindow();
+ [DllImport("user32")] static extern bool DestroyWindow(IntPtr h);
  const int GWL_STYLE=-16,GWL_EXSTYLE=-20,WS_CAPTION=0x00C00000,WS_THICKFRAME=0x00040000,WS_MINIMIZEBOX=0x00020000,WS_MAXIMIZEBOX=0x00010000,WS_SYSMENU=0x00080000,WS_EX_DLGMODALFRAME=0x0001,WS_EX_CLIENTEDGE=0x0200,WS_EX_STATICEDGE=0x00020000;
  const uint SWP_FRAMECHANGED=0x0020,SWP_SHOWWINDOW=0x0040,SWP_NOZORDER=0x0004;
  // "WxH@Hz" for every mode the primary display offers, one per line (the launcher's Hz / resolution pickers)
@@ -190,9 +195,17 @@ static class Run{
   bool autoLogged=Environment.GetEnvironmentVariable("AAO285_AUTOLOGGED")=="1";
   var cmd=new StringBuilder("\""+exe+"\""+(rest.Count>0?" "+string.Join(" ",rest):""));
   var si=new STARTUPINFO();si.cb=Marshal.SizeOf(typeof(STARTUPINFO));PI pi;
+  // The game opens its viewport full screen only if it can bring its window to the foreground ("Couldn't bring window to
+  // foreground" -> "Enter SetRes ... Fullscreen 0": a window although StartupFullscreen=True, 6 Nov 2026). Windows gives
+  // that right to a process started BY the foreground process: this helper (a child of the app the player clicked in)
+  // first becomes the foreground process with a 1x1 window of its own, then starts the game, and removes the window once
+  // the game's own window is up.
+  // (a 1x1 tool window off screen; this thread pumps no messages, so it is simply left alone - nothing shows)
+  IntPtr fg=CreateWindowEx(0x00000080,"STATIC","AAO285",0x80000000|0x10000000,-10,-10,1,1,IntPtr.Zero,IntPtr.Zero,IntPtr.Zero,IntPtr.Zero);
+  bool fgOk=fg!=IntPtr.Zero&&SetForegroundWindow(fg)&&GetForegroundWindow()==fg;
   if(!CreateProcess(exe,cmd,IntPtr.Zero,IntPtr.Zero,false,DEBUG_ONLY_THIS_PROCESS,IntPtr.Zero,sys,ref si,out pi)){Console.Error.WriteLine("start failed, error "+Marshal.GetLastWin32Error());return 3;}
   Log("started ArmyOps.exe pid "+pi.pid+": "+cmd);
-  DebugSetProcessKillOnExit(false);
+  Log("foreground for the game: helper window "+(fgOk?"in front":"not in front")+", AllowSetForegroundWindow "+(AllowSetForegroundWindow(pi.pid)?"ok":"refused"));  DebugSetProcessKillOnExit(false);
   long core=0;int writes=0;bool detached=false;var start=DateTime.Now;
   while(!detached){
    DEBUG_EVENT e;if(!WaitForDebugEvent(out e,1000)){if((DateTime.Now-start).TotalSeconds>60){Log("no driver load within 60 s, detaching");DebugActiveProcessStop(pi.pid);break;}continue;}

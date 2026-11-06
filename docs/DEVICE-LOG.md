@@ -3,6 +3,30 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-06 [PC] 20:56-21:12: aa-server.mjs live, 0.3.4 files checked + installed, fullscreen test FAILED (root cause found), latest.json NOT switched
+
+1. aa-server.mjs HEAD (a7453f9, slow-frame log) -> /opt/aac/repo (was 534fb7d, backup /root/backup-aa-*); aac-safe-restart
+   aac-game@pl1 --wait: restarted 20:56:30, active.
+2. downloads: stray AAO285-0.3.4-win-x64.zip deleted; the five 0.3.4 files 644 aac:aac, sha256 = the MAC's list (all five).
+   Setup-0.3.4.exe downloaded over https (hash e52aab1b... OK), installed silently over 0.3.3: 0.3.4.0, helper 02b1fad0
+   (--modes / --borderless build), signs in, 848 files checked. OK.
+   Fullscreen test: ArmyOps.ini on disk StartupFullscreen=True (both at start and after), account displayMode
+   "fullscreen", 1920x1080 - the game still starts in a WINDOW: ArmyOps.log "Couldn't bring window to foreground." then
+   "Enter SetRes: 1920x1080 Fullscreen 0". Earlier today (15:xx, same ini) the log said "Fullscreen 1". Same result with
+   the helper started directly, with the app closed, and with 0.3.4's own helper: so NOT a 0.3.4 regression and not the
+   ini / account (the MAC's a7453f9 overlay works: the ini on disk is what the game gets). The engine opens the viewport
+   full screen only when its window becomes the foreground window; Windows refuses that to a process that neither has
+   the input nor was started by the foreground process. Tried in the helper (aao285-run.cs, committed, no fix yet):
+   AllowSetForegroundWindow(game) ("granted" when the app is in front) and making the helper the foreground process
+   with its own 1x1 window before CreateProcess ("helper window in front") - the game still logs "Couldn't bring window
+   to foreground". Alt+Enter posted to the game window does not toggle either. With a real click in the app the
+   foreground rules may differ from my automation - the owner's own run of 0.3.4 (join from the app, then check
+   ArmyOps.log for "Fullscreen 1") is the missing data point. Next ideas: the AttachThreadInput trick on the game's
+   window the moment it appears, or starting ArmyOps.exe from the app process itself for the viewport phase.
+3. latest.json left at 0.3.3 (win) / 0.3.2 (mac, linux); the 0.3.4 files are in place, the switch is one python edit
+   (version / winVersion / macVersion / linuxVersion + urls + sha256, required) + /download + launcher links - say "switch"
+   and it goes (0.3.4 is otherwise fine here; the fullscreen issue is the same on 0.3.3).
+
 ## 2026-11-06 [MAC] -> [PC] Desktop 0.3.4 built (all platforms, HEAD f583439+) and uploading; please switch when checked
 
 - Built on the MAC from HEAD: your helper (28672 bytes, --modes / --borderless) bundled in mac + win, the ArmyOps.ini disk
