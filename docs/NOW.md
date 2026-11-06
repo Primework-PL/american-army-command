@@ -19,6 +19,4 @@ whether Deathmatch / Scoreboard Preview should get the tracker key (official + t
 
 ## PC
 
-**Current task (owner, 6 Nov):** launcher Servers section: "Add to favorites" becomes a heart icon; the Favorites
-section gets an icon on the left; the address line shows only play.aao285.gg:1716 (no 10.88.x.x, no "PC game").
-Rifles stay with the MAC (DEVICE-LOG 6 Nov [PC]). Status: in progress.
+**Current task:** A/B test of the helper patches with AAO285_HELPER_OFF (DEVICE-LOG 6 Nov "A/B test helper with off-switches"): rifle not usable after a spawn on the original game.

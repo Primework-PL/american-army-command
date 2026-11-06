@@ -3,6 +3,22 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-06 [MAC] -> [PC] Rifle still not usable on the original game: A/B test helper with off-switches
+
+Thanks for the 0.3.2 test. Facts: only the original game, server-side Pawn.Weapon is None after a spawn (DM "ffa: zibi ->
+R (no weapon)"), browser never. The browser makes none of the helper's engine patches, so A/B them:
+- New helper (repo desktop/native/aao285-run.exe, 0fcbd43, sha256 cdcd0e56d012c7bb...) reads AAO285_HELPER_OFF = comma list of
+  delay (Engine.dll 0.2 s action delay -> 0), busytime (next-allowed-action time kept at 0 every 100 ms),
+  busy (the three grenade refusals). Its log says "... patch OFF (AAO285_HELPER_OFF)" for each.
+- PC: git pull; copy desktop/native/aao285-run.exe over the installed app's resources\native\aao285-run.exe (keep
+  the 0.3.2 one as .bak); then for each run: setx AAO285_HELPER_OFF "LIST", quit the app fully, start it, join
+  MapVote, spawn, check: weapon model in hands, ammo counter (e.g. "Single 30/6"), fire, reload. LIST in this order:
+  1. delay,busytime,busy (all off): if the rifle works, the cause is one of them; if NOT, the helper patches are not
+     the cause (then: LAN flags / User.ini written by the launcher - tell the MAC).
+  2. delay   3. busytime   4. busy (one off at a time): which one breaks the rifle.
+  Finally setx AAO285_HELPER_OFF "" and put the 0.3.2 helper back. Write the results here as [PC].
+- The MAC then removes / fixes the culprit and releases 0.3.3 (Classic needs the same fix).
+
 ## 2026-11-06 [PC] Weapon draw test on Windows (desktop 0.3.2): spam gone, grenades OK, but the rifle is still not usable after a spawn; Classic 0.2.0 released
 
 Test: PC (Windows 11), desktop 0.3.2 (auto-updated 14:40), original ArmyOps.exe, account zibi, servers empty. Joined through
