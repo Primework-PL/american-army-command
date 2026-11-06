@@ -1427,7 +1427,7 @@ body.hub.jk-open .topbar{background:linear-gradient(rgba(10,11,13,.82),rgba(10,1
 #gate{display:none}
 body.gate #gate{position:fixed;inset:0;z-index:15;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;padding:96px 24px 40px;overflow-y:auto;
  background:radial-gradient(ellipse at 50% 38%,rgba(10,12,15,.15),rgba(6,7,9,.78) 70%),linear-gradient(rgba(6,7,9,.25),rgba(6,7,9,.7))}
-body.gate .home,body.gate .topbar .logo,body.gate #bugTop,body.gate #guest,body.gate #account{display:none!important}
+body.gate .home,body.gate #bugTop,body.gate #guest,body.gate #account{display:none!important}
 .gate-brand{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px}
 .gate-emblem{width:168px;height:168px;filter:drop-shadow(0 18px 40px rgba(0,0,0,.6)) drop-shadow(0 0 28px rgba(217,164,65,.18));animation:gateIn .7s cubic-bezier(.2,.8,.2,1) both}
 .gate-word{height:64px;width:auto;margin-top:-6px;animation:gateIn .7s cubic-bezier(.2,.8,.2,1) .08s both}
@@ -1448,9 +1448,18 @@ body.gate .home,body.gate .topbar .logo,body.gate #bugTop,body.gate #guest,body.
 @media (prefers-reduced-motion:reduce){.gate-emblem,.gate-word,.gate-panel{animation:none}}
 @media (max-height:820px){.gate-emblem{width:120px;height:120px}.gate-word{height:48px}body.gate #gate{gap:18px;justify-content:flex-start}}
 @media (max-width:560px){.gate-emblem{width:110px;height:110px}.gate-word{height:44px}.gate-eyebrow{font-size:11px;letter-spacing:.16em}}
-body.gate .topbar{justify-content:flex-end}body.gate .topbar nav{margin-left:auto}
+body.gate .topbar{justify-content:space-between}body.gate .topbar .logo{display:block}body.gate .topbar nav{margin-left:auto}
 #gate:has(#auth .reg-only:not(.hidden)) .gate-emblem{width:92px;height:92px}
 #gate:has(#auth .reg-only:not(.hidden)) .gate-word{height:44px}
 #gate:has(#auth .reg-only:not(.hidden)){justify-content:flex-start;gap:16px}
 .gate-eyebrow img{height:26px}
 .gate-home{display:flex;flex-direction:column;align-items:center;gap:10px;text-decoration:none}.gate-home:focus-visible{outline:2px solid var(--aac-gold);outline-offset:6px;border-radius:12px}
+/* sign-in screen layout v2 (owner, 6 Nov 2026): one column - emblem, line, platforms, form - centred under the top bar */
+body.gate #gate{gap:22px;padding:104px 24px 36px}
+.gate-brand{gap:12px}
+.gate-emblem{width:132px;height:132px}
+.gate-eyebrow{margin:6px 0 0;font-size:14px;letter-spacing:.24em}
+.gate-play{margin:2px 0 0}
+#gate:has(#auth .reg-only:not(.hidden)) .gate-emblem{width:84px;height:84px}
+@media (max-height:820px){.gate-emblem{width:100px;height:100px}}
+@media (max-width:560px){body.gate .topbar .logo img{height:40px}.gate-emblem{width:96px;height:96px}}
