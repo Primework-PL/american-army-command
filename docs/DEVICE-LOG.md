@@ -26,6 +26,10 @@ Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or
   test); 31 EN/PL-only texts (server classes, native display, mac engine, join errors) still to translate into the 6 others.
 - test-aatracker-import aligned: an imported AATracker account is listed only once it played here; registered accounts
   are listed from day one. Owner's tracker: 36 accounts after the prune.
+- Minimize freeze (34) on this PC: exclusive full screen 1920x1080 on Preview, 4x minimize (ShowWindow) + restore 4-5 s apart:
+  the game answers and renders every time (screenshots), ArmyOps.log only "Creating device" - NOT reproduced here (RX 7900 XTX).
+  The owner's case may need Alt+Tab with the app window in front or a longer time minimized; Borderless avoids it anyway.
+- All 31 EN/PL-only launcher texts translated into de / nl / cs / hr / es / fr (186 strings); test-tracker-ui requires them now.
 - Open: Hz picker / Borderless seen only via the helper and code, not yet clicked through in the app's Settings (owner).
 
 ## 2026-11-06 [MAC] Display settings now belong to ArmyOps.ini (35), refresh-rate picker (33), slow-frame log (36)

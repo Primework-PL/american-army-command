@@ -20,10 +20,10 @@ for(const [k,v] of Object.entries(S))assert(!/ranking|rankingow/i.test((v.en||''
 // Every launcher text (strings.json and EXTRA) exists in every other language with the same placeholders and HTML, and
 // "Hooah" is never translated; the language menu in launcher.html has a button per language.
 {const a=js.indexOf('const EXTRA={')+12,b=js.indexOf('\nlet lang=',a);const EXTRA=Function('return '+js.slice(a,b).trim().replace(/;$/,''))();
- // texts added later with Object.assign(EXTRA,{...}): known keys (a pack may translate them), not yet required in every
- // language (31 of them are EN/PL only as of 6 Nov 2026: server classes, native display, mac engine, join errors)
+ // texts added later with Object.assign(EXTRA,{...}) (server classes, native display, mac engine, join errors) count
+ // like the others: every language, same placeholders (all translated 6 Nov 2026)
  const LATE={};for(const m of js.matchAll(/Object\.assign\(EXTRA,(\{[\s\S]*?\})\);/g)){try{Object.assign(LATE,Function('return '+m[1])());}catch{}}
- const all={...S,...EXTRA},ph=x=>(x.match(/\{\{[^}]+\}\}|\{[a-z]+\}|<[^>]+>/g)||[]).sort().join(' ');const html=fs.readFileSync(path.join(here,'launcher.html'),'utf8');
+ const all={...S,...EXTRA,...LATE},ph=x=>(x.match(/\{\{[^}]+\}\}|\{[a-z]+\}|<[^>]+>/g)||[]).sort().join(' ');const html=fs.readFileSync(path.join(here,'launcher.html'),'utf8');
  for(const l of LANGS){assert(html.includes(`data-lang="${l}"`),'launcher.html language button '+l);if(l==='en'||l==='en-GB'||l==='pl')continue;
   const pack=JSON.parse(fs.readFileSync(path.join(here,'launcher','i18n',l+'.json'),'utf8'));
   for(const [k,v] of Object.entries(all)){assert(typeof pack[k]==='string'&&pack[k].trim(),l+' text for '+k);assert.equal(ph(pack[k]),ph(v.en),l+' placeholders/HTML in '+k);
