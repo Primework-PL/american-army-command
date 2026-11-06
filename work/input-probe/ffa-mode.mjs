@@ -82,7 +82,12 @@ export function createFFA({getSession,levelObject=()=>true,log=()=>{},settingsDi
  // the class change without the admin wrapper's messages: HumanController.newTeamClass(sclass) (spawns the class,
  // EmptyInventory, addClassInventory / addTeamInventory) - what AdminForceClass calls after its checks and messages
  const classObj=new Map();
- const setClass=(s,ctrl,name,why)=>{if(process.env.AAC_FFA_CLASS==='0'){log('ffa: '+name+' class step off (AAC_FFA_CLASS=0, '+why+')');return true;}const k=choice.get(String(name).toLowerCase())||defaultClass;const c=CLASSES[k];
+ // The class step replaces a LIVING pawn's inventory (newTeamClass = EmptyInventory + kit) and the new weapon never comes up:
+ // empty hands, "Reload", no fire (PC test 6 Nov, browser and original game). So it runs only for a player who chose a
+ // different weapon in the chat (ar / s); the default M16 is what the game itself gives at RestartPlayer.
+ // AAC_FFA_CLASS=0: never, =1: always (the old way).
+ const setClass=(s,ctrl,name,why)=>{const want=choice.get(String(name).toLowerCase())||defaultClass;
+  if(process.env.AAC_FFA_CLASS==='0'||(process.env.AAC_FFA_CLASS!=='1'&&want==='r'&&defaultClass==='r')){log('ffa: '+name+' keeps the spawn kit ('+why+')');return true;}const k=choice.get(String(name).toLowerCase())||defaultClass;const c=CLASSES[k];
   if(!classObj.has(c.cls)){const r=s.loadObject(c.cls,'Class',4);classObj.set(c.cls,r.ok?r.object:0);if(!r.ok)log('ffa: class '+c.cls+': '+r.error);}
   const o=classObj.get(c.cls);if(!o)return forceClass(s,ctrl,name,why);
   const r=s.callFunction(ctrl,'newTeamClass',{sclass:o});
