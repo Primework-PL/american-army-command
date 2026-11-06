@@ -114,7 +114,8 @@ export function createServerControl({currentMap=()=>'',getSession,log,getName,se
  // client has to come through our app (desktop app or XP launcher: it checks in with the MAC and machine id) and play
  // under its account name (stats are credited by name). AAC_PAC_REQUIRE_APP=0 turns the app rule off.
  const requireApp=()=>process.env.AAC_PAC_REQUIRE_APP!=='0';
- const pacKick=async(name,reason)=>{await queue(s=>{const p=findPlayer(s,name);if(p){kick(s,p,reason);log('pac: '+name+' kicked ('+reason+')');}}).catch(()=>{});};
+ // every PAC kick is labelled (owner, 6 Nov 2026): the player sees "[PAC Anticheat] ..." in the kick notification
+ const pacKick=async(name,reason)=>{reason='[PAC Anticheat] '+String(reason).replace(/^\[PAC Anticheat\] /,'');await queue(s=>{const p=findPlayer(s,name);if(p){kick(s,p,reason);log('pac: '+name+' kicked ('+reason+')');}}).catch(()=>{});};
  // PAC heartbeat: every 60 s each player on the server is checked again: a ban that came meanwhile kicks; on tracked
  // servers a native client whose app (desktop 0.1.4+ / XP launcher) stopped beating for 4 minutes is kicked (launcher
  // closed while the game runs). Apps without heartbeats (older desktop builds) are only checked at join until
@@ -135,13 +136,13 @@ export function createServerControl({currentMap=()=>'',getSession,log,getName,se
    const before=await identityPlayer(name);
    const who=await identity(ip,name);if(!who)continue;
    await publishIdentity(name,before,who);
-   if(who.banned){joined.delete(name);await pacKick(name,'Banned by PAC Anticheat'+(who.reason?': '+String(who.reason).replace(/^PAC (Anticheat|Ban): /,'').slice(0,80):''));continue;}
+   if(who.banned){joined.delete(name);await pacKick(name,'Banned'+(who.reason?': '+String(who.reason).replace(/^PAC (Anticheat|Ban): /,'').slice(0,80):''));continue;}
    if(who.native&&requireApp()&&serverClass.tracked&&(who.heartbeat||process.env.AAC_PAC_HEARTBEAT==='strict')&&(who.beatAge==null||who.beatAge>240)){
     joined.delete(name);await pacKick(name,'PAC heartbeat lost: keep the AAO285 launcher open while you play');}}
  },60000).unref?.();
  const onJoin=async(name,ip)=>{const before=await identityPlayer(name);const who=await identity(ip,name);const account=who?.account||null;
   await publishIdentity(name,before,who);
-  if(who?.banned)return pacKick(name,'Banned by PAC Anticheat'+(who.reason?': '+String(who.reason).replace(/^PAC (Anticheat|Ban): /,'').slice(0,80):''));
+  if(who?.banned)return pacKick(name,'Banned'+(who.reason?': '+String(who.reason).replace(/^PAC (Anticheat|Ban): /,'').slice(0,80):''));
   if(who?.native&&requireApp()&&serverClass.tracked){
    if(!account)return pacKick(name,'Join through the AAO285 launcher: aao285.gg/downloads');
    if(account.toLowerCase()!==String(name).toLowerCase())return pacKick(name,'Play under your account name ('+account+')');}

@@ -12,7 +12,7 @@ Sign-up: at most REGISTER_PER_HOUR new accounts per address per hour and REGISTE
 picks a taken name a few times is not held back; nginx limits the raw request rate (docs/SECURITY.md).
 """
 import threading,time
-FREE=5;WINDOW=900;MAX_DELAY=900;ACCOUNT_FREE=30;ACCOUNT_MAX_DELAY=60;REGISTER_PER_HOUR=10;REGISTER_PER_DAY=30
+FREE=5;WINDOW=900;MAX_DELAY=900;ACCOUNT_FREE=30;ACCOUNT_MAX_DELAY=60;REGISTER_PER_HOUR=2;REGISTER_PER_DAY=4   # owner, 6 Nov 2026: far fewer accounts per address (was 10 / 30)
 class Limited(Exception):
  def __init__(self,retry_after):super().__init__(f'Too many attempts, try again in {int(retry_after)+1} s');self.retry_after=int(retry_after)+1
 class AuthLimiter:

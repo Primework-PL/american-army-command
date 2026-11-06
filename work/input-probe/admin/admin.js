@@ -600,7 +600,7 @@
         <form class="box" id="banForm" novalidate><h3>${esc(u.ban ? T('Replace the ban') : T('Ban this player'))}</h3>
           <div class="field"><span class="label">${esc(T('Length'))}</span><div class="seg s" id="banLen">${DURATIONS().map(([v, l], i) => `<button type="button" data-v="${v}" aria-pressed="${i === 1}">${esc(l)}</button>`).join('')}</div></div>
           <div class="field hidden" id="banCustom"><label class="label" for="banHours">${esc(T('Hours'))}</label><input class="input s" id="banHours" type="number" min="1" max="87600" placeholder="48"></div>
-          <div class="field"><label class="label" for="banCode">${esc(T('Reason'))}</label><select class="input s" id="banCode">${REASONS.map(r => `<option value="${esc(r)}">${esc(T(r))}</option>`).join('')}</select></div>
+          <div class="field"><label class="label" for="banCode">${esc(T('Reason'))}</label><select class="input s" id="banCode"><option value="">${esc(T('Choose a reason…'))}</option>${REASONS.map(r => `<option value="${esc(r)}">${esc(T(r))}</option>`).join('')}</select></div>
           <div class="field"><label class="label" for="banText">${esc(T('Details and evidence'))}</label><textarea class="input" id="banText" maxlength="260" placeholder="${esc(T('What happened, where, links to screenshots or log lines'))}"></textarea><span class="hint">${esc(T('The player sees the reason when signing in. A permanent ban needs your step-up confirmation.'))}</span></div>
           <div><button class="btn btn-danger btn-small" type="submit">${esc(T('Ban player'))}</button></div></form>
         <h3 class="sec-h">${esc(T('Mute history'))}</h3>${sanctionList(u.muteHistory, T('Never muted'), T('Mutes from this console and from staff on play are listed here.'))}
@@ -645,6 +645,8 @@
         e.preventDefault();
         const hrs = len === 'custom' ? $('#banHours', D).value : len, text = $('#banText', D).value.trim();
         if (len === 'custom' && !(+hrs > 0)) return toast(T('Enter the ban length in hours.'), true);
+        // no preselected reason (owner, 6 Nov 2026: a test ban went out by e-mail as "Cheating")
+        if (!$('#banCode', D).value) return toast(T('Choose a reason first.'), true);
         playerAction('ban', u, null, { hours: hrs, reason: $('#banCode', D).value + (text ? ': ' + text : '') });
       };
     }

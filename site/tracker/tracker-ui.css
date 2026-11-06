@@ -556,3 +556,21 @@ a.mname{color:inherit;text-decoration:none;font-weight:600}a.mname:hover{color:v
 /* Matchmaking card without ranked matches: one short line; the jacket starts below the top bar (owner, 6 Nov 2026) */
 .jk-page .jk-mode.mm .jk-bign.sm{font-size:22px;white-space:nowrap}
 body.jk-open .page-view .page.jk-page{padding-top:calc(var(--frame-top,100px) + 22px)}
+/* Tracker players list, round 2 (owner, 6 Nov 2026): sort icons + hover, green kills / red deaths, calmer top 3 with avatars */
+.rk-hd button.sortable{display:inline-flex;align-items:center;gap:4px;transition:color .15s}.rk-hd button.r.sortable{justify-content:flex-end}.rk-hd button.c.sortable{justify-content:center}
+.rk-hd button.sortable:hover,.rk-hd button.sortable.on{color:var(--aac-gold-text)}
+.sort-ico{display:inline-flex;width:10px;height:14px;opacity:.45}.sort-ico svg{width:10px;height:14px;fill:currentColor}
+.rk-hd button.sortable:hover .sort-ico,.rk-hd button.on .sort-ico{opacity:1}
+.rk-hd button.on.desc .sort-ico .up,.rk-hd button.on.asc .sort-ico .dn{opacity:.25}
+.rk-row.rk-players .k{color:var(--aac-online)}.rk-row.rk-players .d{color:var(--aac-error-text)}
+.rk-row.rk-players:not(.rk-hd):hover{background:rgba(255,255,255,.07)}
+.pod{display:grid;grid-template-columns:auto auto minmax(0,1fr);align-items:center;gap:14px;padding:16px 18px}
+.pod2,.pod3{margin-top:0}
+.pod-cup{width:46px;height:46px;border-radius:12px}
+.pod-av{width:64px;height:64px;border-radius:14px;overflow:hidden;flex:none;box-shadow:0 0 0 1px rgba(255,255,255,.14)}.pod-av img{width:100%;height:100%;object-fit:cover;display:block}
+.pod .pn{font-size:20px}.pod .pw{gap:6px}
+.pod-stats{display:flex;gap:6px;flex-wrap:wrap}
+.pod-chip{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:8px;background:var(--aac-tile);font-size:12px;color:var(--aac-muted)}
+.pod-chip b{font-size:15px;color:var(--aac-text)}.pod-chip.k b{color:var(--aac-online)}.pod-chip.d b{color:var(--aac-error-text)}
+.pod-chip .kd-chip{min-width:0;height:22px;padding:0 7px;font-size:13px}
+@media (max-width:1100px){.pod2,.pod3{margin-top:0}}

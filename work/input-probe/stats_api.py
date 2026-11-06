@@ -88,11 +88,13 @@ class Stats:
     def _hours_30d(self,rec,now):return self._totals(rec,30,now=now)['seconds']/3600
 
     def _ranked(self,days=None,map_name=None,now=None):
-        """Every account with at least one tracked round in the period, sorted by kills (AATracker order)."""
+        """Every account, sorted by kills (AATracker order). Owner, 6 Nov 2026: a new account is listed from the moment
+        it registers (with zeros), not only after its first tracked round. With a period or map filter only accounts with
+        something tracked in it are listed."""
         rows=[]
         for u in self._users():
             t=self._totals(self._rec(u),days,map_name,now)
-            if t['rounds']>0 or t['seconds']>0:rows.append((u,t))
+            if (days is None and not map_name) or t['rounds']>0 or t['seconds']>0:rows.append((u,t))
         rows.sort(key=lambda x:(-x[1]['kills'],-x[1]['score'],x[0]['username'].lower()))
         return rows
 
@@ -112,14 +114,15 @@ class Stats:
     def _positions(self,u):
         rows=self._ranked();rows.sort(key=lambda x:(-(((self._rec(x[0]) or {}).get('legacy') or {}).get('honor') or aac_stats.honor(self._honor_points(x[1]))['level']),-self._honor_points(x[1])))
         ids=[self.accounts.account_id(x[0]) for x in rows];pid=self.accounts.account_id(u)
-        if pid not in ids:return None
+        t=next((x[1] for x in rows if self.accounts.account_id(x[0])==pid),None)
+        if pid not in ids or not t or not (t['rounds'] or t['seconds']):return None   # listed with zeros, but no place badge yet
         same=[self.accounts.account_id(x[0]) for x in rows if x[0].get('country')==u.get('country')]
         return {'global':ids.index(pid)+1,'country':same.index(pid)+1 if u.get('country') else None}
 
     def _row(self,u,t,now):
         s=self._legacy(aac_stats.summary(t,friends=len(u.get('friends',[])),hours_30d=self._hours_30d(self._rec(u),now)),self._rec(u))
         clan=self._clan_of(self.accounts.account_id(u))
-        return {'name':u['username'],'country':u.get('country'),'clan':clan['tag'] if clan else None,'honor':s['honor']['level'],
+        return {'name':u['username'],'country':u.get('country'),'avatar':u.get('avatar'),'clan':clan['tag'] if clan else None,'honor':s['honor']['level'],
                 'rank':{k:s['rank'][k] for k in ('name','abbr','icon')},'kills':t['kills'],'deaths':t['deaths'],'kd':s['kd'],
                 'score':t['score'],'seconds':t['seconds'],'indicators':s['indicators']}
 

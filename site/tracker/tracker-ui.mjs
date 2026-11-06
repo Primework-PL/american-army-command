@@ -570,8 +570,12 @@ export function createTrackerUI(ctx){
    :rk.tab==='clans'?[['#','position',''],['clanCol','tag',''],['members','members','r'],['avg_honor','avgHonor','c h'],['kills','kills','r k'],['deaths','deaths','r d'],['kdLabel','kd','r'],['score','score','r sc'],['time','seconds','r']]
    :[['rank_2','score',''],['','name',''],['honorFrom','score','c h'],['players_2','players','r'],['activity','a','r'],['popularity','p','r'],['experience','e','r']];
   let rows=[...d.rows];if(rk.sort&&rk.tab!=='ranks'){const [k,dir]=rk.sort;rows.sort((a,b)=>((a[k]>b[k])-(a[k]<b[k]))*dir);}
-  const head=el('div','rk-row rk-'+rk.tab+' rk-hd');for(const [l,k,c] of cols){const b=el('button','label '+c.split(' ')[0],l==='#'?'#':l?t(l):'');b.type='button';
-   if(rk.tab!=='ranks'&&k!=='name'){b.onclick=()=>{rk.sort=[k==='pos'?'position':k,rk.sort?.[0]===k&&rk.sort[1]===-1?1:-1];drawTracker();};}else b.disabled=true;head.appendChild(b);}
+  // headers (owner, 6 Nov 2026): every sortable column shows a sort icon, the active one its direction, hover colours it
+  const head=el('div','rk-row rk-'+rk.tab+' rk-hd');for(const [l,k,c] of cols){const key=k==='pos'?'position':k;const b=el('button','label '+c.split(' ')[0],l==='#'?'#':l?t(l):'');b.type='button';
+   if(rk.tab!=='ranks'&&k!=='name'){b.classList.add('sortable');const on=rk.sort?.[0]===key;if(on)b.classList.add('on',rk.sort[1]===-1?'desc':'asc');
+    b.insertAdjacentHTML('beforeend','<i class="sort-ico" aria-hidden="true"><svg viewBox="0 0 10 14"><path class="up" d="M5 1.5 8.5 6h-7z"/><path class="dn" d="M5 12.5 1.5 8h7z"/></svg></i>');
+    b.setAttribute('aria-sort',on?(rk.sort[1]===-1?'descending':'ascending'):'none');
+    b.onclick=()=>{rk.sort=[key,rk.sort?.[0]===key&&rk.sort[1]===-1?1:-1];drawTracker();};}else b.disabled=true;head.appendChild(b);}
   if(!rows.length){table.replaceChildren(head,emptyEl(rk.tab==='clans'?(d.totals.players?'noClansMatch':'noClansYet'):(d.totals.players?'no_players_match_these_filters':'noTrackerYet')));}
   else table.replaceChildren(head,...rows.map(r=>{const row=el('div','rk-row rk-'+rk.tab);
    if(rk.tab==='players'){const n=el('span','pl');const f=flag(r.country);if(f)n.appendChild(f);n.append(insignia(r.rank,22),playerLink(r.name));if(me()?.username===r.name)row.classList.add('me');if(r.position<=3)row.classList.add('top'+r.position);
@@ -585,10 +589,15 @@ export function createTrackerUI(ctx){
     row.append(insignia(r,28),el('span','pl',r.name+' · '+r.abbr),hc,el('span','mono r',nf(r.players)),ind('activity'),ind('popularity'),ind('experience'));}
    return row;}));
   // Podium: top 3 of the players list, each with its trophy
-  if(players&&rk.page===1&&!rk.q&&d.rows.length)for(const r of d.rows.slice(0,3)){const c=el('div','pod pod'+r.position);const w=el('div','pw');const nm=el('div','pn');const f=flag(r.country);if(f)nm.appendChild(f);nm.appendChild(playerLink(r.name));
-   const sub=el('span','pod-sub');sub.append(insignia(r.rank,20),el('span','hint',r.rank.name),honorBadge(r.honor,'m'));
-   w.append(nm,sub,el('span','mono',t('killsKd',{k:nf(r.kills),d:fmtKD(r.kd)})));const cup=el('span','pod-cup');cup.appendChild(trophy(r.position,56,'#'+r.position));
-   c.append(cup,insignia(r.rank,36),w);pod.appendChild(c);}
+  // top 3 (owner, 6 Nov 2026): avatar, name, rank + honor, then kills (green) / deaths (red) / K/D; one calm card each
+  if(players&&rk.page===1&&!rk.q&&d.rows.length)for(const r of d.rows.slice(0,3)){const c=el('div','pod pod'+r.position);
+   const cup=el('span','pod-cup');cup.appendChild(trophy(r.position,34,'#'+r.position));
+   const av=el('span','avatar pod-av');ctx.paintAvatar(av,{username:r.name,avatar:r.avatar});
+   const w=el('div','pw');const nm=el('div','pn');const f=flag(r.country);if(f)nm.appendChild(f);nm.appendChild(playerLink(r.name));
+   const sub=el('span','pod-sub');sub.append(insignia(r.rank,18),el('span','hint',r.rank.name),honorBadge(r.honor,'s'));
+   const st=el('div','pod-stats');const chip=(v,key,cls)=>{const x=el('span','pod-chip '+cls);x.append(el('b','mono',v),i18nEl('span','',key));return x;};
+   st.append(chip(nf(r.kills),'kills','k'),chip(nf(r.deaths),'deaths','d'),(()=>{const x=el('span','pod-chip');x.append(kdEl(r.kd),i18nEl('span','','kdLabel'));return x;})());
+   w.append(nm,sub,st);c.append(cup,av,w);pod.appendChild(c);}
   // Pager and Show me
   if(players&&d.pages>1){const pg=el('div','pager');const add=(label,page,cur)=>{const b=el('button','btn btn-page'+(cur?' cur':''),label);b.type='button';b.disabled=page<1||page>d.pages;b.onclick=()=>{rk.page=page;loadTracker();};pg.appendChild(b);};
    add(t('previous'),d.page-1);const pages=[...new Set([1,d.page-1,d.page,d.page+1,d.pages])].filter(x=>x>=1&&x<=d.pages).sort((a,b)=>a-b);let prev=0;
