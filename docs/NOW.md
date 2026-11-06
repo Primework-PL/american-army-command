@@ -19,6 +19,6 @@ whether Deathmatch / Scoreboard Preview should get the tracker key (official + t
 
 ## PC
 
-**Done 6 Nov:** weapon draw test with desktop 0.3.2 (DEVICE-LOG 6 Nov [PC]): busy spam gone, grenades OK, **rifle still
-not usable after a spawn on the original game** (no weapon model, "Reload", no fire); Classic 0.2.0 released.
-**Waiting for:** the MAC to look at "busy time kept at 0" / "action delay -> 0"; the PC can repeat the test on a new build.
+**Current task (owner, 6 Nov):** launcher Servers section: "Add to favorites" becomes a heart icon; the Favorites
+section gets an icon on the left; the address line shows only play.aao285.gg:1716 (no 10.88.x.x, no "PC game").
+Rifles stay with the MAC (DEVICE-LOG 6 Nov [PC]). Status: in progress.
