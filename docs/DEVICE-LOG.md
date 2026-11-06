@@ -3,6 +3,13 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-06 [PC] 19:45: 441 generated test accounts removed (owner OK), 36 real accounts left
+
+- prune-test-accounts.py --apply with aac-launcher stopped (0 players; backup /root/backup-prune-202611061945: aac.db + wal).
+  Pattern: Konrad****, X_abcdef, Alpha_/Bravo_, Jan.Tester, dmtestN, playtestN; created before 4 Nov; no staff; no playtime.
+  Kept: Tester, Rooks2o, TestUser123 and every real player. Game units started again by hand (PartOf does not start them
+  on a plain start). All 5 units active, tracker lists 36, deleted names answer 404.
+
 ## 2026-11-06 [MAC] Owner's new requests (OWNER-TASKS 33-37) and a proposed split
 
 - Table fix check after the PC's 19:29 restart: live aa-server.mjs = HEAD (f93dc9df), uiOptions without ?Mutator in the

@@ -28,5 +28,5 @@ whether Deathmatch / Scoreboard Preview should get the tracker key (official + t
 
 ## PC
 
-**19:27:** tracker list (all accounts, restyle), [PAC Anticheat] kick prefix, sign-up limit 2/h 4/day, ban dialog fix: files live,
-restart queued (waits for 0 players). Waiting for the owner: OK to delete the ~440 generated test accounts; CockBlock's app log.
+**19:45:** test accounts pruned (36 left); native MapVote check for the MAC in DEVICE-LOG (rifle OK, stock table shown,
+client never loads AAO285UI). Join signs in first when signed out. Waiting for the owner: 2FA / admin IP / reboot hour / off-site backups.
