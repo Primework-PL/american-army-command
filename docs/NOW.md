@@ -9,6 +9,8 @@ History belongs in DEVICE-LOG; this file is only "where are we right now" so a c
 
 ## MAC
 
+**Now (owner ~16:00 "publish i wgraj tabelę i launcher"):** deploy sign-in fix b056c24 + table v3 package + restart, then desktop 0.3.2 release (weapon fix). Status: starting.
+
 **Weapon stuck (owner screenshot 13:47, MapVote, original game): cause found and fixed in code, NOT released.**
 "You cannot sprint while readying your weapon" spam = weapon never finishes readying. aao285-run.exe (and Classic
 game.c) removed the busy / sprint / adjusting weapon-change refusals from ALL game memory (browser: only 3 grenade
