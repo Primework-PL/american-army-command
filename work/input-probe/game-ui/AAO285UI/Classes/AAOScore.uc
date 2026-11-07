@@ -20,7 +20,7 @@ var color cColHead, cStrip, cChip;
 var array<GUIComponent> Skinned;
 var int SkinPass;
 var GUITabButton LastActiveTab;
-var AAGameMenu StyledPage;
+var AAGameMenu StyledPage, HookedPage;
 var AAOMenuStyle MenuButtonStyle, ExitButtonStyle;
 
 var Texture White;
@@ -73,8 +73,18 @@ function InitComponent(GUIController MyController, GUIComponent MyOwner)
 	// Owner decision, 5 Nov 2026: English only until the scoreboard is approved.
 	LangIdx = class'AAOText'.static.LangIndex("en");
 	ApplySkin();
-	// The menu may open on another tab (F2 / F3): style the page now when it already exists, else at the first draw.
-	ApplyMenuStyle();
+	// The menu may open on another tab (F2 / F3 at join) and this panel then never draws: hook the footer image, which
+	// is drawn on every tab, and style the page from there once its tabs exist (HookPage / DrawFooterSurface).
+	HookPage();
+}
+
+function HookPage()
+{
+ local AAGameMenu Page;
+ Page = AAGameMenu(OwnerPage());
+ if (Page == None || Page == HookedPage || Page.i_MidGamePanel == None) return;
+ Page.i_MidGamePanel.OnDraw = DrawFooterSurface;
+ HookedPage = Page;
 }
 
 // Colours and nine-slice surfaces of the chosen skin (design/f1-menu/README.md "The original AA look").
@@ -1060,6 +1070,8 @@ function ApplyMenuStyle()
  local int I;
  Page = AAGameMenu(OwnerPage());
  if (Page == None || Page == StyledPage) return;
+ // Not before the page is complete (its tabs are added after this panel's InitComponent).
+ if (Page.c_Tabs == None || Page.c_Tabs.TabStack.Length == 0 || Page.b_Exit == None || Page.i_MidGamePanel == None) return;
  // The reference dims the scene beneath all menu controls, independently of
  // the translucent panels. GUIPage paints Background before its children.
  Page.Background = class'AAOChrome'.static.SceneBackground();
@@ -1108,9 +1120,10 @@ function SkinTree(GUIMultiComponent M, int Depth)
  local int I;
  local GUIComponent C;
  if (M == None || Depth > 10) return;
- for (I = 0; I < M.Components.Length; I++)
+ // Controls holds every child (images, labels, lists); Components only the focusable ones.
+ for (I = 0; I < M.Controls.Length; I++)
  {
-  C = M.Components[I];
+  C = M.Controls[I];
   if (C == None || C == Self) continue;
   SkinComponent(C);
   if (GUIMultiComponent(C) != None) SkinTree(GUIMultiComponent(C), Depth + 1);
@@ -1136,11 +1149,23 @@ function SkinComponent(GUIComponent C)
  Key = ""; if (C.Style != None) Key = C.Style.KeyName;
  Cls = string(C.Class.Name);
  Role = -1;
+ // The overhead map (GUIImageButton 'MapImage') is content, not chrome.
+ if (GUIImageButton(C) != None)
+ {
+  Skinned[Skinned.Length] = C;
+  return;
+ }
  if (GUIImage(C) != None)
  {
-  // page background = panel; the boxes inside (BG1, BG2, PreferenceBack, LoadoutBack, Info) = wells
+  // page background = panel; the boxes inside (BG1, BG2, PreferenceBack, LoadoutBack, Info) = wells.
+  // Team: no page background, the two team boxes are panels of their own (design/f1-menu PNG 11).
   Role = 2;
   if (C.Name == 'MyBackground') Role = 11;
+  if (C.MenuOwner != None && C.MenuOwner.IsA('AAGameMenu_TeamSelect'))
+  {
+   if (C.Name == 'MyBackground') Role = 12;
+   else Role = 11;
+  }
   S = MakeSkinStyle(Role, C.Style);
   S.Target = C;
   C.OnDraw = S.DrawImage;
@@ -1221,11 +1246,27 @@ function bool DrawNavigationSurface(Canvas C)
 function bool DrawFooterSurface(Canvas C)
 {
  local float X, Y, W, H, HintY, HintW, HintH;
- local int SavedFace;
+ local int SavedFace, I;
  local byte SavedStyle;
  local color SavedColor;
  local Plane SavedModulate;
+ ApplyMenuStyle();
  if (StyledPage == None || StyledPage.i_MidGamePanel == None) return false;
+ // Skin 1: the stock pages get our surfaces; a tab's panel may be made when the tab is first shown, so look again
+ // for the first frames and after every tab change (cheap: already skinned components are skipped).
+ if (Skin == 1 && StyledPage.c_Tabs != None && (SkinPass < 3 || StyledPage.c_Tabs.ActiveTab != LastActiveTab))
+ {
+  SkinPass++;
+  LastActiveTab = StyledPage.c_Tabs.ActiveTab;
+  SkinTree(StyledPage, 0);
+  // The tab panels hang off the tab buttons, not off the page's component list.
+  for (I = 0; I < StyledPage.c_Tabs.TabStack.Length; I++)
+   if (StyledPage.c_Tabs.TabStack[I].MyPanel != None && StyledPage.c_Tabs.TabStack[I].MyPanel != Self)
+   {
+    SkinComponent(StyledPage.c_Tabs.TabStack[I].MyPanel);
+    SkinTree(StyledPage.c_Tabs.TabStack[I].MyPanel, 1);
+   }
+ }
  X = StyledPage.i_MidGamePanel.ActualLeft();
  Y = StyledPage.i_MidGamePanel.ActualTop();
  W = StyledPage.i_MidGamePanel.ActualWidth();
