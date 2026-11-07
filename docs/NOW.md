@@ -9,6 +9,10 @@ History belongs in DEVICE-LOG; this file is only "where are we right now" so a c
 
 ## MAC
 
+**05:20 (7 Nov, owner "ok lecimy" on the weapon investigation):** the Mac is quiet now (VM stopped, no builds). Taking the
+measurement from DEVICE-LOG 04:10: packet-id gaps server -> client (probe op 'loss') in a healthy and a stuck phase, then
+the drop point. Status: starting.
+
 **~09:00 (7 Nov, owner: "robmy USA ... 3 serwery im zrobic, deathmatch, public i coop", "IP amerykanskie zeby
 ludzie z ameryki mieli lepszy ping"):** MAC builds the regional node (docs/REGIONS.md): relay_node.py (own UDP relay +
 game servers on a VPS in the USA, reports its list to the launcher, net tickets for browser players), launcher merges
