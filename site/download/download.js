@@ -146,10 +146,15 @@
   fetch('/downloads/latest.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(async j => {
     if (!j) return;
     if (j.xp && j.xp.version) j.xpVersion = j.xp.version;   // Classic launcher (Windows XP to 8): {version, url, sha256} for its updater, zip for the page
-    const url = { win: j.winZip || (j.winVersion ? `${BASE}AAO285-Setup-${j.winVersion}-win-x64.zip` : ''), mac: j.mac, macIntel: j.macIntel, linux: j.linux, android: j.android, xp: j.xpZip };
+    // Stable names (owner, 7 Nov 2026): the same file name every release ("AAO285 Launcher.zip" holds the Windows 10-11
+    // installer and the Classic launcher for XP-8), so download counts and file reputation add up. stable.json
+    // (deploy/downloads/stable-downloads.py) carries the SHA-256 of the combined zip; the others come from latest.json.
+    const st = await fetch('/downloads/stable.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null);
+    const url = { win: `${BASE}AAO285-Launcher.zip`, xp: `${BASE}AAO285-Launcher.zip`, mac: `${BASE}AAO285-Launcher-macOS.zip`, macIntel: `${BASE}AAO285-Launcher-macOS-Intel.zip`, linux: `${BASE}AAO285-Launcher-Linux.zip`, android: j.android };
     for (const [f, p] of Object.entries(P)) {
       if (!/^https:\/\/aao285\.gg\/downloads\//.test(url[f] || '')) continue;
-      info[f] = { url: url[f], version: j[p.ver] || '', size: info[f]?.size || '', sha: j[p.sha] || '' };
+      const lz = (f === 'win' || f === 'xp') ? st?.launcherZip : null;
+      info[f] = { url: url[f], version: j[p.ver] || '', size: info[f]?.size || '', sha: lz ? lz.sha256 : (j[p.sha] || '') };
     }
     await Promise.all(Object.keys(info).map(f => fetch(info[f].url, { method: 'HEAD' })
       .then(r => { const n = +r.headers.get('content-length'); if (r.ok && n) info[f].size = mb(n); }).catch(() => {})));

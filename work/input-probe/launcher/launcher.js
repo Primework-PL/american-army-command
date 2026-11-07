@@ -20,10 +20,10 @@ const PROJECT_LINKS={
  vipPrice:'[AMOUNT]€',                 // Donate panel: monthly VIP donation
  supportUrl:'[SUPPORT_URL]',           // Donate button: donation page (PayPal, Patronite, Ko-fi...)
  discordInvite:'discord.gg/qvRBXsCzH',  // Discord modal: invite shown and opened
- desktopLauncher:'https://aao285.gg/downloads/AAO285-Setup-0.3.4-win-x64.zip', // Downloads: Windows installer, zipped (owner 4 Nov: every download is a .zip; latest.json keeps the .exe for the in-app updater)
- desktopLauncherMac:'https://aao285.gg/downloads/AAO285-0.3.5-mac-arm64.zip',
- desktopLauncherMacIntel:'https://aao285.gg/downloads/AAO285-0.3.5-mac-x64.zip', // macOS Intel zip: the macOS button uses it on Intel Macs
- desktopLauncherLinux:'https://aao285.gg/downloads/AAO285-0.3.6-linux-x86_64.AppImage', // Downloads: Linux AppImage (static runtime, no libfuse2; a .zip of it is uploaded too)
+ desktopLauncher:'https://aao285.gg/downloads/AAO285-Launcher.zip', // Downloads: Windows installer, zipped (owner 4 Nov: every download is a .zip; latest.json keeps the .exe for the in-app updater)
+ desktopLauncherMac:'https://aao285.gg/downloads/AAO285-Launcher-macOS.zip',
+ desktopLauncherMacIntel:'https://aao285.gg/downloads/AAO285-Launcher-macOS-Intel.zip', // macOS Intel zip: the macOS button uses it on Intel Macs
+ desktopLauncherLinux:'https://aao285.gg/downloads/AAO285-Launcher-Linux.zip', // Downloads: Linux AppImage (static runtime, no libfuse2; a .zip of it is uploaded too)
  // Downloads: macOS zip (desktop/dist/AAO285-<v>-mac-arm64.zip; Intel: -mac-x64.zip)
  desktopLauncherMeta:'Windows v0.3.4 117 MB · macOS v0.3.5 113 MB · Linux v0.3.6 122 MB',             // Downloads: e.g. 'v0.1.0 · Windows 117 MB · macOS 140 MB'
  // Phones (mobile-app.mjs): the Android app (desktop/android/, AAO285-<version>.apk). androidApkReady:true once the APK is
