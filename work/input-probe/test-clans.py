@@ -84,7 +84,7 @@ assert st.ranking('clans',now=now)['rows'][0]['tag']=='=PL='
 s,body=st.handle('/api/stats/clans','sort=kd&order=desc');assert s==200 and body['rows'][0]['tag']=='=PL='
 p=st.clan('=pl=',now);assert p['leader']=='Sarge' and p['members'][0]['role']=='leader' and p['totals']['score']==10000 and p['description']=='New' and p['open']
 assert p['maps'][0]['map']=='Bridge' and p['matches'][0]['player']=='Sarge' and any(e['kind']=='transfer' for e in p['events']) and p['position']==1
-assert st.player('Sarge')['clan']=={'tag':'=PL=','name':'Polish Army','role':'leader'} and st.ranking(now=now)['rows'][0]['clan']=='=PL='
+assert st.player('Sarge')['clan']=={'tag':'=PL=','name':'Polish Army','role':'leader','country':'pl'} and st.ranking(now=now)['rows'][0]['clan']=='=PL='
 
 # migration of clans from the older stats store
 a2=Accounts(os.path.join(d,'a2.json'));a2.register('Old1','haslo1234');a2.register('Old2','haslo1234');i1,i2=a2.find('Old1')['id'],a2.find('Old2')['id']

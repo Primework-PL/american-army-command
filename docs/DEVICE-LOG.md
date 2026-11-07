@@ -25,7 +25,7 @@ Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or
 - Search box: autocomplete/autocorrect off, and a value that was not typed (no keydown/paste) and equals the account
   name is dropped; a guard 1.5 s after start resets the box to the real filter.
 - Tests: test-tracker.py (+ match log case), ffa/feed/stats-api/datastore, test-tracker-ui, launcher keys: green.
-  test-clans.py line 87 fails on HEAD too (stats ranking clan column) - not from this change, for the PC to look at.
+  test-clans.py line 87 fixed 13:50 (the profile's clan object carries `country` since clan countries; the test now expects it; the ranking clan column was right).
   Checked in Chrome on a throwaway server (AAC_DATA_DIR scratch, port 8799): jacket buttons, Bridge match (2 teams,
   guest, late joiner), deathmatch match (places), header, empty search box.
 - Deploy: rsync work/input-probe + site, aac-safe-restart aac-launcher (API) and the game servers (team in the report).
