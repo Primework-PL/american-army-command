@@ -71,7 +71,7 @@ class Handler(BaseHTTPRequestHandler):
  protocol_version='HTTP/1.1'
  def log_message(self,fmt,*a):
   if self.path.split('?')[0] not in ('/net','/ping'):sys.stderr.write('%s %s\n'%(self.command,self.path.split('?')[0]))
- def end_headers_plain(self):self.wfile.write(b'\r\n');self.wfile.flush()
+ def end_headers_plain(self):super().end_headers()  # the handshake headers sit in the buffer until end_headers writes them
  def _json(self,status,body):
   data=json.dumps(body).encode();self.send_response(status);self.send_header('Content-Type','application/json; charset=utf-8');self.send_header('Content-Length',str(len(data)));self.end_headers();self.wfile.write(data)
  def _cors(self):
