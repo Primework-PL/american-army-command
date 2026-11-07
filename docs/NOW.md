@@ -16,10 +16,9 @@ Status: DONE and deployed (DEVICE-LOG [MAC] 10:40): in-game resolution page swit
 lives; test-core.mjs) and launcher Settings > Video > Resolution over a running game applies at once (launcher.js). Status: DONE,
 deployed (DEVICE-LOG [MAC] 11:10). Waits for the owner: a try on the Mac (game page and launcher Settings).
 
-**09:50 (7 Nov, owner: "bierz punkt 3 i testuj sam te aplikacje, zrób jakąś maszynę"):** MAC: renderer round 2 (lights
-block out of the per-draw uniform, display-paced frames on phones) + a phone test bench on the MAC: Android emulator
-(SDK command-line tools + arm64 image, the APK installed, Chrome TWA) and Chrome phone emulation with CPU throttling
-for before/after fps. Status: installing tools, coding.
+**13:10 (7 Nov):** round 2 + phone benches DONE (DEVICE-LOG [MAC] 13:10). Android 1.0.0 crashed at start; 1.0.1 built and
+uploaded, launcher links it. **Owner: latest.json on the VDS still says 1.0.0 (deploy permission) - copy the prepared file**
+(see the log entry). This session is free.
 
 **11:45 (7 Nov):** OWNER-TASKS 22 BUILT: 11 community maps run in free roam (repo commit), game-root step staged on the VDS
 for the PC (DEVICE-LOG [MAC] 11:45). Dedicated-server duel per map still to run on a quiet machine (the MAC was at load

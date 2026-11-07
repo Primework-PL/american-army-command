@@ -3,6 +3,44 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-07 [MAC] 13:10: Android app 1.0.0 crashed at start (found in an emulator on the MAC) - 1.0.1 built, uploaded; renderer round 2 live; phone test bench on the MAC
+
+- Owner: "bierz punkt 3 i testuj sam te aplikacje, zrób jakąś maszynę". Two benches now exist on the MAC:
+  (a) **Chrome phone emulation** (~/Documents/AAC-dev-scratch/prof-phone.mjs <port> <webgpu|webgl> <out> [map] [s]
+  [cpu slowdown, default 4]): 844x390 @3x, touch, Android UA, `?mobile=1`, the account's fpsLimit set to auto via
+  /api/settings, CPU 4x slower; needs a server in the local list (a local `aa-server.mjs --map Urban_Assault --name ...
+  --relay ws://127.0.0.1:8767/net` with AAC_GAME_ROOT; it dies when the shell that started it is stopped - start it
+  from its own foreground command). (b) **Android emulator**: JDK 17 in ~/Library/Java/temurin17, SDK in
+  ~/Library/Android/sdk (cmdline-tools, platform-tools, emulator, platforms 34+36, build-tools 36, Pixel 6 AVD
+  `aao285` = Android 14 arm64 with Play Store, i.e. Chrome 113). Scripts in the scratch dir: android-run.sh (boot
+  headless `-gpu host`, install the APK, start the TWA, DevTools on 127.0.0.1:9322), android-check.mjs [map] [s]
+  [base URL] (drives the page over DevTools; `adb reverse tcp:8767 tcp:8767` makes the MAC's launcher
+  http://localhost:8767 inside the emulator, a secure context). Chrome's first-run screen needs one tap ("Use without
+  an account"). `-gpu swiftshader_indirect` fails our WebGL probe ("GPU readback verification failed"); host GPU works.
+- **Android 1.0.0 (published 4 Nov) crashes at start on Android 14**: "Component class o0.e does not exist in
+  gg.aao285.play" - R8 renamed androidbrowserhelper's classes, and the library enables ManageDataLauncherActivity by
+  name; with keep rules the next error was that the activity is not declared in our manifest. Fix (commit 2fb520a):
+  app/proguard-rules.pro (keep com.google.androidbrowserhelper.**, androidx.browser.**; now listed in build.gradle),
+  manifest: ManageDataLauncherActivity + DelegationService, manageSpaceActivity; 1.0.1 / versionCode 2. Built on the
+  MAC with the project keystore (cert SHA-256 1c6a1a73... = assetlinks.json, links verified in the emulator). In the
+  emulator 1.0.1 opens full screen on play.aao285.gg without a URL bar; the game itself ran inside the emulator's
+  Chrome from the MAC's launcher (Urban Assault, 40-43 fps on the host GPU, WebGL2, screenshots in the scratch dir).
+- **Published:** AAO285-1.0.1.apk is in /var/www/aao285/downloads (sha256 7cf86e97...07760 checked on the VDS) and
+  the launcher's Downloads card links it (launcher.js live). **NOT done (deploy permission): latest.json** still says
+  androidVersion 1.0.0 - the in-app "Update available" prompt will not fire until it is updated. Prepared file:
+  scratch latest.json.new (android, androidVersion 1.0.1, androidSha256). Owner / next session: copy it to
+  /var/www/aao285/downloads/latest.json (backup first) and chown aac the APK.
+- **Renderer round 2 (commit 7889215, live):** WebGPU light block in its own dynamic-offset binding (768 B/draw
+  instead of 1536), display-paced frames on phones without a cap, and a timeout fallback on every animation-frame
+  wait (the first version stalled the game when no frame came - the bench caught it). Phone bench before/after:
+  WebGPU 30 -> 30 fps, WebGL2 36 -> 37 fps: no measurable gain, the frame is CPU-bound in the engine wasm (57 %) and
+  the guest entry hook / dispatch (~22 %). Kept for bandwidth and vsync pacing. Picture unchanged (screenshot).
+- Not done: a startup.wasm without the host entry call per guest function (~8 % of a phone frame). Design: harness.c
+  record_entry writes a 32-entry ring in wasm memory and calls host_entry only while a flag is set (startup, module
+  attach, the SetRes address 0x100122d0); JS reads the ring for the crash lines. It needs a wasm rebuild in the Codex
+  root, which another session rebuilt today (10:20) - coordinate before touching it.
+- Local test servers "AAC Bench MAC" were stopped at the end of this session.
+
 ## 2026-11-07 [MAC] 11:45: community maps (OWNER-TASKS 22) - 11 of 15 archive maps run in browser free roam; VDS game-root step for the PC
 
 - Source: owner's archive `04-Mapy-spolecznosci` (Battlecommunity maps 1.rar; "1a-Over write maps and 7 new ones.rar"),
