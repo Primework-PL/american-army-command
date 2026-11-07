@@ -3,6 +3,22 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-07 [MAC] Ranked: server region by the players, lobby names the server, match chat; Dev server off
+- Owner: 1v1 servers start in Poland only? -> pick the best server by the players' location and tell them which it is;
+  a chat is missing in the match lobby (ready check / map veto), in our style.
+- matchmaking.py: `pick_region` (Americas -> us, South America -> br, else pl; majority, ties central), the match
+  carries region + regionWanted from creation; PoolAllocator takes regional pools from regions.py (nodes report
+  AAC_REGION_MM ids) and queues match/matchstop for the node, falls back to the central pool; match chat
+  (`MM.chat`, 300 chars, 80 kept, burst guard, players only, veto..live). serve-isolated: /api/mm/chat, the report
+  answer carries control requests, _match_server finds regional match servers (relay for the browser).
+- launcher/matchmaking.mjs: "Server: Poland · Wrocław" line with flag (fallback note), match chat panel that survives
+  the per-second repaint (own element, focus kept), connect passes the server's relay. Strings in 8 languages.
+- relay_node.py: reports its mm pool, drops control requests into /opt/aac/control; install-node.sh installs
+  aac-control on the node; deploy-region.sh MM="mm1,mm2".
+- Tests: test-matchmaking.py (+regions, +chat), test-regions.py (+pools, +control), UI strings test. Deployed to the
+  VDS (restart at 0 players). Node not yet restarted with the new relay_node.py when a socket was open; done later.
+- Owner: "Dev" server (ex Scoreboard Preview) only for tests -> aac-score-preview.service disabled + stopped.
+
 ## 2026-11-07 [MAC] 05:50: LGPL source mirror live (OWNER-TASKS 23) - aao285.gg/sources/
 
 - Why: the Mac runtime ships Wine 11.21 and GStreamer 1.28.1 (LGPL 2.1+); the LGPL asks us to offer the complete

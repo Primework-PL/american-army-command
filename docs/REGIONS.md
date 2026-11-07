@@ -52,6 +52,20 @@ launcher, accounts, chat, stats and the admin console stay on the VDS in Wrocła
 4. Check: `ssh root@<vds> curl -s http://127.0.0.1:8767/api/region/status` shows `us` live with 3 servers; the
    launcher lists them with the US flag and a measured ping; a native client connects to `game-us.aao285.gg:1716`.
 
+## Ranked matches and regions (7 Nov)
+
+- A match gets its region when it is made (`matchmaking.pick_region`): the region most players are closest to
+  (Americas -> `us`, South America -> `br`, the rest -> `pl`), among the regions that have a free match pool now; ties
+  and unknown countries go to the central. The lobby shows "Server: USA · Ashburn" with the flag from the veto on, and
+  "the nearest free server; the USA pool is full or not open yet" when it fell back to the central.
+- A node offers a match pool with `AAC_REGION_MM=mm1,mm2` in /etc/aac/region.env (each match server needs ~2.7 GB,
+  so not on the CPX21). The central's PoolAllocator queues `match` / `matchstop` requests for that node
+  (`Regions.control`), the node takes them with its next report and drops them into /opt/aac/control for its own
+  aac-control helper (installed by install-node.sh). The match server reports itself with the match id; the central
+  finds it in the node's report, the browser joins through the node's relay, native players through host:port.
+- Match chat: `POST /api/mm/chat {match, text}`, kept in the match (80 messages), shown to the match's players from
+  the veto to the end (launcher/matchmaking.mjs `chatPanel`, team-coloured names).
+
 ## Later
 
 - Brazil: the same files with region `br` (`br.play.aao285.gg`, `game-br.aao285.gg`, prefix 10.90).
