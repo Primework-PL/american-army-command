@@ -57,19 +57,23 @@
           ]
         }
       ],
-      "identity": null,
-      "hardenedRuntime": false,
+      "hardenedRuntime": true,
       "darkModeSupport": true,
       "extendInfo": {
         "NSHighResolutionCapable": true,
-        "LSMinimumSystemVersion": "12.0"
+        "LSMinimumSystemVersion": "12.0",
+        "NSMicrophoneUsageDescription": "AAO285 uses the microphone for team voice (push to talk) during a game."
       },
       "extraResources": [
         {
           "to": "native/aao285-run.exe",
           "from": "native/aao285-run.exe"
         }
-      ]
+      ],
+      "entitlements": "build/entitlements.mac.plist",
+      "entitlementsInherit": "build/entitlements.mac.plist",
+      "gatekeeperAssess": false,
+      "notarize": true
     },
     "win": {
       "icon": "build/icon.ico",

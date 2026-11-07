@@ -352,6 +352,30 @@ download page tell players what to click. Owner decision needed: which certifica
 - Owner's part: Hetzner Cloud Ashburn CPX41 (or Vultr NJ/Chicago 4 vCPU/16 GB), Ubuntu 24.04 with the MAC key;
   DNS A us.play.aao285.gg and game-us.aao285.gg -> node IP. Then MAC runs deploy-region.sh <ip>.
 
+## 2026-11-07 [MAC] 10:50: "Apple could not verify AAO285" - research + everything we can do without the owner's Apple account
+
+Owner (screenshot, macOS 15 dialog "Rzecz AAO285 nie została otwarta"): our files must not be treated as unsafe; research + implement.
+- Research result (docs/MAC-SIGNING.md): Gatekeeper on macOS 15+ blocks every quarantined app that lacks (1) a Developer
+  ID Application signature and (2) an Apple notarization ticket; right-click > Open no longer bypasses it (macOS 14 and
+  older only). Format is irrelevant (zip = dmg = pkg). Every "fix" that does not involve Apple is the user removing the
+  quarantine flag (System Settings > Privacy & Security > Open Anyway, or xattr). So: Apple Developer Program (99 USD /
+  year, the owner's identity), Developer ID certificate, notarytool. The game files and the Wine runtime are downloaded
+  by the app itself (no quarantine flag), Gatekeeper never looks at them.
+- Implemented (this commit): desktop/build/entitlements.mac.plist (JIT, unsigned exec memory, library validation off,
+  network client/server, microphone); package.json build.mac: identity from the keychain when present (was null),
+  hardenedRuntime true, entitlements, gatekeeperAssess false, notarize true (electron-builder 26: skipped with a warning
+  unless APPLE_ID + APPLE_APP_SPECIFIC_PASSWORD + APPLE_TEAM_ID are set), NSMicrophoneUsageDescription (without it a
+  packaged app never gets the mic for team voice); scripts/mac-release-check.sh (codesign, stapler, spctl -> RESULT
+  line). Verified: `npm run dist:mac` still builds (0.3.6 zips in dist/, NOT uploaded), ad-hoc signed as before, check
+  says "rejected" as expected without a certificate.
+- Live: Downloads page macOS card note (EN/PL, other languages fall back to EN): "macOS 15: after the first double-click
+  choose Done, then System Settings > Privacy & Security > Open Anyway (once). The app is not yet notarized by Apple."
+  (site/download/index.html + download.js + site.css .dl-note; backup /root/backup-site-macgate-202611071044).
+- Owner's steps (MAC-SIGNING.md): enrol, certificate, .p12 + password, app-specific password, Team ID -> env vars ->
+  `npm run dist:mac` signs, notarizes and staples by itself; mac-release-check must say "accepted" before upload.
+- Not mine, left untouched in the working tree: site/servers/play-data.js, site/tracker/tracker-data.json,
+  launcher/matchmaking.mjs, record-preload.mjs, site/assets/maps/army-raid.jpg (the other MAC session).
+
 ## 2026-11-07 [MAC] 06:05: honor + rank from AATracker.net for 15 players (owner), kills stay ours
 
 Owner: compare our tracker with aatracker.net, same nicks get the AATracker honor in the game (zibi 84, eraser, junk ...);

@@ -6,7 +6,7 @@
   const L = window.AAO_LANG, $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
   const T = {
     en: { playOnline: 'Play online', eyebrow: 'Download', title: 'Launcher', lead: "America's Army 2.8.5 in its own window. Free, updates itself.",
-      download: 'Download', for: 'for', all: 'All platforms', reqWin: 'Windows 10 / 11, 64-bit', reqXp: 'XP SP3, Vista, 7, 8 · Launcher Classic', reqMac: 'Apple silicon or Intel', reqLinux: 'x86-64, AppImage',
+      download: 'Download', for: 'for', all: 'All platforms', reqWin: 'Windows 10 / 11, 64-bit', reqXp: 'XP SP3, Vista, 7, 8 · Launcher Classic', macGate: 'macOS 15: after the first double-click choose Done, then System Settings › Privacy & Security › Open Anyway (once). The app is not yet notarized by Apple.', reqMac: 'Apple silicon or Intel', reqLinux: 'x86-64, AppImage',
       reqAndroid: 'Phones and tablets, APK', browserQ: 'iPhone, iPad or no install?', browserA: 'Play in the browser', faq: 'Questions',
       q1: 'Is AAO285 free?', a1: 'Yes. The launcher, the game and the servers are free.',
       q2: 'Do I have to download anything?', a2: 'No. You can also play at play.aao285.gg in your browser. The launcher runs the same game in its own window, full screen, and opens server links from aao285.gg.',
@@ -14,7 +14,7 @@
       q4: 'How do I check the file?', a4: 'Compare the SHA-256 of the downloaded file with the one below.',
       intel: 'Mac with Intel?', silicon: 'Mac with Apple silicon?', ios: 'iPhone and iPad play in Safari: open the page, tap Share, then Add to Home Screen.', iosBtn: 'Open play.aao285.gg' },
     pl: { playOnline: 'Graj online', eyebrow: 'Pobierz', title: 'Launcher', lead: "America's Army 2.8.5 we własnym oknie. Za darmo, aktualizuje się sama.",
-      download: 'Pobierz', for: 'na', all: 'Wszystkie systemy', reqWin: 'Windows 10 / 11, 64-bit', reqXp: 'XP SP3, Vista, 7, 8 · Launcher Classic', reqMac: 'Apple silicon albo Intel', reqLinux: 'x86-64, AppImage',
+      download: 'Pobierz', for: 'na', all: 'Wszystkie systemy', reqWin: 'Windows 10 / 11, 64-bit', reqXp: 'XP SP3, Vista, 7, 8 · Launcher Classic', macGate: 'macOS 15: po pierwszym dwukliku wybierz Gotowe, potem Ustawienia systemowe › Prywatność i ochrona › Otwórz mimo to (tylko raz). Aplikacja nie ma jeszcze notaryzacji Apple.', reqMac: 'Apple silicon albo Intel', reqLinux: 'x86-64, AppImage',
       reqAndroid: 'Telefony i tablety, APK', browserQ: 'iPhone, iPad albo bez instalacji?', browserA: 'Graj w przeglądarce', faq: 'Pytania',
       q1: 'Czy AAO285 jest darmowe?', a1: 'Tak. Launcher, gra i serwery są za darmo.',
       q2: 'Czy muszę coś pobierać?', a2: 'Nie. Możesz też grać w przeglądarce na play.aao285.gg. Launcher uruchamia tę samą grę we własnym oknie, na pełnym ekranie, i otwiera linki do serwerów z aao285.gg.',

@@ -55,6 +55,14 @@ files pointed at the complete folder (settings installDir). Owner: install 0.3.5
 Windows build/release is 0.3.5 (same updates.js, Windows path unchanged); launcher.js PROJECT_LINKS changed (mac
 0.3.5, linux 0.3.4) - deployed to the VDS by scp together with this commit.
 
+**10:50 (second MAC session): macOS "Apple could not verify" - build ready for Developer ID + notarization, owner's
+step needed** (DEVICE-LOG [MAC] 10:50, docs/MAC-SIGNING.md). No technical workaround exists: Gatekeeper wants a Developer
+ID signature + notarization ticket; zip/dmg makes no difference. Done: hardened-runtime entitlements, notarize:true
+(skipped without creds), NSMicrophoneUsageDescription (team voice mic), scripts/mac-release-check.sh, Downloads page
+note (EN/PL) with the Open Anyway steps - live. OWNER: enrol in the Apple Developer Program (99 USD/yr), make a Developer
+ID Application certificate, export .p12, app-specific password + Team ID; then `npm run dist:mac` with the env from
+MAC-SIGNING.md notarizes by itself. Windows SmartScreen = task 38 (certificate), PC.
+
 **06:05 (second MAC session): AATracker honor + rank LIVE for 15 players** (DEVICE-LOG [MAC] 06:05): zibi 84 (MSG),
 _ERASER 101, +JunK+ 100, -=Milo=- 107, -BoMBeR- 100, hill 91, ^this.is.alex 80, radny 71, desi 34, re1ativity2 33,
 FroZen 23, Krisu 22, Vakster 18, ShAdOwMaN 17, .b!6- 16. Kills / deaths / score stay ours. New: stats record field
