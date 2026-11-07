@@ -3,6 +3,46 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-07 [MAC] 05:10: Linux launcher 0.3.6 live - starts on a fresh Ubuntu 24.04, updates itself, tested in a Linux VM
+
+Owner (04:10): "wykonaj optymalizacje i napraw aby nasze AAO285 dzialalo na linux ... testy launchera i browsera w launcherze".
+
+- **Test bench** (the VDS refused remote writes, so a VM on the MAC): Lima 2.3.0 in `~/.local/lima` (no Homebrew), VM
+  `aao-linux` = Ubuntu 24.04 arm64 under Apple Virtualization, 4 CPU / 6 GB / 24 GB disk, Rosetta binfmt + the amd64
+  multiarch libs so the real **x86_64 AppImage** runs in it; Xvfb :77 + `--remote-debugging-port=9222` (Lima forwards
+  the port to the MAC, so CDP scripts on the MAC drive the page; screenshots via Page.captureScreenshot). Local launcher
+  server 127.0.0.1:8767 reached from the VM through `ssh -R` (plain `-o ControlPath=none` sessions: Lima's control
+  socket hung once and took every tunnel with it, then "Downloading game files" stood still). Throwaway account lxtest1
+  on the local server. Note for Rosetta: an AppImage has `AI\x02` at ELF offset 8, which the rosetta binfmt mask
+  rejects ("ELFAI: not found") - zero those 3 bytes on a test copy only. `limactl start aao-linux` brings it back;
+  `~/lima-share/run-launcher.sh <AppImage> [args]` (re)starts the launcher under Xvfb; `limactl stop aao-linux` when done.
+- **Found:** the shipped 0.3.4 AppImage does not start on a fresh Ubuntu 24.04 (also 22.04+, Fedora, SteamOS): electron-
+  builder's runtime dlopens libfuse.so.2 - "dlopen(): error loading libfuse.so.2 / AppImages require FUSE to run".
+  That is the whole "nie dziala na linux". Also: a grey classic scrollbar on the side bar (Chromium's X11 scrollbars).
+- **Fixed (b44cf62, desktop 0.3.6):** `scripts/appimage-runtime.js` (run by `npm run dist:linux`) swaps the runtime for
+  the static type2 runtime (`build/appimage-runtime-x86_64`, 944 KB, SHA pinned; needs only /dev/fuse + fusermount3,
+  which 24.04 has by default, and extracts itself when even that is missing), zips the AppImage with its exec bit and
+  prints both SHA-256. `updates.js`: Linux self-update - the AppImage (or a zip with it) is downloaded to /tmp, checked
+  against linuxSha256, staged, and a detached swap.sh renames it over `$APPIMAGE` on quit / Restart now and starts it
+  again (update-swap.log in userData; needs a writable AppImage + folder, else the browser download as before).
+  `main.js`: `--enable-features=OverlayScrollbar` and `--ozone-platform-hint=auto` (native Wayland; `--x11` opt-out)
+  on Linux. README: Linux section. Downloads texts: "AppImage · 64-bit", note about chmod +x / "Executable as program".
+- **Tested in the VM with the real 0.3.6 AppImage (Rosetta, Xvfb, SwiftShader GL):** plain start without libfuse2 OK;
+  sign-in; the play gate opens Game Files; full install 4.51 GB / 867 files from the local server; Free roam Bridge
+  Crossing: engine starts, map renders with HUD and compass ("Game running", 2 fps = software GL under Rosetta, not
+  representative); self-update: feed 0.3.7 -> silent download + SHA check -> "update ready" -> page Restart now ->
+  swap.sh "replaced ...", new inode, stage removed, new launcher process up. Overlay scrollbars confirmed (no side bar
+  scrollbar in 0.3.6). npm test green. Not tested: real GPU / Wayland (no hardware here), keyboard in game.
+- **Released:** AAO285-0.3.6-linux-x86_64.AppImage 719618d8...2b52 (127485317 B) and .zip a7f657b7...84bf uploaded
+  (SHA checked on the VDS); latest.json linux/linuxSha256/linuxVersion 0.3.6 + notes (backup
+  /root/backup-latest-before-0.3.6-linux.json); the stable name AAO285-Launcher-Linux.zip -> 0.3.6 zip (the other MAC
+  session's 04:58 symlink still pointed at the broken 0.3.4). launcher.js PROJECT_LINKS: Linux v0.3.6 122 MB; Downloads
+  page and launcher use the stable zip name (edf1dbc). 0.3.4 Linux apps get the dialog + browser download once (old
+  code); from 0.3.6 on, updates are in place.
+- **PC:** desktop/package.json is 0.3.6 now (same updates.js; Windows path unchanged) - the next Windows build is 0.3.6.
+- Open: AppImage players on distros that block user namespaces AND strip the SUID helper still need `--no-sandbox`
+  (electron-builder's AppRun already passes it); a Debian/Fedora run on real hardware would be the next check.
+
 ## 2026-11-07 [MAC] 05:05: AAO285 Classic 0.3.0 source (XP "cannot write" diagnosed in code, fixed-size UI with nav / jacket / Tracker / help / bug report), stable download names live; PC: build + XP test
 
 Owner 04:33 (photo of his XP PC): Install on XP fails at once, "cannot write Maps/SMU_GH_SFFloodgate.aao" (second file of

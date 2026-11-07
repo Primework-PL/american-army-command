@@ -22,11 +22,8 @@ central deployed to the VDS (restart at 0 players). Next: owner buys the VPS + D
 build 0.3.0 (build.sh), test on Windows 11 + the owner's XP (the install message now names the Windows reason), upload,
 latest.json xp, run /opt/aac/bin/stable-downloads.py. Owner: pick a code-signing certificate (OWNER-TASKS 38).
 
-**04:15 (7 Nov, owner: "wykonaj optymalizacje i napraw aby nasze AAO285 dzialalo na linux ... testy launchera i browsera
-w launcherze"):** Linux test bench = the VDS itself (Ubuntu 24.04 x86_64, same as the shipped AppImage), test user
-`lxtest`, Xvfb + the Electron libs, the live 0.3.4 linux zip run headless with remote debugging + screenshots. Plan: find
-what breaks on a plain Ubuntu 24.04 (libfuse2 missing, SUID sandbox / AppArmor user namespaces, keyboard, WebGL), fix
-in desktop/src, add Linux self-update, build 0.3.6 linux, test again on the VDS, release. Status: starting.
+**05:10 (7 Nov):** Linux launcher task DONE and live (0.3.6 Linux; DEVICE-LOG [MAC] 05:10). VM `aao-linux` (Lima) is
+stopped on the MAC, ready for the next Linux test.
 
 **03:5x (7 Nov, owner "co dalej" -> MAC resumes the weapon investigation):** run G = num_mods change from the
 server console on a stuck bot (see Parked below); then fix.
