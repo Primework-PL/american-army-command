@@ -6,7 +6,20 @@ scrims, anti-cheat, maps, lounge), but laid out for Discord and wired to our bac
 jobs: the layout build (`discord_setup.py`), the backend's posts (`discord_notify.py`, webhooks) and the Claude Code
 Discord channel (the owner talks to the project assistant from Discord).
 
-## 1. The layout (`work/input-probe/discord_layout.py`)
+## 1. The layout (`work/input-probe/discord_layout.py`), v2 of 7 Nov evening
+
+Owner's decisions (voice note 17:26): no PROJECT, no INTERNATIONAL, no #roles, no patch-notes/dev-log (one
+`🧾│changelog` fed by latest.json), ban-appeals under SUPPORT, `🎫│tickets` forum in STAFF (one thread per bug report,
+player report and account review, opened by the bot with the bot token), `💬│staff-room` + `🤖│claude` open to the
+**💻 Developer** role (community devs ask Claude about the architecture/security, no code; docs/DEV-CHANNEL-LOG.md),
+roles **⭐ Staff AAO285** (red, every play staff role, automatic) and **🔧 Dev AAO285** (red, by hand), an info post
+pinned in every text channel (forums get a "📌 Read me first" thread), `🟢│server-status` pings "N players on X ·
+map" from 2 players (per server, 30 min cool-down, again on +4), `🛡️│anti-cheat` also gets every staff ban, ranked
+results carry the map thumbnail (aao285.gg/assets/maps). `discord_setup.py` deletes what left the layout
+(`REMOVED_ROLES` when nobody holds them, `REMOVED_CHANNELS` when empty). Table below = the first layout, kept for
+the history; the file is the truth.
+
+### 1.0 First layout (7 Nov afternoon)
 
 | Category | Channels | Who writes |
 |---|---|---|

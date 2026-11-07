@@ -3,6 +3,51 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-07 [MAC] 20:00: self-service server package live, Discord v2 live, announcements tool, PAC page, /downloads
+- Owner (17:20-17:45, then away 3 h, "nie zatrzymuj się"): self-service hosting with a complete package; /download ->
+  /downloads with everything; Discord v2 (voice note: player pings, red Staff AAO285 / Dev AAO285, blue Developer
+  with staff room + #claude, changelog, no PROJECT / INTERNATIONAL / #roles, tickets from reports, PAC info + page,
+  thumbnails in ranked results, info in every channel); announcements mail tool with approval + Discord post, also
+  for policy changes; first announcement: the US server in Ashburn.
+- Server package (task 41): `server_package.py` (imports followed from aa-server.mjs = 55 modules; manifest rules: top
+  .json/.ini/.bin/.wasm minus logs/build files, module dirs from game-modules.json + core-extra/engine-extra/launch/
+  names/paths/reader/window/objects, raw-files/**: 1062 files, 4.28 GB; symlink farm; hash cache; server.json;
+  loop every 10 min in the backend). `server-package/`: README (EN+PL), start.sh (parses server.env itself, spaces OK),
+  start.ps1, aao285-server@.service, server.env.example, get-game-files.py (manifest, 4 parallel resumable downloads,
+  SHA-256, --check, --from). `AAC_SERVER_KEY` alias in aa-server.mjs. Self-service keys: server_classes.create/mine/
+  revoke (account field, 3 per account), /api/host + /api/host/keys(+/revoke), launcher Downloads > Host a server
+  (package, guide, keys shown once). test-server-package.py PASS. End to end: fresh unzip of the built zip, start.sh
+  against a local backend: "listed as [TEST] Package check" in 70 s, class unauthorized (no key) as expected.
+  Site: /downloads (page + Server section fed by server.json), /download = stub + nginx 301, host guide Option B
+  rewritten (EN/PL, server.env table, updates, problems). Known gap: Windows start.ps1 untested (no Windows here).
+- Discord v2 (task 42): discord_layout v2 (roles ⭐ Staff AAO285 red = every play staff role, 🔧 Dev AAO285 red,
+  💻 Developer blue; HQ with 🧾│changelog; SUPPORT with ban-appeals; STAFF with staff-room, staff-alerts, 🎫│tickets
+  forum, staff-updates, 🤖│claude; INFO pinned in every text channel, forums get a "📌 Read me first" thread;
+  REMOVED_ROLES / REMOVED_CHANNELS). discord_setup: remove_old (role with no holders, empty channel, empty category),
+  forum read-me threads. discord_notify: 🟢 for every listed server, player_pings (from 2, 30-min cool-down, +4 step),
+  watch_changelog(latest.json -> #changelog, first sight only remembered), ticket() with the bot token (forum thread
+  with tags Bug / Player report / Review + Open; tag ids cached on success), ban_notice (staff bans, hook in staff.py),
+  map thumbnails in ranked results, announce_rich. Applied live three times; the owner's renamed leftovers
+  (polski, dutch, clips-and-highlights, Gaming, Text/Voice Channels) removed through REMOVED_CHANNELS; the old
+  🛡️ Staff role stays until .e2w drops it (API role removal was refused by the tool's safety check). PAC page
+  aao285.gg/anticheat (EN/PL) + footer link. docs/DEV-CHANNEL-LOG.md + CLAUDE.md rule for #claude.
+- Announcements (task 43): mail.py campaigns (text_to_html, campaign_values, recipients: confirmed addresses, news
+  skips mailNews False and permanent bans, policy notices to everyone; draft -> approve -> background drip within
+  hourlyLimit, resumes after a restart; List-Unsubscribe only for news), templates announcement.html /
+  policy-update.html derived from the account-approved design, *_html values inserted raw (built from escaped text),
+  OPTIONAL news = mailNews (launcher Edit profile toggle "News and announcements"), mail_admin campaign routes
+  (campaigns, campaign, campaign/preview, campaign/test, campaign/send with step-up + Discord announce_rich,
+  campaign/delete), admin console Mail > Announcements tab. test-mail-campaign.py PASS. The US server announcement
+  (EN, flag, "AAO285.gg | US Public | MapVote", Ashburn, Virginia) saved as a draft for the owner's approval.
+- Tests PASS: discord, discord-roles, mail-campaign, server-package, mail, admin, accounts, security, staff.
+- Deployed: backend + launcher + admin + mail templates + site to the VDS, nginx 301 /download -> /downloads and the
+  server.json / game-manifest.json locations, outputs/discord.json merged (new channels + webhooks, bot + board kept),
+  aac-safe-restart aac-launcher. The package builder runs its first pass 2 min after the restart.
+- Open for the owner: approve the announcement (admin > Mail > Announcements: Preview, Test to me, Approve); Discord:
+  drop 🛡️ Staff from .e2w, `/discord:access group add <🤖│claude id> --no-mention`, Server Settings > Widget on
+  #welcome (invite without "X invited you"); try the server package on a spare machine; `claude rc` (remote control)
+  if wanted. Two local test processes may still run on the MAC (backend on 8798, the packaged server quits by itself).
+
 ## 2026-11-07 [MAC] 17:30: Discord polish + Discord roles from accounts + Link Discord + Terms of Service agreement at registration
 - Owner (16:30): channel names without the dash, nicer roles with badges, Sign in with Discord, link existing accounts
   to Discord and give their ranks as Discord roles automatically, registration must require accepting the Terms +

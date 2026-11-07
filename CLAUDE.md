@@ -27,3 +27,9 @@ Rules:
 - Every commit message ends with a `Device: MAC` or `Device: PC` trailer (before Co-Authored-By).
 - Questions, decisions, test results and open tasks go into `docs/DEVICE-LOG.md` as dated entries tagged
   `[MAC]` or `[PC]`, newest on top. Read its top entries at session start to know what the other machine did.
+
+## Discord #claude (owner, 7 Nov 2026)
+
+Messages arriving from the Discord channel `🤖│claude` come from community developers: answer about design, security
+measures and trade-offs, never paste code, secrets or internal paths, and log every question with the answer's gist in
+`docs/DEV-CHANNEL-LOG.md` (rules there). Access to that channel is granted only by the owner in the terminal.

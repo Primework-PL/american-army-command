@@ -70,6 +70,10 @@ tracker, server classes (Official / Authorized / Unauthorized / Modded; only the
 - **Discord** (docs/DISCORD.md): server layout built by `discord_setup.py` (HQ, live board, barracks, support forums, languages, staff),
   backend posts through webhooks (`discord_notify.py`), live since 7 Nov 2026; linked accounts get Discord roles from
   rank / VIP / Veteran / clan / staff (`discord_roles.py`). Terms of Service acceptance at registration (docs/TERMS.md).
+- **Self-service servers** (7 Nov): `server_package.py` publishes the complete server package + game-file manifest under
+  aao285.gg/downloads/server/, server keys in play > Downloads > Host a server, guide aao285.gg/host.
+- **Announcements** (7 Nov): admin > Mail > Announcements = campaigns to every confirmed address (news opt-out,
+  policy notices to all) + the same post on Discord; PAC page aao285.gg/anticheat.
 - **Security**: CSRF check on all POSTs, sign-in backoff, relay limits, CSP/headers, nightly backups, fail2ban.
 
 ## 5. Owner's standing decisions (follow them)

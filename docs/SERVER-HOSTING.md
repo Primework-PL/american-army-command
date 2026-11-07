@@ -8,6 +8,16 @@ Gracze z przeglądarki, z launchera na PC i z telefonu widzą te same serwery i 
 > ostatnich funkcji sieciowych silnika. Kroki poniżej już działają; tam, gdzie coś jest jeszcze w toku, jest to
 > zaznaczone. Poradnik będzie aktualizowany, aż wszystko będzie zielone.
 
+## 0. Paczka samoobsługowa (7 Nov 2026)
+
+Dla osób z zewnątrz obowiązuje paczka z aao285.gg/downloads/#dlServer, budowana automatycznie przez
+`work/input-probe/server_package.py` (zip z `aa-server.mjs` i każdym importowanym modułem + `server-package/`:
+README EN/PL, start.sh, start.ps1, aao285-server@.service, server.env.example, get-game-files.py) oraz manifest
+plików gry (`downloads/server/game-manifest.json`, pliki pod `downloads/server/game/<ścieżka>` jako dowiązania do
+game root). Klucz serwera gracz robi sam w play > Downloads > Host a server (`/api/host/keys`, do 3 na konto,
+`outputs/authorized-servers.json` z polem `account`). Poradnik dla ludzi: aao285.gg/host. Poniżej: nasz własny
+układ (VDS).
+
 ## 1. Jak to działa
 
 ```

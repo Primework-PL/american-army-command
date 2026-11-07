@@ -146,7 +146,8 @@ def _board_servers():
               'country':x.get('country') or 'pl','playerNames':names,'password':bool(x.get('password')),'class':cls['class'],'classLabel':cls['label'],
               'nativeAddress':f'{host}:{p16}' if host and isinstance(p16,int) else None})
  return out
-DISCORD.start_board(_board_servers,ACCOUNTS.online,every=60)
+DISCORD.start_board(_board_servers,ACCOUNTS.online,every=60,latest=os.path.join(os.environ.get('AAC_DOWNLOADS_DIR','/var/www/aao285/downloads'),'latest.json'))
+STAFF.discord=DISCORD
 # Deploy migration: the account named in AAC_OWNER (e.g. zibi) gets the Owner role and the red "AAO285 DEV" mark at
 # start; written to the audit log once, when something changed.
 OWNER=os.environ.get('AAC_OWNER','').strip()

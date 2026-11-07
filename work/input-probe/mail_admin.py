@@ -24,6 +24,9 @@ def handle(console,method,rest,query,body,who,ip):
             if rest=='automations':return 200,{'automations':list(M.automations().values()),'stats':M.stats(),'templates':[{'key':t['key'],'name':t['name']} for t in M.templates()]},None
             if rest=='log':return 200,{'rows':M.history(query),'events':sorted(EVENTS)},None
             if rest=='settings':return 200,M.public_config(),None
+            if rest=='campaigns':
+                return 200,{'campaigns':[{k:v for k,v in c.items() if k!='sentTo'} for c in reversed(M.campaigns())],'recipients':{'announcement':len(M.campaign_recipients('announcement')),'policy-update':len(M.campaign_recipients('policy-update'))},
+                            'configured':M.configured(),'discord':bool(getattr(console,'discord',None) and console.discord.configured('announcements'))},None
             if rest=='inbox':return 200,{'folder':query.get('folder','INBOX'),'messages':M.inbox(query.get('folder','INBOX'),int(query.get('limit') or 50))},None
             if rest=='inbox/folders':return 200,{'folders':M.folders()},None
             m=re.fullmatch(r'inbox/(\d+)',rest)
@@ -38,6 +41,26 @@ def handle(console,method,rest,query,body,who,ip):
                 return (200,{'__html__':h[1],'__csp__':h[2] if len(h)>2 else None},None) if h and h[0]>time.time() else (404,{'__html__':'<p>Preview expired</p>'},None)
             raise MailError(404,'Unknown mail address')
         # ---------- POST ----------
+        if rest=='campaign/preview':
+            kind,v=M.campaign_values(body);t=M.template(kind);subject,html,_=M.render(kind,{**v,'username':who},unsub='https://play.aao285.gg/#unsubscribe' if t['category']=='news' else None)
+            return 200,{'subject':subject,'view':view(M,html),'size':len(html),'recipients':len(M.campaign_recipients(kind)),'template':kind},None
+        if rest=='campaign':
+            c=M.campaign_update(str(body.get('id')),body,who) if body.get('id') else M.campaign_create(body,who)
+            audit('mail.campaign.save',c['id'],{'title':c['subject'],'template':c['template']});return 200,{k:v for k,v in c.items() if k!='sentTo'},None
+        if rest=='campaign/test':
+            kind,v=M.campaign_values(body);to=str(body.get('to') or '').strip()
+            row=M.send(to,kind,{**v,'username':who},event='campaign-test',by=who);audit('mail.campaign.test',kind,{'to':to,'status':row['status']});return 200,row,None
+        if rest=='campaign/send':
+            # approval: step-up code, then the campaign goes to everyone (and to Discord #announcements when asked)
+            console.step_up(who,body.get('code'))
+            c=M.campaign_start(str(body.get('id')),who);audit('mail.campaign.send',c['id'],{'title':c['subject'],'total':c['total'],'discord':c.get('discord')})
+            d=getattr(console,'discord',None)
+            if c.get('discord') and d:
+                v=c['values'];text=re.sub(r'<[^>]+>','',v.get('body_html','').replace('</p>','\n\n').replace('</li>','\n').replace('<li>','• ')).strip()
+                d.announce_rich(v['title'],(v.get('intro','')+'\n\n' if v.get('intro') else '')+text+(f"\n\nEffective: {v['effective']}" if v.get('effective') else ''),url=v.get('cta_url') or None,by=who)
+            return 200,{k:x for k,x in c.items() if k!='sentTo'},None
+        if rest=='campaign/delete':
+            M.campaign_delete(str(body.get('id')));audit('mail.campaign.delete',str(body.get('id')),None);return 200,{'ok':True},None
         if rest=='preview':
             # a saved template (key) or a draft (subject + html or builder blocks) with sample / given values
             if body.get('blocks') is not None:html=M.build(body.get('blocks'),body.get('preheader',''));subject=str(body.get('subject') or '')

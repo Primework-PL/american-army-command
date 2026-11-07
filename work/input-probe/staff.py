@@ -105,7 +105,12 @@ class Staff:
   self._need(actor,'player.ban.temp');t=self._target(actor,name);hours=self._hours(actor,'ban',hours);reason=self._reason(reason)
   if hours is None:self._password(actor,password)
   b=self.accounts.ban(t['username'],time.time()+hours*3600 if hours else None,reason,actor['username'])
-  self.audit(actor,'player.ban',t['username'],{'hours':hours,'reason':reason},ip);return {'ban':b}
+  self.audit(actor,'player.ban',t['username'],{'hours':hours,'reason':reason},ip)
+  d=getattr(self,'discord',None)
+  if d:
+   try:d.ban_notice(t['username'],hours,reason,by=actor['username'])
+   except Exception:pass
+  return {'ban':b}
  def unban(self,actor,name,reason='',ip=''):
   self._need(actor,'player.ban.temp');t=self._target(actor,name);cur=self.accounts.active_ban(t)
   if cur and not cur.get('until') and not self.can(actor,'player.ban.perm'):raise StaffError(403,'Only a Head Admin can lift a permanent ban')

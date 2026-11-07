@@ -60,7 +60,7 @@
     <nav class="foot-col foot-game" aria-labelledby="footGame"><h2 class="foot-h" id="footGame" data-f="game">${T.en.game}</h2><ul>
       ${link('https://play.aao285.gg/', 'playOnline')}${link('/downloads/', 'download')}${link('/servers/', 'servers')}${link('/tracker/', '', 'Tracker')}${link('/host/', 'host')}${link('/#faq', '', 'FAQ')}</ul></nav>
     <nav class="foot-col foot-legal" aria-labelledby="footLegal"><h2 class="foot-h" id="footLegal" data-f="legal">${T.en.legal}</h2><ul>
-      ${link('/privacy/', 'privacy')}${link('/terms/', 'terms')}${link('/rules/', 'rules')}${link('/security/', 'security')}</ul></nav>
+      ${link('/privacy/', 'privacy')}${link('/terms/', 'terms')}${link('/rules/', 'rules')}${link('/anticheat/', '', 'PAC Anticheat')}${link('/security/', 'security')}</ul></nav>
     <div class="foot-col foot-contact"><h2 class="foot-h" data-f="contact">${T.en.contact}</h2>
       <a class="foot-mail" href="mailto:admin@aao285.gg">admin@aao285.gg</a>
             <a class="foot-qr" href="https://discord.gg/seBRugCdmt" target="_blank" rel="noopener"><img src="/assets/img/discord-qr.png" alt="Discord QR" width="104" height="104" loading="lazy"><span class="foot-qr-t"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="${DISCORD}"/></svg><span data-f="discord">${T.en.discord}</span></span></a>

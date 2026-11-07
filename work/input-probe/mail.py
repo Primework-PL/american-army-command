@@ -42,6 +42,8 @@ CATALOG={
  'friend-request':{'name':'New friend','subject':'{{actor_name}} wants to team up','category':'social','sample':{'actor_name':'Sarge^','actor_initial':'S','actor_rank':'Sergeant','actor_honor':'52','request_url':'https://play.aao285.gg/#/tracker/Sarge%5E','settings_url':'https://play.aao285.gg/#/account'}},
  'profile-comment':{'name':'Profile comment','subject':'{{actor_name}} commented on your profile','category':'social','sample':{'actor_name':'Sarge^','actor_initial':'S','actor_rank':'Sergeant','comment_text':'Good game!','timestamp':'4 Nov 2026, 03:40 UTC','profile_url':'https://play.aao285.gg/#/tracker/Zibi','settings_url':'https://play.aao285.gg/#/account'}},
  'rank-up':{'name':'Promotion (rank up)','subject':'You’ve been promoted to {{new_rank}}','category':'progress','sample':{'old_rank':'Private','new_rank':'Private First Class','honor':'30','next_rank':'Corporal','next_honor':'40','timestamp':'4 Nov 2026, 03:40 UTC','profile_url':'https://play.aao285.gg/#/tracker/Zibi','settings_url':'https://play.aao285.gg/#/account'}},
+ 'announcement':{'name':'Announcement (campaign)','subject':'{{title}}','category':'news','sample':{'eyebrow':'ANNOUNCEMENT','title':'New server in the USA','intro':'A short first line.','body_html':'<p>What is new, in a few paragraphs.</p>','cta_text':'Play now','cta_url':'https://play.aao285.gg','preheader':'New server in the USA'}},
+ 'policy-update':{'name':'Policy / rules update (campaign)','subject':'{{title}}','category':'account','sample':{'eyebrow':'POLICY UPDATE','title':'We updated our Terms of Service','intro':'Being transparent: here is what changed and when it applies.','body_html':'<ul><li>What changed.</li></ul>','effective':'1 December 2026','cta_text':'Read the new terms','cta_url':'https://aao285.gg/terms/','preheader':'What changed in our terms'}},
  'honor-up':{'name':'Honor level up','subject':'Your honor is now {{honor}}','category':'progress','sample':{'old_honor':'24','honor':'25','rank':'Private','next_rank':'Private First Class','next_honor':'30','timestamp':'4 Nov 2026, 03:40 UTC','profile_url':'https://play.aao285.gg/#/tracker/Zibi','settings_url':'https://play.aao285.gg/#/account'}},
 }
 # Platform events the automations listen to (event -> default template, what fires it).
@@ -66,14 +68,14 @@ EVENTS={
 }
 # Not wired yet: the template exists, the platform feature behind it does not.
 WAITING={}
-OPTIONAL={'social':'mailSocial','progress':'mailProgress'}
+OPTIONAL={'social':'mailSocial','progress':'mailProgress','news':'mailNews'}  # news: announcements, opt-out (mailNews False) + List-Unsubscribe
 # Per recipient and template: at most this many in an hour (codes and resets can be asked for again and again).
 HOURLY={'verify-code':5,'reset-password':3,'google-confirm':5,'welcome':3,'friend-request':3}
 DEFAULT_CONFIG={'enabled':False,
  'sender':{'name':'AAO285','address':'no-reply@aao285.gg','host':'smtp.dpoczta.pl','port':465,'security':'ssl','user':'no-reply@aao285.gg'},
  'inbox':{'name':'AAO285 Command','address':'admin@aao285.gg','imapHost':'imap.dpoczta.pl','imapPort':993,'smtpHost':'smtp.dpoczta.pl','smtpPort':465,'user':'admin@aao285.gg'},
  'replyTo':'admin@aao285.gg','assetUrl':'https://aao285.gg/assets/mail','playUrl':'https://play.aao285.gg',
- 'review':True,'automations':{},'overrides':{},'custom':{},'hourlyLimit':300}
+ 'review':True,'automations':{},'overrides':{},'custom':{},'hourlyLimit':300,'campaigns':[]}
 
 class MailError(Exception):
     def __init__(self,status,message):super().__init__(message);self.status=status
@@ -153,7 +155,7 @@ class Mail:
         v['asset_url']=self.cfg['assetUrl'].rstrip('/')
         if 'code' in v and len(v['code'])==6:
             for i,ch in enumerate(v['code'],1):v.setdefault('code_%d'%i,ch);v['code_%d'%i]=ch
-        body=VAR.sub(lambda m:esc(v.get(m.group(1),'')),t['html'])
+        body=VAR.sub(lambda m:(v.get(m.group(1),'') if m.group(1).endswith('_html') else esc(v.get(m.group(1),''))),t['html'])  # *_html: built server-side from escaped text (campaigns)
         if unsub:body=body.replace('</body>',f'<div style="text-align:center;padding:0 0 28px 0;font-family:Segoe UI,Roboto,Helvetica,Arial,sans-serif;font-size:11px;color:#6B7380;"><a href="{esc(unsub)}" style="color:#6B7380;">Unsubscribe from these emails</a></div></body>',1)
         subject=' '.join(VAR.sub(lambda m:v.get(m.group(1),''),t['subject']).split())[:200]
         return subject,body,text_of(body)
@@ -268,6 +270,101 @@ class Mail:
             self.sent_at=[t for t in self.sent_at if t>now-3600]+[now]
             self.q.put((row,{'subject':subject,'html':body,'text':text,'unsub':unsub,'category':self.template(key)['category']}));self._start()
         return row
+    # ---------- campaigns: one mail to everyone (announcements, policy updates), approved in the admin console ----------
+    # A campaign is {id, template, values, subject, status: draft|sending|done, by, createdAt, total, sent, skipped,
+    # failed, discord, startedAt, doneAt}. Recipients: every account with a confirmed address; news campaigns skip
+    # accounts with mailNews False (the one-click unsubscribe link sets it). Sent in the background at most
+    # hourlyLimit an hour (the platform limit), so a big list simply takes longer; nothing is lost on a restart
+    # (the campaign keeps 'sent' addresses and continues).
+    @staticmethod
+    def text_to_html(text):
+        """Plain text -> safe HTML paragraphs: blank line = new paragraph, lines starting with '- ' = list, URLs linked."""
+        import html as _h
+        out=[];buf=[];lst=[]
+        def flush():
+            if buf:out.append('<p style="margin:0 0 16px 0;font-family:Segoe UI,Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:24px;color:#D7DCE2;">'+'<br>'.join(buf)+'</p>');buf.clear()
+            if lst:out.append('<ul style="margin:0 0 16px 20px;padding:0;font-family:Segoe UI,Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:24px;color:#D7DCE2;">'+''.join('<li>'+x+'</li>' for x in lst)+'</ul>');lst.clear()
+        link=lambda s:re.sub(r'(https?://[^\s<]+)',lambda m:f'<a href="{m.group(1)}" style="color:#D9A441;">{m.group(1)}</a>',s)
+        for raw in str(text or '').replace('\r','').split('\n'):
+            line=raw.strip()
+            if not line:flush();continue
+            if line.startswith('- ') or line.startswith('• '):
+                if buf:flush()
+                lst.append(link(_h.escape(line[2:])));continue
+            if lst:flush()
+            buf.append(link(_h.escape(line)))
+        flush();return ''.join(out)
+    def campaign_values(self,body):
+        """The template values of a campaign from the console form (title, intro, text, cta, effective date)."""
+        kind='policy-update' if body.get('kind')=='policy' else 'announcement'
+        v={'eyebrow':' '.join(str(body.get('eyebrow') or ('POLICY UPDATE' if kind=='policy-update' else 'ANNOUNCEMENT')).split())[:60],
+           'title':' '.join(str(body.get('title') or '').split())[:120],'intro':' '.join(str(body.get('intro') or '').split())[:300],
+           'body_html':self.text_to_html(str(body.get('text') or '')[:8000]),'cta_text':' '.join(str(body.get('ctaText') or '').split())[:40],
+           'cta_url':str(body.get('ctaUrl') or '').strip()[:300],'effective':' '.join(str(body.get('effective') or '').split())[:60]}
+        v['preheader']=v['intro'] or v['title']
+        if v['cta_url'] and not re.match(r'^https://',v['cta_url']):raise MailError(400,'The button link must start with https://')
+        if len(v['title'])<3:raise MailError(400,'Give the mail a title')
+        if not body.get('text'):raise MailError(400,'Write the text')
+        return kind,v
+    def campaign_recipients(self,kind):
+        """[(address, user)] for a campaign: confirmed addresses; news skips mailNews False."""
+        out=[];seen=set()
+        for u in (self.accounts.data['users'].values() if self.accounts else []):
+            a=(u.get('email') or '').strip().lower()
+            if not a or not EMAIL.match(a) or not u.get('emailVerified') or a in seen:continue
+            if kind=='announcement' and (u.get('settings') or {}).get('mailNews') is False:continue
+            if (u.get('ban') or {}).get('until',1) is None:continue   # permanently banned: no news
+            seen.add(a);out.append((a,u))
+        return out
+    def campaigns(self):return list(self.cfg.get('campaigns') or [])
+    def campaign_create(self,body,who):
+        kind,v=self.campaign_values(body)
+        c={'id':secrets.token_hex(5),'template':kind,'values':v,'subject':v['title'],'status':'draft','by':who,'createdAt':int(time.time()),
+           'total':len(self.campaign_recipients(kind)),'sent':0,'skipped':0,'failed':0,'sentTo':[],'discord':bool(body.get('discord'))}
+        with self.lock:self.cfg.setdefault('campaigns',[]).append(c);del self.cfg['campaigns'][:-50];self._save()
+        return c
+    def campaign_update(self,cid,body,who):
+        c=self._campaign(cid)
+        if c['status']!='draft':raise MailError(409,'This campaign was already sent')
+        kind,v=self.campaign_values(body)
+        with self.lock:c.update(template=kind,values=v,subject=v['title'],discord=bool(body.get('discord')),total=len(self.campaign_recipients(kind)),by=who);self._save()
+        return c
+    def campaign_delete(self,cid):
+        with self.lock:self.cfg['campaigns']=[c for c in self.cfg.get('campaigns',[]) if c['id']!=cid or c['status']=='sending'];self._save()
+    def _campaign(self,cid):
+        for c in self.cfg.get('campaigns',[]):
+            if c['id']==cid:return c
+        raise MailError(404,'No such campaign')
+    def campaign_start(self,cid,who):
+        """Approval: the campaign goes out to everyone. Returns the campaign (status sending)."""
+        c=self._campaign(cid)
+        if c['status']!='draft':raise MailError(409,'Already sent')
+        if not self.configured():raise MailError(400,'Mail sending is off or not configured')
+        with self.lock:c.update(status='sending',startedAt=int(time.time()),approvedBy=who,total=len(self.campaign_recipients(c['template'])));self._save()
+        self._campaign_thread()
+        return c
+    def _campaign_thread(self):
+        t=getattr(self,'_cthread',None)
+        if t and t.is_alive():return
+        self._cthread=threading.Thread(target=self._campaign_run,daemon=True,name='mail-campaign');self._cthread.start()
+    def _campaign_run(self):
+        while True:
+            c=next((x for x in self.cfg.get('campaigns',[]) if x['status']=='sending'),None)
+            if not c:return
+            done=set(a.lower() for a in c.get('sentTo',[]));todo=[(a,u) for a,u in self.campaign_recipients(c['template']) if a not in done]
+            if not todo:
+                with self.lock:c.update(status='done',doneAt=int(time.time()));self._save()
+                continue
+            a,u=todo[0];t=self.template(c['template']);cat=t['category'];opt=OPTIONAL.get(cat)
+            unsub=self.unsub_url(u,cat) if opt else None
+            row=self.send(a,c['template'],{**c['values'],'username':u['username']},event='campaign:'+c['id'],user=u,unsub=unsub,by=c.get('approvedBy'))
+            with self.lock:
+                c.setdefault('sentTo',[]).append(a)
+                if row['status']=='queued':c['sent']=c.get('sent',0)+1
+                elif row['status']=='limited':c['sentTo'].pop();c['waiting']=int(time.time())+60   # the hour's quota is used: wait a minute and look again
+                else:c['failed']=c.get('failed',0)+1
+                self._save()
+            time.sleep(60 if row['status']=='limited' else 0.2)
     def _start(self):
         if self.worker and self.worker.is_alive():return
         self.worker=threading.Thread(target=self._run,daemon=True,name='mail');self.worker.start()

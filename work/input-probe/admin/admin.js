@@ -1517,13 +1517,13 @@
   // Templates (preview, edit, builder, test send), automations (platform event -> template), the send log, the
   // admin@aao285.gg inbox, account review and the mailbox settings. Previews open in a sandboxed frame served by
   // /api/admin/mail/render/<id> (inline styles and https pictures only, no scripts).
-  const MAIL_TABS = () => [['', T('Overview')], ['templates', T('Templates')], ['automations', T('Automations')], ['log', T('Sent log')], ['inbox', T('Inbox')], ['review', T('Account review'), counts.review], ['settings', T('Settings')]];
+  const MAIL_TABS = () => [['', T('Overview')], ['campaigns', T('Announcements')], ['templates', T('Templates')], ['automations', T('Automations')], ['log', T('Sent log')], ['inbox', T('Inbox')], ['review', T('Account review'), counts.review], ['settings', T('Settings')]];
   const MAIL_STATUS = { sent: 'tag-green', queued: '', retry: 'tag-gold', failed: 'tag-red', off: 'tag-gold', limited: 'tag-gold' };
   const mailFrame = (id, h = 560) => `<iframe class="mail-frame" sandbox="" referrerpolicy="no-referrer" src="/api/admin/mail/render/${esc(id)}" height="${h}" title="${esc(T('Preview'))}"></iframe>`;
   const BLOCK_TYPES = [['eyebrow', T('Small heading')], ['heading', T('Title')], ['text', T('Paragraph')], ['button', T('Button')], ['rows', T('Info rows')], ['note', T('Small print')], ['divider', T('Line')], ['image', T('Picture')]];
   VIEWS.mail = async gen => {
     const { sub } = parseHash(); const tools = ptabs(MAIL_TABS(), sub, 'mail');
-    const fn = { templates: mailTemplates, automations: mailAutomations, log: mailLog, inbox: mailInbox, review: mailReview, settings: mailSettings }[sub] || mailOverview;
+    const fn = { campaigns: mailCampaigns, templates: mailTemplates, automations: mailAutomations, log: mailLog, inbox: mailInbox, review: mailReview, settings: mailSettings }[sub] || mailOverview;
     return fn(gen, tools);
   };
   async function mailOverview(gen, tools) {
@@ -1616,6 +1616,43 @@
     $('#mbAdd', form).onclick = () => { read(); blocks.push({ type: $('#mbAddType', form).value, text: '' }); draw(); };
     $('#mbPreview', form).onclick = e => busy(e.target, async () => { read(); const r = await api('mail/preview', { blocks, preheader: form.elements.preheader.value, subject: form.elements.subject.value }); $('#mbFrame', form).innerHTML = mailFrame(r.view, 480); }).catch(x => toast(x.message, true));
     if (await p) { toast(T('Template saved')); route(); }
+  }
+  // Announcements (mail campaigns): write, preview, test-send to yourself, approve with the step-up code -> every confirmed
+  // address (news: not the ones who unsubscribed) and, when ticked, the same text to Discord #announcements.
+  const CAMPAIGN_FIELDS = (c = {}) => { const v = c.values || {}; return [
+    { name: 'kind', label: T('Kind'), type: 'seg', value: c.template === 'policy-update' ? 'policy' : 'news', options: [['news', T('Announcement')], ['policy', T('Policy / rules update')]], hint: T('Announcements go to players who did not unsubscribe. Policy updates go to every account holder (a service notice).') },
+    { name: 'title', label: T('Title (also the subject)'), value: v.title || '', required: true, max: 120 },
+    { name: 'intro', label: T('First line'), value: v.intro || '', max: 300, placeholder: T('One sentence under the title') },
+    { name: 'text', label: T('Text'), type: 'textarea', value: c.text || '', required: true, max: 8000, placeholder: T('Blank line = new paragraph. Lines starting with "- " make a list. Links are clickable.') },
+    { name: 'ctaText', label: T('Button text'), value: v.cta_text || '', max: 40, placeholder: T('Play now') },
+    { name: 'ctaUrl', label: T('Button link (https)'), value: v.cta_url || '', max: 300, placeholder: 'https://play.aao285.gg' },
+    { name: 'effective', label: T('Effective date (policy updates)'), value: v.effective || '', max: 60, placeholder: T('e.g. 1 December 2026') },
+    { name: 'discord', label: T('Also post on Discord (#announcements)'), type: 'select', value: c.discord === false ? '0' : '1', options: [['1', T('Yes')], ['0', T('No')]] },
+  ]; };
+  const campaignBody = f => ({ kind: f.kind, title: f.title, intro: f.intro, text: f.text, ctaText: f.ctaText, ctaUrl: f.ctaUrl, effective: f.effective, discord: f.discord === '1' });
+  // the form values back from what the server stored (the paragraphs' source text is rebuilt from the safe HTML)
+  const textOf = c => { const v = c.values || {}; const text = (v.body_html || '').replace(/<li>/g, '- ').replace(/<\/li>/g, '\n').replace(/<\/p>/g, '\n\n').replace(/<br>/g, '\n').replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#x27;/g, "'").replace(/&amp;/g, '&').trim(); return { title: v.title, intro: v.intro, text, ctaText: v.cta_text, ctaUrl: v.cta_url, effective: v.effective, discord: c.discord }; };
+  async function mailCampaigns(gen, tools) {
+    page(T('Community'), T('Announcements'), { lead: T('One mail to everyone: new servers, events, changes to the rules or the policies. Write it, preview it, send a test to yourself, then approve. Discord gets the same post.'), tools });
+    const d = await api('mail/campaigns'); if (gen !== routeGen) return;
+    const ST = { draft: '', sending: 'tag-gold', done: 'tag-green' };
+    view.innerHTML = `<section class="panel"><div class="panel-head"><h2>${esc(T('Campaigns'))}</h2><span class="hint">${esc(T('{a} players get announcements · {b} get policy notices', { a: d.recipients['announcement'], b: d.recipients['policy-update'] }))}${d.configured ? '' : ' · <span class="tag tag-gold">' + esc(T('Sending is off')) + '</span>'}${d.discord ? '' : ' · <span class="tag tag-gold">' + esc(T('Discord not connected')) + '</span>'}</span><span class="grow"></span>
+      <button class="btn btn-small btn-primary" type="button" id="cpNew">${esc(T('New announcement'))}</button></div>
+      ${d.campaigns.length ? `<div class="table-wrap"><table class="t"><thead><tr><th>${esc(T('Title'))}</th><th>${esc(T('Kind'))}</th><th>${esc(T('Status'))}</th><th>${esc(T('Sent'))}</th><th></th></tr></thead><tbody>
+      ${d.campaigns.map(c => `<tr><td class="wrap"><b>${esc(c.subject)}</b><span class="sub-line faint">${esc(c.by || '')} · ${esc(fmtDate(c.createdAt))}${c.discord ? ' · Discord' : ''}</span></td><td class="nowrap">${esc(c.template === 'policy-update' ? T('Policy update') : T('Announcement'))}</td>
+        <td class="nowrap"><span class="tag ${ST[c.status] || ''}">${esc(c.status)}</span></td><td class="nowrap">${c.sent || 0} / ${c.total || 0}${c.failed ? ` <span class="tag tag-red">${c.failed} ${esc(T('failed'))}</span>` : ''}</td>
+        <td class="nowrap"><button class="btn btn-small btn-outline" data-cpv="${esc(c.id)}">${esc(T('Preview'))}</button> ${c.status === 'draft' ? `<button class="btn btn-small btn-outline" data-cpe="${esc(c.id)}">${esc(T('Edit'))}</button> <button class="btn btn-small btn-outline" data-cpt="${esc(c.id)}">${esc(T('Test to me'))}</button> <button class="btn btn-small btn-primary" data-cps="${esc(c.id)}">${esc(T('Approve and send'))}</button> <button class="btn btn-small btn-danger" data-cpd="${esc(c.id)}">${esc(T('Delete'))}</button>` : ''}</td></tr>`).join('')}</tbody></table></div>` : empty(T('No announcements yet'), esc(T('Write the first one.')), 'inbox')}</section>`;
+    const byId = id => d.campaigns.find(c => c.id === id);
+    const edit = async c => { const r = await modal({ title: c ? T('Edit announcement') : T('New announcement'), confirm: T('Save draft'), size: 'wide', fields: CAMPAIGN_FIELDS(c ? { ...c, text: textOf(c).text } : {}), onSubmit: v => api('mail/campaign', { ...campaignBody(v), id: c?.id }) }); if (r) { toast(T('Draft saved')); go('mail/campaigns'); } };
+    $('#cpNew').onclick = () => edit(null);
+    $$('[data-cpe]').forEach(b => b.onclick = () => edit(byId(b.dataset.cpe)));
+    $$('[data-cpv]').forEach(b => b.onclick = async () => { const c = byId(b.dataset.cpv); try { await previewMail({ key: c.template, values: { ...c.values, username: 'Soldier' } }, c.subject); } catch (x) { fail(x); } });
+    $$('[data-cpt]').forEach(b => b.onclick = async () => { const c = byId(b.dataset.cpt); const r = await modal({ title: T('Test send'), confirm: T('Send test'), fields: [{ name: 'to', label: T('To (your address)'), type: 'email', value: localStorage.getItem('aacMailTest') || '', required: true }],
+      onSubmit: v => { localStorage.setItem('aacMailTest', v.to); return api('mail/campaign/test', { ...campaignBody({ kind: c.template === 'policy-update' ? 'policy' : 'news', ...textOf(c), discord: '0' }), to: v.to }); } }); if (r) toast(T('Test sent: {s}', { s: r.status })); });
+    $$('[data-cps]').forEach(b => b.onclick = async () => { const c = byId(b.dataset.cps); const r = await modal({ title: T('Approve and send'), danger: true, stepUp: true, confirm: T('Send to {n} players', { n: c.total }), body: T('"{t}" goes out to every recipient now and cannot be recalled.', { t: c.subject }) + (c.discord ? ' ' + T('The same post lands on Discord.') : ''),
+      onSubmit: v => api('mail/campaign/send', { id: c.id, code: v.code }) }); if (r) { toast(T('Sending')); go('mail/campaigns'); } });
+    $$('[data-cpd]').forEach(b => b.onclick = async () => { const c = byId(b.dataset.cpd); if (await modal({ title: T('Delete draft'), danger: true, confirm: T('Delete'), body: esc(c.subject), onSubmit: () => api('mail/campaign/delete', { id: c.id }) })) go('mail/campaigns'); });
+    stamp();
   }
   async function mailAutomations(gen, tools) {
     page(T('Community'), T('Mail automations'), { lead: T('What the platform mails by itself. Security and discipline mails always go out; social and progress mails only to confirmed addresses that did not turn them off.'), tools });

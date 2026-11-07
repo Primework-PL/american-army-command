@@ -42,7 +42,7 @@ class Quiet(http.server.SimpleHTTPRequestHandler):
     def translate_path(self,path):
         import urllib.parse;p=urllib.parse.unquote(path.split('?')[0]);return os.path.join(dl,*[x for x in p.split('/') if x and x!='..'])
 srv=http.server.ThreadingHTTPServer(('127.0.0.1',0),Quiet);port=srv.server_address[1];threading.Thread(target=srv.serve_forever,daemon=True).start()
-man['base']=f'http://127.0.0.1:{port}/server/game/';mp=os.path.join(d,'manifest.json');json.dump(man,open(mp,'w'))
+man=json.load(open(os.path.join(S,'game-manifest.json')));man['base']=f'http://127.0.0.1:{port}/server/game/';mp=os.path.join(d,'manifest.json');json.dump(man,open(mp,'w'))
 inst=os.path.join(os.path.dirname(os.path.abspath(__file__)),'server-package','get-game-files.py');dest=os.path.join(d,'installed')
 r=subprocess.run([sys.executable,inst,'--manifest',mp,'--dir',dest,'--jobs','3'],capture_output=True,text=True);assert r.returncode==0,r.stdout+r.stderr
 assert open(os.path.join(dest,'raw-files','Maps','Bridge.aao'),'rb').read()==b'map'*40 and os.path.exists(os.path.join(dest,'agp','image.bin'))
@@ -68,7 +68,7 @@ except ValueError as e:assert 'At most' in str(e)
 assert len(C.mine('acc1'))==3 and C.mine('acc2')==[]
 try:C.revoke('acc2',e1['id']);raise SystemExit('revoked someone else\'s key')
 except ValueError:pass
-assert C.revoke('acc1',e1['id']) and C.mine('acc1')[-1]['revoked'] and C.operator_of(k1) is None and C.classify({},k1)['class']=='unauthorized'
+assert C.revoke('acc1',e1['id']) and next(k for k in C.mine('acc1') if k['id']==e1['id'])['revoked'] and C.operator_of(k1) is None and C.classify({},k1)['class']=='unauthorized'
 k4,_=C.create('acc1','Sarge','Fourth after revoke');assert C.operator_of(k4)
 shutil.rmtree(d,ignore_errors=True)
 print('PASS server package: imports followed, manifest rules, symlink farm, idempotent, new zip on change; installer download/resume/check/--from; self-service keys create/list/revoke')

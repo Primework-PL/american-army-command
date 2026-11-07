@@ -21,11 +21,9 @@ function Configure(GUIController MenuController, optional GUIStyles Base)
  local int I;
  local color Ink;
  Controller = MenuController;
- for (I=0;I<15;I++)
- {
-  FontNames[I] = "AAFontSmall";
-  if (Base != None && Base.FontNames[I] != "") FontNames[I] = Base.FontNames[I];
- }
+ // Always the game's own small font: another font name here makes the engine create a GDI font, which the browser
+ // runtime cannot (UNIMPLEMENTED_IMPORT GDI32.dll!CreateFontIndirectA, 7 Nov 2026).
+ for (I=0;I<15;I++) FontNames[I] = "AAFontSmall";
  Initialize();
  if (Base != None)
   for (I=0;I<4;I++) BorderOffsets[I] = Base.BorderOffsets[I];

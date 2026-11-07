@@ -18,13 +18,14 @@ ranked results with map thumbnails; bug/player reports -> staff tickets (forum t
 #downloads with every link. Announcement tool: mail to everyone (template, approval, unsubscribe) + Discord post;
 also a policy/rules-change mail; first announcement: the US server (Ashburn). Server package: e2e test pending.
 Discord invite without "X invited you": needs the server widget (owner: Server Settings > Widget, channel #welcome).
-Status: in progress.
+Status: BUILT and deployed (DEVICE-LOG [MAC] 20:00). Waits for the owner: approve the US announcement draft in
+admin > Mail > Announcements; the three Discord items of task 42; a try of the server package.
 
 **17:20 (7 Nov, owner):** (1) polish the Discord further; (2) the site needs a complete guide to configure and host a
 game server with us, with all installation files; (3) aao285.gg/download -> /downloads, everything in one place;
 (4) hosting must be self-service: people run their own servers with full control, so the server package (files +
 configuration + instructions) must be complete and stay complete whenever the server configuration changes.
-Status: exploring what exists (SERVER-HOSTING.md, site/host, site/download, stable-downloads.py), then build.
+Status: LIVE (task 41, DEVICE-LOG [MAC] 20:00).
 
 **18:20 (7 Nov, owner, design ~/Downloads/aao285-f1-menu_1.zip -> design/f1-menu):** the in-game menu again, this time in the
 ORIGINAL AA colours (dark green bevel, sage text, gold selection; the current dark-glass look is "too timeless, not the game's

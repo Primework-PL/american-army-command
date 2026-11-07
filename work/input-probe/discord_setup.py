@@ -135,6 +135,28 @@ class Setup:
         except RuntimeError as e:
             self.say('community: could not enable, forums stay text channels. Server Settings > Community > Enable, then run again. '+str(e)[:160])
     # ---- webhooks, invite, pins ----
+    def remove_old(self):
+        """Roles and channels that left the layout (discord_layout.REMOVED_*): a role nobody holds, an empty channel, an empty category."""
+        roles=self.api('GET',f'/guilds/{self.gid}/roles');chans=self.api('GET',f'/guilds/{self.gid}/channels')
+        gone=[r for r in roles if r['name'] in L.REMOVED_ROLES]
+        if gone:
+            members=self.api('GET',f'/guilds/{self.gid}/members?limit=1000') if self.apply else []
+            for r in gone:
+                holders=[m for m in members if r['id'] in (m.get('roles') or [])]
+                if holders:self.say(f"keep role {r['name']}: {len(holders)} member(s) still have it");continue
+                self.say(f"delete role {r['name']}")
+                if self.apply:self.api('DELETE',f'/guilds/{self.gid}/roles/{r["id"]}')
+        for c in chans:
+            if c['type']==L.CATEGORY or (c['name'] not in L.REMOVED_CHANNELS and plain(c['name']) not in L.REMOVED_CHANNELS):continue
+            if self.apply and c['type'] in (L.TEXT,L.ANNOUNCEMENT) and self.api('GET',f'/channels/{c["id"]}/messages?limit=1'):self.say(f"keep #{c['name']}: it has messages");continue
+            self.say(f"delete #{c['name']}")
+            if self.apply:self.api('DELETE',f'/channels/{c["id"]}')
+        chans=self.api('GET',f'/guilds/{self.gid}/channels') if self.apply else chans
+        for c in chans:
+            if c['type']!=L.CATEGORY or c['name'] not in L.REMOVED_CHANNELS:continue
+            if any(x.get('parent_id')==c['id'] for x in chans):self.say(f"keep category {c['name']}: not empty");continue
+            self.say(f"delete category {c['name']}")
+            if self.apply:self.api('DELETE',f'/channels/{c["id"]}')
     def ensure_webhooks(self):
         for wkey,ckey in L.webhooks().items():
             cid=self.chans.get(ckey)
@@ -157,6 +179,14 @@ class Setup:
             if cid is None:continue
             text=re.sub(r'<#\{(\w+)\}>',lambda m:f"<#{self.chans[m.group(1)]}>" if m.group(1) in self.chans else '#'+m.group(1),text)
             if not self.apply:self.say(f'pin the {key} text ({len(text)} chars) if #{key} is empty');continue
+            ch=self.api('GET',f'/channels/{cid}')
+            if ch.get('type')==L.FORUM:
+                have=[t for t in (self.api('GET',f'/guilds/{self.gid}/threads/active').get('threads') or []) if t.get('parent_id')==cid and t.get('name')=='📌 Read me first']
+                if have:continue
+                th=self.api('POST',f'/channels/{cid}/threads',{'name':'📌 Read me first','message':{'content':text[:2000],'allowed_mentions':{'parse':[]}}})
+                try:self.api('PATCH',f'/channels/{th["id"]}',{'flags':2})   # pinned forum post
+                except RuntimeError:pass
+                self.say(f'forum #{key}: "Read me first" thread posted');continue
             if self.api('GET',f'/channels/{cid}/messages?limit=1'):self.say(f'#{key} already has messages, not posting');continue
             msg=self.api('POST',f'/channels/{cid}/messages',{'content':text[:2000],'allowed_mentions':{'parse':[]}})
             self.api('PUT',f'/channels/{cid}/pins/{msg["id"]}',None);self.say(f'posted and pinned the {key} text')
@@ -169,6 +199,7 @@ class Setup:
             self.ensure_channels(only=('rules','staff_updates'))  # Community needs a rules and an updates channel first
             self.try_community()
         self.ensure_channels()
+        self.remove_old()
         self.ensure_webhooks();self.ensure_invite();self.ensure_pins()
         self.result['builtAt']=int(time.time())
         if self.apply and out:

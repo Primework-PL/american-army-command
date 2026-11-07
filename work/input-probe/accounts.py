@@ -25,7 +25,7 @@ SETTING_CHOICES={'menuSkin':{'original','dark'},'language':{'en','en-GB','pl','d
  'textureQuality':{'high','medium','low'},'speakerLayout':{'stereo','hrtf','quad','surround51'},'sampleRate':{'auto','44100','48000'},
  'audioLatency':{'balanced','low'},'voiceMode':{'off','ptt','open'},'renderer':{'auto','webgpu','webgl'},'graphicsPreset':{'battery','balanced','quality'},'serverRefresh':{'1','2','5','manual'},'networkSpeed':{'standard','high'}}
 SETTING_RANGES={'brightness':(0.5,1.5),'contrast':(0.5,1.5),'gamma':(0.5,2.5),'masterVolume':(0,2),'effectsVolume':(0,1),'musicVolume':(0,1),'mouseSensitivity':(0.5,10),'renderScale':(0.5,1)}
-SETTING_FLAGS={'muteInBackground','invertMouse','rawMouse','lockKeys','fpsBar','fpsOverlay','mailSocial','mailProgress','mobileSetup'}
+SETTING_FLAGS={'muteInBackground','invertMouse','rawMouse','lockKeys','fpsBar','fpsOverlay','mailSocial','mailProgress','mailNews','mobileSetup'}
 # Email (mail.py, docs/MAIL.md): one-use links and codes. Tokens are stored as SHA-256 only.
 EMAIL_RE=re.compile(r'^[^@\s<>"]+@[^@\s<>"]+\.[^@\s<>"]+$')
 TOKEN_TTL={'verify':86400,'reset':3600,'lock':7*86400}

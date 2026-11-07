@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PAC Anticheat · AAO285</title>
+<meta name="description" content="PAC Anticheat is AAO285&#x27;s own anticheat for America&#x27;s Army 2.8.5: what it checks (game files, the running game, settings), what it stores, how bans and appeals work.">
+<link rel="canonical" href="https://aao285.gg/anticheat/">
+<meta name="robots" content="index,follow">
+<link rel="icon" href="https://aao285.gg/favicon.ico?v=4" sizes="32x32">
+<link rel="icon" type="image/png" sizes="32x32" href="https://aao285.gg/assets/img/favicon-32.png?v=4">
+<link rel="apple-touch-icon" href="https://aao285.gg/assets/img/apple-touch-icon.png?v=4">
+<link rel="manifest" href="https://aao285.gg/site.webmanifest">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="AAO285">
+<meta property="og:url" content="https://aao285.gg/anticheat/">
+<meta property="og:title" content="PAC Anticheat · AAO285">
+<meta property="og:description" content="What PAC Anticheat checks, what it stores and how bans and appeals work on AAO285.">
+<meta property="og:image" content="https://aao285.gg/assets/og/home.jpg?v=5">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="pl_PL">
+<meta name="theme-color" content="#0b0c0e">
+<link rel="stylesheet" href="/assets/fonts.css">
+<link rel="stylesheet" href="/assets/tokens.css?v=202611031039">
+<link rel="stylesheet" href="/site.css?v=202611062330">
+</head>
+<body class="scrolled legal-page">
+<div class="photo" aria-hidden="true"></div>
+
+<header class="topbar">
+  <div class="pblur" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="wrap topbar-in">
+    <a class="logo" href="/" aria-label="AAO285 home"><picture><source srcset="/assets/img/aao285-logo.webp" type="image/webp"><img src="/assets/img/aao285-logo.png" alt="AAO285" width="720" height="155"></picture></a>
+    <nav class="topnav" aria-label="Main">
+      <div class="lang">
+        <button type="button" class="btn btn-top lang-current" aria-haspopup="menu" aria-expanded="false" aria-label="Language"><img class="lang-flag" src="/assets/icons/flag-en-small.svg" alt=""><span class="lang-name">English (US)</span><svg class="chev" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+        <div class="lang-menu" role="menu" hidden>
+          <button type="button" role="menuitemradio" data-lang="en" aria-pressed="true"><img src="/assets/icons/flag-en-small.svg" alt="">English (US)</button>
+          <button type="button" role="menuitemradio" data-lang="pl" aria-pressed="false"><img src="/assets/icons/flag-pl-small.svg" alt="">Polski</button>
+        </div>
+      </div>
+      <a class="btn btn-top btn-discord hide-sm" href="https://discord.gg/seBRugCdmt" target="_blank" rel="noopener"><svg class="ico-discord" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.317 4.37a19.79 19.79 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.865-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.74 19.74 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.1 13.1 0 0 1-1.872-.892.077.077 0 0 1-.008-.128c.126-.094.252-.192.372-.291a.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.009c.12.1.246.198.373.292a.077.077 0 0 1-.006.127 12.3 12.3 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.029 19.84 19.84 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.095 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.095 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg><span>Discord</span></a>
+      <a class="btn btn-top btn-signin" href="https://play.aao285.gg/" data-i18n="playOnline">Play online</a>
+    </nav>
+  </div>
+</header>
+
+<!-- Legal text in English and Polish (legal.js shows the one for the picked language; other languages get the English
+     text with a short note). Keep both articles in step and change "Last updated" in both. -->
+<main class="wrap legal">
+  <p class="legal-note" id="legalNote" role="note" hidden></p>
+  <article class="glass legal-doc" lang="en" data-legal="en" data-title="PAC Anticheat · AAO285">
+    <p class="eyebrow">Fair play</p>
+    <h1>PAC Anticheat</h1>
+    <p class="updated">Last updated 7 November 2026</p>
+    <p class="lead-in">PAC is AAO285's own anticheat for America's Army 2.8.5. The original game shipped with PunkBuster, which stopped working years ago; PAC takes its place on every AAO285 server. This page says plainly what it checks, what it keeps and what happens when it finds something, so nobody has to guess.</p>
+
+    <h2>1. What PAC checks</h2>
+    <ul>
+    <li><strong>Settings</strong>: before the game starts and after it closes, the launcher puts banned <code>ArmyOps.ini</code> values back (for example settings that hide fog or change the field of view beyond the game's limits). The player sees what was changed.</li>
+    <li><strong>Game files</strong>: before every start, the launcher compares the executables, libraries and game packages it is about to run with the list our servers publish (SHA-256 of every original file) and looks for files that do not belong in <code>System/</code>, <code>Saves/</code>, <code>Textures/</code> and <code>Maps/</code> (proxy DLLs, extra packages). A modified or extra code file means no start on official servers and a report to the staff; a file that matches a known cheat is an automatic ban.</li>
+    <li><strong>The running game</strong> (Windows launcher): while the game runs, PAC lists the modules loaded into <code>ArmyOps.exe</code> and the names of known cheat tools among the running programs, every few seconds. A module from outside the game and Windows folders, or a known tool, is a detection.</li>
+    <li><strong>Heartbeat</strong>: the launcher signs a heartbeat for the session; official servers drop a player whose heartbeat stops. Browser players run inside the page and are covered by it the same way.</li>
+    <li><strong>Server statistics</strong>: accuracy, headshot rate and turn speed per round, reported by the game server. Unusual values open a review for the staff; they never ban by themselves.</li>
+    </ul>
+    <p>PAC does <strong>not</strong> scan your whole computer, your documents or your browser, does not read your keyboard outside the game and does not take screenshots without a staff request (a staff member may ask the PAC client for a screenshot of the game window during a review, like PunkBuster's PBSS; it shows the game, not your desktop).</p>
+
+    <h2>2. What PAC stores</h2>
+    <ul>
+    <li>A hardware identifier of your computer (a hash of the machine id and the system disk serial; the raw values are never stored or shown) and the network addresses you played from. They are used to keep a banned machine out and for nothing else.</li>
+    <li>Detections: which check fired, when, on which account, with the evidence (file name and hash, module path, tool name, the screenshot if one was requested).</li>
+    <li>The results of the settings check (which values were put back).</li>
+    </ul>
+    <p>Details on retention and your rights are in the <a href="/privacy/">Privacy policy</a>.</p>
+
+    <h2>3. Bans</h2>
+    <ul>
+    <li>Only an exact match with a known cheat signature bans automatically. Everything else goes to a review queue; a staff member looks at the evidence and decides.</li>
+    <li>A PAC ban covers the account, the hardware identifier and the address. It blocks sign-in, Play and every AAO285 server. Permanent bans for cheating are announced in the <code>anti-cheat</code> channel on our Discord, like every ban given by the staff.</li>
+    <li>In the launcher and in the game you see <em>PAC: violation detected</em> with a code, a link to this page and to the appeal.</li>
+    </ul>
+
+    <h2>4. Appeals</h2>
+    <p>Think a ban was wrong? Write one post in the <strong>ban-appeals</strong> forum on <a href="https://discord.gg/seBRugCdmt" target="_blank" rel="noopener">our Discord</a> (your player name, the server, when) or an email to <a href="mailto:admin@aao285.gg">admin@aao285.gg</a>. A staff member who did not give the ban reviews the evidence. One appeal per ban; the answer is final.</p>
+
+    <h2>5. For server admins</h2>
+    <p>PAC protects every listed server, including community servers run with the <a href="/host/">server package</a>. Server admins see PAC verdicts for their players in the game console; they cannot lift a PAC ban, only the AAO285 staff can.</p>
+  </article>
+  <article class="glass legal-doc" lang="pl" data-legal="pl" data-title="PAC Anticheat · AAO285" hidden>
+    <p class="eyebrow">Fair play</p>
+    <h1>PAC Anticheat</h1>
+    <p class="updated">Ostatnia aktualizacja: 7 listopada 2026</p>
+    <p class="lead-in">PAC to własny anticheat AAO285 dla America's Army 2.8.5. Oryginalna gra miała PunkBustera, który przestał działać lata temu; PAC zajmuje jego miejsce na każdym serwerze AAO285. Ta strona mówi wprost, co PAC sprawdza, co przechowuje i co się dzieje, gdy coś znajdzie, żeby nikt nie musiał zgadywać.</p>
+
+    <h2>1. Co sprawdza PAC</h2>
+    <ul>
+    <li><strong>Ustawienia</strong>: przed startem gry i po jej zamknięciu launcher przywraca zabronione wartości w <code>ArmyOps.ini</code> (np. ustawienia ukrywające mgłę albo zmieniające pole widzenia ponad limity gry). Gracz widzi, co zostało zmienione.</li>
+    <li><strong>Pliki gry</strong>: przed każdym startem launcher porównuje pliki wykonywalne, biblioteki i pakiety gry z listą publikowaną przez nasze serwery (SHA-256 każdego oryginalnego pliku) i szuka plików, które nie należą do <code>System/</code>, <code>Saves/</code>, <code>Textures/</code> i <code>Maps/</code> (proxy DLL, dodatkowe pakiety). Zmieniony lub dodatkowy plik z kodem oznacza brak startu na serwerach oficjalnych i raport do staffu; plik zgodny ze znanym cheatem to automatyczny ban.</li>
+    <li><strong>Działająca gra</strong> (launcher Windows): w trakcie gry PAC co kilka sekund spisuje moduły załadowane do <code>ArmyOps.exe</code> i nazwy znanych narzędzi do oszukiwania wśród uruchomionych programów. Moduł spoza katalogów gry i Windows albo znane narzędzie to wykrycie.</li>
+    <li><strong>Heartbeat</strong>: launcher podpisuje bicie serca sesji; serwery oficjalne wyrzucają gracza, u którego ono ustaje. Gracze z przeglądarki działają w stronie i są objęci tym samym.</li>
+    <li><strong>Statystyki serwera</strong>: celność, odsetek strzałów w głowę i szybkość obrotu na rundę, raportowane przez serwer gry. Nietypowe wartości otwierają przegląd dla staffu; same nigdy nie banują.</li>
+    </ul>
+    <p>PAC <strong>nie</strong> skanuje całego komputera, dokumentów ani przeglądarki, nie czyta klawiatury poza grą i nie robi zrzutów ekranu bez prośby staffu (członek staffu może w trakcie przeglądu poprosić klienta PAC o zrzut okna gry, jak PBSS w PunkBusterze; pokazuje on grę, nie pulpit).</p>
+
+    <h2>2. Co przechowuje PAC</h2>
+    <ul>
+    <li>Identyfikator sprzętowy komputera (skrót identyfikatora maszyny i numeru seryjnego dysku systemowego; surowe wartości nigdy nie są zapisywane ani pokazywane) oraz adresy sieciowe, z których grałeś. Służą do trzymania zbanowanej maszyny z daleka i do niczego więcej.</li>
+    <li>Wykrycia: która kontrola zadziałała, kiedy, na jakim koncie, z dowodem (nazwa i skrót pliku, ścieżka modułu, nazwa narzędzia, zrzut ekranu, jeśli o niego poproszono).</li>
+    <li>Wyniki kontroli ustawień (które wartości przywrócono).</li>
+    </ul>
+    <p>Szczegóły przechowywania i Twoje prawa opisuje <a href="/privacy/">Polityka prywatności</a>.</p>
+
+    <h2>3. Bany</h2>
+    <ul>
+    <li>Automatycznie banuje tylko dokładna zgodność ze znaną sygnaturą cheata. Wszystko inne trafia do kolejki przeglądu; członek staffu ogląda dowody i decyduje.</li>
+    <li>Ban PAC obejmuje konto, identyfikator sprzętowy i adres. Blokuje logowanie, grę i każdy serwer AAO285. Trwałe bany za oszustwa są ogłaszane na kanale <code>anti-cheat</code> naszego Discorda, tak jak każdy ban nadany przez staff.</li>
+    <li>W launcherze i w grze widzisz <em>PAC: violation detected</em> z kodem, linkiem do tej strony i do odwołania.</li>
+    </ul>
+
+    <h2>4. Odwołania</h2>
+    <p>Uważasz, że ban był niesłuszny? Napisz jeden post na forum <strong>ban-appeals</strong> na <a href="https://discord.gg/seBRugCdmt" target="_blank" rel="noopener">naszym Discordzie</a> (nazwa gracza, serwer, kiedy) albo mail na <a href="mailto:admin@aao285.gg">admin@aao285.gg</a>. Dowody ogląda członek staffu, który nie nadał bana. Jedno odwołanie na ban; odpowiedź jest ostateczna.</p>
+
+    <h2>5. Dla adminów serwerów</h2>
+    <p>PAC chroni każdy serwer z listy, także serwery społeczności postawione z <a href="/host/">paczki serwera</a>. Admini serwerów widzą werdykty PAC dla swoich graczy w konsoli gry; nie mogą zdjąć bana PAC, może to zrobić tylko staff AAO285.</p>
+  </article>
+</main>
+
+<footer class="foot" id="siteFoot">
+  <!-- Filled by /footer.js (one footer for every page); these links stay for visitors without JavaScript. -->
+  <nav class="wrap foot-fallback" aria-label="Footer"><a href="/privacy/">Privacy policy</a><a href="/terms/">Terms of service</a><a href="/rules/">Rules of conduct</a><a href="mailto:admin@aao285.gg">admin@aao285.gg</a></nav>
+</footer>
+<script src="/lang.js?v=202611032350" defer></script>
+<script src="/footer.js?v=202611052100" defer></script>
+<script src="/legal.js?v=202611032350" defer></script>
+</body>
+</html>

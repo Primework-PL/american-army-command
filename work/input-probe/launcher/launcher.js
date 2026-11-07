@@ -296,7 +296,7 @@ const EXTRA={
  psEmailBad:{en:'That is not an email address.',pl:'To nie jest adres email.'},
  psMailPrefs:{en:'Emails',pl:'Emaile'},
  psMailSocial:{en:'New friends',pl:'Nowi znajomi'},
- psMailProgress:{en:'Promotions and honor',pl:'Awanse i honor'},
+ psMailProgress:{en:'Promotions and honor',pl:'Awanse i honor'},psMailNews:{en:'News and announcements (new servers, events)',pl:'Nowości i ogłoszenia (nowe serwery, wydarzenia)'},
  psMailHint:{en:'Security, account and ban emails always come.',pl:'Emaile o bezpieczeństwie, koncie i banach przychodzą zawsze.'},
  mailUnavailable:{en:'(Email sending is being set up.)',pl:'(Wysyłka emaili jest w trakcie konfiguracji.)'},
  setupLinkNote:{en:'This {p} address belongs to the account {u}. We sent a 6-digit code to it: enter it to link {p} to {u} and sign in.',pl:'Ten adres {p} należy do konta {u}. Wysłaliśmy na niego 6-cyfrowy kod: wpisz go, żeby połączyć {p} z kontem {u} i się zalogować.'},
@@ -1759,7 +1759,7 @@ $('#psAvatarPick').onclick=()=>$('#avatarFile').click();
 function paintEmail(){const s=me?.emailState||{email:me?.email||'',verified:false};
  $('#psEmailState').textContent=!s.email?t('psEmailNone'):s.verified?t('psEmailOk',{e:s.email}):t('psEmailUnverified',{e:s.email});
  $('#psEmail').value='';$('#psCodeRow').classList.toggle('hidden',!s.pending);$('#psEmailResend').classList.toggle('hidden',!s.email||s.verified||!me?.mailOn);$('#psEmailRemove').classList.toggle('hidden',!s.email);
- $('#psMailSocial').checked=me?.settings?.mailSocial!==false;$('#psMailProgress').checked=me?.settings?.mailProgress!==false;
+ $('#psMailSocial').checked=me?.settings?.mailSocial!==false;$('#psMailProgress').checked=me?.settings?.mailProgress!==false;$('#psMailNews').checked=me?.settings?.mailNews!==false;
  $('#psEmailSend').disabled=!me?.mailOn;$('#psEmail').disabled=!me?.mailOn;if(!me?.mailOn)$('#psEmailState').textContent+=' '+t('mailUnavailable');}
 $('#psEmailForm').onsubmit=async e=>{e.preventDefault();const v=$('#psEmail').value.trim();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v))return psMessage(false,t('psEmailBad'));
  try{const r=await api('email',{email:v});$('#psCodeRow').classList.remove('hidden');$('#psCode').value='';$('#psCode').focus();psMessage(true,t('psEmailSent',{e:r.pending}));}catch(err){psMessage(false,err.message);}};
@@ -1767,7 +1767,7 @@ $('#psCodeOk').onclick=async()=>{const c=$('#psCode').value.replace(/\D/g,'');if
  try{await api('email/confirm',{code:c});await refreshMe();paintEmail();psMessage(true,t('psEmailDone'));}catch(err){psMessage(false,err.message);}};
 $('#psEmailResend').onclick=async()=>{try{const r=await api('email/resend',{});psMessage(r.status==='queued',r.status==='queued'?t('psEmailResent'):t('mailUnavailable'));}catch(err){psMessage(false,err.message);}};
 $('#psEmailRemove').onclick=async()=>{try{await api('email/remove',{});await refreshMe();paintEmail();psMessage(true,t('saved'));}catch(err){psMessage(false,err.message);}};
-for(const [id,k] of [['psMailSocial','mailSocial'],['psMailProgress','mailProgress']])$('#'+id).onchange=async e=>{try{await api('settings',{[k]:e.target.checked});await refreshMe();psMessage(true,t('saved'));}catch(err){e.target.checked=!e.target.checked;psMessage(false,err.message);}};
+for(const [id,k] of [['psMailSocial','mailSocial'],['psMailProgress','mailProgress'],['psMailNews','mailNews']])$('#'+id).onchange=async e=>{try{await api('settings',{[k]:e.target.checked});await refreshMe();psMessage(true,t('saved'));}catch(err){e.target.checked=!e.target.checked;psMessage(false,err.message);}};
 // Forgot password: the same answer whether or not the account exists; the link opens #/reset/<token>.
 $('#forgotForm').onsubmit=async e=>{e.preventDefault();const who=$('#forgotWho').value.trim();if(!who)return;const box=$('#forgotAlert');
  try{await api('password/forgot',{who});box.className='alert ok-alert';$('#forgotMsg').textContent=t('forgotSent');}catch(err){box.className='alert';$('#forgotMsg').textContent=err.message;}box.classList.remove('hidden');};

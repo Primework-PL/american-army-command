@@ -25,7 +25,7 @@ def cut(s,n):
 class Discord:
     def __init__(self,path,base_url='https://play.aao285.gg',log=print,transport=None,clock=time.time,worker=True):
         self.path=str(path);self.base=base_url.rstrip('/');self.log=log;self.clock=clock
-        self.transport=transport or self._http;self.q=queue.Queue();self.lock=threading.Lock()
+        self.transport=transport or self._http;self.auth_transport=self._http_auth;self.q=queue.Queue();self.lock=threading.Lock()
         self.cfg={};self.sent=0;self.failed=0;self.last_error=None;self._board_hash={};self._seen_servers=None;self._started=clock()
         self.reload()
         self.worker=None
@@ -135,7 +135,7 @@ class Discord:
             n=int(s.get('players') or 0);total+=n
             names=[str(x) for x in (s.get('playerNames') or [])][:12]
             who=(' · '+', '.join(names)+(' …' if len(s.get('playerNames') or [])>12 else '')) if names else ''
-            dot='🟢' if n else '⚪';lock=' 🔒' if s.get('password') else ''
+            dot='🟢';lock=' 🔒' if s.get('password') else ''
             cls='' if s.get('class') in (None,'official') else f" ({s.get('classLabel') or s.get('class')})"
             lines.append(f"{dot} {flag(s.get('country'))} **{cut(s.get('name'),48)}**{cls}{lock}\n{cut(s.get('map') or '?',32)} · **{n} / {int(s.get('maxPlayers') or 0)}**"+(f" · `{s['nativeAddress']}`" if s.get('nativeAddress') else '')+who)
         if not rows:lines.append('No server is published right now.')
@@ -156,22 +156,103 @@ class Discord:
             for n in sorted(names-self._seen_servers):self.post('status',f'🟢 **{cut(n,60)}** is online.')
             for n in sorted(self._seen_servers-names):self.post('status',f'⚫ **{cut(n,60)}** went offline.')
         self._seen_servers=names
+        self.player_pings(rows,now)
         return True
-    def start_board(self,servers_fn,online_fn=None,every=60):
-        """Background ticker: calls servers_fn() (and online_fn()) every `every` seconds and refreshes the board."""
+    # ---- "players are gathering" pings (owner 7 Nov: like AATracker's #aa-servers, from 2 players) ----
+    PING_MIN=2;PING_COOLDOWN=1800;PING_STEP=4
+    def player_pings(self,rows,now):
+        if now-self._started<180:return
+        st=self.__dict__.setdefault('_ping',{})
+        for s in rows:
+            name=str(s.get('name'));n=int(s.get('players') or 0);e=st.setdefault(name,{'last':0,'count':0})
+            if n==0:e['count']=0;continue
+            if n<self.PING_MIN:continue
+            due=(now-e['last']>=self.PING_COOLDOWN) or (n>=e['count']+self.PING_STEP and now-e['last']>=300)
+            if not due or (e['count']>=n and now-e['last']<self.PING_COOLDOWN):continue
+            names=[str(x) for x in (s.get('playerNames') or [])][:8]
+            self.post('status',f"🎮 **{n} player{'s' if n!=1 else ''}** on **{cut(name,60)}** · {cut(s.get('map') or '?',32)}"+(f" · {', '.join(names)}" if names else '')+"\nJoin: https://play.aao285.gg"+(f" · PC: `{s['nativeAddress']}`" if s.get('nativeAddress') else ''))
+            e['last']=now;e['count']=n
+    def start_board(self,servers_fn,online_fn=None,every=60,latest=None):
+        """Background ticker: calls servers_fn() (and online_fn()) every `every` seconds and refreshes the board;
+        latest: path of downloads/latest.json, watched for new versions (#changelog)."""
         # Always runs: the config may appear later (set-discord.sh), server_board() is a no-op until it does.
         def tick():
             while True:
                 try:
                     if self.configured('status'):self.server_board(servers_fn(),online_fn() if online_fn else None)
+                    if latest and self.configured('changelog'):self.watch_changelog(latest)
                 except Exception as e:self.log('discord: board error',repr(e),flush=True)
                 time.sleep(every)
         t=threading.Thread(target=tick,name='discord-board',daemon=True);t.start();return t
     # ---- events from the backend ----
     def announce(self,text,by=None):
-        return self.post('announcements',embeds=[{'title':'📢 Announcement','description':cut(text,4000),'color':GOLD,'footer':{'text':'Command · '+(by or 'staff')}}])
-    def patch_notes(self,version,text,url=None):
-        return self.post('patch_notes',embeds=[{'title':f'🧾 {cut(version,80)}','url':url or self.base+'/download','description':cut(text,4000),'color':BLUE}])
+        return self.post('announcements',embeds=[{'title':'📢 Announcement','description':cut(text,4000),'color':GOLD,'footer':{'text':'AAO285 staff · '+(by or 'staff')}}])
+    def announce_rich(self,title,text,url=None,image=None,fields=None,by=None,color=GOLD):
+        """A full announcement (the mail campaigns post the same text here): title, body, link, picture, fields."""
+        emb={'title':cut(title,250),'description':cut(text,4000),'color':color,'footer':{'text':'AAO285 staff'+(' · '+by if by else '')+' · aao285.gg'}}
+        if url:emb['url']=url
+        if image:emb['image']={'url':image}
+        if fields:emb['fields']=[{'name':cut(f.get('name'),250),'value':cut(f.get('value'),1000),'inline':bool(f.get('inline'))} for f in fields][:10]
+        return self.post('announcements',embeds=[emb])
+    def changelog(self,version,text,url=None,fields=None):
+        """One update: what changed (text from latest.json 'notes' or by hand), the versions per platform."""
+        return self.post('changelog',embeds=[{'title':f'🧾 AAO285 {cut(version,60)}','url':url or 'https://aao285.gg/downloads/','description':cut(text,4000),'color':BLUE,'fields':fields or [],'footer':{'text':'Downloads: aao285.gg/downloads · the launcher updates itself'}}])
+    patch_notes=changelog
+    def watch_changelog(self,latest_path):
+        """Posts to #changelog when downloads/latest.json shows a version that was not posted yet (the first run only remembers)."""
+        try:L=json.load(open(latest_path))
+        except Exception:return False
+        xp=L.get('xp') or {}
+        stamp='|'.join(str(L.get(k) or '') for k in ('winVersion','macVersion','linuxVersion','androidVersion'))+'|'+str(xp.get('version') or '')
+        seen=(self.cfg.get('changelog') or {}).get('seen')
+        if seen==stamp:return False
+        with self.lock:self.cfg['changelog']={'seen':stamp,'at':int(self.clock())};self._save()
+        if seen is None:return False
+        fields=[{'name':n,'value':str(v),'inline':True} for n,v in (('Windows',L.get('winVersion')),('macOS',L.get('macVersion')),('Linux',L.get('linuxVersion')),('Android',L.get('androidVersion')),('Classic (XP-8)',xp.get('version'))) if v]
+        return self.changelog(str(L.get('version') or L.get('winVersion') or '?'),str(L.get('notes') or 'A new version is live.'),fields=fields)
+    @staticmethod
+    def map_image(name):
+        """https://aao285.gg/assets/maps/<slug>.jpg for a map name (the site keeps a thumbnail per map)."""
+        import re as _re
+        slug=_re.sub(r'[^a-z0-9]+','-',_re.sub(r'^\s*(\[[^\]]+\]|SMU GH|ESL)\s*','',str(name or '').lower())).strip('-')
+        return f'https://aao285.gg/assets/maps/{slug}.jpg' if slug else None
+    def ban_notice(self,player,hours,reason,by=None):
+        """A ban given by the staff (temporary or permanent), next to PAC's own verdicts."""
+        length='permanently' if not hours else f'for {int(hours)} hours' if int(hours)<48 else f'for {int(hours)//24} days'
+        return self.post('anticheat',embeds=[{'title':'⛔ Ban','description':f"**{cut(player,40)}** was banned {length}.\n{cut(reason or '-',300)}",'color':RED,'footer':{'text':('By '+by+' · ' if by else '')+'Appeals: the ban-appeals forum, one post.'}}])
+    # ---- tickets: one forum thread per report (bot token + the tickets forum from discord_setup) ----
+    def _bot_headers(self):
+        tok=(self.cfg.get('bot') or {}).get('token')
+        return {'Authorization':'Bot '+tok} if tok else None
+    def ticket(self,tag,title,embed):
+        """Opens a thread in the 🎫 tickets forum (tag: Bug / Player report / Review). No-op without the bot token or the forum."""
+        cid=(self.cfg.get('channels') or {}).get('tickets');h=self._bot_headers()
+        if not cid or not h:return False
+        tags=self.cfg.setdefault('forumTags',{}).get(str(cid))
+        def go():
+            nonlocal tags
+            if tags is None:
+                status,ch=self.auth_transport('GET',f'{API}/channels/{cid}',None,h)
+                tags={t['name']:t['id'] for t in ((ch or {}).get('available_tags') or [])} if status==200 else {}
+                if status==200:
+                    with self.lock:self.cfg['forumTags'][str(cid)]=tags;self._save()   # cached only when Discord answered
+            body={'name':cut(title,95),'applied_tags':[x for x in (tags.get(tag),tags.get('Open')) if x],'message':{'embeds':[embed],'allowed_mentions':{'parse':[]}}}
+            status,j=self.auth_transport('POST',f'{API}/channels/{cid}/threads',body,h)
+            if status in (200,201):self.sent+=1
+            else:self.failed+=1;self.last_error=f'ticket {status} {json.dumps(j)[:120] if j else ""}'
+        if self.worker is None:go()   # tests: synchronous
+        else:threading.Thread(target=go,name='discord-ticket',daemon=True).start()
+        return True
+    @staticmethod
+    def _http_auth(method,url,body,headers):
+        req=urllib.request.Request(url,data=json.dumps(body).encode() if body is not None else None,method=method,headers={'Content-Type':'application/json','User-Agent':'AAO285Bot (https://aao285.gg, 1.0)',**headers})
+        try:
+            with urllib.request.urlopen(req,timeout=20) as r:raw=r.read();return r.status,(json.loads(raw) if raw else None)
+        except urllib.error.HTTPError as e:
+            raw=e.read()
+            try:return e.code,json.loads(raw) if raw else None
+            except ValueError:return e.code,None
+        except Exception as e:return 0,{'error':repr(e)}
     def dev_log(self,text,by=None):
         return self.post('dev_log',content=cut(text,2000),username=by)
     def match_result(self,m,name_of):
@@ -190,6 +271,8 @@ class Discord:
              'description':f"{verdict} · {m.get('region') or ''} · {res.get('reason','finished')}",
              'fields':[{'name':'Team A'+(' 🏆' if winner==0 else ''),'value':cut(side(0),1000),'inline':True},{'name':'Team B'+(' 🏆' if winner==1 else ''),'value':cut(side(1),1000),'inline':True}],
              'footer':{'text':f"Match #{m.get('id')} · season {m.get('season','?')} · name kills/deaths (Elo change)"}}
+        img=self.map_image(m.get('map'))
+        if img:emb['thumbnail']={'url':img}
         return self.post('ranked',embeds=[emb])
     def pac_ban(self,player,what,days=None):
         return self.post('anticheat',embeds=[{'title':'🛡️ PAC Anticheat','description':f"**{cut(player,40)}** was banned {'permanently' if not days else f'for {days} days'}.\n{cut(what,200)}",'color':RED,
@@ -201,16 +284,22 @@ class Discord:
                                                     {'name':'Joining','value':'open' if clan.get('open') else 'by invitation','inline':True}]+([{'name':'Discord','value':clan['discord']}] if clan.get('discord') else [])}])
     # staff alerts
     def bug_report(self,bug,reporter=None):
+        emb={'title':f"🐛 Bug #{bug.get('id')} · {cut(bug.get('category'),20)} · {cut(bug.get('title'),100)}",'url':f"{self.base}/admin/#bugs",'description':cut(bug.get('description') or '',800),'color':BLUE,
+             'fields':[{'name':'From','value':cut(reporter or bug.get('reporter') or 'guest',40),'inline':True},{'name':'Platform','value':cut((bug.get('diagnostics') or {}).get('platform') or bug.get('platform') or '-',40),'inline':True}]}
+        self.ticket('Bug',f"Bug #{bug.get('id')}: {bug.get('title') or bug.get('category')}",emb)
         return self.post('staff',embeds=[{'title':f"🐛 Bug #{bug.get('id')} · {cut(bug.get('category'),20)} · {cut(bug.get('title'),100)}",'url':f"{self.base}/admin/#bugs",
                                           'description':cut(bug.get('description') or '',800),'color':BLUE,
                                           'fields':[{'name':'From','value':cut(reporter or bug.get('reporter') or 'guest',40),'inline':True},{'name':'Platform','value':cut((bug.get('diagnostics') or {}).get('platform') or bug.get('platform') or '-',40),'inline':True}]}])
     def player_report(self,r):
+        self.ticket('Player report',f"Report #{r.get('id')}: {r.get('target')} ({r.get('category')})",{'title':f"🚩 Report #{r.get('id')} · {cut(r.get('category'),20)} · {cut(r.get('target'),40)}",'url':f"{self.base}/admin/#reports",'description':cut(r.get('details') or '',800),'color':RED,
+             'fields':[{'name':'Reported by','value':cut(r.get('reporter') or '?',40),'inline':True},{'name':'Evidence','value':'attached' if r.get('evidence') else '-','inline':True}]})
         return self.post('staff',embeds=[{'title':f"🚩 Report #{r.get('id')} · {cut(r.get('category'),20)}"+(f" ({r.get('kind')})" if r.get('kind') else '')+f" · {cut(r.get('target'),40)}",'url':f"{self.base}/admin/#reports",
                                           'description':cut(r.get('details') or '',800),'color':RED,
                                           'fields':[{'name':'Reported by','value':cut(r.get('reporter') or '?',40),'inline':True},{'name':'Evidence','value':'attached' if r.get('evidence') else '-','inline':True}]}])
     def account_event(self,name,user,info):
         """Chained behind mail_flows: new accounts waiting for staff review, and PAC/review decisions."""
         if name=='review.pending':
+            self.ticket('Review',f"Account review: {user.get('username')}",{'title':f"🪖 Account waiting for review: {cut(user.get('username'),40)}",'url':f"{self.base}/admin/#accounts",'color':GOLD})
             return self.post('staff',embeds=[{'title':f"🪖 Account waiting for review: {cut(user.get('username'),40)}",'url':f"{self.base}/admin/#accounts",'color':GOLD,
                                               'fields':[{'name':'Country','value':flag(user.get('country'))+' '+str(user.get('country') or '-').upper(),'inline':True},{'name':'Email','value':'confirmed' if user.get('emailVerified') else 'unconfirmed','inline':True}]}])
         return False
