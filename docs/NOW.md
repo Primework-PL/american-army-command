@@ -12,7 +12,7 @@ History belongs in DEVICE-LOG; this file is only "where are we right now" so a c
 **05:35 (7 Nov, owner "ok"):** this session (Classic 0.3.0 done) killed the stale local test servers from Tue/Thu
 ("AAC Test #2", "AAC Deathmatch Test", ~60% CPU each) to quiet the Mac for the weapon session. Takes next: (a) LiveKit
 "high cpu load" on the VDS - measure before voice goes to public servers; (b) ghost controllers/pawns of players kicked
-"connection lost (timed out)" on our servers. Status: (a) starting.
+"connection lost (timed out)" on our servers. Status: (a) DONE (DEVICE-LOG [MAC] 05:45: it is the 4-server restart, not voice); (b) starting.
 
 **05:40 (7 Nov):** LiveKit load item CLOSED - the cpu lines were the 4 game servers reloading maps after each deploy restart,
 LiveKit itself 0.1 % CPU (DEVICE-LOG [MAC] 05:40); stagger suggestion for the PC in that entry. Weapon measurement runs

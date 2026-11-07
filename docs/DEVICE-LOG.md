@@ -3,6 +3,22 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-07 [MAC] 05:45: LiveKit "high cpu load" explained - it is the whole VDS during a full game-server restart, not voice
+
+- LiveKit 1.13.11 (protocol v1.53.2 utils/hwstats/cpu_linux.go) reads /sys/fs/cgroup/cpu.stat and cpu.max of the ROOT
+  cgroup: no quota there, so load = CPU time of the whole machine / 4 vCPUs, logged as "high cpu load" once a minute
+  above 0.9. It is informational; with one node (no Redis) nothing is refused or degraded by it.
+- Every pair of lines today (00:15/16, 00:27/28, 00:44/45, 00:54/55, 01:16/17, 01:25/26, 04:53/54) matches to the
+  minute a restart of all four game servers (aac-game@pl1/pl2, dm-preview, score-preview + launcher: deploys and
+  aac-safe-restart): four map loads at once saturate the 4 vCPUs for 1-2 minutes. sar 10-minute averages stay at
+  5-14 % user; between restarts the servers take ~10 % CPU each.
+- LiveKit itself: 37 s of CPU in 5 h 15 min, 38 MB RSS, with the rooms of the night's tests. Voice can go to the
+  public servers as far as CPU goes. CPUWeight=50 on the unit keeps it under the game servers anyway.
+- Side notes: (1) restarts already happen only at 0 players (safe-restart), so the 2-minute saturation hurts nobody
+  in game; a staggered start (one server after another) would make the "high cpu load" lines disappear - not done.
+  (2) Browser clients poll /api/kills?since=-1 about twice a second each (kill feed): fine at 2-4 players, worth a
+  look before 24-player rounds.
+
 ## 2026-11-07 [MAC] USA node live: one server (Public MapVote) in Ashburn
 - Owner bought Hetzner CPX21 (3 vCPU, 4 GB, 80 GB, Ubuntu 26.04) in Ashburn: 178.156.249.172. 4 GB fits ONE game
   server (2.7 GB each), owner chose "Public MapVote i tyle"; two servers need CPX31, three CPX41 (Rescale keeps data).
