@@ -60,9 +60,9 @@ Without `outputs/discord.json` every call is a no-op (like Mail). The file is re
 2. **Build the server** on the VDS (as root): `/opt/aac/bin/set-discord.sh --dry-run` shows the plan, then
    `/opt/aac/bin/set-discord.sh` builds it, prints the permanent invite and writes `outputs/discord.json`. Run it
    again whenever `discord_layout.py` changes; it never deletes anything.
-3. **Put the permanent invite** into `launcher.js` (`PROJECT_LINKS.discordInvite`), `site/footer.js`,
-   `site/index.html`, `site/host/index.html` and regenerate the footer QR (OWNER-TASKS 25; the current invite
-   `discord.gg/qvRBXsCzH` expires 2 Dec 2026).
+3. **Permanent invite** (done 7 Nov): `https://discord.gg/seBRugCdmt`, in `launcher.js` (`PROJECT_LINKS.discordInvite`),
+   the site, the mail templates and the footer QR. If it ever changes: replace the code everywhere and regenerate
+   `site/assets/img/discord-qr.png` (python3 `qrcode` module, logo in the middle, see DEVICE-LOG 7 Nov 15:30).
 4. **Claude Code in Discord** (on the MAC, the Claude Code Discord plugin): `/discord:configure <the same token>`,
    restart the session (`/reload-plugins`), DM the bot on Discord, approve the pairing code with
    `/discord:access pair <code>`, then `/discord:access policy allowlist` so nobody else can reach it. The plugin

@@ -3,6 +3,28 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-07 [MAC] 15:30: Discord server BUILT and live; permanent invite everywhere; token in the plugin and on the VDS
+- Owner made the application "AAO285" (id 1568616113690902601, Public Bot off, the three intents on, OAuth redirect
+  registered) and put the token in the clipboard; saved from the clipboard to ~/.claude/channels/discord/.env (600)
+  and to /etc/aac/discord.env on the VDS, never shown in chat. Bot invited to the guild with Administrator.
+- `discord_setup.py --apply` from the MAC (103 API calls): 9 roles, 8 categories, 43 channels; Community enabled
+  by the script itself (rules + staff-updates first), so 7 forums with tags and 2 announcement channels came out as
+  designed; 9 webhooks; permanent invite https://discord.gg/seBRugCdmt on #welcome; rules and welcome posted and
+  pinned. The owner's old #general and Lobby were moved into the layout; two empty old categories remain
+  (Text Channels / clips-and-highlights, Voice Channels / Gaming): the script never deletes, owner decides.
+- outputs/discord.json copied to the VDS (aac, 600). Bug found and fixed: the board ticker only started when the
+  config existed at boot; now it always runs and checks the config each minute. Launcher restarted (safe-restart);
+  the board appeared in #server-status at 15:22 and is edited in place (one message id kept), "is online" lines
+  followed as the game servers came back one by one: added a 3-minute start-up grace for those lines (deployed,
+  live at the next launcher restart). Note: bot REST reads show webhook messages empty (Message Content intent
+  applies to REST too); reading through the webhook URL shows them in full.
+- Task 25 done: invite swapped in launcher.js, site (footer, index, host, privacy, tracker, security, terms, rules,
+  sources, servers), 18 mail templates; new footer QR (qrcode module, logo in the middle, rounded corners) deployed
+  with the site; launcher.js and templates rsync'ed to the VDS.
+- Open for the owner: `/reload-plugins` on the MAC, DM the bot, `/discord:access pair <code>`, then
+  `/discord:access policy allowlist`; Server Settings > Community > Onboarding (Soldier role, languages); delete the
+  two old empty categories if unwanted; scan the QR once on aao285.gg.
+
 ## 2026-11-07 [MAC] 14:20: Discord for AAO285.gg built: layout script, backend posts, VDS script, docs (waits for the owner's bot token)
 - Owner (14:00): connect Discord to Claude Code and to the project, dedicated channels for the game and the community
   (required, instead of a forum; a forum too, later), modelled on aao25.com but laid out better, friendly, America's Army feel.

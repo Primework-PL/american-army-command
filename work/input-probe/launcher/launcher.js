@@ -19,7 +19,7 @@ const PROJECT_LINKS={
  supportGoal:'[AMOUNT]€',              // Donate panel: this month's goal
  vipPrice:'[AMOUNT]€',                 // Donate panel: monthly VIP donation
  supportUrl:'[SUPPORT_URL]',           // Donate button: donation page (PayPal, Patronite, Ko-fi...)
- discordInvite:'discord.gg/qvRBXsCzH',  // Discord modal: invite shown and opened
+ discordInvite:'discord.gg/seBRugCdmt',  // Discord modal: invite shown and opened
  desktopLauncher:'https://aao285.gg/downloads/AAO285-Launcher.zip', // Downloads: Windows installer, zipped (owner 4 Nov: every download is a .zip; latest.json keeps the .exe for the in-app updater)
  desktopLauncherMac:'https://aao285.gg/downloads/AAO285-Launcher-macOS.zip',
  desktopLauncherMacIntel:'https://aao285.gg/downloads/AAO285-Launcher-macOS-Intel.zip', // macOS Intel zip: the macOS button uses it on Intel Macs

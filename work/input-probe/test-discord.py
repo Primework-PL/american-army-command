@@ -103,8 +103,9 @@ def transport(method,url,body):
     if body and body.get('content')=='429 once' and not any(x[2] is body for x in sent[:-1]):return 429,{'retry_after':0.01}
     return 200,{'id':'m'+str(len(sent))}
 cfgp=os.path.join(d,'notify.json')
-D=Discord(cfgp,transport=transport,log=quiet,worker=False)
-assert not D.configured() and D.post('staff','x') is False and D.server_board([{'name':'a'}]) is False and D.start_board(lambda:[]) is None
+CLOCK=[1_000_000]
+D=Discord(cfgp,transport=transport,log=quiet,worker=False,clock=lambda:CLOCK[0]);CLOCK[0]+=200  # past the start-up grace
+assert not D.configured() and D.post('staff','x') is False and D.server_board([{'name':'a'}]) is False and D.start_board(lambda:[],every=3600) is not None
 json.dump({'webhooks':{'status':{'id':'1','token':'a'},'staff':{'id':'2','token':'b'},'ranked':{'id':'3','token':'c'},'anticheat':{'id':'4','token':'d'},'clans':{'id':'5','token':'e'},'announcements':{'id':'6','token':'f'}},'board':{}},open(cfgp,'w'))
 D.reload();assert D.configured() and D.configured('status') and not D.configured('bugs')
 # the board: first post, then edits, unchanged board not re-sent, new message after a 404

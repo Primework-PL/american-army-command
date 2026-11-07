@@ -15,8 +15,8 @@ Discord for AAO285.gg: (1) Claude Code Discord plugin (needs the owner's bot tok
 existing guild "AAO285.gg" (1566948590142881822, 9 members, invite expires 2 Dec); (3) integration `discord_notify.py`
 in the launcher backend: live server-status board, ranked results, staff alerts (bug/player reports, accounts to review,
 PAC bans), announcements; (4) docs/DISCORD.md with the owner's steps. Forum: Discord forum channels now, web forum later.
-Status: BUILT and deployed (DEVICE-LOG [MAC] 14:20). **Waits for the owner: bot application + token, `set-discord.sh` on
-the VDS, `/discord:configure <token>` on the MAC (docs/DISCORD.md §3).** Then the MAC swaps the invite (task 25).
+Status: LIVE (DEVICE-LOG [MAC] 15:30): server built, board posting, invite swapped everywhere, token in the plugin.
+**Waits for the owner: `/reload-plugins` here, DM the bot on Discord, `/discord:access pair <code>`.**
 
 **13:40 (7 Nov, owner "jestem za opcją 1"):** Windows test bench ON THE MAC: UTM 5.0.8 + CrystalFetch 2.2.0 in ~/Applications,
 uupdump script for Windows 11 25H2 ARM64 Pro en-us reviewed in ~/Documents/AAC-dev-scratch/windows-vm/uup (75 lines, only

@@ -26,7 +26,7 @@ class Discord:
     def __init__(self,path,base_url='https://play.aao285.gg',log=print,transport=None,clock=time.time,worker=True):
         self.path=str(path);self.base=base_url.rstrip('/');self.log=log;self.clock=clock
         self.transport=transport or self._http;self.q=queue.Queue();self.lock=threading.Lock()
-        self.cfg={};self.sent=0;self.failed=0;self.last_error=None;self._board_hash={};self._seen_servers=None
+        self.cfg={};self.sent=0;self.failed=0;self.last_error=None;self._board_hash={};self._seen_servers=None;self._started=clock()
         self.reload()
         self.worker=None
         if worker:self.worker=threading.Thread(target=self._run,name='discord',daemon=True);self.worker.start()
@@ -150,17 +150,20 @@ class Discord:
         self._board_hash['status']=(key,now)
         self.edit_or_post('status','servers',[emb],content=f'Updated {ts(now)}')
         names={str(s.get('name')) for s in rows}
-        if self._seen_servers is not None:
+        # Online / offline lines only after the first 3 minutes: after a restart the game servers come back one by one
+        # (aac-safe-restart) and that is not news.
+        if self._seen_servers is not None and now-self._started>=180:
             for n in sorted(names-self._seen_servers):self.post('status',f'🟢 **{cut(n,60)}** is online.')
             for n in sorted(self._seen_servers-names):self.post('status',f'⚫ **{cut(n,60)}** went offline.')
         self._seen_servers=names
         return True
     def start_board(self,servers_fn,online_fn=None,every=60):
         """Background ticker: calls servers_fn() (and online_fn()) every `every` seconds and refreshes the board."""
-        if not self.configured('status'):return None
+        # Always runs: the config may appear later (set-discord.sh), server_board() is a no-op until it does.
         def tick():
             while True:
-                try:self.server_board(servers_fn(),online_fn() if online_fn else None)
+                try:
+                    if self.configured('status'):self.server_board(servers_fn(),online_fn() if online_fn else None)
                 except Exception as e:self.log('discord: board error',repr(e),flush=True)
                 time.sleep(every)
         t=threading.Thread(target=tick,name='discord-board',daemon=True);t.start();return t
