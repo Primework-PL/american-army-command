@@ -1144,7 +1144,11 @@ async function iniOverrides(s){const out={},D=DEFAULTS;
  text=setSectionKey(text,'D3D9Drv.D3D9RenderDevice','ReduceMouseLag','False');
  // Phones, Battery / Balanced: fewer effects. Never DecoLayers or WeatherEffects (PAC, settings_policy.py).
  if(MOBILE&&s.graphicsPreset!=='quality'){for(const [k,v] of [['Decals','False'],['Coronas','False'],['Projectors','False']])text=setSectionKey(text,'WinDrv.WindowsClient',k,v);
-  for(const [k,v] of [['DetailTextures','False'],['HighDetailActors','False'],['SuperHighDetailActors','False']])text=setSectionKey(text,'D3D9Drv.D3D9RenderDevice',k,v);}
+  for(const [k,v] of [['DetailTextures','False'],['HighDetailActors','False'],['SuperHighDetailActors','False']])text=setSectionKey(text,'D3D9Drv.D3D9RenderDevice',k,v);
+  // Battery: bilinear mip filtering (trilinear doubles the texture fetches on a phone GPU) and a slightly smaller mip
+  // level (less texture bandwidth); Balanced keeps trilinear with the neutral mip level.
+  if(s.graphicsPreset==='battery')for(const [k,v] of [['UseTrilinear','False'],['DefaultTexMipBias','0.5']])text=setSectionKey(text,'D3D9Drv.D3D9RenderDevice',k,v);
+  else text=setSectionKey(text,'D3D9Drv.D3D9RenderDevice','DefaultTexMipBias','0.0');}
  // Phones: the engine offers the screen-shaped size as a display mode (direct3d9.mjs extraModes), so it stays fullscreen.
  out['ArmyOps.ini']=text;return out;}
 
@@ -1728,7 +1732,7 @@ const tourKey=n=>'tour_'+n.toLowerCase().replace(/[^a-z]+/g,'_').replace(/^_|_$/
 const FREE_ROAM_MAPS=[['Border','Border','mp'],['Bridge','Bridge Crossing','mp'],['Bridge_SE','Bridge SE','mp'],['Canyon','Canyon','mp'],['District','District','mp'],['Dusk','Dusk','mp'],
  ['ES2Border','ES2 Border','mp'],['ES2Bridge','ES2 Bridge','mp'],['ES2McKenna','ES2 McKenna','training'],['FLS','FLS Assault','mp'],['HQ_Raid','HQ Raid','mp'],['Insurgent_Camp','Insurgent Camp','mp'],
  ['Interdiction','Interdiction','mp'],['JRTC_Farm','JRTC Farm Raid','mp'],['Leavenworth','Leavenworth','mp'],['MOUT_McKenna','MOUT McKenna','mp'],['Mountain_Ambush','Mountain Ambush','mp'],
- ['Mountain_Pass','Mountain Pass','mp'],['Mountain_Pass_SE','Mountain Pass SE','mp'],['Pipeline','Pipeline','mp'],['Pipeline_SF','SF Pipeline','sf'],['Pool_day','Pool Day','mp','[mAAp] \u00b7 ruption & avalanche'],['Radio_Tower','Radio Tower','mp'],
+ ['Mountain_Pass','Mountain Pass','mp'],['Mountain_Pass_SE','Mountain Pass SE','mp'],['Pipeline','Pipeline','mp'],['Pipeline_SF','SF Pipeline','sf'],['Pool_day','Pool Day','mp','[mAAp] \u00b7 ruption & avalanche'],['Residence26P','Residence 26P','mp','community'],['BigRoom','Big Room','mp','community'],['Bunker','Bunker','mp','community'],['Pball','Pball','mp','community'],['GlassKillhouse','Glass Killhouse','mp','community'],['fx_cqb_quickdraw_krustyklown','CQB Quickdraw','mp','krustyklown'],['fx_cqb_bloodbath_krustyklown','CQB Bloodbath','mp','krustyklown'],['fx_cqb_tunnel_war_krustyklown','CQB Tunnel War','mp','krustyklown'],['fx_cqb_snowglobe_krustyklown','CQB Snowglobe','mp','krustyklown'],['Office_Ambush_Overburned','Office Ambush','mp','Overburned'],['Capitol_Building_Maccam912','Capitol Building','mp','Maccam912'],['Depot_Cruchot','Depot','mp','Cruchot'],['Army_Raid','Army Raid','mp','community'],['Breakdown','Breakdown','mp','community'],['Insanity','Insanity','mp','community'],['Radio_Tower','Radio Tower','mp'],
  ['Recruiting_Station','Recruiting Station','mp'],['River_Basin','River Basin','mp'],['Rummage','Rummage','mp'],['Steamroller','Steamroller','mp'],['Swamp_Raid','Swamp Raid','mp'],['Tunnel','Collapsed Tunnel','mp'],
  ['Urban_Assault','Urban Assault','mp'],['Weapons_Cache','Weapons Cache','mp'],['Weapons_Cache_SE','Weapons Cache SE','mp'],['Woodland_Outpost','Woodland Outpost','mp'],
  ['SFCourtyard','SF Courtyard','sf'],['SFDockside','SF Dockside','sf'],['SFHospitalSE','SF Hospital SE','sf'],['SFPCR','SF PCR','sf'],['SFSnakePlain','SF Snake Plain','sf'],['SFWaterTreatment','SF Water Treatment','sf'],

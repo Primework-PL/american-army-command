@@ -3,7 +3,7 @@ import {createRenderStateTranslator} from './d3d-render-states.mjs';
 export function createFixtureDevice(parameters={}){
  const calls=[];let disposed=false;
  const gl={isContextLost:()=>false};
- for(const name of ['NEVER','LESS','EQUAL','LEQUAL','GREATER','NOTEQUAL','GEQUAL','ALWAYS','ZERO','ONE','SRC_ALPHA','ONE_MINUS_SRC_ALPHA','DEPTH_TEST','BLEND','FUNC_ADD'])gl[name]=name;
+ for(const name of ['NEVER','LESS','EQUAL','LEQUAL','GREATER','NOTEQUAL','GEQUAL','ALWAYS','ZERO','ONE','SRC_ALPHA','ONE_MINUS_SRC_ALPHA','DEPTH_TEST','BLEND','FUNC_ADD','SRC_COLOR','ONE_MINUS_SRC_COLOR','DST_ALPHA','ONE_MINUS_DST_ALPHA','DST_COLOR','ONE_MINUS_DST_COLOR','SRC_ALPHA_SATURATE','FUNC_SUBTRACT','FUNC_REVERSE_SUBTRACT','MIN','MAX'])gl[name]=name;
  for(const name of ['enable','disable','depthMask','depthFunc','blendFunc','blendEquation'])gl[name]=(...args)=>calls.push({gl:name,args});
  const states=createRenderStateTranslator(gl);
  const ready=()=>!disposed;

@@ -63,7 +63,8 @@ export function decodeDXT(name,width,height,bytes){
   if(name==='DXT3')for(let i=0;i<16;i++)alpha[i]=((bytes[o+(i>>1)]>>((i&1)*4))&15)*17;
   else if(name==='DXT5'){const x=bytes[o],y=bytes[o+1];av[0]=x;av[1]=y;
    if(x>y)for(let i=1;i<7;i++)av[i+1]=((7-i)*x+i*y)/7|0;else{for(let i=1;i<5;i++)av[i+1]=((5-i)*x+i*y)/5|0;av[6]=0;av[7]=255;}
-   let bits=0n;for(let i=5;i>=0;i--)bits=(bits<<8n)|BigInt(bytes[o+2+i]);for(let i=0;i<16;i++)alpha[i]=av[Number((bits>>BigInt(3*i))&7n)];}
+   // 48 index bits as two 24-bit halves (8 three-bit indices each)
+   const lo=bytes[o+2]|(bytes[o+3]<<8)|(bytes[o+4]<<16),hi=bytes[o+5]|(bytes[o+6]<<8)|(bytes[o+7]<<16);for(let i=0;i<8;i++){alpha[i]=av[(lo>>(3*i))&7];alpha[8+i]=av[(hi>>(3*i))&7];}}
   for(let i=0;i<16;i++){const px=bx*4+(i&3),py=by*4+(i>>2);if(px>=width||py>=height)continue;
    const idx=(bytes[c+4+(i>>2)]>>((i&3)*2))&3,d=(py*width+px)*4;
    out[d]=pal[idx*4];out[d+1]=pal[idx*4+1];out[d+2]=pal[idx*4+2];out[d+3]=name==='DXT1'?pal[idx*4+3]:alpha[i];}}
@@ -98,6 +99,9 @@ export function createGeometryRenderer(gl,{framebuffer,width,height,events=cappe
  const programs=new Map(),buffers=new Map(),textures=new Map();
  const s3tc=gl.getExtension('WEBGL_compressed_texture_s3tc');
  const compile=(type,src)=>{const shader=gl.createShader(type);gl.shaderSource(shader,src);gl.compileShader(shader);if(!gl.getShaderParameter(shader,gl.COMPILE_STATUS)){const log=gl.getShaderInfoLog(shader);gl.deleteShader(shader);throw new Error('Shader compile failed: '+log+'\n'+src);}return shader;};
+ // Fragment work runs in mediump (phone GPUs do it at twice the rate of highp); texture coordinates, camera-space
+ // position and the texture matrices stay highp (large UV repeats, fog distances). The alpha test (discard) is only in
+ // the shaders of draws that use it: a shader with discard loses early depth rejection on tile-based phone GPUs.
  function program(key,attributes,stageCount,stages,positionT,alphaTest,problems){
   if(programs.has(key))return programs.get(key);
   // D3DCOLOR bytes arrive BGRA; normalized RGBA declarations must keep their order.
@@ -105,7 +109,7 @@ export function createGeometryRenderer(gl,{framebuffer,width,height,events=cappe
   const vs=`#version 300 es
 layout(location=0) in vec4 aPosition;layout(location=1) in vec3 aNormal;layout(location=2) in vec4 aDiffuse;layout(location=3) in vec4 aSpecular;
 layout(location=4) in vec4 aTexcoord0;layout(location=5) in vec4 aTexcoord1;layout(location=6) in vec4 aTexcoord2;layout(location=7) in vec4 aTexcoord3;
-uniform mat4 uMatrix;uniform mat4 uModelView;uniform vec2 uTargetSize;out vec4 vDiffuse;out vec4 vSpecular;out vec2 vTexcoord0;out vec2 vTexcoord1;out vec2 vTexcoord2;out vec2 vTexcoord3;out vec3 vCameraPosition;out vec3 vCameraNormal;
+uniform mat4 uMatrix;uniform mat4 uModelView;uniform vec2 uTargetSize;out mediump vec4 vDiffuse;out mediump vec4 vSpecular;out highp vec2 vTexcoord0;out highp vec2 vTexcoord1;out highp vec2 vTexcoord2;out highp vec2 vTexcoord3;out highp vec3 vCameraPosition;out highp vec3 vCameraNormal;
 // Fixed-function lighting: D3DLIGHT9 records in camera space (type, diffuse, ambient, position, direction, range, attenuation), material and global ambient.
 uniform int uLighting;uniform vec4 uGlobalAmbient;uniform vec4 uMaterialDiffuse;uniform vec4 uMaterialAmbient;uniform vec4 uMaterialEmissive;uniform int uDiffuseSource;uniform int uAmbientSource;uniform int uLightCount;
 uniform vec4 uLightType[8];uniform vec4 uLightDiffuse[8];uniform vec4 uLightAmbient[8];uniform vec4 uLightPosition[8];uniform vec4 uLightDirection[8];uniform vec4 uLightAttenuation[8];
@@ -124,34 +128,42 @@ void main(){
  vec4 colour0=${names.has('diffuse')?(attributes.find(a=>a.name==='diffuse').bgra?'aDiffuse.bgra':'aDiffuse'):'vec4(1.0)'};vDiffuse=uLighting==1?lit(normalize(vCameraNormal),vCameraPosition,colour0):colour0;vSpecular=${names.has('specular')?(attributes.find(a=>a.name==='specular').bgra?'aSpecular.bgra':'aSpecular'):'vec4(0.0)'};
  vTexcoord0=aTexcoord0.xy;vTexcoord1=aTexcoord1.xy;vTexcoord2=aTexcoord2.xy;vTexcoord3=aTexcoord3.xy;}`;
   const fs=`#version 300 es
-precision highp float;in vec4 vDiffuse;in vec4 vSpecular;in vec2 vTexcoord0;in vec2 vTexcoord1;in vec2 vTexcoord2;in vec2 vTexcoord3;in vec3 vCameraPosition;in vec3 vCameraNormal;
-uniform sampler2D uTexture0;uniform sampler2D uTexture1;uniform sampler2D uTexture2;uniform sampler2D uTexture3;uniform mat4 uTextureMatrix0;uniform mat4 uTextureMatrix1;uniform mat4 uTextureMatrix2;uniform mat4 uTextureMatrix3;
-uniform vec4 uFactor;uniform int uAlphaFunc;uniform float uAlphaRef;uniform int uFogMode;uniform vec4 uFogColor;uniform vec3 uFogParams;out vec4 oColor;
+precision mediump float;in mediump vec4 vDiffuse;in mediump vec4 vSpecular;in highp vec2 vTexcoord0;in highp vec2 vTexcoord1;in highp vec2 vTexcoord2;in highp vec2 vTexcoord3;in highp vec3 vCameraPosition;in highp vec3 vCameraNormal;
+uniform sampler2D uTexture0;uniform sampler2D uTexture1;uniform sampler2D uTexture2;uniform sampler2D uTexture3;uniform highp mat4 uTextureMatrix0;uniform highp mat4 uTextureMatrix1;uniform highp mat4 uTextureMatrix2;uniform highp mat4 uTextureMatrix3;
+uniform vec4 uFactor;uniform int uAlphaFunc;uniform float uAlphaRef;uniform int uFogMode;uniform vec4 uFogColor;uniform highp vec3 uFogParams;out vec4 oColor;
 void main(){vec4 cur=vDiffuse;
 ${combinerSource(stages,problems)}
- if(uAlphaFunc==1)discard;if(uAlphaFunc==2&&!(cur.a<uAlphaRef))discard;if(uAlphaFunc==3&&!(cur.a==uAlphaRef))discard;if(uAlphaFunc==4&&!(cur.a<=uAlphaRef))discard;
- if(uAlphaFunc==5&&!(cur.a>uAlphaRef))discard;if(uAlphaFunc==6&&!(cur.a!=uAlphaRef))discard;if(uAlphaFunc==7&&!(cur.a>=uAlphaRef))discard;
+ ${alphaTest?`if(uAlphaFunc==1)discard;if(uAlphaFunc==2&&!(cur.a<uAlphaRef))discard;if(uAlphaFunc==3&&!(cur.a==uAlphaRef))discard;if(uAlphaFunc==4&&!(cur.a<=uAlphaRef))discard;
+ if(uAlphaFunc==5&&!(cur.a>uAlphaRef))discard;if(uAlphaFunc==6&&!(cur.a!=uAlphaRef))discard;if(uAlphaFunc==7&&!(cur.a>=uAlphaRef))discard;`:''}
  // D3DRS_FOGENABLE with linear (3), exp (1) or exp2 (2) mode on camera-space depth; fog colour replaces the RGB, alpha is kept.
- if(uFogMode!=0){float depth=length(vCameraPosition);float f=uFogMode==3?clamp((uFogParams.y-depth)/max(uFogParams.y-uFogParams.x,1e-6),0.0,1.0):uFogMode==1?exp(-uFogParams.z*depth):exp(-uFogParams.z*uFogParams.z*depth*depth);cur=vec4(mix(uFogColor.rgb,cur.rgb,clamp(f,0.0,1.0)),cur.a);}
+ if(uFogMode!=0){highp float depth=length(vCameraPosition);float f=uFogMode==3?clamp((uFogParams.y-depth)/max(uFogParams.y-uFogParams.x,1e-6),0.0,1.0):uFogMode==1?exp(-uFogParams.z*depth):exp(-uFogParams.z*uFogParams.z*depth*depth);cur=vec4(mix(uFogColor.rgb,cur.rgb,clamp(f,0.0,1.0)),cur.a);}
  oColor=cur;}`;
   if(problems.length)return null;
   const p=gl.createProgram();const v=compile(gl.VERTEX_SHADER,vs),f=compile(gl.FRAGMENT_SHADER,fs);gl.attachShader(p,v);gl.attachShader(p,f);gl.linkProgram(p);gl.deleteShader(v);gl.deleteShader(f);
   if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error('Program link failed: '+gl.getProgramInfoLog(p));
-  const entry={program:p,uniforms:Object.fromEntries(['uFogMode','uFogColor','uFogParams','uLighting','uGlobalAmbient','uMaterialDiffuse','uMaterialAmbient','uMaterialEmissive','uDiffuseSource','uAmbientSource','uLightCount','uLightType','uLightDiffuse','uLightAmbient','uLightPosition','uLightDirection','uLightAttenuation','uMatrix','uModelView','uTargetSize','uFactor','uAlphaFunc','uAlphaRef','uTexture0','uTexture1','uTexture2','uTexture3','uTextureMatrix0','uTextureMatrix1','uTextureMatrix2','uTextureMatrix3'].map(n=>[n,gl.getUniformLocation(p,n)]))};
+  const entry={program:p,uniforms:Object.fromEntries(['uFogMode','uFogColor','uFogParams','uLighting','uGlobalAmbient','uMaterialDiffuse','uMaterialAmbient','uMaterialEmissive','uDiffuseSource','uAmbientSource','uLightCount','uLightType','uLightDiffuse','uLightAmbient','uLightPosition','uLightDirection','uLightAttenuation','uMatrix','uModelView','uTargetSize','uFactor','uAlphaFunc','uAlphaRef','uTexture0','uTexture1','uTexture2','uTexture3','uTextureMatrix0','uTextureMatrix1','uTextureMatrix2','uTextureMatrix3'].map(n=>[n,gl.getUniformLocation(p,n)])),
+   // last values sent to this program (uniforms keep their values per program in GL)
+   last:{transforms:null,lights:null,view:null,lighting:-1,material:null,ambient:-1,diffuseSource:-1,ambientSource:-1,fogMode:-1,fogColor:-1,fog0:-1,fog1:-1,fog2:-1,factor:-1,alphaFunc:-1,alphaRef:-1,texMat:[null,null,null,null]}};
+  // constant per program: texture units and the target size
+  gl.useProgram(p);curProgram=p;for(let s=0;s<4;s++)gl.uniform1i(entry.uniforms['uTexture'+s],s);gl.uniform2f(entry.uniforms.uTargetSize,width,height);
   programs.set(key,entry);return entry;
  }
+ // Buffers: uploaded whole whenever the guest's write count changed.
  function buffer(kind,resource,heap){
   const target=kind==='vertex'?gl.ARRAY_BUFFER:gl.ELEMENT_ARRAY_BUFFER;let entry=buffers.get(resource.pointer);
   const version=resource.writes||0;
-  if(!entry){entry={handle:gl.createBuffer(),version:-1};buffers.set(resource.pointer,entry);}
-  gl.bindBuffer(target,entry.handle);
-  if(entry.version!==version){gl.bufferData(target,new Uint8Array(heap,resource.memory,resource.size),gl.STATIC_DRAW);entry.version=version;}
+  if(!entry){entry={handle:gl.createBuffer(),version:-1,size:0};buffers.set(resource.pointer,entry);}
+  if(target===gl.ARRAY_BUFFER){if(curArrayBuffer!==entry.handle){gl.bindBuffer(target,entry.handle);curArrayBuffer=entry.handle;}}else{if(curElementBuffer!==entry.handle){gl.bindBuffer(target,entry.handle);curElementBuffer=entry.handle;}}
+  // Always a whole bufferData: it replaces the storage, so a buffer the GPU still reads is never written in place
+  // (bufferSubData on an in-flight buffer stalled the GPU process on Metal: 20 fps flat).
+  if(entry.version!==version){resource.dirty=null;gl.bufferData(target,new Uint8Array(heap,resource.memory,resource.size),gl.STATIC_DRAW);entry.size=resource.size;entry.version=version;}
   return entry.handle;
  }
- function texture(resource,sampler,heap,problems){
+ const WRAP={1:'REPEAT',2:'MIRRORED_REPEAT',3:'CLAMP_TO_EDGE',4:'CLAMP_TO_EDGE'};
+ function texture(resource,sampler,heap,problems,unit){
   let entry=textures.get(resource.pointer);const version=resource.levels.reduce((n,l)=>n+(l.writes||0),0);
-  if(!entry){entry={handle:gl.createTexture(),version:-1};textures.set(resource.pointer,entry);}
-  gl.bindTexture(gl.TEXTURE_2D,entry.handle);
+  if(!entry){entry={handle:gl.createTexture(),version:-1,wrapS:0,wrapT:0,mag:0,min:0};textures.set(resource.pointer,entry);}
+  if(curTexture[unit]!==entry.handle){gl.bindTexture(gl.TEXTURE_2D,entry.handle);curTexture[unit]=entry.handle;}
   if(entry.version!==version){
    gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);
    for(let i=0;i<resource.levels.length;i++){const level=resource.levels[i],decoded=decodeLevel(resource.format,level,heap);if(!decoded){problems.push('texture format '+resource.format);return null;}
@@ -160,82 +172,133 @@ ${combinerSource(stages,problems)}
     else gl.texImage2D(gl.TEXTURE_2D,i,gl.RGBA8,level.width,level.height,0,gl.RGBA,gl.UNSIGNED_BYTE,decoded.data);}
    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAX_LEVEL,resource.levels.length-1);entry.version=version;
   }
-  const wrap={1:gl.REPEAT,2:gl.MIRRORED_REPEAT,3:gl.CLAMP_TO_EDGE,4:gl.CLAMP_TO_EDGE};
-  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,wrap[sampler.addressU]||gl.REPEAT);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,wrap[sampler.addressV]||gl.REPEAT);
-  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,sampler.magFilter>=2?gl.LINEAR:gl.NEAREST);
+  // Sampler state lives on the texture object in GL: sent only when it differs from what the texture holds.
+  const wrapS=WRAP[sampler.addressU]||'REPEAT',wrapT=WRAP[sampler.addressV]||'REPEAT',mag=sampler.magFilter>=2?'LINEAR':'NEAREST';
   const mip=resource.levels.length>1?sampler.mipFilter:0;
-  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,mip===0?(sampler.minFilter>=2?gl.LINEAR:gl.NEAREST):mip===1?(sampler.minFilter>=2?gl.LINEAR_MIPMAP_NEAREST:gl.NEAREST_MIPMAP_NEAREST):(sampler.minFilter>=2?gl.LINEAR_MIPMAP_LINEAR:gl.NEAREST_MIPMAP_LINEAR));
+  const min=mip===0?(sampler.minFilter>=2?'LINEAR':'NEAREST'):mip===1?(sampler.minFilter>=2?'LINEAR_MIPMAP_NEAREST':'NEAREST_MIPMAP_NEAREST'):(sampler.minFilter>=2?'LINEAR_MIPMAP_LINEAR':'NEAREST_MIPMAP_LINEAR');
+  if(entry.wrapS!==wrapS){gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl[wrapS]);entry.wrapS=wrapS;}
+  if(entry.wrapT!==wrapT){gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl[wrapT]);entry.wrapT=wrapT;}
+  if(entry.mag!==mag){gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl[mag]);entry.mag=mag;}
+  if(entry.min!==min){gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl[min]);entry.min=min;}
   return entry.handle;
  }
  const typeOf=t=>gl[t];
  const transformPoint=(m,v)=>[v[0]*m[0]+v[1]*m[4]+v[2]*m[8]+m[12],v[0]*m[1]+v[1]*m[5]+v[2]*m[9]+m[13],v[0]*m[2]+v[1]*m[6]+v[2]*m[10]+m[14]];
  const transformDirection=(m,v)=>[v[0]*m[0]+v[1]*m[4]+v[2]*m[8],v[0]*m[1]+v[1]*m[5]+v[2]*m[9],v[0]*m[2]+v[1]*m[6]+v[2]*m[10]];
  const argb=v=>[((v>>>16)&255)/255,((v>>>8)&255)/255,(v&255)/255,(v>>>24)/255];
+ const bitsU=new Uint32Array(1),bitsF=new Float32Array(bitsU.buffer);const bits=v=>{bitsU[0]=v>>>0;return bitsF[0];};
+ // GL state this renderer owns, mirrored so unchanged values are not re-sent (the engine draws runs of one material).
+ let curProgram=null,curArrayBuffer=null,curElementBuffer=null,curActive=-1,curCull=-1,curMask=-1,curScissor=null,curSc0=-1,curSc1=-1,curSc2=-1,curSc3=-1,curVp=null,curFb=false;
+ const curTexture=[null,null,null,null];let enabledMask=0;const curAttr=[];for(let i=0;i<8;i++){curAttr.push({buffer:null,size:0,type:'',norm:false,stride:0,offset:-1});gl.disableVertexAttribArray(i);}// the context may come from an earlier renderer (Reset)
+ // Lights in camera space, recomputed only when the device's light set or the view matrix changed.
+ const lightType=new Float32Array(32),lightDiffuse=new Float32Array(32),lightAmbient=new Float32Array(32),lightPosition=new Float32Array(32),lightDirection=new Float32Array(32),lightAttenuation=new Float32Array(32);let lastLights=null,lastLightView=null,lightsOn=0;
+ function lightsFor(lights,view){
+  if(lights===lastLights&&view===lastLightView)return;lastLights=lights;lastLightView=view;lightsOn=0;
+  lightType.fill(0);lightDiffuse.fill(0);lightAmbient.fill(0);lightPosition.fill(0);lightDirection.fill(0);lightAttenuation.fill(0);
+  lights.forEach((l,i)=>{if(!l||!l.enabled)return;lightsOn++;const d=l.data;lightType[i*4]=d[0];lightDiffuse.set(d.slice(1,5),i*4);lightAmbient.set(d.slice(9,13),i*4);const p=transformPoint(view,d.slice(13,16));lightPosition.set([p[0],p[1],p[2],d[19]],i*4);const dir=transformDirection(view,d.slice(16,19));lightDirection.set([dir[0],dir[1],dir[2],Math.cos(d[24]/2)],i*4);lightAttenuation.set([d[21],d[22],d[23],Math.cos(d[25]/2)],i*4);});
+ }
  // D3DRS_LIGHTING(137) with D3DLIGHT9 records in world space; the view matrix (row-vector) moves them into camera space.
  function applyLighting(entry,payload,rs,view,hasDiffuse,record){
-  const lighting=rs[137]!==undefined?!!rs[137]:true;gl.uniform1i(entry.uniforms.uLighting,lighting?1:0);if(!lighting)return;
-  const material=payload.material||[1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0];const colourVertex=rs[145]!==undefined?!!rs[145]:true;
+  const u=entry.uniforms,last=entry.last;const lighting=rs[137]!==undefined?!!rs[137]:true;const li=lighting?1:0;if(last.lighting!==li){gl.uniform1i(u.uLighting,li);last.lighting=li;}if(!lighting)return;
+  const material=payload.material||DEFAULT_MATERIAL;const colourVertex=rs[145]!==undefined?!!rs[145]:true;
   const source=(state,fallback)=>colourVertex&&hasDiffuse?(rs[state]??fallback):0;
-  gl.uniform1i(entry.uniforms.uDiffuseSource,source(148,1));gl.uniform1i(entry.uniforms.uAmbientSource,source(150,0));
-  gl.uniform4fv(entry.uniforms.uGlobalAmbient,argb(rs[139]??0));gl.uniform4fv(entry.uniforms.uMaterialDiffuse,material.slice(0,4));gl.uniform4fv(entry.uniforms.uMaterialAmbient,material.slice(4,8));gl.uniform4fv(entry.uniforms.uMaterialEmissive,material.slice(12,16));
-  const lights=(payload.lights||[]).slice(0,8);const type=new Float32Array(32),diffuse=new Float32Array(32),ambient=new Float32Array(32),position=new Float32Array(32),direction=new Float32Array(32),attenuation=new Float32Array(32);
-  lights.forEach((l,i)=>{if(!l||!l.enabled)return;const d=l.data;type[i*4]=d[0];diffuse.set(d.slice(1,5),i*4);ambient.set(d.slice(9,13),i*4);const p=transformPoint(view,d.slice(13,16));position.set([p[0],p[1],p[2],d[19]],i*4);const dir=transformDirection(view,d.slice(16,19));direction.set([dir[0],dir[1],dir[2],Math.cos(d[24]/2)],i*4);attenuation.set([d[21],d[22],d[23],Math.cos(d[25]/2)],i*4);});
-  gl.uniform1i(entry.uniforms.uLightCount,lights.length);gl.uniform4fv(entry.uniforms.uLightType,type);gl.uniform4fv(entry.uniforms.uLightDiffuse,diffuse);gl.uniform4fv(entry.uniforms.uLightAmbient,ambient);gl.uniform4fv(entry.uniforms.uLightPosition,position);gl.uniform4fv(entry.uniforms.uLightDirection,direction);gl.uniform4fv(entry.uniforms.uLightAttenuation,attenuation);
-  record.lighting={lights:lights.filter(l=>l&&l.enabled).length,ambient:rs[139]??0,diffuseSource:source(148,1)};
+  const ds=source(148,1),as=source(150,0);if(last.diffuseSource!==ds){gl.uniform1i(u.uDiffuseSource,ds);last.diffuseSource=ds;}if(last.ambientSource!==as){gl.uniform1i(u.uAmbientSource,as);last.ambientSource=as;}
+  const ambient=rs[139]??0;if(last.ambient!==ambient){gl.uniform4fv(u.uGlobalAmbient,argb(ambient));last.ambient=ambient;}
+  if(last.material!==material){gl.uniform4fv(u.uMaterialDiffuse,material.slice(0,4));gl.uniform4fv(u.uMaterialAmbient,material.slice(4,8));gl.uniform4fv(u.uMaterialEmissive,material.slice(12,16));last.material=material;}
+  const lights=(payload.lights||NO_LIGHTS).slice(0,8);lightsFor(payload.lights||NO_LIGHTS,view);
+  if(last.lights!==lastLights||last.view!==lastLightView){last.lights=lastLights;last.view=lastLightView;
+   gl.uniform1i(u.uLightCount,lights.length);gl.uniform4fv(u.uLightType,lightType);gl.uniform4fv(u.uLightDiffuse,lightDiffuse);gl.uniform4fv(u.uLightAmbient,lightAmbient);gl.uniform4fv(u.uLightPosition,lightPosition);gl.uniform4fv(u.uLightDirection,lightDirection);gl.uniform4fv(u.uLightAttenuation,lightAttenuation);}
+  record.lighting={lights:lightsOn,ambient,diffuseSource:ds};
  }
+ const DEFAULT_MATERIAL=[1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0],NO_LIGHTS=[];
+ // Layouts per declaration (elements identity) or FVF+stride, matched by the strides of the streams the declaration
+ // names; stage descriptions re-keyed only when the device's stagesVersion or the bound-texture mask changes.
+ const layoutsByDecl=new Map(),declStreams=new WeakMap();const ZERO_STREAM=[0];
+ function layoutFor(payload,streams){
+  const el=payload.elements;const decl=el&&typeof el==='object';const k=decl?el:payload.fvf+'|'+payload.stride;
+  let list=layoutsByDecl.get(k);if(!list){list=[];layoutsByDecl.set(k,list);}
+  let ds=ZERO_STREAM;if(decl){ds=declStreams.get(el);if(!ds){ds=[...new Set(el.map(e=>e.stream))];declStreams.set(el,ds);}}
+  outer:for(const l of list){const sig=l.sig;for(let i=0;i<ds.length;i++){const st=streams[ds[i]];if((st&&st.buffer?st.stride:undefined)!==sig[i])continue outer;}return l;}
+  const l=vertexLayout({fvf:payload.fvf,elements:payload.elements,stride:payload.stride,strides:streams.map(st=>st&&st.buffer?st.stride:undefined)});
+  l.positionT=l.attributes.some(a=>a.name==='positionT');l.hasDiffuse=l.attributes.some(a=>a.name==='diffuse');l.key=JSON.stringify([l.attributes.map(a=>[a.name,!!a.bgra]),l.positionT]);l.streamCount=new Set(l.attributes.map(a=>a.stream)).size;
+  l.sig=ds.map(si=>{const st=streams[si];return st&&st.buffer?st.stride:undefined;});list.push(l);if(list.length>64)list.shift();return l;
+ }
+ const stageInfoByKey=new Map();let lastStagesVersion=-1,lastStagesMask=-1,lastStagesInfo=null;
+ function stagesFor(payload){
+  let mask=0;for(let s=0;s<4;s++)if(payload.textures[s])mask|=1<<s;
+  const v=payload.stagesVersion;if(v!==undefined&&v===lastStagesVersion&&mask===lastStagesMask)return lastStagesInfo;
+  const obj=payload.stages;const stages=[];let k='';
+  for(let s=0;s<4;s++){const st=obj[s]||{};const bound=!!(mask&(1<<s));const x={colorOp:st[1]??(s===0?4:1),colorArg1:st[2]??2,colorArg2:st[3]??1,colorArg0:st[26]??1,alphaOp:st[4]??(s===0?2:1),alphaArg1:st[5]??2,alphaArg2:st[6]??1,alphaArg0:st[27]??1,coordIndex:st[11]??s,transform:(st[24]??0)!==0,bound};stages.push(x);
+   k+=x.colorOp+','+x.colorArg0+','+x.colorArg1+','+x.colorArg2+','+x.alphaOp+','+x.alphaArg0+','+x.alphaArg1+','+x.alphaArg2+','+x.coordIndex+(x.transform?'t':'')+(x.bound?'b':'')+'|';}
+  let info=stageInfoByKey.get(k);if(!info){info={stages,key:k};stageInfoByKey.set(k,info);}
+  if(v!==undefined){lastStagesVersion=v;lastStagesMask=mask;lastStagesInfo=info;}
+  return info;
+ }
+ const SLOTS={position:0,positionT:0,normal:1,diffuse:2,specular:3,texcoord0:4,texcoord1:5,texcoord2:6,texcoord3:7};
+ const mMV=new Float32Array(16),mC=new Float32Array(16);let lastTransforms=null;
+ const mul=(a,b,r)=>{for(let i=0;i<4;i++){const a0=a[i*4],a1=a[i*4+1],a2=a[i*4+2],a3=a[i*4+3];r[i*4]=a0*b[0]+a1*b[4]+a2*b[8]+a3*b[12];r[i*4+1]=a0*b[1]+a1*b[5]+a2*b[9]+a3*b[13];r[i*4+2]=a0*b[2]+a1*b[6]+a2*b[10]+a3*b[14];r[i*4+3]=a0*b[3]+a1*b[7]+a2*b[11]+a3*b[15];}};
  function draw(payload){
   const problems=[];const record={type:payload.type,primitives:payload.primitives,problems};
   if(payload.shaders&&(payload.shaders.vertex||payload.shaders.pixel))problems.push('programmable shaders bound');
   const streams=payload.streams||[{buffer:payload.vertexBuffer,offset:payload.vertexOffset||0,stride:payload.stride}];
-  const layout=vertexLayout({fvf:payload.fvf,elements:payload.elements,stride:payload.stride,strides:streams.map(st=>st&&st.buffer?st.stride:undefined)});problems.push(...layout.problems);
-  const positionT=layout.attributes.some(a=>a.name==='positionT');
-  const stages=[];for(let s=0;s<4;s++){const st=payload.stages[s]||{};const bound=!!payload.textures[s];stages.push({colorOp:st[1]??(s===0?4:1),colorArg1:st[2]??2,colorArg2:st[3]??1,colorArg0:st[26]??1,alphaOp:st[4]??(s===0?2:1),alphaArg1:st[5]??2,alphaArg2:st[6]??1,alphaArg0:st[27]??1,coordIndex:st[11]??s,transform:(st[24]??0)!==0,bound});}
+  const layout=layoutFor(payload,streams);if(layout.problems.length)problems.push(...layout.problems);
+  const positionT=layout.positionT;
+  const {stages,key:stageKey}=stagesFor(payload);
   const prim=PRIMITIVES[payload.type];if(!prim)problems.push('primitive type '+payload.type);
-  const rs=payload.renderStates;const alphaFunc=rs[15]?(rs[25]??8):8;
-  const key=JSON.stringify([layout.attributes.map(a=>[a.name,!!a.bgra]),stages.map(s=>[s.colorOp,s.colorArg0,s.colorArg1,s.colorArg2,s.alphaOp,s.alphaArg0,s.alphaArg1,s.alphaArg2,s.coordIndex,s.transform,s.bound]),positionT]);
-
+  const rs=payload.renderStates;const alphaFunc=rs[15]?(rs[25]??8):8;const alphaTest=alphaFunc!==8;
+  const key=layout.key+'#'+stageKey+(alphaTest?'#a':'');
   if(rs[60]!==undefined&&rs[60]!==0xffffffff)record.factor=rs[60]>>>0;
-  const entry=problems.length?null:program(key,layout.attributes,stages.length,stages,positionT,alphaFunc,problems);
+  const entry=problems.length?null:program(key,layout.attributes,stages.length,stages,positionT,alphaTest,problems);
   if(problems.length){record.skipped=true;events.push(record);return record;}
-  gl.bindFramebuffer(gl.FRAMEBUFFER,framebuffer);
-  const vp=payload.viewport;gl.viewport(vp.x,height-vp.y-vp.height,vp.width,vp.height);gl.depthRange(vp.minZ,vp.maxZ);
-  gl.useProgram(entry.program);
-  const slots={position:0,positionT:0,normal:1,diffuse:2,specular:3,texcoord0:4,texcoord1:5,texcoord2:6,texcoord3:7};
-  for(let i=0;i<8;i++)gl.disableVertexAttribArray(i);
-  const bindAttributes=baseVertex=>{let bound=-1;
-   for(const a of layout.attributes){const slot=slots[a.name];if(slot===undefined)continue;const st=streams[a.stream];
-    if(bound!==a.stream){gl.bindBuffer(gl.ARRAY_BUFFER,buffer('vertex',st.buffer,payload.heap));bound=a.stream;}
-    gl.enableVertexAttribArray(slot);const at=st.offset+a.offset+baseVertex*st.stride;
-    if(a.bgra){gl.vertexAttribPointer(slot,4,gl.UNSIGNED_BYTE,true,st.stride,at);record.bgra=true;}
-    else gl.vertexAttribPointer(slot,a.size,typeOf(a.type),!!a.normalized,st.stride,at);}};
-  bindAttributes(0);record.streams=[...new Set(layout.attributes.map(a=>a.stream))].length;
-  const t=payload.transforms;const modelView=multiply(t.world||IDENTITY,t.view||IDENTITY),combined=multiply(modelView,t.projection||IDENTITY);
-  gl.uniformMatrix4fv(entry.uniforms.uMatrix,false,combined);gl.uniformMatrix4fv(entry.uniforms.uModelView,false,modelView);
-  applyLighting(entry,payload,rs,t.view||IDENTITY,layout.attributes.some(a=>a.name==='diffuse'),record);
+  if(!curFb){gl.bindFramebuffer(gl.FRAMEBUFFER,framebuffer);curFb=true;}
+  const vp=payload.viewport;if(vp!==curVp){gl.viewport(vp.x,height-vp.y-vp.height,vp.width,vp.height);gl.depthRange(vp.minZ,vp.maxZ);curVp=vp;}
+  if(curProgram!==entry.program){gl.useProgram(entry.program);curProgram=entry.program;}
+  const u=entry.uniforms,last=entry.last;
+  let wantMask=0;for(const a of layout.attributes){const slot=SLOTS[a.name];if(slot!==undefined)wantMask|=1<<slot;}
+  for(let i=0;i<8;i++){const bit=1<<i;if((enabledMask&bit)&&!(wantMask&bit)){gl.disableVertexAttribArray(i);enabledMask&=~bit;}else if(!(enabledMask&bit)&&(wantMask&bit)){gl.enableVertexAttribArray(i);enabledMask|=bit;}}
+  const bindAttributes=baseVertex=>{
+   for(const a of layout.attributes){const slot=SLOTS[a.name];if(slot===undefined)continue;const st=streams[a.stream];
+    const handle=buffer('vertex',st.buffer,payload.heap);const at=st.offset+a.offset+baseVertex*st.stride;const c=curAttr[slot];
+    const size=a.bgra?4:a.size,type=a.bgra?'UNSIGNED_BYTE':a.type,norm=a.bgra?true:!!a.normalized;
+    if(c.buffer===handle&&c.size===size&&c.type===type&&c.norm===norm&&c.stride===st.stride&&c.offset===at)continue;
+    if(curArrayBuffer!==handle){gl.bindBuffer(gl.ARRAY_BUFFER,handle);curArrayBuffer=handle;}
+    gl.vertexAttribPointer(slot,size,typeOf(type),norm,st.stride,at);c.buffer=handle;c.size=size;c.type=type;c.norm=norm;c.stride=st.stride;c.offset=at;if(a.bgra)record.bgra=true;}};
+  bindAttributes(payload.indexBuffer?(payload.baseVertex|0):0);record.streams=layout.streamCount;
+  const t=payload.transforms;
+  if(t!==lastTransforms){mul(t.world||IDENTITY,t.view||IDENTITY,mMV);mul(mMV,t.projection||IDENTITY,mC);lastTransforms=t;}
+  if(last.transforms!==t){gl.uniformMatrix4fv(u.uMatrix,false,mC);gl.uniformMatrix4fv(u.uModelView,false,mMV);last.transforms=t;}
+  applyLighting(entry,payload,rs,t.view||IDENTITY,layout.hasDiffuse,record);
   // Fog: table mode (35) wins over vertex mode (140); start/end/density arrive as raw float bits in the render-state values.
-  const bits=v=>{const b=new DataView(new ArrayBuffer(4));b.setUint32(0,v>>>0,true);return b.getFloat32(0,true);};
-  const fogMode=rs[28]?((rs[35]??0)||(rs[140]??0)):0;gl.uniform1i(entry.uniforms.uFogMode,fogMode);
-  if(fogMode){gl.uniform4fv(entry.uniforms.uFogColor,argb(rs[34]??0));gl.uniform3f(entry.uniforms.uFogParams,bits(rs[36]??0),bits(rs[37]??0x3f800000),bits(rs[38]??0x3f800000));record.fog={mode:fogMode,start:bits(rs[36]??0),end:bits(rs[37]??0x3f800000)};}gl.uniform2f(entry.uniforms.uTargetSize,width,height);
-  const factor=(rs[60]??0xffffffff)>>>0;gl.uniform4f(entry.uniforms.uFactor,((factor>>16)&255)/255,((factor>>8)&255)/255,(factor&255)/255,(factor>>>24)/255);
-  gl.uniform1i(entry.uniforms.uAlphaFunc,alphaFunc);gl.uniform1f(entry.uniforms.uAlphaRef,((rs[24]??0)&255)/255);
-  for(let s=0;s<4;s++){const tex=payload.textures[s];gl.activeTexture(gl.TEXTURE0+s);if(tex){if(!texture(tex.resource,tex.sampler,payload.heap,problems)){record.skipped=true;events.push(record);return record;}}else gl.bindTexture(gl.TEXTURE_2D,null);
-   gl.uniform1i(entry.uniforms['uTexture'+s],s);if(stages[s].transform)gl.uniformMatrix4fv(entry.uniforms['uTextureMatrix'+s],false,t['texture'+s]||IDENTITY);}
-  const cull=rs[22]??3;if(cull===1)gl.disable(gl.CULL_FACE);else{gl.enable(gl.CULL_FACE);gl.cullFace(gl.BACK);gl.frontFace(cull===2?gl.CCW:gl.CW);}
-  const mask=rs[168]??15;gl.colorMask(!!(mask&1),!!(mask&2),!!(mask&4),!!(mask&8));
-  if(rs[174]&&payload.scissor){gl.enable(gl.SCISSOR_TEST);const [l,tp,r,b]=payload.scissor;gl.scissor(l,height-b,r-l,b-tp);}else gl.disable(gl.SCISSOR_TEST);
+  const fogMode=rs[28]?((rs[35]??0)||(rs[140]??0)):0;if(last.fogMode!==fogMode){gl.uniform1i(u.uFogMode,fogMode);last.fogMode=fogMode;}
+  if(fogMode){const fc=rs[34]??0,f0=rs[36]??0,f1=rs[37]??0x3f800000,f2=rs[38]??0x3f800000;if(last.fogColor!==fc){gl.uniform4fv(u.uFogColor,argb(fc));last.fogColor=fc;}
+   if(last.fog0!==f0||last.fog1!==f1||last.fog2!==f2){gl.uniform3f(u.uFogParams,bits(f0),bits(f1),bits(f2));last.fog0=f0;last.fog1=f1;last.fog2=f2;}record.fog={mode:fogMode,start:bits(f0),end:bits(f1)};}
+  const factor=(rs[60]??0xffffffff)>>>0;if(last.factor!==factor){gl.uniform4f(u.uFactor,((factor>>16)&255)/255,((factor>>8)&255)/255,(factor&255)/255,(factor>>>24)/255);last.factor=factor;}
+  if(alphaTest){const ref=((rs[24]??0)&255)/255;if(last.alphaFunc!==alphaFunc){gl.uniform1i(u.uAlphaFunc,alphaFunc);last.alphaFunc=alphaFunc;}if(last.alphaRef!==ref){gl.uniform1f(u.uAlphaRef,ref);last.alphaRef=ref;}}
+  for(let s=0;s<4;s++){const tex=payload.textures[s];
+   if(tex){if(curActive!==s){gl.activeTexture(gl.TEXTURE0+s);curActive=s;}if(!texture(tex.resource,tex.sampler,payload.heap,problems,s)){record.skipped=true;events.push(record);return record;}}
+   else if(curTexture[s]){if(curActive!==s){gl.activeTexture(gl.TEXTURE0+s);curActive=s;}gl.bindTexture(gl.TEXTURE_2D,null);curTexture[s]=null;}
+   if(stages[s].transform){const m=t['texture'+s]||IDENTITY;if(last.texMat[s]!==m){gl.uniformMatrix4fv(u['uTextureMatrix'+s],false,m);last.texMat[s]=m;}}}
+  const cull=rs[22]??3;if(cull!==curCull){if(cull===1)gl.disable(gl.CULL_FACE);else{if(curCull===1||curCull<0){gl.enable(gl.CULL_FACE);gl.cullFace(gl.BACK);}gl.frontFace(cull===2?gl.CCW:gl.CW);}curCull=cull;}
+  const mask=rs[168]??15;if(mask!==curMask){gl.colorMask(!!(mask&1),!!(mask&2),!!(mask&4),!!(mask&8));curMask=mask;}
+  if(rs[174]&&payload.scissor){const [l,tp,r,b]=payload.scissor;if(curScissor!==true){gl.enable(gl.SCISSOR_TEST);curScissor=true;}if(l!==curSc0||tp!==curSc1||r!==curSc2||b!==curSc3){gl.scissor(l,height-b,r-l,b-tp);curSc0=l;curSc1=tp;curSc2=r;curSc3=b;}}
+  else if(curScissor!==false){gl.disable(gl.SCISSOR_TEST);curScissor=false;}
   const count=prim.count(payload.primitives);
-  if(payload.indexBuffer){const handle=buffer('index',payload.indexBuffer,payload.heap);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,handle);
+  if(payload.indexBuffer){buffer('index',payload.indexBuffer,payload.heap);
    const wide=payload.indexBuffer.format===102;
-   // D3D adds BaseVertexIndex to every index; WebGL2 has no base-vertex draw, so re-point the vertex attributes instead.
-   if(payload.baseVertex)bindAttributes(payload.baseVertex);
+   // D3D adds BaseVertexIndex to every index; WebGL2 has no base-vertex draw, so the vertex attributes are re-pointed instead (bindAttributes above).
    gl.drawElements(gl[prim.mode],count,wide?gl.UNSIGNED_INT:gl.UNSIGNED_SHORT,payload.startIndex*(wide?4:2));
   }else gl.drawArrays(gl[prim.mode],payload.startVertex||0,count);
-  // gl.getError() waits for the GPU in Chrome; it is checked on the first 256 draws and then every 256th draw.
+  // gl.getError() waits for the GPU in Chrome: checked on the first 256 draws and then every 4096th draw.
   // WebGL errors stay latched until read, so a failure is still reported (attributed to the checked draw).
-  const checkError=errorChecks++<256||(errorChecks&255)===0;const error=checkError?gl.getError():0;if(error){record.glError=error;record.skipped=true;}else record.drawn=count;
+  const checkError=errorChecks++<256||(errorChecks&4095)===0;const error=checkError?gl.getError():0;if(error){record.glError=error;record.skipped=true;}else record.drawn=count;
   events.push(record);return record;
  }
- function release(resource){const map=resource.kind==='texture'?textures:buffers;const entry=map.get(resource.pointer);if(!entry)return;if(resource.kind==='texture')gl.deleteTexture(entry.handle);else gl.deleteBuffer(entry.handle);map.delete(resource.pointer);}
- function dispose(){for(const e of programs.values())gl.deleteProgram(e.program);for(const e of buffers.values())gl.deleteBuffer(e.handle);for(const e of textures.values())gl.deleteTexture(e.handle);programs.clear();buffers.clear();textures.clear();}
- return {draw,release,dispose,events,caches:()=>({programs:programs.size,buffers:buffers.size,textures:textures.size})};
+ // Other code (clear, present, DrawPrimitiveUP, write-back) touches the bindings this renderer mirrors: forget them.
+ // Attribute enables and pointers belong to the default vertex array object, which only this renderer uses (the
+ // DrawPrimitiveUP path has its own VAO), so they stay mirrored: a stale enabled attribute pointing into a small
+ // buffer would make the browser range-check the indices of every draw on the CPU.
+ function invalidate(){curProgram=null;curArrayBuffer=null;curElementBuffer=null;curActive=-1;curCull=-1;curMask=-1;curScissor=null;curVp=null;curFb=false;curTexture.fill(null);for(const e of programs.values()){e.last.transforms=null;e.last.lights=null;}}
+ function release(resource){const map=resource.kind==='texture'?textures:buffers;const entry=map.get(resource.pointer);if(!entry)return;if(resource.kind==='texture'){gl.deleteTexture(entry.handle);for(let i=0;i<4;i++)if(curTexture[i]===entry.handle)curTexture[i]=null;}else{gl.deleteBuffer(entry.handle);if(curArrayBuffer===entry.handle)curArrayBuffer=null;if(curElementBuffer===entry.handle)curElementBuffer=null;for(const c of curAttr)if(c.buffer===entry.handle)c.buffer=null;}map.delete(resource.pointer);}
+ function dispose(){for(const e of programs.values())gl.deleteProgram(e.program);for(const e of buffers.values())gl.deleteBuffer(e.handle);for(const e of textures.values())gl.deleteTexture(e.handle);programs.clear();buffers.clear();textures.clear();invalidate();}
+ return {draw,release,dispose,invalidate,events,caches:()=>({programs:programs.size,buffers:buffers.size,textures:textures.size})};
 }

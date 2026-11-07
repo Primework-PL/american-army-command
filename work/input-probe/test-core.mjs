@@ -385,7 +385,7 @@ export async function testEngine(read, clock={unixMs:()=>Date.now(),monotonicMs:
    if(symbol==='GetTickCount'){e.ret_std(Math.floor(clock.monotonicMs())>>>0,0);return;}
    // Translated x86 runs on the generic (x87/integer) code paths; no MMX/SSE feature is advertised, so the original picks its portable routines.
    if(symbol==='IsProcessorFeaturePresent'){processorFeatureQueries.push(arg(0));e.ret_std(0,4);return;}
-   if(symbol==='QueryPerformanceCounter'){view.setBigInt64(arg(0),BigInt(Math.floor(clock.monotonicMs()*1000)),true);e.ret_std(1,4);return;}
+   if(symbol==='QueryPerformanceCounter'){const us=Math.floor(clock.monotonicMs()*1000),p=arg(0);view.setUint32(p,us>>>0,true);view.setUint32(p+4,Math.floor(us/4294967296)>>>0,true);e.ret_std(1,4);return;}
    if(symbol==='QueryPerformanceFrequency'){view.setBigInt64(arg(0),1000000n,true);e.ret_std(1,4);return;}
   }
   // Netbios(PNCB), consistent with GetAdaptersInfo: no adapters. NCBENUM (0x37) returns an empty LANA_ENUM; any other
@@ -633,7 +633,12 @@ export async function testEngine(read, clock={unixMs:()=>Date.now(),monotonicMs:
   throw new Error('UNIMPLEMENTED_IMPORT: '+dll+'!'+symbol);
  }
  let windowedSetRes=0;const forceFullscreenSetRes=()=>{const sp=e.cpu_esp()>>>0;if(get(sp+16)!==0)return;put(sp+16,1);if(windowedSetRes++<5){const line='[launcher] SetRes '+get(sp+8)+'x'+get(sp+12)+' windowed -> fullscreen (the browser engine has no window mode)';logs.push(line);options.onLog?.(line);}};
- const {instance}=await WebAssembly.instantiate(await read('startup.wasm'),{host:{dispatch,ticks:()=>{if(++tickReads>tickReadLimit)throw new Error('Clock calibration read limit');const ticks=Math.floor(clock.monotonicMs()*1000000);if(!Number.isSafeInteger(ticks)||ticks<lastTicks)throw new Error('Invalid virtual tick counter');lastTicks=ticks;return ticks;},entry:a=>{a>>>=0;
+ const {instance}=await WebAssembly.instantiate(await read('startup.wasm'),{host:{dispatch,ticks:()=>{if(++tickReads>tickReadLimit)throw new Error('Clock calibration read limit');
+  // The engine reads the cycle counter tens of thousands of times per frame (appCycles around every stat clock); a
+  // performance.now() call per read cost ~7 % of a live frame. Every 8th read asks the clock, the reads between advance
+  // the counter by one tick (1 ns): monotonic, and the error stays far below the 1 ms the game clock works with.
+  if((tickReads&7)!==0&&lastTicks>=0&&tickReads>4096)return ++lastTicks;
+  const ticks=Math.floor(clock.monotonicMs()*1000000);if(!Number.isSafeInteger(ticks)||ticks<0)throw new Error('Invalid virtual tick counter');if(ticks>lastTicks)lastTicks=ticks;else lastTicks++;return lastTicks;},entry:a=>{a>>>=0;{const T=globalThis.__aacTrace||(globalThis.__aacTrace={buf:[],pending:0,on:false});if(T.pending>0){T.pending--;if(T.on)T.buf.push(a);}else if((a>>>24)===0xfa){T.pending=a&0xff;if(T.on){if(T.buf.length>400000)T.buf.length=0;T.buf.push(a);}}}
   // Live play: guest function entries only feed the crash trace. The startup diagnostics below (movie, class, loader,
   // localization traces, watchdog) ran on every guest call and cost ~8% of each frame. Markers 0xee1000xx and module
   // attaches (current !== the live record) still take the full path.

@@ -124,7 +124,16 @@ function runLive(session,fpsLimit){
   if(now-second>=1000){self.postMessage({status:'LIVE',ticksPerSecond:Math.round(frames*1000/(now-second)),state:session.state()});second=now;frames=0;
    // Every 10 s a heap line in the game log (realloc moves and copies, fragmentation) for performance checks.
    if(session.heap&&++heapReports%10===0){const h=session.heap();self.postMessage({status:'LOG',line:`[heap] live ${h.liveAllocations} blocks ${(h.liveBytes/1048576).toFixed(1)} MB, free ranges ${h.freeRanges}, realloc moves ${h.reallocMoves}, copied ${(h.reallocCopiedBytes/1048576).toFixed(1)} MB, reused ${h.reusedAllocations}, realloc calls ${h.reallocCalls} (null ${h.reallocNullCalls}, free ${h.reallocFreeCalls})`});}}
-  const wait=frameLimitMs-(performance.now()-now);if(wait>0)setTimeout(frame,wait);else next.port2.postMessage(0);};
+  if(frameLimitMs>0&&frameLimitMs<=100&&raf)raf(paced);else{const wait=frameLimitMs-(performance.now()-now);if(wait>0)setTimeout(frame,wait);else next.port2.postMessage(0);}};
+ // Frame limit (phones: 30 / 60 fps presets): paced by the display. requestAnimationFrame exists in a worker that owns
+ // an OffscreenCanvas (Chrome, Safari 16.4+); a 30 fps cap on a 60 Hz phone is then every second refresh, each frame
+ // shown as soon as it is drawn, instead of a setTimeout that lands anywhere in the refresh (visible judder, extra
+ // frames the phone never shows, heat). The refresh interval is measured from the callbacks; a frame runs once at
+ // least limit - half a refresh has passed. The 5 fps background limit (200 ms) keeps setTimeout.
+ const raf=typeof self.requestAnimationFrame==='function'?f=>self.requestAnimationFrame(f):null;let lastFrameAt=0,lastRaf=0,refresh=16.7;
+ const paced=()=>{const now=performance.now();if(lastRaf){const d=now-lastRaf;if(d>1&&d<100)refresh+=(d-refresh)*0.1;}lastRaf=now;
+  if(frameLimitMs<=0||frameLimitMs>100)return frame();// limit changed meanwhile: frame() picks the other loop
+  if(now-lastFrameAt>=frameLimitMs-refresh*0.5){lastFrameAt=now;frame();}else raf(paced);};
  // Unlimited fps: the next frame comes from a MessageChannel task. Chained setTimeout(0) is clamped to 4 ms by browsers
  // (Safari too), which cost ~16% of every 25 ms frame; a message still lets input and network messages run in between.
  const next=new MessageChannel();next.port1.onmessage=frame;

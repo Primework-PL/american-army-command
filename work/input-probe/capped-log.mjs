@@ -4,6 +4,7 @@
 // push() appends as usual; once the list holds twice `keep` entries the oldest half is dropped in one splice.
 export function cappedLog(keep=4096,items=[]){
  const log=items;const push=Array.prototype.push;
- Object.defineProperty(log,'push',{value(...values){push.apply(this,values);if(this.length>keep*2)this.splice(0,this.length-keep);return this.length;},enumerable:false,writable:true,configurable:true});
+ // One value per call is the rule (every device call and draw): no rest array for it.
+ Object.defineProperty(log,'push',{value(value){if(arguments.length===1)push.call(this,value);else push.apply(this,arguments);if(this.length>keep*2)this.splice(0,this.length-keep);return this.length;},enumerable:false,writable:true,configurable:true});
  return log;
 }
