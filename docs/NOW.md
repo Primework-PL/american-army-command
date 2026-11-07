@@ -9,6 +9,11 @@ History belongs in DEVICE-LOG; this file is only "where are we right now" so a c
 
 ## MAC
 
+**05:35 (7 Nov, owner "ok"):** this session (Classic 0.3.0 done) killed the stale local test servers from Tue/Thu
+("AAC Test #2", "AAC Deathmatch Test", ~60% CPU each) to quiet the Mac for the weapon session. Takes next: (a) LiveKit
+"high cpu load" on the VDS - measure before voice goes to public servers; (b) ghost controllers/pawns of players kicked
+"connection lost (timed out)" on our servers. Status: (a) starting.
+
 **05:20 (7 Nov, owner "ok lecimy" on the weapon investigation):** the Mac is quiet now (VM stopped, no builds). Taking the
 measurement from DEVICE-LOG 04:10: packet-id gaps server -> client (probe op 'loss') in a healthy and a stuck phase, then
 the drop point. Status: starting.
