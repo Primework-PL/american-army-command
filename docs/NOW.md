@@ -18,6 +18,12 @@ files pointed at the complete folder (settings installDir). Owner: install 0.3.5
 Windows build/release is 0.3.5 (same updates.js, Windows path unchanged); launcher.js PROJECT_LINKS changed (mac
 0.3.5, linux 0.3.4) - deployed to the VDS by scp together with this commit.
 
+**04:00 (second MAC session, closing):** my Preview runs corroborate the Parked findings below: on the VDS Preview with the
+production v3 package the bot reads Idle or WaitingForReplication at random (Idle after a fresh restart, W on the next
+run, W x20 in several runs) - package-independent. Harness for package variants on Preview only (server cwd copy +
+scratch pt2/playtest.cjs PT_PACKAGE=<file> served to the bots with Range) is in DEVICE-LOG [MAC] 02:10. I stop here so
+the two MAC sessions do not run the same investigation twice; the weapon work stays with the session running run G.
+
 **Parked (02:50): weapon WaitingForReplication investigation (local A/B, this night)** - findings so far, continue after
 the launcher task; details go to DEVICE-LOG when finished:
 - AGP_Weapon.IsReplicationComplete (aao285-ucc dis) needs: Pawn(Owner) != None, sleeve_tag != "", current ammo actor if

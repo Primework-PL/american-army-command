@@ -24,6 +24,10 @@ Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or
 - 02:15-02:25 one more pair of runs on Preview (v3): fresh restart -> bot spawned after 169 s, W x20; second run on
   the same server without restart -> the tool crashed (unhandled rejection in pull/log at playtest.cjs:36, the bots'
   windows gone) before any state. The "first round after restart = W" idea is neither confirmed nor refuted.
+- 03:30-03:45, Preview v3, three runs after one restart: run 1 Idle x20 (spawn after 122 s), run 2 W x20 (164 s), run 3
+  tool timeout. So no "first round" rule either: the bot's weapon is stuck at random, package-independent - the same
+  picture as the parallel MAC session's local A/B (NOW.md "Parked": bNetOwner-gated properties never arrive for about
+  half of the bots). The weapon investigation continues in that session (run G); this one stops here.
 - Next: a trustworthy probe first (bot on each team, wait for "round started", compare with the owner holding a rifle),
   then AAOGame vs no-AAOGame on Preview via the harness; or the owner's own look at Preview with --game + test build.
 
