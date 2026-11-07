@@ -27,7 +27,7 @@ class Client:
 srv,port=start()
 try:
  Z,P,Q=Client(port),Client(port),Client(port)
- for c,n in ((Z,'zibi'),(P,'Player1'),(Q,'Player2')):assert c('register',{'username':n,'password':'haslo1234','country':'pl','email':n.lower()+'@example.com'})[0]==200
+ for c,n in ((Z,'zibi'),(P,'Player1'),(Q,'Player2')):assert c('register',{'username':n,'password':'haslo1234','terms':'2026-11-07','country':'pl','email':n.lower()+'@example.com'})[0]==200
  assert Z('me')[1]['staff'] is None
 finally:srv.terminate();srv.wait()
 srv,port=start('zibi')

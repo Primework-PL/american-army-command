@@ -80,10 +80,12 @@ assert oct(os.stat(out).st_mode)[-3:]=='600' and json.load(open(out))['guildId']
 staff_cat=next(c for c in f.channels if c['type']==L.CATEGORY and 'STAFF' in c['name'])
 assert any(o['id']=='g1' and int(o['deny'])&L.P['VIEW_CHANNEL'] for o in staff_cat['permission_overwrites']),'staff category hidden from everyone'
 sup=next(c for c in f.channels if plain(c['name'])=='support' and c['type']==L.FORUM);assert {t['name'] for t in sup['available_tags']}>={'Windows','macOS','Solved'}
-# second run: nothing new, webhooks and invite kept, no second pin
+# second run: nothing new, webhooks and invite kept, no second pin; board ids and the bot token in the file survive
+cfg=json.load(open(out));cfg['board']={'status':{'servers':'m1'}};cfg['bot']={'token':'secret'};json.dump(cfg,open(out,'w'))
 n_ch,n_wh,n_inv,n_msg=len(f.channels),len(f.webhooks),len(f.invites),sum(map(len,f.messages.values()))
 res2=Setup(f,'g1',apply=True,log=quiet).run(out)
 assert (len(f.channels),len(f.webhooks),len(f.invites),sum(map(len,f.messages.values())))==(n_ch,n_wh,n_inv,n_msg) and res2['invite']==res['invite']
+assert json.load(open(out))['board']=={'status':{'servers':'m1'}} and json.load(open(out))['bot']=={'token':'secret'}
 # a role from the first build (old name) is renamed, not duplicated
 old=next(r for r in f.roles if r['name']=='💎 VIP');old['name']='VIP';Setup(f,'g1',apply=True,log=quiet).run(out);assert old['name']=='💎 VIP' and sum(1 for r in f.roles if 'VIP' in r['name'])==1
 # renamed emoji: still the same channel
@@ -134,7 +136,7 @@ assert D.clan_created({'tag':'HQ','name':'Headquarters','country':'pl','open':Tr
 assert D.player_report({'id':3,'category':'cheating','kind':'wallhack','target':'Rook','reporter':'Sarge','details':'sees through walls','evidence':{'source':'lobby'}});D.flush()
 assert 'wallhack' in sent[-1][2]['embeds'][0]['title'] and sent[-1][2]['embeds'][0]['fields'][1]['value']=='attached'
 assert D.bug_report({'id':12,'category':'crash','title':'Black screen on Bridge','description':'after Join','diagnostics':{'platform':'macOS'}},'Sarge');D.flush();assert 'Bug #12' in sent[-1][2]['embeds'][0]['title']
-assert D.account_event('review.pending',{'username':'Newbie','country':'de','email':{'verified':True}},{});D.flush();assert 'Newbie' in sent[-1][2]['embeds'][0]['title']
+assert D.account_event('review.pending',{'username':'Newbie','country':'de','email':'n@example.com','emailVerified':1},{});D.flush();assert 'Newbie' in sent[-1][2]['embeds'][0]['title']
 assert D.account_event('name.changed',{'username':'x'},{}) is False
 assert D.announce('Bridge night Friday 20:00 CET',by='zibi');D.flush();assert sent[-1][2]['embeds'][0]['footer']['text']=='Command · zibi'
 assert D.maintenance('Game servers restart.',at=1700000000);D.flush();assert '<t:1700000000:R>' in sent[-1][2]['embeds'][0]['description']

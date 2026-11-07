@@ -3,6 +3,41 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-07 [MAC] 17:30: Discord polish + Discord roles from accounts + Link Discord + Terms of Service agreement at registration
+- Owner (16:30): channel names without the dash, nicer roles with badges, Sign in with Discord, link existing accounts
+  to Discord and give their ranks as Discord roles automatically, registration must require accepting the Terms +
+  Privacy Policy with a proper agreement screen (trademark, U.S. Army non-affiliation, "like 25Assist's ToS window").
+- Discord layout (live, 3 re-runs of discord_setup.py): `📜│rules` style names (Discord forbids spaces in text channel
+  names, `│` is the separator), role names with badge emoji (⭐ Command, 🛡️ Staff, 💎 VIP, 🏅 Veteran, 🏳️ Clan Leader,
+  🥾 Soldier, 🤖 Bot ...), 4 rank tier roles (🎽 Enlisted 20-49, 🪖 NCO 50-99, 🎖️ Officer 100-109, 🌟 General 110),
+  roles matched by their old names (aliases) and renamed, ordered right under the bot's role. Setup fixes: role
+  name compared too, positions relative to the bot role, the output file keeps "board" and "bot" across runs.
+- Roles from accounts: `discord_roles.py` (wanted_roles: Soldier for every linked account, honor tier, VIP, Veteran =
+  claimed import, Clan Leader, Staff = chat_mod/moderator, Command = game_admin/head_admin/owner; only AUTO_ROLES are
+  added or removed; 404 = not in the guild, skipped; unchanged = no request; pass every 10 min + one sync after a
+  link). Token in outputs/discord.json "bot" (set-discord.sh writes it; copied to the VDS now). test-discord-roles.py.
+- Linking: `/api/oauth/<provider>/start?link=1` for a signed-in player sets a link cookie; the callback attaches the
+  identity (`accounts.link_identity`, 409 when another account has it) and returns to the launcher with ?linked=;
+  `/api/oauth/unlink` (refused when it is the only way to sign in). Edit profile > Sign-in shows Link / Unlink
+  Discord and Google when the provider is configured; the Google/Discord buttons under the sign-in form now show by
+  themselves when the keys exist (/api/oauth/providers).
+- Terms (docs/TERMS.md): `accounts.TERMS_VERSION='2026-11-07'`, `user['terms']`, /api/register and /api/oauth/complete
+  refuse without it, /api/terms (version), /api/terms/accept, /api/me terms.required. Launcher: #termsOverlay
+  (scroll to the end unlocks "I accept", links to the three documents, Decline), consent rows in Register and the
+  profile setup (links open the window, accepting ticks the box), re-consent at sign-in kept on top (closeAll and
+  hideOverlays guard, z-index 130 above the review bar; Decline = sign out). 8 languages (EN/PL in EXTRA, 6 packs).
+  Site terms: 2.1 Your copy of the game, 2.2 Not affiliated, EN + PL, last updated 7 Nov.
+- Tested in Chrome on a local server (port 8799, throwaway data): Register tab shows the consent row; the Terms
+  link opens the window; the button unlocks after scrolling; accept ticks the box; registration stores
+  {version, at}; an aged version re-opens the window at sign-in with "Sign out" instead of Decline and clicking
+  "I accept" stores the new version and closes it. Bugs found on the way and fixed: the window was hidden by the hub
+  sections (z-index), then covered by the "Awaiting approval" bar; the review alert used email as a dict.
+- Tests PASS: discord, discord-roles, accounts, oauth, security, chat-api, login-code (the three HTTP tests now
+  register with terms), clans, matchmaking, pac10, admin, maintenance, reports, bugs. node --check launcher.js OK.
+- Deployed: backend + launcher + site to the VDS, aac-safe-restart aac-launcher (below).
+- Open for the owner: the Discord OAuth client secret (Developer Portal > OAuth2 > Reset Secret, then "secret w
+  schowku" here) so Sign in with Discord goes live; a lawyer's look at the terms text before a bigger launch.
+
 ## 2026-11-07 [MAC] 15:30: Discord server BUILT and live; permanent invite everywhere; token in the plugin and on the VDS
 - Owner made the application "AAO285" (id 1568616113690902601, Public Bot off, the three intents on, OAuth redirect
   registered) and put the token in the clipboard; saved from the clipboard to ~/.claude/channels/discord/.env (600)

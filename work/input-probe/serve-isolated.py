@@ -3,7 +3,7 @@ from http.server import ThreadingHTTPServer,SimpleHTTPRequestHandler
 from http.cookies import SimpleCookie
 from pathlib import Path
 import argparse,json,os,re,time
-from accounts import Accounts,AccountError
+from accounts import Accounts,AccountError,TERMS_VERSION
 from settings_policy import check_files as check_settings_files,summary as settings_summary
 from pac import Pac,PacError,CODES
 from oauth import OAuth,OAuthError
@@ -81,6 +81,13 @@ def _account_event(name,user,info,_mail=ACCOUNTS.on):
   if _mail:_mail(name,user,info)
   DISCORD.account_event(name,user,info)
 ACCOUNTS.on=_account_event
+# Discord roles from the account (discord_roles.py): linked players get Soldier, rank tier, VIP, Veteran, Clan Leader, Staff.
+from discord_roles import DiscordRoles
+def _honor_level(u):
+ try:return STATS.player(u['username'])['stats']['honor']['level']
+ except Exception:return None
+DISCORD_ROLES=DiscordRoles(str(DATA/'discord.json'),ACCOUNTS,honor_of=_honor_level,is_clan_leader=lambda u:any(c.get('leader')==u['id'] for c in CLANS.clans.values()),play_role=ACCOUNTS.role)
+DISCORD_ROLES.start();ADMIN.discord_roles=DISCORD_ROLES
 FORGOT={}  # ip -> times of 'forgot password' requests (10 per hour)
 def _zone_tab():
  out={}
@@ -243,9 +250,9 @@ class Handler(SimpleHTTPRequestHandler):
   for c in cookies:self.send_header('Set-Cookie',c+self._secure())
   for k,v in headers:self.send_header(k,v)
   self.end_headers();self.wfile.write(data)
- def _back_to_launcher(self,cookies=(),error=None):
+ def _back_to_launcher(self,cookies=(),error=None,query=None):
   # A same-origin page that moves on to the launcher, so the Strict session cookie is sent on that navigation.
-  url='/launcher.html'+('?oauth_error='+urllib.parse.quote(error) if error else '')
+  url='/launcher.html'+('?oauth_error='+urllib.parse.quote(error) if error else '?'+urllib.parse.urlencode(query) if query else '')
   self._send(200,f'<!doctype html><meta charset="utf-8"><title>America\'s Army Command</title><script>location.replace({json.dumps(url)})</script><a href="{html.escape(url)}">Continue</a>','text/html; charset=utf-8',cookies)
  def _oauth(self,path,query):
   parts=path.split('/');provider=parts[3] if len(parts)>4 else '';step=parts[4] if len(parts)>4 else ''
@@ -253,13 +260,24 @@ class Handler(SimpleHTTPRequestHandler):
   if step=='start':
    try:url,state=OAUTH.start(provider,host)
    except OAuthError as e:return self._back_to_launcher(error=str(e))
-   return self._send(302,'','text/plain',[cookie_header('aa_oauth',state,600,'Lax','/api/oauth')],[('Location',url)])
+   # ?link=1 from Edit profile: the provider's identity is attached to the signed-in account instead of signing in.
+   link=''
+   if query.get('link'):
+    try:ACCOUNTS.user(self._cookie(COOKIE));link=provider
+    except AccountError:return self._back_to_launcher(error='not_signed_in')
+   return self._send(302,'','text/plain',[cookie_header('aa_oauth',state,600,'Lax','/api/oauth'),cookie_header('aa_oauth_link',link,600 if link else 0,'Lax','/api/oauth')],[('Location',url)])
   if step=='callback':
    clear=cookie_header('aa_oauth','',0,'Lax','/api/oauth')
    try:subject,email,suggested=OAUTH.finish(provider,host,query,self._cookie('aa_oauth'))
    except OAuthError as e:return self._back_to_launcher([clear],str(e))
    try:PAC.gate_check(self._ip())
    except PacError as e:return self._back_to_launcher([clear],str(e))
+   clear_link=cookie_header('aa_oauth_link','',0,'Lax','/api/oauth')
+   if self._cookie('aa_oauth_link')==provider:
+    try:ACCOUNTS.link_identity(self._cookie(COOKIE),provider,subject)
+    except AccountError as e:return self._back_to_launcher([clear,clear_link],str(e))
+    if provider=='discord':DISCORD_ROLES.sync_later(ACCOUNTS.user(self._cookie(COOKIE)))
+    return self._back_to_launcher([clear,clear_link],query={'linked':provider})
    try:kind,token=ACCOUNTS.oauth_login(provider,subject,email,suggested)
    except AccountError as e:return self._back_to_launcher([clear],str(e))
    if kind=='session':
@@ -384,6 +402,7 @@ class Handler(SimpleHTTPRequestHandler):
    if method=='GET' and path=='/api/geo':
     q=dict(urllib.parse.parse_qsl(urllib.parse.urlsplit(self.path).query));return self._json(200,{'country':geo_country(q.get('tz',''),self.headers.get('Accept-Language',''))})
    if method=='GET' and path=='/api/oauth/providers':return self._json(200,OAUTH.enabled())
+   if method=='GET' and path=='/api/terms':return self._json(200,{'version':TERMS_VERSION})
    if method=='GET' and path=='/api/oauth/pending':
     pt=self._cookie('aa_pending');return self._json(200,{**ACCOUNTS.pending(pt),'link':ACCOUNTS.link_info(pt)})
    if method=='GET' and path=='/api/password/reset':
@@ -392,6 +411,7 @@ class Handler(SimpleHTTPRequestHandler):
     u=ACCOUNTS.user(t);m=ACCOUNTS.active_mute(u);PAC.record(u,self._ip(),self.headers.get('X-AAO285-Client') or 'web')
     if OWNER and u['username'].lower()==OWNER.lower() and not (u.get('dev') and ACCOUNTS.role(u)=='owner'):apply_owner()  # owner registered after start
     return self._json(200,{**ACCOUNTS.public(u),'email':u['email'],'hasPassword':bool(u.get('hash')),'linked':sorted(u.get('identities',{})),'settings':u['settings'],
+     'terms':{'version':TERMS_VERSION,'required':ACCOUNTS.terms_required(u)},'oauth':OAUTH.enabled(),
      'staff':STAFF.info(u),'mute':{'until':m.get('until'),'reason':m.get('reason')} if m else None,'blocked':ACCOUNTS.blocked_names(u),'gif':GIFS.info(),
      'nextRenameAt':ACCOUNTS.next_rename_at(u),'friendRequests':[r['from'] for r in u.get('friendRequests',[])],'emailState':ACCOUNTS.email_state(u),'review':(u.get('review') or {}).get('status'),'mailOn':MAIL.configured(),
      # Bug reports: the player's reports with news from staff; staff also get the number of new reports in the inbox.
@@ -524,9 +544,14 @@ class Handler(SimpleHTTPRequestHandler):
    if path in ('/api/register','/api/login','/api/login-code/redeem'):PAC.gate_check(self._ip(),b.get('hwid'),b.get('macs'))
    # sign-up: an e-mail address is required (owner, 4 Nov): the confirmation and welcome mails go there (mail_flows)
    if path=='/api/register' and not re.match(r'^[^@\s]+@[^@\s]+\.[^@\s]+$',str(b.get('email') or '').strip()):raise AccountError(400,'Enter your email address: the confirmation link goes there.')
-   if path=='/api/register':return self._pac_signed(b,ACCOUNTS.register(b.get('username'),b.get('password'),b.get('email',''),b.get('country') or None))
+   if path in ('/api/register','/api/oauth/complete') and b.get('terms')!=TERMS_VERSION:raise AccountError(400,'Accept the Terms of Service and the Privacy Policy to make an account.')
+   if path=='/api/register':return self._pac_signed(b,ACCOUNTS.register(b.get('username'),b.get('password'),b.get('email',''),b.get('country') or None,terms=b.get('terms')))
    if path=='/api/oauth/complete':
-    token=ACCOUNTS.complete_oauth(self._cookie('aa_pending'),b.get('username'),b.get('country'))
+    token=ACCOUNTS.complete_oauth(self._cookie('aa_pending'),b.get('username'),b.get('country'),terms=b.get('terms'))
+    try:
+     nu=ACCOUNTS.user(token)
+     if 'discord' in (nu.get('identities') or {}):DISCORD_ROLES.sync_later(nu)
+    except AccountError:pass
     return self._send(200,json.dumps({'ok':True}),'application/json; charset=utf-8',[cookie_header(COOKIE,token,30*86400),cookie_header('aa_pending','',0,'Lax')])
    if path=='/api/login':return self._pac_signed(b,ACCOUNTS.login(b.get('username'),b.get('password')))
    # Sign-in code (accounts.py new_login_code): shown on play to a signed-in player, typed into the AAO285 Classic
@@ -661,6 +686,8 @@ class Handler(SimpleHTTPRequestHandler):
      return self._json(200,rep)
     except ReportError as e:return self._json(e.status,{'error':str(e)})
    if path=='/api/country':return self._json(200,{'country':ACCOUNTS.set_country(t,b.get('country'))})
+   if path=='/api/terms/accept':return self._json(200,{'terms':ACCOUNTS.accept_terms(t,b.get('version'))})
+   if path=='/api/oauth/unlink':return self._json(200,{'linked':ACCOUNTS.unlink_identity(t,str(b.get('provider') or ''))})
    if path=='/api/password':ACCOUNTS.change_password(t,b.get('current'),b.get('password'));return self._json(200,{'ok':True})
    if path=='/api/avatar':ACCOUNTS.set_avatar(t,b.get('avatar'));return self._json(200,{'ok':True})
    if path=='/api/friends/add':return self._json(200,{'ok':True,**ACCOUNTS.add_friend(t,b.get('username'))})

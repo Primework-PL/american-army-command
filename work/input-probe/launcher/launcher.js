@@ -46,6 +46,32 @@ async function loadPack(l){if(l==='en'||l==='en-GB'||l==='pl'||PACKS[l])return;t
 const browserLang=()=>{for(const l of navigator.languages||[navigator.language]){const s=String(l||'').toLowerCase();if(s==='en-gb'||s==='en-ie')return 'en-GB';const c=s.split('-')[0];if(LANGS[c])return c;}return 'en';};
 // Texts the launcher needs that are not on the design screens (messages and states).
 const EXTRA={
+ // Terms of Service Agreement + account linking (docs/TERMS.md, docs/DISCORD.md)
+ termsTitle:{en:"Terms of Service Agreement",pl:"Umowa o warunkach korzystania"},
+ termsSub:{en:"Read it once, to the end. It takes two minutes.",pl:"Przeczytaj raz, do końca. To dwie minuty."},
+ termsScrollHint:{en:"Scroll to the end to enable the button.",pl:"Przewiń do końca, aby odblokować przycisk."},
+ termsScrollDone:{en:"Thank you for reading.",pl:"Dziękujemy za przeczytanie."},
+ termsFull:{en:"Terms of service",pl:"Regulamin"},
+ termsPrivacy:{en:"Privacy policy",pl:"Polityka prywatności"},
+ termsRules:{en:"Rules of conduct",pl:"Zasady zachowania"},
+ termsDecline:{en:"Decline",pl:"Odrzuć"},
+ termsAccept:{en:"I accept",pl:"Akceptuję"},
+ termsCheck:{en:"I accept the {terms} and the {privacy}.",pl:"Akceptuję {terms} i {privacy}."},
+ termsCheckTerms:{en:"Terms of Service",pl:"Regulamin"},
+ termsCheckPrivacy:{en:"Privacy Policy",pl:"Politykę prywatności"},
+ termsMissing:{en:"Accept the Terms of Service and the Privacy Policy to make an account.",pl:"Zaakceptuj Regulamin i Politykę prywatności, aby założyć konto."},
+ termsAgain:{en:"Our Terms of Service changed. Read and accept them to keep playing.",pl:"Nasz Regulamin się zmienił. Przeczytaj i zaakceptuj go, aby grać dalej."},
+ termsDeclined:{en:"You can play once you accept the Terms. Signed out.",pl:"Zagrasz po zaakceptowaniu Regulaminu. Wylogowano."},
+ termsAccepted:{en:"Thank you. Hooah!",pl:"Dziękujemy. Hooah!"},
+ termsBody:{en:"## 1. Who we are\nAAO285.gg is an independent, non-commercial project run by volunteers from the America's Army community. It is not affiliated with, endorsed by or sponsored by the U.S. Army, the U.S. Department of Defense or the U.S. Government. \"America's Army\" and the related names, logos and game assets are trademarks and property of the U.S. Army and their respective owners; we use them only to say which game this service works with.\n## 2. Your copy of the game\nAmerica's Army 2.8.5 was released to the public free of charge by the U.S. Army and discontinued in 2009. We do not sell, license or sublicense the game. The service only gives you a technical way to run it: our servers, a browser runtime for the original files and a launcher that downloads the freely released files. You confirm that you use the game for personal, non-commercial play, within the licence it was released under.\n## 3. Your account\nOne account per person, you are at least 16 years old (or older where your law says so), your email address is real and the password stays yours. You are responsible for everything done under your player name. Old americasarmy.com accounts do not exist any more; an imported AATracker profile may be claimed by its real owner only.\n## 4. Fair play and PAC Anticheat\nCheating, \"configs\" that change the game, aimbots, wallhacks, macros and any tool that alters the game or its network traffic are forbidden. PAC Anticheat checks the game files, the memory of the running game and the programs attached to it, and records hardware identifiers of your computer. A confirmed cheat means a permanent ban of the account and the hardware, without refund of anything and without appeal except through the published procedure.\n## 5. Conduct\nFollow the Rules of conduct: respect other players, no hate speech, harassment, politics, spam or impersonation, in the game, in chat and on our Discord. Staff may warn, mute, kick, suspend or ban; their decisions can be appealed once, politely.\n## 6. Your data\nTo run the service we store your player name, email address, country, IP addresses, hardware identifiers, game statistics, chat and private messages (for moderation only) and your bug reports. Details, your rights and how to delete the account are in the Privacy Policy. We never sell your data.\n## 7. No warranty\nThe service is free and provided \"as is\". It may change, break or stop at any time; we are not liable for lost progress, statistics, items or time. Third-party servers run under our hosting rules stay their operators' responsibility.\n## 8. Changes\nWe may update these Terms. When the change matters you will be asked to accept them again before you play. Continuing to use the service after that means you accept the new version.\n## By pressing \"I accept\" you confirm that you have read the Terms of Service and the Privacy Policy and agree to them, and that the statements in points 2 and 3 are true.",pl:"## 1. Kim jesteśmy\nAAO285.gg to niezależny, niekomercyjny projekt prowadzony przez wolontariuszy ze społeczności America's Army. Nie jest powiązany z Armią USA, Departamentem Obrony USA ani rządem USA, nie jest przez nich zatwierdzony ani sponsorowany. „America's Army” oraz powiązane nazwy, logotypy i zasoby gry są znakami towarowymi i własnością Armii USA oraz ich właścicieli; używamy ich tylko po to, by wskazać, z jaką grą działa ta usługa.\n## 2. Twoja kopia gry\nAmerica's Army 2.8.5 została bezpłatnie udostępniona publicznie przez Armię USA, a w 2009 r. zakończono jej wsparcie. Nie sprzedajemy gry, nie udzielamy na nią licencji ani sublicencji. Usługa daje jedynie techniczną możliwość jej uruchomienia: nasze serwery, środowisko w przeglądarce dla oryginalnych plików i launcher, który pobiera bezpłatnie udostępnione pliki. Potwierdzasz, że używasz gry do osobistej, niekomercyjnej rozgrywki, w ramach licencji, na jakiej ją udostępniono.\n## 3. Twoje konto\nJedno konto na osobę, masz co najmniej 16 lat (lub więcej, jeśli wymaga tego Twoje prawo), Twój adres e-mail jest prawdziwy, a hasło pozostaje tylko Twoje. Odpowiadasz za wszystko, co dzieje się pod Twoją nazwą gracza. Stare konta americasarmy.com już nie istnieją; zaimportowany profil z AATracker może odebrać wyłącznie jego prawdziwy właściciel.\n## 4. Fair play i PAC Anticheat\nCheaty, „configi” zmieniające grę, aimboty, wallhacki, makra i każde narzędzie modyfikujące grę lub jej ruch sieciowy są zabronione. PAC Anticheat sprawdza pliki gry, pamięć działającej gry i podpięte do niej programy oraz zapisuje identyfikatory sprzętowe Twojego komputera. Potwierdzony cheat oznacza trwały ban konta i sprzętu, bez zwrotu czegokolwiek i bez odwołania innego niż opublikowana procedura.\n## 5. Zachowanie\nPrzestrzegaj Zasad zachowania: szacunek dla innych graczy, bez mowy nienawiści, nękania, polityki, spamu i podszywania się, w grze, na czacie i na naszym Discordzie. Staff może ostrzec, wyciszyć, wyrzucić, zawiesić lub zbanować; od decyzji można odwołać się raz, grzecznie.\n## 6. Twoje dane\nAby prowadzić usługę, przechowujemy Twoją nazwę gracza, adres e-mail, kraj, adresy IP, identyfikatory sprzętowe, statystyki z gry, czat i wiadomości prywatne (tylko do moderacji) oraz Twoje zgłoszenia błędów. Szczegóły, Twoje prawa i sposób usunięcia konta opisuje Polityka prywatności. Nigdy nie sprzedajemy Twoich danych.\n## 7. Brak gwarancji\nUsługa jest bezpłatna i dostarczana „tak jak jest”. Może się zmienić, zepsuć lub zakończyć w każdej chwili; nie odpowiadamy za utracone postępy, statystyki, przedmioty ani czas. Serwery osób trzecich działające na naszych zasadach hostingu pozostają odpowiedzialnością ich operatorów.\n## 8. Zmiany\nMożemy aktualizować niniejsze Warunki. Gdy zmiana jest istotna, przed grą zostaniesz poproszony o ponowną akceptację. Dalsze korzystanie z usługi oznacza akceptację nowej wersji.\n## Naciskając „Akceptuję”, potwierdzasz, że przeczytałeś Regulamin i Politykę prywatności i zgadzasz się z nimi oraz że oświadczenia z punktów 2 i 3 są prawdziwe."},
+ linkDiscord:{en:"Link Discord",pl:"Połącz z Discordem"},
+ linkGoogle:{en:"Link Google",pl:"Połącz z Google"},
+ unlinkDiscord:{en:"Unlink Discord",pl:"Odłącz Discord"},
+ unlinkGoogle:{en:"Unlink Google",pl:"Odłącz Google"},
+ linkHint:{en:"A linked Discord account gets your rank, VIP and clan roles on our Discord automatically.",pl:"Połączone konto Discord dostaje automatycznie Twoje role rangi, VIP i klanu na naszym Discordzie."},
+ linkedDone:{en:"{p} linked to your account.",pl:"{p} połączony z Twoim kontem."},
+ unlinkedDone:{en:"{p} unlinked.",pl:"{p} odłączony."},
+ oauth_not_signed_in:{en:"Sign in first, then link the account in Edit profile.",pl:"Najpierw się zaloguj, potem połącz konto w Edytuj profil."},
  joinHowT:{en:'How do you want to play?',pl:'Jak chcesz zagrać?'},joinAppName:{en:'AAO285 app',pl:'Aplikacja AAO285'},joinAppSubWin:{en:'Installed launcher for Windows: the original game, best performance',pl:'Zainstalowany launcher dla Windows: oryginalna gra, najlepsza wydajność'},joinAppSubMac:{en:'Installed launcher for macOS',pl:'Zainstalowany launcher dla macOS'},joinBrowserName:{en:'Browser',pl:'Przeglądarka'},joinBrowserSub:{en:'Right here, nothing to install',pl:'Tutaj, bez instalowania'},joinRemember:{en:'Remember my choice',pl:'Zapamiętaj mój wybór'},joinAppOpening:{en:'Opening the AAO285 app...',pl:'Otwieram aplikację AAO285...'},joinAppMissing:{en:'The app did not open. Not installed yet, or older than 0.1.9?',pl:'Aplikacja się nie otworzyła. Nie jest zainstalowana albo jest starsza niż 0.1.9?'},joinAppDownload:{en:'Download the app',pl:'Pobierz aplikację'},joinBrowserInstead:{en:'Play in the browser',pl:'Zagraj w przeglądarce'},joinWithNow:{en:'Joining with: {w} · change',pl:'Dołączanie: {w} · zmień'},joinWithChange:{en:'Ask me again next time',pl:'Pytaj ponownie następnym razem'},joinAskAgain:{en:'Join game will ask again where to play.',pl:'Join game znów zapyta, gdzie grać.'},joinLinkGone:{en:'That server is not online right now.',pl:'Ten serwer nie jest teraz online.'},resAuto:{en:'Automatic: your screen, up to Full HD ({r})',pl:'Automatycznie: Twój ekran, maks. Full HD ({r})'},modeAuto:{en:'Automatic',pl:'Automatycznie'},vaMenu:{en:'View as player',pl:'Podgląd konta gracza'},vaPrompt:{en:'Whose account do you want to view? (read only)',pl:'Czyje konto chcesz podejrzeć? (tylko podgląd)'},vaGo:{en:'View',pl:'Podejrzyj'},vaBanner:{en:'Viewing {n} · read only',pl:'Podgląd konta {n} · tylko odczyt'},vaReturn:{en:'Back to my account',pl:'Wróć do mojego konta'},vaReadOnly:{en:'Read only: you are viewing another player\'s account.',pl:'Tylko podgląd: oglądasz konto innego gracza.'},vaSettings:{en:'Settings',pl:'Ustawienia'},vaProfile:{en:'Profile',pl:'Profil'},vaPac:{en:'PAC: {s} · {d} file detections',pl:'PAC: {s} · wykryte pliki: {d}'},rvJoinWait:{en:'Your account is awaiting approval by the staff. Servers unlock once it is approved.',pl:'Twoje konto czeka na akceptację administratora. Serwery odblokują się po akceptacji.'},rvNowApproved:{en:'Your account is approved. Welcome, Soldier!',pl:'Twoje konto zostało zaakceptowane. Witaj, żołnierzu!'},rvStep1:{en:'Account created',pl:'Konto utworzone'},rvStep2:{en:'E-mail confirmed',pl:'E-mail potwierdzony'},rvStep3:{en:'Approved by staff',pl:'Akceptacja admina'},rvHide:{en:'Minimize',pl:'Zwiń'},rvPendingT:{en:'Awaiting approval',pl:'Czeka na akceptację'},rvPending:{en:'Usually within 24 h. We will e-mail you.',pl:'Zwykle do 24 h. Dostaniesz maila.'},rvRejectedT:{en:'Account not approved',pl:'Konto nie zostało zaakceptowane'},rvRejected:{en:'The reason is in your e-mail. Questions: admin@aao285.gg',pl:'Powód jest w mailu. Pytania: admin@aao285.gg'},rvResend:{en:'Resend link',pl:'Wyślij link ponownie'},
  frWants:{en:'wants to be your friend',pl:'chce zostać Twoim znajomym'},frAccept:{en:'Accept',pl:'Akceptuj'},frDecline:{en:'Decline',pl:'Odrzuć'},frBlock:{en:'Block',pl:'Zablokuj'},frSent:{en:'Friend request sent to {n}.',pl:'Wysłano zaproszenie do {n}.'},
  emailRequired:{en:'Enter your email address: the confirmation link goes there.',pl:'Wpisz swój adres e-mail: wyślemy na niego link potwierdzający.'},
@@ -395,6 +421,7 @@ async function refreshMe(){const priorUser=me?.username;try{me=await api('me');}
  OFFLINE?.signedIn(!!me);// phones: Game files screen after sign-in (offline-files.mjs)
  clanUI?.refresh();bugUI?.refresh(false);ideasUI?.paint();paintViewAsMenu();
  if(me)try{const p=await api('stats/player/'+encodeURIComponent(me.username));me.stats={...me.stats,honor:p.stats.honor.level};me.rank=p.stats.rank;}catch{}
+ if(me?.terms?.required&&!termsState.open)openTerms({required:true});
  if(me?.settings?.language&&me.settings.language!==lang&&LANGS[me.settings.language]){await loadPack(me.settings.language);lang=me.settings.language;localStorage.setItem('aaLang',lang);applyLanguage();}else renderMe();applyGate();}
 // Sign-in screen (owner, 6 Nov 2026): signed out = the full-screen #gate with the sign-in / register form; signed in =
 // straight to Servers (there is no start page any more). The #auth form itself moves between the gate and its window.
@@ -617,13 +644,44 @@ function fillCountries(sel,value,required){const list=countryList();if(!list.len
 const browserCountry=()=>(navigator.languages||[navigator.language]).map(l=>/-([A-Za-z]{2})$/.exec(l||'')?.[1]?.toLowerCase()).find(Boolean)||'';
 const nameError=(err)=>err.status===409?t('nameTaken'):/Nazwa gracza/.test(err.message)?t('nameRule'):err.message;
 
+// ---- Terms of Service Agreement (launcher.html #terms; accounts.TERMS_VERSION) ----
+// Opened from the Register / profile setup checkboxes (accept = tick the box) and once at sign-in when the account has
+// not accepted the current version (required = accept, or decline and sign out). The button unlocks at the end of the text.
+const termsState={open:false,version:null,onAccept:null,required:false};
+async function termsVersion(){if(!termsState.version)try{termsState.version=(await api('terms')).version;}catch{termsState.version='';}return termsState.version;}
+function paintTermsChecks(){for(const id of ['authTermsLabel','setupTermsLabel']){const s=$('#'+id);if(!s)continue;const a=el('a','',t('termsCheckTerms'));a.href='#';const b=el('a','',t('termsCheckPrivacy'));b.href='#';
+  const parts=t('termsCheck').split(/(\{terms\}|\{privacy\})/);s.replaceChildren(...parts.map(x=>x==='{terms}'?a:x==='{privacy}'?b:document.createTextNode(x)));
+  const box=s.previousElementSibling;for(const l of [a,b])l.onclick=e=>{e.preventDefault();openTerms({onAccept:()=>{box.checked=true;box.closest('.terms-check').classList.remove('missing');box.closest('form').classList.remove('error');}});};}}
+function renderTermsBody(){const box=$('#termsBox');box.replaceChildren();const lines=t('termsBody').split('\n');let last=null;
+  for(const ln of lines){if(ln.startsWith('## ')){const txt=ln.slice(3);if(/^(\d+)\.\s/.test(txt))box.append(el('h3','',txt));else last=el('p','terms-end',txt);}else if(ln.trim())box.append(el('p','',ln));}
+  if(last)box.append(last);}
+function openTerms({onAccept=null,required=false}={}){termsState.open=true;termsState.onAccept=onAccept;termsState.required=required;renderTermsBody();
+  const box=$('#termsBox'),ok=$('#termsAccept'),hint=$('#termsScrollHint');ok.disabled=true;hint.classList.remove('done');hint.textContent=required?t('termsAgain'):t('termsScrollHint');
+  $('#termsDecline').textContent=required?t('sign_out'):t('termsDecline');
+  const check=()=>{if(box.scrollTop+box.clientHeight>=box.scrollHeight-24){ok.disabled=false;hint.textContent=t('termsScrollDone');hint.classList.add('done');box.onscroll=null;}};box.onscroll=check;
+  open('terms');box.scrollTop=0;setTimeout(check,50);box.focus();}
+async function acceptTerms(){const ok=$('#termsAccept');if(ok.disabled)return;ok.disabled=true;
+  try{if(termsState.required&&me){await api('terms/accept',{version:await termsVersion()});toast(t('termsAccepted'));await refreshMe();}
+   termsState.open=false;const f=termsState.onAccept;termsState.onAccept=null;closeAll();if(f)f();}
+  catch(err){$('#termsScrollHint').textContent=err.message;ok.disabled=false;}}
+$('#termsAccept').onclick=acceptTerms;
+$('#termsDecline').onclick=async()=>{termsState.open=false;termsState.onAccept=null;if(termsState.required&&me){await doLogout();toast(t('termsDeclined'));}else closeAll();};
+// Google / Discord buttons under the sign-in form show only when the server has the keys (/api/oauth/providers).
+async function showProviders(){try{const p=await api('oauth/providers');const any=!!(p.google||p.discord);$('#auth .providers').classList.toggle('hidden',!any);$('#authGoogle').classList.toggle('hidden',!p.google);$('#authDiscord').classList.toggle('hidden',!p.discord);}catch{}}
+// Edit profile > Sign-in: Link / Unlink Discord and Google (link = the provider's own page, back with ?linked=; roles follow).
+function paintLinkButtons(){const c=$('#psLinkBtns');if(!c||!me)return;c.replaceChildren();const linked=me.linked||[],on=me.oauth||{};
+  for(const p of ['discord','google']){const P=p==='google'?'Google':'Discord';
+   if(linked.includes(p)){const b=el('button','btn btn-outline',t(p==='google'?'unlinkGoogle':'unlinkDiscord'));b.type='button';b.onclick=async()=>{b.disabled=true;try{await api('oauth/unlink',{provider:p});await refreshMe();loadProfileSettings();toast(t('unlinkedDone',{p:P}));}catch(err){psMessage(false,err.message);b.disabled=false;}};c.append(b);}
+   else if(on[p]){const a=el('a','btn btn-outline',t(p==='google'?'linkGoogle':'linkDiscord'));a.href='/api/oauth/'+p+'/start?link=1';c.append(a);}}
+  if(on.discord&&!linked.includes('discord'))c.append(el('span','hint',t('linkHint')));}
 // Sign in with Google / Discord: the server answers with a session (known account) or a pending sign-up,
 // which opens the profile setup (player name + country) before anything else.
 let pendingInfo=null;
 async function checkOAuthReturn(){const q=new URLSearchParams(location.search);const err=q.get('oauth_error');
  const mr=q.get('mail');if(mr&&['verified','locked','expired'].includes(mr)){q.delete('mail');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash);toast(t('mail_'+mr));if(mr==='verified')refreshMe();}
+ const lk=q.get('linked');if(lk){q.delete('linked');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash);toast(t('linkedDone',{p:lk==='google'?'Google':'Discord'}));refreshMe().then(()=>{if(me)open('profileSettings');});}
  if(err){history.replaceState(null,'',location.pathname);open('auth');
-  $('#authAlert .t').textContent=t('sign_in_failed');$('#authError').textContent=t(['not_configured','cancelled','state'].includes(err)?'oauth_'+err:'oauth_failed');$('#authAlert').classList.remove('hidden');return;}
+  $('#authAlert .t').textContent=t('sign_in_failed');$('#authError').textContent=t(['not_configured','cancelled','state','not_signed_in'].includes(err)?'oauth_'+err:'oauth_failed');$('#authAlert').classList.remove('hidden');return;}
  if(me)return;try{pendingInfo=await api('oauth/pending');}catch{pendingInfo=null;return;}openSetup();}
 function openSetup(){if(!pendingInfo)return;open('setup');const p=pendingInfo.provider==='google'?'Google':'Discord';
  $('#setupLink').classList.toggle('hidden',!pendingInfo.link);if(pendingInfo.link)$('#setupLinkNote').textContent=t('setupLinkNote',{u:pendingInfo.link.username,p});
@@ -635,7 +693,8 @@ $('#setupLink').onsubmit=async e=>{e.preventDefault();const code=$('#setupCode')
  catch(err){$('#setupError').textContent=err.message;$('#setupAlert').classList.remove('hidden');}};
 $('#setupForm').onsubmit=async e=>{e.preventDefault();const f=e.target,fail=m=>{$('#setupError').textContent=m;$('#setupAlert').classList.remove('hidden');f.classList.add('error');};
  const name=f.username.value.trim();if(!NAME_RE.test(name))return fail(t('nameRule'));if(!f.country.value)return fail(t('countryRequired'));
- try{await api('oauth/complete',{username:name,country:f.country.value});await api('settings',{language:lang}).catch(()=>{});pendingInfo=null;await refreshMe();open('play');refreshServers();}
+ if(!$('#setupTerms').checked){f.classList.add('error');$('#setupForm .terms-check').classList.add('missing');openTerms({onAccept:()=>{$('#setupTerms').checked=true;$('#setupForm .terms-check').classList.remove('missing');f.classList.remove('error');}});return;}
+ try{await api('oauth/complete',{username:name,country:f.country.value,terms:await termsVersion()});await api('settings',{language:lang}).catch(()=>{});pendingInfo=null;await refreshMe();open('play');refreshServers();}
  catch(err){fail(err.status===401?t('oauth_state'):nameError(err));}};
 $('#setupCancel').onclick=()=>{pendingInfo=null;closeAll();};
 
@@ -658,7 +717,7 @@ function hubStripFade(){const x=$('#hubNav .hub-items');if(!x)return;const max=x
 function hubStripShow(){const x=$('#hubNav .hub-items'),b=x?.querySelector('[aria-current="page"]');if(!x)return;
  if(b&&x.scrollWidth>x.clientWidth+2){const l=b.getBoundingClientRect().left-x.getBoundingClientRect().left+x.scrollLeft,r=l+b.offsetWidth;if(l<x.scrollLeft||r>x.scrollLeft+x.clientWidth)x.scrollTo({left:Math.max(0,l-24),behavior:'smooth'});}requestAnimationFrame(hubStripFade);}
 $('#hubNav .hub-items')?.addEventListener('scroll',hubStripFade,{passive:true});addEventListener('resize',hubStripFade);
-const hideOverlays=()=>overlays().forEach(m=>m.classList.add('hidden'));
+const hideOverlays=()=>{overlays().forEach(m=>m.classList.add('hidden'));if(typeof termsState!=='undefined'&&termsState.open&&termsState.required&&me)$('#termsOverlay').classList.remove('hidden');};  // a required Terms agreement stays on top
 function open(id){if(id==='auth'&&document.body.classList.contains('gate')){hideOverlays();document.body.classList.remove('dimmed');$('#authName')?.focus();return;}
  if(id==='supportModal'&&!DONATE_ENABLED)return;if(id==='supportModal'&&!me)id='auth';// Donate is for signed-in players: a guest gets the sign-in window
  if(me&&(HUB_SECTIONS.includes(id)||hubOn)){setHub(true);markHub(id);}
@@ -671,6 +730,7 @@ function open(id){if(id==='auth'&&document.body.classList.contains('gate')){hide
  m.classList.remove('hidden');document.body.classList.add('dimmed');setRoute(id);(m.querySelector('input:not([type=checkbox]):not([type=file]),select,textarea')||m.querySelector('button'))?.focus();}
 // Closing a window inside the menu goes back to Servers; closing Servers (Back) leaves the menu for the start page.
 function closeAll(){
+ if(termsState.open&&termsState.required&&me)return;  // the Terms must be accepted (or Decline = sign out): no click-away
  // Desktop app: nothing but the sign-in window until the player is signed in (Esc, Back and a click outside keep it).
  // A Google/Discord sign-up still choosing its name keeps that window.
  if(DESKTOP&&!me&&!gameRunning&&!running){hideOverlays();return pendingInfo?openSetup():open('auth');}
@@ -742,7 +802,8 @@ $$('#auth [role=tab]').forEach(b=>b.onclick=()=>{setAuthMode(b.dataset.tab);rese
 $('#authForm').onsubmit=async e=>{e.preventDefault();const f=e.target;resetAuthError();
  if(authMode==='register'&&!NAME_RE.test(f.username.value.trim())){$('#authAlert .t').textContent=t('registerFailed');$('#authError').textContent=t('nameRule');$('#authAlert').classList.remove('hidden');$('#authForm').classList.add('error');return;}
  if(authMode==='register'&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(f.email.value.trim())){$('#authAlert .t').textContent=t('registerFailed');$('#authError').textContent=t('emailRequired');$('#authAlert').classList.remove('hidden');$('#authForm').classList.add('error');f.email.focus();return;}
- try{await api(authMode,{remember:authMode!=='login'||!f.remember||f.remember.checked,username:f.username.value.trim(),password:f.password.value,email:f.email.value.trim(),country:(authMode==='register'?authCountryPick?.value||await geoCountry():undefined)||undefined});f.password.value='';
+ if(authMode==='register'&&!$('#authTerms').checked){$('#authForm').classList.add('error');$('#authForm .terms-check').classList.add('missing');openTerms({onAccept:()=>{$('#authTerms').checked=true;$('#authForm .terms-check').classList.remove('missing');$('#authForm').classList.remove('error');}});return;}
+ try{await api(authMode,{remember:authMode!=='login'||!f.remember||f.remember.checked,username:f.username.value.trim(),password:f.password.value,email:f.email.value.trim(),country:(authMode==='register'?authCountryPick?.value||await geoCountry():undefined)||undefined,terms:authMode==='register'?await termsVersion():undefined});f.password.value='';
   if(authMode==='register')await api('settings',{language:lang}).catch(()=>{});// a new account keeps the language picked in the launcher
   await refreshMe();const next=afterAuth;afterAuth=null;open(next||'play');refreshServers();
   // an account without a country (older sign-ups) gets the detected one at sign-in; Edit profile changes it
@@ -1637,7 +1698,7 @@ function psMessage(ok,text){$('#psOk').classList.toggle('hidden',!ok);$('#psAler
 function loadProfileSettings(){if(!me)return;$('#psOk').classList.add('hidden');$('#psAlert').classList.add('hidden');paintAvatar($('#psAvatar'),me);$('#psName').value=me.username;
  psCountryPick.value=me.country||'';paintRenameLimit();$('#psCurrent').value='';$('#psNew').value='';$('#psCurrent').classList.toggle('hidden',!me.hasPassword);
  $('#psPasswordLabel').textContent=t(me.hasPassword?'changePassword':'setPassword');const names=(me.linked||[]).map(p=>p==='google'?'Google':p==='discord'?'Discord':p);
- $('#psLinked').textContent=me.hasPassword?t('linkedWith',{p:names.length?' + '+names.join(', '):''}):t('linkedOnly',{p:names.join(', ')||'-'});$('#psAvatarRemove').disabled=!me.avatar;paintEmail();}
+ $('#psLinked').textContent=me.hasPassword?t('linkedWith',{p:names.length?' + '+names.join(', '):''}):t('linkedOnly',{p:names.join(', ')||'-'});$('#psAvatarRemove').disabled=!me.avatar;paintEmail();paintLinkButtons();}
 $('#psAvatarPick').onclick=()=>$('#avatarFile').click();
 // Email (mail.py): add or change with a 6-digit code, confirm link again, remove; optional mails on / off.
 function paintEmail(){const s=me?.emailState||{email:me?.email||'',verified:false};
@@ -2389,7 +2450,7 @@ setInterval(()=>presence(),30000);
 buildSettings();applyLanguage();await refreshMe();
 // Phones: game files downloaded once into the browser's page store (offline-files.mjs; desktop browser unchanged).
 var OFFLINE=initOfflineFiles({t,api,toast,me:()=>me,mobile:MOBILE,loc});if(me)OFFLINE.signedIn(true);
-initMobileApp({t,links:PROJECT_LINKS,isPlaceholder});applyLiveSettings();route();await refreshServers();presence();await checkOAuthReturn();openLinkedServer();applyGate();
+initMobileApp({t,links:PROJECT_LINKS,isPlaceholder});showProviders();paintTermsChecks();applyLiveSettings();route();await refreshServers();presence();await checkOAuthReturn();openLinkedServer();applyGate();
 if(me&&!hubOn&&!running&&!gameRunning&&!/^#\/(tracker|player|clan|map|match|ranked|reset)/.test(location.hash))open('play');
 if(DESKTOP&&!me&&!pendingInfo&&$('#authOverlay').classList.contains('hidden'))open('auth');// desktop app: sign in first
 // aao285.gg/servers links its Join buttons here as ?server=<address> (or the server name): select it and open the server browser.

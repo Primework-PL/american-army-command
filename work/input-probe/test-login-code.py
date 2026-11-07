@@ -43,7 +43,7 @@ cookie=lambda h:h['Set-Cookie'].split(';')[0]
 try:
  web={'Host':'play.aao285.gg','Origin':'https://play.aao285.gg','X-Forwarded-Proto':'https'}
  xp={'Host':'play.aao285.gg','X-Real-IP':'198.51.100.20','X-Forwarded-Proto':'https','User-Agent':'AAO285-XP/0.1.0'}  # native: no Origin
- s,h,_=post('register',{'username':'Gmail_Guy','password':'haslo1234','country':'pl','email':'gmail.guy@example.com'},web);assert s==200;me=cookie(h)
+ s,h,_=post('register',{'username':'Gmail_Guy','password':'haslo1234','terms':'2026-11-07','country':'pl','email':'gmail.guy@example.com'},web);assert s==200;me=cookie(h)
  assert post('login-code/new',{})[0]==401  # signed in only
  assert post('login-code/new',{},{**web,'Origin':'https://evil.example'},me)[0]==403  # the cross-site check stays
  s,_,b=post('login-code/new',{},web,me);assert s==200 and len(b['code'])==8 and 590<=b['ttl']<=600,b

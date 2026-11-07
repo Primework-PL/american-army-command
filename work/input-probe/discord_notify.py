@@ -212,7 +212,7 @@ class Discord:
         """Chained behind mail_flows: new accounts waiting for staff review, and PAC/review decisions."""
         if name=='review.pending':
             return self.post('staff',embeds=[{'title':f"🪖 Account waiting for review: {cut(user.get('username'),40)}",'url':f"{self.base}/admin/#accounts",'color':GOLD,
-                                              'fields':[{'name':'Country','value':flag(user.get('country'))+' '+str(user.get('country') or '-').upper(),'inline':True},{'name':'Email','value':'confirmed' if (user.get('email') or {}).get('verified') else 'unconfirmed','inline':True}]}])
+                                              'fields':[{'name':'Country','value':flag(user.get('country'))+' '+str(user.get('country') or '-').upper(),'inline':True},{'name':'Email','value':'confirmed' if user.get('emailVerified') else 'unconfirmed','inline':True}]}])
         return False
     def maintenance(self,text,at=None):
         return self.post('announcements',embeds=[{'title':'🔧 Maintenance','description':cut(text,1000)+(f"\nServers restart {ts(at)} ({ts(at,'t')})" if at else ''),'color':GREY}])

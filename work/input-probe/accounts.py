@@ -30,6 +30,9 @@ SETTING_FLAGS={'muteInBackground','invertMouse','rawMouse','lockKeys','fpsBar','
 EMAIL_RE=re.compile(r'^[^@\s<>"]+@[^@\s<>"]+\.[^@\s<>"]+$')
 TOKEN_TTL={'verify':86400,'reset':3600,'lock':7*86400}
 CODE_TTL=600;CODE_TRIES=5
+# Terms of Service + Privacy Policy version every account must accept (the agreement screen in the launcher, docs/TERMS.md).
+# Bump the date when the texts change in a way that needs a new acceptance: everyone sees the screen again at sign-in.
+TERMS_VERSION='2026-11-07'
 LOGIN_CODE_ALPHABET='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';LOGIN_CODE_LEN=8;LOGIN_CODE_TTL=600
 LOGIN_CODE_BAD='Invalid or expired sign-in code'
 # Touch HUD layout (launcher/touch-controls.mjs): presets, per-control x/y/size/opacity/shown, look/aim/gyro options.
@@ -177,11 +180,11 @@ class Accounts:
  @staticmethod
  def _hash(password,salt):return hashlib.pbkdf2_hmac("sha256",password.encode(),bytes.fromhex(salt),600000).hex()
  def _key(self,username):return username.lower()
- def register(self,username,password,email='',country=None):
+ def register(self,username,password,email='',country=None,terms=None):
   if not isinstance(password,str) or len(password)<8:raise AccountError(400,'Hasło musi mieć co najmniej 8 znaków')
   if email and not re.match(r'^[^@\s]+@[^@\s]+\.[^@\s]+$',email):raise AccountError(400,'Nieprawidłowy adres e-mail')
   salt=secrets.token_hex(16)
-  user=self._create(username,country,email=email,salt=salt,hash=self._hash(password,salt))
+  user=self._create(username,country,email=email,salt=salt,hash=self._hash(password,salt),**self._terms_field(terms))
   token=self.login(username,password)
   self._emit('account.registered',user)
   return token
@@ -220,11 +223,11 @@ class Accounts:
   x=self.data.get('pending',{}).get(self._tk(token))
   if not x or x['expires']<time.time():raise AccountError(401,'Logowanie wygasło, zaloguj się ponownie')
   return {'provider':x['provider'],'email':x['email'],'suggestedName':x['suggested'],'nameMin':NAME_MIN,'nameMax':NAME_MAX}
- def complete_oauth(self,token,username,country):
+ def complete_oauth(self,token,username,country,terms=None):
   info=self.pending(token);x=self.data['pending'][self._tk(token)]
   if not country or not COUNTRY.match(str(country)):raise AccountError(400,'Wybierz kraj')
   # Google and Discord give only verified addresses (oauth.py), so the email counts as confirmed.
-  user=self._create(username,country,email=x['email'],identities={x['provider']:x['subject']},**({'emailVerified':int(time.time())} if x['email'] else {}))
+  user=self._create(username,country,email=x['email'],identities={x['provider']:x['subject']},**({'emailVerified':int(time.time())} if x['email'] else {}),**self._terms_field(terms))
   with self.lock:self.data['pending'].pop(self._tk(token),None);self._save()
   self._emit('account.created',user,{'provider':x['provider']})
   return self._session(self._key(username))
@@ -643,6 +646,32 @@ class Accounts:
   self._emit('review.'+status,user,{**user['review'],'quiet':quiet});return user['review']
  def review_queue(self):
   return [self.admin_row(u)|{'review':u.get('review')} for u in sorted(self.data['users'].values(),key=lambda u:-(u.get('created') or 0)) if (u.get('review') or {}).get('status')=='pending']
+ # ---------- Terms of Service acceptance (TERMS_VERSION) ----------
+ @staticmethod
+ def _terms_field(terms):
+  return {'terms':{'version':TERMS_VERSION,'at':int(time.time())}} if terms==TERMS_VERSION else {}
+ @staticmethod
+ def terms_required(user):
+  """True when the account has not accepted the current Terms (older accounts, or the version changed)."""
+  return (user.get('terms') or {}).get('version')!=TERMS_VERSION
+ def accept_terms(self,token,version):
+  user=self.user(token)
+  if version!=TERMS_VERSION:raise AccountError(400,'The Terms shown are not the current ones. Reload and read them again.')
+  with self.lock:user['terms']={'version':TERMS_VERSION,'at':int(time.time())};self._save()
+  return user['terms']
+ # ---------- Linking a Google / Discord login to the signed-in account (Edit profile > Link Discord) ----------
+ def link_identity(self,token,provider,subject):
+  user=self.user(token);subject=str(subject)
+  for u in self.data['users'].values():
+   if u is not user and (u.get('identities') or {}).get(provider)==subject:raise AccountError(409,f'This {provider.capitalize()} account is already linked to another player')
+  with self.lock:user.setdefault('identities',{})[provider]=subject;self._save()
+  self._emit('identity.linked',user,{'provider':provider});return sorted(user['identities'])
+ def unlink_identity(self,token,provider):
+  user=self.user(token);ids=user.get('identities') or {}
+  if provider not in ids:raise AccountError(404,'Not linked')
+  if not user.get('hash') and len(ids)<=1:raise AccountError(400,'Set a password first, or you could not sign in any more')
+  with self.lock:ids.pop(provider,None);self._save()
+  self._emit('identity.unlinked',user,{'provider':provider});return sorted(ids)
  # ---------- Google / Discord sign-in that matches an existing account by email ----------
  def link_candidate(self,email,provider):
   """The account whose confirmed address equals the provider's (verified) address and that has no such link yet."""

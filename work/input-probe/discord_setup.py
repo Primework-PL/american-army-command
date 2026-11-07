@@ -172,6 +172,11 @@ class Setup:
         self.ensure_webhooks();self.ensure_invite();self.ensure_pins()
         self.result['builtAt']=int(time.time())
         if self.apply and out:
+            # keep what the backend added to the file: the board message ids and the bot token (set-discord.sh)
+            try:prev=json.load(open(out))
+            except Exception:prev={}
+            for k in ('board','bot'):
+                if prev.get(k):self.result[k]=prev[k]
             tmp=out+'.tmp';json.dump(self.result,open(tmp,'w'),indent=1);os.chmod(tmp,0o600);os.replace(tmp,out)
             self.log('written: '+out)
         self.log(f'API calls: {self.api.calls}')

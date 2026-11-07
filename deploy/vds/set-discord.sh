@@ -25,6 +25,11 @@ if [ "$1" = "--dry-run" ]; then
   sudo -u aac env DISCORD_BOT_TOKEN="$DISCORD_BOT_TOKEN" python3 "$REPO/discord_setup.py" --guild "$GUILD"
 else
   sudo -u aac env DISCORD_BOT_TOKEN="$DISCORD_BOT_TOKEN" python3 "$REPO/discord_setup.py" --guild "$GUILD" --apply --out "$OUT"
+  # The role sync (discord_roles.py) needs the token too: kept in the same aac-only file (600).
+  sudo -u aac env DISCORD_BOT_TOKEN="$DISCORD_BOT_TOKEN" python3 - "$OUT" <<'PY'
+import json,os,sys
+p=sys.argv[1];c=json.load(open(p));c['bot']={'token':os.environ['DISCORD_BOT_TOKEN']};json.dump(c,open(p,'w'),indent=1);os.chmod(p,0o600)
+PY
   echo "Invite (permanent): $(python3 -c "import json;print(json.load(open('$OUT')).get('invite'))")"
   echo "The backend reads $OUT within 30 s: #server-status gets its board at the next minute."
 fi

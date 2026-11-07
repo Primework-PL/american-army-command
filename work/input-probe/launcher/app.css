@@ -1536,3 +1536,12 @@ body.jk-open .topbar .pblur{display:block;position:absolute;left:0;right:0;top:0
 .pblur::after{content:"";position:absolute;inset:0;background:linear-gradient(to bottom,rgba(8,9,11,.62) 0%,rgba(8,9,11,.38) 45%,rgba(8,9,11,0) 100%)}
 body.weak-fx.jk-open .topbar .pblur{display:none}
 @media (prefers-reduced-transparency:reduce){.pblur i{display:none}}
+
+/* Terms of Service Agreement (launcher.html #terms) */
+#termsOverlay{z-index:130}  /* above the hub sections and every other window: the agreement is never underneath */
+.terms-window{gap:16px}.terms-box{max-height:46vh;min-height:200px;overflow:auto;padding:16px 20px;background:rgba(0,0,0,.38);border:1px solid rgba(255,255,255,.08);border-radius:var(--aac-radius-control);font-size:14px;line-height:1.62;color:var(--aac-text-2);scroll-behavior:smooth}
+.terms-box h3{margin:16px 0 6px;font-size:15px;letter-spacing:.01em;color:var(--aac-text)}.terms-box h3:first-child{margin-top:0}.terms-box p{margin:0 0 10px}.terms-box p.terms-end{margin:16px 0 0;padding-top:12px;border-top:1px solid rgba(255,255,255,.1);color:var(--aac-text)}
+.terms-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.terms-foot .hint{margin:0}.terms-foot .hint.done{color:var(--aac-gold)}
+.terms-links{display:flex;gap:14px;flex-wrap:wrap;font-size:13px}.terms-links a{color:var(--aac-gold);text-decoration:none}.terms-links a:hover{text-decoration:underline}
+.terms-acts{justify-content:flex-end}.terms-check span a{color:var(--aac-gold);text-decoration:none}.terms-check span a:hover{text-decoration:underline}.form.error .terms-check.missing span{color:#e0605a}
+.ps-links{flex-wrap:wrap;gap:8px;margin-top:4px}.ps-links .btn{width:auto;height:36px;padding:0 14px;font-size:13px}

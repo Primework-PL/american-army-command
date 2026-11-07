@@ -13,7 +13,8 @@ History belongs in DEVICE-LOG; this file is only "where are we right now" so a c
 with badges; (3) Sign in with Discord enabled on play (needs the OAuth client secret from the owner); (4) registration
 must require accepting the Terms of Service + Privacy Policy with a proper agreement screen (scrollable text, "I accept"),
 including the America's Army / U.S. Army trademark and non-affiliation notice, "like 25Assist's ToS window but
-professional". Status: in progress.
+professional"; (5) link existing accounts to Discord + automatic Discord roles from ranks. Status: BUILT, deploying
+(DEVICE-LOG [MAC] 17:30). **Waits for the owner: the Discord OAuth client secret ("secret w schowku") for Sign in with Discord.**
 
 **14:10 (7 Nov, owner "zajmijmy sie podłączeniem discorda ... dedykowane kanały pod grę i community ... wzorować się na aao25.com ale lepiej"):**
 Discord for AAO285.gg: (1) Claude Code Discord plugin (needs the owner's bot token: `/discord:configure <token>`);

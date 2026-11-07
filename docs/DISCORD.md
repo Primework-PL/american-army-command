@@ -30,6 +30,17 @@ the rules and the staff-updates channel, which it creates first). If Discord ref
 plain text channels and the script says so; enable Community in Server Settings and run it again (a text channel
 cannot be turned into a forum afterwards: delete the placeholder, the script recreates it as a forum).
 
+## 1a. Roles from the account (`discord_roles.py`, 7 Nov)
+
+A player who linked Discord (Sign in with Discord, or Edit profile > Link Discord; `/api/oauth/discord/start?link=1`,
+identity stored in `user['identities']['discord']` = the Discord user id) gets roles automatically and kept current:
+**Soldier** (every linked account), the honor tier **Enlisted** (20-49) / **NCO** (50-99) / **Officer** (100-109) /
+**General** (110), **VIP**, **Veteran** (claimed AATracker account), **Clan Leader**, **Staff** (chat_mod, moderator)
+or **Command** (game_admin, head_admin, owner). Developer, Server Host and hand-made roles are never touched
+(`discord_layout.AUTO_ROLES`). One sync right after linking, then a pass every 10 minutes over every linked account;
+unchanged accounts cost no request. Needs `outputs/discord.json` `"bot": {"token"}` (set-discord.sh writes it).
+Channel names use the `│` separator after the emoji (Discord does not allow spaces in text channel names).
+
 ## 2. What the backend posts (`discord_notify.py`, wired in `serve-isolated.py`)
 
 | Where | What | From |
@@ -74,8 +85,7 @@ Without `outputs/discord.json` every call is a no-op (like Mail). The file is re
 
 - A web forum next to Discord (the owner wants both): Discord forums are the forum for now; a site forum
   (aao285.gg/forum) is a separate task, to be planned when Discord runs.
-- Role sync from play.aao285.gg (VIP, Veteran, Clan Leader given automatically to linked Discord accounts) needs
-  "Sign in with Discord" live first (then the account knows the member's Discord id): `oauth.py` + a role PUT per event.
+- Role sync: done (1a). Sign in with Discord needs the OAuth client secret on the VDS (`set-oauth.sh`).
 - Slash commands (`/servers`, `/player <name>`) would need a gateway or interactions endpoint; not planned yet.
 
 Tests: `python3 test-discord.py` (layout, setup against a fake Discord API, notify with a fake transport).

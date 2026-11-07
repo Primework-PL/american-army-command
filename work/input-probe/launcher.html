@@ -191,6 +191,7 @@
       <div class="field reg-only hidden"><label class="label" for="authEmail" data-i18n="email_optional">Email</label>
         <input class="input" id="authEmail" name="email" type="email" autocomplete="email" placeholder="you@example.com" required>
         <span class="hint" data-i18n="only_for_password_recovery_no_marketing_emails">Only for password recovery. No marketing emails.</span></div>
+      <label class="check reg-only hidden terms-check"><input type="checkbox" id="authTerms" name="terms"><span id="authTermsLabel"></span></label>
       <div class="between login-only"><label class="check"><input type="checkbox" name="remember" checked><span data-i18n="remember_me">Remember me</span></label>
         <a href="#" data-open="forgot" data-i18n="forgot_your_password">Forgot your password?</a></div>
       <div class="actions"><button type="button" class="btn btn-ghost" data-close data-i18n="back">Back</button>
@@ -205,6 +206,16 @@
     </div>
   </section>
 </div>
+
+<!-- Terms of Service Agreement (docs/TERMS.md): shown from the Register / profile setup forms and once at sign-in when
+     the accepted version is older than accounts.TERMS_VERSION. The text lives in launcher.js (termsBody) and the packs. -->
+<div class="overlay hidden" id="termsOverlay"><section id="terms" class="window w720 modal terms-window" role="dialog" aria-modal="true" aria-labelledby="termsTitle">
+  <div class="modal-head"><div><h2 id="termsTitle" data-i18n="termsTitle">Terms of Service Agreement</h2><p class="sub" data-i18n="termsSub">Read it once, to the end. It takes two minutes.</p></div></div>
+  <div class="terms-box" id="termsBox" tabindex="0" aria-describedby="termsScrollHint"></div>
+  <div class="terms-foot"><p class="hint" id="termsScrollHint" data-i18n="termsScrollHint">Scroll to the end to enable the button.</p>
+    <nav class="terms-links" aria-label="Documents"><a href="https://aao285.gg/terms/" target="_blank" rel="noopener" data-i18n="termsFull">Terms of service</a><a href="https://aao285.gg/privacy/" target="_blank" rel="noopener" data-i18n="termsPrivacy">Privacy policy</a><a href="https://aao285.gg/rules/" target="_blank" rel="noopener" data-i18n="termsRules">Rules of conduct</a></nav></div>
+  <div class="actions terms-acts"><button type="button" class="btn btn-ghost" id="termsDecline" data-i18n="termsDecline">Decline</button><button type="button" class="btn btn-primary" id="termsAccept" disabled data-i18n="termsAccept">I accept</button></div>
+</section></div>
 
 <!-- Forgot password and the reset link from the email (#/reset/<token>) -->
 <div class="overlay hidden" id="forgotOverlay"><section id="forgot" class="window w480" role="dialog" aria-modal="true" aria-labelledby="forgotTitle">
@@ -236,6 +247,7 @@
       <div class="field"><label class="label" for="setupCountry" data-i18n="country">Country</label>
         <select class="input" id="setupCountry" name="country" required></select>
         <span class="hint" data-i18n="set_in_the_profile_shown_as_a_flag_in_rankings_a">Shown as a flag in the Tracker and the server list.</span></div>
+      <label class="check terms-check"><input type="checkbox" id="setupTerms" name="terms"><span id="setupTermsLabel"></span></label>
       <div class="actions"><button type="button" class="btn btn-ghost" id="setupCancel" data-i18n="back">Back</button>
         <button type="submit" class="btn btn-primary" data-i18n="saveAndPlay">Save and play</button></div>
     </form>
@@ -472,7 +484,7 @@
       <input class="input" id="psCurrent" name="current" type="password" autocomplete="current-password" data-i18n-placeholder="currentPassword">
       <input class="input" id="psNew" name="password" type="password" minlength="8" autocomplete="new-password" data-i18n-placeholder="newPassword">
       <div class="actions ps-end"><button type="submit" class="btn btn-outline" data-i18n="save">Save</button></div></form>
-    <div class="field"><span class="label" data-i18n="linkedAccounts">Sign-in</span><p class="hint" id="psLinked"></p></div>
+    <div class="field"><span class="label" data-i18n="linkedAccounts">Sign-in</span><p class="hint" id="psLinked"></p><div class="actions ps-links" id="psLinkBtns"></div></div>
     <div class="field" id="psLoginCode"><span class="label" data-i18n="lcTitle">Sign-in code for the Classic launcher</span><p class="hint" data-i18n="lcHint"></p>
       <div class="login-code" data-login-code><div class="actions"><button type="button" class="btn btn-outline lc-new" data-i18n="lcNew">Get a code</button></div><div class="lc-show hidden"><output class="lc-code mono"></output><button type="button" class="btn btn-outline lc-copy" data-i18n="lcCopy">Copy</button></div><span class="hint lc-left" role="status"></span><p class="field-error lc-err hidden" role="alert"></p></div></div>
     <form id="psEmailForm" class="field" novalidate><span class="label" data-i18n="psEmail">Email</span>
