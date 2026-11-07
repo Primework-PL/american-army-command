@@ -1,0 +1,386 @@
+{
+ "qv_mute": {
+  "en": "Mute voice",
+  "pl": "Wycisz głos"
+ },
+ "qv_votekick": {
+  "en": "Vote kick",
+  "pl": "Głosuj za wyrzuceniem"
+ },
+ "qv_report": {
+  "en": "Report",
+  "pl": "Zgłoś"
+ },
+ "qv_kills": {
+  "en": "Kills",
+  "pl": "Zabójstwa"
+ },
+ "qv_deaths": {
+  "en": "Deaths",
+  "pl": "Zgony"
+ },
+ "qv_kd": {
+  "en": "K/D",
+  "pl": "K/D"
+ },
+ "qv_ranked": {
+  "en": "Ranked",
+  "pl": "Ranked"
+ },
+ "qv_level": {
+  "en": "Level {n}",
+  "pl": "Poziom {n}"
+ },
+ "qv_unranked": {
+  "en": "Unranked",
+  "pl": "Bez rangi"
+ },
+ "voice_speaking": {
+  "en": "Speaking",
+  "pl": "Mówi"
+ },
+ "voice_muted": {
+  "en": "Muted",
+  "pl": "Wyciszony"
+ },
+ "voice_muted_tip": {
+  "en": "Muted by you",
+  "pl": "Wyciszony przez Ciebie"
+ },
+ "qv_unmute_tip": {
+  "en": "Click to unmute",
+  "pl": "Kliknij, aby przywrócić głos"
+ },
+ "vote_kick": {
+  "en": "Vote kick",
+  "pl": "Głosowanie: wyrzuć"
+ },
+ "vote_started_by": {
+  "en": "started by {name}",
+  "pl": "rozpoczął {name}"
+ },
+ "vote_counts": {
+  "en": "{yes} yes · {no} no · {need} needed",
+  "pl": "{yes} tak · {no} nie · potrzeba {need}"
+ },
+ "vote_yes": {
+  "en": "Yes",
+  "pl": "Tak"
+ },
+ "vote_no": {
+  "en": "No",
+  "pl": "Nie"
+ },
+ "vote_running": {
+  "en": "Vote running",
+  "pl": "Trwa głosowanie"
+ },
+ "vote_other_tip": {
+  "en": "Another vote is running. One vote at a time.",
+  "pl": "Trwa inne głosowanie. Jedno naraz."
+ },
+ "report_title": {
+  "en": "Report {name}",
+  "pl": "Zgłoś {name}"
+ },
+ "report_cheat": {
+  "en": "Cheating",
+  "pl": "Oszustwo"
+ },
+ "report_tk": {
+  "en": "Teamkilling",
+  "pl": "Zabijanie swoich"
+ },
+ "report_voice": {
+  "en": "Voice / chat",
+  "pl": "Głos / czat"
+ },
+ "report_grief": {
+  "en": "Griefing",
+  "pl": "Psucie gry"
+ },
+ "report_name": {
+  "en": "Offensive name",
+  "pl": "Obraźliwy nick"
+ },
+ "report_other": {
+  "en": "Other",
+  "pl": "Inne"
+ },
+ "report_note": {
+  "en": "Sent to server admins and aao285.gg with the server, map, round, time and scoreboard.",
+  "pl": "Trafi do adminów serwera i aao285.gg razem z serwerem, mapą, rundą, czasem i tabelą."
+ },
+ "report_cancel": {
+  "en": "Cancel",
+  "pl": "Anuluj"
+ },
+ "report_send": {
+  "en": "Send report",
+  "pl": "Wyślij zgłoszenie"
+ },
+ "report_pick": {
+  "en": "Pick a reason",
+  "pl": "Wybierz powód"
+ },
+ "report_sent": {
+  "en": "Report sent. Thank you, admins will review it.",
+  "pl": "Zgłoszenie wysłane. Dziękujemy, admini je sprawdzą."
+ },
+ "report_done": {
+  "en": "Reported",
+  "pl": "Zgłoszono"
+ },
+ "tag_admin": {
+  "en": "Admin",
+  "pl": "Admin"
+ },
+ "tag_you": {
+  "en": "You",
+  "pl": "Ty"
+ },
+ "click_player_hint": {
+  "en": "Click a player for quick actions",
+  "pl": "Kliknij gracza, aby zobaczyć akcje"
+ },
+ "qv_tracker": {
+  "en": "Tracker · all time",
+  "pl": "Tracker · cały czas"
+ },
+ "qv_honor": {
+  "en": "Honor {n}",
+  "pl": "Honor {n}"
+ },
+ "tab_score": {
+  "en": "Score",
+  "pl": "Wyniki"
+ },
+ "tab_weapon_class": {
+  "en": "Weapon class",
+  "pl": "Klasa broni"
+ },
+ "tab_team": {
+  "en": "Team",
+  "pl": "Drużyna"
+ },
+ "tab_map": {
+  "en": "Map",
+  "pl": "Mapa"
+ },
+ "tab_server_info": {
+  "en": "Server info",
+  "pl": "Serwer"
+ },
+ "tab_match_stats": {
+  "en": "Match stats",
+  "pl": "Statystyki meczu"
+ },
+ "tab_help": {
+  "en": "Help",
+  "pl": "Pomoc"
+ },
+ "col_honor": {
+  "en": "Honor",
+  "pl": "Honor"
+ },
+ "col_class": {
+  "en": "Class",
+  "pl": "Klasa"
+ },
+ "col_player": {
+  "en": "Player",
+  "pl": "Gracz"
+ },
+ "col_score": {
+  "en": "Score",
+  "pl": "Wynik"
+ },
+ "col_goals": {
+  "en": "Goals",
+  "pl": "Cele"
+ },
+ "col_leader": {
+  "en": "Leader",
+  "pl": "Lider"
+ },
+ "col_enemy": {
+  "en": "Enemy",
+  "pl": "Wróg"
+ },
+ "col_kia": {
+  "en": "KIA",
+  "pl": "KIA"
+ },
+ "col_roe": {
+  "en": "ROE",
+  "pl": "ROE"
+ },
+ "col_ping": {
+  "en": "Ping",
+  "pl": "Ping"
+ },
+ "team_west": {
+  "en": "Assault West",
+  "pl": "Assault West"
+ },
+ "team_east": {
+  "en": "Assault East",
+  "pl": "Assault East"
+ },
+ "spectators": {
+  "en": "Spectators",
+  "pl": "Obserwatorzy"
+ },
+ "alive_x_of_y": {
+  "en": "Alive {x} / {y}",
+  "pl": "Żywi {x} / {y}"
+ },
+ "round_x_of_y": {
+  "en": "Round {x} of {y}",
+  "pl": "Runda {x} z {y}"
+ },
+ "wc_title": {
+  "en": "Weapon class",
+  "pl": "Klasa broni"
+ },
+ "wc_open_slot": {
+  "en": "Open slot",
+  "pl": "Wolne miejsce"
+ },
+ "wc_select": {
+  "en": "Select",
+  "pl": "Wybierz"
+ },
+ "wc_your_slot": {
+  "en": "Your slot",
+  "pl": "Twoje miejsce"
+ },
+ "wc_taken": {
+  "en": "Taken",
+  "pl": "Zajęte"
+ },
+ "wc_marksman": {
+  "en": "Marksman qual.",
+  "pl": "Wymaga strzelca wyborowego"
+ },
+ "wc_unassigned": {
+  "en": "Unassigned",
+  "pl": "Bez przydziału"
+ },
+ "wc_unassigned_hint": {
+  "en": "Pick a slot within 30 s or the server places you automatically.",
+  "pl": "Wybierz miejsce w 30 s, inaczej serwer przydzieli Cię sam."
+ },
+ "wc_request_medic": {
+  "en": "Request medic class",
+  "pl": "Zgłoś się na medyka"
+ },
+ "wc_medic_hint": {
+  "en": "Needs Combat Lifesaver training",
+  "pl": "Wymaga szkolenia Combat Lifesaver"
+ },
+ "wc_loadout": {
+  "en": "Weapon loadout",
+  "pl": "Zestaw broni"
+ },
+ "wc_set": {
+  "en": "Set {n}",
+  "pl": "Zestaw {n}"
+ },
+ "bar_say": {
+  "en": "Say",
+  "pl": "Czat"
+ },
+ "bar_team_say": {
+  "en": "Team say",
+  "pl": "Czat drużyny"
+ },
+ "bar_add_buddy": {
+  "en": "Add battle buddy",
+  "pl": "Dodaj battle buddy"
+ },
+ "bar_fav": {
+  "en": "Favorite server",
+  "pl": "Ulubiony serwer"
+ },
+ "bar_settings": {
+  "en": "Settings",
+  "pl": "Ustawienia"
+ },
+ "bar_disconnect": {
+  "en": "Disconnect",
+  "pl": "Rozłącz"
+ },
+ "bar_exit": {
+  "en": "Exit game",
+  "pl": "Wyjdź z gry"
+ },
+ "team_join": {
+  "en": "Join",
+  "pl": "Dołącz"
+ },
+ "team_you_are_on": {
+  "en": "You are on this team",
+  "pl": "Jesteś w tej drużynie"
+ },
+ "team_full": {
+  "en": "Team full",
+  "pl": "Drużyna pełna"
+ },
+ "team_auto": {
+  "en": "Auto select",
+  "pl": "Wybierz automatycznie"
+ },
+ "team_spectate": {
+  "en": "Spectate",
+  "pl": "Obserwuj"
+ },
+ "team_hint": {
+  "en": "Read the mission briefing, then pick a team. Teams are balanced by the server.",
+  "pl": "Przeczytaj odprawę i wybierz drużynę. Serwer wyrównuje składy."
+ },
+ "map_objectives": {
+  "en": "Objectives",
+  "pl": "Cele"
+ },
+ "map_created_by": {
+  "en": "Map created by America's Army",
+  "pl": "Mapa stworzona przez America's Army"
+ },
+ "info_rules": {
+  "en": "Server rules",
+  "pl": "Zasady serwera"
+ },
+ "info_server": {
+  "en": "Server",
+  "pl": "Serwer"
+ },
+ "info_copy": {
+  "en": "Copy address",
+  "pl": "Kopiuj adres"
+ },
+ "info_fav": {
+  "en": "Add to favorites",
+  "pl": "Dodaj do ulubionych"
+ },
+ "stats_title": {
+  "en": "Current match stats",
+  "pl": "Statystyki bieżącego meczu"
+ },
+ "stats_reset": {
+  "en": "Resets when you leave. Saved to your Personnel Jacket at round end.",
+  "pl": "Zeruje się po wyjściu. Zapis do teczki na koniec rundy."
+ },
+ "stats_accuracy": {
+  "en": "Accuracy by weapon",
+  "pl": "Celność według broni"
+ },
+ "stats_fired": {
+  "en": "Fired",
+  "pl": "Oddane"
+ },
+ "stats_hit": {
+  "en": "Hit",
+  "pl": "Trafione"
+ }
+}

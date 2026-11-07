@@ -1,0 +1,125 @@
+{
+ "note": "Rank = highest entry whose min_score <= player's total ranked score (from aao285.gg API). Proposal thresholds.",
+ "ranks": [
+  {
+   "key": "recruit",
+   "name": "Recruit",
+   "min_score": 0,
+   "icon": "assets/ranks/recruit.svg"
+  },
+  {
+   "key": "pvt",
+   "name": "Private",
+   "min_score": 2500,
+   "icon": "assets/ranks/pvt.svg"
+  },
+  {
+   "key": "pfc",
+   "name": "Private First Class",
+   "min_score": 10000,
+   "icon": "assets/ranks/pfc.svg"
+  },
+  {
+   "key": "cpl",
+   "name": "Corporal",
+   "min_score": 25000,
+   "icon": "assets/ranks/cpl.svg"
+  },
+  {
+   "key": "sgt",
+   "name": "Sergeant",
+   "min_score": 50000,
+   "icon": "assets/ranks/sgt.svg"
+  },
+  {
+   "key": "ssg",
+   "name": "Staff Sergeant",
+   "min_score": 100000,
+   "icon": "assets/ranks/ssg.svg"
+  },
+  {
+   "key": "sfc",
+   "name": "Sergeant First Class",
+   "min_score": 175000,
+   "icon": "assets/ranks/sfc.svg"
+  },
+  {
+   "key": "msg",
+   "name": "Master Sergeant",
+   "min_score": 300000,
+   "icon": "assets/ranks/msg.svg"
+  },
+  {
+   "key": "sgm",
+   "name": "Sergeant Major",
+   "min_score": 450000,
+   "icon": "assets/ranks/sgm.svg"
+  },
+  {
+   "key": "2lt",
+   "name": "Second Lieutenant",
+   "min_score": 650000,
+   "icon": "assets/ranks/2lt.svg"
+  },
+  {
+   "key": "1lt",
+   "name": "First Lieutenant",
+   "min_score": 900000,
+   "icon": "assets/ranks/1lt.svg"
+  },
+  {
+   "key": "cpt",
+   "name": "Captain",
+   "min_score": 1200000,
+   "icon": "assets/ranks/cpt.svg"
+  },
+  {
+   "key": "maj",
+   "name": "Major",
+   "min_score": 1600000,
+   "icon": "assets/ranks/maj.svg"
+  },
+  {
+   "key": "ltc",
+   "name": "Lieutenant Colonel",
+   "min_score": 2100000,
+   "icon": "assets/ranks/ltc.svg"
+  },
+  {
+   "key": "col",
+   "name": "Colonel",
+   "min_score": 2700000,
+   "icon": "assets/ranks/col.svg"
+  },
+  {
+   "key": "bg",
+   "name": "Brigadier General",
+   "min_score": 3400000,
+   "icon": "assets/ranks/bg.svg"
+  },
+  {
+   "key": "mg",
+   "name": "Major General",
+   "min_score": 4200000,
+   "icon": "assets/ranks/mg.svg"
+  },
+  {
+   "key": "ltg",
+   "name": "Lieutenant General",
+   "min_score": 5100000,
+   "icon": "assets/ranks/ltg.svg"
+  },
+  {
+   "key": "gen",
+   "name": "General",
+   "min_score": 6200000,
+   "icon": "assets/ranks/gen.svg"
+  },
+  {
+   "key": "ga",
+   "name": "General of the Army",
+   "min_score": 7500000,
+   "icon": "assets/ranks/ga.svg"
+  }
+ ]
+}

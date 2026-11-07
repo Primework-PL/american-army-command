@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AAO285 · In-game F1 menu, original AA colors (reference, all tabs)</title>
+<link rel="stylesheet" href="../assets/fonts/fonts.css">
+<link rel="stylesheet" href="f1-menu.css">
+</head>
+<body>
+<div class="game" aria-hidden="true"></div>
+
+<header class="topbar">
+  <nav class="tabs" role="tablist" aria-label="In-game menu">
+    <button type="button" class="aa-btn is-on" role="tab" aria-selected="true" data-tab="score">Score <kbd>F1</kbd></button>
+    <button type="button" class="aa-btn" role="tab" aria-selected="false" data-tab="class">Weapon class <kbd>F2</kbd></button>
+    <button type="button" class="aa-btn" role="tab" aria-selected="false" data-tab="team">Team <kbd>F3</kbd></button>
+    <button type="button" class="aa-btn" role="tab" aria-selected="false" data-tab="map">Map <kbd>F5</kbd></button>
+    <button type="button" class="aa-btn" role="tab" aria-selected="false" data-tab="info">Server info</button>
+    <button type="button" class="aa-btn" role="tab" aria-selected="false" data-tab="stats">Match stats</button>
+    <button type="button" class="aa-btn" role="tab" aria-selected="false" data-tab="help">Help</button>
+  </nav>
+  <div class="server"><b>(Official Server) 2.8.5</b><small>AAO285 Official #1</small></div>
+</header>
+
+<main class="stage">
+  <section id="view-score" class="view" style="width:100%;max-width:1240px;max-height:100%;display:flex">
+    <section id="scoreboard" class="panel sb" aria-label="Scoreboard"></section>
+  </section>
+  <section id="view-class" class="view wc" hidden><div id="weaponclass" style="display:contents"></div></section>
+  <section id="view-team" class="view" hidden style="width:100%;max-width:1240px;max-height:100%;display:flex"></section>
+  <section id="view-map" class="view" hidden style="width:100%;max-width:1280px;max-height:100%;display:flex"></section>
+  <section id="view-info" class="view" hidden style="width:100%;max-width:1100px;max-height:100%;display:flex"></section>
+  <section id="view-stats" class="view" hidden style="width:100%;max-width:1100px;max-height:100%;display:flex"></section>
+  <section id="view-help" class="view" hidden style="width:100%;max-width:1280px;max-height:100%;display:flex"></section>
+</main>
+
+<footer class="bottom">
+  <span class="keys"><span><kbd>T</kbd>Say</span><span><kbd>Y</kbd>Team say</span></span>
+  <span class="acts">
+    <button type="button" class="aa-btn" id="buddy" disabled title="Select a player first">Add battle buddy</button>
+    <button type="button" class="aa-btn">Favorite server</button>
+    <button type="button" class="aa-btn">Settings</button>
+    <button type="button" class="aa-btn">Disconnect</button>
+    <button type="button" class="aa-btn red-text">Exit game</button>
+  </span>
+</footer>
+
+<script src="data.js"></script>
+<script src="f1-menu.js"></script>
+</body>
+</html>

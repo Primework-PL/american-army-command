@@ -9,6 +9,15 @@ History belongs in DEVICE-LOG; this file is only "where are we right now" so a c
 
 ## MAC
 
+**18:20 (7 Nov, owner, design ~/Downloads/aao285-f1-menu_1.zip -> design/f1-menu):** the in-game menu again, this time in the
+ORIGINAL AA colours (dark green bevel, sage text, gold selection; the current dark-glass look is "too timeless, not the game's
+style"). Keep the old GUI (AAOScore as it is) and build the new one next to it from it; same layout, same logic, same values,
+only the look. Start with Weapon class and Team as well ("not invasive, only the look"), F1 / F2 / F3 keys as in the original.
+Plan: (1) design folder in the repo; (2) `Skin` config (0 = dark glass, 1 = original green, default 1) in AAO285UI; green
+bevel nine-slices in build-chrome.py, green colour set in AAOScore / AAOMenuStyle; (3) restyle the stock Weapon class / Team
+pages' native buttons, headers and backgrounds through the same styles (no logic change); (4) local build + browser
+screenshots; (5) deploy after the owner's look. Status: STARTED.
+
 **16:30 (7 Nov, owner):** (1) Discord channel names without the dash after the emoji ("looks better"); (2) nicer roles
 with badges; (3) Sign in with Discord enabled on play (needs the OAuth client secret from the owner); (4) registration
 must require accepting the Terms of Service + Privacy Policy with a proper agreement screen (scrollable text, "I accept"),
