@@ -24,6 +24,9 @@ Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or
 - Deploy: scp of site/tracker + site.css to /var/www/aao285, launcher static files + i18n and the 3 backend files to
   /opt/aac/repo (backup /root/backup-tracker3-2352). Static is live; the backend restart runs as
   `aac-safe-restart aac-launcher --wait` (2 players online at 23:55), log /root/safe-restart-tracker3.log.
+- 8 Nov 00:05, owner: flag in the avatar's BOTTOM-right corner, rank icon BEFORE the nick, Honor under the nick, then
+  Kills / Deaths / K/D "z głową": three equal stat cells (big number, small caption, Faceit / Tracker.gg style) in one row
+  under the name; live (ee35c83). Backend restart finished at 00:0x, /api/banner live.
 - Open: the owner's look at the live pages; clan banners (owner mentioned them) once the player banner is accepted.
 
 ## 2026-11-07 [MAC] 22:20: in-game menu Skin 1 round 2: native parts in green, player card actions; package re-staged, NOT deployed
