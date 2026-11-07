@@ -77,6 +77,10 @@ class Maintenance:
         if self.chat:
             try:self.chat.announce(f'Update in {left}: game servers restart'+(' at the end' if restart else ' later')+'. Your launcher updates itself.'+(f' {note}' if note else ''))
             except Exception as e:self.log('maintenance: chat',str(e)[:120])
+        d=getattr(self.admin,'discord',None)
+        if d:
+            try:d.maintenance(('Game servers restart' if restart else 'Launcher update')+(f': {note}' if note else '.'),at=self.state['at'])
+            except Exception as e:self.log('maintenance: discord',str(e)[:120])
         self.ensure_thread();return self.public()
 
     def cancel(self,by):

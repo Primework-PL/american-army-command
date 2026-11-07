@@ -1,0 +1,81 @@
+# Discord for AAO285.gg
+
+The Discord server "AAO285.gg" (id 1566948590142881822, created by the owner, 9 members on 7 Nov 2026) is the
+community home next to the game: the place aao25.com's forum is for 25Assist (news, support, honor claims, clans and
+scrims, anti-cheat, maps, lounge), but laid out for Discord and wired to our backend. One bot application does three
+jobs: the layout build (`discord_setup.py`), the backend's posts (`discord_notify.py`, webhooks) and the Claude Code
+Discord channel (the owner talks to the project assistant from Discord).
+
+## 1. The layout (`work/input-probe/discord_layout.py`)
+
+| Category | Channels | Who writes |
+|---|---|---|
+| 🏛️ HEADQUARTERS (read-only) | 📜-rules, 👋-welcome (permanent invite), 📢-announcements, 🧾-patch-notes, ⬇️-downloads, 🎖️-roles | Command, Staff, the bot |
+| 📡 LIVE (read-only) | 🟢-server-status (board edited every minute), 🏆-ranked-results, 🛡️-anti-cheat (PAC bans), 📅-events | the bot, Staff |
+| 🎖️ BARRACKS | 💬-general, 🎮-looking-for-game, 🪖-introductions, 🏳️-clans (forum), ⚔️-matches-and-scrims (forum), 📸-media, ☕-mess-hall | everyone |
+| 🛠️ SUPPORT | 🆘-support (forum, platform tags), 🐛-bug-reports (forum), 💡-ideas (forum), 🎖️-honor-claims (forum), 🖥️-server-hosting (hosts + staff) | everyone |
+| 🗺️ PROJECT | 🧪-dev-log, 🗺️-maps-and-mods, 🤝-ban-appeals (forum) | everyone, devs post in dev-log |
+| 🌍 INTERNATIONAL | 🇵🇱-polska, 🇩🇪-deutsch, 🇳🇱-nederlands, 🇨🇿-cesky, 🇭🇷-hrvatski, 🇪🇸-espanol, 🇫🇷-francais (the site's 8 languages) | everyone |
+| 🔊 VOICE | Lobby, Squad Alpha / Bravo / Charlie, Match Room 1 / 2, AFK | everyone |
+| 🔒 STAFF (hidden) | staff-chat, staff-alerts (bot), staff-updates (Discord's moderator notices), claude (Claude Code) | Command, Staff, Developer, the bot |
+
+Roles, top down: **Command** (admins, red), **Staff** (moderators: kick, ban, time-out, clean up), **Developer**,
+**Server Host** (authorized third-party servers), **VIP** (gold, like the in-game chip), **Veteran** (claimed an
+AATracker account), **Clan Leader**, **Soldier** (read the rules), **Bot**. Everyone else is a recruit (@everyone).
+The rules (ROE, seven points, "Hooah") and the welcome text (play, downloads, status, support, honor claims, clans)
+are posted and pinned by the setup when those channels are empty; both texts live in `discord_layout.py`.
+
+Forum channels and announcement channels need Discord's **Community** mode. The setup enables it itself (it needs
+the rules and the staff-updates channel, which it creates first). If Discord refuses, the forums are created as
+plain text channels and the script says so; enable Community in Server Settings and run it again (a text channel
+cannot be turned into a forum afterwards: delete the placeholder, the script recreates it as a forum).
+
+## 2. What the backend posts (`discord_notify.py`, wired in `serve-isolated.py`)
+
+| Where | What | From |
+|---|---|---|
+| #server-status | one board message, edited in place every minute: each public server with flag, map, players / slots, native address, player names; "X is online / went offline" lines | `_board_servers()` ticker |
+| #ranked-results | every finished ranked match: mode, map, score, both teams with kills/deaths and Elo change, region | `MM.server_event` result |
+| #anti-cheat | PAC permanent bans (same line as the red lobby message) | `pac.py _announce` |
+| #announcements | staff announcements from the admin console (chat announce) and maintenance countdowns | `admin.py`, `maintenance.py` |
+| #clans | a new clan: tag, name, leader, country, open / invitation, its Discord | `/api/clans create` |
+| #staff-alerts (hidden) | new bug reports, player reports (with "evidence attached"), accounts waiting for review | `/api/bugs`, `/api/report`, `review.pending` account event |
+| #patch-notes, #dev-log | `DISCORD.patch_notes(version, text)` / `DISCORD.dev_log(text, by)` for the deploy scripts (not called yet) | |
+
+All of it goes through webhooks (no gateway, no bot process to keep alive); posts are queued, one worker thread
+sends them, Discord's 429 answers are honoured, mentions are always disabled, content is cut to Discord's limits.
+Without `outputs/discord.json` every call is a no-op (like Mail). The file is re-read within 30 s when it changes.
+`DISCORD.status()` gives the admin console what is wired and what failed.
+
+## 3. Owner steps (once)
+
+1. **Create the bot application**: https://discord.com/developers/applications > New Application "AAO285".
+   - *Bot*: Reset Token (copy it, it shows once). Turn on **Message Content Intent** and **Server Members Intent**
+     (the Claude Code channel reads messages). Public Bot: off.
+   - *OAuth2*: add the redirect `https://play.aao285.gg/api/oauth/discord/callback` (the same application serves
+     "Sign in with Discord", `set-oauth.sh` takes its Client ID and Secret; not configured yet).
+   - Invite the bot to the server with Administrator for the build (narrow it afterwards if you like):
+     `https://discord.com/oauth2/authorize?client_id=<APPLICATION ID>&scope=bot%20applications.commands&permissions=8`
+   - In the server: Server Settings > Roles: drag the bot's own role above Command (a bot can only manage roles below its own).
+2. **Build the server** on the VDS (as root): `/opt/aac/bin/set-discord.sh --dry-run` shows the plan, then
+   `/opt/aac/bin/set-discord.sh` builds it, prints the permanent invite and writes `outputs/discord.json`. Run it
+   again whenever `discord_layout.py` changes; it never deletes anything.
+3. **Put the permanent invite** into `launcher.js` (`PROJECT_LINKS.discordInvite`), `site/footer.js`,
+   `site/index.html`, `site/host/index.html` and regenerate the footer QR (OWNER-TASKS 25; the current invite
+   `discord.gg/qvRBXsCzH` expires 2 Dec 2026).
+4. **Claude Code in Discord** (on the MAC, the Claude Code Discord plugin): `/discord:configure <the same token>`,
+   restart the session (`/reload-plugins`), DM the bot on Discord, approve the pairing code with
+   `/discord:access pair <code>`, then `/discord:access policy allowlist` so nobody else can reach it. The plugin
+   answers DMs and the channels you opt in (#claude in the STAFF category is meant for it).
+5. Server Settings > Community > Onboarding: a "read the rules" question that gives **Soldier**, and language /
+   platform questions for 🎖️-roles (Discord's own onboarding does this without code).
+
+## 4. Later
+
+- A web forum next to Discord (the owner wants both): Discord forums are the forum for now; a site forum
+  (aao285.gg/forum) is a separate task, to be planned when Discord runs.
+- Role sync from play.aao285.gg (VIP, Veteran, Clan Leader given automatically to linked Discord accounts) needs
+  "Sign in with Discord" live first (then the account knows the member's Discord id): `oauth.py` + a role PUT per event.
+- Slash commands (`/servers`, `/player <name>`) would need a gateway or interactions endpoint; not planned yet.
+
+Tests: `python3 test-discord.py` (layout, setup against a fake Discord API, notify with a fake transport).

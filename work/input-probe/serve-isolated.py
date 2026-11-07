@@ -73,6 +73,14 @@ VOICE=Voice()
 # Email (mail.py, mail_flows.py, docs/MAIL.md): templates, automations, the admin@ inbox; Mail in the admin console.
 MAIL=Mail(DATA,ACCOUNTS);COMMENTS=Comments(str(DATA/'aa-comments.json'),ACCOUNTS)
 FLOWS=Flows(MAIL,ACCOUNTS,STATS);TRACKER.on_progress=FLOWS.progress;ADMIN.mail=MAIL;ADMIN.flows=FLOWS
+# Discord (discord_notify.py, docs/DISCORD.md): live server board, ranked results, PAC bans, announcements, staff alerts.
+# Webhooks from outputs/discord.json (discord_setup.py); without the file every call is a no-op.
+from discord_notify import Discord
+DISCORD=Discord(str(DATA/'discord.json'),base_url='https://'+(os.environ.get('AAC_PUBLIC_HOST') or 'play.aao285.gg'));ADMIN.discord=DISCORD;PAC.discord=DISCORD
+def _account_event(name,user,info,_mail=ACCOUNTS.on):
+  if _mail:_mail(name,user,info)
+  DISCORD.account_event(name,user,info)
+ACCOUNTS.on=_account_event
 FORGOT={}  # ip -> times of 'forgot password' requests (10 per hour)
 def _zone_tab():
  out={}
@@ -120,6 +128,18 @@ ADMIN.mm=MM
 # Update announcement (maintenance.py): countdown in game and in the launchers, no new matches, servers restart at the end
 from maintenance import Maintenance,MaintenanceError
 MAINT=Maintenance(str(DATA/'aa-maintenance.json'),ADMIN,CHAT,MM);ADMIN.maint=MAINT;MAINT.ensure_thread()
+def _board_servers():
+ """Public servers for the Discord board (#server-status): the relay's and the regional nodes', ranked match servers left out."""
+ out=[]
+ for x in RELAY.server_list()+REGIONS.servers():
+  if x.get('match'):continue
+  p16=(x.get('public') or {}).get('1716');host=x.get('host') or PUBLIC_HOST;cls=server_class_of(x)
+  roster=x.get('roster');names=[r.get('name') for r in roster if isinstance(r,dict) and r.get('name')] if isinstance(roster,list) else list(x.get('names') or [])
+  out.append({'name':x.get('name') or 'AAC Server','map':map_title(x.get('map') or ''),'players':len(names) if isinstance(roster,list) else int(x.get('players') or 0),'maxPlayers':int(x.get('maxPlayers') or 24),
+              'country':x.get('country') or 'pl','playerNames':names,'password':bool(x.get('password')),'class':cls['class'],'classLabel':cls['label'],
+              'nativeAddress':f'{host}:{p16}' if host and isinstance(p16,int) else None})
+ return out
+DISCORD.start_board(_board_servers,ACCOUNTS.online,every=60)
 # Deploy migration: the account named in AAC_OWNER (e.g. zibi) gets the Owner role and the red "AAO285 DEV" mark at
 # start; written to the audit log once, when something changed.
 OWNER=os.environ.get('AAC_OWNER','').strip()
@@ -637,7 +657,8 @@ class Handler(SimpleHTTPRequestHandler):
       except ChatError as e:raise ReportError(e.status,str(e))
       names={u['id']:u['username'],target['id']:target['username']}
       evidence={'source':'dm','messages':[{**x,'from':names.get(x['from'],'?')} for x in ev]}
-     return self._json(200,REPORTS.submit(u,target,b.get('category'),b.get('kind'),b.get('details',''),evidence=evidence))
+     rep=REPORTS.submit(u,target,b.get('category'),b.get('kind'),b.get('details',''),evidence=evidence);DISCORD.player_report(rep)
+     return self._json(200,rep)
     except ReportError as e:return self._json(e.status,{'error':str(e)})
    if path=='/api/country':return self._json(200,{'country':ACCOUNTS.set_country(t,b.get('country'))})
    if path=='/api/password':ACCOUNTS.change_password(t,b.get('current'),b.get('password'));return self._json(200,{'ok':True})
@@ -692,7 +713,12 @@ class Handler(SimpleHTTPRequestHandler):
    origin=self.headers.get('Origin');host=self.headers.get('Host','')
    if (origin and urllib.parse.urlsplit(origin).netloc!=host) or 'application/json' not in (self.headers.get('Content-Type') or ''):return self._json(403,{'error':'Cross-site request refused'})
    u=ACCOUNTS.user(t);b=self._body();p=b.get('player');tag=b.get('tag');ip=self.headers.get('X-Real-IP') or self.client_address[0]
-   acts={'create':lambda:CLANS.create(u,tag,b.get('name'),b.get('description',''),bool(b.get('open')),b.get('country')),
+   def _create():
+    r=CLANS.create(u,tag,b.get('name'),b.get('description',''),bool(b.get('open')),b.get('country'))
+    c=CLANS.clans.get(str(tag or '').upper())
+    if c:DISCORD.clan_created(c,u['username'])
+    return r
+   acts={'create':_create,
     'invite':lambda:CLANS.invite(u,p),'revoke':lambda:CLANS.revoke(u,p),'accept':lambda:CLANS.accept(u,tag),'decline':lambda:CLANS.decline(u,tag),
     'request':lambda:CLANS.request(u,tag),'cancel':lambda:CLANS.cancel_request(u,tag),'approve':lambda:CLANS.answer(u,p,True),'reject':lambda:CLANS.answer(u,p,False),
     'leave':lambda:CLANS.leave(u),'kick':lambda:CLANS.kick(u,p),'role':lambda:CLANS.set_role(u,p,b.get('role')),'transfer':lambda:CLANS.transfer(u,p),
@@ -718,7 +744,9 @@ class Handler(SimpleHTTPRequestHandler):
    if method=='POST':
     if cross_site(self.headers):return self._json(403,{'error':'Cross-site request refused'})  # host names compared, so a proxy port does not matter
     b=self._body()
-    if not rest:return self._json(200,BUGS.submit(who(),b,ip))
+    if not rest:
+     r=BUGS.submit(who(),b,ip);bug=BUGS.get(r['id']) or r;DISCORD.bug_report(bug,(who() or {}).get('username'))
+     return self._json(200,r)
     u=ACCOUNTS.user(t)
     if rest=='seen':return self._json(200,BUGS.mark_seen(u))
     m=re.fullmatch(r'(\d+)/(comment|update)',rest)
@@ -817,7 +845,9 @@ class Handler(SimpleHTTPRequestHandler):
     if not TRACKER_KEY or not hmac.compare_digest(key,TRACKER_KEY):return self._json(403,{'error':'forbidden'})
     mk=self.headers.get('X-Match-Key','')
     if method=='GET':return self._json(200,MM.server_info(m.group(1),mk))
-    return self._json(200,MM.server_event(m.group(1),mk,self._body()))
+    ev=MM.server_event(m.group(1),mk,self._body())
+    if ev.get('status')=='finished':DISCORD.match_result(MM.data['matches'].get(m.group(1)) or {},MM._name)
+    return self._json(200,ev)
    if method=='GET' and path=='/api/stats/ranked':
     try:me=ACCOUNTS.user(t)['username']
     except AccountError:me=None

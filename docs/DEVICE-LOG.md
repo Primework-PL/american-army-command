@@ -3,6 +3,36 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-07 [MAC] 14:20: Discord for AAO285.gg built: layout script, backend posts, VDS script, docs (waits for the owner's bot token)
+- Owner (14:00): connect Discord to Claude Code and to the project, dedicated channels for the game and the community
+  (required, instead of a forum; a forum too, later), modelled on aao25.com but laid out better, friendly, America's Army feel.
+- Found: a Discord server "AAO285.gg" already exists (id 1566948590142881822, 9 members, invite qvRBXsCzH expires 2 Dec,
+  hard-coded in launcher.js, site footer, index, host page). No Discord application yet (oauth.json absent on the VDS),
+  the Claude Code Discord plugin has no token (~/.claude/channels/discord/ absent). aao25.com (403 for curl, read in
+  Chrome): SMF forum with Assist news/events/support (honor claims, AA/Assist/server support), feedback + bugs, AA general,
+  clans/matches/scrims, anti-cheat (hall of shame, background checks, ban appeals), mAAp project, AA3 maps, lounge,
+  games; their Discord "25Assist" has 667 members / 99 online. Shoutbox full of politics: our rules forbid it.
+- Built (work/input-probe): `discord_layout.py` (roles, 8 categories, 40 channels incl. 7 forums and 7 language channels,
+  permission presets, the ROE rules and the welcome text), `discord_setup.py` (idempotent REST build: roles, categories,
+  channels, forum tags, Community mode, one webhook per bot channel, permanent invite on #welcome, pins; dry run by
+  default; stdlib only), `discord_notify.py` (webhook queue + worker, live server board edited in place every minute
+  with online/offline lines, ranked results, PAC bans, announcements, maintenance, new clans, staff alerts: bugs,
+  player reports, review queue; re-reads outputs/discord.json within 30 s; no-op without it). Hooks in
+  serve-isolated.py (DISCORD, `_account_event` chained behind mail flows, `_board_servers` ticker), admin.py (announce),
+  pac.py (`discord` attr), maintenance.py (countdown). `deploy/vds/set-discord.sh` (token to /etc/aac/discord.env,
+  runs the build as aac, prints the invite). docs/DISCORD.md: layout table, what is posted where, the owner's 5 steps.
+- Tests: `test-discord.py` PASS (fake Discord API: dry run touches nothing, apply builds all, second run idempotent,
+  renamed emoji matched, Community refused -> text fallback, 429 retry; notify: board POST then PATCH, unchanged
+  not re-sent, 404 -> new message, every event embed, mentions off, 2000-char cut). test-reports, bugs, pac10, clans,
+  matchmaking, admin, maintenance, accounts, security, chat-api PASS. Smoke: backend started with a fake
+  discord.json, POST /api/bugs 200, no error in stderr.
+- Deployed: backend files + set-discord.sh rsync'ed to the VDS, aac-launcher restarted with aac-safe-restart (see below).
+- **Open for the owner** (docs/DISCORD.md §3): create the bot application (token, Message Content intent, invite with
+  Administrator, bot role above Command), run `/opt/aac/bin/set-discord.sh` on the VDS, `/discord:configure <token>`
+  on the MAC + pairing + allowlist, then the MAC swaps the invite in launcher/site/QR (task 25). Onboarding questions
+  (Soldier role, languages) in Server Settings. Web forum: later task.
+- Note: aac-score-preview.service was running on the VDS at 14:00 (memory says it stays stopped); left as found.
+
 ## 2026-11-07 [MAC] 12:55: match pages with the roster, clan buttons with icons, header shows Honor only, search box never gets the nick
 - Owner (voice note, 12:00): (1) Edit profile / Create clan / Invitations on the jacket without icons; (2) every match in
   Recent matches / Full history / Deathmatch must open and show who was on the server at that moment (flags, team, each

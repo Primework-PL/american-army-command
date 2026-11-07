@@ -614,7 +614,9 @@ class AdminConsole:
             mid=int(body.get('id'));hidden=bool(body.get('hidden',True));msg=self.chat.hide(mid,who,hidden)
             self.audit(who,'chat.hide' if hidden else 'chat.unhide',str(mid),{'name':msg.get('name'),'text':msg.get('text')},ip);return 200,{'ok':True},None
         if path=='/api/admin/chat/announce':
-            msg=self.chat.announce(body.get('text'));self.audit(who,'chat.announce','',{'text':msg['text']},ip);return 200,msg,None
+            msg=self.chat.announce(body.get('text'));self.audit(who,'chat.announce','',{'text':msg['text']},ip)
+            if getattr(self,'discord',None):self.discord.announce(msg['text'],by=who)
+            return 200,msg,None
         if path=='/api/admin/donation':
             msg=self.chat.donation(body.get('name',''),body.get('amount'),body.get('message',''),anonymous=bool(body.get('anonymous')))
             self.audit(who,'donation.record',body.get('name',''),{'amount':body.get('amount')},ip);return 200,msg,None

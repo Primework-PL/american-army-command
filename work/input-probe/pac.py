@@ -77,6 +77,9 @@ class Pac:
   if self.chat:
    try:self.chat.pac_ban(player,what)
    except Exception:pass
+  if getattr(self,'discord',None):
+   try:self.discord.pac_ban(player,what)
+   except Exception:pass
  def manual_ban(self,name,cheat,by,now=None):
   """Admin console: permanent ban for cheating, with the machine (last machine id PAC saw) and the chat line."""
   cheat=_clean(cheat,80).strip()

@@ -1,0 +1,215 @@
+"""Discord side of the launcher backend (docs/DISCORD.md): the live server board, ranked results, PAC bans, announcements,
+new clans, and the staff alerts (bug reports, player reports, accounts waiting for review).
+
+Everything goes through the webhooks discord_setup.py created, read from outputs/discord.json (mode 600): no gateway
+connection, no bot process, nothing to keep alive. Posts are queued and sent by one worker thread, so a slow Discord
+never delays a request; Discord's 429 answers are honoured. Not configured (no file, no webhooks) = every call is a
+cheap no-op, like Mail. The server board is one message the bot edits in place (webhook message edit), a new one is
+posted only when the old one is gone; its id is kept in the same file under "board".
+
+Keys (discord_layout.webhooks()): status, ranked, anticheat, announcements, patch_notes, clans, bugs, dev_log, staff.
+"""
+import hashlib,json,os,queue,threading,time,urllib.request,urllib.error
+
+API='https://discord.com/api/v10'
+OLIVE,GOLD,RED,BLUE,GREY,GREEN=0x4B5320,0xC9A227,0xB22222,0x3498DB,0x95A5A6,0x2ECC71
+FLAGS={'pl':'🇵🇱','us':'🇺🇸','de':'🇩🇪','nl':'🇳🇱','cz':'🇨🇿','hr':'🇭🇷','es':'🇪🇸','fr':'🇫🇷','gb':'🇬🇧','uk':'🇬🇧'}
+def flag(cc):
+    cc=str(cc or '').lower()
+    return FLAGS.get(cc) or (''.join(chr(0x1F1E6+ord(c)-97) for c in cc) if len(cc)==2 and cc.isalpha() else '🏳️')
+def ts(t,style='R'):return f'<t:{int(t)}:{style}>'
+def cut(s,n):
+    s=str(s or '')
+    return s if len(s)<=n else s[:n-1]+'…'
+
+class Discord:
+    def __init__(self,path,base_url='https://play.aao285.gg',log=print,transport=None,clock=time.time,worker=True):
+        self.path=str(path);self.base=base_url.rstrip('/');self.log=log;self.clock=clock
+        self.transport=transport or self._http;self.q=queue.Queue();self.lock=threading.Lock()
+        self.cfg={};self.sent=0;self.failed=0;self.last_error=None;self._board_hash={};self._seen_servers=None
+        self.reload()
+        self.worker=None
+        if worker:self.worker=threading.Thread(target=self._run,name='discord',daemon=True);self.worker.start()
+    # ---- config ----
+    def reload(self):
+        try:self.cfg=json.load(open(self.path)) if os.path.exists(self.path) else {}
+        except Exception as e:self.log('discord: config unreadable',repr(e),flush=True);self.cfg={}
+        self.cfg.setdefault('webhooks',{});self.cfg.setdefault('board',{})
+        try:self._mtime=os.stat(self.path).st_mtime
+        except OSError:self._mtime=None
+        self._checked=self.clock();return self.cfg
+    def _maybe_reload(self):
+        """discord_setup.py (set-discord.sh on the VDS) rewrites the file: pick it up within 30 s, no restart."""
+        now=self.clock()
+        if now-getattr(self,'_checked',0)<30:return
+        self._checked=now
+        try:mt=os.stat(self.path).st_mtime
+        except OSError:mt=None
+        if mt!=self._mtime:
+            board=self.cfg.get('board');self.reload()
+            if board and not self.cfg.get('board'):self.cfg['board']=board  # keep the board message ids we already know
+    def configured(self,key=None):
+        self._maybe_reload();w=self.cfg.get('webhooks') or {}
+        return bool(w) if key is None else bool((w.get(key) or {}).get('token'))
+    def status(self):
+        """For the admin console: what is wired, what was sent."""
+        return {'configured':self.configured(),'webhooks':sorted(self.cfg.get('webhooks',{})),'invite':self.cfg.get('invite'),'sent':self.sent,'failed':self.failed,'lastError':self.last_error,'queued':self.q.qsize()}
+    def _url(self,key,message_id=None):
+        self._maybe_reload();w=self.cfg['webhooks'].get(key) or {}
+        if not w.get('token'):return None
+        u=f"{API}/webhooks/{w['id']}/{w['token']}"
+        return u+f'/messages/{message_id}' if message_id else u+'?wait=true'
+    # ---- transport ----
+    @staticmethod
+    def _http(method,url,body):
+        req=urllib.request.Request(url,data=json.dumps(body).encode() if body is not None else None,method=method,headers={'Content-Type':'application/json','User-Agent':'AAO285Bot (https://aao285.gg, 1.0)'})
+        try:
+            with urllib.request.urlopen(req,timeout=20) as r:raw=r.read();return r.status,(json.loads(raw) if raw else None)
+        except urllib.error.HTTPError as e:
+            raw=e.read()
+            try:return e.code,json.loads(raw) if raw else None
+            except ValueError:return e.code,None
+        except Exception as e:return 0,{'error':repr(e)}
+    def _send(self,job):
+        for attempt in range(4):
+            status,j=self.transport(job['method'],job['url'],job['body'])
+            if status==429:time.sleep(min(10,float((j or {}).get('retry_after') or 1))+0.2);continue
+            if status in (200,201,204):self.sent+=1;return j
+            if status==404 and job.get('on404'):job['on404']();return None
+            self.failed+=1;self.last_error=f"{status} {json.dumps(j)[:200] if j else ''}";self.log('discord: post failed',job['key'],self.last_error,flush=True);return None
+        self.failed+=1;self.last_error='429 after retries';return None
+    def _run(self):
+        while True:
+            job=self.q.get()
+            try:
+                r=self._send(job)
+                if r is not None and job.get('then'):job['then'](r)
+            except Exception as e:self.log('discord: worker error',repr(e),flush=True)
+            finally:self.q.task_done()
+    def flush(self,timeout=5):
+        """Tests and shutdown: wait until the queue is sent."""
+        end=time.time()+timeout
+        while not self.q.empty() and time.time()<end:time.sleep(0.02)
+        if self.worker is None:
+            while not self.q.empty():
+                job=self.q.get();r=self._send(job)
+                if r is not None and job.get('then'):job['then'](r)
+    # ---- posting ----
+    def post(self,key,content=None,embeds=None,username=None,then=None):
+        """Queue one message on the webhook `key`. Returns True when queued (configured), False when not."""
+        url=self._url(key)
+        if not url:return False
+        body={'allowed_mentions':{'parse':[]}}
+        if content:body['content']=cut(content,2000)
+        if embeds:body['embeds']=embeds[:10]
+        if username:body['username']=username
+        self.q.put({'key':key,'method':'POST','url':url,'body':body,'then':then});return True
+    def edit_or_post(self,key,name,embeds,content=None):
+        """One message per (key, name) that is edited in place; the id lives in the config file under "board"."""
+        if not self._url(key):return False
+        body={'allowed_mentions':{'parse':[]},'embeds':embeds[:10],'content':cut(content,2000) if content else ''}
+        mid=(self.cfg['board'].get(key) or {}).get(name)
+        def remember(r):
+            if isinstance(r,dict) and r.get('id'):
+                with self.lock:self.cfg['board'].setdefault(key,{})[name]=r['id'];self._save()
+        def gone():
+            with self.lock:self.cfg['board'].get(key,{}).pop(name,None);self._save()
+            self.q.put({'key':key,'method':'POST','url':self._url(key),'body':body,'then':remember})
+        if mid:self.q.put({'key':key,'method':'PATCH','url':self._url(key,mid),'body':body,'on404':gone})
+        else:self.q.put({'key':key,'method':'POST','url':self._url(key),'body':body,'then':remember})
+        return True
+    def _save(self):
+        try:
+            tmp=self.path+'.tmp';json.dump(self.cfg,open(tmp,'w'),indent=1);os.chmod(tmp,0o600);os.replace(tmp,self.path)
+        except Exception as e:self.log('discord: config save failed',repr(e),flush=True)
+    # ---- the live server board ----
+    def server_board(self,servers,online=None,force=False):
+        """servers: rows like /api/servers (name, map, players, maxPlayers, country, playerNames, class/classLabel,
+        nativeAddress). Edits the board when something changed (or every 10 minutes, so "updated" stays honest) and
+        announces servers that appeared or disappeared since the last call."""
+        if not self.configured('status'):return False
+        rows=[s for s in servers if not s.get('match')]
+        rows.sort(key=lambda s:(-int(s.get('players') or 0),str(s.get('name'))))
+        lines=[];total=0
+        for s in rows[:20]:
+            n=int(s.get('players') or 0);total+=n
+            names=[str(x) for x in (s.get('playerNames') or [])][:12]
+            who=(' · '+', '.join(names)+(' …' if len(s.get('playerNames') or [])>12 else '')) if names else ''
+            dot='🟢' if n else '⚪';lock=' 🔒' if s.get('password') else ''
+            cls='' if s.get('class') in (None,'official') else f" ({s.get('classLabel') or s.get('class')})"
+            lines.append(f"{dot} {flag(s.get('country'))} **{cut(s.get('name'),48)}**{cls}{lock}\n{cut(s.get('map') or '?',32)} · **{n} / {int(s.get('maxPlayers') or 0)}**"+(f" · `{s['nativeAddress']}`" if s.get('nativeAddress') else '')+who)
+        if not rows:lines.append('No server is published right now.')
+        desc='\n\n'.join(lines)
+        now=int(self.clock())
+        emb={'title':'AAO285.gg — live servers','url':self.base,'color':GREEN if total else GREY,'description':cut(desc,4000),
+             'fields':[{'name':'Players in game','value':str(total),'inline':True}]+([{'name':'Online (launcher + game)','value':str(online),'inline':True}] if online is not None else []),
+             'footer':{'text':'Join from the browser or the launcher · play.aao285.gg'},'timestamp':time.strftime('%Y-%m-%dT%H:%M:%SZ',time.gmtime(now))}
+        key=hashlib.sha1(json.dumps([lines,online]).encode()).hexdigest()
+        last=self._board_hash.get('status')
+        if not force and last and last[0]==key and now-last[1]<600:return False
+        self._board_hash['status']=(key,now)
+        self.edit_or_post('status','servers',[emb],content=f'Updated {ts(now)}')
+        names={str(s.get('name')) for s in rows}
+        if self._seen_servers is not None:
+            for n in sorted(names-self._seen_servers):self.post('status',f'🟢 **{cut(n,60)}** is online.')
+            for n in sorted(self._seen_servers-names):self.post('status',f'⚫ **{cut(n,60)}** went offline.')
+        self._seen_servers=names
+        return True
+    def start_board(self,servers_fn,online_fn=None,every=60):
+        """Background ticker: calls servers_fn() (and online_fn()) every `every` seconds and refreshes the board."""
+        if not self.configured('status'):return None
+        def tick():
+            while True:
+                try:self.server_board(servers_fn(),online_fn() if online_fn else None)
+                except Exception as e:self.log('discord: board error',repr(e),flush=True)
+                time.sleep(every)
+        t=threading.Thread(target=tick,name='discord-board',daemon=True);t.start();return t
+    # ---- events from the backend ----
+    def announce(self,text,by=None):
+        return self.post('announcements',embeds=[{'title':'📢 Announcement','description':cut(text,4000),'color':GOLD,'footer':{'text':'Command · '+(by or 'staff')}}])
+    def patch_notes(self,version,text,url=None):
+        return self.post('patch_notes',embeds=[{'title':f'🧾 {cut(version,80)}','url':url or self.base+'/download','description':cut(text,4000),'color':BLUE}])
+    def dev_log(self,text,by=None):
+        return self.post('dev_log',content=cut(text,2000),username=by)
+    def match_result(self,m,name_of):
+        """A finished ranked match (matchmaking.py `m` after _finish). name_of(uid) -> player name."""
+        if m.get('status')!='finished' or not m.get('result'):return False
+        res=m['result'];score=res.get('score') or [0,0];winner=res.get('winner');elo=m.get('elo') or {}
+        def side(i):
+            out=[]
+            for u in m['teams'][i]:
+                d=elo.get(u);st=(res.get('stats') or {}).get(u) or {}
+                kd=f" {st.get('kills','-')}/{st.get('deaths','-')}" if 'kills' in st else ''
+                out.append(f"{'🏅 ' if winner==i and u==m['teams'][i][0] else ''}{name_of(u)}{kd} ({'+' if (d or 0)>0 else ''}{d if d is not None else '?'})")
+            return '\n'.join(out) or '-'
+        verdict='Draw' if winner is None else f"Team {'A' if winner==0 else 'B'} wins"
+        emb={'title':f"🏆 Ranked {m.get('mode','?')} · {m.get('map') or '?'} · {score[0]} : {score[1]}",'url':f"{self.base}/tracker",'color':GOLD if winner is not None else GREY,
+             'description':f"{verdict} · {m.get('region') or ''} · {res.get('reason','finished')}",
+             'fields':[{'name':'Team A'+(' 🏆' if winner==0 else ''),'value':cut(side(0),1000),'inline':True},{'name':'Team B'+(' 🏆' if winner==1 else ''),'value':cut(side(1),1000),'inline':True}],
+             'footer':{'text':f"Match #{m.get('id')} · season {m.get('season','?')} · name kills/deaths (Elo change)"}}
+        return self.post('ranked',embeds=[emb])
+    def pac_ban(self,player,what,days=None):
+        return self.post('anticheat',embeds=[{'title':'🛡️ PAC Anticheat','description':f"**{cut(player,40)}** was banned {'permanently' if not days else f'for {days} days'}.\n{cut(what,200)}",'color':RED,
+                                              'footer':{'text':'Appeals: the ban-appeals forum, one post.'}}])
+    def clan_created(self,clan,leader):
+        return self.post('clans',embeds=[{'title':f"🏳️ New clan: [{clan.get('tag')}] {cut(clan.get('name'),60)}",'url':f"{self.base}/tracker?clan={clan.get('tag')}",
+                                          'description':cut(clan.get('description') or '',500),'color':OLIVE,
+                                          'fields':[{'name':'Leader','value':cut(leader,40),'inline':True},{'name':'Country','value':flag(clan.get('country'))+' '+str(clan.get('country') or '-').upper(),'inline':True},
+                                                    {'name':'Joining','value':'open' if clan.get('open') else 'by invitation','inline':True}]+([{'name':'Discord','value':clan['discord']}] if clan.get('discord') else [])}])
+    # staff alerts
+    def bug_report(self,bug,reporter=None):
+        return self.post('staff',embeds=[{'title':f"🐛 Bug #{bug.get('id')} · {cut(bug.get('category'),20)} · {cut(bug.get('title'),100)}",'url':f"{self.base}/admin/#bugs",
+                                          'description':cut(bug.get('description') or '',800),'color':BLUE,
+                                          'fields':[{'name':'From','value':cut(reporter or bug.get('reporter') or 'guest',40),'inline':True},{'name':'Platform','value':cut((bug.get('diagnostics') or {}).get('platform') or bug.get('platform') or '-',40),'inline':True}]}])
+    def player_report(self,r):
+        return self.post('staff',embeds=[{'title':f"🚩 Report #{r.get('id')} · {cut(r.get('category'),20)}"+(f" ({r.get('kind')})" if r.get('kind') else '')+f" · {cut(r.get('target'),40)}",'url':f"{self.base}/admin/#reports",
+                                          'description':cut(r.get('details') or '',800),'color':RED,
+                                          'fields':[{'name':'Reported by','value':cut(r.get('reporter') or '?',40),'inline':True},{'name':'Evidence','value':'attached' if r.get('evidence') else '-','inline':True}]}])
+    def account_event(self,name,user,info):
+        """Chained behind mail_flows: new accounts waiting for staff review, and PAC/review decisions."""
+        if name=='review.pending':
+            return self.post('staff',embeds=[{'title':f"🪖 Account waiting for review: {cut(user.get('username'),40)}",'url':f"{self.base}/admin/#accounts",'color':GOLD,
+                                              'fields':[{'name':'Country','value':flag(user.get('country'))+' '+str(user.get('country') or '-').upper(),'inline':True},{'name':'Email','value':'confirmed' if (user.get('email') or {}).get('verified') else 'unconfirmed','inline':True}]}])
+        return False
+    def maintenance(self,text,at=None):
+        return self.post('announcements',embeds=[{'title':'🔧 Maintenance','description':cut(text,1000)+(f"\nServers restart {ts(at)} ({ts(at,'t')})" if at else ''),'color':GREY}])

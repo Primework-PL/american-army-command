@@ -67,6 +67,8 @@ tracker, server classes (Official / Authorized / Unauthorized / Modded; only the
   settings, game files downloaded once, Android APK 1.0.0, iPhone home-screen app (Join fixed).
 - **Website**: hero, servers, tracker, legal pages, footer with Discord QR, OG images with the AAO285 logo, 8 languages
   (EN-US/EN-UK, PL, DE, NL, CS, HR, ES, FR) everywhere on play and the site (admin EN/PL).
+- **Discord** (docs/DISCORD.md): server layout built by `discord_setup.py` (HQ, live board, barracks, support forums, languages, staff),
+  backend posts through webhooks (`discord_notify.py`); waits for the owner's bot token (7 Nov 2026).
 - **Security**: CSRF check on all POSTs, sign-in backoff, relay limits, CSP/headers, nightly backups, fail2ban.
 
 ## 5. Owner's standing decisions (follow them)
