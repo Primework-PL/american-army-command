@@ -99,7 +99,7 @@ What happens now:
 | Launcher Settings over the game: Resolution | saved, message "The game switches to W × H the next time you join" (the back buffer size is set when the engine starts) |
 | Resolution above 1920x1080 at the next start | the virtual display grows to the ini's FullscreenViewportX/Y, the mode is offered, the game starts at that size |
 | Game's own Display page: Full Screen unchecked | SetRes runs fullscreen (the browser engine has no window mode, logged `[launcher] SetRes ... windowed -> fullscreen`); the game shows "Accept these settings?" and restores |
-| Game's own Display page: another resolution | SetRes keeps the size (no modes on the released adapter), the game restores; the launcher says "In the browser the resolution is set in Settings > Video" |
+| Game's own Display page: another resolution | since 7 Nov 2026 (OWNER-TASKS 34): the released adapter still answers the mode queries, SetRes runs the device Reset, the engine really switches (SIZE message, canvas aspect follows); the game's "Accept these settings?" (Keep / Restore, 10 s) works; a size the game keeps is saved into the launcher's Resolution setting 12 s later (toast "saved for the next join as well") |
 | Console `setres WxH[f|w]`, `fullscreen`, `set ini:Engine.Engine.RenderDevice D3DDrv...` | no effect on the running game, no stop; a saved RenderDevice is fixed at the next start |
 | Console `relaunch` | `ShellExecuteW` is not emulated: the console command fails, the game keeps running |
 | Fullscreen button / F11 while playing | browser fullscreen only; the canvas scales, the engine is not touched |

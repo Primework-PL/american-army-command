@@ -3,6 +3,27 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-07 [MAC] 10:40: task 34, browser engine (macOS / Linux / web): the game's own resolution page now really switches (live)
+
+- Cause: D3D9Drv's SetRes enumerates display modes on the IDirect3D9 it has already Released; since 4 Nov that object
+  answered "0 modes" (the fix for the heap blow-up), so every in-game resolution change kept the old size and the launcher
+  said "set it in Settings > Video, next join". Now (direct3d9.mjs) the released object still answers the read-only
+  adapter queries (mode count / list, display mode, format checks, caps) from the same tables; it stays released
+  (reviving it broke the start path on 4 Nov), CreateDevice on it still fails. SetRes then runs the device Reset that
+  rebuilds the backend at the new size (e41c5a6, 3 Nov).
+- Launcher: a SIZE change while playing that lasts 12 s (the game's "Accept these settings?" countdown is 10 s) is saved
+  into the Resolution setting (toast "Resolution W x H saved for the next join as well"); the old "In the browser the
+  resolution is set in Settings > Video" toast is gone. Launcher Settings > Video > Resolution over a running game stays
+  "at the next join": console `setres WxHx32` (both routes) is still not handled by the browser viewport (exec result 0,
+  no "Enter SetRes" line) - open, small.
+- Test (headless Chrome, local launcher 8767, free roam Urban Assault, WebGPU): Esc > Settings > game's own page >
+  Resolution 1280x800 -> "Enter SetRes: 1280x800", SIZE 1280x800, canvas 1280/800, "Accept these settings?" with
+  Keep / Restore, 38 fps, no stop; restore -> 1024x768 again, clean. Screenshot in the session scratch (own-2.jpg).
+  Console scenario (setres / fullscreen / set ini RenderDevice / 3024x1964): no effect, no stop (as before).
+- Deployed to the VDS by scp (static files: direct3d9.mjs, launcher.js; no restart). Owner: on the Mac, in the game
+  Esc > Settings > game's own settings > Video > Resolution, pick one, Keep - the picture should switch at once.
+- Windows native ArmyOps.exe (SetRes "Critical Error", minimize freeze) stays with the PC.
+
 ## 2026-11-07 [MAC] 09:50: launcher Downloads text from latest.json + stable.json (live); download page checked in Chrome
 
 - launcher.js liveDownloadMeta(): "Windows v0.3.4 118 MB · macOS v0.3.5 113 MB · Linux v0.3.6 122 MB" is built from
