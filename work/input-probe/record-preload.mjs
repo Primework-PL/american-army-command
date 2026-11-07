@@ -1,6 +1,7 @@
 // Record preload lists (preload/<Map>.json): open each map in free roam in a Chrome with remote debugging, wait until
 // the game runs, and save the game-file pages the engine read, in first-use order (window.aaPages -> 'pages' reply).
-// Usage: node record-preload.mjs [--origin http://127.0.0.1:8767] [--cdp 9333] [--force] Map1 Map2 ... | --all
+// Usage: AAC_TEST_USER=.. AAC_TEST_PASS=.. node record-preload.mjs [--origin http://127.0.0.1:8767] [--cdp 9333] [--force] Map1 Map2 ... | --all
+//   (AAC_TEST_USER/PASS: a throwaway account on that launcher; the page shows the sign-in window first since 4 Nov)
 // --all records every map of the free-roam list that has no list yet. A map that does not reach the running game
 // within 4 minutes is skipped. Lists are written next to this script.
 import fs from 'node:fs';import path from 'node:path';import {fileURLToPath} from 'node:url';
@@ -16,6 +17,10 @@ async function record(map){
  try{
   await send('Emulation.setDeviceMetricsOverride',{width:1280,height:800,deviceScaleFactor:1,mobile:false},sessionId);
   await send('Page.navigate',{url:origin+'/launcher.html?renderer=webgl&audio=0#training'},sessionId);await sleep(3500);
+  // play gate (owner, 4 Nov): the launcher shows the sign-in window first; sign in with AAC_TEST_USER / AAC_TEST_PASS
+  if(process.env.AAC_TEST_USER){const gated=await ev(`!!document.getElementById('authName')?.offsetParent`);
+   if(gated){await ev(`(()=>{document.getElementById('authName').value=${JSON.stringify(process.env.AAC_TEST_USER)};document.getElementById('authPass').value=${JSON.stringify(process.env.AAC_TEST_PASS||'')};document.getElementById('authSubmit').click();})()`);await sleep(4000);
+    await send('Page.navigate',{url:origin+'/launcher.html?renderer=webgl&audio=0#training'},sessionId);await sleep(3500);}}
   await ev(`(()=>{const b=[...document.querySelectorAll('[data-hub],button,a')].find(x=>/training/i.test(x.dataset?.hub||'')||x.textContent.trim().toLowerCase()==='training');b&&b.click();})()`);await sleep(1500);
   await ev(`(()=>{const b=[...document.querySelectorAll('#trainingNav button')].find(x=>/free roam/i.test(x.textContent));b&&b.click();})()`);await sleep(1500);
   const ok=await ev(`(()=>{const q=document.querySelector('.fr-search');q.value=${JSON.stringify(map)};q.dispatchEvent(new Event('input'));const c=[...document.querySelectorAll('.fr-card')].find(c=>c.querySelector('.fr-file')?.textContent===${JSON.stringify(map)});c&&c.click();return !!c;})()`);

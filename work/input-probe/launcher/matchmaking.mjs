@@ -11,7 +11,7 @@
 export const MM_LANGS=['en','pl','de','nl','cs','hr','es','fr'];
 const MAP_TITLES={Urban_Assault:'Urban Assault',SFSnakePlain:'SF Snake Plain',Tunnel:'Collapsed Tunnel',Insurgent_Camp:'Insurgent Camp',Pipeline:'Pipeline',Rummage:'Rummage',
  Radio_Tower:'Radio Tower',Bridge:'Bridge Crossing',Weapons_Cache:'Weapons Cache',MOUT_McKenna:'MOUT McKenna',HQ_Raid:'HQ Raid',JRTC_Farm:'JRTC Farm Raid',SFDockside:'SF Dockside',
- FLS:'FLS Assault',Mountain_Pass:'Mountain Pass',Pool_day:'Pool Day'};
+ FLS:'FLS Assault',Mountain_Pass:'Mountain Pass',Pool_day:'Pool Day',Pball:'Pball',BigRoom:'Big Room',Bunker:'Bunker',GlassKillhouse:'Glass Killhouse',Depot_Cruchot:'Depot',Capitol_Building_Maccam912:'Capitol Building',Office_Ambush_Overburned:'Office Ambush',Army_Raid:'Army Raid',Breakdown:'Breakdown',Insanity:'Insanity',Residence26P:'Residence 26P'};
 export const mapTitle=m=>MAP_TITLES[m]||String(m||'').replace(/_/g,' ');
 const SVG='http://www.w3.org/2000/svg';
 // Level insignia (our own style): a hexagonal shield in the tier colour with the level number, a progress ring to the

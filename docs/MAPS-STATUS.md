@@ -56,6 +56,17 @@ What was fixed for the maps that failed before (sweeps of 2026-11-03):
 | SF Pipeline | Pipeline_SF | sf | works (95 fps headless) | - |
 | Pool Day ([mAAp], community) | Pool_day | mp | works (~330 fps headless) | verified (fresh join, 1v1: spawn, rounds, deaths) |
 | Radio Tower | Radio_Tower | mp | works (307 fps headless) | verified (join/travel, spawn) |
+| Pball (community) | Pball | mp | works (55 fps headless, 7 Nov, machine at load 5-18) | not verified (7 Nov: the MAC at load 18, browser clients could not join any server; rerun on a quiet machine) |
+| Big Room (community) | BigRoom | mp | works (71 fps headless, 7 Nov, machine at load 5-18) | not verified (7 Nov: the MAC at load 18, browser clients could not join any server; rerun on a quiet machine) |
+| Bunker (community) | Bunker | mp | works (50 fps headless, 7 Nov, machine at load 5-18) | not verified (7 Nov: the MAC at load 18, browser clients could not join any server; rerun on a quiet machine) |
+| Glass Killhouse (community) | GlassKillhouse | mp | works (15 fps headless, 7 Nov, machine at load 5-18) | not verified (7 Nov: the MAC at load 18, browser clients could not join any server; rerun on a quiet machine) |
+| Depot (Cruchot, community) | Depot_Cruchot | mp | works (113 fps headless, 7 Nov, machine at load 5-18) | not verified (7 Nov: the MAC at load 18, browser clients could not join any server; rerun on a quiet machine) |
+| Capitol Building (Maccam912, community) | Capitol_Building_Maccam912 | mp | works (53 fps headless, 7 Nov, machine at load 5-18) | not verified (7 Nov: the MAC at load 18, browser clients could not join any server; rerun on a quiet machine) |
+| Office Ambush (Overburned, community) | Office_Ambush_Overburned | mp | works (20 fps headless, 7 Nov, machine at load 5-18) | not verified (7 Nov: the MAC at load 18, browser clients could not join any server; rerun on a quiet machine) |
+| Army Raid (community) | Army_Raid | mp | works (9 fps headless, 7 Nov, machine at load 5-18) | not verified (7 Nov: the MAC at load 18, browser clients could not join any server; rerun on a quiet machine) |
+| Breakdown (community) | Breakdown | mp | works (18 fps headless, 7 Nov, machine at load 5-18) | not verified (7 Nov: the MAC at load 18, browser clients could not join any server; rerun on a quiet machine) |
+| Insanity (community) | Insanity | mp | works (5 fps headless, 7 Nov, machine at load 5-18) | not verified (7 Nov: the MAC at load 18, browser clients could not join any server; rerun on a quiet machine) |
+| Residence 26P (community) | Residence26P | mp | works (7 fps headless, 7 Nov, machine at load 5-18) | not verified (7 Nov: the MAC at load 18, browser clients could not join any server; rerun on a quiet machine) |
 | Recruiting Station | Recruiting_Station | mp | works (31 fps headless) | - |
 | River Basin | River_Basin | mp | works (106 fps headless) | - |
 | Rummage | Rummage | mp | works (33 fps headless) | verified (join/travel, spawn) |
@@ -103,3 +114,15 @@ What was fixed for the maps that failed before (sweeps of 2026-11-03):
 | Vehicle Training: Gunner | Vehicle_Training_Gunner | training | works (26 fps headless) | - |
 | Weapons Familiarization | Weapons_Fam | training | works (15 fps headless) | - |
 | Camp Mackall | camp_mackall | training | works (27 fps headless) | - |
+
+## Community maps from the owner's archive (OWNER-TASKS 22, 7 Nov 2026, MAC)
+
+Fifteen small maps were extracted from `04-Mapy-spolecznosci` (Battlecommunity maps 1.rar, "1a-Over write maps and 7
+new ones.rar"), staged in the local game root with generic briefings ("SITUATION: Kill all of the enemy.") and started in
+browser free roam through the local launcher (record-preload.mjs, headless Chrome, SwiftShader). Eleven load and run (rows
+above; preload lists `preload/<Map>.json`, thumbnails `<slug>.jpg` in launcher/admin/site assets, 256x256 from the
+free-roam view). The four krustyklown CQB maps (fx_cqb_quickdraw / bloodbath / tunnel_war / snowglobe) stop the
+translated engine at init ("Engine init boundary: ORIGINAL_CPP_EXCEPTION" after repeated opens of `<map>.int`); an empty
+`System/<map>.int` did not help; they are left out. Not mirrored to the VDS yet: the game-root step (maps + briefings +
+files.json / raw-files.json + pac manifest) is in DEVICE-LOG 2026-11-07 [MAC] "community maps" for the PC.
+

@@ -47,6 +47,13 @@ MAPS={'Urban_Assault':'confirmed','SFSnakePlain':'confirmed',
       'Tunnel':'confirmed','Insurgent_Camp':'confirmed','Pipeline':'confirmed','Rummage':'confirmed','Radio_Tower':'confirmed',
       'Bridge':'confirmed','Weapons_Cache':'confirmed','MOUT_McKenna':'confirmed','HQ_Raid':'confirmed','JRTC_Farm':'confirmed',
       'SFDockside':'confirmed','FLS':'confirmed','Mountain_Pass':'confirmed','Pool_day':'confirmed'}
+# 7 Nov (MAC, OWNER-TASKS 22): eleven small community maps from the owner's archive load and run in browser free roam
+# (preload lists recorded, thumbnails); the dedicated-server duel could not be verified that day (the MAC was at load 18,
+# where browser clients cannot join at all) - 'testing' until a quiet-machine duel run confirms them. Not in any pool yet:
+# the owner picks the 1v1 additions after that run (candidates by size: Pball, BigRoom, Bunker, GlassKillhouse,
+# Depot_Cruchot, Capitol_Building_Maccam912, Office_Ambush_Overburned).
+MAPS.update({m:'testing' for m in ('Pball','BigRoom','Bunker','GlassKillhouse','Depot_Cruchot','Capitol_Building_Maccam912',
+      'Office_Ambush_Overburned','Army_Raid','Breakdown','Insanity','Residence26P')})
 # 1v1 (owner, 4 Nov): small maps only; SF Snake Plain (big co-op map with bots) is out, MOUT McKenna in, Pool Day 8th.
 TEAM_POOL=['Urban_Assault','Bridge','Weapons_Cache','MOUT_McKenna','HQ_Raid','JRTC_Farm','SFDockside','FLS','Mountain_Pass']
 POOLS={'1v1':['Urban_Assault','MOUT_McKenna','Tunnel','Insurgent_Camp','Pipeline','Rummage','Radio_Tower','Pool_day'],

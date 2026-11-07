@@ -1489,7 +1489,7 @@ async function startGame(srv){
   if(data.status==='RENDERER'){window.aaRenderer=data.renderer;return;}
   if(data.status==='GAMMA'){applyGamma(data);return;}
   if(data.status==='RUNNING'){$('#progressText').textContent=t('startingEngine');return;}
-  if(data.status==='SIZE'){const was=gameSize;gameSize={width:data.width,height:data.height};$('#screen').style.aspectRatio=data.width+'/'+data.height;if(gameRunning&&(was.width!==data.width||was.height!==data.height))gameSizeChanged(data.width,data.height);return;}
+  if(data.status==='SIZE'){gameSize={width:data.width,height:data.height};$('#screen').style.aspectRatio=data.width+'/'+data.height;return;}
   if(data.status==='LIVE'){if(!gameRunning)engineLive();trySkipEngineIntro();setGameStatus(data.ticksPerSecond);return;}
   if(data.status==='LIVE_STOPPED'||data.status==='FAIL'){if(!gameRunning)showGame();const msg=t('stopped')+': '+String(data.error||'');$('#gameStatus').classList.add('stopped');$('#gameStatus').textContent=msg.slice(0,120);
    stopDownloadTimer();$('#progressText').textContent=t('stopped');$('#progressDetail').textContent=msg.slice(0,300);$('#progressDetail').classList.remove('hidden');}
@@ -1503,7 +1503,7 @@ async function startGame(srv){
  const joinOptions=srv.joinPassword?'?password='+srv.joinPassword.replace(/[?#\s]/g,''):'';
  // Regional server (docs/REGIONS.md): the game socket goes to that node's relay with a ticket that names this account there.
  let netTicket='';if(srv.relay&&me){try{netTicket=(await api('net-ticket')).ticket||'';}catch(e){toast(t('errSessionExpired'));return;}}
- worker.postMessage({canvas:offscreen,live:true,relay:srv.relay||'',netTicket,serverName:String(srv?.name||'').slice(0,80),preloadMap:srv.mapPackage||(devMap?String(devMap).split('?')[0]:''),audio:new URLSearchParams(location.search).get('audio')!=='0',map:devMap?devMap+joinOptions:devMap,ini,renderer:new URLSearchParams(location.search).get('renderer')||autoRenderer(s.renderer),fpsLimit:s.fpsLimit==='auto'?0:Number(s.fpsLimit)},[offscreen]);
+ worker.postMessage({canvas:offscreen,live:true,relay:srv.relay||'',netTicket,serverName:String(srv?.name||'').slice(0,80),preloadMap:srv.mapPackage||(devMap?String(devMap).split('?')[0]:''),audio:new URLSearchParams(location.search).get('audio')!=='0',map:devMap?devMap+joinOptions:devMap,ini,renderer:new URLSearchParams(location.search).get('renderer')||autoRenderer(s.renderer),fpsLimit:s.fpsLimit==='auto'?0:Number(s.fpsLimit),displayPaced:MOBILE},[offscreen]);
  presence('game');}
 let selectedTarget=null;
 
@@ -2226,16 +2226,13 @@ function gameDisplayChange(a,b){if(!gameRunning||MOBILE)return;
   if(b.displayMode==='fullscreen'&&!document.fullscreenElement){try{const r=$('#game').requestFullscreen?.();r?.catch?.(()=>toast(t('fsBlocked')));}catch{toast(t('fsBlocked'));}}
   else if(b.displayMode!=='fullscreen'&&document.fullscreenElement)document.exitFullscreen?.().catch(()=>{});}
  if(String(a.resolution)!==String(b.resolution))toast(t('resNextJoin',{r:b.resolution==='ini'?t('from_armyops_ini'):String(b.resolution).replace('x',' × ')}));}
-// The game's own Display page (Esc > Settings > Game's own settings > Video) and the console's setres really switch
-// since 7 Nov 2026 (OWNER-TASKS 34): D3D9Drv's SetRes finds the display modes again and the device Reset rebuilds the
-// back buffer, the SIZE message carries the new size. When the game keeps it (its "Accept these settings?" countdown
-// is 10 s), the launcher's own Resolution setting follows, so the next join starts at that size too.
-Object.assign(EXTRA,{resKept:{en:'Resolution {r} saved for the next join as well.',pl:'Rozdzielczość {r} zapisana także na następne dołączenie.',de:'Auflösung {r} auch für den nächsten Beitritt gespeichert.',nl:'Resolutie {r} ook opgeslagen voor de volgende keer meedoen.',cs:'Rozlišení {r} uloženo i pro příští připojení.',hr:'Razlučivost {r} spremljena i za sljedeće pridruživanje.',es:'Resolución {r} guardada también para la próxima entrada.',fr:'Résolution {r} enregistrée aussi pour la prochaine partie.'}});
-let sizeSyncTimer=0;
-function gameSizeChanged(w,h){if(MOBILE)return;clearTimeout(sizeSyncTimer);sizeSyncTimer=setTimeout(async()=>{if(!gameRunning||gameSize.width!==w||gameSize.height!==h)return;
- const s=localSettings(),res=w+'x'+h;if(s.resolution==='ini'||resolveRes(s.resolution)===res||!RESOLUTIONS.includes(res)&&res!==screenRes())return;
- try{if(me){await api('settings',{resolution:res});await refreshMe();}else localStorage.setItem('aaSettings',JSON.stringify({...JSON.parse(localStorage.getItem('aaSettings')||'{}'),resolution:res}));toast(t('resKept',{r:res.replace('x',' × ')}));}catch(e){console.warn('resolution not saved',e.message);}},12000);}
-function gameDisplayLog(line){}
+// The game's own Display page (Esc > Settings > Game's own settings > Video): a new resolution there runs the original
+// SetRes, which in the browser keeps the size the engine started with (the page then offers "Accept these settings?"
+// and restores). The launcher says where the resolution is set instead of leaving the player guessing.
+Object.assign(EXTRA,{resInGame:{en:'In the browser the resolution is set in Settings > Video (AAO285) and applies the next time you join.',pl:'W przeglądarce rozdzielczość ustawiasz w Ustawienia > Obraz (AAO285); zadziała przy następnym dołączeniu.',de:'Im Browser wird die Auflösung unter Einstellungen > Grafik (AAO285) gesetzt und gilt ab dem nächsten Beitritt.',nl:'In de browser stel je de resolutie in bij Instellingen > Beeld (AAO285); die geldt vanaf de volgende keer meedoen.',cs:'V prohlížeči se rozlišení nastavuje v Nastavení > Obraz (AAO285) a projeví se při příštím připojení.',hr:'U pregledniku se razlučivost postavlja u Postavke > Slika (AAO285) i vrijedi od sljedećeg pridruživanja.',es:'En el navegador la resolución se elige en Ajustes > Vídeo (AAO285) y se aplica la próxima vez que entres.',fr:'Dans le navigateur, la résolution se règle dans Paramètres > Vidéo (AAO285) et s’applique la prochaine fois que tu rejoins.'}});
+let resInGameAt=0;
+function gameDisplayLog(line){if(!gameRunning)return;const m=/^Enter SetRes: (\d+)x(\d+)/.exec(line);if(!m)return;
+ if((+m[1]!==gameSize.width||+m[2]!==gameSize.height)&&Date.now()-resInGameAt>20000){resInGameAt=Date.now();toast(t('resInGame'));}}
 // Start watchdog: the engine reports files, log lines and progress all the time while it starts. Silent for 90 s
 // before the game is up means it hangs (production reports stuck at "RUNNING"): the loading card says so, and
 // Cancel takes the player back, instead of a loading screen that never ends.

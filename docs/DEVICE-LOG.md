@@ -3,6 +3,48 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-07 [MAC] 11:45: community maps (OWNER-TASKS 22) - 11 of 15 archive maps run in browser free roam; VDS game-root step for the PC
+
+- Source: owner's archive `04-Mapy-spolecznosci` (Battlecommunity maps 1.rar; "1a-Over write maps and 7 new ones.rar"),
+  extracted with bsdtar. Candidates from the Pool Day entry: Residence26P, BigRoom, Bunker, Pball, GlassKillhouse,
+  fx_cqb_* (4), Office_Ambush_Overburned, Capitol_Building_Maccam912, Depot_Cruchot, Army_Raid, Breakdown, Insanity.
+  All are 2.8.5 packages (version 128 / licensee 33; the name tables are encrypted, so imports were checked by loading).
+- **Run in free roam (local launcher 8767 + headless Chrome, record-preload.mjs):** Pball 873 pages, BigRoom 846, Bunker
+  969, GlassKillhouse 845, Depot_Cruchot 824, Capitol_Building_Maccam912 819, Office_Ambush_Overburned 919, Army_Raid 999,
+  Breakdown 1053, Insanity 990, Residence26P 1111 (game running after 35-63 s under load). Screenshots of all eleven
+  in game (HUD, compass, objectives text) -> thumbnails. **Crash:** the four krustyklown fx_cqb maps stop the engine at
+  init (ORIGINAL_CPP_EXCEPTION after repeated opens of `<map>.int`); an empty System/<map>.int did not help; left out.
+- **Dedicated server + two browser players (duel) NOT verified today:** the throwaway launcher 8932 + aa-server per map
+  ran, but with the MAC at load 18 the clients never reached the server ("Connecting to the server" / "The game is not
+  responding" - the same no-join-under-load the weapon investigation saw). Three launcher changes since 4 Nov had to be
+  taught to the test tools first, keep them in mind for every bot: (1) the sign-in window comes first (record-preload.mjs
+  now signs in with AAC_TEST_USER / AAC_TEST_PASS), (2) new accounts wait for staff approval (`review.status`; the
+  duel accounts were approved in the throwaway data), (3) Join game in a browser on Windows/macOS asks "How do you want
+  to play?" (localStorage aaJoinWith='browser' skips it) and needs a selected server row. Updated duel copy:
+  scratch duel2.mjs (sign-in accounts duela/duelb, selects the MAPTEST row). Rerun on a quiet machine (or the PC):
+  `maptest.sh <maps>` in the scratch of this session; expected per map: ready [true,true], 2 rounds with respawn.
+- **Repo (this commit):** FREE_ROAM_MAPS + 11 entries (credits from the file names: Cruchot, Maccam912, Overburned,
+  else "community"), matchmaking.mjs titles, matchmaking.py MAPS 'testing' (not in any pool: the owner picks the 1v1
+  additions after the duel run; by size the CQB ones are Pball, BigRoom, Bunker, GlassKillhouse, Depot, Capitol,
+  Office Ambush), preload/<Map>.json x11, thumbnails pball / big-room / bunker / glass-killhouse / depot /
+  capitol-building / office-ambush / army-raid / breakdown / insanity / residence-26p.jpg in launcher, admin and site
+  assets + MAP_THUMBS, play-data.js / tracker-data.json re-synced, docs/MAPS-STATUS.md rows + section.
+  sync-admin-assets.py without --check crashes on launcher/assets/flags/png (a directory) - the admin thumbs were copied
+  by hand; --check passes.
+- **Deploy order (PC, VDS):** the launcher.js with the new free-roam entries must NOT go live before the game root has
+  the files, or those cards 404. Staged by scp in `/root/maps22-stage/` (Maps/*.aao x11, Briefings/*.txt x33,
+  SHA256SUMS.txt). Apply:
+  1. `cd /root/maps22-stage && sha256sum -c SHA256SUMS.txt`
+  2. `cp Maps/*.aao /opt/aac/game-root/raw-files/Maps/ && cp Briefings/*.txt /opt/aac/game-root/raw-files/Briefings/`
+     (check first where the VDS root keeps Maps/: raw-files/ like the MAC, or flat as files.json names them)
+  3. add the 44 paths to files.json (size in bytes) and raw-files.json:
+     `python3 - <<'EOF'` ... load both json files, for every file under /root/maps22-stage add
+     `files['Maps/X.aao']=size` / `files['Briefings/X.txt']=size` and append the same path to the raw list, save ... `EOF`
+     (the MAC did exactly this locally; backups files.json.before-maps22 / raw-files.json.before-maps22)
+  4. `python3 pac_manifest.py /opt/aac/game-root`, then the static deploy of launcher.js + assets + site (rsync),
+     `aac-safe-restart aac-launcher --wait` (matchmaking.py), chown aac.
+- Local game root (Codex dir) keeps the 11 maps + briefings; the fx_cqb files were removed again.
+
 ## 2026-11-07 [MAC] 10:40: task 34, browser engine (macOS / Linux / web): the game's own resolution page now really switches (live)
 
 - Cause: D3D9Drv's SetRes enumerates display modes on the IDirect3D9 it has already Released; since 4 Nov that object
