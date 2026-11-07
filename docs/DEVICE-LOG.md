@@ -35,8 +35,10 @@ Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or
 - Tests PASS: discord, discord-roles, accounts, oauth, security, chat-api, login-code (the three HTTP tests now
   register with terms), clans, matchmaking, pac10, admin, maintenance, reports, bugs. node --check launcher.js OK.
 - Deployed: backend + launcher + site to the VDS, aac-safe-restart aac-launcher (below).
-- Open for the owner: the Discord OAuth client secret (Developer Portal > OAuth2 > Reset Secret, then "secret w
-  schowku" here) so Sign in with Discord goes live; a lawyer's look at the terms text before a bigger launch.
+- 17:45: the owner put the OAuth client secret in the clipboard; written to /opt/aac/repo/outputs/oauth.json on the VDS
+  (aac, 600; first attempt lost it to a heredoc, fixed by piping stdin). /api/oauth/providers: discord true, /start
+  redirects to discord.com with the registered callback. Sign in with Discord and Link Discord are LIVE; open for the
+  owner: one real try; a lawyer's look at the terms text before a bigger launch.
 
 ## 2026-11-07 [MAC] 15:30: Discord server BUILT and live; permanent invite everywhere; token in the plugin and on the VDS
 - Owner made the application "AAO285" (id 1568616113690902601, Public Bot off, the three intents on, OAuth redirect
