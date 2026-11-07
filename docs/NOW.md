@@ -9,14 +9,15 @@ History belongs in DEVICE-LOG; this file is only "where are we right now" so a c
 
 ## MAC
 
-**01:50 (7 Nov):** done for tonight (DEVICE-LOG [MAC] 01:50). Result: the build WITHOUT AAOGame.uc (same toolchain, sha
-0e50806d) keeps weapons (Idle) - so a GameInfo subclass inside AAO285UI is what breaks weapon replication, even when the
-server runs the stock class and nobody uses AAOGame. Live: v3 package 99dbb0bc everywhere, 4 servers restarted on it,
-Preview stock class, no mutator. AAOGame.uc stays in git but must NOT be in a shipped package until this is understood.
-Next idea: the game-class route loads the package on native clients (proven) - find a loader that is not a GameInfo
-subclass and does not break replication (e.g. a class referenced from the URL ?game= option indirectly, or patch the
-client-side CPS check in the helper / test-core and retest), and work out why a GameInfo subclass in the package stalls
-weapon replication (package-map index of AGP_Inventory classes?).
+**02:10 (7 Nov):** stopped for the night. IMPORTANT correction: the bot weapon probe (playtest.cjs "WaitingForReplication")
+is NOT a reliable package verdict - under identical conditions on Preview it says W for 40 s with the production v3
+package too (DEVICE-LOG [MAC] 02:10). So "AAOGame breaks weapons" is NOT established; the only solid facts: (1) the
+game-class route gets AAO285UI loaded on native clients (lsof); (2) real players have rifles on v3 (owner, 6 Nov).
+Live: v3 everywhere, 4 servers on it, Preview stock class, no cwd copies. New harness: scratch pt2/playtest.cjs serves
+any package to the bots (PT_PACKAGE=<file>) + Preview cwd copy -> package variants testable on Preview only, shared
+files untouched. Next: make the probe trustworthy (what does the bot see when a real player has a rifle? compare with
+a second bot on the other team, or wait for round start), then redo AAOGame vs no-AAOGame; or the owner joins Preview
+with the real game while Preview runs --game AAO285UI.AAOGame and the test build (cwd copy + manual client file).
 
 ## PC
 

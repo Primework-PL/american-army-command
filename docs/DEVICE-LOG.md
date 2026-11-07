@@ -3,6 +3,27 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-07 [MAC] 02:10: the bot weapon probe is unreliable - "AAOGame breaks weapons" withdrawn as unproven
+
+- Local reproduction attempt: local server + local browser bots (scratch pt/playtest.cjs pointed at 127.0.0.1:8767,
+  protocol.handle('http') so the probe injects): AAOGame build W/W, no-AAOGame build W/I then W/W, and AAC_GAME_UI=0
+  (no UI package at all) W/W. The local kit never gives a rifle to bots, so it cannot judge packages.
+- Preview harness without touching the shared files: Preview reads a cwd copy of the package + files.json (resolveFile
+  looks in cwd first), the bots get the same file from the MAC (scratch pt2/playtest.cjs: PT_PACKAGE=<file> answers
+  raw-files/System/AAO285UI.u with Range support and patches the size in files.json; verified by request log). Preview
+  restarted before each run (a running round keeps late joiners spectating - that was the earlier "timeout" / 152 s).
+  Results, 40 s weapon-state trace after spawn: AAOGame build W x20; no-AAOGame build W x20; PRODUCTION v3 W x20.
+  So the probe reads WaitingForReplication for v3 as well, under the same conditions where real players have rifles
+  (owner, 6 Nov 18:30 and 19:4x). The two "Idle" readings earlier tonight (v3 01:0x, no-AAOGame 01:24, one bot each)
+  came from runs where the bot spawned at a different moment; what makes the difference is not understood (second bot
+  on the other team? round actually started vs delayed start?). Until the probe is understood, no bot run tonight says
+  anything about AAOGame. The 01:15 / 01:50 conclusions are withdrawn; sorry for the noise.
+- Still true: a game class in AAO285UI makes native clients load the package (lsof 00:32); v3 live works for players.
+- Cleaned up: Preview cwd copies removed, Preview restarted on the shared v3; all 4 servers on v3; local Codex root as
+  before except AAO285UI.u = no-AAOGame build (files.json size matched) - harmless for local dev.
+- Next: a trustworthy probe first (bot on each team, wait for "round started", compare with the owner holding a rifle),
+  then AAOGame vs no-AAOGame on Preview via the harness; or the owner's own look at Preview with --game + test build.
+
 ## 2026-11-07 [MAC] 01:50: build without AAOGame keeps weapons -> the GameInfo subclass in the package is the breaker
 
 - Owner "testuj build bez aaogame": build 0e50806d (28,153,990 B, sources = HEAD minus AAOGame.uc, same Mac toolchain)
