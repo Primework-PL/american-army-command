@@ -3,6 +3,29 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-07 [MAC] 23:55: Tracker look round 3 live (jacket actions on the site, profile banner, top 3, Honor column)
+
+- Owner 22:45 (voice note): the jacket on aao285.gg had no action buttons (no Report, no Share), Back sat on the avatar,
+  the hero strip was too short and had no purpose; the Tracker list "wygląda tragicznie": flag on the avatar, rank icon by
+  the nick, no rank names in the top 3, Honor not in the blue outlined badge and not in the second column.
+- Done (9c19d42, shared launcher/tracker-ui.mjs + .css, synced to site/tracker/):
+  - ID card corner: the launcher's buttons (Edit profile / Add friend / message / staff / Report) + Share (copy link)
+    everywhere; on the website Report is a link to play.aao285.gg/#/report/<name>: the launcher shows the jacket, asks
+    for sign-in when needed (afterAuth 'report:<name>'), then opens its report dialog.
+  - Hero 184 px (was 120), Back at 18/18, avatar well below it. The hero shows the player's own banner when set:
+    Edit profile > Profile banner (Change / Remove), cropped client-side to 1200 x 300 JPEG, POST /api/banner (accounts
+    set_banner, 400 KB), 'banner' in /api/me and in the jacket payload (stats_api). Texts in 8 languages.
+  - Top 3: flag in the avatar's top-right corner, rank insignia next to the nick, chips Honor / Kills / Deaths / K/D in
+    one row under the name (no wrapping). Table: # | Honor | Player | Kills | Deaths | K/D | Score | Time; .honor-badge is
+    now a bold ivory number on a dark slot (no blue outline, also in the clans / ranks tabs and the show-me row).
+- Also fixed so npm test is green again: 32 host*/menu*/psMailNews texts were missing from the 6 language packs
+  (added); test-game-ui-state expected the call order before SetTier (dee1ca3); sync-admin-assets choked on
+  launcher/assets/flags/png (a folder: skipped).
+- Deploy: scp of site/tracker + site.css to /var/www/aao285, launcher static files + i18n and the 3 backend files to
+  /opt/aac/repo (backup /root/backup-tracker3-2352). Static is live; the backend restart runs as
+  `aac-safe-restart aac-launcher --wait` (2 players online at 23:55), log /root/safe-restart-tracker3.log.
+- Open: the owner's look at the live pages; clan banners (owner mentioned them) once the player banner is accepted.
+
 ## 2026-11-07 [MAC] 22:20: in-game menu Skin 1 round 2: native parts in green, player card actions; package re-staged, NOT deployed
 
 - Owner 20:xx "no to lecimy z poprawkami". Done (commits 279d1a1 and after): the engine's own styles SquareButton,

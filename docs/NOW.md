@@ -16,7 +16,9 @@ action buttons: Report (also for guests) and Share belong in the top-right corne
 the avatar's top-right corner, rank ICON next to the nick (no rank names), Honor shown nicer (not the blue outlined badge, it blends);
 (5) in the table Honor goes LEFT, before the player, like the in-game table, in a new look; align the rest.
 Plan: tracker-ui.mjs/css (shared launcher + site), sync, screenshots for the owner, then deploy site + launcher (launcher.js diff vs
-the VDS is only the 12-line menu-action block). Status: STARTED.
+the VDS is only the 12-line menu-action block). Status: LIVE on aao285.gg and play (static, commit 9c19d42, 23:55); backend
+(banner upload /api/banner, 'banner' in the jacket data) waits in `aac-safe-restart aac-launcher --wait` (log /root/safe-restart-tracker3.log)
+until the servers are empty. Owner: look at aao285.gg/tracker and a jacket, then Edit profile > Profile banner on play after the restart.
 
 **17:40 (7 Nov, owner, away for 3 h, "nie zatrzymuj się"):** Discord v2: #server-status board pinned + pings when 2+
 players gather on a server (per server, throttled); roles = red ⭐ Staff AAO285 (all play staff), red 🔧 Dev AAO285,
