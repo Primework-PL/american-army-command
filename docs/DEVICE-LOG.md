@@ -3,6 +3,21 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-07 [MAC] 06:00: kill feed long-polls /api/kills (live) - one request per kill instead of one a second per player
+
+- Before: kill-feed-ui.mjs asked GET /api/kills?since=<n> every second per browser player while in game (plus
+  /api/servers every 5 s for the team), through nginx into the single Python backend: 24 players = 24 requests/s.
+- Now: `GET /api/kills?server=..&since=<n>&wait=20` is a long poll - udp_relay.py wait_kills waits on a Condition that
+  add_kills notifies (regional-node kills are looked at once a second while waiting), at most 25 s, nginx's
+  proxy_read_timeout is 3600 s. The client runs one request at a time and re-asks right after an answer; the first
+  call for a server has no wait (it only learns where the feed is). Measured on the VDS: without wait 0.00 s, wait=2
+  answers in 2.00 s. Test: relay long poll in test-udp-relay.py (timeout, wake by a kill from another thread).
+- Deployed by scp (udp_relay.py, serve-isolated.py, launcher/kill-feed-ui.mjs, served no-cache), aac-safe-restart
+  aac-launcher at 0 players (05:49). Note: a launcher restart stops aac-score-preview (PartOf) but does NOT start it
+  again (unit disabled, "AAO285.gg | Dev" in the list); started it by hand afterwards. If that server is meant to
+  stay, `systemctl enable aac-score-preview` or add it to the restart list.
+- Still polling: /api/servers (launcher lists, 45 s idle / per setting), presence 30 s, chat 20 s - all fine.
+
 ## 2026-11-07 [MAC] Ranked: server region by the players, lobby names the server, match chat; Dev server off
 - Owner: 1v1 servers start in Poland only? -> pick the best server by the players' location and tell them which it is;
   a chat is missing in the match lobby (ready check / map veto), in our style.
