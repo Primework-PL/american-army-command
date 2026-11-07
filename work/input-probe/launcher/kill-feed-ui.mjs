@@ -1,6 +1,6 @@
 // Kill feed over the browser game (owner, 4 Nov 2026: "CS style, top right, who killed whom with what, headshot and
 // grenade icons, no text"). Events come from the game server (kill-feed.mjs -> relay, docs/KILL-FEED.md):
-// GET /api/kills?server=<address>&since=<n> every second while the player is in a server game.
+// GET /api/kills?server=<address>&since=<n>&wait=20 (long poll) while the player is in a server game.
 // Row: killer, weapon icon (+ headshot / team kill marks), victim; your team blue, the other team red, rows you are in
 // get a gold frame. At most 6 rows, each fades after 6 s. Icons are our own silhouettes per weapon family; the exact
 // weapon name is in the row's tooltip. Styles: kill-feed.css.
@@ -33,7 +33,7 @@ const HEAD='<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" 
 export function initKillFeed(x){
  const {el,api}=x;
  {const l=document.createElement('link');l.rel='stylesheet';l.href=new URL('kill-feed.css',import.meta.url).href;document.head.appendChild(l);}
- let box=null,timer=0,since=0,server='',myTeam=null,teamAt=0,busy=false;const key=n=>String(n||'').toLowerCase();
+ let box=null,timer=0,since=0,server='',myTeam=null,teamAt=0;const key=n=>String(n||'').toLowerCase();
  const MAX=6,SHOW_MS=6000;
  function ensureBox(){if(box&&box.isConnected)return box;box=el('div','kfeed');box.setAttribute('aria-live','off');x.stage().appendChild(box);return box;}
  async function refreshTeam(){if(Date.now()-teamAt<5000)return;teamAt=Date.now();
@@ -51,15 +51,22 @@ export function initKillFeed(x){
   r.append(side(ev.victimTeam,ev.victim));
   b.prepend(r);while(b.children.length>MAX)b.lastChild.remove();
   setTimeout(()=>{r.classList.add('out');setTimeout(()=>r.remove(),400);},SHOW_MS);}
- async function poll(){if(busy)return;const a=x.address();if(!x.inGame()||!a)return stop();
-  if(a!==server){server=a;since=0;myTeam=null;teamAt=0;}busy=true;
-  try{refreshTeam();const d=await api('kills?server='+encodeURIComponent(server)+'&since='+since);
-   const list=(d.kills||[]).filter(k=>typeof k.n==='number'&&k.n>since);
-   // first answer for this server: only remember where we are (old kills are not shown again)
-   if(since===0){since=d.last||list.reduce((m,k)=>Math.max(m,k.n),0)||0;if(!since)since=-1;return;}
-   for(const k of list.sort((a,b)=>a.n-b.n)){since=Math.max(since,k.n);add(k);}
-   if(typeof d.last==='number'&&d.last>since)since=d.last;}
-  catch{}finally{busy=false;}}
- function start(){if(timer)return;since=0;timer=setInterval(poll,1000);poll();}
- function stop(){clearInterval(timer);timer=0;since=0;server='';box?.remove();box=null;}
+ // One request at a time, long-polled: the first call for a server answers at once (only remembers where the feed is),
+ // every next one waits on the server for the next kill or 20 s (?wait=20) - no more one request a second per player
+ // (7 Nov 2026). gen: start/stop or a server change ends an older loop whenever its request comes back.
+ let gen=0;
+ async function loop(g){
+  while(g===gen){const a=x.address();if(!x.inGame()||!a){stop();return;}
+   if(a!==server){server=a;since=0;myTeam=null;teamAt=0;}
+   let ok=true;
+   try{refreshTeam();const d=await api('kills?server='+encodeURIComponent(server)+'&since='+since+(since?'&wait=20':''));if(g!==gen)return;
+    const list=(d.kills||[]).filter(k=>typeof k.n==='number'&&k.n>since);
+    // first answer for this server: only remember where we are (old kills are not shown again)
+    if(since===0){since=d.last||list.reduce((m,k)=>Math.max(m,k.n),0)||0;if(!since)since=-1;}
+    else{for(const k of list.sort((a,b)=>a.n-b.n)){since=Math.max(since,k.n);add(k);}
+     if(typeof d.last==='number'&&d.last>since)since=d.last;}}
+   catch{ok=false;}
+   if(g!==gen)return;await new Promise(r=>setTimeout(r,ok?100:2000));}}
+ function start(){if(timer)return;since=0;timer=1;loop(++gen);}
+ function stop(){gen++;timer=0;since=0;server='';box?.remove();box=null;}
  return {start,stop,add,ICON,FAMILY};}

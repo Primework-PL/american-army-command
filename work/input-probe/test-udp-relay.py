@@ -32,6 +32,12 @@ r2.add_kills(srv,[{'t':1,'killer':'A'*40,'killerTeam':0,'victim':'B','victimTeam
 ev=r2.kill_events('.'.join(map(str,srv)));assert len(ev)==1 and ev[0]['killer']=='A'*24 and ev[0]['victimTeam'] is None and ev[0]['weapon']=='16b' and ev[0]['headshot'] is True and 'evil' not in ev[0],ev
 [r2.add_kills(srv,[{'killer':'A','victim':str(i)} for i in range(20)]) for _ in range(3)];ev=r2.kill_events('.'.join(map(str,srv)));assert len(ev)==30 and ev[-1]['victim']=='15'
 assert r2.kill_events('.'.join(map(str,srv)),since=ev[-2]['n'])==[ev[-1]]
+# long poll: nothing -> empty after the timeout; a kill appended from another thread wakes the waiter at once
+import threading as _th,time as _tm
+t0=_tm.time();assert r2.wait_kills('.'.join(map(str,srv)),since=ev[-1]['n'],timeout=0.3)==[] and 0.25<=_tm.time()-t0<1.5
+_th.Timer(0.2,lambda:r2.add_kills(srv,[{'killer':'late','victim':'z'}])).start();t0=_tm.time();late=r2.wait_kills('.'.join(map(str,srv)),since=ev[-1]['n'],timeout=5)
+assert len(late)==1 and late[0]['killer']=='late' and _tm.time()-t0<1.5
+assert r2.wait_kills('.'.join(map(str,srv)),since=0,timeout=5)[-1]['killer']=='late'  # something there: no waiting
 r2.unpublish(srv);assert not r2.server_list() and virt not in r2.clients and r2.kill_events('.'.join(map(str,srv)))==[]
 native.close()
-print('PASS udp relay: address assignment, unicast with source rewrite, broadcast to others, unknown destination dropped, native client gateway for published servers, kill feed events')
+print('PASS udp relay: address assignment, unicast with source rewrite, broadcast to others, unknown destination dropped, native client gateway for published servers, kill feed events, long poll')

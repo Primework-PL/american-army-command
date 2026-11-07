@@ -45,6 +45,7 @@ class Relay:
   # (session cookie) or None; classify(info, key) -> server class (server_classes.py). See docs/SERVER-CLASSES.md.
   self.identify=None;self.classify=None;self.owners={}
   self.kills={};self.kill_seq=0  # kill feed: last KILLS_KEPT events per server address, numbered n
+  self.kill_cond=threading.Condition(self.lock)  # long poll (wait_kills) wakes when add_kills appended something
  def _assign(self):
   with self.lock:
    for _ in range(65000):
@@ -279,13 +280,23 @@ class Relay:
    q=self.kills.setdefault(address,[])
    for k in kills[:16]:
     if isinstance(k,dict) and isinstance(k.get('killer'),str) and isinstance(k.get('victim'),str):self.kill_seq+=1;q.append({**_kill_row(k),'n':self.kill_seq})
-   del q[:-KILLS_KEPT]
+   del q[:-KILLS_KEPT];self.kill_cond.notify_all()
  def kill_events(self,server,since=0):
   """Kill feed events of the server at virtual address 'a.b.c.d' newer than number since (oldest first)."""
   with self.lock:
    for a,q in self.kills.items():
     if '.'.join(map(str,a))==server:return [k for k in q if k['n']>since]
   return []
+ def wait_kills(self,server,since=0,timeout=0.0,extra=None):
+  """kill_events, but waits up to timeout seconds (at most 25) for a new event: the browser's kill feed long-polls
+  GET /api/kills?wait=20 instead of asking every second (7 Nov 2026: 24 players would be 24 requests a second).
+  extra(): another source (regional nodes) looked at once a second while waiting."""
+  deadline=time.time()+max(0.0,min(float(timeout or 0),25.0))
+  while True:
+   ks=self.kill_events(server,since) or (extra() if extra else [])
+   rem=deadline-time.time()
+   if ks or rem<=0:return ks
+   with self.kill_cond:self.kill_cond.wait(min(1.0,rem))
  def server_list(self):
   now=time.time();out=[]
   with self.lock:

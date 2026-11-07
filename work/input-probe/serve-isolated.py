@@ -377,9 +377,12 @@ class Handler(SimpleHTTPRequestHandler):
    if method=='GET' and path=='/api/kills':
     # Kill feed (docs/KILL-FEED.md): ?server=<virtual address from /api/servers>&since=<last n seen>.
     q=dict(urllib.parse.parse_qsl(urllib.parse.urlsplit(self.path).query))
-    try:since=int(q.get('since') or 0)
-    except ValueError:since=0
-    ks=RELAY.kill_events(str(q.get('server',''))[:15],since) or REGIONS.kill_events(str(q.get('server',''))[:15],since);return self._json(200,{'kills':ks,'last':ks[-1]['n'] if ks else since})
+    try:since=int(q.get('since') or 0);wait=float(q.get('wait') or 0)
+    except ValueError:since=0;wait=0
+    srv=str(q.get('server',''))[:15]
+    # ?wait=<s>: long poll, the answer comes with the next kill or after wait seconds (at most 25; nginx allows 3600)
+    ks=RELAY.wait_kills(srv,since,wait,extra=lambda:REGIONS.kill_events(srv,since)) if wait>0 else (RELAY.kill_events(srv,since) or REGIONS.kill_events(srv,since))
+    return self._json(200,{'kills':ks,'last':ks[-1]['n'] if ks else since})
    if method=='GET' and path=='/api/server-favorites':
     return self._json(200,{'favorites':ACCOUNTS.server_favorites(t)})
    if method=='GET' and path=='/api/servers':

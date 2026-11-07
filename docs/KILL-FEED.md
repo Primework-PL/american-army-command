@@ -119,9 +119,10 @@ Effectively blocked; not worth building:
   `{t, killer, killerTeam, victim, victimTeam, weapon, weaponName, damageType, headshot, grenade, suicide, teamkill}`.
   Server log: `kill: A [m16a2 headshot] B (AGP_Inventory.ProjectileDamage556mm, Weapon_M16A2_Rifle)`.
 - `aa-server.mjs` -> relay: `{kills:[event]}` over the server's /net WebSocket (virtual-network.mjs `kills()`).
-  `udp_relay.py` keeps the last 30 per server, numbered `n`; **`GET /api/kills?server=<address from /api/servers>&since=<n>`**
+  `udp_relay.py` keeps the last 30 per server, numbered `n`; **`GET /api/kills?server=<address from /api/servers>&since=<n>[&wait=20]`**
+  (`wait`: long poll, the answer comes with the next kill or after that many seconds, at most 25; 7 Nov 2026)
   returns `{kills:[...], last}` (serve-isolated.py). `AAC_KILL_FEED=0` stops sending.
-- PC: draw the overlay from /api/kills (poll every ~1 s while in game with `since=last`) or push it to the player's
+- PC: draw the overlay from /api/kills (long poll with `since=last&wait=20` while in game; the first call without `wait`) or push it to the player's
   /net socket; icons are ours (ids above).
 
 ## Chat hook (map vote)
