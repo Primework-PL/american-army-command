@@ -3,6 +3,28 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-07 [MAC] 05:50: ghost players explained and fixed - destroyed actors stay in the object table until a map change; every scan now skips bDeleteMe (live on all four servers)
+
+- Why there were "6 controllers for 2 players" (04:10) and why the last player stayed in the roster (5 Nov, masked by
+  306e59b): when a connection closes (Exit, or "connection lost (timed out)" after ConnectionTimeout 30 s) the engine
+  destroys the HumanController, its PRI and the pawn (NumPlayers drops: the status line shows "(0 players)" at once),
+  but destroyed actors only leave the object table at garbage collection, and a dedicated server collects only at a
+  map change ("Purging old objects / Garbage: objects" appears in the logs only at starts: 84 lines in 2 days, all
+  map loads). test-core liveObjects walks the whole object table, so livePlayers (roster, team balance, map-vote
+  majority), the kill feed, match mode, the Score table roster, the admin player list and the fast-grenade loop all
+  saw the ghosts with their PRI intact (the references are cleared only at GC). The ghosts do not tick or replicate
+  (bDeleteMe actors are out of the level's actor list), so nobody saw bodies - only the counts were wrong.
+- Fix (commit "Server: destroyed actors (bDeleteMe) no longer count as players"): liveObjects reads BoolProperty
+  values too (bitmask at UProperty+0x7c, same as readObject); every scan asks for 'bDeleteMe' and the shared
+  levelObject / notEntry filter drops destroyed actors. Tests: a ghost controller in test-match-mode and
+  test-kill-feed; match-mode, kill-feed, game-ui-state, map-vote, round-stats tests pass.
+- Deployed by scp to /opt/aac/repo/work/input-probe (aa-server, ffa-mode, kill-feed, match-mode, server-control,
+  game-ui-state, test-core), aac-safe-restart of pl1/pl2/dm-preview/score-preview at 0 players (05:43), all four
+  listed again, no errors. Not tested with a real drop yet: owner / PC, join a server, kill the game process, after
+  ~30 s the server log says "kicked: connection lost (timed out)" and /api/servers playerList must not list you.
+- Unchanged: the engine's own GC policy (memory of destroyed actors is held until the map changes; ~2.7 GB RSS per
+  server is the normal size, so this is not a leak worth chasing now).
+
 ## 2026-11-07 [MAC] 05:45: LiveKit "high cpu load" explained - it is the whole VDS during a full game-server restart, not voice
 
 - LiveKit 1.13.11 (protocol v1.53.2 utils/hwstats/cpu_linux.go) reads /sys/fs/cgroup/cpu.stat and cpu.max of the ROOT
