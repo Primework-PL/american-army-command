@@ -9,6 +9,16 @@ History belongs in DEVICE-LOG; this file is only "where are we right now" so a c
 
 ## MAC
 
+**04:35 (7 Nov, owner, XP photo "cannot write Maps/SMU_GH_SFFloodgate.aao" + launcher UI):** MAC takes AAO285 Classic.
+Tasks: (1) Install on XP fails at the first files: find/fix (files.c: exact Windows error in the message, create the
+game folder up front, fall back to the user's profile when C:\AAO285 cannot be created, FILE_SHARE_READ + normal
+attribute); (2) fixed window size, bottom files bar aligned (short progress bar, four equal buttons), account chip just
+"zibi" + rank, map thumbnails + server flags in the list, EN/PL switch, left nav: Servers, Personnel jacket, Tracker,
+Help (no Discord), Report a bug - all inside the launcher (XP's browser cannot open play.aao285.gg); (3) owner 04:33:
+Windows says our downloads are unsafe (SmartScreen) on every Windows - stable names "AAO285 Launcher.zip" with the
+versions inside, plus a code-signing plan. MAC can compile-check with llvm-mingw (ucrt, NOT shippable on XP); the
+release build stays on the PC (winlibs gcc, build.sh). Status: fixing files.c.
+
 **04:15 (7 Nov, owner: "wykonaj optymalizacje i napraw aby nasze AAO285 dzialalo na linux ... testy launchera i browsera
 w launcherze"):** Linux test bench = the VDS itself (Ubuntu 24.04 x86_64, same as the shipped AppImage), test user
 `lxtest`, Xvfb + the Electron libs, the live 0.3.4 linux zip run headless with remote debugging + screenshots. Plan: find
