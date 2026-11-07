@@ -102,3 +102,40 @@ Without `outputs/discord.json` every call is a no-op (like Mail). The file is re
 - Slash commands (`/servers`, `/player <name>`) would need a gateway or interactions endpoint; not planned yet.
 
 Tests: `python3 test-discord.py` (layout, setup against a fake Discord API, notify with a fake transport).
+
+## 5. The bot process (`deploy/vds/discord-bot/bot.mjs`, 7 Nov evening)
+
+The backend posts through webhooks and needs no connection. What needs a live gateway runs as `aac-discord-bot`
+(systemd, user aac, Node + discord.js, token from /etc/aac/discord.env):
+- **Welcome**: every new member gets one short line in `👋│welcome` (12 America's Army style greetings, random, never
+  the same twice in a row) and the backend is told (`POST /api/discord/joined`, tracker key) so a member whose
+  play account is already linked gets his roles within seconds.
+- **Ban appeals as tickets**: `/appeal` anywhere, or the "Open an appeal" button pinned in `🤝│ban-appeals`, opens a
+  Discord form (player name, server + when, what the ban says, why it was wrong). The answers become a thread in the
+  staff `🎫│tickets` forum (tags Appeal + Open), the player gets a DM "received". Staff answer with `/reply <text>`
+  inside the thread (DM to the player) and end it with `/close lifted|upheld|done` (DM with the outcome, Done tag,
+  archived). `/link` explains how to link the play account.
+- Install / update: `rsync -a deploy/vds/discord-bot/ aao285:/opt/aac/discord-bot/ && ssh aao285 /opt/aac/discord-bot/install.sh`.
+
+## 6. What the roles mean (owner's question, 7 Nov)
+
+Everything below Staff is automatic and comes from the play.aao285.gg account once it is linked (Edit profile >
+Link Discord, or Sign in with Discord). Nobody gives these by hand, nobody loses them by hand; they follow the
+account every 10 minutes and right after linking or joining.
+
+| Role | Means | Comes from |
+|---|---|---|
+| (no role) | A recruit: on the Discord, account not linked yet | joining |
+| 🥾 Soldier | Has a linked play.aao285.gg account: part of the game community | the link |
+| 🎽 Enlisted | Honor 20-49 (Private to Corporal in the game's rank table) | honor level (tracker) |
+| 🪖 NCO | Honor 50-99 (Sergeant to Sergeant Major) | honor level |
+| 🎖️ Officer | Honor 100-109 (Lieutenant, Captain, Major) | honor level |
+| 🌟 General | Honor 110, the top of the table | honor level |
+| 🏅 Veteran | Claimed an original AATracker account: played 2.8.5 back in the day, honor imported | the claim |
+| 💎 VIP | Supporter status on play (vip.py, given by an admin for a donation; no gameplay advantage) | play VIP |
+| 🏳️ Clan Leader | Leads a clan registered on play | clans.py |
+| ⭐ Staff AAO285 | Any play staff role (chat mod, moderator, game admin, head admin, owner) | play role |
+| 🔧 Dev AAO285, 💻 Developer, 🖥️ Server Host | By hand (Server Settings > Members) | the owner |
+
+Honor 10-19 (Recruit in the game) has no tier role: such a player is a Soldier only. The tiers map the game's own
+13 ranks onto 4 groups so the member list stays readable; the exact rank is on the player's jacket on play.

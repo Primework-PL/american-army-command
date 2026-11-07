@@ -51,6 +51,23 @@ Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or
   skin-root (symlinks fail the launcher's realpath check), runs skin-check.mjs (browser-scoreboard-check + F2/F3/F4
   screenshots, worker log tail on a stop) into skin-shots/<run>/.
 
+## 2026-11-07 [MAC] 21:15: HTML editor for announcements, Discord bot process (welcome, roles on join, appeal tickets), roles explained
+- Owner (20:40): approves the announcements, no "Bridge" in the US one, wants an HTML editor for the mails with templates;
+  gave `/discord:access group add <#claude> --no-mention` (done: the plugin answers in 🤖│claude without a mention).
+  Voice note 2: explain the role logic, no duplicate online lines under the board, the bot should welcome new members
+  in varied short AA style, ban appeals as a form / ticket system.
+- Announcements editor: admin > Mail > Announcements > New announcement = pick a start (Blank, Short notice, New server,
+  Event, Maintenance, Policy update) -> the editor: toolbar (bold, italic, underline, H2/H3, paragraph, lists, quote,
+  https link, line, clear) over a contenteditable area, `</>` switches to the HTML source; the HTML goes to the server
+  and through `Mail.sanitize_html` (allow-list: p, h2, h3, lists, b/i/u/s, blockquote, hr, a href https; scripts,
+  styles, images, attributes dropped; mail-client inline styles added). test-mail-campaign.py PASS (sanitizer cases).
+  The US draft edited: "see you on the server" instead of the map name.
+- Discord bot (`deploy/vds/discord-bot/`, discord.js 14, systemd `aac-discord-bot` as aac): guildMemberAdd -> one of 12
+  greetings in 👋│welcome + `POST /api/discord/joined` (tracker key) -> roles at once when the account is linked;
+  `/appeal` + "Open an appeal" button in 🤝│ban-appeals -> modal -> thread in 🎫│tickets (tags Appeal, Open) + DM;
+  `/reply` (DM to the appellant from the thread), `/close lifted|upheld|done` (DM + Done tag + archive), `/link`.
+  Appellant per thread kept in outputs/discord-appeals.json. Board: no more "is online / went offline" lines.
+- docs/DISCORD.md §5 (the bot) and §6 (what every role means; all automatic from the linked account).
 ## 2026-11-07 [MAC] 20:00: self-service server package live, Discord v2 live, announcements tool, PAC page, /downloads
 - Owner (17:20-17:45, then away 3 h, "nie zatrzymuj się"): self-service hosting with a complete package; /download ->
   /downloads with everything; Discord v2 (voice note: player pings, red Staff AAO285 / Dev AAO285, blue Developer

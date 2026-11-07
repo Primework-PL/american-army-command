@@ -404,6 +404,14 @@ class Handler(SimpleHTTPRequestHandler):
     q=dict(urllib.parse.parse_qsl(urllib.parse.urlsplit(self.path).query));return self._json(200,{'country':geo_country(q.get('tz',''),self.headers.get('Accept-Language',''))})
    if method=='GET' and path=='/api/oauth/providers':return self._json(200,OAUTH.enabled())
    if method=='GET' and path=='/api/terms':return self._json(200,{'version':TERMS_VERSION})
+   if method=='POST' and path=='/api/discord/joined':
+    # The Discord bot (deploy/vds/discord-bot) on guildMemberAdd: give the member his roles now when his account is linked.
+    key=self.headers.get('X-Tracker-Key','')
+    if not TRACKER_KEY or not hmac.compare_digest(key,TRACKER_KEY):return self._json(403,{'error':'forbidden'})
+    did=str((self._body() or {}).get('id') or '')
+    u=next((x for x in ACCOUNTS.data['users'].values() if (x.get('identities') or {}).get('discord')==did),None) if did else None
+    if u:DISCORD_ROLES.sync_later(u)
+    return self._json(200,{'linked':bool(u)})
    if method=='GET' and path=='/api/host':
     # the server package (server_package.py writes <downloads>/server/server.json) and, signed in, the player's keys
     info={}

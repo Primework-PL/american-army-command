@@ -149,13 +149,9 @@ class Discord:
         if not force and last and last[0]==key and now-last[1]<600:return False
         self._board_hash['status']=(key,now)
         self.edit_or_post('status','servers',[emb],content=f'Updated {ts(now)}')
-        names={str(s.get('name')) for s in rows}
-        # Online / offline lines only after the first 3 minutes: after a restart the game servers come back one by one
-        # (aac-safe-restart) and that is not news.
-        if self._seen_servers is not None and now-self._started>=180:
-            for n in sorted(names-self._seen_servers):self.post('status',f'🟢 **{cut(n,60)}** is online.')
-            for n in sorted(self._seen_servers-names):self.post('status',f'⚫ **{cut(n,60)}** went offline.')
-        self._seen_servers=names
+        # No "is online / went offline" lines (owner 7 Nov: the green dot on the board already says it); only the
+        # player pings below tell people something happened.
+        self._seen_servers={str(s.get('name')) for s in rows}
         self.player_pings(rows,now)
         return True
     # ---- "players are gathering" pings (owner 7 Nov: like AATracker's #aa-servers, from 2 players) ----

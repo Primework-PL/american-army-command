@@ -115,7 +115,7 @@ LAYOUT=[
   {'key':'staff_chat','name':'💬│staff-room','type':TEXT,'topic':'Staff AAO285, Dev AAO285 and Developers. Work talk, decisions, who does what.'},
   {'key':'staff_alerts','name':'🚨│staff-alerts','type':TEXT,'topic':'The backend posts here: new bug reports, player reports, accounts waiting for review, PAC bans, maintenance.','webhook':'staff'},
   {'key':'tickets','name':'🎫│tickets','type':FORUM,'topic':'One thread per bug report and player report from play.aao285.gg, opened by the bot. Work it here, answer the player in the admin console (the link is in the first post).',
-   'tags':['Bug','Player report','Review','Open','In progress','Done']},
+   'tags':['Bug','Player report','Review','Appeal','Open','In progress','Done']},
   {'key':'staff_updates','name':'📰│staff-updates','type':TEXT,'topic':'Discord\'s own notices for moderators (community updates channel).'},
   {'key':'claude','name':'🤖│claude','type':TEXT,'topic':'Claude Code, the project assistant, answers here: how AAO285 is built, its security, its performance, what a change would mean. No source code is shared. Every question and answer is kept in the project notes.'},
  ]},

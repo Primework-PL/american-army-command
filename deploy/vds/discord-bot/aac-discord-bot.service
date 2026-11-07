@@ -1,0 +1,22 @@
+# AAO285 Discord bot (deploy/vds/discord-bot/bot.mjs): welcomes, roles on join, ban-appeal tickets.
+#   install: deploy/vds/discord-bot/install.sh (copies to /opt/aac/discord-bot, npm install, this unit)
+[Unit]
+Description=AAO285 Discord bot (welcome, role sync on join, appeal tickets)
+After=network-online.target aac-launcher.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=aac
+WorkingDirectory=/opt/aac/discord-bot
+EnvironmentFile=/etc/aac/discord.env
+EnvironmentFile=/etc/aac/tracker.env
+Environment=AAC_DISCORD_JSON=/opt/aac/repo/outputs/discord.json
+Environment=AAC_APPEALS_JSON=/opt/aac/repo/outputs/discord-appeals.json
+Environment=AAC_BACKEND=http://127.0.0.1:8767
+ExecStart=/usr/bin/node bot.mjs
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

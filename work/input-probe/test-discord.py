@@ -146,7 +146,7 @@ assert board[2]['allowed_mentions']=={'parse':[]} and json.load(open(cfgp))['boa
 assert D.server_board(srv,online=5) is False,'unchanged board is not re-sent'
 srv[0]['players']=3;srv[0]['playerNames'].append('Doc');assert D.server_board(srv,online=5);D.flush();assert any(x[0]=='PATCH' and x[1].endswith('/messages/m1') for x in sent)
 D.cfg['board']['status']['servers']='gone';n=len(sent);srv.pop();assert D.server_board(srv,online=5);D.flush()
-assert [x[0] for x in sent[n:] if x[2].get('embeds') or 'offline' in (x[2].get('content') or '')]==['PATCH','POST','POST'] and any('went offline' in (x[2].get('content') or '') for x in sent[n:]) and json.load(open(cfgp))['board']['status']['servers']!='gone'
+assert [x[0] for x in sent[n:] if x[2].get('embeds')]==['PATCH','POST'] and not any('went offline' in (x[2].get('content') or '') for x in sent[n:]) and json.load(open(cfgp))['board']['status']['servers']!='gone'
 # events
 m={'id':'7','status':'finished','mode':'1v1','map':'Bridge','region':'pl','season':3,'teams':[['u1'],['u2']],'result':{'score':[4,2],'winner':0,'stats':{'u1':{'kills':9,'deaths':4},'u2':{'kills':4,'deaths':9}},'reason':'finished'},'elo':{'u1':14,'u2':-14}}
 assert D.match_result(m,lambda u:{'u1':'Sarge','u2':'Rook'}[u]);D.flush();e=sent[-1][2]['embeds'][0]
