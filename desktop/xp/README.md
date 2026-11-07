@@ -15,6 +15,14 @@ Plan and reasons: docs/XP-LAUNCHER-PLAN.md (option A). One native 32-bit exe, no
   paste / from game / from file / clear, Game files). Saved to the account; applied to ArmyOps.ini / User.ini at
   start like launcher.js `nativeSettings`; ini files checked by /api/settings/check before and after the game;
   `[Core.System] Paths` always from Default.ini.
+- **Pages (0.3.0, left navigation like the site, no Discord):** Servers (map thumbnails + country flags from
+  play.aao285.gg, cached in %APPDATA%\AAO285-XP\cache, img.c), Personnel jacket (/api/stats/player), Tracker
+  (/api/stats/tracker, pages), Help (text inside the launcher: XP's browser cannot open the site), Report a bug
+  (POST /api/bugs with launcher + Windows version, My reports from /api/bugs/mine). EN/PL switch in the top bar
+  (settings.txt `lang=`). The window has one fixed size (1180x760 client, shrunk to the work area on small screens).
+  Flags: launcher/assets/flags/png/<cc>.png (64x48, rendered from the SVGs; GDI+ has no SVG).
+- **Install errors:** the game folder is created and probed first (util.c dir_writable); a failure names the folder and
+  the Windows reason; when C:\AAO285 is not writable the launcher moves to My Documents\AAO285 by itself.
 - **Update:** https://aao285.gg/downloads/latest.json key `xp` = {version, url, sha256}.
 - Data: %APPDATA%\AAO285-XP (settings.txt, session.bin protected with DPAPI, launcher.log). Game: C:\AAO285 default.
 

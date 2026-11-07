@@ -90,7 +90,10 @@ static int fetch_one(entry *e){
   if(have>e->size||(have>0&&!tag[0])){DeleteFileW(part);have=0;}
   if(have<0)have=0;
   if(have>0)snprintf(extra,sizeof extra,"Range: bytes=%I64d-\r\nIf-Range: %s\r\n",have,tag);else extra[0]=0;
-  d.h=CreateFileW(part,GENERIC_WRITE,0,NULL,OPEN_ALWAYS,0,NULL);if(d.h==INVALID_HANDLE_VALUE){snprintf(g_inst.error,sizeof g_inst.error,"cannot write %s",e->path);return -1;}
+  d.h=CreateFileW(part,GENERIC_WRITE,FILE_SHARE_READ,NULL,OPEN_ALWAYS,FILE_ATTRIBUTE_NORMAL,NULL);
+  if(d.h==INVALID_HANDLE_VALUE){DWORD we=GetLastError();char why[200],pu[MAX_PATH*3];win_err(we,why,sizeof why);w2u(part,pu,sizeof pu);
+   log_line("cannot write %s: %s (%lu)",pu,why,(unsigned long)we);
+   snprintf(g_inst.error,sizeof g_inst.error,"cannot write %s: %s (error %lu)",e->path,why,(unsigned long)we);return -1;}
   {LARGE_INTEGER z;z.QuadPart=have;SetFilePointerEx(d.h,z,NULL,FILE_BEGIN);SetEndOfFile(d.h);}
   d.at=have;d.restarted=0;lock();g_inst.done+=have;snprintf(g_inst.current,sizeof g_inst.current,"%s",e->path);unlock();
   if(have>=e->size&&e->size>0){CloseHandle(d.h);goto done;}
@@ -137,7 +140,12 @@ static DWORD WINAPI install_thread(LPVOID p){
  HANDLE th[WORKERS];int i,n=0;long long need=0;ULARGE_INTEGER freeb;(void)p;
  g_inst.error[0]=0;g_inst.failed=0;
  if(!g_list&&files_manifest()){snprintf(g_inst.error,sizeof g_inst.error,"cannot load the file list from %s",g_origin);goto end;}
- lock();mkdirs(g_dir);read_index();unlock();
+ /* XP, 7 Nov: every file failed with "cannot write" and nothing said why. The folder is created and tried first;
+    a failure names the folder and the Windows reason (Access is denied, path not found, read-only media). */
+ {DWORD we=dir_writable(g_dir);if(we){char why[200],du[MAX_PATH*3];win_err(we,why,sizeof why);w2u(g_dir,du,sizeof du);
+   log_line("game folder %s not writable: %s (%lu)",du,why,(unsigned long)we);
+   snprintf(g_inst.error,sizeof g_inst.error,"cannot write to the folder %s: %s (error %lu). Pick another folder with Folder...",du,why,(unsigned long)we);goto end;}}
+ lock();read_index();unlock();
  if(g_repair){g_inst.files=0;for(i=0;i<g_n;i++)if(g_list[i].have)g_inst.files++;g_inst.files_done=0;g_inst.total=g_inst.done=0;repair_pass();lock();save_index();unlock();}
  g_inst.total=0;g_inst.done=0;g_inst.files_done=0;g_inst.files=0;
  for(i=0;i<g_n;i++){g_inst.total+=g_list[i].size;if(g_list[i].have)g_inst.done+=g_list[i].size;else{need+=g_list[i].size;n++;}}

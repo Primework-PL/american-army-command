@@ -28,8 +28,24 @@ int write_file(const WCHAR *path,const void *d,size_t n){
 }
 int mkdirs(const WCHAR *dir){
  WCHAR b[MAX_PATH];size_t i,n=wcslen(dir);if(n>=MAX_PATH)return -1;wcscpy(b,dir);
- for(i=3;i<=n;i++)if(b[i]=='\\'||b[i]=='/'||b[i]==0){WCHAR c=b[i];b[i]=0;CreateDirectoryW(b,NULL);b[i]=c;}
+ for(i=3;i<=n;i++)if(b[i]=='\\'||b[i]=='/'||b[i]==0){WCHAR c=b[i];b[i]=0;if(b[i-1]!='\\'&&b[i-1]!=':')CreateDirectoryW(b,NULL);b[i]=c;}
  return GetFileAttributesW(dir)==INVALID_FILE_ATTRIBUTES?-1:0;
+}
+/* The Windows text of an error code ("Access is denied.") in UTF-8, without the trailing newline. */
+void win_err(DWORD e,char *out,int n){
+ WCHAR w[300];DWORD k=FormatMessageW(FORMAT_MESSAGE_FROM_SYSTEM|FORMAT_MESSAGE_IGNORE_INSERTS,NULL,e,0,w,300,NULL);
+ while(k&&(w[k-1]=='\r'||w[k-1]=='\n'||w[k-1]==' '||w[k-1]=='.'))w[--k]=0;
+ if(k)w2u(w,out,n);else snprintf(out,n,"error %lu",(unsigned long)e);
+}
+/* Can files be written in this folder? Creates it, writes and deletes a probe file. 0 ok, else the Windows error. */
+DWORD dir_writable(const WCHAR *dir){
+ WCHAR p[MAX_PATH];HANDLE h;DWORD put;
+ if(mkdirs(dir))return GetLastError()?GetLastError():ERROR_PATH_NOT_FOUND;
+ _snwprintf(p,MAX_PATH,L"%s\\aao285-write-test.tmp",dir);p[MAX_PATH-1]=0;
+ h=CreateFileW(p,GENERIC_WRITE,FILE_SHARE_READ,NULL,CREATE_ALWAYS,FILE_ATTRIBUTE_NORMAL|FILE_FLAG_DELETE_ON_CLOSE,NULL);
+ if(h==INVALID_HANDLE_VALUE)return GetLastError()?GetLastError():ERROR_ACCESS_DENIED;
+ if(!WriteFile(h,"ok",2,&put,NULL)){DWORD e=GetLastError();CloseHandle(h);return e?e:ERROR_WRITE_FAULT;}
+ CloseHandle(h);return 0;
 }
 void app_dir(WCHAR *out,int n){
  WCHAR base[MAX_PATH];if(SHGetFolderPathW(NULL,CSIDL_APPDATA|CSIDL_FLAG_CREATE,NULL,0,base)!=S_OK)GetTempPathW(MAX_PATH,base);

@@ -4,7 +4,7 @@
 #include <windows.h>
 #include <stddef.h>
 
-#define APP_VERSION "0.2.0"
+#define APP_VERSION "0.3.0"
 
 /* ---- json.c ---- */
 enum{J_NULL,J_BOOL,J_NUM,J_STR,J_ARR,J_OBJ};
@@ -38,6 +38,8 @@ void w2u(const WCHAR *w,char *s,int sn);        /* UTF-16 -> UTF-8 */
 char *read_file(const WCHAR *path,size_t *len); /* NUL-terminated, free() */
 int write_file(const WCHAR *path,const void *d,size_t n);/* via <path>.tmp + rename */
 int mkdirs(const WCHAR *dir);                   /* creates every missing parent */
+void win_err(DWORD e,char *out,int n);          /* Windows error text, UTF-8 */
+DWORD dir_writable(const WCHAR *dir);           /* 0 or the Windows error (folder created, probe file written) */
 void app_dir(WCHAR *out,int n);                 /* %APPDATA%\AAO285-XP (created) */
 void log_line(const char *fmt,...);             /* %APPDATA%\AAO285-XP\launcher.log */
 int sha256_file(const WCHAR *path,char hex[65]);
@@ -51,6 +53,15 @@ void files_install_start(const WCHAR *dir,HWND notify,int repair);/* background;
 #define WM_APP_INSTALL (WM_APP+1)
 #define WM_APP_GAME    (WM_APP+2)
 #define WM_APP_DONE    (WM_APP+3)
+#define WM_APP_IMG     (WM_APP+4)
+
+/* ---- img.c: map thumbnails, flags (play.aao285.gg, cached on disk) and data: avatars, drawn with GDI+ ---- */
+void img_init(HWND notify);
+void *img_url(const char *url);                  /* bitmap or NULL while it downloads (then WM_APP_IMG) */
+void *img_data_uri(const char *uri);             /* base64 data: URL -> bitmap; img_free() */
+void img_free(void *img);
+int img_size(void *img,UINT *w,UINT *h);
+void img_draw(HDC dc,void *img,int x,int y,int w,int h,int radius);
 
 /* ---- game.c: ArmyOps.exe in LAN mode (no americasarmy.com authorization), ini files ---- */
 typedef struct{int file;char section[40],key[40],value[48];}ini_set_t;/* file 0 ArmyOps.ini, 1 User.ini */
