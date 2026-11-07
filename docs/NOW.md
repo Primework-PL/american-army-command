@@ -40,27 +40,6 @@ run, W x20 in several runs) - package-independent. Harness for package variants 
 scratch pt2/playtest.cjs PT_PACKAGE=<file> served to the bots with Range) is in DEVICE-LOG [MAC] 02:10. I stop here so
 the two MAC sessions do not run the same investigation twice; the weapon work stays with the session running run G.
 
-**Parked (02:50): weapon WaitingForReplication investigation (local A/B, this night)** - findings so far, continue after
-the launcher task; details go to DEVICE-LOG when finished:
-- AGP_Weapon.IsReplicationComplete (aao285-ucc dis) needs: Pawn(Owner) != None, sleeve_tag != "", current ammo actor if
-  AmmoName set, and the WeaponModList chain count == num_mods. New tool modes: aao285-ucc fninfo / rep (replication
-  conditions from the class bytecode): sleeve_tag, num_mods, Owner, Inventory, AmmoType replicate ONLY with bNetOwner
-  (owner chain weapon -> pawn -> the connection's controller); Instigator does not.
-- LOCAL two-bot runs (scratch ab/playtest-local.cjs, Electron bots through the local launcher 8767 against a local
-  aa-server): about half of all bots get the stuck weapon (nothing bNetOwner-gated arrives: Owner None, sleeve_tag "",
-  num_mods -1, inventory chain empty) - WITH AND WITHOUT AAC_GAME_UI, with and without the AAOGame package. So the
-  package is NOT the cause locally; it is timing / transport. Server side (dev server with js console, H.weapons /
-  H.owners): weapon Owner chain correct, sleeve_tag Dsrt, num_mods 0, bBusyRaiseWeaponPending true for the stuck one.
-  Client-side virtual UDP queue dropped 0 datagrams (so not the 512-cap). Raising netspeed after the fact: no change.
-- Also seen: server keeps HumanControllers + pawns of players kicked "connection lost (timed out)" (6 controllers with
-  2 players on) - ghost pawns, separate bug to check.
-- Running when parked: run F (forced 5% inbound loss, --dropevery 20) to test NAK/resend recovery of the lifted
-  engine; next planned: run G = change num_mods on the stuck player's weapon from the server console -> does it
-  arrive (channel alive, props lost in transit) or not (bNetOwner false / channel dead).
-- Local servers started tonight (kill when done): "AAC AB Test" 10.88.0.226 (UI on), "AAC AB Test C" 10.88.0.228 (UI
-  off), dev "AAC AB Test D" 10.88.0.237 (UI on, js console via scratch cmd-D.txt). virtual-network.mjs has an
-  UNCOMMITTED debug knob (AAC_UDP_DROP_EVERY + __aacUdpStats) - revert or clean before commit.
-
 **04:10 (7 Nov):** weapon investigation: root-cause narrowed to the server never emitting the bNetOwner part of the
 weapon's property replication for some connections (wire-level proof, DEVICE-LOG [MAC] 04:10); package innocent.
 Running: batch of 6 two-bot runs with the channel-reopen GUARD on the dev server (10.88.1.3, js console
