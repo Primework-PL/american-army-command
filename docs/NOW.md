@@ -47,6 +47,14 @@ files pointed at the complete folder (settings installDir). Owner: install 0.3.5
 Windows build/release is 0.3.5 (same updates.js, Windows path unchanged); launcher.js PROJECT_LINKS changed (mac
 0.3.5, linux 0.3.4) - deployed to the VDS by scp together with this commit.
 
+**06:05 (second MAC session): AATracker honor + rank LIVE for 15 players** (DEVICE-LOG [MAC] 06:05): zibi 84 (MSG),
+_ERASER 101, +JunK+ 100, -=Milo=- 107, -BoMBeR- 100, hill 91, ^this.is.alex 80, radny 71, desi 34, re1ativity2 33,
+FroZen 23, Krisu 22, Vakster 18, ShAdOwMaN 17, .b!6- 16. Kills / deaths / score stay ours. New: stats record field
+honorOverride (aatracker_honor.py <mapping.json>, launcher stopped while writing), shown by stats_api._legacy without
+AAC_AATRACKER_LEGACY. Not matched on AATracker (no profile): ChaveZzPT, Checco94, [ITA]Checco94, CockBlock, ERMIN^^,
+FRANEQQ, Jan00, Karlie_Chirk, Louis, Nagakipa, Rooks2o, Sierra_64, Superizzus86, Yoshitatsu, guy_player_ohh_shit, jaks,
+weirdo. Doubtful, NOT applied: Vasyl_ (-Vasili- 49), McDonald (McDonaldFries 16) - say if they are the same people.
+
 **05:15 (second MAC session): team voice (LiveKit) TESTED end to end on Preview - works** (DEVICE-LOG [MAC] 05:15):
 same team hears each other (speaking rows on both ends), other team / no team is in another room or none. Self-hosted
 LiveKit, no external API needed. Test accounts vtest1 / vtest2 (password in the scratch only, voiceMode open) exist.

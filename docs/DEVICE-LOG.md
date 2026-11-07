@@ -227,6 +227,28 @@ download page tell players what to click. Owner decision needed: which certifica
 - Owner's part: Hetzner Cloud Ashburn CPX41 (or Vultr NJ/Chicago 4 vCPU/16 GB), Ubuntu 24.04 with the MAC key;
   DNS A us.play.aao285.gg and game-us.aao285.gg -> node IP. Then MAC runs deploy-region.sh <ip>.
 
+## 2026-11-07 [MAC] 06:05: honor + rank from AATracker.net for 15 players (owner), kills stay ours
+
+Owner: compare our tracker with aatracker.net, same nicks get the AATracker honor in the game (zibi 84, eraser, junk ...);
+later: "only honor and rank, kills stay from zero, keep the tracks that exist".
+- Matching: our 38 accounts (minus the 4 test ones) looked up one by one on aatracker.net through Chrome (the site is a
+  React app; its own search box suggestions, then /player/<name> profiles; the public API token in their main.js was
+  not used from scripts). 9 exact nicks: +JunK+ 100, ShAdOwMaN 17, Vakster 18, ^this.is.alex 80, _ERASER 101, desi 34,
+  hill 91, radny 71, re1ativity2 33. Same person with a clan tag there: zibi = [AAO285.gg]zibi 84 (owner), -=Milo=- =
+  -=LGC=-Milo 107, -BoMBeR- = -=LGC=-BoMBeR 100, .b!6- = [PTwars]b!6 16, FroZen = -FroZen 23, Krisu = [FURIOZA]Krisu! 22.
+  Doubtful, not applied: Vasyl_ vs -Vasili- (49), McDonald vs McDonaldFries (16). No profile at all: 17 accounts.
+- Code (f2db935): stats record field honorOverride {source, name, honor, progress, scoreNeeded, vHonor, since};
+  stats_api._legacy applies it like a legacy record (level, percent, need, rank, imported.source) without
+  AAC_AATRACKER_LEGACY, totals untouched; _honor_level() for the honor ranking order; a hidden imported record (zibi was
+  one) still exposes its honorOverride. aatracker_honor.py <mapping.json> [--remove] writes the field (run with the
+  launcher stopped - it keeps the store in memory). test-honor-override.py in npm test. In game: aa-server already reads
+  /api/stats/player/<name> honor.level every 3 s, so the next spawn shows the new honor.
+- Deploy: backup /root/backup-honor-202611070557 (stats_api.py + aac.db + wal), 0 players, aac-launcher stopped,
+  script as aac (15 updated), launcher started; the game units are PartOf the launcher and do not come back on a plain
+  start - started by hand (all 5 active). API check: zibi 84 MSG with his 15 kills kept, _ERASER 101 LT, +JunK+ 100 LT,
+  radny 71 SFC, CockBlock unchanged 10 RCT.
+- Mapping file: work/input-probe/aatracker-honor-2026-11-07.json (re-run after edits; --remove takes it back).
+
 ## 2026-11-07 [MAC] 05:15: team voice (LiveKit) works end to end - same team hears, teams are separate rooms
 
 Owner: "ten live kit dziala? nie trzeba api? porob testy w jednej i drugiej druzynie czy mozna do siebie mowic".
