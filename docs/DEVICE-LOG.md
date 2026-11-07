@@ -3,6 +3,25 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-07 [MAC] task 36 (laggy shots), first measurement: a 120 ms stall every 15 s on every server with players - the tracker report's 16 GETALL commands; fixed and live
+
+- Production logs (pl1, 6 Nov 23:17-23:50, 1-2 players, 64 ticks/s, 2.8 ms per tick): a "slow frame ... gap before
+  117-136 ms" line at :04, :19, :34, :49 of every minute - the event loop blocked ~120 ms every 15 s = 8 ticks lost
+  in a row, 4 times a minute. Nothing else in that range: the ~280 ms engine tick at a player's join is one-off, and
+  the "ui 10 ms" parts are the game-UI bridge every 250 ms.
+- Cause: trackerRead (the 15 s report to /api/tracker) ran 16 console commands `GETALL PlayerReplicationInfo <field>`
+  (name, spectator, bot, 8 _cum*, 4 Score_*) plus one for LevelInfo Title; every GETALL is a full pass of the engine
+  over ~55k objects with text output.
+- Fix (commit "Server: tracker report reads the PRIs in one object-table walk"): one liveObjects walk with all 16
+  fields (liveObjects reads Int/Float/Str/Bool since the ghost fix) + one for the level title; destroyed PRIs are
+  skipped. Same report shape and numbers (Number() of ints/floats, bools from the bitmask). Deployed by scp,
+  staggered restart of the four servers at 0 players (VDS 09:1x).
+- To verify at the next tracked round (owner / PC): no "gap before ~120 ms" lines at the 15 s cadence in the server
+  log while playing, and the Tracker still counts kills / deaths / score for that round (the report path changed).
+- Still on the main thread every second: honorSync, groupSync, autoTeam (one walk each), game UI 3 walks per 250 ms,
+  roster every 2 s, kill-feed players per poll - each walk ~10-16 ms, below the 100 ms log line but worth one shared
+  walk later. The idle rate (10 ticks/s with nobody on) is not a problem: the first datagram restores 64.
+
 ## 2026-11-07 [MAC] aac-safe-restart: game servers start one after another, preview servers come back (live, in the repo as deploy/vds/aac-safe-restart)
 
 - `aac-safe-restart aac-launcher [--wait]` now: stops every running game server (aac-game@*, *-preview, plus any named
