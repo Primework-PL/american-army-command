@@ -9,6 +9,11 @@ History belongs in DEVICE-LOG; this file is only "where are we right now" so a c
 
 ## MAC
 
+**09:00 (7 Nov, owner "ok" after the proposal):** OWNER-TASKS 22 - more small 1v1 maps from the archive (Residence26P,
+BigRoom, Bunker, Pball, GlassKillhouse, fx_cqb_*, Breakdown, Insanity...), same recipe as Pool Day (DEVICE-LOG 4 Nov):
+package check (128/33, stock imports), briefings, preload json, thumbnails, FREE_ROAM_MAPS, 1v1 pool, local browser test
+per map; VDS game-root files for the PC to apply. Status: extracting from the archive.
+
 **06:30 (7 Nov, owner: "zoptymalizuj całkowicie grę na telefony ... prześledź cały silnik grafiki GPU ... więcej fps"):** MAC:
 full audit of the browser renderer path (d3d-device → d3d-webgpu / d3d-geometry, worker frame loop, phone presets).
 Baseline (headless Chrome, Urban Assault spawn view, 411 draws/frame): 60 fps WebGPU and WebGL2, worker time =
