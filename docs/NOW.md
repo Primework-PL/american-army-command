@@ -9,6 +9,11 @@ History belongs in DEVICE-LOG; this file is only "where are we right now" so a c
 
 ## MAC
 
+**09:50 (7 Nov, owner: "bierz punkt 3 i testuj sam te aplikacje, zrób jakąś maszynę"):** MAC: renderer round 2 (lights
+block out of the per-draw uniform, display-paced frames on phones) + a phone test bench on the MAC: Android emulator
+(SDK command-line tools + arm64 image, the APK installed, Chrome TWA) and Chrome phone emulation with CPU throttling
+for before/after fps. Status: installing tools, coding.
+
 **09:00 (7 Nov, owner "ok" after the proposal):** OWNER-TASKS 22 - more small 1v1 maps from the archive (Residence26P,
 BigRoom, Bunker, Pball, GlassKillhouse, fx_cqb_*, Breakdown, Insanity...), same recipe as Pool Day (DEVICE-LOG 4 Nov):
 package check (128/33, stock imports), briefings, preload json, thumbnails, FREE_ROAM_MAPS, 1v1 pool, local browser test
