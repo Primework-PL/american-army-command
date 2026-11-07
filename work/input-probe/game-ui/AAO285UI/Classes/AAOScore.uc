@@ -542,6 +542,8 @@ function float DrawTeam(Canvas C, float X, float Y, float W, int Team, string La
  TeamLabel = Fit(C, Label, BadgeW);
  Measure(C, TeamLabel, WinW, WinH);
  BadgeY = Y + HeadH + TH * 1.6;
+ // Skin 1 (design PNG 01): the badge's top is the column bar's top
+ if (Skin == 1) BadgeY = Y + HeadH - 4;
  if (Skin == 1) class'AAOArt'.static.DrawTeam(C, Team + 2, BadgeX + (BadgeW - EmblemSize) / 2, BadgeY, EmblemSize);
  else class'AAOArt'.static.DrawTeam(C, Team, BadgeX + (BadgeW - EmblemSize) / 2, BadgeY, EmblemSize);
  TypeFace = 6;
@@ -559,10 +561,23 @@ function float DrawTeam(Canvas C, float X, float Y, float W, int Team, string La
  SetFont(C, "AAFontSmall");
  for (i = 0; i < List.Length; i++)
   if (!List[i].bDead) Living++;
- AliveLabel = "Alive " $ string(Living) $ "/" $ string(List.Length);
+ AliveLabel = "Alive " $ string(Living) $ " / " $ string(List.Length);
  Measure(C, AliveLabel, WinW, WinH);
  Txt(C, AliveLabel, BadgeX + (BadgeW - WinW) / 2,
   BadgeY + EmblemSize + 32, cMuted);
+ if (Skin == 1)
+ {
+  // team score sum (design: "Σ 354"); the sigma is outside the ASCII atlas, so "SUM" in the label face
+  Living = 0;
+  for (i = 0; i < List.Length; i++) Living += List[i].Score_Total;
+  TypeFace = 12;
+  AliveLabel = "SUM";
+  Measure(C, AliveLabel, WinW, WinH);
+  Txt(C, AliveLabel, BadgeX + (BadgeW - WinW) / 2 - 18, BadgeY + EmblemSize + 54, cMuted);
+  TypeFace = 3;
+  Txt(C, string(Living), BadgeX + (BadgeW - WinW) / 2 + 14, BadgeY + EmblemSize + 51, cText2);
+  SetFont(C, "AAFontSmall");
+ }
  }
  CY = Y + HeadH;
 
@@ -570,7 +585,7 @@ function float DrawTeam(Canvas C, float X, float Y, float W, int Team, string La
 	// Skin 1: the column names sit on a green bevel bar, the rows in a dark well (design/f1-menu PNG 01).
 	if (ChromeBar >= 0) class'AAOChrome'.static.Draw(C, ChromeBar, X, CY - 4, W, TH * 1.6 - 2);
 	if (ChromeWell >= 0) class'AAOChrome'.static.Draw(C, ChromeWell, X, CY + TH * 1.6, W, RowH * Max(Visible, 1));
-	ColumnLabel(C, "HONOR", X + 16, CY);
+	ColumnLabel(C, "HONOR", X + 18, CY);
  ColumnLabel(C, "CLASS", X + 88, CY);
 	ColumnLabel(C, "PLAYER", X + 174, CY);
 	if (bAll)
@@ -663,8 +678,14 @@ function float DrawTeam(Canvas C, float X, float Y, float W, int Team, string La
 			C.DrawTile(RankBlend[RankSlot], IconS, IconS, 0, 0, Icon.USize, Icon.VSize);
 		}
 		DrawPlayerRoles(C, P, X + 88, CY + (RowH - 20) / 2);
-		NameX = X + 174;
   CountrySlot = CountSlot(P);
+  // account tier badge (staff / VIP / veteran) in the third class slot
+  if (CountrySlot >= 0 && SharedState.GetTier(CountrySlot) > 0)
+  {
+   FlagAlpha = 255; if (DrawingDeadRow) FlagAlpha = 140;
+   class'AAOArt'.static.DrawTier(C, SharedState.GetTier(CountrySlot), X + 142, CY + (RowH - 20) / 2, FlagAlpha);
+  }
+		NameX = X + 174;
   FlagAlpha = 255;
   if (DrawingDeadRow) FlagAlpha = 140;
   if (CountrySlot >= 0 && class'AAOFlags'.static.Draw(C, SharedState.GetCountry(CountrySlot), NameX, CY + (RowH - 12) / 2, FlagAlpha))
@@ -685,7 +706,7 @@ function float DrawTeam(Canvas C, float X, float Y, float W, int Team, string La
   if (P.bAdmin) TagX = PlayerTag(C, "ADMIN", TagX, CY + (RowH - 18) / 2, cGold);
   if (IsDev(P)) TagX = PlayerTag(C, "DEV", TagX, CY + (RowH - 18) / 2, cDev);
   if (IsMuted(P.PlayerName)) TagX = PlayerTag(C, "MUTED", TagX, CY + (RowH - 18) / 2, cPenalty);
-		NumR(C, string(P._iTrust), X + 48, CY + (RowH - TH) / 2, cHonor);
+		NumR(C, string(P._iTrust), X + 54, CY + (RowH - TH) / 2, cHonor);
 		if (bAll)
 		{
 		NumR(C, CountText(KillCount(P)), X + W - 14 - ColW * 4, CY + (RowH - TH) / 2, cText);

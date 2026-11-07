@@ -521,7 +521,9 @@ class Handler(SimpleHTTPRequestHandler):
     # Use the authenticated socket/PAC account, never the requested display name.
     country=(u or {}).get('country')
     country=country.upper() if isinstance(country,str) and re.fullmatch(r'[a-zA-Z]{2}',country) else None
-    return self._json(200,{'account':u['username'] if u else None,'tracker':STATS.card_totals(u['username']) if u else None,'ranked':MM.card_rating(u['id']) if u else None,'country':country,'role':role,'admin':role in ('game_admin','head_admin','owner'),'banned':bool(ban or nban or gate),'reason':why,
+    # in-game Score page badge (design/f1-menu, owner 7 Nov): staff (from Game Admin up, or dev) > VIP > veteran (claimed AATracker account)
+    tier='staff' if u and (role in ('game_admin','head_admin','owner') or u.get('dev')) else 'vip' if u and ACCOUNTS.is_vip(u) else 'veteran' if u and (u.get('imported') or {}).get('claimed') else ''
+    return self._json(200,{'account':u['username'] if u else None,'tier':tier,'tracker':STATS.card_totals(u['username']) if u else None,'ranked':MM.card_rating(u['id']) if u else None,'country':country,'role':role,'admin':role in ('game_admin','head_admin','owner'),'banned':bool(ban or nban or gate),'reason':why,
                            'native':native,'viaApp':bool(native and u),'beatAge':beat,'heartbeat':PAC.hb_capable(u) if native and u else False})  # native PC client through a UDP gateway (no launcher session)
    if method=='POST' and path=='/api/tracker':
     key=self.headers.get('X-Tracker-Key','')

@@ -12,7 +12,8 @@ export function createGameUIState({getSession,levelObject,log=()=>{},freeForAll=
    const tracker=valid?{kills:t.kills,deaths:t.deaths}:null;
    const r=who?.ranked;
    const ranked=who?.account&&r?.mode==='5v5'&&(r.level===null||Number.isInteger(r.level)&&r.level>=1&&r.level<=10)&&Number.isFinite(r.progress)&&r.progress>=0&&r.progress<=1?r:null;
-   countries.set(pri,{id,tracker,ranked,code:/^[A-Z]{2}$/.test(code)?code:'',account:typeof who?.account==='string'?who.account.slice(0,64):''});
+   const tier={staff:1,vip:2,veteran:3}[who?.tier]||0;
+   countries.set(pri,{id,tracker,ranked,tier,code:/^[A-Z]{2}$/.test(code)?code:'',account:typeof who?.account==='string'?who.account.slice(0,64):''});
   },
   onKill(event){events.push({...event,queued:Date.now()});if(events.length>8)events.shift();},
   tick(now=Date.now()){
@@ -45,6 +46,7 @@ export function createGameUIState({getSession,levelObject,log=()=>{},freeForAll=
       check(s.callFunction(actor,'SetTracker',{P:pri,K:entry.tracker?.kills??-1,D:entry.tracker?.deaths??-1}));
       check(s.callFunction(actor,'SetAccount',{P:pri,Account:entry.account}));
       check(s.callFunction(actor,'SetCountry',{P:pri,Code:entry.code}));
+      check(s.callFunction(actor,'SetTier',{P:pri,T:entry.tier|0}));
      }
     }
     // AAOGameState.Timer reads the authoritative PlayerStatsIndex in UnrealScript.

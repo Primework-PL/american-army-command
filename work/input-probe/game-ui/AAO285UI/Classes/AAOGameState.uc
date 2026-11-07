@@ -16,6 +16,7 @@ struct PlayerRow
  var int TrackerKills;
  var int TrackerDeaths;
  var string AccountName; // Authenticated account, never the display nickname.
+ var byte Tier; // 0 none, 1 AAO285 staff, 2 VIP, 3 veteran (claimed AATracker account): the badge in the Score row
 };
 struct KillRow
 {
@@ -87,6 +88,7 @@ function UpdatePlayer(int Slot, PlayerReplicationInfo P, int K, int D)
  if (Players[Slot].PRI != P || P == None || Players[Slot].PlayerKey != Key)
  {
   Players[Slot].Country = "";
+  Players[Slot].Tier = 0;
   Players[Slot].AccountName = "";
   Players[Slot].bHasRanked = false;
   Players[Slot].RankedLevel = 0;
@@ -172,6 +174,19 @@ function SetAccount(PlayerReplicationInfo P, string Account)
  Slot = PlayerSlot(P);
  if (Slot < 0) return;
  Players[Slot].AccountName = Left(Account,64);
+}
+function SetTier(PlayerReplicationInfo P, int T)
+{
+ local int Slot;
+ if (Role != ROLE_Authority || P == None) return;
+ Slot = PlayerSlot(P);
+ if (Slot < 0) return;
+ Players[Slot].Tier = Clamp(T, 0, 3);
+}
+simulated function int GetTier(int Slot)
+{
+ if (Slot < 0 || Slot >= 64) return 0;
+ return Players[Slot].Tier;
 }
 simulated function string GetAccount(int Slot)
 {

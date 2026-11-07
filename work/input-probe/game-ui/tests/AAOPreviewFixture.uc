@@ -93,6 +93,9 @@ function PopulateCountries(AAOGameState GameState)
   if (Fixtures[I] == None) continue;
   GameState.UpdatePlayer(32+I,Fixtures[I],-1,-1);
   GameState.SetCountry(Fixtures[I],Codes[I%20]);
+  if (I == 0 || I == 9) GameState.SetTier(Fixtures[I], 1);
+  else if (I == 3 || I == 12) GameState.SetTier(Fixtures[I], 2);
+  else if (I == 5 || I == 14) GameState.SetTier(Fixtures[I], 3);
   if (!LoggedCountries) Log("AAO FLAG SOURCE " $ Fixtures[I].PlayerName $ " slot=" $ GameState.PlayerSlot(Fixtures[I]) $ " code=" $ GameState.GetCountry(GameState.PlayerSlot(Fixtures[I])));
  }
  // Slots 16..27 leave space for the real local test client and team fixtures.
@@ -101,6 +104,7 @@ function PopulateCountries(AAOGameState GameState)
   if (Spectators[I]==None) continue;
   GameState.UpdatePlayer(16+I,Spectators[I],-1,-1);
   GameState.SetCountry(Spectators[I],Codes[(I+12)%20]);
+  if (I == 0) GameState.SetTier(Spectators[I], 1);
  }
  LoggedCountries = Fixtures[0] != None;
 }
