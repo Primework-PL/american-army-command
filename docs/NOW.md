@@ -9,11 +9,11 @@ History belongs in DEVICE-LOG; this file is only "where are we right now" so a c
 
 ## MAC
 
-**02:5x (7 Nov, owner: "LAUNCHER NA MACU JAK JEST INFORMACJA O AKTUALIZACJI TO NIE AKTUALIZUJE JEJ TYLKO SCIAGA NOWA
-INSTALKE A MA AKTUALIZOWAC"):** desktop app on macOS must update itself in place (electron-updater style: download the
-update, install, relaunch), not download a fresh installer / zip. Plan: read desktop/ update code (latest.json, how win /
-mac / linux handle "update available"), make the Mac path download + replace the app bundle + relaunch (signed? zip vs dmg),
-test on the MAC, release.
+**03:40 (7 Nov):** launcher self-update on macOS DONE and live (0.3.5 mac, DEVICE-LOG [MAC] 03:40); owner's Mac game
+files pointed at the complete folder (settings installDir). Owner: install 0.3.5 once from the Downloads page (the
+0.3.4 app still opens the zip in the browser), then updates are in place. PC: package.json is 0.3.5 now - the next
+Windows build/release is 0.3.5 (same updates.js, Windows path unchanged); launcher.js PROJECT_LINKS changed (mac
+0.3.5, linux 0.3.4) - deployed to the VDS by scp together with this commit.
 
 **Parked (02:50): weapon WaitingForReplication investigation (local A/B, this night)** - findings so far, continue after
 the launcher task; details go to DEVICE-LOG when finished:

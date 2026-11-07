@@ -259,6 +259,36 @@ static void sig(const wchar_t* pkg,const wchar_t* cls,const wchar_t* fname){gmas
  wchar_t line[200];swprintf(line,200,L"SIGLEN %d",d.len);out(line);
  fputs("SIGHEX ",stdout);fputws(hex,stdout);fputs("\nSIGMASK ",stdout);fwrite(gmask,1,d.len,stdout);fputs("\n",stdout);fflush(stdout);}
 
+// fninfo <Package> <Class> <Function>: the UFunction object's raw fields after the script (FunctionFlags, iNative,
+// RepOffset, parms, Func) and, for every dword that points into a loaded module, "module+RVA" - to find the native
+// implementation of a script-declared native function (e.g. Actor.IsReplicationComplete) without a DLL export
+static void fninfo(const wchar_t* pkg,const wchar_t* cls,const wchar_t* fname){
+ LoadPkg_t load=(LoadPkg_t)sym("?LoadPackage@UObject@@SAPAV1@PAV1@PBGK@Z");if(!load(NULL,pkg,0)){out(L"fninfo: package not loaded");return;}
+ struct{void** d;int n,m;}*objs=sym("?GObjObjects@UObject@@0V?$TArray@PAVUObject@@@@A");void* C=NULL;
+ for(int i=0;i<objs->n&&!C;i++){void* o=objs->d[i];if(o&&!wcscmp(oname(ocls(o)),L"Class")&&!_wcsicmp(oname(o),cls))C=o;}
+ if(!C){out(L"fninfo: class not found");return;}
+ void* f=findfield(C,fname);if(!f){out(L"fninfo: function not found");return;}
+ wchar_t line[600];swprintf(line,600,L"%ls.%ls (owner %ls, class %ls) at %p",cls,fname,oname(ofield(f,0x1c)),oname(ocls(f)),f);out(line);
+ for(int off=0x00;off<0xa0;off+=4){DWORD v=*(DWORD*)((char*)f+off);HMODULE m=NULL;wchar_t mod[300]=L"";
+  if(v>0x10000&&GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS|GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,(LPCWSTR)(ULONG_PTR)v,&m)&&m){wchar_t path[300];GetModuleFileNameW(m,path,300);const wchar_t* b=wcsrchr(path,L'\\');swprintf(mod,300,L"  -> %ls+0x%x",b?b+1:path,(unsigned)(v-(DWORD)(ULONG_PTR)m));}
+  swprintf(line,600,L"+0x%02x: %08x%ls",off,(unsigned)v,mod);out(line);}}
+
+// rep <Package> <Class>: every replicated property (CPF_Net) of the class chain with its replication condition, read
+// from the class's own script at the property's RepOffset (UProperty +0x4c PropertyFlags, +0x54 RepOffset - checked
+// on AGP_Weapon 7 Nov 2026 by the raw meta printed next to each line)
+static void repinfo(const wchar_t* pkg,const wchar_t* cls){
+ LoadPkg_t load=(LoadPkg_t)sym("?LoadPackage@UObject@@SAPAV1@PAV1@PBGK@Z");if(!load(NULL,pkg,0)){out(L"rep: package not loaded");return;}
+ struct{void** d;int n,m;}*objs=sym("?GObjObjects@UObject@@0V?$TArray@PAVUObject@@@@A");void* C=NULL;
+ for(int i=0;i<objs->n&&!C;i++){void* o=objs->d[i];if(o&&!wcscmp(oname(ocls(o)),L"Class")&&!_wcsicmp(oname(o),cls))C=o;}
+ if(!C){out(L"rep: class not found");return;}
+ wchar_t line[9000];
+ for(void* c=C;c;c=ofield(c,0x38)){swprintf(line,9000,L"== %ls (script %d bytes)",oname(c),*(int*)((char*)c+0x5c));out(line);
+  const BYTE* script=*(BYTE**)((char*)c+0x58);int len=*(int*)((char*)c+0x5c);int guard=0;
+  for(void* f=ofield(c,0x4c);f&&guard<4000;f=ofield(f,0x3c),guard++){const wchar_t* k=oname(ocls(f));if(!wcsstr(k,L"Property"))continue;
+   DWORD flags=*(DWORD*)((char*)f+0x4c);unsigned rep=*(WORD*)((char*)f+0x54);if(!(flags&0x20))continue;
+   wchar_t body[8000]=L"";if(script&&(int)rep<len){Dis d={script,(int)rep,len};ex(&d,body,8000);}
+   swprintf(line,9000,L"  %ls %ls  flags=%08lx rep=0x%x  if (%ls)",k,oname(f),flags,rep,body);out(line);}}}
+
 // grepdis <text> <Package...>: every function (and state function) whose disassembly contains the text
 static void grepdis(const wchar_t* text,int n,wchar_t** pk){LoadPkg_t load=(LoadPkg_t)sym("?LoadPackage@UObject@@SAPAV1@PAV1@PBGK@Z");
  for(int i=0;i<n;i++)load(NULL,pk[i],0);struct{void** d;int n,m;}*objs=sym("?GObjObjects@UObject@@0V?$TArray@PAVUObject@@@@A");static wchar_t body[20000];wchar_t line[20400];
@@ -301,6 +331,8 @@ int wmain(int argc,wchar_t** argv){
  *(int*)sym("?GIsScriptable@@3HA")=1;*(int*)sym("?GLazyLoad@@3HA")=0;
  if(!_wcsicmp(argv[1],L"dis")&&argc>4){disasm(argv[2],argv[3],argv[4],argc>5?argv[5]:NULL);((Void_t)sym("?appPreExit@@YAXXZ"))();fflush(stdout);ExitProcess(0);}
  if(!_wcsicmp(argv[1],L"grepdis")&&argc>2){grepdis(argv[2],argc-3,argv+3);((Void_t)sym("?appPreExit@@YAXXZ"))();fflush(stdout);ExitProcess(0);}
+ if(!_wcsicmp(argv[1],L"fninfo")&&argc>4){fninfo(argv[2],argv[3],argv[4]);((Void_t)sym("?appPreExit@@YAXXZ"))();fflush(stdout);ExitProcess(0);}
+ if(!_wcsicmp(argv[1],L"rep")&&argc>3){repinfo(argv[2],argv[3]);((Void_t)sym("?appPreExit@@YAXXZ"))();fflush(stdout);ExitProcess(0);}
  if(!_wcsicmp(argv[1],L"sig")&&argc>4){sig(argv[2],argv[3],argv[4]);((Void_t)sym("?appPreExit@@YAXXZ"))();fflush(stdout);ExitProcess(0);}
  if(!_wcsicmp(argv[1],L"findstr")&&argc>2){findstr(argv[2],argc-3,argv+3);((Void_t)sym("?appPreExit@@YAXXZ"))();fflush(stdout);ExitProcess(0);}
  if(!_wcsicmp(argv[1],L"objs")){list_objs(argc>2?argv[2]:L"Engine",argc>3?argv[3]:NULL);((Void_t)sym("?appPreExit@@YAXXZ"))();fflush(stdout);ExitProcess(0);}

@@ -24,6 +24,50 @@ Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or
 - Next: a trustworthy probe first (bot on each team, wait for "round started", compare with the owner holding a rifle),
   then AAOGame vs no-AAOGame on Preview via the harness; or the owner's own look at Preview with --game + test build.
 
+## 2026-11-07 [MAC] 03:40: macOS launcher updates itself in place (0.3.5 mac live); owner's Mac game files found; weapon replication investigation parked
+
+- Owner: "LAUNCHER NA MACU JAK JEST INFORMACJA O AKTUALIZACJI TO NIE AKTUALIZUJE JEJ TYLKO SCIAGA NOWA INSTALKE A MA
+  AKTUALIZOWAC". desktop/src/updates.js: macOS now follows the Windows silent flow - the zip (mac / macIntel from
+  latest.json) downloads to the temp folder, SHA-256 checked, unpacked with /usr/bin/ditto, state 'ready' for the page
+  bar ("Launcher <v> is ready - Restart now", 10 s countdown as before); apply / quit start a detached /bin/sh script
+  (swap.sh in the staging folder) that waits for the launcher pid, renames the old .app, moves the new one in, clears
+  com.apple.quarantine and (Restart now) opens it. Needs the bundle + its folder writable (macReplaceable); otherwise
+  the old behaviour (download opens in the browser). Non-silent "Update now" from the dialog does the swap at once.
+  Result lines in <userData>/update-swap.log. Linux unchanged (browser download).
+- Test on the MAC: fresh 0.3.4 build installed in ~/Applications/AAO285-updtest, local feed (python http.server 8799,
+  latest.json 0.3.5 + zip), --update-feed=... --url=local launcher: log "update download (silent)" -> "update verified
+  ... unpacking" -> "update ready 0.3.5" -> "update swap script started ... (relaunch)" -> bundle Info.plist 0.3.5,
+  update-swap.log "swapped", new version running, next check "0.3.5 same". Test app removed afterwards.
+- Released macOS 0.3.5 (package.json 0.3.5 - the PC's next Windows build is 0.3.5 too): dist/AAO285-0.3.5-mac-arm64.zip
+  sha256 f2ed6b11... (118,781,683 B), -mac-x64.zip 2a09c00e... (125,830,518 B), uploaded to /var/www/aao285/downloads
+  (chmod 644, sha256sum checked); latest.json macVersion/mac/macIntel/*Sha256 + notes updated (backup
+  latest.json.before-0.3.5-mac), win/linux stay 0.3.4, required:true kept. launcher.js PROJECT_LINKS: mac 0.3.5,
+  linux 0.3.4, meta string. Note: a Mac launcher OLDER than 0.3.5 still opens the zip in the browser once (old code);
+  from 0.3.5 on it updates in place.
+- Owner: "na macu chyba sie pliki nie zapisuja z poprzedniej aktualizacji bo drugi raz mam aktualizacje i sciaga mi
+  wszystkie pliki od nowa". Found in <userData>/logs/main.log (the app logs there, setAppLogsPath; ~/Library/Logs/AAO285
+  is unused - I truncated that empty one by mistake, nothing lost): the owner's normal profile has 46 of 867 files
+  (first download 6 Nov 01:16 stopped after 40 s, 4 partial) - so every start offers the remaining 3.3 GB, nothing is
+  re-downloaded (46 checked OK against files.json). The complete 3.9 GB install (847 files, played 6 Nov 22:51 and
+  23:35 with ArmyOps.exe) lives in ~/AAO285-test/AAO285 game files - the MAC-APP-TEST profile (profile033), not the
+  normal profile. Fix applied: settings.json installDir = /Users/pracaai/AAO285-test/AAO285 game files (launcher was
+  closed) -> next start shows the files installed. Also: the app started at 02:57 today was desktop/dist/mac-universal
+  (0.1.1!); the current Mac app is ~/Downloads/AAO285.app 0.3.4 - install 0.3.5 from the Downloads page once.
+- aao285-ucc: new modes fninfo <Pkg> <Class> <Function> (UFunction raw fields with module+RVA of pointers) and
+  rep <Pkg> <Class> (every replicated property with its replication condition disassembled from the class script;
+  UProperty +0x4c PropertyFlags, +0x54 RepOffset).
+- Weapon WaitingForReplication (parked, see NOW.md "Parked"): AGP_Weapon.IsReplicationComplete needs Pawn(Owner),
+  sleeve_tag, current ammo actor, WeaponModList count == num_mods; all of these replicate only with bNetOwner
+  (owner chain weapon -> pawn -> the connection's controller), Instigator does not. Local two-bot runs through the
+  local launcher reproduce the stuck weapon in about half of all bots WITH AND WITHOUT the AAO285UI package and with
+  AAC_GAME_UI=0 - so the package was never the cause here; it is transport/timing. Server side the chain and values
+  are right; client UDP queue dropped 0; raising netspeed later does nothing; forced 5% loss changes nothing visible.
+  Next: change num_mods on the stuck player's weapon from the server console (dev server with js, scratch
+  ~/Documents/AAC-dev-scratch/ab-weapon/: playtest-local.cjs, worker-probe-weapon.js, aa-server-dev.mjs, reports,
+  server logs) - arrives = channel alive and the props were lost in transit without resend; not = bNetOwner false /
+  channel dead. Also seen: the server keeps HumanControllers + pawns of players kicked "connection lost" (ghosts).
+- Local AB servers from tonight stopped; the older local "AAC Deathmatch Test" / "AAC Test #2" (not mine) left running.
+
 ## 2026-11-07 [MAC] 01:50: build without AAOGame keeps weapons -> the GameInfo subclass in the package is the breaker
 
 - Owner "testuj build bez aaogame": build 0e50806d (28,153,990 B, sources = HEAD minus AAOGame.uc, same Mac toolchain)
