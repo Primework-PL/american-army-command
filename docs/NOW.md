@@ -9,6 +9,12 @@ History belongs in DEVICE-LOG; this file is only "where are we right now" so a c
 
 ## MAC
 
+**17:20 (7 Nov, owner):** (1) polish the Discord further; (2) the site needs a complete guide to configure and host a
+game server with us, with all installation files; (3) aao285.gg/download -> /downloads, everything in one place;
+(4) hosting must be self-service: people run their own servers with full control, so the server package (files +
+configuration + instructions) must be complete and stay complete whenever the server configuration changes.
+Status: exploring what exists (SERVER-HOSTING.md, site/host, site/download, stable-downloads.py), then build.
+
 **18:20 (7 Nov, owner, design ~/Downloads/aao285-f1-menu_1.zip -> design/f1-menu):** the in-game menu again, this time in the
 ORIGINAL AA colours (dark green bevel, sage text, gold selection; the current dark-glass look is "too timeless, not the game's
 style"). Keep the old GUI (AAOScore as it is) and build the new one next to it from it; same layout, same logic, same values,
