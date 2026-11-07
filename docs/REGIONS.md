@@ -22,7 +22,7 @@ launcher, accounts, chat, stats and the admin console stay on the VDS in Wrocła
 | `gpu-init-worker.mjs` | Opens `data.relay` (with the ticket) instead of the same-origin `/net` when the launcher names one. |
 | `launcher/launcher.js` | Fetches a net ticket before joining a regional server; ping column measured per node (`HEAD /ping` every 30 s); seat check by `id`. |
 | `udp_relay.py` | `extra_origins`: the launcher's host may open sockets on a regional relay. |
-| `deploy/region/` | `deploy-region.sh` (from the MAC), `install-node.sh` (on the node), units `aac-tunnel`, `aac-relay`, `aac-game@`, `nginx-node.conf`, server env files `us1` Public/MapVote (1716), `us2` Deathmatch/FFA (1724), `us3` Coop (1728). |
+| `deploy/region/` | `deploy-region.sh` (from the MAC), `install-node.sh` (on the node), units `aac-tunnel`, `aac-relay`, `aac-game@`, `nginx-node.conf`, server env files `us1` Public/MapVote (1716), `us2` Deathmatch/FFA (1724), `us3` Coop (1728). Owner 7 Nov: the bought node is a CPX21 (3 vCPU, 4 GB), so it gets ONE server (`SERVERS=us1 deploy-region.sh`); us2/us3 after a rescale to CPX31 (two) or CPX41 (three). |
 
 ## Security
 

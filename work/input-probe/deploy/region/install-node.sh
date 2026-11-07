@@ -25,6 +25,12 @@ chown -R aac:aac /opt/aac/game-root 2>/dev/null || true
 chmod 600 /etc/aac/tracker.env /etc/aac/tunnel_ed25519; chown aac:aac /etc/aac/tracker.env /etc/aac/tunnel_ed25519
 chmod 644 /etc/aac/region.env
 
+echo "== swap (a game server takes ~2.7 GB; a 4 GB node gets 2 GB of swap as a safety margin)"
+if [ ! -f /swapfile ] && [ "$(free -m | awk '/Mem:/{print $2}')" -lt 6000 ]; then
+  fallocate -l 2G /swapfile && chmod 600 /swapfile && mkswap /swapfile >/dev/null && swapon /swapfile && echo '/swapfile none swap sw 0 0' >> /etc/fstab
+  sysctl -q vm.swappiness=10; grep -q vm.swappiness /etc/sysctl.conf || echo 'vm.swappiness=10' >> /etc/sysctl.conf
+fi
+
 echo "== systemd"
 install -m 644 "$D/aac-tunnel.service" "$D/aac-relay.service" "$D/aac-game@.service" /etc/systemd/system/
 systemctl daemon-reload

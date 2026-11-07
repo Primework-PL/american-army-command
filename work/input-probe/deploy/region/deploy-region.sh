@@ -6,7 +6,7 @@
 # and the three server env files, then runs install-node.sh on the node. Later runs only refresh the repo and units
 # and restart the relay (which restarts the game servers: do it when the node is empty).
 set -euo pipefail
-NODE="${1:?node ip}"; REGION="${2:-us}"; WEB="${3:-$REGION.play.aao285.gg}"; NATIVE="${4:-game-$REGION.aao285.gg}"
+NODE="${1:?node ip}"; REGION="${2:-us}"; SERVERS="${SERVERS:-}";  # SERVERS="us1" limits the game servers put on the node (4 GB node = one server) WEB="${3:-$REGION.play.aao285.gg}"; NATIVE="${4:-game-$REGION.aao285.gg}"
 VDS=83.168.68.126; VKEY=~/.ssh/aac_server_ed25519; NKEY=~/.ssh/aac_server_ed25519
 REPO="$(cd "$(dirname "$0")/../../../.." && pwd)"; SCRATCH=~/Documents/AAC-dev-scratch/region-$REGION
 vds(){ ssh -i "$VKEY" root@$VDS "$@"; }
@@ -41,6 +41,7 @@ EOF
 echo "== repo (git-tracked files) -> node"
 ( cd "$REPO" && git ls-files > /tmp/aac-files.txt && rsync -az --files-from=/tmp/aac-files.txt -e "ssh -i $NKEY" ./ root@$NODE:/opt/aac/repo/ )
 for f in "$REPO"/work/input-probe/deploy/region/servers/${REGION}*.env; do
+  if [ -n "$SERVERS" ] && ! echo " $SERVERS " | grep -q " $(basename "$f" .env) "; then continue; fi
   id=$(basename "$f" .env); node "[ -f /opt/aac/servers/$id.env ] || cat > /opt/aac/servers/$id.env" < "$f"
 done
 
