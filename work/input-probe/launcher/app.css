@@ -1538,7 +1538,8 @@ body.weak-fx.jk-open .topbar .pblur{display:none}
 @media (prefers-reduced-transparency:reduce){.pblur i{display:none}}
 
 /* Terms of Service Agreement (launcher.html #terms) */
-#termsOverlay{z-index:130}  /* above the hub sections and every other window: the agreement is never underneath */
+#termsOverlay{z-index:130;padding:24px}  /* above the hub sections and every other window: the agreement is never underneath */
+body.hub #termsOverlay{left:0}  /* centred on the whole screen, not on the area right of the hub menu (owner, 7 Nov: 'nie jest na środku') */
 .terms-window{gap:16px}.terms-box{max-height:46vh;min-height:200px;overflow:auto;padding:16px 20px;background:rgba(0,0,0,.38);border:1px solid rgba(255,255,255,.08);border-radius:var(--aac-radius-control);font-size:14px;line-height:1.62;color:var(--aac-text-2);scroll-behavior:smooth}
 .terms-box h3{margin:16px 0 6px;font-size:15px;letter-spacing:.01em;color:var(--aac-text)}.terms-box h3:first-child{margin-top:0}.terms-box p{margin:0 0 10px}.terms-box p.terms-end{margin:16px 0 0;padding-top:12px;border-top:1px solid rgba(255,255,255,.1);color:var(--aac-text)}
 .terms-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.terms-foot .hint{margin:0}.terms-foot .hint.done{color:var(--aac-gold)}
