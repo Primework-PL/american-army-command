@@ -14,13 +14,8 @@ BigRoom, Bunker, Pball, GlassKillhouse, fx_cqb_*, Breakdown, Insanity...), same 
 package check (128/33, stock imports), briefings, preload json, thumbnails, FREE_ROAM_MAPS, 1v1 pool, local browser test
 per map; VDS game-root files for the PC to apply. Status: extracting from the archive.
 
-**06:30 (7 Nov, owner: "zoptymalizuj całkowicie grę na telefony ... prześledź cały silnik grafiki GPU ... więcej fps"):** MAC:
-full audit of the browser renderer path (d3d-device → d3d-webgpu / d3d-geometry, worker frame loop, phone presets).
-Baseline (headless Chrome, Urban Assault spawn view, 411 draws/frame): 60 fps WebGPU and WebGL2, worker time =
-46 % engine wasm, ~40 % emulation JS (callSlot 7.7 %, clock 7 %, webgpu draw 12 %, entry trace 8 %). Plan: cut the
-per-call / per-draw JS (dispatch tables, cached payloads, state dedup, numeric keys), shader variants without
-`discard` (early-Z on phone GPUs), mediump WebGL2, vsync-paced frame limiter, dirty-range buffer uploads, DXT decode
-without BigInt (iPhone), stronger Battery/Balanced ini cuts. Status: coding.
+**09:20 (7 Nov):** renderer performance task DONE and live (DEVICE-LOG [MAC] 09:20: 60 -> 97/94 fps on the MAC,
+phone-side early-Z/mediump/vsync pacing). Waits for the owner: a real phone before/after FPS reading. This session is free.
 
 **05:55 (7 Nov):** OWNER-TASKS 23 source mirror LIVE (aao285.gg/sources/, DEVICE-LOG [MAC] 05:50). This session is free
 for the next owner task; weapon measurement still in the other MAC session.

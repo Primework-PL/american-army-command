@@ -3,6 +3,33 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-07 [MAC] 09:20: browser renderer performance - 60 -> 97 fps (WebGPU) and 60 -> 94 fps (WebGL2), live (b92499d)
+
+- Owner (7 Nov): "zoptymalizuj całkowicie grę na telefony ... prześledź cały silnik grafiki GPU ... więcej fps".
+- Audit (headless Chrome 9341 on the MAC, Urban Assault spawn view, 411 draws/frame, CPU profile of the game worker,
+  script ~/Documents/AAC-dev-scratch/prof.mjs <port> <webgpu|webgl> <out.cpuprofile>): the engine wasm was only 46 %
+  of a frame; ~40 % was the D3D9 emulation in JS - callSlot 7.7 % (a diagnostic record + closure per device call and
+  a 40-branch if-chain), the cycle counter 7 % (performance.now() per rdtsc read), WebGPU draw 12 % (string keys,
+  payload arrays, redundant set* calls), WebGL2 draw similar plus `bits()` allocating a DataView per call, uniforms
+  re-sent every draw, getError every 256th draw; the guest entry trace 8 % (kept: crash diagnostics).
+- Done (commit b92499d, deployed by scp, served no-cache): see the commit message for the list. Numbers after:
+  WebGPU 97 fps, WebGL2 94 fps (both 60 before, same machine, same view; screenshots of both identical to before).
+  Phones get the same CPU savings (their frame is CPU-bound in the same places) plus: shaders without `discard` when
+  the alpha test is off (early-Z on tile-based phone GPUs), mediump fragment shaders on WebGL2 (iPhone before iOS 26),
+  vsync-paced 30/60 fps caps (requestAnimationFrame in the worker, no setTimeout judder, no frames the phone never
+  shows), Battery preset bilinear mips + mip bias 0.5, DXT5 decode without BigInt (iPhone map loads).
+- Tried and dropped: WebGL2 bufferSubData of the locked range only - on ANGLE/Metal a write into a buffer the GPU
+  still reads stalls the GPU process (20 fps flat, getError 72 % of the profile); whole bufferData (STATIC_DRAW) stays.
+  Also found: after invalidate() the attribute-enable mask must stay mirrored (a stale enabled attribute into a small
+  buffer makes the browser range-check every draw's indices on the CPU).
+- Not changed: entry trace (8 %, needed for [stack overflow]/[untranslated] lines), Present copy on WebGPU (keeps
+  readbacks), uniform stride 1536 B per draw. Next candidates if phones still want more: split the lights block out
+  of the per-draw uniforms, rAF-paced unlimited mode on phones, a wasm build without the entry hook for live play.
+- Open for the owner / PC: a real phone measurement (Android APK, iPhone home-screen) before/after - the FPS counter
+  in the game bar; `npm test` has one pre-existing failure unrelated to this (sync-admin-assets --check: flags PNG).
+- test-core.mjs changed (cycle counter, QPC): the dedicated servers run it too; they pick it up at their next
+  aac-safe-restart (not restarted now, players online).
+
 ## 2026-11-07 [MAC] task 36 (laggy shots), first measurement: a 120 ms stall every 15 s on every server with players - the tracker report's 16 GETALL commands; fixed and live
 
 - Production logs (pl1, 6 Nov 23:17-23:50, 1-2 players, 64 ticks/s, 2.8 ms per tick): a "slow frame ... gap before
