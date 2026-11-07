@@ -42,7 +42,7 @@ Status: LIVE (task 41, DEVICE-LOG [MAC] 20:00).
 **18:20 (7 Nov, owner, design ~/Downloads/aao285-f1-menu_1.zip -> design/f1-menu):** in-game menu in the ORIGINAL AA colours
 (Skin 1), keep the old GUI (Skin 0), Weapon class + Team + the rest too, F-keys as in the original. Status 22:20: round 2 BUILT and tested
 locally (DEVICE-LOG [MAC] 22:20: native list parts green, player card actions); package re-staged on the VDS
-(/root/stage-skin-AAO285UI.u), NOT deployed. **Waits for the owner: a look at the review page https://claude.ai/artifact/37J8qdk39och5BXFSqK3N5 (7 screenshots) and "deploy" - then the deploy steps
+(/root/stage-skin-AAO285UI.u), NOT deployed. 01:50 round 3 (owner 23:30: 1:1 with the design, mock data, resolutions): https://claude.ai/artifact/NwZbzH2Rd9UEx5TkAEub7D (Score / card / Weapon class / Team at 1024, 1280, 1440, 1920; flags, staff/VIP/veteran badges, spectators, SUM, T/Y hints). Found + fixed: the replicated state never reached clients since 6 Nov (DEVICE-LOG [MAC] 01:50); the fix needs the NEW package + aa-server.mjs together. **Waits for the owner: a look at the round-3 page (older page: https://claude.ai/artifact/37J8qdk39och5BXFSqK3N5) and "deploy" - then the deploy steps
 from the log entry (safe restart of pl1/pl2/DM).** Side find: browser joins were broken on production since 11:19
 (direct3d9.mjs); fixed and deployed 18:58, OWNER-TASKS 34 open again.
 
