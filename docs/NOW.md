@@ -20,10 +20,9 @@ block out of the per-draw uniform, display-paced frames on phones) + a phone tes
 (SDK command-line tools + arm64 image, the APK installed, Chrome TWA) and Chrome phone emulation with CPU throttling
 for before/after fps. Status: installing tools, coding.
 
-**09:00 (7 Nov, owner "ok" after the proposal):** OWNER-TASKS 22 - more small 1v1 maps from the archive (Residence26P,
-BigRoom, Bunker, Pball, GlassKillhouse, fx_cqb_*, Breakdown, Insanity...), same recipe as Pool Day (DEVICE-LOG 4 Nov):
-package check (128/33, stock imports), briefings, preload json, thumbnails, FREE_ROAM_MAPS, 1v1 pool, local browser test
-per map; VDS game-root files for the PC to apply. Status: extracting from the archive.
+**11:45 (7 Nov):** OWNER-TASKS 22 BUILT: 11 community maps run in free roam (repo commit), game-root step staged on the VDS
+for the PC (DEVICE-LOG [MAC] 11:45). Dedicated-server duel per map still to run on a quiet machine (the MAC was at load
+18 today - clients cannot join then). Do not deploy the new launcher.js before the game root has the maps.
 
 **09:20 (7 Nov):** renderer performance task DONE and live (DEVICE-LOG [MAC] 09:20: 60 -> 97/94 fps on the MAC,
 phone-side early-Z/mediump/vsync pacing). Waits for the owner: a real phone before/after FPS reading. This session is free.
@@ -80,7 +79,7 @@ FroZen 23, Krisu 22, Vakster 18, ShAdOwMaN 17, .b!6- 16. Kills / deaths / score 
 honorOverride (aatracker_honor.py <mapping.json>, launcher stopped while writing), shown by stats_api._legacy without
 AAC_AATRACKER_LEGACY. Not matched on AATracker (no profile): ChaveZzPT, Checco94, [ITA]Checco94, CockBlock, ERMIN^^,
 FRANEQQ, Jan00, Karlie_Chirk, Louis, Nagakipa, Rooks2o, Sierra_64, Superizzus86, Yoshitatsu, guy_player_ohh_shit, jaks,
-weirdo. Doubtful, NOT applied: Vasyl_ (-Vasili- 49), McDonald (McDonaldFries 16) - say if they are the same people.
+weirdo. Vasyl_ and McDonald: owner decided 7 Nov 11:00 - NOT the same people as -Vasili- / McDonaldFries, they keep honor 10. Closed.
 
 **05:15 (second MAC session): team voice (LiveKit) TESTED end to end on Preview - works** (DEVICE-LOG [MAC] 05:15):
 same team hears each other (speaking rows on both ends), other team / no team is in another room or none. Self-hosted
