@@ -57,6 +57,7 @@ START=1000;FLOOR=100;PLACEMENT=10
 LEVELS=(100,501,751,901,1051,1201,1351,1531,1751,2001)
 READY_SECONDS=int(os.environ.get('AAC_MM_READY_SECONDS') or 20)
 BAN_SECONDS=int(os.environ.get('AAC_MM_BAN_SECONDS') or 15)
+CHAT_MAX_LEN,CHAT_KEEP,CHAT_MIN_GAP=300,80,1.0   # match chat: message length, messages kept per match, burst guard
 SERVER_WAIT=int(os.environ.get('AAC_MM_SERVER_WAIT') or 240)     # allocation -> server listed on the relay
 RELEASE_AFTER=int(os.environ.get('AAC_MM_RELEASE_AFTER') or 90)   # result -> server stopped (players see the score)
 MAX_MATCH_SECONDS=int(os.environ.get('AAC_MM_MAX_MATCH') or 2*3600)
@@ -65,6 +66,25 @@ DECLINE_COOLDOWN=(60,300,900,3600,7200)
 NOSHOW_COOLDOWN=1800;LEAVE_COOLDOWN=1800
 PARTY_MAX=5;PARTY_INVITE_SECONDS=300;KEEP_MATCHES=5000
 TEAM_NAMES=('Team A','Team B')
+# Match server regions (docs/REGIONS.md, owner 7 Nov: "wybierało graczom najlepsze serwery wedle lokalizacji i
+# informowało co to za serwer"). 'pl' = the central VDS (Wrocław); other regions are nodes that report a match pool.
+REGION_INFO={'pl':{'country':'pl','city':'Wrocław'},'us':{'country':'us','city':'Ashburn'},'br':{'country':'br','city':'São Paulo'}}
+AMERICAS={'us','ca','mx','gt','bz','sv','hn','ni','cr','pa','cu','do','ht','jm','pr','tt','bs','bb','ag','dm','gd','kn','lc','vc','bm','ky','tc','vg','vi','aw','cw','sx','gl',
+          'br','ar','cl','co','pe','ve','ec','uy','py','bo','gy','sr','gf','fk'}
+SOUTH_AMERICA={'br','ar','cl','co','pe','ve','ec','uy','py','bo','gy','sr','gf','fk'}
+def region_of_country(c):
+ c=str(c or '').lower()
+ if c in SOUTH_AMERICA:return 'br'
+ if c in AMERICAS:return 'us'
+ return 'pl'
+def pick_region(countries,available=('pl',)):
+ """The region most of the players are closest to, among the regions that can host a match now; ties and unknown
+ countries go to the central 'pl'. Returns (wanted, chosen)."""
+ votes={}
+ for c in countries:votes[region_of_country(c)]=votes.get(region_of_country(c),0)+1
+ wanted=max(votes,key=lambda r:(votes[r],r=='pl')) if votes else 'pl'
+ chosen=wanted if wanted in available else ('us' if wanted=='br' and 'us' in available else 'pl')
+ return wanted,chosen
 # Cross-play (owner, 2026-11-03): browser, desktop launcher and native PC players share the same queues and servers. The
 # queue entry keeps the platform for a possible "mobile only" option later; matching ignores it.
 PLATFORMS=('any','browser','desktop','native','mobile')
@@ -301,7 +321,10 @@ class Matchmaking:
   mid=str(self.data['next']);self.data['next']+=1;now=self.clock();pool=self.pool(mode)
   m={'id':mid,'season':self.data['season'],'mode':mode,'status':'veto','created':int(now),'teams':teams,'captains':[t[0] for t in teams],'avg':avg,
      'mmr':{u:r[u]['r'] for u in r},'pool':pool,'bans':[],'turn':0 if avg[0]<=avg[1] else 1,'turnDeadline':now+BAN_SECONDS,'map':None,
-     'server':None,'result':None,'elo':None,'events':[[int(now),'created']],'rounds':MODES[mode]['rounds'],'timeLimit':MODES[mode]['timeLimit']}
+     'server':None,'result':None,'elo':None,'events':[[int(now),'created']],'rounds':MODES[mode]['rounds'],'timeLimit':MODES[mode]['timeLimit'],'chat':[]}
+  avail=('pl',)+tuple(self.allocator.regions() if hasattr(self.allocator,'regions') else ())
+  m['regionWanted'],m['region']=pick_region([(self._user(u) or {}).get('country') for t in teams for u in t],avail)
+  m['events'].append([int(now),'region '+m['region']+('' if m['region']==m['regionWanted'] else ' (wanted '+m['regionWanted']+')')])
   self.data['matches'][mid]=m
   if len(pool)==1:self._pick(m,pool[0])
   self._dirty=True;return m
@@ -320,6 +343,21 @@ class Matchmaking:
    self._dirty=True;self._save_if_needed()
    return self.state(user) if user else None
  def _left(self,m):banned={b['map'] for b in m['bans']};return [x for x in m['pool'] if x not in banned]
+ def chat(self,user,mid,text):
+  """Match chat (owner, 7 Nov): the two teams talk in the lobby from the map veto until the match ends."""
+  text=re.sub(r'\s+',' ',str(text or '')).strip()[:CHAT_MAX_LEN]
+  if not text:raise MatchmakingError(400,'Write something first')
+  with self.lock:
+   m=self.data['matches'].get(str(mid))
+   if not m or user['id'] not in m['teams'][0]+m['teams'][1]:raise MatchmakingError(403,'You are not in this match')
+   if m['status'] not in ('veto','starting','live'):raise MatchmakingError(409,'This match is over')
+   q=m.setdefault('chat',[]);last=q[-1] if q else None
+   if last and last['uid']==user['id'] and self.clock()-last['at']<CHAT_MIN_GAP and len(q)>=3 and all(x['uid']==user['id'] for x in q[-3:]):raise MatchmakingError(429,'Slow down')
+   n=(last['n'] if last else 0)+1;team=0 if user['id'] in m['teams'][0] else 1
+   q.append({'n':n,'at':int(self.clock()),'uid':user['id'],'name':user['username'],'country':user.get('country'),'team':team,'text':text})
+   del q[:-CHAT_KEEP]
+   self._dirty=True;self._save_if_needed()
+   return self.state(user)
  def _pick(self,m,mp):
   m['map']=mp;m['status']='starting';m['turnDeadline']=None;m['events'].append([int(self.clock()),'map '+mp])
   m['serverKey']=secrets.token_hex(16);m['password']=secrets.token_hex(5)
@@ -459,12 +497,12 @@ class Matchmaking:
     elif st=='starting':
      addr=self._found(m['id'])
      if addr and m['server'] and m['server'].get('address')!=addr['address']:
-      m['server']['address']=addr['address'];m['server']['native']=addr.get('native');m['events'].append([int(now),'server up '+addr['address']]);self._dirty=True
+      m['server']['address']=addr['address'];m['server']['native']=addr.get('native');m['server']['relay']=addr.get('relay');m['events'].append([int(now),'server up '+addr['address']]);self._dirty=True
      if not (m['server'] or {}).get('address') and now-m.get('allocatedAt',now)>SERVER_WAIT:self._cancel(m,'the match server did not start');self._dirty=True
     elif st=='live':
      if m['server'] and not m['server'].get('address'):
       addr=self._found(m['id'])
-      if addr:m['server']['address']=addr['address'];m['server']['native']=addr.get('native');self._dirty=True
+      if addr:m['server']['address']=addr['address'];m['server']['native']=addr.get('native');m['server']['relay']=addr.get('relay');self._dirty=True
      if now-m.get('liveAt',now)>MAX_MATCH_SECONDS:self._cancel(m,'no result from the server');self._dirty=True
     elif st in ('finished','cancelled','void') and m.get('server') and not m.get('released') and now-m.get('endedAt',now)>=RELEASE_AFTER:
      self._release(m);self._dirty=True
@@ -499,12 +537,17 @@ class Matchmaking:
        'endedAt':m.get('endedAt'),'left':len(left)}
   srv=m.get('server') or {}
   if srv:
-   out['server']={'name':srv.get('name'),'address':srv.get('address'),'ready':bool(srv.get('address')),'stub':bool(srv.get('stub')),'native':srv.get('native')}
+   out['server']={'name':srv.get('name'),'address':srv.get('address'),'ready':bool(srv.get('address')),'stub':bool(srv.get('stub')),'native':srv.get('native'),'relay':srv.get('relay'),'region':srv.get('region') or m.get('region')}
    # the game password only for the match's players (the launcher joins with it); never in public views
    if myteam is not None and m['status'] in ('starting','live'):out['server']['password']=m.get('password')
   if admin:
    out['server']={**srv,**out.get('server',{})};out['events']=m['events'][-20:]
   if me and m.get('elo') and me in m['elo']:out['myDelta']=m['elo'][me]
+  # the server's region (decided when the match was made, so the veto screen shows it already) and whether it is the
+  # one the players are closest to; the lobby names it with a flag and city
+  reg=m.get('region') or 'pl';info=REGION_INFO.get(reg) or REGION_INFO['pl']
+  out['region']={'id':reg,'country':info['country'],'city':info['city'],'wanted':m.get('regionWanted') or reg,'fallback':bool(m.get('regionWanted')) and m.get('regionWanted')!=reg}
+  if myteam is not None:out['chat']=[{k:v for k,v in c.items() if k!='uid'} for c in (m.get('chat') or [])[-CHAT_KEEP:]]
   return out
  def state(self,user):
   with self.lock:
@@ -571,30 +614,40 @@ class StubAllocator:
  def describe(self):return {'kind':'stub'}
 def match_name(m):return f"AAO285.gg | Ranked {m['mode']} #{m['id']}"
 SERVER_ID=re.compile(r'^mm[0-9]{1,2}$')
-def _busy_ids(mm):return {(x.get('server') or {}).get('id') for x in mm.data['matches'].values() if x.get('server') and not x.get('released')}
+def _busy_ids(mm):return {((x['server'].get('region') or 'pl')+':'+str(x['server'].get('id'))) for x in mm.data['matches'].values() if x.get('server') and not x.get('released')}
 class PoolAllocator:
  """Production: reserved server ids (AAC_MM_SERVERS, default mm1..mm4) run as aac-game@mmN. The launcher (user aac) drops
  a request for the root helper aac-control (/opt/aac/control/*.json, same channel as the admin console); the helper
  writes /opt/aac/servers/mmN.env with the match settings and restarts the unit (action 'match'), or stops it
  ('matchstop'). Control port of mmN: 18810+N."""
- def __init__(self,mm_ref,ids=None,control_dir=None):
+ def __init__(self,mm_ref,ids=None,control_dir=None,regions=None):
   self.mm_ref=mm_ref;self.ids=[x for x in (ids or os.environ.get('AAC_MM_SERVERS','mm1,mm2,mm3,mm4')).split(',') if SERVER_ID.match(x.strip())]
   self.control=Path(control_dir or os.environ.get('AAC_CONTROL_DIR','/opt/aac/control'))
- def _request(self,body):
+  # Regional nodes (regions.py): regions.pools() -> {region: [mm ids]} of the live nodes, regions.control(region, body)
+  # queues a request the node fetches with its next report. None: central pool only.
+  self.regions_ref=regions
+ def regions(self):
+  try:return [r for r,ids in (self.regions_ref.pools() if self.regions_ref else {}).items() if ids]
+  except Exception:return []
+ def _request(self,body,region='pl'):
+  if region!='pl':return self.regions_ref.control(region,body)
   self.control.mkdir(parents=True,exist_ok=True);req=self.control/f'{int(time.time()*1000)}-{secrets.token_hex(4)}.json'
   tmp=req.with_suffix('.part');tmp.write_text(json.dumps(body));os.replace(tmp,req)
  def allocate(self,m):
-  busy=_busy_ids(self.mm_ref())
-  sid=next((x for x in self.ids if x not in busy),None)
+  busy=_busy_ids(self.mm_ref());region=m.get('region') or 'pl'
+  ids=self.ids if region=='pl' else (self.regions_ref.pools() if self.regions_ref else {}).get(region) or []
+  sid=next((x for x in ids if region+':'+x not in busy),None)
+  if not sid and region!='pl':  # the regional pool filled up meanwhile: the central pool, and the lobby says so
+   region='pl';m['region']='pl';sid=next((x for x in self.ids if 'pl:'+x not in busy),None)
   if not sid:return None
   size=MODES[m['mode']]['team']
   self._request({'action':'match','id':sid,'map':m['map'],'name':match_name(m),'password':m['password'],'matchId':m['id'],'matchKey':m['serverKey'],
-                 'timeLimit':m['timeLimit'],'rounds':m['rounds'],'teamSize':size,'maxPlayers':2*size,'controlPort':18810+int(sid[2:]),'by':'matchmaking'})
-  return {'id':sid,'name':match_name(m)}
+                 'timeLimit':m['timeLimit'],'rounds':m['rounds'],'teamSize':size,'maxPlayers':2*size,'controlPort':18810+int(sid[2:]),'by':'matchmaking'},region)
+  return {'id':sid,'name':match_name(m),'region':region}
  def release(self,m):
-  sid=(m.get('server') or {}).get('id')
-  if sid and SERVER_ID.match(sid):self._request({'action':'matchstop','id':sid,'by':'matchmaking'})
- def describe(self):busy=_busy_ids(self.mm_ref());return {'kind':'pool','ids':self.ids,'busy':sorted(x for x in busy if x)}
+  srv=m.get('server') or {};sid=srv.get('id')
+  if sid and SERVER_ID.match(sid):self._request({'action':'matchstop','id':sid,'by':'matchmaking'},srv.get('region') or 'pl')
+ def describe(self):busy=_busy_ids(self.mm_ref());return {'kind':'pool','ids':self.ids,'regions':(self.regions_ref.pools() if self.regions_ref else {}),'busy':sorted(x for x in busy if x)}
 class LocalAllocator:
  """Development: starts `node aa-server.mjs` for each match on this machine (AAC_GAME_ROOT needed) and stops it after
  the match. The relay address comes from AAC_MM_RELAY (default ws://127.0.0.1:<launcher port>/net)."""

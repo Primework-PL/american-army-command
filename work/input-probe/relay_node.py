@@ -18,7 +18,7 @@ Environment: AAC_REGION (us), AAC_REGION_COUNTRY (us), AAC_REGION_HOST (public h
 AAC_REGION_RELAY (wss://us.play.aao285.gg/net), AAC_CENTRAL (http://127.0.0.1:8768), AAC_TRACKER_KEY,
 AAC_LAUNCHER_HOST (play.aao285.gg: the Origin browser sockets carry), AAC_VIRTUAL_PREFIX (10.89: this region's
 virtual addresses, distinct from the central 10.88)."""
-import json,os,sys,threading,time,urllib.parse,urllib.request,urllib.error
+import json,os,re,secrets,sys,threading,time,urllib.parse,urllib.request,urllib.error
 from http.server import ThreadingHTTPServer,BaseHTTPRequestHandler
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from udp_relay import Relay
@@ -29,6 +29,15 @@ CENTRAL=os.environ.get('AAC_CENTRAL','http://127.0.0.1:8768').rstrip('/');KEY=os
 LAUNCHER_HOST=os.environ.get('AAC_LAUNCHER_HOST','play.aao285.gg').lower()
 PREFIX=tuple(int(x) for x in os.environ.get('AAC_VIRTUAL_PREFIX','10.89').split('.'))
 REPORT_EVERY=float(os.environ.get('AAC_REPORT_EVERY','2'));FORWARD=('/api/tracker','/api/servers','/api/mm/','/api/game/')
+# Ranked match pool on this node (docs/REGIONS.md): AAC_REGION_MM="mm1,mm2" names the aac-game@mmN units reserved for
+# matches here; the central queues match/matchstop requests and this node drops them for its own aac-control helper.
+MM_POOL=[x.strip() for x in os.environ.get('AAC_REGION_MM','').split(',') if re.fullmatch(r'mm[0-9]{1,2}',x.strip())]
+CONTROL_DIR=os.environ.get('AAC_CONTROL_DIR','/opt/aac/control')
+def drop_control(reqs):
+ for r in reqs:
+  if not isinstance(r,dict) or r.get('action') not in ('match','matchstop') or str(r.get('id')) not in MM_POOL:continue
+  os.makedirs(CONTROL_DIR,exist_ok=True);f=os.path.join(CONTROL_DIR,f"{int(time.time()*1000)}-{secrets.token_hex(4)}.json")
+  tmp=f+'.part';open(tmp,'w').write(json.dumps(r));os.replace(tmp,f);print('control: '+r['action']+' '+r['id'],flush=True)
 RELAY=Relay(prefix=PREFIX);RELAY.extra_origins={LAUNCHER_HOST}
 CLASSES=ServerClasses(KEY)
 RELAY.classify=lambda info,key=None:{**CLASSES.classify(info,key),'ours':CLASSES.operator_of(key)=='official'}
@@ -60,8 +69,10 @@ def report_loop():
    for x in RELAY.server_list():
     e={k:v for k,v in x.items() if k not in ('config',)};e['config']=x.get('config') or {}
     e['kills']=RELAY.kill_events(x['address'],0);servers.append(e)
-   st,b,_=central('POST','/api/region/report',{'region':REGION,'country':COUNTRY,'host':HOST,'relay':RELAY_URL,'servers':servers})
+   st,b,_=central('POST','/api/region/report',{'region':REGION,'country':COUNTRY,'host':HOST,'relay':RELAY_URL,'servers':servers,'mm':MM_POOL})
    if st!=200:raise RuntimeError(f'{st} {b[:120]!r}')
+   try:drop_control(json.loads(b).get('control') or [])
+   except Exception as e:print('control: '+str(e),flush=True)
    if last_err:print('report: central reachable again',flush=True);last_err=None
   except Exception as e:
    if str(e)!=last_err:print('report: '+str(e),flush=True);last_err=str(e)

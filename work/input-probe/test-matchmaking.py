@@ -203,3 +203,55 @@ cardmm._set_rating('idalpha','5v5',{'r':2200,'n':mmod.PLACEMENT-1})
 assert cardmm.card_rating('idalpha')['level'] is None
 raises(400,cardmm.card_rating,'idalpha','invalid')
 print('PASS native card ranked: placement privacy, authoritative thresholds, progress and mode isolation')
+
+# --- regions (docs/REGIONS.md, owner 7 Nov): the match server region follows the players, the lobby names it ---------
+from matchmaking import pick_region,region_of_country,REGION_INFO
+assert region_of_country('us')=='us' and region_of_country('br')=='br' and region_of_country('pl')=='pl' and region_of_country(None)=='pl'
+assert pick_region(['us','us'],('pl','us'))==('us','us') and pick_region(['us','pl'],('pl','us'))==('pl','pl'),'tie goes central'
+assert pick_region(['us','ca'],('pl',))==('us','pl'),'no US pool: central'
+assert pick_region(['br','ar'],('pl','us'))==('br','us'),'Brazil without a pool takes the US'
+assert pick_region([],('pl',))==('pl','pl')
+class Regs:
+ def __init__(self):self.p={'us':['mm1','mm2']};self.q=[]
+ def pools(self):return self.p
+ def control(self,region,body):self.q.append((region,body))
+regs=Regs();ctl=tempfile.mkdtemp()
+A2=FakeAccounts(['Ulysses','Uma','Piotr','Pawel']);A2.users['ulysses']['country']='us';A2.users['uma']['country']='us'
+mm2=Matchmaking(os.path.join(tmp,'mm2.json'),A2,allocator=None,find_server=lambda mid:None,clock=clock,testing_maps=True)
+mm2.allocator=PoolAllocator(lambda:mm2,ids='mm1',control_dir=ctl,regions=regs)
+def make_match(mm,a,b):
+ mm.join_queue(a,'1v1');mm.join_queue(b,'1v1');clock.t+=1;mm.tick();rc=next(iter(mm.ready.values()));mm.accept(a,rc['id']);mm.accept(b,rc['id'])
+ return max(mm.data['matches'].values(),key=lambda m:int(m['id']))
+m=make_match(mm2,A2.find('Ulysses'),A2.find('Uma'))
+assert m['region']=='us' and m['regionWanted']=='us',m
+v=mm2.match_view(m,A2.find('Ulysses')['id']);assert v['region']=={'id':'us','country':'us','city':'Ashburn','wanted':'us','fallback':False},v['region']
+for mp in list(m['pool'])[:-1]:mm2.ban(A2.by_id(m['captains'][m['turn']]),m['id'],mp)
+assert m['status']=='starting' and m['server']=={'id':'mm1','name':'AAO285.gg | Ranked 1v1 #'+m['id'],'region':'us'} and regs.q[0][0]=='us' and regs.q[0][1]['action']=='match' and regs.q[0][1]['id']=='mm1',(m['server'],regs.q)
+assert not os.listdir(ctl),'nothing for the central helper'
+# the regional pool full: the next American match falls back to the central pool and the lobby says so
+regs.p={'us':['mm1']}
+A2.users['piotr']['country']='us';A2.users['pawel']['country']='us'
+mB=make_match(mm2,A2.find('Piotr'),A2.find('Pawel'))
+for mp in list(mB['pool'])[:-1]:mm2.ban(A2.by_id(mB['captains'][mB['turn']]),mB['id'],mp)
+assert mB['server']['region']=='pl' and mB['server']['id']=='mm1' and os.listdir(ctl),mB['server']
+v=mm2.match_view(mB,A2.find('Piotr')['id']);assert v['region']['id']=='pl' and v['region']['fallback'] is True and v['region']['wanted']=='us',v['region']
+# release goes to the right helper
+mm2._release(m);assert regs.q[-1][1]['action']=='matchstop' and regs.q[-1][0]=='us'
+# a regional match server found by the central carries its relay for the browser
+found2={m['id']:{'address':'10.89.0.5','native':'game-us.aao285.gg:1720','relay':'wss://us.play.aao285.gg/net','region':'us'}}
+mm2.find_server=lambda mid:found2.get(mid);m['status']='starting';m['released']=None;mm2.tick()
+assert m['server']['relay']=='wss://us.play.aao285.gg/net' and mm2.match_view(m,A2.find('Uma')['id'])['server']['relay']=='wss://us.play.aao285.gg/net'
+
+# --- match chat (owner, 7 Nov) --------------------------------------------------------------------------------------
+u1,u2,u3=A2.find('Piotr'),A2.find('Pawel'),A2.find('Ulysses')
+raises(403,mm2.chat,u3,mB['id'],'hi')          # not in this match
+raises(400,mm2.chat,u1,mB['id'],'   ')
+st1=mm2.chat(u1,mB['id'],'  gl  hf ');assert st1['match']['chat'][-1]['text']=='gl hf' and st1['match']['chat'][-1]['team']==0 and st1['match']['chat'][-1]['name']=='Piotr' and 'uid' not in st1['match']['chat'][-1]
+mm2.chat(u2,mB['id'],'x'*400);assert len(mm2.data['matches'][mB['id']]['chat'][-1]['text'])==300
+raises(429,lambda:[mm2.chat(u1,mB['id'],'spam') for _ in range(4)])
+clock.t+=5
+for i in range(90):clock.t+=2;mm2.chat(u2,mB['id'],'m%d'%i)
+assert len(mm2.data['matches'][mB['id']]['chat'])==80 and mm2.data['matches'][mB['id']]['chat'][-1]['n']>80
+assert 'chat' not in mm2.match_view(mB,A2.find('Ulysses')['id']) and len(mm2.match_view(mB,u1['id'])['chat'])==80
+mm2._cancel(mB,'test');raises(409,mm2.chat,u1,mB['id'],'late')
+print('PASS regions: match region from the players, regional pool + fallback, relay for the browser; match chat: players only, limits, kept 80, closed with the match')

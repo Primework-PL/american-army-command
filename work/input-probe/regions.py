@@ -10,11 +10,11 @@ import secrets,threading,time,re
 REPORT_TTL=12      # seconds a node's report stays current without a new one
 TICKET_TTL=90      # seconds a net ticket is valid
 REGION_RE=re.compile(r'^[a-z]{2,8}$');COUNTRY_RE=re.compile(r'^[a-z]{2}$');HOST_RE=re.compile(r'^[A-Za-z0-9.-]{1,120}$')
-RELAY_RE=re.compile(r'^wss?://[A-Za-z0-9.-]{1,120}(:\d{1,5})?/net$')
+RELAY_RE=re.compile(r'^wss?://[A-Za-z0-9.-]{1,120}(:\d{1,5})?/net$');MM_ID_RE=re.compile(r'^mm[0-9]{1,2}$')
 
 class Regions:
     def __init__(self):
-        self.lock=threading.Lock();self.nodes={};self.tickets={}
+        self.lock=threading.Lock();self.nodes={};self.tickets={};self.pending={}
     # --- reports from nodes ---------------------------------------------------------------------------------------
     def report(self,body):
         """Stores a node's report; returns the cleaned region id or raises ValueError."""
@@ -32,8 +32,22 @@ class Regions:
             e={k:s.get(k) for k in ('address','name','map','game','maxPlayers','password','match','tickRate','kind','order','since','public','names','roster','classInfo','config','players')}
             e['region']=region;e['kills']=[k for k in (s.get('kills') or [])[-60:] if isinstance(k,dict)]
             clean.append(e)
-        with self.lock:self.nodes[region]={'at':time.time(),'country':country,'host':host,'relay':relay,'servers':clean}
+        mm=[str(x) for x in (body.get('mm') or []) if isinstance(x,str) and MM_ID_RE.match(x)][:16]
+        with self.lock:self.nodes[region]={'at':time.time(),'country':country,'host':host,'relay':relay,'servers':clean,'mm':mm}
         return region
+    def pools(self):
+        """{region: [match server ids]} of the live nodes that host a ranked match pool."""
+        return {r:n.get('mm') or [] for r,n in self.live_nodes().items() if n.get('mm')}
+    # --- control requests for the nodes (match / matchstop, the same bodies aac-control takes on the VDS) ---------
+    def control(self,region,body):
+        if not REGION_RE.match(str(region)):raise ValueError('bad region')
+        with self.lock:
+            q=self.pending.setdefault(region,[]);q.append({**body,'queued':int(time.time())});del q[:-50]
+    def take_control(self,region):
+        """The node's next report takes every queued request (younger than 5 minutes)."""
+        now=time.time()
+        with self.lock:
+            q=self.pending.pop(region,[]);return [x for x in q if now-x['queued']<300]
     def live_nodes(self):
         now=time.time()
         with self.lock:return {r:n for r,n in self.nodes.items() if now-n['at']<REPORT_TTL}
@@ -41,7 +55,7 @@ class Regions:
         """Server entries of every live node, each with region, country, host and relay."""
         out=[]
         for r,n in self.live_nodes().items():
-            for s in n['servers']:out.append({**s,'country':n['country'],'host':n['host'],'relay':n['relay']})
+            for s in n['servers']:out.append({**s,'country':n['country'],'host':n['host'],'relay':n['relay'],'native':f"{n['host']}:{(s.get('public') or {}).get('1716')}" if isinstance((s.get('public') or {}).get('1716'),int) else None})
         return out
     def find(self,address):
         return next((s for s in self.servers() if s['address']==address),None)

@@ -156,6 +156,27 @@ export function initMatchmaking(x){
    if(p.delta!=null)r.appendChild(el('span','mono mm-hd '+(p.delta>0?'up':'down'),(p.delta>0?'+':'')+p.delta));
    if(p.stats)r.appendChild(el('span','mono hint',(p.stats.kills??'-')+'/'+(p.stats.deaths??'-')));
    c.appendChild(r);}return c;}
+ // Match chat (owner, 7 Nov): the lobby repaints every poll, so the chat box lives outside the repaint: one element per
+ // match with its own log, input and "stick to the bottom" rule like the lobby chat.
+ let chatBox=null,chatSeen=0;
+ function chatPanel(m){if(!chatBox||chatBox.dataset.match!==m.id){chatBox=el('section','mm-chat');chatBox.dataset.match=m.id;chatSeen=0;
+   const head=el('div','mm-chat-h');head.append(el('span','mm-chat-t',t('mmChat')),el('span','hint',t('mmChatHint')));
+   const log=el('div','mm-chat-log');log.setAttribute('role','log');log.setAttribute('aria-live','polite');
+   const form=el('form','mm-chat-form');const inp=el('input','input');inp.maxLength=300;inp.placeholder=t('mmChatPlaceholder');inp.autocomplete='off';inp.name='text';
+   const send=btn('btn-primary btn-small',t('mmSend'));send.type='submit';form.append(inp,send);
+   form.onsubmit=e=>{e.preventDefault();const text=inp.value.trim();if(!text)return;inp.value='';act('chat',{match:m.id,text});inp.focus();};
+   chatBox.append(head,log,form);}
+  const log=chatBox.querySelector('.mm-chat-log');const list=m.chat||[];const atBottom=log.scrollHeight-log.scrollTop-log.clientHeight<40;
+  if(list.length!==log.childElementCount||(list.length&&Number(log.lastElementChild?.dataset.n)!==list[list.length-1].n)){log.replaceChildren();
+   if(!list.length)log.appendChild(el('p','chat-empty',t('mmChatEmpty')));
+   let prev=null;for(const c of list){const cont=prev&&prev.name===c.name&&c.at-prev.at<300;prev=c;
+    const row=el('div','mm-chat-msg team'+c.team+(cont?' cont':'')+(c.name===me()?.username?' own':''));row.dataset.n=c.n;
+    if(!cont){const h=el('div','msg-head');const f=flag(c.country);if(f)h.appendChild(f);h.append(el('strong','who',c.name),el('time','',new Date(c.at*1000).toLocaleTimeString(lang(),{hour:'2-digit',minute:'2-digit'})));row.appendChild(h);}
+    row.appendChild(el('div','msg-body',c.text));log.appendChild(row);}
+   if(atBottom||!chatSeen)log.scrollTop=log.scrollHeight;chatSeen=list.length;}
+  return chatBox;}
+ function regionLine(m){const r=m.region;if(!r)return null;const p=el('p','mm-where'+(r.fallback?' fallback':''));const f=flag(r.country);if(f)p.appendChild(f);
+  p.appendChild(el('span','',t('mmServerWhere',{r:t('mmRegion_'+r.id)})));if(r.fallback)p.appendChild(el('span','hint',' · '+t('mmServerFallback',{r:t('mmRegion_'+r.wanted)})));return p;}
  function paintLobby(){let o=$('#mmLobby');const m=st?.status==='match'?st.match:null;
   if(!m){if(o)o.classList.add('hidden');document.body.classList.remove('mm-in-lobby');return;}
   if(!o){o=el('div','overlay overlay-wide mm-lobby-ov');o.id='mmLobby';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');document.body.appendChild(o);}
@@ -165,7 +186,7 @@ export function initMatchmaking(x){
   if(inGame){inGame=false;connecting='';}
   o.classList.remove('hidden');document.body.classList.add('mm-in-lobby');
   const w=el('div','window mm-lobby');
-  const top=el('div','mm-ltop');const tt=el('div');tt.append(el('p','eyebrow',t('mmRankedMode',{m:m.mode})+' · #'+m.id),el('h2','',m.status==='veto'?t('mmVeto'):t('mmLobby')));top.appendChild(tt);
+  const top=el('div','mm-ltop');const tt=el('div');tt.append(el('p','eyebrow',t('mmRankedMode',{m:m.mode})+' · #'+m.id),el('h2','',m.status==='veto'?t('mmVeto'):t('mmLobby')));const where=regionLine(m);if(where)tt.appendChild(where);top.appendChild(tt);
   const status=el('div','mm-lstatus');
   if(m.status==='veto'){const mine=m.myTeam===m.turn&&m.captainOf===m.turn;status.classList.add(mine?'go':'wait');
    status.append(el('span','mono mm-tleft',String(m.turnLeft??'')),el('span','',mine?t('mmYourBan'):t('mmTeamBans',{t:t(m.turn?'mmTeamB':'mmTeamA')})));}
@@ -189,11 +210,11 @@ export function initMatchmaking(x){
    // cross-play: the same server for the native PC game (its own public game port)
    if(m.server?.ready&&m.server.native&&m.server.password)pick.appendChild(el('p','hint mono mm-native',t('mmNative',{a:m.server.native,p:m.server.password})));
    mid.appendChild(pick);}
-  body.append(mid,teamCol(m.teams[1],1,m));w.appendChild(body);o.replaceChildren(w);}
+  body.append(mid,teamCol(m.teams[1],1,m));w.appendChild(body);if(m.chat)w.appendChild(chatPanel(m));const focused=document.activeElement;o.replaceChildren(w);if(focused&&chatBox?.contains(focused))focused.focus();}
  function connect(m){if(!m.server?.address)return;connecting=m.id;
   // a start that never got going (game files, PAC, closed at once): Connect again after 30 s
   setTimeout(()=>{if(connecting===m.id&&!x.gameRunning?.()){connecting='';paintLobby();}},30000);
-  launchGame({id:'mm:'+m.id,name:m.server.name||('AAO285.gg | Ranked '+m.mode+' #'+m.id),map:mapTitle(m.map),mapPackage:m.map,address:m.server.address,native:m.server.native||'',listen:false,official:true,joinPassword:m.server.password||''});}
+  launchGame({id:'mm:'+m.id,name:m.server.name||('AAO285.gg | Ranked '+m.mode+' #'+m.id),map:mapTitle(m.map),mapPackage:m.map,address:m.server.address,native:m.server.native||'',relay:m.server.relay||'',listen:false,official:true,joinPassword:m.server.password||''});}
 
  // --- results -------------------------------------------------------------------------------------------------------
  function paintResult(){let o=$('#mmResult');const m=st?.status==='idle'?st.last:null;

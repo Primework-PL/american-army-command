@@ -818,5 +818,105 @@
   "hr": "Meč traje. Izašao si ili te izbacilo? Spoji se ponovno: tim bez igrača gubi bez borbe nakon {s} s.",
   "es": "La partida sigue. ¿Saliste o se cortó? Vuelve a conectar: un equipo sin jugadores pierde por abandono tras {s} s.",
   "fr": "Le match continue. Parti ou déconnecté ? Reconnecte-toi : une équipe sans joueur perd par forfait après {s} s."
+ },
+ "mmChat": {
+  "en": "Match chat",
+  "pl": "Czat meczu",
+  "de": "Match-Chat",
+  "nl": "Matchchat",
+  "cs": "Chat zápasu",
+  "hr": "Chat meča",
+  "es": "Chat de la partida",
+  "fr": "Chat du match"
+ },
+ "mmChatHint": {
+  "en": "Both teams see it, from the map veto to the end of the match.",
+  "pl": "Widzą go obie drużyny, od banowania map do końca meczu.",
+  "de": "Beide Teams sehen ihn, vom Karten-Veto bis zum Ende des Matches.",
+  "nl": "Beide teams zien het, van de kaartveto tot het einde van de match.",
+  "cs": "Vidí ho oba týmy, od vetování map do konce zápasu.",
+  "hr": "Vide ga obje ekipe, od veta mapa do kraja meča.",
+  "es": "Lo ven ambos equipos, desde el veto de mapas hasta el final de la partida.",
+  "fr": "Les deux équipes le voient, du veto des cartes à la fin du match."
+ },
+ "mmChatPlaceholder": {
+  "en": "Write to the players…",
+  "pl": "Napisz do graczy…",
+  "de": "An die Spieler schreiben…",
+  "nl": "Schrijf naar de spelers…",
+  "cs": "Napiš hráčům…",
+  "hr": "Napiši igračima…",
+  "es": "Escribe a los jugadores…",
+  "fr": "Écrire aux joueurs…"
+ },
+ "mmSend": {
+  "en": "Send",
+  "pl": "Wyślij",
+  "de": "Senden",
+  "nl": "Verstuur",
+  "cs": "Odeslat",
+  "hr": "Pošalji",
+  "es": "Enviar",
+  "fr": "Envoyer"
+ },
+ "mmChatEmpty": {
+  "en": "No messages yet. Say hello.",
+  "pl": "Jeszcze nic nie napisano. Przywitaj się.",
+  "de": "Noch keine Nachrichten. Sag Hallo.",
+  "nl": "Nog geen berichten. Zeg hallo.",
+  "cs": "Zatím žádné zprávy. Pozdrav.",
+  "hr": "Još nema poruka. Pozdravi.",
+  "es": "Aún no hay mensajes. Saluda.",
+  "fr": "Pas encore de messages. Dites bonjour."
+ },
+ "mmServerWhere": {
+  "en": "Server: {r}",
+  "pl": "Serwer: {r}",
+  "de": "Server: {r}",
+  "nl": "Server: {r}",
+  "cs": "Server: {r}",
+  "hr": "Server: {r}",
+  "es": "Servidor: {r}",
+  "fr": "Serveur : {r}"
+ },
+ "mmServerFallback": {
+  "en": "the nearest free server; the {r} pool is full or not open yet",
+  "pl": "najbliższy wolny serwer; pula {r} jest pełna lub jeszcze nie działa",
+  "de": "der nächste freie Server; der Pool {r} ist voll oder noch nicht offen",
+  "nl": "de dichtstbijzijnde vrije server; de pool {r} is vol of nog niet open",
+  "cs": "nejbližší volný server; pool {r} je plný nebo ještě neběží",
+  "hr": "najbliži slobodan server; pool {r} je pun ili još nije otvoren",
+  "es": "el servidor libre más cercano; el grupo {r} está lleno o aún no está abierto",
+  "fr": "le serveur libre le plus proche ; le pool {r} est plein ou pas encore ouvert"
+ },
+ "mmRegion_pl": {
+  "en": "Poland · Wrocław",
+  "pl": "Polska · Wrocław",
+  "de": "Polen · Breslau",
+  "nl": "Polen · Wrocław",
+  "cs": "Polsko · Vratislav",
+  "hr": "Poljska · Wrocław",
+  "es": "Polonia · Wrocław",
+  "fr": "Pologne · Wrocław"
+ },
+ "mmRegion_us": {
+  "en": "USA · Ashburn",
+  "pl": "USA · Ashburn",
+  "de": "USA · Ashburn",
+  "nl": "VS · Ashburn",
+  "cs": "USA · Ashburn",
+  "hr": "SAD · Ashburn",
+  "es": "EE. UU. · Ashburn",
+  "fr": "États-Unis · Ashburn"
+ },
+ "mmRegion_br": {
+  "en": "Brazil · São Paulo",
+  "pl": "Brazylia · São Paulo",
+  "de": "Brasilien · São Paulo",
+  "nl": "Brazilië · São Paulo",
+  "cs": "Brazílie · São Paulo",
+  "hr": "Brazil · São Paulo",
+  "es": "Brasil · São Paulo",
+  "fr": "Brésil · São Paulo"
  }
 }

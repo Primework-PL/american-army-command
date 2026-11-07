@@ -32,6 +32,12 @@ if [ ! -f /swapfile ] && [ "$(free -m | awk '/Mem:/{print $2}')" -lt 6000 ]; the
   sysctl -q vm.swappiness=10; grep -q vm.swappiness /etc/sysctl.conf || echo 'vm.swappiness=10' >> /etc/sysctl.conf
 fi
 
+echo "== aac-control (match servers of a regional ranked pool: the node runs the same root helper as the VDS)"
+install -m 755 /opt/aac/repo/work/input-probe/deploy/aac-control.py /opt/aac/bin/aac-control 2>/dev/null || { mkdir -p /opt/aac/bin; install -m 755 /opt/aac/repo/work/input-probe/deploy/aac-control.py /opt/aac/bin/aac-control; }
+mkdir -p /opt/aac/control/done; chown -R aac:aac /opt/aac/control
+install -m 644 /opt/aac/repo/work/input-probe/deploy/aac-control.path /opt/aac/repo/work/input-probe/deploy/aac-control.service /etc/systemd/system/
+systemctl daemon-reload; systemctl enable --now aac-control.path
+
 echo "== systemd"
 install -m 644 "$D/aac-tunnel.service" "$D/aac-relay.service" "$D/aac-game@.service" /etc/systemd/system/
 systemctl daemon-reload

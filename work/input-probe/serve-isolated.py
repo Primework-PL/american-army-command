@@ -106,12 +106,15 @@ def _match_server(mid):
  # only a server that published with our own server key can host a ranked match (a third-party server claiming the
  # match id would otherwise get the players: audit 4 Nov)
  x=next((x for x in RELAY.server_list() if str(x.get('match') or '')==str(mid) and server_class_of(x).get('ours')),None)
- if not x:return None
+ if not x:
+  # a match server on a regional node (docs/REGIONS.md): the node reports it with its own native host:port and relay
+  x=next((x for x in REGIONS.servers() if str(x.get('match') or '')==str(mid) and server_class_of(x).get('ours')),None)
+  return {'address':x['address'],'native':x.get('native'),'relay':x.get('relay'),'region':x.get('region')} if x else None
  port=(x.get('public') or {}).get('1716')
  return {'address':x['address'],'native':f'{PUBLIC_HOST or RELAY.public_host}:{port}' if isinstance(port,int) else None}
 MM=Matchmaking(DATA/'aa-matchmaking.json',ACCOUNTS,find_server=_match_server)
 _alloc=os.environ.get('AAC_MM_ALLOCATOR') or ('pool' if os.path.isdir('/opt/aac/servers') else 'stub')
-if _alloc=='pool':MM.allocator=PoolAllocator(lambda:MM)
+if _alloc=='pool':MM.allocator=PoolAllocator(lambda:MM,regions=REGIONS)
 elif _alloc=='local':MM.allocator=LocalAllocator(lambda:MM,os.environ.get('AAC_MM_RELAY',''),os.environ.get('AAC_MM_LAUNCHER',''),TRACKER_KEY,DATA/'match-logs')
 ADMIN.mm=MM
 # Update announcement (maintenance.py): countdown in game and in the launchers, no new matches, servers restart at the end
@@ -423,7 +426,8 @@ class Handler(SimpleHTTPRequestHandler):
     if not self._server_key_ok():return self._json(403,{'error':'forbidden'})
     try:region=REGIONS.report(self._body())
     except ValueError as e:return self._json(400,{'error':str(e)})
-    return self._json(200,{'ok':True,'region':region})
+    # the answer carries the match-server requests queued for this node (matchmaking PoolAllocator -> aac-control there)
+    return self._json(200,{'ok':True,'region':region,'control':REGIONS.take_control(region)})
    if method=='GET' and path=='/api/region/status':
     if not self._server_key_ok() and self._ip() not in ('127.0.0.1','::1'):return self._json(403,{'error':'forbidden'})
     return self._json(200,{'regions':REGIONS.status()})
@@ -823,7 +827,7 @@ class Handler(SimpleHTTPRequestHandler):
     except MaintenanceError as e:return self._json(e.status,{'error':str(e)})
    acts={'queue':lambda:MM.join_queue(u,str(b.get('mode','')),str(b.get('platform') or 'any')),'leave':lambda:MM.leave_queue(u),
          'accept':lambda:MM.accept(u,str(b.get('id',''))),'decline':lambda:MM.accept(u,str(b.get('id','')),ok=False),
-         'ban':lambda:MM.ban(u,str(b.get('match','')),str(b.get('map',''))),
+         'ban':lambda:MM.ban(u,str(b.get('match','')),str(b.get('map',''))),'chat':lambda:MM.chat(u,str(b.get('match','')),b.get('text')),
          'party/invite':lambda:MM.party_invite(u,str(b.get('player',''))),'party/accept':lambda:MM.party_answer(u,str(b.get('leader','')),True),
          'party/decline':lambda:MM.party_answer(u,str(b.get('leader','')),False),'party/leave':lambda:MM.party_leave(u),
          'party/kick':lambda:MM.party_leave(u,kick=str(b.get('player','')))}

@@ -33,7 +33,7 @@ def call(path,body=None,key=None,cookie=None,headers=None):
   with urllib.request.urlopen(req) as r:return r.status,json.load(r)
  except urllib.error.HTTPError as e:return e.code,json.load(e)
 assert call('/api/region/report',good)[0]==403
-assert call('/api/region/report',good,key='region-test-key')==(200,{'ok':True,'region':'us'})
+assert call('/api/region/report',good,key='region-test-key')==(200,{'ok':True,'region':'us','control':[]})
 st,d=call('/api/servers');us=[s for s in d['servers'] if s.get('region')=='us']
 assert len(us)==1 and us[0]['id']=='srv:us:10.89.0.3' and us[0]['country']=='us' and us[0]['nativeAddress']=='game-us.aao285.gg:1716' and us[0]['relay']=='wss://us.play.aao285.gg/net',us
 assert us[0]['players']==2 and us[0]['class']=='unauthorized' and us[0]['tracked'] is False
@@ -93,3 +93,19 @@ class FH:
 fh=FH('https://play.aao285.gg','us.play.aao285.gg');node.RELAY._serve=lambda handler:'served';assert node.RELAY.serve(fh)=='served' and fh.sent is None
 fh=FH('https://evil.example','us.play.aao285.gg');node.RELAY.serve(fh);assert fh.sent==403
 print('test-regions: ok')
+# --- ranked match pools on a node: the node reports its mm ids, the central queues match requests, the node drops them
+# for its aac-control helper (docs/REGIONS.md) -------------------------------------------------------------------------
+import tempfile as _tf
+R2=Regions();R2.report({**good,'mm':['mm1','bad id','mm2']});assert R2.pools()=={'us':['mm1','mm2']}
+R2.control('us',{'action':'match','id':'mm1'});taken=R2.take_control('us');assert len(taken)==1 and taken[0]['action']=='match' and taken[0]['queued']>0
+R2.control('us',{'action':'matchstop','id':'mm1'});taken=R2.take_control('us');assert len(taken)==1 and taken[0]['action']=='matchstop' and R2.take_control('us')==[]
+try:R2.control('U S',{});raise AssertionError
+except ValueError:pass
+srv.REGIONS.control('us',{'action':'match','id':'mm1','map':'Tunnel','name':'AAO285.gg | Ranked 1v1 #9','password':'ccdb314f1b','matchId':'9','matchKey':'0'*32,'timeLimit':3,'rounds':7,'teamSize':1,'maxPlayers':2,'controlPort':18811,'by':'matchmaking'})
+srv.REGIONS.control('us',{'action':'create','id':'mm1'})   # not a match request: the node ignores it
+st,ans=call('/api/region/report',{**good,'mm':['mm1']},key='region-test-key');assert st==200 and [c['action'] for c in ans['control']]==['match','create'],ans
+node.MM_POOL[:]=['mm1'];node.CONTROL_DIR=_tf.mkdtemp();node.drop_control(ans['control'])
+dropped=os.listdir(node.CONTROL_DIR);assert len(dropped)==1 and dropped[0].endswith('.json'),dropped
+assert json.load(open(os.path.join(node.CONTROL_DIR,dropped[0])))['matchId']=='9'
+node.drop_control([{'action':'match','id':'mm7'}]);assert len(os.listdir(node.CONTROL_DIR))==1,'only this node\'s pool ids'
+print('test-regions: match pools + control queue ok')

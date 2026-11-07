@@ -6,7 +6,8 @@
 # and the three server env files, then runs install-node.sh on the node. Later runs only refresh the repo and units
 # and restart the relay (which restarts the game servers: do it when the node is empty).
 set -euo pipefail
-# SERVERS="us1" limits the game servers put on the node (a 4 GB node runs one server).
+# SERVERS="us1" limits the game servers put on the node (a 4 GB node runs one server); MM="mm1,mm2" reserves ranked
+# match servers on the node (each needs ~2.7 GB too; the env files come from the central's match requests).
 NODE="${1:?node ip}"; REGION="${2:-us}"; SERVERS="${SERVERS:-}"; WEB="${3:-$REGION.play.aao285.gg}"; NATIVE="${4:-game-$REGION.aao285.gg}"
 VDS=83.168.68.126; VKEY=~/.ssh/aac_server_ed25519; NKEY=~/.ssh/aac_server_ed25519
 REPO="$(cd "$(dirname "$0")/../../../.." && pwd)"; SCRATCH=~/Documents/AAC-dev-scratch/region-$REGION
@@ -28,6 +29,7 @@ echo "== keys and region config on the node"
 node "mkdir -p /etc/aac /opt/aac/repo /opt/aac/servers"
 scp -q -i "$NKEY" "$SCRATCH/tunnel_ed25519" root@$NODE:/etc/aac/tunnel_ed25519
 vds "cat /etc/aac/tracker.env" | node "cat > /etc/aac/tracker.env"
+[ -n "${MM:-}" ] || MM="$(node "grep -s ^AAC_REGION_MM= /etc/aac/region.env | cut -d= -f2" || true)"
 node "cat > /etc/aac/region.env" <<EOF
 AAC_REGION=$REGION
 AAC_REGION_COUNTRY=$REGION
@@ -37,6 +39,7 @@ AAC_CENTRAL=http://127.0.0.1:8768
 AAC_CENTRAL_SSH=$VDS
 AAC_LAUNCHER_HOST=play.aao285.gg
 AAC_VIRTUAL_PREFIX=10.89
+AAC_REGION_MM=${MM:-}
 EOF
 
 echo "== repo (git-tracked files) -> node"
