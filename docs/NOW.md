@@ -76,9 +76,9 @@ the two MAC sessions do not run the same investigation twice; the weapon work st
 
 **09:40 (7 Nov):** weapon WaitingForReplication - ROOT CAUSE found and fixed for browser clients (DEVICE-LOG [MAC]
 09:40): the client engine discards 29/30 weapon property bunches when Level.Client (local PRI) has a Texture;
-gpu-init-worker.mjs now clears PRI.Texture every second. Deployed to the VDS (scp). Owner: please play a few rounds in
-the browser and confirm the rifle is always in hands after spawn; the in-game Score table (AAC_GAME_UI=1) can be
-re-enabled on pl1/pl2/DM whenever wanted - it was never the cause. PC: native clients share the engine code; if a
+gpu-init-worker.mjs now clears PRI.Texture every second. Deployed to the VDS (scp). 10:46 owner: the in-game Score table stays OFF for now (AAC_GAME_UI=0 on pl1/pl2/DM,
+safe-restarted, backup /root/backup-gameui-off-202611071046); he will say when to switch it on for a calm test.
+The weapon fix (worker) stays live; owner tests it later. PC: native clients share the engine code; if a
 native player reports the stuck rifle, clear PRI.Texture from aao285-run.exe.
 Launcher self-update on macOS DONE and live (0.3.5 mac); owner's Mac game files pointed at the complete folder.
 
