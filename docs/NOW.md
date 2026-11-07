@@ -33,7 +33,7 @@ only the look. Start with Weapon class and Team as well ("not invasive, only the
 Plan: (1) design folder in the repo; (2) `Skin` config (0 = dark glass, 1 = original green, default 1) in AAO285UI; green
 bevel nine-slices in build-chrome.py, green colour set in AAOScore / AAOMenuStyle; (3) restyle the stock Weapon class / Team
 pages' native buttons, headers and backgrounds through the same styles (no logic change); (4) local build + browser
-screenshots; (5) deploy after the owner's look. Status: STARTED.
+screenshots; (5) deploy after the owner's look. Status: code BUILT (package compiles, 28.3 MB; Skin setting in launcher Settings > Game & network > HUD: Original / Dark glass); local browser test running (serve-isolated 8947 + aa-server with the overlay game root ~/Documents/AAC-dev-scratch/skin-root). Owner away ~3 h (18:00): 'pracuj caly czas', Score then Weapon class, Team, the rest.
 
 **16:30 (7 Nov, owner):** (1) Discord channel names without the dash after the emoji ("looks better"); (2) nicer roles
 with badges; (3) Sign in with Discord enabled on play (needs the OAuth client secret from the owner); (4) registration

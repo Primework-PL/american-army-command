@@ -168,7 +168,9 @@ const EXTRA={
  resolutionDefault:{en:'1024 × 768 (default)',pl:'1024 × 768 (domyślnie)'},gammaLabel:{en:'Gamma',pl:'Gamma'},Stereo:{en:'Stereo',pl:'Stereo'},Standard:{en:'Standard',pl:'Standard'},
  sampleRateAuto:{en:'Automatic',pl:'Automatycznie'},sampleRateAutoN:{en:'Automatic ({r} Hz)',pl:'Automatycznie ({r} Hz)'},showDevices:{en:'Show devices',pl:'Pokaż urządzenia'},
  detectedAudio:{en:'Detected: {c} channels, {r} Hz',pl:'Wykryto: {c} kanały, {r} Hz'},channelsRate:{en:'{c} channels, {r} Hz',pl:'{c} kanały, {r} Hz'},
- launcherH:{en:'Launcher',pl:'Launcher'},hudH:{en:"HUD",pl:"HUD"},hudOpacityLabel:{en:"HUD opacity",pl:"Przezroczystość HUD"},hudOpacityHint:{en:"How solid the game HUD is drawn. It never goes below 30 %, so the HUD cannot disappear by accident.",pl:"Jak wyraźnie rysowany jest HUD gry. Nigdy poniżej 30%, więc HUD nie zniknie przez przypadek."},hudAmmoLabel:{en:"Ammo count",pl:"Licznik amunicji"},hudWeaponLabel:{en:"Weapon and fire mode",pl:"Broń i tryb ognia"},hudGrenadesLabel:{en:"Grenades",pl:"Granaty"},hudHealthLabel:{en:"Health",pl:"Zdrowie"},hudMedicalLabel:{en:"Medical status",pl:"Stan medyczny"},hudCompassLabel:{en:"Compass",pl:"Kompas"},hudRadarLabel:{en:"Radar (minimap)",pl:"Radar (minimapa)"},hudTimerLabel:{en:"Round timer",pl:"Czas rundy"},hudObjectivesLabel:{en:"Objectives",pl:"Cele misji"},hudShowHint:{en:"Shown on the game HUD (in the browser and in the original game).",pl:"Widoczne na HUD gry (w przeglądarce i w oryginalnej grze)."},fpsOverlayLabel:{en:'FPS counter on the game screen',pl:'Licznik FPS na ekranie gry'},fpsOverlayHint:{en:'A small counter in the corner of the game, also in fullscreen. Green 50+, yellow 30+, red below 30.',pl:'Mały licznik w rogu gry, także na pełnym ekranie. Zielony 50+, żółty 30+, czerwony poniżej 30.'},fpsBarLabel:{en:'FPS in the top bar',pl:'FPS w górnym pasku'},fpsBarHint:{en:'Shows FPS in the top bar while playing.',pl:'Pokazuje FPS w górnym pasku podczas gry.'},
+ launcherH:{en:'Launcher',pl:'Launcher'},
+ menuSkinLabel:{en:'In-game menu look',pl:'Wygląd menu w grze'},menuSkinHint:{en:'The Esc menu in the game (Score, Weapon class, Team...): the original America\'s Army colours or the dark glass design.',pl:'Menu Esc w grze (Score, Weapon class, Team...): oryginalne kolory America\'s Army albo ciemny szklany projekt.'},
+ menuSkinOriginal:{en:'Original',pl:'Oryginalne'},menuSkinDark:{en:'Dark glass',pl:'Ciemne szkło'},hudH:{en:"HUD",pl:"HUD"},hudOpacityLabel:{en:"HUD opacity",pl:"Przezroczystość HUD"},hudOpacityHint:{en:"How solid the game HUD is drawn. It never goes below 30 %, so the HUD cannot disappear by accident.",pl:"Jak wyraźnie rysowany jest HUD gry. Nigdy poniżej 30%, więc HUD nie zniknie przez przypadek."},hudAmmoLabel:{en:"Ammo count",pl:"Licznik amunicji"},hudWeaponLabel:{en:"Weapon and fire mode",pl:"Broń i tryb ognia"},hudGrenadesLabel:{en:"Grenades",pl:"Granaty"},hudHealthLabel:{en:"Health",pl:"Zdrowie"},hudMedicalLabel:{en:"Medical status",pl:"Stan medyczny"},hudCompassLabel:{en:"Compass",pl:"Kompas"},hudRadarLabel:{en:"Radar (minimap)",pl:"Radar (minimapa)"},hudTimerLabel:{en:"Round timer",pl:"Czas rundy"},hudObjectivesLabel:{en:"Objectives",pl:"Cele misji"},hudShowHint:{en:"Shown on the game HUD (in the browser and in the original game).",pl:"Widoczne na HUD gry (w przeglądarce i w oryginalnej grze)."},fpsOverlayLabel:{en:'FPS counter on the game screen',pl:'Licznik FPS na ekranie gry'},fpsOverlayHint:{en:'A small counter in the corner of the game, also in fullscreen. Green 50+, yellow 30+, red below 30.',pl:'Mały licznik w rogu gry, także na pełnym ekranie. Zielony 50+, żółty 30+, czerwony poniżej 30.'},fpsBarLabel:{en:'FPS in the top bar',pl:'FPS w górnym pasku'},fpsBarHint:{en:'Shows FPS in the top bar while playing.',pl:'Pokazuje FPS w górnym pasku podczas gry.'},
  iniClear:{en:'Clear',pl:'Wyczyść'},iniEmptyNote:{en:'An empty file means the game uses its original file with the options from the other tabs.',pl:'Pusty plik oznacza, że gra używa oryginalnego pliku z opcjami z pozostałych zakładek.'},
  optionsTagged:{en:'Options tagged',pl:'Opcje oznaczone'},iniSync:{en:"Files are saved to {name}'s account and loaded on any computer after sign-in.",pl:'Pliki zapisują się na koncie {name} i wczytują na każdym komputerze po zalogowaniu.'},
  iniSaved:{en:'Saved with Save below',pl:'Zapisywane przyciskiem Zapisz'},iniContents:{en:'{f} contents',pl:'Zawartość {f}'},iniMissing:{en:'The original {f} is not available on this server.',pl:'Oryginalny {f} nie jest dostępny na tym serwerze.'},
@@ -963,7 +965,7 @@ function resolutionOpts(){const own=screenRes();const lbl=v=>v.replace('x',' × 
  return [['auto',t('resAuto',{r:autoRes().replace('x',' × ')})],...(own&&!RESOLUTIONS.includes(own)?[[own,t('resolutionScreen',{r:own.replace('x',' × ')})]]:[]),...RESOLUTIONS.map(v=>[v,v==='1024x768'?'resolutionDefault':v===own?t('resolutionScreen',{r:lbl(v)}):lbl(v)]),['ini','from_armyops_ini']];}
 const DEFAULTS={hudOpacity:1,hudAmmo:true,hudWeapon:true,hudGrenades:true,hudHealth:true,hudMedical:true,hudCompass:true,hudRadar:true,hudTimer:true,hudObjectives:true,renderer:'auto',refreshRate:'auto',resolution:'auto',displayMode:'auto',fpsLimit:'auto',textureQuality:'high',brightness:1,contrast:1,gamma:1,
  audioDevice:'',speakerLayout:'stereo',sampleRate:'auto',audioLatency:'balanced',masterVolume:1,effectsVolume:1,musicVolume:1,muteInBackground:true,voiceMode:'off',voiceMic:'',
- mouseSensitivity:3,invertMouse:false,rawMouse:true,lockKeys:true,serverRefresh:'1',fpsBar:true,fpsOverlay:true,networkSpeed:'standard',
+ mouseSensitivity:3,invertMouse:false,rawMouse:true,lockKeys:true,serverRefresh:'1',fpsBar:true,fpsOverlay:true,menuSkin:'original',networkSpeed:'standard',
  graphicsPreset:'balanced',renderScale:0.7,mobileSetup:false};
 // Phones and tablets (owner 4 Nov): a mobile performance profile and a trimmed Settings panel; desktop is unchanged.
 // - First run picks a preset from the device (deviceMemory, CPU cores, the WebGPU adapter): Battery on weak phones,
@@ -1055,6 +1057,8 @@ const SETTINGS_TABS=[
    {k:'serverRefresh',type:'select',label:'refresh_server_list',hint:'how_often_the_launcher_fetches_a_new_list_of_ser',opts:[['1','every_minute'],['2','every_2_minutes'],['5','every_5_minutes'],['manual','manual_only']]},
    {k:'fpsBar',web:true,type:'check',label:'fpsBarLabel',hint:'fpsBarHint'},{k:'fpsOverlay',web:true,type:'check',label:'fpsOverlayLabel',hint:'fpsOverlayHint'}]},
   {h:'hudH',rows:[
+   // In-game menu look (owner, 7 Nov 2026): the original AA green (default) or the first dark-glass design; AAOScore.Skin
+   {k:'menuSkin',type:'seg',label:'menuSkinLabel',hint:'menuSkinHint',opts:[['original','menuSkinOriginal'],['dark','menuSkinDark']]},
    {k:'hudOpacity',type:'range',label:'hudOpacityLabel',hint:'hudOpacityHint',min:.3,max:1,step:.05,fmt:pct},
    {k:'hudAmmo',type:'check',label:'hudAmmoLabel',hint:'hudShowHint'},
    {k:'hudWeapon',type:'check',label:'hudWeaponLabel',hint:'hudShowHint'},
@@ -1251,6 +1255,7 @@ async function iniOverrides(s){const out={},D=DEFAULTS;
   for(const [k,keys] of HUD_KEYS)for(const key of keys)user=setSectionKey(user,'Engine.PlayerController',key,(s[k]??D[k])?'False':'True');
   user=setSectionKey(user,'Engine.HUD','HudOpacity',hudAlpha(s));user=setSectionKey(user,'Engine.HUD','bHideHUD','False');
   user=setSectionKey(user,'AAO285UI.AAOScore','Lang','en');
+  user=setSectionKey(user,'AAO285UI.AAOScore','Skin',s.menuSkin==='dark'?'0':'1');
   out['User.ini']=user;}
  // ArmyOps.ini: resolution, textures, volumes.
  // phones: the texture level comes from the graphics preset (not saved to the account, so the PC keeps its own)
@@ -1416,6 +1421,7 @@ function hideNativeCard(ms){clearTimeout(ncTimer);ncTimer=setTimeout(()=>$('#nat
 function nativeSettings(s){const D=DEFAULTS,set=[],A='ArmyOps.ini',U='User.ini',W='WinDrv.WindowsClient';
  const push=(file,section,key,value)=>set.push({file,section,key,value:String(value)});
  push(U,'AAO285UI.AAOScore','Lang','en');
+ push(U,'AAO285UI.AAOScore','Skin',s.menuSkin==='dark'?'0':'1');
  // Display settings belong to ArmyOps.ini on this computer, like in the original game (owner, 6 Nov 2026: the shared
  // account carried a browser session's "window" into the app, so the game never started in full screen). They are
  // written only when the player changed them in this launcher since the last native start (aaNativeDisplay, set by the
