@@ -9,6 +9,9 @@ History belongs in DEVICE-LOG; this file is only "where are we right now" so a c
 
 ## MAC
 
+**03:5x (7 Nov, owner "co dalej" -> MAC resumes the weapon investigation):** run G = num_mods change from the
+server console on a stuck bot (see Parked below); then fix.
+
 **03:40 (7 Nov):** launcher self-update on macOS DONE and live (0.3.5 mac, DEVICE-LOG [MAC] 03:40); owner's Mac game
 files pointed at the complete folder (settings installDir). Owner: install 0.3.5 once from the Downloads page (the
 0.3.4 app still opens the zip in the browser), then updates are in place. PC: package.json is 0.3.5 now - the next
