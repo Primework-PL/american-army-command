@@ -9,6 +9,17 @@ History belongs in DEVICE-LOG; this file is only "where are we right now" so a c
 
 ## MAC
 
+**17:40 (7 Nov, owner, away for 3 h, "nie zatrzymuj się"):** Discord v2: #server-status board pinned + pings when 2+
+players gather on a server (per server, throttled); roles = red ⭐ Staff AAO285 (all play staff), red 🔧 Dev AAO285,
+blue 💻 Developer (staff room + #claude access, Claude answers about architecture/security without code, Q&A logged);
+#patch-notes/#dev-log -> #changelog (auto from latest.json notes); PROJECT and INTERNATIONAL categories removed,
+#roles removed, ban-appeals under SUPPORT; #anti-cheat explains PAC + staff bans posted + PAC page on the site;
+ranked results with map thumbnails; bug/player reports -> staff tickets (forum threads); info post in every channel;
+#downloads with every link. Announcement tool: mail to everyone (template, approval, unsubscribe) + Discord post;
+also a policy/rules-change mail; first announcement: the US server (Ashburn). Server package: e2e test pending.
+Discord invite without "X invited you": needs the server widget (owner: Server Settings > Widget, channel #welcome).
+Status: in progress.
+
 **17:20 (7 Nov, owner):** (1) polish the Discord further; (2) the site needs a complete guide to configure and host a
 game server with us, with all installation files; (3) aao285.gg/download -> /downloads, everything in one place;
 (4) hosting must be self-service: people run their own servers with full control, so the server package (files +
