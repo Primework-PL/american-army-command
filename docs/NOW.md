@@ -9,6 +9,12 @@ History belongs in DEVICE-LOG; this file is only "where are we right now" so a c
 
 ## MAC
 
+**~05:50 (7 Nov, owner: "te do rozgrywek 1v1 ... polskie się same odpalać? ... żeby wybierało graczom najlepsze serwery
+wedle lokalizacji i informowało co to za serwer; brakuje czatu w momencie kiedy mamy mecz i wybieranie/banowanie map ...
+stylem jaki mamy"):** MAC: (1) ranked matches get a region chosen from the players' countries, the lobby names the server
+and where it runs (flag + city); regional match pools come from the nodes (US pool only after a Rescale, today PL only);
+(2) match chat (ready check + veto) in the launcher's chat style. Status: reading matchmaking.py / launcher match UI.
+
 **05:35 (7 Nov, owner "ok"):** this session (Classic 0.3.0 done) killed the stale local test servers from Tue/Thu
 ("AAC Test #2", "AAC Deathmatch Test", ~60% CPU each) to quiet the Mac for the weapon session. Takes next: (a) LiveKit
 "high cpu load" on the VDS - measure before voice goes to public servers; (b) ghost controllers/pawns of players kicked
