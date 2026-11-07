@@ -55,7 +55,8 @@ class Stats:
     def _rec(self,u):return self._rec_id(self.accounts.account_id(u))
     def _rec_id(self,pid):
         rec=self.data['players'].get(pid)
-        if rec and rec.get('legacy') and not self.legacy:return None   # imported AATracker record: hidden (starts from zero)
+        if rec and rec.get('legacy') and not self.legacy:   # imported AATracker record: hidden (starts from zero)
+            return {'honorOverride':rec['honorOverride']} if rec.get('honorOverride') else None
         return rec
     # Clans live in clans.py (attach_clans); without it the clans kept in this store (older layout) are used.
     clans=None;clan_tracker=None
@@ -102,9 +103,19 @@ class Stats:
 
     def _honor_points(self,t):return aac_stats.honor_points(t['score'],t['leader'],t['roe'])
 
+    def _honor_level(self,u,t):
+        rec=self._rec(u) or {};lg=rec.get('legacy') if self.legacy else None;ho=rec.get('honorOverride') or {}
+        return (lg or {}).get('honor') or ho.get('honor') or aac_stats.honor(self._honor_points(t))['level']
+
     def _legacy(self,s,rec):
         """Players imported from AATracker keep its honor level, progress and K/D exactly (until our tracker takes over)."""
         lg=(rec or {}).get('legacy') if self.legacy else None
+        # Honor and rank taken over from AATracker for a nick that exists there (owner, 7 Nov 2026): only the honor level
+        # and the rank; kills, deaths and every other number stay ours, from zero. Set with aatracker_honor.py.
+        ho=(rec or {}).get('honorOverride')
+        if (not lg or lg.get('honor') is None) and ho and ho.get('honor') is not None:
+            lg={'honor':ho['honor'],'honorProgress':ho.get('progress'),'scoreNeeded':ho.get('scoreNeeded'),'source':ho.get('source','aatracker.net'),
+                'vHonor':ho.get('vHonor'),'trackedSince':ho.get('since'),'badges':[],'name':ho.get('name')}
         if lg and lg.get('honor') is not None:
             s['honor']={**s['honor'],'level':lg['honor'],'percent':lg.get('honorProgress') if lg.get('honorProgress') is not None else s['honor'].get('percent'),
                         'need':lg.get('scoreNeeded') or s['honor'].get('need'),'toGo':lg.get('scoreNeeded') or s['honor'].get('toGo')}
@@ -114,7 +125,7 @@ class Stats:
         return s
 
     def _positions(self,u):
-        rows=self._ranked();rows.sort(key=lambda x:(-(((self._rec(x[0]) or {}).get('legacy') or {}).get('honor') or aac_stats.honor(self._honor_points(x[1]))['level']),-self._honor_points(x[1])))
+        rows=self._ranked();rows.sort(key=lambda x:(-self._honor_level(x[0],x[1]),-self._honor_points(x[1])))
         ids=[self.accounts.account_id(x[0]) for x in rows];pid=self.accounts.account_id(u)
         t=next((x[1] for x in rows if self.accounts.account_id(x[0])==pid),None)
         if pid not in ids or not t or not (t['rounds'] or t['seconds']):return None   # listed with zeros, but no place badge yet
