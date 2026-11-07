@@ -927,4 +927,8 @@ if __name__=='__main__':
  args=parser.parse_args();RELAY.public_host=args.udp_host;RELAY.port_offset=args.udp_offset
  print(f'http://127.0.0.1:{args.port}/launcher.html',flush=True)
  MM.start();FLOWS.start()
+ # aao285.gg downloads: "AAO285 Launcher.zip" and the macOS / Linux symlinks follow latest.json by themselves (stable_downloads.py)
+ try:
+  import stable_downloads;stable_downloads.start_loop(os.environ.get('AAC_DOWNLOADS_DIR',stable_downloads.DEFAULT_DIR),log=lambda m:print(m,flush=True))
+ except Exception as e:print('stable downloads: off ('+str(e)+')',flush=True)
  ThreadingHTTPServer(('127.0.0.1',args.port),Handler).serve_forever()
