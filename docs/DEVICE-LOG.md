@@ -426,6 +426,37 @@ Owner: "ten live kit dziala? nie trzeba api? porob testy w jednej i drugiej druz
 - Next: a trustworthy probe first (bot on each team, wait for "round started", compare with the owner holding a rifle),
   then AAOGame vs no-AAOGame on Preview via the harness; or the owner's own look at Preview with --game + test build.
 
+## 2026-11-07 [MAC] 09:40: ROOT CAUSE of the stuck weapon (WaitingForReplication) FOUND and fixed for browser clients - the client discards 29 of 30 weapon property bunches
+
+- Instrumented engine build (trace tags in the translated C, build-wasm.py, ~45 s per rebuild; capture hook in the
+  repo test-core entry handler, dev only, reverted): the SERVER is fine - ReplicateActor computes bNetOwner=1 for the
+  weapon on every pass, sleeve_tag / num_mods / Owner / Instigator pass their conditions and are written into the second
+  (unreliable, 285-bit) property bunch for every bot, stuck or not. The client receives that bunch and runs
+  NetSerializeItem for every property - but with the destination pointing at a scratch buffer, not the actor.
+- The reason, Engine.dll UActorChannel::ReceivedBunch 0x10423532: if the channel's actor IsChildOf(AWeapon) and
+  Level.NetMode == NM_Client and Level.Client (LevelInfo +0x80c, the local PlayerReplicationInfo cached by
+  LevelInfo.GetClient / SetClientController) has a non-null +0x314 (= Actor.Texture), then `if (rand() % 30 != 0)`
+  the bunch is read into a GMem scratch block and never copied into the actor. So every weapon property bunch has a
+  1/30 chance to land; the first ones (open bunch, the big bunch with the owner-gated values) are lost almost always,
+  later tiny ThirdPersonActor updates sometimes get through (bNetOwner=true seen on some stuck clients). Traced
+  rand()%30 per bunch on stuck clients: 17, 27, 15, 16, 28, ... (one 0 on a small bunch). Healthy bots were the lucky
+  ones (the retry bunch for unmapped Owner/Instigator refs gave a second ticket). AA's intent is unclear (reads like a
+  cheat-punishment path); the original Windows client has the same code, our PRIs carry LevelInfo.DefaultTexture
+  (Texture is the editor icon only) so the gate is open on our clients.
+- Fix (JS only, no engine change): gpu-init-worker.mjs watchPriTexture - every second, every PlayerReplicationInfo the
+  client knows gets Texture = None (writeProperty, verified by read-back); log line "[weapons] PRI texture cleared".
+  Local proof on the UNPATCHED engine: 6 of 6 bots Idle with sleeve_tag Dsrt (PT3, PT4, PW1/PW2), after 20+ stuck
+  bots before. Earlier proof with the discard branch patched out in the engine: 8 of 8 (FX1-FX4). Engine wasm and
+  translated source restored to the clean versions (backups ~/Documents/AAC-dev-scratch/*.before-trace-0711).
+- Deployed: work/input-probe/gpu-init-worker.mjs to the VDS repo copy by scp (browser clients pick it up on the next
+  page load, no restart). Native Windows clients: same engine code - if a native player ever reports the stuck
+  rifle, aao285-run.exe can clear PRI.Texture the same way (PC follow-up; the native PRI may already have no texture).
+- Tools kept: ~/Documents/AAC-dev-scratch/ab-weapon/ (playtest-local.cjs with --rxch/--bunchrange/--dropevery,
+  worker-probe-weapon.js with ops weapon/packets/bunches/loss/rx/tl/cli2/rnd, batch.sh), aao285-ucc fninfo/rep,
+  the trace-tag approach (record_entry(0xFAtt00nn) + values, captured by the entry hook) for future engine debugging.
+- Side findings to pick up later: the server keeps controllers+pawns of timed-out players (ghosts); heavy js watchers
+  (H.all() every 50 ms) choke a dev server; all 4 local AB servers and the dev server stopped.
+
 ## 2026-11-07 [MAC] 06:40: weapon WaitingForReplication - narrowed to the server's per-connection owner evaluation of the weapon in its initial replication window
 
 Facts established tonight (local dev server 10.88.1.69 with js console, Electron bots, 40+ two-bot runs; tools in

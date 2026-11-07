@@ -89,6 +89,17 @@ function watchScoreTab(session){const now=performance.now();if(!session.scoreboa
  if(r.ok){scoreTab.next=now+10000;if(!scoreTab.done||r.patched){if(!scoreTab.done||r.patched)self.postMessage({status:'LOG',line:'[scoreboard] Esc > Score is AAO285UI.AAOScore ('+r.patched+' entries)'});scoreTab.done=true;}return;}
  scoreTab.next=now+2000;if(/not loaded/.test(r.error))return;
  if(++scoreTab.fails>=5)self.postMessage({status:'LOG',line:'[scoreboard] stock Score page kept: '+r.error});}
+// Weapon replication on this client (MAC, 7 Nov 2026, DEVICE-LOG [MAC] 09:xx): Engine.dll's UActorChannel::ReceivedBunch
+// discards 29 of 30 property bunches of any Weapon actor on a network client when Level.Client (the local
+// PlayerReplicationInfo, set by LevelInfo.GetClient) has a Texture - every spawn then kept the rifle in
+// WaitingForReplication (no sleeve_tag / num_mods / Owner). Our PRIs get LevelInfo.DefaultTexture at spawn, so the
+// condition held. PRI.Texture is only the editor icon: cleared on every PRI this client knows, checked every second.
+const priTexture={next:0,cleared:0,logged:false};
+function watchPriTexture(session){const now=performance.now();if(!session.liveObjects||!session.writeProperty||!session.readMemory||now<priTexture.next)return;priTexture.next=now+1000;
+ try{const u32=a=>{const x=session.readMemory(a,4);return (x[0]|x[1]<<8|x[2]<<16|x[3]<<24)>>>0;};
+  for(const o of session.liveObjects('PlayerReplicationInfo',[])||[]){if(/^Entry\./i.test(o.path)||/\.Default__/.test(o.path))continue;
+   if(u32(o.address+0x314)){const r=session.writeProperty(o.address,'Texture',0);if(r&&r.ok&&!u32(o.address+0x314)){priTexture.cleared++;if(!priTexture.logged){priTexture.logged=true;self.postMessage({status:'LOG',line:'[weapons] PRI texture cleared (weapon replication unblocked)'});}}}}}
+ catch{}}
 // Free-for-all servers (server name with "Deathmatch" or "FFA", ffa-mode.mjs): every other player is an enemy on this
 // client (test-core ffaFriends); the name comes from the launcher's server list (start message serverName; the game's
 // own GRI.ServerName is "Another ArmyOps Server" on our servers), checked every 3 s, back to normal elsewhere.
@@ -106,7 +117,7 @@ function watchFFA(session){const now=performance.now();if(!session.ffaFriends||n
  if(r.ok){ffaWatch.on=want;self.postMessage({status:'LOG',line:'[ffa] '+(want?'everyone is an enemy ('+name+')':'teams back to normal')});return;}
  if(++ffaWatch.fails>=5)self.postMessage({status:'LOG',line:'[ffa] off: '+r.error});}
 function watchSession(session){
- watchRankIcons(session);watchGrenadeRule(session);watchScoreTab(session);watchFFA(session);try{session.clearBusy?.();}catch{}
+ watchRankIcons(session);watchGrenadeRule(session);watchPriTexture(session);watchScoreTab(session);watchFFA(session);try{session.clearBusy?.();}catch{}
  if(!exitReported&&session.exitRequested?.()){exitReported=true;self.postMessage({status:'LEAVE',reason:'exit'});}
  if(++menuWatch.frames%8||!session.readObject||!session.objectClass)return;
  try{if(!menuWatch.ctrl||!/GUIController$/.test(session.objectClass(menuWatch.ctrl)||'')){menuWatch.ctrl=0;const now=performance.now();if(now-menuWatch.scanAt<5000)return;menuWatch.scanAt=now;
