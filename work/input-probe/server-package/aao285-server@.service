@@ -1,0 +1,23 @@
+# AAO285 dedicated server as a systemd service (Linux). README.md step 6.
+#   sudo cp aao285-server@.service /etc/systemd/system/
+#   edit WorkingDirectory and User below (the folder you unpacked the package in, the user that owns it)
+#   sudo systemctl enable --now aao285-server@main        # "main" = reads server.env; aao285-server@second reads second.env
+#   journalctl -u aao285-server@main -f                   # the log
+[Unit]
+Description=AAO285 dedicated server (%i)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/srv/aao285
+User=aao285
+ExecStart=/bin/sh /srv/aao285/start.sh %i.env
+Restart=always
+RestartSec=10
+# the engine runs the original game: give it room
+LimitNOFILE=65536
+Nice=5
+
+[Install]
+WantedBy=multi-user.target

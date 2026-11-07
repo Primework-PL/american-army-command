@@ -52,7 +52,7 @@
   <article class="glass legal-doc" lang="en" data-legal="en" data-title="Host a server · AAO285">
     <p class="eyebrow">Servers</p>
     <h1>Host an AAO285 server</h1>
-    <p class="updated">Last updated 4 November 2026</p>
+    <p class="updated">Last updated 7 November 2026</p>
     <p class="lead-in">Every AAO285 server is played from the browser, the AAO285 app and the original game on PC at the same time. You can get a server two ways: we run it for you on our machines, or you run it on your own machine with an AAO285 server key.</p>
 
     <h2>1. What the server list shows</h2>
@@ -72,34 +72,47 @@
     </ol>
     <p>No cost, no files to download. Servers that stay empty for a long time can be stopped to free the machine for others.</p>
 
-    <h2>3. Option B: your own machine (Authorized)</h2>
-    <p>For clans and communities that already run a server machine. The server connects to our network, so browser players, AAO285 app players and players with the original game all join it.</p>
+    <h2>3. Option B: your own machine (self-service, Authorized)</h2>
+    <p>For clans, communities and anyone who wants full control: your machine, your files, your configuration, your admins. We only list the server and, with your server key, count its stats. Everything you need is in one package; nothing is sent by email and nobody has to set it up for you.</p>
     <h3>What you need</h3>
     <ul>
-    <li>Linux (Ubuntu 22.04 or newer, Debian 12), Windows 10/11 or macOS 12+, 64-bit.</li>
-    <li>2 CPU cores and 2 GB of RAM per server, about 5 GB of disk.</li>
-    <li>Node.js 24 (<a href="https://nodejs.org/" target="_blank" rel="noopener">nodejs.org</a>) and an internet connection that stays up (players connect through our relay, so no ports have to be opened on your router).</li>
+    <li>Linux 64-bit (Ubuntu 22.04 or newer, Debian 12), Windows 10/11 or macOS 12 or newer.</li>
+    <li>2 CPU cores and 2 GB of RAM per server, 5 GB of disk (the game files are 4.4 GB).</li>
+    <li><a href="https://nodejs.org" target="_blank" rel="noopener">Node.js</a> 22 or newer (24 recommended) and Python 3.8 or newer (only for the game-file downloader).</li>
+    <li>An internet connection that stays up. <strong>No ports to open</strong>: players reach your server through the AAO285 relay.</li>
     </ul>
     <h3>Steps</h3>
     <ol>
-    <li><strong>Ask for a server key</strong>: write to <a href="mailto:admin@aao285.gg?subject=Server%20key">admin@aao285.gg</a> or on Discord with the server name and who runs it. You get a key once; keep it secret, it proves the server is yours. One key per server.</li>
-    <li><strong>Get the AAO285 server package</strong>: with the key we send you the link to the server package (the game server and the AA 2.8.5 game files it needs). Unpack it to a folder, for example <code>/srv/aao285</code> or <code>C:\aao285-server</code>.</li>
-    <li><strong>Start the server</strong> in that folder:
-      <pre><code>AAC_SERVER_KEY=&lt;your key&gt; AAC_GAME_ROOT=./game node --stack-size=48000 aa-server.mjs \
-  --relay wss://play.aao285.gg/net \
-  --map Urban_Assault \
-  --name "[TAG] Clan Server #1" \
-  --options "?MaxPlayers=24"</code></pre>
-      On Windows (PowerShell): <code>$env:AAC_SERVER_KEY="&lt;your key&gt;"; $env:AAC_GAME_ROOT=".\game"; node --stack-size=48000 aa-server.mjs --relay wss://play.aao285.gg/net --map Urban_Assault --name "[TAG] Clan Server #1"</code></li>
-    <li>The log shows <code>server class: Authorized · stats tracked</code> and the server is in the server list. A private server: add <code>?GamePassword=yourpassword</code> to <code>--options</code>.</li>
-    <li><strong>Keep it running</strong>: on Linux use a systemd service (the package has an example), on Windows Task Scheduler "at startup". The server reconnects by itself after a network drop.</li>
+    <li><strong>Download the server package</strong> from <a href="/downloads/#dlServer">aao285.gg/downloads</a> and unpack it where the server should live, for example <code>/srv/aao285</code> or <code>C:\aao285-server</code>. Inside: <code>engine/</code> (the server), <code>get-game-files.py</code>, <code>start.sh</code>, <code>start.ps1</code>, <code>aao285-server@.service</code>, <code>server.env.example</code> and a README with everything on this page.</li>
+    <li><strong>Get the game files</strong> (once, about 4.4 GB, resumes if interrupted): <code>python3 get-game-files.py</code>. They land in <code>./game</code>. The files are America's Army 2.8.5 as released free of charge by the U.S. Army plus the AAO285 engine build; <code>get-game-files.py --check</code> verifies them, <code>--from /path/to/game</code> copies them from a game root you already have.</li>
+    <li><strong>Make a server key</strong> (free, a minute): sign in at <a href="https://play.aao285.gg/#/downloads">play.aao285.gg</a> → Downloads → <em>Host a server</em> → <em>New server key</em>. Name the server; the key is shown <strong>once</strong>. One key per server, up to three per account. The key makes the server <strong>Authorized</strong>: stats, honor and ranks count. Keep it secret; a leaked key is revoked on the same page.</li>
+    <li><strong>Configure</strong>: copy <code>server.env.example</code> to <code>server.env</code> and fill in the name, the start map, the key and the options (every line has a comment).</li>
+    <li><strong>Start</strong>: Linux / macOS <code>./start.sh</code>, Windows (PowerShell) <code>.\start.ps1</code>. The log ends with <code>listed as "&lt;your name&gt;"</code> and <code>server class: Authorized · stats tracked</code>. The server is now in the list on play.aao285.gg, in the launcher and on <a href="/servers/">aao285.gg/servers</a>. Type <code>quit</code> in that window to stop it.</li>
+    <li><strong>Keep it running</strong>: Linux: copy <code>aao285-server@.service</code> to <code>/etc/systemd/system/</code>, fix the two paths in it, <code>sudo systemctl enable --now aao285-server@main</code>. Windows: Task Scheduler, <em>At startup</em>, <code>powershell -File C:\aao285-server\start.ps1</code>. The server reconnects by itself after a network drop.</li>
     </ol>
-    <h3>Options</h3>
-    <ul>
-    <li><code>--map</code>: the map file without <code>.aao</code>, for example <code>Bridge</code>, <code>Pipeline</code>, <code>Mountain_Pass</code>, <code>Urban_Assault</code>.</li>
-    <li><code>--name</code>: the name in the server list (up to 60 characters). Do not use "Official" or "AAO285" in the name of your own server.</li>
-    <li><code>--options</code>: extra game options, for example <code>?MaxPlayers=16?GamePassword=secret</code>.</li>
-    </ul>
+    <h3>server.env</h3>
+    <table>
+    <tr><th>Key</th><th>Meaning</th><th>Default</th></tr>
+    <tr><td><code>AAC_SERVER_KEY</code></td><td>your server key (Authorized, tracked); empty = listed, not tracked</td><td>empty</td></tr>
+    <tr><td><code>SERVER_NAME</code></td><td>the name in the list, up to 60 characters; not "Official" or "AAO285"</td><td><code>[TAG] My Server</code></td></tr>
+    <tr><td><code>MAP</code></td><td>the start map: <code>Bridge</code>, <code>Pipeline</code>, <code>Mountain_Pass</code>, <code>Urban_Assault</code>, <code>SF_Hospital</code> ... (the <code>.aao</code> name without the extension)</td><td><code>Bridge</code></td></tr>
+    <tr><td><code>GAME</code></td><td><code>AGP_Gameplay.AGP_GameTeamObjective</code> (objectives) or <code>AGP_Gameplay.AGP_GameMultiPlayer</code></td><td>team objective</td></tr>
+    <tr><td><code>OPTIONS</code></td><td>extra options, e.g. <code>?MaxPlayers=16?GamePassword=secret</code> (a password shows a lock)</td><td><code>?MaxPlayers=24</code></td></tr>
+    <tr><td><code>AAC_ADMIN_PASSWORD</code></td><td>the in-game admin password (<em>Log in as administrator</em> in the launcher); your own account gets admin rights automatically</td><td>random</td></tr>
+    <tr><td><code>TICKRATE</code></td><td>engine ticks a second: 64 or 30</td><td><code>64</code></td></tr>
+    <tr><td><code>AAC_GAME_ROOT</code>, <code>RELAY</code></td><td>where the game files are; the AAO285 relay. Leave them</td><td><code>./game</code>, <code>wss://play.aao285.gg/net</code></td></tr>
+    </table>
+    <h3>Updates</h3>
+    <p>A new server version appears on <a href="/downloads/#dlServer">the downloads page</a>, in the launcher's Downloads and on Discord. Unpack it over the old folder (<code>server.env</code> and <code>game/</code> are not in the zip, so they stay), run <code>python3 get-game-files.py</code> once more and restart. The package is rebuilt automatically from the same code our own servers run, so it is always complete: the engine, every module it needs, the scripts, the unit file, the file list of the game root.</p>
+    <h3>Problems</h3>
+    <table>
+    <tr><th>Log says</th><th>Cause and fix</th></tr>
+    <tr><td><code>Missing engine-exports.json</code> / <code>Missing startup.wasm</code></td><td><code>AAC_GAME_ROOT</code> points to the wrong folder or step 2 did not finish: <code>python3 get-game-files.py --check</code></td></tr>
+    <tr><td><code>relay ... not reachable</code></td><td>no internet or <code>RELAY</code> changed; it must be <code>wss://play.aao285.gg/net</code></td></tr>
+    <tr><td><code>server class: Unauthorized</code></td><td>no key or a revoked key: make a new one and put it in <code>server.env</code></td></tr>
+    <tr><td><code>server class: modded</code></td><td>a non-standard option (cheats, forced class, extra packages): the reasons are in the log</td></tr>
+    <tr><td>not in the list after two minutes</td><td>ask on Discord with the last lines of the log</td></tr>
+    </table>
 
     <h2>4. Rules for every server</h2>
     <ul>
@@ -109,7 +122,7 @@
     </ul>
 
     <h2>5. Help</h2>
-    <p>Questions or problems: <a href="mailto:admin@aao285.gg">admin@aao285.gg</a> or the #servers channel on <a href="https://discord.gg/seBRugCdmt" target="_blank" rel="noopener">Discord</a>. Send the last lines of the server log with your question.</p>
+    <p>Questions or problems: <a href="mailto:admin@aao285.gg">admin@aao285.gg</a> or the 🖥️│server-hosting channel on <a href="https://discord.gg/seBRugCdmt" target="_blank" rel="noopener">Discord</a>. Send the last lines of the server log with your question.</p>
   </article>
   <article class="glass legal-doc" lang="pl" data-legal="pl" data-title="Postaw serwer · AAO285" hidden>
     <p class="eyebrow">Serwery</p>
@@ -134,34 +147,47 @@
     </ol>
     <p>Bez opłat i bez pobierania plików. Serwery długo puste możemy wyłączyć, żeby zwolnić maszynę dla innych.</p>
 
-    <h2>3. Sposób B: własna maszyna (Authorized)</h2>
-    <p>Dla klanów i społeczności, które mają już maszynę na serwery. Serwer łączy się z naszą siecią, więc wchodzą na niego gracze z przeglądarki, z aplikacji AAO285 i z oryginalnej gry.</p>
+    <h2>3. Sposób B: własna maszyna (samoobsługa, Authorized)</h2>
+    <p>Dla klanów, społeczności i każdego, kto chce pełnej kontroli: Twoja maszyna, Twoje pliki, Twoja konfiguracja, Twoi admini. My tylko pokazujemy serwer na liście i, z Twoim kluczem serwera, liczymy jego statystyki. Wszystko jest w jednej paczce; nic nie przychodzi mailem i nikt nie musi tego za Ciebie stawiać.</p>
     <h3>Czego potrzeba</h3>
     <ul>
-    <li>Linux (Ubuntu 22.04 lub nowszy, Debian 12), Windows 10/11 albo macOS 12+, 64-bit.</li>
-    <li>2 rdzenie i 2 GB RAM na serwer, około 5 GB dysku.</li>
-    <li>Node.js 24 (<a href="https://nodejs.org/" target="_blank" rel="noopener">nodejs.org</a>) i stałe łącze (gracze łączą się przez nasz przekaźnik, nie trzeba otwierać portów na routerze).</li>
+    <li>Linux 64-bit (Ubuntu 22.04 lub nowszy, Debian 12), Windows 10/11 albo macOS 12 lub nowszy.</li>
+    <li>2 rdzenie CPU i 2 GB RAM na serwer, 5 GB dysku (pliki gry to 4,4 GB).</li>
+    <li><a href="https://nodejs.org" target="_blank" rel="noopener">Node.js</a> 22 lub nowszy (zalecany 24) i Python 3.8 lub nowszy (tylko do pobierania plików gry).</li>
+    <li>Stałe łącze. <strong>Nie trzeba otwierać portów</strong>: gracze łączą się z Twoim serwerem przez przekaźnik AAO285.</li>
     </ul>
     <h3>Kroki</h3>
     <ol>
-    <li><strong>Poproś o klucz serwera</strong>: napisz na <a href="mailto:admin@aao285.gg?subject=Server%20key">admin@aao285.gg</a> albo na Discordzie, podaj nazwę serwera i kto go prowadzi. Klucz dostajesz raz; trzymaj go w tajemnicy, to on potwierdza, że serwer jest Twój. Jeden klucz na serwer.</li>
-    <li><strong>Pobierz paczkę serwera AAO285</strong>: razem z kluczem wysyłamy link do paczki (serwer gry i potrzebne mu pliki AA 2.8.5). Rozpakuj ją do folderu, np. <code>/srv/aao285</code> albo <code>C:\aao285-server</code>.</li>
-    <li><strong>Uruchom serwer</strong> w tym folderze:
-      <pre><code>AAC_SERVER_KEY=&lt;twój klucz&gt; AAC_GAME_ROOT=./game node --stack-size=48000 aa-server.mjs \
-  --relay wss://play.aao285.gg/net \
-  --map Urban_Assault \
-  --name "[TAG] Clan Server #1" \
-  --options "?MaxPlayers=24"</code></pre>
-      Na Windows (PowerShell): <code>$env:AAC_SERVER_KEY="&lt;twój klucz&gt;"; $env:AAC_GAME_ROOT=".\game"; node --stack-size=48000 aa-server.mjs --relay wss://play.aao285.gg/net --map Urban_Assault --name "[TAG] Clan Server #1"</code></li>
-    <li>W logu pojawia się <code>server class: Authorized · stats tracked</code>, a serwer jest na liście. Serwer prywatny: dopisz <code>?GamePassword=twojehaslo</code> do <code>--options</code>.</li>
-    <li><strong>Żeby działał stale</strong>: na Linuksie usługa systemd (przykład jest w paczce), na Windows Harmonogram zadań „przy starcie”. Po zerwaniu sieci serwer łączy się sam.</li>
+    <li><strong>Pobierz paczkę serwera</strong> z <a href="/downloads/#dlServer">aao285.gg/downloads</a> i rozpakuj ją tam, gdzie ma mieszkać serwer, np. <code>/srv/aao285</code> lub <code>C:\aao285-server</code>. W środku: <code>engine/</code> (serwer), <code>get-game-files.py</code>, <code>start.sh</code>, <code>start.ps1</code>, <code>aao285-server@.service</code>, <code>server.env.example</code> i README z całą treścią tej strony.</li>
+    <li><strong>Pobierz pliki gry</strong> (raz, ok. 4,4 GB, wznawia po przerwaniu): <code>python3 get-game-files.py</code>. Trafiają do <code>./game</code>. To America's Army 2.8.5 w wersji udostępnionej bezpłatnie przez Armię USA plus silnik AAO285; <code>get-game-files.py --check</code> sprawdza pliki, <code>--from /ścieżka/do/game</code> kopiuje je z katalogu gry, który już masz.</li>
+    <li><strong>Zrób klucz serwera</strong> (za darmo, minuta): zaloguj się na <a href="https://play.aao285.gg/#/downloads">play.aao285.gg</a> → Downloads → <em>Host a server</em> → <em>New server key</em>. Nazwij serwer; klucz pokazuje się <strong>raz</strong>. Jeden klucz na serwer, do trzech na konto. Klucz robi z serwera <strong>Authorized</strong>: liczą się statystyki, honor i rangi. Trzymaj go w tajemnicy; wyciek unieważnisz na tej samej stronie.</li>
+    <li><strong>Skonfiguruj</strong>: skopiuj <code>server.env.example</code> do <code>server.env</code> i wpisz nazwę, mapę startową, klucz i opcje (każda linia ma komentarz).</li>
+    <li><strong>Uruchom</strong>: Linux / macOS <code>./start.sh</code>, Windows (PowerShell) <code>.\start.ps1</code>. Log kończy się na <code>listed as "&lt;nazwa&gt;"</code> i <code>server class: Authorized · stats tracked</code>. Serwer jest na liście w play.aao285.gg, w launcherze i na <a href="/servers/">aao285.gg/servers</a>. <code>quit</code> w tym oknie zatrzymuje serwer.</li>
+    <li><strong>Na stałe</strong>: Linux: skopiuj <code>aao285-server@.service</code> do <code>/etc/systemd/system/</code>, popraw dwie ścieżki, <code>sudo systemctl enable --now aao285-server@main</code>. Windows: Harmonogram zadań, <em>Przy uruchomieniu</em>, <code>powershell -File C:\aao285-server\start.ps1</code>. Serwer sam łączy się ponownie po zerwaniu sieci.</li>
     </ol>
-    <h3>Opcje</h3>
-    <ul>
-    <li><code>--map</code>: plik mapy bez <code>.aao</code>, np. <code>Bridge</code>, <code>Pipeline</code>, <code>Mountain_Pass</code>, <code>Urban_Assault</code>.</li>
-    <li><code>--name</code>: nazwa na liście serwerów (do 60 znaków). W nazwie własnego serwera nie używaj „Official” ani „AAO285”.</li>
-    <li><code>--options</code>: dodatkowe opcje gry, np. <code>?MaxPlayers=16?GamePassword=tajne</code>.</li>
-    </ul>
+    <h3>server.env</h3>
+    <table>
+    <tr><th>Klucz</th><th>Znaczenie</th><th>Domyślnie</th></tr>
+    <tr><td><code>AAC_SERVER_KEY</code></td><td>Twój klucz serwera (Authorized, śledzony); pusty = na liście, nieśledzony</td><td>pusty</td></tr>
+    <tr><td><code>SERVER_NAME</code></td><td>nazwa na liście, do 60 znaków; nie „Official” ani „AAO285”</td><td><code>[TAG] My Server</code></td></tr>
+    <tr><td><code>MAP</code></td><td>mapa startowa: <code>Bridge</code>, <code>Pipeline</code>, <code>Mountain_Pass</code>, <code>Urban_Assault</code>, <code>SF_Hospital</code> ... (nazwa <code>.aao</code> bez rozszerzenia)</td><td><code>Bridge</code></td></tr>
+    <tr><td><code>GAME</code></td><td><code>AGP_Gameplay.AGP_GameTeamObjective</code> (cele) lub <code>AGP_Gameplay.AGP_GameMultiPlayer</code></td><td>team objective</td></tr>
+    <tr><td><code>OPTIONS</code></td><td>dodatkowe opcje, np. <code>?MaxPlayers=16?GamePassword=tajne</code> (hasło = kłódka na liście)</td><td><code>?MaxPlayers=24</code></td></tr>
+    <tr><td><code>AAC_ADMIN_PASSWORD</code></td><td>hasło admina w grze (<em>Log in as administrator</em> w launcherze); Twoje własne konto dostaje admina automatycznie</td><td>losowe</td></tr>
+    <tr><td><code>TICKRATE</code></td><td>ticki silnika na sekundę: 64 lub 30</td><td><code>64</code></td></tr>
+    <tr><td><code>AAC_GAME_ROOT</code>, <code>RELAY</code></td><td>gdzie są pliki gry; przekaźnik AAO285. Zostaw</td><td><code>./game</code>, <code>wss://play.aao285.gg/net</code></td></tr>
+    </table>
+    <h3>Aktualizacje</h3>
+    <p>Nowa wersja serwera pojawia się na <a href="/downloads/#dlServer">stronie pobierania</a>, w Downloads w launcherze i na Discordzie. Rozpakuj ją na stary katalog (<code>server.env</code> i <code>game/</code> nie są w zipie, więc zostają), uruchom raz <code>python3 get-game-files.py</code> i zrestartuj. Paczka buduje się automatycznie z tego samego kodu, na którym chodzą nasze serwery, więc jest zawsze kompletna: silnik, każdy potrzebny moduł, skrypty, plik usługi, lista plików gry.</p>
+    <h3>Problemy</h3>
+    <table>
+    <tr><th>Log mówi</th><th>Przyczyna i rozwiązanie</th></tr>
+    <tr><td><code>Missing engine-exports.json</code> / <code>Missing startup.wasm</code></td><td><code>AAC_GAME_ROOT</code> wskazuje zły katalog albo krok 2 się nie skończył: <code>python3 get-game-files.py --check</code></td></tr>
+    <tr><td><code>relay ... not reachable</code></td><td>brak internetu albo zmieniony <code>RELAY</code>; musi być <code>wss://play.aao285.gg/net</code></td></tr>
+    <tr><td><code>server class: Unauthorized</code></td><td>brak klucza albo klucz unieważniony: zrób nowy i wpisz do <code>server.env</code></td></tr>
+    <tr><td><code>server class: modded</code></td><td>niestandardowa opcja (cheaty, forced class, dodatkowe pakiety): powody są w logu</td></tr>
+    <tr><td>brak na liście po dwóch minutach</td><td>zapytaj na Discordzie, podając ostatnie linie logu</td></tr>
+    </table>
 
     <h2>4. Zasady dla każdego serwera</h2>
     <ul>
@@ -171,7 +197,7 @@
     </ul>
 
     <h2>5. Pomoc</h2>
-    <p>Pytania i problemy: <a href="mailto:admin@aao285.gg">admin@aao285.gg</a> albo kanał #servers na <a href="https://discord.gg/seBRugCdmt" target="_blank" rel="noopener">Discordzie</a>. Dołącz ostatnie linie logu serwera.</p>
+    <p>Pytania i problemy: <a href="mailto:admin@aao285.gg">admin@aao285.gg</a> albo kanał 🖥️│server-hosting na <a href="https://discord.gg/seBRugCdmt" target="_blank" rel="noopener">Discordzie</a>. Dołącz ostatnie linie logu serwera.</p>
   </article>
 </main>
 

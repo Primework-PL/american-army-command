@@ -162,3 +162,12 @@
   }).catch(() => {});
   paintCards();
 })();
+
+// Server package (server_package.py writes /downloads/server/server.json): version, size, game files size.
+fetch('/downloads/server/server.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(j => {
+  if (!j || !j.zip) return;
+  const b = document.getElementById('srvPkgBtn'); if (b) b.href = j.zip;
+  const v = document.getElementById('srvPkgV'); if (v) v.textContent = j.version + ' · ' + (j.size / 1e6).toFixed(1) + ' MB';
+  const m = document.getElementById('srvPkgMeta'); if (m) m.textContent = 'aao285-server · ZIP · SHA-256 ' + j.sha256.slice(0, 16) + '…';
+  const g = document.getElementById('srvGameMeta'); if (g && j.game) g.textContent = j.game.files + ' files · ' + (j.game.bytes / 1e9).toFixed(2) + ' GB';
+}).catch(() => {});

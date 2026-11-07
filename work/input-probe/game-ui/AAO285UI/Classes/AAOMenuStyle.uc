@@ -1,17 +1,43 @@
 // Native menu chrome. Existing GUI buttons retain their actions and hit targets.
+// Skin 0: the dark-glass look (design/ingame-ui). Skin 1: the original America's Army menu colours (design/f1-menu:
+// dark green bevel, sage text, gold selection). With Skin 1 the same object also re-skins the stock pages (Weapon class,
+// Team, Map, Server info, Match stats, Help): one instance per native component, assigned by AAOScore.SkinTree, drawing
+// only the surface; the component's own logic, text, icons and hit areas stay the engine's.
 class AAOMenuStyle extends GUIStyles;
 
 var bool bExitAction;
 var GUITabControl TabControl;
 var GUITabButton TabButton;
 var AAOScore NavigationPage;
+var int Skin;
+// 0 button, 1 tab, 2 list well, 3 plain text (no surface), 4 header bar, 5 check box, 6 combo button, 7 unit letter,
+// 8 selected list row, 9 strip (tab bar / footer), 10 scroll bar part, 11 panel, 12 hidden image
+var int Role;
+var string KeyHint;        // tab key shown after the caption ("F1")
+var GUIComponent Target;   // the native component whose OnDraw this object replaces (images, Role 11 / 12)
 
-function Configure(GUIController MenuController)
+function Configure(GUIController MenuController, optional GUIStyles Base)
 {
  local int I;
+ local color Ink;
  Controller = MenuController;
- for (I=0;I<15;I++) FontNames[I] = "AAFontSmall";
+ for (I=0;I<15;I++)
+ {
+  FontNames[I] = "AAFontSmall";
+  if (Base != None && Base.FontNames[I] != "") FontNames[I] = Base.FontNames[I];
+ }
  Initialize();
+ if (Base != None)
+  for (I=0;I<4;I++) BorderOffsets[I] = Base.BorderOffsets[I];
+ // Native text (list rows, labels, briefing): sage, cream for headers; the disabled state dimmer.
+ if (Skin == 1)
+ {
+  Ink = class'Canvas'.static.MakeColor(168,198,156,255);
+  if (Role == 4 || Role == 3) Ink = class'Canvas'.static.MakeColor(243,236,217,255);
+  for (I=0;I<5;I++) { FontColors[I] = Ink; FontBKColors[I] = class'Canvas'.static.MakeColor(0,0,0,0); }
+  FontColors[3].A = 110;
+  if (Role == 1 || Role == 0) FontColors[1] = class'Canvas'.static.MakeColor(217,177,52,255);
+ }
  // Bind delegates to this runtime instance, not the class default object.
  OnDraw = DrawSurface;
  OnDrawText = DrawCaption;
@@ -23,6 +49,22 @@ function bool DrawSurface(Canvas C, eMenuState MenuState, float Left, float Top,
  if (NavigationPage != None) NavigationPage.DrawNavigationSurface(C);
  StateIndex = Clamp(MenuState,0,4);
  if (TabControl != None && TabControl.ActiveTab == TabButton) StateIndex = 5;
+ if (Skin == 1)
+ {
+  if (Role == 3 || Role == 7 || Role == 12) return true;
+  if (Role == 2) { class'AAOChrome'.static.Draw(C,19,Left,Top,Width,Height); return true; }
+  if (Role == 8) { class'AAOChrome'.static.Draw(C,22,Left,Top,Width,Height); return true; }
+  if (Role == 9) { class'AAOChrome'.static.Draw(C,20,Left,Top,Width,Height); return true; }
+  if (Role == 11) { class'AAOChrome'.static.Draw(C,18,Left,Top,Width,Height); return true; }
+  if (Role == 4) { class'AAOChrome'.static.Draw(C,14,Left,Top,Width,Height); return true; }
+  Palette = 14;
+  if (StateIndex == 5) Palette = 16;
+  else if (GetEnum(enum'XInterface.GUI.eMenuState',MenuState) == 'MSAT_Disabled') Palette = 17;
+  else if (GetEnum(enum'XInterface.GUI.eMenuState',MenuState) == 'MSAT_Focused' ||
+           GetEnum(enum'XInterface.GUI.eMenuState',MenuState) == 'MSAT_Pressed') Palette = 15;
+  class'AAOChrome'.static.Draw(C,Palette,Left,Top,Width,Height);
+  return true;
+ }
  if (StateIndex == 5) Palette = 2;
  else if (GetEnum(enum'XInterface.GUI.eMenuState',MenuState) == 'MSAT_Disabled') Palette = 3;
  else if (GetEnum(enum'XInterface.GUI.eMenuState',MenuState) == 'MSAT_Focused' ||
@@ -36,6 +78,22 @@ function bool DrawSurface(Canvas C, eMenuState MenuState, float Left, float Top,
  class'AAOChrome'.static.Draw(C,Palette,Left,Top,Width,Height);
  return true;
 }
+
+// A native image (page / box background) drawn as our chrome; the image itself is never drawn (OnDraw returns true).
+function bool DrawImage(Canvas C)
+{
+ local byte SavedStyle;
+ local color SavedColor;
+ local Plane SavedModulate;
+ if (Target == None || Role == 12) return true;
+ SavedStyle=C.Style; SavedColor=C.DrawColor; SavedModulate=C.ColorModulate;
+ C.ColorModulate.X=1; C.ColorModulate.Y=1; C.ColorModulate.Z=1; C.ColorModulate.W=1;
+ if (Role == 2) class'AAOChrome'.static.Draw(C,19,Target.ActualLeft(),Target.ActualTop(),Target.ActualWidth(),Target.ActualHeight());
+ else class'AAOChrome'.static.Draw(C,18,Target.ActualLeft(),Target.ActualTop(),Target.ActualWidth(),Target.ActualHeight());
+ C.Style=SavedStyle; C.DrawColor=SavedColor; C.ColorModulate=SavedModulate;
+ return true;
+}
+
 // Normalize before native GUIButton wrapping as well as during custom drawing.
 static function string CompactCaption(string Text)
 {
@@ -51,9 +109,11 @@ static function string CompactCaption(string Text)
 }
 function bool DrawCaption(Canvas C, eMenuState MenuState, float Left, float Top, float Width, float Height, eTextAlign Align, string Text, eFontScale FontScale)
 {
- local color Ink;
- local float TW, X, Tracking;
- local int Face;
+ local color Ink, HintInk;
+ local float TW, HW, X, Tracking;
+ local int Face, HintFace;
+ // Only buttons and tabs get the design face; list rows, labels and briefing text stay native (FontColors above).
+ if (Skin == 1 && Role != 0 && Role != 1 && Role != 6) return false;
  Text = CompactCaption(Text);
  Face = 9; Tracking = 1.8;
  if (TabControl != None) { Face = 8; Tracking = 1.92; }
@@ -64,16 +124,33 @@ function bool DrawCaption(Canvas C, eMenuState MenuState, float Left, float Top,
   if (TabControl != None) { Face = 10; Tracking = 1.68; }
  }
  if (!class'AAOType'.static.Supports(Text)) return false;
- Ink = class'Canvas'.static.MakeColor(233,236,239,255);
- if (TabControl != None && TabControl.ActiveTab == TabButton) Ink = class'Canvas'.static.MakeColor(217,164,65,255);
- if (bExitAction) Ink = class'Canvas'.static.MakeColor(240,122,116,255);
+ if (Skin == 1)
+ {
+  Ink = class'Canvas'.static.MakeColor(168,198,156,255);
+  if (TabControl != None && TabControl.ActiveTab == TabButton) Ink = class'Canvas'.static.MakeColor(217,177,52,255);
+  if (bExitAction) Ink = class'Canvas'.static.MakeColor(232,112,95,255);
+ }
+ else
+ {
+  Ink = class'Canvas'.static.MakeColor(233,236,239,255);
+  if (TabControl != None && TabControl.ActiveTab == TabButton) Ink = class'Canvas'.static.MakeColor(217,164,65,255);
+  if (bExitAction) Ink = class'Canvas'.static.MakeColor(240,122,116,255);
+ }
  if (GetEnum(enum'XInterface.GUI.eMenuState',MenuState) == 'MSAT_Disabled') Ink.A = 90;
  TW = class'AAOType'.static.Width(Text,Face,Tracking);
+ HW = 0; HintFace = 12;
+ if (KeyHint != "") HW = 8 + class'AAOType'.static.Width(KeyHint,HintFace,1.2);
  // Preserve caption alignment requested by the original native component.
  X = Left;
- if (GetEnum(enum'XInterface.GUI.eTextAlign',Align) == 'TXTA_Center') X += (Width-TW)/2;
- else if (GetEnum(enum'XInterface.GUI.eTextAlign',Align) == 'TXTA_Right') X += Width-TW;
+ if (GetEnum(enum'XInterface.GUI.eTextAlign',Align) == 'TXTA_Center') X += (Width-TW-HW)/2;
+ else if (GetEnum(enum'XInterface.GUI.eTextAlign',Align) == 'TXTA_Right') X += Width-TW-HW;
  class'AAOType'.static.Draw(C,Text,X,Top+(Height-class'AAOType'.default.LineHeight[Face])/2,Face,Ink,Tracking);
+ if (HW > 0)
+ {
+  HintInk = Ink; HintInk.A = Max(60, int(Ink.A) * 7 / 10);
+  if (Skin == 1 && TabControl != None && TabControl.ActiveTab != TabButton) HintInk = class'Canvas'.static.MakeColor(217,177,52,190);
+  class'AAOType'.static.Draw(C,KeyHint,X+TW+8,Top+(Height-class'AAOType'.default.LineHeight[HintFace])/2+1,HintFace,HintInk,1.2);
+ }
  return true;
 }
 defaultproperties

@@ -12,6 +12,14 @@
 class AAOScore extends AATeamGamePanel config(User);
 
 var config string Lang;
+// Skin 0 = dark glass (design/ingame-ui, the first look); 1 = the original America's Army menu colours (design/f1-menu,
+// owner 7 Nov 2026: "dopasowane kolorystycznie do oryginału"). Chrome indices / colours are set by ApplySkin().
+var config int Skin;
+var int ChromePanel, ChromeStrip, ChromeFooter, ChromeCard, ChromeWell, ChromeBar, ChromeGold;
+var color cColHead, cStrip, cChip;
+var array<GUIComponent> Skinned;
+var int SkinPass;
+var GUITabButton LastActiveTab;
 var AAGameMenu StyledPage;
 var AAOMenuStyle MenuButtonStyle, ExitButtonStyle;
 
@@ -64,6 +72,40 @@ function InitComponent(GUIController MyController, GUIComponent MyOwner)
 	}
 	// Owner decision, 5 Nov 2026: English only until the scoreboard is approved.
 	LangIdx = class'AAOText'.static.LangIndex("en");
+	ApplySkin();
+	// The menu may open on another tab (F2 / F3): style the page now when it already exists, else at the first draw.
+	ApplyMenuStyle();
+}
+
+// Colours and nine-slice surfaces of the chosen skin (design/f1-menu/README.md "The original AA look").
+function ApplySkin()
+{
+ ChromePanel=13; ChromeStrip=4; ChromeFooter=5; ChromeCard=-1; ChromeWell=-1; ChromeBar=-1; ChromeGold=-1;
+ cColHead=cMuted;
+ cStrip=class'Canvas'.static.MakeColor(255,255,255,9);
+ cChip=class'Canvas'.static.MakeColor(255,255,255,15);
+ if (Skin != 1) return;
+ ChromePanel=18; ChromeStrip=20; ChromeFooter=20; ChromeCard=21; ChromeWell=19; ChromeBar=14; ChromeGold=22;
+ cGold=class'Canvas'.static.MakeColor(217,177,52,255);
+ cText=class'Canvas'.static.MakeColor(243,236,217,255);
+ cText2=class'Canvas'.static.MakeColor(168,198,156,255);
+ cMuted=class'Canvas'.static.MakeColor(127,154,120,255);
+ cBlue=class'Canvas'.static.MakeColor(138,137,224,255);
+ cRed=class'Canvas'.static.MakeColor(208,72,90,255);
+ cScoreValue=class'Canvas'.static.MakeColor(243,236,217,255);
+ cPenalty=class'Canvas'.static.MakeColor(232,112,95,255);
+ cHonor=class'Canvas'.static.MakeColor(159,199,217,255);
+ cBlock=class'Canvas'.static.MakeColor(168,198,156,22);
+ cMine=class'Canvas'.static.MakeColor(217,177,52,41);
+ cMineEdge=class'Canvas'.static.MakeColor(217,177,52,160);
+ cWestRow=class'Canvas'.static.MakeColor(150,30,45,41);
+ cEastRow=class'Canvas'.static.MakeColor(70,70,170,46);
+ cFFARow=class'Canvas'.static.MakeColor(168,198,156,13);
+ cHover=class'Canvas'.static.MakeColor(168,198,156,30);
+ cDev=class'Canvas'.static.MakeColor(217,177,52,255);
+ cColHead=class'Canvas'.static.MakeColor(243,236,217,255);
+ cStrip=class'Canvas'.static.MakeColor(168,198,156,13);
+ cChip=class'Canvas'.static.MakeColor(168,198,156,22);
 }
 
 function string T(string Key) { return class'AAOText'.static.Get(Key, LangIdx); }
@@ -205,7 +247,7 @@ function ColumnLabel(Canvas C, string S, float X, float Y, optional bool bRight)
 {
  S = Caps(S);
  if (bRight) X -= class'AAOType'.static.Width(S, 12, 1.54);
- class'AAOType'.static.Draw(C, S, X, Y, 12, cMuted, 1.54);
+ class'AAOType'.static.Draw(C, S, X, Y, 12, cColHead, 1.54);
 }
 function Measure(Canvas C, string S, out float XL, out float YL)
 {
@@ -477,10 +519,14 @@ function float DrawTeam(Canvas C, float X, float Y, float W, int Team, string La
  TeamLabel = Fit(C, Label, BadgeW);
  Measure(C, TeamLabel, WinW, WinH);
  BadgeY = Y + HeadH + TH * 1.6;
- class'AAOArt'.static.DrawTeam(C, Team, BadgeX + (BadgeW - EmblemSize) / 2, BadgeY, EmblemSize);
+ if (Skin == 1) class'AAOArt'.static.DrawTeam(C, Team + 2, BadgeX + (BadgeW - EmblemSize) / 2, BadgeY, EmblemSize);
+ else class'AAOArt'.static.DrawTeam(C, Team, BadgeX + (BadgeW - EmblemSize) / 2, BadgeY, EmblemSize);
  TypeFace = 6;
  if (EmblemSize == 76) TypeFace = 7;
  Measure(C, TeamWins(Team), WinW, WinH);
+ if (Skin == 1)
+  Txt(C, TeamWins(Team), BadgeX + (BadgeW - WinW) / 2, BadgeY + (EmblemSize - WinH) / 2, cText);
+ else
  Txt(C, TeamWins(Team), BadgeX + (BadgeW - WinW) / 2,
   BadgeY + EmblemSize * 0.70 - class'AAOType'.default.Baseline[TypeFace],
   class'Canvas'.static.MakeColor(255,255,255,255));
@@ -498,6 +544,9 @@ function float DrawTeam(Canvas C, float X, float Y, float W, int Team, string La
  CY = Y + HeadH;
 
 	// Original AA scoring points, in the supplied design's order.
+	// Skin 1: the column names sit on a green bevel bar, the rows in a dark well (design/f1-menu PNG 01).
+	if (ChromeBar >= 0) class'AAOChrome'.static.Draw(C, ChromeBar, X, CY - 4, W, TH * 1.6 - 2);
+	if (ChromeWell >= 0) class'AAOChrome'.static.Draw(C, ChromeWell, X, CY + TH * 1.6, W, RowH * Max(Visible, 1));
 	ColumnLabel(C, "HONOR", X + 16, CY);
  ColumnLabel(C, "CLASS", X + 88, CY);
 	ColumnLabel(C, "PLAYER", X + 174, CY);
@@ -549,8 +598,12 @@ function float DrawTeam(Canvas C, float X, float Y, float W, int Team, string La
   }
   else if (P == Me)
 		{
+   if (ChromeGold >= 0) class'AAOChrome'.static.Draw(C, ChromeGold, X, CY, W, RowH);
+   else
+   {
 			Panel(C, X, CY, W, RowH, 6, cMine);
    RoundedFrame(C, X, CY, W, RowH, 6, cMineEdge);
+   }
 		}
 		else if (Controller.MouseX >= X && Controller.MouseX <= X + W && Controller.MouseY >= CY && Controller.MouseY < CY + RowH)
 			Panel(C, X, CY, W, RowH, 6, cHover);
@@ -739,8 +792,8 @@ function float SpectatorStrip(Canvas C, float L, float Y, float W, bool bDraw)
  if (SpecStart >= List.Length) SpecStart=0;
  SavedFace=TypeFace; TypeFace=1;
  X=L+115; DY=8;
- StripColor=class'Canvas'.static.MakeColor(255,255,255,9);
- ChipColor=class'Canvas'.static.MakeColor(255,255,255,15);
+ StripColor=cStrip;
+ ChipColor=cChip;
  if (bDraw)
  {
   Panel(C,L,Y,W,SpectatorHeight,8,StripColor);
@@ -876,8 +929,12 @@ function CardStat(Canvas C, float X, float Y, float W, string Label, string Valu
  local int SavedFace;
  local color Ink;
  SavedFace=TypeFace;
+ if (ChromeWell >= 0) class'AAOChrome'.static.Draw(C,ChromeWell,X,Y,W,60);
+ else
+ {
  Panel(C,X,Y,W,60,10,class'Canvas'.static.MakeColor(12,14,17,128));
  RoundedFrame(C,X,Y,W,60,10,class'Canvas'.static.MakeColor(255,255,255,15));
+ }
  Ink=cText;
  if (bRatio) Ink=class'Canvas'.static.MakeColor(163,191,107,255);
  TypeFace=13;
@@ -916,8 +973,12 @@ function DrawCard(Canvas C, float L, float T0, float W, float H)
  if (CardT+CardH>C.SizeY-12) CardT=RowTop[I]-CardH-4;
  CardT=FClamp(CardT,12,FMax(12,C.SizeY-12-CardH));
  Surface=class'Canvas'.static.MakeColor(18,20,23,184);
+ if (ChromeCard >= 0) class'AAOChrome'.static.Draw(C,ChromeCard,CardL,CardT,CardW,CardH);
+ else
+ {
  Panel(C,CardL,CardT,CardW,CardH,16,Surface);
  RoundedFrame(C,CardL,CardT,CardW,CardH,16,class'Canvas'.static.MakeColor(255,255,255,31));
+ }
  AvatarColor=class'Canvas'.static.MakeColor(32,63,134,255);
  if (P.Team!=None && P.Team.TeamIndex==0)
   AvatarColor=class'Canvas'.static.MakeColor(143,30,41,255);
@@ -1006,6 +1067,8 @@ function ApplyMenuStyle()
  Page.BackgroundRStyle = MSTY_Alpha;
  MenuButtonStyle = new class'AAOMenuStyle';
  ExitButtonStyle = new class'AAOMenuStyle';
+ MenuButtonStyle.Skin = Skin;
+ ExitButtonStyle.Skin = Skin;
  ExitButtonStyle.bExitAction = true;
  MenuButtonStyle.Configure(Controller);
  ExitButtonStyle.Configure(Controller);
@@ -1018,6 +1081,13 @@ function ApplyMenuStyle()
   for (I=0;I<Page.c_Tabs.TabStack.Length;I++)
   {
    TabStyle = new class'AAOMenuStyle';
+   TabStyle.Skin = Skin;
+   TabStyle.Role = 1;
+   // The original menu's keys (AAGameMenu.InternalOnKeyEvent: F1 Score, F2 Weapon class, F3 Team, F4 Map).
+   if (Page.c_Tabs.TabStack[I].Caption ~= "Score") TabStyle.KeyHint = "F1";
+   else if (Page.c_Tabs.TabStack[I].Caption ~= "Weapon Class") TabStyle.KeyHint = "F2";
+   else if (Page.c_Tabs.TabStack[I].Caption ~= "Team") TabStyle.KeyHint = "F3";
+   else if (Page.c_Tabs.TabStack[I].Caption ~= "Map") TabStyle.KeyHint = "F4";
    TabStyle.Configure(Controller);
    TabStyle.TabControl = Page.c_Tabs;
    TabStyle.TabButton = Page.c_Tabs.TabStack[I];
@@ -1026,6 +1096,94 @@ function ApplyMenuStyle()
   }
  if (Page.i_MidGamePanel != None) Page.i_MidGamePanel.OnDraw = DrawFooterSurface;
  StyledPage = Page;
+ SkinPass = 0;
+}
+
+// ---- Skin 1 on the stock pages -----------------------------------------------------------------------------------
+// Every native component of the game menu (Weapon class, Team, Map, Server info, Match stats, Help) keeps its class,
+// logic, text and hit area; only its GUIStyles object is replaced by an AAOMenuStyle of the matching role, and
+// background images are drawn as our panels. Unknown classes are left alone and logged once.
+function SkinTree(GUIMultiComponent M, int Depth)
+{
+ local int I;
+ local GUIComponent C;
+ if (M == None || Depth > 10) return;
+ for (I = 0; I < M.Components.Length; I++)
+ {
+  C = M.Components[I];
+  if (C == None || C == Self) continue;
+  SkinComponent(C);
+  if (GUIMultiComponent(C) != None) SkinTree(GUIMultiComponent(C), Depth + 1);
+ }
+}
+function AAOMenuStyle MakeSkinStyle(int Role, GUIStyles Base)
+{
+ local AAOMenuStyle S;
+ S = new class'AAOMenuStyle';
+ S.Skin = Skin;
+ S.Role = Role;
+ S.Configure(Controller, Base);
+ return S;
+}
+function SkinComponent(GUIComponent C)
+{
+ local AAOMenuStyle S;
+ local string Key, Cls;
+ local int Role, J;
+ local GUIListBase L;
+ if (AAOMenuStyle(C.Style) != None || GUITabButton(C) != None) return;
+ for (J = 0; J < Skinned.Length; J++) if (Skinned[J] == C) return;
+ Key = ""; if (C.Style != None) Key = C.Style.KeyName;
+ Cls = string(C.Class.Name);
+ Role = -1;
+ if (GUIImage(C) != None)
+ {
+  // page background = panel; the boxes inside (BG1, BG2, PreferenceBack, LoadoutBack, Info) = wells
+  Role = 2;
+  if (C.Name == 'MyBackground') Role = 11;
+  S = MakeSkinStyle(Role, C.Style);
+  S.Target = C;
+  C.OnDraw = S.DrawImage;
+  Skinned[Skinned.Length] = C;
+  Log("AAO skin: image " $ Cls $ " " $ C.Name $ " role=" $ Role);
+  return;
+ }
+ if (GUILabel(C) != None)
+ {
+  if (C.Name == 'TeamMsg1' || C.Name == 'TeamMsg2') GUILabel(C).TextColor = cGold;
+  else if (C.Name == 'TeamName1' || C.Name == 'TeamName2' || C.Name == 'ServerNameLabel' || C.Name == 'TitleLabel') GUILabel(C).TextColor = cText;
+  else GUILabel(C).TextColor = cText2;
+  Skinned[Skinned.Length] = C;
+  Log("AAO skin: label " $ Cls $ " " $ C.Name $ " style=" $ Key);
+  return;
+ }
+ if (GUIButton(C) != None)
+ {
+  Role = 0;
+  if (InStr(Key, "Vert") >= 0 || InStr(Cls, "Scroll") >= 0) Role = 10;
+  else if (InStr(Cls, "Combo") >= 0 || InStr(Key, "Combo") >= 0) Role = 6;
+  else if (InStr(Cls, "CheckBox") >= 0 || InStr(Key, "Check") >= 0) Role = 5;
+ }
+ else if (C.IsA('GUIMultiColumnListHeader')) Role = 4;
+ else if (GUIListBase(C) != None)
+ {
+  Role = 2;
+  L = GUIListBase(C);
+  if (L.SelectedStyle != None) L.SelectedStyle = MakeSkinStyle(8, L.SelectedStyle);
+  if (L.SectionStyle != None) L.SectionStyle = MakeSkinStyle(4, L.SectionStyle);
+  if (L.OutlineStyle != None) L.OutlineStyle = MakeSkinStyle(3, L.OutlineStyle);
+ }
+ else if (C.IsA('GUIEditBox')) Role = 2;
+ else if (C.IsA('GUIListBoxBase') || C.IsA('GUIScrollTextBox') || C.IsA('GUIVertScrollBar') || C.IsA('GUIMenuOption') || C.IsA('GUIComboBox')) Role = 3;
+ if (Role < 0)
+ {
+  Skinned[Skinned.Length] = C;
+  Log("AAO skin: left alone " $ Cls $ " " $ C.Name $ " style=" $ Key);
+  return;
+ }
+ C.Style = MakeSkinStyle(Role, C.Style);
+ Skinned[Skinned.Length] = C;
+ Log("AAO skin: " $ Cls $ " " $ C.Name $ " style=" $ Key $ " role=" $ Role);
 }
 
 // Draw the reference navigation container behind the original native tab buttons.
@@ -1037,6 +1195,14 @@ function bool DrawNavigationSurface(Canvas C)
  local color SavedColor;
  local Plane SavedModulate;
  if (StyledPage == None || StyledPage.c_Tabs == None) return false;
+ // Skin 1: the stock pages get our surfaces; a tab's panel may be made when the tab is first shown, so look again
+ // for the first frames and after every tab change (cheap: already skinned components are skipped).
+ if (Skin == 1 && (SkinPass < 3 || StyledPage.c_Tabs.ActiveTab != LastActiveTab))
+ {
+  SkinPass++;
+  LastActiveTab = StyledPage.c_Tabs.ActiveTab;
+  SkinTree(StyledPage, 0);
+ }
  if (StyledPage.c_Tabs.TabStack.Length == 0) return true;
  X = StyledPage.c_Tabs.ActualLeft() - 4;
  Y = StyledPage.c_Tabs.ActualTop() - 4;
@@ -1046,7 +1212,7 @@ function bool DrawNavigationSurface(Canvas C)
  H = StyledPage.c_Tabs.TabHeight * C.SizeY + 8;
  SavedStyle=C.Style; SavedColor=C.DrawColor; SavedModulate=C.ColorModulate;
  C.ColorModulate.X=1; C.ColorModulate.Y=1; C.ColorModulate.Z=1; C.ColorModulate.W=1;
- class'AAOChrome'.static.Draw(C,4,X,Y,FMin(R+4,C.SizeX)-X,H);
+ class'AAOChrome'.static.Draw(C,ChromeStrip,X,Y,FMin(R+4,C.SizeX)-X,H);
  C.Style=SavedStyle; C.DrawColor=SavedColor; C.ColorModulate=SavedModulate;
  return true;
 }
@@ -1067,16 +1233,18 @@ function bool DrawFooterSurface(Canvas C)
  SavedStyle = C.Style; SavedColor = C.DrawColor; SavedModulate = C.ColorModulate;
  C.ColorModulate.X = 1; C.ColorModulate.Y = 1;
  C.ColorModulate.Z = 1; C.ColorModulate.W = 1;
- class'AAOChrome'.static.Draw(C,5,X,Y,W,H);
+ class'AAOChrome'.static.Draw(C,ChromeFooter,X,Y,W,H);
  // Reference chat hints are labels, not an input field or a second chat UI.
  SavedFace = TypeFace;
  TypeFace = 1;
  Measure(C, "Team say", HintW, HintH);
  HintY = Y + (H - HintH) / 2;
- Box(C, X + 14, HintY - 1, 18, HintH + 2, cBlock);
+ if (ChromeBar >= 0) class'AAOChrome'.static.Draw(C, ChromeBar, X + 12, HintY - 4, 22, HintH + 8);
+ else Box(C, X + 14, HintY - 1, 18, HintH + 2, cBlock);
  Txt(C, "T", X + 19, HintY, cText2);
  Txt(C, "Say", X + 38, HintY, cMuted);
- Box(C, X + 76, HintY - 1, 18, HintH + 2, cBlock);
+ if (ChromeBar >= 0) class'AAOChrome'.static.Draw(C, ChromeBar, X + 74, HintY - 4, 22, HintH + 8);
+ else Box(C, X + 76, HintY - 1, 18, HintH + 2, cBlock);
  Txt(C, "Y", X + 81, HintY, cText2);
  Txt(C, "Team say", X + 100, HintY, cMuted);
  TypeFace = SavedFace;
@@ -1233,7 +1401,7 @@ function bool InternalOnDraw(Canvas C)
  // Reference vertically centres panels shorter than the available viewport frame.
  T0 += FMax(0, (H - PanelH) / 2);
 	// Combined fill and reference inset outline: same nine slices as the old fill.
-	class'AAOChrome'.static.Draw(C, 13, L, T0, W, PanelH);
+	class'AAOChrome'.static.Draw(C, ChromePanel, L, T0, W, PanelH);
 	if (CardPRI != None && !Alive(CardPRI))
 		CardPRI = None;
 	DrawTable(C, L + PadX, T0 + PadY, W - 2 * PadX, PanelH - 2 * PadY);
@@ -1314,6 +1482,7 @@ defaultproperties
 {
 	bAcceptsInput=True
 	bCaptureMouse=True
+	Skin=1
 	RankIcon(0)="recruit"
 	RankIcon(1)="pvt"
 	RankIcon(2)="pfc"

@@ -46,6 +46,30 @@ async function loadPack(l){if(l==='en'||l==='en-GB'||l==='pl'||PACKS[l])return;t
 const browserLang=()=>{for(const l of navigator.languages||[navigator.language]){const s=String(l||'').toLowerCase();if(s==='en-gb'||s==='en-ie')return 'en-GB';const c=s.split('-')[0];if(LANGS[c])return c;}return 'en';};
 // Texts the launcher needs that are not on the design screens (messages and states).
 const EXTRA={
+ // Host a server (launcher.html #dlHost, /api/host)
+ hostTitle:{en:"Host a server",pl:"Postaw serwer"},
+ hostText:{en:"Your own America's Army 2.8.5 server, on your machine, under your control. Listed here, in the launcher and on aao285.gg; players join from the browser, the app and the original game.",pl:"Własny serwer America's Army 2.8.5, na Twojej maszynie, pod Twoją kontrolą. Na liście tutaj, w launcherze i na aao285.gg; wchodzą gracze z przeglądarki, aplikacji i oryginalnej gry."},
+ hostF1:{en:"Linux, Windows or macOS, Node.js",pl:"Linux, Windows lub macOS, Node.js"},
+ hostF2:{en:"No ports to open",pl:"Bez otwierania portów"},
+ hostF3:{en:"With a key: stats and ranks count",pl:"Z kluczem: liczą się statystyki i rangi"},
+ hostPackage:{en:"Server package",pl:"Paczka serwera"},
+ hostGuide:{en:"Guide",pl:"Poradnik"},
+ hostGuideSub:{en:"Step by step, EN / PL",pl:"Krok po kroku, EN / PL"},
+ hostNewKey:{en:"New server key",pl:"Nowy klucz serwera"},
+ hostNewKeySub:{en:"Authorized, stats count",pl:"Authorized, liczą się statystyki"},
+ hostKeysTitle:{en:"Your server keys",pl:"Twoje klucze serwera"},
+ hostNoKeys:{en:"No keys yet. One key per server, up to {n}.",pl:"Jeszcze brak kluczy. Jeden klucz na serwer, do {n}."},
+ hostKeyName:{en:"Server name",pl:"Nazwa serwera"},
+ hostKeyMake:{en:"Make the key",pl:"Utwórz klucz"},
+ hostKeyShown:{en:"Copy it now: the key is shown once. Put it in server.env as AAC_SERVER_KEY.",pl:"Skopiuj teraz: klucz pokazuje się raz. Wpisz go w server.env jako AAC_SERVER_KEY."},
+ hostKeyCopy:{en:"Copy",pl:"Kopiuj"},
+ hostKeyCopied:{en:"Key copied.",pl:"Klucz skopiowany."},
+ hostKeyRevoke:{en:"Revoke",pl:"Unieważnij"},
+ hostKeyRevoked:{en:"revoked",pl:"unieważniony"},
+ hostKeyRevokeQ:{en:"Revoke the key \"{n}\"? The server with it becomes not tracked.",pl:"Unieważnić klucz „{n}”? Serwer z tym kluczem przestanie być śledzony."},
+ hostSignIn:{en:"Sign in to make a server key.",pl:"Zaloguj się, aby utworzyć klucz serwera."},
+ hostDone:{en:"Done",pl:"Gotowe"},
+ hostPkgMeta:{en:"{v} · {s} MB · game files {g} GB",pl:"{v} · {s} MB · pliki gry {g} GB"},
  // Terms of Service Agreement + account linking (docs/TERMS.md, docs/DISCORD.md)
  termsTitle:{en:"Terms of Service Agreement",pl:"Umowa o warunkach korzystania"},
  termsSub:{en:"Read it once, to the end. It takes two minutes.",pl:"Przeczytaj raz, do końca. To dwie minuty."},
@@ -644,6 +668,31 @@ function fillCountries(sel,value,required){const list=countryList();if(!list.len
 const browserCountry=()=>(navigator.languages||[navigator.language]).map(l=>/-([A-Za-z]{2})$/.exec(l||'')?.[1]?.toLowerCase()).find(Boolean)||'';
 const nameError=(err)=>err.status===409?t('nameTaken'):/Nazwa gracza/.test(err.message)?t('nameRule'):err.message;
 
+// ---- Host a server (launcher.html #dlHost): the package from /api/host, the signed-in player's server keys ----
+let hostInfo=null;
+async function paintHost(){try{hostInfo=await api('host');}catch{hostInfo=null;}
+ const p=hostInfo?.package||{};const a=$('#hostPackage');
+ if(p.zip){a.href=p.zip;$('#hostPackageMeta').textContent=t('hostPkgMeta',{v:p.version,s:(p.size/1e6).toFixed(1),g:((p.game?.bytes||0)/1e9).toFixed(1)});}
+ else{a.href='https://aao285.gg/downloads/';$('#hostPackageMeta').textContent='';}
+ if(hostInfo?.guide)$('#hostGuide').href=hostInfo.guide;
+ paintHostKeys();}
+function paintHostKeys(){const c=$('#hostKeys');c.replaceChildren();
+ if(!me){c.append(el('span','hint',t('hostSignIn')));return;}
+ const keys=hostInfo?.keys||[];c.append(el('span','label',t('hostKeysTitle')));
+ if(!keys.length)c.append(el('span','hint',t('hostNoKeys',{n:hostInfo?.maxKeys||3})));
+ for(const k of keys){const row=el('div','host-key'+(k.revoked?' revoked':''));row.append(el('span','name',k.name),el('span','mono',k.id+' · '+dateStr(k.added)+(k.revoked?' · '+t('hostKeyRevoked'):'')));
+  if(!k.revoked){const b=el('button','btn btn-outline',t('hostKeyRevoke'));b.type='button';b.onclick=async()=>{if(!confirm(t('hostKeyRevokeQ',{n:k.name})))return;b.disabled=true;try{const r=await api('host/keys/revoke',{id:k.id});hostInfo.keys=r.keys;paintHostKeys();}catch(err){toast(err.message);b.disabled=false;}};row.append(b);}
+  c.append(row);}}
+$('#hostNewKey').onclick=()=>{if(!me){afterAuth='downloads';open('auth');return;}
+ const c=$('#hostKeys');if(c.querySelector('.host-new'))return;const box=el('form','host-new');box.noValidate=true;
+ const name=el('input','input');name.placeholder=t('hostKeyName');name.maxLength=60;name.required=true;const go=el('button','btn btn-primary',t('hostKeyMake'));go.type='submit';const cancel=el('button','btn btn-ghost',t('cancel'));cancel.type='button';cancel.onclick=()=>box.remove();
+ const acts=el('div','dlg-acts');acts.append(cancel,go);box.append(el('span','label',t('hostNewKey')),name,acts);c.prepend(box);name.focus();
+ box.onsubmit=async e=>{e.preventDefault();if(name.value.trim().length<3){name.focus();return;}go.disabled=true;
+  try{const r=await api('host/keys',{name:name.value.trim()});hostInfo.keys=r.keys;
+   const out=el('output','mono',r.key);const copy=el('button','btn btn-outline',t('hostKeyCopy'));copy.type='button';copy.onclick=()=>{navigator.clipboard?.writeText(r.key).then(()=>toast(t('hostKeyCopied'))).catch(()=>{});};
+   const done=el('button','btn btn-primary',t('hostDone'));done.type='button';done.onclick=()=>{box.remove();paintHostKeys();};
+   const keyRow=el('div','key');keyRow.append(out,copy);box.replaceChildren(el('span','label',r.entry.name),keyRow,el('span','warn',t('hostKeyShown')),(()=>{const d=el('div','dlg-acts');d.append(done);return d;})());}
+  catch(err){toast(err.message);go.disabled=false;}};};
 // ---- Terms of Service Agreement (launcher.html #terms; accounts.TERMS_VERSION) ----
 // Opened from the Register / profile setup checkboxes (accept = tick the box) and once at sign-in when the account has
 // not accepted the current version (required = accept, or decline and sign out). The button unlocks at the end of the text.
@@ -848,7 +897,7 @@ function renderLinks(){$$('.dl-os').forEach(a=>a.classList.toggle('yours',a.data
  const vs=$('#vipStatus');vs.classList.toggle('hidden',!me?.vip);if(me?.vip)vs.textContent=t('vipActive',{d:dateStr(me.vipUntil)});$('#discordInvite').textContent=PROJECT_LINKS.discordInvite;
  $('#dlSoon').classList.toggle('hidden',!isPlaceholder(PROJECT_LINKS.desktopLauncher));$('#dlDesktopMeta').textContent=PROJECT_LINKS.desktopLauncherMeta||'';
  // the versions and sizes come from latest.json + stable.json (7 Nov 2026: the stable names never change, the text did by hand)
- liveDownloadMeta().then(txt=>{if(txt)$('#dlDesktopMeta').textContent=txt;}).catch(()=>{});
+ liveDownloadMeta().then(txt=>{if(txt)$('#dlDesktopMeta').textContent=txt;}).catch(()=>{});paintHost();
  for(const [id,url] of [['#supportLink',PROJECT_LINKS.supportUrl],['#discordLink',PROJECT_LINKS.discordInvite],['#dlDesktopLink',PROJECT_LINKS.desktopLauncher],['#dlDesktopMac',PROJECT_LINKS.desktopLauncherMac],['#dlDesktopLinux',PROJECT_LINKS.desktopLauncherLinux]]){const a=$(id),off=isPlaceholder(url);if(!a)continue;
   if(off){a.removeAttribute('href');a.setAttribute('aria-disabled','true');a.title=t('notSetUp');}else{a.href=/^https?:/.test(url)?url:'https://'+url;a.removeAttribute('aria-disabled');a.title='';}}}
 const vipBadge=(cls='')=>{const b=el('span','vip-badge'+(cls?' '+cls:''),'\u2605 VIP');b.title='VIP';return b;};

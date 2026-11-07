@@ -58,7 +58,7 @@
       <span class="foot-tag" data-f="tag">${T.en.tag}</span>
     </div>
     <nav class="foot-col foot-game" aria-labelledby="footGame"><h2 class="foot-h" id="footGame" data-f="game">${T.en.game}</h2><ul>
-      ${link('https://play.aao285.gg/', 'playOnline')}${link('/download/', 'download')}${link('/servers/', 'servers')}${link('/tracker/', '', 'Tracker')}${link('/host/', 'host')}${link('/#faq', '', 'FAQ')}</ul></nav>
+      ${link('https://play.aao285.gg/', 'playOnline')}${link('/downloads/', 'download')}${link('/servers/', 'servers')}${link('/tracker/', '', 'Tracker')}${link('/host/', 'host')}${link('/#faq', '', 'FAQ')}</ul></nav>
     <nav class="foot-col foot-legal" aria-labelledby="footLegal"><h2 class="foot-h" id="footLegal" data-f="legal">${T.en.legal}</h2><ul>
       ${link('/privacy/', 'privacy')}${link('/terms/', 'terms')}${link('/rules/', 'rules')}${link('/security/', 'security')}</ul></nav>
     <div class="foot-col foot-contact"><h2 class="foot-h" data-f="contact">${T.en.contact}</h2>

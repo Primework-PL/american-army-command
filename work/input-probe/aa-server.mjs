@@ -32,7 +32,7 @@ const saved=matchModeOn()?{}:readServerSettings();
 // The server key (official = tracked) from a file (owner, 6 Nov 2026: Deathmatch tracked): a server whose unit has no
 // AAC_TRACKER_KEY can name the key file in its settings file (/opt/aac/servers/<id>.json "trackerKeyFile", e.g.
 // /etc/aac/tracker.env, readable by the aac group). Scoreboard Preview has none, so it stays untracked.
-const serverKey=(()=>{if(process.env.AAC_TRACKER_KEY)return process.env.AAC_TRACKER_KEY;const f=saved.trackerKeyFile;if(typeof f!=='string'||!/^\/[\w./-]+$/.test(f))return '';
+const serverKey=(()=>{if(process.env.AAC_TRACKER_KEY)return process.env.AAC_TRACKER_KEY;if(process.env.AAC_SERVER_KEY)return process.env.AAC_SERVER_KEY;  /* third-party servers (server package): the key from play > Downloads > Host a server */ const f=saved.trackerKeyFile;if(typeof f!=='string'||!/^\/[\w./-]+$/.test(f))return '';
  try{const m=/^\s*AAC_TRACKER_KEY\s*=\s*"?([^"\s]+)"?\s*$/m.exec(fs.readFileSync(f,'utf8'));if(!m)console.error('tracker key file '+f+': no AAC_TRACKER_KEY');return m?m[1]:'';}
  catch(e){console.error('tracker key file '+f+': '+e.message);return '';}})();
 // Server list (owner, 6 Nov 2026): kind = the launcher's "map - mode" line, order = the place in the list

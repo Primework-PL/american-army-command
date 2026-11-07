@@ -403,6 +403,15 @@ class Handler(SimpleHTTPRequestHandler):
     q=dict(urllib.parse.parse_qsl(urllib.parse.urlsplit(self.path).query));return self._json(200,{'country':geo_country(q.get('tz',''),self.headers.get('Accept-Language',''))})
    if method=='GET' and path=='/api/oauth/providers':return self._json(200,OAUTH.enabled())
    if method=='GET' and path=='/api/terms':return self._json(200,{'version':TERMS_VERSION})
+   if method=='GET' and path=='/api/host':
+    # the server package (server_package.py writes <downloads>/server/server.json) and, signed in, the player's keys
+    info={}
+    try:info=json.load(open(os.path.join(os.environ.get('AAC_DOWNLOADS_DIR','/var/www/aao285/downloads'),'server','server.json')))
+    except Exception:pass
+    keys=None
+    try:keys=CLASSES.mine(ACCOUNTS.user(t)['id'])
+    except AccountError:pass
+    return self._json(200,{'package':info,'keys':keys,'maxKeys':CLASSES.MAX_KEYS,'guide':'https://aao285.gg/host/'})
    if method=='GET' and path=='/api/oauth/pending':
     pt=self._cookie('aa_pending');return self._json(200,{**ACCOUNTS.pending(pt),'link':ACCOUNTS.link_info(pt)})
    if method=='GET' and path=='/api/password/reset':
@@ -687,6 +696,20 @@ class Handler(SimpleHTTPRequestHandler):
     except ReportError as e:return self._json(e.status,{'error':str(e)})
    if path=='/api/country':return self._json(200,{'country':ACCOUNTS.set_country(t,b.get('country'))})
    if path=='/api/terms/accept':return self._json(200,{'terms':ACCOUNTS.accept_terms(t,b.get('version'))})
+   # Host a server (docs/SERVER-HOSTING.md, server_package.py): self-service server keys, shown once.
+   if path=='/api/host/keys':
+    u=ACCOUNTS.user(t)
+    if ACCOUNTS.terms_required(u):raise AccountError(403,'Accept the Terms first')
+    try:key,entry=CLASSES.create(u['id'],u['username'],b.get('name'))
+    except ValueError as e:raise AccountError(400,str(e))
+    ADMIN.audit(u['username'],'host.key','',{'name':entry['name'],'id':entry['id']},self._ip())
+    return self._json(200,{'key':key,'entry':entry,'keys':CLASSES.mine(u['id'])})
+   if path=='/api/host/keys/revoke':
+    u=ACCOUNTS.user(t)
+    try:CLASSES.revoke(u['id'],str(b.get('id') or ''))
+    except ValueError as e:raise AccountError(404,str(e))
+    ADMIN.audit(u['username'],'host.key.revoke','',{'id':str(b.get('id'))[:12]},self._ip())
+    return self._json(200,{'keys':CLASSES.mine(u['id'])})
    if path=='/api/oauth/unlink':return self._json(200,{'linked':ACCOUNTS.unlink_identity(t,str(b.get('provider') or ''))})
    if path=='/api/password':ACCOUNTS.change_password(t,b.get('current'),b.get('password'));return self._json(200,{'ok':True})
    if path=='/api/avatar':ACCOUNTS.set_avatar(t,b.get('avatar'));return self._json(200,{'ok':True})
@@ -992,5 +1015,7 @@ if __name__=='__main__':
  # aao285.gg downloads: "AAO285 Launcher.zip" and the macOS / Linux symlinks follow latest.json by themselves (stable_downloads.py)
  try:
   import stable_downloads;stable_downloads.start_loop(os.environ.get('AAC_DOWNLOADS_DIR',stable_downloads.DEFAULT_DIR),log=lambda m:print(m,flush=True))
+  # the self-service server package (server_package.py): zip of the server + game-file manifest under downloads/server/
+  import server_package;server_package.start_loop(os.environ.get('AAC_DOWNLOADS_DIR',stable_downloads.DEFAULT_DIR),os.environ.get('AAC_GAME_ROOT',''),log=lambda m:print(m,flush=True))
  except Exception as e:print('stable downloads: off ('+str(e)+')',flush=True)
  ThreadingHTTPServer(('127.0.0.1',args.port),Handler).serve_forever()

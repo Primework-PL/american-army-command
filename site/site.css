@@ -419,3 +419,7 @@ body:not(.tracker-page) .glass.panel{padding:20px 22px}
 
 /* interim Gatekeeper hint under the macOS card (docs/MAC-SIGNING.md) */
 .dl-note{margin:.6rem 0 0;font-size:.78rem;line-height:1.35;opacity:.75}
+
+/* /downloads: server section */
+.dl-server{margin-top:40px;padding:28px 32px}.dl-server-head .dl-h{margin-top:6px}.dl-server-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-top:20px}
+.dl-server .dl-card{display:flex;flex-direction:column;gap:10px;padding:18px 20px;border-radius:12px;background:rgba(255,255,255,.04)}.dl-server .dl-card h3{margin:0}.dl-server .dl-note{margin:0;font-size:13px;color:var(--muted,#9aa0a6)}

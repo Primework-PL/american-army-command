@@ -70,8 +70,34 @@ class ServerClasses:
         elif who:cls='authorized'
         else:cls='unauthorized'
         return {'class':cls,'label':LABELS[cls],'tracked':cls in ('official','authorized'),'reasons':problems}
-    def add(self,key,name,operator=''):
+    def add(self,key,name,operator='',account=None):
+        """Registers a key. account: the id of the play account that made it (self-service keys), None for admin-made ones."""
         if not self.path:raise ValueError('no registry file')
         with self.lock:
-            data={'servers':self.registry()};data['servers'][key_hash(key)]={'name':str(name)[:60],'operator':str(operator)[:60],'added':int(__import__('time').time())}
-            tmp=self.path.with_suffix('.tmp');tmp.write_text(json.dumps(data,indent=1));os.chmod(tmp,0o600);os.replace(tmp,self.path)
+            data={'servers':self.registry()};data['servers'][key_hash(key)]={'name':str(name)[:60],'operator':str(operator)[:60],'added':int(__import__('time').time()),**({'account':str(account)} if account else {})}
+            self._write(data)
+    def _write(self,data):
+        tmp=self.path.with_suffix('.tmp');tmp.write_text(json.dumps(data,indent=1));os.chmod(tmp,0o600);os.replace(tmp,self.path)
+    # ---- self-service keys (play > Downloads > Host a server): a player makes up to MAX_KEYS, sees them, revokes them ----
+    MAX_KEYS=3
+    def mine(self,account):
+        """[{id, name, added, revoked}] of the account's keys, newest first (the key itself is never stored)."""
+        out=[{'id':h[:12],'name':e.get('name',''),'added':e.get('added',0),'revoked':bool(e.get('revoked'))} for h,e in self.registry().items() if e.get('account')==str(account)]
+        return sorted(out,key=lambda x:-x['added'])
+    def create(self,account,operator,name):
+        """Makes a new key for the account; returns (key, entry). The key is shown once."""
+        import secrets
+        name=' '.join(str(name or '').split())[:60]
+        if len(name)<3:raise ValueError('Give the server a name (3 to 60 characters)')
+        if sum(1 for k in self.mine(account) if not k['revoked'])>=self.MAX_KEYS:raise ValueError(f'At most {self.MAX_KEYS} active server keys per account: revoke one first')
+        key='aao285-'+secrets.token_urlsafe(24)
+        self.add(key,name,operator,account=account)
+        return key,self.mine(account)[0]
+    def revoke(self,account,key_id):
+        """Revokes one of the account's keys (by the 12-char id shown in the list). The server then shows as not tracked."""
+        with self.lock:
+            data={'servers':self.registry()}
+            for h,e in data['servers'].items():
+                if h.startswith(str(key_id)) and e.get('account')==str(account):
+                    e['revoked']=True;e['revokedAt']=int(__import__('time').time());self._write(data);return True
+        raise ValueError('No such key')
