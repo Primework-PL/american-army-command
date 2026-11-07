@@ -3,6 +3,24 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-07 [MAC] 01:50: build without AAOGame keeps weapons -> the GameInfo subclass in the package is the breaker
+
+- Owner "testuj build bez aaogame": build 0e50806d (28,153,990 B, sources = HEAD minus AAOGame.uc, same Mac toolchain)
+  on the shared raw-files + files.json, 4 servers restarted (--wait, 0 players), Preview stock class: playtest bot
+  joined, team 0, Weapon_M16A2_Rifle (Idle), Idle after reload. (First run hit a GameEnded / no-controller tool flake.)
+- So: v3 Idle, fresh build without AAOGame Idle, fresh build WITH AAOGame WaitingForReplication on both routes. The
+  toolchain is fine; a GameInfo subclass inside AAO285UI breaks weapon replication for clients even when the server runs
+  AGP_GameTeamObjective and never references AAOGame. Hypothesis: the browser client loads the package (AddMutator route
+  = the client does load it on the browser engine) and the extra class shifts something the AGP weapon code relies on
+  (class/package-map ordering of AGP_Inventory-related replication), or AA's CPS treats a package that declares a
+  GameInfo as "game code" and blocks replication. Untested.
+- Reverted to v3 99dbb0bc + files.json (backup dir /opt/aac/backup-aaogame-pkg-0711), 4 servers restarted when empty,
+  all 4 "AddMutator AAOBootstrap ok". Preview: stock class, no URL mutator, HEAD code. Test builds kept in /tmp on the
+  VDS (AAO285UI-aaogame.u, AAO285UI-noaaogame.u) and in the MAC scratch.
+- Status of the native Score table: package reaches native clients only through a class the engine loads before Listen;
+  the only such class we found (a game class) breaks weapons. Next: understand the weapons break (compare replication
+  with/without AAOGame on a local server + local browser client - no production needed), and the client-side CPS angle.
+
 ## 2026-11-07 [MAC] 01:15: AAOGame package deployed (owner "wgraj pakiet"), weapons broken with the new build, reverted
 
 - 00:44 shared raw-files/System/AAO285UI.u -> test build 25a3e606 (28,154,687 B) + files.json size; backup
