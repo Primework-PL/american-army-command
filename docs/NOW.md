@@ -9,16 +9,15 @@ History belongs in DEVICE-LOG; this file is only "where are we right now" so a c
 
 ## MAC
 
-**01:00 (7 Nov, owner "wgraj pakiet"):** deploying build/AAO285UI.u (sha 25a3e606) to raw-files + files.json on the VDS, restarting every game server (old package in memory = GUID mismatch), Preview with --game AAO285UI.AAOGame, then playtest bots. Previous state: native Score table: ROUTE FOUND, weapons still to check (DEVICE-LOG [MAC] 00:50). A game class inside the
-package (AAO285UI.AAOGame extends AGP_GameTeamObjective, started with --game AAO285UI.AAOGame) puts AAO285UI into the net
-package map: the native client opened AAO285UI.u on Preview (lsof), joined, team, round started. Not yet known: weapons
-with this route (the browser bots could not join Preview because the shared raw-files package differs from the test
-build - a GUID mismatch; the Mac native client had the test build copied by hand). Everything restored: Preview on the
-shared package + stock game class, local Codex root as before. To finish the check the new package (build/AAO285UI.u
-sha256 25a3e606...) must replace raw-files/System/AAO285UI.u + files.json size on the VDS (every client re-downloads
-28 MB) and Preview run with --game AAO285UI.AAOGame; then playtest.cjs --server test (weapon state) and a native look.
-Owner's call (shared package). Side effect to fix when adopted: the server classifier reports "Modded (game type
-AAO285UI.AAOGame) · stats not tracked" - allow our own game class as official.
+**01:15 (7 Nov):** package deploy DONE and REVERTED (DEVICE-LOG [MAC] 01:15). The fresh build (sha 25a3e606, sources = HEAD
+= b1d65fc + AAOGame.uc) breaks weapons for browser bots on Preview even with the STOCK game class (WaitingForReplication),
+while the live v3 package 99dbb0bc gives Idle on the same server/tool. With --game AAO285UI.AAOGame the native client
+loads the package (lsof) but weapons were Waiting too (bots). Live now: v3 package everywhere, all 4 servers restarted
+on it, Preview stock class, no mutator; backups /opt/aac/backup-aaogame-pkg-0711 (v3 + files.json), test build at
+/tmp/AAO285UI-aaogame.u on the VDS and game-ui/build/AAO285UI.u on the MAC.
+Next: find why a rebuild from the same sources behaves differently from v3 (texts from strings.json changed since,
+toolchain?) - build WITHOUT AAOGame.uc, deploy to Preview only (cwd copy) with a matching shared package... needs the
+shared package, so: owner's time slot. Then AAOGame again. The game-class route itself is proven for package loading.
 
 ## PC
 

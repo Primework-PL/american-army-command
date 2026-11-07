@@ -3,6 +3,26 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-07 [MAC] 01:15: AAOGame package deployed (owner "wgraj pakiet"), weapons broken with the new build, reverted
+
+- 00:44 shared raw-files/System/AAO285UI.u -> test build 25a3e606 (28,154,687 B) + files.json size; backup
+  /opt/aac/backup-aaogame-pkg-0711; all 4 servers restarted empty (the running ones held the old package = GUID mismatch
+  otherwise); Preview with --game AAO285UI.AAOGame.
+- playtest.cjs --server test (browser bots): with the game class -> joined, team 0, Weapon_M16A2_Rifle
+  (WaitingForReplication). Preview back on the STOCK class, same new package -> again WaitingForReplication. Live v3
+  package 99dbb0bc restored + files.json, servers restarted, same tool -> Weapon_M16A2_Rifle (Idle) (one run; the run
+  before failed in the tool itself: "no controller" / "no session"). So the fresh build breaks weapons on its own, on the
+  AddMutator route that works with v3. Sources are identical to b1d65fc except AAOGame.uc (git diff); the build is 7 KB
+  smaller than v3 (launcher/strings.json texts changed since, so AAOText differs) - the cause is in the build, not the
+  route. 0 errors / 0 warnings from aao285-ucc.
+- Known from tonight: the game-class route DOES get the package to native clients (lsof, 00:32 entry). Whether it keeps
+  weapons cannot be judged until a build that behaves like v3 exists.
+- Live state: v3 everywhere, Preview stock class without mutator, nobody affected (0 players all night, the "2 players"
+  at 00:52 were my bots). Test build kept at /tmp/AAO285UI-aaogame.u (VDS) and game-ui/build/AAO285UI.u (MAC).
+- Next: rebuild without AAOGame.uc and compare behaviour (bots) - if that one is also broken, the toolchain/scratch copy
+  (~/Documents/AAC-dev-scratch/ucc/game, System refreshed 00:24) changed since the v3 build at 14:32 on 6 Nov; if it
+  works, AAOGame.uc itself (a GameInfo subclass in the package) is what breaks replication.
+
 ## 2026-11-07 [MAC] 00:50: native Score table - a game class in AAO285UI gets the package to native clients (ServerActors does not)
 
 1. ServerActors=AAO285UI.AAOBootstrap (after the stock entries, local dedicated server, console on stdin): the array shows
