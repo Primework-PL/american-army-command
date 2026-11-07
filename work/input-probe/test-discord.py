@@ -10,6 +10,7 @@ from discord_notify import Discord,flag
 # ---- layout ----
 keys=[ch['key'] for _,ch in L.channels()];assert len(keys)==len(set(keys)),'duplicate channel keys'
 names=[plain(ch['name']) for _,ch in L.channels() if ch['type']!=L.VOICE];assert len(names)==len(set(names)),'duplicate channel names'
+assert set(L.AUTO_ROLES)<={r['key'] for r in L.ROLES} and all(k in {r['key'] for r in L.ROLES} for _,k in L.RANK_TIERS)
 assert set(L.webhooks())=={'announcements','patch_notes','status','ranked','anticheat','clans','bugs','dev_log','staff'}
 assert {r['key'] for r in L.ROLES}>={'command','staff','bot','vip','soldier'}
 for _,ch in L.channels():
@@ -35,7 +36,12 @@ class Fake:
                 self.guild.update({k:v for k,v in body.items()});return self.guild
             if p[2]=='roles':
                 if method=='GET':return self.roles
-                r={'id':self.nid(),**body};self.roles.append(r);return r
+                if method=='PATCH' and len(p)==3:   # role positions
+                    for x in body:next(r for r in self.roles if r['id']==x['id'])['position']=x['position']
+                    return self.roles
+                if method=='PATCH':
+                    r=next(x for x in self.roles if x['id']==p[3]);r.update(body);return r
+                r={'id':self.nid(),'position':len(self.roles),**body};self.roles.append(r);return r
             if p[2]=='channels':
                 if method=='GET':return self.channels
                 assert body['type'] in (0,2,4,5,15)
@@ -55,8 +61,6 @@ class Fake:
                 if method=='GET':return self.messages.get(c['id'],[])
                 m={'id':self.nid(),**body};self.messages.setdefault(c['id'],[]).append(m);return m
             if p[2]=='pins':self.pins.append(p[3]);return None
-        if p[:2]==['guilds','g1'] and p[2]=='roles' and method=='PATCH':
-            r=next(x for x in self.roles if x['id']==p[3]);r.update(body);return r
         raise AssertionError('unexpected '+method+' '+path)
 
 d=tempfile.mkdtemp();out=os.path.join(d,'discord.json');quiet=lambda *a,**k:None
@@ -80,8 +84,10 @@ sup=next(c for c in f.channels if plain(c['name'])=='support' and c['type']==L.F
 n_ch,n_wh,n_inv,n_msg=len(f.channels),len(f.webhooks),len(f.invites),sum(map(len,f.messages.values()))
 res2=Setup(f,'g1',apply=True,log=quiet).run(out)
 assert (len(f.channels),len(f.webhooks),len(f.invites),sum(map(len,f.messages.values())))==(n_ch,n_wh,n_inv,n_msg) and res2['invite']==res['invite']
+# a role from the first build (old name) is renamed, not duplicated
+old=next(r for r in f.roles if r['name']=='💎 VIP');old['name']='VIP';Setup(f,'g1',apply=True,log=quiet).run(out);assert old['name']=='💎 VIP' and sum(1 for r in f.roles if 'VIP' in r['name'])==1
 # renamed emoji: still the same channel
-sup['name']='🛟-support';Setup(f,'g1',apply=True,log=quiet).run(out);assert len(f.channels)==n_ch and sup['name']=='🆘-support'
+sup['name']='🛟-support';Setup(f,'g1',apply=True,log=quiet).run(out);assert len(f.channels)==n_ch and sup['name']=='🆘│support'
 # community refused: forums become text channels, run still completes
 f2=Fake(allow_community=False);r2=Setup(f2,'g1',apply=True,log=quiet).run(os.path.join(d,'d2.json'))
 assert not r2['community'] and {plain(c['name']):c['type'] for c in f2.channels if c['type']!=L.CATEGORY}['support']==L.TEXT and set(r2['webhooks'])==set(L.webhooks())

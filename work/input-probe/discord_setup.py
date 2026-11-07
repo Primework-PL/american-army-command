@@ -54,15 +54,24 @@ class Setup:
     def ensure_roles(self):
         have={r['name'].lower():r for r in self.api('GET',f'/guilds/{self.gid}/roles')}
         for spec in L.ROLES:
-            r=have.get(spec['name'].lower());want={'name':spec['name'],'color':spec['color'],'hoist':spec['hoist'],'mentionable':spec['mentionable'],'permissions':str(spec['permissions'])}
+            r=have.get(spec['name'].lower()) or next((have[a.lower()] for a in spec.get('aliases',()) if a.lower() in have),None)  # aliases: names from earlier builds
+            want={'name':spec['name'],'color':spec['color'],'hoist':spec['hoist'],'mentionable':spec['mentionable'],'permissions':str(spec['permissions'])}
             if not r:
                 self.say(f"create role {spec['name']}")
                 r=self.api('POST',f'/guilds/{self.gid}/roles',want) if self.apply else {'id':'new:'+spec['key'],**want}
-            elif any(str(r.get(k))!=str(v) for k,v in want.items() if k!='name'):
+            elif any(str(r.get(k))!=str(v) for k,v in want.items()):
                 self.say(f"update role {spec['name']}")
                 if self.apply:r=self.api('PATCH',f'/guilds/{self.gid}/roles/{r["id"]}',want)
             self.roles[spec['key']]=r['id'];self.result['roles'][spec['key']]=r['id']
         self.roles['everyone']=self.gid
+        # Order: as in the layout, top first, right under the bot's own role (a bot can only manage roles below its own).
+        if self.apply:
+            # The bot's own (managed) role is the ceiling: our roles go right under it, in layout order.
+            mine=[r for r in self.api('GET',f'/guilds/{self.gid}/roles') if (r.get('tags') or {}).get('bot_id')]
+            top=max([r['position'] for r in mine] or [len(L.ROLES)+1])
+            order=[{'id':self.roles[spec['key']],'position':max(1,top-1-i)} for i,spec in enumerate(L.ROLES)]
+            try:self.api('PATCH',f'/guilds/{self.gid}/roles',order);self.say('role order set')
+            except RuntimeError as e:self.say('role order not set (drag the bot role to the top in Server Settings > Roles): '+str(e)[:120])
     def overwrites(self,preset):
         out=[]
         for who,p in L.PRESETS[preset].items():
