@@ -26,7 +26,11 @@ export function createDirect3D9({view,registerMethod,backend,arenaStart=0x2a0000
   // the read-only adapter queries (counts, modes, display mode, format checks, caps) from the same tables, so SetRes finds
   // its mode and runs the device Reset that rebuilds the backend at the new size. The object stays released (reviving it
   // changed the start path: a hang or CreateFontIndirectA); CreateDevice / QueryInterface on it still fail.
-  const ptr=a(0),o=objects.get(ptr);if(!o&&![4,6,7,8,9,10,11,12,13,14].includes(slot))return result(0x80004003,slot);
+  // 7 Nov 2026 18:50 (regression found by the in-game menu work): with the modes answered, a client JOIN (level travel
+  // with the team menu) ran a window re-creation path: UNIMPLEMENTED_IMPORT GDI32.dll!CreateFontIndirectA, and with that
+  // shim in place UNTRANSLATED_GUEST_FUNCTION at 0x10026ea0 - every browser join stopped. Back to "no adapter, no modes"
+  // until the join-time SetRes can be told apart from the Display page's one (OWNER-TASKS 34 is open again).
+  const ptr=a(0),o=objects.get(ptr);if(!o)return result(slot===4||slot===6?0:0x80004003,slot);
   events.push({method:names[slot],adapter:slot>=5?a(1):undefined});
   if(slot===0){if(!valid(a(2),4))return result(0x80004003,slot);put(a(2),0);if(!['0000000000000000c000000000000046','cacbbd81d4646d42ae8dad0147f4275c'].includes(guid(a(1))))return result(0x80004002,slot);o.refs++;put(a(2),ptr);return result(0,slot);}
   if(slot===1)return result(++o.refs,slot);

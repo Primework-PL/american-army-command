@@ -3,6 +3,25 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-07 [MAC] 18:55: PRODUCTION REGRESSION: browser joins stopped since the 11:19 deploy (direct3d9.mjs, task 34); reverted to 0 modes
+
+- Found while testing the new in-game menu skin on a local launcher + server (headless Chrome join): every join stopped
+  with `UNIMPLEMENTED_IMPORT: GDI32.dll!CreateFontIndirectA` right after the team menu opened ("live" for 1-2 ticks).
+  Bisected with git worktrees of the runtime, same overlay game root, same package: fd8fe70 (10:28) joins fine,
+  1aa48ce (11:19, "released IDirect3D9 answers the mode queries", deployed to the VDS by scp at 10:40) stops - with the
+  old production package v3 too, so the AAO285UI package is innocent.
+- Tried a `CreateFontIndirectA` shim in gdi.mjs (ANSI twin of the W one): the engine then runs on into
+  `UNTRANSLATED_GUEST_FUNCTION at 0x10026ea0` (a window re-creation path in a DLL at 0x10000000). Dead end for tonight.
+- Fix: direct3d9.mjs back to "no adapter, no modes" for the released object (the 4 Nov behaviour); the shim stays
+  (harmless, a real implementation). Verified locally on HEAD runtime (join, Esc menu, F2/F3/F4) and deployed by scp.
+  Consequence: OWNER-TASKS 34 (the game's own resolution page switching live in the browser) is OPEN again - the
+  join-time SetRes (level travel with the team menu) must be told apart from the Display page's SetRes before the modes
+  can be answered again. Free roam was the only test of the 10:40 change; a join test must be part of every runtime deploy.
+- Test kit for this: ~/Documents/AAC-dev-scratch/skin-cycle.sh <run> (REPO=<worktree> optional): restarts a throwaway
+  launcher on 8947 (data skin-data, review off) + aa-server (AAC_GAME_UI=1) on the hard-linked overlay game root
+  skin-root (symlinks fail the launcher's realpath check), runs skin-check.mjs (browser-scoreboard-check + F2/F3/F4
+  screenshots, worker log tail on a stop) into skin-shots/<run>/.
+
 ## 2026-11-07 [MAC] 20:00: self-service server package live, Discord v2 live, announcements tool, PAC page, /downloads
 - Owner (17:20-17:45, then away 3 h, "nie zatrzymuj się"): self-service hosting with a complete package; /download ->
   /downloads with everything; Discord v2 (voice note: player pings, red Staff AAO285 / Dev AAO285, blue Developer

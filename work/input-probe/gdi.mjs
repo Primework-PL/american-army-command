@@ -54,6 +54,10 @@ export function createGdi({view,objects,events,allocate,free=()=>{},wide,newObje
    if(o.type==='bitmap'){if(!p)return out(24,12);if(size<24||!valid(p,24))return out(0,12);[0,o.width,o.topDown?-o.height:o.height,o.stride].forEach((v,i)=>putInt(p+i*4,v));view.setUint16(p+16,1,true);view.setUint16(p+18,o.bitsPerPixel,true);put(p+20,o.bits);return out(24,12);}
    if(o.type==='font'){const n=symbol.endsWith('W')?92:60;if(!p)return out(n,12);if(size<n||!valid(p,n))return out(0,12);new Uint8Array(view.buffer,p,n).set(o.logfont.subarray(0,n));return out(n,12);}
    return out(0,12);}
+  // ANSI twin (LOGFONTA: 60 bytes, face name at +28 as 8-bit chars). 7 Nov 2026: the engine takes this path when the
+  // released IDirect3D9 answers the display-mode queries again (direct3d9.mjs) and a client joins a server.
+  if(symbol==='CreateFontIndirectA'){const p=a(0);if(!valid(p,60))return out(0,4,87);const logfont=new Uint8Array(view.buffer.slice(p,p+60));let face='';for(let i=0;i<32;i++){const c=view.getUint8(p+28+i);if(!c)break;face+=String.fromCharCode(c);}
+   const h=object('font',{logfont,height:getInt(p),width:getInt(p+4),weight:getInt(p+16),italic:view.getUint8(p+20),face});events.push({operation:symbol,handle:h,face,height:getInt(p),weight:getInt(p+16),scope:'font metadata only; no glyph rasteriser'});return out(h,4);}
   if(symbol==='CreateFontIndirectW'){const p=a(0);if(!valid(p,92))return out(0,4,87);const logfont=new Uint8Array(view.buffer.slice(p,p+92));const face=wide(p+28);const h=object('font',{logfont,height:getInt(p),width:getInt(p+4),weight:getInt(p+16),italic:view.getUint8(p+20),face});events.push({operation:symbol,handle:h,face,height:getInt(p),weight:getInt(p+16),scope:'font metadata only; no glyph rasteriser'});return out(h,4);}
   if(symbol==='CreatePen'){const style=a(0),width=a(1)|0,color=a(2);if(style>8||width<0)return out(0,12,87);return out(object('pen',{style,width,colorRef:color}),12);}
   if(symbol==='CreateRectRgn'){const r=[a(0)|0,a(1)|0,a(2)|0,a(3)|0];if(r[2]<r[0]||r[3]<r[1])return out(0,16,87);return out(object('region',{rect:r}),16);}

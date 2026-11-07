@@ -74,7 +74,7 @@ function InitComponent(GUIController MyController, GUIComponent MyOwner)
 	LangIdx = class'AAOText'.static.LangIndex("en");
 	ApplySkin();
 	// The menu may open on another tab (F2 / F3): style the page now when it already exists, else at the first draw.
-	// BISECT-A: ApplyMenuStyle();
+	ApplyMenuStyle();
 }
 
 // Colours and nine-slice surfaces of the chosen skin (design/f1-menu/README.md "The original AA look").
@@ -1197,7 +1197,7 @@ function bool DrawNavigationSurface(Canvas C)
  if (StyledPage == None || StyledPage.c_Tabs == None) return false;
  // Skin 1: the stock pages get our surfaces; a tab's panel may be made when the tab is first shown, so look again
  // for the first frames and after every tab change (cheap: already skinned components are skipped).
- if (false && Skin == 1 && (SkinPass < 3 || StyledPage.c_Tabs.ActiveTab != LastActiveTab))
+ if (Skin == 1 && (SkinPass < 3 || StyledPage.c_Tabs.ActiveTab != LastActiveTab))
  {
   SkinPass++;
   LastActiveTab = StyledPage.c_Tabs.ActiveTab;
