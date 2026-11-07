@@ -614,10 +614,13 @@ export function createTrackerUI(ctx){
    // owner, 7 Nov 2026: the flag in the avatar's top-right corner, the rank ICON next to the nick (no rank name), honor as the
    // first chip in the row with kills / deaths / K/D
    const avw=el('span','pod-av');const av=el('span','avatar');ctx.paintAvatar(av,{username:r.name,avatar:r.avatar});avw.appendChild(av);{const f=flag(r.country);if(f){f.classList.add('pod-flag');avw.appendChild(f);}}
-   const w=el('div','pw');const nm=el('div','pn');nm.append(playerLink(r.name),insignia(r.rank,22));
-   const st=el('div','pod-stats');const chip=(v,key,cls)=>{const x=el('span','pod-chip '+cls);x.append(el('b','mono',v),i18nEl('span','',key));return x;};
-   st.append(chip(nf(r.honor),'honor','h'),chip(nf(r.kills),'kills','k'),chip(nf(r.deaths),'deaths','d'),(()=>{const x=el('span','pod-chip');x.append(kdEl(r.kd),i18nEl('span','','kdLabel'));return x;})());
-   w.append(nm);c.append(cup,avw,w,st);pod.appendChild(c);}   // chips in their own row under the name, so nothing wraps
+   // owner, 8 Nov 2026: rank icon BEFORE the nick, Honor under the nick, then Kills / Deaths / K/D as three equal cells
+   // (big number, small caption, like the stat cells of Faceit / Tracker.gg cards); the flag in the avatar's bottom-right corner
+   const w=el('div','pw');const nm=el('div','pn');nm.append(insignia(r.rank,22),playerLink(r.name));
+   const hon=el('span','pod-honor');hon.append(el('b','mono',nf(r.honor)),i18nEl('i','','honor'));hon.title=t('honorN',{n:r.honor});
+   const st=el('div','pod-stats');const cell=(node,key,cls)=>{const x=el('span','pod-cell '+cls);x.append(node,i18nEl('span','',key));return x;};
+   st.append(cell(el('b','mono',nf(r.kills)),'kills','k'),cell(el('b','mono',nf(r.deaths)),'deaths','d'),cell(kdEl(r.kd),'kdLabel','kd'));
+   w.append(nm,hon);c.append(cup,avw,w,st);pod.appendChild(c);}
   // Pager and Show me
   if(players&&d.pages>1){const pg=el('div','pager');const add=(label,page,cur)=>{const b=el('button','btn btn-page'+(cur?' cur':''),label);b.type='button';b.disabled=page<1||page>d.pages;b.onclick=()=>{rk.page=page;loadTracker();};pg.appendChild(b);};
    add(t('previous'),d.page-1);const pages=[...new Set([1,d.page-1,d.page,d.page+1,d.pages])].filter(x=>x>=1&&x<=d.pages).sort((a,b)=>a-b);let prev=0;
