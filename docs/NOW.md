@@ -9,6 +9,12 @@ History belongs in DEVICE-LOG; this file is only "where are we right now" so a c
 
 ## MAC
 
+**16:30 (7 Nov, owner):** (1) Discord channel names without the dash after the emoji ("looks better"); (2) nicer roles
+with badges; (3) Sign in with Discord enabled on play (needs the OAuth client secret from the owner); (4) registration
+must require accepting the Terms of Service + Privacy Policy with a proper agreement screen (scrollable text, "I accept"),
+including the America's Army / U.S. Army trademark and non-affiliation notice, "like 25Assist's ToS window but
+professional". Status: in progress.
+
 **14:10 (7 Nov, owner "zajmijmy sie podłączeniem discorda ... dedykowane kanały pod grę i community ... wzorować się na aao25.com ale lepiej"):**
 Discord for AAO285.gg: (1) Claude Code Discord plugin (needs the owner's bot token: `/discord:configure <token>`);
 (2) server layout (categories, channels, roles, rules, welcome) built by `work/input-probe/discord_setup.py` against the
