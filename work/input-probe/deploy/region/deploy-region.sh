@@ -6,7 +6,8 @@
 # and the three server env files, then runs install-node.sh on the node. Later runs only refresh the repo and units
 # and restart the relay (which restarts the game servers: do it when the node is empty).
 set -euo pipefail
-NODE="${1:?node ip}"; REGION="${2:-us}"; SERVERS="${SERVERS:-}";  # SERVERS="us1" limits the game servers put on the node (4 GB node = one server) WEB="${3:-$REGION.play.aao285.gg}"; NATIVE="${4:-game-$REGION.aao285.gg}"
+# SERVERS="us1" limits the game servers put on the node (a 4 GB node runs one server).
+NODE="${1:?node ip}"; REGION="${2:-us}"; SERVERS="${SERVERS:-}"; WEB="${3:-$REGION.play.aao285.gg}"; NATIVE="${4:-game-$REGION.aao285.gg}"
 VDS=83.168.68.126; VKEY=~/.ssh/aac_server_ed25519; NKEY=~/.ssh/aac_server_ed25519
 REPO="$(cd "$(dirname "$0")/../../../.." && pwd)"; SCRATCH=~/Documents/AAC-dev-scratch/region-$REGION
 vds(){ ssh -i "$VKEY" root@$VDS "$@"; }
