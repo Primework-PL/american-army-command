@@ -9,6 +9,15 @@ History belongs in DEVICE-LOG; this file is only "where are we right now" so a c
 
 ## MAC
 
+**22:45 (7 Nov, owner, voice note on the Tracker look, "w dalszym ciągu nie jestem zadowolony"):** (1) jacket on aao285.gg has no
+action buttons: Report (also for guests) and Share belong in the top-right corner of the ID card, Edit profile for the owner on play;
+(2) logged-out jacket: Back sits too close to the avatar, the hero banner is too short; (3) the hero banner should be the player's own
+(upload in Edit profile, stated pixel size, later a clan banner); (4) Tracker list "wygląda tragicznie": top 1-3 cards with the flag in
+the avatar's top-right corner, rank ICON next to the nick (no rank names), Honor shown nicer (not the blue outlined badge, it blends);
+(5) in the table Honor goes LEFT, before the player, like the in-game table, in a new look; align the rest.
+Plan: tracker-ui.mjs/css (shared launcher + site), sync, screenshots for the owner, then deploy site + launcher (launcher.js diff vs
+the VDS is only the 12-line menu-action block). Status: STARTED.
+
 **17:40 (7 Nov, owner, away for 3 h, "nie zatrzymuj się"):** Discord v2: #server-status board pinned + pings when 2+
 players gather on a server (per server, throttled); roles = red ⭐ Staff AAO285 (all play staff), red 🔧 Dev AAO285,
 blue 💻 Developer (staff room + #claude access, Claude answers about architecture/security without code, Q&A logged);
