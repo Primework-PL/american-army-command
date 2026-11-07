@@ -197,6 +197,11 @@ TEST_RESULTS_KEEP=300  # browser-init-*.json reports kept in outputs/ (oldest re
 def cookie_header(name,value,max_age,same_site='Strict',path='/'):
  return f'{name}={value}; Path={path}; HttpOnly; SameSite={same_site}; Max-Age={max_age if value else 0}'
 class Handler(SimpleHTTPRequestHandler):
+ # A browser that closes the page mid-answer (a long poll, a big list) raised BrokenPipeError through http.server and
+ # wrote a 12-line traceback to the journal (7 Nov 2026): nothing to do about it, so it is dropped quietly.
+ def handle(self):
+  try:super().handle()
+  except (BrokenPipeError,ConnectionResetError):pass
  def __init__(self,*args,**kwargs):super().__init__(*args,directory=str(ROOT),**kwargs)
  def translate_path(self,path):
   # Optional second root for game build outputs (startup.wasm, worker, staged files) kept outside this checkout.
