@@ -3,6 +3,20 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-07 [MAC] 09:40: stable download names now follow latest.json by themselves (backend loop); Linux stable link is an .AppImage
+
+- work/input-probe/stable_downloads.py = the stable-names logic as a module; serve-isolated.py (user aac, owner of
+  /var/www/aao285/downloads) runs it every 5 minutes: after an upload + latest.json change nothing has to be run by
+  hand any more. /opt/aac/bin/stable-downloads.py stays as a manual wrapper. Log lines "stable downloads: ...".
+- Found on the first loop run: the other session's 0.3.6 made `linux` in latest.json an .AppImage, so the stable
+  AAO285-Launcher-Linux.zip was a symlink to an AppImage (a Linux player would have got an AppImage named .zip). Now
+  the stable Linux name keeps the file's extension (AAO285-Launcher-Linux.AppImage, saved as "AAO285 Launcher
+  (Linux).AppImage", nginx location added, snippet in deploy/downloads), the other variant is removed, stable.json
+  carries `linux.name`; the download page and PROJECT_LINKS use it. Verified with curl.
+- Backend restarted twice today for this (aac-safe-restart, 0 players, ~3 min each). The journal shows
+  BrokenPipeError tracebacks from http.server when a browser drops a connection mid-answer (also before today's
+  changes, e.g. a page closing during a long poll): harmless noise, to be silenced in a later deploy.
+
 ## 2026-11-07 [MAC] task 36 step 2: per-client network rate raised for 64-tick servers (live); honor+badge single walk live
 
 - UE2 netcode: a connection may send NetSpeed / TickRate bytes per tick (UNetConnection QueuedBits) and one packet holds
