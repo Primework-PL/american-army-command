@@ -135,8 +135,11 @@ if(process.env.AAC_REQUIRE_AUTH!=='1'){try{armyOps=fs.readFileSync(resolveFile('
  // A player whose browser closed or crashed leaves after 30 s instead of the original 180 s (the slot frees quickly);
  // first connects keep a long timeout, browser map loads take time.
  // Network update rate and bandwidth (2.8.5 defaults: 20 updates a second, 10000 / 15000 bytes per client): the engine sends
- // every tick and up to 20000 bytes/s per player, the client's own ConfiguredInternetSpeed is 20000 from the launcher.
- {const rate=String(process.env.AAC_CLIENT_RATE||'20000');for(const [k,v] of [['NetServerMaxTickRate',String(tickRate)],['LanServerMaxTickRate',String(tickRate)],['MaxClientRate',rate],['MaxInternetClientRate',rate]])armyOps=setSectionKey(armyOps,'IpDrv.TcpNetDriver',k,v);}
+ // every tick and up to MaxClientRate bytes/s per player. The engine gives a connection NetSpeed/TickRate bytes per tick
+ // (UNetConnection QueuedBits), one packet is at most 512 bytes: 20000 at 64 ticks is 312 bytes a tick, so a client got a
+ // packet only every other tick (7 Nov 2026, task 36). Default: one full packet every tick (tickRate x 512, at least 20000);
+ // the launcher's 'high' network speed asks for 32768, the player's ConfiguredInternetSpeed is clamped to this cap.
+ {const rate=String(process.env.AAC_CLIENT_RATE||Math.max(20000,tickRate*512));for(const [k,v] of [['NetServerMaxTickRate',String(tickRate)],['LanServerMaxTickRate',String(tickRate)],['MaxClientRate',rate],['MaxInternetClientRate',rate]])armyOps=setSectionKey(armyOps,'IpDrv.TcpNetDriver',k,v);}
  armyOps=setSectionKey(armyOps,'IpDrv.TcpNetDriver','ConnectionTimeout',process.env.AAC_CONNECTION_TIMEOUT||'30.0');armyOps=setSectionKey(armyOps,'IpDrv.TcpNetDriver','InitialConnectTimeout','600.0');
  // Round length in minutes (owner: 3 for now, later per server from the admin console).
  for(const sec of ['AGP_Gameplay.AGP_GameTeamObjective','Engine.GameInfo'])armyOps=setSectionKey(armyOps,sec,'TimeLimit',process.env.AAC_TIME_LIMIT||(ffaOn()?'20':'3'));

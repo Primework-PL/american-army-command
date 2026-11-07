@@ -94,7 +94,7 @@ static void native_settings(game_start *g){const char *W="WinDrv.WindowsClient",
  sprintf(t,"%.6f",cl(nv[S_MASTER]*nv[S_EFFECTS],0,1));push(g,0,A,"SoundVolume",t);sprintf(t,"%.6f",cl(nv[S_MASTER]*nv[S_MUSIC],0,1));push(g,0,A,"MusicVolume",t);
  snprintf(t,sizeof t,"%.6f",cl(nv[S_SENS],0.01,100));push(g,1,"Engine.PlayerInput","MouseSensitivity",t);
  push(g,1,"Engine.PlayerInput","bInvertMouse",nv[S_INVERT]?"True":"False");
- if(strcmp(sv[S_NET],"standard"))push(g,1,"Engine.Player","ConfiguredInternetSpeed",!strcmp(sv[S_NET],"high")?"20000":"10000");}
+ push(g,1,"Engine.Player","ConfiguredInternetSpeed",!strcmp(sv[S_NET],"high")?"32768":"20000");/* like the web launcher: standard 20000, high 32768 (64-tick servers) */}
 
 /* launcher.js settingsFromIni (0.2.0): what the player changed in the game's own menus (resolution, full screen, mouse,
    volumes, brightness / contrast / gamma) comes back into the launcher and the account after the game, so the next

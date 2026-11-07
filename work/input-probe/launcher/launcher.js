@@ -942,7 +942,7 @@ const SETTINGS_TABS=[
    {k:'hudTimer',type:'check',label:'hudTimerLabel',hint:'hudShowHint'},
    {k:'hudObjectives',type:'check',label:'hudObjectivesLabel',hint:'hudShowHint'},]},
   {h:'network',rows:[
-   {k:'networkSpeed',type:'seg',label:'network_speed',hint:'high_sends_more_updates_per_second_pick_it_on_a_',opts:[['standard','Standard'],['high','high']],note:v=>'ConfiguredInternetSpeed='+(v==='high'?25000:20000)}]}]},
+   {k:'networkSpeed',type:'seg',label:'network_speed',hint:'high_sends_more_updates_per_second_pick_it_on_a_',opts:[['standard','Standard'],['high','high']],note:v=>'ConfiguredInternetSpeed='+(v==='high'?32768:20000)}]}]},
  {id:'ini',label:'ini_files'},{id:'files',label:'game_files'}];
 const ROW_BY_KEY={};
 function i18nEl(tag,cls,key){const e=el(tag,cls,t(key));e.dataset.i18n=key;return e;}
@@ -1122,7 +1122,7 @@ async function iniOverrides(s){const out={},D=DEFAULTS;
  if(user!=null){if(me)user=lanUserIni(user,me.username);
   if(s.mouseSensitivity!=D.mouseSensitivity)user=setIniKey(user,'Engine.PlayerInput','MouseSensitivity',Number(s.mouseSensitivity).toFixed(6));
   if(s.invertMouse!==D.invertMouse)user=setIniKey(user,'Engine.PlayerInput','bInvertMouse',s.invertMouse?'True':'False');
-  user=setIniKey(user,'Engine.Player','ConfiguredInternetSpeed',s.networkSpeed==='high'?'25000':'20000');
+  user=setIniKey(user,'Engine.Player','ConfiguredInternetSpeed',s.networkSpeed==='high'?'32768':'20000');
   // HUD (Settings > Game & network > HUD): what is shown and how solid, never below 30 % (owner, 5 Nov 2026)
   for(const [k,keys] of HUD_KEYS)for(const key of keys)user=setSectionKey(user,'Engine.PlayerController',key,(s[k]??D[k])?'False':'True');
   user=setSectionKey(user,'Engine.HUD','HudOpacity',hudAlpha(s));user=setSectionKey(user,'Engine.HUD','bHideHUD','False');
@@ -1317,7 +1317,7 @@ function nativeSettings(s){const D=DEFAULTS,set=[],A='ArmyOps.ini',U='User.ini',
  push(U,'Engine.PlayerInput','MouseSensitivity',Number(s.mouseSensitivity??D.mouseSensitivity).toFixed(6));
  push(U,'Engine.PlayerInput','bInvertMouse',(s.invertMouse??D.invertMouse)?'True':'False');
  // always: the 2.8.5 default 9636 bytes/s made movement choppy on busy servers (owner, 5 Nov 2026); servers allow 20000
- push(U,'Engine.Player','ConfiguredInternetSpeed',s.networkSpeed==='high'?'25000':'20000');
+ push(U,'Engine.Player','ConfiguredInternetSpeed',s.networkSpeed==='high'?'32768':'20000');
  for(const [k,keys] of HUD_KEYS)for(const key of keys)push(U,'Engine.PlayerController',key,(s[k]??D[k])?'False':'True');
  push(U,'Engine.HUD','HudOpacity',hudAlpha(s));push(U,'Engine.HUD','bHideHUD','False');
  return {base:s.ini||{},set,flags};}
@@ -1732,7 +1732,7 @@ const tourKey=n=>'tour_'+n.toLowerCase().replace(/[^a-z]+/g,'_').replace(/^_|_$/
 const FREE_ROAM_MAPS=[['Border','Border','mp'],['Bridge','Bridge Crossing','mp'],['Bridge_SE','Bridge SE','mp'],['Canyon','Canyon','mp'],['District','District','mp'],['Dusk','Dusk','mp'],
  ['ES2Border','ES2 Border','mp'],['ES2Bridge','ES2 Bridge','mp'],['ES2McKenna','ES2 McKenna','training'],['FLS','FLS Assault','mp'],['HQ_Raid','HQ Raid','mp'],['Insurgent_Camp','Insurgent Camp','mp'],
  ['Interdiction','Interdiction','mp'],['JRTC_Farm','JRTC Farm Raid','mp'],['Leavenworth','Leavenworth','mp'],['MOUT_McKenna','MOUT McKenna','mp'],['Mountain_Ambush','Mountain Ambush','mp'],
- ['Mountain_Pass','Mountain Pass','mp'],['Mountain_Pass_SE','Mountain Pass SE','mp'],['Pipeline','Pipeline','mp'],['Pipeline_SF','SF Pipeline','sf'],['Pool_day','Pool Day','mp','[mAAp] \u00b7 ruption & avalanche'],['Residence26P','Residence 26P','mp','community'],['BigRoom','Big Room','mp','community'],['Bunker','Bunker','mp','community'],['Pball','Pball','mp','community'],['GlassKillhouse','Glass Killhouse','mp','community'],['fx_cqb_quickdraw_krustyklown','CQB Quickdraw','mp','krustyklown'],['fx_cqb_bloodbath_krustyklown','CQB Bloodbath','mp','krustyklown'],['fx_cqb_tunnel_war_krustyklown','CQB Tunnel War','mp','krustyklown'],['fx_cqb_snowglobe_krustyklown','CQB Snowglobe','mp','krustyklown'],['Office_Ambush_Overburned','Office Ambush','mp','Overburned'],['Capitol_Building_Maccam912','Capitol Building','mp','Maccam912'],['Depot_Cruchot','Depot','mp','Cruchot'],['Army_Raid','Army Raid','mp','community'],['Breakdown','Breakdown','mp','community'],['Insanity','Insanity','mp','community'],['Radio_Tower','Radio Tower','mp'],
+ ['Mountain_Pass','Mountain Pass','mp'],['Mountain_Pass_SE','Mountain Pass SE','mp'],['Pipeline','Pipeline','mp'],['Pipeline_SF','SF Pipeline','sf'],['Pool_day','Pool Day','mp','[mAAp] \u00b7 ruption & avalanche'],['Residence26P','Residence 26P','mp','community'],['BigRoom','Big Room','mp','community'],['Bunker','Bunker','mp','community'],['Pball','Pball','mp','community'],['GlassKillhouse','Glass Killhouse','mp','community'],['Office_Ambush_Overburned','Office Ambush','mp','Overburned'],['Capitol_Building_Maccam912','Capitol Building','mp','Maccam912'],['Depot_Cruchot','Depot','mp','Cruchot'],['Army_Raid','Army Raid','mp','community'],['Breakdown','Breakdown','mp','community'],['Insanity','Insanity','mp','community'],['Radio_Tower','Radio Tower','mp'],
  ['Recruiting_Station','Recruiting Station','mp'],['River_Basin','River Basin','mp'],['Rummage','Rummage','mp'],['Steamroller','Steamroller','mp'],['Swamp_Raid','Swamp Raid','mp'],['Tunnel','Collapsed Tunnel','mp'],
  ['Urban_Assault','Urban Assault','mp'],['Weapons_Cache','Weapons Cache','mp'],['Weapons_Cache_SE','Weapons Cache SE','mp'],['Woodland_Outpost','Woodland Outpost','mp'],
  ['SFCourtyard','SF Courtyard','sf'],['SFDockside','SF Dockside','sf'],['SFHospitalSE','SF Hospital SE','sf'],['SFPCR','SF PCR','sf'],['SFSnakePlain','SF Snake Plain','sf'],['SFWaterTreatment','SF Water Treatment','sf'],
