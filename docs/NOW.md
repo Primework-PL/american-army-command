@@ -74,14 +74,12 @@ run, W x20 in several runs) - package-independent. Harness for package variants 
 scratch pt2/playtest.cjs PT_PACKAGE=<file> served to the bots with Range) is in DEVICE-LOG [MAC] 02:10. I stop here so
 the two MAC sessions do not run the same investigation twice; the weapon work stays with the session running run G.
 
-**04:10 (7 Nov):** weapon investigation: root-cause narrowed to the server never emitting the bNetOwner part of the
-weapon's property replication for some connections (wire-level proof, DEVICE-LOG [MAC] 04:10); package innocent.
-05:10: the channel-reopen guard does NOT fix a stuck weapon; stuck/healthy phases follow the Mac's load (the other
-session's VM: load 25-31 = stuck or no join, load 12 = healthy). PAUSED until the machine is quiet. Next: measure
-packet-id gaps server -> client (probe op 'loss', port 1716) in a healthy and a stuck phase; if loss shows, find the
-drop point (udp relay in serve-isolated / Node link) and check the translated server's NAK re-send of unreliable
-property bunches (weapon statics are sent once). Dev server D 10.88.1.3 still up with the guard.
-Launcher self-update on macOS is DONE and live (0.3.5 mac); owner's Mac game files pointed at the complete folder.
+**06:40 (7 Nov):** weapon investigation: see DEVICE-LOG [MAC] 06:40 - package innocent, no packet loss, owner chain
+and links correct from the first spawn sample; the translated server evaluates the weapon's bNetOwner as false for a
+stuck connection inside the initial replication window (pawn true), and afterwards the weapon channel sends nothing
+even when dirty. Next: sample channel ActorDirty/bActorStillInitial (+0x98/+0xa4) stuck vs healthy; trace the lifted
+ReplicateActor owner block (Top / Player / Connection) for the weapon channel. Workaround candidates listed there.
+Launcher self-update on macOS DONE and live (0.3.5 mac); owner's Mac game files pointed at the complete folder.
 
 ## PC
 

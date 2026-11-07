@@ -301,6 +301,42 @@ Owner: "ten live kit dziala? nie trzeba api? porob testy w jednej i drugiej druz
 - Next: a trustworthy probe first (bot on each team, wait for "round started", compare with the owner holding a rifle),
   then AAOGame vs no-AAOGame on Preview via the harness; or the owner's own look at Preview with --game + test build.
 
+## 2026-11-07 [MAC] 06:40: weapon WaitingForReplication - narrowed to the server's per-connection owner evaluation of the weapon in its initial replication window
+
+Facts established tonight (local dev server 10.88.1.69 with js console, Electron bots, 40+ two-bot runs; tools in
+~/Documents/AAC-dev-scratch/ab-weapon/):
+- Not packet loss: packet-id gap count server -> client is 0 in healthy and (artificial load 30) runs; the stuck/healthy
+  phases of the night correlated with the other MAC session's VM, but artificial CPU load alone gives healthy bots.
+- Not the owner chain and not the connection link: a 50 ms server-side timeline shows pawn.Owner == controller,
+  weapon present, weapon.Owner == pawn and controller.Owner == None from the first sample after spawn, for stuck and
+  healthy alike; controller.Player == its TcpipConnection == the weapon channel's Connection.
+- Not the vtables: AGP.dll's AAGP_Weapon / AAGP_Pawn / AHumanController slots 0x1e4 (GetTopPlayerController) and
+  0x1d4 (GetAPlayerController) are plain import thunks to Engine; the translated GetTopPlayerController (sub_03005aa0)
+  is faithful. Slot 0x78 (GetOptimizedRepList) = Engine's AWeapon/AInventory versions (native list gated by
+  CLASS_NativeReplication 0x800, bNetOwner, Role==4, bNetDirty).
+- The wire (client capture, decoded): weapon channel = reliable OPEN bunch 83 bits (no properties), then an unreliable
+  322-bit property bunch (identical set for stuck and healthy, bNetOwner false), a 73-bit reliable RPC, and - healthy
+  only - a second 322-bit bunch with the owner-gated values (sleeve_tag, num_mods, Owner, Instigator, bNetOwner=true).
+  Stuck: the second bunch never comes, Instigator stays None, the pawn's own bNetOwner is TRUE on the same client.
+- Later server-side writes with bNetDirty: pawn Health reaches stuck and healthy clients; a weapon property change
+  (bOnlyOwnerSee) reaches the healthy bot and NOT the stuck bot in the same tick (run N2). Closing and reopening the
+  weapon channel (RemoteRole 0 -> 2) does not help.
+- ReplicateActor (Engine.dll 0x10423b90): bNetOwner = (GetTopPlayerController()->Player == Connection) unless the
+  driver is a demo/client; bNetDirty = Channel->ActorDirty(+0x98) || bNetInitial; bNetInitial = (OpenPacketId==-1) ||
+  Channel->bActorStillInitial(+0xa4). bNetOwner itself replicates only while bNetInitial (weapons skip actor property
+  replication), so the healthy second bunch is a "still initial" retry pass (unmapped Owner/Instigator refs while the
+  pawn channel was not open) in which bNetOwner came out true; for the stuck connection it never comes out true inside
+  that window and afterwards the weapon channel produces nothing even when dirty.
+- Open question (the actual root cause): why the translated server evaluates the weapon's bNetOwner as false for that
+  connection while evaluating the pawn's as true, with identical inputs. Next experiments: sample channel +0x98
+  (ActorDirty) and +0xa4 (bActorStillInitial) for the weapon channel of stuck vs healthy right after a manual bNetDirty
+  write; hook/trace the translated ReplicateActor (sub_03123b90) owner block for the weapon channel (record_entry
+  trace or a temporary printf in the C) to see Top / Top->Player / Connection as the lifted code sees them.
+- Workaround ideas if the root cause stays open: have the server re-give the weapon (new actor) when a weapon stays
+  pending > 2 s (untested), or ship the owner-gated values by a reliable RPC the client applies itself.
+- Dev server D 10.88.1.69 left running (watchers off); batch C results in scratch batch.log (C1,C5 healthy; C2,C6-C8
+  stuck). Heavy js watchers (H.all() every 50 ms) choke the server to 1 tick/s - keep them light.
+
 ## 2026-11-07 [MAC] 04:10: weapon WaitingForReplication - the package is NOT the cause; the server never sends the owner-gated weapon properties to some connections
 
 Method (all local, dev aa-server with a js console + Electron bots through the local launcher, scratch
