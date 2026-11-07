@@ -11,10 +11,11 @@ echo "== packages"
 export DEBIAN_FRONTEND=noninteractive
 apt-get update -qq
 apt-get install -y -qq nginx certbot python3-certbot-nginx python3 rsync ufw curl ca-certificates >/dev/null
-if ! command -v node >/dev/null || [ "$(node -v | cut -d. -f1 | tr -d v)" -lt 22 ]; then
-  curl -fsSL https://deb.nodesource.com/setup_24.x | bash - >/dev/null
-  apt-get install -y -qq nodejs >/dev/null
-fi
+nodeok(){ command -v node >/dev/null && [ "$(node -v | cut -d. -f1 | tr -d v)" -ge 22 ]; }
+# Ubuntu 26.04 ships a recent Node; older releases get NodeSource 24.
+nodeok || apt-get install -y -qq nodejs >/dev/null 2>&1 || true
+if ! nodeok; then curl -fsSL https://deb.nodesource.com/setup_24.x | bash - >/dev/null; apt-get install -y -qq nodejs >/dev/null; fi
+nodeok || { echo "Node 22+ missing"; exit 1; }
 node -v; python3 --version
 
 echo "== user and folders"
