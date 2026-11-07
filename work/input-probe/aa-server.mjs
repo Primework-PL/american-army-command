@@ -204,20 +204,16 @@ control.fetchClass(address);control.startHttp();
 const trackerKey=serverKey,trackerUrl=process.env.AAC_TRACKER_URL||'http://127.0.0.1:8767/api/tracker';
 const ROUND=[['Score_Total','total'],['Score_Objectives','objectives'],['Score_Leadership','leadership'],['Score_ROE','roe']];
 const CUM={_cumTotal:'total',_cumKills:'kills',_cumDeaths:'deaths',_cumObjectives:'objectives',_cumLeadership:'leadership',_cumWins:'wins',_cumROE:'roe',_cumRounds:'rounds'};
-const readProp=(cls,prop)=>{const r=session.exec('GETALL '+cls+' '+prop);const out=new Map();if(!r.ok)return out;
- const seen=new Map();
- // GETALL prints the same path for every instance (two players: 'Urban_Assault.PlayerReplicationInfo' twice); the n-th
- // line of each path is told apart by '#n' (object-table order, the same for back-to-back queries).
- for(const line of r.lines){const m=/^\d+\) (\w+) (\S+)\.(\w+) = (.*)$/.exec(line);if(m&&m[1]!=='Class'&&m[3]===prop){const n=seen.get(m[2])||0;seen.set(m[2],n+1);out.set(m[2]+'#'+n,m[4]);}}return out;};
-const trackerRead=()=>{const names=readProp('PlayerReplicationInfo','PlayerName');if(!names.size)return null;
- const spec=readProp('PlayerReplicationInfo','bIsSpectator'),bot=readProp('PlayerReplicationInfo','bBot');const cum={};for(const k of Object.keys(CUM))cum[k]=readProp('PlayerReplicationInfo',k);
- // this round's score counters (owner, 6 Nov 2026): the engine's _cum* totals stay 0 without the Army stats servers, the
- // Score_* fields of the running round do count; they start again at 0 every round (tracker.py adds them round by round)
- const rnd={};for(const [k,key] of ROUND)rnd[key]=readProp('PlayerReplicationInfo',k);
- const title=[...readProp('LevelInfo','Title').entries()].filter(([o])=>!/^Entry\./i.test(o)).map(([,v])=>v)[0]||map.replace(/_/g,' ');
- const players=[...names.entries()].filter(([o])=>!/^Entry\./i.test(o)).map(([o,name])=>({name:name.trim(),spectator:spec.get(o)==='True',bot:bot.get(o)==='True',
-  cum:{...Object.fromEntries(Object.entries(CUM).map(([k,key])=>[key,Number(cum[k].get(o))||0])),...(({best,...c})=>c)(roundStats.of(name.trim()))},best:roundStats.of(name.trim()).best,
-  round:Object.fromEntries(ROUND.map(([,key])=>[key,Number(rnd[key].get(o))||0]))}));
+// One walk of the object table for every field (7 Nov 2026): this used to be 16 console GETALL commands every 15 s,
+// each a full pass over ~55k objects with text output - about 120 ms with the event loop blocked, 8 lost ticks at 64,
+// visible as "gap before ~120 ms" slow frames every 15 s ("bullets don't arrive", OWNER-TASKS 36).
+const trackerRead=()=>{const props=['PlayerName','bIsSpectator','bBot',...Object.keys(CUM),...ROUND.map(([k])=>k),'bDeleteMe'];
+ const pris=session.liveObjects('PlayerReplicationInfo',props).filter(levelObject).filter(o=>String(o.values.PlayerName||'').trim());
+ if(!pris.length)return null;
+ const title=session.liveObjects('LevelInfo',['Title']).filter(levelObject).map(o=>o.values.Title).find(Boolean)||map.replace(/_/g,' ');
+ const players=pris.map(({values:v})=>{const name=String(v.PlayerName).trim();return {name,spectator:!!v.bIsSpectator,bot:!!v.bBot,
+   cum:{...Object.fromEntries(Object.entries(CUM).map(([k,key])=>[key,Number(v[k])||0])),...(({best,...c})=>c)(roundStats.of(name))},best:roundStats.of(name).best,
+   round:Object.fromEntries(ROUND.map(([k,key])=>[key,Number(v[k])||0]))};});
  // mode 'ffa': a deathmatch server; tracker.py keeps its stats apart (owner, 6 Nov 2026)
  return {server:serverName,address,map:title,players,config:control.publishInfo().config,...(ffaOn()?{mode:'ffa'}:{})};};
 if(trackerKey)setInterval(async()=>{try{const report=trackerRead();if(!report||!report.players.length)return;
