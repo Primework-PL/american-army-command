@@ -11,6 +11,7 @@
         android:roundIcon="@mipmap/ic_launcher"
         android:label="${launcherName}"
         android:supportsRtl="true"
+        android:manageSpaceActivity="com.google.androidbrowserhelper.trusted.ManageDataLauncherActivity"
         android:theme="@style/Theme.AAO285">
 
         <meta-data android:name="asset_statements" android:resource="@string/asset_statements" />
@@ -54,6 +55,26 @@
                 <data android:scheme="https" android:host="${hostName}" />
             </intent-filter>
         </activity>
+
+        <!-- androidbrowserhelper's LauncherActivity enables this activity by name at start (Android 14 crashed with
+             "Component class ...ManageDataLauncherActivity does not exist" while it was undeclared, emulator 7 Nov 2026).
+             It opens the site's settings page from the app's "Manage storage" entry. -->
+        <activity
+            android:name="com.google.androidbrowserhelper.trusted.ManageDataLauncherActivity"
+            android:exported="false">
+            <meta-data android:name="android.support.customtabs.trusted.MANAGE_SPACE_URL" android:value="${defaultUrl}" />
+        </activity>
+
+        <!-- Lets Chrome hand notifications and other delegated work to the app (standard TWA service). -->
+        <service
+            android:name="com.google.androidbrowserhelper.trusted.DelegationService"
+            android:enabled="true"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.support.customtabs.trusted.TRUSTED_WEB_ACTIVITY_SERVICE" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </service>
 
         <!-- The splash image is handed to Chrome through this provider. -->
         <provider

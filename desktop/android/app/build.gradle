@@ -3,8 +3,8 @@ plugins {
 }
 
 // Version: bump both for every release (the in-app update check compares versionName with latest.json "androidVersion").
-def appVersionName = '1.0.0'
-def appVersionCode = 1
+def appVersionName = '1.0.1'
+def appVersionCode = 2
 
 // Release signing: the keystore and its passwords stay outside the repo (see README.md). Path override:
 // AAO285_KEYSTORE_PROPS=/path/to/keystore.properties (storeFile, storePassword, keyAlias, keyPassword).
@@ -51,7 +51,7 @@ android {
     buildTypes {
         release {
             minifyEnabled true
-            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt')
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
             signingConfig ksProps['storeFile'] ? signingConfigs.release : null
         }
     }
