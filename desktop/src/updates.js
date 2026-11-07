@@ -13,13 +13,16 @@
 //   (started detached) waits for this process to exit, swaps the .app bundle in place (old bundle renamed, new one
 //   moved in, quarantine cleared) and opens the new version. Needs the bundle and its folder writable by the user
 //   (an app in /Applications installed by the user is); otherwise the download opens in the browser as before.
-// - Linux: the download opens in the browser (AppImage; self-replace not done yet).
+// - Linux (7 Nov, Linux test bench): the AppImage (or a zip with it) is downloaded to the temp folder, checked against
+//   linuxSha256, written next to the running AppImage ($APPIMAGE, set by the AppImage runtime) and renamed over it
+//   (the running one stays mounted from its open file). A detached shell script restarts it after this process exits.
+//   Needs $APPIMAGE and a writable file + folder; otherwise the download opens in the browser as before.
 // The feed is checked at start and every 30 minutes, so a long session also learns about a required update.
 // Windows (owner, 4 Nov: "the launcher updates itself"): a newer version downloads in the background, is checked
 // against winSha256 and installs silently into the same folder (NSIS /S --force-run starts the new version), no dialog.
 // While ArmyOps.exe runs it waits until the game is closed. The page gets the steps (desktop:update-state) for a toast.
 // A failed silent update falls back to the dialog. macOS does the same silently (zip + ditto + bundle swap on
-// quit / Restart now). Linux keeps the dialog (the download opens in the browser).
+// quit / Restart now). Linux: AppImage replaced in place the same way (silent, Restart now / on quit).
 const {app,dialog,shell,net}=require('electron');
 const fs=require('fs');const path=require('path');const os=require('os');const crypto=require('crypto');const {spawn,execFileSync}=require('child_process');
 
@@ -27,6 +30,21 @@ const fs=require('fs');const path=require('path');const os=require('os');const c
 function macBundle(){if(process.platform!=='darwin')return null;const b=path.resolve(app.getPath('exe'),'..','..','..');return /\.app$/i.test(b)&&fs.existsSync(path.join(b,'Contents','MacOS'))?b:null;}
 // can this user replace the bundle in place?
 function macReplaceable(){const b=macBundle();if(!b)return false;try{fs.accessSync(b,fs.constants.W_OK);fs.accessSync(path.dirname(b),fs.constants.W_OK);return true;}catch{return false;}}
+// Linux: the AppImage file this process runs from (the runtime exports $APPIMAGE), or null (extracted / dev run)
+function linuxImage(){if(process.platform!=='linux')return null;const f=process.env.APPIMAGE;try{return f&&fs.statSync(f).isFile()?f:null;}catch{return null;}}
+function linuxReplaceable(){const f=linuxImage();if(!f)return false;try{fs.accessSync(f,fs.constants.W_OK);fs.accessSync(path.dirname(f),fs.constants.W_OK);return true;}catch{return false;}}
+const LINUX_SWAP=`#!/bin/sh
+# AAO285 Linux self-update: waits for the running launcher to exit, renames the new AppImage over the old one, starts it
+while kill -0 "$PID" 2>/dev/null; do sleep 0.2; done
+if mv -f "$NEW" "$APP"; then
+ chmod 0755 "$APP"
+ echo "replaced $APP" >> "$LOG"
+else
+ echo "replace failed, old version kept" >> "$LOG"
+fi
+[ "$RELAUNCH" = 1 ] && (cd "$(dirname "$APP")" && "$APP" >/dev/null 2>&1 &)
+rm -rf "$STAGE"
+`;
 // the shell script that swaps the bundle once the launcher has exited (written to the staging folder)
 const MAC_SWAP=`#!/bin/sh
 # AAO285 macOS self-update: waits for the running launcher to exit, swaps the .app bundle, starts the new one
@@ -86,7 +104,10 @@ class Updates{
  silentOk(u){if(!u.sha256||!app.isPackaged||this.failedSilent)return false;
   if(process.platform==='win32')return /\.exe$/i.test(String(u.link||''));
   if(process.platform==='darwin')return /\.zip$/i.test(String(u.link||''))&&macReplaceable();
+  if(process.platform==='linux')return this.linuxOk(u);
   return false;}
+ // Linux in-place update possible (AppImage or zip link + hash, packaged app running from a writable $APPIMAGE)
+ linuxOk(u){return process.platform==='linux'&&/\.(AppImage|zip)$/i.test(String(u.link||''))&&!!u.sha256&&app.isPackaged&&linuxReplaceable();}
  // macOS in-place update possible for this feed entry (zip + hash, packaged app, writable bundle)
  macOk(u){return process.platform==='darwin'&&/\.zip$/i.test(String(u.link||''))&&!!u.sha256&&app.isPackaged&&macReplaceable();}
  state(s){const w=this.win();if(w&&!w.isDestroyed())w.webContents.send('desktop:update-state',s);}
@@ -97,12 +118,12 @@ class Updates{
   this.install(u,true);}
  // the player chose Restart now (never while the game runs)
  apply(){if(!this.ready||(this.gameRunning&&this.gameRunning()))return false;const f=this.ready.file;this.applied=true;this.state({state:'installing',version:this.ready.version});
-  try{if(this.ready.mac)this.macSwap(true);else{const c=spawn(f,['/S','--force-run'],{detached:true,stdio:'ignore'});c.unref();}}
+  try{if(this.ready.mac)this.macSwap(true);else if(this.ready.linux)this.linuxSwap(true);else{const c=spawn(f,['/S','--force-run'],{detached:true,stdio:'ignore'});c.unref();}}
   catch(e){this.log('update apply failed',String(e));this.applied=false;return false;}
   setTimeout(()=>app.quit(),800);return true;}
  // AAO285 closes with a downloaded update: it installs now, quietly; the next start is the new version
  installOnQuit(){if(!this.ready||this.applied)return;this.applied=true;
-  try{if(this.ready.mac)this.macSwap(false);else{const c=spawn(this.ready.file,['/S'],{detached:true,stdio:'ignore'});c.unref();}this.log('update installs on quit',this.ready.version);}
+  try{if(this.ready.mac)this.macSwap(false);else if(this.ready.linux)this.linuxSwap(false);else{const c=spawn(this.ready.file,['/S'],{detached:true,stdio:'ignore'});c.unref();}this.log('update installs on quit',this.ready.version);}
   catch(e){this.log('update on quit failed',String(e));}}
  // macOS: unpack the verified zip next to it and find the .app inside -> this.ready.mac = {app, stage}
  macPrepare(file,version){const stage=file.replace(/\.zip$/i,'')+'-unpacked';fs.rmSync(stage,{recursive:true,force:true});fs.mkdirSync(stage,{recursive:true});
@@ -116,6 +137,22 @@ class Updates{
   const logFile=path.join(app.getPath('userData'),'update-swap.log');
   const c=spawn('/bin/sh',[script],{detached:true,stdio:'ignore',env:{...process.env,PID:String(process.pid),APP:m.bundle,NEW:m.app,STAGE:m.stage,RELAUNCH:relaunch?'1':'0',LOG:logFile}});c.unref();
   this.log('update swap script started',m.app,'->',m.bundle,relaunch?'(relaunch)':'(on quit)');}
+// Linux: the verified file -> this.ready.linux = {image: new AppImage in the staging folder, stage, target}
+ linuxPrepare(file,version){const stage=file.replace(/\.(zip|AppImage)$/i,'')+'-stage';fs.rmSync(stage,{recursive:true,force:true});fs.mkdirSync(stage,{recursive:true});
+  let image;
+  if(/\.zip$/i.test(file)){execFileSync('unzip',['-o','-q',file,'-d',stage],{stdio:'ignore',timeout:10*60*1000});
+   const found=fs.readdirSync(stage).find(n=>/\.AppImage$/i.test(n));if(!found)throw Error('no AppImage in the zip');image=path.join(stage,found);}
+  else{image=path.join(stage,path.basename(file));fs.renameSync(file,image);}
+  const head=Buffer.alloc(4);const fd=fs.openSync(image,'r');fs.readSync(fd,head,0,4,0);fs.closeSync(fd);
+  if(head.readUInt32BE(0)!==0x7f454c46)throw Error('the update is not an AppImage');
+  fs.chmodSync(image,0o755);const target=linuxImage();if(!target||!linuxReplaceable())throw Error('the AppImage is not replaceable');
+  try{fs.unlinkSync(file);}catch{}
+  return {image,stage,target,version};}
+ // Linux: start the swap script (detached), it waits for this process to end
+ linuxSwap(relaunch){const m=this.ready.linux;const script=path.join(m.stage,'swap.sh');fs.writeFileSync(script,LINUX_SWAP,{mode:0o755});
+  const logFile=path.join(app.getPath('userData'),'update-swap.log');
+  const c=spawn('/bin/sh',[script],{detached:true,stdio:'ignore',env:{...process.env,PID:String(process.pid),APP:m.target,NEW:m.image,STAGE:m.stage,RELAUNCH:relaunch?'1':'0',LOG:logFile}});c.unref();
+  this.log('update swap script started',m.image,'->',m.target,relaunch?'(relaunch)':'(on quit)');}
  status(){return this.ready?{state:'ready',version:this.ready.version}:null;}
  async offer(u=this.info){
   if(!u||!u.newer||this.busy||this.dialogOpen)return false;
@@ -125,7 +162,7 @@ class Updates{
   const buttons=u.required?['Update now','Quit']:['Update now','Later'];
   const res=await dialog.showMessageBox(this.win()||undefined,{type:u.required?'warning':'info',title:u.required?'Update required':'Update available',
    message:u.required?`AAO285 ${u.version} is required to play.`:`AAO285 ${u.version} is available.`,
-   detail:(u.notes?u.notes+'\n\n':'')+`You have ${app.getVersion()}.`+(process.platform==='win32'?'\nThe installer downloads now and starts by itself.':process.platform==='darwin'&&this.macOk(u)?'\nThe update downloads now and AAO285 restarts by itself.':''),
+   detail:(u.notes?u.notes+'\n\n':'')+`You have ${app.getVersion()}.`+(process.platform==='win32'?'\nThe installer downloads now and starts by itself.':(process.platform==='darwin'&&this.macOk(u))||(process.platform==='linux'&&this.linuxOk(u))?'\nThe update downloads now and AAO285 restarts by itself.':''),
    buttons,defaultId:0,cancelId:1,noLink:true}).finally(()=>{this.dialogOpen=false;});
   if(res.response===0)return this.install(u);
   if(u.required)app.quit();
@@ -134,7 +171,7 @@ class Updates{
  async install(u=this.info,silent=false){
   if(!u||this.busy)return false;
   if(!/^https:\/\//i.test(String(u.link||''))&&!/^http:\/\/127\.0\.0\.1[:/]/i.test(String(u.link||'')))return false;
-  const inPlace=process.platform==='win32'?/\.exe$/i.test(u.link)&&!!u.sha256:this.macOk(u);
+  const inPlace=process.platform==='win32'?/\.exe$/i.test(u.link)&&!!u.sha256:process.platform==='linux'?this.linuxOk(u):this.macOk(u);
   if(!inPlace){shell.openExternal(u.link);return true;}
   this.busy=true;const w=this.win();const file=path.join(os.tmpdir(),path.basename(new URL(u.link).pathname));
   try{
@@ -148,10 +185,13 @@ class Updates{
     if(w&&!w.isDestroyed()&&total){w.setProgressBar(done/total);if(done%(8<<20)<b.length)this.state({state:'downloading',version:u.version,progress:done/total});}}
    await new Promise((res,rej)=>out.end(e=>e?rej(e):res()));
    const sum=h.digest('hex');if(sum!==u.sha256.toLowerCase())throw Error('SHA-256 does not match ('+sum+')');
-   fs.renameSync(file+'.part',file);this.log('update verified',sum,done,'bytes;',process.platform==='darwin'?'unpacking':'starting the installer');
+   fs.renameSync(file+'.part',file);this.log('update verified',sum,done,'bytes;',process.platform==='win32'?'starting the installer':'unpacking');
    if(process.platform==='darwin'){const mac=this.macPrepare(file,u.version);
     if(silent){this.ready={file,version:u.version,mac};this.log('update ready',u.version,'(restart from the page or on quit)');this.state({state:'ready',version:u.version});return true;}
     this.ready={file,version:u.version,mac};this.applied=true;this.state({state:'installing',version:u.version});this.macSwap(true);setTimeout(()=>app.quit(),800);return true;}
+   if(process.platform==='linux'){const linux=this.linuxPrepare(file,u.version);
+    if(silent){this.ready={file,version:u.version,linux};this.log('update ready',u.version,'(restart from the page or on quit)');this.state({state:'ready',version:u.version});return true;}
+    this.ready={file,version:u.version,linux};this.applied=true;this.state({state:'installing',version:u.version});this.linuxSwap(true);setTimeout(()=>app.quit(),800);return true;}
    // silent: never restart by itself (4 Nov: a player in the matchmaking queue lost his launcher to an update). The
    // page shows 'Launcher <v> ready · Restart now'; otherwise it installs when AAO285 is closed.
    if(silent){this.ready={file,version:u.version};this.log('update ready',u.version,'(restart from the page or on quit)');this.state({state:'ready',version:u.version});return true;}

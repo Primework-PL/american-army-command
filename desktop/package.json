@@ -2,7 +2,7 @@
   "name": "aao285-desktop",
   "productName": "AAO285",
   "desktopName": "aao285.desktop",
-  "version": "0.3.5",
+  "version": "0.3.6",
   "description": "AAO285 desktop launcher: America's Army 2.8.5 from play.aao285.gg in its own window, with the game files installed on disk",
   "main": "src/main.js",
   "author": "AAO285",
@@ -18,7 +18,7 @@
     "dist:win": "npm run sync-preload && npm run native && electron-builder --win zip --x64",
     "dist": "npm run dist:mac && npm run dist:win",
     "native": "node scripts/build-native.js",
-    "dist:linux": "npm run sync-preload && electron-builder --linux AppImage --x64"
+    "dist:linux": "npm run sync-preload && electron-builder --linux AppImage --x64 && node scripts/appimage-runtime.js"
   },
   "devDependencies": {
     "electron": "45.2.1",

@@ -23,6 +23,11 @@ if(process.defaultApp){if(process.argv.length>=2)app.setAsDefaultProtocolClient(
 // and Windows; --unsafe-webgpu turns it on where Chromium still keeps it behind a flag (Linux).
 app.commandLine.appendSwitch('force_high_performance_gpu');
 if(config.flag('unsafe-webgpu')||process.platform==='linux')app.commandLine.appendSwitch('enable-unsafe-webgpu');
+// Linux (7 Nov, Linux test bench on Ubuntu 24.04): Chromium draws classic scrollbars there, so the launcher's side bar
+// showed a grey scrollbar; overlay scrollbars look like on Windows/macOS. Wayland sessions (GNOME, KDE, SteamOS) get a
+// native Wayland window (sharp text on HiDPI, no XWayland scaling) unless --x11 asks for the old path.
+if(process.platform==='linux'){app.commandLine.appendSwitch('enable-features','OverlayScrollbar');
+ if(!config.flag('x11'))app.commandLine.appendSwitch('ozone-platform-hint','auto');}
 app.setAppLogsPath(path.join(app.getPath('userData'),'logs'));
 
 let pendingLink=(process.argv||[]).map(String).find(a=>/^aao285:/i.test(a))||null;

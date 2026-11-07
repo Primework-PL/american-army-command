@@ -95,6 +95,7 @@ npm run dev            # run against https://play.aao285.gg
 npm run dev:local      # run against http://127.0.0.1:8767/launcher.html (serve-isolated.py)
 npm run dist:mac       # dist/AAO285-<version>-mac-arm64.zip and dist/AAO285-<version>-mac-x64.zip
 npm run dist:win       # dist/AAO285-<version>-win-x64.zip (portable: unzip, run AAO285.exe)
+npm run dist:linux     # dist/AAO285-<version>-linux-x86_64.AppImage (+ .zip); runs scripts/appimage-runtime.js, see Linux below
 npm run icons          # rebuild build/icon.icns, icon.ico, icon.png from the AAO285 emblem (macOS: sips, iconutil)
 ```
 
@@ -107,6 +108,24 @@ Windows). On Windows the exe can also get the AAO285 icon and version info:
 `npx electron-builder --win nsis zip --x64 -c.win.signAndEditExecutable=true` (tested on the PC, 4 Nov 2026).
 If `npm run dev` says Electron is not installed, run `node node_modules/electron/install.js` once.
 
+## Linux
+
+The Linux build is an AppImage (x86-64). electron-builder's own AppImage runtime needs `libfuse.so.2`, which
+Ubuntu 22.04+, Fedora, SteamOS and most 2024+ distributions no longer install, so the launcher did not even start
+there ("dlopen(): error loading libfuse.so.2"). `scripts/appimage-runtime.js` (run by `dist:linux`) swaps that
+runtime for the static type2 runtime (`build/appimage-runtime-x86_64`, from
+https://github.com/AppImage/type2-runtime; SHA-256 pinned in the script): it needs only the kernel's FUSE and
+`fusermount3`, and extracts itself to a temp folder when even that is missing. The script also zips the AppImage
+with its executable bit kept and prints both SHA-256 for latest.json.
+
+Player side: download, make it executable (`chmod +x AAO285-*.AppImage`, or Properties > "Executable as program"),
+run. Chromium runs without its SUID sandbox there (electron-builder's AppRun passes `--no-sandbox`), like every
+Electron AppImage. The launcher updates itself in place: the new AppImage is downloaded next to the running one,
+checked against `linuxSha256`, renamed over it when the app quits (or on Restart now) and started again; this
+needs the AppImage and its folder to be writable by the user. Wayland sessions get a native Wayland window
+(`--ozone-platform-hint=auto`; `--x11` for XWayland). Tested on Ubuntu 24.04 (Lima VM on the MAC, x86-64 AppImage
+under Rosetta, Xvfb): sign-in, Game Files install, the built-in engine in a game; see DEVICE-LOG 2026-11-07 [MAC].
+
 ## Options
 
 | Option | Meaning |
@@ -117,6 +136,7 @@ If `npm run dev` says Electron is not installed, run `node node_modules/electron
 | `--no-update-check` | skip the silent update check at start |
 | `--update-feed=<url>` | another update manifest |
 | `--unsafe-webgpu` | add Chromium's `--enable-unsafe-webgpu` (Linux, or GPUs Chromium blocks) |
+| `--x11` | Linux: force an X11 (XWayland) window instead of native Wayland |
 | `--test-script=<file.js>` | dev only (ignored in packaged builds): run a script in the main process after start |
 | `--mac-runtime-feed=<url>` | another latest.json for the Mac runtime (http allowed only on 127.0.0.1/localhost) |
 | `--no-native` | never start the original game (built-in engine only) |
@@ -138,9 +158,11 @@ app also checks it silently 8 s after start. Example:
  "mac": "https://aao285.gg/downloads/AAO285-0.2.0-mac-arm64.zip", "win": "https://aao285.gg/downloads/AAO285-0.2.0-win-x64.zip"}
 ```
 
-When the version is newer, the app offers to open the download link in the browser. It does not install anything
-by itself: in-place updates (electron-updater) need signed builds on macOS. Nothing is published yet. Put the zips
-and latest.json in `/downloads/` on aao285.gg when you release.
+When the version is newer the app updates itself: Windows downloads the NSIS installer and runs it silently, macOS
+downloads the zip and swaps the .app bundle, Linux downloads the AppImage (`linux` + `linuxSha256`; a zip with the
+AppImage inside also works) and renames it over the running one (see `src/updates.js`). Without a hash or a
+writable install location the download link opens in the browser instead. Put the files and latest.json in
+`/downloads/` on aao285.gg when you release.
 
 ## Signing, and what players see on first launch
 
