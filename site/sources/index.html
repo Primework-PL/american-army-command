@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Source code (LGPL mirror) · AAO285</title>
+<meta name="description" content="Source code of the open-source components inside the AAO285 Launcher for Mac (Wine, GStreamer, Wine Mono, DXVK, KosmicKrisp): the LGPL mirror, with SHA-256 and signatures.">
+<link rel="canonical" href="https://aao285.gg/sources/">
+<meta name="robots" content="index,follow">
+<link rel="icon" href="https://aao285.gg/favicon.ico?v=4" sizes="32x32">
+<link rel="icon" type="image/png" sizes="32x32" href="https://aao285.gg/assets/img/favicon-32.png?v=4">
+<link rel="apple-touch-icon" href="https://aao285.gg/assets/img/apple-touch-icon.png?v=4">
+<link rel="manifest" href="https://aao285.gg/site.webmanifest">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="AAO285">
+<meta property="og:url" content="https://aao285.gg/sources/">
+<meta property="og:title" content="Source code (LGPL mirror) · AAO285">
+<meta property="og:description" content="Source code of the open-source components inside the AAO285 Launcher for Mac (Wine, GStreamer, Wine Mono, DXVK, KosmicKrisp): the LGPL mirror, with SHA-256 and signatures.">
+<meta property="og:image" content="https://aao285.gg/assets/og/home.jpg?v=5">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="pl_PL">
+<meta name="theme-color" content="#0b0c0e">
+<link rel="stylesheet" href="/assets/fonts.css">
+<link rel="stylesheet" href="/assets/tokens.css?v=202611031039">
+<link rel="stylesheet" href="/site.css?v=202611070550">
+</head>
+<body class="scrolled legal-page">
+<div class="photo" aria-hidden="true"></div>
+
+<header class="topbar">
+  <div class="pblur" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="wrap topbar-in">
+    <a class="logo" href="/" aria-label="AAO285 home"><picture><source srcset="/assets/img/aao285-logo.webp" type="image/webp"><img src="/assets/img/aao285-logo.png" alt="AAO285" width="720" height="155"></picture></a>
+    <nav class="topnav" aria-label="Main">
+      <div class="lang">
+        <button type="button" class="btn btn-top lang-current" aria-haspopup="menu" aria-expanded="false" aria-label="Language"><img class="lang-flag" src="/assets/icons/flag-en-small.svg" alt=""><span class="lang-name">English (US)</span><svg class="chev" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+        <div class="lang-menu" role="menu" hidden>
+          <button type="button" role="menuitemradio" data-lang="en" aria-pressed="true"><img src="/assets/icons/flag-en-small.svg" alt="">English (US)</button>
+          <button type="button" role="menuitemradio" data-lang="pl" aria-pressed="false"><img src="/assets/icons/flag-pl-small.svg" alt="">Polski</button>
+        </div>
+      </div>
+      <a class="btn btn-top btn-discord hide-sm" href="https://discord.gg/qvRBXsCzH" target="_blank" rel="noopener"><svg class="ico-discord" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.317 4.37a19.79 19.79 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.865-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.74 19.74 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.1 13.1 0 0 1-1.872-.892.077.077 0 0 1-.008-.128c.126-.094.252-.192.372-.291a.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.009c.12.1.246.198.373.292a.077.077 0 0 1-.006.127 12.3 12.3 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.029 19.84 19.84 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.095 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.095 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg><span>Discord</span></a>
+      <a class="btn btn-top btn-signin" href="https://play.aao285.gg/" data-i18n="playOnline">Play online</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap legal">
+  <p class="legal-note" id="legalNote" role="note" hidden></p>
+  <article class="glass legal-doc" lang="en" data-legal="en" data-title="Source code (LGPL mirror) · AAO285">
+    <p class="eyebrow">Open source</p>
+    <h1>Source code of the Mac runtime</h1>
+    <p class="updated">Last updated 7 November 2026</p>
+    <p class="lead-in">The AAO285 Launcher for Mac (Apple silicon) downloads a small runtime that starts the original ArmyOps.exe: Wine, GStreamer, Wine Mono, the KosmicKrisp Vulkan driver and DXVK. Wine and GStreamer are licensed under the GNU LGPL 2.1 or later, so here is the complete corresponding source code of what we ship, mirrored on our own server, with SHA-256 sums and the upstream signature. We did not modify Wine beyond the one patch listed below.</p>
+    <h2>1. Files</h2>
+    <table class="src-table"><thead><tr><th>File</th><th>Size (bytes)</th><th>SHA-256</th><th>What it is</th></tr></thead><tbody>
+<tr><td><a href="/downloads/sources/wine-11.21.tar.xz">wine-11.21.tar.xz</a></td><td>46,847,032</td><td><code>5a40f593432d81fd3a1646db503f21ce42b8894d6d80c34c3a48b886edc54e3d</code></td><td>Wine 11.21 source (LGPL 2.1+), unchanged from winehq.org; <a href="/downloads/sources/wine-11.21.tar.xz.sign">PGP signature (.sign)</a></td></tr>
+<tr><td><a href="/downloads/sources/wine-11.21-mr11538-vulkan-portability.patch">wine-11.21-mr11538-vulkan-portability.patch</a></td><td>1,185</td><td><code>f497e8d7d128632f3263d39979ae05bc7ea010c8208f7b7a2d6d64020f0a47ab</code></td><td>The one patch the macOS build applies on top of 11.21 (win32u: enable host Vulkan portability enumeration, winehq MR 11538)</td></tr>
+<tr><td><a href="/downloads/sources/gstreamer-1.28.1.tar.xz">gstreamer-1.28.1.tar.xz</a></td><td>1,920,144</td><td><code>b65e2ffa35bdbf8798cb75c23ffc3d05e484e48346ff7546844ba85217664504</code></td><td>GStreamer 1.28.1 core (LGPL 2.1+), the framework bundled inside the Wine build</td></tr>
+<tr><td><a href="/downloads/sources/wine-mono-11.3.0-src.tar.xz">wine-mono-11.3.0-src.tar.xz</a></td><td>306,872,028</td><td><code>9f4f03285fbeed484980efbb1eba1c19069244aea401d2ff1585e3990782edf7</code></td><td>Wine Mono 11.3.0 source (MIT / LGPL / MS-PL parts), bundled inside the Wine build</td></tr>
+<tr><td><a href="/downloads/sources/kosmickrisp-dxvk-f703efcde5.tar.gz">kosmickrisp-dxvk-f703efcde5.tar.gz</a></td><td>120,896,140</td><td><code>e80759ff04411612f03823f6d35ff9887b37520847b416c440d9b608f9c588ee</code></td><td>Mesa with the KosmicKrisp Vulkan driver (MIT), Gcenx fork at commit f703efcde5 - exactly what our x86_64 driver was built from</td></tr>
+<tr><td><a href="/downloads/sources/dxvk-2.6.2.tar.gz">dxvk-2.6.2.tar.gz</a></td><td>10,107,492</td><td><code>17761876556afd55736cb895d184f5a1c55d43350f1b1e3b129f8d28706d7992</code></td><td>DXVK 2.6.2 (zlib/libpng licence), the d3d9.dll next to ArmyOps.exe</td></tr>
+</tbody></table>
+    <p>All sums in one file: <a href="/downloads/sources/SHA256SUMS.txt">SHA256SUMS.txt</a>. Check a download with <code>shasum -a 256 -c SHA256SUMS.txt</code> (macOS, Linux) or <code>certutil -hashfile &lt;file&gt; SHA256</code> (Windows).</p>
+    <h2>2. What the runtime contains</h2>
+    <ul>
+    <li><strong>Wine 11.21</strong>: the wine-devel macOS build by Gcenx (x86_64, new WoW64), without wine-gecko. Upstream: <a href="https://gitlab.winehq.org/wine/wine/-/tree/wine-11.21" target="_blank" rel="noopener">gitlab.winehq.org</a>, build: <a href="https://github.com/Gcenx/macOS_Wine_builds/releases/tag/11.21" target="_blank" rel="noopener">github.com/Gcenx/macOS_Wine_builds</a>.</li>
+    <li><strong>GStreamer 1.28.1</strong> framework and <strong>Wine Mono 11.3.0</strong>, as bundled by that build. Upstream: <a href="https://gstreamer.freedesktop.org/" target="_blank" rel="noopener">gstreamer.freedesktop.org</a>, <a href="https://github.com/wine-mono/wine-mono" target="_blank" rel="noopener">github.com/wine-mono/wine-mono</a>.</li>
+    <li><strong>KosmicKrisp</strong> (Mesa Vulkan driver for Apple GPUs, MIT), built by us for x86_64 from the fork above with no changes. Upstream: <a href="https://github.com/Gcenx/kosmickrisp-dxvk/tree/f703efcde5c38db31aa5da2a9700adc8138f7201" target="_blank" rel="noopener">github.com/Gcenx/kosmickrisp-dxvk</a>.</li>
+    <li><strong>DXVK 2.6.2</strong> (zlib/libpng), unchanged. Upstream: <a href="https://github.com/doitsujin/dxvk/releases/tag/v2.6.2" target="_blank" rel="noopener">github.com/doitsujin/dxvk</a>.</li>
+    <li>The runtime package itself: <a href="/downloads/aao285-mac-runtime-11.21-1.tar.xz">aao285-mac-runtime-11.21-1.tar.xz</a> (licence texts in its <code>LICENSES/</code> folder; the Launcher shows them under Help &gt; Licences).</li>
+    </ul>
+    <h2>3. Your rights</h2>
+    <p>Under the LGPL you may use, study, modify and redistribute Wine and GStreamer, and you may replace the copies inside our runtime with your own builds (the runtime lives in <code>~/Library/Application Support/AAO285/runtime/</code>). The rest of AAO285 is not covered by this licence; see the <a href="/terms/">Terms</a>. Questions: <a href="mailto:admin@aao285.gg?subject=Source%20code">admin@aao285.gg</a>.</p>
+  </article>
+  <article class="glass legal-doc" lang="pl" data-legal="pl" data-title="Kod źródłowy (mirror LGPL) · AAO285" hidden>
+    <p class="eyebrow">Open source</p>
+    <h1>Kod źródłowy runtime'u na Maca</h1>
+    <p class="updated">Ostatnia aktualizacja 7 listopada 2026</p>
+    <p class="lead-in">Launcher AAO285 na Maca (Apple silicon) pobiera mały runtime, który uruchamia oryginalny ArmyOps.exe: Wine, GStreamer, Wine Mono, sterownik Vulkan KosmicKrisp i DXVK. Wine i GStreamer są na licencji GNU LGPL 2.1 lub nowszej, dlatego publikujemy tu pełny odpowiadający kod źródłowy tego, co rozprowadzamy, na własnym serwerze, z sumami SHA-256 i podpisem autorów. Wine nie zmienialiśmy poza jedną łatką wymienioną niżej.</p>
+    <h2>1. Pliki</h2>
+    <table class="src-table"><thead><tr><th>Plik</th><th>Rozmiar (bajty)</th><th>SHA-256</th><th>Co to jest</th></tr></thead><tbody>
+<tr><td><a href="/downloads/sources/wine-11.21.tar.xz">wine-11.21.tar.xz</a></td><td>46,847,032</td><td><code>5a40f593432d81fd3a1646db503f21ce42b8894d6d80c34c3a48b886edc54e3d</code></td><td>Źródła Wine 11.21 (LGPL 2.1+), bez zmian wobec winehq.org; <a href="/downloads/sources/wine-11.21.tar.xz.sign">podpis PGP (.sign)</a></td></tr>
+<tr><td><a href="/downloads/sources/wine-11.21-mr11538-vulkan-portability.patch">wine-11.21-mr11538-vulkan-portability.patch</a></td><td>1,185</td><td><code>f497e8d7d128632f3263d39979ae05bc7ea010c8208f7b7a2d6d64020f0a47ab</code></td><td>Jedyna łatka nałożona w buildzie macOS na 11.21 (win32u: host Vulkan portability enumeration, winehq MR 11538)</td></tr>
+<tr><td><a href="/downloads/sources/gstreamer-1.28.1.tar.xz">gstreamer-1.28.1.tar.xz</a></td><td>1,920,144</td><td><code>b65e2ffa35bdbf8798cb75c23ffc3d05e484e48346ff7546844ba85217664504</code></td><td>GStreamer 1.28.1 core (LGPL 2.1+), framework dołączony do buildu Wine</td></tr>
+<tr><td><a href="/downloads/sources/wine-mono-11.3.0-src.tar.xz">wine-mono-11.3.0-src.tar.xz</a></td><td>306,872,028</td><td><code>9f4f03285fbeed484980efbb1eba1c19069244aea401d2ff1585e3990782edf7</code></td><td>Źródła Wine Mono 11.3.0 (części MIT / LGPL / MS-PL), dołączone do buildu Wine</td></tr>
+<tr><td><a href="/downloads/sources/kosmickrisp-dxvk-f703efcde5.tar.gz">kosmickrisp-dxvk-f703efcde5.tar.gz</a></td><td>120,896,140</td><td><code>e80759ff04411612f03823f6d35ff9887b37520847b416c440d9b608f9c588ee</code></td><td>Mesa ze sterownikiem Vulkan KosmicKrisp (MIT), fork Gcenx w commicie f703efcde5 - dokładnie to, z czego zbudowano nasz sterownik x86_64</td></tr>
+<tr><td><a href="/downloads/sources/dxvk-2.6.2.tar.gz">dxvk-2.6.2.tar.gz</a></td><td>10,107,492</td><td><code>17761876556afd55736cb895d184f5a1c55d43350f1b1e3b129f8d28706d7992</code></td><td>DXVK 2.6.2 (licencja zlib/libpng), d3d9.dll obok ArmyOps.exe</td></tr>
+</tbody></table>
+    <p>Wszystkie sumy w jednym pliku: <a href="/downloads/sources/SHA256SUMS.txt">SHA256SUMS.txt</a>. Sprawdzenie pobranego pliku: <code>shasum -a 256 -c SHA256SUMS.txt</code> (macOS, Linux) albo <code>certutil -hashfile &lt;plik&gt; SHA256</code> (Windows).</p>
+    <h2>2. Co zawiera runtime</h2>
+    <ul>
+    <li><strong>Wine 11.21</strong>: build wine-devel na macOS autorstwa Gcenx (x86_64, nowe WoW64), bez wine-gecko. Źródło: <a href="https://gitlab.winehq.org/wine/wine/-/tree/wine-11.21" target="_blank" rel="noopener">gitlab.winehq.org</a>, build: <a href="https://github.com/Gcenx/macOS_Wine_builds/releases/tag/11.21" target="_blank" rel="noopener">github.com/Gcenx/macOS_Wine_builds</a>.</li>
+    <li><strong>GStreamer 1.28.1</strong> i <strong>Wine Mono 11.3.0</strong> w postaci dołączonej do tego buildu. Źródła: <a href="https://gstreamer.freedesktop.org/" target="_blank" rel="noopener">gstreamer.freedesktop.org</a>, <a href="https://github.com/wine-mono/wine-mono" target="_blank" rel="noopener">github.com/wine-mono/wine-mono</a>.</li>
+    <li><strong>KosmicKrisp</strong> (sterownik Vulkan Mesa dla GPU Apple, MIT), zbudowany przez nas dla x86_64 z powyższego forka bez zmian. Źródło: <a href="https://github.com/Gcenx/kosmickrisp-dxvk/tree/f703efcde5c38db31aa5da2a9700adc8138f7201" target="_blank" rel="noopener">github.com/Gcenx/kosmickrisp-dxvk</a>.</li>
+    <li><strong>DXVK 2.6.2</strong> (zlib/libpng), bez zmian. Źródło: <a href="https://github.com/doitsujin/dxvk/releases/tag/v2.6.2" target="_blank" rel="noopener">github.com/doitsujin/dxvk</a>.</li>
+    <li>Sam pakiet runtime: <a href="/downloads/aao285-mac-runtime-11.21-1.tar.xz">aao285-mac-runtime-11.21-1.tar.xz</a> (teksty licencji w folderze <code>LICENSES/</code>; Launcher pokazuje je w Pomoc &gt; Licencje).</li>
+    </ul>
+    <h2>3. Twoje prawa</h2>
+    <p>Na mocy LGPL możesz używać, badać, zmieniać i rozpowszechniać Wine i GStreamer oraz podmienić ich kopie w naszym runtime na własne buildy (runtime leży w <code>~/Library/Application Support/AAO285/runtime/</code>). Reszta AAO285 nie jest objęta tą licencją; zobacz <a href="/terms/">Regulamin</a>. Pytania: <a href="mailto:admin@aao285.gg?subject=Kod%20zrodlowy">admin@aao285.gg</a>.</p>
+  </article>
+</main>
+
+<footer class="foot" id="siteFoot">
+  <!-- Filled by /footer.js (one footer for every page); these links stay for visitors without JavaScript. -->
+  <nav class="wrap foot-fallback" aria-label="Footer"><a href="/privacy/">Privacy policy</a><a href="/terms/">Terms of service</a><a href="/rules/">Rules of conduct</a><a href="mailto:admin@aao285.gg">admin@aao285.gg</a></nav>
+</footer>
+<script src="/lang.js?v=202611032350" defer></script>
+<script src="/footer.js?v=202611052100" defer></script>
+<script src="/legal.js?v=202611032350" defer></script>
+</body>
+</html>

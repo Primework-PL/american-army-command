@@ -408,3 +408,11 @@ body:not(.tracker-page) .glass.panel{padding:20px 22px}
 .phone-hint{border-radius:var(--s2-win)}
 .phone-hint-go{border-radius:var(--s2-btn)}
 @media (max-width:720px){.foot-contact{border-radius:var(--s2-win)}}
+
+/* /sources/: the LGPL source mirror table */
+.legal-doc .src-table{width:100%;border-collapse:collapse;margin:12px 0 18px;font-size:14px}
+.legal-doc .src-table th,.legal-doc .src-table td{padding:8px 10px;border-bottom:1px solid rgba(255,255,255,.1);text-align:left;vertical-align:top}
+.legal-doc .src-table th{color:var(--muted,#9aa0a6);font-weight:600;font-size:12px;letter-spacing:.04em;text-transform:uppercase}
+.legal-doc .src-table code{font-size:11px;word-break:break-all}
+.legal-doc .src-table td:nth-child(2){white-space:nowrap}
+@media (max-width:720px){.legal-doc .src-table thead{display:none}.legal-doc .src-table tr{display:block;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.1)}.legal-doc .src-table td{display:block;border:0;padding:2px 0}}

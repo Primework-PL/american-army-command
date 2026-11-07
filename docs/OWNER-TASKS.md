@@ -80,7 +80,7 @@ changes. Verify normal and compact sizes, long names/full rosters, cards near sc
 | 20 | Phones: SF Snake Plain / Interdiction stop with "Guest allocator exhausted" | MAC | **todo** | Memory budget on phones; desktop is fine. |
 | 21 | Ranked matchmaking test with real players (1v1 PC vs MAC, then 4v4/5v5) | owner + both | **owner** | "testy później" (owner). |
 | 22 | More small maps for 1v1 from the archive (Residence26P, BigRoom, Bunker, Pball, GlassKillhouse, fx_cqb_*, Breakdown, Insanity...) | MAC | **todo** | Pool Day done; same test per map. mAAp 2.5 maps (Aztec, Berg, Breakout, Rooftop, Shipment) need porting: owner decides. |
-| 23 | Wine source mirror on aao285.gg (LGPL) + KosmicKrisp driver build in CI | MAC | **todo** | Licences page already links upstream. |
+| 23 | Wine source mirror on aao285.gg (LGPL) + KosmicKrisp driver build in CI | MAC | **live** | Mirror live 7 Nov: https://aao285.gg/sources/ (wine-11.21 + .sign + the one Gcenx patch, gstreamer 1.28.1, wine-mono 11.3.0 src, kosmickrisp-dxvk commit, dxvk 2.6.2, SHA256SUMS; linked from the launcher's Licences). KosmicKrisp CI build still todo. |
 | 24 | Sand too bright on Urban Assault vs the original | owner | **owner** | Needs a screenshot from the original game. |
 | 25 | Discord invite set to never expire (QR code + links) | owner | **owner** | Current invite says 30 days. |
 | 26 | Legal pages: confirm logs 2 weeks, age 13 (16 parental), bans per account, Leavenworth line | owner | **owner** | /privacy /terms /rules. |

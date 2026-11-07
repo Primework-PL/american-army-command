@@ -3,6 +3,23 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-07 [MAC] 05:50: LGPL source mirror live (OWNER-TASKS 23) - aao285.gg/sources/
+
+- Why: the Mac runtime ships Wine 11.21 and GStreamer 1.28.1 (LGPL 2.1+); the LGPL asks us to offer the complete
+  corresponding source of what we distribute. Upstream links alone depend on other people's servers.
+- Mirror: /var/www/aao285/downloads/sources/ (scp): wine-11.21.tar.xz (46.8 MB) + .sign (winehq PGP) +
+  wine-11.21-mr11538-vulkan-portability.patch (the only patch Gcenx applies in the 11.21 macOS build, per the release
+  notes), gstreamer-1.28.1.tar.xz, wine-mono-11.3.0-src.tar.xz (306.9 MB), kosmickrisp-dxvk-f703efcde5.tar.gz (the
+  exact fork commit our x86_64 driver was built from, 120.9 MB), dxvk-2.6.2.tar.gz (SHA matches the published
+  17761876...), SHA256SUMS.txt; sha256sum -c on the VDS after upload.
+- Page: site/sources/index.html (EN + PL, legal-page template, table of files with sizes + SHA-256, what the runtime
+  contains, the LGPL rights), .src-table styles in site.css (page links site.css?v=202611070550), sitemap entry,
+  desktop/ui/licenses.html links "Our source mirror (LGPL)", mac-runtime/README.md notes the mirror and the rule:
+  every new runtime version mirrors its tarballs and updates the page. Deployed by scp (static). Screenshot checked.
+- Not mirrored: MoltenVK (Apache, not used by the game), the other Wine build dependencies (FreeType, GnuTLS, SDL2...
+  all permissive or LGPL with upstream links in the launcher's Licences page) - add them if anyone asks.
+- Still open in task 23: KosmicKrisp driver build in CI (GitHub macOS arm64 runner; recipe in mac-runtime/README.md).
+
 ## 2026-11-07 [MAC] 05:50: ghost players explained and fixed - destroyed actors stay in the object table until a map change; every scan now skips bDeleteMe (live on all four servers)
 
 - Why there were "6 controllers for 2 players" (04:10) and why the last player stayed in the roster (5 Nov, masked by

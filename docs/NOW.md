@@ -9,9 +9,8 @@ History belongs in DEVICE-LOG; this file is only "where are we right now" so a c
 
 ## MAC
 
-**05:50 (7 Nov, owner "to co tera"):** OWNER-TASKS 23 - source mirror for the Mac runtime (LGPL): wine-11.21 tarball + .sign,
-wine-mono 11.3.0 src, DXVK 2.6.2, KosmicKrisp fork commit, Gcenx build scripts -> aao285.gg/downloads/sources/ with
-SHA256SUMS and a /sources page; licences page + mac-runtime README link to the mirror. Status: downloading.
+**05:55 (7 Nov):** OWNER-TASKS 23 source mirror LIVE (aao285.gg/sources/, DEVICE-LOG [MAC] 05:50). This session is free
+for the next owner task; weapon measurement still in the other MAC session.
 
 **~05:50 (7 Nov, owner: "te do rozgrywek 1v1 ... polskie się same odpalać? ... żeby wybierało graczom najlepsze serwery
 wedle lokalizacji i informowało co to za serwer; brakuje czatu w momencie kiedy mamy mecz i wybieranie/banowanie map ...

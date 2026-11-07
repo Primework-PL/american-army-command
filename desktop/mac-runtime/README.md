@@ -22,6 +22,10 @@ The prefix is **not** in the package: the launcher makes it on the first start (
 
 ## Components (provenance and SHA-256)
 
+LGPL source mirror (OWNER-TASKS 23, 7 Nov 2026): https://aao285.gg/sources/ = /var/www/aao285/downloads/sources/ on the VDS
+(wine-11.21.tar.xz + .sign + the one Gcenx patch, gstreamer-1.28.1, wine-mono 11.3.0 src, kosmickrisp-dxvk commit tarball,
+dxvk-2.6.2, SHA256SUMS.txt). Every new runtime version: mirror the new tarballs there and update site/sources/index.html.
+
 | Component | Source | SHA-256 |
 |---|---|---|
 | wine-devel 11.21 tarball | https://github.com/Gcenx/macOS_Wine_builds/releases/download/11.21/wine-devel-11.21-osx64.tar.xz (225,612,636 B) | 9909b486657e10ab66c7279371ae1f990345b596b3b1b3a0cf21f28af24fa0ce (published, checked) |
