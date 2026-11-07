@@ -332,6 +332,12 @@ Facts established tonight (local dev server 10.88.1.69 with js console, Electron
   (ActorDirty) and +0xa4 (bActorStillInitial) for the weapon channel of stuck vs healthy right after a manual bNetDirty
   write; hook/trace the translated ReplicateActor (sub_03123b90) owner block for the weapon channel (record_entry
   trace or a temporary printf in the C) to see Top / Top->Player / Connection as the lifted code sees them.
+- 06:50 run AR: bAlwaysRelevant=true + bNetDirty on both weapons: the healthy bot's weapon keeps working, the stuck
+  bot still gets nothing. So neither relevance nor dirtiness is the gate: for that connection the weapon channel
+  emits no property bunch after its initial window whatever the actor flags say. The next step has to be a trace
+  inside the translated ReplicateActor (sub_03123b90) for the weapon channel - which exit it takes per pass (bunch
+  error, the ActorDirty/OpenAcked branch at 0x10423be6-0x10423cac, the owner block, the property loop) - i.e. a
+  temporary instrumented server build (build-wasm.py on the MAC), not more poking from the js console.
 - Workaround ideas if the root cause stays open: have the server re-give the weapon (new actor) when a weapon stays
   pending > 2 s (untested), or ship the owner-gated values by a reliable RPC the client applies itself.
 - Dev server D 10.88.1.69 left running (watchers off); batch C results in scratch batch.log (C1,C5 healthy; C2,C6-C8

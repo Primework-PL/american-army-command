@@ -77,8 +77,8 @@ the two MAC sessions do not run the same investigation twice; the weapon work st
 **06:40 (7 Nov):** weapon investigation: see DEVICE-LOG [MAC] 06:40 - package innocent, no packet loss, owner chain
 and links correct from the first spawn sample; the translated server evaluates the weapon's bNetOwner as false for a
 stuck connection inside the initial replication window (pawn true), and afterwards the weapon channel sends nothing
-even when dirty. Next: sample channel ActorDirty/bActorStillInitial (+0x98/+0xa4) stuck vs healthy; trace the lifted
-ReplicateActor owner block (Top / Player / Connection) for the weapon channel. Workaround candidates listed there.
+even when dirty. 06:50: bAlwaysRelevant + bNetDirty on a stuck weapon changes nothing either. Next: instrumented server build
+(trace which exit the translated ReplicateActor takes per pass for the weapon channel), see DEVICE-LOG 06:50. Workaround candidates listed there.
 Launcher self-update on macOS DONE and live (0.3.5 mac); owner's Mac game files pointed at the complete folder.
 
 ## PC
