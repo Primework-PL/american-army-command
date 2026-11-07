@@ -16,7 +16,7 @@ Environment=AAC_PUBLIC_PORT_BASE=1726
 Environment=AAC_CONTROL_PORT=18806
 Environment=AAC_TIME_LIMIT=10
 Environment=AAC_ADMIN_NO_PLAYER_FLAG=1
-ExecStart=/usr/bin/node --stack-size=48000 aa-server.mjs --map Urban_Assault --name "AAO285.gg | Scoreboard Preview"
+ExecStart=/usr/bin/node --stack-size=48000 aa-server.mjs --map Urban_Assault --name "AAO285.gg | Dev"
 Restart=on-failure
 RestartSec=5
 NoNewPrivileges=yes
