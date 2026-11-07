@@ -3,6 +3,26 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-07 [MAC] 05:40: LiveKit "high cpu load" explained - it is the game servers reloading after each deploy restart, not voice
+
+- Owner (05:15 open item): LiveKit logged "high cpu load" 0.94-0.99 on the VDS; measure before voice goes public.
+- livekit-server (pid 37121, up 5 h 16 min) used 37 s of CPU in total = 0.1 %, RSS 80 MB. The message comes from
+  hwstats/cpu.go: LiveKit samples the WHOLE machine's CPU ratio once a minute and logs when it is above 0.9; it is
+  informational (single node, no node selector / limits in our config), it does not drop or refuse anything.
+- All 14 lines come in pairs at exactly the minutes aac-launcher was restarted (00:15, 00:27, 00:44, 01:16, 04:53 -
+  the night's deploys). Every restart also restarts aac-game@pl1, aac-game@pl2, aac-dm-preview and aac-score-preview
+  (PartOf), so 4 dedicated servers load Urban_Assault / SFSnakePlain at the same time on 4 vCPUs: 100 % for 1-2 min,
+  then quiet (load 0.3-0.6 the rest of the time, 92 % idle at 05:31 with pl1/pl2 up). No voice room was open at
+  those minutes (rooms seen: 05:03-05:15, the vtest sessions, no cpu line then).
+- Also seen at 04:53:07: aac-dm-preview exits once with "Relay ws://127.0.0.1:8767/net not reachable" because it starts
+  in the same second as aac-launcher; systemd restarts it (Restart=) and it is running now - cosmetic.
+- Verdict: nothing to fix in LiveKit; voice can go to the public servers. Nice-to-have for the PC / owner (systemd on
+  the VDS, needs root writes): stagger the game servers after a launcher restart so the 4 map loads do not overlap
+  (and voice does not jitter during a deploy): drop-ins `ExecStartPre=/bin/sleep N` with N = 0 / 20 / 40 / 60 for
+  pl1 / pl2 / dm-preview / score-preview, or `After=aac-launcher.service` + `ExecStartPre=/opt/aac/bin/wait-relay`
+  (curl loop on 127.0.0.1:8767/net) which also removes the dm-preview start race. Restarts remain
+  /opt/aac/bin/aac-safe-restart only.
+
 ## 2026-11-07 [MAC] 05:10: Linux launcher 0.3.6 live - starts on a fresh Ubuntu 24.04, updates itself, tested in a Linux VM
 
 Owner (04:10): "wykonaj optymalizacje i napraw aby nasze AAO285 dzialalo na linux ... testy launchera i browsera w launcherze".
