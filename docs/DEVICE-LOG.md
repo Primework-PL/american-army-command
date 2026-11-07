@@ -167,6 +167,14 @@ Method (all local, dev aa-server with a js console + Electron bots through the l
 - Also seen: the server keeps HumanControllers + pawns of players kicked "connection lost (timed out)" (ghosts; 6
   controllers with 2 players on); a match on an idle dev server ends after the rounds and new bots then land in
   GameEnded (restart the dev server before a test series).
+- 05:10 update: batch with the GUARD: B1-B4 both bots stuck even after the channel reopen (so a fresh initial bunch
+  gives the same result in that phase), B5 both healthy, L1 both healthy. The phases follow the Mac's load: the other MAC
+  session's VM + builds push the load average to 25-31; at load 12 bots are healthy, at 25+ stuck or unable to join at
+  all (L2: no controller after 200 s). New hypothesis to measure: under load, datagrams server -> client are lost in
+  the Node/relay path and the translated server does not re-send the lost unreliable property bunch (weapon statics
+  are sent once, pawn props keep changing and come again). Probe op 'loss' (packet-id gaps, source port 1716) is in
+  worker-probe-weapon.js; first clean measurement still to be taken when the machine is quiet (the first attempt was
+  polluted by other local servers' datagrams, the second could not join). Guard still installed on the dev server D.
 - Uncommitted: work/input-probe/virtual-network.mjs has the capture/drop debug knobs (AAC_UDP_CAPTURE,
   AAC_UDP_DROP_EVERY, __aacUdpStats) - revert or keep behind the globals before any deploy.
 

@@ -42,10 +42,11 @@ the two MAC sessions do not run the same investigation twice; the weapon work st
 
 **04:10 (7 Nov):** weapon investigation: root-cause narrowed to the server never emitting the bNetOwner part of the
 weapon's property replication for some connections (wire-level proof, DEVICE-LOG [MAC] 04:10); package innocent.
-Running: batch of 6 two-bot runs with the channel-reopen GUARD on the dev server (10.88.1.3, js console
-scratch ab/cmd-D.txt). Next: read batch.log - if reopened weapons come back Idle, put the guard into aa-server.mjs
-(game-ui-state-like tick: weapons pending > 3 s -> RemoteRole 0 then 2) as the fix for players now, and keep digging
-for why the translated server skips the bNetOwner evaluation for that connection.
+05:10: the channel-reopen guard does NOT fix a stuck weapon; stuck/healthy phases follow the Mac's load (the other
+session's VM: load 25-31 = stuck or no join, load 12 = healthy). PAUSED until the machine is quiet. Next: measure
+packet-id gaps server -> client (probe op 'loss', port 1716) in a healthy and a stuck phase; if loss shows, find the
+drop point (udp relay in serve-isolated / Node link) and check the translated server's NAK re-send of unreliable
+property bunches (weapon statics are sent once). Dev server D 10.88.1.3 still up with the guard.
 Launcher self-update on macOS is DONE and live (0.3.5 mac); owner's Mac game files pointed at the complete folder.
 
 ## PC
