@@ -3,6 +3,18 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-07 [MAC] task 36 measurement 2: one object-table walk costs ~1.5 ms, a GETALL ~5 ms (local dev server) - the per-second scans are cheap, the tracker's 17 GETALLs were the stall
+
+- Local dev server (scratch aa-server-dev.mjs with its `js` console, Urban Assault, no players, Mac): liveObjects
+  PlayerReplicationInfo 1.3 ms, HumanController 1.1, GameInfo 1.1, AAOGameState 1.7, Pawn 1.7, LevelInfo 2.6 ms;
+  `GETALL PlayerReplicationInfo PlayerName` 5.4 ms; a walk reading a property of all 3051 actors 24 ms.
+- So the server's per-second scans (honor+badge now one walk, autoTeam, roster every 2 s, game UI 3 walks per 250 ms)
+  cost about 25 ms per second on the main thread - no hitch. The tracker report's 17 GETALLs (~90 ms here, ~120 ms on
+  the VDS) were the only stall; replaced earlier today. Honor and badge sync merged into one walk (commit "Server: honor
+  and badge sync share one object-table walk"), not deployed yet - goes with the next server deploy.
+- Next for task 36 once a tracked round happened: read the slow-frame lines of that session (expect none at the 15 s
+  cadence) and then the client side (ConfiguredInternetSpeed, MaxClientRate 20000, 64 ticks) with a bot hit test.
+
 ## 2026-11-07 [MAC] 09:20: browser renderer performance - 60 -> 97 fps (WebGPU) and 60 -> 94 fps (WebGL2), live (b92499d)
 
 - Owner (7 Nov): "zoptymalizuj całkowicie grę na telefony ... prześledź cały silnik grafiki GPU ... więcej fps".

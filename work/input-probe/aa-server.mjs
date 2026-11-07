@@ -234,9 +234,13 @@ const lookupHonor=name=>{const hit=honorCache.get(name);if((hit&&Date.now()-hit.
   if(Number.isFinite(level)&&level>=0)honorCache.set(name,{level:Math.round(level),badge:d?.badge||null,at:Date.now()});else if(hit)hit.at=Date.now();})
   .catch(()=>{}).finally(()=>honorPending.delete(name));};
 const priDiag=new Map();
+// One walk of the object table a second for honor AND badge (7 Nov 2026: they were two; every walk is ~10 ms on the
+// main thread between ticks). Destroyed PRIs (bDeleteMe) are skipped.
+const badgeSyncOn=process.env.AAC_BADGE_SYNC!=='0';
 const honorSync=()=>{if(!session?.liveObjects)return;
- for(const pri of session.liveObjects('PlayerReplicationInfo',['PlayerName','_iTrust'])){const name=String(pri.values.PlayerName||'').trim();
-  if(!name||/^Entry\./i.test(pri.path)||pri.values._iTrust===undefined)continue;lookupHonor(name);const want=honorCache.get(name)?.level;
+ for(const pri of session.liveObjects('PlayerReplicationInfo',['PlayerName','_iTrust','_Group','bDeleteMe'])){const name=String(pri.values.PlayerName||'').trim();
+  if(!name||pri.values.bDeleteMe||/^Entry\./i.test(pri.path)||pri.values._iTrust===undefined)continue;lookupHonor(name);const want=honorCache.get(name)?.level;
+  if(badgeSyncOn)badgeSync(pri,name);
   // Diagnostics (owner, 5 Nov 2026: "I see the others in the Score table but not myself"): what the stock scoreboard reads,
   // logged at join and when it changes.
   try{const d=session.readProperties(pri.address,['_Group','bAdmin','bIsSpectator','bOnlySpectator','bIsBot','Team','bWaitingPlayer','bOutOfLives','bReadyToPlay']);
@@ -269,12 +273,10 @@ const badgeGroup=hit=>{const b=hit?.badge,role=b?.role||'';
  const key=b?.dev?'dev':role==='owner'?'owner':/^(game_admin|head_admin)$/.test(role)?'admin':/^(moderator|chat_mod)$/.test(role)?'mod':'rank';
  if(key in badgeGroups)return badgeGroups[key];if(key!=='dev'&&key!=='owner'&&'rank' in badgeGroups)return badgeGroups.rank;
  return rankGroup(hit?.level,key==='dev'||key==='owner');};
-const groupSync=()=>{if(!session?.liveObjects)return;
- for(const pri of session.liveObjects('PlayerReplicationInfo',['PlayerName','_Group'])){const name=String(pri.values.PlayerName||'').trim();
-  if(!name||/^Entry\./i.test(pri.path)||pri.values._Group===undefined)continue;const hit=honorCache.get(name);if(!hit)continue;
-  const want=badgeGroup(hit);if(pri.values._Group===want)continue;const r=session.writeProperty(pri.address,'_Group',want);
-  if(r.ok)log(`badge: ${name} group ${pri.values._Group} -> ${want}`);else log(`badge: ${name}: ${r.error}`);}};
-if(process.env.AAC_HONOR_SYNC!=='0'&&process.env.AAC_BADGE_SYNC!=='0')setInterval(()=>{if(!playersActive())return;try{groupSync();}catch(e){log('badge: '+e.message);}},1000).unref?.();
+// called from honorSync's walk for every live PRI (pri.values: PlayerName, _iTrust, _Group)
+function badgeSync(pri,name){if(pri.values._Group===undefined)return;const hit=honorCache.get(name);if(!hit)return;
+ const want=badgeGroup(hit);if(pri.values._Group===want)return;const r=session.writeProperty(pri.address,'_Group',want);
+ if(r.ok)log(`badge: ${name} group ${pri.values._Group} -> ${want}`);else log(`badge: ${name}: ${r.error}`);}
 
 // Live players, read from the engine's own objects (between ticks): every HumanController of the running level with
 // its PlayerReplicationInfo (name, team, honor _iTrust, match counters _cumKills/_cumDeaths/_cumTotal) and team state.
