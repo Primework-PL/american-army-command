@@ -2225,7 +2225,13 @@ function gameDisplayChange(a,b){if(!gameRunning||MOBILE)return;
  if(String(a.displayMode)!==String(b.displayMode)){
   if(b.displayMode==='fullscreen'&&!document.fullscreenElement){try{const r=$('#game').requestFullscreen?.();r?.catch?.(()=>toast(t('fsBlocked')));}catch{toast(t('fsBlocked'));}}
   else if(b.displayMode!=='fullscreen'&&document.fullscreenElement)document.exitFullscreen?.().catch(()=>{});}
- if(String(a.resolution)!==String(b.resolution))toast(t('resNextJoin',{r:b.resolution==='ini'?t('from_armyops_ini'):String(b.resolution).replace('x',' × ')}));}
+ // Resolution: since 7 Nov 2026 (OWNER-TASKS 34) the engine's own SETRES runs through the player's viewport (p:setres),
+ // the D3D9 Reset rebuilds the back buffer and the SIZE message confirms it within a few frames; "From ArmyOps.ini" or
+ // a size the engine did not take (above the virtual display) still waits for the next join.
+ if(String(a.resolution)!==String(b.resolution)){const res=b.resolution==='ini'?'':resolveRes(b.resolution),m=/^(\d{3,4})x(\d{3,4})$/.exec(res),label=b.resolution==='ini'?t('from_armyops_ini'):String(res).replace('x',' × ');
+  if(m&&worker){worker.postMessage({kind:'exec',command:`p:setres ${m[1]}x${m[2]}x32`,id:Date.now()});setTimeout(()=>{if(gameRunning)toast(gameSize.width===+m[1]&&gameSize.height===+m[2]?t('resLive',{r:label}):t('resNextJoin',{r:label}));},3000);}
+  else toast(t('resNextJoin',{r:label}));}}
+Object.assign(EXTRA,{resLive:{en:'Resolution {r}.',pl:'Rozdzielczość {r}.',de:'Auflösung {r}.',nl:'Resolutie {r}.',cs:'Rozlišení {r}.',hr:'Razlučivost {r}.',es:'Resolución {r}.',fr:'Résolution {r}.'}});
 // The game's own Display page (Esc > Settings > Game's own settings > Video): a new resolution there runs the original
 // SetRes, which in the browser keeps the size the engine started with (the page then offers "Accept these settings?"
 // and restores). The launcher says where the resolution is set instead of leaving the player guessing.

@@ -13,8 +13,8 @@ History belongs in DEVICE-LOG; this file is only "where are we right now" so a c
 engine): the game's own Display page and `setres` keep the old size because the released IDirect3D9 answers "0 modes".
 Status: DONE and deployed (DEVICE-LOG [MAC] 10:40): in-game resolution page switches live, launcher setting follows.
 10:55: follow-up in progress: `p:setres` now goes through the viewport's virtual Exec (UWindowsViewport::Exec, where SETRES
-lives; test-core.mjs) and launcher Settings > Video > Resolution over a running game applies at once (launcher.js). Status:
-headless tests running (console2 + overlay). Waits for the owner: a try on the Mac.
+lives; test-core.mjs) and launcher Settings > Video > Resolution over a running game applies at once (launcher.js). Status: DONE,
+deployed (DEVICE-LOG [MAC] 11:10). Waits for the owner: a try on the Mac (game page and launcher Settings).
 
 **09:50 (7 Nov, owner: "bierz punkt 3 i testuj sam te aplikacje, zrób jakąś maszynę"):** MAC: renderer round 2 (lights
 block out of the per-draw uniform, display-paced frames on phones) + a phone test bench on the MAC: Android emulator

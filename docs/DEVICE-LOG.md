@@ -45,6 +45,22 @@ Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or
      `aac-safe-restart aac-launcher --wait` (matchmaking.py), chown aac.
 - Local game root (Codex dir) keeps the 11 maps + briefings; the fx_cqb files were removed again.
 
+## 2026-11-07 [MAC] 11:10: task 34 follow-up: launcher Settings > Resolution over a running game applies at once (browser engine, live)
+
+- Why `setres` did nothing: the host's `p:` route called UViewport::Exec directly; SETRES / TOGGLEFULLSCREEN live in
+  UWindowsViewport::Exec (WinDrv), the vtable function of the player's FExec sub-object (+0x3c). test-core.mjs now calls
+  that vtable Exec (what the in-game console and the game's own Display page do), falling back to UViewport::Exec.
+- launcher.js gameDisplayChange: a Resolution change in Settings > Video while playing sends `p:setres WxHx32` and
+  confirms with the SIZE message after 3 s (toast "Resolution W x H"); otherwise the old "next join" text. "From
+  ArmyOps.ini" still waits for the next join. Window / Fullscreen unchanged (browser Fullscreen API).
+- Tests (headless Chrome, local launcher, free roam Urban Assault, WebGPU): console2 - `p:setres 1280x720x32f` ->
+  1280x720, `1600x900x32w` -> 1600x900, `3024x1964` -> 1920x1080 (clamped to the virtual display), no stop, 72-108 fps.
+  overlay - launcher Settings 1920x1080+fullscreen, 1280x720+window, 1024x768+fullscreen: each applied within 3 s,
+  picture correct (4:3 letterboxed), rejoin at the saved 1024x768 fullscreen. The scenario's 4th step (2560x1600) is not
+  offered on the 1600x1000 headless screen (as designed), so the old pass rule reports FAIL - not a defect.
+- Deployed by scp (test-core.mjs, launcher.js; static, no restart). Owner on the Mac: Settings > Video > Resolution
+  while playing, Save - the picture should switch at once.
+
 ## 2026-11-07 [MAC] 10:40: task 34, browser engine (macOS / Linux / web): the game's own resolution page now really switches (live)
 
 - Cause: D3D9Drv's SetRes enumerates display modes on the IDirect3D9 it has already Released; since 4 Nov that object

@@ -96,11 +96,11 @@ What happens now:
 |---|---|
 | Saved ini with another renderer / viewport manager / broken viewport sizes | fixed silently: `settings_policy.compat_files` when an account saves ini files and for every stored account when the server starts (accounts.py); `game-ini.mjs compatIni` on the ini the engine starts with (test-core.mjs), logged as `[launcher] ArmyOps.ini [Engine.Engine] RenderDevice=... -> D3D9Drv.D3D9RenderDevice` |
 | Launcher Settings over the game: Window / Fullscreen | applies at once with the browser Fullscreen API (inside the Save click); the engine keeps its own fullscreen mode on the virtual display |
-| Launcher Settings over the game: Resolution | saved, message "The game switches to W × H the next time you join" (the back buffer size is set when the engine starts) |
+| Launcher Settings over the game: Resolution | since 7 Nov 2026: applied at once (`p:setres WxHx32` through the viewport's own Exec, D3D9 Reset rebuilds the back buffer), toast "Resolution W × H"; sizes above the virtual display are clamped by the engine; "From ArmyOps.ini" waits for the next join |
 | Resolution above 1920x1080 at the next start | the virtual display grows to the ini's FullscreenViewportX/Y, the mode is offered, the game starts at that size |
 | Game's own Display page: Full Screen unchecked | SetRes runs fullscreen (the browser engine has no window mode, logged `[launcher] SetRes ... windowed -> fullscreen`); the game shows "Accept these settings?" and restores |
 | Game's own Display page: another resolution | since 7 Nov 2026 (OWNER-TASKS 34): the released adapter still answers the mode queries, SetRes runs the device Reset, the engine really switches (SIZE message, canvas aspect follows); the game's "Accept these settings?" (Keep / Restore, 10 s) works; a size the game keeps is saved into the launcher's Resolution setting 12 s later (toast "saved for the next join as well") |
-| Console `setres WxH[f|w]`, `fullscreen`, `set ini:Engine.Engine.RenderDevice D3DDrv...` | no effect on the running game, no stop; a saved RenderDevice is fixed at the next start |
+| Console `p:setres WxHx32[f|w]` | switches at once (7 Nov 2026; the engine-level `setres` without `p:` is not a UGameEngine command and does nothing). `fullscreen` / `set ini:...RenderDevice D3DDrv` still no effect, no stop; a saved RenderDevice is fixed at the next start |
 | Console `relaunch` | `ShellExecuteW` is not emulated: the console command fails, the game keeps running |
 | Fullscreen button / F11 while playing | browser fullscreen only; the canvas scales, the engine is not touched |
 | Engine silent for 90 s while starting | loading card: "The game is not responding" + Cancel (production had many reports stuck at RUNNING) |
