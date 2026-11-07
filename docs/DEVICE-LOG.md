@@ -3,6 +3,15 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-07 [MAC] 09:50: launcher Downloads text from latest.json + stable.json (live); download page checked in Chrome
+
+- launcher.js liveDownloadMeta(): "Windows v0.3.4 118 MB · macOS v0.3.5 113 MB · Linux v0.3.6 122 MB" is built from
+  latest.json (versions) and stable.json (sizes of the stable files) when the Downloads tab opens; PROJECT_LINKS
+  desktopLauncherMeta stays as the fallback text and no longer needs editing per release.
+- aao285.gg/download in Chrome: Windows 10/11 and Windows XP-8 cards both offer AAO285 Launcher.zip (0.3.4 / Classic
+  0.2.0, 118 MB), macOS 0.3.5 113 / 120 MB, Linux 0.3.6 122 MB (.AppImage); no console errors.
+- Backend: BrokenPipeError tracebacks silenced (Handler.handle), committed and on the VDS, active at the next restart.
+
 ## 2026-11-07 [MAC] 09:40: stable download names now follow latest.json by themselves (backend loop); Linux stable link is an .AppImage
 
 - work/input-probe/stable_downloads.py = the stable-names logic as a module; serve-isolated.py (user aac, owner of
