@@ -150,7 +150,7 @@
     // installer and the Classic launcher for XP-8), so download counts and file reputation add up. stable.json
     // (deploy/downloads/stable-downloads.py) carries the SHA-256 of the combined zip; the others come from latest.json.
     const st = await fetch('/downloads/stable.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null);
-    const url = { win: `${BASE}AAO285-Launcher.zip`, xp: `${BASE}AAO285-Launcher.zip`, mac: `${BASE}AAO285-Launcher-macOS.zip`, macIntel: `${BASE}AAO285-Launcher-macOS-Intel.zip`, linux: `${BASE}AAO285-Launcher-Linux.zip`, android: j.android };
+    const url = { win: `${BASE}AAO285-Launcher.zip`, xp: `${BASE}AAO285-Launcher.zip`, mac: `${BASE}AAO285-Launcher-macOS.zip`, macIntel: `${BASE}AAO285-Launcher-macOS-Intel.zip`, linux: BASE + (st?.linux?.name || 'AAO285-Launcher-Linux.AppImage'), android: j.android };
     for (const [f, p] of Object.entries(P)) {
       if (!/^https:\/\/aao285\.gg\/downloads\//.test(url[f] || '')) continue;
       const lz = (f === 'win' || f === 'xp') ? st?.launcherZip : null;

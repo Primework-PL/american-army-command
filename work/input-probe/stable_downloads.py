@@ -33,12 +33,18 @@ def run(D=DEFAULT_DIR,log=print):
             p=os.path.join(D,'AAO285-Launcher.zip');out['launcherZip']={'sha256':sha(p),'size':os.path.getsize(p),'winVersion':wv,'xpVersion':xv,'winExe':win,'xpExe':xp,'at':int(time.time())};changed=True
             acts.append(f'built AAO285-Launcher.zip {wv} {xv}')
     else:acts.append(f'win or xp file missing in latest.json / on disk: {win} {xp}')
-    for key,name,ver,shakey in (('mac','AAO285-Launcher-macOS.zip','macVersion','macSha256'),('macIntel','AAO285-Launcher-macOS-Intel.zip','macVersion','macIntelSha256'),('linux','AAO285-Launcher-Linux.zip','linuxVersion','linuxSha256')):
-        f=base(L.get(key));p=os.path.join(D,name)
+    # the Linux file is a .AppImage (0.3.6+) or a .zip: the stable name keeps the file's own extension, the other
+    # variant is removed (7 Nov 2026: a .zip name served an AppImage); stable.json 'name' tells the page which one exists
+    for key,stem,ver,shakey in (('mac','AAO285-Launcher-macOS','macVersion','macSha256'),('macIntel','AAO285-Launcher-macOS-Intel','macVersion','macIntelSha256'),('linux','AAO285-Launcher-Linux','linuxVersion','linuxSha256')):
+        f=base(L.get(key))
         if not f or not os.path.exists(os.path.join(D,f)):continue
-        if os.path.islink(p) and os.readlink(p)==f and (old.get(key) or {}).get('file')==f:continue
+        ext='.AppImage' if f.lower().endswith('.appimage') else '.zip';name=stem+ext;p=os.path.join(D,name)
+        for other in ('.zip','.AppImage'):
+            q=os.path.join(D,stem+other)
+            if other!=ext and os.path.islink(q):os.remove(q);changed=True;acts.append(f'removed {stem+other}')
+        if os.path.islink(p) and os.readlink(p)==f and (old.get(key) or {}).get('file')==f and (old.get(key) or {}).get('name')==name:continue
         if os.path.lexists(p):os.remove(p)
-        os.symlink(f,p);out[key]={'file':f,'version':L.get(ver,''),'sha256':L.get(shakey,''),'size':os.path.getsize(os.path.join(D,f))};changed=True;acts.append(f'linked {name} -> {f}')
+        os.symlink(f,p);out[key]={'file':f,'name':name,'version':L.get(ver,''),'sha256':L.get(shakey,''),'size':os.path.getsize(os.path.join(D,f))};changed=True;acts.append(f'linked {name} -> {f}')
     if changed or not old:
         t=os.path.join(D,'.stable.json.tmp');json.dump(out,open(t,'w'),indent=1);os.chmod(t,0o644);os.replace(t,os.path.join(D,'stable.json'));acts.append('stable.json written')
     for a in acts:log('stable downloads: '+a)
