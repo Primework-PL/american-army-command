@@ -9,6 +9,14 @@ History belongs in DEVICE-LOG; this file is only "where are we right now" so a c
 
 ## MAC
 
+**06:30 (7 Nov, owner: "zoptymalizuj całkowicie grę na telefony ... prześledź cały silnik grafiki GPU ... więcej fps"):** MAC:
+full audit of the browser renderer path (d3d-device → d3d-webgpu / d3d-geometry, worker frame loop, phone presets).
+Baseline (headless Chrome, Urban Assault spawn view, 411 draws/frame): 60 fps WebGPU and WebGL2, worker time =
+46 % engine wasm, ~40 % emulation JS (callSlot 7.7 %, clock 7 %, webgpu draw 12 %, entry trace 8 %). Plan: cut the
+per-call / per-draw JS (dispatch tables, cached payloads, state dedup, numeric keys), shader variants without
+`discard` (early-Z on phone GPUs), mediump WebGL2, vsync-paced frame limiter, dirty-range buffer uploads, DXT decode
+without BigInt (iPhone), stronger Battery/Balanced ini cuts. Status: coding.
+
 **05:55 (7 Nov):** OWNER-TASKS 23 source mirror LIVE (aao285.gg/sources/, DEVICE-LOG [MAC] 05:50). This session is free
 for the next owner task; weapon measurement still in the other MAC session.
 
