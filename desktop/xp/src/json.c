@@ -15,9 +15,9 @@ static void put(char **o,size_t *n,size_t *c,unsigned v){char b[4];int k=0;
 static unsigned hex4(const char *p){unsigned v=0;int i;for(i=0;i<4;i++){char c=p[i];v<<=4;v|=c>='a'?c-'a'+10:c>='A'?c-'A'+10:c-'0';}return v;}
 static const char *str(const char *p,char **out){size_t n=0,c=16;char *o=malloc(c);p++;
  while(*p&&*p!='"'){unsigned v=(unsigned char)*p++;
-  if(v=='\\'){char e=*p++;switch(e){case 'n':v='\n';break;case 't':v='\t';break;case 'r':v='\r';break;case 'b':v='\b';break;case 'f':v='\f';break;
+  if(v=='\\'){char e=*p++;if(!e){free(o);return NULL;}/* text ends in a lone backslash */switch(e){case 'n':v='\n';break;case 't':v='\t';break;case 'r':v='\r';break;case 'b':v='\b';break;case 'f':v='\f';break;
    case 'u':if(strlen(p)<4){free(o);return NULL;}v=hex4(p);p+=4;
-    if(v>=0xD800&&v<0xDC00&&p[0]=='\\'&&p[1]=='u'){unsigned lo=hex4(p+2);if(lo>=0xDC00&&lo<0xE000){v=0x10000+((v-0xD800)<<10)+(lo-0xDC00);p+=6;}}break;
+    if(v>=0xD800&&v<0xDC00&&p[0]=='\\'&&p[1]=='u'&&strlen(p)>=6){unsigned lo=hex4(p+2);if(lo>=0xDC00&&lo<0xE000){v=0x10000+((v-0xD800)<<10)+(lo-0xDC00);p+=6;}}break;
    default:v=(unsigned char)e;}
    put(&o,&n,&c,v);}
   else{if(n+2>c){c*=2;o=realloc(o,c);}o[n++]=(char)v;}}

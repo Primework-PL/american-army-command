@@ -63,14 +63,14 @@ void *img_data_uri(const char *uri){
  if(!uri||strncmp(uri,"data:",5)||!(b=strstr(uri,";base64,")))return NULL;b+=8;n=strlen(b);d=malloc(n*3/4+4);
  for(i=0;i<n;i++){char c=b[i];int x;if(c>='A'&&c<='Z')x=c-'A';else if(c>='a'&&c<='z')x=c-'a'+26;else if(c>='0'&&c<='9')x=c-'0'+52;else if(c=='+'||c=='-')x=62;else if(c=='/'||c=='_')x=63;else continue;
   v=(v<<6)|x;bits+=6;if(bits>=8){bits-=8;d[k++]=(unsigned char)((v>>bits)&255);}}
- if(k){m=GlobalAlloc(GMEM_MOVEABLE,k);memcpy(GlobalLock(m),d,k);GlobalUnlock(m);if(CreateStreamOnHGlobal(m,TRUE,&s)==S_OK){GdipCreateBitmapFromStream(s,&img);s->lpVtbl->Release(s);}}
+ if(k&&(m=GlobalAlloc(GMEM_MOVEABLE,k))!=NULL){void *q=GlobalLock(m);if(q){memcpy(q,d,k);GlobalUnlock(m);if(CreateStreamOnHGlobal(m,TRUE,&s)==S_OK){GdipCreateBitmapFromStream(s,&img);s->lpVtbl->Release(s);}else GlobalFree(m);}else GlobalFree(m);}
  free(d);return img;}
 void img_free(void *img){if(img)GdipDisposeImage(img);}
-int img_size(void *img,UINT *w,UINT *h){if(!img)return 0;GdipGetImageWidth(img,w);GdipGetImageHeight(img,h);return *w>0&&*h>0;}
+int img_size(void *img,UINT *w,UINT *h){*w=*h=0;if(!img)return 0;GdipGetImageWidth(img,w);GdipGetImageHeight(img,h);return *w>0&&*h>0;}
 
 /* cover-fit into x,y,w,h with rounded corners (radius 0: square); the darker veil on top makes text readable */
 void img_draw(HDC dc,void *img,int x,int y,int w,int h,int radius){
- void *g,*p=NULL;UINT iw,ih;int sx,sy,sw,sh;if(!img_size(img,&iw,&ih)||w<2||h<2)return;
+ void *g,*p=NULL;UINT iw=0,ih=0;int sx,sy,sw,sh;if(!img_size(img,&iw,&ih)||w<2||h<2)return;
  if(GdipCreateFromHDC(dc,&g))return;GdipSetSmoothingMode(g,4);GdipSetPixelOffsetMode(g,4);GdipSetInterpolationMode(g,7);
  if(radius>0){int d=radius*2;GdipCreatePath(0,&p);GdipAddPathArcI(p,x,y,d,d,180,90);GdipAddPathArcI(p,x+w-d-1,y,d,d,270,90);GdipAddPathArcI(p,x+w-d-1,y+h-d-1,d,d,0,90);GdipAddPathArcI(p,x,y+h-d-1,d,d,90,90);GdipClosePathFigure(p);GdipSetClipPath(g,p,0);}
  if((double)w/h>(double)iw/ih){sw=iw;sh=(int)((double)iw*h/w);sx=0;sy=(ih-sh)/2;}else{sh=ih;sw=(int)((double)ih*w/h);sy=0;sx=(iw-sw)/2;}

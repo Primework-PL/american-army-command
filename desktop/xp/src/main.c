@@ -65,7 +65,7 @@ static const WCHAR *TABS_PL[6]={L"OBRAZ",L"DŹWIĘK",L"STEROWANIE",L"GRA I SIEĆ
 static void set_defaults(void){strcpy(sv[S_DISPLAY],"auto");strcpy(sv[S_RES],"auto");strcpy(sv[S_TEX],"high");strcpy(sv[S_NET],"standard");
  nv[S_BRIGHT]=nv[S_CONTRAST]=nv[S_GAMMA]=1;nv[S_MASTER]=nv[S_EFFECTS]=nv[S_MUSIC]=1;nv[S_SENS]=3;nv[S_INVERT]=0;}
 static void settings_from(json *s){int i;if(!s)return;for(i=0;i<S_N;i++){json *v=json_get(s,SKEY[i]);if(!v)continue;
- if(v->type==J_STR)snprintf(sv[i],sizeof sv[i],"%s",v->s);else if(v->type==J_NUM||v->type==J_BOOL)nv[i]=v->num;}}
+ if(v->type==J_STR)snprintf(sv[i],sizeof sv[i],"%s",v->s);else if(v->type==J_NUM||v->type==J_BOOL){double d=v->num;if(d!=d||d<-1e6||d>1e6)continue;/* a mad account value must not overflow the ini / display buffers */nv[i]=d;}}}
 
 static void save_settings(void);
 static void hide_bug_edits(void);
@@ -92,7 +92,7 @@ static void native_settings(game_start *g){const char *W="WinDrv.WindowsClient",
  if(strcmp(sv[S_TEX],"high")){const char *lv=!strcmp(sv[S_TEX],"medium")?"Lower":"Low";const char *k[6]={"TextureDetailInterface","TextureDetailTerrain","TextureDetailWeaponSkin","TextureDetailPlayerSkin","TextureDetailWorld","TextureDetailRenderMap"};for(i=0;i<6;i++)push(g,0,W,k[i],lv);}
  /* always written: the account holds what the game had last time (settings_from_game reads the game's changes back) */
  sprintf(t,"%.6f",cl(nv[S_MASTER]*nv[S_EFFECTS],0,1));push(g,0,A,"SoundVolume",t);sprintf(t,"%.6f",cl(nv[S_MASTER]*nv[S_MUSIC],0,1));push(g,0,A,"MusicVolume",t);
- sprintf(t,"%.6f",nv[S_SENS]);push(g,1,"Engine.PlayerInput","MouseSensitivity",t);
+ snprintf(t,sizeof t,"%.6f",cl(nv[S_SENS],0.01,100));push(g,1,"Engine.PlayerInput","MouseSensitivity",t);
  push(g,1,"Engine.PlayerInput","bInvertMouse",nv[S_INVERT]?"True":"False");
  if(strcmp(sv[S_NET],"standard"))push(g,1,"Engine.Player","ConfiguredInternetSpeed",!strcmp(sv[S_NET],"high")?"20000":"10000");}
 
@@ -270,9 +270,9 @@ static void files_panel(HDC dc,int x,int y,int w,int h){
   ui_round(dc,x+20,py,pw,6,3,0xFF08090B,0);if(f>0)ui_round(dc,x+20,py,(int)(pw*f)<6?6:(int)(pw*f),6,3,A_GOLD,0);
   if(g_inst.running){WCHAR pc[16];_snwprintf(pc,16,L"%d%%",(int)(f*100));ui_text(dc,F_SMALL,C_MUTED,x+20+pw+10,py-5,pc,0);}}
  {const WCHAR *bt[4]={g_inst.running?T("INSTALLING","INSTALUJĘ"):T("INSTALL","INSTALUJ"),T("PAUSE","WSTRZYMAJ"),T("CHECK FILES","SPRAWDŹ PLIKI"),T("FOLDER...","FOLDER...")};
-  button(dc,bx,by,bw,36,bt[0],g_ready_files==1?1:0,H_INSTALL,0,g_inst.running||g_ready_files==1,F_BTN);bx+=bw+gap;
+  button(dc,bx,by,bw,36,bt[0],g_ready_files==1?1:0,H_INSTALL,0,g_inst.running||g_ready_files!=0,F_BTN);bx+=bw+gap;
   button(dc,bx,by,bw,36,bt[1],1,H_PAUSE,0,!g_inst.running,F_BTN);bx+=bw+gap;
-  button(dc,bx,by,bw,36,bt[2],1,H_REPAIR,0,g_inst.running,F_BTN);bx+=bw+gap;
+  button(dc,bx,by,bw,36,bt[2],1,H_REPAIR,0,g_inst.running||g_ready_files<0,F_BTN);bx+=bw+gap;
   button(dc,bx,by,bw,36,bt[3],1,H_FOLDER,0,g_inst.running,F_BTN);}}
 
 static void draw_servers(HDC dc,int cx,int cy,int cw,int ch){
@@ -418,7 +418,7 @@ static void draw_home(HDC dc,int W,int H){
  if(!set_open){place(hIni[0],0,0,0,0,0);place(hIni[1],0,0,0,0,0);}
  place(hUser,0,0,0,0,0);place(hPass,0,0,0,0,0);place(hCode,0,0,0,0,0);}
 
-static void fmt_val(const srow *r,double v,WCHAR *o){if(r->fmt==9)_snwprintf(o,16,L"%d%%",(int)(v*100+.5));else if(r->fmt==2)_snwprintf(o,16,L"%.2f",v);else _snwprintf(o,16,L"%.1f",v);}
+static void fmt_val(const srow *r,double v,WCHAR *o){o[15]=0;if(r->fmt==9)_snwprintf(o,15,L"%d%%",(int)(v*100+.5));else if(r->fmt==2)_snwprintf(o,15,L"%.2f",v);else _snwprintf(o,15,L"%.1f",v);}
 static void draw_settings(HDC dc,int W,int H){
  int pw=W-80>1040?1040:W-80,ph=H-120,px=(W-pw)/2,py=80,i,cx,cy,cw;RECT r;
  ui_round(dc,0,0,W,H,0,0x99050607,0);nhits=0;/* the overlay owns the clicks */hide_bug_edits();place(hSrvPass,0,0,0,0,0);
@@ -543,7 +543,7 @@ static void bug_send(void){char *ti,*de,*st,os[120];sb b={0};if(bug_busy)return;
  free(ti);free(de);free(st);bug_busy=1;bug_err=0;wcscpy(g_bug_msg,L"");async(AT_BUG_SEND,"/api/bugs",b.s);free(b.s);InvalidateRect(hw,NULL,FALSE);}
 /* Install: the game folder must be writable; when the default C:\AAO285 is not (limited account, read-only disk),
    the launcher moves to My Documents\AAO285 by itself and says so (XP, 7 Nov: "cannot write" on every file). */
-static void do_install(int repair){WCHAR alt[MAX_PATH];DWORD we=dir_writable(g_dir);
+static void do_install(int repair){WCHAR alt[MAX_PATH];DWORD we;if(g_ready_files<0||g_inst.running)return;we=dir_writable(g_dir);
  if(we&&!repair){char why[200];WCHAR w[200],msg[400];win_err(we,why,sizeof why);u2w(why,w,200);
   if(SHGetFolderPathW(NULL,CSIDL_PERSONAL|CSIDL_FLAG_CREATE,NULL,0,alt)==S_OK&&wcslen(alt)<MAX_PATH-10){wcscat(alt,L"\\AAO285");
    if(!dir_writable(alt)){_snwprintf(msg,400,T("%s cannot be written (%s). The game files go to %s instead.","Nie można zapisywać w %s (%s). Pliki gry trafią do %s."),g_dir,w,alt);wcscpy(g_dir,alt);save_cfg();refresh_files();set_status(msg,0);}
