@@ -105,6 +105,30 @@ download page tell players what to click. Owner decision needed: which certifica
 - Owner's part: Hetzner Cloud Ashburn CPX41 (or Vultr NJ/Chicago 4 vCPU/16 GB), Ubuntu 24.04 with the MAC key;
   DNS A us.play.aao285.gg and game-us.aao285.gg -> node IP. Then MAC runs deploy-region.sh <ip>.
 
+## 2026-11-07 [MAC] 05:15: team voice (LiveKit) works end to end - same team hears, teams are separate rooms
+
+Owner: "ten live kit dziala? nie trzeba api? porob testy w jednej i drugiej druzynie czy mozna do siebie mowic".
+- Answer on the API: LiveKit runs on our VDS (unit aac-voice, keys made locally in /etc/aac/voice.env); nothing external.
+  "LiveKit API" would mean LiveKit Cloud = the same server hosted by them; the token security (our backend signs a JWT
+  limited to the room of the player's team on his server, canPublish off when muted, short TTL, roster check) is the
+  same in both. Cloud would buy CPU relief, DDoS/TURN, global edges; costs money and a third-party processor for voice.
+- Harness (scratch voice/voice-test.cjs, Electron): two signed-in browser clients (accounts vtest1 / vtest2, made over
+  /api/register; review is off so they play at once), voiceMode "open" set over /api/settings, fake microphones
+  (--use-fake-device-for-media-stream), aaJoinWith=browser so Join goes straight to the browser engine; plus a raw
+  LiveKit participant "rawtest0" with a token signed on the VDS (voice.py sign) for the team-0 room. Windows need
+  backgroundThrottling:false or the LiveKit connection dies after ~50 s ("short ice connection").
+- Results: (1) 03:25 run: vtest2 -> team 0 -> room srv:<addr>:t0, vtest1 -> team 1 -> room :t1, both "Mic on", both
+  tracks published (aac-voice log), rooms separate = the other team cannot hear. (2) 05:05 run: vtest1 team 0 joins
+  room t0 and shows rows "rawtest0 (t0, on)" + "vtest1 (me, t0, on)"; the raw participant lists vtest1's account id as
+  participant and active speaker, alternating with its own tone. So audio reaches team mates both ways and the speaking
+  list works. vtest2 joined mid-round, no team -> chip "Voice: pick a team", no room (correct: no team = no voice).
+- Token API: POST /api/voice/token 200 for both; LiveKit closes idle rooms after the last leave (IDLE_TIMEOUT).
+- Open: LiveKit "high cpu load" 0.94-0.99 in its log tonight (4 game servers + voice on 4 vCPU); measure with 4-8
+  talkers before voice goes public; if it starves the game servers, LiveKit Cloud is the stronger argument. Also: is
+  7881/tcp needed from outside when signalling goes through nginx /voice/? Close in ufw if not.
+- Bots in the browser engine: first start downloads ~90 MB at 0.6 MB/s per window (3-4 min); persist: partitions cache
+  it; a bot that joins mid-round stays "pick a team" (autoTeam only places players at round start or near its end).
+
 ## 2026-11-07 [MAC] 02:10: the bot weapon probe is unreliable - "AAOGame breaks weapons" withdrawn as unproven
 
 - Local reproduction attempt: local server + local browser bots (scratch pt/playtest.cjs pointed at 127.0.0.1:8767,

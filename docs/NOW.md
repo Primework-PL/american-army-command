@@ -34,6 +34,11 @@ files pointed at the complete folder (settings installDir). Owner: install 0.3.5
 Windows build/release is 0.3.5 (same updates.js, Windows path unchanged); launcher.js PROJECT_LINKS changed (mac
 0.3.5, linux 0.3.4) - deployed to the VDS by scp together with this commit.
 
+**05:15 (second MAC session): team voice (LiveKit) TESTED end to end on Preview - works** (DEVICE-LOG [MAC] 05:15):
+same team hears each other (speaking rows on both ends), other team / no team is in another room or none. Self-hosted
+LiveKit, no external API needed. Test accounts vtest1 / vtest2 (password in the scratch only, voiceMode open) exist.
+Open: LiveKit logs "high cpu load" 0.94-0.99 on the VDS - measure before voice goes to public servers.
+
 **04:00 (second MAC session, closing):** my Preview runs corroborate the Parked findings below: on the VDS Preview with the
 production v3 package the bot reads Idle or WaitingForReplication at random (Idle after a fresh restart, W on the next
 run, W x20 in several runs) - package-independent. Harness for package variants on Preview only (server cwd copy +
