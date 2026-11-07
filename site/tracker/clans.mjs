@@ -75,11 +75,13 @@ export function initClans(x){
   if(p.clan){const a=el('a','plink cl-jlink');a.href='#/clan/'+encodeURIComponent(p.clan.tag);a.append(el('span','cl-chip mono',tagText(p.clan)),el('span','',p.clan.name));
    if(p.clan.role&&p.clan.role!=='member')a.appendChild(roleTag(p.clan.role));meta.appendChild(a);}
   else meta.appendChild(el('span','hint cl-none no-clan',t('noClanYet')));}
- function jacketActions(p,own,acts){
+ // iconBtn (tracker-ui.mjs) gives the buttons the same icon style as Edit profile (owner, 7 Nov 2026)
+ function jacketActions(p,own,acts,iconBtn){
   if(!me())return;
-  if(own&&!p.clan){const b=el('button','btn btn-outline',t('clCreate'));b.type='button';b.onclick=createDialog;acts.appendChild(b);
-   const n=mine?.invites?.length||0;const i=el('button','btn btn-outline',n?t('clInvitesN',{n}):t('clInvitations'));i.type='button';i.onclick=openCenter;acts.appendChild(i);}
-  if(!own&&!p.clan&&mine?.clan&&RANKS[mine.clan.role]<=1){const b=el('button','btn btn-outline',t('clInviteTo',{c:tagText(mine.clan)}));b.type='button';
+  const mk=(icon,label,fn)=>{if(iconBtn)return iconBtn('btn-outline',icon,label,fn);const b=el('button','btn btn-outline',label);b.type='button';b.onclick=fn;return b;};
+  if(own&&!p.clan){acts.appendChild(mk('group',t('clCreate'),createDialog));
+   const n=mine?.invites?.length||0;acts.appendChild(mk('mail',n?t('clInvitesN',{n}):t('clInvitations'),openCenter));}
+  if(!own&&!p.clan&&mine?.clan&&RANKS[mine.clan.role]<=1){const b=mk('friend',t('clInviteTo',{c:tagText(mine.clan)}),null);
    b.onclick=async()=>{b.disabled=true;try{const r=await api('clans/invite',{player:p.name});toast(r.joined?t('clJoinedNow',{n:p.name}):t('clInviteSent',{n:p.name}));b.textContent=t('clInvited');await refresh();}catch(err){b.disabled=false;toast(err.message);}};acts.appendChild(b);}}
 
  // Clan profile page

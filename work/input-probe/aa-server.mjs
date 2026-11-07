@@ -210,11 +210,13 @@ const CUM={_cumTotal:'total',_cumKills:'kills',_cumDeaths:'deaths',_cumObjective
 // One walk of the object table for every field (7 Nov 2026): this used to be 16 console GETALL commands every 15 s,
 // each a full pass over ~55k objects with text output - about 120 ms with the event loop blocked, 8 lost ticks at 64,
 // visible as "gap before ~120 ms" slow frames every 15 s ("bullets don't arrive", OWNER-TASKS 36).
-const trackerRead=()=>{const props=['PlayerName','bIsSpectator','bBot',...Object.keys(CUM),...ROUND.map(([k])=>k),'bDeleteMe'];
+const trackerRead=()=>{const props=['PlayerName','bIsSpectator','bBot','Team',...Object.keys(CUM),...ROUND.map(([k])=>k),'bDeleteMe'];
  const pris=session.liveObjects('PlayerReplicationInfo',props).filter(levelObject).filter(o=>String(o.values.PlayerName||'').trim());
  if(!pris.length)return null;
  const title=session.liveObjects('LevelInfo',['Title']).filter(levelObject).map(o=>o.values.Title).find(Boolean)||map.replace(/_/g,' ');
- const players=pris.map(({values:v})=>{const name=String(v.PlayerName).trim();return {name,spectator:!!v.bIsSpectator,bot:!!v.bBot,
+ // team 0 / 1 for the match roster (tracker.py _log_match); null before the player picked a side
+ const teamOf=v=>{try{const t=typeof v.Team==='number'&&v.Team&&session.readObject?session.readObject(v.Team,['TeamIndex']).TeamIndex:null;return t===0||t===1?t:null;}catch{return null;}};
+ const players=pris.map(({values:v})=>{const name=String(v.PlayerName).trim();return {name,spectator:!!v.bIsSpectator,bot:!!v.bBot,team:teamOf(v),
    cum:{...Object.fromEntries(Object.entries(CUM).map(([k,key])=>[key,Number(v[k])||0])),...(({best,...c})=>c)(roundStats.of(name))},best:roundStats.of(name).best,
    round:Object.fromEntries(ROUND.map(([k,key])=>[key,Number(v[k])||0]))};});
  // mode 'ffa': a deathmatch server; tracker.py keeps its stats apart (owner, 6 Nov 2026)

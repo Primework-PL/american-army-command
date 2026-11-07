@@ -2390,7 +2390,7 @@ buildSettings();applyLanguage();await refreshMe();
 // Phones: game files downloaded once into the browser's page store (offline-files.mjs; desktop browser unchanged).
 var OFFLINE=initOfflineFiles({t,api,toast,me:()=>me,mobile:MOBILE,loc});if(me)OFFLINE.signedIn(true);
 initMobileApp({t,links:PROJECT_LINKS,isPlaceholder});applyLiveSettings();route();await refreshServers();presence();await checkOAuthReturn();openLinkedServer();applyGate();
-if(me&&!hubOn&&!running&&!gameRunning&&!/^#\/(tracker|player|clan|map|ranked|reset)/.test(location.hash))open('play');
+if(me&&!hubOn&&!running&&!gameRunning&&!/^#\/(tracker|player|clan|map|match|ranked|reset)/.test(location.hash))open('play');
 if(DESKTOP&&!me&&!pendingInfo&&$('#authOverlay').classList.contains('hidden'))open('auth');// desktop app: sign in first
 // aao285.gg/servers links its Join buttons here as ?server=<address> (or the server name): select it and open the server browser.
 function openLinkedServer(){const q=new URLSearchParams(location.search),want=q.get('server');if(!want)return;q.delete('server');const q0join=q.get('join')==='1';q.delete('join');

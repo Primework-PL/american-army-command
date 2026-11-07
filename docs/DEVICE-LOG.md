@@ -3,6 +3,33 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-07 [MAC] 12:55: match pages with the roster, clan buttons with icons, header shows Honor only, search box never gets the nick
+- Owner (voice note, 12:00): (1) Edit profile / Create clan / Invitations on the jacket without icons; (2) every match in
+  Recent matches / Full history / Deathmatch must open and show who was on the server at that moment (flags, team, each
+  player's own numbers), "everything tracked and shown"; (3) on the first start the account name lands in the server
+  search box and hides the list; (4) top-right account panel too long: only "Honor 84" under the nick, the rank name
+  on hover of the chip.
+- Match log: tracker.py `_log_match` keeps every finished round once (`stats.data['matches'][id]`, 4000 newest,
+  AAC_MATCH_LOG_KEPT): server, map, time, mode pub/ffa, n players, and a row per player on the server (name, team 0/1,
+  country, account or not; score/kills/deaths/seconds for the tracked ones, place/win in deathmatch). Each history entry
+  gets `mid`. aa-server.mjs now reports `team` (PRI.Team -> TeamIndex). API `GET /api/stats/match/<id>` (stats_api.match:
+  rows with current rank, K/D, sorted by score / place). Old entries (before this deploy) have no roster and are not links.
+- UI: tracker-ui.mjs `renderMatch` (launcher `#/match/<id>`, website `/tracker/match/<id>`, nginx already sends every
+  /tracker/* to the page): head card with the map picture, server, date, Public/Deathmatch chip, "N players on the
+  server", length; tables per team (Team 1 / Team 2 / No team) or by place for deathmatch; flag, name link + insignia for
+  accounts, "no account" for guests, "joined during the round" for untracked account players. Rows in Recent matches,
+  Match history (hrow), the Matches tab and Deathmatch recent are links (server name) and clickable as a whole
+  (`.jk-open`). 10 new texts in 8 languages (jkMatch*, jkTeamN, jkNoTeam, jkNotTracked, jkGuest). Site copies synced.
+- Clan buttons: clans.mjs jacketActions takes iconBtn (group / mail / friend icons), same style as Edit profile.
+- Header: launcher.html `.sub` = Honor only; `#userRank` chip keeps title = rank name (hover) + aria-label.
+- Search box: autocomplete/autocorrect off, and a value that was not typed (no keydown/paste) and equals the account
+  name is dropped; a guard 1.5 s after start resets the box to the real filter.
+- Tests: test-tracker.py (+ match log case), ffa/feed/stats-api/datastore, test-tracker-ui, launcher keys: green.
+  test-clans.py line 87 fails on HEAD too (stats ranking clan column) - not from this change, for the PC to look at.
+  Checked in Chrome on a throwaway server (AAC_DATA_DIR scratch, port 8799): jacket buttons, Bridge match (2 teams,
+  guest, late joiner), deathmatch match (places), header, empty search box.
+- Deploy: rsync work/input-probe + site, aac-safe-restart aac-launcher (API) and the game servers (team in the report).
+
 ## 2026-11-07 [MAC] 13:10: Android app 1.0.0 crashed at start (found in an emulator on the MAC) - 1.0.1 built, uploaded; renderer round 2 live; phone test bench on the MAC
 
 - Owner: "bierz punkt 3 i testuj sam te aplikacje, zrób jakąś maszynę". Two benches now exist on the MAC:

@@ -1890,5 +1890,16 @@
 "voiceStaffMute":"Glas: utišan od strane osoblja",
 "voiceNoTeam":"Glas: odaberi tim",
 "voiceMicDenied":"Glas: nema pristupa mikrofonu",
-"voiceError":"Glas: {msg}"
+"voiceError":"Glas: {msg}",
+"jkMatch":"Meč",
+"jkMatchDetails":"Detalji meča: tko je igrao i s kojim rezultatom",
+"jkMatchPlayersN":"{n} igrača na serveru",
+"jkMatchRoster":"Tko je igrao",
+"jkTeamN":"Tim {n}",
+"jkNoTeam":"Bez tima",
+"jkNotTracked":"pridružio se tijekom runde",
+"jkNoSuchMatch":"Ovaj meč više nije spremljen.",
+"jkGuest":"bez računa",
+"jkMatchOlder":"Za ovaj meč nije spremljen sastav.",
+"resLive":"Razlučivost {r}."
 }

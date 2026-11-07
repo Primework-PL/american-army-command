@@ -46,7 +46,7 @@ function fillCountries(sel,value){const list=DATA.flags.filter(c=>c.length===2).
  sel.replaceChildren(Object.assign(el('option','',''),{value:''}),...list.map(([c,n])=>Object.assign(el('option','',n),{value:c})));sel.value=value||'';}
 const playerHref=name=>'/tracker/'+encodeURIComponent(name);
 const ui=createTrackerUI({t,el,nf,api,lang:()=>lang,asset:p=>'/assets/'+p,flagImg,countryName,paintAvatar,mapThumbEl,fillCountries,
- hrefPlayer:playerHref,hrefMap:map=>'/tracker/?map='+encodeURIComponent(map),hrefClan:tag=>'/tracker/clan/'+encodeURIComponent(tag),shareUrl:name=>location.origin+playerHref(name)});
+ hrefPlayer:playerHref,hrefMap:map=>'/tracker/?map='+encodeURIComponent(map),hrefClan:tag=>'/tracker/clan/'+encodeURIComponent(tag),hrefMatch:id=>'/tracker/match/'+encodeURIComponent(id),shareUrl:name=>location.origin+playerHref(name)});
 
 // Clan profile: the launcher's clans.mjs read-only (same look as play), data from /api/stats/clan/<tag>; Join / Request
 // open the clan in the launcher.
@@ -63,13 +63,15 @@ const clans=initClans({readOnly:true,box:()=>$('#tkClan'),showPage:()=>{},el,i18
  dateStr:ts=>dfmt(ts,{day:'numeric',month:'short',year:'numeric'}),dateTime:ts=>dfmt(ts,{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}),
  playUrl:tag=>PLAY+'/#/clan/'+encodeURIComponent(tag)});
 const wantedClan=()=>{const m=/^\/tracker\/clan\/(.+?)\/?$/.exec(location.pathname);if(m)return decodeURIComponent(m[1]);return new URLSearchParams(location.search).get('clan');};
+const wantedMatch=()=>{const m=/^\/tracker\/match\/(.+?)\/?$/.exec(location.pathname);return m?decodeURIComponent(m[1]):null;};   // one finished round (tracker-ui renderMatch)
 
 // Routing: /tracker/<name>, ?p=<name>, #player/<name> -> jacket; anything else -> list. Links inside move with pushState.
-function wanted(){if(wantedClan())return null;const m=/^\/tracker\/(.+?)\/?$/.exec(location.pathname);if(m&&m[1]!=='index.html')return decodeURIComponent(m[1]);
+function wanted(){if(wantedClan()||wantedMatch())return null;const m=/^\/tracker\/(.+?)\/?$/.exec(location.pathname);if(m&&m[1]!=='index.html')return decodeURIComponent(m[1]);
  const q=new URLSearchParams(location.search).get('p');if(q)return q;const h=/^#player\/(.+)$/.exec(location.hash);return h?decodeURIComponent(h[1]):null;}
 const baseTitle=document.title;
-async function route(){const name=wanted(),clan=wantedClan();const list=$('#tkList'),jacket=$('#tkJacket'),cbox=$('#tkClan');
- list.classList.toggle('hidden',!!(name||clan));jacket.classList.toggle('hidden',!name);cbox.classList.toggle('hidden',!clan);
+async function route(){const name=wanted(),clan=wantedClan(),match=wantedMatch();const list=$('#tkList'),jacket=$('#tkJacket'),cbox=$('#tkClan');
+ list.classList.toggle('hidden',!!(name||clan||match));jacket.classList.toggle('hidden',!(name||match));cbox.classList.toggle('hidden',!clan);
+ if(match){document.title=t('jkMatch')+' · AAO285';const m=await ui.renderMatch(jacket,match);if(m)document.title=m.map+' · '+m.server+' · '+t('jkMatch')+' · AAO285';return;}
  if(clan){const c=await clans.renderClan(clan);document.title=(c?'['+c.tag+'] '+c.name:clan)+' · '+t('clan_profile')+' · AAO285';return;}
  if(name){document.title=name+' · '+t('personnelJacket')+' · AAO285';await ui.renderJacket(jacket,name);}
  else{document.title=baseTitle;const mp=new URLSearchParams(location.search).get('map');if(mp)ui.setMap(mp);await ui.renderTracker(list);}}

@@ -100,6 +100,12 @@ The weapon fix (worker) stays live; owner tests it later. PC: native clients sha
 native player reports the stuck rifle, clear PRI.Texture from aao285-run.exe.
 Launcher self-update on macOS DONE and live (0.3.5 mac); owner's Mac game files pointed at the complete folder.
 
+**12:55 (7 Nov):** owner's voice note done (DEVICE-LOG [MAC] 12:55): every tracked round is now a match page with the
+roster (`#/match/<id>`, `/tracker/match/<id>`), rows in Recent matches / history / Deathmatch open it; clan buttons have
+icons; header shows "Honor N" only (rank name on hover); the server search box never keeps the account name. Only rounds
+played after this deploy have a roster. Open from the owner's note: nothing else. test-clans.py fails on HEAD (line 87,
+ranking clan column) - PC please check.
+
 ## PC
 
 **00:20 (owner: "to zajmijmy sie teraz podpieciem livekit"):** team voice, phase P0 on the VDS: run

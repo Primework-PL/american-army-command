@@ -1890,5 +1890,16 @@
 "voiceStaffMute":"Voz: silenciado por el equipo",
 "voiceNoTeam":"Voz: elige un equipo",
 "voiceMicDenied":"Voz: sin acceso al micrófono",
-"voiceError":"Voz: {msg}"
+"voiceError":"Voz: {msg}",
+"jkMatch":"Partida",
+"jkMatchDetails":"Detalles de la partida: quién jugó y sus números",
+"jkMatchPlayersN":"{n} jugadores en el servidor",
+"jkMatchRoster":"Quién jugó",
+"jkTeamN":"Equipo {n}",
+"jkNoTeam":"Sin equipo",
+"jkNotTracked":"se unió durante la ronda",
+"jkNoSuchMatch":"Esta partida ya no está guardada.",
+"jkGuest":"sin cuenta",
+"jkMatchOlder":"No se guardó la alineación de esta partida.",
+"resLive":"Resolución {r}."
 }

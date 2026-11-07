@@ -1890,5 +1890,16 @@
 "voiceStaffMute":"Spraak: gedempt door de staf",
 "voiceNoTeam":"Spraak: kies een team",
 "voiceMicDenied":"Spraak: geen toegang tot de microfoon",
-"voiceError":"Spraak: {msg}"
+"voiceError":"Spraak: {msg}",
+"jkMatch":"Match",
+"jkMatchDetails":"Matchdetails: wie speelde en hun cijfers",
+"jkMatchPlayersN":"{n} spelers op de server",
+"jkMatchRoster":"Wie speelde",
+"jkTeamN":"Team {n}",
+"jkNoTeam":"Geen team",
+"jkNotTracked":"kwam tijdens de ronde",
+"jkNoSuchMatch":"Deze match is niet meer opgeslagen.",
+"jkGuest":"geen account",
+"jkMatchOlder":"Voor deze match is geen opstelling opgeslagen.",
+"resLive":"Resolutie {r}."
 }

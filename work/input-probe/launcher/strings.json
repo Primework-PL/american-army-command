@@ -4986,5 +4986,45 @@
  "jkNoRankedYet": {
   "en": "No ranked yet",
   "pl": "Jeszcze bez Ranked"
+ },
+ "jkMatch": {
+  "en": "Match",
+  "pl": "Mecz"
+ },
+ "jkMatchDetails": {
+  "en": "Match details: who played and their numbers",
+  "pl": "Szczegóły meczu: kto grał i z jakim wynikiem"
+ },
+ "jkMatchPlayersN": {
+  "en": "{n} players on the server",
+  "pl": "{n} graczy na serwerze"
+ },
+ "jkMatchRoster": {
+  "en": "Who played",
+  "pl": "Kto grał"
+ },
+ "jkTeamN": {
+  "en": "Team {n}",
+  "pl": "Drużyna {n}"
+ },
+ "jkNoTeam": {
+  "en": "No team",
+  "pl": "Bez drużyny"
+ },
+ "jkNotTracked": {
+  "en": "joined during the round",
+  "pl": "dołączył w trakcie rundy"
+ },
+ "jkNoSuchMatch": {
+  "en": "This match is no longer stored.",
+  "pl": "Tego meczu nie ma już w historii."
+ },
+ "jkGuest": {
+  "en": "no account",
+  "pl": "bez konta"
+ },
+ "jkMatchOlder": {
+  "en": "No roster was stored for this match.",
+  "pl": "Dla tego meczu nie zapisano składu."
  }
 }

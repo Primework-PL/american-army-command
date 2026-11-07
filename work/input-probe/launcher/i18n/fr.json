@@ -1890,5 +1890,16 @@
 "voiceStaffMute":"Voix : coupée par l’équipe",
 "voiceNoTeam":"Voix : choisis une équipe",
 "voiceMicDenied":"Voix : micro non autorisé",
-"voiceError":"Voix : {msg}"
+"voiceError":"Voix : {msg}",
+"jkMatch":"Match",
+"jkMatchDetails":"Détails du match : qui a joué et ses chiffres",
+"jkMatchPlayersN":"{n} joueurs sur le serveur",
+"jkMatchRoster":"Qui a joué",
+"jkTeamN":"Équipe {n}",
+"jkNoTeam":"Sans équipe",
+"jkNotTracked":"a rejoint pendant la manche",
+"jkNoSuchMatch":"Ce match n’est plus enregistré.",
+"jkGuest":"sans compte",
+"jkMatchOlder":"Aucune composition n’a été enregistrée pour ce match.",
+"resLive":"Résolution {r}."
 }

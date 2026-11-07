@@ -42,7 +42,9 @@ export const JACKET_KEYS=['back','jkNoRankedYet','jkTabDM','jkDmNone','jkDmWins'
  'jkHeadshots','jkGrenadeKills','jkBestRound','jkMultiRounds','jkObjectives','jkWins','jkCatAll','jkCatCombat','jkCatObjectives','jkCatCareer','jkMapStars',
  'md_multiKill','mdd_multiKill','md_headhunter','mdd_headhunter','md_grenadier','mdd_grenadier','md_objective','mdd_objective','md_winner','mdd_winner',
  'jkType','jkResult','jkPublicShort','jkRoundsMatches','jkWinRate','jkHsPct','jkTracked','jkLast5','jkLatestMedals','jkAllMedals','jkK3','jkK5','jkK10','jkKillsHour','jkMedalsOf','jkMapMaster','jkClan','jkScoreHour',
- 'md_mmPlaced','mdd_mmPlaced','md_mmLevel','mdd_mmLevel','md_mmWins','mdd_mmWins','md_mapRounds','md_mapMulti','md_mapObjective','md_mapWins','md_mapHeadshots'];
+ 'md_mmPlaced','mdd_mmPlaced','md_mmLevel','mdd_mmLevel','md_mmWins','mdd_mmWins','md_mapRounds','md_mapMulti','md_mapObjective','md_mapWins','md_mapHeadshots',
+ // match page (owner, 7 Nov 2026): one finished round with everyone who was on the server
+ 'jkMatch','jkMatchDetails','jkMatchPlayersN','jkMatchRoster','jkTeamN','jkNoTeam','jkNotTracked','jkNoSuchMatch','jkGuest','jkMatchOlder'];
 export const RANKED_KEYS=['tkrTab','tkrLead','tkrElo','tkrLevel','tkrMatches','tkrWld','tkrWin','tkrNone','tkrSeason'];TRACKER_KEYS.push(...RANKED_KEYS);TRACKER_KEYS.push(...JACKET_KEYS);
 const SVG='http://www.w3.org/2000/svg';
 const svgEl=(html,cls,label)=>{const s=document.createElementNS(SVG,'svg');s.setAttribute('viewBox','0 0 24 24');if(cls)s.setAttribute('class',cls);
@@ -52,7 +54,10 @@ const ICONS={share:'<path fill="currentColor" d="M18 16.1c-.8 0-1.5.3-2 .8l-7.1-
  friend:'<path fill="currentColor" d="M15 12c2.2 0 4-1.8 4-4s-1.8-4-4-4-4 1.8-4 4 1.8 4 4 4zm-9-2V7H4v3H1v2h3v3h2v-3h3v-2H6zm9 4c-2.7 0-8 1.3-8 4v2h16v-2c0-2.7-5.3-4-8-4z"/>',
  flag:'<path fill="currentColor" d="M14.4 6 14 4H5v17h2v-7h5.6l.4 2h7V6z"/>',
  chat:'<path fill="currentColor" d="M20 2H4a2 2 0 0 0-2 2v18l4-4h14a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2z"/>',
- shield:'<path fill="currentColor" d="M12 1 3 5v6c0 5.6 3.8 10.7 9 12 5.2-1.3 9-6.4 9-12V5l-9-4z"/>'};
+ shield:'<path fill="currentColor" d="M12 1 3 5v6c0 5.6 3.8 10.7 9 12 5.2-1.3 9-6.4 9-12V5l-9-4z"/>',
+ // clan buttons on the jacket (clans.mjs): Create clan (group), Invitations (envelope)
+ group:'<path fill="currentColor" d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5s-3 1.34-3 3 1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/>',
+ mail:'<path fill="currentColor" d="M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 4-8 5-8-5V6l8 5 8-5v2z"/>'};
 // Trophy for places 1-3 (gold, silver, bronze): cup with handles, star on the bowl, stepped base.
 const CUP={1:['#ffe08a','#d9a441','#8a5a12'],2:['#f2f4f7','#aeb6bf','#5d656e'],3:['#f3c49a','#c58a5a','#6e4321']};
 let cupN=0;
@@ -251,6 +256,10 @@ export function createTrackerUI(ctx){
  async function renderJacket(box,name){const req=++jacketReq;jacketLast={box,name};
   let p;try{p=await api('stats/player/'+encodeURIComponent(name));}catch(err){if(req!==jacketReq)return;box.replaceChildren(i18nEl('p','eyebrow','tracker'),panel('','',emptyEl(err.status===404?'noSuchPlayer':'statsUnavailable')));return;}
   if(req!==jacketReq)return;const s=p.stats,u=me(),own=!!u&&u.username===p.name;
+  // Rows with a stored match (m.mid, tracker.py _log_match) open the match page: the server name is a link and the whole
+  // row is clickable; older rounds (before 7 Nov 2026) have no roster and stay as they are.
+  const matchLink=(m,inner)=>{if(!m.mid||!ctx.hrefMatch)return inner;const a=el('a','jk-mlink');a.href=ctx.hrefMatch(m.mid);a.title=t('jkMatchDetails');a.appendChild(inner);
+   const row=()=>inner.closest('tr,.hrow');queueMicrotask(()=>{const r=row();if(!r)return;r.classList.add('jk-open');r.title=t('jkMatchDetails');r.onclick=e=>{if(e.target.closest('a,button'))return;a.click();};});return a;};
   // Header: avatar with an online dot; name, staff badge, earlier names behind a small arrow; one line with rank,
   // country, clan and status; icon buttons. Honor box: honor badge, one bar, what is left to the next level.
   const av=el('span','avatar s128');ctx.paintAvatar(av,{username:p.name,avatar:p.avatar});
@@ -319,7 +328,7 @@ export function createTrackerUI(ctx){
   const drawMatches=()=>{const q=mhFilter.value.trim().toLowerCase();const list=p.matches.filter(m=>!q||(m.with||[]).some(n=>n.toLowerCase().includes(q)));
    if(!p.matches.length)mhList.replaceChildren(emptyEl('noMatchesYet'));else if(!list.length)mhList.replaceChildren(emptyEl('noMatchMatch'));
    else{const head=el('div','hrow hrow-head');for(const [k,c] of [['server_and_map',''],['played',''],['score','r'],['kdPair','r'],['kdr','r'],['length','r']])head.appendChild(i18nEl('span','label '+c,k));head.prepend(el('span'));
-    mhList.replaceChildren(head,...list.slice(0,shown).map(m=>{const r=el('div','hrow'),w=el('div','who');w.append(el('span','sm',m.server),el('span','hint',m.map));if((m.with||[]).length)w.title=t('withN',{n:m.with.join(', ')});
+    mhList.replaceChildren(head,...list.slice(0,shown).map(m=>{const r=el('div','hrow'),w=el('div','who');w.append(matchLink(m,el('span','sm',m.server)),el('span','hint',m.map));if((m.with||[]).length)w.title=t('withN',{n:m.with.join(', ')});
      r.append(ctx.mapThumbEl(m.map),w,el('span','hint',dateTime(m.at)),el('span','mono r sc',fmtN(m.score)),el('span','mono r',m.kills+' / '+m.deaths),kdEl(m.deaths?m.kills/m.deaths:m.kills,'r'),el('span','mono r',hm(m.seconds)));return r;}));}
    mhFoot.replaceChildren();if(list.length>shown){mhFoot.appendChild(btnEl('btn-outline','load_more_matches',()=>{shown+=10;drawMatches();}));}
    const lt=el('span','hint');lt.textContent=p.lastTracked?t('lastTracked',{s:p.lastTracked.server+' · '+p.lastTracked.map,d:dateTime(p.lastTracked.at)}):'';mhFoot.appendChild(lt);};
@@ -406,13 +415,13 @@ export function createTrackerUI(ctx){
    honorStrip.append(rk,bar);}
   idc.append(idrow,honorStrip,tabBar);
   // --- shared rows: recent / full match table (public + ranked) ---
-  const allMatches=[...p.matches.map(m=>({at:m.at,server:m.server,map:m.map,kda:m.kills+' / '+m.deaths,mm:false,with:m.with||[]})),
+  const allMatches=[...p.matches.map(m=>({at:m.at,server:m.server,map:m.map,kda:m.kills+' / '+m.deaths,mm:false,with:m.with||[],mid:m.mid})),
    ...((rd?.matches)||[]).filter(m=>m.status==='finished'||m.outcome).map(m=>({at:m.at,server:'Ranked '+m.mode+' #'+m.id,map:m.map,kda:m.kills==null?'-':m.kills+' / '+m.deaths,mm:true,score:m.score,outcome:m.outcome,delta:m.delta,with:[]}))].sort((a,b)=>b.at-a.at);
   const matchTable=list=>{const tb=el('table','jk-tbl');const hr=el('tr');for(const [k,c] of [ ['sotDate',''],['server_and_map',''],['jkType',''],['jkResult','r'],['kdPair','r'],['tkrElo','r']])hr.appendChild(i18nEl('th','label '+c,k));tb.appendChild(hr);
    if(!list.length){const tr=el('tr');const td=el('td');td.colSpan=6;td.appendChild(emptyEl('noMatchesYet'));tr.appendChild(td);tb.appendChild(tr);return tb;}
    for(const m of list){const tr=el('tr',m.outcome==='win'?'win':m.outcome==='loss'?'loss':'');if(m.with.length)tr.title=t('withN',{n:m.with.join(', ')});
     const d=new Date(m.at*1000);const dc=el('td');dc.append(el('b','',d.toLocaleDateString(loc(),{day:'numeric',month:'short'})),el('div','jk-mapn',d.toLocaleTimeString(loc(),{hour:'2-digit',minute:'2-digit'})));
-    const sc=el('td');const mc=el('div','jk-mapcell');const w=el('div');w.append(el('div','jk-srv',m.server),el('div','jk-mapn',m.map));mc.append(ctx.mapThumbEl(m.map),w);sc.appendChild(mc);
+    const sc=el('td');const mc=el('div','jk-mapcell');const w=el('div');w.append(matchLink(m,el('div','jk-srv',m.server)),el('div','jk-mapn',m.map));mc.append(ctx.mapThumbEl(m.map),w);sc.appendChild(mc);
     const ty=el('td');ty.appendChild(el('span','jk-type '+(m.mm?'mm':'pub'),m.mm?t('jkMM'):t('jkPublicShort')));
     const rs=el('td','r');if(m.score){const s2=el('span','jk-score');s2.append(el('span',m.outcome==='win'?'a':'b',String(m.score[0])),el('span','jk-sep',' : '),String(m.score[1]));rs.appendChild(s2);}else rs.appendChild(el('span','jk-mapn','-'));
     const el2=el('td','r');el2.appendChild(m.delta==null?el('span','jk-elo z','-'):el('span','jk-elo '+(m.delta>0?'up':'down'),(m.delta>0?'+':'')+m.delta));
@@ -480,7 +489,7 @@ export function createTrackerUI(ctx){
     if(!fx.recent.length){const tr=el('tr');const td=el('td');td.colSpan=5;td.appendChild(emptyEl('noMatchesYet'));tr.appendChild(td);tb.appendChild(tr);}
     for(const m of fx.recent){const tr=el('tr',m.win?'win':'');if(m.with?.length)tr.title=t('withN',{n:m.with.join(', ')});
      const d=new Date(m.at*1000);const dc=el('td');dc.append(el('b','',d.toLocaleDateString(loc(),{day:'numeric',month:'short'})),el('div','jk-mapn',d.toLocaleTimeString(loc(),{hour:'2-digit',minute:'2-digit'})));
-     const mc=el('div','jk-mapcell');mc.append(ctx.mapThumbEl(m.map),el('div','jk-srv',m.map));const sc=el('td');sc.appendChild(mc);
+     const mc=el('div','jk-mapcell');mc.append(ctx.mapThumbEl(m.map),matchLink(m,el('div','jk-srv',m.map)));const sc=el('td');sc.appendChild(mc);
      const pc=el('td');pc.append(place(m),el('span','jk-mapn',m.players?' / '+m.players:''));
      tr.append(dc,sc,pc,el('td','r mono',m.kills+' / '+m.deaths),el('td','r mono',fmtKD(m.deaths?m.kills/m.deaths:m.kills)));tb.appendChild(tr);}
     const recentC=card('','jkDmRecent',null,tb);
@@ -676,4 +685,35 @@ export function createTrackerUI(ctx){
  const setTab=tab=>{rk.tab=tab;rk.page=1;rk.sort=null;};
  // setMap: the player ranking for one map (the map name in a jacket links here: ctx.hrefMap)
  const setMap=map=>{rk.tab='players';rk.map=String(map||'');rk.page=1;rk.sort=null;};
- return {renderJacket,renderTracker,setTab,setMap,redraw:()=>{if(rkData)drawTracker();},honorBadge,trophy,flag};}
+ // Match page (owner, 7 Nov 2026): one finished round from /api/stats/match/<id>: server, map, when, how many were on the
+ // server, then everyone who was there (flag, name, rank) with the tracked players' score, kills, deaths, K/D and time;
+ // public rounds by team, deathmatch by place. Players who joined mid-round are listed without numbers.
+ async function renderMatch(box,mid){const req=++jacketReq;jacketLast=null;
+  let m;try{m=await api('stats/match/'+encodeURIComponent(mid));}catch(err){if(req!==jacketReq)return;box.replaceChildren(i18nEl('p','eyebrow','jkMatch'),panel('','',emptyEl(err.status===404?'jkNoSuchMatch':'statsUnavailable')));return;}
+  if(req!==jacketReq)return;const ffa=m.mode==='ffa',rows=m.players||[];
+  const hero=el('div','jk-hero');
+  {const bk=el('button','jk-back');bk.type='button';bk.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+   bk.appendChild(el('span','',t('back')));bk.onclick=()=>{if(ctx.back)ctx.back();else if(history.length>1)history.back();else location.href=ctx.hrefTracker?.()||'/tracker';};hero.appendChild(bk);}
+  const head=el('section','jk-idcard jk-mhead');const th=ctx.mapThumbEl(m.map);th.classList.add('jk-mthumb');
+  const who=el('div','jk-mwho');who.append(i18nEl('p','eyebrow','jkMatch'),el('h1','jacket-name',m.map));
+  const meta=el('div','jacket-meta');meta.append(el('span','jk-msrv',m.server),el('span','',dateTime(m.at)),el('span','jk-type '+(ffa?'dm':'pub'),t(ffa?'jkTabDM':'jkPublicShort')),el('span','',t('jkMatchPlayersN',{n:m.n||rows.length})));
+  const secs=Math.max(0,...rows.map(r=>r.seconds||0));if(secs)meta.appendChild(el('span','mono',hm(secs)));
+  who.appendChild(meta);head.append(th,who);
+  const table=list=>{const tb=el('table','jk-tbl jk-mtbl');const hr=el('tr');
+   for(const [k,c] of (ffa?[['jkPlace',''],['player',''],['score','r'],['kills','r'],['deaths','r'],['kdLabel','r'],['time','r']]:[['player',''],['score','r'],['kills','r'],['deaths','r'],['kdLabel','r'],['time','r']]))hr.appendChild(i18nEl('th','label '+c,k));tb.appendChild(hr);
+   for(const r of list){const tr=el('tr',r.win?'win':'');const tracked=r.kills!=null;
+    if(ffa){const pc=el('td');if(r.place){const b=el('span','jk-place p'+Math.min(4,r.place),'#'+r.place);pc.appendChild(b);}else pc.appendChild(el('span','jk-mapn','-'));tr.appendChild(pc);}
+    const nc=el('td');const cell=el('div','jk-mplayer');{const f=flag(r.country);if(f)cell.appendChild(f);else cell.appendChild(el('span','flag-gap'));}
+    if(r.account){cell.appendChild(playerLink(r.name));if(r.rank)cell.appendChild(insignia(r.rank,20));}else{cell.append(el('span','jk-mguest',r.name),el('span','jk-mapn',t('jkGuest')));}
+    if(!tracked&&r.account)cell.appendChild(el('span','jk-mapn jk-mnt',t('jkNotTracked')));nc.appendChild(cell);
+    const kd=tracked?(r.kd!=null?r.kd:(r.deaths?r.kills/r.deaths:r.kills)):null;
+    tr.append(nc,el('td','r mono',tracked?fmtN(r.score):'-'),el('td','r mono',tracked?fmtN(r.kills):'-'),el('td','r mono',tracked?fmtN(r.deaths):'-'),(()=>{const c=el('td','r');c.appendChild(tracked?kdEl(kd):el('span','jk-mapn','-'));return c;})(),el('td','r mono',tracked?hm(r.seconds):'-'));
+    tb.appendChild(tr);}
+   return tb;};
+  const cards=[];const mcard=(title,n,body)=>{const c=el('section','jk-card');const hd=el('div','jk-chead');hd.append(el('h2','',title),n==null?el('span'):el('span','label',String(n)));c.append(hd,body);return c;};
+  if(ffa)cards.push(mcard(t('jkMatchRoster'),rows.length,table(rows)));
+  else{const teams=[[0,rows.filter(r=>r.team===0)],[1,rows.filter(r=>r.team===1)],[null,rows.filter(r=>r.team!==0&&r.team!==1)]].filter(([,l])=>l.length);
+   if(!teams.length)cards.push(mcard(t('jkMatchRoster'),null,emptyEl('jkMatchOlder')));
+   for(const [ti,list] of teams)cards.push(mcard(ti==null?t('jkNoTeam'):t('jkTeamN',{n:ti+1}),list.length,table(list)));}
+  box.replaceChildren(hero,head,...cards);return m;}
+ return {renderJacket,renderMatch,renderTracker,setTab,setMap,redraw:()=>{if(rkData)drawTracker();},honorBadge,trophy,flag};}

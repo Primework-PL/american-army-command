@@ -1890,5 +1890,16 @@
 "voiceStaffMute":"Hlas: ztlumen týmem správců",
 "voiceNoTeam":"Hlas: vyber tým",
 "voiceMicDenied":"Hlas: bez přístupu k mikrofonu",
-"voiceError":"Hlas: {msg}"
+"voiceError":"Hlas: {msg}",
+"jkMatch":"Zápas",
+"jkMatchDetails":"Detail zápasu: kdo hrál a s jakým výsledkem",
+"jkMatchPlayersN":"{n} hráčů na serveru",
+"jkMatchRoster":"Kdo hrál",
+"jkTeamN":"Tým {n}",
+"jkNoTeam":"Bez týmu",
+"jkNotTracked":"připojil se během kola",
+"jkNoSuchMatch":"Tento zápas už není uložen.",
+"jkGuest":"bez účtu",
+"jkMatchOlder":"Pro tento zápas nebyla uložena sestava.",
+"resLive":"Rozlišení {r}."
 }

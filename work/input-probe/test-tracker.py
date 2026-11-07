@@ -61,3 +61,14 @@ assert mp['headshots']==3 and mp['bestRound']==4,mp
 tr2.ingest({'server':'S','map':'Pipeline','players':[q('Anna',hs=3,gren=1,k3=1,best=9),q('Boris')]},t+45)
 assert st2.data['players'][aid]['totals']['bestRound']==4
 print('PASS tracker medal counters: headshots, grenades, rounds with 3+ kills, best round (max) per player and map')
+# Match log (owner, 7 Nov 2026): a finished round is kept once with everyone on the server; the history entry points at it.
+tr.ingest({'server':'S9','map':'Pipeline','players':[p('Zibi'),p('Kowal'),p('Sierra'),p('Guest')]},t+9000)
+tr.ingest({'server':'S9','map':'Pipeline','players':[dict(p('Zibi',kills=4,deaths=1,total=30,rounds=1),team=0),dict(p('Kowal',kills=1,rounds=1),team=1),p('Sierra'),dict(p('Guest',kills=7),team=1)]},t+9015)
+m=st.data['players'][pid]['matches'][0];assert m.get('mid'),m
+log=st.data['matches'][m['mid']];assert log['mode']=='pub' and log['n']==4 and log['map']=='Pipeline',log
+rows={r['name']:r for r in log['players']}
+assert rows['Zibi']['kills']==4 and rows['Zibi']['team']==0 and rows['Zibi']['country']=='pl' and rows['Zibi']['account']
+assert rows['Kowal']['team']==1 and rows['Kowal']['kills']==1 and 'kills' not in rows['Sierra'] and rows['Guest']['account'] is False and 'kills' not in rows['Guest']
+api=st.match(m['mid']);assert api['players'][0]['name']=='Zibi' and api['players'][0]['kd']==4 and api['players'][0].get('rank'),api['players'][0]
+assert st.handle('/api/stats/match/'+m['mid'])[0]==200 and st.handle('/api/stats/match/nope')[0]==404
+print('test-tracker ok (match log)')

@@ -1890,5 +1890,16 @@
 "voiceStaffMute":"Sprache: vom Team stummgeschaltet",
 "voiceNoTeam":"Sprache: wähle ein Team",
 "voiceMicDenied":"Sprache: kein Zugriff auf das Mikrofon",
-"voiceError":"Sprache: {msg}"
+"voiceError":"Sprache: {msg}",
+"jkMatch":"Match",
+"jkMatchDetails":"Matchdetails: wer gespielt hat und seine Zahlen",
+"jkMatchPlayersN":"{n} Spieler auf dem Server",
+"jkMatchRoster":"Wer gespielt hat",
+"jkTeamN":"Team {n}",
+"jkNoTeam":"Kein Team",
+"jkNotTracked":"während der Runde beigetreten",
+"jkNoSuchMatch":"Dieses Match ist nicht mehr gespeichert.",
+"jkGuest":"kein Konto",
+"jkMatchOlder":"Für dieses Match wurde keine Aufstellung gespeichert.",
+"resLive":"Auflösung {r}."
 }

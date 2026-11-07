@@ -193,6 +193,21 @@ class Stats:
             'daily':daily,'maps':maps,'matches':sorted(rec.get('matches',[]),key=lambda m:-m.get('at',0))[:50],
             'coop':side('coop'),'community':side('community'),'imported':s.get('imported'),'ffa':self._ffa(rec)}
 
+    def match(self,mid):
+        """One finished round (tracker.py _log_match): who was on the server and the tracked players' numbers, with each
+        account player's current rank for the insignia."""
+        m=(self.data.get('matches') or {}).get(str(mid))
+        if not m:raise StatsError(404,'No such match')
+        out=dict(m);rows=[]
+        for r in m.get('players',[]):
+            r=dict(r);u=self.accounts.data['users'].get(str(r['name']).lower()) if r.get('account') else None
+            if u:
+                t=self._totals(self._rec(u) or {});r['rank']=aac_stats.summary(t).get('rank');r['avatar']=u.get('avatar')
+            if r.get('deaths') is not None:r['kd']=aac_stats.kd(r.get('kills',0),r.get('deaths',0))
+            rows.append(r)
+        order=(lambda r:(r.get('place') is None,r.get('place') or 0,-(r.get('kills') or 0))) if m.get('mode')=='ffa' else (lambda r:(r.get('score') is None,-(r.get('score') or 0),-(r.get('kills') or 0)))
+        out['players']=sorted(rows,key=order);return out
+
     @staticmethod
     def _ffa(rec):
         """Deathmatch stats (tracker.py 'ffa', kept apart from everything else): None until a deathmatch was tracked."""
@@ -283,6 +298,7 @@ class Stats:
             if len(parts)==3 and parts[0]=='player' and parts[2]=='timeline':   # stats over time (stats_timeline.py)
                 import stats_timeline;return 200,stats_timeline.timeline(self,parts[1],q,time.time())
             if len(parts)==2 and parts[0]=='clan':return 200,self.clan(parts[1])
+            if len(parts)==2 and parts[0]=='match':return 200,self.match(parts[1])   # one finished round with its roster
             if len(parts)==1 and parts[0]=='clans' and self.clan_tracker:   # clan tracker: search, sort, pages (aao285.gg/tracker and play)
                 return 200,{**self.clan_tracker.tracker(q.get('period','all'),q.get('country',''),q.get('map',''),q.get('q',''),int(q.get('page','1') or 1),q.get('sort','score'),q.get('order','desc')),
                             'maps':sorted({m for u in self._users() for m in (self._rec(u) or {}).get('maps',{})})}

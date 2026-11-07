@@ -26,6 +26,10 @@ BOT_MAPS={re.sub(r'[^a-z0-9]','',m.lower()) for m in os.environ.get('AAC_BOT_MAP
 def is_bot_map(name):return re.sub(r'[^a-z0-9]','',str(name or '').split('?')[0].split('.')[0].lower()) in BOT_MAPS
 MAX_GAP=60          # seconds of playtime credited per read at most (a stalled server must not add hours)
 MATCHES_KEPT=50
+# Every finished round is also kept once as a match of its own (owner, 7 Nov 2026): who played it (every player on the
+# server at that moment, with team and country), with each tracked player's score, kills, deaths and time. Each player's
+# history entry points at it ('mid'); /api/stats/match/<id> shows it; the oldest are dropped past MATCH_LOG_KEPT.
+MATCH_LOG_KEPT=int(os.environ.get('AAC_MATCH_LOG_KEPT','4000'))
 CUM_KEYS={'total':'score','kills':'kills','deaths':'deaths','objectives':'objectives','leadership':'leader','wins':'wins','roe':'roe','rounds':'rounds',
           # medals (aa-server round-stats.mjs, from the kill events): headshot kills, grenade kills, rounds with 3+ / 5+ / 10+ kills
           'hs':'headshots','gren':'grenadeKills','k3':'multi3','k5':'multi5','k10':'multi10',
@@ -73,7 +77,7 @@ class Tracker:
         # history, ranking or honor.
         ffa=report.get('mode')=='ffa'
         with self.stats.lock,self.lock:
-            seen=set();moved=[];ffa_ended=[]
+            seen=set();moved=[];ffa_ended=[];ended=[]
             for p in active:
                 pid,username=self._account(p['name'])
                 if not pid:continue
@@ -115,7 +119,7 @@ class Tracker:
                     r['seconds']+=seconds
                     if gain.get('rounds',0)>0:
                         ffa_ended.append((f,{'at':int(now),'server':server,'map':map_name,'with':[q['name'] for q in active if q is not p][:15],
-                            'score':r['score'],'kills':r['kills'],'deaths':r['deaths'],'seconds':r['seconds']}))
+                            'score':r['score'],'kills':r['kills'],'deaths':r['deaths'],'seconds':r['seconds']},p['name']))
                         self.round[key]={'at':now,'score':0,'kills':0,'deaths':0,'seconds':0}
                     written+=1;continue
                 if with_bots:self._add(rec.setdefault('bots',{}),gain,seconds)
@@ -140,18 +144,21 @@ class Tracker:
                 r['seconds']+=seconds
                 if gain.get('rounds',0)>0 and not with_bots:
                     others=[q['name'] for q in active if q is not p][:15]
-                    rec.setdefault('matches',[]).insert(0,{'at':int(now),'server':server,'map':map_name,'with':others,
-                        'score':r['score'],'kills':r['kills'],'deaths':r['deaths'],'seconds':r['seconds']})
+                    entry={'at':int(now),'server':server,'map':map_name,'with':others,
+                        'score':r['score'],'kills':r['kills'],'deaths':r['deaths'],'seconds':r['seconds']}
+                    rec.setdefault('matches',[]).insert(0,entry);ended.append((p['name'],entry))
                     del rec['matches'][MATCHES_KEPT:]
                     self.round[key]={'at':now,'score':0,'kills':0,'deaths':0,'seconds':0}
                 written+=1
                 if counting and not with_bots:moved.append(pid)
             # a finished deathmatch: places by kills (fewer deaths first on a tie); the first place with a kill is a win
             ffa_ended.sort(key=lambda x:(-x[1]['kills'],x[1]['deaths']))
-            for i,(f,m) in enumerate(ffa_ended):
+            for i,(f,m,_) in enumerate(ffa_ended):
                 m['place']=i+1;m['players']=len(ffa_ended);m['win']=i==0 and m['kills']>0
                 if m['win']:f['totals']['wins']=f['totals'].get('wins',0)+1
                 f.setdefault('matches',[]).insert(0,m);del f['matches'][FFA_MATCHES_KEPT:]
+            if ffa_ended:self._log_match(now,server,map_name,'ffa',active,[(n,m) for f,m,n in ffa_ended])
+            if ended:self._log_match(now,server,map_name,'pub',active,ended)
             for key in [k for k in self.last if k[0]==server and k not in seen]:
                 self.last.pop(key,None);self.round.pop(key,None)
             if moved and self.on_progress:
@@ -159,6 +166,30 @@ class Tracker:
                 except Exception as e:print('progress mails failed',repr(e),flush=True)
             if written:self._save()
         return {'counting':counting,'active':len(active),'minPlayers':self.min_players,'written':written}
+
+    def _log_match(self,now,server,map_name,mode,active,played):
+        """One record for a finished round: everyone on the server at that moment (name, team, country, account or not),
+        the numbers of the players whose round was tracked (played: [(name, history entry)]). Sets entry['mid']."""
+        log=self.stats.data.setdefault('matches',{})
+        base='%x-%s'%(int(now),re.sub(r'[^a-z0-9]','',server.lower())[-10:] or 'srv');mid=base;n=1
+        while mid in log:n+=1;mid=base+'-'+str(n)
+        stats={name.lower():e for name,e in played}
+        users=self.stats.accounts.data['users'];rows=[]
+        for q in active:
+            name=str(q['name']);u=users.get(name.strip().lower());e=stats.get(name.lower())
+            team=q.get('team');team=team if isinstance(team,int) and not isinstance(team,bool) and 0<=team<=1 else None
+            row={'name':u['username'] if u else name,'team':team,'country':(u or {}).get('country') or None,'account':bool(u)}
+            if e:
+                row.update({'score':e['score'],'kills':e['kills'],'deaths':e['deaths'],'seconds':e['seconds']})
+                if 'place' in e:row['place']=e['place'];row['win']=bool(e.get('win'))
+            rows.append(row)
+        for name,e in played:
+            e['mid']=mid
+            if name.lower() not in {r['name'].lower() for r in rows}:rows.append({'name':name,'team':None,'country':None,'account':True,'score':e['score'],'kills':e['kills'],'deaths':e['deaths'],'seconds':e['seconds']})
+        log[mid]={'id':mid,'at':int(now),'server':server,'map':map_name,'mode':mode,'n':len(active),'players':rows}
+        if len(log)>MATCH_LOG_KEPT+100:
+            for k in sorted(log,key=lambda k:log[k].get('at',0))[:len(log)-MATCH_LOG_KEPT]:del log[k]
+        return mid
 
     @staticmethod
     def _add(target,gain,seconds):
