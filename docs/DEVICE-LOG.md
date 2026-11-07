@@ -3,6 +3,23 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-07 [MAC] task 20 (phones: "Guest allocator exhausted"): the big maps need up to 625 MB of guest heap; phones now get the same +256 MB as desktops (live, owner's phone test open)
+
+- Measured headless (scratch heap-bench.mjs: testEngine with the fixture device, 30 ticks; the engine report now
+  carries guestHeap {capacity, live, reserved, peak} MB): Urban Assault peak 420 MB, Interdiction 598 MB, SF Snake
+  Plain 625 MB. Browser phones had only the built-in 448 MB (gpu-init-worker browserExtraHeapMB: 0 on mobile UAs), so
+  the two big maps died at init and Urban Assault worked - exactly the owner's symptom.
+- Texture detail Low (all six TextureDetail* keys) brings Snake Plain to 577 MB only: the bulk is not textures, so a
+  phone cannot be saved by lower textures; it needs the heap.
+- Change (live, static file, no restart): phones get extraHeapMB 256 like desktops (wasm memory 704 MB, grown at init,
+  pages touched only when used); only a device that reports navigator.deviceMemory under 4 GB stays at 448 (iOS does
+  not report it, so iPhones get 256). Risk: a 3 GB phone (iPhone 8/X) may be killed by iOS on a big map - it died at
+  init before anyway.
+- **Owner: on your iPhone, free roam SF Snake Plain and Interdiction** (they failed before); Urban Assault must still
+  join. If Safari reloads the page (memory), say which phone.
+- Classic 0.3.0 review fixes committed too (mouse sensitivity clamp, Install waits for the file list, json backslash,
+  img.c GlobalAlloc / sizes) - still unbuilt, the PC's build.
+
 ## 2026-11-07 [MAC] task 36 measurement 2: one object-table walk costs ~1.5 ms, a GETALL ~5 ms (local dev server) - the per-second scans are cheap, the tracker's 17 GETALLs were the stall
 
 - Local dev server (scratch aa-server-dev.mjs with its `js` console, Urban Assault, no players, Mac): liveObjects

@@ -77,7 +77,7 @@ changes. Verify normal and compact sizes, long names/full rosters, cards near sc
 | 17 | Each new site page gets its own OG image; the app is called "Launcher" | both | **rule** | |
 | 18 | Original game on the Mac (built-in Wine, Apple silicon) smooth on a real server | MAC + owner | **live** | Desktop 0.2.0 + Mac runtime 11.21-1. 1 of 4 test sessions froze ~30 s after join; owner test on Official #1, then fix. |
 | 19 | Phones: real-device test (Android APK, iPhone home screen): join, FPS, controls, files once | owner | **live** | Join fixed on iPhone (833fc94). |
-| 20 | Phones: SF Snake Plain / Interdiction stop with "Guest allocator exhausted" | MAC | **todo** | Memory budget on phones; desktop is fine. |
+| 20 | Phones: SF Snake Plain / Interdiction stop with "Guest allocator exhausted" | MAC | **built** | 7 Nov: the maps need 598-625 MB of guest heap, phones had 448; phones now get +256 MB like desktops (live). Owner: test both maps on the iPhone. |
 | 21 | Ranked matchmaking test with real players (1v1 PC vs MAC, then 4v4/5v5) | owner + both | **owner** | "testy później" (owner). |
 | 22 | More small maps for 1v1 from the archive (Residence26P, BigRoom, Bunker, Pball, GlassKillhouse, fx_cqb_*, Breakdown, Insanity...) | MAC | **todo** | Pool Day done; same test per map. mAAp 2.5 maps (Aztec, Berg, Breakout, Rooftop, Shipment) need porting: owner decides. |
 | 23 | Wine source mirror on aao285.gg (LGPL) + KosmicKrisp driver build in CI | MAC | **live** | Mirror live 7 Nov: https://aao285.gg/sources/ (wine-11.21 + .sign + the one Gcenx patch, gstreamer 1.28.1, wine-mono 11.3.0 src, kosmickrisp-dxvk commit, dxvk 2.6.2, SHA256SUMS; linked from the launcher's Licences). KosmicKrisp CI build still todo. |
