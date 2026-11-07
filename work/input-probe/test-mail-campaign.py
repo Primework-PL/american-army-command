@@ -10,6 +10,13 @@ d=tempfile.mkdtemp();A=Accounts(os.path.join(d,'a.json'));M=Mail(d,A,log=lambda 
 assert OPTIONAL['news']=='mailNews'
 h=M.text_to_html('Hello <b>world</b>\nsecond line\n\n- one https://aao285.gg\n- two\n\nEnd.')
 assert '&lt;b&gt;' in h and 'second line' in h and h.count('<p ')==2 and '<ul' in h and '<a href="https://aao285.gg"' in h and '<li>two</li>' in h
+h2=M.sanitize_html('<h2 onclick="x()">Title</h2><p>Hi <b>bold</b> <script>alert(1)</script><a href="javascript:evil()">bad</a> <a href="https://aao285.gg/">ok</a><img src=x></p><div>para</div><style>p{}</style>')
+assert '<script' not in h2 and 'onclick' not in h2 and 'javascript:' not in h2 and '<img' not in h2 and '<style' not in h2 and 'alert(1)' not in h2 and 'p{}' not in h2
+assert '<h2 style=' in h2 and '<b>bold</b>' in h2 and '<a href="https://aao285.gg/" style=' in h2 and 'bad' in h2 and '<p style=' in h2 and 'para' in h2,h2
+assert M.sanitize_html('just text')=='<p style="margin:0 0 16px 0;font-family:Segoe UI,Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:24px;color:#D7DCE2;">just text</p>'
+kind,v=M.campaign_values({'kind':'news','title':'Rich','html':'<p>Hello <strong>there</strong></p>'});assert '<strong>there</strong>' in v['body_html']
+try:M.campaign_values({'kind':'news','title':'Rich','html':'<p>   </p>'});raise SystemExit('empty html accepted')
+except MailError:pass
 for bad in ({'title':'x','text':'t'},{'title':'Hello','text':''},{'title':'Hello','text':'t','ctaUrl':'http://x'}):
     try:M.campaign_values(bad);raise SystemExit('accepted '+repr(bad))
     except MailError:pass

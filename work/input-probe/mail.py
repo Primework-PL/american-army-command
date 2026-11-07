@@ -294,17 +294,60 @@ class Mail:
             if lst:flush()
             buf.append(link(_h.escape(line)))
         flush();return ''.join(out)
+    # Rich text from the console's HTML editor: only these tags survive, links only https, no attributes but href.
+    ALLOWED_TAGS={'p','br','b','strong','i','em','u','s','ul','ol','li','a','h2','h3','blockquote','hr'}
+    @staticmethod
+    def sanitize_html(src):
+        """Allow-list sanitizer for the announcement editor: tags from ALLOWED_TAGS, <a href=https://...> only, text
+        escaped, mail-client inline styles added. Everything else (scripts, styles, images, attributes) is dropped."""
+        from html.parser import HTMLParser
+        import html as _h
+        STYLE={'p':'margin:0 0 16px 0;font-family:Segoe UI,Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:24px;color:#D7DCE2;',
+               'h2':'margin:22px 0 10px 0;font-family:Segoe UI,Roboto,Helvetica,Arial,sans-serif;font-size:20px;line-height:26px;color:#FFFFFF;',
+               'h3':'margin:18px 0 8px 0;font-family:Segoe UI,Roboto,Helvetica,Arial,sans-serif;font-size:16px;line-height:22px;color:#FFFFFF;',
+               'ul':'margin:0 0 16px 20px;padding:0;font-family:Segoe UI,Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:24px;color:#D7DCE2;',
+               'ol':'margin:0 0 16px 20px;padding:0;font-family:Segoe UI,Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:24px;color:#D7DCE2;',
+               'blockquote':'margin:0 0 16px 0;padding:8px 16px;border-left:3px solid #D9A441;font-family:Segoe UI,Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:24px;color:#B8C0C8;',
+               'a':'color:#D9A441;','hr':'border:0;border-top:1px solid rgba(255,255,255,0.12);margin:16px 0;'}
+        ALIAS={'div':'p','strike':'s','del':'s'}
+        class P(HTMLParser):
+            def __init__(self):super().__init__(convert_charrefs=True);self.out=[];self.stack=[];self.skip=0
+            def handle_starttag(self,tag,attrs):
+                tag=ALIAS.get(tag,tag)
+                if tag in ('script','style','iframe','object','embed','svg','math'):self.skip+=1;return
+                if tag not in Mail.ALLOWED_TAGS or self.skip:return
+                if tag=='a':
+                    href=dict(attrs).get('href') or ''
+                    if not re.match(r'^https://[^\s"\'<>]+$',href):return
+                    self.out.append(f'<a href="{_h.escape(href,quote=True)}" style="{STYLE["a"]}">');self.stack.append('a');return
+                if tag in ('br','hr'):self.out.append(f'<{tag}'+(f' style="{STYLE[tag]}"' if tag in STYLE else '')+'>');return
+                self.out.append(f'<{tag}'+(f' style="{STYLE[tag]}"' if tag in STYLE else '')+'>');self.stack.append(tag)
+            def handle_endtag(self,tag):
+                tag=ALIAS.get(tag,tag)
+                if tag in ('script','style','iframe','object','embed','svg','math'):self.skip=max(0,self.skip-1);return
+                if self.skip or tag not in Mail.ALLOWED_TAGS or tag in ('br','hr'):return
+                if tag in self.stack:
+                    while self.stack:
+                        t=self.stack.pop();self.out.append(f'</{t}>')
+                        if t==tag:break
+            def handle_data(self,data):
+                if not self.skip and data:self.out.append(_h.escape(data))
+        p=P();p.feed(str(src or ''));p.close()
+        while p.stack:p.out.append(f'</{p.stack.pop()}>')
+        html_=''.join(p.out).strip()
+        if html_ and not re.match(r'^<(p|h2|h3|ul|ol|blockquote|hr)\b',html_):html_=f'<p style="{STYLE["p"]}">'+html_+'</p>'
+        return html_
     def campaign_values(self,body):
         """The template values of a campaign from the console form (title, intro, text, cta, effective date)."""
         kind='policy-update' if body.get('kind')=='policy' else 'announcement'
         v={'eyebrow':' '.join(str(body.get('eyebrow') or ('POLICY UPDATE' if kind=='policy-update' else 'ANNOUNCEMENT')).split())[:60],
            'title':' '.join(str(body.get('title') or '').split())[:120],'intro':' '.join(str(body.get('intro') or '').split())[:300],
-           'body_html':self.text_to_html(str(body.get('text') or '')[:8000]),'cta_text':' '.join(str(body.get('ctaText') or '').split())[:40],
+           'body_html':self.sanitize_html(str(body.get('html') or '')[:40000]) if body.get('html') else self.text_to_html(str(body.get('text') or '')[:8000]),'cta_text':' '.join(str(body.get('ctaText') or '').split())[:40],
            'cta_url':str(body.get('ctaUrl') or '').strip()[:300],'effective':' '.join(str(body.get('effective') or '').split())[:60]}
         v['preheader']=v['intro'] or v['title']
         if v['cta_url'] and not re.match(r'^https://',v['cta_url']):raise MailError(400,'The button link must start with https://')
         if len(v['title'])<3:raise MailError(400,'Give the mail a title')
-        if not body.get('text'):raise MailError(400,'Write the text')
+        if not body.get('text') and not re.sub(r'<[^>]+>','',str(body.get('html') or '')).strip():raise MailError(400,'Write the text')
         return kind,v
     def campaign_recipients(self,kind):
         """[(address, user)] for a campaign: confirmed addresses; news skips mailNews False."""

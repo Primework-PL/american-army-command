@@ -129,6 +129,29 @@
   /* ---------------- Modal ---------------- */
   // fields: {name, label, type: text|number|select|textarea|seg|code|password, value, options:[[v,label]], hint, placeholder, required, max}
   let modalOpen = false;
+  // Rich-text editor for mails (announcements): a toolbar over a contenteditable area, an HTML source view, the value
+  // goes to the server as HTML and is sanitised there (mail.py sanitize_html: p, headings, lists, b/i/u, https links).
+  function initRte(r) {
+    const area = $('.rte-area', r), src = $('.rte-source', r), out = $('textarea[hidden]', r), linkBox = $('.rte-link', r), linkIn = $('input', linkBox);
+    area.innerHTML = out.value || '<p><br></p>'; let savedRange = null;
+    const keep = () => { const sel = window.getSelection(); if (sel && sel.rangeCount && area.contains(sel.anchorNode)) savedRange = sel.getRangeAt(0).cloneRange(); };
+    const restore = () => { if (!savedRange) return; const sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(savedRange); };
+    area.addEventListener('keyup', keep); area.addEventListener('mouseup', keep); area.addEventListener('input', () => { out.value = area.innerHTML; });
+    area.addEventListener('paste', e => { e.preventDefault(); const t = (e.clipboardData || window.clipboardData).getData('text/plain'); document.execCommand('insertText', false, t); });
+    $$('.rte-btn', r).forEach(b => b.addEventListener('mousedown', e => e.preventDefault()));
+    $$('.rte-btn', r).forEach(b => b.onclick = () => {
+      const c = b.dataset.cmd;
+      if (c === 'source') { const on = src.classList.contains('hidden'); if (on) { src.value = area.innerHTML; } else { area.innerHTML = src.value; out.value = area.innerHTML; } src.classList.toggle('hidden', !on); area.classList.toggle('hidden', on); b.setAttribute('aria-pressed', String(on)); return; }
+      if (c === 'link') { keep(); linkBox.classList.remove('hidden'); linkIn.value = 'https://'; linkIn.focus(); return; }
+      if (c === 'link-ok') { const u = linkIn.value.trim(); linkBox.classList.add('hidden'); if (!/^https:\/\/\S+$/.test(u)) { toast(T('The link must start with https://')); return; } area.focus(); restore(); document.execCommand('createLink', false, u); out.value = area.innerHTML; return; }
+      area.focus(); restore();
+      const ex = { bold: ['bold'], italic: ['italic'], underline: ['underline'], h2: ['formatBlock', '<h2>'], h3: ['formatBlock', '<h3>'], p: ['formatBlock', '<p>'], ul: ['insertUnorderedList'], ol: ['insertOrderedList'], quote: ['formatBlock', '<blockquote>'], unlink: ['unlink'], hr: ['insertHorizontalRule'], clear: ['removeFormat'] }[c];
+      if (ex) document.execCommand(ex[0], false, ex[1]); out.value = area.innerHTML; keep();
+    });
+    const lk = $('[data-cmd=link-ok]', r); lk.onclick = () => { const u = linkIn.value.trim(); linkBox.classList.add('hidden'); if (!/^https:\/\/\S+$/.test(u)) { toast(T('The link must start with https://')); return; } area.focus(); restore(); document.execCommand('createLink', false, u); out.value = area.innerHTML; };
+    src.addEventListener('input', () => { out.value = src.value; });
+  }
+  function syncRte(r) { const area = $('.rte-area', r), src = $('.rte-source', r), out = $('textarea[hidden]', r); out.value = src.classList.contains('hidden') ? area.innerHTML : src.value; }
   function modal({ title, body = '', fields = [], confirm = T('Confirm'), danger = false, stepUp = false, cancel = T('Cancel'), size = '', onSubmit, info = false }) {
     return new Promise(resolve => {
       const host = $('#modalHost'), prevFocus = document.activeElement;
@@ -138,6 +161,7 @@
         if (f.type === 'select') ctl = `<select class="input" id="${id}" name="${f.name}" ${req}>${f.options.map(([v, l]) => `<option value="${esc(v)}" ${String(v) === String(f.value ?? '') ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>`;
         else if (f.type === 'textarea') ctl = `<textarea class="input" id="${id}" name="${f.name}" maxlength="${f.max || 500}" placeholder="${esc(f.placeholder || '')}" ${req}>${esc(f.value || '')}</textarea>`;
         else if (f.type === 'seg') ctl = `<div class="seg" role="radiogroup" aria-labelledby="${id}_l" data-seg="${f.name}">${f.options.map(([v, l]) => `<button type="button" role="radio" data-v="${esc(v)}" aria-pressed="${String(v) === String(f.value ?? '')}" aria-checked="${String(v) === String(f.value ?? '')}">${esc(l)}</button>`).join('')}</div><input type="hidden" name="${f.name}" value="${esc(f.value ?? '')}">`;
+        else if (f.type === 'html') ctl = `<div class="rte" data-rte="${f.name}"><div class="rte-bar" role="toolbar">${[['bold', '<b>B</b>', T('Bold')], ['italic', '<i>I</i>', T('Italic')], ['underline', '<u>U</u>', T('Underline')], ['h2', 'H2', T('Heading')], ['h3', 'H3', T('Subheading')], ['p', '¶', T('Paragraph')], ['ul', '• —', T('Bullet list')], ['ol', '1.', T('Numbered list')], ['quote', '❝', T('Quote')], ['link', '🔗', T('Link (https)')], ['unlink', '⛓', T('Remove link')], ['hr', '—', T('Line')], ['clear', 'Tx', T('Clear formatting')]].map(([c, l, t]) => `<button type="button" class="rte-btn" data-cmd="${c}" title="${esc(t)}">${l}</button>`).join('')}<span class="grow"></span><button type="button" class="rte-btn rte-src" data-cmd="source" title="${esc(T('Edit the HTML'))}" aria-pressed="false">&lt;/&gt;</button></div><div class="rte-link hidden"><input class="input s" type="url" placeholder="https://"><button type="button" class="btn btn-small btn-primary" data-cmd="link-ok">${esc(T('Insert'))}</button></div><div class="rte-area input" contenteditable="true" spellcheck="true"></div><textarea class="input mono rte-source hidden" rows="12"></textarea><textarea name="${f.name}" id="${id}" hidden>${esc(f.value || '')}</textarea></div>`;
         else if (f.type === 'code') ctl = `<input class="input mono code" id="${id}" name="${f.name}" inputmode="numeric" autocomplete="one-time-code" maxlength="7" placeholder="000 000" ${req}>`;
         else ctl = `<input class="input" id="${id}" name="${f.name}" type="${f.type || 'text'}" value="${esc(f.value ?? '')}" placeholder="${esc(f.placeholder || '')}" ${f.min != null ? `min="${f.min}"` : ''} ${f.max != null && f.type === 'number' ? `max="${f.max}"` : f.max ? `maxlength="${f.max}"` : ''} ${req} ${f.step ? `step="${f.step}"` : ''} ${f.type === 'password' ? 'autocomplete="current-password"' : 'autocomplete="off"'}>`;
         return `<div class="field ${f.stepUp ? 'step-up' : ''}" data-field="${f.name}" ${f.hidden ? 'hidden' : ''}><${f.type === 'seg' ? 'span' : 'label'} class="label" id="${id}_l" ${f.type === 'seg' ? '' : `for="${id}"`}>${f.stepUp ? svg(ICON.lock) : ''}${esc(f.label)}</${f.type === 'seg' ? 'span' : 'label'}>${ctl}${f.hint ? `<span class="hint">${esc(f.hint)}</span>` : ''}</div>`;
@@ -148,6 +172,7 @@
         <div class="alert hidden" data-err role="alert"><span class="t">${esc(T('Not done'))}</span><span class="d"></span></div>
         ${fields.map(field).join('')}
         <div class="foot">${info ? '' : `<button type="button" class="btn btn-outline" data-cancel>${esc(cancel)}</button>`}<button type="submit" class="btn ${danger ? 'btn-danger-solid' : 'btn-primary'}">${esc(confirm)}</button></div></form></div>`;
+      $$('.rte', host).forEach(initRte);
       modalOpen = true;
       const form = $('form', host), err = $('[data-err]', host);
       for (const seg of $$('[data-seg]', form)) seg.addEventListener('click', e => {
@@ -170,6 +195,7 @@
       $('.overlay', host).addEventListener('mousedown', e => { if (e.target.classList.contains('overlay')) close(null); });
       form.addEventListener('submit', async e => {
         e.preventDefault(); err.classList.add('hidden');
+        $$('.rte', form).forEach(r => syncRte(r));
         const values = Object.fromEntries(new FormData(form).entries());
         if (values.code && TWO_FACTOR) values.code = values.code.replace(/\s/g, '');
         const missing = fields.find(f => f.required && !f.hidden && !$(`[data-field="${f.name}"]`, form).hidden && !String(values[f.name] || '').trim());
@@ -1623,13 +1649,22 @@
     { name: 'kind', label: T('Kind'), type: 'seg', value: c.template === 'policy-update' ? 'policy' : 'news', options: [['news', T('Announcement')], ['policy', T('Policy / rules update')]], hint: T('Announcements go to players who did not unsubscribe. Policy updates go to every account holder (a service notice).') },
     { name: 'title', label: T('Title (also the subject)'), value: v.title || '', required: true, max: 120 },
     { name: 'intro', label: T('First line'), value: v.intro || '', max: 300, placeholder: T('One sentence under the title') },
-    { name: 'text', label: T('Text'), type: 'textarea', value: c.text || '', required: true, max: 8000, placeholder: T('Blank line = new paragraph. Lines starting with "- " make a list. Links are clickable.') },
+    { name: 'html', label: T('Text'), type: 'html', value: c.html || '' },
     { name: 'ctaText', label: T('Button text'), value: v.cta_text || '', max: 40, placeholder: T('Play now') },
     { name: 'ctaUrl', label: T('Button link (https)'), value: v.cta_url || '', max: 300, placeholder: 'https://play.aao285.gg' },
     { name: 'effective', label: T('Effective date (policy updates)'), value: v.effective || '', max: 60, placeholder: T('e.g. 1 December 2026') },
     { name: 'discord', label: T('Also post on Discord (#announcements)'), type: 'select', value: c.discord === false ? '0' : '1', options: [['1', T('Yes')], ['0', T('No')]] },
   ]; };
-  const campaignBody = f => ({ kind: f.kind, title: f.title, intro: f.intro, text: f.text, ctaText: f.ctaText, ctaUrl: f.ctaUrl, effective: f.effective, discord: f.discord === '1' });
+  const campaignBody = f => ({ kind: f.kind, title: f.title, intro: f.intro, html: f.html, ctaText: f.ctaText, ctaUrl: f.ctaUrl, effective: f.effective, discord: f.discord === '1' });
+  // Quick templates: a starting point the editor opens with (the owner edits everything before sending).
+  const CAMPAIGN_TEMPLATES = () => [
+    ['blank', T('Blank'), {}],
+    ['short', T('Short notice'), { kind: 'news', title: T('A short note from AAO285'), intro: '', html: '<p>' + T('One or two sentences. What, when, where.') + '</p><p>Hooah!<br>' + T('The AAO285 team') + '</p>' }],
+    ['server', T('New server'), { kind: 'news', eyebrow: 'NEW SERVER', title: T('A new official server: NAME'), intro: T('A new place to play, listed from today.'), html: '<p>Soldiers,</p><ul><li>' + T('Server: NAME') + '</li><li>' + T('Location: CITY, COUNTRY') + '</li><li>' + T('Game: America\'s Army 2.8.5, 24 slots') + '</li></ul><p>' + T('You will see it on the server list on play.aao285.gg and in the launcher.') + '</p><p>Hooah!<br>' + T('The AAO285 team') + '</p>', ctaText: T('Join now'), ctaUrl: 'https://play.aao285.gg/' }],
+    ['event', T('Event'), { kind: 'news', eyebrow: 'EVENT', title: T('EVENT NAME: DATE'), intro: T('Mark the date.'), html: '<p>' + T('What: ...') + '<br>' + T('When: ...') + '<br>' + T('Where: server ...') + '</p><p>' + T('Sign up on Discord in #events.') + '</p>', ctaText: T('Details on Discord'), ctaUrl: 'https://discord.gg/seBRugCdmt' }],
+    ['maintenance', T('Maintenance'), { kind: 'news', eyebrow: 'MAINTENANCE', title: T('Maintenance on DATE, TIME'), intro: T('The servers restart; the launcher updates itself.'), html: '<p>' + T('What changes: ...') + '</p><p>' + T('Expected downtime: ... minutes.') + '</p>' }],
+    ['policy', T('Policy / rules update'), { kind: 'policy', eyebrow: 'POLICY UPDATE', title: T('We updated our Terms of Service'), intro: T('Being transparent: here is what changed and from when it applies.'), html: '<h3>' + T('What changed') + '</h3><ul><li>...</li></ul><h3>' + T('Why') + '</h3><p>...</p>', ctaText: T('Read the new terms'), ctaUrl: 'https://aao285.gg/terms/', effective: '' }],
+  ];
   // the form values back from what the server stored (the paragraphs' source text is rebuilt from the safe HTML)
   const textOf = c => { const v = c.values || {}; const text = (v.body_html || '').replace(/<li>/g, '- ').replace(/<\/li>/g, '\n').replace(/<\/p>/g, '\n\n').replace(/<br>/g, '\n').replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#x27;/g, "'").replace(/&amp;/g, '&').trim(); return { title: v.title, intro: v.intro, text, ctaText: v.cta_text, ctaUrl: v.cta_url, effective: v.effective, discord: c.discord }; };
   async function mailCampaigns(gen, tools) {
@@ -1643,12 +1678,12 @@
         <td class="nowrap"><span class="tag ${ST[c.status] || ''}">${esc(c.status)}</span></td><td class="nowrap">${c.sent || 0} / ${c.total || 0}${c.failed ? ` <span class="tag tag-red">${c.failed} ${esc(T('failed'))}</span>` : ''}</td>
         <td class="nowrap"><button class="btn btn-small btn-outline" data-cpv="${esc(c.id)}">${esc(T('Preview'))}</button> ${c.status === 'draft' ? `<button class="btn btn-small btn-outline" data-cpe="${esc(c.id)}">${esc(T('Edit'))}</button> <button class="btn btn-small btn-outline" data-cpt="${esc(c.id)}">${esc(T('Test to me'))}</button> <button class="btn btn-small btn-primary" data-cps="${esc(c.id)}">${esc(T('Approve and send'))}</button> <button class="btn btn-small btn-danger" data-cpd="${esc(c.id)}">${esc(T('Delete'))}</button>` : ''}</td></tr>`).join('')}</tbody></table></div>` : empty(T('No announcements yet'), esc(T('Write the first one.')), 'inbox')}</section>`;
     const byId = id => d.campaigns.find(c => c.id === id);
-    const edit = async c => { const r = await modal({ title: c ? T('Edit announcement') : T('New announcement'), confirm: T('Save draft'), size: 'wide', fields: CAMPAIGN_FIELDS(c ? { ...c, text: textOf(c).text } : {}), onSubmit: v => api('mail/campaign', { ...campaignBody(v), id: c?.id }) }); if (r) { toast(T('Draft saved')); go('mail/campaigns'); } };
-    $('#cpNew').onclick = () => edit(null);
+    const edit = async c => { const r = await modal({ title: c && c.id ? T('Edit announcement') : T('New announcement'), confirm: T('Save draft'), size: 'wide', fields: CAMPAIGN_FIELDS(c ? { ...c, html: c.html || (c.values || {}).body_html || '' } : {}), onSubmit: v => api('mail/campaign', { ...campaignBody(v), id: c?.id }) }); if (r) { toast(T('Draft saved')); go('mail/campaigns'); } };
+    $('#cpNew').onclick = async () => { const r = await modal({ title: T('New announcement'), confirm: T('Open the editor'), fields: [{ name: 't', label: T('Start from'), type: 'select', value: 'blank', options: CAMPAIGN_TEMPLATES().map(([k, l]) => [k, l]) }] }); if (!r) return; const tpl = CAMPAIGN_TEMPLATES().find(x => x[0] === r.t)[2]; edit(tpl.title ? { template: tpl.kind === 'policy' ? 'policy-update' : 'announcement', values: { title: tpl.title, intro: tpl.intro, cta_text: tpl.ctaText, cta_url: tpl.ctaUrl, effective: tpl.effective, body_html: tpl.html, eyebrow: tpl.eyebrow }, html: tpl.html } : null); };
     $$('[data-cpe]').forEach(b => b.onclick = () => edit(byId(b.dataset.cpe)));
     $$('[data-cpv]').forEach(b => b.onclick = async () => { const c = byId(b.dataset.cpv); try { await previewMail({ key: c.template, values: { ...c.values, username: 'Soldier' } }, c.subject); } catch (x) { fail(x); } });
     $$('[data-cpt]').forEach(b => b.onclick = async () => { const c = byId(b.dataset.cpt); const r = await modal({ title: T('Test send'), confirm: T('Send test'), fields: [{ name: 'to', label: T('To (your address)'), type: 'email', value: localStorage.getItem('aacMailTest') || '', required: true }],
-      onSubmit: v => { localStorage.setItem('aacMailTest', v.to); return api('mail/campaign/test', { ...campaignBody({ kind: c.template === 'policy-update' ? 'policy' : 'news', ...textOf(c), discord: '0' }), to: v.to }); } }); if (r) toast(T('Test sent: {s}', { s: r.status })); });
+      onSubmit: v => { localStorage.setItem('aacMailTest', v.to); const cv = c.values || {}; return api('mail/campaign/test', { kind: c.template === 'policy-update' ? 'policy' : 'news', title: cv.title, intro: cv.intro, html: cv.body_html, ctaText: cv.cta_text, ctaUrl: cv.cta_url, effective: cv.effective, to: v.to }); } }); if (r) toast(T('Test sent: {s}', { s: r.status })); });
     $$('[data-cps]').forEach(b => b.onclick = async () => { const c = byId(b.dataset.cps); const r = await modal({ title: T('Approve and send'), danger: true, stepUp: true, confirm: T('Send to {n} players', { n: c.total }), body: T('"{t}" goes out to every recipient now and cannot be recalled.', { t: c.subject }) + (c.discord ? ' ' + T('The same post lands on Discord.') : ''),
       onSubmit: v => api('mail/campaign/send', { id: c.id, code: v.code }) }); if (r) { toast(T('Sending')); go('mail/campaigns'); } });
     $$('[data-cpd]').forEach(b => b.onclick = async () => { const c = byId(b.dataset.cpd); if (await modal({ title: T('Delete draft'), danger: true, confirm: T('Delete'), body: esc(c.subject), onSubmit: () => api('mail/campaign/delete', { id: c.id }) })) go('mail/campaigns'); });
