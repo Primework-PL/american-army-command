@@ -104,7 +104,7 @@ const control=createServerControl({onIdentity:process.env.AAC_GAME_UI==='1'?((pl
  trackerKey:serverKey,launcherBase:(process.env.AAC_TRACKER_URL||'http://127.0.0.1:8767/api/tracker').replace(/\/api\/tracker\/?$/,'')});
 // Ranked match server (AAC_MATCH_ID from matchmaking): password, roster lock, match teams, result report (match-mode.mjs).
 const match=matchModeOn()?createMatchMode({getSession:()=>session,log,broadcast,trackerKey:process.env.AAC_TRACKER_KEY||'',
- launcherBase:(process.env.AAC_TRACKER_URL||'http://127.0.0.1:8767/api/tracker').replace(/\/api\/tracker\/?$/,''),levelObject:o=>!/^Entry\./i.test(o.path)&&!/\.Default__/.test(o.path)}):null;
+ launcherBase:(process.env.AAC_TRACKER_URL||'http://127.0.0.1:8767/api/tracker').replace(/\/api\/tracker\/?$/,''),levelObject:o=>levelObject(o)/* shared filter below: Entry, defaults, destroyed actors */}):null;
 // Map vote on public servers (AAC_MAP_VOTE=1; map-vote.mjs): maplist / votemap / yes from the chat, more than half of
 // the players, then the normal live map change. Maps: settings voteMaps, else the rotation, else every map that loads.
 const mapVote=process.env.AAC_MAP_VOTE==='1'&&!match?createMapVote({log,say:broadcast,currentMap:()=>liveMap,
@@ -117,14 +117,14 @@ if(mapVote)log('map vote on (maplist / votemap / yes)');
 // writes, sent to the relay ({kills:[...]}, kept per server, GET /api/kills) and logged as 'kill: A [weapon] B'; and
 // every player chat line from the game's own chat log.
 // AAC_KILL_FEED=0 turns the kill events off (the chat line stays).
-const gameUI=process.env.AAC_GAME_UI==='1'?createGameUIState({getSession:()=>session,levelObject:o=>!/^Entry\./i.test(o.path)&&!/\.Default__/.test(o.path),log,freeForAll:process.env.AAC_FFA==='1'}):null;
+const gameUI=process.env.AAC_GAME_UI==='1'?createGameUIState({getSession:()=>session,levelObject:o=>levelObject(o)/* shared filter below: Entry, defaults, destroyed actors */,log,freeForAll:process.env.AAC_FFA==='1'}):null;
 // Free-for-all (ffa-mode.mjs, AAC_FFA=1): instant respawn etc. on the stock team mode.
-const ffa=ffaOn()?createFFA({getSession:()=>session,levelObject:o=>!/^Entry\./i.test(o.path)&&!/\.Default__/.test(o.path),log,
+const ffa=ffaOn()?createFFA({getSession:()=>session,levelObject:o=>levelObject(o)/* shared filter below: Entry, defaults, destroyed actors */,log,
  settingsDir:(()=>{const f=settingsPathOf();return f?path.dirname(f):'';})(),mapName:()=>String(typeof liveMap!=='undefined'&&liveMap||map),say:t=>broadcast(t)}):null;
 if(ffa)log('free-for-all mode on (AAC_FFA=1)');
 // Tracker medals (round-stats.mjs): headshots, grenade kills, kills in one round, from the same kill events.
 const roundStats=createRoundStats({ffa:!!ffa});
-const killFeed=createKillFeed({onRound:kind=>roundStats.onRound(kind),getSession:()=>session,log,levelObject:o=>!/^Entry\./i.test(o.path)&&!/\.Default__/.test(o.path),
+const killFeed=createKillFeed({onRound:kind=>roundStats.onRound(kind),getSession:()=>session,log,levelObject:o=>levelObject(o)/* shared filter below: Entry, defaults, destroyed actors */,
  emit:ev=>{roundStats.onKill(ev);gameUI?.onKill(ev);if(process.env.AAC_KILL_FEED!=='0')datagrams?.kills?.([ev]);},
  // chat: the original chat log (bLogChats) -> the 'AACChat <name>: <text>' line watchLog gives to the map vote
  onChat:(name,text)=>{const line=`AACChat ${name}: ${text}`;log(line);try{control.onChat?.(name,text);}catch{}try{ffa?.onChat(name,text);}catch{}try{watchLog(line);}catch{}}});
@@ -282,10 +282,13 @@ if(process.env.AAC_HONOR_SYNC!=='0'&&process.env.AAC_BADGE_SYNC!=='0')setInterva
 
 // Live players, read from the engine's own objects (between ticks): every HumanController of the running level with
 // its PlayerReplicationInfo (name, team, honor _iTrust, match counters _cumKills/_cumDeaths/_cumTotal) and team state.
-// Entry.* (the empty start level) and class defaults are skipped.
-const levelObject=o=>!/^Entry\./i.test(o.path)&&!/\.Default__/.test(o.path);
+// Entry.* (the empty start level), class defaults and DESTROYED actors are skipped: a controller whose connection was
+// closed is bDeleteMe until the next garbage collection (a dedicated server collects only at a map change), but it is
+// still in the object table with its PRI intact (7 Nov 2026: 6 controllers for 2 players; the roster, the team balance
+// and the map-vote majority counted the ghosts).
+const levelObject=o=>!/^Entry\./i.test(o.path)&&!/\.Default__/.test(o.path)&&!o.values?.bDeleteMe;
 const livePlayers=()=>{if(!session?.readObject)return [];const out=[];
- for(const pc of session.liveObjects('HumanController',[]).filter(levelObject)){const c=session.readObject(pc.address,['PlayerReplicationInfo','bPBChecked','Pawn']);if(!c.PlayerReplicationInfo)continue;
+ for(const pc of session.liveObjects('HumanController',['bDeleteMe']).filter(levelObject)){const c=session.readObject(pc.address,['PlayerReplicationInfo','bPBChecked','Pawn']);if(!c.PlayerReplicationInfo)continue;
   const pri=session.readObject(c.PlayerReplicationInfo,['PlayerName','Team','DesiredTeam','bOnlySpectator','bBot','_iTrust','_cumKills','_cumDeaths','_cumTotal']);if(pri.bBot)continue;
   const team=pri.Team?session.readObject(pri.Team,['TeamIndex']).TeamIndex:255;
   out.push({controller:pc.address,state:c.$state,checked:c.bPBChecked,pawn:!!c.Pawn,name:String(pri.PlayerName||'').trim(),team,desired:pri.DesiredTeam,onlySpectator:!!pri.bOnlySpectator,

@@ -53,7 +53,7 @@ export function createMatchMode({getSession,log,launcherBase,trackerKey,broadcas
  const connected=name=>joined.has(lower(name))&&!left.has(lower(name));
  // the engine's objects: players with team, PRI counters, and the team objects (TeamInfo.Score = round wins)
  const read=s=>{const players=[],teams=new Map();
-  for(const pc of s.liveObjects('HumanController',[]).filter(levelObject)){const c=s.readObject(pc.address,['PlayerReplicationInfo','Pawn']);if(!c.PlayerReplicationInfo)continue;
+  for(const pc of s.liveObjects('HumanController',['bDeleteMe']).filter(levelObject)){const c=s.readObject(pc.address,['PlayerReplicationInfo','Pawn']);if(!c.PlayerReplicationInfo)continue;
    let alive=false;if(c.Pawn){try{const pw=s.readObject(c.Pawn,['Health']);alive=Number(pw.Health)>0;}catch{}}
    const pri=s.readObject(c.PlayerReplicationInfo,['PlayerName','Team','DesiredTeam','bBot','_cumKills','_cumDeaths','_cumTotal']);if(pri.bBot)continue;
    let team=255;if(pri.Team){const t=s.readObject(pri.Team,['TeamIndex','Score']);team=t.TeamIndex;if(team===0||team===1)teams.set(team,Number(t.Score)||0);}

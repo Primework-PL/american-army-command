@@ -73,7 +73,7 @@ export function parseChatLine(line){const m=/^(?:\d{8}:\d{6} \(MT: [^)]*\): )?(.
 export function createKillFeed({getSession,emit,onChat=null,onRound=null,log=()=>{},levelObject=()=>true}){
  let text='',chatText='';const chats=[];const pending=[];let scheduled=false;const headshots=new Map();
  const players=()=>{const s=getSession();const out=new Map();if(!s?.liveObjects)return out;
-  for(const pc of s.liveObjects('PlayerController',[]).filter(levelObject)){const c=s.readObject(pc.address,['PlayerReplicationInfo','Pawn']);if(!c.PlayerReplicationInfo)continue;
+  for(const pc of s.liveObjects('PlayerController',['bDeleteMe']).filter(levelObject)){/* destroyed controllers (bDeleteMe) wait for GC */const c=s.readObject(pc.address,['PlayerReplicationInfo','Pawn']);if(!c.PlayerReplicationInfo)continue;
    const pri=s.readObject(c.PlayerReplicationInfo,['PlayerName','Team']);const name=String(pri.PlayerName||'').trim();if(!name)continue;
    const team=pri.Team?s.readObject(pri.Team,['TeamIndex']).TeamIndex:null;out.set(name,{team:team===0||team===1?team:null,pawn:c.Pawn});}
   return out;};

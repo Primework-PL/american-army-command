@@ -41,10 +41,11 @@ assert.equal(e.weapon,'m24');
 // the feed: lines split over writes, events emitted after the tick (setImmediate), teams/weapon/headshots from the session
 const objects={1:{PlayerReplicationInfo:11,Pawn:21},2:{PlayerReplicationInfo:12,Pawn:22},11:{PlayerName:'A',Team:31},12:{PlayerName:'B',Team:32},31:{TeamIndex:0},32:{TeamIndex:1},21:{Weapon:41},22:{Weapon:0},41:{$class:'Weapon_M4A1_Rifle_Mod'}};
 let heads=0;
-const session={liveObjects:cls=>cls==='PlayerController'?[{address:1,path:'Urban_Assault.HumanController'},{address:2,path:'Urban_Assault.HumanController'}]:
+objects[3]={PlayerReplicationInfo:11,Pawn:21};  // ghost of A: destroyed controller (bDeleteMe) still in the object table
+const session={liveObjects:cls=>cls==='PlayerController'?[{address:3,path:'Urban_Assault.HumanController',values:{bDeleteMe:true}},{address:1,path:'Urban_Assault.HumanController'},{address:2,path:'Urban_Assault.HumanController'}]:
   [{address:51,path:'Urban_Assault.STS2_PlayerStatsInfo',values:{PlayerName:'A',iESSCombatHeadshots:heads}}],
  readObject:(a,names)=>{const o=objects[a]||{};const out={$class:o.$class};for(const n of names)out[n]=o[n];return out;}};
-const got=[];const feed=createKillFeed({getSession:()=>session,emit:ev=>got.push(ev)});
+const got=[];const feed=createKillFeed({getSession:()=>session,emit:ev=>got.push(ev),levelObject:o=>!o.values?.bDeleteMe});
 await new Promise(r=>setTimeout(r,300));heads=1;  // the snapshot saw 0; the killing shot was a headshot
 const enc=s=>new TextEncoder().encode(s);
 feed.onMatchLog('logs/x.log',enc('ScriptLog:20261104:123118:A:Kil'));feed.onMatchLog('logs/x.log',enc('led:B:AGP_Inventory.ProjectileDamage556mm\r\n'));

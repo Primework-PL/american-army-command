@@ -59,10 +59,10 @@ export function createServerControl({currentMap=()=>'',getSession,log,getName,se
   return text;};
 
  // --- live objects -----------------------------------------------------------------------------------------------
- const notEntry=o=>!/^Entry\./i.test(o.path);
+ const notEntry=o=>!/^Entry\./i.test(o.path)&&!o.values?.bDeleteMe;/* destroyed actors wait for GC */
  const one=(s,cls)=>s.liveObjects(cls,[]).filter(notEntry)[0]?.address||0;
  const players=s=>{const out=[];
-  for(const pc of s.liveObjects('PlayerController',[]).filter(notEntry)){const pri=s.readProperties(pc.address,['PlayerReplicationInfo']).PlayerReplicationInfo;if(!pri)continue;
+  for(const pc of s.liveObjects('PlayerController',['bDeleteMe']).filter(notEntry)){const pri=s.readProperties(pc.address,['PlayerReplicationInfo']).PlayerReplicationInfo;if(!pri)continue;
    const p=s.readProperties(pri,['PlayerName','Score','Ping','PlayerID','bAdmin','bIsSpectator','bOnlySpectator','bBot','Team','Kills','Deaths']);if(p.bBot)continue;
    const team=p.Team?s.readProperties(p.Team,['TeamIndex']).TeamIndex:255;
    out.push({controller:pc.address,pri,path:pc.path,name:String(p.PlayerName||'').trim(),id:p.PlayerID,score:Math.round(p.Score||0),ping:(p.Ping||0)*4,admin:!!p.bAdmin,
@@ -258,7 +258,7 @@ export function createServerControl({currentMap=()=>'',getSession,log,getName,se
  // HumanController.NextSwapAllowed; 2.5 allowed it. With AAC_FAST_GRENADE=1 (default on public servers) the server
  // clears it 5 times a second. If the client checks it as well, this has no effect (to be tested in game).
  const fastGrenade=env.AAC_FAST_GRENADE!=='0';
- if(fastGrenade)setInterval(()=>{if(jobs.length||!(globalThis.aacPlayersActive?.()??true))return;queue(s=>{for(const pc of s.liveObjects('HumanController',[]).filter(notEntry)){
+ if(fastGrenade)setInterval(()=>{if(jobs.length||!(globalThis.aacPlayersActive?.()??true))return;queue(s=>{for(const pc of s.liveObjects('HumanController',['bDeleteMe']).filter(notEntry)){
   const v=s.readProperties(pc.address,['NextSwapAllowed']).NextSwapAllowed;if(typeof v==='number'&&v>0)s.writeProperty(pc.address,'NextSwapAllowed',0);}}).catch(()=>{});},200).unref?.();
  const onLevel=()=>{roundsDone=0;halfRounds=0;halfDone=false;setTimeout(applyPrep,3000);};
  return {onRoundEnded,onLevel,knownMaps,settings:()=>settings,adminPassword,iniOverrides,runQueued,pending:()=>jobs.length>0,prepare,publishInfo,fetchClass,joinWatch,onJoin,onChat,startHttp,serverClass:()=>serverClass,command};

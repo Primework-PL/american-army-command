@@ -13,8 +13,9 @@ const {createMatchMode}=await import('./match-mode.mjs');
 const E={state:'MatchInProgress',remaining:120,alive:{zibi:true,Vakster:true},kicks:[]};
 const team={0:{TeamIndex:0,Score:0},1:{TeamIndex:1,Score:0}};
 const session={
- liveObjects:(cls)=>cls==='HumanController'?[{address:'pc1'},{address:'pc2'}]:cls==='AGP_GameTeam'?[{address:'game'}]:cls==='GameInfo'?[{address:'gi'}]:cls==='AGP_TeamInfo'?[]:[],
+ liveObjects:(cls)=>cls==='HumanController'?[{address:'pc1'},{address:'pc2'},{address:'pc3',values:{bDeleteMe:true}}]/* pc3: a destroyed controller still in the object table (ghost) */:cls==='AGP_GameTeam'?[{address:'game'}]:cls==='GameInfo'?[{address:'gi'}]:cls==='AGP_TeamInfo'?[]:[],
  readObject:(a,props)=>{
+  if(a==='pc3')return {PlayerReplicationInfo:'pri1',Pawn:'pw1'};
   if(a==='pc1')return {PlayerReplicationInfo:'pri1',Pawn:E.alive.zibi?'pw1':null};if(a==='pc2')return {PlayerReplicationInfo:'pri2',Pawn:E.alive.Vakster?'pw2':null};
   if(a==='pri1')return {PlayerName:'zibi',Team:'t0',DesiredTeam:0,bBot:false,_cumKills:0,_cumDeaths:0,_cumTotal:0};
   if(a==='pri2')return {PlayerName:'Vakster',Team:'t1',DesiredTeam:1,bBot:false,_cumKills:0,_cumDeaths:0,_cumTotal:0};
@@ -23,7 +24,7 @@ const session={
  callFunction:(o,f,args)=>{if(f==='KickByController')E.kicks.push([args.C,args.Reason]);return {ok:true};},
  setIntProperty:()=>{}};
 const said=[],log=[];
-const mm=createMatchMode({getSession:()=>session,log:m=>log.push(m),launcherBase:'http://x',trackerKey:'',broadcast:m=>said.push(m),levelObject:()=>true});
+const mm=createMatchMode({getSession:()=>session,log:m=>log.push(m),launcherBase:'http://x',trackerKey:'',broadcast:m=>said.push(m),levelObject:o=>!o.values?.bDeleteMe});  // aa-server's filter: ghosts out
 // the HUD round count is the config's (not rounds+10)
 let ini='';mm.iniOverrides('',(t,sec,k,v)=>{if(k==='RoundsPerMatch')ini=v;return t;});assert.equal(ini,'7');
 await new Promise(r=>realST(r,20));  // roster

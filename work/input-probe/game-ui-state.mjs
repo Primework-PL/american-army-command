@@ -36,7 +36,7 @@ export function createGameUIState({getSession,levelObject,log=()=>{},freeForAll=
     // Deathmatch: the Score page shows one shared list (AAOGameState.bFreeForAll, replicated to every client)
     if(freeForAll)check(s.writeProperty(actor,'bFreeForAll',true));
     if(countries.size){
-     const roster=s.liveObjects('PlayerReplicationInfo',['PlayerID']).filter(levelObject);
+     const roster=s.liveObjects('PlayerReplicationInfo',['PlayerID','bDeleteMe']).filter(levelObject);
      for(const [pri,entry] of countries){
       const current=roster.find(p=>p.address===pri);
       if(!current||current.values?.PlayerID!==entry.id){countries.delete(pri);continue;}

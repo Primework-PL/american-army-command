@@ -1157,7 +1157,8 @@ export async function testEngine(read, clock={unixMs:()=>Date.now(),monotonicMs:
     // so per-object work goes by address. Layout: UObject Outer +0x1c, Class +0x28; UStruct SuperField +0x38,
     // Children +0x4c; UField Next +0x3c; UProperty Offset +0x58; FString = TArray<TCHAR> (data, num). Replicated
     // properties written here reach the clients on the next net update like any script change.
-    // Live objects of a class (and its subclasses) with a few property values. One call walks the whole object table, so
+    // Live objects of a class (and its subclasses) with a few property values (Int/Str/Byte/Float/Bool; ask for 'bDeleteMe'
+     // to tell destroyed actors apart: they stay in the table until the next garbage collection). One call walks the whole object table, so
     // the slow parts are cached across calls (5 Nov 2026: 16 ms a call held the deathmatch server ~115 ms every second):
     // names per name index, checked against the name table entry; class layouts per class, checked against the class's
     // name index (a class freed on a map change and its address reused is worked out again).
@@ -1167,12 +1168,12 @@ export async function testEngine(read, clock={unixMs:()=>Date.now(),monotonicMs:
      const key=className+' '+propertyNames.join(' ');let layouts=liveLayouts.get(key);if(!layouts){layouts=new Map();liveLayouts.set(key,layouts);}
      const layout=cls=>{const nid=get(cls+0x24),hit=layouts.get(cls);if(hit&&hit.nid===nid)return hit.props;let isA=false;const props={};
       for(let c=cls,depth=0;c&&depth<16;c=get(c+0x38),depth++){if(nameOf(c)===className)isA=true;const seen=new Set();
-       for(let p=get(c+0x4c);p&&!seen.has(p)&&seen.size<1500;p=get(p+0x3c)){seen.add(p);const n=nameOf(p);if(propertyNames.includes(n)&&!props[n])props[n]={kind:nameOf(get(p+0x28)),offset:get(p+0x58)};}}
+       for(let p=get(c+0x4c);p&&!seen.has(p)&&seen.size<1500;p=get(p+0x3c)){seen.add(p);const n=nameOf(p);if(propertyNames.includes(n)&&!props[n])props[n]={kind:nameOf(get(p+0x28)),offset:get(p+0x58),mask:get(p+0x7c)};}}
       const r=isA?props:null;layouts.set(cls,{nid,props:r});return r;};
      const out=[];for(let i=0;i<count;i++){const o=get(objects+i*4);if(!o)continue;const cls=get(o+0x28);if(!cls)continue;const props=layout(cls);if(!props)continue;
       let top=o;for(let k=0;k<8&&get(top+0x1c);k++)top=get(top+0x1c);const values={};
-      for(const [n,{kind,offset}] of Object.entries(props)){const at=o+offset;
-       if(kind==='IntProperty')values[n]=view.getInt32(at,true);else if(kind==='StrProperty'){const d=get(at),len=get(at+4);values[n]=d&&len>0&&len<4096?wide(d):'';}
+      for(const [n,{kind,offset,mask}] of Object.entries(props)){const at=o+offset;
+       if(kind==='IntProperty')values[n]=view.getInt32(at,true);else if(kind==='BoolProperty')values[n]=!!(get(at)&mask);else if(kind==='StrProperty'){const d=get(at),len=get(at+4);values[n]=d&&len>0&&len<4096?wide(d):'';}
        else if(kind==='ByteProperty')values[n]=view.getUint8(at);else if(kind==='FloatProperty')values[n]=view.getFloat32(at,true);}
       out.push({address:o,path:nameOf(top)+'.'+nameOf(o),values});}
      return out;},

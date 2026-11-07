@@ -34,7 +34,7 @@ export function createFFA({getSession,levelObject=()=>true,log=()=>{},settingsDi
  // Test only (AAC_FFA_TEST_KILL=<seconds>): every player's pawn is killed once that long after it appears, and the log
  // says when the controller has a pawn again (the respawn check; no shooting needed).
  const testKill=Number(process.env.AAC_FFA_TEST_KILL||0)*1000,seen=new Map();
- const testTick=(s,now)=>{for(const c of s.liveObjects('HumanController',[]).filter(levelObject)){const k=c.address,st=seen.get(k)||{};seen.set(k,st);const pawn=s.readObject(c.address,['Pawn']).Pawn;
+ const testTick=(s,now)=>{for(const c of s.liveObjects('HumanController',['bDeleteMe']).filter(levelObject)){const k=c.address,st=seen.get(k)||{};seen.set(k,st);const pawn=s.readObject(c.address,['Pawn']).Pawn;
    if(pawn&&!st.first){st.first=now;st.pawn=pawn;log('ffa test: '+c.path+' has pawn '+pawn);}
    if(pawn&&st.first&&!st.ff&&now-st.first>=5000){st.ff=1;const pri=s.readObject(c.address,['PlayerReplicationInfo']).PlayerReplicationInfo;const g=s.liveObjects('GameInfo',[]).find(levelObject);
     const before=s.readObject(pri,['Score_ROE']).Score_ROE;const r=s.callFunction(g.address,'RecordFriendlyFire',{ShooterPRI:pri,VictimPawn:pawn,FFScore:100});
@@ -62,12 +62,12 @@ export function createFFA({getSession,levelObject=()=>true,log=()=>{},settingsDi
   fixed.push(...s.liveObjects('AGP_CoopESSObjective',[]).filter(levelObject).map(loc).filter(v=>v&&Number.isFinite(v.X)&&near(v)));
   nodes=fixed;log('ffa: '+fixed.length+' fixed spawn spots + '+walked.size+' walked spots on this map');return [...nodes,...walked.values()];};
  const record=(s,now,mapName)=>{if(now<recordAt)return;recordAt=now+5000;loadWalked(mapName);let added=0;
-  for(const p of s.liveObjects('Pawn',[]).filter(levelObject)){const v=s.readObject(p.address,['Location','Health','Physics']);
+  for(const p of s.liveObjects('Pawn',['bDeleteMe']).filter(levelObject)){const v=s.readObject(p.address,['Location','Health','Physics']);
    if(!(v.Health>0)||v.Physics!==1||!v.Location)continue;const k=key(v.Location);if(walked.has(k))continue;walked.set(k,{X:v.Location.X,Y:v.Location.Y,Z:v.Location.Z});added++;}
   const f=spotsFile(mapName);if(added&&f&&now>saveAt){saveAt=now+60000;try{fs.writeFileSync(f+'.tmp',JSON.stringify([...walked.values()].slice(-4000)));fs.renameSync(f+'.tmp',f);}catch(e){log('ffa: spots not saved: '+e.message);}}};
  // the spot farthest from every living pawn (a little random among the best ones)
  const pickFar=(s,lvl,skip=new Set())=>{const list=spots(s,lvl).filter(v=>!skip.has(key(v)));if(list.length<4)return null;
-  const others=s.liveObjects('Pawn',[]).filter(levelObject).map(p=>s.readObject(p.address,['Location','Health'])).filter(v=>v.Location&&v.Health>0).map(v=>v.Location);
+  const others=s.liveObjects('Pawn',['bDeleteMe']).filter(levelObject).map(p=>s.readObject(p.address,['Location','Health'])).filter(v=>v.Location&&v.Health>0).map(v=>v.Location);
   const ranked=list.map(v=>({v,d:others.length?Math.min(...others.map(o=>dist2(o,v))):Math.random()})).sort((a,b)=>b.d-a.d);
   const top=ranked.slice(0,Math.max(1,Math.min(5,Math.ceil(ranked.length/10))));return top[Math.floor(Math.random()*top.length)].v;};
 
@@ -125,7 +125,7 @@ export function createFFA({getSession,levelObject=()=>true,log=()=>{},settingsDi
    // instant respawn
    const game=s.liveObjects('GameInfo',[]).find(levelObject);
    const gameState=game?s.readObject(game.address,[]).$state:'';
-   if(game)for(const c of s.liveObjects('HumanController',[]).filter(levelObject)){const v=s.readObject(c.address,['Pawn','PlayerReplicationInfo']);
+   if(game)for(const c of s.liveObjects('HumanController',['bDeleteMe']).filter(levelObject)){const v=s.readObject(c.address,['Pawn','PlayerReplicationInfo']);
     const st=life.get(c.address)||{};life.set(c.address,st);
     if(v.Pawn){st.alive=true;st.deadAt=0;continue;}
     if(!v.PlayerReplicationInfo)continue;
@@ -164,7 +164,7 @@ export function createFFA({getSession,levelObject=()=>true,log=()=>{},settingsDi
     // a pawn cannot be moved in the tick it was made (SetLocation fails even by 1 unit): moved on the next tick
     if(np)log('ffa: respawned '+(pri.PlayerName||c.path)+(at?' at '+[at.X,at.Y,at.Z].map(Math.round).join(','):'')+(at&&np?' (pawn at '+Object.values(s.readObject(np,['Location']).Location||{}).slice(0,3).map(Math.round).join(',')+')':''));}
    // weapon classes: after a respawn, after a chat choice, and for any living player without a weapon for 3 s
-   if(game)for(const c of s.liveObjects('HumanController',[]).filter(levelObject)){const v=s.readObject(c.address,['Pawn','PlayerReplicationInfo']);if(!v.Pawn||!v.PlayerReplicationInfo)continue;
+   if(game)for(const c of s.liveObjects('HumanController',['bDeleteMe']).filter(levelObject)){const v=s.readObject(c.address,['Pawn','PlayerReplicationInfo']);if(!v.Pawn||!v.PlayerReplicationInfo)continue;
     const name=s.readObject(v.PlayerReplicationInfo,['PlayerName']).PlayerName||'';if(!name)continue;
     if(!told.has(name.toLowerCase())){told.add(name.toLowerCase());tell(s,c.address,'Deathmatch: type r (M16), ar (M249) or s (M24 sniper) in chat to choose your weapon for the next spawn.');}
     const f=forced.get(c.address);if(f&&now>=f.at){forced.delete(c.address);setClass(s,c.address,name,f.why);continue;}
