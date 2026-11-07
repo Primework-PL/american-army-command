@@ -122,8 +122,9 @@ tracker, server classes (Official / Authorized / Unauthorized / Modded; only the
 4. More maps: test the small 2.8.5 community maps from the archive (Residence26P, BigRoom, Bunker, Pball, GlassKillhouse,
    fx_cqb_*, Breakdown, Insanity…); port mAAp 2.5 maps (Aztec, Berg, Breakout, Rooftop, Shipment) if the owner wants.
 5. Voice chat (VOICE-PLAN.md, PC started the backend), PAC next steps (PAC-1.0.md), updates/self-update polish.
-6. Open technical items: SFSnakePlain/Interdiction "Guest allocator exhausted" on phones, LGPL source mirror for Wine,
-   KosmicKrisp driver build in CI, Developer ID / code signing (owner decision), admin 2FA back on (owner decision).
+6. Open technical items: phones on the big maps (heap raised 7 Nov, owner's iPhone test open), KosmicKrisp driver build
+   in CI, Developer ID / Windows code signing (owner decision, OWNER-TASKS 28/38), admin 2FA back on (owner decision),
+   task 36 verification on a busy round (tracker stall removed, client rate 32768).
 
 ## 8. Key docs
 

@@ -3,6 +3,21 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-07 [MAC] task 36 step 2: per-client network rate raised for 64-tick servers (live); honor+badge single walk live
+
+- UE2 netcode: a connection may send NetSpeed / TickRate bytes per tick (UNetConnection QueuedBits) and one packet holds
+  at most 512 bytes. With MaxClientRate 20000 ("2.5 developer advice", for 20-30 ticks) at 64 ticks that is 312 bytes a
+  tick: the server could send a client a packet only every other tick (~40 a second), and on a full server the pawn
+  updates share those packets. The few-player "bullets don't arrive" was the 15 s stall (fixed this morning); this one
+  matters when the server fills up.
+- Now (aa-server.mjs, live after a staggered restart of pl1/pl2/dm-preview/score-preview at 0 players): MaxClientRate
+  = MaxInternetClientRate = max(20000, tickRate x 512) -> 32768 at 64 ticks, 20000 on the 30-tick Coop
+  (AAC_CLIENT_RATE still overrides). Launcher: network speed 'high' writes ConfiguredInternetSpeed 32768 (was 25000,
+  which the server clamped to 20000 anyway), 'standard' stays 20000 (settings policy minimum). Classic 0.3.0 the
+  same (standard 20000 / high 32768; it wrote 10000 / 20000 before). 32 KB/s per player = 0.26 Mbit/s.
+- Not measured yet (needs players): expect smoother movement of other players on busy rounds; nothing changes for 2-4
+  players. If anyone reports worse play after this, AAC_CLIENT_RATE=20000 in the server env brings the old cap back.
+
 ## 2026-11-07 [MAC] task 20 (phones: "Guest allocator exhausted"): the big maps need up to 625 MB of guest heap; phones now get the same +256 MB as desktops (live, owner's phone test open)
 
 - Measured headless (scratch heap-bench.mjs: testEngine with the fixture device, 30 ticks; the engine report now
