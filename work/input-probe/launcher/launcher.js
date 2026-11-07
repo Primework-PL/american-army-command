@@ -771,9 +771,19 @@ const visitorOs=()=>{const p=(navigator.userAgentData?.platform||navigator.platf
 // One macOS button: Intel Macs get the x64 zip (Chromium tells the architecture; Safari does not: Apple silicon, the
 // note under the buttons links the Intel zip).
 const macForIntel=()=>navigator.userAgentData?.getHighEntropyValues?.(['architecture']).then(v=>{if(v.architecture==='x86'&&!isPlaceholder(PROJECT_LINKS.desktopLauncherMacIntel)){const a=$('#dlDesktopMac');if(a)a.href=PROJECT_LINKS.desktopLauncherMacIntel;}}).catch(()=>{});
+let downloadMetaCache=null;
+async function liveDownloadMeta(){if(downloadMetaCache)return downloadMetaCache;
+ const get=u=>fetch(u,{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null);
+ const [j,st]=await Promise.all([get(PROJECT_LINKS.appFeed),get('https://aao285.gg/downloads/stable.json')]);if(!j)return '';
+ const mb=n=>n>=1e6?Math.round(n/1048576)+' MB':'';
+ const part=(os,v,size)=>v?os+' v'+v+(size?' '+size:''):'';
+ const txt=[part('Windows',j.winVersion,mb(st?.launcherZip?.size)),part('macOS',j.macVersion,mb(st?.mac?.size)),part('Linux',j.linuxVersion,mb(st?.linux?.size))].filter(Boolean).join(' · ');
+ downloadMetaCache=txt;return txt;}
 function renderLinks(){$$('.dl-os').forEach(a=>a.classList.toggle('yours',a.dataset.os===visitorOs()));setTimeout(macForIntel,0);{const i=$('#dlMacIntelLink');if(i&&!isPlaceholder(PROJECT_LINKS.desktopLauncherMacIntel))i.href=PROJECT_LINKS.desktopLauncherMacIntel;}$('#supportGoal').textContent=PROJECT_LINKS.supportGoal;$('#vipPrice').textContent=PROJECT_LINKS.vipPrice;
  const vs=$('#vipStatus');vs.classList.toggle('hidden',!me?.vip);if(me?.vip)vs.textContent=t('vipActive',{d:dateStr(me.vipUntil)});$('#discordInvite').textContent=PROJECT_LINKS.discordInvite;
  $('#dlSoon').classList.toggle('hidden',!isPlaceholder(PROJECT_LINKS.desktopLauncher));$('#dlDesktopMeta').textContent=PROJECT_LINKS.desktopLauncherMeta||'';
+ // the versions and sizes come from latest.json + stable.json (7 Nov 2026: the stable names never change, the text did by hand)
+ liveDownloadMeta().then(txt=>{if(txt)$('#dlDesktopMeta').textContent=txt;}).catch(()=>{});
  for(const [id,url] of [['#supportLink',PROJECT_LINKS.supportUrl],['#discordLink',PROJECT_LINKS.discordInvite],['#dlDesktopLink',PROJECT_LINKS.desktopLauncher],['#dlDesktopMac',PROJECT_LINKS.desktopLauncherMac],['#dlDesktopLinux',PROJECT_LINKS.desktopLauncherLinux]]){const a=$(id),off=isPlaceholder(url);if(!a)continue;
   if(off){a.removeAttribute('href');a.setAttribute('aria-disabled','true');a.title=t('notSetUp');}else{a.href=/^https?:/.test(url)?url:'https://'+url;a.removeAttribute('aria-disabled');a.title='';}}}
 const vipBadge=(cls='')=>{const b=el('span','vip-badge'+(cls?' '+cls:''),'\u2605 VIP');b.title='VIP';return b;};
