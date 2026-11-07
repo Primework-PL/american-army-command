@@ -21,6 +21,9 @@ Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or
 - Still true: a game class in AAO285UI makes native clients load the package (lsof 00:32); v3 live works for players.
 - Cleaned up: Preview cwd copies removed, Preview restarted on the shared v3; all 4 servers on v3; local Codex root as
   before except AAO285UI.u = no-AAOGame build (files.json size matched) - harmless for local dev.
+- 02:15-02:25 one more pair of runs on Preview (v3): fresh restart -> bot spawned after 169 s, W x20; second run on
+  the same server without restart -> the tool crashed (unhandled rejection in pull/log at playtest.cjs:36, the bots'
+  windows gone) before any state. The "first round after restart = W" idea is neither confirmed nor refuted.
 - Next: a trustworthy probe first (bot on each team, wait for "round started", compare with the owner holding a rifle),
   then AAOGame vs no-AAOGame on Preview via the harness; or the owner's own look at Preview with --game + test build.
 
