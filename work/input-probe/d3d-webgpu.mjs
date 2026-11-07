@@ -9,7 +9,10 @@ import {TEXTURE_FORMATS} from './d3d-resources.mjs';
 import {vertexLayout,decodeLevel,PRIMITIVES} from './d3d-geometry.mjs';
 
 const IDENTITY=Object.freeze([1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]);
-const UNIFORM_STRIDE=1536,UNIFORM_SLOTS=4096,INDEX_RING=8<<20,UP_RING=4<<20;
+// Per-draw uniforms (768 B: matrices, texture matrices, material, fog, alpha) and the light block (768 B: 8 D3D lights
+// in camera space) are separate dynamic-offset bindings: the light block is written only when the device's light set
+// or the view matrix changed, so a draw uploads 768 B instead of 1536 B (dynamic offsets align to 256 B).
+const UNIFORM_STRIDE=768,UNIFORM_SLOTS=4096,LIGHT_STRIDE=768,LIGHT_SLOTS=1024,INDEX_RING=8<<20,UP_RING=4<<20;
 // Render-state values the translator keeps (D3DRS_*): ZENABLE 7, ZWRITEENABLE 14, ZFUNC 23, ALPHABLENDENABLE 27,
 // SRCBLEND 19, DESTBLEND 20, BLENDOP 171. Unlike WebGL nothing is applied immediately: pipelines read them per draw.
 export function createStateStore(){
@@ -60,8 +63,9 @@ function combiner(stages,problems){
  return src;
 }
 const UNIFORMS=`struct U{matrix:mat4x4f,modelView:mat4x4f,texMat:array<mat4x4f,4>,factor:vec4f,globalAmbient:vec4f,matDiffuse:vec4f,matAmbient:vec4f,matEmissive:vec4f,
- fogColor:vec4f,fogParams:vec4f,screen:vec4f,misc:vec4f,alpha:vec4f,lightType:array<vec4f,8>,lightDiffuse:array<vec4f,8>,lightAmbient:array<vec4f,8>,lightPosition:array<vec4f,8>,lightDirection:array<vec4f,8>,lightAttenuation:array<vec4f,8>};
-@group(0) @binding(0) var<uniform> u:U;
+ fogColor:vec4f,fogParams:vec4f,screen:vec4f,misc:vec4f,alpha:vec4f};
+struct L{lightType:array<vec4f,8>,lightDiffuse:array<vec4f,8>,lightAmbient:array<vec4f,8>,lightPosition:array<vec4f,8>,lightDirection:array<vec4f,8>,lightAttenuation:array<vec4f,8>};
+@group(0) @binding(0) var<uniform> u:U;@group(0) @binding(1) var<uniform> lt:L;
 @group(1) @binding(0) var t0:texture_2d<f32>;@group(1) @binding(1) var s0:sampler;@group(1) @binding(2) var t1:texture_2d<f32>;@group(1) @binding(3) var s1:sampler;
 @group(1) @binding(4) var t2:texture_2d<f32>;@group(1) @binding(5) var s2:sampler;@group(1) @binding(6) var t3:texture_2d<f32>;@group(1) @binding(7) var s3:sampler;
 struct V{@builtin(position) pos:vec4f,@location(0) diffuse:vec4f,@location(1) specular:vec4f,@location(2) t0:vec2f,@location(3) t1:vec2f,@location(4) t2:vec2f,@location(5) t3:vec2f,@location(6) cpos:vec3f,@location(7) cnormal:vec3f};`;
@@ -75,11 +79,11 @@ function shaderSource(attributes,stages,positionT,alphaTest,problems){
 fn lit(n:vec3f,p:vec3f,colour0:vec4f)->vec4f{
  let md=select(u.matDiffuse,colour0,u.misc.y>0.5);let ma=select(u.matAmbient,colour0,u.misc.z>0.5);
  var c=u.matEmissive.rgb+u.globalAmbient.rgb*ma.rgb;
- for(var i=0;i<8;i++){if(f32(i)>=u.misc.w){break;}let ty=u.lightType[i].x;if(ty<0.5){continue;}var l:vec3f;var att=1.0;
-  if(ty>2.5){l=-normalize(u.lightDirection[i].xyz);}
-  else{let d=u.lightPosition[i].xyz-p;let dist=length(d);if(dist>u.lightPosition[i].w){continue;}l=d/max(dist,1e-6);let la=u.lightAttenuation[i];att=1.0/max(la.x+la.y*dist+la.z*dist*dist,1e-6);
-   if(ty>1.5){let cosA=dot(-l,normalize(u.lightDirection[i].xyz));let cosPhi=la.w;let cosTheta=u.lightDirection[i].w;if(cosA<cosPhi){continue;}if(cosA<cosTheta){att*=(cosA-cosPhi)/max(cosTheta-cosPhi,1e-6);}}}
-  c+=att*(u.lightAmbient[i].rgb*ma.rgb+u.lightDiffuse[i].rgb*md.rgb*max(dot(n,l),0.0));}
+ for(var i=0;i<8;i++){if(f32(i)>=u.misc.w){break;}let ty=lt.lightType[i].x;if(ty<0.5){continue;}var l:vec3f;var att=1.0;
+  if(ty>2.5){l=-normalize(lt.lightDirection[i].xyz);}
+  else{let d=lt.lightPosition[i].xyz-p;let dist=length(d);if(dist>lt.lightPosition[i].w){continue;}l=d/max(dist,1e-6);let la=lt.lightAttenuation[i];att=1.0/max(la.x+la.y*dist+la.z*dist*dist,1e-6);
+   if(ty>1.5){let cosA=dot(-l,normalize(lt.lightDirection[i].xyz));let cosPhi=la.w;let cosTheta=lt.lightDirection[i].w;if(cosA<cosPhi){continue;}if(cosA<cosTheta){att*=(cosA-cosPhi)/max(cosTheta-cosPhi,1e-6);}}}
+  c+=att*(lt.lightAmbient[i].rgb*ma.rgb+lt.lightDiffuse[i].rgb*md.rgb*max(dot(n,l),0.0));}
  return vec4f(clamp(c,vec3f(0.0),vec3f(1.0)),md.a);}
 @vertex fn vs(v:In)->V{var o:V;let P=${pos};
  o.cpos=(u.modelView*vec4f(P.xyz,1.0)).xyz;o.cnormal=(u.modelView*vec4f(${get.normal?get.normal+'.xyz':'vec3f(0.0,0.0,1.0)'},0.0)).xyz;
@@ -120,18 +124,21 @@ export function createWebGPUBackend(canvas,gpu,{events=cappedLog(),log=()=>{}}={
  const colorView=color.createView(),depthView=depth.createView();
  const states=createStateStore();
  const uniformBuffer=device.createBuffer({size:UNIFORM_STRIDE*UNIFORM_SLOTS,usage:GPUBufferUsage.UNIFORM|GPUBufferUsage.COPY_DST});
+ const lightBuffer=device.createBuffer({size:LIGHT_STRIDE*LIGHT_SLOTS,usage:GPUBufferUsage.UNIFORM|GPUBufferUsage.COPY_DST});
  const indexRing=device.createBuffer({size:INDEX_RING,usage:GPUBufferUsage.INDEX|GPUBufferUsage.COPY_DST});
  const upRing=device.createBuffer({size:UP_RING,usage:GPUBufferUsage.VERTEX|GPUBufferUsage.COPY_DST});
- const uniformLayout=device.createBindGroupLayout({entries:[{binding:0,visibility:GPUShaderStage.VERTEX|GPUShaderStage.FRAGMENT,buffer:{type:'uniform',hasDynamicOffset:true,minBindingSize:UNIFORM_STRIDE}}]});
+ const uniformLayout=device.createBindGroupLayout({entries:[{binding:0,visibility:GPUShaderStage.VERTEX|GPUShaderStage.FRAGMENT,buffer:{type:'uniform',hasDynamicOffset:true,minBindingSize:UNIFORM_STRIDE}},{binding:1,visibility:GPUShaderStage.VERTEX,buffer:{type:'uniform',hasDynamicOffset:true,minBindingSize:LIGHT_STRIDE}}]});
  const textureLayout=device.createBindGroupLayout({entries:[0,1,2,3].flatMap(i=>[{binding:i*2,visibility:GPUShaderStage.FRAGMENT,texture:{sampleType:'float'}},{binding:i*2+1,visibility:GPUShaderStage.FRAGMENT,sampler:{type:'filtering'}}])});
  const pipelineLayout=device.createPipelineLayout({bindGroupLayouts:[uniformLayout,textureLayout]});
- const uniformGroup=device.createBindGroup({layout:uniformLayout,entries:[{binding:0,resource:{buffer:uniformBuffer,size:UNIFORM_STRIDE}}]});
+ const uniformGroup=device.createBindGroup({layout:uniformLayout,entries:[{binding:0,resource:{buffer:uniformBuffer,size:UNIFORM_STRIDE}},{binding:1,resource:{buffer:lightBuffer,size:LIGHT_STRIDE}}]});
  const white=device.createTexture({size:[1,1],format:'rgba8unorm',usage:GPUTextureUsage.TEXTURE_BINDING|GPUTextureUsage.COPY_DST});queue.writeTexture({texture:white},new Uint8Array([255,255,255,255]),{bytesPerRow:4},[1,1]);
  const whiteView=white.createView();
  const sources=new Map(),modules=new Map(),pipelines=new Map(),buffers=new Map(),textures=new Map(),samplers=new Map(),texGroups=new Map();
  let submitId=0;const retired=[],bufferPool=new Map();
  let encoder=null,pass=null,pendingClear=null,uniformSlot=0,indexCursor=0,upCursor=0,frame=0,lastReadback=null,readbackPending=false;
- const uStage=new Float32Array(UNIFORM_STRIDE/4*UNIFORM_SLOTS);let uData=uStage.subarray(0,UNIFORM_STRIDE/4);const skippedWhy=new Map();let textureIds=0;let drawsThisFrame=0;
+ const uStage=new Float32Array(UNIFORM_STRIDE/4*UNIFORM_SLOTS);let uData=uStage.subarray(0,UNIFORM_STRIDE/4);
+ // slot 0 of the light block stays zero (draws without lighting bind it); lightSlot counts the written slots of this submit
+ const lStage=new Float32Array(LIGHT_STRIDE/4*LIGHT_SLOTS);let lightSlot=1,lightOffset=0;const skippedWhy=new Map();let textureIds=0;let drawsThisFrame=0;
 
  function beginPass(){
   if(pass)return pass;encoder??=device.createCommandEncoder();
@@ -141,13 +148,13 @@ export function createWebGPUBackend(canvas,gpu,{events=cappedLog(),log=()=>{}}={
   resetPassState();return pass;
  }
  function endPass(){if(pass){pass.end();pass=null;}}
- function uploadUniforms(){if(uniformSlot)queue.writeBuffer(uniformBuffer,0,uStage.buffer,0,uniformSlot*UNIFORM_STRIDE);}
+ function uploadUniforms(){if(uniformSlot)queue.writeBuffer(uniformBuffer,0,uStage.buffer,0,uniformSlot*UNIFORM_STRIDE);if(lightSlot>1)queue.writeBuffer(lightBuffer,0,lStage.buffer,0,lightSlot*LIGHT_STRIDE);}
  // GPU objects freed or replaced while the current command encoder may still use them are destroyed (buffers: pooled)
  // only after that encoder is submitted.
  function retire(kind,obj,size,usage){retired.push({kind,obj,size,usage});}
  function afterSubmit(){submitId++;for(const r of retired){if(r.kind==='buffer'){const k=r.size+':'+r.usage;let l=bufferPool.get(k);if(!l)bufferPool.set(k,l=[]);if(l.length<32)l.push(r.obj);else r.obj.destroy();}else r.obj.destroy();}retired.length=0;}
  function newBuffer(size,usage){const l=bufferPool.get(size+':'+usage);return l&&l.length?l.pop():device.createBuffer({size,usage});}
- function flush(){endPass();if(encoder){uploadUniforms();queue.submit([encoder.finish()]);encoder=null;afterSubmit();}uniformSlot=0;indexCursor=0;upCursor=0;}
+ function flush(){endPass();if(encoder){uploadUniforms();queue.submit([encoder.finish()]);encoder=null;afterSubmit();}uniformSlot=0;indexCursor=0;upCursor=0;lightSlot=1;lastLights=null;}
  function uniformOffset(){if(uniformSlot>=UNIFORM_SLOTS){flush();}return (uniformSlot++)*UNIFORM_STRIDE;}
 
  // lo..hi: bytes of the buffer this draw reads. queue.writeBuffer runs before every command of the next submit, so a
@@ -264,7 +271,7 @@ export function createWebGPUBackend(canvas,gpu,{events=cappedLog(),log=()=>{}}={
  }
  // Pass-local state: WebGPU validates every set*; the engine draws runs of the same material, so a setting equal to
  // the pass's current one is not sent again (beginPass resets the tracking).
- let curPipeline=null,curGroup=null,curVp=null,curSc0=-1,curSc1=-1,curSc2=-1,curSc3=-1,curIB=null,curIF=null;const curVB=[null,null,null,null],curVO=[0,0,0,0];const offArr=[0];
+ let curPipeline=null,curGroup=null,curVp=null,curSc0=-1,curSc1=-1,curSc2=-1,curSc3=-1,curIB=null,curIF=null;const curVB=[null,null,null,null],curVO=[0,0,0,0];const offArr=[0,0];
  function resetPassState(){curPipeline=null;curGroup=null;curVp=null;curSc0=-1;curIB=null;curVB[0]=curVB[1]=curVB[2]=curVB[3]=null;}
  const bindViewport=(p,vp)=>{if(vp===curVp)return;const vx=Math.max(0,vp.x),vy=Math.max(0,vp.y),vw=Math.max(1,Math.min(W-vx,vp.width)),vh=Math.max(1,Math.min(H-vy,vp.height));p.setViewport(vx,vy,vw,vh,Math.max(0,Math.min(1,vp.minZ)),Math.max(0,Math.min(1,vp.maxZ)));curVp=vp;};
  const bindScissor=(p,x,y,w,h)=>{if(x===curSc0&&y===curSc1&&w===curSc2&&h===curSc3)return;p.setScissorRect(x,y,w,h);curSc0=x;curSc1=y;curSc2=w;curSc3=h;};
@@ -273,14 +280,19 @@ export function createWebGPUBackend(canvas,gpu,{events=cappedLog(),log=()=>{}}={
  const mMV=new Float32Array(16),mC=new Float32Array(16);let lastTransforms=null;
  const mul=(a,b,r)=>{for(let i=0;i<4;i++){const a0=a[i*4],a1=a[i*4+1],a2=a[i*4+2],a3=a[i*4+3];r[i*4]=a0*b[0]+a1*b[4]+a2*b[8]+a3*b[12];r[i*4+1]=a0*b[1]+a1*b[5]+a2*b[9]+a3*b[13];r[i*4+2]=a0*b[2]+a1*b[6]+a2*b[10]+a3*b[14];r[i*4+3]=a0*b[3]+a1*b[7]+a2*b[11]+a3*b[15];}};
  // Lights in camera space: recomputed only when the device's light set or the view matrix changed.
- const lightBlock=new Float32Array(192);let lastLights=null,lastLightView=null,lightCount=0;
+ let lastLights=null,lastLightView=null,lightCount=0;
+ // Returns the byte offset of the light slot for (lights, view); a new slot is written only when either changed
+ // (or after a submit, which may reuse the slots).
  function lightsFor(lights,view){
-  if(lights===lastLights&&view===lastLightView)return;lastLights=lights;lastLightView=view;lightBlock.fill(0);lightCount=0;
+  if(lights===lastLights&&view===lastLightView)return lightOffset;
+  if(lightSlot>=LIGHT_SLOTS)flush();
+  lastLights=lights;lastLightView=view;lightOffset=(lightSlot++)*LIGHT_STRIDE;const lightBlock=lStage.subarray(lightOffset/4,lightOffset/4+192);lightBlock.fill(0);lightCount=0;
   for(let i=0;i<8&&i<lights.length;i++){const l=lights[i];lightCount=i+1;if(!l||!l.enabled)continue;const d=l.data;lightBlock[i*4]=d[0];
    for(let k=0;k<4;k++){lightBlock[32+i*4+k]=d[1+k];lightBlock[64+i*4+k]=d[9+k];}
    const p=transformPoint(view,d.slice(13,16));lightBlock[96+i*4]=p[0];lightBlock[96+i*4+1]=p[1];lightBlock[96+i*4+2]=p[2];lightBlock[96+i*4+3]=d[19];
    const dir=transformDirection(view,d.slice(16,19));lightBlock[128+i*4]=dir[0];lightBlock[128+i*4+1]=dir[1];lightBlock[128+i*4+2]=dir[2];lightBlock[128+i*4+3]=Math.cos(d[24]/2);
    lightBlock[160+i*4]=d[21];lightBlock[160+i*4+1]=d[22];lightBlock[160+i*4+2]=d[23];lightBlock[160+i*4+3]=Math.cos(d[25]/2);}
+  return lightOffset;
  }
  const setArgb=(o,v)=>{uData[o]=((v>>>16)&255)/255;uData[o+1]=((v>>>8)&255)/255;uData[o+2]=(v&255)/255;uData[o+3]=(v>>>24)/255;};
  const NO_LIGHTS=[];let genIds=0;
@@ -322,7 +334,7 @@ export function createWebGPUBackend(canvas,gpu,{events=cappedLog(),log=()=>{}}={
   const fogMode=rs[28]?((rs[35]??0)||(rs[140]??0)):0;setArgb(116,rs[34]??0);uData[120]=bits(rs[36]??0);uData[121]=bits(rs[37]??0x3f800000);uData[122]=bits(rs[38]??0x3f800000);uData[123]=fogMode;
   uData[124]=W;uData[125]=H;
   const lights=lighting?(payload.lights||NO_LIGHTS):NO_LIGHTS;
-  if(lighting&&lights.length){lightsFor(lights,t.view||IDENTITY);uData.set(lightBlock,136);}else lightCount=0;
+  let loff=0;if(lighting&&lights.length)loff=lightsFor(lights,t.view||IDENTITY);else lightCount=0;
   uData[128]=lighting?1:0;uData[129]=source(148,1)===1?1:0;uData[130]=source(150,0)===1?1:0;uData[131]=lighting?Math.min(8,lights.length):0;
   uData[132]=alphaFunc;uData[133]=((rs[24]??0)&255)/255;
   // Byte ranges read by this draw (vertex streams from the vertex range, index buffer from the index range).
@@ -331,7 +343,7 @@ export function createWebGPUBackend(canvas,gpu,{events=cappedLog(),log=()=>{}}={
   const isz=wide?4:2;const ibuf=payload.indexBuffer?gpuBuffer(payload.indexBuffer,payload.heap,GPUBufferUsage.INDEX,(payload.startIndex|0)*isz,((payload.startIndex|0)+(fan?payload.primitives+2:count))*isz):null;
   let p=beginPass();
   const vp=payload.viewport;
-  const bindAll=p=>{if(curPipeline!==pl){p.setPipeline(pl);curPipeline=pl;}offArr[0]=off;p.setBindGroup(0,uniformGroup,offArr);if(curGroup!==tg){p.setBindGroup(1,tg);curGroup=tg;}
+  const bindAll=p=>{if(curPipeline!==pl){p.setPipeline(pl);curPipeline=pl;}offArr[0]=off;offArr[1]=loff;p.setBindGroup(0,uniformGroup,offArr);if(curGroup!==tg){p.setBindGroup(1,tg);curGroup=tg;}
    bindViewport(p,vp);
    if(rs[174]&&payload.scissor){const [l,tp,r,b]=payload.scissor;const sx=Math.max(0,Math.min(W,l)),sy=Math.max(0,Math.min(H,tp));bindScissor(p,sx,sy,Math.max(0,Math.min(W,r)-sx),Math.max(0,Math.min(H,b)-sy));}else bindScissor(p,0,0,W,H);
    for(let slot=0;slot<used.length;slot++)bindVertex(p,slot,vbufs[slot],streams[used[slot]].offset||0);};
@@ -365,7 +377,7 @@ export function createWebGPUBackend(canvas,gpu,{events=cappedLog(),log=()=>{}}={
    encoder.copyTextureToTexture({texture:color},{texture:ctx.getCurrentTexture()},[W,H]);
    // Keep a recent copy of the frame for LockRect readbacks (WebGPU reads back asynchronously; one frame late).
    let rb=null;if(readbackPending&&!lastReadback?.busy){const bpr=(W*4+255)&~255;rb=device.createBuffer({size:bpr*H,usage:GPUBufferUsage.COPY_DST|GPUBufferUsage.MAP_READ});encoder.copyTextureToBuffer({texture:color},{buffer:rb,bytesPerRow:bpr},[W,H]);readbackPending=false;}
-   uploadUniforms();queue.submit([encoder.finish()]);encoder=null;afterSubmit();uniformSlot=0;indexCursor=0;upCursor=0;frame++;
+   uploadUniforms();queue.submit([encoder.finish()]);encoder=null;afterSubmit();uniformSlot=0;indexCursor=0;upCursor=0;lightSlot=1;lastLights=null;frame++;
    if(frame%600===1)log('[webgpu] frame '+frame+' pipelines '+pipelines.size+' textures '+textures.size+' skipped '+JSON.stringify([...skippedWhy].sort((a,b)=>b[1]-a[1]).slice(0,12)));
    if(rb){const holder={busy:true};lastReadback=lastReadback||holder;rb.mapAsync(GPUMapMode.READ).then(()=>{const bpr=(W*4+255)&~255;const src=new Uint8Array(rb.getMappedRange());const out=new Uint8Array(W*H*4);
     for(let y=0;y<H;y++)out.set(src.subarray(y*bpr,y*bpr+W*4),y*W*4);if(format==='bgra8unorm')for(let i=0;i<out.length;i+=4){const b=out[i];out[i]=out[i+2];out[i+2]=b;}rb.unmap();rb.destroy();lastReadback={busy:false,data:out};}).catch(()=>{});}},
@@ -374,6 +386,6 @@ export function createWebGPUBackend(canvas,gpu,{events=cappedLog(),log=()=>{}}={
   writeback({x,y,width,height},rgba){if(!ready())throw new Error('Device lost');let data=rgba;if(format==='bgra8unorm'){data=new Uint8Array(rgba);for(let i=0;i<data.length;i+=4){const b=data[i];data[i]=data[i+2];data[i+2]=b;}}
    flush();queue.writeTexture({texture:color,origin:[x,y]},data,{bytesPerRow:width*4,rowsPerImage:height},[width,height]);},
   pixel(){return lastReadback?.data?[...lastReadback.data.subarray(0,4)]:[0,0,0,255];},
-  dispose(){if(disposed)return;disposed=true;try{endPass();}catch{}for(const e of buffers.values())e.buffer.destroy();for(const e of textures.values())e.texture.destroy();color.destroy();depth.destroy();uniformBuffer.destroy();indexRing.destroy();upRing.destroy();white.destroy();}
+  dispose(){if(disposed)return;disposed=true;try{endPass();}catch{}for(const e of buffers.values())e.buffer.destroy();for(const e of textures.values())e.texture.destroy();color.destroy();depth.destroy();uniformBuffer.destroy();lightBuffer.destroy();indexRing.destroy();upRing.destroy();white.destroy();}
  };
 }

@@ -28,8 +28,8 @@ const PROJECT_LINKS={
  desktopLauncherMeta:'Windows v0.3.4 117 MB · macOS v0.3.5 113 MB · Linux v0.3.6 122 MB',             // Downloads: e.g. 'v0.1.0 · Windows 117 MB · macOS 140 MB'
  // Phones (mobile-app.mjs): the Android app (desktop/android/, AAO285-<version>.apk). androidApkReady:true once the APK is
  // uploaded to aao285.gg/downloads/ (until then the button says Coming soon and there is no install hint).
- androidApk:'https://aao285.gg/downloads/AAO285-1.0.0.apk',androidApkReady:true,
- androidApkMeta:'v1.0.0 · Android APK 1.3 MB · SHA-256 5b8fa41d…4f2c71',
+ androidApk:'https://aao285.gg/downloads/AAO285-1.0.1.apk',androidApkReady:true,
+ androidApkMeta:'v1.0.1 · Android APK 1.4 MB · SHA-256 7cf86e97…07760',
  // In-app update feed for the Android app ("android", "androidVersion", "androidSha256"); aao285.gg sends CORS for play.
  appFeed:'https://aao285.gg/downloads/latest.json',
 };
@@ -419,7 +419,7 @@ function renderMe(){document.body.classList.toggle('signed-in',!!me);paintLoginC
  $('#menuSince').textContent=t('memberSince',{d:monthYear(me.created)});renderChipRank();psCountryPick?.refresh();}
 // Account chip: rank insignia and name next to the player name (honor decides the rank; Recruit until stats exist).
 function renderChipRank(){const r=me?.rank||{name:'Recruit',abbr:'RCT',icon:'recruit'},ic=$('#userRankIcon');if(!ic)return;
- ic.src='launcher/assets/ranks/'+r.icon+'.svg';$('#userRankAbbr').textContent=r.abbr;$('#userRankName').textContent=r.name;$('#userRank').title=r.name;
+ ic.src='launcher/assets/ranks/'+r.icon+'.svg';$('#userRankAbbr').textContent=r.abbr;$('#userRank').title=r.name;$('#userRank').setAttribute('aria-label',r.name);
  $('#userButton').setAttribute('aria-label',me.username+', '+r.name+', '+t('honorN',{n:me.stats?.honor??10}));}
 let psCountryPick=null;// profile settings country picker (made with the profile settings window below)
 // Server browser (design 05). Real servers come from /api/servers; the design's example servers follow, tagged Demo.
@@ -593,7 +593,11 @@ $('#sdFavorite').onclick=toggleServerFavorite;
 // Logos (owner, 6 Nov 2026): signed out they open aao285.gg (the sign-in screen); signed in they go to the launcher's
 // start page, Servers
 document.addEventListener('click',e=>{const a=e.target.closest('.topbar .logo, #hubHome');if(!a||!me)return;e.preventDefault();if(location.hash)history.replaceState(null,'',location.pathname+location.search);closeAll();hidePages();open('play');});
-$('#sbSearch').oninput=e=>{sbFilter.q=e.target.value;renderServers();};
+// The browser (Chromium autofill / form restore) sometimes puts the account name into this box on the first start, which
+// hides the whole list (owner, 7 Nov 2026): a value that was not typed here and equals the account name is thrown away.
+let sbTyped=false;$('#sbSearch').addEventListener('keydown',()=>{sbTyped=true;});$('#sbSearch').addEventListener('paste',()=>{sbTyped=true;});
+$('#sbSearch').oninput=e=>{let v=e.target.value;if(!sbTyped&&me&&v.trim().toLowerCase()===String(me.username||'').toLowerCase()){v='';e.target.value='';}sbFilter.q=v;renderServers();};
+const sbGuard=()=>{const i=$('#sbSearch');if(i&&i.value!==sbFilter.q)i.value=sbFilter.q;};setTimeout(sbGuard,1500);
 
 $('#sbRefresh').onclick=async()=>{const b=$('#sbRefresh');if(b.classList.contains('spin'))return;b.classList.add('spin');const t=Date.now();try{await refreshServers();}finally{setTimeout(()=>b.classList.remove('spin'),Math.max(0,600-(Date.now()-t)));}};
 $('#serverList').addEventListener('keydown',e=>{if(!['ArrowDown','ArrowUp'].includes(e.key))return;e.preventDefault();const rows=$$('#serverList .srow');const i=rows.findIndex(r=>r===document.activeElement);
@@ -2300,6 +2304,7 @@ async function renderRoute(){const h=decodeURIComponent(location.hash||'');let m
  if(h==='#/tracker'||h==='#/ranking'){if(hubOn)markHub('tracker');return renderTracker();}
  if((m=/^#\/map\/(.+)$/.exec(h))){trackerUI.setMap(m[1]);return renderTracker();}   // map ranking (jacket map names)
  if((m=/^#\/clan\/(.+)$/.exec(h)))return renderClan(m[1]);
+ if((m=/^#\/match\/(.+)$/.exec(h))){showPage('profile');return trackerUI.renderMatch($('#profile'),decodeURIComponent(m[1]));}   // one finished round with its roster
  if((m=/^#\/reset\/([\w-]+)$/.exec(h)))return openReset(m[1]);
  if((m=/^#\/([a-z]+)$/.exec(h))&&ROUTE_IDS[m[1]]){const id=ROUTE_IDS[m[1]];hidePages();if(!me){afterAuth=id;return open('auth');}return open(id);}
  if(h==='#/ranked'){if(hubOn)markHub('ranked');return mmUI.render();}
@@ -2355,13 +2360,13 @@ const trackerUI=createTrackerUI({t,el,nf,api,post:(p,b)=>api(p,b),lang:()=>lang,
  flagImg:(c,alt)=>flagImg(c,alt),countryName,paintAvatar,mapThumbEl,roleBadge,
  fillCountries:(sel,value)=>{fillCountries(sel,value,false);},
  back:()=>{if(hashNavs>0)history.back();else go('#/tracker');},
- hrefPlayer:name=>'#/tracker/'+encodeURIComponent(name),hrefMap:map=>'#/map/'+encodeURIComponent(map),hrefClan:tag=>'#/clan/'+encodeURIComponent(tag),
+ hrefPlayer:name=>'#/tracker/'+encodeURIComponent(name),hrefMap:map=>'#/map/'+encodeURIComponent(map),hrefClan:tag=>'#/clan/'+encodeURIComponent(tag),hrefMatch:id=>'#/match/'+encodeURIComponent(id),
  shareUrl:name=>location.origin+'/tracker/'+encodeURIComponent(name),
  // Buttons only a signed-in player has (the website shows the guest view: Share only).
  jacketActions:(p,acts,{iconBtn,own})=>{
   if(own)acts.appendChild(iconBtn('btn-outline','edit',t('editProfile'),()=>open('profileSettings')));
   if(me&&!own&&!me.friends.some(f=>f.toLowerCase()===p.name.toLowerCase())){const b=iconBtn('btn-outline icon-only','friend',t('add_friend'),async()=>{b.disabled=true;try{const r=await api('friends/add',{username:p.name});await refreshMe();const msg=r.status==='friends'?t('friendAdded'):t('frSent',{n:p.name});b.title=msg;b.classList.add('done');toast(msg);}catch(err){b.disabled=false;toast(err.message);}});b.title=t('add_friend');acts.appendChild(b);}
-  clanUI.jacketActions(p,own,acts);   // Create clan / Invitations / Invite to my clan (clans.mjs); the clan name opens the clan
+  clanUI.jacketActions(p,own,acts,iconBtn);   // Create clan / Invitations / Invite to my clan (clans.mjs); the clan name opens the clan
   const tipped=b=>{b.title=b.getAttribute('aria-label');return b;};
   if(me&&!own)acts.appendChild(tipped(iconBtn('btn-outline icon-only','chat',t('messagePrivately'),()=>messagePlayer(p.name))));
   if(me&&!own&&canStaff('user.card'))acts.appendChild(tipped(iconBtn('btn-outline btn-staff icon-only','shield',t('userCard'),()=>userCard(p.name))));

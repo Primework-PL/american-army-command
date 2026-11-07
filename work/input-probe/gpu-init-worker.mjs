@@ -51,7 +51,8 @@ function reportLevelFrames(){if(!frameWatch||!frameWatch.draws)return;frameWatch
 //   AAMainMenu's settings page is allowed to open normally; do not substitute the launcher panel.
 //   The separate browser toolbar Settings button still controls browser/runtime preferences.
 // - {kind:'fpsLimit',fps} changes the frame limit of the running game (0 = unlimited).
-let frameLimitMs=0,exitReported=false;const menuWatch={ctrl:0,scanAt:-1e9,frames:0,top:null};
+// displayPaced (phones): with no fps limit, one frame per display refresh instead of as many as the CPU can
+let frameLimitMs=0,displayPaced=false,exitReported=false;const menuWatch={ctrl:0,scanAt:-1e9,frames:0,top:null};
 // - {kind:'background',hidden} (phones): while the page is hidden the game ticks at 5 fps (no full-speed rendering for
 //   nobody; a server connection stays alive), the frame limit comes back when the page is shown again.
 let backgroundLimit=null;
@@ -138,16 +139,18 @@ function runLive(session,fpsLimit){
   if(now-second>=1000){self.postMessage({status:'LIVE',ticksPerSecond:Math.round(frames*1000/(now-second)),state:session.state()});second=now;frames=0;
    // Every 10 s a heap line in the game log (realloc moves and copies, fragmentation) for performance checks.
    if(session.heap&&++heapReports%10===0){const h=session.heap();self.postMessage({status:'LOG',line:`[heap] live ${h.liveAllocations} blocks ${(h.liveBytes/1048576).toFixed(1)} MB, free ranges ${h.freeRanges}, realloc moves ${h.reallocMoves}, copied ${(h.reallocCopiedBytes/1048576).toFixed(1)} MB, reused ${h.reusedAllocations}, realloc calls ${h.reallocCalls} (null ${h.reallocNullCalls}, free ${h.reallocFreeCalls})`});}}
-  if(frameLimitMs>0&&frameLimitMs<=100&&raf)raf(paced);else{const wait=frameLimitMs-(performance.now()-now);if(wait>0)setTimeout(frame,wait);else next.port2.postMessage(0);}};
+  if(frameLimitMs>0&&frameLimitMs<=100&&raf)raf(paced,frameLimitMs);else if(frameLimitMs===0&&displayPaced&&raf)raf(frame,50);else{const wait=frameLimitMs-(performance.now()-now);if(wait>0)setTimeout(frame,wait);else next.port2.postMessage(0);}};
  // Frame limit (phones: 30 / 60 fps presets): paced by the display. requestAnimationFrame exists in a worker that owns
  // an OffscreenCanvas (Chrome, Safari 16.4+); a 30 fps cap on a 60 Hz phone is then every second refresh, each frame
  // shown as soon as it is drawn, instead of a setTimeout that lands anywhere in the refresh (visible judder, extra
  // frames the phone never shows, heat). The refresh interval is measured from the callbacks; a frame runs once at
  // least limit - half a refresh has passed. The 5 fps background limit (200 ms) keeps setTimeout.
- const raf=typeof self.requestAnimationFrame==='function'?f=>self.requestAnimationFrame(f):null;let lastFrameAt=0,lastRaf=0,refresh=16.7;
+ // raf(cb, ms): the callback at the next display refresh, or after ms if no refresh comes (hidden page, a worker whose
+ // animation frames do not run): the game never waits on a frame that is not coming; whichever fires first wins.
+ const raf=typeof self.requestAnimationFrame==='function'?(cb,ms)=>{let done=false;const id=self.requestAnimationFrame(()=>{if(done)return;done=true;clearTimeout(t);cb();});const t=setTimeout(()=>{if(done)return;done=true;self.cancelAnimationFrame?.(id);cb();},Math.max(20,ms*2));}:null;let lastFrameAt=0,lastRaf=0,refresh=16.7;
  const paced=()=>{const now=performance.now();if(lastRaf){const d=now-lastRaf;if(d>1&&d<100)refresh+=(d-refresh)*0.1;}lastRaf=now;
   if(frameLimitMs<=0||frameLimitMs>100)return frame();// limit changed meanwhile: frame() picks the other loop
-  if(now-lastFrameAt>=frameLimitMs-refresh*0.5){lastFrameAt=now;frame();}else raf(paced);};
+  if(now-lastFrameAt>=frameLimitMs-refresh*0.5){lastFrameAt=now;frame();}else raf(paced,frameLimitMs);};
  // Unlimited fps: the next frame comes from a MessageChannel task. Chained setTimeout(0) is clamped to 4 ms by browsers
  // (Safari too), which cost ~16% of every 25 ms frame; a message still lets input and network messages run in between.
  const next=new MessageChannel();next.port1.onmessage=frame;
@@ -224,7 +227,7 @@ self.onmessage=async ({data})=>{if(data&&data.canvas&&typeof data.serverName==='
      onLog('[preload] '+data.preloadMap+': '+want.length+' of '+list.pages.length+' pages to download, setup '+Math.round(performance.now()-t0)+' ms');}}
    catch(err){onLog('[preload] failed: '+err.message);}}
   const r=await testEngine(read,undefined,{extraHeapMB:browserExtraHeapMB(data),network,graphicsBackend,readSync:data.preload?undefined:readSync,readRange:data.preload||data.paged===false?undefined:readRange,pageStore,prefetch,pageCacheBytes:pageStore?160<<20:256<<20,onPageActivity:st=>{pageStats=st;progress('');},onPageCache:c=>{pageCacheRef=c;},ticks:data.ticks,map:data.map,press:data.press,moveTicks:data.after,interactive:!!data.live,onLog,onAudio:data.live&&data.audio!==false?op=>audioOps.push(op):undefined,iniOverrides:data.ini||{}});
-  if(r.interactive){self.postMessage({status:'LIVE',message:'Silnik działa na żywo; sterowanie z klawiatury i myszy.'});runLive(r.interactive,Number(data.fpsLimit)||0);return;}
+  if(r.interactive){self.postMessage({status:'LIVE',message:'Silnik działa na żywo; sterowanie z klawiatury i myszy.'});displayPaced=!!data.displayPaced;runLive(r.interactive,Number(data.fpsLimit)||0);return;}
   await report({status:r.status,verificationStatus:r.verificationStatus,scope:'Test inicjalizacji; brak potwierdzonego renderowania Bridge i sterowania grą',completedMapReturns:r.loadMapReturns,probe,renderer:r.rendererReport,mainLoop:r.mainLoop,deviceSummary:r.deviceSummary,regressionNotes:r.regressionNotes});
  }catch(error){await report({status:'FAIL',error:error.message,probe});}
 };
