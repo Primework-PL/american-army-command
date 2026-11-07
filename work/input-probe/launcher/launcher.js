@@ -288,6 +288,11 @@ function serverText(msg){for(const [re,k,v] of SERVER_TEXTS){const m=re.exec(Str
 // server list answer is reused for 1.5 s and every answer refreshes the announcement bar. A POST forgets both, so a GET
 // asked after it always sees its result.
 const apiGets=new Map();let serversCache=null,serversRtt=0;
+// Ping of a regional node (docs/REGIONS.md): a HEAD to its /ping every 30 s; until measured the local round trip.
+const regionRtts=new Map();
+function regionRtt(relay){let o;try{o=new URL(relay);o.protocol=o.protocol==='wss:'?'https:':'http:';o.pathname='/ping';o.search='';}catch{return serversRtt;}
+ const k=o.href,r=regionRtts.get(k);if(!r||Date.now()-r.at>30000){regionRtts.set(k,{at:Date.now(),ms:r?.ms});const t0=performance.now();fetch(k,{method:'HEAD',cache:'no-store',mode:'cors'}).then(()=>{regionRtts.set(k,{at:Date.now(),ms:Math.round(performance.now()-t0)});}).catch(()=>{});}
+ return r?.ms??serversRtt;}
 function api(path,body){if(body!==undefined){apiGets.clear();serversCache=null;return apiFetch(path,body);}
  if(path==='servers'&&serversCache&&Date.now()-serversCache.at<1500)return Promise.resolve(serversCache.d);
  let p=apiGets.get(path);if(p)return p;const t0=performance.now();
@@ -467,7 +472,7 @@ setInterval(()=>{if(document.hidden||(serversCache&&Date.now()-serversCache.at<4
 let serversSig='';
 async function refreshServers(){let real=[],sig='';
  try{await refreshFavorites();}catch{serverFavorites=new Set();}
- try{const d=await api('servers');const rtt=serversRtt;sig=JSON.stringify(d.servers)+'|'+Math.round(rtt/25)+'|'+d.online;real=d.servers.map(s=>({...s,ping:s.ping??rtt,thumb:mapThumbKey(s.map)}));online=d.online;$('#onlineCount').textContent=d.online;$('#hubOnline').textContent=d.online;}catch{}
+ try{const d=await api('servers');const rtt=serversRtt;sig=JSON.stringify(d.servers)+'|'+Math.round(rtt/25)+'|'+d.online;real=d.servers.map(s=>({...s,ping:s.ping??(s.relay?regionRtt(s.relay):rtt),thumb:mapThumbKey(s.map)}));online=d.online;$('#onlineCount').textContent=d.online;$('#hubOnline').textContent=d.online;}catch{}
  // the same answer as last time (and the same ping to within 25 ms): the list is not rebuilt
  const same=!!sig&&sig===serversSig&&servers.length===real.length;serversSig=sig;
  servers=real;// only servers that really run (the design's sample servers are no longer listed)
@@ -1437,7 +1442,7 @@ async function startGame(srv){
  if(OFFLINE?.enabled&&!running){if(!me){afterAuth='play';open('auth');return;}if(!await OFFLINE.gate(srv))return;}
  // One account, one seat: if the server still lists this account (previous session not closed yet), say so instead of
  // joining twice. The server frees the seat within 30 s after a crash or closed tab.
- if(srv&&srv.address&&me&&!running){try{const d=await api('servers');const live=d.servers.find(x=>x.address===srv.address);
+ if(srv&&srv.address&&me&&!running){try{const d=await api('servers');const live=d.servers.find(x=>srv.id?x.id===srv.id:x.address===srv.address);
   if(live&&(live.playerNames||[]).some(n=>String(n).toLowerCase()===me.username.toLowerCase())){const st=$('#sdStatus');const msg=t('stillOnServer');
    if(st){st.textContent=msg;st.className='detail-status bad';}toast(msg);return;}}catch{}}
  // AAO285 Desktop on Windows: the original game (ArmyOps.exe) starts in its own window, like a game from Steam; the
@@ -1482,7 +1487,9 @@ async function startGame(srv){
  const devMap=new URLSearchParams(location.search).get('map')||(srv.address&&srv.listen===false?srv.address:srv.mapPackage?srv.mapPackage+(srv.gameClass?'?game='+srv.gameClass:'')+(srv.listen===false?'':'?listen'):'');
  // Join options as the original client sends them: the server password in the URL (staff get admin from the server on join).
  const joinOptions=srv.joinPassword?'?password='+srv.joinPassword.replace(/[?#\s]/g,''):'';
- worker.postMessage({canvas:offscreen,live:true,serverName:String(srv?.name||'').slice(0,80),preloadMap:srv.mapPackage||(devMap?String(devMap).split('?')[0]:''),audio:new URLSearchParams(location.search).get('audio')!=='0',map:devMap?devMap+joinOptions:devMap,ini,renderer:new URLSearchParams(location.search).get('renderer')||autoRenderer(s.renderer),fpsLimit:s.fpsLimit==='auto'?0:Number(s.fpsLimit)},[offscreen]);
+ // Regional server (docs/REGIONS.md): the game socket goes to that node's relay with a ticket that names this account there.
+ let netTicket='';if(srv.relay&&me){try{netTicket=(await api('net-ticket')).ticket||'';}catch(e){toast(t('errSessionExpired'));return;}}
+ worker.postMessage({canvas:offscreen,live:true,relay:srv.relay||'',netTicket,serverName:String(srv?.name||'').slice(0,80),preloadMap:srv.mapPackage||(devMap?String(devMap).split('?')[0]:''),audio:new URLSearchParams(location.search).get('audio')!=='0',map:devMap?devMap+joinOptions:devMap,ini,renderer:new URLSearchParams(location.search).get('renderer')||autoRenderer(s.renderer),fpsLimit:s.fpsLimit==='auto'?0:Number(s.fpsLimit)},[offscreen]);
  presence('game');}
 let selectedTarget=null;
 

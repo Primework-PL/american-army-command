@@ -169,7 +169,7 @@ self.onmessage=async ({data})=>{if(data&&data.canvas&&typeof data.serverName==='
   let logCount=0;const onLog=line=>{logCount++;if(line.startsWith('Finished precaching textures'))watchLevelFrames();logTail.push(line);if(logTail.length>300)logTail.splice(0,100);self.postMessage({status:'LOG',line,count:logCount});};
   // Live sessions get the virtual network: the guest's own host name resolves; americasarmy.com names stay unknown.
   // Game traffic (UDP) goes through the launcher's relay: the session gets its own virtual address for other players.
-  let datagrams=null;if(data.live){try{const u=new URL('/net',self.location.href);u.protocol=u.protocol==='https:'?'wss:':'ws:';datagrams=await udpRelayLink(u.href,{log:onLog});}catch(error){onLog('[net] relay not available: '+error.message);}}
+  let datagrams=null;if(data.live){try{const u=data.relay?new URL(data.relay):new URL('/net',self.location.href);if(!data.relay)u.protocol=u.protocol==='https:'?'wss:':'ws:';if(data.relay&&data.netTicket)u.searchParams.set('ticket',data.netTicket);datagrams=await udpRelayLink(u.href,{log:onLog});}catch(error){onLog('[net] relay not available: '+error.message);}}
   const network=data.live?virtualNetwork({log:onLog,datagrams,...(datagrams?{guestAddress:datagrams.address}:{})}):undefined;
   // Game-file pages kept in the browser between starts (page-store.mjs, origin private file system), and the map's
   // preload list (preload/<Map>.json: the 1 MB pages a load of that map reads, in first-use order) downloaded in

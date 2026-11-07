@@ -40,6 +40,7 @@ class Relay:
  def __init__(self,prefix=(10,88)):
   self.prefix=prefix;self.clients={};self.lock=threading.Lock();self.next=1;self.stats={'frames':0,'bytes':0,'broadcasts':0,'dropped':0,'native':0};self.pairs={};self._tl=threading.local();self.conns={};self.buckets={};self.pub_ip={}
   self.servers={};self.gateways={};self.public_host='0.0.0.0';self.port_offset=0;self.native_next=200*256+1
+  self.extra_origins=set()  # regional relay (relay_node.py): the launcher's host may open sockets here too
   # Hooks set by serve-isolated.py: identify(handler) -> launcher account name of the browser that opened this socket
   # (session cookie) or None; classify(info, key) -> server class (server_classes.py). See docs/SERVER-CLASSES.md.
   self.identify=None;self.classify=None;self.owners={}
@@ -58,7 +59,7 @@ class Relay:
   if origin and not trusted:
    try:same=(urllib.parse.urlsplit(origin).hostname or '').lower()==(urllib.parse.urlsplit('//'+(handler.headers.get('Host') or '')).hostname or '').lower()
    except ValueError:same=False
-   if not same:handler.send_error(403);return
+   if not same and (urllib.parse.urlsplit(origin).hostname or '').lower() not in self.extra_origins:handler.send_error(403);return
   with self.lock:
    n=self.conns.get(ip,0)
    if not trusted and n>=MAX_CONN_PER_IP:refused=True

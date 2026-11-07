@@ -1,0 +1,19 @@
+[Unit]
+Description=AAO285 regional node: SSH tunnel to the central launcher (127.0.0.1:8768 -> VDS 127.0.0.1:8767)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=aac
+Group=aac
+EnvironmentFile=/etc/aac/region.env
+# The key is accepted on the VDS by user aacnode with "restrict,port-forwarding,permitopen=127.0.0.1:8767" only.
+ExecStart=/usr/bin/ssh -N -o ServerAliveInterval=15 -o ServerAliveCountMax=3 -o ExitOnForwardFailure=yes -o StrictHostKeyChecking=accept-new -o UserKnownHostsFile=/opt/aac/known_hosts -i /etc/aac/tunnel_ed25519 -L 127.0.0.1:8768:127.0.0.1:8767 aacnode@${AAC_CENTRAL_SSH}
+Restart=always
+RestartSec=3
+NoNewPrivileges=yes
+ProtectSystem=full
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target

@@ -43,6 +43,9 @@ ADMIN=AdminConsole(DATA,ACCOUNTS,CHAT,REPORTS,STATS,RELAY,TRACKER)
 # Server classes (docs/SERVER-CLASSES.md): our servers present the tracker key when they publish themselves on the
 # relay (official); registered third-party servers present their own key (authorized, outputs/authorized-servers.json).
 from server_classes import ServerClasses
+# Regional nodes (regions.py, docs/REGIONS.md): relay + game servers in another country report their list here.
+from regions import Regions
+REGIONS=Regions()
 CLASSES=ServerClasses(TRACKER_KEY,DATA/'authorized-servers.json');ADMIN.classes=CLASSES
 # 'ours': published with our own server key, whatever its config (only those may host ranked matches, _match_server)
 RELAY.classify=lambda info,key=None:{**CLASSES.classify(info,key),'ours':CLASSES.operator_of(key)=='official'}
@@ -373,7 +376,7 @@ class Handler(SimpleHTTPRequestHandler):
     q=dict(urllib.parse.parse_qsl(urllib.parse.urlsplit(self.path).query))
     try:since=int(q.get('since') or 0)
     except ValueError:since=0
-    ks=RELAY.kill_events(str(q.get('server',''))[:15],since);return self._json(200,{'kills':ks,'last':ks[-1]['n'] if ks else since})
+    ks=RELAY.kill_events(str(q.get('server',''))[:15],since) or REGIONS.kill_events(str(q.get('server',''))[:15],since);return self._json(200,{'kills':ks,'last':ks[-1]['n'] if ks else since})
    if method=='GET' and path=='/api/server-favorites':
     return self._json(200,{'favorites':ACCOUNTS.server_favorites(t)})
    if method=='GET' and path=='/api/servers':
@@ -387,9 +390,19 @@ class Handler(SimpleHTTPRequestHandler):
            'nativeAddress':f"{PUBLIC_HOST}:{x['public']['1716']}" if PUBLIC_HOST and isinstance(x['public'].get('1716'),int) else None,
            # official / authorized / unauthorized / modded, its display label, whether stats count, and why it is modded.
            'class':server_class_of(x)['class'],'classLabel':server_class_of(x)['label'],'tracked':server_class_of(x)['tracked'],'classReasons':server_class_of(x)['reasons']} for x in RELAY.server_list() if not x.get('match') or self._server_key_ok()]  # ranked match servers are private (their players get the address from /api/mm; our game servers with the key see them)
+    # Regional nodes (docs/REGIONS.md): their servers with the node's country, native host and relay URL (the browser
+    # opens that relay with a net ticket, native PC players connect to host:port straight away).
+    for x in REGIONS.servers():
+     if x.get('match') and not self._server_key_ok():continue
+     p16=(x.get('public') or {}).get('1716')
+     live.append({'id':'srv:'+x['region']+':'+x['address'],'name':x.get('name') or 'AAC Server','map':map_title(x.get('map') or ''),'mapPackage':x.get('map'),'gameClass':x.get('game'),'address':x['address'],
+           'listen':False,'mode':'Standard','country':x['country'],'region':x['region'],'relay':x['relay'],'official':server_class_of(x)['class']=='official','test':False,'password':bool(x.get('password')),'players':int(x.get('players') or 0),'maxPlayers':int(x.get('maxPlayers') or 24),
+           'status':'online','publicPorts':x.get('public') or {},'playerNames':x.get('names') or [],'tickRate':x.get('tickRate'),'kind':x.get('kind'),'order':x.get('order'),
+           'publicPort':p16 if isinstance(p16,int) else None,'nativeAddress':f"{x['host']}:{p16}" if isinstance(p16,int) else None,
+           'class':server_class_of(x)['class'],'classLabel':server_class_of(x)['label'],'tracked':server_class_of(x)['tracked'],'classReasons':server_class_of(x)['reasons']})
     # the server's own list place (AAC_LIST_ORDER / settings 'order'), else '#N' in the name (Official Server #1 before #2)
     live.sort(key=lambda s:(s['order'] if isinstance(s.get('order'),int) else int(_re.search(r'#(\d+)',s['name']).group(1)) if _re.search(r'#(\d+)',s['name']) else 999,s['name'].lower()))
-    roster={x['address']:x.get('roster') for x in RELAY.server_list()}
+    roster={x['address']:x.get('roster') for x in RELAY.server_list()+REGIONS.servers()}
     for x in live:
      x['playerList']=server_players(roster.get(x['address']),x['playerNames'])
      # The count follows the list (owner, 4 Nov): relay traffic counts a player while he is still connecting, before
@@ -399,6 +412,21 @@ class Handler(SimpleHTTPRequestHandler):
      # (kills, deaths, score per map; never the main totals, K/D or honor) - owner, 6 Nov: the list shows them tracked
      x['botMap']=is_bot_map(x['mapPackage'])
     return self._json(200,{'servers':live+ACCOUNTS.servers(),'online':ACCOUNTS.online(),'maintenance':MAINT.public()})
+   if method=='GET' and path=='/api/net-ticket':
+    # Browser player about to open a regional relay (docs/REGIONS.md): a short-lived ticket names the account there.
+    u=ACCOUNTS.user(t);return self._json(200,{'ticket':REGIONS.mint(u['username']),'ttl':90})
+   if method=='GET' and path=='/api/net-ticket/verify':
+    if not self._server_key_ok():return self._json(403,{'error':'forbidden'})
+    q=dict(urllib.parse.parse_qsl(urllib.parse.urlsplit(self.path).query));name=REGIONS.verify(q.get('ticket',''))
+    return self._json(200,{'username':name})
+   if method=='POST' and path=='/api/region/report':
+    if not self._server_key_ok():return self._json(403,{'error':'forbidden'})
+    try:region=REGIONS.report(self._body())
+    except ValueError as e:return self._json(400,{'error':str(e)})
+    return self._json(200,{'ok':True,'region':region})
+   if method=='GET' and path=='/api/region/status':
+    if not self._server_key_ok() and self._ip() not in ('127.0.0.1','::1'):return self._json(403,{'error':'forbidden'})
+    return self._json(200,{'regions':REGIONS.status()})
    if method=='GET' and path=='/api/game/identity':
     # For our own game servers only (official key): which launcher account holds a player's virtual address, and
     # whether that account is server admin (staff from Game Admin up), so staff are logged in as admin on join.
@@ -406,6 +434,9 @@ class Handler(SimpleHTTPRequestHandler):
     if not TRACKER_KEY or not hmac.compare_digest(key,TRACKER_KEY):return self._json(403,{'error':'forbidden'})
     q=dict(urllib.parse.parse_qsl(urllib.parse.urlsplit(self.path).query));addr=q.get('address','');name=RELAY.owner_of(addr);u=ACCOUNTS.find(name) if name else None
     native=RELAY.is_native(addr);peer=RELAY.native_peer_ip(addr) if native else None;gate=None
+    # A regional node (relay_node.py, key-authenticated) asks for a socket on its own relay: it says who holds it.
+    if q.get('region'):
+     name=q.get('owner') or None;u=ACCOUNTS.find(name) if name else None;native=q.get('native')=='1';peer=(q.get('peer') or None) if native else None
     # PAC 1.0: a native PC client (original ArmyOps.exe through a UDP gateway) is the account whose app checked in from
     # the same public IP in the last 30 minutes (desktop app / XP launcher /api/pac/status, game ticket); its IP is
     # checked against the PAC net bans. The in-game name of a banned account is refused too.

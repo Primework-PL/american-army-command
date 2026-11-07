@@ -15,7 +15,8 @@ game servers on a VPS in the USA, reports its list to the launcher, net tickets 
 regional servers (country, native host, relay URL), worker opens the server's relay, deploy files for the node (SSH
 tunnel to the VDS, units, nginx for us.play.aao285.gg), three servers us1 Public/MapVote, us2 Deathmatch, us3 Coop.
 Purchase suggested: Hetzner Cloud Ashburn CPX41 (8 vCPU, 16 GB; each game server ~2.7 GB RSS). Waits for the owner: the
-VPS (IP + my SSH key) and DNS A records us.play / game-us .aao285.gg. Status: writing code.
+VPS (IP + my SSH key) and DNS A records us.play / game-us .aao285.gg. Status: code DONE, tested (test-regions.py),
+central deployed to the VDS (restart at 0 players). Next: owner buys the VPS + DNS, then deploy-region.sh <ip>.
 
 **04:35 (7 Nov, owner, XP photo "cannot write Maps/SMU_GH_SFFloodgate.aao" + launcher UI):** MAC takes AAO285 Classic.
 Tasks: (1) Install on XP fails at the first files: find/fix (files.c: exact Windows error in the message, create the

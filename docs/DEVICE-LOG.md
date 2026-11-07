@@ -3,6 +3,19 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-07 [MAC] USA regional node: code done, waits for the VPS
+- Owner: servers in the USA (American IP, better ping for Americans), three of them: Public, Deathmatch, Coop.
+- Both browser and native traffic pass through the relay of the machine running the game server, so the node runs its
+  own relay + game servers; launcher/accounts/stats stay central. Design and setup steps: docs/REGIONS.md.
+- New: relay_node.py (node process), regions.py (central store, net tickets), deploy/region/ (deploy-region.sh from
+  the MAC, install-node.sh on the node, units, nginx, us1/us2/us3 env). Changed: serve-isolated.py (/api/servers
+  merge, /api/net-ticket, /api/region/report), udp_relay.py (extra_origins), gpu-init-worker.mjs (data.relay),
+  launcher.js (ticket before join, ping per node, seat check by id).
+- Tests: test-regions.py (store, API, node against the central, ticket, identity, Origin), all related tests pass.
+- Central deployed to the VDS and restarted at 0 players (aac-safe-restart); /api/region/status = {} until a node reports.
+- Owner's part: Hetzner Cloud Ashburn CPX41 (or Vultr NJ/Chicago 4 vCPU/16 GB), Ubuntu 24.04 with the MAC key;
+  DNS A us.play.aao285.gg and game-us.aao285.gg -> node IP. Then MAC runs deploy-region.sh <ip>.
+
 ## 2026-11-07 [MAC] 02:10: the bot weapon probe is unreliable - "AAOGame breaks weapons" withdrawn as unproven
 
 - Local reproduction attempt: local server + local browser bots (scratch pt/playtest.cjs pointed at 127.0.0.1:8767,

@@ -1,0 +1,21 @@
+[Unit]
+Description=AAO285 regional node: UDP relay + forwarding to the central launcher (relay_node.py)
+After=aac-tunnel.service
+Wants=aac-tunnel.service
+
+[Service]
+EnvironmentFile=/etc/aac/tracker.env
+EnvironmentFile=/etc/aac/region.env
+User=aac
+Group=aac
+WorkingDirectory=/opt/aac/repo/work/input-probe
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/usr/bin/python3 relay_node.py --port 8767 --udp-host 0.0.0.0
+Restart=always
+RestartSec=3
+NoNewPrivileges=yes
+ProtectSystem=full
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target

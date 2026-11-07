@@ -1,0 +1,24 @@
+[Unit]
+Description=AAO285 dedicated game server %i (regional node)
+After=aac-relay.service
+Wants=aac-relay.service
+PartOf=aac-relay.service
+
+[Service]
+LimitSTACK=67108864
+EnvironmentFile=/etc/aac/tracker.env
+User=aac
+Group=aac
+WorkingDirectory=/opt/aac/repo/work/input-probe
+Environment=AAC_GAME_ROOT=/opt/aac/game-root
+Environment=AAC_SERVER_ID=%i
+EnvironmentFile=/opt/aac/servers/%i.env
+ExecStart=/usr/bin/node --stack-size=48000 aa-server.mjs --map ${AAC_MAP} --name "${AAC_NAME}"
+Restart=always
+RestartSec=5
+NoNewPrivileges=yes
+ProtectSystem=full
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target
