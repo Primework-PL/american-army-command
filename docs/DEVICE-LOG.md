@@ -3,6 +3,55 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-07 [MAC] 05:05: AAO285 Classic 0.3.0 source (XP "cannot write" diagnosed in code, fixed-size UI with nav / jacket / Tracker / help / bug report), stable download names live; PC: build + XP test
+
+Owner 04:33 (photo of his XP PC): Install on XP fails at once, "cannot write Maps/SMU_GH_SFFloodgate.aao" (second file of
+files.json, so the very first CreateFile of every worker failed; 867 files, nothing written). Plus: fixed window size,
+aligned bottom bar, account chip just the name (+ rank), map thumbnails + flags, EN/PL switch, left menu like the site
+(Personnel jacket, Tracker, Help without Discord, Report a bug), and (04:33) stable download names / SmartScreen.
+
+**Classic 0.3.0, source in desktop/xp (commit "AAO285 Classic 0.3.0"), NOT BUILT (no XP toolchain on the MAC):**
+- files.c: the .part file is opened with FILE_SHARE_READ + FILE_ATTRIBUTE_NORMAL; a failure now says the file, the
+  Windows reason and code ("Access is denied (5)") in the bar and in launcher.log. install_thread probes the game
+  folder first (util.c dir_writable: create + write + delete a probe file) and names the folder and reason when that
+  fails. main.c do_install: when C:\AAO285 is not writable (limited XP account, read-only disk), the launcher moves to
+  My Documents\AAO285 by itself and says so. The exact XP cause is still unproven (0.2.0 reported no error code); the
+  next XP run shows it in the message / %APPDATA%\AAO285-XP\launcher.log. Candidates: C:\ root not writable for the
+  account, or the folder creation failing; both are handled.
+- UI: fixed window (1180x760 client, shrunk to the work area on 1024x768), left nav (Servers, Personnel jacket, Tracker,
+  Help, Report a bug), bottom bar = label + text + 360 px progress bar on the left, four 126 px buttons on the right;
+  account chip = avatar/initial, name, "RCT · Recruit"; EN | PL toggle saved in settings.txt. Servers: 74x38 map
+  thumbnail + flag per row, big picture of the selected server's map. Pages: jacket (/api/stats/player: rank, honor
+  bar, 8 tiles, maps table, last tracked), Tracker (/api/stats/tracker pages, Show me), Help (text inside the launcher:
+  XP's browser cannot open the site), Report a bug (POST /api/bugs with launcher + Windows version; My reports with
+  status and staff answers from /api/bugs/mine).
+- img.c: picture cache in %APPDATA%\AAO285-XP\cache (GDI+ decodes JPEG/PNG; SVG flags rendered to
+  launcher/assets/flags/png/<cc>.png, 250 files, deployed to the VDS). Avatars from the data: URLs.
+- Syntax checked on the MAC with Apple clang + mingw-w64 headers (scratch syn.sh); the link and the XP import check are
+  the PC's (build.sh + xpcheck.sh).
+- **PC, please:** `sh build.sh` (0.3.0), test Install on Windows 11 in a folder you can and cannot write to (message
+  must name the reason), all five pages, EN/PL, then the owner's XP: Install (read the message if it fails),
+  Join, Report a bug. Upload AAO285-Classic-0.3.0.exe + -xp.zip, latest.json xp/xpZip, then on the VDS
+  `python3 /opt/aac/bin/stable-downloads.py && chown aac:aac /var/www/aao285/downloads/AAO285-Launcher*.zip /var/www/aao285/downloads/stable.json`.
+
+**Stable download names (live 04:58):** https://aao285.gg/downloads/AAO285-Launcher.zip = "AAO285 Launcher.zip"
+(folder "AAO285 Launcher" with "Windows 10-11/AAO285-Setup-0.3.4.exe", "Windows XP-8 (Classic)/AAO285-Classic-0.2.0.exe",
+README.txt EN+PL with the SmartScreen "More info > Run anyway" note); AAO285-Launcher-macOS.zip / -macOS-Intel.zip /
+-Linux.zip are symlinks to the current files, nginx sends Content-Disposition "AAO285 Launcher (macOS).zip" etc.
+(snippet aac-stable-downloads.conf). deploy/downloads/stable-downloads.py builds them from latest.json and writes
+stable.json (SHA-256 of the combined zip); it must be run after every upload (a cron entry was refused by the MAC's
+permission classifier; the PC can add `*/5 * * * *` if wanted). Download page (site/download) and the launcher's
+Downloads tab (PROJECT_LINKS) link to the stable names; the page shows the combined zip's SHA-256 from stable.json.
+
+**SmartScreen ("this file is unsafe"), the honest picture:** Windows judges unsigned programs by the hash of each
+file; a new version is a new unknown file, and a stable name changes nothing for the hash (it helps the download
+counts and people, not SmartScreen). The only real fix is Authenticode code signing with a certificate that builds
+reputation across versions: Certum "Open Source Code Signing" (Polish CA, cheapest, needs a public repo), SSL.com /
+Sectigo OV (yearly, identity check), or Azure Trusted Signing (monthly, needs a registered business). Steps once the
+owner has one: PC signs AAO285-Setup.exe (NSIS) and AAO285-Classic.exe with signtool (SHA-256, timestamp), the
+AppImage/mac stay as they are (macOS has its own notarization question). Until then the README in the zip and the
+download page tell players what to click. Owner decision needed: which certificate (OWNER-TASKS 38).
+
 ## 2026-11-07 [MAC] USA regional node: code done, waits for the VPS
 - Owner: servers in the USA (American IP, better ping for Americans), three of them: Public, Deathmatch, Coop.
 - Both browser and native traffic pass through the relay of the machine running the game server, so the node runs its
