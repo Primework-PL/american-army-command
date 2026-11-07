@@ -87,7 +87,7 @@ class HashCache:
 
 def build(downloads,game_root,repo=HERE,base_url='https://aao285.gg/downloads/server',log=print,now=None):
     """Builds or refreshes <downloads>/server/. Returns the list of actions (empty = nothing changed)."""
-    now=now or time.time();D=Path(downloads)/'server';D.mkdir(parents=True,exist_ok=True);acts=[]
+    now=now or time.time();D=Path(downloads)/'server';D.mkdir(parents=True,exist_ok=True);os.chmod(D,0o755);acts=[]   # nginx (another user) must read it
     try:prev=json.load(open(D/'server.json'))
     except Exception:prev={}
     # ---- the server zip ----
@@ -115,11 +115,14 @@ def build(downloads,game_root,repo=HERE,base_url='https://aao285.gg/downloads/se
     cache.save()
     man_hash=hashlib.sha256(json.dumps(entries,sort_keys=True).encode()).hexdigest()[:12]
     if (prev.get('game') or {}).get('hash')!=man_hash or not (D/'game-manifest.json').exists():
-        farm=D/'game';farm.mkdir(exist_ok=True);want={r for r in rel}
+        farm=D/'game';farm.mkdir(exist_ok=True);os.chmod(farm,0o755);want={r for r in rel}
         for link in list(farm.rglob('*')):
             if link.is_symlink() and link.relative_to(farm).as_posix() not in want:link.unlink()
         for r in rel:
-            link=farm/r;link.parent.mkdir(parents=True,exist_ok=True)
+            link=farm/r
+            if not link.parent.exists():
+                link.parent.mkdir(parents=True,exist_ok=True)
+                for q in list(link.parent.parents)[:len(r.split('/'))-1]+[link.parent]:os.chmod(q,0o755)
             target=(g/r).resolve()
             if link.is_symlink() and os.readlink(link)==str(target):continue
             if link.exists() or link.is_symlink():link.unlink()
