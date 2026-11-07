@@ -9,6 +9,13 @@ History belongs in DEVICE-LOG; this file is only "where are we right now" so a c
 
 ## MAC
 
+**13:40 (7 Nov, owner "jestem za opcją 1"):** Windows test bench ON THE MAC: UTM 5.0.8 + CrystalFetch 2.2.0 in ~/Applications,
+uupdump script for Windows 11 25H2 ARM64 Pro en-us reviewed in ~/Documents/AAC-dev-scratch/windows-vm/uup (75 lines, only
+aria2c downloads from Microsoft + the uupdump converter). Status: waits for the owner to start the ISO build (the agent
+may not execute downloaded scripts); then: create the UTM VM (4 cores, 6 GB, 64 GB disk), install, SPICE tools, test the
+Windows launcher + ArmyOps.exe under x86 emulation. ssh aliases `aao285` / `us.aao285` added (~/.ssh/config). WebKit
+iPhone bench added (webkit-bench/iphone-check.mjs).
+
 **10:05 (7 Nov, owner "to co teraz", standing "nie zatrzymuj sie"):** OWNER-TASKS 34, the MAC part (macOS / Linux / browser
 engine): the game's own Display page and `setres` keep the old size because the released IDirect3D9 answers "0 modes".
 Status: DONE and deployed (DEVICE-LOG [MAC] 10:40): in-game resolution page switches live, launcher setting follows.
