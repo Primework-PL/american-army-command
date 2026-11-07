@@ -46,7 +46,8 @@ function fillCountries(sel,value){const list=DATA.flags.filter(c=>c.length===2).
  sel.replaceChildren(Object.assign(el('option','',''),{value:''}),...list.map(([c,n])=>Object.assign(el('option','',n),{value:c})));sel.value=value||'';}
 const playerHref=name=>'/tracker/'+encodeURIComponent(name);
 const ui=createTrackerUI({t,el,nf,api,lang:()=>lang,asset:p=>'/assets/'+p,flagImg,countryName,paintAvatar,mapThumbEl,fillCountries,
- hrefPlayer:playerHref,hrefMap:map=>'/tracker/?map='+encodeURIComponent(map),hrefClan:tag=>'/tracker/clan/'+encodeURIComponent(tag),hrefMatch:id=>'/tracker/match/'+encodeURIComponent(id),shareUrl:name=>location.origin+playerHref(name)});
+ hrefPlayer:playerHref,hrefMap:map=>'/tracker/?map='+encodeURIComponent(map),hrefClan:tag=>'/tracker/clan/'+encodeURIComponent(tag),hrefMatch:id=>'/tracker/match/'+encodeURIComponent(id),shareUrl:name=>location.origin+playerHref(name),
+ reportHref:name=>PLAY+'/#/report/'+encodeURIComponent(name)});   // Report on the website: the launcher's report dialog (sign-in first)
 
 // Clan profile: the launcher's clans.mjs read-only (same look as play), data from /api/stats/clan/<tag>; Join / Request
 // open the clan in the launcher.

@@ -584,3 +584,29 @@ body.jk-open .page-view .page.jk-page{padding-top:calc(var(--frame-top,100px) + 
 .jk-mlink{color:inherit;text-decoration:none}.jk-mlink:hover{text-decoration:underline;color:var(--aac-gold-text)}
 tr.jk-open,.hrow.jk-open{cursor:pointer}tr.jk-open:hover td{background:rgba(255,255,255,.08)}.hrow.jk-open:hover{background:rgba(255,255,255,.08)}
 @media (max-width:640px){.jk-mhead{flex-direction:column;align-items:flex-start}.jk-mhead .jk-mthumb{width:100%;height:120px}}
+
+/* Tracker look round 3 (owner, 7 Nov 2026): taller hero with room for Back above the avatar, the player's own banner,
+   actions (Share / Report) in the ID card's corner, Honor as a plain bold number (no blue outline), honor column first,
+   top 3 with the flag on the avatar and the rank icon by the nick. */
+.jk-page .jk-hero{height:184px}
+.jk-page .jk-hero.own{background-size:cover;background-position:center}
+.jk-back{top:18px;left:18px}
+.jk-actions .btn{height:40px;font-size:14px}
+.jk-actions a.btn{text-decoration:none}
+.honor-badge{color:#f4ead2;background:rgba(8,9,11,.42);box-shadow:none;font-family:var(--aac-font-display);font-weight:700;letter-spacing:.02em}
+.hb-s{min-width:40px;height:28px;font-size:16px;border-radius:7px}
+.hb-m{min-width:44px;height:30px;font-size:17px}
+.hb-l{color:#f7efdc;box-shadow:none;background:rgba(8,9,11,.5)}
+.rk-players{grid-template-columns:40px 64px minmax(0,1fr) 90px 90px 80px 110px 100px}
+.pod{grid-template-columns:auto auto minmax(0,1fr);grid-template-rows:auto auto;gap:10px 14px;padding:16px 18px;align-items:center}
+.pod .pod-cup{grid-row:1/3;align-self:center}
+.pod .pod-av{grid-row:1;grid-column:2}
+.pod .pw{grid-row:1;grid-column:3}
+.pod .pod-stats{grid-row:2;grid-column:2/4;flex-wrap:nowrap;gap:6px}
+.pod-chip{padding:0 9px;font-size:12px;white-space:nowrap}.pod-chip b{font-size:15px}
+.pod-av{position:relative;overflow:visible;box-shadow:none;width:64px;height:64px}
+.pod-av .avatar{display:block;width:64px;height:64px;border-radius:14px;overflow:hidden;box-shadow:0 0 0 1px rgba(255,255,255,.14)}
+.pod-av .avatar img{width:100%;height:100%;object-fit:cover;display:block}
+.pod-av .pod-flag{position:absolute;top:-6px;right:-8px;width:22px;height:15px;object-fit:cover;border-radius:3px;box-shadow:0 0 0 2px #0b0c0e}
+.pod .pn{gap:10px}.pod .pn .insignia{width:22px;height:22px}
+.pod-chip.h b{color:#f4ead2}

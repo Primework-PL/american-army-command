@@ -858,7 +858,8 @@ $('#authForm').onsubmit=async e=>{e.preventDefault();const f=e.target;resetAuthE
  if(authMode==='register'&&!$('#authTerms').checked){$('#authForm').classList.add('error');$('#authForm .terms-check').classList.add('missing');openTerms({onAccept:()=>{$('#authTerms').checked=true;$('#authForm .terms-check').classList.remove('missing');$('#authForm').classList.remove('error');}});return;}
  try{await api(authMode,{remember:authMode!=='login'||!f.remember||f.remember.checked,username:f.username.value.trim(),password:f.password.value,email:f.email.value.trim(),country:(authMode==='register'?authCountryPick?.value||await geoCountry():undefined)||undefined,terms:authMode==='register'?await termsVersion():undefined});f.password.value='';
   if(authMode==='register')await api('settings',{language:lang}).catch(()=>{});// a new account keeps the language picked in the launcher
-  await refreshMe();const next=afterAuth;afterAuth=null;open(next||'play');refreshServers();
+  await refreshMe();const next=afterAuth;afterAuth=null;
+  if(next&&next.startsWith('report:')){closeAll();await renderJacket(next.slice(7));openReport(next.slice(7));}else open(next||'play');refreshServers();
   // an account without a country (older sign-ups) gets the detected one at sign-in; Edit profile changes it
   if(me&&!me.country)geoCountry().then(c=>c&&api('country',{country:c}).then(refreshMe)).catch(()=>{});}
  catch(err){$('#authAlert .t').textContent=t(authMode==='login'?'sign_in_failed':'registerFailed');
@@ -1752,7 +1753,8 @@ document.addEventListener('visibilitychange',()=>{if(!menuMusic||!menuMusic.mute
 
 // Profile settings (account menu): picture, player name, country, password; game settings live in the menu on the left.
 function psMessage(ok,text){$('#psOk').classList.toggle('hidden',!ok);$('#psAlert').classList.toggle('hidden',ok);if(ok)$('#psOkText').textContent=text;else $('#psError').textContent=text;}
-function loadProfileSettings(){if(!me)return;$('#psOk').classList.add('hidden');$('#psAlert').classList.add('hidden');paintAvatar($('#psAvatar'),me);$('#psName').value=me.username;
+function loadProfileSettings(){if(!me)return;$('#psOk').classList.add('hidden');$('#psAlert').classList.add('hidden');paintAvatar($('#psAvatar'),me);
+ $('#psBanner').style.backgroundImage=me.banner?'url("'+me.banner+'")':'';$('#psBannerRemove').disabled=!me.banner;$('#psName').value=me.username;
  psCountryPick.value=me.country||'';paintRenameLimit();$('#psCurrent').value='';$('#psNew').value='';$('#psCurrent').classList.toggle('hidden',!me.hasPassword);
  $('#psPasswordLabel').textContent=t(me.hasPassword?'changePassword':'setPassword');const names=(me.linked||[]).map(p=>p==='google'?'Google':p==='discord'?'Discord':p);
  $('#psLinked').textContent=me.hasPassword?t('linkedWith',{p:names.length?' + '+names.join(', '):''}):t('linkedOnly',{p:names.join(', ')||'-'});$('#psAvatarRemove').disabled=!me.avatar;paintEmail();paintLinkButtons();}
@@ -1781,6 +1783,13 @@ $('#resetForm').onsubmit=async e=>{e.preventDefault();const a=$('#resetNew').val
  if(a.length<8)return fail(t('at_least_8_characters'));if(a!==b)return fail(t('resetMismatch'));
  try{await api('password/reset',{token:resetToken,password:a});resetToken=null;me=null;await refreshMe();toast(t('resetDone'));open('auth');}catch(err){fail(err.message);}};
 $('#psAvatarRemove').onclick=async()=>{try{await api('avatar',{avatar:null});await refreshMe();loadProfileSettings();psMessage(true,t('saved'));}catch(err){psMessage(false,err.message);}};
+// Profile banner (owner, 7 Nov 2026): the strip at the top of the personnel jacket, cropped to 1200 x 300 (4:1), JPEG
+$('#psBannerPick').onclick=()=>$('#bannerFile').click();
+$('#bannerFile').onchange=async e=>{const file=e.target.files[0];e.target.value='';if(!file)return;
+ const img=await createImageBitmap(file);const c=document.createElement('canvas');c.width=1200;c.height=300;const s=Math.min(img.width/1200,img.height/300),w=1200*s,h=300*s;
+ c.getContext('2d').drawImage(img,(img.width-w)/2,(img.height-h)/2,w,h,0,0,1200,300);
+ try{await api('banner',{banner:c.toDataURL('image/jpeg',.82)});await refreshMe();loadProfileSettings();psMessage(true,t('saved'));}catch(err){psMessage(false,err.message);}};
+$('#psBannerRemove').onclick=async()=>{try{await api('banner',{banner:null});await refreshMe();loadProfileSettings();psMessage(true,t('saved'));}catch(err){psMessage(false,err.message);}};
 // Name change: once per 24 hours (the server enforces it; /api/me and a refused rename say when it is possible again).
 const fmtLeft=ms=>{const mins=Math.max(1,Math.ceil(ms/60000)),h=Math.floor(mins/60),m=mins%60;return h?t('durHM',{h,m}):t('durM',{m});};
 function paintRenameLimit(){if(!me)return;const left=(me.nextRenameAt||0)*1000-Date.now(),wait=left>0;
@@ -2419,6 +2428,8 @@ function showPage(id){$('#home').classList.add('hidden');$('#download').classLis
 function hidePages(){$('#pageView').classList.add('hidden');document.body.classList.remove('paging','jk-open');if(!running)$('#home').classList.remove('hidden');}
 function route(){hideOverlays();renderRoute();}
 async function renderRoute(){const h=decodeURIComponent(location.hash||'');let m;
+ // #/report/<name> (the website's Report button, 7 Nov 2026): the jacket, then the report dialog; sign-in first when needed
+ if((m=/^#\/report\/(.+)$/.exec(h))){const n=m[1];history.replaceState(null,'','#/tracker/'+encodeURIComponent(n));if(!me){afterAuth='report:'+n;renderJacket(n);return open('auth');}await renderJacket(n);return openReport(n);}
  if((m=/^#\/(?:tracker|player)\/(.+)$/.exec(h)))return renderJacket(m[1]);
  if(h==='#/tracker'||h==='#/ranking'){if(hubOn)markHub('tracker');return renderTracker();}
  if((m=/^#\/map\/(.+)$/.exec(h))){trackerUI.setMap(m[1]);return renderTracker();}   // map ranking (jacket map names)
@@ -2456,7 +2467,7 @@ const MENU_REPORT={cheat:['cheating','other'],tk:['griefing',null],voice:['abuse
 async function menuAction(req){const m=/^(mute|unmute|report):(.*)$/.exec(req);if(!m)return;
  if(m[1]==='mute'||m[1]==='unmute'){voiceUI.setPlayerMuted?.(m[2],m[1]==='mute');toast(t(m[1]==='mute'?'menuMuted':'menuUnmuted',{n:m[2]}));return;}
  const r=/^([a-z]+):(.*)$/.exec(m[2]);if(!r)return;const [category,kind]=MENU_REPORT[r[1]]||['other',null];
- try{await api('report',{player:r[2],category,kind,details:'In-game report from the Score page, reason: '+r[1]+', server: '+($('#gameServerName')?.textContent||'')});toast(t('menuReported',{n:r[2]}));}
+ try{await api('report',{player:r[2],category,kind,details:'In-game report from the Score page, reason: '+r[1]+', server: '+($('#gameServer')?.textContent||'')});toast(t('menuReported',{n:r[2]}));}
  catch(e){toast(t('menuReportFailed',{e:e.message||e}));}}
 // Open the original native menu; its Score page is supplied by AAO285UI when installed.
 // F1 itself remains the user's original game binding (normally ScoreToggle).

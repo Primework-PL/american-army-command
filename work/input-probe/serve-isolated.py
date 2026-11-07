@@ -107,7 +107,7 @@ def geo_country(tz,accept_language=''):
  return m.group(1).lower() if m else None
 REVIEW_GATED=('/api/pac/status','/api/chat','/api/chat/react','/api/dm/send','/api/mm/queue','/api/mm/party/invite','/api/mm/party/accept',
  # release audit (4 Nov): a waiting account also cannot make public changes or send things to other players
- '/api/friends/add','/api/avatar','/api/rename','/api/report')
+ '/api/friends/add','/api/avatar','/api/banner','/api/rename','/api/report')
 CLIENT_ERR={}  # ip -> times of client error reports (10 per hour)
 PAC_RATE={}  # account id -> times of PAC reports (20 per 10 minutes)
 # Ranked matchmaking (matchmaking.py, docs/COMPETITIVE-PLAN.md): queues, ready check, veto, match servers, Elo, seasons.
@@ -724,6 +724,7 @@ class Handler(SimpleHTTPRequestHandler):
    if path=='/api/oauth/unlink':return self._json(200,{'linked':ACCOUNTS.unlink_identity(t,str(b.get('provider') or ''))})
    if path=='/api/password':ACCOUNTS.change_password(t,b.get('current'),b.get('password'));return self._json(200,{'ok':True})
    if path=='/api/avatar':ACCOUNTS.set_avatar(t,b.get('avatar'));return self._json(200,{'ok':True})
+   if path=='/api/banner':ACCOUNTS.set_banner(t,b.get('banner'));return self._json(200,{'ok':True})
    if path=='/api/friends/add':return self._json(200,{'ok':True,**ACCOUNTS.add_friend(t,b.get('username'))})
    if path=='/api/friends/accept':return self._json(200,{'ok':True,**ACCOUNTS.accept_friend(t,b.get('username'))})
    if path=='/api/friends/decline':return self._json(200,{'ok':True,**ACCOUNTS.decline_friend(t,b.get('username'),bool(b.get('block')))})

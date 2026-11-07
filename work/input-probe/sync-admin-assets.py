@@ -12,14 +12,15 @@ def pairs():
     for d in DIRS:
         src=os.path.join(L,d)
         for f in sorted(os.listdir(src)):
-            if not f.startswith('.'):yield os.path.join(src,f),os.path.join(A,d,f)
+            # files only: launcher/assets/flags/png (the Classic XP launcher's PNG flags) is not an admin asset
+            if not f.startswith('.') and os.path.isfile(os.path.join(src,f)):yield os.path.join(src,f),os.path.join(A,d,f)
 def extra():
     """Files in the admin copies that the launcher no longer has."""
     for d in DIRS:
         dst=os.path.join(A,d)
         if os.path.isdir(dst):
             for f in os.listdir(dst):
-                if not os.path.exists(os.path.join(L,d,f)):yield os.path.join(dst,f)
+                if not os.path.isfile(os.path.join(L,d,f)):yield os.path.join(dst,f)
 check='--check' in sys.argv;bad=[]
 for s,d in pairs():
     if os.path.exists(d) and filecmp.cmp(s,d,shallow=False):continue

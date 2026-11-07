@@ -114,6 +114,7 @@
   <button type="button" class="menu-item danger" role="menuitem" id="logout"><svg class="mi-ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h5v16h-5M10 8l-4 4 4 4M6 12h10"/></svg><span data-i18n="sign_out">Sign out</span></button>
 </div>
 <input type="file" id="avatarFile" accept="image/png,image/jpeg,image/webp" hidden>
+<input type="file" id="bannerFile" accept="image/png,image/jpeg,image/webp" hidden>
 
 <!-- Sign-in screen (owner, 6 Nov 2026): no start page any more; signed out, the launcher always opens here, like the
      original game's login window. launcher.js moves the #auth form into #gatePanel while body.gate is on. -->
@@ -486,6 +487,10 @@
       <div class="ps-col"><span class="label" data-i18n="profilePicture">Profile picture</span>
         <div class="actions"><button type="button" class="btn btn-outline" id="psAvatarPick" data-i18n="change_profile_picture">Change profile picture</button><button type="button" class="btn btn-outline" id="psAvatarRemove" data-i18n="removePicture">Remove</button></div>
         <span class="hint" data-i18n="psPictureHint">PNG, JPEG or WebP, cropped to a square.</span></div></div>
+    <div class="ps-row ps-banner-row"><span class="ps-bannerprev" id="psBanner" aria-hidden="true"></span>
+      <div class="ps-col"><span class="label" data-i18n="jkBanner">Profile banner</span>
+        <div class="actions"><button type="button" class="btn btn-outline" id="psBannerPick" data-i18n="changeBanner">Change banner</button><button type="button" class="btn btn-outline" id="psBannerRemove" data-i18n="removeBanner">Remove banner</button></div>
+        <span class="hint" data-i18n="psBannerHint">PNG, JPEG or WebP, 1200 × 300 px (4:1), up to 400 KB; shown at the top of your personnel jacket.</span></div></div>
     <form id="psNameForm" class="field ps-inline" novalidate><label class="label" for="psName" data-i18n="player_name">Player name</label>
       <div class="actions"><input class="input" id="psName" name="username" maxlength="19" spellcheck="false" autocomplete="nickname" aria-describedby="psNameWait psNameHint"><button type="submit" class="btn btn-outline" id="psNameSave" data-i18n="save">Save</button></div>
       <span class="rename-wait hidden" id="psNameWait" role="status"></span>

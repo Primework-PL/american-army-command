@@ -180,7 +180,7 @@ class Stats:
         for i in range(29,-1,-1):
             d=_day(now-i*86400);daily.append({'day':d,'score':int(rec.get('days',{}).get(d,{}).get('score',0))})
         side=lambda k:aac_stats.summary(_add(_zero(),rec[k])) if rec.get(k) else None
-        return {'vip':self.accounts.is_vip(u),'name':u['username'],'serviceNo':'AAC-%06d'%self.accounts.service_number(u),'country':u.get('country'),'avatar':u.get('avatar'),
+        return {'vip':self.accounts.is_vip(u),'name':u['username'],'serviceNo':'AAC-%06d'%self.accounts.service_number(u),'country':u.get('country'),'avatar':u.get('avatar'),'banner':u.get('banner'),
             'created':u['created'],'online':self.accounts.is_online(u['username']),'inGame':self.accounts.is_online(u['username'],'game'),
             'lastSeen':self.accounts.last_seen(u),'badge':self.accounts.badge(u) if hasattr(self.accounts,'badge') else None,'nameHistory':self.accounts.name_history(u),
             # Ban shown on the jacket (owner, 4 Nov): permanent or until a date, and whether PAC (cheating) gave it.

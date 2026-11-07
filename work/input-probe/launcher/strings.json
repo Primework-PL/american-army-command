@@ -5026,5 +5026,21 @@
  "jkMatchOlder": {
   "en": "No roster was stored for this match.",
   "pl": "Dla tego meczu nie zapisano składu."
+ },
+ "jkBanner": {
+  "en": "Profile banner",
+  "pl": "Baner profilu"
+ },
+ "changeBanner": {
+  "en": "Change banner",
+  "pl": "Zmień baner"
+ },
+ "removeBanner": {
+  "en": "Remove banner",
+  "pl": "Usuń baner"
+ },
+ "psBannerHint": {
+  "en": "PNG, JPEG or WebP, 1200 × 300 px (4:1), up to 400 KB; shown at the top of your personnel jacket.",
+  "pl": "PNG, JPEG lub WebP, 1200 × 300 px (4:1), do 400 KB; widoczny na górze Twojego Personnel Jacket."
  }
 }

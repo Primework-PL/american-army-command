@@ -44,7 +44,9 @@ export const JACKET_KEYS=['back','jkNoRankedYet','jkTabDM','jkDmNone','jkDmWins'
  'jkType','jkResult','jkPublicShort','jkRoundsMatches','jkWinRate','jkHsPct','jkTracked','jkLast5','jkLatestMedals','jkAllMedals','jkK3','jkK5','jkK10','jkKillsHour','jkMedalsOf','jkMapMaster','jkClan','jkScoreHour',
  'md_mmPlaced','mdd_mmPlaced','md_mmLevel','mdd_mmLevel','md_mmWins','mdd_mmWins','md_mapRounds','md_mapMulti','md_mapObjective','md_mapWins','md_mapHeadshots',
  // match page (owner, 7 Nov 2026): one finished round with everyone who was on the server
- 'jkMatch','jkMatchDetails','jkMatchPlayersN','jkMatchRoster','jkTeamN','jkNoTeam','jkNotTracked','jkNoSuchMatch','jkGuest','jkMatchOlder'];
+ 'jkMatch','jkMatchDetails','jkMatchPlayersN','jkMatchRoster','jkTeamN','jkNoTeam','jkNotTracked','jkNoSuchMatch','jkGuest','jkMatchOlder',
+ // jacket actions (owner, 7 Nov 2026): Share everywhere, Report on the website too (opens the launcher)
+ 'reportPlayer'];
 export const RANKED_KEYS=['tkrTab','tkrLead','tkrElo','tkrLevel','tkrMatches','tkrWld','tkrWin','tkrNone','tkrSeason'];TRACKER_KEYS.push(...RANKED_KEYS);TRACKER_KEYS.push(...JACKET_KEYS);
 const SVG='http://www.w3.org/2000/svg';
 const svgEl=(html,cls,label)=>{const s=document.createElementNS(SVG,'svg');s.setAttribute('viewBox','0 0 24 24');if(cls)s.setAttribute('class',cls);
@@ -376,6 +378,8 @@ export function createTrackerUI(ctx){
   // Hero strip with a Back button (owner, 6 Nov 2026): back to where the player was opened from (tracker list, chat,
   // server list...); ctx.back() in the launcher, the browser history (or the tracker list) on the website
   const hero=el('div','jk-hero');
+  // the player's own banner (Edit profile > Profile banner, 1200 x 300, owner 7 Nov 2026) under a dark wash; else the default strip
+  if(p.banner){hero.classList.add('own');hero.style.backgroundImage='linear-gradient(180deg,rgba(11,12,14,.08) 30%,rgba(11,12,14,.82)),url("'+p.banner+'")';}
   {const bk=el('button','jk-back');bk.type='button';bk.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
    bk.appendChild(el('span','',t('back')));bk.onclick=()=>{if(ctx.back)ctx.back();else if(history.length>1)history.back();else location.href=ctx.hrefTracker?.()||'/tracker';};hero.appendChild(bk);}
   const idc=el('section','jk-idcard'),idrow=el('div','jk-idrow');
@@ -400,7 +404,12 @@ export function createTrackerUI(ctx){
   who.append(nm,...(banLine?[banLine]:[]),sub);
   const right=el('div','jk-rankbox');
   // no rank / matchmaking chip here (owner, 6 Nov 2026): honor is the strip below, matchmaking is its own card
-  {const a2=el('div','jk-actions');a2.append(...acts.childNodes);right.appendChild(a2);}
+  // Top-right corner of the ID card (owner, 7 Nov 2026): the launcher's buttons (Edit profile / Add friend / message / staff /
+  // Report), then Share everywhere; on the website (nobody is signed in) Report opens the launcher's report dialog (ctx.reportHref).
+  {const a2=el('div','jk-actions');a2.append(...acts.childNodes);
+   const sh=iconBtn('btn-outline','share',t('share_profile'),()=>copyText(sh.lastChild,url));sh.lastChild.dataset.i18n='share_profile';a2.appendChild(sh);
+   if(ctx.reportHref&&!me()){const a=el('a','btn btn-outline btn-report icon-btn');a.href=ctx.reportHref(p.name);a.title=t('reportPlayer');a.append(svgEl(ICONS.flag),el('span','',t('reportPlayer')));a2.appendChild(a);}
+   right.appendChild(a2);}
   idrow.append(avBox,who,right);
   const TABS=[ ['overview','jkTabOverview'],['stats','jkTabStats'],['matches','jkTabMatches'],['deathmatch','jkTabDM',p.ffa?String(p.ffa.matches):''],['medals','jkTabMedals',earnedN+' / '+book.length],['maps','jkTabMaps',String(p.maps.length)],['friends','jkTabFriends',String((p.friends||[]).length)]];
   const tabBar=el('nav','jk-tabs');tabBar.setAttribute('role','tablist');
@@ -575,7 +584,8 @@ export function createTrackerUI(ctx){
   $('.rk-info').textContent=players&&d?t('pageInfo',{p:d.page,n:d.pages,k:d.perPage}):'';
   const table=$('.rk-table'),foot=$('.rk-foot'),pod=$('.tk-podium');foot.replaceChildren();pod.replaceChildren();
   if(!d)return table.replaceChildren(emptyEl('statsUnavailable'));
-  const cols=rk.tab==='players'?[['#','pos',''],['player','name',''],['honor','honor','c h'],['kills','kills','r k'],['deaths','deaths','r d'],['kdLabel','kd','r'],['score','score','r sc'],['time_played','seconds','r']]
+  // players (owner, 7 Nov 2026): Honor LEFT, before the player, like the in-game score table
+  const cols=rk.tab==='players'?[['#','pos',''],['honor','honor','c h'],['player','name',''],['kills','kills','r k'],['deaths','deaths','r d'],['kdLabel','kd','r'],['score','score','r sc'],['time_played','seconds','r']]
    :rk.tab==='clans'?[['#','position',''],['clanCol','tag',''],['members','members','r'],['avg_honor','avgHonor','c h'],['kills','kills','r k'],['deaths','deaths','r d'],['kdLabel','kd','r'],['score','score','r sc'],['time','seconds','r']]
    :[['rank_2','score',''],['','name',''],['honorFrom','score','c h'],['players_2','players','r'],['activity','a','r'],['popularity','p','r'],['experience','e','r']];
   let rows=[...d.rows];if(rk.sort&&rk.tab!=='ranks'){const [k,dir]=rk.sort;rows.sort((a,b)=>((a[k]>b[k])-(a[k]<b[k]))*dir);}
@@ -589,7 +599,7 @@ export function createTrackerUI(ctx){
   else table.replaceChildren(head,...rows.map(r=>{const row=el('div','rk-row rk-'+rk.tab);
    if(rk.tab==='players'){const n=el('span','pl');const f=flag(r.country);if(f)n.appendChild(f);n.append(insignia(r.rank,22),playerLink(r.name));if(me()?.username===r.name)row.classList.add('me');if(r.position<=3)row.classList.add('top'+r.position);
     const hc=el('span','c');hc.appendChild(honorBadge(r.honor));
-    row.append(posEl(r.position),n,hc,el('span','mono r k',nf(r.kills)),el('span','mono r d',nf(r.deaths)),kdEl(r.kd,'r'),el('span','mono r sc',nf(r.score)),el('span','mono r',hm(r.seconds,'h')));}
+    row.append(posEl(r.position),hc,n,el('span','mono r k',nf(r.kills)),el('span','mono r d',nf(r.deaths)),kdEl(r.kd,'r'),el('span','mono r sc',nf(r.score)),el('span','mono r',hm(r.seconds,'h')));}
    else if(rk.tab==='clans'){const n=el('span','pl');const f=flag(r.country);if(f)n.appendChild(f);n.appendChild(clanLink(r.tag,'['+r.tag+'] '+r.name));
     const hc=el('span','c');hc.appendChild(honorBadge(r.avgHonor));
     row.append(posEl(r.position),n,el('span','mono r',String(r.members)),hc,el('span','mono r k',nf(r.kills)),el('span','mono r d',nf(r.deaths)),kdEl(r.kd,'r'),el('span','mono r sc',nf(r.score)),el('span','mono r',nf(Math.round((r.seconds||0)/3600))+' h'));}
@@ -601,12 +611,13 @@ export function createTrackerUI(ctx){
   // top 3 (owner, 6 Nov 2026): avatar, name, rank + honor, then kills (green) / deaths (red) / K/D; one calm card each
   if(players&&rk.page===1&&!rk.q&&d.rows.length)for(const r of d.rows.slice(0,3)){const c=el('div','pod pod'+r.position);
    const cup=el('span','pod-cup');cup.appendChild(trophy(r.position,34,'#'+r.position));
-   const av=el('span','avatar pod-av');ctx.paintAvatar(av,{username:r.name,avatar:r.avatar});
-   const w=el('div','pw');const nm=el('div','pn');const f=flag(r.country);if(f)nm.appendChild(f);nm.appendChild(playerLink(r.name));
-   const sub=el('span','pod-sub');sub.append(insignia(r.rank,18),el('span','hint',r.rank.name),honorBadge(r.honor,'s'));
+   // owner, 7 Nov 2026: the flag in the avatar's top-right corner, the rank ICON next to the nick (no rank name), honor as the
+   // first chip in the row with kills / deaths / K/D
+   const avw=el('span','pod-av');const av=el('span','avatar');ctx.paintAvatar(av,{username:r.name,avatar:r.avatar});avw.appendChild(av);{const f=flag(r.country);if(f){f.classList.add('pod-flag');avw.appendChild(f);}}
+   const w=el('div','pw');const nm=el('div','pn');nm.append(playerLink(r.name),insignia(r.rank,22));
    const st=el('div','pod-stats');const chip=(v,key,cls)=>{const x=el('span','pod-chip '+cls);x.append(el('b','mono',v),i18nEl('span','',key));return x;};
-   st.append(chip(nf(r.kills),'kills','k'),chip(nf(r.deaths),'deaths','d'),(()=>{const x=el('span','pod-chip');x.append(kdEl(r.kd),i18nEl('span','','kdLabel'));return x;})());
-   w.append(nm,sub,st);c.append(cup,av,w);pod.appendChild(c);}
+   st.append(chip(nf(r.honor),'honor','h'),chip(nf(r.kills),'kills','k'),chip(nf(r.deaths),'deaths','d'),(()=>{const x=el('span','pod-chip');x.append(kdEl(r.kd),i18nEl('span','','kdLabel'));return x;})());
+   w.append(nm);c.append(cup,avw,w,st);pod.appendChild(c);}   // chips in their own row under the name, so nothing wraps
   // Pager and Show me
   if(players&&d.pages>1){const pg=el('div','pager');const add=(label,page,cur)=>{const b=el('button','btn btn-page'+(cur?' cur':''),label);b.type='button';b.disabled=page<1||page>d.pages;b.onclick=()=>{rk.page=page;loadTracker();};pg.appendChild(b);};
    add(t('previous'),d.page-1);const pages=[...new Set([1,d.page-1,d.page,d.page+1,d.pages])].filter(x=>x>=1&&x<=d.pages).sort((a,b)=>a-b);let prev=0;
