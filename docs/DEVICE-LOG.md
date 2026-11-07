@@ -3,6 +3,23 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-07 [MAC] 22:20: in-game menu Skin 1 round 2: native parts in green, player card actions; package re-staged, NOT deployed
+
+- Owner 20:xx "no to lecimy z poprawkami". Done (commits 279d1a1 and after): the engine's own styles SquareButton,
+  SquareMenuButton, RoundButton, SectionHeaderTop, ListSelection, EditBox, CheckBox, ComboButton, VertUp/Down/Grip are
+  replaced by AAOStyle* subclasses through GUIController.RegisterStyle (replaces by KeyName; StyleStack itself is
+  protected) - so the list rows' "Select" buttons, column headers, selections, scroll bars, check box and combo are drawn
+  in the green bevel by the engine itself; stock fonts and border offsets are copied into the replacements (native text
+  keeps its place). Panels / wells a touch lighter (138 / 92 alpha). Late-made components are re-skinned every 45 frames.
+- Player card (design PNG 02-05): Mute voice / Vote kick / Report under the stats (not on your own card). Vote kick =
+  reason list (the game's five: idle, ROE, language, spam, camping) -> HumanController.ServerVoteKick. Mute and Report
+  = AAOScore.ActionRequest + ActionSerial, read twice a second by gpu-init-worker (watchMenuAction, MENU_ACTION) and
+  handled in launcher.js menuAction(): voice.mjs setPlayerMuted (local, this match; the game's own 'mute' is admin-only),
+  /api/report with the reason mapped to the staff categories. MUTED chip in the row. Tested with ONE player only (own
+  card, no actions): the two-player path (mute, report) is untested.
+- Screenshots: skin-shots/rHdr (1280x800) and rWide (1440x900); review page updated (artifact in NOW).
+- Package 28,372,704 B sha256 (see scp below) re-staged as /root/stage-skin-AAO285UI.u. Deploy steps as in the 19:50 entry.
+
 ## 2026-11-07 [MAC] 19:50: in-game menu Skin 1 (original AA green) BUILT and tested locally on all 7 tabs; package staged on the VDS, NOT deployed
 
 - Owner 17:xx (design ~/Downloads/aao285-f1-menu_1.zip -> design/f1-menu, committed): the menu again, in the original

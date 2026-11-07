@@ -994,7 +994,7 @@ function DrawCard(Canvas C, float L, float T0, float W, float H)
  if (P != PlayerOwner().PlayerReplicationInfo)
  {
   CardH += 52;
-  if (CardMode == 1 || CardMode == 2) CardH += 36 + 30 * ((CardMode == 1) ? 3 : 3);
+  if (CardMode == 1 || CardMode == 2) CardH += 36 + 30 * 3;
   else if (CardMode == 3 || CardMode == 4) CardH += 30;
  }
  Offset=150;
@@ -1081,7 +1081,11 @@ function DrawCard(Canvas C, float L, float T0, float W, float H)
   CardStat(C,CardL+22+TileW,CardT+112,TileW,T("qv_deaths"),string(SharedState.GetTrackerDeaths(Slot)),false);
   CardStat(C,CardL+28+2*TileW,CardT+112,TileW,T("qv_kd"),KD(SharedState.GetTrackerKills(Slot),SharedState.GetTrackerDeaths(Slot)),true);
  }
- if (P != PlayerOwner().PlayerReplicationInfo) DrawCardActions(C, P, CardT + CardH - (CardH - (bTracker ? 188 : 96)) + 8);
+ if (P != PlayerOwner().PlayerReplicationInfo)
+ {
+  if (bTracker) DrawCardActions(C, P, CardT + 188 + 8);
+  else DrawCardActions(C, P, CardT + 96 + 8);
+ }
 }
 
 function bool IsMuted(string PlayerName)
@@ -1100,7 +1104,11 @@ function CardButton(Canvas C, int I, float X, float Y, float W, string Label, co
 {
  local float TW;
  local int SavedFace;
- if (ChromeBar >= 0) class'AAOChrome'.static.Draw(C, bOn ? 16 : ChromeBar, X, Y, W, 36);
+ if (ChromeBar >= 0)
+ {
+  if (bOn) class'AAOChrome'.static.Draw(C, 16, X, Y, W, 36);
+  else class'AAOChrome'.static.Draw(C, ChromeBar, X, Y, W, 36);
+ }
  else { Panel(C, X, Y, W, 36, 6, cBlock); RoundedFrame(C, X, Y, W, 36, 6, class'Canvas'.static.MakeColor(255,255,255,31)); }
  SavedFace = TypeFace; TypeFace = 9;
  TW = class'AAOType'.static.Width(Caps(Label), 9, 1.8);
@@ -1118,20 +1126,24 @@ function DrawCardActions(Canvas C, PlayerReplicationInfo P, float Y)
  BtnT = Y; BtnB = Y + 36;
  Ink = cText2;
  if (IsMuted(P.PlayerName)) Ink = cPenalty;
- CardButton(C, 0, CardL + 16, Y, W, IsMuted(P.PlayerName) ? "Muted" : T("qv_mute"), Ink, IsMuted(P.PlayerName));
+ Label = T("qv_mute");
+ if (IsMuted(P.PlayerName)) Label = "Muted";
+ CardButton(C, 0, CardL + 16, Y, W, Label, Ink, IsMuted(P.PlayerName));
  CardButton(C, 1, CardL + 22 + W, Y, W, T("qv_votekick"), cText2, CardMode == 1 || CardMode == 4);
- Ink = cPenalty;
- if (IsReported(P.PlayerName)) Ink = cMuted;
- CardButton(C, 2, CardL + 28 + 2 * W, Y, W, IsReported(P.PlayerName) ? T("qv_reported") : T("qv_report"), Ink, CardMode == 2);
+ Ink = cPenalty; Label = T("qv_report");
+ if (IsReported(P.PlayerName)) { Ink = cMuted; Label = T("qv_reported"); }
+ CardButton(C, 2, CardL + 28 + 2 * W, Y, W, Label, Ink, CardMode == 2);
  NumReasons = 0;
  SavedFace = TypeFace;
  if (CardMode == 1 || CardMode == 2)
  {
   Y += 44;
   TypeFace = 12;
-  Txt(C, Caps(CardMode == 1 ? T("qv_votereason") : T("qv_reportreason")), CardL + 16, Y, cMuted);
+  if (CardMode == 1) Txt(C, Caps(T("qv_votereason")), CardL + 16, Y, cMuted);
+  else Txt(C, Caps(T("qv_reportreason")), CardL + 16, Y, cMuted);
   Y += 18;
-  N = (CardMode == 1) ? 5 : 6; Cols = 2;
+  N = 6; if (CardMode == 1) N = 5;
+  Cols = 2;
   RW = (CardW - 32 - 6) / Cols;
   TypeFace = 14;
   for (I = 0; I < N; I++)
@@ -1140,7 +1152,7 @@ function DrawCardActions(Canvas C, PlayerReplicationInfo P, float Y)
    if (I > 0 && I % Cols == 0) Y += 30;
    if (ChromeWell >= 0) class'AAOChrome'.static.Draw(C, ChromeWell, X, Y, RW, 26);
    else Panel(C, X, Y, RW, 26, 4, cBlock);
-   Label = (CardMode == 1) ? VoteReason[I] : ReportReason[I];
+   if (CardMode == 1) Label = VoteReason[I]; else Label = ReportReason[I];
    Txt(C, Fit(C, Label, RW - 16), X + 8, Y + 5, cText);
    ReasonL[I] = X; ReasonR[I] = X + RW; ReasonT[I] = Y; ReasonB[I] = Y + 26;
   }
@@ -1149,7 +1161,8 @@ function DrawCardActions(Canvas C, PlayerReplicationInfo P, float Y)
  else if (CardMode == 3 || CardMode == 4)
  {
   TypeFace = 14;
-  Txt(C, CardMode == 3 ? T("qv_thanks") : T("qv_votestarted"), CardL + 16, Y + 44, cGold);
+  if (CardMode == 3) Txt(C, T("qv_thanks"), CardL + 16, Y + 44, cGold);
+  else Txt(C, T("qv_votestarted"), CardL + 16, Y + 44, cGold);
  }
  TypeFace = SavedFace;
 }
@@ -1173,8 +1186,8 @@ function CardAction(int Button)
   }
   ActionSerial++;
  }
- else if (Button == 1) CardMode = (CardMode == 1) ? 0 : 1;
- else if (Button == 2 && !IsReported(P.PlayerName)) CardMode = (CardMode == 2) ? 0 : 2;
+ else if (Button == 1) { if (CardMode == 1) CardMode = 0; else CardMode = 1; }
+ else if (Button == 2 && !IsReported(P.PlayerName)) { if (CardMode == 2) CardMode = 0; else CardMode = 2; }
 }
 function CardReason(int I)
 {
@@ -1273,11 +1286,13 @@ function ReplaceStyle(class<AAOMenuStyle> C)
  local GUIStyles Old;
  local AAOMenuStyle S;
  local int I;
- Old = Controller.GetStyle(C.default.KeyName, 0);
+ Old = Controller.GetStyle(C.default.KeyName, FontScale);
  Controller.RegisterStyle(C, true);
- S = AAOMenuStyle(Controller.GetStyle(C.default.KeyName, 0));
+ S = AAOMenuStyle(Controller.GetStyle(C.default.KeyName, FontScale));
  if (S == None || Old == None || Old == S || S.Role == 0 || S.Role == 1 || S.Role == 6) return;
  for (I = 0; I < 15; I++) if (Old.FontNames[I] != "") S.FontNames[I] = Old.FontNames[I];
+ // the header / row text is placed with the style's border offsets: keep the stock ones
+ for (I = 0; I < 4; I++) S.BorderOffsets[I] = Old.BorderOffsets[I];
  S.Initialize();
 }
 

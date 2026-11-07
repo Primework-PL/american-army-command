@@ -28,9 +28,9 @@ configuration + instructions) must be complete and stay complete whenever the se
 Status: LIVE (task 41, DEVICE-LOG [MAC] 20:00).
 
 **18:20 (7 Nov, owner, design ~/Downloads/aao285-f1-menu_1.zip -> design/f1-menu):** in-game menu in the ORIGINAL AA colours
-(Skin 1), keep the old GUI (Skin 0), Weapon class + Team + the rest too, F-keys as in the original. Status 19:50: BUILT
-and tested locally on all 7 tabs (DEVICE-LOG [MAC] 19:50); package staged on the VDS (/root/stage-skin-AAO285UI.u),
-NOT deployed. **Waits for the owner: a look at the review page https://claude.ai/artifact/37J8qdk39och5BXFSqK3N5 (7 screenshots) and "deploy" - then the deploy steps
+(Skin 1), keep the old GUI (Skin 0), Weapon class + Team + the rest too, F-keys as in the original. Status 22:20: round 2 BUILT and tested
+locally (DEVICE-LOG [MAC] 22:20: native list parts green, player card actions); package re-staged on the VDS
+(/root/stage-skin-AAO285UI.u), NOT deployed. **Waits for the owner: a look at the review page https://claude.ai/artifact/37J8qdk39och5BXFSqK3N5 (7 screenshots) and "deploy" - then the deploy steps
 from the log entry (safe restart of pl1/pl2/DM).** Side find: browser joins were broken on production since 11:19
 (direct3d9.mjs); fixed and deployed 18:58, OWNER-TASKS 34 open again.
 
