@@ -10,13 +10,14 @@ struct PlayerRow
  var int Deaths;
  var string Country;
  var bool bHasRanked;
- var byte RankedLevel; // 0 = placement/unranked, 1..10 = tracker level.
+ var byte RankedLevel; // low 4 bits: 0 = placement/unranked, 1..10 = tracker level; high 4 bits: account tier
+                       // (0 none, 1 AAO285 staff, 2 VIP, 3 veteran). Packed: one more byte per row and the 64-row
+                       // array no longer fits a replication bunch (the actor never reaches the client; 8 Nov 2026).
  var float RankedProgress;
  var bool bHasTracker;
  var int TrackerKills;
  var int TrackerDeaths;
  var string AccountName; // Authenticated account, never the display nickname.
- var byte Tier; // 0 none, 1 AAO285 staff, 2 VIP, 3 veteran (claimed AATracker account): the badge in the Score row
 };
 struct KillRow
 {
@@ -88,7 +89,6 @@ function UpdatePlayer(int Slot, PlayerReplicationInfo P, int K, int D)
  if (Players[Slot].PRI != P || P == None || Players[Slot].PlayerKey != Key)
  {
   Players[Slot].Country = "";
-  Players[Slot].Tier = 0;
   Players[Slot].AccountName = "";
   Players[Slot].bHasRanked = false;
   Players[Slot].RankedLevel = 0;
@@ -121,11 +121,11 @@ function SetRanked(PlayerReplicationInfo P, bool bAvailable, int RankLevel, floa
  Slot = PlayerSlot(P);
  if (Slot < 0) return;
  Players[Slot].bHasRanked = bAvailable && RankLevel >= 0 && RankLevel <= 10;
- Players[Slot].RankedLevel = 0;
+ Players[Slot].RankedLevel = Players[Slot].RankedLevel & 240;
  Players[Slot].RankedProgress = 0;
  if (Players[Slot].bHasRanked && RankLevel > 0)
  {
-  Players[Slot].RankedLevel = RankLevel;
+  Players[Slot].RankedLevel = (Players[Slot].RankedLevel & 240) | (RankLevel & 15);
   Players[Slot].RankedProgress = FClamp(Progress,0,1);
  }
 }
@@ -136,7 +136,7 @@ simulated function bool HasRanked(int Slot)
 simulated function int GetRankedLevel(int Slot)
 {
  if (!HasRanked(Slot)) return -1;
- return Players[Slot].RankedLevel;
+ return Players[Slot].RankedLevel & 15;
 }
 simulated function float GetRankedProgress(int Slot)
 {
@@ -181,12 +181,12 @@ function SetTier(PlayerReplicationInfo P, int T)
  if (Role != ROLE_Authority || P == None) return;
  Slot = PlayerSlot(P);
  if (Slot < 0) return;
- Players[Slot].Tier = Clamp(T, 0, 3);
+ Players[Slot].RankedLevel = (Players[Slot].RankedLevel & 15) | (Clamp(T, 0, 3) << 4);
 }
 simulated function int GetTier(int Slot)
 {
  if (Slot < 0 || Slot >= 64) return 0;
- return Players[Slot].Tier;
+ return Players[Slot].RankedLevel >> 4;
 }
 simulated function string GetAccount(int Slot)
 {

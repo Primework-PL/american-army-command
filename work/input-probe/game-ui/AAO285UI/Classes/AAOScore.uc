@@ -1351,6 +1351,8 @@ function SkinComponent(GUIComponent C)
  local int Role, J;
  local GUIListBase L;
  if (AAOMenuStyle(C.Style) != None || GUITabButton(C) != None) return;
+ // the footer image keeps DrawFooterSurface (key hints), the tab strip is ours already
+ if (StyledPage != None && (C == StyledPage.i_MidGamePanel || C == StyledPage.c_Tabs)) return;
  for (J = 0; J < Skinned.Length; J++) if (Skinned[J] == C) return;
  Key = ""; if (C.Style != None) Key = C.Style.KeyName;
  Cls = string(C.Class.Name);
@@ -1433,6 +1435,7 @@ function bool DrawNavigationSurface(Canvas C)
   SkinPass++;
   LastActiveTab = StyledPage.c_Tabs.ActiveTab;
   SkinTree(StyledPage, 0);
+  if (StyledPage.i_MidGamePanel != None) StyledPage.i_MidGamePanel.OnDraw = DrawFooterSurface;
  }
  if (StyledPage.c_Tabs.TabStack.Length == 0) return true;
  X = StyledPage.c_Tabs.ActualLeft() - 4;
@@ -1473,6 +1476,8 @@ function bool DrawFooterSurface(Canvas C)
     SkinComponent(StyledPage.c_Tabs.TabStack[I].MyPanel);
     SkinTree(StyledPage.c_Tabs.TabStack[I].MyPanel, 1);
    }
+  // whatever the walk did, the footer image draws the strip and the key hints
+  StyledPage.i_MidGamePanel.OnDraw = DrawFooterSurface;
  }
  X = StyledPage.i_MidGamePanel.ActualLeft();
  Y = StyledPage.i_MidGamePanel.ActualTop();

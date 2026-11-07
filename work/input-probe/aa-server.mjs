@@ -40,7 +40,11 @@ const serverKind=(()=>{const k=String(saved.kind||process.env.AAC_KIND||'').toLo
  return process.env.AAC_FFA==='1'?'ffa':process.env.AAC_MAP_VOTE==='1'?'mapvote':'standard';})();
 const listOrder=(v=>v===undefined||v===null||v===''||!Number.isInteger(Number(v))?undefined:Number(v))(saved.order??process.env.AAC_LIST_ORDER);  // a ranked match server takes its map and name from the match only
 const map=(saved.map||arg('map','Urban_Assault')).replace(/\.aao$/i,'');
-const game=arg('game','AGP_Gameplay.AGP_GameTeamObjective');
+// With the in-game UI (AAC_GAME_UI=1) the game class comes from the AAO285UI package: a game class inside the package is
+// what puts the package into the connection's net package map, so AAOGameState (flags, tracker, tiers, Deathmatch list)
+// can be replicated to the clients at all (DEVICE-LOG 7 Nov 00:50 and 8 Nov 01:30: a mutator added after level start
+// does not; the clients never got the state since 6 Nov). AAOGame behaves exactly like AGP_GameTeamObjective.
+const game=arg('game',process.env.AAC_GAME_UI==='1'?'AAO285UI.AAOGame':'AGP_Gameplay.AGP_GameTeamObjective');
 const extra=arg('options','');
 const relay=arg('relay','ws://127.0.0.1:8767/net');
 // 64 ticks a second (owner, 5 Nov 2026, advice of a 2.5 server developer: "tickrate 64, maxclientrate 20000"); empty servers

@@ -30,6 +30,8 @@ export function createGameUIState({getSession,levelObject,log=()=>{},freeForAll=
       // kept every spawn weapon in WaitingForReplication. Its PostBeginPlay spawns AAOGameState.
       const r=s.callFunction(g.address,'AddMutator',{mutname:'AAO285UI.AAOBootstrap',bUserAdded:false});
       log('game UI: AddMutator AAOBootstrap '+(r.ok?'ok':'failed: '+r.error));
+      // local design previews only (AAC_UI_FIXTURE=1 with a --layout-fixture package): synthetic roster for screenshots
+      if(process.env.AAC_UI_FIXTURE==='1'){const f=s.callFunction(g.address,'AddMutator',{mutname:'AAO285UI.AAOLayoutFixture',bUserAdded:false});log('game UI: AddMutator AAOLayoutFixture '+(f.ok?'ok':'failed: '+f.error));}
       actor=s.liveObjects('AAOGameState',[]).find(levelObject)?.address||0;}
      if(!actor)throw new Error('AAOGameState not created');
      log('game UI: replicated state ready');

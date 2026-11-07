@@ -27,7 +27,7 @@ STANDARD_PACKAGES={p.lower() for p in ('Core','Engine','Fire','Editor','IpDrv','
  # AAO285's own in-game Score table (game-ui/AAO285UI): UI and read-only counters, no gameplay change (owner, 6 Nov:
  # every one of our servers is tracked with it)
  'AAO285UI')}
-STANDARD_GAMES={'AGP_Gameplay.AGP_GameTeamObjective','AGP_Gameplay.AGP_GameMultiPlayer','AGP_Gameplay.AGP_GameTournament'}
+STANDARD_GAMES={'AGP_Gameplay.AGP_GameTeamObjective','AGP_Gameplay.AGP_GameMultiPlayer','AGP_Gameplay.AGP_GameTournament','AAO285UI.AAOGame'}  # AAOGame = our in-game UI package's game class, same rules as AGP_GameTeamObjective
 FORCE_GAMEPLAY={'FORCE_None','FORCE_Normal','FORCE_MILES',''}  # the Command Post "Fire Mode" choices are standard
 
 def key_hash(key):return hashlib.sha256(str(key).encode()).hexdigest()

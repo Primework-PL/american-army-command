@@ -3,6 +3,35 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-08 [MAC] 01:50: Score page round 3 with mock data at 4 resolutions; FOUND: the replicated game state never reached clients since 6 Nov (fix: AAOGame game class)
+
+- Owner 23:30 (screenshot of the design): the table must match the design 1:1; mock data with many players; tests at
+  1024x768 .. 1920x1080 with sections per resolution; spectators, flags, rounder badges aligned with the table, honor
+  column aligned, a badge for AAO285 staff / VIP / veteran in a class box, T Say / Y Team say back.
+- Done (commits dee1ca3..): account tier badge (identity API 'tier' -> game-ui-state -> AAOGameState, packed into the
+  high bits of RankedLevel so the 64-row struct keeps its size; star / diamond / laurel textures from build-emblems.py),
+  team badges with softened corners aligned to the column bar, SUM of team score, honor column aligned, spectators strip
+  (was there; shows with spectators), footer key hints restored (the page skinning had replaced the footer image's
+  OnDraw; now re-asserted after every walk). Preview fixture (tests/AAOPreviewFixture.uc) gets tiers; it is added by
+  game-ui-state with AAC_UI_FIXTURE=1 (AddMutator), no ?Mutator= on the URL.
+- **Replication finding:** with AAOBootstrap added through GameInfo.AddMutator after level start (6 Nov 18:00 fix),
+  the AAO285UI package never enters the connection's net package map, so AAOGameState (flags, tracker, ranked ring,
+  tiers, Deathmatch one-list) is NOT replicated to any client - verified: client GETALL AAOGameState shows only the class
+  default while the server has the actor (bAlwaysRelevant, SimulatedProxy). Not a size problem (tested with scalars
+  only). With `--game AAO285UI.AAOGame` (the 7 Nov 00:50 route) the client gets the actor and the table shows flags and
+  badges; the rifle is fine on this route (Single 30/5 in 1-ingame.png - the weapon bug was the client PRI.Texture one,
+  fixed 10:28). So on production since 6 Nov the Score page had no flags / cards without tracker and DM showed teams.
+  Fix: aa-server.mjs uses AAO285UI.AAOGame as the game class whenever AAC_GAME_UI=1 (no unit change), server_classes
+  counts AAOGame as a standard game. **Deploy note: aa-server.mjs must go together with the new package (the live v3
+  package has no AAOGame class - the server would fail to start) and a safe restart of pl1/pl2/DM.**
+- Test kit: skin-check.mjs sets the account's Resolution through /api/settings and reloads (launcher.js is a module, api()
+  is not reachable from CDP), grows the window by the launcher bar, hides #gameHint / #fpsCounter; skin-shots.sh runs
+  only the browser part; skin-cycle.sh takes SKIN_FIXTURE=1 (fixture), SKIN_HONOR=0, SKIN_OPTS, SKIN_NOTEST=1.
+- Screenshots: skin-shots/res-<WxH>/ (Score, card on zibi, Weapon class, Team); review page (artifact, link in NOW).
+- Package (normal build) 28,427,603 B sha256 4e23856cf35e5f1630e9c79c70237af1376daef7022282afacc8dd42a9aa3881
+  staged as /root/stage-skin-AAO285UI.u. Open: FHD does not scale the table up (max 1440 px, fixed fonts); the
+  two-player path of Mute / Report still untested.
+
 ## 2026-11-07 [MAC] 23:55: Tracker look round 3 live (jacket actions on the site, profile banner, top 3, Honor column)
 
 - Owner 22:45 (voice note): the jacket on aao285.gg had no action buttons (no Report, no Share), Back sat on the avatar,
