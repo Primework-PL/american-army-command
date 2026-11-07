@@ -1,0 +1,44 @@
+#!/bin/bash
+# Restart AAO285 services only when nobody is playing. Usage: aac-safe-restart <unit>... [--wait] [--force]
+# Copy of /opt/aac/bin/aac-safe-restart on the VDS (deploy/vds in the repo).
+# - aac-launcher restarts take the game servers (PartOf) and the UDP relay down, so every player is dropped.
+# - 7 Nov 2026: the game servers (aac-game@*, *-preview) that were running before are stopped first, the launcher is
+#   restarted alone, then they start ONE AFTER ANOTHER (each after the previous one is listed, or 90 s): four map loads
+#   at once held the 4 vCPUs at 100 % for 1-2 minutes (LiveKit "high cpu load"). A preview server that was running
+#   (aac-score-preview is not enabled, so PartOf stopped it and nothing started it again) comes back too.
+units=(); wait=0; force=0
+for a in "$@"; do case "$a" in --wait) wait=1;; --force) force=1;; *) units+=("$a");; esac; done
+[ ${#units[@]} -eq 0 ] && { echo "usage: aac-safe-restart <unit>... [--wait] [--force]"; exit 2; }
+players(){ curl -s --max-time 5 http://127.0.0.1:8767/api/servers | python3 -c "import json,sys
+try: d=json.load(sys.stdin); print(sum(int(s.get(\"players\") or 0) for s in d.get(\"servers\",[])))
+except Exception: print(-1)"; }
+n=$(players)
+if [ "$force" = 0 ]; then
+  while [ "$n" != 0 ]; do
+    if [ "$wait" = 0 ]; then echo "REFUSED: $n player(s) online (or API down: -1). Use --wait to wait until empty, --force only if the owner agreed."; exit 1; fi
+    echo "waiting: $n player(s) online"; sleep 30; n=$(players)
+  done
+fi
+is_game(){ [[ "$1" =~ ^aac-(game@.+|.+-preview)\.service$ ]]; }
+# wait until the unit's server is listed on the relay (log line "listed as"), at most 90 s
+wait_listed(){ local u=$1 since=$2 i; for i in $(seq 1 30); do
+  journalctl -u "$u" --since "$since" --no-pager -q 2>/dev/null | grep -q 'listed as' && { echo "  $u listed"; return 0; }
+  systemctl is-active --quiet "$u" || { echo "  $u is not running"; return 1; }; sleep 3; done; echo "  $u: not listed after 90 s, going on"; return 0; }
+start_staggered(){ local u since; for u in "$@"; do since=$(date '+%Y-%m-%d %H:%M:%S'); systemctl start "$u" || echo "  $u failed to start"; wait_listed "$u" "$since"; done; }
+launcher=0; others=(); for u in "${units[@]}"; do [[ "$u" == aac-launcher || "$u" == aac-launcher.service ]] && launcher=1 || others+=("$u"); done
+if [ "$launcher" = 1 ]; then
+  # every game server that runs now comes back, one after another
+  mapfile -t running < <(systemctl list-units 'aac-*' --plain --no-legend --state=active | awk '{print $1}' | grep -E '^aac-(game@.+|.+-preview)\.service$')
+  for u in "${others[@]}"; do is_game "$u" && ! printf '%s\n' "${running[@]}" | grep -qx "$u" && running+=("$u"); done
+  [ ${#running[@]} -gt 0 ] && { echo "stopping: ${running[*]}"; systemctl stop "${running[@]}"; }
+  systemctl restart aac-launcher.service || exit 1
+  for i in $(seq 1 20); do curl -s --max-time 2 http://127.0.0.1:8767/api/servers >/dev/null && break; sleep 2; done
+  echo "aac-launcher $(systemctl is-active aac-launcher.service)"
+  start_staggered "${running[@]}"
+  for u in "${others[@]}"; do is_game "$u" || { systemctl restart "$u"; echo "$u $(systemctl is-active "$u")"; }; done
+else
+  games=(); rest=(); for u in "${units[@]}"; do is_game "$u" && games+=("$u") || rest+=("$u"); done
+  [ ${#rest[@]} -gt 0 ] && { systemctl restart "${rest[@]}"; systemctl is-active "${rest[@]}"; }
+  [ ${#games[@]} -gt 0 ] && { systemctl stop "${games[@]}"; start_staggered "${games[@]}"; }
+fi
+systemctl is-active "${units[@]}" >/dev/null; exit 0

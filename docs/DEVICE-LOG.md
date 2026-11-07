@@ -3,6 +3,18 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-07 [MAC] aac-safe-restart: game servers start one after another, preview servers come back (live, in the repo as deploy/vds/aac-safe-restart)
+
+- `aac-safe-restart aac-launcher [--wait]` now: stops every running game server (aac-game@*, *-preview, plus any named
+  on the command line), restarts the launcher alone, waits for its API, then starts the servers ONE AFTER ANOTHER,
+  each after the previous one logs "listed as" (or 90 s). A restart of game units without the launcher is staggered
+  the same way. Players check (0 online, --wait, --force) unchanged.
+- Test (VDS clock 08:59-09:02, 0 players): dm-preview, pl1, pl2, score-preview back in 3 min 3 s, all listed, ZERO
+  LiveKit "high cpu load" lines (a parallel start wrote two every time), CPU 7 % right after.
+- Why the preview came back: PartOf stops aac-score-preview with the launcher but, not being enabled, nothing started
+  it again (06:00 entry); the script remembers what ran. The unit stays disabled: a reboot does not start it.
+- The script lives in the repo now (deploy/vds/aac-safe-restart); copy to /opt/aac/bin after changes.
+
 ## 2026-11-07 [MAC] 06:00: kill feed long-polls /api/kills (live) - one request per kill instead of one a second per player
 
 - Before: kill-feed-ui.mjs asked GET /api/kills?since=<n> every second per browser player while in game (plus
