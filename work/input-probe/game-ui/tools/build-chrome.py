@@ -27,8 +27,8 @@ GREEN = [
  (bevel((0x2b,0x50,0x45),(0x26,0x45,0x3a),(0x1f,0x36,0x30),(0x1b,0x2c,0x29)), (0x4b,0x61,0x56,255), 3, 32, (168,198,156,90)),   # 15 focused / hover
  (bevel((0x33,0x64,0x4f),(0x2a,0x51,0x41),(0x20,0x39,0x2f),(0x1b,0x30,0x2a)), (0x4f,0x6f,0x5f,255), 3, 32, (168,198,156,110)),  # 16 selected tab / primary / checked
  (bevel((0x24,0x43,0x3a),(0x20,0x39,0x2f),(0x1a,0x2d,0x29),(0x16,0x25,0x23),130), (0x3d,0x4d,0x46,110), 3, 32, (168,198,156,30)), # 17 disabled
- ((20,29,26,158), (168,198,156,41), 8, 32, None),    # 18 panel rgba(20,29,26,.62)
- ((8,14,12,107), (168,198,156,20), 4, 32, None),     # 19 list well rgba(8,14,12,.42)
+ ((20,29,26,138), (168,198,156,41), 8, 32, None),    # 18 panel (design .62; a touch lighter: no blur in the engine)
+ ((8,14,12,92), (168,198,156,20), 4, 32, None),      # 19 list well (design .42, lighter for the same reason)
  ((12,18,16,178), (168,198,156,31), 6, 32, None),    # 20 tab strip / footer bar
  ((18,27,24,209), (168,198,156,56), 8, 32, None),    # 21 player card rgba(18,27,24,.82)
  ((217,177,52,41), (217,177,52,160), 4, 32, None),   # 22 gold outline (local player row, "your slot", your team)

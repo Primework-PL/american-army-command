@@ -150,5 +150,25 @@
  "qv_honor": {
   "en": "Honor {n}",
   "pl": "Honor {n}"
+ },
+ "qv_reported": {
+  "en": "Reported",
+  "pl": "Zgłoszono"
+ },
+ "qv_votereason": {
+  "en": "Reason for the kick vote",
+  "pl": "Powód głosowania"
+ },
+ "qv_reportreason": {
+  "en": "What happened?",
+  "pl": "Co się stało?"
+ },
+ "qv_thanks": {
+  "en": "Reported. Thank you, the staff will look at it.",
+  "pl": "Zgłoszono. Dziękujemy, staff to sprawdzi."
+ },
+ "qv_votestarted": {
+  "en": "Kick vote started.",
+  "pl": "Głosowanie rozpoczęte."
  }
 }

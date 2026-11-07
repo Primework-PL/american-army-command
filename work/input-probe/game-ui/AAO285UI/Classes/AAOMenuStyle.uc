@@ -21,9 +21,13 @@ function Configure(GUIController MenuController, optional GUIStyles Base)
  local int I;
  local color Ink;
  Controller = MenuController;
- // Always the game's own small font: another font name here makes the engine create a GDI font, which the browser
- // runtime cannot (UNIMPLEMENTED_IMPORT GDI32.dll!CreateFontIndirectA, 7 Nov 2026).
- for (I=0;I<15;I++) FontNames[I] = "AAFontSmall";
+ for (I=0;I<15;I++)
+ {
+  FontNames[I] = "AAFontSmall";
+  // Natively drawn text (headers, list rows, labels) keeps the stock page's own font; our own captions use the atlas.
+  // (The 7 Nov "CreateFontIndirectA" stop was the direct3d9.mjs regression, not these font names.)
+  if (Base != None && Role != 0 && Role != 1 && Role != 6 && Base.FontNames[I] != "") FontNames[I] = Base.FontNames[I];
+ }
  Initialize();
  if (Base != None)
   for (I=0;I<4;I++) BorderOffsets[I] = Base.BorderOffsets[I];
@@ -156,4 +160,25 @@ defaultproperties
  KeyName="AAO285Menu"
  OnDraw=DrawSurface
  OnDrawText=DrawCaption
+ FontNames(0)="AAFontSmall"
+ FontNames(1)="AAFontSmall"
+ FontNames(2)="AAFontSmall"
+ FontNames(3)="AAFontSmall"
+ FontNames(4)="AAFontSmall"
+ FontNames(5)="AAFontSmall"
+ FontNames(6)="AAFontSmall"
+ FontNames(7)="AAFontSmall"
+ FontNames(8)="AAFontSmall"
+ FontNames(9)="AAFontSmall"
+ FontNames(10)="AAFontSmall"
+ FontNames(11)="AAFontSmall"
+ FontNames(12)="AAFontSmall"
+ FontNames(13)="AAFontSmall"
+ FontNames(14)="AAFontSmall"
+ FontColors(0)=(R=168,G=198,B=156,A=255)
+ FontColors(1)=(R=168,G=198,B=156,A=255)
+ FontColors(2)=(R=168,G=198,B=156,A=255)
+ FontColors(3)=(R=168,G=198,B=156,A=255)
+ FontColors(4)=(R=168,G=198,B=156,A=255)
+ FontColors(3)=(R=168,G=198,B=156,A=110)
 }

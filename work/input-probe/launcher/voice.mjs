@@ -46,7 +46,7 @@ export function initVoice(x){
   const dev=x.mic?.()||'';
   const r=new LK.Room({adaptiveStream:false,dynacast:false,audioCaptureDefaults:{echoCancellation:true,noiseSuppression:true,autoGainControl:true,...(dev?{deviceId:dev}:{})},
    publishDefaults:{dtx:true,red:true,audioPreset:LK.AudioPresets?.speech}});
-  r.on(LK.RoomEvent.TrackSubscribed,(track)=>{if(track.kind!=='audio')return;const a=track.attach();a.dataset.sid=track.sid;audioBox.appendChild(a);const sink=x.sink?.();if(sink&&a.setSinkId)a.setSinkId(sink).catch(()=>{});});
+  r.on(LK.RoomEvent.TrackSubscribed,(track,pub,participant)=>{if(track.kind!=='audio')return;const a=track.attach();a.dataset.sid=track.sid;a.dataset.who=String(meta(participant).name||participant?.identity||'').toLowerCase();a.muted=mutedNames.has(a.dataset.who);audioBox.appendChild(a);const sink=x.sink?.();if(sink&&a.setSinkId)a.setSinkId(sink).catch(()=>{});});
   r.on(LK.RoomEvent.TrackUnsubscribed,(track)=>{if(track.kind==='audio')track.detach().forEach(e=>e.remove());});
   r.on(LK.RoomEvent.ActiveSpeakersChanged,onSpeakers);
   r.on(LK.RoomEvent.Disconnected,()=>{if(room===r){room=null;mic=null;clearRows();if(state!=='off')setState('joining');}});
@@ -77,6 +77,9 @@ export function initVoice(x){
  document.addEventListener('keydown',ev=>{if(ev.code!==KEY||ev.repeat||typing()||!room||mode()!=='ptt')return;down=true;applyMic();});
  document.addEventListener('keyup',ev=>{if(ev.code!==KEY||!down)return;down=false;applyMic();});
  window.addEventListener('blur',()=>{if(down){down=false;applyMic();}});
- return {start,stop,step,settingsChanged(){if(room){const m=mode();if(m==='off')disconnect();else applyMic();}else if(x.inGame?.()&&mode()!=='off')start();},get connected(){return !!room;},get state(){return state;}};}
+ // Score page card "Mute voice": this client stops hearing that player for the match (the game's own 'mute' is admin-only).
+ const mutedNames=new Set();
+ function setPlayerMuted(name,on){const k=String(name||'').toLowerCase();if(!k)return;if(on)mutedNames.add(k);else mutedNames.delete(k);for(const a of audioBox?.querySelectorAll?.('audio')||[])if(a.dataset.who===k)a.muted=on;}
+ return {start,stop,step,setPlayerMuted,settingsChanged(){if(room){const m=mode();if(m==='off')disconnect();else applyMic();}else if(x.inGame?.()&&mode()!=='off')start();},get connected(){return !!room;},get state(){return state;}};}
 // Microphones for Settings > Audio: names appear after the first permission (enumerateDevices), the id is saved per account.
 export async function listMicrophones(){try{return (await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='audioinput'&&d.deviceId&&d.deviceId!=='default');}catch{return [];}}

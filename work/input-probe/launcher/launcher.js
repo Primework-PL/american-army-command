@@ -169,6 +169,8 @@ const EXTRA={
  sampleRateAuto:{en:'Automatic',pl:'Automatycznie'},sampleRateAutoN:{en:'Automatic ({r} Hz)',pl:'Automatycznie ({r} Hz)'},showDevices:{en:'Show devices',pl:'Pokaż urządzenia'},
  detectedAudio:{en:'Detected: {c} channels, {r} Hz',pl:'Wykryto: {c} kanały, {r} Hz'},channelsRate:{en:'{c} channels, {r} Hz',pl:'{c} kanały, {r} Hz'},
  launcherH:{en:'Launcher',pl:'Launcher'},
+ menuMuted:{en:'{n} muted (voice, this match).',pl:'{n} wyciszony (głos, ten mecz).'},menuUnmuted:{en:'{n} unmuted.',pl:'{n} znów słyszalny.'},
+ menuReported:{en:'{n} reported. Thank you, the staff will look at it.',pl:'{n} zgłoszony. Dziękujemy, staff to sprawdzi.'},menuReportFailed:{en:'The report did not go through: {e}',pl:'Zgłoszenie nie przeszło: {e}'},
  menuSkinLabel:{en:'In-game menu look',pl:'Wygląd menu w grze'},menuSkinHint:{en:'The Esc menu in the game (Score, Weapon class, Team...): the original America\'s Army colours or the dark glass design.',pl:'Menu Esc w grze (Score, Weapon class, Team...): oryginalne kolory America\'s Army albo ciemny szklany projekt.'},
  menuSkinOriginal:{en:'Original',pl:'Oryginalne'},menuSkinDark:{en:'Dark glass',pl:'Ciemne szkło'},hudH:{en:"HUD",pl:"HUD"},hudOpacityLabel:{en:"HUD opacity",pl:"Przezroczystość HUD"},hudOpacityHint:{en:"How solid the game HUD is drawn. It never goes below 30 %, so the HUD cannot disappear by accident.",pl:"Jak wyraźnie rysowany jest HUD gry. Nigdy poniżej 30%, więc HUD nie zniknie przez przypadek."},hudAmmoLabel:{en:"Ammo count",pl:"Licznik amunicji"},hudWeaponLabel:{en:"Weapon and fire mode",pl:"Broń i tryb ognia"},hudGrenadesLabel:{en:"Grenades",pl:"Granaty"},hudHealthLabel:{en:"Health",pl:"Zdrowie"},hudMedicalLabel:{en:"Medical status",pl:"Stan medyczny"},hudCompassLabel:{en:"Compass",pl:"Kompas"},hudRadarLabel:{en:"Radar (minimap)",pl:"Radar (minimapa)"},hudTimerLabel:{en:"Round timer",pl:"Czas rundy"},hudObjectivesLabel:{en:"Objectives",pl:"Cele misji"},hudShowHint:{en:"Shown on the game HUD (in the browser and in the original game).",pl:"Widoczne na HUD gry (w przeglądarce i w oryginalnej grze)."},fpsOverlayLabel:{en:'FPS counter on the game screen',pl:'Licznik FPS na ekranie gry'},fpsOverlayHint:{en:'A small counter in the corner of the game, also in fullscreen. Green 50+, yellow 30+, red below 30.',pl:'Mały licznik w rogu gry, także na pełnym ekranie. Zielony 50+, żółty 30+, czerwony poniżej 30.'},fpsBarLabel:{en:'FPS in the top bar',pl:'FPS w górnym pasku'},fpsBarHint:{en:'Shows FPS in the top bar while playing.',pl:'Pokazuje FPS w górnym pasku podczas gry.'},
  iniClear:{en:'Clear',pl:'Wyczyść'},iniEmptyNote:{en:'An empty file means the game uses its original file with the options from the other tabs.',pl:'Pusty plik oznacza, że gra używa oryginalnego pliku z opcjami z pozostałych zakładek.'},
@@ -2282,6 +2284,7 @@ function gameSessionMessage({data}){gameWatch.lastMsg=Date.now();if(!data||gameL
  if(data.status==='LEAVE')return leaveGame('exit');
  // Native Settings remains inside the original game; do not intercept it with launcher UI.
  if(data.status==='GAME_SETTINGS')return;
+ if(data.status==='MENU_ACTION'){menuAction(String(data.request||''));return;}
  if(data.status==='GUI_PAGE'){nativeMenuOpen=!!data.page;touchUI?.setMenu(nativeMenuOpen);if(nativeMenuOpen&&document.pointerLockElement===screen)document.exitPointerLock();return;}
  if(data.status==='LOG'){const m=/^Browse: Entry\.aao\?(disconnect|failed|closed)/i.exec(data.line);if(m&&serverSession()&&!(m[1].toLowerCase()==='closed'&&inServerTravel())){
   // Disconnect: the engine has left the server and shows its own main menu - the game keeps running there (Exit Game
@@ -2446,6 +2449,15 @@ var ideasUI=initIdeas({el,t,api,toast,ago,dateTime,open,closeAll,canStaff,flagIm
 // Ranked matchmaking (matchmaking.mjs): Ranked page, match found window, lobby / map veto, results, jacket panel.
 var mmUI=initMatchmaking({el,t,api,toast,go,showPage,mapThumbEl,flagImg,playerLink,countryName,nf,dateTime,launchGame,me:()=>me,lang:()=>lang,
  gameRunning:()=>gameRunning||running,musicVolume:()=>musicVolume(localSettings())});
+// Player card actions from the in-game Score page (AAO285UI.AAOScore, design/f1-menu): mute = local voice mute of that
+// player (this client only, for the match); report = the same report as the launcher's Report dialog, reason mapped
+// to the staff categories (reports.py). Vote kick is handled by the game itself.
+const MENU_REPORT={cheat:['cheating','other'],tk:['griefing',null],voice:['abuse',null],grief:['griefing',null],name:['abuse',null],other:['other',null]};
+async function menuAction(req){const m=/^(mute|unmute|report):(.*)$/.exec(req);if(!m)return;
+ if(m[1]==='mute'||m[1]==='unmute'){voiceUI.setPlayerMuted?.(m[2],m[1]==='mute');toast(t(m[1]==='mute'?'menuMuted':'menuUnmuted',{n:m[2]}));return;}
+ const r=/^([a-z]+):(.*)$/.exec(m[2]);if(!r)return;const [category,kind]=MENU_REPORT[r[1]]||['other',null];
+ try{await api('report',{player:r[2],category,kind,details:'In-game report from the Score page, reason: '+r[1]+', server: '+($('#gameServerName')?.textContent||'')});toast(t('menuReported',{n:r[2]}));}
+ catch(e){toast(t('menuReportFailed',{e:e.message||e}));}}
 // Open the original native menu; its Score page is supplied by AAO285UI when installed.
 // F1 itself remains the user's original game binding (normally ScoreToggle).
 $('#scoreBtn')?.addEventListener('click',()=>{

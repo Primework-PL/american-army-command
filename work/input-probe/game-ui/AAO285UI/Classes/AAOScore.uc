@@ -18,9 +18,22 @@ var config int Skin;
 var int ChromePanel, ChromeStrip, ChromeFooter, ChromeCard, ChromeWell, ChromeBar, ChromeGold;
 var color cColHead, cStrip, cChip;
 var array<GUIComponent> Skinned;
-var int SkinPass;
+var int SkinPass, SkinFrame;
+var bool bStackSkinned;
 var GUITabButton LastActiveTab;
 var AAGameMenu StyledPage, HookedPage;
+// Player card actions (design/f1-menu PNG 02-05): Mute voice / Vote kick / Report. Vote kick goes to the game's own
+// HumanController.ServerVoteKick (reasons 1-5 as in the original 'votekick'); mute and report are requests for the
+// launcher (gpu-init-worker reads ActionSerial / ActionRequest and the launcher mutes the voice participant or posts
+// the report to the aao285.gg API). Native clients: mute / report do nothing yet (no launcher bridge).
+var string ActionRequest;
+var int ActionSerial;
+var array<string> MutedNames, ReportedNames;
+var int CardMode;            // 0 buttons, 1 vote reasons, 2 report reasons, 3 "Reported", 4 "Vote started"
+var float BtnL[3], BtnR[3], BtnT, BtnB;
+var float ReasonL[6], ReasonR[6], ReasonT[6], ReasonB[6];
+var int NumReasons;
+var string VoteReason[5], ReportKey[6], ReportReason[6];
 var AAOMenuStyle MenuButtonStyle, ExitButtonStyle;
 
 var Texture White;
@@ -671,6 +684,7 @@ function float DrawTeam(Canvas C, float X, float Y, float W, int Team, string La
   if (P == Me) TagX = PlayerTag(C, "YOU", TagX, CY + (RowH - 18) / 2, cGold);
   if (P.bAdmin) TagX = PlayerTag(C, "ADMIN", TagX, CY + (RowH - 18) / 2, cGold);
   if (IsDev(P)) TagX = PlayerTag(C, "DEV", TagX, CY + (RowH - 18) / 2, cDev);
+  if (IsMuted(P.PlayerName)) TagX = PlayerTag(C, "MUTED", TagX, CY + (RowH - 18) / 2, cPenalty);
 		NumR(C, string(P._iTrust), X + 48, CY + (RowH - TH) / 2, cHonor);
 		if (bAll)
 		{
@@ -976,6 +990,13 @@ function DrawCard(Canvas C, float L, float T0, float W, float H)
  bRanked=SharedState!=None && Slot>=0 && SharedState.HasRanked(Slot);
  CardH=96;
  if (bTracker) CardH=188;
+ // actions: a row of three buttons, then the reasons / the result line (never on your own card)
+ if (P != PlayerOwner().PlayerReplicationInfo)
+ {
+  CardH += 52;
+  if (CardMode == 1 || CardMode == 2) CardH += 36 + 30 * ((CardMode == 1) ? 3 : 3);
+  else if (CardMode == 3 || CardMode == 4) CardH += 30;
+ }
  Offset=150;
  if (C.SizeX<=1100 || C.SizeY<=800) Offset=120;
  CardL=FClamp(RowStartX[I]+Offset,12,FMax(12,C.SizeX-12-CardW));
@@ -1060,7 +1081,120 @@ function DrawCard(Canvas C, float L, float T0, float W, float H)
   CardStat(C,CardL+22+TileW,CardT+112,TileW,T("qv_deaths"),string(SharedState.GetTrackerDeaths(Slot)),false);
   CardStat(C,CardL+28+2*TileW,CardT+112,TileW,T("qv_kd"),KD(SharedState.GetTrackerKills(Slot),SharedState.GetTrackerDeaths(Slot)),true);
  }
+ if (P != PlayerOwner().PlayerReplicationInfo) DrawCardActions(C, P, CardT + CardH - (CardH - (bTracker ? 188 : 96)) + 8);
+}
 
+function bool IsMuted(string PlayerName)
+{
+ local int I;
+ for (I = 0; I < MutedNames.Length; I++) if (MutedNames[I] ~= PlayerName) return true;
+ return false;
+}
+function bool IsReported(string PlayerName)
+{
+ local int I;
+ for (I = 0; I < ReportedNames.Length; I++) if (ReportedNames[I] ~= PlayerName) return true;
+ return false;
+}
+function CardButton(Canvas C, int I, float X, float Y, float W, string Label, color Ink, bool bOn)
+{
+ local float TW;
+ local int SavedFace;
+ if (ChromeBar >= 0) class'AAOChrome'.static.Draw(C, bOn ? 16 : ChromeBar, X, Y, W, 36);
+ else { Panel(C, X, Y, W, 36, 6, cBlock); RoundedFrame(C, X, Y, W, 36, 6, class'Canvas'.static.MakeColor(255,255,255,31)); }
+ SavedFace = TypeFace; TypeFace = 9;
+ TW = class'AAOType'.static.Width(Caps(Label), 9, 1.8);
+ class'AAOType'.static.Draw(C, Caps(Label), X + (W - TW) / 2, Y + (36 - class'AAOType'.default.LineHeight[9]) / 2, 9, Ink, 1.8);
+ TypeFace = SavedFace;
+ BtnL[I] = X; BtnR[I] = X + W;
+}
+function DrawCardActions(Canvas C, PlayerReplicationInfo P, float Y)
+{
+ local float W, X, RW;
+ local int I, N, Cols, SavedFace;
+ local string Label;
+ local color Ink;
+ W = (CardW - 32 - 12) / 3;
+ BtnT = Y; BtnB = Y + 36;
+ Ink = cText2;
+ if (IsMuted(P.PlayerName)) Ink = cPenalty;
+ CardButton(C, 0, CardL + 16, Y, W, IsMuted(P.PlayerName) ? "Muted" : T("qv_mute"), Ink, IsMuted(P.PlayerName));
+ CardButton(C, 1, CardL + 22 + W, Y, W, T("qv_votekick"), cText2, CardMode == 1 || CardMode == 4);
+ Ink = cPenalty;
+ if (IsReported(P.PlayerName)) Ink = cMuted;
+ CardButton(C, 2, CardL + 28 + 2 * W, Y, W, IsReported(P.PlayerName) ? T("qv_reported") : T("qv_report"), Ink, CardMode == 2);
+ NumReasons = 0;
+ SavedFace = TypeFace;
+ if (CardMode == 1 || CardMode == 2)
+ {
+  Y += 44;
+  TypeFace = 12;
+  Txt(C, Caps(CardMode == 1 ? T("qv_votereason") : T("qv_reportreason")), CardL + 16, Y, cMuted);
+  Y += 18;
+  N = (CardMode == 1) ? 5 : 6; Cols = 2;
+  RW = (CardW - 32 - 6) / Cols;
+  TypeFace = 14;
+  for (I = 0; I < N; I++)
+  {
+   X = CardL + 16 + (I % Cols) * (RW + 6);
+   if (I > 0 && I % Cols == 0) Y += 30;
+   if (ChromeWell >= 0) class'AAOChrome'.static.Draw(C, ChromeWell, X, Y, RW, 26);
+   else Panel(C, X, Y, RW, 26, 4, cBlock);
+   Label = (CardMode == 1) ? VoteReason[I] : ReportReason[I];
+   Txt(C, Fit(C, Label, RW - 16), X + 8, Y + 5, cText);
+   ReasonL[I] = X; ReasonR[I] = X + RW; ReasonT[I] = Y; ReasonB[I] = Y + 26;
+  }
+  NumReasons = N;
+ }
+ else if (CardMode == 3 || CardMode == 4)
+ {
+  TypeFace = 14;
+  Txt(C, CardMode == 3 ? T("qv_thanks") : T("qv_votestarted"), CardL + 16, Y + 44, cGold);
+ }
+ TypeFace = SavedFace;
+}
+function CardAction(int Button)
+{
+ local PlayerReplicationInfo P;
+ local int I;
+ P = CardPRI;
+ if (P == None) return;
+ if (Button == 0)
+ {
+  if (IsMuted(P.PlayerName))
+  {
+   for (I = MutedNames.Length - 1; I >= 0; I--) if (MutedNames[I] ~= P.PlayerName) MutedNames.Remove(I, 1);
+   ActionRequest = "unmute:" $ P.PlayerName;
+  }
+  else
+  {
+   MutedNames[MutedNames.Length] = P.PlayerName;
+   ActionRequest = "mute:" $ P.PlayerName;
+  }
+  ActionSerial++;
+ }
+ else if (Button == 1) CardMode = (CardMode == 1) ? 0 : 1;
+ else if (Button == 2 && !IsReported(P.PlayerName)) CardMode = (CardMode == 2) ? 0 : 2;
+}
+function CardReason(int I)
+{
+ local PlayerReplicationInfo P;
+ local HumanController HC;
+ P = CardPRI;
+ if (P == None) return;
+ if (CardMode == 1)
+ {
+  HC = HumanController(PlayerOwner());
+  if (HC != None) HC.ServerVoteKick(P.PlayerName, I + 1);
+  CardMode = 4;
+ }
+ else if (CardMode == 2)
+ {
+  ReportedNames[ReportedNames.Length] = P.PlayerName;
+  ActionRequest = "report:" $ ReportKey[I] $ ":" $ P.PlayerName;
+  ActionSerial++;
+  CardMode = 3;
+ }
 }
 
 function ApplyMenuStyle()
@@ -1109,6 +1243,42 @@ function ApplyMenuStyle()
  if (Page.i_MidGamePanel != None) Page.i_MidGamePanel.OnDraw = DrawFooterSurface;
  StyledPage = Page;
  SkinPass = 0;
+ if (Skin == 1) SkinStyleStack();
+}
+
+// Skin 1: the engine's registered styles that the stock pages draw with natively (list rows' Select buttons, column
+// headers, selections) are replaced in the controller's stack by ours of the matching role, keeping their KeyName so
+// GetStyle(name) finds them. Once per game session; the main menu's own styles (MainMenuButton...) are not touched.
+function SkinStyleStack()
+{
+ if (bStackSkinned || Controller == None) return;
+ bStackSkinned = true;
+ // RegisterStyle replaces the stack entry with the same KeyName (XInterface.GUIController.RegisterStyle).
+ ReplaceStyle(class'AAOStyleSquareButton');
+ ReplaceStyle(class'AAOStyleSquareMenuButton');
+ ReplaceStyle(class'AAOStyleRoundButton');
+ ReplaceStyle(class'AAOStyleSectionHeaderTop');
+ ReplaceStyle(class'AAOStyleListSelection');
+ ReplaceStyle(class'AAOStyleEditBox');
+ ReplaceStyle(class'AAOStyleCheckBox');
+ ReplaceStyle(class'AAOStyleComboButton');
+ ReplaceStyle(class'AAOStyleVertUpButton');
+ ReplaceStyle(class'AAOStyleVertDownButton');
+ ReplaceStyle(class'AAOStyleVertGrip');
+ Log("AAO skin: controller styles registered");
+}
+// The replacement keeps the stock style's fonts (native text: headers, rows) unless it draws its own captions.
+function ReplaceStyle(class<AAOMenuStyle> C)
+{
+ local GUIStyles Old;
+ local AAOMenuStyle S;
+ local int I;
+ Old = Controller.GetStyle(C.default.KeyName, 0);
+ Controller.RegisterStyle(C, true);
+ S = AAOMenuStyle(Controller.GetStyle(C.default.KeyName, 0));
+ if (S == None || Old == None || Old == S || S.Role == 0 || S.Role == 1 || S.Role == 6) return;
+ for (I = 0; I < 15; I++) if (Old.FontNames[I] != "") S.FontNames[I] = Old.FontNames[I];
+ S.Initialize();
 }
 
 // ---- Skin 1 on the stock pages -----------------------------------------------------------------------------------
@@ -1254,7 +1424,8 @@ function bool DrawFooterSurface(Canvas C)
  if (StyledPage == None || StyledPage.i_MidGamePanel == None) return false;
  // Skin 1: the stock pages get our surfaces; a tab's panel may be made when the tab is first shown, so look again
  // for the first frames and after every tab change (cheap: already skinned components are skipped).
- if (Skin == 1 && StyledPage.c_Tabs != None && (SkinPass < 3 || StyledPage.c_Tabs.ActiveTab != LastActiveTab))
+ SkinFrame++;
+ if (Skin == 1 && StyledPage.c_Tabs != None && (SkinPass < 3 || StyledPage.c_Tabs.ActiveTab != LastActiveTab || SkinFrame % 45 == 0))
  {
   SkinPass++;
   LastActiveTab = StyledPage.c_Tabs.ActiveTab;
@@ -1505,8 +1676,15 @@ function bool InternalOnClick(GUIComponent Sender)
    { CardPRI=None; return true; }
 
   if (MX >= CardL && MX <= CardL + CardW && MY >= CardT && MY <= CardT + CardH)
+  {
+   if (MY >= BtnT && MY <= BtnB)
+    for (i = 0; i < 3; i++) if (MX >= BtnL[i] && MX <= BtnR[i]) { CardAction(i); return true; }
+   for (i = 0; i < NumReasons; i++)
+    if (MX >= ReasonL[i] && MX <= ReasonR[i] && MY >= ReasonT[i] && MY <= ReasonB[i]) { CardReason(i); return true; }
    return true;
+  }
   CardPRI = None;
+  CardMode = 0;
 	}
  if (SpecMoreR>0 && MX>=SpecMoreL && MX<=SpecMoreR && MY>=SpecMoreT && MY<=SpecMoreB)
  { SpecStart=SpecNext; CardPRI=None; return true; }
@@ -1514,6 +1692,7 @@ function bool InternalOnClick(GUIComponent Sender)
 		if (MY >= RowTop[i] && MY < RowBottom[i] && MX >= RowStartX[i] && MX <= RowEndX[i])
 		{
 			CardPRI = RowPRI[i];
+			CardMode = 0;
 			return true;
 		}
 	return false;
@@ -1582,4 +1761,21 @@ defaultproperties
  cEastRow=(R=47,G=95,B=196,A=31)
 	cHover=(R=255,G=255,B=255,A=15)
 	cDev=(R=232,G=189,B=104,A=255)
+	VoteReason(0)="Player is idle"
+	VoteReason(1)="Player is intentionally violating ROE"
+	VoteReason(2)="Player has used foul or abusive language"
+	VoteReason(3)="Player is spamming chat"
+	VoteReason(4)="Player is camping"
+	ReportKey(0)="cheat"
+	ReportKey(1)="tk"
+	ReportKey(2)="voice"
+	ReportKey(3)="grief"
+	ReportKey(4)="name"
+	ReportKey(5)="other"
+	ReportReason(0)="Cheating"
+	ReportReason(1)="Teamkilling"
+	ReportReason(2)="Voice / chat"
+	ReportReason(3)="Griefing"
+	ReportReason(4)="Offensive name"
+	ReportReason(5)="Other"
 }

@@ -90,6 +90,12 @@ function watchScoreTab(session){const now=performance.now();if(!session.scoreboa
  if(r.ok){scoreTab.next=now+10000;if(!scoreTab.done||r.patched){if(!scoreTab.done||r.patched)self.postMessage({status:'LOG',line:'[scoreboard] Esc > Score is AAO285UI.AAOScore ('+r.patched+' entries)'});scoreTab.done=true;}return;}
  scoreTab.next=now+2000;if(/not loaded/.test(r.error))return;
  if(++scoreTab.fails>=5)self.postMessage({status:'LOG',line:'[scoreboard] stock Score page kept: '+r.error});}
+// Player card actions of the in-game Score page (AAOScore.ActionRequest / ActionSerial, 7 Nov 2026): "mute:<name>",
+// "unmute:<name>", "report:<reason>:<name>" are for the launcher (voice mute, report API); polled twice a second.
+const menuAction={next:0,serial:new Map()};
+function watchMenuAction(session){const now=performance.now();if(!scoreTab.done||!session.liveObjects||now<menuAction.next)return;menuAction.next=now+500;
+ try{for(const o of session.liveObjects('AAOScore',['ActionSerial','ActionRequest'])||[]){if(/\.Default__/.test(o.path))continue;const n=o.values?.ActionSerial|0;const last=menuAction.serial.get(o.address)|0;
+  if(n!==last){menuAction.serial.set(o.address,n);if(last&&o.values.ActionRequest)self.postMessage({status:'MENU_ACTION',request:String(o.values.ActionRequest)});}}}catch{}}
 // Weapon replication on this client (MAC, 7 Nov 2026, DEVICE-LOG [MAC] 09:xx): Engine.dll's UActorChannel::ReceivedBunch
 // discards 29 of 30 property bunches of any Weapon actor on a network client when Level.Client (the local
 // PlayerReplicationInfo, set by LevelInfo.GetClient) has a Texture - every spawn then kept the rifle in
@@ -118,7 +124,7 @@ function watchFFA(session){const now=performance.now();if(!session.ffaFriends||n
  if(r.ok){ffaWatch.on=want;self.postMessage({status:'LOG',line:'[ffa] '+(want?'everyone is an enemy ('+name+')':'teams back to normal')});return;}
  if(++ffaWatch.fails>=5)self.postMessage({status:'LOG',line:'[ffa] off: '+r.error});}
 function watchSession(session){
- watchRankIcons(session);watchGrenadeRule(session);watchPriTexture(session);watchScoreTab(session);watchFFA(session);try{session.clearBusy?.();}catch{}
+ watchRankIcons(session);watchGrenadeRule(session);watchPriTexture(session);watchScoreTab(session);watchMenuAction(session);watchFFA(session);try{session.clearBusy?.();}catch{}
  if(!exitReported&&session.exitRequested?.()){exitReported=true;self.postMessage({status:'LEAVE',reason:'exit'});}
  if(++menuWatch.frames%8||!session.readObject||!session.objectClass)return;
  try{if(!menuWatch.ctrl||!/GUIController$/.test(session.objectClass(menuWatch.ctrl)||'')){menuWatch.ctrl=0;const now=performance.now();if(now-menuWatch.scanAt<5000)return;menuWatch.scanAt=now;
