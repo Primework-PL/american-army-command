@@ -9,15 +9,32 @@ History belongs in DEVICE-LOG; this file is only "where are we right now" so a c
 
 ## MAC
 
-**02:10 (7 Nov):** stopped for the night. IMPORTANT correction: the bot weapon probe (playtest.cjs "WaitingForReplication")
-is NOT a reliable package verdict - under identical conditions on Preview it says W for 40 s with the production v3
-package too (DEVICE-LOG [MAC] 02:10). So "AAOGame breaks weapons" is NOT established; the only solid facts: (1) the
-game-class route gets AAO285UI loaded on native clients (lsof); (2) real players have rifles on v3 (owner, 6 Nov).
-Live: v3 everywhere, 4 servers on it, Preview stock class, no cwd copies. New harness: scratch pt2/playtest.cjs serves
-any package to the bots (PT_PACKAGE=<file>) + Preview cwd copy -> package variants testable on Preview only, shared
-files untouched. Next: make the probe trustworthy (what does the bot see when a real player has a rifle? compare with
-a second bot on the other team, or wait for round start), then redo AAOGame vs no-AAOGame; or the owner joins Preview
-with the real game while Preview runs --game AAO285UI.AAOGame and the test build (cwd copy + manual client file).
+**02:5x (7 Nov, owner: "LAUNCHER NA MACU JAK JEST INFORMACJA O AKTUALIZACJI TO NIE AKTUALIZUJE JEJ TYLKO SCIAGA NOWA
+INSTALKE A MA AKTUALIZOWAC"):** desktop app on macOS must update itself in place (electron-updater style: download the
+update, install, relaunch), not download a fresh installer / zip. Plan: read desktop/ update code (latest.json, how win /
+mac / linux handle "update available"), make the Mac path download + replace the app bundle + relaunch (signed? zip vs dmg),
+test on the MAC, release.
+
+**Parked (02:50): weapon WaitingForReplication investigation (local A/B, this night)** - findings so far, continue after
+the launcher task; details go to DEVICE-LOG when finished:
+- AGP_Weapon.IsReplicationComplete (aao285-ucc dis) needs: Pawn(Owner) != None, sleeve_tag != "", current ammo actor if
+  AmmoName set, and the WeaponModList chain count == num_mods. New tool modes: aao285-ucc fninfo / rep (replication
+  conditions from the class bytecode): sleeve_tag, num_mods, Owner, Inventory, AmmoType replicate ONLY with bNetOwner
+  (owner chain weapon -> pawn -> the connection's controller); Instigator does not.
+- LOCAL two-bot runs (scratch ab/playtest-local.cjs, Electron bots through the local launcher 8767 against a local
+  aa-server): about half of all bots get the stuck weapon (nothing bNetOwner-gated arrives: Owner None, sleeve_tag "",
+  num_mods -1, inventory chain empty) - WITH AND WITHOUT AAC_GAME_UI, with and without the AAOGame package. So the
+  package is NOT the cause locally; it is timing / transport. Server side (dev server with js console, H.weapons /
+  H.owners): weapon Owner chain correct, sleeve_tag Dsrt, num_mods 0, bBusyRaiseWeaponPending true for the stuck one.
+  Client-side virtual UDP queue dropped 0 datagrams (so not the 512-cap). Raising netspeed after the fact: no change.
+- Also seen: server keeps HumanControllers + pawns of players kicked "connection lost (timed out)" (6 controllers with
+  2 players on) - ghost pawns, separate bug to check.
+- Running when parked: run F (forced 5% inbound loss, --dropevery 20) to test NAK/resend recovery of the lifted
+  engine; next planned: run G = change num_mods on the stuck player's weapon from the server console -> does it
+  arrive (channel alive, props lost in transit) or not (bNetOwner false / channel dead).
+- Local servers started tonight (kill when done): "AAC AB Test" 10.88.0.226 (UI on), "AAC AB Test C" 10.88.0.228 (UI
+  off), dev "AAC AB Test D" 10.88.0.237 (UI on, js console via scratch cmd-D.txt). virtual-network.mjs has an
+  UNCOMMITTED debug knob (AAC_UDP_DROP_EVERY + __aacUdpStats) - revert or clean before commit.
 
 ## PC
 
