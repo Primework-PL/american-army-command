@@ -3,6 +3,35 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-07 [MAC] 19:50: in-game menu Skin 1 (original AA green) BUILT and tested locally on all 7 tabs; package staged on the VDS, NOT deployed
+
+- Owner 17:xx (design ~/Downloads/aao285-f1-menu_1.zip -> design/f1-menu, committed): the menu again, in the original
+  colours; keep the old GUI; start with Weapon class and Team too ("only the look"); F-keys as in the original.
+- Built (game-ui, commits ab29e58 and before): `AAOScore.Skin` config (0 = dark glass, 1 = original green, default 1;
+  launcher Settings > Game & network > HUD > "In-game menu look": Original / Dark glass, written as
+  [AAO285UI.AAOScore] Skin to User.ini for browser and native). build-chrome.py: 9 green nine-slices (bevel gradient,
+  focused, selected, disabled, panel, well, strip, card, gold outline); build-emblems.py: octagon team badges.
+  AAOScore: colour set, bevel column bars, dark well, gold local row, badges, green strip/footer/card, key hints F1-F4
+  on the tabs (AAGameMenu.InternalOnKeyEvent: F1 Score, F2 Weapon class, F3 Team, F4 Map; the design's "Map F5" is
+  wrong for 2.8.5, F5 = VoteKick). AAOMenuStyle: Skin + Role; with Skin 1 every native component of the stock pages
+  (reached through c_Tabs.TabStack[].MyPanel and Controls) gets an AAOMenuStyle of its role (button, tab, well,
+  header, check box, combo, scroll bar, list selection) and the background images are drawn as our panels (GUIImage
+  OnDraw delegate); labels get our colours; GUIImageButton (the map) and the panels themselves are left alone. The
+  page is styled from the footer image's OnDraw (drawn on every tab), so a menu that opens on Team at join is styled
+  too. Fonts stay "AAFontSmall" in every style object (another font name = GDI font creation = browser stop).
+- Local test (skin-cycle.sh, see the 18:55 entry): join, Esc, F1-F4, clicks on Server info / Match stats / Help: all
+  7 tabs in the green look, logic untouched (Select, Join, Auto select, Spectate, combo, check box, scroll bars,
+  hints paging). Screenshots ~/Documents/AAC-dev-scratch/skin-shots/rMap and the review page (artifact, link in NOW).
+- Package: build/AAO285UI.u 28,349,848 B sha256 87125a24deed1dd0140f6b2fbeecb20cb1149c4c2f883ab51e11e9cbec6ff31f,
+  staged as /root/stage-skin-AAO285UI.u on the VDS. Deploy = owner's look first (OWNER-TASKS: "only after the owner
+  approves its look"), then: copy to /opt/aac/game-root/raw-files/System/AAO285UI.u (backup the live 28,162,129 B one),
+  update files.json size + pac-manifest.json sha/size (as deploy-score-preview.py does), rsync work/input-probe
+  (launcher.js, accounts.py), and `aac-safe-restart` pl1/pl2/DM (clients re-download 28 MB, server package GUID must
+  match). Native clients: unchanged situation (the package reaches them only with --game AAO285UI.AAOGame, 00:50 entry).
+- Open polish: list headers and the in-row "Select" buttons are native-drawn (stock look); panel alpha darker than
+  the design (no blur in the engine); player card actions (Mute voice / Vote kick / Report) are a separate task
+  (data-contract.md); 1440x900 (non-compact) not screenshotted yet (the test window is 1280x800 = compact mode).
+
 ## 2026-11-07 [MAC] 18:55: PRODUCTION REGRESSION: browser joins stopped since the 11:19 deploy (direct3d9.mjs, task 34); reverted to 0 modes
 
 - Found while testing the new in-game menu skin on a local launcher + server (headless Chrome join): every join stopped

@@ -27,14 +27,12 @@ game server with us, with all installation files; (3) aao285.gg/download -> /dow
 configuration + instructions) must be complete and stay complete whenever the server configuration changes.
 Status: LIVE (task 41, DEVICE-LOG [MAC] 20:00).
 
-**18:20 (7 Nov, owner, design ~/Downloads/aao285-f1-menu_1.zip -> design/f1-menu):** the in-game menu again, this time in the
-ORIGINAL AA colours (dark green bevel, sage text, gold selection; the current dark-glass look is "too timeless, not the game's
-style"). Keep the old GUI (AAOScore as it is) and build the new one next to it from it; same layout, same logic, same values,
-only the look. Start with Weapon class and Team as well ("not invasive, only the look"), F1 / F2 / F3 keys as in the original.
-Plan: (1) design folder in the repo; (2) `Skin` config (0 = dark glass, 1 = original green, default 1) in AAO285UI; green
-bevel nine-slices in build-chrome.py, green colour set in AAOScore / AAOMenuStyle; (3) restyle the stock Weapon class / Team
-pages' native buttons, headers and backgrounds through the same styles (no logic change); (4) local build + browser
-screenshots; (5) deploy after the owner's look. Status: code BUILT (package compiles, 28.3 MB; Skin setting in launcher Settings > Game & network > HUD: Original / Dark glass); local browser test running (serve-isolated 8947 + aa-server with the overlay game root ~/Documents/AAC-dev-scratch/skin-root). Owner away ~3 h (18:00): 'pracuj caly czas', Score then Weapon class, Team, the rest. 19:05: Score page green works locally (badges, bevel header, gold row, F1-F4 tabs); the stock-page skinning did not kick in when the menu opens on the Team tab at join - fixed by hooking the footer image, build + test running. SIDE FIND: browser joins were broken on production since the 11:19 direct3d9.mjs deploy (CreateFontIndirectA) - reverted to 0 modes and deployed 18:58 (DEVICE-LOG); OWNER-TASKS 34 open again.
+**18:20 (7 Nov, owner, design ~/Downloads/aao285-f1-menu_1.zip -> design/f1-menu):** in-game menu in the ORIGINAL AA colours
+(Skin 1), keep the old GUI (Skin 0), Weapon class + Team + the rest too, F-keys as in the original. Status 19:50: BUILT
+and tested locally on all 7 tabs (DEVICE-LOG [MAC] 19:50); package staged on the VDS (/root/stage-skin-AAO285UI.u),
+NOT deployed. **Waits for the owner: a look at the review page (artifact link below) and "deploy" - then the deploy steps
+from the log entry (safe restart of pl1/pl2/DM).** Side find: browser joins were broken on production since 11:19
+(direct3d9.mjs); fixed and deployed 18:58, OWNER-TASKS 34 open again.
 
 **16:30 (7 Nov, owner):** (1) Discord channel names without the dash after the emoji ("looks better"); (2) nicer roles
 with badges; (3) Sign in with Discord enabled on play (needs the OAuth client secret from the owner); (4) registration
