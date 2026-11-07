@@ -3,11 +3,14 @@ import {probeGraphics} from './gpu-backend.mjs';import {createDeviceBackend} fro
 import {testEngine} from './test-core.mjs';import {groupIconEntries} from './rank-icons.mjs';import {openPageStore} from './page-store.mjs';import {createPrefetchShared,createPrefetchClient} from './page-prefetch.mjs';import {virtualNetwork,udpRelayLink} from './virtual-network.mjs';
 // Guest heap above the built-in 448 MB (test-core options.extraHeapMB, as dedicated servers have): big maps (District,
 // ES2 McKenna, Recruiting Station, SF Hospital SE, SF PCR) and a live map change (two maps' objects until the old one is
-// collected) exhausted the allocator. Grows the wasm memory to ~830 MB, touched only when used; phones and small
-// devices keep the default.
+// collected) exhausted the allocator. Grows the wasm memory to ~830 MB, touched only when used; devices that report
+// under 4 GB keep the default.
 // A caller can pass data.extraHeapMB (0 = off).
 function browserExtraHeapMB(data){if(Number.isFinite(Number(data.extraHeapMB))&&data.extraHeapMB!==null&&data.extraHeapMB!==undefined)return Math.max(0,Math.min(1024,Number(data.extraHeapMB)));
- const ua=String(self.navigator?.userAgent||''),mem=Number(self.navigator?.deviceMemory||8);return /iPhone|iPad|iPod|Android|Mobile/i.test(ua)||mem<4?0:256;}
+ // Phones too (7 Nov 2026, OWNER-TASKS 20): SF Snake Plain needs 625 MB of guest heap, Interdiction 598 (headless
+ // measurement, Low texture detail saves only ~50 MB), the built-in 448 MB ended both with "Guest allocator exhausted".
+ // The extra memory is reserved, not touched, until a map needs it; only a device that reports under 4 GB stays at 448.
+ const mem=Number(self.navigator?.deviceMemory||8);return mem<4?0:256;}
 let started=false;
 const runId=crypto.randomUUID();
 async function report(result){
