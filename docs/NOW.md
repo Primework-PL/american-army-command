@@ -9,6 +9,11 @@ History belongs in DEVICE-LOG; this file is only "where are we right now" so a c
 
 ## MAC
 
+**10:05 (7 Nov, owner "to co teraz", standing "nie zatrzymuj sie"):** OWNER-TASKS 34, the MAC part (macOS / Linux / browser
+engine): the game's own Display page and `setres` keep the old size because the released IDirect3D9 answers "0 modes".
+Plan: released object answers the read-only adapter queries (direct3d9.mjs), SetRes -> Reset -> backend rebuilt at the new
+size (e41c5a6); headless test with the res-test harness (ownpage resolution clicks), then deploy. Status: patch written, testing.
+
 **09:50 (7 Nov, owner: "bierz punkt 3 i testuj sam te aplikacje, zrób jakąś maszynę"):** MAC: renderer round 2 (lights
 block out of the per-draw uniform, display-paced frames on phones) + a phone test bench on the MAC: Android emulator
 (SDK command-line tools + arm64 image, the APK installed, Chrome TWA) and Chrome phone emulation with CPU throttling
