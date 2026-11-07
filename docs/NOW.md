@@ -9,6 +9,14 @@ History belongs in DEVICE-LOG; this file is only "where are we right now" so a c
 
 ## MAC
 
+**~09:00 (7 Nov, owner: "robmy USA ... 3 serwery im zrobic, deathmatch, public i coop", "IP amerykanskie zeby
+ludzie z ameryki mieli lepszy ping"):** MAC builds the regional node (docs/REGIONS.md): relay_node.py (own UDP relay +
+game servers on a VPS in the USA, reports its list to the launcher, net tickets for browser players), launcher merges
+regional servers (country, native host, relay URL), worker opens the server's relay, deploy files for the node (SSH
+tunnel to the VDS, units, nginx for us.play.aao285.gg), three servers us1 Public/MapVote, us2 Deathmatch, us3 Coop.
+Purchase suggested: Hetzner Cloud Ashburn CPX41 (8 vCPU, 16 GB; each game server ~2.7 GB RSS). Waits for the owner: the
+VPS (IP + my SSH key) and DNS A records us.play / game-us .aao285.gg. Status: writing code.
+
 **04:35 (7 Nov, owner, XP photo "cannot write Maps/SMU_GH_SFFloodgate.aao" + launcher UI):** MAC takes AAO285 Classic.
 Tasks: (1) Install on XP fails at the first files: find/fix (files.c: exact Windows error in the message, create the
 game folder up front, fall back to the user's profile when C:\AAO285 cannot be created, FILE_SHARE_READ + normal
