@@ -1,5 +1,9 @@
 # Regional nodes (USA first) — 7 Nov 2026
 
+**Live since 7 Nov 2026:** `us` = Hetzner CPX21 Ashburn 178.156.249.172 (root key = the MAC key; root password in
+~/Documents/AAC-dev-scratch/region-us/), one server us1 Public/MapVote. Update: `SERVERS=us1 deploy-region.sh 178.156.249.172`
+(restarts the relay and the server: only when the node is empty, check /api/servers first).
+
 Owner, 7 Nov: "robmy USA ... 3 serwery im zrobić: deathmatch, public i coop", "IP amerykańskie, żeby ludzie z Ameryki
 mieli lepszy ping". The game traffic of a browser player and of a native PC player both pass through the UDP relay of
 the machine that runs the game server, so a short ping needs the **relay and the game servers** in that region. The

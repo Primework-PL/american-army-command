@@ -18,14 +18,10 @@ History belongs in DEVICE-LOG; this file is only "where are we right now" so a c
 LiveKit itself 0.1 % CPU (DEVICE-LOG [MAC] 05:40); stagger suggestion for the PC in that entry. Weapon measurement runs
 in the other MAC session. This session is free for the next owner task.
 
-**~09:00 (7 Nov, owner: "robmy USA ... 3 serwery im zrobic, deathmatch, public i coop", "IP amerykanskie zeby
-ludzie z ameryki mieli lepszy ping"):** MAC builds the regional node (docs/REGIONS.md): relay_node.py (own UDP relay +
-game servers on a VPS in the USA, reports its list to the launcher, net tickets for browser players), launcher merges
-regional servers (country, native host, relay URL), worker opens the server's relay, deploy files for the node (SSH
-tunnel to the VDS, units, nginx for us.play.aao285.gg), three servers us1 Public/MapVote, us2 Deathmatch, us3 Coop.
-Purchase suggested: Hetzner Cloud Ashburn CPX41 (8 vCPU, 16 GB; each game server ~2.7 GB RSS). Waits for the owner: the
-VPS (IP + my SSH key) and DNS A records us.play / game-us .aao285.gg. Status: code DONE, tested (test-regions.py),
-central deployed to the VDS (restart at 0 players). Next: owner buys the VPS + DNS, then deploy-region.sh <ip>.
+**~05:35 (7 Nov) USA node LIVE:** Hetzner CPX21 Ashburn (3 vCPU, 4 GB, Ubuntu 26.04) 178.156.249.172 = us.play.aao285.gg
+/ game-us.aao285.gg, one server "AAO285.gg | US Public | MapVote" (us1, 1716) listed as Official on play.aao285.gg
+with the US flag. Owner's decision: one server for now (4 GB; two need CPX31, three CPX41). Waits for the owner: a
+real join test from the launcher (browser) and from the original client (game-us.aao285.gg:1716). docs/REGIONS.md.
 
 **05:05 (7 Nov) Classic 0.3.0 source done (DEVICE-LOG [MAC] 05:05), stable download names live. Waits for the PC:**
 build 0.3.0 (build.sh), test on Windows 11 + the owner's XP (the install message now names the Windows reason), upload,

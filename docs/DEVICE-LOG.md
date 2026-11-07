@@ -3,6 +3,22 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-07 [MAC] USA node live: one server (Public MapVote) in Ashburn
+- Owner bought Hetzner CPX21 (3 vCPU, 4 GB, 80 GB, Ubuntu 26.04) in Ashburn: 178.156.249.172. 4 GB fits ONE game
+  server (2.7 GB each), owner chose "Public MapVote i tyle"; two servers need CPX31, three CPX41 (Rescale keeps data).
+- First login with the mailed root password (expect script), password changed (kept off GitHub in
+  ~/Documents/AAC-dev-scratch/region-us/root-password.txt), MAC key installed; DNS by the owner: us.play.aao285.gg
+  and game-us.aao285.gg -> node.
+- `SERVERS=us1 deploy-region.sh 178.156.249.172`: tunnel user aacnode on the VDS, repo, game root rsync VDS -> node,
+  2 GB swap, units, nginx + Let's Encrypt (us.play.aao285.gg), ufw. Node 22 from Ubuntu 26.04, Python 3.14.
+- Bug found on the node: relay_node.py's WebSocket handshake never flushed its headers (end_headers_plain must call
+  end_headers), so aa-server saw "relay unavailable". Fixed, commit 166829a.
+- Verified: node reports to the central (/api/region/status live), /api/servers lists srv:us:10.89.0.1 "AAO285.gg | US
+  Public | MapVote", country us, Official/tracked, nativeAddress game-us.aao285.gg:1716, relay wss://us.play.aao285.gg/net;
+  a socket from the MAC to wss://us.play.aao285.gg/net gets address 10.89.0.2; a UDP datagram to game-us:1716 counts
+  as native on the node. Memory on the node after start: 3.0 GB used, 0.8 GB available, swap unused.
+- Not yet tested: a real join (browser launcher and original client) by the owner.
+
 ## 2026-11-07 [MAC] 05:40: LiveKit "high cpu load" explained - it is the game servers reloading after each deploy restart, not voice
 
 - Owner (05:15 open item): LiveKit logged "high cpu load" 0.94-0.99 on the VDS; measure before voice goes public.
