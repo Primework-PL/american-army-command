@@ -14,9 +14,9 @@ History belongs in DEVICE-LOG; this file is only "where are we right now" so a c
 "high cpu load" on the VDS - measure before voice goes to public servers; (b) ghost controllers/pawns of players kicked
 "connection lost (timed out)" on our servers. Status: (a) starting.
 
-**05:20 (7 Nov, owner "ok lecimy" on the weapon investigation):** the Mac is quiet now (VM stopped, no builds). Taking the
-measurement from DEVICE-LOG 04:10: packet-id gaps server -> client (probe op 'loss') in a healthy and a stuck phase, then
-the drop point. Status: starting.
+**05:30 (7 Nov, owner "ok lecimy"):** the weapon measurement is being run by the other MAC session right now (VT bots on dev
+server D at 05:30), so this session takes the next open item: LiveKit CPU load on the VDS ("high cpu load" 0.94-0.99)
+- measure, find the cause, decide before voice goes to public servers. Status: measuring.
 
 **~09:00 (7 Nov, owner: "robmy USA ... 3 serwery im zrobic, deathmatch, public i coop", "IP amerykanskie zeby
 ludzie z ameryki mieli lepszy ping"):** MAC builds the regional node (docs/REGIONS.md): relay_node.py (own UDP relay +
