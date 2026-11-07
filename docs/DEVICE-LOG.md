@@ -31,6 +31,43 @@ Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or
 - Next: a trustworthy probe first (bot on each team, wait for "round started", compare with the owner holding a rifle),
   then AAOGame vs no-AAOGame on Preview via the harness; or the owner's own look at Preview with --game + test build.
 
+## 2026-11-07 [MAC] 04:10: weapon WaitingForReplication - the package is NOT the cause; the server never sends the owner-gated weapon properties to some connections
+
+Method (all local, dev aa-server with a js console + Electron bots through the local launcher, scratch
+~/Documents/AAC-dev-scratch/ab-weapon/: playtest-local.cjs, worker-probe-weapon.js, batch.sh, virtual-network.debug.mjs):
+- What the weapon waits for (aao285-ucc dis/rep): AGP_Weapon.IsReplicationComplete = Pawn(Owner) != None, sleeve_tag != "",
+  current ammo actor, WeaponModList count == num_mods. sleeve_tag, num_mods, Owner, Inventory, AmmoType replicate only
+  with bNetOwner; Instigator does not. Client side of a stuck weapon: Role 2 / RemoteRole 4 (a real replicated actor),
+  bNetOwner false (as replicated), Owner None, sleeve_tag "", num_mods -1; pawn state BusyGuardingWeapon.
+- Reproduced with AAC_GAME_UI=0 and without the AAO285UI package at all, with and without AAOGame: the same symptom in
+  roughly half of all bots in some phases (20 stuck bots in a row around 03:00-03:30), all healthy in others (9 in a
+  row around 04:00). The score table is innocent; the earlier "v3 works / new build breaks" was coin flips of 1-2 bots.
+- Server side for a stuck player: weapon Owner chain weapon -> pawn -> HumanController, controller.Player == its
+  TcpipConnection, connection +0x40/+0x44 == that controller; actor channel for the weapon exists (ChIndex 98, pawn
+  99); the weapon is considered every tick (NetUpdateTime follows TimeSeconds); no overflow / warning lines anywhere.
+  Changing num_mods / bOnlyOwnerSee on the server weapon (with bNetDirty) never reaches a stuck client; changing
+  Health on the pawn reaches it within a tick. So later updates work on the pawn channel but not on the weapon channel.
+- Wire-level proof (UDP datagrams captured in the client's virtual network, UE2 bunch headers decoded - this AA build:
+  PacketId ReadInt(16384); per item: IsAck bit; bControl(bOpen,bClose), bReliable, ChIndex ReadInt(2048 - not 1023),
+  ChSequence ReadInt(1024) if reliable, ChType ReadInt(8) if reliable or open, BunchDataBits ReadInt(MaxPacket*8),
+  MaxPacket 512): healthy bot on the weapon channel: open bunch (83 bits), a 322-bit unreliable property bunch, a
+  73-bit reliable bunch (an RPC), then a SECOND 322-bit property bunch with the owner-gated values; stuck bot: the
+  same open + first 322-bit bunch + the same RPC, and the second bunch never comes. The server simply does not emit
+  the bNetOwner part for that connection, ever.
+- ReplicateActor (Engine.dll 0x10423b90, objdump) computes bNetOwner = (Actor->GetTopPlayerController()->Player ==
+  Connection) (vtable slot 0x1e4 = GetTopPlayerController: walks Owner, then virtual 0x1d4; PlayerController.Player
+  at +0x758; demo/driver branches aside). Evaluated by hand on the live server for stuck players: true. So either the
+  translated server runs a different code path for that virtual call or the condition evaluation of the replication
+  block differs for that connection - unresolved.
+- Workaround under test (dev server, "GUARD"): a weapon whose bBusyRaiseWeaponPending stays true for 3 s gets its
+  RemoteRole set to 0 and back to 2 after 1.2 s (channel closes and reopens with a fresh initial bunch). Batch of
+  6 two-bot runs with the guard running at 04:10 (scratch batch.log); result in the next entry.
+- Also seen: the server keeps HumanControllers + pawns of players kicked "connection lost (timed out)" (ghosts; 6
+  controllers with 2 players on); a match on an idle dev server ends after the rounds and new bots then land in
+  GameEnded (restart the dev server before a test series).
+- Uncommitted: work/input-probe/virtual-network.mjs has the capture/drop debug knobs (AAC_UDP_CAPTURE,
+  AAC_UDP_DROP_EVERY, __aacUdpStats) - revert or keep behind the globals before any deploy.
+
 ## 2026-11-07 [MAC] 03:40: macOS launcher updates itself in place (0.3.5 mac live); owner's Mac game files found; weapon replication investigation parked
 
 - Owner: "LAUNCHER NA MACU JAK JEST INFORMACJA O AKTUALIZACJI TO NIE AKTUALIZUJE JEJ TYLKO SCIAGA NOWA INSTALKE A MA
