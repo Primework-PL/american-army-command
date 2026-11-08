@@ -220,7 +220,11 @@ live: resolution in the launcher, or Borderless mode.
 
 ## PC2
 
-**8 Nov 2026 (owner): PC2 = third device, owner's home Windows (not "laptop"; PC = PC1 in the office).** Key `aao285-laptop`
-is on the VDS + US node and in pracaai@MAC authorized_keys (LAN 192.168.0.124 only). NEXT: pull the MAC files with the
-commands in DEVICE-LOG [MAC] 17:30 "transfer to PC2", then report in DEVICE-LOG; MAC switches Remote Login off after.
-No deploys or restarts from PC2 without the owner's OK.
+**8 Nov ~18:00 (owner): "wydaj od razu wersje nowa", "test launchera z gra tez rob po wejsciu na serwer", away 2 h:
+"rob cos asekuracyjnie tez jakies rozne testy".** Plan: (1) desktop 0.3.7 Windows (helper with --ptt, MAC's d8746f2
+main/preload/native-game): build NSIS + zip, install over the current app here, start, check; (2) release only if (1) is
+OK and no ranked match runs: upload, md5/sha on the VDS, backup latest.json, winVersion 0.3.7 required, PROJECT_LINKS;
+(3) app + native game joined to a live server (V key, display steps) if a sign-in exists on this PC (no real passwords
+typed by Claude); (4) more tests (npm test variants). No server restarts. Status: (1) building.
+Done earlier: transfer from the MAC, PTT helper (04e3b41), native display test (window -> full screen hangs, DXVK worse).
+
