@@ -66,6 +66,8 @@ var int TypeFace, ActiveScrollTeam;
 var int TeamCapacity[2], TeamOffset[2], TeamCount[2];
 var float ScrollX[2], ScrollT[2], ScrollB[2];
 var AAOGameState SharedState;
+var AAGameMenu_TeamSelect TeamPage;
+var float TeamK;  // Team (F3) layout per design/f1-menu archive 9 (PNG 11)
 // Valid only during one OnDraw; never retain a slot across replication updates.
 var PlayerReplicationInfo FrameSlotPRI[64];
 var int FrameSlotValue[64], FrameSlotCount;
@@ -2398,6 +2400,8 @@ function UpdateTeamPage()
  for (I = 0; I < StyledPage.c_Tabs.TabStack.Length; I++)
   if (AAGameMenu_TeamSelect(StyledPage.c_Tabs.TabStack[I].MyPanel) != None) TS = AAGameMenu_TeamSelect(StyledPage.c_Tabs.TabStack[I].MyPanel);
  if (TS == None) return;
+ TeamPage = TS;
+ LayoutTeamPage(TS);
  PRI = PlayerOwner().PlayerReplicationInfo;
  G = PlayerOwner().GameReplicationInfo;
  if (PRI == None || G == None) return;
@@ -2417,7 +2421,9 @@ function UpdateTeamPage()
    TS.l_TeamName[I].Caption = Cap;
    if (I == 0) TS.l_TeamName[I].TextColor = cRed; else TS.l_TeamName[I].TextColor = cBlue;
   }
-  for (J = 0; J < ImgComp.Length; J++) if (ImgComp[J] == TS.i_Team[I]) ImgStyle[J].bGoldOutline = MyTeam == I && Desired == I;
+  for (J = 0; J < ImgComp.Length; J++) if (ImgComp[J] == TS.i_Team[I]) { ImgStyle[J].bGoldOutline = MyTeam == I && Desired == I; ImgStyle[J].TeamBand = I + 1; ImgStyle[J].TeamOwner = self; }
+  if (TS.l_TeamName[I] != None) TS.l_TeamName[I].bVisible = false;
+  if (TS.l_TeamMsg[I] != None) TS.l_TeamMsg[I].bVisible = false;
   if (TS.b_Join[I] == None) continue;
   if (AAOMenuStyle(TS.b_Join[I].Style) != None && !AAOMenuStyle(TS.b_Join[I].Style).bJoined) JoinStyle[I] = AAOMenuStyle(TS.b_Join[I].Style);
   if (MyTeam == I && Desired != I) continue;          // leaving: stock Remain
@@ -2427,10 +2433,9 @@ function UpdateTeamPage()
   TS.b_Join[I].bWrapCaption = false;
   if (MyTeam == I)
   {
-   TS.b_Join[I].Caption = "JOINED";
+   TS.b_Join[I].Caption = "JOINED";  // drawn with a check mark by the Joined style
    TS.b_Join[I].Style = JoinedStyle;
    if (TS.b_Join[I].MenuState != MSAT_Disabled) TS.b_Join[I].DisableMe();
-   if (TS.l_TeamMsg[I] != None) TS.l_TeamMsg[I].bVisible = true;
   }
   else
   {
@@ -2438,11 +2443,145 @@ function UpdateTeamPage()
    if (bFull) Cap = "TEAM FULL";
    else if (MyTeam == 1 - I) Cap = "SWITCH TO " $ Caps(TeamLabel(I, "TEAM " $ string(I + 1)));
    else Cap = "JOIN " $ Caps(TeamLabel(I, "TEAM " $ string(I + 1)));
+   if (bW1100 && !bFull) { if (MyTeam == 1 - I) Cap = "SWITCH TEAM"; else Cap = "JOIN TEAM"; }
    TS.b_Join[I].Caption = Cap;
    if (bFull && TS.b_Join[I].MenuState != MSAT_Disabled) TS.b_Join[I].DisableMe();
    else if (!bFull && TS.b_Join[I].MenuState == MSAT_Disabled) TS.b_Join[I].EnableMe();
   }
  }
+}
+// ---- Team (F3), classic team select (design/f1-menu README "Team (F3)", PNG 11 / 11b / 11c) -----------------------------
+// Panel-relative layout from the README's screen fractions (content area 0.0524 .. 0.918 of the screen at 1920x1080):
+// West band on top, East below, Auto select / hint / Spectate bar under them.
+function PlaceTeamPart(GUIComponent G, float L, float T, float W, float H)
+{
+ if (G == None) return;
+ G.bBoundToParent = true; G.bScaleToParent = true;
+ G.WinLeft = L; G.WinTop = T; G.WinWidth = W; G.WinHeight = H;
+}
+function LayoutTeamPage(AAGameMenu_TeamSelect TS)
+{
+ local int I;
+ local float BT, K;
+ // vertical: the panel reaches under the footer; the bands use the part above it (K of the panel height)
+ K = 1;
+ if (StyledPage != None && StyledPage.i_MidGamePanel != None && TS.ActualHeight() > 0)
+  K = FClamp((StyledPage.i_MidGamePanel.ActualTop() - RM(0.5) - TS.ActualTop()) / TS.ActualHeight(), 0.5, 1);
+ TeamK = K;
+ for (I = 0; I < 2; I++)
+ {
+  BT = 0.464 * I;
+  PlaceTeamPart(TS.i_Team[I], 0.0075, BT * K, 0.985, 0.4516 * K);
+  PlaceTeamPart(TS.lb_Briefing[I], 0.015, (BT + 0.0688) * K, 0.6125, 0.3675 * K);
+  PlaceTeamPart(TS.b_Join[I], 0.855, (BT + 0.3830) * K, 0.13, 0.0533 * K);
+  if (TS.lb_Briefing[I] != None && TS.lb_Briefing[I].MyScrollBar != None) TS.lb_Briefing[I].MyScrollBar.bVisible = false;
+ }
+ PlaceTeamPart(TS.b_Auto, 0.015, 0.9380 * K, 0.1062, 0.0513 * K);
+ PlaceTeamPart(TS.b_Spectate, 0.8788, 0.9380 * K, 0.1062, 0.0513 * K);
+}
+
+function DrawTeamBand(Canvas C, int Team, GUIComponent Img)
+{
+ local float L, T, W, H, HS, BS, X, Y, CW, RH, RX, RY, BtnL, BtnT, BtnH, PL, PT, PW, PH, NameW;
+ local array<PlayerReplicationInfo> List;
+ local PlayerReplicationInfo P, Me;
+ local int I, Slots, MyTeam, Other, TMax, Slot;
+ local string S;
+ local color TeamCol, Ink;
+ SetupScale(C);
+ CanvasRef = C;
+ L = Img.ActualLeft(); T = Img.ActualTop(); W = Img.ActualWidth(); H = Img.ActualHeight();
+ Me = None; if (PlayerOwner() != None) Me = PlayerOwner().PlayerReplicationInfo;
+ MyTeam = 255; if (Me != None && Me.Team != None) MyTeam = Me.Team.TeamIndex;
+ TMax = 0; if (State() != None) TMax = SharedState.TeamMax;
+ if (Team == 0) TeamCol = RGBA(236,100,117,255); else TeamCol = RGBA(157,156,240,255);
+ // header strip: solid, 1 px line, badge with rounds won, team name, players, rounds won, YOUR TEAM
+ HS = FMax(RM(1.9), H * 0.118);
+ SolidA(C, L, T, W, HS, RGBA(30,53,48,255));
+ SolidA(C, L, T + HS - 1, W, 1, RGBA(63,95,82,255));
+ BS = HS * 0.72;
+ class'AAOArt'.static.DrawTeam(C, Team + 2, L + RM(0.6), T + (HS - BS) / 2, BS);
+ S = TeamWins(Team);
+ DA(C, S, L + RM(0.6) + (BS - WA(S, 21, BS / RM(1.25) * 0.62)) / 2, T + (HS - LHA(21, BS / RM(1.25) * 0.62)) / 2, 21, RGBA(255,255,255,255), BS / RM(1.25) * 0.62);
+ X = L + RM(0.6) + BS + RM(0.8);
+ S = Caps(TeamLabel(Team, "Team " $ string(Team + 1)));
+ DAC(C, S, X, T, HS, 21, TeamCol, 1.3, 0.1);
+ X += WA(S, 21, 1.3, 0.1) + RM(1.2);
+ CollectTeam(Team, List);
+ S = string(List.Length); if (TMax > 0) S = S $ " / " $ string(TMax);
+ DAC(C, S, X, T, HS, 25, RGBA(243,236,217,255), 1.15); X += WA(S, 25, 1.15) + RM(0.35);
+ DAC(C, "players", X, T, HS, 26, RGBA(207,220,198,255), 1.15); X += WA("players", 26, 1.15) + RM(1.2);
+ S = TeamWins(Team);
+ DAC(C, S, X, T, HS, 25, RGBA(243,236,217,255), 1.15); X += WA(S, 25, 1.15) + RM(0.35);
+ DAC(C, "rounds won", X, T, HS, 26, RGBA(207,220,198,255), 1.15);
+ if (MyTeam == Team)
+ {
+  S = "YOUR TEAM";
+  X = L + W - RM(0.9) - WA(S, 22, 0.94, 0.14) - RM(0.75);
+  SolidA(C, X, T + (HS - RM(1.3)) / 2, WA(S, 22, 0.94, 0.14) + RM(0.75), RM(1.3), RGBA(217,177,52,41));
+  class'AAOChrome'.static.Draw(C, 28, X, T + (HS - RM(1.3)) / 2, WA(S, 22, 0.94, 0.14) + RM(0.75), RM(1.3), true, RGBA(217,177,52,170));
+  DAC(C, S, X + RM(0.375), T + (HS - RM(1.3)) / 2, RM(1.3), 22, cGold, 0.94, 0.14);
+ }
+ // briefing box behind the native scroll text
+ if (TeamPage != None && TeamPage.lb_Briefing[Team] != None)
+  SolidA(C, TeamPage.lb_Briefing[Team].ActualLeft(), TeamPage.lb_Briefing[Team].ActualTop(), TeamPage.lb_Briefing[Team].ActualWidth(), TeamPage.lb_Briefing[Team].ActualHeight(), RGBA(6,10,9,115));
+ // roster: 2 columns, rank, flag, name (yours gold), honor; free places "Open slot"
+ RX = L + W * ((0.635 - 0.0075) / 0.985); RY = T + H * (0.0688 / 0.4516); CW = (W * (0.35 / 0.985) - RM(0.3)) / 2;
+ RH = FMax(RM(1.75), H * 0.073);
+ Slots = List.Length; if (TMax > Slots) Slots = TMax;
+ Slots = Min(Slots, 2 * int((H * (0.304 / 0.4516)) / (RH + 2)));
+ for (I = 0; I < Slots; I++)
+ {
+  X = RX + (I % 2) * (CW + RM(0.3)); Y = RY + (I / 2) * (RH + 2);
+  if (I < List.Length)
+  {
+   P = List[I];
+   if (P == Me) { SolidA(C, X, Y, CW, RH, RGBA(217,177,52,41)); class'AAOChrome'.static.Draw(C, 28, X, Y, CW, RH, true, RGBA(217,177,52,140)); Ink = cGold; }
+   else { SolidA(C, X, Y, CW, RH, RGBA(168,198,156,31)); Ink = RGBA(233,236,230,255); }
+   DrawRankA(C, P, X + RM(0.35), Y + (RH - RM(1.1)) / 2, RM(1.1));
+   NameW = X + RM(0.35) + RM(1.1) + RM(0.45);
+   Slot = CountSlot(P);
+   if (Slot >= 0 && class'AAOFlags'.static.HasFlag(SharedState.GetCountry(Slot)))
+   {
+    class'AAOFlags'.static.Draw(C, SharedState.GetCountry(Slot), NameW, Y + (RH - RM(0.7)) / 2, 255, RM(1.05), RM(0.7));
+    NameW += RM(1.05) + RM(0.45);
+   }
+   S = string(P._iTrust);
+   DAR(C, S, X + CW - RM(0.45), Y, RH, 25, RGBA(159,199,217,255), 0.9);
+   DAC(C, FitA(P.PlayerName, X + CW - RM(0.9) - WA(S, 25, 0.9) - NameW, 23, 1.05), NameW, Y, RH, 23, Ink, 1.05);
+  }
+  else
+  {
+   SolidA(C, X, Y, CW, RH, RGBA(8,16,13,70));
+   DAC(C, "Open slot", X + RM(0.45), Y, RH, 26, RGBA(143,169,136,200), 0.95);
+  }
+ }
+ // status line left of the Join button
+ if (TeamPage != None && TeamPage.b_Join[Team] != None)
+ {
+  BtnL = TeamPage.b_Join[Team].ActualLeft(); BtnT = TeamPage.b_Join[Team].ActualTop(); BtnH = TeamPage.b_Join[Team].ActualHeight();
+  Other = List.Length - TeamCount[1 - Team];
+  if (MyTeam == Team) { S = "You are on this team"; Ink = cGold; }
+  else if (TMax > 0 && List.Length >= TMax) { S = "Team full (" $ string(List.Length) $ " / " $ string(TMax) $ ")"; Ink = RGBA(232,112,95,255); }
+  else if (List.Length > TeamSize(1 - Team)) { S = "More players than the other team. The server may balance you back."; Ink = cGold; }
+  else if (TMax > 0) { S = string(TMax - List.Length) $ " free slots"; Ink = RGBA(219,230,211,255); }
+  else { S = ""; }
+  if (S != "") DAC(C, FitA(S, BtnL - RX - RM(1), 26, 1.1), RX, BtnT, BtnH, 26, Ink, 1.1);
+ }
+ // bottom bar (Auto select / hint / Spectate) under the East band
+ if (Team == 1 && TeamPage != None)
+ {
+  PL = TeamPage.ActualLeft(); PT = TeamPage.ActualTop(); PW = TeamPage.ActualWidth(); PH = TeamPage.ActualHeight();
+  class'AAOChrome'.static.Draw(C, 18, PL + PW * 0.0075, PT + PH * 0.928 * TeamK, PW * 0.985, PH * 0.072 * TeamK);
+  S = "Read the mission briefing, then pick a team. Teams are balanced by the server.";
+  DAC(C, S, PL + (PW - WA(S, 26, 0.95)) / 2, PT + PH * 0.928 * TeamK, PH * 0.072 * TeamK, 26, RGBA(207,220,198,255), 0.95);
+ }
+}
+function int TeamSize(int Team)
+{
+ local array<PlayerReplicationInfo> List;
+ CollectTeam(Team, List);
+ return List.Length;
 }
 // Weapon class slot row: group mark (squad command chevrons / fireteam letter A-D) on the first row of a group,
 // leader + weapon class icons of the slot in our boxes, rank insignia, flag, name and honor of the occupant or

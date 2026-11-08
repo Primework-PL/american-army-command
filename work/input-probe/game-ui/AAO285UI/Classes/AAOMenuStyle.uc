@@ -18,6 +18,8 @@ var GUIComponent Target;   // the native component whose OnDraw this object repl
 var bool bFavorite;        // the bottom bar's Favorite server button (heart icon)
 var bool bFooter;          // a bottom bar button (full-size caption)
 var bool bJoined;          // Team tab: "Joined" state of a Join button (gold, disabled look)
+var Object TeamOwner;      // Team tab: AAOScore draws the band's header strip, roster and status (TeamBand = team + 1)
+var int TeamBand;
 var bool bGoldOutline;     // Team tab: the panel of your own team gets a gold outline
 // Skin 1 scale, set by AAOScore.SetupScale every frame (px per rem; narrow width / short height breakpoints)
 var float RootU;
@@ -102,6 +104,7 @@ function bool DrawImage(Canvas C)
  C.ColorModulate.X=1; C.ColorModulate.Y=1; C.ColorModulate.Z=1; C.ColorModulate.W=1;
  if (Role == 2) class'AAOChrome'.static.Draw(C,19,Target.ActualLeft(),Target.ActualTop(),Target.ActualWidth(),Target.ActualHeight());
  else class'AAOChrome'.static.Draw(C,18,Target.ActualLeft(),Target.ActualTop(),Target.ActualWidth(),Target.ActualHeight());
+ if (TeamBand > 0 && AAOScore(TeamOwner) != None) AAOScore(TeamOwner).DrawTeamBand(C, TeamBand - 1, Target);
  if (bGoldOutline) class'AAOChrome'.static.Draw(C,28,Target.ActualLeft(),Target.ActualTop(),Target.ActualWidth(),Target.ActualHeight(),true,class'Canvas'.static.MakeColor(217,177,52,170));
  C.Style=SavedStyle; C.DrawColor=SavedColor; C.ColorModulate=SavedModulate;
  return true;
