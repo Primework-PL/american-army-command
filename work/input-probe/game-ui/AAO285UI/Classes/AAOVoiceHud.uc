@@ -9,7 +9,18 @@
 //  - LocalIds: written by the browser engine's worker from the LiveKit active speakers (no server round trip).
 // Voice rooms are per team, so only rows of the viewer's own team are drawn (everyone on a free-for-all server).
 // Added to the local Player by AAOGameState (client side, once per Player).
-class AAOVoiceHud extends Interaction;
+//
+// Own row (owner, 8 Nov 2026: "jak tylko klikam ... automatycznie pojawia sie moj mikrofonik ... jak puszczam to od razu
+// znika"): in push-to-talk mode (bPTT, written by the launcher with PTTKey = the key's User.ini name) the card watches
+// that key itself (KeyEvent, the input is passed on untouched), so your row comes and goes in the same frame as the key,
+// with a level bar under your name (MicLevel 0-100: written by the browser worker, or by aao285-run.exe --mic-level for
+// the original ArmyOps.exe; found through the two marker ints declared right before it - keep the three together).
+class AAOVoiceHud extends Interaction config(User);
+
+var int MicMagicA, MicMagicB, MicLevel;
+var config string PTTKey;
+var config bool bPTT;
+var bool bSelfDown;
 
 var AAOGameState GS;
 var int LocalIds[16];          // PlayerID + 1, written by the browser worker (gpu-init-worker watchSpeaking)
@@ -19,14 +30,15 @@ var byte RowLive[6];
 var Texture RankTex[13];
 var FinalBlend RankBlend[13];
 var bool bRanksLoaded;
-var ConstantColor BackColor, EdgeColor;
-var FinalBlend BackBlend, EdgeBlend;
+var ConstantColor BackColor, EdgeColor, MeterBack, MeterFill;
+var FinalBlend BackBlend, EdgeBlend, MeterBackBlend, MeterFillBlend;
 var float AU;
 
 function NotifyLevelChange()
 {
  local int I;
  GS = None;
+ bSelfDown = false;
  for (I = 0; I < 6; I++) { RowPRI[I] = None; RowUntil[I] = 0; }
  for (I = 0; I < 16; I++) LocalIds[I] = 0;
 }
@@ -41,9 +53,26 @@ function AAOGameState FindState(PlayerController PC)
  return GS;
 }
 
+function bool KeyEvent(out EInputKey Key, out EInputAction Action, FLOAT Delta)
+{
+ if (bPTT && PTTKey != "" && string(GetEnum(enum'EInputKey', Key)) ~= ("IK_" $ PTTKey))
+ {
+  if (Action == IST_Press) bSelfDown = true;
+  else if (Action == IST_Release) bSelfDown = false;
+ }
+ return false;
+}
+
+function bool IsMe(PlayerReplicationInfo P)
+{
+ return ViewportOwner != None && ViewportOwner.Actor != None && P == ViewportOwner.Actor.PlayerReplicationInfo;
+}
+
 function bool Talking(PlayerReplicationInfo P)
 {
  local int I, Id;
+ // push-to-talk: your own row follows the key only (the server's copy of it comes a moment later and would keep it)
+ if (bPTT && IsMe(P)) return bSelfDown;
  Id = P.PlayerID + 1;
  for (I = 0; I < 16; I++) if (LocalIds[I] == Id) return true;
  if (GS != None) for (I = 0; I < 16; I++) if (GS.SpeakIds[I] == Id) return true;
@@ -147,7 +176,7 @@ function PostRender(Canvas C)
 {
  local PlayerController PC;
  local PlayerReplicationInfo P, Me;
- local float Now, X, Y, H, W, IconS, FlagW, FlagH, Gap, Pad, OldScale, Pulse;
+ local float Now, X, Y, H, W, IconS, FlagW, FlagH, Gap, Pad, OldScale, Pulse, BarW;
  local int I, Slot;
  local string Code;
  local color Green;
@@ -161,7 +190,7 @@ function PostRender(Canvas C)
  FindState(PC);
 
  foreach PC.DynamicActors(class'PlayerReplicationInfo', P)
-  if (!P.bDeleteMe && Talking(P) && SameSide(P, Me)) Remember(P, Now);
+  if (!P.bDeleteMe && Talking(P) && (P == Me || SameSide(P, Me))) Remember(P, Now);
 
  AU = FClamp(FMin(C.SizeX * 0.011111, C.SizeY * 0.017778), 12.6, 26);
  OldScale = class'AAOType'.default.Scale;
@@ -175,13 +204,16 @@ function PostRender(Canvas C)
  for (I = 0; I < 6; I++)
  {
   P = RowPRI[I];
-  if (P == None || P.bDeleteMe || RowUntil[I] < Now) { RowPRI[I] = None; continue; }
+  if (P == None || P.bDeleteMe || RowUntil[I] < Now || (bPTT && P == Me && !bSelfDown)) { RowPRI[I] = None; continue; }
   RowLive[I] = 0; if (Talking(P)) RowLive[I] = 1;
   Code = "";
   if (GS != None) { Slot = GS.PlayerSlot(P); if (Slot >= 0) Code = GS.GetCountry(Slot); }
   W = Pad + IconS + Gap;
   if (class'AAOFlags'.static.HasFlag(Code)) W += FlagW + Gap;
-  W += IconS + Gap + NameWidth(C, P.PlayerName) + Pad * 1.4;
+  // your own row: wide enough for the level bar even with a short name
+  BarW = NameWidth(C, P.PlayerName) + Pad * 0.6;
+  if (P == Me) BarW = FMax(BarW, AU * 4);
+  W += IconS + Gap + BarW + Pad * 0.8;
 
   Fill(C, Surface(BackColor, BackBlend, class'Canvas'.static.MakeColor(17, 25, 22, 205)), X, Y, W, H);
   Fill(C, Surface(EdgeColor, EdgeBlend, Green), X, Y, FMax(2, AU * 0.15), H);
@@ -200,7 +232,14 @@ function PostRender(Canvas C)
   }
   DrawRank(C, P, W, Y + (H - IconS) / 2, IconS);
   W += IconS + Gap;
-  if (P == Me) DrawName(C, P.PlayerName, W, Y, H, class'Canvas'.static.MakeColor(217, 177, 52, 255));
+  if (P == Me)
+  {
+   DrawName(C, P.PlayerName, W, Y - AU * 0.12, H, class'Canvas'.static.MakeColor(217, 177, 52, 255));
+   // level bar under your own name only: dim track + green fill (MicLevel 0-100)
+   Fill(C, Surface(MeterBack, MeterBackBlend, class'Canvas'.static.MakeColor(233, 236, 230, 40)), W, Y + H - AU * 0.36, BarW, FMax(2, AU * 0.14));
+   if (MicLevel > 0)
+    Fill(C, Surface(MeterFill, MeterFillBlend, Green), W, Y + H - AU * 0.36, BarW * FClamp(MicLevel / 100.0, 0, 1), FMax(2, AU * 0.14));
+  }
   else DrawName(C, P.PlayerName, W, Y, H, class'Canvas'.static.MakeColor(233, 236, 230, 255));
   Y += H + AU * 0.3;
  }
@@ -211,5 +250,9 @@ function PostRender(Canvas C)
 defaultproperties
 {
  bVisible=True
- bActive=False
+ bActive=True
+ MicMagicA=1296646988
+ MicMagicB=893472577
+ PTTKey="Ctrl"
+ bPTT=False
 }

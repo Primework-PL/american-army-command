@@ -258,6 +258,7 @@ function setupSession(){
  // --score-overlay: the owner wants the scoreboard inside the game, not over it (5 Nov; MAC builds the in-game one).
  // team voice push-to-talk from the native helper (V held while ArmyOps.exe is in front) -> the launcher page (voice.mjs)
  nativeGame.on('ptt',on=>{try{if(win&&!win.isDestroyed())win.webContents.send('desktop:ptt',!!on);}catch{}});
+ ipcMain.on('desktop:mic-level',(e,v)=>{if(win&&e.sender===win.webContents)nativeGame.micLevel(v);});
  if(config.flag('score-overlay')){scoreOverlay=new ScoreOverlay({origin:APP_ORIGIN,log,preload:path.join(__dirname,'preload-overlay.js'),system:()=>nativeGame.system});
  nativeGame.on('state',s=>{if(s.state==='joined'&&nativeGame.info?.kind==='server')scoreOverlay.attach(nativeGame.info.host,nativeGame.info.port);
   if(s.state==='closed'||s.state==='failed')scoreOverlay.detach();});

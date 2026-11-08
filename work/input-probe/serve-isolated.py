@@ -19,7 +19,7 @@ from gif import Gifs,GifError
 from clans import Clans,ClanError
 from bugs import Bugs,BugError,STATUSES as BUG_STATUSES
 from suggestions import Suggestions,SuggestionError
-from voice import Voice,VoiceError,Talking
+from voice import Voice,VoiceError,Talking,SHARED_KINDS
 from mail import Mail,MailError
 from mail_flows import Flows
 from comments import Comments,CommentError
@@ -579,7 +579,7 @@ class Handler(SimpleHTTPRequestHandler):
     srv=next((x for x in RELAY.server_list() if x.get('address')==addr),None)
     if not srv:return self._json(404,{'error':'That server is not online'})
     if ACCOUNTS.active_mute(u):return self._json(403,{'error':'Voice muted'})
-    try:return self._json(200,TALKING.report(u,addr,srv.get('roster') or [],bool(b.get('on'))))
+    try:return self._json(200,TALKING.report(u,addr,srv.get('roster') or [],bool(b.get('on')),shared=srv.get('kind') in SHARED_KINDS))
     except VoiceError as e:return self._json(e.status,{'error':str(e)})
    if path=='/api/voice/token':
     if method!='POST':return self._json(405,{'error':'Method not allowed'})
@@ -587,7 +587,7 @@ class Handler(SimpleHTTPRequestHandler):
     u=ACCOUNTS.user(t);ACCOUNTS.check_review(u);b=self._body();addr=str(b.get('server') or '').replace('srv:','')
     srv=next((x for x in RELAY.server_list() if x.get('address')==addr),None)
     if not srv:return self._json(404,{'error':'That server is not online'})
-    try:return self._json(200,VOICE.token(u,addr,srv.get('roster') or [{'name':n,'team':None} for n in srv.get('names',[])],muted=bool(ACCOUNTS.active_mute(u)),rank=_rank_of(u)))
+    try:return self._json(200,VOICE.token(u,addr,srv.get('roster') or [{'name':n,'team':None} for n in srv.get('names',[])],muted=bool(ACCOUNTS.active_mute(u)),rank=_rank_of(u),shared=srv.get('kind') in SHARED_KINDS))
     except VoiceError as e:return self._json(e.status,{'error':str(e)})
    if method!='POST':raise AccountError(404,'Nieznany adres API')
    b=self._body()

@@ -33,7 +33,11 @@ contextBridge.exposeInMainWorld('aao285Desktop',{
   // {base:{'ArmyOps.ini','User.ini'} (the account's own files), set:[{file,section,key,value}]}
   settings:o.settings&&typeof o.settings==='object'?{base:o.settings.base&&typeof o.settings.base==='object'?
    Object.fromEntries(['ArmyOps.ini','User.ini'].filter(n=>typeof o.settings.base[n]==='string').map(n=>[n,o.settings.base[n].slice(0,512*1024)])):{},
-   set:Array.isArray(o.settings.set)?o.settings.set.slice(0,64).map(s=>({file:String(s.file),section:String(s.section),key:String(s.key),value:String(s.value)})):[]}:null}:{}),
+   set:Array.isArray(o.settings.set)?o.settings.set.slice(0,64).map(s=>({file:String(s.file),section:String(s.section),key:String(s.key),value:String(s.value)})):[],
+   // borderless display mode (was dropped here: --borderless never reached the helper) and the push-to-talk virtual key
+   flags:{borderless:!!o.settings.flags?.borderless,ptt:Math.max(0,Math.min(255,Number(o.settings.flags?.ptt)|0))}}:null}:{}),
+ // own mic level 0-100 while you talk (voice.mjs) -> the in-game radio card's level bar (aao285-run.exe --mic-level)
+ micLevel:v=>ipcRenderer.send('desktop:mic-level',Math.max(0,Math.min(100,Number(v)|0))),
  closeNative:()=>ipcRenderer.invoke('desktop:close-native'),
  // PAC: remove the files PAC blocked on and open Game Files to download the originals
  pacRepair:()=>ipcRenderer.invoke('desktop:pac-repair'),

@@ -9,6 +9,7 @@ import {initBugs} from './bugs.mjs';
 import {initIdeas} from './ideas.mjs';
 import {initKillFeed} from './kill-feed-ui.mjs';
 import {initVoice,listMicrophones} from './voice.mjs';
+import {DEFAULT_PTT,keyOr,keyLabel,vkOf,engineName,gameBinding,fromKeyEvent,fromMouseEvent} from './pttkey.mjs';
 import {initMatchmaking} from './matchmaking.mjs';
 import {initMobileApp} from './mobile-app.mjs';
 import {initOfflineFiles} from './offline-files.mjs';
@@ -1013,7 +1014,7 @@ function refreshOpts(){const hz=Number(window.aao285Desktop?.displayHz||0)||Numb
 function resolutionOpts(){const own=screenRes();const lbl=v=>v.replace('x',' × ')+({'1920x1080':' (Full HD)','2560x1440':' (2K)','3840x2160':' (4K)','3440x1440':' (21:9)','2560x1080':' (21:9)'}[v]||'');
  return [['auto',t('resAuto',{r:autoRes().replace('x',' × ')})],...(own&&!RESOLUTIONS.includes(own)?[[own,t('resolutionScreen',{r:own.replace('x',' × ')})]]:[]),...RESOLUTIONS.map(v=>[v,v==='1024x768'?'resolutionDefault':v===own?t('resolutionScreen',{r:lbl(v)}):lbl(v)]),['ini','from_armyops_ini']];}
 const DEFAULTS={hudOpacity:1,hudAmmo:true,hudWeapon:true,hudGrenades:true,hudHealth:true,hudMedical:true,hudCompass:true,hudRadar:true,hudTimer:true,hudObjectives:true,renderer:'auto',refreshRate:'auto',resolution:'auto',displayMode:'auto',fpsLimit:'auto',textureQuality:'high',brightness:1,contrast:1,gamma:1,
- audioDevice:'',speakerLayout:'stereo',sampleRate:'auto',audioLatency:'balanced',masterVolume:1,effectsVolume:1,musicVolume:1,muteInBackground:true,voiceMode:'off',voiceMic:'',
+ audioDevice:'',speakerLayout:'stereo',sampleRate:'auto',audioLatency:'balanced',masterVolume:1,effectsVolume:1,musicVolume:1,muteInBackground:true,voiceMode:'off',voiceMic:'',voiceKey:DEFAULT_PTT,
  mouseSensitivity:3,invertMouse:false,rawMouse:true,lockKeys:true,serverRefresh:'1',fpsBar:true,fpsOverlay:true,menuSkin:'original',networkSpeed:'standard',
  graphicsPreset:'balanced',renderScale:0.7,mobileSetup:false};
 // Phones and tablets (owner 4 Nov): a mobile performance profile and a trimmed Settings panel; desktop is unchanged.
@@ -1083,6 +1084,8 @@ const SETTINGS_TABS=[
   // Team voice (voice.mjs, docs/VOICE-PLAN.md): off until the player turns it on; push-to-talk V or an open mic.
   {h:'voiceGroup',rows:[
    {k:'voiceMode',type:'seg',label:'voiceLabel',hint:'voiceHint',opts:[['off','off'],['ptt','voicePtt'],['open','voiceOpen']],onpick:v=>{if(v!=='off')listMics(getField('voiceMic'));}},
+   // push-to-talk key (owner, 8 Nov 2026): click, then press any key or a mouse button; Save stores it (default Ctrl)
+   {k:'voiceKey',type:'key',label:'voiceKeyLabel',hint:'voiceKeyHint'},
    {k:'voiceMic',type:'select',label:'voiceMic',hint:'voiceMicHint',opts:[['','system_default']]}]},
   {h:'volume',rows:[
    {k:'masterVolume',type:'range',label:'master_volume',hint:'above_1_0_sound_is_amplified_like_in_the_old_lau',min:0,max:2,step:.1,fmt:fix(1)},
@@ -1144,13 +1147,27 @@ function buildSettings(){const nav=$('#settingsNav'),panels=$('#settingsPanels')
     else if(r.type==='check'){const l=el('label','check'),i=el('input'),s=el('span');i.type='checkbox';i.id=r.k;i.setAttribute('aria-label',t(r.label));i.onchange=()=>{s.textContent=t(i.checked?'on':'off');};l.append(i,s);c.appendChild(l);}
     else if(r.type==='info'){const v=el('span','set-value');v.id=r.k;c.appendChild(v);}
     else if(r.type==='action'){const b=i18nEl('button','btn btn-outline',r.btn);b.type='button';b.id=r.k;b.onclick=r.run;c.appendChild(b);}
+    else if(r.type==='key'){const b=el('button','btn btn-outline keycap');b.type='button';b.id=r.k;b.onclick=()=>captureKey(r.k);c.appendChild(b);const n=el('p','set-note');n.id=r.k+'Note';c.appendChild(n);}
     row.append(text,c);box.appendChild(row);}
    panel.appendChild(box);}
   panels.insertBefore(panel,$('#setPanel-ini'));}
  if((CAN_SINK&&!NATIVE_SET)&&$('#audioDevice')){$('#audioDevice').onchange=()=>probeAudioDevice();$('#audioTest').onclick=testSound;$('#audioAllow').onclick=allowDeviceList;}}
 function getField(k){const e=$('#'+k),r=ROW_BY_KEY[k];if(!e)return localSettings()[k]??DEFAULTS[k];/* rows hidden here (Windows app) keep their value */if(r.type==='seg')return e.querySelector('[aria-pressed="true"]')?.dataset.v??DEFAULTS[k];
+ if(r.type==='key')return keyOr(e.dataset.v);
  if(r.type==='check')return e.checked;if(r.type==='range')return Number(e.value);return e.value;}
+// Key capture: the button waits for the next key or mouse button (not the left one: it fires); Esc cancels. What the
+// original game also does with that key is shown under it (the account's User.ini, else the 2.8.5 defaults).
+let keyCapture=null;
+function showKey(k,v){const e=$('#'+k);if(!e)return;v=keyOr(v);e.dataset.v=v;e.textContent=keyLabel(v);e.classList.remove('wait');
+ const act=gameBinding(v,localSettings().ini?.['User.ini']);$('#'+k+'Note').textContent=act?t('voiceKeyAlso',{key:keyLabel(v),action:act}):'';}
+function captureKey(k){const e=$('#'+k);if(!e)return;keyCapture?.();e.classList.add('wait');e.textContent=t('voiceKeyPress');
+ const done=v=>{document.removeEventListener('keydown',kd,true);document.removeEventListener('mousedown',md,true);document.removeEventListener('contextmenu',cm,true);keyCapture=null;showKey(k,v??e.dataset.v);};
+ const kd=ev=>{ev.preventDefault();ev.stopPropagation();if(ev.code==='Escape')return done();const v=fromKeyEvent(ev);if(v)done(v);};
+ const md=ev=>{const v=fromMouseEvent(ev);if(!v)return;ev.preventDefault();ev.stopPropagation();done(v);};
+ const cm=ev=>ev.preventDefault();
+ setTimeout(()=>{if(!e.classList.contains('wait'))return;document.addEventListener('keydown',kd,true);document.addEventListener('mousedown',md,true);document.addEventListener('contextmenu',cm,true);keyCapture=()=>done();},0);}
 function setField(k,v){const e=$('#'+k),r=ROW_BY_KEY[k];if(!e||!r)return;
+ if(r.type==='key')return showKey(k,v);
  if(r.type==='seg'){const btns=[...e.querySelectorAll('button')];if(!btns.some(b=>b.dataset.v===v&&!b.disabled))v=DEFAULTS[k];btns.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===v)));if(r.note)$('#'+k+'Note').textContent=r.note(v);}
  else if(r.type==='check'){e.checked=!!v;e.onchange();}
  else if(r.type==='range'){e.value=v;e.oninput();}
@@ -1305,6 +1322,7 @@ async function iniOverrides(s){const out={},D=DEFAULTS;
   user=setSectionKey(user,'Engine.HUD','HudOpacity',hudAlpha(s));user=setSectionKey(user,'Engine.HUD','bHideHUD','False');
   user=setSectionKey(user,'AAO285UI.AAOScore','Lang','en');
   user=setSectionKey(user,'AAO285UI.AAOScore','Skin',s.menuSkin==='dark'?'0':'1');
+  for(const [sec,k,v] of voiceIni(s,user))user=setSectionKey(user,sec,k,v);
   out['User.ini']=user;}
  // ArmyOps.ini: resolution, textures, volumes.
  // phones: the texture level comes from the graphics preset (not saved to the account, so the PC keeps its own)
@@ -1320,6 +1338,7 @@ async function iniOverrides(s){const out={},D=DEFAULTS;
  if(vol){text=setIniKey(text,'ALAudio.ALAudioSubsystem','SoundVolume',(s.masterVolume*s.effectsVolume).toFixed(6));text=setIniKey(text,'ALAudio.ALAudioSubsystem','MusicVolume',(s.masterVolume*s.musicVolume).toFixed(6));}
  if(s.speakerLayout==='hrtf')text=setIniKey(text,'ALAudio.ALAudioSubsystem','Use3DSound','True');
  text=setSectionKey(text,'D3D9Drv.D3D9RenderDevice','ReduceMouseLag','False');
+ text=setSectionKey(text,'ALAudio.ALAudioSubsystem','UseVoIP','False');   // the engine's own voice chat: replaced (voiceIni)
  // Phones, Battery / Balanced: fewer effects. Never DecoLayers or WeatherEffects (PAC, settings_policy.py).
  if(MOBILE&&s.graphicsPreset!=='quality'){for(const [k,v] of [['Decals','False'],['Coronas','False'],['Projectors','False']])text=setSectionKey(text,'WinDrv.WindowsClient',k,v);
   for(const [k,v] of [['DetailTextures','False'],['HighDetailActors','False'],['SuperHighDetailActors','False']])text=setSectionKey(text,'D3D9Drv.D3D9RenderDevice',k,v);
@@ -1467,6 +1486,14 @@ function hideNativeCard(ms){clearTimeout(ncTimer);ncTimer=setTimeout(()=>$('#nat
 // the browser (fullscreen, resolution, textures, volumes, mouse, network), on top of the player's own ini files from the
 // account. After the game the files come back to the account, so what the player set once (in game or as custom ini)
 // works in the browser and in the original game. Browser-only tweaks (ReduceMouseLag off, HRTF) are not written.
+// Voice in the game's ini files (owner, 8 Nov 2026: "pod Control ... wycisza w ogole gre. Nie chce"): Ctrl was the
+// engine's own VoiceTalk (UE2 voice chat, turns the game sound down while it records) - unbound and UseVoIP off, the
+// team voice replaces it; a player's own other binding on Ctrl stays. The radio card (AAOVoiceHud) gets the push-to-talk
+// key so it shows your own row on the key itself, at once (bPTT only in push-to-talk mode).
+function voiceIni(s,userIni){const out=[],cur=iniKey(userIni,'Engine.Input','Ctrl');
+ if(cur===undefined||/^\s*VoiceTalk\s*$/i.test(cur))out.push(['Engine.Input','Ctrl','']);
+ out.push(['AAO285UI.AAOVoiceHud','PTTKey',engineName(s.voiceKey)],['AAO285UI.AAOVoiceHud','bPTT',s.voiceMode==='ptt'?'True':'False']);
+ return out;}
 function nativeSettings(s){const D=DEFAULTS,set=[],A='ArmyOps.ini',U='User.ini',W='WinDrv.WindowsClient';
  const push=(file,section,key,value)=>set.push({file,section,key,value:String(value)});
  push(U,'AAO285UI.AAOScore','Lang','en');
@@ -1499,6 +1526,9 @@ function nativeSettings(s){const D=DEFAULTS,set=[],A='ArmyOps.ini',U='User.ini',
  push(U,'Engine.Player','ConfiguredInternetSpeed',s.networkSpeed==='high'?'32768':'20000');
  for(const [k,keys] of HUD_KEYS)for(const key of keys)push(U,'Engine.PlayerController',key,(s[k]??D[k])?'False':'True');
  push(U,'Engine.HUD','HudOpacity',hudAlpha(s));push(U,'Engine.HUD','bHideHUD','False');
+ for(const [sec,k,v] of voiceIni(s,s.ini?.['User.ini']))push(U,sec,k,v);push(A,'ALAudio.ALAudioSubsystem','UseVoIP','False');
+ // push-to-talk key for the helper (aao285-run.exe --ptt <virtual key>), only in push-to-talk mode
+ if(s.voiceMode==='ptt')flags.ptt=vkOf(s.voiceKey);
  return {base:s.ini||{},set,flags};}
 // The files as the game left them go to the account (only when they changed), for the next start here or in the browser.
 function iniWinDrv(text){const m=/^\[WinDrv\.WindowsClient\]\s*$([\s\S]*?)(?=^\[|(?![\s\S]))/m.exec(String(text||''));const v=k=>((new RegExp('^'+k+'\\s*=\\s*(.*)$','mi')).exec(m?m[1]:'')||[])[1]?.trim();
@@ -2574,14 +2604,17 @@ var kfUI=initKillFeed({el,api,me:()=>me,inGame:()=>gameRunning&&!gameLeave&&serv
 // Team voice (voice.mjs, docs/VOICE-PLAN.md): browser game on a server, or the native game from the app (the launcher
 // window stays open behind it). Mode and microphone from Settings > Audio; the room comes from /api/voice/token.
 Object.assign(EXTRA,{voiceGroup:{en:'Team voice',pl:'Głos drużyny'},voiceLabel:{en:'Voice chat',pl:'Czat głosowy'},
- voiceHint:{en:'Talk with your team while you play. Your voice goes only to the players on your team, live, never recorded. Off by default.',pl:'Rozmawiaj z drużyną podczas gry. Twój głos trafia tylko do graczy z Twojej drużyny, na żywo, bez nagrywania. Domyślnie wyłączony.'},
- voicePtt:{en:'Push to talk (V)',pl:'Naciśnij, by mówić (V)'},voiceOpen:{en:'Open mic',pl:'Otwarty mikrofon'},
+ voiceHint:{en:'Talk with your team while you play. Your voice goes only to the players on your team (on Deathmatch and Co-op to everyone on the server), live, never recorded. Off by default.',pl:'Rozmawiaj z drużyną podczas gry. Twój głos trafia tylko do graczy z Twojej drużyny (na Deathmatchu i w Co-op do wszystkich na serwerze), na żywo, bez nagrywania. Domyślnie wyłączony.'},
+ voiceKeyLabel:{en:'Push-to-talk key',pl:'Klawisz mówienia'},voiceKeyHint:{en:'Click, then press the key or mouse button you want to talk with. Esc cancels. Save keeps it.',pl:'Kliknij, a potem naciśnij klawisz albo przycisk myszy, którym chcesz mówić. Esc anuluje. Zapisz zachowuje wybór.'},
+ voiceKeyPress:{en:'Press a key…',pl:'Naciśnij klawisz…'},voiceKeyAlso:{en:'In the game {key} also does: {action}',pl:'W grze {key} robi też: {action}'},
+ voicePtt:{en:'Push to talk',pl:'Naciśnij, by mówić'},voiceOpen:{en:'Open mic',pl:'Otwarty mikrofon'},
  voiceMic:{en:'Microphone',pl:'Mikrofon'},voiceMicHint:{en:'Names appear after the browser asks for the microphone once.',pl:'Nazwy pojawią się, gdy przeglądarka raz zapyta o mikrofon.'},
- voiceJoining:{en:'Voice: connecting…',pl:'Głos: łączenie…'},voiceHoldV:{en:'Hold V to talk',pl:'Przytrzymaj V, by mówić'},voiceTalking:{en:'Talking',pl:'Mówisz'},
+ voiceJoining:{en:'Voice: connecting…',pl:'Głos: łączenie…'},voiceHoldV:{en:'Hold {key} to talk',pl:'Przytrzymaj {key}, by mówić'},voiceTalking:{en:'Talking',pl:'Mówisz'},
  voiceMicOn:{en:'Mic on',pl:'Mikrofon włączony'},voiceStaffMute:{en:'Voice: muted by staff',pl:'Głos: wyciszony przez ekipę'},
  voiceNoTeam:{en:'Voice: pick a team',pl:'Głos: wybierz drużynę'},voiceMicDenied:{en:'Voice: microphone not allowed',pl:'Głos: brak dostępu do mikrofonu'},
  voiceError:{en:'Voice: {msg}',pl:'Głos: {msg}'}});
-var voiceUI=initVoice({el,api,t,flagImg,me:()=>me,onSpeaking:names=>{try{worker?.postMessage({kind:'speaking',names});}catch{}},stage:()=>$('.game-stage'),mode:()=>localSettings().voiceMode,mic:()=>localSettings().voiceMic,sink:()=>(CAN_SINK&&!NATIVE_SET)?localSettings().audioDevice:'',
+var voiceUI=initVoice({el,api,t,flagImg,me:()=>me,onSpeaking:names=>{try{worker?.postMessage({kind:'speaking',names});}catch{}},pttKey:()=>localSettings().voiceKey,
+ onLevel:v=>{try{if(nativeOn)DESKTOP?.micLevel?.(v);else worker?.postMessage({kind:'micLevel',v});}catch{}},stage:()=>$('.game-stage'),mode:()=>localSettings().voiceMode,mic:()=>localSettings().voiceMic,sink:()=>(CAN_SINK&&!NATIVE_SET)?localSettings().audioDevice:'',
  inGame:()=>(gameRunning&&!gameLeave&&serverSession())||(nativeOn&&nativeJoined),address:()=>gameRunning?selectedTarget?.address:'',native:()=>nativeOn?nativeAddr:''});
 $('#gameBug').onclick=async()=>{document.exitPointerLock?.();const b=await gameSnapshot();bugUI.openReport({shotBlob:b});};
 

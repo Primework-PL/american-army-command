@@ -28,4 +28,9 @@ T.report({'username':'Zibi'},'10.88.0.7',roster,True);assert T.names('10.88.0.7'
 err(403,T.report,{'username':'Spec'},'10.88.0.7',roster,True)                 # spectators cannot light the radio
 clock[0]+=7;assert T.names('10.88.0.7')==[]                                    # expires without a repeat
 T.report({'username':'Zibi'},'10.88.0.7',roster,True);T.report({'username':'Zibi'},'10.88.0.7',roster,False);assert T.names('10.88.0.7')==[]
-print('PASS voice: signed HS256 token for the own team room, metadata (+ rank), muted = listen only, spectators / absent players refused, off without keys; talking reports (own team only, expire after 6 s)')
+# deathmatch / co-op (shared=True): one room for the whole server, any roster row (team 0, 1 or none yet)
+a=V.token(u,'10.88.0.5',roster,shared=True);assert a['room']=='srv:10.88.0.5:all'==room_name('10.88.0.5','all') and a['team']=='all'
+assert dec(V.token({'id':'x','username':'Spec'},'10.88.0.5',roster,shared=True)['token'].split('.')[1])['video']['room']=='srv:10.88.0.5:all'
+err(403,V.token,{'id':'y','username':'Ghost'},'10.88.0.5',roster,shared=True)  # still only players on that server
+T.report({'username':'Spec'},'10.88.0.5',roster,True,shared=True);assert T.names('10.88.0.5')==['Spec']
+print('PASS voice: signed HS256 token for the own team room, metadata (+ rank), muted = listen only, spectators / absent players refused, off without keys; talking reports (own team only, expire after 6 s); deathmatch / co-op: one room for everyone on the server')

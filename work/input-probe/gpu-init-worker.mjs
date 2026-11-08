@@ -28,7 +28,7 @@ function takeSnapshot(){wantSnap=false;if(!snapCanvas?.convertToBlob)return self
  snapCanvas.convertToBlob({type:'image/jpeg',quality:.9}).then(blob=>self.postMessage({status:'SNAPSHOT',blob}),()=>self.postMessage({status:'SNAPSHOT',blob:null}));}
 // Sound: OpenAL operations from the engine, sent to the page once per frame (PCM planes are transferred, not copied).
 const audioOps=[];const flushAudio=()=>{if(!audioOps.length)return;const ops=audioOps.splice(0);const transfer=[];for(const o of ops)if(o.planes)for(const p of o.planes)transfer.push(p.buffer);self.postMessage({status:'AUDIO',ops},transfer);};
-function applyInput(m){if(m.kind==='speaking'){speakWatch.names=(m.names||[]).map(n=>String(n).toLowerCase()).slice(0,16);speakWatch.next=0;return;}if(!liveSession)return pendingInput.push(m);if(sessionControl(m))return;
+function applyInput(m){if(m.kind==='micLevel'){speakWatch.level=Math.max(0,Math.min(100,m.v|0));speakWatch.levelDirty=true;return;}if(m.kind==='speaking'){speakWatch.names=(m.names||[]).map(n=>String(n).toLowerCase()).slice(0,16);speakWatch.next=0;return;}if(!liveSession)return pendingInput.push(m);if(sessionControl(m))return;
  // Diagnostics: summary of the next N draws (formats, stage ops, blend/alpha states) as an EXEC reply.
  if(m.kind==='drawdump'){const out=[],n=m.count||300;globalThis.aacSlotCounts={};globalThis.aacCallSeq=[];globalThis.aacDrawDump=p=>{const rs=p.renderStates;
    out.push({t:p.type,n:p.primitives,fvf:p.fvf,decl:!!p.elements,tex:p.textures.map(x=>x?x.resource.format+':'+x.resource.levels[0].width+'x'+x.resource.levels[0].height:0),
@@ -107,9 +107,12 @@ function watchMenuAction(session){const now=performance.now();if(!scoreTab.done|
 // voice.mjs); their PlayerID + 1 go into AAOScore.SpeakIds so the Score table lights the speaker next to the name.
 const speakWatch={names:[],next:0,last:'',hudNext:0,hud:false};
 function watchSpeaking(session){const now=performance.now();if(!session.liveObjects||!session.writeProperty)return;
+ // own mic level 0-100 while you talk (voice.mjs) -> AAOVoiceHud.MicLevel: the bar under your name, written at once
+ if(speakWatch.levelDirty&&speakWatch.hudAddrs?.length){speakWatch.levelDirty=false;for(const a of speakWatch.hudAddrs)try{session.writeProperty(a,'MicLevel',speakWatch.level);}catch{}}
  // the game's own radio card (AAOVoiceHud, AAOGameState adds it): the page hides its HTML card while it is there
  if(now>=speakWatch.hudNext){speakWatch.hudNext=now+2000;let on=false;try{on=(session.liveObjects('AAOVoiceHud',[])||[]).some(o=>!/\.Default__/.test(o.path));}catch{}
   if(on!==speakWatch.hud){speakWatch.hud=on;speakWatch.last='?';self.postMessage({status:'VOICE_HUD',on});}
+  try{speakWatch.hudAddrs=(session.liveObjects('AAOVoiceHud',[])||[]).filter(o=>!/\.Default__/.test(o.path)).map(o=>o.address);}catch{speakWatch.hudAddrs=[];}
   try{for(const o of session.liveObjects('AAOScore',[])||[])if(!/\.Default__/.test(o.path))session.writeProperty(o.address,'bBrowserHost',true);}catch{}}
  if(now<speakWatch.next||(!speakWatch.names.length&&speakWatch.last===''))return;speakWatch.next=now+400;
  try{const ids=[];if(speakWatch.names.length)for(const o of session.liveObjects('PlayerReplicationInfo',['PlayerName','PlayerID'])||[]){if(/^Entry\./i.test(o.path)||/\.Default__/.test(o.path))continue;

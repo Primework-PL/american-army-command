@@ -484,6 +484,10 @@ class Accounts:
    elif k in SETTING_FLAGS:
     if not isinstance(v,bool):raise AccountError(400,'Nieprawidłowa wartość '+k)
     merged[k]=v
+   elif k=='voiceKey':
+    # push-to-talk key: its User.ini [Engine.Input] name (launcher/pttkey.mjs), e.g. Ctrl, V, F5, MiddleMouse, Mouse4
+    if not isinstance(v,str) or not re.match(r'^[A-Za-z0-9]{1,16}$',v):raise AccountError(400,'Nieprawidłowy klawisz')
+    merged[k]=v
    elif k in ('audioDevice','voiceMic'):
     # Opaque per-site device id from the browser (AudioContext.setSinkId); empty means the system default.
     if not isinstance(v,str) or len(v)>256 or not re.match(r'^[A-Za-z0-9+/=_\-]*$',v):raise AccountError(400,'Nieprawidłowe urządzenie audio')

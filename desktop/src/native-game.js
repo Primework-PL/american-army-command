@@ -25,6 +25,11 @@ class NativeGame extends EventEmitter{
  // an older aao285-run.exe passes unknown options on to ArmyOps.exe: --ptt only for a helper built with it
  // (.NET keeps string literals as UTF-16)
  helperHasPtt(){if(this._ptt===undefined){try{this._ptt=fs.readFileSync(this.helper).includes(Buffer.from('--ptt','utf16le'));}catch{this._ptt=false;}}return this._ptt;}
+ // --mic-level: the helper reads "L <0-100>" lines on stdin and writes them into the in-game radio card (AAOVoiceHud
+ // MicLevel), the level bar under your own name (owner, 8 Nov 2026)
+ helperHasLevel(){if(this._lvl===undefined){try{this._lvl=fs.readFileSync(this.helper).includes(Buffer.from('--mic-level','utf16le'));}catch{this._lvl=false;}}return this._lvl;}
+ micLevel(v){v=Math.max(0,Math.min(100,v|0));if(!this.proc||!this.levelPipe||v===this._lastLvl)return;this._lastLvl=v;
+  try{this.proc.stdin.write('L '+v+'\n');}catch{}}
  // check(files, stage) -> {violations, fixed} from the server's settings policy (or null when it can't be reached)
  // runner (macOS, mac-native.js): {available(system), spawn(helper,[system,url],opts), close(force,stage)}; none = Windows
  constructor({gameDir,helper,log,check,runner}){super();this.gameDir=gameDir;this.helper=helper;this.runner=runner||null;this.log=log||(()=>{});this.check=check||(async()=>null);this.proc=null;this.state='idle';this.info=null;}
@@ -90,12 +95,15 @@ class NativeGame extends EventEmitter{
   this.info={kind,label:String(label||'').slice(0,80),map:kind==='map'?map:undefined,host:kind==='server'?host:undefined,port:kind==='server'?Number(port):undefined};
   const logFile=path.join(this.system,'ArmyOps.log');try{fs.unlinkSync(logFile);}catch{}
   this.log('native game: start',kind,kind==='server'?`${host}:${port}`:map);
-  const opts={cwd:this.system,windowsHide:true,stdio:['ignore','pipe','pipe']};this.crashed=false;
+  const pttVk=Number(settings&&settings.flags&&settings.flags.ptt)|0,ptt=pttVk>0&&pttVk<256&&this.helperHasPtt();
+  this.levelPipe=ptt&&this.helperHasLevel();this._lastLvl=-1;
+  const opts={cwd:this.system,windowsHide:true,stdio:[this.levelPipe?'pipe':'ignore','pipe','pipe']};this.crashed=false;
   // Deathmatch / FFA servers (name with "Deathmatch" or "FFA"): aao285-run.exe --ffa makes every other player an enemy
   // --borderless: the launcher's display mode "Borderless" (settings.flags.borderless; owner 6 Nov 2026, OWNER-TASKS 34)
   const helperArgs=[this.system,...(kind==='server'&&/deathmatch|\bffa\b/i.test(String(label||''))?['--ffa']:[]),...(settings&&settings.flags&&settings.flags.borderless?['--borderless']:[]),
-   // team voice push-to-talk (V = 0x56): the helper reports that key's down / up while the game window is in front
-   ...(this.helperHasPtt()?['--ptt','86']:[]),url];
+   // team voice push-to-talk (the player's key, settings.flags.ptt = Windows virtual key; only in push-to-talk mode):
+   // the helper reports that key's down / up while the game window is in front
+   ...(ptt?['--ptt',String(pttVk)]:[]),...(this.levelPipe?['--mic-level']:[]),url];
   const p=this.proc=this.runner?this.runner.spawn(this.helper,helperArgs,opts):spawn(this.helper,helperArgs,opts);
   p.stdout.on('data',d=>String(d).split(/\r?\n/).filter(Boolean).forEach(l=>{const m=/^PTT ([01])$/.exec(l.trim());if(m)return this.emit('ptt',m[1]==='1');this.log('[run]',l);}));
   p.stderr.on('data',d=>this.log('[run err]',String(d).trim()));

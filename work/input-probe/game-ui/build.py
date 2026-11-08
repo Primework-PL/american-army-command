@@ -158,7 +158,9 @@ if u.exists():u.unlink()
 env=dict(os.environ);rt=UCC_DIR/'rt/aao285-mac-runtime-11.21-1'
 env.update(WINEPREFIX=str(UCC_DIR/'prefix'),WINEDEBUG='-all')
 log=UCC_DIR/'make-ui.txt'
-with open(log,'w') as f:subprocess.run([str(rt/'wine/bin/wine'),'aao285-ucc.exe','make','-noforcenative'],cwd=GAME/'System',env=env,stdout=f,stderr=subprocess.STDOUT,stdin=subprocess.DEVNULL,timeout=600)
+# Windows (PC2, 8 Nov 2026): the compiler runs natively, no Wine (UCC_GAME = the scratch copy, e.g. C:/AAC/scratch/AAC-dev-scratch/ucc/game)
+ucc_cmd=[str(GAME/'System'/'aao285-ucc.exe'),'make','-noforcenative'] if os.name=='nt' else [str(rt/'wine/bin/wine'),'aao285-ucc.exe','make','-noforcenative']
+with open(log,'w') as f:subprocess.run(ucc_cmd,cwd=GAME/'System',env=env,stdout=f,stderr=subprocess.STDOUT,stdin=subprocess.DEVNULL,timeout=600)
 lines=[l for l in open(log,encoding='utf-8',errors='replace').read().splitlines() if not re.match(r'\s*(VK_|\[mvk|\t|Bound to|Unbound to)',l) and l.strip()]
 start=next((i for i,l in enumerate(lines) if 'Analyzing' in l),0);print('\n'.join(lines[start:start+60]))
 if not u.exists() or not any('Success: Compiled' in line for line in lines):

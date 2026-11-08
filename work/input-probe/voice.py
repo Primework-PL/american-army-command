@@ -28,7 +28,18 @@ def sign(claims,secret):
     return f'{head}.{body}.{sig}'
 
 
-def room_name(address,team):return f'srv:{address}:t{int(team)}'
+def room_name(address,team):return f'srv:{address}:all' if team=='all' else f'srv:{address}:t{int(team)}'
+
+# Deathmatch (every player for himself) and co-op (all humans against the bots): one room for the whole server, everyone
+# hears everyone (owner, 8 Nov 2026: "na deathmatchu wszyscy sie slyszeli ... i na Snake Plain tak samo").
+SHARED_KINDS=('ffa','coop')
+
+
+def _side(row,shared):
+    """The room part for that roster row: 'all' on a shared server (any team, also none yet), else the team 0 / 1."""
+    if not row:return None
+    if shared:return 'all'
+    return row.get('team') if row.get('team') in (0,1) else None
 
 
 class Voice:
@@ -40,14 +51,15 @@ class Voice:
 
     def configured(self):return bool(self.key and self.secret)
 
-    def token(self,user,address,roster,muted=False,rank=None):
-        """user: account dict; address: game server address; roster: [{name, team}] of that server."""
+    def token(self,user,address,roster,muted=False,rank=None,shared=False):
+        """user: account dict; address: game server address; roster: [{name, team}] of that server; shared: deathmatch /
+        co-op server (one room for everyone)."""
         if not self.configured():raise VoiceError(503,'Voice chat is not set up on this server yet')
         name=str(user.get('username') or '')
         row=next((r for r in (roster or []) if str(r.get('name','')).lower()==name.lower()),None)
         if not row:raise VoiceError(403,'Join this server first: voice is for the players on it')
-        team=row.get('team')
-        if team not in (0,1):raise VoiceError(403,'Pick a team first: voice is per team')
+        team=_side(row,shared)
+        if team is None:raise VoiceError(403,'Pick a team first: voice is per team')
         now=int(self.clock());room=room_name(address,team)
         claims={'iss':self.key,'sub':str(user.get('id') or name.lower()),'nbf':now-5,'exp':now+TTL,'name':name,
                 'metadata':json.dumps({'name':name,'cc':user.get('country'),'team':team,'server':address,
@@ -68,10 +80,10 @@ class Talking:
     def __init__(self,clock=time.time):
         self.clock=clock;self.by={}   # address -> {name lower: (name, until)}
 
-    def report(self,user,address,roster,on):
+    def report(self,user,address,roster,on,shared=False):
         name=str(user.get('username') or '')
         row=next((r for r in (roster or []) if str(r.get('name','')).lower()==name.lower()),None)
-        if not row or row.get('team') not in (0,1):raise VoiceError(403,'Not in a team on this server')
+        if _side(row,shared) is None:raise VoiceError(403,'Not in a team on this server')
         m=self.by.setdefault(address,{})
         if on:m[name.lower()]=(name,self.clock()+self.HOLD)
         else:m.pop(name.lower(),None)

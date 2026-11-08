@@ -11,7 +11,7 @@ ROOT = HERE.parents[2]
 DESIGN = ROOT / 'design/f1-menu'
 OUT = HERE / 'build/type'
 OUT.mkdir(parents=True, exist_ok=True)
-CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
+CHROME = os.environ.get('CHROME') or (r'C:\Program Files\Google\Chrome\Application\chrome.exe' if os.name == 'nt' else '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome')
 def svg_file(name, colour='#ffffff'):
     t = (DESIGN / 'assets/icons' / (name + '.svg')).read_text()
     return re.sub(r'#e9ecef', colour, t)

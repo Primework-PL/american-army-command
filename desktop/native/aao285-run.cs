@@ -184,16 +184,47 @@ static class Run{
  static uint Read32(IntPtr h,long a){var b=new byte[4];IntPtr r;if(!ReadProcessMemory(h,new IntPtr(a),b,4,out r))throw new Exception("read failed at 0x"+a.ToString("x")+" error "+Marshal.GetLastWin32Error());return BitConverter.ToUInt32(b,0);}
  static void Write32(IntPtr h,long a,uint v){IntPtr w;if(!WriteProcessMemory(h,new IntPtr(a),BitConverter.GetBytes(v),4,out w))throw new Exception("write failed at 0x"+a.ToString("x")+" error "+Marshal.GetLastWin32Error());}
 
+ // --mic-level (owner, 8 Nov 2026: a level bar under your own name in the radio card): the app writes "L <0-100>" lines
+ // on stdin while you talk; the value goes into AAOVoiceHud.MicLevel of the running game. The object is found through
+ // GObjObjects (class named AAOVoiceHud), the field by the two marker ints declared right before it (MicMagicA / B);
+ // before every write the markers are read again, so a freed object is never written.
+ const int MIC_A=0x4D49434C,MIC_B=0x35414F41;
+ static List<long> FindMicLevel(IntPtr h,long core,uint rvaObjs,uint rvaNames){var found=new List<long>();
+  Func<long,int,byte[]> rd=(a,n)=>{var b=new byte[n];IntPtr got;return ReadProcessMemory(h,new IntPtr(a),b,n,out got)&&got.ToInt64()==n?b:null;};
+  var nt=rd(core+rvaNames,8);var ot=rd(core+rvaObjs,8);if(nt==null||ot==null)return found;
+  uint nData=BitConverter.ToUInt32(nt,0),nNum=BitConverter.ToUInt32(nt,4),oData=BitConverter.ToUInt32(ot,0),oNum=BitConverter.ToUInt32(ot,4);
+  if(nNum==0||nNum>2000000||oNum==0||oNum>4000000)return found;
+  var names=rd(nData,(int)nNum*4);var objs=rd(oData,(int)oNum*4);if(names==null||objs==null)return found;
+  byte[] want=Encoding.Unicode.GetBytes("AAOVoiceHud\0");int idx=-1;
+  for(int i=0;i<nNum&&idx<0;i++){uint e=BitConverter.ToUInt32(names,i*4);if(e==0)continue;var t=rd(e+12,want.Length);if(t==null)continue;bool ok=true;for(int k=0;k<want.Length&&ok;k++)if(t[k]!=want[k])ok=false;if(ok)idx=i;}
+  if(idx<0)return found;
+  var classes=new HashSet<uint>();var heads=new Dictionary<uint,uint>();
+  for(int i=0;i<oNum;i++){uint o=BitConverter.ToUInt32(objs,i*4);if(o==0)continue;var hd=rd(o,0x2c);if(hd==null)continue;
+   if(BitConverter.ToInt32(hd,0x24)==idx)classes.Add(o);heads[o]=BitConverter.ToUInt32(hd,0x28);}
+  foreach(var kv in heads){if(!classes.Contains(kv.Value))continue;var body=rd(kv.Key,0x800);if(body==null)continue;
+   for(int k=0x2c;k+12<=body.Length;k+=4)if(BitConverter.ToInt32(body,k)==MIC_A&&BitConverter.ToInt32(body,k+4)==MIC_B){found.Add(kv.Key+k+8);break;}}
+  return found;}
+ static void MicLevelLoop(IntPtr h,long core,uint rvaObjs,uint rvaNames){
+  int level=0,shown=-1;var targets=new List<long>();DateTime nextScan=DateTime.MinValue;
+  var reader=new System.Threading.Thread(()=>{try{string line;while((line=Console.In.ReadLine())!=null){int v;if(line.StartsWith("L ")&&int.TryParse(line.Substring(2),out v))System.Threading.Volatile.Write(ref level,Math.Max(0,Math.Min(100,v)));}}catch{}
+   System.Threading.Volatile.Write(ref level,0);});reader.IsBackground=true;reader.Start();
+  var chk=new byte[8];IntPtr n;
+  while(WaitForSingleObject(h,20)!=0){int v=System.Threading.Volatile.Read(ref level);if(v==shown&&targets.Count>0)continue;
+   targets.RemoveAll(a=>!(ReadProcessMemory(h,new IntPtr(a-8),chk,8,out n)&&BitConverter.ToInt32(chk,0)==MIC_A&&BitConverter.ToInt32(chk,4)==MIC_B));
+   if(targets.Count==0){if(DateTime.Now<nextScan)continue;nextScan=DateTime.Now.AddSeconds(4);try{targets=FindMicLevel(h,core,rvaObjs,rvaNames);}catch{targets=new List<long>();}
+    if(targets.Count>0)Log("mic level: radio card found ("+targets.Count+")");else continue;}
+   foreach(var a in targets)WriteProcessMemory(h,new IntPtr(a),BitConverter.GetBytes(v),4,out n);shown=v;}}
+
  static int Main(string[] args){
   if(args.Length==1&&args[0]=="--modes")return PrintModes();
-  if(args.Length<1||!File.Exists(Path.Combine(args[0],"ArmyOps.exe"))){Console.Error.WriteLine("usage: aao285-run.exe <System folder> [--ffa] [--borderless] [--ptt <vk>] [ArmyOps.exe arguments]  |  aao285-run.exe --modes");return 2;}
+  if(args.Length<1||!File.Exists(Path.Combine(args[0],"ArmyOps.exe"))){Console.Error.WriteLine("usage: aao285-run.exe <System folder> [--ffa] [--borderless] [--ptt <vk>] [--mic-level] [ArmyOps.exe arguments]  |  aao285-run.exe --modes");return 2;}
   string sys=Path.GetFullPath(args[0]);string exe=Path.Combine(sys,"ArmyOps.exe");
   // --ffa (the desktop app adds it for Deathmatch / FFA servers): every other player is an enemy on this client
   // --borderless (launcher display mode "Borderless"): the game's window without a frame over the whole screen
   // --ptt <virtual key> (team voice push-to-talk, owner 8 Nov 2026): prints "PTT 1" / "PTT 0" when that ONE key goes down /
   // up while the game window is in front; the app opens the microphone of the launcher page (voice.mjs). Polled with
   // GetAsyncKeyState every 15 ms: no keyboard hook, no other key is ever read, nothing is read while another window is active.
-  var rest=new List<string>();bool ffa=false,borderless=false;int pttVk=0;for(int i=1;i<args.Length;i++){if(args[i]=="--ffa"){ffa=true;continue;}if(args[i]=="--borderless"){borderless=true;continue;}
+  var rest=new List<string>();bool ffa=false,borderless=false,micLevel=false;int pttVk=0;for(int i=1;i<args.Length;i++){if(args[i]=="--ffa"){ffa=true;continue;}if(args[i]=="--borderless"){borderless=true;continue;}if(args[i]=="--mic-level"){micLevel=true;continue;}
    if(args[i]=="--ptt"&&i+1<args.Length){int v;if(int.TryParse(args[i+1],out v)&&v>0&&v<256)pttVk=v;i++;continue;}rest.Add(args[i]);}
   uint rvaReset=ExportRva(Path.Combine(sys,"Core.dll"),"?G_AGPResetFlagsMask@@3KA"),rvaFlags=ExportRva(Path.Combine(sys,"Core.dll"),"?G_AGPFlags@@3KA"),rvaFlags4=ExportRva(Path.Combine(sys,"Core.dll"),"?G_AGPFlags4@@3KA");
   uint rvaAuto=ExportRva(Path.Combine(sys,"Core.dll"),"?G_AGP_UserHasAutoLoggedInOnce@@3KA");
@@ -244,6 +275,8 @@ static class Run{
      while(WaitForSingleObject(hp,15)!=0){uint fp=0;IntPtr fw=GetForegroundWindow();if(fw!=IntPtr.Zero)GetWindowThreadProcessId(fw,out fp);
       bool on=fp==pidP&&(GetAsyncKeyState(vk)&0x8000)!=0;if(on!=was){was=on;Console.WriteLine(on?"PTT 1":"PTT 0");}}
      if(was)Console.WriteLine("PTT 0");});tp.IsBackground=true;tp.Start();Log("push-to-talk key 0x"+vk.ToString("x2"));}
+   if(micLevel){long coreM=core;uint ro=ExportRva(Path.Combine(sys,"Core.dll"),"?GObjObjects@UObject@@0V?$TArray@PAVUObject@@@@A"),rn=ExportRva(Path.Combine(sys,"Core.dll"),"?Names@FName@@0V?$TArray@PAUFNameEntry@@@@A");
+    var tm=new System.Threading.Thread(()=>MicLevelLoop(hp,coreM,ro,rn));tm.IsBackground=true;tm.Start();}
    if(borderless){uint pidB=(uint)pi.pid;var tb=new System.Threading.Thread(()=>Borderless(hp,pidB));tb.IsBackground=true;tb.Start();}
    // Only once the server's map is up (ArmyOps.log "Bringing Level <map>.myLevel up for play", not Entry): patched 2 s
    // after the start, while the packages were still loading, the write hit code that moved -> "Critical: Bad expr token

@@ -21,3 +21,8 @@
 @keyframes v-pulse{from{filter:brightness(.9)}to{filter:brightness(1.25)}}
 @media (prefers-reduced-motion:reduce){.vrow,.vrow.on .vwave{animation:none}}
 @media (max-width:760px){.vlist{top:30%;left:8px}.vchip{bottom:60px}}
+/* Own row (owner, 8 Nov 2026): appears and goes with the push-to-talk key, no fade; a horizontal mic level bar under
+   YOUR name only (--mic 0..1 from voice.mjs startMeter), so you see at once that the mic picks you up. */
+.vrow.me{position:relative;padding-bottom:.62em;animation:none;transition:none}
+.vmeter{position:absolute;left:.55em;right:.8em;bottom:.22em;height:.2em;border-radius:1px;background:rgba(233,236,230,.14);overflow:hidden}
+.vmeter i{display:block;height:100%;width:100%;transform-origin:left center;transform:scaleX(var(--mic,0));background:linear-gradient(90deg,#a3bf6b 0 70%,#d9b134 70% 90%,#f08a76 90%);transition:transform 40ms linear}
