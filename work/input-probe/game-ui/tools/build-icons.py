@@ -2,7 +2,7 @@
 in the build environment), plus the AAO285 logo and the team row fade. Output: build/type/Icon*.tga and AAOIcons.uc.
 Ids (AAOIcons.Draw): 0 squad leader (3 chevrons), 1 fireteam leader (2), 2 member (1), 3 staff star, 4 U.S. Army
 dog tag, 5 tournament trophy, 6 supporter diamond, 7 veteran laurel, 8 heart outline, 9 heart filled, 10 logo,
-11 row fade (white, alpha 1 -> 0 over 60 % of the width, tinted by the caller), 12 speaker, 13 speaker muted, 14 padlock, 15 radio."""
+11 row fade (white, alpha 1 -> 0 over 60 % of the width, tinted by the caller), 12 speaker, 13 speaker muted, 14 padlock, 15 radio, 16 Discord, 17 link arrow, 18 banner."""
 from pathlib import Path
 import subprocess, tempfile, re, os
 from PIL import Image
@@ -36,7 +36,11 @@ svgs = [
  # 14 padlock (owner 8 Nov: locked Weapon class slots must say so clearly), white, tinted by the caller
  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M7.5 10.5V7.8a4.5 4.5 0 0 1 9 0v2.7" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/><path fill-rule="evenodd" d="M6 10.5h12a1.5 1.5 0 0 1 1.5 1.5v7.5A1.5 1.5 0 0 1 18 21H6a1.5 1.5 0 0 1-1.5-1.5V12A1.5 1.5 0 0 1 6 10.5zM12 13.6a1.6 1.6 0 0 0-.8 3v1.9h1.6v-1.9a1.6 1.6 0 0 0-.8-3z" fill="#ffffff"/></svg>',
  # 15 radio (team voice card, owner 8 Nov): white, tinted by the caller
- '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M8 2.5v4.2" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round"/><rect x="5.5" y="6.5" width="11" height="15" rx="2" fill="none" stroke="#ffffff" stroke-width="1.8"/><rect x="8" y="9" width="6" height="4" rx=".8" fill="#ffffff"/><path d="M8.5 16h5M8.5 18.5h5" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round"/><path d="M19 9.5c1.2 1.4 1.2 4.6 0 6M21.2 7.6c2.2 2.6 2.2 7.8 0 10.4" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round"/></svg>'
+ '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M8 2.5v4.2" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round"/><rect x="5.5" y="6.5" width="11" height="15" rx="2" fill="none" stroke="#ffffff" stroke-width="1.8"/><rect x="8" y="9" width="6" height="4" rx=".8" fill="#ffffff"/><path d="M8.5 16h5M8.5 18.5h5" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round"/><path d="M19 9.5c1.2 1.4 1.2 4.6 0 6M21.2 7.6c2.2 2.6 2.2 7.8 0 10.4" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round"/></svg>',
+ # 16 Discord logo (white), 17 external link arrow (white), 18 AAO285 banner (Server info "About AAO285", 1024x512 stretch)
+ '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="#ffffff" d="M19.6 5.3A16.6 16.6 0 0 0 15.5 4l-.5 1a15.3 15.3 0 0 0-6 0l-.5-1a16.6 16.6 0 0 0-4.1 1.3C1.8 9.2 1.1 13 1.4 16.8a16.7 16.7 0 0 0 5 2.5l1.1-1.7a10.8 10.8 0 0 1-1.7-.8l.4-.3a11.9 11.9 0 0 0 10.2 0l.4.3c-.5.3-1.1.6-1.7.8l1.1 1.7a16.6 16.6 0 0 0 5-2.5c.4-4.4-.7-8.2-2.9-11.5zM8.8 14.5c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2zm6.4 0c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2z"/></svg>',
+ '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9 5h10v10M19 5L6 18" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+ None
 ]
 SIZE = 64
 tmp = Path(tempfile.mkdtemp())
@@ -54,6 +58,8 @@ for i, svg in enumerate(svgs):
                        check=False, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=90)
         if not png.exists(): raise SystemExit('Chrome did not write ' + str(png))
         im = Image.open(png).convert('RGBA').crop((0, 0, SIZE, SIZE))
+    elif i == 18:
+        im = Image.open(DESIGN / 'assets/img/aao285-banner.jpg').convert('RGBA').resize((1024, 512), Image.Resampling.LANCZOS)
     elif i == 10:
         im = Image.open(DESIGN / 'assets/icons/aao285-logo.png').convert('RGBA').resize((128, 128), Image.Resampling.LANCZOS)
     else:

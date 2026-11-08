@@ -130,6 +130,22 @@ if(gameUI&&serverKey){const base=(process.env.AAC_TRACKER_URL||'http://127.0.0.1
  setInterval(async()=>{if(busy||!session)return;busy=true;
   try{const r=await fetch(base+'/api/voice/talking?server='+encodeURIComponent(address),{headers:{'X-Tracker-Key':serverKey},signal:AbortSignal.timeout(2000)});
    if(r.ok)gameUI.setTalking((await r.json()).names||[]);}catch{}finally{busy=false;}},300).unref?.();}
+// Server info tab (owner, 8 Nov 2026, design archive 9): rows from the launcher backend's view of this server, real data
+// only (address players use, flag, class, tick rate, honor tracking, map vote, slots); refreshed every 30 s.
+if(gameUI&&serverKey){const base=(process.env.AAC_TRACKER_URL||'http://127.0.0.1:8767/api/tracker').replace(/\/api\/tracker\/?$/,'');
+ const kinds={mapvote:'Map vote between maps',standard:'Fixed map rotation'};
+ const infoTick=async()=>{try{const d=await (await fetch(base+'/api/servers',{headers:{'X-Tracker-Key':serverKey},signal:AbortSignal.timeout(5000)})).json();
+   const me=(d.servers||[]).find(x=>x.address===address);if(!me)return;const rows=[];
+   if(me.nativeAddress)rows.push('A|'+me.nativeAddress);if(me.country)rows.push('C|'+String(me.country).toUpperCase());
+   rows.push('R|Honor|'+(me.tracked?'Enabled, counts to Personnel Jacket':'Not tracked on this server'));
+   if(me.maxPlayers)rows.push('R|Player slots|'+me.maxPlayers);
+   if(process.env.AAC_FFA==='1')rows.push('R|Mode|Free for all');else if(kinds[me.kind])rows.push('R|Map change|'+kinds[me.kind]);
+   rows.push('R|Team voice|Push-to-talk V, own team only');
+   rows.push('D|Version|2.8.5'+(me.classLabel?' ('+me.classLabel+' Server)':''));
+   if(me.tickRate)rows.push('D|Tick rate|'+me.tickRate+' Hz');
+   if(me.mode)rows.push('D|Mode|'+me.mode);
+   gameUI.setInfo(rows);}catch{}};
+ setTimeout(infoTick,8000);setInterval(infoTick,30000).unref?.();}
 // Free-for-all (ffa-mode.mjs, AAC_FFA=1): instant respawn etc. on the stock team mode.
 const ffa=ffaOn()?createFFA({getSession:()=>session,levelObject:o=>levelObject(o)/* shared filter below: Entry, defaults, destroyed actors */,log,
  settingsDir:(()=>{const f=settingsPathOf();return f?path.dirname(f):'';})(),mapName:()=>String(typeof liveMap!=='undefined'&&liveMap||map),say:t=>broadcast(t)}):null;

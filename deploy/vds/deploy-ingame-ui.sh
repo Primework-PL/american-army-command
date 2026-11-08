@@ -12,6 +12,8 @@ want=${1:?usage: deploy-ingame-ui.sh <sha256> [--enable pl1,pl2,dm]}; enable=""
 [ "${2:-}" = "--enable" ] && enable=${3:-}
 root=/opt/aac/game-root; pkg=/root/stage-skin-AAO285UI.u; rel=System/AAO285UI.u
 have=$(sha256sum "$pkg" | cut -d' ' -f1); [ "$have" = "$want" ] || { echo "staged package sha256 $have != $want"; exit 1; }
+# the browser page store keys game files by size: a new package with the live size would keep players on the old one
+[ "$(stat -c %s "$pkg")" != "$(stat -c %s "$root/raw-files/$rel")" ] || { echo "staged package has the same size as the live one: rebuild (build.py adds a stamp)"; exit 1; }
 grep -q 'AAO285UI.AAOGame' /opt/aac/repo/work/input-probe/aa-server.mjs || { echo "aa-server.mjs on the VDS is older than the AAOGame change: rsync the code first"; exit 1; }
 bk=/root/backup-ingame-ui-$(date +%Y%m%d-%H%M%S); mkdir -p "$bk"
 cp -p "$root/files.json" "$root/raw-files.json" "$root/pac-manifest.json" "$root/raw-files/$rel" "$bk/"

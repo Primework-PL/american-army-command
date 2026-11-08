@@ -2,7 +2,7 @@
 // Enabled only with AAC_GAME_UI=1; every client must have the same AAO285UI package before deployment.
 export function createGameUIState({getSession,levelObject,log=()=>{},freeForAll=false}){
  let actor=0,game=0,next=0,lastError='',spawnTried=0;const events=[];const countries=new Map();
- let talking=[],talkKey='';  // team voice: names talking now (aa-server polls /api/voice/talking)
+ let talking=[],talkKey='';let info=[],infoDone=[];  // Server info rows (AAOGameState.InfoRows)  // team voice: names talking now (aa-server polls /api/voice/talking)
  const check=r=>{if(!r?.ok)throw new Error(r?.error||'engine call failed');return r;};
  return {
   // Identity producer must capture this exact PRI and PlayerID before resolving the account.
@@ -16,15 +16,16 @@ export function createGameUIState({getSession,levelObject,log=()=>{},freeForAll=
    const tier={staff:1,vip:2,veteran:3}[who?.tier]||0;
    countries.set(pri,{id,tracker,ranked,tier,code:/^[A-Z]{2}$/.test(code)?code:'',account:typeof who?.account==='string'?who.account.slice(0,64):''});
   },
+  setInfo(rows){info=(rows||[]).slice(0,12).map(r=>String(r).slice(0,120));},
   setTalking(names){talking=(names||[]).map(n=>String(n).toLowerCase()).slice(0,16);},
   onKill(event){events.push({...event,queued:Date.now()});if(events.length>8)events.shift();},
   tick(now=Date.now()){
    if(now<next)return;next=now+250;const s=getSession();if(!s)return;
    try{
     const g=s.liveObjects('GameInfo',[]).find(levelObject);if(!g)return;
-    if(game!==g.address){game=g.address;actor=0;events.length=0;countries.clear();talkKey='';}
+    if(game!==g.address){game=g.address;actor=0;events.length=0;countries.clear();talkKey='';infoDone=[];}
     const liveActor=s.liveObjects('AAOGameState',[]).find(levelObject)?.address||0;
-    if(actor!==liveActor){actor=0;}
+    if(actor!==liveActor){actor=0;infoDone=[];}
     if(!actor){
      actor=liveActor;
           if(!actor&&spawnTried!==g.address){spawnTried=g.address;
@@ -53,6 +54,8 @@ export function createGameUIState({getSession,levelObject,log=()=>{},freeForAll=
       check(s.callFunction(actor,'SetTier',{P:pri,T:entry.tier|0}));
      }
     }
+    // Server info rows: written once per change (a new map makes a new AAOGameState: infoDone resets with the actor)
+    if(info.length||infoDone.length)for(let i=0;i<12;i++){const v=info[i]||'';if(infoDone[i]===v)continue;check(s.callFunction(actor,'SetInfoRow',{I:i,S:v}));infoDone[i]=v;}
     // Team voice: PlayerID + 1 of everyone talking -> AAOGameState.SpeakIds (replicated; clients filter by team)
     {const ids=[];if(talking.length)for(const p of s.liveObjects('PlayerReplicationInfo',['PlayerID','PlayerName']).filter(levelObject))
       if(talking.includes(String(p.values?.PlayerName||'').toLowerCase())&&ids.length<16)ids.push((p.values.PlayerID|0)+1);

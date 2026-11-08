@@ -109,7 +109,8 @@ const speakWatch={names:[],next:0,last:'',hudNext:0,hud:false};
 function watchSpeaking(session){const now=performance.now();if(!session.liveObjects||!session.writeProperty)return;
  // the game's own radio card (AAOVoiceHud, AAOGameState adds it): the page hides its HTML card while it is there
  if(now>=speakWatch.hudNext){speakWatch.hudNext=now+2000;let on=false;try{on=(session.liveObjects('AAOVoiceHud',[])||[]).some(o=>!/\.Default__/.test(o.path));}catch{}
-  if(on!==speakWatch.hud){speakWatch.hud=on;speakWatch.last='?';self.postMessage({status:'VOICE_HUD',on});}}
+  if(on!==speakWatch.hud){speakWatch.hud=on;speakWatch.last='?';self.postMessage({status:'VOICE_HUD',on});}
+  try{for(const o of session.liveObjects('AAOScore',[])||[])if(!/\.Default__/.test(o.path))session.writeProperty(o.address,'bBrowserHost',true);}catch{}}
  if(now<speakWatch.next||(!speakWatch.names.length&&speakWatch.last===''))return;speakWatch.next=now+400;
  try{const ids=[];if(speakWatch.names.length)for(const o of session.liveObjects('PlayerReplicationInfo',['PlayerName','PlayerID'])||[]){if(/^Entry\./i.test(o.path)||/\.Default__/.test(o.path))continue;
    if(speakWatch.names.includes(String(o.values?.PlayerName||'').toLowerCase())&&ids.length<16)ids.push((o.values.PlayerID|0)+1);}

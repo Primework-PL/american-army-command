@@ -2550,7 +2550,12 @@ var mmUI=initMatchmaking({el,t,api,toast,go,showPage,mapThumbEl,flagImg,playerLi
 // player (this client only, for the match); report = the same report as the launcher's Report dialog, reason mapped
 // to the staff categories (reports.py). Vote kick is handled by the game itself.
 const MENU_REPORT={cheat:['cheating','other'],tk:['griefing',null],voice:['abuse',null],grief:['griefing',null],name:['abuse',null],other:['other',null]};
-async function menuAction(req){const m=/^(mute|unmute|report):(.*)$/.exec(req);if(!m)return;
+// Server info links (AAOScore.OpenUrl, design archive 9): only our own pages, Discord invite and the team mail
+const MENU_URL=/^(https:\/\/(aao285\.gg|play\.aao285\.gg)\/[\w\-./]*|https:\/\/discord\.gg\/seBRugCdmt|mailto:admin@aao285\.gg)$/;
+async function menuAction(req){
+ let u=/^url:(.*)$/.exec(req);if(u){if(MENU_URL.test(u[1]))window.open(u[1],'_blank','noopener');return;}
+ u=/^copy:([\w.\-:]{3,80})$/.exec(req);if(u){try{await navigator.clipboard.writeText(u[1]);toast(u[1]);}catch{}return;}
+ const m=/^(mute|unmute|report):(.*)$/.exec(req);if(!m)return;
  if(m[1]==='mute'||m[1]==='unmute'){voiceUI.setPlayerMuted?.(m[2],m[1]==='mute');toast(t(m[1]==='mute'?'menuMuted':'menuUnmuted',{n:m[2]}));return;}
  const r=/^([a-z]+):(.*)$/.exec(m[2]);if(!r)return;const [category,kind]=MENU_REPORT[r[1]]||['other',null];
  try{await api('report',{player:r[2],category,kind,details:'In-game report from the Score page, reason: '+r[1]+', server: '+($('#gameServer')?.textContent||'')});toast(t('menuReported',{n:r[2]}));}

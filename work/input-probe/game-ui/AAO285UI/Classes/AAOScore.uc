@@ -67,6 +67,14 @@ var int TeamCapacity[2], TeamOffset[2], TeamCount[2];
 var float ScrollX[2], ScrollT[2], ScrollB[2];
 var AAOGameState SharedState;
 var AAGameMenu_TeamSelect TeamPage;
+// Server info hit boxes (links, buttons), rebuilt every frame by DrawServerInfoA
+var float HitL[16], HitT[16], HitR[16], HitB[16];
+var int HitAct[16], HitN;
+var bool bBrowserHost;   // set by the browser engine's worker: links / copy go to the launcher page
+var config string LinkLabel[8], LinkShort[8], LinkUrl[8];
+var string HelpCol[8], HelpColText[8], HelpIconName[12], HelpIconText[12], HelpKey[12], HelpKeyText[12];
+var int HelpIcon[12];
+var color HelpIconCol[12];
 var float TeamK;  // Team (F3) layout per design/f1-menu archive 9 (PNG 11)
 // Valid only during one OnDraw; never retain a slot across replication updates.
 var PlayerReplicationInfo FrameSlotPRI[64];
@@ -1535,6 +1543,7 @@ function bool DrawFooterSurface(Canvas C)
   C.ColorModulate.X = 1; C.ColorModulate.Y = 1; C.ColorModulate.Z = 1; C.ColorModulate.W = 1;
   DrawFooterA(C, StyledPage.i_MidGamePanel.ActualLeft(), StyledPage.i_MidGamePanel.ActualTop(), StyledPage.i_MidGamePanel.ActualWidth(), StyledPage.i_MidGamePanel.ActualHeight());
   UpdateTeamPage();
+  UpdateInfoPages();
   C.Style = SavedStyle; C.DrawColor = SavedColor; C.ColorModulate = SavedModulate;
   return true;
  }
@@ -2583,6 +2592,522 @@ function int TeamSize(int Team)
  CollectTeam(Team, List);
  return List.Length;
 }
+// ---- Map, Server info, Match stats, Help (design/f1-menu archive 9, PNG 12-15) ----------------------------------------
+// The stock pages keep their logic (map image, objectives list, stats captions, favourites); their labels are hidden
+// and the page background (MyBackground) draws our layout: panels with a solid header strip, gold section labels.
+function GUIComponent FindTabPanel(name ClassName)
+{
+ local int I;
+ if (StyledPage == None || StyledPage.c_Tabs == None) return None;
+ for (I = 0; I < StyledPage.c_Tabs.TabStack.Length; I++)
+  if (StyledPage.c_Tabs.TabStack[I].MyPanel != None && StyledPage.c_Tabs.TabStack[I].MyPanel.IsA(ClassName)) return StyledPage.c_Tabs.TabStack[I].MyPanel;
+ return None;
+}
+function HideParts(GUIComponent G) { if (G != None) { G.bVisible = false; G.bAcceptsInput = false; } }
+function float PageK(GUIComponent P)
+{
+ if (StyledPage != None && StyledPage.i_MidGamePanel != None && P.ActualHeight() > 0)
+  return FClamp((StyledPage.i_MidGamePanel.ActualTop() - RM(0.5) - P.ActualTop()) / P.ActualHeight(), 0.5, 1);
+ return 1;
+}
+function HookInfoBackground(GUIImage Img, int Kind)
+{
+ local int J;
+ if (Img == None) return;
+ for (J = 0; J < ImgComp.Length; J++) if (ImgComp[J] == Img) { ImgStyle[J].TeamOwner = self; ImgStyle[J].InfoPage = Kind; }
+}
+function UpdateInfoPages()
+{
+ local AAGameMenu_ServerInfo SI;
+ local AAGameMenu_Map MP;
+ local AAGameMenu_PlayerStats PS;
+ local AAGameMenu_Help HP;
+ local float K;
+ SI = AAGameMenu_ServerInfo(FindTabPanel('AAGameMenu_ServerInfo'));
+ if (SI != None)
+ {
+  HookInfoBackground(SI.i_Background, -1); HookInfoBackground(SI.i_Info, 1);
+  PlaceTeamPart(SI.i_Info, 0, 0, 1, 1); SI.i_Info.bVisible = true;
+  HideParts(SI.l_ServerName); HideParts(SI.l_AdminName); HideParts(SI.l_AdminEmail);
+  HideParts(SI.l_MOTDLine1); HideParts(SI.l_MOTDLine2); HideParts(SI.l_MOTDLine3); HideParts(SI.l_MOTDLine4);
+  HideParts(SI.l_Game); HideParts(SI.l_Time); HideParts(SI.l_Map); HideParts(SI.l_Teams[0]); HideParts(SI.l_Teams[1]);
+  SI.bAcceptsInput = true; SI.bCaptureMouse = true; SI.OnClick = InfoClick;
+ }
+ MP = AAGameMenu_Map(FindTabPanel('AAGameMenu_Map'));
+ if (MP != None)
+ {
+  HookInfoBackground(MP.i_Background, -1); HookInfoBackground(MP.i_Objectives, 2);
+  K = PageK(MP);
+  PlaceTeamPart(MP.i_Objectives, 0, 0, 1, 1); MP.i_Objectives.bVisible = true; HideParts(MP.l_Objectives);
+  PlaceTeamPart(MP.i_Map, 0.10, 0.075 * K, 0.58, 0.83 * K);
+  PlaceTeamPart(MP.sb_ObjectivesList, 0.792, 0.075 * K, 0.19, 0.5 * K);
+  PlaceTeamPart(MP.l_AuthorName, 0.017, 0.925 * K, 0.4, 0.05 * K);
+ }
+ PS = AAGameMenu_PlayerStats(FindTabPanel('AAGameMenu_PlayerStats'));
+ if (PS != None)
+ {
+  HookInfoBackground(PS.i_Background, -1); HookInfoBackground(PS.i_Info, 3);
+  PlaceTeamPart(PS.i_Info, 0, 0, 1, 1); PS.i_Info.bVisible = true;
+  HideParts(PS.l_Title); HideParts(PS.l_ShotsFired); HideParts(PS.l_ShotsHit); HideParts(PS.l_GrenadesThrown);
+  HideParts(PS.l_TimeInfo); HideParts(PS.l_RoundsInfo); HideParts(PS.l_ObjectiveInfo);
+ }
+ HP = AAGameMenu_Help(FindTabPanel('AAGameMenu_Help'));
+ if (HP != None)
+ {
+  HookInfoBackground(HP.i_Background, -1); HookInfoBackground(HP.sb_GameDesc, 4);
+  PlaceTeamPart(HP.sb_GameDesc, 0, 0, 1, 1); HP.sb_GameDesc.bVisible = true;
+  HideParts(HP.sb_Hints); HideParts(HP.sb_IconDesc); HideParts(HP.GameDescriptionBox); HideParts(HP.HintsBox);
+  HideParts(HP.GameIconsBox); HideParts(HP.HintCountLabel); HideParts(HP.PrevHintButton); HideParts(HP.NextHintButton);
+  HideParts(HP.GameDescriptionLabel); HideParts(HP.HintLabel); HideParts(HP.GameIconsLabel);
+ }
+}
+// called by the page background's style (AAOMenuStyle.InfoPage)
+function DrawInfoPage(Canvas C, int Kind, GUIComponent Img)
+{
+ local GUIComponent P;
+ local float X, Y, W, H;
+ SetupScale(C);
+ CanvasRef = C;
+ P = Img.MenuOwner; if (P == None) P = Img;
+ X = P.ActualLeft() + P.ActualWidth() * 0.0075; W = P.ActualWidth() * 0.985;
+ Y = P.ActualTop(); H = P.ActualHeight() * PageK(P);
+ if (Kind == 1) DrawServerInfoA(C, X, Y, W, H);
+ else if (Kind == 2) DrawMapA(C, X, Y, W, H, AAGameMenu_Map(P));
+ else if (Kind == 3) DrawStatsA(C, X, Y, W, H, AAGameMenu_PlayerStats(P));
+ else if (Kind == 4) DrawHelpA(C, X, Y, W, H);
+}
+function float StripA(Canvas C, float X, float Y, float W, string Title, optional string Sub, optional string RightText, optional color TitleCol)
+{
+ local float H, TX;
+ H = RM(2.05); if (bH820) H = RM(1.8);
+ SolidA(C, X, Y, W, H, RGBA(30,53,48,255));
+ SolidA(C, X, Y + H - 1, W, 1, RGBA(63,95,82,255));
+ if (TitleCol.A == 0) TitleCol = RGBA(214,230,204,255);
+ DAC(C, Caps(Title), X + RM(0.75), Y, H, 22, TitleCol, 1.3, 0.08);
+ TX = X + RM(0.75) + WA(Caps(Title), 22, 1.3, 0.08) + RM(0.75);
+ if (Sub != "") DAC(C, Caps(Sub), TX, Y, H, 22, RGBA(207,220,198,255), 1.0, 0.08);
+ if (RightText != "") DAR(C, RightText, X + W - RM(0.75), Y, H, 26, RGBA(207,220,198,255), 0.95);
+ return H;
+}
+function float SecA(Canvas C, float X, float Y, float W, string Label)
+{
+ local float H, TW;
+ H = RM(1.5);
+ DAC(C, Caps(Label), X, Y, H, 22, cGold, 1.0, 0.12);
+ TW = WA(Caps(Label), 22, 1.0, 0.12) + RM(0.6);
+ SolidA(C, X + TW, Y + H / 2, W - TW, 1, RGBA(63,95,82,255));
+ return H;
+}
+function KVRowA(Canvas C, float X, float Y, float W, float H, string L, string V, optional color VCol)
+{
+ SolidA(C, X, Y, W, H, RGBA(168,198,156,20));
+ DAC(C, L, X + RM(0.75), Y, H, 23, RGBA(207,220,198,255), 1.0);
+ if (VCol.A == 0) VCol = RGBA(243,236,217,255);
+ DAR(C, FitA(V, W * 0.62, 23, 1.0), X + W - RM(0.75), Y, H, 23, VCol, 1.0);
+}
+function AddHit(float L, float T, float W, float H, int Act)
+{
+ if (HitN >= 16) return;
+ HitL[HitN] = L; HitT[HitN] = T; HitR[HitN] = L + W; HitB[HitN] = T + H; HitAct[HitN] = Act; HitN++;
+}
+// Kind 0 normal green, 1 Discord blurple, 2 disabled
+function BtnA(Canvas C, float X, float Y, float W, float H, string Label, int Kind, int Act, optional int Icon)
+{
+ local color Face, Ink;
+ local float TW, IX;
+ Face = RGBA(42,81,65,255); Ink = RGBA(214,230,204,255);
+ if (Kind == 1) { Face = RGBA(88,101,242,255); Ink = RGBA(255,255,255,255); }
+ if (Kind == 2) { Face = RGBA(42,60,52,200); Ink = RGBA(143,169,136,255); }
+ SolidA(C, X, Y, W, H, Face);
+ class'AAOChrome'.static.Draw(C, 28, X, Y, W, H, true, RGBA(63,95,82,255));
+ TW = WA(Caps(Label), 27, 1.0, 0.12);
+ IX = X + (W - TW) / 2;
+ if (Icon > 0) { IX += RM(0.8); class'AAOIcons'.static.Draw(C, Icon, IX - RM(1.6), Y + (H - RM(1.2)) / 2, RM(1.2), RM(1.2), Ink, true); }
+ DAC(C, Caps(Label), IX, Y, H, 27, Ink, 1.0, 0.12);
+ if (Act > 0 && Kind != 2) AddHit(X, Y, W, H, Act);
+}
+function string InfoRow(string Kind, int N, out string Label)
+{
+ local int I, Seen;
+ local string S;
+ Label = "";
+ if (State() == None) return "";
+ for (I = 0; I < 12; I++)
+ {
+  S = SharedState.InfoRows[I];
+  if (Left(S, Len(Kind) + 1) != (Kind $ "|")) continue;
+  if (Seen != N) { Seen++; continue; }
+  S = Mid(S, Len(Kind) + 1);
+  if (InStr(S, "|") < 0) return S;
+  Label = Left(S, InStr(S, "|"));
+  return Mid(S, InStr(S, "|") + 1);
+ }
+ return "";
+}
+function DrawServerInfoA(Canvas C, float X, float Y, float W, float H)
+{
+ local float AH, BW, BH, TX, TY, TW, LX, LW, RH, Y2, H2, CW, I0, TileW, TileH;
+ local int I, N;
+ local string S, L, Addr, Code, Motd;
+ local GameReplicationInfo G;
+ local PlayerReplicationInfo P;
+ local array<PlayerReplicationInfo> List;
+ local color Col;
+ HitN = 0;
+ G = None; if (PlayerOwner() != None) G = PlayerOwner().GameReplicationInfo;
+ // About AAO285: banner, idea, Discord / site buttons, useful links
+ AH = H * 0.30; if (bW1100) AH = H * 0.36;
+ class'AAOChrome'.static.Draw(C, 18, X, Y, W, AH);
+ BH = AH - RM(1.6); BW = BH * 2.82;
+ if (BW > W * 0.36) { BW = W * 0.36; BH = BW / 2.82; }
+ class'AAOIcons'.static.Draw(C, 18, X + RM(0.8), Y + RM(0.8), BW, BH);
+ class'AAOChrome'.static.Draw(C, 28, X + RM(0.8), Y + RM(0.8), BW, BH, true, RGBA(63,95,82,255));
+ LW = W * 0.25; if (bW1100) LW = 0;
+ TX = X + RM(0.8) + BW + RM(1.2); TW = X + W - LW - RM(1.6) - TX;
+ TY = Y + RM(0.8);
+ DA(C, "AMERICA'S ARMY 2.8.5, ALIVE AGAIN", TX, TY, 21, cGold, 1.15, 0.04); TY += LHA(21, 1.15) + RM(0.4);
+ TY = WrapA(C, "AAO285 is a free, non-commercial community project. We keep the legendary America's Army 2.8.5 running in your browser and on PC: one account, your name in game, tracked stats, honor and community servers.", TX, TY, TW, 23, RGBA(219,230,211,255)) + RM(0.35);
+ if (!bH820) TY = WrapA(C, "Play fair, help new players, and come say hi on Discord. That is where tournaments, events, updates and server news happen.", TX, TY, TW, 23, RGBA(219,230,211,255)) + RM(0.35);
+ BH = RM(2.2); TY = FMax(TY, Y + AH - RM(0.8) - BH);
+ BtnA(C, TX, TY, RM(11.5), BH, "Join our Discord", 1, 1, 16);
+ BtnA(C, TX + RM(12.1), TY, RM(9.5), BH, "Open aao285.gg", 0, 2);
+ if (LW > 0)
+ {
+  LX = X + W - LW - RM(0.8); TY = Y + RM(0.6);
+  TY += SecA(C, LX, TY, LW, "Useful links") + RM(0.3);
+  RH = (Y + AH - RM(0.7) - TY) / 7 - 2;
+  for (I = 0; I < 7; I++)
+  {
+   SolidA(C, LX, TY, LW, RH, RGBA(168,198,156,20));
+   DAC(C, LinkLabel[I], LX + RM(0.6), TY, RH, 23, RGBA(243,236,217,255), 0.95);
+   class'AAOIcons'.static.Draw(C, 17, LX + LW - RM(0.6) - RM(0.7), TY + (RH - RM(0.7)) / 2, RM(0.7), RM(0.7), RGBA(159,199,217,255), true);
+   DAR(C, LinkShort[I], LX + LW - RM(1.6), TY, RH, 24, RGBA(159,199,217,255), 0.9);
+   AddHit(LX, TY, LW, RH, 3 + I);
+   TY += RH + 2;
+  }
+ }
+ // This server
+ Y2 = Y + AH + RM(0.6); H2 = Y + H - Y2;
+ class'AAOChrome'.static.Draw(C, 18, X, Y2, W, H2);
+ Addr = InfoRow("A", 0, L); Code = InfoRow("C", 0, L);
+ S = "AAO285 server"; if (G != None && G.ServerName != "") S = G.ServerName;
+ RH = RM(2.4);
+ SolidA(C, X, Y2, W, RH, RGBA(30,53,48,255)); SolidA(C, X, Y2 + RH - 1, W, 1, RGBA(63,95,82,255));
+ TX = X + RM(0.8);
+ if (class'AAOFlags'.static.HasFlag(Code)) { class'AAOFlags'.static.Draw(C, Code, TX, Y2 + (RH - RM(0.95)) / 2, 255, RM(1.42), RM(0.95)); TX += RM(1.42) + RM(0.7); }
+ DAC(C, Caps(S), TX, Y2, RH, 21, cGold, 1.15, 0.06); TX += WA(Caps(S), 21, 1.15, 0.06) + RM(0.8);
+ if (Addr != "") DAC(C, Addr, TX, Y2, RH, 24, RGBA(219,230,211,255), 0.95);
+ BH = RM(1.8);
+ if (StyledPage != None && StyledPage.b_FavoriteServerAction != None)
+ {
+  if (StyledPage.b_FavoriteServerAction.MenuState == MSAT_Disabled) BtnA(C, X + W - RM(0.6) - RM(10.5), Y2 + (RH - BH) / 2, RM(10.5), BH, "Favorite added", 2, 0);
+  else BtnA(C, X + W - RM(0.6) - RM(10.5), Y2 + (RH - BH) / 2, RM(10.5), BH, "Add to favorites", 0, 11);
+ }
+ if (Addr != "") BtnA(C, X + W - RM(1.0) - RM(10.5) - RM(8.5), Y2 + (RH - BH) / 2, RM(8.5), BH, "Copy address", 0, 10);
+ TY = Y2 + RH + RM(0.7);
+ // MOTD
+ Motd = "";
+ if (G != None)
+ {
+  Motd = G.MOTDLine1;
+  if (G.MOTDLine2 != "") Motd = Motd $ "  " $ G.MOTDLine2;
+  if (G.MOTDLine3 != "") Motd = Motd $ "  " $ G.MOTDLine3;
+  if (G.MOTDLine4 != "") Motd = Motd $ "  " $ G.MOTDLine4;
+ }
+ if (Motd != "")
+ {
+  SolidA(C, X + RM(0.8), TY, W - RM(1.6), RM(2.2), RGBA(6,10,9,90));
+  S = FitA(Motd, W - RM(3), 23, 1.05);
+  DAC(C, S, X + (W - WA(S, 23, 1.05)) / 2, TY, RM(2.2), 23, RGBA(243,236,217,255), 1.05);
+  TY += RM(2.2) + RM(0.6);
+ }
+ // 5 tiles: map, round, time left, team counts
+ TileH = RM(3.6); if (bH820) TileH = RM(3.0);
+ TileW = (W - RM(1.6) - RM(0.6) * 4) / 5;
+ for (I = 0; I < 5; I++)
+ {
+  TX = X + RM(0.8) + I * (TileW + RM(0.6));
+  SolidA(C, TX, TY, TileW, TileH, RGBA(6,10,9,90));
+  Col = RGBA(243,236,217,255);
+  if (I == 0) { L = "Map"; S = PlayerOwner().Level.Title; }
+  else if (I == 1) { L = "Round"; S = "-"; if (G != None && G.RoundsPerMatch > 0) S = string(G.RoundsPerMatch - G.RemainingRounds + 1) $ " / " $ string(G.RoundsPerMatch); }
+  else if (I == 2) { L = "Time left"; S = "-"; if (G != None) S = MatchClock(G); }
+  else { L = TeamLabel(I - 3, "Team " $ string(I - 2)); CollectTeam(I - 3, List); S = string(List.Length); if (State() != None && SharedState.TeamMax > 0) S = S $ " / " $ string(SharedState.TeamMax);
+         if (I == 3) Col = RGBA(236,100,117,255); else Col = RGBA(157,156,240,255); }
+  if (FFA() && I >= 3) { if (I == 3) { L = "Players"; CollectTeam(0, List); S = string(List.Length); } else { L = ""; S = ""; } }
+  DA(C, Caps(L), TX + RM(0.75), TY + RM(0.45), 22, RGBA(207,220,198,255), 0.95, 0.12);
+  DA(C, FitA(S, TileW - RM(1.5), 31, 1.0), TX + RM(0.75), TY + TileH - RM(0.45) - LHA(31, 1.0), 31, Col, 1.0);
+ }
+ TY += TileH + RM(0.7);
+ // Server rules (left), Server details (right)
+ CW = (W - RM(1.6) - RM(1.2)) / 2;
+ RH = RM(2.0); if (bH820) RH = RM(1.6);
+ I0 = TY;
+ TY += SecA(C, X + RM(0.8), TY, CW, "Server rules") + RM(0.3);
+ for (I = 0; I < 6; I++)
+ {
+  S = InfoRow("R", I, L); if (S == "") break;
+  if (TY + RH > Y + H - RM(0.5)) break;
+  KVRowA(C, X + RM(0.8), TY, CW, RH, L, S); TY += RH + 2;
+ }
+ TY = I0;
+ TX = X + RM(0.8) + CW + RM(1.2);
+ TY += SecA(C, TX, TY, CW, "Server details") + RM(0.3);
+ for (I = 0; I < 6; I++)
+ {
+  S = InfoRow("D", I, L); if (S == "") break;
+  if (TY + RH > Y + H - RM(0.5)) break;
+  KVRowA(C, TX, TY, CW, RH, L, S); TY += RH + 2;
+ }
+ // admins online (live) and Discord
+ S = ""; N = 0;
+ if (G != None) for (I = 0; I < G.PRIArray.Length; I++) { P = G.PRIArray[I]; if (P != None && !P.bDeleteMe && P.bAdmin) { if (S != "") S = S $ ", "; S = S $ P.PlayerName; N++; } }
+ if (S == "") S = "None online";
+ if (TY + RH <= Y + H - RM(0.5)) { KVRowA(C, TX, TY, CW, RH, "Admins online", S); TY += RH + 2; }
+ if (TY + RH <= Y + H - RM(0.5)) { KVRowA(C, TX, TY, CW, RH, "Discord", "discord.gg/seBRugCdmt", RGBA(159,199,217,255)); AddHit(TX, TY, CW, RH, 1); }
+}
+// simple word wrap with the baked faces; returns the next Y
+function float WrapA(Canvas C, string S, float X, float Y, float W, int Face, color Col, optional float Mul)
+{
+ local string Line, Word;
+ local int P;
+ if (Mul <= 0) Mul = 1;
+ Line = "";
+ while (S != "")
+ {
+  P = InStr(S, " ");
+  if (P < 0) { Word = S; S = ""; } else { Word = Left(S, P); S = Mid(S, P + 1); }
+  if (Line != "" && WA(Line $ " " $ Word, Face, Mul) > W) { DA(C, Line, X, Y, Face, Col, Mul); Y += LHA(Face, Mul) * 1.25; Line = Word; }
+  else if (Line == "") Line = Word; else Line = Line $ " " $ Word;
+ }
+ if (Line != "") { DA(C, Line, X, Y, Face, Col, Mul); Y += LHA(Face, Mul) * 1.25; }
+ return Y;
+}
+function bool InfoClick(GUIComponent Sender)
+{
+ local int I;
+ local float MX, MY;
+ MX = Controller.MouseX; MY = Controller.MouseY;
+ for (I = 0; I < HitN; I++)
+  if (MX >= HitL[I] && MX <= HitR[I] && MY >= HitT[I] && MY <= HitB[I]) { InfoAction(HitAct[I]); return true; }
+ return false;
+}
+function InfoAction(int A)
+{
+ local string L, Addr;
+ if (A == 1) OpenUrl(LinkUrl[7]);
+ else if (A == 2) OpenUrl(LinkUrl[0]);
+ else if (A >= 3 && A <= 9) OpenUrl(LinkUrl[A - 3]);
+ else if (A == 10)
+ {
+  Addr = InfoRow("A", 0, L); if (Addr == "") return;
+  if (bBrowserHost) { ActionRequest = "copy:" $ Addr; ActionSerial++; }
+  else if (PlayerOwner() != None) PlayerOwner().CopyToClipboard(Addr);
+ }
+ else if (A == 11 && StyledPage != None && StyledPage.b_FavoriteServerAction != None) StyledPage.b_FavoriteServerAction.OnClick(StyledPage.b_FavoriteServerAction);
+}
+// the player's system browser: native client = the engine's START command (appLaunchURL), browser build = the launcher
+function OpenUrl(string U)
+{
+ if (U == "") return;
+ if (bBrowserHost) { ActionRequest = "url:" $ U; ActionSerial++; return; }
+ if (PlayerOwner() != None) PlayerOwner().ConsoleCommand("START " $ U);
+}
+
+function DrawMapA(Canvas C, float X, float Y, float W, float H, AAGameMenu_Map MP)
+{
+ local float LW, RX, RW, TY;
+ local string S;
+ LW = W * 0.78; RX = X + LW + RM(0.6); RW = W - LW - RM(0.6);
+ class'AAOChrome'.static.Draw(C, 18, X, Y, LW, H);
+ S = "Map"; if (PlayerOwner() != None && PlayerOwner().Level.Title != "") S = PlayerOwner().Level.Title;
+ StripA(C, X, Y, LW, S, "Overhead map", "Callouts: grid letter + numbers, e.g. \"Bravo, 45 by 95\"");
+ if (MP != None && MP.i_Map != None) SolidA(C, MP.i_Map.ActualLeft(), MP.i_Map.ActualTop(), MP.i_Map.ActualWidth(), MP.i_Map.ActualHeight(), RGBA(0,0,0,140));
+ class'AAOChrome'.static.Draw(C, 18, RX, Y, RW, H);
+ TY = Y + StripA(C, RX, Y, RW, "Objectives");
+ if (MP != None && MP.sb_ObjectivesList != None) SolidA(C, MP.sb_ObjectivesList.ActualLeft(), MP.sb_ObjectivesList.ActualTop(), MP.sb_ObjectivesList.ActualWidth(), MP.sb_ObjectivesList.ActualHeight(), RGBA(6,10,9,90));
+ TY = Y + H * 0.62;
+ TY += SecA(C, RX + RM(0.8), TY, RW - RM(1.6), "Your position") + RM(0.3);
+ WrapA(C, "Shown on the live map in game.", RX + RM(0.8), TY, RW - RM(1.6), 26, RGBA(219,230,211,255), 1.05);
+}
+
+// numbers / words after each ':' in a stock stats caption ("Shots Fired - SAW/RPK: 0 M4/M16/AK: 3 ...")
+function int CaptionValues(string S, out string V[8])
+{
+ local int N, P, Q;
+ N = 0;
+ while (N < 8)
+ {
+  P = InStr(S, ":"); if (P < 0) break;
+  S = Mid(S, P + 1);
+  while (Left(S, 1) == " ") S = Mid(S, 1);
+  Q = InStr(S, " "); if (Q < 0) { V[N++] = S; S = ""; break; }
+  V[N++] = Left(S, Q); S = Mid(S, Q);
+ }
+ return N;
+}
+function string LabelText(GUILabel L) { if (L == None) return ""; return L.Caption; }
+function DrawStatsA(Canvas C, float X, float Y, float W, float H, AAGameMenu_PlayerStats PS)
+{
+ local string Fired[8], Hit[8], Gr[8], Tm[8], Rd[8], Ob[8], S, Name;
+ local float TY, TW, TH, TX, RW, RH, BarW, Acc;
+ local int I, Idx, F, Hh;
+ local PlayerReplicationInfo Me;
+ local color Col;
+ if (PS == None) return;
+ CaptionValues(LabelText(PS.l_ShotsFired), Fired); CaptionValues(LabelText(PS.l_ShotsHit), Hit);
+ CaptionValues(LabelText(PS.l_GrenadesThrown), Gr); CaptionValues(LabelText(PS.l_TimeInfo), Tm);
+ CaptionValues(LabelText(PS.l_RoundsInfo), Rd); CaptionValues(LabelText(PS.l_ObjectiveInfo), Ob);
+ Me = None; if (PlayerOwner() != None) Me = PlayerOwner().PlayerReplicationInfo;
+ Name = ""; if (Me != None) Name = Me.PlayerName;
+ class'AAOChrome'.static.Draw(C, 18, X, Y, W, H);
+ SolidA(C, X, Y, W, RM(2.05), RGBA(30,53,48,255)); SolidA(C, X, Y + RM(2.05) - 1, W, 1, RGBA(63,95,82,255));
+ DAC(C, "CURRENT MATCH STATS", X + RM(0.75), Y, RM(2.05), 22, RGBA(214,230,204,255), 1.3, 0.08);
+ DAC(C, Caps(Name), X + RM(0.75) + WA("CURRENT MATCH STATS", 22, 1.3, 0.08) + RM(0.75), Y, RM(2.05), 22, cGold, 1.1, 0.08);
+ DAR(C, "Resets when you leave. Saved to your Personnel Jacket at round end.", X + W - RM(0.75), Y, RM(2.05), 26, RGBA(207,220,198,255), 0.95);
+ TY = Y + RM(2.05) + RM(0.8);
+ // 4 tiles
+ TW = (W - RM(1.6) - RM(0.6) * 3) / 4; TH = RM(4.5); if (bH820) TH = RM(3.9);
+ for (I = 0; I < 4; I++)
+ {
+  TX = X + RM(0.8) + I * (TW + RM(0.6));
+  SolidA(C, TX, TY, TW, TH, RGBA(6,10,9,90));
+  if (I == 0) { DA(C, "TIME PLAYED", TX + RM(0.75), TY + RM(0.4), 22, RGBA(207,220,198,255), 0.95, 0.12); S = Tm[0]; if (S == "") S = "-"; DA(C, S, TX + RM(0.75), TY + RM(1.3), 31, RGBA(243,236,217,255), 0.95); if (Tm[1] != "") DA(C, "Alive " $ Tm[1], TX + RM(0.75), TY + TH - RM(0.35) - LHA(26, 0.95), 26, RGBA(207,220,198,255), 0.95); }
+  if (I == 1) { DA(C, "ROUNDS", TX + RM(0.75), TY + RM(0.4), 22, RGBA(207,220,198,255), 0.95, 0.12); S = Rd[0]; if (S == "") S = "-"; DA(C, S, TX + RM(0.75), TY + RM(1.3), 31, RGBA(243,236,217,255), 0.95); DA(C, "Survived and won " $ Rd[1] $ ", survived and lost " $ Rd[2], TX + RM(0.75), TY + TH - RM(0.35) - LHA(26, 0.95), 26, RGBA(207,220,198,255), 0.95); }
+  if (I == 2) { DA(C, "OBJECTIVES CAPTURED", TX + RM(0.75), TY + RM(0.4), 22, RGBA(207,220,198,255), 0.95, 0.12); S = Ob[0]; if (S == "") S = "-"; DA(C, S, TX + RM(0.75), TY + RM(1.3), 31, RGBA(163,191,107,255), 0.95); DA(C, "Deaths while capturing " $ Ob[1], TX + RM(0.75), TY + TH - RM(0.35) - LHA(26, 0.95), 26, RGBA(207,220,198,255), 0.95); }
+  if (I == 3) { DA(C, "GRENADES", TX + RM(0.75), TY + RM(0.4), 22, RGBA(207,220,198,255), 0.95, 0.12); S = Gr[0] $ " / " $ Gr[1]; if (Gr[0] == "") S = "-"; DA(C, S, TX + RM(0.75), TY + RM(1.3), 31, RGBA(243,236,217,255), 0.95); DA(C, "Thrown / hit", TX + RM(0.75), TY + TH - RM(0.35) - LHA(26, 0.95), 26, RGBA(207,220,198,255), 0.95); }
+ }
+ TY += TH + RM(0.8);
+ // your score this map
+ if (Me != None)
+ {
+  TY += SecA(C, X + RM(0.8), TY, W - RM(1.6), "Your score this map") + RM(0.3);
+  TW = (W - RM(1.6) - RM(0.5) * 6) / 7; TH = RM(2.9); if (bH820) TH = RM(2.5);
+  for (I = 0; I < 7; I++)
+  {
+   TX = X + RM(0.8) + I * (TW + RM(0.5));
+   SolidA(C, TX, TY, TW, TH, RGBA(6,10,9,90));
+   Col = RGBA(243,236,217,255);
+   if (I == 0) { S = "SCORE"; F = Me.Score_Total; Col = cGold; }
+   if (I == 1) { S = "GOALS"; F = Me.Score_Objectives; }
+   if (I == 2) { S = "LEADER"; F = Me.Score_Leadership; }
+   if (I == 3) { S = "ENEMY"; F = Me.Score_Kills; }
+   if (I == 4) { S = "KIA"; F = Me.Score_Deaths; }
+   if (I == 5) { S = "ROE"; F = Me.Score_ROE; }
+   if (I == 6) { S = "HONOR"; F = Me._iTrust; }
+   if (F < 0 && I != 6) Col = RGBA(232,112,95,255);
+   DA(C, S, TX + (TW - WA(S, 22, 0.9, 0.12)) / 2, TY + RM(0.35), 22, RGBA(207,220,198,255), 0.9, 0.12);
+   DA(C, string(F), TX + (TW - WA(string(F), 31, 0.9)) / 2, TY + TH - RM(0.3) - LHA(31, 0.9), 31, Col, 0.9);
+  }
+  TY += TH + RM(0.8);
+ }
+ // accuracy by weapon
+ TY += SecA(C, X + RM(0.8), TY, W - RM(1.6), "Accuracy by weapon") + RM(0.3);
+ RW = W - RM(1.6); RH = RM(1.9); if (bH820) RH = RM(1.6);
+ SolidA(C, X + RM(0.8), TY, RW, RH, RGBA(30,53,48,255));
+ DAC(C, "WEAPON GROUP", X + RM(1.5), TY, RH, 22, RGBA(207,220,198,255), 0.9, 0.12);
+ DAR(C, "FIRED", X + RM(0.8) + RW * 0.52, TY, RH, 22, RGBA(207,220,198,255), 0.9, 0.12);
+ DAR(C, "HIT", X + RM(0.8) + RW * 0.58, TY, RH, 22, RGBA(207,220,198,255), 0.9, 0.12);
+ DAC(C, "ACCURACY", X + RM(0.8) + RW * 0.6, TY, RH, 22, RGBA(207,220,198,255), 0.9, 0.12);
+ TY += RH;
+ for (I = 0; I < 5; I++)
+ {
+  // stock order: SAW/RPK, M4/M16/AK, Pistol, Adv. Marksman, AT4/Jav/RPG; design order: M4, SAW, Pistol, Marksman, AT4
+  Idx = I; if (I == 0) Idx = 1; if (I == 1) Idx = 0;
+  F = int(Fired[Idx]); Hh = int(Hit[Idx]);
+  if (I == 0) S = "M4 / M16 / AK"; if (I == 1) S = "SAW / RPK"; if (I == 2) S = "Pistol"; if (I == 3) S = "Adv. marksman"; if (I == 4) S = "AT4 / Javelin / RPG";
+  if (F > 0) Col = RGBA(243,236,217,255); else Col = RGBA(143,169,136,200);
+  SolidA(C, X + RM(0.8), TY, RW, RH, RGBA(168,198,156,15 + 10 * (I % 2)));
+  DAC(C, S, X + RM(1.5), TY, RH, 23, Col, 1.0);
+  DAR(C, string(F), X + RM(0.8) + RW * 0.52, TY, RH, 24, Col, 0.95);
+  DAR(C, string(Hh), X + RM(0.8) + RW * 0.58, TY, RH, 24, Col, 0.95);
+  BarW = RW * 0.33;
+  SolidA(C, X + RM(0.8) + RW * 0.6, TY + RH / 2 - RM(0.12), BarW, RM(0.24), RGBA(63,95,82,160));
+  if (F > 0)
+  {
+   Acc = FClamp(float(Hh) / float(F), 0, 1);
+   SolidA(C, X + RM(0.8) + RW * 0.6, TY + RH / 2 - RM(0.12), BarW * Acc, RM(0.24), cGold);
+   DAR(C, string(int(Acc * 100 + 0.5)) $ "%", X + RM(0.8) + RW - RM(0.7), TY, RH, 24, cGold, 0.95);
+  }
+  else DAR(C, "-", X + RM(0.8) + RW - RM(0.7), TY, RH, 24, Col, 0.95);
+  TY += RH;
+ }
+}
+
+function DrawHelpA(Canvas C, float X, float Y, float W, float H)
+{
+ local float TopH, C1, C2, C3, TY, RH, KX, KW, CX;
+ local int I;
+ local string S;
+ TopH = H * 0.72;
+ C1 = W * 0.48; C2 = W * 0.245; C3 = W - C1 - C2 - RM(1.2);
+ // scoreboard columns
+ class'AAOChrome'.static.Draw(C, 18, X, Y, C1, TopH);
+ TY = Y + StripA(C, X, Y, C1, "Scoreboard columns") + RM(0.6);
+ RH = FMin(RM(1.75), (TopH - RM(3)) / 8);
+ for (I = 0; I < 8; I++)
+ {
+  DAC(C, HelpCol[I], X + RM(0.9), TY, RH, 22, RGBA(214,230,204,255), 1.0, 0.1);
+  DAC(C, FitA(HelpColText[I], C1 - RM(6.5), 23, 0.95), X + RM(5.6), TY, RH, 23, RGBA(219,230,211,255), 0.95);
+  TY += RH;
+ }
+ // icons
+ CX = X + C1 + RM(0.6);
+ class'AAOChrome'.static.Draw(C, 18, CX, Y, C2, TopH);
+ TY = Y + StripA(C, CX, Y, C2, "Icons") + RM(0.5);
+ RH = FMin(RM(1.6), (TopH - RM(2.8)) / 12);
+ for (I = 0; I < 12; I++)
+ {
+  if (HelpIcon[I] >= 0) class'AAOIcons'.static.Draw(C, HelpIcon[I], CX + RM(0.9), TY + (RH - RM(1.0)) / 2, RM(1.0), RM(1.0), HelpIconCol[I], HelpIconCol[I].A > 0);
+  else DAC(C, HelpIconText[I], CX + RM(0.9), TY, RH, 28, RGBA(214,230,204,255), 1.0);
+  DAC(C, HelpIconName[I], CX + RM(2.6), TY, RH, 23, RGBA(219,230,211,255), 0.95);
+  TY += RH;
+ }
+ // ranks
+ CX = X + C1 + C2 + RM(1.2);
+ class'AAOChrome'.static.Draw(C, 18, CX, Y, C3, TopH);
+ TY = Y + StripA(C, CX, Y, C3, "Ranks (honor)") + RM(0.4);
+ RH = FMin(RM(1.5), (TopH - RM(3.6)) / 13);
+ for (I = 0; I < 13; I++)
+ {
+  DrawRankTex(C, I, CX + RM(0.9), TY + (RH - RM(1.05)) / 2, RM(1.05));
+  DAC(C, RankName[I], CX + RM(2.5), TY, RH, 23, RGBA(219,230,211,255), 0.92);
+  DAR(C, string(RankHonor[I]), CX + C3 - RM(0.9), TY, RH, 24, RGBA(159,199,217,255), 0.9);
+  TY += RH;
+ }
+ WrapA(C, "Honor grows from score on honor-enabled servers.", CX + RM(0.9), TY + RM(0.2), C3 - RM(1.8), 26, RGBA(207,220,198,255), 0.95);
+ // keys
+ TY = Y + TopH + RM(0.6);
+ class'AAOChrome'.static.Draw(C, 18, X, TY, W, Y + H - TY);
+ TY += StripA(C, X, TY, W, "Keys") + RM(0.6);
+ KW = (W - RM(1.8)) / 4;
+ RH = FMin(RM(1.9), (Y + H - TY - RM(0.4)) / 3);
+ for (I = 0; I < 12; I++)
+ {
+  KX = X + RM(0.9) + (I % 4) * KW;
+  S = HelpKey[I];
+  SolidA(C, KX, TY + (I / 4) * RH + (RH - RM(1.4)) / 2, FMax(RM(1.4), WA(S, 28, 1.0) + RM(0.7)), RM(1.4), RGBA(30,53,48,255));
+  class'AAOChrome'.static.Draw(C, 28, KX, TY + (I / 4) * RH + (RH - RM(1.4)) / 2, FMax(RM(1.4), WA(S, 28, 1.0) + RM(0.7)), RM(1.4), true, RGBA(63,95,82,255));
+  DAC(C, S, KX + (FMax(RM(1.4), WA(S, 28, 1.0) + RM(0.7)) - WA(S, 28, 1.0)) / 2, TY + (I / 4) * RH + (RH - RM(1.4)) / 2, RM(1.4), 28, RGBA(214,230,204,255), 1.0);
+  DAC(C, HelpKeyText[I], KX + RM(2.6), TY + (I / 4) * RH, RH, 23, RGBA(219,230,211,255), 0.95);
+ }
+}
+function DrawRankTex(Canvas C, int R, float X, float Y, float S)
+{
+ local Texture Icon;
+ Icon = RankTex[R];
+ if (Icon == None) return;
+ if (RankBlend[R] == None)
+ {
+  RankBlend[R] = new class'FinalBlend';
+  RankBlend[R].Material = Icon;
+  RankBlend[R].FrameBufferBlending = FB_AlphaBlend;
+  RankBlend[R].ZWrite = false; RankBlend[R].ZTest = false;
+ }
+ C.Style = 1; C.DrawColor = RGBA(255,255,255,255);
+ C.SetPos(X, Y); C.DrawTile(RankBlend[R], S, S, 0, 0, Icon.USize, Icon.VSize);
+}
+
 // Weapon class slot row: group mark (squad command chevrons / fireteam letter A-D) on the first row of a group,
 // leader + weapon class icons of the slot in our boxes, rank insignia, flag, name and honor of the occupant or
 // "Open slot", "YOUR SLOT" on your own row; the Select / Swap / Pending buttons are the list's own (DrawButtons).
@@ -2843,6 +3368,101 @@ function bool InternalOnClick(GUIComponent Sender)
 
 defaultproperties
 {
+ LinkLabel(0)="Website"
+ LinkShort(0)="aao285.gg"
+ LinkUrl(0)="https://aao285.gg/"
+ LinkLabel(1)="Tracker and rankings"
+ LinkShort(1)="aao285.gg/tracker"
+ LinkUrl(1)="https://aao285.gg/tracker/"
+ LinkLabel(2)="Server browser"
+ LinkShort(2)="aao285.gg/servers"
+ LinkUrl(2)="https://aao285.gg/servers/"
+ LinkLabel(3)="Downloads"
+ LinkShort(3)="aao285.gg/downloads"
+ LinkUrl(3)="https://aao285.gg/downloads/"
+ LinkLabel(4)="Host your own server"
+ LinkShort(4)="aao285.gg/host"
+ LinkUrl(4)="https://aao285.gg/host"
+ LinkLabel(5)="Rules of conduct"
+ LinkShort(5)="aao285.gg/rules"
+ LinkUrl(5)="https://aao285.gg/rules/"
+ LinkLabel(6)="Contact the team"
+ LinkShort(6)="admin@aao285.gg"
+ LinkUrl(6)="mailto:admin@aao285.gg"
+ LinkUrl(7)="https://discord.gg/seBRugCdmt"
+ HelpCol(0)="HONOR"
+ HelpColText(0)="Your experience level. Grows from score on honor-enabled servers, ROE takes it away."
+ HelpCol(1)="SCORE"
+ HelpColText(1)="Total for this map: goals + leader + enemy + KIA + ROE."
+ HelpCol(2)="GOALS"
+ HelpColText(2)="Objective points: capturing, holding, winning the round."
+ HelpCol(3)="LEADER"
+ HelpColText(3)="Squad and fireteam leaders gain on a win, lose on a loss."
+ HelpCol(4)="ENEMY"
+ HelpColText(4)="+10 for each enemy neutralized."
+ HelpCol(5)="KIA"
+ HelpColText(5)="-10 each time you are killed in action."
+ HelpCol(6)="ROE"
+ HelpColText(6)="Penalty for hurting teammates or civilians. Around -400 gets you kicked."
+ HelpCol(7)="PING"
+ HelpColText(7)="Your connection to the server in milliseconds."
+ HelpIcon(0)=0
+ HelpIconName(0)="Squad leader"
+ HelpIcon(1)=1
+ HelpIconName(1)="Fireteam leader"
+ HelpIcon(2)=2
+ HelpIconName(2)="Fireteam member"
+ HelpIcon(3)=-1
+ HelpIconText(3)="A"
+ HelpIconName(3)="Fireteam (A to D)"
+ HelpIcon(4)=-1
+ HelpIconText(4)="R"
+ HelpIconName(4)="Rifleman"
+ HelpIcon(5)=-1
+ HelpIconText(5)="AR"
+ HelpIconName(5)="Automatic rifleman"
+ HelpIcon(6)=-1
+ HelpIconText(6)="S"
+ HelpIconName(6)="Sniper"
+ HelpIcon(7)=3
+ HelpIconName(7)="AAO285 Staff"
+ HelpIcon(8)=12
+ HelpIconCol(8)=(R=163,G=191,B=107,A=255)
+ HelpIconName(8)="Speaking"
+ HelpIcon(9)=13
+ HelpIconCol(9)=(R=232,G=112,B=95,A=255)
+ HelpIconName(9)="Muted by you"
+ HelpIcon(10)=15
+ HelpIconCol(10)=(R=163,G=191,B=107,A=255)
+ HelpIconName(10)="Team radio (hold V)"
+ HelpIcon(11)=-1
+ HelpIconText(11)="x"
+ HelpIconName(11)="Killed this round"
+ HelpKey(0)="F1"
+ HelpKeyText(0)="Scoreboard"
+ HelpKey(1)="F2"
+ HelpKeyText(1)="Weapon class"
+ HelpKey(2)="F3"
+ HelpKeyText(2)="Team select"
+ HelpKey(3)="F5"
+ HelpKeyText(3)="Map"
+ HelpKey(4)="V"
+ HelpKeyText(4)="Team voice (hold)"
+ HelpKey(5)="T"
+ HelpKeyText(5)="Say"
+ HelpKey(6)="Y"
+ HelpKeyText(6)="Team say"
+ HelpKey(7)="M"
+ HelpKeyText(7)="Call for medic"
+ HelpKey(8)="B"
+ HelpKeyText(8)="Binoculars"
+ HelpKey(9)="N"
+ HelpKeyText(9)="Night vision"
+ HelpKey(10)="Esc"
+ HelpKeyText(10)="Menu"
+ HelpKey(11)="`"
+ HelpKeyText(11)="Console"
+
 	bAcceptsInput=True
 	bCaptureMouse=True
 	Skin=1

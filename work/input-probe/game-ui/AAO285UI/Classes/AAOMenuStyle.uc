@@ -20,6 +20,7 @@ var bool bFooter;          // a bottom bar button (full-size caption)
 var bool bJoined;          // Team tab: "Joined" state of a Join button (gold, disabled look)
 var Object TeamOwner;      // Team tab: AAOScore draws the band's header strip, roster and status (TeamBand = team + 1)
 var int TeamBand;
+var int InfoPage;          // Map / Server info / Match stats / Help: AAOScore draws the page (1 info, 2 map, 3 stats, 4 help)
 var bool bGoldOutline;     // Team tab: the panel of your own team gets a gold outline
 // Skin 1 scale, set by AAOScore.SetupScale every frame (px per rem; narrow width / short height breakpoints)
 var float RootU;
@@ -100,6 +101,8 @@ function bool DrawImage(Canvas C)
  local color SavedColor;
  local Plane SavedModulate;
  if (Target == None || Role == 12) return true;
+ if (InfoPage < 0) return true;
+ if (InfoPage > 0 && AAOScore(TeamOwner) != None) { SavedStyle=C.Style; SavedColor=C.DrawColor; SavedModulate=C.ColorModulate; C.ColorModulate.X=1; C.ColorModulate.Y=1; C.ColorModulate.Z=1; C.ColorModulate.W=1; AAOScore(TeamOwner).DrawInfoPage(C, InfoPage, Target); C.Style=SavedStyle; C.DrawColor=SavedColor; C.ColorModulate=SavedModulate; return true; }
  SavedStyle=C.Style; SavedColor=C.DrawColor; SavedModulate=C.ColorModulate;
  C.ColorModulate.X=1; C.ColorModulate.Y=1; C.ColorModulate.Z=1; C.ColorModulate.W=1;
  if (Role == 2) class'AAOChrome'.static.Draw(C,19,Target.ActualLeft(),Target.ActualTop(),Target.ActualWidth(),Target.ActualHeight());

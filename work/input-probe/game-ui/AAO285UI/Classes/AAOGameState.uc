@@ -45,11 +45,13 @@ var float NextTextureClear;
 // written by aa-server from /api/voice/talking; read by AAOScore (table speaker) and AAOVoiceHud (radio card).
 var int SpeakIds[16];
 var bool bVoiceHudChecked;
+// Server info rows from aa-server ("A|address", "C|country", "R|label|value" rules, "D|label|value" details): real data only
+var string InfoRows[12];
 
 replication
 {
  reliable if (Role == ROLE_Authority)
-  Players, Events, LastEvent, ServerClock, bFreeForAll, TeamMax, SpeakIds;
+  Players, Events, LastEvent, ServerClock, bFreeForAll, TeamMax, SpeakIds, InfoRows;
 }
 
 // Register the Score panel from the replicated package, including original native clients.
@@ -111,6 +113,7 @@ function UpdatePlayer(int Slot, PlayerReplicationInfo P, int K, int D)
  Players[Slot].Deaths = Max(-1, D);
 }
 // Server bridge supplies an account country, never a value from a client nickname.
+function SetInfoRow(int I, string S) { if (I >= 0 && I < 12) InfoRows[I] = S; }
 function SetCountry(PlayerReplicationInfo P, string Code)
 {
  local int Slot, A, B;
