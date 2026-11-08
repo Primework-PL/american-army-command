@@ -19,7 +19,17 @@
 
   const state = {
     match: window.SAMPLE_MATCH,
-    players: window.SAMPLE_PLAYERS,
+    players: (function () {
+      // ?many=1 : 16 players per team, to see how the scrolling team lists look on a full server
+      const base = window.SAMPLE_PLAYERS;
+      if (new URLSearchParams(location.search).get("many") !== "1") return base;
+      const extra = [], names = ["Gh0st", "Sarge_PL", "Kowal", "Viper-9", "Rook", "Tank", "D3lta", "Nomad"], fl = ["pl", "de", "nl", "us", "gb", "fr", "cz", "fi"];
+      ["west", "east"].forEach((team) => names.forEach((n, i) => extra.push(Object.assign({}, base.find((p) => p.team === team && !p.isLocalPlayer && !p.squadRole), {
+        id: team[0] + "x" + i, name: n + (team === "east" ? "_E" : ""), clanTag: null, distinctions: [], isSpeaking: false, isLocalPlayer: false, isDead: i % 3 === 0,
+        fireteam: "CD"[i % 2], squadRole: i % 4 === 0 ? "FTL" : null, honor: 10 + i * 9, score: 40 - i * 6, ping: 12 + i * 7,
+        country: { code: fl[i], name: fl[i].toUpperCase() } }))));
+      return base.concat(extra);
+    })(),
     openId: null,          // player whose card is open
     muted: {},             // id -> true (local only)
     vote: null,            // { targetId, targetName, startedBy, yes, no, needed, secondsLeft, myVote }
@@ -32,6 +42,25 @@
   const fmt = (n) => Number(n).toLocaleString("en-US");
   const byId = (id) => state.players.find((p) => p.id === id);
   const local = () => state.players.find((p) => p.isLocalPlayer);
+
+  /* ---------- distinctions (special status, from aao285.gg), shown like the original special icons in the Class column ---------- */
+  // order = priority: the row shows the first 2, the player card shows all
+  const DIST = {
+    staff:      { name: "AAO285 Staff",       color: "#d9b134", svg: '<path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z" fill="currentColor"/>' },
+    army:       { name: "U.S. Army verified", color: "#d7dde2", svg: '<path d="M7.5 3.5h9a2.5 2.5 0 0 1 2.5 2.5v12a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3V6a2.5 2.5 0 0 1 2.5-2.5z" fill="none" stroke="currentColor" stroke-width="1.9"/><circle cx="12" cy="6.6" r="1.2" fill="currentColor"/><path d="M12 9.6l1.25 2.55 2.8.4-2.03 1.98.48 2.79L12 16l-2.5 1.32.48-2.79-2.03-1.98 2.8-.4z" fill="currentColor"/>' },
+    tournament: { name: "Tournament winner",  color: "#e8bd68", svg: '<path d="M7 3h10v4.5a5 5 0 0 1-10 0z" fill="currentColor"/><path d="M7 5H4v1.5A3.5 3.5 0 0 0 7.5 10M17 5h3v1.5A3.5 3.5 0 0 1 16.5 10" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10.5 12.3h3V16h-3z" fill="currentColor"/><path d="M8 17h8l1 3.5H7z" fill="currentColor"/>' },
+    supporter:  { name: "Supporter",          color: "#9fc7d9", svg: '<path d="M12 2.8l8.4 8.4L12 21.6l-8.4-10.4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M3.6 11.2h16.8M12 2.8l-3.6 8.4L12 21.6l3.6-10.4z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/>' }
+  };
+  const DIST_ORDER = ["staff", "army", "tournament", "supporter"];
+  const distList = (p) => (p.distinctions || []).filter((d) => DIST[d.type]).sort((a, b) => DIST_ORDER.indexOf(a.type) - DIST_ORDER.indexOf(b.type));
+  const distTitle = (d) => DIST[d.type].name + (d.label ? " · " + d.label : "");
+  const SHORT = { staff: "Staff", army: "Army verified", tournament: "Winner", supporter: "Supporter" };
+  const distShort = (d) => SHORT[d.type] + (d.label ? " · " + d.label : "");
+  const distIcon = (d) => `<span class="dist" title="${esc(distTitle(d))}" style="color:${DIST[d.type].color}"><svg viewBox="0 0 24 24" aria-hidden="true">${DIST[d.type].svg}</svg></span>`;
+
+  /* position icon, like the original: squad leader (3 chevrons), fireteam leader (2), fireteam member (1) */
+  const POS = { SL: ["pos-squad-leader.svg", "Squad leader"], FTL: ["pos-fireteam-leader.svg", "Fireteam leader"], M: ["pos-member.svg", "Fireteam member"] };
+  const posBox = (role) => { const p = POS[role || "M"]; return `<span class="pos" title="${p[1]}"><img src="${A}icons/${p[0]}" alt=""></span>`; };
 
   /* ---------- table ---------- */
   function badgeSvg(team, won) {
@@ -56,9 +85,9 @@
     return `<div class="slot ${state.openId === p.id ? "is-open" : ""}" data-slot="${p.id}">
       <button type="button" class="${cls}" data-row="${p.id}" aria-expanded="${state.openId === p.id}" aria-haspopup="dialog">
         <span class="kia">${p.isDead ? "✕" : ""}</span>
+        <span class="cls"><b class="ft" title="${p.fireteam === "SL" ? "Squad command" : "Fireteam " + (p.fireteam || "")}">${p.fireteam && p.fireteam !== "SL" ? p.fireteam : ""}</b>${distList(p).slice(0, 2).map(distIcon).join("")}${posBox(p.squadRole)}<span title="${p.weaponClass === "AR" ? "Automatic rifleman" : p.weaponClass === "S" ? "Sniper" : "Rifleman"}">${p.weaponClass}</span>${p.isMedic ? `<span title="Medic"><img src="${A}icons/role-medic.svg" alt=""></span>` : ""}</span>
         <span class="hon">${p.honor}</span>
         <img class="rk" src="${A}ranks/${p.rank.key}.svg" alt="${esc(p.rank.name)}" title="${esc(p.rank.name)}">
-        <span class="cls">${p.squadRole === "SL" ? `<span title="Squad leader"><img src="${A}icons/role-squad-leader.svg" alt=""></span>` : ""}${p.squadRole === "FTL" ? `<span title="Fireteam leader"><img src="${A}icons/role-fireteam-leader.svg" alt=""></span>` : ""}<span>${p.weaponClass}</span>${p.isMedic ? `<span title="Medic"><img src="${A}icons/role-medic.svg" alt=""></span>` : ""}</span>
         <span class="who"><img class="flag" src="${A}flags/${p.country.code}.svg" alt="${esc(p.country.name)}">
           <span class="nm">${p.clanTag ? `<i>${esc(p.clanTag)}</i>` : ""}${esc(p.name)}</span>
           ${p.isAdmin ? '<span class="tag admin">Admin</span>' : ""}${p.isLocalPlayer ? '<span class="tag you">You</span>' : ""}${voiceHtml(p)}</span>
@@ -72,11 +101,12 @@
     const list = state.players.filter((p) => p.team === team);
     const alive = list.filter((p) => !p.isDead).length;
     const sum = list.reduce((a, p) => a + p.score, 0);
-    const th = ["", "Honor", "", "Class", "Player", "Score", "Goals", "Leader", "Enemy", "KIA", "ROE", "Ping"]
+    const th = ["", "Class", "Honor", "", "Player", "Score", "Goals", "Leader", "Enemy", "KIA", "ROE", "Ping"]
       .map((h, i) => `<span class="${i > 4 ? "r" : ""}">${h}</span>`).join("");
-    return `<div class="team ${team}"><div class="badge">${badgeSvg(team, t.roundsWon)}<span class="bn">${t.name}</span>
-      <span class="ba">Alive ${alive} / ${list.length}</span><span class="bs">Σ ${sum}</span></div>
-      <div class="rows" role="table" aria-label="${t.name}"><div class="th" aria-hidden="true">${th}</div><div class="list">${list.map(rowHtml).join("")}</div></div></div>`;
+    return `<div class="team ${team}">
+      <div class="team-head"><span class="badge">${badgeSvg(team, t.roundsWon)}</span><b class="bn">${t.name}</b>
+        <span class="ba">Alive <i>${alive} / ${list.length}</i></span><span class="bw">Rounds won <i>${t.roundsWon}</i></span></div>
+      <div class="rows" role="table" aria-label="${t.name}"><div class="th" aria-hidden="true">${th}</div><div class="list">${list.map(rowHtml).join("")}</div><span class="more" hidden></span></div></div>`;
   }
 
   function voteHtml() {
@@ -93,8 +123,8 @@
 
   function specHtml() {
     const s = window.SAMPLE_SPECTATORS || [];
-    return `<div class="spec"><b>Spectators</b>${s.map((p) => `<span class="sp"><img class="flag" src="${A}flags/${p.country.code}.svg" alt="${esc(p.country.name)}">
-      <img class="rk" src="${A}ranks/${p.rank.key}.svg" alt="${esc(p.rank.name)}"><span class="h">${p.honor}</span><span>${esc(p.name)}</span>${p.isAdmin ? '<span class="tag admin">Admin</span>' : ""}</span>`).join("")}
+    // same order as the table: (class area: distinction) · Honor · rank · flag · name · ADMIN
+    return `<div class="spec"><b>Spectators</b>${s.map((p) => `<span class="sp">${distList(p).slice(0, 1).map(distIcon).join("")}<span class="h">${p.honor}</span><img class="rk" src="${A}ranks/${p.rank.key}.svg" alt="${esc(p.rank.name)}" title="${esc(p.rank.name)}"><img class="flag" src="${A}flags/${p.country.code}.svg" alt="${esc(p.country.name)}" title="${esc(p.country.name)}"><span class="n">${esc(p.name)}</span>${p.isAdmin ? '<span class="tag admin">Admin</span>' : ""}</span>`).join("")}
       <span class="hint">Click a player for quick actions</span></div>`;
   }
 
@@ -145,6 +175,7 @@
           <span class="c-name"><b>${p.clanTag ? esc(p.clanTag) : ""}${esc(p.name)}</b>${p.isAdmin ? '<span class="tag admin">Admin</span>' : ""}</span>
           <span class="c-rank"><img src="${A}ranks/${p.rank.key}.svg" alt=""><span>${esc(p.rank.name)}</span></span>
           <span class="c-honor">Honor <b>${p.honor}</b></span>
+          ${distList(p).length ? `<span class="c-dist">${distList(p).map((d) => `<span style="color:${DIST[d.type].color}"><svg viewBox="0 0 24 24" aria-hidden="true">${DIST[d.type].svg}</svg>${esc(distShort(d))}</span>`).join("")}</span>` : ""}
         </div>
         ${t ? `<div class="lvl" title="Ranked level">
           <span class="lt"><small>Ranked</small><b>${lv ? "Level " + lv : "Unranked"}</b></span>
@@ -157,20 +188,37 @@
     </div>`;
   }
 
+  /* ---------- favorite server (saved to the launcher favorites of the signed-in account) ---------- */
+  const HEART_OUT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.3-9.2C1.4 8 3.6 4.5 7.1 4.5c2 0 3.6 1.1 4.9 2.8 1.3-1.7 2.9-2.8 4.9-2.8 3.5 0 5.7 3.5 4.4 6.8-1.8 4.6-9.3 9.2-9.3 9.2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>';
+  const HEART_FULL = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.3-9.2C1.4 8 3.6 4.5 7.1 4.5c2 0 3.6 1.1 4.9 2.8 1.3-1.7 2.9-2.8 4.9-2.8 3.5 0 5.7 3.5 4.4 6.8-1.8 4.6-9.3 9.2-9.3 9.2z" fill="currentColor"/></svg>';
+  state.favorite = new URLSearchParams(location.search).get("fav") === "1";
+  function renderFav() {
+    document.querySelectorAll("[data-fav]").forEach((b) => {
+      b.disabled = state.favorite;
+      b.classList.toggle("is-fav", state.favorite);
+      b.title = state.favorite ? "This server is in your launcher favorites" : "Add this server to your launcher favorites";
+      b.innerHTML = (state.favorite ? HEART_FULL : HEART_OUT) + (state.favorite ? "In favorites" : (b.dataset.fav === "short" ? "Add to favorites" : "Favorite server"));
+    });
+  }
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-fav]");
+    if (b && !state.favorite) { state.favorite = true; game.addFavoriteServer(state.match.address); renderFav(); }
+  });
+
   /* ---------- render ---------- */
   const root = document.getElementById("scoreboard");
   let lastOpen = null;
   function render() {
     const m = state.match;
     root.innerHTML = `
-      <div class="sb-head"><div class="sb-title"><img src="${A}icons/aao285-icon.svg" alt="">
+      <div class="sb-head"><div class="sb-title"><img src="${A}icons/aao285-logo.png" alt="AAO285">
         <div><b>${m.gameType} <i>|</i> ${m.map}</b><small>${m.server} · ${m.address}${m.honorEnabled ? " · Honor-enabled" : ""}</small></div></div>
         <div class="sb-time"><b>${m.timeLeft}</b><small>Round ${m.round} of ${m.rounds}</small></div></div>
       ${voteHtml()}${teamHtml("west")}${teamHtml("east")}${specHtml()}`;
     placeCard();
     lastOpen = state.openId;
-    const sel = state.openId && byId(state.openId);
-    document.getElementById("buddy").disabled = !sel || sel.isLocalPlayer;
+    updateMore();
+    renderFav();
   }
 
   // expand / collapse the report form in place, so the height animates
@@ -186,23 +234,41 @@
     send.disabled = true; send.textContent = "Pick a reason";
     if (state.reportOpen) {
       const card = root.querySelector(".card");
-      setTimeout(() => {   // flip up if the expanded card no longer fits
-        const r = card.getBoundingClientRect();
-        if (card.classList.contains("down") && r.bottom > window.innerHeight - 12) { card.classList.add("settled"); card.classList.replace("down", "up"); }
-      }, 220);
+      setTimeout(() => { card.classList.add("settled"); placeCard(); }, 220);   // re-place after the form opened
     }
   }
 
   // open downwards if the card fits below the row, otherwise upwards; never outside the screen
+  // The card is position: fixed (so the scrolling team list never clips it), placed next to the clicked row:
+  // below the row if it fits, otherwise above it; always kept inside the screen.
   function placeCard() {
     const card = root.querySelector(".card");
     if (!card) return;
-    const r = card.getBoundingClientRect();
-    if (r.bottom > window.innerHeight - 12) {
-      card.classList.replace("down", "up");
-      if (card.getBoundingClientRect().top < 12) card.classList.replace("up", "down");
-    }
+    const row = root.querySelector(".row.is-open");
+    const rr = row.getBoundingClientRect(), rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+    const h = card.offsetHeight, w = card.offsetWidth, m = 8;
+    let left = Math.min(rr.left + (window.innerWidth <= 1100 ? 6 : 9.375) * rem, window.innerWidth - w - m);
+    let top = rr.bottom + 4, up = false;
+    if (top + h > window.innerHeight - m) { top = rr.top - 4 - h; up = true; }
+    if (top < m) { top = Math.max(m, window.innerHeight - m - h); up = false; }
+    card.style.left = left + "px"; card.style.top = top + "px";
+    card.classList.toggle("up", up); card.classList.toggle("down", !up);
   }
+  window.addEventListener("resize", placeCard);
+  // "N more" hint at the bottom of a team list that has rows below the visible part
+  function updateMore() {
+    root.querySelectorAll(".rows").forEach((box) => {
+      const list = box.querySelector(".list"), hint = box.querySelector(".more");
+      if (!list || !hint) return;
+      const rowH = (list.querySelector(".slot") || {}).offsetHeight || 1;
+      const below = Math.round((list.scrollHeight - list.clientHeight - list.scrollTop) / rowH);
+      hint.hidden = below < 1; hint.textContent = "\u25BE " + below + (below === 1 ? " more player below" : " more players below");
+    });
+  }
+  window.addEventListener("resize", updateMore);
+  root.addEventListener("scroll", updateMore, true);
+  // scrolling a team list closes the player card (the row moves away from it)
+  root.addEventListener("scroll", (e) => { if (state.openId && e.target.classList && e.target.classList.contains("list")) { state.openId = null; state.reportOpen = false; render(); } }, true);
 
   /* ---------- events ---------- */
   root.addEventListener("click", (e) => {
@@ -283,9 +349,8 @@
       const mine = state.slot === s.id;
       const occName = mine ? me.name : (s.player === me.name ? null : s.player);
       const p = occName && who(occName);
-      const lead = s.lead === "SL" ? `<span title="Squad leader"><img src="${A}icons/role-squad-leader.svg" alt=""></span>`
-                 : s.lead === "FTL" ? `<span title="Fireteam leader"><img src="${A}icons/role-fireteam-leader.svg" alt=""></span>` : '<span class="empty"></span>';
-      const occ = p ? `<span class="occ"><img src="${A}ranks/${p.rank.key}.svg" alt="${esc(p.rank.name)}"><span class="n">${esc(p.name)}</span><span class="h">${p.honor}</span></span>`
+      const lead = posBox(s.lead);
+      const occ = p ? `<span class="occ"><img src="${A}ranks/${p.rank.key}.svg" alt="${esc(p.rank.name)}"><img class="flag" src="${A}flags/${p.country.code}.svg" alt="${esc(p.country.name)}" title="${esc(p.country.name)}"><span class="n">${esc(p.name)}</span><span class="h">${p.honor}</span></span>`
                     : `<span class="occ open">Open slot</span>`;
       const act = mine ? '<span class="act mine">Your slot</span>'
                 : occName ? '<span class="act">Taken</span>'
@@ -299,6 +364,7 @@
     wcRoot.innerHTML = `
       <section class="panel wc-board" aria-label="Squad slots">
         <div class="wc-top"><h2>Weapon class</h2><span>${esc(state.match.teams[sq.team].name)} · ${esc(sq.squad)}</span></div>
+        <div class="wc-th" aria-hidden="true"><span></span><span>Class</span><span>Player</span><span></span></div>
         ${unit(sq.units[0])}<div class="units">${sq.units.slice(1).map(unit).join("")}</div>
       </section>
       <div class="wc-side">
@@ -329,16 +395,27 @@
     return `<svg viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="tb${team}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${g[0]}"/><stop offset="1" stop-color="${g[1]}"/></linearGradient></defs>
       <polygon points="18,8 82,8 92,18 92,82 82,92 18,92 8,82 8,18" fill="url(#tb${team})" stroke="rgba(243,236,217,0.6)" stroke-width="2.5"/>
       <path d="M28 58L50 40L72 58V68L50 50L28 68Z" fill="#f3ecd9"/><path d="M28 42L50 24L72 42V50L50 32L28 50Z" fill="#f3ecd9" opacity="0.6"/></svg>`; };
-  state.myTeam = "west";
+  state.myTeam = new URLSearchParams(location.search).get("team") === "none" ? null : "west";   // demo: ?team=none = not on a team yet
   function renderTeam() {
-    const max = window.SAMPLE_TEAMS_MAX || 8;
+    const max = window.SAMPLE_TEAMS_MAX || 14;
+    const q = new URLSearchParams(location.search);
+    const fullTeam = q.get("full");                      // demo: ?full=east shows the "Team full" state
+    const cnt = (team) => fullTeam === team ? max : state.players.filter((p) => p.team === team).length;
     const card = (team) => {
-      const t = state.match.teams[team], list = state.players.filter((p) => p.team === team), mine = state.myTeam === team, full = list.length >= max && !mine;
+      const t = state.match.teams[team], list = state.players.filter((p) => p.team === team), n = cnt(team);
+      const mine = state.myTeam === team, full = n >= max && !mine;
+      const other = team === "west" ? "east" : "west", switching = state.myTeam === other;
+      // Join is ALWAYS there, like the original; its state tells what happens
+      const btn = mine ? `<button type="button" class="aa-btn join is-joined" disabled>\u2713 Joined</button>`
+                : full ? `<button type="button" class="aa-btn join" disabled title="${n} / ${max} players">Team full</button>`
+                : `<button type="button" class="aa-btn join is-on" data-join="${team}">${switching ? "Switch to " + t.name : "Join " + t.name}</button>`;
+      const balance = !mine && !full && n > cnt(other) ? `<span class="tnote">This team has more players. The server may move you back to balance.</span>` : "";
       return `<section class="panel tcard ${team} ${mine ? "is-mine" : ""}">
-        <div class="th2">${SQ_BADGE(team)}<div><b>${t.name}</b><small><i>${list.length} / ${max}</i> players · ${t.roundsWon} rounds won</small></div></div>
+        <div class="th2">${SQ_BADGE(team)}<div><b>${t.name}</b><small><i>${n} / ${max}</i> players · <i>${t.roundsWon}</i> rounds won</small></div>
+          ${mine ? '<span class="you-here">Your team</span>' : ""}</div>
         <div class="well brief aa-scroll">${(window.SAMPLE_BRIEFING || []).map((p) => `<p>${p}</p>`).join("")}</div>
-        <div class="members">${list.map((p) => `<span>${p.clanTag ? esc(p.clanTag) : ""}${esc(p.name)}</span>`).join("")}</div>
-        <div class="tfoot">${mine ? '<span class="on">You are on this team</span>' : full ? '<span class="full">Team full</span>' : `<button type="button" class="aa-btn is-on" data-join="${team}">Join</button>`}</div>
+        <div class="members">${list.map((p) => `<span class="${p.isLocalPlayer ? "me" : ""}"><img class="rk" src="${A}ranks/${p.rank.key}.svg" alt=""><img class="flag" src="${A}flags/${p.country.code}.svg" alt="">${p.clanTag ? esc(p.clanTag) : ""}${esc(p.name)}</span>`).join("") || '<span class="none">No players yet</span>'}</div>
+        <div class="tfoot">${balance}${btn}</div>
       </section>`;
     };
     document.getElementById("view-team").innerHTML = `<div class="ts"><div class="ts-cards">${card("west")}${card("east")}</div>
@@ -377,7 +454,7 @@
     const kv = (a, b) => `<div class="kv"><span>${esc(a)}</span><span>${b}</span></div>`;
     document.getElementById("view-info").innerHTML = `<section class="panel pv si aa-scroll">
       <div class="si-head"><div class="id"><img src="${A}flags/${s.country}.svg" alt=""><div><h2>${esc(s.name)}</h2><span class="addr">${esc(s.address)}</span></div></div>
-        <div class="btns"><button type="button" class="aa-btn" data-act-info="copy">Copy address</button><button type="button" class="aa-btn" data-act-info="fav">Add to favorites</button></div></div>
+        <div class="btns"><button type="button" class="aa-btn" data-act-info="copy">Copy address</button><button type="button" class="aa-btn fav-btn" data-fav="short"></button></div></div>
       <div class="well motd">${esc(s.motd)}</div>
       <div class="tiles" style="grid-template-columns:repeat(5,minmax(0,1fr))">
         <div class="tile"><small>Map</small><b>${esc(m.map)}</b></div><div class="tile"><small>Round</small><b>${m.round} / ${m.rounds}</b></div>
@@ -387,6 +464,7 @@
       <div class="si-cols"><div><span class="lab">Server rules</span>${s.rules.map((r) => kv(r[0], esc(r[1]))).join("")}</div>
         <div><span class="lab">Server</span>${s.details.map((r) => kv(r[0], r[0] === "Admins online" ? esc(r[1]) + ' <span class="tag admin" style="margin-left:6px">Admin</span>' : esc(r[1]))).join("")}</div></div>
     </section>`;
+    renderFav();
   }
 
   /* ---------- MATCH STATS ---------- */
@@ -422,8 +500,9 @@
         ${def("Enemy", "+10 for each enemy neutralized.")}${def("KIA", "−10 each time you are killed in action.")}
         ${def("ROE", "Penalty for hurting teammates or civilians. Around −400 gets you kicked.")}${def("Ping", "Your connection to the server in milliseconds.")}</section>
       <section class="panel"><span class="lab">Icons</span>
-        ${leg(box(ico("role-squad-leader.svg")), "Squad leader")}${leg(box(ico("role-fireteam-leader.svg")), "Fireteam leader")}${leg(box("R"), "Rifleman")}
+        ${leg(box(ico("pos-squad-leader.svg")), "Squad leader")}${leg(box(ico("pos-fireteam-leader.svg")), "Fireteam leader")}${leg(box(ico("pos-member.svg")), "Fireteam member")}${leg('<span class="cls"><b class="ft">A</b></span>', "Fireteam (A to D)")}${leg(box("R"), "Rifleman")}
         ${leg(box("AR"), "Automatic rifleman")}${leg(box("S"), "Sniper")}${leg(box(ico("role-medic.svg")), "Medic")}
+        ${DIST_ORDER.map((k) => leg(`<span class="cls">${distIcon({ type: k })}</span>`, DIST[k].name)).join("")}
         ${leg('<span class="tag admin">Admin</span>', "Server admin")}${leg('<span class="voice speaking">' + ICON_SPEAK + "</span>", "Speaking")}
         ${leg('<span class="voice muted">' + ICON_MUTED + "<b>Muted</b></span>", "Muted by you")}${leg('<span style="color:var(--sage-dim);padding-left:6px">✕</span>', "Killed this round")}</section>
       <section class="panel"><span class="lab">Ranks (aao285.gg)</span>
@@ -486,7 +565,8 @@
     requestMedic: (on) => console.log("[game] request medic", on),
     setLoadout: (n) => console.log("[game] loadout set", n),
     joinTeam: (t) => console.log("[game] join team", t),
-    spectate: () => console.log("[game] spectate")
+    spectate: () => console.log("[game] spectate"),
+    addFavoriteServer: (address) => console.log("[launcher] add favorite server", address)
   };
   const api = window.aaoApi || { sendReport: (payload) => console.log("[api] report", payload) };
 

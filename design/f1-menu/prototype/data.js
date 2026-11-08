@@ -23,6 +23,8 @@ window.SAMPLE_PLAYERS = [
  {
   "id": "w0",
   "name": "H.Blacksmith",
+  "fireteam": "SL",
+  "distinctions": [{ "type": "army" }],
   "clanTag": null,
   "team": "west",
   "honor": 77,
@@ -59,6 +61,8 @@ window.SAMPLE_PLAYERS = [
  {
   "id": "w1",
   "name": ".YOshii^",
+  "fireteam": "A",
+  "distinctions": [{ "type": "tournament", "label": "Winter Cup 2026" }],
   "clanTag": null,
   "team": "west",
   "honor": 102,
@@ -95,6 +99,8 @@ window.SAMPLE_PLAYERS = [
  {
   "id": "w2",
   "name": "zibi",
+  "fireteam": "A",
+  "distinctions": [{ "type": "staff", "label": "Founder" }],
   "clanTag": null,
   "team": "west",
   "honor": 32,
@@ -131,6 +137,7 @@ window.SAMPLE_PLAYERS = [
  {
   "id": "w3",
   "name": ".Bart^",
+  "fireteam": "B",
   "clanTag": null,
   "team": "west",
   "honor": 108,
@@ -167,6 +174,7 @@ window.SAMPLE_PLAYERS = [
  {
   "id": "w4",
   "name": "Showtime",
+  "fireteam": "A",
   "clanTag": null,
   "team": "west",
   "honor": 80,
@@ -203,6 +211,7 @@ window.SAMPLE_PLAYERS = [
  {
   "id": "w5",
   "name": "GrzesiX",
+  "fireteam": "B",
   "clanTag": null,
   "team": "west",
   "honor": 76,
@@ -239,6 +248,7 @@ window.SAMPLE_PLAYERS = [
  {
   "id": "w6",
   "name": "xgamma",
+  "fireteam": "C",
   "clanTag": null,
   "team": "west",
   "honor": 74,
@@ -275,6 +285,7 @@ window.SAMPLE_PLAYERS = [
  {
   "id": "w7",
   "name": "TokyoBayCruise",
+  "fireteam": "C",
   "clanTag": "[HT]",
   "team": "west",
   "honor": 110,
@@ -311,6 +322,8 @@ window.SAMPLE_PLAYERS = [
  {
   "id": "e0",
   "name": "pr0patrio^-Xan-[PL]",
+  "fireteam": "SL",
+  "distinctions": [{ "type": "army" }, { "type": "supporter" }],
   "clanTag": null,
   "team": "east",
   "honor": 110,
@@ -347,6 +360,7 @@ window.SAMPLE_PLAYERS = [
  {
   "id": "e1",
   "name": "BMX=BRU$$ELS",
+  "fireteam": "A",
   "clanTag": null,
   "team": "east",
   "honor": 101,
@@ -383,6 +397,8 @@ window.SAMPLE_PLAYERS = [
  {
   "id": "e2",
   "name": "motard",
+  "fireteam": "A",
+  "distinctions": [{ "type": "supporter" }],
   "clanTag": null,
   "team": "east",
   "honor": 47,
@@ -419,6 +435,8 @@ window.SAMPLE_PLAYERS = [
  {
   "id": "e3",
   "name": "madstoner",
+  "fireteam": "B",
+  "distinctions": [{ "type": "tournament", "label": "AAO285 Open #1" }, { "type": "supporter" }],
   "clanTag": "[AAT]",
   "team": "east",
   "honor": 93,
@@ -455,6 +473,7 @@ window.SAMPLE_PLAYERS = [
  {
   "id": "e4",
   "name": "Antibiotics",
+  "fireteam": "B",
   "clanTag": null,
   "team": "east",
   "honor": 62,
@@ -491,6 +510,7 @@ window.SAMPLE_PLAYERS = [
  {
   "id": "e5",
   "name": "watnc.star",
+  "fireteam": "A",
   "clanTag": null,
   "team": "east",
   "honor": 28,
@@ -527,6 +547,7 @@ window.SAMPLE_PLAYERS = [
  {
   "id": "e6",
   "name": "HiTsi[FIN]",
+  "fireteam": "B",
   "clanTag": null,
   "team": "east",
   "honor": 43,
@@ -563,6 +584,7 @@ window.SAMPLE_PLAYERS = [
  {
   "id": "e7",
   "name": "NiaGaRaZe",
+  "fireteam": "A",
   "clanTag": null,
   "team": "east",
   "honor": 24,
@@ -599,7 +621,7 @@ window.SAMPLE_PLAYERS = [
 ];
 
 window.SAMPLE_SPECTATORS = [
- { "id": "s0", "name": "-=LGC=-Milo", "honor": 107, "rank": { "key": "cpt", "name": "Captain" }, "country": { "code": "de", "name": "Germany" }, "isAdmin": true },
+ { "id": "s0", "name": "-=LGC=-Milo", "distinctions": [{ "type": "staff", "label": "Moderator" }], "honor": 107, "rank": { "key": "cpt", "name": "Captain" }, "country": { "code": "de", "name": "Germany" }, "isAdmin": true },
  { "id": "s1", "name": ".NOOB^", "honor": 75, "rank": { "key": "ssg", "name": "Staff Sergeant" }, "country": { "code": "pl", "name": "Poland" }, "isAdmin": false }
 ];
 
@@ -638,7 +660,7 @@ window.SAMPLE_BRIEFING = [
  "<b>2. MISSION:</b> A squad from the 172nd Sep. Infantry BDE must conduct an assault to take and hold objectives cargo ALPHA and BRAVO. Once objectives are captured wait for arrival of friendly reinforcements to transport cargo.",
  "<b>3. GENERAL INSTRUCTIONS:</b> Follow your squad leader, stay with your fireteam, mind your ROE."
 ];
-window.SAMPLE_TEAMS_MAX = 8;
+window.SAMPLE_TEAMS_MAX = 14;
 window.SAMPLE_MAP = {
  "name": "Urban Assault", "image": "../assets/maps/ua-overhead.jpg", "gridX": [10, 20, 30, 40, 50, 60, 70], "gridY": [130, 120, 110, 100, 90, 80, 70],
  "objectives": [

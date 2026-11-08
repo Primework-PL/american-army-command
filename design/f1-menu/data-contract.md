@@ -53,3 +53,15 @@ Actions: select slot, request medic, set loadout: the same calls the original sc
 - Match stats: time played / alive, rounds, survived and won / lost, objectives captured, deaths while capturing,
   grenades thrown / hit, shots fired / hit per weapon group.
 - Help: static texts + rank ladder (`ranks.json`, from aao285.gg).
+
+## Favorite server
+
+- `isFavorite` for the current server address: read from the signed-in account's launcher favorites when the menu opens.
+- Action `addFavoriteServer(address)`: adds the server to that list (aao285.gg API), the launcher server browser shows it under Favorites.
+  After success the button turns grey "In favorites". If the player is not signed in, hide the button.
+
+## Distinctions (NEW, aao285.gg account)
+
+`distinctions: [{ type: "staff" | "army" | "tournament" | "supporter", label?: string }]` per player.
+`staff.label` = role (Founder, Moderator…), `tournament.label` = event name (one entry per won tournament). `army` is set only by staff after verification.
+Missing or empty → no icon. Unknown type → ignore.
