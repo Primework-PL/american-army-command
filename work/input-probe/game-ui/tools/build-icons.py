@@ -2,7 +2,7 @@
 in the build environment), plus the AAO285 logo and the team row fade. Output: build/type/Icon*.tga and AAOIcons.uc.
 Ids (AAOIcons.Draw): 0 squad leader (3 chevrons), 1 fireteam leader (2), 2 member (1), 3 staff star, 4 U.S. Army
 dog tag, 5 tournament trophy, 6 supporter diamond, 7 veteran laurel, 8 heart outline, 9 heart filled, 10 logo,
-11 row fade (white, alpha 1 -> 0 over 60 % of the width, tinted by the caller), 12 speaker, 13 speaker muted."""
+11 row fade (white, alpha 1 -> 0 over 60 % of the width, tinted by the caller), 12 speaker, 13 speaker muted, 14 padlock."""
 from pathlib import Path
 import subprocess, tempfile, re, os
 from PIL import Image
@@ -33,6 +33,8 @@ svgs = [
  None, None,
  f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16">{SPK}<path d="M10.3 5.6C11.2 6.6 11.2 9.4 10.3 10.4M12.3 3.8C14.3 5.8 14.3 10.2 12.3 12.2" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round"/></svg>',
  f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16">{SPK}<path d="M10.5 6L14.5 10M14.5 6L10.5 10" fill="none" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round"/></svg>',
+ # 14 padlock (owner 8 Nov: locked Weapon class slots must say so clearly), white, tinted by the caller
+ '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M7.5 10.5V7.8a4.5 4.5 0 0 1 9 0v2.7" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/><path fill-rule="evenodd" d="M6 10.5h12a1.5 1.5 0 0 1 1.5 1.5v7.5A1.5 1.5 0 0 1 18 21H6a1.5 1.5 0 0 1-1.5-1.5V12A1.5 1.5 0 0 1 6 10.5zM12 13.6a1.6 1.6 0 0 0-.8 3v1.9h1.6v-1.9a1.6 1.6 0 0 0-.8-3z" fill="#ffffff"/></svg>',
 ]
 SIZE = 64
 tmp = Path(tempfile.mkdtemp())

@@ -1810,7 +1810,8 @@ function DrawRankA(Canvas C, PlayerReplicationInfo P, float X, float Y, float S)
 function LayoutColumns(float X, float W)
 {
  local int I;
- local float Gap, Fixed;
+ local float Gap, Fixed, FrSum, Unit;
+ local float Fr[12];
  if (bW1100)
  {
   ColWid[0]=1; ColWid[1]=7.4; ColWid[2]=2.7; ColWid[3]=1.5; ColWid[5]=2.9; ColWid[6]=2.9; ColWid[7]=2.9; ColWid[8]=2.9; ColWid[9]=2.7; ColWid[10]=2.9; ColWid[11]=2.5; Gap=0.4;
@@ -1820,12 +1821,24 @@ function LayoutColumns(float X, float W)
   ColWid[0]=1.125; ColWid[1]=8.6; ColWid[2]=2.9; ColWid[3]=1.625; ColWid[5]=3.875; ColWid[6]=3.875; ColWid[7]=3.875; ColWid[8]=3.875; ColWid[9]=3.375; ColWid[10]=3.625; ColWid[11]=3.125; Gap=0.625;
  }
  X += RM(0.625); W -= RM(0.625) + RM(0.75);
- Fixed = 0;
- for (I = 0; I < 12; I++) if (I != 4) { ColW[I] = RM(ColWid[I]); Fixed += ColW[I]; }
- ColW[4] = FMax(RM(4), W - Fixed - 11 * RM(Gap));
+ // owner 8 Nov (screenshots at 800x600 and 1920x1080, "like the old version"): class / honor / rank stay in rem, the player
+ // column and the number columns share the rest like the original AA table: player 2.3, Score / Goals / Leader / Enemy 1,
+ // KIA .55, ROE .58, Ping .70 (measured on both screenshots, same ratios); numbers centred under their headers.
+ Fr[4]=2.3; Fr[5]=1; Fr[6]=1; Fr[7]=1; Fr[8]=1; Fr[9]=0.55; Fr[10]=0.58; Fr[11]=0.70;
+ if (FFA()) { Fr[4]=2.9; Fr[9]=0; Fr[10]=0; }
+ Fixed = 0; FrSum = 0;
+ for (I = 0; I < 4; I++) { ColW[I] = RM(ColWid[I]); Fixed += ColW[I]; }
+ for (I = 4; I < 12; I++) FrSum += Fr[I];
+ Unit = FMax(RM(1), (W - Fixed - 11 * RM(Gap)) / FrSum);
+ for (I = 4; I < 12; I++) ColW[I] = Unit * Fr[I];
  for (I = 0; I < 12; I++) { ColX[I] = X; X += ColW[I] + RM(Gap); }
 }
 function float ColR(int I) { return ColX[I] + ColW[I]; }
+// text centred in column I (number columns and their headers)
+function DAM(Canvas C, string S, int I, float Y, float H, int Face, color Col, optional float Mul, optional float TrackEm)
+{
+ DAC(C, S, ColX[I] + (ColW[I] - WA(S, Face, Mul, TrackEm)) / 2, Y, H, Face, Col, Mul, TrackEm);
+}
 
 function float TeamStripH() { if (bH820) return RM(1.9); return RM(2.25); }
 function float HeadBarH() { if (bH820) return RM(1.4); return RM(1.625); }
@@ -1880,21 +1893,21 @@ function DrawTeamA(Canvas C, float X, float Y, float W, float H, int Team, strin
  DAC(C, "PLAYER", ColX[4], FY, HeadBarH(), 22, cColHead, 1, ColTrack());
  if (bAll)
  {
-  DAR(C, "KILLS", ColR(5), FY, HeadBarH(), 22, cColHead, 1, ColTrack());
-  DAR(C, "DEATHS", ColR(6), FY, HeadBarH(), 22, cColHead, 1, ColTrack());
-  DAR(C, "K/D", ColR(7), FY, HeadBarH(), 22, cColHead, 1, ColTrack());
-  DAR(C, "SCORE", ColR(8), FY, HeadBarH(), 22, cColHead, 1, ColTrack());
+  DAM(C, "KILLS", 5, FY, HeadBarH(), 22, cColHead, 1, ColTrack());
+  DAM(C, "DEATHS", 6, FY, HeadBarH(), 22, cColHead, 1, ColTrack());
+  DAM(C, "K/D", 7, FY, HeadBarH(), 22, cColHead, 1, ColTrack());
+  DAM(C, "SCORE", 8, FY, HeadBarH(), 22, cColHead, 1, ColTrack());
  }
  else
  {
-  DAR(C, "SCORE", ColR(5), FY, HeadBarH(), 22, cColHead, 1, ColTrack());
-  DAR(C, "GOALS", ColR(6), FY, HeadBarH(), 22, cColHead, 1, ColTrack());
-  DAR(C, "LEADER", ColR(7), FY, HeadBarH(), 22, cColHead, 1, ColTrack());
-  DAR(C, "ENEMY", ColR(8), FY, HeadBarH(), 22, cColHead, 1, ColTrack());
-  DAR(C, "KIA", ColR(9), FY, HeadBarH(), 22, cColHead, 1, ColTrack());
-  DAR(C, "ROE", ColR(10), FY, HeadBarH(), 22, cColHead, 1, ColTrack());
+  DAM(C, "SCORE", 5, FY, HeadBarH(), 22, cColHead, 1, ColTrack());
+  DAM(C, "GOALS", 6, FY, HeadBarH(), 22, cColHead, 1, ColTrack());
+  DAM(C, "LEADER", 7, FY, HeadBarH(), 22, cColHead, 1, ColTrack());
+  DAM(C, "ENEMY", 8, FY, HeadBarH(), 22, cColHead, 1, ColTrack());
+  DAM(C, "KIA", 9, FY, HeadBarH(), 22, cColHead, 1, ColTrack());
+  DAM(C, "ROE", 10, FY, HeadBarH(), 22, cColHead, 1, ColTrack());
  }
- DAR(C, "PING", ColR(11), FY, HeadBarH(), 22, cColHead, 1, ColTrack());
+ DAM(C, "PING", 11, FY, HeadBarH(), 22, cColHead, 1, ColTrack());
  // rows
  RowH = RowHA();
  ListT = Y + HeadBarH() + 1;
@@ -1951,22 +1964,22 @@ function DrawTeamA(Canvas C, float X, float Y, float W, float H, int Team, strin
   NumInk = RGBA(201,220,192,255);
   if (bAll)
   {
-   DAR(C, CountText(KillCount(P)), ColR(5), RowY, RowH, 24, NumInk, RowMul());
-   DAR(C, CountText(DeathCount(P)), ColR(6), RowY, RowH, 24, NumInk, RowMul());
-   DAR(C, KD(KillCount(P), DeathCount(P)), ColR(7), RowY, RowH, 24, NumInk, RowMul());
-   DAR(C, string(P.Score_Total), ColR(8), RowY, RowH, 25, NumColor(P.Score_Total, cText), RowMul());
+   DAM(C, CountText(KillCount(P)), 5, RowY, RowH, 24, NumInk, RowMul());
+   DAM(C, CountText(DeathCount(P)), 6, RowY, RowH, 24, NumInk, RowMul());
+   DAM(C, KD(KillCount(P), DeathCount(P)), 7, RowY, RowH, 24, NumInk, RowMul());
+   DAM(C, string(P.Score_Total), 8, RowY, RowH, 25, NumColor(P.Score_Total, cText), RowMul());
   }
   else
   {
-   DAR(C, string(P.Score_Total), ColR(5), RowY, RowH, 25, NumColor(P.Score_Total, cText), RowMul());
-   DAR(C, string(P.Score_Objectives), ColR(6), RowY, RowH, 24, NumColor(P.Score_Objectives, NumInk), RowMul());
-   DAR(C, string(P.Score_Leadership), ColR(7), RowY, RowH, 24, NumColor(P.Score_Leadership, NumInk), RowMul());
-   DAR(C, string(P.Score_Kills), ColR(8), RowY, RowH, 24, NumColor(P.Score_Kills, NumInk), RowMul());
-   DAR(C, string(P.Score_Deaths), ColR(9), RowY, RowH, 24, NumColor(P.Score_Deaths, NumInk), RowMul());
-   DAR(C, string(P.Score_ROE), ColR(10), RowY, RowH, 24, NumColor(P.Score_ROE, NumInk), RowMul());
+   DAM(C, string(P.Score_Total), 5, RowY, RowH, 25, NumColor(P.Score_Total, cText), RowMul());
+   DAM(C, string(P.Score_Objectives), 6, RowY, RowH, 24, NumColor(P.Score_Objectives, NumInk), RowMul());
+   DAM(C, string(P.Score_Leadership), 7, RowY, RowH, 24, NumColor(P.Score_Leadership, NumInk), RowMul());
+   DAM(C, string(P.Score_Kills), 8, RowY, RowH, 24, NumColor(P.Score_Kills, NumInk), RowMul());
+   DAM(C, string(P.Score_Deaths), 9, RowY, RowH, 24, NumColor(P.Score_Deaths, NumInk), RowMul());
+   DAM(C, string(P.Score_ROE), 10, RowY, RowH, 24, NumColor(P.Score_ROE, NumInk), RowMul());
   }
   DrawingDeadRow = false;
-  DAR(C, string(int(P.Ping) * 4), ColR(11), RowY, RowH, 24, PingColor(int(P.Ping) * 4), RowMul());
+  DAM(C, string(int(P.Ping) * 4), 11, RowY, RowH, 24, PingColor(int(P.Ping) * 4), RowMul());
   if (NumRows < 64)
   {
    RowTop[NumRows] = RowY; RowBottom[NumRows] = RowY + RowH; RowPRI[NumRows] = P;
@@ -2469,6 +2482,13 @@ function DrawUnitRowA(Canvas Canvas, int I, float X, float Y, float W, float HT,
   L.Buttons[I].bWrapCaption = false;
  }
  L.DrawButtons(Canvas, PI, I, X, Y, CL, CW);
+ // locked slot (owner 8 Nov: "a padlock on every locked one"): the row is dimmed and the disabled button carries a padlock
+ if (I < L.Buttons.Length && L.Buttons[I] != None && L.Buttons[I].bVisible && L.Buttons[I].MenuState == MSAT_Disabled)
+ {
+  Box(Canvas, RowX, Y + 1, L.Buttons[I].ActualLeft() - RowX - 2, HT - 2, RGBA(6,10,9,110));
+  BS = FMin(L.Buttons[I].ActualHeight() * 0.62, RM(1.1));
+  class'AAOIcons'.static.Draw(Canvas, 14, L.Buttons[I].ActualLeft() + RM(0.55), L.Buttons[I].ActualTop() + (L.Buttons[I].ActualHeight() - BS) / 2, BS, BS, RGBA(217,177,52,230), true);
+ }
 }
 // bottom bar surface + "T Say  Y Team say" key hints (hidden on narrow screens like the prototype)
 function DrawFooterA(Canvas C, float X, float Y, float W, float H)
