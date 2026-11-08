@@ -3,6 +3,18 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-08 [MAC] 16:45: native voice server side LIVE (d8746f2); Dev stopped; V key waits for the helper build
+
+- Owner 16:40: "zrob wszystko co bylo potrzebne z tym mikrofonem wgraj na serwery i zrob klawisz v"; Dev: "wylaczyc jak
+  nie jest uzywany ... testy trybow i konfiguracje na dev" (memory updated).
+- Deployed from the commit (VDS = parent blobs, checked): aa-server.mjs, game-ui-state.mjs, serve-isolated.py, voice.py,
+  gpu-init-worker.mjs, launcher.js, voice.mjs, voice.css (backup /root/backup-voice2-20261108-163431); package 89b13ec7...
+  (backup /root/backup-ingame-ui-20261108-163431). aac-score-preview (Dev) stopped first (0 players), then
+  aac-safe-restart aac-launcher --wait.
+- V key in ArmyOps.exe: the helper (desktop/native/aao285-run.cs --ptt) must be compiled; the MAC has no csc and the
+  download of a .NET SDK was refused by the permission check. **PC**: `cd desktop && npm run native`, commit
+  aao285-run.exe, desktop release 0.3.7 (main/preload/native-game changed too). Until then the app runs as before.
+
 ## 2026-11-08 [MAC] 16:35: team voice for the original ArmyOps.exe (d8746f2) - committed, NOT deployed; PC: rebuild the helper
 
 Owner 14:40: "bierz sie za podlaczenie glosu do oryginalnej armyops.exe". Voice audio already worked with the native game
