@@ -48,12 +48,12 @@ Status: LIVE (task 41, DEVICE-LOG [MAC] 20:00).
 
 **8 Nov 09:15 (owner: "no to wdrazamy go zrob go live chcemy zobaczyc jak wyglada"):** deploy the design_8 in-game menu live. Plan: rsync
 work/input-probe from main (dry run first), deploy-ingame-ui.sh 621a656f... --enable pl1,pl2,dm (safe restart waits for 0 players),
-join test on play. Status: deploying.
+join test on play. Status: LIVE 09:17 (DEVICE-LOG [MAC] 09:20); waits for the owner's look in game.
 
 **8 Nov 03:15 (owner, archive aao285-f1-menu_8):** in-game menu exactly like design_8 at every resolution, all tabs, "pracuj do
 rana". Status 06:00: BUILT and tested at 12 resolutions (DEVICE-LOG [MAC] 06:00), review page
 https://claude.ai/artifact/CRJjgWpLrqCwhqEKYULTHn ; package staged (/root/stage-skin-AAO285UI.u), NOT deployed: pl1/pl2/DM run
-the stock scoreboard (AAC_GAME_UI=0). **Waits for the owner: look + "deploy" -> deploy/vds/deploy-ingame-ui.sh (steps in the log).**
+the stock scoreboard (AAC_GAME_UI=0). Deployed 8 Nov 09:15.
 
 **16:30 (7 Nov, owner):** (1) Discord channel names without the dash after the emoji ("looks better"); (2) nicer roles
 with badges; (3) Sign in with Discord enabled on play (needs the OAuth client secret from the owner); (4) registration

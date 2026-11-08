@@ -3,6 +3,24 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-08 [MAC] 09:20: in-game menu design_8 LIVE on Public (pl1), Coop (pl2) and Deathmatch
+
+- Owner 09:15: "no to wdrazamy go zrob go live chcemy zobaczyc jak wyglada".
+- Code: dry-run rsync of the git-tracked work/input-probe first; every differing file on the VDS was an OLDER git version
+  (checked by blob hash, no VDS-only hotfix), then rsync + chown aac. Note: matchmaking.py on disk is newer than the running
+  launcher process (takes effect at the next aac-launcher restart; tested code from main).
+- `deploy-ingame-ui.sh 621a656f... --enable pl1,pl2,dm` at 0 players: backup /root/backup-ingame-ui-20261108-091536
+  (AAO285UI.u, files.json, raw-files.json, pac-manifest.json), package 22,441,575 B installed, pl1/pl2 env + DM drop-in
+  AAC_GAME_UI=1, safe restart 09:15:37. pl1 Urban_Assault and pl2 (Coop) SFSnakePlain start with AAO285UI.AAOGame; all
+  four servers listed again by 09:17. Served files.json / pac-manifest / package sha256 and gpu-init-worker.mjs = main.
+- Deathmatch runs from its own copy /opt/aac/dm-preview (aa-server.mjs there is NOT a git version, hand-made 6 Nov) with
+  the stock game class: new skin shows, but AAOGameState (flags, tiers, team max) does not reach DM clients. Left as is.
+- Not tested on production: a signed-in join (no test accounts on production) = the owner's look now. Coop on AAOGame
+  is new (was GameTeamObjective): watch bots / coop flow on the first game.
+- Rollback: copy the backup files back to /opt/aac/game-root (raw-files/System/AAO285UI.u + the three json), set
+  AAC_GAME_UI=0 in /opt/aac/servers/pl1.env, pl2.env and the DM drop-in score.conf, daemon-reload,
+  `/opt/aac/bin/aac-safe-restart aac-game@pl1 aac-game@pl2 aac-dm-preview --wait`.
+
 ## 2026-11-08 [MAC] 06:00: in-game menu = design archive 8 (all resolutions 800x600..2560x1440), built + tested, staged, NOT deployed
 
 - Owner 03:15: archive aao285-f1-menu_7/_8 (design/f1-menu replaced by _8, commit 5d7ab4b): glass version, tab bar in the
