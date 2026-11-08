@@ -3,6 +3,24 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-08 [MAC] 17:45: F1 menu archive 9 built (Team, Map, Server info, Match stats, Help, Deathmatch) - committed, NOT deployed
+
+Owner 16:50 (archive 9) and 17:20 ("dalej nie zatrzymuj sie rob od razu deathmatch"). Commits 02004f6, 1ff0e90, a77d333:
+- Team (F3) stacked bands per PNG 11; Map / Server info (About AAO285, links, Discord, This server, rules / details from
+  AAOGameState.InfoRows) / Match stats (stock captions parsed) / Help per PNG 12-15.
+- Deathmatch: ranked Score (# place, Kills, Deaths, K/D, Streak), streak from aa-server's kill feed; Weapon class
+  cards (Select = "!r / !ar / !s", the ffa-mode choice); Join (F3). Team tab label JOIN on deathmatch.
+- Radio card moved above the HUD radar on the left (50 % height).
+- Package size trap found: same-size builds keep browser players on the old package ("version mismatch"); build.py
+  stamps a varying length, deploy-ingame-ui.sh refuses a same-size package (copy the new script to /root on deploy).
+- Local tests: classic + AAC_FFA=1 server, 1920x1080 and 800x600 (classic), screenshots in AAC-dev-scratch/skin-shots
+  (team2, info2, info800, dm2, cls1).
+- To go live (owner's OK): rsync aa-server.mjs, game-ui-state.mjs, gpu-init-worker.mjs, launcher.js from main; package
+  via deploy-ingame-ui.sh (new copy); safe restart. Deathmatch menu also needs the DM server on the repo code
+  (aac-dm-preview runs the old non-git copy /opt/aac/dm-preview): test on Dev first with AAC_FFA=1 (owner rule), then
+  point aac-dm-preview's WorkingDirectory at /opt/aac/repo/work/input-probe.
+- Co-op: proposal design/f1-menu/COOP-PROPOSAL.md (3 questions for the owner), not built.
+
 ## 2026-11-08 [PC2] 17:55: native ArmyOps.exe display test (MAC 16:30 step 2): window -> full screen HANGS, also on NVIDIA
 
 - Setup: PC2 (NVIDIA GeForce RTX 5060, Win11), original ArmyOps.exe from `C:\Users\User\AAO285\game-root` started by
