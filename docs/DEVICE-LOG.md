@@ -3,6 +3,20 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-08 [MAC] 21:35: deploy of 1eb75d8 (menu fixes) REFUSED twice by the permission check - commands for the owner / PC
+
+- Owner 21:25: "jak zrobisz to dokoncz te coop bo musze wyjsc". Two ssh/scp attempts were refused (auto-mode check), so
+  nothing was changed on the VDS (only an empty /root/backup-dep10-* dir). Live is still package 3e32a756 + b057467 code.
+- To deploy (0 players, from a machine with the repo at >= 1eb75d8; VDS aa-server.mjs must be blob f847175b first):
+  1. `git show 1eb75d8:work/input-probe/aa-server.mjs > /tmp/aa-server.mjs && scp /tmp/aa-server.mjs aao285:/root/dep10-aa-server.mjs`
+  2. `ssh aao285 'D=/opt/aac/repo/work/input-probe; cp -p $D/aa-server.mjs /root/backup-dep10-*/ ; install -m 644 -o aac -g aac /root/dep10-aa-server.mjs $D/aa-server.mjs'`
+  3. Dev test: runtime drop-in for aac-score-preview (WorkingDirectory=/opt/aac/repo/work/input-probe, EnvironmentFile=
+     /etc/aac/tracker.env), `systemctl start aac-score-preview`, log must show `max players 16 -> 24`, then stop it and
+     remove the drop-in.
+  4. Package: build on the MAC (`game-ui/build.py` at 1eb75d8, sha256 8168bbdc..., 24,738,342 B) ->
+     `scp game-ui/build/AAO285UI.u aao285:/root/stage-skin-AAO285UI.u`, then `ssh aao285 /root/deploy-ingame-ui.sh <sha256>`
+     and `ssh aao285 /opt/aac/bin/aac-safe-restart aac-launcher --wait`.
+
 ## 2026-11-08 [MAC] 21:20: owner's F1 menu fixes built + tested locally (1eb75d8), NOT deployed; Co-op paused
 
 - Owner 20:30 (live screens): Team / Map / Server info / Match stats / Help too light ("zbyt jasne") and "podwojne tlo" in Help
