@@ -3,6 +3,24 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-08 [LAPTOP] Third device set up; SSH key waits for the VDS
+
+- Owner: this is the third machine, name **LAPTOP** (CLAUDE.md "Devices", PROJECT-CONTEXT section 6, NOW.md "## LAPTOP").
+- Hardware/OS: Windows 11 Home 10.0.26200, hostname DESKTOP-MC8NS13, Windows user `User`, MSI MS-7B89, Ryzen 7 5700X
+  (8 cores), NVIDIA GeForce RTX 5060, 32 GB. No game root.
+- Installed: Node v22.20.0 (npm 11.6.2), Python 3.14.0 (as `python`/`py`; `python3` is the Microsoft Store alias),
+  git 2.53.0.windows.2. Repo `C:\Users\User\Projects\american-army-command`.
+- `npm install` OK. `npm test` on Windows: the global `core.autocrlf=true` breaks test-rank-icons.mjs (CRLF), so the
+  repo is set to `core.autocrlf=false` and checked out again. With a `python3` shim, 86 of 91 steps pass; the rest:
+  test-datastore.py, test-mail.py, test-matchmaking.py check POSIX file mode 0600 (always fails on Windows);
+  sync-play.py --check needs `PYTHONUTF8=1` (cp1250 default decode), then PASS; test-matchmaking-ui.mjs calls `python3`
+  itself (passes with the shim). Not code bugs, Windows environment only.
+- SSH: new key `~/.ssh/aac_server_ed25519`, comment `aao285-laptop`, fingerprint
+  SHA256:16iLcBh4dVk5s0Mf9H/JT2M5mojT/r5tnNMK0gkeFoY; `~/.ssh/config` hosts `aao285` (83.168.68.126) and `us.aao285`
+  (178.156.249.172), user root. **Waits:** MAC / owner adds this public key to `/root/.ssh/authorized_keys` on both:
+  `ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBvtUSNNM+6oulwUP+HqXD3N26Ra2QtlHvKP2galaV8+ aao285-laptop`
+- Nothing deployed or restarted from the LAPTOP.
+
 ## 2026-11-08 [MAC] 16:45: native voice server side LIVE (d8746f2); Dev stopped; V key waits for the helper build
 
 - Owner 16:40: "zrob wszystko co bylo potrzebne z tym mikrofonem wgraj na serwery i zrob klawisz v"; Dev: "wylaczyc jak

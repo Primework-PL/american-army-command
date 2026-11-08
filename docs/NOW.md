@@ -217,3 +217,9 @@ deploy/voice/install-livekit.sh (LiveKit release + SHA-256, keys into /etc/aac/v
 cause pinned to the D3D9 exclusive-device recreate; automation cannot enter exclusive full screen (no foreground right), so the
 variant tests (VSync / triple buffering / refresh / windowed path) need a hand on the PC - tomorrow with the owner. Workarounds
 live: resolution in the launcher, or Borderless mode.
+
+## LAPTOP
+
+**8 Nov 2026 (owner): set up the LAPTOP as the third device.** Status: done (DEVICE-LOG [LAPTOP] 8 Nov). Waits for the
+owner / MAC: add the public key `aao285-laptop` (DEVICE-LOG entry) to root@83.168.68.126 and root@178.156.249.172
+`authorized_keys`. No deploys or restarts from the LAPTOP without the owner's OK.

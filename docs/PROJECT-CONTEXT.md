@@ -26,7 +26,7 @@ Owner: **zibi** (account `zibi`, role owner, writes Polish). Brand: AAO285, aao2
 | Launcher / game | **play.aao285.gg** — repo `work/input-probe/launcher.html` + `launcher/*`, backend `work/input-probe/serve-isolated.py` (systemd `aac-launcher`, 127.0.0.1:8767) |
 | Admin console | **admin.aao285.gg** — `work/input-probe/admin.py` + `admin/` |
 | Game servers | `aa-server.mjs` under node, systemd `aac-game@pl1` (Official #1, Urban_Assault, UDP 1716) and `aac-game@pl2` (Coop #2, SF Snake Plain, UDP 1728: 1718/1719 are filtered on players' networks); match servers `mm1..` on demand; env `/opt/aac/servers/<id>.env` |
-| VDS | 83.168.68.126 (SkillHost), `ssh -i ~/.ssh/aac_server_ed25519 root@…` (MAC) / the PC key `aao285-PC-Konrad`; code `/opt/aac/repo/work/input-probe`, data `/opt/aac/repo/outputs` (all player data in the SQLite database `aac.db` since 5 Nov, datastore.py; only admin / mail / oauth configuration still JSON), game root `/opt/aac/game-root` (startup.wasm, raw-files, files.json, raw-files.json, pac-manifest.json) |
+| VDS | 83.168.68.126 (SkillHost), `ssh -i ~/.ssh/aac_server_ed25519 root@…` (MAC) / the PC key `aao285-PC-Konrad` / the LAPTOP key `aao285-laptop` (`ssh aao285`, added 8 Nov, waits for the VDS); code `/opt/aac/repo/work/input-probe`, data `/opt/aac/repo/outputs` (all player data in the SQLite database `aac.db` since 5 Nov, datastore.py; only admin / mail / oauth configuration still JSON), game root `/opt/aac/game-root` (startup.wasm, raw-files, files.json, raw-files.json, pac-manifest.json) |
 | Desktop app | repo `desktop/` (Electron); `desktop/native/` (ArmyOps.exe runner), `desktop/mac-runtime/` (Wine bundle), `desktop/xp/` (XP launcher, native Win32 + mbedTLS), `desktop/android/` (TWA) |
 | Downloads | `https://aao285.gg/downloads/` + update feed `latest.json` (per-platform versions + SHA-256; not in git) |
 | Engine translation | **MAC only**: Codex game root `/Users/pracaai/Documents/Codex/2026-10-30/lovable-plugin-lovable-openai-curated-remote-2/work/input-probe` (not git): seed untranslated addresses in `engine-extra/build.py` `pending=[`, `launch/build.py`, `d3d9drv/seeds.json`…, rebuild `startup.wasm` (`build-wasm.py`); tools in `~/Documents/AAC-dev-scratch` (advance-joins.sh, imm-fnptrs.py, join-timeline.mjs, duel.mjs, uscript/) |
@@ -100,12 +100,15 @@ tracker, server classes (Official / Authorized / Unauthorized / Modded; only the
 - No start page in the launcher (owner, 6 Nov): signed out = full-screen sign-in screen (like the original game's login
   window), signed in = Servers; every AAO285 logo opens aao285.gg.
 
-## 6. Working rules (both machines)
+## 6. Working rules (all machines: MAC, PC, LAPTOP)
+
+Third device since 8 Nov 2026: **LAPTOP** (Windows 11, user `User`, see CLAUDE.md "Devices"); same rules as the PC.
+
 
 - Session start: `git pull --rebase --autostash`, read this file and the top of `docs/DEVICE-LOG.md`.
 - `docs/NOW.md` = what each machine is doing right now (written before work starts, committed at once);
   `.claude/session-brief.mjs` prints it with git state and the previous session's last owner messages.
-- Commits end with `Device: MAC` / `Device: PC` then `Co-Authored-By: …`; log decisions/results/open tasks in DEVICE-LOG.
+- Commits end with `Device: MAC` / `Device: PC` / `Device: LAPTOP` then `Co-Authored-By: …`; log decisions/results/open tasks in DEVICE-LOG.
 - **Deploy only committed content from main**; before replacing a live file compare its md5 with the commit you expect
   (the other machine may have deployed something newer); back up to `/root/backup-*`; static files need no restart.
 - **Never restart with players online**: only `/opt/aac/bin/aac-safe-restart <units> [--wait]`. Restarting

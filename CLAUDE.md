@@ -15,18 +15,19 @@ Design source of truth: design/README.md (exported from the Claude design canvas
 
 ## Devices
 
-Work happens on two machines; GitHub is the shared state between them. Claude sessions on one machine do NOT see
+Work happens on three machines; GitHub is the shared state between them. Claude sessions on one machine do NOT see
 conversations from the other, only what is in git. Identify the machine at session start and use its name:
 
 | Name | Machine | How to recognise | Notes |
 |---|---|---|---|
 | **MAC** | MacBook, user `pracaai`, LAN 192.168.0.105 | platform darwin | Has the game root (`AAC_GAME_ROOT`, startup.wasm, raw-files/), Python, runs `serve-isolated.py` on 127.0.0.1:8767 |
 | **PC** | Windows 11 desktop, user `Konrad`, AMD RX 7900 XTX, 16 cores, 32 GB | platform win32 | Cursor + Claude, GitHub connected. No game root (no engine builds). Tests on production play.aao285.gg; SSH to the VDS with its own key; builds the Windows desktop app and the XP launcher |
+| **LAPTOP** | Windows 11 Home, hostname `DESKTOP-MC8NS13`, user `User`, MSI MS-7B89, Ryzen 7 5700X (8 cores), NVIDIA RTX 5060, 32 GB | platform win32 + Windows user `User` (the PC's user is `Konrad`) | Added 8 Nov 2026. Repo in `C:\Users\User\Projects\american-army-command` (`core.autocrlf=false` there). No game root. SSH key `~/.ssh/aac_server_ed25519` ("aao285-laptop"), hosts `aao285` / `us.aao285` in `~/.ssh/config`; key waits to be added on the VDS |
 
 Rules:
-- Every commit message ends with a `Device: MAC` or `Device: PC` trailer (before Co-Authored-By).
+- Every commit message ends with a `Device: MAC`, `Device: PC` or `Device: LAPTOP` trailer (before Co-Authored-By).
 - Questions, decisions, test results and open tasks go into `docs/DEVICE-LOG.md` as dated entries tagged
-  `[MAC]` or `[PC]`, newest on top. Read its top entries at session start to know what the other machine did.
+  `[MAC]`, `[PC]` or `[LAPTOP]`, newest on top. Read its top entries at session start to know what the other machine did.
 
 ## Discord #claude (owner, 7 Nov 2026)
 
