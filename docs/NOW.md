@@ -9,6 +9,13 @@ History belongs in DEVICE-LOG; this file is only "where are we right now" so a c
 
 ## MAC
 
+**8 Nov 13:40 (owner):** "musimy dodac te wszystkie funkcje mowienia ... jak ktos mowi to ma sie mu glosniczek zapalac tak jak
+na projekcie ... slyszymy sie tylko druzynowo ... z prawej strony nad mapa radyjko ze ktos mowi i obok nick z flaga i ranga ...
+u gory zamiast America's Army -> America's Army 2.8.5". Plan: (1) voice.mjs speaking list moves to the right edge under the HUD
+block as a radio card (radio icon, flag, rank insignia, name; rank in the voice token metadata); (2) the launcher passes who
+talks to the engine (worker writes PlayerIDs into AAOScore.SpeakIds), AAOScore draws the green speaker next to the name;
+(3) title "AMERICA'S ARMY 2.8.5". Status: in progress.
+
 **8 Nov 11:50 (owner):** in-game resolution / Full Screen freeze + Render Device blank. Status 13:15: browser engine (Mac
 builtin, Linux, web) FIXED and LIVE (d91e109, startup.wasm + runtime, DEVICE-LOG [MAC] 13:15); waits for the owner's look in
 the app; native Windows ArmyOps.exe handed to the PC (DXVK test, Render Device in the helper).
