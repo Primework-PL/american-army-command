@@ -3,6 +3,19 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-08 [MAC] 12:15: chat stickers built and deployed; GIFs + stickers wait for the owner's GIPHY key
+
+- Owner 12:0x: "poprawa chatu, możliwość wysyłania naklejek i giphów". Found: GIFs were already built (gif.py, 2 Nov) but
+  OFF on production because /etc/aac/gif.env (AAC_GIF_KEY) was never created, so the GIF button is hidden.
+- Built: GIPHY stickers through the same key (/v1/stickers/search|trending, own cache, no 'bundle'), GIF / Stickers tabs
+  in the picker, stickers drawn without frame or background up to 160 px (kind 'sticker' kept on lobby and DM messages),
+  the GIF search no longer takes the cursor by itself; texts in 8 languages; test-dm-gif.py covers stickers.
+- NOTE: these files landed in 9771983 ("DEVICE-LOG + NOW: weapon fix...") because the in-game-menu session on this MAC
+  committed the whole tree at 12:10; the content is complete (checked file by file). Deployed 12:12 (backup
+  /root/backup-stickers-1212), aac-safe-restart done, every server listed again.
+- Owner: create a free GIPHY API key (developers.giphy.com > Create an App > API), copy it to the clipboard and say so;
+  the MAC writes it to /etc/aac/gif.env (0600) with pbpaste and restarts the launcher when the servers are empty.
+
 ## 2026-11-08 [MAC] 12:10: owner test -> weapon fix in the package (native clients), menu as see-through as the original; LIVE
 
 - Owner (after his test, 11:07 browser on a Mac, 11:36 / 11:38 native Windows client 10.88.200.x): the table does not let
