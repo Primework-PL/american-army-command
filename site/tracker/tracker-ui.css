@@ -678,3 +678,17 @@ tr.jk-open,.hrow.jk-open{cursor:pointer}tr.jk-open:hover td{background:rgba(255,
 .rk-zebra .rk-row.rk-hd{min-height:32px;padding:0 14px}
 .rank-panel .filters .tk-period{margin-left:auto}
 .rk-info:empty{display:none}
+/* Tab icons (owner, 8 Nov 2026) and one steady filter row on every tab: the PAC search and the Ranked mode / season
+   sit where the player search sits, same height; results in the same zebra rows */
+.tk-tabs .btn{gap:9px}
+.tab-ico{width:18px;height:18px;flex:none;opacity:.6;transition:opacity .15s}
+.tk-tabs .btn:hover .tab-ico,.tk-tabs .btn[aria-selected="true"] .tab-ico{opacity:1}
+.tk-tabs .btn[aria-selected="true"] .tab-ico:not(.tab-ico-pac){color:var(--aac-gold-text)}
+.tab-ico-pac{opacity:.85}
+.pac-bar{flex-wrap:nowrap;gap:12px 18px;min-height:44px}
+.pac-bar .pac-q{flex:none;width:300px;max-width:none;height:44px}
+.pac-bar .pac-legend{flex:1 1 auto;gap:6px 16px}
+.tkr-bar{min-height:44px}.tkr-bar .seg button{height:36px}.tkr-bar .input{height:44px;width:180px}
+.rk-row.rk-pac,.rk-row.rk-ranked,.rk-row.rk-clans,.rk-row.rk-ranks{min-height:44px}
+.pac-intro{padding:14px 2px}
+@media (max-width:760px){.pac-bar{flex-wrap:wrap}.pac-bar .pac-q{width:100%}}

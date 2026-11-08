@@ -557,6 +557,16 @@ export function createTrackerUI(ctx){
   box.replaceChildren(hero,idc,body);box.classList.add('jk-page');showTab(jacketTab);return;}
   }
 
+ // Tab icons (owner, 8 Nov 2026): players, rank chevrons, clan flag, ranked trophy; PAC is the shield in the three PAC colours
+ // (blue clean, red cheater, orange linked).
+ const TAB_ICONS={players:'<path fill="currentColor" d="M15.5 11a3.5 3.5 0 1 0-3.5-3.5A3.5 3.5 0 0 0 15.5 11zM8 12a3 3 0 1 0-3-3 3 3 0 0 0 3 3zm7.5 1.5c-2.5 0-7.5 1.2-7.5 3.7V20h15v-2.8c0-2.5-5-3.7-7.5-3.7zM8 14c-.4 0-.9 0-1.3.1C4.3 14.4 2 15.5 2 17.3V20h4.5v-2.8c0-1.2.5-2.3 1.5-3.2z"/>',
+  ranks:'<path fill="currentColor" d="M12 3 3 9.2l1.8 1.9L12 6.4l7.2 4.7L21 9.2zm0 6.4L3 15.6l1.8 1.9 7.2-4.7 7.2 4.7 1.8-1.9z"/>',
+  clans:'<path fill="currentColor" d="M5 3h2v18H5zm3 1h11l-2.4 4.5L19 13H8z"/>',
+  ranked:'<path fill="currentColor" d="M7 3h10v2h3v3a5 5 0 0 1-4.6 5A5 5 0 0 1 13 15.9V18h3v3H8v-3h3v-2.1A5 5 0 0 1 8.6 13 5 5 0 0 1 4 8V5h3zm-1 4v1a3 3 0 0 0 1.4 2.5A8 8 0 0 1 7 8V7zm11 0v1a8 8 0 0 1-.4 2.5A3 3 0 0 0 18 8V7z"/>'};
+ let pacIcoN=0;
+ const tabIcon=k=>{if(k!=='pac')return svgEl(TAB_ICONS[k],'tab-ico');const id='tkpac'+(++pacIcoN);
+  return svgEl('<defs><clipPath id="'+id+'"><path d="M12 2 4 5v6c0 5.2 3.4 9.6 8 11 4.6-1.4 8-5.8 8-11V5z"/></clipPath></defs><g clip-path="url(#'+id+')"><rect x="2" y="2" width="20" height="7.4" fill="#79b4f2"/><rect x="2" y="9.4" width="20" height="5.6" fill="#f08a7e"/><rect x="2" y="15" width="20" height="8" fill="#f0aa5c"/></g>','tab-ico tab-ico-pac');};
+
  // Drop-down picker (server-browser style) for the Tracker filters: a button with the current choice, a pop-up list of
  // options (flag / map picture + name), keyboard: arrows, Escape. pick.paint(items,value,allLabel,render) redraws it.
  function makePick(cls,label){const pick=el('div','sot-pick '+cls),btn=el('button','input sot-pick-btn'),pop=el('div','sot-pick-pop hidden');btn.type='button';
@@ -579,7 +589,7 @@ export function createTrackerUI(ctx){
  function renderTracker(box){rkBox=box;
   if(!box.dataset.built){box.dataset.built='1';
    const head=el('div','rank-head'),title=el('div');const lead=el('p','lead-s tk-lead');title.append(i18nEl('p','eyebrow','america_s_army_2_8_5'),i18nEl('h1','page-title','tracker'),lead);
-   const tabs=el('div','seg seg-lg tk-tabs');tabs.setAttribute('role','tablist');for(const [k,l] of [['players','players_2'],['ranks','ranks'],['clans','clans'],['ranked','tkrTab'],['pac','pacTab']]){const b=i18nEl('button','btn',l);b.type='button';b.dataset.tab=k;b.setAttribute('role','tab');b.onclick=()=>{rk.tab=k;rk.page=1;rk.sort=null;if(k!=='ranked')rkdOff();if(k!=='pac')pacOff();loadTracker();};tabs.appendChild(b);}
+   const tabs=el('div','seg seg-lg tk-tabs');tabs.setAttribute('role','tablist');for(const [k,l] of [['players','players_2'],['ranks','ranks'],['clans','clans'],['ranked','tkrTab'],['pac','pacTab']]){const b=i18nEl('button','btn',l);b.type='button';b.dataset.tab=k;b.setAttribute('role','tab');b.prepend(tabIcon(k));b.onclick=()=>{rk.tab=k;rk.page=1;rk.sort=null;if(k!=='ranked')rkdOff();if(k!=='pac')pacOff();loadTracker();};tabs.appendChild(b);}
    head.append(title,tabs);const podium=el('div','podium tk-podium');
    const pan=el('section','panel rank-panel'),f=el('div','filters');
    const q=el('input','input tk-search');q.type='search';q.dataset.i18nPlaceholder='search_player';q.placeholder=t('search_player');let tm=0;q.oninput=()=>{clearTimeout(tm);tm=setTimeout(()=>{rk.q=q.value.trim();rk.page=1;loadTracker();},250);};
@@ -588,7 +598,7 @@ export function createTrackerUI(ctx){
    const m=makePick('tk-map',t('map_2'));m.onpick=v=>{rk.map=v;rk.page=1;loadTracker();};
    const per=el('div','seg tk-period');for(const [k,l] of [['all','all_time'],['30d','30_days'],['7d','7_days']]){const b=i18nEl('button','btn',l);b.type='button';b.dataset.v=k;b.onclick=()=>{rk.period=k;rk.page=1;loadTracker();};per.appendChild(b);}
    const info=el('span','hint rk-info');f.append(q,c,m,per,info);
-   const table=el('div','rk-table');const foot=el('div','rk-foot');pan.append(f,table,foot);box.append(head,podium,pan);}
+   const table=el('div','rk-table rk-zebra');const foot=el('div','rk-foot');pan.append(f,table,foot);box.append(head,podium,pan);}
   return loadTracker();}
  async function loadTracker(){if(rk.tab==='ranked')return loadRanked();if(rk.tab==='pac')return loadPac();const req=++rkReq;const qs=new URLSearchParams({tab:rk.tab,period:rk.period,country:rk.country,map:rk.map,q:rk.q,page:rk.page});
   let d;try{d=await api('stats/tracker?'+qs);}catch{d=null;}if(req!==rkReq)return;rkData=d;drawTracker();}
@@ -600,7 +610,7 @@ export function createTrackerUI(ctx){
   const players=rk.tab==='players';$('.tk-search').placeholder=t(rk.tab==='clans'?'searchClan':'search_player');
   for(const s of ['.tk-search','.tk-country','.tk-map','.tk-period'])$(s).classList.toggle('hidden',rk.tab==='ranks');
   $('.rk-info').textContent='';   // "Page 1 of 2 · 25 per page" dropped (owner, 8 Nov 2026); the pager below is enough
-  const table=$('.rk-table'),foot=$('.rk-foot'),pod=$('.tk-podium');foot.replaceChildren();pod.replaceChildren();table.classList.toggle('rk-zebra',rk.tab==='players');
+  const table=$('.rk-table'),foot=$('.rk-foot'),pod=$('.tk-podium');foot.replaceChildren();pod.replaceChildren();table.classList.add('rk-zebra');
   if(!d)return table.replaceChildren(emptyEl('statsUnavailable'));
   // players (owner, 7 Nov 2026): Honor LEFT, before the player, like the in-game score table
   const cols=rk.tab==='players'?[['#','pos',''],['status','online','c'],['honor','honor','r h'],['player','name',''],['kills','kills','r k'],['deaths','deaths','r d'],['kdLabel','kd','r'],['score','score','r sc'],['time_played','seconds','r']]
