@@ -3,6 +3,12 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-08 [MAC] 14:55: chat DMs show real avatars (LIVE, commit 21604c2)
+- Owner: "w czacie w direct messages ma pokazywac prawdziwe avatary". The conversation list, thread head (new) and staff card used the first letter of the name.
+- New public GET /api/avatar/<name>: the stored picture as image bytes (ETag, 5 min cache) or a 302 to the default soldier avatar; your own picture comes from me.avatar. Test in test-chat-api.py.
+- Committed only my hunks (launcher.js / serve-isolated.py also carry the other session's uncommitted voice changes, left untouched).
+- Deployed by scp (backup /root/backup-dmav-1454, md5 = commit), aac-safe-restart aac-launcher --wait, all servers listed; live check: zibi 200 image/jpeg, unknown 302.
+
 ## 2026-11-08 [MAC] 13:15: chat: multi-line messages, 1000 characters, GIF / sticker favourites, picker grid fixed
 
 - Owner 13:04 (screenshot of the picker): tiles cut / overlapping, wants stickers (done before, his tab was a stale page),
