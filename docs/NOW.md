@@ -228,7 +228,7 @@ parts that need no new AAO285UI.u package: team voice rework 7ab9935 (accounts.p
 gpu-init-worker.mjs, launcher.js, voice.mjs, voice.css, pttkey.mjs, i18n) after the VDS blob check, tests on the VDS,
 aac-safe-restart aac-launcher --wait. NOT from here: the package (menu fixes 1eb75d8, Co-op cb926aa, Deathmatch 271f987) and
 aa-server.mjs / coop-state.mjs / game-ui-state.mjs that go with it - the PC has no game root / Python to build it; MAC or PC2
-builds + uploads it (DEVICE-LOG [MAC] 21:35 steps), DM checked on Dev first; desktop 0.3.8 from PC2. Status: started.
+builds + uploads it (DEVICE-LOG [MAC] 21:35 steps), DM checked on Dev first; desktop 0.3.8 from PC2. Status 23:45: voice LIVE (DEVICE-LOG [PC] 23:45); package parts wait for MAC / PC2.
 
 **NEXT (8 Nov 16:30, from the MAC):** take over in-game Settings > Video (resolution / Full Screen / Render Device)
 on Windows: native ArmyOps.exe first, then DXVK d3d9.dll, then play in Chrome. Steps: DEVICE-LOG [MAC] 16:30.

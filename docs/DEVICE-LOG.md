@@ -3,6 +3,22 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-08 [PC] 23:45: team voice rework 7ab9935 LIVE (backend + launcher); menu package parts NOT deployed (need MAC / PC2)
+
+Owner (away from home, 22:25): "to wgraj na serwer".
+- Deployed from git blobs (LF; first git archive had CRLF from autocrlf, caught by the hash check before installing):
+  accounts.py, voice.py, serve-isolated.py, gpu-init-worker.mjs, test-voice.py, launcher/launcher.js, voice.mjs, voice.css,
+  pttkey.mjs (new), i18n cs/de/es/fr/hr/nl. VDS blobs were exactly 7ab9935^ (checked). Backup /root/backup-voice3-20261108-234155.
+- Tests on a staged copy on the VDS: test-voice, test-accounts, test-settings-policy PASS; node --check on the JS.
+- aac-safe-restart aac-launcher --wait (log /root/safe-restart-voice3.log): launcher, pl1, pl2 (Coop), DM back by 23:43;
+  /api/servers lists Public, Coop, Deathmatch, US Public; /launcher/pttkey.mjs 200.
+- Live now: push-to-talk key of your choice (default Ctrl), own row + level bar at once in the browser engine, Ctrl
+  ducking off, Deathmatch / Co-op = one room. Not tested with 2 players.
+- NOT deployed (the office PC has no game root / Python, so it cannot build AAO285UI.u): menu fixes 1eb75d8, Co-op
+  cb926aa, Deathmatch 271f987, the AAOVoiceHud level bar in the package, and aa-server.mjs / game-ui-state.mjs /
+  coop-state.mjs that go with that package. MAC or PC2: build from main, Dev check for DM (AAC_FFA=1), then
+  DEVICE-LOG [MAC] 21:35 steps. PC2: desktop 0.3.8 (helper --mic-level, Borderless flag fix; 0.3.7 keeps V only).
+
 ## 2026-11-08 [PC2] 22:15: team voice reworked (7ab9935) + Deathmatch menu look per design (this commit) - both NOT deployed
 
 Voice (owner 21:00: key choosable, own row at once, no Ctrl ducking, level bar under own name, DM / co-op everyone):
