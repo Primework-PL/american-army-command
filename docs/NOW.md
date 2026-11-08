@@ -226,7 +226,7 @@ ranking clan column) - PC please check.
 **9 Nov 00:00 (owner "ok ok" to: 2 then 1):** (2) desktop 0.3.8 Windows (7ab9935: helper --mic-level, PTT key, Borderless
 flag fix): build NSIS + zip, update test over the installed app, upload, latest.json winVersion 0.3.8 required; (1) set the
 PC up to build AAO285UI.u (Python via winget + pip, game files from the manifest, aao285-ucc.exe from tools/aao285-ucc,
-scratch System copy), build from main, Dev check DM, deploy menu fixes + Co-op + DM. Status 00:35: (1) package built here + Dev-tested + installed, safe restart waits for zibi (Coop, this PC); (2) 0.3.8 built, release waits until the app is free (DEVICE-LOG [PC] 00:35).
+scratch System copy), build from main, Dev check DM, deploy menu fixes + Co-op + DM. Status 00:40: DONE - package LIVE on all servers, 0.3.8 released (DEVICE-LOG [PC] 00:40).
 
 **8 Nov 22:25 (owner, away from home: "to wgraj na serwer"):** deploy what waits for "wgraj". From the office PC only the
 parts that need no new AAO285UI.u package: team voice rework 7ab9935 (accounts.py, voice.py, serve-isolated.py,

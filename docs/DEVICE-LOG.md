@@ -3,6 +3,18 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-09 [PC] 00:40: menu package LIVE on all servers; desktop 0.3.8 (Windows) RELEASED
+
+- Owner left Coop 00:31 -> aac-safe-restart (log /root/safe-restart-menu.log) ran: launcher 00:32, DM 00:32, Public 00:32,
+  Coop 00:33; each logs "AAO285 UI: state spawned", "replicated state ready", "max players 16 -> 24".
+- 0.3.8 update test on the PC: app closed, Setup /S exit 0, AAO285.exe 0.3.8.0, packaged helper md5 d6be521f = repo.
+  Start: "AAO285 0.3.8 (584210a)", signed in as zibi, new package downloaded (1 file 24,779,144 B), 848 files checked.
+- Released: AAO285-Setup-0.3.8.exe + AAO285-Setup-0.3.8-win-x64.zip in /var/www/aao285/downloads (aac:aac 644, public
+  sha256 = local), latest.json version / winVersion 0.3.8, win / winZip + sha256, notes prefixed, required true
+  (backup /root/backup-latest-json-20261109-003649). stable.json launcherZip rebuilt with AAO285-Setup-0.3.8.exe.
+- Open: owner to look at the new F1 menus (classic fixes, Co-op Enemy forces, Deathmatch) in game; two-player voice test;
+  launcher.js desktopLauncherMeta fallback still says 0.3.4; files.json lists 19 maps the VDS does not serve.
+
 ## 2026-11-09 [PC] 00:35: PC builds AAO285UI.u now; menu fixes + Co-op + Deathmatch package INSTALLED, restart waits for the Coop player; desktop 0.3.8 built, not released
 
 Owner 00:00 "ok ok" (to: desktop 0.3.8, then set the PC up to build the package).
