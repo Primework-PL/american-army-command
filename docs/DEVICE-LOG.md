@@ -129,6 +129,12 @@ Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or
   red / orange), and the tab flow fixed: every tab keeps the same filter row (the PAC search and the Ranked mode + season
   sit where the player search is, same 44 px), zebra rows and the header band on every tab, so the table no longer
   re-lays itself when switching to PAC. Also the 'Show me' row's K/D is the coloured chip. Live.
+- 8 Nov 11:46, owner: switching sections typed "zibi" into the search by itself (servers on play, Tracker), and on the phone
+  the keyboard popped up on its own ("to my mamy decydować"). Causes: Chrome autofilled the saved login into search
+  fields, and open() focused the first text field of every window (the PAC tab focused its search too). Fix (5264f6b):
+  guardSearch() in tracker-ui.mjs (read-only until pointerdown / keydown / keyboard focus, autocomplete off, non-login
+  name for search fields) on every search field (servers, Tracker, PAC, jacket maps / history, friends list, GIFs);
+  autoFocus() never picks a search field and on touch screens no text field at all; PAC no longer focuses. Live.
 - Open: the owner's look at the live pages; clan banners (owner mentioned them) once the player banner is accepted.
 
 ## 2026-11-07 [MAC] 22:20: in-game menu Skin 1 round 2: native parts in green, player card actions; package re-staged, NOT deployed
