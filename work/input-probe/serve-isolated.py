@@ -544,6 +544,14 @@ class Handler(SimpleHTTPRequestHandler):
      try:body['ranked']=MM.history(body['name'],limit=10)
      except Exception:body['ranked']=None
     return self._json(status,body)
+   # Public avatar picture by name (DM list, thread head, staff card): real image bytes, short cache, no data URLs in polls.
+   if method=='GET' and path.startswith('/api/avatar/'):
+    pu=ACCOUNTS.find(urllib.parse.unquote(path.rsplit('/',1)[1]));d=(pu or {}).get('avatar') or ''
+    m=re.match(r'^data:(image/(?:png|jpeg|webp));base64,(.+)$',d)
+    if not m:return self._send(302,b'','text/plain',headers=[('Location','/launcher/assets/img/default-avatar.jpg'),('Cache-Control','public, max-age=300')])
+    import base64,hashlib;img=base64.b64decode(m.group(2));tag='"'+hashlib.sha1(img).hexdigest()[:16]+'"'
+    if self.headers.get('If-None-Match')==tag:return self._send(304,b'','text/plain',headers=[('ETag',tag),('Cache-Control','public, max-age=300')])
+    return self._send(200,img,m.group(1),headers=[('ETag',tag),('Cache-Control','public, max-age=300')])
    if method=='GET' and path.startswith('/api/profile/'):
     body=ACCOUNTS.profile(urllib.parse.unquote(path.rsplit('/',1)[1]));pu=ACCOUNTS.find(body['username']);body['clan']=CLANS.brief(pu['id']) if pu else None
     return self._json(200,body)

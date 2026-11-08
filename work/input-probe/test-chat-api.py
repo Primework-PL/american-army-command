@@ -56,6 +56,19 @@ try:
  assert Z('staff/role',{'player':'Player1','role':'chat_mod','password':'haslo1234'})[0]==200 and P('me')[1]['badge']['tag']=='MOD'
  assert P('staff/mute',{'player':'Player2','hours':48,'reason':'too long'})[0]==403 and P('staff/mute',{'player':'zibi','hours':1,'reason':'boss'})[0]==403
  assert Z('staff/delete',{'id':m1['id']})[0]==200 and m1['id'] in P(f'chat?since={last}&rev={rev}')[1]['deleted']
+ # public avatar by name: default redirect without a picture, the real bytes with ETag once set (DM avatars, 8 Nov)
+ import base64 as _b64
+ class _NoRedir(urllib.request.HTTPRedirectHandler):
+  def redirect_request(s,*a,**k):return None
+ _op=urllib.request.build_opener(_NoRedir)
+ def _av(n,etag=None):
+  try:r=_op.open(urllib.request.Request(f'http://127.0.0.1:{port}/api/avatar/{n}',headers={'If-None-Match':etag} if etag else {}));return r.status,r.headers,r.read()
+  except urllib.error.HTTPError as e:return e.code,e.headers,e.read()
+ st,hd,_=_av('Player2');assert st==302 and hd['Location'].endswith('default-avatar.jpg')
+ png=_b64.b64decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==')
+ assert Q('avatar',{'avatar':'data:image/png;base64,'+_b64.b64encode(png).decode()})[0]==200
+ st,hd,body=_av('player2');assert st==200 and hd['Content-Type']=='image/png' and body==png and 'max-age' in hd['Cache-Control']
+ assert _av('Player2',hd['ETag'])[0]==304 and _av('nobody-here')[0]==302
  # DMs
  st,d1=P('dm/send',{'to':'Player2','text':'hey there'});assert st==200 and d1['mine']
  s=Q('chat?since=0')[1]['dm'];assert s['unread']==1 and s['threads'][0]['name']=='Player1'

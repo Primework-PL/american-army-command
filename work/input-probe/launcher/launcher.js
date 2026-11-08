@@ -356,6 +356,9 @@ async function apiFetch(path,body){const r=await fetch('/api/'+path,body===undef
  const data=await r.json().catch(()=>({error:'HTTP '+r.status}));if(!r.ok)throw Object.assign(new Error(serverText(data.error||'HTTP '+r.status)),{status:r.status,data});return data;}
 // Avatar: the uploaded picture, otherwise the first letter on olive (design).
 // No picture of his own: everyone gets the default soldier avatar (owner, 4 Nov), not the first letter of the name.
+// Someone else's picture by name only (DM list, thread head, staff card): the server answers with the image or the default.
+function avatarByName(name,cls='dm-av'){const a=el('span',cls);a.setAttribute('aria-hidden','true');const i=document.createElement('img');i.alt='';i.loading='lazy';i.decoding='async';
+ i.src=name&&me&&name.toLowerCase()===me.username.toLowerCase()?(me.avatar||'launcher/assets/img/default-avatar.jpg'):'api/avatar/'+encodeURIComponent(name);i.onerror=()=>{i.onerror=null;i.src='launcher/assets/img/default-avatar.jpg';};a.appendChild(i);return a;}
 function paintAvatar(el,user){el.textContent='';const i=document.createElement('img');i.alt='';i.src=user?.avatar||'launcher/assets/img/default-avatar.jpg';el.appendChild(i);}
 // Polish, Czech and Croatian need the genitive month ("od listopada 2026"): format with a day, then drop it.
 const monthYear=ts=>/^(pl|cs|hr)$/.test(lang)?new Date(ts*1000).toLocaleDateString(loc(),{day:'numeric',month:'long',year:'numeric'}).replace(/^\d+\.?\s+/,''):new Date(ts*1000).toLocaleDateString(loc(),{month:'long',year:'numeric'});
@@ -2022,7 +2025,7 @@ function renderChatSide(){$('#chatOnlineN').textContent=chat.online.total;$('#ch
  const ul=$('#dmList');const rows=(chat.dm?.threads||[]).filter(x=>!x.blocked||x.name.toLowerCase()===chat.view.toLowerCase());
  if(chat.view!=='lobby'&&!rows.some(x=>x.name.toLowerCase()===chat.view.toLowerCase()))rows.unshift({name:chat.view,last:null,unread:0});
  ul.replaceChildren(...(rows.length?rows.map(x=>{const li=el('li');const b=el('button','dm-item'+(x.unread?' unread':''));b.type='button';b.setAttribute('aria-current',String(x.name.toLowerCase()===chat.view.toLowerCase()));
-  const av=el('span','dm-av',x.name.slice(0,1).toUpperCase());av.style.background=nameColor(x.name)+'33';av.style.color=nameColor(x.name);if(x.online)av.classList.add('on');
+  const av=avatarByName(x.name);if(x.online)av.classList.add('on');
   const w=el('span','dm-who');const nm=el('span','dm-n',x.name);const rb=roleBadge(x.badge,'xs');if(rb)nm.append(' ',rb);
   w.append(nm,el('span','dm-last',x.last?(x.last.mine?t('dmYou')+' ':'')+(x.last.gif&&!x.last.text?'GIF':x.last.text):t('dmStart')));
   b.append(av,w);if(x.unread)b.append(el('span','chan-badge',x.unread>99?'99+':String(x.unread)));b.onclick=()=>openThread(x.name);li.append(b);return li;}):[el('li','dm-empty',t('dmEmpty'))]));}
@@ -2091,7 +2094,8 @@ function renderThreadHead(){const h=$('#dmHead'),n=chat.view,info=(chat.dm?.thre
  who.append(el('span','th-state'+(info?.online?' on':''),info?.online?t('online'):t('offline')));
  const blocked=me?.blocked?.some(b=>b.toLowerCase()===n.toLowerCase());
  const bl=el('button','btn btn-outline btn-small',t(blocked?'unblock':'block'));bl.type='button';bl.onclick=()=>toggleBlock(n,!blocked);
- h.replaceChildren(back,who,el('span','th-note',t('dmPrivateNote')),bl);}
+ const hav=avatarByName(n,'dm-av th-av');if(info?.online)hav.classList.add('on');
+ h.replaceChildren(back,hav,who,el('span','th-note',t('dmPrivateNote')),bl);}
 function jumpTo(id){const r=$('#chatLog').querySelector(`[data-id="${CSS.escape(String(id))}"]`);if(!r)return chatError(t('quoteGone'));r.scrollIntoView({block:'center',behavior:'smooth'});r.classList.remove('flash');void r.offsetWidth;r.classList.add('flash');}
 // Hover tools on a message: react, reply, more (profile, private message, report, block; staff: hide, delete, mute, card).
 function msgTools(m,o={}){const box=el('div','msg-tools');const add=(label,txt,fn)=>{const b=el('button','mt',txt);b.type='button';b.title=label;b.setAttribute('aria-label',label);b.onclick=e=>{e.stopPropagation();fn(b);};box.appendChild(b);return b;};
@@ -2165,7 +2169,7 @@ function confirmDelete(m){const q=el('blockquote','dlg-quote');q.append(el('stro
  dialog({title:t('deleteMsgTitle'),sub:t('deleteMsgSub'),body:[q],confirm:t('deleteMsg'),danger:true,onSubmit:async()=>{await api('staff/delete',{id:m.id});toast(t('msgDeleted'));pollChat();}});}
 // Staff user card: name, role, joined, honor, current mute/ban, last sanctions; actions within the staff member's powers.
 async function userCard(name){let c;try{c=await api('staff/card/'+encodeURIComponent(name));}catch(err){return chatError(err.message);}
- const st=myStaff();const top=el('div','card-top');const av=el('span','dm-av big',c.username.slice(0,1).toUpperCase());av.style.background=nameColor(c.username)+'33';av.style.color=nameColor(c.username);
+ const st=myStaff();const top=el('div','card-top');const av=avatarByName(c.username,'dm-av big');
  const w=el('div','card-who');const nr=el('div','card-name');nr.append(nameEl('a',c.username,c.badge));const rb=roleBadge(c.badge);if(rb)nr.append(rb);if(c.vip)nr.append(vipBadge());
  w.append(nr,el('span','card-sub',t('role_'+c.role)+' · '+(c.inGame?t('onlineInGame'):c.online?t('online'):c.lastSeen?t('lastSeen',{t:ago(c.lastSeen)}):t('offline'))));top.append(av,w);
  const dl=el('dl','card-facts');const fact=(k,v,cls='')=>{dl.append(el('dt','',t(k)),el('dd',cls,v));};

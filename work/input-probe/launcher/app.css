@@ -1590,3 +1590,7 @@ body.hub #termsOverlay{left:0}  /* centred on the whole screen, not on the area 
 .gif-tabs button span{pointer-events:none}
 .mt.mt-star.on{color:var(--aac-gold)}
 .gif-tabs button{display:inline-flex;align-items:center;justify-content:center;gap:6px}.gif-tabs .tab-star{width:14px;height:14px;color:var(--aac-gold);flex:none}
+/* Real avatars in private messages (owner, 8 Nov 2026): picture fills the square, online dot stays on top. */
+.dm-av{overflow:visible;background:#0e1013}
+.dm-av img{width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block}
+.th-av{width:34px;height:34px}
