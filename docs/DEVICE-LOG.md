@@ -3,6 +3,31 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-09 [PC] 00:35: PC builds AAO285UI.u now; menu fixes + Co-op + Deathmatch package INSTALLED, restart waits for the Coop player; desktop 0.3.8 built, not released
+
+Owner 00:00 "ok ok" (to: desktop 0.3.8, then set the PC up to build the package).
+- PC build setup: Python 3.12 (winget, user scope) + game-ui/tools/requirements.txt; aao285-ucc.exe built from
+  tools/aao285-ucc with the XP launcher toolchain (CC=/c/Users/Konrad/tools/mingw32/bin/gcc sh build.sh); scratch
+  C:/AAC/ucc/game/System = copy of the installed app game-files/System (AppData/Roaming/AAO285/game-files), ini Paths
+  for Maps/Textures/Sounds/Music/StaticMeshes/Animations point at the installed copy. Build:
+  `UCC_GAME=C:/AAC/ucc/game PYTHONUTF8=1 python build.py` (Chrome found for the icons).
+- Package from main 584210a: 24,779,144 B sha256 355a33ad75b92e5803c444787dc3c8c6991a24e59e0bf0d33f2d298f687de7ff,
+  0 errors 0 warnings (menu fixes 1eb75d8, Co-op cb926aa, Deathmatch 271f987, voice level bar 7ab9935).
+- Dev test before going live (copy of the game root + repo code, runtime drop-in zz-devtest.conf, removed after):
+  Deathmatch (AAC_FFA=1, Urban_Assault) and Co-op (AAC_KIND=coop, SFSnakePlain): "state spawned", "AddMutator
+  AAOBootstrap ok", "replicated state ready", "max players 16 -> 24", no game UI errors. Note: a copied game root needs
+  files.json + pac-manifest.json updated for a new package size, or the engine stops at "Seek bounds" (first Dev run).
+  Visual check NOT possible before live (clients take the package from the live files.json).
+- Live: aa-server.mjs, game-ui-state.mjs, coop-state.mjs (new), tests (backup /root/backup-menu-20261109-002721; VDS
+  blobs were b057467's), node test-coop-state / test-game-ui-state PASS; /root/deploy-ingame-ui.sh 355a33ad...
+  (backup /root/backup-ingame-ui-20261109-002721). aac-safe-restart aac-launcher --wait running (/root/safe-restart-menu.log):
+  waiting for 1 player on Coop = zibi from THIS PC. Until it restarts, a NEW join gets the new package against servers on
+  the old one (version mismatch) - nobody else online.
+- Desktop 0.3.8 (version bump 584210a): desktop/dist/AAO285-Setup-0.3.8.exe 122,516,237 B sha256
+  bc18febc0ef7e9e83c261733f1a658483bbca1644255f2184c8fdd831cf09ed0; zip (Setup inside) 122,519,723 B sha256
+  22abafb44144da5a3c05d241bbef9253541a4c580cbbec3125045e9d258c5054; packaged helper = repo (md5 d6be521f, --mic-level,
+  --borderless). NOT released: the update test over the installed 0.3.7 needs the app closed, and it is in use (zibi on Coop).
+
 ## 2026-11-08 [PC] 23:45: team voice rework 7ab9935 LIVE (backend + launcher); menu package parts NOT deployed (need MAC / PC2)
 
 Owner (away from home, 22:25): "to wgraj na serwer".
