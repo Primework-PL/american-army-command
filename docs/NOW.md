@@ -9,6 +9,14 @@ History belongs in DEVICE-LOG; this file is only "where are we right now" so a c
 
 ## MAC
 
+**8 Nov 11:50 (owner):** "naprawa rozdzielczości bo w dalszym ciągu się buguje" + Settings > Video shows Render device with no
+"Direct 3D" ticked; resolution / Windowed must switch any time in game on PC / Mac / Linux; unticking Full Screen in the game's
+Settings > Video freezes the picture, resolution does not switch. Found: the owner's Mac app runs macEngine "builtin" (browser
+engine, joined 10:07); the Render device list knows only D3DDrv ("Direct 3D") / Pixo ("Software"), we run D3D9Drv, so nothing
+is ticked (not a browser-only thing). Released IDirect3D9 answers 0 modes since the 7 Nov 18:55 revert, so in-game SetRes is dead.
+Plan: reproduce on the local launcher + server (skin kit), fix the browser engine path (modes + fullscreen toggle + join-safe),
+Render device shows Direct 3D, then native Windows / Wine notes for the PC. Status: reproducing.
+
 **08:30 (8 Nov, owner):** "Popraw serwer Coop, zrób testy i diagnostykę: strasznie się zacina, lagi i cofki, idziemy i nas
 cofa nagle." Plan: measure first (VDS load/steal, the Coop unit's slow-frame log, tick gaps, bots count, relay path),
 then fix the cause, then verify with the same numbers. Status: diagnosing.
