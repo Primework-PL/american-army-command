@@ -9,6 +9,11 @@ History belongs in DEVICE-LOG; this file is only "where are we right now" so a c
 
 ## MAC
 
+**8 Nov 20:25 (owner):** Co-op F1 menu: "niech bedzie oryginalnie team, 2 nie, 3 tak". Plan (design/f1-menu/COOP-PROPOSAL.md):
+F3 stays Team; Score: one human band without place numbers + "Enemy forces" line (alive / down / total + Top hunter);
+mission strip (objectives, enemies); server data AIAlive/AITotal/ObjTaken/ObjTotal in AAOGameState from aa-server;
+local test on SFSnakePlain, then Dev in coop mode, deploy only on "wgraj". Status: started.
+
 **8 Nov 18:20 (owner):** "wgraj", "deathmatch ok, 3 zgoda". Plan: deploy archive 9 (code a77d333+ from git show after the VDS
 blob check, new deploy-ingame-ui.sh to /root, stamped package, aac-safe-restart --wait), join test; then DM: start Dev with
 AAC_FFA=1 on repo code, test, switch aac-dm-preview to the repo code, stop Dev. Point 3 (V key): PC already built the helper
