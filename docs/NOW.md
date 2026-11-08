@@ -242,7 +242,8 @@ live: resolution in the launcher, or Borderless mode.
 jednego, tak jak zrobilismy pierwsze Score i Weapon Class". PC2 takes the DEATHMATCH look in AAOScore.uc (DM Score / Weapon
 class / Join drawing only) to match design png/deathmatch 1:1 like F1/F2 classic; MAC keeps Co-op (please do not edit the DM
 draw functions meanwhile; PC2 pulls before every commit). Build + offline/local check on PC2 (native UCC works on Windows
-now), deploy only on "wgraj". Status: started.
+now), deploy only on "wgraj". Status 22:15: code done, compiles with MAC's Co-op; not seen on screen yet (needs a
+Dev run with AAC_FFA=1), waits for the owner (DEVICE-LOG [PC2] 22:15).
 Voice task (21:00) status: code DONE + committed 7ab9935 (key binding, instant own row + level bar, no ducking, DM/coop one
 room, helper --mic-level, Borderless flag fix); tested offline in ArmyOps.exe; needs deploy (launcher + backend + package)
 and desktop 0.3.8 - waits for the owner.

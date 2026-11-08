@@ -3,6 +3,40 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-08 [PC2] 22:15: team voice reworked (7ab9935) + Deathmatch menu look per design (this commit) - both NOT deployed
+
+Voice (owner 21:00: key choosable, own row at once, no Ctrl ducking, level bar under own name, DM / co-op everyone):
+- Research: big games / Discord / TeamSpeak show YOUR indicator locally on the key (no server), others on transmit;
+  a short release delay (we use 150 ms, mic only) so words are not cut. LiveKit speaker detection (old trigger) is
+  server-side, thresholded and smoothed -> the old 0.5-1.5 s lag and no row for short phrases.
+- Ctrl in 2.8.5 = VoiceTalk (UE2 voice chat, UseVoIP=True; ducks the game). Owner 21:10: PTT default Ctrl (V stays NV).
+  Ctrl= unbound + UseVoIP=False written by the launcher for both engines (a player's own other Ctrl binding is kept).
+- Engine key names logged in ArmyOps.exe: Ctrl IK_Ctrl, V IK_V, middle IK_MiddleMouse, side buttons IK_UnknownC1 /
+  IK_UnknownC2 (the ini's Mouse4 never fires) -> launcher/pttkey.mjs.
+- Offline test in ArmyOps.exe (test package with the card also in standalone, ?Mutator=AAO285UI.AAOBootstrap): own row
+  120 ms after Ctrl / side button down (screenshot timing; the row is drawn in the key's frame), level bar 70/25/95
+  from aao285-run.exe --mic-level ("mic level: radio card found (1)"), row gone 100 ms after release.
+- npm test 87/91 (same 4 Windows-only failures). Native UCC works on Windows now: build.py runs aao285-ucc.exe
+  directly (UCC_GAME=C:/AAC/scratch/AAC-dev-scratch/ucc/game; scratch ini got Paths to the game root's
+  Textures/Sounds/StaticMeshes/Animations/Music, Engine.dll + libdbauth.dll copied in); build-icons finds Chrome on Windows.
+- To go live (owner's OK): backend voice.py / serve-isolated.py / accounts.py, launcher files (launcher.js, voice.mjs,
+  voice.css, pttkey.mjs, i18n/*), gpu-init-worker.mjs, AAO285UI package (build from main), safe restart; then desktop
+  0.3.8 (helper --mic-level, preload flags = Borderless fix). Old 0.3.7 app + new page: works (no --mic-level, the helper
+  key stays V=86 only if the page still sends nothing; 0.3.7 always passes --ptt 86) -> release 0.3.8 together.
+
+Deathmatch look (owner 21:20: "dopasowane jeden do jednego" like the first Score / Weapon class):
+- Live DM screens compared with png/deathmatch 21-26: Weapon class card text too small, "·" drawn as black boxes, no
+  check marks, right column one box; Join: tiny chips, short rules box, greyed JOINED, no YOU ARE IN / gold frame;
+  Score: no "Time left", server line without address.
+- AAOScore.uc (DM functions only): DotLine (square dots for "·", {..} white numbers), cards per design (badge 2.9 rem,
+  name AATeam, rifle 1.12, players, check SELECTED / Select 2.5 rem), IN THE MATCH box + separate WEAPON LOADOUT box
+  (loadout picker moved into it), JoinedBox (gold, check icon 19 new in build-icons), Join page: 1.45 title, dotted
+  subtitle, YOU ARE IN tag + gold frame when in, rules box to 80 %, bright labels, design-size chips, our JOINED box
+  over the hidden stock button; Score: "Time left", "server | address | First to N kills", "Leader X . N kills".
+- Compiles clean with MAC's Co-op (e3e7458), package e54c2f66... NOT checked on screen: the MP menu needs a server
+  (offline shows the training menu, ArmyOps.exe is single-instance, ucc ServerCommandlet takes the commandlet name as
+  the URL). Needs a Dev run (AAC_FFA=1) before going live - owner's OK.
+
 ## 2026-11-08 [MAC] 22:00: Co-op F1 menu built + tested locally (SF Snake Plain), NOT deployed
 
 - Owner 21:25: "dokoncz te coop". Answers: F3 stays Team (original co-op team page, skinned), no place numbers, Top hunter yes.

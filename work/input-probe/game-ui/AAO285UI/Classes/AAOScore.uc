@@ -1968,10 +1968,15 @@ function DrawTeamA(Canvas C, float X, float Y, float W, float H, int Team, strin
  else if (List.Length > 0)
  {
   // leader (most kills) on the right
-  S = string(KillCount(List[0])) $ " kills";
-  DAR(C, S, X + W - RM(0.125), Y, BH, 25, cText, 0.93);
-  DAR(C, List[0].PlayerName $ "  ", X + W - RM(0.125) - WA(S, 25, 0.93), Y, BH, 25, cGold, 0.93);
-  DAR(C, "Leader ", X + W - RM(0.125) - WA(S, 25, 0.93) - WA(List[0].PlayerName $ "  ", 25, 0.93), Y, BH, 26, cMuted, 0.93);
+  S = string(KillCount(List[0]));
+  if (PlayerOwner() != None && PlayerOwner().GameReplicationInfo != None && PlayerOwner().GameReplicationInfo.GoalScore > 0) S = S $ " / " $ string(PlayerOwner().GameReplicationInfo.GoalScore);
+  DAR(C, " kills", X + W - RM(0.125), Y, BH, 26, cMuted, 0.93);
+  DAR(C, S, X + W - RM(0.125) - WA(" kills", 26, 0.93), Y, BH, 25, cText, 0.93);
+  TX = X + W - RM(0.125) - WA(" kills", 26, 0.93) - WA(S, 25, 0.93) - RM(0.6);
+  SolidA(C, TX, Y + BH * 0.5 - RM(0.085), RM(0.17), RM(0.17), cMuted);
+  TX -= RM(0.6);
+  DAR(C, List[0].PlayerName, TX, Y, BH, 25, cText, 0.93);
+  DAR(C, "Leader ", TX - WA(List[0].PlayerName, 25, 0.93), Y, BH, 26, cMuted, 0.93);
  }
  Y += BH + StripGap; H -= BH + StripGap;
  // table box: well, header bar
@@ -2187,11 +2192,19 @@ function float DrawHeaderA(Canvas C, float X, float Y, float W)
  }
  DA(C, Caps(FitA(MapTitle, W - (TX - X) - TW - RM(8), 20, TitleMul, 0.06)), TX + TW, Y, 20, cText, TitleMul, 0.06);
  Sub = ""; if (GRI != None) Sub = GRI.ServerName;
- DA(C, FitA(Sub, W - (TX - X) - RM(8), 26), TX, Y + LHA(20, TitleMul) * 0.95, 26, RGBA(143,169,136,255));
+ if (FFA())
+ {
+  // design 21: "AAO285 Official #1 | play.aao285.gg:1716 | First to 30 kills" (dots drawn by DotLine)
+  if (PlayerOwner() != None && PlayerOwner().Level.GetAddressURL() != "") Sub = Sub $ " | " $ PlayerOwner().Level.GetAddressURL();
+  if (GRI != None && GRI.GoalScore > 0) Sub = Sub $ " | First to " $ string(GRI.GoalScore) $ " kills";
+  DotLine(C, FitA(Sub, W - (TX - X) - RM(8), 26), TX, Y + LHA(20, TitleMul) * 0.95, 26, RGBA(143,169,136,255), RGBA(143,169,136,255));
+ }
+ else DA(C, FitA(Sub, W - (TX - X) - RM(8), 26), TX, Y + LHA(20, TitleMul) * 0.95, 26, RGBA(143,169,136,255));
  if (GRI != None)
  {
   if (bH820) DA(C, MatchClock(GRI), X + W - WA(MatchClock(GRI), 29, 0.8), Y, 29, cText, 0.8);
   else DA(C, MatchClock(GRI), X + W - WA(MatchClock(GRI), 29), Y, 29, cText);
+  if (FFA()) DA(C, "Time left", X + W - WA("Time left", 26), Y + LHA(29, 0.95), 26, RGBA(207,220,198,255));
  }
  return H;
 }
@@ -3321,62 +3334,160 @@ function bool OnTeam()
 {
  return PlayerOwner() != None && PlayerOwner().PlayerReplicationInfo != None && PlayerOwner().PlayerReplicationInfo.Team != None;
 }
+// Text with "|" = a small square dot (the menu faces are ASCII only, design uses "·") and {...} = highlighted part
+// (the design's white numbers): "{16} / {24} players | first to {30} kills | no teams". Returns the end X.
+function float DotLine(Canvas C, string S, float X, float Y, int Face, color Ink, color Hi, optional float Mul)
+{
+ local int I;
+ local string Ch, Run;
+ local bool bHi, bSkip;
+ local float D;
+ if (Mul <= 0) Mul = 1;
+ D = LHA(Face, Mul);
+ for (I = 0; I <= Len(S); I++)
+ {
+  Ch = ""; if (I < Len(S)) Ch = Mid(S, I, 1);
+  if (bSkip && Ch == " ") { bSkip = false; continue; }
+  bSkip = false;
+  if (Ch == "|" && Right(Run, 1) == " ") Run = Left(Run, Len(Run) - 1);
+  if (I == Len(S) || Ch == "{" || Ch == "}" || Ch == "|")
+  {
+   if (Run != "")
+   {
+    if (bHi) DA(C, Run, X, Y, Face, Hi, Mul); else DA(C, Run, X, Y, Face, Ink, Mul);
+    X += WA(Run, Face, Mul); Run = "";
+   }
+   if (Ch == "{") bHi = true;
+   else if (Ch == "}") bHi = false;
+   else if (Ch == "|") { X += RM(0.3); SolidA(C, X, Y + D * 0.52 - RM(0.09), RM(0.17), RM(0.17), Ink); X += RM(0.17) + RM(0.3); bSkip = true; }
+  }
+  else Run = Run $ Ch;
+ }
+ return X;
+}
+// one rule line of the Join page: bright label ("FREE FOR ALL:") + wrapped text
+function float RuleLine(Canvas C, string Label, string Text, float X, float Y, float W, float Mul)
+{
+ local float LW;
+ DA(C, Label, X, Y, 23, RGBA(243,236,217,255), Mul);
+ LW = WA(Label $ " ", 23, Mul);
+ return WrapIndentA(C, Text, X, X + LW, Y, W, Mul);
+}
+// wrapped text whose first line starts at FirstX (after a label), the next lines at X
+function float WrapIndentA(Canvas C, string S, float X, float FirstX, float Y, float W, float Mul)
+{
+ local string Line, Word;
+ local float LX;
+ local int Sp;
+ LX = FirstX;
+ while (S != "")
+ {
+  Sp = InStr(S, " ");
+  if (Sp < 0) { Word = S; S = ""; } else { Word = Left(S, Sp); S = Mid(S, Sp + 1); }
+  if (Line != "" && LX + WA(Line $ " " $ Word, 23, Mul) > X + W)
+  {
+   DA(C, Line, LX, Y, 23, RGBA(219,230,211,255), Mul);
+   Y += LHA(23, Mul) * 1.25; LX = X; Line = Word;
+  }
+  else if (Line == "") Line = Word; else Line = Line $ " " $ Word;
+ }
+ if (Line != "") DA(C, Line, LX, Y, 23, RGBA(219,230,211,255), Mul);
+ return Y + LHA(23, Mul) * 1.25;
+}
+// Join (F3) per design png/deathmatch 25 / 26: big title, dotted subtitle, YOU ARE IN tag + gold frame once you play,
+// rules in a tall box, player chips under it, our own gold JOINED box over the stock button (the button stays for clicks
+// while you are not in the match).
 function DrawDMJoin(Canvas C, GUIComponent Img)
 {
- local float L, T, W, H, Y, X, CW, CH;
+ local float L, T, W, H, Y, X, CW, CH, BoxB, CM, BX, BY, BW, BH;
  local array<PlayerReplicationInfo> List;
- local int I, Slot;
+ local int I, Slot, MaxP;
  local string S;
  local PlayerReplicationInfo P, Me;
  local GameReplicationInfo G;
+ local bool bIn;
  L = Img.ActualLeft(); T = Img.ActualTop(); W = Img.ActualWidth(); H = Img.ActualHeight();
  Me = None; if (PlayerOwner() != None) Me = PlayerOwner().PlayerReplicationInfo;
  G = None; if (PlayerOwner() != None) G = PlayerOwner().GameReplicationInfo;
+ bIn = OnTeam();
  CollectTeam(0, List);
- Y = T + RM(0.9);
- DA(C, "DEATHMATCH", L + RM(1.0), Y, 20, RGBA(243,236,217,255), 1.1, 0.06); Y += LHA(20, 1.1) + RM(0.2);
- S = string(List.Length); if (State() != None && SharedState.TeamMax > 0) S = S $ " / " $ string(SharedState.TeamMax * 2);
+ if (bIn) class'AAOChrome'.static.Draw(C, 28, L, T, W, H, true, RGBA(217,177,52,190));
+ Y = T + RM(1.1);
+ DA(C, "DEATHMATCH", L + RM(1.3), Y, 20, RGBA(243,236,217,255), 1.45, 0.04);
+ if (bIn)
+ {
+  CW = WA("YOU ARE IN", 22, 1.15, 0.14) + RM(1.2);
+  SolidA(C, L + W - RM(1.3) - CW, Y + RM(0.15), CW, RM(1.45), RGBA(217,177,52,46));
+  DAC(C, "YOU ARE IN", L + W - RM(1.3) - CW + RM(0.6), Y + RM(0.15), RM(1.45), 22, cGold, 1.15, 0.14);
+ }
+ Y += LHA(20, 1.45) + RM(0.05);
+ MaxP = 0; if (State() != None && SharedState.TeamMax > 0) MaxP = SharedState.TeamMax * 2;
+ S = "{" $ string(List.Length) $ "}"; if (MaxP > 0) S = S $ " / {" $ string(MaxP) $ "}";
  S = S $ " players";
- if (G != None && G.GoalScore > 0) S = S $ "  |  first to " $ string(G.GoalScore) $ " kills";
- S = S $ "  |  no teams";
- DA(C, S, L + RM(1.0), Y, 26, RGBA(207,220,198,255), 1.0); Y += LHA(26, 1.0) + RM(0.8);
- SolidA(C, L + RM(1.0), Y, W - RM(2.0), H * 0.42, RGBA(6,10,9,90));
- X = L + RM(1.7); CW = W - RM(3.4); Y += RM(0.8);
- Y = WrapA(C, "FREE FOR ALL: every player for himself. No teams, no squads, no objectives.", X, Y, CW, 23, RGBA(219,230,211,255)) + RM(0.3);
- if (G != None && G.GoalScore > 0) S = "WIN: the first player to " $ string(G.GoalScore) $ " kills, or the most kills when the time runs out.";
- else S = "WIN: the most kills when the time runs out.";
- Y = WrapA(C, S, X, Y, CW, 23, RGBA(219,230,211,255)) + RM(0.3);
- Y = WrapA(C, "RULES: respawn after a few seconds, pick your weapon in Weapon class (F2). Honor counts on honor-enabled servers.", X, Y, CW, 23, RGBA(219,230,211,255)) + RM(0.3);
- // player chips
- Y = T + H * 0.62; X = L + RM(1.0); CH = RM(1.6);
+ if (G != None && G.GoalScore > 0) S = S $ " | first to {" $ string(G.GoalScore) $ "} kills";
+ S = S $ " | no teams";
+ DotLine(C, S, L + RM(1.3), Y, 23, RGBA(143,169,136,255), RGBA(243,236,217,255), 1.05);
+ Y += LHA(23, 1.05) + RM(1.0);
+ // rules box down to the chips
+ BoxB = T + H * 0.805;
+ SolidA(C, L + RM(1.3), Y, W - RM(2.6), BoxB - Y, RGBA(6,10,9,96));
+ X = L + RM(2.2); CW = W - RM(4.4); Y += RM(1.2);
+ Y = RuleLine(C, "FREE FOR ALL:", "every player for himself. No teams, no squads, no objectives.", X, Y, CW, 1.08) + RM(0.25);
+ if (G != None && G.GoalScore > 0) S = "the first player to " $ string(G.GoalScore) $ " kills, or the most kills when the time runs out.";
+ else S = "the most kills when the time runs out.";
+ Y = RuleLine(C, "WIN:", S, X, Y, CW, 1.08) + RM(0.25);
+ Y = RuleLine(C, "RULES:", "respawn after a few seconds, pick your weapon in Weapon class (F2). Honor counts on honor-enabled servers.", X, Y, CW, 1.08);
+ // player chips (design: rank, flag, name; you in gold)
+ Y = BoxB + RM(0.9); X = L + RM(1.3); CH = RM(1.75); CM = 1.05;
  for (I = 0; I < List.Length; I++)
  {
   P = List[I];
-  CW = RM(1.1) + RM(1.4) + WA(P.PlayerName, 26, 1.0) + RM(1.2);
   Slot = CountSlot(P);
-  if (Slot >= 0 && class'AAOFlags'.static.HasFlag(SharedState.GetCountry(Slot))) CW += RM(1.1);
-  if (X + CW > L + W - RM(1.0)) { X = L + RM(1.0); Y += CH + RM(0.35); }
-  if (Y + CH > T + H * 0.82) break;
-  if (P == Me) SolidA(C, X, Y, CW, CH, RGBA(217,177,52,41)); else SolidA(C, X, Y, CW, CH, RGBA(168,198,156,31));
-  DrawRankA(C, P, X + RM(0.3), Y + (CH - RM(1.0)) / 2, RM(1.0));
   S = ""; if (Slot >= 0) S = SharedState.GetCountry(Slot);
-  CW = X + RM(1.5);
-  if (class'AAOFlags'.static.HasFlag(S)) { class'AAOFlags'.static.Draw(C, S, CW, Y + (CH - RM(0.6)) / 2, 255, RM(0.9), RM(0.6)); CW += RM(1.1); }
-  if (P == Me) DAC(C, P.PlayerName, CW, Y, CH, 26, cGold, 1.0); else DAC(C, P.PlayerName, CW, Y, CH, 26, RGBA(233,236,230,255), 1.0);
-  X = CW + WA(P.PlayerName, 26, 1.0) + RM(0.6) + RM(0.35);
+  CW = RM(0.55) + RM(1.1) + RM(0.45) + WA(P.PlayerName, 23, CM) + RM(0.7);
+  if (class'AAOFlags'.static.HasFlag(S)) CW += RM(1.15) + RM(0.4);
+  if (X + CW > L + W - RM(1.3)) { X = L + RM(1.3); Y += CH + RM(0.4); }
+  if (Y + CH > T + H * 0.905) break;
+  if (P == Me) SolidA(C, X, Y, CW, CH, RGBA(217,177,52,46)); else SolidA(C, X, Y, CW, CH, RGBA(168,198,156,30));
+  BX = X + RM(0.55);
+  DrawRankA(C, P, BX, Y + (CH - RM(1.1)) / 2, RM(1.1)); BX += RM(1.1) + RM(0.45);
+  if (class'AAOFlags'.static.HasFlag(S)) { class'AAOFlags'.static.Draw(C, S, BX, Y + (CH - RM(0.75)) / 2, 255, RM(1.15), RM(0.75)); BX += RM(1.15) + RM(0.4); }
+  if (P == Me) DAC(C, P.PlayerName, BX, Y, CH, 23, cGold, CM); else DAC(C, P.PlayerName, BX, Y, CH, 23, RGBA(233,236,230,255), CM);
+  X += CW + RM(0.45);
  }
- // bottom bar hint
+ // bottom bar hint + the join button
  if (TeamPage != None)
  {
   S = "Deathmatch has no teams. Join and you spawn right away.";
   class'AAOChrome'.static.Draw(C, 18, TeamPage.ActualLeft() + TeamPage.ActualWidth() * TBL, TeamPage.ActualTop() + TeamPage.ActualHeight() * 0.928 * TeamK, TeamPage.ActualWidth() * TBW, TeamPage.ActualHeight() * 0.06 * TeamK);
-  DAC(C, S, TeamPage.ActualLeft() + TeamPage.ActualWidth() * (TBL + 0.0075), TeamPage.ActualTop() + TeamPage.ActualHeight() * 0.928 * TeamK, TeamPage.ActualHeight() * 0.06 * TeamK, 26, RGBA(207,220,198,255), 0.95);
+  DAC(C, S, TeamPage.ActualLeft() + TeamPage.ActualWidth() * (TBL + 0.0075), TeamPage.ActualTop() + TeamPage.ActualHeight() * 0.928 * TeamK, TeamPage.ActualHeight() * 0.06 * TeamK, 23, RGBA(207,220,198,255), 1.0);
   if (TeamPage.b_Auto != None)
   {
-   if (OnTeam()) { TeamPage.b_Auto.Caption = "JOINED"; if (TeamPage.b_Auto.MenuState != MSAT_Disabled) TeamPage.b_Auto.DisableMe(); }
-   else { TeamPage.b_Auto.Caption = "JOIN MATCH"; if (TeamPage.b_Auto.MenuState == MSAT_Disabled) TeamPage.b_Auto.EnableMe(); }
+   if (bIn)
+   {
+    // our gold JOINED box in the button's place (a disabled stock button would be drawn greyed out)
+    BX = TeamPage.b_Auto.ActualLeft(); BY = TeamPage.b_Auto.ActualTop(); BW = TeamPage.b_Auto.ActualWidth(); BH = TeamPage.b_Auto.ActualHeight();
+    if (TeamPage.b_Auto.bVisible) { TeamPage.b_Auto.bVisible = false; TeamPage.b_Auto.bAcceptsInput = false; }
+    if (BW > 0) JoinedBox(C, BX, BY, BW, BH);
+   }
+   else
+   {
+    if (!TeamPage.b_Auto.bVisible) { TeamPage.b_Auto.bVisible = true; TeamPage.b_Auto.bAcceptsInput = true; }
+    TeamPage.b_Auto.Caption = "JOIN MATCH"; if (TeamPage.b_Auto.MenuState == MSAT_Disabled) TeamPage.b_Auto.EnableMe();
+   }
   }
  }
+}
+// gold "check JOINED" box (design 24 / 26)
+function JoinedBox(Canvas C, float X, float Y, float W, float H)
+{
+ local float TW, IX;
+ SolidA(C, X, Y, W, H, RGBA(217,177,52,40));
+ class'AAOChrome'.static.Draw(C, 28, X, Y, W, H, true, RGBA(217,177,52,170));
+ TW = WA("JOINED", 27, 1.12, 0.14);
+ IX = X + (W - TW - RM(1.5)) / 2;
+ class'AAOIcons'.static.Draw(C, 19, IX, Y + (H - RM(1.1)) / 2, RM(1.1), RM(1.1), cGold, true);
+ DAC(C, "JOINED", IX + RM(1.5), Y, H, 27, cGold, 1.12, 0.14);
 }
 
 function UpdateWeaponPageDM()
@@ -3409,7 +3520,7 @@ function UpdateWeaponPageDM()
  HookInfoBackground(WC.i_Background, 5);
  HideParts(WC.lb_UnassignedTeam); HideParts(WC.lb_Unit); HideParts(WC.ch_Medic); HideParts(WC.i_PreferencePanel); HideParts(WC.i_LoadoutPanel);
  HideParts(WC.TeamHead); HideParts(WC.DeployHead); HideParts(WC.TeamBack); HideParts(WC.DeployBack);
- if (WC.ActualHeight() > 0) PlaceTeamPart(WC.cb_Loadout, 0.83, (RM(9.6) + RM(0.35)) / WC.ActualHeight(), 0.145, RM(1.9) / WC.ActualHeight());
+ if (WC.ActualHeight() > 0) PlaceTeamPart(WC.cb_Loadout, 0.86, (RM(13.1) + RM(0.95) + RM(0.8)) / WC.ActualHeight(), 0.12, RM(2.45) / WC.ActualHeight());
  WC.bAcceptsInput = true; WC.bCaptureMouse = true; WC.OnClick = InfoClick;
 }
 function int ClassCount(string Letter)
@@ -3420,59 +3531,70 @@ function int ClassCount(string Letter)
  for (I = 0; I < List.Length; I++) if (WeaponLetter(List[I]) == Letter) N++;
  return N;
 }
+// Weapon class (F2) per design png/deathmatch 23 / 24: class cards (big letter badge, name, rifle, kit, players,
+// Select / check SELECTED), right column: IN THE MATCH box (JOINED / Join match, Spectate) and a separate WEAPON
+// LOADOUT box with the stock loadout picker.
 function DrawDMWeapon(Canvas C, float X, float Y, float W, float H)
 {
- local float LW, RX, RW, CX, CY, CW, CH, TY;
+ local float LW, RX, RW, CX, CY, CW, CH, TY, BS, B1;
  local int I, N;
- local string Code, Name, Gun, Kit, S;
+ local string Code, Name, Gun, Kit, S, Need;
  local bool bSel;
  HitN = 0;
- LW = W * 0.62; RX = X + LW + RM(0.6); RW = W - LW - RM(0.6);
+ LW = W * 0.55; RX = X + LW + RM(1.2); RW = W - LW - RM(1.2);
  class'AAOChrome'.static.Draw(C, 18, X, Y, LW, H);
- DA(C, "WEAPON CLASS", X + RM(1.0), Y + RM(0.9), 20, RGBA(243,236,217,255), 1.0, 0.06);
- DAR(C, "Deathmatch | no teams, no squads", X + LW - RM(1.0), Y + RM(0.9), RM(1.6), 26, RGBA(207,220,198,255), 0.95);
- DA(C, "Pick your weapon. You spawn with it on your next respawn.", X + RM(1.0), Y + RM(0.9) + LHA(20, 1.0) + RM(0.1), 26, RGBA(207,220,198,255), 1.0);
- CW = (LW - RM(2.0) - RM(0.6) * 2) / 3; CH = FMin(H * 0.38, RM(13)); CY = Y + RM(4.6);
+ DA(C, "WEAPON CLASS", X + RM(1.2), Y + RM(1.15), 20, RGBA(243,236,217,255), 1.08, 0.05);
+ S = "Deathmatch | no teams, no squads";
+ DotLine(C, S, X + LW - RM(1.2) - WA("Deathmatch", 23, 1.0) - RM(0.77) - WA("no teams, no squads", 23, 1.0), Y + RM(1.5), 23, RGBA(163,191,107,255), RGBA(163,191,107,255), 1.0);
+ DA(C, "Pick your weapon. You spawn with it on your next respawn.", X + RM(1.2), Y + RM(1.15) + LHA(20, 1.08) + RM(0.2), 23, RGBA(207,220,198,255), 1.05);
+ CW = (LW - RM(2.4) - RM(0.7) * 2) / 3; CH = FMin(H * 0.42, RM(15.0)); CY = Y + RM(5.0);
  for (I = 0; I < 3; I++)
  {
-  CX = X + RM(1.0) + I * (CW + RM(0.6));
+  CX = X + RM(1.2) + I * (CW + RM(0.7));
+  Need = "";
   if (I == 0) { Code = "R"; Name = "Rifleman"; Gun = "M16A2 rifle"; Kit = "6 magazines, frag, smoke, flashbang"; S = "r"; }
   if (I == 1) { Code = "AR"; Name = "Automatic rifleman"; Gun = "M249 SAW"; Kit = "3 box magazines, frag, smoke"; S = "ar"; }
   if (I == 2) { Code = "S"; Name = "Sniper"; Gun = "M24 sniper rifle"; Kit = "5 clips, M9 pistol, smoke"; S = "s"; }
   bSel = DMClass == S;
-  if (bSel) { SolidA(C, CX, CY, CW, CH, RGBA(217,177,52,30)); class'AAOChrome'.static.Draw(C, 28, CX, CY, CW, CH, true, RGBA(217,177,52,160)); }
-  else SolidA(C, CX, CY, CW, CH, RGBA(6,10,9,90));
-  SolidA(C, CX + RM(0.7), CY + RM(0.7), RM(1.8), RM(1.6), RGBA(30,53,48,255));
-  class'AAOChrome'.static.Draw(C, 28, CX + RM(0.7), CY + RM(0.7), RM(1.8), RM(1.6), true, RGBA(63,95,82,255));
-  DAC(C, Code, CX + RM(0.7) + (RM(1.8) - WA(Code, 28, 1.2)) / 2, CY + RM(0.7), RM(1.6), 28, RGBA(214,230,204,255), 1.2);
-  TY = CY + RM(2.8);
-  DA(C, Caps(Name), CX + RM(0.7), TY, 22, RGBA(243,236,217,255), 1.15, 0.08); TY += LHA(22, 1.15) + RM(0.2);
-  DA(C, Gun, CX + RM(0.7), TY, 26, RGBA(207,220,198,255), 1.0); TY += LHA(26, 1.0) + RM(0.1);
-  TY = WrapA(C, Kit, CX + RM(0.7), TY, CW - RM(1.4), 26, RGBA(207,220,198,255), 0.95);
+  if (bSel) { SolidA(C, CX, CY, CW, CH, RGBA(217,177,52,34)); class'AAOChrome'.static.Draw(C, 28, CX, CY, CW, CH, true, RGBA(217,177,52,175)); }
+  else { SolidA(C, CX, CY, CW, CH, RGBA(6,10,9,96)); class'AAOChrome'.static.Draw(C, 28, CX, CY, CW, CH, true, RGBA(63,95,82,120)); }
+  // class letter badge
+  BS = RM(2.9);
+  SolidA(C, CX + RM(1.1), CY + RM(1.0), BS, RM(2.4), RGBA(24,40,36,255));
+  class'AAOChrome'.static.Draw(C, 28, CX + RM(1.1), CY + RM(1.0), BS, RM(2.4), true, RGBA(63,95,82,255));
+  DAC(C, Code, CX + RM(1.1) + (BS - WA(Code, 23, 1.3)) / 2, CY + RM(1.0), RM(2.4), 23, RGBA(214,230,204,255), 1.3);
+  TY = CY + RM(4.3);
+  DA(C, Caps(Name), CX + RM(1.1), TY, 21, RGBA(243,236,217,255), 1.0, 0.05); TY += LHA(21, 1.0) + RM(0.2);
+  DA(C, Gun, CX + RM(1.1), TY, 23, RGBA(219,230,211,255), 1.12); TY += LHA(23, 1.12) + RM(0.15);
+  TY = WrapA(C, Kit, CX + RM(1.1), TY, CW - RM(2.2), 23, RGBA(207,220,198,255), 0.95);
   N = ClassCount(Code);
-  DA(C, string(N) $ " players", CX + RM(0.7), CY + CH - RM(3.3), 26, RGBA(143,169,136,255), 0.95);
-  if (bSel) { DA(C, "SELECTED", CX + RM(0.7), CY + CH - RM(1.7), 22, cGold, 1.0, 0.12); }
-  else BtnA(C, CX + RM(0.7), CY + CH - RM(2.2), CW - RM(1.4), RM(1.7), "Select", 0, 20 + I);
+  S = string(N) $ " players"; if (N == 1) S = "1 player";
+  DA(C, S, CX + RM(1.1), CY + CH - RM(4.6), 23, RGBA(143,169,136,255), 0.98);
+  if (bSel)
+  {
+   class'AAOIcons'.static.Draw(C, 19, CX + RM(1.1), CY + CH - RM(2.85) + (RM(2.5) - RM(0.95)) / 2, RM(0.95), RM(0.95), cGold, true);
+   DAC(C, "SELECTED", CX + RM(1.1) + RM(1.3), CY + CH - RM(2.85), RM(2.5), 22, cGold, 1.3, 0.12);
+  }
+  else BtnA(C, CX + RM(1.1), CY + CH - RM(3.35), CW - RM(2.2), RM(2.5), "Select", 0, 20 + I);
  }
- // right: in the match / join, spectate, loadout
- class'AAOChrome'.static.Draw(C, 18, RX, Y, RW, H);
+ // right: IN THE MATCH box, then the WEAPON LOADOUT box
+ B1 = RM(13.1);
+ class'AAOChrome'.static.Draw(C, 18, RX, Y, RW, B1);
  if (OnTeam())
  {
-  DA(C, "IN THE MATCH", RX + RM(1.0), Y + RM(0.9), 20, RGBA(243,236,217,255), 1.0, 0.06);
-  DA(C, "You are playing. Your new weapon is used on the next respawn.", RX + RM(1.0), Y + RM(0.9) + LHA(20, 1.0) + RM(0.1), 26, RGBA(207,220,198,255), 1.0);
-  SolidA(C, RX + RM(1.0), Y + RM(4.4), RW - RM(2.0), RM(2.0), RGBA(217,177,52,41));
-  class'AAOChrome'.static.Draw(C, 28, RX + RM(1.0), Y + RM(4.4), RW - RM(2.0), RM(2.0), true, RGBA(217,177,52,140));
-  DAC(C, "JOINED", RX + (RW - WA("JOINED", 27, 1.0, 0.12)) / 2, Y + RM(4.4), RM(2.0), 27, cGold, 1.0, 0.12);
+  DA(C, "IN THE MATCH", RX + RM(1.2), Y + RM(1.15), 20, RGBA(243,236,217,255), 1.08, 0.05);
+  DA(C, "You are playing. Your new weapon is used on the next respawn.", RX + RM(1.2), Y + RM(1.15) + LHA(20, 1.08) + RM(0.25), 23, RGBA(207,220,198,255), 1.05);
+  JoinedBox(C, RX + RM(1.2), Y + RM(5.2), RW - RM(2.4), RM(3.0));
  }
  else
  {
-  DA(C, "JOIN THE MATCH", RX + RM(1.0), Y + RM(0.9), 20, RGBA(243,236,217,255), 1.0, 0.06);
-  DA(C, "No team to pick. Choose a weapon and join, you spawn right away.", RX + RM(1.0), Y + RM(0.9) + LHA(20, 1.0) + RM(0.1), 26, RGBA(207,220,198,255), 1.0);
-  BtnA(C, RX + RM(1.0), Y + RM(4.4), RW - RM(2.0), RM(2.0), "Join match", 0, 30);
+  DA(C, "JOIN THE MATCH", RX + RM(1.2), Y + RM(1.15), 20, RGBA(243,236,217,255), 1.08, 0.05);
+  DA(C, "No team to pick. Choose a weapon and join, you spawn right away.", RX + RM(1.2), Y + RM(1.15) + LHA(20, 1.08) + RM(0.25), 23, RGBA(207,220,198,255), 1.05);
+  BtnA(C, RX + RM(1.2), Y + RM(5.2), RW - RM(2.4), RM(3.0), "Join match", 0, 30);
  }
- BtnA(C, RX + RM(1.0), Y + RM(6.9), RW - RM(2.0), RM(2.0), "Spectate", 0, 31);
- SolidA(C, RX + RM(1.0), Y + RM(9.6), RW - RM(2.0), RM(2.6), RGBA(30,53,48,255));
- DAC(C, "WEAPON LOADOUT", RX + RM(1.7), Y + RM(9.6), RM(2.6), 22, RGBA(214,230,204,255), 1.1, 0.08);
+ BtnA(C, RX + RM(1.2), Y + RM(8.95), RW - RM(2.4), RM(3.1), "Spectate", 0, 31);
+ class'AAOChrome'.static.Draw(C, 18, RX, Y + B1 + RM(0.95), RW, RM(4.05));
+ DAC(C, "WEAPON LOADOUT", RX + RM(1.2), Y + B1 + RM(0.95), RM(4.05), 21, RGBA(243,236,217,255), 0.92, 0.05);
 }
 // Weapon class slot row: group mark (squad command chevrons / fireteam letter A-D) on the first row of a group,
 // leader + weapon class icons of the slot in our boxes, rank insignia, flag, name and honor of the occupant or
