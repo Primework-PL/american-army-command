@@ -13,8 +13,10 @@ Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or
 - NOTE: these files landed in 9771983 ("DEVICE-LOG + NOW: weapon fix...") because the in-game-menu session on this MAC
   committed the whole tree at 12:10; the content is complete (checked file by file). Deployed 12:12 (backup
   /root/backup-stickers-1212), aac-safe-restart done, every server listed again.
-- Owner: create a free GIPHY API key (developers.giphy.com > Create an App > API), copy it to the clipboard and say so;
-  the MAC writes it to /etc/aac/gif.env (0600) with pbpaste and restarts the launcher when the servers are empty.
+- 12:35: the owner made the GIPHY key (app "AAO285"); written from the clipboard to /etc/aac/gif.env (root 0600,
+  AAC_GIF_KEY + AAC_GIF_RATING=pg-13, never printed), GIPHY answered 200 for gifs and stickers, aac-safe-restart done,
+  the running launcher has the key. GIFs + stickers are LIVE in the lobby chat and DMs. GIPHY free tier: 100 calls/hour
+  (our 5-minute cache per query helps); ask GIPHY for a production key if the picker starts failing at busy times.
 
 ## 2026-11-08 [MAC] 12:10: owner test -> weapon fix in the package (native clients), menu as see-through as the original; LIVE
 
