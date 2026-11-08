@@ -648,7 +648,7 @@ export function createTrackerUI(ctx){
   if(players&&d.pages>1){const pg=el('div','pager');const add=(label,page,cur)=>{const b=el('button','btn btn-page'+(cur?' cur':''),label);b.type='button';b.disabled=page<1||page>d.pages;b.onclick=()=>{rk.page=page;loadTracker();};pg.appendChild(b);};
    add(t('previous'),d.page-1);const pages=[...new Set([1,d.page-1,d.page,d.page+1,d.pages])].filter(x=>x>=1&&x<=d.pages).sort((a,b)=>a-b);let prev=0;
    for(const x of pages){if(x-prev>1)pg.appendChild(el('span','hint','...'));add(String(x),x,x===d.page);prev=x;}add(t('next'),d.page+1);foot.appendChild(pg);}
-  if(players&&d.me){const sm=el('div','show-me');sm.append(el('span','mono pos top','#'+d.me.position),insignia(d.me.rank,24),el('span','n',d.me.name),honorBadge(d.me.honor),el('span','mono hint',t('killsKd',{k:nf(d.me.kills),d:fmtKD(d.me.kd)})));
+  if(players&&d.me){const sm=el('div','show-me');sm.append(el('span','mono pos top','#'+d.me.position),insignia(d.me.rank,24),el('span','n',d.me.name),honorBadge(d.me.honor),el('span','mono hint',nf(d.me.kills)+' '+t('kills').toLowerCase()),kdEl(d.me.kd));   // K/D chip in the tier colours (owner, 8 Nov 2026)
    if(d.me.page)sm.appendChild(btnEl('btn-link','show_me',()=>{rk.page=d.me.page;loadTracker();}));foot.appendChild(sm);}}
 
  // Ranked tab: Elo leaderboard of the matchmaking (matchmaking.py) per mode (1v1 / 4v4 / 5v5) and season; only players
