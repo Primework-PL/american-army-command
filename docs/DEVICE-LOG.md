@@ -60,6 +60,10 @@ Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or
   3rd right (bronze wash), bottoms aligned; each card: ordinal top-left (1st/2nd/3rd in English, 1. elsewhere), trophy
   top-right, 100/120 px avatar with the flag bottom-right, rank icon + nick, Honor under it, the K/D as the headline number
   in the K/D colours, then Kills / Deaths / Score / Time played cells. Live (5556241); phones stack the cards 1-2-3.
+- 8 Nov 01:49, owner sent the in-game Score table as the model for the list ("uklad honor"): Honor is a blue number with
+  the rank insignia right after it, then flag + nick; compact rows (38 px, 2 px apart) striped dark / light with the top 3
+  tints kept, header on a lighter band; the Honor pill is gone (owner 01:30). Country and map filters are now pickers like
+  the server browser (flag / map picture + name, keyboard, Escape) instead of plain selects (owner 02:00). Live (ee9214b).
 - Open: the owner's look at the live pages; clan banners (owner mentioned them) once the player banner is accepted.
 
 ## 2026-11-07 [MAC] 22:20: in-game menu Skin 1 round 2: native parts in green, player card actions; package re-staged, NOT deployed
