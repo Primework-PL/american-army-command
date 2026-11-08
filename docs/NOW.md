@@ -11,7 +11,8 @@ History belongs in DEVICE-LOG; this file is only "where are we right now" so a c
 
 **8 Nov 14:40 (owner):** "zrob restart i tak w ogole to od lewej mialo byc a nie od prawej te mowienie i bierz sie za podlaczenie
 glosu do oryginalnej armyops.exe dzialamy". Plan: radio card to the LEFT edge; deploy dfc68bb+ (code, package, backend) and
-aac-safe-restart; then voice P2 for the Windows app with native ArmyOps.exe (VOICE-PLAN.md). Status: in progress.
+aac-safe-restart; then voice P2 for the Windows app with native ArmyOps.exe (VOICE-PLAN.md). Status: card on the left LIVE 15:55; native
+voice done in code d8746f2 (DEVICE-LOG [MAC] 16:35), waits for the owner's deploy OK and the PC's helper rebuild + app release.
 
 **8 Nov 13:40 (owner):** "musimy dodac te wszystkie funkcje mowienia ... jak ktos mowi to ma sie mu glosniczek zapalac tak jak
 na projekcie ... slyszymy sie tylko druzynowo ... z prawej strony nad mapa radyjko ze ktos mowi i obok nick z flaga i ranga ...

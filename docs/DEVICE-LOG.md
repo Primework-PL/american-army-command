@@ -3,6 +3,29 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-08 [MAC] 16:35: team voice for the original ArmyOps.exe (d8746f2) - committed, NOT deployed; PC: rebuild the helper
+
+Owner 14:40: "bierz sie za podlaczenie glosu do oryginalnej armyops.exe". Voice audio already worked with the native game
+(the launcher page stays open in the app: backgroundThrottling off, mic allowed); missing were push-to-talk while the game
+has the focus and the indicators. Done:
+- In-game radio card AAOVoiceHud (Interaction, AddInteraction from AAOGameState on each client; the 2.8.5 engine has
+  Player.InteractionMaster / LocalInteractions): drawn by the game, so it shows in exclusive full screen too. Left edge,
+  radio icon + flag + rank + name, own team only (all on FFA), 1.5 s hold. Browser hides its HTML card while it exists.
+- Talkers replicated: client POST /api/voice/talking {server,on} (own state only, roster + team, 6 s expiry, repeated every
+  3 s; voice.mjs LocalParticipant IsSpeakingChanged) -> aa-server polls GET (tracker key) every 300 ms -> game-ui-state
+  writes AAOGameState.SpeakIds -> replicated; AAOScore table speaker and the card use it (same team).
+- Push-to-talk: aao285-run.cs --ptt <vk> polls ONLY that key (GetAsyncKeyState, 15 ms, only while the game window is in
+  front; no hook), prints PTT 1/0 -> native-game 'ptt' -> main -> preload onPtt -> voice.mjs opens the mic (V = 0x56).
+  native-game adds --ptt only if the helper exe contains the option (old exe would pass it to ArmyOps.exe).
+- Local tests: join 1920 (skin-check SKIN_VOICE=1, tracker key + AAC_TRACKER_URL on the bench): server path POST 200 ->
+  AAOGameState.SpeakIds (3,0,..) on the client, card drawn with the menu closed; test-voice.py, test-native-watch PASS.
+- Package 89b13ec71974ccca692f231f3c466de3a9515a1b93ac8de0c01fc8b8ca1e937b (22,498,540 B).
+- **PC**: `cd desktop && npm run native` (csc), commit aao285-run.exe, then a desktop release (0.3.7) so V works in the
+  native game; test: two accounts, one in ArmyOps.exe holding V -> the other hears it, both see the card + speaker.
+- Deploy (owner's OK): code files of d8746f2 (aa-server.mjs, game-ui-state.mjs, serve-isolated.py, voice.py,
+  gpu-init-worker.mjs, launcher.js, voice.mjs, voice.css) + package + aac-safe-restart aac-launcher --wait.
+  Native players with the Open mic voice mode get the card / speaker right after that deploy, PTT after the app update.
+
 ## 2026-11-08 [MAC] 15:55: voice speaking indicators LIVE (radio card on the LEFT, table speaker, AA 2.8.5 title)
 
 - Owner 14:40: "zrob restart ... od lewej mialo byc" -> card moved to the left edge (bee9113), local join test 1920.
