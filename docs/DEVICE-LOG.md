@@ -135,6 +135,11 @@ Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or
   guardSearch() in tracker-ui.mjs (read-only until pointerdown / keydown / keyboard focus, autocomplete off, non-login
   name for search fields) on every search field (servers, Tracker, PAC, jacket maps / history, friends list, GIFs);
   autoFocus() never picks a search field and on touch screens no text field at all; PAC no longer focuses. Live.
+- 8 Nov 12:03, owner: "dalej się samo wpisuje". Real cause: #srvPassword (server password on the servers screen) was
+  type=password outside any form; Chrome groups all formless inputs into one form, so it took #sbSearch as the login and
+  filled the saved name there (blue :-webkit-autofill, the value hidden from JS until a user gesture, so no script could
+  clear it). Fix (f891d4e): #srvPassword is a masked text field (-webkit-text-security) that becomes type=password only
+  while focused with text and resets after the join; every other password field sits in its own form. Live.
 - Open: the owner's look at the live pages; clan banners (owner mentioned them) once the player banner is accepted.
 
 ## 2026-11-07 [MAC] 22:20: in-game menu Skin 1 round 2: native parts in green, player card actions; package re-staged, NOT deployed
