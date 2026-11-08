@@ -3,6 +3,20 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-08 [MAC] 20:12: F1 menu archive 9 LIVE (Team, Map, Server info, Match stats, Help, Deathmatch); DM on repo code
+
+- Owner 18:20: "wgraj", "deathmatch ok, 3 zgoda".
+- Code from the commit (git show b057467, VDS copies were exactly 1ff0e90^'s blobs): aa-server.mjs, game-ui-state.mjs,
+  gpu-init-worker.mjs, launcher/launcher.js. Backup /root/backup-dep9-20261108-200239. New /root/deploy-ingame-ui.sh
+  (same-size guard). Package 3e32a756... 24,731,722 B (local join test 1280x800 classic + 1920 FFA before the scp), backup
+  /root/backup-ingame-ui-20261108-200304. aac-safe-restart aac-launcher --wait at 0 players: pl1, pl2, DM up with AAOGame.
+- Deathmatch: Dev started with a runtime drop-in (repo code, AAC_FFA=1, tracker.env) -> clean start, ffa + game UI ready;
+  then aac-dm-preview got /etc/systemd/system/aac-dm-preview.service.d/repo.conf (WorkingDirectory=/opt/aac/repo/work/
+  input-probe, EnvironmentFile=/etc/aac/tracker.env), safe restart, listed. /opt/aac/dm-preview is no longer used (kept).
+  Rollback: rm repo.conf + daemon-reload + safe restart. Dev stopped again, runtime drop-in removed.
+- "3 zgoda" (V key in ArmyOps.exe): no .NET SDK needed any more - PC built the helper (04e3b41) and desktop 0.3.7 on PC2;
+  only the 0.3.7 upload from PC2 (PC2 18:10 entry) is left; the files live only on PC2.
+
 ## 2026-11-08 [PC2] 20:10: desktop 0.3.7 (Windows) RELEASED (owner: "pozwalam ... sprobuj jeszcze raz")
 
 - 0 players on all servers before and during. No restarts, no other files touched.

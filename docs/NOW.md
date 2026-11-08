@@ -12,7 +12,8 @@ History belongs in DEVICE-LOG; this file is only "where are we right now" so a c
 **8 Nov 18:20 (owner):** "wgraj", "deathmatch ok, 3 zgoda". Plan: deploy archive 9 (code a77d333+ from git show after the VDS
 blob check, new deploy-ingame-ui.sh to /root, stamped package, aac-safe-restart --wait), join test; then DM: start Dev with
 AAC_FFA=1 on repo code, test, switch aac-dm-preview to the repo code, stop Dev. Point 3 (V key): PC already built the helper
-(04e3b41) + 0.3.7 on PC2; only the release upload from PC2 is left. Status: started.
+(04e3b41) + 0.3.7 on PC2; only the release upload from PC2 is left. Status 20:12: all LIVE, DM on repo code,
+Dev off (DEVICE-LOG [MAC] 20:12). Open: Co-op design answers (COOP-PROPOSAL.md), 0.3.7 upload from PC2.
 
 **8 Nov 16:50 (owner, archive aao285-f1-menu_9.zip):** "podoba nam sie zakladka team ... poprawic wedle projektow: team, maps,
 server info, match stats, help. Dedykowana tabela dla deathmatchu z rankingiem (kto wiecej killi wyzej), streaki ...
