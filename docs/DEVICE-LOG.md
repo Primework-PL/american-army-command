@@ -47,6 +47,31 @@ Owner 13:40: speaker lights up next to whoever talks (as in the design), voice i
 - Committed only my hunks (launcher.js / serve-isolated.py also carry the other session's uncommitted voice changes, left untouched).
 - Deployed by scp (backup /root/backup-dmav-1454, md5 = commit), aac-safe-restart aac-launcher --wait, all servers listed; live check: zibi 200 image/jpeg, unknown 302.
 
+## 2026-11-08 [MAC] 16:30: owner "dalej to samo" after the resolution fix -> tests move to the PC (Windows, directly)
+
+- Owner 16:20: still the same (no machine named), then: "przeniesiemy testy na drugi komputer i zrobimy to bezpośrednio
+  z Windows". So the PC takes the whole display-settings task over; the MAC stops here.
+- MAC check: the owner's Mac app (0.3.5, macEngine builtin) loaded play.aao285.gg at 11:07 CET and was never reloaded, so
+  it ran the code from BEFORE the 13:07 deploy; whatever was tried in it today was the old build. Production files are
+  still d91e109 (startup.wasm md5 9d9ff7ac...). Native Windows was never touched (see [MAC] 13:15, "PC, please").
+- **PC, start here:**
+  1. `git pull`, read [MAC] 13:15 below (what the browser engine does now, why, and the open native points).
+  2. Native first (what the owner plays on Windows): ArmyOps.exe through the app, Esc > Settings > Video: (a) Resolution
+     change, (b) Full Screen off, (c) on again, (d) Alt-Tab. Write down for each: freeze / crash / OK + the end of
+     `System\ArmyOps.log` in the game folder and `%APPDATA%\AAO285\logs\main.log`. Known 6 Nov: SetRes ->
+     "CreateDevice failed (D3DERR_INVALIDCALL)" (Win11, RX 7900 XTX), windowed toggle freezes.
+  3. Same steps with DXVK's 32-bit d3d9.dll (+ dxgi.dll not needed for d3d9) next to ArmyOps.exe (the Mac runtime ships
+     it; PAC knows the file). If DXVK fixes (a)-(d): ship it with the Windows app as an option first, default after a
+     few owner rounds; check fps and PAC.
+  4. Browser engine on Windows: play.aao285.gg in Chrome / Edge (or the app with the browser engine if it offers one),
+     same (a)-(d); expected: works like on the MAC tests (lines `[display] window|fullscreen WxH` in the console).
+     If it does NOT, that is the "dalej to samo" and it is in d91e109 (direct3d9.mjs released-object modes, gdi.mjs
+     DrawTextW, test-core forceFullscreenSetRes / renderDeviceList, launcher.js gameDisplayLog / setAppFullscreen).
+  5. Render Device "Direct 3D" on native: RenderMode[0] = D3DDrv in AATab_DetailSettings defaults; fix belongs in the
+     aao285-run helper (FString assignment through the game, not a plain memory write) - only after 2-3.
+- Rules unchanged: deploy only committed main, md5 vs VDS first, backup /root/backup-*, no restarts with players online
+  (aac-safe-restart), every UI text in 8 languages.
+
 ## 2026-11-08 [MAC] 13:15: chat: multi-line messages, 1000 characters, GIF / sticker favourites, picker grid fixed
 
 - Owner 13:04 (screenshot of the picker): tiles cut / overlapping, wants stickers (done before, his tab was a stale page),

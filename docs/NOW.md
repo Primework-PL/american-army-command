@@ -21,9 +21,9 @@ talks to the engine (worker writes PlayerIDs into AAOScore.SpeakIds), AAOScore d
 (3) title "AMERICA'S ARMY 2.8.5". Status: DONE locally, tested 1920/800 (DEVICE-LOG [MAC] 14:30), waits for the owner's
 OK to deploy.
 
-**8 Nov 11:50 (owner):** in-game resolution / Full Screen freeze + Render Device blank. Status 13:15: browser engine (Mac
-builtin, Linux, web) FIXED and LIVE (d91e109, startup.wasm + runtime, DEVICE-LOG [MAC] 13:15); waits for the owner's look in
-the app; native Windows ArmyOps.exe handed to the PC (DXVK test, Render Device in the helper).
+**8 Nov 11:50 (owner):** in-game resolution / Full Screen freeze + Render Device blank. Browser engine fixed + LIVE 13:07
+(d91e109). 16:20 owner: "dalej to samo" -> testing MOVES TO THE PC (Windows, directly). MAC is off this task; the
+owner's Mac app had not reloaded since 11:07 (old code). PC: start at DEVICE-LOG [MAC] 16:30.
 
 **08:30 (8 Nov, owner):** "Popraw serwer Coop, zrób testy i diagnostykę: strasznie się zacina, lagi i cofki, idziemy i nas
 cofa nagle." Plan: measure first (VDS load/steal, the Coop unit's slow-frame log, tick gaps, bots count, relay path),
@@ -194,6 +194,9 @@ played after this deploy have a roster. Open from the owner's note: nothing else
 ranking clan column) - PC please check.
 
 ## PC
+
+**NEXT (8 Nov 16:30, from the MAC):** take over in-game Settings > Video (resolution / Full Screen / Render Device)
+on Windows: native ArmyOps.exe first, then DXVK d3d9.dll, then play in Chrome. Steps: DEVICE-LOG [MAC] 16:30.
 
 **00:20 (owner: "to zajmijmy sie teraz podpieciem livekit"):** team voice, phase P0 on the VDS: run
 deploy/voice/install-livekit.sh (LiveKit release + SHA-256, keys into /etc/aac/voice.env, aac-voice unit, ufw), nginx
