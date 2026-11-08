@@ -40,6 +40,7 @@ var float ServerClock;
 var bool bFreeForAll;
 // players per team the server allows (GameInfo.MaxPlayers / 2): the Team tab's "x / max players" and "Team full"
 var int TeamMax;
+var float NextTextureClear;
 
 replication
 {
@@ -218,9 +219,18 @@ function AddKill(string KillerName, string VictimName, string Weapon, int Killer
  Events[I].bSuicide = bSuicide;
  Events[I].bTeamkill = bTeamkill;
 }
-function Tick(float Delta)
+// Weapon fix for every client that loads this package (native ArmyOps.exe included): the engine's
+// UActorChannel::ReceivedBunch drops 29 of 30 weapon property bunches while Level.Client (the local PRI) has a Texture,
+// and PRIs spawn with LevelInfo.DefaultTexture, so the rifle stays in WaitingForReplication (DEVICE-LOG [MAC] 7 Nov 09:40).
+// Texture is only the editor icon of a PRI: cleared on every PRI the client knows, four times a second.
+simulated function Tick(float Delta)
 {
- ServerClock = Level.TimeSeconds;
+ local PlayerReplicationInfo P;
+ if (Role == ROLE_Authority) ServerClock = Level.TimeSeconds;
+ if (Level.NetMode != NM_Client || Level.TimeSeconds < NextTextureClear) return;
+ NextTextureClear = Level.TimeSeconds + 0.25;
+ foreach DynamicActors(class'PlayerReplicationInfo', P)
+  if (P.Texture != None) P.Texture = None;
 }
 simulated function int PlayerSlot(PlayerReplicationInfo P)
 {

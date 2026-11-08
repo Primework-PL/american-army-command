@@ -27,7 +27,7 @@ GREEN = [
  (bevel((0x2b,0x50,0x45),(0x26,0x45,0x3a),(0x1f,0x36,0x30),(0x1b,0x2c,0x29)), (0x4b,0x61,0x56,255), 3, 32, (168,198,156,90)),   # 15 focused / hover
  (bevel((0x33,0x64,0x4f),(0x2a,0x51,0x41),(0x20,0x39,0x2f),(0x1b,0x30,0x2a)), (0x4f,0x6f,0x5f,255), 3, 32, (168,198,156,110)),  # 16 selected tab / primary / checked
  (bevel((0x24,0x43,0x3a),(0x20,0x39,0x2f),(0x1a,0x2d,0x29),(0x16,0x25,0x23),130), (0x3d,0x4d,0x46,110), 3, 32, (168,198,156,30)), # 17 disabled
- ((17,25,22,224), (168,198,156,41), 8, 32, None),    # 18 panel rgba(17,25,22,.88): design_8, readable without blur
+ ((17,25,22,153), (168,198,156,41), 8, 32, None),    # 18 panel rgba(17,25,22,.60): the original AA panel lets ~40 % of the game through (measured on design/f1-menu/reference, owner 8 Nov)
  ((6,10,9,158), (168,198,156,20), 4, 32, None),      # 19 list well rgba(6,10,9,.62)
  ((12,18,16,178), (168,198,156,31), 6, 32, None),    # 20 tab strip / footer bar
  ((15,22,20,247), (168,198,156,56), 8, 32, None),    # 21 player card rgba(15,22,20,.97): never shows rows through

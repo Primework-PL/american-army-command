@@ -44,7 +44,9 @@ const map=(saved.map||arg('map','Urban_Assault')).replace(/\.aao$/i,'');
 // what puts the package into the connection's net package map, so AAOGameState (flags, tracker, tiers, Deathmatch list)
 // can be replicated to the clients at all (DEVICE-LOG 7 Nov 00:50 and 8 Nov 01:30: a mutator added after level start
 // does not; the clients never got the state since 6 Nov). AAOGame behaves exactly like AGP_GameTeamObjective.
-const game=arg('game',process.env.AAC_GAME_UI==='1'?'AAO285UI.AAOGame':'AGP_Gameplay.AGP_GameTeamObjective');
+// AAC_GAME (server env) overrides the game class: native clients on AAOGame lost their weapon on 8 Nov (owner test), so the
+// production servers run the stock class with the skin until the client-side texture clear is in the package.
+const game=arg('game',process.env.AAC_GAME||(process.env.AAC_GAME_UI==='1'?'AAO285UI.AAOGame':'AGP_Gameplay.AGP_GameTeamObjective'));
 const extra=arg('options','');
 const relay=arg('relay','ws://127.0.0.1:8767/net');
 // 64 ticks a second (owner, 5 Nov 2026, advice of a 2.5 server developer: "tickrate 64, maxclientrate 20000"); empty servers
