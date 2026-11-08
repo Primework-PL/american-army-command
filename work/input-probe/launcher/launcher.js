@@ -651,6 +651,11 @@ document.addEventListener('click',e=>{const a=e.target.closest('.topbar .logo, #
 // The browser (Chromium autofill / form restore) sometimes puts the account name into this box on the first start, which
 // hides the whole list (owner, 7 Nov 2026): a value that was not typed here and equals the account name is thrown away.
 for(const id of ['sbSearch','gifSearch','friendName'])guardSearch(document.getElementById(id));
+// Server password (owner, 8 Nov 2026): a real type=password field on the servers screen made Chrome's password manager treat
+// the search box before it as the login and type the saved player name into it. The field is a plain masked text field and
+// becomes type=password only while the player types in it (and back when it is left empty), so the page has no login pair.
+{const pw=document.getElementById('srvPassword');if(pw){pw.addEventListener('focus',()=>{pw.type='password';pw.autocomplete='new-password';});
+ pw.addEventListener('blur',()=>{if(!pw.value){pw.type='text';pw.autocomplete='off';}});}}
 let sbTyped=false;$('#sbSearch').addEventListener('keydown',()=>{sbTyped=true;});$('#sbSearch').addEventListener('paste',()=>{sbTyped=true;});
 $('#sbSearch').oninput=e=>{let v=e.target.value;if(!sbTyped&&me&&v.trim().toLowerCase()===String(me.username||'').toLowerCase()){v='';e.target.value='';}sbFilter.q=v;renderServers();};
 const sbGuard=()=>{const i=$('#sbSearch');if(i&&i.value!==sbFilter.q)i.value=sbFilter.q;};setTimeout(sbGuard,1500);setTimeout(sbGuard,4000);
@@ -1313,7 +1318,7 @@ $('#playGo').onclick=()=>{const srv=servers.find(x=>x.id===selectedServer);
  const inBrowser=()=>{if(srv.password&&!$('#srvPassword').value){launchError(t('enterPassword'));$('#srvPassword').focus();return;}
   {const r=launchRequirement();if(r)return launchError(t(r));}
   launchGame({...srv,joinPassword:srv.password?$('#srvPassword').value:''});
-  $('#srvPassword').value='';};
+  {const pw=$('#srvPassword');pw.value='';pw.type='text';pw.autocomplete='off';}};
  joinChooser(srv,inBrowser);};
 // Join game in a web browser on Windows / macOS (owner, 4 Nov): choose the browser or the installed AAO285 app (it is
 // opened through the aao285:// link, desktop 0.1.9+, with the server selected and joined). The desktop app and phones
