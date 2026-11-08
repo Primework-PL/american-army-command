@@ -9,6 +9,10 @@ History belongs in DEVICE-LOG; this file is only "where are we right now" so a c
 
 ## MAC
 
+**08:30 (8 Nov, owner):** "Popraw serwer Coop, zrób testy i diagnostykę: strasznie się zacina, lagi i cofki, idziemy i nas
+cofa nagle." Plan: measure first (VDS load/steal, the Coop unit's slow-frame log, tick gaps, bots count, relay path),
+then fix the cause, then verify with the same numbers. Status: diagnosing.
+
 **22:45 (7 Nov, owner, voice note on the Tracker look, "w dalszym ciągu nie jestem zadowolony"):** (1) jacket on aao285.gg has no
 action buttons: Report (also for guests) and Share belong in the top-right corner of the ID card, Edit profile for the owner on play;
 (2) logged-out jacket: Back sits too close to the avatar, the hero banner is too short; (3) the hero banner should be the player's own
