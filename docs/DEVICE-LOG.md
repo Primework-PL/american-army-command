@@ -57,6 +57,11 @@ Owner 13:40: speaker lights up next to whoever talks (as in the design), voice i
   (launcher + worker + test-core + voice.py + serve-isolated.py, backend restart for the rank), package via
   deploy-ingame-ui.sh, aac-safe-restart. Waits for the owner's OK. Native ArmyOps.exe: no voice there yet (P2), so no card.
 
+## 2026-11-08 [MAC] 16:35: jacket mode cards: Kills / K/D / ... with K/D tier colours (LIVE, commit 79fb4fd)
+- Owner: Public servers card repeated Honor (already in the header) -> now Kills | K/D | Played; Deathmatch had K/D first -> now Kills | K/D | Win rate; K/D coloured by tier (red < 1, green >= 2) on Public, Matchmaking and Deathmatch.
+- Owner checked Recent matches / match players and is happy with them as they are (no avatars there for now).
+- Site + launcher copies (sync-site-tracker), ?v=202611081610; scp to /var/www/aao285/tracker and launcher/ (backup /root/backup-jkcards-1632, md5 = commit), no restart needed.
+
 ## 2026-11-08 [MAC] 15:55: friend invitations remembered (LIVE, commit 7398a0e)
 - Owner: after inviting someone the button must grey out and say it waits for acceptance, flipping at once; he could not tell whom he had invited.
 - Steam / Facebook / Discord pattern in the jacket: Add friend (icon) -> Pending (greyed, dashed, clock; click = Cancel invitation dialog) -> Friends (green check); Accept invitation when that player invited you. Optimistic flip, reverted on error.
