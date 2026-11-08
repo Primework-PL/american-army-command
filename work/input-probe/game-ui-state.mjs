@@ -1,6 +1,8 @@
 // Optional native-engine UI bridge. Counts come from STS2 events, never from Score_Kills/Score_Deaths (points).
 // Enabled only with AAC_GAME_UI=1; every client must have the same AAO285UI package before deployment.
-export function createGameUIState({getSession,levelObject,log=()=>{},freeForAll=false}){
+import {createCoopTracker} from './coop-state.mjs';
+export function createGameUIState({getSession,levelObject,log=()=>{},freeForAll=false,coop=false}){
+ const coopTracker=coop?createCoopTracker():null;let coopKey='',coopNext=0;
  let actor=0,game=0,next=0,lastError='',spawnTried=0;const events=[];const countries=new Map();
  let talking=[],talkKey='';let info=[],infoDone=[];const streak=new Map(),streakDone=new Map();  // Deathmatch STREAK: kills since the last death;  // Server info rows (AAOGameState.InfoRows)  // team voice: names talking now (aa-server polls /api/voice/talking)
  const check=r=>{if(!r?.ok)throw new Error(r?.error||'engine call failed');return r;};
@@ -25,9 +27,9 @@ export function createGameUIState({getSession,levelObject,log=()=>{},freeForAll=
    if(now<next)return;next=now+250;const s=getSession();if(!s)return;
    try{
     const g=s.liveObjects('GameInfo',[]).find(levelObject);if(!g)return;
-    if(game!==g.address){game=g.address;actor=0;events.length=0;countries.clear();talkKey='';infoDone=[];streak.clear();streakDone.clear();}
+    if(game!==g.address){game=g.address;actor=0;coopKey='';events.length=0;countries.clear();talkKey='';infoDone=[];streak.clear();streakDone.clear();}
     const liveActor=s.liveObjects('AAOGameState',[]).find(levelObject)?.address||0;
-    if(actor!==liveActor){actor=0;infoDone=[];}
+    if(actor!==liveActor){actor=0;infoDone=[];coopKey='';}
     if(!actor){
      actor=liveActor;
           if(!actor&&spawnTried!==g.address){spawnTried=g.address;
@@ -60,6 +62,10 @@ export function createGameUIState({getSession,levelObject,log=()=>{},freeForAll=
     if(info.length||infoDone.length)for(let i=0;i<12;i++){const v=info[i]||'';if(infoDone[i]===v)continue;check(s.callFunction(actor,'SetInfoRow',{I:i,S:v}));infoDone[i]=v;}
     if(freeForAll&&streak.size){for(const p of s.liveObjects('PlayerReplicationInfo',['PlayerName']).filter(levelObject)){const n=String(p.values?.PlayerName||'').toLowerCase();
       const v=Math.min(255,streak.get(n)||0);if(streakDone.get(p.address)===v)continue;check(s.callFunction(actor,'SetStreak',{P:p.address,N:v}));streakDone.set(p.address,v);}}
+    // Co-op (AAC_KIND=coop): enemy AI alive / down, required objectives (coop-state.mjs), once a second, written on change
+    if(coopTracker&&now>=coopNext){coopNext=now+1000;const c=coopTracker.read(s,levelObject);const key=JSON.stringify(c);
+     if(key!==coopKey){check(s.callFunction(actor,'SetCoop',{AliveN:c.alive,DownN:c.down,ObjD:c.objDone,ObjT:c.objTotal}));
+      for(let i=0;i<4;i++)check(s.callFunction(actor,'SetCoopObj',{I:i,S:c.lines[i]||''}));coopKey=key;}}
     // Team voice: PlayerID + 1 of everyone talking -> AAOGameState.SpeakIds (replicated; clients filter by team)
     {const ids=[];if(talking.length)for(const p of s.liveObjects('PlayerReplicationInfo',['PlayerID','PlayerName']).filter(levelObject))
       if(talking.includes(String(p.values?.PlayerName||'').toLowerCase())&&ids.length<16)ids.push((p.values.PlayerID|0)+1);

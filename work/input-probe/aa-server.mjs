@@ -123,7 +123,7 @@ if(mapVote)log('map vote on (maplist / votemap / yes)');
 // writes, sent to the relay ({kills:[...]}, kept per server, GET /api/kills) and logged as 'kill: A [weapon] B'; and
 // every player chat line from the game's own chat log.
 // AAC_KILL_FEED=0 turns the kill events off (the chat line stays).
-const gameUI=process.env.AAC_GAME_UI==='1'?createGameUIState({getSession:()=>session,levelObject:o=>levelObject(o)/* shared filter below: Entry, defaults, destroyed actors */,log,freeForAll:process.env.AAC_FFA==='1'}):null;
+const gameUI=process.env.AAC_GAME_UI==='1'?createGameUIState({getSession:()=>session,levelObject:o=>levelObject(o)/* shared filter below: Entry, defaults, destroyed actors */,log,freeForAll:process.env.AAC_FFA==='1',coop:serverKind==='coop'}):null;
 // Team voice (owner, 8 Nov 2026): who talks on this server, from the launcher backend (every client reports its own
 // push-to-talk there), into AAOGameState.SpeakIds so the original ArmyOps.exe shows the speaker and the radio card too.
 if(gameUI&&serverKey){const base=(process.env.AAC_TRACKER_URL||'http://127.0.0.1:8767/api/tracker').replace(/\/api\/tracker\/?$/,'');let busy=false;

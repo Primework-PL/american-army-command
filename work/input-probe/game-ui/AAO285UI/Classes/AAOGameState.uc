@@ -49,11 +49,17 @@ var bool bVoiceHudChecked;
 var string InfoRows[12];
 // Deathmatch: kills since the last death per player slot (aa-server from the kill feed), shown as STREAK
 var byte Streak[64];
+// Co-op (AAC_KIND=coop, coop-state.mjs): enemy AI alive / down this round, required objectives done / total, and up to
+// 4 objective groups "description|done|total"; bCoop turns the Score page's second band into the Enemy forces panel
+var bool bCoop;
+var int AIAlive, AIDown, ObjDone, ObjTotal;
+var string CoopObj[4];
 
 replication
 {
  reliable if (Role == ROLE_Authority)
-  Players, Events, LastEvent, ServerClock, bFreeForAll, TeamMax, SpeakIds, InfoRows, Streak;
+  Players, Events, LastEvent, ServerClock, bFreeForAll, TeamMax, SpeakIds, InfoRows, Streak,
+  bCoop, AIAlive, AIDown, ObjDone, ObjTotal, CoopObj;
 }
 
 // Register the Score panel from the replicated package, including original native clients.
@@ -62,6 +68,8 @@ simulated function PostNetBeginPlay()
  Super.PostNetBeginPlay();
  class'AAGameMenu'.default.PanelClasses[0] = "AAO285UI.AAOScore";
  class'AAGameMenu'.default.TournamentPanelClasses[0] = "AAO285UI.AAOScore";
+ // Co-op maps (SF Snake Plain) use their own tab list: the same skinned Score page there (owner, 8 Nov: Co-op design)
+ class'AAGameMenu'.default.CoOpPanelClasses[0] = "AAO285UI.AAOScore";
 }
 
 function PostBeginPlay()
@@ -117,6 +125,8 @@ function UpdatePlayer(int Slot, PlayerReplicationInfo P, int K, int D)
 // Server bridge supplies an account country, never a value from a client nickname.
 function SetStreak(PlayerReplicationInfo P, int N) { local int I; I = PlayerSlot(P); if (I >= 0 && I < 64) Streak[I] = Min(N, 255); }
 function SetInfoRow(int I, string S) { if (I >= 0 && I < 12) InfoRows[I] = S; }
+function SetCoop(int AliveN, int DownN, int ObjD, int ObjT) { bCoop = true; AIAlive = AliveN; AIDown = DownN; ObjDone = ObjD; ObjTotal = ObjT; }
+function SetCoopObj(int I, string S) { if (I >= 0 && I < 4) CoopObj[I] = S; }
 function SetCountry(PlayerReplicationInfo P, string Code)
 {
  local int Slot, A, B;

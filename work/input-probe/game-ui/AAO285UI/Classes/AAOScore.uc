@@ -384,6 +384,10 @@ function bool FFA()
 {
  return State() != None && SharedState.bFreeForAll;
 }
+function bool Coop()
+{
+ return State() != None && SharedState.bCoop && !SharedState.bFreeForAll;
+}
 function ResetFrameSlots()
 {
  local int I;
@@ -2222,6 +2226,7 @@ function bool InternalOnDrawA(Canvas C)
  SpecH = SpecStripH();
  TeamH = T0 + H - PY - SpecH - G - Y;
  if (FFA()) DrawTeamA(C, L + PX, Y, W - 2 * PX, TeamH, 0, "Deathmatch", cText, Me);
+ else if (Coop()) DrawCoopA(C, L + PX, Y, W - 2 * PX, TeamH, G, Me);
  else
  {
   TeamH = (TeamH - G) / 2;
@@ -2234,6 +2239,84 @@ function bool InternalOnDrawA(Canvas C)
  if (CardPRI != None) DrawCardA(C);
  C.Style = OldStyle; C.DrawColor = OldColor; C.ColorModulate = OldModulate;
  return true;
+}
+
+// ---- Co-op (owner 8 Nov 2026, COOP-PROPOSAL.md: Team stays "Team", no place numbers, Top hunter yes) ---------------------
+// One human band like classic (the players' side), then the Enemy forces panel instead of the AI team's table: enemies
+// alive / down this round, the mission's required objectives, and the player with the most kills.
+function DrawCoopA(Canvas C, float X, float Y, float W, float H, float G, PlayerReplicationInfo Me)
+{
+ local int HT;
+ local float EH;
+ HT = 0; if (TeamSize(0) == 0 && TeamSize(1) > 0) HT = 1;
+ EH = RM(7.4); if (bH820) EH = RM(6.2);
+ if (HT == 0) DrawTeamA(C, X, Y, W, H - G - EH, 0, TeamLabel(0, Repl(T("sb2TeamN"), "{n}", "1")), cRed, Me);
+ else DrawTeamA(C, X, Y, W, H - G - EH, 1, TeamLabel(1, Repl(T("sb2TeamN"), "{n}", "2")), cBlue, Me);
+ DrawCoopEnemyA(C, X, Y + H - EH, W, EH, HT);
+}
+function DrawCoopEnemyA(Canvas C, float X, float Y, float W, float H, int HT)
+{
+ local array<PlayerReplicationInfo> List;
+ local PlayerReplicationInfo Best;
+ local int I, K, BestK, Total, D, T2;
+ local float SH, BY, CX, CW, TX, BarW;
+ local string S, Name, Rest;
+ local color Red, Green;
+ Red = RGBA(232,112,95,255); Green = RGBA(163,191,107,255);
+ class'AAOChrome'.static.Draw(C, 18, X, Y, W, H);
+ // top hunter: most kills on the players' side (kills from the server's stats, else ENEMY points / 10)
+ CollectTeam(HT, List);
+ BestK = 0;
+ for (I = 0; I < List.Length; I++)
+ {
+  K = KillCount(List[I]); if (K < 0) K = List[I].Score_Kills / 10;
+  if (K > BestK) { BestK = K; Best = List[I]; }
+ }
+ S = ""; if (Best != None) S = "Top hunter  " $ Best.PlayerName $ "  " $ string(BestK) $ " kills";
+ SH = StripA(C, X, Y, W, "Enemy forces", "AI", S, RGBA(232,112,95,255));
+ BY = Y + SH + RM(0.55);
+ CW = (W - RM(2.25)) / 2;
+ // enemies
+ CX = X + RM(0.75);
+ DAC(C, "ENEMIES", CX, BY, RM(1.2), 22, cGold, 1.0, 0.12);
+ TX = CX + WA("ENEMIES", 22, 1.0, 0.12) + RM(1.2);
+ DAC(C, "Alive", TX, BY, RM(1.2), 26, RGBA(207,220,198,255), 1.0); TX += WA("Alive", 26, 1.0) + RM(0.4);
+ DAC(C, string(SharedState.AIAlive), TX, BY, RM(1.2), 25, Red, 1.3); TX += WA(string(SharedState.AIAlive), 25, 1.3) + RM(1.2);
+ DAC(C, "Down", TX, BY, RM(1.2), 26, RGBA(207,220,198,255), 1.0); TX += WA("Down", 26, 1.0) + RM(0.4);
+ DAC(C, string(SharedState.AIDown), TX, BY, RM(1.2), 25, Green, 1.3);
+ Total = SharedState.AIAlive + SharedState.AIDown;
+ BarW = CW - RM(0.75);
+ SolidA(C, CX, BY + RM(1.7), BarW, RM(0.45), RGBA(168,198,156,30));
+ if (Total > 0) SolidA(C, CX, BY + RM(1.7), BarW * SharedState.AIDown / Total, RM(0.45), Green);
+ DAC(C, "Enemies come in waves: the count grows while the round runs.", CX, BY + RM(2.5), RM(1.1), 26, RGBA(143,169,136,255), 0.92);
+ // mission
+ CX = X + RM(1.5) + CW;
+ SolidA(C, CX - RM(0.75), BY, 1, H - SH - RM(1.1), RGBA(63,95,82,255));
+ DAC(C, "MISSION", CX, BY, RM(1.2), 22, cGold, 1.0, 0.12);
+ TX = CX + WA("MISSION", 22, 1.0, 0.12) + RM(1.2);
+ if (SharedState.ObjTotal > 0)
+ {
+  DAC(C, "Objectives", TX, BY, RM(1.2), 26, RGBA(207,220,198,255), 1.0); TX += WA("Objectives", 26, 1.0) + RM(0.4);
+  S = string(SharedState.ObjDone) $ " / " $ string(SharedState.ObjTotal);
+  DAC(C, S, TX, BY, RM(1.2), 25, cGold, 1.3);
+  SolidA(C, CX, BY + RM(1.7), BarW, RM(0.45), RGBA(168,198,156,30));
+  SolidA(C, CX, BY + RM(1.7), BarW * SharedState.ObjDone / SharedState.ObjTotal, RM(0.45), cGold);
+  // groups: "description|done|total"
+  S = "";
+  for (I = 0; I < 4; I++)
+  {
+   if (SharedState.CoopObj[I] == "") continue;
+   Rest = SharedState.CoopObj[I];
+   K = InStr(Rest, "|"); if (K < 0) continue;
+   Name = Left(Rest, K); Rest = Mid(Rest, K + 1);
+   K = InStr(Rest, "|"); if (K < 0) continue;
+   D = int(Left(Rest, K)); T2 = int(Mid(Rest, K + 1));
+   if (S != "") S = S $ "   |   ";
+   S = S $ Name $ " " $ string(D) $ " / " $ string(T2);
+  }
+  if (S != "") DAC(C, FitA(S, BarW, 26, 0.92), CX, BY + RM(2.5), RM(1.1), 26, RGBA(219,230,211,255), 0.92);
+ }
+ else DAC(C, "No required objectives reported yet", TX, BY, RM(1.2), 26, RGBA(143,169,136,255), 1.0);
 }
 
 // player card (design PNG 02): solid, next to the clicked row, below if it fits, else above, always on screen
