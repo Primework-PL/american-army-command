@@ -22,6 +22,7 @@ var array<GUIComponent> ImgComp;
 var array<AAOMenuStyle> ImgStyle;
 var AAOMenuStyle JoinedStyle, JoinStyle[2];
 var AAUnitGMCList UnitList;
+var int TabFontBucket;
 var int SkinPass, SkinFrame;
 var bool bStackSkinned;
 var GUITabButton LastActiveTab;
@@ -2264,12 +2265,33 @@ function LayoutMenuChromeA(Canvas C)
  StyledPage.c_Tabs.WinWidth = 1;
  StyledPage.c_Tabs.TabHeight = TabH / C.SizeY;
  if (AAGUITabControl(StyledPage.c_Tabs) != None) AAGUITabControl(StyledPage.c_Tabs).TabHSpacing = 1;
+ TabFontsForScale();
  LayoutFooterA(C);
  if (StyledPage.i_MidGamePanel != None)
  {
   StyledPage.c_Tabs.WinHeight = FMax(TabH, StyledPage.i_MidGamePanel.ActualTop() - RM(0.4)) / C.SizeY;
   bAcceptsInput = Controller.MouseY < StyledPage.i_MidGamePanel.ActualTop() - RM(0.2);
   bCaptureMouse = bAcceptsInput;
+ }
+}
+// The tab control sizes tabs with the style's engine font (TextSize is native): pick a bigger engine font when the
+// rem scale grows, so the tabs are wide enough for our scaled captions (1600x1200, 1920x1200, 2560x1440).
+function TabFontsForScale()
+{
+ local int B, I, J;
+ local string F;
+ local AAOMenuStyle S;
+ B = 0; F = "AAFontSmall";
+ if (AU > 17.5) { B = 1; F = "AAFontMedium"; }
+ if (AU > 21.5) { B = 2; F = "AAFontLarge"; }
+ if (B == TabFontBucket || StyledPage == None || StyledPage.c_Tabs == None) return;
+ TabFontBucket = B;
+ for (I = 0; I < StyledPage.c_Tabs.TabStack.Length; I++)
+ {
+  S = AAOMenuStyle(StyledPage.c_Tabs.TabStack[I].Style);
+  if (S == None) continue;
+  for (J = 0; J < 15; J++) S.FontNames[J] = F;
+  S.Initialize();
  }
 }
 function float FooterButtonW(GUIButton B, float Mul, float PadX, bool bHeart)
@@ -2440,6 +2462,12 @@ function DrawUnitRowA(Canvas Canvas, int I, float X, float Y, float W, float HT,
  }
  else DAC(Canvas, "Open slot", NX, Y, HT, 23, RGBA(111,135,107,255));
  L.GetCellLeftWidth(2, CL, CW);
+ // the list's Select / Swap buttons live outside the component tree: give them the design style once
+ if (I < L.Buttons.Length && L.Buttons[I] != None && AAOMenuStyle(L.Buttons[I].Style) == None)
+ {
+  L.Buttons[I].Style = MakeSkinStyle(0, L.Buttons[I].Style);
+  L.Buttons[I].bWrapCaption = false;
+ }
  L.DrawButtons(Canvas, PI, I, X, Y, CL, CW);
 }
 // bottom bar surface + "T Say  Y Team say" key hints (hidden on narrow screens like the prototype)
