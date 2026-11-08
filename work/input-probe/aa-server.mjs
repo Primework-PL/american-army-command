@@ -376,6 +376,12 @@ const autoTeam=()=>{if(!session?.callFunction||!session.readObject)return;
     log(`team: nobody alive in a running round, new round in ${autoTeamRestart} s`);broadcast(`New round in ${autoTeamRestart} seconds: get ready to deploy`);}}
   else autoTeamNoneAlive=0;}};
 let autoTeamNoneAlive=0;
+// Player slots (owner, 8 Nov 2026: "serwer jest na 24 osoby"): the list always said 24 (publishFor), but the game kept
+// the ini's MaxPlayers=16, so the 17th player was refused and the Team tab showed 8 per team. The game's MaxPlayers is
+// set to the listed number on every level (a map change reloads the ini value); MaxTeamSize (13 on Urban Assault) stays.
+const wantMaxPlayers=Number((/MaxPlayers=(\d+)/i.exec(extra)||[])[1])||24;
+setInterval(()=>{try{if(!session?.liveObjects)return;const g=session.liveObjects('GameInfo',[]).filter(levelObject)[0];if(!g)return;
+ const v=session.readProperties(g.address,['MaxPlayers']).MaxPlayers;if(typeof v==='number'&&v!==wantMaxPlayers){const r=session.setIntProperty(g.address,'MaxPlayers',wantMaxPlayers);log(`max players ${v} -> ${wantMaxPlayers}${r?.ok===false?': '+r.error:''}`);}}catch(e){}},2000).unref?.();
 if(process.env.AAC_AUTO_TEAM!=='0')setInterval(()=>{if(!playersActive())return;try{autoTeam();}catch(e){log('team: '+e.message);}},1000).unref?.();
 if(match)setInterval(()=>{try{match.step();}catch(e){log('match: '+e.message);}},1000).unref?.();
 

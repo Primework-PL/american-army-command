@@ -41,6 +41,8 @@ var int ActionSerial;
 // Team voice (owner, 8 Nov 2026): PlayerID + 1 of every team mate talking right now, written by the browser launcher
 // (gpu-init-worker watchSpeaking, from the LiveKit active speakers of the player's team room); 0 = empty slot.
 var int SpeakIds[16];
+var float TBL, TBW;
+var FinalBlend GroupBlend[32];  // original AA group icons (DrawGroupIcon)           // Team tab bands inside the page backdrop (left, width as fractions of the page)
 var array<string> MutedNames, ReportedNames;
 var int CardMode;            // 0 buttons, 1 vote reasons, 2 report reasons, 3 "Reported", 4 "Vote started"
 var float BtnL[3], BtnR[3], BtnT, BtnB;
@@ -74,9 +76,9 @@ var bool bBrowserHost;
 var bool bTeamDMHidden, bWeaponDMHidden;
 var string DMClass;          // deathmatch weapon class chosen on this client (r / ar / s; the server keeps it per player)   // set by the browser engine's worker: links / copy go to the launcher page
 var config string LinkLabel[8], LinkShort[8], LinkUrl[8];
-var string HelpCol[8], HelpColText[8], HelpIconName[12], HelpIconText[12], HelpKey[12], HelpKeyText[12];
-var int HelpIcon[12];
-var color HelpIconCol[12];
+var string HelpCol[8], HelpColText[8], HelpIconName[13], HelpIconText[13], HelpKey[12], HelpKeyText[12];
+var int HelpIcon[13];
+var color HelpIconCol[13];
 var float TeamK;  // Team (F3) layout per design/f1-menu archive 9 (PNG 11)
 // Valid only during one OnDraw; never retain a slot across replication updates.
 var PlayerReplicationInfo FrameSlotPRI[64];
@@ -1776,7 +1778,7 @@ function DrawDistinction(Canvas C, int Tier, float X, float Y, float W, float H)
 {
  local color Col;
  local int Icon;
- if (Tier == 1) { Col = RGBA(217,177,52,255); Icon = 3; }
+ if (Tier == 1) { Col = RGBA(217,177,52,255); Icon = 10; }
  else if (Tier == 2) { Col = RGBA(159,199,217,255); Icon = 6; }
  else if (Tier == 3) { Col = RGBA(163,191,107,255); Icon = 7; }
  else return;
@@ -1784,7 +1786,35 @@ function DrawDistinction(Canvas C, int Tier, float X, float Y, float W, float H)
  class'AAOChrome'.static.Draw(C, 30, X, Y, W, H);
  class'AAOChrome'.static.Draw(C, 28, X, Y, W, H, true, Col);
  Col = RGBA(255,255,255,255); if (DrawingDeadRow) Col.A = 115;
+ if (Icon == 10) { class'AAOIcons'.static.Draw(C, Icon, X + (W - H * 0.84) / 2, Y + H * 0.08, H * 0.84, H * 0.84); return; }  // AAO285 staff: our logo (owner 8 Nov)
  class'AAOIcons'.static.Draw(C, Icon, X + (W - H * 0.78) / 2, Y + H * 0.11, H * 0.78, H * 0.78, Col, true);
+}
+// The original America's Army group icon (PRI._Group, AATeamList.Group: 1 Dev Team, 5 U.S. Army Active, 9 Navy, ...),
+// owner 8 Nov: "zniknely oryginalne ikonki ... US Army Active chcielibysmy zostawic". 25..50 are our rank textures
+// (the rank is already in the honor column), so they are not drawn here.
+function bool DrawGroupIcon(Canvas C, PlayerReplicationInfo P, float X, float Y, float S)
+{
+ if (P._Group >= 25 && P._Group <= 50) return false;
+ return DrawGroupTex(C, P._Group, X, Y, S);
+}
+function bool DrawGroupTex(Canvas C, int G, float X, float Y, float S)
+{
+ local Material M;
+ if (G <= 0 || (G >= 25 && G <= 50) || G >= class'AATeamList'.default.Group.Length) return false;
+ M = class'AATeamList'.default.Group[G];
+ if (M == None) return false;
+ if (GroupBlend[G % 32] == None || GroupBlend[G % 32].Material != M)
+ {
+  GroupBlend[G % 32] = new class'FinalBlend';
+  GroupBlend[G % 32].Material = M;
+  GroupBlend[G % 32].FrameBufferBlending = FB_AlphaBlend;
+  GroupBlend[G % 32].ZWrite = false; GroupBlend[G % 32].ZTest = false;
+ }
+ C.Style = 1;
+ C.DrawColor = RGBA(255,255,255,255); if (DrawingDeadRow) C.DrawColor.A = 115;
+ C.SetPos(X, Y);
+ C.DrawTile(GroupBlend[G % 32], S, S, 0, 0, M.MaterialUSize(), M.MaterialVSize());
+ return true;
 }
 // Class cell like the original: fireteam letter, distinction, position, weapon class box, medic
 function DrawClassCell(Canvas C, PlayerReplicationInfo P, float X, float Y, float H, int Slot)
@@ -1799,6 +1829,7 @@ function DrawClassCell(Canvas C, PlayerReplicationInfo P, float X, float Y, floa
  S = FireteamLetter(P);
  if (S != "") DAC(C, S, X, Y, H, 21, RGBA(168,198,156,255), 0.66);
  X += RM(0.95);
+ if (DrawGroupIcon(C, P, X, BY, BH)) X += BH + 3;
  if (Slot >= 0 && SharedState != None && SharedState.GetTier(Slot) > 0)
  { DrawDistinction(C, SharedState.GetTier(Slot), X, BY, BW, BH); X += BW + 3; }
  if (TeamOf(P) == 0 || TeamOf(P) == 1)
@@ -2107,6 +2138,7 @@ function DrawSpectatorsA(Canvas C, float X, float Y, float W)
   if (Slot >= 0) Country = SharedState.GetCountry(Slot);
   CW = RM(0.55) * 2 + WA(string(P._iTrust), 25, 0.93) + RM(0.45) + RM(1.125) + RM(0.45) + WA(P.PlayerName, 23, 0.93);
   if (Slot >= 0 && SharedState.GetTier(Slot) > 0) CW += RM(1.375) + RM(0.45);
+  if (P._Group > 0 && (P._Group < 25 || P._Group > 50)) CW += RM(1.25) + RM(0.45);
   if (class'AAOFlags'.static.HasFlag(Country)) CW += RM(1.125) + RM(0.45);
   if (P.bAdmin) CW += RM(3.2);
   if (CX + CW > X + W - HintW - RM(1.25)) break;
@@ -2114,6 +2146,7 @@ function DrawSpectatorsA(Canvas C, float X, float Y, float W)
   TX = CX + RM(0.55);
   if (Slot >= 0 && SharedState.GetTier(Slot) > 0)
   { DrawDistinction(C, SharedState.GetTier(Slot), TX, Y + (H - RM(1.25)) / 2, RM(1.375), RM(1.25)); TX += RM(1.375) + RM(0.45); }
+  if (P._Group > 0 && (P._Group < 25 || P._Group > 50) && DrawGroupIcon(C, P, TX, Y + (H - RM(1.25)) / 2, RM(1.25))) TX += RM(1.25) + RM(0.45);
   DAC(C, string(P._iTrust), TX, Y, H, 25, RGBA(159,199,217,255), 0.93); TX += WA(string(P._iTrust), 25, 0.93) + RM(0.45);
   DrawRankA(C, P, TX, Y + (H - RM(1.125)) / 2, RM(1.125)); TX += RM(1.125) + RM(0.45);
   if (class'AAOFlags'.static.HasFlag(Country))
@@ -2444,6 +2477,9 @@ function UpdateTeamPage()
   }
  if (TS == None) return;
  TeamPage = TS;
+ // the page's own background draws the F1 / F2 backdrop (it is drawn before the bands, briefings and buttons)
+ HookInfoBackground(TS.i_Background, 6);
+ if (TS.i_Background != None) { PlaceTeamPart(TS.i_Background, 0, 0, 1, 1); TS.i_Background.bVisible = true; }
  LayoutTeamPage(TS);
  if (FFA()) { for (I = 0; I < 2; I++) for (J = 0; J < ImgComp.Length; J++) if (ImgComp[J] == TS.i_Team[I]) { ImgStyle[J].bGoldOutline = false; ImgStyle[J].TeamBand = I + 1; ImgStyle[J].TeamOwner = self; } return; }
  PRI = PlayerOwner().PlayerReplicationInfo;
@@ -2514,16 +2550,17 @@ function LayoutTeamPage(AAGameMenu_TeamSelect TS)
  TeamK = K;
  if (FFA()) { LayoutTeamPageDM(TS, K); return; }
  RestoreTeamPage(TS);
+ // owner 8 Nov 20:30: same dark page backdrop as F1 / F2 (DrawTeamBackdrop), the bands sit inside it like F1's tables
  for (I = 0; I < 2; I++)
  {
-  BT = 0.464 * I;
-  PlaceTeamPart(TS.i_Team[I], 0.0075, BT * K, 0.985, 0.4516 * K);
-  PlaceTeamPart(TS.lb_Briefing[I], 0.015, (BT + 0.0688) * K, 0.6125, 0.3675 * K);
-  PlaceTeamPart(TS.b_Join[I], 0.855, (BT + 0.3830) * K, 0.13, 0.0533 * K);
-  if (TS.lb_Briefing[I] != None && TS.lb_Briefing[I].MyScrollBar != None) TS.lb_Briefing[I].MyScrollBar.bVisible = false;
+  BT = 0.012 + 0.458 * I;
+  PlaceTeamPart(TS.i_Team[I], TBL, BT * K, TBW, 0.446 * K);
+  PlaceTeamPart(TS.lb_Briefing[I], TBL + TBW * 0.0076, (BT + 0.0688) * K, TBW * 0.622, 0.362 * K);
+  PlaceTeamPart(TS.b_Join[I], TBL + TBW * 0.8604, (BT + 0.3780) * K, TBW * 0.132, 0.0533 * K);
+  if (TS.lb_Briefing[I] != None && TS.lb_Briefing[I].MyScrollBar != None) TS.lb_Briefing[I].MyScrollBar.bVisible = true;
  }
- PlaceTeamPart(TS.b_Auto, 0.015, 0.9380 * K, 0.1062, 0.0513 * K);
- PlaceTeamPart(TS.b_Spectate, 0.8788, 0.9380 * K, 0.1062, 0.0513 * K);
+ PlaceTeamPart(TS.b_Auto, TBL + 0.0075, 0.9380 * K, 0.1062, 0.0513 * K);
+ PlaceTeamPart(TS.b_Spectate, TBL + TBW - 0.0075 - 0.1062, 0.9380 * K, 0.1062, 0.0513 * K);
 }
 
 function DrawTeamBand(Canvas C, int Team, GUIComponent Img)
@@ -2571,12 +2608,16 @@ function DrawTeamBand(Canvas C, int Team, GUIComponent Img)
  }
  // briefing box behind the native scroll text
  if (TeamPage != None && TeamPage.lb_Briefing[Team] != None)
-  SolidA(C, TeamPage.lb_Briefing[Team].ActualLeft(), TeamPage.lb_Briefing[Team].ActualTop(), TeamPage.lb_Briefing[Team].ActualWidth(), TeamPage.lb_Briefing[Team].ActualHeight(), RGBA(6,10,9,115));
+  // owner 8 Nov: "zbyt ciemny" - a light row tint like F1's rows, not a black box
+ {
+  SolidA(C, TeamPage.lb_Briefing[Team].ActualLeft(), TeamPage.lb_Briefing[Team].ActualTop(), TeamPage.lb_Briefing[Team].ActualWidth(), TeamPage.lb_Briefing[Team].ActualHeight(), RGBA(168,198,156,22));
+  class'AAOChrome'.static.Draw(C, 28, TeamPage.lb_Briefing[Team].ActualLeft(), TeamPage.lb_Briefing[Team].ActualTop(), TeamPage.lb_Briefing[Team].ActualWidth(), TeamPage.lb_Briefing[Team].ActualHeight(), true, RGBA(63,95,82,255));
+ }
  // roster: 2 columns, rank, flag, name (yours gold), honor; free places "Open slot"
- RX = L + W * ((0.635 - 0.0075) / 0.985); RY = T + H * (0.0688 / 0.4516); CW = (W * (0.35 / 0.985) - RM(0.3)) / 2;
+ RX = L + W * 0.637; RY = T + H * (0.0688 / 0.446); CW = (W * 0.352 - RM(0.6)) / 2;
  RH = FMax(RM(1.75), H * 0.073);
  Slots = List.Length; if (TMax > Slots) Slots = TMax;
- Slots = Min(Slots, 2 * int((H * (0.304 / 0.4516)) / (RH + 2)));
+ Slots = Min(Slots, 2 * int((H * (0.300 / 0.446)) / (RH + 2)));
  for (I = 0; I < Slots; I++)
  {
   X = RX + (I % 2) * (CW + RM(0.3)); Y = RY + (I / 2) * (RH + 2);
@@ -2619,10 +2660,22 @@ function DrawTeamBand(Canvas C, int Team, GUIComponent Img)
  if (Team == 1 && TeamPage != None)
  {
   PL = TeamPage.ActualLeft(); PT = TeamPage.ActualTop(); PW = TeamPage.ActualWidth(); PH = TeamPage.ActualHeight();
-  class'AAOChrome'.static.Draw(C, 18, PL + PW * 0.0075, PT + PH * 0.928 * TeamK, PW * 0.985, PH * 0.072 * TeamK);
+  class'AAOChrome'.static.Draw(C, 18, PL + PW * TBL, PT + PH * 0.928 * TeamK, PW * TBW, PH * 0.06 * TeamK);
   S = "Read the mission briefing, then pick a team. Teams are balanced by the server.";
-  DAC(C, S, PL + (PW - WA(S, 26, 0.95)) / 2, PT + PH * 0.928 * TeamK, PH * 0.072 * TeamK, 26, RGBA(207,220,198,255), 0.95);
+  DAC(C, S, PL + (PW - WA(S, 26, 0.95)) / 2, PT + PH * 0.928 * TeamK, PH * 0.06 * TeamK, 26, RGBA(207,220,198,255), 0.95);
  }
+}
+// The dark page backdrop of F1 / F2 (owner 8 Nov 20:30: "takie domyslnie tlo ciemne ... wszedzie"): one panel over the
+// page above the footer; the page's own panels sit on top of it, so the game world does not show through ("podwojne tlo").
+function DrawPageBackdrop(Canvas C, GUIComponent P)
+{
+ if (P == None) return;
+ class'AAOChrome'.static.Draw(C, 18, P.ActualLeft() + P.ActualWidth() * 0.0075, P.ActualTop(), P.ActualWidth() * 0.985, P.ActualHeight() * PageK(P));
+}
+function DrawTeamBackdrop(Canvas C)
+{
+ SetupScale(C);
+ DrawPageBackdrop(C, TeamPage);
 }
 function int TeamSize(int Team)
 {
@@ -2710,11 +2763,14 @@ function DrawInfoPage(Canvas C, int Kind, GUIComponent Img)
  P = Img.MenuOwner; if (P == None) P = Img;
  X = P.ActualLeft() + P.ActualWidth() * 0.0075; W = P.ActualWidth() * 0.985;
  Y = P.ActualTop(); H = P.ActualHeight() * PageK(P);
+ if (Kind == 6) P = Img.MenuOwner;
+ if (Kind >= 1 && Kind <= 4) { DrawPageBackdrop(C, P); X += RM(0.6); W -= RM(1.2); Y += RM(0.6); H -= RM(0.6); }
  if (Kind == 1) DrawServerInfoA(C, X, Y, W, H);
  else if (Kind == 2) DrawMapA(C, X, Y, W, H, AAGameMenu_Map(P));
  else if (Kind == 3) DrawStatsA(C, X, Y, W, H, AAGameMenu_PlayerStats(P));
  else if (Kind == 4) DrawHelpA(C, X, Y, W, H);
  else if (Kind == 5) DrawDMWeapon(C, X, Y, W, H);
+ else if (Kind == 6) DrawPageBackdrop(C, P);
 }
 function float StripA(Canvas C, float X, float Y, float W, string Title, optional string Sub, optional string RightText, optional color TitleCol)
 {
@@ -3102,10 +3158,11 @@ function DrawHelpA(Canvas C, float X, float Y, float W, float H)
  CX = X + C1 + RM(0.6);
  class'AAOChrome'.static.Draw(C, 18, CX, Y, C2, TopH);
  TY = Y + StripA(C, CX, Y, C2, "Icons") + RM(0.5);
- RH = FMin(RM(1.6), (TopH - RM(2.8)) / 12);
- for (I = 0; I < 12; I++)
+ RH = FMin(RM(1.6), (TopH - RM(2.8)) / 13);
+ for (I = 0; I < 13; I++)
  {
-  if (HelpIcon[I] >= 0) class'AAOIcons'.static.Draw(C, HelpIcon[I], CX + RM(0.9), TY + (RH - RM(1.0)) / 2, RM(1.0), RM(1.0), HelpIconCol[I], HelpIconCol[I].A > 0);
+  if (HelpIcon[I] == -2) DrawGroupTex(C, int(HelpIconText[I]), CX + RM(0.9), TY + (RH - RM(1.0)) / 2, RM(1.0));
+  else if (HelpIcon[I] >= 0) class'AAOIcons'.static.Draw(C, HelpIcon[I], CX + RM(0.9), TY + (RH - RM(1.0)) / 2, RM(1.0), RM(1.0), HelpIconCol[I], HelpIconCol[I].A > 0);
   else DAC(C, HelpIconText[I], CX + RM(0.9), TY, RH, 28, RGBA(214,230,204,255), 1.0);
   DAC(C, HelpIconName[I], CX + RM(2.6), TY, RH, 23, RGBA(219,230,211,255), 0.95);
   TY += RH;
@@ -3161,7 +3218,7 @@ function DrawRankTex(Canvas C, int R, float X, float Y, float S)
 function LayoutTeamPageDM(AAGameMenu_TeamSelect TS, float K)
 {
  local int I;
- PlaceTeamPart(TS.i_Team[0], 0.0075, 0, 0.985, 0.916 * K);
+ PlaceTeamPart(TS.i_Team[0], TBL, 0.012 * K, TBW, 0.904 * K);
  HideParts(TS.i_Team[1]);
  for (I = 0; I < 2; I++) { HideParts(TS.lb_Briefing[I]); HideParts(TS.b_Join[I]); HideParts(TS.ed_Password[I]); HideParts(TS.l_TeamName[I]); HideParts(TS.l_TeamMsg[I]); }
  PlaceTeamPart(TS.b_Auto, 0.8392, 0.835 * K, 0.1386, 0.0533 * K);
@@ -3197,8 +3254,8 @@ function DrawDMJoin(Canvas C, GUIComponent Img)
  DA(C, "DEATHMATCH", L + RM(1.0), Y, 20, RGBA(243,236,217,255), 1.1, 0.06); Y += LHA(20, 1.1) + RM(0.2);
  S = string(List.Length); if (State() != None && SharedState.TeamMax > 0) S = S $ " / " $ string(SharedState.TeamMax * 2);
  S = S $ " players";
- if (G != None && G.GoalScore > 0) S = S $ "  ·  first to " $ string(G.GoalScore) $ " kills";
- S = S $ "  ·  no teams";
+ if (G != None && G.GoalScore > 0) S = S $ "  |  first to " $ string(G.GoalScore) $ " kills";
+ S = S $ "  |  no teams";
  DA(C, S, L + RM(1.0), Y, 26, RGBA(207,220,198,255), 1.0); Y += LHA(26, 1.0) + RM(0.8);
  SolidA(C, L + RM(1.0), Y, W - RM(2.0), H * 0.42, RGBA(6,10,9,90));
  X = L + RM(1.7); CW = W - RM(3.4); Y += RM(0.8);
@@ -3229,8 +3286,8 @@ function DrawDMJoin(Canvas C, GUIComponent Img)
  if (TeamPage != None)
  {
   S = "Deathmatch has no teams. Join and you spawn right away.";
-  class'AAOChrome'.static.Draw(C, 18, TeamPage.ActualLeft() + TeamPage.ActualWidth() * 0.0075, TeamPage.ActualTop() + TeamPage.ActualHeight() * 0.928 * TeamK, TeamPage.ActualWidth() * 0.985, TeamPage.ActualHeight() * 0.072 * TeamK);
-  DAC(C, S, TeamPage.ActualLeft() + TeamPage.ActualWidth() * 0.015, TeamPage.ActualTop() + TeamPage.ActualHeight() * 0.928 * TeamK, TeamPage.ActualHeight() * 0.072 * TeamK, 26, RGBA(207,220,198,255), 0.95);
+  class'AAOChrome'.static.Draw(C, 18, TeamPage.ActualLeft() + TeamPage.ActualWidth() * TBL, TeamPage.ActualTop() + TeamPage.ActualHeight() * 0.928 * TeamK, TeamPage.ActualWidth() * TBW, TeamPage.ActualHeight() * 0.06 * TeamK);
+  DAC(C, S, TeamPage.ActualLeft() + TeamPage.ActualWidth() * (TBL + 0.0075), TeamPage.ActualTop() + TeamPage.ActualHeight() * 0.928 * TeamK, TeamPage.ActualHeight() * 0.06 * TeamK, 26, RGBA(207,220,198,255), 0.95);
   if (TeamPage.b_Auto != None)
   {
    if (OnTeam()) { TeamPage.b_Auto.Caption = "JOINED"; if (TeamPage.b_Auto.MenuState != MSAT_Disabled) TeamPage.b_Auto.DisableMe(); }
@@ -3290,7 +3347,7 @@ function DrawDMWeapon(Canvas C, float X, float Y, float W, float H)
  LW = W * 0.62; RX = X + LW + RM(0.6); RW = W - LW - RM(0.6);
  class'AAOChrome'.static.Draw(C, 18, X, Y, LW, H);
  DA(C, "WEAPON CLASS", X + RM(1.0), Y + RM(0.9), 20, RGBA(243,236,217,255), 1.0, 0.06);
- DAR(C, "Deathmatch · no teams, no squads", X + LW - RM(1.0), Y + RM(0.9), RM(1.6), 26, RGBA(207,220,198,255), 0.95);
+ DAR(C, "Deathmatch | no teams, no squads", X + LW - RM(1.0), Y + RM(0.9), RM(1.6), 26, RGBA(207,220,198,255), 0.95);
  DA(C, "Pick your weapon. You spawn with it on your next respawn.", X + RM(1.0), Y + RM(0.9) + LHA(20, 1.0) + RM(0.1), 26, RGBA(207,220,198,255), 1.0);
  CW = (LW - RM(2.0) - RM(0.6) * 2) / 3; CH = FMin(H * 0.38, RM(13)); CY = Y + RM(4.6);
  for (I = 0; I < 3; I++)
@@ -3594,6 +3651,8 @@ function bool InternalOnClick(GUIComponent Sender)
 
 defaultproperties
 {
+ TBL=0.0155
+ TBW=0.969
  DMClass="r"
  LinkLabel(0)="Website"
  LinkShort(0)="aao285.gg"
@@ -3651,8 +3710,11 @@ defaultproperties
  HelpIcon(6)=-1
  HelpIconText(6)="S"
  HelpIconName(6)="Sniper"
- HelpIcon(7)=3
+ HelpIcon(7)=10
  HelpIconName(7)="AAO285 Staff"
+ HelpIcon(12)=-2
+ HelpIconText(12)="5"
+ HelpIconName(12)="U.S. Army Active (original AA group)"
  HelpIcon(8)=12
  HelpIconCol(8)=(R=163,G=191,B=107,A=255)
  HelpIconName(8)="Speaking"
