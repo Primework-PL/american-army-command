@@ -9,6 +9,10 @@ History belongs in DEVICE-LOG; this file is only "where are we right now" so a c
 
 ## MAC
 
+**8 Nov 14:40 (owner):** "zrob restart i tak w ogole to od lewej mialo byc a nie od prawej te mowienie i bierz sie za podlaczenie
+glosu do oryginalnej armyops.exe dzialamy". Plan: radio card to the LEFT edge; deploy dfc68bb+ (code, package, backend) and
+aac-safe-restart; then voice P2 for the Windows app with native ArmyOps.exe (VOICE-PLAN.md). Status: in progress.
+
 **8 Nov 13:40 (owner):** "musimy dodac te wszystkie funkcje mowienia ... jak ktos mowi to ma sie mu glosniczek zapalac tak jak
 na projekcie ... slyszymy sie tylko druzynowo ... z prawej strony nad mapa radyjko ze ktos mowi i obok nick z flaga i ranga ...
 u gory zamiast America's Army -> America's Army 2.8.5". Plan: (1) voice.mjs speaking list moves to the right edge under the HUD

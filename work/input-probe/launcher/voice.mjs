@@ -26,7 +26,7 @@ export function initVoice(x){
   const k={joining:'voiceJoining',hold:'voiceHoldV',talking:'voiceTalking',open:'voiceMicOn',staffmute:'voiceStaffMute',noteam:'voiceNoTeam',denied:'voiceMicDenied',error:'voiceError'}[s];
   chip.textContent=k?t(k,extra||{}):'';}
  function meta(p){try{return JSON.parse(p.metadata||'{}');}catch{return {};}}
- // radio card (owner, 8 Nov 2026): right edge under the HUD block, radio icon + flag + rank insignia + name per talker
+ // radio card (owner, 8 Nov 2026): left edge (owner 14:40), radio icon + flag + rank insignia + name per talker
  const RADIO='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 2.5v4.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><rect x="5.5" y="6.5" width="11" height="15" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="8" y="9" width="6" height="4" rx=".8" fill="currentColor"/><path d="M8.5 16h5M8.5 18.5h5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path class="vwave" d="M19 9.5c1.2 1.4 1.2 4.6 0 6M21.2 7.6c2.2 2.6 2.2 7.8 0 10.4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>';
  function row(p){const m=meta(p),id=p.identity;let r=speaking.get(id);if(!r){r=el('div','vrow'+(p===room?.localParticipant?' me':'')+(m.team===1?' t1':' t0'));
    const ic=el('span','vradio');ic.innerHTML=RADIO;r.appendChild(ic);
