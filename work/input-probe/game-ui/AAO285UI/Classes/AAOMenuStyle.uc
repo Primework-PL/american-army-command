@@ -13,6 +13,7 @@ var int Skin;
 // 0 button, 1 tab, 2 list well, 3 plain text (no surface), 4 header bar, 5 check box, 6 combo button, 7 unit letter,
 // 8 selected list row, 9 strip (tab bar / footer), 10 scroll bar part, 11 panel, 12 hidden image
 var int Role;
+var bool bDeathmatch;      // set by AAOScore: the Team tab reads "JOIN" on deathmatch servers
 var string KeyHint;        // tab key shown after the caption ("F1")
 var GUIComponent Target;   // the native component whose OnDraw this object replaces (images, Role 11 / 12)
 var bool bFavorite;        // the bottom bar's Favorite server button (heart icon)
@@ -193,6 +194,7 @@ function bool DrawCaptionA(Canvas C, eMenuState MenuState, float Left, float Top
  if (bFavorite && Text == "IN FAVORITES") { Ink = class'Canvas'.static.MakeColor(111,135,107,255); bOff = false; }
  if (bJoined) { Ink = class'Canvas'.static.MakeColor(217,177,52,255); bOff = false; }
  if (bOff) Ink.A = 100;
+ if (TabButton != None && class'AAOMenuStyle'.default.bDeathmatch && Text == "TEAM") Text = "JOIN";
  class'AAOType'.default.Scale = U / 19.2 * Mul;
  TW = class'AAOType'.static.Width(Text, 27, 0.12 * 18);
  HW = 0;

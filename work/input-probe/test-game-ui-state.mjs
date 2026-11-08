@@ -72,3 +72,12 @@ for (const [ranked,account,available,level,progress] of [
  assert.deepEqual(calls.at(-5),{actor:22,fn:'SetRanked',args:{P:30,bAvailable:available,RankLevel:level,Progress:progress}});
 }
 console.log('game UI ranked: valid levels, unranked, missing, wrong mode and invalid payloads');
+{// Deathmatch STREAK: kills since the last death per player, written with SetStreak once per change
+ const calls=[];const roster=[{address:31,path:'Bridge.PlayerReplicationInfo',values:{PlayerName:'Ace'}},{address:32,path:'Bridge.PlayerReplicationInfo',values:{PlayerName:'Bob'}}];
+ const session={liveObjects(cls){return cls==='GameInfo'?[{address:10,path:'Bridge.GameInfo'}]:cls==='AAOGameState'?[{address:20,path:'Bridge.AAOGameState'}]:cls==='PlayerReplicationInfo'?roster:[];},
+  callFunction(actor,fn,args){calls.push({fn,args});return {ok:true};},writeProperty(){return {ok:true};}};
+ const ui=createGameUIState({getSession:()=>session,levelObject:o=>!o.path.startsWith('Entry.'),freeForAll:true});
+ ui.tick(1000);ui.onKill({killer:'Ace',victim:'Bob'});ui.onKill({killer:'Ace',victim:'Bob',teamkill:true});ui.tick(2000);
+ const st=calls.filter(c=>c.fn==='SetStreak');assert.deepEqual(st.map(c=>[c.args.P,c.args.N]),[[31,2],[32,0]]);
+ ui.onKill({killer:'Bob',victim:'Ace'});ui.tick(3000);const st2=calls.filter(c=>c.fn==='SetStreak').slice(2);assert.deepEqual(st2.map(c=>[c.args.P,c.args.N]),[[31,0],[32,1]]);
+ console.log('game UI streak: kills since the last death, teamkills count on deathmatch, reset on death');}

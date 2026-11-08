@@ -169,7 +169,7 @@ function PostRender(Canvas C)
  OldStyle = C.Style;
  H = AU * 1.75; IconS = AU * 1.25; FlagH = AU * 0.8; FlagW = FlagH * 1.5; Gap = AU * 0.42; Pad = AU * 0.5;
  X = FMax(8, C.SizeX * 0.0073);
- Y = C.SizeY * 0.36;
+ Y = C.SizeY * 0.50;   // left edge, above the HUD radar (owner: "nad mapa", "od lewej")
  Green = class'Canvas'.static.MakeColor(163, 191, 107, 255);
 
  for (I = 0; I < 6; I++)

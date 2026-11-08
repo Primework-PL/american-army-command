@@ -47,11 +47,13 @@ var int SpeakIds[16];
 var bool bVoiceHudChecked;
 // Server info rows from aa-server ("A|address", "C|country", "R|label|value" rules, "D|label|value" details): real data only
 var string InfoRows[12];
+// Deathmatch: kills since the last death per player slot (aa-server from the kill feed), shown as STREAK
+var byte Streak[64];
 
 replication
 {
  reliable if (Role == ROLE_Authority)
-  Players, Events, LastEvent, ServerClock, bFreeForAll, TeamMax, SpeakIds, InfoRows;
+  Players, Events, LastEvent, ServerClock, bFreeForAll, TeamMax, SpeakIds, InfoRows, Streak;
 }
 
 // Register the Score panel from the replicated package, including original native clients.
@@ -113,6 +115,7 @@ function UpdatePlayer(int Slot, PlayerReplicationInfo P, int K, int D)
  Players[Slot].Deaths = Max(-1, D);
 }
 // Server bridge supplies an account country, never a value from a client nickname.
+function SetStreak(PlayerReplicationInfo P, int N) { local int I; I = PlayerSlot(P); if (I >= 0 && I < 64) Streak[I] = Min(N, 255); }
 function SetInfoRow(int I, string S) { if (I >= 0 && I < 12) InfoRows[I] = S; }
 function SetCountry(PlayerReplicationInfo P, string Code)
 {

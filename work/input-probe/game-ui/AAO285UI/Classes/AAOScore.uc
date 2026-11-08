@@ -70,7 +70,9 @@ var AAGameMenu_TeamSelect TeamPage;
 // Server info hit boxes (links, buttons), rebuilt every frame by DrawServerInfoA
 var float HitL[16], HitT[16], HitR[16], HitB[16];
 var int HitAct[16], HitN;
-var bool bBrowserHost;   // set by the browser engine's worker: links / copy go to the launcher page
+var bool bBrowserHost;
+var bool bTeamDMHidden, bWeaponDMHidden;
+var string DMClass;          // deathmatch weapon class chosen on this client (r / ar / s; the server keeps it per player)   // set by the browser engine's worker: links / copy go to the launcher page
 var config string LinkLabel[8], LinkShort[8], LinkUrl[8];
 var string HelpCol[8], HelpColText[8], HelpIconName[12], HelpIconText[12], HelpKey[12], HelpKeyText[12];
 var int HelpIcon[12];
@@ -1319,7 +1321,7 @@ function ApplyMenuStyle()
    // The original menu's keys (AAGameMenu.InternalOnKeyEvent: F1 Score, F2 Weapon class, F3 Team, F4 Map).
    if (Page.c_Tabs.TabStack[I].Caption ~= "Score") TabStyle.KeyHint = "F1";
    else if (Page.c_Tabs.TabStack[I].Caption ~= "Weapon Class") TabStyle.KeyHint = "F2";
-   else if (Page.c_Tabs.TabStack[I].Caption ~= "Team") TabStyle.KeyHint = "F3";
+   else if (Page.c_Tabs.TabStack[I].Caption ~= "Team" || Page.c_Tabs.TabStack[I].Caption ~= "Join") TabStyle.KeyHint = "F3";
    else if (Page.c_Tabs.TabStack[I].Caption ~= "Map") TabStyle.KeyHint = "F4";
    TabStyle.Configure(Controller);
    TabStyle.TabControl = Page.c_Tabs;
@@ -1863,7 +1865,8 @@ function LayoutColumns(float X, float W)
  // column and the number columns share the rest like the original AA table: player 2.3, Score / Goals / Leader / Enemy 1,
  // KIA .55, ROE .58, Ping .70 (measured on both screenshots, same ratios); numbers centred under their headers.
  Fr[4]=2.3; Fr[5]=1; Fr[6]=1; Fr[7]=1; Fr[8]=1; Fr[9]=0.55; Fr[10]=0.58; Fr[11]=0.70;
- if (FFA()) { Fr[4]=2.9; Fr[9]=0; Fr[10]=0; }
+ // Deathmatch (design archive 9 --dm-cols): # | class | honor | rank | player 2.6 | score kills deaths 1 | K/D .9 | streak .7 | ping .7
+ if (FFA()) { Fr[4]=2.6; Fr[5]=1; Fr[6]=1; Fr[7]=1; Fr[8]=0.9; Fr[9]=0.7; Fr[10]=0; Fr[11]=0.7; }
  Fixed = 0; FrSum = 0;
  for (I = 0; I < 4; I++) { ColW[I] = RM(ColWid[I]); Fixed += ColW[I]; }
  for (I = 4; I < 12; I++) FrSum += Fr[I];
@@ -1907,9 +1910,16 @@ function DrawTeamA(Canvas C, float X, float Y, float W, float H, int Team, strin
  }
  else TX = X + RM(0.125);
  BS = 1; if (bH820) BS = 0.84; if (bW1100) BS = 0.8;
+ if (bAll) Label = "Free for all";
  DAC(C, Caps(Label), TX, Y, BH, 21, TeamCol, BS, 0.1);
  TX += WA(Caps(Label), 21, BS, 0.1) + RM(0.75);
  for (I = 0; I < List.Length; I++) if (!List[I].bDead) Living++;
+ if (bAll)
+ {
+  DAC(C, "Players", TX, Y, BH, 26, cMuted, 0.93); TX += WA("Players ", 26, 0.93);
+  S = string(List.Length); if (PlayerOwner() != None && PlayerOwner().Level.Game == None && SharedState != None && SharedState.TeamMax > 0) S = S $ " / " $ string(SharedState.TeamMax * 2);
+  DAC(C, S, TX, Y, BH, 25, cText, 0.93); TX += WA(S, 25, 0.93) + RM(0.75);
+ }
  DAC(C, "Alive", TX, Y, BH, 26, cMuted, 0.93);
  TX += WA("Alive ", 26, 0.93);
  S = string(Living) $ " / " $ string(List.Length);
@@ -1919,6 +1929,14 @@ function DrawTeamA(Canvas C, float X, float Y, float W, float H, int Team, strin
   S = TeamWins(Team);
   DAR(C, S, X + W - RM(0.125), Y, BH, 25, cText, 0.93);
   DAR(C, "Rounds won ", X + W - RM(0.125) - WA(S, 25, 0.93), Y, BH, 26, cMuted, 0.93);
+ }
+ else if (List.Length > 0)
+ {
+  // leader (most kills) on the right
+  S = string(KillCount(List[0])) $ " kills";
+  DAR(C, S, X + W - RM(0.125), Y, BH, 25, cText, 0.93);
+  DAR(C, List[0].PlayerName $ "  ", X + W - RM(0.125) - WA(S, 25, 0.93), Y, BH, 25, cGold, 0.93);
+  DAR(C, "Leader ", X + W - RM(0.125) - WA(S, 25, 0.93) - WA(List[0].PlayerName $ "  ", 25, 0.93), Y, BH, 26, cMuted, 0.93);
  }
  Y += BH + StripGap; H -= BH + StripGap;
  // table box: well, header bar
@@ -1931,10 +1949,12 @@ function DrawTeamA(Canvas C, float X, float Y, float W, float H, int Team, strin
  DAC(C, "PLAYER", ColX[4], FY, HeadBarH(), 22, cColHead, 1, ColTrack());
  if (bAll)
  {
-  DAM(C, "KILLS", 5, FY, HeadBarH(), 22, cColHead, 1, ColTrack());
-  DAM(C, "DEATHS", 6, FY, HeadBarH(), 22, cColHead, 1, ColTrack());
-  DAM(C, "K/D", 7, FY, HeadBarH(), 22, cColHead, 1, ColTrack());
-  DAM(C, "SCORE", 8, FY, HeadBarH(), 22, cColHead, 1, ColTrack());
+  DAM(C, "#", 0, FY, HeadBarH(), 22, cColHead, 1, ColTrack());
+  DAM(C, "SCORE", 5, FY, HeadBarH(), 22, cColHead, 1, ColTrack());
+  DAM(C, "KILLS", 6, FY, HeadBarH(), 22, cColHead, 1, ColTrack());
+  DAM(C, "DEATHS", 7, FY, HeadBarH(), 22, cColHead, 1, ColTrack());
+  DAM(C, "K/D", 8, FY, HeadBarH(), 22, cColHead, 1, ColTrack());
+  DAM(C, "STREAK", 9, FY, HeadBarH(), 22, cColHead, 1, ColTrack());
  }
  else
  {
@@ -1975,7 +1995,13 @@ function DrawTeamA(Canvas C, float X, float Y, float W, float H, int Team, strin
   else if (P == Me) { Box(C, X, RowY, W, RowH, RGBA(217,177,52,41)); OutlineA(C, X, RowY, W, RowH, RGBA(217,177,52,153)); }
   else if (Controller.MouseX >= X && Controller.MouseX <= X + W && Controller.MouseY >= RowY && Controller.MouseY < RowY + RowH)
    Box(C, X, RowY, W, RowH, RGBA(255,255,255,16));
-  if (P.bDead) DAC(C, "x", ColX[0] + (ColW[0] - WA("x", 26, 0.9)) / 2, RowY, RowH, 26, RGBA(143,169,136,255), 0.9);
+  if (bAll)
+  {
+   // place: 1 gold, 2 silver, 3 bronze (ranked by kills, then score: Before())
+   if (I == 0) Ink = RGBA(217,177,52,255); else if (I == 1) Ink = RGBA(200,206,212,255); else if (I == 2) Ink = RGBA(205,140,90,255); else Ink = RGBA(207,220,198,255);
+   DAM(C, string(I + 1), 0, RowY, RowH, 25, Ink, RowMul());
+  }
+  else if (P.bDead) DAC(C, "x", ColX[0] + (ColW[0] - WA("x", 26, 0.9)) / 2, RowY, RowH, 26, RGBA(143,169,136,255), 0.9);
   DrawingDeadRow = P.bDead;
   Slot = CountSlot(P);
   DrawClassCell(C, P, ColX[1], RowY, RowH, Slot);
@@ -2008,10 +2034,12 @@ function DrawTeamA(Canvas C, float X, float Y, float W, float H, int Team, strin
   NumInk = RGBA(201,220,192,255);
   if (bAll)
   {
-   DAM(C, CountText(KillCount(P)), 5, RowY, RowH, 24, NumInk, RowMul());
-   DAM(C, CountText(DeathCount(P)), 6, RowY, RowH, 24, NumInk, RowMul());
-   DAM(C, KD(KillCount(P), DeathCount(P)), 7, RowY, RowH, 24, NumInk, RowMul());
-   DAM(C, string(P.Score_Total), 8, RowY, RowH, 25, NumColor(P.Score_Total, cText), RowMul());
+   DAM(C, string(P.Score_Total), 5, RowY, RowH, 25, NumColor(P.Score_Total, cText), RowMul());
+   DAM(C, CountText(KillCount(P)), 6, RowY, RowH, 25, RGBA(163,191,107,255), RowMul());
+   DAM(C, CountText(DeathCount(P)), 7, RowY, RowH, 24, NumInk, RowMul());
+   if (KillCount(P) >= DeathCount(P) || DeathCount(P) <= 0) Ink = RGBA(163,191,107,255); else Ink = RGBA(232,112,95,255);
+   DAM(C, KD(KillCount(P), DeathCount(P)), 8, RowY, RowH, 24, Ink, RowMul());
+   if (Slot >= 0 && SharedState != None && SharedState.Streak[Slot] > 0) DAM(C, string(SharedState.Streak[Slot]), 9, RowY, RowH, 24, NumInk, RowMul());
   }
   else
   {
@@ -2112,6 +2140,7 @@ function float DrawHeaderA(Canvas C, float X, float Y, float W)
  MapTitle = "AMERICA'S ARMY 2.8.5";
  if (PlayerOwner() != None && PlayerOwner().Level.Title != "") MapTitle = PlayerOwner().Level.Title;
  GameName = ""; if (GRI != None) GameName = GameTitle(GRI.GameName);
+ if (FFA()) GameName = "Deathmatch";
  if (GameName != "")
  {
   DA(C, Caps(GameName), TX, Y, 20, cText, TitleMul, 0.06);
@@ -2407,10 +2436,16 @@ function UpdateTeamPage()
  local bool bFull;
  if (StyledPage == None || StyledPage.c_Tabs == None || PlayerOwner() == None) return;
  for (I = 0; I < StyledPage.c_Tabs.TabStack.Length; I++)
-  if (AAGameMenu_TeamSelect(StyledPage.c_Tabs.TabStack[I].MyPanel) != None) TS = AAGameMenu_TeamSelect(StyledPage.c_Tabs.TabStack[I].MyPanel);
+  if (AAGameMenu_TeamSelect(StyledPage.c_Tabs.TabStack[I].MyPanel) != None)
+  {
+   TS = AAGameMenu_TeamSelect(StyledPage.c_Tabs.TabStack[I].MyPanel);
+   // deathmatch: no team choice, the tab reads "Join (F3)" (design archive 9); the caption itself stays "Team" (F3 finds it by it)
+   class'AAOMenuStyle'.default.bDeathmatch = FFA();
+  }
  if (TS == None) return;
  TeamPage = TS;
  LayoutTeamPage(TS);
+ if (FFA()) { for (I = 0; I < 2; I++) for (J = 0; J < ImgComp.Length; J++) if (ImgComp[J] == TS.i_Team[I]) { ImgStyle[J].bGoldOutline = false; ImgStyle[J].TeamBand = I + 1; ImgStyle[J].TeamOwner = self; } return; }
  PRI = PlayerOwner().PlayerReplicationInfo;
  G = PlayerOwner().GameReplicationInfo;
  if (PRI == None || G == None) return;
@@ -2477,6 +2512,8 @@ function LayoutTeamPage(AAGameMenu_TeamSelect TS)
  if (StyledPage != None && StyledPage.i_MidGamePanel != None && TS.ActualHeight() > 0)
   K = FClamp((StyledPage.i_MidGamePanel.ActualTop() - RM(0.5) - TS.ActualTop()) / TS.ActualHeight(), 0.5, 1);
  TeamK = K;
+ if (FFA()) { LayoutTeamPageDM(TS, K); return; }
+ RestoreTeamPage(TS);
  for (I = 0; I < 2; I++)
  {
   BT = 0.464 * I;
@@ -2499,6 +2536,7 @@ function DrawTeamBand(Canvas C, int Team, GUIComponent Img)
  local color TeamCol, Ink;
  SetupScale(C);
  CanvasRef = C;
+ if (FFA()) { if (Team == 0) DrawDMJoin(C, Img); return; }
  L = Img.ActualLeft(); T = Img.ActualTop(); W = Img.ActualWidth(); H = Img.ActualHeight();
  Me = None; if (PlayerOwner() != None) Me = PlayerOwner().PlayerReplicationInfo;
  MyTeam = 255; if (Me != None && Me.Team != None) MyTeam = Me.Team.TeamIndex;
@@ -2651,6 +2689,7 @@ function UpdateInfoPages()
   HideParts(PS.l_Title); HideParts(PS.l_ShotsFired); HideParts(PS.l_ShotsHit); HideParts(PS.l_GrenadesThrown);
   HideParts(PS.l_TimeInfo); HideParts(PS.l_RoundsInfo); HideParts(PS.l_ObjectiveInfo);
  }
+ UpdateWeaponPageDM();
  HP = AAGameMenu_Help(FindTabPanel('AAGameMenu_Help'));
  if (HP != None)
  {
@@ -2675,6 +2714,7 @@ function DrawInfoPage(Canvas C, int Kind, GUIComponent Img)
  else if (Kind == 2) DrawMapA(C, X, Y, W, H, AAGameMenu_Map(P));
  else if (Kind == 3) DrawStatsA(C, X, Y, W, H, AAGameMenu_PlayerStats(P));
  else if (Kind == 4) DrawHelpA(C, X, Y, W, H);
+ else if (Kind == 5) DrawDMWeapon(C, X, Y, W, H);
 }
 function float StripA(Canvas C, float X, float Y, float W, string Title, optional string Sub, optional string RightText, optional color TitleCol)
 {
@@ -2904,6 +2944,13 @@ function InfoAction(int A)
   if (bBrowserHost) { ActionRequest = "copy:" $ Addr; ActionSerial++; }
   else if (PlayerOwner() != None) PlayerOwner().CopyToClipboard(Addr);
  }
+ else if (A >= 20 && A <= 22)
+ {
+  if (A == 20) DMClass = "r"; if (A == 21) DMClass = "ar"; if (A == 22) DMClass = "s";
+  if (PlayerOwner() != None) PlayerOwner().ConsoleCommand("Say !" $ DMClass);
+ }
+ else if (A == 30 && TeamPage != None && TeamPage.b_Auto != None) TeamPage.b_Auto.OnClick(TeamPage.b_Auto);
+ else if (A == 31 && TeamPage != None && TeamPage.b_Spectate != None) TeamPage.b_Spectate.OnClick(TeamPage.b_Spectate);
  else if (A == 11 && StyledPage != None && StyledPage.b_FavoriteServerAction != None) StyledPage.b_FavoriteServerAction.OnClick(StyledPage.b_FavoriteServerAction);
 }
 // the player's system browser: native client = the engine's START command (appLaunchURL), browser build = the launcher
@@ -3108,6 +3155,185 @@ function DrawRankTex(Canvas C, int R, float X, float Y, float S)
  C.SetPos(X, Y); C.DrawTile(RankBlend[R], S, S, 0, 0, Icon.USize, Icon.VSize);
 }
 
+// ---- Deathmatch: Join (F3) and Weapon class (design archive 9, png/deathmatch 23-26) ----------------------------------
+// Join match = the stock Auto select (the server places the player), Spectate = the stock button. Weapon class = the
+// deathmatch server's own choice command (ffa-mode.mjs: "!r" / "!ar" / "!s" in chat, used on every respawn).
+function LayoutTeamPageDM(AAGameMenu_TeamSelect TS, float K)
+{
+ local int I;
+ PlaceTeamPart(TS.i_Team[0], 0.0075, 0, 0.985, 0.916 * K);
+ HideParts(TS.i_Team[1]);
+ for (I = 0; I < 2; I++) { HideParts(TS.lb_Briefing[I]); HideParts(TS.b_Join[I]); HideParts(TS.ed_Password[I]); HideParts(TS.l_TeamName[I]); HideParts(TS.l_TeamMsg[I]); }
+ PlaceTeamPart(TS.b_Auto, 0.8392, 0.835 * K, 0.1386, 0.0533 * K);
+ PlaceTeamPart(TS.b_Spectate, 0.8788, 0.9380 * K, 0.1062, 0.0513 * K);
+ bTeamDMHidden = true;
+}
+function RestoreTeamPage(AAGameMenu_TeamSelect TS)
+{
+ local int I;
+ if (!bTeamDMHidden) return;
+ bTeamDMHidden = false;
+ TS.i_Team[1].bVisible = true;
+ for (I = 0; I < 2; I++) { TS.lb_Briefing[I].bVisible = true; TS.lb_Briefing[I].bAcceptsInput = true; TS.b_Join[I].bVisible = true; TS.b_Join[I].bAcceptsInput = true; }
+ if (TS.b_Auto != None) TS.b_Auto.Caption = "AUTO SELECT";
+}
+function bool OnTeam()
+{
+ return PlayerOwner() != None && PlayerOwner().PlayerReplicationInfo != None && PlayerOwner().PlayerReplicationInfo.Team != None;
+}
+function DrawDMJoin(Canvas C, GUIComponent Img)
+{
+ local float L, T, W, H, Y, X, CW, CH;
+ local array<PlayerReplicationInfo> List;
+ local int I, Slot;
+ local string S;
+ local PlayerReplicationInfo P, Me;
+ local GameReplicationInfo G;
+ L = Img.ActualLeft(); T = Img.ActualTop(); W = Img.ActualWidth(); H = Img.ActualHeight();
+ Me = None; if (PlayerOwner() != None) Me = PlayerOwner().PlayerReplicationInfo;
+ G = None; if (PlayerOwner() != None) G = PlayerOwner().GameReplicationInfo;
+ CollectTeam(0, List);
+ Y = T + RM(0.9);
+ DA(C, "DEATHMATCH", L + RM(1.0), Y, 20, RGBA(243,236,217,255), 1.1, 0.06); Y += LHA(20, 1.1) + RM(0.2);
+ S = string(List.Length); if (State() != None && SharedState.TeamMax > 0) S = S $ " / " $ string(SharedState.TeamMax * 2);
+ S = S $ " players";
+ if (G != None && G.GoalScore > 0) S = S $ "  ·  first to " $ string(G.GoalScore) $ " kills";
+ S = S $ "  ·  no teams";
+ DA(C, S, L + RM(1.0), Y, 26, RGBA(207,220,198,255), 1.0); Y += LHA(26, 1.0) + RM(0.8);
+ SolidA(C, L + RM(1.0), Y, W - RM(2.0), H * 0.42, RGBA(6,10,9,90));
+ X = L + RM(1.7); CW = W - RM(3.4); Y += RM(0.8);
+ Y = WrapA(C, "FREE FOR ALL: every player for himself. No teams, no squads, no objectives.", X, Y, CW, 23, RGBA(219,230,211,255)) + RM(0.3);
+ if (G != None && G.GoalScore > 0) S = "WIN: the first player to " $ string(G.GoalScore) $ " kills, or the most kills when the time runs out.";
+ else S = "WIN: the most kills when the time runs out.";
+ Y = WrapA(C, S, X, Y, CW, 23, RGBA(219,230,211,255)) + RM(0.3);
+ Y = WrapA(C, "RULES: respawn after a few seconds, pick your weapon in Weapon class (F2). Honor counts on honor-enabled servers.", X, Y, CW, 23, RGBA(219,230,211,255)) + RM(0.3);
+ // player chips
+ Y = T + H * 0.62; X = L + RM(1.0); CH = RM(1.6);
+ for (I = 0; I < List.Length; I++)
+ {
+  P = List[I];
+  CW = RM(1.1) + RM(1.4) + WA(P.PlayerName, 26, 1.0) + RM(1.2);
+  Slot = CountSlot(P);
+  if (Slot >= 0 && class'AAOFlags'.static.HasFlag(SharedState.GetCountry(Slot))) CW += RM(1.1);
+  if (X + CW > L + W - RM(1.0)) { X = L + RM(1.0); Y += CH + RM(0.35); }
+  if (Y + CH > T + H * 0.82) break;
+  if (P == Me) SolidA(C, X, Y, CW, CH, RGBA(217,177,52,41)); else SolidA(C, X, Y, CW, CH, RGBA(168,198,156,31));
+  DrawRankA(C, P, X + RM(0.3), Y + (CH - RM(1.0)) / 2, RM(1.0));
+  S = ""; if (Slot >= 0) S = SharedState.GetCountry(Slot);
+  CW = X + RM(1.5);
+  if (class'AAOFlags'.static.HasFlag(S)) { class'AAOFlags'.static.Draw(C, S, CW, Y + (CH - RM(0.6)) / 2, 255, RM(0.9), RM(0.6)); CW += RM(1.1); }
+  if (P == Me) DAC(C, P.PlayerName, CW, Y, CH, 26, cGold, 1.0); else DAC(C, P.PlayerName, CW, Y, CH, 26, RGBA(233,236,230,255), 1.0);
+  X = CW + WA(P.PlayerName, 26, 1.0) + RM(0.6) + RM(0.35);
+ }
+ // bottom bar hint
+ if (TeamPage != None)
+ {
+  S = "Deathmatch has no teams. Join and you spawn right away.";
+  class'AAOChrome'.static.Draw(C, 18, TeamPage.ActualLeft() + TeamPage.ActualWidth() * 0.0075, TeamPage.ActualTop() + TeamPage.ActualHeight() * 0.928 * TeamK, TeamPage.ActualWidth() * 0.985, TeamPage.ActualHeight() * 0.072 * TeamK);
+  DAC(C, S, TeamPage.ActualLeft() + TeamPage.ActualWidth() * 0.015, TeamPage.ActualTop() + TeamPage.ActualHeight() * 0.928 * TeamK, TeamPage.ActualHeight() * 0.072 * TeamK, 26, RGBA(207,220,198,255), 0.95);
+  if (TeamPage.b_Auto != None)
+  {
+   if (OnTeam()) { TeamPage.b_Auto.Caption = "JOINED"; if (TeamPage.b_Auto.MenuState != MSAT_Disabled) TeamPage.b_Auto.DisableMe(); }
+   else { TeamPage.b_Auto.Caption = "JOIN MATCH"; if (TeamPage.b_Auto.MenuState == MSAT_Disabled) TeamPage.b_Auto.EnableMe(); }
+  }
+ }
+}
+
+function UpdateWeaponPageDM()
+{
+ local AAGameMenu_WeaponClass WC;
+ local float K;
+ WC = AAGameMenu_WeaponClass(FindTabPanel('AAGameMenu_WeaponClass'));
+ if (WC == None) return;
+ if (!FFA())
+ {
+  if (bWeaponDMHidden)
+  {
+   bWeaponDMHidden = false;
+   WC.lb_UnassignedTeam.bVisible = true; WC.lb_Unit.bVisible = true; WC.ch_Medic.bVisible = true;
+   WC.i_PreferencePanel.bVisible = true; WC.i_LoadoutPanel.bVisible = true;
+   WC.lb_UnassignedTeam.bAcceptsInput = true; WC.lb_Unit.bAcceptsInput = true; WC.ch_Medic.bAcceptsInput = true;
+   if (WC.TeamHead != None) WC.TeamHead.bVisible = true; if (WC.DeployHead != None) WC.DeployHead.bVisible = true;
+   if (WC.TeamBack != None) WC.TeamBack.bVisible = true; if (WC.DeployBack != None) WC.DeployBack.bVisible = true;
+   HookInfoBackground(WC.i_Background, 0);
+   WC.OnClick = None;
+   HookInfoBackground(WC.i_PreferencePanel, 0); HookInfoBackground(WC.i_LoadoutPanel, 0);
+   HookInfoBackground(WC.TeamBack, 0); HookInfoBackground(WC.DeployBack, 0);
+  }
+  return;
+ }
+ HookInfoBackground(WC.i_PreferencePanel, -1); HookInfoBackground(WC.i_LoadoutPanel, -1);
+ HookInfoBackground(WC.TeamBack, -1); HookInfoBackground(WC.DeployBack, -1);
+ bWeaponDMHidden = true;
+ K = PageK(WC);
+ HookInfoBackground(WC.i_Background, 5);
+ HideParts(WC.lb_UnassignedTeam); HideParts(WC.lb_Unit); HideParts(WC.ch_Medic); HideParts(WC.i_PreferencePanel); HideParts(WC.i_LoadoutPanel);
+ HideParts(WC.TeamHead); HideParts(WC.DeployHead); HideParts(WC.TeamBack); HideParts(WC.DeployBack);
+ if (WC.ActualHeight() > 0) PlaceTeamPart(WC.cb_Loadout, 0.83, (RM(9.6) + RM(0.35)) / WC.ActualHeight(), 0.145, RM(1.9) / WC.ActualHeight());
+ WC.bAcceptsInput = true; WC.bCaptureMouse = true; WC.OnClick = InfoClick;
+}
+function int ClassCount(string Letter)
+{
+ local array<PlayerReplicationInfo> List;
+ local int I, N;
+ CollectTeam(0, List);
+ for (I = 0; I < List.Length; I++) if (WeaponLetter(List[I]) == Letter) N++;
+ return N;
+}
+function DrawDMWeapon(Canvas C, float X, float Y, float W, float H)
+{
+ local float LW, RX, RW, CX, CY, CW, CH, TY;
+ local int I, N;
+ local string Code, Name, Gun, Kit, S;
+ local bool bSel;
+ HitN = 0;
+ LW = W * 0.62; RX = X + LW + RM(0.6); RW = W - LW - RM(0.6);
+ class'AAOChrome'.static.Draw(C, 18, X, Y, LW, H);
+ DA(C, "WEAPON CLASS", X + RM(1.0), Y + RM(0.9), 20, RGBA(243,236,217,255), 1.0, 0.06);
+ DAR(C, "Deathmatch · no teams, no squads", X + LW - RM(1.0), Y + RM(0.9), RM(1.6), 26, RGBA(207,220,198,255), 0.95);
+ DA(C, "Pick your weapon. You spawn with it on your next respawn.", X + RM(1.0), Y + RM(0.9) + LHA(20, 1.0) + RM(0.1), 26, RGBA(207,220,198,255), 1.0);
+ CW = (LW - RM(2.0) - RM(0.6) * 2) / 3; CH = FMin(H * 0.38, RM(13)); CY = Y + RM(4.6);
+ for (I = 0; I < 3; I++)
+ {
+  CX = X + RM(1.0) + I * (CW + RM(0.6));
+  if (I == 0) { Code = "R"; Name = "Rifleman"; Gun = "M16A2 rifle"; Kit = "6 magazines, frag, smoke, flashbang"; S = "r"; }
+  if (I == 1) { Code = "AR"; Name = "Automatic rifleman"; Gun = "M249 SAW"; Kit = "3 box magazines, frag, smoke"; S = "ar"; }
+  if (I == 2) { Code = "S"; Name = "Sniper"; Gun = "M24 sniper rifle"; Kit = "5 clips, M9 pistol, smoke"; S = "s"; }
+  bSel = DMClass == S;
+  if (bSel) { SolidA(C, CX, CY, CW, CH, RGBA(217,177,52,30)); class'AAOChrome'.static.Draw(C, 28, CX, CY, CW, CH, true, RGBA(217,177,52,160)); }
+  else SolidA(C, CX, CY, CW, CH, RGBA(6,10,9,90));
+  SolidA(C, CX + RM(0.7), CY + RM(0.7), RM(1.8), RM(1.6), RGBA(30,53,48,255));
+  class'AAOChrome'.static.Draw(C, 28, CX + RM(0.7), CY + RM(0.7), RM(1.8), RM(1.6), true, RGBA(63,95,82,255));
+  DAC(C, Code, CX + RM(0.7) + (RM(1.8) - WA(Code, 28, 1.2)) / 2, CY + RM(0.7), RM(1.6), 28, RGBA(214,230,204,255), 1.2);
+  TY = CY + RM(2.8);
+  DA(C, Caps(Name), CX + RM(0.7), TY, 22, RGBA(243,236,217,255), 1.15, 0.08); TY += LHA(22, 1.15) + RM(0.2);
+  DA(C, Gun, CX + RM(0.7), TY, 26, RGBA(207,220,198,255), 1.0); TY += LHA(26, 1.0) + RM(0.1);
+  TY = WrapA(C, Kit, CX + RM(0.7), TY, CW - RM(1.4), 26, RGBA(207,220,198,255), 0.95);
+  N = ClassCount(Code);
+  DA(C, string(N) $ " players", CX + RM(0.7), CY + CH - RM(3.3), 26, RGBA(143,169,136,255), 0.95);
+  if (bSel) { DA(C, "SELECTED", CX + RM(0.7), CY + CH - RM(1.7), 22, cGold, 1.0, 0.12); }
+  else BtnA(C, CX + RM(0.7), CY + CH - RM(2.2), CW - RM(1.4), RM(1.7), "Select", 0, 20 + I);
+ }
+ // right: in the match / join, spectate, loadout
+ class'AAOChrome'.static.Draw(C, 18, RX, Y, RW, H);
+ if (OnTeam())
+ {
+  DA(C, "IN THE MATCH", RX + RM(1.0), Y + RM(0.9), 20, RGBA(243,236,217,255), 1.0, 0.06);
+  DA(C, "You are playing. Your new weapon is used on the next respawn.", RX + RM(1.0), Y + RM(0.9) + LHA(20, 1.0) + RM(0.1), 26, RGBA(207,220,198,255), 1.0);
+  SolidA(C, RX + RM(1.0), Y + RM(4.4), RW - RM(2.0), RM(2.0), RGBA(217,177,52,41));
+  class'AAOChrome'.static.Draw(C, 28, RX + RM(1.0), Y + RM(4.4), RW - RM(2.0), RM(2.0), true, RGBA(217,177,52,140));
+  DAC(C, "JOINED", RX + (RW - WA("JOINED", 27, 1.0, 0.12)) / 2, Y + RM(4.4), RM(2.0), 27, cGold, 1.0, 0.12);
+ }
+ else
+ {
+  DA(C, "JOIN THE MATCH", RX + RM(1.0), Y + RM(0.9), 20, RGBA(243,236,217,255), 1.0, 0.06);
+  DA(C, "No team to pick. Choose a weapon and join, you spawn right away.", RX + RM(1.0), Y + RM(0.9) + LHA(20, 1.0) + RM(0.1), 26, RGBA(207,220,198,255), 1.0);
+  BtnA(C, RX + RM(1.0), Y + RM(4.4), RW - RM(2.0), RM(2.0), "Join match", 0, 30);
+ }
+ BtnA(C, RX + RM(1.0), Y + RM(6.9), RW - RM(2.0), RM(2.0), "Spectate", 0, 31);
+ SolidA(C, RX + RM(1.0), Y + RM(9.6), RW - RM(2.0), RM(2.6), RGBA(30,53,48,255));
+ DAC(C, "WEAPON LOADOUT", RX + RM(1.7), Y + RM(9.6), RM(2.6), 22, RGBA(214,230,204,255), 1.1, 0.08);
+}
 // Weapon class slot row: group mark (squad command chevrons / fireteam letter A-D) on the first row of a group,
 // leader + weapon class icons of the slot in our boxes, rank insignia, flag, name and honor of the occupant or
 // "Open slot", "YOUR SLOT" on your own row; the Select / Swap / Pending buttons are the list's own (DrawButtons).
@@ -3368,6 +3594,7 @@ function bool InternalOnClick(GUIComponent Sender)
 
 defaultproperties
 {
+ DMClass="r"
  LinkLabel(0)="Website"
  LinkShort(0)="aao285.gg"
  LinkUrl(0)="https://aao285.gg/"
