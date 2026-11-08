@@ -3,6 +3,22 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-08 [PC2] 20:55: V key (push-to-talk) in ArmyOps.exe tested END TO END with 0.3.7 on Public - works
+
+Owner: "dokoncz ta przebudowe helpera ... chodzi o klawisz v", "uruchom w trybie testowym". Installed app 0.3.7 started with
+--remote-debugging-port, account zibi, Settings > Audio: Team voice = Push to talk, mic = Communications - Razer Kiyo Pro
+(saved on the account, left on), joined AAO285.gg | Public | MapVote with the real Join button (native ArmyOps.exe).
+- Voice room srv:10.88.0.2:t0 joined, chip "Hold V to talk"; mic track published (aac-voice log "mediaTrack published").
+- Game window in front, V held (keybd_event, helper --ptt 86): chip "talking", WebRTC sender track enabled=true, outbound
+  audio ~50 kbit/s, media-source audioLevel up to 0.43 (Windows TTS through the speakers into the Kiyo mic); V released ->
+  enabled=false, chip "Hold V to talk".
+- Speaking detection: with ~10 s of continuous speech LiveKit's IsSpeakingChanged fired -> radio card row "zibi" (me, t0)
+  in the page, and GET /api/voice/talking?server=10.88.0.2 (tracker key, on the VDS) returned ["zibi"] while talking, []
+  after release: the in-game radio card / speaker for ArmyOps.exe players gets its data. Short phrases (~3 s TTS) were
+  below LiveKit's speaker threshold (no row) - normal for very short / quiet speech; flickers between words.
+- Not testable alone: a second player on the same team hearing the audio (needs 2 people) and the in-game card drawn in
+  ArmyOps.exe itself (needs another talker). No server changes, no restarts. Game closed, app restarted normally.
+
 ## 2026-11-08 [MAC] 20:12: F1 menu archive 9 LIVE (Team, Map, Server info, Match stats, Help, Deathmatch); DM on repo code
 
 - Owner 18:20: "wgraj", "deathmatch ok, 3 zgoda".
