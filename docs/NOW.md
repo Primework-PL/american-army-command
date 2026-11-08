@@ -232,6 +232,15 @@ live: resolution in the launcher, or Borderless mode.
 
 ## PC2
 
+**8 Nov 21:00 (owner, voice):** PTT key choosable (default V; press a key OR a mouse button to bind, Save stores it); pressing
+it must show MY row at once and hide it at once on release (now slow); Ctrl (the original game's voice?) mutes the game -
+must not; a horizontal mic level bar under MY name only (like the Ctrl bar); research the best practice; Deathmatch: everyone
+hears everyone; Co-op (SF Snake Plain): one room too. Plan: (1) research (engine Ctrl voice, ducking, PTT UX in big games);
+(2) settings: voiceKey capture (keyboard + mouse), 8 languages, saved per account; helper --ptt <vk> from it; (3) voice.mjs:
+own row + level bar locally on key down, talking report on key down (not speech detection); (4) backend: one room per
+server for deathmatch / coop; (5) in-game card (AAOVoiceHud, MAC's package) - see what PC2 can do; tests; deploy only on OK.
+Status: started.
+
 **8 Nov ~18:00 (owner): "wydaj od razu wersje nowa", "test launchera z gra tez rob po wejsciu na serwer", away 2 h:
 "rob cos asekuracyjnie tez jakies rozne testy".** Plan: (1) desktop 0.3.7 Windows (helper with --ptt, MAC's d8746f2
 main/preload/native-game): build NSIS + zip, install over the current app here, start, check; (2) release only if (1) is
