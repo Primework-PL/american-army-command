@@ -218,8 +218,9 @@ cause pinned to the D3D9 exclusive-device recreate; automation cannot enter excl
 variant tests (VSync / triple buffering / refresh / windowed path) need a hand on the PC - tomorrow with the owner. Workarounds
 live: resolution in the launcher, or Borderless mode.
 
-## LAPTOP
+## PC2
 
-**8 Nov 2026 (owner): set up the LAPTOP as the third device.** Status: done (DEVICE-LOG [LAPTOP] 8 Nov). Waits for the
-owner / MAC: add the public key `aao285-laptop` (DEVICE-LOG entry) to root@83.168.68.126 and root@178.156.249.172
-`authorized_keys`. No deploys or restarts from the LAPTOP without the owner's OK.
+**8 Nov 2026 (owner): PC2 = third device, owner's home Windows (not "laptop"; PC = PC1 in the office).** Key `aao285-laptop`
+is on the VDS + US node and in pracaai@MAC authorized_keys (LAN 192.168.0.124 only). NEXT: pull the MAC files with the
+commands in DEVICE-LOG [MAC] 17:30 "transfer to PC2", then report in DEVICE-LOG; MAC switches Remote Login off after.
+No deploys or restarts from PC2 without the owner's OK.

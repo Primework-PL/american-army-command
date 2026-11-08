@@ -3,7 +3,75 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
-## 2026-11-08 [LAPTOP] Game root downloaded; get-game-files.py fixed (spaces, 0-byte files)
+## 2026-11-08 [MAC] 17:30: transfer to PC2 (files outside git); PC2 key on the servers and on the MAC
+
+- Owner: the third device is **PC2** (home, Windows 11, user `User`, LAN 192.168.0.124), not "LAPTOP"; **PC = PC1** is in
+  the office. Docs renamed (CLAUDE.md, NOW, PROJECT-CONTEXT); commits from it end `Device: PC2`, log entries `[PC2]`.
+  The key keeps its comment `aao285-laptop`.
+- Key added (backup `/root/.ssh/authorized_keys.bak-20261108-pc2` on each, nothing restarted / deployed):
+  VDS 83.168.68.126 (now: MAC, PC1 `aao285-PC-Konrad`, PC2) and US 178.156.249.172 (MAC, PC2; **PC1's key is not on
+  the US node**). On the MAC: `~pracaai/.ssh/authorized_keys` (new file) with
+  `from="192.168.0.124",no-agent-forwarding,no-port-forwarding,no-X11-forwarding` (only PC2 on the LAN, no tunnels).
+- MAC Remote Login (owner does it): System Settings > General > Sharing > Remote Login ON > (i) > "Allow access for:
+  Only these users" > remove "Administrators", + add `pracaai`; tick "Allow full disk access for remote users" (without
+  it macOS hides ~/Documents from ssh). Test from PC2: `ssh pracaai@192.168.0.105 hostname`.
+
+### Inventory (outside git, sizes 8 Nov)
+
+| Folder (MAC) | Size | What | Take to PC2? |
+| --- | --- | --- | --- |
+| `~/Documents/Codex/2026-10-30/lovable-plugin-lovable-openai-curated-remote-2/work/input-probe` | 4.4 GB (tar 4.76 GB) | **game root**: raw-files 3.9 GB (original game files for the local server / launcher), startup.wasm (live build, md5 9d9ff7ac…), engine-extra, objects, per-DLL translation dirs + seeds.json (d3d9drv, engine, …), build-wasm.py / build-renderer.py, intro webm | **YES** (only copy of seeds + translation state; raw-files also from AA285-Archiwum) |
+| same root `work/aa-tools` | 57 MB | Python venv for build-renderer (macOS binaries) | no: recreate (`python -m venv`, pip) |
+| same root `work/wasi-sdk-34.0-arm64-macos` + `.tar.gz` | 778 MB | WASM compiler, macOS arm64 | no: download wasi-sdk 34 for Windows |
+| same root `work/*-probe` (engine-, windrv-, loader-, … 20 dirs), `outputs` | ~1.2 GB + 469 MB | Oct 30-31 early probes / outputs, history only | optional, skip |
+| `~/Documents/Codex/aa` | 501 MB | early AA work (Codex) | optional, skip |
+| `~/Documents/AAC-dev-scratch` | 170 GB | test kits (cycle.sh, act.mjs, hold.mjs, multi.sh, skin-cycle.sh, prof.mjs, android-*.sh, phone/WebKit benches), logs, backups | **scripts + logs only: ~400 MB** (command B) |
+| … inside: `dm` 74 G, `skin-shots` 41 G, `resfix` 28 G, `codex-score` 11 G | 154 GB | one dir per test run = Chrome profile + screenshots (1.4 GB each) | no (regenerated per run) |
+| … `ingame-ui-runtime`, `resfix-root`, `skin-root` | 4.7 GB | copies of the game root for local servers | no (rebuilt from the game root) |
+| … `windows-vm` 5.1 G, `ucc` 1.7 G (Wine prefix + UCC), `llvm-mingw` 884 M, `skin-profile` 2.2 G | 10 GB | macOS-only tools / VM image / Chrome profile | no |
+| … `startup.wasm.*`, `*.u`, `functions.c.*` backups, `engine-agent-backups` | ~0.9 GB | old build backups | optional (files > 5 MB are left out by B) |
+| `~/Documents/AA285-Archiwum` | 21 GB | original AA 2.8.5 archive: 01 client 3.0 G, 02 installers/patches 8.7 G, 03 Windows server 2.8 G, 04 community maps 4.2 G, 05 server tools, 06 editor + AA2.5 2.0 G, 07 docs | **yes if disk allows** (command C; or only 01 + 03) |
+| `~/Documents/win` | 9.7 GB | Windows 11 ARM ISOs for the VM | no |
+| `~/lima-dl` 621 M, `~/lima-share` 369 M | 1 GB | Linux test VM downloads / share | no |
+| `~/AAO285-test` | 4.4 GB | Mac desktop app's installed game files | no (the app downloads them) |
+| `~/Library/Application Support/AAO285` | small | Mac app settings/logs/cookies | no |
+
+### Sensitive (NOT sent, excluded from every command; owner decides)
+
+- `AAC-dev-scratch/android-keystore/aao285-release.jks` + `keystore.properties` (APK signing key; losing it = no more
+  Play updates; if moved, only by hand / USB).
+- `AAC-dev-scratch/region-us/root-password.txt`, `tunnel_ed25519` (+ `.pub`) (US node).
+- `AAC-dev-scratch/aao285-site-password.txt`.
+- `aa-mail-secrets.json` in `AAC-dev-scratch/{resfix,codex-score,skin-data,ingame-ui-data,native-score-preview}/data`
+  (test copies of the mail config).
+- `~/.ssh/aac_server_ed25519` (MAC's own server key; PC2 has its own).
+- Chrome profiles (cookies / logins) in the run dirs: excluded anyway.
+- Discord bot token: only in the owner's clipboard / the VDS, not in a file here.
+- Not secret, just named "key": `ucc/game/System/*.key` are the original game's files.
+
+### Commands (on PC2, **Git Bash**: pipes stay binary; PowerShell 5 breaks them)
+
+```
+mkdir -p /c/AAC/codex-work /c/AAC/scratch /c/AAC/archive
+M=pracaai@192.168.0.105
+# A. game root without raw-files (~0.9 GB; PC2 already has raw-files from get-game-files.py in C:\Users\User\AAO285\game-root;
+#    drop the second --exclude to take everything, 4.76 GB)
+ssh $M 'tar -C ~/Documents/Codex/2026-10-30/lovable-plugin-lovable-openai-curated-remote-2/work -cf - --exclude node_modules --exclude input-probe/raw-files input-probe' | tar -xf - -C /c/AAC/codex-work
+# B. scratch: scripts + logs only (~400 MB, no profiles / copies / images / secrets)
+ssh $M 'cd ~/Documents && find AAC-dev-scratch -type f -size -5M -not -path "*/node_modules/*" -not -path "*/profile/*" -not -path "*-profile/*" -not -path "*/Default/*" -not -path "*Cache*" -not -path "*/raw-files/*" -not -path "*/objects/*" -not -path "*/engine-extra/*" -not -path "*/region-us/*" -not -path "*/android-keystore/*" -not -name "*secret*" -not -name "*password*" -not -path "*/ucc/prefix/*" -not -path "*/ucc/rt/*" -not -path "*/llvm-mingw/*" -not -path "*/windows-vm/*" -not -name "*.png" -not -name "*.jpg" -not -name "*.webm" -print0 | tar --null -cf - -T -' | tar -xf - -C /c/AAC/scratch
+# C. archive (21 GB; or name only the folders you want after AA285-Archiwum/)
+ssh $M 'tar -C ~/Documents -cf - --exclude _duplikaty AA285-Archiwum' | tar -xf - -C /c/AAC/archive
+```
+
+Check after each: `du -sh` on PC2 vs the sizes above; for A also `md5sum /c/AAC/codex-work/input-probe/startup.wasm`
+= 9d9ff7ac80e23489fb297ad43d1e8492. Paths inside the MAC scripts (`/Users/pracaai/...`) must be changed on PC2. The
+WASM build (build-wasm.py) needs wasi-sdk for Windows and the venv; until that is set up, engine builds stay on the MAC.
+
+- Remote Login: ON only for the transfer. After PC2 writes "transfer done" in DEVICE-LOG, the MAC session (or the
+  owner) switches it OFF again and removes "full disk access for remote users"; the authorized_keys line stays (useless
+  while off, and only valid from 192.168.0.124). Status is logged in the next [MAC] entry.
+
+## 2026-11-08 [PC2] (logged as LAPTOP) Game root downloaded; get-game-files.py fixed (spaces, 0-byte files)
 
 - Owner: get the game files onto the LAPTOP. The MAC's SSH (Remote Login) is off, so they came from the public
   manifest: `get-game-files.py --dir C:\Users\User\AAO285\game-root` -> 1018 files, 4.23 GB, `--check` 1018 ok.
@@ -16,9 +84,9 @@ Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or
   for the MAC given to the owner (inventory + sizes, secrets listed but not sent, Remote Login for pracaai with the
   LAPTOP key, LAPTOP pulls over LAN with tar over ssh).
 
-## 2026-11-08 [LAPTOP] Third device set up; SSH key waits for the VDS
+## 2026-11-08 [PC2] Third device set up (logged as LAPTOP, renamed PC2 by the owner); SSH key added 17:30
 
-- Owner: this is the third machine, name **LAPTOP** (CLAUDE.md "Devices", PROJECT-CONTEXT section 6, NOW.md "## LAPTOP").
+- Owner: this is the third machine, name **LAPTOP** (owner later: **PC2**, home; PC = PC1, office) (CLAUDE.md "Devices", PROJECT-CONTEXT section 6, NOW.md "## LAPTOP").
 - Hardware/OS: Windows 11 Home 10.0.26200, hostname DESKTOP-MC8NS13, Windows user `User`, MSI MS-7B89, Ryzen 7 5700X
   (8 cores), NVIDIA GeForce RTX 5060, 32 GB. No game root.
 - Installed: Node v22.20.0 (npm 11.6.2), Python 3.14.0 (as `python`/`py`; `python3` is the Microsoft Store alias),
@@ -32,7 +100,7 @@ Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or
   SHA256:16iLcBh4dVk5s0Mf9H/JT2M5mojT/r5tnNMK0gkeFoY; `~/.ssh/config` hosts `aao285` (83.168.68.126) and `us.aao285`
   (178.156.249.172), user root. **Waits:** MAC / owner adds this public key to `/root/.ssh/authorized_keys` on both:
   `ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBvtUSNNM+6oulwUP+HqXD3N26Ra2QtlHvKP2galaV8+ aao285-laptop`
-- Nothing deployed or restarted from the LAPTOP.
+- Nothing deployed or restarted from PC2.
 
 ## 2026-11-08 [MAC] 16:45: native voice server side LIVE (d8746f2); Dev stopped; V key waits for the helper build
 
