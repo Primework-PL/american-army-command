@@ -668,3 +668,13 @@ tr.jk-open,.hrow.jk-open{cursor:pointer}tr.jk-open:hover td{background:rgba(255,
 .filters .tk-country .sot-pick-pop{grid-template-columns:repeat(3,minmax(0,1fr))}
 .filters .sot-opt .flag{width:22px;height:15px;flex:none}
 .filters .sot-opt .pk-t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* Status column + roomier rows, periods on the right (owner, 8 Nov 2026) */
+.rk-players{grid-template-columns:44px 64px 92px minmax(0,1fr) 90px 90px 84px 110px 104px}
+.st-dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#5b6168}
+.st-dot.on{background:var(--aac-online);box-shadow:0 0 8px rgba(163,191,107,.5)}
+.st-dot.game{background:var(--aac-online);box-shadow:0 0 0 2px #0b0c0e,0 0 0 4px rgba(163,191,107,.55),0 0 10px rgba(163,191,107,.5)}
+.rk-zebra{gap:3px}
+.rk-zebra .rk-row{min-height:44px;padding:0 14px}
+.rk-zebra .rk-row.rk-hd{min-height:32px;padding:0 14px}
+.rank-panel .filters .tk-period{margin-left:auto}
+.rk-info:empty{display:none}

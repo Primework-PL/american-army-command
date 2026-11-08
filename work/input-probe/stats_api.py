@@ -137,7 +137,9 @@ class Stats:
         clan=self._clan_of(self.accounts.account_id(u))
         return {'name':u['username'],'country':u.get('country'),'avatar':u.get('avatar'),'clan':clan['tag'] if clan else None,'honor':s['honor']['level'],
                 'rank':{k:s['rank'][k] for k in ('name','abbr','icon')},'kills':t['kills'],'deaths':t['deaths'],'kd':s['kd'],
-                'score':t['score'],'seconds':t['seconds'],'indicators':s['indicators']}
+                'score':t['score'],'seconds':t['seconds'],'indicators':s['indicators'],
+                # public status column in the Tracker (owner, 8 Nov 2026): online in the launcher / in game
+                'online':self.accounts.is_online(u['username']),'inGame':self.accounts.is_online(u['username'],'game')}
 
     def card_totals(self,name):
         """Small all-time payload for native cards; absent history is not a zero-result match.

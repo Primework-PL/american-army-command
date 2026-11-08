@@ -45,8 +45,8 @@ export const JACKET_KEYS=['back','jkNoRankedYet','jkTabDM','jkDmNone','jkDmWins'
  'md_mmPlaced','mdd_mmPlaced','md_mmLevel','mdd_mmLevel','md_mmWins','mdd_mmWins','md_mapRounds','md_mapMulti','md_mapObjective','md_mapWins','md_mapHeadshots',
  // match page (owner, 7 Nov 2026): one finished round with everyone who was on the server
  'jkMatch','jkMatchDetails','jkMatchPlayersN','jkMatchRoster','jkTeamN','jkNoTeam','jkNotTracked','jkNoSuchMatch','jkGuest','jkMatchOlder',
- // jacket actions (owner, 7 Nov 2026): Share everywhere, Report on the website too (opens the launcher)
- 'reportPlayer'];
+ // jacket actions (owner, 7 Nov 2026): Share everywhere, Report on the website too (opens the launcher); 'status' column (8 Nov)
+ 'reportPlayer','status'];
 export const RANKED_KEYS=['tkrTab','tkrLead','tkrElo','tkrLevel','tkrMatches','tkrWld','tkrWin','tkrNone','tkrSeason'];TRACKER_KEYS.push(...RANKED_KEYS);TRACKER_KEYS.push(...JACKET_KEYS);
 const SVG='http://www.w3.org/2000/svg';
 const svgEl=(html,cls,label)=>{const s=document.createElementNS(SVG,'svg');s.setAttribute('viewBox','0 0 24 24');if(cls)s.setAttribute('class',cls);
@@ -599,11 +599,11 @@ export function createTrackerUI(ctx){
   $('.tk-map').paint((d?.maps||[]).map(x=>({v:x,n:x})),rk.map,t('all_maps'),i=>[ctx.mapThumbEl(i.v),el('span','pk-t',i.n)]);
   const players=rk.tab==='players';$('.tk-search').placeholder=t(rk.tab==='clans'?'searchClan':'search_player');
   for(const s of ['.tk-search','.tk-country','.tk-map','.tk-period'])$(s).classList.toggle('hidden',rk.tab==='ranks');
-  $('.rk-info').textContent=players&&d?t('pageInfo',{p:d.page,n:d.pages,k:d.perPage}):'';
+  $('.rk-info').textContent='';   // "Page 1 of 2 · 25 per page" dropped (owner, 8 Nov 2026); the pager below is enough
   const table=$('.rk-table'),foot=$('.rk-foot'),pod=$('.tk-podium');foot.replaceChildren();pod.replaceChildren();table.classList.toggle('rk-zebra',rk.tab==='players');
   if(!d)return table.replaceChildren(emptyEl('statsUnavailable'));
   // players (owner, 7 Nov 2026): Honor LEFT, before the player, like the in-game score table
-  const cols=rk.tab==='players'?[['#','pos',''],['honor','honor','r h'],['player','name',''],['kills','kills','r k'],['deaths','deaths','r d'],['kdLabel','kd','r'],['score','score','r sc'],['time_played','seconds','r']]
+  const cols=rk.tab==='players'?[['#','pos',''],['status','online','c'],['honor','honor','r h'],['player','name',''],['kills','kills','r k'],['deaths','deaths','r d'],['kdLabel','kd','r'],['score','score','r sc'],['time_played','seconds','r']]
    :rk.tab==='clans'?[['#','position',''],['clanCol','tag',''],['members','members','r'],['avg_honor','avgHonor','c h'],['kills','kills','r k'],['deaths','deaths','r d'],['kdLabel','kd','r'],['score','score','r sc'],['time','seconds','r']]
    :[['rank_2','score',''],['','name',''],['honorFrom','score','c h'],['players_2','players','r'],['activity','a','r'],['popularity','p','r'],['experience','e','r']];
   let rows=[...d.rows];if(rk.sort&&rk.tab!=='ranks'){const [k,dir]=rk.sort;rows.sort((a,b)=>((a[k]>b[k])-(a[k]<b[k]))*dir);}
@@ -619,7 +619,9 @@ export function createTrackerUI(ctx){
    // then flag + nick; rows zebra-striped (tracker-ui.css .rk-zebra)
    if(rk.tab==='players'){const n=el('span','pl');const f=flag(r.country);if(f)n.appendChild(f);n.append(playerLink(r.name));if(me()?.username===r.name)row.classList.add('me');if(r.position<=3)row.classList.add('top'+r.position);
     const hc=el('span','hn-cell');hc.append(honorBadge(r.honor),insignia(r.rank,22));
-    row.append(posEl(r.position),hc,n,el('span','mono r k',nf(r.kills)),el('span','mono r d',nf(r.deaths)),kdEl(r.kd,'r'),el('span','mono r sc',nf(r.score)),el('span','mono r',hm(r.seconds,'h')));}
+    // status (owner, 8 Nov 2026): public online indicator, a ring when in game
+    const st=el('span','c');{const dot=el('i','st-dot '+(r.inGame?'game':r.online?'on':'off'));dot.title=r.inGame?t('onlineInGameC'):r.online?t('online'):t('offline');dot.setAttribute('aria-label',dot.title);st.appendChild(dot);}
+    row.append(posEl(r.position),st,hc,n,el('span','mono r k',nf(r.kills)),el('span','mono r d',nf(r.deaths)),kdEl(r.kd,'r'),el('span','mono r sc',nf(r.score)),el('span','mono r',hm(r.seconds,'h')));}
    else if(rk.tab==='clans'){const n=el('span','pl');const f=flag(r.country);if(f)n.appendChild(f);n.appendChild(clanLink(r.tag,'['+r.tag+'] '+r.name));
     const hc=el('span','c');hc.appendChild(honorBadge(r.avgHonor));
     row.append(posEl(r.position),n,el('span','mono r',String(r.members)),hc,el('span','mono r k',nf(r.kills)),el('span','mono r d',nf(r.deaths)),kdEl(r.kd,'r'),el('span','mono r sc',nf(r.score)),el('span','mono r',nf(Math.round((r.seconds||0)/3600))+' h'));}
