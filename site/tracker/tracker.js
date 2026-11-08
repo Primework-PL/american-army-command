@@ -2,7 +2,7 @@
 // launcher uses (copied by work/input-probe/sync-site-tracker.mjs), with live data from play.aao285.gg/api/stats.
 // Addresses: /tracker/ (list), /tracker/<name> (jacket; nginx serves this page for it), /tracker/?p=<name> and the old
 // /tracker/#player/<name> work too. The jacket here is the launcher's guest view (no launcher menu, Share only).
-import {createTrackerUI} from './tracker-ui.mjs?v=202611080310';
+import {createTrackerUI} from './tracker-ui.mjs?v=202611081200';
 import {initClans} from './clans.mjs?v=202611031900';
 const PLAY='https://play.aao285.gg';
 const API=(()=>{const q=new URLSearchParams(location.search).get('api');try{if(q)sessionStorage.setItem('tkApi',q);return q||sessionStorage.getItem('tkApi')||PLAY+'/api/';}catch{return q||PLAY+'/api/';}})();   // ?api= for local tests only

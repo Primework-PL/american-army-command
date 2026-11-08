@@ -3,7 +3,7 @@
 // i18n/<code>.json (the other languages, one file each, loaded only when chosen).
 import {createAudioPlayer} from './audio-player.mjs';
 import {attachTouchControls,wantsTouchControls,isMobileDevice,normalizeLayout} from './touch-controls.mjs';
-import {createTrackerUI} from './tracker-ui.mjs';
+import {createTrackerUI,guardSearch} from './tracker-ui.mjs';
 import {initClans} from './clans.mjs';
 import {initBugs} from './bugs.mjs';
 import {initIdeas} from './ideas.mjs';
@@ -650,9 +650,10 @@ $('#sdFavorite').onclick=toggleServerFavorite;
 document.addEventListener('click',e=>{const a=e.target.closest('.topbar .logo, #hubHome');if(!a||!me)return;e.preventDefault();if(location.hash)history.replaceState(null,'',location.pathname+location.search);closeAll();hidePages();open('play');});
 // The browser (Chromium autofill / form restore) sometimes puts the account name into this box on the first start, which
 // hides the whole list (owner, 7 Nov 2026): a value that was not typed here and equals the account name is thrown away.
+for(const id of ['sbSearch','gifSearch','friendName'])guardSearch(document.getElementById(id));
 let sbTyped=false;$('#sbSearch').addEventListener('keydown',()=>{sbTyped=true;});$('#sbSearch').addEventListener('paste',()=>{sbTyped=true;});
 $('#sbSearch').oninput=e=>{let v=e.target.value;if(!sbTyped&&me&&v.trim().toLowerCase()===String(me.username||'').toLowerCase()){v='';e.target.value='';}sbFilter.q=v;renderServers();};
-const sbGuard=()=>{const i=$('#sbSearch');if(i&&i.value!==sbFilter.q)i.value=sbFilter.q;};setTimeout(sbGuard,1500);
+const sbGuard=()=>{const i=$('#sbSearch');if(i&&i.value!==sbFilter.q)i.value=sbFilter.q;};setTimeout(sbGuard,1500);setTimeout(sbGuard,4000);
 
 $('#sbRefresh').onclick=async()=>{const b=$('#sbRefresh');if(b.classList.contains('spin'))return;b.classList.add('spin');const t=Date.now();try{await refreshServers();}finally{setTimeout(()=>b.classList.remove('spin'),Math.max(0,600-(Date.now()-t)));}};
 $('#serverList').addEventListener('keydown',e=>{if(!['ArrowDown','ArrowUp'].includes(e.key))return;e.preventDefault();const rows=$$('#serverList .srow');const i=rows.findIndex(r=>r===document.activeElement);
@@ -771,7 +772,7 @@ function hubStripShow(){const x=$('#hubNav .hub-items'),b=x?.querySelector('[ari
  if(b&&x.scrollWidth>x.clientWidth+2){const l=b.getBoundingClientRect().left-x.getBoundingClientRect().left+x.scrollLeft,r=l+b.offsetWidth;if(l<x.scrollLeft||r>x.scrollLeft+x.clientWidth)x.scrollTo({left:Math.max(0,l-24),behavior:'smooth'});}requestAnimationFrame(hubStripFade);}
 $('#hubNav .hub-items')?.addEventListener('scroll',hubStripFade,{passive:true});addEventListener('resize',hubStripFade);
 const hideOverlays=()=>{overlays().forEach(m=>m.classList.add('hidden'));if(typeof termsState!=='undefined'&&termsState.open&&termsState.required&&me)$('#termsOverlay').classList.remove('hidden');};  // a required Terms agreement stays on top
-function open(id){if(id==='auth'&&document.body.classList.contains('gate')){hideOverlays();document.body.classList.remove('dimmed');$('#authName')?.focus();return;}
+function open(id){if(id==='auth'&&document.body.classList.contains('gate')){hideOverlays();document.body.classList.remove('dimmed');if(!TOUCH)$('#authName')?.focus();return;}
  if(id==='supportModal'&&!DONATE_ENABLED)return;if(id==='supportModal'&&!me)id='auth';// Donate is for signed-in players: a guest gets the sign-in window
  if(me&&(HUB_SECTIONS.includes(id)||hubOn)){setHub(true);markHub(id);}
  if(PAGES[id])return go(id==='profile'?'#/tracker/'+encodeURIComponent(me.username):'#/'+id);
@@ -780,7 +781,12 @@ function open(id){if(id==='auth'&&document.body.classList.contains('gate')){hide
  if(id==='profileSettings')loadProfileSettings();if(id==='chat')startChat();else stopChat();if(id==='training')renderTraining();
  if(id==='settings')loadSettingsForm();if(id==='friends'){$('#friendError').classList.add('hidden');$('#friendForm').classList.remove('error');renderFriends();}if(id==='supportModal')setDonate(Number($('#donateRange')?.value||13));if(id==='supportModal'||id==='discordModal'||id==='downloads')renderLinks();if(id==='auth')resetAuthError();
  bugUI?.onOpen(id);ideasUI?.onOpen(id);// bug report and suggestion windows build their content first
- m.classList.remove('hidden');document.body.classList.add('dimmed');setRoute(id);(m.querySelector('input:not([type=checkbox]):not([type=file]),select,textarea')||m.querySelector('button'))?.focus();}
+ m.classList.remove('hidden');document.body.classList.add('dimmed');setRoute(id);autoFocus(m);}
+// Focus when a window opens (owner, 8 Nov 2026): keyboard users land on the first field, but never on a search field, and on
+// touch screens never on a text field (that pops the keyboard); the player decides when to type.
+const TOUCH=matchMedia('(pointer:coarse)').matches;
+function autoFocus(m){const field=TOUCH?null:m.querySelector('input:not([type=checkbox]):not([type=file]):not([type=search]):not([type=range]),select,textarea');
+ (field||m.querySelector('button:not([disabled])'))?.focus({preventScroll:true});}
 // Closing a window inside the menu goes back to Servers; closing Servers (Back) leaves the menu for the start page.
 function closeAll(){
  if(termsState.open&&termsState.required&&me)return;  // the Terms must be accepted (or Decline = sign out): no click-away
@@ -1931,7 +1937,7 @@ async function renderTraining(){const nav=$('#trainingNav'),main=$('#trainingMai
 function renderFreeRoam(main){
  const hero=el('section','tr-hero tr-pic shot fr-hero');hero.style.backgroundImage='linear-gradient(90deg,rgba(11,12,14,.92),rgba(11,12,14,.3)),url(launcher/assets/maps/urban-assault.jpg)';
  const hb=el('div','tr-hero-body');hb.append(el('p','eyebrow',t('frEyebrow')),el('h3','',t('frTitle')),el('p','',t('frLead')));hero.appendChild(hb);
- const bar=el('div','fr-bar');const q=el('input','input fr-search');q.type='search';q.placeholder=t('frSearch');q.value=frFilter.q;q.setAttribute('aria-label',t('frSearch'));
+ const bar=el('div','fr-bar');const q=guardSearch(el('input','input fr-search'));q.type='search';q.placeholder=t('frSearch');q.value=frFilter.q;q.setAttribute('aria-label',t('frSearch'));
  const groups=el('div','tr-tabs fr-groups');[['all','frAll'],['mp','frMp'],['sf','frSf'],['training','frTraining']].forEach(([g,k])=>{const b=el('button','btn',t(k));b.type='button';b.setAttribute('aria-pressed',String(frFilter.group===g));b.onclick=()=>{frFilter.group=g;frFilter.letter='';draw();};groups.appendChild(b);});
  const count=el('span','fr-count');bar.append(q,groups,count);
  const letters=el('div','fr-letters');const grid=el('div','tr-grid fr-grid');

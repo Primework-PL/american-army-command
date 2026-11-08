@@ -120,6 +120,15 @@ export function medalRack(list,{el,t,nf}){const rack=el('div','medal-rack');
   b.setAttribute('aria-label',name);b.appendChild(tip);rack.appendChild(b);}
  return rack;}
 
+// Search fields (owner, 8 Nov 2026): the browser must never type the saved player name into them and nothing may put the
+// cursor there by itself (on a phone that pops the keyboard). The field stays read-only until the player touches / clicks
+// / tabs into it, so autofill has nowhere to write; autocomplete is off and the name is not login-like.
+export function guardSearch(i){if(!i||i.dataset.guarded)return i;i.dataset.guarded='1';i.setAttribute('autocomplete','off');i.setAttribute('autocorrect','off');
+ i.setAttribute('autocapitalize','off');i.spellcheck=false;if(i.type==='search'&&(!i.name||/user|name|login|email/i.test(i.name)))i.name='q-'+Math.random().toString(36).slice(2,8);
+ i.setAttribute('data-lpignore','true');i.setAttribute('data-1p-ignore','');i.readOnly=true;
+ const open=()=>{i.readOnly=false;};i.addEventListener('pointerdown',open);i.addEventListener('keydown',open);i.addEventListener('focus',()=>{if(i.matches(':focus-visible'))open();});
+ i.addEventListener('blur',()=>{if(!i.value)i.readOnly=true;});return i;}
+
 export function createTrackerUI(ctx){
  const {t,el,nf,api}=ctx;const lang=()=>ctx.lang();const me=()=>ctx.me?.()||null;
  const i18nEl=(tag,cls,key)=>{const e=el(tag,cls,t(key));e.dataset.i18n=key;return e;};
@@ -312,7 +321,7 @@ export function createTrackerUI(ctx){
     em.title=t(MEDAL_TEXT[x.id]?.[0]||'medal')+(x.tier?' · '+t(TIER_TEXT[x.tier]):'')+': '+nf(x.value)+(x.tier>=x.steps.length?'':' / '+nf(next));c.appendChild(em);}
    c.appendChild(el('span','hint mono',t('jkMapStars',{v:stars,n:list.length*3})));return c;};
   // Maps (Battletracker style: numbers plus activity (red), popularity (green) and experience (blue) bars)
-  const mapsPanel=el('section','panel'),mHead=el('div','panel-head'),mSearch=el('input','input input-s');mSearch.type='search';mSearch.placeholder=t('enter_a_map_name');mSearch.setAttribute('aria-label',mSearch.placeholder);
+  const mapsPanel=el('section','panel'),mHead=el('div','panel-head'),mSearch=guardSearch(el('input','input input-s'));mSearch.type='search';mSearch.placeholder=t('enter_a_map_name');mSearch.setAttribute('aria-label',mSearch.placeholder);
   mHead.append(el('h2','',t('mapsN',{n:p.maps.length})),mSearch);const mList=el('div','maps-list');mapsPanel.append(mHead,mList);let openMap=null;
   const drawMaps=()=>{const q=mSearch.value.trim().toLowerCase();const list=p.maps.filter(m=>!q||m.map.toLowerCase().includes(q));
    if(!p.maps.length)return mList.replaceChildren(emptyEl('noMapsYet'));if(!list.length)return mList.replaceChildren(emptyEl('noMapMatch'));
@@ -325,7 +334,7 @@ export function createTrackerUI(ctx){
     return wrap;}));};
   mSearch.oninput=drawMaps;drawMaps();
   // Match history
-  const mhPanel=el('section','panel'),mhHead=el('div','panel-head'),mhFilter=el('input','input input-s');mhFilter.type='search';mhFilter.placeholder=t('filterWith');mhFilter.setAttribute('aria-label',mhFilter.placeholder);
+  const mhPanel=el('section','panel'),mhHead=el('div','panel-head'),mhFilter=guardSearch(el('input','input input-s'));mhFilter.type='search';mhFilter.placeholder=t('filterWith');mhFilter.setAttribute('aria-label',mhFilter.placeholder);
   mhHead.append(i18nEl('h2','','match_history'),mhFilter);const mhList=el('div','match-list'),mhFoot=el('div','panel-foot');mhPanel.append(mhHead,mhList,mhFoot);let shown=10;
   const drawMatches=()=>{const q=mhFilter.value.trim().toLowerCase();const list=p.matches.filter(m=>!q||(m.with||[]).some(n=>n.toLowerCase().includes(q)));
    if(!p.matches.length)mhList.replaceChildren(emptyEl('noMatchesYet'));else if(!list.length)mhList.replaceChildren(emptyEl('noMatchMatch'));
@@ -518,7 +527,7 @@ export function createTrackerUI(ctx){
   // --- MAPS: a card per map with its numbers and its 5 medals ---
   const MAPI=[['mapRounds','rounds',[100,500,1000]],['mapMulti','bestRound',[3,5,10]],['mapObjective','objectives',[10,50,200]],['mapWins','wins',[25,100,250]],['mapHeadshots','headshots',[50,250,1000]]];
   // Maps (owner 5 Nov: a list, each row opens a panel with the map's data and its 5 medals)
-  const mapsCard=el('section','jk-card');{const hd=el('div','jk-chead');const q=el('input','input input-s');q.type='search';q.placeholder=t('enter_a_map_name');q.setAttribute('aria-label',q.placeholder);hd.append(el('h2','',t('mapsN',{n:p.maps.length})),q);
+  const mapsCard=el('section','jk-card');{const hd=el('div','jk-chead');const q=guardSearch(el('input','input input-s'));q.type='search';q.placeholder=t('enter_a_map_name');q.setAttribute('aria-label',q.placeholder);hd.append(el('h2','',t('mapsN',{n:p.maps.length})),q);
    const list=el('div','jk-mlist');let open=null;
    const medsOf=m=>m.medals||MAPI.map(([id,k,st])=>{const v=Number(m[k])||0;return {id,tier:st.filter(x=>v>=x).length,value:v,steps:st};});
    const perH=(v,sec)=>sec>=3600?nf(Math.round(v/(sec/3600))):'-';
@@ -592,7 +601,7 @@ export function createTrackerUI(ctx){
    const tabs=el('div','seg seg-lg tk-tabs');tabs.setAttribute('role','tablist');for(const [k,l] of [['players','players_2'],['ranks','ranks'],['clans','clans'],['ranked','tkrTab'],['pac','pacTab']]){const b=i18nEl('button','btn',l);b.type='button';b.dataset.tab=k;b.setAttribute('role','tab');b.prepend(tabIcon(k));b.onclick=()=>{rk.tab=k;rk.page=1;rk.sort=null;if(k!=='ranked')rkdOff();if(k!=='pac')pacOff();loadTracker();};tabs.appendChild(b);}
    head.append(title,tabs);const podium=el('div','podium tk-podium');
    const pan=el('section','panel rank-panel'),f=el('div','filters');
-   const q=el('input','input tk-search');q.type='search';q.dataset.i18nPlaceholder='search_player';q.placeholder=t('search_player');let tm=0;q.oninput=()=>{clearTimeout(tm);tm=setTimeout(()=>{rk.q=q.value.trim();rk.page=1;loadTracker();},250);};
+   const q=guardSearch(el('input','input tk-search'));q.type='search';q.dataset.i18nPlaceholder='search_player';q.placeholder=t('search_player');let tm=0;q.oninput=()=>{clearTimeout(tm);tm=setTimeout(()=>{rk.q=q.value.trim();rk.page=1;loadTracker();},250);};
    // country and map as drop-down pickers with flags / map pictures, like the server browser (owner, 8 Nov 2026)
    const c=makePick('tk-country',t('country'));c.onpick=v=>{rk.country=v;rk.page=1;loadTracker();};
    const m=makePick('tk-map',t('map_2'));m.onpick=v=>{rk.map=v;rk.page=1;loadTracker();};
@@ -720,8 +729,8 @@ export function createTrackerUI(ctx){
  function drawPac(){if(!rkBox)return;$$('.tk-tabs [data-tab]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===rk.tab)));
   for(const s of ['.tk-search','.tk-country','.tk-map','.tk-period'])$(s).classList.add('hidden');$('.rk-info').textContent='';$('.tk-lead').textContent=t('pacLead');
   const f=$('.filters');let bar=f.querySelector('.pac-bar');
-  if(!bar){bar=el('div','pac-bar');const q=el('input','input pac-q');q.type='search';q.placeholder=t('pacSearchPh');q.setAttribute('aria-label',t('pacSearchPh'));q.value=pac.q;let tm=0;
-   q.oninput=()=>{clearTimeout(tm);tm=setTimeout(()=>{pac.q=q.value.trim();loadPac();},300);};bar.append(q,pacLegend());f.prepend(bar);setTimeout(()=>q.focus(),0);}
+  if(!bar){bar=el('div','pac-bar');const q=guardSearch(el('input','input pac-q'));q.type='search';q.placeholder=t('pacSearchPh');q.setAttribute('aria-label',t('pacSearchPh'));q.value=pac.q;let tm=0;
+   q.oninput=()=>{clearTimeout(tm);tm=setTimeout(()=>{pac.q=q.value.trim();loadPac();},300);};bar.append(q,pacLegend());f.prepend(bar);}   // no auto focus (owner, 8 Nov 2026)
   const table=$('.rk-table'),foot=$('.rk-foot'),pod=$('.tk-podium');foot.replaceChildren();pod.replaceChildren();
   if(!pacData){table.replaceChildren(el('p','hint pac-intro',t('pacTypeMore')));return;}
   if(!pacData.results.length){table.replaceChildren(emptyEl(pacData.error?'statsUnavailable':'pacNoMatch'));return;}
