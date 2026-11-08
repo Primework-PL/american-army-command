@@ -18,7 +18,9 @@ an overlay over the game, in the browser, the Windows app (original ArmyOps.exe)
   or team is removed (a team switch cannot keep listening to the old team).
 - **Push-to-talk by default** (V, rebindable; Caps Lock / Mouse4 if V is taken in User.ini); voice activation as an
   option. Voice is **off until the player turns it on** (mic permission, code of conduct line).
-- **Overlay**: list at the left edge (CS2 style), up to 6 rows: flag 20x14 + name + speaker icon pulsing with the level,
+- **Overlay** (changed by the owner, 8 Nov 2026): radio card at the RIGHT edge under the HUD block, one row per talker:
+  radio icon + flag + rank insignia + name; the Score table (AAO285UI) lights a green speaker next to the name.
+  Was: list at the left edge (CS2 style), up to 6 rows: flag 20x14 + name + speaker icon pulsing with the level,
   team colour edge; appears at once, stays 1.5 s after speech, fades 300 ms; own "mic open" / "muted" marker.
 
 ## Clients

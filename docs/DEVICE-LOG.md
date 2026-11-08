@@ -3,6 +3,25 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-08 [MAC] 14:30: team voice speaking indicators + "America's Army 2.8.5" title (committed, NOT deployed)
+
+Owner 13:40: speaker lights up next to whoever talks (as in the design), voice is team only, a radio card at the right
+"nad mapą" with flag, rank and name; the menu header "America's Army" -> "America's Army 2.8.5".
+- voice.mjs/voice.css: the speaking list is now a radio card at the right edge (top 36 %, under the HUD's server / rank /
+  clock / objectives block): radio icon (waves pulse with the level), flag, rank insignia, name; sizes follow the window
+  (clamp 13-19 px); muted players are not shown. Rank comes in the voice token metadata (voice.py rank=, serve-isolated
+  _rank_of from STATS; test-voice.py checks it). Rooms stay per team, so only team mates ever appear.
+- In-game table: voice.mjs -> launcher -> worker {kind:'speaking',names}; gpu-init-worker watchSpeaking maps names to
+  PlayerReplicationInfo.PlayerID and writes PlayerID+1 into AAOScore.SpeakIds[16] (test-core writeProperty now writes int
+  arrays); AAOScore.IsSpeaking draws icon 12 (green #a3bf6b) right after the name in both skins.
+- Title: AAOScore.GameTitle turns GRI.GameName "America's Army" into "America's Army 2.8.5" (both skins + fallback).
+- Test hook window.aaVoicePreview([{name,cc,team,rank}]) (fake talkers, no audio). Local join test 1920x1080 and 800x600
+  (skin-check SKIN_VOICE=1): SpeakIds (2,0,..) -> speaker in the row + card; [] -> back to zeros. Note: the local bench
+  root needed the new startup.wasm (d91e109) - the old one stopped at 0x10026ea0.
+- Package 49365f3c0110349a9cc9ea67625ec29108177e5d416d0a08c8b895dd6f6f1479 (22,463,899 B). Deploy needs: rsync code
+  (launcher + worker + test-core + voice.py + serve-isolated.py, backend restart for the rank), package via
+  deploy-ingame-ui.sh, aac-safe-restart. Waits for the owner's OK. Native ArmyOps.exe: no voice there yet (P2), so no card.
+
 ## 2026-11-08 [MAC] 14:55: chat DMs show real avatars (LIVE, commit 21604c2)
 - Owner: "w czacie w direct messages ma pokazywac prawdziwe avatary". The conversation list, thread head (new) and staff card used the first letter of the name.
 - New public GET /api/avatar/<name>: the stored picture as image bytes (ETag, 5 min cache) or a 302 to the default soldier avatar; your own picture comes from me.avatar. Test in test-chat-api.py.

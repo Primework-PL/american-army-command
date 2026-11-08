@@ -83,6 +83,9 @@ def _account_event(name,user,info,_mail=ACCOUNTS.on):
 ACCOUNTS.on=_account_event
 # Discord roles from the account (discord_roles.py): linked players get Soldier, rank tier, VIP, Veteran, Clan Leader, Staff.
 from discord_roles import DiscordRoles
+def _rank_of(u):
+ try:return STATS.player(u['username'])['stats']['rank']
+ except Exception:return None
 def _honor_level(u):
  try:return STATS.player(u['username'])['stats']['honor']['level']
  except Exception:return None
@@ -565,7 +568,7 @@ class Handler(SimpleHTTPRequestHandler):
     u=ACCOUNTS.user(t);ACCOUNTS.check_review(u);b=self._body();addr=str(b.get('server') or '').replace('srv:','')
     srv=next((x for x in RELAY.server_list() if x.get('address')==addr),None)
     if not srv:return self._json(404,{'error':'That server is not online'})
-    try:return self._json(200,VOICE.token(u,addr,srv.get('roster') or [{'name':n,'team':None} for n in srv.get('names',[])],muted=bool(ACCOUNTS.active_mute(u))))
+    try:return self._json(200,VOICE.token(u,addr,srv.get('roster') or [{'name':n,'team':None} for n in srv.get('names',[])],muted=bool(ACCOUNTS.active_mute(u)),rank=_rank_of(u)))
     except VoiceError as e:return self._json(e.status,{'error':str(e)})
    if method!='POST':raise AccountError(404,'Nieznany adres API')
    b=self._body()

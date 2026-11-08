@@ -16,8 +16,10 @@ assert hmac.compare_digest(s,base64.urlsafe_b64encode(hmac.new(b's3cret-value',f
 c=dec(b);assert dec(h)=={'alg':'HS256','typ':'JWT'} and c['iss']=='APIkey1' and c['sub']=='abc123' and c['exp']-c['nbf']==605
 assert c['video']['room']=='srv:10.88.0.7:t1'==t['room']==room_name('10.88.0.7',1) and c['video']['canPublish'] and c['video']['canPublishSources']==['microphone'] and not c['video']['canPublishData']
 assert json.loads(c['metadata'])=={'name':'Zibi','cc':'pl','team':1,'server':'10.88.0.7'} and t['url']=='wss://example/voice'
+r=V.token(u,'10.88.0.7',roster,rank={'name':'Sergeant','abbr':'SGT','icon':'sgt','from':50})
+assert json.loads(dec(r['token'].split('.')[1])['metadata'])['rank']=={'name':'Sergeant','abbr':'SGT','icon':'sgt'}  # rank for the radio card
 assert dec(V.token(u,'10.88.0.7',roster,muted=True)['token'].split('.')[1])['video']['canPublish'] is False  # muted: listen only
 err(403,V.token,{'id':'x','username':'Spec'},'10.88.0.7',roster)   # spectator
 err(403,V.token,{'id':'y','username':'Ghost'},'10.88.0.7',roster)  # not on the server
 err(503,Voice('','',None).token,u,'10.88.0.7',roster)               # not set up
-print('PASS voice: signed HS256 token for the own team room, metadata, muted = listen only, spectators / absent players refused, off without keys')
+print('PASS voice: signed HS256 token for the own team room, metadata (+ rank), muted = listen only, spectators / absent players refused, off without keys')

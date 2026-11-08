@@ -2247,6 +2247,7 @@ function applyGamma({r,g,b}){window.aaGamma={r,g,b};const ident=[r,g,b].every(c=
  cv.style.filter='url(#aaGammaFilter)';}
 window.aaPages=()=>{if(worker)worker.postMessage({kind:'pages',id:Date.now()});};
 window.aaDrawDump=count=>{if(worker)worker.postMessage({kind:'drawdump',count,id:Date.now()});};
+window.aaVoicePreview=ps=>voiceUI.preview(ps);
 window.aaConsole=command=>{if(worker)worker.postMessage({kind:'exec',command,id:Date.now()});};
 window.aaSockets=()=>{if(worker)worker.postMessage({kind:'sockets',id:Date.now()});};
 // Tests: raw input to the game worker, e.g. aaInput({kind:'move',dx,dy,x,y}).
@@ -2542,7 +2543,7 @@ Object.assign(EXTRA,{voiceGroup:{en:'Team voice',pl:'Głos drużyny'},voiceLabel
  voiceMicOn:{en:'Mic on',pl:'Mikrofon włączony'},voiceStaffMute:{en:'Voice: muted by staff',pl:'Głos: wyciszony przez ekipę'},
  voiceNoTeam:{en:'Voice: pick a team',pl:'Głos: wybierz drużynę'},voiceMicDenied:{en:'Voice: microphone not allowed',pl:'Głos: brak dostępu do mikrofonu'},
  voiceError:{en:'Voice: {msg}',pl:'Głos: {msg}'}});
-var voiceUI=initVoice({el,api,t,flagImg,me:()=>me,stage:()=>$('.game-stage'),mode:()=>localSettings().voiceMode,mic:()=>localSettings().voiceMic,sink:()=>(CAN_SINK&&!NATIVE_SET)?localSettings().audioDevice:'',
+var voiceUI=initVoice({el,api,t,flagImg,me:()=>me,onSpeaking:names=>{try{worker?.postMessage({kind:'speaking',names});}catch{}},stage:()=>$('.game-stage'),mode:()=>localSettings().voiceMode,mic:()=>localSettings().voiceMic,sink:()=>(CAN_SINK&&!NATIVE_SET)?localSettings().audioDevice:'',
  inGame:()=>(gameRunning&&!gameLeave&&serverSession())||(nativeOn&&nativeJoined),address:()=>gameRunning?selectedTarget?.address:'',native:()=>nativeOn?nativeAddr:''});
 $('#gameBug').onclick=async()=>{document.exitPointerLock?.();const b=await gameSnapshot();bugUI.openReport({shotBlob:b});};
 

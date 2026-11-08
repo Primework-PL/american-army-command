@@ -1162,7 +1162,8 @@ export async function testEngine(read, clock={unixMs:()=>Date.now(),monotonicMs:
     writeProperty(address,name,value){const safe=p=>{try{return p?objectName(p):null;}catch{return null;}};
      for(let c=get(address+0x28),depth=0;c&&depth<16;c=get(c+0x38),depth++){const seen=new Set();
       for(let p=get(c+0x4c);p&&!seen.has(p)&&seen.size<3000;p=get(p+0x3c)){seen.add(p);if(safe(p)!==name)continue;const kind=safe(get(p+0x28)),at=address+get(p+0x58);
-       if(kind==='BoolProperty'){const m=get(p+0x7c)>>>0;put(at,value?(get(at)|m):(get(at)&~m));}else if(kind==='IntProperty')view.setInt32(at,Number(value)|0,true);
+       if(kind==='BoolProperty'){const m=get(p+0x7c)>>>0;put(at,value?(get(at)|m):(get(at)&~m));}else if(kind==='IntProperty'&&Array.isArray(value)){const dim=Math.max(1,get(p+0x44)|0);for(let k=0;k<dim;k++)view.setInt32(at+4*k,Number(value[k])|0,true);}
+       else if(kind==='IntProperty')view.setInt32(at,Number(value)|0,true);
        else if(kind==='ByteProperty'&&Array.isArray(value)){const dim=Math.max(1,get(p+0x44)|0);for(let k=0;k<Math.min(dim,value.length);k++)view.setUint8(at+k,Number(value[k])&255);}
        else if(kind==='ByteProperty')view.setUint8(at,Number(value)&255);else if(kind==='FloatProperty')view.setFloat32(at,Number(value),true);
        else if(kind==='ObjectProperty')put(at,Number(value)>>>0);

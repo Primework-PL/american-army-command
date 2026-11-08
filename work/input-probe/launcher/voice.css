@@ -1,18 +1,22 @@
-/* Team voice (voice.mjs): speaking list at the left edge of the game, own-state chip bottom left. Both live inside
+/* Team voice (voice.mjs): radio card at the right edge of the game, own-state chip bottom left. Both live inside
    .game-stage so they stay in full screen, take no clicks, and follow the kill feed's glass look (kill-feed.css). */
-.vlist{position:absolute;left:12px;top:40%;z-index:5;display:flex;flex-direction:column;gap:4px;pointer-events:none;font:600 14px/1 var(--aac-font-body,Inter,sans-serif)}
-.vrow{display:flex;align-items:center;gap:8px;padding:5px 10px 5px 8px;border-radius:5px;background:rgba(10,12,15,.72);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);border-left:3px solid #7db7f0;color:#e8edf3;animation:v-in .18s ease-out;transition:opacity .3s,transform .3s}
-.vrow.t1{border-left-color:#f08a76}
-.vrow.me{color:#f2c96b}
-.vrow .flag{width:20px;height:14px;border-radius:2px;object-fit:cover}
-.vrow.out{opacity:0;transform:translateX(-12px)}
-.vspk{width:14px;height:14px;border-radius:50%;background:radial-gradient(circle,#9ff0a7 0 35%,rgba(159,240,167,.25) 36% 100%);opacity:.5;transform:scale(.8);transition:opacity .12s,transform .12s}
-.vrow.on .vspk{opacity:1;transform:scale(calc(.8 + var(--lvl,.5) * .5));animation:v-pulse .7s ease-in-out infinite alternate}
+/* Radio card (owner, 8 Nov 2026): right edge under the HUD's server / rank / clock / objectives block, one row per team
+   mate talking: radio icon (waves pulse with the level), flag, rank insignia, name; colours of the in-game menu (design_8). */
+.vlist{position:absolute;right:14px;top:36%;z-index:5;display:flex;flex-direction:column;align-items:flex-end;gap:.35em;pointer-events:none;font:600 clamp(13px,.9vw,19px)/1 var(--aac-font-body,Inter,sans-serif)}
+.vrow{display:flex;align-items:center;gap:.5em;padding:.33em .8em .33em .5em;border-radius:4px;background:rgba(17,25,22,.78);box-shadow:inset 0 0 0 1px rgba(163,191,107,.28);border-right:3px solid #a3bf6b;color:#e9ece6;text-shadow:0 1px 2px rgba(0,0,0,.6);animation:v-in .18s ease-out;transition:opacity .3s,transform .3s}
+.vrow.me .vname{color:#d9b134}
+.vradio{display:inline-flex;width:1.35em;height:1.35em;color:#a3bf6b}
+.vradio svg{width:100%;height:100%}
+.vrow .vwave{opacity:.35;transition:opacity .12s}
+.vrow.on .vwave{opacity:calc(.45 + var(--lvl,.5) * .55);animation:v-pulse .6s ease-in-out infinite alternate}
+.vrow .flag{width:1.4em;height:.93em;border-radius:2px;object-fit:cover;box-shadow:0 0 0 1px rgba(0,0,0,.35)}
+.vrank{width:1.35em;height:1.35em;object-fit:contain}
+.vrow.out{opacity:0;transform:translateX(12px)}
 .vchip{position:absolute;left:12px;bottom:12px;z-index:5;padding:5px 10px;border-radius:5px;background:rgba(10,12,15,.72);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);color:#c9d2dc;font:600 12px/1.2 var(--aac-font-body,Inter,sans-serif);letter-spacing:.02em;pointer-events:none;backdrop-filter:blur(6px)}
 .vchip.hidden{display:none}
 .vchip[data-state="talking"],.vchip[data-state="open"]{color:#9ff0a7;box-shadow:inset 0 0 0 1px rgba(159,240,167,.4)}
 .vchip[data-state="staffmute"],.vchip[data-state="denied"],.vchip[data-state="error"]{color:#f08a76}
-@keyframes v-in{from{opacity:0;transform:translateX(-12px)}to{opacity:1;transform:none}}
+@keyframes v-in{from{opacity:0;transform:translateX(12px)}to{opacity:1;transform:none}}
 @keyframes v-pulse{from{filter:brightness(.9)}to{filter:brightness(1.25)}}
-@media (prefers-reduced-motion:reduce){.vrow,.vrow.on .vspk{animation:none}}
-@media (max-width:760px){.vlist{top:30%}.vchip{bottom:60px}}
+@media (prefers-reduced-motion:reduce){.vrow,.vrow.on .vwave{animation:none}}
+@media (max-width:760px){.vlist{top:26%;right:8px}.vchip{bottom:60px}}

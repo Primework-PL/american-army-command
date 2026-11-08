@@ -38,6 +38,9 @@ var Canvas CanvasRef;
 // the report to the aao285.gg API). Native clients: mute / report do nothing yet (no launcher bridge).
 var string ActionRequest;
 var int ActionSerial;
+// Team voice (owner, 8 Nov 2026): PlayerID + 1 of every team mate talking right now, written by the browser launcher
+// (gpu-init-worker watchSpeaking, from the LiveKit active speakers of the player's team room); 0 = empty slot.
+var int SpeakIds[16];
 var array<string> MutedNames, ReportedNames;
 var int CardMode;            // 0 buttons, 1 vote reasons, 2 report reasons, 3 "Reported", 4 "Vote started"
 var float BtnL[3], BtnR[3], BtnT, BtnB;
@@ -712,6 +715,11 @@ function float DrawTeam(Canvas C, float X, float Y, float W, int Team, string La
   Txt(C, DisplayName, NameX, CY + (RowH - TH) / 2, Col);
   Measure(C, DisplayName, NameWidth, NameHeight);
   TagX = NameX + NameWidth + 8;
+  if (IsSpeaking(P) && !IsMuted(P.PlayerName))
+  {
+   class'AAOIcons'.static.Draw(C, 12, TagX, CY + (RowH - 16) / 2, 16, 16, class'Canvas'.static.MakeColor(163,191,107,255), true);
+   TagX += 22;
+  }
   if (P == Me) TagX = PlayerTag(C, "YOU", TagX, CY + (RowH - 18) / 2, cGold);
   if (P.bAdmin) TagX = PlayerTag(C, "ADMIN", TagX, CY + (RowH - 18) / 2, cGold);
   if (IsDev(P)) TagX = PlayerTag(C, "DEV", TagX, CY + (RowH - 18) / 2, cDev);
@@ -926,10 +934,10 @@ function DrawTable(Canvas C, float L, float T0, float W, float H)
  // Native replicated metadata, laid out as a title and secondary server line.
  GRI = None;
  if (PlayerOwner() != None) GRI = PlayerOwner().GameReplicationInfo;
- MapTitle = "AMERICA'S ARMY";
+ MapTitle = "AMERICA'S ARMY 2.8.5";
  if (PlayerOwner() != None && PlayerOwner().Level.Title != "")
   MapTitle = PlayerOwner().Level.Title;
- if (GRI != None && GRI.GameName != "") MapTitle = GRI.GameName $ " | " $ MapTitle;
+ if (GRI != None && GRI.GameName != "") MapTitle = GameTitle(GRI.GameName) $ " | " $ MapTitle;
  SetFont(C, "AAFontLarge");
  class'AAOArt'.static.DrawBrand(C,L+4,T0,44);
  Txt(C, Caps(Fit(C, MapTitle, W - 210)), L + 60, T0, cText);
@@ -1117,6 +1125,21 @@ function DrawCard(Canvas C, float L, float T0, float W, float H)
   if (bTracker) DrawCardActions(C, P, CardT + 188 + 8);
   else DrawCardActions(C, P, CardT + 96 + 8);
  }
+}
+
+// The game reports itself as "America's Army"; the header names the version (owner, 8 Nov 2026).
+function string GameTitle(string Name)
+{
+ if (Name ~= "America's Army") return Name $ " 2.8.5";
+ return Name;
+}
+
+function bool IsSpeaking(PlayerReplicationInfo P)
+{
+ local int I;
+ if (P == None) return false;
+ for (I = 0; I < 16; I++) if (SpeakIds[I] == P.PlayerID + 1) return true;
+ return false;
 }
 
 function bool IsMuted(string PlayerName)
@@ -1954,10 +1977,16 @@ function DrawTeamA(Canvas C, float X, float Y, float W, float H, int Team, strin
   if (P == Me) NameW -= RM(2.6);
   if (P.bAdmin) NameW -= RM(3.4);
   if (IsMuted(P.PlayerName)) NameW -= RM(3.6);
+  if (IsSpeaking(P)) NameW -= RM(1.6);
   S = FitA(P.PlayerName, NameW, 23, RowMul());
   if (P == Me) Ink = cGold; else Ink = cText;
   DAC(C, S, NameX, RowY, RowH, 23, Ink, RowMul());
   TagX = NameX + WA(S, 23, RowMul()) + RM(0.5);
+  if (IsSpeaking(P) && !IsMuted(P.PlayerName))
+  {
+   class'AAOIcons'.static.Draw(C, 12, TagX, RowY + (RowH - RM(1)) / 2, RM(1), RM(1), RGBA(163,191,107,255), true);
+   TagX += RM(1.5);
+  }
   if (P == Me) TagA(C, "YOU", TagX, RowY, RowH, RGBA(217,177,52,41), cGold);
   if (P.bAdmin) TagA(C, "ADMIN", TagX, RowY, RowH, RGBA(217,177,52,255), RGBA(20,22,14,255));
   if (IsMuted(P.PlayerName)) TagA(C, "MUTED", TagX, RowY, RowH, RGBA(232,112,95,46), cPenalty);
@@ -2065,9 +2094,9 @@ function float DrawHeaderA(Canvas C, float X, float Y, float W)
  class'AAOIcons'.static.Draw(C, 10, X, Y, LogoS, LogoS);
  TX = X + LogoS + RM(0.875);
  if (PlayerOwner() != None) GRI = PlayerOwner().GameReplicationInfo;
- MapTitle = "AMERICA'S ARMY";
+ MapTitle = "AMERICA'S ARMY 2.8.5";
  if (PlayerOwner() != None && PlayerOwner().Level.Title != "") MapTitle = PlayerOwner().Level.Title;
- GameName = ""; if (GRI != None) GameName = GRI.GameName;
+ GameName = ""; if (GRI != None) GameName = GameTitle(GRI.GameName);
  if (GameName != "")
  {
   DA(C, Caps(GameName), TX, Y, 20, cText, TitleMul, 0.06);

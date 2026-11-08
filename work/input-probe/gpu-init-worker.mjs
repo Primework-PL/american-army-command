@@ -28,7 +28,7 @@ function takeSnapshot(){wantSnap=false;if(!snapCanvas?.convertToBlob)return self
  snapCanvas.convertToBlob({type:'image/jpeg',quality:.9}).then(blob=>self.postMessage({status:'SNAPSHOT',blob}),()=>self.postMessage({status:'SNAPSHOT',blob:null}));}
 // Sound: OpenAL operations from the engine, sent to the page once per frame (PCM planes are transferred, not copied).
 const audioOps=[];const flushAudio=()=>{if(!audioOps.length)return;const ops=audioOps.splice(0);const transfer=[];for(const o of ops)if(o.planes)for(const p of o.planes)transfer.push(p.buffer);self.postMessage({status:'AUDIO',ops},transfer);};
-function applyInput(m){if(!liveSession)return pendingInput.push(m);if(sessionControl(m))return;
+function applyInput(m){if(m.kind==='speaking'){speakWatch.names=(m.names||[]).map(n=>String(n).toLowerCase()).slice(0,16);speakWatch.next=0;return;}if(!liveSession)return pendingInput.push(m);if(sessionControl(m))return;
  // Diagnostics: summary of the next N draws (formats, stage ops, blend/alpha states) as an EXEC reply.
  if(m.kind==='drawdump'){const out=[],n=m.count||300;globalThis.aacSlotCounts={};globalThis.aacCallSeq=[];globalThis.aacDrawDump=p=>{const rs=p.renderStates;
    out.push({t:p.type,n:p.primitives,fvf:p.fvf,decl:!!p.elements,tex:p.textures.map(x=>x?x.resource.format+':'+x.resource.levels[0].width+'x'+x.resource.levels[0].height:0),
@@ -103,6 +103,16 @@ const menuAction={next:0,serial:new Map()};
 function watchMenuAction(session){const now=performance.now();if(!scoreTab.done||!session.liveObjects||now<menuAction.next)return;menuAction.next=now+500;
  try{for(const o of session.liveObjects('AAOScore',['ActionSerial','ActionRequest'])||[]){if(/\.Default__/.test(o.path))continue;const n=o.values?.ActionSerial|0;const last=menuAction.serial.get(o.address)|0;
   if(n!==last){menuAction.serial.set(o.address,n);if(last&&o.values.ActionRequest)self.postMessage({status:'MENU_ACTION',request:String(o.values.ActionRequest)});}}}catch{}}
+// Team voice (owner, 8 Nov 2026): the launcher sends the names of the team mates talking now (LiveKit active speakers,
+// voice.mjs); their PlayerID + 1 go into AAOScore.SpeakIds so the Score table lights the speaker next to the name.
+const speakWatch={names:[],next:0,last:''};
+function watchSpeaking(session){const now=performance.now();if(!session.liveObjects||!session.writeProperty||now<speakWatch.next)return;
+ if(!speakWatch.names.length&&speakWatch.last==='')return;speakWatch.next=now+400;
+ try{const ids=[];if(speakWatch.names.length)for(const o of session.liveObjects('PlayerReplicationInfo',['PlayerName','PlayerID'])||[]){if(/^Entry\./i.test(o.path)||/\.Default__/.test(o.path))continue;
+   if(speakWatch.names.includes(String(o.values?.PlayerName||'').toLowerCase())&&ids.length<16)ids.push((o.values.PlayerID|0)+1);}
+  const key=ids.join(','),all=[...ids,...Array(16-ids.length).fill(0)];
+  for(const o of session.liveObjects('AAOScore',[])||[])if(!/\.Default__/.test(o.path))session.writeProperty(o.address,'SpeakIds',all);
+  speakWatch.last=key;}catch{}}
 // Weapon replication on this client (MAC, 7 Nov 2026, DEVICE-LOG [MAC] 09:xx): Engine.dll's UActorChannel::ReceivedBunch
 // discards 29 of 30 property bunches of any Weapon actor on a network client when Level.Client (the local
 // PlayerReplicationInfo, set by LevelInfo.GetClient) has a Texture - every spawn then kept the rifle in
@@ -131,7 +141,7 @@ function watchFFA(session){const now=performance.now();if(!session.ffaFriends||n
  if(r.ok){ffaWatch.on=want;self.postMessage({status:'LOG',line:'[ffa] '+(want?'everyone is an enemy ('+name+')':'teams back to normal')});return;}
  if(++ffaWatch.fails>=5)self.postMessage({status:'LOG',line:'[ffa] off: '+r.error});}
 function watchSession(session){
- watchRankIcons(session);watchGrenadeRule(session);watchPriTexture(session);watchScoreTab(session);watchRenderList(session);watchMenuAction(session);watchFFA(session);try{session.clearBusy?.();}catch{}
+ watchRankIcons(session);watchGrenadeRule(session);watchPriTexture(session);watchScoreTab(session);watchRenderList(session);watchMenuAction(session);watchSpeaking(session);watchFFA(session);try{session.clearBusy?.();}catch{}
  if(!exitReported&&session.exitRequested?.()){exitReported=true;self.postMessage({status:'LEAVE',reason:'exit'});}
  if(++menuWatch.frames%8||!session.readObject||!session.objectClass)return;
  try{if(!menuWatch.ctrl||!/GUIController$/.test(session.objectClass(menuWatch.ctrl)||'')){menuWatch.ctrl=0;const now=performance.now();if(now-menuWatch.scanAt<5000)return;menuWatch.scanAt=now;

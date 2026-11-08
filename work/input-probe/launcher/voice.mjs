@@ -26,14 +26,19 @@ export function initVoice(x){
   const k={joining:'voiceJoining',hold:'voiceHoldV',talking:'voiceTalking',open:'voiceMicOn',staffmute:'voiceStaffMute',noteam:'voiceNoTeam',denied:'voiceMicDenied',error:'voiceError'}[s];
   chip.textContent=k?t(k,extra||{}):'';}
  function meta(p){try{return JSON.parse(p.metadata||'{}');}catch{return {};}}
+ // radio card (owner, 8 Nov 2026): right edge under the HUD block, radio icon + flag + rank insignia + name per talker
+ const RADIO='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 2.5v4.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><rect x="5.5" y="6.5" width="11" height="15" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="8" y="9" width="6" height="4" rx=".8" fill="currentColor"/><path d="M8.5 16h5M8.5 18.5h5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path class="vwave" d="M19 9.5c1.2 1.4 1.2 4.6 0 6M21.2 7.6c2.2 2.6 2.2 7.8 0 10.4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>';
  function row(p){const m=meta(p),id=p.identity;let r=speaking.get(id);if(!r){r=el('div','vrow'+(p===room?.localParticipant?' me':'')+(m.team===1?' t1':' t0'));
-   if(m.cc&&x.flagImg)r.appendChild(x.flagImg(String(m.cc).toLowerCase(),''));r.appendChild(el('span','vname',m.name||p.name||id));
-   r.appendChild(el('span','vspk'));list.appendChild(r);speaking.set(id,r);}return r;}
+   const ic=el('span','vradio');ic.innerHTML=RADIO;r.appendChild(ic);
+   if(m.cc&&x.flagImg)r.appendChild(x.flagImg(String(m.cc).toLowerCase(),''));
+   if(m.rank?.icon&&/^[a-z0-9_-]+$/i.test(m.rank.icon)){const i=el('img','vrank');i.src='launcher/assets/ranks/'+m.rank.icon+'.svg';i.alt=String(m.rank.abbr||'');i.title=String(m.rank.name||'');r.appendChild(i);}
+   r.appendChild(el('span','vname',m.name||p.name||id));list.appendChild(r);speaking.set(id,r);}return r;}
  function onSpeakers(ps){const now=new Set(ps.map(p=>p.identity));
-  for(const p of ps){const r=row(p);r.classList.add('on');r.style.setProperty('--lvl',String(Math.min(1,(p.audioLevel||0)*4+.3)));clearTimeout(fadeTimers.get(p.identity));}
+  try{x.onSpeaking?.(ps.filter(p=>!mutedNames.has(String(meta(p).name||p.name||'').toLowerCase())).map(p=>meta(p).name||p.name||p.identity));}catch{}
+  for(const p of ps){if(mutedNames.has(String(meta(p).name||p.name||'').toLowerCase()))continue;const r=row(p);r.classList.add('on');r.style.setProperty('--lvl',String(Math.min(1,(p.audioLevel||0)*4+.3)));clearTimeout(fadeTimers.get(p.identity));}
   for(const [id,r] of speaking){if(now.has(id))continue;if(fadeTimers.has(id))continue;
    fadeTimers.set(id,setTimeout(()=>{r.classList.remove('on');r.classList.add('out');setTimeout(()=>{r.remove();speaking.delete(id);fadeTimers.delete(id);},300);},SHOW_MS));}}
- function clearRows(){for(const tm of fadeTimers.values())clearTimeout(tm);fadeTimers.clear();for(const r of speaking.values())r.remove();speaking.clear();}
+ function clearRows(){try{x.onSpeaking?.([]);}catch{}for(const tm of fadeTimers.values())clearTimeout(tm);fadeTimers.clear();for(const r of speaking.values())r.remove();speaking.clear();}
  // --- which server, which team (the roster the game server sends every 2 s, as the kill feed does)
  async function resolve(){const a=x.address?.();if(a)return a;const n=key(x.native?.());if(!n)return '';
   try{const d=await api('servers');const of=s=>[s.nativeAddress,s.native,s.publicPort?location.hostname+':'+s.publicPort:''].map(v=>key(v));
@@ -80,6 +85,8 @@ export function initVoice(x){
  // Score page card "Mute voice": this client stops hearing that player for the match (the game's own 'mute' is admin-only).
  const mutedNames=new Set();
  function setPlayerMuted(name,on){const k=String(name||'').toLowerCase();if(!k)return;if(on)mutedNames.add(k);else mutedNames.delete(k);for(const a of audioBox?.querySelectorAll?.('audio')||[])if(a.dataset.who===k)a.muted=on;}
- return {start,stop,step,setPlayerMuted,settingsChanged(){if(room){const m=mode();if(m==='off')disconnect();else applyMic();}else if(x.inGame?.()&&mode()!=='off')start();},get connected(){return !!room;},get state(){return state;}};}
+ // preview for tests and screenshots: fake talkers [{name,cc,team,rank}] (no audio, no room)
+ function preview(ps){ensureUi();onSpeakers((ps||[]).map((m,i)=>({identity:'preview'+i,name:m.name,audioLevel:.2,metadata:JSON.stringify(m)})));}
+ return {start,stop,step,setPlayerMuted,preview,settingsChanged(){if(room){const m=mode();if(m==='off')disconnect();else applyMic();}else if(x.inGame?.()&&mode()!=='off')start();},get connected(){return !!room;},get state(){return state;}};}
 // Microphones for Settings > Audio: names appear after the first permission (enumerateDevices), the id is saved per account.
 export async function listMicrophones(){try{return (await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='audioinput'&&d.deviceId&&d.deviceId!=='default');}catch{return [];}}

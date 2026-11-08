@@ -40,7 +40,7 @@ class Voice:
 
     def configured(self):return bool(self.key and self.secret)
 
-    def token(self,user,address,roster,muted=False):
+    def token(self,user,address,roster,muted=False,rank=None):
         """user: account dict; address: game server address; roster: [{name, team}] of that server."""
         if not self.configured():raise VoiceError(503,'Voice chat is not set up on this server yet')
         name=str(user.get('username') or '')
@@ -50,7 +50,8 @@ class Voice:
         if team not in (0,1):raise VoiceError(403,'Pick a team first: voice is per team')
         now=int(self.clock());room=room_name(address,team)
         claims={'iss':self.key,'sub':str(user.get('id') or name.lower()),'nbf':now-5,'exp':now+TTL,'name':name,
-                'metadata':json.dumps({'name':name,'cc':user.get('country'),'team':team,'server':address}),
+                'metadata':json.dumps({'name':name,'cc':user.get('country'),'team':team,'server':address,
+                                       **({'rank':{k:rank.get(k) for k in ('name','abbr','icon')}} if isinstance(rank,dict) else {})}),
                 'video':{'room':room,'roomJoin':True,'canPublish':not muted,'canSubscribe':True,'canPublishData':False,
                          'canPublishSources':['microphone'],'canUpdateOwnMetadata':False}}
         return {'url':self.url,'token':sign(claims,self.secret),'room':room,'team':team,'canTalk':not muted,'expires':now+TTL}
