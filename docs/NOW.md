@@ -237,6 +237,15 @@ live: resolution in the launcher, or Borderless mode.
 
 ## PC2
 
+**8 Nov ~21:20 (owner, leaving 1 h):** "dopracuj Deathmatch ... Score, Weapon Class ... po starej ... dopasowane jeden do
+jednego, tak jak zrobilismy pierwsze Score i Weapon Class". PC2 takes the DEATHMATCH look in AAOScore.uc (DM Score / Weapon
+class / Join drawing only) to match design png/deathmatch 1:1 like F1/F2 classic; MAC keeps Co-op (please do not edit the DM
+draw functions meanwhile; PC2 pulls before every commit). Build + offline/local check on PC2 (native UCC works on Windows
+now), deploy only on "wgraj". Status: started.
+Voice task (21:00) status: code DONE + committed 7ab9935 (key binding, instant own row + level bar, no ducking, DM/coop one
+room, helper --mic-level, Borderless flag fix); tested offline in ArmyOps.exe; needs deploy (launcher + backend + package)
+and desktop 0.3.8 - waits for the owner.
+
 **8 Nov 21:00 (owner, voice):** PTT key choosable (default V; press a key OR a mouse button to bind, Save stores it); pressing
 it must show MY row at once and hide it at once on release (now slow); Ctrl (the original game's voice?) mutes the game -
 must not; a horizontal mic level bar under MY name only (like the Ctrl bar); research the best practice; Deathmatch: everyone
