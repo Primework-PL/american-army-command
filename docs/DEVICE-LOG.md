@@ -64,6 +64,11 @@ Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or
   the rank insignia right after it, then flag + nick; compact rows (38 px, 2 px apart) striped dark / light with the top 3
   tints kept, header on a lighter band; the Honor pill is gone (owner 01:30). Country and map filters are now pickers like
   the server browser (flag / map picture + name, keyboard, Escape) instead of plain selects (owner 02:00). Live (ee9214b).
+- 8 Nov 02:01, owner (AATracker screenshot as the model): "Page 1 of 2 · 25 per page" removed (the pager stays), the
+  All time / 30 days / 7 days segment moved to the right end of the filter row, a Status column after # with the public
+  online indicator (green dot online, green dot with a ring in game, grey offline; stats_api tracker rows now carry
+  online / inGame), rows 44 px with 3 px between them. Live for the static part; stats_api waits in
+  `aac-safe-restart aac-launcher --wait` (log /root/safe-restart-status.log), until then every dot shows grey.
 - Open: the owner's look at the live pages; clan banners (owner mentioned them) once the player banner is accepted.
 
 ## 2026-11-07 [MAC] 22:20: in-game menu Skin 1 round 2: native parts in green, player card actions; package re-staged, NOT deployed
