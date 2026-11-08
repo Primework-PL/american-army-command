@@ -228,6 +228,10 @@ TEST_RESULTS_KEEP=300  # browser-init-*.json reports kept in outputs/ (oldest re
 def cookie_header(name,value,max_age,same_site='Strict',path='/'):
  return f'{name}={value}; Path={path}; HttpOnly; SameSite={same_site}; Max-Age={max_age if value else 0}'
 class Handler(SimpleHTTPRequestHandler):
+ # the game servers poll /api/voice/talking 3 times a second each: not worth a log line
+ def log_request(self,code='-',size='-'):
+  if '/api/voice/talking' in str(getattr(self,'path','')) and str(code)=='200':return
+  super().log_request(code,size)
  # A browser that closes the page mid-answer (a long poll, a big list) raised BrokenPipeError through http.server and
  # wrote a 12-line traceback to the journal (7 Nov 2026): nothing to do about it, so it is dropped quietly.
  def handle(self):
