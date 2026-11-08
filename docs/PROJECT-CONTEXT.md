@@ -47,8 +47,9 @@ tracker, server classes (Official / Authorized / Unauthorized / Modded; only the
 
 - **Game in the browser**: joins in ~45 s with picture and sound together; all 69 free-roam maps load; grenades, radar/
   compass, live map change, co-op SF Snake Plain with bots; in-game Disconnect/Exit/Quit = leave like the red Exit;
-  in-game Settings opens our panel; resolution/fullscreen changes never freeze (browser Fullscreen API, resolution at
-  next join); WebGPU default.
+  in-game Settings > Video switches resolution and Full Screen live (since 8 Nov: the engine stays full screen on its
+  virtual display, the box drives the app / browser full screen, kept choices become the launcher settings; Render
+  Device shows "Direct 3D" = D3D9Drv); WebGPU default.
 - **Accounts**: one account for everything; sign-in name/password, Google/Discord; staff approval of new accounts;
   name change once per 24 h; country picker with flags; same password game/admin for zibi.
 - **Tracker** (play + aao285.gg/tracker, one shared code `launcher/tracker-ui.mjs` synced to the site): profiles

@@ -3,6 +3,46 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-08 [MAC] 13:15: in-game Settings > Video: resolution + Full Screen switch live, Render Device = Direct 3D (browser engine, LIVE); native Windows -> PC
+
+- Owner 11:50: "naprawa rozdzielczości, dalej się buguje"; Settings > Video > Render Device shows nothing ticked; resolution /
+  Windowed must switch any time in the game on PC / Mac / Linux; unticking Full Screen froze the picture.
+- Found: the owner's Mac app runs macEngine "builtin" (browser engine). Since the 7 Nov 18:55 revert the released
+  IDirect3D9 answered 0 modes, so every in-game SetRes failed ("No fullscreen display modes found", restore loop). The 7 Nov
+  join stop with modes answered was D3D9Drv's built-in D3DX font: the browser engine always runs the guest full screen,
+  and the full-screen device draws its loading text with USER32 DrawTextW into a DIB (0x10026ea0 = that font class).
+  Render Device: AATab_DetailSettings.GetComboOptions on 32-bit Windows lists RenderMode[0] = D3DDrv.D3DRenderDevice
+  ("Direct 3D", Direct3D 8) only; AAO285 runs D3D9Drv, so nothing matched (all platforms, also the original exe), and
+  picking it wrote D3DDrv (the 4 Nov "Module not loaded: D3DDrv").
+- Fix (d91e109, startup.wasm rebuilt: d3d9drv seeds 0x10026ea0 + 42 vtable siblings): direct3d9.mjs answers the modes on
+  the released object and accepts CreateDevice there (D3D9Drv makes a new device for window <-> full screen); gdi.mjs
+  DrawTextW / DrawTextA (OffscreenCanvas glyphs, measure-only without one); test-core '[display] window|fullscreen WxH'
+  when the game's box / setres changes the mode (the guest stays full screen on its virtual display; a real guest window
+  mode stops in untranslated Window.dll 0x1101a2d0) and renderDeviceList() (RenderMode[0] -> D3D9Drv in the class defaults
+  and the already-built Video tab); launcher.js applies the box to the app window / browser full screen (the click is the
+  user gesture; Electron falls back to setFullscreen) and saves kept choices after 12 s as Display mode / Resolution.
+- Tests (local launcher 8951 + server on the new wasm, headless Chrome; kit ~/Documents/AAC-dev-scratch/resfix: cycle.sh,
+  hold.mjs, act.mjs, multi.sh): 11 joins in a row OK (WebGPU + WebGL2, window / full screen start, default settings);
+  Render Device "Direct 3D"; Full Screen off -> "[display] window", box unticked, gamma sliders greyed like the original,
+  back on -> "[display] fullscreen"; 1280x800 -> 1024x768 (WebGPU) and -> 1280x960 (WebGL2) live, Keep, back in the round
+  at 1024x768 102 fps; settings saved (toasts "Rozdzielczość 1024 × 768 zapisana...", "Pełny ekran zapisany...").
+  npm test green.
+- Deployed 13:07 (VDS files were exactly the parent commit's, md5 checked): /opt/aac/game-root/startup.wasm (md5 9d9ff7ac...,
+  50,688,019 B) + direct3d9.mjs, gdi.mjs, test-core.mjs, gpu-init-worker.mjs, launcher.js, 6 i18n packs, 2 tests; backup
+  /root/backup-res-20261108. Static, no restart; game servers take the new wasm / test-core at their next restart (my local
+  server ran on them for every test). Desktop apps on macOS (builtin) / Linux load play.aao285.gg: no app update needed.
+  Rollback: copy the backup files back (startup.wasm to /opt/aac/game-root, the rest to /opt/aac/repo/work/input-probe).
+- Owner: restart the AAO285 app (or reload play), join, Esc > Settings > Video: Render Device "Direct 3D"; untick / tick
+  Full Screen and change Resolution - the picture switches at once, Keep, back to the game.
+- **PC, please (native ArmyOps.exe, Windows; same for the Mac Wine engine):** (1) 6 Nov finding still open: in-game
+  SetRes -> "CreateDevice failed (D3DERR_INVALIDCALL)" on Win11 / RX 7900 XTX, windowed toggle freezes. Suggested test:
+  DXVK's 32-bit d3d9.dll next to ArmyOps.exe (we ship it on the Mac already; PAC knows the file) - DXVK recreates /
+  resets the device for mode and window switches reliably on modern drivers; compare SetRes, Full Screen off / on,
+  Alt-Tab with and without it. (2) Render Device on native shows nothing ticked as well (RenderMode[0] = D3DDrv); picking
+  "Direct 3D" there switches to the D3D8 driver after a relaunch. A native fix would be the aao285-run helper writing
+  RenderMode[0] = D3D9Drv.D3D9RenderDevice in AATab_DetailSettings' defaults (the string is longer than the old one, so it
+  needs an allocation through the game's own FString assignment, not WriteProcessMemory alone) - your call after (1).
+
 ## 2026-11-08 [MAC] 12:15: chat stickers built and deployed; GIFs + stickers wait for the owner's GIPHY key
 
 - Owner 12:0x: "poprawa chatu, możliwość wysyłania naklejek i giphów". Found: GIFs were already built (gif.py, 2 Nov) but
