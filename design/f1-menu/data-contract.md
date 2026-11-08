@@ -50,8 +50,10 @@ Actions: select slot, request medic, set loadout: the same calls the original sc
 - Map: overhead image of the current map, grid numbers, objectives `{ key, team, title, state, x%, y% }`, tour text.
 - Server info: name, address, country, MOTD, map, round, time left, team counts, rules, details, admins online.
   Actions: copy address, add to favorites.
+  NEW top block "About AAO285": banner image, idea text (strings.json), Discord invite and useful links from one config
+  (`AAO_LINKS` in `prototype/data.js`). Action NEW `openUrl(url)`: open in the system browser.
 - Match stats: time played / alive, rounds, survived and won / lost, objectives captured, deaths while capturing,
-  grenades thrown / hit, shots fired / hit per weapon group.
+  grenades thrown / hit, shots fired / hit per weapon group; plus your own Score row values (score, goals, leader, enemy, KIA, ROE, honor).
 - Help: static texts + rank ladder (`ranks.json`, from aao285.gg).
 
 ## Favorite server

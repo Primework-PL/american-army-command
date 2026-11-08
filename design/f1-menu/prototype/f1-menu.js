@@ -208,8 +208,49 @@
   /* ---------- render ---------- */
   const root = document.getElementById("scoreboard");
   let lastOpen = null;
+  /* =================== DEATHMATCH (?mode=dm): everyone on one list, no teams, no squads =================== */
+  const DM = new URLSearchParams(location.search).get("mode") === "dm";
+  state.dm = { fragLimit: 30, maxPlayers: 24, joined: new URLSearchParams(location.search).get("joined") !== "0", weapon: "R" };
+  const dmStats = (p) => { const k = Math.max(0, Math.round(p.enemy / 10 + (p.goals % 7))), d = Math.max(0, Math.round(-p.kia / 10 + (p.ping % 3)));
+    return { kills: k, deaths: d, kd: d ? (k / d).toFixed(2) : k.toFixed(2), score: k * 10 - d * 2, streak: (p.honor % 5) }; };
+  function dmRowHtml(p, place) {
+    const st = dmStats(p), cls = ["row", p.isDead && "is-dead", p.isLocalPlayer && "is-local", state.openId === p.id && "is-open"].filter(Boolean).join(" ");
+    const ping = p.ping < 40 ? "good" : p.ping < 100 ? "mid" : "bad";
+    const kdc = parseFloat(st.kd) >= 1.5 ? "good" : parseFloat(st.kd) >= 1 ? "mid" : "bad";
+    return `<div class="slot ${state.openId === p.id ? "is-open" : ""}" data-slot="${p.id}">
+      <button type="button" class="${cls}" data-row="${p.id}" aria-expanded="${state.openId === p.id}" aria-haspopup="dialog">
+        <span class="place p${place}">${place}</span>
+        <span class="cls">${distList(p).slice(0, 2).map(distIcon).join("")}<span title="${p.weaponClass === "AR" ? "Automatic rifleman" : p.weaponClass === "S" ? "Sniper" : "Rifleman"}">${p.weaponClass}</span></span>
+        <span class="hon">${p.honor}</span>
+        <img class="rk" src="${A}ranks/${p.rank.key}.svg" alt="${esc(p.rank.name)}" title="${esc(p.rank.name)}">
+        <span class="who"><img class="flag" src="${A}flags/${p.country.code}.svg" alt="${esc(p.country.name)}">
+          <span class="nm">${p.clanTag ? `<i>${esc(p.clanTag)}</i>` : ""}${esc(p.name)}</span>
+          ${p.isAdmin ? '<span class="tag admin">Admin</span>' : ""}${p.isLocalPlayer ? '<span class="tag you">You</span>' : ""}${voiceHtml(p)}</span>
+        <span class="num score">${st.score}</span><span class="num kills">${st.kills}</span><span class="num">${st.deaths}</span>
+        <span class="num kd ${kdc}">${st.kd}</span><span class="num">${st.streak || ""}</span>
+        <span class="num ping ${ping}">${p.ping}</span>
+      </button>${state.openId === p.id ? cardHtml(p) : ""}</div>`;
+  }
+  function dmHtml() {
+    const list = state.players.slice().sort((a, b) => dmStats(b).score - dmStats(a).score);
+    const lead = dmStats(list[0]), alive = list.filter((p) => !p.isDead).length;
+    const th = ["#", "Class", "Honor", "", "Player", "Score", "Kills", "Deaths", "K/D", "Streak", "Ping"].map((h) => `<span>${h}</span>`).join("");
+    return `<div class="team dm">
+      <div class="team-head"><b class="bn">Free for all</b><span class="ba">Players <i>${list.length} / ${state.dm.maxPlayers}</i></span><span class="ba">Alive <i>${alive}</i></span>
+        <span class="bw">Leader <i>${esc(list[0].name)}</i> · <i>${lead.kills} / ${state.dm.fragLimit}</i> kills</span></div>
+      <div class="rows" role="table" aria-label="All players"><div class="th dm-th" aria-hidden="true">${th}</div><div class="list">${list.map((p, i) => dmRowHtml(p, i + 1)).join("")}</div><span class="more" hidden></span></div></div>`;
+  }
+
   function render() {
     const m = state.match;
+    if (DM) {
+      root.innerHTML = `
+      <div class="sb-head"><div class="sb-title"><img src="${A}icons/aao285-logo.png" alt="AAO285">
+        <div><b>Deathmatch <i>|</i> ${m.map}</b><small>${m.server} · ${m.address} · First to ${state.dm.fragLimit} kills</small></div></div>
+        <div class="sb-time"><b>${m.timeLeft}</b><small>Time left</small></div></div>
+      ${voteHtml()}${dmHtml()}${specHtml()}`;
+      placeCard(); lastOpen = state.openId; updateMore(); renderFav(); return;
+    }
     root.innerHTML = `
       <div class="sb-head"><div class="sb-title"><img src="${A}icons/aao285-logo.png" alt="AAO285">
         <div><b>${m.gameType} <i>|</i> ${m.map}</b><small>${m.server} · ${m.address}${m.honorEnabled ? " · Honor-enabled" : ""}</small></div></div>
@@ -342,7 +383,33 @@
   const CHEV2 = '<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M1 6L7 1L13 6V8.5L7 3.5L1 8.5Z M1 11L7 6L13 11V13.5L7 8.5L1 13.5Z" fill="currentColor"/></svg>';
   Object.assign(state, { tab: "score", slot: "a2", medic: true, loadout: "1" });
   const wcRoot = document.getElementById("weaponclass");
+  const DM_CLASSES = [
+    { cls: "R", name: "Rifleman", weapon: "M16A2 rifle", kit: "6 magazines, 2 frag, 1 smoke, 1 flashbang" },
+    { cls: "AR", name: "Automatic rifleman", weapon: "M249 SAW", kit: "3 box magazines, 1 frag, 1 smoke" },
+    { cls: "S", name: "Sniper", weapon: "M24 sniper rifle", kit: "5 clips, M9 pistol, 1 smoke", qual: "Marksman", max: 3 }
+  ];
+  function renderWCDM() {
+    const used = (c) => state.players.filter((p) => p.weaponClass === c).length;
+    wcRoot.innerHTML = `
+      <section class="panel wc-board dm-wc" aria-label="Weapon class">
+        <div class="wc-top"><h2>Weapon class</h2><span class="dm-mode">Deathmatch · no teams, no squads</span></div>
+        <p class="dm-hint">Pick your weapon. You spawn with it on your next respawn.</p>
+        <div class="dm-classes">${DM_CLASSES.map((c) => { const on = state.dm.weapon === c.cls, n = used(c.cls), full = c.max && n >= c.max && !on;
+          return `<div class="dm-class ${on ? "is-on" : ""}"><span class="big">${c.cls}</span>
+            <b>${c.name}</b><span class="w">${c.weapon}</span><span class="k">${c.kit}</span>
+            <span class="u">${n}${c.max ? " / " + c.max : ""} players${c.qual ? " · needs " + c.qual + " qual." : ""}</span>
+            ${on ? '<span class="sel">\u2713 Selected</span>' : full ? '<button type="button" class="aa-btn" disabled>Full</button>' : `<button type="button" class="aa-btn" data-dmw="${c.cls}">Select</button>`}</div>`; }).join("")}</div>
+      </section>
+      <div class="wc-side">
+        <section class="panel ua dm-join"><div class="top"><h2>${state.dm.joined ? "In the match" : "Join the match"}</h2></div>
+          <p>${state.dm.joined ? "You are playing. Your new weapon is used on the next respawn." : "No team to pick. Choose a weapon and join, you spawn right away."}</p>
+          ${state.dm.joined ? '<button type="button" class="aa-btn full is-joined" disabled>\u2713 Joined</button>' : '<button type="button" class="aa-btn full is-on dm-joinbtn" data-dmjoin="1">Join match</button>'}
+          <button type="button" class="aa-btn full" data-dmspec="1">Spectate</button></section>
+        <div class="panel opt"><b>Weapon loadout</b><select id="loadout" aria-label="Weapon loadout">${[1, 2, 3, 4, 5].map((n) => `<option value="${n}" ${state.loadout == n ? "selected" : ""}>Set ${n}</option>`).join("")}</select></div>
+      </div>`;
+  }
   function renderWC() {
+    if (DM) return renderWCDM();
     const sq = window.SAMPLE_SQUAD, me = local();
     const who = (name) => state.players.find((p) => p.name === name);
     const slotHtml = (s) => {
@@ -383,6 +450,10 @@
   wcRoot.addEventListener("click", (e) => {
     const b = e.target.closest("[data-pick]");
     if (b) { state.slot = b.dataset.pick; game.selectSlot(state.slot); renderWC(); }
+    const w = e.target.closest("[data-dmw]");
+    if (w) { state.dm.weapon = w.dataset.dmw; game.selectWeaponClass(state.dm.weapon); renderWC(); }
+    if (e.target.closest("[data-dmjoin]")) { state.dm.joined = true; game.joinMatch(state.dm.weapon); renderWC(); }
+    if (e.target.closest("[data-dmspec]")) { state.dm.joined = false; game.spectate(); renderWC(); }
   });
   wcRoot.addEventListener("change", (e) => {
     if (e.target.id === "medic") { state.medic = e.target.checked; game.requestMedic(state.medic); }
@@ -396,34 +467,62 @@
       <polygon points="18,8 82,8 92,18 92,82 82,92 18,92 8,82 8,18" fill="url(#tb${team})" stroke="rgba(243,236,217,0.6)" stroke-width="2.5"/>
       <path d="M28 58L50 40L72 58V68L50 50L28 68Z" fill="#f3ecd9"/><path d="M28 42L50 24L72 42V50L50 32L28 50Z" fill="#f3ecd9" opacity="0.6"/></svg>`; };
   state.myTeam = new URLSearchParams(location.search).get("team") === "none" ? null : "west";   // demo: ?team=none = not on a team yet
+  function renderJoinDM() {
+    const n = state.players.length, max = state.dm.maxPlayers, full = n >= max && !state.dm.joined;
+    document.getElementById("view-team").innerHTML = `<div class="ts"><div class="ts-cards dm-one">
+      <section class="panel tcard ${state.dm.joined ? "is-mine" : ""}">
+        <div class="th2"><div><b class="dm-title">Deathmatch</b><small><i>${n} / ${max}</i> players · first to <i>${state.dm.fragLimit}</i> kills · no teams</small></div>
+          ${state.dm.joined ? '<span class="you-here">You are in</span>' : ""}</div>
+        <div class="well brief aa-scroll"><p><b>FREE FOR ALL:</b> every player for himself. No teams, no squads, no objectives.</p>
+          <p><b>WIN:</b> the first player to ${state.dm.fragLimit} kills, or the most kills when the time runs out.</p>
+          <p><b>RULES:</b> respawn after a few seconds, pick your weapon in Weapon class (F2). Honor counts on honor-enabled servers.</p></div>
+        <div class="members">${state.players.map((p) => `<span class="${p.isLocalPlayer ? "me" : ""}"><img class="rk" src="${A}ranks/${p.rank.key}.svg" alt=""><img class="flag" src="${A}flags/${p.country.code}.svg" alt="">${esc(p.name)}</span>`).join("")}</div>
+        <div class="tfoot">${state.dm.joined ? '<button type="button" class="aa-btn join is-joined" disabled>\u2713 Joined</button>'
+          : full ? '<button type="button" class="aa-btn join" disabled>Server full</button>' : '<button type="button" class="aa-btn join is-on" data-dmjoin2="1">Join match</button>'}</div>
+      </section></div>
+      <div class="panel ts-bar"><span class="muted-text">Deathmatch has no teams. Join and you spawn right away.</span>
+      <button type="button" class="aa-btn" data-join="spectate">Spectate</button></div></div>`;
+  }
+  // Classic team select, stacked like the original (West on top, East below), one band per team:
+  // header strip | briefing (left) + roster and Join (right)
   function renderTeam() {
-    const max = window.SAMPLE_TEAMS_MAX || 14;
+    if (DM) return renderJoinDM();
+    const max = window.SAMPLE_TEAMS_MAX || 8;
     const q = new URLSearchParams(location.search);
-    const fullTeam = q.get("full");                      // demo: ?full=east shows the "Team full" state
+    const fullTeam = q.get("full");
     const cnt = (team) => fullTeam === team ? max : state.players.filter((p) => p.team === team).length;
-    const card = (team) => {
+    const band = (team) => {
       const t = state.match.teams[team], list = state.players.filter((p) => p.team === team), n = cnt(team);
       const mine = state.myTeam === team, full = n >= max && !mine;
       const other = team === "west" ? "east" : "west", switching = state.myTeam === other;
-      // Join is ALWAYS there, like the original; its state tells what happens
       const btn = mine ? `<button type="button" class="aa-btn join is-joined" disabled>\u2713 Joined</button>`
-                : full ? `<button type="button" class="aa-btn join" disabled title="${n} / ${max} players">Team full</button>`
+                : full ? `<button type="button" class="aa-btn join" disabled>Team full</button>`
                 : `<button type="button" class="aa-btn join is-on" data-join="${team}">${switching ? "Switch to " + t.name : "Join " + t.name}</button>`;
-      const balance = !mine && !full && n > cnt(other) ? `<span class="tnote">This team has more players. The server may move you back to balance.</span>` : "";
-      return `<section class="panel tcard ${team} ${mine ? "is-mine" : ""}">
-        <div class="th2">${SQ_BADGE(team)}<div><b>${t.name}</b><small><i>${n} / ${max}</i> players · <i>${t.roundsWon}</i> rounds won</small></div>
-          ${mine ? '<span class="you-here">Your team</span>' : ""}</div>
-        <div class="well brief aa-scroll">${(window.SAMPLE_BRIEFING || []).map((p) => `<p>${p}</p>`).join("")}</div>
-        <div class="members">${list.map((p) => `<span class="${p.isLocalPlayer ? "me" : ""}"><img class="rk" src="${A}ranks/${p.rank.key}.svg" alt=""><img class="flag" src="${A}flags/${p.country.code}.svg" alt="">${p.clanTag ? esc(p.clanTag) : ""}${esc(p.name)}</span>`).join("") || '<span class="none">No players yet</span>'}</div>
-        <div class="tfoot">${balance}${btn}</div>
+      const status = mine ? '<span class="tstat mine">You are on this team</span>'
+                   : full ? `<span class="tstat full">Team full (${n} / ${max})</span>`
+                   : n > cnt(other) ? '<span class="tstat warn">More players than the other team. The server may balance you back.</span>'
+                   : `<span class="tstat">${max - n} free ${max - n === 1 ? "slot" : "slots"}</span>`;
+      const empty = Math.max(0, Math.min(max, 12) - list.length);
+      return `<section class="panel tband ${team} ${mine ? "is-mine" : ""}" aria-label="${t.name}">
+        <header class="tb-head"><span class="tb-badge">${t.roundsWon}</span><b>${t.name}</b>
+          <span class="tb-meta"><i>${n} / ${max}</i> players</span><span class="tb-meta"><i>${t.roundsWon}</i> rounds won</span>
+          ${mine ? '<span class="you-here">Your team</span>' : ""}</header>
+        <div class="tb-body">
+          <div class="tb-brief aa-scroll" tabindex="0" aria-label="Mission briefing">${(window.SAMPLE_BRIEFING || []).map((p) => `<p>${p}</p>`).join("")}</div>
+          <div class="tb-side">
+            <div class="tb-roster" aria-label="Players">${list.map((p) => `<div class="tb-p ${p.isLocalPlayer ? "me" : ""}"><img class="rk" src="${A}ranks/${p.rank.key}.svg" alt=""><img class="flag" src="${A}flags/${p.country.code}.svg" alt=""><span>${p.clanTag ? esc(p.clanTag) : ""}${esc(p.name)}</span><i>${p.honor}</i></div>`).join("")}${'<div class="tb-p open">Open slot</div>'.repeat(empty)}</div>
+            <div class="tb-foot">${status}${btn}</div>
+          </div>
+        </div>
       </section>`;
     };
-    document.getElementById("view-team").innerHTML = `<div class="ts"><div class="ts-cards">${card("west")}${card("east")}</div>
+    document.getElementById("view-team").innerHTML = `<div class="ts ts-stack">${band("west")}${band("east")}
       <div class="panel ts-bar"><button type="button" class="aa-btn" data-join="auto">Auto select</button>
       <span class="muted-text">Read the mission briefing, then pick a team. Teams are balanced by the server.</span>
       <button type="button" class="aa-btn" data-join="spectate">Spectate</button></div></div>`;
   }
   document.getElementById("view-team").addEventListener("click", (e) => {
+    if (e.target.closest("[data-dmjoin2]")) { state.dm.joined = true; game.joinMatch(state.dm.weapon); return renderTeam(); }
     const b = e.target.closest("[data-join]"); if (!b) return;
     const v = b.dataset.join;
     if (v === "west" || v === "east") { state.myTeam = v; game.joinTeam(v); } else if (v === "auto") game.joinTeam("auto"); else game.spectate();
@@ -432,55 +531,78 @@
 
   /* ---------- MAP ---------- */
   function renderMap() {
-    const m = window.SAMPLE_MAP;
+    const m = window.SAMPLE_MAP, st = (o) => o.state === "Contested" ? "var(--gold)" : o.team === "west" ? "var(--west)" : "var(--east)";
     document.getElementById("view-map").innerHTML = `<div class="mv">
-      <section class="panel pv mv-map" aria-label="Map"><div style="display:flex;align-items:baseline;justify-content:space-between;gap:12px"><h2>${esc(m.name)}</h2>
-        <span class="muted-text">Grid reference for callouts, e.g. "Bravo, 45 by 95"</span></div>
+      <section class="panel pv mv-map" aria-label="Map"><header class="sec-h"><b>${esc(m.name)}</b><span class="sub">Overhead map</span>
+        <span class="hint">Callouts: grid letter + numbers, e.g. "Bravo, 45 by 95"</span></header>
         <div class="frame"><img src="${m.image}" alt="Overhead map of ${esc(m.name)}">
           ${m.gridX.map((x) => `<span class="gx" style="left:${x}%">${x}</span>`).join("")}
           ${m.gridY.map((y, i) => `<span class="gy" style="top:${((i + 1) * 10.06).toFixed(1)}%">${y}</span>`).join("")}
           ${m.objectives.map((o) => `<span class="obj-pin ${o.team}" style="left:${o.x}%;top:${o.y}%">${o.key}</span>`).join("")}</div>
         <span class="muted-text">Map created by America's Army</span></section>
-      <aside class="panel pv mv-side"><span class="lab">Objectives</span>
-        ${m.objectives.map((o) => `<div class="well obj"><span class="k ${o.team}">${o.key}</span><span><b>${esc(o.title)}</b><small style="color:${o.state === "Contested" ? "var(--gold)" : o.team === "west" ? "var(--west)" : "var(--east)"}">${esc(o.state)}</small></span></div>`).join("")}
-        <span class="lab">Tour</span><p>${esc(m.tour)}</p>
-        <span class="lab">Your position</span><p>Shown on the live map in game.</p></aside></div>`;
+      <aside class="panel pv mv-side"><header class="sec-h"><b>Objectives</b><span class="hint">${m.objectives.length}</span></header>
+        ${m.objectives.map((o) => `<div class="well obj"><span class="k ${o.team}">${o.key}</span><span><b>${esc(o.title)}</b><small style="color:${st(o)}">${esc(o.state)}</small></span></div>`).join("")}
+        <span class="sec">Tour</span><p>${esc(m.tour)}</p>
+        <span class="sec">Your position</span><p>Shown on the live map in game.</p></aside></div>`;
   }
 
   /* ---------- SERVER INFO ---------- */
+  const ICON_DISCORD = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19.6 5.4A17 17 0 0 0 15.4 4l-.5 1a15.7 15.7 0 0 0-5.8 0L8.6 4a17 17 0 0 0-4.2 1.4C1.7 9.4 1 13.3 1.3 17.2a17 17 0 0 0 5.2 2.6l1.1-1.8a11 11 0 0 1-1.7-.8l.4-.3a12.2 12.2 0 0 0 11.4 0l.4.3a11 11 0 0 1-1.7.8l1.1 1.8a17 17 0 0 0 5.2-2.6c.4-4.5-.7-8.4-3.1-11.8ZM8.5 14.8c-1 0-1.9-1-1.9-2.1s.8-2.1 1.9-2.1 1.9 1 1.9 2.1-.8 2.1-1.9 2.1Zm7 0c-1 0-1.9-1-1.9-2.1s.8-2.1 1.9-2.1 1.9 1 1.9 2.1-.8 2.1-1.9 2.1Z"/></svg>';
   function renderInfo() {
-    const s = window.SAMPLE_SERVER, m = state.match, max = window.SAMPLE_TEAMS_MAX || 8;
+    const s = window.SAMPLE_SERVER, m = state.match, max = window.SAMPLE_TEAMS_MAX || 8, L = window.AAO_LINKS;
     const cnt = (t) => state.players.filter((p) => p.team === t).length;
     const kv = (a, b) => `<div class="kv"><span>${esc(a)}</span><span>${b}</span></div>`;
-    document.getElementById("view-info").innerHTML = `<section class="panel pv si aa-scroll">
-      <div class="si-head"><div class="id"><img src="${A}flags/${s.country}.svg" alt=""><div><h2>${esc(s.name)}</h2><span class="addr">${esc(s.address)}</span></div></div>
-        <div class="btns"><button type="button" class="aa-btn" data-act-info="copy">Copy address</button><button type="button" class="aa-btn fav-btn" data-fav="short"></button></div></div>
-      <div class="well motd">${esc(s.motd)}</div>
-      <div class="tiles" style="grid-template-columns:repeat(5,minmax(0,1fr))">
-        <div class="tile"><small>Map</small><b>${esc(m.map)}</b></div><div class="tile"><small>Round</small><b>${m.round} / ${m.rounds}</b></div>
-        <div class="tile"><small>Time left</small><b>${m.timeLeft}</b></div>
-        <div class="tile"><small>Assault West</small><b style="color:var(--west)">${cnt("west")} / ${max}</b></div>
-        <div class="tile"><small>Assault East</small><b style="color:var(--east)">${cnt("east")} / ${max}</b></div></div>
-      <div class="si-cols"><div><span class="lab">Server rules</span>${s.rules.map((r) => kv(r[0], esc(r[1]))).join("")}</div>
-        <div><span class="lab">Server</span>${s.details.map((r) => kv(r[0], r[0] === "Admins online" ? esc(r[1]) + ' <span class="tag admin" style="margin-left:6px">Admin</span>' : esc(r[1]))).join("")}</div></div>
-    </section>`;
+    document.getElementById("view-info").innerHTML = `<div class="si2">
+      <section class="panel si-about" aria-label="About AAO285">
+        <img class="si-banner" src="${A}img/aao285-banner.jpg" alt="AAO285, America's Army 2.8.5 online, free to play">
+        <div class="si-idea">
+          <h3>America's Army 2.8.5, alive again</h3>
+          <p>AAO285 is a free, non-commercial community project. We keep the legendary America's Army 2.8.5 running in your browser and on PC: one account, your name in game, tracked stats, honor and community servers.</p>
+          <p>Play fair, help new players, and come say hi on Discord. That is where tournaments, events, updates and server news happen.</p>
+          <div class="si-cta"><button type="button" class="aa-btn discord" data-url="${L.discord}">${ICON_DISCORD}Join our Discord</button>
+            <button type="button" class="aa-btn" data-url="https://aao285.gg/">Open aao285.gg</button></div>
+        </div>
+        <nav class="si-links" aria-label="Useful links"><span class="sec">Useful links</span>
+          ${L.links.map((l) => `<button type="button" class="si-link" data-url="${l[2]}"><b>${esc(l[0])}</b><span>${esc(l[1])}</span></button>`).join("")}</nav>
+      </section>
+      <section class="panel si-srv aa-scroll" aria-label="This server">
+        <header class="sec-h"><img src="${A}flags/${s.country}.svg" alt=""><b>${esc(s.name)}</b><span class="addr">${esc(s.address)}</span>
+          <span class="btns"><button type="button" class="aa-btn" data-act-info="copy">Copy address</button><button type="button" class="aa-btn fav-btn" data-fav="short"></button></span></header>
+        <div class="si-body">
+          <div class="well motd">${esc(s.motd)}</div>
+          <div class="tiles si-tiles">
+            <div class="tile"><small>Map</small><b>${esc(m.map)}</b></div><div class="tile"><small>Round</small><b>${m.round} / ${m.rounds}</b></div>
+            <div class="tile"><small>Time left</small><b>${m.timeLeft}</b></div>
+            <div class="tile"><small>Assault West</small><b style="color:var(--west)">${cnt("west")} / ${max}</b></div>
+            <div class="tile"><small>Assault East</small><b style="color:var(--east)">${cnt("east")} / ${max}</b></div></div>
+          <div class="si-cols"><div><span class="sec">Server rules</span>${s.rules.map((r) => kv(r[0], esc(r[1]))).join("")}</div>
+            <div><span class="sec">Server details</span>${s.details.map((r) => kv(r[0], r[0] === "Admins online" ? esc(r[1]) + ' <span class="tag admin" style="margin-left:6px">Admin</span>' : r[0] === "Discord" ? `<a href="#" data-url="${L.discord}">${esc(r[1])}</a>` : esc(r[1]))).join("")}</div></div>
+        </div>
+      </section></div>`;
     renderFav();
   }
+  document.getElementById("view-info").addEventListener("click", (e) => {
+    const u = e.target.closest("[data-url]");
+    if (u) { e.preventDefault(); game.openUrl(u.dataset.url); }
+  });
 
   /* ---------- MATCH STATS ---------- */
   function renderStats() {
     const s = window.SAMPLE_MATCH_STATS, me = local();
     document.getElementById("view-stats").innerHTML = `<section class="panel pv ms aa-scroll">
-      <div class="ms-head"><h2>Current match stats <em>${esc(me.name)}</em></h2><span class="muted-text">Resets when you leave. Saved to your Personnel Jacket at round end.</span></div>
-      <div class="tiles" style="grid-template-columns:repeat(4,minmax(0,1fr))">
+      <header class="sec-h"><b>Current match stats</b><span class="sub gold">${esc(me.name)}</span><span class="hint">Resets when you leave. Saved to your Personnel Jacket at round end.</span></header>
+      <div class="tiles ms-tiles">
         <div class="tile"><small>Time played</small><b>${s.timePlayed}</b><span>Alive ${s.timeAlive}</span></div>
         <div class="tile"><small>Rounds</small><b>${s.rounds}</b><span>Survived and won ${s.survivedWon}, survived and lost ${s.survivedLost}</span></div>
         <div class="tile"><small>Objectives captured</small><b style="color:var(--green)">${s.objectives}</b><span>Deaths while capturing ${s.deathsCapturing}</span></div>
         <div class="tile"><small>Grenades</small><b>${s.grenadesThrown} / ${s.grenadesHit}</b><span>Thrown / hit</span></div></div>
-      <span class="lab">Accuracy by weapon</span>
+      <span class="sec">Your score this map</span>
+      <div class="ms-score">${[["Score", me.score], ["Goals", me.goals], ["Leader", me.leader], ["Enemy", me.enemy], ["KIA", me.kia], ["ROE", me.roe], ["Honor", me.honor]].map((x) =>
+        `<div class="tile"><small>${x[0]}</small><b${x[0] === "ROE" && x[1] < 0 ? ' style="color:var(--red)"' : x[0] === "Score" ? ' style="color:var(--gold)"' : ""}>${fmt(x[1])}</b></div>`).join("")}</div>
+      <span class="sec">Accuracy by weapon</span>
       <div><div class="acc-h"><span>Weapon group</span><span class="r">Fired</span><span class="r">Hit</span><span>Accuracy</span><span></span></div>
         <div style="display:flex;flex-direction:column;gap:1px;margin-top:3px">${s.weapons.map((w) => { const pct = w[1] ? Math.round(w[2] / w[1] * 100) : 0;
-          return `<div class="acc"><b>${esc(w[0])}</b><span class="num r">${w[1]}</span><span class="num hit r">${w[2]}</span><span class="barw"><i style="width:${pct}%"></i></span><span class="num pct r">${pct}%</span></div>`; }).join("")}</div></div>
+          return `<div class="acc${w[1] ? "" : " none"}"><b>${esc(w[0])}</b><span class="num r">${w[1]}</span><span class="num hit r">${w[2]}</span><span class="barw"><i style="width:${pct}%"></i></span><span class="num pct r">${w[1] ? pct + "%" : "-"}</span></div>`; }).join("")}</div></div>
     </section>`;
   }
 
@@ -494,21 +616,21 @@
     const show = ["pvt", "cpl", "sgt", "sfc", "sgm", "cpt", "col", "ga"];
     const lad = (window.RANK_LADDER || []).filter((r) => show.includes(r.key));
     document.getElementById("view-help").innerHTML = `<div class="hv aa-scroll">
-      <section class="panel span2"><span class="lab">Scoreboard columns</span>
+      <section class="panel span2"><header class="sec-h"><b>Scoreboard columns</b></header>
         ${def("Honor", "Your experience level. Grows from score on honor-enabled servers, ROE takes it away.")}${def("Score", "Total for this map: goals + leader + enemy + KIA + ROE.")}
         ${def("Goals", "Objective points: capturing, holding, winning the round.")}${def("Leader", "Squad and fireteam leaders gain on a win, lose on a loss.")}
         ${def("Enemy", "+10 for each enemy neutralized.")}${def("KIA", "−10 each time you are killed in action.")}
         ${def("ROE", "Penalty for hurting teammates or civilians. Around −400 gets you kicked.")}${def("Ping", "Your connection to the server in milliseconds.")}</section>
-      <section class="panel"><span class="lab">Icons</span>
+      <section class="panel"><header class="sec-h"><b>Icons</b></header>
         ${leg(box(ico("pos-squad-leader.svg")), "Squad leader")}${leg(box(ico("pos-fireteam-leader.svg")), "Fireteam leader")}${leg(box(ico("pos-member.svg")), "Fireteam member")}${leg('<span class="cls"><b class="ft">A</b></span>', "Fireteam (A to D)")}${leg(box("R"), "Rifleman")}
         ${leg(box("AR"), "Automatic rifleman")}${leg(box("S"), "Sniper")}${leg(box(ico("role-medic.svg")), "Medic")}
         ${DIST_ORDER.map((k) => leg(`<span class="cls">${distIcon({ type: k })}</span>`, DIST[k].name)).join("")}
         ${leg('<span class="tag admin">Admin</span>', "Server admin")}${leg('<span class="voice speaking">' + ICON_SPEAK + "</span>", "Speaking")}
         ${leg('<span class="voice muted">' + ICON_MUTED + "<b>Muted</b></span>", "Muted by you")}${leg('<span style="color:var(--sage-dim);padding-left:6px">✕</span>', "Killed this round")}</section>
-      <section class="panel"><span class="lab">Ranks (aao285.gg)</span>
+      <section class="panel"><header class="sec-h"><b>Ranks (aao285.gg)</b></header>
         ${lad.map((r) => `<div class="rkr"><img src="${A}ranks/${r.key}.svg" alt=""><b>${esc(r.name)}</b><span>${fmt(r.minScore)}</span></div>`).join("")}
         <span class="muted-text">Earned from total ranked score. Full ladder on your Personnel Jacket.</span></section>
-      <section class="panel span4"><span class="lab">Keys</span><div class="keys4">
+      <section class="panel span4"><header class="sec-h"><b>Keys</b></header><div class="keys4">
         ${key("F1", "Scoreboard")}${key("F2", "Weapon class")}${key("F3", "Team select")}${key("F5", "Map")}${key("F6", "Vote kick")}${key("T", "Say")}
         ${key("Y", "Team say")}${key("M", "Call for medic")}${key("B", "Binoculars")}${key("V", "Night vision")}${key("Esc", "Menu")}${key("`", "Console")}</div></section>
     </div>`;
@@ -565,11 +687,15 @@
     requestMedic: (on) => console.log("[game] request medic", on),
     setLoadout: (n) => console.log("[game] loadout set", n),
     joinTeam: (t) => console.log("[game] join team", t),
+    joinMatch: (w) => console.log("[game] join deathmatch with", w),
+    selectWeaponClass: (c) => console.log("[game] weapon class", c),
     spectate: () => console.log("[game] spectate"),
-    addFavoriteServer: (address) => console.log("[launcher] add favorite server", address)
+    addFavoriteServer: (address) => console.log("[launcher] add favorite server", address),
+    openUrl: (url) => { console.log("[game] open in system browser", url); try { window.open(url, "_blank", "noopener"); } catch (e) {} }
   };
   const api = window.aaoApi || { sendReport: (payload) => console.log("[api] report", payload) };
 
+  if (DM) { const t = document.querySelector('[data-tab="team"]'); t.innerHTML = 'Join <kbd>F3</kbd>'; document.documentElement.classList.add("is-dm"); }
   render();
   const startTab = new URLSearchParams(location.search).get("tab");
   if (startTab) setTab(startTab);

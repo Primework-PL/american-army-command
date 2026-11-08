@@ -9,6 +9,14 @@ History belongs in DEVICE-LOG; this file is only "where are we right now" so a c
 
 ## MAC
 
+**8 Nov 16:50 (owner, archive aao285-f1-menu_9.zip):** "podoba nam sie zakladka team ... poprawic wedle projektow: team, maps,
+server info, match stats, help. Dedykowana tabela dla deathmatchu z rankingiem (kto wiecej killi wyzej), streaki ...
+weapon class i team w deathmatch tez dedykowane ... oddzielic wyglad deathmatch od klasykow ... potem nowy design na co-op".
+Plan: design/f1-menu = archive 9 (commit); then in AAO285UI: (1) Team (F3) per 11-team; (2) Map, Server info (+About
+AAO285, links open in the system browser), Match stats, Help per 12-15; (3) Deathmatch: Score ranked by kills with
+streaks (server data: kills/deaths/streak per player), Weapon class cards, Join tab; DM server onto AAOGame;
+(4) Coop design proposal. Status: in progress.
+
 **8 Nov 14:40 (owner):** "zrob restart i tak w ogole to od lewej mialo byc a nie od prawej te mowienie i bierz sie za podlaczenie
 glosu do oryginalnej armyops.exe dzialamy". Plan: radio card to the LEFT edge; deploy dfc68bb+ (code, package, backend) and
 aac-safe-restart; then voice P2 for the Windows app with native ArmyOps.exe (VOICE-PLAN.md). Status: card on the left LIVE 15:55; native

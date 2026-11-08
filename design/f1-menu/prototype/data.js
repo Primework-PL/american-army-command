@@ -658,9 +658,11 @@ window.SAMPLE_UNASSIGNED = [
 window.SAMPLE_BRIEFING = [
  "<b>1. SITUATION:</b> A coalition convoy was raided and the cargo was stolen. It has been confirmed that the insurgents and the cargo are based in a residential area of the city. Due to the dense urban nature of the area it will be necessary to do a house by house assault on foot.",
  "<b>2. MISSION:</b> A squad from the 172nd Sep. Infantry BDE must conduct an assault to take and hold objectives cargo ALPHA and BRAVO. Once objectives are captured wait for arrival of friendly reinforcements to transport cargo.",
- "<b>3. GENERAL INSTRUCTIONS:</b> Follow your squad leader, stay with your fireteam, mind your ROE."
+ "<b>3. GENERAL INSTRUCTIONS:</b>",
+ "<b>A. ENEMY FORCES:</b> Squad sized local insurgents, armed with small arms and hand-held munitions; expect enemy to have superior knowledge of terrain.",
+ "<b>B. FRIENDLY FORCES:</b> One squad, two fireteams. Follow your squad leader, stay with your fireteam, mind your ROE."
 ];
-window.SAMPLE_TEAMS_MAX = 14;
+window.SAMPLE_TEAMS_MAX = 10;
 window.SAMPLE_MAP = {
  "name": "Urban Assault", "image": "../assets/maps/ua-overhead.jpg", "gridX": [10, 20, 30, 40, 50, 60, 70], "gridY": [130, 120, 110, 100, 90, 80, 70],
  "objectives": [
@@ -671,10 +673,24 @@ window.SAMPLE_MAP = {
 window.SAMPLE_SERVER = {
  "name": "AAO285 Official #1", "address": "play.aao285.gg:1716", "country": "pl", "motd": "Welcome to America's Army. Play the objective, mind your ROE, have fun.",
  "rules": [["Honor", "Enabled, counts to Personnel Jacket"], ["ROE limit", "400, then kick"], ["Friendly fire", "On"], ["Team balance", "Automatic"], ["Vote kick", "Allowed, 60% majority"], ["Minimum honor", "None"]],
- "details": [["Version", "2.8.5 (Official Server)"], ["Tour", "172nd Sep. Infantry BDE"], ["Region", "Europe, Frankfurt"], ["Tick rate", "35 Hz"], ["Admins online", "-=LGC=-Milo"], ["Discord", "discord.gg/[INVITE]"]]
+ "details": [["Version", "2.8.5 (Official Server)"], ["Tour", "172nd Sep. Infantry BDE"], ["Region", "Europe, Frankfurt"], ["Tick rate", "35 Hz"], ["Admins online", "-=LGC=-Milo"], ["Discord", "discord.gg/seBRugCdmt"]]
 };
 window.SAMPLE_MATCH_STATS = {
  "timePlayed": "18:40", "timeAlive": "14:12", "rounds": 6, "survivedWon": 2, "survivedLost": 1, "objectives": 1, "deathsCapturing": 1, "grenadesThrown": 6, "grenadesHit": 2,
  "weapons": [["M4 / M16 / AK", 214, 61], ["SAW / RPK", 0, 0], ["Pistol", 12, 3], ["Adv. marksman", 0, 0], ["AT4 / Javelin / RPG", 0, 0]]
 };
 window.RANK_LADDER = [{"key": "recruit", "name": "Recruit", "minScore": 0}, {"key": "pvt", "name": "Private", "minScore": 2500}, {"key": "pfc", "name": "Private First Class", "minScore": 10000}, {"key": "cpl", "name": "Corporal", "minScore": 25000}, {"key": "sgt", "name": "Sergeant", "minScore": 50000}, {"key": "ssg", "name": "Staff Sergeant", "minScore": 100000}, {"key": "sfc", "name": "Sergeant First Class", "minScore": 175000}, {"key": "msg", "name": "Master Sergeant", "minScore": 300000}, {"key": "sgm", "name": "Sergeant Major", "minScore": 450000}, {"key": "2lt", "name": "Second Lieutenant", "minScore": 650000}, {"key": "1lt", "name": "First Lieutenant", "minScore": 900000}, {"key": "cpt", "name": "Captain", "minScore": 1200000}, {"key": "maj", "name": "Major", "minScore": 1600000}, {"key": "ltc", "name": "Lieutenant Colonel", "minScore": 2100000}, {"key": "col", "name": "Colonel", "minScore": 2700000}, {"key": "bg", "name": "Brigadier General", "minScore": 3400000}, {"key": "mg", "name": "Major General", "minScore": 4200000}, {"key": "ltg", "name": "Lieutenant General", "minScore": 5100000}, {"key": "gen", "name": "General", "minScore": 6200000}, {"key": "ga", "name": "General of the Army", "minScore": 7500000}];
+
+/* AAO285 community block in Server info: links open in the system browser (game.openUrl) */
+window.AAO_LINKS = {
+ discord: "https://discord.gg/seBRugCdmt",
+ links: [
+  ["Website", "aao285.gg", "https://aao285.gg/"],
+  ["Tracker and rankings", "aao285.gg/tracker", "https://aao285.gg/tracker/"],
+  ["Server browser", "aao285.gg/servers", "https://aao285.gg/servers/"],
+  ["Downloads", "aao285.gg/downloads", "https://aao285.gg/downloads/"],
+  ["Host your own server", "aao285.gg/host", "https://aao285.gg/host"],
+  ["Rules of conduct", "aao285.gg/rules", "https://aao285.gg/rules/"],
+  ["Contact the team", "admin@aao285.gg", "mailto:admin@aao285.gg"]
+ ]
+};

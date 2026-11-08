@@ -45,6 +45,12 @@
   </span>
 </footer>
 
+<script>
+  // default: exactly like in the game (no backdrop blur); ?blur=1 adds blur; ?alpha=0.3 previews another menu opacity
+  (function () { const q = new URLSearchParams(location.search);
+    if (q.get("blur") !== "1") document.documentElement.classList.add("noblur");   // default = like in the game (no blur); ?blur=1 to preview with blur
+    if (q.get("alpha")) document.documentElement.style.setProperty("--menu-alpha", q.get("alpha")); })();
+</script>
 <script src="data.js"></script>
 <script src="f1-menu.js"></script>
 </body>

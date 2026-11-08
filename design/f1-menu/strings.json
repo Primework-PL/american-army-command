@@ -352,8 +352,8 @@
   "pl": "Zasady serwera"
  },
  "info_server": {
-  "en": "Server",
-  "pl": "Serwer"
+  "en": "Server details",
+  "pl": "Szczegóły serwera"
  },
  "info_copy": {
   "en": "Copy address",
@@ -382,5 +382,65 @@
  "stats_hit": {
   "en": "Hit",
   "pl": "Trafione"
+ },
+ "about_title": {
+  "en": "America's Army 2.8.5, alive again",
+  "pl": "America's Army 2.8.5 znów żyje"
+ },
+ "about_p1": {
+  "en": "AAO285 is a free, non-commercial community project. We keep the legendary America's Army 2.8.5 running in your browser and on PC: one account, your name in game, tracked stats, honor and community servers.",
+  "pl": "AAO285 to darmowy, niekomercyjny projekt społeczności. Utrzymujemy legendarne America's Army 2.8.5 w przeglądarce i na PC: jedno konto, Twój nick w grze, statystyki, honor i serwery społeczności."
+ },
+ "about_p2": {
+  "en": "Play fair, help new players, and come say hi on Discord. That is where tournaments, events, updates and server news happen.",
+  "pl": "Graj fair, pomagaj nowym graczom i wpadnij na Discorda. Tam są turnieje, eventy, aktualizacje i newsy o serwerach."
+ },
+ "about_discord": {
+  "en": "Join our Discord",
+  "pl": "Dołącz do Discorda"
+ },
+ "about_site": {
+  "en": "Open aao285.gg",
+  "pl": "Otwórz aao285.gg"
+ },
+ "links_title": {
+  "en": "Useful links",
+  "pl": "Przydatne linki"
+ },
+ "link_website": {
+  "en": "Website",
+  "pl": "Strona"
+ },
+ "link_tracker": {
+  "en": "Tracker and rankings",
+  "pl": "Tracker i rankingi"
+ },
+ "link_servers": {
+  "en": "Server browser",
+  "pl": "Lista serwerów"
+ },
+ "link_downloads": {
+  "en": "Downloads",
+  "pl": "Pobierz"
+ },
+ "link_host": {
+  "en": "Host your own server",
+  "pl": "Postaw własny serwer"
+ },
+ "link_rules": {
+  "en": "Rules of conduct",
+  "pl": "Zasady zachowania"
+ },
+ "link_contact": {
+  "en": "Contact the team",
+  "pl": "Kontakt z ekipą"
+ },
+ "map_overhead": {
+  "en": "Overhead map",
+  "pl": "Mapa z góry"
+ },
+ "stats_your_score": {
+  "en": "Your score this map",
+  "pl": "Twój wynik na tej mapie"
  }
 }

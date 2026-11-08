@@ -510,9 +510,9 @@ button:focus-visible, select:focus-visible { outline: 2px solid var(--gold); out
 @media (max-height: 820px) {
   .hv { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.5rem; }
   .hv > section:nth-child(1) { grid-column: span 4; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 1.5rem; }
-  .hv > section:nth-child(1) > .lab { grid-column: span 2; }
+  .hv > section:nth-child(1) > .sec-h { grid-column: span 2; }
   .hv > section:nth-child(2) { grid-column: span 2; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 1rem; align-content: start; }
-  .hv > section:nth-child(2) > .lab { grid-column: span 2; }
+  .hv > section:nth-child(2) > .sec-h { grid-column: span 2; }
   .hv > section:nth-child(3) { grid-column: span 2; }
   .hv > section:nth-child(4) { grid-column: span 4; }
   .hv .keys4 { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0.35rem 1rem; }
@@ -538,3 +538,204 @@ button:focus-visible, select:focus-visible { outline: 2px solid var(--gold); out
 .tcard .tfoot .aa-btn.is-joined:disabled { opacity: 1; cursor: default; color: var(--gold); background: var(--gold-soft); box-shadow: inset 0 0 0 1px rgba(217,177,52,0.55); }
 .tcard .tfoot .aa-btn.join:disabled:not(.is-joined) { opacity: 0.55; color: var(--red); }
 @media (max-height: 820px) { .tcard .tfoot .aa-btn.join { height: 2.3rem; min-width: 11rem; font-size: 0.9rem; } }
+
+
+/* =====================================================================================================
+   SEE-THROUGH LIKE THE ORIGINAL. In the game the blur does not work over the game canvas, and the panel at 0.88
+   plus the list well at 0.62 added up to almost black. The original menu is a light green-grey tint you can see the
+   game through. One variable controls it: --menu-alpha (0 = fully see-through, 1 = solid). Default 0.42.
+   It can be tied to a "Menu opacity" setting. Text gets a 1 px dark shadow so it stays readable over bright parts.
+   ===================================================================================================== */
+:root {
+  --menu-alpha: 0.75;
+  --aa-panel: rgba(30, 48, 41, var(--menu-alpha));
+  --aa-well: rgba(8, 16, 13, calc(var(--menu-alpha) * 0.45));
+  --aa-row: rgba(168, 198, 156, 0.07);
+  --aa-row-alt: rgba(168, 198, 156, 0.12);
+  --west-row: rgba(160, 32, 48, 0.42);
+  --east-row: rgba(70, 70, 180, 0.42);
+  --aa-pop: rgba(15, 22, 20, 0.97);
+}
+.panel::before { background: var(--aa-panel); }
+.team.west .row { background-image: linear-gradient(90deg, var(--west-row), rgba(160, 32, 48, 0.12) 70%); }
+.team.east .row { background-image: linear-gradient(90deg, var(--east-row), rgba(70, 70, 180, 0.12) 70%); }
+.panel, .bottom, .server { text-shadow: 0 1px 1px rgba(0, 0, 0, 0.85), 0 0 2px rgba(0, 0, 0, 0.6); }
+.card, .card * { text-shadow: none; }
+.bottom { background: rgba(14, 24, 20, calc(var(--menu-alpha) + 0.15)); }
+/* in-game without blur (?noblur=1 in the prototype shows exactly that) */
+.noblur *, .noblur *::before { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+
+/* secondary text brighter, because the game behind can be bright */
+:root { --sage-dim: #bcd0b2; --sage-faint: #a3b99b; }
+.row.is-dead > :not(.kia):not(.ping) { opacity: 0.62; }
+.sb-title small, .team-head .ba, .team-head .bw, .sb-time small, .spec .hint { color: #cfdcc6; }
+
+.unit .mark { color: rgba(214, 230, 204, 0.7); } .unit .mark svg { color: rgba(214, 230, 204, 0.75); }
+.wc-top span { color: #ff8f9b; }
+:root { --west: #ec6475; --east: #9d9cf0; }
+/* labels in Server info, Help, Match stats a bit brighter on the see-through panel */
+.kv span:first-child, .def span, .leg, .key, .tile span, .mv-side p, .brief { color: #cfdcc6; }
+
+/* ---------- score columns spread like the original: Player not huge, Score / Goals / Leader / Enemy wide, KIA / ROE / Ping narrow ----------
+   original proportions (2.8.5 scoreboard): Player ~23 %, Score / Goals / Leader / Enemy ~9-10 % each, KIA ~4.5 %, ROE ~5 %, Ping ~6.5 %.
+   Numbers and their header labels are centred in their column, like the original. */
+:root { --cols: 1.125rem 8.6rem 2.9rem 1.625rem minmax(10rem, 2.4fr) repeat(4, minmax(3rem, 1fr)) minmax(2.4rem, 0.55fr) minmax(2.6rem, 0.6fr) minmax(2.8rem, 0.7fr); }
+@media (max-width: 1100px) { :root { --cols: 1rem 7.4rem 2.7rem 1.5rem minmax(7.5rem, 2.2fr) repeat(4, minmax(2.6rem, 1fr)) minmax(2.1rem, 0.55fr) minmax(2.4rem, 0.6fr) minmax(2.4rem, 0.7fr); } }
+.th span:nth-child(n+6), .row .num { text-align: center !important; }
+
+
+/* =================== DEATHMATCH (?mode=dm) =================== */
+.team.dm .team-head .bn { color: var(--cream); }
+.team.dm .team-head i { color: var(--cream); }
+:root { --dm-cols: 1.6rem 5.4rem 2.9rem 1.625rem minmax(10rem, 2.6fr) repeat(3, minmax(3rem, 1fr)) minmax(3rem, 0.9fr) minmax(2.6rem, 0.7fr) minmax(2.8rem, 0.7fr); }
+@media (max-width: 1100px) { :root { --dm-cols: 1.4rem 4.9rem 2.7rem 1.5rem minmax(7.5rem, 2.4fr) repeat(3, minmax(2.6rem, 1fr)) minmax(2.6rem, 0.9fr) minmax(2.3rem, 0.7fr) minmax(2.4rem, 0.7fr); } }
+.team.dm .th, .team.dm .row { grid-template-columns: var(--dm-cols); }
+.team.dm .row { background-image: none; }
+.team.dm .th span:nth-child(1) { text-align: center; }
+.place { font: 700 0.95rem var(--font-head); text-align: center; color: var(--sage); }
+.place.p1 { color: #e9b84e; } .place.p2 { color: #d4dbe1; } .place.p3 { color: #d08a52; }
+.team.dm .num.kills { color: var(--green); }
+.team.dm .num.kd.good { color: var(--green); } .team.dm .num.kd.mid { color: var(--gold); } .team.dm .num.kd.bad { color: var(--red); }
+/* weapon class in deathmatch */
+.dm-wc .dm-mode { color: var(--sage) !important; }
+.dm-hint { margin: 0; font-size: 0.82rem; color: #cfdcc6; }
+.dm-classes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.6rem; }
+.dm-class { display: flex; flex-direction: column; gap: 0.3rem; padding: 0.9rem 1rem; border-radius: 0.25rem; background: var(--aa-well); box-shadow: inset 0 0 0 1px rgba(168,198,156,0.14); }
+.dm-class.is-on { background: var(--gold-soft); box-shadow: inset 0 0 0 1px rgba(217,177,52,0.6); }
+.dm-class .big { align-self: flex-start; display: inline-grid; place-items: center; min-width: 2.6rem; height: 2.2rem; padding: 0 0.4rem; border-radius: 3px;
+  background: #1c1d18; box-shadow: inset 0 0 0 1px #6f7a6c; font: 700 1.1rem var(--font-num); color: #a3c38a; margin-bottom: 0.2rem; }
+.dm-class b { font: 700 1.1rem var(--font-head); letter-spacing: 0.06em; text-transform: uppercase; color: var(--cream); }
+.dm-class .w { font-size: 0.85rem; color: var(--cream); } .dm-class .k { font-size: 0.75rem; color: #cfdcc6; }
+.dm-class .u { font-size: 0.75rem; color: var(--sage); margin-top: auto; padding-top: 0.4rem; }
+.dm-class .sel { font: 700 0.85rem var(--font-head); letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold); height: 2.25rem; display: flex; align-items: center; }
+.dm-class .aa-btn { height: 2.25rem; }
+.dm-join { flex: none !important; gap: 0.6rem !important; }
+.dm-join .aa-btn { height: 2.75rem; font-size: 1rem; }
+.dm-join .is-joined:disabled { opacity: 1; color: var(--gold); background: var(--gold-soft); box-shadow: inset 0 0 0 1px rgba(217,177,52,0.55); }
+.dm-one { grid-template-columns: minmax(0, 1fr) !important; }
+.dm-title { color: var(--cream) !important; }
+@media (max-width: 1100px) { .dm-classes { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.4rem; } .dm-class { padding: 0.6rem; } }
+.is-dm .card .ini { background: linear-gradient(180deg, #33644f, #1e3d31) !important; }
+
+
+/* =================== TEAM SELECT (classic, stacked like the original) =================== */
+.ts-stack { display: grid !important; grid-template-rows: minmax(0, 1fr) minmax(0, 1fr) auto; gap: 0.6rem; height: 100%; }
+.tband { display: flex; flex-direction: column; min-height: 0; padding: 0 !important; overflow: hidden; }
+.tband.is-mine::before { box-shadow: inset 0 0 0 2px rgba(217, 177, 52, 0.75) !important; }
+.tb-head { flex: none; display: flex; align-items: center; gap: 0.9rem; height: 2.6rem; padding: 0 1rem 0 0.5rem; background: #1e3530; border-bottom: 1px solid #3f5f52; }
+.tb-badge { display: grid; place-items: center; width: 1.9rem; height: 1.9rem; font: 700 1.15rem var(--font-head); color: #fff; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.35); }
+.tband.west .tb-badge { background: #9b2232; } .tband.east .tb-badge { background: #3a3a9a; }
+.tb-head b { font: 700 1.35rem/1 var(--font-head); letter-spacing: 0.1em; text-transform: uppercase; }
+.tband.west .tb-head b { color: var(--west); } .tband.east .tb-head b { color: var(--east); }
+.tb-meta { font-size: 0.85rem; color: #cfdcc6; } .tb-meta i { font: normal 600 0.9rem var(--font-num); color: var(--cream); }
+.tb-head .you-here { margin-left: auto; }
+.tb-body { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(16rem, 1fr); gap: 0.75rem; padding: 0.75rem; }
+.tb-brief { min-height: 0; overflow-y: auto; padding: 0.7rem 0.9rem; background: rgba(6, 10, 9, 0.45); box-shadow: inset 0 0 0 1px rgba(168,198,156,0.14);
+  font-size: 0.86rem; line-height: 1.5; color: #dbe6d3; scrollbar-width: thin; scrollbar-color: #3f6b58 rgba(6,10,9,0.6); }
+.tb-brief p { margin: 0 0 0.45rem; } .tb-brief b { color: #fff; font-weight: 700; }
+.tb-side { min-height: 0; display: flex; flex-direction: column; gap: 0.5rem; }
+.tb-roster { flex: 1 1 auto; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; gap: 2px;
+  scrollbar-width: thin; scrollbar-color: #3f6b58 rgba(6,10,9,0.6); }
+.tb-p { display: flex; align-items: center; gap: 0.4rem; min-width: 0; height: 1.75rem; padding: 0 0.45rem; background: var(--aa-row-alt); font-size: 0.82rem; color: var(--cream); }
+.tb-p span { flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
+.tb-p i { font: normal 600 0.75rem var(--font-num); color: var(--honor); }
+.tb-p .rk { width: 1rem; height: 1rem; flex: none; } .tb-p .flag { width: 1.05rem; height: 0.7rem; flex: none; }
+.tb-p.me { background: var(--gold-soft); box-shadow: inset 0 0 0 1px rgba(217,177,52,0.55); } .tb-p.me span { color: var(--gold); }
+.tb-p.open { background: rgba(6,10,9,0.3); color: var(--sage-faint); font-style: italic; font-size: 0.78rem; }
+.tb-foot { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }
+.tstat { font-size: 0.8rem; color: #cfdcc6; } .tstat.mine { color: var(--gold); font-weight: 600; } .tstat.full { color: var(--red); } .tstat.warn { color: #e8bd68; }
+.tb-foot .aa-btn.join { flex: none; min-width: 13rem; height: 2.6rem; font-size: 1rem; }
+.tb-foot .aa-btn.join.is-on { color: #fff; }
+.tb-foot .aa-btn.is-joined:disabled { opacity: 1; cursor: default; color: var(--gold); background: var(--gold-soft) !important; box-shadow: inset 0 0 0 1px rgba(217,177,52,0.6); }
+.tb-foot .aa-btn.join:disabled:not(.is-joined) { opacity: 0.6; color: var(--red); }
+.ts-stack .ts-bar { padding: 0.5rem 0.75rem; }
+@media (max-height: 820px) {
+  .tb-head { height: 2.1rem; } .tb-head b { font-size: 1.1rem; } .tb-badge { width: 1.55rem; height: 1.55rem; font-size: 0.95rem; }
+  .tb-body { padding: 0.5rem; gap: 0.5rem; } .tb-brief { font-size: 0.76rem; line-height: 1.4; padding: 0.5rem 0.7rem; }
+  .tb-p { height: 1.45rem; font-size: 0.74rem; } .tb-foot .aa-btn.join { height: 2.1rem; min-width: 10.5rem; font-size: 0.86rem; }
+  .ts-stack { gap: 0.4rem; } .ts-stack .ts-bar .aa-btn { height: 2.1rem; }
+}
+@media (max-width: 1100px) { .tb-body { grid-template-columns: minmax(0, 1.4fr) minmax(13rem, 1fr); } .tb-roster { grid-template-columns: minmax(0, 1fr); } .tb-p i { display: none; } }
+.tb-head .you-here { margin-left: auto; padding: 0.2rem 0.6rem; background: var(--gold-soft); color: var(--gold); box-shadow: inset 0 0 0 1px rgba(217,177,52,0.55);
+  font: 700 0.75rem var(--font-head); letter-spacing: 0.14em; text-transform: uppercase; }
+
+/* ---------- MAP / SERVER INFO / MATCH STATS / HELP: same solid header strips as the Team bands ---------- */
+.pv { --py: 1.125rem; --px: 1.375rem; padding: var(--py) var(--px) !important; }
+.hv section { --py: 0.9rem; --px: 1.125rem; padding: var(--py) var(--px) !important; }
+@media (max-height: 820px) { .pv { --py: 0.7rem; --px: 0.95rem; } .hv section { --py: 0.6rem; --px: 0.85rem; } }
+.sec-h { flex: none; display: flex; align-items: center; gap: 0.75rem; min-width: 0; height: 2.6rem; margin: calc(-1 * var(--py)) calc(-1 * var(--px)) 0; padding: 0 var(--px);
+  background: #1e3530; border-bottom: 1px solid #3f5f52; border-radius: 0.5rem 0.5rem 0 0; grid-column: 1 / -1; }
+.sec-h b { font: 700 1.2rem/1 var(--font-head); letter-spacing: 0.1em; text-transform: uppercase; color: #d6e6cc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sec-h .sub { font: 700 0.95rem/1 var(--font-head); letter-spacing: 0.08em; text-transform: uppercase; color: var(--sage-dim); white-space: nowrap; }
+.sec-h .sub.gold { color: var(--gold); }
+.sec-h .hint { margin-left: auto; font-size: 0.75rem; color: #cfdcc6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.hv .sec-h { height: 2.2rem; } .hv .sec-h b { font-size: 1rem; }
+@media (max-height: 820px) { .sec-h { height: 2.1rem; } .sec-h b { font-size: 1rem; } .hv .sec-h { height: 1.8rem; } .hv .sec-h b { font-size: 0.9rem; } }
+.sec { display: flex; align-items: center; gap: 0.6rem; font: 700 0.8125rem var(--font-head); letter-spacing: 0.16em; text-transform: uppercase; color: var(--gold); }
+.sec::after { content: ""; flex: 1; height: 1px; background: #3f5f52; }
+
+/* Map */
+.mv-map .frame { margin-top: 1.4rem; }
+.mv-side { gap: 0.7rem; }
+@media (max-height: 820px) { .mv-map .frame { margin-top: 1.1rem; max-height: calc(100vh - 14.5rem); } }
+
+/* Match stats */
+.ms-tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.acc.none b, .acc.none .num { color: var(--sage-faint); }
+
+/* Server info: AAO285 banner + idea + Discord + useful links on top, this server below */
+.si2 { width: 100%; height: 100%; min-height: 0; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 0.75rem; }
+.si-about { display: grid; grid-template-columns: auto minmax(0, 1fr) 21rem; gap: 1.25rem; align-items: stretch; padding: 0.875rem; }
+.si-banner { display: block; height: 13rem; width: auto; aspect-ratio: 1360 / 480; object-fit: cover; border-radius: 0.3rem; box-shadow: 0 0 0 1px #3f5f52, 0 0.5rem 1.5rem rgba(0,0,0,0.45); }
+.si-idea { display: flex; flex-direction: column; gap: 0.55rem; min-width: 0; padding: 0.25rem 0; }
+.si-idea h3 { margin: 0; font: 700 1.45rem/1.05 var(--font-head); letter-spacing: 0.05em; text-transform: uppercase; color: var(--gold); }
+.si-idea p { margin: 0; font-size: 0.875rem; line-height: 1.5; color: #dfe9d8; }
+.si-cta { margin-top: auto; display: flex; gap: 0.6rem; flex-wrap: wrap; }
+.si-cta .aa-btn { height: 2.6rem; padding: 0 1.1rem; font-size: 0.95rem; }
+.aa-btn.discord { display: inline-flex; align-items: center; gap: 0.55rem; color: #fff; background: linear-gradient(#6875f5, #4752c4); box-shadow: inset 0 1px 0 rgba(255,255,255,0.25), 0 0 0 1px #2f3896; }
+.aa-btn.discord:hover { background: linear-gradient(#7884ff, #5260d8); }
+.aa-btn.discord svg { width: 1.35rem; height: 1.35rem; flex: none; }
+.si-links { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.si-links .sec { margin-bottom: 0.3rem; }
+.si-link { all: unset; box-sizing: border-box; cursor: pointer; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0.6rem; height: 1.6rem; padding: 0 0.6rem; border-radius: 3px; background: var(--aa-row); }
+.si-link:nth-child(odd) { background: var(--aa-row-alt); }
+.si-link b { font-size: 0.8125rem; font-weight: 600; color: var(--cream); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.si-link span { font: 0.72rem var(--font-num); color: #9fc2e8; white-space: nowrap; }
+.si-link span::after { content: " \2197"; color: var(--sage-dim); }
+.si-link:hover, .si-link:focus-visible { background: rgba(217,177,52,0.16); box-shadow: inset 0 0 0 1px rgba(217,177,52,0.5); }
+.si-link:hover b { color: var(--gold); }
+.si-srv { display: flex; flex-direction: column; min-height: 0; padding: 0; }
+.si-srv .sec-h { --py: 0px; --px: 1.1rem; margin: 0; position: sticky; top: 0; z-index: 1; height: 3rem; }
+.si-srv .sec-h img { width: 1.75rem; height: 1.15rem; border-radius: 2px; flex: none; }
+.si-srv .sec-h b { font-size: 1.35rem; color: var(--gold); }
+.si-srv .sec-h .addr { font: 0.8125rem var(--font-num); color: #cfdcc6; white-space: nowrap; }
+.si-srv .sec-h .btns { margin-left: auto; display: flex; gap: 0.5rem; }
+.si-srv .sec-h .aa-btn { height: 2.1rem; padding: 0 0.9rem; font-size: 0.85rem; }
+.si-body { display: flex; flex-direction: column; gap: 0.75rem; padding: 0.875rem 1.1rem 1rem; }
+.si-tiles { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.si-cols .sec { margin-bottom: 0.35rem; }
+.kv a { color: #9fc2e8; text-decoration: none; } .kv a:hover { color: var(--gold); text-decoration: underline; }
+@media (max-height: 1000px) { .si-banner { height: 11rem; } }
+@media (max-height: 820px) {
+  .si2 { gap: 0.5rem; } .si-about { padding: 0.6rem; gap: 0.9rem; } .si-banner { height: 9.2rem; }
+  .si-idea { gap: 0.35rem; } .si-idea h3 { font-size: 1.15rem; } .si-idea p { font-size: 0.75rem; line-height: 1.38; }
+  .si-cta .aa-btn { height: 2.1rem; font-size: 0.82rem; padding: 0 0.8rem; }
+  .si-link { height: 1.27rem; } .si-link b { font-size: 0.72rem; } .si-link span { font-size: 0.66rem; }
+  .si-links .sec { margin-bottom: 0.15rem; font-size: 0.72rem; }
+  .si-srv .sec-h { height: 2.4rem; } .si-srv .sec-h b { font-size: 1.1rem; } .si-srv .sec-h .aa-btn { height: 1.8rem; font-size: 0.78rem; }
+  .si-body { gap: 0.5rem; padding: 0.6rem 0.9rem 0.7rem; } .si-body .motd { padding: 0.45rem 0.8rem; font-size: 0.82rem; }
+  .si-body .tile { padding: 0.45rem 0.7rem; } .si-body .tile b { font-size: 1.05rem; }
+  .si-body .kv { padding: 0.28rem 0.7rem; font-size: 0.78rem; }
+}
+@media (max-width: 1100px) {
+  .si-about { grid-template-columns: auto minmax(0, 1fr); }
+  .si-links { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 0.5rem; }
+  .si-links .sec { grid-column: 1 / -1; }
+  .si-link span { display: none; } .si-link b::after { content: " \2197"; color: var(--sage-dim); font-weight: 400; }
+  .si-banner { height: 8.4rem; } .si-idea p + p { display: none; }
+  .si-tiles { grid-template-columns: repeat(5, minmax(0, 1fr)) !important; } .si-body .tile small { font-size: 0.6rem; letter-spacing: 0.08em; }
+  .si-srv .sec-h .addr { display: none; }
+}
+.ms-score { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0.5rem; }
+.ms-score .tile { align-items: center; padding: 0.6rem 0.5rem; } .ms-score .tile b { font-size: 1.45rem; }
+@media (max-height: 820px) { .ms-score .tile { padding: 0.35rem 0.4rem; } .ms-score .tile b { font-size: 1.1rem; } .ms .tile { padding: 0.45rem 0.7rem; } }

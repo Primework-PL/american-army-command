@@ -12,6 +12,6 @@ We keep the glass version of the in-game F1 menu (blurred see-through panels, gr
 4. Weapon class tab: header strip "Class · Player"; every slot shows its position icon + weapon class box; occupied slots show rank insignia, country flag, name and honor.
 5. Spectators line in the same order as a table row: distinction icon (class area), Honor, rank insignia, flag, name, ADMIN.
 
-6. Full server: each team list scrolls inside its own box (team strip and column headers stay fixed), slim green scrollbar with reserved space, rows snap to whole rows, flat strip under the list "▾ N more players below" when rows are hidden, scrolling closes the player card. See README section "Full server" and PNG 19 / 20; test with 16 v 16.
+6. Full server: each team list scrolls inside its own box (team strip and column headers stay fixed), slim green scrollbar with reserved space, rows snap to whole rows, flat strip under the list "▾ N more players below" when rows are hidden, scrolling closes the player card. See README section "Full server" and screenshot 19 / 20; test with 16 v 16.
 
-Compare with all PNGs in `design/f1-menu/png/`. Check 800×600, 1366×768 and 1920×1080, send screenshots, commit on the same branch.
+Compare with all screenshots in `design/f1-menu/png/`. Check 800×600, 1366×768 and 1920×1080, send screenshots, commit on the same branch.

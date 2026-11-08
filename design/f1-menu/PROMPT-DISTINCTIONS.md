@@ -4,7 +4,7 @@ Replace `design/f1-menu/` in the repo with this updated folder (commit it), then
 
 ---
 
-Add player distinctions to the in-game F1 menu on branch `feat/f1-menu-green`, like the special icons in the original Class column. Read README section "Distinctions", `data-contract.md` section "Distinctions", the `DIST` / `distList` / `distIcon` code and the Class column width in `prototype/f1-menu.js` / `f1-menu.css`, and compare with `png/01`, `png/18` and `png/15-help.png`.
+Add player distinctions to the in-game F1 menu on branch `feat/f1-menu-green`, like the special icons in the original Class column. Read README section "Distinctions", `data-contract.md` section "Distinctions", the `DIST` / `distList` / `distIcon` code and the Class column width in `prototype/f1-menu.js` / `f1-menu.css`, and compare with `png/01`, `png/18` and `png/15-help.jpg`.
 
 Do this:
 1. Data: each player gets `distinctions: [{ type, label? }]` from our aao285.gg account API: `staff` (label = Founder / Moderator…), `army` (U.S. Army verified, set only by staff after checking proof), `tournament` (label = event name, added automatically when a tournament ends), `supporter` (donation). Add what is missing in the API and in the account/admin side so staff can set staff, army and supporter.
