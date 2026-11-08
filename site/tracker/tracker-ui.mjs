@@ -557,6 +557,23 @@ export function createTrackerUI(ctx){
   box.replaceChildren(hero,idc,body);box.classList.add('jk-page');showTab(jacketTab);return;}
   }
 
+ // Drop-down picker (server-browser style) for the Tracker filters: a button with the current choice, a pop-up list of
+ // options (flag / map picture + name), keyboard: arrows, Escape. pick.paint(items,value,allLabel,render) redraws it.
+ function makePick(cls,label){const pick=el('div','sot-pick '+cls),btn=el('button','input sot-pick-btn'),pop=el('div','sot-pick-pop hidden');btn.type='button';
+  btn.setAttribute('aria-haspopup','listbox');btn.setAttribute('aria-expanded','false');btn.setAttribute('aria-label',label);pop.setAttribute('role','listbox');pop.setAttribute('aria-label',label);pick.append(btn,pop);
+  const close=focus=>{pop.classList.add('hidden');btn.setAttribute('aria-expanded','false');if(focus)btn.focus();};
+  btn.onclick=e=>{e.stopPropagation();const open=pop.classList.contains('hidden');for(const o of (rkBox||document).querySelectorAll('.filters .sot-pick-pop'))o.classList.add('hidden');
+   pop.classList.toggle('hidden',!open);btn.setAttribute('aria-expanded',String(open));if(open)(pop.querySelector('.on')||pop.firstChild)?.focus();};
+  pop.onkeydown=e=>{const o=[...pop.children],i=o.indexOf(document.activeElement);if(e.key==='Escape'){e.preventDefault();close(true);}
+   else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();o[Math.max(0,Math.min(o.length-1,i+(e.key==='ArrowDown'?1:-1)))]?.focus();}};
+  document.addEventListener('click',e=>{if(!pick.contains(e.target))close();});
+  pick.paint=(items,value,allLabel,render)=>{btn.replaceChildren();const cur=items.find(i=>i.v===value);btn.append(...(cur?render(cur):[el('span','pk-t',allLabel)]),el('i','pk-caret'));
+   pop.replaceChildren(...[{v:'',n:allLabel},...items].map(i=>{const o=el('button','sot-opt'+(i.v===value?' on':''));o.type='button';o.setAttribute('role','option');o.setAttribute('aria-selected',String(i.v===value));
+    o.append(...(i.v?render(i):[el('span','pk-t',allLabel)]));o.onclick=()=>{close(true);pick.onpick?.(i.v);};return o;}));};
+  return pick;}
+ // Countries for the picker: the launcher's / website's country list (fillCountries) read once per language.
+ let cItems=null,cLang='';const countryItems=()=>{if(cItems&&cLang===lang())return cItems;const tmp=el('select');ctx.fillCountries(tmp,'');cItems=[...tmp.options].filter(o=>o.value).map(o=>({v:o.value,n:o.textContent}));cLang=lang();return cItems;};
+
  // Tracker: Players / Ranks / Clans
  const rk={tab:'players',period:'all',country:'',map:'',q:'',page:1,sort:null};let rkReq=0,rkData=null,rkBox=null;const $=s=>rkBox.querySelector(s),$$=s=>[...rkBox.querySelectorAll(s)];
  function renderTracker(box){rkBox=box;
@@ -566,8 +583,9 @@ export function createTrackerUI(ctx){
    head.append(title,tabs);const podium=el('div','podium tk-podium');
    const pan=el('section','panel rank-panel'),f=el('div','filters');
    const q=el('input','input tk-search');q.type='search';q.dataset.i18nPlaceholder='search_player';q.placeholder=t('search_player');let tm=0;q.oninput=()=>{clearTimeout(tm);tm=setTimeout(()=>{rk.q=q.value.trim();rk.page=1;loadTracker();},250);};
-   const c=el('select','input tk-country');c.setAttribute('aria-label',t('country'));c.onchange=()=>{rk.country=c.value;rk.page=1;loadTracker();};
-   const m=el('select','input tk-map');m.setAttribute('aria-label',t('map_2'));m.onchange=()=>{rk.map=m.value;rk.page=1;loadTracker();};
+   // country and map as drop-down pickers with flags / map pictures, like the server browser (owner, 8 Nov 2026)
+   const c=makePick('tk-country',t('country'));c.onpick=v=>{rk.country=v;rk.page=1;loadTracker();};
+   const m=makePick('tk-map',t('map_2'));m.onpick=v=>{rk.map=v;rk.page=1;loadTracker();};
    const per=el('div','seg tk-period');for(const [k,l] of [['all','all_time'],['30d','30_days'],['7d','7_days']]){const b=i18nEl('button','btn',l);b.type='button';b.dataset.v=k;b.onclick=()=>{rk.period=k;rk.page=1;loadTracker();};per.appendChild(b);}
    const info=el('span','hint rk-info');f.append(q,c,m,per,info);
    const table=el('div','rk-table');const foot=el('div','rk-foot');pan.append(f,table,foot);box.append(head,podium,pan);}
@@ -577,15 +595,15 @@ export function createTrackerUI(ctx){
  function drawTracker(){if(rk.tab==='ranked')return drawRanked();if(rk.tab==='pac')return drawPac();const d=rkData;if(!rkBox)return;
   $$('.tk-tabs [data-tab]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===rk.tab)));$$('.tk-period [data-v]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===rk.period)));
   $('.tk-lead').textContent=d?(d.totals.players?t('trackingN',{p:nf(d.totals.players),k:nf(d.totals.kills)}):t('trackingNone')):t('statsUnavailable');
-  const cSel=$('.tk-country');if(!cSel.options.length){ctx.fillCountries(cSel,rk.country);if(cSel.options[0])cSel.options[0].textContent=t('all_countries');}
-  const mSel=$('.tk-map');mSel.replaceChildren(Object.assign(el('option','',t('all_maps')),{value:''}),...(d?.maps||[]).map(x=>Object.assign(el('option','',x),{value:x})));mSel.value=rk.map;
+  $('.tk-country').paint(countryItems(),rk.country,t('all_countries'),i=>[ctx.flagImg(i.v,''),el('span','pk-t',i.n)]);
+  $('.tk-map').paint((d?.maps||[]).map(x=>({v:x,n:x})),rk.map,t('all_maps'),i=>[ctx.mapThumbEl(i.v),el('span','pk-t',i.n)]);
   const players=rk.tab==='players';$('.tk-search').placeholder=t(rk.tab==='clans'?'searchClan':'search_player');
   for(const s of ['.tk-search','.tk-country','.tk-map','.tk-period'])$(s).classList.toggle('hidden',rk.tab==='ranks');
   $('.rk-info').textContent=players&&d?t('pageInfo',{p:d.page,n:d.pages,k:d.perPage}):'';
-  const table=$('.rk-table'),foot=$('.rk-foot'),pod=$('.tk-podium');foot.replaceChildren();pod.replaceChildren();
+  const table=$('.rk-table'),foot=$('.rk-foot'),pod=$('.tk-podium');foot.replaceChildren();pod.replaceChildren();table.classList.toggle('rk-zebra',rk.tab==='players');
   if(!d)return table.replaceChildren(emptyEl('statsUnavailable'));
   // players (owner, 7 Nov 2026): Honor LEFT, before the player, like the in-game score table
-  const cols=rk.tab==='players'?[['#','pos',''],['honor','honor','c h'],['player','name',''],['kills','kills','r k'],['deaths','deaths','r d'],['kdLabel','kd','r'],['score','score','r sc'],['time_played','seconds','r']]
+  const cols=rk.tab==='players'?[['#','pos',''],['honor','honor','r h'],['player','name',''],['kills','kills','r k'],['deaths','deaths','r d'],['kdLabel','kd','r'],['score','score','r sc'],['time_played','seconds','r']]
    :rk.tab==='clans'?[['#','position',''],['clanCol','tag',''],['members','members','r'],['avg_honor','avgHonor','c h'],['kills','kills','r k'],['deaths','deaths','r d'],['kdLabel','kd','r'],['score','score','r sc'],['time','seconds','r']]
    :[['rank_2','score',''],['','name',''],['honorFrom','score','c h'],['players_2','players','r'],['activity','a','r'],['popularity','p','r'],['experience','e','r']];
   let rows=[...d.rows];if(rk.sort&&rk.tab!=='ranks'){const [k,dir]=rk.sort;rows.sort((a,b)=>((a[k]>b[k])-(a[k]<b[k]))*dir);}
@@ -597,8 +615,10 @@ export function createTrackerUI(ctx){
     b.onclick=()=>{rk.sort=[key,rk.sort?.[0]===key&&rk.sort[1]===-1?1:-1];drawTracker();};}else b.disabled=true;head.appendChild(b);}
   if(!rows.length){table.replaceChildren(head,emptyEl(rk.tab==='clans'?(d.totals.players?'noClansMatch':'noClansYet'):(d.totals.players?'no_players_match_these_filters':'noTrackerYet')));}
   else table.replaceChildren(head,...rows.map(r=>{const row=el('div','rk-row rk-'+rk.tab);
-   if(rk.tab==='players'){const n=el('span','pl');const f=flag(r.country);if(f)n.appendChild(f);n.append(insignia(r.rank,22),playerLink(r.name));if(me()?.username===r.name)row.classList.add('me');if(r.position<=3)row.classList.add('top'+r.position);
-    const hc=el('span','c');hc.appendChild(honorBadge(r.honor));
+   // players (owner, 8 Nov 2026, the in-game Score table as the model): honor number with the rank insignia right after it,
+   // then flag + nick; rows zebra-striped (tracker-ui.css .rk-zebra)
+   if(rk.tab==='players'){const n=el('span','pl');const f=flag(r.country);if(f)n.appendChild(f);n.append(playerLink(r.name));if(me()?.username===r.name)row.classList.add('me');if(r.position<=3)row.classList.add('top'+r.position);
+    const hc=el('span','hn-cell');hc.append(honorBadge(r.honor),insignia(r.rank,22));
     row.append(posEl(r.position),hc,n,el('span','mono r k',nf(r.kills)),el('span','mono r d',nf(r.deaths)),kdEl(r.kd,'r'),el('span','mono r sc',nf(r.score)),el('span','mono r',hm(r.seconds,'h')));}
    else if(rk.tab==='clans'){const n=el('span','pl');const f=flag(r.country);if(f)n.appendChild(f);n.appendChild(clanLink(r.tag,'['+r.tag+'] '+r.name));
     const hc=el('span','c');hc.appendChild(honorBadge(r.avgHonor));
