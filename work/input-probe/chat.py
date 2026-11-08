@@ -12,7 +12,7 @@ Clients poll (poll()): every change bumps a revision number, so a client that se
 messages, changed messages (reactions, hide/unhide, quotes of removed messages) and the ids of deleted ones."""
 import json,os,re,threading,time,unicodedata
 from datastore import Store
-MAX_LEN=300;KEEP=200;QUOTE=120;MAX_LINKS=3;KEEP_GONE=500
+MAX_LEN=1000;KEEP=200;QUOTE=120;MAX_LINKS=3;KEEP_GONE=500;MAX_LINES=20   # 1000 chars + line breaks (owner, 8 Nov 2026)
 REACTIONS=('👍','❤️','😂','😮','😢','🔥','🎯','🫡')
 URL=re.compile(r'https?://',re.I)
 class ChatError(Exception):
@@ -20,6 +20,19 @@ class ChatError(Exception):
 def clean(text,keep='',limit=None):
  text=''.join(c for c in str(text or '') if unicodedata.category(c)[0]!='C' or c==' ' or c in keep or c=='‍' or c=='️').strip()
  return text[:limit] if limit else text
+def clean_multiline(text):
+ """Chat text with line breaks (owner, 8 Nov 2026): CRLF / CR -> LF, other control characters removed, trailing spaces per
+ line cut, at most 2 empty lines in a row and MAX_LINES lines (the rest joined into the last line)."""
+ text=str(text or '').replace('\r\n','\n').replace('\r','\n')
+ lines=[clean(l).rstrip() if l.strip() else '' for l in text.split('\n')]
+ out=[];blank=0
+ for l in lines:
+  blank=blank+1 if not l else 0
+  if blank<=2:out.append(l)
+ text='\n'.join(out).strip('\n').strip()
+ parts=text.split('\n')
+ if len(parts)>MAX_LINES:parts=parts[:MAX_LINES-1]+[' '.join(p for p in parts[MAX_LINES-1:] if p)]
+ return '\n'.join(parts)
 class Chat:
  def __init__(self,path):
   self.path=path;self.lock=threading.Lock();self.sent={};self.reacts={}
@@ -46,7 +59,7 @@ class Chat:
   """user: account dict (username, id, country, vip). gif: already checked by Gifs.clean_gif (or None)."""
   now=now or time.time()
   if not isinstance(text,str) and not gif:raise ChatError(400,'Empty message')
-  text=clean(text if isinstance(text,str) else '')
+  text=clean_multiline(text if isinstance(text,str) else '')
   if not text and not gif:raise ChatError(400,'Empty message')
   if len(text)>MAX_LEN:raise ChatError(400,f'Message longer than {MAX_LEN} characters')
   if len(URL.findall(text))>MAX_LINKS:raise ChatError(400,f'At most {MAX_LINKS} links per message')

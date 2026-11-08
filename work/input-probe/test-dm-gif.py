@@ -15,7 +15,7 @@ assert [x['text'] for x in D.messages('b','a')]==['hi rook','you there?'] and D.
 r=D.send(B,A,'yes',now=103,reply_to=m['id']);assert r['replyTo']['text']=='hi rook' and r['replyTo']['from']=='a'
 assert [x['text'] for x in D.messages('a','b',since=m['id'])]==['you there?','yes']
 err(lambda:D.send(A,A,'me',now=200),400);err(lambda:D.send(A,None,'x',now=200),404);err(lambda:D.send(C,A,'x',now=200,blocked=True),403)
-err(lambda:D.send(A,B,'',now=300),400);err(lambda:D.send(A,B,'x'*301,now=300),400);err(lambda:D.send(A,B,'fast',now=102.5),429)
+err(lambda:D.send(A,B,'',now=300),400);err(lambda:D.send(A,B,'x'*1001,now=300),400);err(lambda:D.send(A,B,'fast',now=102.5),429)
 # new conversations per hour
 for i in range(10):D.send(C,{'id':'u%d'%i,'username':'U%d'%i},'hello',now=1000+i*2)
 err(lambda:D.send(C,{'id':'u99','username':'U99'},'hello',now=1100),429);D.send(C,{'id':'u0','username':'U0'},'old thread ok',now=1102)

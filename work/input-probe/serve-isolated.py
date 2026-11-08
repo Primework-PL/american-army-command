@@ -725,6 +725,9 @@ class Handler(SimpleHTTPRequestHandler):
    if path=='/api/password':ACCOUNTS.change_password(t,b.get('current'),b.get('password'));return self._json(200,{'ok':True})
    if path=='/api/avatar':ACCOUNTS.set_avatar(t,b.get('avatar'));return self._json(200,{'ok':True})
    if path=='/api/banner':ACCOUNTS.set_banner(t,b.get('banner'));return self._json(200,{'ok':True})
+   if path=='/api/gif/fav':
+    try:return self._json(200,{'favs':ACCOUNTS.toggle_gif_fav(t,GIFS.clean_fav(b.get('gif')),bool(b.get('on')))})
+    except GifError as e:return self._json(e.status,{'error':str(e)})
    if path=='/api/friends/add':return self._json(200,{'ok':True,**ACCOUNTS.add_friend(t,b.get('username'))})
    if path=='/api/friends/accept':return self._json(200,{'ok':True,**ACCOUNTS.accept_friend(t,b.get('username'))})
    if path=='/api/friends/decline':return self._json(200,{'ok':True,**ACCOUNTS.decline_friend(t,b.get('username'),bool(b.get('block')))})

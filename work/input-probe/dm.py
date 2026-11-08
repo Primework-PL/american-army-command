@@ -11,7 +11,7 @@ Rules (chosen after how Discord, Steam and Xbox handle it):
 - The last 500 messages per thread are kept in aa-dm.json; read markers give the unread badges."""
 import json,os,threading,time
 from datastore import Store
-from chat import clean,ChatError,URL,MAX_LEN,MAX_LINKS,QUOTE
+from chat import clean,clean_multiline,ChatError,URL,MAX_LEN,MAX_LINKS,QUOTE
 KEEP=500;NEW_THREADS_PER_HOUR=10
 class DirectMessages:
  def __init__(self,path):
@@ -31,7 +31,7 @@ class DirectMessages:
   if to is None:raise ChatError(404,'No such player')
   if to['id']==sender['id']:raise ChatError(400,'You cannot message yourself')
   if blocked:raise ChatError(403,'You cannot message this player')
-  text=clean(text if isinstance(text,str) else '')
+  text=clean_multiline(text if isinstance(text,str) else '')
   if not text and not gif:raise ChatError(400,'Empty message')
   if len(text)>MAX_LEN:raise ChatError(400,f'Message longer than {MAX_LEN} characters')
   if len(URL.findall(text))>MAX_LINKS:raise ChatError(400,f'At most {MAX_LINKS} links per message')

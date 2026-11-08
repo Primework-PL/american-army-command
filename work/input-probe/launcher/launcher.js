@@ -2097,6 +2097,7 @@ function jumpTo(id){const r=$('#chatLog').querySelector(`[data-id="${CSS.escape(
 function msgTools(m,o={}){const box=el('div','msg-tools');const add=(label,txt,fn)=>{const b=el('button','mt',txt);b.type='button';b.title=label;b.setAttribute('aria-label',label);b.onclick=e=>{e.stopPropagation();fn(b);};box.appendChild(b);return b;};
  if(!m.dm&&!m.hidden&&(!m.kind||m.kind==='pac'))add(t('addReaction'),'☺',b=>reactPop(m,b));
  if(!o.noReply&&!m.hidden)add(t('reply'),'↩',()=>startReply(m));
+ if(m.gif&&me&&chat.gifOn){const on=isFav(m.gif);const b=add(t(on?'gifFavRemove':'gifFavAdd'),'★',async b=>{const now=!b.classList.contains('on');if(await toggleFav(m.gif,now)){b.classList.toggle('on',now);b.title=t(now?'gifFavRemove':'gifFavAdd');}});b.classList.add('mt-star');b.classList.toggle('on',on);}
  add(t('moreActions'),'⋯',b=>menuPop(m,b));return box;}
 function placePop(pop,anchor){const main=$('#chat .chat-main').getBoundingClientRect(),a=anchor.getBoundingClientRect();pop.classList.remove('hidden');
  const w=pop.offsetWidth,h=pop.offsetHeight;let x=a.right-main.left-w,y=a.bottom-main.top+4;if(y+h>main.height)y=a.top-main.top-h-4;pop.style.left=Math.max(4,x)+'px';pop.style.top=Math.max(4,y)+'px';}
@@ -2190,21 +2191,34 @@ function roleDialog(c){const sel=document.createElement('select');sel.className=
 // Emoji picker and GIF picker (GIFs only when the server has a provider key; search goes through our server).
 function buildEmoji(){const p=$('#emojiPop');if(p.childElementCount)return;for(const [k,list] of Object.entries(EMOJI)){p.append(el('span','label',t(k)));const g=el('div','emoji-grid');
  for(const e of list.split(' ')){const b=el('button','em',e);b.type='button';b.setAttribute('aria-label',e);b.onclick=()=>insertText(e);g.appendChild(b);}p.appendChild(g);}}
-function insertText(s){const i=$('#chatInput');const a=i.selectionStart??i.value.length,b=i.selectionEnd??a;if((i.value.length-(b-a)+s.length)>300)return;i.value=i.value.slice(0,a)+s+i.value.slice(b);i.selectionStart=i.selectionEnd=a+s.length;i.focus();updateCount();}
+function insertText(s){const i=$('#chatInput');const a=i.selectionStart??i.value.length,b=i.selectionEnd??a;if((i.value.length-(b-a)+s.length)>1000)return;i.value=i.value.slice(0,a)+s+i.value.slice(b);i.selectionStart=i.selectionEnd=a+s.length;i.focus();updateCount();}
 $('#emojiBtn').onclick=e=>{e.stopPropagation();const p=$('#emojiPop');const show=p.classList.contains('hidden');closePops();if(!show)return;buildEmoji();placePop(p,$('#emojiBtn'));p.style.left='8px';$('#emojiBtn').setAttribute('aria-expanded','true');};
 let gifReq=0,gifTimer=0,gifKind='gif';
-async function loadGifs(q){const req=++gifReq,grid=$('#gifGrid');grid.classList.toggle('stickers',gifKind==='sticker');grid.replaceChildren(el('p','hint',t('loading')));
+// Favourites (owner, 8 Nov 2026): a star on every GIF / sticker in the picker and in a GIF message's menu; kept on the account
+// (/api/gif/fav, newest first, 60), shown in the picker's Favourites tab for a quick pick.
+const isFav=g=>(me?.gifFavs||[]).some(f=>f.url===g.url);
+async function toggleFav(g,on){try{const r=await api('gif/fav',{gif:{url:g.url,preview:g.preview||g.url,w:g.w,h:g.h,title:g.title||'',kind:g.kind==='sticker'?'sticker':'gif'},on});if(me)me.gifFavs=r.favs;toast(t(on?'gifFavAdded':'gifFavRemoved'));return true;}catch(err){apiFail(err);return false;}}
+function gifItem(g){const w=el('div','gif-cell'+(g.kind==='sticker'?' st':''));const b=el('button','gif-item');b.type='button';b.title=g.title||'GIF';const i=document.createElement('img');i.src=g.preview||g.url;i.alt=g.title||'GIF';i.loading='lazy';i.referrerPolicy='no-referrer';b.append(i);b.onclick=()=>{closePops();sendMessage('',g);};
+ const s=el('button','gif-star'+(isFav(g)?' on':''),'★');s.type='button';const lab=()=>{const on=s.classList.contains('on');s.title=t(on?'gifFavRemove':'gifFavAdd');s.setAttribute('aria-label',s.title);s.setAttribute('aria-pressed',String(on));};lab();
+ s.onclick=async e=>{e.stopPropagation();const on=!s.classList.contains('on');if(await toggleFav(g,on)){s.classList.toggle('on',on);lab();if(gifKind==='fav'&&!on)w.remove();}};w.append(b,s);return w;}
+async function loadGifs(q){const req=++gifReq,grid=$('#gifGrid');grid.classList.toggle('stickers',gifKind==='sticker');
+ if(gifKind==='fav'){const f=(me?.gifFavs||[]).filter(g=>!q||(g.title||'').toLowerCase().includes(q.toLowerCase()));grid.classList.remove('stickers');grid.replaceChildren(...(f.length?f.map(gifItem):[el('p','hint',t('gifFavNone'))]));return;}
+ grid.replaceChildren(el('p','hint',t('loading')));
  try{const d=await api('gif?kind='+gifKind+'&q='+encodeURIComponent(q||''));if(req!==gifReq)return;$('#gifPowered').textContent=t('poweredBy',{p:d.provider});
-  grid.replaceChildren(...(d.results.length?d.results.map(g=>{const b=el('button','gif-item');b.type='button';b.title=g.title||'GIF';const i=document.createElement('img');i.src=g.preview;i.alt=g.title||'GIF';i.loading='lazy';i.referrerPolicy='no-referrer';b.append(i);b.onclick=()=>{closePops();sendMessage('',g);};return b;}):[el('p','hint',t(gifKind==='sticker'?'stickerNone':'gifNone'))]));}
+  grid.replaceChildren(...(d.results.length?d.results.map(gifItem):[el('p','hint',t(gifKind==='sticker'?'stickerNone':'gifNone'))]));}
  catch(err){if(req===gifReq)grid.replaceChildren(el('p','hint',err.message));}}
 $('#gifBtn').onclick=e=>{e.stopPropagation();const p=$('#gifPop');const show=p.classList.contains('hidden');closePops();if(!show)return;placePop(p,$('#gifBtn'));p.style.left='8px';$('#gifBtn').setAttribute('aria-expanded','true');$('#gifSearch').value='';loadGifs('');};   // no auto focus: the keyboard opens only when the player taps the search
 // GIF / Stickers tabs in the picker (owner, 8 Nov 2026)
 for(const b of $$('.gif-tabs [data-kind]'))b.onclick=e=>{e.stopPropagation();gifKind=b.dataset.kind;for(const x of $$('.gif-tabs [data-kind]')){x.classList.toggle('on',x===b);x.setAttribute('aria-selected',String(x===b));}
- $('#gifSearch').placeholder=t(gifKind==='sticker'?'stickerSearch':'gifSearch');$('#gifSearch').value='';loadGifs('');};
+ $('#gifSearch').placeholder=t(gifKind==='sticker'?'stickerSearch':gifKind==='fav'?'gifFavSearch':'gifSearch');$('#gifSearch').value='';loadGifs('');};
 $('#gifSearch').oninput=e=>{clearTimeout(gifTimer);gifTimer=setTimeout(()=>loadGifs(e.target.value.trim()),350);};
-const updateCount=()=>{const n=$('#chatInput').value.length,c=$('#chatCount');c.textContent=(300-n)+'';c.classList.toggle('hidden',n<240);c.classList.toggle('bad',n>=290);};
+// Composer (owner, 8 Nov 2026): a textarea that grows with the text up to 8 lines, then scrolls; pasted text keeps its line
+// breaks; Enter sends, Shift+Enter (or Alt+Enter) is a new line; 1000 characters, the counter shows from 900.
+const fitComposer=()=>{const i=$('#chatInput');i.style.height='auto';const lh=parseFloat(getComputedStyle(i).lineHeight)||22,max=lh*8+16;i.style.height=Math.min(i.scrollHeight,max)+'px';i.style.overflowY=i.scrollHeight>max?'auto':'hidden';};
+const updateCount=()=>{const n=$('#chatInput').value.length,c=$('#chatCount');c.textContent=(1000-n)+'';c.classList.toggle('hidden',n<900);c.classList.toggle('bad',n>=980);fitComposer();};
 $('#chatInput').addEventListener('input',updateCount);
-$('#chatInput').addEventListener('keydown',e=>{if(e.key==='Escape'&&chat.replyTo){e.stopPropagation();chat.replyTo=null;renderReply();}
+$('#chatInput').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.altKey&&!e.isComposing){e.preventDefault();$('#chatForm').requestSubmit();return;}
+ if(e.key==='Escape'&&chat.replyTo){e.stopPropagation();chat.replyTo=null;renderReply();}
  if(e.key==='ArrowUp'&&!e.target.value&&chat.view==='lobby'){const mine=[...chat.msgs].reverse().find(m=>!m.kind&&m.name!==me?.username&&!m.hidden);if(mine){e.preventDefault();startReply(mine);}}});
 async function sendMessage(text,gif){const body={text,replyTo:chat.replyTo?.id??null,gif:gif?{url:gif.url,w:gif.w,h:gif.h,title:gif.title,kind:gif.kind==='sticker'?'sticker':'gif'}:null};
  try{if(chat.view==='lobby')await api('chat',body);else await api('dm/send',{...body,to:chat.view});chat.replyTo=null;renderReply();chat.justOpened=true;await pollChat();return true;}
@@ -2215,7 +2229,7 @@ function stopChat(){if(!chat.open)return;chat.open=false;closePops();clearInterv
 // tab is hidden, not during a game; back to the tab: at once.
 chat.bg=setInterval(()=>{if(!chat.open&&me&&!gameRunning&&(!document.hidden||Date.now()-(chat.polledAt||0)>=60000))pollChat();},20000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&me&&(chat.open||!gameRunning)&&Date.now()-(chat.polledAt||0)>5000)pollChat();});
-$('#chatForm').onsubmit=async e=>{e.preventDefault();const input=$('#chatInput'),text=input.value.trim();if(!text)return;$('#chatError').classList.add('hidden');
+$('#chatForm').onsubmit=async e=>{e.preventDefault();const input=$('#chatInput'),text=input.value.replace(/\s+$/,'').replace(/^\s*\n/,'');if(!text.trim())return;$('#chatError').classList.add('hidden');
  if(await sendMessage(text,null)){input.value='';updateCount();}};
 
 // Console commands for development and tests: aaConsole('GETALL Pawn Location') -> result arrives in window.aaExec.

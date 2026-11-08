@@ -1968,5 +1968,12 @@
 "stickers":"Naljepnice",
 "sticker":"Naljepnica",
 "stickerSearch":"Traži naljepnice",
-"stickerNone":"Nema pronađenih naljepnica."
+"stickerNone":"Nema pronađenih naljepnica.",
+"gifFavs":"Omiljeno",
+"gifFavAdd":"Dodaj u omiljeno",
+"gifFavRemove":"Ukloni iz omiljenog",
+"gifFavAdded":"Dodano u omiljeno.",
+"gifFavRemoved":"Uklonjeno iz omiljenog.",
+"gifFavNone":"Još nema omiljenih. Dodirni zvjezdicu na GIF-u ili naljepnici.",
+"gifFavSearch":"Traži u omiljenom"
 }

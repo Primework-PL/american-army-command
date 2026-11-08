@@ -83,3 +83,10 @@ class Gifs:
   out={'provider':self.provider.name,'url':url,'w':w,'h':h,'title':title}
   if g.get('kind')=='sticker':out['kind']='sticker'
   return out
+ def clean_fav(self,g):
+  """A favourite: the message GIF fields plus the small preview (same host rule)."""
+  out=self.clean_gif(g)
+  if out is None:raise GifError(400,'Bad GIF')
+  prev=str((g or {}).get('preview') or out['url'])
+  out['preview']=prev if self.provider.MEDIA.match(prev) else out['url']
+  return out

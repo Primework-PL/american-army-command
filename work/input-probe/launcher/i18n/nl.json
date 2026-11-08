@@ -1968,5 +1968,12 @@
 "stickers":"Stickers",
 "sticker":"Sticker",
 "stickerSearch":"Stickers zoeken",
-"stickerNone":"Geen stickers gevonden."
+"stickerNone":"Geen stickers gevonden.",
+"gifFavs":"Favorieten",
+"gifFavAdd":"Toevoegen aan favorieten",
+"gifFavRemove":"Verwijderen uit favorieten",
+"gifFavAdded":"Toegevoegd aan favorieten.",
+"gifFavRemoved":"Verwijderd uit favorieten.",
+"gifFavNone":"Nog geen favorieten. Tik op de ster bij een GIF of sticker.",
+"gifFavSearch":"Favorieten doorzoeken"
 }

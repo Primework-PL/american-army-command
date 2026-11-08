@@ -457,14 +457,14 @@
           <div class="composer">
             <button type="button" class="cbtn" id="emojiBtn" data-i18n-aria="emoji" aria-label="Emoji" title="Emoji" aria-expanded="false">☺</button>
             <button type="button" class="cbtn gif hidden" id="gifBtn" data-i18n-aria="gifs" aria-label="GIFs" title="GIFs" aria-expanded="false">GIF</button>
-            <input class="input" id="chatInput" name="text" maxlength="300" data-i18n-placeholder="chatPlaceholder" placeholder="Write a message">
+            <textarea class="input" id="chatInput" name="text" rows="1" maxlength="1000" data-i18n-placeholder="chatPlaceholder" placeholder="Write a message" enterkeyhint="send"></textarea>
             <span class="ccount hidden" id="chatCount"></span>
           </div>
           <button type="submit" class="btn btn-primary" data-i18n="send">Send</button></form>
         <p class="chat-error hidden" id="chatError" role="alert"></p>
         <div class="chat-pop emoji-pop hidden" id="emojiPop" role="dialog" data-i18n-aria="emoji" aria-label="Emoji"></div>
         <div class="chat-pop gif-pop hidden" id="gifPop" role="dialog" data-i18n-aria="gifs" aria-label="GIFs">
-          <div class="gif-tabs" role="tablist"><button type="button" role="tab" class="on" data-kind="gif" aria-selected="true">GIF</button><button type="button" role="tab" data-kind="sticker" aria-selected="false" data-i18n="stickers">Stickers</button></div>
+          <div class="gif-tabs" role="tablist"><button type="button" role="tab" class="on" data-kind="gif" aria-selected="true">GIF</button><button type="button" role="tab" data-kind="sticker" aria-selected="false" data-i18n="stickers">Stickers</button><button type="button" role="tab" data-kind="fav" aria-selected="false"><svg class="tab-star" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z"/></svg><span data-i18n="gifFavs">Favourites</span></button></div>
           <input class="input s" id="gifSearch" type="search" maxlength="50" data-i18n-placeholder="gifSearch" placeholder="Search GIFs">
           <div class="gif-grid" id="gifGrid"></div>
           <p class="gif-powered" id="gifPowered"></p>

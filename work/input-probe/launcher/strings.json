@@ -5058,5 +5058,33 @@
  "stickerNone": {
   "en": "No stickers found.",
   "pl": "Nie znaleziono naklejek."
+ },
+ "gifFavs": {
+  "en": "Favourites",
+  "pl": "Ulubione"
+ },
+ "gifFavAdd": {
+  "en": "Add to favourites",
+  "pl": "Dodaj do ulubionych"
+ },
+ "gifFavRemove": {
+  "en": "Remove from favourites",
+  "pl": "Usuń z ulubionych"
+ },
+ "gifFavAdded": {
+  "en": "Added to favourites.",
+  "pl": "Dodano do ulubionych."
+ },
+ "gifFavRemoved": {
+  "en": "Removed from favourites.",
+  "pl": "Usunięto z ulubionych."
+ },
+ "gifFavNone": {
+  "en": "No favourites yet. Tap the star on a GIF or sticker.",
+  "pl": "Nie masz jeszcze ulubionych. Kliknij gwiazdkę na GIF-ie lub naklejce."
+ },
+ "gifFavSearch": {
+  "en": "Search favourites",
+  "pl": "Szukaj w ulubionych"
  }
 }

@@ -1968,5 +1968,12 @@
 "stickers":"Nálepky",
 "sticker":"Nálepka",
 "stickerSearch":"Hledat nálepky",
-"stickerNone":"Žádné nálepky nenalezeny."
+"stickerNone":"Žádné nálepky nenalezeny.",
+"gifFavs":"Oblíbené",
+"gifFavAdd":"Přidat do oblíbených",
+"gifFavRemove":"Odebrat z oblíbených",
+"gifFavAdded":"Přidáno do oblíbených.",
+"gifFavRemoved":"Odebráno z oblíbených.",
+"gifFavNone":"Zatím žádné oblíbené. Klepni na hvězdičku u GIFu nebo nálepky.",
+"gifFavSearch":"Hledat v oblíbených"
 }

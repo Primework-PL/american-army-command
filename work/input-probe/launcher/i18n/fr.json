@@ -1968,5 +1968,12 @@
 "stickers":"Stickers",
 "sticker":"Sticker",
 "stickerSearch":"Rechercher des stickers",
-"stickerNone":"Aucun sticker trouvé."
+"stickerNone":"Aucun sticker trouvé.",
+"gifFavs":"Favoris",
+"gifFavAdd":"Ajouter aux favoris",
+"gifFavRemove":"Retirer des favoris",
+"gifFavAdded":"Ajouté aux favoris.",
+"gifFavRemoved":"Retiré des favoris.",
+"gifFavNone":"Pas encore de favoris. Touchez l'étoile d'un GIF ou d'un sticker.",
+"gifFavSearch":"Rechercher dans les favoris"
 }

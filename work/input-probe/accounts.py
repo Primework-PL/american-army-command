@@ -19,7 +19,8 @@ SESSION_DAYS=30
 PRESENCE_SECONDS=60
 MAX_INI=256*1024
 MAX_AVATAR=200*1024
-MAX_BANNER=400*1024   # profile banner, 1200 x 300 JPEG from the launcher (owner, 7 Nov 2026)
+MAX_BANNER=400*1024
+MAX_GIF_FAVS=60   # chat GIF / sticker favourites per account (owner, 8 Nov 2026)   # profile banner, 1200 x 300 JPEG from the launcher (owner, 7 Nov 2026)
 DEFAULT_SETTINGS={'language':'en','resolution':'auto','displayMode':'auto','fpsLimit':'auto','textureQuality':'high','ini':{}}
 # Launcher settings (design settings tabs, README section 6): allowed values per key.
 SETTING_CHOICES={'menuSkin':{'original','dark'},'language':{'en','en-GB','pl','de','nl','cs','hr','es','fr'},'displayMode':{'auto','window','fullscreen','borderless'},'refreshRate':{'auto','60','75','85','100','120','144','165','240'},'fpsLimit':{'auto','30','60','90','120','144'},
@@ -449,7 +450,7 @@ class Accounts:
    user['vipUntil']=base+int(days*86400) if days>0 else None;self._save()
   return user.get('vipUntil')
  def public(self,user):
-  return {'vip':self.is_vip(user),'vipUntil':user.get('vipUntil') if self.is_vip(user) else None,'username':user['username'],'created':user['created'],'avatar':user['avatar'],'banner':user.get('banner'),'friends':user['friends'],'stats':user['stats'],'country':user.get('country'),'online':self.is_online(user['username']),'inGame':self.is_online(user['username'],'game'),'lastSeen':self.last_seen(user),'badge':self.badge(user)}
+  return {'vip':self.is_vip(user),'vipUntil':user.get('vipUntil') if self.is_vip(user) else None,'username':user['username'],'created':user['created'],'avatar':user['avatar'],'banner':user.get('banner'),'friends':user['friends'],'gifFavs':user.get('gifFavs') or [],'stats':user['stats'],'country':user.get('country'),'online':self.is_online(user['username']),'inGame':self.is_online(user['username'],'game'),'lastSeen':self.last_seen(user),'badge':self.badge(user)}
  def server_favorites(self,token,endpoint=None,enabled=None):
   user=self.user(token)
   if endpoint is not None:
@@ -503,6 +504,15 @@ class Accounts:
   user=self.user(token)
   if data_url is not None and (not isinstance(data_url,str) or not re.match(r'^data:image/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$',data_url) or len(data_url)>MAX_AVATAR*4//3+64):raise AccountError(400,'Zdjęcie: PNG, JPEG lub WebP do 200 KB')
   with self.lock:user['avatar']=data_url;self._save()
+ def gif_favs(self,user):return list(user.get('gifFavs') or [])
+ def toggle_gif_fav(self,token,item,on):
+  """item: already checked by Gifs.clean_gif (+ preview); newest first, at most MAX_GIF_FAVS, keyed by url."""
+  user=self.user(token)
+  with self.lock:
+   favs=[f for f in (user.get('gifFavs') or []) if f.get('url')!=item['url']]
+   if on:favs=[item]+favs
+   user['gifFavs']=favs[:MAX_GIF_FAVS];self._save()
+  return user['gifFavs']
  def set_banner(self,token,data_url):
   user=self.user(token)
   if data_url is not None and (not isinstance(data_url,str) or not re.match(r'^data:image/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$',data_url) or len(data_url)>MAX_BANNER*4//3+64):raise AccountError(400,'Baner: PNG, JPEG lub WebP do 400 KB')
