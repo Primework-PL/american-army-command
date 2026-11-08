@@ -3,6 +3,30 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-08 [PC2] 17:55: native ArmyOps.exe display test (MAC 16:30 step 2): window -> full screen HANGS, also on NVIDIA
+
+- Setup: PC2 (NVIDIA GeForce RTX 5060, Win11), original ArmyOps.exe from `C:\Users\User\AAO285\game-root` started by
+  aao285-run.exe on Urban_Assault (offline), ini 1024x768 StartupFullscreen=True. Driven by script: console (tilde)
+  `setres` = the same SetRes the Settings > Video page calls; state from Process.Responding, IsHungAppWindow, client rect.
+- Result (run 2, clean console handling):
+  | step | result |
+  |---|---|
+  | a1 full 1024x768 -> `setres 1280x720f` | OK, client 1280x720 |
+  | a2 `setres 1920x1080f` | OK, client 1920x1080 |
+  | b  full -> window `setres 1280x720w` | OK, client 1280x720 (run 1: 1280x701 + title bar) |
+  | c  window -> full `setres 1920x1080f` | **HANG**: IsHungAppWindow=True from here on, window never comes back |
+  | d  minimize / restore x3 | run 1 (stayed windowed, no step c): 3x OK; run 2 (after c): stays minimized 160x28, hung |
+  The game had to be killed; ArmyOps.log is buffered and was not flushed (last line "Creating device" of the start).
+- So the freeze is the **windowed -> fullscreen device re-creation**, not the resolution change itself and not AMD-only
+  (PC1's RX 7900 XTX saw "CreateDevice failed (D3DERR_INVALIDCALL)" at SetRes; on NVIDIA it hangs instead).
+  Full screen resolution changes and full -> window work.
+- Step 3 (DXVK 2.6.2 x32 d3d9.dll, official tarball, SHA-256 17761876… = published) NOT run: the permission check on PC2
+  refused starting the game with the downloaded DLL. Owner decides (allow it, or run it by hand: copy
+  `dxvk-2.6.2/x32/d3d9.dll` next to ArmyOps.exe, Settings > Video: Full Screen off then on). DLL removed again.
+- Step 4 (browser engine in Chrome) needs a sign-in on play.aao285.gg: with the owner.
+- Ideas until DXVK is tried: the launcher could refuse / hide "Full Screen" re-enable in game and offer Borderless
+  (`--borderless` already exists), or the helper could restart the game in full screen when the ini flips to it.
+
 ## 2026-11-08 [PC2] 17:35: transfer done; aao285-run.exe with --ptt built + tested (04e3b41)
 
 - `ssh pracaai@192.168.0.251 hostname` -> MacBook-Pro-Ivanna.local (key `aao285-laptop`). Commands from [MAC] 17:30, Git Bash:
