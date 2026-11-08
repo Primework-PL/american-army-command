@@ -642,3 +642,5 @@ tr.jk-open,.hrow.jk-open{cursor:pointer}tr.jk-open:hover td{background:rgba(255,
 .tk-podium .pod-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;width:100%}
 .tk-podium .pod-cell{align-items:center;padding:10px 6px;border-radius:10px}.tk-podium .pod-cell b{font-size:17px}.pod-cell.sc b{color:var(--aac-gold-text)}
 @media (max-width:1100px){.tk-podium .pod1,.tk-podium .pod2,.tk-podium .pod3{grid-column:auto;grid-row:auto;padding-top:20px}}
+/* Honor in the Tracker rows (owner, 8 Nov 2026): just the bold number, no pill */
+.rk-row .honor-badge{background:none;box-shadow:none;padding:0;min-width:0;height:auto;font-size:16px;border-radius:0}
