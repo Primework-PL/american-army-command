@@ -21,6 +21,38 @@ Owner 16:50 (archive 9) and 17:20 ("dalej nie zatrzymuj sie rob od razu deathmat
   point aac-dm-preview's WorkingDirectory at /opt/aac/repo/work/input-probe.
 - Co-op: proposal design/f1-menu/COOP-PROPOSAL.md (3 questions for the owner), not built.
 
+## 2026-11-08 [PC2] 18:10: desktop 0.3.7 (Windows) built + tested in the app on a live server; upload NOT done (permission)
+
+- Owner: "wydaj od razu wersje nowa", "test launchera z gra ... po wejsciu na serwer", away 2 h ("asekuracyjnie").
+- Built at 856d84e (desktop/package.json 0.3.7, helper with --ptt, sync-preload 34 lists):
+  `AAO285-Setup-0.3.7.exe` 122,514,127 B sha256 f51c50f88abe36b04b66aa5b04b5eb22a85b7b37b611179c481c099b6e85da89;
+  `AAO285-Setup-0.3.7-win-x64.zip` (the Setup inside, like 0.3.4) 122,518,444 B sha256
+  5c869608151cf1d88e063abf2bdce4a40aeda12d6ae5afe5129f6f5c96fd5e2c (in `desktop/dist` on PC2, git-ignored).
+- **Update test 0.3.4 -> 0.3.7 on PC2** (owner's installed app + profile): app closed normally, `Setup /S` exit 0 in 13 s,
+  AAO285.exe 0.3.7.0, packaged helper = repo helper (has --ptt). Start: "AAO285 0.3.7 (856d84e)", signed in as zibi,
+  848 game files checked with the server (0 changed).
+- **In the app on a live server** (driven through Chromium remote debugging, the real Join button): Public | MapVote (PL,
+  0 players) -> ArmyOps.exe with `--ptt 86` -> connecting -> joined urban_assault in 11 s; /api/servers listed zibi.
+  PTT end to end: game in front, V down 1.5 s -> the page's `aao285Desktop.onPtt` got true then false (helper -> main ->
+  preload -> page). Voice audio between two players not testable alone (voice mode on the account is Off; not changed).
+- **Display in the joined game:** first `setres 1280x720f` (from 1920x1080 full = desktop resolution) -> picture frozen
+  (HUD clock stuck at 01:42 for > 1 min, IsHungAppWindow). Killed: app logged "closed", page back to "Ready to join",
+  seat free on the server in < 40 s, ArmyOps.ini kept 1920x1080 full.
+- **Isolated offline** (game root copy, no server): start 1920x1080 full -> `setres 1280x720f` hangs the same way. Start
+  1024x768 full -> 1280x720 -> 1920x1080 works (17:55 entry). So: **any device re-creation that starts from the
+  desktop's own mode hangs** (first res change after starting at desktop res; window -> full screen). Not online-only,
+  not AMD-only. DXVK 2.6.2 (owner allowed the retry): worse - full -> window crashes with D3DERR_OUTOFVIDEOMEMORY
+  (DXVK "Mapping non-persisted file failed": 32-bit address space), so no DXVK for ArmyOps.exe.
+- **Borderless (`--borderless`, StartupFullscreen=False, windowed viewport = screen): no hang at all**: setres
+  1280x720w / 1920x1080w / 1600x900w / 1920x1080w + 3x minimize / restore all OK. Proposal for the owner: make
+  Borderless the default display mode for the native game on Windows and keep exclusive Full Screen as "may freeze on
+  resolution change" (or let the in-game Full Screen box switch the launcher to Borderless).
+- npm test on PC2 (each step): 87 / 91, only the known Windows-only ones (3 POSIX 0600 checks, matchmaking-ui python3).
+- **Release step NOT done:** scp of the two files to /var/www/aao285/downloads was refused by the permission check on
+  PC2 (production). Ready to finish (0 players, no match at 18:05): upload, check public sha256, back up latest.json,
+  set `version`/`winVersion` 0.3.7, `win` / `winSha256` / `winZip` / `winZipSha256`, notes, `required: true`
+  (stable_downloads rebuilds AAO285-Launcher.zip within 5 min). Waits for the owner.
+
 ## 2026-11-08 [PC2] 17:55: native ArmyOps.exe display test (MAC 16:30 step 2): window -> full screen HANGS, also on NVIDIA
 
 - Setup: PC2 (NVIDIA GeForce RTX 5060, Win11), original ArmyOps.exe from `C:\Users\User\AAO285\game-root` started by

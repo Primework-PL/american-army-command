@@ -226,6 +226,6 @@ live: resolution in the launcher, or Borderless mode.
 main/preload/native-game): build NSIS + zip, install over the current app here, start, check; (2) release only if (1) is
 OK and no ranked match runs: upload, md5/sha on the VDS, backup latest.json, winVersion 0.3.7 required, PROJECT_LINKS;
 (3) app + native game joined to a live server (V key, display steps) if a sign-in exists on this PC (no real passwords
-typed by Claude); (4) more tests (npm test variants). No server restarts. Status: (1) building.
+typed by Claude); (4) more tests (npm test variants). No server restarts. Status 18:10: (1) built + update 0.3.4->0.3.7 tested here; (3) app joined Public, PTT chain OK, display hang reproduced (from desktop resolution), Borderless OK; (4) npm test 87/91 (Windows-only). (2) upload refused by the permission check -> WAITS FOR THE OWNER (DEVICE-LOG [PC2] 18:10).
 Done earlier: transfer from the MAC, PTT helper (04e3b41), native display test (window -> full screen hangs, DXVK worse).
 
