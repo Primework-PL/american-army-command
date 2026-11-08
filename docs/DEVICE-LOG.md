@@ -56,6 +56,10 @@ Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or
 - 8 Nov 00:05, owner: flag in the avatar's BOTTOM-right corner, rank icon BEFORE the nick, Honor under the nick, then
   Kills / Deaths / K/D "z głową": three equal stat cells (big number, small caption, Faceit / Tracker.gg style) in one row
   under the name; live (ee35c83). Backend restart finished at 00:0x, /api/banner live.
+- 8 Nov 01:04, owner sent a mock-up ("zrob w tym stylu"): a real podium. 1st card in the middle, taller, gold wash; 2nd left,
+  3rd right (bronze wash), bottoms aligned; each card: ordinal top-left (1st/2nd/3rd in English, 1. elsewhere), trophy
+  top-right, 100/120 px avatar with the flag bottom-right, rank icon + nick, Honor under it, the K/D as the headline number
+  in the K/D colours, then Kills / Deaths / Score / Time played cells. Live (5556241); phones stack the cards 1-2-3.
 - Open: the owner's look at the live pages; clan banners (owner mentioned them) once the player banner is accepted.
 
 ## 2026-11-07 [MAC] 22:20: in-game menu Skin 1 round 2: native parts in green, player card actions; package re-staged, NOT deployed

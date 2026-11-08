@@ -19,7 +19,8 @@ Plan: tracker-ui.mjs/css (shared launcher + site), sync, screenshots for the own
 the VDS is only the 12-line menu-action block). Status: LIVE on aao285.gg and play (static, commit 9c19d42, 23:55); backend
 (banner upload /api/banner, 'banner' in the jacket data) waits in `aac-safe-restart aac-launcher --wait` (log /root/safe-restart-tracker3.log)
 until the servers were empty: done 00:0x (8 Nov), banner upload live. 00:10: top 3 reworked again (owner: flag bottom-right, rank icon before
-the nick, Honor under the nick, Kills / Deaths / K/D as three equal cells), live (ee35c83). Owner: look at aao285.gg/tracker, a jacket, Edit profile > Profile banner.
+the nick, Honor under the nick, Kills / Deaths / K/D as three equal cells), live (ee35c83). 01:20: podium rebuilt 1:1 after the owner's mock-up (1st in the middle, taller; ordinal, trophy, big avatar + flag,
+rank + nick, Honor, headline K/D, 4 cells), live (5556241). Owner: look at aao285.gg/tracker, a jacket, Edit profile > Profile banner.
 
 **17:40 (7 Nov, owner, away for 3 h, "nie zatrzymuj się"):** Discord v2: #server-status board pinned + pings when 2+
 players gather on a server (per server, throttled); roles = red ⭐ Staff AAO285 (all play staff), red 🔧 Dev AAO285,
