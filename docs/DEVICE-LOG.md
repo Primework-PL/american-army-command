@@ -69,6 +69,10 @@ Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or
   online indicator (green dot online, green dot with a ring in game, grey offline; stats_api tracker rows now carry
   online / inGame), rows 44 px with 3 px between them. Live for the static part; stats_api waits in
   `aac-safe-restart aac-launcher --wait` (log /root/safe-restart-status.log), until then every dot shows grey.
+- 8 Nov 03:10, owner: tab icons (players, rank chevrons, clan flag, ranked trophy, PAC = shield in the three PAC colours blue /
+  red / orange), and the tab flow fixed: every tab keeps the same filter row (the PAC search and the Ranked mode + season
+  sit where the player search is, same 44 px), zebra rows and the header band on every tab, so the table no longer
+  re-lays itself when switching to PAC. Also the 'Show me' row's K/D is the coloured chip. Live.
 - Open: the owner's look at the live pages; clan banners (owner mentioned them) once the player banner is accepted.
 
 ## 2026-11-07 [MAC] 22:20: in-game menu Skin 1 round 2: native parts in green, player card actions; package re-staged, NOT deployed
