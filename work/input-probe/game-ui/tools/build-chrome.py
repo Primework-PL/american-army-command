@@ -27,11 +27,21 @@ GREEN = [
  (bevel((0x2b,0x50,0x45),(0x26,0x45,0x3a),(0x1f,0x36,0x30),(0x1b,0x2c,0x29)), (0x4b,0x61,0x56,255), 3, 32, (168,198,156,90)),   # 15 focused / hover
  (bevel((0x33,0x64,0x4f),(0x2a,0x51,0x41),(0x20,0x39,0x2f),(0x1b,0x30,0x2a)), (0x4f,0x6f,0x5f,255), 3, 32, (168,198,156,110)),  # 16 selected tab / primary / checked
  (bevel((0x24,0x43,0x3a),(0x20,0x39,0x2f),(0x1a,0x2d,0x29),(0x16,0x25,0x23),130), (0x3d,0x4d,0x46,110), 3, 32, (168,198,156,30)), # 17 disabled
- ((20,29,26,138), (168,198,156,41), 8, 32, None),    # 18 panel (design .62; a touch lighter: no blur in the engine)
- ((8,14,12,92), (168,198,156,20), 4, 32, None),      # 19 list well (design .42, lighter for the same reason)
+ ((17,25,22,224), (168,198,156,41), 8, 32, None),    # 18 panel rgba(17,25,22,.88): design_8, readable without blur
+ ((6,10,9,158), (168,198,156,20), 4, 32, None),      # 19 list well rgba(6,10,9,.62)
  ((12,18,16,178), (168,198,156,31), 6, 32, None),    # 20 tab strip / footer bar
- ((18,27,24,209), (168,198,156,56), 8, 32, None),    # 21 player card rgba(18,27,24,.82)
+ ((15,22,20,247), (168,198,156,56), 8, 32, None),    # 21 player card rgba(15,22,20,.97): never shows rows through
  ((217,177,52,41), (217,177,52,160), 4, 32, None),   # 22 gold outline (local player row, "your slot", your team)
+ # design_8: square tabs glued to the corner (1 px gap), the boxes of the Class column, strips
+ (bevel((0x24,0x43,0x3a),(0x20,0x39,0x2f),(0x1a,0x2d,0x29),(0x16,0x25,0x23)), (0x3d,0x4d,0x46,255), 1, 32, (168,198,156,72)),   # 23 square tab
+ (bevel((0x2b,0x50,0x45),(0x26,0x45,0x3a),(0x1f,0x36,0x30),(0x1b,0x2c,0x29)), (0x4b,0x61,0x56,255), 1, 32, (168,198,156,90)),   # 24 square tab focused
+ (bevel((0x33,0x64,0x4f),(0x2a,0x51,0x41),(0x20,0x39,0x2f),(0x1b,0x30,0x2a)), (0x4f,0x6f,0x5f,255), 1, 32, (168,198,156,110)),  # 25 square tab selected
+ ((0x1c,0x1d,0x18,255), (0x6f,0x7a,0x6c,255), 3, 16, None),   # 26 class box (R / AR / S, medic)
+ ((4,7,6,191), (163,195,138,115), 3, 16, None),               # 27 position icon box
+ ((255,255,255,0), (255,255,255,255), 3, 16, None),           # 28 white ring, tinted (distinction outline)
+ ((6,10,9,191), (6,10,9,0), 1, 16, None),                     # 29 "more players below" strip, vote strip
+ ((0x14,0x12,0x0c,255), (0x14,0x12,0x0c,255), 3, 16, None),   # 30 distinction box fill
+ ((0x0d,0x14,0x12,255), (0x6f,0x7a,0x6c,255), 3, 16, None),   # 31 check box / select field
 ]
 for fill,edge,radius,size,hi in GREEN:
     PALETTE.append((fill,edge)); RADII.append(radius)

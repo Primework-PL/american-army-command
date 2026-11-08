@@ -38,6 +38,12 @@ function Timer()
   P.Score_ROE = -I * 5;
   P.Ping = I * 2;
   P.bDead = I % 3 == 0;
+  // design preview: weapon class box, fireteam letter, medic
+  if (I % 4 == 1) P.sCurrentWeaponClass = "Automatic Rifleman";
+  else if (I % 7 == 3) P.sCurrentWeaponClass = "Sniper";
+  else P.sCurrentWeaponClass = "Rifleman";
+  if (I % 8 == 0) P.SquadName = ""; else if (I % 4 < 2) P.SquadName = "A"; else if (I % 4 == 2) P.SquadName = "B"; else P.SquadName = "C";
+  P.bIsMedic = I == 4 || I == 9;
   Found = false;
   for (J = 0; J < G.PRIArray.Length; J++)
    if (G.PRIArray[J] == P) Found = true;

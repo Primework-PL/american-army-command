@@ -32,7 +32,21 @@ STYLES = [('Body', 'inter-latin-500-normal', 14),
           ('CardRankedLabel', 'barlow-condensed-latin-600-normal', 10),
           ('CardLevel', 'barlow-condensed-latin-700-normal', 17),
           ('CardRingNumber', str(ROOT/'design/player-card/assets/fonts/ibm-plex-mono-latin-600-normal'), 19),
-          ('CardHonor', str(ROOT/'design/player-card/assets/fonts/ibm-plex-mono-latin-600-normal'), 12)]
+          ('CardHonor', str(ROOT/'design/player-card/assets/fonts/ibm-plex-mono-latin-600-normal'), 12),
+          # Skin 1 (design/f1-menu, 8 Nov 2026): one set baked at the 1920x1080 root size (19.2 px = 1 rem) and drawn
+          # with AAOType.Scale = rem / 19.2, so the whole menu scales like the prototype's clamp() root size.
+          ('AATitle', 'barlow-condensed-latin-700-normal', 29),      # 20: 1.5rem titles
+          ('AATeam', 'barlow-condensed-latin-700-normal', 24),       # 21: 1.25rem team names, badge numbers
+          ('AACol', 'barlow-condensed-latin-700-normal', 14),        # 22: 0.75rem column headers, strips, tags
+          ('AABody', 'inter-latin-500-normal', 17),                  # 23: 0.875rem names, text
+          ('AANum', 'ibm-plex-mono-latin-500-normal', 17),           # 24: 0.875rem numbers
+          ('AANumB', 'ibm-plex-mono-latin-600-normal', 17),          # 25: 0.875rem score / honor
+          ('AASmall', 'inter-latin-500-normal', 14),                 # 26: 0.75rem secondary text
+          ('AATab', 'barlow-condensed-latin-700-normal', 18),        # 27: 0.9375rem tabs, bottom buttons
+          ('AAKbd', 'ibm-plex-mono-latin-600-normal', 13),           # 28: 0.6875rem key hints, class letters
+          ('AATime', 'ibm-plex-mono-latin-600-normal', 34),          # 29: 1.75rem clock
+          ('AACard', 'barlow-condensed-latin-700-normal', 29),       # 30: card name (same as title, kept separate)
+          ('AAStat', 'ibm-plex-mono-latin-600-normal', 24)]          # 31: 1.25rem card / tile numbers
 # ASCII covers the English UI. Unsupported player-name glyphs must use the engine font.
 FIRST, LAST = 32, 126
 manifest = {'first': FIRST, 'last': LAST, 'styles': []}
@@ -67,9 +81,10 @@ for index, (name, source, size) in enumerate(STYLES):
             left = top = right = bottom = 0
         glyphs.append({'code': code, 'u': x, 'v': y, 'advance': round(advance, 4),
                        'crop': [left, top, right, bottom]})
+        sfx, gi = ('', index * 95 + j) if index < 20 else ('2', (index - 20) * 95 + j)
         for prop, value in [('InkX', left), ('InkY', top), ('InkW', right-left), ('InkH', bottom-top)]:
-            defaults.append(f'    {prop}({index * 95 + j})={value}')
-        defaults.append(f'    Advance({index * 95 + j})={advance:.4f}')
+            defaults.append(f'    {prop}{sfx}({gi})={value}')
+        defaults.append(f'    Advance{sfx}({gi})={advance:.4f}')
     atlas.save(OUT / (name + '.tga'))
     atlas.save(OUT / (name + '.png'))
     imports.append(f'#exec TEXTURE IMPORT NAME=Type{name} FILE="Textures\\{name}.tga" GROUP="Type" MIPS=OFF FLAGS=2')
@@ -88,13 +103,21 @@ var string CoverageKey[256], WidthKey[256];
 var byte CoverageValue[256];
 var int WidthFace[256];
 var float WidthTracking[256], WidthValue[256];
+// Skin 1 draws with a scale (rem / 19.2); 1 everywhere else. Widths are cached unscaled.
+var float Scale;
 var Texture Atlas[13];
 var FinalBlend GlyphBlend[13];
-var float Advance[1235];
-var int InkX[1235], InkY[1235], InkW[1235], InkH[1235];
+var float Advance[1900], Advance2[1900];
+var int InkX[1900], InkY[1900], InkW[1900], InkH[1900];
+var int InkX2[1900], InkY2[1900], InkW2[1900], InkH2[1900];
 var int LineHeight[13], Baseline[13];
 var int CellSize[13], Columns[13];
 
+static function float Adv(int G) { if (G < 1900) return default.Advance[G]; return default.Advance2[G - 1900]; }
+static function int GX(int G) { if (G < 1900) return default.InkX[G]; return default.InkX2[G - 1900]; }
+static function int GY(int G) { if (G < 1900) return default.InkY[G]; return default.InkY2[G - 1900]; }
+static function int GW(int G) { if (G < 1900) return default.InkW[G]; return default.InkW2[G - 1900]; }
+static function int GH(int G) { if (G < 1900) return default.InkH[G]; return default.InkH2[G - 1900]; }
 static function int TextSlot(string S, int Face)
 {
  local int L;
@@ -126,25 +149,29 @@ static function float Width(string S, int Face, optional float Tracking)
  if (S == "") return 0;
  Slot = TextSlot(S,Face);
  if (default.WidthKey[Slot] == S && default.WidthFace[Slot] == Face &&
-     default.WidthTracking[Slot] == Tracking) return default.WidthValue[Slot];
+     default.WidthTracking[Slot] == Tracking) return default.WidthValue[Slot] * default.Scale;
  for (I = 0; I < Len(S); I++)
  {
   N = Clamp(Asc(Mid(S, I, 1)), 32, 126) - 32;
-  W += default.Advance[Face * 95 + N];
+  W += Adv(Face * 95 + N);
  }
  W += FMax(0,Len(S)-1)*Tracking;
  default.WidthKey[Slot] = S;
  default.WidthFace[Slot] = Face;
  default.WidthTracking[Slot] = Tracking;
  default.WidthValue[Slot] = W;
- return W;
+ return W * default.Scale;
 }
+static function float LH(int Face) { return default.LineHeight[Face] * default.Scale; }
 static function Draw(Canvas C, string S, float X, float Y, int Face, color Ink, optional float Tracking)
 {
  local int I, N, G;
  local byte OldStyle;
  local color OldColor;
+ local float K;
  Face = Clamp(Face, 0, 12);
+ K = default.Scale;
+ if (K <= 0) K = 1;
  OldStyle = C.Style;
  OldColor = C.DrawColor;
  if (default.GlyphBlend[Face] == None)
@@ -161,22 +188,23 @@ static function Draw(Canvas C, string S, float X, float Y, int Face, color Ink, 
  {
   N = Clamp(Asc(Mid(S, I, 1)), 32, 126) - 32;
   G = Face * 95 + N;
-  if (default.InkW[G] > 0)
+  if (GW(G) > 0)
   {
-   C.SetPos(X - 2 + default.InkX[G], Y - 2 + default.InkY[G]);
-   C.DrawTile(default.GlyphBlend[Face], default.InkW[G], default.InkH[G],
-    (N % default.Columns[Face]) * default.CellSize[Face] + default.InkX[G],
-    (N / default.Columns[Face]) * default.CellSize[Face] + default.InkY[G],
-    default.InkW[G], default.InkH[G]);
+   C.SetPos(X + (GX(G) - 2) * K, Y + (GY(G) - 2) * K);
+   C.DrawTile(default.GlyphBlend[Face], GW(G) * K, GH(G) * K,
+    (N % default.Columns[Face]) * default.CellSize[Face] + GX(G),
+    (N / default.Columns[Face]) * default.CellSize[Face] + GY(G),
+    GW(G), GH(G));
   }
-  X += default.Advance[Face * 95 + N] + Tracking;
+  X += (Adv(G) + Tracking) * K;
  }
  C.Style = OldStyle;
  C.DrawColor = OldColor;
 }
 defaultproperties
 {
+    Scale=1
 ''' + '\n'.join(defaults) + '\n}\n'
-uc = uc.replace('[13]', f'[{len(STYLES)}]').replace('[1235]', f'[{len(STYLES)*95}]').replace('Clamp(Face, 0, 12)', f'Clamp(Face, 0, {len(STYLES)-1})')
+uc = uc.replace('[13]', f'[{len(STYLES)}]').replace('Clamp(Face, 0, 12)', f'Clamp(Face, 0, {len(STYLES)-1})')
 (OUT / 'AAOType.uc').write_text(uc)
 print(f'Generated {len(STYLES)} font atlases, {len(STYLES)*95} glyph metrics and native AAOType.uc:', OUT)

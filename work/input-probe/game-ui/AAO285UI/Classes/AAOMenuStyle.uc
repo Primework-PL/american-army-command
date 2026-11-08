@@ -15,6 +15,10 @@ var int Skin;
 var int Role;
 var string KeyHint;        // tab key shown after the caption ("F1")
 var GUIComponent Target;   // the native component whose OnDraw this object replaces (images, Role 11 / 12)
+var bool bFavorite;        // the bottom bar's Favorite server button (heart icon)
+// Skin 1 scale, set by AAOScore.SetupScale every frame (px per rem; narrow width / short height breakpoints)
+var float RootU;
+var bool bNarrow, bShort;
 
 function Configure(GUIController MenuController, optional GUIStyles Base)
 {
@@ -64,6 +68,8 @@ function bool DrawSurface(Canvas C, eMenuState MenuState, float Left, float Top,
   else if (GetEnum(enum'XInterface.GUI.eMenuState',MenuState) == 'MSAT_Disabled') Palette = 17;
   else if (GetEnum(enum'XInterface.GUI.eMenuState',MenuState) == 'MSAT_Focused' ||
            GetEnum(enum'XInterface.GUI.eMenuState',MenuState) == 'MSAT_Pressed') Palette = 15;
+  // tabs: square bevels glued together (design_8)
+  if (TabControl != None) { if (Palette == 16) Palette = 25; else if (Palette == 15) Palette = 24; else Palette = 23; }
   class'AAOChrome'.static.Draw(C,Palette,Left,Top,Width,Height);
   return true;
  }
@@ -105,8 +111,8 @@ static function string CompactCaption(string Text)
  Text = Repl(Text,Chr(10)," ");
  if (Text == "ADD PLAYER AS BATTLE BUDDY") Text = "ADD BATTLE BUDDY";
  else if (Text == "REMOVE PLAYER AS BATTLE BUDDY") Text = "REMOVE BATTLE BUDDY";
- else if (Text == "ADD SERVER TO FAVORITES") Text = "ADD TO FAVORITES";
- else if (Text == "REMOVE SERVER FROM FAVORITES") Text = "REMOVE FAVORITE";
+ else if (Text == "ADD SERVER TO FAVORITES") Text = "FAVORITE SERVER";
+ else if (Text == "REMOVE SERVER FROM FAVORITES") Text = "IN FAVORITES";
  return Text;
 }
 function bool DrawCaption(Canvas C, eMenuState MenuState, float Left, float Top, float Width, float Height, eTextAlign Align, string Text, eFontScale FontScale)
@@ -126,6 +132,7 @@ function bool DrawCaption(Canvas C, eMenuState MenuState, float Left, float Top,
   if (TabControl != None) { Face = 10; Tracking = 1.68; }
  }
  if (!class'AAOType'.static.Supports(Text)) return false;
+ if (Skin == 1 && default.RootU > 0) return DrawCaptionA(C, MenuState, Left, Top, Width, Height, Align, Text);
  if (Skin == 1)
  {
   Ink = class'Canvas'.static.MakeColor(168,198,156,255);
@@ -153,6 +160,46 @@ function bool DrawCaption(Canvas C, eMenuState MenuState, float Left, float Top,
   if (Skin == 1 && TabControl != None && TabControl.ActiveTab != TabButton) HintInk = class'Canvas'.static.MakeColor(217,177,52,190);
   class'AAOType'.static.Draw(C,KeyHint,X+TW+8,Top+(Height-class'AAOType'.default.LineHeight[HintFace])/2+1,HintFace,HintInk,1.2);
  }
+ return true;
+}
+// Skin 1 caption: Barlow 700 0.9375rem (0.82rem on narrow screens), letter-spacing 0.12em, sage / gold / red,
+// key hint (F1..F4) in Plex Mono 0.6875rem after the tab caption (not on narrow screens), heart on Favorite server.
+function bool DrawCaptionA(Canvas C, eMenuState MenuState, float Left, float Top, float Width, float Height, eTextAlign Align, string Text)
+{
+ local float K, Mul, TW, HW, IW, X, U;
+ local color Ink, HintInk;
+ local bool bOn, bOff;
+ U = default.RootU;
+ K = class'AAOType'.default.Scale;
+ Mul = 1; if (default.bNarrow) Mul = 0.875;
+ bOn = TabControl != None && TabControl.ActiveTab == TabButton;
+ bOff = GetEnum(enum'XInterface.GUI.eMenuState',MenuState) == 'MSAT_Disabled';
+ Ink = class'Canvas'.static.MakeColor(168,198,156,255);
+ if (bOn) Ink = class'Canvas'.static.MakeColor(217,177,52,255);
+ if (bExitAction) Ink = class'Canvas'.static.MakeColor(232,112,95,255);
+ if (bFavorite && Text == "IN FAVORITES") { Ink = class'Canvas'.static.MakeColor(111,135,107,255); bOff = false; }
+ if (bOff) Ink.A = 100;
+ class'AAOType'.default.Scale = U / 19.2 * Mul;
+ TW = class'AAOType'.static.Width(Text, 27, 0.12 * 18);
+ HW = 0;
+ if (KeyHint != "" && !default.bNarrow) HW = U * 0.5 + class'AAOType'.static.Width(KeyHint, 28, 0) * 0.6875 / (13.0 / 19.2) / Mul;
+ IW = 0; if (bFavorite) IW = U * 1.5;
+ X = Left + (Width - TW - HW - IW) / 2;
+ if (bFavorite)
+ {
+  if (Text == "IN FAVORITES") class'AAOIcons'.static.Draw(C, 9, X, Top + (Height - U) / 2, U, U);
+  else class'AAOIcons'.static.Draw(C, 8, X, Top + (Height - U) / 2, U, U);
+  X += IW;
+ }
+ class'AAOType'.static.Draw(C, Text, X, Top + (Height - class'AAOType'.static.LH(27)) / 2, 27, Ink, 0.12 * 18);
+ if (HW > 0)
+ {
+  HintInk = class'Canvas'.static.MakeColor(111,135,107,255);
+  if (bOn) HintInk = class'Canvas'.static.MakeColor(217,177,52,178);
+  class'AAOType'.default.Scale = U / 19.2;
+  class'AAOType'.static.Draw(C, KeyHint, X + TW + U * 0.5, Top + (Height - class'AAOType'.static.LH(28)) / 2, 28, HintInk, 0);
+ }
+ class'AAOType'.default.Scale = K;
  return true;
 }
 defaultproperties
