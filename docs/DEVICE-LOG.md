@@ -3,6 +3,18 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-08 [MAC] 15:55: voice speaking indicators LIVE (radio card on the LEFT, table speaker, AA 2.8.5 title)
+
+- Owner 14:40: "zrob restart ... od lewej mialo byc" -> card moved to the left edge (bee9113), local join test 1920.
+- Deployed from the commit (git show bee9113, NOT the working tree: another session has uncommitted serve-isolated.py /
+  accounts.py edits here): gpu-init-worker.mjs, test-core.mjs, launcher/launcher.js, voice.css, voice.mjs, voice.py,
+  serve-isolated.py (VDS copies were exactly the parent commit's blobs). Backup /root/backup-voice-20261108-154548.
+  Package 49365f3c... via deploy-ingame-ui.sh, backup /root/backup-ingame-ui-20261108-154559.
+- aac-safe-restart aac-launcher --wait at 0 players: launcher + pl1, pl2, DM, score-preview (it was running before, so the
+  script started it again: "AAO285.gg | Dev" is listed - whoever started it should stop it after the test). Served
+  package sha and voice.css checked.
+- Next (owner): voice for the original ArmyOps.exe (P2) - in progress.
+
 ## 2026-11-08 [MAC] 14:30: team voice speaking indicators + "America's Army 2.8.5" title (committed, NOT deployed)
 
 Owner 13:40: speaker lights up next to whoever talks (as in the design), voice is team only, a radio card at the right
