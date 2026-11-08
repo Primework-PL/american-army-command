@@ -3,6 +3,18 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-08 [MAC] 13:15: chat: multi-line messages, 1000 characters, GIF / sticker favourites, picker grid fixed
+
+- Owner 13:04 (screenshot of the picker): tiles cut / overlapping, wants stickers (done before, his tab was a stale page),
+  favourites for a quick pick, and pasted longer text should grow the field and keep its line breaks.
+- Done (a079157): #chatInput is a textarea (grows to 8 lines then scrolls, Enter sends, Shift/Alt+Enter new line,
+  enterkeyhint=send); chat.clean_multiline keeps LF (CRLF/CR normalised, max 2 empty lines in a row, max 20 lines),
+  MAX_LEN 300 -> 1000 for lobby and DMs (match chat and comments unchanged). Favourites: accounts.gifFavs (60, newest
+  first), POST /api/gif/fav {gif, on} through Gifs.clean_fav (provider host rule for url and preview), gifFavs in
+  /api/me; star on every picker tile and in the tools of a GIF message, Favourites tab with its own search. Picker
+  tiles at fixed row heights (118 px, stickers 92 px), picker 420 px. Texts in 8 languages; tests: test-chat (line
+  breaks), test-dm-gif (1000). Deployed 13:10 (backup /root/backup-chat-1310), safe restart done, servers listed.
+
 ## 2026-11-08 [MAC] 13:15: in-game Settings > Video: resolution + Full Screen switch live, Render Device = Direct 3D (browser engine, LIVE); native Windows -> PC
 
 - Owner 11:50: "naprawa rozdzielczości, dalej się buguje"; Settings > Video > Render Device shows nothing ticked; resolution /
