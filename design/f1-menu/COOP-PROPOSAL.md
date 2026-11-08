@@ -61,3 +61,9 @@ Same as classic + objective states in colour (taken green, contested gold, not t
 1. "Mission" instead of "Team" for F3 on co-op: OK?
 2. Place numbers in the co-op table: yes / no?
 3. Should the enemy line show the AI kill count per player (who killed the most AI)? The ENEMY column already does.
+
+## Owner's answers (8 Nov, 20:20)
+
+1. F3 stays "Team" (original name), not "Mission".
+2. No place numbers in the co-op table.
+3. Asked what it means: explained (top AI killer on the "Enemy forces" line, e.g. "Top: zibi 12"); waiting for yes / no.
