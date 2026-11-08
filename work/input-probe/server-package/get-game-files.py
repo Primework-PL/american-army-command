@@ -11,7 +11,7 @@ root on aao285.gg changes; run this again after a server update to get what is n
 Army released free of charge in 2009 plus the AAO285 engine build (startup.wasm and the module data). Python 3.8+,
 nothing to install. Interrupt with Ctrl-C and run again: finished files are kept, half files are resumed.
 """
-import argparse,hashlib,json,os,shutil,sys,threading,time,urllib.request,urllib.error
+import argparse,hashlib,json,os,shutil,sys,threading,time,urllib.request,urllib.error,urllib.parse
 from queue import Queue
 
 DEFAULT_MANIFEST='https://aao285.gg/downloads/server/game-manifest.json'
@@ -33,7 +33,7 @@ def download(url,dest,size,sha,tries=5):
         have=os.path.getsize(part) if os.path.exists(part) else 0
         if have>size:os.remove(part);have=0
         try:
-            if have<size:
+            if have<size or not os.path.exists(part):  # also empty (0-byte) files, else .part never exists
                 req=urllib.request.Request(url,headers={'User-Agent':UA,**({'Range':f'bytes={have}-'} if have else {})})
                 with urllib.request.urlopen(req,timeout=120) as r,open(part,'ab' if have and r.status==206 else 'wb') as f:
                     if have and r.status!=206:have=0
@@ -86,7 +86,9 @@ def main():
         while True:
             try:f,dest=q.get_nowait()
             except Exception:return
-            good=download(base+f['path'],dest,f['size'],f['sha256'])
+            # quote the path: names like "Help/Official U.S. Army Web Site.url" have spaces (http.client refuses them)
+            try:good=download(base+urllib.parse.quote(f['path']),dest,f['size'],f['sha256'])
+            except Exception as e:print(f"\n{f['path']}: {e}",file=sys.stderr);good=False
             with lock:
                 done['n']+=1;done['bytes']+=f['size'] if good else 0;done['fail']+=0 if good else 1
                 el=max(1e-6,time.time()-t0);print(f"\r  {done['n']}/{len(todo)}  {done['bytes']/1e9:.2f}/{need/1e9:.2f} GB  {done['bytes']/el/1e6:.1f} MB/s   {f['path'][:60]:60}",end='',flush=True)

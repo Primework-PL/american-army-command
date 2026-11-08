@@ -3,6 +3,19 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-08 [LAPTOP] Game root downloaded; get-game-files.py fixed (spaces, 0-byte files)
+
+- Owner: get the game files onto the LAPTOP. The MAC's SSH (Remote Login) is off, so they came from the public
+  manifest: `get-game-files.py --dir C:\Users\User\AAO285\game-root` -> 1018 files, 4.23 GB, `--check` 1018 ok.
+- Two bugs in `work/input-probe/server-package/get-game-files.py` (hit every user of the server package, not only
+  Windows): (1) paths with spaces ("Help/Official U.S. Army Web Site.url") were not URL-quoted -> InvalidURL killed
+  the worker thread and the download stalled; (2) 0-byte files (`NML/*/null`, `placeholder.txt`, 2 briefings) never
+  got a `.part` -> FAILED. Fixed in the repo; NOT deployed: the package zip on aao285.gg is rebuilt from the VDS repo
+  copy, so it keeps the old script until the next deploy (owner's OK).
+- Owner wants the MAC's non-git sources (Codex game root, AAC-dev-scratch, AA285-Archiwum) on the LAPTOP too: prompt
+  for the MAC given to the owner (inventory + sizes, secrets listed but not sent, Remote Login for pracaai with the
+  LAPTOP key, LAPTOP pulls over LAN with tar over ssh).
+
 ## 2026-11-08 [LAPTOP] Third device set up; SSH key waits for the VDS
 
 - Owner: this is the third machine, name **LAPTOP** (CLAUDE.md "Devices", PROJECT-CONTEXT section 6, NOW.md "## LAPTOP").
