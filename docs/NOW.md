@@ -19,7 +19,8 @@ Render device shows Direct 3D, then native Windows / Wine notes for the PC. Stat
 
 **08:30 (8 Nov, owner):** "Popraw serwer Coop, zrób testy i diagnostykę: strasznie się zacina, lagi i cofki, idziemy i nas
 cofa nagle." Plan: measure first (VDS load/steal, the Coop unit's slow-frame log, tick gaps, bots count, relay path),
-then fix the cause, then verify with the same numbers. Status: diagnosing.
+then fix the cause, then verify with the same numbers. Status: FIXED and deployed (DEVICE-LOG [MAC] 13:00): guest heap
+O(1), Coop 20 ticks; servers restart when empty. Waits for the owner: a real Coop round with a few players.
 
 **22:45 (7 Nov, owner, voice note on the Tracker look, "w dalszym ciągu nie jestem zadowolony"):** (1) jacket on aao285.gg has no
 action buttons: Report (also for guests) and Share belong in the top-right corner of the ID card, Edit profile for the owner on play;

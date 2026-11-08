@@ -239,6 +239,33 @@ Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or
   skin-root (symlinks fail the launcher's realpath check), runs skin-check.mjs (browser-scoreboard-check + F2/F3/F4
   screenshots, worker log tail on a stop) into skin-shots/<run>/.
 
+## 2026-11-08 [MAC] 13:00: Coop lag ("we walk and get pulled back") - root cause in the guest heap, fixed; Coop 20 ticks
+- Owner (08:30): Coop server stutters, lags, rubber-bands; must be smooth.
+- Diagnosis (production logs, 3 days, aac-game@pl2 SF Snake Plain, 27 NPC soldiers + 7 civilians + BMP + T-62):
+  with a player the server held only 14-20 of 30 ticks/s, 48-65 ms per tick (budget 33 ms), plus stalls: 3-6 s when
+  the two vehicles are created at round start (players start walking -> pulled back), 5.8 s at round end ("Collecting
+  garbage" after EndGame), 100-1000 ms ones in fights. VDS itself idle (load 0.3, no steal).
+- Reproduced on the MAC (local backend + game root, headless Chrome player, `node --cpu-prof` on aa-server.mjs): same
+  3.7 s vehicle stall and 5.7 s GC stall, 31-35 ms ticks. Profile: guest-heap.mjs allocate (14 % self) + release
+  (7.7 %) = ~28 % of all busy CPU and 60 % of the vehicle stall: allocate() did a first-fit linear `findIndex` over an
+  address-sorted free array and release() a `splice` into the middle of it, both O(free ranges) on a fragmented heap.
+- Fix: guest-heap.mjs free list rewritten: free blocks in open-addressing typed-array tables by start (size + bin
+  links) and by end (start), so both neighbours merge in O(1); segregated bins (exact 16 B steps to 4 KB, then 8
+  classes per power of two) + a bitmap of non-empty bins, allocate = exact fit or head of the next larger bin (bounded
+  32-step scan in the own large bin). Same API and stats. test-guest-heap.mjs + -arenas PASS; new
+  test-guest-heap-scale.mjs (200k live blocks, fragmented, churn with realloc, tiling/coalescing checked): 0.82 us/op
+  vs 49.8 us/op with the old heap (60x).
+- Measured on the MAC, same scenario: steady tick 31-35 ms -> 23-24 ms (holds 30/s), vehicle spawn 3.7 s -> 1.5 s,
+  heap functions gone from the profile (idle 24 % -> 36 %). Round-end GC stays ~5.9 s (engine mark-and-sweep of 84k
+  objects in translated code; it happens after EndGame, when nobody walks). The browser client loads the same heap and
+  played the whole session normally.
+- Coop tick rate 30 -> 20 (pl2.env AAC_TICKRATE): the VDS is ~1.6x slower per core than the MAC, so ~38 ms ticks
+  would still overrun 30/s; 20/s (50 ms budget, the UT2004 internet default) keeps it even. Public / DM stay 64.
+- Deployed guest-heap.mjs to the VDS and the US node (tests PASS there); game servers restart through
+  aac-safe-restart --wait (one player on Public at 13:00). The server package rebuilds by itself.
+- Open: the 5.9 s round-end GC (would need engine-side work: native CollectGarbage after EndGame); a real 4-8 player
+  Coop round on production to confirm.
+
 ## 2026-11-07 [MAC] 21:15: HTML editor for announcements, Discord bot process (welcome, roles on join, appeal tickets), roles explained
 - Owner (20:40): approves the announcements, no "Bridge" in the US one, wants an HTML editor for the mails with templates;
   gave `/discord:access group add <#claude> --no-mention` (done: the plugin answers in 🤖│claude without a mention).
