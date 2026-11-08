@@ -692,3 +692,5 @@ tr.jk-open,.hrow.jk-open{cursor:pointer}tr.jk-open:hover td{background:rgba(255,
 .rk-row.rk-pac,.rk-row.rk-ranked,.rk-row.rk-clans,.rk-row.rk-ranks{min-height:44px}
 .pac-intro{padding:14px 2px}
 @media (max-width:760px){.pac-bar{flex-wrap:wrap}.pac-bar .pac-q{width:100%}}
+/* Mode cards (Public / Matchmaking / Deathmatch): K/D coloured by tier, plain number without the chip (owner, 8 Nov 2026). */
+.jk-kv b.kdv{background:none;border-color:transparent;box-shadow:none}

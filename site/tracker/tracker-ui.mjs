@@ -453,18 +453,20 @@ export function createTrackerUI(ctx){
   const tilesO=el('div','jk-tiles');tilesO.append(tile6(fmtN(s.kills),'kills','var(--aac-online)'),tile6(fmtN(s.deaths),'deaths','var(--aac-error-text)'),
    tile6(p.tracked?fmtKD(s.kd):'-','kdLabel',p.tracked&&s.kd!=null?(s.kd<1?'var(--aac-error-text)':s.kd<1.7?'#e8903f':'var(--aac-online)'):''),tile6(fmtN(s.score),'score','var(--aac-gold-text)'),
    tile6(hm((s.hours||0)*3600),'jkTimePlayed'));
-  const kv4=rows=>{const k=el('div','jk-kv');for(const [v,key] of rows){const x=el('div');x.append(el('b','mono',v),i18nEl('span','',key));k.appendChild(x);}return k;};
+  const kv4=rows=>{const k=el('div','jk-kv');for(const [v,key,cls] of rows){const x=el('div');x.append(el('b','mono'+(cls?' '+cls:''),v),i18nEl('span','',key));k.appendChild(x);}return k;};
+  // K/D in the mode cards coloured like everywhere else (owner, 8 Nov 2026): red under 1, green from 2.
+  const kdCls=v=>v==null?'':'kdv '+kdTier(v);
   const pubCard=card('jk-mode','jkPublic',null);
   {const big=el('div','jk-big');const tx=el('div');const hn=el('div','jk-mapn',t('honorN',{n:s.honor.level})+(s.honor.need?' · '+Math.floor(s.honor.percent)+'%':''));hn.title=s.honor.need?t('jkHonorProg',{n:nf(s.honor.toGo),h:s.honor.level+1}):t('jkHonorMax');
    tx.append(el('div','jk-bign',s.rank.name),hn);big.append(insignia(s.rank,52),tx);
-   pubCard.append(big,kv4([[String(s.honor.level),'honor'],[p.tracked?fmtKD(s.kd):'-','kdLabel'],[nf(Math.round(s.hours))+' h','jkHours']]));}
+   pubCard.append(big,kv4([[p.tracked?nf(s.kills):'-','kills'],[p.tracked?fmtKD(s.kd):'-','kdLabel',p.tracked?kdCls(s.kd):''],[nf(Math.round(s.hours))+' h','jkHours']]));}
   const mmCard=card('jk-mode mm','jkMM',el('span','label',rd?.season?.name||''));
   {const big=el('div','jk-big');const tx=el('div');
    if(best){const [mode,r]=best;tx.append(el('div','jk-bign mono',nf(r.elo)),el('div','jk-mapn',t('jkModeLevel',{m:mode,l:r.level})+(r.peak?' · '+t('jkPeak',{n:nf(r.peak)}):'')));big.append(ring(r.level,58),tx);}
    else{tx.append(i18nEl('div','jk-bign sm','jkNoRankedYet'));big.append(ring(0,58),tx);}   // one short line (owner, 6 Nov 2026)
    const mmM=mmR.reduce((a,r)=>a+(r.matches||0),0),mmW=mmR.reduce((a,r)=>a+(r.wins||0),0);
    const mk=((rd?.matches)||[]).reduce((a,m)=>a+(m.kills||0),0),md=((rd?.matches)||[]).reduce((a,m)=>a+(m.deaths||0),0);
-   const k=kv4([[nf(mmM),'tkrMatches'],[mmM?Math.round(100*mmW/mmM)+'%':'-','jkWinRate'],[md||mk?fmtKD(md?mk/md:mk):'-','kdLabel']]);
+   const k=kv4([[nf(mmM),'tkrMatches'],[mmM?Math.round(100*mmW/mmM)+'%':'-','jkWinRate'],[md||mk?fmtKD(md?mk/md:mk):'-','kdLabel',md||mk?kdCls(md?mk/md:mk):'']]);
    mmCard.append(big,k);}
   // Deathmatch (owner, 6 Nov 2026): tracked on its own (stats_api 'ffa'), a third mode card here and its own tab
   const fx=p.ffa,kdCol=v=>v==null?'':v<1?'var(--aac-error-text)':v<1.7?'#e8903f':'var(--aac-online)';
@@ -474,7 +476,7 @@ export function createTrackerUI(ctx){
    if(fx){tx.append(el('div','jk-bign mono',nf(fx.wins)),el('div','jk-mapn',t('jkDmWins')+' · '+nf(fx.matches)+' '+t('tkrMatches').toLowerCase()+' · top 3: '+nf(fx.podiums)));}
    else tx.append(i18nEl('div','jk-bign','jkTabDM'),i18nEl('div','jk-mapn','jkDmNone'));
    big.append(dmIcon(58),tx);
-   dmCard.append(big,kv4([[fx?fmtKD(fx.kd):'-','kdLabel'],[fx?nf(fx.kills):'-','kills'],[fx&&fx.matches?Math.round(100*fx.wins/fx.matches)+'%':'-','jkWinRate']]));}
+   dmCard.append(big,kv4([[fx?nf(fx.kills):'-','kills'],[fx?fmtKD(fx.kd):'-','kdLabel',fx?kdCls(fx.kd):''],[fx&&fx.matches?Math.round(100*fx.wins/fx.matches)+'%':'-','jkWinRate']]));}
   const split=el('div','jk-split three');split.append(pubCard,mmCard,dmCard);
   const latest=card('','jkLatestMedals',linkTab('jkAllMedals','medals'));{const g=el('div','jk-medals jk-medals2');const pick=[...earned].sort((a,b)=>b.tier-a.tier).slice(0,2);if(pick.length)g.append(...pick.map(medalCard));else g.appendChild(emptyEl('noMedalsYet'));latest.appendChild(g);}
   const clanCard=card('','jkClan',null);{const row=el('div','jk-clanrow');if(p.clan){const lg=el('div','jk-clanlogo',p.clan.tag);const tx=el('div');const cn=el('div','jk-clann');{const cf=flag(p.clan.country);if(cf)cn.appendChild(cf);}cn.appendChild(clanLink(p.clan.tag,p.clan.name));tx.append(cn,el('div','jk-mapn','['+p.clan.tag+']'+(p.clan.role?' · '+p.clan.role:'')));row.append(lg,tx);}else row.appendChild(clanLine(p));clanCard.appendChild(row);}
