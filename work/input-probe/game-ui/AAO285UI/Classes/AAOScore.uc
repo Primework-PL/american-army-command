@@ -21,6 +21,7 @@ var array<GUIComponent> Skinned;
 var array<GUIComponent> ImgComp;
 var array<AAOMenuStyle> ImgStyle;
 var AAOMenuStyle JoinedStyle, JoinStyle[2];
+var AAUnitGMCList UnitList;
 var int SkinPass, SkinFrame;
 var bool bStackSkinned;
 var GUITabButton LastActiveTab;
@@ -1416,6 +1417,8 @@ function SkinComponent(GUIComponent C)
  else if (GUIListBase(C) != None)
  {
   Role = 2;
+  // Weapon class: our own row drawing (design_8 PNG 07); clicks, buttons and the slot logic stay the list's own
+  if (AAUnitGMCList(C) != None) { UnitList = AAUnitGMCList(C); UnitList.OnDrawItem = DrawUnitRowA; }
   L = GUIListBase(C);
   if (L.SelectedStyle != None) L.SelectedStyle = MakeSkinStyle(8, L.SelectedStyle);
   if (L.SectionStyle != None) L.SectionStyle = MakeSkinStyle(4, L.SectionStyle);
@@ -2372,6 +2375,72 @@ function UpdateTeamPage()
    else if (!bFull && TS.b_Join[I].MenuState == MSAT_Disabled) TS.b_Join[I].EnableMe();
   }
  }
+}
+// Weapon class slot row: group mark (squad command chevrons / fireteam letter A-D) on the first row of a group,
+// leader + weapon class icons of the slot in our boxes, rank insignia, flag, name and honor of the occupant or
+// "Open slot", "YOUR SLOT" on your own row; the Select / Swap / Pending buttons are the list's own (DrawButtons).
+function DrawUnitRowA(Canvas Canvas, int I, float X, float Y, float W, float HT, bool bSelected, bool bPending)
+{
+ local AAUnitGMCList L;
+ local int G, Pos, Slot;
+ local PlayerReplicationInfo PI, Me;
+ local AGP_PlayerStart PS;
+ local Material Icon;
+ local float CL, CW, RowX, RowW, BS, BX, BY, NX;
+ local string S;
+ local color Ink;
+ L = UnitList;
+ if (L == None || L.Team == None || L.IsSeparator(I)) return;
+ CanvasRef = Canvas;
+ SetupScale(Canvas);
+ Canvas.Style = 1;
+ if (PlayerOwner() != None) Me = PlayerOwner().PlayerReplicationInfo;
+ G = L.GetGroup(I);
+ Pos = L.GetPositionInGroup(G, I);
+ PI = L.Team.GetPlayerRequest(G, Pos);
+ PS = L.Team.GetPlayerStart(G, Pos);
+ RowX = X + L.ActualWidth() * 0.15;
+ RowW = X + W - RowX;
+ if (Pos == 0)
+ {
+  if (G == 0) class'AAOIcons'.static.Draw(Canvas, 0, X + RM(0.5), Y, HT * 1.3, HT * 1.3, RGBA(168,198,156,115), true);
+  else DA(Canvas, Chr(64 + G), X + RM(0.6), Y - HT * 0.15, 20, RGBA(168,198,156,90), HT * 1.5 / LHA(20));
+ }
+ if (PI != None && PI == Me) { Box(Canvas, RowX, Y + 1, RowW, HT - 2, RGBA(217,177,52,41)); OutlineA(Canvas, RowX, Y + 1, RowW, HT - 2, RGBA(217,177,52,153)); }
+ else Box(Canvas, RowX, Y + 1, RowW, HT - 2, RGBA(168,198,156,15));
+ BS = FMin(HT - 4, RM(1.375));
+ BX = RowX + RM(0.4); BY = Y + (HT - BS) / 2;
+ Icon = None; if (PS != None) Icon = L.GetRankIcon(PS);
+ if (Icon != None)
+ {
+  class'AAOChrome'.static.Draw(Canvas, 27, BX, BY, BS, BS);
+  Canvas.DrawColor = RGBA(233,236,239,255); Canvas.SetPos(BX + 2, BY + 2); Canvas.DrawTile(Icon, BS - 4, BS - 4, 0, 0, 32, 32);
+  BX += BS + 3;
+ }
+ Icon = None; if (PS != None) Icon = L.GetClassIcon(PS);
+ if (Icon != None)
+ {
+  class'AAOChrome'.static.Draw(Canvas, 26, BX, BY, BS, BS);
+  Canvas.DrawColor = RGBA(163,195,138,255); Canvas.SetPos(BX + 2, BY + 2); Canvas.DrawTile(Icon, BS - 4, BS - 4, 0, 0, 32, 32);
+  BX += BS + 3;
+ }
+ NX = BX + RM(0.5);
+ if (PI != None)
+ {
+  DrawRankA(Canvas, PI, NX, Y + (HT - RM(1.125)) / 2, RM(1.125)); NX += RM(1.125) + RM(0.4);
+  Slot = CountSlot(PI);
+  if (Slot >= 0 && class'AAOFlags'.static.HasFlag(SharedState.GetCountry(Slot)))
+  { class'AAOFlags'.static.Draw(Canvas, SharedState.GetCountry(Slot), NX, Y + (HT - RM(0.75)) / 2, 255, RM(1.125), RM(0.75)); NX += RM(1.125) + RM(0.4); }
+  Ink = cText; if (PI == Me) Ink = cGold;
+  S = FitA(PI.PlayerName, RowX + RowW - NX - RM(12), 23);
+  DAC(Canvas, S, NX, Y, HT, 23, Ink);
+  NX += WA(S, 23) + RM(0.4);
+  DAC(Canvas, string(PI._iTrust), NX, Y, HT, 25, RGBA(159,199,217,255), 0.86);
+  if (PI == Me) DAR(Canvas, "YOUR SLOT", RowX + RowW - RM(0.75), Y, HT, 22, cGold, 0.92, 0.14);
+ }
+ else DAC(Canvas, "Open slot", NX, Y, HT, 23, RGBA(111,135,107,255));
+ L.GetCellLeftWidth(2, CL, CW);
+ L.DrawButtons(Canvas, PI, I, X, Y, CL, CW);
 }
 // bottom bar surface + "T Say  Y Team say" key hints (hidden on narrow screens like the prototype)
 function DrawFooterA(Canvas C, float X, float Y, float W, float H)
