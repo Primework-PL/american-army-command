@@ -66,4 +66,4 @@ Same as classic + objective states in colour (taken green, contested gold, not t
 
 1. F3 stays "Team" (original name), not "Mission".
 2. No place numbers in the co-op table.
-3. Asked what it means: explained (top AI killer on the "Enemy forces" line, e.g. "Top: zibi 12"); waiting for yes / no.
+3. Top hunter: yes (8 Nov 21:00). Built 8 Nov 22:00 (DEVICE-LOG [MAC] 22:00).

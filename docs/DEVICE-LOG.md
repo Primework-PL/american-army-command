@@ -3,6 +3,19 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-08 [MAC] 22:00: Co-op F1 menu built + tested locally (SF Snake Plain), NOT deployed
+
+- Owner 21:25: "dokoncz te coop". Answers: F3 stays Team (original co-op team page, skinned), no place numbers, Top hunter yes.
+- Found: co-op maps use AAGameMenu.CoOpPanelClasses, so the live Coop server still shows the STOCK score page
+  (Summary / Alpha / Spectators). AAOGameState now sets CoOpPanelClasses[0] = AAO285UI.AAOScore too.
+- Score on co-op: the players' band as classic (no place numbers) + "Enemy forces" panel: Alive / Down this round with a
+  bar, Mission objectives done / total with a gold bar and groups (e.g. "Secure Intel 0 / 1 | Thermite the Stingers 0 / 1
+  | Thermite the Mortars 0 / 1"), Top hunter (most kills) on the strip. Data: coop-state.mjs (AAC_KIND=coop) -> SetCoop /
+  SetCoopObj on AAOGameState (replicated, so native ArmyOps.exe gets it too). Local SFSnakePlain: 27 enemies alive, 0 / 3.
+- Tests: test-coop-state.mjs, test-game-ui-state.mjs; local joins: co-op (F1, F2, F3), classic regression 1280x800.
+- Package c4b8c98c... 24748325 B. Deploy = with the 21:35 menu fixes (same package + aa-server.mjs, game-ui-state.mjs,
+  coop-state.mjs NEW file), on the owner's "wgraj" (the 21:35 ssh attempts were refused by the permission check).
+
 ## 2026-11-08 [MAC] 21:35: deploy of 1eb75d8 (menu fixes) REFUSED twice by the permission check - commands for the owner / PC
 
 - Owner 21:25: "jak zrobisz to dokoncz te coop bo musze wyjsc". Two ssh/scp attempts were refused (auto-mode check), so
