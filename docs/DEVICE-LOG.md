@@ -34,6 +34,13 @@ Owner 13:40: speaker lights up next to whoever talks (as in the design), voice i
   (launcher + worker + test-core + voice.py + serve-isolated.py, backend restart for the rank), package via
   deploy-ingame-ui.sh, aac-safe-restart. Waits for the owner's OK. Native ArmyOps.exe: no voice there yet (P2), so no card.
 
+## 2026-11-08 [MAC] 15:55: friend invitations remembered (LIVE, commit 7398a0e)
+- Owner: after inviting someone the button must grey out and say it waits for acceptance, flipping at once; he could not tell whom he had invited.
+- Steam / Facebook / Discord pattern in the jacket: Add friend (icon) -> Pending (greyed, dashed, clock; click = Cancel invitation dialog) -> Friends (green check); Accept invitation when that player invited you. Optimistic flip, reverted on error.
+- me.friendRequestsSent (derived from the other players' incoming lists, cannot drift) + POST /api/friends/cancel; the Friends window lists sent invitations with Cancel; the Add form refuses a second invite. 10 texts in 8 languages, API test in test-chat-api.py.
+- Verified end to end on a local serve-isolated with throwaway test accounts (Add -> Pending, survives reload, cancel dialog, Accept -> Friends, Sent row + cancel).
+- Deployed by scp (backup /root/backup-friends-1550, md5 = commit), aac-safe-restart aac-launcher --wait, all servers listed.
+
 ## 2026-11-08 [MAC] 14:55: chat DMs show real avatars (LIVE, commit 21604c2)
 - Owner: "w czacie w direct messages ma pokazywac prawdziwe avatary". The conversation list, thread head (new) and staff card used the first letter of the name.
 - New public GET /api/avatar/<name>: the stored picture as image bytes (ETag, 5 min cache) or a 302 to the default soldier avatar; your own picture comes from me.avatar. Test in test-chat-api.py.
