@@ -9,6 +9,10 @@ History belongs in DEVICE-LOG; this file is only "where are we right now" so a c
 
 ## MAC
 
+**8 Nov 20:30 (owner, live screens):** darker backdrop on Team/Map/Server info/Match stats/Help (as F1/F2), no double
+background, 24 slots, briefing lighter, scroll bar, original AA group icons (U.S. Army Active) + AAO285 logo for staff;
+F1/F2 untouched. Status 21:20: done + tested locally (1eb75d8, DEVICE-LOG [MAC] 21:20), waits for "wgraj". Co-op paused.
+
 **8 Nov 20:25 (owner):** Co-op F1 menu: "niech bedzie oryginalnie team, 2 nie, 3 tak". Plan (design/f1-menu/COOP-PROPOSAL.md):
 F3 stays Team; Score: one human band without place numbers + "Enemy forces" line (alive / down / total + Top hunter);
 mission strip (objectives, enemies); server data AIAlive/AITotal/ObjTaken/ObjTotal in AAOGameState from aa-server;

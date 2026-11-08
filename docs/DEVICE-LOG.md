@@ -3,6 +3,30 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-08 [MAC] 21:20: owner's F1 menu fixes built + tested locally (1eb75d8), NOT deployed; Co-op paused
+
+- Owner 20:30 (live screens): Team / Map / Server info / Match stats / Help too light ("zbyt jasne") and "podwojne tlo" in Help
+  and Team; Team shows 8 open slots on a 24 server; briefing text box too dark; no scroll bar; original AA class icons
+  (admins, U.S. Army Active) gone - keep U.S. Army Active, our AAO285 staff icon = our logo (he will send final icons);
+  Score (F1) and Weapon class (F2) must stay as they are.
+- Cause of the "double background": the pages had no page backdrop, so the game world showed through the translucent
+  panels. Fix: the F1 / F2 backdrop (chrome 18 over the page above the footer) on all five pages (Team via its own
+  i_Background, the info pages in DrawInfoPage); Team bands sit inside it, briefing box = F1 row tint + outline, scroll
+  bar visible.
+- Slots: the game ran MaxPlayers=16 (ini) while the list says 24 -> TeamMax 8. aa-server sets the game's MaxPlayers to the
+  listed number (24, or ?MaxPlayers= of --options) every 2 s (map changes reload the ini); MaxTeamSize 13 stays.
+- Group icons: AATeamList.Group[PRI._Group] (stock T_AA2_UI) drawn in the class cell + spectator chips (FinalBlend
+  alpha; 25..50 = our rank textures are skipped). Live servers: AAC_BADGE_GROUPS=dev=1,owner=1,rank=0 (owner/devs show
+  the stock Dev Team icon). Staff tier mark = AAO285 logo (icon 10). Help lists both.
+- DM Join subtitle drew black boxes (the "·" is not in the face): replaced with "|".
+- Local tests (MAC disk was full: 51 GB of old throwaway Chrome test profiles in skin-shots/*/profile removed): classic
+  1280x800 all tabs, U.S. Army Active test with AAC_BADGE_GROUPS=rank=5, DM. Package 8168bbdc... 24,738,342 B.
+- Deploy waits for the owner's "wgraj": code aa-server.mjs + package + safe restart (MaxPlayers change: test on Dev first).
+- Co-op (paused for this): probe on SFSnakePlain - NPCs have no PRI; enemies = NPCGrunt/NCO/Commando/MortarSpotter
+  controllers (civilians NPCBaseCivilianController, vehicles NPCBasePreCrewedVehicleController excluded; iNPCTeamID is 2
+  for all, so class decides); they spawn in waves (Grunt 11 -> 14) and die to friendly CROWS vehicles too; objectives =
+  AGP_Objective (bRequiredToWin, AccomplishedBy 255 = open, HUDLetter groups, AttackDescription). Human team = 0.
+
 ## 2026-11-08 [PC2] 20:55: V key (push-to-talk) in ArmyOps.exe tested END TO END with 0.3.7 on Public - works
 
 Owner: "dokoncz ta przebudowe helpera ... chodzi o klawisz v", "uruchom w trybie testowym". Installed app 0.3.7 started with
