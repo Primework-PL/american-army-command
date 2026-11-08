@@ -2,7 +2,7 @@
 //   window.aao285Desktop = {version, platform, isDesktop:true, info(), toggleFullscreen(), setFullscreen(on),
 //                           openGameFiles(), onFullscreen(cb),
 //                           gate({signedIn,name}), gameFilesReady(), onFilesReady(cb),
-//                           native, playNative(o), closeNative(), onNative(cb)}
+//                           native, playNative(o), closeNative(), onNative(cb), onPtt(cb)}
 // Play gate: the page reports its sign-in state with gate() and calls gameFilesReady() before every game start;
 // {ready:false} means the game files are not all installed (the page then opens Game Files instead of the game).
 // It also marks <html data-desktop="1"> so the page's CSS can tell (nothing in the web launcher depends on it).
@@ -49,6 +49,8 @@ contextBridge.exposeInMainWorld('aao285Desktop',{
  setEngine:v=>ipcRenderer.invoke('desktop:set-engine',v==='builtin'?'builtin':'original'),
  onEngine:cb=>{if(typeof cb!=='function')return ()=>{};const f=(e,s)=>{try{cb(s);}catch{}};ipcRenderer.on('desktop:engine',f);return ()=>ipcRenderer.removeListener('desktop:engine',f);},
  onNative:cb=>{if(typeof cb==='function')nativeListeners.add(cb);return ()=>nativeListeners.delete(cb);},
+ // team voice push-to-talk while the original game is in front: cb(true) key down, cb(false) up
+ onPtt:cb=>{if(typeof cb!=='function')return ()=>{};const f=(e,on)=>{try{cb(!!on);}catch{}};ipcRenderer.on('desktop:ptt',f);return ()=>ipcRenderer.removeListener('desktop:ptt',f);},
 });
 const mark=()=>{if(document.documentElement)document.documentElement.dataset.desktop='1';};
 mark();window.addEventListener('DOMContentLoaded',mark);

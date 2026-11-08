@@ -41,11 +41,15 @@ var bool bFreeForAll;
 // players per team the server allows (GameInfo.MaxPlayers / 2): the Team tab's "x / max players" and "Team full"
 var int TeamMax;
 var float NextTextureClear;
+// Team voice (owner, 8 Nov 2026): PlayerID + 1 of everyone talking now, both teams (clients draw only their own team),
+// written by aa-server from /api/voice/talking; read by AAOScore (table speaker) and AAOVoiceHud (radio card).
+var int SpeakIds[16];
+var bool bVoiceHudChecked;
 
 replication
 {
  reliable if (Role == ROLE_Authority)
-  Players, Events, LastEvent, ServerClock, bFreeForAll, TeamMax;
+  Players, Events, LastEvent, ServerClock, bFreeForAll, TeamMax, SpeakIds;
 }
 
 // Register the Score panel from the replicated package, including original native clients.
@@ -223,10 +227,27 @@ function AddKill(string KillerName, string VictimName, string Weapon, int Killer
 // UActorChannel::ReceivedBunch drops 29 of 30 weapon property bunches while Level.Client (the local PRI) has a Texture,
 // and PRIs spawn with LevelInfo.DefaultTexture, so the rifle stays in WaitingForReplication (DEVICE-LOG [MAC] 7 Nov 09:40).
 // Texture is only the editor icon of a PRI: cleared on every PRI the client knows, four times a second.
+// The radio card (AAOVoiceHud) on this client: added once to the local Player (kept across maps, so look first).
+simulated function AddVoiceHud()
+{
+ local PlayerController PC;
+ local int I;
+ foreach DynamicActors(class'PlayerController', PC)
+ {
+  if (Viewport(PC.Player) == None || PC.Player.InteractionMaster == None) continue;
+  bVoiceHudChecked = true;
+  for (I = 0; I < PC.Player.LocalInteractions.Length; I++)
+   if (AAOVoiceHud(PC.Player.LocalInteractions[I]) != None) { AAOVoiceHud(PC.Player.LocalInteractions[I]).GS = self; return; }
+  if (PC.Player.InteractionMaster.AddInteraction("AAO285UI.AAOVoiceHud", PC.Player) == None) Log("AAO285 UI: voice card not added");
+  return;
+ }
+}
+
 simulated function Tick(float Delta)
 {
  local PlayerReplicationInfo P;
  if (Role == ROLE_Authority) ServerClock = Level.TimeSeconds;
+ if (Level.NetMode == NM_Client && !bVoiceHudChecked) AddVoiceHud();
  if (Level.NetMode != NM_Client || Level.TimeSeconds < NextTextureClear) return;
  NextTextureClear = Level.TimeSeconds + 0.25;
  foreach DynamicActors(class'PlayerReplicationInfo', P)

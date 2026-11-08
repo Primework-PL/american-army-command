@@ -38,6 +38,11 @@ export function initVoice(x){
   for(const p of ps){if(mutedNames.has(String(meta(p).name||p.name||'').toLowerCase()))continue;const r=row(p);r.classList.add('on');r.style.setProperty('--lvl',String(Math.min(1,(p.audioLevel||0)*4+.3)));clearTimeout(fadeTimers.get(p.identity));}
   for(const [id,r] of speaking){if(now.has(id))continue;if(fadeTimers.has(id))continue;
    fadeTimers.set(id,setTimeout(()=>{r.classList.remove('on');r.classList.add('out');setTimeout(()=>{r.remove();speaking.delete(id);fadeTimers.delete(id);},300);},SHOW_MS));}}
+ // own talking state for the game server (native ArmyOps.exe players see the speaker / radio card from it): sent on
+ // change and repeated every 3 s while talking (the backend forgets a report after 6 s)
+ let talkOn=false,talkTimer=0;
+ function sendTalk(on){if(!address)return;api('voice/talking',{server:address,on}).catch(()=>{});}
+ function setTalk(on){on=!!on;if(on===talkOn)return;talkOn=on;clearInterval(talkTimer);talkTimer=0;sendTalk(on);if(on)talkTimer=setInterval(()=>sendTalk(true),3000);}
  function clearRows(){try{x.onSpeaking?.([]);}catch{}for(const tm of fadeTimers.values())clearTimeout(tm);fadeTimers.clear();for(const r of speaking.values())r.remove();speaking.clear();}
  // --- which server, which team (the roster the game server sends every 2 s, as the kill feed does)
  async function resolve(){const a=x.address?.();if(a)return a;const n=key(x.native?.());if(!n)return '';
@@ -54,6 +59,7 @@ export function initVoice(x){
   r.on(LK.RoomEvent.TrackSubscribed,(track,pub,participant)=>{if(track.kind!=='audio')return;const a=track.attach();a.dataset.sid=track.sid;a.dataset.who=String(meta(participant).name||participant?.identity||'').toLowerCase();a.muted=mutedNames.has(a.dataset.who);audioBox.appendChild(a);const sink=x.sink?.();if(sink&&a.setSinkId)a.setSinkId(sink).catch(()=>{});});
   r.on(LK.RoomEvent.TrackUnsubscribed,(track)=>{if(track.kind==='audio')track.detach().forEach(e=>e.remove());});
   r.on(LK.RoomEvent.ActiveSpeakersChanged,onSpeakers);
+  r.localParticipant.on(LK.ParticipantEvent.IsSpeakingChanged,sp=>{if(room===r)setTalk(sp);});
   r.on(LK.RoomEvent.Disconnected,()=>{if(room===r){room=null;mic=null;clearRows();if(state!=='off')setState('joining');}});
   await r.connect(tok.url,tok.token);room=r;address=addr;team=tm;canTalk=!!tok.canTalk;expires=tok.expires||0;
   if(!canTalk)return setState('staffmute');
@@ -63,7 +69,7 @@ export function initVoice(x){
  function applyMic(){if(!room||!canTalk)return;if(!mic?.track){setState('denied');return;}
   const open=mode()==='open'||down;if(open)mic.track.unmute().catch(()=>{});else mic.track.mute().catch(()=>{});
   setState(mode()==='open'?'open':down?'talking':'hold');}
- async function disconnect(){tick&&clearInterval(tick);tick=0;const r=room;room=null;mic=null;down=false;clearRows();if(r)try{await r.disconnect();}catch{}
+ async function disconnect(){setTalk(false);tick&&clearInterval(tick);tick=0;const r=room;room=null;mic=null;down=false;clearRows();if(r)try{await r.disconnect();}catch{}
   if(audioBox)audioBox.replaceChildren();setState(x.inGame?.()&&mode()!=='off'?'idle':'off');}
  // --- the loop: every 2 s while the player is in a game with voice on
  async function step(){if(busy)return;busy=true;try{
@@ -82,6 +88,8 @@ export function initVoice(x){
  document.addEventListener('keydown',ev=>{if(ev.code!==KEY||ev.repeat||typing()||!room||mode()!=='ptt')return;down=true;applyMic();});
  document.addEventListener('keyup',ev=>{if(ev.code!==KEY||!down)return;down=false;applyMic();});
  window.addEventListener('blur',()=>{if(down){down=false;applyMic();}});
+ // desktop app with the original ArmyOps.exe in front: the helper reports V down / up (desktop/native/aao285-run.cs --ptt)
+ try{window.aao285Desktop?.onPtt?.(on=>{if(!room||mode()!=='ptt'||on===down)return;down=on;applyMic();});}catch{}
  // Score page card "Mute voice": this client stops hearing that player for the match (the game's own 'mute' is admin-only).
  const mutedNames=new Set();
  function setPlayerMuted(name,on){const k=String(name||'').toLowerCase();if(!k)return;if(on)mutedNames.add(k);else mutedNames.delete(k);for(const a of audioBox?.querySelectorAll?.('audio')||[])if(a.dataset.who===k)a.muted=on;}

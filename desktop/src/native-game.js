@@ -22,6 +22,9 @@ function setSectionKey(text,section,key,value){
 }
 
 class NativeGame extends EventEmitter{
+ // an older aao285-run.exe passes unknown options on to ArmyOps.exe: --ptt only for a helper built with it
+ // (.NET keeps string literals as UTF-16)
+ helperHasPtt(){if(this._ptt===undefined){try{this._ptt=fs.readFileSync(this.helper).includes(Buffer.from('--ptt','utf16le'));}catch{this._ptt=false;}}return this._ptt;}
  // check(files, stage) -> {violations, fixed} from the server's settings policy (or null when it can't be reached)
  // runner (macOS, mac-native.js): {available(system), spawn(helper,[system,url],opts), close(force,stage)}; none = Windows
  constructor({gameDir,helper,log,check,runner}){super();this.gameDir=gameDir;this.helper=helper;this.runner=runner||null;this.log=log||(()=>{});this.check=check||(async()=>null);this.proc=null;this.state='idle';this.info=null;}
@@ -90,9 +93,11 @@ class NativeGame extends EventEmitter{
   const opts={cwd:this.system,windowsHide:true,stdio:['ignore','pipe','pipe']};this.crashed=false;
   // Deathmatch / FFA servers (name with "Deathmatch" or "FFA"): aao285-run.exe --ffa makes every other player an enemy
   // --borderless: the launcher's display mode "Borderless" (settings.flags.borderless; owner 6 Nov 2026, OWNER-TASKS 34)
-  const helperArgs=[this.system,...(kind==='server'&&/deathmatch|\bffa\b/i.test(String(label||''))?['--ffa']:[]),...(settings&&settings.flags&&settings.flags.borderless?['--borderless']:[]),url];
+  const helperArgs=[this.system,...(kind==='server'&&/deathmatch|\bffa\b/i.test(String(label||''))?['--ffa']:[]),...(settings&&settings.flags&&settings.flags.borderless?['--borderless']:[]),
+   // team voice push-to-talk (V = 0x56): the helper reports that key's down / up while the game window is in front
+   ...(this.helperHasPtt()?['--ptt','86']:[]),url];
   const p=this.proc=this.runner?this.runner.spawn(this.helper,helperArgs,opts):spawn(this.helper,helperArgs,opts);
-  p.stdout.on('data',d=>String(d).split(/\r?\n/).filter(Boolean).forEach(l=>this.log('[run]',l)));
+  p.stdout.on('data',d=>String(d).split(/\r?\n/).filter(Boolean).forEach(l=>{const m=/^PTT ([01])$/.exec(l.trim());if(m)return this.emit('ptt',m[1]==='1');this.log('[run]',l);}));
   p.stderr.on('data',d=>this.log('[run err]',String(d).trim()));
   p.on('error',e=>{this.log('native game: helper failed',String(e));this.proc=null;this._stopWatch();this._set('failed',{error:'start'});});
   p.on('exit',async code=>{this.proc=null;this._stopWatch();const s=this.state;

@@ -2360,6 +2360,7 @@ function gameSessionMessage({data}){gameWatch.lastMsg=Date.now();if(!data||gameL
  // Native Settings remains inside the original game; do not intercept it with launcher UI.
  if(data.status==='GAME_SETTINGS')return;
  if(data.status==='MENU_ACTION'){menuAction(String(data.request||''));return;}
+ if(data.status==='VOICE_HUD'){$('.game-stage')?.classList.toggle('vhud-ingame',!!data.on);return;}
  if(data.status==='GUI_PAGE'){nativeMenuOpen=!!data.page;touchUI?.setMenu(nativeMenuOpen);if(nativeMenuOpen&&document.pointerLockElement===screen)document.exitPointerLock();return;}
  if(data.status==='LOG'){const m=/^Browse: Entry\.aao\?(disconnect|failed|closed)/i.exec(data.line);if(m&&serverSession()&&!(m[1].toLowerCase()==='closed'&&inServerTravel())){
   // Disconnect: the engine has left the server and shows its own main menu - the game keeps running there (Exit Game

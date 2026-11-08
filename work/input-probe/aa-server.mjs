@@ -124,6 +124,12 @@ if(mapVote)log('map vote on (maplist / votemap / yes)');
 // every player chat line from the game's own chat log.
 // AAC_KILL_FEED=0 turns the kill events off (the chat line stays).
 const gameUI=process.env.AAC_GAME_UI==='1'?createGameUIState({getSession:()=>session,levelObject:o=>levelObject(o)/* shared filter below: Entry, defaults, destroyed actors */,log,freeForAll:process.env.AAC_FFA==='1'}):null;
+// Team voice (owner, 8 Nov 2026): who talks on this server, from the launcher backend (every client reports its own
+// push-to-talk there), into AAOGameState.SpeakIds so the original ArmyOps.exe shows the speaker and the radio card too.
+if(gameUI&&serverKey){const base=(process.env.AAC_TRACKER_URL||'http://127.0.0.1:8767/api/tracker').replace(/\/api\/tracker\/?$/,'');let busy=false;
+ setInterval(async()=>{if(busy||!session)return;busy=true;
+  try{const r=await fetch(base+'/api/voice/talking?server='+encodeURIComponent(address),{headers:{'X-Tracker-Key':serverKey},signal:AbortSignal.timeout(2000)});
+   if(r.ok)gameUI.setTalking((await r.json()).names||[]);}catch{}finally{busy=false;}},300).unref?.();}
 // Free-for-all (ffa-mode.mjs, AAC_FFA=1): instant respawn etc. on the stock team mode.
 const ffa=ffaOn()?createFFA({getSession:()=>session,levelObject:o=>levelObject(o)/* shared filter below: Entry, defaults, destroyed actors */,log,
  settingsDir:(()=>{const f=settingsPathOf();return f?path.dirname(f):'';})(),mapName:()=>String(typeof liveMap!=='undefined'&&liveMap||map),say:t=>broadcast(t)}):null;

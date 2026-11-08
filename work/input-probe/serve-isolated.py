@@ -19,7 +19,7 @@ from gif import Gifs,GifError
 from clans import Clans,ClanError
 from bugs import Bugs,BugError,STATUSES as BUG_STATUSES
 from suggestions import Suggestions,SuggestionError
-from voice import Voice,VoiceError
+from voice import Voice,VoiceError,Talking
 from mail import Mail,MailError
 from mail_flows import Flows
 from comments import Comments,CommentError
@@ -69,7 +69,7 @@ BUGS=Bugs(DATA/'aa-bugs.json');ADMIN.bugs=BUGS
 # Suggestions (suggestions.py, aa-suggestions.json): "Suggest a change" on the launcher's right edge, votes, staff answers.
 IDEAS=Suggestions(DATA/'aa-suggestions.json');ADMIN.ideas=IDEAS
 # Team voice (voice.py, docs/VOICE-PLAN.md): tokens for the LiveKit SFU; keys in /etc/aac/voice.env
-VOICE=Voice()
+VOICE=Voice();TALKING=Talking()
 # Email (mail.py, mail_flows.py, docs/MAIL.md): templates, automations, the admin@ inbox; Mail in the admin console.
 MAIL=Mail(DATA,ACCOUNTS);COMMENTS=Comments(str(DATA/'aa-comments.json'),ACCOUNTS)
 FLOWS=Flows(MAIL,ACCOUNTS,STATS);TRACKER.on_progress=FLOWS.progress;ADMIN.mail=MAIL;ADMIN.flows=FLOWS
@@ -500,6 +500,12 @@ class Handler(SimpleHTTPRequestHandler):
    if method=='GET' and path=='/api/region/status':
     if not self._server_key_ok() and self._ip() not in ('127.0.0.1','::1'):return self._json(403,{'error':'forbidden'})
     return self._json(200,{'regions':REGIONS.status()})
+   if method=='GET' and path=='/api/voice/talking':
+    # For our own game servers (tracker key): names talking now on that server (voice.Talking), replicated in-game.
+    key=self.headers.get('X-Tracker-Key','')
+    if not TRACKER_KEY or not hmac.compare_digest(key,TRACKER_KEY):return self._json(403,{'error':'forbidden'})
+    q=dict(urllib.parse.parse_qsl(urllib.parse.urlsplit(self.path).query))
+    return self._json(200,{'names':TALKING.names(str(q.get('server') or ''))})
    if method=='GET' and path=='/api/game/identity':
     # For our own game servers only (official key): which launcher account holds a player's virtual address, and
     # whether that account is server admin (staff from Game Admin up), so staff are logged in as admin on join.
@@ -562,6 +568,15 @@ class Handler(SimpleHTTPRequestHandler):
    if path=='/api/bugs' or path.startswith('/api/bugs/'):return self._bugs(method,path,t)
    if path=='/api/ideas' or path.startswith('/api/ideas/'):return self._ideas(method,path,t)
    if path=='/api/staff/review':return self._staff_review(method,t)
+   if path=='/api/voice/talking':
+    if method!='POST':return self._json(405,{'error':'Method not allowed'})
+    if cross_site(self.headers):return self._json(403,{'error':'Cross-site request refused'})
+    u=ACCOUNTS.user(t);b=self._body();addr=str(b.get('server') or '').replace('srv:','')
+    srv=next((x for x in RELAY.server_list() if x.get('address')==addr),None)
+    if not srv:return self._json(404,{'error':'That server is not online'})
+    if ACCOUNTS.active_mute(u):return self._json(403,{'error':'Voice muted'})
+    try:return self._json(200,TALKING.report(u,addr,srv.get('roster') or [],bool(b.get('on'))))
+    except VoiceError as e:return self._json(e.status,{'error':str(e)})
    if path=='/api/voice/token':
     if method!='POST':return self._json(405,{'error':'Method not allowed'})
     if cross_site(self.headers):return self._json(403,{'error':'Cross-site request refused'})

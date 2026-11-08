@@ -55,3 +55,29 @@ class Voice:
                 'video':{'room':room,'roomJoin':True,'canPublish':not muted,'canSubscribe':True,'canPublishData':False,
                          'canPublishSources':['microphone'],'canUpdateOwnMetadata':False}}
         return {'url':self.url,'token':sign(claims,self.secret),'room':room,'team':team,'canTalk':not muted,'expires':now+TTL}
+
+
+class Talking:
+    """Who is talking right now on each game server (owner, 8 Nov 2026: speaker + radio card in the original ArmyOps.exe).
+    Every client reports only its OWN push-to-talk / voice-activity state (POST /api/voice/talking, session account,
+    must be on that server's roster in a team); the game server polls the names (GET, tracker key) and replicates them to
+    all clients (AAOGameState.SpeakIds). A report lives HOLD seconds: clients repeat it while talking, so a closed tab or
+    a lost 'off' clears itself."""
+    HOLD=6.0
+
+    def __init__(self,clock=time.time):
+        self.clock=clock;self.by={}   # address -> {name lower: (name, until)}
+
+    def report(self,user,address,roster,on):
+        name=str(user.get('username') or '')
+        row=next((r for r in (roster or []) if str(r.get('name','')).lower()==name.lower()),None)
+        if not row or row.get('team') not in (0,1):raise VoiceError(403,'Not in a team on this server')
+        m=self.by.setdefault(address,{})
+        if on:m[name.lower()]=(name,self.clock()+self.HOLD)
+        else:m.pop(name.lower(),None)
+        return {'ok':True}
+
+    def names(self,address):
+        now=self.clock();m=self.by.get(address) or {}
+        for k in [k for k,(_,until) in m.items() if until<now]:m.pop(k,None)
+        return sorted(n for n,_ in m.values())[:16]

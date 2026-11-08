@@ -105,13 +105,16 @@ function watchMenuAction(session){const now=performance.now();if(!scoreTab.done|
   if(n!==last){menuAction.serial.set(o.address,n);if(last&&o.values.ActionRequest)self.postMessage({status:'MENU_ACTION',request:String(o.values.ActionRequest)});}}}catch{}}
 // Team voice (owner, 8 Nov 2026): the launcher sends the names of the team mates talking now (LiveKit active speakers,
 // voice.mjs); their PlayerID + 1 go into AAOScore.SpeakIds so the Score table lights the speaker next to the name.
-const speakWatch={names:[],next:0,last:''};
-function watchSpeaking(session){const now=performance.now();if(!session.liveObjects||!session.writeProperty||now<speakWatch.next)return;
- if(!speakWatch.names.length&&speakWatch.last==='')return;speakWatch.next=now+400;
+const speakWatch={names:[],next:0,last:'',hudNext:0,hud:false};
+function watchSpeaking(session){const now=performance.now();if(!session.liveObjects||!session.writeProperty)return;
+ // the game's own radio card (AAOVoiceHud, AAOGameState adds it): the page hides its HTML card while it is there
+ if(now>=speakWatch.hudNext){speakWatch.hudNext=now+2000;let on=false;try{on=(session.liveObjects('AAOVoiceHud',[])||[]).some(o=>!/\.Default__/.test(o.path));}catch{}
+  if(on!==speakWatch.hud){speakWatch.hud=on;speakWatch.last='?';self.postMessage({status:'VOICE_HUD',on});}}
+ if(now<speakWatch.next||(!speakWatch.names.length&&speakWatch.last===''))return;speakWatch.next=now+400;
  try{const ids=[];if(speakWatch.names.length)for(const o of session.liveObjects('PlayerReplicationInfo',['PlayerName','PlayerID'])||[]){if(/^Entry\./i.test(o.path)||/\.Default__/.test(o.path))continue;
    if(speakWatch.names.includes(String(o.values?.PlayerName||'').toLowerCase())&&ids.length<16)ids.push((o.values.PlayerID|0)+1);}
   const key=ids.join(','),all=[...ids,...Array(16-ids.length).fill(0)];
-  for(const o of session.liveObjects('AAOScore',[])||[])if(!/\.Default__/.test(o.path))session.writeProperty(o.address,'SpeakIds',all);
+  for(const c of ['AAOScore','AAOVoiceHud'])for(const o of session.liveObjects(c,[])||[])if(!/\.Default__/.test(o.path))session.writeProperty(o.address,c==='AAOScore'?'SpeakIds':'LocalIds',all);
   speakWatch.last=key;}catch{}}
 // Weapon replication on this client (MAC, 7 Nov 2026, DEVICE-LOG [MAC] 09:xx): Engine.dll's UActorChannel::ReceivedBunch
 // discards 29 of 30 property bunches of any Weapon actor on a network client when Level.Client (the local

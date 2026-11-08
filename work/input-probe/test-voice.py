@@ -22,4 +22,10 @@ assert dec(V.token(u,'10.88.0.7',roster,muted=True)['token'].split('.')[1])['vid
 err(403,V.token,{'id':'x','username':'Spec'},'10.88.0.7',roster)   # spectator
 err(403,V.token,{'id':'y','username':'Ghost'},'10.88.0.7',roster)  # not on the server
 err(503,Voice('','',None).token,u,'10.88.0.7',roster)               # not set up
-print('PASS voice: signed HS256 token for the own team room, metadata (+ rank), muted = listen only, spectators / absent players refused, off without keys')
+from voice import Talking
+clock=[100.0];T=Talking(clock=lambda:clock[0])
+T.report({'username':'Zibi'},'10.88.0.7',roster,True);assert T.names('10.88.0.7')==['Zibi'] and T.names('10.88.0.8')==[]
+err(403,T.report,{'username':'Spec'},'10.88.0.7',roster,True)                 # spectators cannot light the radio
+clock[0]+=7;assert T.names('10.88.0.7')==[]                                    # expires without a repeat
+T.report({'username':'Zibi'},'10.88.0.7',roster,True);T.report({'username':'Zibi'},'10.88.0.7',roster,False);assert T.names('10.88.0.7')==[]
+print('PASS voice: signed HS256 token for the own team room, metadata (+ rank), muted = listen only, spectators / absent players refused, off without keys; talking reports (own team only, expire after 6 s)')

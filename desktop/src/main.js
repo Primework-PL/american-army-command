@@ -256,6 +256,8 @@ function setupSession(){
  nativeGame.on('state',s=>{if(s.state==='closed'&&macRuntime.supported()&&(s.crash||(s.code&&!s.reason)))offerBuiltin(s);});
  // CS2-style scoreboard over the original game (score-overlay.js): F1 while it is on a server. Off unless
  // --score-overlay: the owner wants the scoreboard inside the game, not over it (5 Nov; MAC builds the in-game one).
+ // team voice push-to-talk from the native helper (V held while ArmyOps.exe is in front) -> the launcher page (voice.mjs)
+ nativeGame.on('ptt',on=>{try{if(win&&!win.isDestroyed())win.webContents.send('desktop:ptt',!!on);}catch{}});
  if(config.flag('score-overlay')){scoreOverlay=new ScoreOverlay({origin:APP_ORIGIN,log,preload:path.join(__dirname,'preload-overlay.js'),system:()=>nativeGame.system});
  nativeGame.on('state',s=>{if(s.state==='joined'&&nativeGame.info?.kind==='server')scoreOverlay.attach(nativeGame.info.host,nativeGame.info.port);
   if(s.state==='closed'||s.state==='failed')scoreOverlay.detach();});

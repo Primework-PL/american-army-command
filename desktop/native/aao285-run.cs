@@ -62,6 +62,7 @@ static class Run{
    SetWindowLong(h,GWL_EXSTYLE,GetWindowLong(h,GWL_EXSTYLE)&~(WS_EX_DLGMODALFRAME|WS_EX_CLIENTEDGE|WS_EX_STATICEDGE));
    SetWindowPos(h,IntPtr.Zero,0,0,sw,sh,SWP_FRAMECHANGED|SWP_SHOWWINDOW|SWP_NOZORDER);done++;Log("borderless window "+sw+"x"+sh+(done>1?" (again)":""));}}
  [DllImport("kernel32")] static extern bool CloseHandle(IntPtr h);
+ [DllImport("user32")] static extern short GetAsyncKeyState(int vk);
  [DllImport("kernel32")] static extern uint WaitForSingleObject(IntPtr h,uint ms);
  [DllImport("kernel32")] static extern bool GetExitCodeProcess(IntPtr h,out uint c);
  [DllImport("kernel32",SetLastError=true)] static extern bool VirtualProtectEx(IntPtr h,IntPtr a,UIntPtr n,uint prot,out uint old);
@@ -185,11 +186,15 @@ static class Run{
 
  static int Main(string[] args){
   if(args.Length==1&&args[0]=="--modes")return PrintModes();
-  if(args.Length<1||!File.Exists(Path.Combine(args[0],"ArmyOps.exe"))){Console.Error.WriteLine("usage: aao285-run.exe <System folder> [--ffa] [--borderless] [ArmyOps.exe arguments]  |  aao285-run.exe --modes");return 2;}
+  if(args.Length<1||!File.Exists(Path.Combine(args[0],"ArmyOps.exe"))){Console.Error.WriteLine("usage: aao285-run.exe <System folder> [--ffa] [--borderless] [--ptt <vk>] [ArmyOps.exe arguments]  |  aao285-run.exe --modes");return 2;}
   string sys=Path.GetFullPath(args[0]);string exe=Path.Combine(sys,"ArmyOps.exe");
   // --ffa (the desktop app adds it for Deathmatch / FFA servers): every other player is an enemy on this client
   // --borderless (launcher display mode "Borderless"): the game's window without a frame over the whole screen
-  var rest=new List<string>();bool ffa=false,borderless=false;for(int i=1;i<args.Length;i++){if(args[i]=="--ffa"){ffa=true;continue;}if(args[i]=="--borderless"){borderless=true;continue;}rest.Add(args[i]);}
+  // --ptt <virtual key> (team voice push-to-talk, owner 8 Nov 2026): prints "PTT 1" / "PTT 0" when that ONE key goes down /
+  // up while the game window is in front; the app opens the microphone of the launcher page (voice.mjs). Polled with
+  // GetAsyncKeyState every 15 ms: no keyboard hook, no other key is ever read, nothing is read while another window is active.
+  var rest=new List<string>();bool ffa=false,borderless=false;int pttVk=0;for(int i=1;i<args.Length;i++){if(args[i]=="--ffa"){ffa=true;continue;}if(args[i]=="--borderless"){borderless=true;continue;}
+   if(args[i]=="--ptt"&&i+1<args.Length){int v;if(int.TryParse(args[i+1],out v)&&v>0&&v<256)pttVk=v;i++;continue;}rest.Add(args[i]);}
   uint rvaReset=ExportRva(Path.Combine(sys,"Core.dll"),"?G_AGPResetFlagsMask@@3KA"),rvaFlags=ExportRva(Path.Combine(sys,"Core.dll"),"?G_AGPFlags@@3KA"),rvaFlags4=ExportRva(Path.Combine(sys,"Core.dll"),"?G_AGPFlags4@@3KA");
   uint rvaAuto=ExportRva(Path.Combine(sys,"Core.dll"),"?G_AGP_UserHasAutoLoggedInOnce@@3KA");
   bool autoLogged=Environment.GetEnvironmentVariable("AAO285_AUTOLOGGED")=="1";
@@ -235,6 +240,10 @@ static class Run{
   {IntPtr hp=pi.hp;var t=new System.Threading.Thread(()=>{if(Off("busy")){Log("busy refusals patch OFF (AAO285_HELPER_OFF)");return;}for(int i=0;i<60;i++){System.Threading.Thread.Sleep(2000);if(WaitForSingleObject(hp,0)==0)return;
     int n=GrenadeRule(hp);if(n>0){Log("busy refusals removed ("+n+" script blocks patched)");return;}}Log("busy refusals not found in 2 min");});
    t.IsBackground=true;t.Start();
+   if(pttVk>0){uint pidP=(uint)pi.pid;int vk=pttVk;var tp=new System.Threading.Thread(()=>{bool was=false;
+     while(WaitForSingleObject(hp,15)!=0){uint fp=0;IntPtr fw=GetForegroundWindow();if(fw!=IntPtr.Zero)GetWindowThreadProcessId(fw,out fp);
+      bool on=fp==pidP&&(GetAsyncKeyState(vk)&0x8000)!=0;if(on!=was){was=on;Console.WriteLine(on?"PTT 1":"PTT 0");}}
+     if(was)Console.WriteLine("PTT 0");});tp.IsBackground=true;tp.Start();Log("push-to-talk key 0x"+vk.ToString("x2"));}
    if(borderless){uint pidB=(uint)pi.pid;var tb=new System.Threading.Thread(()=>Borderless(hp,pidB));tb.IsBackground=true;tb.Start();}
    // Only once the server's map is up (ArmyOps.log "Bringing Level <map>.myLevel up for play", not Entry): patched 2 s
    // after the start, while the packages were still loading, the write hit code that moved -> "Critical: Bad expr token

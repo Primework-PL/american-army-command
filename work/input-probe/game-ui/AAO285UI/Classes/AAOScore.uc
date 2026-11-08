@@ -1139,6 +1139,10 @@ function bool IsSpeaking(PlayerReplicationInfo P)
  local int I;
  if (P == None) return false;
  for (I = 0; I < 16; I++) if (SpeakIds[I] == P.PlayerID + 1) return true;
+ // replicated by the server (native clients): both teams in it, voice is per team
+ if (SharedState == None || PlayerOwner() == None || PlayerOwner().PlayerReplicationInfo == None) return false;
+ if (!SharedState.bFreeForAll && (P.Team == None || P.Team != PlayerOwner().PlayerReplicationInfo.Team)) return false;
+ for (I = 0; I < 16; I++) if (SharedState.SpeakIds[I] == P.PlayerID + 1) return true;
  return false;
 }
 
