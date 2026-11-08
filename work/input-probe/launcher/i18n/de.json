@@ -1962,5 +1962,9 @@
 "menuSkinHint":"Das Esc-Menü im Spiel (Score, Weapon class, Team...): die originalen America's Army Farben oder das dunkle Glas-Design.",
 "menuSkinOriginal":"Original",
 "menuSkinDark":"Dunkles Glas",
-"psMailNews":"Neuigkeiten und Ankündigungen (neue Server, Events)"
+"psMailNews":"Neuigkeiten und Ankündigungen (neue Server, Events)",
+"stickers":"Sticker",
+"sticker":"Sticker",
+"stickerSearch":"Sticker suchen",
+"stickerNone":"Keine Sticker gefunden."
 }

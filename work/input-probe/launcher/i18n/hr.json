@@ -1962,5 +1962,9 @@
 "menuSkinHint":"Esc izbornik u igri (Score, Weapon class, Team...): izvorne boje America's Army ili tamni stakleni dizajn.",
 "menuSkinOriginal":"Izvorno",
 "menuSkinDark":"Tamno staklo",
-"psMailNews":"Novosti i obavijesti (novi serveri, događaji)"
+"psMailNews":"Novosti i obavijesti (novi serveri, događaji)",
+"stickers":"Naljepnice",
+"sticker":"Naljepnica",
+"stickerSearch":"Traži naljepnice",
+"stickerNone":"Nema pronađenih naljepnica."
 }

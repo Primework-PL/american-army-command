@@ -3,6 +3,23 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-08 [MAC] 12:10: owner test -> weapon fix in the package (native clients), menu as see-through as the original; LIVE
+
+- Owner (after his test, 11:07 browser on a Mac, 11:36 / 11:38 native Windows client 10.88.200.x): the table does not let
+  the game through like the original (same transparency, our colours; other tabs too); the weapon is not drawn again.
+- Weapon: native clients on AAOGame load AAO285UI but the PRI.Texture clear lived only in the browser worker (7 Nov root
+  cause: ReceivedBunch drops 29/30 weapon bunches while Level.Client has a Texture). 11:44 stop-gap: AAC_GAME env
+  (aa-server.mjs) = AGP_GameTeamObjective on pl1/pl2. Fix: AAOGameState.Tick is simulated now and clears Texture on every
+  PRI on any client that loads the package (native included), 4x a second. Local proof with the worker clear switched
+  OFF: live PRI Texture = None, Weapon_M16A2_Rifle sleeve_tag = Dsrt / num_mods = 0 in 2 of 2 joins (was ~1 in 30).
+- Transparency, measured on design/f1-menu/reference (regression across panel edges): original outer panel ~0.60 alpha
+  (dark green ~30,39,34), list well adds ~0.7 on top. Ours was panel 0.88 + well 0.62 (~95 % together). Panel palette 18
+  -> rgba(17,25,22,.60); well, card, tabs unchanged. Score, Team, Weapon class, Server info etc. all use it.
+- Deployed 12:09: package sha256 b6d66083151defbb3b5c66597ad5d433b937db6d67e6fb010db54827f3de33cf (22,442,680 B, backup
+  /root/backup-ingame-ui-20261108-120904), AAC_GAME lines removed -> pl1 / pl2 back on AAO285UI.AAOGame, safe restart at
+  0 players, all servers listed. Native weapon on AAOGame still needs the owner's native try (cannot run ArmyOps.exe here);
+  if it fails again: put `AAC_GAME=AGP_Gameplay.AGP_GameTeamObjective` back into pl1/pl2.env + aac-safe-restart.
+
 ## 2026-11-08 [MAC] 09:20: in-game menu design_8 LIVE on Public (pl1), Coop (pl2) and Deathmatch
 
 - Owner 09:15: "no to wdrazamy go zrob go live chcemy zobaczyc jak wyglada".

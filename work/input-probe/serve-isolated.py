@@ -348,7 +348,7 @@ class Handler(SimpleHTTPRequestHandler):
     return self._json(200,body)
    if method=='GET' and path=='/api/gif':
     u=ACCOUNTS.user(t);q=dict(urllib.parse.parse_qsl(urllib.parse.urlsplit(self.path).query))
-    try:return self._json(200,GIFS.search(u['id'],q.get('q',''),q.get('offset',0)))
+    try:return self._json(200,GIFS.search(u['id'],q.get('q',''),q.get('offset',0),kind=q.get('kind','gif')))
     except GifError as e:return self._json(e.status,{'error':str(e)})
    # Dev "view as player" (owner, 4 Nov): the owner (dev) looks at another account read-only - its launcher settings
    # (video, audio, controls, game), saved ini files, PAC status and game-file detections - to check for forbidden

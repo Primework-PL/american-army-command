@@ -45,4 +45,12 @@ for bad in [{'url':'https://evil.example/x.gif','w':1,'h':1},{'url':'http://medi
  err(lambda:g.clean_gif(bad),400,GifError)
 def boom(url):raise OSError('down')
 err(lambda:Gifs(key='K',fetch=boom).search('a','x'),502,GifError)
+# stickers (owner, 8 Nov 2026): same key, /v1/stickers/, own cache, kind kept on the message
+sc=[]
+def fake2(url):
+ sc.append(url);return {'data':[{'id':'s1','title':'salute','images':{'fixed_width':{'url':'https://media1.giphy.com/media/s1/200w.gif','webp':'https://media1.giphy.com/media/s1/200w.webp','width':'200','height':'200'}}}]}
+g2=Gifs(key='K',fetch=fake2);rs=g2.search('a','salute',kind='sticker')['results']
+assert 'v1/stickers/search' in sc[0] and 'bundle' not in sc[0] and rs[0]['kind']=='sticker'
+g2.search('a','salute');assert 'v1/gifs/search' in sc[1],'gif and sticker results are cached apart'
+assert g2.clean_gif({'url':rs[0]['url'],'w':200,'h':200,'kind':'sticker'})['kind']=='sticker' and 'kind' not in g2.clean_gif({'url':rs[0]['url'],'w':200,'h':200})
 print('PASS dm and gif: threads, unread, replies, block, limits, new-thread cap, evidence, persistence 0600; GIFs off without key, proxy search, host allowlist, cache, rate limit')

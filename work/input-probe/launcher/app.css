@@ -1560,3 +1560,13 @@ body.hub #termsOverlay{left:0}  /* centred on the whole screen, not on the area 
 .pw-mask{-webkit-text-security:disc;text-security:disc}
 /* Edit profile > Profile banner preview (owner, 7 Nov 2026) */
 .ps-bannerprev{display:block;flex:none;width:200px;height:50px;border-radius:8px;background:#1b1d1f center/cover no-repeat;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
+
+/* Chat stickers and the GIF / Stickers tabs (owner, 8 Nov 2026) */
+.gif-tabs{display:flex;gap:4px;padding:3px;border-radius:8px;background:var(--aac-field)}
+.gif-tabs button{flex:1;height:30px;border:0;border-radius:6px;background:transparent;color:var(--aac-muted);font:700 13px/1 var(--aac-font-display);letter-spacing:.12em;text-transform:uppercase;cursor:pointer}
+.gif-tabs button.on{background:rgba(255,255,255,.12);color:var(--aac-text)}
+.gif-grid.stickers{grid-template-columns:repeat(4,1fr)}
+.gif-grid.stickers .gif-item{background:transparent}
+.gif-grid.stickers .gif-item img{object-fit:contain;padding:4px}
+.gif-grid.stickers .gif-item:hover{background:rgba(255,255,255,.06)}
+.msg-sticker img{background:transparent!important;border-radius:0;max-width:160px}

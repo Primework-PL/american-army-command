@@ -1962,5 +1962,9 @@
 "menuSkinHint":"Le menu Échap en jeu (Score, Weapon class, Team...) : les couleurs originales d'America's Army ou le design verre sombre.",
 "menuSkinOriginal":"Original",
 "menuSkinDark":"Verre sombre",
-"psMailNews":"Actualités et annonces (nouveaux serveurs, événements)"
+"psMailNews":"Actualités et annonces (nouveaux serveurs, événements)",
+"stickers":"Stickers",
+"sticker":"Sticker",
+"stickerSearch":"Rechercher des stickers",
+"stickerNone":"Aucun sticker trouvé."
 }

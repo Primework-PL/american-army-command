@@ -1962,5 +1962,9 @@
 "menuSkinHint":"El menú Esc del juego (Score, Weapon class, Team...): los colores originales de America's Army o el diseño de cristal oscuro.",
 "menuSkinOriginal":"Original",
 "menuSkinDark":"Cristal oscuro",
-"psMailNews":"Novedades y anuncios (nuevos servidores, eventos)"
+"psMailNews":"Novedades y anuncios (nuevos servidores, eventos)",
+"stickers":"Stickers",
+"sticker":"Sticker",
+"stickerSearch":"Buscar stickers",
+"stickerNone":"No se encontraron stickers."
 }

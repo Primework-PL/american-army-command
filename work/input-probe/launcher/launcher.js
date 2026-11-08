@@ -1991,7 +1991,8 @@ function richText(text){const box=el('span','txt');const re=new RegExp('(https?:
   else{const n=m[2].slice(1);const s=el('span','mention-tag',m[2]);if(me&&n.toLowerCase()===me.username.toLowerCase()){s.classList.add('me');mention=true;}box.append(s);}
   i=m.index+m[0].length;}
  if(i<text.length)box.append(text.slice(i));box.mention=mention;return box;}
-function gifEl(g){const f=el('figure','msg-gif');const i=document.createElement('img');i.src=g.url;i.width=Math.min(g.w,240);i.height=Math.round(g.h*Math.min(g.w,240)/g.w);i.alt=g.title||'GIF';i.loading='lazy';i.referrerPolicy='no-referrer';i.decoding='async';f.append(i,el('figcaption','','GIF'));return f;}
+// GIF in a message; a sticker (owner, 8 Nov 2026) is drawn like on Discord: no frame, no background, no label, at most 160 px
+function gifEl(g){const st=g.kind==='sticker',max=st?160:240,f=el('figure',st?'msg-gif msg-sticker':'msg-gif');const i=document.createElement('img');i.src=g.url;i.width=Math.min(g.w,max);i.height=Math.round(g.h*Math.min(g.w,max)/g.w);i.alt=g.title||(st?t('sticker'):'GIF');i.loading='lazy';i.referrerPolicy='no-referrer';i.decoding='async';f.append(i);if(!st)f.append(el('figcaption','','GIF'));return f;}
 // One request at a time: overlapping polls asked for the same 'since' and could add a message twice; a call that comes
 // while one runs is done once right after it (sent message, opened conversation).
 async function pollChat(){if(chat.polling){chat.again=true;return;}chat.polling=true;chat.polledAt=Date.now();
@@ -2191,18 +2192,21 @@ function buildEmoji(){const p=$('#emojiPop');if(p.childElementCount)return;for(c
  for(const e of list.split(' ')){const b=el('button','em',e);b.type='button';b.setAttribute('aria-label',e);b.onclick=()=>insertText(e);g.appendChild(b);}p.appendChild(g);}}
 function insertText(s){const i=$('#chatInput');const a=i.selectionStart??i.value.length,b=i.selectionEnd??a;if((i.value.length-(b-a)+s.length)>300)return;i.value=i.value.slice(0,a)+s+i.value.slice(b);i.selectionStart=i.selectionEnd=a+s.length;i.focus();updateCount();}
 $('#emojiBtn').onclick=e=>{e.stopPropagation();const p=$('#emojiPop');const show=p.classList.contains('hidden');closePops();if(!show)return;buildEmoji();placePop(p,$('#emojiBtn'));p.style.left='8px';$('#emojiBtn').setAttribute('aria-expanded','true');};
-let gifReq=0,gifTimer=0;
-async function loadGifs(q){const req=++gifReq,grid=$('#gifGrid');grid.replaceChildren(el('p','hint',t('loading')));
- try{const d=await api('gif?q='+encodeURIComponent(q||''));if(req!==gifReq)return;$('#gifPowered').textContent=t('poweredBy',{p:d.provider});
-  grid.replaceChildren(...(d.results.length?d.results.map(g=>{const b=el('button','gif-item');b.type='button';b.title=g.title||'GIF';const i=document.createElement('img');i.src=g.preview;i.alt=g.title||'GIF';i.loading='lazy';i.referrerPolicy='no-referrer';b.append(i);b.onclick=()=>{closePops();sendMessage('',g);};return b;}):[el('p','hint',t('gifNone'))]));}
+let gifReq=0,gifTimer=0,gifKind='gif';
+async function loadGifs(q){const req=++gifReq,grid=$('#gifGrid');grid.classList.toggle('stickers',gifKind==='sticker');grid.replaceChildren(el('p','hint',t('loading')));
+ try{const d=await api('gif?kind='+gifKind+'&q='+encodeURIComponent(q||''));if(req!==gifReq)return;$('#gifPowered').textContent=t('poweredBy',{p:d.provider});
+  grid.replaceChildren(...(d.results.length?d.results.map(g=>{const b=el('button','gif-item');b.type='button';b.title=g.title||'GIF';const i=document.createElement('img');i.src=g.preview;i.alt=g.title||'GIF';i.loading='lazy';i.referrerPolicy='no-referrer';b.append(i);b.onclick=()=>{closePops();sendMessage('',g);};return b;}):[el('p','hint',t(gifKind==='sticker'?'stickerNone':'gifNone'))]));}
  catch(err){if(req===gifReq)grid.replaceChildren(el('p','hint',err.message));}}
-$('#gifBtn').onclick=e=>{e.stopPropagation();const p=$('#gifPop');const show=p.classList.contains('hidden');closePops();if(!show)return;placePop(p,$('#gifBtn'));p.style.left='8px';$('#gifBtn').setAttribute('aria-expanded','true');$('#gifSearch').value='';loadGifs('');$('#gifSearch').focus();};
+$('#gifBtn').onclick=e=>{e.stopPropagation();const p=$('#gifPop');const show=p.classList.contains('hidden');closePops();if(!show)return;placePop(p,$('#gifBtn'));p.style.left='8px';$('#gifBtn').setAttribute('aria-expanded','true');$('#gifSearch').value='';loadGifs('');};   // no auto focus: the keyboard opens only when the player taps the search
+// GIF / Stickers tabs in the picker (owner, 8 Nov 2026)
+for(const b of $$('.gif-tabs [data-kind]'))b.onclick=e=>{e.stopPropagation();gifKind=b.dataset.kind;for(const x of $$('.gif-tabs [data-kind]')){x.classList.toggle('on',x===b);x.setAttribute('aria-selected',String(x===b));}
+ $('#gifSearch').placeholder=t(gifKind==='sticker'?'stickerSearch':'gifSearch');$('#gifSearch').value='';loadGifs('');};
 $('#gifSearch').oninput=e=>{clearTimeout(gifTimer);gifTimer=setTimeout(()=>loadGifs(e.target.value.trim()),350);};
 const updateCount=()=>{const n=$('#chatInput').value.length,c=$('#chatCount');c.textContent=(300-n)+'';c.classList.toggle('hidden',n<240);c.classList.toggle('bad',n>=290);};
 $('#chatInput').addEventListener('input',updateCount);
 $('#chatInput').addEventListener('keydown',e=>{if(e.key==='Escape'&&chat.replyTo){e.stopPropagation();chat.replyTo=null;renderReply();}
  if(e.key==='ArrowUp'&&!e.target.value&&chat.view==='lobby'){const mine=[...chat.msgs].reverse().find(m=>!m.kind&&m.name!==me?.username&&!m.hidden);if(mine){e.preventDefault();startReply(mine);}}});
-async function sendMessage(text,gif){const body={text,replyTo:chat.replyTo?.id??null,gif:gif?{url:gif.url,w:gif.w,h:gif.h,title:gif.title}:null};
+async function sendMessage(text,gif){const body={text,replyTo:chat.replyTo?.id??null,gif:gif?{url:gif.url,w:gif.w,h:gif.h,title:gif.title,kind:gif.kind==='sticker'?'sticker':'gif'}:null};
  try{if(chat.view==='lobby')await api('chat',body);else await api('dm/send',{...body,to:chat.view});chat.replyTo=null;renderReply();chat.justOpened=true;await pollChat();return true;}
  catch(err){apiFail(err);return false;}}
 function startChat(){chat.open=true;chat.justOpened=true;chat.gifOn=!!me?.gif?.enabled;if(chat.pendingDm){const n=chat.pendingDm;chat.pendingDm=null;openThread(n);}else{renderChatLog();renderChatSide();renderComposer();}pollChat();clearInterval(chat.timer);chat.timer=setInterval(()=>{if(!document.hidden||Date.now()-(chat.polledAt||0)>=15000)pollChat();},2000);setTimeout(()=>$('#chatInput').focus(),50);}

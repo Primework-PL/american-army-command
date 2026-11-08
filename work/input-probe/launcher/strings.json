@@ -5042,5 +5042,21 @@
  "psBannerHint": {
   "en": "PNG, JPEG or WebP, 1200 × 300 px (4:1), up to 400 KB; shown at the top of your personnel jacket.",
   "pl": "PNG, JPEG lub WebP, 1200 × 300 px (4:1), do 400 KB; widoczny na górze Twojego Personnel Jacket."
+ },
+ "stickers": {
+  "en": "Stickers",
+  "pl": "Naklejki"
+ },
+ "sticker": {
+  "en": "Sticker",
+  "pl": "Naklejka"
+ },
+ "stickerSearch": {
+  "en": "Search stickers",
+  "pl": "Szukaj naklejek"
+ },
+ "stickerNone": {
+  "en": "No stickers found.",
+  "pl": "Nie znaleziono naklejek."
  }
 }

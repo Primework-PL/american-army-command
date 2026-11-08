@@ -56,7 +56,7 @@ Status: LIVE (task 41, DEVICE-LOG [MAC] 20:00).
 
 **8 Nov 09:15 (owner: "no to wdrazamy go zrob go live chcemy zobaczyc jak wyglada"):** deploy the design_8 in-game menu live. Plan: rsync
 work/input-probe from main (dry run first), deploy-ingame-ui.sh 621a656f... --enable pl1,pl2,dm (safe restart waits for 0 players),
-join test on play. Status: LIVE 09:17 (DEVICE-LOG [MAC] 09:20); waits for the owner's look in game.
+join test on play. Status: LIVE 09:17; owner test 11:40 -> weapon fix in the package + original transparency, LIVE 12:09 (DEVICE-LOG [MAC] 12:10). Waits: owner's native try.
 
 **8 Nov 03:15 (owner, archive aao285-f1-menu_8):** in-game menu exactly like design_8 at every resolution, all tabs, "pracuj do
 rana". Status 06:00: BUILT and tested at 12 resolutions (DEVICE-LOG [MAC] 06:00), review page
