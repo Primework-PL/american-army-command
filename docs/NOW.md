@@ -46,6 +46,10 @@ game server with us, with all installation files; (3) aao285.gg/download -> /dow
 configuration + instructions) must be complete and stay complete whenever the server configuration changes.
 Status: LIVE (task 41, DEVICE-LOG [MAC] 20:00).
 
+**8 Nov 09:15 (owner: "no to wdrazamy go zrob go live chcemy zobaczyc jak wyglada"):** deploy the design_8 in-game menu live. Plan: rsync
+work/input-probe from main (dry run first), deploy-ingame-ui.sh 621a656f... --enable pl1,pl2,dm (safe restart waits for 0 players),
+join test on play. Status: deploying.
+
 **8 Nov 03:15 (owner, archive aao285-f1-menu_8):** in-game menu exactly like design_8 at every resolution, all tabs, "pracuj do
 rana". Status 06:00: BUILT and tested at 12 resolutions (DEVICE-LOG [MAC] 06:00), review page
 https://claude.ai/artifact/CRJjgWpLrqCwhqEKYULTHn ; package staged (/root/stage-skin-AAO285UI.u), NOT deployed: pl1/pl2/DM run
