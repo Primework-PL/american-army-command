@@ -18,6 +18,9 @@ var config int Skin;
 var int ChromePanel, ChromeStrip, ChromeFooter, ChromeCard, ChromeWell, ChromeBar, ChromeGold;
 var color cColHead, cStrip, cChip;
 var array<GUIComponent> Skinned;
+var array<GUIComponent> ImgComp;
+var array<AAOMenuStyle> ImgStyle;
+var AAOMenuStyle JoinedStyle, JoinStyle[2];
 var int SkinPass, SkinFrame;
 var bool bStackSkinned;
 var GUITabButton LastActiveTab;
@@ -1388,6 +1391,7 @@ function SkinComponent(GUIComponent C)
   S = MakeSkinStyle(Role, C.Style);
   S.Target = C;
   C.OnDraw = S.DrawImage;
+  ImgComp[ImgComp.Length] = C; ImgStyle[ImgStyle.Length] = S;
   Skinned[Skinned.Length] = C;
   Log("AAO skin: image " $ Cls $ " " $ C.Name $ " role=" $ Role);
   return;
@@ -1497,6 +1501,7 @@ function bool DrawFooterSurface(Canvas C)
   SavedStyle = C.Style; SavedColor = C.DrawColor; SavedModulate = C.ColorModulate;
   C.ColorModulate.X = 1; C.ColorModulate.Y = 1; C.ColorModulate.Z = 1; C.ColorModulate.W = 1;
   DrawFooterA(C, StyledPage.i_MidGamePanel.ActualLeft(), StyledPage.i_MidGamePanel.ActualTop(), StyledPage.i_MidGamePanel.ActualWidth(), StyledPage.i_MidGamePanel.ActualHeight());
+  UpdateTeamPage();
   C.Style = SavedStyle; C.DrawColor = SavedColor; C.ColorModulate = SavedModulate;
   return true;
  }
@@ -2275,6 +2280,9 @@ function float FooterButtonW(GUIButton B, float Mul, float PadX, bool bHeart)
 function PlaceButton(Canvas C, GUIButton B, out float RightX, float Y, float W, float H)
 {
  if (B == None || W <= 0) return;
+ B.bWrapCaption = false;
+ B.Caption = class'AAOMenuStyle'.static.CompactCaption(B.Caption);
+ if (AAOMenuStyle(B.Style) != None) AAOMenuStyle(B.Style).bFooter = true;
  RightX -= W;
  B.WinLeft = RightX / C.SizeX; B.WinTop = Y / C.SizeY; B.WinWidth = W / C.SizeX; B.WinHeight = H / C.SizeY;
  RightX -= RM(0.5);
@@ -2301,6 +2309,68 @@ function LayoutFooterA(Canvas C)
   StyledPage.i_MidGamePanel.WinTop = BarTop / C.SizeY;
   StyledPage.i_MidGamePanel.WinWidth = (C.SizeX - 2 * Edge) / C.SizeX;
   StyledPage.i_MidGamePanel.WinHeight = (BtnH + 2 * Pad) / C.SizeY;
+ }
+}
+// Team tab (design_8 "Team (F3)"): the Join button is always there - Join / Switch to / Joined (gold, disabled) /
+// Team full (disabled); team names in team colours with "x / max players · n rounds won"; gold outline on your team.
+// The stock page keeps its logic (JoinTeam / RequestChangeTeam / SpectateTeam); while you are moving to the other team
+// (desired team differs) its own Remain / "going to team" texts stay.
+function UpdateTeamPage()
+{
+ local AAGameMenu_TeamSelect TS;
+ local int I, J, MyTeam, Desired, Count[2], TMax;
+ local PlayerReplicationInfo PRI;
+ local GameReplicationInfo G;
+ local string Cap;
+ local bool bFull;
+ if (StyledPage == None || StyledPage.c_Tabs == None || PlayerOwner() == None) return;
+ for (I = 0; I < StyledPage.c_Tabs.TabStack.Length; I++)
+  if (AAGameMenu_TeamSelect(StyledPage.c_Tabs.TabStack[I].MyPanel) != None) TS = AAGameMenu_TeamSelect(StyledPage.c_Tabs.TabStack[I].MyPanel);
+ if (TS == None) return;
+ PRI = PlayerOwner().PlayerReplicationInfo;
+ G = PlayerOwner().GameReplicationInfo;
+ if (PRI == None || G == None) return;
+ MyTeam = 255; if (PRI.Team != None) MyTeam = PRI.Team.TeamIndex;
+ Desired = PRI.DesiredTeam;
+ for (J = 0; J < G.PRIArray.Length; J++)
+  if (G.PRIArray[J] != None && !G.PRIArray[J].bDeleteMe && (TeamOf(G.PRIArray[J]) == 0 || TeamOf(G.PRIArray[J]) == 1)) Count[TeamOf(G.PRIArray[J])]++;
+ TMax = 0; if (State() != None) TMax = SharedState.TeamMax;
+ if (JoinedStyle == None) { JoinedStyle = MakeSkinStyle(0, None); JoinedStyle.bJoined = true; }
+ for (I = 0; I < 2; I++)
+ {
+  if (TS.l_TeamName[I] != None)
+  {
+   Cap = Caps(TeamLabel(I, "TEAM " $ string(I + 1))) $ "   " $ string(Count[I]);
+   if (TMax > 0) Cap = Cap $ " / " $ string(TMax);
+   Cap = Cap $ " PLAYERS  -  " $ TeamWins(I) $ " ROUNDS WON";
+   TS.l_TeamName[I].Caption = Cap;
+   if (I == 0) TS.l_TeamName[I].TextColor = cRed; else TS.l_TeamName[I].TextColor = cBlue;
+  }
+  for (J = 0; J < ImgComp.Length; J++) if (ImgComp[J] == TS.i_Team[I]) ImgStyle[J].bGoldOutline = MyTeam == I && Desired == I;
+  if (TS.b_Join[I] == None) continue;
+  if (AAOMenuStyle(TS.b_Join[I].Style) != None && !AAOMenuStyle(TS.b_Join[I].Style).bJoined) JoinStyle[I] = AAOMenuStyle(TS.b_Join[I].Style);
+  if (MyTeam == I && Desired != I) continue;          // leaving: stock Remain
+  if (MyTeam != I && Desired == I) continue;          // joining at round end: stock text
+  bFull = TMax > 0 && Count[I] >= TMax && MyTeam != I;
+  TS.b_Join[I].bVisible = true;
+  TS.b_Join[I].bWrapCaption = false;
+  if (MyTeam == I)
+  {
+   TS.b_Join[I].Caption = "JOINED";
+   TS.b_Join[I].Style = JoinedStyle;
+   if (TS.b_Join[I].MenuState != MSAT_Disabled) TS.b_Join[I].DisableMe();
+   if (TS.l_TeamMsg[I] != None) TS.l_TeamMsg[I].bVisible = true;
+  }
+  else
+  {
+   if (JoinStyle[I] != None) TS.b_Join[I].Style = JoinStyle[I];
+   if (bFull) Cap = "TEAM FULL";
+   else if (MyTeam == 1 - I) Cap = "SWITCH TO " $ Caps(TeamLabel(I, "TEAM " $ string(I + 1)));
+   else Cap = "JOIN " $ Caps(TeamLabel(I, "TEAM " $ string(I + 1)));
+   TS.b_Join[I].Caption = Cap;
+   if (bFull && TS.b_Join[I].MenuState != MSAT_Disabled) TS.b_Join[I].DisableMe();
+   else if (!bFull && TS.b_Join[I].MenuState == MSAT_Disabled) TS.b_Join[I].EnableMe();
+  }
  }
 }
 // bottom bar surface + "T Say  Y Team say" key hints (hidden on narrow screens like the prototype)

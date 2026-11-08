@@ -57,10 +57,11 @@ for index, (name, source, size) in enumerate(STYLES):
     stream = BytesIO(); f.save(stream); stream.seek(0)
     font = ImageFont.truetype(stream, size)
     ascent, descent = font.getmetrics()
-    cell = max(40, ascent + descent + 4)
+    # tight packing (8 Nov 2026): the old 40 px minimum cell and 512 px minimum height made every atlas 1 MB
+    cell = max(16, ascent + descent + 4)
     columns = 512 // cell
     rows = (LAST - FIRST + 1 + columns - 1) // columns
-    atlas_height = 1 << (max(512, rows * cell) - 1).bit_length()
+    atlas_height = 1 << (max(64, rows * cell) - 1).bit_length()
     atlas = Image.new('RGBA', (512, atlas_height))
     glyphs = []
     for code in range(FIRST, LAST + 1):

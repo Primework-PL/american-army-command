@@ -38,11 +38,13 @@ var int LastEvent;
 var float ServerClock;
 // Deathmatch server (AAC_FFA=1, set by game-ui-state.mjs): the Score page shows one shared list
 var bool bFreeForAll;
+// players per team the server allows (GameInfo.MaxPlayers / 2): the Team tab's "x / max players" and "Team full"
+var int TeamMax;
 
 replication
 {
  reliable if (Role == ROLE_Authority)
-  Players, Events, LastEvent, ServerClock, bFreeForAll;
+  Players, Events, LastEvent, ServerClock, bFreeForAll, TeamMax;
 }
 
 // Register the Score panel from the replicated package, including original native clients.
@@ -63,6 +65,7 @@ function Timer()
  local PlayerController PC;
  local int I, J, K, D;
  if (Role != ROLE_Authority) return;
+ if (Level.Game != None) TeamMax = Max(1, Level.Game.MaxPlayers / 2);
  foreach DynamicActors(class'PlayerController', PC)
  {
   if (PC.PlayerReplicationInfo == None || I >= 64) continue;

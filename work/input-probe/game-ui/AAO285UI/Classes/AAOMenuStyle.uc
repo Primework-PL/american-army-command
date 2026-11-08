@@ -16,6 +16,9 @@ var int Role;
 var string KeyHint;        // tab key shown after the caption ("F1")
 var GUIComponent Target;   // the native component whose OnDraw this object replaces (images, Role 11 / 12)
 var bool bFavorite;        // the bottom bar's Favorite server button (heart icon)
+var bool bFooter;          // a bottom bar button (full-size caption)
+var bool bJoined;          // Team tab: "Joined" state of a Join button (gold, disabled look)
+var bool bGoldOutline;     // Team tab: the panel of your own team gets a gold outline
 // Skin 1 scale, set by AAOScore.SetupScale every frame (px per rem; narrow width / short height breakpoints)
 var float RootU;
 var bool bNarrow, bShort;
@@ -63,6 +66,7 @@ function bool DrawSurface(Canvas C, eMenuState MenuState, float Left, float Top,
   if (Role == 9) { class'AAOChrome'.static.Draw(C,20,Left,Top,Width,Height); return true; }
   if (Role == 11) { class'AAOChrome'.static.Draw(C,18,Left,Top,Width,Height); return true; }
   if (Role == 4) { class'AAOChrome'.static.Draw(C,14,Left,Top,Width,Height); return true; }
+  if (bJoined) { class'AAOChrome'.static.Draw(C,22,Left,Top,Width,Height); return true; }
   Palette = 14;
   if (StateIndex == 5) Palette = 16;
   else if (GetEnum(enum'XInterface.GUI.eMenuState',MenuState) == 'MSAT_Disabled') Palette = 17;
@@ -98,6 +102,7 @@ function bool DrawImage(Canvas C)
  C.ColorModulate.X=1; C.ColorModulate.Y=1; C.ColorModulate.Z=1; C.ColorModulate.W=1;
  if (Role == 2) class'AAOChrome'.static.Draw(C,19,Target.ActualLeft(),Target.ActualTop(),Target.ActualWidth(),Target.ActualHeight());
  else class'AAOChrome'.static.Draw(C,18,Target.ActualLeft(),Target.ActualTop(),Target.ActualWidth(),Target.ActualHeight());
+ if (bGoldOutline) class'AAOChrome'.static.Draw(C,28,Target.ActualLeft(),Target.ActualTop(),Target.ActualWidth(),Target.ActualHeight(),true,class'Canvas'.static.MakeColor(217,177,52,170));
  C.Style=SavedStyle; C.DrawColor=SavedColor; C.ColorModulate=SavedModulate;
  return true;
 }
@@ -120,8 +125,8 @@ function bool DrawCaption(Canvas C, eMenuState MenuState, float Left, float Top,
  local color Ink, HintInk;
  local float TW, HW, X, Tracking;
  local int Face, HintFace;
- // Only buttons and tabs get the design face; list rows, labels and briefing text stay native (FontColors above).
- if (Skin == 1 && Role != 0 && Role != 1 && Role != 6) return false;
+ // Only buttons, tabs and header strips get the design face; list rows, labels and briefing text stay native.
+ if (Skin == 1 && Role != 0 && Role != 1 && Role != 6 && Role != 4) return false;
  Text = CompactCaption(Text);
  Face = 9; Tracking = 1.8;
  if (TabControl != None) { Face = 8; Tracking = 1.92; }
@@ -132,7 +137,7 @@ function bool DrawCaption(Canvas C, eMenuState MenuState, float Left, float Top,
   if (TabControl != None) { Face = 10; Tracking = 1.68; }
  }
  if (!class'AAOType'.static.Supports(Text)) return false;
- if (Skin == 1 && default.RootU > 0) return DrawCaptionA(C, MenuState, Left, Top, Width, Height, Align, Text);
+ if (Skin == 1 && class'AAOMenuStyle'.default.RootU > 0) return DrawCaptionA(C, MenuState, Left, Top, Width, Height, Align, Text);
  if (Skin == 1)
  {
   Ink = class'Canvas'.static.MakeColor(168,198,156,255);
@@ -169,20 +174,23 @@ function bool DrawCaptionA(Canvas C, eMenuState MenuState, float Left, float Top
  local float K, Mul, TW, HW, IW, X, U;
  local color Ink, HintInk;
  local bool bOn, bOff;
- U = default.RootU;
+ U = class'AAOMenuStyle'.default.RootU;
  K = class'AAOType'.default.Scale;
- Mul = 1; if (default.bNarrow) Mul = 0.875;
+ Mul = 1; if (class'AAOMenuStyle'.default.bNarrow) Mul = 0.875;
+ // column header strips of the stock lists: Barlow 0.75rem cream, like the Score table's header bar
+ if (Role == 4) return DrawHeaderCaptionA(C, Left, Top, Width, Height, Align, Text);
  bOn = TabControl != None && TabControl.ActiveTab == TabButton;
  bOff = GetEnum(enum'XInterface.GUI.eMenuState',MenuState) == 'MSAT_Disabled';
  Ink = class'Canvas'.static.MakeColor(168,198,156,255);
  if (bOn) Ink = class'Canvas'.static.MakeColor(217,177,52,255);
  if (bExitAction) Ink = class'Canvas'.static.MakeColor(232,112,95,255);
  if (bFavorite && Text == "IN FAVORITES") { Ink = class'Canvas'.static.MakeColor(111,135,107,255); bOff = false; }
+ if (bJoined) { Ink = class'Canvas'.static.MakeColor(217,177,52,255); bOff = false; }
  if (bOff) Ink.A = 100;
  class'AAOType'.default.Scale = U / 19.2 * Mul;
  TW = class'AAOType'.static.Width(Text, 27, 0.12 * 18);
  HW = 0;
- if (KeyHint != "" && !default.bNarrow) HW = U * 0.5 + class'AAOType'.static.Width(KeyHint, 28, 0) * 0.6875 / (13.0 / 19.2) / Mul;
+ if (KeyHint != "" && !class'AAOMenuStyle'.default.bNarrow) HW = U * 0.5 + class'AAOType'.static.Width(KeyHint, 28, 0) * 0.6875 / (13.0 / 19.2) / Mul;
  IW = 0; if (bFavorite) IW = U * 1.5;
  X = Left + (Width - TW - HW - IW) / 2;
  if (bFavorite)
@@ -199,6 +207,21 @@ function bool DrawCaptionA(Canvas C, eMenuState MenuState, float Left, float Top
   class'AAOType'.default.Scale = U / 19.2;
   class'AAOType'.static.Draw(C, KeyHint, X + TW + U * 0.5, Top + (Height - class'AAOType'.static.LH(28)) / 2, 28, HintInk, 0);
  }
+ class'AAOType'.default.Scale = K;
+ return true;
+}
+function bool DrawHeaderCaptionA(Canvas C, float Left, float Top, float Width, float Height, eTextAlign Align, string Text)
+{
+ local float K, TW, X, U;
+ U = class'AAOMenuStyle'.default.RootU;
+ K = class'AAOType'.default.Scale;
+ class'AAOType'.default.Scale = U / 19.2;
+ Text = Caps(Text);
+ TW = class'AAOType'.static.Width(Text, 22, 0.12 * 14);
+ X = Left + U * 0.5;
+ if (GetEnum(enum'XInterface.GUI.eTextAlign',Align) == 'TXTA_Center') X = Left + (Width - TW) / 2;
+ else if (GetEnum(enum'XInterface.GUI.eTextAlign',Align) == 'TXTA_Right') X = Left + Width - TW - U * 0.5;
+ class'AAOType'.static.Draw(C, Text, X, Top + (Height - class'AAOType'.static.LH(22)) / 2, 22, class'Canvas'.static.MakeColor(243,236,217,255), 0.12 * 14);
  class'AAOType'.default.Scale = K;
  return true;
 }
