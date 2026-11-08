@@ -1975,5 +1975,15 @@
 "gifFavAdded":"Añadido a favoritos.",
 "gifFavRemoved":"Quitado de favoritos.",
 "gifFavNone":"Aún no hay favoritos. Toca la estrella de un GIF o sticker.",
-"gifFavSearch":"Buscar en favoritos"
+"gifFavSearch":"Buscar en favoritos",
+"frPending":"Pendiente",
+"frPendingTip":"Invitación enviada, esperando a que {n} la acepte. Haz clic para cancelarla.",
+"frIsFriend":"Amigos",
+"frAcceptInvite":"Aceptar invitación",
+"frCancel":"Cancelar invitación",
+"frCancelTitle":"¿Cancelar la invitación a {n}?",
+"frCancelSub":"La solicitud desaparece de su lista. Puedes invitarle de nuevo más tarde.",
+"frCancelled":"Invitación a {n} cancelada",
+"frSentRow":"invitación enviada, pendiente de aceptación",
+"frAlreadySent":"Ya invitaste a {n}, pendiente de aceptación"
 }

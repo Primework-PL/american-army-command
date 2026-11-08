@@ -69,6 +69,11 @@ try:
  assert Q('avatar',{'avatar':'data:image/png;base64,'+_b64.b64encode(png).decode()})[0]==200
  st,hd,body=_av('player2');assert st==200 and hd['Content-Type']=='image/png' and body==png and 'max-age' in hd['Cache-Control']
  assert _av('Player2',hd['ETag'])[0]==304 and _av('nobody-here')[0]==302
+ # friend invitations remembered (owner, 8 Nov): sent list for the inviter, Pending until cancelled or accepted
+ assert P('friends/add',{'username':'Player2'})[1]['status']=='requested' and P('me')[1]['friendRequestsSent']==['Player2'] and Q('me')[1]['friendRequests']==['Player1']
+ assert P('friends/add',{'username':'player2'})[1]['status']=='requested' and Q('me')[1]['friendRequests']==['Player1']   # twice = still one request
+ assert P('friends/cancel',{'username':'Player2'})[0]==200 and P('me')[1]['friendRequestsSent']==[] and Q('me')[1]['friendRequests']==[]
+ assert P('friends/cancel',{'username':'nobody-here'})[0]==404 and Q('friends/cancel',{'username':'Player1'})[0]==200
  # DMs
  st,d1=P('dm/send',{'to':'Player2','text':'hey there'});assert st==200 and d1['mine']
  s=Q('chat?since=0')[1]['dm'];assert s['unread']==1 and s['threads'][0]['name']=='Player1'

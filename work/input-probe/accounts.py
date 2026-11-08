@@ -548,6 +548,18 @@ class Accounts:
     if b['username'] not in a['friends']:a['friends'].append(b['username'])
    self._save()
   return {'status':'friends'}
+ # Outgoing requests still waiting (owner, 8 Nov): the jacket shows "Pending" and the friends list "Sent", so a player
+ # sees whom he already invited. Derived from the other players' incoming lists, so it can never drift.
+ def sent_requests(self,user):
+  me=user['username'].lower()
+  return sorted((u['username'] for u in self.data['users'].values() if any(r['from'].lower()==me for r in u.get('friendRequests',[]))),key=str.lower)
+ def cancel_friend(self,token,name):
+  user=self.user(token);other=self.find(name)
+  if not other:raise AccountError(404,'Nie ma gracza o tej nazwie')
+  with self.lock:
+   me=user['username'].lower();reqs=other.get('friendRequests',[])
+   other['friendRequests']=[r for r in reqs if r['from'].lower()!=me];self._save()
+  return {'status':'cancelled'}
  def decline_friend(self,token,name,block=False):
   user=self.user(token)
   with self.lock:user['friendRequests']=[r for r in user.get('friendRequests',[]) if r['from'].lower()!=str(name).lower()];self._save()

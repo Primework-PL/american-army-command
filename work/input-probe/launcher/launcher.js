@@ -933,6 +933,32 @@ $('#reportForm').onsubmit=async e=>{e.preventDefault();const f=e.target,err=$('#
  $('#reportSubmit').disabled=true;
  try{await api('report',{player:reportTarget,category,kind:category==='cheating'?kind:null,details,...(reportRef||{})});$('#reportOk').classList.remove('hidden');setTimeout(()=>{if(!$('#reportModalOverlay').classList.contains('hidden'))closeAll();},1800);}
  catch(x){$('#reportSubmit').disabled=false;fail(x.status===429?t(/today/.test(x.message)?'reportAgain':'reportTooMany'):x.message);}};
+Object.assign(EXTRA,{frPending:{en:"Pending",pl:"Oczekuje"},frPendingTip:{en:"Invitation sent, waiting for {n} to accept. Click to cancel.",pl:"Zaproszenie wysłane, czekamy aż {n} zaakceptuje. Kliknij, aby anulować."},frIsFriend:{en:"Friends",pl:"Znajomi"},frAcceptInvite:{en:"Accept invitation",pl:"Akceptuj zaproszenie"},frCancel:{en:"Cancel invitation",pl:"Anuluj zaproszenie"},frCancelTitle:{en:"Cancel the invitation to {n}?",pl:"Anulować zaproszenie do {n}?"},frCancelSub:{en:"The request disappears from their list. You can invite them again later.",pl:"Zaproszenie zniknie z jego listy. Możesz zaprosić ponownie później."},frCancelled:{en:"Invitation to {n} cancelled",pl:"Anulowano zaproszenie do {n}"},frSentRow:{en:"invitation sent, waiting for acceptance",pl:"zaproszenie wysłane, oczekuje na akceptację"},frAlreadySent:{en:"You already invited {n}, waiting for acceptance",pl:"Już zaprosiłeś {n}, czekamy na akceptację"}});
+// Friend button in the jacket (owner, 8 Nov 2026), the Steam / Facebook / Discord pattern: Add friend -> Pending (greyed,
+// click offers Cancel invitation) -> Friends; when he already invited you it reads Accept invitation. The state is the
+// account's (me.friendRequestsSent / friendRequests / friends), so it is remembered everywhere, and it flips on the click
+// itself (optimistic), going back if the server refuses.
+const lc=s=>String(s||'').toLowerCase(),hasName=(list,n)=>(list||[]).some(x=>lc(x)===lc(n));
+function friendState(n){return hasName(me?.friends,n)?'friends':hasName(me?.friendRequestsSent,n)?'pending':hasName(me?.friendRequests,n)?'incoming':'none';}
+const FR_SVG={clock:'<path fill="currentColor" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 18a8 8 0 1 1 0-16 8 8 0 0 1 0 16zm.5-13H11v6l5.2 3.2.8-1.3-4.5-2.7z"/>',
+ check:'<path fill="currentColor" d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/>'};
+function frIcon(k){const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('viewBox','0 0 24 24');s.setAttribute('aria-hidden','true');s.innerHTML=FR_SVG[k];return s;}
+function setSent(n,on){if(!me)return;const l=(me.friendRequestsSent||[]).filter(x=>lc(x)!==lc(n));if(on)l.push(n);me.friendRequestsSent=l;}
+function friendButton(n,iconBtn){const slot=el('span','fr-slot');slot.dataset.frOf=n;slot._ib=iconBtn;paintFriendSlot(slot);return slot;}
+function repaintFriend(n){document.querySelectorAll('.fr-slot').forEach(x=>{if(lc(x.dataset.frOf)===lc(n))paintFriendSlot(x);});}
+function paintFriendSlot(slot){const n=slot.dataset.frOf,iconBtn=slot._ib,st=friendState(n);let b;
+ if(st==='friends'){b=el('button','btn btn-outline icon-btn fr-state fr-friends');b.type='button';b.disabled=true;b.append(frIcon('check'),el('span','',t('frIsFriend')));b.title=t('frIsFriend');}
+ else if(st==='pending'){b=el('button','btn btn-outline icon-btn fr-state fr-pending');b.type='button';b.append(frIcon('clock'),el('span','',t('frPending')));
+  b.title=t('frPendingTip',{n});b.setAttribute('aria-label',t('frPendingTip',{n}));b.onclick=()=>confirmCancelFriend(n);}
+ else if(st==='incoming'){b=iconBtn('btn-primary','friend',t('frAcceptInvite'),async()=>{b.disabled=true;
+   try{await api('friends/accept',{username:n});me.friends=[...me.friends,n];me.friendRequests=(me.friendRequests||[]).filter(x=>lc(x)!==lc(n));toast(t('friendAdded'));}
+   catch(err){toast(err.message);}repaintFriend(n);refreshMe().then(()=>repaintFriend(n)).catch(()=>{});});b.title=t('frAcceptInvite');}
+ else{b=iconBtn('btn-outline icon-only','friend',t('add_friend'),async()=>{setSent(n,true);repaintFriend(n);   // Pending at once
+   try{const r=await api('friends/add',{username:n});if(r.status==='friends'){setSent(n,false);me.friends=[...me.friends,n];toast(t('friendAdded'));}else toast(t('frSent',{n}));}
+   catch(err){setSent(n,false);toast(err.message);}repaintFriend(n);refreshMe().then(()=>repaintFriend(n)).catch(()=>{});});b.title=t('add_friend');}
+ slot.replaceChildren(b);}
+function confirmCancelFriend(n){dialog({title:t('frCancelTitle',{n}),sub:t('frCancelSub'),confirm:t('frCancel'),danger:true,
+ onSubmit:async()=>{await api('friends/cancel',{username:n});setSent(n,false);toast(t('frCancelled',{n}));repaintFriend(n);if(!$('#friendsOverlay')?.classList.contains('hidden'))renderFriends();refreshMe().then(()=>repaintFriend(n)).catch(()=>{});}});}
 // Friends (design modal-friends): state from /api/profile/<name> (online, inGame, lastSeen); Join opens the server browser.
 const ago=ts=>{const s=Math.max(0,Date.now()/1000-ts),rtf=new Intl.RelativeTimeFormat(lang,{numeric:'auto',style:'short'});
  return s<3600?rtf.format(-Math.max(1,Math.round(s/60)),'minute'):s<86400?rtf.format(-Math.round(s/3600),'hour'):rtf.format(-Math.round(s/86400),'day');};
@@ -944,6 +970,11 @@ async function renderFriends(){const list=$('#friendList');if(!me)return;
   const ok=el('button','btn btn-primary btn-small',t('frAccept'));ok.type='button';ok.onclick=act('accept');
   const no=el('button','btn btn-outline btn-small',t('frDecline'));no.type='button';no.onclick=act('decline');
   const bl=el('button','btn btn-ghost btn-small',t('frBlock'));bl.type='button';bl.onclick=act('decline',{block:true});row.append(ok,no,bl);return row;});
+ // invitations I sent that wait for an answer (owner, 8 Nov): Pending + Cancel, so nobody wonders whom he already invited
+ const sent=(me.friendRequestsSent||[]).map(n=>{const row=el('div','friend sent');const av=el('span','avatar');av.setAttribute('aria-hidden','true');paintAvatar(av,{username:n,avatar:'api/avatar/'+encodeURIComponent(n)});
+  const who=el('div','who');const st=el('span','s fr-wait');st.append(frIcon('clock'),' ',t('frSentRow'));who.append(el('span','n',n),st);row.append(av,who);
+  const c=el('button','btn btn-outline btn-small',t('frCancel'));c.type='button';c.onclick=()=>confirmCancelFriend(n);row.append(c);return row;});
+ reqs.push(...sent);
  if(!me.friends.length){list.replaceChildren(...reqs,el('p','empty-state',t('noFriends')));$('#friendCount').textContent='';return;}
  const ps=await Promise.all(me.friends.map(n=>api('profile/'+encodeURIComponent(n)).catch(()=>({username:n}))));
  $('#friendCount').textContent=t('friendsOnline',{n:ps.filter(p=>p.online).length,total:ps.length});
@@ -958,6 +989,7 @@ async function renderFriends(){const list=$('#friendList');if(!me)return;
 $('#friendForm').onsubmit=async e=>{e.preventDefault();const f=e.target,err=$('#friendError'),name=f.username.value.trim();err.classList.add('hidden');f.classList.remove('error');if(!name)return f.username.focus();
  const fail=m=>{err.textContent=m;err.classList.remove('hidden');f.classList.add('error');};
  if(me.friends.some(x=>x.toLowerCase()===name.toLowerCase()))return fail(t('alreadyFriend'));
+ if(hasName(me.friendRequestsSent,name))return fail(t('frAlreadySent',{n:name}));
  try{const r=await api('friends/add',{username:name});f.reset();await refreshMe();renderFriends();if(r?.status==='requested')toast(t('frSent',{n:name}));}catch(x){fail(x.status===404?t('noSuchPlayer'):x.status===400?t('cantAddSelf'):x.message);}};
 
 // Settings (design settings-*.html, README section 6). Saved to the account (POST /api/settings) and handed to the game
@@ -2557,7 +2589,7 @@ const trackerUI=createTrackerUI({t,el,nf,api,post:(p,b)=>api(p,b),lang:()=>lang,
  // Buttons only a signed-in player has (the website shows the guest view: Share only).
  jacketActions:(p,acts,{iconBtn,own})=>{
   if(own)acts.appendChild(iconBtn('btn-outline','edit',t('editProfile'),()=>open('profileSettings')));
-  if(me&&!own&&!me.friends.some(f=>f.toLowerCase()===p.name.toLowerCase())){const b=iconBtn('btn-outline icon-only','friend',t('add_friend'),async()=>{b.disabled=true;try{const r=await api('friends/add',{username:p.name});await refreshMe();const msg=r.status==='friends'?t('friendAdded'):t('frSent',{n:p.name});b.title=msg;b.classList.add('done');toast(msg);}catch(err){b.disabled=false;toast(err.message);}});b.title=t('add_friend');acts.appendChild(b);}
+  if(me&&!own)acts.appendChild(friendButton(p.name,iconBtn));
   clanUI.jacketActions(p,own,acts,iconBtn);   // Create clan / Invitations / Invite to my clan (clans.mjs); the clan name opens the clan
   const tipped=b=>{b.title=b.getAttribute('aria-label');return b;};
   if(me&&!own)acts.appendChild(tipped(iconBtn('btn-outline icon-only','chat',t('messagePrivately'),()=>messagePlayer(p.name))));

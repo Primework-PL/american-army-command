@@ -1975,5 +1975,15 @@
 "gifFavAdded":"Zu Favoriten hinzugefügt.",
 "gifFavRemoved":"Aus Favoriten entfernt.",
 "gifFavNone":"Noch keine Favoriten. Tippe auf den Stern eines GIFs oder Stickers.",
-"gifFavSearch":"Favoriten durchsuchen"
+"gifFavSearch":"Favoriten durchsuchen",
+"frPending":"Ausstehend",
+"frPendingTip":"Einladung gesendet, wartet auf die Annahme durch {n}. Klicken zum Zurückziehen.",
+"frIsFriend":"Befreundet",
+"frAcceptInvite":"Einladung annehmen",
+"frCancel":"Einladung zurückziehen",
+"frCancelTitle":"Einladung an {n} zurückziehen?",
+"frCancelSub":"Die Anfrage verschwindet aus der Liste des Spielers. Du kannst ihn später erneut einladen.",
+"frCancelled":"Einladung an {n} zurückgezogen",
+"frSentRow":"Einladung gesendet, wartet auf Annahme",
+"frAlreadySent":"Du hast {n} bereits eingeladen, wartet auf Annahme"
 }

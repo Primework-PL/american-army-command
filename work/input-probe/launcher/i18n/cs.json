@@ -1975,5 +1975,15 @@
 "gifFavAdded":"Přidáno do oblíbených.",
 "gifFavRemoved":"Odebráno z oblíbených.",
 "gifFavNone":"Zatím žádné oblíbené. Klepni na hvězdičku u GIFu nebo nálepky.",
-"gifFavSearch":"Hledat v oblíbených"
+"gifFavSearch":"Hledat v oblíbených",
+"frPending":"Čeká",
+"frPendingTip":"Pozvánka odeslána, čeká se, až ji {n} přijme. Kliknutím ji zrušíš.",
+"frIsFriend":"Přátelé",
+"frAcceptInvite":"Přijmout pozvánku",
+"frCancel":"Zrušit pozvánku",
+"frCancelTitle":"Zrušit pozvánku pro {n}?",
+"frCancelSub":"Žádost zmizí z jeho seznamu. Později ho můžeš pozvat znovu.",
+"frCancelled":"Pozvánka pro {n} zrušena",
+"frSentRow":"pozvánka odeslána, čeká na přijetí",
+"frAlreadySent":"{n} už jsi pozval, čeká se na přijetí"
 }

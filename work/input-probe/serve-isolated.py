@@ -434,7 +434,7 @@ class Handler(SimpleHTTPRequestHandler):
     return self._json(200,{**ACCOUNTS.public(u),'email':u['email'],'hasPassword':bool(u.get('hash')),'linked':sorted(u.get('identities',{})),'settings':u['settings'],
      'terms':{'version':TERMS_VERSION,'required':ACCOUNTS.terms_required(u)},'oauth':OAUTH.enabled(),
      'staff':STAFF.info(u),'mute':{'until':m.get('until'),'reason':m.get('reason')} if m else None,'blocked':ACCOUNTS.blocked_names(u),'gif':GIFS.info(),
-     'nextRenameAt':ACCOUNTS.next_rename_at(u),'friendRequests':[r['from'] for r in u.get('friendRequests',[])],'emailState':ACCOUNTS.email_state(u),'review':(u.get('review') or {}).get('status'),'mailOn':MAIL.configured(),
+     'nextRenameAt':ACCOUNTS.next_rename_at(u),'friendRequests':[r['from'] for r in u.get('friendRequests',[])],'friendRequestsSent':ACCOUNTS.sent_requests(u),'emailState':ACCOUNTS.email_state(u),'review':(u.get('review') or {}).get('status'),'mailOn':MAIL.configured(),
      # Bug reports: the player's reports with news from staff; staff also get the number of new reports in the inbox.
      'bugs':{'unseen':BUGS.unseen(u),**({'new':sum(1 for x in BUGS.items if x['status']=='new')} if STAFF.can(u,'bug.view') else {})},
      # Suggestions: answers from staff on the player's ideas; staff see new ideas; admins the accounts waiting for approval.
@@ -741,6 +741,7 @@ class Handler(SimpleHTTPRequestHandler):
     except GifError as e:return self._json(e.status,{'error':str(e)})
    if path=='/api/friends/add':return self._json(200,{'ok':True,**ACCOUNTS.add_friend(t,b.get('username'))})
    if path=='/api/friends/accept':return self._json(200,{'ok':True,**ACCOUNTS.accept_friend(t,b.get('username'))})
+   if path=='/api/friends/cancel':return self._json(200,{'ok':True,**ACCOUNTS.cancel_friend(t,b.get('username'))})
    if path=='/api/friends/decline':return self._json(200,{'ok':True,**ACCOUNTS.decline_friend(t,b.get('username'),bool(b.get('block')))})
    if path=='/api/friends/remove':ACCOUNTS.remove_friend(t,b.get('username'));return self._json(200,{'ok':True})
    if path=='/api/presence':ACCOUNTS.heartbeat(t,b.get('where'));return self._json(200,{'online':ACCOUNTS.online()})
