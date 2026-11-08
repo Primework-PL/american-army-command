@@ -3,6 +3,44 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-08 [MAC] 06:00: in-game menu = design archive 8 (all resolutions 800x600..2560x1440), built + tested, staged, NOT deployed
+
+- Owner 03:15: archive aao285-f1-menu_7/_8 (design/f1-menu replaced by _8, commit 5d7ab4b): glass version, tab bar in the
+  top left corner, full-screen panel, team strips, new column order, distinctions, Team Join always visible, exact fit at
+  every resolution; "pracuj do rana, skończ wszystkie tabele". Mac kept awake with caffeinate (10 h).
+- Built (commits b84a326..7c13c35, game-ui): Skin 1 rewritten to design_8. Scale like the prototype: U = clamp(12.6,
+  min(W*0.0111, H*0.0178), 26) px per rem; 12 new font faces baked at 1920x1080 and drawn with AAOType.Scale (glyph
+  metrics split in two arrays: UnrealScript static arrays stop at 2048); breakpoints h<=820, h<=640, w<=1100.
+  Score: full-screen panel between the corner tab bar and the bottom bar, header with the AAO285 logo, team info strip
+  (badge with rounds won, name, Alive x / y, Rounds won), table at full width, columns dead / Class / Honor+rank / Player /
+  Score Goals Leader Enemy KIA ROE Ping (Deathmatch: Kills Deaths K/D Score Ping), class cell (fireteam letter from
+  PRI.SquadName, distinction = account tier, position icon SL / FTL / member, R / AR / S from PRI.sCurrentWeaponClass,
+  medic), zebra rows + team fade, gold local row, MUTED / ADMIN / YOU tags, ping colours, slim scrollbar and
+  "v N MORE PLAYERS BELOW", spectators in row order, solid player card next to the row (Mute voice / Vote kick / Report).
+  Tabs: square, 1 px gap, key hints F1-F4 (hidden on narrow), engine tab font grows with the scale so tabs fit at 2560.
+  Bottom bar: T Say / Y Team say, FAVORITE SERVER (heart; "IN FAVORITES" grey), Settings, Disconnect, Exit (no battle buddy).
+  Team (F3): Join always visible: JOIN <team> / SWITCH TO <team> / JOINED (gold, disabled) / TEAM FULL (disabled), team
+  names in team colours with "x / max PLAYERS - n ROUNDS WON" (AAOGameState.TeamMax = GameInfo.MaxPlayers / 2,
+  replicated), gold ring on your team's panel; stock Join / Auto select / Spectate logic untouched.
+  Weapon class (F2): rows drawn through the unit list's OnDrawItem (group chevrons / letters A-D, leader + class icons,
+  rank, flag, name, honor, YOUR SLOT, Open slot); the list's DrawButtons keeps Select / Swap / Pending; list header strips
+  and buttons in the design face. Map / Server info / Match stats / Help: stock pages in the green surfaces.
+  Icons rasterised from the design SVGs with headless Chrome (tools/build-icons.py). Font atlases packed tightly:
+  package 22.4 MB (was 28.2 MB live).
+- Test: local launcher + fixture server (16 players + you + 2 spectators, weapon classes, fireteams, medics, tiers), 12
+  resolutions x 8 tabs + card: all live, no stop. Review page (artifact, link in NOW). Kit: skin-cycle.sh (SKIN_FIXTURE=1),
+  skin-shots.sh (shared browser profile; SKIN_W / SKIN_H; big screens captured at 0.75), make-review.py.
+- Staged: /root/stage-skin-AAO285UI.u, 22,441,575 B, sha256 621a656ff9b26694a0188563a2b40efad14fa2dfda28c8eb8251f42106f056f2.
+  **Live right now: pl1 / pl2 / DM run AAC_GAME_UI=0 (stock AA scoreboard for players since 6 Nov).** Deploy = owner's
+  decision: rsync work/input-probe from main first (aa-server.mjs with AAC_GAME_UI=1 starts AAO285UI.AAOGame, only in the new
+  package), then on the VDS: `deploy/vds/deploy-ingame-ui.sh 621a656f... --enable pl1,pl2,dm` (backup, files.json,
+  pac-manifest, AAC_GAME_UI=1, aac-safe-restart --wait). Rollback: copy the backup files back, AAC_GAME_UI=0, safe restart.
+  Native ArmyOps.exe clients with AAOGame: package reaches them (7 Nov 00:50), their weapons on that route still untested.
+- Side finds: ~/Documents/Codex game root started answering readdir with "Interrupted system call" at 03:30 (iCloud /
+  95 % full disk); the compiler's scratch game now links to the hard-linked copy skin-root. Open: Map / Server info /
+  Match stats / Help keep their stock layouts (design has tiles); the card's tracker tiles only with tracker data; the
+  two-player Mute / Report path untested.
+
 ## 2026-11-08 [MAC] 01:50: Score page round 3 with mock data at 4 resolutions; FOUND: the replicated game state never reached clients since 6 Nov (fix: AAOGame game class)
 
 - Owner 23:30 (screenshot of the design): the table must match the design 1:1; mock data with many players; tests at
