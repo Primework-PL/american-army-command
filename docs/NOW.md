@@ -15,7 +15,8 @@ weapon class i team w deathmatch tez dedykowane ... oddzielic wyglad deathmatch 
 Plan: design/f1-menu = archive 9 (commit); then in AAO285UI: (1) Team (F3) per 11-team; (2) Map, Server info (+About
 AAO285, links open in the system browser), Match stats, Help per 12-15; (3) Deathmatch: Score ranked by kills with
 streaks (server data: kills/deaths/streak per player), Weapon class cards, Join tab; DM server onto AAOGame;
-(4) Coop design proposal. Status: in progress.
+(4) Coop design proposal. Status 17:30: design committed (00e2c4f); (1) Team done locally (02004f6, 1920 + 800
+checked, not deployed); next (2) Map / Server info / Match stats / Help, then (3) Deathmatch, (4) Coop.
 
 **8 Nov 14:40 (owner):** "zrob restart i tak w ogole to od lewej mialo byc a nie od prawej te mowienie i bierz sie za podlaczenie
 glosu do oryginalnej armyops.exe dzialamy". Plan: radio card to the LEFT edge; deploy dfc68bb+ (code, package, backend) and
