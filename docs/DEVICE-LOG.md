@@ -14,7 +14,7 @@ Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or
   `from="192.168.0.124",no-agent-forwarding,no-port-forwarding,no-X11-forwarding` (only PC2 on the LAN, no tunnels).
 - MAC Remote Login (owner does it): System Settings > General > Sharing > Remote Login ON > (i) > "Allow access for:
   Only these users" > remove "Administrators", + add `pracaai`; tick "Allow full disk access for remote users" (without
-  it macOS hides ~/Documents from ssh). Test from PC2: `ssh pracaai@192.168.0.105 hostname`.
+  it macOS hides ~/Documents from ssh). Remote Login is ON (owner 17:12). Test from PC2: `ssh pracaai@192.168.0.251 hostname` (the MAC is now **192.168.0.251**, not .105; name `MacBook-Pro-Ivanna.local`).
 
 ### Inventory (outside git, sizes 8 Nov)
 
@@ -53,7 +53,7 @@ Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or
 
 ```
 mkdir -p /c/AAC/codex-work /c/AAC/scratch /c/AAC/archive
-M=pracaai@192.168.0.105
+M=pracaai@192.168.0.251   # MAC LAN IP on 8 Nov 17:15 (was .105); if it changed: pracaai@MacBook-Pro-Ivanna.local
 # A. game root without raw-files (~0.9 GB; PC2 already has raw-files from get-game-files.py in C:\Users\User\AAO285\game-root;
 #    drop the second --exclude to take everything, 4.76 GB)
 ssh $M 'tar -C ~/Documents/Codex/2026-10-30/lovable-plugin-lovable-openai-curated-remote-2/work -cf - --exclude node_modules --exclude input-probe/raw-files input-probe' | tar -xf - -C /c/AAC/codex-work
