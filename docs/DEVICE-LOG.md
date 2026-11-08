@@ -3,6 +3,18 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-08 [PC2] 20:10: desktop 0.3.7 (Windows) RELEASED (owner: "pozwalam ... sprobuj jeszcze raz")
+
+- 0 players on all servers before and during. No restarts, no other files touched.
+- Uploaded AAO285-Setup-0.3.7.exe (sha256 f51c50f8...5da89) and AAO285-Setup-0.3.7-win-x64.zip (5c869608...5e2c) to
+  /var/www/aao285/downloads (aac:aac 644); sha256 equal on the VDS and on the public https://aao285.gg/downloads/ URLs.
+- latest.json backed up to /root/backup-latest-json-20261108-200451 (with stable.json); set version / winVersion 0.3.7,
+  win / winSha256 / winZip / winZipSha256, notes prefixed "0.3.7 (Windows): push-to-talk voice (V) ...", required true.
+- stable_downloads (inside aac-launcher) rebuilt AAO285-Launcher.zip at 20:08: contains AAO285-Setup-0.3.7.exe + Classic
+  0.2.0; stable.json launcherZip winVersion 0.3.7, public sha256 46a32f87...7bcd matches.
+- Open: launcher.js `desktopLauncherMeta` fallback still says 0.3.4 (only used when latest.json fails; next launcher
+  deploy). Borderless-as-default decision still with the owner.
+
 ## 2026-11-08 [MAC] 17:45: F1 menu archive 9 built (Team, Map, Server info, Match stats, Help, Deathmatch) - committed, NOT deployed
 
 Owner 16:50 (archive 9) and 17:20 ("dalej nie zatrzymuj sie rob od razu deathmatch"). Commits 02004f6, 1ff0e90, a77d333:
