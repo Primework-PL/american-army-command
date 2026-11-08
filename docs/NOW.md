@@ -223,6 +223,11 @@ ranking clan column) - PC please check.
 
 ## PC
 
+**9 Nov 00:00 (owner "ok ok" to: 2 then 1):** (2) desktop 0.3.8 Windows (7ab9935: helper --mic-level, PTT key, Borderless
+flag fix): build NSIS + zip, update test over the installed app, upload, latest.json winVersion 0.3.8 required; (1) set the
+PC up to build AAO285UI.u (Python via winget + pip, game files from the manifest, aao285-ucc.exe from tools/aao285-ucc,
+scratch System copy), build from main, Dev check DM, deploy menu fixes + Co-op + DM. Status: (2) started.
+
 **8 Nov 22:25 (owner, away from home: "to wgraj na serwer"):** deploy what waits for "wgraj". From the office PC only the
 parts that need no new AAO285UI.u package: team voice rework 7ab9935 (accounts.py, voice.py, serve-isolated.py,
 gpu-init-worker.mjs, launcher.js, voice.mjs, voice.css, pttkey.mjs, i18n) after the VDS blob check, tests on the VDS,
