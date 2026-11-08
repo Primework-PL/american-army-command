@@ -62,3 +62,14 @@ console.log('PASS GDI objects: fonts without glyphs, explicit text boundary, Mul
  assert.throws(()=>call('GDI32.dll','BitBlt',mem2,0,0,2,2,dc8,0,0,0x00cc0020),/between 8-bit and 32-bit/);
  view.setUint16(pal+14,4,true);assert.throws(()=>call('GDI32.dll','CreateDIBSection',dc8,pal,0,0x2000,0,0),/4-bit/);
  console.log('PASS GDI 8-bit: palettised DIB sections, nearest-palette pixels, fills, descriptors, same-depth blits and explicit depth-conversion boundary');}
+// DrawTextW (8 Nov 2026): measured without a canvas in node; DT_CALCRECT grows the rect, the return value is the height.
+{const m=call('GDI32.dll','CreateCompatibleDC',0).value;put(0x9000,40);putInt(0x9004,64);putInt(0x9008,-16);view.setUint16(0x900c,1,true);view.setUint16(0x900e,32,true);put(0x9010,0);
+ const dib=call('GDI32.dll','CreateDIBSection',m,0x9000,0,0x9100,0,0).value;call('GDI32.dll','SelectObject',m,dib);
+ const lf=0x9200;for(let i=0;i<60;i++)view.setUint8(lf+i,0);putInt(lf,-12);putInt(lf+16,700);'Arial'.split('').forEach((c,i)=>view.setUint8(lf+28+i,c.charCodeAt(0)));
+ const f=call('GDI32.dll','CreateFontIndirectA',lf).value;call('GDI32.dll','SelectObject',m,f);
+ 'Hello'.split('').forEach((c,i)=>view.setUint16(0x9300+i*2,c.charCodeAt(0),true));view.setUint16(0x930a,0,true);
+ [0,0,0,0].forEach((v,i)=>putInt(0x9400+i*4,v));const r=call('USER32.dll','DrawTextW',m,0x9300,-1,0x9400,0x400|0x20|0x800);
+ assert.equal(r.bytes,20);assert.ok(r.value>=12);assert.ok(view.getInt32(0x9408,true)>20);assert.equal(view.getInt32(0x940c,true),r.value);
+ const d=call('USER32.dll','DrawTextA',m,0x9500,0,0x9400,0x20);assert.equal(d.bytes,20);
+ assert.equal(call('USER32.dll','DrawTextW',0x1234,0x9300,-1,0x9400,0).value,0);}
+console.log('gdi DrawText PASS');

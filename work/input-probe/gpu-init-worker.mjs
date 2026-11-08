@@ -90,6 +90,13 @@ function watchScoreTab(session){const now=performance.now();if(!session.scoreboa
  if(r.ok){scoreTab.next=now+10000;if(!scoreTab.done||r.patched){if(!scoreTab.done||r.patched)self.postMessage({status:'LOG',line:'[scoreboard] Esc > Score is AAO285UI.AAOScore ('+r.patched+' entries)'});scoreTab.done=true;}return;}
  scoreTab.next=now+2000;if(/not loaded/.test(r.error))return;
  if(++scoreTab.fails>=5)self.postMessage({status:'LOG',line:'[scoreboard] stock Score page kept: '+r.error});}
+// Settings > Video > Render Device shows "Direct 3D" as chosen (test-core renderDeviceList, 8 Nov 2026): the class
+// defaults are patched once (tried every 2 s until the class loads; off after 5 other failures).
+const renderList={next:0,done:false,fails:0};
+function watchRenderList(session){const now=performance.now();if(renderList.done||!session.renderDeviceList||now<renderList.next||renderList.fails>=5)return;
+ let r;try{r=session.renderDeviceList();}catch(err){r={ok:false,error:String(err&&err.message||err)};}
+ if(r.ok){if(r.patched)self.postMessage({status:'LOG',line:'[display] Render Device: Direct 3D = D3D9Drv ('+r.patched+' objects)'});renderList.done=true;return;}
+ renderList.next=now+2000;if(/not loaded/.test(r.error))return;if(++renderList.fails>=5)self.postMessage({status:'LOG',line:'[display] Render Device list unchanged: '+r.error});}
 // Player card actions of the in-game Score page (AAOScore.ActionRequest / ActionSerial, 7 Nov 2026): "mute:<name>",
 // "unmute:<name>", "report:<reason>:<name>" are for the launcher (voice mute, report API); polled twice a second.
 const menuAction={next:0,serial:new Map()};
@@ -124,7 +131,7 @@ function watchFFA(session){const now=performance.now();if(!session.ffaFriends||n
  if(r.ok){ffaWatch.on=want;self.postMessage({status:'LOG',line:'[ffa] '+(want?'everyone is an enemy ('+name+')':'teams back to normal')});return;}
  if(++ffaWatch.fails>=5)self.postMessage({status:'LOG',line:'[ffa] off: '+r.error});}
 function watchSession(session){
- watchRankIcons(session);watchGrenadeRule(session);watchPriTexture(session);watchScoreTab(session);watchMenuAction(session);watchFFA(session);try{session.clearBusy?.();}catch{}
+ watchRankIcons(session);watchGrenadeRule(session);watchPriTexture(session);watchScoreTab(session);watchRenderList(session);watchMenuAction(session);watchFFA(session);try{session.clearBusy?.();}catch{}
  if(!exitReported&&session.exitRequested?.()){exitReported=true;self.postMessage({status:'LEAVE',reason:'exit'});}
  if(++menuWatch.frames%8||!session.readObject||!session.objectClass)return;
  try{if(!menuWatch.ctrl||!/GUIController$/.test(session.objectClass(menuWatch.ctrl)||'')){menuWatch.ctrl=0;const now=performance.now();if(now-menuWatch.scanAt<5000)return;menuWatch.scanAt=now;

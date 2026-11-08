@@ -1,5 +1,5 @@
 // Bounded GDI software rasteriser over guest-memory DIB sections. 32-bit BI_RGB/BI_BITFIELDS surfaces only.
-// Glyph rendering has no implementation here: text calls fail explicitly so the boundary stays visible.
+// Glyph rendering: DrawTextW / DrawTextA only (OffscreenCanvas); the other text calls fail explicitly so the boundary stays visible.
 const SRCCOPY=0x00cc0020;
 export function createGdi({view,objects,events,allocate,free=()=>{},wide,newObject}){
  const get=p=>view.getUint32(p,true),put=(p,v)=>view.setUint32(p,v>>>0,true),getInt=p=>view.getInt32(p,true),putInt=(p,v)=>view.setInt32(p,v|0,true);
@@ -19,6 +19,42 @@ export function createGdi({view,objects,events,allocate,free=()=>{},wide,newObje
  const clipOf=d=>{const b=surface(d);let r=[0,0,b.width,b.height];if(d.clip){const c=objects.get(d.clip);if(c&&c.type==='region')r=[Math.max(r[0],c.rect[0]),Math.max(r[1],c.rect[1]),Math.min(r[2],c.rect[2]),Math.min(r[3],c.rect[3])];}return r;};
  const plot=(d,b,clip,x,y,pixel)=>{x+=d.origin[0];y+=d.origin[1];if(x<clip[0]||y<clip[1]||x>=clip[2]||y>=clip[3])return;writePixel(b,address(b,x,y),pixel);};
  const fill=(d,rect,pixel,mode='set')=>{const b=surface(d),clip=clipOf(d);const [l,t,r,bt]=[Math.max(rect[0]+d.origin[0],clip[0]),Math.max(rect[1]+d.origin[1],clip[1]),Math.min(rect[2]+d.origin[0],clip[2]),Math.min(rect[3]+d.origin[1],clip[3])];for(let y=t;y<bt;y++)for(let x=l;x<r;x++){const p=address(b,x,y);if(mode==='invert')invertPixel(b,p);else writePixel(b,p,pixel);}return [l,t,r,bt];};
+ // DrawTextW / DrawTextA (8 Nov 2026, OWNER-TASKS 34): D3D9Drv's built-in D3DX font draws its glyph sheet and the
+ // loading text with DrawText into a 32-bit DIB section, then copies the grey levels into a texture. The browser engine
+ // reaches it once the guest runs a real full-screen device (the in-game Full Screen box, StartupFullscreen=True).
+ // Glyphs come from an OffscreenCanvas (worker / page) in the selected LOGFONT; without one (node) the text is only
+ // measured. Single line, line breaks and DT_WORDBREAK; DT_CALCRECT, DT_CENTER / RIGHT, DT_VCENTER / BOTTOM, DT_NOCLIP.
+ let textCanvas=null;
+ const fontCss=f=>{const px=Math.max(1,Math.abs(f?f.height|0:0)||13)*(f&&f.height>0?0.8:1);const face=String(f&&f.face||'').trim();
+  const fam=/courier|mono|console|fixedsys|terminal/i.test(face)?'monospace':/times|serif|georgia/i.test(face)&&!/sans/i.test(face)?'serif':'sans-serif';
+  return {px,css:(f&&f.italic?'italic ':'')+Math.max(100,Math.min(900,Math.round(((f&&f.weight)||400)/100)*100))+' '+px.toFixed(2)+'px '+(face?'"'+face.replace(/"/g,'')+'", ':'')+fam};};
+ const textContext=()=>{if(textCanvas===null){try{textCanvas=typeof OffscreenCanvas==='function'?new OffscreenCanvas(64,64):false;}catch{textCanvas=false;}}return textCanvas?textCanvas.getContext('2d',{willReadFrequently:true}):null;};
+ function drawText(isWide,a){const h=a(0),str=a(1),count=a(2)|0,rp=a(3),format=a(4)>>>0;const d=dc(h);if(!d||!valid(rp,16)||!str)return out(0,20);
+  let text='';if(isWide){for(let i=0;(count<0||i<count)&&i<8192;i++){const c=view.getUint16(str+i*2,true);if(count<0&&!c)break;text+=String.fromCharCode(c);}}
+  else{for(let i=0;(count<0||i<count)&&i<8192;i++){const c=view.getUint8(str+i);if(count<0&&!c)break;text+=String.fromCharCode(c);}}
+  if(!(format&0x800))text=text.replace(/&(.)/g,'$1');// DT_NOPREFIX off: "&x" draws x (the underline is not drawn)
+  text=text.replace(/\t/g,'    ');
+  const font=d.font?objects.get(d.font):null,{px,css}=fontCss(font),ctx=textContext();if(ctx)ctx.font=css;
+  const width=t=>ctx?ctx.measureText(t).width:t.length*px*0.55;
+  let ascent=Math.ceil(px*0.9),descent=Math.ceil(px*0.25);if(ctx){const m=ctx.measureText('Hg');if(m.fontBoundingBoxAscent)ascent=Math.ceil(m.fontBoundingBoxAscent);if(m.fontBoundingBoxDescent)descent=Math.ceil(m.fontBoundingBoxDescent);}
+  const lineH=ascent+descent,rect=[0,4,8,12].map(o=>getInt(rp+o)),boxW=rect[2]-rect[0];
+  let lines=format&0x20?[text.replace(/\r?\n/g,' ')]:text.split(/\r?\n/);
+  if(format&0x10&&!(format&0x20)&&boxW>0)lines=lines.flatMap(l=>{const words=l.split(/(\s+)/),out=[];let cur='';for(const w of words){if(cur&&width(cur+w)>boxW&&w.trim()){out.push(cur.trimEnd());cur=w.trimStart();}else cur+=w;}out.push(cur);return out;});
+  const widths=lines.map(width),textW=Math.ceil(Math.max(0,...widths)),textH=lineH*lines.length;
+  if(format&0x400){putInt(rp+8,rect[0]+textW);putInt(rp+12,rect[1]+textH);events.push({operation:isWide?'DrawTextW':'DrawTextA',calcRect:[textW,textH],font:css});return out(textH,20);}
+  const top=format&0x20&&format&0x4?rect[1]+Math.floor((rect[3]-rect[1]-lineH)/2):format&0x20&&format&0x8?rect[3]-lineH:rect[1];
+  let drawn=0;
+  if(ctx&&textW>0){const b=surface(d),clip=format&0x100?[0,0,b.width,b.height]:clipOf(d);const cw=Math.min(4096,textW+2),ch=Math.min(4096,textH+2);
+   if(textCanvas.width<cw||textCanvas.height<ch){textCanvas.width=Math.max(textCanvas.width,cw);textCanvas.height=Math.max(textCanvas.height,ch);}
+   ctx.font=css;ctx.clearRect(0,0,cw,ch);ctx.fillStyle='#fff';ctx.textBaseline='alphabetic';lines.forEach((l,i)=>ctx.fillText(l,0,i*lineH+ascent));
+   const img=ctx.getImageData(0,0,cw,ch).data,fg=d.textColor&0xffffff,bg=d.bkColor&0xffffff,opaque=d.bkMode===2;
+   const mix=(c0,c1,t)=>{const r=(x,s)=>(x>>>s)&0xff;return ((Math.round(r(c0,0)*(1-t)+r(c1,0)*t))|(Math.round(r(c0,8)*(1-t)+r(c1,8)*t)<<8)|(Math.round(r(c0,16)*(1-t)+r(c1,16)*t)<<16))>>>0;};
+   lines.forEach((l,i)=>{const lw=Math.ceil(widths[i]);const x0=format&0x1?rect[0]+Math.floor((boxW-lw)/2):format&0x2?rect[2]-lw:rect[0];const y0=top+i*lineH;
+    for(let y=0;y<lineH;y++)for(let x=0;x<lw;x++){const tx=x0+x+d.origin[0],ty=y0+y+d.origin[1];if(tx<clip[0]||ty<clip[1]||tx>=clip[2]||ty>=clip[3])continue;
+     const al=img[((i*lineH+y)*cw+x)*4+3]/255;if(!opaque&&al===0)continue;const p=address(b,tx,ty);if(!p)continue;
+     const under=opaque?bg:pixelToColor(readPixel(b,p)&0xffffff);writePixel(b,p,toPixel(b,mix(under,fg,al)));drawn++;}});}
+  events.push({operation:isWide?'DrawTextW':'DrawTextA',width:textW,height:textH,pixels:drawn,font:css,rasteriser:ctx?'canvas':'none'});
+  return out(textH,20);}
  function call(dll,symbol,a){
   if(dll==='kernel32.dll'){
    if(symbol==='MulDiv'){const n=a(0)|0,m=a(1)|0,d=a(2)|0;if(d===0)return out(-1,12);const product=n*m,half=Math.abs(d)/2,value=product>=0?Math.floor((product+half)/d):Math.ceil((product-half)/d);return out(Math.max(-2147483648,Math.min(2147483647,value)),12);}
@@ -31,6 +67,7 @@ export function createGdi({view,objects,events,allocate,free=()=>{},wide,newObje
     const brush=objects.get(a(2));if(!brush||brush.type!=='brush')return out(0,12);const pixel=toPixel(surface(d),brush.colorRef);
     if(symbol==='FillRect')fill(d,rect,pixel);else{fill(d,[rect[0],rect[1],rect[2],rect[1]+1],pixel);fill(d,[rect[0],rect[3]-1,rect[2],rect[3]],pixel);fill(d,[rect[0],rect[1],rect[0]+1,rect[3]],pixel);fill(d,[rect[2]-1,rect[1],rect[2],rect[3]],pixel);}
     return out(1,12);}
+   if(symbol==='DrawTextW'||symbol==='DrawTextA')return drawText(symbol==='DrawTextW',a);
    if(symbol==='DrawTextExW'||symbol==='DrawIconEx'||symbol==='LoadImageW')throw new Error('UNIMPLEMENTED_GDI: '+symbol+' (no glyph or image rasteriser)');
    return {handled:false};
   }
@@ -76,7 +113,7 @@ export function createGdi({view,objects,events,allocate,free=()=>{},wide,newObje
   if(symbol==='BitBlt'){const d=dc(a(0)),s=dc(a(5));if(!d||!s)return out(0,36);if(a(8)!==SRCCOPY)throw new Error('UNIMPLEMENTED_GDI: raster operation 0x'+a(8).toString(16));const db=surface(d),sb=surface(s),clip=clipOf(d);if(db.bitsPerPixel!==sb.bitsPerPixel)throw new Error('UNIMPLEMENTED_GDI: BitBlt between '+sb.bitsPerPixel+'-bit and '+db.bitsPerPixel+'-bit surfaces');const x=(a(1)|0)+d.origin[0],y=(a(2)|0)+d.origin[1],w=a(3)|0,h=a(4)|0,sx=(a(6)|0)+s.origin[0],sy=(a(7)|0)+s.origin[1];if(w<0||h<0)return out(0,36);
    let copied=0;for(let j=0;j<h;j++)for(let i=0;i<w;i++){const tx=x+i,ty=y+j,fx=sx+i,fy=sy+j;if(tx<clip[0]||ty<clip[1]||tx>=clip[2]||ty>=clip[3]||fx<0||fy<0||fx>=sb.width||fy>=sb.height)continue;writePixel(db,address(db,tx,ty),readPixel(sb,address(sb,fx,fy)));copied++;}
    events.push({operation:symbol,width:w,height:h,pixels:copied});return out(1,36);}
-  if(symbol==='TextOutW'||symbol==='ExtTextOutA'||symbol==='ExtTextOutW'||symbol==='GetTextExtentPoint32W'||symbol==='GetTextExtentPoint32A'||symbol==='DrawTextW'||symbol==='DrawTextA')throw new Error('UNIMPLEMENTED_GDI: '+symbol+' (no glyph rasteriser)');
+  if(symbol==='TextOutW'||symbol==='ExtTextOutA'||symbol==='ExtTextOutW'||symbol==='GetTextExtentPoint32W'||symbol==='GetTextExtentPoint32A')throw new Error('UNIMPLEMENTED_GDI: '+symbol+' (no glyph rasteriser)');
   return {handled:false};
  }
  return {call,colorToPixel,pixelToColor,address};

@@ -632,7 +632,12 @@ export async function testEngine(read, clock={unixMs:()=>Date.now(),monotonicMs:
   }
   throw new Error('UNIMPLEMENTED_IMPORT: '+dll+'!'+symbol);
  }
- let windowedSetRes=0;const forceFullscreenSetRes=()=>{const sp=e.cpu_esp()>>>0;if(get(sp+16)!==0)return;put(sp+16,1);if(windowedSetRes++<5){const line='[launcher] SetRes '+get(sp+8)+'x'+get(sp+12)+' windowed -> fullscreen (the browser engine has no window mode)';logs.push(line);options.onLog?.(line);}};
+ // The player's choice is reported once it changes ('[display] window|fullscreen WxH', 8 Nov 2026): the first SetRes of
+ // a session (start / join, from ArmyOps.ini) is the baseline; a later one with the other value is the game's own Full
+ // Screen box or a console setres ...w / ...f, and the launcher switches its window / browser fullscreen to match.
+ let windowedSetRes=0,displayRequest=null;const forceFullscreenSetRes=()=>{const sp=e.cpu_esp()>>>0;const want=get(sp+16)!==0,w=get(sp+8),h=get(sp+12);
+  if(displayRequest!==null&&displayRequest!==want){const line='[display] '+(want?'fullscreen':'window')+' '+w+'x'+h;logs.push(line);options.onLog?.(line);}displayRequest=want;
+  if(want)return;put(sp+16,1);if(windowedSetRes++<5){const line='[launcher] SetRes '+get(sp+8)+'x'+get(sp+12)+' windowed -> fullscreen (the browser engine has no window mode)';logs.push(line);options.onLog?.(line);}};
  const {instance}=await WebAssembly.instantiate(await read('startup.wasm'),{host:{dispatch,ticks:()=>{if(++tickReads>tickReadLimit)throw new Error('Clock calibration read limit');
   // The engine reads the cycle counter tens of thousands of times per frame (appCycles around every stat clock); a
   // performance.now() call per read cost ~7 % of a live frame. Every 8th read asks the clock, the reads between advance
@@ -1024,6 +1029,28 @@ export async function testEngine(read, clock={unixMs:()=>Date.now(),monotonicMs:
      const defaults=get(st.cls+0x4f8);if(defaults)fix(defaults);
      for(let i=0;i<count;i++){const o=get(objects+i*4);if(o&&get(o+0x28)===st.cls)fix(o);}
      return {ok:true,patched};},
+    // Settings > Video > Render Device (owner 8 Nov 2026: "Direct 3D" never shows as chosen): the 32-bit Windows list is
+    // AATab_DetailSettings.RenderMode[0] = D3DDrv.D3DRenderDevice (Direct3D 8) with the label "Direct 3D", but AAO285 runs
+    // D3D9Drv, so no entry matched the ini and picking "Direct 3D" wrote D3DDrv (the 4 Nov "Module not loaded: D3DDrv").
+    // The class defaults (and live tabs) get D3D9Drv.D3D9RenderDevice there: "Direct 3D" is shown as chosen and choosing
+    // it changes nothing. The console's SET refuses this property, so the FString is assigned in memory (class defaults).
+    renderDeviceList(from='D3DDrv.D3DRenderDevice',to='D3D9Drv.D3D9RenderDevice'){const safe=p=>{try{return p?objectName(p):null;}catch{return null;}};const st=this.renderListState||(this.renderListState={});
+     const assign=exports['??4FString@@QAEAAV0@PBG@Z'];if(!assign)return {ok:false,error:'exports missing'};
+     if(!st.cls){const r=this.loadObject('AGP_Interface.AATab_DetailSettings','Class',4);if(!r.ok)return {ok:false,error:'AATab_DetailSettings not loaded: '+r.error};st.cls=r.object;}
+     if(st.offset===undefined){const seen=new Set();for(let p=get(st.cls+0x4c);p&&!seen.has(p)&&seen.size<3000;p=get(p+0x3c)){seen.add(p);if(safe(p)==='RenderMode'&&safe(get(p+0x28))==='StrProperty'){st.offset=get(p+0x58);break;}}if(st.offset===undefined)return {ok:false,error:'RenderMode not found'};}
+     const text=st.text||(st.text=allocate(128));writeWide(text,to);let patched=0;
+     const fix=base=>{const fs=base+st.offset;if(fs<=0||fs+12>view.byteLength)return;const data=get(fs),num=get(fs+4)|0;if(!data||num!==from.length+1||data+num*2>view.byteLength)return;for(let c=0;c<from.length;c++)if(view.getUint16(data+c*2,true)!==from.charCodeAt(c))return;e.method(assign,fs,1,text,0,0,0);patched++;};
+     const defaults=get(st.cls+0x4f8);if(defaults)fix(defaults);
+     // A Video tab made before this (the main menu builds Settings at start) has its list already: its RenderMode and the
+     // Render Device combo's first element (GUIListElem ExtraStrData, found as the FString holding the old name) are
+     // changed too. One walk of the object list, once.
+     const prop=(cls,name)=>{for(let c=cls,d=0;c&&d<16;c=get(c+0x38),d++){const seen=new Set();for(let p=get(c+0x4c);p&&!seen.has(p)&&seen.size<3000;p=get(p+0x3c)){seen.add(p);if(safe(p)===name)return get(p+0x58);}}return undefined;};
+     const objects=get(0x121ce98),count=get(0x121ce9c);let tabs=0;
+     for(let i=0;i<count;i++){const o=get(objects+i*4);if(!o||get(o+0x28)!==st.cls||o===defaults)continue;tabs++;fix(o);
+      const oc=prop(st.cls,'co_RenderDevice');const combo=oc!==undefined?get(o+oc):0;if(!combo)continue;const om=prop(get(combo+0x28),'MyComboBox');const cb=om!==undefined?get(combo+om):0;if(!cb)continue;
+      const ol=prop(get(cb+0x28),'List');const list=ol!==undefined?get(cb+ol):0;if(!list)continue;const oe=prop(get(list+0x28),'Elements');if(oe===undefined)continue;const data=get(list+oe),num=get(list+oe+4)|0;
+      for(let k=0;k<Math.min(num,4);k++)for(let off=0;off<64;off+=4)fix(data+k*32+off-st.offset);}
+     return {ok:true,patched,tabs};},
     groupIcons(entries){const safe=p=>{try{return p?objectName(p):null;}catch{return null;}};const st=this.groupIconState||(this.groupIconState={});
      const assign=exports['??4FString@@QAEAAV0@PBG@Z'];if(!assign||!entries?.length)return {ok:false,error:'exports missing'};
      const objects=get(0x121ce98),count=get(0x121ce9c);

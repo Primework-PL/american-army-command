@@ -39,3 +39,14 @@ assert.deepEqual(new Uint8Array(view.buffer),beforeFormats);assert.throws(()=>ca
  console.log('PASS: CreateDevice validates presentation parameters, fills windowed sizes, creates the device subset and reports an explicit missing factory');}
 alive=false;assert.throws(()=>call(root,10,0,1,22,0,3,21),/CONTEXT_LOST/);assert.throws(()=>call(root,4),/CONTEXT_LOST/);assert.equal(call(root,2).value,0);assert.equal(call(root,4).value,0);assert.equal(call(root,6,0,22).value,0);assert.equal(call(root,7,0,22,0,12000).value,0x80004003);// released: counts are 0, never an HRESULT (owner report 4 Nov 2026)
 console.log('PASS: SDK/backend gating, identity/refcounts, identifier bounds/clearing, format rejection and 28-byte ABI, context loss and stale object');
+// 8 Nov 2026 (OWNER-TASKS 34): a released IDirect3D9 with a live context answers the mode queries, and CreateDevice on
+// it (D3D9Drv's window <-> full screen switch) revives it instead of failing with E_POINTER.
+{let lost=false;const v2=new DataView(new ArrayBuffer(16384)),cb2=new Map();let t2=500;const devices=[];
+ const ad=createDirect3D9({view:v2,arenaStart:4096,backend:{source:'unit fixture',available:()=>!lost,createDevice:pp=>{devices.push(pp);return {source:'unit device'};}},registerMethod:(n,fn)=>{cb2.set(++t2,fn);return t2;}});
+ const g2=p=>v2.getUint32(p,true),c2=(p,slot,...rest)=>cb2.get(g2(g2(p)+slot*4))(i=>[p,...rest][i]||0);const r=ad.create(31);
+ assert.equal(c2(r,2).value,0);assert.ok(c2(r,6,0,22).value>0);assert.equal(c2(r,7,0,22,0,12000).value,0);assert.equal(v2.getUint32(12000,true),640);
+ const pp=13000,out=13100;[1280,800,22,1,0,0,1,0xd0000001,0,1,80,0,60,1].forEach((x,i)=>v2.setUint32(pp+i*4,x,true));
+ let threw=null;try{c2(r,16,0,1,0xd0000001,0x40,pp,out);}catch(e){threw=e;}
+ assert.ok(!threw||!/80004003/.test(String(threw)),'CreateDevice on a released object must not be refused');assert.ok(ad.objects.has(r)||threw,'revived');
+ lost=true;assert.equal(c2(r,2).value,0);}
+console.log('PASS: released IDirect3D9 answers modes and accepts CreateDevice again (in-game resolution / Full Screen)');

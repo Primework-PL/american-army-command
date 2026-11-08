@@ -1623,7 +1623,7 @@ async function startGame(srv){
   if(data.status==='RENDERER'){window.aaRenderer=data.renderer;return;}
   if(data.status==='GAMMA'){applyGamma(data);return;}
   if(data.status==='RUNNING'){$('#progressText').textContent=t('startingEngine');return;}
-  if(data.status==='SIZE'){gameSize={width:data.width,height:data.height};$('#screen').style.aspectRatio=data.width+'/'+data.height;return;}
+  if(data.status==='SIZE'){const was=gameSize;gameSize={width:data.width,height:data.height};$('#screen').style.aspectRatio=data.width+'/'+data.height;if(gameRunning&&(was.width!==data.width||was.height!==data.height))gameSizeChanged(data.width,data.height);return;}
   if(data.status==='LIVE'){if(!gameRunning)engineLive();trySkipEngineIntro();setGameStatus(data.ticksPerSecond);return;}
   if(data.status==='LIVE_STOPPED'||data.status==='FAIL'){if(!gameRunning)showGame();const msg=t('stopped')+': '+String(data.error||'');$('#gameStatus').classList.add('stopped');$('#gameStatus').textContent=msg.slice(0,120);
    stopDownloadTimer();$('#progressText').textContent=t('stopped');$('#progressDetail').textContent=msg.slice(0,300);$('#progressDetail').classList.remove('hidden');}
@@ -2379,13 +2379,32 @@ function gameDisplayChange(a,b){if(!gameRunning||MOBILE)return;
   if(m&&worker){worker.postMessage({kind:'exec',command:`p:setres ${m[1]}x${m[2]}x32`,id:Date.now()});setTimeout(()=>{if(gameRunning)toast(gameSize.width===+m[1]&&gameSize.height===+m[2]?t('resLive',{r:label}):t('resNextJoin',{r:label}));},3000);}
   else toast(t('resNextJoin',{r:label}));}}
 Object.assign(EXTRA,{resLive:{en:'Resolution {r}.',pl:'Rozdzielczość {r}.',de:'Auflösung {r}.',nl:'Resolutie {r}.',cs:'Rozlišení {r}.',hr:'Razlučivost {r}.',es:'Resolución {r}.',fr:'Résolution {r}.'}});
-// The game's own Display page (Esc > Settings > Game's own settings > Video): a new resolution there runs the original
-// SetRes, which in the browser keeps the size the engine started with (the page then offers "Accept these settings?"
-// and restores). The launcher says where the resolution is set instead of leaving the player guessing.
-Object.assign(EXTRA,{resInGame:{en:'In the browser the resolution is set in Settings > Video (AAO285) and applies the next time you join.',pl:'W przeglądarce rozdzielczość ustawiasz w Ustawienia > Obraz (AAO285); zadziała przy następnym dołączeniu.',de:'Im Browser wird die Auflösung unter Einstellungen > Grafik (AAO285) gesetzt und gilt ab dem nächsten Beitritt.',nl:'In de browser stel je de resolutie in bij Instellingen > Beeld (AAO285); die geldt vanaf de volgende keer meedoen.',cs:'V prohlížeči se rozlišení nastavuje v Nastavení > Obraz (AAO285) a projeví se při příštím připojení.',hr:'U pregledniku se razlučivost postavlja u Postavke > Slika (AAO285) i vrijedi od sljedećeg pridruživanja.',es:'En el navegador la resolución se elige en Ajustes > Vídeo (AAO285) y se aplica la próxima vez que entres.',fr:'Dans le navigateur, la résolution se règle dans Paramètres > Vidéo (AAO285) et s’applique la prochaine fois que tu rejoins.'}});
-let resInGameAt=0;
-function gameDisplayLog(line){if(!gameRunning)return;const m=/^Enter SetRes: (\d+)x(\d+)/.exec(line);if(!m)return;
- if((+m[1]!==gameSize.width||+m[2]!==gameSize.height)&&Date.now()-resInGameAt>20000){resInGameAt=Date.now();toast(t('resInGame'));}}
+// The game's own Display page (Esc > Settings > Video) and the console's setres switch live in the browser engine
+// (OWNER-TASKS 34, 7-8 Nov 2026): D3D9Drv's SetRes finds the display modes, a new resolution rebuilds the back buffer
+// (SIZE message), and the Full Screen box makes a new device. The engine itself always runs full screen on its virtual
+// display; the box's choice comes from the runtime as "[display] window|fullscreen WxH" and is applied to what the
+// player sees: the app window / the browser's full screen. The click on the box still counts as the user gesture the
+// browser wants for full screen (a few seconds); if it refuses, the game bar's button does it.
+// Kept choices (the game's "Accept these settings?" countdown is 10 s) become the launcher's own Display mode /
+// Resolution settings, so the next join starts the same way.
+Object.assign(EXTRA,{resKept:{en:'Resolution {r} saved for the next join as well.',pl:'Rozdzielczość {r} zapisana także na następne dołączenie.',de:'Auflösung {r} auch für den nächsten Beitritt gespeichert.',nl:'Resolutie {r} ook opgeslagen voor de volgende keer meedoen.',cs:'Rozlišení {r} uloženo i pro příští připojení.',hr:'Razlučivost {r} spremljena i za sljedeće pridruživanje.',es:'Resolución {r} guardada también para la próxima entrada.',fr:'Résolution {r} enregistrée aussi pour la prochaine partie.'},
+ modeKeptWindow:{en:'Window mode saved for the next join as well.',pl:'Tryb okna zapisany także na następne dołączenie.',de:'Fenstermodus auch für den nächsten Beitritt gespeichert.',nl:'Venstermodus ook opgeslagen voor de volgende keer meedoen.',cs:'Režim okna uložen i pro příští připojení.',hr:'Prozorski način spremljen i za sljedeće pridruživanje.',es:'Modo ventana guardado también para la próxima entrada.',fr:'Mode fenêtré enregistré aussi pour la prochaine partie.'},
+ modeKeptFull:{en:'Full screen saved for the next join as well.',pl:'Pełny ekran zapisany także na następne dołączenie.',de:'Vollbild auch für den nächsten Beitritt gespeichert.',nl:'Volledig scherm ook opgeslagen voor de volgende keer meedoen.',cs:'Celá obrazovka uložena i pro příští připojení.',hr:'Cijeli zaslon spremljen i za sljedeće pridruživanje.',es:'Pantalla completa guardada también para la próxima entrada.',fr:'Plein écran enregistré aussi pour la prochaine partie.'}});
+async function saveDisplaySetting(patch){if(me){await api('settings',patch);await refreshMe();}else localStorage.setItem('aaSettings',JSON.stringify({...JSON.parse(localStorage.getItem('aaSettings')||'{}'),...patch}));}
+let sizeSyncTimer=0,modeSyncTimer=0,wantFullscreen=null;
+function gameSizeChanged(w,h){if(MOBILE)return;clearTimeout(sizeSyncTimer);sizeSyncTimer=setTimeout(async()=>{if(!gameRunning||gameSize.width!==w||gameSize.height!==h)return;
+ const s=localSettings(),res=w+'x'+h;if(s.resolution==='ini'||resolveRes(s.resolution)===res||!RESOLUTIONS.includes(res)&&res!==screenRes())return;
+ try{await saveDisplaySetting({resolution:res});toast(t('resKept',{r:res.replace('x',' × ')}));}catch(e){console.warn('resolution not saved',e.message);}},12000);}
+const appFullscreen=()=>!!document.fullscreenElement||!!desktopFullscreen;
+let desktopFullscreen=false;try{DESKTOP?.onFullscreen?.(on=>{desktopFullscreen=!!on;});}catch{}
+function setAppFullscreen(on){
+ if(on){if(appFullscreen())return;try{const r=$('#game').requestFullscreen?.();r?.catch?.(()=>{if(DESKTOP?.setFullscreen)DESKTOP.setFullscreen(true);else toast(t('fsBlocked'));});}catch{if(DESKTOP?.setFullscreen)DESKTOP.setFullscreen(true);else toast(t('fsBlocked'));}}
+ else{if(document.fullscreenElement)document.exitFullscreen?.().catch(()=>{});if(desktopFullscreen&&DESKTOP?.setFullscreen)DESKTOP.setFullscreen(false);}
+ setTimeout(()=>$('#screen')?.focus(),50);}
+function gameDisplayLog(line){if(!gameRunning||MOBILE)return;const m=/^\[display\] (window|fullscreen) (\d+)x(\d+)/.exec(line);if(!m)return;
+ const on=m[1]==='fullscreen';wantFullscreen=on;setAppFullscreen(on);clearTimeout(modeSyncTimer);
+ modeSyncTimer=setTimeout(async()=>{if(!gameRunning||wantFullscreen!==on)return;const s=localSettings(),mode=on?'fullscreen':'window';if(resolveMode(s.displayMode)===mode&&s.displayMode!=='borderless')return;
+  try{await saveDisplaySetting({displayMode:mode});toast(t(on?'modeKeptFull':'modeKeptWindow'));}catch(e){console.warn('display mode not saved',e.message);}},12000);}
 // Start watchdog: the engine reports files, log lines and progress all the time while it starts. Silent for 90 s
 // before the game is up means it hangs (production reports stuck at "RUNNING"): the loading card says so, and
 // Cancel takes the player back, instead of a loading screen that never ends.

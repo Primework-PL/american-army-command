@@ -4,7 +4,7 @@ import {createDeviceInterface} from './d3d-device.mjs';
 import {TEXTURE_FORMATS} from './d3d-resources.mjs';
 // Interface discovery only. No IDirect3DDevice9 or drawing success is provided.
 export function createDirect3D9({view,registerMethod,backend,arenaStart=0x2a00000,arenaSize=65536,resourceArena={start:0x2c00000,end:0x3000000},display={width:1920,height:1080,refreshRate:60},extraModes=[],allocate:heapAllocate=null,free=null}){
- const objects=new Map(),events=cappedLog(),devices=new Map();let cursor=arenaStart,resourceCursor=resourceArena.start;
+ const objects=new Map(),released=new Set(),events=cappedLog(),devices=new Map();let cursor=arenaStart,resourceCursor=resourceArena.start;
  const allocate=heapAllocate||(n=>{const p=(resourceCursor+15)&~15;if(p+n>resourceArena.end)throw new Error('D3D resource arena exhausted');resourceCursor=p+n;new Uint8Array(view.buffer,p,n).fill(0);return p;});
  // Virtual display modes offered to the original SetRes. X8R8G8B8 (22) only; the current mode is the virtual display itself.
  // extraModes: [[w,h]] added after the standard list (phones: the screen's shape from ArmyOps.ini FullscreenViewportX/Y).
@@ -28,13 +28,22 @@ export function createDirect3D9({view,registerMethod,backend,arenaStart=0x2a0000
   // changed the start path: a hang or CreateFontIndirectA); CreateDevice / QueryInterface on it still fail.
   // 7 Nov 2026 18:50 (regression found by the in-game menu work): with the modes answered, a client JOIN (level travel
   // with the team menu) ran a window re-creation path: UNIMPLEMENTED_IMPORT GDI32.dll!CreateFontIndirectA, and with that
-  // shim in place UNTRANSLATED_GUEST_FUNCTION at 0x10026ea0 - every browser join stopped. Back to "no adapter, no modes"
-  // until the join-time SetRes can be told apart from the Display page's one (OWNER-TASKS 34 is open again).
-  const ptr=a(0),o=objects.get(ptr);if(!o)return result(slot===4||slot===6?0:0x80004003,slot);
+  // shim in place UNTRANSLATED_GUEST_FUNCTION at 0x10026ea0 - every browser join stopped; it was reverted to "no adapter,
+  // no modes" that evening. 8 Nov 2026: the cause was D3D9Drv's built-in D3DX font (0x10026ea0 and its class, the loading
+  // text drawn with USER32 DrawTextW into a DIB) on the full-screen device the browser engine always runs: that code is
+  // translated now (d3d9drv seeds) and gdi.mjs draws DrawTextW, so the released object answers the modes again.
+  let ptr=a(0),o=objects.get(ptr);
+  // 8 Nov 2026 (OWNER-TASKS 34 again): D3D9Drv's SetRes for a window <-> full screen switch releases its device and makes
+  // a new one with CreateDevice on the same, already released IDirect3D9 ("CreateDevice failed (80004003)", the in-game
+  // Full Screen box). A pointer this factory made once is accepted for CreateDevice again (revived with no references
+  // of its own; the new device holds one).
+  if(!o&&slot===16&&released.has(ptr)){o={refs:0,revived:true};objects.set(ptr,o);}
+  // released and the browser's graphics context gone: the 4 Nov answers (counts 0, E_POINTER), never a throw
+  if(!o&&(!backend.available()||![4,6,7,8,9,10,11,12,13,14].includes(slot)))return result(slot===4||slot===6?0:0x80004003,slot);
   events.push({method:names[slot],adapter:slot>=5?a(1):undefined});
   if(slot===0){if(!valid(a(2),4))return result(0x80004003,slot);put(a(2),0);if(!['0000000000000000c000000000000046','cacbbd81d4646d42ae8dad0147f4275c'].includes(guid(a(1))))return result(0x80004002,slot);o.refs++;put(a(2),ptr);return result(0,slot);}
   if(slot===1)return result(++o.refs,slot);
-  if(slot===2){const n=--o.refs;if(!n)objects.delete(ptr);return result(n,slot);}
+  if(slot===2){const n=--o.refs;if(n<=0){objects.delete(ptr);released.add(ptr);}return result(Math.max(0,n),slot);}
   if(!backend.available())throw new Error('BROWSER_GRAPHICS_CONTEXT_LOST');
   if(slot===4)return result(1,slot);
   if(slot===5){
