@@ -609,18 +609,19 @@ export function createTrackerUI(ctx){
    return row;}));
   // Podium: top 3 of the players list, each with its trophy
   // top 3 (owner, 6 Nov 2026): avatar, name, rank + honor, then kills (green) / deaths (red) / K/D; one calm card each
+  // Podium (owner, 8 Nov 2026, his mock-up): 1st in the middle and taller, 2nd left, 3rd right; each card: ordinal top-left,
+  // trophy top-right, big avatar with the flag in its bottom-right corner, rank icon + nick, Honor under it, the K/D as the
+  // headline number, then Kills / Deaths / Score / Time played as four equal cells.
   if(players&&rk.page===1&&!rk.q&&d.rows.length)for(const r of d.rows.slice(0,3)){const c=el('div','pod pod'+r.position);
-   const cup=el('span','pod-cup');cup.appendChild(trophy(r.position,34,'#'+r.position));
-   // owner, 7 Nov 2026: the flag in the avatar's top-right corner, the rank ICON next to the nick (no rank name), honor as the
-   // first chip in the row with kills / deaths / K/D
+   const ord=el('span','pod-ord');ord.append(el('b','',String(r.position)),el('i','',lang()==='en'?['st','nd','rd'][r.position-1]:'.'));ord.title='#'+r.position;
+   const cup=el('span','pod-cup');cup.appendChild(trophy(r.position,r.position===1?34:28,'#'+r.position));
    const avw=el('span','pod-av');const av=el('span','avatar');ctx.paintAvatar(av,{username:r.name,avatar:r.avatar});avw.appendChild(av);{const f=flag(r.country);if(f){f.classList.add('pod-flag');avw.appendChild(f);}}
-   // owner, 8 Nov 2026: rank icon BEFORE the nick, Honor under the nick, then Kills / Deaths / K/D as three equal cells
-   // (big number, small caption, like the stat cells of Faceit / Tracker.gg cards); the flag in the avatar's bottom-right corner
-   const w=el('div','pw');const nm=el('div','pn');nm.append(insignia(r.rank,22),playerLink(r.name));
-   const hon=el('span','pod-honor');hon.append(el('b','mono',nf(r.honor)),i18nEl('i','','honor'));hon.title=t('honorN',{n:r.honor});
-   const st=el('div','pod-stats');const cell=(node,key,cls)=>{const x=el('span','pod-cell '+cls);x.append(node,i18nEl('span','',key));return x;};
-   st.append(cell(el('b','mono',nf(r.kills)),'kills','k'),cell(el('b','mono',nf(r.deaths)),'deaths','d'),cell(kdEl(r.kd),'kdLabel','kd'));
-   w.append(nm,hon);c.append(cup,avw,w,st);pod.appendChild(c);}
+   const w=el('div','pw');const nm=el('div','pn');nm.append(insignia(r.rank,24),playerLink(r.name));
+   const hon=el('span','pod-honor');hon.append(el('b','mono',nf(r.honor)),i18nEl('i','','honor'));hon.title=t('honorN',{n:r.honor});w.append(nm,hon);
+   const kd=el('div','pod-kd');kd.append(el('b','mono kdv '+kdTier(r.kd),fmtKD(r.kd)),i18nEl('span','','kdLabel'));
+   const st=el('div','pod-stats');const cell=(v,key,cls)=>{const x=el('span','pod-cell '+cls);x.append(el('b','mono',v),i18nEl('span','',key));return x;};
+   st.append(cell(nf(r.kills),'kills','k'),cell(nf(r.deaths),'deaths','d'),cell(nf(r.score),'score','sc'),cell(hm(r.seconds,'h'),'time_played',''));
+   c.append(ord,cup,avw,w,kd,st);pod.appendChild(c);}
   // Pager and Show me
   if(players&&d.pages>1){const pg=el('div','pager');const add=(label,page,cur)=>{const b=el('button','btn btn-page'+(cur?' cur':''),label);b.type='button';b.disabled=page<1||page>d.pages;b.onclick=()=>{rk.page=page;loadTracker();};pg.appendChild(b);};
    add(t('previous'),d.page-1);const pages=[...new Set([1,d.page-1,d.page,d.page+1,d.pages])].filter(x=>x>=1&&x<=d.pages).sort((a,b)=>a-b);let prev=0;
