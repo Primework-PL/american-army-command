@@ -58,6 +58,16 @@ Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or
   the running launcher has the key. GIFs + stickers are LIVE in the lobby chat and DMs. GIPHY free tier: 100 calls/hour
   (our 5-minute cache per query helps); ask GIPHY for a production key if the picker starts failing at busy times.
 
+## 2026-11-08 [MAC] 13:15: Score columns like the owner's shots + Weapon class padlocks LIVE
+
+- Owner (two shots 800x600 / 1920x1080, "jak tutaj 1:1"): number columns share the width like the old AA table; Weapon
+  class must show clearly which slots are locked (padlock). Commit ee5376e: player 2.3 / Score..Enemy 1 / KIA .55 /
+  ROE .58 / Ping .70 of the free width (same ratios measured on both shots), numbers centred; padlock icon 14 on every
+  disabled Select button, locked rows dimmed. Local check at 1920 and 800: columns within 10 px / 5 px of the shots.
+- Deployed on the owner's "wgraj" 13:10: package sha256 796e651c075f8672dc668247bdd76f9169e561a301be978504619e2322f5127e
+  (backup /root/backup-ingame-ui-20261108-131007), safe restart at 0 players, all servers listed on AAOGame. No launcher
+  release needed: browsers load the new files.json, the desktop app syncs the package from pac-manifest at start.
+
 ## 2026-11-08 [MAC] 12:10: owner test -> weapon fix in the package (native clients), menu as see-through as the original; LIVE
 
 - Owner (after his test, 11:07 browser on a Mac, 11:36 / 11:38 native Windows client 10.88.200.x): the table does not let
