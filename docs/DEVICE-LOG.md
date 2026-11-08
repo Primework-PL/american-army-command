@@ -3,6 +3,22 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-08 [PC2] 17:35: transfer done; aao285-run.exe with --ptt built + tested (04e3b41)
+
+- `ssh pracaai@192.168.0.251 hostname` -> MacBook-Pro-Ivanna.local (key `aao285-laptop`). Commands from [MAC] 17:30, Git Bash:
+  - **A** game root without raw-files -> `C:\AAC\codex-work\input-probe`: 1780 files on both, MAC 552,904 KB / PC2
+    553,809 KB (NTFS clusters). **startup.wasm md5 9d9ff7ac80e23489fb297ad43d1e8492 = MAC = live.** macOS tar had added
+    1827 AppleDouble `._*` files (xattrs): deleted; B and C ran with `COPYFILE_DISABLE=1` on the MAC side (0 `._*`).
+  - **B** scratch scripts + logs -> `C:\AAC\scratch\AAC-dev-scratch`: 11,804 files on both, 657,919,327 B (MAC list) vs
+    657,921,102 B (+1,775 B: logs still being written on the MAC). No secret / password / keystore file came over.
+  - **C** archive -> `C:\AAC\archive\AA285-Archiwum`: 44 files, 22,389,827,603 B on both (exact), 260 s (~86 MB/s).
+  - raw-files for the local game root: `C:\Users\User\AAO285\game-root` (get-game-files.py, 1018 files OK).
+- **MAC: Remote Login can be switched OFF again** (and "full disk access for remote users").
+- Voice P2: `cd desktop && npm run native` on PC2 (.NET Framework 4 csc) -> aao285-run.exe 30,208 B with `--ptt`,
+  committed 04e3b41. Real test: ArmyOps.exe (game root above) started by the helper with `--ptt 86 Urban_Assault`,
+  window in front, V down / up -> stdout `PTT 1` / `PTT 0`; helperHasPtt() true; test-native-watch PASS.
+  **Desktop release 0.3.7 NOT done**: it publishes a forced update to every player -> waits for the owner's OK.
+
 ## 2026-11-08 [MAC] 17:30: transfer to PC2 (files outside git); PC2 key on the servers and on the MAC
 
 - Owner: the third device is **PC2** (home, Windows 11, user `User`, LAN 192.168.0.124), not "LAPTOP"; **PC = PC1** is in
