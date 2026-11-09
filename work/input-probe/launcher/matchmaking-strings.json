@@ -918,5 +918,25 @@
   "hr": "Brazil · São Paulo",
   "es": "Brasil · São Paulo",
   "fr": "Brésil · São Paulo"
+ },
+ "mmSetupTitle": {
+  "en": "Configuring the match server",
+  "pl": "Konfigurujemy serwer meczu",
+  "de": "Match-Server wird eingerichtet",
+  "nl": "Matchserver wordt ingericht",
+  "cs": "Připravujeme server zápasu",
+  "hr": "Pripremamo poslužitelj meča",
+  "es": "Configurando el servidor de la partida",
+  "fr": "Configuration du serveur du match"
+ },
+ "mmSetupSteps": {
+  "en": "Starting the server, loading {map} and locking it for this match's players.",
+  "pl": "Uruchamiamy serwer, wczytujemy mapę {map} i zamykamy go dla graczy tego meczu.",
+  "de": "Server wird gestartet, {map} wird geladen und für die Spieler dieses Matches gesperrt.",
+  "nl": "De server start, laadt {map} en wordt afgesloten voor de spelers van deze match.",
+  "cs": "Spouštíme server, načítáme mapu {map} a uzamykáme ho pro hráče tohoto zápasu.",
+  "hr": "Pokrećemo poslužitelj, učitavamo {map} i zaključavamo ga za igrače ovog meča.",
+  "es": "Iniciando el servidor, cargando {map} y cerrándolo para los jugadores de esta partida.",
+  "fr": "Démarrage du serveur, chargement de {map} et verrouillage pour les joueurs de ce match."
  }
 }

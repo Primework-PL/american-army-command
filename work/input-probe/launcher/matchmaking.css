@@ -156,3 +156,12 @@
 .mm-chat-msg .msg-body{font-size:15px;line-height:1.35;word-break:break-word;white-space:pre-wrap}
 .mm-chat-form{display:flex;gap:8px}
 .mm-chat-form .input{flex:1;min-width:0}
+/* Server setup in the lobby (owner, 9 Nov 2026): spinner, message, elapsed time and the server location until Connect */
+.mm-setup{display:flex;flex-direction:column;align-items:center;gap:8px;width:100%;max-width:560px;margin-top:6px;padding:18px 20px;border-radius:var(--aac-radius-control);background:rgba(217,164,65,.08);box-shadow:inset 0 0 0 1px rgba(217,164,65,.35)}
+.mm-setup-h{display:flex;align-items:center;gap:12px;font-family:var(--aac-font-display);font-weight:700;font-size:22px;letter-spacing:.08em;text-transform:uppercase;color:var(--aac-gold-text)}
+.mm-setup-time{font-size:16px;color:var(--aac-text-2,#c3cad1);letter-spacing:0}
+.mm-setup .hint{margin:0}
+.mm-spin{width:24px;height:24px;border-radius:50%;border:3px solid rgba(217,164,65,.25);border-top-color:var(--aac-gold);animation:mm-spin .8s linear infinite;flex:none}
+@keyframes mm-spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.mm-spin{animation-duration:2.4s}}
+.mm-where-go{margin:2px 0 0}

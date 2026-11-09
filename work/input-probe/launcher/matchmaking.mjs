@@ -31,13 +31,12 @@ export function levelBadge(level,size=44,progress=null,label=''){const lv=level|
  return s;}
 
 // Match-found music (owner, 9 Nov 2026: "main.mp3 a ta jak mecz znajdzie na matchmaking 1v1 4v4 5v5"): the owner's
-// track (28 s, longer than the 20 s ready check) plays once from the start in every mode while the Match found window is
-// open and fades out when it closes. The file is fetched once when the player joins a queue, so it starts at once.
+// track (28 s) plays from the start in every mode from Match found, looped, until Connect appears (syncMusic below). The file is fetched once when the player joins a queue, so it starts at once.
 const FOUND_SRC=new URL('assets/audio/match-found.mp3',import.meta.url).href;let foundBytes=null;
 const preloadFound=()=>{if(!foundBytes)foundBytes=fetch(FOUND_SRC).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.arrayBuffer();}).catch(e=>{foundBytes=null;throw e;});return foundBytes;};
 function countdownMusic(volume){const AC=window.AudioContext||window.webkitAudioContext;if(!AC||volume<=0)return {stop(){}};
  const ac=new AC();const out=ac.createGain();out.gain.value=0;out.connect(ac.destination);let src=null,stopped=false;
- preloadFound().then(b=>ac.decodeAudioData(b.slice(0))).then(buf=>{if(stopped)return;src=ac.createBufferSource();src.buffer=buf;src.connect(out);
+ preloadFound().then(b=>ac.decodeAudioData(b.slice(0))).then(buf=>{if(stopped)return;src=ac.createBufferSource();src.buffer=buf;src.loop=true;src.connect(out);
   const t=ac.currentTime+0.02;out.gain.setValueAtTime(0,t);out.gain.linearRampToValueAtTime(0.6*volume,t+0.08);src.start(t);
   src.onended=()=>{if(!stopped)ac.close().catch(()=>{});};}).catch(e=>console.warn('[mm] match music',e.message));
  return {stop(){if(stopped)return;stopped=true;const n=ac.currentTime;out.gain.cancelScheduledValues(n);out.gain.setValueAtTime(out.gain.value,n);out.gain.linearRampToValueAtTime(0,n+0.6);
@@ -56,7 +55,7 @@ export function initMatchmaking(x){
  const ratingBadge=(r,size,levels)=>levelBadge(r?.level,size,levelProgress(r,levels||[]),r?.level?t('mmLevelN',{n:r.level}):t('mmPlacement'));
  const eloText=r=>r?.elo!=null?nf(r.elo)+' Elo':(10-(r?.placementLeft??10))+' / 10';
  const levelText=r=>r?.level?t('mmLevelN',{n:r.level}):t('mmPlacementLeft',{n:r?.placementLeft??10});
- let st=null,pollTimer=0,onPage=false,music=null,musicFor='',seenLast=localStorage.getItem('aaMmSeen')||'',connecting='',inGame=false,history=null,polling=false;
+ let st=null,pollTimer=0,onPage=false,music=null,musicFor='',setupSince=new Map(),seenLast=localStorage.getItem('aaMmSeen')||'',connecting='',inGame=false,history=null,polling=false;
  const volume=()=>{try{return x.musicVolume?.()??1;}catch{return 1;}};
  async function poll(){if(polling)return;polling=true;clearTimeout(pollTimer);
   try{if(me()){st=await api('mm/state');paintAll();}else st=null;}catch{}finally{polling=false;}
@@ -66,7 +65,7 @@ export function initMatchmaking(x){
   pollTimer=setTimeout(poll,busy?1000:calm?30000:onPage?4000:15000);}
  async function act(path,body){try{st=await api('mm/'+path,body||{});paintAll();}catch(err){toast(err.status===429&&err.data?.penalty?t('mmCooldown',{t:mmss(err.data.penalty.until-Date.now()/1000)}):err.message);}
   clearTimeout(pollTimer);pollTimer=setTimeout(poll,600);}
- function paintAll(){if(!S.mmRanked)return;paintQueueBar();paintReady();paintLobby();paintResult();if(onPage)paintPage();}
+ function paintAll(){if(!S.mmRanked)return;paintQueueBar();paintReady();paintLobby();paintResult();syncMusic();if(onPage)paintPage();}
 
  // --- Ranked page ---------------------------------------------------------------------------------------------------
  const MODE_SUB={'1v1':'mmSub1v1','4v4':'mmSub4v4','5v5':'mmSub5v5'};
@@ -126,12 +125,17 @@ export function initMatchmaking(x){
 
  // --- match found / ready check ---------------------------------------------------------------------------------------
  function stopMusic(){music?.stop();music=null;}
+ // Owner, 9 Nov 2026: "gdy znajdzie juz mecz i pojawi sie connect to juz wylacz": the match track starts with Match found,
+ // goes on (looped) through the map veto and the server start, and stops when Connect appears (server ready) or the
+ // match ends / is cancelled. The menu music stays off from Match found until the player is back to searching / idle.
+ function syncMusic(){const r=st?.status==='ready'?st.ready:null,m=st?.status==='match'?st.match:null;
+  const want=!!r||!!(m&&!['finished','cancelled','void'].includes(m.status)&&!m.server?.ready);
+  if(want&&!music){music=countdownMusic(volume());musicFor=r?'r'+r.id:'m'+m.id;}else if(!want&&music){stopMusic();musicFor='';}
+  x.duckMusic?.(!!(r||m));}
  function paintReady(){let o=$('#mmReady');const r=st?.status==='ready'?st.ready:null;
   if(st?.status==='queued')preloadFound().catch(()=>{});
-  if(!r){if(o)o.classList.add('hidden');if(musicFor){stopMusic();musicFor='';x.duckMusic?.(false);}return;}
+  if(!r){if(o)o.classList.add('hidden');return;}
   if(!o){o=el('div','overlay mm-ready-ov');o.id='mmReady';o.setAttribute('role','alertdialog');o.setAttribute('aria-modal','true');document.body.appendChild(o);}
-  // the track keeps playing after your own Accept (owner's music for the whole Match found window); menu music ducks
-  if(musicFor!==r.id){stopMusic();musicFor=r.id;music=countdownMusic(volume());x.duckMusic?.(true);}
   o.classList.remove('hidden');
   const w=el('div','mm-ready');const ring=document.createElementNS(SVG,'svg');ring.setAttribute('viewBox','0 0 120 120');ring.setAttribute('class','mm-ring');
   const frac=Math.max(0,Math.min(1,r.left/r.seconds));ring.innerHTML=`<circle cx="60" cy="60" r="54" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="7"/><circle class="mm-ring-bar${frac<0.3?' low':''}" cx="60" cy="60" r="54" fill="none" stroke-width="7" stroke-linecap="round" stroke-dasharray="${(339.3*frac).toFixed(1)} 400" transform="rotate(-90 60 60)"/>`+
@@ -199,9 +203,17 @@ export function initMatchmaking(x){
     tile.onclick=()=>{tile.disabled=true;act('ban',{match:m.id,map:p.map});};tiles.appendChild(tile);}
    mid.append(tiles,el('p','hint',t('mmVetoHint',{s:m.banSeconds})));}
   else{const pick=el('div','mm-pick');const th=mapThumbEl(mapTitle(m.map));pick.append(th,el('span','eyebrow',t('mmMap')),el('span','mm-pick-n',mapTitle(m.map)),el('span','hint',t('mmFormat',{w:Math.floor(m.rounds/2)+1,r:m.rounds,m:m.timeLimit})));
-   const go2=btn('btn-primary mm-connect',t('mmConnect'),()=>connect(m));go2.disabled=!m.server?.ready||!m.server?.address||connecting===m.id;
    if(m.server?.stub)pick.appendChild(el('p','hint',t('mmStub')));
-   pick.append(go2,el('p','hint',m.server?.ready?(m.status==='live'?t('mmRejoinHint',{s:m.forfeitSeconds||120}):t('mmConnectHint')):t('mmStartingHint')));
+   // Owner, 9 Nov 2026: while the server is being set up, a spinner + message instead of a dead Connect, and the server's
+   // location always (FACEIT pattern: the room says the server is being prepared and where; Connect comes when it reports ready)
+   if(!(m.server?.ready&&m.server?.address)){if(!setupSince.has(m.id))setupSince.set(m.id,Date.now());
+    const card=el('div','mm-setup');card.setAttribute('role','status');const sp=el('span','mm-spin');sp.setAttribute('aria-hidden','true');
+    const h=el('div','mm-setup-h');h.append(sp,el('span','mm-setup-t',t('mmSetupTitle')),el('span','mono mm-setup-time',mmss((Date.now()-setupSince.get(m.id))/1000)));
+    card.append(h);const where=regionLine(m);if(where)card.appendChild(where);
+    card.append(el('p','hint',t('mmSetupSteps',{map:mapTitle(m.map)})),el('p','hint',t('mmStartingHint')));pick.appendChild(card);}
+   else{const go2=btn('btn-primary mm-connect',t('mmConnect'),()=>connect(m));go2.disabled=connecting===m.id;pick.appendChild(go2);
+    const where=regionLine(m);if(where){where.classList.add('mm-where-go');pick.appendChild(where);}
+    pick.appendChild(el('p','hint',m.status==='live'?t('mmRejoinHint',{s:m.forfeitSeconds||120}):t('mmConnectHint')));}
    // cross-play: the same server for the native PC game (its own public game port)
    if(m.server?.ready&&m.server.native&&m.server.password)pick.appendChild(el('p','hint mono mm-native',t('mmNative',{a:m.server.native,p:m.server.password})));
    mid.appendChild(pick);}
