@@ -601,7 +601,11 @@ function renderServers(){const home=servers.find(s=>!s.demo);if(home){$('#homeSe
   who.append(line,sub);
   const full=s.players>=s.maxPlayers,fill=el('span','fill'),meter=el('span','meter'+(full?' full':'')),bar=el('span');
   bar.style.width=Math.round(Math.min(1,s.players/s.maxPlayers)*100)+'%';meter.appendChild(bar);fill.append(el('span','mono',s.players+' / '+s.maxPlayers),meter);
-  b.append(thumbEl(s),flagImg(s.country,countryName(s.country)),who,el('span','smap',s.map),fill,trackTag(s),el('span','ping '+pingClass(s.ping),String(s.ping)));
+  // phones (owner, 9 Nov): the official star and the tick rate sit on the map picture's top-left corner instead of the
+  // text lines, so name and "map - mode" line up (app.css shows .thumb-tags only on phones)
+  const th=thumbEl(s),tt=el('span','thumb-tags');if(serverTags(s).some(([c])=>c==='tag-official')){const o=el('span','tt tt-official');o.insertAdjacentHTML('beforeend',STAR_SVG);tt.appendChild(o);}
+  if(s.tickRate){const o=el('span','tt tt-tick');o.insertAdjacentHTML('beforeend',GAUGE_SVG);o.append(String(s.tickRate));tt.appendChild(o);}if(tt.childElementCount)th.appendChild(tt);
+  b.append(th,flagImg(s.country,countryName(s.country)),who,el('span','smap',s.map),fill,trackTag(s),el('span','ping '+pingClass(s.ping),String(s.ping)));
   b.onclick=()=>{selectedServer=s.id;renderServers();};b.ondblclick=()=>{selectedServer=s.id;renderServers();if(!$('#playGo').disabled)$('#playGo').click();};
   box.appendChild(b);}
  renderDetail();}

@@ -1702,3 +1702,28 @@ body.hub.playing .hub-dock{display:none!important}
  html:has(body.hub:not(.playing)){background:#111316}
  body.hub .hub-dock:not(.hidden)::after{content:"";position:absolute;left:0;right:0;top:calc(100% - 1px);height:240px;background:#111316;pointer-events:none}
 }
+
+/* ==== Servers window (owner, 9 Nov 2026 05:11, iPhone) ================================================================
+   No "Friends in game" figure; refresh is a quiet square icon button (two arrows) and on phones it sits in the window's
+   top-right corner next to the title. Phones: the official star and the tick rate move onto the map picture's top-left
+   corner, so the name and the "map - mode" line stay clean and aligned. */
+#figFriends{display:none!important}
+.icon-refresh{border-radius:10px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05);color:var(--aac-text-2)}
+.icon-refresh:hover{background:rgba(217,164,65,.12);border-color:rgba(217,164,65,.6);color:var(--aac-gold-text)}
+.icon-refresh svg{width:19px;height:19px}
+.thumb-tags{display:none}
+@media (max-width:760px){
+ body.hub .browser-head{position:relative}
+ body.hub .browser-head .title{min-height:40px;padding-right:52px}
+ body.hub .browser-head .icon-refresh{position:absolute;top:0;right:0}
+ .browser .srow .line .tag-official,.browser .srow .smapline .tag-tick{display:none}
+ .srow .thumb-tags{position:absolute;top:3px;left:3px;display:flex;gap:3px;pointer-events:none}
+ .srow .tt{display:inline-flex;align-items:center;gap:2px;height:15px;padding:0 4px 0 3px;border-radius:4px;background:rgba(8,9,11,.8);
+  color:#9fd0ff;font:600 10px/1 var(--aac-font-data,ui-monospace,monospace);box-shadow:0 1px 4px rgba(0,0,0,.4)}
+ .srow .tt .tag-ico{width:10px;height:10px;flex:none}
+ .srow .tt-tick .tag-ico{fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round}
+ .srow .tt-tick .tag-ico circle{fill:currentColor;stroke:none}
+ .srow .tt-official{width:15px;padding:0;justify-content:center;background:var(--aac-gold);color:#141619}
+ .srow .tt-official .tag-ico{fill:currentColor;stroke:none}
+ .srow .who{gap:3px}
+}
