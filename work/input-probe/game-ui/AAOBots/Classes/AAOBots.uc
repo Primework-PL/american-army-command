@@ -49,6 +49,12 @@ function bool SpawnBot(optional string N)
 	LastBot = None;
 	if (N != "") BotName = N;
 	S = Spawn(class'AAOBotStart',,, SpawnLoc, SpawnRot);
+	// the spot taken (a pawn or a wall right there): a little higher, then a step to each side (owner 9 Nov: bots did not come back)
+	if (S == None) S = Spawn(class'AAOBotStart',,, SpawnLoc + vect(0,0,48), SpawnRot);
+	if (S == None) S = Spawn(class'AAOBotStart',,, SpawnLoc + vect(90,0,30), SpawnRot);
+	if (S == None) S = Spawn(class'AAOBotStart',,, SpawnLoc + vect(-90,0,30), SpawnRot);
+	if (S == None) S = Spawn(class'AAOBotStart',,, SpawnLoc + vect(0,90,30), SpawnRot);
+	if (S == None) S = Spawn(class'AAOBotStart',,, SpawnLoc + vect(0,-90,30), SpawnRot);
 	if (S == None) { LastError = "start spot not spawned"; return false; }
 	S.iNPCTeamID = TeamID;
 	C = S.CreateNPC(true, SpawnLoc, SpawnRot, false);
@@ -62,6 +68,8 @@ function bool SpawnBot(optional string N)
 		{
 			C.PlayerReplicationInfo = P;
 			P.bOutOfLives = false;
+			// the game clears bDead only for players: the score table showed respawned bots as dead ('Alive 2 / 6')
+			if (AGP_PlayerReplicationInfo(P) != None) AGP_PlayerReplicationInfo(P).bDead = false;
 			P.bIsSpectator = false;
 			// the other team: a player who kills a bot gets a kill, not a teamkill (owner 9 Nov 06:20: zibi 8 kills = score -320)
 			if (Level.GRI != None && Level.GRI.Teams[1] != None) P.Team = Level.GRI.Teams[1];

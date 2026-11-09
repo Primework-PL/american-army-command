@@ -90,7 +90,7 @@ export function createBots({ getSession, levelObject = () => true, log = () => {
           bots.set(v.LastBot, { since: now, pawn, name });
           log('bots: spawned ' + name + ' (#' + made + ') at ' + [at.X, at.Y, at.Z].map(Math.round).join(',') + ' health ' + pv.Health + ' weapon ' + (pv.Weapon ? 'yes' : 'NO') + ' (' + bots.size + '/' + count + ')');
           lastError = '';
-        } else { failures++; const e = (r.ok ? '' : r.error + ' ') + (v.LastError || ''); if (e !== lastError) { lastError = e; log('bots: spawn failed: ' + e); } next = now + 10000; }
+        } else { failures++; const e = (r.ok ? '' : r.error + ' ') + (v.LastError || ''); if (e !== lastError) { lastError = e; log('bots: spawn failed: ' + e); } next = now + 600; }
       } catch (e) { next = now + 10000; if (e.message !== lastError) { lastError = e.message; log('bots: ' + e.message); } }
     },
   };
