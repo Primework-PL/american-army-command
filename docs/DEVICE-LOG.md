@@ -3,6 +3,13 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-09 [MAC] 10:05: Score table v2 (4cd37d5) checked in the local skin test - works, NOT deployed
+
+- main built on the MAC (AAO285UI.u 25,589,014 B, sha256 b813d73c...), skin-cycle3 classic Urban Assault 1280x800: separate
+  gold-edged header cells per column, gold column lines through both team lists, gold frame, row lines; all tabs open.
+  Screenshot shown to the owner (~/Desktop/AAO285-score-v2.png). DM / Co-op keep the old look (GridLook = classic only).
+- Open: owner's verdict / tuning, then deploy-ingame-ui.sh + safe restart on "wgraj".
+
 ## 2026-11-09 09:40 [PC] aao285.gg/downloads: itch.io block replaced by the official "Available on itch.io" badge line
 - Owner: "te linki trzeba jakos madrze upchac", no VirusTotal for now (he scans the files himself and reports the result).
   Now: one line inside the main download card (official badge from itch.io/press-kit, hosted in assets/img/itch, no
