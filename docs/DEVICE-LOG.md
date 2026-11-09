@@ -3,6 +3,15 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-09 [PC] 07:35: DEPLOYED (owner "wgraj"): Legionnaire launcher music ff6e625 + Edit profile avatar fix 6a5b3cc
+
+Static files from main into /opt/aac/repo/work/input-probe (only these two changes were between the live files and HEAD):
+launcher.html, launcher/launcher.js, launcher/menu-music.mjs, launcher/app.css, launcher/i18n/{cs,de,es,fr,hr,nl}.json,
+launcher/assets/audio/launcher-legionnaire.mp3 (new). Backup /root/backup-music-legionnaire-20261109-063221, owner aac,
+md5 checked on stage and live; no restart. play.aao285.gg serves the mp3 (200 audio/mpeg 7486961), menu-music.mjs with the
+new track, launcher.js with avatarUnreadable + musicCredit, the Help credit, de "Launcher-Musik". Open apps pick it up at
+the next start / reload. Owner: upload the avatar again (removed at 05:26:43).
+
 ## 2026-11-09 [PC] 06:35: bots took over from the idle bots session: visible, now fight everyone, strafe/lean, respawn fixes (Dev only)
 
 - Owner 06:10 'nie ma botow': with AAC_BOTS_NEAR=1 + distance log the owner saw them and killed 8 -> they were there, just
