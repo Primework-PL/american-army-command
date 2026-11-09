@@ -63,7 +63,8 @@ function bool SpawnBot(optional string N)
 			C.PlayerReplicationInfo = P;
 			P.bOutOfLives = false;
 			P.bIsSpectator = false;
-			if (Level.GRI != None && Level.GRI.Teams[0] != None) P.Team = Level.GRI.Teams[0];
+			// the other team: a player who kills a bot gets a kill, not a teamkill (owner 9 Nov 06:20: zibi 8 kills = score -320)
+			if (Level.GRI != None && Level.GRI.Teams[1] != None) P.Team = Level.GRI.Teams[1];
 			if (C.Pawn != None) C.Pawn.PlayerReplicationInfo = P;
 			// AA's PlayerReplicationInfo does not add itself to the list the score tables read
 			if (Level.GRI != None) Level.GRI.AddPRI(P);

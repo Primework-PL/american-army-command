@@ -46,8 +46,8 @@ export function createBrain({ log = () => {} } = {}) {
         const me = pawns.find(p => p.ctrl === b.ctrl); if (!me) continue;
         let x = st.get(b.ctrl); if (!x) { x = { path: [], pi: 0, goalAt: 0, lastPos: me.loc, progressAt: now, mode: '' }; st.set(b.ctrl, x); }
         if (now >= x.goalAt || x.pi >= x.path.length) {
-          // players first (a bot counts as 2000 units farther), so the bots come to the people
-          const others = pawns.filter(p => p.ctrl !== b.ctrl).sort((p, q) => (flat(p.loc, me.loc) + (p.isBot ? 2000 : 0)) - (flat(q.loc, me.loc) + (q.isBot ? 2000 : 0)));
+          // players a little first (a bot counts as 500 units farther); everyone against everyone (owner 9 Nov 06:20)
+          const others = pawns.filter(p => p.ctrl !== b.ctrl).sort((p, q) => (flat(p.loc, me.loc) + (p.isBot ? 500 : 0)) - (flat(q.loc, me.loc) + (q.isBot ? 500 : 0)));
           const target = others[0] && flat(others[0].loc, me.loc) < 6000 ? others[0].loc : nav.nodes[Math.floor(Math.random() * nav.size)];
           const from = nav.nearest(me.loc);
           x.path = nav.route(from, nav.nearest(target)); x.pi = 0; x.goalAt = now + 3000; x.mode = others[0] && target === others[0].loc ? 'hunt' : 'roam';
