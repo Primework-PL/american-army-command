@@ -647,6 +647,9 @@ function renderDetail(){const s=servers.find(x=>x.id===selectedServer);$('#serve
   if(s.morePlayers)pl.appendChild(el('span','more',t('and_x_more_players').replace('{{sel.more}}',s.morePlayers)));}
  else if(s.players===0)pl.appendChild(el('span','empty',t('server_is_empty_be_the_first_to_start_a_round')));
  $('#sdName').classList.toggle('locked',!!s.password);$('#sdPasswordField').classList.toggle('hidden',!s.password);
+ // the password typed once for this server is filled in again (owner, 9 Nov 2026: "jak juz raz wpisze haslo do serwera to tez
+ // powinno zapamietywac"); kept on this device only (localStorage aaSrvPw, by server name: its address changes on restart)
+ {const pw=$('#srvPassword');if(s.password&&!pw.value)pw.value=savedSrvPw(s);}
  // Staff from Game Admin up are made server admin on join by our servers (server-control.mjs auto-admin).
  $('#sdAdminBox').classList.toggle('hidden',!(s.official&&!s.demo&&['game_admin','head_admin','owner'].includes(me?.staff?.role)));
  $('#playGo').disabled=s.demo||full||running;}
@@ -1373,10 +1376,15 @@ $('#playGo').onclick=()=>{const srv=servers.find(x=>x.id===selectedServer);
  if(me&&(me.review==='pending'||me.review==='rejected'))return launchError(t(me.review==='rejected'?'rvRejected':'rvJoinWait'));// audit 4 Nov
  if(!srv)return launchError(t('joinPickServer'));if(srv.demo)return launchError(t('joinDemo'));if(srv.players>=srv.maxPlayers)return launchError(t('joinFull'));
  const inBrowser=()=>{if(srv.password&&!$('#srvPassword').value){launchError(t('enterPassword'));$('#srvPassword').focus();return;}
+  if(srv.password)rememberSrvPw(srv,$('#srvPassword').value);
   {const r=launchRequirement();if(r)return launchError(t(r));}
   launchGame({...srv,joinPassword:srv.password?$('#srvPassword').value:''});
   {const pw=$('#srvPassword');pw.value='';pw.type='text';pw.autocomplete='off';}};
  joinChooser(srv,inBrowser);};
+const srvPwKey=s=>String(s?.name||s?.address||'').trim().toLowerCase();
+function savedSrvPw(s){try{return JSON.parse(localStorage.getItem('aaSrvPw')||'{}')[srvPwKey(s)]||'';}catch{return '';}}
+function rememberSrvPw(s,pw){try{const k=srvPwKey(s);if(!k||!pw)return;const m=JSON.parse(localStorage.getItem('aaSrvPw')||'{}');m[k]=String(pw).slice(0,64);
+ const keys=Object.keys(m);if(keys.length>30)delete m[keys[0]];localStorage.setItem('aaSrvPw',JSON.stringify(m));}catch{}}
 // Join game in a web browser on Windows / macOS (owner, 4 Nov): choose the browser or the installed AAO285 app (it is
 // opened through the aao285:// link, desktop 0.1.9+, with the server selected and joined). The desktop app and phones
 // join directly as before. "Remember my choice" is kept in localStorage (aaJoinWith); the line under Join game shows
