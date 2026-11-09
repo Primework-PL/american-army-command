@@ -11,12 +11,12 @@ import {keyOr,matchesKey,matchesMouse,keyLabel} from './pttkey.mjs';
 // LOCALLY on key down / up (no server round trip, no speech detection); the talking report for the game servers goes
 // out on key down too. The mic itself stays open TAIL_MS after the release so the last word is not cut (Discord /
 // TeamSpeak style release delay); the UI does not wait for it.
-const LIB='vendor/livekit-client-2.23.0.umd.js',SHOW_MS=1500,TEAM_MS=3000,TAIL_MS=150,SHARED_KINDS=new Set(['ffa','coop']);
+const LIB='vendor/livekit-client-2.23.0.umd.js',SHOW_MS=400,TEAM_MS=3000,TAIL_MS=150,OPEN_ON=.2,OPEN_HANG=700,TALK_BEAT=2000,SHARED_KINDS=new Set(['ffa','coop']);
 export function initVoice(x){
  const {el,api,t}=x;
  {const l=document.createElement('link');l.rel='stylesheet';l.href=new URL('voice.css',import.meta.url).href;document.head.appendChild(l);}
  let LK=null,lib=null,room=null,mic=null,address='',team=null,teamAt=0,tick=0,busy=false,down=false,chip=null,list=null,audioBox=null;
- let state='off',canTalk=true,speaking=new Map(),fadeTimers=new Map(),expires=0,tailTimer=0,selfOn=false,meter=null,lastNames='';
+ let state='off',canTalk=true,speaking=new Map(),fadeTimers=new Map(),expires=0,tailTimer=0,selfOn=false,meter=null,lastNames='',gateOn=false,gateAt=-1e9,lkSpeak=false;
  const pttKey=()=>keyOr(x.pttKey?.());
  const key=n=>String(n||'').toLowerCase();
  const mode=()=>x.mode?.()||'off';
@@ -44,24 +44,29 @@ export function initVoice(x){
  function pushSpeaking(){const names=[...remote,...(selfOn?[x.me()?.username||'']:[])].filter(Boolean);const k=names.join('|');if(k===lastNames)return;lastNames=k;try{x.onSpeaking?.(names);}catch{}}
  function onSpeakers(ps){const local=room?.localParticipant;
   // open mic: own row follows the voice detection; push-to-talk: the key (setSelf)
-  if(mode()==='open'&&local){const sp=ps.includes(local);if(sp!==selfOn)setSelf(sp);}
+  if(mode()==='open'&&local){lkSpeak=ps.includes(local);openTalk();}
   ps=ps.filter(p=>p!==local);const now=new Set(ps.map(p=>p.identity));if(selfOn&&local)now.add(local.identity);
   remote=ps.filter(p=>!mutedNames.has(String(meta(p).name||p.name||'').toLowerCase())).map(p=>meta(p).name||p.name||p.identity);pushSpeaking();
   for(const p of ps){if(mutedNames.has(String(meta(p).name||p.name||'').toLowerCase()))continue;const r=row(p);r.classList.add('on');r.style.setProperty('--lvl',String(Math.min(1,(p.audioLevel||0)*4+.3)));clearTimeout(fadeTimers.get(p.identity));}
   for(const [id,r] of speaking){if(now.has(id)||r.classList.contains('me'))continue;if(fadeTimers.has(id))continue;
    fadeTimers.set(id,setTimeout(()=>{r.classList.remove('on');r.classList.add('out');setTimeout(()=>{r.remove();speaking.delete(id);fadeTimers.delete(id);},300);},SHOW_MS));}}
  // own talking state for the game server (native ArmyOps.exe players see the speaker / radio card from it): sent on
- // change and repeated every 3 s while talking (the backend forgets a report after 6 s)
- let talkOn=false,talkTimer=0;
- function sendTalk(on){if(!address)return;api('voice/talking',{server:address,on}).catch(()=>{});}
- function setTalk(on){on=!!on;if(on===talkOn)return;talkOn=on;clearInterval(talkTimer);talkTimer=0;sendTalk(on);if(on)talkTimer=setInterval(()=>sendTalk(true),3000);}
- function clearRows(){stopMeter();selfOn=false;remote=[];lastNames='';try{x.onSpeaking?.([]);}catch{}for(const tm of fadeTimers.values())clearTimeout(tm);fadeTimers.clear();for(const r of speaking.values())r.remove();speaking.clear();}
+ // change and repeated every 2 s while talking (the backend forgets a report after 6 s). Owner 9 Nov 2026 ("mowi gdzies
+ // jak duch"): a report that fails (network, roster a moment behind after a join) is retried after 0.4 s, not at the
+ // next beat, so nobody talks without a row and nobody keeps a row after letting go.
+ let talkOn=false,talkTimer=0,talkRetry=0;
+ function sendTalk(on,tries=0){if(!address)return;const a=address;clearTimeout(talkRetry);talkRetry=0;
+  api('voice/talking',{server:a,on}).catch(()=>{if(talkOn===on&&address===a&&tries<15)talkRetry=setTimeout(()=>{talkRetry=0;if(talkOn===on&&address===a)sendTalk(on,tries+1);},400);});}
+ function setTalk(on){on=!!on;if(on===talkOn)return;talkOn=on;clearInterval(talkTimer);talkTimer=0;sendTalk(on);if(on)talkTimer=setInterval(()=>sendTalk(true),TALK_BEAT);}
+ // open mic: talking = LiveKit's speech detection OR the mic level gate (quiet speech LiveKit misses still lights up)
+ function openTalk(){if(mode()!=='open')return;const on=!!room&&canTalk&&!!mic?.track&&(gateOn||lkSpeak);if(on!==selfOn)setSelf(on);setTalk(on);}
+ function clearRows(){stopMeter();selfOn=false;gateOn=false;lkSpeak=false;remote=[];lastNames='';try{x.onSpeaking?.([]);}catch{}for(const tm of fadeTimers.values())clearTimeout(tm);fadeTimers.clear();for(const r of speaking.values())r.remove();speaking.clear();}
  // --- own row: shown / removed at once, with a horizontal level bar under the name (only under your own name)
  function setSelf(on){on=!!on&&!!room;if(on===selfOn)return;selfOn=on;const lp=room?.localParticipant;
   if(lp){const id=lp.identity;clearTimeout(fadeTimers.get(id));fadeTimers.delete(id);
    if(on){ensureUi();const r=row(lp);r.classList.remove('out');r.classList.add('on');if(!r.querySelector('.vmeter')){const m=el('span','vmeter');m.appendChild(el('i',''));r.appendChild(m);}}
    else{const r=speaking.get(id);if(r){r.remove();speaking.delete(id);}}}
-  if(on)startMeter();else stopMeter();pushSpeaking();}
+  if(on)startMeter();else if(mode()!=='open')stopMeter();pushSpeaking();}
  // level: the mic track itself (Web Audio), every 40 ms (timers keep running behind the native game: the app turns
  // background throttling off); goes to the own row, to the browser engine's radio card and to the native one (x.onLevel)
  function startMeter(){if(meter||!mic?.track?.mediaStreamTrack)return;
@@ -69,6 +74,8 @@ export function initVoice(x){
    const buf=new Float32Array(an.fftSize);let smooth=0;
    meter={ac,timer:setInterval(()=>{an.getFloatTimeDomainData(buf);let sum=0;for(const v of buf)sum+=v*v;const rms=Math.sqrt(sum/buf.length);
     const lvl=Math.min(1,Math.sqrt(rms*6));smooth=lvl>smooth?lvl:smooth*.75+lvl*.25;
+    // open mic: the level gate (on at OPEN_ON, held OPEN_HANG ms after the last loud frame so words do not flicker)
+    if(mode()==='open'){const t=performance.now();if(smooth>=OPEN_ON)gateAt=t;const g=t-gateAt<OPEN_HANG;if(g!==gateOn){gateOn=g;openTalk();}}
     const r=room&&speaking.get(room.localParticipant.identity);r?.style.setProperty('--mic',smooth.toFixed(3));try{x.onLevel?.(Math.round(smooth*100));}catch{}},40)};}catch{meter=null;}}
  function stopMeter(){if(!meter)return;clearInterval(meter.timer);meter.ac.close().catch(()=>{});meter=null;try{x.onLevel?.(0);}catch{}}
  // --- which server, which team (the roster the game server sends every 2 s, as the kill feed does)
@@ -86,7 +93,7 @@ export function initVoice(x){
   r.on(LK.RoomEvent.TrackSubscribed,(track,pub,participant)=>{if(track.kind!=='audio')return;const a=track.attach();a.dataset.sid=track.sid;a.dataset.who=String(meta(participant).name||participant?.identity||'').toLowerCase();a.muted=mutedNames.has(a.dataset.who);audioBox.appendChild(a);const sink=x.sink?.();if(sink&&a.setSinkId)a.setSinkId(sink).catch(()=>{});});
   r.on(LK.RoomEvent.TrackUnsubscribed,(track)=>{if(track.kind==='audio')track.detach().forEach(e=>e.remove());});
   r.on(LK.RoomEvent.ActiveSpeakersChanged,onSpeakers);
-  r.localParticipant.on(LK.ParticipantEvent.IsSpeakingChanged,sp=>{if(room===r&&mode()==='open')setTalk(sp);});
+  r.localParticipant.on(LK.ParticipantEvent.IsSpeakingChanged,sp=>{if(room===r&&mode()==='open'){lkSpeak=!!sp;openTalk();}});
   r.on(LK.RoomEvent.Disconnected,()=>{if(room===r){room=null;mic=null;clearRows();if(state!=='off')setState('joining');}});
   await r.connect(tok.url,tok.token);room=r;address=addr;team=tm;canTalk=!!tok.canTalk;expires=tok.expires||0;
   if(!canTalk)return setState('staffmute');
@@ -96,6 +103,7 @@ export function initVoice(x){
  function applyMic(){if(!room||!canTalk)return;if(!mic?.track){setState('denied');return;}
   const open=mode()==='open'||down;clearTimeout(tailTimer);tailTimer=0;
   if(open)mic.track.unmute().catch(()=>{});else tailTimer=setTimeout(()=>{tailTimer=0;if(!(mode()==='open'||down))mic?.track?.mute().catch(()=>{});},TAIL_MS);
+  if(mode()==='open')startMeter();
   setState(mode()==='open'?'open':down?'talking':'hold');}
  // push-to-talk edge: UI + talking report at once, the mic follows (applyMic)
  function ptt(on){on=!!on;if(!room||mode()!=='ptt'||on===down)return;down=on;applyMic();if(canTalk&&mic?.track){setSelf(on);setTalk(on);}}
@@ -128,6 +136,6 @@ export function initVoice(x){
  function setPlayerMuted(name,on){const k=String(name||'').toLowerCase();if(!k)return;if(on)mutedNames.add(k);else mutedNames.delete(k);for(const a of audioBox?.querySelectorAll?.('audio')||[])if(a.dataset.who===k)a.muted=on;}
  // preview for tests and screenshots: fake talkers [{name,cc,team,rank}] (no audio, no room)
  function preview(ps){ensureUi();onSpeakers((ps||[]).map((m,i)=>({identity:'preview'+i,name:m.name,audioLevel:.2,metadata:JSON.stringify(m)})));}
- return {start,stop,step,setPlayerMuted,preview,settingsChanged(){if(room){const m=mode();if(m==='off')disconnect();else{if(m!=='ptt'){down=false;}if(m!=='open'||!down)setSelf(false);setTalk(false);applyMic();}}else if(x.inGame?.()&&mode()!=='off')start();},get connected(){return !!room;},get state(){return state;}};}
+ return {start,stop,step,setPlayerMuted,preview,settingsChanged(){if(room){const m=mode();if(m==='off')disconnect();else{if(m!=='ptt'){down=false;}gateOn=false;lkSpeak=false;if(m!=='open'||!down)setSelf(false);if(m!=='open')stopMeter();setTalk(false);applyMic();}}else if(x.inGame?.()&&mode()!=='off')start();},get connected(){return !!room;},get state(){return state;}};}
 // Microphones for Settings > Audio: names appear after the first permission (enumerateDevices), the id is saved per account.
 export async function listMicrophones(){try{return (await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='audioinput'&&d.deviceId&&d.deviceId!=='default');}catch{return [];}}

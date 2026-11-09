@@ -155,7 +155,7 @@ const gameUI=process.env.AAC_GAME_UI==='1'?createGameUIState({getSession:()=>ses
 if(gameUI&&serverKey){const base=(process.env.AAC_TRACKER_URL||'http://127.0.0.1:8767/api/tracker').replace(/\/api\/tracker\/?$/,'');let busy=false;
  setInterval(async()=>{if(busy||!session)return;busy=true;
   try{const r=await fetch(base+'/api/voice/talking?server='+encodeURIComponent(address),{headers:{'X-Tracker-Key':serverKey},signal:AbortSignal.timeout(2000)});
-   if(r.ok)gameUI.setTalking((await r.json()).names||[]);}catch{}finally{busy=false;}},300).unref?.();}
+   if(r.ok)gameUI.setTalking((await r.json()).names||[]);}catch{}finally{busy=false;}},150).unref?.();}  // 150 ms: a row comes / goes within ~0.2 s of the key
 // Server info tab (owner, 8 Nov 2026, design archive 9): rows from the launcher backend's view of this server, real data
 // only (address players use, flag, class, tick rate, honor tracking, map vote, slots); refreshed every 30 s.
 if(gameUI&&serverKey){const base=(process.env.AAC_TRACKER_URL||'http://127.0.0.1:8767/api/tracker').replace(/\/api\/tracker\/?$/,'');

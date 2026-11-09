@@ -228,7 +228,7 @@ TEST_RESULTS_KEEP=300  # browser-init-*.json reports kept in outputs/ (oldest re
 def cookie_header(name,value,max_age,same_site='Strict',path='/'):
  return f'{name}={value}; Path={path}; HttpOnly; SameSite={same_site}; Max-Age={max_age if value else 0}'
 class Handler(SimpleHTTPRequestHandler):
- # the game servers poll /api/voice/talking 3 times a second each: not worth a log line
+ # the game servers poll /api/voice/talking ~7 times a second each: not worth a log line
  def log_request(self,code='-',size='-'):
   if '/api/voice/talking' in str(getattr(self,'path','')) and str(code)=='200':return
   super().log_request(code,size)

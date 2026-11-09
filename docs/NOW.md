@@ -358,7 +358,7 @@ live: resolution in the launcher, or Borderless mode.
 **9 Nov ~11:00 (owner, voice):** voice works; fix: the radio card on the left must ALWAYS light up when someone talks
 ("mowi gdzies jak duch" = sometimes talks with no row); a PTT user shown exactly from press to release. Plan: trace
 the talking chain (voice.mjs report -> /api/voice/talking -> aa-server SpeakIds -> AAOVoiceHud), find where rows drop,
-fix, test, deploy only on "wgraj". Status: started.
+fix, test, deploy only on "wgraj". Status 11:40: done + tested (DEVICE-LOG [PC2] 11:40), waits for "wgraj".
 
 **9 Nov (PC2, after git pull):** both PC2 tasks below are DONE and LIVE via the PC: voice 7ab9935 deployed 8 Nov 23:45,
 AAO285UI package with the Deathmatch look 271f987 live on all servers + desktop 0.3.8 released 9 Nov 00:40

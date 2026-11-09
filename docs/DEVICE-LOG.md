@@ -3,6 +3,21 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-09 [PC2] 11:40: voice card lights up for everyone who talks, exactly key down .. key up - NOT deployed
+
+Owner: voice works, but sometimes someone talks with no row ("jak duch"); a PTT user must be shown exactly as long as
+the key is held. Causes found + fixed:
+- Open mic: the talking report followed only LiveKit's speech detection, which misses quiet speech. voice.mjs now also
+  runs its own mic level gate (on at level 0.2, held 0.7 s so words do not flicker): talking = LiveKit OR gate.
+- A failed talking report (network, roster a moment behind after a join) waited for the next 3 s beat: now retried
+  after 0.4 s (up to 15 times); beat 2 s.
+- In game the row of OTHER players stayed 1.5 s after they let go: now 0.3 s (AAOVoiceHud). aa-server polls
+  /api/voice/talking every 150 ms (was 300), so a row comes / goes ~0.2 s after the key.
+- New test-voice-talk.mjs (in npm test): fails on the old voice.mjs, passes now. test-voice.py, test-game-ui-state PASS.
+  AAO285UI.u builds on PC2 (25,588,191 B, sha256 6677c75a..., 0 errors).
+- To go live on "wgraj": launcher/voice.mjs (static), aa-server.mjs + AAO285UI package (deploy-ingame-ui.sh) with
+  aac-safe-restart of the game servers at 0 players; serve-isolated.py only a comment changed.
+
 ## 2026-11-09 [MAC] 10:30: Score table v2 reworked after the owner ("slabizna"): lines only CLASS | HONOR | PLAYER, gold frames - NOT deployed
 
 - Owner: only class / honor / player split by lines, the rest as before, borders round the table and the other boxes, like

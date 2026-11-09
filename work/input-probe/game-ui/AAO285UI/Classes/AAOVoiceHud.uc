@@ -1,6 +1,7 @@
 // Team voice radio card drawn by the game itself (owner, 8 Nov 2026: "jak ktos z zespolu mowi ... radyjko ze ktos cos
 // mowi i obok jego nick z flaga i ranga"; 14:40: "od lewej"). Left edge, one row per team mate talking: radio icon
-// (pulses while the voice is live), flag, rank insignia, name; a row stays 1.5 s after the voice stops.
+// (pulses while the voice is live), flag, rank insignia, name; a row goes 0.3 s after the voice stops (owner 9 Nov 2026:
+// shown exactly as long as the key is held, so the old 1.5 s afterglow is gone; 0.3 s only bridges a missed frame).
 //
 // Drawn inside the game, so it works in the original ArmyOps.exe in full screen too (an overlay window cannot be seen
 // over an exclusive full-screen D3D game). Who talks comes from two places:
@@ -91,11 +92,11 @@ function Remember(PlayerReplicationInfo P, float Now)
  Free = -1;
  for (I = 0; I < 6; I++)
  {
-  if (RowPRI[I] == P) { RowUntil[I] = Now + 1.5; RowLive[I] = 1; return; }
+  if (RowPRI[I] == P) { RowUntil[I] = Now + 0.3; RowLive[I] = 1; return; }
   if (Free < 0 && (RowPRI[I] == None || RowUntil[I] < Now)) Free = I;
  }
  if (Free < 0) return;
- RowPRI[Free] = P; RowUntil[Free] = Now + 1.5; RowLive[Free] = 1;
+ RowPRI[Free] = P; RowUntil[Free] = Now + 0.3; RowLive[Free] = 1;
 }
 
 function FinalBlend Surface(out ConstantColor CC, out FinalBlend FB, color Col)
