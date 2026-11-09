@@ -223,6 +223,9 @@ ranking clan column) - PC please check.
 
 ## PC
 
+**9 Nov 02:55-03:10 (owner):** "daj honor 62 graczowi mirkob" - DONE live (SSG). "funkcja z ustawianiem honoru z panelu
+admina" - done in 02fc291, WAITING for deploy OK (launcher restart, can share the DM package restart).
+
 **9 Nov 02:15 (owner, Deathmatch):** "jezeli wchodzimy na deathmatcha, to od razu niech nam pokaze weapon class do wybrania
 broni i niech automatycznie wystartuje po wybraniu" + bug: the first player alone on DM can draw the AR, but once a second
 player joins, the newcomer spawns with no weapon and only the console command "AR" works (R, S nothing) - "zeby kazdy mogl

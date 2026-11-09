@@ -3,6 +3,18 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-09 [PC] 03:10: honor 62 for Mirkob (LIVE); admin console "Set honor" (02fc291) - NOT deployed
+
+- Owner 02:55 "daj honor 62 graczowi mirkob": 0 players, /root/honor-mirkob.sh: game units + aac-launcher stopped, backup
+  /root/backup-honor-mirkob-20261109-015728 (aac.db*), honorOverride {source 'owner', honor 62} as aac, launcher and the
+  3 game units started one after another (all listed). API: Mirkob honor 62, SSG Staff Sergeant (was 10 RCT).
+- Owner: "zeby taka funkcja byla z ustawianiem honoru z panelu admina": 02fc291 - Stats.set_honor + POST
+  /api/admin/player/<name>/honor {honor 1-200 | '' = earned honor}, live under the store lock (no launcher stop),
+  audit player.honor; player card button "Set honor" / "Ustaw honor". test-admin.py + test-honor-override PASS,
+  sync-admin-assets --check PASS. Admin UI not opened in a browser (same modal / button components as VIP).
+- To go live: admin.py, stats_api.py, admin/admin.js, admin/strings-pl.json (+ test-admin.py) -> aac-safe-restart
+  aac-launcher --wait (backend change). Can go in the same restart as the DM package (DEVICE-LOG [PC] 02:50).
+
 ## 2026-11-09 [PC] 02:50: Deathmatch - weapon for every joiner (R / AR / S), Weapon class first on join, pick = join - NOT deployed
 
 Owner 02:15: the first player on DM can draw the M16, a player who joins later has no weapon and only typing AR helps
