@@ -3,6 +3,21 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-09 [PC] 12:55: in-game avatars (09a601f, step 2) WORK in a browser client - local test, NOT deployed
+
+- Local stack on the PC (no production touched): runtime = VDS game-root minus raw-files (tar over ssh, 565 MB) +
+  raw-files hard-linked from the desktop app's game-files (all 848 files.json entries present; only System/User.ini
+  differs -> VDS copy; System copied, AAO285UI.u = main build 25,609,031 B with Score v2 + avatars, files.json size and
+  pac-manifest updated). serve-isolated.py :8948 (throwaway aacdata2, account avtest433 with an uploaded avatar) +
+  aa-server.mjs --relay ws://127.0.0.1:8948/net. Note: directory junctions do NOT work as raw-files (serve-isolated
+  resolves real paths inside AAC_GAME_ROOT only -> 404 -> "Engine init boundary: Missing raw-files/KarmaData/...").
+- Chrome join, Auto select, Score (v2 look), click own row: the player card shows the account's own picture (the
+  launcher's avatar) instead of the default soldier. Server "AAO285 UI: state spawned", no errors.
+- Not tested yet: a second player without own avatar (unit-tested: test-avatars.mjs), native ArmyOps.exe (step 3).
+- Deploy = deploy-ingame-ui.sh with a main build (code: avatar-slot.mjs NEW, gpu-init-worker.mjs, test-core.mjs must go
+  with the package; old launcher code + new package = soldier only, new code + old package = no AAOAvatars = nothing),
+  safe restart pl1/pl2/dm-preview AND aac-devbots. Waits for the owner's "wgraj".
+
 ## 2026-11-09 [MAC] 11:40: Score table v2 (original AA look, softer khaki) LIVE (owner "no tak lepiej lecimy")
 
 - Package built in a clean worktree = live source (61614a1, VDS AAOScore.uc md5 61b80662 checked) + AAOVoiceHud 7386eec
