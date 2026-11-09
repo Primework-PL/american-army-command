@@ -18,7 +18,7 @@ Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or
   and the US node (own older aa-server.mjs + package from 7 Nov, not part of the recent deploys).
 - Next package deploy from main will carry Score v2: needs the owner's OK for it first.
 
-## 2026-11-09 [PC2] 11:40: voice card lights up for everyone who talks, exactly key down .. key up - NOT deployed
+## 2026-11-09 [PC2] 08:35: voice card lights up for everyone who talks, exactly key down .. key up - NOT deployed
 
 Owner: voice works, but sometimes someone talks with no row ("jak duch"); a PTT user must be shown exactly as long as
 the key is held. Causes found + fixed:

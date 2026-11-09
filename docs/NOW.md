@@ -355,7 +355,7 @@ live: resolution in the launcher, or Borderless mode.
 
 ## PC2
 
-**9 Nov ~11:00 (owner, voice):** voice works; fix: the radio card on the left must ALWAYS light up when someone talks
+**9 Nov ~08:15 (owner, voice):** voice works; fix: the radio card on the left must ALWAYS light up when someone talks
 ("mowi gdzies jak duch" = sometimes talks with no row); a PTT user shown exactly from press to release. Plan: trace
 the talking chain (voice.mjs report -> /api/voice/talking -> aa-server SpeakIds -> AAOVoiceHud), find where rows drop,
 fix, test, deploy only on "wgraj". Status 08:46: LIVE (owner "wgraj", DEVICE-LOG [PC2] 08:46); owner to check with a second player.
