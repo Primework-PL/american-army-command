@@ -152,7 +152,8 @@ const ffa=ffaOn()?createFFA({getSession:()=>session,levelObject:o=>levelObject(o
  settingsDir:(()=>{const f=settingsPathOf();return f?path.dirname(f):'';})(),mapName:()=>String(typeof liveMap!=='undefined'&&liveMap||map),say:t=>broadcast(t)}):null;
 if(ffa)log('free-for-all mode on (AAC_FFA=1)');
 // Deathmatch bots (bots.mjs, AAC_BOTS=<n> with AAC_FFA=1; server-only package AAOBots.u)
-const bots=botsOn()?createBots({getSession:()=>session,levelObject:o=>levelObject(o),log}):null;
+const bots=botsOn()?createBots({getSession:()=>session,levelObject:o=>levelObject(o),log,mapName:()=>String(typeof liveMap!=='undefined'&&liveMap||map),
+ spotsDir:process.env.AAC_FFA_SPOTS_DIR||(()=>{const f=settingsPathOf();return f?path.dirname(f):'';})()}):null;
 if(bots)log('deathmatch bots on: '+process.env.AAC_BOTS);
 // Tracker medals (round-stats.mjs): headshots, grenade kills, kills in one round, from the same kill events.
 const roundStats=createRoundStats({ffa:!!ffa});
@@ -275,8 +276,11 @@ const priDiag=new Map();
 // main thread between ticks). Destroyed PRIs (bDeleteMe) are skipped.
 const badgeSyncOn=process.env.AAC_BADGE_SYNC!=='0';
 const honorSync=()=>{if(!session?.liveObjects)return;
- for(const pri of session.liveObjects('PlayerReplicationInfo',['PlayerName','_iTrust','_Group','bDeleteMe'])){const name=String(pri.values.PlayerName||'').trim();
-  if(!name||pri.values.bDeleteMe||/^Entry\./i.test(pri.path)||pri.values._iTrust===undefined)continue;lookupHonor(name);const want=honorCache.get(name)?.level;
+ for(const pri of session.liveObjects('PlayerReplicationInfo',['PlayerName','_iTrust','_Group','bDeleteMe','bBot'])){const name=String(pri.values.PlayerName||'').trim();
+  if(!name||pri.values.bDeleteMe||/^Entry\./i.test(pri.path)||pri.values._iTrust===undefined)continue;
+  // Deathmatch bots (bots.mjs, owner 9 Nov 2026: "wszyscy po 100 honor"): fixed honor, no account lookup
+  if(pri.values.bBot){const b=Number(process.env.AAC_BOT_HONOR||100);if(pri.values._iTrust!==b)session.setIntProperty(pri.address,'_iTrust',b);continue;}
+  lookupHonor(name);const want=honorCache.get(name)?.level;
   if(badgeSyncOn)badgeSync(pri,name);
   // Diagnostics (owner, 5 Nov 2026: "I see the others in the Score table but not myself"): what the stock scoreboard reads,
   // logged at join and when it changes.

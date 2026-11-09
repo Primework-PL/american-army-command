@@ -6,7 +6,8 @@
 // NPCPlayerStart.CreateNPC (controller + armed pawn, team 2 = enemy of every player).
 // Next steps: movement from the map learned from players (walked spots / trails), hearing, leaning, aim like a human.
 export const botsOn = (env = process.env) => env.AAC_FFA === '1' && Number(env.AAC_BOTS || 0) > 0;
-export function createBots({ getSession, levelObject = () => true, log = () => {}, count = Number(process.env.AAC_BOTS || 0) }) {
+import fs from 'node:fs';import path from 'node:path';
+export function createBots({ getSession, levelObject = () => true, log = () => {}, count = Number(process.env.AAC_BOTS || 0), mapName = () => '', spotsDir = process.env.AAC_FFA_SPOTS_DIR || '' }) {
   let next = 0, game = 0, mut = 0, lastError = '', lastState = '', made = 0, failures = 0;
   const bots = new Map(); // controller address -> {since, pawn, name}
   // owner, 9 Nov 2026: "nazywac sie Ruble, Marshal, Apollo, Bober, Gunman" (AAC_BOT_NAMES overrides); a dead bot's name
@@ -17,14 +18,21 @@ export function createBots({ getSession, levelObject = () => true, log = () => {
   // AAC_BOTS_NEAR=1 (Dev tests): the bot appears 600-900 units from a living player instead of far away
   const near = process.env.AAC_BOTS_NEAR === '1';
   let reportAt = 0;
+  // owner, 9 Nov 2026: "maja sie respawnowac losowo tak jak kazdy": candidate spots = where real players walked on this map
+  // (ffa-mode.mjs records them, <spotsDir>/ffa-spots-<map>.json) plus the player starts; the bot appears at one of the
+  // spots farthest from every living pawn (players and bots), a little random among the best ones.
+  let walked = [], walkedMap = '', walkedAt = 0;
+  const loadWalked = now => { const m = String(mapName() || ''); if (m === walkedMap && now < walkedAt) return; walkedMap = m; walkedAt = now + 60000;
+    try { const f = path.join(spotsDir, 'ffa-spots-' + m + '.json'); walked = JSON.parse(fs.readFileSync(f, 'utf8')).filter(v => Number.isFinite(v.X)); } catch { walked = []; } };
   const spot = s => {
     const starts = s.liveObjects('AGP_PlayerStart', []).filter(levelObject).map(o => s.readObject(o.address, ['Location']).Location).filter(v => v && Number.isFinite(v.X));
     if (!starts.length) return null;
     const pawns = s.liveObjects('Pawn', ['bDeleteMe']).filter(levelObject).map(p => s.readObject(p.address, ['Location', 'Health'])).filter(v => v.Location && v.Health > 0).map(v => v.Location);
     if (near && !bots.size) { const humans = s.liveObjects('HumanController', ['bDeleteMe']).filter(levelObject).map(c => s.readObject(c.address, ['Pawn']).Pawn).filter(Boolean).map(p => s.readObject(p, ['Location', 'Health'])).filter(v => v.Location && v.Health > 0).map(v => v.Location);
       if (!humans.length) return null; const p = humans[0]; const ok = starts.filter(v => dist2(p, v) > 300 ** 2).sort((a, b) => dist2(p, a) - dist2(p, b)); return ok[0] || null; }
-    const ranked = starts.map(v => ({ v, d: pawns.length ? Math.min(...pawns.map(p => dist2(p, v))) : Math.random() })).sort((a, b) => b.d - a.d);
-    const top = ranked.slice(0, Math.max(1, Math.ceil(ranked.length / 4)));
+    loadWalked(Date.now()); const cands = walked.length >= 20 ? walked.concat(starts) : starts;
+    const ranked = cands.map(v => ({ v, d: pawns.length ? Math.min(...pawns.map(p => dist2(p, v))) : Math.random() })).sort((a, b) => b.d - a.d);
+    const top = ranked.slice(0, Math.max(1, Math.ceil(ranked.length / 10)));
     return top[Math.floor(Math.random() * top.length)].v;
   };
   return {
@@ -47,15 +55,19 @@ export function createBots({ getSession, levelObject = () => true, log = () => {
           if (v.bDeleteMe || !v.Pawn || !(p?.Health > 0)) { bots.delete(c); log('bots: ' + b.name + ' down after ' + Math.round((now - b.since) / 1000) + ' s'); } }
         // every 10 s: where each bot is and what it does (Dev diagnosis: the owner could not see the first bot)
         if (now >= reportAt) { reportAt = now + 10000;
+          { const gri = s.liveObjects('GameReplicationInfo', []).find(levelObject); const arr = gri ? s.readObject(gri.address, ['PRIArray']).PRIArray : null;
+            const cards = s.liveObjects('PlayerReplicationInfo', ['PlayerName', 'bBot', 'Team', 'bIsSpectator', 'bOnlySpectator']).filter(levelObject).map(p => p.values.PlayerName + (p.values.bBot ? '[bot]' : '') + (p.values.Team ? '' : '[no team]') + (p.values.bIsSpectator ? '[spec]' : ''));
+            log('bots: cards ' + cards.join(', ') + ' | GRI.PRIArray ' + (Array.isArray(arr) ? arr.length : typeof arr)); }
           for (const [c] of bots) { const v = s.readObject(c, ['Pawn', '$state', 'Enemy']); if (!v.Pawn) continue;
             const p = s.readObject(v.Pawn, ['Location', 'Health', 'Physics', 'bHidden', 'Weapon', 'DrawType', 'RemoteRole', 'bAlwaysRelevant', 'Velocity', '$state']);
             log('bots: ' + (bots.get(c)?.name || c) + ' ctrl ' + (v.$state || '-') + ' enemy ' + (v.Enemy ? 'yes' : 'no') + ' | pawn ' + (p.$state || '-') + ' at ' + (p.Location ? [p.Location.X, p.Location.Y, p.Location.Z].map(Math.round).join(',') : '?') + ' hp ' + p.Health + ' phys ' + p.Physics + ' hidden ' + p.bHidden + ' draw ' + p.DrawType + ' role ' + p.RemoteRole + ' weapon ' + (p.Weapon ? 'yes' : 'no') + ' speed ' + (p.Velocity ? Math.round(Math.hypot(p.Velocity.X, p.Velocity.Y)) : '?')); } }
         if (bots.size >= count) return;
         const at = spot(s); if (!at) { if (lastError !== 'no spot') { lastError = 'no spot'; log(near ? 'bots: waiting for a player to spawn next to' : 'bots: no player start on this map'); } return; }
-        const name = freeName(); s.writeProperty(mut, 'BotName', name);
+        // "maja tez do siebie strzelac, bo to kazdy na kazdego": every bot its own NPC team (players are team 0)
+        const name = freeName(); s.writeProperty(mut, 'TeamID', 10 + Math.max(0, NAMES.indexOf(name)));
         s.writeProperty(mut, 'SpawnLoc', { X: at.X, Y: at.Y, Z: at.Z + 40 });
         s.writeProperty(mut, 'SpawnRot', { Pitch: 0, Yaw: Math.floor(Math.random() * 65536), Roll: 0 });
-        const r = s.callFunction(mut, 'SpawnBot', {});
+        const r = s.callFunction(mut, 'SpawnBot', { N: name });
         const v = s.readObject(mut, ['LastError', 'LastBot']);
         if (r.ok && v.LastBot && !v.LastError) {
           made++; const pawn = s.readObject(v.LastBot, ['Pawn']).Pawn; const pv = pawn ? s.readObject(pawn, ['Health', 'Weapon', 'Location']) : {};

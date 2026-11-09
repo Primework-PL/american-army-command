@@ -38,13 +38,16 @@ function PlayerReplicationInfo CardFor(string N, Controller C)
 	return P;
 }
 
-function bool SpawnBot()
+// N = the bot's name: strings reach the game only as a function parameter through the session (writeProperty of a
+// StrProperty does nothing), so BotName is set here.
+function bool SpawnBot(optional string N)
 {
 	local AAOBotStart S;
 	local Controller C;
 	local PlayerReplicationInfo P;
 	LastError = "";
 	LastBot = None;
+	if (N != "") BotName = N;
 	S = Spawn(class'AAOBotStart',,, SpawnLoc, SpawnRot);
 	if (S == None) { LastError = "start spot not spawned"; return false; }
 	S.iNPCTeamID = TeamID;
@@ -62,6 +65,8 @@ function bool SpawnBot()
 			P.bIsSpectator = false;
 			if (Level.GRI != None && Level.GRI.Teams[0] != None) P.Team = Level.GRI.Teams[0];
 			if (C.Pawn != None) C.Pawn.PlayerReplicationInfo = P;
+			// AA's PlayerReplicationInfo does not add itself to the list the score tables read
+			if (Level.GRI != None) Level.GRI.AddPRI(P);
 		}
 		else LastError = "no player card";
 	}
