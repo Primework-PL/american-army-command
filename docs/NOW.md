@@ -223,6 +223,15 @@ ranking clan column) - PC please check.
 
 ## PC
 
+**9 Nov 04:05 (owner, launcher layout, iPhone screenshot of Servers):** "popraw ten wyglad ... powinno byc po prostu join game,
+wywal te back i z mobilnej i globalnie ... zostaw tylko jeden przycisk; ikonki i slider menu zrob u gory; wyspa z ikonkami
+przyklejona od dolu na wersji vertykalnej, na normalnej inaczej ale spojnie; skroty TRACKER SERVERS HELP CHAT PROFILE (5);
+w sidebarze z lewej tez ikonki; u gory wiekszy przycisk (matchmaking); wyrownaj slider menu". Plan: (1) remove the Back
+button everywhere, Join game alone; (2) phone portrait: bottom-docked icon island (5 shortcuts), tab slider moves to the top,
+big Matchmaking button at the top; (3) desktop: icons in the left sidebar, same 5 shortcuts, consistent look; (4) 8
+languages, npm test, check at 390x844 + 1920x1080 locally; deploy only on the owner's OK. (Separate PC session does the
+DM bots; this one touches only launcher UI files.) Status: started.
+
 **9 Nov 03:30 (owner, Deathmatch bots):** "na deathmatch to beda boty AI inteligentne poruszajace sie jak prawdziwi gracze,
 ale tylko tutaj na deathmatch, dodaj ich 5" + "wybieram te kilka godzin pracy i testow, C/A ... naprawde inteligentne,
 strzelaly, biegaly, robily wychylki, slyszaly kroki ... naturalne ruchy ... musza uczyc sie mapy". Research (DEVICE-LOG
