@@ -229,7 +229,9 @@ page aao285.itch.io/aao285-launcher ($0 or donate). Plan: (1) butler (itch uploa
 once; (2) push the LIVE builds from aao285.gg/downloads (sha256 checked against latest.json) to channels windows / mac /
 mac-intel / linux, --userversion = platform version; (3) English page description + disclaimer (not affiliated, game files
 not hosted on itch, launcher self-updates); (4) tools/itch-push script for future releases; (5) itch.io button on the
-download page after the owner's OK. Only the launcher goes to itch, never game files. Status: started.
+download page after the owner's OK. Only the launcher goes to itch, never game files. Status 07:00: butler v15.32.0 in ~/bin/butler, builds downloaded +
+SHA-256 OK, docs/ITCH.md (form + description) and tools/itch_push.py pushed (d2859d5). WAITING: owner runs `butler login` once,
+saves the page form (Title AAO285 etc., ITCH.md), then the push.
 
 **9 Nov 06:30 (owner):** "nie dziala zmiana avatara z poziomu edit profile, upewnij sie rowniez czy wszystko sie ladnie
 synchronizuje z gra". Plan: reproduce (launcher Edit profile upload -> API -> storage), check backend logs, fix; then check
