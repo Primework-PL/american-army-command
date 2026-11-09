@@ -3,6 +3,28 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-09 [PC] 04:00: music set LIVE (dee125f) + ready check 30 s; desktop app shows an OLD launcher (nginx /); loading screen research
+
+- Music: sign-in screen Army (Windows app), signed in launcher-main.mp3 (owner's awesome_music_army_main.wav, 92.000 s,
+  sample-exact loop, crossfade on sign-in), Match found match-found.mp3 (Arabian 2 Ident, once), veto + server start
+  match-veto.mp3 (main.mp3, looped) until Connect. Encoder delay 1105 frames (cross-correlated). Static files 02:55
+  (backup /root/backup-music3-20261109-025537); matchmaking.py READY_SECONDS 30 + safe restart 02:57 (backup
+  /root/backup-ready30-20261109-025546), all 4 listed, no errors. test-matchmaking.py PASS on the VDS.
+- Owner's 0.3.8 app kept showing the OLD sign-in page (no speaker, Free to play above the form) while CSS was new: nginx
+  `location = / { try_files /launcher.html =404; }` (snippets/aac-play.conf line 18) sends no Cache-Control, so Chromium
+  caches / heuristically; the app's protocol.js navigations (net.request) use the session cache, so even Ctrl+Shift+R
+  does not bypass it. Workaround: Alt > Game > Clear Cache > Clear web cache. Fix (NOT applied, auto mode blocked the
+  remote config write; waits for the owner's "zgoda na nginx"): give `location = /` the /tracker block's headers
+  (COOP/COEP/CORP, aac-play-headers.conf, Cache-Control no-cache), nginx -t, reload. Optional app-side: cache:'no-cache'
+  on navigation requests (desktop release).
+- Loading screen (owner: game's own map-load screen restyled, no big logo, URBAN ASSAULT + CLASSIC, status + %):
+  ArmyOps.ini [Engine.GameEngine] LoadingClass=AGP_Interface.AALevelLoading (Vignette; AALoadingPageBase), draws a
+  background, MapScreenshot, "LOADING. . . ", StripMap(MapName), hint; DrawVignette(C, Progress) ignores Progress.
+  Plan: diagnostic subclass first (redraw rate, Progress), then a small client-only package AAO285Load.u with
+  AAOLevelLoading, LoadingClass written by launcher.js only when the file is installed (repaired back otherwise; never a
+  Vignette in *MenuClass, the 4 Nov crash). Native: stage labels + easing bar (no real % in engine); browser: real %.
+  Research output: scratchpad dump-*.txt / dis-*.txt (PC session 15241ebd).
+
 ## 2026-11-09 [PC] 03:45: speaker controls every launcher music, shows while one plays (83170a5) - LIVE
 
 Owner: "jak sie zaczna jakies muzyczki to powinien sie pojawic glosniczek z regulacja". menu-music.mjs is now the music
