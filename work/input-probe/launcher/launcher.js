@@ -776,8 +776,8 @@ const HUB_SECTIONS=['profile','play','ranked','training','downloads','friends','
 const ROUTES={play:'servers',training:'training',chat:'chat',settings:'settings',downloads:'downloads',friends:'friends',helpModal:'help',supportModal:'donate',discordModal:'discord',profileSettings:'account'};
 const ROUTE_IDS=Object.fromEntries(Object.entries(ROUTES).map(([k,v])=>[v,k]));
 function setRoute(id){const s=ROUTES[id];if(!s||!hubOn)return;const h='#/'+s;if(location.hash!==h)history.pushState(null,'',location.pathname+location.search+h);}
-function setHub(on){if(on!==hubOn)(on?hubIntro:hubOutro)();hubOn=on;document.body.classList.toggle('hub',on);$('#hubNav').classList.toggle('hidden',!on);if(on)document.body.classList.add('dimmed');}
-function markHub(id){if(HUB_SECTIONS.includes(id)){if(id!==hubSection)hubSwitch();hubSection=id;}$$('#hubNav [data-hub]').forEach(b=>{if(b.dataset.hub===hubSection)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});hubStripShow();}
+function setHub(on){if(on!==hubOn)(on?hubIntro:hubOutro)();hubOn=on;document.body.classList.toggle('hub',on);$('#hubNav').classList.toggle('hidden',!on);$('#hubDock')?.classList.toggle('hidden',!on);if(on)document.body.classList.add('dimmed');}
+function markHub(id){if(HUB_SECTIONS.includes(id)){if(id!==hubSection)hubSwitch();hubSection=id;}$$('#hubNav [data-hub],#hubDock [data-hub]').forEach(b=>{if(b.dataset.hub===hubSection)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});hubStripShow();}
 // Phones: the bottom menu is a sideways strip. Edge fades say there is more (fade-l / fade-r on .hub-items, app.css) and
 // the open section's button scrolls into view (owner's iPhone: "PERSONNEL JA..." cut at the edge, nothing hinted at more).
 function hubStripFade(){const x=$('#hubNav .hub-items');if(!x)return;const max=x.scrollWidth-x.clientWidth;x.classList.toggle('fade-l',x.scrollLeft>2);x.classList.toggle('fade-r',max>2&&x.scrollLeft<max-2);}
@@ -1355,7 +1355,6 @@ async function iniOverrides(s){const out={},D=DEFAULTS;
 
 // Play flow
 $('#playOnline').onclick=()=>{if(!me){afterAuth='play';return open('auth');}refreshServers();open('play');};
-$('#playBack').onclick=closeAll;
 $('#dlPlayBrowser').onclick=()=>{refreshServers();open('play');};
 let gameAudio=null;
 // Muted while the tab is hidden when the player chose so in Settings > Sound.
@@ -2082,7 +2081,7 @@ async function pollChatOnce(){if(!me)return;
 function updateChatBadge(){{const c=$('#msgMenuCount'),n=chat.dm?.unread||0;if(c){c.textContent=n>99?'99+':String(n);c.classList.toggle('hidden',!n);}}
  if(chat.open&&chat.view==='lobby'){chat.seen=chat.last;localStorage.setItem('aaChatSeen',String(chat.seen));}
  const lobby=chat.msgs.filter(m=>m.id>chat.seen&&m.name!==me?.username&&!m.hidden).length,n=lobby+(chat.dm?.unread||0);
- const b=$('#chatBadge');b.textContent=n>99?'99+':String(n);b.classList.toggle('hidden',!n||(chat.open&&!chat.dm?.unread));
+ $$('#chatBadge,#chatBadgeDock').forEach(b=>{b.textContent=n>99?'99+':String(n);b.classList.toggle('hidden',!n||(chat.open&&!chat.dm?.unread));});
  const lb=$('#lobbyBadge');lb.textContent=lobby>99?'99+':String(lobby);lb.classList.toggle('hidden',!lobby||chat.view==='lobby');}
 // Side: Lobby, then private conversations (unread first by time); the online counter sits in the header.
 function renderChatSide(){$('#chatOnlineN').textContent=chat.online.total;$('#chatOnlinePill').classList.toggle('up',chat.online.total>0);

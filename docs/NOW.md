@@ -230,7 +230,8 @@ w sidebarze z lewej tez ikonki; u gory wiekszy przycisk (matchmaking); wyrownaj 
 button everywhere, Join game alone; (2) phone portrait: bottom-docked icon island (5 shortcuts), tab slider moves to the top,
 big Matchmaking button at the top; (3) desktop: icons in the left sidebar, same 5 shortcuts, consistent look; (4) 8
 languages, npm test, check at 390x844 + 1920x1080 locally; deploy only on the owner's OK. (Separate PC session does the
-DM bots; this one touches only launcher UI files.) Status: started.
+DM bots; this one touches only launcher UI files.) Status 05:10: DONE locally (DEVICE-LOG [PC] 05:10), checked on phone + desktop
+sizes; WAITING for the owner's OK to deploy (3 static files, no restart).
 
 **9 Nov 03:30 (owner, Deathmatch bots):** "na deathmatch to beda boty AI inteligentne poruszajace sie jak prawdziwi gracze,
 ale tylko tutaj na deathmatch, dodaj ich 5" + "wybieram te kilka godzin pracy i testow, C/A ... naprawde inteligentne,

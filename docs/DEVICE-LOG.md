@@ -3,6 +3,25 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-09 [PC] 05:10: launcher layout - one Join button, menu icons, phone island (5 shortcuts), MATCHMAKING on top - NOT deployed
+
+Owner (iPhone screenshot of Servers): "powinno byc po prostu join game, wywal te back ... globalnie", icons and slider at
+the top, an island of shortcuts docked at the bottom in portrait, other layout on computers but consistent; TRACKER
+SERVERS HELP CHAT PROFILE; bigger MATCHMAKING on top; align the slider. Done (launcher.html, launcher/launcher.js, app.css):
+- Back removed from the server panel everywhere (#playBack + its handler; it called closeAll, a no-op inside the menu).
+  Join game alone, full width of the panel on computers.
+- Left menu: every section has an icon; order Servers, Tracker, Chat, Personnel Jacket, Help, Training, Settings,
+  Downloads, (Donate), Discord, Report a bug. Labels moved into <span data-i18n> (i18n sets textContent).
+- Phones in portrait (max-width 760, min-height 501): under the top bar a strip with the big gold MATCHMAKING button and
+  the sideways chips of the other sections (icons, same height, edge fades); #hubDock island at the bottom edge with
+  Servers / Tracker / Chat (unread badge) / Help / Profile, active item gold with a top marker; Join game floats above it.
+  Landscape phones and computers keep the left menu (island hidden). Existing i18n keys only (servers, tracker, chat,
+  help, profile), no new strings.
+- Checked locally (serve-isolated, throwaway AAC_DATA_DIR + test account, mocked server list): 390x700 Servers / Chat /
+  Tracker inside the menu, 1500x720 Servers. Tests: 81/92 pass on this PC; the same 11 fail before the change too
+  (Windows: python3 alias, file modes, path separators).
+- Deploy = static files only (launcher.html, launcher/launcher.js, launcher/app.css), no restart; waits for the owner's OK.
+
 ## 2026-11-09 [PC] 04:05: Deathmatch bots step 1 WORKS on a Dev server: a stock NPC soldier made at run time on Urban_Assault
 
 Owner: 5 intelligent bots on DM only ("biegaly, wychylki, slyszaly kroki, naturalne ruchy, uczyly sie mapy").
