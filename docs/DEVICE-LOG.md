@@ -3,6 +3,17 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-09 [MAC] 11:40: Score table v2 (original AA look, softer khaki) LIVE (owner "no tak lepiej lecimy")
+
+- Package built in a clean worktree = live source (61614a1, VDS AAOScore.uc md5 61b80662 checked) + AAOVoiceHud 7386eec
+  + only the Score v2 commits (4cd37d5, 1e334fe, 83aed83, 4a73679 applied to AAOScore.uc): the PC's avatars (09a601f) and
+  AAOLevelLoading are NOT in it. 24,787,341 B sha256 408a0df6...d055. Local join test with this exact package OK.
+- deploy-ingame-ui.sh (backup /root/backup-ingame-ui-20261109-113747); VDS repo AAOScore.uc = the deployed source
+  (old copy /root/AAOScore.uc.before-v2). aac-safe-restart pl1 / pl2 / dm-preview at 0 players 11:37:48: each logs
+  "state spawned", "replicated state ready", "max players 16 -> 24". aac-devbots restarted 11:39 (state ready).
+  play.aao285.gg serves files.json 24787341 = package content-length.
+- Rollback: copy the backup's AAO285UI.u + files.json + pac-manifest.json back, safe restart.
+
 ## 2026-11-09 [PC] 09:57: Dev Bots could not be joined (owner) - restarted, loads the new package
 
 - Cause: AAO285UI.u on the VDS was replaced 08:44 (PC2 voice deploy) but aac-devbots (transient unit, up since 06:31) was

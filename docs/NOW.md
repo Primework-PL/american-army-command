@@ -9,7 +9,7 @@ History belongs in DEVICE-LOG; this file is only "where are we right now" so a c
 
 ## MAC
 
-**9 Nov 11:30 (owner "no tak lepiej lecimy"):** deploy Score table v2 (softer khaki, 4a73679). Package = live source (61614a1 + AAOVoiceHud 7386eec) + only the Score v2 commits, no untested avatars; Dev check, then deploy-ingame-ui.sh + aac-safe-restart pl1/pl2/DM at 0 players + restart aac-devbots.
+**9 Nov 11:30 (owner "no tak lepiej lecimy"): DONE 11:40, LIVE (DEVICE-LOG [MAC] 11:40).** deploy Score table v2 (softer khaki, 4a73679). Package = live source (61614a1 + AAOVoiceHud 7386eec) + only the Score v2 commits, no untested avatars; Dev check, then deploy-ingame-ui.sh + aac-safe-restart pl1/pl2/DM at 0 players + restart aac-devbots.
 
 **9 Nov (MAC, owner "tak"):** taking Score table v2 (4cd37d5): local skin test, tune, screenshots to the owner; deploy only on "wgraj". Note: menu fixes + Co-op from 8 Nov are LIVE via the PC (DEVICE-LOG [PC] 00:40).
 
