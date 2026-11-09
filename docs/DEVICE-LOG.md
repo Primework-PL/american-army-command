@@ -3,6 +3,17 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-09 07:50 [PC] itch.io page: aao285.itch.io/aao285-launcher
+- Owner: one stable download link on itch.io, launcher keeps updating itself. Page made by the owner (Draft, $0 or donate).
+- Builds pushed with butler (tools/itch_push.py: takes what latest.json points to, SHA-256 checked): windows 0.3.8
+  (AAO285-Launcher.zip unpacked: Setup + Classic + README), mac 0.3.5, mac-intel 0.3.5, linux 0.3.6; all processed.
+  butler is in ~/bin/butler on the PC, logged in to the AAO285 itch account. After each release: `python tools/itch_push.py`.
+- Look: graphics in the site style with the AA + AAO285 logos (site/itch-src -> site/assets/itch, served from
+  aao285.gg/assets/itch), description site/itch-src/description.html with the YouTube video; theme values in docs/ITCH.md.
+- Found: broken map photos in site/assets/maps (river-village, sf-floodgate, sf-old-town, sf-refinery, smu-gh-*) show
+  as garbage textures; not fixed yet.
+- Open: owner tests downloads (Mac: itch serves the .app repacked from the zip; check it starts), then Public.
+
 ## 2026-11-09 [PC] 06:55: native loading screen: AAOLevelLoading compiled (e46eb0e), not tested; test INCIDENT
 
 - e46eb0e: AAO285UI.AAOLevelLoading (Vignette): map picture (UA, SF Snake Plain, default; tools/build-loading.py, DXT1),
