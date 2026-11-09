@@ -223,6 +223,14 @@ ranking clan column) - PC please check.
 
 ## PC
 
+**9 Nov 06:40 (owner, itch.io):** "plik ... wrzucic na itch.io ... launcher mial jeden link ... jak zmiana w launcherze to
+launcher poprosi zeby sie zaktualizowac ... linki nie traktowane jako niebezpieczne ... jedziemy". Owner created the draft
+page aao285.itch.io/aao285-launcher ($0 or donate). Plan: (1) butler (itch upload tool) on the PC, owner runs `butler login`
+once; (2) push the LIVE builds from aao285.gg/downloads (sha256 checked against latest.json) to channels windows / mac /
+mac-intel / linux, --userversion = platform version; (3) English page description + disclaimer (not affiliated, game files
+not hosted on itch, launcher self-updates); (4) tools/itch-push script for future releases; (5) itch.io button on the
+download page after the owner's OK. Only the launcher goes to itch, never game files. Status: started.
+
 **9 Nov 06:30 (owner):** "nie dziala zmiana avatara z poziomu edit profile, upewnij sie rowniez czy wszystko sie ladnie
 synchronizuje z gra". Plan: reproduce (launcher Edit profile upload -> API -> storage), check backend logs, fix; then check
 the avatar path into the game (player card / AAOScore avatars, tracker, chat) and report what syncs. Status: started.

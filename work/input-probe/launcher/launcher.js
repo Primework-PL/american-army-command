@@ -239,7 +239,7 @@ const EXTRA={
  mouseHint:{en:'Click the screen to capture the mouse. <b>Esc</b> releases it.',pl:'Kliknij w ekran, aby przechwycić mysz. <b>Esc</b> ją zwalnia.'},
  introSkip:{en:'Enter, Esc or click to skip',pl:'Enter, Esc lub kliknięcie: pomiń'},
  profileSettings:{en:'Profile settings',pl:'Ustawienia profilu'},profilePicture:{en:'Profile picture',pl:'Zdjęcie profilowe'},removePicture:{en:'Remove',pl:'Usuń'},
- notSaved:{en:'Not saved',pl:'Nie zapisano'},saved:{en:'Saved.',pl:'Zapisano.'},nameChangeHint:{en:'4 to 19 characters.',pl:'Od 4 do 19 znaków.'},
+ notSaved:{en:'Not saved',pl:'Nie zapisano'},saved:{en:'Saved.',pl:'Zapisano.'},avatarUnreadable:{en:'This picture cannot be read. Use a PNG, JPEG or WebP image.',pl:'Nie można odczytać tego zdjęcia. Użyj obrazu PNG, JPEG lub WebP.'},nameChangeHint:{en:'4 to 19 characters.',pl:'Od 4 do 19 znaków.'},
  changePassword:{en:'Change password',pl:'Zmień hasło'},setPassword:{en:'Set a password (optional)',pl:'Ustaw hasło (opcjonalnie)'},currentPassword:{en:'Current password',pl:'Obecne hasło'},newPassword:{en:'New password, at least 8 characters',pl:'Nowe hasło, co najmniej 8 znaków'},
  passwordChanged:{en:'Password changed.',pl:'Hasło zmienione.'},linkedAccounts:{en:'Sign-in',pl:'Logowanie'},linkedWith:{en:'Player name and password{p}.',pl:'Nazwa gracza i hasło{p}.'},linkedOnly:{en:'Signed in with {p}. You can also set a password above.',pl:'Logujesz się przez {p}. Możesz też ustawić hasło powyżej.'},
  training:{en:'Training',pl:'Trening'},trainingOverview:{en:'Overview',pl:'Przegląd'},
@@ -895,9 +895,16 @@ $('#logout').onclick=doLogout;$('#playLogout').onclick=doLogout;
 
 // Avatar
 $('#avatarPick').onclick=()=>{$('#userMenu').classList.add('hidden');$('#avatarFile').click();};
+// Owner 9 Nov 2026 ("zmiana avatara z edit profile nie dziala"): the upload was saved, but Edit profile kept its old
+// preview, said nothing and kept Remove disabled, so it looked broken (and Remove got clicked). Now the preview, Remove
+// and a Saved / error line follow every upload; an unreadable file (e.g. HEIC) says so instead of failing silently.
 $('#avatarFile').onchange=async e=>{const file=e.target.files[0];e.target.value='';if(!file)return;
- const img=await createImageBitmap(file);const c=document.createElement('canvas');c.width=c.height=256;const s=Math.min(img.width,img.height);c.getContext('2d').drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,256,256);
- try{await api('avatar',{avatar:c.toDataURL('image/jpeg',.85)});await refreshMe();}catch(err){console.warn(err);}};
+ const inPs=()=>!$('#profileSettingsOverlay').classList.contains('hidden');
+ let data;try{const img=await createImageBitmap(file);const c=document.createElement('canvas');c.width=c.height=256;const s=Math.min(img.width,img.height);c.getContext('2d').drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,256,256);data=c.toDataURL('image/jpeg',.85);}
+ catch(err){console.warn(err);if(inPs())psMessage(false,t('avatarUnreadable'));return;}
+ if(inPs())paintAvatar($('#psAvatar'),{avatar:data});  // show the new picture at once, before the round trip
+ try{await api('avatar',{avatar:data});await refreshMe();if(inPs()){loadProfileSettings();psMessage(true,t('saved'));}}
+ catch(err){console.warn(err);if(inPs()){loadProfileSettings();psMessage(false,err.message);}}};
 
 // Friends, help, support, Discord
 const isPlaceholder=v=>/\[[A-Z_]+\]/.test(v);

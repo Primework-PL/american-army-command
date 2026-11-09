@@ -1102,6 +1102,7 @@
 "removePicture":"Entfernen",
 "notSaved":"Nicht gespeichert",
 "saved":"Gespeichert.",
+"avatarUnreadable":"Dieses Bild kann nicht gelesen werden. Verwende ein PNG-, JPEG- oder WebP-Bild.",
 "nameChangeHint":"4 bis 19 Zeichen.",
 "changePassword":"Passwort ändern",
 "setPassword":"Passwort festlegen (optional)",
