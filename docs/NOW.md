@@ -236,7 +236,7 @@ loading tylko informuj co tam sie dzieje i zeby ladnie procenciki szly ... elega
 what Progress gets, native + browser; (2) AAOLevelLoading (map shot full screen, AA mark + 2.8.5 small bottom-left,
 URBAN ASSAULT + CLASSIC/DEATHMATCH/CO-OP, stage text + %, thin bar); (3) LoadingClass only for the native game when the
 class is present, original written back otherwise (lesson of the 4 Nov MenuClass crash); browser: same look; (4) Dev test,
-deploy only on the owner's OK. (Third PC session: touches only game-ui loading files + this entry.) Status: started.
+deploy only on the owner's OK. (Third PC session.) Status 05:40: browser/phone band DONE in 72cdf11 (DEVICE-LOG [PC] 05:40), not deployed (shares files with the undeployed launcher layout 12be987: one deploy, owner OK). Native next: needs the game closed on this PC.
 
 **9 Nov 04:05 (owner, launcher layout, iPhone screenshot of Servers):** "popraw ten wyglad ... powinno byc po prostu join game,
 wywal te back i z mobilnej i globalnie ... zostaw tylko jeden przycisk; ikonki i slider menu zrob u gory; wyspa z ikonkami

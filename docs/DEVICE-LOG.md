@@ -3,6 +3,22 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-09 [PC] 05:40: browser / phone map loading band done (72cdf11), NOT deployed; native part planned
+
+- 72cdf11: the join loading view is a bottom band over the map picture (reference urban-assault-3.jpg): map name, mode
+  (Classic / Deathmatch / Co-op / Ranked match / Training / Free roam from srv.kind / id) + server name left; stage text,
+  one percentage and a 4 px gold bar right; download figures as one quiet line while files load. Percentage: bytes
+  against the last load's total, then engine stages from the log (LoadMap 70, Bringing Level 78, Initialize scripting 81,
+  Sorting actors 84, Processing antiportals 88, completed loading 91, precaching 95/97, reveal 100); never goes back,
+  creeps towards the next stage. Checked in Electron at 1920x1080, 1280x720, 844x390, 390x844. 8 languages (packs).
+- Tests: all JS tests of npm test pass except test-rank-icons (regex on \n, fails on this CRLF checkout without my
+  change too); test-tracker-ui passes the language checks and then stops at "site tracker out of date", which is only
+  CRLF vs LF here (sync output differs in line endings only).
+- NOT deployed: launcher.html / app.css / launcher.js on the VDS are still pre-12be987 (the launcher layout from the
+  other PC session, which waits for the owner's OK). One deploy of main covers both; owner decides.
+- Native (next, needs this PC with the game closed + a desktop release): our vignette class in AAO285UI.u (picture, map
+  name, mode, no logo) and aao285-run patching D3D9Drv DisplayLoadingProgress (see the 05:00 entry).
+
 ## 2026-11-09 [PC] 05:30: staff are server ADMIN on join again (owner: "figuruje jako normalny uzytkownik")
 
 Cause: identity works (log "admin: zibi (owner) is staff; !admin in the chat makes him server admin"), but since 5 Nov
