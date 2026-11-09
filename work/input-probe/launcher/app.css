@@ -12,6 +12,7 @@ a{color:var(--aac-gold-text)}
 
 /* Background photo with the design's gradients and vignette; darkened behind modals. */
 #bg{position:fixed;inset:0;overflow:hidden}
+@supports (height:100lvh){#bg{bottom:auto;height:100lvh}}/* Safari 26: also under its floating bottom bar */
 #bg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 42%}
 #bg::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,rgba(8,9,11,.9) 0%,rgba(8,9,11,.58) 36%,rgba(8,9,11,.06) 66%),linear-gradient(0deg,rgba(8,9,11,.92) 0%,rgba(8,9,11,0) 44%),linear-gradient(180deg,rgba(8,9,11,.78) 0%,rgba(8,9,11,0) 20%)}
 #bg::after{content:"";position:absolute;inset:0;z-index:1;background:radial-gradient(ellipse 85% 78% at 56% 44%,rgba(8,9,11,0) 52%,rgba(8,9,11,.72) 100%);transition:background .2s}
@@ -1694,5 +1695,10 @@ body.hub.playing .hub-dock{display:none!important}
  body.hub .hub-items>.hub-item{margin:0!important}
  body.hub .hub-items>.hub-item.hub-discord{display:none}
  body.hub .topbar #discord{display:inline-flex;flex:none}
- body.hub .topbar .account-btn{max-width:calc(100vw - 196px)}
+ body.hub .topbar .account-btn{max-width:calc(100vw - 196px)}
+ /* Safari 26 on iPhone draws the page under its floating bottom bar, but fixed elements end above that bar: the band
+    under the island showed the bare page colour. The island's colour now continues below its edge and the page colour
+    matches it, so the screen is filled to the very bottom (owner, iPhone 15 Pro Max, 9 Nov). */
+ html:has(body.hub:not(.playing)){background:#111316}
+ body.hub .hub-dock:not(.hidden)::after{content:"";position:absolute;left:0;right:0;top:calc(100% - 1px);height:240px;background:#111316;pointer-events:none}
 }
