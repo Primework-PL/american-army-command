@@ -14,11 +14,11 @@ Owner, 9 Nov 2026: one stable download link that works anywhere in the world; th
 `python tools/itch_push.py` (or `--dry-run`, `--only windows`). It takes exactly what is LIVE in
 https://aao285.gg/downloads/latest.json, checks every SHA-256, and runs `butler push` to the channels
 `windows` (AAO285-Launcher.zip unpacked: Setup for Windows 10-11, Classic for XP-8, README), `mac` (Apple Silicon),
-`mac-intel`, `linux` (AppImage), with the platform version as `--userversion`. butler lives in `~/bin/butler/` on the PC
+`mac-intel`, `linux` (AppImage), `android` (APK, the TWA app that opens play.aao285.gg), with the platform version as `--userversion`. butler lives in `~/bin/butler/` on the PC
 and was logged in once with `butler login` (owner's itch account AAO285). Run it after every release upload to the VDS.
 
 On the itch.io Edit page, per upload: tick the platform (the channel name already sets it) and rename the display
-names to: "Windows 10-11 + Windows XP-8 (Classic)", "macOS (Apple Silicon)", "macOS (Intel)", "Linux (AppImage)".
+names to: "Windows 10-11 + Windows XP-8 (Classic)", "macOS (Apple Silicon)", "macOS (Intel)", "Linux (AppImage)", "Android (APK)".
 
 ## Page form (Edit game)
 | Field | Value |

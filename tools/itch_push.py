@@ -13,6 +13,7 @@ What it does:
        windows   -> AAO285-Launcher.zip unpacked (Setup + Classic + README)
        mac       -> Apple Silicon zip      mac-intel -> Intel zip
        linux     -> AppImage
+       android   -> APK (sideload; itch.io tags the channel Android)
      butler skips a channel whose files did not change.
 
 Usage:  python tools/itch_push.py [--dry-run] [--only windows,linux] [--workdir DIR]
@@ -53,7 +54,7 @@ def sha256(path):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--dry-run', action='store_true', help='download + verify only, show what butler would push')
-    ap.add_argument('--only', default='', help='comma list of channels (windows,mac,mac-intel,linux)')
+    ap.add_argument('--only', default='', help='comma list of channels (windows,mac,mac-intel,linux,android)')
     ap.add_argument('--workdir', default='', help='where to keep the downloads (default: a temp folder)')
     a = ap.parse_args()
     only = {c.strip() for c in a.only.split(',') if c.strip()}
@@ -66,6 +67,7 @@ def main():
         ('mac', 'mac', 'macSha256', 'macVersion'),
         ('mac-intel', 'macIntel', 'macIntelSha256', 'macVersion'),
         ('linux', 'linux', 'linuxSha256', 'linuxVersion'),
+        ('android', 'android', 'androidSha256', 'androidVersion'),
     ]
     pushes = []
     for ch, uk, sk, vk in plan:
