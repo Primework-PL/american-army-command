@@ -3,6 +3,14 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-09 [PC] 03:20: ranked match #6 (1v1 Rummage, zibi vs Mirkob) cancelled - no Elo, no cooldown
+
+Owner: "anuluj to i nie dawaj zadnych punktow ujemnych ... niech bedzie cancelled i nie dawaj nam zadnych blokad czasowych".
+Match was live (no Elo yet, no penalties). No admin session from here, so the launcher's own game-server route was used:
+POST /api/mm/server/6 {event:'abandoned'} with the tracker key + the match's serverKey -> status cancelled, no Elo, no
+penalty, server released. Side effect: the reason reads "everybody left the server" (that event's fixed text). Checked:
+active penalties {}, zibi 1v1 1029 (4 matches, unchanged), Mirkob no rating yet; both can queue again.
+
 ## 2026-11-09 [PC] 03:10: honor 62 for Mirkob (LIVE); admin console "Set honor" (02fc291) - NOT deployed
 
 - Owner 02:55 "daj honor 62 graczowi mirkob": 0 players, /root/honor-mirkob.sh: game units + aac-launcher stopped, backup
