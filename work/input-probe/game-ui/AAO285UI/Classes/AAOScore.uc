@@ -74,6 +74,7 @@ var float HitL[16], HitT[16], HitR[16], HitB[16];
 var int HitAct[16], HitN;
 var bool bBrowserHost;
 var bool bTeamDMHidden, bWeaponDMHidden;
+var bool bDMWeaponFirst;       // deathmatch: Weapon class was opened once for a player not in the match yet (owner, 9 Nov)
 var string DMClass;          // deathmatch weapon class chosen on this client (r / ar / s; the server keeps it per player)   // set by the browser engine's worker: links / copy go to the launcher page
 var config string LinkLabel[8], LinkShort[8], LinkUrl[8];
 var string HelpCol[8], HelpColText[8], HelpIconName[13], HelpIconText[13], HelpKey[12], HelpKeyText[12];
@@ -3100,6 +3101,13 @@ function InfoAction(int A)
  {
   if (A == 20) DMClass = "r"; if (A == 21) DMClass = "ar"; if (A == 22) DMClass = "s";
   if (PlayerOwner() != None) PlayerOwner().ConsoleCommand("Say !" $ DMClass);
+  // not in the match yet: the pick also joins (the stock Auto select) and closes the menu, so the server spawns the
+  // player with that weapon right away (owner, 9 Nov: "niech automatycznie wystartuje po wybraniu")
+  if (FFA() && !OnTeam() && TeamPage != None && TeamPage.b_Auto != None && TeamPage.b_Auto.MenuState != MSAT_Disabled)
+  {
+   TeamPage.b_Auto.OnClick(TeamPage.b_Auto);
+   if (Controller != None && Controller.ActivePage == StyledPage) Controller.CloseMenu(false);
+  }
  }
  else if (A == 30 && TeamPage != None && TeamPage.b_Auto != None) TeamPage.b_Auto.OnClick(TeamPage.b_Auto);
  else if (A == 31 && TeamPage != None && TeamPage.b_Spectate != None) TeamPage.b_Spectate.OnClick(TeamPage.b_Spectate);
@@ -3522,6 +3530,21 @@ function UpdateWeaponPageDM()
  HideParts(WC.TeamHead); HideParts(WC.DeployHead); HideParts(WC.TeamBack); HideParts(WC.DeployBack);
  if (WC.ActualHeight() > 0) PlaceTeamPart(WC.cb_Loadout, 0.86, (RM(13.1) + RM(0.95) + RM(0.8)) / WC.ActualHeight(), 0.12, RM(2.45) / WC.ActualHeight());
  WC.bAcceptsInput = true; WC.bCaptureMouse = true; WC.OnClick = InfoClick;
+ // owner, 9 Nov 2026: "jezeli wchodzimy na deathmatcha, to od razu niech nam pokaze weapon class": a player who is not in
+ // the match yet gets the Weapon class tab first (once per menu); picking a class there joins him (InfoAction 20-22)
+ if (!bDMWeaponFirst && !OnTeam()) { bDMWeaponFirst = true; ShowTabOf(WC); }
+}
+// switches the menu to the tab of this panel the way a click on its tab button does
+function ShowTabOf(GUIComponent Panel)
+{
+ local int I;
+ if (StyledPage == None || StyledPage.c_Tabs == None) return;
+ for (I = 0; I < StyledPage.c_Tabs.TabStack.Length; I++)
+  if (StyledPage.c_Tabs.TabStack[I].MyPanel == Panel)
+  {
+   if (StyledPage.c_Tabs.ActiveTab != StyledPage.c_Tabs.TabStack[I]) StyledPage.c_Tabs.TabStack[I].OnClick(StyledPage.c_Tabs.TabStack[I]);
+   return;
+  }
 }
 function int ClassCount(string Letter)
 {

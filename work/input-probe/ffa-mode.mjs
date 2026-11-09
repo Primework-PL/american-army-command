@@ -73,7 +73,7 @@ export function createFFA({getSession,levelObject=()=>true,log=()=>{},settingsDi
 
  // Weapon class (owner, 5 Nov: "choose between R, S and AR"; a respawn without a weapon is critical): the player types
  // r / ar / s in chat (default r); every respawn uses a spawn point of that class, so the game gives its own kit (no
- // admin messages; HumanController.AdminForceClass is only the last resort for a player still without a weapon after 3 s). Codes as the game knows them: R = ClassRifleman, AR =
+ // admin messages; HumanController.AdminForceClass is only the last resort when the class object cannot be loaded; a player without a weapon gets the class kit after ~1.5 s). Codes as the game knows them: R = ClassRifleman, AR =
  // ClassAutomaticRifleman, S24 = M24 sniper (Urban_Assault's sniper slots; "S" alone would be the M82).
  const CLASSES_DEFAULT=()=>['r','ar','s'].includes(String(process.env.AAC_FFA_DEFAULT_CLASS||'').toLowerCase())?String(process.env.AAC_FFA_DEFAULT_CLASS).toLowerCase():'r';// AAC_FFA_DEFAULT_CLASS r / ar / s
  const CLASSES={r:{code:'R',cls:'AGP_Characters.ClassRifleman',label:'Rifleman (M16)',spot:/ClassRiflemanPS\d/i},ar:{code:'AR',cls:'AGP_Characters.ClassAutomaticRifleman',label:'Automatic Rifleman (M249)',spot:/ClassAutomaticRiflemanPS/i},s:{code:'S24',cls:'AGP_Characters.ClassSniper24_US',label:'Sniper (M24)',spot:/ClassSniper24PS/i}};
@@ -86,8 +86,11 @@ export function createFFA({getSession,levelObject=()=>true,log=()=>{},settingsDi
  // empty hands, "Reload", no fire (PC test 6 Nov, browser and original game). So it runs only for a player who chose a
  // different weapon in the chat (ar / s); the default M16 is what the game itself gives at RestartPlayer.
  // AAC_FFA_CLASS=0: never, =1: always (the old way).
- const setClass=(s,ctrl,name,why)=>{const want=choice.get(String(name).toLowerCase())||defaultClass;
-  if(process.env.AAC_FFA_CLASS==='0'||(process.env.AAC_FFA_CLASS!=='1'&&want==='r'&&defaultClass==='r')){log('ffa: '+name+' keeps the spawn kit ('+why+')');return true;}const k=choice.get(String(name).toLowerCase())||defaultClass;const c=CLASSES[k];
+ // force (a pawn with no weapon at all): always the class kit. Bug found 9 Nov (owner: the 2nd player "nie ma broni i musi
+ // wpisac AR"): a player who joins mid-round has no class slot, so RestartPlayer gives him NO kit; the R skip below then
+ // logged "keeps the spawn kit (no weapon)" every 4 s for ever and only ar / s (newTeamClass) gave him a gun.
+ const setClass=(s,ctrl,name,why,force=false)=>{const want=choice.get(String(name).toLowerCase())||defaultClass;
+  if(process.env.AAC_FFA_CLASS==='0'||(!force&&process.env.AAC_FFA_CLASS!=='1'&&want==='r'&&defaultClass==='r')){log('ffa: '+name+' keeps the spawn kit ('+why+')');return true;}const k=choice.get(String(name).toLowerCase())||defaultClass;const c=CLASSES[k];
   if(!classObj.has(c.cls)){const r=s.loadObject(c.cls,'Class',4);classObj.set(c.cls,r.ok?r.object:0);if(!r.ok)log('ffa: class '+c.cls+': '+r.error);}
   const o=classObj.get(c.cls);if(!o)return forceClass(s,ctrl,name,why);
   const r=s.callFunction(ctrl,'newTeamClass',{sclass:o});
@@ -163,7 +166,7 @@ export function createFFA({getSession,levelObject=()=>true,log=()=>{},settingsDi
     if(np)forced.set(c.address,{name:pri.PlayerName||c.path,at:now+600,why:'respawn'});
     // a pawn cannot be moved in the tick it was made (SetLocation fails even by 1 unit): moved on the next tick
     if(np)log('ffa: respawned '+(pri.PlayerName||c.path)+(at?' at '+[at.X,at.Y,at.Z].map(Math.round).join(','):'')+(at&&np?' (pawn at '+Object.values(s.readObject(np,['Location']).Location||{}).slice(0,3).map(Math.round).join(',')+')':''));}
-   // weapon classes: after a respawn, after a chat choice, and for any living player without a weapon for 3 s
+   // weapon classes: after a respawn, after a chat choice, and for any living player without a weapon for ~1.5 s (the class kit, R too)
    if(game)for(const c of s.liveObjects('HumanController',['bDeleteMe']).filter(levelObject)){const v=s.readObject(c.address,['Pawn','PlayerReplicationInfo']);if(!v.Pawn||!v.PlayerReplicationInfo)continue;
     const name=s.readObject(v.PlayerReplicationInfo,['PlayerName']).PlayerName||'';if(!name)continue;
     if(!told.has(name.toLowerCase())){told.add(name.toLowerCase());tell(s,c.address,'Deathmatch: type r (M16), ar (M249) or s (M24 sniper) in chat to choose your weapon for the next spawn.');}
@@ -172,7 +175,7 @@ export function createFFA({getSession,levelObject=()=>true,log=()=>{},settingsDi
     // no grenades: the pawn's grenade counters (_InvGrenades[7], one per grenade type) stay at 0
     s.writeProperty(v.Pawn,'_InvGrenades',[0,0,0,0,0,0,0]);
     const w=s.readObject(v.Pawn,['Weapon','Health']);if(w.Weapon||!(w.Health>0)){noWeapon.delete(c.address);continue;}
-    if(!noWeapon.has(c.address))noWeapon.set(c.address,now);else if(now-noWeapon.get(c.address)>3000){noWeapon.delete(c.address);setClass(s,c.address,name,'no weapon');}}
+    if(!noWeapon.has(c.address))noWeapon.set(c.address,now);else if(now-noWeapon.get(c.address)>=1000){noWeapon.delete(c.address);setClass(s,c.address,name,'no weapon',true);}}
    // no grenades (owner, 5 Nov): every ThrowWeapon (M67 / RGD-5 frag, smoke, M84 stun, incendiary, flare, breacher) in
    // a player's inventory is removed with Pawn.DeleteInventory + Destroy, and grenade pickups on the ground are destroyed
    let gone=0;for(const t of s.liveObjects('ThrowWeapon',[]).filter(levelObject)){const o=s.readObject(t.address,['Owner']).Owner;
