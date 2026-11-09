@@ -3,6 +3,19 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-09 [PC] 13:05: in-game avatars LIVE (owner "ok" to "wgraj")
+
+- Package = main 0c915df minus e46eb0e (AAOLevelLoading kept out, as the MAC did): live sources + Score v2 + avatars,
+  24,807,843 B sha256 f4188a3c...4d52 (built in a clean worktree on the PC). deploy-ingame-ui.sh (backup
+  /root/backup-ingame-ui-20261109-130211); code avatar-slot.mjs (new), gpu-init-worker.mjs, test-core.mjs,
+  test-avatars.mjs (PASS on the VDS) + VDS repo AAOScore.uc / AAOAvatars.uc = deployed source (backup
+  /root/backup-avatars-20261109-130211; the VDS files were exactly ee6df50 / dfc68bb before). play.aao285.gg serves the
+  new package (files.json 24807843) and the new code (md5 checked).
+- aac-safe-restart pl1 / pl2 / dm-preview at 0 players 13:02:28 (each "state spawned", pl2 Co-op after its map load),
+  aac-devbots restarted 13:02:50 (state spawned).
+- Rollback: backup-ingame-ui (package + files.json + pac-manifest) and backup-avatars (code), safe restart incl. Dev Bots.
+- Not seen on production by the PC (no real logins on production): owner to open a player card in game.
+
 ## 2026-11-09 [PC] 12:55: in-game avatars (09a601f, step 2) WORK in a browser client - local test, NOT deployed
 
 - Local stack on the PC (no production touched): runtime = VDS game-root minus raw-files (tar over ssh, 565 MB) +

@@ -244,8 +244,8 @@ spike -> package + browser on Dev -> native + desktop release. Owner 07:50 "star
 what makes D3D9Drv re-upload a changed mip, browser upload path). Spike DONE 08:20 (926c260, AVATARS-IN-GAME.md "Spike
 result"): feasible in browser and native. Owner "dalej": step 2 CODE DONE (AAOAvatars.uc + AvatarSlot 64x64 RGBA8, both
 cards in AAOScore.uc call Avatars().Draw, avatar-slot.mjs + session.setTexturePixels, test-avatars.mjs PASS, package
-compiles 25,608,691 B, slot = Format 5 64x64 1 mip). 12:55 SEEN WORKING in a local browser client (DEVICE-LOG [PC] 12:55): card shows the account picture.
-Waits for the owner's "wgraj" (package + avatar-slot.mjs/gpu-init-worker.mjs/test-core.mjs, restart incl. Dev Bots). AAOScore.uc touched in 3 small places only (MAC Score v2 merges cleanly).
+compiles 25,608,691 B, slot = Format 5 64x64 1 mip). 12:55 seen working locally; 13:05 LIVE on all VDS servers incl. Dev Bots (DEVICE-LOG [PC] 13:05).
+Next: owner checks a card in game; step 3 = native ArmyOps.exe (aao285-run --avatars) + desktop release.
 
 **9 Nov 06:15 (owner: bots 'nie ma botow na mapie ... po prostu ich nie ma'):** this session takes the bots over (the bots session
 is idle since 05:20). Server side the 5 NPC pawns exist (RemoteRole 2, hp 100), their controllers 'see' zibi
