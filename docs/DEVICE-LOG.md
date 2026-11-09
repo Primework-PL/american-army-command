@@ -3,6 +3,18 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-09 08:40 [PC] Android: everyone was still getting the broken 1.0.0 APK - switched to 1.0.1
+- Owner: "sciagnalem, pokazala sie ikonka ale nie dalo sie w nia kliknac ... pozniej samo sie naprawilo ale nie mozna bylo grac".
+- Cause: AAO285-1.0.0.apk crashes at start on Android 12-14 (R8 renamed androidbrowserhelper classes, DEVICE-LOG [MAC]
+  7 Nov 13:10). 1.0.1 (fixed) was uploaded on 7 Nov, but latest.json and the /downloads page still pointed at 1.0.0, so
+  the site, the in-app update check and (this morning) itch.io all handed out the crashing build.
+- Fixed: latest.json android -> AAO285-1.0.1.apk / 1.0.1 / sha 7cf86e97... (backup latest.json.before-android-1.0.1);
+  site/downloads/index.html static link -> 1.0.1 (live, backup index.html.before-android-1.0.1); itch.io android
+  channel -> 1.0.1. Installed 1.0.0 apps now get "Update available" (same signing key) - if 1.0.0 cannot even start,
+  the owner/players must install 1.0.1 by hand from aao285.gg/downloads or itch.io.
+- Open: "nie mozna bylo grac" (could not play) not reproduced yet. Android emulator on the PC prepared in
+  C:/Users/Konrad/AndroidTest (JDK 17 + cmdline-tools); the SDK packages need the owner to accept the Android SDK licence.
+
 ## 2026-11-09 [PC] 07:35: DEPLOYED (owner "wgraj"): Legionnaire launcher music ff6e625 + Edit profile avatar fix 6a5b3cc
 
 Static files from main into /opt/aac/repo/work/input-probe (only these two changes were between the live files and HEAD):
