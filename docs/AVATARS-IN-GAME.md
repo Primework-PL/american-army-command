@@ -60,6 +60,22 @@ Recipe (browser through the worker's guest memory helpers, native through WriteP
 3. Mips[0]: Data = DataPtr = block, ArrayNum = ArrayMax = 16384, SavedPos = 0, SavedAr = 0;
 4. `+0x98 |= 0x40 | 0x80`; then `AAOAvatars.Ready = <name>` so the card draws it.
 
+## Step 2 code (9 Nov 2026, owner "dalej")
+
+- `AAO285UI/Classes/AAOAvatars.uc`: WantId / ReadyId ints (PlayerID + 1; ints, so neither client has to write an FString)
+  after the markers AvMagicA = 1098273073, AvMagicB = 2051241547 (native helper), `Slot` = `AAO285UI.UI.AvatarSlot`
+  (build.py writes a 64x64 32-bit TGA; imported as Format 5, one mip of 16384 bytes). `Draw(C, P, X, Y, Size)` draws the
+  slot when ReadyId == WantId, else `AAOArt.DrawDefaultAvatar`. AAOScore: `Avatars()` (one object per Score page) used
+  by the player card and the compact card.
+- `test-core.mjs` session: `setTexturePixels(texture, bgra)` = textureData (lazy Load, so the bytes stay in the engine's
+  own allocation: no foreign pointer for the engine to free) + bParametric + copy + bRealtimeChanged; `liveObjects` also
+  reads ObjectProperty values (the Slot address).
+- `avatar-slot.mjs` (worker, every 250 ms): WantId -> PRI name -> `api/avatar/<name>` (redirect: manual; 302 = no own
+  avatar = soldier stays) -> centred 64x64 BGRA -> setTexturePixels -> ReadyId. 5 min cache per name; a ReadyId whose
+  PlayerID now has another name is cleared. `test-avatars.mjs`.
+- Native (step 3) cannot call the lazy loader: the helper must write only while Mips[0].Data is loaded, or allocate
+  through the game's GMalloc (remote thread); decide in step 3.
+
 ## Steps and estimate
 
 1. Spike (0.5 day): which UTexture field forces D3D9Drv to re-upload a changed mip (Revision / bRealtimeChanged), checked

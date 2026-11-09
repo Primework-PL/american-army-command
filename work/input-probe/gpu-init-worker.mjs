@@ -1,4 +1,5 @@
 import {syncNativeMenuPointer} from './native-menu-pointer.mjs';
+import {createAvatarWatch} from './avatar-slot.mjs';
 import {probeGraphics} from './gpu-backend.mjs';import {createDeviceBackend} from './d3d-device.mjs';import {createWebGPUContext,createWebGPUBackend} from './d3d-webgpu.mjs';
 import {testEngine} from './test-core.mjs';import {groupIconEntries} from './rank-icons.mjs';import {openPageStore} from './page-store.mjs';import {createPrefetchShared,createPrefetchClient} from './page-prefetch.mjs';import {virtualNetwork,udpRelayLink} from './virtual-network.mjs';
 // Guest heap above the built-in 448 MB (test-core options.extraHeapMB, as dedicated servers have): big maps (District,
@@ -120,6 +121,8 @@ function watchSpeaking(session){const now=performance.now();if(!session.liveObje
   const key=ids.join(','),all=[...ids,...Array(16-ids.length).fill(0)];
   for(const c of ['AAOScore','AAOVoiceHud'])for(const o of session.liveObjects(c,[])||[])if(!/\.Default__/.test(o.path))session.writeProperty(o.address,c==='AAOScore'?'SpeakIds':'LocalIds',all);
   speakWatch.last=key;}catch{}}
+// Account avatars on the in-game player cards (owner, 9 Nov 2026; docs/AVATARS-IN-GAME.md, avatar-slot.mjs).
+const watchAvatars=createAvatarWatch({base:import.meta.url,log:line=>self.postMessage({status:'LOG',line})});
 // Weapon replication on this client (MAC, 7 Nov 2026, DEVICE-LOG [MAC] 09:xx): Engine.dll's UActorChannel::ReceivedBunch
 // discards 29 of 30 property bunches of any Weapon actor on a network client when Level.Client (the local
 // PlayerReplicationInfo, set by LevelInfo.GetClient) has a Texture - every spawn then kept the rifle in
@@ -148,7 +151,7 @@ function watchFFA(session){const now=performance.now();if(!session.ffaFriends||n
  if(r.ok){ffaWatch.on=want;self.postMessage({status:'LOG',line:'[ffa] '+(want?'everyone is an enemy ('+name+')':'teams back to normal')});return;}
  if(++ffaWatch.fails>=5)self.postMessage({status:'LOG',line:'[ffa] off: '+r.error});}
 function watchSession(session){
- watchRankIcons(session);watchGrenadeRule(session);watchPriTexture(session);watchScoreTab(session);watchRenderList(session);watchMenuAction(session);watchSpeaking(session);watchFFA(session);try{session.clearBusy?.();}catch{}
+ watchRankIcons(session);watchGrenadeRule(session);watchPriTexture(session);watchScoreTab(session);watchRenderList(session);watchMenuAction(session);watchSpeaking(session);watchAvatars(session);watchFFA(session);try{session.clearBusy?.();}catch{}
  if(!exitReported&&session.exitRequested?.()){exitReported=true;self.postMessage({status:'LEAVE',reason:'exit'});}
  if(++menuWatch.frames%8||!session.readObject||!session.objectClass)return;
  try{if(!menuWatch.ctrl||!/GUIController$/.test(session.objectClass(menuWatch.ctrl)||'')){menuWatch.ctrl=0;const now=performance.now();if(now-menuWatch.scanAt<5000)return;menuWatch.scanAt=now;

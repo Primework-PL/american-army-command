@@ -150,6 +150,8 @@ if '--profile-layout' in sys.argv:
 
 textures=GAME/'AAO285UI/Textures';textures.mkdir(exist_ok=True)
 for f in generated.glob('*.tga'):shutil.copy(f,textures/f.name)
+# Avatar slot (AAOAvatars): 64x64 32-bit TGA -> one RGBA8 mip of 16 KB that the client overwrites with the player's picture.
+(textures/'AvatarSlot.tga').write_bytes(bytes([0,0,2,0,0,0,0,0,0,0,0,0,64,0,64,0,32,8])+bytes([40,40,40,255])*4096)
 
 ini=GAME/'System/ArmyOps.ini';t=ini.read_text('latin1')
 if 'EditPackages=AAO285UI' not in t:

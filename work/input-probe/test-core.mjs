@@ -1117,6 +1117,15 @@ export async function testEngine(read, clock={unixMs:()=>Date.now(),monotonicMs:
        for(let off=0x30;off<0xa0;off+=4){const d=get(o+off)>>>0,n=get(o+off+4),m=get(o+off+8);if(n>0&&n<=m&&m<1<<22&&a>=d&&a<d+n)return {address:'0x'+a.toString(16),owner:full(o),kind:cls,offsetInScript:a-d};}}return {address:'0x'+a.toString(16),owner:null};});
      return {ok:true,hits:owners};},
     readMemory(address,length){if(!(address>0&&length>0&&length<=16<<20&&address+length<=view.byteLength))return null;return Array.from(new Uint8Array(view.buffer,address,length));},
+    // Account avatar into a texture slot (AAOAvatars.Slot, docs/AVATARS-IN-GAME.md): mip 0 loaded through its lazy loader
+    // (textureData), so the bytes live in the engine's own allocation; bParametric keeps them (no reload from the package,
+    // no unload after upload), bRealtimeChanged makes FStaticTexture::GetRevision bump the revision -> D3D9Drv uploads again.
+    // bgra: USize*VSize*4 bytes (FColor order B,G,R,A).
+    setTexturePixels(texture,bgra){const r=this.textureData(texture);if(!r.ok)return r;const m=r.mips[0];
+     if(r.format!==5||!m||!m.data||m.bytes!==bgra.length||m.usize*m.vsize*4!==bgra.length)return {ok:false,error:'slot is not '+Math.sqrt(bgra.length/4)+'x RGBA8 (format '+r.format+', '+(m&&m.bytes)+' bytes)'};
+     const a=this.writeProperty(texture,'bParametric',true);if(!a.ok)return a;
+     new Uint8Array(view.buffer,m.data,bgra.length).set(bgra);
+     return this.writeProperty(texture,'bRealtimeChanged',true);},
     // Server mode bits (Core G_AGPFlags, mirrored in G_AGPFlags4): the original LevelInfo.IsOfficialServer/IsLeasedServer/
     // IsAuthorizedServer... natives test bit 0 official, 1 leased, 2 NATO, 3 tournament, 4 Ultimate Arena, 5 authorized,
     // 8 beta, 10 Explore the Army; AGP_GameInfo.SetServerMode writes them after the (now gone) auth server's reply and
@@ -1209,7 +1218,7 @@ export async function testEngine(read, clock={unixMs:()=>Date.now(),monotonicMs:
       let top=o;for(let k=0;k<8&&get(top+0x1c);k++)top=get(top+0x1c);const values={};
       for(const [n,{kind,offset,mask}] of Object.entries(props)){const at=o+offset;
        if(kind==='IntProperty')values[n]=view.getInt32(at,true);else if(kind==='BoolProperty')values[n]=!!(get(at)&mask);else if(kind==='StrProperty'){const d=get(at),len=get(at+4);values[n]=d&&len>0&&len<4096?wide(d):'';}
-       else if(kind==='ByteProperty')values[n]=view.getUint8(at);else if(kind==='FloatProperty')values[n]=view.getFloat32(at,true);}
+       else if(kind==='ByteProperty')values[n]=view.getUint8(at);else if(kind==='FloatProperty')values[n]=view.getFloat32(at,true);else if(kind==='ObjectProperty')values[n]=get(at)>>>0;}
       out.push({address:o,path:nameOf(top)+'.'+nameOf(o),values});}
      return out;},
     setIntProperty(address,propertyName,value){const safe=p=>{try{return p?objectName(p):null;}catch{return null;}};

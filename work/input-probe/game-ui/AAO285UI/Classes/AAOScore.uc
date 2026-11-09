@@ -42,6 +42,7 @@ var int ActionSerial;
 // Team voice (owner, 8 Nov 2026): PlayerID + 1 of every team mate talking right now, written by the browser launcher
 // (gpu-init-worker watchSpeaking, from the LiveKit active speakers of the player's team room); 0 = empty slot.
 var int SpeakIds[16];
+var AAOAvatars AvatarSlot;   // account avatar on the player card (AAOAvatars, docs/AVATARS-IN-GAME.md)
 var float TBL, TBW;
 var FinalBlend GroupBlend[32];  // original AA group icons (DrawGroupIcon)           // Team tab bands inside the page backdrop (left, width as fractions of the page)
 var array<string> MutedNames, ReportedNames;
@@ -1073,7 +1074,7 @@ function DrawCard(Canvas C, float L, float T0, float W, float H)
  if (P.Team!=None && P.Team.TeamIndex==0)
   AvatarColor=class'Canvas'.static.MakeColor(143,30,41,255);
  Panel(C,CardL+16,CardT+16,60,60,10,AvatarColor);
- class'AAOArt'.static.DrawDefaultAvatar(C,CardL+16,CardT+16,60);
+ Avatars().Draw(C,P,CardL+16,CardT+16,60);
  Country=""; Slot=CountSlot(P);
  if (Slot>=0) Country=SharedState.GetCountry(Slot);
  if (class'AAOFlags'.static.CountryName(Country)!="")
@@ -2430,7 +2431,7 @@ function DrawCardA(Canvas C)
  // avatar: team gradient, default soldier, flag in the corner
  AvatarColor = RGBA(74,74,166,255); if (TeamOf(P) == 0) AvatarColor = RGBA(143,36,51,255);
  Box(C, CardL + Pad, CardT + Pad, AvS, AvS, AvatarColor);
- class'AAOArt'.static.DrawDefaultAvatar(C, CardL + Pad, CardT + Pad, AvS);
+ Avatars().Draw(C, P, CardL + Pad, CardT + Pad, AvS);
  Country = ""; if (Slot >= 0) Country = SharedState.GetCountry(Slot);
  if (class'AAOFlags'.static.HasFlag(Country))
  {
@@ -3937,6 +3938,12 @@ function bool InternalOnClick(GUIComponent Sender)
 			return true;
 		}
 	return false;
+}
+
+function AAOAvatars Avatars()
+{
+ if (AvatarSlot == None) AvatarSlot = new class'AAOAvatars';
+ return AvatarSlot;
 }
 
 defaultproperties
