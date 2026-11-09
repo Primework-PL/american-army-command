@@ -3,6 +3,21 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-09 [PC2] 08:46: voice card fix 7386eec LIVE (owner "wgraj")
+
+- VDS blobs were exactly 7386eec^ (md5 checked). Backup /root/backup-voice4-20261109-084409; installed from git blobs
+  (md5 = commit): launcher/voice.mjs 82e8ba1c, aa-server.mjs 2d4f9330, serve-isolated.py 58b8e030 (comment only, launcher
+  not restarted). https://play.aao285.gg/launcher/voice.mjs serves 82e8ba1c.
+- Package: built on PC2 from 61614a1 (= the live package's source; VDS AAOScore.uc md5 61b80662 = 61614a1) + only
+  AAOVoiceHud.uc from 7386eec, so MAC's Score table v2 (4cd37d5, 1e334fe; no owner OK yet) and the unused
+  AAOLevelLoading are NOT in it. 24,781,538 B sha256 a0a6495f...4b66, 0 errors. deploy-ingame-ui.sh (backup
+  /root/backup-ingame-ui-20261109-084410), files.json = 24781538.
+- aac-safe-restart aac-game@pl1 aac-game@pl2 aac-dm-preview at 0 players 08:44: all three listed, "state spawned",
+  "AddMutator AAOBootstrap ok", "replicated state ready", "max players 16 -> 24".
+- Not touched: Dev Bots (PC's transient aac-devbots, still on the old package in memory; restart it before a join test)
+  and the US node (own older aa-server.mjs + package from 7 Nov, not part of the recent deploys).
+- Next package deploy from main will carry Score v2: needs the owner's OK for it first.
+
 ## 2026-11-09 [PC2] 11:40: voice card lights up for everyone who talks, exactly key down .. key up - NOT deployed
 
 Owner: voice works, but sometimes someone talks with no row ("jak duch"); a PTT user must be shown exactly as long as
