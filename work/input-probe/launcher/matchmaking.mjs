@@ -34,12 +34,13 @@ export function levelBadge(level,size=44,progress=null,label=''){const lv=level|
 // track (28 s) plays from the start in every mode from Match found, looped, until Connect appears (syncMusic below). The file is fetched once when the player joins a queue, so it starts at once.
 const FOUND_SRC=new URL('assets/audio/match-found.mp3',import.meta.url).href;let foundBytes=null;
 const preloadFound=()=>{if(!foundBytes)foundBytes=fetch(FOUND_SRC).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.arrayBuffer();}).catch(e=>{foundBytes=null;throw e;});return foundBytes;};
-function countdownMusic(volume){const AC=window.AudioContext||window.webkitAudioContext;if(!AC||volume<=0)return {stop(){}};
- const ac=new AC();const out=ac.createGain();out.gain.value=0;out.connect(ac.destination);let src=null,stopped=false;
+// attach (menu-music.mjs): the track's gain follows the top-bar speaker (mute / slider) and the speaker shows meanwhile
+function countdownMusic(volume,attach){const AC=window.AudioContext||window.webkitAudioContext;if(!AC||volume<=0)return {stop(){}};
+ const ac=new AC();const out=ac.createGain();out.gain.value=0;out.connect(ac.destination);let src=null,stopped=false,detach=null;
  preloadFound().then(b=>ac.decodeAudioData(b.slice(0))).then(buf=>{if(stopped)return;src=ac.createBufferSource();src.buffer=buf;src.loop=true;src.connect(out);
-  const t=ac.currentTime+0.02;out.gain.setValueAtTime(0,t);out.gain.linearRampToValueAtTime(0.6*volume,t+0.08);src.start(t);
+  const t=ac.currentTime+0.02;if(attach)detach=attach(ac,out,1.5*volume);else{out.gain.setValueAtTime(0,t);out.gain.linearRampToValueAtTime(0.6*volume,t+0.08);}src.start(t);
   src.onended=()=>{if(!stopped)ac.close().catch(()=>{});};}).catch(e=>console.warn('[mm] match music',e.message));
- return {stop(){if(stopped)return;stopped=true;const n=ac.currentTime;out.gain.cancelScheduledValues(n);out.gain.setValueAtTime(out.gain.value,n);out.gain.linearRampToValueAtTime(0,n+0.6);
+ return {stop(){if(stopped)return;stopped=true;detach?.();const n=ac.currentTime;out.gain.cancelScheduledValues(n);out.gain.setValueAtTime(out.gain.value,n);out.gain.linearRampToValueAtTime(0,n+0.6);
   setTimeout(()=>{try{src?.stop();}catch{}ac.close().catch(()=>{});},700);}};}
 
 export function initMatchmaking(x){
@@ -130,7 +131,7 @@ export function initMatchmaking(x){
  // match ends / is cancelled. The menu music stays off from Match found until the player is back to searching / idle.
  function syncMusic(){const r=st?.status==='ready'?st.ready:null,m=st?.status==='match'?st.match:null;
   const want=!!r||!!(m&&!['finished','cancelled','void'].includes(m.status)&&!m.server?.ready);
-  if(want&&!music){music=countdownMusic(volume());musicFor=r?'r'+r.id:'m'+m.id;}else if(!want&&music){stopMusic();musicFor='';}
+  if(want&&!music){music=countdownMusic(volume(),x.attachMusic);musicFor=r?'r'+r.id:'m'+m.id;}else if(!want&&music){stopMusic();musicFor='';}
   x.duckMusic?.(!!(r||m));}
  function paintReady(){let o=$('#mmReady');const r=st?.status==='ready'?st.ready:null;
   if(st?.status==='queued')preloadFound().catch(()=>{});

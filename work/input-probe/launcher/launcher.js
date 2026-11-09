@@ -370,7 +370,8 @@ const monthYear=ts=>/^(pl|cs|hr)$/.test(lang)?new Date(ts*1000).toLocaleDateStri
 // Phones: the landing copy starts under the top bar, whose height depends on how its buttons wrap (app.css --topbar-h).
 {const tb=document.querySelector('.topbar');if(tb&&'ResizeObserver' in window)new ResizeObserver(()=>document.documentElement.style.setProperty('--topbar-h',tb.offsetHeight+'px')).observe(tb);}
 const DESKTOP=typeof window.aao285Desktop?.gate==='function'?window.aao285Desktop:null;
-// Menu music: Windows desktop app only (menu-music.mjs); the browser launcher never loads the file.
+// Music control (menu-music.mjs): the menu track in the Windows app only; the speaker controls every launcher music and
+// shows in the browser too while one plays (matchmaking's match track).
 try{window.aaoMusic=initMenuMusic({desktop:DESKTOP});}catch(e){console.warn('[music]',e.message);}
 // Desktop app: its version under the side menu (owner, 4 Nov) and toasts while it updates itself in the background.
 if(DESKTOP){DESKTOP.info?.().then(i=>{if(!i?.version)return;const p=document.createElement('p');p.className='hub-version hub-launcher-ver';p.textContent='Launcher v'+i.version;/* no build hash (owner, 4 Nov) */
@@ -2580,7 +2581,7 @@ var ideasUI=initIdeas({el,t,api,toast,ago,dateTime,open,closeAll,canStaff,flagIm
 // In game: the next frame is taken first, then the window opens over the game (the mouse is already released).
 // Ranked matchmaking (matchmaking.mjs): Ranked page, match found window, lobby / map veto, results, jacket panel.
 var mmUI=initMatchmaking({el,t,api,toast,go,showPage,mapThumbEl,flagImg,playerLink,countryName,nf,dateTime,launchGame,me:()=>me,lang:()=>lang,
- gameRunning:()=>gameRunning||running,musicVolume:()=>musicVolume(localSettings()),duckMusic:on=>window.aaoMusic?.duck(on)});
+ gameRunning:()=>gameRunning||running,musicVolume:()=>musicVolume(localSettings()),duckMusic:on=>window.aaoMusic?.duck(on),attachMusic:(ctx,g,k)=>window.aaoMusic?.attach(ctx,g,k)||null});
 // Player card actions from the in-game Score page (AAO285UI.AAOScore, design/f1-menu): mute = local voice mute of that
 // player (this client only, for the match); report = the same report as the launcher's Report dialog, reason mapped
 // to the staff categories (reports.py). Vote kick is handled by the game itself.
