@@ -3,6 +3,16 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-09 09:10 [PC] aao285.gg/downloads: "Also on itch.io" block, FAQ "Is the launcher safe?", VirusTotal links (LIVE)
+- Owner: link the itch.io page on our site and tell people the file is checked and virus-free.
+- Wording kept to verifiable facts (itch.io gives no virus guarantee): same programs (SHA-256), hosted by an independent
+  store too, check any file on VirusTotal. FAQ q5 explains the SmartScreen / Gatekeeper warning = missing signature.
+  Each SHA-256 row now links https://www.virustotal.com/gui/file/<sha>. 8 languages. Backups *.before-itch on the VDS.
+- itch.io page finished with the owner: dark theme, video, 5 butler uploads with display names, downloads enabled
+  (was "Disable new downloads" = "currently unavailable"), AI disclosure Yes (code).
+- Open: VirusTotal links only show results once each file was uploaded there once (owner: virustotal.com, drag the files
+  from Downloads/AAO285 itch.io); banner on itch.io (Edit theme > Banner).
+
 ## 2026-11-09 08:40 [PC] Android: everyone was still getting the broken 1.0.0 APK - switched to 1.0.1
 - Owner: "sciagnalem, pokazala sie ikonka ale nie dalo sie w nia kliknac ... pozniej samo sie naprawilo ale nie mozna bylo grac".
 - Cause: AAO285-1.0.0.apk crashes at start on Android 12-14 (R8 renamed androidbrowserhelper classes, DEVICE-LOG [MAC]
