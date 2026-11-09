@@ -46,6 +46,8 @@ the key is held. Causes found + fixed:
   (dark green bar, thin khaki edge, small gaps), the list a few px below in its own box with the same khaki edge, no
   lines inside the list; spectators bar with the khaki edge. Gold lines / corner brackets of the 10:30 try removed.
   DM / Co-op unchanged. Local skin test OK (package 25,588,434 B), ~/Desktop/AAO285-score-v2-oryginal.png.
+- 11:20 owner "delikatniejsze te obramowania": khaki edge alpha 200 -> 110 (package 25,609,039 B with the PC's avatars,
+  local test OK, ~/Desktop/AAO285-score-v2-delikatne.png).
 - Open: owner's OK, then deploy-ingame-ui.sh + safe restart on "wgraj".
 
 ## 2026-11-09 [MAC] 10:30: Score table v2 reworked after the owner ("slabizna"): lines only CLASS | HONOR | PLAYER, gold frames - NOT deployed

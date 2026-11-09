@@ -1939,7 +1939,7 @@ function LayoutSections(float X, float W)
 // Original AA look (owner 9 Nov: "zobacz oryginal i zrob jak w oryginale", design/f1-menu/reference/original-scoreboard.png):
 // every column has its own header cell (dark green bar, thin khaki edge, small gap between cells), the list sits a few
 // pixels below in its own box with the same thin khaki edge; no lines inside the list.
-function color Khaki() { return RGBA(176,166,112,200); }
+function color Khaki() { return RGBA(176,166,112,110); }
 function float GridGap() { return FMax(2, float(int(RM(0.16)))); }
 function GridHeader(Canvas C, float Y, float H)
 {
