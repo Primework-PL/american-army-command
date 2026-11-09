@@ -31,6 +31,7 @@ var AAGameMenu StyledPage, HookedPage;
 var float AU;
 var bool bH820, bH640, bW1100;
 var float ColX[12], ColW[12], ColWid[12];
+var float SecL[10], SecR[10];  // grid look sections (LayoutSections)
 var Canvas CanvasRef;
 // Player card actions (design/f1-menu PNG 02-05): Mute voice / Vote kick / Report. Vote kick goes to the game's own
 // HumanController.ServerVoteKick (reasons 1-5 as in the original 'votekick'); mute and report are requests for the
@@ -1917,6 +1918,53 @@ function DAM(Canvas C, string S, int I, float Y, float H, int Face, color Col, o
  DAC(C, S, ColX[I] + (ColW[I] - WA(S, Face, Mul, TrackEm)) / 2, Y, H, Face, Col, Mul, TrackEm);
 }
 
+// ---- Grid look, table v2 (owner 9 Nov 2026, the old AA table as the model: "zlotawe/zolte bordery ... kolumny podzielone
+// na sekcje ... jak w excelu ... odswiezone, zeby sie czulo ze sie przechodzi z jednej wersji tabeli do v2"). Classic
+// Score only (MapVote / Public): every column is its own section - separate header cells with a gold edge, thin gold
+// lines between the columns through the rows, faint gold lines between rows, a gold frame round the list.
+// Sections: class (with the dead mark) | honor + rank | player | score | goals | leader | enemy | kia | roe | ping.
+function bool GridLook() { return !FFA() && !Coop(); }
+function LayoutSections(float X, float W)
+{
+ local int I, E;
+ SecL[0] = X;
+ for (I = 0; I < 10; I++)
+ {
+  if (I == 0) E = 1; else if (I == 1) E = 3; else E = I + 2;
+  if (I == 9) SecR[I] = X + W;
+  else { SecR[I] = float(int((ColR(E) + ColX[E + 1]) / 2)); SecL[I + 1] = SecR[I]; }
+ }
+}
+function float GridGap() { return FMax(2, float(int(RM(0.16)))); }
+function GridHeader(Canvas C, float Y, float H)
+{
+ local int I;
+ local float L, R, G;
+ G = GridGap();
+ for (I = 0; I < 10; I++)
+ {
+  L = SecL[I]; R = SecR[I];
+  if (I > 0) L += float(int(G / 2));
+  if (I < 9) R -= G - float(int(G / 2));
+  class'AAOChrome'.static.Draw(C, 23, L, Y, R - L, H);
+  SolidA(C, L + 1, Y + 1, R - L - 2, 1, RGBA(240,206,110,70));
+  OutlineA(C, L, Y, R - L, H, RGBA(217,177,52,175));
+ }
+}
+// header label centred in section I
+function DSC(Canvas C, string S, int I, float Y, float H, int Face, color Col, optional float Mul, optional float TrackEm)
+{
+ DAC(C, S, (SecL[I] + SecR[I] - WA(S, Face, Mul, TrackEm)) / 2, Y, H, Face, Col, Mul, TrackEm);
+}
+function GridLines(Canvas C, float X, float W, float ListT, float ListB, float RowH, int Rows)
+{
+ local int I;
+ for (I = 1; I <= Rows; I++)
+  if (ListT + I * (RowH + 1) - 1 < ListB - 1) SolidA(C, X + 1, ListT + I * (RowH + 1) - 1, W - 2, 1, RGBA(217,177,52,30));
+ for (I = 0; I < 9; I++) SolidA(C, SecR[I], ListT, 1, ListB - ListT, RGBA(217,177,52,70));
+ OutlineA(C, X, ListT - 1, W, ListB - ListT + 1, RGBA(217,177,52,165));
+}
+
 function float TeamStripH() { if (bH820) return RM(1.9); return RM(2.25); }
 function float HeadBarH() { if (bH820) return RM(1.4); return RM(1.625); }
 function float RowHA() { if (bH640) return RM(1.38); if (bH820) return RM(1.5); return RM(1.75); }
@@ -1930,7 +1978,8 @@ function DrawTeamA(Canvas C, float X, float Y, float W, float H, int Team, strin
  local string S;
  local PlayerReplicationInfo P;
  local color Ink, RowTint, NumInk;
- local bool bAll;
+ local bool bAll, bGrid;
+ local float HeadGap;
  bAll = FFA();
  CollectTeam(Team, List);
  TeamCount[Team] = List.Length;
@@ -1981,10 +2030,32 @@ function DrawTeamA(Canvas C, float X, float Y, float W, float H, int Team, strin
  }
  Y += BH + StripGap; H -= BH + StripGap;
  // table box: well, header bar
- class'AAOChrome'.static.Draw(C, ChromeWell, X, Y, W, H);
- class'AAOChrome'.static.Draw(C, 23, X, Y, W, HeadBarH());
+ bGrid = GridLook();
  LayoutColumns(X, W);
  FY = Y;
+ if (bGrid)
+ {
+  // v2: header cells apart, the list in its own gold frame a gap below them
+  HeadGap = GridGap() + 1;
+  LayoutSections(X, W);
+  class'AAOChrome'.static.Draw(C, ChromeWell, X, Y + HeadBarH() + HeadGap - 1, W, H - HeadBarH() - HeadGap + 1);
+  GridHeader(C, FY, HeadBarH());
+  DSC(C, "CLASS", 0, FY, HeadBarH(), 22, cColHead, 1, ColTrack());
+  DSC(C, "HONOR", 1, FY, HeadBarH(), 22, cColHead, 1, ColTrack());
+  DSC(C, "PLAYER", 2, FY, HeadBarH(), 22, cColHead, 1, ColTrack());
+  DSC(C, "SCORE", 3, FY, HeadBarH(), 22, cColHead, 1, ColTrack());
+  DSC(C, "GOALS", 4, FY, HeadBarH(), 22, cColHead, 1, ColTrack());
+  DSC(C, "LEADER", 5, FY, HeadBarH(), 22, cColHead, 1, ColTrack());
+  DSC(C, "ENEMY", 6, FY, HeadBarH(), 22, cColHead, 1, ColTrack());
+  DSC(C, "KIA", 7, FY, HeadBarH(), 22, cColHead, 1, ColTrack());
+  DSC(C, "ROE", 8, FY, HeadBarH(), 22, cColHead, 1, ColTrack());
+  DSC(C, "PING", 9, FY, HeadBarH(), 22, cColHead, 1, ColTrack());
+ }
+ else
+ {
+ HeadGap = 1;
+ class'AAOChrome'.static.Draw(C, ChromeWell, X, Y, W, H);
+ class'AAOChrome'.static.Draw(C, 23, X, Y, W, HeadBarH());
  DAC(C, "CLASS", ColX[1], FY, HeadBarH(), 22, cColHead, 1, ColTrack());
  DAR(C, "HONOR", ColR(2), FY, HeadBarH(), 22, cColHead, 1, ColTrack());
  DAC(C, "PLAYER", ColX[4], FY, HeadBarH(), 22, cColHead, 1, ColTrack());
@@ -2007,10 +2078,11 @@ function DrawTeamA(Canvas C, float X, float Y, float W, float H, int Team, strin
   DAM(C, "ROE", 10, FY, HeadBarH(), 22, cColHead, 1, ColTrack());
  }
  DAM(C, "PING", 11, FY, HeadBarH(), 22, cColHead, 1, ColTrack());
+ }
  // rows
  RowH = RowHA();
- ListT = Y + HeadBarH() + 1;
- ListH = H - HeadBarH() - 1 - 3;
+ ListT = Y + HeadBarH() + HeadGap;
+ ListH = H - HeadBarH() - HeadGap - 3;
  Fit = Max(1, int((ListH + 1) / (RowH + 1)));
  MoreH = 0;
  if (List.Length > Fit)
@@ -2100,6 +2172,7 @@ function DrawTeamA(Canvas C, float X, float Y, float W, float H, int Team, strin
   }
  }
  DrawingDeadRow = false;
+ if (bGrid) GridLines(C, X, W, ListT, Y + H - MoreH, RowH, Visible);
  // slim scrollbar and the "more players below" strip
  if (List.Length > Visible)
  {
