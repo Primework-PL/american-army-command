@@ -20,6 +20,13 @@ export const deriveSecret=(secret,label)=>crypto.createHmac('sha256',String(secr
 // Engine server-mode bits (test-core serverModeFlags): bit 0 official, bit 5 authorized.
 const MODE_BITS={official:0x1,authorized:0x20,unauthorized:0,modded:0};
 const MAP_NAME=/^[A-Za-z0-9_]{2,40}$/;
+// Map files of a game root (raw-files/Maps on the servers, Maps in a plain install), lower-case names without .aao;
+// null when there is no Maps folder at all (then nothing is filtered). Read again at most once a minute.
+const mapFileCache=new Map();
+export function mapFiles(root){const hit=mapFileCache.get(root);if(hit&&Date.now()-hit.at<60000)return hit.files;
+ let files=null;for(const dir of [path.join(root,'raw-files','Maps'),path.join(root,'Maps')]){try{const names=fs.readdirSync(dir);files??=new Set();
+  for(const f of names)if(/\.aao$/i.test(f))files.add(f.slice(0,-4).toLowerCase());}catch{}}
+ mapFileCache.set(root,{at:Date.now(),files});return files;}
 
 // Settings file of this server (AAC_SETTINGS_FILE, or /opt/aac/servers/<AAC_SERVER_ID>.json next to its .env).
 export const settingsPathOf=(env=process.env)=>env.AAC_SETTINGS_FILE||(env.AAC_SERVER_ID&&/^[a-z0-9]{2,12}$/.test(env.AAC_SERVER_ID)?`/opt/aac/servers/${env.AAC_SERVER_ID}.json`:'');
@@ -170,8 +177,11 @@ export function createServerControl({currentMap=()=>'',getSession,log,getName,se
  const joinWatch=line=>{const m=/^Evaluating incoming player IP: "([\d.]+):\d+"/.exec(line);return m?m[1]:null;};
 
  // --- commands (admin panel) ---------------------------------------------------------------------------------------
+ // A map counts only when its file is in this server's game root too (owner 9 Nov 2026: the vote offered Army_Raid,
+ // a community map with a preload list but no file on the VDS; the server travelled there and then crashed at every
+ // start). Without a Maps folder (a test checkout) the preload lists alone decide, as before.
  const knownMaps=()=>{const out=new Set();for(const base of [here,root]){try{for(const f of fs.readdirSync(path.join(base,'preload')))if(/^[A-Za-z0-9_]+\.json$/.test(f)&&!f.startsWith('_'))out.add(f.slice(0,-5));}catch{}}
-  out.add(map);return [...out].sort();};  // maps with a preload list (known to load) plus this server's own start map
+  const files=mapFiles(root);return [...out].filter(m=>!files||files.has(m.toLowerCase())).concat(out.has(map)?[]:[map]).sort();};  // plus this server's own start map
  const status=s=>{const gi=one(s,'GameInfo'),gri=one(s,'GameReplicationInfo');const g=gi?s.readProperties(gi,['TimeLimit','RoundsPerMatch','MaxPlayers']):{};
   const r=gri?s.readProperties(gri,['RemainingTime','ElapsedTime','RemainingRounds','bMatchHasBegun']):{};const li=s.liveObjects('LevelInfo',[]).filter(notEntry)[0];
   const title=li?s.readProperties(li.address,['Title']).Title:'';const level=li?li.path.split('.')[0]:map;
@@ -238,8 +248,10 @@ export function createServerControl({currentMap=()=>'',getSession,log,getName,se
  // Round start freeze ("Mission Preparation Period"): AGP_GameInfo.iDelayedRoundStartTimeSeconds, 10 s in the
  // original game; the owner wants 7 s on every server (5 Nov, was 5 s on 4 Nov). Set after each map load, checked every 20 s.
  const PREP=Math.max(1,Math.min(30,Math.round(Number(env.AAC_ROUND_PREP??7))||7));
+ let prepNow=null;  // the freeze the game really uses now (the chat countdown follows it; null until first read)
  const applyPrep=()=>queue(s=>{const gi=one(s,'GameInfo');if(!gi)return;const cur=s.readProperties(gi,['iDelayedRoundStartTimeSeconds']).iDelayedRoundStartTimeSeconds;
-  if(!Number.isInteger(cur)||cur===PREP)return;const r=s.writeProperty(gi,'iDelayedRoundStartTimeSeconds',PREP);log(`round start freeze ${cur} s -> ${PREP} s${r&&r.ok===false?' failed: '+r.error:''}`);}).catch(()=>{});
+  if(Number.isInteger(cur))prepNow=cur;
+  if(!Number.isInteger(cur)||cur===PREP)return;const r=s.writeProperty(gi,'iDelayedRoundStartTimeSeconds',PREP);if(!(r&&r.ok===false))prepNow=PREP;log(`round start freeze ${cur} s -> ${PREP} s${r&&r.ok===false?' failed: '+r.error:''}`);}).catch(()=>{});
  setInterval(applyPrep,20000).unref?.();
  // Half time (owner, 4 Nov): on public servers the teams switch sides after half of the match's rounds (RoundsPerMatch,
  // e.g. 12 -> after round 6): every player on a team asks for the other team through the original
@@ -261,5 +273,5 @@ export function createServerControl({currentMap=()=>'',getSession,log,getName,se
  if(fastGrenade)setInterval(()=>{if(jobs.length||!(globalThis.aacPlayersActive?.()??true))return;queue(s=>{for(const pc of s.liveObjects('HumanController',['bDeleteMe']).filter(notEntry)){
   const v=s.readProperties(pc.address,['NextSwapAllowed']).NextSwapAllowed;if(typeof v==='number'&&v>0)s.writeProperty(pc.address,'NextSwapAllowed',0);}}).catch(()=>{});},200).unref?.();
  const onLevel=()=>{roundsDone=0;halfRounds=0;halfDone=false;setTimeout(applyPrep,3000);};
- return {onRoundEnded,onLevel,knownMaps,settings:()=>settings,adminPassword,iniOverrides,runQueued,pending:()=>jobs.length>0,prepare,publishInfo,fetchClass,joinWatch,onJoin,onChat,startHttp,serverClass:()=>serverClass,command};
+ return {onRoundEnded,onLevel,knownMaps,prepSeconds:()=>prepNow??PREP,settings:()=>settings,adminPassword,iniOverrides,runQueued,pending:()=>jobs.length>0,prepare,publishInfo,fetchClass,joinWatch,onJoin,onChat,startHttp,serverClass:()=>serverClass,command};
 }

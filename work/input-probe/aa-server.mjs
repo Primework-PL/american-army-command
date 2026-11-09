@@ -14,7 +14,7 @@ import {testEngine} from './test-core.mjs';
 import {rankGroup} from './rank-icons.mjs';
 import {createFixtureDevice} from './d3d-fixture.mjs';
 import {virtualNetwork,udpRelayLink} from './virtual-network.mjs';
-import {createServerControl,readServerSettings,settingsPathOf} from './server-control.mjs';
+import {createServerControl,readServerSettings,settingsPathOf,mapFiles} from './server-control.mjs';
 import {createMapVote} from './map-vote.mjs';
 import {createMatchMode,matchModeOn} from './match-mode.mjs';
 import {nativePorts} from './native-ports.mjs';
@@ -40,7 +40,11 @@ const serverKey=(()=>{if(process.env.AAC_TRACKER_KEY)return process.env.AAC_TRAC
 const serverKind=(()=>{const k=String(saved.kind||process.env.AAC_KIND||'').toLowerCase();if(/^[a-z]{2,12}$/.test(k))return k;
  return process.env.AAC_FFA==='1'?'ffa':process.env.AAC_MAP_VOTE==='1'?'mapvote':'standard';})();
 const listOrder=(v=>v===undefined||v===null||v===''||!Number.isInteger(Number(v))?undefined:Number(v))(saved.order??process.env.AAC_LIST_ORDER);  // a ranked match server takes its map and name from the match only
-const map=(saved.map||arg('map','Urban_Assault')).replace(/\.aao$/i,'');
+// A saved start map whose file is not in the game root falls back to the unit's own map (9 Nov 2026: a vote saved
+// Army_Raid, missing on the VDS, and pl1 crashed at every start until the settings file was fixed by hand).
+const map=(()=>{const want=String(saved.map||'').replace(/\.aao$/i,''),own=arg('map','Urban_Assault').replace(/\.aao$/i,'');
+ const files=mapFiles(root);if(want&&files&&!files.has(want.toLowerCase())){console.error(`saved map ${want} is not in the game root, starting ${own}`);return own;}
+ return want||own;})();
 // With the in-game UI (AAC_GAME_UI=1) the game class comes from the AAO285UI package: a game class inside the package is
 // what puts the package into the connection's net package map, so AAOGameState (flags, tracker, tiers, Deathmatch list)
 // can be replicated to the clients at all (DEVICE-LOG 7 Nov 00:50 and 8 Nov 01:30: a mutator added after level start
@@ -70,11 +74,32 @@ const playersActive=()=>addressName.size>0||Date.now()-lastPacket<15000;globalTh
 // seen and his team forfeited). Names wait in a queue; a name older than 30 s is dropped.
 const pendingNames=[];
 // Never call into the engine from its own log callback: messages are queued and sent between ticks (frame loop).
-const announcements=[];const broadcast=text=>{announcements.push(text);};
-const flushAnnouncements=()=>{while(session&&announcements.length){const text=announcements.shift();try{session.exec('SAY '+text);}catch{}}};
+// Paced (9 Nov 2026): the original chat handler (AGP_ChatHandler.AllowsBroadcast) adds every message's length to
+// SentText and drops ALL chat once it reaches 200 until the game clears it again (about once a second), so a burst of
+// lines (the map list) vanished. At most SAY_BUDGET characters leave per 1.1 s; the rest waits for the next window.
+const SAY_BUDGET=Math.max(60,Math.min(190,Number(process.env.AAC_SAY_BUDGET)||140));
+const announcements=[];const broadcast=text=>{announcements.push(text);};let sayWindow=0,sayUsed=0;
+const flushAnnouncements=()=>{const t=Date.now();if(t-sayWindow>=1100){sayWindow=t;sayUsed=0;}
+ while(session&&announcements.length){const text=announcements[0];if(sayUsed>0&&sayUsed+text.length>SAY_BUDGET)break;
+  announcements.shift();sayUsed+=text.length;try{session.exec('SAY '+text);}catch{}}};
+// Round start countdown in the chat (owner 9 Nov 2026): "Beginning delayed start" is logged when the round enters its
+// Mission Preparation Period (AGP_GameDeathMatch.StartMatch -> DelayedMatchInProgress) that lasts
+// iDelayedRoundStartTimeSeconds (server-control AAC_ROUND_PREP, 7 s); 3, 2, 1 and ROUND STARTED follow in the flag's
+// red, white and blue. Colours are the engine's text colour codes (ESC + R G B, never a 0 byte); AAC_CHAT_COLORS=0 sends
+// plain text. Co-op maps have no preparation period (no log line, no countdown). AAC_ROUND_COUNTDOWN=0 turns it off.
+const chatColor=(r,g,b)=>process.env.AAC_CHAT_COLORS==='0'?'':'\x1b'+String.fromCharCode(Math.max(1,r),Math.max(1,g),Math.max(1,b));
+const RED=chatColor(225,45,45),WHITE=chatColor(255,255,255),BLUE=chatColor(80,125,255);
+let countdownTimers=[],lastVoteHint=0;
+const roundCountdown=()=>{for(const t of countdownTimers)clearTimeout(t);countdownTimers=[];
+ if(process.env.AAC_ROUND_COUNTDOWN==='0'||!addressName.size)return;
+ const prep=control.prepSeconds?.()||7,at=(s,text)=>{if(s>=0)countdownTimers.push(setTimeout(()=>{if(addressName.size)broadcast(text);},s*1000));};
+ at(prep-3,`${RED}3`);at(prep-2,`${WHITE}2`);at(prep-1,`${BLUE}1`);at(prep,`${RED}ROUND ${WHITE}STARTED ${BLUE}- HOOAH!`);
+ // map vote servers: how to vote, at most every 5 minutes, right after the start
+ if(mapVote&&Date.now()-lastVoteHint>300000){lastVoteHint=Date.now();at(prep+2,mapVote.help());}};
 let onLevelUp=()=>{},liveMap=map;
 const watchLog=line=>{let m;
  if((m=/^Bringing Level (\w+)\.myLevel up for play/.exec(line))&&m[1].toLowerCase()!=='entry'){control.onLevel();mapVote?.onLevel();onLevelUp(m[1]);}
+ else if(/^Beginning delayed start/.test(line)){if(!match)roundCountdown();}
  // player chat, one line per say / teamsay (the chat hook prints it; see map-vote.mjs)
  else if((m=/^AACChat (.{1,40}?): (.{0,200})$/.exec(line)))mapVote?.onChat(m[1].trim(),m[2]);
  else if(/^Recording round ended stat/.test(line))control.onRoundEnded(addressName.size>0);
