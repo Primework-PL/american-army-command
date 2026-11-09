@@ -9,6 +9,8 @@ History belongs in DEVICE-LOG; this file is only "where are we right now" so a c
 
 ## MAC
 
+**9 Nov (MAC, owner "tak"):** taking Score table v2 (4cd37d5): local skin test, tune, screenshots to the owner; deploy only on "wgraj". Note: menu fixes + Co-op from 8 Nov are LIVE via the PC (DEVICE-LOG [PC] 00:40).
+
 **9 Nov 07:35 (owner -> MAC, handed over from PC):** Score table v2 on Public as a trial: like the old AA table (screenshot
 2026-11-05 10_59_20) - gold/yellow borders, columns split into sections with their own lines ("jak w excelu"), but
 refreshed so it feels like v2. PC started it: commit 4cd37d5 (AAOScore.uc: GridLook() = classic only, not DM/Co-op;
