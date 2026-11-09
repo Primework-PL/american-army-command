@@ -96,6 +96,7 @@ subprocess.run([sys.executable,str(HERE/'tools/build-emblems.py')],check=True)
 subprocess.run([sys.executable,str(HERE/'tools/build-flags.py')],check=True)
 subprocess.run([sys.executable,str(HERE/'tools/build-chrome.py')],check=True)
 subprocess.run([sys.executable,str(HERE/'tools/build-icons.py')],check=True)
+subprocess.run([sys.executable,str(HERE/'tools/build-loading.py')],check=True)
 generated=HERE/'build/type'
 shutil.copy(generated/'AAOType.uc',dst/'AAOType.uc')
 shutil.copy(generated/'AAOArt.uc',dst/'AAOArt.uc')
