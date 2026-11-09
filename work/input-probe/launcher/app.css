@@ -1684,4 +1684,15 @@ body.hub.playing .hub-dock{display:none!important}
  body.hub .window.browser:has(.server-detail:not(.hidden)){padding-bottom:76px}
  body.hub .chat-toast{bottom:calc(var(--ph-nav) + 70px)}
  body.hub .review-bar{bottom:calc(var(--ph-nav) + 10px)}
+ /* Owner 9 Nov 05:00 (iPhone screenshot): the island fills the screen down to the bottom edge (no empty band under it,
+    its buttons stay above the home indicator); Discord moves up into the top bar next to the flag, always visible; the
+    coloured strip items (Downloads, Report a bug) line up with the others. */
+ :root{--ph-nav:calc(var(--ph-dock) + env(safe-area-inset-bottom))}
+ body.hub .hub-dock:not(.hidden){left:0;right:0;bottom:0;height:calc(var(--ph-dock) + env(safe-area-inset-bottom));
+  padding:6px max(8px,env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));
+  border-radius:20px 20px 0 0;box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 -12px 30px rgba(0,0,0,.55)}
+ body.hub .hub-items>.hub-item{margin:0!important}
+ body.hub .hub-items>.hub-item.hub-discord{display:none}
+ body.hub .topbar #discord{display:inline-flex;flex:none}
+ body.hub .topbar .account-btn{max-width:calc(100vw - 196px)}
 }
