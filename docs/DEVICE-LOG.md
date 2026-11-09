@@ -3,6 +3,14 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-09 [MAC] 10:30: Score table v2 reworked after the owner ("slabizna"): lines only CLASS | HONOR | PLAYER, gold frames - NOT deployed
+
+- Owner: only class / honor / player split by lines, the rest as before, borders round the table and the other boxes, like
+  the original or better. Now: the original single header bar back, 3 gold column lines (class|honor|player|rest) through
+  header + list, gold line under the header, gold frame with bright corner brackets round each team table and the
+  spectators bar (classic only; DM / Co-op unchanged). Local skin test OK (package 25,588,157 B), ~/Desktop/AAO285-score-v2b.png.
+- Open: owner's OK, then deploy-ingame-ui.sh + safe restart on "wgraj".
+
 ## 2026-11-09 [MAC] 10:05: Score table v2 (4cd37d5) checked in the local skin test - works, NOT deployed
 
 - main built on the MAC (AAO285UI.u 25,589,014 B, sha256 b813d73c...), skin-cycle3 classic Urban Assault 1280x800: separate
