@@ -3,6 +3,21 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-09 [PC] 06:55: native loading screen: AAOLevelLoading compiled (e46eb0e), not tested; test INCIDENT
+
+- e46eb0e: AAO285UI.AAOLevelLoading (Vignette): map picture (UA, SF Snake Plain, default; tools/build-loading.py, DXT1),
+  bottom gradient to pure black over the engine's progress strip (StripPx = 64 px at 1080), URBAN ASSAULT + Mode/Server
+  from User.ini [AAO285UI.AAOLevelLoading]. Builds (0 errors), package 25.58 MB. NOT referenced by LoadingClass yet.
+- Local tests (installed app game files, backed up and restored byte-identical after each run): a map on the command
+  line loads without any loading screen (no viewport yet) -> only a travel from a running game shows it; local
+  Server.exe 'Urban_Assault LAN' exited at once and the client never connected.
+- INCIDENT 05:47: a test sent '`open Urban_Assault' + Enter with keybd_event to open the game console; the game was
+  not in front and the keys went into the owner's WhatsApp Desktop (sent to a contact). Captures with his chats were
+  deleted. Rule: no synthetic input on the PC, native tests only when the owner says the PC is free.
+- Next: test through a real join (needs a server with the same package: Dev server with the test package), then
+  aao285-run patch of D3D9Drv DisplayLoadingProgress (thin gold bar, stage text right, strip height), launcher writes
+  LoadingClass/ConnectingMenuClass + Mode/Server only after the package is live.
+
 ## 2026-11-09 [PC] 07:15: launcher music = "Legionnaire" by Scott Buckley (ff6e625) - NOT deployed
 
 Owner: "Downloads\scott-buckley-legionnaire.mp3 jednak wstaw ta muzyke do launchera". File: "Legionnaire (2022 Remaster)",
