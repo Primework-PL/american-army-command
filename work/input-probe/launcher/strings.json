@@ -5086,5 +5086,13 @@
  "gifFavSearch": {
   "en": "Search favourites",
   "pl": "Szukaj w ulubionych"
+ },
+ "menuMusicMute": {
+  "en": "Mute menu music",
+  "pl": "Wycisz muzykę w menu"
+ },
+ "menuMusicVolume": {
+  "en": "Menu music volume",
+  "pl": "Głośność muzyki w menu"
  }
 }

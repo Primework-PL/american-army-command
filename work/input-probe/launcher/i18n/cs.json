@@ -1989,5 +1989,7 @@
 "frCancelSub":"Žádost zmizí z jeho seznamu. Později ho můžeš pozvat znovu.",
 "frCancelled":"Pozvánka pro {n} zrušena",
 "frSentRow":"pozvánka odeslána, čeká na přijetí",
-"frAlreadySent":"{n} už jsi pozval, čeká se na přijetí"
+"frAlreadySent":"{n} už jsi pozval, čeká se na přijetí",
+"menuMusicMute":"Ztlumit hudbu v menu",
+"menuMusicVolume":"Hlasitost hudby v menu"
 }

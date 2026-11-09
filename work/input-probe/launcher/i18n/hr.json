@@ -1989,5 +1989,7 @@
 "frCancelSub":"Zahtjev nestaje s njegovog popisa. Kasnije ga možeš ponovno pozvati.",
 "frCancelled":"Pozivnica za {n} otkazana",
 "frSentRow":"pozivnica poslana, čeka prihvaćanje",
-"frAlreadySent":"Već si pozvao {n}, čeka se prihvaćanje"
+"frAlreadySent":"Već si pozvao {n}, čeka se prihvaćanje",
+"menuMusicMute":"Isključi glazbu u izborniku",
+"menuMusicVolume":"Glasnoća glazbe u izborniku"
 }

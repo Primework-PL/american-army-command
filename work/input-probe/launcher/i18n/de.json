@@ -1989,5 +1989,7 @@
 "frCancelSub":"Die Anfrage verschwindet aus der Liste des Spielers. Du kannst ihn später erneut einladen.",
 "frCancelled":"Einladung an {n} zurückgezogen",
 "frSentRow":"Einladung gesendet, wartet auf Annahme",
-"frAlreadySent":"Du hast {n} bereits eingeladen, wartet auf Annahme"
+"frAlreadySent":"Du hast {n} bereits eingeladen, wartet auf Annahme",
+"menuMusicMute":"Menümusik stummschalten",
+"menuMusicVolume":"Lautstärke der Menümusik"
 }

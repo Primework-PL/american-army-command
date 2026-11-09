@@ -1989,5 +1989,7 @@
 "frCancelSub":"La solicitud desaparece de su lista. Puedes invitarle de nuevo más tarde.",
 "frCancelled":"Invitación a {n} cancelada",
 "frSentRow":"invitación enviada, pendiente de aceptación",
-"frAlreadySent":"Ya invitaste a {n}, pendiente de aceptación"
+"frAlreadySent":"Ya invitaste a {n}, pendiente de aceptación",
+"menuMusicMute":"Silenciar la música del menú",
+"menuMusicVolume":"Volumen de la música del menú"
 }

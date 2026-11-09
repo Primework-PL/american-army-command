@@ -1,0 +1,15 @@
+/* Menu music (menu-music.mjs, Windows desktop app only): speaker button + volume slider in the top bar, same glass as
+   the other top-bar buttons; the slider's filled part is the launcher's gold. */
+.music{display:flex;align-items:center;height:var(--aac-h-small,44px);border-radius:var(--aac-radius-control,6px);background:var(--aac-glass-soft);backdrop-filter:blur(14px)}
+.music[hidden]{display:none}
+.topbar nav .music .music-toggle{padding:0 10px 0 12px;background:none;backdrop-filter:none;color:var(--aac-gold-text)}
+.music .music-toggle svg{width:22px;height:22px;display:block}
+.music .music-toggle .ico-off,.music.off .music-toggle .ico-on{display:none}
+.music.off .music-toggle .ico-off{display:block}
+.music.off .music-toggle{color:var(--aac-text-dim,rgba(233,236,230,.6))}
+.music-vol{-webkit-appearance:none;appearance:none;width:96px;height:4px;margin:0 14px 0 2px;border-radius:2px;cursor:pointer;
+ background:linear-gradient(to right,var(--aac-gold) var(--fill,40%),rgba(255,255,255,.22) var(--fill,40%))}
+.music.off .music-vol{background:linear-gradient(to right,rgba(255,255,255,.45) var(--fill,40%),rgba(255,255,255,.22) var(--fill,40%))}
+.music-vol::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:14px;height:14px;border-radius:50%;background:#e9ece6;box-shadow:0 1px 3px rgba(0,0,0,.5)}
+.music-vol:focus-visible{outline:2px solid var(--aac-gold);outline-offset:6px}
+@media (max-width:900px){.music-vol{width:64px;margin-right:10px}}

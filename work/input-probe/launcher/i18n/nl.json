@@ -1989,5 +1989,7 @@
 "frCancelSub":"Het verzoek verdwijnt uit de lijst van de speler. Je kunt later opnieuw uitnodigen.",
 "frCancelled":"Uitnodiging aan {n} geannuleerd",
 "frSentRow":"uitnodiging verstuurd, wacht op acceptatie",
-"frAlreadySent":"Je hebt {n} al uitgenodigd, wacht op acceptatie"
+"frAlreadySent":"Je hebt {n} al uitgenodigd, wacht op acceptatie",
+"menuMusicMute":"Menumuziek dempen",
+"menuMusicVolume":"Volume menumuziek"
 }

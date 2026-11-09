@@ -1506,7 +1506,7 @@ body.gate #gate{gap:22px;padding:104px 24px 36px}
    centred with auto margins (no jump between centred and top; scrolls on low screens), the register-only fields slide
    in instead of popping, the emblem shrinks with a transition, the tab highlight slides. */
 body.gate #gate{justify-content:flex-start;transition:gap .35s}
-.gate-brand{margin-top:auto}.gate-panel{margin-bottom:auto}
+.gate-brand{margin-top:auto}.gate-platforms{margin-bottom:auto}
 #gate:has(#auth .reg-only:not(.hidden)){justify-content:flex-start}
 .gate-emblem{transition:width .4s cubic-bezier(.2,.8,.2,1),height .4s cubic-bezier(.2,.8,.2,1)}
 .gate-word{transition:height .4s cubic-bezier(.2,.8,.2,1)}

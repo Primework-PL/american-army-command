@@ -2,7 +2,7 @@
 // - Ranked page (#/ranked, hub menu "Ranked"): mode cards 1v1 / 4v4 / 5v5 with the player's level badge and Elo, Find
 //   match, the queue timer, the party panel (invite friends, invitations), level scale, recent ranked matches.
 // - Match found window over everything: big ACCEPT, 20 s countdown ring, one dot per player (accepted ones lit), and a
-//   synthesized countdown loop (WebAudio, original: pulse, ticks and a low drone that speed up), at the music volume.
+//   the match-found track (assets/audio/match-found.mp3, owner's main.mp3, 9 Nov) at the music volume; the menu music ducks.
 // - Lobby: both teams with level, Elo, captain; the map pool as picture tiles; the captain whose turn it is bans by
 //   clicking (timer per turn, the server auto-bans when it runs out); then the server starts and Connect joins it with
 //   the match password. Results: victory / defeat, score, Elo change, players.
@@ -30,24 +30,18 @@ export function levelBadge(level,size=44,progress=null,label=''){const lv=level|
   chev+star+`<text x="24" y="${lv>=4&&lv<10?27.5:29}" text-anchor="middle" font-family="Barlow Condensed, Arial Narrow, sans-serif" font-weight="700" font-size="${lv?17:15}" fill="${lv?'#141619':'#c3cad1'}">${lv||'?'}</text>`;
  return s;}
 
-// Countdown music: synthesized at run time, nothing recorded. A low drone, a pulse (kick) and ticks on a tempo that
-// rises from 96 to 176 BPM over the countdown, a rising filter on the drone, and a two-note sting when the match is found.
+// Match-found music (owner, 9 Nov 2026: "main.mp3 a ta jak mecz znajdzie na matchmaking 1v1 4v4 5v5"): the owner's
+// track (28 s, longer than the 20 s ready check) plays once from the start in every mode while the Match found window is
+// open and fades out when it closes. The file is fetched once when the player joins a queue, so it starts at once.
+const FOUND_SRC=new URL('assets/audio/match-found.mp3',import.meta.url).href;let foundBytes=null;
+const preloadFound=()=>{if(!foundBytes)foundBytes=fetch(FOUND_SRC).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.arrayBuffer();}).catch(e=>{foundBytes=null;throw e;});return foundBytes;};
 function countdownMusic(volume){const AC=window.AudioContext||window.webkitAudioContext;if(!AC||volume<=0)return {stop(){}};
- const ac=new AC();const out=ac.createGain();out.gain.value=0.0001;out.connect(ac.destination);const t0=ac.currentTime+0.05,len=20;
- out.gain.exponentialRampToValueAtTime(Math.max(0.0002,0.55*volume),t0+0.3);
- const sting=(f,at)=>{const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(0.0001,at);g.gain.exponentialRampToValueAtTime(0.5,at+0.02);g.gain.exponentialRampToValueAtTime(0.0001,at+0.45);o.connect(g).connect(out);o.start(at);o.stop(at+0.5);};
- sting(659.3,t0);sting(987.8,t0+0.14);
- const drone=ac.createOscillator(),drone2=ac.createOscillator(),lp=ac.createBiquadFilter(),dg=ac.createGain();drone.type='sawtooth';drone2.type='sawtooth';drone.frequency.value=55;drone2.frequency.value=55.4;
- lp.type='lowpass';lp.frequency.setValueAtTime(180,t0);lp.frequency.exponentialRampToValueAtTime(1400,t0+len);lp.Q.value=6;dg.gain.value=0.16;drone.connect(lp);drone2.connect(lp);lp.connect(dg).connect(out);drone.start(t0);drone2.start(t0);
- const noise=ac.createBuffer(1,ac.sampleRate*0.05,ac.sampleRate);{const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length);}
- const kick=at=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(140,at);o.frequency.exponentialRampToValueAtTime(42,at+0.16);g.gain.setValueAtTime(0.9,at);g.gain.exponentialRampToValueAtTime(0.0001,at+0.22);o.connect(g).connect(out);o.start(at);o.stop(at+0.25);};
- const tick=(at,acc)=>{const s=ac.createBufferSource(),hp=ac.createBiquadFilter(),g=ac.createGain();s.buffer=noise;hp.type='highpass';hp.frequency.value=6500;g.gain.value=acc?0.32:0.16;s.connect(hp).connect(g).connect(out);s.start(at);};
- const blip=(at,f)=>{const o=ac.createOscillator(),g=ac.createGain();o.type='square';o.frequency.value=f;g.gain.setValueAtTime(0.0001,at);g.gain.exponentialRampToValueAtTime(0.06,at+0.01);g.gain.exponentialRampToValueAtTime(0.0001,at+0.12);o.connect(g).connect(out);o.start(at);o.stop(at+0.14);};
- let at=t0+0.35,beat=0;const nodes=[drone,drone2];
- while(at<t0+len){const p=(at-t0)/len,bpm=96+80*p*p,spb=60/bpm;kick(at);tick(at+spb/2,false);if(beat%2===1)tick(at+spb*0.75,true);if(beat%4===3)blip(at+spb/2,p>0.6?880:740);at+=spb;beat++;}
- let stopped=false;
- return {stop(){if(stopped)return;stopped=true;const n=ac.currentTime;out.gain.cancelScheduledValues(n);out.gain.setValueAtTime(out.gain.value,n);out.gain.exponentialRampToValueAtTime(0.0001,n+0.25);
-  setTimeout(()=>{for(const x of nodes){try{x.stop();}catch{}}ac.close().catch(()=>{});},350);}};}
+ const ac=new AC();const out=ac.createGain();out.gain.value=0;out.connect(ac.destination);let src=null,stopped=false;
+ preloadFound().then(b=>ac.decodeAudioData(b.slice(0))).then(buf=>{if(stopped)return;src=ac.createBufferSource();src.buffer=buf;src.connect(out);
+  const t=ac.currentTime+0.02;out.gain.setValueAtTime(0,t);out.gain.linearRampToValueAtTime(0.6*volume,t+0.08);src.start(t);
+  src.onended=()=>{if(!stopped)ac.close().catch(()=>{});};}).catch(e=>console.warn('[mm] match music',e.message));
+ return {stop(){if(stopped)return;stopped=true;const n=ac.currentTime;out.gain.cancelScheduledValues(n);out.gain.setValueAtTime(out.gain.value,n);out.gain.linearRampToValueAtTime(0,n+0.6);
+  setTimeout(()=>{try{src?.stop();}catch{}ac.close().catch(()=>{});},700);}};}
 
 export function initMatchmaking(x){
  const {el,api,toast,go,showPage,mapThumbEl,flagImg,playerLink,countryName,launchGame}=x;const me=()=>x.me?.()||null;const lang=()=>x.lang?.()||'en';const $=s=>document.querySelector(s);
@@ -133,10 +127,11 @@ export function initMatchmaking(x){
  // --- match found / ready check ---------------------------------------------------------------------------------------
  function stopMusic(){music?.stop();music=null;}
  function paintReady(){let o=$('#mmReady');const r=st?.status==='ready'?st.ready:null;
-  if(!r){if(o)o.classList.add('hidden');if(musicFor){stopMusic();musicFor='';}return;}
+  if(st?.status==='queued')preloadFound().catch(()=>{});
+  if(!r){if(o)o.classList.add('hidden');if(musicFor){stopMusic();musicFor='';x.duckMusic?.(false);}return;}
   if(!o){o=el('div','overlay mm-ready-ov');o.id='mmReady';o.setAttribute('role','alertdialog');o.setAttribute('aria-modal','true');document.body.appendChild(o);}
-  if(musicFor!==r.id){stopMusic();musicFor=r.id;music=countdownMusic(volume());}
-  if(r.me&&music){stopMusic();}
+  // the track keeps playing after your own Accept (owner's music for the whole Match found window); menu music ducks
+  if(musicFor!==r.id){stopMusic();musicFor=r.id;music=countdownMusic(volume());x.duckMusic?.(true);}
   o.classList.remove('hidden');
   const w=el('div','mm-ready');const ring=document.createElementNS(SVG,'svg');ring.setAttribute('viewBox','0 0 120 120');ring.setAttribute('class','mm-ring');
   const frac=Math.max(0,Math.min(1,r.left/r.seconds));ring.innerHTML=`<circle cx="60" cy="60" r="54" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="7"/><circle class="mm-ring-bar${frac<0.3?' low':''}" cx="60" cy="60" r="54" fill="none" stroke-width="7" stroke-linecap="round" stroke-dasharray="${(339.3*frac).toFixed(1)} 400" transform="rotate(-90 60 60)"/>`+
