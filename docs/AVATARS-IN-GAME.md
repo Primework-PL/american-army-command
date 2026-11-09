@@ -37,6 +37,29 @@ gets a **texture slot** filled by the client next to the script.
   The app learns `Want` from the helper ("W <name>" on stdout).
 - **Server**: nothing new for the game servers. `/api/avatar/<name>` already serves the bytes (5 min cache, ETag).
 
+## Spike result (9 Nov 2026, owner "start") - feasible in both clients
+
+Measured on the original Engine.dll / Engine.u with `aao285-ucc mips <Package> <Texture>` (new command) and capstone:
+
+- **FMipmap = 0x28 bytes** (Texture.Mips TArray at UTexture+0xc4; WhiteSquareTexture 32x32 6 mips, DefaultTexture 128x128
+  8 mips): `+0x00` DataPtr, `+0x04` USize, `+0x08` VSize, `+0x0c` UBits/VBits, `+0x10` TLazyArray's FLazyLoader
+  (vtable, `+0x14` SavedAr, `+0x18` SavedPos = file offset), `+0x1c` Data, `+0x20` ArrayNum, `+0x24` ArrayMax. Not yet
+  loaded mips have Data 0 / Num 0 and a SavedPos.
+- **Re-upload trigger** (`FStaticTexture::GetRevision`, Engine.dll RVA 0x262210): if `UTexture+0x98` bit 0x80
+  (bRealtimeChanged) is set, Revision (`FStaticTexture+0x10`) is incremented and the bit cleared -> D3D9Drv uploads the
+  texture again.
+- **No reload from disk** (`GetRawTextureData` RVA 0x263840 / `UnloadRawTextureData` RVA 0x2638e0): with
+  `UTexture+0x98` bit 0x40 (bParametric) the lazy loader is never called and the system copy is never freed; the
+  renderer takes `Mips[i].Data` as it is.
+- **Browser**: the WebGPU backend versions textures by the writes to each level (`d3d-webgpu.mjs` resource.levels[].writes)
+  and re-uploads on change, so D3D9Drv's second LockRect/copy reaches the GPU.
+
+Recipe (browser through the worker's guest memory helpers, native through WriteProcessMemory / VirtualAllocEx):
+1. the slot texture (AAO285UI, 64x64, Format 5 = RGBA8, one mip) found by name;
+2. 16 KB allocated, pixels written as FColor (B, G, R, A bytes);
+3. Mips[0]: Data = DataPtr = block, ArrayNum = ArrayMax = 16384, SavedPos = 0, SavedAr = 0;
+4. `+0x98 |= 0x40 | 0x80`; then `AAOAvatars.Ready = <name>` so the card draws it.
+
 ## Steps and estimate
 
 1. Spike (0.5 day): which UTexture field forces D3D9Drv to re-upload a changed mip (Revision / bRealtimeChanged), checked

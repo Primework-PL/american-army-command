@@ -158,6 +158,18 @@ static void list_objs(const wchar_t* pkg,const wchar_t* cname){
  for(int i=0;i<objs->n;i++){void* o=objs->d[i];if(!o||outermost(o)!=P||(cname&&_wcsicmp(oname(ocls(o)),cname)))continue;
   void* g=ofield(o,0x1c);swprintf(line,400,L"%ls %ls.%ls%ls%ls",oname(ocls(o)),pkg,g&&g!=P?oname(g):L"",g&&g!=P?L".":L"",oname(o));out(line);}}
 
+// mips <Package> <Texture>: raw layout of a texture's Mips array (in-game avatars spike, 9 Nov 2026): USize/VSize/Format,
+// the TArray at 0xc4 and the first bytes of its elements, to find FMipmap's stride, sizes and the pixel data pointer.
+static void mips(const wchar_t* pkg,const wchar_t* tname){
+ LoadPkg_t load=(LoadPkg_t)sym("?LoadPackage@UObject@@SAPAV1@PAV1@PBGK@Z");void* P=load(NULL,pkg,0);if(!P){out(L"mips: package not loaded");return;}
+ struct{void** d;int n,m;}*objs=sym("?GObjObjects@UObject@@0V?$TArray@PAVUObject@@@@A");wchar_t line[600];
+ for(int i=0;i<objs->n;i++){void* o=objs->d[i];if(!o||outermost(o)!=P||_wcsicmp(oname(o),tname))continue;
+  BYTE* b=(BYTE*)o;swprintf(line,600,L"%ls %ls at %p: Format %d USize %d VSize %d UBits %d VBits %d flags98 %08lx",oname(ocls(o)),oname(o),o,
+   b[0x54],*(int*)(b+0x5c),*(int*)(b+0x60),b[0x57],b[0x58],(unsigned long)*(DWORD*)(b+0x98));out(line);
+  struct{BYTE* d;int n,m;}*M=(void*)(b+0xc4);swprintf(line,600,L"  Mips TArray: data %p num %d max %d",M->d,M->n,M->m);out(line);
+  if(!M->d||M->n<=0)continue;
+  for(int r=0;r<0x60*(M->n<3?M->n:3);r+=16){wchar_t* p=line;p+=swprintf(p,80,L"  +%03x:",r);for(int k=0;k<16;k+=4)p+=swprintf(p,40,L" %08lx",(unsigned long)*(DWORD*)(M->d+r+k));out(line);}}}
+
 // ---- dis <Package> <Class> <Function> [State]: UnrealScript bytecode of a function, as text (port of the browser
 // tool uscript/dis.js). Natives are named from the exec* exports of the loaded game DLLs.
 static const char* MODS[]={"Core.dll","Engine.dll","Fire.dll","IpDrv.dll","Editor.dll","AGP.dll","AGP_Gameplay.dll","AGP_Inventory.dll","AGP_Characters.dll","AGP_Interface.dll","AGP_UI.dll","AGP_Effects.dll","AGP_Game.dll","AGP_AI.dll","AGP_Vehicles.dll","AGP_Armory.dll","AGP_Script.dll","AGP_Objects.dll","AGP_Security.dll","AGP_Utils.dll","Gameplay.dll","XInterface.dll","DBAuth.dll","UTelnet.dll","FSTS.dll",0};
@@ -335,6 +347,7 @@ int wmain(int argc,wchar_t** argv){
  if(!_wcsicmp(argv[1],L"rep")&&argc>3){repinfo(argv[2],argv[3]);((Void_t)sym("?appPreExit@@YAXXZ"))();fflush(stdout);ExitProcess(0);}
  if(!_wcsicmp(argv[1],L"sig")&&argc>4){sig(argv[2],argv[3],argv[4]);((Void_t)sym("?appPreExit@@YAXXZ"))();fflush(stdout);ExitProcess(0);}
  if(!_wcsicmp(argv[1],L"findstr")&&argc>2){findstr(argv[2],argc-3,argv+3);((Void_t)sym("?appPreExit@@YAXXZ"))();fflush(stdout);ExitProcess(0);}
+ if(!_wcsicmp(argv[1],L"mips")&&argc>3){mips(argv[2],argv[3]);((Void_t)sym("?appPreExit@@YAXXZ"))();fflush(stdout);ExitProcess(0);}
  if(!_wcsicmp(argv[1],L"objs")){list_objs(argc>2?argv[2]:L"Engine",argc>3?argv[3]:NULL);((Void_t)sym("?appPreExit@@YAXXZ"))();fflush(stdout);ExitProcess(0);}
  if(!_wcsicmp(argv[1],L"dump")){dump(argc>2?argv[2]:L"AGP_Interface",argc>3?argv[3]:NULL);((Void_t)sym("?appPreExit@@YAXXZ"))();fflush(stdout);ExitProcess(0);}
  if(!_wcsicmp(argv[1],L"make"))preload_and_detach();
