@@ -1,34 +1,72 @@
 //=============================================================================
 // AAOBots: Deathmatch bots (owner, 9 Nov 2026: "boty AI inteligentne poruszajace sie jak prawdziwi gracze, tylko na
 // deathmatch"). Server-only mutator (not a ServerPackage: players download nothing). aa-server.mjs adds it with
-// AddMutator, writes SpawnLoc / SpawnRot / TeamID (vectors cannot be passed to a function through the session) and calls
-// SpawnBot(); the game's own NPC soldier code (NPCPlayerStart.CreateNPC) makes the controller and the armed pawn.
-// Step 1 of the bot work: prove that a stock NPC can be made on a Deathmatch map at run time.
+// AddMutator, writes SpawnLoc / SpawnRot / TeamID / BotName (vectors cannot be passed to a function through the session)
+// and calls SpawnBot(); the game's own NPC soldier code (NPCPlayerStart.CreateNPC) makes the controller and the armed pawn.
+// "te boty tez musza jakos figurowac oficjalnie na listach tabel i nazywac sie Ruble, Marshal, Apollo, Bober, Gunman":
+// every bot gets a player card (AGP_PlayerReplicationInfo, bBot, team 0 = the Deathmatch team) under its name, so the
+// score tables list it and the game counts its kills / deaths. The card is kept per name across respawns (one row each).
 //=============================================================================
 class AAOBots extends Mutator;
 
 var vector SpawnLoc;
 var rotator SpawnRot;
 var int TeamID;
+var string BotName;
 var string LastError;
 var Controller LastBot;
 var int Made;
+var array<PlayerReplicationInfo> Cards;
+
+function PlayerReplicationInfo CardFor(string N, Controller C)
+{
+	local int i;
+	local PlayerReplicationInfo P;
+	for (i = 0; i < Cards.Length; i++)
+		if (Cards[i] != None && Cards[i].PlayerName ~= N)
+		{
+			P = Cards[i];
+			P.SetOwner(C);
+			return P;
+		}
+	P = Spawn(class'AGP_PlayerReplicationInfo', C);
+	if (P == None) return None;
+	P.PlayerName = N;
+	P.PlayerID = 9000 + Cards.Length;
+	P.bBot = true;
+	Cards[Cards.Length] = P;
+	return P;
+}
 
 function bool SpawnBot()
 {
 	local AAOBotStart S;
 	local Controller C;
+	local PlayerReplicationInfo P;
 	LastError = "";
 	LastBot = None;
 	S = Spawn(class'AAOBotStart',,, SpawnLoc, SpawnRot);
 	if (S == None) { LastError = "start spot not spawned"; return false; }
 	S.iNPCTeamID = TeamID;
-	C = S.CreateNPC(true, SpawnLoc, SpawnRot, true);
+	C = S.CreateNPC(true, SpawnLoc, SpawnRot, false);
 	if (C == None) { LastError = "CreateNPC returned None"; S.Destroy(); return false; }
 	LastBot = C;
 	Made++;
+	if (BotName != "")
+	{
+		P = CardFor(BotName, C);
+		if (P != None)
+		{
+			C.PlayerReplicationInfo = P;
+			P.bOutOfLives = false;
+			P.bIsSpectator = false;
+			if (Level.GRI != None && Level.GRI.Teams[0] != None) P.Team = Level.GRI.Teams[0];
+			if (C.Pawn != None) C.Pawn.PlayerReplicationInfo = P;
+		}
+		else LastError = "no player card";
+	}
 	if (C.Pawn == None) { LastError = "controller without pawn"; return false; }
-	return true;
+	return LastError == "";
 }
 
 defaultproperties
