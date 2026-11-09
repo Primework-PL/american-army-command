@@ -185,6 +185,12 @@ export function initMatchmaking(x){
  function paintLobby(){let o=$('#mmLobby');const m=st?.status==='match'?st.match:null;
   if(!m){if(o)o.classList.add('hidden');document.body.classList.remove('mm-in-lobby');return;}
   if(!o){o=el('div','overlay overlay-wide mm-lobby-ov');o.id='mmLobby';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');document.body.appendChild(o);}
+  // Owner, 9 Nov 2026: "jak juz znajdzie nam match to nie mozemy nic pisac na czacie bo gdy tylko zescrollujemy w dol to
+  // wraca nas do gory": the lobby is rebuilt on every poll (1 s) and replaceChildren emptied the overlay for a moment, so
+  // its scroll went back to 0, and the chat log lost its place when it was moved into the new window. Both are kept: the
+  // overlay at the same offset, the chat at the bottom when it was there, else at the same offset.
+  const keepTop=o.scrollTop,lg0=chatBox?.isConnected?chatBox.querySelector('.mm-chat-log'):null;
+  const keepLog=lg0?{top:lg0.scrollTop,stick:lg0.scrollHeight-lg0.scrollTop-lg0.clientHeight<40}:null;
   if(x.gameRunning?.()){o.classList.add('hidden');inGame=true;return;}
   // back from the game (left, kicked, crashed): Connect works again so the player can rejoin the running match
   // (4 Nov: after the game closed, Connect stayed disabled for the rest of the match)
@@ -223,7 +229,8 @@ export function initMatchmaking(x){
    // cross-play: the same server for the native PC game (its own public game port)
    if(m.server?.ready&&m.server.native&&m.server.password)pick.appendChild(el('p','hint mono mm-native',t('mmNative',{a:m.server.native,p:m.server.password})));
    mid.appendChild(pick);}
-  body.append(mid,teamCol(m.teams[1],1,m));w.appendChild(body);if(m.chat)w.appendChild(chatPanel(m));const focused=document.activeElement;o.replaceChildren(w);if(focused&&chatBox?.contains(focused))focused.focus();}
+  body.append(mid,teamCol(m.teams[1],1,m));w.appendChild(body);if(m.chat)w.appendChild(chatPanel(m));const focused=document.activeElement;o.replaceChildren(w);if(focused&&chatBox?.contains(focused))focused.focus({preventScroll:true});
+  o.scrollTop=keepTop;const lg=chatBox?.querySelector('.mm-chat-log');if(lg&&keepLog)lg.scrollTop=keepLog.stick?lg.scrollHeight:keepLog.top;}
  function connect(m){if(!m.server?.address)return;connecting=m.id;
   // a start that never got going (game files, PAC, closed at once): Connect again after 30 s
   setTimeout(()=>{if(connecting===m.id&&!x.gameRunning?.()){connecting='';paintLobby();}},30000);
