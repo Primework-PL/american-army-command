@@ -3,6 +3,13 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-09 [PC] 05:45: DEPLOYED (owner "wgraj launcher"): loading band 72cdf11 + launcher layout 12be987
+
+Live blobs were exactly 12be987~1 for all 9 files (nobody deployed newer). From git show HEAD (LF): launcher.html,
+launcher/app.css, launcher/launcher.js, launcher/i18n/{cs,de,es,fr,hr,nl}.json, aac:aac 644, md5 checked on the VDS.
+Backup /root/backup-launcher-20261109-044240. Static files, no restart. HTTPS 200; live page loads in Electron at
+390x844 and 1920x1080 without console errors (#dlMap and #hubDock present). Not yet seen on a real join.
+
 ## 2026-11-09 [PC] 05:40: browser / phone map loading band done (72cdf11), NOT deployed; native part planned
 
 - 72cdf11: the join loading view is a bottom band over the map picture (reference urban-assault-3.jpg): map name, mode
