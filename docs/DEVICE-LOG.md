@@ -3,6 +3,24 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-09 [PC] 03:35: DEPLOYED (owner "tak"): menu music, match track + lobby server-setup card, chat fixes, DM weapons, Set honor, package
+
+Owner: "tak ale gdy znajdzie juz mecz i pojawi sie connect to juz wylacz i daj tez gdzies komunikat i kolko ladowania ...
+z informacja o tym ze konfiguruje sie serwer z lokacja w Polsce bo zawsze musi pokazywac lokacje". 61614a1: lobby card
+(spinner, "Configuring the match server", elapsed, location with flag via regionLine, steps) until the server is ready,
+then Connect + location; match track loops from Match found until Connect; menu music off for the whole match.
+Research (FACEIT docs: server notifies ready -> players told to connect; room shows Connect / Copy IP; location shown).
+Deploy (HEAD 61614a1, LF blobs; live blobs == 6d64ea7^ except package.json (7f03d4c) and AAOScore.uc (ee5376e), both older):
+- static launcher (17 files) at 02:29, backup /root/backup-launcher-20261109-022956; HTTPS 200 for the new files.
+- /root/deploy-backend.sh (waits for 0 players; there were none at 02:30): admin.py, stats_api.py, admin/*, ffa-mode.mjs,
+  tests, package.json, AAOScore.uc (backup /root/backup-backend-20261109-023012); package 22261d60... via
+  deploy-ingame-ui.sh (backup /root/backup-ingame-ui-20261109-023012); aac-safe-restart aac-launcher: all 4 listed 02:32.
+- Checks: files.json AAO285UI.u 24781395; DM "AddMutator AAOBootstrap ok", "max players 16 -> 24"; no launcher errors;
+  POST /api/admin/player/<n>/honor without a session -> 403 (route exists); Mirkob still 62.
+- Tests on the staged copy: matchmaking-ui (94 texts), ffa-weapons, launcher-keys, touch-controls, offline-files,
+  test-admin, honor-override, matchmaking, accounts PASS.
+- NOT seen yet in a real client: the DM Weapon class first / pick = join, the lobby setup card in a real match, the music.
+
 ## 2026-11-09 [PC] 03:40: lobby chat ban dialog + scrollbars fixed (11e189a) - NOT deployed
 
 Owner: "czat w poczekalni, w banowaniu jest zbugowany i jest jakis scroll przypiety do gory". Reproduced in the dev app

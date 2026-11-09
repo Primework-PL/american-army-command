@@ -223,6 +223,9 @@ ranking clan column) - PC please check.
 
 ## PC
 
+**9 Nov 03:35:** owner "tak" -> everything waiting was DEPLOYED (DEVICE-LOG [PC] 03:35); lobby server-setup card + match
+music until Connect added and deployed with it. Next: owner's check in game (DM join, ranked lobby, music, Set honor).
+
 **9 Nov 02:55-03:10 (owner):** "daj honor 62 graczowi mirkob" - DONE live (SSG). "funkcja z ustawianiem honoru z panelu
 admina" - done in 02fc291, WAITING for deploy OK (launcher restart, can share the DM package restart).
 
