@@ -226,7 +226,8 @@ ranking clan column) - PC please check.
 **9 Nov 07:00 (owner):** "Downloads\scott-buckley-legionnaire.mp3 jednak wstaw ta muzyke do launchera". Plan: replace the
 signed-in launcher track (hub, launcher-main.mp3) with "Legionnaire (2022 Remaster)" by Scott Buckley, CC BY 4.0
 (verified on scottbuckley.com.au): loop over the whole decoded file; credit in Help + the speaker tooltip (8 languages);
-sign-in screen track unchanged; deploy = static files on the owner's OK. Status: started.
+sign-in screen track unchanged; deploy = static files on the owner's OK. Status 07:15: done in ff6e625 (DEVICE-LOG [PC] 07:15),
+WAITING for the owner's "wgraj" together with the Edit profile avatar fix (6a5b3cc).
 
 **9 Nov 06:40 (owner, itch.io):** "plik ... wrzucic na itch.io ... launcher mial jeden link ... jak zmiana w launcherze to
 launcher poprosi zeby sie zaktualizowac ... linki nie traktowane jako niebezpieczne ... jedziemy". Owner created the draft

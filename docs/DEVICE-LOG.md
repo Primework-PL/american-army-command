@@ -3,6 +3,17 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-09 [PC] 07:15: launcher music = "Legionnaire" by Scott Buckley (ff6e625) - NOT deployed
+
+Owner: "Downloads\scott-buckley-legionnaire.mp3 jednak wstaw ta muzyke do launchera". File: "Legionnaire (2022 Remaster)",
+LAME 320 kbps CBR, 187.074 s, 7.5 MB (md5 87ca44f2). Licence CC BY 4.0, checked on scottbuckley.com.au/library/legionnaire
+(credit "'Legionnaire' by Scott Buckley - released under CC-BY 4.0. www.scottbuckley.com.au"). Done: hub track (signed in)
+= assets/audio/launcher-legionnaire.mp3, whole decoded file loops (33 ms + 120 ms silence at the join, Chrome decode
+checked); sign-in screen keeps menu-army.mp3; launcher-main.mp3 kept. Credit: Help window footer (links to the track
+page and the licence; "Launcher music" in 8 languages) + the speaker tooltip in the app. Music still plays only in the
+Windows app (menuOn). Deploy = static files (launcher.html, launcher.js, menu-music.mjs, app.css, i18n, the mp3), no
+restart; together with the avatar fix below, on the owner's OK.
+
 ## 2026-11-09 [PC] 06:50: avatar in Edit profile fixed (in 6a5b3cc) - NOT deployed; in-game avatars are not wired
 
 Owner: "nie dziala zmiana avatara z edit profile ... jak ktos kliknie na czyjs profil to musi mu sie jego avatar pokazac,
