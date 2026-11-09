@@ -3,6 +3,19 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-09 [PC] 06:35: bots took over from the idle bots session: visible, now fight everyone, strafe/lean, respawn fixes (Dev only)
+
+- Owner 06:10 'nie ma botow': with AAC_BOTS_NEAR=1 + distance log the owner saw them and killed 8 -> they were there, just
+  standing far away. Score -320 = teamkills (bot cards on Teams[0]) -> cards on Teams[1].
+- 5e5bc74 AAOBotController: own sight/hearing for every pawn (stock NPC sight reports humans only) -> SetDesiredTarget,
+  side steps facing the enemy every 1.8-4.5 s, crouch, lean; unstick after 1.2 s without progress. bot-brain: humans
+  preferred by 500 instead of 2000 units.
+- 5ddd2fc respawn: AAOBotStart spawn retried at 5 offsets, JS retry 0.6 s instead of 10 s; card bDead cleared (score
+  table showed respawned bots as dead, 'Alive 2 / 6').
+- Dev: /opt/aac/devbots/ip raw-files/System/AAOBots.u (20645 B) + files-extra.json size (a stale size there crashed the
+  server: GObjBeginLoadCount), bots.mjs, bot-brain.mjs; transient unit with AAC_BOTS_NEAR=1. Not on live DM. Not yet seen
+  in game.
+
 ## 2026-11-09 07:50 [PC] itch.io page: aao285.itch.io/aao285-launcher
 - Owner: one stable download link on itch.io, launcher keeps updating itself. Page made by the owner (Draft, $0 or donate).
 - Builds pushed with butler (tools/itch_push.py: takes what latest.json points to, SHA-256 checked): windows 0.3.8
