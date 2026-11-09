@@ -3,6 +3,14 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-09 [PC] 06:15: Safari 26 bottom band fix (4f5e400) - LIVE
+
+Owner: still not filled to the bottom on iPhone 15 Pro Max. Client reports: Safari 26.6.1 (UA iPhone OS 18_7, Version/26.6.1).
+Safari 26 draws the page under its floating bottom bar while fixed elements end above it. 4f5e400: island colour continues
+240 px below its edge (::after), html background #111316 while the menu shows (html:has(body.hub)), #bg height 100lvh.
+Deployed from the git blob (live was d7ffc28's), backup /root/backup-launcher-20261109-051243, no restart. Not seen on the
+iPhone yet; if still wrong: ask whether Safari or the home-screen icon and get a full screenshot.
+
 ## 2026-11-09 [PC] 06:05: phones: island to the bottom edge, Discord next to the flag (d7ffc28) - LIVE
 
 Owner (iPhone screenshot 05:00): "wypelnij caly ekran od dolu bo jest jakas wolna przestrzen ... dostosuj pod wszystkie
