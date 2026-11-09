@@ -3,6 +3,23 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-09 [PC] 05:15: bots have a brain and RUN on Dev (learned map + AAOBotController), not on live
+
+Owner: bots listed but "fizycznie ich nie ma"; "maja sie respawnowac losowo, strzelac do siebie, chodzic, zapamietywac
+sciezki innych graczy"; "o to chodzi, chcialem zebys mu zrobil mozg". Remember server password: 50bc446 LIVE (launcher).
+- The bots were there (visible when they stood at the spawn) but stood still far away: no nav on Urban_Assault.
+- bot-brain.mjs: map learned from the players' walked spots (ffa-spots-<map>.json; 256-unit grid, neighbouring cells with
+  < 72 units height difference = walkable): UA 312 spots, 678 links, 12 parts (2 big). A* route; each bot hunts the
+  nearest pawn (player or bot) or patrols its own part; spawns only in the big parts (isolated roof cells had no route).
+- AAOBotController extends NPCGruntController (game AI sight / hearing / shooting kept): the brain writes MoveGoal +
+  MoveSerial, the controller runs there with the engine's MoveTo and returns to SearchForTarget; with an enemy the brain
+  does not interfere. FOUND: NPCGruntController never sets the pawn's fNPC_Speed (only AgentController does) -> 0 = the
+  pawn never moves even with MoveTo / acceleration 2048; RunSpeed 300 -> runs at GroundSpeed 220. AAOBots.u 10326 B.
+- Dev 04:14 UTC: Bober 220 u/s along its route, Ruble moving; Marshal / Apollo / Gunman stuck (roof spots, links through
+  walls / edges). NOT yet seen: bot-vs-bot or bot-vs-player fights ("enemy no" with nobody near), hearing, leaning.
+- Next: stuck handling (drop bad links the bots fail on = the map learns), roof/stairs, combat check with the owner,
+  score kept across deaths, then live DM (AAC_BOTS=5 + AAOBots.u in the game root, server only).
+
 ## 2026-11-09 [PC] 06:15: Safari 26 bottom band fix (4f5e400) - LIVE
 
 Owner: still not filled to the bottom on iPhone 15 Pro Max. Client reports: Safari 26.6.1 (UA iPhone OS 18_7, Version/26.6.1).

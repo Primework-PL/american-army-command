@@ -10,4 +10,5 @@ defaultproperties
 	bNoDelete=False
 	RemoteRole=ROLE_None
 	bEnabled=True
+	ControllerClass=Class'AAOBotController'
 }

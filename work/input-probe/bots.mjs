@@ -6,7 +6,7 @@
 // NPCPlayerStart.CreateNPC (controller + armed pawn, team 2 = enemy of every player).
 // Next steps: movement from the map learned from players (walked spots / trails), hearing, leaning, aim like a human.
 export const botsOn = (env = process.env) => env.AAC_FFA === '1' && Number(env.AAC_BOTS || 0) > 0;
-import fs from 'node:fs';import path from 'node:path';
+import fs from 'node:fs';import path from 'node:path';import {createBrain} from './bot-brain.mjs';
 export function createBots({ getSession, levelObject = () => true, log = () => {}, count = Number(process.env.AAC_BOTS || 0), mapName = () => '', spotsDir = process.env.AAC_FFA_SPOTS_DIR || '' }) {
   let next = 0, game = 0, mut = 0, lastError = '', lastState = '', made = 0, failures = 0;
   const bots = new Map(); // controller address -> {since, pawn, name}
@@ -17,7 +17,8 @@ export function createBots({ getSession, levelObject = () => true, log = () => {
   const dist2 = (a, b) => (a.X - b.X) ** 2 + (a.Y - b.Y) ** 2 + (a.Z - b.Z) ** 2;
   // AAC_BOTS_NEAR=1 (Dev tests): the bot appears 600-900 units from a living player instead of far away
   const near = process.env.AAC_BOTS_NEAR === '1';
-  let reportAt = 0;
+  let reportAt = 0, steerAt = 0, steerErr = '';
+  const brain = createBrain({ log });
   // owner, 9 Nov 2026: "maja sie respawnowac losowo tak jak kazdy": candidate spots = where real players walked on this map
   // (ffa-mode.mjs records them, <spotsDir>/ffa-spots-<map>.json) plus the player starts; the bot appears at one of the
   // spots farthest from every living pawn (players and bots), a little random among the best ones.
@@ -30,7 +31,7 @@ export function createBots({ getSession, levelObject = () => true, log = () => {
     const pawns = s.liveObjects('Pawn', ['bDeleteMe']).filter(levelObject).map(p => s.readObject(p.address, ['Location', 'Health'])).filter(v => v.Location && v.Health > 0).map(v => v.Location);
     if (near && !bots.size) { const humans = s.liveObjects('HumanController', ['bDeleteMe']).filter(levelObject).map(c => s.readObject(c.address, ['Pawn']).Pawn).filter(Boolean).map(p => s.readObject(p, ['Location', 'Health'])).filter(v => v.Location && v.Health > 0).map(v => v.Location);
       if (!humans.length) return null; const p = humans[0]; const ok = starts.filter(v => dist2(p, v) > 300 ** 2).sort((a, b) => dist2(p, a) - dist2(p, b)); return ok[0] || null; }
-    loadWalked(Date.now()); const cands = walked.length >= 20 ? walked.concat(starts) : starts;
+    loadWalked(Date.now()); brain.setMap(walkedMap, walked); const learned = brain.spawnSpots(); const cands = learned.length >= 20 ? learned : starts;
     const ranked = cands.map(v => ({ v, d: pawns.length ? Math.min(...pawns.map(p => dist2(p, v))) : Math.random() })).sort((a, b) => b.d - a.d);
     const top = ranked.slice(0, Math.max(1, Math.ceil(ranked.length / 10)));
     return top[Math.floor(Math.random() * top.length)].v;
@@ -38,6 +39,14 @@ export function createBots({ getSession, levelObject = () => true, log = () => {
   return {
     state: () => ({ count, alive: bots.size, made, failures, lastError }),
     tick(now = Date.now()) {
+      // the brain: every ~100 ms the bots move on the map learned from players (bot-brain.mjs)
+      if (bots.size && now >= steerAt) { steerAt = now + 100; const s0 = getSession();
+        if (s0) try { loadWalked(now); brain.setMap(walkedMap, walked);
+          const pawns = [];
+          for (const c of s0.liveObjects('HumanController', ['bDeleteMe']).filter(levelObject)) { const p = s0.readObject(c.address, ['Pawn']).Pawn; if (!p) continue; const v = s0.readObject(p, ['Location', 'Health']); if (v.Location && v.Health > 0) pawns.push({ ctrl: c.address, pawn: p, loc: v.Location, isBot: false }); }
+          for (const [c, b] of bots) { const p = s0.readObject(c, ['Pawn']).Pawn; if (!p) continue; const v = s0.readObject(p, ['Location', 'Health']); if (v.Location && v.Health > 0) pawns.push({ ctrl: c, pawn: p, loc: v.Location, isBot: true }); }
+          brain.steer(s0, [...bots.keys()].map(c => ({ ctrl: c })), pawns, now); steerErr = '';
+        } catch (e) { if (e.message !== steerErr) { steerErr = e.message; log('bots: brain ' + e.message); } steerAt = now + 2000; } }
       if (now < next) return; next = now + 2000; const s = getSession(); if (!s) return;
       try {
         const g = s.liveObjects('GameInfo', []).find(levelObject); if (!g) return;
@@ -52,7 +61,7 @@ export function createBots({ getSession, levelObject = () => true, log = () => {
         if (!mut) { const m = s.liveObjects('AAOBots', []).find(levelObject); if (!m) { if (!failures++) log('bots: AAOBots mutator not found'); return; } mut = m.address; }
         // forget bots whose pawn is gone (dead: the stock NPC does not respawn)
         for (const [c, b] of bots) { const v = s.readObject(c, ['Pawn', 'bDeleteMe']); const p = v.Pawn ? s.readObject(v.Pawn, ['Health']) : null;
-          if (v.bDeleteMe || !v.Pawn || !(p?.Health > 0)) { bots.delete(c); log('bots: ' + b.name + ' down after ' + Math.round((now - b.since) / 1000) + ' s'); } }
+          if (v.bDeleteMe || !v.Pawn || !(p?.Health > 0)) { bots.delete(c); brain.forget(c); log('bots: ' + b.name + ' down after ' + Math.round((now - b.since) / 1000) + ' s'); } }
         // every 10 s: where each bot is and what it does (Dev diagnosis: the owner could not see the first bot)
         if (now >= reportAt) { reportAt = now + 10000;
           { const gri = s.liveObjects('GameReplicationInfo', []).find(levelObject); const arr = gri ? s.readObject(gri.address, ['PRIArray']).PRIArray : null;
@@ -60,7 +69,10 @@ export function createBots({ getSession, levelObject = () => true, log = () => {
             log('bots: cards ' + cards.join(', ') + ' | GRI.PRIArray ' + (Array.isArray(arr) ? arr.length : typeof arr)); }
           for (const [c] of bots) { const v = s.readObject(c, ['Pawn', '$state', 'Enemy']); if (!v.Pawn) continue;
             const p = s.readObject(v.Pawn, ['Location', 'Health', 'Physics', 'bHidden', 'Weapon', 'DrawType', 'RemoteRole', 'bAlwaysRelevant', 'Velocity', '$state']);
-            log('bots: ' + (bots.get(c)?.name || c) + ' ctrl ' + (v.$state || '-') + ' enemy ' + (v.Enemy ? 'yes' : 'no') + ' | pawn ' + (p.$state || '-') + ' at ' + (p.Location ? [p.Location.X, p.Location.Y, p.Location.Z].map(Math.round).join(',') : '?') + ' hp ' + p.Health + ' phys ' + p.Physics + ' hidden ' + p.bHidden + ' draw ' + p.DrawType + ' role ' + p.RemoteRole + ' weapon ' + (p.Weapon ? 'yes' : 'no') + ' speed ' + (p.Velocity ? Math.round(Math.hypot(p.Velocity.X, p.Velocity.Y)) : '?')); } }
+            const mv = s.readObject(c, ['Destination', 'MoveTimer', 'MoveGoal', 'MoveSerial', 'DoneSerial']); const pp = s.readObject(v.Pawn, ['GroundSpeed', 'WalkingPct', 'bIsCrouched', 'bIsWalking', 'Acceleration', 'AccelRate', 'fNPC_Speed', 'fNPC_RunSpeed', 'fNPC_WalkSpeed']);
+            if (process.env.AAC_BOT_NPCSPEED) { const sp = Number(process.env.AAC_BOT_NPCSPEED); s.writeProperty(v.Pawn, 'fNPC_Speed', sp); s.writeProperty(v.Pawn, 'fNPC_RunSpeed', sp); }
+            log('bots:   move goal ' + (mv.MoveGoal ? [mv.MoveGoal.X, mv.MoveGoal.Y].map(Math.round).join(',') : '?') + ' dest ' + (mv.Destination ? [mv.Destination.X, mv.Destination.Y].map(Math.round).join(',') : '?') + ' timer ' + (mv.MoveTimer ?? '?') + ' serial ' + mv.MoveSerial + '/' + mv.DoneSerial + ' | ground ' + pp.GroundSpeed + ' walk% ' + pp.WalkingPct + ' crouch ' + pp.bIsCrouched + ' walking ' + pp.bIsWalking + ' accel ' + (pp.Acceleration ? Math.round(Math.hypot(pp.Acceleration.X, pp.Acceleration.Y)) : '?') + ' rate ' + pp.AccelRate + ' npcSpeed ' + pp.fNPC_Speed + '/' + pp.fNPC_RunSpeed + '/' + pp.fNPC_WalkSpeed);
+            log('bots: ' + (bots.get(c)?.name || c) + ' [' + (brain.state(c)?.mode || '-') + ' ' + (brain.state(c) ? brain.state(c).pi + '/' + brain.state(c).path.length : '') + '] ctrl ' + (v.$state || '-') + ' enemy ' + (v.Enemy ? 'yes' : 'no') + ' | pawn ' + (p.$state || '-') + ' at ' + (p.Location ? [p.Location.X, p.Location.Y, p.Location.Z].map(Math.round).join(',') : '?') + ' hp ' + p.Health + ' phys ' + p.Physics + ' hidden ' + p.bHidden + ' draw ' + p.DrawType + ' role ' + p.RemoteRole + ' weapon ' + (p.Weapon ? 'yes' : 'no') + ' speed ' + (p.Velocity ? Math.round(Math.hypot(p.Velocity.X, p.Velocity.Y)) : '?')); } }
         if (bots.size >= count) return;
         const at = spot(s); if (!at) { if (lastError !== 'no spot') { lastError = 'no spot'; log(near ? 'bots: waiting for a player to spawn next to' : 'bots: no player start on this map'); } return; }
         // "maja tez do siebie strzelac, bo to kazdy na kazdego": every bot its own NPC team (players are team 0)
