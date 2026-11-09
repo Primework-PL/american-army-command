@@ -30,6 +30,12 @@ aac-safe-restart pl1, pl2, dm-preview at 04:27 (all empty). Not on mm* (ranked: 
 (other PC session), not on the US node (PC1 has no key there: MAC / PC2 please add the same line to us1..us3 env).
 AAC_ADMIN_NO_PLAYER_FLAG=1 stays (only bAdmin, not bPlayerAdmin). Owner: join, check the ADMIN tag and e.g.
 `admin servertravel <map>` / map vote. Open: owner's "[Staff AAO285]" tag before his name (where he sees "[US Army]").
+- Chat tag (owner: in the game chat): the CLIENT builds it in AGP.HumanController.TeamMessage (aao285-ucc dis, scratchpad
+  dis-TeamMessage.txt): sender PRI.bAdmin -> "[Admin]" (blue), same team -> "[US Army]", else "[Enemy]"; literal
+  strings in AGP.u. So with auto-admin the owner's lines read "[Admin] zibi" with priority already. "[Staff AAO285]"
+  would need client code: a HumanController subclass in AAO285UI.u (AAOGame.PlayerControllerClassName) overriding
+  TeamMessage - risky (the 6 Nov Score package broke weapons), needs a Dev test in browser + native; not started,
+  waits for the owner's choice.
 
 ## 2026-11-09 [PC] 05:00: map loading screen research: who draws what (native), plan
 
