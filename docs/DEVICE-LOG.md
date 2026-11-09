@@ -3,6 +3,18 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-09 [PC] 04:15: mobile "The game stopped" = stale AAO285UI.u pages after the package deploy; fix d940f95 LIVE
+
+Owner: iPhone screenshot "The game stopped", a friend too. outputs/browser-init-65462876-....json (02:58, iPhone iOS 18.7,
+joining Deathmatch 10.88.0.1): "[store] System/AAO285UI.u changed on the server, dropped 23 pages" mid-load, then
+Assertion failed: GObjBeginLoadCount==0 / DataCount>=sizeof(UObject) (UnObj.cpp) -> FAIL live-stopped "Null callback".
+browser-init-5b5fa704-....json: the same FAIL at 02:30, i.e. during the package swap (deploy-ingame-ui 02:30:12): pages
+of one file version stored under the other's ETag. The store's ETag check ran in the background (page-fetch-worker
+verify) after the engine had already read old pages. Those pages are dropped now, so a second try should work.
+Fix d940f95 (gpu-init-worker.mjs, live 03:1x, backup /root/gpu-init-worker.mjs.bak-*): System/AAO*.u get one HEAD
+(no-cache) before the engine starts; a different ETag drops their old pages first. HEAD and ranged GET give the same
+ETag (checked). Not yet confirmed on a phone. Next package deploys: this check covers browser players.
+
 ## 2026-11-09 [PC] 04:00: music set LIVE (dee125f) + ready check 30 s; desktop app shows an OLD launcher (nginx /); loading screen research
 
 - Music: sign-in screen Army (Windows app), signed in launcher-main.mp3 (owner's awesome_music_army_main.wav, 92.000 s,
