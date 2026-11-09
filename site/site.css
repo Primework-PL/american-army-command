@@ -346,15 +346,11 @@ body.scrolled .pblur{opacity:var(--sc,1)}
 .dl-sha{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:12px 0 0;font-size:12px;color:var(--aac-text-2)}
 .dl-sha dt{color:var(--aac-muted)}.dl-sha dd{margin:0;overflow-wrap:anywhere}
 .dl-faq details[hidden]{display:none}
-.dl-itch{display:flex;align-items:center;gap:20px 36px;flex-wrap:wrap;margin-top:16px;padding:clamp(20px,3vw,30px)}
-.dl-itch-txt{flex:1 1 420px;min-width:0}
-.dl-itch .dl-h{margin:6px 0 8px}.dl-itch .dl-lead{margin:0 0 12px;font-size:15px}
-.dl-itch-list{list-style:none;margin:0;padding:0;display:grid;gap:7px}
-.dl-itch-list li{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.45;color:var(--aac-text-2)}
-.dl-itch-list svg{flex:none;width:18px;height:18px;margin-top:1px;color:var(--aac-gold)}
-.dl-itch-btn{flex:0 0 auto;min-width:240px;justify-content:space-between;gap:16px}
-.dl-sha dd a{color:var(--aac-gold-text);font-family:var(--aac-font-body);white-space:nowrap}
-@media (max-width:560px){.dl-itch-btn{width:100%;min-width:0}}
+.dl-mirror{flex:1 1 100%;display:flex;align-items:center;gap:14px;margin:0;padding-top:18px;border-top:1px solid rgba(255,255,255,.07);font-size:14px;color:var(--aac-text-2)}
+.dl-mirror a{flex:none;display:inline-flex;border-radius:8px;transition:transform .15s,box-shadow .15s}
+.dl-mirror a:hover{transform:translateY(-1px);box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.dl-mirror img{display:block;height:46px;width:auto}
+@media (max-width:560px){.dl-mirror{flex-direction:column;align-items:flex-start}}
 
 @media (max-width:560px){.dl-grid{grid-template-columns:1fr}.dl-main .btn-play{min-width:0;width:100%;font-size:22px}.dl-sha{grid-template-columns:1fr}}
 

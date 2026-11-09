@@ -3,7 +3,13 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
-## 2026-11-09 09:10 [PC] aao285.gg/downloads: "Also on itch.io" block, FAQ "Is the launcher safe?", VirusTotal links (LIVE)
+## 2026-11-09 09:40 [PC] aao285.gg/downloads: itch.io block replaced by the official "Available on itch.io" badge line
+- Owner: "te linki trzeba jakos madrze upchac", no VirusTotal for now (he scans the files himself and reports the result).
+  Now: one line inside the main download card (official badge from itch.io/press-kit, hosted in assets/img/itch, no
+  hotlink) + "The same launcher is also on itch.io. It updates itself either way." (8 languages); FAQ q5 without
+  VirusTotal; VirusTotal links removed. Wording says "same programs", not "same files" (itch repacks the Win/Mac zips).
+
+## 2026-11-09 09:10 [PC] aao285.gg/downloads: "Also on itch.io" block, FAQ "Is the launcher safe?", VirusTotal links (LIVE, replaced 09:40)
 - Owner: link the itch.io page on our site and tell people the file is checked and virus-free.
 - Wording kept to verifiable facts (itch.io gives no virus guarantee): same programs (SHA-256), hosted by an independent
   store too, check any file on VirusTotal. FAQ q5 explains the SmartScreen / Gatekeeper warning = missing signature.

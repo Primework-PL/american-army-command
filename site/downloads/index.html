@@ -34,7 +34,7 @@
 <meta name="theme-color" content="#0b0c0e">
 <link rel="stylesheet" href="/assets/fonts.css">
 <link rel="stylesheet" href="/assets/tokens.css?v=202611031039">
-<link rel="stylesheet" href="/site.css?v=202611090900">
+<link rel="stylesheet" href="/site.css?v=202611091000">
 </head>
 <body class="scrolled legal-page dl-page">
 <div class="photo" aria-hidden="true"></div>
@@ -71,24 +71,13 @@
       <div><p class="dl-main-for" id="dlMainFor">Windows</p><p class="dl-meta mono" id="dlMainMeta">0.3.4 · 117 MB · ZIP</p></div></div>
     <a class="btn btn-play" id="dlMainBtn" href="https://aao285.gg/downloads/AAO285-Launcher.zip" data-t="download">Download</a>
     <p class="dl-alt" id="dlMainAlt" hidden></p>
+    <p class="dl-mirror"><a href="https://aao285.itch.io/aao285-launcher" target="_blank" rel="noopener" aria-label="AAO285 on itch.io"><img src="/assets/img/itch/badge-color.svg" alt="Available on itch.io" width="148" height="46"></a><span data-t="itchAlso">The same launcher is also on itch.io. It updates itself either way.</span></p>
   </section>
   <!-- Windows XP to 8: old browsers there (Firefox 52, Chrome 49) cannot run download.js, so this plain script puts the
        Classic launcher on the big button first; download.js does the same where it runs. -->
   <script>(function(){if(!/Windows NT (5\.|6\.[0-3])/.test(navigator.userAgent))return;var b=document.getElementById("dlMainBtn"),f=document.getElementById("dlMainFor"),m=document.getElementById("dlMainMeta"),c=document.querySelector(".dl-card[data-os=xp]");
    b.href="https://aao285.gg/downloads/AAO285-Launcher.zip";f.innerHTML="Windows XP – 8";m.innerHTML="Launcher Classic 0.2.0 · 896 KB · ZIP";if(c)c.className+=" is-you";})();</script>
 
-  <!-- itch.io mirror (owner, 9 Nov 2026): the same launcher on aao285.itch.io/aao285-launcher, filled by tools/itch_push.py
-       from latest.json. Only verifiable claims here: same programs (SHA-256), independent host, VirusTotal per file. -->
-  <section class="glass dl-itch">
-    <div class="dl-itch-txt"><p class="eyebrow" data-t="itchEyebrow">Also on itch.io</p><h2 class="dl-h" data-t="itchTitle">Download from itch.io</h2>
-      <p class="dl-lead" data-t="itchLead">The same launcher is on itch.io, the well-known store for independent games: one link that never changes, and the launcher still updates itself.</p>
-      <ul class="dl-itch-list">
-        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></svg><span data-t="itchP1">Exactly the same programs as on this page: the SHA-256 below matches</span></li>
-        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></svg><span data-t="itchP2">Hosted by an independent store as well, not only by us</span></li>
-        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></svg><span data-t="itchP3">Check any file yourself on VirusTotal, about 70 antivirus engines in one scan</span></li>
-      </ul></div>
-    <a class="btn btn-outline dl-itch-btn" href="https://aao285.itch.io/aao285-launcher" target="_blank" rel="noopener"><span data-t="itchBtn">Open on itch.io</span><span class="dl-v mono">aao285.itch.io</span></a>
-  </section>
 
   <h2 class="dl-h" data-t="all">All platforms</h2>
   <div class="dl-grid">
@@ -144,7 +133,7 @@
     <details><summary data-t="q1">Is AAO285 free?</summary><p data-t="a1">Yes. The launcher, the game and the servers are free.</p></details>
     <details><summary data-t="q2">Do I have to download anything?</summary><p data-t="a2">No. You can also play at play.aao285.gg in your browser. The launcher runs the same game in its own window, full screen, and opens server links from aao285.gg.</p></details>
     <details><summary data-t="q3">Which account do I use?</summary><p data-t="a3">Your AAO285 account. You can create one for free in the launcher or at play.aao285.gg.</p></details>
-    <details><summary data-t="q5">Is the launcher safe?</summary><p data-t="a5">The download contains only the AAO285 launcher, the same files here and on itch.io. Windows and macOS may show a warning the first time because the launcher is not code-signed yet (that needs a paid certificate): the warning is about the missing signature, not about a virus. You can check every file yourself: the SHA-256 and a VirusTotal link are under &quot;How do I check the file?&quot;.</p></details>
+    <details><summary data-t="q5">Is the launcher safe?</summary><p data-t="a5">The download contains only the AAO285 launcher, the same programs here and on itch.io. Windows and macOS may show a warning the first time because the launcher is not code-signed yet (that needs a paid certificate): the warning is about the missing signature, not about a virus. You can check every file yourself with the SHA-256 under &quot;How do I check the file?&quot;.</p></details>
     <details><summary data-t="q4">How do I check the file?</summary><p><span data-t="a4">Compare the SHA-256 of the downloaded file with the one below.</span></p><dl class="dl-sha mono" id="dlSha"></dl></details>
   </section>
 </main>
@@ -155,6 +144,6 @@
 </footer>
 <script src="/lang.js?v=202611032350" defer></script>
 <script src="/footer.js?v=202611052100" defer></script>
-<script src="/downloads/download.js?v=202611090900" defer></script>
+<script src="/downloads/download.js?v=202611091000" defer></script>
 </body>
 </html>
