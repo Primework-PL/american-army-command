@@ -9,6 +9,14 @@ History belongs in DEVICE-LOG; this file is only "where are we right now" so a c
 
 ## MAC
 
+**9 Nov 07:35 (owner -> MAC, handed over from PC):** Score table v2 on Public as a trial: like the old AA table (screenshot
+2026-11-05 10_59_20) - gold/yellow borders, columns split into sections with their own lines ("jak w excelu"), but
+refreshed so it feels like v2. PC started it: commit 4cd37d5 (AAOScore.uc: GridLook() = classic only, not DM/Co-op;
+separate header cells with a gold edge, gold column lines through the rows, faint row lines, gold frame round the
+list). Compiles (0 errors), NOT looked at in a client, NOT deployed (VDS package still 24781395 B). MAC: check it in
+the local skin test, tune, then deploy-ingame-ui.sh + safe restart on the owner's OK.
+
+
 **8 Nov 20:30 (owner, live screens):** darker backdrop on Team/Map/Server info/Match stats/Help (as F1/F2), no double
 background, 24 slots, briefing lighter, scroll bar, original AA group icons (U.S. Army Active) + AAO285 logo for staff;
 F1/F2 untouched. Status 21:20: done + tested locally (1eb75d8, DEVICE-LOG [MAC] 21:20), owner 21:25 "jak zrobisz to dokoncz te coop bo musze wyjsc":
