@@ -223,6 +223,13 @@ ranking clan column) - PC please check.
 
 ## PC
 
+**9 Nov 01:20 (owner: "Army.wav zrob ta muzyke aby automatycznie sie wlaczala jak ktos odpali launcher ale tylko Launcher windows
+ten przegladarkowy nie i zeby byl glosniczek do wyciszania z suwaczkiem"):** menu music in the Windows desktop app only.
+Plan: Army.wav (Desktop, 68 s) -> compressed file in launcher/assets/audio; launcher/menu-music.mjs + speaker button with a
+volume slider in the top bar, shown only when window.aao285Desktop and platform win32 (browser launcher unchanged);
+autoplay on load (Electron allows it), loop, pause while the game runs, mute/volume saved per device. Deploy launcher files
+to the VDS (no desktop release needed). Status: in progress.
+
 **9 Nov 00:00 (owner "ok ok" to: 2 then 1):** (2) desktop 0.3.8 Windows (7ab9935: helper --mic-level, PTT key, Borderless
 flag fix): build NSIS + zip, update test over the installed app, upload, latest.json winVersion 0.3.8 required; (1) set the
 PC up to build AAO285UI.u (Python via winget + pip, game files from the manifest, aao285-ucc.exe from tools/aao285-ucc,
