@@ -223,6 +223,12 @@ ranking clan column) - PC please check.
 
 ## PC
 
+**9 Nov 02:15 (owner, Deathmatch):** "jezeli wchodzimy na deathmatcha, to od razu niech nam pokaze weapon class do wybrania
+broni i niech automatycznie wystartuje po wybraniu" + bug: the first player alone on DM can draw the AR, but once a second
+player joins, the newcomer spawns with no weapon and only the console command "AR" works (R, S nothing) - "zeby kazdy mogl
+sobie wyjac jaka bron chce". Plan: read ffa-mode.mjs / aa-server.mjs / AAOScore weapon-class flow, find why the 2nd
+player gets no loadout, fix; open Weapon class on join and spawn right after the pick. Status: investigating.
+
 **9 Nov 01:20 (owner: "Army.wav zrob ta muzyke aby automatycznie sie wlaczala jak ktos odpali launcher ale tylko Launcher windows
 ten przegladarkowy nie i zeby byl glosniczek do wyciszania z suwaczkiem"):** menu music in the Windows desktop app only.
 Plan: Army.wav (Desktop, 68 s) -> compressed file in launcher/assets/audio; launcher/menu-music.mjs + speaker button with a
