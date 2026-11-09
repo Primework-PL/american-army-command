@@ -44,7 +44,7 @@ s=mm.join_queue(U['Alpha'],'1v1');assert s['status']=='queued' and s['queue']['m
 raises(409,mm.join_queue,U['Alpha'],'1v1')
 raises(400,mm.join_queue,U['Bravo'],'2v2')
 clock.t+=5;s=mm.join_queue(U['Bravo'],'1v1');assert s['status']=='ready',s['status']
-rid=s['ready']['id'];assert s['ready']['total']==2 and s['ready']['seconds']==20
+rid=s['ready']['id'];assert s['ready']['total']==2 and s['ready']['seconds']==30
 s=mm.accept(U['Alpha'],rid);assert s['ready']['accepted']==1 and s['ready']['me']
 s=mm.accept(U['Bravo'],rid,ok=False)                       # Bravo declines
 assert mm.state(U['Bravo'])['status']=='idle' and mm.state(U['Bravo'])['penalty']['reason']=='decline'
@@ -55,7 +55,7 @@ clock.t+=61;mm.join_queue(U['Bravo'],'1v1');rid=mm.state(U['Bravo'])['ready']['i
 assert mm.state(U['Bravo'])['penalty']['until']-clock.t==300
 # ready check timeout: the one who did not accept is penalised, the one who did is requeued
 mm.join_queue(U['Charlie'],'1v1');rid=mm.state(U['Charlie'])['ready']['id'];mm.accept(U['Charlie'],rid)
-clock.t+=21;mm.tick()
+clock.t+=31;mm.tick()
 assert mm.state(U['Alpha'])['penalty'] and mm.state(U['Charlie'])['status']=='queued'
 # --- full 1v1: accept, veto with auto-ban, allocation, result, Elo ---
 mm.join_queue(U['Delta'],'1v1');rid=mm.state(U['Delta'])['ready']['id']

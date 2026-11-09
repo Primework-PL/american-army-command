@@ -1,6 +1,6 @@
 """Ranked matchmaking for AAO285 (owner's request 2026-11-03, design in docs/COMPETITIVE-PLAN.md).
 
-Flow: queue (1v1, 4v4, 5v5; alone or as a party) -> match found -> ready check (20 s, everyone must accept) ->
+Flow: queue (1v1, 4v4, 5v5; alone or as a party) -> match found -> ready check (30 s, everyone must accept) ->
 lobby with map veto (captains ban in turns, one map left) -> a reserved game server is started for the match and
 locked (game password + roster) -> players connect from the launcher -> the game server reports the result ->
 Elo update, match record, season leaderboard.
@@ -62,7 +62,8 @@ POOLS={'1v1':['Urban_Assault','MOUT_McKenna','Tunnel','Insurgent_Camp','Pipeline
 START=1000;FLOOR=100;PLACEMENT=10
 # Visible level from MMR (FACEIT-like 1-10 scale, our own insignia): level n from LEVELS[n-1].
 LEVELS=(100,501,751,901,1051,1201,1351,1531,1751,2001)
-READY_SECONDS=int(os.environ.get('AAC_MM_READY_SECONDS') or 20)
+# 30 s to accept (owner, 9 Nov 2026: "daj 30 sekund na zaakceptowanie wszystkim graczom"; the match-found track is 30 s)
+READY_SECONDS=int(os.environ.get('AAC_MM_READY_SECONDS') or 30)
 BAN_SECONDS=int(os.environ.get('AAC_MM_BAN_SECONDS') or 15)
 CHAT_MAX_LEN,CHAT_KEEP,CHAT_MIN_GAP=300,80,1.0   # match chat: message length, messages kept per match, burst guard
 SERVER_WAIT=int(os.environ.get('AAC_MM_SERVER_WAIT') or 240)     # allocation -> server listed on the relay

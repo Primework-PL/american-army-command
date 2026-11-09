@@ -1,8 +1,9 @@
 // Ranked matchmaking in the launcher (matchmaking.py on the server, docs/COMPETITIVE-PLAN.md).
 // - Ranked page (#/ranked, hub menu "Ranked"): mode cards 1v1 / 4v4 / 5v5 with the player's level badge and Elo, Find
 //   match, the queue timer, the party panel (invite friends, invitations), level scale, recent ranked matches.
-// - Match found window over everything: big ACCEPT, 20 s countdown ring, one dot per player (accepted ones lit), and a
-//   the match-found track (assets/audio/match-found.mp3, owner's main.mp3, 9 Nov) at the music volume; the menu music ducks.
+// - Match found window over everything: big ACCEPT, 30 s countdown ring, one dot per player (accepted ones lit), and a
+//   the owner's match music (9 Nov): match-found.mp3 ("Arabian 2 Ident", 30 s ready check) then match-veto.mp3
+//   (main.mp3, looped while maps are banned and the server starts, until Connect); the launcher music ducks.
 // - Lobby: both teams with level, Elo, captain; the map pool as picture tiles; the captain whose turn it is bans by
 //   clicking (timer per turn, the server auto-bans when it runs out); then the server starts and Connect joins it with
 //   the match password. Results: victory / defeat, score, Elo change, players.
@@ -30,17 +31,20 @@ export function levelBadge(level,size=44,progress=null,label=''){const lv=level|
   chev+star+`<text x="24" y="${lv>=4&&lv<10?27.5:29}" text-anchor="middle" font-family="Barlow Condensed, Arial Narrow, sans-serif" font-weight="700" font-size="${lv?17:15}" fill="${lv?'#141619':'#c3cad1'}">${lv||'?'}</text>`;
  return s;}
 
-// Match-found music (owner, 9 Nov 2026: "main.mp3 a ta jak mecz znajdzie na matchmaking 1v1 4v4 5v5"): the owner's
-// track (28 s) plays from the start in every mode from Match found, looped, until Connect appears (syncMusic below). The file is fetched once when the player joins a queue, so it starts at once.
-const FOUND_SRC=new URL('assets/audio/match-found.mp3',import.meta.url).href;let foundBytes=null;
-const preloadFound=()=>{if(!foundBytes)foundBytes=fetch(FOUND_SRC).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.arrayBuffer();}).catch(e=>{foundBytes=null;throw e;});return foundBytes;};
+// Match music (owner, 9 Nov 2026): "Arabian 2 Ident ... ustaw na znalezienie meczu i daj 30 sekund na zaakceptowanie"
+// -> match-found.mp3 plays once during the 30 s ready check; "main.mp3 a to bedzie muzyczka jak beda banowane mapy i prosze
+// w petli" -> match-veto.mp3 loops from the map veto until Connect appears (syncMusic below). Both follow the top-bar
+// speaker (attach, menu-music.mjs). The files are fetched once when the player joins a queue, so they start at once.
+const MM_TRACKS={found:{src:new URL('assets/audio/match-found.mp3',import.meta.url).href,loop:false},veto:{src:new URL('assets/audio/match-veto.mp3',import.meta.url).href,loop:true}};
+const trackBytes={};
+const preloadTrack=k=>{if(!trackBytes[k])trackBytes[k]=fetch(MM_TRACKS[k].src).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.arrayBuffer();}).catch(e=>{trackBytes[k]=null;throw e;});return trackBytes[k];};
 // attach (menu-music.mjs): the track's gain follows the top-bar speaker (mute / slider) and the speaker shows meanwhile
-function countdownMusic(volume,attach){const AC=window.AudioContext||window.webkitAudioContext;if(!AC||volume<=0)return {stop(){}};
+function matchMusic(kind,volume,attach){const AC=window.AudioContext||window.webkitAudioContext;if(!AC||volume<=0)return {kind,stop(){}};
  const ac=new AC();const out=ac.createGain();out.gain.value=0;out.connect(ac.destination);let src=null,stopped=false,detach=null;
- preloadFound().then(b=>ac.decodeAudioData(b.slice(0))).then(buf=>{if(stopped)return;src=ac.createBufferSource();src.buffer=buf;src.loop=true;src.connect(out);
+ preloadTrack(kind).then(b=>ac.decodeAudioData(b.slice(0))).then(buf=>{if(stopped)return;src=ac.createBufferSource();src.buffer=buf;src.loop=MM_TRACKS[kind].loop;src.connect(out);
   const t=ac.currentTime+0.02;if(attach)detach=attach(ac,out,1.5*volume);else{out.gain.setValueAtTime(0,t);out.gain.linearRampToValueAtTime(0.6*volume,t+0.08);}src.start(t);
-  src.onended=()=>{if(!stopped)ac.close().catch(()=>{});};}).catch(e=>console.warn('[mm] match music',e.message));
- return {stop(){if(stopped)return;stopped=true;detach?.();const n=ac.currentTime;out.gain.cancelScheduledValues(n);out.gain.setValueAtTime(out.gain.value,n);out.gain.linearRampToValueAtTime(0,n+0.6);
+  src.onended=()=>{if(!stopped&&!src.loop){stopped=true;detach?.();ac.close().catch(()=>{});}};}).catch(e=>console.warn('[mm] match music',e.message));
+ return {kind,stop(){if(stopped)return;stopped=true;detach?.();const n=ac.currentTime;out.gain.cancelScheduledValues(n);out.gain.setValueAtTime(out.gain.value,n);out.gain.linearRampToValueAtTime(0,n+0.6);
   setTimeout(()=>{try{src?.stop();}catch{}ac.close().catch(()=>{});},700);}};}
 
 export function initMatchmaking(x){
@@ -61,7 +65,7 @@ export function initMatchmaking(x){
  async function poll(){if(polling)return;polling=true;clearTimeout(pollTimer);
   try{if(me()){st=await api('mm/state');paintAll();}else st=null;}catch{}finally{polling=false;}
   // idle, no party, no invitation and the tab hidden: every 30 s (a visible tab polls at once); a party member's queue
-  // can start without him (20 s to accept), so a party keeps 15 s
+  // can start without him (30 s to accept), so a party keeps 15 s
   const busy=st&&st.status!=='idle',calm=!busy&&document.hidden&&!st?.party&&!st?.invites?.length;
   pollTimer=setTimeout(poll,busy?1000:calm?30000:onPage?4000:15000);}
  async function act(path,body){try{st=await api('mm/'+path,body||{});paintAll();}catch(err){toast(err.status===429&&err.data?.penalty?t('mmCooldown',{t:mmss(err.data.penalty.until-Date.now()/1000)}):err.message);}
@@ -126,15 +130,16 @@ export function initMatchmaking(x){
 
  // --- match found / ready check ---------------------------------------------------------------------------------------
  function stopMusic(){music?.stop();music=null;}
- // Owner, 9 Nov 2026: "gdy znajdzie juz mecz i pojawi sie connect to juz wylacz": the match track starts with Match found,
- // goes on (looped) through the map veto and the server start, and stops when Connect appears (server ready) or the
- // match ends / is cancelled. The menu music stays off from Match found until the player is back to searching / idle.
+ // Owner, 9 Nov 2026: "gdy znajdzie juz mecz i pojawi sie connect to juz wylacz": Match found -> the found track (once,
+ // 30 s), map veto and server start -> the veto track (looped), Connect / match over -> silence. The launcher music stays
+ // off from Match found until the player is idle again.
  function syncMusic(){const r=st?.status==='ready'?st.ready:null,m=st?.status==='match'?st.match:null;
-  const want=!!r||!!(m&&!['finished','cancelled','void'].includes(m.status)&&!m.server?.ready);
-  if(want&&!music){music=countdownMusic(volume(),x.attachMusic);musicFor=r?'r'+r.id:'m'+m.id;}else if(!want&&music){stopMusic();musicFor='';}
+  const want=r?'found':(m&&!['finished','cancelled','void'].includes(m.status)&&!m.server?.ready)?'veto':'';
+  if(st?.status==='queued'||r)for(const k of Object.keys(MM_TRACKS))preloadTrack(k).catch(()=>{});
+  if(music&&music.kind!==want){stopMusic();musicFor='';}
+  if(want&&!music){music=matchMusic(want,volume(),x.attachMusic);musicFor=want;}
   x.duckMusic?.(!!(r||m));}
  function paintReady(){let o=$('#mmReady');const r=st?.status==='ready'?st.ready:null;
-  if(st?.status==='queued')preloadFound().catch(()=>{});
   if(!r){if(o)o.classList.add('hidden');return;}
   if(!o){o=el('div','overlay mm-ready-ov');o.id='mmReady';o.setAttribute('role','alertdialog');o.setAttribute('aria-modal','true');document.body.appendChild(o);}
   o.classList.remove('hidden');
