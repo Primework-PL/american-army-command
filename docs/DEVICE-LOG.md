@@ -3,6 +3,24 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-09 [PC] 06:50: avatar in Edit profile fixed (in 6a5b3cc) - NOT deployed; in-game avatars are not wired
+
+Owner: "nie dziala zmiana avatara z edit profile ... jak ktos kliknie na czyjs profil to musi mu sie jego avatar pokazac,
+akurat ten co mamy wszyscy jest domyslny dla wszystkich".
+- Found: the upload works server-side. nginx: POST /api/avatar 200 at 05:26:24 and 05:26:43; /api/me for the owner was
+  31.8 KB (with avatar) before, 31.8 KB after the 1st POST, 15.5 KB after the 2nd = avatar:null, i.e. Remove. Edit profile
+  never repainted its preview, said nothing and kept Remove disabled after an upload (only refreshMe ran), so it looked
+  broken; createImageBitmap errors (HEIC) were silent. DB: 47 accounts, only Mirkob has an avatar now, so "default for
+  everyone" is real data, not a display bug: /api/stats/player/<name> and /api/profile/<name> return the data URL, the
+  jacket / tracker lists paint it, aao285.gg CSP allows data: images (checked).
+- Fix (launcher.js + i18n, swept into the other session's commit 6a5b3cc "NOW: itch.io page"): preview at once, then
+  Saved + Remove enabled after the save, server errors shown, new text avatarUnreadable (8 languages). Checked locally
+  (throwaway account): preview, header, Saved, Remove, tracker + profile API carry the new avatar, HEIC -> message.
+- Game: AAOScore player card / Score rows draw class'AAOArt'.static.DrawDefaultAvatar always (OWNER-TASKS "dynamic
+  profile images not implemented"): account avatars never reach the engine. Needs a design (server-side resize to a
+  small fixed texture, delivery to browser + native clients, AAO285UI texture slot) - asked the owner.
+- Deploy = static launcher files only; waits for the owner's OK. The owner must upload his avatar again (it was removed).
+
 ## 2026-11-09 [PC] 06:30: iPhone Safari 26 bottom gap + 'The game stopped' cause (ee6df50) - LIVE
 
 Bug report #4 (owner, 05:10, iPhone 15 Pro Max, Safari 26.6.1): display 430x932, viewport 430x873, page ended ~94 pt
