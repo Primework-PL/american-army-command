@@ -3,6 +3,31 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-09 [PC] 06:10: map vote reworked + round countdown (5238124) - NOT deployed; pl1 crash loop fixed live
+
+Owner (voice): maplist shows nothing, no instructions, one player alone passed "votemap 1", wants a 3-2-1 / Round started
+countdown in the flag colours after the Mission Preparation Period.
+- LIVE incident 04:52-04:54: the solo vote picked Army_Raid; pl1 travelled, "Can't find file 'Army_Raid'", crashed and
+  restarted 10x (saved pl1.json map). Fixed by hand: pl1.json map -> Urban_Assault (backup /root/pl1.json.bak-armyraid-*),
+  restart, listed 04:54:46. 11 vote maps have preload lists but no file on the VDS (Army_Raid, BigRoom, Breakdown, Bunker,
+  Capitol_Building_Maccam912, Depot_Cruchot, GlassKillhouse, Insanity, Office_Ambush_Overburned, Pball, Residence26P:
+  the 7 Nov community maps, game-root step never done).
+- Causes found in the original scripts (aao285-ucc dis): AGP_ChatHandler.AllowsBroadcast adds each message's length to
+  SentText and refuses ALL chat once it reaches 200 until UpdateSentText clears it (game timer) -> the 2-3 long maplist
+  lines (plus a non-ASCII separator) vanished. "Beginning delayed start" = AGP_GameDeathMatch.StartMatch entering
+  DelayedMatchInProgress (the preparation period, iDelayedRoundStartTimeSeconds); co-op maps skip it.
+- Code 5238124: knownMaps only with the map file in the game root (raw-files/Maps; checked on the VDS: 22 of 33 stay, the
+  11 above drop); a missing saved start map falls back to the unit's map; SAY paced 140 chars / 1.1 s (AAC_SAY_BUDGET);
+  maplist 8 per page, ASCII lines <= 72; "map list" accepted; votemap / vote / !help explain; 2+ players needed, then
+  more than half; countdown 3 (red) 2 (white) 1 (blue) "ROUND STARTED - HOOAH!" from the log line + the real freeze
+  length, vote hint 2 s after the start (max every 5 min). Colours = engine ESC+RGB codes, NOT verified on screen
+  (AAC_CHAT_COLORS=0 sends plain text if they show as junk). test-map-vote PASS; full list 81/92 (same 11 Windows fails).
+- Not possible server-side: the native "Mission Preparation Period" HUD text itself (client HUD).
+- Seen: "Not allowing the kicking of zibi because that player is an admin." x73 bursts (03:36:24, 03:37:37) since
+  auto-admin: something native tries to kick him (TK / idle rules); harmless, not investigated yet.
+- Deploy = aa-server.mjs, server-control.mjs, map-vote.mjs + safe restart pl1, pl2, dm-preview (US node: MAC/PC2);
+  waits for the owner's "wgraj".
+
 ## 2026-11-09 [PC] 05:45: DEPLOYED (owner "wgraj launcher"): loading band 72cdf11 + launcher layout 12be987
 
 Live blobs were exactly 12be987~1 for all 9 files (nobody deployed newer). From git show HEAD (LF): launcher.html,
