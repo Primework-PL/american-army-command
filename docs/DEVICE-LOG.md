@@ -3,6 +3,15 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-09 [PC] 03:40: lobby chat ban dialog + scrollbars fixed (11e189a) - NOT deployed
+
+Owner: "czat w poczekalni, w banowaniu jest zbugowany i jest jakis scroll przypiety do gory". Reproduced in the dev app
+(local owner account, approved test player, staff card -> Ban): the ban itself works; the length row wrapped "Permanent"
+alone; the Windows app draws classic white scrollbars with arrows (side menu, chat log, dialogs; OverlayScrollbar is on
+only on Linux); the chat log stayed at the top after a window resize. Fix: 4 + 3 grid, html color-scheme dark + thin
+dark scrollbar-color, ResizeObserver keeps the log at the bottom. Launcher page files only (launcher.js, app.css):
+deploy together with the music files (DEVICE-LOG [PC] 02:00) from HEAD, not from /root/stage-music (older launcher.js).
+
 ## 2026-11-09 [PC] 03:20: ranked match #6 (1v1 Rummage, zibi vs Mirkob) cancelled - no Elo, no cooldown
 
 Owner: "anuluj to i nie dawaj zadnych punktow ujemnych ... niech bedzie cancelled i nie dawaj nam zadnych blokad czasowych".
