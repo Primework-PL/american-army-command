@@ -235,14 +235,17 @@ ranking clan column) - PC please check.
 
 ## PC
 
+**US node (for MAC / PC2, PC has no key):** staff auto-admin (AAC_STAFF_AUTO_ADMIN=1 in us1..us3 env) + map vote / countdown
+(aa-server.mjs, server-control.mjs, map-vote.mjs from main) are not on the US node yet.
+
 **9 Nov 07:45 (owner "3 ok" = plan avatars in the game):** plan written, docs/AVATARS-IN-GAME.md (c3bb758): pixels
 client-side into one AAO285UI texture slot (browser worker like AAOVoiceHud.MicLevel, native helper like --mic-level),
 spike -> package + browser on Dev -> native + desktop release. Owner 07:50 "start": spike running (texture layout,
 what makes D3D9Drv re-upload a changed mip, browser upload path). Spike DONE 08:20 (926c260, AVATARS-IN-GAME.md "Spike
 result"): feasible in browser and native. Owner "dalej": step 2 CODE DONE (AAOAvatars.uc + AvatarSlot 64x64 RGBA8, both
 cards in AAOScore.uc call Avatars().Draw, avatar-slot.mjs + session.setTexturePixels, test-avatars.mjs PASS, package
-compiles 25,608,691 B, slot = Format 5 64x64 1 mip). NOT seen in a client yet (PC has no skin-test kit): needs the MAC
-skin test or a Dev package, then owner OK. AAOScore.uc touched in 3 small places only (MAC Score v2 merges cleanly).
+compiles 25,608,691 B, slot = Format 5 64x64 1 mip). 12:55 SEEN WORKING in a local browser client (DEVICE-LOG [PC] 12:55): card shows the account picture.
+Waits for the owner's "wgraj" (package + avatar-slot.mjs/gpu-init-worker.mjs/test-core.mjs, restart incl. Dev Bots). AAOScore.uc touched in 3 small places only (MAC Score v2 merges cleanly).
 
 **9 Nov 06:15 (owner: bots 'nie ma botow na mapie ... po prostu ich nie ma'):** this session takes the bots over (the bots session
 is idle since 05:20). Server side the 5 NPC pawns exist (RemoteRole 2, hp 100), their controllers 'see' zibi
