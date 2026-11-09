@@ -223,6 +223,14 @@ ranking clan column) - PC please check.
 
 ## PC
 
+**9 Nov 03:30 (owner, Deathmatch bots):** "na deathmatch to beda boty AI inteligentne poruszajace sie jak prawdziwi gracze,
+ale tylko tutaj na deathmatch, dodaj ich 5" + "wybieram te kilka godzin pracy i testow, C/A ... naprawde inteligentne,
+strzelaly, biegaly, robily wychylki, slyszaly kroki ... naturalne ruchy ... musza uczyc sie mapy". Research (DEVICE-LOG
+[PC] 04:15 follow-up): stock NPC AI (AGP NPCBaseSoldierController, NPCPlayerStart.CreateNPC), needs NPCPathNode nav;
+Urban_Assault has none. Plan: (1) which maps have nav (ucc objs on the installed maps); (2) A = DM on a map with nav /
+C = build a nav network for Urban_Assault; (3) server-only AAOBots package, 1 bot on Dev; (4) 5 bots + respawn; (5)
+behaviour (run, lean, hearing, map learning from walked spots). Status: step 1.
+
 **9 Nov (owner "zgoda", = "zgoda na nginx" from DEVICE-LOG [PC] 04:00):** play.aao285.gg `location = /` gets the /tracker
 block's headers (COOP/COEP/CORP, aac-play-headers.conf, Cache-Control no-cache), so the desktop app stops showing a cached
 old sign-in page. Plan: backup /etc/nginx/snippets/aac-play.conf, edit that one location, nginx -t, reload (no service
