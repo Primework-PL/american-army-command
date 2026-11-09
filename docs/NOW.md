@@ -223,6 +223,12 @@ ranking clan column) - PC please check.
 
 ## PC
 
+**9 Nov 06:15 (owner: bots 'nie ma botow na mapie ... po prostu ich nie ma'):** this session takes the bots over (the bots session
+is idle since 05:20). Server side the 5 NPC pawns exist (RemoteRole 2, hp 100), their controllers 'see' zibi
+(NotifyPlayerPawnInSight), but the owner's client shows none -> replication / visibility suspected. Dev restarted with
+AAC_BOTS_NEAR=1 (first bot spawns next to the first human) + log of human positions and bot distances (bots.mjs). Status:
+waiting for the owner to join Dev Bots.
+
 **9 Nov 07:00 (owner):** "Downloads\scott-buckley-legionnaire.mp3 jednak wstaw ta muzyke do launchera". Plan: replace the
 signed-in launcher track (hub, launcher-main.mp3) with "Legionnaire (2022 Remaster)" by Scott Buckley, CC BY 4.0
 (verified on scottbuckley.com.au): loop over the whole decoded file; credit in Help + the speaker tooltip (8 languages);
