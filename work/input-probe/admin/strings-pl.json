@@ -1023,5 +1023,14 @@
 "The servers restart at the end.": "Serwery zrestartują się na koniec.",
 "Players are only informed.": "Gracze są tylko informowani.",
 "Update cancelled": "Aktualizacja odwołana",
-"Approvals": "Akceptacje"
+"Approvals": "Akceptacje",
+"Set honor": "Ustaw honor",
+"Current honor of {name}: {h}.": "Obecny honor gracza {name}: {h}.",
+"Set by staff.": "Ustawiony przez administrację.",
+"Rank follows the honor. Kills, score and stats do not change. In game from the next spawn.": "Ranga wynika z honoru. Zabójstwa, punkty i statystyki się nie zmieniają. W grze od następnego odrodzenia.",
+"Honor (1-200)": "Honor (1-200)",
+"Leave empty to go back to the honor the player earned.": "Zostaw puste, aby wrócić do honoru zdobytego w grze.",
+"Honor of {name} is now {h}": "Honor gracza {name}: {h}",
+"{name} is back to the earned honor ({h})": "{name} ma znów zdobyty honor ({h})",
+"set the honor of": "ustawił(a) honor gracza"
 }

@@ -432,7 +432,7 @@
   /* ---------------- Views ---------------- */
   const VIEWS = {};
   const ACTIONS = {
-    'login': 'signed in', 'login.failed': 'failed to sign in', 'logout': 'signed out', 'player.vip': 'changed VIP of', 'player.ban': 'banned', 'player.unban': 'lifted the ban of',
+    'login': 'signed in', 'login.failed': 'failed to sign in', 'logout': 'signed out', 'player.vip': 'changed VIP of', 'player.honor': 'set the honor of', 'player.ban': 'banned', 'player.unban': 'lifted the ban of',
     'player.role': 'changed the role of', 'player.rename': 'renamed', 'player.note': 'added a note to', 'player.signout': 'signed out every session of', 'player.password': 'set a temporary password for',
     'player.export': 'exported the data of', 'player.delete': 'deleted the account', 'server.start': 'started server', 'server.stop': 'stopped server', 'server.restart': 'restarted server',
     'server.remove': 'removed server', 'server.create': 'created server', 'report.resolved': 'resolved report', 'report.dismissed': 'dismissed report', 'report.open': 'reopened report',
@@ -603,7 +603,7 @@
     const body = {
       overview: () => `${banBox}${muteBox}
         <div class="quick">${u.ban ? `<button class="btn btn-primary btn-small" data-a="unban">${esc(T('Lift ban'))}</button>` : `<button class="btn btn-danger btn-small" data-a="ban">${esc(T('Ban'))}</button>`}
-          ${u.mute ? `<button class="btn btn-small" data-a="unmute">${esc(T('Unmute'))}</button>` : `<button class="btn btn-small" data-a="mute">${esc(T('Mute in chat'))}</button>`}<button class="btn btn-small" data-a="vip">${esc(u.vip ? T('Extend VIP') : T('Grant VIP'))}</button><button class="btn btn-small" data-a="role">${esc(T('Change role'))}</button><button class="btn btn-small btn-outline" data-a="signout">${esc(T('Sign out everywhere'))}</button></div>
+          ${u.mute ? `<button class="btn btn-small" data-a="unmute">${esc(T('Unmute'))}</button>` : `<button class="btn btn-small" data-a="mute">${esc(T('Mute in chat'))}</button>`}<button class="btn btn-small" data-a="honor">${esc(T('Set honor'))}</button><button class="btn btn-small" data-a="vip">${esc(u.vip ? T('Extend VIP') : T('Grant VIP'))}</button><button class="btn btn-small" data-a="role">${esc(T('Change role'))}</button><button class="btn btn-small btn-outline" data-a="signout">${esc(T('Sign out everywhere'))}</button></div>
         <div class="tiles"><div class="tile"><span class="label">${esc(T('Honor'))}</span><span class="v info">${st.honor?.level ?? '-'}</span></div><div class="tile"><span class="label">${esc(T('Kills'))}</span><span class="v ok">${num(st.kills)}</span></div><div class="tile"><span class="label">${esc(T('Deaths'))}</span><span class="v bad">${num(st.deaths)}</span></div>
           <div class="tile"><span class="label">K/D</span><span class="v">${st.kd ?? '-'}</span></div><div class="tile"><span class="label">${esc(T('Score'))}</span><span class="v warn">${num(st.score)}</span></div></div>
         <dl class="kv">
@@ -722,6 +722,17 @@
     } else if (a === 'dev') {
       const r = await modal({ title: u.dev ? T('Remove DEV mark') : T('Mark as developer'), confirm: T('Save'), stepUp: true, body: u.dev ? T('Remove the red ADMIN badge from {name}.', { name: B }) : T('Show a red ADMIN badge for {name}.', { name: B }), onSubmit: v => api(P + 'dev', { dev: !u.dev, code: v.code }) });
       if (r) done(r.dev ? T('{name} is marked as developer', { name }) : T('DEV mark removed from {name}', { name }));
+    } else if (a === 'honor') {
+      // honor set by staff (owner, 9 Nov 2026): level 1-200 shown in the launcher, profile and in game (next spawn);
+      // kills and score stay; empty = back to the honor the player earned
+      const cur = u.stats?.honor?.level, manual = u.stats?.imported?.source === 'admin';
+      const r = await modal({
+        title: T('Set honor'), confirm: T('Save'),
+        body: T('Current honor of {name}: {h}.', { name: B, h: `<b>${esc(String(cur ?? '-'))}</b>` }) + (manual ? ' ' + esc(T('Set by staff.')) : '') + `<br><span class="hint">${esc(T('Rank follows the honor. Kills, score and stats do not change. In game from the next spawn.'))}</span>`,
+        fields: [{ name: 'honor', label: T('Honor (1-200)'), type: 'number', min: 1, max: 200, value: cur ?? '', hint: T('Leave empty to go back to the honor the player earned.') }],
+        onSubmit: v => api(P + 'honor', { honor: String(v.honor ?? '').trim() })
+      });
+      if (r) done(r.manual ? T('Honor of {name} is now {h}', { name, h: r.honor }) : T('{name} is back to the earned honor ({h})', { name, h: r.honor }));
     } else if (a === 'vip') {
       const r = await modal({
         title: 'VIP', confirm: T('Save'), body: u.vip ? T('VIP until {d}. Days are added to the current end date.', { d: `<b>${esc(fmtDate(u.vipUntil))}</b>` }) : esc(T('VIP is a donor badge with no gameplay advantage.')),

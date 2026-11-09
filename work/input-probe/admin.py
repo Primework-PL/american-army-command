@@ -461,13 +461,24 @@ class AdminConsole:
                             'policy':{'sessionHours':SESSION_SECONDS/3600,'idleMinutes':IDLE_SECONDS/60,'lockFails':LOCK_FAILS,'lockMinutes':LOCK_SECONDS/60}},None
             raise AdminError(404,'Unknown admin address')
         if method!='POST':raise AdminError(405,'Method not allowed')
-        m=re.fullmatch(r'/api/admin/player/([^/]+)/(vip|ban|unban|mute|unmute|role|dev|rename|note|signout|password|delete)',path)
+        m=re.fullmatch(r'/api/admin/player/([^/]+)/(vip|honor|ban|unban|mute|unmute|role|dev|rename|note|signout|password|delete)',path)
         if m:
             name,act=m.group(1),m.group(2)
             if act=='vip':
                 days=float(body.get('days',0))
                 if not 0<=days<=3650:raise AdminError(400,'VIP days: 0 to 3650')
                 until=self.accounts.set_vip(name,days);self.audit(who,'player.vip',name,{'days':days},ip);return 200,{'vipUntil':until},None
+            if act=='honor':
+                # honor level 1-200 (empty = back to the honor the player earned); audit keeps from / to
+                u=self.accounts._admin_user(name);v=body.get('honor')
+                if v in (None,''):lvl=None
+                else:
+                    try:lvl=int(str(v).strip())
+                    except ValueError:raise AdminError(400,'Honor: a whole number from 1 to 200')
+                    if not 1<=lvl<=200:raise AdminError(400,'Honor: a whole number from 1 to 200')
+                before=self.stats.player(u['username'])['stats']['honor']['level']
+                after=self.stats.set_honor(u['username'],lvl,who);self.audit(who,'player.honor',u['username'],{'from':before,'honor':after,'manual':lvl is not None},ip)
+                return 200,{'honor':after,'manual':lvl is not None},None
             if act=='ban':
                 hours=body.get('hours');reason=str(body.get('reason','')).strip()
                 if len(reason)<3:raise AdminError(400,'Give a reason for the ban')

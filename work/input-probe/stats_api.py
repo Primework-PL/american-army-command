@@ -45,6 +45,20 @@ class Stats:
 
     def _save(self):self.store.save(self.data)
 
+    # Honor set by staff in the admin console (owner, 9 Nov 2026: "zeby taka funkcja byla z ustawianiem honoru z panelu
+    # admina"): the honorOverride field (shown like the AATracker one: level + rank, kills / score untouched), source
+    # 'admin'; None removes it. Live (same store object as the tracker, under its lock), no launcher restart; the game
+    # servers read /api/stats/player/<name> and show it from the next spawn.
+    def set_honor(self,name,level,by=''):
+        u=self._user(name)
+        with self.lock:
+            rec=self.data['players'].setdefault(self.accounts.account_id(u),{})
+            if level is None:rec.pop('honorOverride',None)
+            else:rec['honorOverride']={'source':'admin','name':u['username'],'honor':int(level),'progress':None,'scoreNeeded':None,
+                                       'vHonor':None,'since':None,'by':str(by),'at':int(time.time())}
+            self._save()
+        return self.player(u['username'])['stats']['honor']['level']
+
     # Accounts: one launcher account = one player; the stats key is the account id.
     def _users(self):return self.accounts.data['users'].values()
     def _user(self,name):

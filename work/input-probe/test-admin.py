@@ -20,6 +20,16 @@ try:h('POST','/api/admin/player/Gracz1/role',{'role':'moderator'});raise SystemE
 except AdminError as e:assert e.status==403
 h('POST','/api/admin/player/Gracz1/role',{'role':'moderator','code':totp(sec)});assert a.role(a.data['users']['gracz1'])=='moderator'
 h('POST','/api/admin/player/Gracz1/vip',{'days':30});assert a.is_vip(a.data['users']['gracz1'])
+# honor set by staff (9 Nov 2026): live, audited, rank follows, empty = earned honor again, bad values refused
+assert h('POST','/api/admin/player/Gracz1/honor',{'honor':'62'})[1]=={'honor':62,'manual':True}
+assert st.player('Gracz1')['stats']['honor']['level']==62 and st.player('Gracz1')['stats']['rank']['abbr']=='SSG' and st.player('Gracz1')['stats']['imported']['source']=='admin'
+assert any(x.get('action')=='player.honor' and x.get('target')=='Gracz1' and x['detail']['honor']==62 for x in ad._audit_rows())
+for bad in ('0','201','abc'):
+    try:h('POST','/api/admin/player/Gracz1/honor',{'honor':bad});raise SystemExit('honor '+bad+' accepted')
+    except AdminError as e:assert e.status==400
+assert h('POST','/api/admin/player/Gracz1/honor',{'honor':''})[1]['manual'] is False and st.player('Gracz1')['stats']['honor']['level']!=62
+try:h('POST','/api/admin/player/Nobody/honor',{'honor':'5'});raise SystemExit('unknown player accepted')
+except AdminError as e:assert e.status==404
 h('POST','/api/admin/player/Gracz2/ban',{'hours':24,'reason':'aimbot'})
 try:a.login('Gracz2','haslo1234');raise SystemExit('banned login must fail')
 except AccountError as e:assert e.status==403 and 'aimbot' in str(e)
