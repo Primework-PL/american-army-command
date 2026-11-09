@@ -3,6 +3,26 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-09 [PC] 04:05: Deathmatch bots step 1 WORKS on a Dev server: a stock NPC soldier made at run time on Urban_Assault
+
+Owner: 5 intelligent bots on DM only ("biegaly, wychylki, slyszaly kroki, naturalne ruchy, uczyly sie mapy").
+- Map survey (aao285-ucc objs over the 72 installed maps, scratch navsurvey.tsv): NPC navigation only on ES2Border (5501
+  NPCPathNode), SFSnakePlain (1288 + 917 fire positions + 433 cover), Interdiction (1032), SFHospitalSE (895) and training
+  maps; Urban_Assault and every other multiplayer map: none (UA: 37 player starts, 8 ReachSpecs from ladders). A nav
+  network inside a map file would change the map for every player, so the bots will learn the maps from players.
+- 5cdc875 + this: game-ui/AAOBots (server-only AAOBots.u: AAOBotStart extends NPCPlayerStartGrunt spawnable, AAOBots
+  mutator SpawnBot() -> NPCPlayerStart.CreateNPC), build-bots.py, bots.mjs (AAC_BOTS with AAC_FFA=1).
+- Dev server on the VDS, isolated: /opt/aac/devbots/ip = copy of input-probe without raw-files (raw-files/Maps symlink,
+  raw-files/System/AAOBots.u, files-extra.json + System/AAOBots.u), transient unit `aac-devbots` (systemd-run, user aac,
+  AAC_SERVER_ID=devbots, AAC_FFA=1, AAC_BOTS=1, ports 1760 / control 18830, game password), "AAO285.gg | Dev Bots".
+  Live servers and players' files untouched.
+- Result 04:00: "AddMutator AAOBots ok", game log "Controller created: NPCGruntController", "Pawn created:
+  NPC_ISoldierGrunt", "bots: spawned #1 ... health 100 weapon yes". One 680 ms frame at the first spawn (NPC classes
+  loading), then 10 ticks/s idle, tick 4.5 ms avg; stable for minutes.
+- Next: the owner joins Dev to see it (does it see/shoot players, animations, browser + native); then N=5 with respawn,
+  then our own behaviour on the learned map (trails from players, hearing, leaning, human-like aim).
+- Remove later: systemctl stop aac-devbots; rm -rf /opt/aac/devbots.
+
 ## 2026-11-09 [PC] 04:45: nginx `location = /` no-cache LIVE (owner "zgoda"): desktop app no longer keeps an old launcher
 
 Fix from the 04:00 entry applied. /etc/nginx/snippets/aac-play.conf: `location = /` now has the /tracker block's

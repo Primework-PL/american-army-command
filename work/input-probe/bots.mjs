@@ -7,7 +7,7 @@
 // Next steps: movement from the map learned from players (walked spots / trails), hearing, leaning, aim like a human.
 export const botsOn = (env = process.env) => env.AAC_FFA === '1' && Number(env.AAC_BOTS || 0) > 0;
 export function createBots({ getSession, levelObject = () => true, log = () => {}, count = Number(process.env.AAC_BOTS || 0) }) {
-  let next = 0, game = 0, mut = 0, lastError = '', made = 0, failures = 0;
+  let next = 0, game = 0, mut = 0, lastError = '', lastState = '', made = 0, failures = 0;
   const bots = new Map(); // controller address -> {since, pawn}
   const dist2 = (a, b) => (a.X - b.X) ** 2 + (a.Y - b.Y) ** 2 + (a.Z - b.Z) ** 2;
   const spot = s => {
@@ -24,7 +24,9 @@ export function createBots({ getSession, levelObject = () => true, log = () => {
       if (now < next) return; next = now + 2000; const s = getSession(); if (!s) return;
       try {
         const g = s.liveObjects('GameInfo', []).find(levelObject); if (!g) return;
-        const st = s.readObject(g.address, []).$state; if (st !== 'MatchInProgress') return;
+        // also before the first player (PendingMatch): the bots are there when someone joins (Dev test 9 Nov 04:00)
+        const st = s.readObject(g.address, []).$state; if (st === 'MatchOver' || st === 'GameEnded') return;
+        if (st !== lastState) { lastState = st; log('bots: game state ' + st); }
         if (game !== g.address) {
           game = g.address; mut = 0; bots.clear();
           const r = s.callFunction(g.address, 'AddMutator', { mutname: 'AAOBots.AAOBots', bUserAdded: false });
