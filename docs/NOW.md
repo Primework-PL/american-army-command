@@ -226,7 +226,8 @@ ranking clan column) - PC please check.
 **9 Nov 05:20 (owner):** "nie dziala admin mi na serwerze czyli nie moge mapy zmieniac np figuruje jako normalny uzytkownik".
 Plan: read how staff become server admin on join (server-control.mjs / aa-server.mjs, AAC_ADMIN_NO_PLAYER_FLAG), check the
 live servers' logs and env for zibi's last joins, find why the admin flag is missing, fix; restart only via aac-safe-restart
-when empty and only on the owner's OK. Status: started.
+when empty and only on the owner's OK. Status 05:30: owner chose "admin od razu"; AAC_STAFF_AUTO_ADMIN=1 LIVE on Public/Coop/DM
+(DEVICE-LOG [PC] 05:30). Owner then: "[Staff AAO285]" before his name with priority over "[US Army]" - asking where he sees it.
 
 **9 Nov 04:10 (owner, map loading screen, ref. WhatsApp 2026-11-03 23.02.50):** "ladowanie mapy aby nie bylo takiego duzego
 kwadrata logo ... zawsze napisy Urban_Assault i zamiast Multiplayer ... Classic ... pasek ladowania jakis u nas lepszy ... nie

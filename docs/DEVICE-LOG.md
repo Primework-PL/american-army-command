@@ -3,6 +3,18 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-09 [PC] 05:30: staff are server ADMIN on join again (owner: "figuruje jako normalny uzytkownik")
+
+Cause: identity works (log "admin: zibi (owner) is staff; !admin in the chat makes him server admin"), but since 5 Nov
+staff got bAdmin only after typing !admin in the game chat (the stock scoreboard hid bAdmin PRIs); the owner never used it
+(no "by chat" line in the journal since 2 Nov). Our AAOScore lists admins (ADMIN tag), so that reason is gone. Owner chose
+"admin od razu". Done: AAC_STAFF_AUTO_ADMIN=1 in /opt/aac/servers/pl1.env + pl2.env and drop-in
+/etc/systemd/system/aac-dm-preview.service.d/staff-admin.conf (backup /root/backup-staffadmin-20261109-042702);
+aac-safe-restart pl1, pl2, dm-preview at 04:27 (all empty). Not on mm* (ranked: no staff advantage), not on Dev Bots
+(other PC session), not on the US node (PC1 has no key there: MAC / PC2 please add the same line to us1..us3 env).
+AAC_ADMIN_NO_PLAYER_FLAG=1 stays (only bAdmin, not bPlayerAdmin). Owner: join, check the ADMIN tag and e.g.
+`admin servertravel <map>` / map vote. Open: owner's "[Staff AAO285]" tag before his name (where he sees "[US Army]").
+
 ## 2026-11-09 [PC] 05:00: map loading screen research: who draws what (native), plan
 
 Owner (04:10): loading screen like WhatsApp 2026-11-03 23.02.50 (= launcher/assets/loading/urban-assault-3.jpg + a bottom
