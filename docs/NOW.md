@@ -353,6 +353,10 @@ live: resolution in the launcher, or Borderless mode.
 
 ## PC2
 
+**9 Nov (PC2, after git pull):** both PC2 tasks below are DONE and LIVE via the PC: voice 7ab9935 deployed 8 Nov 23:45,
+AAO285UI package with the Deathmatch look 271f987 live on all servers + desktop 0.3.8 released 9 Nov 00:40
+(DEVICE-LOG [PC]). main as of 8dc6946 builds clean on PC2 (AAO285UI.u 25,589,125 B). Open: owner's on-screen check of the DM menu.
+
 **8 Nov ~21:20 (owner, leaving 1 h):** "dopracuj Deathmatch ... Score, Weapon Class ... po starej ... dopasowane jeden do
 jednego, tak jak zrobilismy pierwsze Score i Weapon Class". PC2 takes the DEATHMATCH look in AAOScore.uc (DM Score / Weapon
 class / Join drawing only) to match design png/deathmatch 1:1 like F1/F2 classic; MAC keeps Co-op (please do not edit the DM
