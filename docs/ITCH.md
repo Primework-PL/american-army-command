@@ -35,45 +35,18 @@ names to: "Windows 10-11 + Windows XP-8 (Classic)", "macOS (Apple Silicon)", "ma
 | Community | Comments |
 | Visibility | Draft until the downloads are tested on Windows, macOS and Linux, then Public |
 
-## Description (paste in the editor's source view `<>`)
-```html
-<h2>America's Army 2.8.5 is back online</h2>
-<p><strong>AAO285</strong> is a free, non-commercial community project that keeps America's Army 2.8.5 alive:
-the original game, community servers, one account on every device.</p>
+## Look (owner 9 Nov: "w naszym stylu z logo AA")
+Graphics in the aao285.gg style (dark ground, gold #d9a441, Barlow Condensed): sources `site/itch-src/` (`build.py` writes
+the HTML, `render.cjs` renders 2x into `site/assets/itch/`, then convert to JPG), served from https://aao285.gg/assets/itch/
+(banner, download, sec-features, features, sec-start, steps, sec-warning, sec-links). Upload new ones to
+/var/www/aao285/assets/itch/ after a change (same file names, itch.io shows them from there).
+Several map photos in site/assets/maps are broken textures (river-village, sf-floodgate, sf-old-town, sf-refinery,
+smu-gh-*): do not use them.
 
-<h3>What the launcher gives you</h3>
-<ul>
-<li><strong>The original 2.8.5</strong>, not a remake: same maps, weapons, ballistics, ROE and round flow.</li>
-<li><strong>Server browser</strong> with Classic, Deathmatch and Co-op servers in Europe and the USA.</li>
-<li><strong>Honor and personnel jacket</strong>: rank, per-map stats and the Tracker, like the Battletracker days.</li>
-<li><strong>Team voice</strong> with push-to-talk, lobby chat and friends.</li>
-<li><strong>Your settings follow you</strong>: resolution, mouse, sound and ini files load on any computer you sign in from.</li>
-<li><strong>Fair play</strong>: ROE, Leavenworth for teamkillers, reports and a staff team on the servers.</li>
-</ul>
+Edit theme on itch.io: Banner = banner.jpg; Background #0b0c0e; Background 2 #141619; Text #b9c0c7; Link #d9a441;
+Button #d9a441 (button text dark); Header font: "Oswald" or the closest condensed font offered; body "Inter" if offered.
+Gameplay video field: https://www.youtube.com/watch?v=-T6ZNpWzHYE (shows above the description/next to screenshots).
 
-<h3>How to start</h3>
-<ol>
-<li>Download the file for your system below.</li>
-<li><strong>Windows 10-11</strong>: run <em>AAO285-Setup</em>. <strong>Windows XP-8</strong>: run <em>AAO285-Classic</em>.
-<strong>macOS</strong>: unzip and move AAO285 to Applications. <strong>Linux</strong>: make the AppImage executable and start it.</li>
-<li>Create a free account (or sign in with Google / Discord).</li>
-<li>The launcher downloads the game files (about 1.2 GB, only once) and you are ready to join a server.</li>
-</ol>
-<p><strong>You download once.</strong> The launcher updates itself and its game files automatically, so this page is the
-only link you ever need.</p>
-
-<h3>"Windows protected your PC"?</h3>
-<p>The launcher is not code-signed yet, so Windows may warn on the first start: click <em>More info</em> and
-<em>Run anyway</em>. On macOS, if the app "cannot be opened", go to <em>System Settings &gt; Privacy &amp; Security</em>
-and click <em>Open Anyway</em>. The SHA-256 of every file is listed on
-<a href="https://aao285.gg/download/">aao285.gg/download</a>.</p>
-
-<h3>Links</h3>
-<p>Website: <a href="https://aao285.gg">aao285.gg</a> · Play in the browser: <a href="https://play.aao285.gg">play.aao285.gg</a>
-· Host your own server: <a href="https://aao285.gg/host">aao285.gg/host</a></p>
-
-<hr>
-<p><small>AAO285 is an unofficial fan project. It is not affiliated with, endorsed or sponsored by the U.S. Army or the
-U.S. Department of Defense. America's Army is a trademark of the U.S. Army. This download contains only the community
-launcher; no game files are hosted on itch.io. See <a href="https://aao285.gg/terms/">aao285.gg/terms</a>.</small></p>
-```
+## Description
+Paste `site/itch-src/description.html` in the editor's source view (`<>`). Images come from aao285.gg, the YouTube video
+is an iframe (itch.io allows YouTube embeds).
