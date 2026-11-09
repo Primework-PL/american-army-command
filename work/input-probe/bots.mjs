@@ -67,6 +67,10 @@ export function createBots({ getSession, levelObject = () => true, log = () => {
           { const gri = s.liveObjects('GameReplicationInfo', []).find(levelObject); const arr = gri ? s.readObject(gri.address, ['PRIArray']).PRIArray : null;
             const cards = s.liveObjects('PlayerReplicationInfo', ['PlayerName', 'bBot', 'Team', 'bIsSpectator', 'bOnlySpectator']).filter(levelObject).map(p => p.values.PlayerName + (p.values.bBot ? '[bot]' : '') + (p.values.Team ? '' : '[no team]') + (p.values.bIsSpectator ? '[spec]' : ''));
             log('bots: cards ' + cards.join(', ') + ' | GRI.PRIArray ' + (Array.isArray(arr) ? arr.length : typeof arr)); }
+          // where the humans are and how far each bot is (owner 9 Nov 06:10: "nie ma botow na mapie"; 100 units ~ 1.9 m)
+          { const hs = s.liveObjects('HumanController', ['bDeleteMe']).filter(levelObject).map(c => s.readObject(c.address, ['Pawn']).Pawn).filter(Boolean).map(p => s.readObject(p, ['Location', 'Health'])).filter(v => v.Location);
+            const bl = [...bots.keys()].map(c => s.readObject(c, ['Pawn']).Pawn).filter(Boolean).map(p => s.readObject(p, ['Location']).Location).filter(Boolean);
+            for (const h of hs) log('bots: human at ' + [h.Location.X, h.Location.Y, h.Location.Z].map(Math.round).join(',') + ' hp ' + h.Health + ' | bots ' + bl.map(b => Math.round(Math.sqrt(dist2(h.Location, b)))).join(' / ') + ' units away'); }
           for (const [c] of bots) { const v = s.readObject(c, ['Pawn', '$state', 'Enemy']); if (!v.Pawn) continue;
             const p = s.readObject(v.Pawn, ['Location', 'Health', 'Physics', 'bHidden', 'Weapon', 'DrawType', 'RemoteRole', 'bAlwaysRelevant', 'Velocity', '$state']);
             const mv = s.readObject(c, ['Destination', 'MoveTimer', 'MoveGoal', 'MoveSerial', 'DoneSerial']); const pp = s.readObject(v.Pawn, ['GroundSpeed', 'WalkingPct', 'bIsCrouched', 'bIsWalking', 'Acceleration', 'AccelRate', 'fNPC_Speed', 'fNPC_RunSpeed', 'fNPC_WalkSpeed']);
