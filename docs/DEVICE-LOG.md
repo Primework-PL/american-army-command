@@ -40,6 +40,13 @@ the key is held. Causes found + fixed:
   AAO285UI.u builds on PC2 (25,588,191 B, sha256 6677c75a..., 0 errors).
 - To go live on "wgraj": launcher/voice.mjs (static), aa-server.mjs + AAO285UI package (deploy-ingame-ui.sh) with
   aac-safe-restart of the game servers at 0 players; serve-isolated.py only a comment changed.
+## 2026-11-09 [MAC] 11:00: Score table v2 = the original AA look (owner "zobacz oryginal i zrob jak w oryginale") - NOT deployed
+
+- Model: design/f1-menu/reference/original-scoreboard.png. Classic Score now has a separate header cell per column
+  (dark green bar, thin khaki edge, small gaps), the list a few px below in its own box with the same khaki edge, no
+  lines inside the list; spectators bar with the khaki edge. Gold lines / corner brackets of the 10:30 try removed.
+  DM / Co-op unchanged. Local skin test OK (package 25,588,434 B), ~/Desktop/AAO285-score-v2-oryginal.png.
+- Open: owner's OK, then deploy-ingame-ui.sh + safe restart on "wgraj".
 
 ## 2026-11-09 [MAC] 10:30: Score table v2 reworked after the owner ("slabizna"): lines only CLASS | HONOR | PLAYER, gold frames - NOT deployed
 
