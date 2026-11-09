@@ -3,6 +3,17 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-09 [PC] 06:05: phones: island to the bottom edge, Discord next to the flag (d7ffc28) - LIVE
+
+Owner (iPhone screenshot 05:00): "wypelnij caly ekran od dolu bo jest jakas wolna przestrzen ... dostosuj pod wszystkie
+przekatne ... dopasuj te przyciski downloads discord ... discord moze i wyzej obok flagi ... musi byc na wierzchu".
+d7ffc28 (app.css only, phones in portrait): #hubDock flush at bottom:0, full width, top corners rounded, safe-area
+padding keeps its buttons above the home indicator (--ph-nav follows, so Join game sits right above); #discord shown as
+an icon in the top bar next to the flag, its strip item hidden; strip items margin 0 (Downloads / bug / donate in line).
+Account chip max-width 100vw-196px. Electron checks 320x568, 375x667, 390x844, 430x932 (no real iPhone yet).
+Deployed 06:05 from the git blob, live md5 was 72cdf11's; backup /root/backup-launcher-20261109-050545; no restart.
+Not deployed with it: 50bc446 (launcher.js, remembered server password, other PC session).
+
 ## 2026-11-09 [PC] 06:10: map vote reworked + round countdown (5238124) - NOT deployed; pl1 crash loop fixed live
 
 Owner (voice): maplist shows nothing, no instructions, one player alone passed "votemap 1", wants a 3-2-1 / Round started
