@@ -233,7 +233,8 @@ ranking clan column) - PC please check.
 
 **9 Nov 07:45 (owner "3 ok" = plan avatars in the game):** plan written, docs/AVATARS-IN-GAME.md (c3bb758): pixels
 client-side into one AAO285UI texture slot (browser worker like AAOVoiceHud.MicLevel, native helper like --mic-level),
-spike -> package + browser on Dev -> native + desktop release. WAITING for the owner's go to start the spike.
+spike -> package + browser on Dev -> native + desktop release. Owner 07:50 "start": spike running (texture layout,
+what makes D3D9Drv re-upload a changed mip, browser upload path).
 
 **9 Nov 06:15 (owner: bots 'nie ma botow na mapie ... po prostu ich nie ma'):** this session takes the bots over (the bots session
 is idle since 05:20). Server side the 5 NPC pawns exist (RemoteRole 2, hp 100), their controllers 'see' zibi
