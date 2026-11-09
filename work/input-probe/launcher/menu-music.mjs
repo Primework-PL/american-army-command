@@ -16,8 +16,12 @@
 // (92.000 s). skip = the encoder delay of our MP3s (lameenc, 44.1 kHz): the decoded audio is 1105 frames later
 // than in the WAV (cross-correlated against both WAVs, 9 Nov). Re-measure when a
 // file is re-encoded.
+// Signed in since 9 Nov 2026 (owner: "jednak wstaw ta muzyke do launchera"): "Legionnaire (2022 Remaster)" by Scott Buckley,
+// CC BY 4.0 (scottbuckley.com.au; credited in Help and on the speaker). A complete piece, not a loop cut: it plays to its end
+// and starts again (no frames = the whole decoded file). launcher-main.mp3 stays in assets for a switch back.
 const KEY='aaMusic',FADE=1.2,XFADE=2.5,RATE=44100;
-const TRACKS={gate:{file:'assets/audio/menu-army.mp3',frames:3024000,skip:1105},hub:{file:'assets/audio/launcher-main.mp3',frames:4057200,skip:1105}};
+const TRACKS={gate:{file:'assets/audio/menu-army.mp3',frames:3024000,skip:1105},hub:{file:'assets/audio/launcher-legionnaire.mp3'}};
+const CREDIT='Music: "Legionnaire" by Scott Buckley (CC BY 4.0)';
 const read=()=>{try{const s=JSON.parse(localStorage.getItem(KEY)||'{}');return {vol:Number.isFinite(s.vol)?Math.max(0,Math.min(1,s.vol)):.4,muted:!!s.muted};}catch{return {vol:.4,muted:false};}};
 const GAME_ON=new Set(['starting','connecting','loading','joined','playing']),GAME_OFF=new Set(['closed','failed','pac-ban']);
 
@@ -43,7 +47,7 @@ export function initMenuMusic({desktop=window.aao285Desktop}={}){
   t.loading=fetch(new URL(TRACKS[k].file,import.meta.url)).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.arrayBuffer();})
    .then(b=>ctx.decodeAudioData(b)).then(b=>{t.buffer=b;return b;}).catch(e=>{console.warn('[music]',k,e.message);t.loading=null;throw e;});return t.loading;};
  const startTrack=k=>{const t=tr[k],T=TRACKS[k];if(t.node||!t.buffer)return;const n=ctx.createBufferSource();n.buffer=t.buffer;n.loop=true;
-  n.loopStart=T.skip/RATE;n.loopEnd=Math.min(t.buffer.duration,(T.skip+T.frames)/RATE);n.connect(t.gain);n.start(0,n.loopStart);t.node=n;};
+  n.loopStart=T.frames?T.skip/RATE:0;n.loopEnd=T.frames?Math.min(t.buffer.duration,(T.skip+T.frames)/RATE):t.buffer.duration;n.connect(t.gain);n.start(0,n.loopStart);t.node=n;};
  const stopTrack=(k,at)=>{const t=tr[k];if(!t.node)return;const n=t.node;t.node=null;try{n.stop(at);}catch{}};
  // the track for the current screen fades in, the other one fades out (and stops, so it starts from its beginning next time)
  const pick=(sec=XFADE)=>{if(!ctx)return;const k=which();if(k===want)return;want=k;const now=ctx.currentTime;
@@ -57,6 +61,8 @@ export function initMenuMusic({desktop=window.aao285Desktop}={}){
  btn.addEventListener('click',()=>{if(vol===0){vol=.4;muted=false;}else muted=!muted;save();paint();fade(muted?.25:.6);applyExtra(muted?.08:.2);});
  slider.addEventListener('input',()=>{vol=Math.max(0,Math.min(1,Number(slider.value)/100));if(vol>0)muted=false;save();paint();fade(.12);applyExtra(.04);});
  paint();show();
+ // the licence asks for the credit where the music is heard (also in Help): under the speaker's own tooltip
+ if(menuOn)btn.addEventListener('mouseenter',()=>{btn.title=(btn.getAttribute('aria-label')||'')+'\n'+CREDIT;});
  if(menuOn){
   ctx=new AC({latencyHint:'playback'});master=ctx.createGain();master.gain.value=0;master.connect(ctx.destination);
   for(const k of Object.keys(TRACKS)){const g=ctx.createGain();g.gain.value=0;g.connect(master);tr[k]={gain:g,node:null,buffer:null,loading:null};}

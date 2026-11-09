@@ -239,7 +239,7 @@ const EXTRA={
  mouseHint:{en:'Click the screen to capture the mouse. <b>Esc</b> releases it.',pl:'Kliknij w ekran, aby przechwycić mysz. <b>Esc</b> ją zwalnia.'},
  introSkip:{en:'Enter, Esc or click to skip',pl:'Enter, Esc lub kliknięcie: pomiń'},
  profileSettings:{en:'Profile settings',pl:'Ustawienia profilu'},profilePicture:{en:'Profile picture',pl:'Zdjęcie profilowe'},removePicture:{en:'Remove',pl:'Usuń'},
- notSaved:{en:'Not saved',pl:'Nie zapisano'},saved:{en:'Saved.',pl:'Zapisano.'},avatarUnreadable:{en:'This picture cannot be read. Use a PNG, JPEG or WebP image.',pl:'Nie można odczytać tego zdjęcia. Użyj obrazu PNG, JPEG lub WebP.'},nameChangeHint:{en:'4 to 19 characters.',pl:'Od 4 do 19 znaków.'},
+ notSaved:{en:'Not saved',pl:'Nie zapisano'},saved:{en:'Saved.',pl:'Zapisano.'},avatarUnreadable:{en:'This picture cannot be read. Use a PNG, JPEG or WebP image.',pl:'Nie można odczytać tego zdjęcia. Użyj obrazu PNG, JPEG lub WebP.'},musicCredit:{en:'Launcher music',pl:'Muzyka w launcherze'},nameChangeHint:{en:'4 to 19 characters.',pl:'Od 4 do 19 znaków.'},
  changePassword:{en:'Change password',pl:'Zmień hasło'},setPassword:{en:'Set a password (optional)',pl:'Ustaw hasło (opcjonalnie)'},currentPassword:{en:'Current password',pl:'Obecne hasło'},newPassword:{en:'New password, at least 8 characters',pl:'Nowe hasło, co najmniej 8 znaków'},
  passwordChanged:{en:'Password changed.',pl:'Hasło zmienione.'},linkedAccounts:{en:'Sign-in',pl:'Logowanie'},linkedWith:{en:'Player name and password{p}.',pl:'Nazwa gracza i hasło{p}.'},linkedOnly:{en:'Signed in with {p}. You can also set a password above.',pl:'Logujesz się przez {p}. Możesz też ustawić hasło powyżej.'},
  training:{en:'Training',pl:'Trening'},trainingOverview:{en:'Overview',pl:'Przegląd'},

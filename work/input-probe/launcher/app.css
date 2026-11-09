@@ -1738,3 +1738,8 @@ body.hub.playing .hub-dock{display:none!important}
  html,body{height:100lvh}
  body{position:fixed;left:0;right:0;top:0;transform:translateZ(0)}
 }
+
+/* Help: CC BY 4.0 credit for the launcher music (owner, 9 Nov 2026) */
+.help-credit{margin:4px 0 0;font-size:12px;line-height:1.5;color:var(--aac-faint)}
+.help-credit a{color:var(--aac-text-2);text-decoration:underline;text-underline-offset:2px}
+.help-credit a:hover{color:var(--aac-gold-text)}
