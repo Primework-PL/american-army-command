@@ -1,0 +1,52 @@
+// Deathmatch bots (owner, 9 Nov 2026: "na deathmatch to beda boty AI inteligentne poruszajace sie jak prawdziwi gracze,
+// ale tylko tutaj na deathmatch, dodaj ich 5"). Server side only: AAC_BOTS=<n> together with AAC_FFA=1.
+// Step 1 (this file now): keep <n> stock NPC soldiers alive on the map. The server-only package AAOBots.u (game-ui/AAOBots,
+// never a ServerPackage) is added with GameInfo.AddMutator once the level runs; for each bot the spot is written into
+// the mutator (vectors cannot be passed to a function through the session) and AAOBots.SpawnBot() calls the game's own
+// NPCPlayerStart.CreateNPC (controller + armed pawn, team 2 = enemy of every player).
+// Next steps: movement from the map learned from players (walked spots / trails), hearing, leaning, aim like a human.
+export const botsOn = (env = process.env) => env.AAC_FFA === '1' && Number(env.AAC_BOTS || 0) > 0;
+export function createBots({ getSession, levelObject = () => true, log = () => {}, count = Number(process.env.AAC_BOTS || 0) }) {
+  let next = 0, game = 0, mut = 0, lastError = '', made = 0, failures = 0;
+  const bots = new Map(); // controller address -> {since, pawn}
+  const dist2 = (a, b) => (a.X - b.X) ** 2 + (a.Y - b.Y) ** 2 + (a.Z - b.Z) ** 2;
+  const spot = s => {
+    const starts = s.liveObjects('AGP_PlayerStart', []).filter(levelObject).map(o => s.readObject(o.address, ['Location']).Location).filter(v => v && Number.isFinite(v.X));
+    if (!starts.length) return null;
+    const pawns = s.liveObjects('Pawn', ['bDeleteMe']).filter(levelObject).map(p => s.readObject(p.address, ['Location', 'Health'])).filter(v => v.Location && v.Health > 0).map(v => v.Location);
+    const ranked = starts.map(v => ({ v, d: pawns.length ? Math.min(...pawns.map(p => dist2(p, v))) : Math.random() })).sort((a, b) => b.d - a.d);
+    const top = ranked.slice(0, Math.max(1, Math.ceil(ranked.length / 4)));
+    return top[Math.floor(Math.random() * top.length)].v;
+  };
+  return {
+    state: () => ({ count, alive: bots.size, made, failures, lastError }),
+    tick(now = Date.now()) {
+      if (now < next) return; next = now + 2000; const s = getSession(); if (!s) return;
+      try {
+        const g = s.liveObjects('GameInfo', []).find(levelObject); if (!g) return;
+        const st = s.readObject(g.address, []).$state; if (st !== 'MatchInProgress') return;
+        if (game !== g.address) {
+          game = g.address; mut = 0; bots.clear();
+          const r = s.callFunction(g.address, 'AddMutator', { mutname: 'AAOBots.AAOBots', bUserAdded: false });
+          log('bots: AddMutator AAOBots ' + (r.ok ? 'ok' : 'failed: ' + r.error));
+        }
+        if (!mut) { const m = s.liveObjects('AAOBots', []).find(levelObject); if (!m) { if (!failures++) log('bots: AAOBots mutator not found'); return; } mut = m.address; }
+        // forget bots whose pawn is gone (dead: the stock NPC does not respawn)
+        for (const [c, b] of bots) { const v = s.readObject(c, ['Pawn', 'bDeleteMe']); const p = v.Pawn ? s.readObject(v.Pawn, ['Health']) : null;
+          if (v.bDeleteMe || !v.Pawn || !(p?.Health > 0)) { bots.delete(c); log('bots: bot ' + c + ' down after ' + Math.round((now - b.since) / 1000) + ' s'); } }
+        if (bots.size >= count) return;
+        const at = spot(s); if (!at) { if (lastError !== 'no spot') { lastError = 'no spot'; log('bots: no player start on this map'); } return; }
+        s.writeProperty(mut, 'SpawnLoc', { X: at.X, Y: at.Y, Z: at.Z + 40 });
+        s.writeProperty(mut, 'SpawnRot', { Pitch: 0, Yaw: Math.floor(Math.random() * 65536), Roll: 0 });
+        const r = s.callFunction(mut, 'SpawnBot', {});
+        const v = s.readObject(mut, ['LastError', 'LastBot']);
+        if (r.ok && v.LastBot && !v.LastError) {
+          made++; const pawn = s.readObject(v.LastBot, ['Pawn']).Pawn; const pv = pawn ? s.readObject(pawn, ['Health', 'Weapon', 'Location']) : {};
+          bots.set(v.LastBot, { since: now, pawn });
+          log('bots: spawned #' + made + ' at ' + [at.X, at.Y, at.Z].map(Math.round).join(',') + ' health ' + pv.Health + ' weapon ' + (pv.Weapon ? 'yes' : 'NO') + ' (' + bots.size + '/' + count + ')');
+          lastError = '';
+        } else { failures++; const e = (r.ok ? '' : r.error + ' ') + (v.LastError || ''); if (e !== lastError) { lastError = e; log('bots: spawn failed: ' + e); } next = now + 10000; }
+      } catch (e) { next = now + 10000; if (e.message !== lastError) { lastError = e.message; log('bots: ' + e.message); } }
+    },
+  };
+}

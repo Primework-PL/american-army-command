@@ -21,6 +21,7 @@ import {nativePorts} from './native-ports.mjs';
 import {createKillFeed} from './kill-feed.mjs';
 import {createRoundStats} from './round-stats.mjs';
 import {createFFA,ffaOn} from './ffa-mode.mjs';
+import {createBots,botsOn} from './bots.mjs';
 import {createGameUIState} from './game-ui-state.mjs';
 
 const args=process.argv.slice(2);const arg=(name,fallback)=>{const i=args.indexOf('--'+name);return i>=0&&i+1<args.length?args[i+1]:fallback;};
@@ -150,6 +151,9 @@ if(gameUI&&serverKey){const base=(process.env.AAC_TRACKER_URL||'http://127.0.0.1
 const ffa=ffaOn()?createFFA({getSession:()=>session,levelObject:o=>levelObject(o)/* shared filter below: Entry, defaults, destroyed actors */,log,
  settingsDir:(()=>{const f=settingsPathOf();return f?path.dirname(f):'';})(),mapName:()=>String(typeof liveMap!=='undefined'&&liveMap||map),say:t=>broadcast(t)}):null;
 if(ffa)log('free-for-all mode on (AAC_FFA=1)');
+// Deathmatch bots (bots.mjs, AAC_BOTS=<n> with AAC_FFA=1; server-only package AAOBots.u)
+const bots=botsOn()?createBots({getSession:()=>session,levelObject:o=>levelObject(o),log}):null;
+if(bots)log('deathmatch bots on: '+process.env.AAC_BOTS);
 // Tracker medals (round-stats.mjs): headshots, grenade kills, kills in one round, from the same kill events.
 const roundStats=createRoundStats({ffa:!!ffa});
 const killFeed=createKillFeed({onRound:kind=>roundStats.onRound(kind),getSession:()=>session,log,levelObject:o=>levelObject(o)/* shared filter below: Entry, defaults, destroyed actors */,
@@ -412,7 +416,7 @@ let next=performance.now(),workSum=0,workMax=0;
 // (time spent in our interval jobs or the event loop), at most 6 lines a minute.
 const slowMs=Math.max(0,Number(process.env.AAC_SLOW_FRAME_MS??100)),slow={minute:0,n:0};
 const frame=()=>{if(stopped)return;const now=performance.now();const gap=now-last;const r=session.tick(Math.min(0.1,(now-last)/1000));last=now;ticks++;const tEngine=performance.now();
- if(announcements.length&&r.ok)flushAnnouncements();if(r.ok&&control.pending())control.runQueued();const tCtl=performance.now();if(r.ok)ffa?.tick();const tFfa=performance.now();if(r.ok)gameUI?.tick();const tUi=performance.now();if(r.ok)watchPassword(now);
+ if(announcements.length&&r.ok)flushAnnouncements();if(r.ok&&control.pending())control.runQueued();const tCtl=performance.now();if(r.ok)ffa?.tick();if(r.ok)bots?.tick();const tFfa=performance.now();if(r.ok)gameUI?.tick();const tUi=performance.now();if(r.ok)watchPassword(now);
  if(!r.ok){console.error('Server stopped: '+r.error);process.exit(1);}
  const done=performance.now(),work=done-now;workSum+=work;if(work>workMax)workMax=work;
  if(slowMs&&(work>slowMs||gap>frameMs+slowMs)){const m=Math.floor(now/60000);if(m!==slow.minute){slow.minute=m;slow.n=0;}
