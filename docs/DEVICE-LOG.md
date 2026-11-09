@@ -3,6 +3,26 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-09 [PC] 05:00: map loading screen research: who draws what (native), plan
+
+Owner (04:10): loading screen like WhatsApp 2026-11-03 23.02.50 (= launcher/assets/loading/urban-assault-3.jpg + a bottom
+band: map name, mode line, status + bar), no big square logo, URBAN ASSAULT + CLASSIC, stages + %, PC and mobile.
+- Native ArmyOps.exe (game-files/System/ArmyOps.log of a 2.8.5 join): the script vignette (AAServerLoading, material
+  T_AAO_UI.GUI.T_UI_GUI_Loading_A, LoadingClass / ConnectingMenuClass in ArmyOps.ini) is drawn ONCE; Engine.dll then calls
+  WinDrv UWindowsViewport::StartLoadingProgressIndicator (a thread, LoadingProgressIndicator @0x11114680) and
+  UpdateLoadingStatus(pct, text) per stage: 0 Cleaning up old viewports, 30 Cleaning up old level, 35 Loading new level,
+  40 Flushing old objects, 50 Collecting Garbage, 56 Connecting To Audio Driver, 60 Configuring Sounds, 65 Initializing
+  map features, 75 Initializing relevant actors, 80/84/85 Sorting ..., 90 Processing Map View Elements, 100 Map Loaded.
+- D3D9Drv.dll UD3D9RenderDevice::DisplayLoadingProgress (0x10010d30, base 0x10000000) draws it: pct -1 snapshots the
+  vignette frame; each update restores it, Clears a 20 px strip at the bottom (black), ID3DXLine width 20 colour
+  0x80005040 from x 0 to width*pct at y height-10, 1 px outline 0x80ffffff, D3DXFont "Arial" h 12 white status text at
+  the bottom-left. No percent number is drawn. Script cannot change it (separate thread, native).
+- So native = (a) our vignette class (picture, map name, mode, no logo) in AAO285UI.u + (b) aao285-run patching
+  DisplayLoadingProgress when D3D9Drv.dll loads (strip/bar/font constants, or a small code cave for the text + %).
+  Needs a native test on a PC with the game closed, helper rebuild + desktop release, package deploy.
+- Browser: the launcher's #download card covers the engine until the map's first frame (revealGame), over the map slides.
+  Restyling that card to the reference band is launcher-only (static files). Doing that first.
+
 ## 2026-11-09 [PC] 04:25: Dev Bots server = live DM parity (owner: "dev nie mial nowych tabel ... pamietasz problem z bronia")
 
 The first Dev Bots runs lacked AAC_GAME_UI=1 (no AAO285UI.AAOGame / AAOBootstrap = no new F1 tables), so a test there could
