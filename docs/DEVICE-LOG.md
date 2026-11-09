@@ -3,6 +3,20 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-09 [PC] 06:30: iPhone Safari 26 bottom gap + 'The game stopped' cause (ee6df50) - LIVE
+
+Bug report #4 (owner, 05:10, iPhone 15 Pro Max, Safari 26.6.1): display 430x932, viewport 430x873, page ended ~94 pt
+above the screen edge (Safari anchors fixed elements to the small viewport); same report: The game stopped, '[store]
+System/AAO285UI.u changed on the server, dropped 1 / 23 pages' + GObjBeginLoadCount==0 (package unchanged since 02:30).
+- Cause of the crash: raw-files have Cache-Control max-age=604800, Safari served old cached ranges of AAO285UI.u with
+  the old ETag while the pre-start HEAD (no-cache) saw the new one -> drops in the middle of the load. ee6df50: ranges of
+  System/AAO*.u bypass the HTTP cache (readRange: ?fresh=<session time>, page-fetch-worker: cache no-store). An nginx
+  rule (no-cache for raw-files/System/AAO*.u) would also cover old clients; not done (nginx change, ask the owner).
+- Bottom gap: on iOS WebKit only (@supports -webkit-touch-callout) html/body 100lvh, body fixed + transform = containing
+  block of all fixed elements. Android untouched. Risk to watch: the on-screen keyboard in chat on iPhone.
+Deployed app.css, gpu-init-worker.mjs, page-fetch-worker.mjs (live = previous main), backup
+/root/backup-launcher-20261109-053012, no restart. Not yet seen on the iPhone.
+
 ## 2026-11-09 [PC] 06:20: Servers window: refresh top-right, no Friends in game, phone badges on the map picture (3521830) - LIVE
 
 Owner (iPhone 05:11): refresh looked bad, remove Friends in game, refresh to the top-right corner; official star / tick on
