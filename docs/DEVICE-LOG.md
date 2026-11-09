@@ -48,7 +48,15 @@ Account chip max-width 100vw-196px. Electron checks 320x568, 375x667, 390x844, 4
 Deployed 06:05 from the git blob, live md5 was 72cdf11's; backup /root/backup-launcher-20261109-050545; no restart.
 Not deployed with it: 50bc446 (launcher.js, remembered server password, other PC session).
 
-## 2026-11-09 [PC] 06:10: map vote reworked + round countdown (5238124) - NOT deployed; pl1 crash loop fixed live
+## 2026-11-09 [PC] 06:20: map vote + countdown DEPLOYED (owner "wgraj")
+
+Files from main 1d180e4 into /opt/aac/repo/work/input-probe (backup /root/backup-mapvote-20261109-051804, owner aac):
+aa-server.mjs 48148ea3, server-control.mjs 70833669, map-vote.mjs 8a0767d3, test-map-vote.mjs; the live aa-server.mjs was
+cb926aa, so the other session's committed bot code came along: bots.mjs dedc31f9 + bot-brain.mjs 4f7d82c4 (new on the
+VDS, needed by the import; inert without AAC_FFA=1 + AAC_BOTS>0, no live unit sets AAC_BOTS). test-map-vote PASS on the
+VDS. aac-safe-restart pl1 pl2 dm-preview --wait (Dev Bots had 1 player, so it waits for an empty VDS). US node not done.
+
+## 2026-11-09 [PC] 06:10: map vote reworked + round countdown (5238124); pl1 crash loop fixed live
 
 Owner (voice): maplist shows nothing, no instructions, one player alone passed "votemap 1", wants a 3-2-1 / Round started
 countdown in the flag colours after the Mission Preparation Period.
