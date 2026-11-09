@@ -223,6 +223,11 @@ ranking clan column) - PC please check.
 
 ## PC
 
+**9 Nov 06:30 (owner):** "nie dziala zmiana avatara z poziomu edit profile, upewnij sie rowniez czy wszystko sie ladnie
+synchronizuje z gra". Plan: reproduce (launcher Edit profile upload -> API -> storage), check backend logs, fix; then check
+the avatar path into the game (player card / AAOScore avatars, tracker, chat) and report what syncs. Status: started.
+(Map vote + countdown 5238124 LIVE 05:21, DEVICE-LOG [PC] 06:20.)
+
 **9 Nov 05:20 (owner):** "nie dziala admin mi na serwerze czyli nie moge mapy zmieniac np figuruje jako normalny uzytkownik".
 Plan: read how staff become server admin on join (server-control.mjs / aa-server.mjs, AAC_ADMIN_NO_PLAYER_FLAG), check the
 live servers' logs and env for zibi's last joins, find why the admin flag is missing, fix; restart only via aac-safe-restart
