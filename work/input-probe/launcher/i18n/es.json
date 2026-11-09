@@ -1991,5 +1991,18 @@
 "frSentRow":"invitación enviada, pendiente de aceptación",
 "frAlreadySent":"Ya invitaste a {n}, pendiente de aceptación",
 "menuMusicMute":"Silenciar la música del menú",
-"menuMusicVolume":"Volumen de la música del menú"
+"menuMusicVolume":"Volumen de la música del menú",
+"ldModeClassic":"Clásico",
+"ldModeDeathmatch":"Deathmatch",
+"ldModeCoop":"Cooperativo",
+"ldModeRanked":"Partida clasificatoria",
+"ldModeTraining":"Entrenamiento",
+"ldModeFreeRoam":"Exploración libre",
+"ldReadFiles":"Leyendo archivos del juego",
+"ldLoadLevel":"Cargando el mapa",
+"ldScripts":"Iniciando el mapa",
+"ldActors":"Colocando soldados y objetos",
+"ldView":"Preparando la vista",
+"ldTextures":"Cargando texturas y modelos",
+"ldReady":"Listo"
 }

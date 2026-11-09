@@ -1991,5 +1991,18 @@
 "frSentRow":"Einladung gesendet, wartet auf Annahme",
 "frAlreadySent":"Du hast {n} bereits eingeladen, wartet auf Annahme",
 "menuMusicMute":"Menümusik stummschalten",
-"menuMusicVolume":"Lautstärke der Menümusik"
+"menuMusicVolume":"Lautstärke der Menümusik",
+"ldModeClassic":"Classic",
+"ldModeDeathmatch":"Deathmatch",
+"ldModeCoop":"Koop",
+"ldModeRanked":"Ranglistenspiel",
+"ldModeTraining":"Training",
+"ldModeFreeRoam":"Freies Erkunden",
+"ldReadFiles":"Spieldateien werden gelesen",
+"ldLoadLevel":"Karte wird geladen",
+"ldScripts":"Karte wird gestartet",
+"ldActors":"Soldaten und Objekte werden platziert",
+"ldView":"Ansicht wird vorbereitet",
+"ldTextures":"Texturen und Modelle werden geladen",
+"ldReady":"Bereit"
 }

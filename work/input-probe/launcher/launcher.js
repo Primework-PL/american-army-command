@@ -1690,7 +1690,7 @@ async function startGame(srv){
   if(data.status==='SNAPSHOT'){snapWait?.(data.blob||null);return;}
   if(data.status==='RENDERER'){window.aaRenderer=data.renderer;return;}
   if(data.status==='GAMMA'){applyGamma(data);return;}
-  if(data.status==='RUNNING'){$('#progressText').textContent=t('startingEngine');return;}
+  if(data.status==='RUNNING'){loadStage('startingEngine',60,66);$('#progress').classList.add('engine');return;}
   if(data.status==='SIZE'){const was=gameSize;gameSize={width:data.width,height:data.height};$('#screen').style.aspectRatio=data.width+'/'+data.height;if(gameRunning&&(was.width!==data.width||was.height!==data.height))gameSizeChanged(data.width,data.height);return;}
   if(data.status==='LIVE'){if(!gameRunning)engineLive();trySkipEngineIntro();setGameStatus(data.ticksPerSecond);return;}
   if(data.status==='LIVE_STOPPED'||data.status==='FAIL'){if(!gameRunning)showGame();const msg=t('stopped')+': '+String(data.error||'');$('#gameStatus').classList.add('stopped');$('#gameStatus').textContent=msg.slice(0,120);
@@ -1718,24 +1718,63 @@ const nf=(v,d=0)=>new Intl.NumberFormat(loc(),{minimumFractionDigits:d,maximumFr
 const mb=b=>{const m=b/1048576;return nf(m,m<100?1:0);};
 function startDownload(srv){Object.assign(dl,{bytes:0,stored:0,file:'',samples:[[performance.now(),0]],expected:Number(localStorage.getItem('aaLoadBytes'))||0});
  if(hubOn)leaveHub();else closeAll();$('#home').classList.add('hidden');$('#pageView').classList.add('hidden');document.body.classList.remove('paging');$('#download').classList.remove('hidden');
- $('#dlServer').textContent=srv.name+' · '+srv.map;$('#progressText').textContent=t('downloading_game_files');
- $('#progressDetail').classList.add('hidden');$('#progressTrack').classList.toggle('indeterminate',!dl.expected);
+ $('#progressText').textContent=t(dl.expected?'ldReadFiles':'downloading_game_files');
+ $('#progressDetail').classList.add('hidden');startLoadBand(srv);
  // Ask the browser to keep the stored game files under storage pressure (Chrome decides silently, Safari allows).
  navigator.storage?.persisted?.().then(p=>p||navigator.storage.persist()).catch(()=>{});
  stopDownloadTimer();dl.timer=setInterval(renderDownload,500);renderDownload();$('#dlCancel').focus();}
-function stopDownloadTimer(){clearInterval(dl.timer);dl.timer=0;}
+function stopDownloadTimer(){clearInterval(dl.timer);dl.timer=0;clearInterval(ld.timer);ld.timer=0;}
+// Map loading band (owner 9 Nov 2026: "nie loading tylko informuj co tam sie dzieje i zeby ladnie procenciki szly").
+// One percentage for the whole way in: game files (bytes against the last load's total, when known) and the engine's
+// own stages (its log lines, the same stages the original game's loading bar walks through). The number never goes
+// back; between two stages it creeps towards the next one, so it keeps moving while a big file loads.
+const ld={target:0,cap:4,shown:0,timer:0,stage:'',stagePct:-1};
+function loadModeKey(srv){if(!srv)return '';if(srv.id==='training')return 'ldModeTraining';if(srv.id==='freeroam')return 'ldModeFreeRoam';
+ if(srv.match||srv.kind==='match')return 'ldModeRanked';return {ffa:'ldModeDeathmatch',coop:'ldModeCoop'}[srv.kind]||(srv.address?'ldModeClassic':'');}
+// key: the stage text (or '' to keep it); pct: where this stage starts; next: where the following one starts (the creep
+// stays below it). Stages never move the number back.
+function loadStage(key,pct,next){if(key&&pct>=ld.stagePct){ld.stage=key;ld.stagePct=pct;$('#progressText').textContent=t(key);}
+ ld.target=Math.max(ld.target,pct);ld.cap=pct>=100?100:Math.max(ld.cap,Math.min(99,next??pct+4));paintLoad();}
+function paintLoad(){
+ // quick catch-up to the stage reached, then a slow creep towards the next stage (about 1 % of the gap per 100 ms)
+ if(ld.shown<ld.target)ld.shown+=Math.max(0.6,(ld.target-ld.shown)*0.22);
+ else if(ld.shown<ld.cap-0.5)ld.shown+=(ld.cap-0.5-ld.shown)*0.012;
+ ld.shown=Math.min(ld.shown,ld.cap>=100?100:ld.cap-0.5);const p=Math.max(0,Math.floor(ld.shown));
+ const bar=$('#progressBar'),pc=$('#dlPct'),tr=$('#progressTrack');if(!bar)return;
+ bar.style.width=Math.max(0.4,ld.shown)+'%';if(pc.textContent!==p+'%')pc.textContent=p+'%';
+ tr.setAttribute('aria-valuenow',String(p));tr.setAttribute('aria-valuetext',p+'% · '+$('#progressText').textContent);}
+function startLoadBand(srv){Object.assign(ld,{target:0,cap:4,shown:0,stage:'',stagePct:-1});clearInterval(ld.timer);ld.timer=setInterval(paintLoad,100);
+ $('#dlMap').textContent=srv?.map||'';const mk=loadModeKey(srv);$('#dlMode').textContent=mk?t(mk):'';
+ const name=String(srv?.name||'');$('#dlServer').textContent=name&&name!==srv?.map?name:'';$('#progress').classList.remove('engine');
+ document.body.classList.add('loading-map');paintLoad();}
+function stopLoadBand(){clearInterval(ld.timer);ld.timer=0;document.body.classList.remove('loading-map');}
+Object.assign(EXTRA,{
+ ldModeClassic:{en:'Classic',pl:'Classic',de:'Classic',nl:'Classic',cs:'Classic',hr:'Classic',es:'Clásico',fr:'Classique'},
+ ldModeDeathmatch:{en:'Deathmatch',pl:'Deathmatch',de:'Deathmatch',nl:'Deathmatch',cs:'Deathmatch',hr:'Deathmatch',es:'Deathmatch',fr:'Deathmatch'},
+ ldModeCoop:{en:'Co-op',pl:'Co-op',de:'Koop',nl:'Co-op',cs:'Kooperace',hr:'Co-op',es:'Cooperativo',fr:'Coop'},
+ ldModeRanked:{en:'Ranked match',pl:'Mecz rankingowy',de:'Ranglistenspiel',nl:'Ranked wedstrijd',cs:'Hodnocený zápas',hr:'Rangirani meč',es:'Partida clasificatoria',fr:'Match classé'},
+ ldModeTraining:{en:'Training',pl:'Trening',de:'Training',nl:'Training',cs:'Výcvik',hr:'Obuka',es:'Entrenamiento',fr:'Entraînement'},
+ ldModeFreeRoam:{en:'Free roam',pl:'Swobodny spacer',de:'Freies Erkunden',nl:'Vrij rondlopen',cs:'Volný pohyb',hr:'Slobodno kretanje',es:'Exploración libre',fr:'Exploration libre'},
+ ldReadFiles:{en:'Reading game files',pl:'Wczytywanie plików gry',de:'Spieldateien werden gelesen',nl:'Gamebestanden lezen',cs:'Načítání herních souborů',hr:'Čitanje datoteka igre',es:'Leyendo archivos del juego',fr:'Lecture des fichiers du jeu'},
+ ldLoadLevel:{en:'Loading the map',pl:'Wczytywanie mapy',de:'Karte wird geladen',nl:'Kaart laden',cs:'Načítání mapy',hr:'Učitavanje mape',es:'Cargando el mapa',fr:'Chargement de la carte'},
+ ldScripts:{en:'Starting the map',pl:'Uruchamianie mapy',de:'Karte wird gestartet',nl:'Kaart starten',cs:'Spouštění mapy',hr:'Pokretanje mape',es:'Iniciando el mapa',fr:'Démarrage de la carte'},
+ ldActors:{en:'Placing soldiers and objects',pl:'Rozmieszczanie żołnierzy i obiektów',de:'Soldaten und Objekte werden platziert',nl:'Soldaten en objecten plaatsen',cs:'Rozmisťování vojáků a objektů',hr:'Postavljanje vojnika i objekata',es:'Colocando soldados y objetos',fr:'Placement des soldats et des objets'},
+ ldView:{en:'Preparing the view',pl:'Przygotowanie widoku',de:'Ansicht wird vorbereitet',nl:'Beeld voorbereiden',cs:'Příprava zobrazení',hr:'Priprema prikaza',es:'Preparando la vista',fr:'Préparation de la vue'},
+ ldTextures:{en:'Loading textures and models',pl:'Wczytywanie tekstur i modeli',de:'Texturen und Modelle werden geladen',nl:'Texturen en modellen laden',cs:'Načítání textur a modelů',hr:'Učitavanje tekstura i modela',es:'Cargando texturas y modelos',fr:'Chargement des textures et modèles'},
+ ldReady:{en:'Ready',pl:'Gotowe',de:'Bereit',nl:'Klaar',cs:'Připraveno',hr:'Spremno',es:'Listo',fr:'Prêt'}});
 function renderDownload(){const now=performance.now();while(dl.samples.length>2&&now-dl.samples[1][0]>3000)dl.samples.shift();
  const [t0,b0]=dl.samples[0],span=(now-t0)/1000,speed=span>0.4?(dl.bytes-b0)/span:0;
- const track=$('#progressTrack');
  const done=dl.bytes+dl.stored;$('.dl-foot p').textContent=dl.stored>(1<<20)?t('fromBrowser',{n:mb(dl.stored)}):t('files_are_stored_in_your_browser_next_launch_wil');
- if(dl.expected){const pct=Math.min(99,Math.floor(done/dl.expected*100));$('#dlPct').textContent=pct+'%';$('#progressBar').style.width=pct+'%';track.setAttribute('aria-valuenow',String(pct));
-  $('#dlBytes').textContent=mb(dl.bytes)+' MB';
-  const left=Math.max(0,dl.expected-done);$('#dlLeft').textContent=speed>1024&&left?t('about')+Math.max(1,Math.round(left/speed))+' s':'-';}
- else{$('#dlPct').textContent='';track.removeAttribute('aria-valuenow');$('#dlBytes').textContent=mb(dl.bytes)+' MB';$('#dlLeft').textContent=t('firstStart');}
- $('#dlSpeed').textContent=nf(speed/1048576,1)+' MB/s';
+ if(dl.expected){const f=Math.min(1,done/dl.expected);
+  // files are read until the map has loaded: before the engine runs they fill 2..58 %, afterwards they only push
+  if(!ld.stage||ld.stage==='ldReadFiles'||ld.stage==='downloading_game_files')loadStage('',Math.floor(2+56*f),Math.min(58,Math.floor(2+56*f)+6));
+  else loadStage('',Math.min(ld.cap-1,Math.floor(96*f)));
+  const left=Math.max(0,dl.expected-done);$('#dlLeft').textContent=speed>1024&&left>1048576?t('about')+Math.max(1,Math.round(left/speed))+' s':'';}
+ else{if(!ld.stage||ld.stage==='downloading_game_files')loadStage('',2,58);$('#dlLeft').textContent=t('firstStart');}
+ $('#dlBytes').textContent=dl.bytes>0?mb(dl.bytes)+' MB':'';$('#dlSpeed').textContent=speed>1024?nf(speed/1048576,1)+' MB/s':'';
  $('#dlFile').textContent=dl.file?String(dl.file).replace(/^(\.\.?\/)+/,'').replace(/^.*?\b(Maps|System|Textures|StaticMeshes|Sounds|Music|Animations|Karma|Help)\//i,'$1/'):'';}
 // Cancel: stop the worker and go back to the server browser. The canvas was handed to the worker, so it is replaced.
-$('#dlCancel').onclick=()=>{stopLoadingSlides();stopDownloadTimer();stopMenuMusic();if(introState==='playing'){introState='done';$('#introVideo').pause();$('#introOverlay').classList.add('hidden');}gameAudio?.close();gameAudio=null;if(worker){worker.terminate();worker=null;}running=false;lanPlayed=false;enterCount=0;
+$('#dlCancel').onclick=()=>{stopLoadingSlides();stopDownloadTimer();stopLoadBand();stopMenuMusic();if(introState==='playing'){introState='done';$('#introVideo').pause();$('#introOverlay').classList.add('hidden');}gameAudio?.close();gameAudio=null;if(worker){worker.terminate();worker=null;}running=false;lanPlayed=false;enterCount=0;
  if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
  const fresh=screen.cloneNode(false);screen.replaceWith(fresh);bindScreen(fresh);
  $('#download').classList.add('hidden');$('#home').classList.remove('hidden');presence('launcher');open('play');refreshServers();};
@@ -1773,7 +1812,7 @@ function openTouchEditor(){if(touchUI&&gameRunning){closeAll();touchUI.edit();re
 let reveal={wantMap:false,entered:false,live:false,timer:0,server:false};
 // Engine running: without a map to enter (original menu) it shows at once; otherwise the card says what happens next.
 function engineLive(){if(reveal.live)return;reveal.live=true;if(!reveal.wantMap)return revealGame();
- $('#progressText').textContent=t(reveal.server?'connectingServer':'loadingMap');
+ loadStage(reveal.server?'connectingServer':'ldLoadLevel',66,74);
  clearTimeout(reveal.timer);reveal.timer=setTimeout(revealGame,180000);}// never stuck behind the card
 // Original log lines mark the stages: "Bringing Level <map>" (not Entry) starts the map, "Finished precaching textures"
 // ends its loading (on a server after the connection), then the worker reports the map's first presented frames
@@ -1786,16 +1825,24 @@ const REVEAL_FADE_MS=320;
 function loadingStage(line){if(!reveal.wantMap)return;
  const lvl=/^Bringing Level (\w+)\.myLevel up for play/.exec(line);
  const later=ms=>{clearTimeout(reveal.timer);reveal.timer=setTimeout(revealGame,ms);};
- if(lvl&&lvl[1].toLowerCase()!=='entry'&&!reveal.entered){reveal.entered=true;$('#progressText').textContent=t('preparingMap');later(reveal.server?90000:20000);}
- if(reveal.entered&&!reveal.precached&&/^Finished precaching textures/.test(line)){reveal.precached=true;if(reveal.server)$('#progressText').textContent=t('joiningServer');later(15000);}}
+ // the map's package load (after the connection; Entry loads first and does not count)
+ if(!reveal.entered&&reveal.live&&/^LoadMap: /.test(line)&&!/^LoadMap: [^?]*\bEntry\b/i.test(line))loadStage('ldLoadLevel',70,78);
+ if(lvl&&lvl[1].toLowerCase()!=='entry'&&!reveal.entered){reveal.entered=true;loadStage('preparingMap',78,81);later(reveal.server?90000:20000);}
+ if(reveal.entered&&!reveal.precached){
+  if(/^Initialize scripting/.test(line))loadStage('ldScripts',81,84);
+  else if(/^Sorting actors/i.test(line))loadStage('ldActors',84,88);
+  else if(/^Processing antiportals/.test(line))loadStage('ldView',88,91);
+  else if(/^completed loading/.test(line))loadStage('ldTextures',91,95);
+  else if(/^Finished precaching geometry/.test(line))loadStage('',95,97);}
+ if(reveal.entered&&!reveal.precached&&/^Finished precaching textures/.test(line)){reveal.precached=true;loadStage(reveal.server?'joiningServer':'ldReady',97,99);later(15000);}}
 // First presented frame of the map (n counts the frames after its precache line): the picture is on the canvas.
 function levelFrame(){if(!reveal.wantMap||!reveal.precached||gameRunning)return;revealGame();}
-function revealGame(){clearTimeout(reveal.timer);if(gameRunning)return;if(dl.bytes+dl.stored)localStorage.setItem('aaLoadBytes',String(dl.bytes+dl.stored));
+function revealGame(){clearTimeout(reveal.timer);if(gameRunning)return;loadStage('ldReady',100);if(dl.bytes+dl.stored)localStorage.setItem('aaLoadBytes',String(dl.bytes+dl.stored));
  const g=$('#game');g.style.transition='none';g.style.opacity='0';showGame(true);
  requestAnimationFrame(()=>requestAnimationFrame(()=>{g.style.transition=`opacity ${REVEAL_FADE_MS}ms ease`;g.style.opacity='1';}));
  setTimeout(leaveLoadingView,REVEAL_FADE_MS+60);}
 // The loading card and slideshow stay under the fading-in game until the fade ends (crossfade, not via black).
-function leaveLoadingView(){stopLoadingSlides();$('#download').classList.add('hidden');document.body.classList.add('playing');$('#home').classList.add('hidden');}
+function leaveLoadingView(){stopLoadingSlides();stopLoadBand();$('#download').classList.add('hidden');document.body.classList.add('playing');$('#home').classList.add('hidden');}
 function showGame(crossfade){if(gameRunning)return;gameRunning=true;if(serverSession())setTimeout(()=>{kfUI?.start();voiceUI?.start();},0);gameAudio?.release(REVEAL_FADE_MS);startTouchControls();phoneIdle();closeAll();stopDownloadTimer();if(!crossfade)leaveLoadingView();$('#game').classList.remove('hidden');$('#screen').focus();
  const srv=selectedTarget||servers.find(x=>x.id===selectedServer);$('#gameServer').textContent=srv?srv.name+' · '+srv.map:'';setGameStatus(0);
  $('#gameHint').innerHTML=t('mouseHint');enterCount=2;setTimeout(()=>{$('#gameHint').textContent='';},8000);}

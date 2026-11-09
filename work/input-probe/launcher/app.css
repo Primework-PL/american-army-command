@@ -320,29 +320,49 @@ body.paging #bg::before{background:linear-gradient(180deg,rgba(8,9,11,.55) 0%,rg
 .clan-figs{display:grid;grid-template-columns:repeat(2,146px);gap:8px}
 .clan-figs .tile{background:rgba(8,9,11,.4);border-radius:10px}.clan-figs .label{font-size:11px}.clan-figs .big{font-weight:600;font-size:26px}
 
-/* Downloading game files (design 06): a glass panel where the home copy sits */
+/* Map loading (owner 9 Nov 2026, reference loading/urban-assault-3.jpg): the map picture full screen (#bg slides), a
+   bottom band: map name + mode on the left, the current stage, percent and a thin gold bar on the right. No logo here
+   (the top bar keeps it). Phones stack the two blocks. */
 .download{position:fixed;left:0;right:0;bottom:0;z-index:2;display:flex;align-items:flex-end;padding:0 40px 52px;transition:opacity .15s}
 body.dimmed .download{opacity:0;pointer-events:none}
-.window.dl{max-width:760px;padding:32px 36px 34px;gap:22px}
-.dl-head{display:flex;align-items:flex-end;justify-content:space-between;gap:24px}
-.dl-title{display:flex;flex-direction:column;gap:8px;min-width:0}
-.dl-title .label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.window.dl h2{font-size:44px}
-.dl-pct{min-height:44px;font-weight:600;font-size:44px;line-height:1;color:var(--aac-gold)}
-.dl-track{position:relative;height:14px;background:var(--aac-field);border-radius:var(--aac-radius-control);overflow:hidden}
-#progressBar{height:100%;width:0;background:var(--aac-gold);transition:width .3s}
-/* Size unknown (first start, files on demand): a moving segment instead of a percentage */
-.dl-track.indeterminate #progressBar{position:absolute;width:28%;transition:none;animation:dl-sweep 1.6s ease-in-out infinite}
-@keyframes dl-sweep{0%{left:-28%}100%{left:100%}}
-@media (prefers-reduced-motion:reduce){.dl-track.indeterminate #progressBar{animation:none;left:0;width:100%;opacity:.35}}
-.dl-figures{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
-.dl-figures>div{display:flex;flex-direction:column;gap:6px}
-.dl-figures .label{font-size:12px}
-.dl-figures .mono{font-size:18px}
-.dl-file{margin:0;font-size:13px;color:var(--aac-faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:1.3em}
+body.loading-map #bg::before{background:linear-gradient(0deg,rgba(8,9,11,.94) 0%,rgba(8,9,11,.72) 16%,rgba(8,9,11,.18) 38%,rgba(8,9,11,0) 52%),linear-gradient(180deg,rgba(8,9,11,.55) 0%,rgba(8,9,11,0) 18%)}
+body.loading-map #bg::after{background:radial-gradient(ellipse 95% 85% at 50% 40%,rgba(8,9,11,0) 60%,rgba(8,9,11,.5) 100%)}
+.ld{width:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,540px);align-items:end;gap:22px 56px;animation:ld-in .5s cubic-bezier(.2,.7,.2,1) backwards}
+@keyframes ld-in{from{opacity:0;transform:translateY(12px)}}
+.ld-map{min-width:0}
+.ld-name{margin:0;font-family:var(--aac-font-display);font-weight:700;font-size:clamp(40px,4.6vw,84px);line-height:.92;letter-spacing:.015em;text-transform:uppercase;color:#fff;
+  text-shadow:0 2px 24px rgba(0,0,0,.5);overflow-wrap:anywhere}
+.ld-mode{margin:12px 0 0;display:flex;align-items:center;gap:14px;min-width:0;font-family:var(--aac-font-display);font-weight:600;font-size:15px;line-height:1.2;text-transform:uppercase}
+#dlMode{flex:none;letter-spacing:.34em;color:var(--aac-gold-text)}
+#dlMode:empty+.ld-sep{display:none}
+.ld-sep{flex:none;width:1px;height:14px;background:rgba(255,255,255,.28)}
+.ld-server{min-width:0;letter-spacing:.08em;color:var(--aac-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ld-load{display:flex;flex-direction:column;gap:10px;min-width:0}
+.ld-row{display:flex;align-items:baseline;justify-content:space-between;gap:18px;min-width:0}
+.ld-row h2{margin:0;display:flex;align-items:center;gap:10px;min-width:0;font-family:var(--aac-font-display);font-weight:600;font-size:18px;line-height:1.2;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--aac-text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ld-row h2::before{content:"";flex:none;width:7px;height:7px;border-radius:50%;background:var(--aac-gold);box-shadow:0 0 10px rgba(217,164,65,.8);animation:ld-pulse 1.4s ease-in-out infinite}
+@keyframes ld-pulse{50%{opacity:.35}}
+.ld-pct{flex:none;font-weight:600;font-size:30px;line-height:1;color:#fff;font-variant-numeric:tabular-nums}
+.ld .dl-track{height:4px;border-radius:2px;background:rgba(255,255,255,.14);overflow:visible}
+.ld #progressBar{position:relative;height:100%;width:0;border-radius:2px;background:linear-gradient(90deg,rgba(217,164,65,.55),var(--aac-gold));box-shadow:0 0 14px rgba(217,164,65,.55);transition:width .45s cubic-bezier(.3,.7,.3,1)}
+.ld #progressBar::after{content:"";position:absolute;right:-1px;top:50%;width:9px;height:9px;margin-top:-4.5px;border-radius:50%;background:#fff3d6;box-shadow:0 0 12px 2px rgba(217,164,65,.9)}
+.ld-meta{display:flex;flex-wrap:wrap;gap:4px 16px;min-height:1.3em;font-size:12px;color:var(--aac-faint)}
+.ld-meta span:empty{display:none}
+.ld-file{min-width:0;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ld.engine .ld-meta,.ld.engine .ld-foot p{display:none}
 .dl-error{margin:0;font-size:14px;line-height:1.5;color:var(--aac-error-text)}
-.dl-foot{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}
-.dl-foot p{margin:0;font-size:14px;line-height:1.5;color:var(--aac-muted);max-width:440px}
+.ld-foot{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.ld-foot p{margin:0;font-size:12px;line-height:1.45;color:var(--aac-faint)}
+.ld .ld-cancel{flex:none;margin-left:auto;height:34px;padding:0 16px;font-size:14px}
+@media (prefers-reduced-motion:reduce){.ld{animation:none}.ld-row h2::before{animation:none}.ld #progressBar{transition:none}}
+@media (max-width:860px) and (orientation:portrait),(max-width:560px){
+  body.loading-map #bg::before{background:linear-gradient(0deg,rgba(8,9,11,.95) 0%,rgba(8,9,11,.8) 24%,rgba(8,9,11,.25) 46%,rgba(8,9,11,0) 60%),linear-gradient(180deg,rgba(8,9,11,.55) 0%,rgba(8,9,11,0) 16%)}
+  .ld{grid-template-columns:1fr;gap:22px}
+  .ld-name{font-size:clamp(34px,10vw,52px)}
+  .ld-mode{font-size:13px;gap:10px}#dlMode{letter-spacing:.26em}
+  .ld-row h2{font-size:15px;letter-spacing:.1em}.ld-pct{font-size:24px}
+}
 
 /* Game running (design 07) */
 body.playing .topbar,body.playing #bg,body.playing .home,body.playing .menu{display:none!important}

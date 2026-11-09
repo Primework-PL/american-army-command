@@ -1991,5 +1991,18 @@
 "frSentRow":"pozivnica poslana, čeka prihvaćanje",
 "frAlreadySent":"Već si pozvao {n}, čeka se prihvaćanje",
 "menuMusicMute":"Isključi glazbu u izborniku",
-"menuMusicVolume":"Glasnoća glazbe u izborniku"
+"menuMusicVolume":"Glasnoća glazbe u izborniku",
+"ldModeClassic":"Classic",
+"ldModeDeathmatch":"Deathmatch",
+"ldModeCoop":"Co-op",
+"ldModeRanked":"Rangirani meč",
+"ldModeTraining":"Obuka",
+"ldModeFreeRoam":"Slobodno kretanje",
+"ldReadFiles":"Čitanje datoteka igre",
+"ldLoadLevel":"Učitavanje mape",
+"ldScripts":"Pokretanje mape",
+"ldActors":"Postavljanje vojnika i objekata",
+"ldView":"Priprema prikaza",
+"ldTextures":"Učitavanje tekstura i modela",
+"ldReady":"Spremno"
 }

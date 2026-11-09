@@ -1991,5 +1991,18 @@
 "frSentRow":"pozvánka odeslána, čeká na přijetí",
 "frAlreadySent":"{n} už jsi pozval, čeká se na přijetí",
 "menuMusicMute":"Ztlumit hudbu v menu",
-"menuMusicVolume":"Hlasitost hudby v menu"
+"menuMusicVolume":"Hlasitost hudby v menu",
+"ldModeClassic":"Classic",
+"ldModeDeathmatch":"Deathmatch",
+"ldModeCoop":"Kooperace",
+"ldModeRanked":"Hodnocený zápas",
+"ldModeTraining":"Výcvik",
+"ldModeFreeRoam":"Volný pohyb",
+"ldReadFiles":"Načítání herních souborů",
+"ldLoadLevel":"Načítání mapy",
+"ldScripts":"Spouštění mapy",
+"ldActors":"Rozmisťování vojáků a objektů",
+"ldView":"Příprava zobrazení",
+"ldTextures":"Načítání textur a modelů",
+"ldReady":"Připraveno"
 }

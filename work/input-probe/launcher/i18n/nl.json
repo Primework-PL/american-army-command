@@ -1991,5 +1991,18 @@
 "frSentRow":"uitnodiging verstuurd, wacht op acceptatie",
 "frAlreadySent":"Je hebt {n} al uitgenodigd, wacht op acceptatie",
 "menuMusicMute":"Menumuziek dempen",
-"menuMusicVolume":"Volume menumuziek"
+"menuMusicVolume":"Volume menumuziek",
+"ldModeClassic":"Classic",
+"ldModeDeathmatch":"Deathmatch",
+"ldModeCoop":"Co-op",
+"ldModeRanked":"Ranked wedstrijd",
+"ldModeTraining":"Training",
+"ldModeFreeRoam":"Vrij rondlopen",
+"ldReadFiles":"Gamebestanden lezen",
+"ldLoadLevel":"Kaart laden",
+"ldScripts":"Kaart starten",
+"ldActors":"Soldaten en objecten plaatsen",
+"ldView":"Beeld voorbereiden",
+"ldTextures":"Texturen en modellen laden",
+"ldReady":"Klaar"
 }

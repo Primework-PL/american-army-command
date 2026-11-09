@@ -169,23 +169,23 @@
   </div>
 </main>
 
-<!-- Downloading game files (design 06): files come on demand, the first time the engine opens them -->
+<!-- Map loading (owner 9 Nov 2026, reference launcher/assets/loading/urban-assault-3.jpg): the map picture full screen,
+     a bottom band with the map name and mode on the left, what happens now + percent and a thin bar on the right.
+     Game files come on demand, the first time the engine opens them (design 06), so the download is part of it. -->
 <main id="download" class="download hidden">
-  <section id="progress" class="window dl" aria-labelledby="progressText">
-    <div class="dl-head">
-      <div class="dl-title"><span class="label" id="dlServer"></span><h2 id="progressText" data-i18n="downloading_game_files">Downloading game files</h2></div>
-      <span class="dl-pct mono" id="dlPct"></span>
+  <section id="progress" class="ld" aria-labelledby="progressText">
+    <div class="ld-map">
+      <p class="ld-name" id="dlMap"></p>
+      <p class="ld-mode"><span id="dlMode"></span><span class="ld-sep" aria-hidden="true"></span><span class="ld-server" id="dlServer"></span></p>
     </div>
-    <div class="dl-track" id="progressTrack" role="progressbar" aria-valuemin="0" aria-valuemax="100" data-i18n-aria="download_progress"><div id="progressBar"></div></div>
-    <div class="dl-figures">
-      <div><span class="label" data-i18n="downloaded">Downloaded</span><span class="mono" id="dlBytes">0 MB</span></div>
-      <div><span class="label" data-i18n="speed">Speed</span><span class="mono" id="dlSpeed">-</span></div>
-      <div><span class="label" data-i18n="remaining">Remaining</span><span class="mono" id="dlLeft">-</span></div>
+    <div class="ld-load">
+      <div class="ld-row"><h2 id="progressText" data-i18n="downloading_game_files">Downloading game files</h2><span class="ld-pct mono" id="dlPct" aria-hidden="true">0%</span></div>
+      <div class="dl-track" id="progressTrack" role="progressbar" aria-valuemin="0" aria-valuemax="100" data-i18n-aria="download_progress"><div id="progressBar"></div></div>
+      <div class="ld-meta"><span class="mono" id="dlBytes"></span><span class="mono" id="dlSpeed"></span><span class="mono" id="dlLeft"></span><span class="mono ld-file" id="dlFile"></span></div>
+      <p class="dl-error hidden" id="progressDetail" role="alert"></p>
+      <div class="ld-foot dl-foot"><p data-i18n="files_are_stored_in_your_browser_next_launch_wil">Files are stored in your browser. Next launch will be much faster.</p>
+        <button type="button" class="btn btn-ghost ld-cancel" id="dlCancel" data-i18n="cancel">Cancel</button></div>
     </div>
-    <p class="dl-file mono" id="dlFile"></p>
-    <p class="dl-error hidden" id="progressDetail" role="alert"></p>
-    <div class="dl-foot"><p data-i18n="files_are_stored_in_your_browser_next_launch_wil">Files are stored in your browser. Next launch will be much faster.</p>
-      <button type="button" class="btn btn-outline" id="dlCancel" data-i18n="cancel">Cancel</button></div>
   </section>
 </main>
 
