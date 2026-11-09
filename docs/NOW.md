@@ -223,6 +223,15 @@ ranking clan column) - PC please check.
 
 ## PC
 
+**9 Nov 04:10 (owner, map loading screen, ref. WhatsApp 2026-11-03 23.02.50):** "ladowanie mapy aby nie bylo takiego duzego
+kwadrata logo ... zawsze napisy Urban_Assault i zamiast Multiplayer ... Classic ... pasek ladowania jakis u nas lepszy ... nie
+loading tylko informuj co tam sie dzieje i zeby ladnie procenciki szly ... elegancja zarowno na wersje PC jak i mobilne" + now
+"ekran ladowania". Plan (research DEVICE-LOG [PC] 04:00): (1) diagnostic Vignette subclass: how often DrawVignette runs and
+what Progress gets, native + browser; (2) AAOLevelLoading (map shot full screen, AA mark + 2.8.5 small bottom-left,
+URBAN ASSAULT + CLASSIC/DEATHMATCH/CO-OP, stage text + %, thin bar); (3) LoadingClass only for the native game when the
+class is present, original written back otherwise (lesson of the 4 Nov MenuClass crash); browser: same look; (4) Dev test,
+deploy only on the owner's OK. (Third PC session: touches only game-ui loading files + this entry.) Status: started.
+
 **9 Nov 04:05 (owner, launcher layout, iPhone screenshot of Servers):** "popraw ten wyglad ... powinno byc po prostu join game,
 wywal te back i z mobilnej i globalnie ... zostaw tylko jeden przycisk; ikonki i slider menu zrob u gory; wyspa z ikonkami
 przyklejona od dolu na wersji vertykalnej, na normalnej inaczej ale spojnie; skroty TRACKER SERVERS HELP CHAT PROFILE (5);
