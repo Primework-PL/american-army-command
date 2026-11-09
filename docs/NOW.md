@@ -226,7 +226,8 @@ ranking clan column) - PC please check.
 **9 Nov (owner "zgoda", = "zgoda na nginx" from DEVICE-LOG [PC] 04:00):** play.aao285.gg `location = /` gets the /tracker
 block's headers (COOP/COEP/CORP, aac-play-headers.conf, Cache-Control no-cache), so the desktop app stops showing a cached
 old sign-in page. Plan: backup /etc/nginx/snippets/aac-play.conf, edit that one location, nginx -t, reload (no service
-restart, players stay); check headers on / with curl; same change in the repo copy (+ the live aac-voice include). Status: started.
+restart, players stay); check headers on / with curl; same change in the repo copy (+ the live aac-voice include). Status: DONE, LIVE
+(DEVICE-LOG [PC] 04:45). Owner: in the app clear the web cache once, then the new sign-in page shows.
 
 **9 Nov 03:35:** owner "tak" -> everything waiting was DEPLOYED (DEVICE-LOG [PC] 03:35); lobby server-setup card + match
 music until Connect added and deployed with it. Next: owner's check in game (DM join, ranked lobby, music, Set honor).

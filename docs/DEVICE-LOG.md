@@ -3,6 +3,18 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-09 [PC] 04:45: nginx `location = /` no-cache LIVE (owner "zgoda"): desktop app no longer keeps an old launcher
+
+Fix from the 04:00 entry applied. /etc/nginx/snippets/aac-play.conf: `location = /` now has the /tracker block's
+headers (COOP/COEP/CORP, aac-play-headers.conf, Cache-Control "no-cache"). Backup
+/root/backup-nginx-play-20261109-034255.conf; nginx -t ok (the "protocol options redefined" warning in sites-enabled/aac
+is old and unrelated); `systemctl reload nginx` only, no service restart, nobody dropped. curl: /, /tracker and
+/launcher.html all answer 200 with Cache-Control no-cache + COEP/HSTS/CSP; nginx, aac-launcher, pl1, pl2 active.
+Repo copy work/input-probe/deploy/nginx/aac-play.conf synced with the live file (it was also missing the live
+`include snippets/aac-voice.conf`). Apps that already cached the old page: one more Alt > Game > Clear Cache > Clear web
+cache (or wait until the cached copy expires); after that every start revalidates. App-side cache:'no-cache' on
+navigations not needed now.
+
 ## 2026-11-09 [PC] 04:15: mobile "The game stopped" = stale AAO285UI.u pages after the package deploy; fix d940f95 LIVE
 
 Owner: iPhone screenshot "The game stopped", a friend too. outputs/browser-init-65462876-....json (02:58, iPhone iOS 18.7,
