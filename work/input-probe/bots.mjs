@@ -10,10 +10,15 @@ export function createBots({ getSession, levelObject = () => true, log = () => {
   let next = 0, game = 0, mut = 0, lastError = '', lastState = '', made = 0, failures = 0;
   const bots = new Map(); // controller address -> {since, pawn}
   const dist2 = (a, b) => (a.X - b.X) ** 2 + (a.Y - b.Y) ** 2 + (a.Z - b.Z) ** 2;
+  // AAC_BOTS_NEAR=1 (Dev tests): the bot appears 600-900 units from a living player instead of far away
+  const near = process.env.AAC_BOTS_NEAR === '1';
+  let reportAt = 0;
   const spot = s => {
     const starts = s.liveObjects('AGP_PlayerStart', []).filter(levelObject).map(o => s.readObject(o.address, ['Location']).Location).filter(v => v && Number.isFinite(v.X));
     if (!starts.length) return null;
     const pawns = s.liveObjects('Pawn', ['bDeleteMe']).filter(levelObject).map(p => s.readObject(p.address, ['Location', 'Health'])).filter(v => v.Location && v.Health > 0).map(v => v.Location);
+    if (near) { const humans = s.liveObjects('HumanController', ['bDeleteMe']).filter(levelObject).map(c => s.readObject(c.address, ['Pawn']).Pawn).filter(Boolean).map(p => s.readObject(p, ['Location', 'Health'])).filter(v => v.Location && v.Health > 0).map(v => v.Location);
+      if (!humans.length) return null; const p = humans[0]; const ok = starts.filter(v => dist2(p, v) > 300 ** 2).sort((a, b) => dist2(p, a) - dist2(p, b)); return ok[0] || null; }
     const ranked = starts.map(v => ({ v, d: pawns.length ? Math.min(...pawns.map(p => dist2(p, v))) : Math.random() })).sort((a, b) => b.d - a.d);
     const top = ranked.slice(0, Math.max(1, Math.ceil(ranked.length / 4)));
     return top[Math.floor(Math.random() * top.length)].v;
@@ -36,8 +41,13 @@ export function createBots({ getSession, levelObject = () => true, log = () => {
         // forget bots whose pawn is gone (dead: the stock NPC does not respawn)
         for (const [c, b] of bots) { const v = s.readObject(c, ['Pawn', 'bDeleteMe']); const p = v.Pawn ? s.readObject(v.Pawn, ['Health']) : null;
           if (v.bDeleteMe || !v.Pawn || !(p?.Health > 0)) { bots.delete(c); log('bots: bot ' + c + ' down after ' + Math.round((now - b.since) / 1000) + ' s'); } }
+        // every 10 s: where each bot is and what it does (Dev diagnosis: the owner could not see the first bot)
+        if (now >= reportAt) { reportAt = now + 10000;
+          for (const [c] of bots) { const v = s.readObject(c, ['Pawn', '$state', 'Enemy']); if (!v.Pawn) continue;
+            const p = s.readObject(v.Pawn, ['Location', 'Health', 'Physics', 'bHidden', 'Weapon', 'DrawType', 'RemoteRole', 'bAlwaysRelevant', 'Velocity', '$state']);
+            log('bots: ' + c + ' ctrl ' + (v.$state || '-') + ' enemy ' + (v.Enemy ? 'yes' : 'no') + ' | pawn ' + (p.$state || '-') + ' at ' + (p.Location ? [p.Location.X, p.Location.Y, p.Location.Z].map(Math.round).join(',') : '?') + ' hp ' + p.Health + ' phys ' + p.Physics + ' hidden ' + p.bHidden + ' draw ' + p.DrawType + ' role ' + p.RemoteRole + ' weapon ' + (p.Weapon ? 'yes' : 'no') + ' speed ' + (p.Velocity ? Math.round(Math.hypot(p.Velocity.X, p.Velocity.Y)) : '?')); } }
         if (bots.size >= count) return;
-        const at = spot(s); if (!at) { if (lastError !== 'no spot') { lastError = 'no spot'; log('bots: no player start on this map'); } return; }
+        const at = spot(s); if (!at) { if (lastError !== 'no spot') { lastError = 'no spot'; log(near ? 'bots: waiting for a player to spawn next to' : 'bots: no player start on this map'); } return; }
         s.writeProperty(mut, 'SpawnLoc', { X: at.X, Y: at.Y, Z: at.Z + 40 });
         s.writeProperty(mut, 'SpawnRot', { Pitch: 0, Yaw: Math.floor(Math.random() * 65536), Roll: 0 });
         const r = s.callFunction(mut, 'SpawnBot', {});

@@ -3,6 +3,18 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-09 [PC] 04:25: Dev Bots server = live DM parity (owner: "dev nie mial nowych tabel ... pamietasz problem z bronia")
+
+The first Dev Bots runs lacked AAC_GAME_UI=1 (no AAO285UI.AAOGame / AAOBootstrap = no new F1 tables), so a test there could
+miss live problems like the weapon draw one. Dev now = live aac-dm-preview env (AAC_GAME_ROOT, AAC_FFA=1, AAC_GAME_UI=1,
+tracker.env, same code as /opt/aac/repo incl. deployed ffa-mode) + only: AAC_SERVER_ID=devbots, name "AAO285.gg | Dev Bots",
+game password, AAC_PUBLIC_PORT_BASE=1720 (must be even in 1716-1728: 1760 gave "no public UDP ports"), control 18830,
+AAC_FFA_SPOTS_DIR=/opt/aac/devbots/spots (copy of the live walked spots), AAC_BOTS=1, AAC_BOTS_NEAR=1 (test: the bot
+appears at the player start nearest to the first human, >300 uu; the owner could not find the far one).
+Log 03:22:50: "game UI: AddMutator AAOBootstrap ok", "replicated state ready", "bots: AddMutator AAOBots ok".
+bots.mjs logs every bot every 10 s (controller state, enemy, pawn state, location, hp, physics, hidden, weapon, speed).
+Rule for every Dev test from now on: start it with the live unit's full environment (systemctl cat <live unit>).
+
 ## 2026-11-09 [PC] 05:10: launcher layout - one Join button, menu icons, phone island (5 shortcuts), MATCHMAKING on top - NOT deployed
 
 Owner (iPhone screenshot of Servers): "powinno byc po prostu join game, wywal te back ... globalnie", icons and slider at
