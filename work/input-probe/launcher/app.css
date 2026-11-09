@@ -1604,3 +1604,11 @@ body.hub #termsOverlay{left:0}  /* centred on the whole screen, not on the area 
 .friend.sent{opacity:.85}
 .friend.sent .fr-wait{display:inline-flex;align-items:center;gap:4px;color:var(--aac-text-muted,#9aa0a6)}
 .friend.sent .fr-wait svg{width:13px;height:13px}
+/* Owner, 9 Nov 2026 (lobby chat "w banowaniu jest zbugowany i jest jakis scroll przypiety do gory"): the Windows app drew
+   classic white scrollbars with arrow buttons (overlay scrollbars are switched on only on Linux, desktop/src/main.js) on the
+   side menu, the chat log and dialogs. Dark, thin scrollbars everywhere instead; dark form controls (select lists). */
+html{color-scheme:dark}
+*{scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.24) transparent}
+/* ban / mute length: an even grid (4 + 3) instead of a row where "Permanent" dropped alone to a second line */
+.chat-dialog .dlg-seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.chat-dialog .dlg-seg button{width:100%;padding:0 6px;white-space:nowrap}

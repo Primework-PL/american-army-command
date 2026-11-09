@@ -2151,6 +2151,8 @@ function updateJumpBar(list){const bar=$('#chatJump');if(chat.stick!==false){bar
 {const log=$('#chatLog');log.addEventListener('scroll',()=>{const at=log.scrollHeight-log.scrollTop-log.clientHeight<60;if(at===chat.stick)return;chat.stick=at;if(at){chat.upFrom=null;$('#chatJump').classList.add('hidden');}else updateJumpBar(chatList());},{passive:true});
  // GIFs and images load after the render and make the log taller: stay at the bottom while following.
  log.addEventListener('load',()=>{if(chat.stick)log.scrollTop=log.scrollHeight;},true);
+ // the log keeps the newest message in view when its height changes (window resize, full screen, the reply bar, dialogs)
+ new ResizeObserver(()=>{if(chat.stick!==false)log.scrollTop=log.scrollHeight;}).observe(log);
  $('#chatJump').onclick=()=>chatToBottom(true);}
 function chatList(){return chat.view!=='lobby'?(chat.thread?.msgs||[]).map(m=>({...m,dm:true})):chat.msgs;}
 function renderThreadHead(){const h=$('#dmHead'),n=chat.view,info=(chat.dm?.threads||[]).find(x=>x.name.toLowerCase()===n.toLowerCase());
