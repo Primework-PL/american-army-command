@@ -3,6 +3,14 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-09 [PC] 09:57: Dev Bots could not be joined (owner) - restarted, loads the new package
+
+- Cause: AAO285UI.u on the VDS was replaced 08:44 (PC2 voice deploy) but aac-devbots (transient unit, up since 06:31) was
+  not in that safe restart, so it still had the old package: zibi's joins at 09:55 got "Login complete" and dropped
+  after ~10 s (before 08:44 the same joins stayed for minutes). `systemctl restart aac-devbots` at 0 players (unit
+  settings saved in /root/devbots-unit-*.txt; aac-safe-restart stops + starts, which would drop a transient unit).
+- Rule: every AAO285UI.u deploy must also restart aac-devbots (and any other Dev unit), not only pl1/pl2/dm-preview.
+
 ## 2026-11-09 [PC2] 08:46: voice card fix 7386eec LIVE (owner "wgraj")
 
 - VDS blobs were exactly 7386eec^ (md5 checked). Backup /root/backup-voice4-20261109-084409; installed from git blobs
