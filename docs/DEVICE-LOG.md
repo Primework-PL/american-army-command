@@ -3,6 +3,15 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-09 [PC] 06:20: Servers window: refresh top-right, no Friends in game, phone badges on the map picture (3521830) - LIVE
+
+Owner (iPhone 05:11): refresh looked bad, remove Friends in game, refresh to the top-right corner; official star / tick on
+the map picture's top-left on phones, names aligned. 3521830: #figFriends hidden, refresh = square icon (two arrows), on
+phones absolute in the head's top-right; row thumbnails carry .thumb-tags (gold star, tick number) on phones, inline tags
+hidden there. Electron 390x844 + 1600x900 with the live server list. Deployed from blobs (live = previous main incl.
+50bc446), backup /root/backup-launcher-20261109-051649, no restart; live page loads without console errors.
+Bottom band on the iPhone: owner's 05:11 screenshot predates 4f5e400 (05:12); waiting for a new screenshot.
+
 ## 2026-11-09 [PC] 05:15: bots have a brain and RUN on Dev (learned map + AAOBotController), not on live
 
 Owner: bots listed but "fizycznie ich nie ma"; "maja sie respawnowac losowo, strzelac do siebie, chodzic, zapamietywac
