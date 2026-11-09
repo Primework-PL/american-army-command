@@ -1727,3 +1727,14 @@ body.hub.playing .hub-dock{display:none!important}
  .srow .tt-official .tag-ico{fill:currentColor;stroke:none}
  .srow .who{gap:3px}
 }
+
+/* ==== iPhone Safari 26: the page to the very bottom of the screen (owner, iPhone 15 Pro Max, bug report #4) ============
+   Safari 26 reports the large viewport (430x873 on a 430x932 screen) but anchors position:fixed elements to the SMALL
+   viewport, as if its bottom bar were open: everything "at the bottom" (the island, Join game, windows, the game itself)
+   ended about 94 pt above the screen edge and the rest stayed empty. On iOS WebKit only (-webkit-touch-callout exists
+   nowhere else, so Android Chrome, whose bars really cover the page, is untouched) the body becomes the full large
+   viewport and the containing block of every fixed element (the transform), so bottom:0 means the screen's bottom. */
+@supports (-webkit-touch-callout:none) and (height:100lvh){
+ html,body{height:100lvh}
+ body{position:fixed;left:0;right:0;top:0;transform:translateZ(0)}
+}

@@ -2,7 +2,8 @@
 import {runFetcher} from './page-prefetch.mjs';
 self.onmessage=async ({data})=>{
  const {shared,base,parallel,runPages}=data;const etags=new Map();
- const fetchRange=async(path,start,end)=>{const r=await fetch(new URL('raw-files/'+path,base),{headers:{Range:'bytes='+start+'-'+(end-1)}});
+ const fetchRange=async(path,start,end)=>{const own=/^System\/AAO[^/]*\.u$/i.test(path);// our packages: never an old cached range (gpu-init-worker readRange)
+  const r=await fetch(new URL('raw-files/'+path,base),{headers:{Range:'bytes='+start+'-'+(end-1)},cache:own?'no-store':'default'});
   if(r.status!==206&&r.status!==200)throw Error('HTTP '+r.status);let bytes=new Uint8Array(await r.arrayBuffer());if(r.status===200)bytes=bytes.subarray(start,end);
   return {bytes,etag:r.headers.get('ETag')};};
  const t0=performance.now();

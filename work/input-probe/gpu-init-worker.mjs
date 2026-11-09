@@ -220,7 +220,12 @@ self.onmessage=async ({data})=>{if(data&&data.canvas&&typeof data.serverName==='
   // Map data counts in the launcher's progress bar (at most every 250 ms, so loading is not slowed).
   let lastProgress=0,pageStats=null;const progress=(n,force)=>{const now=performance.now();if(!force&&now-lastProgress<250)return;lastProgress=now;
    const st=pageStats;self.postMessage({status:'FILES',files:loadedFiles,bytes:loadedBytes+(prefetch?prefetch.downloadedBytes():0),stored:storedBytes+(st?st.storeBytes:0),name:n?n.replace(/^raw-files\//,''):'',lazy:true});};
-  const readRange=(n,start,end)=>{const x=new XMLHttpRequest();x.open('GET',new URL(n,import.meta.url),false);x.responseType='arraybuffer';x.setRequestHeader('Range','bytes='+start+'-'+(end-1));x.send();
+  const RANGE_BUST=Date.now();
+  // Our own packages (System/AAO*.u) change with every deploy, but raw-files are served with max-age 7 days: Safari gave
+  // old cached ranges of AAO285UI.u after the 02:30 deploy, the ETag flip-flopped and the store dropped pages in the middle
+  // of the load -> "The game stopped" (iPhone, bug report #4, 9 Nov 05:09). Their ranges bypass the HTTP cache.
+  const rangeUrl=n=>{const u=new URL(n,import.meta.url);if(/\/System\/AAO[^/]*\.u$/i.test(u.pathname))u.searchParams.set('fresh',String(RANGE_BUST));return u;};
+  const readRange=(n,start,end)=>{const x=new XMLHttpRequest();x.open('GET',rangeUrl(n),false);x.responseType='arraybuffer';x.setRequestHeader('Range','bytes='+start+'-'+(end-1));x.send();
    if(x.status===206){loadedBytes+=x.response.byteLength;progress(n);return {bytes:new Uint8Array(x.response),etag:x.getResponseHeader('ETag')};}if(x.status===200){loadedBytes+=x.response.byteLength;return new Uint8Array(x.response).slice(start,end);}throw Error('Missing '+n+' ('+x.status+')');};
   let logCount=0;const onLog=line=>{logCount++;if(line.startsWith('Finished precaching textures'))watchLevelFrames();logTail.push(line);if(logTail.length>300)logTail.splice(0,100);self.postMessage({status:'LOG',line,count:logCount});};
   // Live sessions get the virtual network: the guest's own host name resolves; americasarmy.com names stay unknown.
