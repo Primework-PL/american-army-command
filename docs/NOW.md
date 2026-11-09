@@ -228,7 +228,9 @@ ten przegladarkowy nie i zeby byl glosniczek do wyciszania z suwaczkiem"):** men
 Plan: Army.wav (Desktop, 68 s) -> compressed file in launcher/assets/audio; launcher/menu-music.mjs + speaker button with a
 volume slider in the top bar, shown only when window.aao285Desktop and platform win32 (browser launcher unchanged);
 autoplay on load (Electron allows it), loop, pause while the game runs, mute/volume saved per device. Deploy launcher files
-to the VDS (no desktop release needed). Status: in progress.
+to the VDS (no desktop release needed). Owner 01:40 added: "zapetl ja plynnie" (seamless loop), "main.mp3 ... jak mecz
+znajdzie na matchmaking 1v1 4v4 5v5", "Free to play windows itp ... pod formularzem". Status 02:00: all done in 6d64ea7, tested
+in the dev app + staged copy on the VDS (/root/stage-music); WAITING for the owner's OK to deploy (static files, no restart).
 
 **9 Nov 00:00 (owner "ok ok" to: 2 then 1):** (2) desktop 0.3.8 Windows (7ab9935: helper --mic-level, PTT key, Borderless
 flag fix): build NSIS + zip, update test over the installed app, upload, latest.json winVersion 0.3.8 required; (1) set the

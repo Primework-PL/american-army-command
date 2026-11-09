@@ -3,6 +3,27 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-09 [PC] 02:00: menu music (Windows app only), match-found track, Free to play under the sign-in form - NOT deployed
+
+Owner 01:20-01:45: Army.wav as menu music only in the Windows launcher (not the browser), speaker to mute + slider,
+seamless loop; main.mp3 when matchmaking finds a match (1v1 / 4v4 / 5v5); sign-in "Free to play / Windows ..." under the form.
+Commit 6d64ea7:
+- launcher/menu-music.mjs + .css, assets/audio/menu-army.mp3 (Army.wav -> lameenc 160 kb/s, 1.4 MB). Shown and loaded only
+  with window.aao285Desktop + platform win32 (Mac app and browser: hidden, file never fetched). Web Audio buffer loop:
+  the track is exactly 3 024 000 frames (30 bars at 105 BPM); the MP3 decodes 1109 frames late (encoder delay, measured),
+  so loopStart = 1109/44100, loopEnd = loopStart + 68.5714 s -> sample-exact loop. Autoplay works in Electron (context
+  "running" without a click; first click/key is the fallback). Fades out on native states starting..playing and
+  body.playing, back on closed / failed. localStorage aaMusic {vol (default 0.4), muted}. window.aaoMusic.duck(on).
+- matchmaking.mjs: synthesized countdown replaced by assets/audio/match-found.mp3 (owner's main.mp3, 28 s, plays once from the
+  start, music volume x 0.6), preloaded while queued, keeps playing after your own Accept, fades out when the Match found
+  window closes; the menu music ducks meanwhile. Browser launcher gets this too (it already had the synth sound there).
+- Sign-in: #gatePlatforms moved after #gatePanel; app.css centring margin moved from .gate-panel to .gate-platforms.
+- Checked in the dev app (electron --url local serve-isolated, --user-data scratch, CDP): autoplay, loop points, duck,
+  mute icon / slider / saved state, screenshots of the top bar and sign-in. VDS: live blobs == 6d64ea7^ (checked),
+  staged in /root/stage-music; test-matchmaking-ui / offline-files / touch-controls / launcher-keys PASS, JSON ok
+  (tracker-ui fails on the live copy too). PC: npm test stops at test-rank-icons (CRLF, same on clean main).
+- To go live (owner's OK): copy /root/stage-music/work/. over /opt/aac/repo (backup first); static files, no-cache, no restart.
+
 ## 2026-11-09 [PC] 00:40: menu package LIVE on all servers; desktop 0.3.8 (Windows) RELEASED
 
 - Owner left Coop 00:31 -> aac-safe-restart (log /root/safe-restart-menu.log) ran: launcher 00:32, DM 00:32, Public 00:32,
