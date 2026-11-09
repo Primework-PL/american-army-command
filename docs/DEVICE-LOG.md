@@ -3,6 +3,14 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-09 [PC] 03:45: speaker controls every launcher music, shows while one plays (83170a5) - LIVE
+
+Owner: "jak sie zaczna jakies muzyczki to powinien sie pojawic glosniczek z regulacja". menu-music.mjs is now the music
+control: Windows app always shows it (menu track), browser / Mac app show it only while the matchmaking match track plays
+(attach / detach); mute + slider drive that track too (k = 1.5 x settings music volume). Dev app checks: gain 0.60 / 0.30
+/ ~0, browser mode hidden -> shown -> hidden. Deployed 02:38 (live blobs == 61614a1, matchmaking-ui PASS on the VDS copy),
+backup /root/backup-launcher-20261109-023814, no restart.
+
 ## 2026-11-09 [PC] 03:35: DEPLOYED (owner "tak"): menu music, match track + lobby server-setup card, chat fixes, DM weapons, Set honor, package
 
 Owner: "tak ale gdy znajdzie juz mecz i pojawi sie connect to juz wylacz i daj tez gdzies komunikat i kolko ladowania ...
