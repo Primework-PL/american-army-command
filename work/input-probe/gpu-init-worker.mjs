@@ -237,6 +237,13 @@ self.onmessage=async ({data})=>{if(data&&data.canvas&&typeof data.serverName==='
   if(paged){try{const sizes={...JSON.parse(new TextDecoder().decode(await read('files.json')))};try{Object.assign(sizes,JSON.parse(new TextDecoder().decode(await read('files-extra.json'))));}catch{}
     if(data.store!==false)pageStore=await openPageStore({sizes,log:onLog});
     if(pageStore){const st=pageStore.stats();onLog('[store] '+st.pages+' pages ('+Math.round(st.bytes/1048576)+' MB) in the browser, limit '+Math.round(st.maxBytes/1048576)+' MB');setInterval(()=>pageStore.flush(),2000);}
+    // Our own packages (System/AAO*.u) change with every menu deploy at the same size range: they are checked against the
+    // server's ETag BEFORE the engine reads them. The background check below came too late once (iPhone, 9 Nov 02:58,
+    // after the 02:30 package deploy): "changed on the server" in the middle of the load, old and new pages mixed ->
+    // Assertion GObjBeginLoadCount==0 / DataCount>=sizeof(UObject) -> "The game stopped". One HEAD per file.
+    if(pageStore)await Promise.all(Object.keys(sizes).filter(p=>/^System\/AAO[^/]*\.u$/i.test(p)).map(async p=>{try{
+     const r=await fetch(new URL('raw-files/'+p,import.meta.url),{method:'HEAD',cache:'no-cache'});const tag=r.ok&&r.headers.get('ETag');
+     if(tag){const n=pageStore.etag(p,tag);if(n)onLog('[store] '+p+' updated before the start ('+n+' old pages dropped)');}}catch{}}));
     let list=null;if(data.preloadMap&&/^[A-Za-z0-9_]+$/.test(data.preloadMap)){for(const name of [data.preloadMap,'_start']){const res=await fetch(new URL('preload/'+name+'.json',import.meta.url),{cache:'no-cache'});if(res.ok){list=await res.json();break;}}}
     if(list&&(list.pageSize||1<<20)===1<<20){const want=[],verify=new Set();
      for(const k of list.pages||[]){const i=k.lastIndexOf('#'),path=k.slice(0,i),page=Number(k.slice(i+1)),size=sizes[path];if(size===undefined||page*(1<<20)>=size)continue;
