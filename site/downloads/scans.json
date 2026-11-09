@@ -1,0 +1,9 @@
+{
+ "_note": "VirusTotal results checked by the owner; the downloads page shows a clean badge only for these SHA-256 values (detected must be 0).",
+ "b6d7123e8d192be1e14b56a8c8190ad159821126fedbe493436acd877ed02710": {
+  "file": "AAO285-Launcher.zip (Windows 0.3.8 + Classic 0.2.0)",
+  "detected": 0,
+  "engines": 64,
+  "date": "2026-11-09"
+ }
+}

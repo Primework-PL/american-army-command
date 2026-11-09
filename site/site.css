@@ -346,11 +346,21 @@ body.scrolled .pblur{opacity:var(--sc,1)}
 .dl-sha{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:12px 0 0;font-size:12px;color:var(--aac-text-2)}
 .dl-sha dt{color:var(--aac-muted)}.dl-sha dd{margin:0;overflow-wrap:anywhere}
 .dl-faq details[hidden]{display:none}
-.dl-mirror{flex:1 1 100%;display:flex;align-items:center;gap:14px;margin:0;padding-top:18px;border-top:1px solid rgba(255,255,255,.07);font-size:14px;color:var(--aac-text-2)}
-.dl-mirror a{flex:none;display:inline-flex;border-radius:8px;transition:transform .15s,box-shadow .15s}
-.dl-mirror a:hover{transform:translateY(-1px);box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.dl-mirror{flex:1 1 100%;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px 24px;padding-top:18px;border-top:1px solid rgba(255,255,255,.07)}
+.dl-mirror-itch{display:flex;align-items:center;gap:14px;margin:0;font-size:14px;color:var(--aac-text-2);flex:1 1 360px;min-width:0}
+.dl-mirror-itch a{flex:none;display:inline-flex;border-radius:8px;transition:transform .15s,box-shadow .15s}
+.dl-mirror-itch a:hover{transform:translateY(-1px);box-shadow:0 6px 18px rgba(0,0,0,.35)}
 .dl-mirror img{display:block;height:46px;width:auto}
-@media (max-width:560px){.dl-mirror{flex-direction:column;align-items:flex-start}}
+.dl-scan{display:inline-flex;align-items:center;gap:12px;padding:8px 16px 8px 10px;border-radius:10px;text-decoration:none;background:rgba(163,191,107,.1);box-shadow:inset 0 0 0 1px rgba(163,191,107,.4);transition:background .15s}
+.dl-scan:hover{background:rgba(163,191,107,.18)}
+.dl-scan[hidden]{display:none}
+.dl-scan-ico{display:inline-flex;width:30px;height:30px;color:var(--aac-online)}.dl-scan-ico svg{width:100%;height:100%}
+.dl-scan-n{font:600 22px/1 var(--aac-font-data);color:var(--aac-online)}
+.dl-scan-txt{display:flex;flex-direction:column;gap:3px}
+.dl-scan-t{font:600 13px/1.2 var(--aac-font-body);color:var(--aac-text)}
+.dl-scan-l{font-size:12px;color:var(--aac-online)}
+.dl-sha-vt{color:var(--aac-online);font-family:var(--aac-font-body);white-space:nowrap}
+@media (max-width:560px){.dl-mirror-itch{flex-direction:column;align-items:flex-start}.dl-scan{width:100%}}
 
 @media (max-width:560px){.dl-grid{grid-template-columns:1fr}.dl-main .btn-play{min-width:0;width:100%;font-size:22px}.dl-sha{grid-template-columns:1fr}}
 

@@ -13,6 +13,7 @@
       q3: 'Which account do I use?', a3: 'Your AAO285 account. You can create one for free in the launcher or at play.aao285.gg.',
       q4: 'How do I check the file?', a4: 'Compare the SHA-256 of the downloaded file with the one below.',
       itchAlso: 'The same launcher is also on itch.io. It updates itself either way.', q5: 'Is the launcher safe?', a5: 'The download contains only the AAO285 launcher, the same programs here and on itch.io. Windows and macOS may show a warning the first time because the launcher is not code-signed yet (that needs a paid certificate): the warning is about the missing signature, not about a virus. You can check every file yourself with the SHA-256 under "How do I check the file?".',
+      scanOk: 'No threats: {n} antivirus engines checked this file', scanLink: 'Full report on VirusTotal',
       intel: 'Mac with Intel?', silicon: 'Mac with Apple silicon?', ios: 'iPhone and iPad play in Safari: open the page, tap Share, then Add to Home Screen.', iosBtn: 'Open play.aao285.gg' },
     pl: { playOnline: 'Graj online', eyebrow: 'Pobierz', title: 'Launcher', lead: "America's Army 2.8.5 we własnym oknie. Za darmo, aktualizuje się sama.",
       download: 'Pobierz', for: 'na', all: 'Wszystkie systemy', reqWin: 'Windows 10 / 11, 64-bit', reqXp: 'XP SP3, Vista, 7, 8 · Launcher Classic', macGate: 'macOS 15: po pierwszym dwukliku wybierz Gotowe, potem Ustawienia systemowe › Prywatność i ochrona › Otwórz mimo to (tylko raz). Aplikacja nie ma jeszcze notaryzacji Apple.', reqMac: 'Apple silicon albo Intel', reqLinux: 'x86-64, AppImage',
@@ -22,6 +23,7 @@
       q3: 'Jakiego konta używam?', a3: 'Swojego konta AAO285. Założysz je za darmo w launcherze albo na play.aao285.gg.',
       q4: 'Jak sprawdzić plik?', a4: 'Porównaj SHA-256 pobranego pliku z podanym niżej.',
       itchAlso: 'Ten sam launcher także na itch.io. W obu przypadkach aktualizuje się sam.', q5: 'Czy launcher jest bezpieczny?', a5: 'Pobierasz wyłącznie launcher AAO285, te same programy tutaj i na itch.io. Windows i macOS mogą za pierwszym razem pokazać ostrzeżenie, bo launcher nie ma jeszcze podpisu cyfrowego (to płatny certyfikat): ostrzeżenie dotyczy braku podpisu, a nie wirusa. Każdy plik możesz sprawdzić sam po SHA-256 w pytaniu "Jak sprawdzić plik?".',
+      scanOk: 'Czysty: sprawdzony przez {n} antywirusów', scanLink: 'Pełny raport na VirusTotal',
       intel: 'Mac z procesorem Intel?', silicon: 'Mac z Apple silicon?', ios: 'Na iPhonie i iPadzie grasz w Safari: otwórz stronę, stuknij Udostępnij, potem Do ekranu początkowego.', iosBtn: 'Otwórz play.aao285.gg' },
     de: { playOnline: 'Online spielen', eyebrow: 'Download', title: 'Launcher', lead: "America's Army 2.8.5 im eigenen Fenster. Kostenlos, aktualisiert sich selbst.",
       download: 'Herunterladen', for: 'für', all: 'Alle Plattformen', reqWin: 'Windows 10 / 11, 64-Bit', reqXp: 'XP SP3, Vista, 7, 8 · Launcher Classic', reqMac: 'Apple Silicon oder Intel', reqLinux: 'x86-64, AppImage',
@@ -31,6 +33,7 @@
       q3: 'Welches Konto nutze ich?', a3: 'Dein AAO285-Konto. Du erstellst es kostenlos im Launcher oder auf play.aao285.gg.',
       q4: 'Wie prüfe ich die Datei?', a4: 'Vergleiche den SHA-256 der Datei mit dem unten.',
       itchAlso: 'Derselbe Launcher auch auf itch.io. Er aktualisiert sich so oder so selbst.', q5: 'Ist der Launcher sicher?', a5: 'Der Download enthält nur den AAO285-Launcher, hier und auf itch.io dieselben Programme. Windows und macOS können beim ersten Start warnen, weil der Launcher noch nicht signiert ist (dafür braucht es ein kostenpflichtiges Zertifikat): Die Warnung betrifft die fehlende Signatur, keinen Virus. Jede Datei kannst du selbst mit dem SHA-256 unter "Wie prüfe ich die Datei?" prüfen.',
+      scanOk: 'Sauber: von {n} Virenscannern geprüft', scanLink: 'Vollständiger Bericht auf VirusTotal',
       intel: 'Mac mit Intel?', silicon: 'Mac mit Apple Silicon?', ios: 'iPhone und iPad spielen in Safari: Seite öffnen, Teilen, dann Zum Home-Bildschirm.', iosBtn: 'play.aao285.gg öffnen' },
     nl: { playOnline: 'Online spelen', eyebrow: 'Download', title: 'Launcher', lead: "America's Army 2.8.5 in een eigen venster. Gratis, werkt zichzelf bij.",
       download: 'Downloaden', for: 'voor', all: 'Alle platforms', reqWin: 'Windows 10 / 11, 64-bit', reqXp: 'XP SP3, Vista, 7, 8 · Launcher Classic', reqMac: 'Apple silicon of Intel', reqLinux: 'x86-64, AppImage',
@@ -40,6 +43,7 @@
       q3: 'Welk account gebruik ik?', a3: 'Je AAO285-account. Je maakt het gratis aan in de launcher of op play.aao285.gg.',
       q4: 'Hoe controleer ik het bestand?', a4: 'Vergelijk de SHA-256 van het bestand met die hieronder.',
       itchAlso: 'Dezelfde launcher ook op itch.io. Hij werkt zichzelf hoe dan ook bij.', q5: 'Is de launcher veilig?', a5: 'De download bevat alleen de AAO285-launcher, hier en op itch.io dezelfde programma\'s. Windows en macOS kunnen de eerste keer waarschuwen omdat de launcher nog niet ondertekend is (daarvoor is een betaald certificaat nodig): die waarschuwing gaat over de ontbrekende handtekening, niet over een virus. Je kunt elk bestand zelf controleren met de SHA-256 bij "Hoe controleer ik het bestand?".',
+      scanOk: 'Schoon: gecontroleerd door {n} virusscanners', scanLink: 'Volledig rapport op VirusTotal',
       intel: 'Mac met Intel?', silicon: 'Mac met Apple silicon?', ios: 'iPhone en iPad spelen in Safari: open de pagina, tik op Deel en dan Zet op beginscherm.', iosBtn: 'Open play.aao285.gg' },
     cs: { playOnline: 'Hrát online', eyebrow: 'Stáhnout', title: 'Launcher', lead: "America's Army 2.8.5 ve vlastním okně. Zdarma, aktualizuje se sama.",
       download: 'Stáhnout', for: 'pro', all: 'Všechny platformy', reqWin: 'Windows 10 / 11, 64bitové', reqXp: 'XP SP3, Vista, 7, 8 · Launcher Classic', reqMac: 'Apple silicon nebo Intel', reqLinux: 'x86-64, AppImage',
@@ -49,6 +53,7 @@
       q3: 'Jaký účet použiji?', a3: 'Svůj účet AAO285. Založíš ho zdarma v launcheru nebo na play.aao285.gg.',
       q4: 'Jak ověřím soubor?', a4: 'Porovnej SHA-256 staženého souboru s hodnotou níže.',
       itchAlso: 'Stejný launcher i na itch.io. V obou případech se aktualizuje sám.', q5: 'Je launcher bezpečný?', a5: 'Stahuješ jen launcher AAO285, tady i na itch.io stejné programy. Windows a macOS mohou poprvé zobrazit varování, protože launcher zatím není digitálně podepsaný (to vyžaduje placený certifikát): varování se týká chybějícího podpisu, ne viru. Každý soubor si můžeš ověřit sám pomocí SHA-256 u "Jak ověřím soubor?".',
+      scanOk: 'Čistý: zkontrolováno {n} antiviry', scanLink: 'Celá zpráva na VirusTotal',
       intel: 'Mac s Intelem?', silicon: 'Mac s Apple silicon?', ios: 'Na iPhonu a iPadu se hraje v Safari: otevři stránku, klepni na Sdílet a pak Přidat na plochu.', iosBtn: 'Otevřít play.aao285.gg' },
     hr: { playOnline: 'Igraj online', eyebrow: 'Preuzimanje', title: 'Launcher', lead: "America's Army 2.8.5 u vlastitom prozoru. Besplatno, sama se ažurira.",
       download: 'Preuzmi', for: 'za', all: 'Sve platforme', reqWin: 'Windows 10 / 11, 64-bitni', reqXp: 'XP SP3, Vista, 7, 8 · Launcher Classic', reqMac: 'Apple silicon ili Intel', reqLinux: 'x86-64, AppImage',
@@ -58,6 +63,7 @@
       q3: 'Koji račun koristim?', a3: 'Svoj AAO285 račun. Besplatno ga otvaraš u launcheru ili na play.aao285.gg.',
       q4: 'Kako provjeriti datoteku?', a4: 'Usporedi SHA-256 preuzete datoteke s onim ispod.',
       itchAlso: 'Isti launcher i na itch.io. U oba slučaja sam se ažurira.', q5: 'Je li launcher siguran?', a5: 'Preuzimaš samo AAO285 launcher, isti programi ovdje i na itch.io. Windows i macOS mogu prvi put prikazati upozorenje jer launcher još nije digitalno potpisan (za to treba plaćeni certifikat): upozorenje se odnosi na nedostatak potpisa, a ne na virus. Svaku datoteku možeš sam provjeriti pomoću SHA-256 pod "Kako provjeriti datoteku?".',
+      scanOk: 'Čisto: provjerilo {n} antivirusa', scanLink: 'Cijelo izvješće na VirusTotalu',
       intel: 'Mac s Intelom?', silicon: 'Mac s Apple siliconom?', ios: 'Na iPhoneu i iPadu igra se u Safariju: otvori stranicu, dodirni Dijeli pa Dodaj na početni zaslon.', iosBtn: 'Otvori play.aao285.gg' },
     es: { playOnline: 'Jugar online', eyebrow: 'Descargar', title: 'Launcher', lead: "America's Army 2.8.5 en su propia ventana. Gratis, se actualiza sola.",
       download: 'Descargar', for: 'para', all: 'Todas las plataformas', reqWin: 'Windows 10 / 11, 64 bits', reqXp: 'XP SP3, Vista, 7, 8 · Launcher Classic', reqMac: 'Apple silicon o Intel', reqLinux: 'x86-64, AppImage',
@@ -67,6 +73,7 @@
       q3: '¿Qué cuenta uso?', a3: 'Tu cuenta de AAO285. La creas gratis en el launcher o en play.aao285.gg.',
       q4: '¿Cómo compruebo el archivo?', a4: 'Compara el SHA-256 del archivo descargado con el de abajo.',
       itchAlso: 'El mismo launcher también en itch.io. Se actualiza solo en ambos casos.', q5: '¿Es seguro el launcher?', a5: 'La descarga contiene solo el launcher de AAO285, los mismos programas aquí y en itch.io. Windows y macOS pueden avisar la primera vez porque el launcher aún no está firmado digitalmente (requiere un certificado de pago): el aviso es por la falta de firma, no por un virus. Puedes comprobar cada archivo tú mismo con el SHA-256 de "¿Cómo compruebo el archivo?".',
+      scanOk: 'Limpio: revisado por {n} antivirus', scanLink: 'Informe completo en VirusTotal',
       intel: '¿Mac con Intel?', silicon: '¿Mac con Apple silicon?', ios: 'En iPhone y iPad se juega en Safari: abre la página, toca Compartir y luego Añadir a pantalla de inicio.', iosBtn: 'Abrir play.aao285.gg' },
     fr: { playOnline: 'Jouer en ligne', eyebrow: 'Télécharger', title: 'Launcher', lead: "America's Army 2.8.5 dans sa propre fenêtre. Gratuit, se met à jour tout seul.",
       download: 'Télécharger', for: 'pour', all: 'Toutes les plateformes', reqWin: 'Windows 10 / 11, 64 bits', reqXp: 'XP SP3, Vista, 7, 8 · Launcher Classic', reqMac: 'Apple silicon ou Intel', reqLinux: 'x86-64, AppImage',
@@ -76,6 +83,7 @@
       q3: 'Quel compte utiliser ?', a3: "Ton compte AAO285. Tu le crées gratuitement dans le launcher ou sur play.aao285.gg.",
       q4: 'Comment vérifier le fichier ?', a4: 'Compare le SHA-256 du fichier téléchargé avec celui ci-dessous.',
       itchAlso: 'Le même launcher aussi sur itch.io. Il se met à jour tout seul dans les deux cas.', q5: 'Le launcher est-il sûr ?', a5: 'Le téléchargement contient uniquement le launcher AAO285, les mêmes programmes ici et sur itch.io. Windows et macOS peuvent afficher un avertissement au premier lancement car le launcher n\'est pas encore signé numériquement (il faut un certificat payant) : l\'avertissement concerne l\'absence de signature, pas un virus. Tu peux vérifier chaque fichier toi-même avec le SHA-256 dans "Comment vérifier le fichier ?".',
+      scanOk: 'Sain : vérifié par {n} antivirus', scanLink: 'Rapport complet sur VirusTotal',
       intel: 'Mac Intel ?', silicon: 'Mac Apple silicon ?', ios: "Sur iPhone et iPad, on joue dans Safari : ouvre la page, touche Partager puis Sur l'écran d'accueil.", iosBtn: 'Ouvrir play.aao285.gg' }
   };
   let lang = 'en';
@@ -93,6 +101,9 @@
   };
   // Start values = the links written in the page (crawlers and no-JS visitors get the same files).
   const info = {};
+  let scans = {};   // scans.json: VirusTotal results checked by the owner, keyed by SHA-256
+  const scanOf = f => { const r = scans[info[f]?.sha]; return r && r.detected === 0 && r.engines ? r : null; };
+  const vtUrl = sha => 'https://www.virustotal.com/gui/file/' + sha;
   for (const a of $$('.dl-get[data-file]')) info[a.dataset.file] = { url: a.href, version: (a.querySelector('.dl-v')?.textContent || '').split(' · ')[0], size: (a.querySelector('.dl-v')?.textContent || '').split(' · ')[1] || '', sha: '' };
 
   const ua = navigator.userAgent || '';
@@ -114,7 +125,9 @@
     for (const [f, p] of Object.entries(P)) {
       if (!info[f]?.sha) continue;
       const dt = document.createElement('dt');dt.textContent = p.name + (p.label ? ' ' + p.label : '') + ' ' + info[f].version;
-      const dd = document.createElement('dd');dd.textContent = info[f].sha;sha.append(dt, dd);
+      const dd = document.createElement('dd');dd.textContent = info[f].sha;
+      const r = scanOf(f);if (r) { const a = document.createElement('a');a.className = 'dl-sha-vt';a.href = vtUrl(info[f].sha);a.target = '_blank';a.rel = 'noopener';a.textContent = `VirusTotal ${r.detected}/${r.engines}`;dd.append(' ', a); }
+      sha.append(dt, dd);
     }
     sha.closest('details').hidden = !sha.children.length;
   }
@@ -123,6 +136,7 @@
     const ico = $('#dlMainIco'), forEl = $('#dlMainFor'), m = $('#dlMeta') || $('#dlMainMeta'), btn = $('#dlMainBtn'), alt = $('#dlMainAlt');
     alt.replaceChildren();alt.hidden = true;
     if (os === 'ios') {
+      $('#dlScan').hidden = true;
       ico.innerHTML = '';forEl.textContent = 'iPhone / iPad';m.textContent = t('ios');m.classList.remove('mono');
       btn.textContent = t('iosBtn');btn.href = 'https://play.aao285.gg/';return;
     }
@@ -130,6 +144,9 @@
     ico.innerHTML = card ? card.outerHTML : '';
     forEl.textContent = P[f].name + (P[f].label ? ' · ' + P[f].label : '');
     m.textContent = meta(f);btn.href = info[f].url;btn.textContent = t('download');
+    const sc = $('#dlScan'), r = scanOf(f);sc.hidden = !r;
+    if (r) { sc.href = vtUrl(info[f].sha);sc.querySelector('.dl-scan-n').textContent = `${r.detected}/${r.engines}`;
+      sc.querySelector('.dl-scan-t').textContent = t('scanOk').replace('{n}', r.engines);sc.querySelector('.dl-scan-l').textContent = t('scanLink') + ' ›'; }
     if (os === 'mac') {   // the other Mac build, one click away
       const other = macFile === 'mac' ? 'macIntel' : 'mac', a = document.createElement('a');
       a.href = info[other].url;a.textContent = P[other].label;
@@ -158,6 +175,7 @@
     // installer and the Classic launcher for XP-8), so download counts and file reputation add up. stable.json
     // (deploy/downloads/stable-downloads.py) carries the SHA-256 of the combined zip; the others come from latest.json.
     const st = await fetch('/downloads/stable.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null);
+    scans = await fetch('/downloads/scans.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : {}).catch(() => ({})) || {};
     const url = { win: `${BASE}AAO285-Launcher.zip`, xp: `${BASE}AAO285-Launcher.zip`, mac: `${BASE}AAO285-Launcher-macOS.zip`, macIntel: `${BASE}AAO285-Launcher-macOS-Intel.zip`, linux: BASE + (st?.linux?.name || 'AAO285-Launcher-Linux.AppImage'), android: j.android };
     for (const [f, p] of Object.entries(P)) {
       if (!/^https:\/\/aao285\.gg\/downloads\//.test(url[f] || '')) continue;
