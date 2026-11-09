@@ -227,7 +227,8 @@ ranking clan column) - PC please check.
 broni i niech automatycznie wystartuje po wybraniu" + bug: the first player alone on DM can draw the AR, but once a second
 player joins, the newcomer spawns with no weapon and only the console command "AR" works (R, S nothing) - "zeby kazdy mogl
 sobie wyjac jaka bron chce". Plan: read ffa-mode.mjs / aa-server.mjs / AAOScore weapon-class flow, find why the 2nd
-player gets no loadout, fix; open Weapon class on join and spawn right after the pick. Status: investigating.
+player gets no loadout, fix; open Weapon class on join and spawn right after the pick. Status 02:50: done in fe18ad5
+(DEVICE-LOG [PC] 02:50), staged in /root/stage-dm; WAITING for the owner's OK to deploy (needs a safe restart when empty).
 
 **9 Nov 01:20 (owner: "Army.wav zrob ta muzyke aby automatycznie sie wlaczala jak ktos odpali launcher ale tylko Launcher windows
 ten przegladarkowy nie i zeby byl glosniczek do wyciszania z suwaczkiem"):** menu music in the Windows desktop app only.

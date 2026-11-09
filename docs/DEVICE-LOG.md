@@ -3,6 +3,27 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-09 [PC] 02:50: Deathmatch - weapon for every joiner (R / AR / S), Weapon class first on join, pick = join - NOT deployed
+
+Owner 02:15: the first player on DM can draw the M16, a player who joins later has no weapon and only typing AR helps
+(R, S do nothing); on joining DM show Weapon class at once and start right after the pick.
+- Cause (DM log 8 Nov 22:32-22:38, TwojaWiesz / Tomiak): a mid-round joiner has no class slot, RestartPlayer gives no kit;
+  for the default class R setClass returned early ("keeps the spawn kit (no weapon)" every 4 s), only ar / s ran
+  newTeamClass ("-> AR (no weapon, raise ok/ok)", then he played normally with it).
+- ffa-mode.mjs (fe18ad5): a living pawn with no weapon gets its class kit (newTeamClass + raise) after ~1-2 s for every
+  class; a pawn with a weapon is never touched. New test-ffa-weapons.mjs (in npm test) fails on the old code, passes now
+  (PC and on the VDS against the live input-probe copy).
+- AAOScore.uc: on DM a player who is not in the match yet (OnTeam false) gets the Weapon class tab first (once per menu,
+  the tab button's own OnClick); a class card click sends !r / !ar / !s, then the stock Auto select (join) and
+  Controller.CloseMenu, so the server spawns him with that class ~2-3 s later. Built on the PC: 0 errors / 0 warnings,
+  AAO285UI.u 24,781,395 B sha256 22261d60e41f16d27db5e75694d733a7c39ea73a06abeda8bcec040e59545280.
+- NOT tested in game (needs the live package; 2 players): whether the stock menu opens on the Team tab at join (then
+  switches to Weapon class) and that Auto select + close works from the Weapon class page. No Dev server run this time.
+- Staged: /root/stage-dm/{AAO285UI.u, ffa-mode.mjs, test-ffa-weapons.mjs}; live ffa-mode.mjs == fe18ad5^ (checked).
+  To go live (owner's OK): ffa-mode.mjs + test into /opt/aac/repo/work/input-probe (backup), cp the package to
+  /root/stage-skin-AAO285UI.u, /root/deploy-ingame-ui.sh 22261d60...5280 (backup + files.json / pac-manifest, then
+  aac-safe-restart --wait: restarts only when nobody plays).
+
 ## 2026-11-09 [PC] 02:00: menu music (Windows app only), match-found track, Free to play under the sign-in form - NOT deployed
 
 Owner 01:20-01:45: Army.wav as menu music only in the Windows launcher (not the browser), speaker to mute + slider,
