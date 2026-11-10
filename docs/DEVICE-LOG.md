@@ -3,6 +3,16 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-10 [COLLEAGUE] 22:50: new fourth device onboarded
+
+- Machine: Windows 11 Pro, hostname `Sexy`, user `Amir`, Acer Nitro AN515-57 (i5-11400H, 32 GB). Added to the
+  CLAUDE.md "Devices" table as **COLLEAGUE**; commits from it carry `Device: COLLEAGUE`.
+- git 2.54.0 and GitHub CLI 2.103.3 installed; repo cloned to `C:\Users\Amir\Projects\american-army-command`.
+- SSH: new key `~/.ssh/aac_server_ed25519`, host `aao285` (83.168.68.126, root) in `~/.ssh/config`. Public key:
+  `ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAILaFG2InT2BdidLdJkJ2WGEHHEWGd96WH+KB8UZOX6Sk aao285-COLLEAGUE`
+- VDS access tested 22:43: key added by the PC (22:40 entry below, fingerprint SHA256:z+3tvOW/...KLzg matches);
+  `ssh aao285 "hostname; uptime"` -> `aac-pl-1`, up 4 days 2:55, load 0.76. Read-only check, nothing changed on the VDS.
+
 ## 2026-11-10 [PC] 22:40: VDS SSH access for a new collaborator (owner)
 
 - Owner added a colleague as an admin collaborator on GitHub and asked for VDS access for him. His public key
