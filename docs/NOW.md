@@ -399,3 +399,14 @@ OK and no ranked match runs: upload, md5/sha on the VDS, backup latest.json, win
 typed by Claude); (4) more tests (npm test variants). No server restarts. Status 18:10: (1) built + update 0.3.4->0.3.7 tested here; (3) app joined Public, PTT chain OK, display hang reproduced (from desktop resolution), Borderless OK; (4) npm test 87/91 (Windows-only). (2) RELEASED 20:10 after the owner allowed scp/ssh: 0.3.7 live in latest.json + AAO285-Launcher.zip (DEVICE-LOG [PC2] 20:10).
 Done earlier: transfer from the MAC, PTT helper (04e3b41), native display test (window -> full screen hangs, DXVK worse).
 
+
+## COLLEAGUE
+
+**10 Nov ~22:50 (owner via colleague): full logging system for AAO285 (client + server, all platforms).** Shared JSON
+Lines format (timestamp UTC, level, platform, service, client_version, session_id, request_id, account_id, event, message,
+data), one client + one server logger, session_id from launcher start through API headers, game connect and matchmaking
+so client and server logs join; per-platform client log folders (Windows / XP / Mac+wine.log / browser IndexedDB ring
+buffer 5,000 events / 5 MB ...). Must NOT touch the Score/scoreboard redesign in progress.
+Plan: STEP 0 = discovery report (components, today's logging, the original game's own logs, mismatches) + step-by-step
+plan, then WAIT for the owner's OK before any code. Status 22:50: discovery running; the task text was cut off after the
+browser bullet of section 3 (rest asked for).
