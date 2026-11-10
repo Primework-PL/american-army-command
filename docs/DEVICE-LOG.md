@@ -3,11 +3,11 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
-## 2026-11-10 [PC] 22:00: VDS SSH access for a new collaborator (owner)
+## 2026-11-10 [PC] 22:40: VDS SSH access for a new collaborator (owner)
 
 - Owner added a colleague as an admin collaborator on GitHub and asked for VDS access for him. His public key
   `aao285-COLLEAGUE` (ED25519, SHA256:z+3tvOW/QJ6yGbsotDr2oQJKB1kvnd68gufvei/KLzg) appended to /root/.ssh/authorized_keys
-  on the VDS (root), backup C:/Program Files/Git/root/backup-authorized_keys-20261110-224059. US node NOT touched.
+  on the VDS (root), backup /root/backup-authorized_keys-20261110-224059. US node NOT touched.
 - Keys on the VDS now: MAC, PC (aao285-PC-Konrad), PC2 (aao285-laptop), COLLEAGUE.
 - To revoke: remove the aao285-COLLEAGUE line from /root/.ssh/authorized_keys.
 - Open: the colleague tests `ssh aao285` (should print aac-pl-1) and registers his machine in CLAUDE.md "Devices".
