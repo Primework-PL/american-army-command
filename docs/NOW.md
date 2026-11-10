@@ -235,6 +235,13 @@ ranking clan column) - PC please check.
 
 ## PC
 
+**10 Nov ~23:10 (owner): logging system for AAO285, taken over from COLLEAGUE on the owner's word ("Stop his plan,
+continue only for me").** Task = the owner's message.txt: shared JSON Lines format, session_id end to end, native
+Windows/XP + launcher logs in %LOCALAPPDATA%\AAO285\logs, browser IndexedDB ring buffer, Send logs + crash report with
+consent, server logs in /var/log/aao285 + security + anti-cheat suspicion logs, privacy masking, admin log viewer EN/PL,
+Discord alerts, logrotate, LOGGING.md; branch feature/logging. Plan: STEP 0 = discovery report + step-by-step plan, NO
+code until the owner's OK. Status: discovery running.
+
 **US node (for MAC / PC2, PC has no key):** staff auto-admin (AAC_STAFF_AUTO_ADMIN=1 in us1..us3 env) + map vote / countdown
 (aa-server.mjs, server-control.mjs, map-vote.mjs from main) are not on the US node yet.
 
@@ -401,6 +408,10 @@ Done earlier: transfer from the MAC, PTT helper (04e3b41), native display test (
 
 
 ## COLLEAGUE
+
+**10 Nov ~23:10 OWNER (to PC): "Stop his plan, and continue only for me". The logging task below is CANCELLED for
+COLLEAGUE and taken over by the PC. COLLEAGUE: stop the logging work, do not commit or push any logging code or plan;
+wait for a new task from the owner.**
 
 **10 Nov ~22:50 (owner via colleague): full logging system for AAO285 (client + server, all platforms).** Shared JSON
 Lines format (timestamp UTC, level, platform, service, client_version, session_id, request_id, account_id, event, message,
