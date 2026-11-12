@@ -248,7 +248,9 @@ design/matchmaking-match-page. Waits for the owner's look + "wgraj" (static file
 need a safe restart at 0 players).
 13 Nov ~00:10 owner: "zatwierdzam ... matchmaking adres i strona ... mozesz dzialac" (the menu: he will say later).
 Deploying: backend (matchmaking.py, serve-isolated.py) + match-mode.mjs + tests with md5 check and backup,
-aac-safe-restart aac-launcher --wait, then the launcher's static files. Status: started.
+aac-safe-restart aac-launcher --wait, then the launcher's static files.
+Status 00:35: LIVE (DEVICE-LOG [PC] 13 Nov 00:35). Owner: open play.aao285.gg, Matchmaking, click a row of Recent
+ranked matches. The menu package still waits for his word.
 
 **12 Nov ~16:10 (owner, voice note + design/f1-menu/teams-fix-2026-11-12.png): Team tab back to the original
 layout + panel transparency.** "nowy uklad Teams ... nie podoba mi sie ze z prawej strony sa gracze w pionowym stylu

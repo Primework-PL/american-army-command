@@ -3,6 +3,22 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-13 [PC] 00:35: matchmaking address + match page LIVE (owner: "zatwierdzam ... mozesz dzialac")
+
+- main 6c925c1 (+ css fix in 93b13bc). The nine live files matched the commit they were built on (590240f) before the
+  copy; backup /root/backup-mm-20261113-0015, staged copy /root/deploy-mm-20261113-0015.
+- Order: backend (matchmaking.py, serve-isolated.py), match-mode.mjs and the two tests first; on the VDS as aac
+  test-matchmaking.py (all of it, PASS), test-match-mode.mjs PASS, test-logging-backend.py PASS; then
+  `aac-safe-restart aac-launcher --wait` at 0 players (dm-preview, pl1, pl2 came back listed, no traceback, no
+  logwatch alert); only then the launcher's files (launcher.js, matchmaking.mjs / .css / -strings.json), so no row
+  linked to a page the backend could not answer yet.
+- Checked live: play.aao285.gg serves the new launcher.js (`#/matchmaking`) and matchmaking.mjs (`renderMatch`), 126
+  texts; `GET /api/mm/match/<id>` answers for the 8 ranked matches kept so far (1v1 on Pool day / Tunnel / Rummage /
+  Urban Assault; two cancelled) and has no address, password, server key or chat in it; an unknown id gives 404.
+- Not looked at in a signed-in production launcher (no real password is typed by Claude): the pictures are from the
+  local preview. The eight old matches have no round log (recorded from now on).
+- The in-game menu package (layout-v2) is NOT deployed: the owner will say which header version.
+
 ## 2026-11-12 [PC] 23:40: menu: one frame for every tab + bordered sections; matchmaking: #/matchmaking and a page per match. Both built, NOT deployed
 
 **In-game menu** (owner's remarks after the pictures of all seven tabs):
