@@ -152,6 +152,28 @@ textures=GAME/'AAO285UI/Textures';textures.mkdir(exist_ok=True)
 for f in generated.glob('*.tga'):shutil.copy(f,textures/f.name)
 # Avatar slot (AAOAvatars): 64x64 32-bit TGA -> one RGBA8 mip of 16 KB that the client overwrites with the player's picture.
 (textures/'AvatarSlot.tga').write_bytes(bytes([0,0,2,0,0,0,0,0,0,0,0,0,64,0,64,0,32,8])+bytes([40,40,40,255])*4096)
+# Picture slots of the Tracker tab (AAOPicture): a clan logo 64x64, a banner 512x128, twenty 32x32 row logos
+def _slot(name,w,h):(textures/(name+'.tga')).write_bytes(bytes([0,0,2,0,0,0,0,0,0,0,0,0,w&255,w>>8,h&255,h>>8,32,8])+bytes([40,40,40,255])*(w*h))
+_slot('PicLogo',64,64);_slot('PicBanner',512,128)
+for _i in range(20):_slot('PicRow%d'%_i,32,32)
+# Default banners (owner 13 Nov 2026: "zrob jakis domyslny baner"): the site's own default hero strips drawn as pictures
+# (tracker-ui.css .jk-hero: a warm glow at 70% / 30% on near-black, thin diagonal lines; clans.css .cp-hero: gold / olive)
+def _banner(name,stops,cx,cy,rx,ry):
+ from PIL import Image
+ w,h=512,128;im=Image.new('RGBA',(w,h));px=im.load()
+ for y in range(h):
+  for x in range(w):
+   d=min(1.0,(((x-cx*w)/(rx*w))**2+((y-cy*h)/(ry*h))**2)**0.5)
+   a,b=stops[0],stops[-1]
+   for j in range(len(stops)-1):
+    if stops[j][0]<=d<=stops[j+1][0]:a,b=stops[j],stops[j+1];break
+   f=0 if b[0]==a[0] else (d-a[0])/(b[0]-a[0]);c=[a[1][k]+(b[1][k]-a[1][k])*f for k in range(3)]
+   if (x+y*0.47)%14<2:c=[v+6 for v in c]            # the diagonal lines
+   k=1-0.55*max(0.0,(y/h-0.35)/0.65)                # darker towards the lower edge
+   px[x,y]=(int(c[0]*k),int(c[1]*k),int(c[2]*k),255)
+ im.save(textures/(name+'.tga'))
+_banner('DefBanner',[(0.0,(0x3b,0x33,0x20)),(0.55,(0x1b,0x1d,0x1f)),(1.0,(0x11,0x12,0x14))],0.70,0.30,0.75,1.9)
+_banner('DefBannerClan',[(0.0,(0x5e,0x4a,0x22)),(0.44,(0x33,0x38,0x1c)),(0.8,(0x14,0x16,0x0f)),(1.0,(0x14,0x16,0x0f))],0.78,0.18,0.85,2.2)
 
 ini=GAME/'System/ArmyOps.ini';t=ini.read_text('latin1')
 if 'EditPackages=AAO285UI' not in t:

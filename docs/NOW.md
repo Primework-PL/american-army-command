@@ -365,7 +365,12 @@ C:/Users/Konrad/Downloads/AAO285-profil-klanu. Waits for the owner's look + "wgr
 miec swoje avatary i bannery". Plan: the list keeps Players / Clans only (the jacket's Anti-cheat tab stays unless
 the owner says otherwise); clan logo in the clan rows and the clan page, clan banner on the clan page, the player's
 own banner on the jacket (pictures come client-side like avatars: AAOPicture slots + avatar-slot.mjs). Pictures, no
-deploy. Status: building.
+deploy. Then, same evening: "zrob jakis domyslny baner ale zeby synchronizowaly sie tez niestandardowe ... wszystko ma
+dzialac synchronicznie (tracker <-> gra) ... last seen tylko jak offline ... wywalic SERVICE NO ... obok Poland flaga
+... wyrownac in service since / country place" and "po ukonczeniu zrob git push, dokoncze na innym PC z domu".
+Status 13 Nov: BUILT, tried on the test server, PUSHED, NOT deployed (DEVICE-LOG [PC] 13 Nov "TRACKER tab, rounds 3-4",
+with the HANDOVER for the home PC). Pictures: C:/Users/Konrad/Downloads/AAO285-tracker-zakladka/runda-3 and
+design/f1-menu/png/tracker-tab-2026-11-13/round-3. The owner goes on from his home PC.
 
 **13 Nov (owner, after the first pictures): TRACKER tab, round 2.** "zeby to byl tracker i players i clans ... oraz
 PAC bans (anty cheat), zeby mozna bylo wyszukiwac. Ranks nie trzeba, mamy w help ... K/D w kolorach jak w trackerze

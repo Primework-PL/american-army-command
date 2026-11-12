@@ -3,6 +3,58 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-13 [PC]: TRACKER tab, rounds 3-4: no PAC list, clan logos + banners, default banners, tidier ID card. Built, tried on the test server, PUSHED for the owner's home PC, NOT deployed
+
+Owner: "wywal z tabeli ten pac anticheat; klany tez musza miec swoje avatary i bannery" then "zrob jakis domyslny
+baner ale zeby synchronizowaly sie tez niestandardowe ... last seen tylko jak offline ... wywalic SERVICE NO ... obok
+Poland flaga ... wyrownac in service since / country place" and "zrob git push, dokoncze na innym PC z domu".
+
+- The list has Players / Clans only. The PAC search view is no longer reachable (its code and the bridge's `a`
+  question stay); a jacket keeps its Anti-cheat tab: remove it too if the owner means all of it.
+- Pictures beside avatars: new class `AAOPicture` (one object per slot, own texture each: logo 64x64, banner
+  512x128, twenty 32x32 row logos; `AAOScore.Pic(i)`). The script writes Kind (1 clan logo, 2 clan banner, 3 player
+  banner) + WantName + a negative WantId; avatar-slot.mjs `watchPics` reads the clan profile (`/api/stats/clan/<tag>`:
+  logo / banner data URLs) or the jacket (`/api/stats/player/<name>`: banner), cuts the picture to cover the slot,
+  writes the pixels, then ReadyId. Shown: clan logo in every clan row and on the clan page, the clan's banner behind
+  its head, the player's own banner behind the left part of the jacket's ID card (dark wash over both).
+- Default banners (`DefBanner`, `DefBannerClan`, drawn by build.py after the site's default hero strips in
+  tracker-ui.css / clans.css) are in the package and show whenever there is no custom one (or it is not loaded yet,
+  also in ArmyOps.exe which has no picture loader).
+- "Synchronised": the game shows what the tracker's API gives at that moment (5 minute picture cache, 8 s data
+  cache, the open tab asks again every 20 s); nothing is stored in the game, nothing is edited from the game.
+- ID card: no service number (also gone from the title strip); the flag stands by the country's name; "Last seen"
+  only for somebody who is offline; In service since / Country place / Last seen are label-over-value pairs in
+  columns of one width (`TrkFact`).
+- Bug found and fixed: `watch()` in avatar-slot.mjs returned early while no AAOAvatars object existed, so pictures
+  loaded only after a player card or a jacket had been opened (test-tracker-pics.mjs covers it now).
+- Tests: test-tracker-pics.mjs (new, in npm test), test-game-tracker.mjs, test-avatars.mjs.
+- Tried on the test server (then stopped; production untouched). No live clan has a logo or a banner and the owner's
+  account has no banner, so the bot got sample pictures in ITS OWN browser only (`uishots.cjs --sample-pics`: the
+  profile answers are patched on the way in). `UISHOTS_PROFILE=<folder>` gives the bot its own browser profile (the
+  other terminal's ping bot locks the shared one). Pictures: design/f1-menu/png/tracker-tab-2026-11-13/round-3.
+- Package (not in git, rebuild with build.py): AAO285UI-tracker-v3.u 26,649,542 B sha256
+  3cd07cc9f996a809d3fda4881fcd319d1c7ba9b924790696318ea290a60419f1.
+
+**HANDOVER for the home PC (owner continues there):**
+1. `git pull`, read docs/NOW.md (PC section, the three TRACKER entries) and this entry.
+2. Build: `cd work/input-probe/game-ui && UCC_GAME=<scratch game copy> python build.py` (preview with fake players:
+   add `--layout-fixture --preview-layout`, never ship that one).
+3. Pictures: test server = aac-score-preview on the VDS with its own code copy /opt/aac/probe/ip and package
+   /opt/aac/probe/preview.u; `/root/stage-trk/up.sh` installs what is in /root/stage-trk (preview.u,
+   aa-server.mjs, game-ui-state.mjs, game-tracker.mjs as LF) and starts it; stop it afterwards. Bot:
+   `electron playtest/uishots.cjs --server test --package <preview .u> --glass 0 --tabs F1 --clicks
+   Players@905x21+Clans@163x134+... --spectator-ok --local-avatars [--sample-pics]`, password from the unit's
+   environment (never print it).
+4. Open decisions with the owner: header case for the whole menu (HeadCase 0 capitals / 1 original), 0-kills K/D
+   shown red 0.00 as on the site, the jacket's Anti-cheat tab (keep / remove), then "wgraj".
+5. Deploy when he says so (all from main, md5 against the commit, backup, 0 players): AAO285UI.u through
+   /root/deploy-ingame-ui.sh + safe restart of pl1 / pl2 / dm-preview (+ devbots); aa-server.mjs, game-ui-state.mjs,
+   game-tracker.mjs (new file) into the live code folder; stats_api.py (per, me) + safe restart of aac-launcher;
+   launcher static avatar-slot.mjs (browser clients need it for avatars by name and all pictures). US node from
+   MAC / PC2.
+6. Not built / not seen: ArmyOps.exe (no avatar or picture loader there: default soldier, default banners), small
+   resolutions, "My place", a banned account, big clans, two players at once, the site's Deathmatch tab.
+
 ## 2026-11-12 [PC] 22:25: clan logo in the Tracker rows: files LIVE, backend RESTART QUEUED (waits for 0 players)
 
 - CLOCK: this terminal's entries of 12 Nov headed 21:50, 22:15, 22:45, 23:05 and 23:55 were written without reading

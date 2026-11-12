@@ -9,6 +9,9 @@
 //     [--clicks "ServerInfo:526,21;MatchStats:683,21;Help:803,21"]  tabs without a key: click at x,y, then a picture <name>-glass<value>.png
 const {app,BrowserWindow,protocol,net}=require('electron');const fs=require('fs');const path=require('path');
 app.commandLine.appendSwitch('force-device-scale-factor','1');
+// UISHOTS_PROFILE=<folder>: this bot's own browser profile (two bots on one PC lock the shared default one: the second
+// one's engine never starts); the first run in a new folder downloads the game files again
+if(process.env.UISHOTS_PROFILE)app.setPath('userData',process.env.UISHOTS_PROFILE);
 const arg=(k,d)=>{const i=process.argv.indexOf('--'+k);return i>0&&process.argv[i+1]!==undefined?process.argv[i+1]:d;};
 const SERVER=arg('server','test'),PASSWORD=arg('password',process.env.PT_PASSWORD||''),WAIT=Number(arg('wait',420))||420;
 const PACKAGE=arg('package','');const REL='System/AAO285UI.u';
@@ -56,7 +59,14 @@ app.whenReady().then(async()=>{
   // --local-avatars: this checkout's avatar-slot.mjs instead of the live one (avatars by name for the Tracker tab)
   if(process.argv.includes('--local-avatars')&&u.host==='play.aao285.gg'&&u.pathname==='/avatar-slot.mjs'){const r=await net.fetch(req,{bypassCustomProtocolHandlers:true});
    const h=new Headers(r.headers);for(const k of ['content-length','content-encoding','etag'])h.delete(k);h.set('content-type','text/javascript');
-   console.log('local avatar-slot.mjs served');return new Response(fs.readFileSync(path.join(__dirname,'..','avatar-slot.mjs'),'utf8'),{status:200,headers:h});}
+   console.log('local avatar-slot.mjs served');return new Response('globalThis.aacPicDebug=true; '+fs.readFileSync(path.join(__dirname,'..','avatar-slot.mjs'),'utf8'),{status:200,headers:h});}
+  // --sample-pics: in this bot's own browser only, a clan / player without pictures gets the launcher's sample images
+  // (logo, banner) in its profile answer, to see the Tracker tab's picture slots; the server's data is not touched
+  if(process.argv.includes('--sample-pics')&&u.host==='play.aao285.gg'&&/^\/api\/stats\/(clan|player)\//.test(u.pathname)){const r=await net.fetch(req,{bypassCustomProtocolHandlers:true});
+   const h=new Headers(r.headers);for(const k of ['content-length','content-encoding','etag'])h.delete(k);if(r.status!==200)return new Response(await r.text(),{status:r.status,headers:h});
+   const j=await r.json(),img=(f,m)=>'data:'+m+';base64,'+fs.readFileSync(path.join(__dirname,'..','launcher','assets','img',f)).toString('base64');
+   if(/\/clan\//.test(u.pathname)&&!j.logo)j.logo=img('aao285-emblem.png','image/png');if(!j.banner)j.banner=img('winter-fortress.jpg','image/jpeg');
+   return new Response(JSON.stringify(j),{status:200,headers:h});}
   if(pkg&&u.host==='play.aao285.gg'&&u.pathname==='/files.json'){const r=await net.fetch(req,{bypassCustomProtocolHandlers:true});
    const h=new Headers(r.headers);for(const k of ['content-length','content-encoding','etag'])h.delete(k);
    const j=await r.json();j[REL]=pkg.length;return new Response(JSON.stringify(j),{status:200,headers:h});}
@@ -104,6 +114,8 @@ app.whenReady().then(async()=>{
    for(const k of c.keys){await js(`window.__key(${JSON.stringify(k)})`);await sleep(260);}
    await js(`window.__gw.postMessage({kind:'move',locked:false,dx:0,dy:0,x:${Math.round(W/2)},y:${Math.round(H*0.955)}})`);await sleep(2400);await shot(`${c.name}-glass${g}`);}
  }
- if(process.argv.includes('--local-avatars')){const r=await js(`window.__tq({kind:'aacDump',cls:'AAOAvatars',props:['WantId','ReadyId','WantName']})`);console.log('avatars: '+JSON.stringify(r.out||r).slice(0,500));}
+ if(process.argv.includes('--local-avatars')){const r=await js(`window.__tq({kind:'aacDump',cls:'AAOAvatars',props:['WantId','ReadyId','WantName']})`);console.log('avatars: '+JSON.stringify(r.out||r).slice(0,500));
+  const q=await js(`window.__tq({kind:'aacDump',cls:'AAOPicture',props:['WantId','ReadyId','WantName','Kind','PicW','PicH','Slot']})`);console.log('pictures: '+JSON.stringify((q.out||q)).slice(0,1500));}
+ if(process.argv.includes('--sample-pics')){const r=await js(`Promise.race([fetch('/api/stats/clan/WPi').then(async r=>{const j=await r.json();return [r.status,typeof j.logo,(j.logo||'').length,(j.banner||'').length];}).catch(e=>'ERR '+e),new Promise(r=>setTimeout(()=>r('TIMEOUT'),8000))])`);console.log('clan fetch: '+JSON.stringify(r));console.log('raw log: '+JSON.stringify((await js('window.__g.log.slice(-40)')).filter(l=>/pic|avatar/i.test(l)).slice(-8)));}
  await js(`window.__key('Escape')`);await sleep(800);console.log('log: '+await tail());console.log('done, out: '+OUT);app.exit(0);});
 setTimeout(()=>{console.log('FAIL  timeout');app.exit(2);},(WAIT+200)*1000);
