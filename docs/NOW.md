@@ -235,6 +235,12 @@ ranking clan column) - PC please check.
 
 ## PC
 
+**12 Nov 22:25 (owner): "dokoncze na PC u siebie w domu" = work goes on at PC2.** Everything of the Cursor session is
+on main (sound system live, desktop 0.3.9). Not on main: the VS Code TRACKER-tab terminal was still editing 7
+uncommitted files at 22:22; a snapshot of them is on branch `wip/pc-tracker-tab-snapshot` (untested, not for deploy);
+real ping = branch feat/real-ping (that terminal got "wgraj", see its own entries). The VS Code terminals on the PC
+keep running until the owner closes them.
+
 **12 Nov ~23:25 (owner, clan terminal): "dobra rob wszystko ale upewnij sie ze nie dublujesz zadan".** Three leftovers
 of the clan profile: (1) clan avatar in the Tracker's clan rows and on the jacket's clan card (launcher + site);
 (2) Discord clan roles after a tag change; (3) this PC's git remote -> Primework-PL. No doubling: the TRACKER tab
