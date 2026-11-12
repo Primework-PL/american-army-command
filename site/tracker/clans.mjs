@@ -7,7 +7,7 @@
 export const CLAN_KEYS=['noSuchClan','statsUnavailable','clan_profile','registered','clanPos','members','avg_honor','online_now','time_played','total_kills',
  'total_deaths','kdLabel','total_score','sumOf','clan_average','membersN','map_stats','member','honor','kills','deaths','score','joined','time','status',
  'map_2','noMapsYet','online','offline','onlineInGameC','share','noClanYet','open_clan',
- 'back','jkTabOverview','jkTabMaps','activity','jkRecent','sotDate','server_and_map','kdPair','jkMatchDetails','noMatchesYet','jkTimePlayed','jkRounds','copied','clan_discord'];
+ 'back','jkTabOverview','jkTabMaps','activity','jkRecent','sotDate','server_and_map','kdPair','jkMatchDetails','noMatchesYet','jkTimePlayed','jkRounds','copied'];
 export function initClans(x){
  const {el,i18nEl,t,api,flagImg,countryName,insignia,playerLink,panel,emptyEl,btnEl,nf,kdEl,kdTier,fmtKD,hours,dateStr,dateTime,go,copyText,dialog,field,toast,showPage,mapThumbEl,canStaff}=x;
  const me=()=>x.me?.()||null;const $=s=>document.querySelector(s);
@@ -88,14 +88,16 @@ export function initClans(x){
  // Clan profile page. Look (owner, 12 Nov 2026 "dopracuj profil klanowy"): the personnel jacket's (tracker-ui.css jk-*):
  // hero strip with Back, id card with the tag emblem + flag, position and joining tags, the action buttons in its
  // corner, a facts strip (average honor, members, online, hours in the last 7 days) and tabs Overview / Members / Maps /
- // Activity. Optional helpers: x.paintAvatar(box,user), x.back(), x.hrefMatch(id), x.hrefMap(map), x.locale().
+ // Activity. Round 2 (owner's voice note, same day): the clan's own avatar and banner (Clan settings, sizes written
+ // there), recent matches with kills / deaths / K/D, no clan Discord (one Discord for everyone), Share as an icon. Optional helpers: x.paintAvatar(box,user), x.back(), x.hrefMatch(id), x.hrefMap(map), x.locale().
  let req=0,clanTab='overview',clanKey='';
  const SVGNS='http://www.w3.org/2000/svg';
  const ico=(inner,cls)=>{const s=document.createElementNS(SVGNS,'svg');s.setAttribute('viewBox','0 0 24 24');s.setAttribute('aria-hidden','true');if(cls)s.setAttribute('class',cls);s.innerHTML=inner;return s;};
  const LINE=' fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>';
  const IC={back:'<path d="M15 5l-7 7 7 7"'+LINE,
   trophy:'<path fill="currentColor" d="M7 3h10v2h3v3a5 5 0 0 1-4.6 5A5 5 0 0 1 13 15.9V18h3v3H8v-3h3v-2.1A5 5 0 0 1 8.6 13 5 5 0 0 1 4 8V5h3zm-1 4v1a3 3 0 0 0 1.4 2.5A8 8 0 0 1 7 8V7zm11 0v1a8 8 0 0 1-.4 2.5A3 3 0 0 0 18 8V7z"/>',
-  discord:'<path fill="currentColor" d="M19.3 5.3A17 17 0 0 0 15 4l-.5 1a15.6 15.6 0 0 0-5 0L9 4a17 17 0 0 0-4.3 1.3C2 9.4 1.3 13.3 1.6 17.2A17 17 0 0 0 6.9 19.9l1.1-1.8a11 11 0 0 1-1.7-.8l.4-.3a12.2 12.2 0 0 0 10.6 0l.4.3a11 11 0 0 1-1.7.8l1.1 1.8a17 17 0 0 0 5.3-2.7c.4-4.5-.7-8.4-3.1-11.9zM8.7 14.8c-1 0-1.9-1-1.9-2.1s.8-2.1 1.9-2.1 1.9 1 1.9 2.1-.8 2.1-1.9 2.1zm6.6 0c-1 0-1.9-1-1.9-2.1s.8-2.1 1.9-2.1 1.9 1 1.9 2.1-.8 2.1-1.9 2.1z"/>',
+  share:'<path fill="currentColor" d="M18 16.1c-.8 0-1.5.3-2 .8l-7.1-4.2c.1-.2.1-.5.1-.7s0-.5-.1-.7L16 7.2c.5.5 1.2.8 2 .8 1.7 0 3-1.3 3-3s-1.3-3-3-3-3 1.3-3 3c0 .2 0 .5.1.7L8 9.8C7.5 9.3 6.8 9 6 9c-1.7 0-3 1.3-3 3s1.3 3 3 3c.8 0 1.5-.3 2-.8l7.1 4.2c-.1.2-.1.4-.1.6 0 1.6 1.3 2.9 2.9 2.9s2.9-1.3 2.9-2.9-1.2-2.9-2.8-2.9z"/>',
+  check:'<path d="M5 12.5l4.5 4.5L19 7.5"'+LINE,
   match:'<circle cx="12" cy="12" r="6.5"'+LINE+'<path d="M12 2.5v4.5M12 17v4.5M2.5 12H7M17 12h4.5"'+LINE,
   create:'<path d="M6 21V4M6 5h11l-2.5 4L17 13H6"'+LINE,
   join:'<path d="M12 5v14M5 12h14"'+LINE,
@@ -117,15 +119,18 @@ export function initClans(x){
   const v=viewer||null,role=v?.role||null,officer=role==='leader'||role==='officer',leader=role==='leader';
   const members=c.members||[],n=members.length,tot=c.totals||{},maps=c.maps||[],matches=c.matches||[];
   const played=!!(tot.rounds||tot.kills||tot.deaths||tot.score);
+  const emblem=cl=>{const e=el('span','cp-emblem mono cp-l'+Math.max(2,Math.min(6,cl.tag.length)));if(cl.logo){const i=el('img');i.src=cl.logo;i.alt=tagText(cl);e.classList.add('pic');e.appendChild(i);}else e.textContent=cl.tag;return e;};
   const avatar=m=>{const w=el('span','cp-av'),a=el('span','avatar');if(x.paintAvatar)x.paintAvatar(a,{username:m.name,avatar:m.avatar});else a.textContent=String(m.name||'?').slice(0,1).toUpperCase();
    w.append(a,el('span','st-dot'+(m.inGame?' game':m.online?' on':'')));return w;};
   const card=(cls,title,right,...kids)=>{const s=el('section','jk-card '+(cls||''));const hd=el('div','jk-chead');hd.appendChild(title instanceof Node?title:i18nEl('h2','',title));if(right)hd.appendChild(right);s.append(hd,...kids);return s;};
   // --- hero + id card ---
-  const hero=el('div','jk-hero cp-hero');hero.appendChild(el('span','cp-wm mono',c.tag));
+  // the clan's own banner (Clan settings, 1200 x 300) under a dark wash like a player's; else the olive strip with the tag
+  const hero=el('div','jk-hero cp-hero');
+  if(c.banner){hero.classList.add('own');hero.style.backgroundImage='linear-gradient(180deg,rgba(11,12,14,.08) 30%,rgba(11,12,14,.82)),url("'+c.banner+'")';}else hero.appendChild(el('span','cp-wm mono',c.tag));
   {const bk=el('button','jk-back');bk.type='button';bk.append(ico(IC.back),i18nEl('span','','back'));
    bk.onclick=()=>{if(x.back)x.back();else if(history.length>1)history.back();else location.href='/tracker/';};hero.appendChild(bk);}
   const idc=el('section','jk-idcard'),idrow=el('div','jk-idrow');
-  const logo=el('div','jk-avatar cp-logo');logo.appendChild(el('span','cp-emblem mono cp-l'+Math.max(2,Math.min(6,c.tag.length)),c.tag));
+  const logo=el('div','jk-avatar cp-logo');logo.appendChild(emblem(c));
   if(c.country){const f=flagImg(c.country,countryName(c.country));f.classList.add('jk-flag');f.title=countryName(c.country);logo.appendChild(f);}
   const who=el('div','jk-who'),nm=el('div','jk-name');nm.appendChild(el('h1','jk-nm cp-nm',c.name));
   if(c.position){const tb=el('span','jk-tag jk-pos'+(c.position<=3?' jk-pos'+c.position:''));if(c.position<=3)tb.appendChild(ico(IC.trophy,'cp-i14'));tb.appendChild(el('span','',t('clanPos',{n:nf(c.position)})));nm.appendChild(tb);}
@@ -134,7 +139,7 @@ export function initClans(x){
   if(c.leader){const s=el('span','cp-leader');s.append(t('clLeader')+': ',playerLink(c.leader));sub.appendChild(s);}
   sub.appendChild(el('span','',t('registered',{d:dateStr(c.created)})));
   who.append(nm,sub);
-  // Buttons in the card's corner: the main action (Join / Invite), Discord, Share; the rest (Clan settings, Leave,
+  // Buttons in the card's corner: the main action (Join / Invite) and Share; the rest (Clan settings, Leave,
   // Disband, staff tools) sits behind one "more" button so the name keeps its room. A single such action stays a button.
   const acts=el('div','jk-actions'),more=[];
   if(live){
@@ -152,10 +157,11 @@ export function initClans(x){
     if(leader&&n>1)more.push(['clDisband',()=>disbandDialog(c),true]);}
    if(me()&&canStaff?.('clan.manage'))more.push(['clStaffTools',()=>staffDialog(c)]);}
   else if(x.playUrl){const a=el('a','btn btn-primary btn-small',t(c.open?'clJoin':'clRequestJoin'));a.href=x.playUrl(c.tag);acts.appendChild(a);}
-  // the clan's own Discord (Settings > Discord invite; clans.py accepts discord.gg / discord.com invites only)
-  if(c.discord&&/^https:\/\/(discord\.gg|discord\.com)\//.test(c.discord)){const a=el('a','btn btn-outline icon-btn cp-discord');a.href=c.discord;a.target='_blank';a.rel='noopener noreferrer';a.append(ico(IC.discord),i18nEl('span','','clan_discord'));acts.appendChild(a);}
   {const url=live?location.origin+location.pathname+'#/clan/'+encodeURIComponent(c.tag):location.origin+'/tracker/clan/'+encodeURIComponent(c.tag);
-   const share=btnEl('btn-outline','share',()=>{if(x.copyText)return x.copyText(share,url);navigator.clipboard?.writeText(url).then(()=>{share.textContent=t('copied');setTimeout(()=>{share.textContent=t('share');},2000);}).catch(()=>{});});acts.appendChild(share);}
+   // Share: an icon next to the main button (owner); the link is copied, the icon turns into a green tick for 2 s
+   const share=el('button','btn btn-outline icon-btn icon-only cp-share');share.type='button';const lab=i18nEl('span','','share');share.append(ico(IC.share),lab);share.title=t('share');share.setAttribute('aria-label',t('share'));
+   share.onclick=async()=>{try{await navigator.clipboard.writeText(url);}catch{return;}share.classList.add('on');share.replaceChildren(ico(IC.check),lab);share.title=t('copied');if(live)toast(t('copied'));
+    setTimeout(()=>{share.classList.remove('on');share.replaceChildren(ico(IC.share),lab);share.title=t('share');},2000);};acts.appendChild(share);}
   if(more.length===1){const [k,fn,danger]=more[0];const b=el('button','btn btn-outline'+(danger?' cl-leave':''),t(k));b.type='button';b.onclick=fn;acts.appendChild(b);}
   else if(more.length){const w=el('span','cl-mm cp-more'),b=el('button','btn btn-outline cl-mm-btn','⋯');b.type='button';b.title=t('clManage');b.setAttribute('aria-label',t('clManage'));b.setAttribute('aria-haspopup','menu');
    const pop=el('div','cl-mm-pop glass hidden');pop.setAttribute('role','menu');
@@ -183,13 +189,14 @@ export function initClans(x){
     const no=el('button','btn btn-ghost btn-small',t('clRevoke'));no.type='button';no.onclick=()=>act('revoke',{player:q.name},null,()=>x.renderRoute());r.append(w,no);pb.appendChild(r);}
    return [card('cp-pending','clPending',el('span','cl-count',String(mine.pending.requests.length+mine.pending.invites.length)),pb)];};
   // --- shared: the members' latest tracked rounds; a row with a stored match (mid) opens the match page ---
-  const matchTable=list=>{const tb=el('table','jk-tbl');const hr=el('tr');for(const [k,cl] of [['sotDate',''],['server_and_map',''],['member',''],['kdPair','r'],['score','r']])hr.appendChild(i18nEl('th','label '+cl,k));tb.appendChild(hr);
+  const matchTable=list=>{const tb=el('table','jk-tbl');const hr=el('tr');for(const [k,cl] of [['sotDate',''],['server_and_map',''],['member',''],['kills','r'],['deaths','r'],['kdLabel','r'],['score','r']])hr.appendChild(i18nEl('th','label '+cl,k));tb.appendChild(hr);
    for(const m of list){const tr=el('tr');const d=new Date(m.at*1000);const dc=el('td');dc.append(el('b','',d.toLocaleDateString(x.locale?.(),{day:'numeric',month:'short'})),el('div','jk-mapn',d.toLocaleTimeString(x.locale?.(),{hour:'2-digit',minute:'2-digit'})));
     const sc=el('td'),mc=el('div','jk-mapcell'),w=el('div');let srv=el('div','jk-srv',m.server||m.map);
     if(m.mid&&x.hrefMatch){const a=el('a','jk-mlink');a.href=x.hrefMatch(m.mid);a.title=t('jkMatchDetails');a.appendChild(srv);srv=a;tr.classList.add('jk-open');tr.title=t('jkMatchDetails');tr.onclick=e=>{if(!e.target.closest('a,button'))a.click();};}
     w.append(srv,el('div','jk-mapn',m.map));mc.append(mapThumbEl(m.map),w);sc.appendChild(mc);
     const pc=el('td');pc.appendChild(playerLink(m.player));
-    tr.append(dc,sc,pc,el('td','r mono',nf(m.kills||0)+' / '+nf(m.deaths||0)),el('td','r mono cp-sc',nf(m.score||0)));tb.appendChild(tr);}
+    const mk=m.kills||0,md=m.deaths||0,kc=el('td','r');kc.appendChild(kdEl(md?Math.round(100*mk/md)/100:mk,'r'));   // K/D of that round (kills when nobody got him)
+    tr.append(dc,sc,pc,el('td','r mono cp-k',nf(mk)),el('td','r mono cp-d',nf(md)),kc,el('td','r mono cp-sc',nf(m.score||0)));tb.appendChild(tr);}
    const wrap=el('div','cp-scroll');wrap.appendChild(tb);return wrap;};
   // --- OVERVIEW: totals, top members, top maps, recent matches ---
   views.overview=()=>{
@@ -202,9 +209,9 @@ export function initClans(x){
     const rr=el('div','cp-top-r');rr.append(el('span','mono cp-sc',nf(m.score)),kdEl(m.kd));r.append(el('span','jk-place p'+Math.min(4,i+1),'#'+(i+1)),avatar(m),wn,rr);tl.appendChild(r);});
    const topCard=card('','clTopMembers',n>top.length?linkTab('clAllMembers','members'):null,tl);
    const ml=el('div','cp-list');for(const m of maps.slice(0,3)){const r=el('div','cp-topmap');const w=el('div','cp-who');w.append(el('span','jk-mname',m.map),el('span','cp-who-s',hm(m.seconds)+' · '+nf(m.rounds||0)+' '+t('jkRounds').toLowerCase()));
-    r.append(mapThumbEl(m.map),w,el('span','mono cp-sc',nf(m.score)));ml.appendChild(r);}
+    const rr=el('div','cp-top-r');rr.append(el('span','mono cp-sc',nf(m.score)),kdEl(m.kd));r.append(mapThumbEl(m.map),w,rr);ml.appendChild(r);}
    const mapsCard=card('','clTopMaps',maps.length>3?linkTab('jkTabMaps','maps'):null,maps.length?ml:emptyEl('noMapsYet'));
-   const recent=card('','jkRecent',matches.length?linkTab('clActivity','activity'):null,matches.length?matchTable(matches.slice(0,6)):emptyEl('noMatchesYet'));
+   const recent=card('','jkRecent',matches.length?linkTab('clActivity','activity'):null,matches.length?matchTable(matches.slice(0,8)):emptyEl('noMatchesYet'));
    const left=el('div','jk-col');left.append(topCard,mapsCard);const rightC=el('div','jk-col');rightC.appendChild(recent);
    const grid=el('div','jk-grid');grid.append(left,rightC);return [...pending(),tiles,grid];};
   // --- MEMBERS: one row per member, sortable; the bar under the score is the member's share of the clan's score ---
@@ -255,14 +262,27 @@ export function initClans(x){
  function disbandDialog(c){const inp=el('input','input s');inp.autocomplete='off';inp.placeholder=c.tag;
   dialog({title:t('clDisbandTitle',{c:tagText(c)}),sub:t('clDisbandSub'),body:[field(t('clTypeTag',{c:c.tag}),inp)],confirm:t('clDisband'),danger:true,
    onSubmit:async()=>{await act('disband',{confirm:inp.value.trim()},t('clDisbanded'));go('#/tracker');}});}
- function settingsDialog(c){const desc=el('textarea','input');desc.maxLength=500;desc.rows=4;desc.value=c.description||'';desc.placeholder=t('clDescPh');
-  const disc=el('input','input s');disc.value=c.discord||'';disc.placeholder='https://discord.gg/...';const open=joinPick(c.open);
-  dialog({title:t('clSettings'),sub:tagText(c)+' '+c.name,body:[field(t('clDescription'),desc),field(t('clJoining'),open),field(t('clDiscord'),disc)],confirm:t('save'),
-   onSubmit:async()=>{await api('clans/settings',{description:desc.value,open:open.value==='open',discord:disc.value.trim()});toast(t('saved'));x.renderRoute();}});}
+ // Clan settings (leader): description, joining, and the clan's own avatar and banner with the sizes written out (owner,
+ // 12 Nov 2026). A picked file is cut from the middle (avatar 512 x 512, banner 1200 x 300), sent as JPEG at once and
+ // the page behind the window is redrawn; Remove takes it off again. No Discord field: one Discord for everyone.
+ async function cutImage(file,w,h,limit){const img=await createImageBitmap(file);const cv=document.createElement('canvas');cv.width=w;cv.height=h;const s=Math.min(img.width/w,img.height/h),sw=w*s,sh=h*s;
+  cv.getContext('2d').drawImage(img,(img.width-sw)/2,(img.height-sh)/2,sw,sh,0,0,w,h);let out='';for(const q of [.86,.76,.66,.5]){out=cv.toDataURL('image/jpeg',q);if(out.length<=limit*4/3)break;}return out;}
+ function imageRow(c,kind,w,h,limit,labelKey,hintKey){const row=el('div','cp-imgrow'),prev=el('span','cp-imgprev '+kind),col=el('div','cp-imgcol'),btns=el('div','cp-imgbtns');
+  const pick=el('input');pick.type='file';pick.accept='image/png,image/jpeg,image/webp';pick.hidden=true;
+  const ch=el('button','btn btn-outline btn-small',t('clImgChange')),rm=el('button','btn btn-ghost btn-small',t('clImgRemove'));ch.type=rm.type='button';
+  const paint=v=>{prev.style.backgroundImage=v?'url("'+v+'")':'';prev.textContent=v||kind!=='logo'?'':c.tag;rm.disabled=!v;};paint(c[kind]);
+  const send=async v=>{ch.disabled=true;try{await api('clans/'+kind,{[kind]:v});c[kind]=v;paint(v);toast(t('saved'));x.renderRoute();}catch(err){toast(err.message);}ch.disabled=false;};
+  ch.onclick=()=>pick.click();rm.onclick=()=>send(null);
+  pick.onchange=async()=>{const f=pick.files[0];pick.value='';if(!f)return;let v;try{v=await cutImage(f,w,h,limit);}catch{return toast(t('clImgBad'));}send(v);};
+  btns.append(ch,rm,pick);col.append(el('span','label',t(labelKey)),btns,el('span','hint cp-imghint',t(hintKey)));row.append(prev,col);return row;}
+ function settingsDialog(c){const desc=el('textarea','input');desc.maxLength=500;desc.rows=4;desc.value=c.description||'';desc.placeholder=t('clDescPh');const open=joinPick(c.open);
+  dialog({title:t('clSettings'),sub:tagText(c)+' '+c.name,body:[imageRow(c,'logo',512,512,200*1024,'clLogo','clLogoHint'),imageRow(c,'banner',1200,300,400*1024,'clBanner','clBannerHint'),field(t('clDescription'),desc),field(t('clJoining'),open)],confirm:t('save'),
+   onSubmit:async()=>{await api('clans/settings',{description:desc.value,open:open.value==='open'});toast(t('saved'));x.renderRoute();}});}
  function staffDialog(c){const name=el('input','input s');name.value=c.name;name.maxLength=32;const tg=el('input','input s');tg.value=c.tag;tg.maxLength=6;
-  const reason=el('input','input s');reason.maxLength=300;reason.placeholder=t('reasonDetails');const what=x.segPick('what',[['rename',t('clRename')],['disband',t('clDisband')]],'rename');
+  const reason=el('input','input s');reason.maxLength=300;reason.placeholder=t('reasonDetails');const what=x.segPick('what',[['rename',t('clRename')],['images',t('clRemoveImages')],['disband',t('clDisband')]],'rename');
   dialog({title:t('clStaffTools'),sub:tagText(c)+' '+c.name,body:[field(t('clAction'),what),field(t('clName'),name),field(t('clTag'),tg),field(t('reportReason'),reason)],confirm:t('clApply'),danger:true,
-   onSubmit:async()=>{if(what.value==='disband'){await api('clans/staff/disband',{tag:c.tag,reason:reason.value});toast(t('clDisbanded'));await refresh();go('#/tracker');return;}
+   onSubmit:async()=>{if(what.value==='images'){await api('clans/staff/images',{tag:c.tag,reason:reason.value});toast(t('saved'));x.renderRoute();return;}
+    if(what.value==='disband'){await api('clans/staff/disband',{tag:c.tag,reason:reason.value});toast(t('clDisbanded'));await refresh();go('#/tracker');return;}
     const r=await api('clans/staff/rename',{tag:c.tag,name:name.value,newTag:tg.value.trim(),reason:reason.value});toast(t('saved'));await refresh();go('#/clan/'+encodeURIComponent(r.tag));}});}
 
  return {refresh,paintMenu,renderClan,clanView,jacketMeta,jacketActions,openCenter,createDialog,inviteDialog,get mine(){return mine;}};

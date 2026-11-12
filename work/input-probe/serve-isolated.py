@@ -883,12 +883,14 @@ class Handler(SimpleHTTPRequestHandler):
     'invite':lambda:CLANS.invite(u,p),'revoke':lambda:CLANS.revoke(u,p),'accept':lambda:CLANS.accept(u,tag),'decline':lambda:CLANS.decline(u,tag),
     'request':lambda:CLANS.request(u,tag),'cancel':lambda:CLANS.cancel_request(u,tag),'approve':lambda:CLANS.answer(u,p,True),'reject':lambda:CLANS.answer(u,p,False),
     'leave':lambda:CLANS.leave(u),'kick':lambda:CLANS.kick(u,p),'role':lambda:CLANS.set_role(u,p,b.get('role')),'transfer':lambda:CLANS.transfer(u,p),
-    'disband':lambda:CLANS.disband(u,b.get('confirm')),'settings':lambda:CLANS.settings(u,{k:b[k] for k in ('description','open','discord','country') if k in b})}
-   if rest in ('staff/rename','staff/disband'):
+    'disband':lambda:CLANS.disband(u,b.get('confirm')),'settings':lambda:CLANS.settings(u,{k:b[k] for k in ('description','open','discord','country') if k in b}),
+    # the clan's own avatar and banner (owner, 12 Nov 2026): a data URL, or null to remove it
+    'logo':lambda:CLANS.set_image(u,'logo',b.get('logo')),'banner':lambda:CLANS.set_image(u,'banner',b.get('banner'))}
+   if rest in ('staff/rename','staff/disband','staff/images'):
     if not STAFF.can(u,'clan.manage'):return self._json(403,{'error':'Your role does not allow this'})
     reason=' '.join(str(b.get('reason') or '').split())[:300]
     if len(reason)<3:return self._json(400,{'error':'Give a reason'})
-    r=CLANS.staff_rename(tag,b.get('name'),b.get('newTag')) if rest=='staff/rename' else CLANS.staff_disband(tag)
+    r=CLANS.staff_rename(tag,b.get('name'),b.get('newTag')) if rest=='staff/rename' else CLANS.staff_clear_images(tag) if rest=='staff/images' else CLANS.staff_disband(tag)
     STAFF.audit(u,'clan.'+rest.split('/')[1],str(tag),{**r,'reason':reason},ip);return self._json(200,r)
    if rest not in acts:return self._json(404,{'error':'Unknown clan action'})
    return self._json(200,acts[rest]())

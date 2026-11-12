@@ -86,8 +86,17 @@ p=st.clan('=pl=',now);assert p['leader']=='Sarge' and p['members'][0]['role']=='
 assert p['maps'][0]['map']=='Bridge' and p['matches'][0]['player']=='Sarge' and any(e['kind']=='transfer' for e in p['events']) and p['position']==1
 assert st.player('Sarge')['clan']=={'tag':'=PL=','name':'Polish Army','role':'leader','country':'pl'} and st.ranking(now=now)['rows'][0]['clan']=='=PL='
 
+# clan avatar and banner: leader only, PNG / JPEG / WebP data URLs within the size limits, null removes, staff can clear both
+PIC='data:image/png;base64,'+'A'*64
+err(lambda:C.set_image(U('Loner'),'logo',PIC),403);err(lambda:C.set_image(U('Sarge'),'logo','data:text/html;base64,AAAA'),400);err(lambda:C.set_image(U('Sarge'),'icon',PIC),400)
+err(lambda:C.set_image(U('Sarge'),'logo','data:image/png;base64,'+'A'*(200*1024*4//3+65)),400)
+C.set_image(U('Sarge'),'logo',PIC);C.set_image(U('Sarge'),'banner','data:image/jpeg;base64,'+'B'*(400*1024))
+p=st.clan('=pl=',now);assert p['logo']==PIC and p['banner'].startswith('data:image/jpeg') and 'logo' not in st.clan_tracker.tracker(now=now)['rows'][0]
+C.set_image(U('Sarge'),'banner',None);assert st.clan('=pl=',now)['banner'] is None and Clans(cp,a).get('=PL=')['logo']==PIC
+assert C.staff_clear_images('=pl=')['removed']==['logo'] and st.clan('=pl=',now)['logo'] is None
+
 # migration of clans from the older stats store
 a2=Accounts(os.path.join(d,'a2.json'));a2.register('Old1','haslo1234');a2.register('Old2','haslo1234');i1,i2=a2.find('Old1')['id'],a2.find('Old2')['id']
 st2=Stats(os.path.join(d,'s2.json'),a2);st2.data['clans']['OLD']={'tag':'OLD','name':'Old Guard','country':'pl','created':5,'leader':i1,'members':{i1:5,i2:6}}
 st2.attach_clans(Clans(os.path.join(d,'c2.json'),a2));assert st2.clans.brief(i1)['role']=='leader' and st2.clans.brief(i2)['role']=='member' and st2.clan('old')['leader']=='Old1'
-print('PASS clans: tag/name rules, one clan per player, invites, requests, open join, roles, kick, transfer, leave, disband, staff rename/disband, limits, deleted accounts, 0600, migration; tracker sums, positions, sort, search, pages; clan profile')
+print('PASS clans: tag/name rules, one clan per player, invites, requests, open join, roles, kick, transfer, leave, disband, staff rename/disband, limits, deleted accounts, 0600, migration; tracker sums, positions, sort, search, pages; clan profile; clan avatar and banner')

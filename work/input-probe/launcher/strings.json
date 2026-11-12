@@ -3287,6 +3287,38 @@
   "en": "Tracker · Clans",
   "pl": "Tracker · Klany"
  },
+ "clLogo": {
+  "en": "Clan avatar",
+  "pl": "Awatar klanu"
+ },
+ "clLogoHint": {
+  "en": "Square picture, best 512 × 512 px (at least 256 × 256). PNG, JPEG or WebP, up to 200 KB. It is cut to a square from the middle.",
+  "pl": "Kwadratowy obrazek, najlepiej 512 × 512 px (co najmniej 256 × 256). PNG, JPEG lub WebP, do 200 KB. Przycinany do kwadratu od środka."
+ },
+ "clBanner": {
+  "en": "Clan banner",
+  "pl": "Baner klanu"
+ },
+ "clBannerHint": {
+  "en": "Wide picture, 1200 × 300 px (4:1). PNG, JPEG or WebP, up to 400 KB. It is cut to 4:1 from the middle and shown at the top of the clan profile.",
+  "pl": "Szeroki obrazek, 1200 × 300 px (4:1). PNG, JPEG lub WebP, do 400 KB. Przycinany do 4:1 od środka, widoczny na górze profilu klanu."
+ },
+ "clImgChange": {
+  "en": "Change",
+  "pl": "Zmień"
+ },
+ "clImgRemove": {
+  "en": "Remove",
+  "pl": "Usuń"
+ },
+ "clRemoveImages": {
+  "en": "Remove avatar and banner",
+  "pl": "Usuń awatar i baner"
+ },
+ "clImgBad": {
+  "en": "This file is not a picture the browser can read.",
+  "pl": "Tego pliku przeglądarka nie odczyta jako obrazka."
+ },
  "clTopMembers": {
   "en": "Top members",
   "pl": "Najlepsi członkowie"

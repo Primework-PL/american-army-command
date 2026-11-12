@@ -83,6 +83,7 @@ class ClanTracker:
         events=[{'at':e['at'],'kind':e['kind'],'who':name(e.get('who')),'target':name(e.get('target')) if e.get('kind')!='join' else e.get('target')}
                 for e in reversed(c.get('events',[]))][:15]
         return {'tag':c['tag'],'name':c['name'],'description':c.get('description',''),'country':c.get('country'),'created':c.get('created'),'discord':c.get('discord'),
+            'logo':c.get('logo'),'banner':c.get('banner'),   # the clan's own avatar and banner (clans.py set_image), profile only
             'open':bool(c.get('open')),'leader':leader,'position':self.positions(now).get(c['tag'].upper()),'requests':c.get('requests',0),
             'members':members,'online':sum(1 for m in members if m['online']),'avgHonor':round(sum(honors)/len(honors)) if honors else 0,
             'totals':{'kills':total['kills'],'deaths':total['deaths'],'kd':aac_stats.kd(total['kills'],total['deaths']),'score':total['score'],'seconds':total['seconds'],'rounds':total['rounds'],

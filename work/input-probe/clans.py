@@ -8,6 +8,8 @@ Rules:
   regard to case. Staff-like tags and names (ADMIN, AAO285, STAFF...) are reserved. Description up to 500 characters.
 - Leader and officers invite players and answer join requests; officers may remove members, the leader anyone. Only the
   leader promotes/demotes, transfers leadership, changes settings (description, open joining, Discord link) and disbands.
+- The leader may give the clan its own avatar (logo, square) and banner (4:1): PNG / JPEG / WebP data URLs, up to
+  200 KB and 400 KB, the same rules as a player's avatar and banner (accounts.py). Staff can remove both.
   A leader who leaves must transfer first, unless alone (the clan is then disbanded).
 - Open clans let a player join at once; closed ones take a request that the leader or an officer approves. An invited
   player who requests (or a requesting player who is invited) joins at once. Invites expire after 14 days.
@@ -16,8 +18,8 @@ Rules:
 - Stats are not stored here: stats_api.py sums the members' tracked stats (clan tracker, clan profile) from stats_view().
 
 Store (aa-clans.json, keyed by account ids so name changes never matter):
- clans:   {KEY: {tag,name,description,country,created,leader:id,open,discord,members:{id:{role,joined}},requests:{id:ts},
-                 events:[{at,kind,who,target}]}}
+ clans:   {KEY: {tag,name,description,country,created,leader:id,open,discord,logo,banner,members:{id:{role,joined}},
+                 requests:{id:ts},events:[{at,kind,who,target}]}}
  invites: {id: {clan:KEY,to:id,by:id,at}}
 Earlier stats data kept clans in aa-stats.json as {TAG:{tag,name,country,created,leader,members:{id:joinedTs}}}; they
 are taken over on the first start (migrate())."""
@@ -31,6 +33,9 @@ RANK={'member':0,'officer':1,'leader':2}
 MAX_MEMBERS=64;MAX_INVITES=30;INVITE_DAYS=14;KEEP_EVENTS=40;DESC_MAX=500
 LIMITS={'create':(2,3600),'invite':(30,3600),'request':(10,3600),'any':(60,600)}
 DISCORD=re.compile(r'^https://(discord\.gg|discord\.com/invite)/[A-Za-z0-9\-]{2,32}$')
+# Clan avatar (logo) and banner (owner, 12 Nov 2026): data URLs like a player's (accounts.py MAX_AVATAR / MAX_BANNER)
+IMAGE=re.compile(r'^data:image/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$')
+IMAGES={'logo':(200*1024,'Clan avatar: PNG, JPEG or WebP up to 200 KB'),'banner':(400*1024,'Clan banner: PNG, JPEG or WebP up to 400 KB')}
 class ClanError(Exception):
  def __init__(self,status,message):super().__init__(message);self.status=status
 
@@ -283,6 +288,17 @@ class Clans:
    if 'open' in body:c['open']=bool(body['open'])
    self._save()
   return {'ok':True}
+ def set_image(self,u,kind,data_url):
+  """The leader sets (or with None removes) the clan's 'logo' or 'banner'."""
+  if kind not in IMAGES:raise ClanError(400,'Unknown picture')
+  limit,msg=IMAGES[kind]
+  if data_url is not None and (not isinstance(data_url,str) or not IMAGE.match(data_url) or len(data_url)>limit*4//3+64):raise ClanError(400,msg)
+  with self.lock:
+   c,_=self._mine(u,'leader')
+   if data_url is None:c.pop(kind,None)
+   else:c[kind]=data_url
+   self._save()
+  return {'ok':True}
 
  # Staff (game admins and up, checked by the caller with staff.py's clan.manage power)
  def staff_rename(self,tag,name=None,new_tag=None):
@@ -300,6 +316,10 @@ class Clans:
   with self.lock:
    c=self._clan(tag);self._drop(c);self._save()
   return {'tag':c['tag'],'name':c['name']}
+ def staff_clear_images(self,tag):
+  with self.lock:
+   c=self._clan(tag);had=[k for k in IMAGES if c.pop(k,None)];self._save()
+  return {'tag':c['tag'],'name':c['name'],'removed':had}
 
  # Views
  def brief(self,uid):
@@ -337,12 +357,12 @@ class Clans:
   return {'role':c['members'][uid]['role'] if mine==k else None,'inClan':bool(mine),'invited':any(x['clan']==k and x['to']==uid for x in self.invites.values()),
           'requested':uid in c.get('requests',{})}
  def stats_view(self):
-  """For stats_api.py: {KEY:{tag,name,country,created,leader,members:{id:joined},roles:{id:role},description,open,discord,events}}."""
+  """For stats_api.py: {KEY:{tag,name,country,created,leader,members:{id:joined},roles:{id:role},description,open,discord,logo,banner,events}}."""
   out={}
   for k,c in list(self.clans.items()):
    self._heal(c)
    if k not in self.clans:continue
    out[k]={'tag':c['tag'],'name':c['name'],'country':c.get('country'),'created':c.get('created'),'leader':c.get('leader'),'description':c.get('description',''),
-           'open':bool(c.get('open')),'discord':c.get('discord'),'members':{pid:m.get('joined',0) for pid,m in c['members'].items()},
+           'open':bool(c.get('open')),'discord':c.get('discord'),'logo':c.get('logo'),'banner':c.get('banner'),'members':{pid:m.get('joined',0) for pid,m in c['members'].items()},
            'roles':{pid:m['role'] for pid,m in c['members'].items()},'events':c.get('events',[]),'requests':len(c.get('requests',{}))}
   return out
