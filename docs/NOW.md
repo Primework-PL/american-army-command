@@ -235,6 +235,15 @@ ranking clan column) - PC please check.
 
 ## PC
 
+**12 Nov ~19:45 (owner, third PC terminal): real ping.** "zrob research jak to sie odbywalo dotychczas w tej grze ...
+jak sie pokazywal ping to trzeba bylo mniej wiecej na cztery go podzielic ... albo pytac innych graczy, oni ci
+odpisywali jaki masz dokladnie ping ... chcemy zrobic realny system pingow, aby kazdemu wykrywalo poprawny ping, jaki
+ma w danym momencie". Plan: (1) research only: where the game takes the ping it shows (Engine.u / AGP.u scripts,
+PlayerReplicationInfo.Ping, own vs other players' value), what our scoreboard does (AAOScore `Ping * 4`) and what the
+relay path adds; (2) report + proposal to the owner; no code and no deploy before his OK. Status: research.
+Note: commit bb4e165 carries this task's title but by mistake holds the clan-profile entry below (written by the
+other terminal, uncommitted at that moment); content is right, only the message is wrong.
+
 **12 Nov 19:40 (owner, second PC terminal): clan profile in the tracker.** "dopracuj profil klanowy w trackerze bo
 jakos slabo". Plan: (1) look at the live clan page (play + aao285.gg/tracker) next to the player's jacket and
 design/clan-profile.html, list what is weak; (2) rework clans.mjs / clans.css (shared launcher + site) and, where the
