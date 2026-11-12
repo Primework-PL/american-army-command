@@ -70,5 +70,9 @@ assert.equal(JSON.parse(errors[0]).event,'server.crash');  // errors stay visibl
 assert.ok(fs.readFileSync(app,'utf8').includes('server.crash'));
 const S=serverLogger('discord bot',{directory:dir});S.info('bot.start','up');S.flush();
 assert.equal(JSON.parse(fs.readFileSync(path.join(dir,'discord_bot','app.log'),'utf8')).service,'discord_bot');
+// no log directory: stdout by default; a game server (stdout:false) stays quiet except for a FATAL on stderr
+{const out=[],err=[];const w1=process.stdout.write,w2=process.stderr.write;process.stdout.write=x=>{out.push(String(x));return true;};process.stderr.write=x=>{err.push(String(x));return true;};
+ try{serverLogger('a',{directory:''}).info('x','y');const q=serverLogger('b',{directory:'',stdout:false});q.info('x','y');q.error('e','y');q.fatal('f','y');}finally{process.stdout.write=w1;process.stderr.write=w2;}
+ assert.equal(out.length,1);assert.equal(JSON.parse(out[0]).service,'a');assert.equal(err.length,1);assert.equal(JSON.parse(err[0]).event,'f');}
 fs.rmSync(dir,{recursive:true,force:true});
 console.log('test-aaolog.mjs: PASS');

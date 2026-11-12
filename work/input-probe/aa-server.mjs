@@ -65,7 +65,7 @@ const stamp=()=>new Date().toISOString().slice(11,19);
 // Structured log (docs/LOGGING.md): the lines below stay in the journal as text; the ones server-events.mjs names
 // (map changes, rounds, chat, kicks, admin commands, tick drops) and the joins / leaves / start / stop / crashes written
 // here also go to /var/log/aao285/game-<id>/ (AAC_LOG_DIR) as JSON lines in the shared format.
-const LOG=serverLogger('game-'+(process.env.AAC_SERVER_ID||'local'));
+const LOG=serverLogger('game-'+(process.env.AAC_SERVER_ID||'local'),{stdout:false});
 const events=createServerEvents(LOG,()=>({tickRate,players:addressName.size}));
 // an error nobody caught ends the process as before; the monitor only writes it down first
 process.on('uncaughtExceptionMonitor',(error,origin)=>{LOG.exception('server.crash',`${origin}: ${error?.message||error}`,error,{origin},undefined,'FATAL');});

@@ -1,6 +1,7 @@
 // Where the Node services (game servers, Discord bot) write their aaolog.mjs lines.
 // With AAC_LOG_DIR set (the VDS: /var/log/aao285): <dir>/<service>/<stream>.log, and ERROR / FATAL also on stderr so
-// the journal still shows them. Without it (local runs, tests): every line on stdout.
+// the journal still shows them. Without it (local runs, tests): every line on stdout, or nowhere with stdout:false
+// (the game server already prints the same events as text; self-hosted servers keep a clean console).
 // Lines are collected and appended in one write every 100 ms (and at exit), so a burst of events costs the 64-tick
 // game loop one short file append, not one per line. Each append opens the file again: logrotate needs no signal.
 import fs from 'node:fs';
@@ -31,8 +32,8 @@ export function fileSink(directory,service,{interval=100}={}){
  return Object.assign(write,{flush});
 }
 // The logger of one service: serverLogger('game-pl1'), serverLogger('discord-bot').
-export function serverLogger(service,{stream='app',version=null,level=process.env.AAC_LOG_LEVEL||'INFO',directory=process.env.AAC_LOG_DIR||''}={}){
- const write=directory?fileSink(directory,service):line=>{try{process.stdout.write(line);}catch{}};
+export function serverLogger(service,{stream='app',version=null,level=process.env.AAC_LOG_LEVEL||'INFO',directory=process.env.AAC_LOG_DIR||'',stdout=true}={}){
+ const write=directory?fileSink(directory,service):stdout?line=>{try{process.stdout.write(line);}catch{}}:(line,record)=>{if(record.level==='FATAL'){try{process.stderr.write(line);}catch{}}};
  const logger=createLogger({service:safe(service),stream,platform:'server',version,level,write});
  logger.flush=()=>write.flush?.();
  return logger;
