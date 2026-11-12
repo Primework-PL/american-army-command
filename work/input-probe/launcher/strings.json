@@ -3287,6 +3287,14 @@
   "en": "Tracker · Clans",
   "pl": "Tracker · Klany"
  },
+ "clTagOnce": {
+  "en": "The tag can be changed once per 24 hours.",
+  "pl": "Tag można zmienić raz na 24 godziny."
+ },
+ "clEv_tag": {
+  "en": "{n} changed the clan tag to {p}",
+  "pl": "{n} zmienił tag klanu na {p}"
+ },
  "clLogo": {
   "en": "Clan avatar",
   "pl": "Awatar klanu"

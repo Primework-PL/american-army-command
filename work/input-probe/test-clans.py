@@ -95,8 +95,16 @@ p=st.clan('=pl=',now);assert p['logo']==PIC and p['banner'].startswith('data:ima
 C.set_image(U('Sarge'),'banner',None);assert st.clan('=pl=',now)['banner'] is None and Clans(cp,a).get('=PL=')['logo']==PIC
 assert C.staff_clear_images('=pl=')['removed']==['logo'] and st.clan('=pl=',now)['logo'] is None
 
+# the leader changes the tag: same rules, unique, once per 24 hours; invites and the members' clan follow; the event names the new tag
+C.invite(U('Sarge'),'Sniper',now=7000)
+err(lambda:C.set_tag(U('Loner'),'PL2'),403);err(lambda:C.set_tag(U('Sarge'),'med',now=8000),409);err(lambda:C.set_tag(U('Sarge'),'ADMIN',now=8000),400)
+assert C.set_tag(U('Sarge'),'=PL=',now=8000)['tag']=='=PL=' and 'tagChanged' not in C.get('=PL=')   # the same tag is no change
+assert C.set_tag(U('Sarge'),'PL*',now=8000)['tag']=='PL*' and C.get('=PL=') is None and C.brief(U('Loner')['id'])['tag']=='PL*' and C.mine(U('Sniper'),now=8000)['invites'][0]['tag']=='PL*'
+err(lambda:C.set_tag(U('Sarge'),'PL2',now=8000+3600),429);assert C.set_tag(U('Sarge'),'pl*',now=8000+86400)['tag']=='pl*'
+ev=st.clan('PL*',now)['events'][0];assert ev['kind']=='tag' and ev['who']=='Sarge' and ev['target']=='pl*'
+
 # migration of clans from the older stats store
 a2=Accounts(os.path.join(d,'a2.json'));a2.register('Old1','haslo1234');a2.register('Old2','haslo1234');i1,i2=a2.find('Old1')['id'],a2.find('Old2')['id']
 st2=Stats(os.path.join(d,'s2.json'),a2);st2.data['clans']['OLD']={'tag':'OLD','name':'Old Guard','country':'pl','created':5,'leader':i1,'members':{i1:5,i2:6}}
 st2.attach_clans(Clans(os.path.join(d,'c2.json'),a2));assert st2.clans.brief(i1)['role']=='leader' and st2.clans.brief(i2)['role']=='member' and st2.clan('old')['leader']=='Old1'
-print('PASS clans: tag/name rules, one clan per player, invites, requests, open join, roles, kick, transfer, leave, disband, staff rename/disband, limits, deleted accounts, 0600, migration; tracker sums, positions, sort, search, pages; clan profile; clan avatar and banner')
+print('PASS clans: tag/name rules, one clan per player, invites, requests, open join, roles, kick, transfer, leave, disband, staff rename/disband, limits, deleted accounts, 0600, migration; tracker sums, positions, sort, search, pages; clan profile; clan avatar and banner; tag change by the leader')

@@ -8,6 +8,7 @@ Rules:
   regard to case. Staff-like tags and names (ADMIN, AAO285, STAFF...) are reserved. Description up to 500 characters.
 - Leader and officers invite players and answer join requests; officers may remove members, the leader anyone. Only the
   leader promotes/demotes, transfers leadership, changes settings (description, open joining, Discord link) and disbands.
+- The leader may change the clan tag (same rules, still unique) once per 24 hours, like a player's name.
 - The leader may give the clan its own avatar (logo, square) and banner (4:1): PNG / JPEG / WebP data URLs, up to
   200 KB and 400 KB, the same rules as a player's avatar and banner (accounts.py). Staff can remove both.
   A leader who leaves must transfer first, unless alone (the clan is then disbanded).
@@ -30,7 +31,7 @@ NAME=re.compile(r"^[\w\-.'&!^:()\[\] ]{3,32}$",re.UNICODE)
 RESERVED={'ADMIN','ADMINS','AAO','AAO285','AAC','STAFF','MOD','MODS','DEV','OWNER','GM','SYSTEM','SERVER','OFFICIAL','ARMY','USARMY'}
 ROLES=('leader','officer','member')
 RANK={'member':0,'officer':1,'leader':2}
-MAX_MEMBERS=64;MAX_INVITES=30;INVITE_DAYS=14;KEEP_EVENTS=40;DESC_MAX=500
+MAX_MEMBERS=64;MAX_INVITES=30;INVITE_DAYS=14;KEEP_EVENTS=40;DESC_MAX=500;TAG_WAIT=86400
 LIMITS={'create':(2,3600),'invite':(30,3600),'request':(10,3600),'any':(60,600)}
 DISCORD=re.compile(r'^https://(discord\.gg|discord\.com/invite)/[A-Za-z0-9\-]{2,32}$')
 # Clan avatar (logo) and banner (owner, 12 Nov 2026): data URLs like a player's (accounts.py MAX_AVATAR / MAX_BANNER)
@@ -288,6 +289,20 @@ class Clans:
    if 'open' in body:c['open']=bool(body['open'])
    self._save()
   return {'ok':True}
+ def set_tag(self,u,new_tag,now=None):
+  """The leader changes the clan tag (owner, 12 Nov 2026): the same rules as at creation, once per TAG_WAIT."""
+  now=now or time.time()
+  with self.lock:
+   c,_=self._mine(u,'leader');k=c['tag'].upper();nt=self.check_tag(new_tag,ignore=k)
+   if nt==c['tag']:return self.brief(self._uid(u))
+   if c.get('tagChanged') and now-c['tagChanged']<TAG_WAIT:raise ClanError(429,'The clan tag can be changed once per 24 hours')
+   nk=nt.upper();c['tag']=nt;c['tagChanged']=int(now)
+   if nk!=k:
+    self.clans.pop(k);self.clans[nk]=c
+    for x in self.invites.values():
+     if x['clan']==k:x['clan']=nk
+   self._event(c,'tag',self._uid(u),nt,now);self._save()
+  return self.brief(self._uid(u))
  def set_image(self,u,kind,data_url):
   """The leader sets (or with None removes) the clan's 'logo' or 'banner'."""
   if kind not in IMAGES:raise ClanError(400,'Unknown picture')

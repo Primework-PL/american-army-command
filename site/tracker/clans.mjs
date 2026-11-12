@@ -108,6 +108,7 @@ export function initClans(x){
   transfer:'<path d="M4 8h14l-3.5-3.5M20 16H6l3.5 3.5"'+LINE,
   invite:'<path d="M3.5 6.5h17v11h-17zM3.5 7l8.5 6.5L20.5 7"'+LINE,
   rename:'<path d="M4 20l1-4.5L15.5 5l3.5 3.5L8.5 19zM13.5 7l3.5 3.5"'+LINE};
+ IC.tag=IC.rename;
  const hm=sec=>{const m=Math.round((sec||0)/60);return Math.floor(m/60)+'h '+String(m%60).padStart(2,'0')+'m';};
  const kdColor=v=>v==null?'':v<1?'var(--aac-error-text)':v<1.7?'#e8903f':'var(--aac-online)';
  async function renderClan(tag){const r=++req;showPage('clan');const box=x.box?x.box():$('#clan');let c;
@@ -132,7 +133,7 @@ export function initClans(x){
   const idc=el('section','jk-idcard'),idrow=el('div','jk-idrow');
   const logo=el('div','jk-avatar cp-logo');logo.appendChild(emblem(c));
   if(c.country){const f=flagImg(c.country,countryName(c.country));f.classList.add('jk-flag');f.title=countryName(c.country);logo.appendChild(f);}
-  const who=el('div','jk-who'),nm=el('div','jk-name');nm.appendChild(el('h1','jk-nm cp-nm',c.name));
+  const who=el('div','jk-who'),nm=el('div','jk-name');nm.append(el('span','cp-tag mono',c.tag),el('h1','jk-nm cp-nm',c.name));   // the tag stands out by the name (owner, 12 Nov): with an avatar the emblem no longer shows it
   if(c.position){const tb=el('span','jk-tag jk-pos'+(c.position<=3?' jk-pos'+c.position:''));if(c.position<=3)tb.appendChild(ico(IC.trophy,'cp-i14'));tb.appendChild(el('span','',t('clanPos',{n:nf(c.position)})));nm.appendChild(tb);}
   const sub=el('div','jk-sub');
   sub.appendChild(el('span','jk-tag '+(c.open?'jk-tag-gold':'jk-tag-dim'),t(c.open?'clOpenJoin':'clByRequest')));
@@ -280,8 +281,13 @@ export function initClans(x){
    btns.append(ch,rm,pick);col.append(el('span','label',t(labelKey)),btns,el('p','hint cp-imghint',t(hintKey)));cols.appendChild(col);}
   paint();box.append(stage,cols);return box;}
  function settingsDialog(c){const desc=el('textarea','input');desc.maxLength=500;desc.rows=4;desc.value=c.description||'';desc.placeholder=t('clDescPh');const open=joinPick(c.open);
-  dialog({title:t('clSettings'),sub:tagText(c)+' '+c.name,body:[mediaBlock(c),field(t('clDescription'),desc),field(t('clJoining'),open)],confirm:t('save'),
-   onSubmit:async()=>{await api('clans/settings',{description:desc.value,open:open.value==='open'});toast(t('saved'));x.renderRoute();}});}
+  // Clan tag (owner, 12 Nov): the leader sets it here, shown as it will look; the server allows one change per 24 hours
+  const tg=el('input','input s mono cp-taginp');tg.maxLength=6;tg.value=c.tag;tg.autocomplete='off';tg.spellcheck=false;const chip=el('span','cp-tag mono',c.tag),trow=el('div','cp-tagrow');trow.append(chip,tg);
+  tg.oninput=()=>{chip.textContent=tg.value.trim()||c.tag;};
+  dialog({title:t('clSettings'),sub:tagText(c)+' '+c.name,body:[mediaBlock(c),field(t('clTag'),trow),el('p','hint cl-rule',t('clTagRule')+' '+t('clTagOnce')),field(t('clDescription'),desc),field(t('clJoining'),open)],confirm:t('save'),
+   onSubmit:async()=>{await api('clans/settings',{description:desc.value,open:open.value==='open'});const nt=tg.value.trim();
+    if(nt&&nt!==c.tag){const r=await api('clans/retag',{newTag:nt});toast(t('saved'));await refresh();await x.refreshMe?.();return go('#/clan/'+encodeURIComponent(r.tag));}
+    toast(t('saved'));x.renderRoute();}});}
  function staffDialog(c){const name=el('input','input s');name.value=c.name;name.maxLength=32;const tg=el('input','input s');tg.value=c.tag;tg.maxLength=6;
   const reason=el('input','input s');reason.maxLength=300;reason.placeholder=t('reasonDetails');const what=x.segPick('what',[['rename',t('clRename')],['images',t('clRemoveImages')],['disband',t('clDisband')]],'rename');
   dialog({title:t('clStaffTools'),sub:tagText(c)+' '+c.name,body:[field(t('clAction'),what),field(t('clName'),name),field(t('clTag'),tg),field(t('reportReason'),reason)],confirm:t('clApply'),danger:true,

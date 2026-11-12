@@ -821,6 +821,8 @@
 "clEv_invite":"{n} je pozvao igrača {p}",
 "clEv_rename":"Osoblje je preimenovalo klan",
 "clEyebrow":"Tracker · Klanovi",
+"clTagOnce":"Tag se može promijeniti jednom u 24 sata.",
+"clEv_tag":"{n} je promijenio tag klana u {p}",
 "clLogo":"Avatar klana",
 "clLogoHint":"Kvadratna slika, najbolje 512 × 512 px (najmanje 256 × 256). PNG, JPEG ili WebP, do 200 KB. Izrezuje se u kvadrat od sredine.",
 "clBanner":"Banner klana",

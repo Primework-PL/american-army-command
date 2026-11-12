@@ -821,6 +821,8 @@
 "clEv_invite":"{n} invitó a {p}",
 "clEv_rename":"El staff renombró el clan",
 "clEyebrow":"Tracker · Clanes",
+"clTagOnce":"El tag se puede cambiar una vez cada 24 horas.",
+"clEv_tag":"{n} cambió el tag del clan a {p}",
 "clLogo":"Avatar del clan",
 "clLogoHint":"Imagen cuadrada, mejor de 512 × 512 px (mínimo 256 × 256). PNG, JPEG o WebP, hasta 200 KB. Se recorta en cuadrado desde el centro.",
 "clBanner":"Banner del clan",

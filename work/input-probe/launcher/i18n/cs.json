@@ -821,6 +821,8 @@
 "clEv_invite":"{n} pozval {p}",
 "clEv_rename":"Tým přejmenoval klan",
 "clEyebrow":"Tracker · Klany",
+"clTagOnce":"Tag lze změnit jednou za 24 hodin.",
+"clEv_tag":"{n} změnil tag klanu na {p}",
 "clLogo":"Avatar klanu",
 "clLogoHint":"Čtvercový obrázek, nejlépe 512 × 512 px (alespoň 256 × 256). PNG, JPEG nebo WebP, do 200 KB. Ořízne se na čtverec od středu.",
 "clBanner":"Banner klanu",

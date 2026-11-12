@@ -821,6 +821,8 @@
 "clEv_invite":"{n} heeft {p} uitgenodigd",
 "clEv_rename":"Staff heeft de clan hernoemd",
 "clEyebrow":"Tracker · Clans",
+"clTagOnce":"De tag kan één keer per 24 uur worden gewijzigd.",
+"clEv_tag":"{n} heeft de clantag gewijzigd in {p}",
 "clLogo":"Clanavatar",
 "clLogoHint":"Vierkante afbeelding, het liefst 512 × 512 px (minstens 256 × 256). PNG, JPEG of WebP, tot 200 KB. Wordt vanuit het midden vierkant bijgesneden.",
 "clBanner":"Clanbanner",

@@ -885,6 +885,7 @@ class Handler(SimpleHTTPRequestHandler):
     'leave':lambda:CLANS.leave(u),'kick':lambda:CLANS.kick(u,p),'role':lambda:CLANS.set_role(u,p,b.get('role')),'transfer':lambda:CLANS.transfer(u,p),
     'disband':lambda:CLANS.disband(u,b.get('confirm')),'settings':lambda:CLANS.settings(u,{k:b[k] for k in ('description','open','discord','country') if k in b}),
     # the clan's own avatar and banner (owner, 12 Nov 2026): a data URL, or null to remove it
+    'retag':lambda:CLANS.set_tag(u,b.get('newTag')),   # the leader's own tag change, once per 24 h
     'logo':lambda:CLANS.set_image(u,'logo',b.get('logo')),'banner':lambda:CLANS.set_image(u,'banner',b.get('banner'))}
    if rest in ('staff/rename','staff/disband','staff/images'):
     if not STAFF.can(u,'clan.manage'):return self._json(403,{'error':'Your role does not allow this'})

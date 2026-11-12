@@ -80,7 +80,7 @@ class ClanTracker:
         members.sort(key=lambda m:(order.get(m['role'],3),-m['score'],m['name'].lower()))
         honors=[m['honor'] for m in members];leader=next((m['name'] for m in members if m['role']=='leader'),None)
         name=lambda pid:(st.accounts.by_id(pid) or {}).get('username') if pid else None
-        events=[{'at':e['at'],'kind':e['kind'],'who':name(e.get('who')),'target':name(e.get('target')) if e.get('kind')!='join' else e.get('target')}
+        events=[{'at':e['at'],'kind':e['kind'],'who':name(e.get('who')),'target':name(e.get('target')) if e.get('kind') not in ('join','tag') else e.get('target')}   # join: how; tag: the new tag
                 for e in reversed(c.get('events',[]))][:15]
         return {'tag':c['tag'],'name':c['name'],'description':c.get('description',''),'country':c.get('country'),'created':c.get('created'),'discord':c.get('discord'),
             'logo':c.get('logo'),'banner':c.get('banner'),   # the clan's own avatar and banner (clans.py set_image), profile only
