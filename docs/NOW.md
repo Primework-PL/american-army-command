@@ -243,6 +243,10 @@ Discord alerts, logrotate, LOGGING.md; branch feature/logging. Plan: STEP 0 = di
 code until the owner's OK. Status 23:30: STEP 0 report + plan DONE in docs/LOGGING-PLAN.md; waits for the owner's OK and decisions A (retention vs privacy policy), B (alerts channel), C (order).
 12 Nov 13:00: owner decided A = 2 weeks (privacy policy unchanged), B = existing 🚨│staff-alerts; C (order) explained
 to him again, still open, no code yet.
+12 Nov 13:10: owner "dobra jedziemy" = C decided: step by step, server side first. PC starts PART 1 on branch
+feature/logging (plan steps 1-3 + 9: shared format + loggers + masking, server logs in /var/log/aao285 with logrotate
+14 days, session_id end to end, Discord alerts to staff-alerts). Deploy only on "wgraj", restart only at 0 players.
+Status: step 1 (format, aaolog.py / aaolog.mjs, masking + tests) started.
 
 **US node (for MAC / PC2, PC has no key):** staff auto-admin (AAC_STAFF_AUTO_ADMIN=1 in us1..us3 env) + map vote / countdown
 (aa-server.mjs, server-control.mjs, map-vote.mjs from main) are not on the US node yet.
