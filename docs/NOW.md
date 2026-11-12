@@ -300,7 +300,9 @@ his connection) and replicates plain ms (`PingMs[64]`, own small array like Stre
 show that value for every row, fallback when it is missing = own row `1000 * ExactPing`, others `Ping * 4`;
 (3) build in an own worktree (branch feat/real-ping: the other PC terminals work in the main tree), try on the test
 server with a bot and compare with a network ping from this PC; (4) numbers + picture to the owner, deploy only on
-"wgraj". Status: writing the code.
+"wgraj". Status 23:40: BUILT on branch feat/real-ping (216616c, rebased on main 509e9b1), NOT deployed, table value
+NOT confirmed by a picture (DEVICE-LOG [PC] 12 Nov 23:40). Owner also asked: same on XP / Linux / macOS. WAITS for the
+owner: which sources the package ships from, and a real-player check.
 Note: commit bb4e165 carries this task's title but by mistake holds the clan-profile entry below (written by the
 other terminal, uncommitted at that moment); content is right, only the message is wrong.
 

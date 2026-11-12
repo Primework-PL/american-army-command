@@ -3,6 +3,39 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-12 [PC] 23:40: real ping, proposal B built on branch feat/real-ping (owner: "B"). NOT deployed, NOT confirmed on a client
+
+- Code (branch `feat/real-ping`, 14e1ac2 + 216616c, rebased on main 509e9b1; only AAOGameState.uc and AAOScore.uc):
+  `AAOGameState.PingMs[64]` = ms + 1 per player slot (0 = not measured), written by the SERVER once a second from the
+  player's connection (`ConsoleCommand("GETPING")`), at once when a slot changes hands, replicated to everybody;
+  `AAOScore.PingOf(P)` is used by both Ping cells: that value for every row, without it the own row shows
+  `1000 * ExactPing` and the others `Ping * 4`. Package from the branch: 25,699,333 B sha256 76507061...3262, 0 errors.
+- Everything lives in the AAO285UI package and the server: no launcher, desktop app, XP launcher or page code is
+  touched, so ArmyOps.exe (Windows, XP, the Mac runtime) and the browser engine (Linux, phones) get it the same way,
+  with the package. Only stock 2.8.5 script calls. NOT run on XP / macOS / Linux / native: a native client takes the
+  package from the live game files, so that can only be seen after a deploy.
+- Test server: own transient unit `aac-pingtest` ("AAO285.gg | Ping Test", password, unauthorized, own game root copy
+  /opt/aac/ping-test/root, live server code), bot = playtest/uishots.cjs from this PC (network ping PC -> VDS 8 ms).
+  Stopped and the root copy removed at the end; /opt/aac/ping-test keeps up.sh + the package for a next round.
+- Measured (server log of a debug build, one headless bot, 62 ticks/s):
+  - GETPING answers with a LEADING SPACE (" 183"); the first build refused it as not a number (fixed, 216616c).
+  - GETPING while the bot loads: 24186, 11807, 1333, 881; in play 129..326 ms, jumping, on an 8 ms line.
+  - the byte the client reports (`PRI.Ping * 4`): 1020 (cap) at the join, 96 after 15 s, 68 after 40 s: the engine's
+    own average starts from the loading stall and needs about half a minute to come down. With the fallback the own
+    row showed 3572 ms 15 s after the spawn (picture, first build).
+  - So both engine numbers hold the client's frame time; the bot is a software-rendered headless page, a bad
+    reference. What a real player at 60+ fps gets is NOT known.
+- NOT confirmed: the server value in the table. After the parser fix the bot never finished joining (4 runs: "Failed
+  to fetch" during the clan deploy's backend restart, then "no controller" / "timeout" after "Open myLevel"). A control
+  run on Dev Bots with the LIVE package fails the same way, so it is the bot / this PC, not the branch; but the last
+  good bot join was before the 21:00 backend restart and no real player has joined any server since (0 players
+  everywhere). Somebody should join once by hand.
+- Versions: live package = 4f8519fe (25,612,700 B, 12 Nov 14:00), its AAOScore.uc = commit 4a73679 (9 Nov). main is
+  8 AAOScore commits ahead (menu frames, Team, Tracker tab), none deployed. A package built from the branch ships all
+  of that too; for the ping alone the two files must be patched on top of the live sources.
+- Open for the owner: (1) ship with the menu / Tracker work or alone; (2) if GETPING reads high for real players the
+  source can become the relay's own round trip (browser players) with GETPING for native ones: server side only.
+
 ## 2026-11-13 [PC]: TRACKER tab, round 2: Players / Clans / PAC (anti-cheat), K/D in the tracker's colours, columns like the Score table, the jacket laid out like the site's with the avatar. Built, tried on the test server, NOT deployed
 
 Owner after the first pictures: "players i clans i PAC (anty cheat), zeby mozna bylo wyszukiwac; ranks nie, mamy w
