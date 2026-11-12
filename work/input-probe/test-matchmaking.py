@@ -84,8 +84,20 @@ raises(403,mm.server_event,mid,'nope',{'event':'result','score':[4,1]})
 raises(400,mm.server_event,mid,key,{'event':'result','score':[4]})
 team_of={p['name']:p['team'] for p in info['players']};win='Charlie';lose='Delta'
 sc=[0,0];sc[team_of[win]]=4;sc[team_of[lose]]=2
-r=mm.server_event(mid,key,{'event':'result','score':sc,'players':[{'name':'Charlie','kills':20,'deaths':9,'score':300,'present':True},{'name':'Delta','kills':9,'deaths':20,'score':120,'present':True}]})
+r=mm.server_event(mid,key,{'event':'result','score':sc,'players':[{'name':'Charlie','kills':20,'deaths':9,'score':300,'present':True},{'name':'Delta','kills':9,'deaths':20,'score':120,'present':True}],
+ 'rounds':[{'w':team_of[win],'alive':[1,0],'t':95},{'w':team_of[lose],'alive':[0,1],'t':201},{'w':None,'alive':[0,0],'t':330},{'w':7,'alive':'x','t':-5},'junk']+[{'w':team_of[win],'alive':[1,0],'t':400+i} for i in range(60)]})
 assert r['status']=='finished'
+# the match page (public): teams with Elo before / change and the numbers, veto in order, rounds, no address / password / chat
+pm=mm.public_match(mid);raises(404,mm.public_match,'999999')
+assert pm['status']=='finished' and pm['map']==mm.data['matches'][mid]['map'] and pm['firstTo']==4 and pm['result']['score']==sc and pm['result']['winner']==team_of[win]
+pw={p['name']:p for t in pm['teams'] for p in t['players']}
+assert pw['Charlie']['delta']==25 and pw['Delta']['delta']==-25 and pw['Charlie']['mmr']==1000 and pw['Charlie']['stats']=={'kills':20,'deaths':9,'score':300,'present':True}
+assert pm['mvp']=='Charlie' and pm['seasonName'] and [t['name'] for t in pm['teams']]==['Team A','Team B']
+assert len(pm['bans'])==len(mm.data['matches'][mid]['bans']) and all(set(b)=={'map','team','auto'} for b in pm['bans'])
+rl=pm['result']['rounds'];assert len(rl)==39 and rl[0]=={'w':team_of[win],'alive':[1,0],'t':95} and rl[2]=={'w':None,'alive':[0,0],'t':330} and rl[3]=={'w':None,'alive':[0,0],'t':None}
+assert pm['server'] is None or set(pm['server'])=={'name','region'}
+import json as _json;blob=_json.dumps(pm)
+for secret in (mm.data['matches'][mid].get('password') or 'no-password-here',mm.data['matches'][mid]['serverKey'],'"chat"','"address"'):assert secret not in blob,secret
 assert mm.rating(U['Charlie']['id'],'1v1')['r']==1025 and mm.rating(U['Delta']['id'],'1v1')['r']==975
 assert mm.server_event(mid,key,{'event':'result','score':[9,0]})['ok'] is False   # no second result
 h=mm.history('Charlie');assert h['matches'][0]['outcome']=='win' and h['matches'][0]['delta']==25 and h['matches'][0]['score']==[4,2] and h['matches'][0]['kills']==20

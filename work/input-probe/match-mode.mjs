@@ -69,10 +69,11 @@ export function createMatchMode({getSession,log,launcherBase,trackerKey,broadcas
   return {name:r.name,team:r.team,present:connected(r.name),...st};});
  const lastStats=new Map();
  const names=t=>roster.filter(r=>r.team===t).map(r=>r.name).join(', ');
+ const roundLog=[];
  const finish=(players,score,reason)=>{if(reported)return;reported=true;phase='over';
   const w=score[0]===score[1]?null:score[0]>score[1]?0:1;
   const msg=(w==null?`Match over: draw ${score[0]} - ${score[1]}`:`${names(w)} ${roster.filter(r=>r.team===w).length>1?'win':'wins'} the match ${score[w]} - ${score[1-w]}`)+(reason==='finished'?'':' ('+reason+')')+'. Results and Elo are in the launcher.';
-  log(`match ${id}: ${msg}`);broadcast(msg);post({event:'result',score,reason,players:statsRows(players)});
+  log(`match ${id}: ${msg}`);broadcast(msg);post({event:'result',score,reason,players:statsRows(players),rounds:roundLog});
   // everybody back to the launcher after 12 s (the winner can read it); the launcher shows the result (4 Nov: the
   // game went on after the deciding round)
   setTimeout(()=>{const s=getSession();if(!s?.callFunction)return;const gi=s.liveObjects('GameInfo',[]).filter(levelObject)[0];if(!gi)return;
@@ -105,7 +106,7 @@ export function createMatchMode({getSession,log,launcherBase,trackerKey,broadcas
    return;}
   if(phase==='restarting'){if(g.$state!=='MatchInProgress')sawBreak=true;
    if((sawBreak&&g.$state==='MatchInProgress')||now-cutAt>60000){phase='live';liveAt=now;base=sc.slice();baseStats=new Map(mine.map(p=>[lower(p.name),{kills:p.kills,deaths:p.deaths,score:p.score}]));
-    tally=[0,0];played=0;inRound=g.$state==='MatchInProgress';scoreAtRound=sc.slice();
+    tally=[0,0];played=0;roundLog.length=0;inRound=g.$state==='MatchInProgress';scoreAtRound=sc.slice();
     log(`match ${id}: live, round wins counted from ${base.join(':')}`);broadcast(`Ranked match live: first to ${Math.floor(rounds/2)+1} round wins (${rounds} rounds at most).`);}
    return;}
   if(phase!=='live')return;
@@ -114,6 +115,8 @@ export function createMatchMode({getSession,log,launcherBase,trackerKey,broadcas
   if(g.$state==='MatchInProgress'){inRound=true;aliveNow=[0,1].map(t=>mine.filter(p=>p.team===t&&p.alive).length);}
   else if(inRound){inRound=false;played++;const d=[sc[0]-scoreAtRound[0],sc[1]-scoreAtRound[1]];
    const w=d[0]>d[1]?0:d[1]>d[0]?1:aliveNow[0]>0&&aliveNow[1]===0?0:aliveNow[1]>0&&aliveNow[0]===0?1:null;if(w!=null)tally[w]++;
+   // the match page in the launcher shows the rounds: who won, who was still alive, the second of the match it ended
+   roundLog.push({w,alive:aliveNow.slice(),t:Math.round((now-liveAt)/1000)});
    log(`match ${id}: round ${played} ${w==null?'draw':'won by team '+'AB'[w]} (alive ${aliveNow.join(':')}), ${tally.join(':')}`);
    if(w!=null&&tally[w]<=rounds/2)broadcast(`Round ${played}: ${names(w)} · ${tally[0]} - ${tally[1]} (first to ${Math.floor(rounds/2)+1})`);}
   if(!inRound)scoreAtRound=sc.slice();

@@ -1013,6 +1013,9 @@ class Handler(SimpleHTTPRequestHandler):
     try:me=ACCOUNTS.user(t)['username']
     except AccountError:me=None
     return self._json(200,MM.leaderboard(q.get('mode','5v5'),q.get('season') or None,q.get('page',1),me=me))
+   # one match for its page in the launcher (public, like the history: no address, password or chat in it)
+   m=re.fullmatch(r'/api/mm/match/(\d{1,9})',path)
+   if m and method=='GET':return self._json(200,MM.public_match(m.group(1)))
    if method=='GET' and path.startswith('/api/mm/history/'):
     return self._json(200,MM.history(urllib.parse.unquote(path.rsplit('/',1)[1]),q.get('mode') or None))
    u=ACCOUNTS.user(t)

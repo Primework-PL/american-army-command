@@ -436,6 +436,15 @@ class Matchmaking:
     x[res]+=1;x['peak']=max(x.get('peak',START),x['r']) if x['n']>=PLACEMENT else x.get('peak',START);x['last']=int(self.clock())
     self._set_rating(u,m['mode'],x)
   m['result']={'score':score,'winner':winner,'stats':stats,'reason':str(body.get('reason') or 'finished')[:40]}
+  # round by round, as the match server counted it (match-mode.mjs): winner 0 / 1 / None, who was still alive, the
+  # second it ended; shown on the match page (owner 12 Nov 2026). At most 40 rounds, numbers only.
+  rounds=[]
+  for r in (body.get('rounds') or [])[:40]:
+   if not isinstance(r,dict):continue
+   w=r.get('w');alive=r.get('alive') if isinstance(r.get('alive'),list) else []
+   rounds.append({'w':w if w in (0,1) else None,'alive':[int(x) if isinstance(x,(int,float)) and 0<=x<=64 else 0 for x in (alive+[0,0])[:2]],
+                  't':int(r['t']) if isinstance(r.get('t'),(int,float)) and 0<=r['t']<=86400 else None})
+  if rounds:m['result']['rounds']=rounds
   m['elo']=deltas;m['status']='finished';m['endedAt']=int(self.clock());m['events'].append([int(self.clock()),'result %d:%d'%tuple(score)])
   self._trim()
  def _trim(self):
@@ -593,6 +602,30 @@ class Matchmaking:
                  'kills':st.get('kills'),'deaths':st.get('deaths')})
     if len(rows)>=limit:break
    return {'name':u['username'],'season':self.season_view()['current'],'ratings':{k:self.rating_view(uid,k) for k in MODE_ORDER},'matches':rows}
+ def public_match(self,mid):
+  """One match as anyone may see it (the launcher's match page, #/matchmaking/match/<id>): both teams with every
+  player's level, Elo before and its change, kills / deaths / score, the map veto in order, the score, the rounds, when
+  and how long. Never the server address, the game password or the match chat."""
+  with self.lock:
+   m=self.data['matches'].get(str(mid))
+   if not m:raise MatchmakingError(404,'No such match')
+   v=self.match_view(m)
+   srv=v.pop('server',None) or {}
+   for k in ('myTeam','iAmCaptain','captainOf','turn','turnLeft','banSeconds','left','chat'):v.pop(k,None)
+   v['server']={'name':srv.get('name'),'region':srv.get('region')} if srv.get('name') or srv.get('region') else None
+   v['bans']=[{'map':b['map'],'team':b['team'],'auto':bool(b.get('auto'))} for b in m['bans']]
+   v['seasonName']=next((s['name'] for s in self.data['seasons'] if s['id']==m['season']),None)
+   v['firstTo']=m['rounds']//2+1
+   v['startedAt']=m.get('liveAt');v['duration']=max(0,m['endedAt']-m['liveAt']) if m.get('endedAt') and m.get('liveAt') else None
+   # the player of the match: the highest score among those who stayed to the end (finished matches only)
+   best=None
+   if m['status']=='finished':
+    for t in v['teams']:
+     for p in t['players']:
+      st=p.get('stats') or {}
+      if st.get('present') and st.get('score') is not None and (best is None or st['score']>best[0]):best=(st['score'],p['name'])
+   v['mvp']=best[1] if best else None
+   return v
  def leaderboard(self,mode,season=None,page=1,per=50,me=None):
   if mode not in MODES:raise MatchmakingError(400,'Unknown mode')
   with self.lock:
