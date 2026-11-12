@@ -3,6 +3,34 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-12 [PC] 17:50: Team (F3) back to the original layout + panel opacity versions: built, pictures for the owner, NOT deployed
+
+- Owner (voice note + design/f1-menu/teams-fix-2026-11-12.png): players on the right in a vertical list are wrong;
+  back to the original layout (briefing over the full width) with the players shown; panels too see-through compared
+  with the original; wants several opacity versions in full HD on Score / Weapon class / Team to pick from.
+- `AAOScore.uc`: LayoutTeamPage puts the briefing over the full band width (0.256 of the page height); DrawTeamBand
+  draws the roster UNDER it in rows (5 to 8 columns, two rows: rank, flag, name, honor; yours gold), no "Open slot"
+  boxes, the status line ("You are on this team" / "4 free slots" / "Team full") right-aligned over the Join button,
+  which stays bottom right. Header unchanged ("9 / 12 players, 0 rounds won", YOUR TEAM).
+- Opacity: `var config int Glass` in AAOScore (0..510) -> `AAOChrome.Extra`: the menu surfaces 18 (page panel), 19
+  (list well) and 20 (strip) are drawn again over themselves with that alpha (generator tools/build-chrome.py). 0 = as
+  live (panel 60 % dark), 128 = about 72 %, 255 = 84 %, 382 = 89 %. A test knob: the chosen value gets baked into the
+  textures afterwards.
+- Packages (0 errors): normal build/AAO285UI-team-v2.u 25,615,118 B sha256 4d4ea4d1...; preview (16 synthetic players,
+  `build.py --layout-fixture --preview-layout`, never ship) 25,624,764 B.
+- New tool `playtest/uishots.cjs`: one headless browser bot at true 1920x1080 (ArmyOps.ini viewport set) joins a test
+  server that runs the SAME not-live package; only the bot's own page gets the package from the local file (files.json
+  size patched, byte ranges served), players never see it. Sets Glass on the live AAOScore object, presses F1 / F2 /
+  F3, saves a PNG per tab and value. Test server: aac-score-preview with a runtime drop-in, its own game root =
+  symlink copy /opt/aac/probe/root with the preview package (+ files.json / pac-manifest sizes),
+  `--options "?Mutator=AAO285UI.AAOLayoutFixture"`. Stopped and the drop-in removed after the pictures;
+  /opt/aac/probe (scripts, symlink root, 56 MB) is left for the next round.
+- Pictures: C:/Users/Konrad/Downloads/AAO285-menu-wersje on the PC (Score / WeaponClass / Team x A-D + the three original 2.8.5 reference
+  pictures, index.html to flip through) and JPG copies in design/f1-menu/png/opacity-2026-11-12/. The new Team layout
+  is in all Team pictures.
+- Co-op follow-up from 16:15: the bot on Interdiction was killed by "CM3 Drako's grenade" and twice "by a vehicle":
+  the enemy AI plays there with a player on. ES2 Border with a player on: not tried.
+
 ## 2026-11-12 [PC] 16:15: co-op maps + map vote per server kind LIVE; census of every map; requests for MAC / PC2
 
 - Owner's brief (NOW.md): all official co-op maps, community co-op maps, ES2 maps, the same map vote on Coop, lists

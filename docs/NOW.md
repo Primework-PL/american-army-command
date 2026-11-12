@@ -244,7 +244,10 @@ Plan: (1) Team (F3) per the picture: briefing over the full width, players under
 name, honor), count "8 / 10 players", JOIN / JOINED button bottom right; (2) compare our panel opacity with the
 original 2.8.5 menu, make it a setting so several versions can be shown from one package; (3) screenshots 1920x1080 of
 Score / Weapon class / Team in 3-4 opacity versions for the owner to pick; deploy only after his choice.
-Status: queued behind the co-op deploy (running); reading AAOScore.uc.
+Status 17:50: BUILT, NOT deployed, WAITS FOR THE OWNER'S CHOICE (DEVICE-LOG [PC] 12 Nov 17:50): Team layout done
+(1f0bfed), opacity parameter AAOScore.Glass; pictures 1920x1080 of Score / Weapon class / Team in versions A-D + the
+original in C:/Users/Konrad/Downloads/AAO285-menu-wersje (index.html) and design/f1-menu/png/opacity-2026-11-12.
+After his pick: bake the value into the panel textures, build, deploy-ingame-ui.sh, safe restart.
 
 **12 Nov ~14:30 (owner, written brief): extend COOP (the game's own bots).** (1) all official coop maps: SF Snake
 Plain, Interdiction, SF Hospital SE + any other in the original files; (2) check community coop maps: Bridge Coop /
