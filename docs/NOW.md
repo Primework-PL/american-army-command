@@ -241,7 +241,13 @@ tutaj do kursora. Przede wszystkim przebudowa trackera wewnatrz gry ... profil t
 pingu". Plan: (1) check access (repo, GitHub, VDS, test tools on this PC); (2) read-only look at what each VS Code
 terminal is doing (TRACKER tab round 2 = uncommitted in the main tree, real ping = worktree C:/AAC/wt-ping branch
 feat/real-ping, clan profile = live); (3) report to the owner; the Cursor session edits NOTHING in those files until
-the owner stops the VS Code terminals (two of them were still writing at 21:05). Status: looking.
+the owner stops the VS Code terminals (two of them were still writing at 21:05).
+Status 21:15: access OK (repo, push, VDS ssh, Python, electron bot runner, Chrome extension). The VS Code terminals
+run with cwd talent-pipeline-pro (transcripts under that project's folder in ~/.claude/projects): a1e68825 = TRACKER tab round 2
+(7 files uncommitted in the main tree, last write 20:59, was taking pictures on "AAO285.gg | Dev"), 7bb316df = real
+ping (feat/real-ping 216616c pushed, rebased on main, bot check on "Ping Test" not finished; its electron run and the
+tracker's collide on the shared Electron profile lock), 527c89f8 = clan profile (done, live), a6a6502e = idle.
+WAITS FOR THE OWNER: stop / close the VS Code terminals, then Cursor takes the tracker files and the ping branch.
 
 **12 Nov ~22:55 (owner): "tak jest jedziemy z tym robimy to" = deploy the clan profile (rounds 1-2, settings window,
 tag).** Plan: md5 of every live file against the commit it should be (stop and report if a live file or main carries
