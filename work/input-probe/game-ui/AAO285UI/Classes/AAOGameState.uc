@@ -115,7 +115,8 @@ function int MeasurePing(PlayerController PC)
  local string S;
  if (PC == None || PC.Player == None) return 0;
  S = PC.ConsoleCommand("GETPING");
- if (S == "" || S != string(int(S)) || int(S) < 0) return 0;
+ while (Left(S, 1) == " ") S = Mid(S, 1); // the engine answers " 183" (seen on the test server, 12 Nov)
+ if (S == ""|| S != string(int(S)) || int(S) < 0) return 0;
  return Min(int(S), 9998) + 1;
 }
 simulated function int GetPing(int Slot)
