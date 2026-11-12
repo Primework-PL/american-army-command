@@ -938,5 +938,325 @@
   "hr": "Pokrećemo poslužitelj, učitavamo {map} i zaključavamo ga za igrače ovog meča.",
   "es": "Iniciando el servidor, cargando {map} y cerrándolo para los jugadores de esta partida.",
   "fr": "Démarrage du serveur, chargement de {map} et verrouillage pour les joueurs de ce match."
+ },
+ "mmMOpen": {
+  "en": "Open the match",
+  "pl": "Otwórz mecz",
+  "de": "Match öffnen",
+  "nl": "Wedstrijd openen",
+  "cs": "Otevřít zápas",
+  "hr": "Otvori meč",
+  "es": "Abrir la partida",
+  "fr": "Ouvrir le match"
+ },
+ "mmMTitle": {
+  "en": "Match #{n}",
+  "pl": "Mecz #{n}",
+  "de": "Match #{n}",
+  "nl": "Wedstrijd #{n}",
+  "cs": "Zápas #{n}",
+  "hr": "Meč #{n}",
+  "es": "Partida #{n}",
+  "fr": "Match #{n}"
+ },
+ "mmMFinal": {
+  "en": "Final",
+  "pl": "Zakończony",
+  "de": "Beendet",
+  "nl": "Afgelopen",
+  "cs": "Dohráno",
+  "hr": "Završen",
+  "es": "Finalizada",
+  "fr": "Terminé"
+ },
+ "mmMLive": {
+  "en": "Live",
+  "pl": "Na żywo",
+  "de": "Live",
+  "nl": "Live",
+  "cs": "Živě",
+  "hr": "Uživo",
+  "es": "En directo",
+  "fr": "En direct"
+ },
+ "mmMForfeit": {
+  "en": "Forfeit",
+  "pl": "Walkower",
+  "de": "Aufgabe",
+  "nl": "Forfait",
+  "cs": "Kontumace",
+  "hr": "Predaja",
+  "es": "Abandono",
+  "fr": "Forfait"
+ },
+ "mmMTimeout": {
+  "en": "Time limit",
+  "pl": "Limit czasu",
+  "de": "Zeitlimit",
+  "nl": "Tijdslimiet",
+  "cs": "Časový limit",
+  "hr": "Vremensko ograničenje",
+  "es": "Límite de tiempo",
+  "fr": "Limite de temps"
+ },
+ "mmMWinner": {
+  "en": "Winner",
+  "pl": "Zwycięzca",
+  "de": "Sieger",
+  "nl": "Winnaar",
+  "cs": "Vítěz",
+  "hr": "Pobjednik",
+  "es": "Ganador",
+  "fr": "Vainqueur"
+ },
+ "mmMRounds": {
+  "en": "Rounds",
+  "pl": "Rundy",
+  "de": "Runden",
+  "nl": "Rondes",
+  "cs": "Kola",
+  "hr": "Runde",
+  "es": "Rondas",
+  "fr": "Manches"
+ },
+ "mmMFirstTo": {
+  "en": "First to {n} round wins",
+  "pl": "Do {n} wygranych rund",
+  "de": "Wer zuerst {n} Runden gewinnt",
+  "nl": "Eerste met {n} gewonnen rondes",
+  "cs": "Na {n} vyhraných kol",
+  "hr": "Do {n} osvojenih rundi",
+  "es": "Gana quien llegue a {n} rondas",
+  "fr": "Premier à {n} manches gagnées"
+ },
+ "mmMRoundN": {
+  "en": "Round {n}: {team}",
+  "pl": "Runda {n}: {team}",
+  "de": "Runde {n}: {team}",
+  "nl": "Ronde {n}: {team}",
+  "cs": "Kolo {n}: {team}",
+  "hr": "Runda {n}: {team}",
+  "es": "Ronda {n}: {team}",
+  "fr": "Manche {n} : {team}"
+ },
+ "mmMRoundDraw": {
+  "en": "Round {n}: draw",
+  "pl": "Runda {n}: remis",
+  "de": "Runde {n}: unentschieden",
+  "nl": "Ronde {n}: gelijk",
+  "cs": "Kolo {n}: remíza",
+  "hr": "Runda {n}: neriješeno",
+  "es": "Ronda {n}: empate",
+  "fr": "Manche {n} : nul"
+ },
+ "mmMNoRounds": {
+  "en": "Round by round is recorded for matches played from 12 November 2026.",
+  "pl": "Przebieg rund jest zapisywany dla meczów rozegranych od 12 listopada 2026.",
+  "de": "Der Rundenverlauf wird für Matches ab dem 12. November 2026 gespeichert.",
+  "nl": "Het rondeverloop wordt bewaard voor wedstrijden vanaf 12 november 2026.",
+  "cs": "Průběh kol se ukládá u zápasů odehraných od 12. listopadu 2026.",
+  "hr": "Tijek rundi sprema se za mečeve odigrane od 12. studenoga 2026.",
+  "es": "El desarrollo ronda a ronda se guarda para las partidas jugadas desde el 12 de noviembre de 2026.",
+  "fr": "Le détail des manches est enregistré pour les matchs joués à partir du 12 novembre 2026."
+ },
+ "mmMPlayer": {
+  "en": "Player",
+  "pl": "Gracz",
+  "de": "Spieler",
+  "nl": "Speler",
+  "cs": "Hráč",
+  "hr": "Igrač",
+  "es": "Jugador",
+  "fr": "Joueur"
+ },
+ "mmMK": {
+  "en": "K",
+  "pl": "K",
+  "de": "K",
+  "nl": "K",
+  "cs": "K",
+  "hr": "K",
+  "es": "K",
+  "fr": "K"
+ },
+ "mmMD": {
+  "en": "D",
+  "pl": "D",
+  "de": "D",
+  "nl": "D",
+  "cs": "D",
+  "hr": "D",
+  "es": "D",
+  "fr": "D"
+ },
+ "mmMKD": {
+  "en": "K/D",
+  "pl": "K/D",
+  "de": "K/D",
+  "nl": "K/D",
+  "cs": "K/D",
+  "hr": "K/D",
+  "es": "K/D",
+  "fr": "K/D"
+ },
+ "mmMScore": {
+  "en": "Score",
+  "pl": "Punkty",
+  "de": "Punkte",
+  "nl": "Score",
+  "cs": "Skóre",
+  "hr": "Bodovi",
+  "es": "Puntos",
+  "fr": "Score"
+ },
+ "mmMElo": {
+  "en": "Elo before",
+  "pl": "Elo przed",
+  "de": "Elo vorher",
+  "nl": "Elo vooraf",
+  "cs": "Elo před",
+  "hr": "Elo prije",
+  "es": "Elo antes",
+  "fr": "Elo avant"
+ },
+ "mmMChange": {
+  "en": "Change",
+  "pl": "Zmiana",
+  "de": "Änderung",
+  "nl": "Verschil",
+  "cs": "Změna",
+  "hr": "Promjena",
+  "es": "Cambio",
+  "fr": "Variation"
+ },
+ "mmMMvp": {
+  "en": "Player of the match",
+  "pl": "Gracz meczu",
+  "de": "Spieler des Matches",
+  "nl": "Speler van de wedstrijd",
+  "cs": "Hráč zápasu",
+  "hr": "Igrač meča",
+  "es": "Jugador de la partida",
+  "fr": "Joueur du match"
+ },
+ "mmMLeft": {
+  "en": "Left early",
+  "pl": "Wyszedł przed końcem",
+  "de": "Vorzeitig gegangen",
+  "nl": "Vroegtijdig vertrokken",
+  "cs": "Odešel dřív",
+  "hr": "Otišao ranije",
+  "es": "Se fue antes",
+  "fr": "Parti avant la fin"
+ },
+ "mmMPicked": {
+  "en": "Played",
+  "pl": "Zagrana",
+  "de": "Gespielt",
+  "nl": "Gespeeld",
+  "cs": "Hráno",
+  "hr": "Odigrana",
+  "es": "Jugado",
+  "fr": "Jouée"
+ },
+ "mmMInfo": {
+  "en": "Match details",
+  "pl": "Szczegóły meczu",
+  "de": "Match-Details",
+  "nl": "Wedstrijddetails",
+  "cs": "Podrobnosti zápasu",
+  "hr": "Detalji meča",
+  "es": "Detalles de la partida",
+  "fr": "Détails du match"
+ },
+ "mmMMode": {
+  "en": "Mode",
+  "pl": "Tryb",
+  "de": "Modus",
+  "nl": "Modus",
+  "cs": "Režim",
+  "hr": "Način",
+  "es": "Modo",
+  "fr": "Mode"
+ },
+ "mmMSeason": {
+  "en": "Season",
+  "pl": "Sezon",
+  "de": "Saison",
+  "nl": "Seizoen",
+  "cs": "Sezóna",
+  "hr": "Sezona",
+  "es": "Temporada",
+  "fr": "Saison"
+ },
+ "mmMPlayed": {
+  "en": "Played on",
+  "pl": "Rozegrany",
+  "de": "Gespielt am",
+  "nl": "Gespeeld op",
+  "cs": "Odehráno",
+  "hr": "Odigrano",
+  "es": "Jugada el",
+  "fr": "Joué le"
+ },
+ "mmMLength": {
+  "en": "Length",
+  "pl": "Czas trwania",
+  "de": "Dauer",
+  "nl": "Duur",
+  "cs": "Délka",
+  "hr": "Trajanje",
+  "es": "Duración",
+  "fr": "Durée"
+ },
+ "mmMServer": {
+  "en": "Server",
+  "pl": "Serwer",
+  "de": "Server",
+  "nl": "Server",
+  "cs": "Server",
+  "hr": "Poslužitelj",
+  "es": "Servidor",
+  "fr": "Serveur"
+ },
+ "mmMMinutes": {
+  "en": "{m} min",
+  "pl": "{m} min",
+  "de": "{m} Min.",
+  "nl": "{m} min",
+  "cs": "{m} min",
+  "hr": "{m} min",
+  "es": "{m} min",
+  "fr": "{m} min"
+ },
+ "mmMShare": {
+  "en": "Copy link",
+  "pl": "Kopiuj link",
+  "de": "Link kopieren",
+  "nl": "Link kopiëren",
+  "cs": "Kopírovat odkaz",
+  "hr": "Kopiraj poveznicu",
+  "es": "Copiar enlace",
+  "fr": "Copier le lien"
+ },
+ "mmMCopied": {
+  "en": "Link copied",
+  "pl": "Link skopiowany",
+  "de": "Link kopiert",
+  "nl": "Link gekopieerd",
+  "cs": "Odkaz zkopírován",
+  "hr": "Poveznica kopirana",
+  "es": "Enlace copiado",
+  "fr": "Lien copié"
+ },
+ "mmMNotFound": {
+  "en": "This match is not kept any more.",
+  "pl": "Ten mecz nie jest już przechowywany.",
+  "de": "Dieses Match wird nicht mehr aufbewahrt.",
+  "nl": "Deze wedstrijd wordt niet meer bewaard.",
+  "cs": "Tento zápas už není uložen.",
+  "hr": "Ovaj meč se više ne čuva.",
+  "es": "Esta partida ya no se conserva.",
+  "fr": "Ce match n'est plus conservé."
  }
 }

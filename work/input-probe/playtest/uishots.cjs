@@ -86,6 +86,7 @@ app.whenReady().then(async()=>{
  // the menu page object exists only once the menu was opened: open it first, then set its properties
  if(SETS.length){await js(`window.__key('F1')`);await sleep(2600);}
  for(const [prop,value] of SETS){const r=await js(`window.__tq({kind:'aacSet',cls:'AAOScore',prop:${JSON.stringify(prop)},value:${Number(value)}})`);console.log(`set ${prop}=${value}: ${JSON.stringify({n:r.n,err:r.err,error:r.error})}`);}
+ if(SETS.length){await js(`window.__key('Escape')`);await sleep(1200);}  // closed again: the first tab key below opens it
  for(const g of GLASS){
   const r=await js(`window.__tq({kind:'aacSet',cls:'AAOScore',prop:'Glass',value:${g}})`);console.log(`glass ${g}: ${JSON.stringify({n:r.n,err:r.err,error:r.error})}`);
   for(const tab of TABS){await js(`window.__key(${JSON.stringify(tab)})`);await sleep(2600);await shot(`${tab}-glass${g}`);}

@@ -74,9 +74,9 @@ export function initMatchmaking(x){
 
  // --- Ranked page ---------------------------------------------------------------------------------------------------
  const MODE_SUB={'1v1':'mmSub1v1','4v4':'mmSub4v4','5v5':'mmSub5v5'};
- function render(){onPage=true;showPage('ranked');paintPage();poll();if(me())api('mm/history/'+encodeURIComponent(me().username)).then(h=>{history=h;paintPage();}).catch(()=>{});}
- function leave(){onPage=false;}
- function paintPage(){const box=$('#ranked');if(!box||box.classList.contains('hidden')){onPage=false;return;}if(!S.mmRanked)return;
+ function render(){matchOpen='';onPage=true;showPage('ranked');paintPage();poll();if(me())api('mm/history/'+encodeURIComponent(me().username)).then(h=>{history=h;paintPage();}).catch(()=>{});}
+ function leave(){onPage=false;matchOpen='';}
+ function paintPage(){const box=$('#ranked');if(!box||box.classList.contains('hidden')){onPage=false;return;}if(!S.mmRanked||matchOpen)return;
   const head=el('div','mm-head');const ttl=el('div');ttl.append(el('p','eyebrow',t('mmCompetitive')+(st?.season?' · '+st.season.name:'')),el('h1','page-title',t('mmRanked')),el('p','lead-s',t('mmLead')));head.appendChild(ttl);
   if(!me()){box.replaceChildren(head,el('p','empty-state',t('mmSignIn')));return;}
   if(!st){box.replaceChildren(head,el('p','empty-state',t('mmLoading')));return;}
@@ -115,7 +115,8 @@ export function initMatchmaking(x){
   p.append(row,el('p','hint',t('mmLevelsHint')));return p;}
  function historyPanel(){const p=el('section','panel mm-hist');const h=el('div','panel-head');h.appendChild(el('h2','',t('mmRecent')));p.appendChild(h);p.appendChild(historyRows(history?.matches));return p;}
  function historyRows(rows){const list=el('div','mm-hrows');if(!rows||!rows.length){list.appendChild(el('p','empty-state',t('mmNoMatches')));return list;}
-  for(const m of rows.slice(0,8)){const r=el('div','mm-hrow '+(m.outcome||m.status));const th=mapThumbEl(mapTitle(m.map));
+  // each row opens the match's own page (owner 12 Nov 2026: "nie da sie wejsc w szczegoly pojedynku")
+  for(const m of rows.slice(0,8)){const r=el('a','mm-hrow '+(m.outcome||m.status));r.href='#/matchmaking/match/'+encodeURIComponent(m.id);r.title=t('mmMOpen');const th=mapThumbEl(mapTitle(m.map));
    const w=el('div','mm-hw');w.append(el('span','mm-hmap',mapTitle(m.map)||'-'),el('span','hint',m.mode+' · '+new Date(m.at*1000).toLocaleDateString(lang()==='en'?'en-US':lang(),{day:'numeric',month:'short'})));
    const res=el('span','mm-hres',m.status==='finished'?t('mmOut_'+m.outcome):t('mmSt_'+m.status));
    const sc=el('span','mono mm-hsc',m.score?m.score.join(' : '):'-');const d=el('span','mono mm-hd '+(m.delta>0?'up':m.delta<0?'down':''),m.delta==null?'':(m.delta>0?'+':'')+m.delta);
@@ -259,6 +260,75 @@ export function initMatchmaking(x){
     c.append(levelBadge(r.level,40,null,r.level?t('mmLevelN',{n:r.level}):t('mmPlacement')),w);rows.appendChild(c);}
    box.replaceChildren(el('p','hint',h.season?.name||''),rows,historyRows(h.matches));}).catch(()=>box.replaceChildren(el('p','empty-state',t('mmNoMatches'))));}
 
+ // --- one match: its own page, #/matchmaking/match/<id> (owner 12 Nov 2026) -----------------------------------------
+ // Laid out like the match rooms of the ranked platforms players know (FACEIT, Esportal): the two teams and the score
+ // on top over the map, the rounds as a strip, a table per team (level, kills / deaths / score, Elo before and its
+ // change, player of the match), the map veto in the order it happened, and the match's details. Open to anyone with
+ // the link; data: GET /api/mm/match/<id>.
+ let matchOpen='',matchData=null;
+ const teamName=i=>t(i===0?'mmTeamA':'mmTeamB');
+ const dur=sec=>sec==null?'-':t('mmMMinutes',{m:String(Math.max(1,Math.round(sec/60)))});
+ function renderMatch(id){matchOpen=String(id);matchData=null;onPage=false;showPage('ranked');paintMatch();
+  api('mm/match/'+encodeURIComponent(id)).then(d=>{if(matchOpen===String(id)){matchData=d;paintMatch();}}).catch(()=>{if(matchOpen===String(id)){matchData={missing:true};paintMatch();}});}
+ function paintMatch(){const box=$('#ranked');if(!box||!matchOpen)return;if(!S.mmRanked){setTimeout(paintMatch,150);return;}
+  const top=el('div','mmx-top');const back=btn('ghost mmx-back','\u2190 '+t('mmRanked'),()=>go('#/matchmaking'));top.appendChild(back);
+  const d=matchData;
+  if(!d){box.replaceChildren(top,el('p','empty-state',t('mmLoading')));return;}
+  if(d.missing){box.replaceChildren(top,el('p','empty-state',t('mmMNotFound')));return;}
+  const share=btn('ghost mmx-share',t('mmMShare'),async()=>{try{await navigator.clipboard.writeText(location.origin+location.pathname+'#/matchmaking/match/'+d.id);share.textContent=t('mmMCopied');}catch{}setTimeout(()=>{share.textContent=t('mmMShare');},2000);});
+  top.append(el('span','mmx-id mono',t('mmMTitle',{n:String(d.id)})),share);
+  const res=d.result||{},sc=res.score||null,win=d.status==='finished'?res.winner:undefined;
+  const state=d.status==='finished'?(res.reason==='forfeit'?t('mmMForfeit'):res.reason==='timeout'?t('mmMTimeout'):t('mmMFinal')):d.status==='void'?t('mmSt_void'):d.status==='cancelled'?t('mmSt_cancelled'):t('mmMLive');
+  // hero: team A | score over the map | team B
+  const hero=el('section','mmx-hero '+d.status);const th=mapThumbEl(mapTitle(d.map));th.classList.add('mmx-bg');hero.appendChild(th);
+  const side=i=>{const tm=d.teams[i],w=el('div','mmx-side s'+i+(win===i?' won':win===1-i?' lost':''));
+   w.append(el('span','mmx-tname',teamName(i)),el('span','hint',t('mmAvg',{n:nf(tm.avg)})));
+   if(win===i)w.appendChild(el('span','tag mmx-wtag',t('mmMWinner')));return w;};
+  const mid=el('div','mmx-mid');
+  const score=el('div','mmx-score mono');
+  if(sc){score.append(el('span',win===0?'w':'',String(sc[0])),el('span','sep',':'),el('span',win===1?'w':'',String(sc[1])));}else score.append(el('span','sep','- : -'));
+  mid.append(el('span','tag mmx-state',state),score,el('span','mmx-map',mapTitle(d.map)||'-'),
+   el('span','hint',[d.mode,d.seasonName,x.dateTime?x.dateTime(d.endedAt||d.created):'',d.duration!=null?dur(d.duration):''].filter(Boolean).join(' \u00b7 ')));
+  if(win===null&&d.status==='finished')mid.appendChild(el('span','tag',t('mmOut_draw')));
+  hero.append(side(0),mid,side(1));
+  // rounds
+  const rl=res.rounds||[];const rounds=el('section','panel mmx-rounds');const rh=el('div','panel-head');rh.append(el('h2','',t('mmMRounds')),el('span','hint',t('mmMFirstTo',{n:String(d.firstTo)})));rounds.appendChild(rh);
+  if(rl.length){const strip=el('div','mmx-strip');let a=0,b=0;
+   rl.forEach((r,i)=>{if(r.w===0)a++;else if(r.w===1)b++;const c=el('span','mmx-r '+(r.w===0?'a':r.w===1?'b':'d'),String(i+1));
+    c.title=(r.w==null?t('mmMRoundDraw',{n:String(i+1)}):t('mmMRoundN',{n:String(i+1),team:teamName(r.w)}))+' \u00b7 '+a+' : '+b+(r.t!=null?' \u00b7 '+mmss(r.t):'');strip.appendChild(c);});
+   const lg=el('div','mmx-legend');const key=(cls,text)=>{const k=el('span','mmx-key');k.append(el('span','mmx-r '+cls,''),el('span','hint',text));return k;};
+   lg.append(key('a',teamName(0)),key('b',teamName(1)),key('d',t('mmOut_draw')));rounds.append(strip,lg);}
+  else rounds.appendChild(el('p','hint mmx-norounds',t('mmMNoRounds')));
+  // a table per team
+  const table=i=>{const tm=d.teams[i];const p=el('section','panel mmx-team s'+i+(win===i?' won':''));const h=el('div','panel-head');
+   h.append(el('h2','',teamName(i)),el('span','mmx-tscore mono',sc?String(sc[i]):'-'));p.appendChild(h);
+   const head=el('div','mmx-row mmx-headrow');for(const k of ['mmMPlayer','mmMK','mmMD','mmMKD','mmMScore','mmMElo','mmMChange'])head.appendChild(el('span','',t(k)));p.appendChild(head);
+   const rows=[...tm.players].sort((x,y)=>((y.stats||{}).score||0)-((x.stats||{}).score||0));
+   for(const pl of rows){const st=pl.stats||{};const r=el('div','mmx-row'+(pl.name===d.mvp?' mvp':'')+(st.present===false?' gone':''));
+    const who=el('span','mmx-who');who.appendChild(levelBadge(pl.level,30,null,pl.level?t('mmLevelN',{n:pl.level}):t('mmPlacement')));
+    const f=flag(pl.country);if(f)who.appendChild(f);who.appendChild(playerLink(pl.name));
+    if(pl.captain)who.appendChild(el('span','tag mmx-tag',t('mmCaptain')));
+    if(pl.name===d.mvp)who.appendChild(el('span','tag mmx-tag gold',t('mmMMvp')));
+    if(st.present===false)who.appendChild(el('span','tag mmx-tag bad',t('mmMLeft')));
+    const kd=st.kills!=null&&st.deaths!=null?(st.deaths?st.kills/st.deaths:st.kills).toFixed(2):'-';
+    const delta=el('span','mono mmx-delta '+(pl.delta>0?'up':pl.delta<0?'down':''),pl.delta==null?'-':(pl.delta>0?'+':'')+pl.delta);
+    r.append(who,el('span','mono',st.kills!=null?String(st.kills):'-'),el('span','mono',st.deaths!=null?String(st.deaths):'-'),el('span','mono',kd),
+     el('span','mono',st.score!=null?nf(st.score):'-'),el('span','mono',pl.mmr!=null?nf(pl.mmr):'-'),delta);p.appendChild(r);}
+   return p;};
+  // veto in order + details
+  const veto=el('section','panel mmx-veto');const vh=el('div','panel-head');vh.appendChild(el('h2','',t('mmVeto')));veto.appendChild(vh);
+  const vl=el('ol','mmx-vlist');
+  for(const b of d.bans||[]){const li=el('li','mmx-ban s'+b.team);const th2=mapThumbEl(mapTitle(b.map));li.append(th2,el('span','mmx-vmap',mapTitle(b.map)),el('span','hint',b.auto?t('mmAutoBanned'):t('mmBannedBy',{t:teamName(b.team)})));vl.appendChild(li);}
+  if(d.map){const li=el('li','mmx-ban picked');const th3=mapThumbEl(mapTitle(d.map));li.append(th3,el('span','mmx-vmap',mapTitle(d.map)),el('span','tag gold',t('mmMPicked')));vl.appendChild(li);}
+  veto.appendChild(vl);
+  const info=el('section','panel mmx-info');const ih=el('div','panel-head');ih.appendChild(el('h2','',t('mmMInfo')));info.appendChild(ih);
+  const kv=(k,v)=>{if(v==null||v==='')return;const r=el('div','mmx-kv');r.append(el('span','hint',k),el('span','',String(v)));info.appendChild(r);};
+  kv(t('mmMMode'),d.mode);kv(t('mmMSeason'),d.seasonName);kv(t('mmMPlayed'),x.dateTime?x.dateTime(d.startedAt||d.created):'');kv(t('mmMLength'),d.duration!=null?dur(d.duration):'');
+  kv(t('mmMRounds'),t('mmMFirstTo',{n:String(d.firstTo)}));kv(t('mmMServer'),d.server?[d.server.name,d.server.region].filter(Boolean).join(' \u00b7 '):'');
+  if(d.status!=='finished'&&d.reason)kv(state,d.reason);
+  const grid=el('div','mmx-grid');const left=el('div','mmx-col');left.append(table(win===1?1:0),table(win===1?0:1));const right=el('div','mmx-col');right.append(veto,info);grid.append(left,right);
+  box.replaceChildren(top,hero,rounds,grid);}
+
  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&me())poll();});
  setTimeout(poll,500);
- return {render,leave,poll,paintAll,jacketPanel,levelBadge,t,state:()=>st};}
+ return {render,renderMatch,leave,poll,paintAll,jacketPanel,levelBadge,t,state:()=>st};}

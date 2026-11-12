@@ -795,7 +795,7 @@ const hideOverlays=()=>{overlays().forEach(m=>m.classList.add('hidden'));if(type
 function open(id){if(id==='auth'&&document.body.classList.contains('gate')){hideOverlays();document.body.classList.remove('dimmed');if(!TOUCH)$('#authName')?.focus();return;}
  if(id==='supportModal'&&!DONATE_ENABLED)return;if(id==='supportModal'&&!me)id='auth';// Donate is for signed-in players: a guest gets the sign-in window
  if(me&&(HUB_SECTIONS.includes(id)||hubOn)){setHub(true);markHub(id);}
- if(PAGES[id])return go(id==='profile'?'#/tracker/'+encodeURIComponent(me.username):'#/'+id);
+ if(PAGES[id])return go(id==='profile'?'#/tracker/'+encodeURIComponent(me.username):id==='ranked'?'#/matchmaking':'#/'+id);
  if(hubOn&&!$('#pageView').classList.contains('hidden')){$('#pageView').classList.add('hidden');document.body.classList.remove('paging');}
  hideOverlays();$('#userMenu').classList.add('hidden');const m=$('#'+id+'Overlay');if(!m)return;
  if(id==='profileSettings')loadProfileSettings();if(id==='chat')startChat();else stopChat();if(id==='training')renderTraining();
@@ -2624,7 +2624,11 @@ async function renderRoute(){const h=decodeURIComponent(location.hash||'');let m
  if((m=/^#\/match\/(.+)$/.exec(h))){showPage('profile');return trackerUI.renderMatch($('#profile'),decodeURIComponent(m[1]));}   // one finished round with its roster
  if((m=/^#\/reset\/([\w-]+)$/.exec(h)))return openReset(m[1]);
  if((m=/^#\/([a-z]+)$/.exec(h))&&ROUTE_IDS[m[1]]){const id=ROUTE_IDS[m[1]];hidePages();if(!me){afterAuth=id;return open('auth');}return open(id);}
- if(h==='#/ranked'){if(hubOn)markHub('ranked');return mmUI.render();}
+ // Matchmaking: the address says matchmaking (owner 12 Nov 2026: "URL to jest ranked, a nie matchmaking"); an old #/ranked
+ // link or bookmark lands on the same page and the address is corrected. One match has its own page.
+ if(h==='#/ranked'){history.replaceState(null,'',location.pathname+location.search+'#/matchmaking');if(hubOn)markHub('ranked');return mmUI.render();}
+ if((m=/^#\/matchmaking\/match\/(\d{1,9})$/.exec(h))){if(hubOn)markHub('ranked');return mmUI.renderMatch(m[1]);}
+ if(h==='#/matchmaking'){if(hubOn)markHub('ranked');return mmUI.render();}
  if((h==='#'||h==='')&&hubOn&&!gameRunning&&!running)return open('play');   // Back past the first menu section: Servers (no start page)
  if(h.startsWith('#/')||h==='#'||h==='')hidePages();}
 // hashNavs: in-launcher navigations so far; the jacket's Back goes back in history only if there is a launcher page to go to
@@ -2724,7 +2728,7 @@ buildSettings();applyLanguage();await refreshMe();
 // Phones: game files downloaded once into the browser's page store (offline-files.mjs; desktop browser unchanged).
 var OFFLINE=initOfflineFiles({t,api,toast,me:()=>me,mobile:MOBILE,loc});if(me)OFFLINE.signedIn(true);
 initMobileApp({t,links:PROJECT_LINKS,isPlaceholder});showProviders();paintTermsChecks();applyLiveSettings();route();await refreshServers();presence();await checkOAuthReturn();openLinkedServer();applyGate();
-if(me&&!hubOn&&!running&&!gameRunning&&!/^#\/(tracker|player|clan|map|match|ranked|reset)/.test(location.hash))open('play');
+if(me&&!hubOn&&!running&&!gameRunning&&!/^#\/(tracker|player|clan|map|match|matchmaking|ranked|reset)/.test(location.hash))open('play');
 if(DESKTOP&&!me&&!pendingInfo&&$('#authOverlay').classList.contains('hidden'))open('auth');// desktop app: sign in first
 // aao285.gg/servers links its Join buttons here as ?server=<address> (or the server name): select it and open the server browser.
 function openLinkedServer(){const q=new URLSearchParams(location.search),want=q.get('server');if(!want)return;q.delete('server');const q0join=q.get('join')==='1';q.delete('join');

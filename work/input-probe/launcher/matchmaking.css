@@ -165,3 +165,60 @@
 @keyframes mm-spin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.mm-spin{animation-duration:2.4s}}
 .mm-where-go{margin:2px 0 0}
+
+/* ---- One match (#/matchmaking/match/<id>, owner 12 Nov 2026): hero with the score over the map, round strip, a table
+   per team, veto in order, details. Team A = gold, Team B = blue (as the levels and the lobby). ---- */
+a.mm-hrow{color:inherit;text-decoration:none;cursor:pointer;transition:background .12s}
+a.mm-hrow:hover,a.mm-hrow:focus-visible{background:var(--aac-tile-active);outline:none}
+.mmx-top{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.mmx-top .mmx-id{margin-left:auto;color:var(--aac-muted);font-size:13px}
+.mmx-hero{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:24px;padding:28px 32px;border-radius:var(--aac-radius-panel,14px);overflow:hidden;background:var(--aac-glass);box-shadow:inset 0 0 0 1px var(--aac-edge-glass);margin-bottom:18px;min-height:168px}
+.mmx-hero .mmx-bg{position:absolute;inset:0;width:100%;height:100%;border-radius:0;opacity:.32;filter:saturate(.85)}
+.mmx-hero .mmx-bg img{width:100%;height:100%;object-fit:cover}
+.mmx-hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(11,12,14,.86),rgba(11,12,14,.42) 50%,rgba(11,12,14,.86))}
+.mmx-hero>*{position:relative;z-index:1}
+.mmx-hero .mmx-bg{z-index:0}
+.mmx-side{display:flex;flex-direction:column;gap:4px;min-width:0;min-height:84px;justify-content:flex-start}
+.mmx-side.s1{align-items:flex-end;text-align:right}
+.mmx-tname{font:700 30px/1.1 var(--aac-font-display,inherit);letter-spacing:.04em;text-transform:uppercase;color:var(--aac-text)}
+.mmx-side.s0 .mmx-tname{color:var(--aac-gold-text)}.mmx-side.s1 .mmx-tname{color:var(--aac-honor)}
+.mmx-side.lost .mmx-tname{opacity:.62}
+.mmx-wtag{align-self:flex-start;background:rgba(163,191,107,.16);color:var(--aac-online)}.mmx-side.s1 .mmx-wtag{align-self:flex-end}
+.mmx-mid{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
+.mmx-score{display:flex;align-items:baseline;gap:14px;font-size:64px;line-height:1;font-weight:700;color:var(--aac-text-2)}
+.mmx-score .w{color:var(--aac-text)}.mmx-score .sep{color:var(--aac-faint);font-size:44px}
+.mmx-map{font-weight:600;font-size:17px;color:var(--aac-text)}
+.mmx-state{background:var(--aac-tile-strong)}
+.mmx-hero.void .mmx-score,.mmx-hero.cancelled .mmx-score{opacity:.5}
+.mmx-rounds{margin-bottom:18px}
+.mmx-strip{display:flex;flex-wrap:wrap;gap:6px;padding:4px 0 10px}
+.mmx-r{display:inline-grid;place-items:center;min-width:30px;height:30px;padding:0 6px;border-radius:6px;font:600 13px/1 var(--aac-font-mono,monospace);color:var(--aac-on-gold);background:var(--aac-faint)}
+.mmx-r.a{background:var(--aac-gold)}.mmx-r.b{background:var(--aac-honor)}.mmx-r.d{background:var(--aac-tile-active);color:var(--aac-muted)}
+.mmx-legend{display:flex;gap:18px;flex-wrap:wrap}.mmx-key{display:inline-flex;align-items:center;gap:6px}.mmx-key .mmx-r{min-width:12px;width:12px;height:12px;padding:0;border-radius:3px}
+.mmx-norounds{margin:0;padding:2px 0 4px}
+.mmx-grid{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(280px,1fr);gap:18px;align-items:start}
+.mmx-col{display:flex;flex-direction:column;gap:18px;min-width:0}
+.mmx-team .panel-head{display:flex;align-items:center;justify-content:space-between}
+.mmx-team.s0 .panel-head h2{color:var(--aac-gold-text)}.mmx-team.s1 .panel-head h2{color:var(--aac-honor)}
+.mmx-team.won{box-shadow:inset 0 0 0 1px rgba(163,191,107,.35)}
+.mmx-tscore{font-size:22px;color:var(--aac-text)}
+.mmx-row{display:grid;grid-template-columns:minmax(0,1fr) 44px 44px 56px 70px 84px 64px;align-items:center;gap:8px;padding:7px 10px;border-radius:var(--aac-radius-control);background:var(--aac-tile);margin-top:6px}
+.mmx-row>span:not(.mmx-who){text-align:right}
+.mmx-headrow{background:none;margin-top:0;padding-top:2px;padding-bottom:2px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--aac-muted)}
+.mmx-headrow>span:first-child{text-align:left}
+.mmx-who{display:flex;align-items:center;gap:8px;min-width:0}.mmx-who .plink{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mmx-row.mvp{background:rgba(217,164,65,.10);box-shadow:inset 0 0 0 1px rgba(217,164,65,.30)}
+.mmx-row.gone{opacity:.7}
+.mmx-tag{font-size:10px;padding:2px 6px}.mmx-tag.gold,.tag.gold{background:rgba(217,164,65,.18);color:var(--aac-gold-text)}.mmx-tag.bad{background:rgba(224,96,90,.16);color:var(--aac-error-text)}
+.mmx-delta.up{color:var(--aac-online)}.mmx-delta.down{color:var(--aac-error-text)}
+.mmx-vlist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;counter-reset:ban}
+.mmx-ban{display:grid;grid-template-columns:18px 54px minmax(0,1fr) auto;align-items:center;gap:10px;padding:6px 10px;border-radius:var(--aac-radius-control);background:var(--aac-tile);counter-increment:ban}
+.mmx-ban::before{content:counter(ban);font:600 12px/1 var(--aac-font-mono,monospace);color:var(--aac-faint)}
+.mmx-ban .thumb{width:54px;height:34px;border-radius:4px}
+.mmx-ban:not(.picked) .thumb{filter:grayscale(1);opacity:.55}.mmx-ban:not(.picked) .mmx-vmap{text-decoration:line-through;color:var(--aac-muted)}
+.mmx-ban.picked{box-shadow:inset 0 0 0 1px rgba(217,164,65,.35)}.mmx-ban.picked::before{content:"\2713 ";color:var(--aac-gold-text)}
+.mmx-kv{display:flex;justify-content:space-between;gap:12px;padding:6px 2px;border-top:1px solid var(--aac-edge-glass)}.mmx-kv:first-of-type{border-top:0}
+.mmx-kv>span:last-child{text-align:right;color:var(--aac-text)}
+@media (max-width:1100px){.mmx-grid{grid-template-columns:1fr}}
+@media (max-width:760px){.mmx-hero{grid-template-columns:1fr;gap:10px;padding:18px;text-align:center}.mmx-side,.mmx-side.s1{align-items:center;text-align:center}.mmx-wtag,.mmx-side.s1 .mmx-wtag{align-self:center}
+ .mmx-score{font-size:48px}.mmx-tname{font-size:22px}.mmx-row{grid-template-columns:minmax(0,1fr) 30px 30px 44px 54px;font-size:13px}.mmx-row>span:nth-child(6),.mmx-row>span:nth-child(4){display:none}.mmx-row{grid-template-columns:minmax(0,1fr) 30px 30px 54px 48px}}

@@ -41,6 +41,9 @@ round('zibi');  // 4th win of zibi
 assert.equal(mm.phase(),'over');
 const res=posts.find(p=>p.event==='result');assert(res&&res.score[0]===4&&res.score[1]===1&&res.reason==='finished',JSON.stringify(posts));
 assert(said.some(m=>m.startsWith('zibi wins the match 4 - 1')),said.join('\n'));
+// the round log for the match page: six rounds, the winner of each (a draw is null), who was alive, the second it ended
+assert.deepEqual(res.rounds.map(r=>r.w),[0,1,null,0,0,0]);assert.deepEqual(res.rounds[0].alive,[1,0]);assert.deepEqual(res.rounds[2].alive,[1,1]);
+assert.ok(res.rounds.every(r=>Number.isInteger(r.t)&&r.t>=0));
 // everybody back to the launcher after the announcement
 assert.equal(later.length,1);later[0]();assert.equal(E.kicks.length,2);assert(E.kicks[0][1].startsWith('zibi wins the match'));
 console.log('PASS match mode: HUD rounds from the config, round wins by elimination, draw not counted, ends at 4 of 7 with the winner announced, players sent back');
