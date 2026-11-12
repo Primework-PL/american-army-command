@@ -23,8 +23,9 @@ function InitComponent(GUIController MyController, GUIComponent MyOwner)
 }
 function bool InternalOnDraw(Canvas C)
 {
- if (Score == None) return false;
- return Score.DrawTrackerTab(C, self);
+ // false: the engine goes on to draw this panel's own parts (the search box) over what the Score panel drew
+ if (Score != None) Score.DrawTrackerTab(C, self);
+ return false;
 }
 function bool InternalOnClick(GUIComponent Sender)
 {

@@ -7,7 +7,7 @@
 class AAOTrackerLink extends ReplicationInfo;
 
 var string Head;
-var string Rows[18];
+var string Rows[22];
 var int Serial;
 // server side only
 var string Request;
@@ -44,7 +44,7 @@ function Ask(string S)
  ReqSerial++;
 }
 function SetHead(string S) { Head = Left(S, 200); }
-function SetRow(int I, string S) { if (I >= 0 && I < 18) Rows[I] = Left(S, 120); }
+function SetRow(int I, string S) { if (I >= 0 && I < 22) Rows[I] = Left(S, 120); }
 function Done(int N) { Serial = N; }
 
 defaultproperties

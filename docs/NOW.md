@@ -259,7 +259,10 @@ Plan: (1) find how a tab can be added to the game's own tab bar and what the tra
 rows to the menu (replicated state for the top list, a request from the menu for a page / a profile); (3) the tab:
 gold TRACKER button after HELP, ranking table (place, rank, flag, name, honor, score, K/D ...), search / pages, a
 player's profile (jacket numbers) on click, back; in the 1:1 frames; (4) pictures for the owner, deploy on his word.
-Status: reading (tab control, tracker API, replication).
+Status 13 Nov: BUILT and tried on the test server, NOT deployed (DEVICE-LOG [PC] 13 Nov "TRACKER tab"). Pictures:
+C:/Users/Konrad/Downloads/AAO285-tracker-zakladka and design/f1-menu/png/tracker-tab-2026-11-13. Package
+game-ui/build/AAO285UI-tracker-v1.u (it also holds the layout-v2 menu, HeadCase still the owner's open choice).
+Waits for the owner's look + "wgraj" (package + aa-server / game-ui-state / game-tracker + backend stats_api).
 
 **12 Nov ~22:35 (owner): matchmaking in the launcher / site.** "popraw URLa, bo w tej chwili URL to jest ranked,
 a nie matchmaking ... w recent ranked matches jest historia pojedynkow, natomiast nie da sie wejsc w szczegoly ...

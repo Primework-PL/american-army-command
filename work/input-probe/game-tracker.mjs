@@ -1,10 +1,10 @@
 // Tracker tab of the game menu (owner, 13 Nov 2026): the bridge between a player's AAOTrackerLink actor and the
 // launcher backend's tracker (GET /api/stats/tracker, /api/stats/player/<name>: the same public data as aao285.gg).
 // The menu asks "<n> l <page> <period> <search>" (ranking) or "<n> p <name>" (a profile); the answer is written as a
-// head line and up to 18 short rows, a few rows per tick (one big property bunch does not reach the client), and the
+// head line and up to 22 short rows, a few rows per tick (one big property bunch does not reach the client), and the
 // question's number last (AAOTrackerLink.Done): the menu shows an answer only once it is whole.
 // Formats: see AAOScore.uc "TRACKER tab". Nothing here is secret: no e-mail, no address, no session.
-export const TRACKER_ROWS=16,TRACKER_SLOTS=18;
+export const TRACKER_ROWS=20,TRACKER_SLOTS=22;
 const PERIODS=['all','30d','7d'];
 const clean=(v,max=24)=>String(v??'').replace(/[|\u0000-\u001f\u007f]/g,' ').trim().slice(0,max);
 const int=v=>Number.isFinite(Number(v))?Math.max(-2147483647,Math.min(2147483647,Math.trunc(Number(v)))):0;
@@ -22,7 +22,7 @@ export function parseRequest(text){
 export function listRow(r){
  return [int(r.position),clean(r.name),/^[a-z]{2}$/i.test(r.country||'')?r.country.toUpperCase():'',int(r.honor),int(r.score),int(r.kills),int(r.deaths),hours(r.seconds),state(r),clean(r.clan,6)].join('|');
 }
-// rows = the game page's rows (at most 16); count = everyone the filter matched; me = {position,page} on game pages
+// rows = the game page's rows (at most 20); count = everyone the filter matched; me = {position,page} on game pages
 export function listAnswer({rows,page,count,totals,me}){
  const pages=Math.max(1,Math.ceil((count||0)/TRACKER_ROWS));
  return {head:['L',page,pages,int(count),int(totals?.players),int(totals?.kills),int(me?.position),int(me?.page)].join('|'),rows:rows.slice(0,TRACKER_ROWS).map(listRow)};
@@ -39,9 +39,9 @@ export function profileAnswer(p,now=Date.now()/1000){
  const rows=[['S',int(s.score),int(s.kills),int(s.deaths),hours((Number(s.hours)||0)*3600),int(s.rounds),int(s.killsPerHour),int(s.scorePerHour)].join('|'),
   ['C',int(c.objectives),int(c.wins),int(c.headshots),int(c.grenadeKills),int(c.bestRound),(p.medals||[]).length].join('|')];
  // deaths are unknown for imported AATracker history: an empty field, shown as "-"
- for(const m of (p.maps||[]).slice(0,8))rows.push(['M',clean(m.map,26),int(m.score),int(m.kills),m.deaths==null?'':int(m.deaths),hours(m.seconds),int(m.rounds)].join('|'));
- while(rows.length<10)rows.push('');
- for(const g of (p.matches||[]).slice(0,8))rows.push(['G',day(g.at),clean(g.map,26),int(g.score),int(g.kills),int(g.deaths)].join('|'));
+ for(const m of (p.maps||[]).slice(0,10))rows.push(['M',clean(m.map,26),int(m.score),int(m.kills),m.deaths==null?'':int(m.deaths),hours(m.seconds),int(m.rounds)].join('|'));
+ while(rows.length<12)rows.push('');
+ for(const g of (p.matches||[]).slice(0,10))rows.push(['G',day(g.at),clean(g.map,26),int(g.score),int(g.kills),int(g.deaths)].join('|'));
  return {head,rows:rows.slice(0,TRACKER_SLOTS)};
 }
 
@@ -51,7 +51,7 @@ export function createGameTracker({getSession,levelObject,fetchJson,accountOf=()
  const get=path=>{const hit=cache.get(path),now=Date.now();if(hit&&now-hit.at<cacheMs)return hit.p;
   const p=Promise.resolve().then(()=>fetchJson(path));cache.set(path,{at:now,p});p.catch(()=>cache.delete(path));
   if(cache.size>200)for(const [k,v] of cache)if(now-v.at>cacheMs)cache.delete(k);return p;};
- // The backend's own page size may differ from the menu's 16 rows: take the rows from the backend page(s) they are on.
+ // The backend's own page size may differ from the menu's 20 rows: take the rows from the backend page(s) they are on.
  async function slice(req,me){
   const base='/api/stats/tracker?tab=players&period='+req.period+(req.q?'&q='+encodeURIComponent(req.q):'')+'&per='+TRACKER_ROWS+(me?'&me='+encodeURIComponent(me):'');
   let offset=(req.page-1)*TRACKER_ROWS;

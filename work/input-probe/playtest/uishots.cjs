@@ -16,7 +16,8 @@ const GLASS=String(arg('glass','0,128,255,382')).split(',').map(Number).filter(n
 const TABS=String(arg('tabs','F1,F2,F3')).split(',').map(x=>x.trim()).filter(Boolean);
 const [W,H]=String(arg('size','1920x1080')).split('x').map(Number);
 // format Name@XxY+Name@XxY (no ; or : in it: Git Bash on Windows rewrites such arguments as path lists and the start fails)
-const CLICKS=String(arg('clicks','')).split('+').map(x=>x.trim()).filter(Boolean).map(x=>{const [name,xy]=x.split('@');const [cx,cy]=xy.split('x').map(Number);return {name,cx,cy};});
+const CLICKS=String(arg('clicks','')).split('+').map(x=>x.trim()).filter(Boolean).map(x=>{const [name,rest]=x.split('@');const [xy,keys]=rest.split('~');const [cx,cy]=xy.split('x').map(Number);return {name,cx,cy,keys:(keys||'').split('.').filter(Boolean)};});
+// Name@XxY~KeyZ.KeyI.KeyB : after the click these keys are pressed (typing into a box that the click focused)
 // --set HeadCase=1+Skin=1 : integer properties of the live AAOScore object set before the pictures
 const SETS=String(arg('set','')).split('+').map(x=>x.trim()).filter(Boolean).map(x=>x.split('='));
 const ANY=process.argv.includes('--spectator-ok');  // the menu opens for a spectator too (a full preview server leaves no slot)
@@ -94,6 +95,7 @@ app.whenReady().then(async()=>{
   for(const c of CLICKS){
    await js(`window.__gw.postMessage({kind:'move',locked:false,dx:0,dy:0,x:${c.cx},y:${c.cy}})`);await sleep(400);
    await js(`window.__gw.postMessage({kind:'button',button:0,down:true})`);await sleep(120);await js(`window.__gw.postMessage({kind:'button',button:0,down:false})`);await sleep(500);
+   for(const k of c.keys){await js(`window.__key(${JSON.stringify(k)})`);await sleep(260);}
    await js(`window.__gw.postMessage({kind:'move',locked:false,dx:0,dy:0,x:${Math.round(W/2)},y:${Math.round(H*0.955)}})`);await sleep(2400);await shot(`${c.name}-glass${g}`);}
  }
  await js(`window.__key('Escape')`);await sleep(800);console.log('log: '+await tail());console.log('done, out: '+OUT);app.exit(0);});

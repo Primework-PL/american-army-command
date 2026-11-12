@@ -85,7 +85,7 @@ var AAOTrackerTab TrackerTab;
 var AAGameMenu TrackerTabPage;
 var AAOTrackerLink TrkLink;
 var int TrkAsk, TrkShown, TrkShownView, TrkView, TrkPage, TrkPeriod, TrkTries;
-var string TrkHead, TrkRow[18], TrkRowName[18], TrkQ, TrkName;
+var string TrkHead, TrkRow[22], TrkRowName[22], TrkQ, TrkName;
 var float TrkSendAt, TrkAskedAt, TrkNextLive;
 var bool bTrkWaiting;
 var float THitL[48], THitT[48], THitR[48], THitB[48];
@@ -3456,7 +3456,7 @@ function DrawRankTex(Canvas C, int R, float X, float Y, float S)
 // the draw and the clicks here. Data: the menu asks through "mutate aao trk <n> ..." (AAOBootstrap -> AAOTrackerLink),
 // the game server answers from the launcher backend's tracker into this player's AAOTrackerLink (game-tracker.mjs).
 // Ranking: "L|page|pages|count|players|kills|myPlace|myPage" + rows "place|name|country|honor|score|kills|deaths|
-// hours|state|clan"; profile: "P|name|country|honor|percent|state|clan|service no|vip|world|country place|joined|last
+// hours|state|clan" (20 a page); profile: "P|name|country|honor|percent|state|clan|service no|vip|world|country place|joined|last
 // seen|rank" + rows "S|..." totals, "C|..." combat, "M|..." maps, "G|..." last matches; "E|text" = no answer.
 function EnsureTrackerTab()
 {
@@ -3551,7 +3551,7 @@ function TrkPump()
  if (TrkLink != None && TrkAsk > 0 && TrkLink.Serial == TrkAsk && TrkShown != TrkAsk)
  {
   TrkHead = TrkLink.Head;
-  for (I = 0; I < 18; I++) TrkRow[I] = TrkLink.Rows[I];
+  for (I = 0; I < 22; I++) TrkRow[I] = TrkLink.Rows[I];
   TrkShown = TrkAsk;
   TrkShownView = TrkView;
   bTrkWaiting = false;
@@ -3719,11 +3719,11 @@ function DrawTrkList(Canvas C, float X, float Y, float W, float H)
   if (I > 0) SolidA(C, CX[I], TY + 3, 1, HH - 6, RGBA(106,104,78,150));
  }
  TY += HH + 2;
- RH = FMin(RM(2.0), (Y + H - RM(0.7) - TY) / 16);
- TileA(C, IX, TY, IW, RH * 16);
- if (!bList) { TrkMessage(C, IX, TY, IW, RH * 16); return; }
- if (Count == 0) { S = "No soldier found."; DAC(C, S, IX + (IW - WA(S, 23, 1.1)) / 2, TY, RH * 16, 23, RGBA(207,220,198,255), 1.1); return; }
- for (I = 0; I < 16; I++)
+ RH = FMin(RM(2.1), (Y + H - RM(0.7) - TY) / 20);
+ TileA(C, IX, TY, IW, RH * 20);
+ if (!bList) { TrkMessage(C, IX, TY, IW, RH * 20); return; }
+ if (Count == 0) { S = "No soldier found."; DAC(C, S, IX + (IW - WA(S, 23, 1.1)) / 2, TY, RH * 20, 23, RGBA(207,220,198,255), 1.1); return; }
+ for (I = 0; I < 20; I++)
  {
   TrkRowName[I] = "";
   if (TrkRow[I] == "") { TY += RH; continue; }
@@ -3739,7 +3739,7 @@ function DrawTrkList(Canvas C, float X, float Y, float W, float H)
   if (Place == 1) Ink = RGBA(236,196,72,255); else if (Place == 2) Ink = RGBA(200,206,212,255); else if (Place == 3) Ink = RGBA(205,140,84,255);
   S = string(Place);
   DAC(C, S, CX[0] + (CW[0] - WA(S, 24, 1.0)) / 2, TY, RH, 24, Ink, 1.0);
-  DrawRankTex(C, RankOf(Honor), CX[1] + RM(0.6), TY + (RH - RM(1.35)) / 2, RM(1.35));
+  DrawRankTex(C, RankOf(Honor), CX[1] + RM(0.6), TY + (RH - FMin(RM(1.35), RH - 4)) / 2, FMin(RM(1.35), RH - 4));
   NameX = CX[2] + RM(0.5); NameW = CW[2] - RM(1.0);
   if (class'AAOFlags'.static.Draw(C, R[2], NameX, TY + (RH - RM(0.8)) / 2, 255, RM(1.15), RM(0.8))) { NameX += RM(1.6); NameW -= RM(1.6); }
   Ink = cText; if (bMine) Ink = cGold;
@@ -3820,6 +3820,14 @@ function DrawTrkProfile(Canvas C, float X, float Y, float W, float H)
  KVRowA(C, LX + RM(0.9), CY, LW - RM(1.8), RH - 2, "Enlisted", V[11]); CY += RH;
  KVRowA(C, LX + RM(0.9), CY, LW - RM(1.8), RH - 2, "Last seen", V[12]); CY += RH;
  KVRowA(C, LX + RM(0.9), CY, LW - RM(1.8), RH - 2, "Service no.", V[7]); CY += RH;
+ TrkSplit(TrkRow[0], R);
+ S = "-"; if (float(R[4]) >= 1) S = Thou(int(R[6]));
+ KVRowA(C, LX + RM(0.9), CY, LW - RM(1.8), RH - 2, "Kills per hour", S); CY += RH;
+ S = "-"; if (float(R[4]) >= 1) S = Thou(int(R[7]));
+ KVRowA(C, LX + RM(0.9), CY, LW - RM(1.8), RH - 2, "Score per hour", S); CY += RH;
+ TrkSplit(TrkRow[1], R);
+ KVRowA(C, LX + RM(0.9), CY, LW - RM(1.8), RH - 2, "Grenade kills", Thou(int(R[4]))); CY += RH;
+ KVRowA(C, LX + RM(0.9), CY, LW - RM(1.8), RH - 2, "Medals", R[6], cGold); CY += RH;
  // right: totals, combat, maps, last matches
  RX = LX + LW + G; RW = X + W - RM(0.9) - RX;
  TW = (RW - 4 * G) / 5; TH = RM(4.0); if (bH820) TH = RM(3.3);
@@ -3842,7 +3850,7 @@ function DrawTrkProfile(Canvas C, float X, float Y, float W, float H)
  // two tables: top maps, last matches
  MW = (RW - G) * 0.54; GX = RX + MW + G; GW = RW - MW - G;
  HH = HeadBarH();
- RH = FMin(RM(1.85), (Y + H - RM(0.7) - CY - HH - RM(1.6)) / 8);
+ RH = FMin(RM(2.1), (Y + H - RM(0.7) - CY - HH - RM(1.6)) / 10);
  CY += SecA(C, RX, CY, MW, "Top maps");
  SecA(C, GX, CY - RM(1.5), GW, "Last matches");
  class'AAOChrome'.static.Draw(C, 14, RX, CY, MW, HH);
@@ -3859,14 +3867,15 @@ function DrawTrkProfile(Canvas C, float X, float Y, float W, float H)
  DAR(C, "KILLS", GX + GW * 0.87, CY, HH, 22, cColHead, 1.0, 0.1);
  DAR(C, "DEATHS", GX + GW - RM(0.7), CY, HH, 22, cColHead, 1.0, 0.1);
  CY += HH + 2;
- TileA(C, RX, CY, MW, RH * 8);
- TileA(C, GX, CY, GW, RH * 8);
+ TH = Y + H - RM(0.7) - CY;
+ TileA(C, RX, CY, MW, TH);
+ TileA(C, GX, CY, GW, TH);
  J = 0;
- for (I = 2; I < 18; I++)
+ for (I = 2; I < 22; I++)
  {
   if (TrkRow[I] == "") continue;
   N = TrkSplit(TrkRow[I], R);
-  if (R[0] == "M" && I - 2 < 8)
+  if (R[0] == "M" && I - 2 < 10)
   {
    TY = CY + (I - 2) * RH;
    if ((I - 2) % 2 == 1) SolidA(C, RX + 1, TY, MW - 2, RH - 1, RGBA(168,198,156,13));
@@ -3879,7 +3888,7 @@ function DrawTrkProfile(Canvas C, float X, float Y, float W, float H)
    DAR(C, S, RX + MW * 0.87, TY, RH, 24, RGBA(219,230,211,255), 1.0);
    DAR(C, R[5], RX + MW - RM(0.7), TY, RH, 24, RGBA(219,230,211,255), 1.0);
   }
-  else if (R[0] == "G" && J < 8)
+  else if (R[0] == "G" && J < 10)
   {
    TY = CY + J * RH;
    if (J % 2 == 1) SolidA(C, GX + 1, TY, GW - 2, RH - 1, RGBA(168,198,156,13));
@@ -3891,8 +3900,8 @@ function DrawTrkProfile(Canvas C, float X, float Y, float W, float H)
    J++;
   }
  }
- if (TrkRow[2] == "") { S = "No tracked rounds yet."; DAC(C, S, RX + (MW - WA(S, 23, 1.0)) / 2, CY, RH * 8, 23, RGBA(143,169,136,255), 1.0); }
- if (J == 0) { S = "No finished matches yet."; DAC(C, S, GX + (GW - WA(S, 23, 1.0)) / 2, CY, RH * 8, 23, RGBA(143,169,136,255), 1.0); }
+ if (TrkRow[2] == "") { S = "No tracked rounds yet."; DAC(C, S, RX + (MW - WA(S, 23, 1.0)) / 2, CY, TH, 23, RGBA(143,169,136,255), 1.0); }
+ if (J == 0) { S = "No finished matches yet."; DAC(C, S, GX + (GW - WA(S, 23, 1.0)) / 2, CY, TH, 23, RGBA(143,169,136,255), 1.0); }
 }
 function TrkOpenList()
 {
@@ -3916,7 +3925,7 @@ function TrkAction(int A)
  else if (A == 23) { TrkQ = ""; TrkPage = 1; if (TrackerTab != None && TrackerTab.Search != None) TrackerTab.Search.TextStr = ""; TrkRequest(); }
  else if (A == 30) TrkOpenList();
  else if (A == 31) OpenUrl("https://aao285.gg/tracker/" $ TrkName);
- else if (A >= 100 && A < 118 && TrkRowName[A - 100] != "") { TrkName = TrkRowName[A - 100]; TrkView = 1; TrkRequest(); }
+ else if (A >= 100 && A < 122 && TrkRowName[A - 100] != "") { TrkName = TrkRowName[A - 100]; TrkView = 1; TrkRequest(); }
 }
 function bool TrackerClick()
 {

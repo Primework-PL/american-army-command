@@ -19,7 +19,7 @@ const prof=profileAnswer({name:'zibi',country:'pl',vip:true,serviceNo:'AAC-00000
 assert.equal(prof.head,'P|zibi|PL|23|42|1|AAC|AAC-000001|1|2|1|2025-11-01|Online now|Private');
 assert.equal(prof.rows[0],'S|1500|100|50|12.3|80|8|120');assert.equal(prof.rows[1],'C|4|30|11|2|6|3');
 assert.equal(prof.rows[2],'M|Bridge|900|60|30|2.0|40');assert.equal(prof.rows[3],'M|Pipeline|600|40||1.0|40');
-assert.equal(prof.rows[9],'');assert.equal(prof.rows[10],'G|2025-11-04|Bridge|120|9|4');assert.ok(prof.rows.length<=18);
+assert.equal(prof.rows[11],'');assert.equal(prof.rows[12],'G|2025-11-04|Bridge|120|9|4');assert.ok(prof.rows.length<=22);
 assert.ok(!JSON.stringify(prof).includes('@'));
 
 // engine + backend doubles
@@ -34,23 +34,23 @@ const calls=[];
 const session={liveObjects:c=>c==='AAOTrackerLink'&&link?[link]:[],callFunction(a,fn,args){calls.push({a,fn,args});return {ok:true};}};
 const run=async(bridge,from,ticks=12)=>{let t=from;for(let i=0;i<ticks;i++){bridge.tick(t+=200);await new Promise(r=>setTimeout(r,2));}return t;};
 for(const per of [25,16]){
- calls.length=0;asked.length=0;link={address:500+per,path:'Map.AAOTrackerLink',values:{ReqSerial:1,Request:'41 l 3 0',OwnerID:7}};
+ calls.length=0;asked.length=0;link={address:500+per,path:'Map.AAOTrackerLink',values:{ReqSerial:1,Request:'41 l 2 0',OwnerID:7}};
  const b=createGameTracker({getSession:()=>session,levelObject:o=>!o.path.startsWith('Entry.'),fetchJson:makeFetch(per),accountOf:id=>id===7?'Acc40':''});
  let t=await run(b,1000);
  const rows=calls.filter(c=>c.fn==='SetRow'&&c.args.S);
- assert.equal(rows.length,16,'page 3 of 60 has 16 rows (backend page size '+per+')');
- assert.equal(rows[0].args.S.split('|')[0],'33');assert.equal(rows[15].args.S.split('|')[0],'48');
- assert.equal(calls.find(c=>c.fn==='SetHead').args.S,'L|3|4|60|60|999|40|3');
+ assert.equal(rows.length,20,'page 2 of 60 has 20 rows (backend page size '+per+')');
+ assert.equal(rows[0].args.S.split('|')[0],'21');assert.equal(rows[19].args.S.split('|')[0],'40');
+ assert.equal(calls.find(c=>c.fn==='SetHead').args.S,'L|2|3|60|60|999|40|2');
  assert.equal(calls.at(-1).fn,'Done');assert.equal(calls.at(-1).args.N,41);
  // never more than four property writes in one tick: Done comes alone, after the rows
- assert.ok(asked.every(p=>p.includes('me=Acc40')&&p.includes('per=16')));
+ assert.ok(asked.every(p=>p.includes('me=Acc40')&&p.includes('per=20')));
  // the same question again (live refresh): nothing changed, only the number is written
- calls.length=0;link.values={ReqSerial:2,Request:'42 l 3 0',OwnerID:7};t=await run(b,t+10000);
+ calls.length=0;link.values={ReqSerial:2,Request:'42 l 2 0',OwnerID:7};t=await run(b,t+10000);
  assert.deepEqual(calls.map(c=>c.fn),['Done']);assert.equal(calls[0].args.N,42);
  // last page is clamped, search has no "my place"
  calls.length=0;link.values={ReqSerial:3,Request:'43 l 99 0',OwnerID:7};t=await run(b,t+10000);
- assert.equal(calls.find(c=>c.fn==='SetHead').args.S,'L|4|4|60|60|999|40|3');
- assert.equal(calls.filter(c=>c.fn==='SetRow'&&c.args.S).length,12);
+ assert.equal(calls.find(c=>c.fn==='SetHead').args.S,'L|3|3|60|60|999|40|2');
+ assert.equal(calls.filter(c=>c.fn==='SetRow'&&c.args.S).length,20);
  calls.length=0;link.values={ReqSerial:4,Request:'44 l 1 0 P5',OwnerID:7};t=await run(b,t+10000);
  assert.equal(calls.find(c=>c.fn==='SetHead').args.S,'L|1|1|11|60|999|0|0');
  // unknown soldier / a bad question / the player left
@@ -59,9 +59,9 @@ for(const per of [25,16]){
  calls.length=0;link.values={ReqSerial:6,Request:'rubbish',OwnerID:7};t=await run(b,t+10000);assert.equal(calls.length,0);
  link=null;b.tick(t+=500);assert.equal(b.links(),0);
 }
-// rows per tick: an answer of 16 rows takes several ticks
+// rows per tick: an answer of 20 rows takes several ticks
 {calls.length=0;link={address:900,path:'Map.AAOTrackerLink',values:{ReqSerial:1,Request:'1 l 1 0',OwnerID:0}};
- const b=createGameTracker({getSession:()=>session,levelObject:()=>true,fetchJson:makeFetch(16)});
+ const b=createGameTracker({getSession:()=>session,levelObject:()=>true,fetchJson:makeFetch(20)});
  b.tick(1000);await new Promise(r=>setTimeout(r,5));b.tick(1200);assert.equal(calls.length,4);b.tick(1400);assert.equal(calls.length,8);
  assert.ok(!calls.some(c=>c.fn==='Done'));}
 console.log('game tracker bridge: ok');

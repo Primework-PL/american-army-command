@@ -3,6 +3,47 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-13 [PC]: TRACKER tab in the game menu (gold tab after Help): live ranking + profiles from our tracker. Built, tried on the test server, NOT deployed
+
+Owner: "wbudowany profil trackera z lista rankingowa i przegladaniem wszystkich profili ... nowa zakladka TRACKER w
+zlotym przycisku na koncu zaraz po HELP ... live ranking polaczony z naszym trackerem".
+
+- The tab: `AAOScore.EnsureTrackerTab` (called from the footer draw, every tab) adds it with the tab control's own
+  `AddTab("Tracker", "AAO285UI.AAOTrackerTab")` after the stock tabs; gold bevel = chrome 32 / 33 / 34
+  (`AAOMenuStyle.bGoldTab`, dark caption). `AAOTrackerTab` is an empty AAGamePanel that passes draw / click / wheel /
+  search text to AAOScore (fonts, frames and scale live there). Its OnDraw returns false, else the engine does not
+  draw the panel's own parts (the native GUIEditBox used as the search box).
+- Data path, same for the browser and ArmyOps.exe: the menu sends `mutate aao trk <n> l <page> <period> <search>` or
+  `... p <name>` -> `AAOBootstrap.Mutate` -> one `AAOTrackerLink` per player (ReplicationInfo owned by the player's
+  controller, bOnlyRelevantToOwner, replicated with bNetOwner; destroyed when the player leaves; at most 4 questions
+  a second) -> `game-tracker.mjs` in aa-server reads Request / ReqSerial, asks the backend's public tracker
+  (`/api/stats/tracker`, `/api/stats/player/<name>`, 8 s cache) and writes Head + up to 22 rows, 4 property writes
+  per 120 ms tick, the question's number (`Done`) last and on a later tick: the menu copies an answer only when its
+  number matches, so it never shows half a page. Live: the open tab asks again every 20 s; no answer for 8 s = asked
+  again (3 times), then "does not answer on this server". `AAC_GAME_TRACKER=0` turns the bridge off.
+- Ranking view: All time / 30 days / 7 days, search (0.5 s after the last key), Prev / Next (also the wheel and
+  PgUp / PgDn), 20 rows a page: place (1-3 gold / silver / bronze), rank icon, flag, name, clan tag, honor, score,
+  kills, deaths, K/D, hours, status (in game / online / offline); your own row gold and a gold "My place #n" button
+  (needs the backend part below). A click on a row opens the profile.
+- Profile view ("Personnel jacket"): rank icon, name, rank, country, clan, status, honor with the bar to the next
+  level, world / country place, enlisted, last seen, service no., per-hour numbers, grenade kills, medals; ten tiles
+  (score, kills, deaths, K/D, hours, rounds, objectives, round wins, headshots, best round); Top maps and Last
+  matches (10 rows each); Back (also Esc / Backspace), "Open on aao285.gg" (aao285.gg/tracker/<name>).
+- Backend (stats_api.py): `/api/stats/tracker` takes `per` (5..50, the menu asks 20) and `me=<name>` (marks that
+  account's row when there is no session; the place is public). The bridge also works against the backend as it is
+  live now (it re-slices pages of 25; only "My place" is missing until the backend is deployed).
+- Tests: test-game-tracker.mjs (new, in npm test), test-stats-api.py (per / me), test-game-ui-state.mjs.
+- Tried on the test server (aac-score-preview with the preview package, own code copy in /opt/aac/probe/ip, real
+  tracker data through the live backend, then stopped): tab added, ranking page 1, search "mi" (4 hits), profile of
+  the first row with maps and matches. Pictures 1920x1080 in design/f1-menu/png/tracker-tab-2026-11-13.
+  uishots.cjs: `Name@XxY~KeyM.KeyI` presses keys after the click.
+- Texts are English in the code like the other info pages (the whole menu is English-only until the owner approves).
+- Known: "World place" in the profile is the site's honor order while the ranking list is ordered by kills (as on
+  the site), so the two numbers differ. Not seen yet: the tab in ArmyOps.exe, at 4:3 / small resolutions, "My place",
+  the tab on Coop / Deathmatch / match servers, two players asking at once. The US node needs the same package and code.
+- Package: game-ui/build/AAO285UI-tracker-v1.u 25,695,996 B sha256
+  eaee67618e7621d1f6f992a648b9aebbc427dbecd29af0b025782fef44cfad5f (holds the not yet deployed layout-v2 menu too).
+
 ## 2026-11-13 [PC] 00:50: Dev Bots was off the server list after the backend restart (owner: "nie dzialaja mi serwery dev"), fixed
 
 - Cause: the 00:20 `aac-safe-restart aac-launcher` (matchmaking deploy). aac-devbots is a transient unit that is not
