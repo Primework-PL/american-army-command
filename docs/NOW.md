@@ -282,7 +282,9 @@ branch (b1920bf): New is the default, Classic stays in Settings as the way back.
 ~23:35 owner: "wgraj". Plan: (1) feat/sound-modes onto main; (2) VDS game root: System/SoundNew/soft_oal.dll +
 System/SoundClassic/DefOpenAL32.dll, files-extra.json, pac_manifest.py (backup first); (3) accounts.py with md5 check +
 backup, tests on the VDS, aac-safe-restart aac-launcher --wait; (4) launcher.js + i18n (md5 check against the commits);
-(5) Windows desktop release with sound-system.js (build, update test, upload, latest.json). Status: step 1.
+(5) Windows desktop release with sound-system.js (build, update test, upload, latest.json). Status 00:20: ALL LIVE (DEVICE-LOG [PC] 13 Nov 00:20): game-root files,
+backend, launcher statics, desktop 0.3.9 (Windows, required). Waits for the owner: play one round with headphones and
+say how it sounds (nobody has listened yet); MAC: build 0.3.9 for macOS / Linux when wanted (old apps stay on Classic).
 
 **12 Nov 21:05 (owner, in CURSOR): take the PC work over from the VS Code terminals into Cursor.** "przez przypadek
 odpalilem visual studio ... wszystkie prace, ktore sa obecnie wykonywane na Visual Studio, zebysmy mogli je przejac

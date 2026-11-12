@@ -101,6 +101,34 @@ tracker, zeby awatar sie pojawial".
   package (+ safe restart of the game servers at 0 players), aa-server.mjs / game-ui-state.mjs / game-tracker.mjs,
   backend stats_api.py (per, me), launcher static avatar-slot.mjs. US node separately (MAC / PC2).
 
+## 2026-11-13 [PC] 00:20 (Cursor session; VDS clock 22:20): sound system LIVE (owner: "wgraj"): OpenAL Soft is the default in desktop 0.3.9 (Windows). Nobody has listened yet
+
+- main 1329d1b (sound commits 3a674da, 88e42d8, 1329d1b) + 0579ba4 (desktop 0.3.9, licence entry).
+- Game root: raw-files/System/SoundNew/soft_oal.dll (4,071,950 B, sha256 606cf8b4...ea4b0) and
+  System/SoundClassic/DefOpenAL32.dll (copy of the original) as aac:aac 644; both added to files.json (848 -> 850;
+  the game root has no files-extra.json, the one served is the repo's map list); pac_manifest.py: 850 files, no other
+  entry changed. Backup /root/backup-sound-20261112-2206 (files.json, pac-manifest.json, accounts.py, launcher.js,
+  i18n x6), staged copy /root/deploy-sound-20261112-2206.
+- Backend accounts.py (live was 7ab9935, only the sound commit in between): test-accounts.py + test-security.py PASS
+  on the VDS, `aac-safe-restart aac-launcher --wait` at 0 players, all servers listed again, no traceback.
+  aac-pingtest restarted by hand at 0 players (not covered by the script), listed again; Dev Bots back by the script.
+- Launcher statics launcher.js + i18n x6 (live were 251e02a / f6af7b6, only the sound commits in between), from
+  `git show` (LF), md5 on the VDS = commit.
+- Desktop 0.3.9 Windows: built on the PC with the committed helper (md5 d6be521f; `npm run native` rebuilds it with
+  another hash, so the build ran electron-builder alone after `git checkout` of the helper). Update test here:
+  0.3.8 closed, Setup /S exit 0, "AAO285 0.3.9 (0579ba4)", signed in, "game files: update, 2 files, 4231694 bytes",
+  848 checked 0 changed. With the app's own modules on the installed game: New and back to Classic, PAC file scan
+  against the live manifest = no findings both times. Released: AAO285-Setup-0.3.9.exe (sha256 dd6f5b7d...8cc3) +
+  AAO285-Setup-0.3.9-win-x64.zip (44fc97e2...d13e), latest.json version / winVersion 0.3.9, required true, notes
+  prefixed (backup /root/backup-latest-json-20261112-221841), stable.json / AAO285-Launcher.zip rebuilt.
+- NOT checked: a real join from the 0.3.9 app with New (needs a click in the app: the owner), how it SOUNDS, the
+  Settings rows on screen, Mac. Mac / Linux apps are still 0.3.5 / 0.3.6 = Classic until the MAC builds 0.3.9.
+- Open: the player's own %AppData%lsoft.ini is read before ours; the game opens the microphone through OpenAL;
+  automatic fall back to Classic after a crash (proposed); launcher.js desktopLauncherMeta still says 0.3.4;
+  itch.io build (tools/itch_push.py) not pushed.
+- Rollback: latest.json from the backup (apps keep 0.3.9, harmless); to make everyone Classic again without a
+  release: DEFAULTS soundSystem 'classic' in launcher.js (static file). Files in the game root can stay.
+
 ## 2026-11-12 [PC] 23:25 (Cursor session): OpenAL Soft first runs on this PC (owner: "jest wolny dawaj robimy testy"); New becomes the default. NOT deployed, nobody listened
 
 - Three offline starts (map Pipeline, helper aao285-run.exe, this PC's installed game, Windows 11) with soft_oal.dll
