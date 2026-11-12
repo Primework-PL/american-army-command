@@ -126,3 +126,40 @@ translated engine at init ("Engine init boundary: ORIGINAL_CPP_EXCEPTION" after 
 `System/<map>.int` did not help; they are left out. Not mirrored to the VDS yet: the game-root step (maps + briefings +
 files.json / raw-files.json + pac manifest) is in DEVICE-LOG 2026-11-07 [MAC] "community maps" for the PC.
 
+## Map census: co-op and ES2 (12 Nov 2026, PC)
+
+Every multiplayer map of the VDS game root (53, the training ranges left out) was started on a dedicated server
+(`aa-server.mjs` with `AAC_MAP_CENSUS=1`, isolated: private relay, not listed, low priority) and its level read 15 s
+after it was up. 52 load; **Recruiting Station** stops the translated engine on a dedicated server ("Null callback").
+What decides the kind (`work/input-probe/map-kinds.mjs`):
+
+- **co-op** = start points for the game's own ENEMY AI (`NPCPlayerStartGrunt`, `NCO`, `Commando`, `Officer`,
+  `MortarSpotter`);
+- **ES2** = Every Soldier a Sensor objects (`AGP_CoopESSObjective` / `AGP_ESSObjective`, `ES2Trigger`);
+- civilians alone (`NPCPlayerStartCivilian`) do not make a map co-op.
+
+| Map file | Kind | Enemy AI starts | Civilian starts | ES2 objects | Vehicle starts |
+|---|---|---|---|---|---|
+| District | PvP | - | 20 | - | - |
+| ES2Border | co-op | 154 | 35 | 54 | - |
+| ES2Bridge | PvP | - | - | 145 | - |
+| ES2McKenna | PvP | - | - | 100 | - |
+| Interdiction | co-op | 67 | - | - | 2 |
+| SFCourtyard | PvP | - | - | 50 | - |
+| SFHospitalSE | PvP | - | 24 | - | - |
+| SFSnakePlain | co-op | 110 | 7 | - | 6 |
+| SFextraction | PvP | - | 4 | 29 | - |
+| SFhospital | PvP | - | 23 | 26 | - |
+| SMU_GH_SFRefinery | PvP | - | 9 | - | - |
+| Urban_Assault | PvP | - | - | 40 | - |
+
+All other maps have none of these (plain PvP): Border, Bridge, Bridge_SE, Canyon, Dusk, FLS, HQ_Raid, Insurgent_Camp, JRTC_Farm, Leavenworth, MOUT_McKenna, Mountain_Ambush, Mountain_Pass, Mountain_Pass_SE, Pipeline, Pipeline_SF, Pool_day, Radio_Tower, River_Basin, Rummage, SFDockside, SFPCR, SFWaterTreatment, SFarctic, SFblizzard, SFcsar, SFoasis, SFrecon, SFsandstorm, SFtaiga, SFvillage, SMU_GH_RiverVillage, SMU_GH_SFFloodgate, SMU_GH_SFOldTown, Steamroller, Swamp_Raid, Tunnel, Weapons_Cache, Weapons_Cache_SE, Woodland_Outpost.
+
+Findings:
+- The original 2.8.5 files hold exactly three maps with enemy AI: **SF Snake Plain**, **Interdiction**, **ES2 Border**.
+- **SF Hospital SE** has 24 civilians and no enemy AI: a PvP map with civilians (VIP), not a map against bots.
+- ES2 is a separate file only for ES2 Bridge / ES2 Border / ES2 McKenna (training). **Urban Assault, SF Courtyard,
+  SF Hospital and SF Extraction carry their ES2 objects in the normal map file**; SF Floodgate has none here.
+- The map vote offers a server only the maps of its kind: Co-op server = the three co-op maps; every other server = the
+  rest, ES2 maps tagged `[ES2]` in `maplist`.
+

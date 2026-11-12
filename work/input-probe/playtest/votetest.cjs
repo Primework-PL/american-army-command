@@ -41,7 +41,7 @@ app.whenReady().then(async()=>{
  if(!srv){console.log('FAIL no server '+SERVER);app.exit(2);return;}
  console.log(`server: ${srv.name} (${srv.kind||'?'}, ${srv.class}) ${srv.address}`);
  const address=srv.address+(PASSWORD?'?password='+PASSWORD:'');
- const bots=[];for(let i=0;i<2;i++){bots.push(await bot(i,address));await sleep(6000);}
+ const bots=[];for(let i=0;i<Math.max(1,Math.min(2,Number(arg('clients',2))||2));i++){bots.push(await bot(i,address));await sleep(6000);}
  const logs=bots.map(()=>[]);const pull=async()=>{for(const b of bots)for(const l of await b.log())logs[b.i].push(String(l).slice(0,240));};
  const t0=Date.now();const on=bots.map(()=>null);
  while(Date.now()-t0<WAIT*1000&&on.some(x=>!x)){await sleep(3000);await pull();

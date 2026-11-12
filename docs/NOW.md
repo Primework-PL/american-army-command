@@ -235,6 +235,17 @@ ranking clan column) - PC please check.
 
 ## PC
 
+**12 Nov ~16:10 (owner, voice note + design/f1-menu/teams-fix-2026-11-12.png): Team tab back to the original
+layout + panel transparency.** "nowy uklad Teams ... nie podoba mi sie ze z prawej strony sa gracze w pionowym stylu
+... wrocic do oryginalnego stylu jak tutaj, z lekkim ulepszeniem ilu jest graczy w teamach ... przeswit statystyk zbyt
+przeswitujacy, odbiega od oryginalu ... upewnij sie jak wygladala oryginalna tabela ... rozne wersje przeswitow w full
+HD na pelnym ekranie ... na roznych zakladkach (score, weapon class, team) ... zebym mogl ocenic i wybrac".
+Plan: (1) Team (F3) per the picture: briefing over the full width, players under it in rows (5 columns: rank, flag,
+name, honor), count "8 / 10 players", JOIN / JOINED button bottom right; (2) compare our panel opacity with the
+original 2.8.5 menu, make it a setting so several versions can be shown from one package; (3) screenshots 1920x1080 of
+Score / Weapon class / Team in 3-4 opacity versions for the owner to pick; deploy only after his choice.
+Status: queued behind the co-op deploy (running); reading AAOScore.uc.
+
 **12 Nov ~14:30 (owner, written brief): extend COOP (the game's own bots).** (1) all official coop maps: SF Snake
 Plain, Interdiction, SF Hospital SE + any other in the original files; (2) check community coop maps: Bridge Coop /
 XCoop, SF Pipeline XCoop, SF Village Coop, Alley Coop, Mountain Raid; (3) ES2 maps (Bridge Crossing ES2 asked for by
