@@ -91,6 +91,9 @@ class AAOChrome extends Object;
 var Texture Atlas[NPAL];
 var FinalBlend Blend[NPAL], SceneBlend;
 var int Radius[NPAL], TextureSize[NPAL];
+// Panel opacity (AAOScore.Glass, owner 12 Nov 2026): the page panel (18) is drawn again over itself with this alpha
+// (0..255) and once more with the rest (256..510): 0 = 60 % dark as before, 128 = 72 %, 255 = 84 %, 510 = 94 %.
+var int Extra;
 static function Material SceneBackground()
 {
  if (default.SceneBlend == None)
@@ -105,6 +108,15 @@ static function Material SceneBackground()
 }
 
 static function Draw(Canvas C, int Index, float X, float Y, float W, float H, optional bool bTint, optional color Tint)
+{
+ DrawPass(C, Index, X, Y, W, H, bTint, Tint);
+ if (Index == 18 && !bTint && default.Extra > 0)
+ {
+  DrawPass(C, Index, X, Y, W, H, true, class'Canvas'.static.MakeColor(255,255,255,Min(default.Extra,255)));
+  if (default.Extra > 255) DrawPass(C, Index, X, Y, W, H, true, class'Canvas'.static.MakeColor(255,255,255,default.Extra - 255));
+ }
+}
+static function DrawPass(Canvas C, int Index, float X, float Y, float W, float H, optional bool bTint, optional color Tint)
 {
  local int Row, Col;
  local float DX, DY, DW, DH, U, V, UW, VH, R, SR, Middle;

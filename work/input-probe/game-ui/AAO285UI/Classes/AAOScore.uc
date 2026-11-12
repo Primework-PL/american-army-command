@@ -15,6 +15,9 @@ var config string Lang;
 // Skin 0 = dark glass (design/ingame-ui, the first look); 1 = the original America's Army menu colours (design/f1-menu,
 // owner 7 Nov 2026: "dopasowane kolorystycznie do oryginału"). Chrome indices / colours are set by ApplySkin().
 var config int Skin;
+// Panel opacity (owner 12 Nov 2026: "przeswit zbyt przeswitujacy ... rozne wersje"): 0 = the panel texture alone
+// (60 % dark), up to 510 = two more layers of it; see AAOChrome.Draw. [AAO285UI.AAOScore] Glass=... in User.ini.
+var config int Glass;
 var int ChromePanel, ChromeStrip, ChromeFooter, ChromeCard, ChromeWell, ChromeBar, ChromeGold;
 var color cColHead, cStrip, cChip;
 var array<GUIComponent> Skinned;
@@ -1670,6 +1673,7 @@ function SetupScale(Canvas C)
 {
  AU = FClamp(FMin(C.SizeX * 0.011111, C.SizeY * 0.017778), 12.6, 26);
  bH820 = C.SizeY <= 820; bH640 = C.SizeY <= 640; bW1100 = C.SizeX <= 1100;
+ class'AAOChrome'.default.Extra = Clamp(Glass, 0, 510);
  class'AAOType'.default.Scale = AU / 19.2;
  class'AAOMenuStyle'.default.RootU = AU;
  class'AAOMenuStyle'.default.bNarrow = bW1100;
@@ -2721,7 +2725,8 @@ function LayoutTeamPage(AAGameMenu_TeamSelect TS)
  {
   BT = 0.012 + 0.458 * I;
   PlaceTeamPart(TS.i_Team[I], TBL, BT * K, TBW, 0.446 * K);
-  PlaceTeamPart(TS.lb_Briefing[I], TBL + TBW * 0.0076, (BT + 0.0688) * K, TBW * 0.622, 0.362 * K);
+  // owner 12 Nov 2026: the briefing over the full width as on the original page; the roster rows are drawn under it (DrawTeamBand)
+  PlaceTeamPart(TS.lb_Briefing[I], TBL + TBW * 0.0076, (BT + 0.0688) * K, TBW * 0.9848, 0.2560 * K);
   PlaceTeamPart(TS.b_Join[I], TBL + TBW * 0.8604, (BT + 0.3780) * K, TBW * 0.132, 0.0533 * K);
   if (TS.lb_Briefing[I] != None && TS.lb_Briefing[I].MyScrollBar != None) TS.lb_Briefing[I].MyScrollBar.bVisible = true;
  }
@@ -2734,7 +2739,8 @@ function DrawTeamBand(Canvas C, int Team, GUIComponent Img)
  local float L, T, W, H, HS, BS, X, Y, CW, RH, RX, RY, BtnL, BtnT, BtnH, PL, PT, PW, PH, NameW;
  local array<PlayerReplicationInfo> List;
  local PlayerReplicationInfo P, Me;
- local int I, Slots, MyTeam, Other, TMax, Slot;
+ local int I, Slots, MyTeam, Other, TMax, Slot, Cols;
+ local float BtnW;
  local string S;
  local color TeamCol, Ink;
  SetupScale(C);
@@ -2779,49 +2785,44 @@ function DrawTeamBand(Canvas C, int Team, GUIComponent Img)
   SolidA(C, TeamPage.lb_Briefing[Team].ActualLeft(), TeamPage.lb_Briefing[Team].ActualTop(), TeamPage.lb_Briefing[Team].ActualWidth(), TeamPage.lb_Briefing[Team].ActualHeight(), RGBA(168,198,156,22));
   class'AAOChrome'.static.Draw(C, 28, TeamPage.lb_Briefing[Team].ActualLeft(), TeamPage.lb_Briefing[Team].ActualTop(), TeamPage.lb_Briefing[Team].ActualWidth(), TeamPage.lb_Briefing[Team].ActualHeight(), true, RGBA(63,95,82,255));
  }
- // roster: 2 columns, rank, flag, name (yours gold), honor; free places "Open slot"
- RX = L + W * 0.637; RY = T + H * (0.0688 / 0.446); CW = (W * 0.352 - RM(0.6)) / 2;
- RH = FMax(RM(1.75), H * 0.073);
- Slots = List.Length; if (TMax > Slots) Slots = TMax;
- Slots = Min(Slots, 2 * int((H * (0.300 / 0.446)) / (RH + 2)));
+ // roster (owner 12 Nov 2026, design/f1-menu/teams-fix-2026-11-12.png: "wrocic do oryginalnego stylu ... z lekkim
+ // ulepszeniem ilu jest graczy"): like the original page the briefing takes the full width; the players stand UNDER it
+ // in rows (rank, flag, name - yours gold -, honor), five or more to a row, left of the Join button. No empty slots:
+ // the header says "8 / 10 players" and the line over the button how many places are free.
+ RX = L + W * 0.0076; RY = T + H * (0.3330 / 0.446);
+ RH = FMax(H * (0.0400 / 0.446), RM(1.45));
+ BtnL = L + W * 0.8604; BtnW = W * 0.132; BtnT = T + H * (0.3780 / 0.446); BtnH = H * (0.0533 / 0.446);
+ if (TeamPage != None && TeamPage.b_Join[Team] != None)
+ { BtnL = TeamPage.b_Join[Team].ActualLeft(); BtnW = TeamPage.b_Join[Team].ActualWidth(); BtnT = TeamPage.b_Join[Team].ActualTop(); BtnH = TeamPage.b_Join[Team].ActualHeight(); }
+ Cols = Clamp((List.Length + 1) / 2, 5, 8);
+ CW = (BtnL - RM(0.8) - RX - (Cols - 1) * RM(0.3)) / Cols;
+ Slots = Min(List.Length, 2 * Cols);
  for (I = 0; I < Slots; I++)
  {
-  X = RX + (I % 2) * (CW + RM(0.3)); Y = RY + (I / 2) * (RH + 2);
-  if (I < List.Length)
+  X = RX + (I % Cols) * (CW + RM(0.3)); Y = RY + (I / Cols) * (RH + H * (0.0050 / 0.446));
+  P = List[I];
+  if (P == Me) { SolidA(C, X, Y, CW, RH, RGBA(217,177,52,41)); class'AAOChrome'.static.Draw(C, 28, X, Y, CW, RH, true, RGBA(217,177,52,140)); Ink = cGold; }
+  else { SolidA(C, X, Y, CW, RH, RGBA(168,198,156,31)); Ink = RGBA(233,236,230,255); }
+  DrawRankA(C, P, X + RM(0.35), Y + (RH - RM(1.1)) / 2, RM(1.1));
+  NameW = X + RM(0.35) + RM(1.1) + RM(0.45);
+  Slot = CountSlot(P);
+  if (Slot >= 0 && class'AAOFlags'.static.HasFlag(SharedState.GetCountry(Slot)))
   {
-   P = List[I];
-   if (P == Me) { SolidA(C, X, Y, CW, RH, RGBA(217,177,52,41)); class'AAOChrome'.static.Draw(C, 28, X, Y, CW, RH, true, RGBA(217,177,52,140)); Ink = cGold; }
-   else { SolidA(C, X, Y, CW, RH, RGBA(168,198,156,31)); Ink = RGBA(233,236,230,255); }
-   DrawRankA(C, P, X + RM(0.35), Y + (RH - RM(1.1)) / 2, RM(1.1));
-   NameW = X + RM(0.35) + RM(1.1) + RM(0.45);
-   Slot = CountSlot(P);
-   if (Slot >= 0 && class'AAOFlags'.static.HasFlag(SharedState.GetCountry(Slot)))
-   {
-    class'AAOFlags'.static.Draw(C, SharedState.GetCountry(Slot), NameW, Y + (RH - RM(0.7)) / 2, 255, RM(1.05), RM(0.7));
-    NameW += RM(1.05) + RM(0.45);
-   }
-   S = string(P._iTrust);
-   DAR(C, S, X + CW - RM(0.45), Y, RH, 25, RGBA(159,199,217,255), 0.9);
-   DAC(C, FitA(P.PlayerName, X + CW - RM(0.9) - WA(S, 25, 0.9) - NameW, 23, 1.05), NameW, Y, RH, 23, Ink, 1.05);
+   class'AAOFlags'.static.Draw(C, SharedState.GetCountry(Slot), NameW, Y + (RH - RM(0.7)) / 2, 255, RM(1.05), RM(0.7));
+   NameW += RM(1.05) + RM(0.45);
   }
-  else
-  {
-   SolidA(C, X, Y, CW, RH, RGBA(8,16,13,70));
-   DAC(C, "Open slot", X + RM(0.45), Y, RH, 26, RGBA(143,169,136,200), 0.95);
-  }
+  S = string(P._iTrust);
+  DAR(C, S, X + CW - RM(0.45), Y, RH, 25, RGBA(159,199,217,255), 0.9);
+  DAC(C, FitA(P.PlayerName, X + CW - RM(0.9) - WA(S, 25, 0.9) - NameW, 23, 1.05), NameW, Y, RH, 23, Ink, 1.05);
  }
- // status line left of the Join button
- if (TeamPage != None && TeamPage.b_Join[Team] != None)
- {
-  BtnL = TeamPage.b_Join[Team].ActualLeft(); BtnT = TeamPage.b_Join[Team].ActualTop(); BtnH = TeamPage.b_Join[Team].ActualHeight();
-  Other = List.Length - TeamCount[1 - Team];
-  if (MyTeam == Team) { S = "You are on this team"; Ink = cGold; }
-  else if (TMax > 0 && List.Length >= TMax) { S = "Team full (" $ string(List.Length) $ " / " $ string(TMax) $ ")"; Ink = RGBA(232,112,95,255); }
-  else if (List.Length > TeamSize(1 - Team)) { S = "More players than the other team. The server may balance you back."; Ink = cGold; }
-  else if (TMax > 0) { S = string(TMax - List.Length) $ " free slots"; Ink = RGBA(219,230,211,255); }
-  else { S = ""; }
-  if (S != "") DAC(C, FitA(S, BtnL - RX - RM(1), 26, 1.1), RX, BtnT, BtnH, 26, Ink, 1.1);
- }
+ // status line over the Join button, right-aligned with it (the first roster row's height)
+ Other = List.Length - TeamCount[1 - Team];
+ if (MyTeam == Team) { S = "You are on this team"; Ink = cGold; }
+ else if (TMax > 0 && List.Length >= TMax) { S = "Team full (" $ string(List.Length) $ " / " $ string(TMax) $ ")"; Ink = RGBA(232,112,95,255); }
+ else if (List.Length > TeamSize(1 - Team)) { S = "More players than the other team"; Ink = cGold; }
+ else if (TMax > 0) { S = string(TMax - List.Length) $ " free slots"; Ink = RGBA(219,230,211,255); }
+ else { S = ""; }
+ if (S != "") DAR(C, FitA(S, BtnW + RM(4), 26, 1.0), BtnL + BtnW, RY, BtnT - RY, 26, Ink, 1.0);
  // bottom bar (Auto select / hint / Spectate) under the East band
  if (Team == 1 && TeamPage != None)
  {
