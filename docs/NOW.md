@@ -251,8 +251,8 @@ clan_tracker.py, stats_api.py, test-clans.py, launcher/tracker-ui.mjs / .css, si
 avatar-slot.mjs, AAO285UI. Status 23:55: (1) BUILT f27e219, deploy HELD: main's stats_api.py also has the in-game
 tab's undeployed 8aa098f, owner asked (DEVICE-LOG [PC] 12 Nov 23:55); (2) nothing to do (only a Clan Leader role);
 (3) DONE, origin = Primework-PL.
-13 Nov 00:30: owner "wgraj razem": files LIVE (f27e219, with main's stats_api.py), backend restart QUEUED on the VDS until 0
-players (a test player on Dev); log /root/safe-restart-clanlogo.log (DEVICE-LOG [PC] 13 Nov 00:30).
+12 Nov 22:25 (real clock; the times above in this entry run ~2 h ahead): owner "wgraj razem": files LIVE (f27e219, with main's stats_api.py), backend restart QUEUED on the VDS until 0
+players (a test player on Dev); log /root/safe-restart-clanlogo.log (DEVICE-LOG [PC] 12 Nov 22:25).
 **12 Nov ~21:25 (owner, in CURSOR, voice note): sound like on Windows XP.** "czy daloby sie przerobic dzwiek w tej
 wersji ... zeby dzialal tak samo jak na Windowsie XP ... X-Fi Fatality Pro, X-Fi Extreme Music, Audigy 2 ... kroki
 ... na Windows 10 / 11 cos jest zepsute, nie slysze przeciwnika tak jak trzeba ... zrob doglebny research: jakiego

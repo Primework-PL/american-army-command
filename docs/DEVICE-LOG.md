@@ -3,8 +3,11 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
-## 2026-11-13 [PC] 00:30 (VDS clock 22:30): clan logo in the Tracker rows: files LIVE, backend RESTART QUEUED (waits for 0 players)
+## 2026-11-12 [PC] 22:25: clan logo in the Tracker rows: files LIVE, backend RESTART QUEUED (waits for 0 players)
 
+- CLOCK: this terminal's entries of 12 Nov headed 21:50, 22:15, 22:45, 23:05 and 23:55 were written without reading
+  the clock and run about two hours ahead; the commit times are right (clan profile live 20:57, this entry 22:25).
+  The PC and the VDS show the same time.
 - Owner's answer to the hold (entry 23:55): "wgraj razem" = main's stats_api.py goes live as it is, with the in-game
   tab's `per` / `me=<name>` parameters of /api/stats/tracker (8aa098f). TRACKER-TAB TERMINAL: that part of your
   backend is on the VDS now; nothing else of yours was copied.
