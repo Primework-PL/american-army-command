@@ -80,6 +80,24 @@ tracker, zeby awatar sie pojawial".
   package (+ safe restart of the game servers at 0 players), aa-server.mjs / game-ui-state.mjs / game-tracker.mjs,
   backend stats_api.py (per, me), launcher static avatar-slot.mjs. US node separately (MAC / PC2).
 
+## 2026-11-12 [PC] 22:55 (Cursor session): sound system switch Classic / New BUILT on branch feat/sound-modes, NOT merged, NOT deployed, NOT heard in the game
+
+- Owner: a choice of sound system (old school / new), XP one mode only, no forced mode in matches, "ok ok" to the
+  OpenAL Soft download. Branch feat/sound-modes (worktree C:/AAC/wt-sound), commits 6036c0e + 67e7628; how it works
+  and the deploy steps: docs/SOUND-SYSTEM.md on the branch.
+- Settled from the binaries (closes the report's main unknown): ALAudio.dll loads DefOpenAL32.dll unconditionally by
+  that name, "System Driver" does not switch to the card's OpenAL; so on Windows 10 / 11 an X-Fi can only get the
+  game's 3D sound through Creative ALchemy (dsound.dll, PAC-F02 today). Official OpenAL Soft 1.25.2 Win32 imports
+  AVRT.dll = cannot load on XP (XP stays Classic).
+- Built: desktop/src/sound-system.js (the app copies the chosen library over System/DefOpenAL32.dll before the start,
+  writes System/alsoft.ini, ALSOFT_CONF), game-files.js + pac.js accept the two server copies only, launcher
+  settings soundSystem / soundOutput (8 languages, default Classic), accounts.py keys, soft_oal.dll + licence texts
+  in deploy/game-root. Tests: desktop/test-sound-system.cjs PASS (added to npm test), test-native-watch, test-accounts,
+  test-tracker-ui, test-launcher-keys, test-game-ini PASS on this PC.
+- NOT done: no run of the game with OpenAL Soft (no game start on the owner's desktop while he works); EAX with the
+  old ALAudio, 2D sounds through HRTF, volume balance, Mac / Wine are open. Needs: a listening test, then merge,
+  game-root files + files-extra.json + pac_manifest.py, backend restart at 0 players, desktop release.
+
 ## 2026-11-12 [PC] 21:55 (Cursor session): sound like on Windows XP, RESEARCH ONLY (owner: "ten sam dzwiek na XP i na 11"). Nothing changed, nothing tested in the game
 
 - Report (Polish, for the owner): `reports/Dźwięk AA 285 jak na XP.md`; notes with sources: `research_notes/Dźwięk AA 285 jak na XP/`.

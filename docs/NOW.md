@@ -258,7 +258,9 @@ C:/AAC/wt-sound, branch feat/sound-modes (the main tree belongs to the VS Code t
 soft_oal.dll + sha256; launcher Settings > Audio "Sound system" New / Classic (XP: Classic only, browser: none),
 the desktop app swaps System/DefOpenAL32.dll + writes UseEAX / Use3DSound before the game starts, PAC accepts the
 two known hashes, pinned alsoft.ini; 8 languages, tests. Deploy only on "wgraj" (needs the DLL in the VDS game
-root + manifest). Status: reading the launcher / PAC / file-sync code.
+root + manifest). Status 22:55: BUILT on feat/sound-modes (6036c0e + 67e7628), NOT merged, NOT deployed, NOT heard in
+the game (DEVICE-LOG [PC] 12 Nov 22:55, docs/SOUND-SYSTEM.md on the branch). Waits for the owner: a time when the PC
+is free for a first listening run (offline map, both modes), or his own test; then "wgraj".
 
 **12 Nov 21:05 (owner, in CURSOR): take the PC work over from the VS Code terminals into Cursor.** "przez przypadek
 odpalilem visual studio ... wszystkie prace, ktore sa obecnie wykonywane na Visual Studio, zebysmy mogli je przejac
