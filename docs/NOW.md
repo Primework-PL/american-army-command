@@ -271,6 +271,14 @@ AAO285UI), not touched from here. Status 20:50: BUILT, NOT deployed (251e02a, DE
 Overview / Members / Maps / Activity, launcher + site, 8 languages; pictures in
 C:/Users/Konrad/Downloads/AAO285-profil-klanu. Waits for the owner's look + "wgraj" (static files, no restart).
 
+**13 Nov (owner, after the first pictures): TRACKER tab, round 2.** "zeby to byl tracker i players i clans ... oraz
+PAC bans (anty cheat), zeby mozna bylo wyszukiwac. Ranks nie trzeba, mamy w help ... K/D w kolorach jak w trackerze
+(zielony / jasnozielony / pomaranczowy / czerwony / zloty) ... rozszerz kolumny tak jak tabela score ... profil w
+ukladzie 1:1 jak nasz oryginalny tracker (zakladki, awatar), styl ten sam co tu".
+Plan: (1) sub-tabs Players / Clans / PAC bans (anti-cheat), each with search and pages; (2) K/D colours by the
+site's own rule; (3) columns spread like the Score table; (4) profile laid out like the site's jacket (its tabs,
+avatar); pictures, no deploy. Status: reading the site's tracker (colours, jacket layout, clans, ban list, avatars).
+
 **13 Nov ~01:00 (owner): TRACKER tab inside the in-game menu.** "wbudowany profil trackera z lista rankingowa i
 przegladaniem wszystkich profili tak jak w oryginale ale dopasowane pod obecny design ... nowa zakladka TRACKER w
 zlotym przycisku na koncu zaraz po HELP ... wbudowany live ranking system polaczony z naszym trackerem".
