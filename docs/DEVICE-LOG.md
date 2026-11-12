@@ -3,6 +3,36 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-12 [PC] 13:25: logging part 1 (server side) built on feature/logging, not deployed
+
+- Owner decisions (12 Nov): A = retention 2 weeks (privacy policy unchanged), B = alerts to the existing
+  🚨│staff-alerts, C = step by step, server side first ("dobra jedziemy").
+- Branch `feature/logging` (cd33e99..405fb12), description in `docs/LOGGING.md` there:
+  - shared JSON Lines format + masking: `aaolog.py`, `aaolog.mjs`, `aaolog-node.mjs`, shared cases `aaolog-vectors.json`;
+  - backend (`serve-isolated.py`): `backend/request.log` (every API call: request id, session, account, duration),
+    `backend/security.log` (sign-ins ok / failed / limited / refused, 403s, every admin + staff action),
+    `backend/app.log` (start, stop, unhandled errors with stack trace; a 500 answer now carries `requestId`);
+  - game servers (`aa-server.mjs`, `server-events.mjs`, `server-control.mjs`): join / leave / identified, map, rounds,
+    chat, kicks, admin commands, tick drops, slow frames, crashes into `game-<id>/{app,chat,security}.log`; the text
+    lines in the journal are unchanged;
+  - session_id end to end: `launcher/aao-session.mjs` sends `X-AAO-Session` on every /api/ call; `/api/game/identity`
+    now also returns `session` + `accountId`, written by the game server at join;
+  - `logwatch.py` + unit `aac-logwatch`: Discord alerts (FATAL with ping of role `dev`, crashes, > 20 errors a minute,
+    units down / restarted), rate-limited;
+  - `deploy/vds/logging/`: logrotate (daily, 14 days), drop-ins `AAC_LOG_DIR=/var/log/aao285`, `install-logging.sh`
+    (restarts nothing).
+- Tests: 7 new test files in `npm test`, all PASS on the PC. test-security / test-login-code / test-regions /
+  test-tracker-ui / test-matchmaking-ui / test-offline-files fail on the PC before and after this work (Windows only:
+  socket reset on an unread body, no `python3`, CRLF); unchanged.
+- NOT tested: `aa-server.mjs` with a real game (no game root on the PC). Only its start-failure path ran locally
+  (server.start_failed + server.exit lines written). First real run = aac-dm-preview on the VDS, before pl1 / pl2.
+- Read-only VDS checks today: unit files, request counts (about 62,000 backend log lines a day, 38,000 of them
+  /api/region/report), discord.json key names. Nothing changed on the VDS.
+- Deploy only on "wgraj": code, `install-logging.sh`, then `aac-safe-restart aac-launcher --wait` at 0 players, then
+  `logwatch.py --test` and `systemctl enable --now aac-logwatch`. Not covered: US node (MAC / PC2), Dev Bots (own code
+  copy), the Discord bot's own lines.
+- Note: GitHub says the repository moved to `Primework-PL/american-army-command`; the old address still redirects.
+
 ## 2026-11-10 [COLLEAGUE] 22:50: new fourth device onboarded
 
 - Machine: Windows 11 Pro, hostname `Sexy`, user `Amir`, Acer Nitro AN515-57 (i5-11400H, 32 GB). Added to the

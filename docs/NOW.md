@@ -246,7 +246,9 @@ to him again, still open, no code yet.
 12 Nov 13:10: owner "dobra jedziemy" = C decided: step by step, server side first. PC starts PART 1 on branch
 feature/logging (plan steps 1-3 + 9: shared format + loggers + masking, server logs in /var/log/aao285 with logrotate
 14 days, session_id end to end, Discord alerts to staff-alerts). Deploy only on "wgraj", restart only at 0 players.
-Status: step 1 (format, aaolog.py / aaolog.mjs, masking + tests) started.
+Status 13:25: PART 1 BUILT on feature/logging (405fb12), NOT deployed, waits for the owner's "wgraj"
+(DEVICE-LOG [PC] 12 Nov 13:25, docs/LOGGING.md on the branch). Deploy needs one aac-safe-restart of aac-launcher at
+0 players. Next after that: part 2 (players' side: browser ring buffer, Windows launcher + helper, XP Classic, Send logs).
 
 **US node (for MAC / PC2, PC has no key):** staff auto-admin (AAC_STAFF_AUTO_ADMIN=1 in us1..us3 env) + map vote / countdown
 (aa-server.mjs, server-control.mjs, map-vote.mjs from main) are not on the US node yet.
