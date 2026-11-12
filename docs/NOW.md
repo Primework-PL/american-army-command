@@ -252,7 +252,7 @@ avatar-slot.mjs, AAO285UI. Status 23:55: (1) BUILT f27e219, deploy HELD: main's 
 tab's undeployed 8aa098f, owner asked (DEVICE-LOG [PC] 12 Nov 23:55); (2) nothing to do (only a Clan Leader role);
 (3) DONE, origin = Primework-PL.
 12 Nov 22:25 (real clock; the times above in this entry run ~2 h ahead): owner "wgraj razem": files LIVE (f27e219, with main's stats_api.py), backend restart QUEUED on the VDS until 0
-players (a test player on Dev); log /root/safe-restart-clanlogo.log (DEVICE-LOG [PC] 12 Nov 22:25).
+players (a test player on Dev); DONE 22:27, all LIVE (DEVICE-LOG [PC] 12 Nov 22:29); log /root/safe-restart-clanlogo.log (DEVICE-LOG [PC] 12 Nov 22:25).
 **12 Nov ~21:25 (owner, in CURSOR, voice note): sound like on Windows XP.** "czy daloby sie przerobic dzwiek w tej
 wersji ... zeby dzialal tak samo jak na Windowsie XP ... X-Fi Fatality Pro, X-Fi Extreme Music, Audigy 2 ... kroki
 ... na Windows 10 / 11 cos jest zepsute, nie slysze przeciwnika tak jak trzeba ... zrob doglebny research: jakiego

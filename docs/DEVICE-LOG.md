@@ -3,6 +3,18 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-12 [PC] 22:29: clan logo in the Tracker rows LIVE (the queued restart ran 22:27)
+
+- /root/safe-restart-clanlogo.log: the servers were empty at about 22:26, aac-launcher restarted, dm-preview / pl1 /
+  pl2 listed again, devbots restarted by the script, aac-pingtest restarted after it; restart_exit=0, no traceback.
+  aac-score-preview ("Dev") was not running any more when the restart fired (its terminal had stopped it), so it was
+  not started again.
+- Live now: every row of /api/stats/clans has `logo` (null for *PDS* and WPi: no clan has uploaded one yet), the
+  jacket's `clan` object carries it, aao285.gg/tracker loads the new tracker.js / tracker-ui. With no uploaded
+  avatar there is nothing new to see yet: the first clan that uploads one shows it in the clan rows and on its
+  members' jackets.
+- Nothing open from this terminal's clan work except the owner's own look as a leader (Clan settings, upload, tag).
+
 ## 2026-11-13 [PC]: TRACKER tab, rounds 3-4: no PAC list, clan logos + banners, default banners, tidier ID card. Built, tried on the test server, PUSHED for the owner's home PC, NOT deployed
 
 Owner: "wywal z tabeli ten pac anticheat; klany tez musza miec swoje avatary i bannery" then "zrob jakis domyslny
