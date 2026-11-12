@@ -235,6 +235,17 @@ ranking clan column) - PC please check.
 
 ## PC
 
+**12 Nov ~21:25 (owner, in CURSOR, voice note): sound like on Windows XP.** "czy daloby sie przerobic dzwiek w tej
+wersji ... zeby dzialal tak samo jak na Windowsie XP ... X-Fi Fatality Pro, X-Fi Extreme Music, Audigy 2 ... kroki
+... na Windows 10 / 11 cos jest zepsute, nie slysze przeciwnika tak jak trzeba ... zrob doglebny research: jakiego
+silnika dzwiekowego uzywaly wczesniejsze wersje, dlaczego sa emulowane przez nowy system, jak gracze sobie radzili
+(fora, aa25 / Assist), czy w innych grach ktos sie za to bral ... zeby gra miala jeden rdzen dzwiekowy, ten sam
+dzwiek na XP i na 11". Plan: RESEARCH ONLY, no code, no deploy: (1) what the game itself uses (ArmyOps.ini audio
+section, ALAudio / OpenAL / EAX files in the game root, what our launcher and the browser engine do with sound);
+(2) web research: XP DirectSound3D hardware path vs Vista+ (no hardware DirectSound, software mixer), Creative
+ALchemy, OpenAL Soft / HRTF, DSOAL, what AA / Assist players wrote, other old games; (3) report with options and a
+recommendation to the owner. Status: started.
+
 **12 Nov 21:05 (owner, in CURSOR): take the PC work over from the VS Code terminals into Cursor.** "przez przypadek
 odpalilem visual studio ... wszystkie prace, ktore sa obecnie wykonywane na Visual Studio, zebysmy mogli je przejac
 tutaj do kursora. Przede wszystkim przebudowa trackera wewnatrz gry ... profil trackera klanowego ... nowy system
