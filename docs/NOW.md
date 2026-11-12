@@ -235,6 +235,15 @@ ranking clan column) - PC please check.
 
 ## PC
 
+**12 Nov ~13:45 (owner, voice note): map vote rework.** "nie wiem czy on dziala, nie mialem dwoch graczy ... kto wpisze
+maplist, zeby ta wiadomosc nie wyswietlala sie nikomu na czacie ... anonimowosc przy glosowaniu ... lista jedna mapa
+pod druga, od nowego wiersza, nie obok siebie ... jak sie nie zmiesci, cyferka zeby przejsc dalej ... moze nie na
+czacie, tylko w konsoli (tylda): maplist w konsoli, potem votemap z liczba ... chce miec to ladnie ulozone w listach".
+(He mentioned a screenshot; none arrived.) Plan: (1) read map-vote.mjs + the chat hook + what the AAO285UI package can
+do (private message to one player, console command reaching the server); (2) check the vote logic itself with a
+two-player test; (3) design: maplist / votemap / yes private to the player, list one map per line with pages;
+(4) build, test, deploy on "wgraj". Status: reading the code.
+
 **10 Nov ~23:10 (owner): logging system for AAO285, taken over from COLLEAGUE on the owner's word ("Stop his plan,
 continue only for me").** Task = the owner's message.txt: shared JSON Lines format, session_id end to end, native
 Windows/XP + launcher logs in %LOCALAPPDATA%\AAO285\logs, browser IndexedDB ring buffer, Send logs + crash report with
