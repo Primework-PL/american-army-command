@@ -54,12 +54,18 @@ var byte Streak[64];
 var bool bCoop;
 var int AIAlive, AIDown, ObjDone, ObjTotal;
 var string CoopObj[4];
+// Real ping (owner, 12 Nov 2026): milliseconds + 1 per player slot (0 = not measured), read by the SERVER once a second
+// from the player's connection (native GETPING) and shown by AAOScore in every row, the player's own included. The
+// engine's PlayerReplicationInfo.Ping is one byte with two writers: the owning client puts milliseconds in it, the
+// server milliseconds / 4, so a player never saw for himself what the others saw (DEVICE-LOG [PC] 12 Nov 20:30).
+var int PingMs[64];
+var float NextPing;
 
 replication
 {
  reliable if (Role == ROLE_Authority)
   Players, Events, LastEvent, ServerClock, bFreeForAll, TeamMax, SpeakIds, InfoRows, Streak,
-  bCoop, AIAlive, AIDown, ObjDone, ObjTotal, CoopObj;
+  bCoop, AIAlive, AIDown, ObjDone, ObjTotal, CoopObj, PingMs;
 }
 
 // Register the Score panel from the replicated package, including original native clients.
@@ -81,8 +87,10 @@ function Timer()
 {
  local PlayerController PC;
  local int I, J, K, D;
+ local bool bPing;
  if (Role != ROLE_Authority) return;
  if (Level.Game != None) TeamMax = Max(1, Level.Game.MaxPlayers / 2);
+ if (Level.TimeSeconds >= NextPing || NextPing > Level.TimeSeconds + 2.0) { bPing = true; NextPing = Level.TimeSeconds + 1.0; }
  foreach DynamicActors(class'PlayerController', PC)
  {
   if (PC.PlayerReplicationInfo == None || I >= 64) continue;
@@ -94,10 +102,26 @@ function Timer()
    K = STS2_PlayerStatsInfo(Level.Game.Stats.PlayerStats[J]).Kills;
    D = STS2_PlayerStatsInfo(Level.Game.Stats.PlayerStats[J]).Deaths;
   }
+  // a slot that changes hands is measured at once: it must never show the previous player's ping
+  if (bPing || Players[I].PRI != PC.PlayerReplicationInfo) PingMs[I] = MeasurePing(PC);
   UpdatePlayer(I, PC.PlayerReplicationInfo, K, D);
   I++;
  }
- while (I < 64) { UpdatePlayer(I, None, -1, -1); I++; }
+ while (I < 64) { PingMs[I] = 0; UpdatePlayer(I, None, -1, -1); I++; }
+}
+// Milliseconds + 1 from the connection's own statistics, 0 when the engine gives no number (no connection yet).
+function int MeasurePing(PlayerController PC)
+{
+ local string S;
+ if (PC == None || PC.Player == None) return 0;
+ S = PC.ConsoleCommand("GETPING");
+ if (S == "" || S != string(int(S)) || int(S) < 0) return 0;
+ return Min(int(S), 9998) + 1;
+}
+simulated function int GetPing(int Slot)
+{
+ if (Slot < 0 || Slot >= 64) return -1;
+ return PingMs[Slot] - 1;
 }
 
 function UpdatePlayer(int Slot, PlayerReplicationInfo P, int K, int D)
