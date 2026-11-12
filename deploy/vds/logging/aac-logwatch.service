@@ -1,0 +1,25 @@
+# /etc/systemd/system/aac-logwatch.service (docs/LOGGING.md): Discord alerts to staff-alerts from the logs and the
+# unit states. Reads only; a process of its own so it also sees the backend going down.
+[Unit]
+Description=AAO285 log watcher (Discord alerts to staff-alerts)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=aac
+Group=aac
+WorkingDirectory=/opt/aac/repo/work/input-probe
+Environment=AAC_LOG_DIR=/var/log/aao285
+Environment=AAC_DISCORD_JSON=/opt/aac/repo/outputs/discord.json
+Environment=AAC_WATCH_UNITS=aac-launcher,aac-game@pl1,aac-game@pl2,aac-dm-preview,aac-voice,aac-discord-bot
+Environment=AAC_ALERTS_PING_ROLE=dev
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/usr/bin/python3 logwatch.py
+Restart=always
+RestartSec=10
+NoNewPrivileges=yes
+ProtectSystem=full
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target
