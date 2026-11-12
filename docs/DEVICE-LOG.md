@@ -47,6 +47,22 @@ tracker, zeby awatar sie pojawial".
   package (+ safe restart of the game servers at 0 players), aa-server.mjs / game-ui-state.mjs / game-tracker.mjs,
   backend stats_api.py (per, me), launcher static avatar-slot.mjs. US node separately (MAC / PC2).
 
+## 2026-11-12 [PC] 21:55 (Cursor session): sound like on Windows XP, RESEARCH ONLY (owner: "ten sam dzwiek na XP i na 11"). Nothing changed, nothing tested in the game
+
+- Report (Polish, for the owner): `reports/Dźwięk AA 285 jak na XP.md`; notes with sources: `research_notes/Dźwięk AA 285 jak na XP/`.
+- Read from our game files (VDS game root): AudioDevice = ALAudio.ALAudioSubsystem; the only OpenAL library shipped is
+  `System/DefOpenAL32.dll` = Creative "DS3D Wrapper Implementation" 0.99 (OpenAL 1.0 on DirectSound3D / DirectSound /
+  MMSYSTEM, EAX 1-3). Defaults UseDefaultDriver=True, UseEAX=False, Use3DSound=False, Channels=32. Launchers write only
+  volumes (+ UseVoIP=False). PAC: replaced DefOpenAL32.dll = PAC-F01, any added DLL in System = PAC-F02.
+- Explanation (sources + inference, not measured): on XP the wrapper reached the card's hardware DirectSound3D (X-Fi does
+  3D, EAX, CMSS-3D per voice); Vista removed that layer, so on 10 / 11 the same DLL gets software DirectSound, no EAX.
+- Recommendation: one pinned OpenAL Soft build shipped officially as System/DefOpenAL32.dll + pinned alsoft.ini, hash in
+  PAC, launcher writes UseEAX / Use3DSound; browser engine (own JS OpenAL on Web Audio, HRTF, no reverb) as stage 2.
+- Not known: whether this ALAudio.dll ever loads the system OpenAL32.dll ("System Driver" box); whether a current
+  OpenAL Soft runs on XP; whether the old ALAudio enables EAX on it; 2D sounds through HRTF (openal-soft issue 837);
+  LGPL vs PAC lock. aao25.com forum, PCGamingWiki, web.archive.org refused automated reading (search summaries only).
+- Next = the owner's six tests in the report (first: ArmyOps.log + loaded DLL list on his XP and Windows 11 machines).
+
 ## 2026-11-12 [PC] 23:05 (VDS clock 21:00): clan profile LIVE (owner: "tak jest jedziemy z tym robimy to")
 
 - Deployed main 7090122 = the clan commits 251e02a, a12886f, 64ae930, f6af7b6: new clan profile (jacket look, tabs),

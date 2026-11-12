@@ -244,7 +244,8 @@ dzwiek na XP i na 11". Plan: RESEARCH ONLY, no code, no deploy: (1) what the gam
 section, ALAudio / OpenAL / EAX files in the game root, what our launcher and the browser engine do with sound);
 (2) web research: XP DirectSound3D hardware path vs Vista+ (no hardware DirectSound, software mixer), Creative
 ALchemy, OpenAL Soft / HRTF, DSOAL, what AA / Assist players wrote, other old games; (3) report with options and a
-recommendation to the owner. Status: started.
+recommendation to the owner. Status 21:55: research DONE (DEVICE-LOG [PC] 12 Nov 21:55, report
+`reports/Dźwięk AA 285 jak na XP.md`). Waits for the owner: read it, then test 1 (ArmyOps.log + loaded DLLs on XP and 11).
 
 **12 Nov 21:05 (owner, in CURSOR): take the PC work over from the VS Code terminals into Cursor.** "przez przypadek
 odpalilem visual studio ... wszystkie prace, ktore sa obecnie wykonywane na Visual Studio, zebysmy mogli je przejac
