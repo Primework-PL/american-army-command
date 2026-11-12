@@ -65,7 +65,7 @@ export function initClans(x){
   dialog({title:t('clCreate'),sub:t('clCreateSub'),body:[prev,field(t('clTag'),tag),el('p','hint cl-rule',t('clTagRule')),field(t('clName'),name),el('p','hint cl-rule',t('clNameRule')),field(t('clDescription'),desc),field(t('clJoining'),open)],
    confirm:t('clCreate'),onSubmit:async()=>{const r=await api('clans/create',{tag:tag.value.trim(),name:name.value,description:desc.value,open:open.value==='open'});
     toast(t('clCreated',{c:'['+r.tag+'] '+r.name}));await refresh();await x.refreshMe?.();go('#/clan/'+encodeURIComponent(r.tag));}});}
- const joinPick=isOpen=>x.segPick('open',[['request',t('clByRequest')],['open',t('clOpenJoin')]],isOpen?'open':'request');
+ const joinPick=isOpen=>{const p=x.segPick('open',[['request',t('clByRequest')],['open',t('clOpenJoin')]],isOpen?'open':'request');p.classList.add('cp-seg2');return p;};   // two equal halves
 
  function inviteDialog(prefill=''){const inp=el('input','input s');inp.name='player';inp.maxLength=19;inp.value=prefill;inp.autocomplete='off';inp.placeholder=t('clPlayerName');
   dialog({title:t('clInviteTitle',{c:tagText(mine.clan)}),sub:t('clInviteSub'),body:[field(t('clPlayerName'),inp)],confirm:t('clInvite'),
@@ -159,7 +159,7 @@ export function initClans(x){
   else if(x.playUrl){const a=el('a','btn btn-primary btn-small',t(c.open?'clJoin':'clRequestJoin'));a.href=x.playUrl(c.tag);acts.appendChild(a);}
   {const url=live?location.origin+location.pathname+'#/clan/'+encodeURIComponent(c.tag):location.origin+'/tracker/clan/'+encodeURIComponent(c.tag);
    // Share: an icon next to the main button (owner); the link is copied, the icon turns into a green tick for 2 s
-   const share=el('button','btn btn-outline icon-btn icon-only cp-share');share.type='button';const lab=i18nEl('span','','share');share.append(ico(IC.share),lab);share.title=t('share');share.setAttribute('aria-label',t('share'));
+   const share=el('button','btn btn-outline icon-btn icon-only cp-sharebtn');share.type='button';const lab=i18nEl('span','','share');share.append(ico(IC.share),lab);share.title=t('share');share.setAttribute('aria-label',t('share'));
    share.onclick=async()=>{try{await navigator.clipboard.writeText(url);}catch{return;}share.classList.add('on');share.replaceChildren(ico(IC.check),lab);share.title=t('copied');if(live)toast(t('copied'));
     setTimeout(()=>{share.classList.remove('on');share.replaceChildren(ico(IC.share),lab);share.title=t('share');},2000);};acts.appendChild(share);}
   if(more.length===1){const [k,fn,danger]=more[0];const b=el('button','btn btn-outline'+(danger?' cl-leave':''),t(k));b.type='button';b.onclick=fn;acts.appendChild(b);}
@@ -267,16 +267,20 @@ export function initClans(x){
  // the page behind the window is redrawn; Remove takes it off again. No Discord field: one Discord for everyone.
  async function cutImage(file,w,h,limit){const img=await createImageBitmap(file);const cv=document.createElement('canvas');cv.width=w;cv.height=h;const s=Math.min(img.width/w,img.height/h),sw=w*s,sh=h*s;
   cv.getContext('2d').drawImage(img,(img.width-sw)/2,(img.height-sh)/2,sw,sh,0,0,w,h);let out='';for(const q of [.86,.76,.66,.5]){out=cv.toDataURL('image/jpeg',q);if(out.length<=limit*4/3)break;}return out;}
- function imageRow(c,kind,w,h,limit,labelKey,hintKey){const row=el('div','cp-imgrow'),prev=el('span','cp-imgprev '+kind),col=el('div','cp-imgcol'),btns=el('div','cp-imgbtns');
-  const pick=el('input');pick.type='file';pick.accept='image/png,image/jpeg,image/webp';pick.hidden=true;
-  const ch=el('button','btn btn-outline btn-small',t('clImgChange')),rm=el('button','btn btn-ghost btn-small',t('clImgRemove'));ch.type=rm.type='button';
-  const paint=v=>{prev.style.backgroundImage=v?'url("'+v+'")':'';prev.textContent=v||kind!=='logo'?'':c.tag;rm.disabled=!v;};paint(c[kind]);
-  const send=async v=>{ch.disabled=true;try{await api('clans/'+kind,{[kind]:v});c[kind]=v;paint(v);toast(t('saved'));x.renderRoute();}catch(err){toast(err.message);}ch.disabled=false;};
-  ch.onclick=()=>pick.click();rm.onclick=()=>send(null);
-  pick.onchange=async()=>{const f=pick.files[0];pick.value='';if(!f)return;let v;try{v=await cutImage(f,w,h,limit);}catch{return toast(t('clImgBad'));}send(v);};
-  btns.append(ch,rm,pick);col.append(el('span','label',t(labelKey)),btns,el('span','hint cp-imghint',t(hintKey)));row.append(prev,col);return row;}
+ // Pictures block (owner, 12 Nov: "wyrownaj te clan settings"): one preview drawn like the profile's head (banner with the
+ // avatar over its lower left corner), under it two equal columns: label, Change / Remove, the recommended size.
+ function mediaBlock(c){const box=el('div','cp-media'),stage=el('div','cp-media-stage'),ban=el('span','cp-media-ban'),av=el('span','cp-media-av mono'),cols=el('div','cp-media-cols'),rms={};stage.append(ban,av);
+  const paint=()=>{ban.style.backgroundImage=c.banner?'url("'+c.banner+'")':'';av.style.backgroundImage=c.logo?'url("'+c.logo+'")':'';av.textContent=c.logo?'':c.tag;for(const k in rms)rms[k].disabled=!c[k];};
+  for(const [kind,w,h,limit,labelKey,hintKey] of [['logo',512,512,200*1024,'clLogo','clLogoHint'],['banner',1200,300,400*1024,'clBanner','clBannerHint']]){
+   const col=el('div','cp-imgcol'),btns=el('div','cp-imgbtns'),pick=el('input');pick.type='file';pick.accept='image/png,image/jpeg,image/webp';pick.hidden=true;
+   const ch=el('button','btn btn-outline',t('clImgChange')),rm=el('button','btn btn-outline cp-rm',t('clImgRemove'));ch.type=rm.type='button';rms[kind]=rm;
+   const send=async v=>{ch.disabled=true;try{await api('clans/'+kind,{[kind]:v});c[kind]=v;paint();toast(t('saved'));x.renderRoute();}catch(err){toast(err.message);}ch.disabled=false;};
+   ch.onclick=()=>pick.click();rm.onclick=()=>send(null);
+   pick.onchange=async()=>{const f=pick.files[0];pick.value='';if(!f)return;let v;try{v=await cutImage(f,w,h,limit);}catch{return toast(t('clImgBad'));}send(v);};
+   btns.append(ch,rm,pick);col.append(el('span','label',t(labelKey)),btns,el('p','hint cp-imghint',t(hintKey)));cols.appendChild(col);}
+  paint();box.append(stage,cols);return box;}
  function settingsDialog(c){const desc=el('textarea','input');desc.maxLength=500;desc.rows=4;desc.value=c.description||'';desc.placeholder=t('clDescPh');const open=joinPick(c.open);
-  dialog({title:t('clSettings'),sub:tagText(c)+' '+c.name,body:[imageRow(c,'logo',512,512,200*1024,'clLogo','clLogoHint'),imageRow(c,'banner',1200,300,400*1024,'clBanner','clBannerHint'),field(t('clDescription'),desc),field(t('clJoining'),open)],confirm:t('save'),
+  dialog({title:t('clSettings'),sub:tagText(c)+' '+c.name,body:[mediaBlock(c),field(t('clDescription'),desc),field(t('clJoining'),open)],confirm:t('save'),
    onSubmit:async()=>{await api('clans/settings',{description:desc.value,open:open.value==='open'});toast(t('saved'));x.renderRoute();}});}
  function staffDialog(c){const name=el('input','input s');name.value=c.name;name.maxLength=32;const tg=el('input','input s');tg.value=c.tag;tg.maxLength=6;
   const reason=el('input','input s');reason.maxLength=300;reason.placeholder=t('reasonDetails');const what=x.segPick('what',[['rename',t('clRename')],['images',t('clRemoveImages')],['disband',t('clDisband')]],'rename');
