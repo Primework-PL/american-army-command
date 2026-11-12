@@ -261,6 +261,10 @@ two known hashes, pinned alsoft.ini; 8 languages, tests. Deploy only on "wgraj" 
 root + manifest). Status 22:55: BUILT on feat/sound-modes (6036c0e + 67e7628), NOT merged, NOT deployed, NOT heard in
 the game (DEVICE-LOG [PC] 12 Nov 22:55, docs/SOUND-SYSTEM.md on the branch). Waits for the owner: a time when the PC
 is free for a first listening run (offline map, both modes), or his own test; then "wgraj".
+~23:05 owner: "jest wolny dawaj robimy testy". Plan: on this PC's installed game, offline map only (no server, no
+PAC): backup System/DefOpenAL32.dll, start once Classic and once with soft_oal.dll + alsoft.ini + Use3DSound / UseEAX
+(helper aao285-run.exe as the app does, ALSOFT_LOGFILE), read ArmyOps.log + the OpenAL Soft log, close, restore the
+original file and ini. No input injection. Status: running.
 
 **12 Nov 21:05 (owner, in CURSOR): take the PC work over from the VS Code terminals into Cursor.** "przez przypadek
 odpalilem visual studio ... wszystkie prace, ktore sa obecnie wykonywane na Visual Studio, zebysmy mogli je przejac
