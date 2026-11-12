@@ -94,6 +94,8 @@ var float THitL[48], THitT[48], THitR[48], THitB[48];
 var int THitAct[48], THitN;
 var float TrkSearchL, TrkSearchT, TrkSearchW, TrkSearchH;
 var string TrkPeriodName[3], TrkModeName[3], TrkModeSub[3], TrkTabName[7], TrkTabKey[7];
+// pictures next to avatars (AAOPicture): 0 a clan's logo, 1 a banner (clan or player), 2..21 the logos of the clan rows
+var AAOPicture Pics[22];
 // the table being drawn: column edges, weights and captions (TrkLayout / TrkHeadRow)
 var float TCX[12], TCW[12], TCWt[12];
 var string TCName[12];
@@ -3800,11 +3802,11 @@ function DrawTrkList(Canvas C, float X, float Y, float W, float H)
  BH = RM(1.7); if (bH820) BH = RM(1.5);
  TY += RM(0.55);
  BX = X + RM(0.9);
- for (I = 0; I < 3; I++)
+ // Players / Clans (owner 13 Nov: the PAC search is not in the list; a jacket keeps its Anti-cheat tab)
+ for (I = 0; I < 2; I++)
  {
   K = 0; if (I == TrkMode) K = 1;
-  S = TrkModeName[I]; if (bW1100 && I == 2) S = "PAC";
-  BX += TrkBtn(C, BX, TY, BH, S, K, 13 + I) + 1;
+  BX += TrkBtn(C, BX, TY, BH, TrkModeName[I], K, 13 + I) + 1;
  }
  BX += RM(0.9);
  if (TrkMode != 2)
@@ -3910,6 +3912,8 @@ function DrawTrkList(Canvas C, float X, float Y, float W, float H)
    TCell(C, string(Place), 0, TY, RH, 24, Ink);
    TCell(C, "[" $ R[1] $ "]", 1, TY, RH, 23, cGold, 1.05);
    NameX = TCX[2] + RM(0.8); NameW = TCW[2] - RM(1.4);
+   // the clan's own logo (when it has one), then the flag
+   if (Pic(2 + I).Draw(C, 1, R[1], NameX, TY + (RH - FMin(RM(1.5), RH - 4)) / 2, FMin(RM(1.5), RH - 4), FMin(RM(1.5), RH - 4))) { NameX += RM(2.0); NameW -= RM(2.0); }
    if (class'AAOFlags'.static.Draw(C, R[3], NameX, TY + (RH - RM(0.8)) / 2, 255, RM(1.15), RM(0.8))) { NameX += RM(1.6); NameW -= RM(1.6); }
    DAC(C, FitA(R[2], NameW, 23, 1.05), NameX, TY, RH, 23, cText, 1.05);
    TCell(C, R[4], 3, TY, RH, 24, RGBA(219,230,211,255));
@@ -3943,6 +3947,12 @@ function TrkTile(Canvas C, float X, float Y, float W, float H, string Value, str
  DAC(C, FitA(Value, W - RM(1.2), 31, 1.0), X + RM(0.7), Y + H * 0.08, H * 0.56, 31, Ink, 1.0);
  DAC(C, Caps(Label), X + RM(0.7), Y + H * 0.60, H * 0.32, 22, RGBA(143,169,136,255), 0.95, 0.1);
 }
+// a small caption with its value under... beside it: "IN SERVICE SINCE  2023-08-06"
+function TrkFact(Canvas C, string Label, string Value, float X, float Y, float H)
+{
+ DAC(C, Caps(Label), X, Y, H * 0.42, 22, RGBA(143,169,136,255), 0.85, 0.1);
+ DAC(C, Value, X, Y + H * 0.40, H * 0.6, 23, RGBA(232,238,224,255), 0.98);
+}
 function float TrkTag(Canvas C, string Label, float X, float Y, float H, color Ink)
 {
  local float W, BH;
@@ -3972,8 +3982,7 @@ function DrawTrkProfile(Canvas C, float X, float Y, float W, float H)
  class'AAOChrome'.static.Draw(C, 19, X, Y, W, H);
  TrkSplit(TrkHead, V);
  bHead = V[0] == "P" && V[1] ~= TrkName;
- S = ""; if (bHead) S = V[7];
- TY = Y + StripA(C, X, Y, W, "Personnel jacket", TrkName, S, cGold);
+ TY = Y + StripA(C, X, Y, W, "Personnel jacket", TrkName, "", cGold);
  BH = RM(1.7); if (bH820) BH = RM(1.5);
  TY += RM(0.55);
  TrkBtn(C, X + RM(0.9), TY, BH, "< Back", 0, 30);
@@ -3986,6 +3995,9 @@ function DrawTrkProfile(Canvas C, float X, float Y, float W, float H)
  // --- ID card ---
  CH = RM(6.6); if (bH820) CH = RM(5.4);
  TileA(C, IX, TY, IW, CH);
+ // the player's own banner (Edit profile > Profile banner) behind the left part of the card, under a dark wash
+ if (Pic(1).Draw(C, 3, V[1], IX + 1, TY + 1, IW * 0.56 - RM(0.9), CH - 2)) SolidA(C, IX + 1, TY + 1, IW * 0.56 - RM(0.9), CH - 2, RGBA(6,10,9,150));
+ else Pic(1).DrawDefaultBanner(C, 0, IX + 1, TY + 1, IW * 0.56 - RM(0.9), CH - 2);
  AvS = CH - RM(1.2); AX = IX + RM(0.6);
  Avatars().DrawName(C, V[1], AX, TY + RM(0.6), AvS);
  OutlineA(C, AX, TY + RM(0.6), AvS, AvS, RGBA(106,104,78,255));
@@ -4001,15 +4013,23 @@ function DrawTrkProfile(Canvas C, float X, float Y, float W, float H)
  if (V[8] == "1") BX += TrkTag(C, "VIP", BX, LY, LH, cGold);
  if (V[6] != "") { TrkHit(BX, LY, WA("[" $ V[6] $ "]", 22, 1.0, 0.1) + RM(0.9), LH, 32); BX += TrkTag(C, "[" $ V[6] $ "]", BX, LY, LH, RGBA(168,198,156,255)); }
  LY += LH;
+ // status, then the country with its flag; a ban in red after them
  TrkStatusC(C, St, NX + (WA("OFFLINE", 22, 0.95, 0.1) + RM(0.85)) / 2, LY, LH);
+ BX = NX + RM(5.8);
  S = class'AAOFlags'.static.CountryName(V[2]);
- if (S != "") S = S $ "     ";
- S = S $ "Last seen: " $ V[12] $ "     In service since: " $ V[11];
- if (int(V[10]) > 0) S = S $ "     Country place: #" $ Thou(int(V[10]));
- DAC(C, FitA(S, IX + IW * 0.56 - RM(1.8) - NX - RM(5.6), 23, 0.95), NX + RM(5.6), LY, LH, 23, RGBA(207,220,198,255), 0.95);
+ if (S != "")
+ {
+  if (class'AAOFlags'.static.Draw(C, V[2], BX, LY + (LH - RM(0.85)) / 2, 255, RM(1.25), RM(0.85))) BX += RM(1.7);
+  DAC(C, S, BX, LY, LH, 23, RGBA(219,230,211,255), 0.98);
+  BX += WA(S, 23, 0.98) + RM(1.2);
+ }
+ if (V[16] != "") { SolidA(C, BX, LY + (LH - RM(1.3)) / 2, WA(Caps(V[16]), 22, 1.0, 0.1) + RM(1.0), RM(1.3), RGBA(229,83,75,50)); DAC(C, Caps(V[16]), BX + RM(0.5), LY, LH, 22, RGBA(255,138,128,255), 1.0, 0.1); }
  LY += LH;
- if (V[16] != "") { SolidA(C, NX, LY + (LH - RM(1.3)) / 2, WA(Caps(V[16]), 22, 1.0, 0.1) + RM(1.0), RM(1.3), RGBA(229,83,75,50)); DAC(C, Caps(V[16]), NX + RM(0.5), LY, LH, 22, RGBA(255,138,128,255), 1.0, 0.1); }
- else DAC(C, "SERVICE NO. " $ V[7], NX, LY, LH, 22, RGBA(143,169,136,255), 0.95, 0.1);
+ // facts in columns of one width: label, value (last seen only for somebody who is offline)
+ BX = NX; TW = RM(12.5); if (bW1100) TW = RM(9.5);
+ TrkFact(C, "In service since", V[11], BX, LY, LH); BX += TW;
+ if (int(V[10]) > 0) { TrkFact(C, "Country place", "#" $ Thou(int(V[10])), BX, LY, LH); BX += TW; }
+ if (St == 0 && V[12] != "" && V[12] != "-") TrkFact(C, "Last seen", V[12], BX, LY, LH);
  // --- honor strip (right half of the card): rank and "Honor N", the bar from this level to the next ---
  HX = IX + IW * 0.56; HW = IX + IW - RM(0.9) - HX;
  SolidA(C, HX - RM(0.9), TY + RM(0.6), 1, CH - RM(1.2), RGBA(106,104,78,160));
@@ -4331,7 +4351,7 @@ function DrawTrkClan(Canvas C, float X, float Y, float W, float H)
 {
  local string V[20], R[20], S;
  local int I, N, K, D, Pages, Kind, Honor;
- local float TY, BH, IX, IW, CH, G, TW, BX, HH, RH, NameX, NameW;
+ local float TY, BH, IX, IW, CH, G, TW, BX, HH, RH, NameX, NameW, HW, LS;
  local bool bHead;
  local color Ink;
  class'AAOChrome'.static.Draw(C, 19, X, Y, W, H);
@@ -4362,25 +4382,38 @@ function DrawTrkClan(Canvas C, float X, float Y, float W, float H)
  }
  TY += BH + RM(0.55);
  if (!bHead) { TileA(C, IX, TY, IW, Y + H - RM(0.7) - TY); TrkMessage(C, IX, TY, IW, Y + H - RM(0.7) - TY); return; }
- // head card: tag and name, then six tiles
- CH = RM(4.4); if (bH820) CH = RM(3.6);
+ // head: the clan's banner (under a dark wash) with its logo, tag and name on it; six tiles in two rows beside it
+ CH = RM(7.6); if (bH820) CH = RM(6.0);
  G = RM(0.6);
- TileA(C, IX, TY, IW * 0.34, CH);
- DA(C, "[" $ V[1] $ "]", IX + RM(0.9), TY + RM(0.5), 21, cGold, 1.0);
- DAC(C, FitA(V[2], IW * 0.34 - RM(2.6) - WA("[" $ V[1] $ "]", 21, 1.0), 23, 1.1), IX + RM(1.7) + WA("[" $ V[1] $ "]", 21, 1.0), TY + RM(0.5), LHA(21), 23, cText, 1.1);
- BX = IX + RM(0.9);
- if (class'AAOFlags'.static.Draw(C, V[3], BX, TY + CH - RM(1.5), 255, RM(1.3), RM(0.9))) BX += RM(1.7);
+ HW = IW * 0.52;
+ TileA(C, IX, TY, HW, CH);
+ if (Pic(1).Draw(C, 2, V[1], IX + 1, TY + 1, HW - 2, CH - 2)) SolidA(C, IX + 1, TY + 1, HW - 2, CH - 2, RGBA(6,10,9,140));
+ else Pic(1).DrawDefaultBanner(C, 1, IX + 1, TY + 1, HW - 2, CH - 2);
+ LS = CH - RM(1.4);
+ // logo, or the tag in a box when the clan has none
+ if (!Pic(0).Draw(C, 1, V[1], IX + RM(0.7), TY + RM(0.7), LS, LS))
+ {
+  SolidA(C, IX + RM(0.7), TY + RM(0.7), LS, LS, RGBA(30,53,48,255));
+  S = V[1]; if (Len(S) > 4) S = Left(S, 4);
+  DAC(C, S, IX + RM(0.7) + (LS - WA(S, 21, 0.9)) / 2, TY + RM(0.7), LS, 21, cGold, 0.9);
+ }
+ OutlineA(C, IX + RM(0.7), TY + RM(0.7), LS, LS, RGBA(106,104,78,255));
+ class'AAOFlags'.static.Draw(C, V[3], IX + RM(0.7) + LS - RM(1.7), TY + RM(0.7) + LS - RM(1.15), 255, RM(1.7), RM(1.15));
+ BX = IX + RM(0.7) + LS + RM(1.0);
+ DA(C, "[" $ V[1] $ "]", BX, TY + RM(0.9), 21, cGold, 1.1);
+ DA(C, FitA(V[2], IX + HW - RM(0.9) - BX, 23, 1.2), BX, TY + RM(0.9) + LHA(21, 1.1) * 1.1, 23, cText, 1.2);
  S = class'AAOFlags'.static.CountryName(V[3]);
  if (V[14] != "") { if (S != "") S = S $ "     "; S = S $ "Leader: " $ V[14]; }
- DA(C, FitA(S, IW * 0.34 - RM(3.6), 23, 0.92), BX, TY + CH - RM(1.55), 23, RGBA(143,169,136,255), 0.92);
+ if (V[15] != "") S = S $ "     Since " $ V[15];
+ DA(C, FitA(S, IX + HW - RM(0.9) - BX, 23, 0.95), BX, TY + CH - RM(2.0), 23, RGBA(207,220,198,255), 0.95);
  K = int(V[7]); D = int(V[8]);
- BX = IX + IW * 0.34 + G; TW = (IX + IW - BX - 5 * G) / 6;
- TrkTile(C, BX, TY, TW, CH, V[4], "Members");
- TrkTile(C, BX + (TW + G), TY, TW, CH, V[5], "Avg honor", cHonor);
- TrkTile(C, BX + 2 * (TW + G), TY, TW, CH, Thou(int(V[6])), "Score", cGold);
- TrkTile(C, BX + 3 * (TW + G), TY, TW, CH, Thou(K), "Kills", RGBA(163,207,120,255));
- TrkTile(C, BX + 4 * (TW + G), TY, TW, CH, Thou(D), "Deaths", RGBA(240,128,112,255));
- TrkTile(C, BX + 5 * (TW + G), TY, TW, CH, KD(K, D), "K/D", KDInk(KDTier(K, D)));
+ BX = IX + HW + G; TW = (IX + IW - BX - 2 * G) / 3; LS = (CH - G) / 2;
+ TrkTile(C, BX, TY, TW, LS, V[4], "Members");
+ TrkTile(C, BX + (TW + G), TY, TW, LS, V[5], "Avg honor", cHonor);
+ TrkTile(C, BX + 2 * (TW + G), TY, TW, LS, Thou(int(V[6])), "Score", cGold);
+ TrkTile(C, BX, TY + LS + G, TW, LS, Thou(K), "Kills", RGBA(163,207,120,255));
+ TrkTile(C, BX + (TW + G), TY + LS + G, TW, LS, Thou(D), "Deaths", RGBA(240,128,112,255));
+ TrkTile(C, BX + 2 * (TW + G), TY + LS + G, TW, LS, KD(K, D), "K/D", KDInk(KDTier(K, D)));
  TY += CH + G;
  TCWt[0]=0.8; TCWt[1]=3.4; TCWt[2]=1.3; TCWt[3]=1.1; TCWt[4]=1.3; TCWt[5]=1.2; TCWt[6]=1.2; TCWt[7]=1.2; TCWt[8]=1.4;
  TCName[0]="RANK"; TCName[1]="PLAYER NAME"; TCName[2]="ROLE"; TCName[3]="HONOR"; TCName[4]="SCORE"; TCName[5]="KILLS"; TCName[6]="DEATHS"; TCName[7]="K/D"; TCName[8]="STATUS";
@@ -4435,7 +4468,7 @@ function TrkAction(int A)
  TrkTries = 0;
  TrkSplit(TrkHead, V);
  if (A >= 10 && A <= 12) { if (TrkPeriod == A - 10) return; TrkPeriod = A - 10; TrkPage = 1; TrkRequest(); }
- else if (A >= 13 && A <= 15)
+ else if (A >= 13 && A <= 14)
  {
   if (TrkMode == A - 13) return;
   TrkMode = A - 13; TrkPage = 1; TrkQ = "";
@@ -5069,6 +5102,16 @@ function bool InternalOnClick(GUIComponent Sender)
 	return false;
 }
 
+function AAOPicture Pic(int I)
+{
+ if (I < 0 || I >= 22) return None;
+ if (Pics[I] != None) return Pics[I];
+ Pics[I] = new class'AAOPicture';
+ if (I == 0) Pics[I].Slot = Texture(DynamicLoadObject("AAO285UI.UI.PicLogo", class'Texture', true));
+ else if (I == 1) { Pics[I].Slot = Texture(DynamicLoadObject("AAO285UI.UI.PicBanner", class'Texture', true)); Pics[I].PicW = 512; Pics[I].PicH = 128; }
+ else { Pics[I].Slot = Texture(DynamicLoadObject("AAO285UI.UI.PicRow" $ (I - 2), class'Texture', true)); Pics[I].PicW = 32; Pics[I].PicH = 32; }
+ return Pics[I];
+}
 function AAOAvatars Avatars()
 {
  if (AvatarSlot == None) AvatarSlot = new class'AAOAvatars';
