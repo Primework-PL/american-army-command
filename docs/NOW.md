@@ -251,6 +251,8 @@ Audigy owners, vs new system), a real switch; XP gets one mode only; "zarekomend
 Answer given: a choice, new system as the default on Vista-11 / Mac, Classic as the option (original DLL, both
 hashes allowed by PAC, launcher swaps the file + ini keys), XP = Classic only, browser = its own engine; the
 "recommended for X-Fi" label only if tests 1 / 3 / 5 show a hardware path still works on 10 / 11. No code yet.
+Owner's decision ~22:15: "w ramach meczu moze byc tez kilka" = no forced single sound mode in matches (ranked
+included); every player keeps the mode he picked.
 
 **12 Nov 21:05 (owner, in CURSOR): take the PC work over from the VS Code terminals into Cursor.** "przez przypadek
 odpalilem visual studio ... wszystkie prace, ktore sa obecnie wykonywane na Visual Studio, zebysmy mogli je przejac
