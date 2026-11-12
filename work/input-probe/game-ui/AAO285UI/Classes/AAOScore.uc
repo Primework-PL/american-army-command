@@ -1475,6 +1475,9 @@ function SkinComponent(GUIComponent C)
   if (L.SelectedStyle != None) L.SelectedStyle = MakeSkinStyle(8, L.SelectedStyle);
   if (L.SectionStyle != None) L.SectionStyle = MakeSkinStyle(4, L.SectionStyle);
   if (L.OutlineStyle != None) L.OutlineStyle = MakeSkinStyle(3, L.OutlineStyle);
+  // Team page briefing (owner 12 Nov 2026: "zdejmij to tlo ... zadnej wyspy, zostaw sam scroll"): the text list inside
+  // the briefing box draws no box of its own; it stands on the team band like in the original
+  if (GUIScrollText(C) != None && C.MenuOwner != None && (AAGameMenu_TeamSelect(C.MenuOwner) != None || AAGameMenu_TeamSelect(C.MenuOwner.MenuOwner) != None)) Role = 3;
  }
  else if (C.IsA('GUIEditBox')) Role = 2;
  else if (C.IsA('GUIListBoxBase') || C.IsA('GUIScrollTextBox') || C.IsA('GUIVertScrollBar') || C.IsA('GUIMenuOption') || C.IsA('GUIComboBox')) Role = 3;
