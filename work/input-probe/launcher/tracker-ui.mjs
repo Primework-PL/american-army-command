@@ -479,7 +479,8 @@ export function createTrackerUI(ctx){
    dmCard.append(big,kv4([[fx?nf(fx.kills):'-','kills'],[fx?fmtKD(fx.kd):'-','kdLabel',fx?kdCls(fx.kd):''],[fx&&fx.matches?Math.round(100*fx.wins/fx.matches)+'%':'-','jkWinRate']]));}
   const split=el('div','jk-split three');split.append(pubCard,mmCard,dmCard);
   const latest=card('','jkLatestMedals',linkTab('jkAllMedals','medals'));{const g=el('div','jk-medals jk-medals2');const pick=[...earned].sort((a,b)=>b.tier-a.tier).slice(0,2);if(pick.length)g.append(...pick.map(medalCard));else g.appendChild(emptyEl('noMedalsYet'));latest.appendChild(g);}
-  const clanCard=card('','jkClan',null);{const row=el('div','jk-clanrow');if(p.clan){const lg=el('div','jk-clanlogo',p.clan.tag);const tx=el('div');const cn=el('div','jk-clann');{const cf=flag(p.clan.country);if(cf)cn.appendChild(cf);}cn.appendChild(clanLink(p.clan.tag,p.clan.name));tx.append(cn,el('div','jk-mapn','['+p.clan.tag+']'+(p.clan.role?' · '+p.clan.role:'')));row.append(lg,tx);}else row.appendChild(clanLine(p));clanCard.appendChild(row);}
+  const clanCard=card('','jkClan',null);{const row=el('div','jk-clanrow');if(p.clan){const lg=el('div','jk-clanlogo',p.clan.logo?'':p.clan.tag);if(p.clan.logo){const li=el('img');li.src=p.clan.logo;li.alt='';lg.classList.add('pic');lg.appendChild(li);}   // the clan's own avatar (12 Nov 2026), else its tag
+   const tx=el('div');const cn=el('div','jk-clann');{const cf=flag(p.clan.country);if(cf)cn.appendChild(cf);}cn.appendChild(clanLink(p.clan.tag,p.clan.name));tx.append(cn,el('div','jk-mapn','['+p.clan.tag+']'+(p.clan.role?' · '+p.clan.role:'')));row.append(lg,tx);}else row.appendChild(clanLine(p));clanCard.appendChild(row);}
   const recent=card('','jkRecent',linkTab('jkFullHistory','matches'),matchTable(allMatches.slice(0,5)));
   const left=el('div','jk-col');left.append(clanCard,...side.children);
   const rightC=el('div','jk-col');rightC.append(recent,commentsPanel(p.name,panel));
@@ -643,7 +644,7 @@ export function createTrackerUI(ctx){
     // status (owner, 8 Nov 2026): public online indicator, a ring when in game
     const st=el('span','c');{const dot=el('i','st-dot '+(r.inGame?'game':r.online?'on':'off'));dot.title=r.inGame?t('onlineInGameC'):r.online?t('online'):t('offline');dot.setAttribute('aria-label',dot.title);st.appendChild(dot);}
     row.append(posEl(r.position),st,hc,n,el('span','mono r k',nf(r.kills)),el('span','mono r d',nf(r.deaths)),kdEl(r.kd,'r'),el('span','mono r sc',nf(r.score)),el('span','mono r',hm(r.seconds,'h')));}
-   else if(rk.tab==='clans'){const n=el('span','pl');const f=flag(r.country);if(f)n.appendChild(f);n.appendChild(clanLink(r.tag,'['+r.tag+'] '+r.name));
+   else if(rk.tab==='clans'){const n=el('span','pl');if(r.logo){const li=el('img','tk-clanlogo');li.src=r.logo;li.alt='';n.appendChild(li);}else if(rows.some(x=>x.logo))n.appendChild(el('span','tk-clanlogo none'));const f=flag(r.country);   // the clan's avatar; an empty slot keeps the flags in one lineif(f)n.appendChild(f);n.appendChild(clanLink(r.tag,'['+r.tag+'] '+r.name));
     const hc=el('span','c');hc.appendChild(honorBadge(r.avgHonor));
     row.append(posEl(r.position),n,el('span','mono r',String(r.members)),hc,el('span','mono r k',nf(r.kills)),el('span','mono r d',nf(r.deaths)),kdEl(r.kd,'r'),el('span','mono r sc',nf(r.score)),el('span','mono r',nf(Math.round((r.seconds||0)/3600))+' h'));}
    else{const ind=k=>{const w=el('span','r ind');if(r.indicators[k]==null)w.textContent='-';else w.appendChild(meterEl(r.indicators[k],'var(--aac-'+k+')'));return w;};

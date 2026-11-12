@@ -81,7 +81,7 @@ class Stats:
     def _clan_of(self,pid):
         if self.clans:
             k=self.clans.key_of(pid);c=self.clans.clans.get(k) if k else None
-            return {'tag':c['tag'],'name':c['name'],'role':c['members'][pid]['role'],'country':c.get('country')} if c else None
+            return {'tag':c['tag'],'name':c['name'],'role':c['members'][pid]['role'],'country':c.get('country'),'logo':c.get('logo')} if c else None
         return next((c for c in self.data['clans'].values() if pid in c.get('members',{})),None)
 
     def _totals(self,rec,days=None,map_name=None,now=None):
@@ -202,7 +202,7 @@ class Stats:
             # Ban shown on the jacket (owner, 4 Nov): permanent or until a date, and whether PAC (cheating) gave it.
             # The reason text itself stays with staff.
             'banned':(lambda b:{'permanent':not b.get('until'),'until':b.get('until'),'pac':str(b.get('reason','')).startswith('PAC')} if b else None)(self.accounts.active_ban(u) if hasattr(self.accounts,'active_ban') else None),
-            'clan':{'tag':clan['tag'],'name':clan['name'],**({'role':clan['role']} if clan.get('role') else {}),**({'country':clan['country']} if clan.get('country') else {})} if clan else None,'friends':list(u.get('friends',[])),
+            'clan':{'tag':clan['tag'],'name':clan['name'],**({'role':clan['role']} if clan.get('role') else {}),**({'country':clan['country']} if clan.get('country') else {}),**({'logo':clan['logo']} if clan.get('logo') else {})} if clan else None,'friends':list(u.get('friends',[])),
             'tracked':bool(t['rounds'] or t['seconds']),'stats':s,'combat':{k:int(t.get(k,0) or 0) for k in ('objectives','wins','headshots','grenadeKills','bestRound','multi3','multi5','multi10')},'positions':(pos:=self._positions(u)),
             'medals':medals_mod.compute(s,t,len(maps),pos,u.get('created')),'medalBook':medals_mod.book(s,t,len(maps),pos,u.get('created')),'mapMedalSteps':list(medals_mod.MAP_ROUNDS),'mapMedalIds':[x[0] for x in medals_mod.MAP_MEDALS],
             'longestSession':rec.get('longest',0),'lastTracked':rec.get('lastTracked'),

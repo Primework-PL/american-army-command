@@ -91,7 +91,8 @@ PIC='data:image/png;base64,'+'A'*64
 err(lambda:C.set_image(U('Loner'),'logo',PIC),403);err(lambda:C.set_image(U('Sarge'),'logo','data:text/html;base64,AAAA'),400);err(lambda:C.set_image(U('Sarge'),'icon',PIC),400)
 err(lambda:C.set_image(U('Sarge'),'logo','data:image/png;base64,'+'A'*(200*1024*4//3+65)),400)
 C.set_image(U('Sarge'),'logo',PIC);C.set_image(U('Sarge'),'banner','data:image/jpeg;base64,'+'B'*(400*1024))
-p=st.clan('=pl=',now);assert p['logo']==PIC and p['banner'].startswith('data:image/jpeg') and 'logo' not in st.clan_tracker.tracker(now=now)['rows'][0]
+p=st.clan('=pl=',now);assert p['logo']==PIC and p['banner'].startswith('data:image/jpeg') and st.clan_tracker.tracker(now=now)['rows'][0]['logo']==PIC and st.clan_tracker.tracker(now=now)['rows'][1]['logo'] is None
+assert st.player('Sarge')['clan']['logo']==PIC and 'logo' not in st.player('Medic')['clan']   # the jacket's clan card; the banner stays on the profile
 C.set_image(U('Sarge'),'banner',None);assert st.clan('=pl=',now)['banner'] is None and Clans(cp,a).get('=PL=')['logo']==PIC
 assert C.staff_clear_images('=pl=')['removed']==['logo'] and st.clan('=pl=',now)['logo'] is None
 

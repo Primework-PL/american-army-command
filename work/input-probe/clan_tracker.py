@@ -37,7 +37,8 @@ class ClanTracker:
             last=max(last,((rec or {}).get('lastTracked') or {}).get('at') or 0)
             online+=1 if st.accounts.is_online(u['username']) else 0
         ev=[e['at'] for e in c.get('events',[])]
-        return {'tag':c['tag'],'name':c['name'],'country':c.get('country'),'members':len(mem),'avgHonor':round(sum(honors)/len(honors)) if honors else 0,
+        return {'tag':c['tag'],'name':c['name'],'country':c.get('country'),'logo':c.get('logo'),'members':len(mem),   # logo: the clan's avatar as a data URL (or None), for the clan rows of the Tracker (launcher, site, in-game tab)
+               'avgHonor':round(sum(honors)/len(honors)) if honors else 0,
                 'kills':t['kills'],'deaths':t['deaths'],'kd':aac_stats.kd(t['kills'],t['deaths']),'score':t['score'],'seconds':t['seconds'],'rounds':t['rounds'],
                 'activity':round(week/3600,1),'online':online,'lastActive':max([last]+ev) or None,'created':c.get('created'),'open':bool(c.get('open'))}
 
@@ -83,7 +84,7 @@ class ClanTracker:
         events=[{'at':e['at'],'kind':e['kind'],'who':name(e.get('who')),'target':name(e.get('target')) if e.get('kind') not in ('join','tag') else e.get('target')}   # join: how; tag: the new tag
                 for e in reversed(c.get('events',[]))][:15]
         return {'tag':c['tag'],'name':c['name'],'description':c.get('description',''),'country':c.get('country'),'created':c.get('created'),'discord':c.get('discord'),
-            'logo':c.get('logo'),'banner':c.get('banner'),   # the clan's own avatar and banner (clans.py set_image), profile only
+            'logo':c.get('logo'),'banner':c.get('banner'),   # the clan's own avatar and banner (clans.py set_image); the banner is on the profile only
             'open':bool(c.get('open')),'leader':leader,'position':self.positions(now).get(c['tag'].upper()),'requests':c.get('requests',0),
             'members':members,'online':sum(1 for m in members if m['online']),'avgHonor':round(sum(honors)/len(honors)) if honors else 0,
             'totals':{'kills':total['kills'],'deaths':total['deaths'],'kd':aac_stats.kd(total['kills'],total['deaths']),'score':total['score'],'seconds':total['seconds'],'rounds':total['rounds'],
