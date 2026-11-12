@@ -54,3 +54,4 @@
 :where(.tkui) .btn-report{color:var(--aac-error-text)}
 :where(.tkui) .avatar.s88{width:88px;height:88px;font-size:42px;flex:none}
 :where(.tkui) .tag-official{box-shadow:inset 0 0 0 1px rgba(217,164,65,.55)}
+:where(.tkui) .thumb-tags{display:none}

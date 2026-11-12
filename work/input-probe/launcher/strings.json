@@ -3287,6 +3287,30 @@
   "en": "Tracker · Clans",
   "pl": "Tracker · Klany"
  },
+ "clTopMembers": {
+  "en": "Top members",
+  "pl": "Najlepsi członkowie"
+ },
+ "clAllMembers": {
+  "en": "All",
+  "pl": "Wszyscy"
+ },
+ "clTopMaps": {
+  "en": "Top maps",
+  "pl": "Najlepsze mapy"
+ },
+ "clWeek": {
+  "en": "Hours, last 7 days",
+  "pl": "Godziny, ostatnie 7 dni"
+ },
+ "clLastPlayed": {
+  "en": "Last played {d}",
+  "pl": "Ostatnia gra {d}"
+ },
+ "clShare": {
+  "en": "{p}% of the clan's score",
+  "pl": "{p}% wyniku klanu"
+ },
  "mMyProfile": {
   "en": "My profile",
   "pl": "Mój profil"

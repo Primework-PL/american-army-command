@@ -3,10 +3,10 @@
 // Addresses: /tracker/ (list), /tracker/<name> (jacket; nginx serves this page for it), /tracker/?p=<name> and the old
 // /tracker/#player/<name> work too. The jacket here is the launcher's guest view (no launcher menu, Share only).
 import {createTrackerUI} from './tracker-ui.mjs?v=202611081610';
-import {initClans} from './clans.mjs?v=202611031900';
+import {initClans} from './clans.mjs?v=202611121950';
 const PLAY='https://play.aao285.gg';
 const API=(()=>{const q=new URLSearchParams(location.search).get('api');try{if(q)sessionStorage.setItem('tkApi',q);return q||sessionStorage.getItem('tkApi')||PLAY+'/api/';}catch{return q||PLAY+'/api/';}})();   // ?api= for local tests only
-const DATA=await (await fetch('/tracker/tracker-data.json?v=202611072355')).json();
+const DATA=await (await fetch('/tracker/tracker-data.json?v=202611121950')).json();
 const $=s=>document.querySelector(s);
 
 // Website texts (top bar, footer) here; Tracker texts come from the launcher's strings (tracker-data.json).
@@ -62,6 +62,7 @@ const clans=initClans({readOnly:true,box:()=>$('#tkClan'),showPage:()=>{},el,i18
  emptyEl:key=>el('p','empty-state',t(key)),btnEl:(cls,key,fn)=>{const b=cel('button','btn '+cls,key);b.type='button';if(fn)b.onclick=fn;return b;},
  kdEl:(v,extra='')=>el('span','kd-chip '+kdTier(v)+(extra?' '+extra:''),fmtKD(v)),hours:sec=>nf(Math.round((sec||0)/3600))+' h',
  dateStr:ts=>dfmt(ts,{day:'numeric',month:'short',year:'numeric'}),dateTime:ts=>dfmt(ts,{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}),
+ paintAvatar,hrefMatch:id=>'/tracker/match/'+encodeURIComponent(id),hrefMap:map=>'/tracker/?map='+encodeURIComponent(map),locale:()=>loc(),   // clan profile in the jacket's look (12 Nov 2026)
  playUrl:tag=>PLAY+'/#/clan/'+encodeURIComponent(tag)});
 const wantedClan=()=>{const m=/^\/tracker\/clan\/(.+?)\/?$/.exec(location.pathname);if(m)return decodeURIComponent(m[1]);return new URLSearchParams(location.search).get('clan');};
 const wantedMatch=()=>{const m=/^\/tracker\/match\/(.+?)\/?$/.exec(location.pathname);return m?decodeURIComponent(m[1]):null;};   // one finished round (tracker-ui renderMatch)

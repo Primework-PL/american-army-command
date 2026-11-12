@@ -2610,7 +2610,7 @@ const meterEl=(p,color)=>{const m=el('span','meter');const b=el('span');b.style.
 const emptyEl=key=>el('p','empty-state',t(key));
 const panel=(cls,title,...kids)=>{const s=el('section','panel '+(cls||''));if(title){const h=el('div','panel-head');h.appendChild(typeof title==='string'?el('h2','',title):title);s.appendChild(h);}s.append(...kids);return s;};
 // A player's jacket hides the left menu (owner, 6 Nov 2026: it slides away, the jacket's Back button returns)
-function showPage(id){$('#home').classList.add('hidden');$('#download').classList.add('hidden');$('#pageView').classList.remove('hidden');document.body.classList.add('paging');document.body.classList.toggle('jk-open',id==='profile');
+function showPage(id){$('#home').classList.add('hidden');$('#download').classList.add('hidden');$('#pageView').classList.remove('hidden');document.body.classList.add('paging');document.body.classList.toggle('jk-open',id==='profile'||id==='clan');   // the clan profile has the jacket's look and its own Back (12 Nov 2026)
  for(const p of Object.keys(PAGES))$('#'+p).classList.toggle('hidden',p!==id);$('#pageView').scrollTop=0;}
 function hidePages(){$('#pageView').classList.add('hidden');document.body.classList.remove('paging','jk-open');if(!running)$('#home').classList.remove('hidden');}
 function route(){hideOverlays();renderRoute();}
@@ -2638,6 +2638,9 @@ async function copyText(btn,text){try{await navigator.clipboard.writeText(text);
 const btnEl=(cls,key,onclick)=>{const b=i18nEl('button','btn '+cls,key);b.type='button';if(onclick)b.onclick=onclick;return b;};
 // Clans (clans.mjs): clan profile, Create clan, invitations in the account menu, invite from the jacket. var: refreshMe may run first.
 var clanUI=initClans({el,i18nEl,t,api,flagImg,countryName,insignia,playerLink,panel,emptyEl,btnEl,nf,kdEl,kdTier,fmtKD,hours,dateStr,dateTime,go,copyText,dialog,field,segPick,toast,showPage,mapThumbEl,canStaff,
+ // clan profile in the jacket's look (12 Nov 2026): member avatars, Back, match and map links
+ paintAvatar:(b,u)=>paintAvatar(b,u),back:()=>{if(hashNavs>0)history.back();else{trackerUI.setTab('clans');go('#/tracker');}},
+ hrefMatch:id=>'#/match/'+encodeURIComponent(id),hrefMap:map=>'#/map/'+encodeURIComponent(map),locale:()=>loc(),
  me:()=>me,refreshMe,renderRoute,openAuth:()=>open('auth'),openClansTab:()=>{trackerUI.setTab('clans');if(location.hash==='#/tracker')renderTracker();else go('#/tracker');}});
 // Own clan / invitations every 60 s: not during a game or in a hidden tab; back to the tab after 60 s or more: at once.
 let clansAt=Date.now();const clansTick=()=>{if(!me||gameRunning||document.hidden||Date.now()-clansAt<55000)return;clansAt=Date.now();clanUI.refresh();};

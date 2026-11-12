@@ -6,11 +6,12 @@
 // Strings clans.mjs uses besides the cl* keys (the website sync copies them into tracker-data.json).
 export const CLAN_KEYS=['noSuchClan','statsUnavailable','clan_profile','registered','clanPos','members','avg_honor','online_now','time_played','total_kills',
  'total_deaths','kdLabel','total_score','sumOf','clan_average','membersN','map_stats','member','honor','kills','deaths','score','joined','time','status',
- 'map_2','noMapsYet','online','offline','onlineInGameC','share','noClanYet','open_clan'];
+ 'map_2','noMapsYet','online','offline','onlineInGameC','share','noClanYet','open_clan',
+ 'back','jkTabOverview','jkTabMaps','activity','jkRecent','sotDate','server_and_map','kdPair','jkMatchDetails','noMatchesYet','jkTimePlayed','jkRounds','copied','clan_discord'];
 export function initClans(x){
  const {el,i18nEl,t,api,flagImg,countryName,insignia,playerLink,panel,emptyEl,btnEl,nf,kdEl,kdTier,fmtKD,hours,dateStr,dateTime,go,copyText,dialog,field,toast,showPage,mapThumbEl,canStaff}=x;
  const me=()=>x.me?.()||null;const $=s=>document.querySelector(s);
- {const l=document.createElement('link');l.rel='stylesheet';l.href=new URL('clans.css',import.meta.url).href;document.head.appendChild(l);}
+ {const l=document.createElement('link');l.rel='stylesheet';l.href=new URL('clans.css?v=20261112',import.meta.url).href;document.head.appendChild(l);}
  let mine=null,seenInvites=null;
  const RANKS={leader:0,officer:1,member:2};
  const roleTag=r=>{const s=i18nEl('span','tag cl-role cl-'+r,'clRole_'+r);return s;};
@@ -84,71 +85,160 @@ export function initClans(x){
   if(!own&&!p.clan&&mine?.clan&&RANKS[mine.clan.role]<=1){const b=mk('friend',t('clInviteTo',{c:tagText(mine.clan)}),null);
    b.onclick=async()=>{b.disabled=true;try{const r=await api('clans/invite',{player:p.name});toast(r.joined?t('clJoinedNow',{n:p.name}):t('clInviteSent',{n:p.name}));b.textContent=t('clInvited');await refresh();}catch(err){b.disabled=false;toast(err.message);}};acts.appendChild(b);}}
 
- // Clan profile page
- let req=0;
+ // Clan profile page. Look (owner, 12 Nov 2026 "dopracuj profil klanowy"): the personnel jacket's (tracker-ui.css jk-*):
+ // hero strip with Back, id card with the tag emblem + flag, position and joining tags, the action buttons in its
+ // corner, a facts strip (average honor, members, online, hours in the last 7 days) and tabs Overview / Members / Maps /
+ // Activity. Optional helpers: x.paintAvatar(box,user), x.back(), x.hrefMatch(id), x.hrefMap(map), x.locale().
+ let req=0,clanTab='overview',clanKey='';
+ const SVGNS='http://www.w3.org/2000/svg';
+ const ico=(inner,cls)=>{const s=document.createElementNS(SVGNS,'svg');s.setAttribute('viewBox','0 0 24 24');s.setAttribute('aria-hidden','true');if(cls)s.setAttribute('class',cls);s.innerHTML=inner;return s;};
+ const LINE=' fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>';
+ const IC={back:'<path d="M15 5l-7 7 7 7"'+LINE,
+  trophy:'<path fill="currentColor" d="M7 3h10v2h3v3a5 5 0 0 1-4.6 5A5 5 0 0 1 13 15.9V18h3v3H8v-3h3v-2.1A5 5 0 0 1 8.6 13 5 5 0 0 1 4 8V5h3zm-1 4v1a3 3 0 0 0 1.4 2.5A8 8 0 0 1 7 8V7zm11 0v1a8 8 0 0 1-.4 2.5A3 3 0 0 0 18 8V7z"/>',
+  discord:'<path fill="currentColor" d="M19.3 5.3A17 17 0 0 0 15 4l-.5 1a15.6 15.6 0 0 0-5 0L9 4a17 17 0 0 0-4.3 1.3C2 9.4 1.3 13.3 1.6 17.2A17 17 0 0 0 6.9 19.9l1.1-1.8a11 11 0 0 1-1.7-.8l.4-.3a12.2 12.2 0 0 0 10.6 0l.4.3a11 11 0 0 1-1.7.8l1.1 1.8a17 17 0 0 0 5.3-2.7c.4-4.5-.7-8.4-3.1-11.9zM8.7 14.8c-1 0-1.9-1-1.9-2.1s.8-2.1 1.9-2.1 1.9 1 1.9 2.1-.8 2.1-1.9 2.1zm6.6 0c-1 0-1.9-1-1.9-2.1s.8-2.1 1.9-2.1 1.9 1 1.9 2.1-.8 2.1-1.9 2.1z"/>',
+  match:'<circle cx="12" cy="12" r="6.5"'+LINE+'<path d="M12 2.5v4.5M12 17v4.5M2.5 12H7M17 12h4.5"'+LINE,
+  create:'<path d="M6 21V4M6 5h11l-2.5 4L17 13H6"'+LINE,
+  join:'<path d="M12 5v14M5 12h14"'+LINE,
+  leave:'<path d="M5 12h14"'+LINE,
+  kick:'<path d="M6 6l12 12M18 6L6 18"'+LINE,
+  promote:'<path d="M5 14l7-7 7 7M5 20l7-7 7 7"'+LINE,
+  demote:'<path d="M5 6l7 7 7-7"'+LINE,
+  transfer:'<path d="M4 8h14l-3.5-3.5M20 16H6l3.5 3.5"'+LINE,
+  invite:'<path d="M3.5 6.5h17v11h-17zM3.5 7l8.5 6.5L20.5 7"'+LINE,
+  rename:'<path d="M4 20l1-4.5L15.5 5l3.5 3.5L8.5 19zM13.5 7l3.5 3.5"'+LINE};
+ const hm=sec=>{const m=Math.round((sec||0)/60);return Math.floor(m/60)+'h '+String(m%60).padStart(2,'0')+'m';};
+ const kdColor=v=>v==null?'':v<1?'var(--aac-error-text)':v<1.7?'#e8903f':'var(--aac-online)';
  async function renderClan(tag){const r=++req;showPage('clan');const box=x.box?x.box():$('#clan');let c;
-  try{c=await api(x.readOnly?'stats/clan/'+encodeURIComponent(tag):'clans/'+encodeURIComponent(tag));}catch(err){if(r!==req)return;box.replaceChildren(i18nEl('p','eyebrow','clEyebrow'),panel('','',emptyEl(err.status===404?'noSuchClan':'statsUnavailable')));return;}
+  const key=String(tag).toUpperCase();if(key!==clanKey){clanKey=key;clanTab='overview';}   // another clan opens on its Overview
+  try{c=await api(x.readOnly?'stats/clan/'+encodeURIComponent(tag):'clans/'+encodeURIComponent(tag));}catch(err){if(r!==req)return;box.classList.remove('jk-page','cp-page');box.replaceChildren(i18nEl('p','eyebrow','clEyebrow'),panel('','',emptyEl(err.status===404?'noSuchClan':'statsUnavailable')));return;}
   if(r!==req)return;if(!x.readOnly&&me()&&!mine)await refresh();
-  box.replaceChildren(...clanView(c,{viewer:c.viewer,live:!x.readOnly}));return c;}
+  box.classList.add('jk-page','cp-page');box.replaceChildren(...clanView(c,{viewer:c.viewer,live:!x.readOnly}));return c;}
  function clanView(c,{viewer,live}){
   const v=viewer||null,role=v?.role||null,officer=role==='leader'||role==='officer',leader=role==='leader';
-  // Banner + identity
-  const head=el('section','panel clan-head cl-head');const banner=el('div','cl-banner');banner.append(el('span','cl-banner-tag mono',tagText(c)));
-  const badge=el('span','clan-badge cl-badge mono',tagText(c));const info=el('div','clan-info');const meta=el('div','jacket-meta');
-  if(c.country){const s=el('span','with-flag');s.append(flagImg(c.country),countryName(c.country));meta.appendChild(s);}
-  if(c.leader){const s=el('span','cl-leader');s.append(t('clLeader')+': ',playerLink(c.leader));meta.appendChild(s);}
-  meta.append(el('span','',t('registered',{d:dateStr(c.created)})));if(c.position)meta.appendChild(el('span','',t('clanPos',{n:c.position})));
-  meta.appendChild(el('span','tag '+(c.open?'tag-official':'cl-closed'),t(c.open?'clOpenJoin':'clByRequest')));
-  const desc=c.description?el('p','cl-desc',c.description):null;
-  const acts=el('div','jacket-actions');
+  const members=c.members||[],n=members.length,tot=c.totals||{},maps=c.maps||[],matches=c.matches||[];
+  const played=!!(tot.rounds||tot.kills||tot.deaths||tot.score);
+  const avatar=m=>{const w=el('span','cp-av'),a=el('span','avatar');if(x.paintAvatar)x.paintAvatar(a,{username:m.name,avatar:m.avatar});else a.textContent=String(m.name||'?').slice(0,1).toUpperCase();
+   w.append(a,el('span','st-dot'+(m.inGame?' game':m.online?' on':'')));return w;};
+  const card=(cls,title,right,...kids)=>{const s=el('section','jk-card '+(cls||''));const hd=el('div','jk-chead');hd.appendChild(title instanceof Node?title:i18nEl('h2','',title));if(right)hd.appendChild(right);s.append(hd,...kids);return s;};
+  // --- hero + id card ---
+  const hero=el('div','jk-hero cp-hero');hero.appendChild(el('span','cp-wm mono',c.tag));
+  {const bk=el('button','jk-back');bk.type='button';bk.append(ico(IC.back),i18nEl('span','','back'));
+   bk.onclick=()=>{if(x.back)x.back();else if(history.length>1)history.back();else location.href='/tracker/';};hero.appendChild(bk);}
+  const idc=el('section','jk-idcard'),idrow=el('div','jk-idrow');
+  const logo=el('div','jk-avatar cp-logo');logo.appendChild(el('span','cp-emblem mono cp-l'+Math.max(2,Math.min(6,c.tag.length)),c.tag));
+  if(c.country){const f=flagImg(c.country,countryName(c.country));f.classList.add('jk-flag');f.title=countryName(c.country);logo.appendChild(f);}
+  const who=el('div','jk-who'),nm=el('div','jk-name');nm.appendChild(el('h1','jk-nm cp-nm',c.name));
+  if(c.position){const tb=el('span','jk-tag jk-pos'+(c.position<=3?' jk-pos'+c.position:''));if(c.position<=3)tb.appendChild(ico(IC.trophy,'cp-i14'));tb.appendChild(el('span','',t('clanPos',{n:nf(c.position)})));nm.appendChild(tb);}
+  const sub=el('div','jk-sub');
+  sub.appendChild(el('span','jk-tag '+(c.open?'jk-tag-gold':'jk-tag-dim'),t(c.open?'clOpenJoin':'clByRequest')));
+  if(c.leader){const s=el('span','cp-leader');s.append(t('clLeader')+': ',playerLink(c.leader));sub.appendChild(s);}
+  sub.appendChild(el('span','',t('registered',{d:dateStr(c.created)})));
+  who.append(nm,sub);
+  // Buttons in the card's corner: the main action (Join / Invite), Discord, Share; the rest (Clan settings, Leave,
+  // Disband, staff tools) sits behind one "more" button so the name keeps its room. A single such action stays a button.
+  const acts=el('div','jk-actions'),more=[];
   if(live){
-   if(!me()){const b=el('button','btn btn-outline',t('clSignInToJoin'));b.type='button';b.onclick=()=>x.openAuth();acts.appendChild(b);}
+   if(!me()){const b=el('button','btn btn-primary btn-small',t('clSignInToJoin'));b.type='button';b.onclick=()=>x.openAuth();acts.appendChild(b);}
    else if(!role){
     if(v?.invited){const b=el('button','btn btn-primary btn-small',t('clAcceptInvite'));b.type='button';b.disabled=v.inClan;b.title=v.inClan?t('clLeaveFirst'):'';b.onclick=()=>act('accept',{tag:c.tag},t('clJoined',{c:tagText(c)}),()=>x.renderRoute());acts.appendChild(b);}
-    else if(v?.requested){const b=el('button','btn btn-outline',t('clCancelRequest'));b.type='button';b.onclick=()=>act('cancel',{tag:c.tag},t('clRequestCancelled'),()=>x.renderRoute());acts.appendChild(el('span','hint',t('clRequestSent')));acts.appendChild(b);}
+    else if(v?.requested){const b=el('button','btn btn-outline',t('clCancelRequest'));b.type='button';b.onclick=()=>act('cancel',{tag:c.tag},t('clRequestCancelled'),()=>x.renderRoute());acts.appendChild(el('span','hint cp-note',t('clRequestSent')));acts.appendChild(b);}
     else if(!v?.inClan){const b=el('button','btn btn-primary btn-small',t(c.open?'clJoin':'clRequestJoin'));b.type='button';
      b.onclick=()=>act('request',{tag:c.tag},null,res=>{toast(res.joined?t('clJoined',{c:tagText(c)}):t('clRequestSent'));x.renderRoute();});acts.appendChild(b);}
-    else acts.appendChild(el('span','hint',t('clInOtherClan')));}
+    else acts.appendChild(el('span','hint cp-note',t('clInOtherClan')));}
    else{
     if(officer){const b=el('button','btn btn-primary btn-small',t('clInvite'));b.type='button';b.onclick=()=>inviteDialog();acts.appendChild(b);}
-    if(leader){const b=el('button','btn btn-outline',t('clSettings'));b.type='button';b.onclick=()=>settingsDialog(c);acts.appendChild(b);}
-    const l=el('button','btn btn-outline cl-leave',t(leader&&c.members.length<=1?'clDisband':'clLeave'));l.type='button';l.onclick=()=>leader?(c.members.length<=1?disbandDialog(c):toast(t('clTransferFirst'))):leaveDialog(c);acts.appendChild(l);
-    if(leader&&c.members.length>1){const d=el('button','btn btn-outline cl-leave',t('clDisband'));d.type='button';d.onclick=()=>disbandDialog(c);acts.appendChild(d);}}
-   if(me()&&canStaff?.('clan.manage')){const s=el('button','btn btn-outline btn-staff',t('clStaffTools'));s.type='button';s.onclick=()=>staffDialog(c);acts.appendChild(s);}
-   const share=btnEl('btn-outline','share',()=>copyText(share,location.origin+location.pathname+'#/clan/'+encodeURIComponent(c.tag)));acts.appendChild(share);}
+    if(leader)more.push(['clSettings',()=>settingsDialog(c)]);
+    more.push([leader&&n<=1?'clDisband':'clLeave',()=>leader?(n<=1?disbandDialog(c):toast(t('clTransferFirst'))):leaveDialog(c),true]);
+    if(leader&&n>1)more.push(['clDisband',()=>disbandDialog(c),true]);}
+   if(me()&&canStaff?.('clan.manage'))more.push(['clStaffTools',()=>staffDialog(c)]);}
   else if(x.playUrl){const a=el('a','btn btn-primary btn-small',t(c.open?'clJoin':'clRequestJoin'));a.href=x.playUrl(c.tag);acts.appendChild(a);}
-  info.append(i18nEl('span','label','clan_profile'),el('h1','jacket-name',c.name),meta);if(desc)info.appendChild(desc);info.appendChild(acts);
-  const figs=el('div','clan-figs');const fig=(l,val,cls)=>{const d=el('div','tile');d.append(el('span','label',t(l)),el('span','mono big '+(cls||''),val));return d;};
-  figs.append(fig('members',String(c.members.length)),fig('avg_honor',String(c.avgHonor),'h'),fig('online_now',String(c.online),'k'),fig('time_played',hours(c.totals.seconds)));
-  const idl=el('div','jacket-id');idl.append(badge,info);head.append(banner,idl,figs);
-  // Totals
-  const tot=el('div','stat-tiles');const n=c.members.length;
-  const tile=(label,val,cls,sub)=>{const d=el('div','stat-tile');d.append(el('span','label',t(label)),el('span','big mono '+cls,val),el('span','hint',sub));return d;};
-  tot.append(tile('total_kills',nf(c.totals.kills),'k',t('sumOf',{n})),tile('total_deaths',nf(c.totals.deaths),'d',t('sumOf',{n})),tile('kdLabel',fmtKD(c.totals.kd),'kdv '+kdTier(c.totals.kd),t('clan_average')),tile('total_score',nf(c.totals.score),'sc',c.position?t('clanPos',{n:c.position}):''));
-  // Pending requests / invites (leader and officers)
-  const out=[i18nEl('p','eyebrow','clEyebrow'),head,tot];
-  if(live&&officer&&mine?.pending&&(mine.pending.requests.length||mine.pending.invites.length)){const pb=el('div','cl-pending');
+  // the clan's own Discord (Settings > Discord invite; clans.py accepts discord.gg / discord.com invites only)
+  if(c.discord&&/^https:\/\/(discord\.gg|discord\.com)\//.test(c.discord)){const a=el('a','btn btn-outline icon-btn cp-discord');a.href=c.discord;a.target='_blank';a.rel='noopener noreferrer';a.append(ico(IC.discord),i18nEl('span','','clan_discord'));acts.appendChild(a);}
+  {const url=live?location.origin+location.pathname+'#/clan/'+encodeURIComponent(c.tag):location.origin+'/tracker/clan/'+encodeURIComponent(c.tag);
+   const share=btnEl('btn-outline','share',()=>{if(x.copyText)return x.copyText(share,url);navigator.clipboard?.writeText(url).then(()=>{share.textContent=t('copied');setTimeout(()=>{share.textContent=t('share');},2000);}).catch(()=>{});});acts.appendChild(share);}
+  if(more.length===1){const [k,fn,danger]=more[0];const b=el('button','btn btn-outline'+(danger?' cl-leave':''),t(k));b.type='button';b.onclick=fn;acts.appendChild(b);}
+  else if(more.length){const w=el('span','cl-mm cp-more'),b=el('button','btn btn-outline cl-mm-btn','⋯');b.type='button';b.title=t('clManage');b.setAttribute('aria-label',t('clManage'));b.setAttribute('aria-haspopup','menu');
+   const pop=el('div','cl-mm-pop glass hidden');pop.setAttribute('role','menu');
+   for(const [k,fn,danger] of more){const i=el('button','menu-item'+(danger?' danger':''),t(k));i.type='button';i.setAttribute('role','menuitem');i.onclick=()=>{pop.classList.add('hidden');fn();};pop.appendChild(i);}
+   b.onclick=e=>{e.stopPropagation();document.querySelectorAll('.cl-mm-pop').forEach(p=>p!==pop&&p.classList.add('hidden'));pop.classList.toggle('hidden');};
+   document.addEventListener('click',()=>pop.classList.add('hidden'));w.append(b,pop);acts.appendChild(w);}
+  const right=el('div','jk-rankbox');right.appendChild(acts);idrow.append(logo,who,right);
+  // facts strip: what the old four tiles said, in one line under the name
+  const strip=el('div','cp-strip');
+  const fact=(key,...kids)=>{const d=el('div','cp-fact'),b=el('div','cp-fact-v');b.append(...kids);d.append(i18nEl('span','label',key),b);return d;};
+  strip.append(fact('avg_honor',el('span','cp-big mono cp-honor',String(c.avgHonor??0))),fact('members',el('span','cp-big mono',nf(n))),
+   fact('online_now',el('span','st-dot'+(c.online?' on':'')),el('span','cp-big mono'+(c.online?' cp-on':''),nf(c.online||0)),el('span','cp-of mono','/ '+nf(n))),
+   fact('clWeek',el('span','cp-big mono',nf(tot.activity||0,1)+' h')));
+  const tabBar=el('nav','jk-tabs');tabBar.setAttribute('role','tablist');
+  idc.appendChild(idrow);if(c.description)idc.appendChild(el('p','cp-desc',c.description));idc.append(strip,tabBar);
+  const body=el('div','jk-body');const views={};
+  const show=k=>{if(!views[k])k='overview';clanTab=k;for(const b of tabBar.children)b.setAttribute('aria-selected',String(b.dataset.tab===k));body.replaceChildren(...views[k]());};
+  const linkTab=(key,tab)=>{const a=i18nEl('button','jk-link',key);a.type='button';a.onclick=()=>show(tab);return a;};
+  // --- pending requests / invitations (leader and officers), on top of Overview and Members ---
+  const pending=()=>{if(!(live&&officer&&mine?.pending&&(mine.pending.requests.length||mine.pending.invites.length)))return [];const pb=el('div','cl-pending');
    for(const q of mine.pending.requests){const r=el('div','cl-item');const w=el('div','cl-item-t');w.append(playerLink(q.name),el('span','hint',t('clAskedOn',{d:dateStr(q.at)})));
     const ok=el('button','btn btn-primary btn-small',t('clApprove'));ok.type='button';ok.onclick=()=>act('approve',{player:q.name},t('clJoinedNow',{n:q.name}),()=>x.renderRoute());
     const no=el('button','btn btn-ghost btn-small',t('clReject'));no.type='button';no.onclick=()=>act('reject',{player:q.name},null,()=>x.renderRoute());r.append(w,ok,no);pb.appendChild(r);}
    for(const q of mine.pending.invites){const r=el('div','cl-item');const w=el('div','cl-item-t');w.append(playerLink(q.name),el('span','hint',t('clInvitedOn',{d:dateStr(q.at)})));
     const no=el('button','btn btn-ghost btn-small',t('clRevoke'));no.type='button';no.onclick=()=>act('revoke',{player:q.name},null,()=>x.renderRoute());r.append(w,no);pb.appendChild(r);}
-   out.push(panel('',t('clPending'),pb));}
-  // Members / maps / recent activity
-  const pan=el('section','panel'),tabs=el('div','seg seg-lg'),body=el('div','rk-table');let tab='members';
-  const draw=()=>{tabs.querySelectorAll('button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===tab)));
-   if(tab==='members'){const hd=el('div','rk-row cl-members rk-hd');for(const [k,cl] of [['member',''],['clRoleCol',''],['honor','r'],['kills','r'],['deaths','r'],['kdLabel','r'],['score','r'],['joined',''],['time','r'],['status','']])hd.appendChild(el('span','label '+cl,t(k)));
-    if(live&&officer)hd.appendChild(el('span'));
-    body.replaceChildren(hd,...c.members.map(m=>{const row=el('div','rk-row cl-members'+(live&&officer?' cl-manage':'')),nm=el('span','pl');if(m.country)nm.appendChild(flagImg(m.country,countryName(m.country)));nm.append(insignia(m.rank,22),playerLink(m.name));
-     row.append(nm,roleTag(m.role||'member'),el('span','mono r h',String(m.honor)),el('span','mono r k',nf(m.kills)),el('span','mono r d',nf(m.deaths)),kdEl(m.kd,'r'),el('span','mono r sc',nf(m.score)),el('span','hint',dateStr(m.joined)),el('span','mono r',hours(m.seconds)),el('span',m.online?'status-on':'hint',t(m.inGame?'onlineInGameC':m.online?'online':'offline')));
-     if(live&&officer)row.appendChild(memberMenu(c,m,role));return row;}));}
-   else if(tab==='maps'){if(!c.maps.length)return body.replaceChildren(emptyEl('noMapsYet'));const hd=el('div','rk-row rk-cmaps rk-hd');for(const [k,cl] of [['map_2',''],['kills','r'],['deaths','r'],['kdLabel','r'],['score','r'],['time','r']])hd.appendChild(el('span','label '+cl,t(k)));hd.prepend(el('span'));
-    body.replaceChildren(hd,...c.maps.map(m=>{const row=el('div','rk-row rk-cmaps');row.append(mapThumbEl(m.map),el('span','pl',m.map),el('span','mono r k',nf(m.kills)),el('span','mono r d',nf(m.deaths)),kdEl(m.kd,'r'),el('span','mono r sc',nf(m.score)),el('span','mono r',hours(m.seconds)));return row;}));}
-   else{const items=[...(c.matches||[]).map(m=>({at:m.at,text:t('clEvMatch',{n:m.player,m:m.map,k:nf(m.kills||0),s:nf(m.score||0)})})),...(c.events||[]).map(e=>({at:e.at,text:evText(e)}))].sort((a,b)=>b.at-a.at).slice(0,20);
-    if(!items.length)return body.replaceChildren(emptyEl('clNoActivity'));
-    body.replaceChildren(...items.map(i=>{const row=el('div','cl-ev');row.append(el('span','hint mono',dateTime(i.at)),el('span','',i.text));return row;}));}};
-  for(const [k,l] of [['members',t('membersN',{n})],['maps',t('map_stats')],['activity',t('clActivity')]]){const b=el('button','btn',l);b.type='button';b.dataset.tab=k;b.setAttribute('role','tab');b.onclick=()=>{tab=k;draw();};tabs.appendChild(b);}
-  pan.append(tabs,body);draw();out.push(pan);return out;}
+   return [card('cp-pending','clPending',el('span','cl-count',String(mine.pending.requests.length+mine.pending.invites.length)),pb)];};
+  // --- shared: the members' latest tracked rounds; a row with a stored match (mid) opens the match page ---
+  const matchTable=list=>{const tb=el('table','jk-tbl');const hr=el('tr');for(const [k,cl] of [['sotDate',''],['server_and_map',''],['member',''],['kdPair','r'],['score','r']])hr.appendChild(i18nEl('th','label '+cl,k));tb.appendChild(hr);
+   for(const m of list){const tr=el('tr');const d=new Date(m.at*1000);const dc=el('td');dc.append(el('b','',d.toLocaleDateString(x.locale?.(),{day:'numeric',month:'short'})),el('div','jk-mapn',d.toLocaleTimeString(x.locale?.(),{hour:'2-digit',minute:'2-digit'})));
+    const sc=el('td'),mc=el('div','jk-mapcell'),w=el('div');let srv=el('div','jk-srv',m.server||m.map);
+    if(m.mid&&x.hrefMatch){const a=el('a','jk-mlink');a.href=x.hrefMatch(m.mid);a.title=t('jkMatchDetails');a.appendChild(srv);srv=a;tr.classList.add('jk-open');tr.title=t('jkMatchDetails');tr.onclick=e=>{if(!e.target.closest('a,button'))a.click();};}
+    w.append(srv,el('div','jk-mapn',m.map));mc.append(mapThumbEl(m.map),w);sc.appendChild(mc);
+    const pc=el('td');pc.appendChild(playerLink(m.player));
+    tr.append(dc,sc,pc,el('td','r mono',nf(m.kills||0)+' / '+nf(m.deaths||0)),el('td','r mono cp-sc',nf(m.score||0)));tb.appendChild(tr);}
+   const wrap=el('div','cp-scroll');wrap.appendChild(tb);return wrap;};
+  // --- OVERVIEW: totals, top members, top maps, recent matches ---
+  views.overview=()=>{
+   const tile=(val,key,color)=>{const d=el('div','jk-tile'),vv=el('div','jk-v mono',val);if(color)vv.style.color=color;d.append(vv,i18nEl('div','jk-k',key));return d;};
+   const tiles=el('div','jk-tiles');tiles.append(tile(nf(tot.kills||0),'kills','var(--aac-online)'),tile(nf(tot.deaths||0),'deaths','var(--aac-error-text)'),
+    tile(played?fmtKD(tot.kd):'-','kdLabel',played?kdColor(tot.kd):''),tile(nf(tot.score||0),'score','var(--aac-gold-text)'),tile(hm(tot.seconds),'jkTimePlayed'));
+   const top=[...members].sort((a,b)=>b.score-a.score||b.kills-a.kills||b.honor-a.honor).slice(0,5);
+   const tl=el('div','cp-list');top.forEach((m,i)=>{const r=el('div','cp-top');const wn=el('div','cp-who'),ln=el('div','cp-who-n');if(m.country)ln.appendChild(flagImg(m.country,countryName(m.country)));ln.append(insignia(m.rank,20),playerLink(m.name));
+    const sl=el('div','cp-who-s');sl.append(roleTag(m.role||'member'),el('span','',t('honor')+' '+m.honor));wn.append(ln,sl);
+    const rr=el('div','cp-top-r');rr.append(el('span','mono cp-sc',nf(m.score)),kdEl(m.kd));r.append(el('span','jk-place p'+Math.min(4,i+1),'#'+(i+1)),avatar(m),wn,rr);tl.appendChild(r);});
+   const topCard=card('','clTopMembers',n>top.length?linkTab('clAllMembers','members'):null,tl);
+   const ml=el('div','cp-list');for(const m of maps.slice(0,3)){const r=el('div','cp-topmap');const w=el('div','cp-who');w.append(el('span','jk-mname',m.map),el('span','cp-who-s',hm(m.seconds)+' · '+nf(m.rounds||0)+' '+t('jkRounds').toLowerCase()));
+    r.append(mapThumbEl(m.map),w,el('span','mono cp-sc',nf(m.score)));ml.appendChild(r);}
+   const mapsCard=card('','clTopMaps',maps.length>3?linkTab('jkTabMaps','maps'):null,maps.length?ml:emptyEl('noMapsYet'));
+   const recent=card('','jkRecent',matches.length?linkTab('clActivity','activity'):null,matches.length?matchTable(matches.slice(0,6)):emptyEl('noMatchesYet'));
+   const left=el('div','jk-col');left.append(topCard,mapsCard);const rightC=el('div','jk-col');rightC.appendChild(recent);
+   const grid=el('div','jk-grid');grid.append(left,rightC);return [...pending(),tiles,grid];};
+  // --- MEMBERS: one row per member, sortable; the bar under the score is the member's share of the clan's score ---
+  let sortK=null,sortD=-1;
+  views.members=()=>{const manage=live&&officer;const list=el('div','cp-mlist');
+   const hd=el('div','cp-mrow cp-mhd'+(manage?' cp-manage':''));
+   for(const [k,cl,f] of [['member','',null],['honor','r','honor'],['score','r','score'],['kills','r','kills'],['deaths','r','deaths'],['kdLabel','r','kd'],['time','r','seconds'],['joined','','joined'],['status','',null]]){
+    if(!f){hd.appendChild(i18nEl('span','label '+cl,k));continue;}
+    const b=i18nEl('button','label cp-sort '+cl+(sortK===f?' on':''),k);b.type='button';if(sortK===f)b.appendChild(el('i','',sortD<0?' ▾':' ▴'));
+    b.onclick=()=>{if(sortK===f)sortD=-sortD;else{sortK=f;sortD=f==='joined'?1:-1;}show('members');};hd.appendChild(b);}
+   if(manage)hd.appendChild(el('span'));
+   const rows=sortK?[...members].sort((a,b)=>sortD*((a[sortK]??0)-(b[sortK]??0))||a.name.localeCompare(b.name)):members;
+   list.append(hd,...rows.map(m=>{const row=el('div','cp-mrow'+(manage?' cp-manage':''));
+    const who=el('div','cp-mwho'),wn=el('div','cp-who'),ln=el('div','cp-who-n');if(m.country)ln.appendChild(flagImg(m.country,countryName(m.country)));ln.append(insignia(m.rank,20),playerLink(m.name));
+    const sl=el('div','cp-who-s');sl.appendChild(roleTag(m.role||'member'));wn.append(ln,sl);who.append(avatar(m),wn);
+    const share=tot.score>0?Math.round(100*m.score/tot.score):0;const sc=el('div','cp-score');sc.title=t('clShare',{p:share});const bar=el('span','cp-share'),fill=el('i');fill.style.width=share+'%';bar.appendChild(fill);sc.append(el('span','mono cp-sc',nf(m.score)),bar);
+    const st=el('span','cp-st'+(m.online?' on':''),m.inGame?t('onlineInGameC'):m.online?t('online'):m.lastTracked?t('clLastPlayed',{d:dateStr(m.lastTracked)}):t('offline'));
+    row.append(who,el('span','mono r cp-honor',String(m.honor)),sc,el('span','mono r cp-k',nf(m.kills)),el('span','mono r cp-d',nf(m.deaths)),kdEl(m.kd,'r'),el('span','mono r',hm(m.seconds)),el('span','cp-date',dateStr(m.joined)),st);
+    if(manage)row.appendChild(memberMenu(c,m,role));return row;}));
+   return [...pending(),card('',el('h2','',t('membersN',{n})),null,list)];};
+  // --- MAPS: the members' numbers summed per map ---
+  views.maps=()=>{if(!maps.length)return [card('','map_stats',null,emptyEl('noMapsYet'))];const list=el('div','cp-mlist');
+   const hd=el('div','cp-maprow cp-mhd');hd.appendChild(el('span'));for(const [k,cl] of [['map_2',''],['score','r'],['kills','r'],['deaths','r'],['kdLabel','r'],['jkRounds','r'],['time','r']])hd.appendChild(i18nEl('span','label '+cl,k));
+   list.append(hd,...maps.map(m=>{const row=el('div','cp-maprow');let name=el('span','jk-mname',m.map);if(x.hrefMap){const a=el('a','jk-mname cp-maplink',m.map);a.href=x.hrefMap(m.map);name=a;}
+    row.append(mapThumbEl(m.map),name,el('span','mono r cp-sc',nf(m.score)),el('span','mono r cp-k',nf(m.kills)),el('span','mono r cp-d',nf(m.deaths)),kdEl(m.kd,'r'),el('span','mono r',nf(m.rounds||0)),el('span','mono r',hm(m.seconds)));return row;}));
+   return [card('','map_stats',null,list)];};
+  // --- ACTIVITY: the clan's own events and the members' latest rounds, newest first ---
+  views.activity=()=>{const items=[...matches.map(m=>({at:m.at,kind:'match',mid:m.mid,text:t('clEvMatch',{n:m.player,m:m.map,k:nf(m.kills||0),s:nf(m.score||0)})})),...(c.events||[]).map(e=>({at:e.at,kind:e.kind,text:evText(e)}))].sort((a,b)=>b.at-a.at).slice(0,25);
+   if(!items.length)return [card('','clActivity',null,emptyEl('clNoActivity'))];const list=el('div','cp-list');
+   for(const i of items){const link=i.mid&&x.hrefMatch;const row=el(link?'a':'div','cp-ev');if(link){row.href=x.hrefMatch(i.mid);row.title=t('jkMatchDetails');}
+    const ib=el('span','cp-evi '+i.kind);ib.appendChild(ico(IC[i.kind]||IC.join));row.append(ib,el('span','cp-evx',i.text),el('span','cp-evt mono',dateTime(i.at)));list.appendChild(row);}
+   return [card('','clActivity',null,list)];};
+  for(const [k,key,num] of [['overview','jkTabOverview'],['members','members',String(n)],['maps','jkTabMaps',String(maps.length)],['activity','activity']]){const b=el('button','jk-tab');b.type='button';b.setAttribute('role','tab');b.dataset.tab=k;b.appendChild(i18nEl('span','',key));if(num)b.appendChild(el('small','mono',num));b.onclick=()=>show(k);tabBar.appendChild(b);}
+  show(clanTab);return [hero,idc,body];}
  const evText=e=>t('clEv_'+e.kind,{n:e.who||'?',p:e.target||'?'});
  // Row menu for the leader / officers: promote, demote, make leader, remove.
  function memberMenu(c,m,role){const w=el('span','cl-mm');const mine_=me()&&m.name===me().username;

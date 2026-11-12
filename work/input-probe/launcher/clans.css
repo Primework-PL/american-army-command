@@ -1,27 +1,97 @@
-/* Clans (clans.mjs): clan profile banner, roles, pending requests, member menu, clan center dialog.
-   Built on app.css (panel, clan-head, rk-row, tag) and tokens.css; aao285.gg/tracker loads the same file. */
-.cl-head{padding-top:0;overflow:visible}
-.cl-banner{flex:1 0 100%;height:96px;margin:0 -30px -8px;border-radius:var(--aac-radius-window) var(--aac-radius-window) 0 0;position:relative;overflow:hidden;
- background:linear-gradient(115deg,rgba(75,83,32,.85) 0%,rgba(40,44,20,.75) 45%,rgba(217,164,65,.22) 100%),repeating-linear-gradient(135deg,rgba(255,255,255,.035) 0 12px,transparent 12px 24px);
- border-bottom:1px solid rgba(217,164,65,.35)}
-.cl-banner-tag{position:absolute;right:26px;bottom:-14px;font-size:84px;font-weight:700;line-height:1;color:rgba(255,255,255,.07);letter-spacing:.06em;white-space:nowrap}
-.cl-head .jacket-id{align-items:flex-start;padding-top:18px}
-.cl-head .cl-badge{margin-top:-64px}
-.cl-badge{box-shadow:0 0 0 4px rgba(8,9,11,.85),0 0 0 5px rgba(217,164,65,.55);font-size:clamp(18px,2.4vw,30px)}
-.cl-head .clan-figs{align-self:flex-end}
-.cl-desc{margin:2px 0 0;max-width:640px;color:var(--aac-text-2);font-size:15px;line-height:1.5;white-space:pre-line;overflow-wrap:anywhere}
-.cl-leader{display:inline-flex;gap:4px;align-items:baseline}
+/* Clans (clans.mjs): clan profile, roles, pending requests, member menu, clan center dialog.
+   Built on app.css (btn, tag, avatar, thumb) and tracker-ui.css (the jacket's jk-* page: hero, id card, tabs, cards,
+   tiles, tables); aao285.gg/tracker loads the same file. */
+/* Clan profile (owner, 12 Nov 2026): the personnel jacket's look. Hero in olive and gold with the tag as a watermark,
+   tag emblem where the jacket has the avatar, facts strip, tabs. */
+.cp-page .jk-hero.cp-hero{background:linear-gradient(180deg,rgba(11,12,14,0) 30%,rgba(11,12,14,.92)),repeating-linear-gradient(115deg,rgba(255,255,255,.028) 0 2px,transparent 2px 14px),
+ radial-gradient(820px 280px at 78% 18%,rgba(217,164,65,.36),rgba(75,83,32,.55) 44%,#14160f 80%)}
+.cp-wm{position:absolute;right:30px;top:50%;transform:translateY(-62%);font-size:124px;font-weight:700;line-height:1;letter-spacing:.04em;color:rgba(255,255,255,.07);white-space:nowrap;pointer-events:none;user-select:none}
+.cp-page .jk-back svg{width:18px;height:18px;flex:none}
+.cp-logo .cp-emblem{display:grid;place-items:center;width:104px;height:104px;border-radius:18px;overflow:hidden;font-weight:700;letter-spacing:.02em;color:#f6e3ae;text-shadow:0 2px 6px rgba(0,0,0,.6);
+ background:linear-gradient(145deg,#7a6126,#3a3218 55%,#23200f);box-shadow:0 0 0 4px #0b0c0e,inset 0 0 0 1px rgba(217,164,65,.6),inset 0 0 0 6px rgba(8,9,11,.3)}
+.cp-l2{font-size:44px}.cp-l3{font-size:36px}.cp-l4{font-size:29px}.cp-l5{font-size:24px}.cp-l6{font-size:20px}
+.cp-page .jk-name .cp-nm{margin:0;overflow-wrap:anywhere}
+.cp-i14{width:14px;height:14px;flex:none}
+.cp-leader{display:inline-flex;gap:5px;align-items:baseline}
+.cp-note{align-self:center}
+.cp-page .jk-actions{justify-content:flex-end;align-items:center}
+.cp-more .cl-mm-btn{width:40px;height:40px;font-size:20px;line-height:1}
+.cp-more .cl-mm-pop{top:46px;min-width:210px}
+.cp-discord svg{width:18px;height:18px;flex:none;color:#8ea1e1}
+.cp-desc{margin:14px 0 0;max-width:780px;color:var(--aac-text-2);font-size:15px;line-height:1.5;white-space:pre-line;overflow-wrap:anywhere}
+.cp-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:16px;border-radius:12px;background:rgba(255,255,255,.035)}
+.cp-fact{display:flex;flex-direction:column;gap:7px;padding:14px 18px;min-width:0}
+.cp-fact+.cp-fact{box-shadow:inset 1px 0 0 rgba(255,255,255,.07)}
+.cp-fact .label{font-size:11px;letter-spacing:.14em}
+.cp-fact-v{display:flex;align-items:baseline;gap:8px;min-height:24px}
+.cp-fact-v .st-dot{align-self:center}
+.cp-big{font-size:24px;font-weight:600;line-height:1}
+.cp-of{font-size:15px;color:var(--aac-faint)}
+.cp-honor{color:var(--aac-honor)}.cp-on{color:var(--aac-online)}
+.cp-sc{color:var(--aac-gold-text);font-weight:600}.cp-k{color:var(--aac-online)}.cp-d{color:var(--aac-error-text)}
+.cp-page .jk-card.cp-pending{background:linear-gradient(135deg,rgba(217,164,65,.14),rgba(18,20,23,.62) 55%)}
+.cp-pending .cl-count{margin-left:0}
+/* rows: top members, top maps, activity */
+.cp-list{display:flex;flex-direction:column;gap:6px}
+.cp-top{display:grid;grid-template-columns:34px 40px minmax(0,1fr) auto;gap:12px;align-items:center;padding:8px 12px 8px 8px;border-radius:12px;background:rgba(255,255,255,.045)}
+.cp-av{position:relative;flex:none;display:inline-block;width:40px;height:40px}
+.cp-av .avatar{display:block;width:40px;height:40px;border-radius:10px;font-size:18px;line-height:40px;text-align:center;overflow:hidden}
+.cp-av .avatar img{display:block;width:100%;height:100%;object-fit:cover}
+.cp-av .st-dot{position:absolute;right:-3px;bottom:-3px;box-shadow:0 0 0 2px #0b0c0e}
+.cp-av .st-dot:not(.on):not(.game){display:none}
+.cp-who{display:flex;flex-direction:column;gap:4px;min-width:0}
+.cp-who-n{display:flex;align-items:center;gap:7px;min-width:0;font-weight:600}
+.cp-who-n .plink{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cp-who-n .flag{width:20px;height:14px;flex:none;border-radius:2px;box-shadow:0 0 0 1px rgba(255,255,255,.14)}
+.cp-who-n .insignia{flex:none}
+.cp-who-s{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--aac-muted)}
+.cp-top-r{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.cp-top-r .kd-chip{height:22px;min-width:0;padding:0 7px;font-size:13px}
+.cp-topmap{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:12px;align-items:center;padding:6px 12px 6px 6px;border-radius:12px;background:rgba(255,255,255,.045)}
+.cp-topmap .thumb,.cp-maprow .thumb{width:72px;height:42px;border-radius:8px}
+.cp-topmap .jk-mname{font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cp-scroll{overflow-x:auto}
+.cp-ev{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:12px;align-items:center;min-height:46px;padding:6px 14px 6px 8px;border-radius:12px;background:rgba(255,255,255,.045);color:var(--aac-text);text-decoration:none;font-size:14px}
+a.cp-ev:hover{background:rgba(255,255,255,.08)}
+.cp-evi{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:rgba(255,255,255,.06);color:var(--aac-text-2)}
+.cp-evi svg{width:18px;height:18px}
+.cp-evi.match{background:rgba(217,164,65,.16);color:var(--aac-gold-text)}
+.cp-evi.join,.cp-evi.create{background:rgba(163,191,107,.16);color:var(--aac-online)}
+.cp-evi.leave,.cp-evi.kick{background:rgba(240,122,116,.14);color:var(--aac-error-text)}
+.cp-evi.promote,.cp-evi.transfer{background:rgba(111,168,220,.16);color:var(--aac-honor)}
+.cp-evx{overflow-wrap:anywhere}
+.cp-evt{color:var(--aac-muted);font-size:12px;white-space:nowrap}
+/* members and maps: one row each, the table scrolls sideways when the window is narrower than a row */
+.cp-mlist{display:flex;flex-direction:column;gap:4px;overflow-x:auto}
+.cp-mrow{display:grid;grid-template-columns:minmax(240px,1fr) 56px 110px 64px 64px 66px 80px 100px 156px;gap:10px;align-items:center;min-height:54px;padding:6px 14px 6px 8px;border-radius:12px;background:rgba(255,255,255,.045);min-width:max-content}
+.cp-mrow.cp-manage{grid-template-columns:minmax(240px,1fr) 56px 110px 64px 64px 66px 80px 100px 156px 40px}
+.cp-mrow:not(.cp-mhd):hover,.cp-maprow:not(.cp-mhd):hover{background:rgba(255,255,255,.075)}
+.cp-mrow.cp-mhd,.cp-maprow.cp-mhd{background:none;min-height:26px;padding-top:0;padding-bottom:0}
+.cp-mhd .label{font-size:11px;letter-spacing:.14em}
+.cp-mrow .r,.cp-maprow .r{text-align:right}.cp-mrow .kd-chip,.cp-maprow .kd-chip{justify-self:end}
+.cp-sort{background:none;border:0;padding:0;cursor:pointer;color:var(--aac-muted);white-space:nowrap;transition:color .15s}
+.cp-sort:hover,.cp-sort.on{color:var(--aac-gold-text)}
+.cp-sort i{font-style:normal}
+.cp-mwho{display:flex;align-items:center;gap:12px;min-width:0}
+.cp-score{display:flex;flex-direction:column;align-items:flex-end;gap:5px}
+.cp-share{display:block;width:100%;height:4px;border-radius:2px;background:rgba(0,0,0,.4);overflow:hidden}
+.cp-share i{display:block;height:100%;border-radius:2px;background:var(--aac-gold)}
+.cp-date,.cp-st{font-size:13px;color:var(--aac-muted);white-space:nowrap}
+.cp-st.on{color:var(--aac-online);font-weight:600}
+.cp-maprow{display:grid;grid-template-columns:72px minmax(170px,1fr) 100px 80px 80px 70px 80px 90px;gap:12px;align-items:center;padding:6px 14px 6px 6px;border-radius:12px;background:rgba(255,255,255,.045);min-width:max-content}
+.cp-maplink{color:var(--aac-text);text-decoration:none}.cp-maplink:hover{color:var(--aac-gold-text)}
+@media (max-width:900px){.cp-strip{grid-template-columns:1fr 1fr}.cp-fact:nth-child(3){box-shadow:none}.cp-fact:nth-child(n+3){border-top:1px solid rgba(255,255,255,.07)}.cp-wm{font-size:72px;right:16px}
+ .cp-page .jk-actions{justify-content:flex-start}.cp-ev{grid-template-columns:34px minmax(0,1fr)}.cp-evt{grid-column:2}}
+.cp-who-s>span{white-space:nowrap}
+@media (max-width:640px){.cp-top{grid-template-columns:28px 40px minmax(0,1fr) auto;gap:8px;padding-right:10px}.cp-top .cp-who-s>span:not(.tag){display:none}.cp-wm{font-size:56px}}
+/* roles, chips, lists (clan center dialog, jacket line, pending requests) */
 .cl-role{font-size:11px;letter-spacing:.14em;padding:2px 7px 1px;justify-self:start;white-space:nowrap}
 .cl-role.cl-leader{background:rgba(217,164,65,.22);color:var(--aac-gold-text)}
 .cl-role.cl-officer{background:rgba(120,160,200,.18);color:#a9c6e4}
 .cl-role.cl-member{background:rgba(255,255,255,.07);color:var(--aac-muted)}
-.cl-closed{background:rgba(255,255,255,.07);color:var(--aac-muted);font-size:11px}
 .cl-chip{display:inline-block;padding:1px 6px;border-radius:var(--aac-radius-tag);background:rgba(217,164,65,.16);color:var(--aac-gold-text);font-weight:600;margin-right:6px}
 .cl-jlink{display:inline-flex;align-items:center;gap:4px}
 .cl-none{font-style:italic}
-.cl-members{grid-template-columns:minmax(0,1fr) 84px 60px 80px 80px 60px 96px 110px 70px 110px}
-.cl-members.cl-manage{grid-template-columns:minmax(0,1fr) 84px 60px 80px 80px 60px 96px 110px 70px 110px 44px}
-@media (max-width:1100px){.cl-members{min-width:980px}}
 .cl-mm{position:relative;display:flex;justify-content:flex-end}
 .cl-mm-btn{width:36px;padding:0;font-size:18px;letter-spacing:0}
 .cl-mm-pop{position:absolute;right:0;top:40px;z-index:20;min-width:220px;padding:6px;border-radius:var(--aac-radius-control);background:rgba(22,24,28,.97);box-shadow:var(--aac-shadow-window)}
@@ -33,11 +103,6 @@
 .cl-center-acts{display:flex;gap:10px;flex-wrap:wrap}
 .cl-preview{display:flex;align-items:center;gap:8px;padding:12px 14px;border-radius:var(--aac-radius-control);background:var(--aac-tile);font-weight:600}
 .cl-rule{margin:-10px 0 0;font-size:12px}
-.cl-ev{display:grid;grid-template-columns:170px minmax(0,1fr);gap:12px;align-items:center;min-height:38px;padding:0 12px;border-radius:var(--aac-radius-control);background:var(--aac-tile);font-size:14px;margin-bottom:6px}
 .cl-count{margin-left:auto;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:var(--aac-gold);color:var(--aac-on-gold);font-size:12px;font-weight:700;display:inline-grid;place-items:center}
 .cl-dot{position:absolute;top:4px;right:4px;width:10px;height:10px;border-radius:50%;background:var(--aac-gold);box-shadow:0 0 0 2px rgba(8,9,11,.9)}
 #userButton{position:relative}
-/* Same as app.css (the website has no app.css): clan badge and figure tiles. */
-.clan-badge{flex:none;width:128px;height:128px;display:flex;align-items:center;justify-content:center;border-radius:12px;background:var(--aac-olive);font-size:30px;font-weight:600;color:#eef2e4;overflow:hidden}
-.clan-figs{display:grid;grid-template-columns:repeat(2,146px);gap:8px}
-.clan-figs .tile{display:flex;flex-direction:column;gap:6px;padding:16px 18px;background:rgba(8,9,11,.4);border-radius:10px}.clan-figs .label{font-size:11px}.clan-figs .big{font-weight:600;font-size:26px}
