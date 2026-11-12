@@ -248,6 +248,13 @@ Status 17:50: BUILT, NOT deployed, WAITS FOR THE OWNER'S CHOICE (DEVICE-LOG [PC]
 (1f0bfed), opacity parameter AAOScore.Glass; pictures 1920x1080 of Score / Weapon class / Team in versions A-D + the
 original in C:/Users/Konrad/Downloads/AAO285-menu-wersje (index.html) and design/f1-menu/png/opacity-2026-11-12.
 After his pick: bake the value into the panel textures, build, deploy-ingame-ui.sh, safe restart.
+12 Nov ~18:10 owner after the pictures: no picking of versions - "jeden do jednego" with the original: the same
+borders everywhere (grey and gold frames round every section, inside and outside the tables, the outer frame, Team,
+the bottom bar with Settings / Disconnect / Exit), the same shades and see-through; Team: no background / island
+behind the briefing text (only the scroll), fix the Auto select / Spectate section.
+Status 18:40: original measured pixel by pixel (outer frame rgba(23,33,27,.53) with three lines, inner box
+rgba(31,33,31,.80) with two lines), textures 18 / 19 / 20 rebuilt from it, Team bands as inner boxes, briefing
+background removed, bottom section aligned; package compiles; pictures being taken.
 
 **12 Nov ~14:30 (owner, written brief): extend COOP (the game's own bots).** (1) all official coop maps: SF Snake
 Plain, Interdiction, SF Hospital SE + any other in the original files; (2) check community coop maps: Bridge Coop /

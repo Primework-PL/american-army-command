@@ -2730,8 +2730,8 @@ function LayoutTeamPage(AAGameMenu_TeamSelect TS)
   PlaceTeamPart(TS.b_Join[I], TBL + TBW * 0.8604, (BT + 0.3780) * K, TBW * 0.132, 0.0533 * K);
   if (TS.lb_Briefing[I] != None && TS.lb_Briefing[I].MyScrollBar != None) TS.lb_Briefing[I].MyScrollBar.bVisible = true;
  }
- PlaceTeamPart(TS.b_Auto, TBL + 0.0075, 0.9380 * K, 0.1062, 0.0513 * K);
- PlaceTeamPart(TS.b_Spectate, TBL + TBW - 0.0075 - 0.1062, 0.9380 * K, 0.1062, 0.0513 * K);
+ PlaceTeamPart(TS.b_Auto, TBL + 0.0075, 0.9364 * K, 0.1062, 0.0513 * K);
+ PlaceTeamPart(TS.b_Spectate, TBL + TBW - 0.0075 - 0.1062, 0.9364 * K, 0.1062, 0.0513 * K);
 }
 
 function DrawTeamBand(Canvas C, int Team, GUIComponent Img)
@@ -2753,8 +2753,9 @@ function DrawTeamBand(Canvas C, int Team, GUIComponent Img)
  if (Team == 0) TeamCol = RGBA(236,100,117,255); else TeamCol = RGBA(157,156,240,255);
  // header strip: solid, 1 px line, badge with rounds won, team name, players, rounds won, YOUR TEAM
  HS = FMax(RM(1.9), H * 0.118);
- SolidA(C, L, T, W, HS, RGBA(30,53,48,255));
- SolidA(C, L, T + HS - 1, W, 1, RGBA(63,95,82,255));
+ // inside the band's own two border lines (owner 12 Nov 2026: every section keeps its border, as in the original)
+ SolidA(C, L + 2, T + 2, W - 4, HS - 2, RGBA(30,53,48,255));
+ SolidA(C, L + 2, T + HS - 1, W - 4, 1, RGBA(63,95,82,255));
  BS = HS * 0.72;
  class'AAOArt'.static.DrawTeam(C, Team + 2, L + RM(0.6), T + (HS - BS) / 2, BS);
  S = TeamWins(Team);
@@ -2778,13 +2779,8 @@ function DrawTeamBand(Canvas C, int Team, GUIComponent Img)
   class'AAOChrome'.static.Draw(C, 28, X, T + (HS - RM(1.3)) / 2, WA(S, 22, 0.94, 0.14) + RM(0.75), RM(1.3), true, RGBA(217,177,52,170));
   DAC(C, S, X + RM(0.375), T + (HS - RM(1.3)) / 2, RM(1.3), 22, cGold, 0.94, 0.14);
  }
- // briefing box behind the native scroll text
- if (TeamPage != None && TeamPage.lb_Briefing[Team] != None)
-  // owner 8 Nov: "zbyt ciemny" - a light row tint like F1's rows, not a black box
- {
-  SolidA(C, TeamPage.lb_Briefing[Team].ActualLeft(), TeamPage.lb_Briefing[Team].ActualTop(), TeamPage.lb_Briefing[Team].ActualWidth(), TeamPage.lb_Briefing[Team].ActualHeight(), RGBA(168,198,156,22));
-  class'AAOChrome'.static.Draw(C, 28, TeamPage.lb_Briefing[Team].ActualLeft(), TeamPage.lb_Briefing[Team].ActualTop(), TeamPage.lb_Briefing[Team].ActualWidth(), TeamPage.lb_Briefing[Team].ActualHeight(), true, RGBA(63,95,82,255));
- }
+ // the briefing has no background and no frame of its own (owner 12 Nov 2026: "zdejmij to tlo, zostaw sam scroll ...
+ // zadnej wyspy"): the text stands on the band like in the original, only its scroll bar is there
  // roster (owner 12 Nov 2026, design/f1-menu/teams-fix-2026-11-12.png: "wrocic do oryginalnego stylu ... z lekkim
  // ulepszeniem ilu jest graczy"): like the original page the briefing takes the full width; the players stand UNDER it
  // in rows (rank, flag, name - yours gold -, honor), five or more to a row, left of the Join button. No empty slots:
@@ -2827,9 +2823,11 @@ function DrawTeamBand(Canvas C, int Team, GUIComponent Img)
  if (Team == 1 && TeamPage != None)
  {
   PL = TeamPage.ActualLeft(); PT = TeamPage.ActualTop(); PW = TeamPage.ActualWidth(); PH = TeamPage.ActualHeight();
-  class'AAOChrome'.static.Draw(C, 18, PL + PW * TBL, PT + PH * 0.928 * TeamK, PW * TBW, PH * 0.06 * TeamK);
+  // a bordered section of its own; the two buttons sit in it with the same space above and below (owner 12 Nov 2026:
+  // "sekcja auto select i spectate ... sie rozjechalo": the buttons used to reach under the bar's lower edge)
+  class'AAOChrome'.static.Draw(C, 19, PL + PW * TBL, PT + PH * 0.9300 * TeamK, PW * TBW, PH * 0.0640 * TeamK);
   S = "Read the mission briefing, then pick a team. Teams are balanced by the server.";
-  DAC(C, S, PL + (PW - WA(S, 26, 0.95)) / 2, PT + PH * 0.928 * TeamK, PH * 0.06 * TeamK, 26, RGBA(207,220,198,255), 0.95);
+  DAC(C, S, PL + (PW - WA(S, 26, 0.95)) / 2, PT + PH * 0.9300 * TeamK, PH * 0.0640 * TeamK, 26, RGBA(207,220,198,255), 0.95);
  }
 }
 // The dark page backdrop of F1 / F2 (owner 8 Nov 20:30: "takie domyslnie tlo ciemne ... wszedzie"): one panel over the

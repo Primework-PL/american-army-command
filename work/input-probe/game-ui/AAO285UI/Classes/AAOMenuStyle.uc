@@ -106,7 +106,8 @@ function bool DrawImage(Canvas C)
  if (InfoPage > 0 && AAOScore(TeamOwner) != None) { SavedStyle=C.Style; SavedColor=C.DrawColor; SavedModulate=C.ColorModulate; C.ColorModulate.X=1; C.ColorModulate.Y=1; C.ColorModulate.Z=1; C.ColorModulate.W=1; AAOScore(TeamOwner).DrawInfoPage(C, InfoPage, Target); C.Style=SavedStyle; C.DrawColor=SavedColor; C.ColorModulate=SavedModulate; return true; }
  SavedStyle=C.Style; SavedColor=C.DrawColor; SavedModulate=C.ColorModulate;
  C.ColorModulate.X=1; C.ColorModulate.Y=1; C.ColorModulate.Z=1; C.ColorModulate.W=1;
- if (Role == 2) class'AAOChrome'.static.Draw(C,19,Target.ActualLeft(),Target.ActualTop(),Target.ActualWidth(),Target.ActualHeight());
+ // a team band of the Team page is a section inside the page frame, like the original's (inner box, its own border)
+ if (Role == 2 || TeamBand > 0) class'AAOChrome'.static.Draw(C,19,Target.ActualLeft(),Target.ActualTop(),Target.ActualWidth(),Target.ActualHeight());
  else class'AAOChrome'.static.Draw(C,18,Target.ActualLeft(),Target.ActualTop(),Target.ActualWidth(),Target.ActualHeight());
  if (TeamBand > 0 && AAOScore(TeamOwner) != None) AAOScore(TeamOwner).DrawTeamBand(C, TeamBand - 1, Target);
  if (bGoldOutline) class'AAOChrome'.static.Draw(C,28,Target.ActualLeft(),Target.ActualTop(),Target.ActualWidth(),Target.ActualHeight(),true,class'Canvas'.static.MakeColor(217,177,52,170));

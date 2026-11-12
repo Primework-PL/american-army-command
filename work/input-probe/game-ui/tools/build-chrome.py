@@ -45,6 +45,34 @@ GREEN = [
 ]
 for fill,edge,radius,size,hi in GREEN:
     PALETTE.append((fill,edge)); RADII.append(radius)
+# ---- The original frames, 1:1 (owner 12 Nov 2026: "bordery takie same jak w oryginale ... przeswity, odcienie jeden
+# do jeden"). Measured pixel by pixel on design/f1-menu/reference/original-team.png and original-scoreboard.png:
+#  - the OUTER frame (page panel, bottom bar): three 1 px lines from the outside in - dark green, grey sheen, near
+#    black - around a fill that lets about half of the game through: rgba(23,33,27,.53) (wall 3b3d3b -> 282e2a,
+#    ground 766e60 -> 42453c solve to alpha .53);
+#  - the INNER box (team band, score list, wells): dark olive line, then a light line (bright on top / left, dimmer
+#    at the bottom / right), around a fill of rgba(31,33,31,.80) on top of the outer frame (282e2a -> 212421,
+#    42453c -> 262924): inside a section only about 10 % of the game shows.
+# Square corners as in the original. Each ring is (left, top, right, bottom).
+FRAMES = {
+ 18: ((23,33,27,135), [((0x2a,0x37,0x2d),(0x1c,0x29,0x1f),(0x23,0x31,0x27),(0x29,0x35,0x2b)),
+                        ((0x55,0x5d,0x57),(0x64,0x6e,0x66),(0x38,0x45,0x3d),(0x31,0x37,0x32)),
+                        ((0x1c,0x1d,0x1e),(0x1a,0x18,0x1b),(0x24,0x26,0x28),(0x1a,0x1c,0x1c))]),
+ 19: ((31,33,31,204), [((0x31,0x32,0x1c),(0x31,0x32,0x1c),(0x31,0x32,0x1c),(0x31,0x32,0x1c)),
+                        ((0xb4,0xba,0x9e),(0xb9,0xbe,0xa3),(0x6a,0x68,0x4e),(0x5d,0x5b,0x42))]),
+ 20: ((23,33,27,135), [((0x2a,0x37,0x2d),(0x1c,0x29,0x1f),(0x23,0x31,0x27),(0x29,0x35,0x2b)),
+                        ((0x55,0x5d,0x57),(0x64,0x6e,0x66),(0x38,0x45,0x3d),(0x31,0x37,0x32)),
+                        ((0x1c,0x1d,0x1e),(0x1a,0x18,0x1b),(0x24,0x26,0x28),(0x1a,0x1c,0x1c))]),
+}
+def frame_image(size, fill, rings):
+    im = Image.new('RGBA', (size,size), fill); d = ImageDraw.Draw(im)
+    for k,(l,t,r,b) in enumerate(rings):
+        lo, hi = k, size-1-k
+        d.line((lo,lo,hi,lo), fill=t+(255,)); d.line((lo,hi,hi,hi), fill=b+(255,))
+        d.line((lo,lo,lo,hi), fill=l+(255,)); d.line((hi,lo,hi,hi), fill=r+(255,))
+        # corners: top-left takes the top colour, bottom-right the bottom one (as the original's bevel)
+        im.putpixel((lo,lo), t+(255,)); im.putpixel((hi,hi), b+(255,))
+    return im
 HIGHLIGHT = {14+i: g[4] for i,g in enumerate(GREEN)}
 SIZES = {14+i: g[3] for i,g in enumerate(GREEN)}
 # Uniform native page background, kept separate from the panel alpha: fully clear (owner, 6 Nov 2026: no dimming of the game).
@@ -54,6 +82,15 @@ defaults = []
 for i,(fill,edge) in enumerate(PALETTE):
     scale=8
     radius=RADII[i]; size=SIZES.get(i, 16 if i<4 or i in (11,12) else 32)
+    if i in FRAMES:
+        radius=4   # the nine-slice corner keeps the lines; the frame itself has square corners
+        result=frame_image(size,*FRAMES[i])
+        result.save(OUT/f'Chrome{i}.tga');result.save(OUT/f'Chrome{i}.png')
+        imports.append(f'#exec TEXTURE IMPORT NAME=Chrome{i} FILE="Textures\\Chrome{i}.tga" GROUP="Chrome" MIPS=OFF FLAGS=2')
+        defaults.append(f" Radius({i})={radius}")
+        defaults.append(f" TextureSize({i})={size}")
+        defaults.append(f" Atlas({i})=Texture'AAO285UI.Chrome.Chrome{i}'")
+        continue
     outer=Image.new('L',(size*scale,size*scale)); inner=outer.copy()
     ImageDraw.Draw(outer).rounded_rectangle((0,0,size*scale-1,size*scale-1),radius=radius*scale,fill=255)
     ImageDraw.Draw(inner).rounded_rectangle((scale,scale,(size-1)*scale-1,(size-1)*scale-1),radius=(radius-1)*scale,fill=255)
