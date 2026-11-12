@@ -3,6 +3,17 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-13 [PC] 00:50: Dev Bots was off the server list after the backend restart (owner: "nie dzialaja mi serwery dev"), fixed
+
+- Cause: the 00:20 `aac-safe-restart aac-launcher` (matchmaking deploy). aac-devbots is a transient unit that is not
+  PartOf aac-launcher: its process kept running (active since 12 Nov 14:00) but its relay link went with the backend,
+  so it was no longer listed and could not be joined. The script only brought back aac-game@* and *-preview.
+- Fix now: `systemctl restart aac-devbots` at 0 players, listed again ("AAO285.gg | Dev Bots").
+- Fix for good (c48d07c, installed, backup /root/backup-aac-safe-restart-20261113-0050): after a backend restart
+  aac-safe-restart restarts every running `aac-dev*.service` (restart only: stopping a transient unit unloads it).
+- "AAO285.gg | Dev" (aac-score-preview, password) is off: it was started only for the bot tests and screenshots of
+  12 Nov and stopped after each; it was not running before either.
+
 ## 2026-11-13 [PC] 00:35: matchmaking address + match page LIVE (owner: "zatwierdzam ... mozesz dzialac")
 
 - main 6c925c1 (+ css fix in 93b13bc). The nine live files matched the commit they were built on (590240f) before the
