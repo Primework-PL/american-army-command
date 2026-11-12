@@ -96,5 +96,7 @@ Steps 1-3 + 9 give server-side visibility first; 4-7 the players' side; 8 and 10
 ## 5. Owner decisions needed before code
 
 - A. Retention: keep our 2-week policy, or 30 / 180 days as in the task (then /privacy changes first)?
+  **DECIDED 12 Nov (owner): 2 weeks, /privacy unchanged.**
 - B. Alerts channel: existing 🚨│staff-alerts, or a new #aao285-alerts?
+  **DECIDED 12 Nov (owner): the existing 🚨│staff-alerts.**
 - C. Order: server side first (proposal above), or all at once?

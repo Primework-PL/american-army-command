@@ -241,6 +241,8 @@ Windows/XP + launcher logs in %LOCALAPPDATA%\AAO285\logs, browser IndexedDB ring
 consent, server logs in /var/log/aao285 + security + anti-cheat suspicion logs, privacy masking, admin log viewer EN/PL,
 Discord alerts, logrotate, LOGGING.md; branch feature/logging. Plan: STEP 0 = discovery report + step-by-step plan, NO
 code until the owner's OK. Status 23:30: STEP 0 report + plan DONE in docs/LOGGING-PLAN.md; waits for the owner's OK and decisions A (retention vs privacy policy), B (alerts channel), C (order).
+12 Nov 13:00: owner decided A = 2 weeks (privacy policy unchanged), B = existing 🚨│staff-alerts; C (order) explained
+to him again, still open, no code yet.
 
 **US node (for MAC / PC2, PC has no key):** staff auto-admin (AAC_STAFF_AUTO_ADMIN=1 in us1..us3 env) + map vote / countdown
 (aa-server.mjs, server-control.mjs, map-vote.mjs from main) are not on the US node yet.
