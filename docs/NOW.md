@@ -235,6 +235,14 @@ ranking clan column) - PC please check.
 
 ## PC
 
+**12 Nov ~23:25 (owner, clan terminal): "dobra rob wszystko ale upewnij sie ze nie dublujesz zadan".** Three leftovers
+of the clan profile: (1) clan avatar in the Tracker's clan rows and on the jacket's clan card (launcher + site);
+(2) Discord clan roles after a tag change; (3) this PC's git remote -> Primework-PL. No doubling: the TRACKER tab
+round 3 (in-game, other terminal) also wants the clan logo in ITS clan rows, read from /api/stats/clans, which did not
+carry it. This terminal does the shared backend part once: `logo` (data URL or null) in every row of
+/api/stats/clans and in the jacket's `clan` object; the in-game tab only has to read it. This terminal touches
+clan_tracker.py, stats_api.py, test-clans.py, launcher/tracker-ui.mjs / .css, site/tracker; NOT game-tracker.mjs,
+avatar-slot.mjs, AAO285UI. Status: building.
 **12 Nov ~21:25 (owner, in CURSOR, voice note): sound like on Windows XP.** "czy daloby sie przerobic dzwiek w tej
 wersji ... zeby dzialal tak samo jak na Windowsie XP ... X-Fi Fatality Pro, X-Fi Extreme Music, Audigy 2 ... kroki
 ... na Windows 10 / 11 cos jest zepsute, nie slysze przeciwnika tak jak trzeba ... zrob doglebny research: jakiego
