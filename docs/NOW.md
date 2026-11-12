@@ -242,7 +242,10 @@ Faceit to robia i skomponuj cos fajnego". Plan: (1) read matchmaking.py / matchm
 keeps, the routes; (2) look at how FACEIT / Esportal-type match rooms are laid out; (3) route #/matchmaking (old
 #/ranked keeps working), a match page #/matchmaking/match/<id> (score, map, sides, rosters with Elo change, rounds,
 veto, date / length, server) opened from Recent ranked matches; 8 languages; tests; deploy static files + backend on
-the owner's OK. Status: started (the menu pictures run in parallel).
+the owner's OK. Status 23:40: BUILT, NOT deployed (DEVICE-LOG [PC] 12 Nov 23:40, commits 268cdea + 6c925c1);
+preview pictures from a local throwaway server in C:/Users/Konrad/Downloads/AAO285-matchmaking-podglad and
+design/matchmaking-match-page. Waits for the owner's look + "wgraj" (static files at once; backend + match servers
+need a safe restart at 0 players).
 
 **12 Nov ~16:10 (owner, voice note + design/f1-menu/teams-fix-2026-11-12.png): Team tab back to the original
 layout + panel transparency.** "nowy uklad Teams ... nie podoba mi sie ze z prawej strony sa gracze w pionowym stylu
@@ -280,6 +283,9 @@ pictures of all tabs.
 Status 22:30: one shared page frame for every tab (FrameTopA / FrameBottomA / PageT / PageK), info-page sections as
 inner boxes with their border, tiles outlined, accuracy table framed with header cells, Help's stock boxes gone,
 HeadCase switch; package compiles (layout-v1); pictures of both header versions being taken.
+Status 23:40: DONE in code, NOT deployed (DEVICE-LOG [PC] 12 Nov 23:40): package build/AAO285UI-layout-v2.u; all
+seven tabs measured with the same frame; pictures of both header versions in
+C:/Users/Konrad/Downloads/AAO285-menu-wersje (index.html). Waits for the owner: which header version, then "wgraj".
 
 **12 Nov ~14:30 (owner, written brief): extend COOP (the game's own bots).** (1) all official coop maps: SF Snake
 Plain, Interdiction, SF Hospital SE + any other in the original files; (2) check community coop maps: Bridge Coop /

@@ -2750,8 +2750,8 @@ function LayoutTeamPage(AAGameMenu_TeamSelect TS)
   PlaceTeamPart(TS.b_Join[I], TBL + TBW * 0.8604, TeamT + (BT + 0.3780) * K, TBW * 0.132, 0.0533 * K);
   if (TS.lb_Briefing[I] != None && TS.lb_Briefing[I].MyScrollBar != None) TS.lb_Briefing[I].MyScrollBar.bVisible = true;
  }
- PlaceTeamPart(TS.b_Auto, TBL + 0.0075, TeamT + 0.9320 * K, 0.1062, 0.0513 * K);
- PlaceTeamPart(TS.b_Spectate, TBL + TBW - 0.0075 - 0.1062, TeamT + 0.9320 * K, 0.1062, 0.0513 * K);
+ PlaceTeamPart(TS.b_Auto, TBL + 0.0075, TeamT + 0.9230 * K, 0.1062, 0.0513 * K);
+ PlaceTeamPart(TS.b_Spectate, TBL + TBW - 0.0075 - 0.1062, TeamT + 0.9230 * K, 0.1062, 0.0513 * K);
 }
 
 function DrawTeamBand(Canvas C, int Team, GUIComponent Img)
@@ -2760,7 +2760,7 @@ function DrawTeamBand(Canvas C, int Team, GUIComponent Img)
  local array<PlayerReplicationInfo> List;
  local PlayerReplicationInfo P, Me;
  local int I, Slots, MyTeam, Other, TMax, Slot, Cols;
- local float BtnW;
+ local float BtnW, BarT, BarH;
  local string S;
  local color TeamCol, Ink;
  SetupScale(C);
@@ -2845,9 +2845,13 @@ function DrawTeamBand(Canvas C, int Team, GUIComponent Img)
   PL = TeamPage.ActualLeft(); PT = TeamPage.ActualTop(); PW = TeamPage.ActualWidth(); PH = TeamPage.ActualHeight();
   // a bordered section of its own; the two buttons sit in it with the same space above and below (owner 12 Nov 2026:
   // "sekcja auto select i spectate ... sie rozjechalo": the buttons used to reach under the bar's lower edge)
-  class'AAOChrome'.static.Draw(C, 19, PL + PW * TBL, PT + PH * (TeamT + 0.9256 * TeamK), PW * TBW, PH * 0.0640 * TeamK);
+  // the box is measured from the buttons themselves (where the engine really put them), the same space above and
+  // below: on the pictures of 12 Nov the buttons stood 11 px lower than their fractions said
+  BarT = PT + PH * (TeamT + 0.9256 * TeamK); BarH = PH * 0.0640 * TeamK;
+  if (TeamPage.b_Auto != None && TeamPage.b_Auto.ActualHeight() > 0) { BarT = TeamPage.b_Auto.ActualTop() - RM(0.35); BarH = TeamPage.b_Auto.ActualHeight() + RM(0.7); }
+  class'AAOChrome'.static.Draw(C, 19, PL + PW * TBL, BarT, PW * TBW, BarH);
   S = "Read the mission briefing, then pick a team. Teams are balanced by the server.";
-  DAC(C, S, PL + (PW - WA(S, 26, 0.95)) / 2, PT + PH * (TeamT + 0.9256 * TeamK), PH * 0.0640 * TeamK, 26, RGBA(207,220,198,255), 0.95);
+  DAC(C, S, PL + (PW - WA(S, 26, 0.95)) / 2, BarT, BarH, 26, RGBA(207,220,198,255), 0.95);
  }
 }
 // The dark page backdrop of F1 / F2 (owner 8 Nov 20:30: "takie domyslnie tlo ciemne ... wszedzie"): one panel over the

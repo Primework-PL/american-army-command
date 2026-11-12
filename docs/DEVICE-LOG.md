@@ -3,6 +3,53 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-12 [PC] 23:40: menu: one frame for every tab + bordered sections; matchmaking: #/matchmaking and a page per match. Both built, NOT deployed
+
+**In-game menu** (owner's remarks after the pictures of all seven tabs):
+- One shared page frame (`FrameTopA` = the Score page's top, `FrameBottomA` = the line over the bottom bar, the bar's
+  left / right edges): Score, Weapon class (its background image is hooked as InfoPage 7), Team, Map, Server info,
+  Match stats, Help. Pages whose parts are fractions of their panel use `PageT(P) + fraction * PageK(P)` (Team, Map).
+  Measured on 1920x1080 pictures: every tab L 14, R 1904, top 56, bottom 987 (before: Score 56, Weapon class 54 and
+  x 20..1899, the other five 42 = under the tab bar).
+- Sections of Server info / Map / Match stats / Help are inner boxes (texture 19) with their border; `StripA` and the
+  inline header strips sit inside the two border lines; tiles and the accuracy table have a one-pixel olive line
+  (`TileA`); the accuracy table has a bevelled header cell per column; the info pages keep the same space to the frame
+  on every side (the lower edge used to run into it).
+- Help: the stock page's text lists drew their box under our page once texture 19 had a border: their GUIScrollText
+  gets the transparent role (same fix as the Team briefing). Faint lines of the stock boxes may still show at the
+  lower edge of the first two columns: look at the picture.
+- Team: the Auto select / Spectate box is measured from the buttons' real position (they stood 11 px lower than
+  their fractions said).
+- "PLAYER NAME" instead of "PLAYER". `var config int HeadCase` (0 capitals in the header face, 1 = the original's
+  "Class / Honor / Player Name" in the text face; the Weapon class list headers then draw their own captions): a
+  switch for the owner's comparison, to be fixed to his choice.
+- Tooling: `uishots.cjs --clicks Name@XxY+...` (tabs without a key; pointer moves need `locked:false`), `--set
+  Prop=value` (the menu page object exists only once the menu was opened). On this PC Git Bash rewrites arguments with
+  `:` / `;` as path lists and Electron then ends with 127 and no output: no such characters in arguments, pass
+  settings through the environment. A second Electron needs its own userData folder or its cookies are not kept.
+- Package: game-ui/build/AAO285UI-layout-v2.u 25,626,206 B sha256
+  b4d2f070ef18d7534a87d5c85fb549434bfb73e06abf833b1e7addf82ecb99d0 (0 errors). Not deployed.
+
+**Matchmaking** (owner: "URL to jest ranked a nie matchmaking ... strona indywidualnego pojedynku ... research Faceit /
+Esplay"):
+- What those platforms show on a match page (two web searches gave little beyond FACEIT's own notes: veto in the room,
+  per-player rating / impact, "match legends"; the rest is their well-known layout): teams and score on top, a table
+  per team with per-player numbers, the veto, the match's facts. Built from what we already store.
+- Backend: `Matchmaking.public_match(id)` + `GET /api/mm/match/<id>` (public like the history; no address, password,
+  server key or chat): teams with level, Elo before and change, kills / deaths / score, "left early", veto in order,
+  score, season, started / length, player of the match (highest score among those who stayed). `_finish` stores a
+  sanitised round log (`result.rounds`, max 40: winner, alive per team, second of the match); `match-mode.mjs` sends
+  it with the result. Older matches have no round log (the page says so).
+- Launcher: the address is `#/matchmaking` (`#/ranked` still opens the page and is rewritten); `#/matchmaking/match/<id>`
+  = hero (teams, score over the map, state, date, length), round strip (gold / blue / draw, running score in the
+  tooltip), a table per team (winner first), veto list in order with the played map, details, Copy link; the rows of
+  Recent ranked matches are links to it. 32 new texts in 8 languages. Phone layout included.
+- Tests: test-matchmaking.py (public view, round log limits, nothing secret in it; its last lines fail on Windows as
+  before: file mode 0600), test-match-mode.mjs (round log), test-matchmaking-ui.mjs (texts; stops at `python3` on
+  Windows as before). Preview: a local backend with invented accounts and two invented matches, pictures in
+  design/matchmaking-match-page/.
+- Not deployed. Sides per round are not stored: in a ranked match team A is always game team 0, there is no swap.
+
 ## 2026-11-12 [PC] 20:40: Weapon class frame lined up with the bottom bar and the other tabs (owner), package frames-v6, NOT deployed
 
 - Owner: the bottom menu "sticks out and is wider" than the Weapon class table; line it up on all tabs.
