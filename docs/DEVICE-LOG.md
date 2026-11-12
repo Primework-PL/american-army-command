@@ -3,6 +3,16 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-12 [PC] 22:15: Clan settings window aligned (owner: "wyrownaj te clan settings bo strasznie slabo"). BUILT, NOT deployed
+
+- Commit 64ae930: one preview like the profile's head (banner, avatar over its corner), two equal columns under it (label,
+  Change / Remove of one size, the recommended size), window 600 px wide, Joining switch in two halves (Create clan
+  too). Seen in Chrome on the local server; Remove now clicked for both pictures (API and preview follow).
+- Found on the way: the Share button used the class cp-share, already the score-share bar of the members table;
+  renamed to cp-sharebtn.
+- Picture: C:/Users/Konrad/Downloads/AAO285-profil-klanu/runda-2/6-ustawienia-klanu-wyrownane.jpg. Deploy list
+  unchanged (entry 21:50), still waits for "wgraj".
+
 ## 2026-11-12 [PC] 21:50: clan profile round 2 (owner's voice note: "zrobmy to doslownie tak jak tutaj widzimy" + avatar / banner, fuller matches, no clan Discord). BUILT, NOT deployed
 
 - Commit a12886f (on top of 251e02a). Clan avatar + banner: leader uploads them in Clan settings (two rows with a preview,
