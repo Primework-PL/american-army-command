@@ -68,6 +68,11 @@ class AdminConsole:
         if via:row['via']=via
         line=json.dumps(row,ensure_ascii=False)
         with self.lock,open(self.audit_path,'a') as f:f.write(line+'\n')
+        # the backend copies every action into its security log (serve-isolated.py, docs/LOGGING.md)
+        hook=getattr(self,'on_audit',None)
+        if hook:
+            try:hook(row)
+            except Exception:pass
 
     @staticmethod
     def limits(s):

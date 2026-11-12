@@ -1,0 +1,16 @@
+# AAO285 logs (docs/LOGGING.md) -> /etc/logrotate.d/aao285
+# Daily, compressed, kept 14 days: the "about two weeks" of the privacy policy (owner's decision, 12 Nov 2026).
+# No signal and no copytruncate: the writers (aaolog.py, aaolog-node.mjs) open the new file by themselves.
+/var/log/aao285/*/*.log {
+    daily
+    rotate 14
+    maxage 14
+    dateext
+    dateformat -%Y%m%d
+    missingok
+    notifempty
+    compress
+    delaycompress
+    su aac aac
+    create 0640 aac aac
+}

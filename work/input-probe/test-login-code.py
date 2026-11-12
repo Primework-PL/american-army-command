@@ -26,6 +26,7 @@ except AccountError as e:assert e.status==403,e.status
 assert 'loginCodes' in json.load(open(os.path.join(d,'a.json'))) and code not in open(os.path.join(d,'a.json')).read()  # hash only
 # --- HTTP, the real handler in this process (AAC_DATA_DIR throwaway)
 os.environ.update(AAC_DATA_DIR=tempfile.mkdtemp(),AAC_OWNER='',AAC_GIF_KEY='')
+os.environ.setdefault('AAC_LOG_LEVEL','FATAL')  # the backend's request log lines (aaolog.py) would fill the test output
 spec=importlib.util.spec_from_file_location('serve_isolated',os.path.join(HERE,'serve-isolated.py'));srv=importlib.util.module_from_spec(spec);spec.loader.exec_module(srv)
 srv.Handler.log_message=lambda *a:None
 httpd=srv.ThreadingHTTPServer(('127.0.0.1',0),srv.Handler);port=httpd.server_address[1];threading.Thread(target=httpd.serve_forever,daemon=True).start()

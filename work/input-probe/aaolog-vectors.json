@@ -1,0 +1,22 @@
+{
+ "note": "Masking cases that aaolog.py (test-aaolog.py) and aaolog.mjs (test-aaolog.mjs) must both pass: mask(in) == out.",
+ "mask": [
+  {"in": {"username": "zibi", "password": "haslo1234"}, "out": {"username": "zibi", "password": "***"}},
+  {"in": {"newPassword": "x", "old_password": "y", "passwd": "z", "pwd": "q", "pass": "w"}, "out": {"newPassword": "***", "old_password": "***", "passwd": "***", "pwd": "***", "pass": "***"}},
+  {"in": {"token": "abc", "accessToken": "abc", "refresh_token": "abc", "csrfToken": "abc"}, "out": {"token": "***", "accessToken": "***", "refresh_token": "***", "csrfToken": "***"}},
+  {"in": {"Cookie": "aa_session=deadbeef", "Set-Cookie": "aa_session=1; Path=/", "Authorization": "Bearer abc"}, "out": {"Cookie": "***", "Set-Cookie": "***", "Authorization": "***"}},
+  {"in": {"key": "k1", "apiKey": "k2", "server_key": "k3", "trackerKey": "k4", "hostKey": "k5", "client_secret": "s"}, "out": {"key": "***", "apiKey": "***", "server_key": "***", "trackerKey": "***", "hostKey": "***", "client_secret": "***"}},
+  {"in": {"loginCode": "123456", "stepUpCode": "9", "otp": "111222", "signature": "ab"}, "out": {"loginCode": "***", "stepUpCode": "***", "otp": "***", "signature": "***"}},
+  {"in": {"voiceKey": "V", "hotkey": "F5", "code": "PAC_FILE", "status": 401, "compass": "N", "bypass": true, "session_id": "s-12345678", "keys": 3}, "out": {"voiceKey": "V", "hotkey": "F5", "code": "PAC_FILE", "status": 401, "compass": "N", "bypass": true, "session_id": "s-12345678", "keys": 3}},
+  {"in": {"password": "", "token": null}, "out": {"password": "", "token": null}},
+  {"in": {"email": "konrad@example.com"}, "out": {"email": "k***@example.com"}},
+  {"in": "mail to Jan.Kowalski+aa@mail.example.co.uk and b@x.pl failed", "out": "mail to J***@mail.example.co.uk and b***@x.pl failed"},
+  {"in": "GET /api/oauth/discord/callback?code=AbC123&state=xyz", "out": "GET /api/oauth/discord/callback?code=***&state=xyz"},
+  {"in": "wss://play.aao285.gg/net?key=SERVERKEY&port=1716 access_token=aa.bb.cc; password=haslo", "out": "wss://play.aao285.gg/net?key=***&port=1716 access_token=***; password=***"},
+  {"in": "Authorization: Bearer eyJhbGciOi.J9-x_y and Basic dXNlcjpwYXNz", "out": "Authorization: Bearer *** and Basic ***"},
+  {"in": "request failed\nCookie: aa_session=deadbeef; other=1\nnext line", "out": "request failed\nCookie: ***\nnext line"},
+  {"in": "player zibi joined Urban_Assault from 203.0.113.7", "out": "player zibi joined Urban_Assault from 203.0.113.7"},
+  {"in": {"user": {"name": "zibi", "auth": {"password": "p", "mail": "zibi@aao285.gg"}}, "list": [{"token": "t"}, "a@b.io", 5, true, null]}, "out": {"user": {"name": "zibi", "auth": "***"}, "list": [{"token": "***"}, "a***@b.io", 5, true, null]}},
+  {"in": {"a": {"b": {"c": {"d": {"e": {"f": {"g": 1}}}}}}}, "out": {"a": {"b": {"c": {"d": {"e": {"f": "<depth>"}}}}}}}
+ ]
+}

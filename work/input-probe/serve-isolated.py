@@ -30,6 +30,22 @@ ROOT=Path(__file__).resolve().parent
 DATA=Path(os.environ.get('AAC_DATA_DIR') or ROOT.parents[1]/'outputs')
 ACCOUNTS=Accounts(DATA/'aa-accounts.json')
 COOKIE='aa_session'
+# Logs (aaolog.py, docs/LOGGING.md): one JSON line per event. On the VDS (AAC_LOG_DIR=/var/log/aao285) they go to
+# backend/app.log (start, stop, errors with stack traces), backend/request.log (every API call: method, route, status,
+# duration, account, session, request id, IP) and backend/security.log (sign-ins, limits, refusals, staff actions).
+import aaolog,secrets,signal,sys,threading
+LOG=aaolog.Logger('backend');REQLOG=LOG.stream('request');SECLOG=LOG.stream('security')
+# our own servers' calls, several a second: written only at AAC_LOG_LEVEL=DEBUG while they answer normally
+QUIET_ROUTES=('/api/voice/talking','/api/region/report','/api/tracker')
+AUTH_ROUTES={'/api/login':'login','/api/register':'register','/api/login-code/redeem':'login_code'}
+# The newest launcher / browser session of each signed-in account (X-AAO-Session on its API calls). The game traffic
+# itself is the original UDP protocol and cannot carry an ID, so a game server learns the session when it asks who a
+# joining player is (/api/game/identity) and writes it into its own join line: client, backend and game server logs of
+# one play session then share one session_id.
+LAST_SESSION={};SESSION_FRESH=12*3600
+def session_of(user):
+ x=LAST_SESSION.get((user or {}).get('username')) if user else None
+ return x[0] if x and time.time()-x[1]<SESSION_FRESH else None
 GAME_ROOT=os.path.realpath(os.environ['AAC_GAME_ROOT']) if os.environ.get('AAC_GAME_ROOT') else ''
 RELAY=Relay()
 CHAT=Chat(str(DATA/'aa-chat.json'))
@@ -57,6 +73,7 @@ UNCLASSIFIED={'class':'unauthorized','label':'Unauthorized','tracked':False,'rea
 def server_class_of(entry):return entry.get('classInfo') or UNCLASSIFIED
 OAUTH=OAuth(str(DATA/'oauth.json'))
 # Staff tools on play (staff.py) share the accounts, chat, reports and audit log with the admin console.
+ADMIN.on_audit=lambda row:SECLOG.info('admin.action',f"{row.get('who')} {row.get('action')} {row.get('target') or ''}".strip(),{k:row.get(k) for k in ('who','action','target','detail','ip','via') if row.get(k) not in (None,'')})
 STAFF=Staff(ACCOUNTS,CHAT,REPORTS,ADMIN.audit,STATS)
 # PAC Anticheat (pac.py, docs/PAC-PLAN.md): detections, signatures, hardware bans; reports to staff, red line in the chat.
 PAC=Pac(str(DATA/'aa-pac.json'),ACCOUNTS,REPORTS,CHAT);ADMIN.pac=PAC
@@ -228,15 +245,63 @@ TEST_RESULTS_KEEP=300  # browser-init-*.json reports kept in outputs/ (oldest re
 def cookie_header(name,value,max_age,same_site='Strict',path='/'):
  return f'{name}={value}; Path={path}; HttpOnly; SameSite={same_site}; Max-Age={max_age if value else 0}'
 class Handler(SimpleHTTPRequestHandler):
- # the game servers poll /api/voice/talking ~7 times a second each: not worth a log line
+ # Every request starts here: its own request id, the launcher's session id (X-AAO-Session, made once per launcher /
+ # browser start) and the signed-in account are attached to every log line this request writes.
+ def parse_request(self):
+  aaolog.unbind();self._t0=time.monotonic();self._status=None;self._last_body=None;self._user=None;self._rid=secrets.token_urlsafe(9)
+  ok=super().parse_request()
+  if ok:
+   sid=self.headers.get('X-AAO-Session');aaolog.bind(request_id=self._rid,session_id=sid if aaolog.valid_id(sid) else None)
+   if self.path.startswith('/api/') and COOKIE in (self.headers.get('Cookie') or ''):
+    try:
+     u=ACCOUNTS.user(self._token());self._user=u['username'];aaolog.bind(account_id=u.get('id') or u['username'])
+     if aaolog.valid_id(sid):LAST_SESSION[u['username']]=(sid,time.time())
+    except Exception:pass
+  return ok
+ # One line per answered request (request.log). API calls and the game socket always; files only when they fail
+ # (nginx keeps its own access log for those). 403 answers also go to security.log.
  def log_request(self,code='-',size='-'):
-  if '/api/voice/talking' in str(getattr(self,'path','')) and str(code)=='200':return
-  super().log_request(code,size)
+  try:
+   route,_,query=str(getattr(self,'path','') or '').partition('?');status=int(code) if str(code).isdigit() else 0
+   api=route.startswith('/api/') or route=='/net'
+   if not api and status<400:return
+   headers=getattr(self,'headers',None);ip=(headers.get('X-Real-IP') if headers else None) or self.client_address[0]
+   d={'method':self.command,'route':route[:200],'status':status,'ms':round((time.monotonic()-getattr(self,'_t0',time.monotonic()))*1000,1),'ip':ip}
+   if query:d['query']=query[:300]
+   if getattr(self,'_user',None):d['user']=self._user
+   level='ERROR' if status>=500 else 'DEBUG' if status<400 and route in QUIET_ROUTES else 'INFO'
+   REQLOG.log(level,'http.request',f'{self.command} {route[:200]} {status}',d)
+   if status==403 and api and route not in AUTH_ROUTES:SECLOG.warn('http.forbidden',f'{self.command} {route[:200]} refused',d)
+  except Exception:pass
+ def log_message(self,format,*args):
+  # http.server's own notes (bad request lines, send_error texts): into the log instead of bare stderr lines
+  try:LOG.warn('http.message',format%args,{'ip':self.client_address[0]})
+  except Exception:pass
  # A browser that closes the page mid-answer (a long poll, a big list) raised BrokenPipeError through http.server and
  # wrote a 12-line traceback to the journal (7 Nov 2026): nothing to do about it, so it is dropped quietly.
+ # Any other error a request did not handle is logged with its stack trace (app.log, level ERROR) and answered with
+ # 500 and the request id, so a player's report can be matched to the line.
  def handle(self):
   try:super().handle()
   except (BrokenPipeError,ConnectionResetError):pass
+  except Exception as error:
+   route=str(getattr(self,'path','') or '').split('?')[0][:200]
+   LOG.exception('http.unhandled',f"{getattr(self,'command',None)} {route}: {type(error).__name__}: {error}",error,{'method':getattr(self,'command',None),'route':route,'user':getattr(self,'_user',None)})
+   if not getattr(self,'_status',None):
+    try:self._json(500,{'error':'Server error','requestId':getattr(self,'_rid','')})
+    except Exception:pass
+ def _auth_log(self,path):
+  """Sign-in / sign-up results into security.log: success, wrong password, limit reached, banned address or account."""
+  try:
+   kind=AUTH_ROUTES[path];b=self._last_body if isinstance(self._last_body,dict) else {};name=str(b.get('username') or '')[:64];st=self._status
+   d={'username':name,'ip':self._ip(),'status':st,'source':str(b.get('source') or 'web')[:32]}
+   if st==200:
+    u=ACCOUNTS.find(name) if name else None;SECLOG.info('auth.'+kind,f'{name or "?"}: {kind} ok',d,account_id=(u or {}).get('id'))
+   elif st==429:SECLOG.warn('auth.rate_limited',f'{name or "?"}: {kind} held back (too many tries)',d)
+   elif st==403:SECLOG.warn('auth.refused',f'{name or "?"}: {kind} refused (banned account, address or machine)',d)
+   elif st==401:SECLOG.warn('auth.'+kind+'_failed',f'{name or "?"}: {kind} failed',d)
+   else:SECLOG.info('auth.'+kind+'_rejected',f'{name or "?"}: {kind} not accepted ({st})',d)
+  except Exception:pass
  def __init__(self,*args,**kwargs):super().__init__(*args,directory=str(ROOT),**kwargs)
  def translate_path(self,path):
   # Optional second root for game build outputs (startup.wasm, worker, staged files) kept outside this checkout.
@@ -306,7 +371,7 @@ class Handler(SimpleHTTPRequestHandler):
   if not 0<=length<=1048576:raise AccountError(413,'Za duże żądanie')
   b=json.loads(self.rfile.read(length) or b'{}')
   if not isinstance(b,dict):raise AccountError(400,'Bad request')
-  return b
+  self._last_body=b;return b
  # Super-admin console (admin.aao285.gg only): own cookie limited to /api/admin, custom header on every change (CSRF).
  def _admin(self,method,path):
   host=(self.headers.get('Host') or '').split(':')[0].lower()
@@ -404,7 +469,7 @@ class Handler(SimpleHTTPRequestHandler):
       return self._json(200,{'ok':True})
      owner,c=COMMENTS.add(viewer,name,b.get('text'))
      try:FLOWS.on('profile.comment',owner,{'actor':viewer,'text':c['text'],'at':c['at']})
-     except Exception as e:print('comment mail',e,flush=True)
+     except Exception as e:LOG.exception('mail.comment_failed','comment mail: '+str(e),e)
      return self._json(200,COMMENTS.list(name,viewer,STAFF.is_staff(viewer)))
     except CommentError as e:return self._json(e.status,{'error':str(e)})
    if method=='GET' and path=='/api/geo':
@@ -536,7 +601,7 @@ class Handler(SimpleHTTPRequestHandler):
     country=country.upper() if isinstance(country,str) and re.fullmatch(r'[a-zA-Z]{2}',country) else None
     # in-game Score page badge (design/f1-menu, owner 7 Nov): staff (from Game Admin up, or dev) > VIP > veteran (claimed AATracker account)
     tier='staff' if u and (role in ('game_admin','head_admin','owner') or u.get('dev')) else 'vip' if u and ACCOUNTS.is_vip(u) else 'veteran' if u and (u.get('imported') or {}).get('claimed') else ''
-    return self._json(200,{'account':u['username'] if u else None,'tier':tier,'tracker':STATS.card_totals(u['username']) if u else None,'ranked':MM.card_rating(u['id']) if u else None,'country':country,'role':role,'admin':role in ('game_admin','head_admin','owner'),'banned':bool(ban or nban or gate),'reason':why,
+    return self._json(200,{'account':u['username'] if u else None,'accountId':(u.get('id') or u['username']) if u else None,'session':session_of(u),'tier':tier,'tracker':STATS.card_totals(u['username']) if u else None,'ranked':MM.card_rating(u['id']) if u else None,'country':country,'role':role,'admin':role in ('game_admin','head_admin','owner'),'banned':bool(ban or nban or gate),'reason':why,
                            'native':native,'viaApp':bool(native and u),'beatAge':beat,'heartbeat':PAC.hb_capable(u) if native and u else False})  # native PC client through a UDP gateway (no launcher session)
    if method=='POST' and path=='/api/tracker':
     key=self.headers.get('X-Tracker-Key','')
@@ -675,7 +740,7 @@ class Handler(SimpleHTTPRequestHandler):
     ip=self._ip();now=time.time();CLIENT_ERR[ip]=[x for x in CLIENT_ERR.get(ip,[]) if x>now-3600]
     if len(CLIENT_ERR[ip])<10:
      CLIENT_ERR[ip].append(now);errs=[str(x)[:300] for x in (b.get('errors') or [])[:20]]
-     print('client-error',ip,str(b.get('ua',''))[:200],json.dumps(errs),flush=True)
+     LOG.warn('client.start_error','launcher page did not start',{'ip':ip,'ua':str(b.get('ua',''))[:200],'errors':errs},platform='browser')
     return self._json(200,{'ok':True})
    # account review (owner, 4 Nov): a new account signs in but plays, queues and chats only once staff approved it
    if path in REVIEW_GATED and t:
@@ -1002,7 +1067,7 @@ class Handler(SimpleHTTPRequestHandler):
   self._status=code;super().send_response(code,message)
  def _limited_auth(self,path):
   """Sign-in and sign-up with brute-force limits (ratelimit.py): the body is read here once, then _api handles it."""
-  try:self._peeked=self._body()
+  try:self._peeked=self._body();self._last_body=self._peeked
   except AccountError as e:return self._json(e.status,{'error':str(e)})
   except ValueError:return self._json(400,{'error':'Bad request'})
   if not isinstance(self._peeked,dict):return self._json(400,{'error':'Bad request'})
@@ -1026,7 +1091,9 @@ class Handler(SimpleHTTPRequestHandler):
     path=self.path.split('?')[0]
     if not path.startswith(CSRF_EXEMPT) and cross_site(self.headers):return self._json(403,{'error':'Cross-site request refused'})
     # Limits apply to everything that comes through nginx (X-Real-IP); direct local calls (tests, tools) are not limited.
-    if path in ('/api/login','/api/register','/api/login-code/redeem') and self.headers.get('X-Real-IP'):return self._limited_auth(path)
+    if path in AUTH_ROUTES:
+     try:return self._limited_auth(path) if self.headers.get('X-Real-IP') else self._api('POST')
+     finally:self._auth_log(path)
     return self._api('POST')
   finally:self._peeked=None
   if self.path!='/__test-result':self.send_error(404);return
@@ -1057,11 +1124,20 @@ if __name__=='__main__':
  parser.add_argument('--udp-host',default=os.environ.get('AAC_UDP_HOST','0.0.0.0'));parser.add_argument('--udp-offset',type=int,default=int(os.environ.get('AAC_UDP_OFFSET','0')))
  args=parser.parse_args();RELAY.public_host=args.udp_host;RELAY.port_offset=args.udp_offset
  print(f'http://127.0.0.1:{args.port}/launcher.html',flush=True)
+ LOG.info('server.start',f'backend up on port {args.port}',{'port':args.port,'pid':os.getpid(),'python':sys.version.split()[0],'log_dir':LOG.directory or None})
+ # errors nobody caught: background threads (matchmaking, mail, relay ...) and the main thread
+ threading.excepthook=lambda a:LOG.exception('thread.crash',f'{getattr(a.thread,"name","?")}: {a.exc_type.__name__}: {a.exc_value}',a.exc_value,{'thread':getattr(a.thread,'name',None)})
+ sys.excepthook=lambda t,e,tb:LOG.exception('server.crash',f'{t.__name__}: {e}',e,level='FATAL')
+ def _stopping(sig,_frame):
+  # systemd stop / restart: note it, then end exactly as before (the default action of the signal)
+  LOG.info('server.stop','backend stopping',{'signal':signal.Signals(sig).name});signal.signal(sig,signal.SIG_DFL);os.kill(os.getpid(),sig)
+ try:signal.signal(signal.SIGTERM,_stopping)
+ except (ValueError,OSError):pass
  MM.start();FLOWS.start()
  # aao285.gg downloads: "AAO285 Launcher.zip" and the macOS / Linux symlinks follow latest.json by themselves (stable_downloads.py)
  try:
-  import stable_downloads;stable_downloads.start_loop(os.environ.get('AAC_DOWNLOADS_DIR',stable_downloads.DEFAULT_DIR),log=lambda m:print(m,flush=True))
+  import stable_downloads;stable_downloads.start_loop(os.environ.get('AAC_DOWNLOADS_DIR',stable_downloads.DEFAULT_DIR),log=lambda m:LOG.info('downloads.note',str(m)))
   # the self-service server package (server_package.py): zip of the server + game-file manifest under downloads/server/
-  import server_package;server_package.start_loop(os.environ.get('AAC_DOWNLOADS_DIR',stable_downloads.DEFAULT_DIR),os.environ.get('AAC_GAME_ROOT',''),log=lambda m:print(m,flush=True))
- except Exception as e:print('stable downloads: off ('+str(e)+')',flush=True)
+  import server_package;server_package.start_loop(os.environ.get('AAC_DOWNLOADS_DIR',stable_downloads.DEFAULT_DIR),os.environ.get('AAC_GAME_ROOT',''),log=lambda m:LOG.info('downloads.note',str(m)))
+ except Exception as e:LOG.warn('downloads.off','stable downloads: off ('+str(e)+')')
  ThreadingHTTPServer(('127.0.0.1',args.port),Handler).serve_forever()
