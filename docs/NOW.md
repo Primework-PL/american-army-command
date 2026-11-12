@@ -253,6 +253,12 @@ hashes allowed by PAC, launcher swaps the file + ini keys), XP = Classic only, b
 "recommended for X-Fi" label only if tests 1 / 3 / 5 show a hardware path still works on 10 / 11. No code yet.
 Owner's decision ~22:15: "w ramach meczu moze byc tez kilka" = no forced single sound mode in matches (ranked
 included); every player keeps the mode he picked.
+~22:20 owner "ok ok" (to: download OpenAL Soft from openal-soft.org + build the switch). Plan: worktree
+C:/AAC/wt-sound, branch feat/sound-modes (the main tree belongs to the VS Code terminals); official Win32
+soft_oal.dll + sha256; launcher Settings > Audio "Sound system" New / Classic (XP: Classic only, browser: none),
+the desktop app swaps System/DefOpenAL32.dll + writes UseEAX / Use3DSound before the game starts, PAC accepts the
+two known hashes, pinned alsoft.ini; 8 languages, tests. Deploy only on "wgraj" (needs the DLL in the VDS game
+root + manifest). Status: reading the launcher / PAC / file-sync code.
 
 **12 Nov 21:05 (owner, in CURSOR): take the PC work over from the VS Code terminals into Cursor.** "przez przypadek
 odpalilem visual studio ... wszystkie prace, ktore sa obecnie wykonywane na Visual Studio, zebysmy mogli je przejac
