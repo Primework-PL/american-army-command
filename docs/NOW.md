@@ -239,7 +239,7 @@ ranking clan column) - PC please check.
 sets the clan tag himself in Clan settings, and the tag stands out on the profile (with an avatar the emblem no longer
 shows it). Plan: clans.py set_tag (same rules, unique, once per 24 h, event), POST /api/clans/retag, tag field with a
 live chip in Clan settings, gold tag chip before the clan's name; tests; deploy with the rest on "wgraj".
-Status: building.
+Status 22:45: BUILT, NOT deployed (f6af7b6, DEVICE-LOG [PC] 12 Nov 22:45). Waits for the owner's look + "wgraj".
 **12 Nov ~21:10 (owner, voice note after the clan profile pictures): "bardzo mi sie podoba ten kierunek ... zrobmy to
 doslownie tak jak tutaj widzimy".** Round 2: (1) clans can upload their own avatar (logo) and banner, with the
 recommended sizes written next to the upload; (2) Recent matches should say more: which maps the clan's players

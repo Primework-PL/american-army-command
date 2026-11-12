@@ -3,6 +3,20 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-12 [PC] 22:45: clan tag set by the leader + tag chip on the profile (owner: "ustawianie tagu druzyny ... zeby tez byl jakos wyrozniony"). BUILT, NOT deployed
+
+- Read as: the leader changes the tag himself, and the tag stands out on the profile. If he meant something else
+  (the tag next to players' names in the game / lists), that is still open.
+- Commit f6af7b6: clans.py set_tag (leader, creation rules, once per 24 h, event), POST /api/clans/retag; Clan settings
+  has a Clan tag field with a live chip; the profile shows the tag as a gold chip before the name.
+- Checked on the local server: =PL= -> PL* from the settings window, the page moves to #/clan/PL*, account menu says
+  "My clan [PL*]", Activity lists the change, a second change answers 429. test-clans.py PASS with the new cases
+  (without its Windows-only 0600 assert), test-tracker-ui.mjs PASS.
+- Not looked at: what else keys on the tag outside the launcher after a change (Discord clan roles take the next
+  sync; staff rename did the same before). Old links to the previous tag answer "no such clan".
+- Pictures: C:/Users/Konrad/Downloads/AAO285-profil-klanu/runda-2 (7-ustawienia-klanu-tag.jpg,
+  8-profil-tag-wyrozniony.jpg). Deploy with the rest (entry 21:50) on "wgraj".
+
 ## 2026-11-12 [PC] 22:15: Clan settings window aligned (owner: "wyrownaj te clan settings bo strasznie slabo"). BUILT, NOT deployed
 
 - Commit 64ae930: one preview like the profile's head (banner, avatar over its corner), two equal columns under it (label,
