@@ -3,6 +3,30 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-12 [PC] 19:20: menu frames and shades 1:1 with the original, Team briefing without a box: built, pictures, NOT deployed
+
+- Owner after the opacity pictures: no versions, "jeden do jednego" with the original: borders round every section
+  (outer frame, tables, Team bands, the bottom bar), the same shades / see-through; Team: no background or frame behind
+  the briefing text, only its scroll bar; the Auto select / Spectate section was out of line.
+- Measured on design/f1-menu/reference (1680x1050 originals), pixel rows across the edges:
+  - outer frame (page panel, bottom bar): three 1 px lines from outside in: left 2a372d / 555d57 / 1c1d1e, top
+    1c291f / 646e66 / 1a181b, right 233127 / 38453d / 242628, bottom 29352b / 313732 / 1a1c1c; fill solved from two
+    backgrounds (wall 3b3d3b -> 282e2a, ground 766e60 -> 42453c): rgba(23,33,27,.53);
+  - inner box (team band, score list, wells): dark olive 31321c, then a light line (top / left about b9bea3, bottom /
+    right about 5d5b42..7c785c); fill over the outer frame (282e2a -> 212421, 42453c -> 262924): rgba(31,33,31,.80).
+    So inside a section the original shows only about 10 % of the game; ours showed 40 %.
+- `tools/build-chrome.py`: FRAMES for textures 18 (page panel), 19 (inner box), 20 (strip / bottom bar) drawn from
+  those numbers, square corners. `AAOMenuStyle.DrawImage`: a Team band is an inner box (19). `AAOScore.uc`: band header
+  inside the band's border lines; the briefing tint + outline removed and the briefing's GUIScrollText gets the
+  transparent role (it drew the box); the Auto select / Spectate bar is an inner box 0.930..0.994 with the buttons
+  centred in it (they reached 1 px under the old bar). The Glass knob stays in the code at 0.
+- Pictures (uishots.cjs, preview package, 1920x1080): Score, Weapon class, Team, Map as NOWA next to the originals in
+  C:/Users/Konrad/Downloads/AAO285-menu-wersje (index.html) and design/f1-menu/png/frames-2026-11-12/. Weapon class
+  now has the original's structure (outer frame, two bordered lists, two bordered boxes under them).
+- Normal package: game-ui/build/AAO285UI-frames-v2.u 25,615,598 B sha256
+  ba8a88015887ad5c7413c0b46107eff6e25d6a0016f69f5e459e469f31db4c2c (0 errors). Test server stopped, drop-in removed.
+- Seen, not changed: at 1920x1080 the Score table of a 9-player team shows 7 rows and "2 more players below".
+
 ## 2026-11-12 [PC] 17:50: Team (F3) back to the original layout + panel opacity versions: built, pictures for the owner, NOT deployed
 
 - Owner (voice note + design/f1-menu/teams-fix-2026-11-12.png): players on the right in a vertical list are wrong;

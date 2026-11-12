@@ -255,6 +255,9 @@ behind the briefing text (only the scroll), fix the Auto select / Spectate secti
 Status 18:40: original measured pixel by pixel (outer frame rgba(23,33,27,.53) with three lines, inner box
 rgba(31,33,31,.80) with two lines), textures 18 / 19 / 20 rebuilt from it, Team bands as inner boxes, briefing
 background removed, bottom section aligned; package compiles; pictures being taken.
+Status 19:20: DONE in code, NOT deployed (DEVICE-LOG [PC] 12 Nov 19:20). Package build/AAO285UI-frames-v2.u
+25,615,598 B sha256 ba8a8801...; pictures NOWA vs original in C:/Users/Konrad/Downloads/AAO285-menu-wersje and
+design/f1-menu/png/frames-2026-11-12. Waits for the owner's "wgraj" (deploy-ingame-ui.sh + safe restart).
 
 **12 Nov ~14:30 (owner, written brief): extend COOP (the game's own bots).** (1) all official coop maps: SF Snake
 Plain, Interdiction, SF Hospital SE + any other in the original files; (2) check community coop maps: Bridge Coop /
