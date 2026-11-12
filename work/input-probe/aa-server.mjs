@@ -107,8 +107,17 @@ const roundCountdown=()=>{for(const t of countdownTimers)clearTimeout(t);countdo
  // map vote servers: how to vote, at most every 5 minutes, right after the start
  if(mapVote&&Date.now()-lastVoteHint>300000){lastVoteHint=Date.now();at(prep+2,mapVote.help());}};
 let onLevelUp=()=>{},liveMap=map;
+// Map census (AAC_MAP_CENSUS=1, 12 Nov 2026: which maps carry the game's own bots = co-op, which have ES2 objects):
+// some seconds after a level is up, one 'census: {...}' line with the game class, the non-player controllers by class
+// (NPC...Controller = the original AI) and the level's actors of the interesting kinds by class. Reads only.
+const census=name=>{const s=session;if(!s?.liveObjects)return;const cls=o=>{try{return String(s.objectClass(o.address)||'');}catch{return '';}};
+ const count=(list,pick)=>{const m={};for(const o of list){const k=pick(cls(o));if(k)m[k]=(m[k]||0)+1;}return Object.fromEntries(Object.entries(m).sort((x,y)=>y[1]-x[1]).slice(0,40));};
+ const controllers=count(s.liveObjects('Controller',[]).filter(levelObject),c=>/HumanController|PlayerController/i.test(c)?'':c);
+ const actors=count(s.liveObjects('Actor',[]).filter(levelObject),c=>/ES2|NPC|Civilian|VIP|Vehicle|HMMWV|CROWS|Javelin|Objective|PlayerStart|Mortar|Helicopter|Convoy/i.test(c)?c:'');
+ const gi=s.liveObjects('GameInfo',[]).find(levelObject);
+ log('census: '+JSON.stringify({map:name,game:gi?cls(gi):null,controllers,actors}));};
 const watchLog=line=>{let m;
- if((m=/^Bringing Level (\w+)\.myLevel up for play/.exec(line))&&m[1].toLowerCase()!=='entry'){control.onLevel();mapVote?.onLevel();onLevelUp(m[1]);}
+ if((m=/^Bringing Level (\w+)\.myLevel up for play/.exec(line))&&m[1].toLowerCase()!=='entry'){control.onLevel();mapVote?.onLevel();onLevelUp(m[1]);if(process.env.AAC_MAP_CENSUS==='1'){const lv=m[1];setTimeout(()=>{try{census(lv);}catch(e){log('census: failed '+e.message);}},Math.max(1000,Number(process.env.AAC_MAP_CENSUS_DELAY)||12000)).unref?.();}}
  else if(/^Beginning delayed start/.test(line)){if(!match)roundCountdown();}
  // a vote command typed in the game console (AAO285UI: AAOVoiceHud exec -> Mutate -> AAOBootstrap logs this line):
  // never in the chat, nobody else sees it. Only names that are on the server count.
