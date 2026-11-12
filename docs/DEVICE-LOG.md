@@ -3,6 +3,22 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-13 [PC] 00:30 (VDS clock 22:30): clan logo in the Tracker rows: files LIVE, backend RESTART QUEUED (waits for 0 players)
+
+- Owner's answer to the hold (entry 23:55): "wgraj razem" = main's stats_api.py goes live as it is, with the in-game
+  tab's `per` / `me=<name>` parameters of /api/stats/tracker (8aa098f). TRACKER-TAB TERMINAL: that part of your
+  backend is on the VDS now; nothing else of yours was copied.
+- Copied from f27e219 (archive made with core.autocrlf=false, LF checked on the VDS before the copy; md5 of all nine
+  live files = the commit): clan_tracker.py, stats_api.py, test-clans.py, launcher/tracker-ui.mjs / .css,
+  site/tracker/tracker-ui.mjs / .css / tracker.js / index.html. Backup /root/backup-clanlogo-20261112-2200, staged
+  /root/deploy-clanlogo-20261112-2200. On the VDS as aac: test-clans, test-stats-api, test-tracker, test-tracker-ffa,
+  test-tracker-feed, test-stats-timeline, test-security all PASS.
+- RESTART NOT DONE YET: one player was on "AAO285.gg | Dev" (another terminal's test), so
+  `aac-safe-restart aac-launcher --wait` runs in the background on the VDS and fires when every server is empty
+  (log /root/safe-restart-clanlogo.log; it then restarts aac-pingtest too, which the script does not cover). Until
+  then the backend runs the old code: the clan rows have no `logo` yet, the new static files simply show none.
+  Whoever tests on Dev / Ping Test: when you leave, the servers restart once (about a minute).
+
 ## 2026-11-12 [PC] 23:55: clan leftovers: logo in the Tracker rows + jacket card BUILT (f27e219), deploy HELD for the owner; git remote moved; Discord roles need nothing
 
 - FOR THE TRACKER-TAB TERMINAL (round 3, "clan logo in the clan rows"): do not add it to the API again. Since f27e219
