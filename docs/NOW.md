@@ -235,6 +235,15 @@ ranking clan column) - PC please check.
 
 ## PC
 
+**12 Nov ~22:35 (owner): matchmaking in the launcher / site.** "popraw URLa, bo w tej chwili URL to jest ranked,
+a nie matchmaking ... w recent ranked matches jest historia pojedynkow, natomiast nie da sie wejsc w szczegoly ...
+strona indywidualnego pojedynku: jaka mapa, kto wygral, ile rund, po jakiej stronie ... zrob research jak Esplay /
+Faceit to robia i skomponuj cos fajnego". Plan: (1) read matchmaking.py / matchmaking.mjs: what a finished match
+keeps, the routes; (2) look at how FACEIT / Esportal-type match rooms are laid out; (3) route #/matchmaking (old
+#/ranked keeps working), a match page #/matchmaking/match/<id> (score, map, sides, rosters with Elo change, rounds,
+veto, date / length, server) opened from Recent ranked matches; 8 languages; tests; deploy static files + backend on
+the owner's OK. Status: started (the menu pictures run in parallel).
+
 **12 Nov ~16:10 (owner, voice note + design/f1-menu/teams-fix-2026-11-12.png): Team tab back to the original
 layout + panel transparency.** "nowy uklad Teams ... nie podoba mi sie ze z prawej strony sa gracze w pionowym stylu
 ... wrocic do oryginalnego stylu jak tutaj, z lekkim ulepszeniem ilu jest graczy w teamach ... przeswit statystyk zbyt
