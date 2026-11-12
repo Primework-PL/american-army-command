@@ -242,7 +242,10 @@ czacie, tylko w konsoli (tylda): maplist w konsoli, potem votemap z liczba ... c
 (He mentioned a screenshot; none arrived.) Plan: (1) read map-vote.mjs + the chat hook + what the AAO285UI package can
 do (private message to one player, console command reaching the server); (2) check the vote logic itself with a
 two-player test; (3) design: maplist / votemap / yes private to the player, list one map per line with pages;
-(4) build, test, deploy on "wgraj". Status: reading the code.
+(4) build, test, deploy on "wgraj". Status 14:10: BUILT, not deployed (DEVICE-LOG [PC] 12 Nov 14:10): console
+commands maplist / votemap / yes (private), list one map per line with pages, answers only to the asker, public lines
+without names; package AAO285UI.u 25,612,700 B sha256 4f8519fe... compiled (0 errors). In-game behaviour NOT seen yet
+(needs the package live): waits for the owner's "wgraj", then a bot test + his own check.
 
 **10 Nov ~23:10 (owner): logging system for AAO285, taken over from COLLEAGUE on the owner's word ("Stop his plan,
 continue only for me").** Task = the owner's message.txt: shared JSON Lines format, session_id end to end, native

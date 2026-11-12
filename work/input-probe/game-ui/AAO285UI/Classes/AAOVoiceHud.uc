@@ -248,6 +248,47 @@ function PostRender(Canvas C)
  C.Style = OldStyle;
 }
 
+// Map vote from the game console (owner, 12 Nov 2026: "w konsoli ... zeby nikt nie widzial kto"): maplist [page],
+// votemap <number or name>, yes. This card is on every client, so its exec functions are console commands there; they
+// go to the server as a mutate command (AAOBootstrap.Mutate), never through the chat, and the server answers this
+// player alone (map-vote.mjs). On a client without this package "mutate maplist" does the same.
+function SendVote(string Text)
+{
+ if (ViewportOwner == None || ViewportOwner.Actor == None) return;
+ ViewportOwner.Actor.Mutate("aao " $ Text);
+}
+
+exec function MapList(optional int Page)
+{
+ if (Page > 0) SendVote("maplist " $ Page);
+ else SendVote("maplist");
+}
+
+exec function Maps(optional int Page)
+{
+ MapList(Page);
+}
+
+exec function VoteMap(optional string Map)
+{
+ SendVote("votemap " $ Map);
+}
+
+exec function MapVote(optional string Map)
+{
+ SendVote("votemap " $ Map);
+}
+
+exec function VoteYes()
+{
+ SendVote("yes");
+}
+
+exec function Yes()
+{
+ SendVote("yes");
+}
+
 defaultproperties
 {
  bVisible=True

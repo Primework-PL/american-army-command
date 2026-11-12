@@ -3,6 +3,36 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-12 [PC] 14:10: map vote rework built (private console commands, lists), NOT deployed
+
+- Owner (voice note): nobody should see who types maplist or who votes; the list one map per line, pages when it does
+  not fit; rather in the console (~) than in the chat. The screenshot he mentioned did not arrive.
+- Found: chat is read from the game's chat log after it was broadcast, so a typed chat line cannot be hidden. The engine
+  has a private way: console command -> `PlayerController.Mutate` -> server mutator, and `ClientMessage` to one player.
+  Checked with the compiler (probe classes in the scratch copy, removed again): `Mutator.Mutate(string,
+  PlayerController)`, `PlayerController.Mutate`, `ClientMessage`, `Interaction` exec functions,
+  `BroadcastHandler.AcceptBroadcastText` all exist (0 errors).
+- Built (main, this commit):
+  - `AAOVoiceHud.uc` (on every client): console commands `maplist [page]`, `maps`, `votemap <number|name>`, `mapvote`,
+    `yes`, `voteyes` -> `Mutate("aao ...")`; `AAOBootstrap.uc` `Mutate`: vote words are logged as
+    `AACCmd <name> :: <text>` (line breaks refused), anything else goes to the next mutator. `mutate maplist` typed by
+    hand works without the client part.
+  - `aa-server.mjs` reads the `AACCmd` line (only names that are on the server) -> `mapVote.onCommand`;
+    `server-control.mjs` `tell(name, lines)` = `ClientMessage` to that player.
+  - `map-vote.mjs`: list one map per line, numbers aligned, current map marked, 10 per page (`AAC_MAP_VOTE_PAGE`),
+    `maplist 2` for the next page; list, errors, help, "your vote is counted" only to the asker; public lines without
+    names ("Map vote: Pipeline. To agree type yes in the console (~) (1/12, 60 s)."); chat commands still work (phones
+    have no console): the typed word shows like any chat line, the answer is private; 8 commands per 10 s per player.
+  - `test-map-vote.mjs` rewritten, PASS.
+- Package: `UCC_GAME=C:/AAC/ucc/game PYTHONUTF8=1 python build.py` -> game-ui/build/AAO285UI.u 25,612,700 B sha256
+  4f8519fe6542917a5db82b48914d15ffbb0e39320471b68f7c005333cb5aca50, 0 errors 0 warnings. Sources = the live package's
+  (f4188a3c, 9 Nov; no game-ui commit since) + these two changes. Live size is 24,807,843 B, so the size differs.
+- NOT verified (cannot be before the package is live: clients take it from the live files.json): that an exec function
+  of an Interaction is found by the console in this engine, that Mutate reaches AAOBootstrap, how ClientMessage lines
+  look in the console. Fallback if the plain words do not work: `mutate maplist` (server side only).
+- Deploy on "wgraj": code (aa-server.mjs, server-control.mjs, map-vote.mjs, test), package through
+  /root/deploy-ingame-ui.sh, aac-safe-restart at 0 players; then playtest.cjs bots (console exec + log) and the owner.
+
 ## 2026-11-12 [PC] 13:30: logging part 1 LIVE on the VDS (owner "WGRAJ")
 
 - main 580ad0d (merge of feature/logging) + c34ff41. Live md5 of the 8 replaced files matched the previous main

@@ -173,6 +173,11 @@ export function createServerControl({currentMap=()=>'',getSession,log,getName,se
    if(process.env.AAC_STAFF_AUTO_ADMIN==='1')await queue(s=>{const p=findPlayer(s,name);if(!p)return;const r=adminLogin(s,p);log(`admin: ${name} (${who.role}) ${r.ok?'logged in as server admin':'admin login failed: '+(r.error||'refused')}`);}).catch(()=>{});
    else log(`admin: ${name} (${who.role}) is staff; !admin in the chat makes him server admin`);}};
  const staffOn=new Map();
+ // Lines only this player sees (PlayerController.ClientMessage: his console and message area), e.g. the map vote's
+ // list and answers (map-vote.mjs). Not chat: nobody else gets them and the chat handler's limit does not apply.
+ const tell=(name,lines)=>queue(s=>{const p=findPlayer(s,name);if(!p)return false;
+  for(const line of (Array.isArray(lines)?lines:[lines]).slice(0,40)){const text=String(line).replace(/[\x00-\x1f]/g,' ').slice(0,200);if(text)s.callFunction(p.controller,'ClientMessage',{S:text});}
+  return true;}).catch(()=>false);
  const onChat=(name,text)=>{const t=String(text||'').trim().toLowerCase();if(t!=='!admin'&&t!=='!admin off')return false;const role=staffOn.get(String(name||'').toLowerCase());if(!role)return false;
   const on=t==='!admin';queue(s=>{const p=findPlayer(s,name);if(!p)return;let r;
    if(on)r=adminLogin(s,p);else{const pri=s.readProperties(p.controller,['PlayerReplicationInfo']).PlayerReplicationInfo;r=pri?s.setAdminFlags(pri,false,false):{ok:false,error:'no PRI'};}
@@ -277,5 +282,5 @@ export function createServerControl({currentMap=()=>'',getSession,log,getName,se
  if(fastGrenade)setInterval(()=>{if(jobs.length||!(globalThis.aacPlayersActive?.()??true))return;queue(s=>{for(const pc of s.liveObjects('HumanController',['bDeleteMe']).filter(notEntry)){
   const v=s.readProperties(pc.address,['NextSwapAllowed']).NextSwapAllowed;if(typeof v==='number'&&v>0)s.writeProperty(pc.address,'NextSwapAllowed',0);}}).catch(()=>{});},200).unref?.();
  const onLevel=()=>{roundsDone=0;halfRounds=0;halfDone=false;setTimeout(applyPrep,3000);};
- return {onRoundEnded,onLevel,knownMaps,prepSeconds:()=>prepNow??PREP,settings:()=>settings,adminPassword,iniOverrides,runQueued,pending:()=>jobs.length>0,prepare,publishInfo,fetchClass,joinWatch,onJoin,onChat,startHttp,serverClass:()=>serverClass,command};
+ return {onRoundEnded,onLevel,knownMaps,prepSeconds:()=>prepNow??PREP,settings:()=>settings,adminPassword,iniOverrides,runQueued,pending:()=>jobs.length>0,prepare,publishInfo,fetchClass,joinWatch,onJoin,onChat,tell,startHttp,serverClass:()=>serverClass,command};
 }

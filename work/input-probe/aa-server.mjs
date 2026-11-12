@@ -110,6 +110,9 @@ let onLevelUp=()=>{},liveMap=map;
 const watchLog=line=>{let m;
  if((m=/^Bringing Level (\w+)\.myLevel up for play/.exec(line))&&m[1].toLowerCase()!=='entry'){control.onLevel();mapVote?.onLevel();onLevelUp(m[1]);}
  else if(/^Beginning delayed start/.test(line)){if(!match)roundCountdown();}
+ // a vote command typed in the game console (AAO285UI: AAOVoiceHud exec -> Mutate -> AAOBootstrap logs this line):
+ // never in the chat, nobody else sees it. Only names that are on the server count.
+ else if((m=/^AACCmd (.{1,40}?) :: (.{0,80})$/.exec(line))){const name=m[1].trim();if([...addressName.values()].some(n=>n.toLowerCase()===name.toLowerCase()))mapVote?.onCommand(name,m[2]);}
  // player chat, one line per say / teamsay (the chat hook prints it; see map-vote.mjs)
  else if((m=/^AACChat (.{1,40}?): (.{0,200})$/.exec(line)))mapVote?.onChat(m[1].trim(),m[2]);
  else if(/^Recording round ended stat/.test(line))control.onRoundEnded(addressName.size>0);
@@ -148,9 +151,10 @@ const control=createServerControl({event:(...a)=>events.emit(...a),onIdentity:pr
 // Ranked match server (AAC_MATCH_ID from matchmaking): password, roster lock, match teams, result report (match-mode.mjs).
 const match=matchModeOn()?createMatchMode({getSession:()=>session,log,broadcast,trackerKey:process.env.AAC_TRACKER_KEY||'',
  launcherBase:(process.env.AAC_TRACKER_URL||'http://127.0.0.1:8767/api/tracker').replace(/\/api\/tracker\/?$/,''),levelObject:o=>levelObject(o)/* shared filter below: Entry, defaults, destroyed actors */}):null;
-// Map vote on public servers (AAC_MAP_VOTE=1; map-vote.mjs): maplist / votemap / yes from the chat, more than half of
+// Map vote on public servers (AAC_MAP_VOTE=1; map-vote.mjs): maplist / votemap / yes from the game console (private,
+// 'AACCmd' lines in watchLog) or the chat, answers only to the player who asked, more than half of
 // the players, then the normal live map change. Maps: settings voteMaps, else the rotation, else every map that loads.
-const mapVote=process.env.AAC_MAP_VOTE==='1'&&!match?createMapVote({log,say:broadcast,currentMap:()=>liveMap,
+const mapVote=process.env.AAC_MAP_VOTE==='1'&&!match?createMapVote({log,say:broadcast,tell:(name,lines)=>{control.tell(name,lines);},pageSize:Math.max(4,Math.min(20,Number(process.env.AAC_MAP_VOTE_PAGE)||10)),currentMap:()=>liveMap,
  maps:()=>{const s=control.settings()||{},known=control.knownMaps();const pick=l=>(Array.isArray(l)?l:[]).filter(m=>known.includes(m));
   const v=pick(s.voteMaps);if(v.length)return v;const r=pick(s.mapRotation);return r.length?r:known;},
  players:()=>livePlayers().filter(p=>p.name&&!p.onlySpectator).length,
