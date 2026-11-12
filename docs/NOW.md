@@ -258,6 +258,9 @@ background removed, bottom section aligned; package compiles; pictures being tak
 Status 19:20: DONE in code, NOT deployed (DEVICE-LOG [PC] 12 Nov 19:20). Package build/AAO285UI-frames-v2.u
 25,615,598 B sha256 ba8a8801...; pictures NOWA vs original in C:/Users/Konrad/Downloads/AAO285-menu-wersje and
 design/f1-menu/png/frames-2026-11-12. Waits for the owner's "wgraj" (deploy-ingame-ui.sh + safe restart).
+12 Nov ~19:40 owner: "wyrownaj na wszystkich ... dolne menu odstaje i jest szersze" (Weapon class). Status 20:40:
+done, measured on the pictures: every tab's outer frame = the bottom bar's edges (x 14..1904 at 1920, bottom line
+11 px over the bar). Package build/AAO285UI-frames-v6.u 25,619,093 B sha256 2e280728...; still waits for "wgraj".
 
 **12 Nov ~14:30 (owner, written brief): extend COOP (the game's own bots).** (1) all official coop maps: SF Snake
 Plain, Interdiction, SF Hospital SE + any other in the original files; (2) check community coop maps: Bridge Coop /

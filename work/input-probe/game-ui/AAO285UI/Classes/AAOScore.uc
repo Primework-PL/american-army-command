@@ -2613,6 +2613,7 @@ function LayoutFooterA(Canvas C)
  BtnH = RM(2.625); if (bH640) BtnH = RM(2.3);
  Pad = RM(0.5); Edge = RM(0.75);
  BarTop = C.SizeY - RM(0.625) - BtnH - 2 * Pad;
+ class'AAOMenuStyle'.default.FrameEdge = Edge; class'AAOMenuStyle'.default.FrameBottom = BarTop - RM(0.5);
  Mul = 1; PadX = RM(1.125);
  if (bW1100) { Mul = 0.875; PadX = RM(0.7); }
  X = C.SizeX - Edge - Pad;
@@ -3585,11 +3586,12 @@ function UpdateWeaponPageDM()
    WC.lb_UnassignedTeam.bAcceptsInput = true; WC.lb_Unit.bAcceptsInput = true; WC.ch_Medic.bAcceptsInput = true;
    if (WC.TeamHead != None) WC.TeamHead.bVisible = true; if (WC.DeployHead != None) WC.DeployHead.bVisible = true;
    if (WC.TeamBack != None) WC.TeamBack.bVisible = true; if (WC.DeployBack != None) WC.DeployBack.bVisible = true;
-   HookInfoBackground(WC.i_Background, 0);
+   HookInfoBackground(WC.i_Background, 7);  // 7 = the shared outer page frame (AAOMenuStyle.DrawImage)
    WC.OnClick = None;
    HookInfoBackground(WC.i_PreferencePanel, 0); HookInfoBackground(WC.i_LoadoutPanel, 0);
    HookInfoBackground(WC.TeamBack, 0); HookInfoBackground(WC.DeployBack, 0);
   }
+  HookInfoBackground(WC.i_Background, 7);  // always in the classic look, not only after a deathmatch page was shown
   return;
  }
  HookInfoBackground(WC.i_PreferencePanel, -1); HookInfoBackground(WC.i_LoadoutPanel, -1);

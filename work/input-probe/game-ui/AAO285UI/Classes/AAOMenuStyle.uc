@@ -5,6 +5,8 @@
 // only the surface; the component's own logic, text, icons and hit areas stay the engine's.
 class AAOMenuStyle extends GUIStyles;
 
+// The outer frame every tab shares, set by AAOScore.LayoutFooterA each frame: left / right inset and the bottom line.
+var float FrameEdge, FrameBottom;
 var bool bExitAction;
 var GUITabControl TabControl;
 var GUITabButton TabButton;
@@ -68,7 +70,13 @@ function bool DrawSurface(Canvas C, eMenuState MenuState, float Left, float Top,
   if (Role == 2) { class'AAOChrome'.static.Draw(C,19,Left,Top,Width,Height); return true; }
   if (Role == 8) { class'AAOChrome'.static.Draw(C,22,Left,Top,Width,Height); return true; }
   if (Role == 9) { class'AAOChrome'.static.Draw(C,20,Left,Top,Width,Height); return true; }
-  if (Role == 11) { class'AAOChrome'.static.Draw(C,18,Left,Top,Width,Height); return true; }
+  if (Role == 11)
+  {
+   // the outer frame every tab shares (see DrawImage): the bottom bar's edges, down to the line above the bar
+   if (class'AAOMenuStyle'.default.FrameBottom > Top && Width > C.SizeX * 0.8) class'AAOChrome'.static.Draw(C,18,class'AAOMenuStyle'.default.FrameEdge,Top,C.SizeX - 2 * class'AAOMenuStyle'.default.FrameEdge,class'AAOMenuStyle'.default.FrameBottom - Top);
+   else class'AAOChrome'.static.Draw(C,18,Left,Top,Width,Height);
+   return true;
+  }
   if (Role == 4) { class'AAOChrome'.static.Draw(C,14,Left,Top,Width,Height); return true; }
   if (bJoined) { class'AAOChrome'.static.Draw(C,22,Left,Top,Width,Height); return true; }
   Palette = 14;
@@ -103,11 +111,25 @@ function bool DrawImage(Canvas C)
  local Plane SavedModulate;
  if (Target == None || Role == 12) return true;
  if (InfoPage < 0) return true;
+ // Weapon class: the page's background image is the outer frame every tab shares - the bottom bar's left and right
+ // edges, down to the same line above the bar (owner 12 Nov 2026: "dolne menu odstaje i jest szersze")
+ if (InfoPage == 7)
+ {
+  SavedStyle=C.Style; SavedColor=C.DrawColor; SavedModulate=C.ColorModulate;
+  C.ColorModulate.X=1; C.ColorModulate.Y=1; C.ColorModulate.Z=1; C.ColorModulate.W=1;
+  if (class'AAOMenuStyle'.default.FrameBottom > Target.ActualTop()) class'AAOChrome'.static.Draw(C,18,class'AAOMenuStyle'.default.FrameEdge,Target.ActualTop(),C.SizeX - 2 * class'AAOMenuStyle'.default.FrameEdge,class'AAOMenuStyle'.default.FrameBottom - Target.ActualTop());
+  else class'AAOChrome'.static.Draw(C,18,Target.ActualLeft(),Target.ActualTop(),Target.ActualWidth(),Target.ActualHeight());
+  C.Style=SavedStyle; C.DrawColor=SavedColor; C.ColorModulate=SavedModulate;
+  return true;
+ }
  if (InfoPage > 0 && AAOScore(TeamOwner) != None) { SavedStyle=C.Style; SavedColor=C.DrawColor; SavedModulate=C.ColorModulate; C.ColorModulate.X=1; C.ColorModulate.Y=1; C.ColorModulate.Z=1; C.ColorModulate.W=1; AAOScore(TeamOwner).DrawInfoPage(C, InfoPage, Target); C.Style=SavedStyle; C.DrawColor=SavedColor; C.ColorModulate=SavedModulate; return true; }
  SavedStyle=C.Style; SavedColor=C.DrawColor; SavedModulate=C.ColorModulate;
  C.ColorModulate.X=1; C.ColorModulate.Y=1; C.ColorModulate.Z=1; C.ColorModulate.W=1;
  // a team band of the Team page is a section inside the page frame, like the original's (inner box, its own border)
  if (Role == 2 || TeamBand > 0) class'AAOChrome'.static.Draw(C,19,Target.ActualLeft(),Target.ActualTop(),Target.ActualWidth(),Target.ActualHeight());
+ // a page's own background (Weapon class): the same outer frame as every other tab - the bottom bar's left and right
+ // edges, down to the same line above the bar (owner 12 Nov 2026: "dolne menu odstaje i jest szersze")
+ else if (Role == 11 && class'AAOMenuStyle'.default.FrameBottom > Target.ActualTop()) class'AAOChrome'.static.Draw(C,18,class'AAOMenuStyle'.default.FrameEdge,Target.ActualTop(),C.SizeX - 2 * class'AAOMenuStyle'.default.FrameEdge,class'AAOMenuStyle'.default.FrameBottom - Target.ActualTop());
  else class'AAOChrome'.static.Draw(C,18,Target.ActualLeft(),Target.ActualTop(),Target.ActualWidth(),Target.ActualHeight());
  if (TeamBand > 0 && AAOScore(TeamOwner) != None) AAOScore(TeamOwner).DrawTeamBand(C, TeamBand - 1, Target);
  if (bGoldOutline) class'AAOChrome'.static.Draw(C,28,Target.ActualLeft(),Target.ActualTop(),Target.ActualWidth(),Target.ActualHeight(),true,class'Canvas'.static.MakeColor(217,177,52,170));

@@ -3,6 +3,23 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-12 [PC] 20:40: Weapon class frame lined up with the bottom bar and the other tabs (owner), package frames-v6, NOT deployed
+
+- Owner: the bottom menu "sticks out and is wider" than the Weapon class table; line it up on all tabs.
+- Measured on the 1920x1080 pictures: Score, Team and Map already had their outer frame at x 14..1904 (= the bottom
+  bar) and its bottom line at y 986, the bar's top at 998; only Weapon class had x 20..1899 and y 976.
+- Cause: the Weapon class page background (WC.i_Background) was drawn as an inner box at its own bounds (role 2), not
+  as a page frame. Two wrong guesses first (role 11 in DrawImage, then in DrawSurface; and `default.X` inside a style
+  subclass reads the SUBCLASS default, so the shared values read 0): each cost a build + picture round. Fixed by
+  marking it: HookInfoBackground(WC.i_Background, 7), set every frame in the classic look; AAOMenuStyle.DrawImage draws
+  InfoPage 7 as texture 18 from `AAOMenuStyle.FrameEdge` to the right edge and down to `FrameBottom`, both set by
+  AAOScore.LayoutFooterA (the bar's own Edge and BarTop - 0.5 rem).
+- Result measured: all four tabs page L 14 / R 1904 = bar L 14 / R 1904, frame bottom 986-987, bar top 998. Weapon
+  class is now the original's structure exactly: outer frame, the two bordered lists and the two bordered boxes in it.
+- Package: game-ui/build/AAO285UI-frames-v6.u 25,619,093 B sha256
+  2e280728698725bb13c2591c032ab87e72cec4b2d073e5b0efabe9310eb9fa70 (0 errors). Pictures replaced in
+  C:/Users/Konrad/Downloads/AAO285-menu-wersje (NOWA) and design/f1-menu/png/frames-2026-11-12/. Test server stopped.
+
 ## 2026-11-12 [PC] 19:20: menu frames and shades 1:1 with the original, Team briefing without a box: built, pictures, NOT deployed
 
 - Owner after the opacity pictures: no versions, "jeden do jednego" with the original: borders round every section
