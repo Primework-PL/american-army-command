@@ -5,7 +5,9 @@
 // screenshot per bot after the list was asked (private lines show in the asker's message area only).
 // Like playtest.cjs the bots use the production page and files, only their own copy of the worker gets worker-probe.js.
 //
-//   electron work/input-probe/playtest/votetest.cjs --server test --password <pw> [--out DIR] [--steps maplist,vote]
+//   electron work/input-probe/playtest/votetest.cjs --server test --password <pw> [--out DIR]
+//     [--plan "a:maplist;a:votemap 2;b:yes;wait:120;probe"]   own steps: a: / b: = a console command of bot 1 / 2,
+//     wait:<seconds>, probe (what each bot's engine says: stage, team, pawn), shot:<tag> (a screenshot per bot)
 const {app,BrowserWindow,protocol,net}=require('electron');const fs=require('fs');const path=require('path');
 const arg=(k,d)=>{const i=process.argv.indexOf('--'+k);return i>0&&process.argv[i+1]!==undefined?process.argv[i+1]:d;};
 const SERVER=arg('server','test'),PASSWORD=arg('password',process.env.PT_PASSWORD||''),WAIT=Number(arg('wait',150))||150;
@@ -51,6 +53,14 @@ app.whenReady().then(async()=>{
   console.log(`STEP  ${b.name}  ${command}  -> ${JSON.stringify(r).slice(0,300)}`);
   for(const x of bots){const got=logs[x.i].splice(0).filter(l=>!/^\s*$/.test(l));console.log(`  ${x.name} log (${got.length}): ${got.slice(-14).join(' | ').slice(0,1500)}`);}};
  const [a,b]=bots;
+ const PLAN=arg('plan','');
+ if(PLAN){
+  for(const raw of PLAN.split(';').map(x=>x.trim()).filter(Boolean)){const i=raw.indexOf(':'),k=i<0?raw:raw.slice(0,i),v=i<0?'':raw.slice(i+1).trim();
+   if(k==='a'||k==='b')await step(k==='a'?a:b,v,3000);
+   else if(k==='wait'){await sleep((Number(v)||10)*1000);await pull();for(const x of bots)console.log(`  ${x.name} during the wait: ${logs[x.i].splice(0).filter(l=>/Console Message|Bringing Level|STOPPED|Critical|Connection|Welcome|kicked/i.test(l)).slice(-8).join(' | ').slice(0,1200)}`);}
+   else if(k==='probe'){for(const x of bots){const p=await x.probe();console.log(`PROBE ${x.name}  ${JSON.stringify({stage:p.stage,name:p.name,team:p.team,pawn:p.pawn,health:p.health,weapon:p.weapon&&p.weapon.class,error:p.error}).slice(0,300)}`);}}
+   else if(k==='shot'){for(const x of bots)console.log('SHOT  '+await x.shot(v||'plan'));}}
+  console.log('done, out: '+OUT);app.exit(0);return;}
  await step(a,'maplist');console.log('SHOT  '+await a.shot('maplist')+'  '+await b.shot('maplist'));
  await step(a,'maplist 2');
  await step(a,'mutate maplist');
@@ -60,4 +70,4 @@ app.whenReady().then(async()=>{
  await step(b,'yes',6000);console.log('SHOT  '+await b.shot('yes'));
  await sleep(15000);await pull();for(const x of bots)console.log(`  ${x.name} after the vote: ${logs[x.i].splice(0).filter(l=>/Level|map|Map|travel|Bringing|STOPPED/.test(l)).slice(-6).join(' | ').slice(0,900)}`);
  console.log('done, out: '+OUT);app.exit(0);});
-setTimeout(()=>{console.log('FAIL  timeout');app.exit(2);},(WAIT+240)*1000);
+setTimeout(()=>{console.log('FAIL  timeout');app.exit(2);},(WAIT+Number(arg('budget',240)))*1000);

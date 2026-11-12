@@ -11,6 +11,7 @@
 //   relay address, and the server calls AccessControl.AdminLogin for that player itself (no password in chat).
 // - Control channel: HTTP on 127.0.0.1 only (AAC_CONTROL_PORT), shared key derived from the server key; commands are
 //   queued and run between engine ticks (never from the log callback).
+import {EXTRA_KNOWN} from './map-kinds.mjs';
 import http from 'node:http';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
@@ -190,6 +191,8 @@ export function createServerControl({currentMap=()=>'',getSession,log,getName,se
  // a community map with a preload list but no file on the VDS; the server travelled there and then crashed at every
  // start). Without a Maps folder (a test checkout) the preload lists alone decide, as before.
  const knownMaps=()=>{const out=new Set();for(const base of [here,root]){try{for(const f of fs.readdirSync(path.join(base,'preload')))if(/^[A-Za-z0-9_]+\.json$/.test(f)&&!f.startsWith('_'))out.add(f.slice(0,-5));}catch{}}
+  // co-op and ES2 maps of the original game (map-kinds.mjs, census 12 Nov 2026) need no preload list to be offered
+  for(const m of EXTRA_KNOWN)out.add(m);
   const files=mapFiles(root);return [...out].filter(m=>!files||files.has(m.toLowerCase())).concat(out.has(map)?[]:[map]).sort();};  // plus this server's own start map
  const status=s=>{const gi=one(s,'GameInfo'),gri=one(s,'GameReplicationInfo');const g=gi?s.readProperties(gi,['TimeLimit','RoundsPerMatch','MaxPlayers']):{};
   const r=gri?s.readProperties(gri,['RemainingTime','ElapsedTime','RemainingRounds','bMatchHasBegun']):{};const li=s.liveObjects('LevelInfo',[]).filter(notEntry)[0];

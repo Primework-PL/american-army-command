@@ -16,6 +16,7 @@ import {createFixtureDevice} from './d3d-fixture.mjs';
 import {virtualNetwork,udpRelayLink} from './virtual-network.mjs';
 import {createServerControl,readServerSettings,settingsPathOf,mapFiles} from './server-control.mjs';
 import {createMapVote} from './map-vote.mjs';
+import {mapsForKind,voteTitle} from './map-kinds.mjs';
 import {createMatchMode,matchModeOn} from './match-mode.mjs';
 import {nativePorts} from './native-ports.mjs';
 import {createKillFeed} from './kill-feed.mjs';
@@ -165,7 +166,10 @@ const match=matchModeOn()?createMatchMode({getSession:()=>session,log,broadcast,
 // the players, then the normal live map change. Maps: settings voteMaps, else the rotation, else every map that loads.
 const mapVote=process.env.AAC_MAP_VOTE==='1'&&!match?createMapVote({log,say:broadcast,tell:(name,lines)=>{control.tell(name,lines);},pageSize:Math.max(4,Math.min(20,Number(process.env.AAC_MAP_VOTE_PAGE)||10)),currentMap:()=>liveMap,
  maps:()=>{const s=control.settings()||{},known=control.knownMaps();const pick=l=>(Array.isArray(l)?l:[]).filter(m=>known.includes(m));
-  const v=pick(s.voteMaps);if(v.length)return v;const r=pick(s.mapRotation);return r.length?r:known;},
+  // only maps of this server's kind (map-kinds.mjs): a Co-op server offers the maps with the game's own AI, every
+  // other server everything else (ES2 maps included); a saved voteMaps list or rotation narrows it further
+  const fit=l=>mapsForKind(l,serverKind);const v=fit(pick(s.voteMaps));if(v.length)return v;const r=fit(pick(s.mapRotation));return r.length?r:fit(known);},
+ title:m=>voteTitle(m,serverKind),listTitle:serverKind==='coop'?'Co-op maps':'Maps',
  players:()=>livePlayers().filter(p=>p.name&&!p.onlySpectator).length,
  change:m=>control.command({action:'map',map:m,by:'map vote'})}):null;
 if(mapVote)log('map vote on (maplist / votemap / yes)');

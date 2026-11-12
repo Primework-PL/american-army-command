@@ -17,10 +17,14 @@
 // Public chat lines stay short: the original chat handler drops everything once 200 characters were sent within its
 // one-second window; aa-server paces what say() queues. tell() lines are not chat and have no such limit.
 // Input: onChat(name, text) for every chat line, onCommand(name, text) for a console command; onLevel() after a map change.
-export function createMapVote({maps,currentMap,players,say,tell=null,change,log=()=>{},now=()=>Date.now(),
+// title(map): the name shown for a map (map-kinds.mjs voteTitle: "SF Snake Plain", "Urban Assault  [ES2]"); names typed
+// after votemap match the title or the file name. listTitle: the first word(s) of the list header ("Co-op maps").
+export function createMapVote({maps,currentMap,players,say,tell=null,change,log=()=>{},now=()=>Date.now(),title=null,listTitle='Maps',
  voteSeconds=60,cooldownSeconds=90,pageSize=10,minPlayers=2,maxCommands=8,commandWindowSeconds=10,setTimer=setTimeout,clearTimer=clearTimeout}){
  let vote=null,changing=false;const cooldown=new Map(),recent=new Map();
- const pretty=m=>String(m).replace(/_/g,' ');
+ const plain=m=>String(m).replace(/_/g,' ');
+ const shown=m=>{try{return title?String(title(m)||plain(m)):plain(m);}catch{return plain(m);}};
+ const pretty=m=>shown(m).replace(/\s*\[[^\]]*\]\s*$/,'');  // in sentences: without the [ES2] tag of the list
  const key=s=>String(s).toLowerCase().replace(/[\s_\-.]+/g,'');
  const list=()=>{try{return (maps()||[]).filter(m=>typeof m==='string'&&m);}catch{return [];}};
  const count=()=>{let n=0;try{n=Number(players())||0;}catch{}return Math.max(0,n);};
@@ -35,16 +39,16 @@ export function createMapVote({maps,currentMap,players,say,tell=null,change,log=
  // one map per line, numbers right-aligned, the map being played marked
  function mapList(name,page){const all=list();if(!all.length)return to(name,['No maps to vote on this server.']);
   const pages=Math.ceil(all.length/pageSize),p=Math.min(Math.max(1,page||1),pages),from=(p-1)*pageSize,width=String(all.length).length,cur=key(current());
-  const lines=[pages>1?`Maps, page ${p} of ${pages} (${all.length} maps):`:`Maps (${all.length}):`];
-  all.slice(from,from+pageSize).forEach((m,i)=>lines.push(`${String(from+i+1).padStart(width)}  ${pretty(m)}${cur&&key(m)===cur?'  (playing now)':''}`));
+  const lines=[pages>1?`${listTitle}, page ${p} of ${pages} (${all.length} maps):`:`${listTitle} (${all.length}):`];
+  all.slice(from,from+pageSize).forEach((m,i)=>lines.push(`${String(from+i+1).padStart(width)}  ${shown(m)}${cur&&key(m)===cur?'  (playing now)':''}`));
   lines.push(p<pages?`Next page: maplist ${p+1}   Vote: votemap <number>`:pages>1?'First page: maplist 1   Vote: votemap <number>':'Vote: votemap <number>');
   to(name,lines);}
 
  // number, exact name, or a unique part of a name
  function resolve(arg){const all=list(),a=String(arg).trim();if(!a)return {help:true};
   if(/^\d+$/.test(a)){const n=Number(a);return n>=1&&n<=all.length?{map:all[n-1]}:{error:`No map number ${n}: maplist shows 1 to ${all.length}.`};}
-  const k=key(a);const exact=all.find(m=>key(m)===k);if(exact)return {map:exact};
-  const part=all.filter(m=>key(m).includes(k));if(part.length===1)return {map:part[0]};
+  const k=key(a);const exact=all.find(m=>key(m)===k||key(pretty(m))===k);if(exact)return {map:exact};
+  const part=all.filter(m=>key(m).includes(k)||key(pretty(m)).includes(k));if(part.length===1)return {map:part[0]};
   if(part.length>1)return {error:`More than one map fits "${a}": ${part.slice(0,4).map(pretty).join(', ')}${part.length>4?'...':''}`};
   return {error:`No map "${a}". Type maplist.`};}
 

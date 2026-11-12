@@ -1,0 +1,33 @@
+// Which map is what kind (owner, 12 Nov 2026: "lista map przypisana do trybu ... serwer COOP tylko mapy COOP z botami,
+// serwer PvP standardowe mapy PvP w tym ES2"). Source: the map census of 12 Nov 2026 (aa-server AAC_MAP_CENSUS=1, every
+// multiplayer map of the 2.8.5 game root loaded on a dedicated server; docs/MAPS-STATUS.md "Map census"):
+//  - CO-OP = the level carries start points for the game's own enemy AI (NPCPlayerStartGrunt / NCO / Commando ...);
+//  - ES2 (Every Soldier a Sensor) = the level carries ES2 objects (AGP_CoopESSObjective / AGP_ESSObjective, ES2Trigger).
+//    ES2 is not a separate map file in 2.8.5 except ES2 Bridge / ES2 Border / ES2 McKenna: SF Courtyard, SF Hospital,
+//    SF Extraction and Urban Assault carry the objects in their normal file. They stay PvP maps with their own rules.
+//  - Civilians alone (District, SF Hospital SE, SF Hospital, SF Extraction, SF Refinery) do not make a co-op map.
+// The map vote (map-vote.mjs through aa-server.mjs) offers only the maps of the server's own kind.
+export const COOP_MAPS=['SFSnakePlain','Interdiction','ES2Border'];
+export const ES2_MAPS=['ES2Bridge','ES2Border','SFCourtyard','SFhospital','SFextraction','Urban_Assault'];
+// Maps that do not run on a dedicated server (census: the engine stops) or are not multiplayer maps: never offered.
+export const NOT_VOTABLE=['Recruiting_Station','ES2McKenna','Entry','Entry2'];
+// Maps a server may offer without a preload list of its own (server-control knownMaps): every co-op map and the ES2
+// maps players asked for. Their files must still be in the game root.
+export const EXTRA_KNOWN=[...new Set([...COOP_MAPS,...ES2_MAPS])];
+// The names players know (the launcher's free-roam titles); other maps: the file name with spaces.
+const TITLES={Bridge:'Bridge Crossing',FLS:'FLS Assault',JRTC_Farm:'JRTC Farm Raid',Pipeline_SF:'SF Pipeline',Tunnel:'Collapsed Tunnel',
+ ES2Border:'ES2 Border',ES2Bridge:'ES2 Bridge',ES2McKenna:'ES2 McKenna',SFCourtyard:'SF Courtyard',SFDockside:'SF Dockside',SFHospitalSE:'SF Hospital SE',
+ SFPCR:'SF PCR',SFSnakePlain:'SF Snake Plain',SFWaterTreatment:'SF Water Treatment',SFarctic:'SF Arctic',SFblizzard:'SF Blizzard',SFcsar:'SF CSAR',
+ SFextraction:'SF Extraction',SFhospital:'SF Hospital',SFoasis:'SF Oasis',SFrecon:'SF Recon',SFsandstorm:'SF Sandstorm',SFtaiga:'SF Taiga',SFvillage:'SF Village',
+ SMU_GH_RiverVillage:'River Village',SMU_GH_SFFloodgate:'SF Floodgate',SMU_GH_SFOldTown:'SF Old Town',SMU_GH_SFRefinery:'SF Refinery',Pool_day:'Pool Day'};
+const low=list=>new Set(list.map(m=>m.toLowerCase()));
+const coop=low(COOP_MAPS),es2=low(ES2_MAPS),never=low(NOT_VOTABLE),titles=new Map(Object.entries(TITLES).map(([k,v])=>[k.toLowerCase(),v]));
+export const isCoopMap=m=>coop.has(String(m).toLowerCase());
+export const isES2Map=m=>es2.has(String(m).toLowerCase());
+export const mapTitle=m=>titles.get(String(m).toLowerCase())||String(m).replace(/_/g,' ');
+// The maps of a list that fit a server kind: 'coop' -> only co-op maps; anything else (standard, mapvote, ffa ...) ->
+// everything but the co-op maps. Maps that cannot run are dropped for every kind.
+export function mapsForKind(maps,kind){const wantCoop=String(kind||'').toLowerCase()==='coop';
+ return (maps||[]).filter(m=>typeof m==='string'&&!never.has(m.toLowerCase())&&isCoopMap(m)===wantCoop);}
+// The line a player sees in maplist: the title, with [ES2] on a PvP server (on a co-op server every map has the AI).
+export const voteTitle=(m,kind)=>mapTitle(m)+(isES2Map(m)&&String(kind||'').toLowerCase()!=='coop'?'  [ES2]':'');
