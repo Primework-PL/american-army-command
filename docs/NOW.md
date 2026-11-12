@@ -249,6 +249,9 @@ feature/logging (plan steps 1-3 + 9: shared format + loggers + masking, server l
 Status 13:25: PART 1 BUILT on feature/logging (405fb12), NOT deployed, waits for the owner's "wgraj"
 (DEVICE-LOG [PC] 12 Nov 13:25, docs/LOGGING.md on the branch). Deploy needs one aac-safe-restart of aac-launcher at
 0 players. Next after that: part 2 (players' side: browser ring buffer, Windows launcher + helper, XP Classic, Send logs).
+12 Nov 13:40 owner "WGRAJ": deploying part 1. Plan: merge feature/logging into main; md5 of the live files against the
+previous main, backup, copy from git; install-logging.sh (no restart); restart aac-dm-preview alone at 0 players and
+read its log; then aac-safe-restart aac-launcher --wait; logwatch --test; enable aac-logwatch. Status: started.
 
 **US node (for MAC / PC2, PC has no key):** staff auto-admin (AAC_STAFF_AUTO_ADMIN=1 in us1..us3 env) + map vote / countdown
 (aa-server.mjs, server-control.mjs, map-vote.mjs from main) are not on the US node yet.
