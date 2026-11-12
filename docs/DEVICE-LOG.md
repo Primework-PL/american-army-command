@@ -80,6 +80,21 @@ tracker, zeby awatar sie pojawial".
   package (+ safe restart of the game servers at 0 players), aa-server.mjs / game-ui-state.mjs / game-tracker.mjs,
   backend stats_api.py (per, me), launcher static avatar-slot.mjs. US node separately (MAC / PC2).
 
+## 2026-11-12 [PC] 23:25 (Cursor session): OpenAL Soft first runs on this PC (owner: "jest wolny dawaj robimy testy"); New becomes the default. NOT deployed, nobody listened
+
+- Three offline starts (map Pipeline, helper aao285-run.exe, this PC's installed game, Windows 11) with soft_oal.dll
+  1.25.2 as System/DefOpenAL32.dll + alsoft.ini; original library and ini files put back after each run (sha checked).
+- From the OpenAL Soft log: device "DirectSound3D" accepted = default output through WASAPI, "1st order + Full HRTF
+  rendering enabled", 256 sources, map up, no crash, clean shutdown. UseEAX=True: EAX effect slots set up and the
+  game's reverb commits logged (two environments); UseEAX=False: none. So the 2009 ALAudio drives EAX on it.
+- Seen: the game opens the microphone through OpenAL although UseVoIP=False; the player's own %AppData%lsoft.ini
+  is read before ours (our keys win, other keys of his stay): to pin later. Game mixes at 44100 Hz.
+- Owner during the runs: no choice fuss, XP = original, Vista and later = OpenAL Soft, Classic maybe as a fallback.
+  Branch feat/sound-modes b1920bf: default New, Classic second in Settings. Proposed, not built: automatic fall
+  back to Classic after a crash at start. Phones / browser: own engine (HRTF already), nothing to choose.
+- Mistake on the way: the first run's cleanup stopped on a taskkill message, so the library stayed swapped for about
+  a minute until put back by hand (no game start in between); script fixed, later runs restored by themselves.
+
 ## 2026-11-12 [PC] 22:55 (Cursor session): sound system switch Classic / New BUILT on branch feat/sound-modes, NOT merged, NOT deployed, NOT heard in the game
 
 - Owner: a choice of sound system (old school / new), XP one mode only, no forced mode in matches, "ok ok" to the

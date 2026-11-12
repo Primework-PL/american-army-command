@@ -264,7 +264,11 @@ is free for a first listening run (offline map, both modes), or his own test; th
 ~23:05 owner: "jest wolny dawaj robimy testy". Plan: on this PC's installed game, offline map only (no server, no
 PAC): backup System/DefOpenAL32.dll, start once Classic and once with soft_oal.dll + alsoft.ini + Use3DSound / UseEAX
 (helper aao285-run.exe as the app does, ALSOFT_LOGFILE), read ArmyOps.log + the OpenAL Soft log, close, restore the
-original file and ini. No input injection. Status: running.
+original file and ini. No input injection. Status 23:25: three offline runs on Windows 11 DONE: OpenAL Soft loads, HRTF on,
+the game drives EAX reverb on it, no crash, original files restored (DEVICE-LOG [PC] 12 Nov 23:25). Nobody has
+LISTENED yet. Owner meanwhile: no fuss with a choice, XP = original, every later Windows = OpenAL Soft; done on the
+branch (b1920bf): New is the default, Classic stays in Settings as the way back. Waits for the owner: listen once
+(he must hear it himself), then "wgraj" (game-root files, backend restart at 0 players, desktop release).
 
 **12 Nov 21:05 (owner, in CURSOR): take the PC work over from the VS Code terminals into Cursor.** "przez przypadek
 odpalilem visual studio ... wszystkie prace, ktore sa obecnie wykonywane na Visual Studio, zebysmy mogli je przejac
