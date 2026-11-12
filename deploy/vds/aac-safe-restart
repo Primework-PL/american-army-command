@@ -39,6 +39,11 @@ if [ "$launcher" = 1 ]; then
   for i in $(seq 1 20); do curl -s --max-time 2 http://127.0.0.1:8767/api/servers >/dev/null && break; sleep 2; done
   echo "aac-launcher $(systemctl is-active aac-launcher.service)"
   start_staggered "${running[@]}"
+  # Servers that are not part of aac-launcher (aac-devbots: a transient unit, so it is only ever restarted, never
+  # stopped) lose their relay link when the backend restarts: the process keeps running but drops off the server list
+  # (13 Nov 2026: Dev Bots was gone from the list after a backend deploy). Those that run are restarted here.
+  for u in $(systemctl list-units 'aac-dev*.service' --plain --no-legend --state=active | awk '{print $1}'); do
+    planned; systemctl restart "$u"; echo "$u $(systemctl is-active "$u") (restarted: its relay link went with the backend)"; done
   for u in "${others[@]}"; do is_game "$u" || { systemctl restart "$u"; echo "$u $(systemctl is-active "$u")"; }; done
 else
   games=(); rest=(); for u in "${units[@]}"; do is_game "$u" && games+=("$u") || rest+=("$u"); done
