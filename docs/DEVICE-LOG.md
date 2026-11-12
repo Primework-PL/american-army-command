@@ -3,6 +3,32 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-12 [PC] 14:15: map vote rework LIVE (owner "wgraj"), console commands tested end to end with two bots
+
+- Code 39fbdb8 (aa-server.mjs, server-control.mjs, map-vote.mjs, test): live md5 matched the expected commits, backup
+  /root/backup-mapvote-20261112-1425. Package 4f8519fe... (25,612,700 B) through /root/deploy-ingame-ui.sh, backup
+  /root/backup-ingame-ui-20261112-140006. aac-safe-restart pl1, pl2, dm-preview + aac-devbots at 0 players
+  (14:00:14-14:02:34): "state spawned", "AddMutator AAOBootstrap ok", "map vote on", all listed.
+- End-to-end test (new tool `playtest/votetest.cjs`, two headless browser bots, console commands through the viewport's
+  Exec like the in-game console) on the password-protected test server (aac-score-preview started for the test with a
+  runtime drop-in: repo code + AAC_MAP_VOTE=1; stopped and the drop-in removed afterwards):
+  - plain `maplist` in the console WORKS (the Interaction's exec function is found): server journal
+    `AACCmd votetest1 :: maplist`; the asker got "Maps, page 1 of 3 (22 maps):" + 10 lines + "Next page: maplist 2 ...";
+    the other bot got NOTHING;
+  - `maplist 2`, `mutate maplist`, `yes` without a vote ("No map vote is running ..."): answers only to the asker;
+  - `votemap 1`: both got "Map vote: Bridge. To agree type yes in the console (~) (1/2, 60 s)." (no name), the starter
+    also "Your vote for Bridge is counted."; a second `votemap 2`: "A vote for Bridge is running" to him only;
+  - the other bot's `yes`: "Map vote passed (2 of 2): changing to Bridge." to both, the map change started.
+  So the vote itself works with two players.
+- Seen on the screenshot: with the console CLOSED the game's message area shows only the last 4 lines (newest on top),
+  so the list is read in the open console (~), where all lines stand in order. A chat-typed maplist gives the same
+  private lines.
+- Logwatch false alarm: the staggered restart posted "aac-game@pl2 is DOWN" and "aac-dm-preview is DOWN" with a ping
+  at 14:00. Fixed and live (9191da3): aac-safe-restart touches /run/aac-maintenance, logwatch sends no unit alert for
+  5 minutes after it (backup /root/backup-logwatch-20261112-1445; only aac-logwatch restarted).
+- Open: owner tries it in the native game; US node still runs its own older code + package (MAC / PC2); Dev Bots has
+  the new package but its own older server code (no vote there anyway).
+
 ## 2026-11-12 [PC] 14:10: map vote rework built (private console commands, lists), NOT deployed
 
 - Owner (voice note): nobody should see who types maplist or who votes; the list one map per line, pages when it does

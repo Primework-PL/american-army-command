@@ -247,7 +247,9 @@ commands maplist / votemap / yes (private), list one map per line with pages, an
 without names; package AAO285UI.u 25,612,700 B sha256 4f8519fe... compiled (0 errors). In-game behaviour NOT seen yet
 (needs the package live): waits for the owner's "wgraj", then a bot test + his own check.
 12 Nov ~14:20 owner "wgraj": deploying (code with md5 check + backup, package through deploy-ingame-ui.sh,
-aac-safe-restart of pl1 / pl2 / dm-preview at 0 players + aac-devbots), then the bot test. Status: started.
+aac-safe-restart of pl1 / pl2 / dm-preview at 0 players + aac-devbots), then the bot test.
+Status 14:15 (VDS clock): LIVE and tested end to end with two bots (DEVICE-LOG [PC] 12 Nov 14:15). Owner: try it in
+the game (~, maplist, votemap <number>, yes).
 
 **10 Nov ~23:10 (owner): logging system for AAO285, taken over from COLLEAGUE on the owner's word ("Stop his plan,
 continue only for me").** Task = the owner's message.txt: shared JSON Lines format, session_id end to end, native
