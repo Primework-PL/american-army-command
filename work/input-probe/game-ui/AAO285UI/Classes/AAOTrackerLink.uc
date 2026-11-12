@@ -43,7 +43,7 @@ function Ask(string S)
  Request = Left(S, 80);
  ReqSerial++;
 }
-function SetHead(string S) { Head = Left(S, 200); }
+function SetHead(string S) { Head = Left(S, 250); }
 function SetRow(int I, string S) { if (I >= 0 && I < 22) Rows[I] = Left(S, 120); }
 function Done(int N) { Serial = N; }
 

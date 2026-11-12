@@ -3,6 +3,50 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-13 [PC]: TRACKER tab, round 2: Players / Clans / PAC (anti-cheat), K/D in the tracker's colours, columns like the Score table, the jacket laid out like the site's with the avatar. Built, tried on the test server, NOT deployed
+
+Owner after the first pictures: "players i clans i PAC (anty cheat), zeby mozna bylo wyszukiwac; ranks nie, mamy w
+help ... K/D w kolorach jak w trackerze ... rozszerz kolumny tak jak tabela score ... profil w ukladzie jak nasz
+tracker, zeby awatar sie pojawial".
+
+- Three views in the tab's tool row: PLAYERS (as before), CLANS (`/api/stats/clans`: place, tag, name, members,
+  average honor, score, kills, deaths, K/D, hours, online; a click opens the clan: head card, six tiles, members
+  with role, 14 a page; a member opens the jacket), PAC (ANTI-CHEAT) (`/api/pac/search`, the site's rule of two
+  letters at least: name, PAC GUID or its last 8; status chip clean blue / cheater red / linked orange, banned or
+  not; a click opens the jacket on its Anti-cheat tab). Period buttons and the search box work per view.
+- K/D everywhere as the site's chip (tracker-ui.css kd-low / mid / good / top): red under 1, orange under 1.7,
+  light green under 2, green from 2 (`KDTier`, `TrkChip`); 0 kills and 0 deaths is 0.00 red, as on the site.
+- Tables like the Score table: a bevelled header cell per column with the gap, values centred, a thin line under
+  each row (`TrkLayout` weights, `TrkHeadRow`, `TCell`).
+- The jacket follows the site's (tracker-ui.mjs renderJacket): Back, the ID card (avatar with the flag on its
+  corner and the online dot, name, "#N in Tracker" / VIP / clan tags, status line, service no. or the red ban line),
+  the honor strip (rank, "Honor N", the bar from this level to the next with the score still needed), tabs
+  Overview / Stats / Matches / Maps / Medals / Friends / Anti-cheat with their counts. Overview = five tiles (kills
+  green, deaths red, K/D in its tier colour, score gold, time played), the Public and Matchmaking cards, last
+  matches and top maps. Stats = 22 numbers in two columns. Matches / Maps = 14 a page with Prev / Next. Medals =
+  cards with tier pips and the way to the next tier. Friends = names that open their jacket. Anti-cheat = PAC status,
+  GUID (last 8), ban history. Not built: the site's Deathmatch tab, name history, map medal details.
+- Wire: questions `l` / `c` / `a` / `k` / `p <tab> <page> <name>`; a jacket's head is the same on every tab (19
+  fields, field 13 = the tab its rows belong to: the menu shows the old rows of another tab never).
+- Avatar of any account: `AAOAvatars.ShowName` (WantName + a negative WantId = -1 - hash of the name);
+  avatar-slot.mjs reads WantName for a negative id. A live launcher without this change leaves the default soldier
+  (it knows no negative id). The native ArmyOps.exe has no avatar loader at all yet (as for the player card).
+- Found on the way: AAOScore kept 32 solid colours for the whole menu; when the cache was full a new colour drew
+  nothing (the honor bar's fill and the medal pips vanished). Now 128.
+- Tests: test-game-tracker.mjs (all questions and row formats, K/D tiers), test-avatars.mjs, test-stats-api.py.
+- Tried on the test server with real data (then stopped): every view above; pictures 1920x1080 in
+  design/f1-menu/png/tracker-tab-2026-11-13/round-2 (01-players ... 11-profil-anti-cheat). uishots.cjs:
+  `--local-avatars` serves this checkout's avatar-slot.mjs to the bot. Two bots on this PC share Electron's default
+  profile: while the other terminal's bot runs, the engine in ours never starts (green triangle, probe timeout):
+  wait for it. `--server test` matches only the test server (a name match once picked the live Dev Bots server
+  while the test server was still starting; the join failed, nothing was changed there).
+- Not seen: ArmyOps.exe, small resolutions (the tool row is tight under 1100 px), "My place", period buttons on
+  Clans, a banned / cheater account, a clan with many members, two players asking at once.
+- Package: game-ui/build/AAO285UI-tracker-v2.u 25,748,751 B sha256
+  715bfac87604a9da24383d38eb3e7a9c1aeaf072a41b9cbc65d730063400c948 (holds the layout-v2 menu too). Deploy needs:
+  package (+ safe restart of the game servers at 0 players), aa-server.mjs / game-ui-state.mjs / game-tracker.mjs,
+  backend stats_api.py (per, me), launcher static avatar-slot.mjs. US node separately (MAC / PC2).
+
 ## 2026-11-12 [PC] 23:05 (VDS clock 21:00): clan profile LIVE (owner: "tak jest jedziemy z tym robimy to")
 
 - Deployed main 7090122 = the clan commits 251e02a, a12886f, 64ae930, f6af7b6: new clan profile (jacket look, tabs),

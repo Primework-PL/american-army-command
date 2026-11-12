@@ -26,6 +26,8 @@ const PROBE=fs.readFileSync(path.join(__dirname,'worker-probe.js'),'utf8')+`
 ;(()=>{const prev=self.onmessage;self.onmessage=async ev=>{const d=ev.data;
  if(d&&d.kind==='aacSet'){let n=0,err='';try{for(const o of liveSession.liveObjects(d.cls,[])){liveSession.setIntProperty(o.address,d.prop,d.value);n++;}}catch(e){err=String(e&&e.message||e);}
   self.postMessage({status:'AACTEST',id:d.id,n,err});return;}
+ if(d&&d.kind==='aacDump'){let out=[],err='';try{out=liveSession.liveObjects(d.cls,d.props).map(o=>({path:o.path,values:o.values}));}catch(e){err=String(e&&e.message||e);}
+  self.postMessage({status:'AACTEST',id:d.id,out,err});return;}
  return prev?prev(ev):undefined;};})();`;
 const pkg=PACKAGE?fs.readFileSync(PACKAGE):null;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -51,6 +53,10 @@ app.whenReady().then(async()=>{
   if(u.host==='play.aao285.gg'&&u.pathname==='/gpu-init-worker.mjs'){const r=await net.fetch(req,{bypassCustomProtocolHandlers:true});
    const h=new Headers(r.headers);for(const k of ['content-length','content-encoding','etag'])h.delete(k);h.set('content-type','text/javascript');
    return new Response((await r.text())+'\n'+PROBE,{status:200,headers:h});}
+  // --local-avatars: this checkout's avatar-slot.mjs instead of the live one (avatars by name for the Tracker tab)
+  if(process.argv.includes('--local-avatars')&&u.host==='play.aao285.gg'&&u.pathname==='/avatar-slot.mjs'){const r=await net.fetch(req,{bypassCustomProtocolHandlers:true});
+   const h=new Headers(r.headers);for(const k of ['content-length','content-encoding','etag'])h.delete(k);h.set('content-type','text/javascript');
+   console.log('local avatar-slot.mjs served');return new Response(fs.readFileSync(path.join(__dirname,'..','avatar-slot.mjs'),'utf8'),{status:200,headers:h});}
   if(pkg&&u.host==='play.aao285.gg'&&u.pathname==='/files.json'){const r=await net.fetch(req,{bypassCustomProtocolHandlers:true});
    const h=new Headers(r.headers);for(const k of ['content-length','content-encoding','etag'])h.delete(k);
    const j=await r.json();j[REL]=pkg.length;return new Response(JSON.stringify(j),{status:200,headers:h});}
@@ -75,7 +81,7 @@ app.whenReady().then(async()=>{
  const shot=async name=>{const f=path.join(OUT,name+'.png');const img=await win.webContents.capturePage();fs.writeFileSync(f,img.toPNG());const s=img.getSize();console.log(`SHOT  ${f}  ${s.width}x${s.height}`);};
  const t0=Date.now();let on=null,last=null;
  while(Date.now()-t0<WAIT*1000&&!on){await sleep(3000);const p=await js(`window.__tq({op:'probe'})`);if(p.stage==='alive'||(ANY&&p.name&&/^(spectating|no pawn)$/.test(p.stage)))on=p;else last=p;}
- const tail=async()=>(await js('window.__g.log.splice(0)')).filter(l=>/STOPPED|Critical|mismatch|Connection|kicked|Failed/i.test(l)).slice(-6).join(' | ').slice(0,700);
+ const tail=async()=>(await js('window.__g.log.splice(0)')).filter(l=>/STOPPED|Critical|mismatch|Connection|kicked|Failed|avatars/i.test(l)).slice(-6).join(' | ').slice(0,700);
  console.log(`${on?'PASS':'FAIL'}  joined  - ${on?`${on.stage} after ${Math.round((Date.now()-t0)/1000)} s, team ${on.team}`:JSON.stringify(last||{}).slice(0,200)}  ${await tail()}`);
  if(!on){await shot('not-joined');app.exit(1);return;}
  // a spectator is put on a team and spawned a little later (the menu closes at the spawn): wait for it, then settle
@@ -98,5 +104,6 @@ app.whenReady().then(async()=>{
    for(const k of c.keys){await js(`window.__key(${JSON.stringify(k)})`);await sleep(260);}
    await js(`window.__gw.postMessage({kind:'move',locked:false,dx:0,dy:0,x:${Math.round(W/2)},y:${Math.round(H*0.955)}})`);await sleep(2400);await shot(`${c.name}-glass${g}`);}
  }
+ if(process.argv.includes('--local-avatars')){const r=await js(`window.__tq({kind:'aacDump',cls:'AAOAvatars',props:['WantId','ReadyId','WantName']})`);console.log('avatars: '+JSON.stringify(r.out||r).slice(0,500));}
  await js(`window.__key('Escape')`);await sleep(800);console.log('log: '+await tail());console.log('done, out: '+OUT);app.exit(0);});
 setTimeout(()=>{console.log('FAIL  timeout');app.exit(2);},(WAIT+200)*1000);

@@ -313,7 +313,11 @@ PAC bans (anty cheat), zeby mozna bylo wyszukiwac. Ranks nie trzeba, mamy w help
 ukladzie 1:1 jak nasz oryginalny tracker (zakladki, awatar), styl ten sam co tu".
 Plan: (1) sub-tabs Players / Clans / PAC bans (anti-cheat), each with search and pages; (2) K/D colours by the
 site's own rule; (3) columns spread like the Score table; (4) profile laid out like the site's jacket (its tabs,
-avatar); pictures, no deploy. Status: reading the site's tracker (colours, jacket layout, clans, ban list, avatars).
+avatar); pictures, no deploy. Status 13 Nov: BUILT and tried on the test server, NOT deployed (DEVICE-LOG [PC] 13 Nov
+"TRACKER tab, round 2"). Pictures: C:/Users/Konrad/Downloads/AAO285-tracker-zakladka/runda-2 and
+design/f1-menu/png/tracker-tab-2026-11-13/round-2. Package game-ui/build/AAO285UI-tracker-v2.u. Waits for the
+owner's look + "wgraj" (package, aa-server / game-ui-state / game-tracker, backend stats_api, launcher's
+avatar-slot.mjs) and his header choice for the rest of the menu.
 
 **13 Nov ~01:00 (owner): TRACKER tab inside the in-game menu.** "wbudowany profil trackera z lista rankingowa i
 przegladaniem wszystkich profili tak jak w oryginale ale dopasowane pod obecny design ... nowa zakladka TRACKER w

@@ -24,11 +24,12 @@ export function createAvatarWatch({base,log=()=>{},fetchImpl=(...a)=>fetch(...a)
   e.pending=false;e.at=now();if(cache.size>64)cache.delete(cache.keys().next().value);}
  const live=o=>!/\.Default__/.test(o.path);
  function watch(session){const t=now();if(off||!session.liveObjects||!session.setTexturePixels||!session.writeProperty||t<next)return;next=t+period;
-  try{const slots=(session.liveObjects('AAOAvatars',['WantId','ReadyId','Slot'])||[]).filter(live);if(!slots.length)return;
+  try{const slots=(session.liveObjects('AAOAvatars',['WantId','ReadyId','Slot','WantName'])||[]).filter(live);if(!slots.length)return;
    const names=new Map();for(const o of session.liveObjects('PlayerReplicationInfo',['PlayerName','PlayerID'])||[]){if(/^Entry\./i.test(o.path)||!live(o))continue;names.set((o.values.PlayerID|0)+1,String(o.values.PlayerName||''));}
    for(const o of slots){const want=o.values.WantId|0,have=o.values.ReadyId|0;
-    if(have&&names.get(have)!==ready.get(o.address)){session.writeProperty(o.address,'ReadyId',0);ready.delete(o.address);continue;}
-    if(!want||want===have)continue;const name=names.get(want);if(!name)continue;const key=name.toLowerCase();
+    // a negative id = an account asked by name (the Tracker tab's jacket, AAOAvatars.ShowName): no PlayerID behind it
+    if(have>0&&names.get(have)!==ready.get(o.address)){session.writeProperty(o.address,'ReadyId',0);ready.delete(o.address);continue;}
+    if(!want||want===have)continue;const name=want<0?String(o.values.WantName||'').slice(0,40):names.get(want);if(!name)continue;const key=name.toLowerCase();
     let e=cache.get(key);if(e&&!e.pending&&t-e.at>keepMs){cache.delete(key);e=null;}
     if(!e){load(key);continue;}if(e.pending||!e.bgra)continue;
     const r=session.setTexturePixels(o.values.Slot,e.bgra);if(!r||!r.ok){fail(r?.error||'no result');continue;}

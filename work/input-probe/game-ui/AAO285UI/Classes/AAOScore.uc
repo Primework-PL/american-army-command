@@ -61,8 +61,9 @@ var string VoteReason[5], ReportKey[6], ReportReason[6];
 var AAOMenuStyle MenuButtonStyle, ExitButtonStyle, FavStyle;
 
 var Texture White;
-var ConstantColor SurfaceColor[32];
-var FinalBlend SurfaceBlend[32];
+// 128: the Tracker tab alone uses some forty colours (K/D tiers, chips); with 32 a full cache silently drew nothing
+var ConstantColor SurfaceColor[128];
+var FinalBlend SurfaceBlend[128];
 var int SurfaceCount;
 var Texture RankTex[13], RankDevTex[13];
 var FinalBlend RankBlend[26];
@@ -84,14 +85,19 @@ var float HitL[16], HitT[16], HitR[16], HitB[16];
 var AAOTrackerTab TrackerTab;
 var AAGameMenu TrackerTabPage;
 var AAOTrackerLink TrkLink;
-var int TrkAsk, TrkShown, TrkShownView, TrkView, TrkPage, TrkPeriod, TrkTries;
-var string TrkHead, TrkRow[22], TrkRowName[22], TrkQ, TrkName;
+// TrkView 0 list (TrkMode 0 players, 1 clans, 2 PAC search), 1 a player's jacket (TrkTab, TrkPPage), 2 a clan
+var int TrkAsk, TrkShown, TrkView, TrkBackView, TrkMode, TrkTab, TrkPPage, TrkPage, TrkPeriod, TrkTries;
+var string TrkHead, TrkRow[22], TrkRowName[22], TrkQ, TrkName, TrkClan;
 var float TrkSendAt, TrkAskedAt, TrkNextLive;
 var bool bTrkWaiting;
 var float THitL[48], THitT[48], THitR[48], THitB[48];
 var int THitAct[48], THitN;
 var float TrkSearchL, TrkSearchT, TrkSearchW, TrkSearchH;
-var string TrkPeriodName[3], TrkColName[10];
+var string TrkPeriodName[3], TrkModeName[3], TrkModeSub[3], TrkTabName[7], TrkTabKey[7];
+// the table being drawn: column edges, weights and captions (TrkLayout / TrkHeadRow)
+var float TCX[12], TCW[12], TCWt[12];
+var string TCName[12];
+var int TCN;
 var int HitAct[16], HitN;
 var bool bBrowserHost;
 var bool bTeamDMHidden, bWeaponDMHidden;
@@ -194,7 +200,7 @@ function FinalBlend ResolveSurface(color Col)
       SurfaceColor[I].Color.B == Col.B && SurfaceColor[I].Color.A == Col.A) break;
  if (I == SurfaceCount)
  {
-  if (SurfaceCount == 32) return None;
+  if (SurfaceCount == 128) return None;
   SurfaceColor[I] = new class'ConstantColor';
   SurfaceColor[I].Color = Col;
   SurfaceBlend[I] = new class'FinalBlend';
@@ -3451,13 +3457,14 @@ function DrawRankTex(Canvas C, int R, float X, float Y, float S)
 }
 
 // ---- TRACKER tab (owner 13 Nov 2026: "wbudowany profil trackera z lista rankingowa i przegladaniem wszystkich profili
-// ... nowa zakladka TRACKER w zlotym przycisku na koncu zaraz po HELP ... live ranking polaczony z naszym trackerem") ----
+// ... nowa zakladka TRACKER w zlotym przycisku na koncu zaraz po HELP ... live ranking polaczony z naszym trackerem";
+// round 2: "players, clans i PAC (anty cheat) ... K/D w kolorach jak w trackerze ... kolumny jak tabela score ...
+// profil w ukladzie jak nasz tracker, z awatarem") ----
 // The tab is added to the menu's own tab bar after the stock ones (EnsureTrackerTab); its panel (AAOTrackerTab) passes
 // the draw and the clicks here. Data: the menu asks through "mutate aao trk <n> ..." (AAOBootstrap -> AAOTrackerLink),
-// the game server answers from the launcher backend's tracker into this player's AAOTrackerLink (game-tracker.mjs).
-// Ranking: "L|page|pages|count|players|kills|myPlace|myPage" + rows "place|name|country|honor|score|kills|deaths|
-// hours|state|clan" (20 a page); profile: "P|name|country|honor|percent|state|clan|service no|vip|world|country place|joined|last
-// seen|rank" + rows "S|..." totals, "C|..." combat, "M|..." maps, "G|..." last matches; "E|text" = no answer.
+// the game server answers from the launcher backend's tracker into this player's AAOTrackerLink (game-tracker.mjs,
+// which also lists the questions and the row formats). Head letters: L players, C clans, A anti-cheat search,
+// P a player's jacket (field 13 = the tab its rows belong to), K a clan, E no answer.
 function EnsureTrackerTab()
 {
  local int I;
@@ -3491,18 +3498,27 @@ function float TrkNow()
  if (PlayerOwner() == None || PlayerOwner().Level == None) return 0;
  return PlayerOwner().Level.TimeSeconds;
 }
-function int TrkSplit(string S, out string V[16])
+function int TrkSplit(string S, out string V[20])
 {
  local int N, P;
- for (N = 0; N < 16; N++) V[N] = "";
+ for (N = 0; N < 20; N++) V[N] = "";
  N = 0;
- while (N < 16)
+ while (N < 20)
  {
   P = InStr(S, "|");
   if (P < 0) { V[N] = S; N++; break; }
   V[N] = Left(S, P); S = Mid(S, P + 1); N++;
  }
  return N;
+}
+// "50,7,3/24,5" -> part N
+function string TrkPart(string S, int N)
+{
+ local int P;
+ while (N > 0) { P = InStr(S, ","); if (P < 0) return ""; S = Mid(S, P + 1); N--; }
+ P = InStr(S, ",");
+ if (P >= 0) S = Left(S, P);
+ return S;
 }
 // 12345 -> "12,345"
 function string Thou(int N)
@@ -3530,7 +3546,10 @@ function TrkSend()
  if (PlayerOwner() == None) return;
  if (TrkAsk <= 0) TrkAsk = 1 + Rand(20000);
  TrkAsk++;
- if (TrkView == 1) S = "p " $ TrkName;
+ if (TrkView == 1) S = "p " $ TrkTabKey[TrkTab] $ " " $ TrkPPage $ " " $ TrkName;
+ else if (TrkView == 2) S = "k " $ TrkPPage $ " " $ TrkClan;
+ else if (TrkMode == 2) S = "a " $ TrkPage $ " " $ TrkQ;
+ else if (TrkMode == 1) S = "c " $ TrkPage $ " " $ TrkPeriod $ " " $ TrkQ;
  else S = "l " $ TrkPage $ " " $ TrkPeriod $ " " $ TrkQ;
  PlayerOwner().Mutate("aao trk " $ TrkAsk $ " " $ S);
  TrkAskedAt = TrkNow();
@@ -3553,7 +3572,6 @@ function TrkPump()
   TrkHead = TrkLink.Head;
   for (I = 0; I < 22; I++) TrkRow[I] = TrkLink.Rows[I];
   TrkShown = TrkAsk;
-  TrkShownView = TrkView;
   bTrkWaiting = false;
   TrkNextLive = Now + 20;
  }
@@ -3587,11 +3605,114 @@ function float TrkBtn(Canvas C, float X, float Y, float H, string Label, int Kin
  if (Kind == 2) Ink = RGBA(143,169,136,120);
  if (Kind == 3) { Pal = 32; if (TrkOver(X, Y, W, H)) Pal = 33; Ink = RGBA(24,18,4,255); }
  class'AAOChrome'.static.Draw(C, Pal, X, Y, W, H);
+ if (Kind == 1) SolidA(C, X + 1, Y + H - 3, W - 2, 2, cGold);
  DAC(C, Label, X + (W - TW) / 2, Y, H, 27, Ink, 0.82, 0.1);
  if (Act > 0 && Kind != 2) TrkHit(X, Y, W, H, Act);
  return W;
 }
-function TrkStatus(Canvas C, int St, float X, float Y, float H, optional bool bRight)
+function float TrkBtnW(string Label) { return WA(Caps(Label), 27, 0.82, 0.1) + RM(1.5); }
+// ---- K/D in the tracker's colours (tracker-ui.css .kd-low / .kd-mid / .kd-good / .kd-top): red under 1, orange under
+// 1.7, light green under 2, green from 2 ----
+function int KDTier(int K, int D)
+{
+ local float V;
+ if (K < 0 || D < 0) return 0;
+ if (D > 0) V = float(K) / float(D); else V = K;
+ if (V < 1) return 1;
+ if (V < 1.7) return 2;
+ if (V < 2) return 3;
+ return 4;
+}
+function int ToneTier(string T)
+{
+ if (T == "l") return 1; if (T == "m") return 2; if (T == "g") return 3; if (T == "t") return 4;
+ return 0;
+}
+function color KDInk(int Tier)
+{
+ if (Tier == 1) return RGBA(255,138,128,255);
+ if (Tier == 2) return RGBA(246,179,77,255);
+ if (Tier == 3) return RGBA(205,235,139,255);
+ if (Tier == 4) return RGBA(126,240,160,255);
+ return RGBA(143,169,136,255);
+}
+// the chip: tinted box, border and number in the tier's colour, centred on CX
+function TrkChip(Canvas C, string S, int Tier, float CX, float Y, float H, optional float MinW)
+{
+ local float W, CH;
+ local color Back, Edge;
+ W = FMax(RM(3.3), WA(S, 24, 1.0) + RM(1.0));
+ if (MinW > 0) W = FMax(MinW, WA(S, 24, 1.0) + RM(1.0));
+ CH = FMin(RM(1.4), H - 4);
+ if (Tier <= 0) { DAC(C, S, CX - WA(S, 24, 1.0) / 2, Y, H, 24, KDInk(0), 1.0); return; }
+ if (Tier == 1) { Back = RGBA(229,83,75,41); Edge = RGBA(229,83,75,115); }
+ else if (Tier == 2) { Back = RGBA(232,163,61,38); Edge = RGBA(232,163,61,115); }
+ else if (Tier == 3) { Back = RGBA(182,217,108,38); Edge = RGBA(182,217,108,128); }
+ else { Back = RGBA(60,200,110,46); Edge = RGBA(80,220,130,153); }
+ SolidA(C, CX - W / 2, Y + (H - CH) / 2, W, CH, Back);
+ OutlineA(C, CX - W / 2, Y + (H - CH) / 2, W, CH, Edge);
+ DAC(C, S, CX - WA(S, 24, 1.0) / 2, Y, H, 24, KDInk(Tier), 1.0);
+}
+// anti-cheat status: clean blue, cheater red, linked orange (the site's pac-chip)
+function TrkPacChip(Canvas C, string St, float CX, float Y, float H, optional bool bBig)
+{
+ local string S;
+ local color Ink;
+ local float W, CH, Mul;
+ S = "CLEAN"; Ink = RGBA(121,180,242,255);
+ if (St == "cheater") { S = "CHEATER"; Ink = RGBA(255,138,128,255); }
+ if (St == "linked") { S = "LINKED"; Ink = RGBA(246,179,77,255); }
+ Mul = 1.0; if (bBig) Mul = 1.3;
+ W = WA(S, 22, Mul, 0.1) + RM(1.2); CH = FMin(RM(1.4) * Mul, H - 4);
+ SolidA(C, CX - W / 2, Y + (H - CH) / 2, W, CH, RGBA(Ink.R, Ink.G, Ink.B, 40));
+ OutlineA(C, CX - W / 2, Y + (H - CH) / 2, W, CH, RGBA(Ink.R, Ink.G, Ink.B, 130));
+ DAC(C, S, CX - WA(S, 22, Mul, 0.1) / 2, Y, H, 22, Ink, Mul, 0.1);
+}
+// ---- tables laid out like the Score table: a bevelled header cell per column with a gap, values centred ----
+function TrkLayout(float X, float W, int N)
+{
+ local int I;
+ local float Sum, PX;
+ TCN = N;
+ for (I = 0; I < N; I++) Sum += TCWt[I];
+ PX = X;
+ for (I = 0; I < N; I++) { TCX[I] = PX; TCW[I] = W * TCWt[I] / Sum; PX += TCW[I]; }
+}
+function TrkHeadRow(Canvas C, float Y, float H)
+{
+ local int I;
+ local float L, R, G;
+ G = GridGap();
+ for (I = 0; I < TCN; I++)
+ {
+  L = TCX[I]; R = TCX[I] + TCW[I];
+  if (I > 0) L += float(int(G / 2));
+  if (I < TCN - 1) R -= G - float(int(G / 2));
+  class'AAOChrome'.static.Draw(C, 23, L, Y, R - L, H);
+  OutlineA(C, L, Y, R - L, H, Khaki());
+  DAC(C, TCName[I], (L + R - WA(TCName[I], 22, 1, ColTrack())) / 2, Y, H, 22, cColHead, 1, ColTrack());
+ }
+}
+function TCell(Canvas C, string S, int I, float Y, float H, int Face, color Col, optional float Mul)
+{
+ if (Mul <= 0) Mul = 1;
+ DAC(C, S, TCX[I] + (TCW[I] - WA(S, Face, Mul)) / 2, Y, H, Face, Col, Mul);
+}
+function TCellL(Canvas C, string S, int I, float Y, float H, int Face, color Col, optional float Mul)
+{
+ if (Mul <= 0) Mul = 1;
+ DAC(C, FitA(S, TCW[I] - RM(1.0), Face, Mul), TCX[I] + RM(0.6), Y, H, Face, Col, Mul);
+}
+// a row's ground: your own row gold, hover, every second row tinted, a thin line under it; Act > 0 = clickable
+function TrkRowBack(Canvas C, float X, float Y, float W, float H, int I, bool bMine, int Act)
+{
+ if (bMine) { SolidA(C, X + 1, Y, W - 2, H - 1, cMine); SolidA(C, X + 1, Y, 3, H - 1, cGold); }
+ else if (Act > 0 && TrkOver(X, Y, W, H - 1)) SolidA(C, X + 1, Y, W - 2, H - 1, cHover);
+ else if (I % 2 == 1) SolidA(C, X + 1, Y, W - 2, H - 1, RGBA(168,198,156,13));
+ SolidA(C, X + 1, Y + H - 1, W - 2, 1, RGBA(106,104,78,70));
+ if (Act > 0) TrkHit(X, Y, W, H - 1, Act);
+}
+function TrkStatusC(Canvas C, int St, float CX, float Y, float H)
 {
  local string S;
  local color Ink;
@@ -3601,20 +3722,23 @@ function TrkStatus(Canvas C, int St, float X, float Y, float H, optional bool bR
  if (St == 2) { S = "IN GAME"; Ink = cGold; }
  D = RM(0.45);
  W = WA(S, 22, 0.95, 0.1) + D + RM(0.4);
- if (bRight) X -= W;
- SolidA(C, X, Y + (H - D) / 2, D, D, Ink);
- DAC(C, S, X + D + RM(0.4), Y, H, 22, Ink, 0.95, 0.1);
+ SolidA(C, CX - W / 2, Y + (H - D) / 2, D, D, Ink);
+ DAC(C, S, CX - W / 2 + D + RM(0.4), Y, H, 22, Ink, 0.95, 0.1);
 }
 function TrkMessage(Canvas C, float X, float Y, float W, float H)
 {
- local string S, V[16];
+ local string S, V[20];
  TrkSplit(TrkHead, V);
- if (V[0] == "E") S = V[1];
+ if (V[0] == "E" && !bTrkWaiting) S = V[1];
  else if (bTrkWaiting && TrkNow() - TrkAskedAt < 3) S = "Loading the tracker...";
  else if (bTrkWaiting) S = "Waiting for the tracker...";
  else if (TrkShown == 0) S = "The tracker does not answer on this server.";
- else return;
+ else S = "Loading the tracker...";
  DAC(C, S, X + (W - WA(S, 23, 1.1)) / 2, Y, H, 23, RGBA(207,220,198,255), 1.1);
+}
+function TrkNote(Canvas C, string S, float X, float Y, float W, float H)
+{
+ DAC(C, S, X + (W - WA(S, 23, 1.05)) / 2, Y, H, 23, RGBA(143,169,136,255), 1.05);
 }
 function bool DrawTrackerTab(Canvas C, AAOTrackerTab P)
 {
@@ -3635,6 +3759,7 @@ function bool DrawTrackerTab(Canvas C, AAOTrackerTab P)
  THitN = 0;
  TrkSearchW = 0;
  if (TrkView == 1) DrawTrkProfile(C, X, Y, W, H);
+ else if (TrkView == 2) DrawTrkClan(C, X, Y, W, H);
  else DrawTrkList(C, X, Y, W, H);
  // the native search box sits where the list drew its field
  if (P.Search != None && P.ActualWidth() > 0 && P.ActualHeight() > 0)
@@ -3651,110 +3776,163 @@ function bool DrawTrackerTab(Canvas C, AAOTrackerTab P)
  C.Style = OldStyle; C.DrawColor = OldColor; C.ColorModulate = OldModulate;
  return true;
 }
+// Players / Clans / PAC (anti-cheat): one tool row (what, period, search, pages), one table
 function DrawTrkList(Canvas C, float X, float Y, float W, float H)
 {
- local string V[16], R[16], S;
- local int I, N, Pages, Count, MePos, Place, Honor, K, D, St;
- local float TY, BH, BX, RX, RH, HH, IX, IW, CX[10], CW[10], NameX, NameW, PX;
+ local string V[20], R[20], S, Want;
+ local int I, Pages, Count, MePos, Place, Honor, K, D;
+ local float TY, BH, BX, RX, RH, HH, IX, IW, NameX, NameW;
  local color Ink;
- local bool bList, bMine, bOver;
+ local bool bList, bMine;
  class'AAOChrome'.static.Draw(C, 19, X, Y, W, H);
  TrkSplit(TrkHead, V);
- bList = V[0] == "L" && TrkShownView == 0;
+ Want = "L"; if (TrkMode == 1) Want = "C"; if (TrkMode == 2) Want = "A";
+ bList = V[0] == Want;
  S = "";
- if (bList) { Pages = Max(1, int(V[2])); Count = int(V[3]); MePos = int(V[6]); S = Thou(int(V[4])) $ " SOLDIERS    " $ Thou(int(V[5])) $ " KILLS"; }
- TY = Y + StripA(C, X, Y, W, "Tracker", "Live ranking", S, cGold);
- // tool row: period, search, my place, pages
+ if (bList)
+ {
+  Pages = Max(1, int(V[2])); Count = int(V[3]);
+  if (TrkMode == 0) { MePos = int(V[6]); S = Thou(int(V[4])) $ " SOLDIERS    " $ Thou(int(V[5])) $ " KILLS"; }
+  else if (TrkMode == 1) S = Thou(int(V[4])) $ " CLANS";
+  else if (Count >= 0) S = Thou(Count) $ " FOUND";
+ }
+ TY = Y + StripA(C, X, Y, W, "Tracker", TrkModeSub[TrkMode], S, cGold);
  BH = RM(1.7); if (bH820) BH = RM(1.5);
  TY += RM(0.55);
  BX = X + RM(0.9);
  for (I = 0; I < 3; I++)
  {
-  K = 0; if (I == TrkPeriod) K = 1;
-  BX += TrkBtn(C, BX, TY, BH, TrkPeriodName[I], K, 10 + I) + 1;
+  K = 0; if (I == TrkMode) K = 1;
+  S = TrkModeName[I]; if (bW1100 && I == 2) S = "PAC";
+  BX += TrkBtn(C, BX, TY, BH, S, K, 13 + I) + 1;
  }
- BX += RM(1.2);
- DAC(C, "SEARCH", BX, TY, BH, 22, RGBA(143,169,136,255), 0.95, 0.1);
- BX += WA("SEARCH", 22, 0.95, 0.1) + RM(0.6);
+ BX += RM(0.9);
+ if (TrkMode != 2)
+ {
+  for (I = 0; I < 3; I++)
+  {
+   K = 0; if (I == TrkPeriod) K = 1;
+   BX += TrkBtn(C, BX, TY, BH, TrkPeriodName[I], K, 10 + I) + 1;
+  }
+  BX += RM(0.9);
+ }
+ if (!bW1100) { DAC(C, "SEARCH", BX, TY, BH, 22, RGBA(143,169,136,255), 0.95, 0.1); BX += WA("SEARCH", 22, 0.95, 0.1) + RM(0.6); }
  TrkSearchL = BX; TrkSearchT = TY; TrkSearchW = RM(12); TrkSearchH = BH;
- if (bW1100) TrkSearchW = RM(8);
+ if (bW1100) TrkSearchW = RM(7);
  BX += TrkSearchW + RM(0.6);
  if (TrkQ != "") BX += TrkBtn(C, BX, TY, BH, "Clear", 0, 23) + RM(0.6);
  RX = X + W - RM(0.9);
- if (bList)
+ if (bList && Count >= 0)
  {
   K = 0; if (TrkPage >= Pages) K = 2;
-  IW = WA("NEXT", 27, 0.82, 0.1) + RM(1.5);
-  RX -= IW; TrkBtn(C, RX, TY, BH, "Next", K, 22, IW);
+  RX -= TrkBtnW("Next"); TrkBtn(C, RX, TY, BH, "Next", K, 22);
   S = "PAGE " $ int(V[1]) $ " / " $ Pages;
   RX -= WA(S, 22, 1.0, 0.1) + RM(0.9);
   DAC(C, S, RX, TY, BH, 22, RGBA(219,230,211,255), 1.0, 0.1);
   K = 0; if (TrkPage <= 1) K = 2;
-  IW = WA("PREV", 27, 0.82, 0.1) + RM(1.5);
-  RX -= IW + RM(0.9); TrkBtn(C, RX, TY, BH, "Prev", K, 21, IW);
+  RX -= TrkBtnW("Prev") + RM(0.9); TrkBtn(C, RX, TY, BH, "Prev", K, 21);
   if (MePos > 0)
   {
    S = "My place #" $ Thou(MePos);
-   IW = WA(Caps(S), 27, 0.82, 0.1) + RM(1.5);
-   RX -= IW + RM(1.2); TrkBtn(C, RX, TY, BH, S, 3, 20, IW);
+   RX -= TrkBtnW(S) + RM(1.2); TrkBtn(C, RX, TY, BH, S, 3, 20);
   }
  }
  TY += BH + RM(0.55);
- // columns: place, rank, player name (flex), honor, score, kills, deaths, K/D, hours, status
  IX = X + RM(0.9); IW = W - RM(1.8);
- CW[0] = RM(3.6); CW[1] = RM(3.0); CW[3] = RM(4.6); CW[4] = RM(6.6); CW[5] = RM(5.6); CW[6] = RM(5.6); CW[7] = RM(4.6); CW[8] = RM(5.0); CW[9] = RM(7.2);
- if (bW1100) { CW[4] = RM(5.4); CW[5] = RM(4.6); CW[6] = RM(4.6); CW[8] = RM(4.2); CW[9] = RM(6.2); }
- CW[2] = IW;
- for (I = 0; I < 10; I++) if (I != 2) CW[2] -= CW[I];
- PX = IX;
- for (I = 0; I < 10; I++) { CX[I] = PX; PX += CW[I]; }
  HH = HeadBarH();
- class'AAOChrome'.static.Draw(C, 14, IX, TY, IW, HH);
- for (I = 0; I < 10; I++)
+ if (TrkMode == 0)
  {
-  S = TrkColName[I];
-  if (I == 0) DAC(C, S, CX[I] + (CW[I] - WA(S, 22, 1.0, 0.1)) / 2, TY, HH, 22, cColHead, 1.0, 0.1);
-  else if (I == 1 || I == 2) DAC(C, S, CX[I] + RM(0.5), TY, HH, 22, cColHead, 1.0, 0.1);
-  else DAR(C, S, CX[I] + CW[I] - RM(0.7), TY, HH, 22, cColHead, 1.0, 0.1);
-  if (I > 0) SolidA(C, CX[I], TY + 3, 1, HH - 6, RGBA(106,104,78,150));
+  TCWt[0]=0.7; TCWt[1]=0.8; TCWt[2]=3.6; TCWt[3]=1.1; TCWt[4]=1.3; TCWt[5]=1.2; TCWt[6]=1.2; TCWt[7]=1.2; TCWt[8]=1.1; TCWt[9]=1.4;
+  TCName[0]="#"; TCName[1]="RANK"; TCName[2]="PLAYER NAME"; TCName[3]="HONOR"; TCName[4]="SCORE"; TCName[5]="KILLS"; TCName[6]="DEATHS"; TCName[7]="K/D"; TCName[8]="HOURS"; TCName[9]="STATUS";
+  TrkLayout(IX, IW, 10);
  }
+ else if (TrkMode == 1)
+ {
+  TCWt[0]=0.7; TCWt[1]=1.2; TCWt[2]=3.2; TCWt[3]=1.1; TCWt[4]=1.2; TCWt[5]=1.3; TCWt[6]=1.2; TCWt[7]=1.2; TCWt[8]=1.2; TCWt[9]=1.1; TCWt[10]=1.1;
+  TCName[0]="#"; TCName[1]="TAG"; TCName[2]="CLAN"; TCName[3]="MEMBERS"; TCName[4]="AVG HONOR"; TCName[5]="SCORE"; TCName[6]="KILLS"; TCName[7]="DEATHS"; TCName[8]="K/D"; TCName[9]="HOURS"; TCName[10]="ONLINE";
+  TrkLayout(IX, IW, 11);
+ }
+ else
+ {
+  TCWt[0]=3.4; TCWt[1]=1.6; TCWt[2]=1.6; TCWt[3]=2.2;
+  TCName[0]="PLAYER NAME"; TCName[1]="PAC GUID"; TCName[2]="STATUS"; TCName[3]="BAN";
+  TrkLayout(IX, IW, 4);
+ }
+ TrkHeadRow(C, TY, HH);
  TY += HH + 2;
  RH = FMin(RM(2.1), (Y + H - RM(0.7) - TY) / 20);
  TileA(C, IX, TY, IW, RH * 20);
+ for (I = 0; I < 22; I++) TrkRowName[I] = "";
  if (!bList) { TrkMessage(C, IX, TY, IW, RH * 20); return; }
- if (Count == 0) { S = "No soldier found."; DAC(C, S, IX + (IW - WA(S, 23, 1.1)) / 2, TY, RH * 20, 23, RGBA(207,220,198,255), 1.1); return; }
+ if (TrkMode == 2 && Count < 0)
+ {
+  TrkNote(C, "Type at least two letters of a name, a PAC GUID or its last 8 characters.", IX, TY, IW, RH * 6);
+  TrkPacChip(C, "clean", IX + IW * 0.5 - RM(11), TY + RH * 4, RH); DAC(C, "no anti-cheat ban", IX + IW * 0.5 - RM(8.6), TY + RH * 4, RH, 23, RGBA(143,169,136,255), 0.95);
+  TrkPacChip(C, "cheater", IX + IW * 0.5 - RM(11), TY + RH * 5, RH); DAC(C, "banned by PAC for cheating", IX + IW * 0.5 - RM(8.6), TY + RH * 5, RH, 23, RGBA(143,169,136,255), 0.95);
+  TrkPacChip(C, "linked", IX + IW * 0.5 - RM(11), TY + RH * 6, RH); DAC(C, "shares a machine or address with a cheater", IX + IW * 0.5 - RM(8.6), TY + RH * 6, RH, 23, RGBA(143,169,136,255), 0.95);
+  return;
+ }
+ if (Count == 0) { S = "No soldier found."; if (TrkMode == 1) S = "No clan found."; TrkNote(C, S, IX, TY, IW, RH * 20); return; }
  for (I = 0; I < 20; I++)
  {
-  TrkRowName[I] = "";
   if (TrkRow[I] == "") { TY += RH; continue; }
-  N = TrkSplit(TrkRow[I], R);
-  Place = int(R[0]); Honor = int(R[3]); K = int(R[5]); D = int(R[6]); St = int(R[8]);
-  bMine = MePos > 0 && Place == MePos;
-  bOver = TrkOver(IX, TY, IW, RH - 1);
-  if (bMine) { SolidA(C, IX + 1, TY, IW - 2, RH - 1, cMine); SolidA(C, IX + 1, TY, 3, RH - 1, cGold); }
-  else if (bOver) SolidA(C, IX + 1, TY, IW - 2, RH - 1, cHover);
-  else if (I % 2 == 1) SolidA(C, IX + 1, TY, IW - 2, RH - 1, RGBA(168,198,156,13));
-  // place: the first three in gold, silver, bronze
-  Ink = RGBA(219,230,211,255);
-  if (Place == 1) Ink = RGBA(236,196,72,255); else if (Place == 2) Ink = RGBA(200,206,212,255); else if (Place == 3) Ink = RGBA(205,140,84,255);
-  S = string(Place);
-  DAC(C, S, CX[0] + (CW[0] - WA(S, 24, 1.0)) / 2, TY, RH, 24, Ink, 1.0);
-  DrawRankTex(C, RankOf(Honor), CX[1] + RM(0.6), TY + (RH - FMin(RM(1.35), RH - 4)) / 2, FMin(RM(1.35), RH - 4));
-  NameX = CX[2] + RM(0.5); NameW = CW[2] - RM(1.0);
-  if (class'AAOFlags'.static.Draw(C, R[2], NameX, TY + (RH - RM(0.8)) / 2, 255, RM(1.15), RM(0.8))) { NameX += RM(1.6); NameW -= RM(1.6); }
-  Ink = cText; if (bMine) Ink = cGold;
-  S = FitA(R[1], NameW - RM(4), 23, 1.05);
-  DAC(C, S, NameX, TY, RH, 23, Ink, 1.05);
-  if (R[9] != "") DAC(C, "[" $ R[9] $ "]", NameX + WA(S, 23, 1.05) + RM(0.5), TY, RH, 22, RGBA(143,169,136,255), 1.0, 0.06);
-  DAR(C, R[3], CX[3] + CW[3] - RM(0.7), TY, RH, 24, cHonor, 1.0);
-  DAR(C, Thou(int(R[4])), CX[4] + CW[4] - RM(0.7), TY, RH, 24, cScoreValue, 1.0);
-  DAR(C, Thou(K), CX[5] + CW[5] - RM(0.7), TY, RH, 24, RGBA(219,230,211,255), 1.0);
-  DAR(C, Thou(D), CX[6] + CW[6] - RM(0.7), TY, RH, 24, RGBA(219,230,211,255), 1.0);
-  DAR(C, KD(K, D), CX[7] + CW[7] - RM(0.7), TY, RH, 24, RGBA(219,230,211,255), 1.0);
-  DAR(C, R[7], CX[8] + CW[8] - RM(0.7), TY, RH, 24, RGBA(219,230,211,255), 1.0);
-  TrkStatus(C, St, CX[9] + CW[9] - RM(0.7), TY, RH, true);
-  TrkRowName[I] = R[1];
-  TrkHit(IX, TY, IW, RH - 1, 100 + I);
+  TrkSplit(TrkRow[I], R);
+  if (TrkMode == 0)
+  {
+   Place = int(R[0]); Honor = int(R[3]); K = int(R[5]); D = int(R[6]);
+   bMine = MePos > 0 && Place == MePos;
+   TrkRowBack(C, IX, TY, IW, RH, I, bMine, 100 + I);
+   Ink = RGBA(219,230,211,255);
+   if (Place == 1) Ink = RGBA(236,196,72,255); else if (Place == 2) Ink = RGBA(200,206,212,255); else if (Place == 3) Ink = RGBA(205,140,84,255);
+   TCell(C, string(Place), 0, TY, RH, 24, Ink);
+   DrawRankTex(C, RankOf(Honor), TCX[1] + (TCW[1] - FMin(RM(1.35), RH - 4)) / 2, TY + (RH - FMin(RM(1.35), RH - 4)) / 2, FMin(RM(1.35), RH - 4));
+   NameX = TCX[2] + RM(0.8); NameW = TCW[2] - RM(1.4);
+   if (class'AAOFlags'.static.Draw(C, R[2], NameX, TY + (RH - RM(0.8)) / 2, 255, RM(1.15), RM(0.8))) { NameX += RM(1.6); NameW -= RM(1.6); }
+   Ink = cText; if (bMine) Ink = cGold;
+   S = FitA(R[1], NameW - RM(4), 23, 1.05);
+   DAC(C, S, NameX, TY, RH, 23, Ink, 1.05);
+   if (R[9] != "") DAC(C, "[" $ R[9] $ "]", NameX + WA(S, 23, 1.05) + RM(0.5), TY, RH, 22, RGBA(143,169,136,255), 1.0, 0.06);
+   TCell(C, R[3], 3, TY, RH, 24, cHonor);
+   TCell(C, Thou(int(R[4])), 4, TY, RH, 24, cScoreValue);
+   TCell(C, Thou(K), 5, TY, RH, 24, RGBA(219,230,211,255));
+   TCell(C, Thou(D), 6, TY, RH, 24, RGBA(219,230,211,255));
+   TrkChip(C, KD(K, D), KDTier(K, D), TCX[7] + TCW[7] / 2, TY, RH);
+   TCell(C, R[7], 8, TY, RH, 24, RGBA(219,230,211,255));
+   TrkStatusC(C, int(R[8]), TCX[9] + TCW[9] / 2, TY, RH);
+   TrkRowName[I] = R[1];
+  }
+  else if (TrkMode == 1)
+  {
+   Place = int(R[0]); K = int(R[7]); D = int(R[8]);
+   TrkRowBack(C, IX, TY, IW, RH, I, false, 100 + I);
+   Ink = RGBA(219,230,211,255);
+   if (Place == 1) Ink = RGBA(236,196,72,255); else if (Place == 2) Ink = RGBA(200,206,212,255); else if (Place == 3) Ink = RGBA(205,140,84,255);
+   TCell(C, string(Place), 0, TY, RH, 24, Ink);
+   TCell(C, "[" $ R[1] $ "]", 1, TY, RH, 23, cGold, 1.05);
+   NameX = TCX[2] + RM(0.8); NameW = TCW[2] - RM(1.4);
+   if (class'AAOFlags'.static.Draw(C, R[3], NameX, TY + (RH - RM(0.8)) / 2, 255, RM(1.15), RM(0.8))) { NameX += RM(1.6); NameW -= RM(1.6); }
+   DAC(C, FitA(R[2], NameW, 23, 1.05), NameX, TY, RH, 23, cText, 1.05);
+   TCell(C, R[4], 3, TY, RH, 24, RGBA(219,230,211,255));
+   TCell(C, R[5], 4, TY, RH, 24, cHonor);
+   TCell(C, Thou(int(R[6])), 5, TY, RH, 24, cScoreValue);
+   TCell(C, Thou(K), 6, TY, RH, 24, RGBA(219,230,211,255));
+   TCell(C, Thou(D), 7, TY, RH, 24, RGBA(219,230,211,255));
+   TrkChip(C, KD(K, D), KDTier(K, D), TCX[8] + TCW[8] / 2, TY, RH);
+   TCell(C, R[9], 9, TY, RH, 24, RGBA(219,230,211,255));
+   Ink = RGBA(143,169,136,150); if (int(R[10]) > 0) Ink = RGBA(163,191,107,255);
+   TCell(C, R[10], 10, TY, RH, 24, Ink);
+   TrkRowName[I] = R[1];
+  }
+  else
+  {
+   TrkRowBack(C, IX, TY, IW, RH, I, false, 100 + I);
+   TCellL(C, R[0], 0, TY, RH, 23, cText, 1.05);
+   TCell(C, R[1], 1, TY, RH, 24, RGBA(207,220,198,255));
+   TrkPacChip(C, R[2], TCX[2] + TCW[2] / 2, TY, RH);
+   if (R[3] == "1") TCell(C, "BANNED", 3, TY, RH, 22, RGBA(255,138,128,255), 1.0);
+   else TCell(C, "-", 3, TY, RH, 24, RGBA(143,169,136,150));
+   TrkRowName[I] = R[0];
+  }
   TY += RH;
  }
 }
@@ -3765,167 +3943,526 @@ function TrkTile(Canvas C, float X, float Y, float W, float H, string Value, str
  DAC(C, FitA(Value, W - RM(1.2), 31, 1.0), X + RM(0.7), Y + H * 0.08, H * 0.56, 31, Ink, 1.0);
  DAC(C, Caps(Label), X + RM(0.7), Y + H * 0.60, H * 0.32, 22, RGBA(143,169,136,255), 0.95, 0.1);
 }
+function float TrkTag(Canvas C, string Label, float X, float Y, float H, color Ink)
+{
+ local float W, BH;
+ BH = RM(1.25);
+ W = WA(Label, 22, 1.0, 0.1) + RM(0.9);
+ SolidA(C, X, Y + (H - BH) / 2, W, BH, RGBA(Ink.R, Ink.G, Ink.B, 36));
+ OutlineA(C, X, Y + (H - BH) / 2, W, BH, RGBA(Ink.R, Ink.G, Ink.B, 120));
+ DAC(C, Label, X + RM(0.45), Y + (H - BH) / 2, BH, 22, Ink, 1.0, 0.1);
+ return W + RM(0.4);
+}
+// a number over its caption, centred on CX (the mode cards)
+function TrkPair(Canvas C, string Value, string Label, float CX, float Y, float H, optional color Ink)
+{
+ if (Ink.A == 0) Ink = cText;
+ DAC(C, Value, CX - WA(Value, 24, 1.15) / 2, Y, H * 0.58, 24, Ink, 1.15);
+ DAC(C, Caps(Label), CX - WA(Caps(Label), 22, 0.9, 0.1) / 2, Y + H * 0.56, H * 0.4, 22, RGBA(143,169,136,255), 0.9, 0.1);
+}
+// The jacket, laid out like the site's (tracker-ui.mjs renderJacket): back, the ID card (avatar with the flag on its
+// corner, name, place / VIP / clan tags, status line, a ban line), the honor strip (rank, bar from this level to
+// the next), the tab bar, the chosen tab.
 function DrawTrkProfile(Canvas C, float X, float Y, float W, float H)
 {
- local string V[16], R[16], S;
- local int I, J, N, Honor, K, D, St;
- local float TY, BH, LW, LX, RX, RW, CY, RH, TW, TH, G, HH, MW, GX, GW, Pct;
- local bool bProfile;
+ local string V[20], S;
+ local int I, Honor, St, Pages, Kind;
+ local float TY, BH, IX, IW, CH, AvS, AX, NX, LY, LH, HX, HW, Pct, BX, TW;
+ local bool bHead;
  class'AAOChrome'.static.Draw(C, 19, X, Y, W, H);
  TrkSplit(TrkHead, V);
- bProfile = V[0] == "P" && TrkShownView == 1 && V[1] ~= TrkName;
- S = ""; if (bProfile) S = V[7];
+ bHead = V[0] == "P" && V[1] ~= TrkName;
+ S = ""; if (bHead) S = V[7];
  TY = Y + StripA(C, X, Y, W, "Personnel jacket", TrkName, S, cGold);
  BH = RM(1.7); if (bH820) BH = RM(1.5);
  TY += RM(0.55);
- TrkBtn(C, X + RM(0.9), TY, BH, "< Back to ranking", 0, 30);
- TW = WA("OPEN ON AAO285.GG", 27, 0.82, 0.1) + RM(1.5);
+ TrkBtn(C, X + RM(0.9), TY, BH, "< Back", 0, 30);
+ TW = TrkBtnW("Open on aao285.gg");
  TrkBtn(C, X + W - RM(0.9) - TW, TY, BH, "Open on aao285.gg", 3, 31, TW);
  TY += BH + RM(0.55);
- G = RM(0.6);
- if (!bProfile) { TileA(C, X + RM(0.9), TY, W - RM(1.8), Y + H - RM(0.7) - TY); TrkMessage(C, X, TY, W, Y + H - RM(0.7) - TY); return; }
- Honor = int(V[3]); St = int(V[5]); Pct = FClamp(float(V[4]), 0, 100);
- // left: who
- LX = X + RM(0.9); LW = FMax(RM(17), W * 0.25);
- TileA(C, LX, TY, LW, Y + H - RM(0.7) - TY);
- CY = TY + RM(0.9);
- DrawRankTex(C, RankOf(Honor), LX + RM(0.9), CY, RM(4.2));
- S = FitA(V[1], LW - RM(6.6), 21, 1.0);
- DA(C, S, LX + RM(5.7), CY + RM(0.1), 21, cText, 1.0);
- DA(C, Caps(RankName[RankOf(Honor)]), LX + RM(5.7), CY + RM(0.1) + LHA(21) * 1.05, 22, cGold, 1.0, 0.1);
- RX = LX + RM(5.7);
- if (class'AAOFlags'.static.Draw(C, V[2], RX, CY + RM(0.35) + LHA(21) * 1.05 + LHA(22) * 1.3, 255, RM(1.3), RM(0.9))) RX += RM(1.7);
+ IX = X + RM(0.9); IW = W - RM(1.8);
+ if (!bHead) { TileA(C, IX, TY, IW, Y + H - RM(0.7) - TY); TrkMessage(C, IX, TY, IW, Y + H - RM(0.7) - TY); return; }
+ Honor = int(V[3]); St = int(V[5]); Pct = FClamp(float(V[4]), 0, 100); Pages = Max(1, int(V[15]));
+ // --- ID card ---
+ CH = RM(6.6); if (bH820) CH = RM(5.4);
+ TileA(C, IX, TY, IW, CH);
+ AvS = CH - RM(1.2); AX = IX + RM(0.6);
+ Avatars().DrawName(C, V[1], AX, TY + RM(0.6), AvS);
+ OutlineA(C, AX, TY + RM(0.6), AvS, AvS, RGBA(106,104,78,255));
+ class'AAOFlags'.static.Draw(C, V[2], AX + AvS - RM(1.7), TY + RM(0.6) + AvS - RM(1.15), 255, RM(1.7), RM(1.15));
+ SolidA(C, AX + AvS - RM(0.5), TY + RM(0.45), RM(0.6), RM(0.6), RGBA(6,10,9,255));
+ if (St > 0) SolidA(C, AX + AvS - RM(0.4), TY + RM(0.55), RM(0.4), RM(0.4), RGBA(163,191,107,255));
+ else SolidA(C, AX + AvS - RM(0.4), TY + RM(0.55), RM(0.4), RM(0.4), RGBA(120,130,120,255));
+ NX = AX + AvS + RM(1.0); LH = (CH - RM(1.2)) / 3; LY = TY + RM(0.6);
+ S = FitA(V[1], IW * 0.3, 21, 1.1);
+ DAC(C, S, NX, LY, LH, 21, cText, 1.1);
+ BX = NX + WA(S, 21, 1.1) + RM(0.8);
+ if (int(V[9]) > 0) BX += TrkTag(C, "#" $ Thou(int(V[9])) $ " IN TRACKER", BX, LY, LH, cGold);
+ if (V[8] == "1") BX += TrkTag(C, "VIP", BX, LY, LH, cGold);
+ if (V[6] != "") { TrkHit(BX, LY, WA("[" $ V[6] $ "]", 22, 1.0, 0.1) + RM(0.9), LH, 32); BX += TrkTag(C, "[" $ V[6] $ "]", BX, LY, LH, RGBA(168,198,156,255)); }
+ LY += LH;
+ TrkStatusC(C, St, NX + (WA("OFFLINE", 22, 0.95, 0.1) + RM(0.85)) / 2, LY, LH);
  S = class'AAOFlags'.static.CountryName(V[2]);
- if (V[6] != "") { if (S != "") S = S $ "   "; S = S $ "[" $ V[6] $ "]"; }
- DA(C, S, RX, CY + RM(0.3) + LHA(21) * 1.05 + LHA(22) * 1.3, 23, RGBA(207,220,198,255), 0.95);
- CY += RM(5.1);
- TrkStatus(C, St, LX + RM(0.9), CY, RM(1.2));
- if (V[8] == "1") DAR(C, "VIP", LX + LW - RM(0.9), CY, RM(1.2), 22, cGold, 1.0, 0.12);
- CY += RM(1.8);
- // honor with the way to the next level
- DA(C, "HONOR", LX + RM(0.9), CY, 22, RGBA(143,169,136,255), 0.95, 0.1);
- DAR(C, string(int(Pct)) $ "% TO " $ Min(110, Honor + 1), LX + LW - RM(0.9), CY, LHA(22), 22, RGBA(143,169,136,255), 0.95, 0.1);
- CY += LHA(22) * 1.3;
- DA(C, V[3], LX + RM(0.9), CY, 29, cHonor, 1.0);
- CY += LHA(29) * 1.05;
- SolidA(C, LX + RM(0.9), CY, LW - RM(1.8), RM(0.4), RGBA(6,10,9,200));
- SolidA(C, LX + RM(0.9), CY, (LW - RM(1.8)) * Pct / 100, RM(0.4), cGold);
- OutlineA(C, LX + RM(0.9), CY, LW - RM(1.8), RM(0.4), RGBA(106,104,78,255));
- CY += RM(1.2);
- RH = RM(1.75); if (bH820) RH = RM(1.5);
- S = "-"; if (int(V[9]) > 0) S = "#" $ Thou(int(V[9]));
- KVRowA(C, LX + RM(0.9), CY, LW - RM(1.8), RH - 2, "World place", S, cGold); CY += RH;
- S = "-"; if (int(V[10]) > 0) S = "#" $ Thou(int(V[10]));
- KVRowA(C, LX + RM(0.9), CY, LW - RM(1.8), RH - 2, "Country place", S); CY += RH;
- KVRowA(C, LX + RM(0.9), CY, LW - RM(1.8), RH - 2, "Enlisted", V[11]); CY += RH;
- KVRowA(C, LX + RM(0.9), CY, LW - RM(1.8), RH - 2, "Last seen", V[12]); CY += RH;
- KVRowA(C, LX + RM(0.9), CY, LW - RM(1.8), RH - 2, "Service no.", V[7]); CY += RH;
- TrkSplit(TrkRow[0], R);
- S = "-"; if (float(R[4]) >= 1) S = Thou(int(R[6]));
- KVRowA(C, LX + RM(0.9), CY, LW - RM(1.8), RH - 2, "Kills per hour", S); CY += RH;
- S = "-"; if (float(R[4]) >= 1) S = Thou(int(R[7]));
- KVRowA(C, LX + RM(0.9), CY, LW - RM(1.8), RH - 2, "Score per hour", S); CY += RH;
- TrkSplit(TrkRow[1], R);
- KVRowA(C, LX + RM(0.9), CY, LW - RM(1.8), RH - 2, "Grenade kills", Thou(int(R[4]))); CY += RH;
- KVRowA(C, LX + RM(0.9), CY, LW - RM(1.8), RH - 2, "Medals", R[6], cGold); CY += RH;
- // right: totals, combat, maps, last matches
- RX = LX + LW + G; RW = X + W - RM(0.9) - RX;
- TW = (RW - 4 * G) / 5; TH = RM(4.0); if (bH820) TH = RM(3.3);
+ if (S != "") S = S $ "     ";
+ S = S $ "Last seen: " $ V[12] $ "     In service since: " $ V[11];
+ if (int(V[10]) > 0) S = S $ "     Country place: #" $ Thou(int(V[10]));
+ DAC(C, FitA(S, IX + IW * 0.56 - RM(1.8) - NX - RM(5.6), 23, 0.95), NX + RM(5.6), LY, LH, 23, RGBA(207,220,198,255), 0.95);
+ LY += LH;
+ if (V[16] != "") { SolidA(C, NX, LY + (LH - RM(1.3)) / 2, WA(Caps(V[16]), 22, 1.0, 0.1) + RM(1.0), RM(1.3), RGBA(229,83,75,50)); DAC(C, Caps(V[16]), NX + RM(0.5), LY, LH, 22, RGBA(255,138,128,255), 1.0, 0.1); }
+ else DAC(C, "SERVICE NO. " $ V[7], NX, LY, LH, 22, RGBA(143,169,136,255), 0.95, 0.1);
+ // --- honor strip (right half of the card): rank and "Honor N", the bar from this level to the next ---
+ HX = IX + IW * 0.56; HW = IX + IW - RM(0.9) - HX;
+ SolidA(C, HX - RM(0.9), TY + RM(0.6), 1, CH - RM(1.2), RGBA(106,104,78,160));
+ DrawRankTex(C, RankOf(Honor), HX, TY + RM(0.7), RM(2.6));
+ DA(C, RankName[RankOf(Honor)], HX + RM(3.2), TY + RM(0.65), 21, cText, 0.9);
+ DA(C, "HONOR " $ Honor, HX + RM(3.2), TY + RM(0.65) + LHA(21, 0.9) * 1.05, 22, cHonor, 1.0, 0.1);
+ S = "Max honor"; if (int(V[17]) >= 0) S = Thou(int(V[17])) $ " score to honor " $ Min(110, Honor + 1);
+ DAR(C, S, HX + HW, TY + RM(0.7), RM(1.3), 23, RGBA(143,169,136,255), 0.9);
+ LY = TY + CH - RM(2.2);
+ DAC(C, string(Honor), HX, LY, RM(1.5), 24, cHonor, 1.1);
+ DAR(C, string(Min(110, Honor + 1)), HX + HW, LY, RM(1.5), 24, RGBA(143,169,136,255), 1.1);
+ SolidA(C, HX + RM(2.6), LY + RM(0.3), HW - RM(5.2), RM(0.9), RGBA(6,10,9,200));
+ SolidA(C, HX + RM(2.6), LY + RM(0.3), (HW - RM(5.2)) * Pct / 100, RM(0.9), RGBA(159,199,217,150));
+ OutlineA(C, HX + RM(2.6), LY + RM(0.3), HW - RM(5.2), RM(0.9), RGBA(106,104,78,255));
+ S = string(int(Pct)) $ "%";
+ DAC(C, S, HX + RM(2.6) + (HW - RM(5.2) - WA(S, 24, 0.85)) / 2, LY + RM(0.3), RM(0.9), 24, cText, 0.85);
+ TY += CH + RM(0.5);
+ // --- tab bar ---
+ BX = IX;
+ for (I = 0; I < 7; I++)
+ {
+  S = TrkTabName[I];
+  if (I == 2 && TrkPart(V[18], 0) != "") S = S $ "  " $ TrkPart(V[18], 0);
+  if (I == 3 && TrkPart(V[18], 1) != "") S = S $ "  " $ TrkPart(V[18], 1);
+  if (I == 4 && TrkPart(V[18], 2) != "") S = S $ "  " $ TrkPart(V[18], 2);
+  if (I == 5 && TrkPart(V[18], 3) != "") S = S $ "  " $ TrkPart(V[18], 3);
+  if (bW1100 && I == 6) S = "PAC";
+  Kind = 0; if (I == TrkTab) Kind = 1;
+  BX += TrkBtn(C, BX, TY, BH, S, Kind, 40 + I) + 1;
+ }
+ if (V[13] == TrkTabKey[TrkTab] && Pages > 1)
+ {
+  BX = IX + IW;
+  Kind = 0; if (TrkPPage >= Pages) Kind = 2;
+  BX -= TrkBtnW("Next"); TrkBtn(C, BX, TY, BH, "Next", Kind, 48);
+  S = "PAGE " $ int(V[14]) $ " / " $ Pages;
+  BX -= WA(S, 22, 1.0, 0.1) + RM(0.9);
+  DAC(C, S, BX, TY, BH, 22, RGBA(219,230,211,255), 1.0, 0.1);
+  Kind = 0; if (TrkPPage <= 1) Kind = 2;
+  BX -= TrkBtnW("Prev") + RM(0.9); TrkBtn(C, BX, TY, BH, "Prev", Kind, 47);
+ }
+ SolidA(C, IX, TY + BH, IW, 1, RGBA(106,104,78,255));
+ TY += BH + RM(0.55);
+ CH = Y + H - RM(0.7) - TY;
+ for (I = 0; I < 22; I++) TrkRowName[I] = "";
+ if (V[13] != TrkTabKey[TrkTab]) { TileA(C, IX, TY, IW, CH); TrkMessage(C, IX, TY, IW, CH); return; }
+ if (TrkTab == 0) DrawJkOverview(C, IX, TY, IW, CH, Honor, Pct);
+ else if (TrkTab == 1) DrawJkStats(C, IX, TY, IW, CH);
+ else if (TrkTab == 2) DrawJkMatches(C, IX, TY, IW, CH, 0, 14);
+ else if (TrkTab == 3) DrawJkMaps(C, IX, TY, IW, CH, 0, 14);
+ else if (TrkTab == 4) DrawJkMedals(C, IX, TY, IW, CH);
+ else if (TrkTab == 5) DrawJkFriends(C, IX, TY, IW, CH);
+ else DrawJkPac(C, IX, TY, IW, CH);
+}
+// Overview: five tiles (kills green, deaths red, K/D in its tier colour, score gold, time played), the Public and
+// Matchmaking cards, then the last matches and the top maps
+function DrawJkOverview(Canvas C, float X, float Y, float W, float H, int Honor, float Pct)
+{
+ local string R[20], S;
+ local int K, D;
+ local float G, TW, TH, CW, CH, CY, PX;
+ G = RM(0.6);
  TrkSplit(TrkRow[0], R);
  K = int(R[2]); D = int(R[3]);
- TrkTile(C, RX, TY, TW, TH, Thou(int(R[1])), "Score", cScoreValue);
- TrkTile(C, RX + (TW + G), TY, TW, TH, Thou(K), "Kills");
- TrkTile(C, RX + 2 * (TW + G), TY, TW, TH, Thou(D), "Deaths");
- TrkTile(C, RX + 3 * (TW + G), TY, TW, TH, KD(K, D), "K/D", cGold);
- TrkTile(C, RX + 4 * (TW + G), TY, TW, TH, R[4], "Hours");
- S = R[5];
- CY = TY + TH + G;
+ TW = (W - 4 * G) / 5; TH = RM(3.7); if (bH820) TH = RM(3.1);
+ TrkTile(C, X, Y, TW, TH, Thou(K), "Kills", RGBA(163,207,120,255));
+ TrkTile(C, X + (TW + G), Y, TW, TH, Thou(D), "Deaths", RGBA(240,128,112,255));
+ if (R[6] == "1") TrkTile(C, X + 2 * (TW + G), Y, TW, TH, KD(K, D), "K/D", KDInk(KDTier(K, D)));
+ else TrkTile(C, X + 2 * (TW + G), Y, TW, TH, "-", "K/D", RGBA(143,169,136,255));
+ TrkTile(C, X + 3 * (TW + G), Y, TW, TH, Thou(int(R[1])), "Score", cGold);
+ TrkTile(C, X + 4 * (TW + G), Y, TW, TH, R[4], "Time played");
+ CY = Y + TH + G;
+ // mode cards
+ CW = (W - G) / 2; CH = RM(4.3); if (bH820) CH = RM(3.6);
+ TileA(C, X, CY, CW, CH);
+ DAC(C, "PUBLIC", X + RM(0.8), CY + RM(0.2), RM(1.2), 22, cGold, 0.95, 0.12);
+ DrawRankTex(C, RankOf(Honor), X + RM(0.8), CY + RM(1.5), CH - RM(2.0));
+ PX = X + RM(0.8) + CH - RM(2.0) + RM(0.7);
+ DA(C, RankName[RankOf(Honor)], PX, CY + RM(1.45), 21, cText, 0.85);
+ DA(C, "Honor " $ Honor $ "  -  " $ int(Pct) $ "%", PX, CY + RM(1.45) + LHA(21, 0.85) * 1.05, 23, RGBA(143,169,136,255), 0.9);
+ if (R[6] == "1") S = Thou(K); else S = "-";
+ TrkPair(C, S, "Kills", X + CW * 0.60, CY + RM(0.9), CH - RM(1.4));
+ if (R[6] == "1") TrkPair(C, KD(K, D), "K/D", X + CW * 0.75, CY + RM(0.9), CH - RM(1.4), KDInk(KDTier(K, D)));
+ else TrkPair(C, "-", "K/D", X + CW * 0.75, CY + RM(0.9), CH - RM(1.4));
+ TrkPair(C, R[4], "Time", X + CW * 0.90, CY + RM(0.9), CH - RM(1.4));
  TrkSplit(TrkRow[1], R);
- TrkTile(C, RX, CY, TW, TH, Thou(int(S)), "Rounds");
- TrkTile(C, RX + (TW + G), CY, TW, TH, Thou(int(R[1])), "Objectives");
- TrkTile(C, RX + 2 * (TW + G), CY, TW, TH, Thou(int(R[2])), "Round wins");
- TrkTile(C, RX + 3 * (TW + G), CY, TW, TH, Thou(int(R[3])), "Headshots");
- TrkTile(C, RX + 4 * (TW + G), CY, TW, TH, R[5], "Best round");
- CY += TH + G;
- // two tables: top maps, last matches
- MW = (RW - G) * 0.54; GX = RX + MW + G; GW = RW - MW - G;
+ PX = X + CW + G;
+ TileA(C, PX, CY, CW, CH);
+ DAC(C, "MATCHMAKING", PX + RM(0.8), CY + RM(0.2), RM(1.2), 22, cGold, 0.95, 0.12);
+ if (R[9] != "") DAR(C, Caps(R[9]), PX + CW - RM(0.8), CY + RM(0.2), RM(1.2), 22, RGBA(143,169,136,255), 0.9, 0.1);
+ if (R[1] != "")
+ {
+  DA(C, Thou(int(R[2])), PX + RM(0.8), CY + RM(1.4), 29, cText, 0.8);
+  S = R[1] $ " level " $ R[3]; if (int(R[4]) > 0) S = S $ "  -  peak " $ Thou(int(R[4]));
+  DA(C, S, PX + RM(0.8) + WA(Thou(int(R[2])), 29, 0.8) + RM(0.8), CY + RM(2.0), 23, RGBA(143,169,136,255), 0.9);
+ }
+ else if (int(R[5]) > 0) DAC(C, "Placement matches", PX + RM(0.8), CY + RM(1.3), CH - RM(1.6), 23, RGBA(207,220,198,255), 1.0);
+ else DAC(C, "No ranked matches yet", PX + RM(0.8), CY + RM(1.3), CH - RM(1.6), 23, RGBA(143,169,136,255), 1.0);
+ TrkPair(C, Thou(int(R[5])), "Matches", PX + CW * 0.60, CY + RM(0.9), CH - RM(1.4));
+ S = "-"; if (int(R[6]) >= 0) S = R[6] $ "%";
+ TrkPair(C, S, "Win rate", PX + CW * 0.75, CY + RM(0.9), CH - RM(1.4));
+ if (int(R[7]) + int(R[8]) > 0) TrkPair(C, KD(int(R[7]), int(R[8])), "K/D", PX + CW * 0.90, CY + RM(0.9), CH - RM(1.4), KDInk(KDTier(int(R[7]), int(R[8]))));
+ else TrkPair(C, "-", "K/D", PX + CW * 0.90, CY + RM(0.9), CH - RM(1.4));
+ CY += CH + G;
+ // last matches | top maps
+ CW = (W - G) * 0.56;
+ SecA(C, X, CY, CW, "Last matches");
+ SecA(C, X + CW + G, CY, W - CW - G, "Top maps");
+ CY += RM(1.5);
+ DrawJkMatches(C, X, CY, CW, Y + H - CY, 2, 8);
+ DrawJkMaps(C, X + CW + G, CY, W - CW - G, Y + H - CY, 10, 8);
+}
+function color ToneInk(string T)
+{
+ if (T == "k") return RGBA(163,207,120,255);
+ if (T == "d") return RGBA(240,128,112,255);
+ if (T == "s") return cGold;
+ if (ToneTier(T) > 0) return KDInk(ToneTier(T));
+ return cText;
+}
+// Stats: every number of the jacket in two columns
+function DrawJkStats(Canvas C, float X, float Y, float W, float H)
+{
+ local string R[20];
+ local int I, N, Half;
+ local float RH, CW, G;
+ for (I = 0; I < 22; I++) if (TrkRow[I] != "") N++;
+ Half = (N + 1) / 2;
+ G = RM(0.6); CW = (W - G) / 2;
+ RH = FMin(RM(2.1), H / Max(1, Half));
+ TileA(C, X, Y, CW, H); TileA(C, X + CW + G, Y, CW, H);
+ for (I = 0; I < N; I++)
+ {
+  TrkSplit(TrkRow[I], R);
+  if (I < Half) KVRowA(C, X + 4, Y + 4 + I * RH, CW - 8, RH - 2, R[1], R[2], ToneInk(R[3]));
+  else KVRowA(C, X + CW + G + 4, Y + 4 + (I - Half) * RH, CW - 8, RH - 2, R[1], R[2], ToneInk(R[3]));
+ }
+}
+// Matches (rows "G|date|server|map|score|kills|deaths|length") from row First; the Overview shows a short list
+function DrawJkMatches(Canvas C, float X, float Y, float W, float H, int First, int Count)
+{
+ local string R[20];
+ local int I, N, K, D;
+ local float HH, RH, TY;
+ TCWt[0]=1.7; TCWt[1]=2.6; TCWt[2]=2.0; TCWt[3]=1.0; TCWt[4]=1.0; TCWt[5]=1.0; TCWt[6]=1.1; TCWt[7]=1.1;
+ TCName[0]="DATE"; TCName[1]="SERVER"; TCName[2]="MAP"; TCName[3]="SCORE"; TCName[4]="KILLS"; TCName[5]="DEATHS"; TCName[6]="K/D"; TCName[7]="LENGTH";
+ TrkLayout(X, W, 8);
  HH = HeadBarH();
- RH = FMin(RM(2.1), (Y + H - RM(0.7) - CY - HH - RM(1.6)) / 10);
- CY += SecA(C, RX, CY, MW, "Top maps");
- SecA(C, GX, CY - RM(1.5), GW, "Last matches");
- class'AAOChrome'.static.Draw(C, 14, RX, CY, MW, HH);
- DAC(C, "MAP", RX + RM(0.7), CY, HH, 22, cColHead, 1.0, 0.1);
- DAR(C, "SCORE", RX + MW * 0.52, CY, HH, 22, cColHead, 1.0, 0.1);
- DAR(C, "KILLS", RX + MW * 0.64, CY, HH, 22, cColHead, 1.0, 0.1);
- DAR(C, "DEATHS", RX + MW * 0.77, CY, HH, 22, cColHead, 1.0, 0.1);
- DAR(C, "K/D", RX + MW * 0.87, CY, HH, 22, cColHead, 1.0, 0.1);
- DAR(C, "HOURS", RX + MW - RM(0.7), CY, HH, 22, cColHead, 1.0, 0.1);
- class'AAOChrome'.static.Draw(C, 14, GX, CY, GW, HH);
- DAC(C, "DATE", GX + RM(0.7), CY, HH, 22, cColHead, 1.0, 0.1);
- DAC(C, "MAP", GX + GW * 0.24, CY, HH, 22, cColHead, 1.0, 0.1);
- DAR(C, "SCORE", GX + GW * 0.74, CY, HH, 22, cColHead, 1.0, 0.1);
- DAR(C, "KILLS", GX + GW * 0.87, CY, HH, 22, cColHead, 1.0, 0.1);
- DAR(C, "DEATHS", GX + GW - RM(0.7), CY, HH, 22, cColHead, 1.0, 0.1);
- CY += HH + 2;
- TH = Y + H - RM(0.7) - CY;
- TileA(C, RX, CY, MW, TH);
- TileA(C, GX, CY, GW, TH);
- J = 0;
- for (I = 2; I < 22; I++)
+ TrkHeadRow(C, Y, HH);
+ TY = Y + HH + 2;
+ RH = FMin(RM(2.1), (Y + H - TY) / Count);
+ TileA(C, X, TY, W, Y + H - TY);
+ for (I = First; I < First + Count && I < 22; I++)
  {
   if (TrkRow[I] == "") continue;
-  N = TrkSplit(TrkRow[I], R);
-  if (R[0] == "M" && I - 2 < 10)
+  TrkSplit(TrkRow[I], R);
+  if (R[0] != "G") continue;
+  K = int(R[5]); D = int(R[6]);
+  TrkRowBack(C, X, TY, W, RH, N, false, 0);
+  TCell(C, R[1], 0, TY, RH, 24, RGBA(207,220,198,255), 0.92);
+  TCellL(C, R[2], 1, TY, RH, 23, RGBA(219,230,211,255), 0.98);
+  TCellL(C, R[3], 2, TY, RH, 23, cText, 1.0);
+  TCell(C, Thou(int(R[4])), 3, TY, RH, 24, cScoreValue);
+  TCell(C, Thou(K), 4, TY, RH, 24, RGBA(219,230,211,255));
+  TCell(C, Thou(D), 5, TY, RH, 24, RGBA(219,230,211,255));
+  TrkChip(C, KD(K, D), KDTier(K, D), TCX[6] + TCW[6] / 2, TY, RH, RM(2.9));
+  TCell(C, R[7], 7, TY, RH, 24, RGBA(207,220,198,255), 0.95);
+  TY += RH; N++;
+ }
+ if (N == 0) TrkNote(C, "No finished matches yet.", X, Y + HH, W, Y + H - Y - HH);
+}
+// Maps (rows "M|map|score|kills|deaths|hours|rounds|stars|of")
+function DrawJkMaps(Canvas C, float X, float Y, float W, float H, int First, int Count)
+{
+ local string R[20], S;
+ local int I, N, K, D;
+ local float HH, RH, TY;
+ local color Ink;
+ TCWt[0]=2.8; TCWt[1]=1.1; TCWt[2]=1.0; TCWt[3]=1.0; TCWt[4]=1.1; TCWt[5]=1.0; TCWt[6]=1.0; TCWt[7]=1.1;
+ TCName[0]="MAP"; TCName[1]="SCORE"; TCName[2]="KILLS"; TCName[3]="DEATHS"; TCName[4]="K/D"; TCName[5]="ROUNDS"; TCName[6]="HOURS"; TCName[7]="MEDALS";
+ TrkLayout(X, W, 8);
+ HH = HeadBarH();
+ TrkHeadRow(C, Y, HH);
+ TY = Y + HH + 2;
+ RH = FMin(RM(2.1), (Y + H - TY) / Count);
+ TileA(C, X, TY, W, Y + H - TY);
+ for (I = First; I < First + Count && I < 22; I++)
+ {
+  if (TrkRow[I] == "") continue;
+  TrkSplit(TrkRow[I], R);
+  if (R[0] != "M") continue;
+  K = int(R[3]); D = int(R[4]);
+  TrkRowBack(C, X, TY, W, RH, N, false, 0);
+  TCellL(C, R[1], 0, TY, RH, 23, cText, 1.0);
+  TCell(C, Thou(int(R[2])), 1, TY, RH, 24, cScoreValue);
+  TCell(C, Thou(K), 2, TY, RH, 24, RGBA(219,230,211,255));
+  if (R[4] == "") { TCell(C, "-", 3, TY, RH, 24, RGBA(143,169,136,255)); TCell(C, "-", 4, TY, RH, 24, RGBA(143,169,136,255)); }
+  else { TCell(C, Thou(D), 3, TY, RH, 24, RGBA(219,230,211,255)); TrkChip(C, KD(K, D), KDTier(K, D), TCX[4] + TCW[4] / 2, TY, RH, RM(2.9)); }
+  TCell(C, Thou(int(R[6])), 5, TY, RH, 24, RGBA(219,230,211,255));
+  TCell(C, R[5], 6, TY, RH, 24, RGBA(219,230,211,255));
+  S = "-"; Ink = RGBA(143,169,136,255);
+  if (int(R[8]) > 0) { S = R[7] $ " / " $ R[8]; if (int(R[7]) > 0) Ink = cGold; }
+  TCell(C, S, 7, TY, RH, 24, Ink, 0.95);
+  TY += RH; N++;
+ }
+ if (N == 0) TrkNote(C, "No tracked rounds yet.", X, Y + HH, W, Y + H - Y - HH);
+}
+// Medals (rows "D|name|tier|tiers|value|next"): two columns of cards with the tier pips and the way to the next tier
+function DrawJkMedals(Canvas C, float X, float Y, float W, float H)
+{
+ local string R[20], S;
+ local int I, J, N, Tier, Tiers;
+ local float G, CW, CH, CX, CY, P, BW;
+ local color Ink;
+ G = RM(0.5); CW = (W - G) / 2; CH = FMin(RM(3.4), (H - 6 * G) / 7);
+ for (I = 0; I < 22; I++)
+ {
+  if (TrkRow[I] == "") continue;
+  TrkSplit(TrkRow[I], R);
+  if (R[0] != "D" || N >= 14) continue;
+  CX = X + (N % 2) * (CW + G); CY = Y + (N / 2) * (CH + G);
+  Tier = int(R[2]); Tiers = Max(1, int(R[3]));
+  TileA(C, CX, CY, CW, CH);
+  Ink = RGBA(143,169,136,200); if (Tier > 0) Ink = cText;
+  if (Tier > 0) SolidA(C, CX + 1, CY + 1, 3, CH - 2, cGold);
+  DAC(C, R[1], CX + RM(0.9), CY, CH * 0.55, 23, Ink, 1.05);
+  // pips: bronze, silver, gold
+  for (J = 0; J < Tiers && J < 3; J++)
   {
-   TY = CY + (I - 2) * RH;
-   if ((I - 2) % 2 == 1) SolidA(C, RX + 1, TY, MW - 2, RH - 1, RGBA(168,198,156,13));
-   DAC(C, FitA(R[1], MW * 0.38, 23, 1.0), RX + RM(0.7), TY, RH, 23, cText, 1.0);
-   DAR(C, Thou(int(R[2])), RX + MW * 0.52, TY, RH, 24, cScoreValue, 1.0);
-   DAR(C, Thou(int(R[3])), RX + MW * 0.64, TY, RH, 24, RGBA(219,230,211,255), 1.0);
-   S = "-"; if (R[4] != "") S = Thou(int(R[4]));
-   DAR(C, S, RX + MW * 0.77, TY, RH, 24, RGBA(219,230,211,255), 1.0);
-   S = "-"; if (R[4] != "") S = KD(int(R[3]), int(R[4]));
-   DAR(C, S, RX + MW * 0.87, TY, RH, 24, RGBA(219,230,211,255), 1.0);
-   DAR(C, R[5], RX + MW - RM(0.7), TY, RH, 24, RGBA(219,230,211,255), 1.0);
+   Ink = RGBA(60,70,62,255);
+   if (J < Tier) { if (J == 0) Ink = RGBA(205,140,84,255); else if (J == 1) Ink = RGBA(200,206,212,255); else Ink = RGBA(236,196,72,255); }
+   if (Tiers == 1 && Tier > 0) Ink = RGBA(236,196,72,255);
+   SolidA(C, CX + RM(0.9) + J * RM(1.0), CY + CH * 0.62, RM(0.8), RM(0.35), Ink);
   }
-  else if (R[0] == "G" && J < 10)
+  if (Tiers > 1)
   {
-   TY = CY + J * RH;
-   if (J % 2 == 1) SolidA(C, GX + 1, TY, GW - 2, RH - 1, RGBA(168,198,156,13));
-   DAC(C, R[1], GX + RM(0.7), TY, RH, 24, RGBA(207,220,198,255), 0.95);
-   DAC(C, FitA(R[2], GW * 0.36, 23, 1.0), GX + GW * 0.24, TY, RH, 23, cText, 1.0);
-   DAR(C, Thou(int(R[3])), GX + GW * 0.74, TY, RH, 24, cScoreValue, 1.0);
-   DAR(C, Thou(int(R[4])), GX + GW * 0.87, TY, RH, 24, RGBA(219,230,211,255), 1.0);
-   DAR(C, Thou(int(R[5])), GX + GW - RM(0.7), TY, RH, 24, RGBA(219,230,211,255), 1.0);
-   J++;
+   P = 1; if (Tier < Tiers && int(R[5]) > 0) P = FClamp(float(R[4]) / float(R[5]), 0, 1);
+   BW = CW * 0.34;
+   SolidA(C, CX + CW - RM(0.9) - BW, CY + CH * 0.62, BW, RM(0.35), RGBA(6,10,9,220));
+   SolidA(C, CX + CW - RM(0.9) - BW, CY + CH * 0.62, BW * P, RM(0.35), cGold);
+   S = "Complete"; if (Tier < Tiers) S = Thou(Min(int(R[4]), int(R[5]))) $ " / " $ Thou(int(R[5]));
+  }
+  else { S = "Not yet"; if (Tier > 0) S = "Earned"; }
+  Ink = RGBA(143,169,136,255); if (S == "Complete" || S == "Earned") Ink = cGold;
+  DAR(C, S, CX + CW - RM(0.9), CY, CH * 0.55, 24, Ink, 0.92);
+  N++;
+ }
+ if (N == 0) { TileA(C, X, Y, W, H); TrkNote(C, "No medals yet.", X, Y, W, H); }
+}
+// Friends (rows "F|name"): a grid of names, a click opens that soldier's jacket
+function DrawJkFriends(Canvas C, float X, float Y, float W, float H)
+{
+ local string R[20];
+ local int I, N;
+ local float G, CW, CH, CX, CY;
+ G = RM(0.5); CW = (W - 3 * G) / 4; CH = FMin(RM(2.6), (H - 4 * G) / 5);
+ for (I = 0; I < 20; I++)
+ {
+  if (TrkRow[I] == "") continue;
+  TrkSplit(TrkRow[I], R);
+  if (R[0] != "F") continue;
+  CX = X + (N % 4) * (CW + G); CY = Y + (N / 4) * (CH + G);
+  TileA(C, CX, CY, CW, CH);
+  if (TrkOver(CX, CY, CW, CH)) SolidA(C, CX + 1, CY + 1, CW - 2, CH - 2, cHover);
+  DAC(C, FitA(R[1], CW - RM(1.6), 23, 1.05), CX + RM(0.8), CY, CH, 23, cText, 1.05);
+  TrkRowName[I] = R[1];
+  TrkHit(CX, CY, CW, CH, 100 + I);
+  N++;
+ }
+ if (N == 0) { TileA(C, X, Y, W, H); TrkNote(C, "No friends listed.", X, Y, W, H); }
+}
+// Anti-cheat (rows "B0|status|guid8|bans" then "B|type|date|state|reason|by|active"): PAC status and the ban history
+function DrawJkPac(Canvas C, float X, float Y, float W, float H)
+{
+ local string R[20];
+ local int I, N;
+ local float HH, RH, TY, CH;
+ local color Ink;
+ TrkSplit(TrkRow[0], R);
+ CH = RM(3.4);
+ TileA(C, X, Y, W, CH);
+ DAC(C, "PAC ANTI-CHEAT", X + RM(0.9), Y, CH, 22, cGold, 1.0, 0.12);
+ if (R[1] == "") DAC(C, "No anti-cheat record.", X + RM(10), Y, CH, 23, RGBA(143,169,136,255), 1.0);
+ else
+ {
+  TrkPacChip(C, R[1], X + RM(13.5), Y, CH, true);
+  DAC(C, "PAC GUID (LAST 8)", X + RM(19), Y, CH, 22, RGBA(143,169,136,255), 0.95, 0.1);
+  DAC(C, R[2], X + RM(19) + WA("PAC GUID (LAST 8)", 22, 0.95, 0.1) + RM(0.8), Y, CH, 24, cText, 1.1);
+ }
+ TY = Y + CH + RM(0.6);
+ TCWt[0]=1.3; TCWt[1]=1.3; TCWt[2]=1.6; TCWt[3]=5.0; TCWt[4]=1.2;
+ TCName[0]="TYPE"; TCName[1]="DATE"; TCName[2]="STATE"; TCName[3]="REASON"; TCName[4]="BY";
+ TrkLayout(X, W, 5);
+ HH = HeadBarH();
+ TrkHeadRow(C, TY, HH);
+ TY += HH + 2;
+ RH = FMin(RM(2.1), (Y + H - TY) / 12);
+ TileA(C, X, TY, W, Y + H - TY);
+ for (I = 1; I < 22; I++)
+ {
+  if (TrkRow[I] == "") continue;
+  TrkSplit(TrkRow[I], R);
+  if (R[0] != "B") continue;
+  TrkRowBack(C, X, TY, W, RH, N, false, 0);
+  Ink = RGBA(207,220,198,255); if (R[1] == "Anti-cheat") Ink = RGBA(255,138,128,255);
+  TCell(C, Caps(R[1]), 0, TY, RH, 22, Ink, 1.0);
+  TCell(C, R[2], 1, TY, RH, 24, RGBA(207,220,198,255), 0.95);
+  Ink = RGBA(143,169,136,255); if (R[6] == "1") Ink = RGBA(255,138,128,255);
+  TCell(C, R[3], 2, TY, RH, 23, Ink, 0.98);
+  TCellL(C, R[4], 3, TY, RH, 23, cText, 0.98);
+  TCell(C, R[5], 4, TY, RH, 23, RGBA(207,220,198,255), 0.98);
+  TY += RH; N++;
+ }
+ if (N == 0) TrkNote(C, "No bans on record.", X, TY, W, Y + H - TY);
+}
+// A clan: head "K|tag|name|country|members|avg honor|score|kills|deaths|hours|page|pages|place|online|leader|created",
+// rows "name|country|honor|role|score|kills|deaths|state"
+function DrawTrkClan(Canvas C, float X, float Y, float W, float H)
+{
+ local string V[20], R[20], S;
+ local int I, N, K, D, Pages, Kind, Honor;
+ local float TY, BH, IX, IW, CH, G, TW, BX, HH, RH, NameX, NameW;
+ local bool bHead;
+ local color Ink;
+ class'AAOChrome'.static.Draw(C, 19, X, Y, W, H);
+ TrkSplit(TrkHead, V);
+ bHead = V[0] == "K" && V[1] ~= TrkClan;
+ S = ""; if (bHead && int(V[12]) > 0) S = "#" $ V[12] $ " CLAN";
+ TY = Y + StripA(C, X, Y, W, "Clan", "[" $ TrkClan $ "]", S, cGold);
+ BH = RM(1.7); if (bH820) BH = RM(1.5);
+ TY += RM(0.55);
+ TrkBtn(C, X + RM(0.9), TY, BH, "< Back", 0, 30);
+ TW = TrkBtnW("Open on aao285.gg");
+ TrkBtn(C, X + W - RM(0.9) - TW, TY, BH, "Open on aao285.gg", 3, 33, TW);
+ IX = X + RM(0.9); IW = W - RM(1.8);
+ if (bHead)
+ {
+  Pages = Max(1, int(V[11]));
+  if (Pages > 1)
+  {
+   BX = X + W - RM(0.9) - TW - RM(1.2);
+   Kind = 0; if (TrkPPage >= Pages) Kind = 2;
+   BX -= TrkBtnW("Next"); TrkBtn(C, BX, TY, BH, "Next", Kind, 48);
+   S = "PAGE " $ int(V[10]) $ " / " $ Pages;
+   BX -= WA(S, 22, 1.0, 0.1) + RM(0.9);
+   DAC(C, S, BX, TY, BH, 22, RGBA(219,230,211,255), 1.0, 0.1);
+   Kind = 0; if (TrkPPage <= 1) Kind = 2;
+   BX -= TrkBtnW("Prev") + RM(0.9); TrkBtn(C, BX, TY, BH, "Prev", Kind, 47);
   }
  }
- if (TrkRow[2] == "") { S = "No tracked rounds yet."; DAC(C, S, RX + (MW - WA(S, 23, 1.0)) / 2, CY, TH, 23, RGBA(143,169,136,255), 1.0); }
- if (J == 0) { S = "No finished matches yet."; DAC(C, S, GX + (GW - WA(S, 23, 1.0)) / 2, CY, TH, 23, RGBA(143,169,136,255), 1.0); }
+ TY += BH + RM(0.55);
+ if (!bHead) { TileA(C, IX, TY, IW, Y + H - RM(0.7) - TY); TrkMessage(C, IX, TY, IW, Y + H - RM(0.7) - TY); return; }
+ // head card: tag and name, then six tiles
+ CH = RM(4.4); if (bH820) CH = RM(3.6);
+ G = RM(0.6);
+ TileA(C, IX, TY, IW * 0.34, CH);
+ DA(C, "[" $ V[1] $ "]", IX + RM(0.9), TY + RM(0.5), 21, cGold, 1.0);
+ DAC(C, FitA(V[2], IW * 0.34 - RM(2.6) - WA("[" $ V[1] $ "]", 21, 1.0), 23, 1.1), IX + RM(1.7) + WA("[" $ V[1] $ "]", 21, 1.0), TY + RM(0.5), LHA(21), 23, cText, 1.1);
+ BX = IX + RM(0.9);
+ if (class'AAOFlags'.static.Draw(C, V[3], BX, TY + CH - RM(1.5), 255, RM(1.3), RM(0.9))) BX += RM(1.7);
+ S = class'AAOFlags'.static.CountryName(V[3]);
+ if (V[14] != "") { if (S != "") S = S $ "     "; S = S $ "Leader: " $ V[14]; }
+ DA(C, FitA(S, IW * 0.34 - RM(3.6), 23, 0.92), BX, TY + CH - RM(1.55), 23, RGBA(143,169,136,255), 0.92);
+ K = int(V[7]); D = int(V[8]);
+ BX = IX + IW * 0.34 + G; TW = (IX + IW - BX - 5 * G) / 6;
+ TrkTile(C, BX, TY, TW, CH, V[4], "Members");
+ TrkTile(C, BX + (TW + G), TY, TW, CH, V[5], "Avg honor", cHonor);
+ TrkTile(C, BX + 2 * (TW + G), TY, TW, CH, Thou(int(V[6])), "Score", cGold);
+ TrkTile(C, BX + 3 * (TW + G), TY, TW, CH, Thou(K), "Kills", RGBA(163,207,120,255));
+ TrkTile(C, BX + 4 * (TW + G), TY, TW, CH, Thou(D), "Deaths", RGBA(240,128,112,255));
+ TrkTile(C, BX + 5 * (TW + G), TY, TW, CH, KD(K, D), "K/D", KDInk(KDTier(K, D)));
+ TY += CH + G;
+ TCWt[0]=0.8; TCWt[1]=3.4; TCWt[2]=1.3; TCWt[3]=1.1; TCWt[4]=1.3; TCWt[5]=1.2; TCWt[6]=1.2; TCWt[7]=1.2; TCWt[8]=1.4;
+ TCName[0]="RANK"; TCName[1]="PLAYER NAME"; TCName[2]="ROLE"; TCName[3]="HONOR"; TCName[4]="SCORE"; TCName[5]="KILLS"; TCName[6]="DEATHS"; TCName[7]="K/D"; TCName[8]="STATUS";
+ TrkLayout(IX, IW, 9);
+ HH = HeadBarH();
+ TrkHeadRow(C, TY, HH);
+ TY += HH + 2;
+ RH = FMin(RM(2.1), (Y + H - RM(0.7) - TY) / 14);
+ TileA(C, IX, TY, IW, Y + H - RM(0.7) - TY);
+ for (I = 0; I < 22; I++) TrkRowName[I] = "";
+ for (I = 0; I < 14; I++)
+ {
+  if (TrkRow[I] == "") continue;
+  TrkSplit(TrkRow[I], R);
+  Honor = int(R[2]); K = int(R[5]); D = int(R[6]);
+  TrkRowBack(C, IX, TY, IW, RH, N, false, 100 + I);
+  DrawRankTex(C, RankOf(Honor), TCX[0] + (TCW[0] - FMin(RM(1.35), RH - 4)) / 2, TY + (RH - FMin(RM(1.35), RH - 4)) / 2, FMin(RM(1.35), RH - 4));
+  NameX = TCX[1] + RM(0.8); NameW = TCW[1] - RM(1.4);
+  if (class'AAOFlags'.static.Draw(C, R[1], NameX, TY + (RH - RM(0.8)) / 2, 255, RM(1.15), RM(0.8))) { NameX += RM(1.6); NameW -= RM(1.6); }
+  DAC(C, FitA(R[0], NameW, 23, 1.05), NameX, TY, RH, 23, cText, 1.05);
+  Ink = RGBA(207,220,198,255); if (R[3] == "leader") Ink = cGold;
+  TCell(C, Caps(R[3]), 2, TY, RH, 22, Ink, 0.95);
+  TCell(C, R[2], 3, TY, RH, 24, cHonor);
+  TCell(C, Thou(int(R[4])), 4, TY, RH, 24, cScoreValue);
+  TCell(C, Thou(K), 5, TY, RH, 24, RGBA(219,230,211,255));
+  TCell(C, Thou(D), 6, TY, RH, 24, RGBA(219,230,211,255));
+  TrkChip(C, KD(K, D), KDTier(K, D), TCX[7] + TCW[7] / 2, TY, RH);
+  TrkStatusC(C, int(R[7]), TCX[8] + TCW[8] / 2, TY, RH);
+  TrkRowName[I] = R[0];
+  TY += RH; N++;
+ }
+ if (N == 0) TrkNote(C, "No members.", IX, TY, IW, RH * 4);
 }
-function TrkOpenList()
+function TrkOpenPlayer(string N, optional int Tab)
 {
- TrkView = 0; TrkTries = 0;
+ if (N == "") return;
+ if (TrkView != 1) TrkBackView = TrkView;
+ TrkName = N; TrkView = 1; TrkTab = Tab; TrkPPage = 1; TrkTries = 0;
+ TrkRequest();
+}
+function TrkBack()
+{
+ TrkTries = 0; TrkPPage = 1;
+ if (TrkView == 1 && TrkBackView == 2 && TrkClan != "") TrkView = 2;
+ else TrkView = 0;
+ TrkBackView = 0;
  TrkRequest();
 }
 function TrkAction(int A)
 {
- local string V[16];
+ local string V[20];
  TrkTries = 0;
+ TrkSplit(TrkHead, V);
  if (A >= 10 && A <= 12) { if (TrkPeriod == A - 10) return; TrkPeriod = A - 10; TrkPage = 1; TrkRequest(); }
- else if (A == 20)
+ else if (A >= 13 && A <= 15)
  {
-  // my place: the whole ranking, all time, the page I am on
-  TrkSplit(TrkHead, V);
-  if (int(V[7]) <= 0) return;
-  TrkPage = int(V[7]); TrkRequest();
+  if (TrkMode == A - 13) return;
+  TrkMode = A - 13; TrkPage = 1; TrkQ = "";
+  if (TrackerTab != None && TrackerTab.Search != None) TrackerTab.Search.TextStr = "";
+  TrkRequest();
  }
+ else if (A == 20) { if (int(V[7]) <= 0) return; TrkPage = int(V[7]); TrkRequest(); }
  else if (A == 21) { if (TrkPage > 1) { TrkPage--; TrkRequest(); } }
- else if (A == 22) { TrkSplit(TrkHead, V); if (TrkPage < int(V[2])) { TrkPage++; TrkRequest(); } }
+ else if (A == 22) { if (TrkPage < int(V[2])) { TrkPage++; TrkRequest(); } }
  else if (A == 23) { TrkQ = ""; TrkPage = 1; if (TrackerTab != None && TrackerTab.Search != None) TrackerTab.Search.TextStr = ""; TrkRequest(); }
- else if (A == 30) TrkOpenList();
+ else if (A == 30) TrkBack();
  else if (A == 31) OpenUrl("https://aao285.gg/tracker/" $ TrkName);
- else if (A >= 100 && A < 122 && TrkRowName[A - 100] != "") { TrkName = TrkRowName[A - 100]; TrkView = 1; TrkRequest(); }
+ else if (A == 32) { if (V[0] == "P" && V[6] != "") { TrkClan = V[6]; TrkView = 2; TrkPPage = 1; TrkRequest(); } }
+ else if (A == 33) OpenUrl("https://aao285.gg/tracker/clan/" $ TrkClan);
+ else if (A >= 40 && A <= 46) { if (TrkTab == A - 40) return; TrkTab = A - 40; TrkPPage = 1; TrkRequest(); }
+ else if (A == 47) { if (TrkPPage > 1) { TrkPPage--; TrkRequest(); } }
+ else if (A == 48)
+ {
+  if (V[0] == "P" && TrkView == 1 && TrkPPage < int(V[15])) { TrkPPage++; TrkRequest(); }
+  else if (V[0] == "K" && TrkView == 2 && TrkPPage < int(V[11])) { TrkPPage++; TrkRequest(); }
+ }
+ else if (A >= 100 && A < 122 && TrkRowName[A - 100] != "")
+ {
+  if (TrkView == 0 && TrkMode == 1) { TrkClan = TrkRowName[A - 100]; TrkView = 2; TrkPPage = 1; TrkRequest(); }
+  else if (TrkView == 0 && TrkMode == 2) TrkOpenPlayer(TrkRowName[A - 100], 6);
+  else TrkOpenPlayer(TrkRowName[A - 100]);
+ }
 }
 function bool TrackerClick()
 {
@@ -3943,9 +4480,11 @@ function bool TrackerKey(out byte Key, out byte State)
  KeyName = GetEnum(enum'Engine.Interactions.EInputKey', Key);
  ActionName = GetEnum(enum'Engine.Interactions.EInputAction', State);
  if (ActionName != 'IST_Press' && ActionName != 'IST_Hold') return false;
- if (TrkView == 1)
+ if (TrkView != 0)
  {
-  if (KeyName == 'IK_Escape' || KeyName == 'IK_Backspace') { TrkOpenList(); return true; }
+  if (KeyName == 'IK_Escape' || KeyName == 'IK_Backspace') { TrkBack(); return true; }
+  if (KeyName == 'IK_MouseWheelDown' || KeyName == 'IK_PageDown') { TrkAction(48); return true; }
+  if (KeyName == 'IK_MouseWheelUp' || KeyName == 'IK_PageUp') { TrkAction(47); return true; }
   return false;
  }
  if (KeyName == 'IK_MouseWheelDown' || KeyName == 'IK_PageDown') { TrkAction(22); return true; }
@@ -4542,16 +5081,27 @@ defaultproperties
  TrkPeriodName(0)="All time"
  TrkPeriodName(1)="30 days"
  TrkPeriodName(2)="7 days"
- TrkColName(0)="#"
- TrkColName(1)="RANK"
- TrkColName(2)="PLAYER NAME"
- TrkColName(3)="HONOR"
- TrkColName(4)="SCORE"
- TrkColName(5)="KILLS"
- TrkColName(6)="DEATHS"
- TrkColName(7)="K/D"
- TrkColName(8)="HOURS"
- TrkColName(9)="STATUS"
+ TrkPPage=1
+ TrkModeName(0)="Players"
+ TrkModeName(1)="Clans"
+ TrkModeName(2)="PAC (anti-cheat)"
+ TrkModeSub(0)="Live ranking"
+ TrkModeSub(1)="Clans"
+ TrkModeSub(2)="PAC anti-cheat"
+ TrkTabName(0)="Overview"
+ TrkTabName(1)="Stats"
+ TrkTabName(2)="Matches"
+ TrkTabName(3)="Maps"
+ TrkTabName(4)="Medals"
+ TrkTabName(5)="Friends"
+ TrkTabName(6)="Anti-cheat"
+ TrkTabKey(0)="o"
+ TrkTabKey(1)="s"
+ TrkTabKey(2)="m"
+ TrkTabKey(3)="a"
+ TrkTabKey(4)="d"
+ TrkTabKey(5)="f"
+ TrkTabKey(6)="b"
  TBL=0.0155
  TBW=0.969
  DMClass="r"
