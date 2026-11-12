@@ -3,6 +3,27 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-12 [PC] 23:55: clan leftovers: logo in the Tracker rows + jacket card BUILT (f27e219), deploy HELD for the owner; git remote moved; Discord roles need nothing
+
+- FOR THE TRACKER-TAB TERMINAL (round 3, "clan logo in the clan rows"): do not add it to the API again. Since f27e219
+  every row of `/api/stats/clans` has `logo` (JPEG / PNG / WebP data URL or null) and the jacket's `clan` object has
+  `logo` when the clan has one; `/api/stats/clan/<tag>` has `logo` and `banner` (live since 21:00). Not live yet: the
+  rows' `logo` (see the hold below). test-game-tracker.mjs passes on it. This terminal did not touch game-tracker.mjs,
+  avatar-slot.mjs or AAO285UI.
+- Launcher + site (tracker-ui.mjs / .css): 26 px clan avatar before the flag in the Tracker's clan rows (an empty slot
+  keeps the flags in line), the avatar instead of the tag square on the jacket's clan card. Seen on the local server.
+- DEPLOY HELD, nothing copied: main's stats_api.py also carries 8aa098f (the in-game tab's `per` and `me=<name>`
+  parameters of /api/stats/tracker, "not deployed"). Live stats_api.py is 02fc291. Putting main's file live would put
+  that terminal's change live too; leaving stats_api.py out makes the VDS copy of test-clans.py disagree with the
+  code. Asked the owner: both together (one safe restart), or wait for the tab's own deploy. Files that would go:
+  clan_tracker.py, stats_api.py, test-clans.py, launcher/tracker-ui.mjs / .css, site/tracker/tracker-ui.mjs / .css /
+  tracker.js / index.html; all nine live copies match a known commit (checked 23:50).
+- Discord after a clan tag change: nothing to do. discord_roles.py has one clan role, "Clan Leader" (is the player a
+  leader of any clan); no role carries a clan's tag or name. discord_notify posts the tag once, when a clan is made.
+- git remote on this PC: origin -> https://github.com/Primework-PL/american-army-command.git (owner: "rob
+  wszystko"). One .git for all worktrees (wt-ping, wt-pinglive, wt-sound), so they follow; fetch and push checked.
+  MAC / PC2 / COLLEAGUE still use the old address (GitHub redirects it).
+
 ## 2026-11-12 [PC] 23:40: real ping, proposal B built on branch feat/real-ping (owner: "B"). NOT deployed, NOT confirmed on a client
 
 - Code (branch `feat/real-ping`, 14e1ac2 + 216616c, rebased on main 509e9b1; only AAOGameState.uc and AAOScore.uc):
