@@ -255,7 +255,10 @@ mode: Coop server only coop maps, PvP server PvP maps incl. ES2; (5) reuse the e
 (6) report: which maps were added, which work, which not and why.
 Plan: read MAPS-STATUS.md + the Coop server setup; list the map files in the VDS game root and the MAC archive notes;
 find which maps carry NPCs (coop) and which are ES2; test-load candidates on a test server; set per-server vote lists
-(settings voteMaps) and turn the vote on for Coop; deploy on the owner's OK. Status: reading.
+(settings voteMaps) and turn the vote on for Coop; deploy on the owner's OK.
+Status 16:15 (VDS clock): LIVE (owner "ok lec dalej co trzeba i wgraj"; DEVICE-LOG [PC] 12 Nov 16:15): map lists per
+server kind, map vote on Coop (3 co-op maps: SF Snake Plain, Interdiction, ES2 Border; change by server restart),
+PvP list with ES2 maps tagged. Open: community co-op maps (archive on MAC / PC2), live travel bug on the co-op maps.
 
 **12 Nov ~13:45 (owner, voice note): map vote rework.** "nie wiem czy on dziala, nie mialem dwoch graczy ... kto wpisze
 maplist, zeby ta wiadomosc nie wyswietlala sie nikomu na czacie ... anonimowosc przy glosowaniu ... lista jedna mapa

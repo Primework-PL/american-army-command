@@ -3,6 +3,50 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-12 [PC] 16:15: co-op maps + map vote per server kind LIVE; census of every map; requests for MAC / PC2
+
+- Owner's brief (NOW.md): all official co-op maps, community co-op maps, ES2 maps, the same map vote on Coop, lists
+  per mode. "ok lec dalej co trzeba i wgraj".
+- **Map census** (new `AAC_MAP_CENSUS=1` in aa-server.mjs; run isolated on the VDS: private relay 127.0.0.1:8799 with
+  an empty data dir, not listed, nice 15, one server per map, 53 maps): table in docs/MAPS-STATUS.md "Map census".
+  Enemy AI start points only in **SFSnakePlain, Interdiction, ES2Border**. SFHospitalSE = 24 civilians, no enemy AI
+  (PvP with civilians). ES2 objects in ES2Bridge, ES2Border, ES2McKenna and inside the normal Urban_Assault,
+  SFCourtyard, SFhospital, SFextraction; SMU_GH_SFFloodgate has none. Recruiting_Station stops the engine on a
+  dedicated server ("Null callback").
+- **Code** (ace0e28, live): `map-kinds.mjs` (COOP_MAPS, ES2_MAPS, titles, mapsForKind, voteTitle); the vote list of a
+  server = maps of its kind (kind coop -> only co-op maps; others -> the rest), ES2 maps tagged `[ES2]` on PvP servers,
+  header "Co-op maps"; titles ("SF Snake Plain", "Bridge Crossing"); votemap by title or file name; co-op and ES2 maps
+  are known to a server without a preload list (server-control knownMaps). Tests test-map-kinds.mjs, test-map-vote.mjs.
+- **Deploy**: live md5 = 39fbdb8 before; backup /root/backup-coop-20261112-1710 (code + pl2.env). pl2.env:
+  `AAC_MAP_VOTE=1`, `AAC_LIVE_MAP_CHANGE=0`. aac-safe-restart pl1, pl2, dm-preview at 0 players (16:08-16:11 VDS
+  clock), all listed, Coop logs "map vote on"; no logwatch alert (the planned-restart marker works).
+- **Tests on the test server** (aac-score-preview with a runtime drop-in on a scratch code copy /opt/aac/probe/ip,
+  password, unauthorized; bots = playtest/votetest.cjs, now with --plan and --clients):
+  - Co-op kind: `maplist` -> "Co-op maps (3): 1 ES2 Border, 2 Interdiction, 3 SF Snake Plain (playing now)".
+  - **Live travel SFSnakePlain -> Interdiction BREAKS the server**: the level comes up, but the connected client is
+    dropped ("connection lost") and every host-side read fails from then on with "Offset is outside the bounds of the
+    DataView" (game UI, chat log, census, control channel status) while the engine keeps ticking. So on Coop the map
+    change runs through the existing fallback (settings map saved, process restart, players rejoin): tested, the server
+    was back on Interdiction and listed 60 s after the command. **MAC (engine): please look at the travel between the
+    big AI maps** (stale object addresses / layouts in test-core liveObjects after SERVERTRAVEL? memory is not grown
+    after start).
+  - PvP kind (mapvote): `maplist` 25 maps on 3 pages with [ES2] tags; live travel Urban_Assault -> ES2Bridge ->
+    SFCourtyard -> SFhospital with a browser bot connected: the bot came back and spawned each time, census shows the
+    ES2 objectives on each. SFextraction: the server loaded it and went on to Urban_Assault; the bot's own engine
+    stopped at that moment ("memory access out of bounds" right after the PC lost its internet connection for a
+    moment), so the client side of SF Extraction is NOT confirmed.
+  - The PC's connection dropped several times during the tests (ERR_NETWORK_CHANGED / ssh resets); long VDS jobs were
+    run detached (setsid nohup) because of it.
+- **Not possible from the PC, please MAC or PC2** (the archive `AA285-Archiwum/04-Mapy-spolecznosci` is only there;
+  the PC cannot reach the MAC): list the .aao names in the three .rar files that look like co-op maps the owner asked
+  for: Bridge Coop / XCoop, SF Pipeline XCoop, SF Village Coop, Alley Coop, Mountain Raid (and any other *coop*,
+  *xcoop*, *_ai*). For each found: stage it in a game root, run `AAC_MAP_CENSUS=1 node aa-server.mjs --map <Map>`
+  (census line: NPCPlayerStartGrunt etc. = co-op), add it to `COOP_MAPS` in map-kinds.mjs, then the game-root step for
+  the VDS (map + packages it needs + briefings + files.json / raw-files.json / pac manifest).
+- Still to see by a person: ES2 reporting itself in a round (objects are in the maps; nobody has played it yet), the
+  enemy AI on Interdiction / ES2 Border with players on (bot check running), SF Extraction in a browser client.
+- US node: old code, no change there.
+
 ## 2026-11-12 [PC] 14:15: map vote rework LIVE (owner "wgraj"), console commands tested end to end with two bots
 
 - Code 39fbdb8 (aa-server.mjs, server-control.mjs, map-vote.mjs, test): live md5 matched the expected commits, backup
