@@ -3,6 +3,27 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-12 [PC] 21:50: clan profile round 2 (owner's voice note: "zrobmy to doslownie tak jak tutaj widzimy" + avatar / banner, fuller matches, no clan Discord). BUILT, NOT deployed
+
+- Commit a12886f (on top of 251e02a). Clan avatar + banner: leader uploads them in Clan settings (two rows with a preview,
+  Change / Remove and the size: avatar square, best 512 x 512, up to 200 KB; banner 1200 x 300 (4:1), up to 400 KB);
+  the launcher cuts the picked file from the middle and sends JPEG. Backend: clans.py set_image / staff_clear_images,
+  POST /api/clans/logo, /banner, /staff/images; the clan profile carries logo + banner (the Tracker's clan rows and the
+  clan card on a jacket still show the tag: not asked, data URLs would make the list heavy).
+- Recent matches: Kills / Deaths / K/D chip / Score per row, 8 rows; top maps show their K/D. Clan Discord button and
+  the Discord field in Clan settings removed (a link already stored stays in the data, unused). Share is an icon.
+  The leader's list of join requests with Approve / Reject was already there ("Waiting for an answer" card).
+- Checked on a local serve-isolated with throwaway data (deleted after): upload of both pictures through the
+  settings window (a generated 900x700 and 2400x900 file went in as 12 KB / 32 KB JPEG, cut to square / 4:1), the page
+  behind redraws, website shows them read-only; matches table in the launcher and on the site. NOT clicked: Remove,
+  the staff "Remove avatar and banner", a real photo from disk, a phone.
+- Tests: test-tracker-ui.mjs PASS; test-clans.py PASS with the new cases when its 0600 file-mode assert is left out
+  (that assert fails on Windows with or without this change); test-security.py dies on this PC with WinError 10054
+  at the cross-site login post, the same on an untouched HEAD worktree: run both on the VDS before the restart.
+- Pictures: C:/Users/Konrad/Downloads/AAO285-profil-klanu/runda-2 (5 files).
+- Deploy on "wgraj": round 1 files (static) + clans.py, clan_tracker.py, serve-isolated.py, then
+  `aac-safe-restart aac-launcher --wait` at 0 players (the backend changed this time); backend first, statics after.
+
 ## 2026-11-12 [PC] 20:50: clan profile reworked in the jacket's look (owner: "dopracuj profil klanowy w trackerze bo jakos slabo"). BUILT, NOT deployed
 
 - Why it looked weak: the clan page was still the first look (olive banner, big square tag, four tiles, one table)

@@ -244,7 +244,8 @@ accept / decline (already there: the "Waiting for an answer" card). Plan: clans.
 player's avatar / banner in accounts.py), API + clan_tracker fields, Clan settings upload with sizes, emblem / hero
 show them (also the Tracker's clan rows if cheap); matches table with Kills / Deaths / K/D chip; Discord button and
 settings field out; tests; local preview; deploy only on "wgraj" (this round needs a backend restart at 0 players).
-Status: reading accounts.py avatar / banner.
+Status 21:50: BUILT, NOT deployed (a12886f, DEVICE-LOG [PC] 12 Nov 21:50); pictures in
+C:/Users/Konrad/Downloads/AAO285-profil-klanu/runda-2. Waits for the owner's "wgraj" (backend + statics, safe restart at 0 players).
 **12 Nov ~19:45 (owner, third PC terminal): real ping.** "zrob research jak to sie odbywalo dotychczas w tej grze ...
 jak sie pokazywal ping to trzeba bylo mniej wiecej na cztery go podzielic ... albo pytac innych graczy, oni ci
 odpisywali jaki masz dokladnie ping ... chcemy zrobic realny system pingow, aby kazdemu wykrywalo poprawny ping, jaki
