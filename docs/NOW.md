@@ -239,7 +239,8 @@ ranking clan column) - PC please check.
 tag).** Plan: md5 of every live file against the commit it should be (stop and report if a live file or main carries
 somebody else's undeployed change); backup /root/backup-clans-<time>; backend first (clans.py, clan_tracker.py,
 serve-isolated.py, test-clans.py), test-clans.py + test-security.py on the VDS, `aac-safe-restart aac-launcher --wait`
-at 0 players; then the launcher's static files and the site's tracker files; check live. Status: comparing files.
+at 0 players; then the launcher's static files and the site's tracker files; check live. Status 23:05: LIVE (DEVICE-LOG [PC] 12 Nov 23:05).
+Owner: open your clan in the launcher as its leader ("..." > Clan settings: avatar, banner, tag) and say what to change.
 **12 Nov ~22:25 (owner): "jeszcze ustawianie tagu druzyny ... zeby tez byl jakos wyrozniony".** Read as: the leader
 sets the clan tag himself in Clan settings, and the tag stands out on the profile (with an avatar the emblem no longer
 shows it). Plan: clans.py set_tag (same rules, unique, once per 24 h, event), POST /api/clans/retag, tag field with a

@@ -3,6 +3,36 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-12 [PC] 23:05 (VDS clock 21:00): clan profile LIVE (owner: "tak jest jedziemy z tym robimy to")
+
+- Deployed main 7090122 = the clan commits 251e02a, a12886f, 64ae930, f6af7b6: new clan profile (jacket look, tabs),
+  clan avatar + banner, Clan settings window, tag set by the leader + tag chip, no clan Discord, Share icon.
+- Before: all 20 live files matched a known commit and every commit between them and main for those files was a clan
+  one (scratch match-live.mjs: md5 of the live file against the blobs in the file's history). Backup
+  /root/backup-clans-20261112-2100 (20 files), staged copy /root/deploy-clans-20261112-2100.
+- Order: backend files (clans.py, clan_tracker.py, serve-isolated.py, test-clans.py); on the VDS as aac
+  test-clans.py PASS (the whole of it, with the 0600 check), test-stats-api.py PASS, test-security.py PASS;
+  `aac-safe-restart aac-launcher --wait` at 0 players on every server (dm-preview, pl1, pl2, score-preview listed
+  again, devbots restarted by the script, no traceback); then launcher statics (clans.mjs / .css, launcher.js,
+  strings.json, i18n x6) and site/tracker (clans.mjs / .css, tracker.js, index.html, tracker-data.json,
+  tracker-base.css).
+- OTHER PC TERMINALS: the restart took the relay link of `aac-pingtest` ("AAO285.gg | Ping Test", not covered by
+  aac-safe-restart: neither *-preview nor aac-dev*); restarted by hand at 0 players, listed again 20:55 VDS time.
+  "AAO285.gg | Dev" (aac-score-preview) came back by the script. If a test was running on either, run it again.
+- MISTAKE, fixed within minutes: `git archive` on this PC (core.autocrlf=true) wrote the files with CRLF, so the first
+  copy on the VDS was not byte-equal to the commits (it worked; the tests above ran on it). The staged copy was turned
+  back to LF (sed) and every file replaced again, no second restart (same code). Now all 20 live files match their
+  commit: 16 at f6af7b6, launcher.js / tracker.js / index.html / tracker-base.css at 251e02a. For the next deploy from
+  this PC: `git -c core.autocrlf=false archive ...` or `git show <commit>:<path>`, never a plain archive.
+- Checked live: https://aao285.gg/tracker/clan/WPi shows the new page (tabs, tag chip, Share icon, no Discord, no
+  console error); play.aao285.gg serves the new clans.mjs; GET /api/stats/clan/<tag> carries logo / banner (null);
+  POST /api/clans/retag without a session answers 401.
+- NOT checked on production (no real password is typed by Claude): the signed-in launcher view, Clan settings, an
+  upload, a tag change. Owner: open a clan in the launcher as its leader, "..." > Clan settings.
+- Open: clan avatar in the Tracker's clan rows and on the jacket's clan card (still the tag); Discord clan roles
+  after a tag change were not looked at; this PC's git remote still points at the old repository address
+  (GitHub: moved to Primework-PL/american-army-command).
+
 ## 2026-11-12 [PC] 22:45: clan tag set by the leader + tag chip on the profile (owner: "ustawianie tagu druzyny ... zeby tez byl jakos wyrozniony"). BUILT, NOT deployed
 
 - Read as: the leader changes the tag himself, and the tag stands out on the profile. If he meant something else
