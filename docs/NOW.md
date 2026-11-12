@@ -317,6 +317,12 @@ AAO285UI), not touched from here. Status 20:50: BUILT, NOT deployed (251e02a, DE
 Overview / Members / Maps / Activity, launcher + site, 8 languages; pictures in
 C:/Users/Konrad/Downloads/AAO285-profil-klanu. Waits for the owner's look + "wgraj" (static files, no restart).
 
+**13 Nov (owner, after round 2): TRACKER tab, round 3.** "wywal jednak z tabeli ten pac anticheat; klany tez musza
+miec swoje avatary i bannery". Plan: the list keeps Players / Clans only (the jacket's Anti-cheat tab stays unless
+the owner says otherwise); clan logo in the clan rows and the clan page, clan banner on the clan page, the player's
+own banner on the jacket (pictures come client-side like avatars: AAOPicture slots + avatar-slot.mjs). Pictures, no
+deploy. Status: building.
+
 **13 Nov (owner, after the first pictures): TRACKER tab, round 2.** "zeby to byl tracker i players i clans ... oraz
 PAC bans (anty cheat), zeby mozna bylo wyszukiwac. Ranks nie trzeba, mamy w help ... K/D w kolorach jak w trackerze
 (zielony / jasnozielony / pomaranczowy / czerwony / zloty) ... rozszerz kolumny tak jak tabela score ... profil w
