@@ -235,6 +235,16 @@ ranking clan column) - PC please check.
 
 ## PC
 
+**12 Nov ~21:10 (owner, voice note after the clan profile pictures): "bardzo mi sie podoba ten kierunek ... zrobmy to
+doslownie tak jak tutaj widzimy".** Round 2: (1) clans can upload their own avatar (logo) and banner, with the
+recommended sizes written next to the upload; (2) Recent matches should say more: which maps the clan's players
+played lately, their K/D ratio and kills; (3) remove the Clan Discord button ("Discord jest jeden wspolny"), no clan
+website either; (4) Share as an icon only, next to Request to join; (5) the leader sees who asks to join and can
+accept / decline (already there: the "Waiting for an answer" card). Plan: clans.py logo / banner (same rules as the
+player's avatar / banner in accounts.py), API + clan_tracker fields, Clan settings upload with sizes, emblem / hero
+show them (also the Tracker's clan rows if cheap); matches table with Kills / Deaths / K/D chip; Discord button and
+settings field out; tests; local preview; deploy only on "wgraj" (this round needs a backend restart at 0 players).
+Status: reading accounts.py avatar / banner.
 **12 Nov ~19:45 (owner, third PC terminal): real ping.** "zrob research jak to sie odbywalo dotychczas w tej grze ...
 jak sie pokazywal ping to trzeba bylo mniej wiecej na cztery go podzielic ... albo pytac innych graczy, oni ci
 odpisywali jaki masz dokladnie ping ... chcemy zrobic realny system pingow, aby kazdemu wykrywalo poprawny ping, jaki
