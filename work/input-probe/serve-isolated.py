@@ -38,6 +38,14 @@ LOG=aaolog.Logger('backend');REQLOG=LOG.stream('request');SECLOG=LOG.stream('sec
 # our own servers' calls, several a second: written only at AAC_LOG_LEVEL=DEBUG while they answer normally
 QUIET_ROUTES=('/api/voice/talking','/api/region/report','/api/tracker')
 AUTH_ROUTES={'/api/login':'login','/api/register':'register','/api/login-code/redeem':'login_code'}
+# The newest launcher / browser session of each signed-in account (X-AAO-Session on its API calls). The game traffic
+# itself is the original UDP protocol and cannot carry an ID, so a game server learns the session when it asks who a
+# joining player is (/api/game/identity) and writes it into its own join line: client, backend and game server logs of
+# one play session then share one session_id.
+LAST_SESSION={};SESSION_FRESH=12*3600
+def session_of(user):
+ x=LAST_SESSION.get((user or {}).get('username')) if user else None
+ return x[0] if x and time.time()-x[1]<SESSION_FRESH else None
 GAME_ROOT=os.path.realpath(os.environ['AAC_GAME_ROOT']) if os.environ.get('AAC_GAME_ROOT') else ''
 RELAY=Relay()
 CHAT=Chat(str(DATA/'aa-chat.json'))
@@ -245,7 +253,9 @@ class Handler(SimpleHTTPRequestHandler):
   if ok:
    sid=self.headers.get('X-AAO-Session');aaolog.bind(request_id=self._rid,session_id=sid if aaolog.valid_id(sid) else None)
    if self.path.startswith('/api/') and COOKIE in (self.headers.get('Cookie') or ''):
-    try:u=ACCOUNTS.user(self._token());self._user=u['username'];aaolog.bind(account_id=u.get('id') or u['username'])
+    try:
+     u=ACCOUNTS.user(self._token());self._user=u['username'];aaolog.bind(account_id=u.get('id') or u['username'])
+     if aaolog.valid_id(sid):LAST_SESSION[u['username']]=(sid,time.time())
     except Exception:pass
   return ok
  # One line per answered request (request.log). API calls and the game socket always; files only when they fail
@@ -591,7 +601,7 @@ class Handler(SimpleHTTPRequestHandler):
     country=country.upper() if isinstance(country,str) and re.fullmatch(r'[a-zA-Z]{2}',country) else None
     # in-game Score page badge (design/f1-menu, owner 7 Nov): staff (from Game Admin up, or dev) > VIP > veteran (claimed AATracker account)
     tier='staff' if u and (role in ('game_admin','head_admin','owner') or u.get('dev')) else 'vip' if u and ACCOUNTS.is_vip(u) else 'veteran' if u and (u.get('imported') or {}).get('claimed') else ''
-    return self._json(200,{'account':u['username'] if u else None,'tier':tier,'tracker':STATS.card_totals(u['username']) if u else None,'ranked':MM.card_rating(u['id']) if u else None,'country':country,'role':role,'admin':role in ('game_admin','head_admin','owner'),'banned':bool(ban or nban or gate),'reason':why,
+    return self._json(200,{'account':u['username'] if u else None,'accountId':(u.get('id') or u['username']) if u else None,'session':session_of(u),'tier':tier,'tracker':STATS.card_totals(u['username']) if u else None,'ranked':MM.card_rating(u['id']) if u else None,'country':country,'role':role,'admin':role in ('game_admin','head_admin','owner'),'banned':bool(ban or nban or gate),'reason':why,
                            'native':native,'viaApp':bool(native and u),'beatAge':beat,'heartbeat':PAC.hb_capable(u) if native and u else False})  # native PC client through a UDP gateway (no launcher session)
    if method=='POST' and path=='/api/tracker':
     key=self.headers.get('X-Tracker-Key','')

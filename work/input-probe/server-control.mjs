@@ -36,7 +36,7 @@ export function readServerSettings(file=settingsPathOf()){
  catch(e){console.error('settings: '+file+' unreadable ('+e.message+')');return {};}}
 
 const liveMapChange=()=>process.env.AAC_LIVE_MAP_CHANGE==='1';
-export function createServerControl({currentMap=()=>'',getSession,log,getName,serverId,map,game,root,here,trackerKey,launcherBase,onIdentity=null}){
+export function createServerControl({currentMap=()=>'',getSession,log,getName,serverId,map,game,root,here,trackerKey,launcherBase,onIdentity=null,event=null}){
  const env=process.env;const settingsPath=settingsPathOf(env);
  let settings=readServerSettings(settingsPath);
  const saveSettings=()=>{if(!settingsPath)return false;const tmp=settingsPath+'.tmp';fs.writeFileSync(tmp,JSON.stringify(settings,null,1));fs.renameSync(tmp,settingsPath);return true;};
@@ -148,6 +148,10 @@ export function createServerControl({currentMap=()=>'',getSession,log,getName,se
     joined.delete(name);await pacKick(name,'PAC heartbeat lost: keep the AAO285 launcher open while you play');}}
  },60000).unref?.();
  const onJoin=async(name,ip)=>{const before=await identityPlayer(name);const who=await identity(ip,name);const account=who?.account||null;
+  // log (docs/LOGGING.md): which account and which launcher session this player is; session_id joins this line to the
+  // player's launcher / browser log and to the backend's request log
+  try{event?.('app',who?.banned?'WARN':'INFO','player.identified',`${name}: ${!who?'backend gave no answer':account?'account '+account:'no account'}${who?.banned?' (banned)':''}`,
+   {name,address:ip,account,role:who?.role||null,native:!!who?.native,banned:!!who?.banned,reason:who?.banned?who.reason||null:undefined},{session_id:who?.session||undefined,account_id:who?.accountId||undefined});}catch{}
   await publishIdentity(name,before,who);
   if(who?.banned)return pacKick(name,'Banned'+(who.reason?': '+String(who.reason).replace(/^PAC (Anticheat|Ban): /,'').slice(0,80):''));
   if(who?.native&&requireApp()&&serverClass.tracked){

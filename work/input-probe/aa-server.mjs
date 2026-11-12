@@ -23,6 +23,8 @@ import {createRoundStats} from './round-stats.mjs';
 import {createFFA,ffaOn} from './ffa-mode.mjs';
 import {createBots,botsOn} from './bots.mjs';
 import {createGameUIState} from './game-ui-state.mjs';
+import {serverLogger} from './aaolog-node.mjs';
+import {createServerEvents} from './server-events.mjs';
 
 const args=process.argv.slice(2);const arg=(name,fallback)=>{const i=args.indexOf('--'+name);return i>=0&&i+1<args.length?args[i+1]:fallback;};
 const here=path.dirname(fileURLToPath(import.meta.url)); // URL.pathname gives '/C:/...' on Windows
@@ -60,7 +62,15 @@ const tickRate=Math.max(5,Math.min(120,Number(arg('tickrate',process.env.AAC_TIC
 if(!/^[A-Za-z0-9_]+$/.test(map)||!/^[A-Za-z0-9_.]+$/.test(game)||!/^(\?[A-Za-z0-9_.]+(=[A-Za-z0-9_.,\-]*)?)*$/.test(extra)){console.error('invalid --map, --game or --options');process.exit(2);}
 const stamp=()=>new Date().toISOString().slice(11,19);
 // The engine prints the server status ('<map>: <file> (N players)') every second; repeat it only when it changes.
-let lastStatus='';const log=line=>{if(/\(\d+ players?\)$/.test(line)){if(line===lastStatus)return;lastStatus=line;}console.log(`[${stamp()}] ${line}`);};
+// Structured log (docs/LOGGING.md): the lines below stay in the journal as text; the ones server-events.mjs names
+// (map changes, rounds, chat, kicks, admin commands, tick drops) and the joins / leaves / start / stop / crashes written
+// here also go to /var/log/aao285/game-<id>/ (AAC_LOG_DIR) as JSON lines in the shared format.
+const LOG=serverLogger('game-'+(process.env.AAC_SERVER_ID||'local'));
+const events=createServerEvents(LOG,()=>({tickRate,players:addressName.size}));
+// an error nobody caught ends the process as before; the monitor only writes it down first
+process.on('uncaughtExceptionMonitor',(error,origin)=>{LOG.exception('server.crash',`${origin}: ${error?.message||error}`,error,{origin},undefined,'FATAL');});
+process.on('exit',code=>{if(code===0)LOG.info('server.stop','server stopped',{code});else LOG.error('server.exit',`server ended with code ${code}`,{code});LOG.flush();});
+let lastStatus='';const log=line=>{if(/\(\d+ players?\)$/.test(line)){if(line===lastStatus)return;lastStatus=line;}console.log(`[${stamp()}] ${line}`);events.line(line);};
 // Leave messages: the relay tells us when each guest address last sent a packet. When the engine closes a player's
 // connection, a recent packet means a normal exit (Exit in the launcher sends DISCONNECT); silence means the browser
 // closed or crashed and the connection timed out: the other players get a "kicked: connection lost" line, like
@@ -104,10 +114,10 @@ const watchLog=line=>{let m;
  else if((m=/^AACChat (.{1,40}?): (.{0,200})$/.exec(line)))mapVote?.onChat(m[1].trim(),m[2]);
  else if(/^Recording round ended stat/.test(line))control.onRoundEnded(addressName.size>0);
  else if((m=/^New Player (.+?) id=/.exec(line))){const now=Date.now();while(pendingNames.length&&now-pendingNames[0].at>30000)pendingNames.shift();pendingNames.push({name:m[1],at:now});try{lookupHonor(m[1].trim());}catch{}}
- else if((m=/^Evaluating incoming player IP: "([\d.]+):\d+"/.exec(line))){const p=pendingNames.shift();if(p){addressName.set(m[1],p.name);control.onJoin(p.name,m[1]).catch(()=>{});match?.onJoin(p.name,m[1]);}}
+ else if((m=/^Evaluating incoming player IP: "([\d.]+):\d+"/.exec(line))){const p=pendingNames.shift();if(p){addressName.set(m[1],p.name);events.emit('app','INFO','player.join',`${p.name} joined`,{name:p.name,address:m[1],players:addressName.size,map:liveMap});control.onJoin(p.name,m[1]).catch(()=>{});match?.onJoin(p.name,m[1]);}}
  else if((m=/^Close TcpipConnection ([\d.]+):\d+/.exec(line))){const ip=m[1],name=addressName.get(ip);addressName.delete(ip);if(!name)return;
   match?.onLeave(name);
-  const idle=Date.now()-(lastSeen.get(ip)||0);const text=idle>8000?`${name} was kicked: connection lost (timed out)`:`${name} left the game`;console.log(`[${stamp()}] ${text}`);broadcast(text);}};
+  const idle=Date.now()-(lastSeen.get(ip)||0);const text=idle>8000?`${name} was kicked: connection lost (timed out)`:`${name} left the game`;console.log(`[${stamp()}] ${text}`);events.emit('app','INFO','player.leave',text,{name,address:ip,reason:idle>8000?'timed_out':'left',players:addressName.size,map:liveMap});broadcast(text);}};
 
 // Files: async reads for startup, synchronous reads when the engine opens a file later (as the browser worker does).
 // Same lookup order as the launcher server: this directory first, then the game root.
@@ -118,11 +128,12 @@ const readSync=n=>{try{return toArrayBuffer(fs.readFileSync(resolveFile(n)));}ca
 
 let datagrams=null;
 try{datagrams=await udpRelayLink(relay,{log});}
-catch(error){console.error(`Relay ${relay} not reachable (${error.message}). Start the launcher server first.`);process.exit(1);}
+catch(error){console.error(`Relay ${relay} not reachable (${error.message}). Start the launcher server first.`);LOG.fatal('server.start_failed',`relay ${relay} not reachable: ${error.message}`,{relay});process.exit(1);}
 {const on=datagrams.onReceive.bind(datagrams);datagrams.onReceive=fn=>on((src,...rest)=>{const t=Date.now();lastSeen.set(src.join('.'),t);lastPacket=t;return fn(src,...rest);});}
 const network=virtualNetwork({log,datagrams,guestAddress:datagrams.address});
 const address=datagrams.address.join('.');
 log(`starting ${map} (${game}) as dedicated server, relay address ${address}:1716`);
+events.emit('app','INFO','server.start',`starting ${map} (${game})`,{id:process.env.AAC_SERVER_ID||null,map,game,tickRate,address,pid:process.pid,node:process.version});
 
 // Server settings: the original Default.ini with bRequireAuthorization off. Players are already signed in through the
 // launcher; the original auth servers (autheast.login.americasarmy.com) are gone, so with it on every joining player
@@ -132,7 +143,7 @@ const setSectionKey=(text,section,key,value)=>{const lines=text.split(/\r?\n/);l
   if(inSec&&new RegExp('^'+key+'=','i').test(lines[i])){lines[i]=key+'='+value;done=true;}}
  if(!done)lines.push('['+section+']',key+'='+value);return lines.join('\r\n');};
 // Server class, in-game admins and the admin-panel control channel (server-control.mjs).
-const control=createServerControl({onIdentity:process.env.AAC_GAME_UI==='1'?((player,who)=>gameUI?.onIdentity(player,who)):null,currentMap:()=>liveMap,getSession:()=>session,log,getName:()=>serverName,serverId:process.env.AAC_SERVER_ID||arg('name',map),map,game,root,here,
+const control=createServerControl({event:(...a)=>events.emit(...a),onIdentity:process.env.AAC_GAME_UI==='1'?((player,who)=>gameUI?.onIdentity(player,who)):null,currentMap:()=>liveMap,getSession:()=>session,log,getName:()=>serverName,serverId:process.env.AAC_SERVER_ID||arg('name',map),map,game,root,here,
  trackerKey:serverKey,launcherBase:(process.env.AAC_TRACKER_URL||'http://127.0.0.1:8767/api/tracker').replace(/\/api\/tracker\/?$/,'')});
 // Ranked match server (AAC_MATCH_ID from matchmaking): password, roster lock, match teams, result report (match-mode.mjs).
 const match=matchModeOn()?createMatchMode({getSession:()=>session,log,broadcast,trackerKey:process.env.AAC_TRACKER_KEY||'',
@@ -230,7 +241,7 @@ try{
  const r=await testEngine(read,undefined,{network,graphicsBackend,readSync,extraHeapMB:Number(process.env.AAC_EXTRA_HEAP_MB||512),map:`${map}?game=${game}${uiOptions}?dedicated`,interactive:true,onLog:line=>{log(line);try{watchLog(line);}catch{}},onMatchLog:(file,bytes)=>killFeed?.onMatchLog(file,bytes),iniOverrides:armyOps?{'ArmyOps.ini':armyOps}:{},
   executionBudgetMs:3600000,executionBudgetNow:()=>{const t=process.cpuUsage();return (t.user+t.system)/1000;}});
  session=r.interactive;if(!session)throw Error('engine did not reach the live loop: '+(r.status||'unknown'));
-}catch(error){console.error('Server failed to start: '+error.message.slice(0,2000));process.exit(1);}
+}catch(error){console.error('Server failed to start: '+error.message.slice(0,2000));LOG.exception('server.start_failed','Server failed to start: '+error.message.slice(0,500),error,{map,game},undefined,'FATAL');process.exit(1);}
 
 const sockets=session.sockets?session.sockets():null;
 log(`server running at ${address}:1716 · sockets ${JSON.stringify(sockets?.sockets?.map(s=>s.type+' '+s.local)||[])}`);
@@ -446,7 +457,7 @@ let next=performance.now(),workSum=0,workMax=0;
 const slowMs=Math.max(0,Number(process.env.AAC_SLOW_FRAME_MS??100)),slow={minute:0,n:0};
 const frame=()=>{if(stopped)return;const now=performance.now();const gap=now-last;const r=session.tick(Math.min(0.1,(now-last)/1000));last=now;ticks++;const tEngine=performance.now();
  if(announcements.length&&r.ok)flushAnnouncements();if(r.ok&&control.pending())control.runQueued();const tCtl=performance.now();if(r.ok)ffa?.tick();if(r.ok)bots?.tick();const tFfa=performance.now();if(r.ok)gameUI?.tick();const tUi=performance.now();if(r.ok)watchPassword(now);
- if(!r.ok){console.error('Server stopped: '+r.error);process.exit(1);}
+ if(!r.ok){console.error('Server stopped: '+r.error);LOG.fatal('server.crash','Server stopped: '+String(r.error).slice(0,500),{error:String(r.error),map:liveMap,players:addressName.size});process.exit(1);}
  const done=performance.now(),work=done-now;workSum+=work;if(work>workMax)workMax=work;
  if(slowMs&&(work>slowMs||gap>frameMs+slowMs)){const m=Math.floor(now/60000);if(m!==slow.minute){slow.minute=m;slow.n=0;}
   if(slow.n++<6)log(`slow frame: ${work.toFixed(0)} ms (engine ${(tEngine-now).toFixed(0)}, control ${(tCtl-tEngine).toFixed(0)}, ffa ${(tFfa-tCtl).toFixed(0)}, ui ${(tUi-tFfa).toFixed(0)}) · gap before ${gap.toFixed(0)} ms · ${addressName.size} player(s)`);}

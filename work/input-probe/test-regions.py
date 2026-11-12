@@ -17,6 +17,7 @@ assert R.kill_events('10.89.0.3',0)==[{'n':1,'killer':'a','victim':'b'}] and R.k
 t=R.mint('Zibi');assert R.verify(t)=='Zibi' and R.verify(t) is None and R.verify('junk') is None
 R.nodes['us']['at']-=REPORT_TTL+1;assert R.servers()==[] and R.status()['us']['live'] is False
 # --- through the launcher backend ----------------------------------------------------------------------------------
+os.environ.setdefault('AAC_LOG_LEVEL','FATAL')  # the backend's request log lines (aaolog.py) would fill the test output
 spec=importlib.util.spec_from_file_location('serve_isolated',HERE/'serve-isolated.py')
 srv=importlib.util.module_from_spec(spec);spec.loader.exec_module(srv)
 srv.Handler.log_message=lambda *a:None

@@ -3,6 +3,7 @@ import importlib.util,json,os,tempfile,threading,urllib.request,urllib.error
 from pathlib import Path
 HERE=Path(__file__).resolve().parent
 os.environ.update(AAC_DATA_DIR=tempfile.mkdtemp(),AAC_OWNER='',AAC_GIF_KEY='',AAC_TRACKER_KEY='identity-test-key')
+os.environ.setdefault('AAC_LOG_LEVEL','FATAL')  # the backend's request log lines (aaolog.py) would fill the test output
 spec=importlib.util.spec_from_file_location('serve_isolated',HERE/'serve-isolated.py')
 srv=importlib.util.module_from_spec(spec);spec.loader.exec_module(srv)
 srv.Handler.log_message=lambda *a:None
@@ -20,6 +21,13 @@ def get(key='identity-test-key'):
 try:
  assert get('wrong')[0]==403
  status,body=get();assert status==200 and body['account']=='SocketPlayer' and body['country']=='PL',body
+ # log correlation (docs/LOGGING.md): the game server learns the account's newest launcher session (X-AAO-Session)
+ assert body['session'] is None and body['accountId'],body
+ token=srv.ACCOUNTS.login('SocketPlayer','haslo1234')
+ def api(session):urllib.request.urlopen(urllib.request.Request(f'http://127.0.0.1:{httpd.server_port}/api/net/status',headers={'Cookie':'aa_session='+token,'X-AAO-Session':session})).read()
+ api('sess-first_12345678');api('not an id');assert get()[1]['session']=='sess-first_12345678'
+ api('sess-second_1234567');assert get()[1]['session']=='sess-second_1234567'
+ srv.LAST_SESSION['SocketPlayer']=('sess-second_1234567',0);assert get()[1]['session'] is None  # a stale session is not handed out
  for invalid in (None,'',123,'pl\n','pol','🇵🇱'):
   srv.ACCOUNTS.find('SocketPlayer')['country']=invalid
   assert get()[1]['country'] is None,invalid
