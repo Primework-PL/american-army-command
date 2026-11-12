@@ -251,7 +251,13 @@ odpisywali jaki masz dokladnie ping ... chcemy zrobic realny system pingow, aby 
 ma w danym momencie". Plan: (1) research only: where the game takes the ping it shows (Engine.u / AGP.u scripts,
 PlayerReplicationInfo.Ping, own vs other players' value), what our scoreboard does (AAOScore `Ping * 4`) and what the
 relay path adds; (2) report + proposal to the owner; no code and no deploy before his OK. Status 20:30: research
-DONE (DEVICE-LOG [PC] 12 Nov 20:30), proposal A / B given, WAITS for the owner's choice.
+DONE (DEVICE-LOG [PC] 12 Nov 20:30), proposal A / B given.
+**Owner ~21:20: "B".** Plan: (1) AAOGameState: the server reads every player's ping once a second (native GETPING of
+his connection) and replicates plain ms (`PingMs[64]`, own small array like Streak); (2) AAOScore: both Ping cells
+show that value for every row, fallback when it is missing = own row `1000 * ExactPing`, others `Ping * 4`;
+(3) build in an own worktree (branch feat/real-ping: the other PC terminals work in the main tree), try on the test
+server with a bot and compare with a network ping from this PC; (4) numbers + picture to the owner, deploy only on
+"wgraj". Status: writing the code.
 Note: commit bb4e165 carries this task's title but by mistake holds the clan-profile entry below (written by the
 other terminal, uncommitted at that moment); content is right, only the message is wrong.
 
