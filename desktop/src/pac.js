@@ -14,6 +14,8 @@ const CODE_EXT=new Set(['.dll','.exe','.asi','.u','.flt']);// executable code or
 const CONTENT_EXT=new Set(['.utx','.usx','.ukx','.uax','.umx','.aao','.int']);
 const LOCAL=new Set(['System/User.ini','System/ArmyOps.ini']);
 const CACHE='aao285-pac-cache.json';
+// the launcher's own swap between two server files (sound-system.js): either library's hash is the right one
+const {ALT}=require('./sound-system');
 
 const run=(cmd,args)=>new Promise(r=>execFile(cmd,args,{windowsHide:true,maxBuffer:16*1024*1024},(e,out)=>r(e?'':String(out))));
 // Machine id: a salted hash of the Windows MachineGuid / macOS platform UUID (the raw id never leaves the machine).
@@ -47,7 +49,7 @@ class Pac{
    const c=cache[rel];let sha=c&&c.size===st.size&&c.mtime===st.mtimeMs?c.sha:null;
    if(!sha){try{sha=await sha256(file);}catch{done++;continue;}}
    next[rel]={size:st.size,mtime:st.mtimeMs,sha};
-   if(sha!==files[rel].sha256)findings.push({kind:'modified',path:rel,size:st.size,sha256:sha});
+   if(sha!==files[rel].sha256&&!(ALT[rel]||[]).some(a=>files[a]&&files[a].sha256===sha))findings.push({kind:'modified',path:rel,size:st.size,sha256:sha});
    done++;if(onProgress&&Date.now()-last>250){last=Date.now();onProgress(done,list.length);}
   }
   try{fs.writeFileSync(cacheFile,JSON.stringify(next));}catch{}

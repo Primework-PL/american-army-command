@@ -1032,7 +1032,7 @@ function refreshOpts(){const hz=Number(window.aao285Desktop?.displayHz||0)||Numb
 function resolutionOpts(){const own=screenRes();const lbl=v=>v.replace('x',' × ')+({'1920x1080':' (Full HD)','2560x1440':' (2K)','3840x2160':' (4K)','3440x1440':' (21:9)','2560x1080':' (21:9)'}[v]||'');
  return [['auto',t('resAuto',{r:autoRes().replace('x',' × ')})],...(own&&!RESOLUTIONS.includes(own)?[[own,t('resolutionScreen',{r:own.replace('x',' × ')})]]:[]),...RESOLUTIONS.map(v=>[v,v==='1024x768'?'resolutionDefault':v===own?t('resolutionScreen',{r:lbl(v)}):lbl(v)]),['ini','from_armyops_ini']];}
 const DEFAULTS={hudOpacity:1,hudAmmo:true,hudWeapon:true,hudGrenades:true,hudHealth:true,hudMedical:true,hudCompass:true,hudRadar:true,hudTimer:true,hudObjectives:true,renderer:'auto',refreshRate:'auto',resolution:'auto',displayMode:'auto',fpsLimit:'auto',textureQuality:'high',brightness:1,contrast:1,gamma:1,
- audioDevice:'',speakerLayout:'stereo',sampleRate:'auto',audioLatency:'balanced',masterVolume:1,effectsVolume:1,musicVolume:1,muteInBackground:true,voiceMode:'off',voiceMic:'',voiceKey:DEFAULT_PTT,
+ audioDevice:'',soundSystem:'classic',soundOutput:'headphones',speakerLayout:'stereo',sampleRate:'auto',audioLatency:'balanced',masterVolume:1,effectsVolume:1,musicVolume:1,muteInBackground:true,voiceMode:'off',voiceMic:'',voiceKey:DEFAULT_PTT,
  mouseSensitivity:3,invertMouse:false,rawMouse:true,lockKeys:true,serverRefresh:'1',fpsBar:true,fpsOverlay:true,menuSkin:'original',networkSpeed:'standard',
  graphicsPreset:'balanced',renderScale:0.7,mobileSetup:false};
 // Phones and tablets (owner 4 Nov): a mobile performance profile and a trimmed Settings panel; desktop is unchanged.
@@ -1068,6 +1068,11 @@ const fix=(d)=>v=>Number(v).toFixed(d),pct=v=>Math.round(v*100)+'%';
 // Windows app (owner, 4 Nov): games run as the original ArmyOps.exe, so Settings show only what that game reads
 // (rows with web:true are browser-engine only and hidden there); the values go into its ini files (nativeSettings).
 const NATIVE_SET=!!(typeof DESKTOP!=='undefined'&&DESKTOP&&DESKTOP.native);
+// Sound system of the original game (owner, 12 Nov 2026; desktop/src/sound-system.js): Classic = the game's own OpenAL
+// library, New = OpenAL Soft. Only in a desktop app that can swap the library (soundSwitch); XP Classic and the browser
+// engine have one system each.
+const SOUND_SWITCH=NATIVE_SET&&!!DESKTOP.soundSwitch;
+Object.assign(EXTRA,{soundSystemLabel:{en:"Sound system",pl:"System dźwięku"},soundSystemHint:{en:"New: positions, 3D sound for headphones and muffling behind walls are computed by the game itself, the same on every sound card. Classic: the game's original sound library, for players who prefer the old sound, for example with Creative X-Fi or Audigy cards. Used at the next game start.",pl:"Nowy: pozycje dźwięków, dźwięk 3D na słuchawki i tłumienie zza ściany liczy sama gra, tak samo na każdej karcie dźwiękowej. Classic: oryginalna biblioteka dźwięku gry, dla graczy, którzy wolą stary dźwięk, na przykład z kartami Creative X-Fi lub Audigy. Działa od następnego uruchomienia gry."},soundClassic:{en:"Classic",pl:"Classic"},soundNew:{en:"New",pl:"Nowy"},soundOutLabel:{en:"Sound output",pl:"Wyjście dźwięku"},soundOutHint:{en:"For the New sound system. Headphones: 3D sound made for headphones. Speakers: plain stereo.",pl:"Dla Nowego systemu dźwięku. Słuchawki: dźwięk 3D przygotowany pod słuchawki. Głośniki: zwykłe stereo."},soundPhones:{en:"Headphones",pl:"Słuchawki"},soundSpeakers:{en:"Speakers",pl:"Głośniki"}});
 Object.assign(EXTRA,{refreshRateLabel:{en:'Refresh rate (Hz)',pl:'Odświeżanie (Hz)'},refreshRateHint:{en:'The screen mode the original game asks for in full screen. Auto keeps the value from ArmyOps.ini.',pl:'Tryb ekranu, o który oryginalna gra prosi na pełnym ekranie. Auto zostawia wartość z ArmyOps.ini.'},refreshAuto:{en:'Auto (as in ArmyOps.ini)',pl:'Auto (jak w ArmyOps.ini)'},
  nativeResLabel:{en:'Game resolution (ArmyOps.exe)',pl:'Rozdzielczość gry (ArmyOps.exe)'},
  nativeResHint:{en:'The original game starts in this resolution, in a window or full screen. "From ArmyOps.ini" keeps what you set in the game itself.',pl:'Oryginalna gra startuje w tej rozdzielczości, w oknie lub na pełnym ekranie. „Z ArmyOps.ini” zostawia to, co ustawisz w samej grze.'},
@@ -1095,6 +1100,8 @@ const SETTINGS_TABS=[
    {k:'gamma',type:'range',label:'gammaLabel',hint:'only_affects_the_game_window_not_your_monitor_se',min:.5,max:2.5,step:.05,fmt:fix(2)}]}]},
  {id:'audio',label:'audio',groups:[
   {h:'device',rows:[
+   ...(SOUND_SWITCH?[{k:'soundSystem',type:'seg',label:'soundSystemLabel',hint:'soundSystemHint',opts:[['classic','soundClassic'],['new','soundNew']]},
+    {k:'soundOutput',type:'seg',label:'soundOutLabel',hint:'soundOutHint',opts:[['headphones','soundPhones'],['speakers','soundSpeakers']]}]:[]),
    ...(CAN_SINK&&!NATIVE_SET?[{k:'audioDevice',type:'device',label:'sound_card',hint:'pick_the_device_the_game_plays_on_the_list_needs',chrome:true}]:[]),
    {k:'speakerLayout',web:true,type:'seg',label:'speaker_layout',hint:'4_0_and_5_1_work_when_the_card_reports_that_many',opts:[['stereo','Stereo'],['hrtf','3d_phones'],['quad','4.0'],['surround51','5.1']]},
    {k:'sampleRate',web:true,type:'select',label:'sample_rate',hint:'change_only_if_you_hear_crackling_or_sound_plays',opts:[['auto','sampleRateAuto'],['44100','44,100 Hz'],['48000','48,000 Hz']]},
@@ -1551,6 +1558,10 @@ function nativeSettings(s){const D=DEFAULTS,set=[],A='ArmyOps.ini',U='User.ini',
  for(const [sec,k,v] of voiceIni(s,s.ini?.['User.ini']))push(U,sec,k,v);push(A,'ALAudio.ALAudioSubsystem','UseVoIP','False');
  // push-to-talk key for the helper (aao285-run.exe --ptt <virtual key>), only in push-to-talk mode
  if(s.voiceMode==='ptt')flags.ptt=vkOf(s.voiceKey);
+ // sound system: the app puts the chosen library in place; the New one gets the game's 3D + EAX mode (in Classic the
+ // player's own values stay)
+ flags.sound=s.soundSystem==='new'?'new':'classic';flags.soundOut=s.soundOutput==='speakers'?'speakers':'headphones';
+ if(flags.sound==='new'){push(A,'ALAudio.ALAudioSubsystem','Use3DSound','True');push(A,'ALAudio.ALAudioSubsystem','UseEAX','True');push(A,'ALAudio.ALAudioSubsystem','CompatibilityMode','False');}
  return {base:s.ini||{},set,flags};}
 // The files as the game left them go to the account (only when they changed), for the next start here or in the browser.
 function iniWinDrv(text){const m=/^\[WinDrv\.WindowsClient\]\s*$([\s\S]*?)(?=^\[|(?![\s\S]))/m.exec(String(text||''));const v=k=>((new RegExp('^'+k+'\\s*=\\s*(.*)$','mi')).exec(m?m[1]:'')||[])[1]?.trim();

@@ -3,7 +3,7 @@
 const {app,BrowserWindow,Menu,ipcMain,dialog,shell,session,nativeTheme,net,screen,globalShortcut}=require('electron');
 const fs=require('fs');const path=require('path');
 const config=require('./config');const {log}=require('./log');const {GameFiles}=require('./game-files');const protocol=require('./protocol');
-const {NativeGame}=require('./native-game');const {ScoreOverlay}=require('./score-overlay');const {MacRuntime}=require('./mac-native');const {Pac}=require('./pac');const {Updates}=require('./updates');
+const {NativeGame}=require('./native-game');const {ScoreOverlay}=require('./score-overlay');const {MacRuntime}=require('./mac-native');const {Pac}=require('./pac');const sound=require('./sound-system');const {Updates}=require('./updates');
 
 const ROOT=path.join(__dirname,'..');const UI=path.join(ROOT,'ui');const ICON=path.join(ROOT,'build','icon.png');
 const BG='#0b0c0e';
@@ -322,7 +322,7 @@ function setupIpc(){
  const fromApp=e=>{if(!win||e.sender!==win.webContents)return false;try{return new URL(e.senderFrame?.url||e.sender.getURL()).origin===APP_ORIGIN&&(!e.senderFrame||e.senderFrame===e.sender.mainFrame);}catch{return false;}};
  ipcMain.handle('desktop:info',()=>({version:app.getVersion(),build:BUILD.build,platform:process.platform,arch:process.arch,
   url:START_URL,fullscreen:!!(win&&win.isFullScreen()),gameFiles:gameFiles.summary(),
-  native:useNative(),nativeState:nativeGame?nativeGame.state:'idle'}));
+  native:useNative(),nativeState:nativeGame?nativeGame.state:'idle',soundModes:sound.modes(gameFiles.dir)}));
  ipcMain.on('desktop:native-sync',e=>{e.returnValue=useNative();});
  ipcMain.handle('desktop:toggle-fullscreen',e=>fromApp(e)?toggleFullscreen():false);
  ipcMain.handle('desktop:set-fullscreen',(e,on)=>{if(fromApp(e)&&win)win.setFullScreen(!!on);return !!on;});
@@ -333,6 +333,8 @@ function setupIpc(){
   const up=updates.required();if(up){updates.offer(up);return {ok:false,error:'update',version:up.version};}
   if(nativeGame.running())return {ok:false,error:'running'};
   if(macRuntime.supported()){const m=await macPrepare();if(m)return m;}
+  // sound system (sound-system.js): the chosen OpenAL library becomes System\DefOpenAL32.dll before the PAC file check
+  let snd={mode:'classic',env:{}};{const fl=o&&o.settings&&o.settings.flags||{};try{snd=sound.apply(gameFiles.dir,fl.sound,fl.soundOut,log);}catch(e){log('sound system',String(e));}}
   // PAC before the game: banned account or machine, then (servers) the game files.
   const st=await pac.status();
   if(st.banned)return {ok:false,error:'pac-banned',code:st.code,reason:st.reason};
@@ -345,7 +347,7 @@ function setupIpc(){
     if(rep.action==='block'||rep.action==='ban'){pacFindings=findings.filter(f=>f.kind==='modified'||f.kind==='extra-code');
      return {ok:false,error:'pac-'+rep.action,code:rep.code,files:pacFindings.slice(0,8).map(f=>f.path)};}}
   }
-  return nativeGame.start({...(o||{}),name:o&&o.name||gate.name});});
+  return nativeGame.start({...(o||{}),name:o&&o.name||gate.name,env:snd.env});});
  // PAC "Repair": the files PAC blocked on are removed (only inside the game folder) and Game Files downloads the
  // originals again; extra code files are simply removed.
  ipcMain.handle('desktop:pac-repair',async e=>{if(!fromApp(e))return false;let n=0;

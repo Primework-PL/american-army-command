@@ -77,7 +77,8 @@ class NativeGame extends EventEmitter{
  running(){return !!this.proc;}
  _set(state,extra={}){this.state=state;const s={state,...(this.info||{}),...extra};
   const {ini,...shown}=extra;this.log('native game:',state,JSON.stringify(shown));this.emit('state',s);}
- async start({kind,host,port,password,map,name,label,settings}){
+ // env: extra environment for the game (sound-system.js: ALSOFT_CONF); not passed through the Mac runner
+ async start({kind,host,port,password,map,name,label,settings,env}){
   if(this.proc||this.starting)return {ok:false,error:'running'};
   if(!this.available())return {ok:false,error:'unavailable'};
   if(!NAME_RE.test(String(name||'')))return {ok:false,error:'name'};
@@ -97,7 +98,7 @@ class NativeGame extends EventEmitter{
   this.log('native game: start',kind,kind==='server'?`${host}:${port}`:map);
   const pttVk=Number(settings&&settings.flags&&settings.flags.ptt)|0,ptt=pttVk>0&&pttVk<256&&this.helperHasPtt();
   this.levelPipe=ptt&&this.helperHasLevel();this._lastLvl=-1;
-  const opts={cwd:this.system,windowsHide:true,stdio:[this.levelPipe?'pipe':'ignore','pipe','pipe']};this.crashed=false;
+  const opts={cwd:this.system,windowsHide:true,stdio:[this.levelPipe?'pipe':'ignore','pipe','pipe'],...(env&&Object.keys(env).length&&!this.runner?{env:{...process.env,...env}}:{})};this.crashed=false;
   // Deathmatch / FFA servers (name with "Deathmatch" or "FFA"): aao285-run.exe --ffa makes every other player an enemy
   // --borderless: the launcher's display mode "Borderless" (settings.flags.borderless; owner 6 Nov 2026, OWNER-TASKS 34)
   const helperArgs=[this.system,...(kind==='server'&&/deathmatch|\bffa\b/i.test(String(label||''))?['--ffa']:[]),...(settings&&settings.flags&&settings.flags.borderless?['--borderless']:[]),

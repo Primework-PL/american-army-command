@@ -13,6 +13,9 @@ const INDEX='aao285-install.json';const CHUNK=8*1024*1024;const PARALLEL=8;const
 // native start: the player name). Kept as they are by Check files and the startup check, never downloaded again.
 // the player's own ini files: rewritten by the game and the launcher, never checked against the server or re-downloaded
 const LOCAL_CONFIG=new Set(['System/User.ini','System/ArmyOps.ini']);
+// Files the launcher swaps between server copies (sound-system.js: System/DefOpenAL32.dll is the classic or the new
+// sound library): installed while the file on disk has the size of one of those copies.
+const {ALT}=require('./sound-system');
 
 class GameFiles extends EventEmitter{
  constructor({dir,origin,fetch,preloadDir,log}){
@@ -58,7 +61,8 @@ class GameFiles extends EventEmitter{
   if(!unchecked&&!this.checked.has(rel))return null;
   if(this.sizes&&this.sizes[rel]!==undefined&&this.sizes[rel]!==e.size)return null;
   const file=this.safePath(rel);if(!file)return null;
-  try{if(fs.statSync(file).size!==e.size)return null;}catch{return null;}
+  let size;try{size=fs.statSync(file).size;}catch{return null;}
+  if(size!==e.size){if(this.sizes&&(ALT[rel]||[]).some(a=>this.sizes[a]===size))return {file,size,etag:''};return null;}
   return {file,size:e.size,etag:e.etag||''};
  }
  // ---------- packs ----------

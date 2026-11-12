@@ -35,7 +35,11 @@ contextBridge.exposeInMainWorld('aao285Desktop',{
    Object.fromEntries(['ArmyOps.ini','User.ini'].filter(n=>typeof o.settings.base[n]==='string').map(n=>[n,o.settings.base[n].slice(0,512*1024)])):{},
    set:Array.isArray(o.settings.set)?o.settings.set.slice(0,64).map(s=>({file:String(s.file),section:String(s.section),key:String(s.key),value:String(s.value)})):[],
    // borderless display mode (was dropped here: --borderless never reached the helper) and the push-to-talk virtual key
-   flags:{borderless:!!o.settings.flags?.borderless,ptt:Math.max(0,Math.min(255,Number(o.settings.flags?.ptt)|0))}}:null}:{}),
+   // sound system (sound-system.js): 'classic' | 'new', output 'headphones' | 'speakers'
+   flags:{borderless:!!o.settings.flags?.borderless,ptt:Math.max(0,Math.min(255,Number(o.settings.flags?.ptt)|0)),
+    sound:o.settings.flags?.sound==='new'?'new':'classic',soundOut:o.settings.flags?.soundOut==='speakers'?'speakers':'headphones'}}:null}:{}),
+ // this app can switch the sound system (Settings > Audio shows the choice)
+ soundSwitch:true,
  // own mic level 0-100 while you talk (voice.mjs) -> the in-game radio card's level bar (aao285-run.exe --mic-level)
  micLevel:v=>ipcRenderer.send('desktop:mic-level',Math.max(0,Math.min(100,Number(v)|0))),
  closeNative:()=>ipcRenderer.invoke('desktop:close-native'),
