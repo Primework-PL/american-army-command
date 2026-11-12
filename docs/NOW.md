@@ -277,6 +277,10 @@ the game drives EAX reverb on it, no crash, original files restored (DEVICE-LOG 
 LISTENED yet. Owner meanwhile: no fuss with a choice, XP = original, every later Windows = OpenAL Soft; done on the
 branch (b1920bf): New is the default, Classic stays in Settings as the way back. Waits for the owner: listen once
 (he must hear it himself), then "wgraj" (game-root files, backend restart at 0 players, desktop release).
+~23:35 owner: "wgraj". Plan: (1) feat/sound-modes onto main; (2) VDS game root: System/SoundNew/soft_oal.dll +
+System/SoundClassic/DefOpenAL32.dll, files-extra.json, pac_manifest.py (backup first); (3) accounts.py with md5 check +
+backup, tests on the VDS, aac-safe-restart aac-launcher --wait; (4) launcher.js + i18n (md5 check against the commits);
+(5) Windows desktop release with sound-system.js (build, update test, upload, latest.json). Status: step 1.
 
 **12 Nov 21:05 (owner, in CURSOR): take the PC work over from the VS Code terminals into Cursor.** "przez przypadek
 odpalilem visual studio ... wszystkie prace, ktore sa obecnie wykonywane na Visual Studio, zebysmy mogli je przejac
