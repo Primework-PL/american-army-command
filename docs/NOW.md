@@ -235,6 +235,16 @@ ranking clan column) - PC please check.
 
 ## PC
 
+**13 Nov ~01:00 (owner): TRACKER tab inside the in-game menu.** "wbudowany profil trackera z lista rankingowa i
+przegladaniem wszystkich profili tak jak w oryginale ale dopasowane pod obecny design ... nowa zakladka TRACKER w
+zlotym przycisku na koncu zaraz po HELP ... wbudowany live ranking system polaczony z naszym trackerem".
+Plan: (1) find how a tab can be added to the game's own tab bar and what the tracker API gives (top list, profile);
+(2) data path for BOTH clients (browser and ArmyOps.exe): the game server asks the backend's tracker and hands the
+rows to the menu (replicated state for the top list, a request from the menu for a page / a profile); (3) the tab:
+gold TRACKER button after HELP, ranking table (place, rank, flag, name, honor, score, K/D ...), search / pages, a
+player's profile (jacket numbers) on click, back; in the 1:1 frames; (4) pictures for the owner, deploy on his word.
+Status: reading (tab control, tracker API, replication).
+
 **12 Nov ~22:35 (owner): matchmaking in the launcher / site.** "popraw URLa, bo w tej chwili URL to jest ranked,
 a nie matchmaking ... w recent ranked matches jest historia pojedynkow, natomiast nie da sie wejsc w szczegoly ...
 strona indywidualnego pojedynku: jaka mapa, kto wygral, ile rund, po jakiej stronie ... zrob research jak Esplay /
