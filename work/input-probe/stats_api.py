@@ -238,8 +238,10 @@ class Stats:
                 'multi3':n(t,'multi3'),'multi5':n(t,'multi5'),'multi10':n(t,'multi10'),
                 'podiums':sum(1 for m in f.get('matches') or [] if m.get('place') and m['place']<=3),'maps':maps,'recent':matches}
 
-    def ranking(self,tab='players',period='all',country='',map_name='',q='',page=1,me=None,now=None):
+    def ranking(self,tab='players',period='all',country='',map_name='',q='',page=1,me=None,now=None,per=None):
         now=now or time.time()
+        # per: rows per page for the game menu's Tracker tab (16); the site keeps PER_PAGE
+        PER_PAGE=max(5,min(50,int(per))) if per else globals()['PER_PAGE']
         if period not in PERIOD_DAYS:raise StatsError(400,'Unknown period')
         days=PERIOD_DAYS[period];rows=self._ranked(days,map_name or None,now)
         everyone=self._ranked(now=now)
@@ -319,7 +321,11 @@ class Stats:
                 return 200,{**self.clan_tracker.tracker(q.get('period','all'),q.get('country',''),q.get('map',''),q.get('q',''),int(q.get('page','1') or 1),q.get('sort','score'),q.get('order','desc')),
                             'maps':sorted({m for u in self._users() for m in (self._rec(u) or {}).get('maps',{})})}
             if len(parts)==1 and parts[0] in ('tracker','ranking'):   # /api/stats/ranking is the old name
-                return 200,self.ranking(q.get('tab','players'),q.get('period','all'),q.get('country',''),q.get('map',''),q.get('q',''),int(q.get('page','1') or 1),me)
+                # me=<name>: a game server marks its player's row (the place is public anyway); a session wins
+                if not me and q.get('me'):
+                    try:me=self._user(q['me'])
+                    except StatsError:me=None
+                return 200,self.ranking(q.get('tab','players'),q.get('period','all'),q.get('country',''),q.get('map',''),q.get('q',''),int(q.get('page','1') or 1),me,per=q.get('per') or None)
             raise StatsError(404,'Unknown stats address')
         except StatsError as e:return e.status,{'error':str(e)}
         except ValueError as e:return 400,{'error':str(e)}

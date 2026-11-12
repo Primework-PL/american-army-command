@@ -26,6 +26,7 @@ var bool bJoined;          // Team tab: "Joined" state of a Join button (gold, d
 var Object TeamOwner;      // Team tab: AAOScore draws the band's header strip, roster and status (TeamBand = team + 1)
 var int TeamBand;
 var int InfoPage;          // Map / Server info / Match stats / Help: AAOScore draws the page (1 info, 2 map, 3 stats, 4 help)
+var bool bGoldTab;         // the TRACKER tab: the tab bevel in gold, dark caption
 var bool bGoldOutline;     // Team tab: the panel of your own team gets a gold outline
 // Skin 1 scale, set by AAOScore.SetupScale every frame (px per rem; narrow width / short height breakpoints)
 var float RootU;
@@ -88,6 +89,7 @@ function bool DrawSurface(Canvas C, eMenuState MenuState, float Left, float Top,
            GetEnum(enum'XInterface.GUI.eMenuState',MenuState) == 'MSAT_Pressed') Palette = 15;
   // tabs: square bevels glued together (design_8)
   if (TabControl != None) { if (Palette == 16) Palette = 25; else if (Palette == 15) Palette = 24; else Palette = 23; }
+  if (TabControl != None && bGoldTab) Palette += 9;
   class'AAOChrome'.static.Draw(C,Palette,Left,Top,Width,Height);
   return true;
  }
@@ -220,6 +222,7 @@ function bool DrawCaptionA(Canvas C, eMenuState MenuState, float Left, float Top
  if (bExitAction) Ink = class'Canvas'.static.MakeColor(232,112,95,255);
  if (bFavorite && Text == "IN FAVORITES") { Ink = class'Canvas'.static.MakeColor(111,135,107,255); bOff = false; }
  if (bJoined) { Ink = class'Canvas'.static.MakeColor(217,177,52,255); bOff = false; }
+ if (bGoldTab) { Ink = class'Canvas'.static.MakeColor(28,22,6,255); if (bOn) Ink = class'Canvas'.static.MakeColor(12,9,2,255); }
  if (bOff) Ink.A = 100;
  if (TabButton != None && class'AAOMenuStyle'.default.bDeathmatch && Text == "TEAM") Text = "JOIN";
  class'AAOType'.default.Scale = U / 19.2 * Mul;

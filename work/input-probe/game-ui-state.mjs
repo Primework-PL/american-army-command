@@ -18,6 +18,8 @@ export function createGameUIState({getSession,levelObject,log=()=>{},freeForAll=
    const tier={staff:1,vip:2,veteran:3}[who?.tier]||0;
    countries.set(pri,{id,tracker,ranked,tier,code:/^[A-Z]{2}$/.test(code)?code:'',account:typeof who?.account==='string'?who.account.slice(0,64):''});
   },
+  // Tracker tab (game-tracker.mjs): the signed-in account of the player with this PlayerID, '' when not signed in
+  accountOf(id){for(const e of countries.values())if(e.id===id)return e.account||'';return '';},
   setInfo(rows){info=(rows||[]).slice(0,12).map(r=>String(r).slice(0,120));},
   setTalking(names){talking=(names||[]).map(n=>String(n).toLowerCase()).slice(0,16);},
   onKill(event){if(freeForAll){const k=String(event.killer||'').toLowerCase(),v=String(event.victim||'').toLowerCase();

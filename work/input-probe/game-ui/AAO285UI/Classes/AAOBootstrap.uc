@@ -29,7 +29,22 @@ function Mutate(string MutateString, PlayerController Sender)
   Log("AACCmd " $ Sender.PlayerReplicationInfo.PlayerName $ " :: " $ Left(S, 60));
   return;
  }
+ // Tracker tab (AAOTrackerLink): "trk <n> l <page> <period> <search>" / "trk <n> p <name>"; the answer goes to
+ // this player's own line, nothing is written to the log
+ if (Sender != None && Sender.PlayerReplicationInfo != None && Left(U, 4) == "TRK " && InStr(S, Chr(10)) < 0 && InStr(S, Chr(13)) < 0)
+ {
+  TrackerAsk(Sender, Mid(S, 4));
+  return;
+ }
  Super.Mutate(MutateString, Sender);
+}
+function TrackerAsk(PlayerController Sender, string S)
+{
+ local AAOTrackerLink L, Mine;
+ foreach DynamicActors(class'AAOTrackerLink', L)
+  if (L.Owner == Sender) { Mine = L; break; }
+ if (Mine == None) Mine = Spawn(class'AAOTrackerLink', Sender);
+ if (Mine != None) Mine.Ask(S);
 }
 
 defaultproperties

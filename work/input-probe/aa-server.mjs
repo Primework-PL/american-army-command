@@ -24,6 +24,7 @@ import {createRoundStats} from './round-stats.mjs';
 import {createFFA,ffaOn} from './ffa-mode.mjs';
 import {createBots,botsOn} from './bots.mjs';
 import {createGameUIState} from './game-ui-state.mjs';
+import {createGameTracker} from './game-tracker.mjs';
 import {serverLogger} from './aaolog-node.mjs';
 import {createServerEvents} from './server-events.mjs';
 
@@ -178,6 +179,11 @@ if(mapVote)log('map vote on (maplist / votemap / yes)');
 // every player chat line from the game's own chat log.
 // AAC_KILL_FEED=0 turns the kill events off (the chat line stays).
 const gameUI=process.env.AAC_GAME_UI==='1'?createGameUIState({getSession:()=>session,levelObject:o=>levelObject(o)/* shared filter below: Entry, defaults, destroyed actors */,log,freeForAll:process.env.AAC_FFA==='1',coop:serverKind==='coop'}):null;
+// Tracker tab of the game menu (owner, 13 Nov 2026): players' questions (AAOTrackerLink) answered from the launcher
+// backend's public tracker (game-tracker.mjs). AAC_GAME_TRACKER=0 turns it off.
+const gameTracker=gameUI&&process.env.AAC_GAME_TRACKER!=='0'?(()=>{const base=(process.env.AAC_TRACKER_URL||'http://127.0.0.1:8767/api/tracker').replace(/\/api\/tracker\/?$/,'');
+ return createGameTracker({getSession:()=>session,levelObject:o=>levelObject(o),log,accountOf:id=>gameUI.accountOf(id),
+  fetchJson:async path=>{const r=await fetch(base+path,{signal:AbortSignal.timeout(4000)});if(!r.ok)throw Object.assign(new Error('tracker '+r.status),{status:r.status});return r.json();}});})():null;
 // Team voice (owner, 8 Nov 2026): who talks on this server, from the launcher backend (every client reports its own
 // push-to-talk there), into AAOGameState.SpeakIds so the original ArmyOps.exe shows the speaker and the radio card too.
 if(gameUI&&serverKey){const base=(process.env.AAC_TRACKER_URL||'http://127.0.0.1:8767/api/tracker').replace(/\/api\/tracker\/?$/,'');let busy=false;
@@ -473,7 +479,7 @@ let next=performance.now(),workSum=0,workMax=0;
 // (time spent in our interval jobs or the event loop), at most 6 lines a minute.
 const slowMs=Math.max(0,Number(process.env.AAC_SLOW_FRAME_MS??100)),slow={minute:0,n:0};
 const frame=()=>{if(stopped)return;const now=performance.now();const gap=now-last;const r=session.tick(Math.min(0.1,(now-last)/1000));last=now;ticks++;const tEngine=performance.now();
- if(announcements.length&&r.ok)flushAnnouncements();if(r.ok&&control.pending())control.runQueued();const tCtl=performance.now();if(r.ok)ffa?.tick();if(r.ok)bots?.tick();const tFfa=performance.now();if(r.ok)gameUI?.tick();const tUi=performance.now();if(r.ok)watchPassword(now);
+ if(announcements.length&&r.ok)flushAnnouncements();if(r.ok&&control.pending())control.runQueued();const tCtl=performance.now();if(r.ok)ffa?.tick();if(r.ok)bots?.tick();const tFfa=performance.now();if(r.ok)gameUI?.tick();if(r.ok)gameTracker?.tick();const tUi=performance.now();if(r.ok)watchPassword(now);
  if(!r.ok){console.error('Server stopped: '+r.error);LOG.fatal('server.crash','Server stopped: '+String(r.error).slice(0,500),{error:String(r.error),map:liveMap,players:addressName.size});process.exit(1);}
  const done=performance.now(),work=done-now;workSum+=work;if(work>workMax)workMax=work;
  if(slowMs&&(work>slowMs||gap>frameMs+slowMs)){const m=Math.floor(now/60000);if(m!==slow.minute){slow.minute=m;slow.n=0;}

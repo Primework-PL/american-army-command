@@ -11,6 +11,10 @@ assert p['serviceNo']=='AAC-000001' and p['nameHistory'][0]['current'] and p['co
 # every account is listed from registration on, with zeros (owner, 6 Nov 2026); a period or map filter lists only tracked ones
 r=st.ranking();assert [x['name'] for x in r['rows']]==['Konrad','Kowal','Sierra_7'] and all(x['kills']==0 and x['seconds']==0 for x in r['rows']) and r['totals']=={'players':3,'kills':0} and r['pages']==1 and r['me'] is None
 assert st.ranking(period='7d')['rows']==[] and st.ranking(map_name='Bridge')['rows']==[]
+# Game menu Tracker tab (13 Nov 2026): its own page size and the asking player's row by name (no session)
+_s,_b=st.handle('/api/stats/tracker','per=5&me=Konrad');assert _s==200 and _b['perPage']==5 and _b['me'] and _b['me']['name']=='Konrad' and _b['me']['position']>=1
+_s,_b=st.handle('/api/stats/tracker','me=NoSuchSoldier');assert _s==200 and _b['me'] is None and _b['perPage']==25
+_s,_b=st.handle('/api/stats/tracker','per=9999');assert _b['perPage']==50
 rk=st.ranking('ranks');assert len(rk['rows'])==13 and sum(x['players'] for x in rk['rows'])==3
 assert st.ranking('clans')['rows']==[]
 assert st.handle('/api/stats/clan/AAC')[0]==404 and st.handle('/api/stats/player/nobody')[0]==404 and st.handle('/api/stats/ranking','period=1y')[0]==400

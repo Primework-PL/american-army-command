@@ -80,6 +80,18 @@ var AAOGameState SharedState;
 var AAGameMenu_TeamSelect TeamPage;
 // Server info hit boxes (links, buttons), rebuilt every frame by DrawServerInfoA
 var float HitL[16], HitT[16], HitR[16], HitB[16];
+// Tracker tab (see EnsureTrackerTab): the panel, this player's line, the last question / shown answer, the view
+var AAOTrackerTab TrackerTab;
+var AAGameMenu TrackerTabPage;
+var AAOTrackerLink TrkLink;
+var int TrkAsk, TrkShown, TrkShownView, TrkView, TrkPage, TrkPeriod, TrkTries;
+var string TrkHead, TrkRow[18], TrkRowName[18], TrkQ, TrkName;
+var float TrkSendAt, TrkAskedAt, TrkNextLive;
+var bool bTrkWaiting;
+var float THitL[48], THitT[48], THitR[48], THitB[48];
+var int THitAct[48], THitN;
+var float TrkSearchL, TrkSearchT, TrkSearchW, TrkSearchH;
+var string TrkPeriodName[3], TrkColName[10];
 var int HitAct[16], HitN;
 var bool bBrowserHost;
 var bool bTeamDMHidden, bWeaponDMHidden;
@@ -1569,6 +1581,7 @@ function bool DrawFooterSurface(Canvas C)
   DrawFooterA(C, StyledPage.i_MidGamePanel.ActualLeft(), StyledPage.i_MidGamePanel.ActualTop(), StyledPage.i_MidGamePanel.ActualWidth(), StyledPage.i_MidGamePanel.ActualHeight());
   UpdateTeamPage();
   UpdateInfoPages();
+  EnsureTrackerTab();
   C.Style = SavedStyle; C.DrawColor = SavedColor; C.ColorModulate = SavedModulate;
   return true;
  }
@@ -3437,6 +3450,515 @@ function DrawRankTex(Canvas C, int R, float X, float Y, float S)
  C.SetPos(X, Y); C.DrawTile(RankBlend[R], S, S, 0, 0, Icon.USize, Icon.VSize);
 }
 
+// ---- TRACKER tab (owner 13 Nov 2026: "wbudowany profil trackera z lista rankingowa i przegladaniem wszystkich profili
+// ... nowa zakladka TRACKER w zlotym przycisku na koncu zaraz po HELP ... live ranking polaczony z naszym trackerem") ----
+// The tab is added to the menu's own tab bar after the stock ones (EnsureTrackerTab); its panel (AAOTrackerTab) passes
+// the draw and the clicks here. Data: the menu asks through "mutate aao trk <n> ..." (AAOBootstrap -> AAOTrackerLink),
+// the game server answers from the launcher backend's tracker into this player's AAOTrackerLink (game-tracker.mjs).
+// Ranking: "L|page|pages|count|players|kills|myPlace|myPage" + rows "place|name|country|honor|score|kills|deaths|
+// hours|state|clan"; profile: "P|name|country|honor|percent|state|clan|service no|vip|world|country place|joined|last
+// seen|rank" + rows "S|..." totals, "C|..." combat, "M|..." maps, "G|..." last matches; "E|text" = no answer.
+function EnsureTrackerTab()
+{
+ local int I;
+ local AAOMenuStyle S;
+ local GUITabControl TC;
+ if (StyledPage == None || StyledPage.c_Tabs == None || Skin != 1) return;
+ TC = StyledPage.c_Tabs;
+ if (TrackerTab != None)
+ {
+  for (I = 0; I < TC.TabStack.Length; I++) if (TC.TabStack[I].MyPanel == TrackerTab) return;
+  TrackerTab = None;
+ }
+ for (I = 0; I < TC.TabStack.Length; I++)
+  if (AAOTrackerTab(TC.TabStack[I].MyPanel) != None) { TrackerTab = AAOTrackerTab(TC.TabStack[I].MyPanel); TrackerTab.Score = self; return; }
+ if (TC.TabStack.Length == 0 || TrackerTabPage == StyledPage) return;
+ TrackerTabPage = StyledPage;   // one try per menu page
+ TrackerTab = AAOTrackerTab(TC.AddTab("Tracker", "AAO285UI.AAOTrackerTab",, "Tracker: live ranking and player profiles."));
+ if (TrackerTab == None) { Log("AAO tracker: tab not added"); return; }
+ TrackerTab.Score = self;
+ I = TC.TabStack.Length - 1;
+ S = new class'AAOMenuStyle';
+ S.Skin = Skin; S.Role = 1; S.bGoldTab = true;
+ S.Configure(Controller);
+ S.TabControl = TC; S.TabButton = TC.TabStack[I];
+ TC.TabStack[I].Style = S;
+ TabFontBucket = -1;
+ Log("AAO tracker: tab added");
+}
+function float TrkNow()
+{
+ if (PlayerOwner() == None || PlayerOwner().Level == None) return 0;
+ return PlayerOwner().Level.TimeSeconds;
+}
+function int TrkSplit(string S, out string V[16])
+{
+ local int N, P;
+ for (N = 0; N < 16; N++) V[N] = "";
+ N = 0;
+ while (N < 16)
+ {
+  P = InStr(S, "|");
+  if (P < 0) { V[N] = S; N++; break; }
+  V[N] = Left(S, P); S = Mid(S, P + 1); N++;
+ }
+ return N;
+}
+// 12345 -> "12,345"
+function string Thou(int N)
+{
+ local string S, R;
+ local bool bNeg;
+ if (N < 0) { bNeg = true; N = -N; }
+ S = string(N); R = "";
+ while (Len(S) > 3) { R = "," $ Right(S, 3) $ R; S = Left(S, Len(S) - 3); }
+ R = S $ R;
+ if (bNeg) R = "-" $ R;
+ return R;
+}
+function TrkRequest(optional float Delay)
+{
+ local float T;
+ T = TrkNow() + Delay;
+ if (TrkAskedAt > 0 && T < TrkAskedAt + 0.35 && TrkNow() >= TrkAskedAt) T = TrkAskedAt + 0.35;
+ TrkSendAt = T;
+ bTrkWaiting = true;
+}
+function TrkSend()
+{
+ local string S;
+ if (PlayerOwner() == None) return;
+ if (TrkAsk <= 0) TrkAsk = 1 + Rand(20000);
+ TrkAsk++;
+ if (TrkView == 1) S = "p " $ TrkName;
+ else S = "l " $ TrkPage $ " " $ TrkPeriod $ " " $ TrkQ;
+ PlayerOwner().Mutate("aao trk " $ TrkAsk $ " " $ S);
+ TrkAskedAt = TrkNow();
+ TrkSendAt = 0;
+}
+// questions out, complete answers in (once a frame while the tab is drawn)
+function TrkPump()
+{
+ local AAOTrackerLink L;
+ local int I;
+ local float Now;
+ Now = TrkNow();
+ if (TrkAskedAt > Now + 1) { TrkAskedAt = 0; TrkNextLive = 0; }   // a new map: the level clock started again
+ if (TrkAsk == 0 && TrkSendAt == 0) { TrkPage = 1; TrkRequest(); }
+ if (TrkSendAt > 0 && Now >= TrkSendAt) TrkSend();
+ if (TrkLink == None && PlayerOwner() != None)
+  foreach PlayerOwner().DynamicActors(class'AAOTrackerLink', L) { TrkLink = L; break; }
+ if (TrkLink != None && TrkAsk > 0 && TrkLink.Serial == TrkAsk && TrkShown != TrkAsk)
+ {
+  TrkHead = TrkLink.Head;
+  for (I = 0; I < 18; I++) TrkRow[I] = TrkLink.Rows[I];
+  TrkShown = TrkAsk;
+  TrkShownView = TrkView;
+  bTrkWaiting = false;
+  TrkNextLive = Now + 20;
+ }
+ // live: the same question again every 20 seconds while the tab is open
+ if (!bTrkWaiting && TrkSendAt == 0 && TrkNextLive > 0 && Now >= TrkNextLive) { TrkNextLive = 0; TrkRequest(); }
+ // no answer for 8 seconds: ask again (a lost question, a server that was busy)
+ if (bTrkWaiting && TrkSendAt == 0 && TrkAskedAt > 0 && Now - TrkAskedAt > 8) { TrkTries++; if (TrkTries < 4) TrkRequest(); else bTrkWaiting = false; }
+}
+function TrkHit(float L, float T, float W, float H, int Act)
+{
+ if (THitN >= 48) return;
+ THitL[THitN] = L; THitT[THitN] = T; THitR[THitN] = L + W; THitB[THitN] = T + H; THitAct[THitN] = Act; THitN++;
+}
+function bool TrkOver(float L, float T, float W, float H)
+{
+ return Controller != None && Controller.MouseX >= L && Controller.MouseX <= L + W && Controller.MouseY >= T && Controller.MouseY <= T + H;
+}
+// Kind 0 green, 1 chosen (gold), 2 disabled, 3 gold action
+function float TrkBtn(Canvas C, float X, float Y, float H, string Label, int Kind, int Act, optional float FixedW)
+{
+ local float W, TW;
+ local int Pal;
+ local color Ink;
+ Label = Caps(Label);
+ TW = WA(Label, 27, 0.82, 0.1);
+ W = TW + RM(1.5);
+ if (FixedW > 0) W = FixedW;
+ Pal = 23; Ink = RGBA(214,230,204,255);
+ if (Kind != 2 && TrkOver(X, Y, W, H)) Pal = 24;
+ if (Kind == 1) { Pal = 25; Ink = cGold; }
+ if (Kind == 2) Ink = RGBA(143,169,136,120);
+ if (Kind == 3) { Pal = 32; if (TrkOver(X, Y, W, H)) Pal = 33; Ink = RGBA(24,18,4,255); }
+ class'AAOChrome'.static.Draw(C, Pal, X, Y, W, H);
+ DAC(C, Label, X + (W - TW) / 2, Y, H, 27, Ink, 0.82, 0.1);
+ if (Act > 0 && Kind != 2) TrkHit(X, Y, W, H, Act);
+ return W;
+}
+function TrkStatus(Canvas C, int St, float X, float Y, float H, optional bool bRight)
+{
+ local string S;
+ local color Ink;
+ local float W, D;
+ S = "OFFLINE"; Ink = RGBA(143,169,136,150);
+ if (St == 1) { S = "ONLINE"; Ink = RGBA(163,191,107,255); }
+ if (St == 2) { S = "IN GAME"; Ink = cGold; }
+ D = RM(0.45);
+ W = WA(S, 22, 0.95, 0.1) + D + RM(0.4);
+ if (bRight) X -= W;
+ SolidA(C, X, Y + (H - D) / 2, D, D, Ink);
+ DAC(C, S, X + D + RM(0.4), Y, H, 22, Ink, 0.95, 0.1);
+}
+function TrkMessage(Canvas C, float X, float Y, float W, float H)
+{
+ local string S, V[16];
+ TrkSplit(TrkHead, V);
+ if (V[0] == "E") S = V[1];
+ else if (bTrkWaiting && TrkNow() - TrkAskedAt < 3) S = "Loading the tracker...";
+ else if (bTrkWaiting) S = "Waiting for the tracker...";
+ else if (TrkShown == 0) S = "The tracker does not answer on this server.";
+ else return;
+ DAC(C, S, X + (W - WA(S, 23, 1.1)) / 2, Y, H, 23, RGBA(207,220,198,255), 1.1);
+}
+function bool DrawTrackerTab(Canvas C, AAOTrackerTab P)
+{
+ local float X, Y, W, H;
+ local byte OldStyle;
+ local color OldColor;
+ local Plane OldModulate;
+ if (Skin != 1) return false;
+ SetupScale(C);
+ CanvasRef = C;
+ OldStyle = C.Style; OldColor = C.DrawColor; OldModulate = C.ColorModulate;
+ C.ColorModulate.X = 1; C.ColorModulate.Y = 1; C.ColorModulate.Z = 1; C.ColorModulate.W = 1; C.Style = 1;
+ X = RM(0.75); W = C.SizeX - 2 * RM(0.75); Y = FrameTopA(); H = FrameBottomA() - Y;
+ if (H < RM(12)) { Y = P.ActualTop(); H = P.ActualHeight(); }
+ class'AAOChrome'.static.Draw(C, 18, X, Y, W, H);
+ X += RM(0.6); W -= RM(1.2); Y += RM(0.6); H -= RM(1.2);
+ TrkPump();
+ THitN = 0;
+ TrkSearchW = 0;
+ if (TrkView == 1) DrawTrkProfile(C, X, Y, W, H);
+ else DrawTrkList(C, X, Y, W, H);
+ // the native search box sits where the list drew its field
+ if (P.Search != None && P.ActualWidth() > 0 && P.ActualHeight() > 0)
+ {
+  if (TrkSearchW > 0)
+  {
+   P.Search.bBoundToParent = true; P.Search.bScaleToParent = true;
+   P.Search.WinLeft = (TrkSearchL - P.ActualLeft()) / P.ActualWidth(); P.Search.WinTop = (TrkSearchT - P.ActualTop()) / P.ActualHeight();
+   P.Search.WinWidth = TrkSearchW / P.ActualWidth(); P.Search.WinHeight = TrkSearchH / P.ActualHeight();
+   P.Search.bVisible = true; P.Search.bAcceptsInput = true;
+  }
+  else { P.Search.bVisible = false; P.Search.bAcceptsInput = false; }
+ }
+ C.Style = OldStyle; C.DrawColor = OldColor; C.ColorModulate = OldModulate;
+ return true;
+}
+function DrawTrkList(Canvas C, float X, float Y, float W, float H)
+{
+ local string V[16], R[16], S;
+ local int I, N, Pages, Count, MePos, Place, Honor, K, D, St;
+ local float TY, BH, BX, RX, RH, HH, IX, IW, CX[10], CW[10], NameX, NameW, PX;
+ local color Ink;
+ local bool bList, bMine, bOver;
+ class'AAOChrome'.static.Draw(C, 19, X, Y, W, H);
+ TrkSplit(TrkHead, V);
+ bList = V[0] == "L" && TrkShownView == 0;
+ S = "";
+ if (bList) { Pages = Max(1, int(V[2])); Count = int(V[3]); MePos = int(V[6]); S = Thou(int(V[4])) $ " SOLDIERS    " $ Thou(int(V[5])) $ " KILLS"; }
+ TY = Y + StripA(C, X, Y, W, "Tracker", "Live ranking", S, cGold);
+ // tool row: period, search, my place, pages
+ BH = RM(1.7); if (bH820) BH = RM(1.5);
+ TY += RM(0.55);
+ BX = X + RM(0.9);
+ for (I = 0; I < 3; I++)
+ {
+  K = 0; if (I == TrkPeriod) K = 1;
+  BX += TrkBtn(C, BX, TY, BH, TrkPeriodName[I], K, 10 + I) + 1;
+ }
+ BX += RM(1.2);
+ DAC(C, "SEARCH", BX, TY, BH, 22, RGBA(143,169,136,255), 0.95, 0.1);
+ BX += WA("SEARCH", 22, 0.95, 0.1) + RM(0.6);
+ TrkSearchL = BX; TrkSearchT = TY; TrkSearchW = RM(12); TrkSearchH = BH;
+ if (bW1100) TrkSearchW = RM(8);
+ BX += TrkSearchW + RM(0.6);
+ if (TrkQ != "") BX += TrkBtn(C, BX, TY, BH, "Clear", 0, 23) + RM(0.6);
+ RX = X + W - RM(0.9);
+ if (bList)
+ {
+  K = 0; if (TrkPage >= Pages) K = 2;
+  IW = WA("NEXT", 27, 0.82, 0.1) + RM(1.5);
+  RX -= IW; TrkBtn(C, RX, TY, BH, "Next", K, 22, IW);
+  S = "PAGE " $ int(V[1]) $ " / " $ Pages;
+  RX -= WA(S, 22, 1.0, 0.1) + RM(0.9);
+  DAC(C, S, RX, TY, BH, 22, RGBA(219,230,211,255), 1.0, 0.1);
+  K = 0; if (TrkPage <= 1) K = 2;
+  IW = WA("PREV", 27, 0.82, 0.1) + RM(1.5);
+  RX -= IW + RM(0.9); TrkBtn(C, RX, TY, BH, "Prev", K, 21, IW);
+  if (MePos > 0)
+  {
+   S = "My place #" $ Thou(MePos);
+   IW = WA(Caps(S), 27, 0.82, 0.1) + RM(1.5);
+   RX -= IW + RM(1.2); TrkBtn(C, RX, TY, BH, S, 3, 20, IW);
+  }
+ }
+ TY += BH + RM(0.55);
+ // columns: place, rank, player name (flex), honor, score, kills, deaths, K/D, hours, status
+ IX = X + RM(0.9); IW = W - RM(1.8);
+ CW[0] = RM(3.6); CW[1] = RM(3.0); CW[3] = RM(4.6); CW[4] = RM(6.6); CW[5] = RM(5.6); CW[6] = RM(5.6); CW[7] = RM(4.6); CW[8] = RM(5.0); CW[9] = RM(7.2);
+ if (bW1100) { CW[4] = RM(5.4); CW[5] = RM(4.6); CW[6] = RM(4.6); CW[8] = RM(4.2); CW[9] = RM(6.2); }
+ CW[2] = IW;
+ for (I = 0; I < 10; I++) if (I != 2) CW[2] -= CW[I];
+ PX = IX;
+ for (I = 0; I < 10; I++) { CX[I] = PX; PX += CW[I]; }
+ HH = HeadBarH();
+ class'AAOChrome'.static.Draw(C, 14, IX, TY, IW, HH);
+ for (I = 0; I < 10; I++)
+ {
+  S = TrkColName[I];
+  if (I == 0) DAC(C, S, CX[I] + (CW[I] - WA(S, 22, 1.0, 0.1)) / 2, TY, HH, 22, cColHead, 1.0, 0.1);
+  else if (I == 1 || I == 2) DAC(C, S, CX[I] + RM(0.5), TY, HH, 22, cColHead, 1.0, 0.1);
+  else DAR(C, S, CX[I] + CW[I] - RM(0.7), TY, HH, 22, cColHead, 1.0, 0.1);
+  if (I > 0) SolidA(C, CX[I], TY + 3, 1, HH - 6, RGBA(106,104,78,150));
+ }
+ TY += HH + 2;
+ RH = FMin(RM(2.0), (Y + H - RM(0.7) - TY) / 16);
+ TileA(C, IX, TY, IW, RH * 16);
+ if (!bList) { TrkMessage(C, IX, TY, IW, RH * 16); return; }
+ if (Count == 0) { S = "No soldier found."; DAC(C, S, IX + (IW - WA(S, 23, 1.1)) / 2, TY, RH * 16, 23, RGBA(207,220,198,255), 1.1); return; }
+ for (I = 0; I < 16; I++)
+ {
+  TrkRowName[I] = "";
+  if (TrkRow[I] == "") { TY += RH; continue; }
+  N = TrkSplit(TrkRow[I], R);
+  Place = int(R[0]); Honor = int(R[3]); K = int(R[5]); D = int(R[6]); St = int(R[8]);
+  bMine = MePos > 0 && Place == MePos;
+  bOver = TrkOver(IX, TY, IW, RH - 1);
+  if (bMine) { SolidA(C, IX + 1, TY, IW - 2, RH - 1, cMine); SolidA(C, IX + 1, TY, 3, RH - 1, cGold); }
+  else if (bOver) SolidA(C, IX + 1, TY, IW - 2, RH - 1, cHover);
+  else if (I % 2 == 1) SolidA(C, IX + 1, TY, IW - 2, RH - 1, RGBA(168,198,156,13));
+  // place: the first three in gold, silver, bronze
+  Ink = RGBA(219,230,211,255);
+  if (Place == 1) Ink = RGBA(236,196,72,255); else if (Place == 2) Ink = RGBA(200,206,212,255); else if (Place == 3) Ink = RGBA(205,140,84,255);
+  S = string(Place);
+  DAC(C, S, CX[0] + (CW[0] - WA(S, 24, 1.0)) / 2, TY, RH, 24, Ink, 1.0);
+  DrawRankTex(C, RankOf(Honor), CX[1] + RM(0.6), TY + (RH - RM(1.35)) / 2, RM(1.35));
+  NameX = CX[2] + RM(0.5); NameW = CW[2] - RM(1.0);
+  if (class'AAOFlags'.static.Draw(C, R[2], NameX, TY + (RH - RM(0.8)) / 2, 255, RM(1.15), RM(0.8))) { NameX += RM(1.6); NameW -= RM(1.6); }
+  Ink = cText; if (bMine) Ink = cGold;
+  S = FitA(R[1], NameW - RM(4), 23, 1.05);
+  DAC(C, S, NameX, TY, RH, 23, Ink, 1.05);
+  if (R[9] != "") DAC(C, "[" $ R[9] $ "]", NameX + WA(S, 23, 1.05) + RM(0.5), TY, RH, 22, RGBA(143,169,136,255), 1.0, 0.06);
+  DAR(C, R[3], CX[3] + CW[3] - RM(0.7), TY, RH, 24, cHonor, 1.0);
+  DAR(C, Thou(int(R[4])), CX[4] + CW[4] - RM(0.7), TY, RH, 24, cScoreValue, 1.0);
+  DAR(C, Thou(K), CX[5] + CW[5] - RM(0.7), TY, RH, 24, RGBA(219,230,211,255), 1.0);
+  DAR(C, Thou(D), CX[6] + CW[6] - RM(0.7), TY, RH, 24, RGBA(219,230,211,255), 1.0);
+  DAR(C, KD(K, D), CX[7] + CW[7] - RM(0.7), TY, RH, 24, RGBA(219,230,211,255), 1.0);
+  DAR(C, R[7], CX[8] + CW[8] - RM(0.7), TY, RH, 24, RGBA(219,230,211,255), 1.0);
+  TrkStatus(C, St, CX[9] + CW[9] - RM(0.7), TY, RH, true);
+  TrkRowName[I] = R[1];
+  TrkHit(IX, TY, IW, RH - 1, 100 + I);
+  TY += RH;
+ }
+}
+function TrkTile(Canvas C, float X, float Y, float W, float H, string Value, string Label, optional color Ink)
+{
+ if (Ink.A == 0) Ink = cText;
+ TileA(C, X, Y, W, H);
+ DAC(C, FitA(Value, W - RM(1.2), 31, 1.0), X + RM(0.7), Y + H * 0.08, H * 0.56, 31, Ink, 1.0);
+ DAC(C, Caps(Label), X + RM(0.7), Y + H * 0.60, H * 0.32, 22, RGBA(143,169,136,255), 0.95, 0.1);
+}
+function DrawTrkProfile(Canvas C, float X, float Y, float W, float H)
+{
+ local string V[16], R[16], S;
+ local int I, J, N, Honor, K, D, St;
+ local float TY, BH, LW, LX, RX, RW, CY, RH, TW, TH, G, HH, MW, GX, GW, Pct;
+ local bool bProfile;
+ class'AAOChrome'.static.Draw(C, 19, X, Y, W, H);
+ TrkSplit(TrkHead, V);
+ bProfile = V[0] == "P" && TrkShownView == 1 && V[1] ~= TrkName;
+ S = ""; if (bProfile) S = V[7];
+ TY = Y + StripA(C, X, Y, W, "Personnel jacket", TrkName, S, cGold);
+ BH = RM(1.7); if (bH820) BH = RM(1.5);
+ TY += RM(0.55);
+ TrkBtn(C, X + RM(0.9), TY, BH, "< Back to ranking", 0, 30);
+ TW = WA("OPEN ON AAO285.GG", 27, 0.82, 0.1) + RM(1.5);
+ TrkBtn(C, X + W - RM(0.9) - TW, TY, BH, "Open on aao285.gg", 3, 31, TW);
+ TY += BH + RM(0.55);
+ G = RM(0.6);
+ if (!bProfile) { TileA(C, X + RM(0.9), TY, W - RM(1.8), Y + H - RM(0.7) - TY); TrkMessage(C, X, TY, W, Y + H - RM(0.7) - TY); return; }
+ Honor = int(V[3]); St = int(V[5]); Pct = FClamp(float(V[4]), 0, 100);
+ // left: who
+ LX = X + RM(0.9); LW = FMax(RM(17), W * 0.25);
+ TileA(C, LX, TY, LW, Y + H - RM(0.7) - TY);
+ CY = TY + RM(0.9);
+ DrawRankTex(C, RankOf(Honor), LX + RM(0.9), CY, RM(4.2));
+ S = FitA(V[1], LW - RM(6.6), 21, 1.0);
+ DA(C, S, LX + RM(5.7), CY + RM(0.1), 21, cText, 1.0);
+ DA(C, Caps(RankName[RankOf(Honor)]), LX + RM(5.7), CY + RM(0.1) + LHA(21) * 1.05, 22, cGold, 1.0, 0.1);
+ RX = LX + RM(5.7);
+ if (class'AAOFlags'.static.Draw(C, V[2], RX, CY + RM(0.35) + LHA(21) * 1.05 + LHA(22) * 1.3, 255, RM(1.3), RM(0.9))) RX += RM(1.7);
+ S = class'AAOFlags'.static.CountryName(V[2]);
+ if (V[6] != "") { if (S != "") S = S $ "   "; S = S $ "[" $ V[6] $ "]"; }
+ DA(C, S, RX, CY + RM(0.3) + LHA(21) * 1.05 + LHA(22) * 1.3, 23, RGBA(207,220,198,255), 0.95);
+ CY += RM(5.1);
+ TrkStatus(C, St, LX + RM(0.9), CY, RM(1.2));
+ if (V[8] == "1") DAR(C, "VIP", LX + LW - RM(0.9), CY, RM(1.2), 22, cGold, 1.0, 0.12);
+ CY += RM(1.8);
+ // honor with the way to the next level
+ DA(C, "HONOR", LX + RM(0.9), CY, 22, RGBA(143,169,136,255), 0.95, 0.1);
+ DAR(C, string(int(Pct)) $ "% TO " $ Min(110, Honor + 1), LX + LW - RM(0.9), CY, LHA(22), 22, RGBA(143,169,136,255), 0.95, 0.1);
+ CY += LHA(22) * 1.3;
+ DA(C, V[3], LX + RM(0.9), CY, 29, cHonor, 1.0);
+ CY += LHA(29) * 1.05;
+ SolidA(C, LX + RM(0.9), CY, LW - RM(1.8), RM(0.4), RGBA(6,10,9,200));
+ SolidA(C, LX + RM(0.9), CY, (LW - RM(1.8)) * Pct / 100, RM(0.4), cGold);
+ OutlineA(C, LX + RM(0.9), CY, LW - RM(1.8), RM(0.4), RGBA(106,104,78,255));
+ CY += RM(1.2);
+ RH = RM(1.75); if (bH820) RH = RM(1.5);
+ S = "-"; if (int(V[9]) > 0) S = "#" $ Thou(int(V[9]));
+ KVRowA(C, LX + RM(0.9), CY, LW - RM(1.8), RH - 2, "World place", S, cGold); CY += RH;
+ S = "-"; if (int(V[10]) > 0) S = "#" $ Thou(int(V[10]));
+ KVRowA(C, LX + RM(0.9), CY, LW - RM(1.8), RH - 2, "Country place", S); CY += RH;
+ KVRowA(C, LX + RM(0.9), CY, LW - RM(1.8), RH - 2, "Enlisted", V[11]); CY += RH;
+ KVRowA(C, LX + RM(0.9), CY, LW - RM(1.8), RH - 2, "Last seen", V[12]); CY += RH;
+ KVRowA(C, LX + RM(0.9), CY, LW - RM(1.8), RH - 2, "Service no.", V[7]); CY += RH;
+ // right: totals, combat, maps, last matches
+ RX = LX + LW + G; RW = X + W - RM(0.9) - RX;
+ TW = (RW - 4 * G) / 5; TH = RM(4.0); if (bH820) TH = RM(3.3);
+ TrkSplit(TrkRow[0], R);
+ K = int(R[2]); D = int(R[3]);
+ TrkTile(C, RX, TY, TW, TH, Thou(int(R[1])), "Score", cScoreValue);
+ TrkTile(C, RX + (TW + G), TY, TW, TH, Thou(K), "Kills");
+ TrkTile(C, RX + 2 * (TW + G), TY, TW, TH, Thou(D), "Deaths");
+ TrkTile(C, RX + 3 * (TW + G), TY, TW, TH, KD(K, D), "K/D", cGold);
+ TrkTile(C, RX + 4 * (TW + G), TY, TW, TH, R[4], "Hours");
+ S = R[5];
+ CY = TY + TH + G;
+ TrkSplit(TrkRow[1], R);
+ TrkTile(C, RX, CY, TW, TH, Thou(int(S)), "Rounds");
+ TrkTile(C, RX + (TW + G), CY, TW, TH, Thou(int(R[1])), "Objectives");
+ TrkTile(C, RX + 2 * (TW + G), CY, TW, TH, Thou(int(R[2])), "Round wins");
+ TrkTile(C, RX + 3 * (TW + G), CY, TW, TH, Thou(int(R[3])), "Headshots");
+ TrkTile(C, RX + 4 * (TW + G), CY, TW, TH, R[5], "Best round");
+ CY += TH + G;
+ // two tables: top maps, last matches
+ MW = (RW - G) * 0.54; GX = RX + MW + G; GW = RW - MW - G;
+ HH = HeadBarH();
+ RH = FMin(RM(1.85), (Y + H - RM(0.7) - CY - HH - RM(1.6)) / 8);
+ CY += SecA(C, RX, CY, MW, "Top maps");
+ SecA(C, GX, CY - RM(1.5), GW, "Last matches");
+ class'AAOChrome'.static.Draw(C, 14, RX, CY, MW, HH);
+ DAC(C, "MAP", RX + RM(0.7), CY, HH, 22, cColHead, 1.0, 0.1);
+ DAR(C, "SCORE", RX + MW * 0.52, CY, HH, 22, cColHead, 1.0, 0.1);
+ DAR(C, "KILLS", RX + MW * 0.64, CY, HH, 22, cColHead, 1.0, 0.1);
+ DAR(C, "DEATHS", RX + MW * 0.77, CY, HH, 22, cColHead, 1.0, 0.1);
+ DAR(C, "K/D", RX + MW * 0.87, CY, HH, 22, cColHead, 1.0, 0.1);
+ DAR(C, "HOURS", RX + MW - RM(0.7), CY, HH, 22, cColHead, 1.0, 0.1);
+ class'AAOChrome'.static.Draw(C, 14, GX, CY, GW, HH);
+ DAC(C, "DATE", GX + RM(0.7), CY, HH, 22, cColHead, 1.0, 0.1);
+ DAC(C, "MAP", GX + GW * 0.24, CY, HH, 22, cColHead, 1.0, 0.1);
+ DAR(C, "SCORE", GX + GW * 0.74, CY, HH, 22, cColHead, 1.0, 0.1);
+ DAR(C, "KILLS", GX + GW * 0.87, CY, HH, 22, cColHead, 1.0, 0.1);
+ DAR(C, "DEATHS", GX + GW - RM(0.7), CY, HH, 22, cColHead, 1.0, 0.1);
+ CY += HH + 2;
+ TileA(C, RX, CY, MW, RH * 8);
+ TileA(C, GX, CY, GW, RH * 8);
+ J = 0;
+ for (I = 2; I < 18; I++)
+ {
+  if (TrkRow[I] == "") continue;
+  N = TrkSplit(TrkRow[I], R);
+  if (R[0] == "M" && I - 2 < 8)
+  {
+   TY = CY + (I - 2) * RH;
+   if ((I - 2) % 2 == 1) SolidA(C, RX + 1, TY, MW - 2, RH - 1, RGBA(168,198,156,13));
+   DAC(C, FitA(R[1], MW * 0.38, 23, 1.0), RX + RM(0.7), TY, RH, 23, cText, 1.0);
+   DAR(C, Thou(int(R[2])), RX + MW * 0.52, TY, RH, 24, cScoreValue, 1.0);
+   DAR(C, Thou(int(R[3])), RX + MW * 0.64, TY, RH, 24, RGBA(219,230,211,255), 1.0);
+   S = "-"; if (R[4] != "") S = Thou(int(R[4]));
+   DAR(C, S, RX + MW * 0.77, TY, RH, 24, RGBA(219,230,211,255), 1.0);
+   S = "-"; if (R[4] != "") S = KD(int(R[3]), int(R[4]));
+   DAR(C, S, RX + MW * 0.87, TY, RH, 24, RGBA(219,230,211,255), 1.0);
+   DAR(C, R[5], RX + MW - RM(0.7), TY, RH, 24, RGBA(219,230,211,255), 1.0);
+  }
+  else if (R[0] == "G" && J < 8)
+  {
+   TY = CY + J * RH;
+   if (J % 2 == 1) SolidA(C, GX + 1, TY, GW - 2, RH - 1, RGBA(168,198,156,13));
+   DAC(C, R[1], GX + RM(0.7), TY, RH, 24, RGBA(207,220,198,255), 0.95);
+   DAC(C, FitA(R[2], GW * 0.36, 23, 1.0), GX + GW * 0.24, TY, RH, 23, cText, 1.0);
+   DAR(C, Thou(int(R[3])), GX + GW * 0.74, TY, RH, 24, cScoreValue, 1.0);
+   DAR(C, Thou(int(R[4])), GX + GW * 0.87, TY, RH, 24, RGBA(219,230,211,255), 1.0);
+   DAR(C, Thou(int(R[5])), GX + GW - RM(0.7), TY, RH, 24, RGBA(219,230,211,255), 1.0);
+   J++;
+  }
+ }
+ if (TrkRow[2] == "") { S = "No tracked rounds yet."; DAC(C, S, RX + (MW - WA(S, 23, 1.0)) / 2, CY, RH * 8, 23, RGBA(143,169,136,255), 1.0); }
+ if (J == 0) { S = "No finished matches yet."; DAC(C, S, GX + (GW - WA(S, 23, 1.0)) / 2, CY, RH * 8, 23, RGBA(143,169,136,255), 1.0); }
+}
+function TrkOpenList()
+{
+ TrkView = 0; TrkTries = 0;
+ TrkRequest();
+}
+function TrkAction(int A)
+{
+ local string V[16];
+ TrkTries = 0;
+ if (A >= 10 && A <= 12) { if (TrkPeriod == A - 10) return; TrkPeriod = A - 10; TrkPage = 1; TrkRequest(); }
+ else if (A == 20)
+ {
+  // my place: the whole ranking, all time, the page I am on
+  TrkSplit(TrkHead, V);
+  if (int(V[7]) <= 0) return;
+  TrkPage = int(V[7]); TrkRequest();
+ }
+ else if (A == 21) { if (TrkPage > 1) { TrkPage--; TrkRequest(); } }
+ else if (A == 22) { TrkSplit(TrkHead, V); if (TrkPage < int(V[2])) { TrkPage++; TrkRequest(); } }
+ else if (A == 23) { TrkQ = ""; TrkPage = 1; if (TrackerTab != None && TrackerTab.Search != None) TrackerTab.Search.TextStr = ""; TrkRequest(); }
+ else if (A == 30) TrkOpenList();
+ else if (A == 31) OpenUrl("https://aao285.gg/tracker/" $ TrkName);
+ else if (A >= 100 && A < 118 && TrkRowName[A - 100] != "") { TrkName = TrkRowName[A - 100]; TrkView = 1; TrkRequest(); }
+}
+function bool TrackerClick()
+{
+ local int I;
+ local float MX, MY;
+ if (Controller == None) return false;
+ MX = Controller.MouseX; MY = Controller.MouseY;
+ for (I = 0; I < THitN; I++)
+  if (MX >= THitL[I] && MX <= THitR[I] && MY >= THitT[I] && MY <= THitB[I]) { TrkAction(THitAct[I]); return true; }
+ return false;
+}
+function bool TrackerKey(out byte Key, out byte State)
+{
+ local name KeyName, ActionName;
+ KeyName = GetEnum(enum'Engine.Interactions.EInputKey', Key);
+ ActionName = GetEnum(enum'Engine.Interactions.EInputAction', State);
+ if (ActionName != 'IST_Press' && ActionName != 'IST_Hold') return false;
+ if (TrkView == 1)
+ {
+  if (KeyName == 'IK_Escape' || KeyName == 'IK_Backspace') { TrkOpenList(); return true; }
+  return false;
+ }
+ if (KeyName == 'IK_MouseWheelDown' || KeyName == 'IK_PageDown') { TrkAction(22); return true; }
+ if (KeyName == 'IK_MouseWheelUp' || KeyName == 'IK_PageUp') { TrkAction(21); return true; }
+ return false;
+}
+// the search box's text (AAOTrackerTab): asked half a second after the last key
+function TrackerSearch(string S)
+{
+ local int I;
+ local string Q, Ch;
+ for (I = 0; I < Len(S) && Len(Q) < 20; I++)
+ {
+  Ch = Mid(S, I, 1);
+  if (Ch == "|" || Asc(Ch) < 32) continue;
+  Q = Q $ Ch;
+ }
+ if (Q == TrkQ || TrkView != 0) return;
+ TrkQ = Q; TrkPage = 1; TrkTries = 0;
+ TrkRequest(0.5);
+}
+
 // ---- Deathmatch: Join (F3) and Weapon class (design archive 9, png/deathmatch 23-26) ----------------------------------
 // Join match = the stock Auto select (the server places the player), Spectate = the stock button. Weapon class = the
 // deathmatch server's own choice command (ffa-mode.mjs: "!r" / "!ar" / "!s" in chat, used on every respawn).
@@ -4007,6 +4529,20 @@ function AAOAvatars Avatars()
 
 defaultproperties
 {
+ TrkPage=1
+ TrkPeriodName(0)="All time"
+ TrkPeriodName(1)="30 days"
+ TrkPeriodName(2)="7 days"
+ TrkColName(0)="#"
+ TrkColName(1)="RANK"
+ TrkColName(2)="PLAYER NAME"
+ TrkColName(3)="HONOR"
+ TrkColName(4)="SCORE"
+ TrkColName(5)="KILLS"
+ TrkColName(6)="DEATHS"
+ TrkColName(7)="K/D"
+ TrkColName(8)="HOURS"
+ TrkColName(9)="STATUS"
  TBL=0.0155
  TBW=0.969
  DMClass="r"
