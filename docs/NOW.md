@@ -348,7 +348,8 @@ owner: which sources the package ships from, and a real-player check.
 **Owner ~23:55: "wgraj".** Plan: ping ALONE (branch deploy/ping-live = live sources 39fbdb8 + the two ping commits,
 package 25,616,207 B sha256 c703eeb1...); bot check on the test server first if the bot joins again; then
 /root/deploy-ingame-ui.sh (backup), aac-safe-restart pl1 / pl2 / dm-preview --wait at 0 players + aac-devbots;
-check listed + a join; rollback = the backup. US node not touched (MAC / PC2). Status: package built.
+check listed + a join; rollback = the backup. US node not touched (MAC / PC2). Status 12 Nov 23:45 (VDS 22:35): LIVE
+(DEVICE-LOG [PC] "real ping LIVE"). Open: real players' numbers (owner), US node package (MAC / PC2).
 Note: commit bb4e165 carries this task's title but by mistake holds the clan-profile entry below (written by the
 other terminal, uncommitted at that moment); content is right, only the message is wrong.
 

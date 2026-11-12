@@ -3,6 +3,33 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-13 [PC] 00:20 (VDS clock 22:35-23:05): real ping LIVE on the VDS (owner: "wgraj")
+
+- What went live: ONLY the ping change. Branch `deploy/ping-live` = the live package's sources (39fbdb8, map vote) +
+  the two ping commits; package 25,616,207 B sha256 c703eeb193c0cd9765856a921d54b35a8d390076430bfada111da26cb11a827a,
+  0 errors. The menu frames / Team / Tracker tab on main are NOT in it. The same two commits are on main now, so the
+  next menu build carries the ping too.
+- Deploy at 0 players: /root/deploy-ingame-ui.sh (backup /root/backup-ingame-ui-20261112-223510: old package
+  4f8519fe + files.json, raw-files.json, pac-manifest.json), `aac-safe-restart aac-game@pl1 aac-game@pl2
+  aac-dm-preview --wait`, `systemctl restart aac-devbots`. Public, Coop (listed a minute later: SFSnakePlain loads
+  longer), Deathmatch, Dev Bots listed, no Critical / mismatch in their logs. Server code untouched.
+- Checked with the bot on the LIVE files: joins Dev Bots (alive after 112 s; then kicked by PAC as not signed in, as
+  it should be) and a temporary unauthorized server on the live game root (`aac-pingtest`, stopped again): the Score
+  table shows the server's value in the bot's own row, 155 ms 15 s after the spawn (the old fallback showed 3572 at
+  that moment). Picture: C:/Users/Konrad/Downloads/AAO285-ping/score-ping-live-2026-11-12.png (not in git).
+- The number itself: 155 ms for a headless software-rendered bot on an 8 ms line, so it holds the client's frame time.
+  NOT known: what real players (60+ fps, ArmyOps.exe, XP, the Mac runtime) read, and whether two players see the same
+  value for each other (one bot only). Owner / anyone: join, compare the own row with what another player reads.
+- Bot notes: uishots.cjs runs share one Electron profile (AppData/Roaming/Electron) with the other PC terminals' bots;
+  two at once hang ("no session" / "timeout"). `--tabs F1,F1` closes the menu again (same file name, the second shot
+  wins). A fresh server needs ~20 s before /api/servers lists it ("FAIL no server").
+- Rollback: copy the four files of the backup back into /opt/aac/game-root (package to raw-files/System), safe
+  restart of pl1 / pl2 / dm-preview + aac-devbots.
+- Open: US node still has its own older package (MAC / PC2); /opt/aac/repo game-ui source copies on the VDS are old
+  (AAOGameState 8 Nov, AAOBootstrap 6 Nov), not touched; /opt/aac/ping-test (up.sh, a test package) can be deleted.
+- Next if the number reads high for real players: take the relay's own round trip for browser players and keep
+  GETPING for native ones (server side only, nothing for XP / launchers to update).
+
 ## 2026-11-12 [PC] 22:29: clan logo in the Tracker rows LIVE (the queued restart ran 22:27)
 
 - /root/safe-restart-clanlogo.log: the servers were empty at about 22:26, aac-launcher restarted, dm-preview / pl1 /
