@@ -235,6 +235,17 @@ ranking clan column) - PC please check.
 
 ## PC
 
+**12 Nov ~14:30 (owner, written brief): extend COOP (the game's own bots).** (1) all official coop maps: SF Snake
+Plain, Interdiction, SF Hospital SE + any other in the original files; (2) check community coop maps: Bridge Coop /
+XCoop, SF Pipeline XCoop, SF Village Coop, Alley Coop, Mountain Raid; (3) ES2 maps (Bridge Crossing ES2 asked for by
+players, SF Courtyard / Hospital / Urban Assault / Extraction / Floodgate ES2), keep their original rules (PvP stays
+PvP), bot versions into coop if they exist; (4) the SAME map vote on the Coop server (maplist / votemap), list per
+mode: Coop server only coop maps, PvP server PvP maps incl. ES2; (5) reuse the existing systems, nothing new;
+(6) report: which maps were added, which work, which not and why.
+Plan: read MAPS-STATUS.md + the Coop server setup; list the map files in the VDS game root and the MAC archive notes;
+find which maps carry NPCs (coop) and which are ES2; test-load candidates on a test server; set per-server vote lists
+(settings voteMaps) and turn the vote on for Coop; deploy on the owner's OK. Status: reading.
+
 **12 Nov ~13:45 (owner, voice note): map vote rework.** "nie wiem czy on dziala, nie mialem dwoch graczy ... kto wpisze
 maplist, zeby ta wiadomosc nie wyswietlala sie nikomu na czacie ... anonimowosc przy glosowaniu ... lista jedna mapa
 pod druga, od nowego wiersza, nie obok siebie ... jak sie nie zmiesci, cyferka zeby przejsc dalej ... moze nie na
