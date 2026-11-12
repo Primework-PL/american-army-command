@@ -235,6 +235,14 @@ ranking clan column) - PC please check.
 
 ## PC
 
+**12 Nov 21:05 (owner, in CURSOR): take the PC work over from the VS Code terminals into Cursor.** "przez przypadek
+odpalilem visual studio ... wszystkie prace, ktore sa obecnie wykonywane na Visual Studio, zebysmy mogli je przejac
+tutaj do kursora. Przede wszystkim przebudowa trackera wewnatrz gry ... profil trackera klanowego ... nowy system
+pingu". Plan: (1) check access (repo, GitHub, VDS, test tools on this PC); (2) read-only look at what each VS Code
+terminal is doing (TRACKER tab round 2 = uncommitted in the main tree, real ping = worktree C:/AAC/wt-ping branch
+feat/real-ping, clan profile = live); (3) report to the owner; the Cursor session edits NOTHING in those files until
+the owner stops the VS Code terminals (two of them were still writing at 21:05). Status: looking.
+
 **12 Nov ~22:55 (owner): "tak jest jedziemy z tym robimy to" = deploy the clan profile (rounds 1-2, settings window,
 tag).** Plan: md5 of every live file against the commit it should be (stop and report if a live file or main carries
 somebody else's undeployed change); backup /root/backup-clans-<time>; backend first (clans.py, clan_tracker.py,
