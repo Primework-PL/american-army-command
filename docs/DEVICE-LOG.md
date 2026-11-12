@@ -3,6 +3,36 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-12 [PC] 20:50: clan profile reworked in the jacket's look (owner: "dopracuj profil klanowy w trackerze bo jakos slabo"). BUILT, NOT deployed
+
+- Why it looked weak: the clan page was still the first look (olive banner, big square tag, four tiles, one table)
+  while the personnel jacket had been rebuilt three times; next to each other they were two different sites. The two
+  live clans (*PDS*, WPi) also have one member and no tracked rounds, so the page was mostly zeros.
+- Commit 251e02a (`clans.mjs` clanView, `clans.css`, synced to site/tracker): the jacket's page (jk-*): hero strip
+  with Back and the tag as a watermark; id card with a tag emblem + country flag, "#N in the clan Tracker" (trophy for
+  1-3), joining tag, leader, date; buttons in the corner (Join / Invite, Clan Discord, Share; Clan settings / Leave /
+  Disband / staff tools behind one "more" button); facts strip (average honor, members, online, hours in 7 days);
+  tabs Overview (totals, top 5 members with avatars, top 3 maps, recent matches that open the match page), Members
+  (avatar, flag, rank, role, share of the clan's score as a bar, sortable columns, last played), Maps, Activity
+  (events and rounds with icons). The clan's Discord invite and the 7-day hours were in the API but never shown.
+- Launcher: the clan page hides the left menu like the jacket (showPage, `jk-open`); initClans gets paintAvatar /
+  back / hrefMatch / hrefMap / locale. Website: tracker.js passes the same, versions bumped (tracker.js, clans.mjs,
+  tracker-data.json `?v=202611121950`, clans.css `?v=20261112`). 6 new texts in 8 languages. Backend untouched.
+- Checked on a local serve-isolated (throwaway data: clan of 10 with stats, a one-member clan, a request and an
+  invitation; deleted afterwards) in Chrome: launcher as the leader (pending card, more menu, all four tabs), website
+  read-only in Polish, sorting, 390 px wide (no sideways page scroll). NOT clicked through: the dialogs behind the
+  buttons (unchanged code), an officer's / plain member's view, a real phone.
+- Tests: test-tracker-ui.mjs PASS (site copies in sync, 314 texts, 9 languages). test-clans.py fails on this PC at
+  line 65 (file mode 0600, Windows) with and without this change; test-matchmaking-ui.mjs needs `python3`, absent here.
+- Pictures (1568x744): C:/Users/Konrad/Downloads/AAO285-profil-klanu (5 files). Not in git.
+- Deploy on "wgraj" = static files only, no restart: launcher/clans.mjs, clans.css, launcher.js, strings.json,
+  i18n/*.json to play; site/tracker/{clans.mjs,clans.css,tracker.js,index.html,tracker-data.json,tracker-base.css}
+  to /var/www/aao285 (md5 of the live files against 3114a02 first; launcher.js is shared with the other PC terminals).
+- Note: `git push` answers "This repository moved" -> https://github.com/Primework-PL/american-army-command.git (the
+  push still lands through the redirect). The remote URL on this PC is the old one; owner to say if it should change.
+- Mistake to avoid: a `git stash` / `pop` in this shared work tree rewrote tracker-data.json and tracker-base.css
+  with CRLF (autocrlf), the sync check then said STALE; `node work/input-probe/sync-site-tracker.mjs` fixed it.
+
 ## 2026-11-12 [PC] 20:30: ping research (owner: "realny system pingow"). Read from the original bytecode, nothing changed, nothing deployed
 
 - How read: Engine.u / AGP_Interface.u copied from the VDS game root to a scratch folder, decoded with the published
