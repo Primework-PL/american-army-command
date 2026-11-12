@@ -19,12 +19,16 @@ if [ "$force" = 0 ]; then
     echo "waiting: $n player(s) online"; sleep 30; n=$(players)
   done
 fi
+# Planned restart: aac-logwatch (docs/LOGGING.md) sends no "unit is DOWN" alert for 5 minutes after this file was
+# touched (12 Nov 2026: a staggered restart pinged staff-alerts for pl2 and dm-preview). Touched again before each start.
+planned(){ touch /run/aac-maintenance 2>/dev/null || true; }
+planned
 is_game(){ [[ "$1" =~ ^aac-(game@.+|.+-preview)\.service$ ]]; }
 # wait until the unit's server is listed on the relay (log line "listed as"), at most 90 s
 wait_listed(){ local u=$1 since=$2 i; for i in $(seq 1 30); do
   journalctl -u "$u" --since "$since" --no-pager -q 2>/dev/null | grep -q 'listed as' && { echo "  $u listed"; return 0; }
   systemctl is-active --quiet "$u" || { echo "  $u is not running"; return 1; }; sleep 3; done; echo "  $u: not listed after 90 s, going on"; return 0; }
-start_staggered(){ local u since; for u in "$@"; do since=$(date '+%Y-%m-%d %H:%M:%S'); systemctl start "$u" || echo "  $u failed to start"; wait_listed "$u" "$since"; done; }
+start_staggered(){ local u since; for u in "$@"; do planned; since=$(date '+%Y-%m-%d %H:%M:%S'); systemctl start "$u" || echo "  $u failed to start"; wait_listed "$u" "$since"; done; }
 launcher=0; others=(); for u in "${units[@]}"; do [[ "$u" == aac-launcher || "$u" == aac-launcher.service ]] && launcher=1 || others+=("$u"); done
 if [ "$launcher" = 1 ]; then
   # every game server that runs now comes back, one after another
@@ -41,4 +45,5 @@ else
   [ ${#rest[@]} -gt 0 ] && { systemctl restart "${rest[@]}"; systemctl is-active "${rest[@]}"; }
   [ ${#games[@]} -gt 0 ] && { systemctl stop "${games[@]}"; start_staggered "${games[@]}"; }
 fi
+planned
 systemctl is-active "${units[@]}" >/dev/null; exit 0

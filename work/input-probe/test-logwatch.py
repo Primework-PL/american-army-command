@@ -46,6 +46,13 @@ assert len(sent)==1 and 'aac-launcher is DOWN (failed)' in sent[0]['title'] and 
 W.states({'aac-launcher':('failed',0),'aac-game@pl1':('active',3)});assert len(sent)==1
 W.states({'aac-launcher':('active',1),'aac-game@pl1':('active',3)});assert len(sent)==2 and 'aac-launcher is running again' in sent[1]['title']
 W.states({'aac-launcher':('active',1),'aac-game@pl1':('active',4)});assert len(sent)==3 and 'aac-game@pl1 was restarted by systemd' in sent[2]['title']
+# a planned restart (aac-safe-restart touched the marker): no alert while it runs, none for the restart counter after
+sent.clear();W=Watch(sent.append,now=lambda:clock[0],ping='R');W.states({'aac-game@pl2':('active',0)})
+for st in ('inactive','inactive','inactive','activating'):W.states({'aac-game@pl2':(st,0)},planned=True)
+W.states({'aac-game@pl2':('active',0)},planned=True);W.states({'aac-game@pl2':('active',0)});assert sent==[],sent
+W.states({'aac-game@pl2':('failed',0)});W.states({'aac-game@pl2':('failed',0)});assert len(sent)==1  # a real stop afterwards still alerts
+marker=os.path.join(tempfile.mkdtemp(),'aac-maintenance');assert logwatch.maintenance(marker) is False
+open(marker,'w').close();assert logwatch.maintenance(marker) is True and logwatch.maintenance(marker,now=os.stat(marker).st_mtime+301) is False
 # files: existing content is skipped at the start, new lines are read, half-written lines wait, rotation is followed
 d=tempfile.mkdtemp();os.makedirs(os.path.join(d,'backend'));app=os.path.join(d,'backend','app.log')
 put=lambda path,*rows,end='\n':open(path,'a',encoding='utf-8',newline='').write(''.join(json.dumps(r)+end for r in rows))

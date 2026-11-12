@@ -10,7 +10,8 @@ the staff alerts channel (webhook "staff" of outputs/discord.json = 🚨│staff
   - a new crash report from a player (client.crash_report);
   - a unit that is down for two checks in a row, that came back, or that systemd had to restart.
 Limits: the same alert at most once in 10 minutes, at most 6 messages in 10 minutes in total; what was held back is
-counted in the next message. Nothing here changes a server: it only reads logs and `systemctl show`.
+counted in the next message. Planned restarts: aac-safe-restart touches /run/aac-maintenance (AAC_MAINTENANCE_FILE);
+for MAINTENANCE_SECONDS after that no unit alert is sent. Nothing here changes a server: it only reads logs and `systemctl show`.
 
   python3 logwatch.py                run (systemd unit aac-logwatch)
   python3 logwatch.py --dry-run      print the alerts instead of posting
@@ -20,6 +21,11 @@ HERE=os.path.dirname(os.path.abspath(__file__));sys.path.insert(0,HERE)
 import aaolog
 BURST_LIMIT=20;BURST_WINDOW=60;SAME_COOLDOWN=600;TOTAL_LIMIT=6;TOTAL_WINDOW=600;DOWN_CHECKS=2
 CRASH_EVENTS=('server.crash','server.exit','server.start_failed','thread.crash')
+MAINTENANCE_SECONDS=300
+def maintenance(path=None,now=None):
+ """True while a planned restart is running (aac-safe-restart touched the marker file in the last five minutes)."""
+ try:return (now or time.time())-os.stat(path or os.environ.get('AAC_MAINTENANCE_FILE','/run/aac-maintenance')).st_mtime<MAINTENANCE_SECONDS
+ except OSError:return False
 DEFAULT_UNITS='aac-launcher,aac-game@pl1,aac-game@pl2,aac-dm-preview,aac-voice,aac-discord-bot'
 RED=0xD9453B;ORANGE=0xE0922F;GREEN=0x4CAF6A
 def cut(text,n):text=str(text or '');return text if len(text)<=n else text[:n-1]+'…'
@@ -88,9 +94,11 @@ class Watch:
     return self.alert(('burst',service),f'🔥 Error burst on {service}: {len(q)} errors in a minute',f"last: {event}: {cut(r.get('message'),700)}\n{where}",ORANGE)
   return None
  # --- systemd units
- def states(self,states):
+ def states(self,states,planned=False):
   for unit,(state,restarts) in states.items():
    old=self.units.get(unit);self.units[unit]=(state,restarts)
+   # a planned restart (aac-safe-restart): states are remembered, nothing is counted and nothing is sent
+   if planned:self.bad.pop(unit,None);continue
    if state=='active':
     if self.bad.pop(unit,0)>=DOWN_CHECKS:self.alert(('up',unit),f'✅ {unit} is running again','',GREEN)
     elif old and restarts>old[1]:self.alert(('restart',unit),f'♻️ {unit} was restarted by systemd',f'{restarts-old[1]} restart(s) since the last check (it stopped by itself: a crash or an exit with an error). Look at its log.',ORANGE,ping=True)
@@ -141,7 +149,7 @@ def main():
  while True:
   try:
    for r in tail.read():w.line(r)
-   if time.time()-last_units>=15:last_units=time.time();w.states(unit_states(units))
+   if time.time()-last_units>=15:last_units=time.time();w.states(unit_states(units),planned=maintenance())
   except Exception as e:log.exception('logwatch.error',str(e),e)
   time.sleep(a.interval)
 if __name__=='__main__':
