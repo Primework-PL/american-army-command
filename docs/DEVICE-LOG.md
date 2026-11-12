@@ -3,6 +3,33 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-12 [PC] 20:30: ping research (owner: "realny system pingow"). Read from the original bytecode, nothing changed, nothing deployed
+
+- How read: Engine.u / AGP_Interface.u copied from the VDS game root to a scratch folder, decoded with the published
+  AA2 package decoder (UELib: byte XOR by position + name rotation), functions found by the property references and
+  constants in their bytecode (not a full decompile: opcodes are remapped). Nothing of it is in git.
+- `PlayerReplicationInfo.Ping` is ONE BYTE with two writers that use different units:
+  - the player's own client, `PlayerController.LongClientAdjustPosition` (every server position ack):
+    `ExactPing = 0.99 * ExactPing + 0.009 * (Level.TimeSeconds - TimeStamp)`, then
+    `PRI.Ping = byte(FClamp(1000 * ExactPing, 0, 9999))` = milliseconds (UT2004 has 250 here; a byte, so it wraps
+    above 255 ms), and every 4 s `ServerUpdatePing(int(1000 * ExactPing))`;
+  - the server, `ServerUpdatePing`: `PRI.Ping = Min(int(0.25 * NewPing), 250)` = milliseconds / 4, replicated to
+    everybody. Until the first report `PlayerReplicationInfo.Timer` fills it every 10 s from the native
+    `ConsoleCommand("GETPING")`, also times 0.25.
+- The original scoreboard (`AGP_Interface.AAScoreboard_TeamSummary.InternalOnDrawItem`, also the AutoScale one and
+  `Engine.AGP_Scoreboard.DrawNameAndPing`) prints the byte as it is, no "* 4". So in the original game a player saw
+  his own ping in ms and everybody else saw a quarter of it: the "divide by four / ask the others" habit. The number
+  the others gave was the wrong one (a quarter), not the exact one.
+- Our scoreboard (`AAOScore.uc`, two places) prints `Ping * 4` for every row: right for the other players, four times
+  too much in the player's own row (his client holds ms already).
+- What the engine number is: round trip of a move and its ack, so network + one server tick + one client frame + (for
+  browser players) the WebSocket relay; averaged slowly (1 % a step, settles at 90 % of the measure), 4 ms steps and a
+  1000 ms cap for the others, 4 s between updates.
+- Proposal, waits for the owner: (A) own row = `1000 * PlayerController.ExactPing`, other rows `Ping * 4` (script only,
+  AAO285UI package); (B) the server measures every player (GETPING or the relay's own round trip) once a second and
+  hands plain ms to all through AAOGameState, the table shows that for every row. Not checked: what native GETPING
+  returns on our translated server, and how far the engine number is from a network ping (needs a live compare).
+
 ## 2026-11-13 [PC]: TRACKER tab in the game menu (gold tab after Help): live ranking + profiles from our tracker. Built, tried on the test server, NOT deployed
 
 Owner: "wbudowany profil trackera z lista rankingowa i przegladaniem wszystkich profili ... nowa zakladka TRACKER w

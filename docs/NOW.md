@@ -240,7 +240,8 @@ jak sie pokazywal ping to trzeba bylo mniej wiecej na cztery go podzielic ... al
 odpisywali jaki masz dokladnie ping ... chcemy zrobic realny system pingow, aby kazdemu wykrywalo poprawny ping, jaki
 ma w danym momencie". Plan: (1) research only: where the game takes the ping it shows (Engine.u / AGP.u scripts,
 PlayerReplicationInfo.Ping, own vs other players' value), what our scoreboard does (AAOScore `Ping * 4`) and what the
-relay path adds; (2) report + proposal to the owner; no code and no deploy before his OK. Status: research.
+relay path adds; (2) report + proposal to the owner; no code and no deploy before his OK. Status 20:30: research
+DONE (DEVICE-LOG [PC] 12 Nov 20:30), proposal A / B given, WAITS for the owner's choice.
 Note: commit bb4e165 carries this task's title but by mistake holds the clan-profile entry below (written by the
 other terminal, uncommitted at that moment); content is right, only the message is wrong.
 
