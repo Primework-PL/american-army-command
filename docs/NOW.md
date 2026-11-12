@@ -9,6 +9,15 @@ History belongs in DEVICE-LOG; this file is only "where are we right now" so a c
 
 ## MAC
 
+**13 Nov 00:05 (owner -> MAC: "wezmy sie za dokonczenie stylu tabel i ogolnie AAO285UI i zakladki tracker", then "wgraj"):**
+MAC takes the menu frames + Team + TRACKER tab on main (dba324e) to production. Plan: build AAO285UI from main on the
+MAC, local join test, Dev (aac-score-preview) with pictures of every tab and the Tracker on real data, then at 0
+players: package (deploy-ingame-ui.sh), aa-server.mjs / game-ui-state.mjs / game-tracker.mjs, stats_api.py (already
+live with f27e219: check), launcher avatar-slot.mjs, safe restart pl1 / pl2 / dm-preview + devbots + launcher if needed,
+then the US node. Defaults taken for the open decisions: capitals in headers, 0-kill K/D red 0.00, the jacket keeps its
+Anti-cheat tab. PC / PC2: please do not edit AAO285UI / game-tracker meanwhile. Note: the MAC's IPv4 line is broken
+tonight (ssh over NAT64, git through a SOCKS tunnel on the VDS). Status: started.
+
 **9 Nov 11:30 (owner "no tak lepiej lecimy"): DONE 11:40, LIVE (DEVICE-LOG [MAC] 11:40).** deploy Score table v2 (softer khaki, 4a73679). Package = live source (61614a1 + AAOVoiceHud 7386eec) + only the Score v2 commits, no untested avatars; Dev check, then deploy-ingame-ui.sh + aac-safe-restart pl1/pl2/DM at 0 players + restart aac-devbots.
 
 **9 Nov (MAC, owner "tak"):** taking Score table v2 (4cd37d5): local skin test, tune, screenshots to the owner; deploy only on "wgraj". Note: menu fixes + Co-op from 8 Nov are LIVE via the PC (DEVICE-LOG [PC] 00:40).
