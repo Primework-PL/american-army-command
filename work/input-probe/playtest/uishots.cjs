@@ -6,6 +6,7 @@
 //
 //   electron work/input-probe/playtest/uishots.cjs --server "AAO285.gg | Dev" --password <pw> --package <AAO285UI.u>
 //     [--glass 0,128,255,382] [--tabs F1,F2,F3] [--out DIR] [--wait 420] [--size 1920x1080]
+//     [--clicks "ServerInfo:526,21;MatchStats:683,21;Help:803,21"]  tabs without a key: click at x,y, then a picture <name>-glass<value>.png
 const {app,BrowserWindow,protocol,net}=require('electron');const fs=require('fs');const path=require('path');
 app.commandLine.appendSwitch('force-device-scale-factor','1');
 const arg=(k,d)=>{const i=process.argv.indexOf('--'+k);return i>0&&process.argv[i+1]!==undefined?process.argv[i+1]:d;};
@@ -14,6 +15,8 @@ const PACKAGE=arg('package','');const REL='System/AAO285UI.u';
 const GLASS=String(arg('glass','0,128,255,382')).split(',').map(Number).filter(n=>n>=0&&n<=510);
 const TABS=String(arg('tabs','F1,F2,F3')).split(',').map(x=>x.trim()).filter(Boolean);
 const [W,H]=String(arg('size','1920x1080')).split('x').map(Number);
+// format Name@XxY+Name@XxY (no ; or : in it: Git Bash on Windows rewrites such arguments as path lists and the start fails)
+const CLICKS=String(arg('clicks','')).split('+').map(x=>x.trim()).filter(Boolean).map(x=>{const [name,xy]=x.split('@');const [cx,cy]=xy.split('x').map(Number);return {name,cx,cy};});
 const ANY=process.argv.includes('--spectator-ok');  // the menu opens for a spectator too (a full preview server leaves no slot)
 const OUT=arg('out',path.join(require('os').tmpdir(),'aao285-uishots'));fs.mkdirSync(OUT,{recursive:true});
 const PROBE=fs.readFileSync(path.join(__dirname,'worker-probe.js'),'utf8')+`
@@ -77,10 +80,15 @@ app.whenReady().then(async()=>{
  console.log('state before the pictures: '+on.stage);
  await sleep(12000);await shot('game');
  // the pointer away from the tabs and buttons (no tooltip, no hover)
- await js(`window.__gw.postMessage({kind:'move',dx:0,dy:0,x:${Math.round(W/2)},y:${Math.round(H*0.955)}})`);
+ await js(`window.__gw.postMessage({kind:'move',locked:false,dx:0,dy:0,x:${Math.round(W/2)},y:${Math.round(H*0.955)}})`);
  for(const g of GLASS){
   const r=await js(`window.__tq({kind:'aacSet',cls:'AAOScore',prop:'Glass',value:${g}})`);console.log(`glass ${g}: ${JSON.stringify({n:r.n,err:r.err,error:r.error})}`);
   for(const tab of TABS){await js(`window.__key(${JSON.stringify(tab)})`);await sleep(2600);await shot(`${tab}-glass${g}`);}
+  // tabs that have no key: a real click on the tab, then the pointer goes back to the empty part of the bottom bar
+  for(const c of CLICKS){
+   await js(`window.__gw.postMessage({kind:'move',locked:false,dx:0,dy:0,x:${c.cx},y:${c.cy}})`);await sleep(400);
+   await js(`window.__gw.postMessage({kind:'button',button:0,down:true})`);await sleep(120);await js(`window.__gw.postMessage({kind:'button',button:0,down:false})`);await sleep(500);
+   await js(`window.__gw.postMessage({kind:'move',locked:false,dx:0,dy:0,x:${Math.round(W/2)},y:${Math.round(H*0.955)}})`);await sleep(2400);await shot(`${c.name}-glass${g}`);}
  }
  await js(`window.__key('Escape')`);await sleep(800);console.log('log: '+await tail());console.log('done, out: '+OUT);app.exit(0);});
 setTimeout(()=>{console.log('FAIL  timeout');app.exit(2);},(WAIT+200)*1000);
