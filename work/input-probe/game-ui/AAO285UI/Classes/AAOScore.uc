@@ -18,6 +18,10 @@ var config int Skin;
 // Panel opacity (owner 12 Nov 2026: "przeswit zbyt przeswitujacy ... rozne wersje"): 0 = the panel texture alone
 // (60 % dark), up to 510 = two more layers of it; see AAOChrome.Draw. [AAO285UI.AAOScore] Glass=... in User.ini.
 var config int Glass;
+// Column headers (owner 12 Nov 2026: "moze nie drukowanymi ... tak jak w oryginale czyli Class, Honor, Player Name"):
+// 0 = capitals in the header face (as live), 1 = the original's "Class / Honor / Player Name" in the text face; the
+// Weapon class list headers then draw their own original captions (AAOMenuStyle). For comparison pictures.
+var config int HeadCase;
 var int ChromePanel, ChromeStrip, ChromeFooter, ChromeCard, ChromeWell, ChromeBar, ChromeGold;
 var color cColHead, cStrip, cChip;
 var array<GUIComponent> Skinned;
@@ -85,6 +89,7 @@ var config string LinkLabel[8], LinkShort[8], LinkUrl[8];
 var string HelpCol[8], HelpColText[8], HelpIconName[13], HelpIconText[13], HelpKey[12], HelpKeyText[12];
 var int HelpIcon[13];
 var color HelpIconCol[13];
+var float TeamT;  // where the shared page frame starts, as a fraction of the page panel (PageT)
 var float TeamK;  // Team (F3) layout per design/f1-menu archive 9 (PNG 11)
 // Valid only during one OnDraw; never retain a slot across replication updates.
 var PlayerReplicationInfo FrameSlotPRI[64];
@@ -624,7 +629,7 @@ function float DrawTeam(Canvas C, float X, float Y, float W, int Team, string La
 	if (ChromeWell >= 0) class'AAOChrome'.static.Draw(C, ChromeWell, X, CY + TH * 1.6, W, RowH * Max(Visible, 1));
 	ColumnLabel(C, "HONOR", X + 18, CY);
  ColumnLabel(C, "CLASS", X + 88, CY);
-	ColumnLabel(C, "PLAYER", X + 174, CY);
+	ColumnLabel(C, "PLAYER NAME", X + 174, CY);
 	if (bAll)
 	{
 	// Deathmatch: the winner is the one with most kills (server STS2 counts), then score.
@@ -1478,6 +1483,9 @@ function SkinComponent(GUIComponent C)
   // Team page briefing (owner 12 Nov 2026: "zdejmij to tlo ... zadnej wyspy, zostaw sam scroll"): the text list inside
   // the briefing box draws no box of its own; it stands on the team band like in the original
   if (GUIScrollText(C) != None && C.MenuOwner != None && (AAGameMenu_TeamSelect(C.MenuOwner) != None || AAGameMenu_TeamSelect(C.MenuOwner.MenuOwner) != None)) Role = 3;
+  // Help page: the stock page's three text boxes are replaced by our page; their lists draw no box either (with the
+  // original frames their borders showed under it, 12 Nov 2026)
+  if (GUIScrollText(C) != None && C.MenuOwner != None && (AAGameMenu_Help(C.MenuOwner) != None || AAGameMenu_Help(C.MenuOwner.MenuOwner) != None)) Role = 3;
  }
  else if (C.IsA('GUIEditBox')) Role = 2;
  else if (C.IsA('GUIListBoxBase') || C.IsA('GUIScrollTextBox') || C.IsA('GUIVertScrollBar') || C.IsA('GUIMenuOption') || C.IsA('GUIComboBox')) Role = 3;
@@ -1677,6 +1685,7 @@ function SetupScale(Canvas C)
  AU = FClamp(FMin(C.SizeX * 0.011111, C.SizeY * 0.017778), 12.6, 26);
  bH820 = C.SizeY <= 820; bH640 = C.SizeY <= 640; bW1100 = C.SizeX <= 1100;
  class'AAOChrome'.default.Extra = Clamp(Glass, 0, 510);
+ class'AAOMenuStyle'.default.HeadCase = HeadCase;
  class'AAOType'.default.Scale = AU / 19.2;
  class'AAOMenuStyle'.default.RootU = AU;
  class'AAOMenuStyle'.default.bNarrow = bW1100;
@@ -1963,6 +1972,15 @@ function GridHeader(Canvas C, float Y, float H)
  }
 }
 // header label centred in section I
+// One header cell of the score table: capitals in the header face, or the original's wording in the text face.
+function HeadCell(Canvas C, string S, int I, float FY)
+{
+ if (HeadCase != 1) { DSC(C, S, I, FY, HeadBarH(), 22, cColHead, 1, ColTrack()); return; }
+ if (S == "CLASS") S = "Class"; else if (S == "HONOR") S = "Honor"; else if (S == "PLAYER NAME") S = "Player Name";
+ else if (S == "SCORE") S = "Score"; else if (S == "GOALS") S = "Goals"; else if (S == "LEADER") S = "Leader";
+ else if (S == "ENEMY") S = "Enemy"; else if (S == "PING") S = "Ping";
+ DSC(C, S, I, FY, HeadBarH(), 23, RGBA(243,246,238,255), 1.08);
+}
 function DSC(Canvas C, string S, int I, float Y, float H, int Face, color Col, optional float Mul, optional float TrackEm)
 {
  DAC(C, S, (SecL[I] + SecR[I] - WA(S, Face, Mul, TrackEm)) / 2, Y, H, Face, Col, Mul, TrackEm);
@@ -2043,16 +2061,16 @@ function DrawTeamA(Canvas C, float X, float Y, float W, float H, int Team, strin
   class'AAOChrome'.static.Draw(C, ChromeWell, X, Y + HeadBarH() + HeadGap - 1, W, H - HeadBarH() - HeadGap + 1);
   OutlineA(C, X, Y + HeadBarH() + HeadGap - 1, W, H - HeadBarH() - HeadGap + 1, Khaki());
   GridHeader(C, FY, HeadBarH());
-  DSC(C, "CLASS", 0, FY, HeadBarH(), 22, cColHead, 1, ColTrack());
-  DSC(C, "HONOR", 1, FY, HeadBarH(), 22, cColHead, 1, ColTrack());
-  DSC(C, "PLAYER", 2, FY, HeadBarH(), 22, cColHead, 1, ColTrack());
-  DSC(C, "SCORE", 3, FY, HeadBarH(), 22, cColHead, 1, ColTrack());
-  DSC(C, "GOALS", 4, FY, HeadBarH(), 22, cColHead, 1, ColTrack());
-  DSC(C, "LEADER", 5, FY, HeadBarH(), 22, cColHead, 1, ColTrack());
-  DSC(C, "ENEMY", 6, FY, HeadBarH(), 22, cColHead, 1, ColTrack());
-  DSC(C, "KIA", 7, FY, HeadBarH(), 22, cColHead, 1, ColTrack());
-  DSC(C, "ROE", 8, FY, HeadBarH(), 22, cColHead, 1, ColTrack());
-  DSC(C, "PING", 9, FY, HeadBarH(), 22, cColHead, 1, ColTrack());
+  HeadCell(C, "CLASS", 0, FY);
+  HeadCell(C, "HONOR", 1, FY);
+  HeadCell(C, "PLAYER NAME", 2, FY);
+  HeadCell(C, "SCORE", 3, FY);
+  HeadCell(C, "GOALS", 4, FY);
+  HeadCell(C, "LEADER", 5, FY);
+  HeadCell(C, "ENEMY", 6, FY);
+  HeadCell(C, "KIA", 7, FY);
+  HeadCell(C, "ROE", 8, FY);
+  HeadCell(C, "PING", 9, FY);
  }
  else
  {
@@ -2061,7 +2079,7 @@ function DrawTeamA(Canvas C, float X, float Y, float W, float H, int Team, strin
  class'AAOChrome'.static.Draw(C, 23, X, Y, W, HeadBarH());
  DAC(C, "CLASS", ColX[1], FY, HeadBarH(), 22, cColHead, 1, ColTrack());
  DAR(C, "HONOR", ColR(2), FY, HeadBarH(), 22, cColHead, 1, ColTrack());
- DAC(C, "PLAYER", ColX[4], FY, HeadBarH(), 22, cColHead, 1, ColTrack());
+ DAC(C, "PLAYER NAME", ColX[4], FY, HeadBarH(), 22, cColHead, 1, ColTrack());
  if (bAll)
  {
   DAM(C, "#", 0, FY, HeadBarH(), 22, cColHead, 1, ColTrack());
@@ -2304,7 +2322,7 @@ function bool InternalOnDrawA(Canvas C)
  C.ColorModulate.X = 1; C.ColorModulate.Y = 1; C.ColorModulate.Z = 1; C.ColorModulate.W = 1; C.Style = 1;
  // the content panel fills the screen between the tab bar and the bottom bar, same left/right edge as both
  L = RM(0.75); W = C.SizeX - 2 * L;
- if (bH820) T0 = RM(2.7); else T0 = RM(2.95);
+ T0 = FrameTopA();
  if (bH640) BottomY = C.SizeY - RM(4.1); else BottomY = C.SizeY - RM(4.75);
  H = BottomY - T0;
  class'AAOChrome'.static.Draw(C, ChromePanel, L, T0, W, H);
@@ -2613,7 +2631,7 @@ function LayoutFooterA(Canvas C)
  BtnH = RM(2.625); if (bH640) BtnH = RM(2.3);
  Pad = RM(0.5); Edge = RM(0.75);
  BarTop = C.SizeY - RM(0.625) - BtnH - 2 * Pad;
- class'AAOMenuStyle'.default.FrameEdge = Edge; class'AAOMenuStyle'.default.FrameBottom = BarTop - RM(0.5);
+ class'AAOMenuStyle'.default.FrameEdge = Edge; class'AAOMenuStyle'.default.FrameBottom = BarTop - RM(0.5); class'AAOMenuStyle'.default.FrameTop = FrameTopA();
  Mul = 1; PadX = RM(1.125);
  if (bW1100) { Mul = 0.875; PadX = RM(0.7); }
  X = C.SizeX - Edge - Pad;
@@ -2717,10 +2735,8 @@ function LayoutTeamPage(AAGameMenu_TeamSelect TS)
 {
  local int I;
  local float BT, K;
- // vertical: the panel reaches under the footer; the bands use the part above it (K of the panel height)
- K = 1;
- if (StyledPage != None && StyledPage.i_MidGamePanel != None && TS.ActualHeight() > 0)
-  K = FClamp((StyledPage.i_MidGamePanel.ActualTop() - RM(0.5) - TS.ActualTop()) / TS.ActualHeight(), 0.5, 1);
+ // the bands stand inside the shared page frame (PageT / PageK)
+ K = PageK(TS); TeamT = PageT(TS);
  TeamK = K;
  if (FFA()) { LayoutTeamPageDM(TS, K); return; }
  RestoreTeamPage(TS);
@@ -2728,14 +2744,14 @@ function LayoutTeamPage(AAGameMenu_TeamSelect TS)
  for (I = 0; I < 2; I++)
  {
   BT = 0.012 + 0.458 * I;
-  PlaceTeamPart(TS.i_Team[I], TBL, BT * K, TBW, 0.446 * K);
+  PlaceTeamPart(TS.i_Team[I], TBL, TeamT + BT * K, TBW, 0.446 * K);
   // owner 12 Nov 2026: the briefing over the full width as on the original page; the roster rows are drawn under it (DrawTeamBand)
-  PlaceTeamPart(TS.lb_Briefing[I], TBL + TBW * 0.0076, (BT + 0.0688) * K, TBW * 0.9848, 0.2560 * K);
-  PlaceTeamPart(TS.b_Join[I], TBL + TBW * 0.8604, (BT + 0.3780) * K, TBW * 0.132, 0.0533 * K);
+  PlaceTeamPart(TS.lb_Briefing[I], TBL + TBW * 0.0076, TeamT + (BT + 0.0688) * K, TBW * 0.9848, 0.2560 * K);
+  PlaceTeamPart(TS.b_Join[I], TBL + TBW * 0.8604, TeamT + (BT + 0.3780) * K, TBW * 0.132, 0.0533 * K);
   if (TS.lb_Briefing[I] != None && TS.lb_Briefing[I].MyScrollBar != None) TS.lb_Briefing[I].MyScrollBar.bVisible = true;
  }
- PlaceTeamPart(TS.b_Auto, TBL + 0.0075, 0.9364 * K, 0.1062, 0.0513 * K);
- PlaceTeamPart(TS.b_Spectate, TBL + TBW - 0.0075 - 0.1062, 0.9364 * K, 0.1062, 0.0513 * K);
+ PlaceTeamPart(TS.b_Auto, TBL + 0.0075, TeamT + 0.9320 * K, 0.1062, 0.0513 * K);
+ PlaceTeamPart(TS.b_Spectate, TBL + TBW - 0.0075 - 0.1062, TeamT + 0.9320 * K, 0.1062, 0.0513 * K);
 }
 
 function DrawTeamBand(Canvas C, int Team, GUIComponent Img)
@@ -2829,9 +2845,9 @@ function DrawTeamBand(Canvas C, int Team, GUIComponent Img)
   PL = TeamPage.ActualLeft(); PT = TeamPage.ActualTop(); PW = TeamPage.ActualWidth(); PH = TeamPage.ActualHeight();
   // a bordered section of its own; the two buttons sit in it with the same space above and below (owner 12 Nov 2026:
   // "sekcja auto select i spectate ... sie rozjechalo": the buttons used to reach under the bar's lower edge)
-  class'AAOChrome'.static.Draw(C, 19, PL + PW * TBL, PT + PH * 0.9300 * TeamK, PW * TBW, PH * 0.0640 * TeamK);
+  class'AAOChrome'.static.Draw(C, 19, PL + PW * TBL, PT + PH * (TeamT + 0.9256 * TeamK), PW * TBW, PH * 0.0640 * TeamK);
   S = "Read the mission briefing, then pick a team. Teams are balanced by the server.";
-  DAC(C, S, PL + (PW - WA(S, 26, 0.95)) / 2, PT + PH * 0.9300 * TeamK, PH * 0.0640 * TeamK, 26, RGBA(207,220,198,255), 0.95);
+  DAC(C, S, PL + (PW - WA(S, 26, 0.95)) / 2, PT + PH * (TeamT + 0.9256 * TeamK), PH * 0.0640 * TeamK, 26, RGBA(207,220,198,255), 0.95);
  }
 }
 // The dark page backdrop of F1 / F2 (owner 8 Nov 20:30: "takie domyslnie tlo ciemne ... wszedzie"): one panel over the
@@ -2839,6 +2855,7 @@ function DrawTeamBand(Canvas C, int Team, GUIComponent Img)
 function DrawPageBackdrop(Canvas C, GUIComponent P)
 {
  if (P == None) return;
+ if (FrameBottomA() > FrameTopA()) { class'AAOChrome'.static.Draw(C, 18, RM(0.75), FrameTopA(), C.SizeX - 2 * RM(0.75), FrameBottomA() - FrameTopA()); return; }
  class'AAOChrome'.static.Draw(C, 18, P.ActualLeft() + P.ActualWidth() * 0.0075, P.ActualTop(), P.ActualWidth() * 0.985, P.ActualHeight() * PageK(P));
 }
 function DrawTeamBackdrop(Canvas C)
@@ -2864,8 +2881,21 @@ function GUIComponent FindTabPanel(name ClassName)
  return None;
 }
 function HideParts(GUIComponent G) { if (G != None) { G.bVisible = false; G.bAcceptsInput = false; } }
+// ---- The one page frame every tab shares (owner 12 Nov 2026: "te same marginesy ... zeby tabela nie zmieniala polozenia
+// miedzy zakladkami ... team, map, server info, match stats, help najezdzaja na gorny pasek"): left / right = the bottom
+// bar's edges, top = the Score page's top (a small gap under the tab bar), bottom = the line above the bottom bar.
+// Pages whose parts are placed as fractions of their panel use PageT (where the frame starts) + fraction * PageK.
+function float FrameTopA() { if (bH820) return RM(2.7); return RM(2.95); }
+function float FrameBottomA() { return class'AAOMenuStyle'.default.FrameBottom; }
+function float PageT(GUIComponent P)
+{
+ if (P == None || P.ActualHeight() <= 0 || FrameBottomA() <= 0) return 0;
+ return FClamp((FrameTopA() - P.ActualTop()) / P.ActualHeight(), 0, 0.2);
+}
 function float PageK(GUIComponent P)
 {
+ if (P != None && P.ActualHeight() > 0 && FrameBottomA() > FrameTopA())
+  return FClamp((FrameBottomA() - FrameTopA()) / P.ActualHeight(), 0.5, 1);
  if (StyledPage != None && StyledPage.i_MidGamePanel != None && P.ActualHeight() > 0)
   return FClamp((StyledPage.i_MidGamePanel.ActualTop() - RM(0.5) - P.ActualTop()) / P.ActualHeight(), 0.5, 1);
  return 1;
@@ -2897,11 +2927,12 @@ function UpdateInfoPages()
  if (MP != None)
  {
   HookInfoBackground(MP.i_Background, -1); HookInfoBackground(MP.i_Objectives, 2);
-  K = PageK(MP);
+  K = PageK(MP); TeamT = PageT(MP);
   PlaceTeamPart(MP.i_Objectives, 0, 0, 1, 1); MP.i_Objectives.bVisible = true; HideParts(MP.l_Objectives);
-  PlaceTeamPart(MP.i_Map, 0.10, 0.075 * K, 0.58, 0.83 * K);
-  PlaceTeamPart(MP.sb_ObjectivesList, 0.792, 0.075 * K, 0.19, 0.5 * K);
-  PlaceTeamPart(MP.l_AuthorName, 0.017, 0.925 * K, 0.4, 0.05 * K);
+  // inside the shared frame: under the section's title strip, clear of its lower border
+  PlaceTeamPart(MP.i_Map, 0.10, TeamT + 0.085 * K, 0.58, 0.80 * K);
+  PlaceTeamPart(MP.sb_ObjectivesList, 0.792, TeamT + 0.085 * K, 0.19, 0.48 * K);
+  PlaceTeamPart(MP.l_AuthorName, 0.022, TeamT + 0.915 * K, 0.4, 0.05 * K);
  }
  PS = AAGameMenu_PlayerStats(FindTabPanel('AAGameMenu_PlayerStats'));
  if (PS != None)
@@ -2932,8 +2963,10 @@ function DrawInfoPage(Canvas C, int Kind, GUIComponent Img)
  P = Img.MenuOwner; if (P == None) P = Img;
  X = P.ActualLeft() + P.ActualWidth() * 0.0075; W = P.ActualWidth() * 0.985;
  Y = P.ActualTop(); H = P.ActualHeight() * PageK(P);
+ if (FrameBottomA() > FrameTopA()) { X = RM(0.75); W = C.SizeX - 2 * RM(0.75); Y = FrameTopA(); H = FrameBottomA() - Y; }
  if (Kind == 6) P = Img.MenuOwner;
- if (Kind >= 1 && Kind <= 4) { DrawPageBackdrop(C, P); X += RM(0.6); W -= RM(1.2); Y += RM(0.6); H -= RM(0.6); }
+ // the sections stand inside the frame with the same space on every side (the lower edge used to reach the frame's)
+ if (Kind >= 1 && Kind <= 4) { DrawPageBackdrop(C, P); X += RM(0.6); W -= RM(1.2); Y += RM(0.6); H -= RM(1.2); }
  if (Kind == 1) DrawServerInfoA(C, X, Y, W, H);
  else if (Kind == 2) DrawMapA(C, X, Y, W, H, AAGameMenu_Map(P));
  else if (Kind == 3) DrawStatsA(C, X, Y, W, H, AAGameMenu_PlayerStats(P));
@@ -2945,14 +2978,21 @@ function float StripA(Canvas C, float X, float Y, float W, string Title, optiona
 {
  local float H, TX;
  H = RM(2.05); if (bH820) H = RM(1.8);
- SolidA(C, X, Y, W, H, RGBA(30,53,48,255));
- SolidA(C, X, Y + H - 1, W, 1, RGBA(63,95,82,255));
+ SolidA(C, X + 2, Y + 2, W - 4, H - 2, RGBA(30,53,48,255));
+ SolidA(C, X + 2, Y + H - 1, W - 4, 1, RGBA(63,95,82,255));
  if (TitleCol.A == 0) TitleCol = RGBA(214,230,204,255);
  DAC(C, Caps(Title), X + RM(0.75), Y, H, 22, TitleCol, 1.3, 0.08);
  TX = X + RM(0.75) + WA(Caps(Title), 22, 1.3, 0.08) + RM(0.75);
  if (Sub != "") DAC(C, Caps(Sub), TX, Y, H, 22, RGBA(207,220,198,255), 1.0, 0.08);
  if (RightText != "") DAR(C, RightText, X + W - RM(0.75), Y, H, 26, RGBA(207,220,198,255), 0.95);
  return H;
+}
+// A tile or a table inside a section: the dark tint with a one-pixel olive line round it (owner 12 Nov 2026: every
+// part has its border).
+function TileA(Canvas C, float X, float Y, float W, float H)
+{
+ SolidA(C, X, Y, W, H, RGBA(6,10,9,90));
+ OutlineA(C, X, Y, W, H, RGBA(106,104,78,255));
 }
 function float SecA(Canvas C, float X, float Y, float W, string Label)
 {
@@ -3022,7 +3062,7 @@ function DrawServerInfoA(Canvas C, float X, float Y, float W, float H)
  G = None; if (PlayerOwner() != None) G = PlayerOwner().GameReplicationInfo;
  // About AAO285: banner, idea, Discord / site buttons, useful links
  AH = H * 0.30; if (bW1100) AH = H * 0.36;
- class'AAOChrome'.static.Draw(C, 18, X, Y, W, AH);
+ class'AAOChrome'.static.Draw(C, 19, X, Y, W, AH);
  BH = AH - RM(1.6); BW = BH * 2.82;
  if (BW > W * 0.36) { BW = W * 0.36; BH = BW / 2.82; }
  class'AAOIcons'.static.Draw(C, 18, X + RM(0.8), Y + RM(0.8), BW, BH);
@@ -3053,11 +3093,11 @@ function DrawServerInfoA(Canvas C, float X, float Y, float W, float H)
  }
  // This server
  Y2 = Y + AH + RM(0.6); H2 = Y + H - Y2;
- class'AAOChrome'.static.Draw(C, 18, X, Y2, W, H2);
+ class'AAOChrome'.static.Draw(C, 19, X, Y2, W, H2);
  Addr = InfoRow("A", 0, L); Code = InfoRow("C", 0, L);
  S = "AAO285 server"; if (G != None && G.ServerName != "") S = G.ServerName;
  RH = RM(2.4);
- SolidA(C, X, Y2, W, RH, RGBA(30,53,48,255)); SolidA(C, X, Y2 + RH - 1, W, 1, RGBA(63,95,82,255));
+ SolidA(C, X + 2, Y2 + 2, W - 4, RH - 2, RGBA(30,53,48,255)); SolidA(C, X + 2, Y2 + RH - 1, W - 4, 1, RGBA(63,95,82,255));
  TX = X + RM(0.8);
  if (class'AAOFlags'.static.HasFlag(Code)) { class'AAOFlags'.static.Draw(C, Code, TX, Y2 + (RH - RM(0.95)) / 2, 255, RM(1.42), RM(0.95)); TX += RM(1.42) + RM(0.7); }
  DAC(C, Caps(S), TX, Y2, RH, 21, cGold, 1.15, 0.06); TX += WA(Caps(S), 21, 1.15, 0.06) + RM(0.8);
@@ -3081,7 +3121,7 @@ function DrawServerInfoA(Canvas C, float X, float Y, float W, float H)
  }
  if (Motd != "")
  {
-  SolidA(C, X + RM(0.8), TY, W - RM(1.6), RM(2.2), RGBA(6,10,9,90));
+  TileA(C, X + RM(0.8), TY, W - RM(1.6), RM(2.2));
   S = FitA(Motd, W - RM(3), 23, 1.05);
   DAC(C, S, X + (W - WA(S, 23, 1.05)) / 2, TY, RM(2.2), 23, RGBA(243,236,217,255), 1.05);
   TY += RM(2.2) + RM(0.6);
@@ -3092,7 +3132,7 @@ function DrawServerInfoA(Canvas C, float X, float Y, float W, float H)
  for (I = 0; I < 5; I++)
  {
   TX = X + RM(0.8) + I * (TileW + RM(0.6));
-  SolidA(C, TX, TY, TileW, TileH, RGBA(6,10,9,90));
+  TileA(C, TX, TY, TileW, TileH);
   Col = RGBA(243,236,217,255);
   if (I == 0) { L = "Map"; S = PlayerOwner().Level.Title; }
   else if (I == 1) { L = "Round"; S = "-"; if (G != None && G.RoundsPerMatch > 0) S = string(G.RoundsPerMatch - G.RemainingRounds + 1) $ " / " $ string(G.RoundsPerMatch); }
@@ -3198,11 +3238,11 @@ function DrawMapA(Canvas C, float X, float Y, float W, float H, AAGameMenu_Map M
  local float LW, RX, RW, TY;
  local string S;
  LW = W * 0.78; RX = X + LW + RM(0.6); RW = W - LW - RM(0.6);
- class'AAOChrome'.static.Draw(C, 18, X, Y, LW, H);
+ class'AAOChrome'.static.Draw(C, 19, X, Y, LW, H);
  S = "Map"; if (PlayerOwner() != None && PlayerOwner().Level.Title != "") S = PlayerOwner().Level.Title;
  StripA(C, X, Y, LW, S, "Overhead map", "Callouts: grid letter + numbers, e.g. \"Bravo, 45 by 95\"");
  if (MP != None && MP.i_Map != None) SolidA(C, MP.i_Map.ActualLeft(), MP.i_Map.ActualTop(), MP.i_Map.ActualWidth(), MP.i_Map.ActualHeight(), RGBA(0,0,0,140));
- class'AAOChrome'.static.Draw(C, 18, RX, Y, RW, H);
+ class'AAOChrome'.static.Draw(C, 19, RX, Y, RW, H);
  TY = Y + StripA(C, RX, Y, RW, "Objectives");
  if (MP != None && MP.sb_ObjectivesList != None) SolidA(C, MP.sb_ObjectivesList.ActualLeft(), MP.sb_ObjectivesList.ActualTop(), MP.sb_ObjectivesList.ActualWidth(), MP.sb_ObjectivesList.ActualHeight(), RGBA(6,10,9,90));
  TY = Y + H * 0.62;
@@ -3239,8 +3279,8 @@ function DrawStatsA(Canvas C, float X, float Y, float W, float H, AAGameMenu_Pla
  CaptionValues(LabelText(PS.l_RoundsInfo), Rd); CaptionValues(LabelText(PS.l_ObjectiveInfo), Ob);
  Me = None; if (PlayerOwner() != None) Me = PlayerOwner().PlayerReplicationInfo;
  Name = ""; if (Me != None) Name = Me.PlayerName;
- class'AAOChrome'.static.Draw(C, 18, X, Y, W, H);
- SolidA(C, X, Y, W, RM(2.05), RGBA(30,53,48,255)); SolidA(C, X, Y + RM(2.05) - 1, W, 1, RGBA(63,95,82,255));
+ class'AAOChrome'.static.Draw(C, 19, X, Y, W, H);
+ SolidA(C, X + 2, Y + 2, W - 4, RM(2.05) - 2, RGBA(30,53,48,255)); SolidA(C, X + 2, Y + RM(2.05) - 1, W - 4, 1, RGBA(63,95,82,255));
  DAC(C, "CURRENT MATCH STATS", X + RM(0.75), Y, RM(2.05), 22, RGBA(214,230,204,255), 1.3, 0.08);
  DAC(C, Caps(Name), X + RM(0.75) + WA("CURRENT MATCH STATS", 22, 1.3, 0.08) + RM(0.75), Y, RM(2.05), 22, cGold, 1.1, 0.08);
  DAR(C, "Resets when you leave. Saved to your Personnel Jacket at round end.", X + W - RM(0.75), Y, RM(2.05), 26, RGBA(207,220,198,255), 0.95);
@@ -3250,7 +3290,7 @@ function DrawStatsA(Canvas C, float X, float Y, float W, float H, AAGameMenu_Pla
  for (I = 0; I < 4; I++)
  {
   TX = X + RM(0.8) + I * (TW + RM(0.6));
-  SolidA(C, TX, TY, TW, TH, RGBA(6,10,9,90));
+  TileA(C, TX, TY, TW, TH);
   if (I == 0) { DA(C, "TIME PLAYED", TX + RM(0.75), TY + RM(0.4), 22, RGBA(207,220,198,255), 0.95, 0.12); S = Tm[0]; if (S == "") S = "-"; DA(C, S, TX + RM(0.75), TY + RM(1.3), 31, RGBA(243,236,217,255), 0.95); if (Tm[1] != "") DA(C, "Alive " $ Tm[1], TX + RM(0.75), TY + TH - RM(0.35) - LHA(26, 0.95), 26, RGBA(207,220,198,255), 0.95); }
   if (I == 1) { DA(C, "ROUNDS", TX + RM(0.75), TY + RM(0.4), 22, RGBA(207,220,198,255), 0.95, 0.12); S = Rd[0]; if (S == "") S = "-"; DA(C, S, TX + RM(0.75), TY + RM(1.3), 31, RGBA(243,236,217,255), 0.95); DA(C, "Survived and won " $ Rd[1] $ ", survived and lost " $ Rd[2], TX + RM(0.75), TY + TH - RM(0.35) - LHA(26, 0.95), 26, RGBA(207,220,198,255), 0.95); }
   if (I == 2) { DA(C, "OBJECTIVES CAPTURED", TX + RM(0.75), TY + RM(0.4), 22, RGBA(207,220,198,255), 0.95, 0.12); S = Ob[0]; if (S == "") S = "-"; DA(C, S, TX + RM(0.75), TY + RM(1.3), 31, RGBA(163,191,107,255), 0.95); DA(C, "Deaths while capturing " $ Ob[1], TX + RM(0.75), TY + TH - RM(0.35) - LHA(26, 0.95), 26, RGBA(207,220,198,255), 0.95); }
@@ -3265,7 +3305,7 @@ function DrawStatsA(Canvas C, float X, float Y, float W, float H, AAGameMenu_Pla
   for (I = 0; I < 7; I++)
   {
    TX = X + RM(0.8) + I * (TW + RM(0.5));
-   SolidA(C, TX, TY, TW, TH, RGBA(6,10,9,90));
+   TileA(C, TX, TY, TW, TH);
    Col = RGBA(243,236,217,255);
    if (I == 0) { S = "SCORE"; F = Me.Score_Total; Col = cGold; }
    if (I == 1) { S = "GOALS"; F = Me.Score_Objectives; }
@@ -3283,7 +3323,12 @@ function DrawStatsA(Canvas C, float X, float Y, float W, float H, AAGameMenu_Pla
  // accuracy by weapon
  TY += SecA(C, X + RM(0.8), TY, W - RM(1.6), "Accuracy by weapon") + RM(0.3);
  RW = W - RM(1.6); RH = RM(1.9); if (bH820) RH = RM(1.6);
- SolidA(C, X + RM(0.8), TY, RW, RH, RGBA(30,53,48,255));
+ // owner 12 Nov 2026: the table and its columns (weapon group, fired, hit, accuracy) framed like the score table's
+ TileA(C, X + RM(0.8), TY, RW, RH * 6);
+ class'AAOChrome'.static.Draw(C, 23, X + RM(0.8), TY, RW * 0.46, RH);
+ class'AAOChrome'.static.Draw(C, 23, X + RM(0.8) + RW * 0.46, TY, RW * 0.07, RH);
+ class'AAOChrome'.static.Draw(C, 23, X + RM(0.8) + RW * 0.53, TY, RW * 0.06, RH);
+ class'AAOChrome'.static.Draw(C, 23, X + RM(0.8) + RW * 0.59, TY, RW * 0.41, RH);
  DAC(C, "WEAPON GROUP", X + RM(1.5), TY, RH, 22, RGBA(207,220,198,255), 0.9, 0.12);
  DAR(C, "FIRED", X + RM(0.8) + RW * 0.52, TY, RH, 22, RGBA(207,220,198,255), 0.9, 0.12);
  DAR(C, "HIT", X + RM(0.8) + RW * 0.58, TY, RH, 22, RGBA(207,220,198,255), 0.9, 0.12);
@@ -3296,7 +3341,7 @@ function DrawStatsA(Canvas C, float X, float Y, float W, float H, AAGameMenu_Pla
   F = int(Fired[Idx]); Hh = int(Hit[Idx]);
   if (I == 0) S = "M4 / M16 / AK"; if (I == 1) S = "SAW / RPK"; if (I == 2) S = "Pistol"; if (I == 3) S = "Adv. marksman"; if (I == 4) S = "AT4 / Javelin / RPG";
   if (F > 0) Col = RGBA(243,236,217,255); else Col = RGBA(143,169,136,200);
-  SolidA(C, X + RM(0.8), TY, RW, RH, RGBA(168,198,156,15 + 10 * (I % 2)));
+  SolidA(C, X + RM(0.8) + 1, TY, RW - 2, RH - 1, RGBA(168,198,156,15 + 10 * (I % 2)));
   DAC(C, S, X + RM(1.5), TY, RH, 23, Col, 1.0);
   DAR(C, string(F), X + RM(0.8) + RW * 0.52, TY, RH, 24, Col, 0.95);
   DAR(C, string(Hh), X + RM(0.8) + RW * 0.58, TY, RH, 24, Col, 0.95);
@@ -3321,7 +3366,7 @@ function DrawHelpA(Canvas C, float X, float Y, float W, float H)
  TopH = H * 0.72;
  C1 = W * 0.48; C2 = W * 0.245; C3 = W - C1 - C2 - RM(1.2);
  // scoreboard columns
- class'AAOChrome'.static.Draw(C, 18, X, Y, C1, TopH);
+ class'AAOChrome'.static.Draw(C, 19, X, Y, C1, TopH);
  TY = Y + StripA(C, X, Y, C1, "Scoreboard columns") + RM(0.6);
  RH = FMin(RM(1.75), (TopH - RM(3)) / 8);
  for (I = 0; I < 8; I++)
@@ -3332,7 +3377,7 @@ function DrawHelpA(Canvas C, float X, float Y, float W, float H)
  }
  // icons
  CX = X + C1 + RM(0.6);
- class'AAOChrome'.static.Draw(C, 18, CX, Y, C2, TopH);
+ class'AAOChrome'.static.Draw(C, 19, CX, Y, C2, TopH);
  TY = Y + StripA(C, CX, Y, C2, "Icons") + RM(0.5);
  RH = FMin(RM(1.6), (TopH - RM(2.8)) / 13);
  for (I = 0; I < 13; I++)
@@ -3345,7 +3390,7 @@ function DrawHelpA(Canvas C, float X, float Y, float W, float H)
  }
  // ranks
  CX = X + C1 + C2 + RM(1.2);
- class'AAOChrome'.static.Draw(C, 18, CX, Y, C3, TopH);
+ class'AAOChrome'.static.Draw(C, 19, CX, Y, C3, TopH);
  TY = Y + StripA(C, CX, Y, C3, "Ranks (honor)") + RM(0.4);
  RH = FMin(RM(1.5), (TopH - RM(3.6)) / 13);
  for (I = 0; I < 13; I++)
@@ -3358,7 +3403,7 @@ function DrawHelpA(Canvas C, float X, float Y, float W, float H)
  WrapA(C, "Honor grows from score on honor-enabled servers.", CX + RM(0.9), TY + RM(0.2), C3 - RM(1.8), 26, RGBA(207,220,198,255), 0.95);
  // keys
  TY = Y + TopH + RM(0.6);
- class'AAOChrome'.static.Draw(C, 18, X, TY, W, Y + H - TY);
+ class'AAOChrome'.static.Draw(C, 19, X, TY, W, Y + H - TY);
  TY += StripA(C, X, TY, W, "Keys") + RM(0.6);
  KW = (W - RM(1.8)) / 4;
  RH = FMin(RM(1.9), (Y + H - TY - RM(0.4)) / 3);
@@ -3394,11 +3439,11 @@ function DrawRankTex(Canvas C, int R, float X, float Y, float S)
 function LayoutTeamPageDM(AAGameMenu_TeamSelect TS, float K)
 {
  local int I;
- PlaceTeamPart(TS.i_Team[0], TBL, 0.012 * K, TBW, 0.904 * K);
+ PlaceTeamPart(TS.i_Team[0], TBL, TeamT + 0.012 * K, TBW, 0.904 * K);
  HideParts(TS.i_Team[1]);
  for (I = 0; I < 2; I++) { HideParts(TS.lb_Briefing[I]); HideParts(TS.b_Join[I]); HideParts(TS.ed_Password[I]); HideParts(TS.l_TeamName[I]); HideParts(TS.l_TeamMsg[I]); }
- PlaceTeamPart(TS.b_Auto, 0.8392, 0.835 * K, 0.1386, 0.0533 * K);
- PlaceTeamPart(TS.b_Spectate, 0.8788, 0.9380 * K, 0.1062, 0.0513 * K);
+ PlaceTeamPart(TS.b_Auto, 0.8392, TeamT + 0.835 * K, 0.1386, 0.0533 * K);
+ PlaceTeamPart(TS.b_Spectate, 0.8788, TeamT + 0.9320 * K, 0.1062, 0.0513 * K);
  bTeamDMHidden = true;
 }
 function RestoreTeamPage(AAGameMenu_TeamSelect TS)
@@ -3539,8 +3584,8 @@ function DrawDMJoin(Canvas C, GUIComponent Img)
  if (TeamPage != None)
  {
   S = "Deathmatch has no teams. Join and you spawn right away.";
-  class'AAOChrome'.static.Draw(C, 18, TeamPage.ActualLeft() + TeamPage.ActualWidth() * TBL, TeamPage.ActualTop() + TeamPage.ActualHeight() * 0.928 * TeamK, TeamPage.ActualWidth() * TBW, TeamPage.ActualHeight() * 0.06 * TeamK);
-  DAC(C, S, TeamPage.ActualLeft() + TeamPage.ActualWidth() * (TBL + 0.0075), TeamPage.ActualTop() + TeamPage.ActualHeight() * 0.928 * TeamK, TeamPage.ActualHeight() * 0.06 * TeamK, 23, RGBA(207,220,198,255), 1.0);
+  class'AAOChrome'.static.Draw(C, 18, TeamPage.ActualLeft() + TeamPage.ActualWidth() * TBL, TeamPage.ActualTop() + TeamPage.ActualHeight() * (TeamT + 0.9256 * TeamK), TeamPage.ActualWidth() * TBW, TeamPage.ActualHeight() * 0.06 * TeamK);
+  DAC(C, S, TeamPage.ActualLeft() + TeamPage.ActualWidth() * (TBL + 0.0075), TeamPage.ActualTop() + TeamPage.ActualHeight() * (TeamT + 0.9256 * TeamK), TeamPage.ActualHeight() * 0.06 * TeamK, 23, RGBA(207,220,198,255), 1.0);
   if (TeamPage.b_Auto != None)
   {
    if (bIn)

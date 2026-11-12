@@ -261,6 +261,16 @@ design/f1-menu/png/frames-2026-11-12. Waits for the owner's "wgraj" (deploy-inga
 12 Nov ~19:40 owner: "wyrownaj na wszystkich ... dolne menu odstaje i jest szersze" (Weapon class). Status 20:40:
 done, measured on the pictures: every tab's outer frame = the bottom bar's edges (x 14..1904 at 1920, bottom line
 11 px over the bar). Package build/AAO285UI-frames-v6.u 25,619,093 B sha256 2e280728...; still waits for "wgraj".
+12 Nov ~21:00-22:00 owner, after the pictures of all seven tabs: (1) "PLAYER NAME" in the table; (2) a version with
+the headers as in the original ("Class, Honor, Player Name") next to the capitals, to compare; (3) the same small
+gap under the tab bar on EVERY tab (Team / Map / Server info / Match stats / Help ran into the tab bar; Score and
+Weapon class differed by a few px): the first table layer must not move between tabs, all the same size; (4) Map and
+Server info: the lower part ran over the frame; (5) borders round the sections of Server info, Match stats (tiles,
+the accuracy table and its columns) and Help (Scoreboard columns, Icons, Ranks, Keys); (6) come back with the final
+pictures of all tabs.
+Status 22:30: one shared page frame for every tab (FrameTopA / FrameBottomA / PageT / PageK), info-page sections as
+inner boxes with their border, tiles outlined, accuracy table framed with header cells, Help's stock boxes gone,
+HeadCase switch; package compiles (layout-v1); pictures of both header versions being taken.
 
 **12 Nov ~14:30 (owner, written brief): extend COOP (the game's own bots).** (1) all official coop maps: SF Snake
 Plain, Interdiction, SF Hospital SE + any other in the original files; (2) check community coop maps: Bridge Coop /

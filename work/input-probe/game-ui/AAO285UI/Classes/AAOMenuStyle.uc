@@ -6,7 +6,9 @@
 class AAOMenuStyle extends GUIStyles;
 
 // The outer frame every tab shares, set by AAOScore.LayoutFooterA each frame: left / right inset and the bottom line.
-var float FrameEdge, FrameBottom;
+var float FrameEdge, FrameBottom, FrameTop;
+// 1 = list header captions as the original draws them ("Player Name"), set from AAOScore.HeadCase
+var int HeadCase;
 var bool bExitAction;
 var GUITabControl TabControl;
 var GUITabButton TabButton;
@@ -117,7 +119,8 @@ function bool DrawImage(Canvas C)
  {
   SavedStyle=C.Style; SavedColor=C.DrawColor; SavedModulate=C.ColorModulate;
   C.ColorModulate.X=1; C.ColorModulate.Y=1; C.ColorModulate.Z=1; C.ColorModulate.W=1;
-  if (class'AAOMenuStyle'.default.FrameBottom > Target.ActualTop()) class'AAOChrome'.static.Draw(C,18,class'AAOMenuStyle'.default.FrameEdge,Target.ActualTop(),C.SizeX - 2 * class'AAOMenuStyle'.default.FrameEdge,class'AAOMenuStyle'.default.FrameBottom - Target.ActualTop());
+  if (class'AAOMenuStyle'.default.FrameBottom > class'AAOMenuStyle'.default.FrameTop && class'AAOMenuStyle'.default.FrameTop > 0) class'AAOChrome'.static.Draw(C,18,class'AAOMenuStyle'.default.FrameEdge,class'AAOMenuStyle'.default.FrameTop,C.SizeX - 2 * class'AAOMenuStyle'.default.FrameEdge,class'AAOMenuStyle'.default.FrameBottom - class'AAOMenuStyle'.default.FrameTop);
+  else if (class'AAOMenuStyle'.default.FrameBottom > Target.ActualTop()) class'AAOChrome'.static.Draw(C,18,class'AAOMenuStyle'.default.FrameEdge,Target.ActualTop(),C.SizeX - 2 * class'AAOMenuStyle'.default.FrameEdge,class'AAOMenuStyle'.default.FrameBottom - Target.ActualTop());
   else class'AAOChrome'.static.Draw(C,18,Target.ActualLeft(),Target.ActualTop(),Target.ActualWidth(),Target.ActualHeight());
   C.Style=SavedStyle; C.DrawColor=SavedColor; C.ColorModulate=SavedModulate;
   return true;
@@ -157,6 +160,7 @@ function bool DrawCaption(Canvas C, eMenuState MenuState, float Left, float Top,
  local int Face, HintFace;
  // Only buttons, tabs and header strips get the design face; list rows, labels and briefing text stay native.
  if (Skin == 1 && Role != 0 && Role != 1 && Role != 6 && Role != 4) return false;
+ if (Skin == 1 && Role == 4 && class'AAOMenuStyle'.default.HeadCase == 1) return false;  // the original's own header caption
  Text = CompactCaption(Text);
  Face = 9; Tracking = 1.8;
  if (TabControl != None) { Face = 8; Tracking = 1.92; }

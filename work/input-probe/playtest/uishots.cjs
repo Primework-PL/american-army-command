@@ -17,6 +17,8 @@ const TABS=String(arg('tabs','F1,F2,F3')).split(',').map(x=>x.trim()).filter(Boo
 const [W,H]=String(arg('size','1920x1080')).split('x').map(Number);
 // format Name@XxY+Name@XxY (no ; or : in it: Git Bash on Windows rewrites such arguments as path lists and the start fails)
 const CLICKS=String(arg('clicks','')).split('+').map(x=>x.trim()).filter(Boolean).map(x=>{const [name,xy]=x.split('@');const [cx,cy]=xy.split('x').map(Number);return {name,cx,cy};});
+// --set HeadCase=1+Skin=1 : integer properties of the live AAOScore object set before the pictures
+const SETS=String(arg('set','')).split('+').map(x=>x.trim()).filter(Boolean).map(x=>x.split('='));
 const ANY=process.argv.includes('--spectator-ok');  // the menu opens for a spectator too (a full preview server leaves no slot)
 const OUT=arg('out',path.join(require('os').tmpdir(),'aao285-uishots'));fs.mkdirSync(OUT,{recursive:true});
 const PROBE=fs.readFileSync(path.join(__dirname,'worker-probe.js'),'utf8')+`
@@ -81,6 +83,9 @@ app.whenReady().then(async()=>{
  await sleep(12000);await shot('game');
  // the pointer away from the tabs and buttons (no tooltip, no hover)
  await js(`window.__gw.postMessage({kind:'move',locked:false,dx:0,dy:0,x:${Math.round(W/2)},y:${Math.round(H*0.955)}})`);
+ // the menu page object exists only once the menu was opened: open it first, then set its properties
+ if(SETS.length){await js(`window.__key('F1')`);await sleep(2600);}
+ for(const [prop,value] of SETS){const r=await js(`window.__tq({kind:'aacSet',cls:'AAOScore',prop:${JSON.stringify(prop)},value:${Number(value)}})`);console.log(`set ${prop}=${value}: ${JSON.stringify({n:r.n,err:r.err,error:r.error})}`);}
  for(const g of GLASS){
   const r=await js(`window.__tq({kind:'aacSet',cls:'AAOScore',prop:'Glass',value:${g}})`);console.log(`glass ${g}: ${JSON.stringify({n:r.n,err:r.err,error:r.error})}`);
   for(const tab of TABS){await js(`window.__key(${JSON.stringify(tab)})`);await sleep(2600);await shot(`${tab}-glass${g}`);}
