@@ -246,6 +246,11 @@ section, ALAudio / OpenAL / EAX files in the game root, what our launcher and th
 ALchemy, OpenAL Soft / HRTF, DSOAL, what AA / Assist players wrote, other old games; (3) report with options and a
 recommendation to the owner. Status 21:55: research DONE (DEVICE-LOG [PC] 12 Nov 21:55, report
 `reports/Dźwięk AA 285 jak na XP.md`). Waits for the owner: read it, then test 1 (ArmyOps.log + loaded DLLs on XP and 11).
+~22:05 owner: consider a CHOICE of sound system in the launcher (old school = as on XP, recommended for X-Fi /
+Audigy owners, vs new system), a real switch; XP gets one mode only; "zarekomenduj: jedno zrodlo czy wybor".
+Answer given: a choice, new system as the default on Vista-11 / Mac, Classic as the option (original DLL, both
+hashes allowed by PAC, launcher swaps the file + ini keys), XP = Classic only, browser = its own engine; the
+"recommended for X-Fi" label only if tests 1 / 3 / 5 show a hardware path still works on 10 / 11. No code yet.
 
 **12 Nov 21:05 (owner, in CURSOR): take the PC work over from the VS Code terminals into Cursor.** "przez przypadek
 odpalilem visual studio ... wszystkie prace, ktore sa obecnie wykonywane na Visual Studio, zebysmy mogli je przejac
