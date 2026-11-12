@@ -235,6 +235,13 @@ ranking clan column) - PC please check.
 
 ## PC
 
+**12 Nov 19:40 (owner, second PC terminal): clan profile in the tracker.** "dopracuj profil klanowy w trackerze bo
+jakos slabo". Plan: (1) look at the live clan page (play + aao285.gg/tracker) next to the player's jacket and
+design/clan-profile.html, list what is weak; (2) rework clans.mjs / clans.css (shared launcher + site) and, where the
+page lacks data, clan_tracker.py; 8 languages, tests; (3) pictures from a local preview for the owner; deploy only on
+"wgraj". Touches only the clan files: the other PC terminal has the in-game TRACKER tab open (game-tracker.mjs,
+AAO285UI), not touched from here. Status: reading.
+
 **13 Nov ~01:00 (owner): TRACKER tab inside the in-game menu.** "wbudowany profil trackera z lista rankingowa i
 przegladaniem wszystkich profili tak jak w oryginale ale dopasowane pod obecny design ... nowa zakladka TRACKER w
 zlotym przycisku na koncu zaraz po HELP ... wbudowany live ranking system polaczony z naszym trackerem".
