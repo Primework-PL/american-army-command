@@ -1,7 +1,7 @@
 # Logging (AAO285)
 
-Plan and discovery: `docs/LOGGING-PLAN.md`. This file describes what exists. State: **part 1 (server side) built on
-branch `feature/logging`, not deployed** (12 Nov 2026, PC). Parts 2 (players' side) and 3 (admin viewer, anti-cheat
+Plan and discovery: `docs/LOGGING-PLAN.md`. This file describes what exists. State: **part 1 (server side) LIVE on the
+VDS since 12 Nov 2026 13:30** (PC, main 580ad0d + c34ff41). Parts 2 (players' side) and 3 (admin viewer, anti-cheat
 suspicion log) are not started.
 
 ## Format

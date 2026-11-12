@@ -3,6 +3,32 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-12 [PC] 13:30: logging part 1 LIVE on the VDS (owner "WGRAJ")
+
+- main 580ad0d (merge of feature/logging) + c34ff41. Live md5 of the 8 replaced files matched the previous main
+  (e2a163c) before the copy. Backups: `/root/backup-logging-20261112-1345` and `-1430`; staged copies in
+  `/root/deploy-logging-20261112-1345` / `-1430`. Files came from `git archive` with `core.autocrlf=false`
+  (on the PC a plain `git archive` writes CRLF: the first staging had wrong md5 sums and was thrown away before
+  anything was installed).
+- On the VDS as aac: test-aaolog.py / .mjs, test-server-events, test-aao-session, test-logwatch, test-logging-backend,
+  test-game-identity all PASS (log rotation checked there too).
+- `install-logging.sh`: /var/log/aao285 (aac, 0750), /etc/logrotate.d/aao285 (daily, 14 days), drop-ins
+  `10-logging.conf` for aac-launcher, aac-game@, aac-dm-preview, unit aac-logwatch.
+- Restarts, all at 0 players through aac-safe-restart: aac-dm-preview alone first (13:22, game server part seen
+  working: server.start, map.change, server.class lines), then aac-launcher (13:24:11-13:26:36; dm-preview, pl1, pl2
+  came back listed). All units active, no traceback in the journal.
+- Seen in the files: backend/app.log (server.start), backend/request.log (API calls with request id, account, IP,
+  duration), game-pl1 / pl2 / dmtest app.log. security.log appears with the first sign-in or staff action. Session ids
+  appear once a launcher page is reloaded (pages opened before the deploy do not send the header yet).
+- aac-logwatch enabled and running; `logwatch.py --test` posted one test message to staff-alerts (no ping; no error
+  from Discord). The staff webhook's channel is staff_alerts; role `dev` exists for the FATAL ping.
+- c34ff41 (13:28, no restart needed): a game server without AAC_LOG_DIR prints no JSON lines to its console
+  (self-hosted server package); aaolog-node.mjs + aa-server.mjs copied, used at the servers' next start.
+- Seen: every game server start logs 2-3 `tick.slow` WARN lines with 0 players (the UI state spawn, about 1 s). Not an
+  alert (only ERROR / FATAL alert); could be lowered to INFO for empty servers.
+- Open: owner confirms the test message and the ping role; US node (MAC / PC2: same files + install-logging.sh there);
+  Dev Bots (own code copy, no logs); Discord bot's own lines; part 2 (players' side) and part 3.
+
 ## 2026-11-12 [PC] 13:25: logging part 1 (server side) built on feature/logging, not deployed
 
 - Owner decisions (12 Nov): A = retention 2 weeks (privacy policy unchanged), B = alerts to the existing
