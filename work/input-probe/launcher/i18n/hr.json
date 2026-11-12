@@ -1862,7 +1862,7 @@
 "soundSystemLabel":"Zvučni sustav",
 "soundSystemHint":"Novi: položaje zvukova, 3D zvuk za slušalice i prigušenje iza zida računa sama igra, jednako na svakoj zvučnoj kartici. Classic: izvorna zvučna biblioteka igre, za igrače koji više vole stari zvuk, na primjer s karticama Creative X-Fi ili Audigy. Vrijedi od sljedećeg pokretanja igre.",
 "soundClassic":"Classic",
-"soundNew":"Novi",
+"soundNew":"Novi (preporučeno)",
 "soundOutLabel":"Izlaz zvuka",
 "soundOutHint":"Za Novi zvučni sustav. Slušalice: 3D zvuk pripremljen za slušalice. Zvučnici: običan stereo.",
 "soundPhones":"Slušalice",

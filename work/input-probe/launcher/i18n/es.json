@@ -1862,7 +1862,7 @@
 "soundSystemLabel":"Sistema de sonido",
 "soundSystemHint":"Nuevo: las posiciones, el sonido 3D para auriculares y la atenuación tras las paredes los calcula el propio juego, igual en cualquier tarjeta de sonido. Classic: la biblioteca de sonido original del juego, para quienes prefieren el sonido antiguo, por ejemplo con tarjetas Creative X-Fi o Audigy. Se aplica al iniciar el juego la próxima vez.",
 "soundClassic":"Classic",
-"soundNew":"Nuevo",
+"soundNew":"Nuevo (recomendado)",
 "soundOutLabel":"Salida de sonido",
 "soundOutHint":"Para el sistema de sonido Nuevo. Auriculares: sonido 3D hecho para auriculares. Altavoces: estéreo normal.",
 "soundPhones":"Auriculares",

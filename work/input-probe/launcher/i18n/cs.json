@@ -1862,7 +1862,7 @@
 "soundSystemLabel":"Zvukový systém",
 "soundSystemHint":"Nový: polohy zvuků, 3D zvuk pro sluchátka a tlumení za zdí počítá sama hra, stejně na každé zvukové kartě. Classic: původní zvuková knihovna hry, pro hráče, kteří dávají přednost starému zvuku, například s kartami Creative X-Fi nebo Audigy. Použije se při příštím spuštění hry.",
 "soundClassic":"Classic",
-"soundNew":"Nový",
+"soundNew":"Nový (doporučeno)",
 "soundOutLabel":"Zvukový výstup",
 "soundOutHint":"Pro Nový zvukový systém. Sluchátka: 3D zvuk připravený pro sluchátka. Reproduktory: obyčejné stereo.",
 "soundPhones":"Sluchátka",

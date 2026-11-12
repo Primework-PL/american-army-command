@@ -1862,7 +1862,7 @@
 "soundSystemLabel":"Geluidssysteem",
 "soundSystemHint":"Nieuw: posities, 3D-geluid voor koptelefoons en demping achter muren berekent het spel zelf, op elke geluidskaart hetzelfde. Classic: de originele geluidsbibliotheek van het spel, voor spelers die het oude geluid verkiezen, bijvoorbeeld met Creative X-Fi- of Audigy-kaarten. Geldt vanaf de volgende start van het spel.",
 "soundClassic":"Classic",
-"soundNew":"Nieuw",
+"soundNew":"Nieuw (aanbevolen)",
 "soundOutLabel":"Geluidsuitvoer",
 "soundOutHint":"Voor het Nieuwe geluidssysteem. Koptelefoon: 3D-geluid gemaakt voor koptelefoons. Luidsprekers: gewoon stereo.",
 "soundPhones":"Koptelefoon",

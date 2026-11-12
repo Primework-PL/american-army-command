@@ -1862,7 +1862,7 @@
 "soundSystemLabel":"Système audio",
 "soundSystemHint":"Nouveau : les positions, le son 3D pour casque et l'atténuation derrière les murs sont calculés par le jeu lui-même, de la même façon sur chaque carte son. Classic : la bibliothèque audio d'origine du jeu, pour ceux qui préfèrent l'ancien son, par exemple avec les cartes Creative X-Fi ou Audigy. Pris en compte au prochain lancement du jeu.",
 "soundClassic":"Classic",
-"soundNew":"Nouveau",
+"soundNew":"Nouveau (recommandé)",
 "soundOutLabel":"Sortie audio",
 "soundOutHint":"Pour le Nouveau système audio. Casque : son 3D conçu pour le casque. Haut-parleurs : stéréo simple.",
 "soundPhones":"Casque",
