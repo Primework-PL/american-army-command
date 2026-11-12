@@ -451,6 +451,19 @@ function int CountSlot(PlayerReplicationInfo P)
  }
  return Slot;
 }
+// Ping in milliseconds (owner, 12 Nov 2026: "realny system pingow"): the server's measure from AAOGameState for every
+// row, so a player reads for himself what the others read for him. Without it (older server, slot not received yet):
+// the engine's byte, which holds milliseconds / 4 for the other players but plain milliseconds for the local player
+// (his client overwrites it), so the own row takes the client's ExactPing instead of "* 4".
+function int PingOf(PlayerReplicationInfo P)
+{
+ local int I;
+ if (P == None) return 0;
+ I = CountSlot(P);
+ if (I >= 0 && SharedState.GetPing(I) >= 0) return SharedState.GetPing(I);
+ if (PlayerOwner() != None && P == PlayerOwner().PlayerReplicationInfo) return int(1000.0 * PlayerOwner().ExactPing);
+ return int(P.Ping) * 4;
+}
 function int KillCount(PlayerReplicationInfo P)
 {
  local int I;
@@ -796,7 +809,7 @@ function float DrawTeam(Canvas C, float X, float Y, float W, int Team, string La
   if (P.Score_ROE < 0) Col = cPenalty;
 		NumR(C, string(P.Score_ROE), X + W - 14 - ColW * 1, CY + (RowH - TH) / 2, Col);
 		}
-		NumR(C, string(int(P.Ping) * 4), X + W - 14 - ColW * 0, CY + (RowH - TH) / 2, cText2);
+		NumR(C, string(PingOf(P)), X + W - 14 - ColW * 0, CY + (RowH - TH) / 2, cText2);
 
 
 		if (NumRows < 64)
@@ -2206,7 +2219,7 @@ function DrawTeamA(Canvas C, float X, float Y, float W, float H, int Team, strin
    DAM(C, string(P.Score_ROE), 10, RowY, RowH, 24, NumColor(P.Score_ROE, NumInk), RowMul());
   }
   DrawingDeadRow = false;
-  DAM(C, string(int(P.Ping) * 4), 11, RowY, RowH, 24, PingColor(int(P.Ping) * 4), RowMul());
+  DAM(C, string(PingOf(P)), 11, RowY, RowH, 24, PingColor(PingOf(P)), RowMul());
   if (NumRows < 64)
   {
    RowTop[NumRows] = RowY; RowBottom[NumRows] = RowY + RowH; RowPRI[NumRows] = P;
