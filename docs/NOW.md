@@ -668,6 +668,10 @@ live: resolution in the launcher, or Borderless mode.
 
 ## PC2
 
+**13 Nov ~18:00 (owner): "rob poly haven i daj instrukcje" (Fab sign-in he does himself), then "musze wylaczyc komputer
+... zapisz wszystko".** Status 18:10: look slice v2 with Poly Haven materials built, collision re-placement done, all
+committed (aao5 f24d80f), handoff in aao5 docs/STATUS.md, chat transcripts archived locally. PC2 off for the move home.
+Next session on PC2: pull both repos, read aao5 docs/STATUS.md, continue its "Open / next" list.
 **13 Nov ~15:30 (owner): "lecimy" = graybox sky / sun, then start M1 (movement like 2.8.5).** Sky done (fake-backdrop
 faces removed, one original sun, sky atmosphere; aao5 f3c146d). M1 plan: `UAAO5MovementComponent` with the
 original postures (stand / crouch / prone with their collision + eye heights), walk / run / sprint, rear / side

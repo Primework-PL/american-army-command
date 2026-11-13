@@ -3,6 +3,22 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-13 [PC2] 18:10 (PC2 local): AAO5 look slice v2 (Poly Haven), collision re-placement; PC2 shuts down to move home (aao5 f24d80f)
+
+- Owner: "rob poly haven", then "rozwazmy ... czy nie lepiej ... wszystko na unreal ... zawsze daj najbardziej
+  rekomendowane". Answer: main source = Fab / Megascans inside Unreal (after the owner's own Epic sign-in in the
+  editor's Fab panel); Poly Haven (CC0, no login) fills in now and is swapped where Fab is better.
+- 18 Poly Haven PBR sets (tools/fetch_polyhaven.py, C:/AAC/aao5-assets/polyhaven, 175 MB). tools/ue_look_materials.py:
+  terrain fully replaced (grass + sand on the ORIGINAL alpha map, macro tint); buildings keep the original colour x
+  world-aligned detail (normal / roughness / AO) by texture-name keywords (plaster / mud brick, brick, cinder block,
+  rock, floor, wood, metal); foliage / glass / decals keep the original. 1,273 material slots in the look slice;
+  graybox untouched.
+- Graybox re-placed with the original per-actor collision flags (door frames, bushes, lines passable) + per-polygon
+  mesh collision; zoom overlay full width (no black bars). Owner to walk-test doors / niches.
+- Handoff for the restart: aao5 `docs/STATUS.md` (rules, done, next steps, commands); full chat transcripts in
+  `C:/AAC/aao5-chat-history` + `Downloads/aao5-historia-rozmow-2026-11-13.zip` (local only); PC2 memory aao5-status.
+- Open: look v2 pictures, owner's Fab sign-in ("zalogowany") -> Megascans foliage / trees, ElevenLabs key file,
+  weapon sound library (price first), M2 leftovers (1P offsets AK47 / M249 / M4A1 need MAC pictures, jams, accuracy).
 ## 2026-11-13 [PC2] 21:45: AAO5 look slice v1 (engine features only); owner: full consent + local only (aao5 4dc947e)
 
 - Owner 21:10: "masz pelna zgode ... robic na localu zeby nie obciazac serwera": AAO5-PLAN section 7 + PC2 memory.
