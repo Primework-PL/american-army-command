@@ -40,8 +40,9 @@ MAC's IPv4 line is broken tonight); "#6 IN TRACKER" on the jacket of the list's 
 
 **13 Nov 00:40 (owner): "jak skonczysz to bierz sie tam za testy linux i mac to tez bylo w zadaniach".** Plan:
 (1) desktop 0.3.9 (sound system) for macOS / Linux: build, update test, release; (2) real ping + the new menu /
-Tracker tab in the Mac app and in the Linux VM (Lima aao-linux). Status 13 Nov 12:55: IN PROGRESS (owner after the
-Mac shut down: "mielismy robic testy mac os i linux"). Build + tests first; release only on the owner's "wgraj".
+Tracker tab in the Mac app and in the Linux VM (Lima aao-linux). Status 13 Nov 13:55: built + tested (DEVICE-LOG [MAC] 13:55): update in place OK on both, Mac: new menu,
+Tracker tab, Score ping, original engine starts with the New sound library; Linux: starts, page loads. NOT released:
+WAITS for the owner's "wgraj" (files in desktop/dist). Not heard: the New sound on the Mac runtime.
 
 **9 Nov 11:30 (owner "no tak lepiej lecimy"): DONE 11:40, LIVE (DEVICE-LOG [MAC] 11:40).** deploy Score table v2 (softer khaki, 4a73679). Package = live source (61614a1 + AAOVoiceHud 7386eec) + only the Score v2 commits, no untested avatars; Dev check, then deploy-ingame-ui.sh + aac-safe-restart pl1/pl2/DM at 0 players + restart aac-devbots.
 

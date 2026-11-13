@@ -50,6 +50,52 @@ Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or
   textures / audio), .gitignore (Binaries, Intermediate, Saved, Content/Original/, every original package type),
   tools/setup_check.py (16/18 present: UE 5.8 and UModel missing). M0 item 2 `tools/export_ue2.py` written and running.
 
+## 2026-11-13 [MAC] 13:55: desktop 0.3.9 built for macOS / Linux and tested (owner: "mielismy robic testy mac os i linux"). NOT released, waits for "wgraj"
+
+- Built on the MAC from cfb71a1 (`npm run dist:mac`, `npm run dist:linux`), in desktop/dist, NOT uploaded:
+  AAO285-0.3.9-mac-arm64.zip 118,810,745 B sha256 726eae84...cea74; AAO285-0.3.9-mac-x64.zip 125,859,577 B
+  24f1154f...9b01; AAO285-0.3.9-linux-x86_64.AppImage 127,518,105 B 51aaf70a...e3e8; .zip 4785929a...42e1.
+  Mac apps ad-hoc signed as before (no Developer ID).
+- macOS, arm64 app (this Mac):
+  - Update in place: the released 0.3.5 zip in ~/Applications/AAO285-updtest + a local feed with 0.3.9 -> silent
+    download, SHA check, "update ready", page countdown, swap script "swapped", Info.plist 0.3.9, relaunch OK.
+  - Production page as zibi: "Launcher v0.3.9", 850 files checked 0 changed, server list with the Ping column.
+  - Browser engine (macEngine builtin), join AAO285.gg | Public: new menu frames, Score (F1), Team, TRACKER tab all
+    draw; Tracker tab signed in on production for the first time: ranking, "MY PLACE #1", zibi "IN GAME". Own row
+    in Score: ping 79 (the launcher list shows 14 for the same server), 30-80 fps with the window in the
+    background. Picture of the game itself clean.
+  - Original engine (Mac runtime 11.21-1, Wine, prefix in winxp mode) + sound system New: Settings > Audio shows
+    Sound system (New recommended / Classic) and Sound output; start of Urban_Assault (training, 800x600 window):
+    System/DefOpenAL32.dll became soft_oal.dll (4,071,950 B), alsoft.ini written, ArmyOps.log "ALAudio: Using
+    ALC_EXT_capture to record audio", map up, no Critical, exit code 0 on close. With builtin engine the row is
+    hidden (as designed).
+  - Intel build (mac-x64) started under Rosetta: version line + page load only.
+- Linux (Lima VM aao-linux, Ubuntu 24.04, x86_64 AppImage under Rosetta, Xvfb):
+  - Update in place: the released 0.3.6 AppImage + local feed with 0.3.9 -> download, SHA check, swap.sh
+    "replaced", file = the 0.3.9 one.
+  - 0.3.9 starts, "AAO285 0.3.9 (cfb71a1) linux x64", production page loads to the sign-in screen, no page errors.
+- NOT checked: how New SOUNDS on the Mac runtime (nobody listened; only that the game starts and the library
+  loads); a server join with the original engine on the Mac; anything in the game on Linux (the VM has no production
+  account and no game files; software GL there gives ~2 fps anyway); real Intel Mac; real Linux GPU / Wayland.
+- Found on the way:
+  - Launcher server list shows the same ping (14) for every server, the US one too.
+  - Score table ping 79 against 14 in the list: the in-game number still carries frame time (as the PC noted).
+  - FPS badge of the page covers the SCORE F1 tab in full screen (browser engine).
+  - `npm test` stops at `site/servers/sync-play.py --check` (play-browser.css out of date with the launcher);
+    everything before it passes.
+  - The owner's Mac at 12:43 ran an old app "AAO285 0.1.1 (b28554c)" (~/Downloads/AAO285 2.app?): older than 0.3.5,
+    so it cannot update itself in place.
+- Bench notes: after the Linux swap test every x86_64 Electron start died with "rosetta error: Failed to map AOT
+  header: 12" (0.3.6 too): fix = `rm -rf ~/.cache/rosetta/*; sudo rm /var/cache/rosettad/*.aotcache`, restart the VM.
+  A guest port opened with `ssh -R` is forwarded back to the same host port by Lima: use different numbers on the
+  two sides. Mac app under CDP: start with `open -n -g -a` (no focus steal); on join it goes full screen on its
+  own Space and Page.captureScreenshot hangs or shows wrong colours: `aao285Desktop.setFullscreen(false)` and take
+  the canvas (createImageBitmap) instead. Pictures: ~/Documents/AAC-dev-scratch/desktop-0.3.9-mac-linux (not in git).
+- Left changed on this Mac: ~/AAO285-test game files ArmyOps.ini has StartupFullscreen=False, 800x600 window
+  (test start); engine choice back to builtin; test app and feeds removed, VM stopped.
+- Release steps when the owner says "wgraj": upload the three files (+ linux zip), SHA check on the VDS,
+  latest.json mac / macIntel / linux + Sha256 + macVersion / linuxVersion 0.3.9 + notes, stable downloads rebuild
+  by themselves in 5 minutes.
 ## 2026-11-13 [PC2] 13:30: PC2 bootstrap (docs/PC2-BOOTSTRAP.md) done; the PC was NOT really reset
 
 - Tools: git 2.53, node 22.20 / npm 11.6, python 3.14, OpenSSH, 7-Zip were there; gh 2.104.0 installed (winget,
