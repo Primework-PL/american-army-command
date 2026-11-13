@@ -670,8 +670,8 @@ live: resolution in the launcher, or Borderless mode.
 **13 Nov ~13:00 (owner pasted the PC2-BOOTSTRAP prompt): rebuild PC2's working setup step by step, then ask about
 AAO5.** Plan = docs/PC2-BOOTSTRAP.md section 2, steps 1-7. Status 13:05: (1) tools OK, gh 2.104.0 installed + signed in
 (konradwlodarczyk-hub); (2) repo was still here (not a full reset), pulled to cfb71a1, http.version HTTP/1.1 set locally
-(HTTP/2 fetches stalled mid-pack); (3) docs read. Next: (4) memory, (5) ssh key check, (6) game files + UCC scratch copy,
-(7) report. No installs / keys without the owner's OK.
+(HTTP/2 fetches stalled mid-pack); (3) docs read. Status 13:30: DONE (DEVICE-LOG [PC2] 13:30): memory, ssh OK (old key
+works), game files OK, C:/AAC/ucc/game built and build.py gives "Output:". Waits for the owner: start AAO5 or not.
 
 **9 Nov ~08:15 (owner, voice):** voice works; fix: the radio card on the left must ALWAYS light up when someone talks
 ("mowi gdzies jak duch" = sometimes talks with no row); a PTT user shown exactly from press to release. Plan: trace

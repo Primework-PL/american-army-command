@@ -3,6 +3,25 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-13 [PC2] 13:30: PC2 bootstrap (docs/PC2-BOOTSTRAP.md) done; the PC was NOT really reset
+
+- Tools: git 2.53, node 22.20 / npm 11.6, python 3.14, OpenSSH, 7-Zip were there; gh 2.104.0 installed (winget,
+  owner's OK) and signed in (konradwlodarczyk-hub, `gh auth setup-git`).
+- Repo was still in place: pulled to cfb71a1, remote moved to Primework-PL/american-army-command (GitHub said "repository
+  moved"). `git fetch` over HTTP/2 stalled twice mid-pack on this line (Cloudflare 10 MB/s fine), so the repo has
+  `http.version=HTTP/1.1` locally now; fetch then OK at once.
+- Claude memory on PC2 updated (owner zibi / Polish, PC2, repo, rules incl. "wgraj" + no tests on production, AAO5 pointer).
+- SSH: old key `aac_server_ed25519` ("aao285-laptop") still here and works: `ssh aao285 hostname` = aac-pl-1,
+  `ssh us.aao285 hostname` = ubuntu-4gb-ash-1. No new key, nothing for the MAC to add.
+- Game files: AppData/Roaming/AAO285/game-files has Maps 72, StaticMeshes 60, Textures 68, Sounds 57, Animations 17,
+  System 344 files.
+- New scratch copy C:/AAC/ucc/game/System = copy of the installed System + aao285-ucc.exe (taken from the old PC2
+  scratch C:/AAC/scratch/AAC-dev-scratch/ucc/game, not rebuilt) + ArmyOps.ini Paths to the installed game-files
+  (Textures / Sounds / StaticMeshes / Animations / Music / Maps). Proof: `UCC_GAME=C:/AAC/ucc/game PYTHONUTF8=1 python
+  build.py` in game-ui -> "Output: ...build/AAO285UI.u", 26,652,788 B sha256 e8485248...3ff0 (not deployed; 9 B more
+  than the live 82616eea build from the MAC, different machine / timestamp strings, not compared further).
+- Open: owner's go for AAO5 (M0 on PC2).
+
 ## 2026-11-13 [MAC] 11:45: AAO5 visual reference for Urban Assault saved (owner: three pictures, "tylko jako inspiracje")
 
 - `design/aao5/reference/` (3 PNG, 1671x941): 01 rooftops at golden hour, 02 alley with the van wreck and soldiers
