@@ -173,14 +173,58 @@ The PC2 session then does the rest and asks before each install or account actio
    with the rules of section 2.
 8. M0 items 2-6 in order, a DEVICE-LOG entry after each, pictures for the owner at the end.
 
+### 5a. Files from the MAC's archive (uploaded 13 Nov 2026 for PC2)
+
+The MAC keeps the original AA files in `~/Documents/AA285-Archiwum` (off GitHub: size and rights). What AAO5 needs
+from it is on the VDS in **`/root/aao5-transfer`** (mode 700, root only, NOT served by nginx), with `SHA256SUMS`:
+
+| Path | What |
+|---|---|
+| `editor/UnrealEd.AA.Overmatch.7z` (336 MB) | UnrealEd for America's Army: opens the maps on Windows, to look, measure and export geometry |
+| `editor/Extract and find unrealed in system.rar` (1.6 GB) | a second editor package (from an AA 2.5 install), spare if the first does not open 2.8.5 maps |
+| `editor/Converteer 2.8.5 maps.rar`, `Build 2.8.5and 2.5 maps.docx`, `how to juse editor from begin.docx`, `picker.rar` | map converter and the community's editor guides |
+| `docs/*` | Gameplay 2.8.5 and "Holy info" descriptions of the game's mechanics (PDF / DOCX), `tours.ini` versions, PvP map list, console commands |
+
+PC2 fetches them (its key is on the VDS):
+
+```
+mkdir C:\AAC\aao5-archive
+scp -r aao285:/root/aao5-transfer/* C:/AAC/aao5-archive/
+cd C:/AAC/aao5-archive && sha256sum -c SHA256SUMS      (Git Bash)
+```
+
+- These programs came from MediaFire and were never run by us: scan them (Windows Defender) before unpacking, and
+  point the editor at a COPY of the game files (`C:/AAC/ucc/game` or a new copy), never at the launcher's own
+  `AppData/Roaming/AAO285/game-files`.
+- They stay out of git and out of public places, like every original file.
+- When PC2 has them and the sums match, say so in DEVICE-LOG; the MAC then deletes `/root/aao5-transfer`.
+- NOT needed from the MAC: the game files (PC2 has them from the launcher: check that Maps, StaticMeshes, Textures,
+  Sounds, Animations are all there) and the trial exports (PC2 exports again with its own aao285-ucc.exe). If the
+  game files on PC2 are incomplete, ask the MAC for `01-Gra-klient-2.8.5/AA285_non_installer.zip` (3 GB).
+- Stays on the MAC: the bytecode disassembler (needs the translated engine); the MAC commits what it reads as text.
+
+### 5b. PC2 must be able to rebuild all of this from nothing
+
+Everything PC2 sets up for AAO5 is written down so a new session, or a reinstalled PC2, gets back to the same place:
+
+- At the first AAO5 session PC2 saves a memory of its own (Claude memory on that machine): what AAO5 is, that the
+  plan is `docs/AAO5-PLAN.md`, where its local folders are (`C:/AAC/aao5-archive`, `C:/AAC/aao5-export`, the UE
+  project, the `aao5` repo), and that original files never go to git.
+- The `aao5` repo gets `SETUP.md`: every tool with its version and install command, every local path, the exact
+  export commands, and a `tools/setup_check.py` that says what is missing. Kept current with each change.
+- Rule of thumb: nothing needed to continue may exist only on PC2's disk without a written way to make it again.
+  Exports are re-made by `tools/export_ue2.py`; the archive comes back from the MAC; the project comes from git.
+
 Prompt for the first PC2 session:
 
 ```
-git pull, then read docs/AAO5-PLAN.md and reports/AAO5 na Unreal Engine 5 - audyt i plan.md. You are PC2. Start
-milestone M0 of AAO5 from step 5 of section 5: check what is installed (Unreal Engine 5.8, Visual Studio, Git LFS,
-Blender, UModel), tell me what is missing and install it after my OK. Then do M0 items 1-6 in order. Write the task
-into docs/NOW.md (PC2) first. Ask me before creating the GitHub repo. Do not touch production or the 2.8.5 game.
-Report in Polish, short, with pictures when the map opens in Unreal.
+git pull, then read docs/AAO5-PLAN.md and reports/AAO5 na Unreal Engine 5 - audyt i plan.md. You are PC2. First save
+AAO5 to your own memory on this machine as section 5b says. Then start milestone M0 from step 5 of section 5: check
+what is installed (Unreal Engine 5.8, Visual Studio, Git LFS, Blender, UModel), tell me what is missing and install
+it after my OK; fetch the archive files of section 5a from the VDS and check the sums. Then do M0 items 1-6 in
+order and keep SETUP.md current so everything can be rebuilt. Write the task into docs/NOW.md (PC2) first. Ask me
+before creating the GitHub repo. Do not touch production or the 2.8.5 game. Report in Polish, short, with pictures
+when the map opens in Unreal.
 ```
 
 MAC, in parallel, when the owner says go: the BSP dump (M0 item 5 B) and the movement reference runs for M1.
