@@ -667,6 +667,12 @@ live: resolution in the launcher, or Borderless mode.
 
 ## PC2
 
+**13 Nov ~13:40 (owner): "start aao5".** Plan = AAO5-PLAN.md section 5 from step 5: (a) check UE 5.8, Visual Studio,
+Git LFS, Blender, UModel, install what is missing after the owner's OK; (b) fetch /root/aao5-transfer (section 5a) to
+C:/AAC/aao5-archive, check SHA256SUMS, Defender scan; (c) step 6: one BatchExportCommandlet on AGP_Inventory.u in
+C:/AAC/ucc/game; (d) ask before creating the private repo aao5; then M0 items 1-6, SETUP.md kept current. Production and
+2.8.5 untouched. Status 13:40: started (a).
+
 **13 Nov ~13:00 (owner pasted the PC2-BOOTSTRAP prompt): rebuild PC2's working setup step by step, then ask about
 AAO5.** Plan = docs/PC2-BOOTSTRAP.md section 2, steps 1-7. Status 13:05: (1) tools OK, gh 2.104.0 installed + signed in
 (konradwlodarczyk-hub); (2) repo was still here (not a full reset), pulled to cfb71a1, http.version HTTP/1.1 set locally
