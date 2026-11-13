@@ -172,7 +172,9 @@ All from `EXP/agp/AGP_Pawn.uc` [D], cross-checked with the class default object 
 | `fSpeedPenalty` | 1.0 | | run-time multiplier set by side effects (see 2.4) |
 | `PitchUpLimit` / `PitchDownLimit` | 18000 / 49153 [M] | +98.9 / -90 deg | view pitch clamp |
 
-Gravity is the level's zone gravity (UE2 default -950 UU/s^2 [G: stock engine default, the T3D sets none]).
+Gravity is the level's zone gravity. **AA 2.8.5's own `Engine.u` sets `PhysicsVolume.Gravity=(Z=-1500)`** [D PC2 13 Nov,
+`Class/Engine/PhysicsVolume.uc` from `export_ue2.py`], not the stock -950; Urban Assault's volumes do not override it
+[D level T3D]. So a jump (JumpZ 400) peaks at 400^2 / (2 x 1500) = 53.3 UU = 1.02 m [derived, to measure in M1].
 
 ### 2.2 Collision and eye heights
 

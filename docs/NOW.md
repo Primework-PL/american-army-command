@@ -668,6 +668,12 @@ live: resolution in the launcher, or Borderless mode.
 
 ## PC2
 
+**13 Nov ~15:30 (owner): "lecimy" = graybox sky / sun, then start M1 (movement like 2.8.5).** Sky done (fake-backdrop
+faces removed, one original sun, sky atmosphere; aao5 f3c146d). M1 plan: `UAAO5MovementComponent` with the
+original postures (stand / crouch / prone with their collision + eye heights), walk / run / sprint, rear / side
+multipliers, crouch / crawl speeds, air control, AA gravity -1500, lean offsets; every number with its source; then an
+automated route test that the MAC's 2.8.5 reference runs (JSON) will be compared against. Status 15:30: started.
+
 **13 Nov ~13:40 (owner): "start aao5".** Plan = AAO5-PLAN.md section 5 from step 5: (a) check UE 5.8, Visual Studio,
 Git LFS, Blender, UModel, install what is missing after the owner's OK; (b) fetch /root/aao5-transfer (section 5a) to
 C:/AAC/aao5-archive, check SHA256SUMS, Defender scan; (c) step 6: one BatchExportCommandlet on AGP_Inventory.u in
