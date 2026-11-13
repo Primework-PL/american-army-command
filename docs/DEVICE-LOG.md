@@ -3,6 +3,18 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-13 [PC2] 21:45: AAO5 look slice v1 (engine features only); owner: full consent + local only (aao5 4dc947e)
+
+- Owner 21:10: "masz pelna zgode ... robic na localu zeby nie obciazac serwera": AAO5-PLAN section 7 + PC2 memory.
+  Nothing of AAO5 has touched the VDS except the one archive download this morning.
+- tools/ue_look_slice.py: level Urban_Assault_LookSlice saved from the graybox (the graybox stays the reference),
+  original 96 lights removed (baked-light era), golden-hour sun 4300 K, sky atmosphere, volumetric clouds, real-time
+  sky light, height fog, Lumen GI + reflections, fixed exposure, warm grade, vignette; master material matte
+  (roughness 0.85). Pictures C:/AAC/aao5-shots/2026-11-13_look-v1_*.png: warm desert mood, clouds, bounce light;
+  sun shadows still soft (to tune). Crash found: duplicating the LOADED map and loading the copy = "World Memory
+  Leaks" fatal; save_map + explicit load + a guard that stops if the open level is not the slice.
+- Next for the look: Fab / Megascans materials and props (needs the owner's Epic sign-in in the editor's Fab panel),
+  then new soldier / weapon art; sound: ElevenLabs key + a real-weapon library (price first).
 ## 2026-11-13 [PC2] 21:00: AAO5: all 7 Alpha 1 weapons from a generated table; owner's decisions on look / order / sound (aao5 698044d)
 
 - tools/build_weapon_table.py -> AAO5/Data/weapons.json (numbers + names only): class defaults with inheritance,
