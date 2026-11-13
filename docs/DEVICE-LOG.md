@@ -3,6 +3,21 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-13 [PC2] 17:00: AAO5: UModel reads AA 2.8.5 (-game=aa2): textures, height map, soldiers, weapons, animations
+
+- UModel build 1590 (owner downloaded it; Defender clean) in C:/AAC/tools/umodel, aao5 c0b62f6.
+- **Textures**: all 28 texture packages of Urban Assault + the map's own, every object exported as PNG (e.g. T_AA2_FX
+  670/670, T_AA2_Brick 204/204; checked a wall texture by eye: correct). UModel wants the full path for `.aao` maps.
+- **Terrain height map** (G16): UModel cannot read G16, editor TGA / PCX / DDS = 0 bytes, but the editor's **BMP**
+  export holds the raw 16-bit values: 128 x 128, 32349..33007 (32768 = level) -> TerrainHeightmap.r16. With
+  TerrainScale.Z 48 the whole terrain spans ~123 UU (~2.3 m): nearly flat. aao5-kb ch. 1 gap closed.
+- **Skeletal** (PSK / PSA): 1st-person meshes with arms for all Alpha 1 weapons (m16a2_1P, m4a1_20_1P, M24_1P,
+  M249_1P, ak47_1P, mosinnagant_1P, rpk_1P, aks74u_1P), 3rd-person weapons (A_AA2_Weapons3P skeletal + M_AA2_Weapons
+  116 static), 23 US + 11 OPFOR character meshes, 20 animation sets of A_AA2_AnimationsMil, character textures.
+  `-gltf` gives meshes as glTF (m16a2_1P: 85 joints, 5 materials) but animations only from UModel's viewer, so
+  animations need Blender + a PSK/PSA add-on (asked the owner).
+- UE 5.8: still downloading on the owner's Epic Launcher.
+
 ## 2026-11-13 [PC2] 16:00: AAO5 M0 items 2-3: Urban Assault exported, level -> JSON, meshes -> OBJ (aao5 repo)
 
 - `tools/export_ue2.py` (aao5): level + every package the level / meshes name, manifest.json, skip-if-done.

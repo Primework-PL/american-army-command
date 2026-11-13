@@ -631,6 +631,10 @@ directional light's sun disc + lens flare / bloom post-process.
   the map and its meshes name, most textures come out 0-byte (T_AA2_Brick 201/201, T_AA2_Metal 322/328, T_AA2_Wood
   179/184, T_AA2_Equipment 470/524 ...); only uncompressed ones have pixels. T_AAO_FX and T_AAO_Vehicles crash the
   exporter (0xC0000005) part way. Textures = UModel.
+  **UModel works on AA 2.8.5** (PC2 13 Nov, build 1590, `-game=aa2`) [V]: every object of all 28 texture packages
+  exported as PNG; skeletal meshes + animations as PSK / PSA (1st-person weapons with arms, characters, 20 military
+  animation sets). It cannot read G16, but the editor's BMP exporter writes the height map's raw 16-bit values
+  (128 x 128, 32349..33007): see aao5 SETUP.md.
 - The map's own package embeds: `heightmaps.TerrainHeightmap` (G16), `heightmaps.slumsky` (256 x 256),
   `Alphamaps.AlphaLayer`, `AlphaLayer2` (128 x 128, terrain layer masks), `del.fx2_cor_sun` (128 x 128),
   `del.sfblizzard_window_a`, and the ColorModifier `del.suncolor2` (tints the sun sheet mesh) [V].
@@ -830,8 +834,8 @@ Performance of the original map in our browser engine: 56 fps headless on the MA
 - (Done on PC2 13 Nov: all 10 mesh packages Urban Assault names exported, 1938 meshes, 1932 with triangles ->
   OBJ, 1,127,982 triangles; the 0-byte TGA problem hits most textures of every package, see section on textures.)
   Texture sizes still not measured (needs UModel).
-- Skeletal meshes, animations, sockets/bone names, 1st-person arm rigs: nothing exported; UModel on AA 2.8.5
-  packages untested (AA packages were encrypted in some versions [S]; ours load in our own ucc build).
+- (PC2 13 Nov: skeletal meshes, 1st-person arm rigs and animations exported with UModel as PSK / PSA; bone names,
+  sockets and how the 1P arms attach not yet read. Not yet in UE5.)
 - (Done on PC2 13 Nov: `AGP_Characters.u` 139, `AGP_Gameplay.u` 133, `AGP_Effects.u` 174, `Engine.u` 346 class
   defaults exported to C:/AAC/aao5-export/Urban_Assault/Class; not yet read for numbers.)
 - The player pawn's CollisionRadius / CollisionHeight per posture and eye heights: not in `AGP_Pawn.uc` defaults
