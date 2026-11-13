@@ -3,6 +3,27 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-13 [MAC] 02:10: AAO5 on Unreal Engine 5: audit + plan (owner: "bojowe zadanie"). RESEARCH ONLY, nothing built or deployed
+
+- Report for the owner (Polish): `reports/AAO5 na Unreal Engine 5 - audyt i plan.md`. Recommendation: UE 5.8 (June
+  2026, last big UE5 release; UE4 is dead, UE6 early access end of 2027); keep accounts / tracker / matchmaking /
+  launcher / Discord, AAO5 as a second game beside 2.8.5 "Classic"; no browser, no XP, no shared rounds with 2.8.5.
+  Order: export pipeline, movement 1:1, shooting 1:1, network + our backend, only then the graphics of Urban Assault.
+- NEW, tried on the MAC: the game's own editor exports the original packages through our aao285-ucc.exe (commandlet by
+  full name): `wine aao285-ucc.exe Editor.BatchExportCommandlet <package> <Class> <ext> <dir>` in the scratch copy
+  (~/Documents/AAC-dev-scratch/ucc/game/System; env as in build.py). Worked: `..\Maps\Urban_Assault.aao Level t3d`
+  (4.9 MB, 3481 actors: 2090 StaticMeshActor, 509 Brush, 401 Projector, 92 Light, 73 BlockingVolume, 26 player starts,
+  40 AGP_CoopESSObjective, TerrainInfo), `M_AA2_Architectural.usx StaticMesh t3d` (705 meshes), `Texture tga`,
+  `S_AA2_WeaponsUS.uax Sound wav` (116), `AGP_Inventory.u class uc` (418) and `AGP.u class uc` (245). The .uc files
+  hold defaultproperties only (script text is stripped from the packages): all weapon and movement numbers
+  (M16A2 TraceDist 31500, _AccuracyDirInfo 2.25, _RecoilDirInfo 0.85 +-0.6; AGP_Pawn fWalkSpeed 120, fRunSpeed 220,
+  fCrouchSpeed 60, JumpZ 400, AccelRate 2048). Function logic = our bytecode disassembler. Output in
+  ~/Documents/AAC-dev-scratch/ucc/prefix/drive_c/exp (not in git).
+- NOT tried: skeletal meshes / animations (.ukx; UModel -> PSK/PSA is the usual way), a T3D -> FBX converter, anything
+  in Unreal Engine 5 itself (not installed anywhere; the MAC has 48 GB free, the PC is the machine for it).
+- Open with the owner: rights (the Army's name and marks, original assets in a NEW product), platforms, target
+  hardware, a 3D artist or budget for the look, time split with 2.8.5, go for stage 0.
+
 ## 2026-11-13 [MAC] 01:25: menu frames + Team + TRACKER tab LIVE on the VDS (owner: "wgraj"); US node NOT updated
 
 - What went live: AAO285UI built on the MAC from main a7b43ff (sources dba324e + the ping commits): 26,652,779 B sha256

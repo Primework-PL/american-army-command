@@ -16,8 +16,8 @@ kolejnosci Urban Assault, bronie, strzelanie, tekstury, cienie, dzwieki".** Plan
 deploy: (1) audit what we have (engine translation, script access, asset formats, servers, backend, launchers);
 (2) what can be taken out of the 2.8.5 files for a UE port (map geometry, meshes, textures, sounds, animations,
 weapon / movement numbers from the script defaults); (3) UE4 vs UE5 recommendation; (4) phased plan starting with
-Urban Assault + rifle + shooting, on the same accounts / tracker / launcher; (5) risks (rights, team, cost). Report in
-reports/. The Linux / macOS tests below wait behind it. Status: started.
+Urban Assault + rifle + shooting, on the same accounts / tracker / launcher; (5) risks (rights, team, cost). Status 02:10: DONE, report `reports/AAO5 na Unreal Engine 5 - audyt i plan.md`
+(DEVICE-LOG [MAC] 13 Nov 02:10). WAITS for the owner: the six decisions at its end. Next on the MAC: the Linux / macOS tests below.
 
 **13 Nov 00:05 (owner -> MAC, "wgraj"): DONE 01:00, LIVE on the VDS (DEVICE-LOG [MAC] 13 Nov 01:25).** Menu frames +
 Team + TRACKER tab: package 82616eea (26,652,779 B), aa-server / game-ui-state / game-tracker / avatar-slot from main.
