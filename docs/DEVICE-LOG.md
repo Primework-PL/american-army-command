@@ -3,6 +3,27 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-13 [PC2] 14:30: AAO5 M0: project builds, Urban Assault meshes stand in UE 5.8 (first picture); walls + terrain next
+
+- UE **5.8.4** (owner installed it; launcher put it in C:/Users/User/Epic Games/UE_5.8, launcher itself in
+  LocalAppData). UE's Windows_SDK.json bans MSVC 14.44.0-14.44.35210; the folder says 14.44.35207 but cl.exe is
+  **14.44.35230** after the VS installer run (elevated; UE-suggested components added: Clang, .NET 4.6.2, Unreal IDE /
+  Debugger). setup_check.py reads cl.exe's real version: 19/19.
+- M0 item 1: C++ project `AAO5` (aao5 repo, AAO5/) builds with UBT in 1.5 min.
+- Blender PSK/PSA extension installed (owner's OK). FBX with animations: all Alpha 1 1st-person weapons + the US
+  rifleman InfantryRiflemanACU with Soldier_3P.psa = **85 bones, 639 animations**.
+- M0 item 4: 130 meshes (all the level uses), 83 textures, 96 material instances imported; in the editor
+  2,098 mesh actors, 96 lights, 26 player starts, 5 AGP_Viewpoint cameras placed, 0 missing; level saved as
+  /Game/Original/Urban_Assault/Maps/Urban_Assault_Graybox (Content/Original is git-ignored). First picture from
+  AGP_Viewpoint3 (C:/AAC/aao5-shots, not in git): poles, wires, dishes, laundry lines, car upright and connected =
+  scale / axes / rotations right. Meshes are untextured (slot assignment to fix), no walls / ground yet.
+- Found: the `-run=pythonscript` commandlet has no editor world (2098 "No actor was spawned"); `-ExecutePythonScript`
+  quits the editor after the script; `-ExecCmds="py <file>"` keeps it open. UE 5.8 Python has no paste call and the
+  console "EDIT PASTE" of our brushes T3D crashed the editor (access violation): brushes will be built with Geometry
+  Script booleans in CSG order instead. Only the last of several take_high_res_screenshot calls in one frame survives.
+- Next: world brushes (Geometry Script), terrain from TerrainHeightmap.r16, textures on meshes, the other 4 camera
+  pictures; then the MAC's same 5 views from 2.8.5 for the side-by-side.
+
 ## 2026-11-13 [PC2] 17:00: AAO5: UModel reads AA 2.8.5 (-game=aa2): textures, height map, soldiers, weapons, animations
 
 - UModel build 1590 (owner downloaded it; Defender clean) in C:/AAC/tools/umodel, aao5 c0b62f6.
