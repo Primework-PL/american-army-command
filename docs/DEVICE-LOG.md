@@ -3,6 +3,30 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-13 [PC2] 18:30: AAO5 M1 ladder exit + mantle tested; M2 started: M16A2 in the 1st-person view (aao5 9081259, 30daf40)
+
+- M1: ladder top exit steps onto the ledge (no re-grab). Mantle test (`aao5.AutoTest 4`, boxes put in front):
+  40 UU and 60 UU climbed (1.97 s / 2.36 s at fMantleSpeed 50), 80 UU refused (> fMaxGrabHeight 64).
+- **Animation timing of 2.8.5 = 30 fps** (PSA ANIMINFO AnimRate 30 for every weapon sequence; Soldier_3P.psa mixes
+  30 / 35 / 40 / 42 / 50 / 60 per sequence, to respect when converting the soldier). Blender had baked at 24 fps
+  (reload 5.8 s instead of 4.7): psk_psa_to_fbx.py now bakes at 30. M16A2 from its own animations [A]: Fire 0.200 s
+  (6 frames), BurstFire 0.433 s (13), Reload 4.700 s (141), FixJam 4.533 s, ChangeFireMode 1.000 s, Select 1.000 s;
+  ProneTransition 2.167 s, HighCrawlIn / Out 0.967 s (posture times for M1). kb ch. 2 says the fire cycle of the
+  non-M4 weapons is "elsewhere (animation / native): MEASURE": the animation lengths are the first candidate.
+- Exports: whole weapon texture packages (T_AA2_Weapons, T_AAO_Weapons, T_AAO_Skins; the M16A2 skin is the Shader
+  T_AA2_Skins.skn_weap_m16a2 -> Diffuse skn_weap_m16a2_base) and sounds S_AA2_WeaponsUS (116 WAV), _WeaponsOPFOR (43),
+  _WeaponFX (46). `tools/ue_import_weapon.py`: 1P mesh + 19 animations (the 1-frame Still / Still2FM / DropStill were
+  dropped by the importer: to fix, the idle pose needs them), 5 material slots with the original textures, 6 sounds.
+- C++ `UAAO5WeaponComponent` + `FAAO5WeaponSpec::M16A2()`: LMB fire, MiddleMouse fire mode (DefUser.ini AltFire [G]),
+  R reload. Semi + 3-round burst, hitscan 31500 UU, accuracy cone 2.25 deg x [G factor from BaseAccuracyModifier 0.1,
+  speed, posture], recoil kick (0.85 +-0.60 / 0.60 +-0.55) x GlobalRecoilScaler 1.45 [G: degrees, random yaw sign],
+  30 + 1 chambered (bAllowsPlusOneLoading), 5 spare mags [G], outdoor fire sound. Test `aao5.AutoTest 5`: 10 single +
+  3 bursts = 19 shots, ammo 31 -> 12, reload 4.70 s -> 31, mags 5 -> 4.
+- 1P placement = UE2 CalcDrawOffset: PlayerViewOffset (10, 0, -6.15) x 0.9 / DisplayFOV 47 x 100, mesh RotOrigin yaw
+  16384 (UModel -dump), drawn with UE5 first-person rendering at FOV 47. The rifle shows centred low with its front sight
+  as in AA; arms not in view yet (idle pose missing, see above). Damage zones / jams / zoom / accuracy formula: next,
+  the formulas need the MAC (AGP_Weapon bytecode) or reference shots.
+
 ## 2026-11-13 [PC2] 17:30: AAO5 terrain textured; M1 ladders / mantle / landing / jump (aao5 9ee5821, 615ee73)
 
 - Terrain: the original two layers (T_AA2_Terrain grass ter_grass_c under sand ter2_sand_pebbles) with their alpha
