@@ -3,6 +3,22 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-13 [PC2] 20:00: AAO5 M2: target soldiers + damage by bone; skeletal meshes un-mirrored and placed like UE2 (aao5 ac7d174)
+
+- Target: the original A_AA2_CharactersUS.InfantryRiflemanACU (textures from T_AAO_Characters / T_AA2_Characters),
+  4 of them at the player starts farthest from the player (aao5.Dummies N), facing him; ragdoll at 0 health.
+- Damage: weapon hit -> bone -> zone: head / neck / face bones = DirectDamage(0) 1000 [D]; chest 1, abdomen / pelvis 2,
+  legs 3, arms 4 = 30 / 25 / 20 / 25 for the M16A2 [G mapping: indices 1-4 unread, kb ch. 2]. Test (aao5.AutoTest 6):
+  head shot = 1-hit kill; body shots 30 + 30 + 25 + 25 = dead after 4.
+- Skeletal assets were MIRRORED like the static meshes (PSK -> Blender -> FBX -> UE flips Y). A negative component
+  scale fixes the picture but breaks bones / physics (FTransform cannot hold negative scale with rotation: the target's
+  bones lay on the ground while the mesh stood). Fix at the source: tools/psk_mirror.py mirrors PSK / PSA (y, quats
+  (-x, y, -z, w), winding) before Blender.
+- UE2 mesh placement (UModel -dump: RotOrigin / MeshOrigin, not in the PSK): world = T (v + MeshOrigin), T = rotator
+  (-Pitch, -Yaw, -Roll); m16a2_1P yaw 16384, InfantryRiflemanACU yaw -16384 roll 16384, origin (0,-8,0); pawn mesh at
+  PrePivot Z -38. Result: soldier -7..187 cm above the capsule bottom, head bone 163 cm.
+- To do: the auto-generated physics asset is coarse (one "Pelvis" body covers 50-130 cm); real hit zones need bodies
+  per bone sized like the original's (the original uses bone-based hit tests with HeadRadius 9 / HeadHeight 6 [M]).
 ## 2026-11-13 [PC2] 19:00: AAO5 M2: M16A2 idle pose, zoom with the original sight overlay, FOV 90, graybox HUD (aao5 8813015)
 
 - 1-frame PSA sequences (Still, Still2FM, DropStill) are padded to 2 frames in psk_psa_to_fbx.py so UE keeps them:
