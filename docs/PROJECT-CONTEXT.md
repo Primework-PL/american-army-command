@@ -139,10 +139,11 @@ Third device since 8 Nov 2026: **PC2** (owner's home computer; the PC = PC1 is i
 
 ## 7a. AAO5: the new game on Unreal Engine 5 (owner, 13 Nov 2026)
 
-When the owner says **"AAO5"** on any machine, he means this. Read `docs/AAO5-PLAN.md` first, then `docs/aao5-kb/README.md` (the knowledge base: what we know
-about 2.8.5 for the rebuild, four chapters, and how ready we are) (working plan, milestones,
-rules, who does what, the step-by-step start), then `reports/AAO5 na Unreal Engine 5 - audyt i plan.md` (audit and
-the reasons, Polish), then the newest AAO5 entries in `docs/DEVICE-LOG.md`.
+When the owner says **"AAO5"** on any machine, he means this. Read `docs/AAO5-PLAN.md` first (working plan,
+milestones, rules, who does what, the step-by-step start), then `docs/aao5-kb/README.md` (the knowledge base: what we
+know about 2.8.5 for the rebuild, four chapters, how ready we are), then
+`reports/AAO5 na Unreal Engine 5 - audyt i plan.md` (audit and the reasons, Polish) and the newest AAO5 entries in
+`docs/DEVICE-LOG.md`.
 
 - **What it is:** a rebuild of America's Army 2.8.5 as a new game on **Unreal Engine 5.8**: gameplay, layout and
   physics 1:1 with 2.8.5, modern graphics (the owner's reference picture: sunlit Urban Assault rooftops). It runs
@@ -159,7 +160,8 @@ the reasons, Polish), then the newest AAO5 entries in `docs/DEVICE-LOG.md`.
   sounds, class defaults = all weapon and movement numbers); function logic from the bytecode disassembler.
 - **Rules:** production and 2.8.5 are never touched by AAO5 work; own PRIVATE repo `aao5` (created only after the
   owner's yes); original exports never in git or public places.
-- **State 13 Nov 2026:** plan written, exports proven on the MAC, nothing built, Unreal Engine installed nowhere.
+- **State 13 Nov 2026:** plan and knowledge base written, exports proven on the MAC, archive files for PC2 on the
+  VDS, nothing built, Unreal Engine installed nowhere.
   Open with the owner: rights and brand, grenades and medic in Alpha 1, target hardware, time split / 3D artist.
   Keep this "State" line current when a milestone moves.
 
