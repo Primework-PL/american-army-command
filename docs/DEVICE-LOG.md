@@ -3,6 +3,20 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-13 [PC2] 16:45: AAO5 owner's walk-through: stairs by the spawn reversed -> every static mesh was MIRRORED (fixed); original textures on the walls
+
+- Owner walked the graybox ("fizyka mi sie najbardziej podoba") and saw the stairs right of the spawn reversed and
+  textures off. Cause: UE 5.8's OBJ import (Interchange) mirrors Y: arch2_stairs_adobe_long came in at Y 29..480 UU,
+  the original is -480..-29. Every asymmetric mesh (stairs, buildings, walls) stood mirrored, with mirrored textures.
+  Placement / rotation were right. Fix (aao5 b2ec2ab): OBJ written with -Y, triangle order kept; checked by bounds
+  (stairs -480..-29.2, brokenwall4 -389.7..175.9 = the T3D) and by mesh volume sign vs a UE box (74 of 107 positive;
+  the rest are open cards). The two-sided master material had hidden a wrong-winding attempt in between.
+- Brush faces now carry the ORIGINAL textures with the UE2 FPoly mapping (u = ((P - Origin) . TextureU + PanU) /
+  USize, same for v; sizes from the UModel PNGs): 31 textures, 0 missing (aao5 94b81a4); booleans without planar
+  simplify so faces keep their texture. Viewpoint6 now shows the ochre / white plaster, brick cornices and parapets
+  of the original. Terrain is still untextured (layers + alpha maps next).
+- Lesson: the kb (ch. 1) already said QuadVisibilityBitmap 0 = hole; read it before guessing.
+
 ## 2026-11-13 [PC2] 16:00: AAO5 M1 started: soldier with 2.8.5 postures / gaits, route test 9/9 = original numbers (aao5 1ddd3c8). **MAC: M1 reference runs wanted**
 
 - `UAAO5MovementComponent` + `AAO5SoldierCharacter` replace the M0 pawn. Numbers with sources in the code: walk 120,
