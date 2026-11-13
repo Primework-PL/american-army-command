@@ -137,8 +137,33 @@ Third device since 8 Nov 2026: **PC2** (owner's home computer; the PC = PC1 is i
    in CI, Developer ID / Windows code signing (owner decision, OWNER-TASKS 28/38), admin 2FA back on (owner decision),
    task 36 verification on a busy round (tracker stall removed, client rate 32768).
 
+## 7a. AAO5: the new game on Unreal Engine 5 (owner, 13 Nov 2026)
+
+When the owner says **"AAO5"** on any machine, he means this. Read `docs/AAO5-PLAN.md` first (working plan, milestones,
+rules, who does what, the step-by-step start), then `reports/AAO5 na Unreal Engine 5 - audyt i plan.md` (audit and
+the reasons, Polish), then the newest AAO5 entries in `docs/DEVICE-LOG.md`.
+
+- **What it is:** a rebuild of America's Army 2.8.5 as a new game on **Unreal Engine 5.8**: gameplay, layout and
+  physics 1:1 with 2.8.5, modern graphics (the owner's reference picture: sunlit Urban Assault rooftops). It runs
+  beside 2.8.5 ("Classic"), on the same accounts, tracker, matchmaking, launcher and Discord. No browser, no XP, no
+  shared rounds with 2.8.5 players.
+- **First release ("Alpha 1"):** one map, Urban Assault, 13 v 13, six weapons: M4A1 (+ M16A2), M24, M249, AK47,
+  Mosin-Nagant, RPK, with the original rule that each team sees itself as U.S. and the enemy with OPFOR weapons.
+- **Order:** M0 export pipeline + graybox map in UE5, M1 movement 1:1, M2 weapons 1:1, M3 online round on our
+  backend, M4 the look, M5 closed alpha. Graybox before art; every gameplay number has a source in the original.
+- **Machines:** PC2 = Unreal workstation (starts M0 with the prompt in the plan's section 5); MAC = the original as
+  the measuring instrument (reference runs, BSP dump) + backend; PC = art / lighting later.
+- **How we get the original's data:** the game's own editor exports the packages:
+  `aao285-ucc.exe Editor.BatchExportCommandlet <package> <Class> <ext> <dir>` (level T3D, static meshes, textures,
+  sounds, class defaults = all weapon and movement numbers); function logic from the bytecode disassembler.
+- **Rules:** production and 2.8.5 are never touched by AAO5 work; own PRIVATE repo `aao5` (created only after the
+  owner's yes); original exports never in git or public places.
+- **State 13 Nov 2026:** plan written, exports proven on the MAC, nothing built, Unreal Engine installed nowhere.
+  Open with the owner: rights and brand, grenades and medic in Alpha 1, target hardware, time split / 3D artist.
+  Keep this "State" line current when a milestone moves.
+
 ## 8. Key docs
 
-ARCHITECTURE.md, ROADMAP.md, SERVER-CLASSES.md, COMPETITIVE-PLAN.md, PAC-1.0.md, SECURITY.md, MAPS-STATUS.md,
+AAO5-PLAN.md (the UE5 game), ARCHITECTURE.md, ROADMAP.md, SERVER-CLASSES.md, COMPETITIVE-PLAN.md, PAC-1.0.md, SECURITY.md, MAPS-STATUS.md,
 LEAVE-AND-SETTINGS.md, JOIN-TIMELINE.md, MAC-WINE-TEST.md, XP-LAUNCHER-PLAN.md, VOICE-PLAN.md, UPDATES-PLAN.md,
 BUG-REPORTS.md, MAIL.md, desktop/README.md, desktop/mac-runtime/README.md, desktop/android/README.md.

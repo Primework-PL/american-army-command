@@ -1,6 +1,9 @@
 **Start every session by reading `docs/PROJECT-CONTEXT.md` and `docs/OWNER-TASKS.md`** (what AAO285 is, where everything lives, what is done,
 the owner's standing decisions, working rules, what is next), then the top of `docs/DEVICE-LOG.md`.
 
+**"AAO5"** (owner, 13 Nov 2026) = the rebuild of the game on Unreal Engine 5.8. When he mentions it, read
+`docs/AAO5-PLAN.md` and section 7a of `docs/PROJECT-CONTEXT.md` before anything else, then say where it stands.
+
 ## Never lose the thread (owner, 6 Nov 2026)
 
 VS Code / Cursor can close at any moment. So:
