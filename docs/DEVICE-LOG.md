@@ -3,6 +3,16 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-13 [PC2] 15:15: AAO5 M0: a plain character walks the Urban Assault graybox (aao5 68c635a)
+
+- C++ `AAO5GrayboxCharacter` + `AAO5GrayboxGameMode` (default map / mode of the project): WASD, mouse, jump, input
+  built in code. Only speeds from the original (fRunSpeed 220, fCrouchSpeed 60, JumpZ 400, AccelRate 2048, x1.905);
+  capsule 42 x 96 cm and eye height are placeholders (original per-posture sizes unknown, M1).
+- Test `-game -ExecCmds="aao5.AutoWalk 1"`: spawns at an original player start, settles on the terrain at Z -84.7 cm,
+  walks 422 cm/s (expected 419), never falling, stops at a wall after ~6 s = floor and wall collision work.
+- M0 "done when": graybox with original meshes in place [yes], plain character walks it [yes], five viewpoint
+  pictures [yes], side by side with 2.8.5 [waits for the MAC's 5 views, entry below].
+
 ## 2026-11-13 [PC2] 15:00: AAO5 M0: Urban Assault graybox WITH walls + ground in UE 5.8; 5 viewpoint pictures. **MAC: please the same 5 views from 2.8.5**
 
 - World brushes rebuilt with **Geometry Script** (aao5 `tools/ue_brushes_geometry.py`, headless, 2 s): start solid,
