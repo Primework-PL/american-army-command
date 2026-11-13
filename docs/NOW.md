@@ -9,14 +9,14 @@ History belongs in DEVICE-LOG; this file is only "where are we right now" so a c
 
 ## MAC
 
-**13 Nov 00:05 (owner -> MAC: "wezmy sie za dokonczenie stylu tabel i ogolnie AAO285UI i zakladki tracker", then "wgraj"):**
-MAC takes the menu frames + Team + TRACKER tab on main (dba324e) to production. Plan: build AAO285UI from main on the
-MAC, local join test, Dev (aac-score-preview) with pictures of every tab and the Tracker on real data, then at 0
-players: package (deploy-ingame-ui.sh), aa-server.mjs / game-ui-state.mjs / game-tracker.mjs, stats_api.py (already
-live with f27e219: check), launcher avatar-slot.mjs, safe restart pl1 / pl2 / dm-preview + devbots + launcher if needed,
-then the US node. Defaults taken for the open decisions: capitals in headers, 0-kill K/D red 0.00, the jacket keeps its
-Anti-cheat tab. PC / PC2: please do not edit AAO285UI / game-tracker meanwhile. Note: the MAC's IPv4 line is broken
-tonight (ssh over NAT64, git through a SOCKS tunnel on the VDS). Status: started.
+**13 Nov 00:05 (owner -> MAC, "wgraj"): DONE 01:00, LIVE on the VDS (DEVICE-LOG [MAC] 13 Nov 01:25).** Menu frames +
+Team + TRACKER tab: package 82616eea (26,652,779 B), aa-server / game-ui-state / game-tracker / avatar-slot from main.
+Open: nobody signed in has opened the Tracker tab on production yet; US node not updated (needs deploy-region.sh, the
+MAC's IPv4 line is broken tonight); "#6 IN TRACKER" on the jacket of the list's #1.
+
+**13 Nov 00:40 (owner): "jak skonczysz to bierz sie tam za testy linux i mac to tez bylo w zadaniach".** Plan:
+(1) desktop 0.3.9 (sound system) for macOS / Linux: build, update test, release; (2) real ping + the new menu /
+Tracker tab in the Mac app and in the Linux VM (Lima aao-linux). Status: next.
 
 **9 Nov 11:30 (owner "no tak lepiej lecimy"): DONE 11:40, LIVE (DEVICE-LOG [MAC] 11:40).** deploy Score table v2 (softer khaki, 4a73679). Package = live source (61614a1 + AAOVoiceHud 7386eec) + only the Score v2 commits, no untested avatars; Dev check, then deploy-ingame-ui.sh + aac-safe-restart pl1/pl2/DM at 0 players + restart aac-devbots.
 

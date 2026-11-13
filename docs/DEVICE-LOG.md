@@ -3,6 +3,47 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-13 [MAC] 01:25: menu frames + Team + TRACKER tab LIVE on the VDS (owner: "wgraj"); US node NOT updated
+
+- What went live: AAO285UI built on the MAC from main a7b43ff (sources dba324e + the ping commits): 26,652,779 B sha256
+  82616eeab73815c78d84497994d60b5fffa831c2289b1acbbfa283e35ae37daa. Server code from main into
+  /opt/aac/repo/work/input-probe: aa-server.mjs (was ace0e28), game-ui-state.mjs (was cb926aa), game-tracker.mjs (new),
+  avatar-slot.mjs (was 09a601f; launcher static, no restart). stats_api.py was already main's (f27e219 deploy).
+  bots.mjs / bot-brain.mjs on the VDS are still 7810d26 (main has the 9 Nov bot commits): NOT touched, not this task.
+- Deploy at 0 players 00:58 CET: backups /root/backup-trackertab-20261113-005806 (three code files) and
+  /root/backup-ingame-ui-20261113-005806 (package + files.json, raw-files.json, pac-manifest.json);
+  deploy-ingame-ui.sh, `aac-safe-restart aac-game@pl1 aac-game@pl2 aac-dm-preview --wait`, `systemctl restart
+  aac-devbots`. Public, Coop, Deathmatch, Dev Bots listed, each logs "AAO285 UI: state spawned", no Critical /
+  mismatch. play.aao285.gg: files.json 26652779 = package content-length, avatar-slot.mjs = main's.
+- Checked before: local join test with this exact package (skin-cycle, 1920x1080: Score with ping, Weapon class, Team,
+  Map, Server info, Match stats, Help). Tracker tab on the local server with the LIVE tracker's data (read-only
+  bridge: GET /api/stats + /api/pac from the VDS, everything else local): Players list 63 soldiers / 20 rows and
+  zibi's jacket draw as in the PC's round-3 pictures. Pictures: MAC ~/Documents/AAC-dev-scratch/skin-shots/trk1920
+  and trkreal. test-game-tracker, test-tracker-pics, test-avatars pass. Dev (aac-score-preview) started with the
+  package + code first (state spawned, no errors), then stopped; its /run drop-in zz-uitest.conf removed.
+- Checked after, on the LIVE files: the uishots bot joined Dev Bots (alive after 71 s, no version mismatch), then PAC
+  kicked it as not signed in (as it should), so its menu pictures show the main menu: NO picture of the Tracker tab
+  from a live server. Nobody signed in has opened the tab on production yet: owner / anyone, please look.
+- NOT seen anywhere: Clans list and a clan page with real data on the MAC (my click missed), small resolutions,
+  ArmyOps.exe (no picture loader: default soldier / banners), two players asking at once, Coop / Deathmatch with the tab.
+- Found, not fixed: zibi is #1 in the Players list but his jacket's chip says "#6 IN TRACKER" (same live data).
+- Defaults taken for the open decisions (owner did not object): capitals in headers, 0-kill K/D red 0.00, the jacket
+  keeps its Anti-cheat tab. Change = one more package.
+- US node NOT updated: it runs code of 6 Nov and a package of 7 Nov (last "Login complete" there 8 Nov), so it needs
+  the full deploy-region.sh run, not three files; the script uses plain IPv4 ssh and the MAC's IPv4 line is broken
+  tonight. Do it from the MAC when the line works (or PC2), node empty.
+- MAC network tonight: IPv4 stalls after a few packets (ping fine, TCP dies; path MTU ~1280, different LAN router),
+  IPv6 fine. Workaround used: ssh to the VDS / US node through a public NAT64 prefix (host keys checked), git and the
+  bot through `ssh -D` on the VDS. Nothing changed in ~/.ssh/config or git config.
+- MAC build needs fontTools now (build-type.py): venv ~/Documents/AAC-dev-scratch/venv-ui (fonttools, pillow);
+  `venv-ui/bin/python build.py`. uishots.cjs runs on the MAC with desktop/node_modules/.bin/electron (first run
+  downloads ~1.9 GB into UISHOTS_PROFILE); Dev Bots needs its AAC_GAME_PASSWORD (PT_PASSWORD).
+- Rollback: copy the four files of backup-ingame-ui-20261113-005806 back into /opt/aac/game-root (package to
+  raw-files/System), the three code files of backup-trackertab-20261113-005806 back, delete game-tracker.mjs, safe
+  restart pl1 / pl2 / dm-preview + aac-devbots.
+- Next on the MAC (owner 00:40: "bierz sie za testy linux i mac"): desktop 0.3.9 for macOS / Linux, real ping and the
+  new menu checked in the Mac app and the Linux VM.
+
 ## 2026-11-13 [PC] 00:20 (VDS clock 22:35-23:05): real ping LIVE on the VDS (owner: "wgraj")
 
 - What went live: ONLY the ping change. Branch `deploy/ping-live` = the live package's sources (39fbdb8, map vote) +
