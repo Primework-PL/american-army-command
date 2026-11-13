@@ -3,6 +3,24 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-13 [PC2] 15:00: AAO5 M0 started (owner: "start aao5"): tools, archive, private repo aao5
+
+- Installed with the owner's OK (winget): Visual Studio 2022 Community 17.14.37906.3 with Game development with C++
+  (MSVC 14.44.35207, Windows SDK 10.0.22621 + 10.0.26100), Epic Games Launcher 20.3.3, Blender 5.3.0. Git LFS 3.7.1
+  was there. UE 5.8 waits for the owner (Epic sign-in, Library > 5.8). UModel waits for the owner: gildor.org's direct
+  /down/47/umodel/umodel_win32.zip answers "Page not found" to a plain download, so he downloads it in the browser to
+  C:/AAC/tools/umodel. VS version: the UE 5.8 forums say VS 2022 works and VS 2026 .slnx only from 5.8.4; check
+  Engine/Config/Windows/Windows_SDK.json once UE is installed.
+- Archive (AAO5-PLAN 5a): `/root/aao5-transfer` -> C:/AAC/aao5-archive, 17 files 2,036 MB, `sha256sum -c` all OK,
+  Defender scan: no threats. **MAC: PC2 has it, you may delete /root/aao5-transfer.**
+- Step 6: C:/AAC/ucc/game exports: `Editor.BatchExportCommandlet AGP_Inventory.u class uc` -> 418 files, M16A2
+  TraceDist 31500, accuracy 2.25, recoil pitch 0.85 +-0.6, fWeight 3.4 (= the MAC's). Level export Urban_Assault.aao ->
+  T3D 4.78 MB, 3481 actors (same counts as the MAC).
+- Private repo **Primework-PL/aao5** created (owner: "Tak, Primework-PL/aao5"), C:/Users/User/Projects/aao5: README
+  with the plan's rules, SETUP.md (every tool, version, path, command), .gitattributes (LFS for uasset / umap / fbx /
+  textures / audio), .gitignore (Binaries, Intermediate, Saved, Content/Original/, every original package type),
+  tools/setup_check.py (16/18 present: UE 5.8 and UModel missing). M0 item 2 `tools/export_ue2.py` written and running.
+
 ## 2026-11-13 [PC2] 13:30: PC2 bootstrap (docs/PC2-BOOTSTRAP.md) done; the PC was NOT really reset
 
 - Tools: git 2.53, node 22.20 / npm 11.6, python 3.14, OpenSSH, 7-Zip were there; gh 2.104.0 installed (winget,
