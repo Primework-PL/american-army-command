@@ -257,3 +257,7 @@ MAC, in parallel, when the owner says go: the BSP dump (M0 item 5 B) and the mov
 - **Sound: two sets, selectable in settings**: "Classic" (the original 2.8.5 sounds) and "Realistic". Realistic is a
   hybrid: gunshots from a professional library of real weapon recordings; ambience, foley, gear and voices may come
   from ElevenLabs Sound Effects (owner's account / key; licence terms checked before use).
+- **Local only for now** (owner, 13 Nov evening): all AAO5 work, builds, test servers and assets stay on the local
+  machines (PC2); nothing runs on or is uploaded to the VDS / US node, so the live 2.8.5 servers are not loaded. M3's
+  "test server on the VDS" waits for his OK. Full consent for Fab / Megascans, ElevenLabs and a weapon sound library
+  (show price and licence before a purchase).
