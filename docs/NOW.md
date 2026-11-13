@@ -9,6 +9,13 @@ History belongs in DEVICE-LOG; this file is only "where are we right now" so a c
 
 ## MAC
 
+**13 Nov ~03:00 (owner -> MAC, voice note): "upewnij sie, czy ... jestes odpowiednio naladowany wiedza, gotowy, zeby
+przerobic cala gre na Unreal Engine 5 z totalnie innym menu ... te same rzeczy, ale przerobione ... tym razem
+glassmorphism ... naladuj baza wiedzy calkowicie do tego projektu AAO5, jako pliki referencyjne uzywaj caly projekt
+American Army Command".** Plan: an AAO5 knowledge base in `docs/aao5-kb/` distilled from this whole repo (four
+readers in parallel: engine + map / asset formats; game rules + script; menu / HUD design; backend + launcher
+interfaces), an index with what is known / not known, then an honest readiness answer to the owner. Status: started.
+
 **13 Nov 02:25 (owner -> MAC): "zrobmy development plan ... AAO5 z 1 mapa Urban Assault z broniami m4, snajperka, AR,
 kalach, mos, RPK tak jak w oryginale ... instrukcje krok po kroku ... odpale zadanie na nowym komputerze (dom)".**
 DONE 02:40: `docs/AAO5-PLAN.md` (DEVICE-LOG [MAC] 13 Nov 02:40). The owner starts M0 on PC2 with the prompt in its
