@@ -678,7 +678,9 @@ sums OK, Defender clean. (c) AGP_Inventory.u export OK (418 classes, M16A2 numbe
 Primework-PL/aao5 created (owner's yes), SETUP.md + setup_check.py pushed. Status 16:00: M0 items 2-3 done
 (export, level JSON, mesh OBJ; DEVICE-LOG [PC2] 16:00). Status 14:30: UModel + UE 5.8.4 in; project builds; item 6
 done (weapons + soldier FBX with animations); item 4 partly: meshes / lights / starts / cameras placed, first
-picture (DEVICE-LOG [PC2] 14:30). Next: world brushes (Geometry Script), terrain, textures on meshes, 5 pictures.
+picture (DEVICE-LOG [PC2] 14:30). Status 15:00: graybox complete (walls, terrain, meshes, 5 viewpoint pictures,
+DEVICE-LOG [PC2] 15:00). Waits for the MAC: the same 5 views from 2.8.5 (last M0 picture check). Next on PC2: a plain
+character walking the map (M0 "done when"), graybox light / sky.
 
 **13 Nov ~13:00 (owner pasted the PC2-BOOTSTRAP prompt): rebuild PC2's working setup step by step, then ask about
 AAO5.** Plan = docs/PC2-BOOTSTRAP.md section 2, steps 1-7. Status 13:05: (1) tools OK, gh 2.104.0 installed + signed in

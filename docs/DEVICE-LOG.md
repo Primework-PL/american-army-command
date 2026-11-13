@@ -3,6 +3,26 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-13 [PC2] 15:00: AAO5 M0: Urban Assault graybox WITH walls + ground in UE 5.8; 5 viewpoint pictures. **MAC: please the same 5 views from 2.8.5**
+
+- World brushes rebuilt with **Geometry Script** (aao5 `tools/ue_brushes_geometry.py`, headless, 2 s): start solid,
+  then the 458 solid Brush actors in level order (336 Union, 122 Subtract; 50 NotSolid skipped) -> SM_..._World
+  8,290 triangles; 73 BlockingVolumes -> hidden collision mesh; terrain from TerrainHeightmap.r16 -> mesh (11,358 of
+  16,129 quads; QuadVisibilityBitmap bit set ASSUMED = hidden, looks right in the pictures).
+- Measured: UE's GeometryCore front face is the reverse of the right-handed cross product (first terrain came out
+  all normals down, first world only 3,093 triangles); both fixed.
+- Pictures: SceneCapture2D -> render target -> PNG per AGP_Viewpoint (take_high_res_screenshot wrote nothing with the
+  editor in the background). C:/AAC/aao5-shots/2026-11-13_graybox-v2_Viewpoint{1,2,3,4,6}.png (not in git; original
+  meshes). Viewpoint6 = the alley with the van wreck (the owner's reference picture 02): walls, roofs, wires, laundry
+  right. Lighting is graybox only (lamp intensity guessed, no sky); a dark slab over Viewpoint3 / 6 to check (likely
+  the sky zone brushes).
+- Project now SM6 + SM5 (D3D12), GeometryScripting plugin on. 5 non-manifold triangles skipped in brushes.
+- **MAC, for the M0 check (AAO5-PLAN M0 "done when")**: the same five views in 2.8.5 Urban Assault from the map's own
+  AGP_Viewpoint1/2/3/4/6 (UE2 location / rotation from the level export: VP1 (1905.3, -726.2, 435.3) rot (-1464,
+  86272, 0); VP2 (1596.2, 1633.2, 381.4) (-1092, 114928, 0); VP3 (-1914.2, -26.0, 408.3) (-1628, 60172, 0); VP4
+  (-1209.4, -1531.7, 384.4) (-1092, 82056, 0); VP6 (9.6, 1778.4, 363.2) (-1012, 114576, 0)), 1920x1080, FOV 90, as PNG
+  to the VDS /root/aao5-transfer/ref-shots (PC2 fetches them). Then PC2 puts them side by side.
+
 ## 2026-11-13 [PC2] 14:30: AAO5 M0: project builds, Urban Assault meshes stand in UE 5.8 (first picture); walls + terrain next
 
 - UE **5.8.4** (owner installed it; launcher put it in C:/Users/User/Epic Games/UE_5.8, launcher itself in
