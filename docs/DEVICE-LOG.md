@@ -3,6 +3,22 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-13 [PC2] 17:30: AAO5 terrain textured; M1 ladders / mantle / landing / jump (aao5 9ee5821, 615ee73)
+
+- Terrain: the original two layers (T_AA2_Terrain grass ter_grass_c under sand ter2_sand_pebbles) with their alpha
+  maps; layer tiling 1/192 UU (TerrainMatrix 0.005208 = 1 / (48 x UScale 4)). UE2 alpha maps keep the weight in the
+  ALPHA channel (UModel PNG of AlphaLayer: RGB 0, alpha mean 222 = ~87 % sand): the alleys are sandy as in 2.8.5.
+- Jump (`aao5.AutoTest 2`): apex 53.3 UU, air time 0.52 s = JumpZ 400 with AA's gravity -1500 (expected 53.3 / 0.53).
+- Ladders: the 4 LadderVolumes (e.g. "Radio Tower North East Outside") become trigger boxes; inside, W / S climb at
+  LadderSpeed 200 along ClimbDir (0,0,1). `aao5.AutoTest 3`: climbs the full 292 UU of ladder 0 and exits at the top;
+  at the top the soldier drops back in and out a few times (to polish: step off onto the roof).
+- Mantle on Space in front of a ledge up to fMaxGrabHeight 64 UU above the feet [G reference point], fMantleSpeed 50,
+  up then over [G path]: written, NOT tested yet (no scripted ledge spot).
+- Landing: Z speed below fFallDamageSpd -500 -> SideEffectSlowFell 0.625 for 2 s (fading over the last half); damage
+  uses the stock UE2 Pawn shape (-100 x (vz + 750) / 750 below -MaxFallSpeed) [G: AA's GetFallingDamage is bytecode];
+  after a jump SideEffectSlowHop 0.70 for 1 s [G when it applies]. MAC: GetFallingDamage / CanMantle bytecode or a
+  measurement would settle these.
+
 ## 2026-11-13 [PC2] 16:45: AAO5 owner's walk-through: stairs by the spawn reversed -> every static mesh was MIRRORED (fixed); original textures on the walls
 
 - Owner walked the graybox ("fizyka mi sie najbardziej podoba") and saw the stairs right of the spawn reversed and
