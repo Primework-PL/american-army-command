@@ -9,6 +9,16 @@ History belongs in DEVICE-LOG; this file is only "where are we right now" so a c
 
 ## MAC
 
+**13 Nov ~01:40 (owner -> MAC): "bojowe zadanie ... zrob pelny audyt wszystkiego nad czym pracujemy i dowiedz sie jak
+mozna to przerobic pod katem przebudowy gry do unreal engine 4/5, jaka wersje rekomendujesz ... ta sama infrastruktura
+(launchery, trackery) ... nowa gra AAO5 ... 1:1, fizyka zblizona do 2.8.5, duzo lepsza grafika ... w pierwszej
+kolejnosci Urban Assault, bronie, strzelanie, tekstury, cienie, dzwieki".** Plan: RESEARCH + PLAN ONLY, no code, no
+deploy: (1) audit what we have (engine translation, script access, asset formats, servers, backend, launchers);
+(2) what can be taken out of the 2.8.5 files for a UE port (map geometry, meshes, textures, sounds, animations,
+weapon / movement numbers from the script defaults); (3) UE4 vs UE5 recommendation; (4) phased plan starting with
+Urban Assault + rifle + shooting, on the same accounts / tracker / launcher; (5) risks (rights, team, cost). Report in
+reports/. The Linux / macOS tests below wait behind it. Status: started.
+
 **13 Nov 00:05 (owner -> MAC, "wgraj"): DONE 01:00, LIVE on the VDS (DEVICE-LOG [MAC] 13 Nov 01:25).** Menu frames +
 Team + TRACKER tab: package 82616eea (26,652,779 B), aa-server / game-ui-state / game-tracker / avatar-slot from main.
 Open: nobody signed in has opened the Tracker tab on production yet; US node not updated (needs deploy-region.sh, the
