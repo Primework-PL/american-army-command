@@ -3,6 +3,15 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-13 [PC2] 19:00: AAO5 M2: M16A2 idle pose, zoom with the original sight overlay, FOV 90, graybox HUD (aao5 8813015)
+
+- 1-frame PSA sequences (Still, Still2FM, DropStill) are padded to 2 frames in psk_psa_to_fbx.py so UE keeps them:
+  22 of 22 M16A2 animations; the weapon returns to Still after every action.
+- Zoom on RMB (DefUser.ini RightMouse=Zoom; held [G]): view FOV 90 -> 70 (ScopeW_M16A2_Rifle aZoomFOV(0)) over
+  fZoomAnimTime 0.19 s; the M16A2 has no 3D sight, so the 1P model hides and the 2D overlay
+  T_AA2_FX.Overlays.m16a2_overlay_sight (tZoomOverlay) is drawn, square, full height, black bars on wide screens [G].
+  Front post lands on the screen centre. View FOV 90 = the PAC settings policy.
+- Graybox HUD (AAO5GrayboxHUD): overlay + "M16A2 SEMI 31 [5]". Not the AAO5 HUD (M5).
 ## 2026-11-13 [PC2] 18:30: AAO5 M1 ladder exit + mantle tested; M2 started: M16A2 in the 1st-person view (aao5 9081259, 30daf40)
 
 - M1: ladder top exit steps onto the ledge (no re-grab). Mantle test (`aao5.AutoTest 4`, boxes put in front):
