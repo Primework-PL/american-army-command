@@ -3,6 +3,17 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-13 [MAC] 02:40: AAO5 development plan written (owner: first release = Urban Assault + M4, M24, M249, AK47, Mosin, RPK; he starts it on PC2)
+
+- `docs/AAO5-PLAN.md`: scope of "Alpha 1", rules (production untouched, own private repo, original exports never in
+  git or public, every number has a source in the original, graybox before art), machines, milestones M0-M5 with a
+  check each, PC2's step-by-step start and the prompt for its first session, five open decisions.
+- From the exports: Urban Assault has 26 starts (18 ClassRiflemanPS, 4 ClassAutomaticRiflemanPS, 4 ClassSniper24PS);
+  the original rifleman there carries the M16A2, the owner asked for the M4 (plan builds both). The enemy-view rule
+  (own team U.S. weapons, enemy seen with AK / RPK / Mosin, EnemyAttachmentClass) is in scope.
+- PC2: start = section 5 of the plan. MAC, when the owner says go: built-BSP dump from the live engine, movement and
+  weapon reference runs in 2.8.5. Nothing built yet, Unreal Engine is installed nowhere.
+
 ## 2026-11-13 [MAC] 02:10: AAO5 on Unreal Engine 5: audit + plan (owner: "bojowe zadanie"). RESEARCH ONLY, nothing built or deployed
 
 - Report for the owner (Polish): `reports/AAO5 na Unreal Engine 5 - audyt i plan.md`. Recommendation: UE 5.8 (June

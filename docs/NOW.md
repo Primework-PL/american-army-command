@@ -9,6 +9,11 @@ History belongs in DEVICE-LOG; this file is only "where are we right now" so a c
 
 ## MAC
 
+**13 Nov 02:25 (owner -> MAC): "zrobmy development plan ... AAO5 z 1 mapa Urban Assault z broniami m4, snajperka, AR,
+kalach, mos, RPK tak jak w oryginale ... instrukcje krok po kroku ... odpale zadanie na nowym komputerze (dom)".**
+DONE 02:40: `docs/AAO5-PLAN.md` (DEVICE-LOG [MAC] 13 Nov 02:40). The owner starts M0 on PC2 with the prompt in its
+section 5. MAC waits for his go on the BSP dump and the reference runs.
+
 **13 Nov ~01:40 (owner -> MAC): "bojowe zadanie ... zrob pelny audyt wszystkiego nad czym pracujemy i dowiedz sie jak
 mozna to przerobic pod katem przebudowy gry do unreal engine 4/5, jaka wersje rekomendujesz ... ta sama infrastruktura
 (launchery, trackery) ... nowa gra AAO5 ... 1:1, fizyka zblizona do 2.8.5, duzo lepsza grafika ... w pierwszej
