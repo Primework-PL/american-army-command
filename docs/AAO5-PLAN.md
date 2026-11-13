@@ -139,7 +139,9 @@ round shows in a hidden tracker view.
 
 ### M4. The look (PC2 + PC, 2-4 months)
 
-Reference: the owner's picture (warm low sun, long shadows, weathered plaster, wires, laundry, clutter, distant city).
+Reference: the owner's three pictures in `design/aao5/reference/` with the rules in `design/aao5/README.md`
+(inspiration only: layout stays the original's; warm low sun, long shadows, weathered plaster, wires, laundry,
+clutter, distant city).
 Materials for plaster / concrete / wood / dirt, the 30 most seen props remodelled or replaced, Lumen with a baked /
 low profile for old cards, sky and distant skyline, foliage, decals in place of the 401 projectors, muzzle flash,
 impacts, dust, smoke, ambient sound from the map's 16 AmbientSound actors. Collision stays the M0 geometry: new art is

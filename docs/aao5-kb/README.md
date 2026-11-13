@@ -14,6 +14,9 @@ machine, gets loaded for AAO5.
 | `03-ui-menus-design.md` | any menu, HUD or launcher screen; holds the design tokens, every existing screen, the owner's dated decisions and the UMG / glass proposal |
 | `04-backend-launcher-interfaces.md` | sign-in, tickets, server list, tracker reports, launcher start and updates; says what exists and what is missing for AAO5 |
 
+The look we aim at for Urban Assault: the owner's reference pictures and the rules for using them,
+`design/aao5/README.md` (inspiration only; the layout always comes from the original map).
+
 Every chapter marks facts as verified in data, claimed in a doc, or guessed, and ends with an "Unknown / not
 verified" list. Treat those lists as the to-do list of research; never fill a gap by taste.
 

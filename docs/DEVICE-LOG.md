@@ -3,6 +3,13 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-13 [MAC] 11:45: AAO5 visual reference for Urban Assault saved (owner: three pictures, "tylko jako inspiracje")
+
+- `design/aao5/reference/` (3 PNG, 1671x941): 01 rooftops at golden hour, 02 alley with the van wreck and soldiers
+  (a loading screen, plainer rendering), 03 yard with the ochre house. `design/aao5/README.md`: what to take (light,
+  materials, clutter, skyline) and what not (layout, prop positions, logos); layout always from the original map.
+  Linked from AAO5-PLAN.md M4 and the knowledge base index.
+
 ## 2026-11-13 [MAC] 11:30: AAO5 knowledge base written from the whole repo (owner: "naladuj baza wiedzy calkowicie"); archive files for PC2 on the VDS
 
 - `docs/aao5-kb/`: README (index + how ready we are, area by area) and four chapters: 01 engine / maps / assets
