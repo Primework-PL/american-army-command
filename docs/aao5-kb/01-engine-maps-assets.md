@@ -627,6 +627,10 @@ directional light's sun disc + lens flare / bloom post-process.
   BatchExport `Texture tga` path writes 32-bit TGA; in the trial 2 of 6 came out as **0-byte files**: the G16 height
   map and `del.sfblizzard_window_a` [V: EXP/tex]. Expect failures in every texture package; UModel (exports
   DXT/G16 to PNG/TGA) is the second path, the MAC's live engine the third.
+  **Confirmed on PC2 13 Nov (full Urban Assault export, aao5 `tools/export_ue2.py`)** [V]: in all 29 texture packages
+  the map and its meshes name, most textures come out 0-byte (T_AA2_Brick 201/201, T_AA2_Metal 322/328, T_AA2_Wood
+  179/184, T_AA2_Equipment 470/524 ...); only uncompressed ones have pixels. T_AAO_FX and T_AAO_Vehicles crash the
+  exporter (0xC0000005) part way. Textures = UModel.
 - The map's own package embeds: `heightmaps.TerrainHeightmap` (G16), `heightmaps.slumsky` (256 x 256),
   `Alphamaps.AlphaLayer`, `AlphaLayer2` (128 x 128, terrain layer masks), `del.fx2_cor_sun` (128 x 128),
   `del.sfblizzard_window_a`, and the ColorModifier `del.suncolor2` (tints the sun sheet mesh) [V].
@@ -823,13 +827,13 @@ Performance of the original map in our browser engine: 56 fps headless on the MA
 - Material objects (Shader, Combiner, FinalBlend, TexPanner, ColorModifier ...) and Texture properties (bMasked,
   bAlphaTexture, Detail, SurfaceType): no export tried. Without them alpha-test vs blend vs additive per material is
   a guess from the texture's alpha channel.
-- The other mesh packages Urban Assault needs (M_AA2_Exterior, _Foliage, _Equipment, _Furniture, _Doors, _Lights,
-  _Vehicles, _Sky, _ES2) and all its texture packages: not exported in the trial. Texture sizes not measured.
-- Whether the 0-byte TGA problem also hits DXT or P8 textures in the big packages (only 6 textures were tried).
+- (Done on PC2 13 Nov: all 10 mesh packages Urban Assault names exported, 1938 meshes, 1932 with triangles ->
+  OBJ, 1,127,982 triangles; the 0-byte TGA problem hits most textures of every package, see section on textures.)
+  Texture sizes still not measured (needs UModel).
 - Skeletal meshes, animations, sockets/bone names, 1st-person arm rigs: nothing exported; UModel on AA 2.8.5
   packages untested (AA packages were encrypted in some versions [S]; ours load in our own ucc build).
-- `AGP_Effects.u`, `AGP_Characters.u`, `Engine.u`, `AGP_Gameplay.u` class defaults: not exported (only `AGP.u`
-  and `AGP_Inventory.u` were).
+- (Done on PC2 13 Nov: `AGP_Characters.u` 139, `AGP_Gameplay.u` 133, `AGP_Effects.u` 174, `Engine.u` 346 class
+  defaults exported to C:/AAC/aao5-export/Urban_Assault/Class; not yet read for numbers.)
 - The player pawn's CollisionRadius / CollisionHeight per posture and eye heights: not in `AGP_Pawn.uc` defaults
   (no line there); 22 / 49 comes from `CubeMapMaker.uc` / `AAGameplay.uc` only. Measure in the live game (MAC).
 - Lightmap resolution, how many lightmap textures, and whether Urban Assault's static meshes are vertex-lit or

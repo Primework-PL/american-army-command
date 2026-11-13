@@ -674,7 +674,9 @@ C:/AAC/ucc/game; (d) ask before creating the private repo aao5; then M0 items 1-
 2.8.5 untouched. Status 15:00: (a) VS 2022 17.14 (C++ game workload), Epic Games Launcher, Blender 5.3 installed
 (owner's OK); UE 5.8 + UModel wait for the OWNER (Epic sign-in; gildor.org download by hand). (b) archive fetched, 17/17
 sums OK, Defender clean. (c) AGP_Inventory.u export OK (418 classes, M16A2 numbers = MAC's). (d) private repo
-Primework-PL/aao5 created (owner's yes), SETUP.md + setup_check.py pushed. M0 item 2 (tools/export_ue2.py) running.
+Primework-PL/aao5 created (owner's yes), SETUP.md + setup_check.py pushed. Status 16:00: M0 items 2-3 done
+(export, level JSON, mesh OBJ; DEVICE-LOG [PC2] 16:00); textures need UModel. WAITS FOR THE OWNER: UE 5.8 install
+(Epic Launcher) and UModel download; then M0 item 1 (UE project), 4 (import), 5, 6.
 
 **13 Nov ~13:00 (owner pasted the PC2-BOOTSTRAP prompt): rebuild PC2's working setup step by step, then ask about
 AAO5.** Plan = docs/PC2-BOOTSTRAP.md section 2, steps 1-7. Status 13:05: (1) tools OK, gh 2.104.0 installed + signed in

@@ -3,6 +3,20 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-13 [PC2] 16:00: AAO5 M0 items 2-3: Urban Assault exported, level -> JSON, meshes -> OBJ (aao5 repo)
+
+- `tools/export_ue2.py` (aao5): level + every package the level / meshes name, manifest.json, skip-if-done.
+  Result in C:/AAC/aao5-export/Urban_Assault (not in git): 8566 files, 0.82 GB, 55 exports. 10 mesh packages, 29
+  texture packages, 9 sound packages, 6 class packages (AGP_Characters / Gameplay / Effects / Engine are new).
+- **Textures do not come out of the editor exporter**: most are 0-byte TGA in every package (compressed formats),
+  T_AAO_FX / T_AAO_Vehicles crash it (0xC0000005). Textures = UModel (waits for the owner's download). aao5-kb ch. 1
+  updated.
+- `tools/t3d_level_to_json.py`: 3481 actors, 684 brushes (509 world + volumes), 3885 polygons with world vertices,
+  2138 static mesh actors, UE5 cm / degrees beside the UE2 values, 0 warnings (no rotated brush, PostScale identity).
+- `tools/t3d_mesh_to_obj.py`: 1932 OBJ + MTL, 1,127,982 triangles, x1.905 to cm, V flipped, smoothing groups from
+  SmoothingMask; 6 empty pipe meshes (as the MAC found). Axis mapping into UE 5.8 to be confirmed at the first import.
+- Next: M0 item 1 (UE project) and item 4 (import script) need UE 5.8 installed (owner); item 6 and textures need UModel.
+
 ## 2026-11-13 [PC2] 15:00: AAO5 M0 started (owner: "start aao5"): tools, archive, private repo aao5
 
 - Installed with the owner's OK (winget): Visual Studio 2022 Community 17.14.37906.3 with Game development with C++

@@ -45,6 +45,8 @@ Corrections these chapters made to the first plan (already carried into AAO5-PLA
 - The enemy's view of the M4A1 is the AKS-74U, not the AK47 (the AK47 is the M16A2's). Owner's decision.
 - The Mosin-Nagant extends the M24 and sets no sounds or ammunition of its own.
 - Packages not exported yet and needed first: `AGP_Characters.u`, `AGP_Gameplay.u`, `AGP_Effects.u`, `Engine.u`.
+  (PC2 13 Nov: exported; plus all mesh / sound packages of Urban Assault. Textures need UModel: the editor's TGA
+  export leaves most of them 0-byte. Chapter 1.)
 
 ## Keeping it true
 
