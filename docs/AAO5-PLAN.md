@@ -1,6 +1,7 @@
 # AAO5: development plan, first release = Urban Assault + six weapons on Unreal Engine 5.8
 
-Written 13 Nov 2026 on the MAC for the owner (zibi). Background, audit and the reasons for UE 5.8:
+Written 13 Nov 2026 on the MAC for the owner (zibi). **Knowledge base: `docs/aao5-kb/README.md` (read it before any
+AAO5 work).** Background, audit and the reasons for UE 5.8:
 `reports/AAO5 na Unreal Engine 5 - audyt i plan.md`. This file is the working plan: every AAO5 session starts here.
 
 Owner's order (13 Nov): "development plan na przygotowanie wykonanie wersji AAO5 z 1 mapa jaka jest Urban Assault z
@@ -14,7 +15,7 @@ One map, two teams, six weapons, played on our accounts and tracker. Nothing els
 | Part | In | Not in Alpha 1 |
 |---|---|---|
 | Map | Urban Assault, layout and collision 1:1 with 2.8.5 | every other map, co-op, ES2 |
-| Round | the original mission (assault / defence, 2 objectives), 13 v 13, round timer, team and class pick | training, honor gates, map vote |
+| Round | the original mission (ASSAULT WEST v ASSAULT EAST, symmetric, 2 objectives either team may take), 13 v 13, round timer, team and class pick | training, honor gates, map vote |
 | Weapons | see the table below | pistols, rockets, M203, shotgun, weapon mods |
 | Soldier | walk, run, sprint, crouch, prone (both crawls), lean, jump, mantle, ladders, fatigue, health / bleeding as in 2.8.5 | medic treatment (decision 3), vehicles |
 | Online | dedicated server (Linux), sign-in with the AAO285 account, tracker, server list, launcher entry | matchmaking queues, clans features in game |
@@ -27,7 +28,7 @@ Weapons, with the original class each one is copied from (`AGP_Inventory.u`, num
 | M4 | `Weapon_M4A1_Rifle_Mod` (no mods in Alpha 1) | rifleman. Note: the original Urban Assault rifleman carries the **M16A2** (`ClassRiflemanPS`, 18 of 26 starts); the M4A1 is the SF rifle. Both get built: same family, one extra data row |
 | snajperka | `Weapon_M24_Sniper` | `ClassSniper24PS`, 4 starts |
 | AR | `Weapon_M249_SAW` | `ClassAutomaticRiflemanPS`, 4 starts |
-| kalach | `Weapon_AK47_Rifle` | what the enemy sees in a rifleman's hands, and what you pick up from him |
+| kalach | `Weapon_AK47_Rifle` | what the enemy sees in an M16A2 rifleman's hands, and what you pick up from him. The M4A1's enemy view in the data is the **AKS-74U** (`AttachW_AK74su_Rifle`), not in the owner's list: decision 6 |
 | mos | `Weapon_MosinNagant_Sniper` | the enemy's view of the M24 |
 | RPK | `Weapon_RPK_SAW` | the enemy's view of the M249 |
 
@@ -74,11 +75,13 @@ sessions and no 3D artist; they are estimates, not promises.
    + `AGP_Characters.u` classes -> defaults.
 3. `tools/t3d_mesh_to_fbx.py` (static mesh T3D -> FBX or OBJ with UVs and material names) and
    `tools/t3d_level_to_json.py` (actors: class, location, rotation, scale, mesh, skins, light values).
-   Unit scale: 2.8.5 uses 52.5 units per metre (M16A2 TraceDist 31500 = 600 m), UE5 uses centimetres: factor 1.905,
+   Unit scale: 2.8.5 uses 16 units per foot = 52.4934 units per metre (M67 radii are exactly 5 m and 25 m), UE5
+   uses centimetres: factor 1.905,
    left-handed Z-up in both; rotations are 65536 per turn. Confirm with one measured distance before importing.
 4. `tools/ue_import_level.py` (Unreal Python, run in the editor): imports meshes and textures, makes placeholder
    materials from the diffuse textures, places every StaticMeshActor, light, player start, volume and objective.
 5. World geometry (509 brushes) and terrain: two routes, try A, keep B as the check.
+   (Terrain: the height map did NOT export with the editor, 0-byte file: see aao5-kb chapter 1.)
    A. convert the brushes to UE5 brush T3D (UT4X-Converter does this for UE4), let UE5 build them, convert to a
       static mesh. B. the MAC dumps the **built** BSP (the triangles the original really collides with and draws)
       from the live engine as OBJ. Terrain from `TerrainInfo` + its height map texture.
@@ -218,7 +221,8 @@ Everything PC2 sets up for AAO5 is written down so a new session, or a reinstall
 Prompt for the first PC2 session:
 
 ```
-git pull, then read docs/AAO5-PLAN.md and reports/AAO5 na Unreal Engine 5 - audyt i plan.md. You are PC2. First save
+git pull, then read docs/AAO5-PLAN.md, docs/aao5-kb/README.md (and the chapters you need) and reports/AAO5 na Unreal
+Engine 5 - audyt i plan.md. You are PC2. First save
 AAO5 to your own memory on this machine as section 5b says. Then start milestone M0 from step 5 of section 5: check
 what is installed (Unreal Engine 5.8, Visual Studio, Git LFS, Blender, UModel), tell me what is missing and install
 it after my OK; fetch the archive files of section 5a from the VDS and check the sums. Then do M0 items 1-6 in
@@ -237,3 +241,4 @@ MAC, in parallel, when the owner says go: the BSP dump (M0 item 5 B) and the mov
 3. **Medic and bleeding treatment in Alpha 1**: part of the original feel; adds about 2 weeks to M3.
 4. **Target hardware** for the low profile (e.g. GTX 1060, 60 fps at 1080p) and for the full look.
 5. **Time split** with 2.8.5, and whether a 3D artist or a budget joins for M4.
+6. **Enemy view of the M4A1**: keep the original's AKS-74U (one more weapon model), or show the AK47 for both rifles.

@@ -14,7 +14,9 @@ przerobic cala gre na Unreal Engine 5 z totalnie innym menu ... te same rzeczy, 
 glassmorphism ... naladuj baza wiedzy calkowicie do tego projektu AAO5, jako pliki referencyjne uzywaj caly projekt
 American Army Command".** Plan: an AAO5 knowledge base in `docs/aao5-kb/` distilled from this whole repo (four
 readers in parallel: engine + map / asset formats; game rules + script; menu / HUD design; backend + launcher
-interfaces), an index with what is known / not known, then an honest readiness answer to the owner. Status: started.
+interfaces), an index with what is known / not known, then an honest readiness answer to the owner. Status 11:30:
+DONE (DEVICE-LOG [MAC] 13 Nov 11:30). Archive files for PC2 are on the VDS. Waits for the owner: start M0 on PC2,
+decisions 1-6 of the plan.
 
 **13 Nov 02:25 (owner -> MAC): "zrobmy development plan ... AAO5 z 1 mapa Urban Assault z broniami m4, snajperka, AR,
 kalach, mos, RPK tak jak w oryginale ... instrukcje krok po kroku ... odpale zadanie na nowym komputerze (dom)".**

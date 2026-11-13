@@ -3,6 +3,26 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-13 [MAC] 11:30: AAO5 knowledge base written from the whole repo (owner: "naladuj baza wiedzy calkowicie"); archive files for PC2 on the VDS
+
+- `docs/aao5-kb/`: README (index + how ready we are, area by area) and four chapters: 01 engine / maps / assets
+  (846 lines), 02 gameplay rules / weapons / movement (508), 03 menus / HUD / design with the UMG glass proposal (532),
+  04 backend / launcher interfaces with an EXISTS / MISSING table for AAO5 (429). Written by four readers in
+  parallel (first run died on a sign-in error, two chapters re-run), checked by the MAC session: complete, sources
+  on the facts, no secrets. Each ends with "Unknown / not verified".
+- Corrections to the plan found on the way (now in AAO5-PLAN.md): unit scale 16 UU per foot = 52.4934 UU/m; Urban
+  Assault is symmetric (ASSAULT WEST v ASSAULT EAST, two objectives either team may take); the M4A1's enemy view is
+  the AKS-74U (owner's decision 6); the Mosin extends the M24.
+- New gaps: the terrain height map does NOT export with the editor (0-byte TGA; a second 0-byte texture too);
+  static mesh T3D has no normals or collision and 6 of 705 came out empty; fire rates of six weapons, fire modes and
+  the accuracy / fatigue / bleed formulas are unread (script or native); AGP_Characters.u, AGP_Gameplay.u,
+  AGP_Effects.u, Engine.u not exported yet (PC2 first); skeletal meshes and animations untried.
+- Backend gaps for M3 (chapter 04): no HTTP route calls Accounts.redeem_ticket; no `game` tag anywhere; a UE5 server
+  cannot list its own host:port; latest.json describes one product.
+- Archive for PC2 uploaded 13 Nov: VDS `/root/aao5-transfer` (2.0 GB, 17 files, SHA256SUMS all OK on the VDS),
+  fetch = AAO5-PLAN.md section 5a. The MAC deletes it when PC2 confirms.
+- The MAC's network works normally again (plain ssh and git) since ~03:00.
+
 ## 2026-11-13 [MAC] 02:40: AAO5 development plan written (owner: first release = Urban Assault + M4, M24, M249, AK47, Mosin, RPK; he starts it on PC2)
 
 - `docs/AAO5-PLAN.md`: scope of "Alpha 1", rules (production untouched, own private repo, original exports never in

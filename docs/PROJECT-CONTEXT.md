@@ -139,7 +139,8 @@ Third device since 8 Nov 2026: **PC2** (owner's home computer; the PC = PC1 is i
 
 ## 7a. AAO5: the new game on Unreal Engine 5 (owner, 13 Nov 2026)
 
-When the owner says **"AAO5"** on any machine, he means this. Read `docs/AAO5-PLAN.md` first (working plan, milestones,
+When the owner says **"AAO5"** on any machine, he means this. Read `docs/AAO5-PLAN.md` first, then `docs/aao5-kb/README.md` (the knowledge base: what we know
+about 2.8.5 for the rebuild, four chapters, and how ready we are) (working plan, milestones,
 rules, who does what, the step-by-step start), then `reports/AAO5 na Unreal Engine 5 - audyt i plan.md` (audit and
 the reasons, Polish), then the newest AAO5 entries in `docs/DEVICE-LOG.md`.
 
