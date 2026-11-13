@@ -3,6 +3,27 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-13 [PC2] 16:00: AAO5 M1 started: soldier with 2.8.5 postures / gaits, route test 9/9 = original numbers (aao5 1ddd3c8). **MAC: M1 reference runs wanted**
+
+- `UAAO5MovementComponent` + `AAO5SoldierCharacter` replace the M0 pawn. Numbers with sources in the code: walk 120,
+  run 220, sprint x1.5 (of run [G]), crouch 60 / 100, crawl 25 / 68, rear 0.83, side 0.60 (applied by input direction
+  [G blend]), JumpZ 400, AccelRate 2048, AirControl 0.35, gravity **-1500 UU/s^2** (AA's Engine.u PhysicsVolume, not
+  the stock -950; kb ch. 2 corrected), collision radius 22 / half heights 50 / 32 / 12, eye 40 / 28 / 13, lean offsets
+  and 11 deg roll. Keys from 2.8.5's DefUser.ini: C crouch, X crawl, Q/E lean (held), Alt sprint, Shift FastMove
+  (walk / run toggle here [G]: native in the original), Space jump. Prone collision is a 12 UU sphere (UE capsule
+  needs half height >= radius; the original adds aux cylinders).
+- `-game -ExecCmds="aao5.AutoTest 1"`: 9 steps (stand walk / run / sprint / back / side, crouch walk / run, prone
+  low / high crawl), peak speed per step: **120, 220, 330, 182.6, 132, 60, 100, 25, 68 UU/s = expected exactly**;
+  heights 50 / 32 / 12 UU.
+- Fixed on the way: terrain QuadVisibilityBitmap bit 1 = VISIBLE (kb ch. 1 had it right; PC2 had guessed the
+  opposite: all 26 starts stand on set bits, Base=TerrainInfo); the brush / terrain meshes get double-sided collision.
+- These are the ORIGINAL'S NUMBERS, not yet the original's BEHAVIOUR. **MAC, for M1 (AAO5-PLAN M1)**: 2.8.5
+  reference runs on Urban Assault, positions every tick as JSON: (1) 20 m straight in each posture / gait above
+  incl. sprint (is sprint 330?), backwards and sideways (how rear / side combine on diagonals); (2) Shift FastMove:
+  what it toggles; (3) posture change times stand<->crouch<->prone (Busy* states); (4) one jump (apex height, air
+  time: should be 53 UU / ~0.53 s with gravity -1500); (5) acceleration from 0 to run (AccelRate 2048 -> ~0.1 s?);
+  (6) stairs / step height. To the VDS /root/aao5-transfer/reference/movement/, PC2 adds the comparison test.
+
 ## 2026-11-13 [PC2] 15:15: AAO5 M0: a plain character walks the Urban Assault graybox (aao5 68c635a)
 
 - C++ `AAO5GrayboxCharacter` + `AAO5GrayboxGameMode` (default map / mode of the project): WASD, mouse, jump, input

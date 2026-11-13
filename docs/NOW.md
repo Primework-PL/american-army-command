@@ -672,7 +672,10 @@ live: resolution in the launcher, or Borderless mode.
 faces removed, one original sun, sky atmosphere; aao5 f3c146d). M1 plan: `UAAO5MovementComponent` with the
 original postures (stand / crouch / prone with their collision + eye heights), walk / run / sprint, rear / side
 multipliers, crouch / crawl speeds, air control, AA gravity -1500, lean offsets; every number with its source; then an
-automated route test that the MAC's 2.8.5 reference runs (JSON) will be compared against. Status 15:30: started.
+automated route test that the MAC's 2.8.5 reference runs (JSON) will be compared against. Status 16:00: movement
+component + soldier built, route test 9/9 speeds = the original's numbers (DEVICE-LOG [PC2] 16:00). Waits for the MAC:
+2.8.5 reference runs (movement) + the 5 M0 views. Next on PC2 without the MAC: jump / fall damage / ladders / mantle
+from the defaults, the owner's walk-through in the editor (Play).
 
 **13 Nov ~13:40 (owner): "start aao5".** Plan = AAO5-PLAN.md section 5 from step 5: (a) check UE 5.8, Visual Studio,
 Git LFS, Blender, UModel, install what is missing after the owner's OK; (b) fetch /root/aao5-transfer (section 5a) to
