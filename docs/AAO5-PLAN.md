@@ -244,3 +244,16 @@ MAC, in parallel, when the owner says go: the BSP dump (M0 item 5 B) and the mov
 4. **Target hardware** for the low profile (e.g. GTX 1060, 60 fps at 1080p) and for the full look.
 5. **Time split** with 2.8.5, and whether a 3D artist or a budget joins for M4.
 6. **Enemy view of the M4A1**: keep the original's AKS-74U (one more weapon model), or show the AK47 for both rifles.
+
+## 7. Owner's decisions (13 Nov 2026, evening, after walking the graybox on PC2)
+
+- **Target look = modern realistic shooter** ("niczym Battlefield 5/6, Call of Duty ... symulator wojny"): new
+  realistic soldiers, weapons, materials, lighting, physics and combat effects (flash white-out + ringing, camera
+  shake, controller vibration, suppression, hit reactions). The 2.8.5 assets in the graybox are placeholders and the
+  measuring instrument; gameplay numbers stay 1:1.
+- **Order: in parallel.** M1 / M2 continue to 1:1 with the original; beside them PC2 builds a **look slice**: one
+  street of Urban Assault (the alley with the van wreck, reference picture 02) in the target look, on the M0
+  collision, with a performance check on PC2's RTX 5060. Gameplay layout never changes for art.
+- **Sound: two sets, selectable in settings**: "Classic" (the original 2.8.5 sounds) and "Realistic". Realistic is a
+  hybrid: gunshots from a professional library of real weapon recordings; ambience, foley, gear and voices may come
+  from ElevenLabs Sound Effects (owner's account / key; licence terms checked before use).

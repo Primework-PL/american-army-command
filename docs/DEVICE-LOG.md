@@ -3,6 +3,20 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-13 [PC2] 21:00: AAO5: all 7 Alpha 1 weapons from a generated table; owner's decisions on look / order / sound (aao5 698044d)
+
+- tools/build_weapon_table.py -> AAO5/Data/weapons.json (numbers + names only): class defaults with inheritance,
+  ammo, damage zones (AK47 45/35/25/15/10, M249 40/30/25/20, snipers 70/60/50/40/30), scopes / overlays (M16A2, M249,
+  M24 2D; M4A1, AK47, RPK, Mosin 3D sights), PSA lengths, UModel RotOrigin. Test aao5.AutoTest 7 (all weapons): M4A1
+  0.1 / 0.088 s, M249 auto 0.167 s, RPK 75+1, M24 per-round reload 1.37 + 1.47 x n + 1.27 s, Mosin 2 rounds 5.57 s.
+- Animation scale fixed for good: UE's FBX import does not convert ANIMATION translation keys from metres (bones
+  collapsed to the root: bip01 -0.38 cm instead of -37.6). Blender now works in centimetres (unit scale 0.01, UU x
+  1.905, scale baked into the armature): bip01 -37.65 cm in UE, arms and weapons in view.
+- Body-part hit test on bone segments (head radius 9 UU [M]) instead of the coarse auto physics asset.
+- Open: AK47 / M249 / M4A1 sit left of centre in the 1st-person view: compare with 2.8.5 (MAC pictures wanted).
+- **Owner (21:00): target look = modern realistic (Battlefield / CoD level); work in parallel: M1/M2 to 1:1 + a look
+  slice of the van alley; sound = Classic + Realistic sets, Realistic = real-weapon library for shots + ElevenLabs
+  for ambience / foley / voices.** Written into AAO5-PLAN.md section 7.
 ## 2026-11-13 [PC2] 20:00: AAO5 M2: target soldiers + damage by bone; skeletal meshes un-mirrored and placed like UE2 (aao5 ac7d174)
 
 - Target: the original A_AA2_CharactersUS.InfantryRiflemanACU (textures from T_AAO_Characters / T_AA2_Characters),
