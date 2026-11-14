@@ -4,7 +4,10 @@ const here=path.dirname(fileURLToPath(import.meta.url));const src=fs.readFileSyn
 const line=p=>{const l=src.split('\n').filter(x=>x.startsWith(p));assert.equal(l.length,1,p);return l[0];};
 const iv=src.slice(src.indexOf('const iniValue='),src.indexOf('const iniOriginal='));
 const a=src.indexOf('function settingsFromPastedIni('),b=src.indexOf('\nfunction nativeSettings(');
-const F=new Function(iv+'\n'+line('const HUD_KEYS=')+'\n'+src.slice(a,b)+'\n;return {settingsFromPastedIni,HUD_KEYS};')();
+const STUB="const parseInput=u=>/\\[Engine\\.Input\\]/.test(String(u||''))?{}:null;\n";   // keybinds.mjs import in the launcher
+const F=new Function(STUB+iv+'\n'+line('const HUD_KEYS=')+'\n'+src.slice(a,b)+'\n;return {settingsFromPastedIni,HUD_KEYS};')();
+// a pasted User.ini with its own [Engine.Input]: the file's key bindings win
+assert.deepEqual(F.settingsFromPastedIni('','[Engine.Input]\nW=MoveForward\n').keyBinds,{});
 const A=`[WinDrv.WindowsClient]\r\nStartupFullscreen=True\r\nFullscreenViewportX=1280\r\nFullscreenViewportY=1024\r\nBrightness=0.600000\r\nContrast=0.700000\r\nGamma=1.300000\r
 TextureDetailWorld=Lower\r\nTextureDetailTerrain=Lower\r\nTextureDetailPlayerSkin=Normal\r\nTextureDetailWeaponSkin=Lower\r\n\r\n[D3D9Drv.D3D9RenderDevice]\r\nDesiredRefreshRate=144\r
 \r\n[Engine.LevelInfo]\r\nMaxClientFrameRate=+125.0\r\n\r\n[ALAudio.ALAudioSubsystem]\r\nSoundVolume=0.500000\r\nMusicVolume=0.200000\r\nUse3DSound=False\r\nUseEAX=False\r\n`;
