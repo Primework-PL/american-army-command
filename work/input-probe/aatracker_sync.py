@@ -3,7 +3,8 @@
 statystyki laczyly", everything summed).
 
 Which AATracker profile belongs to which of our accounts, first hit wins:
- 1. the owner's mapping (aatracker-honor-2026-11-07.json: same person with a clan tag there, e.g. -=Milo=- = -=LGC=-Milo),
+ 1. the owner's mapping (aatracker-honor-2026-11-07.json: same person with a clan tag there, e.g. -=Milo=- = -=LGC=-Milo); aatracker-names.json:
+    later links {our nick: AATracker nick}),
  2. the nick with our tag: [AAO285.gg]<nick> or <nick>[AAO285.gg] (players prove the profile is theirs this way),
  3. the same nick.
 The profile (their public API, the one their own site uses) is stored in the stats record field aatSync: totals,
@@ -59,9 +60,16 @@ def candidates(nick,mapping):
     out+=[(TAG+nick,'tag'),(nick+TAG,'tag'),(nick,'nick')]
     seen=set();return [x for x in out if not (x[0] in seen or seen.add(x[0]))]
 
+# Owner's links added later (our nick -> AATracker nick), e.g. 14 Nov 2026: Nagakipa = [Lil].Nagakiba
+NAMES=Path(__file__).with_name('aatracker-names.json')
+
 def load_mapping():
-    try:return json.loads(MAPPING.read_text(encoding='utf-8'))
-    except (OSError,ValueError):return {}
+    out={}
+    for f in (MAPPING,NAMES):
+        try:j=json.loads(f.read_text(encoding='utf-8'))
+        except (OSError,ValueError):continue
+        for our,v in j.items():out[our]=v if isinstance(v,dict) else {'name':str(v)}
+    return out
 
 def real_account(u):
     """Registered accounts only (an unclaimed imported AATracker placeholder is not a player here)."""

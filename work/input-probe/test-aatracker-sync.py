@@ -45,6 +45,12 @@ API.pop('[AAO285.gg]zibi')
 def broken(name):raise OSError('down')
 aat.sync(A,S,names=['zibi'],get=broken,sleep=lambda s:None,log=lambda m:None)
 assert S.player('zibi')['sources']['aatracker']['name']=='kept'
+# owner's later links (aatracker-names.json format: plain nick strings)
+aat.NAMES=__import__('pathlib').Path(d)/'names.json';aat.NAMES.write_text('{"Nobody": "[Lil].Nobody2"}')
+API['[Lil].Nobody2']={'name':'[Lil].Nobody2','kills':42,'honor':30,'mapStats':[]}
+assert aat.sync(A,S,names=['Nobody'],get=get,sleep=lambda s:None,log=lambda m:None)=={'Nobody':'[Lil].Nobody2'}
+assert S.player('Nobody')['stats']['kills']==42 and S.player('Nobody')['sources']['aatracker']['name']=='[Lil].Nobody2'
+assert aat.load_mapping()['Nobody']=={'name':'[Lil].Nobody2'} and aat.load_mapping()['zibi']['name']=='[AAO285.gg]zibi'
 # survives a reload
 S2=Stats(os.path.join(d,'s.json'),A);assert S2.player('hill')['stats']['honor']['level']==91 and S2.player('hill')['stats']['kills']==100
 # honor_from: crossing a level
