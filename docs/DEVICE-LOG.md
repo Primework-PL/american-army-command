@@ -3,6 +3,20 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-14 [PC2] 21:40: map vote by "yes" in the chat + countdown; game menu own-name highlight (not deployed)
+
+- Owner: "jak ktos napisze ... w chacie ... liczymy w glos ... odliczanie do dziesieciu ... No sie nie liczy, liczy sie
+  tylko Yes". map-vote.mjs already counted a chat "yes"; now also "tak" (with ! / .), "no" stays plain chat, public
+  line "Map vote: change to X? Type yes in the chat to agree (n/need, 60 s)", pass line "... X in 10 s." then
+  "Map change in 9..1" each second while server-control runs its own 10 s warning. Help text without the console.
+  Tests test-map-vote (+ new case), test-map-kinds PASS.
+- Owner: Weapon class rank + flag on the right, own row not highlighted, only the nick gold (like the original).
+  AAOScore.uc: F1 own row = normal team fill (gold name, YOU tag kept); Weapon class DrawUnitRowA: no gold row box,
+  rank insignia + flag right-aligned left of the Select / Swap button ("YOUR SLOT" rightmost on the own row), name
+  gold. Built on PC2: game-ui/build/AAO285UI.u 26,653,132 B sha256 71b49734...b2b8. NOT seen in pictures (preview
+  server aac-score-preview + playtest bot not run) and NOT deployed; waits for the owner (wgraj / preview).
+- Also waiting: tracker look b576a29 (AATracker fold, hours, k / M).
+
 ## 2026-11-14 [PC2] 21:15 (VDS clock): auto sync live, Discord webhook avatars, mail DRAFT, tracker look (not deployed)
 
 - wgraj: aatracker_sync fcc2069 (open matching until 30 Nov, then [AAO285.gg] only; old links kept),
