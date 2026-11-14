@@ -923,7 +923,7 @@ class Handler(SimpleHTTPRequestHandler):
    if method=='POST' and path=='/api/honor-claims':
     if cross_site(self.headers):return self._json(403,{'error':'Cross-site request refused'})
     c=CLAIMS.submit(u,self._body())
-    try:DISCORD.honor_claim(c)
+    try:DISCORD.honor_claim(c,CLAIMS.screenshot(c),then=lambda tid,cid=c['id']:CLAIMS.set_thread(cid,tid))
     except Exception as e:print('discord honor claim:',repr(e),flush=True)
     return self._json(200,{'id':c['id'],'status':c['status']})
    return self._json(405,{'error':'Method not allowed'})

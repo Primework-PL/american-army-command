@@ -48,3 +48,19 @@ C2=HonorClaims(os.path.join(d,'c.json'),A,S,fetch=lambda n:API.get(n),names_file
 assert len(C2.items)==2 and 'decidedBy' not in C2.mine(nb)['claims'][0] and 'uid' not in C2.query()['claims'][0]
 err(lambda:C.submit(None,{}),401)
 print('PASS honor claims: only unsynced accounts, nick + screenshot, one open claim, reject with note + 24 h wait, staff link syncs live and keeps the link')
+
+# Discord: a claim opens a post in #honor-claims (tag New claim, screenshot attached), the decision answers there
+from discord_notify import Discord
+cfg=os.path.join(d,'discord.json');json.dump({'channels':{'honor_claims':'HC','tickets':'TK'},'bot':{'token':'x'},'webhooks':{},
+    'forumTags':{'HC':{'New claim':'t1','Verified':'t2','Rejected':'t3'}}},open(cfg,'w'))
+D=Discord(cfg,log=lambda *a,**k:None,worker=False);calls=[]
+D.auth_transport=lambda m,u,b,h:(calls.append((m,u,b)) or (200,{'id':'x'}))
+D.multipart_transport=lambda m,u,p,f,h:(calls.append((m,u,p,f)) or (201,{'id':'TH1'}))
+c3=C.submit(A.data['users'].get('tester3') or (A.register('Tester3','haslo12345') and A.data['users']['tester3']),{'aatName':'OldOne','screenshot':PNG,'note':'pls'})
+D.honor_claim(c3,C.screenshot(c3),then=lambda tid:C.set_thread(c3['id'],tid))
+m,u,p,f=calls[-1];assert m=='POST' and u.endswith('/channels/HC/threads') and p['applied_tags']==['t1'] and f[0][0]=='claim.png' and p['message']['embeds'][0]['image']['url']=='attachment://claim.png'
+assert C.get(c3['id'])['discordThread']=='TH1'
+v=C.decide(c3['id'],'zibi','reject',note='Not you');D.honor_claim_decided(v)
+assert calls[-2][0]=='POST' and calls[-2][1].endswith('/channels/TH1/messages') and 'Not you' in calls[-2][2]['embeds'][0]['description']
+assert calls[-1][0]=='PATCH' and calls[-1][2]=={'applied_tags':['t3'],'archived':True,'locked':True}
+print('PASS honor claims on Discord: post in #honor-claims with the screenshot, answer + tag + close on the decision')

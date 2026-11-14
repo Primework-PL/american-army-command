@@ -220,14 +220,79 @@ class Discord:
     def _bot_headers(self):
         tok=(self.cfg.get('bot') or {}).get('token')
         return {'Authorization':'Bot '+tok} if tok else None
-    def honor_claim(self,c):
-        """A new honor claim (honor_claims.py): a staff ticket (Review), else the staff channel. No picture here: staff open it
-        in the admin console (Honor claims), the screenshot stays on our server."""
-        emb={'title':f"🎖️ Honor claim: {cut(c.get('username'),40)} → {cut(c.get('aatName'),40)}",'url':f"{self.base}/admin/#honor",'color':GOLD,
-             'description':cut(c.get('message') or 'No note.',500),
-             'fields':[{'name':'AATracker','value':'https://aatracker.net/player/'+urllib.parse.quote(str(c.get('aatName') or ''),safe=''),'inline':False}],
-             'footer':{'text':'Check the screenshot and link it in the admin console · Honor claims'}}
-        return self.ticket('Review',f"Honor claim: {cut(c.get('username'),40)}",emb) or self.post('staff',embeds=[emb])
+    # ---- honor claims: one post per claim in the public honor-claims forum (owner, 14 Nov 2026: "honor claim mial byc
+    # synchronizowany z honor-claims i mial dzialac jako ticket") ----
+    def _forum_tags(self,cid,h):
+        tags=self.cfg.setdefault('forumTags',{}).get(str(cid))
+        if tags is None:
+            status,ch=self.auth_transport('GET',f'{API}/channels/{cid}',None,h)
+            tags={t['name']:t['id'] for t in ((ch or {}).get('available_tags') or [])} if status==200 else {}
+            if status==200:
+                with self.lock:self.cfg['forumTags'][str(cid)]=tags;self._save()
+        return tags
+    def _run_bg(self,fn,name):
+        if self.worker is None:fn()   # tests: synchronous
+        else:threading.Thread(target=fn,name=name,daemon=True).start()
+    def honor_claim(self,c,shot=None,then=None):
+        """New claim -> a post in #honor-claims (tag New claim) with the game screenshot attached; then(thread_id) keeps
+        the thread so the staff decision is answered there. Falls back to the staff tickets forum without that forum."""
+        cid=(self.cfg.get('channels') or {}).get('honor_claims');h=self._bot_headers()
+        aat='https://aatracker.net/player/'+urllib.parse.quote(str(c.get('aatName') or ''),safe='')
+        emb={'title':f"🎖️ {cut(c.get('username'),40)} → {cut(c.get('aatName'),40)}",'url':aat,'color':GOLD,
+             'description':cut(c.get('message') or '',600) or None,
+             'fields':[{'name':'Player on AAO285.gg','value':cut(c.get('username'),40),'inline':True},
+                       {'name':'AATracker','value':f"[{cut(c.get('aatName'),40)}]({aat})",'inline':True},
+                       {'name':'Status','value':'⏳ Waiting for staff','inline':True}],
+             'footer':{'text':f"Honor claim #{c.get('id')} · sent from the launcher (avatar → Honor claim)"}}
+        if not emb['description']:emb.pop('description')
+        if not cid or not h:return self.ticket('Review',f"Honor claim: {cut(c.get('username'),40)}",emb) or self.post('staff',embeds=[emb])
+        def go():
+            tags=self._forum_tags(cid,h)
+            msg={'embeds':[emb],'allowed_mentions':{'parse':[]}}
+            body={'name':cut(f"{c.get('username')} → {c.get('aatName')}",95),'applied_tags':[x for x in [tags.get('New claim')] if x],'message':msg}
+            if shot:
+                ext={'image/png':'png','image/jpeg':'jpg','image/webp':'webp'}.get(shot[1],'png');emb['image']={'url':f'attachment://claim.{ext}'}
+                status,j=self._multipart('POST',f'{API}/channels/{cid}/threads',body,[(f'claim.{ext}',shot[0],shot[1])],h)
+            else:status,j=self.auth_transport('POST',f'{API}/channels/{cid}/threads',body,h)
+            if status in (200,201):
+                self.sent+=1
+                if then and isinstance(j,dict) and j.get('id'):then(j['id'])
+            else:self.failed+=1;self.last_error=f'honor claim {status} {json.dumps(j)[:120] if j else ""}'
+        self._run_bg(go,'discord-honor-claim');return True
+    def honor_claim_decided(self,c):
+        """Staff linked / rejected: answer in the claim's thread, set the tag (Verified / Rejected) and close it."""
+        tid=c.get('discordThread');cid=(self.cfg.get('channels') or {}).get('honor_claims');h=self._bot_headers()
+        if not tid or not cid or not h:return False
+        ok=c.get('status')=='linked';r=c.get('result') or {}
+        emb={'color':GREEN if ok else RED,'title':'✅ Linked' if ok else '❌ Rejected',
+             'description':(f"AATracker stats of **{cut(c.get('aatName'),40)}** are now on **{cut(c.get('username'),40)}**'s AAO285.gg profile: "
+                            f"{r.get('kills','-')} kills, Honor {r.get('honor','-')}." if ok else 'The claim could not be confirmed.')+(f"\n> {cut(c.get('note'),500)}" if c.get('note') else ''),
+             'footer':{'text':f"Honor claim #{c.get('id')} · {'checked by '+str(c.get('decidedBy')) if c.get('decidedBy') else 'staff'}"}}
+        def go():
+            tags=self._forum_tags(cid,h)
+            s1,_=self.auth_transport('POST',f'{API}/channels/{tid}/messages',{'embeds':[emb],'allowed_mentions':{'parse':[]}},h)
+            s2,_=self.auth_transport('PATCH',f'{API}/channels/{tid}',{'applied_tags':[x for x in [tags.get('Verified' if ok else 'Rejected')] if x],'archived':True,'locked':True},h)
+            if s1 in (200,201):self.sent+=1
+            else:self.failed+=1;self.last_error=f'honor claim answer {s1}/{s2}'
+        self._run_bg(go,'discord-honor-decided');return True
+    def _multipart(self,method,url,payload,files,headers):
+        """Discord message with attachments: payload_json + files[n] (multipart/form-data)."""
+        import uuid
+        b='----aao285'+uuid.uuid4().hex;parts=[]
+        parts.append(f'--{b}\r\nContent-Disposition: form-data; name="payload_json"\r\nContent-Type: application/json\r\n\r\n'.encode()+json.dumps(payload).encode()+b'\r\n')
+        for n,(name,data,mime) in enumerate(files):
+            parts.append(f'--{b}\r\nContent-Disposition: form-data; name="files[{n}]"; filename="{name}"\r\nContent-Type: {mime}\r\n\r\n'.encode()+data+b'\r\n')
+        parts.append(f'--{b}--\r\n'.encode())
+        if self.multipart_transport:return self.multipart_transport(method,url,payload,files,headers)
+        req=urllib.request.Request(url,data=b''.join(parts),method=method,headers={'Content-Type':f'multipart/form-data; boundary={b}','User-Agent':'AAO285Bot (https://aao285.gg, 1.0)',**headers})
+        try:
+            with urllib.request.urlopen(req,timeout=30) as r:raw=r.read();return r.status,(json.loads(raw) if raw else None)
+        except urllib.error.HTTPError as e:
+            raw=e.read()
+            try:return e.code,json.loads(raw) if raw else None
+            except ValueError:return e.code,None
+        except Exception as e:return 0,{'error':repr(e)}
+    multipart_transport=None
     def ticket(self,tag,title,embed):
         """Opens a thread in the 🎫 tickets forum (tag: Bug / Player report / Review). No-op without the bot token or the forum."""
         cid=(self.cfg.get('channels') or {}).get('tickets');h=self._bot_headers()

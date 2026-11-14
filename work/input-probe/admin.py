@@ -601,6 +601,9 @@ class AdminConsole:
             # action link (aatName may correct the nick) / reject (note to the player); audited
             v=self.claims.decide(m.group(1),who,str(body.get('action') or ''),body.get('aatName'),body.get('note'))
             self.audit(who,'honorclaim.'+str(body.get('action')),m.group(1),{'player':v['username'],'aatName':v['aatName'],'status':v['status']},ip)
+            if getattr(self,'discord',None):
+                try:self.discord.honor_claim_decided(v)
+                except Exception as e:print('discord honor claim answer:',repr(e),flush=True)
             return 200,v,None
         m=re.fullmatch(r'/api/admin/bug/(\d+)',path)
         if m and getattr(self,'bugs',None):

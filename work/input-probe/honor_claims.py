@@ -128,4 +128,9 @@ class HonorClaims:
             c.update(status='linked',aatName=j['name'],note=note,decidedAt=int(self.now()),decidedBy=str(by),
                      result={'kills':j.get('kills'),'deaths':j.get('deaths'),'honor':j.get('honor')});self._save()
         return self.view(c)
+    def set_thread(self,cid,thread_id):
+        """The claim's post in the Discord honor-claims forum (discord_notify.honor_claim), answered on a decision."""
+        c=self.get(cid)
+        if c:
+            with self.lock:c['discordThread']=str(thread_id);self._save()
     def pending(self):return sum(1 for c in self.items if c['status']=='pending')
