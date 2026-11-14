@@ -1859,7 +1859,7 @@
 "srvTickHint":"Tickrate servera: {n} osvježavanja u sekundi",
 "jkNoRankedYet":"Još nema rankeda",
 "refreshRateLabel":"Osvježavanje (Hz)",
-"refreshRateHint":"Način zaslona koji izvorna igra traži u cijelom zaslonu. Auto zadržava vrijednost iz ArmyOps.ini.",
+"refreshRateHint":"Monitor: igra na punom zaslonu traži osvježavanje tvog zaslona. „Zadrži moj ArmyOps.ini” ništa ne mijenja.",
 "soundSystemLabel":"Zvučni sustav",
 "soundSystemHint":"Novi: položaje zvukova, 3D zvuk za slušalice i prigušenje iza zida računa sama igra, jednako na svakoj zvučnoj kartici. Classic: izvorna zvučna biblioteka igre, za igrače koji više vole stari zvuk, na primjer s karticama Creative X-Fi ili Audigy. Vrijedi od sljedećeg pokretanja igre.",
 "soundClassic":"Classic",
@@ -2057,5 +2057,12 @@
 "hcSt_pending":"Čeka",
 "hcSt_linked":"Povezano",
 "hcSt_rejected":"Odbijeno",
-"hcLinkedRes":"Dodano {k} ubojstava i Honor {h} s AATrackera."
+"hcLinkedRes":"Dodano {k} ubojstava i Honor {h} s AATrackera.",
+"hzMonitor":"Monitor",
+"hzKeepIni":"Zadrži moj ArmyOps.ini",
+"hzOriginal":"Moje prije launchera ({v})",
+"hzGame":"Zadano u igri ({v})",
+"nativeFpsLabel":"Ograničenje sličica (FPS)",
+"nativeFpsHint":"Najviše sličica koje igra crta online (MaxClientFrameRate). „Kao osvježavanje” = koliko Hz: 144 Hz = 144 FPS. Izvorna igra staje na 90.",
+"fpsMatchHz":"Kao osvježavanje"
 }

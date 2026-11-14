@@ -1859,7 +1859,7 @@
 "srvTickHint":"Tickrate serveru: {n} aktualizací za sekundu",
 "jkNoRankedYet":"Zatím žádný ranked",
 "refreshRateLabel":"Obnovovací frekvence (Hz)",
-"refreshRateHint":"Režim obrazovky, o který si původní hra řekne na celé obrazovce. Auto ponechá hodnotu z ArmyOps.ini.",
+"refreshRateHint":"Monitor: hra si na celé obrazovce řekne o obnovovací frekvenci tvé obrazovky. „Ponechat můj ArmyOps.ini“ nic nemění.",
 "soundSystemLabel":"Zvukový systém",
 "soundSystemHint":"Nový: polohy zvuků, 3D zvuk pro sluchátka a tlumení za zdí počítá sama hra, stejně na každé zvukové kartě. Classic: původní zvuková knihovna hry, pro hráče, kteří dávají přednost starému zvuku, například s kartami Creative X-Fi nebo Audigy. Použije se při příštím spuštění hry.",
 "soundClassic":"Classic",
@@ -2057,5 +2057,12 @@
 "hcSt_pending":"Čeká",
 "hcSt_linked":"Propojeno",
 "hcSt_rejected":"Zamítnuto",
-"hcLinkedRes":"Přidáno {k} zabití a Honor {h} z AATrackeru."
+"hcLinkedRes":"Přidáno {k} zabití a Honor {h} z AATrackeru.",
+"hzMonitor":"Monitor",
+"hzKeepIni":"Ponechat můj ArmyOps.ini",
+"hzOriginal":"Moje před launcherem ({v})",
+"hzGame":"Výchozí hry ({v})",
+"nativeFpsLabel":"Limit snímků (FPS)",
+"nativeFpsHint":"Kolik nejvýš snímků hra kreslí online (MaxClientFrameRate). „Jako obnovovací frekvence“ = tolik co Hz: 144 Hz = 144 FPS. Původní hra končí na 90.",
+"fpsMatchHz":"Jako obnovovací frekvence"
 }

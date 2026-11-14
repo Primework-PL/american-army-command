@@ -1028,13 +1028,41 @@ const screenRes=()=>{const r=Math.max(1,window.devicePixelRatio||1);const w=Math
 // Refresh rates the original game can ask for (D3D9Drv DesiredRefreshRate); rates above the display's own (the app reports
 // it) are left out. The real list of the display's modes is the Windows helper's job (OWNER-TASKS 33).
 const DISPLAY_MODES=typeof DESKTOP!=='undefined'&&DESKTOP&&typeof DESKTOP.displayModes==='function'?await DESKTOP.displayModes().catch(()=>null):null;   // Windows app: aao285-run.exe --modes
-function refreshOpts(){const hz=Number(window.aao285Desktop?.displayHz||0)||Number((DISPLAY_MODES?.current||'').split('@')[1]||0);
+// Refresh rate + frame limit of the original game (owner, 14 Nov 2026: "automatycznie wykrywalo ile hercow ma dany
+// gracz ... max FPS = Hz ... zeby gracze mieli wybor zeby wrocic do ustawien z ini"). auto = the monitor's Hz (FPS: the
+// refresh rate in use); ini = the launcher writes nothing; orig = the player's own values from before the launcher first
+// changed them (aaIniOriginal, read from his ArmyOps.ini); game = the 2.8.5 defaults (60 Hz without forcing, 90 FPS).
+const monitorHz=()=>Math.round(Number(window.aao285Desktop?.displayHz||0)||Number((DISPLAY_MODES?.current||'').split('@')[1]||0)||0);
+const GAME_DEFAULTS={hz:'60',fps:'90'};
+const iniValue=(text,section,key)=>{const head=new RegExp('^\\['+section.replace(/[.\\[\]]/g,'\\$&')+'\\]\\s*$','mi'),m=head.exec(String(text||''));if(!m)return null;
+ const start=m.index+m[0].length,rest=String(text).slice(start),next=rest.search(/^\[/m),body=next<0?rest:rest.slice(0,next);
+ const v=new RegExp('^'+key+'\\s*=\\s*(.*?)\\s*$','mi').exec(body);return v?v[1]:null;};
+const iniOriginal=()=>{try{return JSON.parse(localStorage.getItem('aaIniOriginal')||'null');}catch{return null;}};
+// once, before the first forced write: what the player's own ArmyOps.ini had
+function rememberIniOriginal(armyops){if(iniOriginal()||!armyops)return;
+ const hz=iniValue(armyops,'D3D9Drv.D3D9RenderDevice','DesiredRefreshRate'),ov=iniValue(armyops,'D3D9Drv.D3D9RenderDevice','OverrideDesktopRefreshRate'),fps=iniValue(armyops,'Engine.LevelInfo','MaxClientFrameRate');
+ const n=v=>{const x=Math.round(Number(String(v??'').replace('+','')));return x>0&&x<1000?String(x):null;};
+ localStorage.setItem('aaIniOriginal',JSON.stringify({hz:n(hz),override:/^true$/i.test(String(ov||'')),fps:n(fps),at:Date.now()}));}
+function refreshOpts(){const hz=monitorHz(),o=iniOriginal();
  const real=[...new Set((DISPLAY_MODES?.modes||[]).map(m=>String(m.hz)).filter(r=>Number(r)>=50))].sort((a,b)=>b-a);
  const list=real.length?real:['60','75','85','100','120','144','165','240'].filter(r=>!hz||Number(r)<=hz+1);
- return [['auto',t('refreshAuto')+(hz?' · '+hz+' Hz':'')],...list.map(r=>[r,r+' Hz'])];}
+ return [['auto',t('hzMonitor')+(hz?' · '+hz+' Hz':'')],['ini','hzKeepIni'],...(o?.hz?[['orig',t('hzOriginal',{v:o.hz+' Hz'})]]:[]),['game',t('hzGame',{v:'60 Hz'})],...list.map(r=>[r,r+' Hz'])];}
+function fpsOpts(){const o=iniOriginal();
+ return [['auto','fpsMatchHz'],['ini','hzKeepIni'],...(o?.fps?[['orig',t('hzOriginal',{v:o.fps+' FPS'})]]:[]),['game',t('hzGame',{v:'90 FPS'})],
+  ...['60','75','90','100','120','144','165','200','240','300'].map(v=>[v,v+' FPS'])];}
+// What goes into ArmyOps.ini: {hz, override} / fps, or null = leave the file alone
+function nativeHz(s){const v=String(s.refreshRate||'auto'),o=iniOriginal();
+ if(v==='ini')return null;if(v==='game')return {hz:GAME_DEFAULTS.hz,override:false};
+ if(v==='orig')return o?.hz?{hz:o.hz,override:!!o.override}:null;
+ if(v==='auto'){const m=monitorHz();return m>=50?{hz:String(m),override:true}:null;}
+ return /^\d{2,3}$/.test(v)?{hz:v,override:true}:null;}
+function nativeFps(s,hz){const v=String(s.nativeFps||'auto'),o=iniOriginal();
+ if(v==='ini')return null;if(v==='game')return GAME_DEFAULTS.fps;if(v==='orig')return o?.fps||null;
+ if(v==='auto'){const h=Number(hz?.hz)||monitorHz();return h>=50?String(h):null;}
+ return /^\d{2,3}$/.test(v)?v:null;}
 function resolutionOpts(){const own=screenRes();const lbl=v=>v.replace('x',' × ')+({'1920x1080':' (Full HD)','2560x1440':' (2K)','3840x2160':' (4K)','3440x1440':' (21:9)','2560x1080':' (21:9)'}[v]||'');
  return [['auto',t('resAuto',{r:autoRes().replace('x',' × ')})],...(own&&!RESOLUTIONS.includes(own)?[[own,t('resolutionScreen',{r:own.replace('x',' × ')})]]:[]),...RESOLUTIONS.map(v=>[v,v==='1024x768'?'resolutionDefault':v===own?t('resolutionScreen',{r:lbl(v)}):lbl(v)]),['ini','from_armyops_ini']];}
-const DEFAULTS={hudOpacity:1,hudAmmo:true,hudWeapon:true,hudGrenades:true,hudHealth:true,hudMedical:true,hudCompass:true,hudRadar:true,hudTimer:true,hudObjectives:true,renderer:'auto',refreshRate:'auto',resolution:'auto',displayMode:'auto',fpsLimit:'auto',textureQuality:'high',brightness:1,contrast:1,gamma:1,
+const DEFAULTS={hudOpacity:1,hudAmmo:true,hudWeapon:true,hudGrenades:true,hudHealth:true,hudMedical:true,hudCompass:true,hudRadar:true,hudTimer:true,hudObjectives:true,renderer:'auto',refreshRate:'auto',nativeFps:'auto',resolution:'auto',displayMode:'auto',fpsLimit:'auto',textureQuality:'high',brightness:1,contrast:1,gamma:1,
  audioDevice:'',soundSystem:'new',soundOutput:'headphones',speakerLayout:'stereo',sampleRate:'auto',audioLatency:'balanced',masterVolume:1,effectsVolume:1,musicVolume:1,muteInBackground:true,voiceMode:'off',voiceMic:'',voiceKey:DEFAULT_PTT,
  mouseSensitivity:3,invertMouse:false,rawMouse:true,lockKeys:true,serverRefresh:'1',fpsBar:true,fpsOverlay:true,menuSkin:'original',networkSpeed:'standard',
  graphicsPreset:'balanced',renderScale:0.7,mobileSetup:false};
@@ -1077,7 +1105,9 @@ const NATIVE_SET=!!(typeof DESKTOP!=='undefined'&&DESKTOP&&DESKTOP.native);
 // Settings as the way back when the new sound makes trouble on some computer.
 const SOUND_SWITCH=NATIVE_SET&&!!DESKTOP.soundSwitch;
 Object.assign(EXTRA,{soundSystemLabel:{en:"Sound system",pl:"System dźwięku"},soundSystemHint:{en:"New: positions, 3D sound for headphones and muffling behind walls are computed by the game itself, the same on every sound card. Classic: the game's original sound library, for players who prefer the old sound, for example with Creative X-Fi or Audigy cards. Used at the next game start.",pl:"Nowy: pozycje dźwięków, dźwięk 3D na słuchawki i tłumienie zza ściany liczy sama gra, tak samo na każdej karcie dźwiękowej. Classic: oryginalna biblioteka dźwięku gry, dla graczy, którzy wolą stary dźwięk, na przykład z kartami Creative X-Fi lub Audigy. Działa od następnego uruchomienia gry."},soundClassic:{en:"Classic",pl:"Classic"},soundNew:{en:"New (recommended)",pl:"Nowy (zalecany)"},soundOutLabel:{en:"Sound output",pl:"Wyjście dźwięku"},soundOutHint:{en:"For the New sound system. Headphones: 3D sound made for headphones. Speakers: plain stereo.",pl:"Dla Nowego systemu dźwięku. Słuchawki: dźwięk 3D przygotowany pod słuchawki. Głośniki: zwykłe stereo."},soundPhones:{en:"Headphones",pl:"Słuchawki"},soundSpeakers:{en:"Speakers",pl:"Głośniki"}});
-Object.assign(EXTRA,{refreshRateLabel:{en:'Refresh rate (Hz)',pl:'Odświeżanie (Hz)'},refreshRateHint:{en:'The screen mode the original game asks for in full screen. Auto keeps the value from ArmyOps.ini.',pl:'Tryb ekranu, o który oryginalna gra prosi na pełnym ekranie. Auto zostawia wartość z ArmyOps.ini.'},refreshAuto:{en:'Auto (as in ArmyOps.ini)',pl:'Auto (jak w ArmyOps.ini)'},
+Object.assign(EXTRA,{refreshRateLabel:{en:'Refresh rate (Hz)',pl:'Odświeżanie (Hz)'},refreshRateHint:{en:'Monitor: the game asks for your screen\'s own refresh rate in full screen. "Keep my ArmyOps.ini" changes nothing.',pl:'Monitor: gra prosi o odświeżanie Twojego ekranu na pełnym ekranie. „Zostaw mój ArmyOps.ini” niczego nie zmienia.'},
+ hzMonitor:{en:'Monitor',pl:'Monitor'},hzKeepIni:{en:'Keep my ArmyOps.ini',pl:'Zostaw mój ArmyOps.ini'},hzOriginal:{en:'Mine before the launcher ({v})',pl:'Moje sprzed launchera ({v})'},hzGame:{en:'Game default ({v})',pl:'Domyślne gry ({v})'},
+ nativeFpsLabel:{en:'Frame limit (FPS)',pl:'Limit klatek (FPS)'},nativeFpsHint:{en:'Most frames the game draws online (MaxClientFrameRate). "As refresh rate" matches your Hz: 144 Hz = 144 FPS. The original game stops at 90.',pl:'Ile najwięcej klatek gra rysuje online (MaxClientFrameRate). „Jak odświeżanie” = tyle co Hz: 144 Hz = 144 FPS. Oryginalna gra zatrzymuje się na 90.'},fpsMatchHz:{en:'As refresh rate',pl:'Jak odświeżanie'},refreshAuto:{en:'Auto (as in ArmyOps.ini)',pl:'Auto (jak w ArmyOps.ini)'},
  nativeResLabel:{en:'Game resolution (ArmyOps.exe)',pl:'Rozdzielczość gry (ArmyOps.exe)'},
  nativeResHint:{en:'The original game starts in this resolution, in a window or full screen. "From ArmyOps.ini" keeps what you set in the game itself.',pl:'Oryginalna gra startuje w tej rozdzielczości, w oknie lub na pełnym ekranie. „Z ArmyOps.ini” zostawia to, co ustawisz w samej grze.'},
  nativeDisplayHint:{en:'Full screen, resolution and refresh rate are kept in ArmyOps.ini on this computer, like in the original game: what you set in the game stays. A choice here is written once at the next start.',pl:'Pełny ekran, rozdzielczość i odświeżanie są zapamiętywane w ArmyOps.ini na tym komputerze, jak w oryginalnej grze: to, co ustawisz w grze, zostaje. Wybór tutaj zapisuje się raz przy następnym starcie.'},
@@ -1094,7 +1124,8 @@ const SETTINGS_TABS=[
    {k:'renderer',web:true,type:'select',label:'graphics_engine',hint:'rendererInfo',opts:[['auto','auto_renderer'],['webgpu','WebGPU'],['webgl','WebGL2']]},
    {k:'displayMode',type:'seg',label:'display_mode',hint:NATIVE_SET?'nativeDisplayHint':'fullscreen_turns_on_when_you_click_play_the_brow',opts:[['auto','modeAuto'],['window','window'],['fullscreen','fullscreen'],...(NATIVE_SET&&DESKTOP.platform==='win32'?[['borderless','modeBorderless']]:[])]},
    {k:'resolution',type:'select',label:NATIVE_SET?'nativeResLabel':'render_resolution',hint:NATIVE_SET?'nativeResHint':'resolutionHint',opts:resolutionOpts()},
-   ...(NATIVE_SET?[{k:'refreshRate',type:'select',label:'refreshRateLabel',hint:'refreshRateHint',opts:refreshOpts()}]:[]),
+   ...(NATIVE_SET?[{k:'refreshRate',type:'select',label:'refreshRateLabel',hint:'refreshRateHint',opts:refreshOpts()},
+    {k:'nativeFps',type:'select',label:'nativeFpsLabel',hint:'nativeFpsHint',opts:fpsOpts()}]:[]),
    {k:'fpsLimit',web:true,type:'select',label:'frame_limit',hint:'the_browser_can_t_show_more_frames_than_your_mon',opts:[['auto','match_display_default'],['30','30 FPS'],['60','60 FPS'],['90','90 FPS'],['120','120 FPS'],['144','144 FPS']]}]},
   {h:'quality',rows:[
    {k:'textureQuality',type:'seg',label:'texture_quality',hint:'low_and_medium_load_smaller_textures_which_saves',opts:[['low','low'],['medium','medium'],['high','high']]}]},
@@ -1543,8 +1574,13 @@ function nativeSettings(s){const D=DEFAULTS,set=[],A='ArmyOps.ini',U='User.ini',
   const res=s.resolution&&s.resolution!=='auto'&&s.resolution!=='ini'?resolveRes(s.resolution):'';
   if(/^\d{3,4}x\d{3,4}$/.test(res)){const [w,h]=res.split('x');
    for(const k of ['WindowedViewportX','FullscreenViewportX','MenuViewportX'])push(A,W,k,w);for(const k of ['WindowedViewportY','FullscreenViewportY','MenuViewportY'])push(A,W,k,h);}
-  if(/^\d{2,3}$/.test(String(s.refreshRate||'')))
-   {push(A,'D3D9Drv.D3D9RenderDevice','DesiredRefreshRate',s.refreshRate);push(A,'D3D9Drv.D3D9RenderDevice','OverrideDesktopRefreshRate','True');}}
+  }
+ // Refresh rate and frame limit: written at every start unless the player keeps his ini (ini); the first time, his own
+ // values are remembered for "Mine (before the launcher)".
+ rememberIniOriginal(s.ini?.['ArmyOps.ini']);
+ {const hz=nativeHz(s);
+  if(hz)for(const sec of ['D3D9Drv.D3D9RenderDevice','D3DDrv.D3DRenderDevice']){push(A,sec,'DesiredRefreshRate',hz.hz);push(A,sec,'OverrideDesktopRefreshRate',hz.override?'True':'False');}
+  const fps=nativeFps(s,hz);if(fps)push(A,'Engine.LevelInfo','MaxClientFrameRate',Number(fps).toFixed(6));}
  // ArmyOps.exe defaults: Brightness 0.8, Contrast 0.7, Gamma 1.0; our sliders are 1.0 = the game's default
  const cl=(v,a,b)=>Math.min(b,Math.max(a,v));
  push(A,W,'Brightness',cl(0.8*(s.brightness??1),0,1).toFixed(6));push(A,W,'Contrast',cl(0.7*(s.contrast??1),0,1).toFixed(6));push(A,W,'Gamma',cl(s.gamma??1,0.5,2.5).toFixed(6));

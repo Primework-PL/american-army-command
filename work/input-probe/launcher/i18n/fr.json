@@ -1859,7 +1859,7 @@
 "srvTickHint":"Tickrate du serveur : {n} mises à jour par seconde",
 "jkNoRankedYet":"Pas encore de classé",
 "refreshRateLabel":"Taux de rafraîchissement (Hz)",
-"refreshRateHint":"Le mode d'écran que le jeu original demande en plein écran. Auto garde la valeur d'ArmyOps.ini.",
+"refreshRateHint":"Écran : le jeu demande la fréquence de ton écran en plein écran. « Garder mon ArmyOps.ini » ne change rien.",
 "soundSystemLabel":"Système audio",
 "soundSystemHint":"Nouveau : les positions, le son 3D pour casque et l'atténuation derrière les murs sont calculés par le jeu lui-même, de la même façon sur chaque carte son. Classic : la bibliothèque audio d'origine du jeu, pour ceux qui préfèrent l'ancien son, par exemple avec les cartes Creative X-Fi ou Audigy. Pris en compte au prochain lancement du jeu.",
 "soundClassic":"Classic",
@@ -2057,5 +2057,12 @@
 "hcSt_pending":"En attente",
 "hcSt_linked":"Lié",
 "hcSt_rejected":"Refusé",
-"hcLinkedRes":"{k} kills et Honneur {h} ajoutés depuis AATracker."
+"hcLinkedRes":"{k} kills et Honneur {h} ajoutés depuis AATracker.",
+"hzMonitor":"Écran",
+"hzKeepIni":"Garder mon ArmyOps.ini",
+"hzOriginal":"Les miens avant le launcher ({v})",
+"hzGame":"Par défaut du jeu ({v})",
+"nativeFpsLabel":"Limite d’images (FPS)",
+"nativeFpsHint":"Nombre maximal d’images que le jeu affiche en ligne (MaxClientFrameRate). « Comme le rafraîchissement » = autant que les Hz : 144 Hz = 144 FPS. Le jeu original s’arrête à 90.",
+"fpsMatchHz":"Comme le rafraîchissement"
 }

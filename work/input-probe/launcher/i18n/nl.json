@@ -1859,7 +1859,7 @@
 "srvTickHint":"Server-tickrate: {n} updates per seconde",
 "jkNoRankedYet":"Nog geen ranked",
 "refreshRateLabel":"Verversingsfrequentie (Hz)",
-"refreshRateHint":"De schermmodus die het originele spel op volledig scherm vraagt. Auto houdt de waarde uit ArmyOps.ini.",
+"refreshRateHint":"Monitor: de game vraagt in volledig scherm de verversing van je scherm. „Mijn ArmyOps.ini houden” verandert niets.",
 "soundSystemLabel":"Geluidssysteem",
 "soundSystemHint":"Nieuw: posities, 3D-geluid voor koptelefoons en demping achter muren berekent het spel zelf, op elke geluidskaart hetzelfde. Classic: de originele geluidsbibliotheek van het spel, voor spelers die het oude geluid verkiezen, bijvoorbeeld met Creative X-Fi- of Audigy-kaarten. Geldt vanaf de volgende start van het spel.",
 "soundClassic":"Classic",
@@ -2057,5 +2057,12 @@
 "hcSt_pending":"Wacht",
 "hcSt_linked":"Gekoppeld",
 "hcSt_rejected":"Afgewezen",
-"hcLinkedRes":"{k} kills en Honor {h} van AATracker toegevoegd."
+"hcLinkedRes":"{k} kills en Honor {h} van AATracker toegevoegd.",
+"hzMonitor":"Monitor",
+"hzKeepIni":"Mijn ArmyOps.ini houden",
+"hzOriginal":"Mijn eigen van vóór de launcher ({v})",
+"hzGame":"Standaard van de game ({v})",
+"nativeFpsLabel":"Framelimiet (FPS)",
+"nativeFpsHint":"Maximum aantal frames dat de game online tekent (MaxClientFrameRate). „Zoals verversing” = evenveel als Hz: 144 Hz = 144 FPS. Het origineel stopt bij 90.",
+"fpsMatchHz":"Zoals verversing"
 }

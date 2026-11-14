@@ -1859,7 +1859,7 @@
 "srvTickHint":"Tickrate del servidor: {n} actualizaciones por segundo",
 "jkNoRankedYet":"Sin ranked aún",
 "refreshRateLabel":"Frecuencia de actualización (Hz)",
-"refreshRateHint":"El modo de pantalla que el juego original pide a pantalla completa. Auto mantiene el valor de ArmyOps.ini.",
+"refreshRateHint":"Monitor: el juego pide la frecuencia de tu pantalla en pantalla completa. «Mantener mi ArmyOps.ini» no cambia nada.",
 "soundSystemLabel":"Sistema de sonido",
 "soundSystemHint":"Nuevo: las posiciones, el sonido 3D para auriculares y la atenuación tras las paredes los calcula el propio juego, igual en cualquier tarjeta de sonido. Classic: la biblioteca de sonido original del juego, para quienes prefieren el sonido antiguo, por ejemplo con tarjetas Creative X-Fi o Audigy. Se aplica al iniciar el juego la próxima vez.",
 "soundClassic":"Classic",
@@ -2057,5 +2057,12 @@
 "hcSt_pending":"En espera",
 "hcSt_linked":"Vinculado",
 "hcSt_rejected":"Rechazado",
-"hcLinkedRes":"Se añadieron {k} bajas y Honor {h} de AATracker."
+"hcLinkedRes":"Se añadieron {k} bajas y Honor {h} de AATracker.",
+"hzMonitor":"Monitor",
+"hzKeepIni":"Mantener mi ArmyOps.ini",
+"hzOriginal":"Los míos antes del launcher ({v})",
+"hzGame":"Por defecto del juego ({v})",
+"nativeFpsLabel":"Límite de fotogramas (FPS)",
+"nativeFpsHint":"Máximo de fotogramas que el juego dibuja en línea (MaxClientFrameRate). «Como la frecuencia» = tantos como Hz: 144 Hz = 144 FPS. El juego original para en 90.",
+"fpsMatchHz":"Como la frecuencia"
 }
