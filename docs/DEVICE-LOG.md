@@ -3,6 +3,18 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-14 [PC2] 22:55 (VDS clock): refresh rate + frame limit for ArmyOps.exe LIVE (launcher only)
+
+- Owner: Hz detected and forced, FPS = Hz, choice to go back to the own ini ("wybor zeby wrocic do ... ini"); "wgraj".
+- Research (2.8.5 Default.ini / ArmyOps.ini): [D3D9Drv.D3D9RenderDevice] and [D3DDrv.D3DRenderDevice] DesiredRefreshRate=60,
+  OverrideDesktopRefreshRate=False, UseVSync=True; [Engine.LevelInfo] MaxClientFrameRate=+90.0 (the 90 FPS cap);
+  [WinDrv.WindowsClient] MinDesiredFrameRate=35 (detail threshold, not a cap). PAC policy does not touch them.
+- 0b60c34: launcher Settings (desktop app) Refresh rate + Frame limit (FPS): Monitor / As refresh rate (default), Keep my
+  ArmyOps.ini, Mine before the launcher (aaIniOriginal, remembered once from the account's ArmyOps.ini), Game default
+  (60 Hz / 90 FPS), fixed values; written at every start (not only after a change). test-native-hz.mjs PASS.
+- Deployed launcher.js + 6 i18n packs (live md5 = the previous commit before; backup /root/backup-hzfps-20261114-225348);
+  static files, no restart. Not tried on a 144/240 Hz monitor yet. Resolution / in-game menu freeze: analysis running.
+
 ## 2026-11-14 [PC2] 22:25 (VDS clock): AATracker announcement posted on Discord #announcements
 
 - Owner: "daj annoucement na discord to co bylo mowione ale pokieruj dodatkowo z tym honor claim". Posted through the
