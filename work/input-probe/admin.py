@@ -288,7 +288,8 @@ class AdminConsole:
         bugs=getattr(self,'bugs',None);bug_items=bugs.items if bugs else []
         brief=lambda u:{'username':u['username'],'country':u.get('country'),'created':u.get('created'),'lastSeen':self.accounts.last_seen(u),'online':self.accounts.is_online(u['username']),'role':self.accounts.role(u)}
         ideas=getattr(self,'ideas',None)
-        return {'ideas':{'new':sum(1 for s in ideas.items if s['status']=='new' and not s.get('hidden')),'all':len(ideas.items)} if ideas else None,
+        claims=getattr(self,'claims',None)
+        return {'honorClaims':claims.pending() if claims else None,'ideas':{'new':sum(1 for s in ideas.items if s['status']=='new' and not s.get('hidden')),'all':len(ideas.items)} if ideas else None,
                 'bugs':{'new':sum(1 for b in bug_items if b['status']=='new'),'open':sum(1 for b in bug_items if b['status'] in ('new','confirmed','in_progress')),
                         'today':sum(1 for b in bug_items if b.get('at',0)>now-86400)} if bugs else None,
                 'recentAccounts':[brief(u) for u in sorted(users,key=lambda u:-(u.get('created') or 0))[:6]],
@@ -442,6 +443,17 @@ class AdminConsole:
                     return 200,{'dataUrl':'data:'+shot[1]+';base64,'+base64.b64encode(shot[0]).decode()},None
                 return 200,self.bugs.view(b,staff=True,email=True),None
             if path=='/api/admin/clans' and getattr(self,'clans',None):return 200,{'rows':self.clans_list(query.get('q',''))},None
+            # Honor claims (honor_claims.py): AATracker history asked for by players whose stats did not sync
+            if path=='/api/admin/honor-claims' and getattr(self,'claims',None):return 200,self.claims.query(query.get('status','')),None
+            m=re.fullmatch(r'/api/admin/honor-claim/(\d+)/(screenshot|lookup)',path)
+            if m and getattr(self,'claims',None):
+                c=self.claims.get(m.group(1))
+                if not c:raise AdminError(404,'No such claim')
+                if m.group(2)=='screenshot':
+                    shot=self.claims.screenshot(c)
+                    if not shot:raise AdminError(404,'No screenshot')
+                    return 200,{'dataUrl':'data:'+shot[1]+';base64,'+base64.b64encode(shot[0]).decode()},None
+                return 200,{'profile':self.claims.lookup(query.get('name') or c['aatName'])},None
             # Ranked matches (matchmaking.py): list with filters (active / finished / cancelled / void, player or id)
             if path=='/api/admin/matches' and getattr(self,'mm',None):return 200,self.mm.admin_matches(query.get('status',''),query.get('q','')),None
             m=re.fullmatch(r'/api/admin/clan/([^/]+)',path)
@@ -583,6 +595,12 @@ class AdminConsole:
                 s=self.ideas.get(m.group(1));r=self.ideas.delete(m.group(1));self.audit(who,'idea.delete',m.group(1),{'title':(s or {}).get('title')},ip);return 200,r,None
             v,ch=self.ideas.update(m.group(1),'admin:'+who,status=body.get('status'),answer=body.get('answer'),hidden=body.get('hidden'))
             if ch:self.audit(who,'idea.update',m.group(1),ch,ip)
+            return 200,v,None
+        m=re.fullmatch(r'/api/admin/honor-claim/(\d+)',path)
+        if m and getattr(self,'claims',None):
+            # action link (aatName may correct the nick) / reject (note to the player); audited
+            v=self.claims.decide(m.group(1),who,str(body.get('action') or ''),body.get('aatName'),body.get('note'))
+            self.audit(who,'honorclaim.'+str(body.get('action')),m.group(1),{'player':v['username'],'aatName':v['aatName'],'status':v['status']},ip)
             return 200,v,None
         m=re.fullmatch(r'/api/admin/bug/(\d+)',path)
         if m and getattr(self,'bugs',None):

@@ -1,0 +1,50 @@
+"""honor_claims.py: players without an AATracker sync claim it with a screenshot; staff link (live) or reject."""
+import base64,json,os,sys,tempfile
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+from accounts import Accounts
+from stats_api import Stats
+from honor_claims import HonorClaims,ClaimError
+
+PNG='data:image/png;base64,'+base64.b64encode(b'\x89PNG\r\n\x1a\n'+b'0'*100).decode()
+API={'-=LGC=-Newbie':{'name':'-=LGC=-Newbie','kills':500,'deaths':250,'score':9000,'minutesPlayed':600,'honor':40,'remainder':10,'mapStats':[]}}
+d=tempfile.mkdtemp();A=Accounts(os.path.join(d,'a.json'));S=Stats(os.path.join(d,'s.json'),A)
+t=[1_800_000_000]
+C=HonorClaims(os.path.join(d,'c.json'),A,S,fetch=lambda n:API.get(n),names_file=os.path.join(d,'names.json'),now=lambda:t[0])
+A.register('Newbie','haslo12345');A.register('Linked','haslo12345')
+nb=A.data['users']['newbie'];lk=A.data['users']['linked']
+S.data['players'][A.account_id(lk)]={'aatSync':{'name':'Linked','totals':{'kills':1}}}
+def err(f,code):
+    try:f()
+    except ClaimError as e:assert e.status==code,(e.status,str(e));return str(e)
+    raise AssertionError('no error')
+# linked accounts get no form
+assert C.mine(lk)['eligible'] is False and C.mine(lk)['reason']=='linked'
+err(lambda:C.submit(lk,{'aatName':'x','screenshot':PNG}),409)
+# a free account: nick + picture needed; the aatracker.net link is accepted as the nick
+m=C.mine(nb);assert m['eligible'] and m['claims']==[]
+err(lambda:C.submit(nb,{'aatName':'','screenshot':PNG}),400)
+err(lambda:C.submit(nb,{'aatName':'Newbie'}),400)
+err(lambda:C.submit(nb,{'aatName':'Newbie','screenshot':'data:image/png;base64,AAAA'}),400)
+c=C.submit(nb,{'aatName':'https://aatracker.net/player/-%3DLGC%3D-Newbie','screenshot':PNG,'note':'my old nick'})
+assert c['aatName']=='-=LGC=-Newbie' and c['status']=='pending' and os.path.exists(os.path.join(d,'honor-shots','1.png'))
+assert C.mine(nb)['reason']=='pending';err(lambda:C.submit(nb,{'aatName':'X1','screenshot':PNG}),409)
+assert C.query()['counts']['pending']==1 and C.pending()==1 and C.screenshot(C.get(1))[1]=='image/png'
+assert C.lookup('-=LGC=-Newbie')['kills']==500 and C.lookup('nobody') is None
+# reject: note for the player, a new claim only a day later
+v=C.decide(1,'zibi','reject',note='Screenshot does not show the nick')
+assert v['status']=='rejected' and C.mine(nb)['claims'][0]['note']=='Screenshot does not show the nick' and C.mine(nb)['reason']=='wait'
+err(lambda:C.decide(1,'zibi','link'),409)
+t[0]+=86401
+c2=C.submit(nb,{'aatName':'Newbie','screenshot':PNG})
+# staff correct the nick and link: stats summed at once, the link list keeps it for the regular sync
+err(lambda:C.decide(c2['id'],'zibi','link','nobody'),404)
+v=C.decide(c2['id'],'zibi','link','-=LGC=-Newbie',note='Welcome back')
+assert v['status']=='linked' and v['result']['kills']==500 and v['linkedNow']=='-=LGC=-Newbie'
+st=S.player('Newbie');assert st['stats']['kills']==500 and st['stats']['honor']['level']==40 and st['sources']['aatracker']['name']=='-=LGC=-Newbie'
+assert json.load(open(os.path.join(d,'names.json')))=={'Newbie':'-=LGC=-Newbie'}
+assert C.mine(nb)['eligible'] is False and C.mine(nb)['linked']=='-=LGC=-Newbie'
+# survives a reload; the claimant's view has no staff fields
+C2=HonorClaims(os.path.join(d,'c.json'),A,S,fetch=lambda n:API.get(n),names_file=os.path.join(d,'names.json'),now=lambda:t[0])
+assert len(C2.items)==2 and 'decidedBy' not in C2.mine(nb)['claims'][0] and 'uid' not in C2.query()['claims'][0]
+err(lambda:C.submit(None,{}),401)
+print('PASS honor claims: only unsynced accounts, nick + screenshot, one open claim, reject with note + 24 h wait, staff link syncs live and keeps the link')

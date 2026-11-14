@@ -122,6 +122,7 @@
   <div class="menu-group" role="group">
   <button type="button" class="menu-item" role="menuitem" data-open="settings"><svg class="mi-ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span data-i18n="mGameSettings">Game settings</span></button>
   <button type="button" class="menu-item" role="menuitem" data-open="myBugs" id="myBugsItem"><svg class="mi-ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM8.5 12h7M8.5 16h5"/></svg><span data-i18n="mMyReports">My bug reports</span></button>
+  <button type="button" class="menu-item hidden" role="menuitem" data-open="honorClaim" id="honorClaimItem" hidden><svg class="mi-ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="5"/><path d="M8.5 13 7 21l5-3 5 3-1.5-8"/></svg><span data-i18n="hcTitle">Honor claim</span></button>
   </div>
   <div class="menu-group hidden" role="group" id="staffMenuGroup" aria-labelledby="staffMenuLabel">
   <span class="menu-label" id="staffMenuLabel" data-i18n="mStaffTools">Staff tools</span>
@@ -624,6 +625,7 @@
 
 <!-- Bug reports (launcher/bugs.mjs): Report a bug, My bug reports, staff inbox -->
 <div class="overlay hidden" id="bugReportOverlay"><section id="bugReport" class="window w880 modal bug-window" role="dialog" aria-modal="true" aria-label="Report a bug" data-i18n-aria="bugReport"></section></div>
+<div class="overlay hidden" id="honorClaimOverlay"><section id="honorClaim" class="window w720 modal bug-window" role="dialog" aria-modal="true" aria-label="Honor claim" data-i18n-aria="hcTitle"></section></div>
 <div class="overlay hidden" id="myBugsOverlay"><section id="myBugs" class="window w720 modal bug-window" role="dialog" aria-modal="true" aria-label="My bug reports" data-i18n-aria="mMyReports"></section></div>
 <div class="overlay hidden" id="bugInboxOverlay"><section id="bugInbox" class="window w1080 modal bug-window" role="dialog" aria-modal="true" aria-label="Bug reports" data-i18n-aria="mBugInbox"></section></div>
 

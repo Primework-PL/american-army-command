@@ -128,3 +128,10 @@ body.playing #bugReportOverlay{z-index:200;padding-top:60px;background:rgba(8,9,
 .bug-window-v2 .bug-foot .field-error:not(.hidden){flex:1 1 220px;margin:0}
 .bug-window-v2 .bug-foot .field-error:not(.hidden)+.bug-foot-note{display:none}
 @media (max-width:900px){.bug-window-v2 .bug-cats{grid-template-columns:repeat(2,minmax(0,1fr))}.bug-window-v2 .bug-grid{grid-template-columns:1fr}}
+
+/* Honor claim window (honor-claim.mjs, 14 Nov 2026) */
+.hc-body{display:grid;gap:14px;padding:4px 2px}
+.hc-dm{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.hc-list{display:grid;gap:8px}
+.hc-row{padding:10px 12px;border:1px solid rgba(255,255,255,.1);border-radius:8px}
+.hc-top{display:flex;gap:10px;align-items:center;flex-wrap:wrap}

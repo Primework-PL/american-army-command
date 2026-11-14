@@ -425,7 +425,7 @@
   function badge(id, n) { const b = $(id); b.textContent = n || ''; b.classList.toggle('hidden', !n); }
   function navCounts(d) {
     counts = { ...counts, reports: d.reportsOpen, bugsNew: d.bugs?.new || 0, down: d.servers.filter(s => s.state !== 'active').length, ...(d.review != null ? { review: d.review } : {}) };
-    badge('#navMail', counts.review || 0); badge('#navPlayers', (d.reportsOpen || 0) + (counts.review || 0)); badge('#navBugs', d.bugs?.new || 0); badge('#navIdeas', d.ideas?.new || 0); badge('#navServers', counts.down);
+    badge('#navMail', counts.review || 0); badge('#navPlayers', (d.reportsOpen || 0) + (counts.review || 0)); badge('#navBugs', d.bugs?.new || 0); badge('#navIdeas', d.ideas?.new || 0); badge('#navHonor', d.honorClaims || 0); badge('#navServers', counts.down);
     $('#hubOnline').textContent = num(d.online); $('#hubOnlineBox').classList.toggle('zero', !d.online);
   }
 
@@ -1208,6 +1208,58 @@
     });
     shell.addEventListener('pick', e => { if (e.detail.id === 'icat') f.category = e.detail.value; if (e.detail.id === 'isort') f.sort = e.detail.value; load().catch(fail); });
     let qt; $('#iq').addEventListener('input', e => { clearTimeout(qt); qt = setTimeout(() => { f.q = e.target.value.trim(); load().catch(fail); }, 300); });
+    await load();
+    every(30000, () => load(true));
+  };
+  // Honor claims (honor_claims.py, owner 14 Nov 2026): AATracker history asked for by players whose stats did not
+  // sync. Check the screenshot and the AATracker profile, then Link (live, no restart) or Reject with a note.
+  VIEWS.honor = async gen => {
+    const p = params(); const f = { status: p.get('status') === 'all' ? '' : (p.get('status') || 'pending') };
+    page(T('Support'), T('Honor claims'), { lead: T('Players whose AATracker.net stats did not sync send their AATracker nickname and a screenshot from the game. Link adds the AATracker numbers to their account at once.'), tools: refreshIcon() });
+    const TABS = [['pending', T('Waiting')], ['linked', T('Linked')], ['rejected', T('Rejected')], ['', T('All')]];
+    view.innerHTML = `<section class="panel idea-shell hc-shell">
+      <div class="seg s" role="tablist" aria-label="${esc(T('Status'))}">${TABS.map(([v, l]) => `<button type="button" role="tab" data-hst="${v}" aria-selected="${v === f.status}">${esc(l)} <span class="n" data-hn="${v || 'all'}"></span></button>`).join('')}</div>
+      <div class="idea-list" id="hlist"><div class="skeleton">${'<i></i>'.repeat(4)}</div></div></section>`;
+    const ST = { pending: T('Waiting'), linked: T('Linked'), rejected: T('Rejected') };
+    const load = async (passive = false) => {
+      setParams({ status: f.status === 'pending' ? '' : (f.status || 'all') });
+      const d = await api('honor-claims?' + new URLSearchParams(f.status ? { status: f.status } : {}).toString(), undefined, { passive }); if (gen !== routeGen) return;
+      for (const el of $$('[data-hn]')) { const k = el.dataset.hn; el.textContent = k === 'all' ? '' : (d.counts[k] || ''); }
+      badge('#navHonor', d.counts.pending);
+      $('#hlist').innerHTML = d.claims.length ? d.claims.map(c => `<article class="idea-card" data-id="${c.id}">
+          <div class="idea-body">
+            <div class="idea-top"><span class="strong">#${c.id} <a class="pname" href="#players?open=${enc(c.username)}"><span>${esc(c.username)}</span></a> → <a href="${esc(c.aatUrl)}" target="_blank" rel="noopener noreferrer">${esc(c.aatName)}</a></span><span class="tag">${esc(ST[c.status] || c.status)}</span></div>
+            ${c.message ? `<p class="idea-text">${esc(c.message)}</p>` : ''}
+            <div class="hint"><span title="${esc(fmtDate(c.at))}">${esc(ago(c.at))}</span>${c.decidedBy ? ` · ${esc(T('decided by {n}', { n: c.decidedBy }))}` : ''}${c.result ? ` · ${esc(T('{k} kills, Honor {h}', { k: c.result.kills ?? '-', h: c.result.honor ?? '-' }))}` : ''}${c.note ? ` · ${esc(c.note)}` : ''}</div>
+            <div class="row gap"><button class="btn btn-xs btn-outline" type="button" data-hshot ${c.hasScreenshot ? '' : 'disabled'}>${esc(T('Show screenshot'))}</button>
+              <button class="btn btn-xs btn-outline" type="button" data-hlook>${esc(T('Check on AATracker'))}</button></div>
+            <div class="hc-shot" data-hpic></div><div class="hint" data-hres></div>
+            ${c.status === 'pending' ? `<div class="idea-edit">
+              <input class="input s" data-hfield="aatName" maxlength="40" value="${esc(c.aatName)}" aria-label="${esc(T('AATracker nickname'))}">
+              <textarea class="input s" data-hfield="note" rows="2" maxlength="1000" placeholder="${esc(T('Note to the player (optional, shown in the launcher)'))}"></textarea>
+              <div class="row gap"><button class="btn btn-xs btn-primary" type="button" data-hlink>${esc(T('Link'))}</button>
+                <button class="btn btn-xs btn-ghost danger" type="button" data-hrej>${esc(T('Reject'))}</button></div></div>` : ''}
+          </div></article>`).join('')
+        : empty(T('No honor claims here'), esc(T('Claims from the launcher (account menu, Honor claim) land here.')), 'inbox');
+      stamp();
+    };
+    const fail = e => { if (e.status !== 401) toast(e.message, true); };
+    const shell = $('.hc-shell');
+    shell.addEventListener('click', async e => {
+      const tab = e.target.closest('[data-hst]'); if (tab) { f.status = tab.dataset.hst; for (const b of $$('[data-hst]')) b.setAttribute('aria-selected', String(b === tab)); return load().catch(fail); }
+      const card = e.target.closest('.idea-card'); if (!card) return; const id = card.dataset.id;
+      const nick = () => ($('[data-hfield=aatName]', card)?.value || '').trim();
+      if (e.target.closest('[data-hshot]')) { const r = await api('honor-claim/' + id + '/screenshot').catch(fail); if (r) { const img = document.createElement('img'); img.src = r.dataUrl; img.alt = ''; img.className = 'hc-img'; $('[data-hpic]', card).replaceChildren(img); } }
+      if (e.target.closest('[data-hlook]')) { const q = nick(); const r = await api('honor-claim/' + id + '/lookup' + (q ? '?name=' + enc(q) : '')).catch(fail);
+        if (r) $('[data-hres]', card).textContent = r.profile ? T('AATracker: {n} · {k} kills · {d} deaths · Honor {h} · since {s}', { n: r.profile.name, k: r.profile.kills, d: r.profile.deaths, h: r.profile.honor, s: r.profile.trackedSince || '-' }) + (r.profile.nameHistory?.length ? ' · ' + T('old nicks: {l}', { l: r.profile.nameHistory.join(', ') }) : '') : T('No such player on AATracker'); }
+      const link = e.target.closest('[data-hlink]'), rej = e.target.closest('[data-hrej]');
+      if (link || rej) {
+        const note = $('[data-hfield=note]', card).value;
+        if (rej && !await confirmAction(T('Reject claim'), T('Reject #{n}? The player sees your note and can send a new claim tomorrow.', { n: id }), T('Reject'), true)) return;
+        const b = link || rej; const r = await busy(b, () => api('honor-claim/' + id, { action: link ? 'link' : 'reject', aatName: nick(), note })).catch(fail);
+        if (r) { toast(link ? T('Linked: {k} kills, Honor {h}', { k: r.result?.kills ?? '-', h: r.result?.honor ?? '-' }) : T('Claim #{n} rejected', { n: id })); load().catch(fail); }
+      }
+    });
     await load();
     every(30000, () => load(true));
   };

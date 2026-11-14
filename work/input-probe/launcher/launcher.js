@@ -6,6 +6,7 @@ import {attachTouchControls,wantsTouchControls,isMobileDevice,normalizeLayout} f
 import {createTrackerUI,guardSearch} from './tracker-ui.mjs';
 import {initClans} from './clans.mjs';
 import {initBugs} from './bugs.mjs';
+import {initHonorClaim} from './honor-claim.mjs';
 import {initIdeas} from './ideas.mjs';
 import {initKillFeed} from './kill-feed-ui.mjs';
 import {initVoice,listMicrophones} from './voice.mjs';
@@ -455,7 +456,7 @@ async function refreshMe(){const priorUser=me?.username;try{me=await api('me');}
  paintReview();
  DESKTOP?.gate({signedIn:!!me,name:me?.username||''}).catch(()=>{});
  OFFLINE?.signedIn(!!me);// phones: Game files screen after sign-in (offline-files.mjs)
- clanUI?.refresh();bugUI?.refresh(false);ideasUI?.paint();paintViewAsMenu();
+ clanUI?.refresh();bugUI?.refresh(false);claimUI?.refresh();ideasUI?.paint();paintViewAsMenu();
  if(me)try{const p=await api('stats/player/'+encodeURIComponent(me.username));me.stats={...me.stats,honor:p.stats.honor.level};me.rank=p.stats.rank;}catch{}
  if(me?.terms?.required&&!termsState.open)openTerms({required:true});
  if(me?.settings?.language&&me.settings.language!==lang&&LANGS[me.settings.language]){await loadPack(me.settings.language);lang=me.settings.language;localStorage.setItem('aaLang',lang);applyLanguage();}else renderMe();applyGate();}
@@ -802,7 +803,7 @@ function open(id){if(id==='auth'&&document.body.classList.contains('gate')){hide
  hideOverlays();$('#userMenu').classList.add('hidden');const m=$('#'+id+'Overlay');if(!m)return;
  if(id==='profileSettings')loadProfileSettings();if(id==='chat')startChat();else stopChat();if(id==='training')renderTraining();
  if(id==='settings')loadSettingsForm();if(id==='friends'){$('#friendError').classList.add('hidden');$('#friendForm').classList.remove('error');renderFriends();}if(id==='supportModal')setDonate(Number($('#donateRange')?.value||13));if(id==='supportModal'||id==='discordModal'||id==='downloads')renderLinks();if(id==='auth')resetAuthError();
- bugUI?.onOpen(id);ideasUI?.onOpen(id);// bug report and suggestion windows build their content first
+ bugUI?.onOpen(id);ideasUI?.onOpen(id);claimUI?.onOpen(id);// bug report and suggestion windows build their content first
  m.classList.remove('hidden');document.body.classList.add('dimmed');setRoute(id);autoFocus(m);}
 // Focus when a window opens (owner, 8 Nov 2026): keyboard users land on the first field, but never on a search field, and on
 // touch screens never on a text field (that pops the keyboard); the player decides when to type.
@@ -846,7 +847,7 @@ document.addEventListener('click',e=>{if(e.target.closest('#hubSignOut')){e.prev
   // Discord opens our server straight away once the invite link is set; until then the Discord window explains it.
   if(hb.dataset.hub==='discordModal'&&!isPlaceholder(PROJECT_LINKS.discordInvite)){const u=PROJECT_LINKS.discordInvite;window.open(/^https?:/.test(u)?u:'https://'+u,'_blank','noopener');return;}
   open(hb.dataset.hub);return;}
- const o=e.target.closest('[data-open]');if(o){e.preventDefault();if(['profile','friends','settings','myBugs','bugInbox','chat'].includes(o.dataset.open)&&!me){afterAuth=o.dataset.open;return open('auth');}open(o.dataset.open);return;}
+ const o=e.target.closest('[data-open]');if(o){e.preventDefault();if(['profile','friends','settings','myBugs','bugInbox','chat','honorClaim'].includes(o.dataset.open)&&!me){afterAuth=o.dataset.open;return open('auth');}open(o.dataset.open);return;}
  if(e.target.closest('[data-close]'))closeAll();if(e.target.classList.contains('overlay')&&!gameRunning&&!(hubOn&&HUB_SECTIONS.includes(e.target.id.replace(/Overlay$/,''))))closeAll();
  if(!e.target.closest('#userMenu')&&!e.target.closest('#userButton'))$('#userMenu').classList.add('hidden');});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!gameRunning){if(hubOn&&hubSection==='play'&&overlays().every(o=>o.classList.contains('hidden')||o.id==='playOverlay'))return;closeAll();$('#userMenu').classList.add('hidden');}});
@@ -2663,6 +2664,8 @@ setInterval(clansTick,60000);document.addEventListener('visibilitychange',clansT
 // Bug reports (bugs.mjs): Report a bug (Help, menu, top bar, game bar), My bug reports, the staff inbox.
 var bugUI=initBugs({el,t,api,toast,dateTime,ago,go,closeAll,userCard,canStaff,open,me:()=>me,gameRunning:()=>gameRunning,
  diagnostics:bugDiagnostics,snapshot:gameSnapshot,canSnapshot});
+// Honor claim (honor-claim.mjs): AATracker history for accounts that did not sync, in the account menu
+var claimUI=initHonorClaim({el,t,api,toast,dateTime,open,closeAll,me:()=>me,gameRunning:()=>gameRunning,snapshot:gameSnapshot,canSnapshot,dm:name=>{open('chat');openThread(name);}});
 // Suggest a change (ideas.mjs): the tab on the right edge, the board with votes; staff answers; Account approvals for admins.
 var ideasUI=initIdeas({el,t,api,toast,ago,dateTime,open,closeAll,canStaff,flagImg,countryName,playerLink,me:()=>me,gameRunning:()=>gameRunning});ideasUI.paint();
 // In game: the next frame is taken first, then the window opens over the game (the mouse is already released).

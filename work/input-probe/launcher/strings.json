@@ -5162,5 +5162,101 @@
  "jkSrcNote": {
   "en": "Includes AATracker.net stats",
   "pl": "Zawiera statystyki z AATracker.net"
+ },
+ "hcTitle": {
+  "en": "Honor claim",
+  "pl": "Honor claim"
+ },
+ "hcSub": {
+  "en": "Your AATracker.net stats did not sync? Send your AATracker nickname and a screenshot from the game. The staff check it and link your stats.",
+  "pl": "Twoje statystyki z AATracker.net się nie zsynchronizowały? Wyślij swój nick z AATrackera i screen z gry. Staff sprawdzi i połączy Twoje statystyki."
+ },
+ "hcNick": {
+  "en": "Your AATracker nickname",
+  "pl": "Twój nick na AATracker"
+ },
+ "hcNickPh": {
+  "en": "e.g. -=LGC=-Nick or aatracker.net/player/…",
+  "pl": "np. -=LGC=-Nick albo aatracker.net/player/…"
+ },
+ "hcNickHint": {
+  "en": "Exactly as on aatracker.net; the link to your profile works too.",
+  "pl": "Dokładnie jak na aatracker.net; link do profilu też zadziała."
+ },
+ "hcShot": {
+  "en": "Screenshot from the game",
+  "pl": "Screen z gry"
+ },
+ "hcShotHint": {
+  "en": "Upload a picture (PNG, JPEG or WebP)",
+  "pl": "Wgraj obrazek (PNG, JPEG lub WebP)"
+ },
+ "hcShotWhat": {
+  "en": "It should show you playing under that nickname (scoreboard or your name in the game).",
+  "pl": "Powinien pokazywać, że grasz pod tym nickiem (tabela wyników albo Twój nick w grze)."
+ },
+ "hcNote": {
+  "en": "Note (optional)",
+  "pl": "Uwagi (opcjonalnie)"
+ },
+ "hcNotePh": {
+  "en": "Anything that helps, e.g. your old nicknames",
+  "pl": "Cokolwiek pomoże, np. Twoje dawne nicki"
+ },
+ "hcSend": {
+  "en": "Send claim",
+  "pl": "Wyślij zgłoszenie"
+ },
+ "hcNeedNick": {
+  "en": "Give your AATracker nickname.",
+  "pl": "Podaj swój nick z AATrackera."
+ },
+ "hcNeedShot": {
+  "en": "Add a screenshot from the game.",
+  "pl": "Dodaj screen z gry."
+ },
+ "hcSent": {
+  "en": "Claim sent. The staff will check it.",
+  "pl": "Zgłoszenie wysłane. Staff je sprawdzi."
+ },
+ "hcLinked": {
+  "en": "Your stats are linked with AATracker.net ({n}).",
+  "pl": "Twoje statystyki są połączone z AATracker.net ({n})."
+ },
+ "hcPending": {
+  "en": "Your claim is waiting for the staff.",
+  "pl": "Twoje zgłoszenie czeka na staff."
+ },
+ "hcWait": {
+  "en": "You can send a new claim tomorrow.",
+  "pl": "Nowe zgłoszenie możesz wysłać jutro."
+ },
+ "hcDm": {
+  "en": "Need help linking your account? Write to zibi.",
+  "pl": "Potrzebujesz pomocy z połączeniem konta? Napisz do zibi."
+ },
+ "hcDmBtn": {
+  "en": "Message zibi",
+  "pl": "Napisz do zibi"
+ },
+ "hcMine": {
+  "en": "Your claims",
+  "pl": "Twoje zgłoszenia"
+ },
+ "hcSt_pending": {
+  "en": "Waiting",
+  "pl": "Czeka"
+ },
+ "hcSt_linked": {
+  "en": "Linked",
+  "pl": "Połączone"
+ },
+ "hcSt_rejected": {
+  "en": "Rejected",
+  "pl": "Odrzucone"
+ },
+ "hcLinkedRes": {
+  "en": "{k} kills and Honor {h} added from AATracker.",
+  "pl": "Dodano {k} killi i Honor {h} z AATrackera."
  }
 }

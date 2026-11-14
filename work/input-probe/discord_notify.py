@@ -9,7 +9,7 @@ posted only when the old one is gone; its id is kept in the same file under "boa
 
 Keys (discord_layout.webhooks()): status, ranked, anticheat, announcements, patch_notes, clans, bugs, dev_log, staff.
 """
-import hashlib,json,os,queue,threading,time,urllib.request,urllib.error
+import hashlib,json,os,queue,threading,time,urllib.parse,urllib.request,urllib.error
 
 API='https://discord.com/api/v10'
 OLIVE,GOLD,RED,BLUE,GREY,GREEN=0x4B5320,0xC9A227,0xB22222,0x3498DB,0x95A5A6,0x2ECC71
@@ -220,6 +220,14 @@ class Discord:
     def _bot_headers(self):
         tok=(self.cfg.get('bot') or {}).get('token')
         return {'Authorization':'Bot '+tok} if tok else None
+    def honor_claim(self,c):
+        """A new honor claim (honor_claims.py): a staff ticket (Review), else the staff channel. No picture here: staff open it
+        in the admin console (Honor claims), the screenshot stays on our server."""
+        emb={'title':f"🎖️ Honor claim: {cut(c.get('username'),40)} → {cut(c.get('aatName'),40)}",'url':f"{self.base}/admin/#honor",'color':GOLD,
+             'description':cut(c.get('message') or 'No note.',500),
+             'fields':[{'name':'AATracker','value':'https://aatracker.net/player/'+urllib.parse.quote(str(c.get('aatName') or ''),safe=''),'inline':False}],
+             'footer':{'text':'Check the screenshot and link it in the admin console · Honor claims'}}
+        return self.ticket('Review',f"Honor claim: {cut(c.get('username'),40)}",emb) or self.post('staff',embeds=[emb])
     def ticket(self,tag,title,embed):
         """Opens a thread in the 🎫 tickets forum (tag: Bug / Player report / Review). No-op without the bot token or the forum."""
         cid=(self.cfg.get('channels') or {}).get('tickets');h=self._bot_headers()

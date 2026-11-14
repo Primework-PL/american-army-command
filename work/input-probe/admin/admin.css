@@ -636,3 +636,6 @@ a.tile{text-decoration:none;color:inherit;transition:background .12s}a.tile:hove
 .rte-area{min-height:220px;max-height:50vh;overflow:auto;height:auto;padding:12px 14px;line-height:1.55;font-size:14.5px}.rte-area:focus{outline:2px solid rgba(217,164,65,.5)}
 .rte-area h2{font-size:20px;margin:14px 0 6px}.rte-area h3{font-size:16px;margin:12px 0 6px}.rte-area p{margin:0 0 10px}.rte-area ul,.rte-area ol{margin:0 0 10px 20px}.rte-area blockquote{margin:0 0 10px;padding:6px 12px;border-left:3px solid #D9A441;color:var(--aac-text-2)}.rte-area a{color:#D9A441}
 .rte-source{min-height:220px;height:auto;font-size:12.5px;line-height:1.5}.rte-link{display:flex;gap:8px;align-items:center}
+
+/* Honor claims (14 Nov 2026) */
+.hc-img{max-width:100%;max-height:420px;border-radius:8px;margin-top:8px;display:block}

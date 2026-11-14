@@ -88,6 +88,10 @@ if float(os.environ.get('AAC_AATRACKER_SYNC_HOURS','0') or 0)>0:
 BUGS=Bugs(DATA/'aa-bugs.json');ADMIN.bugs=BUGS
 # Suggestions (suggestions.py, aa-suggestions.json): "Suggest a change" on the launcher's right edge, votes, staff answers.
 IDEAS=Suggestions(DATA/'aa-suggestions.json');ADMIN.ideas=IDEAS
+# Honor claims (honor_claims.py, owner 14 Nov 2026): players whose AATracker history did not sync ask for it with a
+# screenshot; staff link it in the admin console (Honor claims), live, no restart.
+from honor_claims import HonorClaims,ClaimError
+CLAIMS=HonorClaims(DATA/'aa-honor-claims.json',ACCOUNTS,STATS);ADMIN.claims=CLAIMS
 # Team voice (voice.py, docs/VOICE-PLAN.md): tokens for the LiveKit SFU; keys in /etc/aac/voice.env
 VOICE=Voice();TALKING=Talking()
 # Email (mail.py, mail_flows.py, docs/MAIL.md): templates, automations, the admin@ inbox; Mail in the admin console.
@@ -647,6 +651,7 @@ class Handler(SimpleHTTPRequestHandler):
    if path=='/api/clans' or path.startswith('/api/clans/'):return self._clans(method,path,t)
    if path=='/api/bugs' or path.startswith('/api/bugs/'):return self._bugs(method,path,t)
    if path=='/api/ideas' or path.startswith('/api/ideas/'):return self._ideas(method,path,t)
+   if path in ('/api/honor-claims','/api/honor-claims/mine'):return self._claims(method,path,t)
    if path=='/api/staff/review':return self._staff_review(method,t)
    if path=='/api/voice/talking':
     if method!='POST':return self._json(405,{'error':'Method not allowed'})
@@ -910,6 +915,20 @@ class Handler(SimpleHTTPRequestHandler):
  # Bug reports (bugs.py, docs/BUG-REPORTS.md). POST /api/bugs sends one (signed in or guest); GET /api/bugs/mine,
  # POST /api/bugs/seen and /api/bugs/<id>/comment for the reporter; GET /api/bugs (inbox), /api/bugs/<id>,
  # /api/bugs/<id>/screenshot and POST /api/bugs/<id>/update for staff (bug.view / bug.manage). POSTs: same origin, JSON.
+ def _claims(self,method,path,t):
+  # GET /api/honor-claims/mine: can I claim, my claims; POST /api/honor-claims: send one (signed in, same origin, JSON)
+  try:
+   u=ACCOUNTS.user(t)
+   if method=='GET' and path.endswith('/mine'):return self._json(200,CLAIMS.mine(u))
+   if method=='POST' and path=='/api/honor-claims':
+    if cross_site(self.headers):return self._json(403,{'error':'Cross-site request refused'})
+    c=CLAIMS.submit(u,self._body())
+    try:DISCORD.honor_claim(c)
+    except Exception as e:print('discord honor claim:',repr(e),flush=True)
+    return self._json(200,{'id':c['id'],'status':c['status']})
+   return self._json(405,{'error':'Method not allowed'})
+  except ClaimError as e:return self._json(e.status,{'error':str(e)})
+  except AccountError as e:return self._json(getattr(e,'status',401) or 401,{'error':str(e)})
  def _bugs(self,method,path,t):
   q=dict(urllib.parse.parse_qsl(urllib.parse.urlsplit(self.path).query));rest=path[len('/api/bugs'):].strip('/');ip=self.headers.get('X-Real-IP') or self.client_address[0]
   def who():
