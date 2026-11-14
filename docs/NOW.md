@@ -668,6 +668,14 @@ live: resolution in the launcher, or Borderless mode.
 
 ## PC2
 
+**14 Nov ~21:50 (owner): honor claim for players whose AATracker data did not sync: a form in their own account
+(profile settings / avatar menu) with the AATracker nick + a screenshot from the game, only for accounts without a
+sync (not Milo, zibi, banana ...); staff review and one-click link; Discord honor-claim like the existing one; the
+announcement mail mentions it (+ "write to zibi"). "PRZYGOTUJ CALA INFRASTRUKTURE ZAPLANUJ ZROB RESEARCH I WDROZ".**
+Plan: research (claim.py, bugs.py shots, discord honor-claims, settings UI, admin), then claims store + API, launcher
+form, admin review (approve = live link + sync through the running backend, no restart), Discord post, tests,
+mail draft text; deploy only on "wgraj". Status: started.
+
 **14 Nov ~19:45 (owner): "zsynchronizuj teraz wszystkie dane z aatracker.net np moje zibi czy +Junk+ ... wszystkich
 pobierz jak maja takie same nicki tam"; later players who put [AAO285.gg] into their AATracker nick (zibi[AAO285.gg] /
 [AAO285.gg]zibi) get synced; "w profilu ... info ze dane pochodza z aatracker.net ... zeby sie te statystyki laczyly";
