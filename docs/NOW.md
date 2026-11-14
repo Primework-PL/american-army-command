@@ -677,6 +677,8 @@ stats); tests; (3) env file for a new ES2 server (AAC_KIND=es2, restart instead 
 an AI map) + steps; deploy ONLY on the owner's "wgraj". Then (4) read the ES2 rules from bytecode (local).
 Status 11:00: (1)-(3) done, tests PASS, draft deploy/vds/es2-server.md (DEVICE-LOG [PC2] 14 Nov 11:00). WAITS for the
 owner: "wgraj" (+ OK for read-only SSH to pick the ports). (4) 11:40 done: docs/ES2.md (owner "tak rozbierz").
+Status 11:20 VDS clock: LIVE (owner "wgraj"), new server AAO285.gg | ES2 on play.aao285.gg:1730 (DEVICE-LOG [PC2]
+11:20). Open: maplist check in game, an ES2 round with people, US node.
 
 **13 Nov ~18:00 (owner): "rob poly haven i daj instrukcje" (Fab sign-in he does himself), then "musze wylaczyc komputer
 ... zapisz wszystko".** Status 18:10: look slice v2 with Poly Haven materials built, collision re-placement done, all

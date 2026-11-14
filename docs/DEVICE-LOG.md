@@ -3,6 +3,23 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-14 [PC2] 11:20: LIVE (owner "wgraj"): Public / Coop / ES2 split + new server "AAO285.gg | ES2"
+
+- Owner: "zgoda" (read-only SSH), then "wgraj". Port option 1 (base 1730, the recommended one) taken.
+- Live md5 of the 13 files = 7f49a3c (before the split) checked; backup /root/backup-es2-20261114-110743 (files +
+  pl1.env / pl2.env). Installed from git blobs (LF, md5 = commit): aa-server.mjs, map-kinds.mjs, map-vote.mjs,
+  tracker.py, native-ports.mjs (base 1730 allowed), udp_relay.py (ports 1716-1731), launcher.js + 6 i18n files.
+- ufw: `1731/udp` added (1730 was open). New `/opt/aac/servers/pl3.env` (ES2Bridge, kind es2, map vote, no live
+  map change, control 18803, ports 1730 / 1731 / 8784, order 4), `aac-game@pl3` enabled.
+- Bug found live: kind "es2" was refused (aa-server and relay accepted letters only) -> listed as mapvote. Fixed in
+  5818cf1 (letters + digits), deployed (md5 checked), second aac-safe-restart aac-launcher at 0 players.
+- Result: /api/servers: Public 1716 mapvote, Coop 1728 coop, Deathmatch 1724 ffa, **ES2 1730 es2**, all online.
+  UDP from PC2 (20 datagrams per port, tcpdump on the VDS): 1728 20, 1730 20; query ports 1731 / 8784 1 of 20,
+  exactly like the old 1717 / 1729 / 8783 (same path behaviour, the game port is what counts).
+- Not checked yet: `maplist` in game on each server (tests only), a real ES2 round with people, the map title on the
+  list shows the file name "ES2Bridge" (Coop shows "SF Snake Plain"). US node: old code, still mixed (MAC,
+  deploy-region.sh).
+
 ## 2026-11-14 [PC2] 11:40: how ES2 works, read from the original bytecode -> docs/ES2.md
 
 - Owner: "tak rozbierz ze skryptow jak dziala". ES2 = side task in a normal round: odd objects (one random place per

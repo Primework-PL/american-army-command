@@ -1,4 +1,4 @@
-# ES2 server on the VDS (draft, NOT deployed)
+# ES2 server on the VDS (LIVE since 14 Nov 2026 ~11:15, pl3, play.aao285.gg:1730; DEVICE-LOG [PC2] 14 Nov)
 
 Owner, 14 Nov 2026: three servers, maps never mixed: **Public** = classic maps, **Coop** = fights against the bots,
 **ES2** = the ES2 maps. Code side: `work/input-probe/map-kinds.mjs` (kind `es2` = ES2 Bridge + ES2 Border, the owner
