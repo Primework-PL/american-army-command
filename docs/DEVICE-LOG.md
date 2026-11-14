@@ -3,6 +3,13 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-14 [PC2] 11:40: how ES2 works, read from the original bytecode -> docs/ES2.md
+
+- Owner: "tak rozbierz ze skryptow jak dziala". ES2 = side task in a normal round: odd objects (one random place per
+  Tag set each round, `ConfigureESSObjectives`, always on: `bDisableESS` default false), key P (`ESSObjectiveReport`)
+  within 300 UU, S2 radio answer, points for proper procedure, 0 points + reprimand when used without reporting.
+  Runs as the original script on our servers; our launcher keeps P. Not yet seen by a person in a round.
+
 ## 2026-11-14 [PC2] 11:00: Public / Coop / ES2 split per server (code + tests, NOT deployed)
 
 - Owner: "mapy ES2 i Coop mialy nie byc mieszane ... Coop to walka z botami, ES2 to ES2, Public to mapy klasyczne";
