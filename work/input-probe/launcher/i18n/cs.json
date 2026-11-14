@@ -2064,5 +2064,12 @@
 "hzGame":"Výchozí hry ({v})",
 "nativeFpsLabel":"Limit snímků (FPS)",
 "nativeFpsHint":"Kolik nejvýš snímků hra kreslí online (MaxClientFrameRate). „Jako obnovovací frekvence“ = tolik co Hz: 144 Hz = 144 FPS. Původní hra končí na 90.",
-"fpsMatchHz":"Jako obnovovací frekvence"
+"fpsMatchHz":"Jako obnovovací frekvence",
+"iniFindPh":"Hledat",
+"iniReplacePh":"Nahradit čím",
+"iniReplace":"Nahradit",
+"iniReplaceAll":"Vše",
+"iniReplaced":"Nahrazeno",
+"iniFindNext":"Další (Enter, F3)",
+"iniFindPrev":"Předchozí (Shift+Enter)"
 }

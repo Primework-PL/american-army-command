@@ -2064,5 +2064,12 @@
 "hzGame":"Par défaut du jeu ({v})",
 "nativeFpsLabel":"Limite d’images (FPS)",
 "nativeFpsHint":"Nombre maximal d’images que le jeu affiche en ligne (MaxClientFrameRate). « Comme le rafraîchissement » = autant que les Hz : 144 Hz = 144 FPS. Le jeu original s’arrête à 90.",
-"fpsMatchHz":"Comme le rafraîchissement"
+"fpsMatchHz":"Comme le rafraîchissement",
+"iniFindPh":"Rechercher",
+"iniReplacePh":"Remplacer par",
+"iniReplace":"Remplacer",
+"iniReplaceAll":"Tout",
+"iniReplaced":"Remplacé",
+"iniFindNext":"Suivant (Entrée, F3)",
+"iniFindPrev":"Précédent (Maj+Entrée)"
 }

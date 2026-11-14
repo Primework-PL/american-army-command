@@ -1746,3 +1746,10 @@ body.hub.playing .hub-dock{display:none!important}
 
 /* resolution list: fixed-width digits so the aspect ratios line up (owner, 14 Nov 2026) */
 .res-select,.res-select option{font-family:Consolas,"Cascadia Mono","SF Mono",Menlo,ui-monospace,monospace;font-variant-numeric:tabular-nums}
+
+/* ini editor find / replace bar (Ctrl+F, Ctrl+H; owner 14 Nov 2026) */
+.ini-find{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.ini-find.hidden{display:none}
+.ini-find .input{height:34px;font:13px var(--aac-font-data);width:auto;flex:1 1 160px;min-width:120px}
+.ini-find .hidden{display:none}
+.ini-find-n{font:12px var(--aac-font-data);color:var(--aac-faint);min-width:44px;text-align:center}

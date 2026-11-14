@@ -1120,7 +1120,8 @@ const NATIVE_SET=!!(typeof DESKTOP!=='undefined'&&DESKTOP&&DESKTOP.native);
 // Settings as the way back when the new sound makes trouble on some computer.
 const SOUND_SWITCH=NATIVE_SET&&!!DESKTOP.soundSwitch;
 Object.assign(EXTRA,{soundSystemLabel:{en:"Sound system",pl:"System dźwięku"},soundSystemHint:{en:"New: positions, 3D sound for headphones and muffling behind walls are computed by the game itself, the same on every sound card. Classic: the game's original sound library, for players who prefer the old sound, for example with Creative X-Fi or Audigy cards. Used at the next game start.",pl:"Nowy: pozycje dźwięków, dźwięk 3D na słuchawki i tłumienie zza ściany liczy sama gra, tak samo na każdej karcie dźwiękowej. Classic: oryginalna biblioteka dźwięku gry, dla graczy, którzy wolą stary dźwięk, na przykład z kartami Creative X-Fi lub Audigy. Działa od następnego uruchomienia gry."},soundClassic:{en:"Classic",pl:"Classic"},soundNew:{en:"New (recommended)",pl:"Nowy (zalecany)"},soundOutLabel:{en:"Sound output",pl:"Wyjście dźwięku"},soundOutHint:{en:"For the New sound system. Headphones: 3D sound made for headphones. Speakers: plain stereo.",pl:"Dla Nowego systemu dźwięku. Słuchawki: dźwięk 3D przygotowany pod słuchawki. Głośniki: zwykłe stereo."},soundPhones:{en:"Headphones",pl:"Słuchawki"},soundSpeakers:{en:"Speakers",pl:"Głośniki"}});
-Object.assign(EXTRA,{refreshRateLabel:{en:'Refresh rate (Hz)',pl:'Odświeżanie (Hz)'},refreshRateHint:{en:'Monitor: the game asks for your screen\'s own refresh rate in full screen. "Keep my ArmyOps.ini" changes nothing.',pl:'Monitor: gra prosi o odświeżanie Twojego ekranu na pełnym ekranie. „Zostaw mój ArmyOps.ini” niczego nie zmienia.'},
+Object.assign(EXTRA,{iniFindPh:{en:'Find',pl:'Szukaj'},iniReplacePh:{en:'Replace with',pl:'Zamień na'},iniReplace:{en:'Replace',pl:'Zamień'},iniReplaceAll:{en:'All',pl:'Wszystkie'},iniReplaced:{en:'Replaced',pl:'Zamieniono'},iniFindNext:{en:'Next (Enter, F3)',pl:'Następny (Enter, F3)'},iniFindPrev:{en:'Previous (Shift+Enter)',pl:'Poprzedni (Shift+Enter)'},
+ refreshRateLabel:{en:'Refresh rate (Hz)',pl:'Odświeżanie (Hz)'},refreshRateHint:{en:'Monitor: the game asks for your screen\'s own refresh rate in full screen. "Keep my ArmyOps.ini" changes nothing.',pl:'Monitor: gra prosi o odświeżanie Twojego ekranu na pełnym ekranie. „Zostaw mój ArmyOps.ini” niczego nie zmienia.'},
  hzMonitor:{en:'Monitor',pl:'Monitor'},hzKeepIni:{en:'Keep my ArmyOps.ini',pl:'Zostaw mój ArmyOps.ini'},hzOriginal:{en:'Mine before the launcher ({v})',pl:'Moje sprzed launchera ({v})'},hzGame:{en:'Game default ({v})',pl:'Domyślne gry ({v})'},
  nativeFpsLabel:{en:'Frame limit (FPS)',pl:'Limit klatek (FPS)'},nativeFpsHint:{en:'Most frames the game draws online (MaxClientFrameRate). "As refresh rate" matches your Hz: 144 Hz = 144 FPS. The original game stops at 90.',pl:'Ile najwięcej klatek gra rysuje online (MaxClientFrameRate). „Jak odświeżanie” = tyle co Hz: 144 Hz = 144 FPS. Oryginalna gra zatrzymuje się na 90.'},fpsMatchHz:{en:'As refresh rate',pl:'Jak odświeżanie'},refreshAuto:{en:'Auto (as in ArmyOps.ini)',pl:'Auto (jak w ArmyOps.ini)'},
  nativeResLabel:{en:'Game resolution (ArmyOps.exe)',pl:'Rozdzielczość gry (ArmyOps.exe)'},
@@ -1271,10 +1272,43 @@ function showIni(name){if(iniTab)iniDraft[iniTab]=$('#iniText').value;iniTab=nam
  $$('.ini-tabs [data-ini]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.ini===name)));}
 $$('.ini-tabs [data-ini]').forEach(b=>b.onclick=()=>showIni(b.dataset.ini));
 $('#iniImport').onclick=()=>$('#iniFile').click();
-$('#iniFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(f)$('#iniText').value=await f.text();};
+$('#iniFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(f)setIniText(await f.text());};
 $('#iniExport').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([$('#iniText').value],{type:'text/plain'}));a.download=iniTab;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);};
-$('#iniDefault').onclick=async()=>{const r=await fetch(iniTab==='ArmyOps.ini'?'/Default.ini':'/User.ini');if(r.ok)$('#iniText').value=await r.text();else $('#settingsError').textContent=t('iniMissing',{f:iniTab});};
-$('#iniClear').onclick=()=>{$('#iniText').value='';};
+$('#iniDefault').onclick=async()=>{const r=await fetch(iniTab==='ArmyOps.ini'?'/Default.ini':'/User.ini');if(r.ok)setIniText(await r.text());else $('#settingsError').textContent=t('iniMissing',{f:iniTab});};
+$('#iniClear').onclick=()=>setIniText('');
+// ini editor (owner, 14 Nov 2026: "zeby wszystkie skroty dzialaly ... ctrl f ctrl z ctrl c v"): the buttons put their text in
+// through the editing commands, so Ctrl+Z / Ctrl+Y can take it back; Ctrl+F finds (Enter or F3 next, Shift+Enter or
+// Shift+F3 previous), Ctrl+H replaces, Esc closes the bar, Ctrl+S saves. Copy, cut, paste and select all are the
+// textarea's own (the app's Edit menu carries them).
+function setIniText(text){const ta=$('#iniText');ta.focus();ta.select();
+ const ok=text?document.execCommand('insertText',false,text):document.execCommand('delete');if(!ok)ta.value=text;}
+{const ta=$('#iniText');const bar=el('div','ini-find hidden');
+ const q=el('input','input ini-find-q');q.type='text';q.placeholder=t('iniFindPh');q.setAttribute('aria-label',t('iniFindPh'));
+ const r=el('input','input ini-find-r hidden');r.type='text';r.placeholder=t('iniReplacePh');r.setAttribute('aria-label',t('iniReplacePh'));
+ const n=el('span','ini-find-n');const b=(txt,title,fn,cls='')=>{const x=el('button','btn btn-outline btn-xs '+cls,txt);x.type='button';x.title=title;x.onclick=fn;return x;};
+ const hits=()=>{const s=q.value.toLowerCase();if(!s)return [];const v=ta.value.toLowerCase(),out=[];let i=0;while((i=v.indexOf(s,i))>=0){out.push(i);i+=s.length;}return out;};
+ const show=(p,k,all)=>{ta.setSelectionRange(p,p+q.value.length);const lh=parseFloat(getComputedStyle(ta).lineHeight)||20;
+  ta.scrollTop=Math.max(0,(ta.value.slice(0,p).split('\n').length-1)*lh-ta.clientHeight/2);n.textContent=(k+1)+'/'+all;};
+ const go=dir=>{const h=hits();if(!h.length){n.textContent=q.value?'0/0':'';return;}
+  const at=dir>0?ta.selectionEnd:ta.selectionStart;let k=dir>0?h.findIndex(p=>p>=at):h.reduce((m,p,i)=>p<at?i:m,-1);
+  if(k<0)k=dir>0?0:h.length-1;show(h[k],k,h.length);};
+ const replaceOne=()=>{const sel=ta.value.slice(ta.selectionStart,ta.selectionEnd);
+  if(q.value&&sel.toLowerCase()===q.value.toLowerCase()){ta.focus();document.execCommand('insertText',false,r.value)||(ta.setRangeText(r.value,ta.selectionStart,ta.selectionEnd,'end'));r.focus();}go(1);};
+ const replaceAll=()=>{if(!q.value)return;const re=new RegExp(q.value.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'gi');const out=ta.value.replace(re,()=>r.value);
+  if(out!==ta.value){setIniText(out);n.textContent=t('iniReplaced');}};
+ const repBtn=b(t('iniReplace'),t('iniReplace'),replaceOne,'ini-rep hidden'),allBtn=b(t('iniReplaceAll'),t('iniReplaceAll'),replaceAll,'ini-rep hidden');
+ const open=withReplace=>{bar.classList.remove('hidden');for(const x of [r,repBtn,allBtn])x.classList.toggle('hidden',!withReplace);
+  const sel=ta.value.slice(ta.selectionStart,ta.selectionEnd);if(sel&&!sel.includes('\n'))q.value=sel;q.focus();q.select();n.textContent='';};
+ const close=()=>{bar.classList.add('hidden');ta.focus();};
+ bar.append(q,n,b('↑',t('iniFindPrev'),()=>go(-1)),b('↓',t('iniFindNext'),()=>go(1)),r,repBtn,allBtn,b('✕',t('close'),close));ta.before(bar);
+ q.addEventListener('input',()=>{const h=hits();if(h.length){const at=ta.selectionStart;let k=h.findIndex(p=>p>=at);if(k<0)k=0;show(h[k],k,h.length);}else n.textContent=q.value?'0/0':'';});
+ const keys=e=>{const c=e.ctrlKey||e.metaKey,k=e.key.toLowerCase();
+  if(c&&k==='f'){e.preventDefault();open(false);return;}if(c&&k==='h'){e.preventDefault();open(true);return;}
+  if(c&&k==='s'){e.preventDefault();$('#settingsSave').click();return;}
+  if(e.key==='F3'){e.preventDefault();if(bar.classList.contains('hidden'))open(false);else go(e.shiftKey?-1:1);return;}
+  if(e.key==='Escape'&&!bar.classList.contains('hidden')){e.preventDefault();e.stopPropagation();close();}};
+ ta.addEventListener('keydown',keys);bar.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target===q){e.preventDefault();go(e.shiftKey?-1:1);return;}
+  if(e.key==='Enter'&&e.target===r){e.preventDefault();replaceOne();return;}keys(e);});}
 $('#settingsReset').onclick=()=>{if(viewAs)return toast(t('vaReadOnly'));for(const k of FIELD_KEYS)setField(k,DEFAULTS[k]);iniDraft={};$('#iniText').value='';};
 $('#settingsSave').onclick=async()=>{if(viewAs)return toast(t('vaReadOnly'));iniDraft[iniTab]=$('#iniText').value;const s={};for(const k of FIELD_KEYS)s[k]=getField(k);s.ini=Object.fromEntries(Object.entries(iniDraft).filter(([,v])=>v.trim()));
  // Phones: the preset sets the texture level (its row is hidden there); look / aim / gyro go into the touch layout.

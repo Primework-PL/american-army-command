@@ -2064,5 +2064,12 @@
 "hzGame":"Spielstandard ({v})",
 "nativeFpsLabel":"Bildlimit (FPS)",
 "nativeFpsHint":"Höchstzahl der Bilder, die das Spiel online zeichnet (MaxClientFrameRate). „Wie Bildwiederholrate“ = so viele wie Hz: 144 Hz = 144 FPS. Das Original stoppt bei 90.",
-"fpsMatchHz":"Wie Bildwiederholrate"
+"fpsMatchHz":"Wie Bildwiederholrate",
+"iniFindPh":"Suchen",
+"iniReplacePh":"Ersetzen durch",
+"iniReplace":"Ersetzen",
+"iniReplaceAll":"Alle",
+"iniReplaced":"Ersetzt",
+"iniFindNext":"Weiter (Enter, F3)",
+"iniFindPrev":"Zurück (Umschalt+Enter)"
 }

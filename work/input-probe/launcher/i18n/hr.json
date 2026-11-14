@@ -2064,5 +2064,12 @@
 "hzGame":"Zadano u igri ({v})",
 "nativeFpsLabel":"Ograničenje sličica (FPS)",
 "nativeFpsHint":"Najviše sličica koje igra crta online (MaxClientFrameRate). „Kao osvježavanje” = koliko Hz: 144 Hz = 144 FPS. Izvorna igra staje na 90.",
-"fpsMatchHz":"Kao osvježavanje"
+"fpsMatchHz":"Kao osvježavanje",
+"iniFindPh":"Traži",
+"iniReplacePh":"Zamijeni s",
+"iniReplace":"Zamijeni",
+"iniReplaceAll":"Sve",
+"iniReplaced":"Zamijenjeno",
+"iniFindNext":"Sljedeće (Enter, F3)",
+"iniFindPrev":"Prethodno (Shift+Enter)"
 }

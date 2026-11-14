@@ -2064,5 +2064,12 @@
 "hzGame":"Por defecto del juego ({v})",
 "nativeFpsLabel":"Límite de fotogramas (FPS)",
 "nativeFpsHint":"Máximo de fotogramas que el juego dibuja en línea (MaxClientFrameRate). «Como la frecuencia» = tantos como Hz: 144 Hz = 144 FPS. El juego original para en 90.",
-"fpsMatchHz":"Como la frecuencia"
+"fpsMatchHz":"Como la frecuencia",
+"iniFindPh":"Buscar",
+"iniReplacePh":"Reemplazar con",
+"iniReplace":"Reemplazar",
+"iniReplaceAll":"Todo",
+"iniReplaced":"Reemplazado",
+"iniFindNext":"Siguiente (Enter, F3)",
+"iniFindPrev":"Anterior (Mayús+Enter)"
 }

@@ -2064,5 +2064,12 @@
 "hzGame":"Standaard van de game ({v})",
 "nativeFpsLabel":"Framelimiet (FPS)",
 "nativeFpsHint":"Maximum aantal frames dat de game online tekent (MaxClientFrameRate). „Zoals verversing” = evenveel als Hz: 144 Hz = 144 FPS. Het origineel stopt bij 90.",
-"fpsMatchHz":"Zoals verversing"
+"fpsMatchHz":"Zoals verversing",
+"iniFindPh":"Zoeken",
+"iniReplacePh":"Vervangen door",
+"iniReplace":"Vervangen",
+"iniReplaceAll":"Alles",
+"iniReplaced":"Vervangen",
+"iniFindNext":"Volgende (Enter, F3)",
+"iniFindPrev":"Vorige (Shift+Enter)"
 }
