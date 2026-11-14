@@ -3,6 +3,21 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-14 [PC2] 22:15 (VDS clock): honor claims through Discord #honor-claims LIVE (like the ban appeal desk)
+
+- Owner: "honor claim mial byc synchronizowany z honor-claims i mial dzialac jako ticket", "publicznym narzedziem do
+  zglaszania ticketow do nas ... tak samo jak w profilu", "wzorowany na appeal / ban appeal dokladnie".
+- 3797e58 (live 22:03, backup /root/backup-honorclaim2-20261114-220306): a launcher claim opens a post in the public
+  #honor-claims forum (tag New claim, game screenshot attached); Link / Reject answers there, tag Verified / Rejected,
+  post closed (thread id on the claim: discordThread).
+- bac6a65 (live 22:14, backup /root/backup-honorclaim3-20261114-221407, incl. the old bot.mjs): bot /honorclaim + pinned
+  "📌 How to claim" post with the button in #honor-claims ("claim button posted"), modal (play name, AATracker nick,
+  note) -> POST /api/discord/honor-claim (X-Tracker-Key; 403 without) -> honor_claims.submit_discord (account by name or
+  linked Discord, another user's Discord link refused, same one-open-claim rules) -> post asks the player (@mention) for
+  the screenshot; confirmation DM; decision -> thread answer + DM. Admin console: source, Discord user (✅ when linked),
+  link to the post. Tests test-honor-claims.py (5 parts) PASS. Commands registered: appeal, honorclaim, link, reply, close.
+- Not tried by a person yet (no claim sent on Discord or in the launcher).
+
 ## 2026-11-14 [PC2] 21:40 (VDS clock): tracker look + map vote "yes" countdown + game menu highlight LIVE
 
 - Owner "wgraj". Live md5 before = the previous commits (tracker-ui 7ba120f9, map-vote 666bc66e, site tracker files);
