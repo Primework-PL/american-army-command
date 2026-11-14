@@ -1047,11 +1047,11 @@ function rememberIniOriginal(armyops){if(iniOriginal()||!armyops)return;
  localStorage.setItem('aaIniOriginal',JSON.stringify({hz:n(hz),override:/^true$/i.test(String(ov||'')),fps:n(fps),at:Date.now()}));}
 function refreshOpts(){const hz=monitorHz(),o=iniOriginal();
  const real=[...new Set((DISPLAY_MODES?.modes||[]).map(m=>String(m.hz)).filter(r=>Number(r)>=50))].sort((a,b)=>b-a);
- const list=real.length?real:['60','75','85','100','120','144','165','240'].filter(r=>!hz||Number(r)<=hz+1);
+ const list=(real.length?real:['60','75','85','100','120','144','165','240','280','300','360'].filter(r=>!hz||Number(r)<=hz+1)).filter(r=>Number(r)<=360);   // 360 Hz at most (owner)
  return [['auto',t('hzMonitor')+(hz?' · '+hz+' Hz':'')],['ini','hzKeepIni'],...(o?.hz?[['orig',t('hzOriginal',{v:o.hz+' Hz'})]]:[]),['game',t('hzGame',{v:'60 Hz'})],...list.map(r=>[r,r+' Hz'])];}
 function fpsOpts(){const o=iniOriginal();
  return [['auto','fpsMatchHz'],['ini','hzKeepIni'],...(o?.fps?[['orig',t('hzOriginal',{v:o.fps+' FPS'})]]:[]),['game',t('hzGame',{v:'90 FPS'})],
-  ...['60','75','90','100','120','144','165','200','240','250'].map(v=>[v,v+' FPS'])];}
+  ...['60','75','90','100','120','144','165','200','240','280','300','360'].map(v=>[v,v+' FPS'])];}
 // What goes into ArmyOps.ini: {hz, override} / fps, or null = leave the file alone
 // A rate the screen offers at the full-screen size (Windows mode list): an unsupported one makes the full-screen switch
 // fail, so it falls back to the highest rate at that size that is not above the wish (60 when nothing is known).
@@ -1072,7 +1072,7 @@ function nativeFps(s,hz){const v=String(s.nativeFps||'auto'),o=iniOriginal();
 // aspect ratio in an aligned column, nothing else. Auto shows the size it picks.
 const ASPECTS=[[4/3,'4:3'],[5/4,'5:4'],[16/10,'16:10'],[16/9,'16:9'],[21/9,'21:9']];
 const aspectOf=v=>{const [w,h]=String(v).split('x').map(Number);if(!(w>0&&h>0))return '';const r=w/h;return ASPECTS.reduce((a,b)=>Math.abs(b[0]-r)<Math.abs(a[0]-r)?b:a)[1];};
-const resLabel=v=>{const [w,h]=String(v).split('x');return (w+' × '+h).padEnd(12,'\u2007')+'\u2002·\u2002'+aspectOf(v);};
+const resLabel=v=>{const [w,h]=String(v).split('x');return (w+' × '+h).padEnd(12,'\u00a0')+'·\u00a0'+aspectOf(v);};   // the select uses a fixed-width face (.res-select) so the ratios line up
 function resolutionOpts(){const own=screenRes();
  return [['auto','Auto · '+resLabel(autoRes())],...(own&&fitsFHD(own)&&!RESOLUTIONS.includes(own)?[[own,resLabel(own)]]:[]),...RESOLUTIONS.map(v=>[v,resLabel(v)]),['ini','from_armyops_ini']];}
 const DEFAULTS={hudOpacity:1,hudAmmo:true,hudWeapon:true,hudGrenades:true,hudHealth:true,hudMedical:true,hudCompass:true,hudRadar:true,hudTimer:true,hudObjectives:true,renderer:'auto',refreshRate:'auto',nativeFps:'auto',resolution:'auto',displayMode:'auto',fpsLimit:'auto',textureQuality:'high',brightness:1,contrast:1,gamma:1,
@@ -1210,7 +1210,7 @@ function buildSettings(){const nav=$('#settingsNav'),panels=$('#settingsPanels')
     const lab=i18nEl(r.type==='select'||r.type==='range'||r.type==='device'?'label':'span','set-label',r.label);if(lab.tagName==='LABEL')lab.htmlFor=r.k;title.appendChild(lab);
     if(r.chrome)title.appendChild(i18nEl('span','tag tag-chrome','chrome_and_edge'));text.append(title,i18nEl('span','set-hint',r.hint));
     const c=el('div','set-control');
-    if(r.type==='select'||r.type==='device'){const s=el('select','input');s.id=r.k;for(const [v,l] of r.opts||[['','system_default']]){const o=r.raw?el('option','',l):i18nEl('option','',l);o.value=v;s.appendChild(o);}if(r.onpick)s.onchange=()=>r.onpick(s.value);c.appendChild(s);
+    if(r.type==='select'||r.type==='device'){const s=el('select','input'+(r.k==='resolution'?' res-select':''));s.id=r.k;for(const [v,l] of r.opts||[['','system_default']]){const o=r.raw?el('option','',l):i18nEl('option','',l);o.value=v;s.appendChild(o);}if(r.onpick)s.onchange=()=>r.onpick(s.value);c.appendChild(s);
      if(r.type==='device'){const sub=el('div','set-sub');const det=el('span','mono');det.id='audioDetected';const test=i18nEl('button','btn btn-outline','test_sound');test.type='button';test.id='audioTest';
       const allow=i18nEl('button','btn btn-outline hidden','showDevices');allow.type='button';allow.id='audioAllow';sub.append(det,allow,test);c.appendChild(sub);}}
     else if(r.type==='seg'){const s=el('div','seg seg-wide');s.id=r.k;s.setAttribute('role','group');s.setAttribute('aria-label',t(r.label));
@@ -1594,7 +1594,8 @@ function nativeSettings(s){const D=DEFAULTS,set=[],A='ArmyOps.ini',U='User.ini',
  {const hz=nativeHz(s);
   if(hz)for(const sec of ['D3D9Drv.D3D9RenderDevice','D3DDrv.D3DRenderDevice']){push(A,sec,'DesiredRefreshRate',hz.hz);push(A,sec,'OverrideDesktopRefreshRate',hz.override?'True':'False');}
   // the engine sleeps whole milliseconds: one above the wish keeps it from dropping a step (144 -> 145 ~ 144 FPS), 251 at most
-  const fps=nativeFps(s,hz);if(fps)push(A,'Engine.LevelInfo','MaxClientFrameRate',Math.min(251,Number(fps)+1).toFixed(6));}
+  // 360 at most (owner, 14 Nov 2026); above 250 the engine's whole-ms sleep jumps in big steps (333, 500)
+  const fps=nativeFps(s,hz);if(fps)push(A,'Engine.LevelInfo','MaxClientFrameRate',Math.min(361,Number(fps)+1).toFixed(6));}
  // ArmyOps.exe defaults: Brightness 0.8, Contrast 0.7, Gamma 1.0; our sliders are 1.0 = the game's default
  const cl=(v,a,b)=>Math.min(b,Math.max(a,v));
  push(A,W,'Brightness',cl(0.8*(s.brightness??1),0,1).toFixed(6));push(A,W,'Contrast',cl(0.7*(s.contrast??1),0,1).toFixed(6));push(A,W,'Gamma',cl(s.gamma??1,0.5,2.5).toFixed(6));

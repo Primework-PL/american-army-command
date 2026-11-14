@@ -1743,3 +1743,6 @@ body.hub.playing .hub-dock{display:none!important}
 .help-credit{margin:4px 0 0;font-size:12px;line-height:1.5;color:var(--aac-faint)}
 .help-credit a{color:var(--aac-text-2);text-decoration:underline;text-underline-offset:2px}
 .help-credit a:hover{color:var(--aac-gold-text)}
+
+/* resolution list: fixed-width digits so the aspect ratios line up (owner, 14 Nov 2026) */
+.res-select,.res-select option{font-family:Consolas,"Cascadia Mono","SF Mono",Menlo,ui-monospace,monospace;font-variant-numeric:tabular-nums}
