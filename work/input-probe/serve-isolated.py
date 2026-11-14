@@ -173,9 +173,10 @@ STAFF.discord=DISCORD
 OWNER=os.environ.get('AAC_OWNER','').strip()
 import re as _re
 def map_title(package):
-    """Readable map name from the package: Urban_Assault -> Urban Assault, SFSnakePlain -> SF Snake Plain."""
+    """Readable map name from the package: Urban_Assault -> Urban Assault, SFSnakePlain -> SF Snake Plain, ES2Bridge -> ES2 Bridge."""
     t=str(package or '').replace('_',' ')
     t=_re.sub(r'^SF(?=[A-Za-z])',lambda m:'SF ',t)
+    t=_re.sub(r'^ES2(?=[A-Za-z])',lambda m:'ES2 ',t)  # ES2Bridge -> ES2 Bridge (thumbnail es2-bridge)
     t=_re.sub(r'(?<=[a-z])(?=[A-Z])',' ',t)
     return ' '.join(w[:1].upper()+w[1:] for w in t.split())
 
