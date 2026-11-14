@@ -1036,6 +1036,7 @@ const DISPLAY_MODES=typeof DESKTOP!=='undefined'&&DESKTOP&&typeof DESKTOP.displa
 // changed them (aaIniOriginal, read from his ArmyOps.ini); game = the 2.8.5 defaults (60 Hz without forcing, 90 FPS).
 const monitorHz=()=>Math.round(Number(window.aao285Desktop?.displayHz||0)||Number((DISPLAY_MODES?.current||'').split('@')[1]||0)||0);
 const GAME_DEFAULTS={hz:'60',fps:'90'};
+const RATE_STEPS=['60','90','100','120','144','165','240','360'];
 const iniValue=(text,section,key)=>{const head=new RegExp('^\\['+section.replace(/[.\\[\]]/g,'\\$&')+'\\]\\s*$','mi'),m=head.exec(String(text||''));if(!m)return null;
  const start=m.index+m[0].length,rest=String(text).slice(start),next=rest.search(/^\[/m),body=next<0?rest:rest.slice(0,next);
  const v=new RegExp('^'+key+'\\s*=\\s*(.*?)\\s*$','mi').exec(body);return v?v[1]:null;};
@@ -1046,12 +1047,13 @@ function rememberIniOriginal(armyops){if(iniOriginal()||!armyops)return;
  const n=v=>{const x=Math.round(Number(String(v??'').replace('+','')));return x>0&&x<1000?String(x):null;};
  localStorage.setItem('aaIniOriginal',JSON.stringify({hz:n(hz),override:/^true$/i.test(String(ov||'')),fps:n(fps),at:Date.now()}));}
 function refreshOpts(){const hz=monitorHz(),o=iniOriginal();
- const real=[...new Set((DISPLAY_MODES?.modes||[]).map(m=>String(m.hz)).filter(r=>Number(r)>=50))].sort((a,b)=>b-a);
- const list=(real.length?real:['60','75','85','100','120','144','165','240','280','300','360'].filter(r=>!hz||Number(r)<=hz+1)).filter(r=>Number(r)<=360);   // 360 Hz at most (owner)
+ // one fixed list for Hz and FPS (owner, 14 Nov 2026: "60 90 100 120 144 165 240 360"); a rate the screen lacks at the
+ // full-screen size is lowered when written (hzForSize)
+ const list=RATE_STEPS;
  return [['auto',t('hzMonitor')+(hz?' · '+hz+' Hz':'')],['ini','hzKeepIni'],...(o?.hz?[['orig',t('hzOriginal',{v:o.hz+' Hz'})]]:[]),['game',t('hzGame',{v:'60 Hz'})],...list.map(r=>[r,r+' Hz'])];}
 function fpsOpts(){const o=iniOriginal();
  return [['auto','fpsMatchHz'],['ini','hzKeepIni'],...(o?.fps?[['orig',t('hzOriginal',{v:o.fps+' FPS'})]]:[]),['game',t('hzGame',{v:'90 FPS'})],
-  ...['60','75','90','100','120','144','165','200','240','280','300','360'].map(v=>[v,v+' FPS'])];}
+  ...RATE_STEPS.map(v=>[v,v+' FPS'])];}
 // What goes into ArmyOps.ini: {hz, override} / fps, or null = leave the file alone
 // A rate the screen offers at the full-screen size (Windows mode list): an unsupported one makes the full-screen switch
 // fail, so it falls back to the highest rate at that size that is not above the wish (60 when nothing is known).
