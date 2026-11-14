@@ -708,3 +708,18 @@ tr.jk-open,.hrow.jk-open{cursor:pointer}tr.jk-open:hover td{background:rgba(255,
 .jk-src-body{margin-top:8px;padding:10px 14px;border:1px solid var(--aac-line,rgba(255,255,255,.12));border-radius:8px;background:rgba(255,255,255,.03);display:grid;gap:8px;max-width:420px}
 .jk-src-name{color:var(--aac-gold-text,#e0b84f);text-decoration:none;font-weight:600}
 .jk-src-name:hover{text-decoration:underline}
+
+/* recent matches: who was there, the row opens the round (owner 15 Nov 2026) */
+.jk-mrow-open{cursor:pointer}
+.jk-mrow-open:hover td,.jk-mrow-open:focus-visible td{background:rgba(255,255,255,.08)}
+.jk-with{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;margin-top:4px;font-size:12px;white-space:normal}
+.jk-with-l{color:var(--aac-faint,#8a8f98)}
+.jk-with-n{color:var(--aac-text);text-decoration:none;border-bottom:1px dotted rgba(255,255,255,.3)}
+.jk-with-n:hover{color:var(--aac-gold-text,#e0b84f);border-bottom-color:currentColor}
+.jk-with-more{color:var(--aac-faint,#8a8f98)}
+.jk-mfind{max-width:240px;margin-right:auto}
+
+/* match page: every team table with the same column widths (owner 15 Nov 2026) */
+.jk-mtbl{table-layout:fixed}
+.jk-mtbl th:first-child,.jk-mtbl td:first-child{width:38%}
+.jk-mtbl th:not(:first-child),.jk-mtbl td:not(:first-child){width:auto}

@@ -2072,5 +2072,6 @@
 "iniReplaced":"Ersetzt",
 "iniFindNext":"Weiter (Enter, F3)",
 "iniFindPrev":"Zurück (Umschalt+Enter)",
-"iniApplied":"Einstellungen aus deinen ini-Dateien übernommen"
+"iniApplied":"Einstellungen aus deinen ini-Dateien übernommen",
+"jkWithShort":"Mit"
 }

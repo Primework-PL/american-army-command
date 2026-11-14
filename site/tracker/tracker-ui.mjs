@@ -15,7 +15,7 @@ export const TRACKER_KEYS=['tracker','mapRankingOf','honor','honorN','honorToNex
  'online','offline','onlineInGameC','player_name_history','today','share_profile','copied','copyFailed','kills','deaths','kdLabel','score','perHour',
  'underHour','noRoundsShort','roundsN','activity','popularity','experience','hours_played_in_the_last_30_days_100_at_30_h','popularityHint',
  'total_playtime_100_at_400_h','daily_score','bestDay','last30','noRoundsYet','enter_a_map_name','mapsN','noMapsYet','noMapMatch','map_2','time',
- 'hide','details','last_seen','time_played','filterWith','match_history','noMatchesYet','noMatchMatch','server_and_map','played','kdPair','kdr',
+ 'hide','details','last_seen','time_played','filterWith','jkWithShort','match_history','noMatchesYet','noMatchMatch','server_and_map','played','kdPair','kdr',
  'length','withN','load_more_matches','lastTracked','service_record','in_service_since','playtime','playtimeDay','longest_session','rounds_played',
  'last_online','last_server','coop_missions','community_maps','noRoundsShortFull','player_banner','bannerHint','copy_bbcode','copy_link',
  'america_s_army_2_8_5','players_2','ranks','clans','search_player','searchClan','country','all_countries','all_maps','all_time','30_days','7_days',
@@ -440,9 +440,17 @@ export function createTrackerUI(ctx){
    ...((rd?.matches)||[]).filter(m=>m.status==='finished'||m.outcome).map(m=>({at:m.at,server:'Ranked '+m.mode+' #'+m.id,map:m.map,kda:m.kills==null?'-':m.kills+' / '+m.deaths,mm:true,score:m.score,outcome:m.outcome,delta:m.delta,with:[]}))].sort((a,b)=>b.at-a.at);
   const matchTable=list=>{const tb=el('table','jk-tbl');const hr=el('tr');for(const [k,c] of [ ['sotDate',''],['server_and_map',''],['jkType',''],['jkResult','r'],['kdPair','r'],['tkrElo','r']])hr.appendChild(i18nEl('th','label '+c,k));tb.appendChild(hr);
    if(!list.length){const tr=el('tr');const td=el('td');td.colSpan=6;td.appendChild(emptyEl('noMatchesYet'));tr.appendChild(td);tb.appendChild(tr);return tb;}
-   for(const m of list){const tr=el('tr',m.outcome==='win'?'win':m.outcome==='loss'?'loss':'');if(m.with.length)tr.title=t('withN',{n:m.with.join(', ')});
+   for(const m of list){const tr=el('tr',m.outcome==='win'?'win':m.outcome==='loss'?'loss':'');
+    // the whole row opens the round with everyone who was on the server (owner, 15 Nov 2026: "recent matches nie dzialaja")
+    if(m.mid&&ctx.hrefMatch){tr.classList.add('jk-mrow-open');tr.tabIndex=0;const go=()=>{const h=ctx.hrefMatch(m.mid);if(h.startsWith('#'))location.hash=h.slice(1);else location.href=h;};   // launcher #/match/..., site /tracker/match/...
+     tr.onclick=e=>{if(!e.target.closest('a'))go();};tr.onkeydown=e=>{if(e.key==='Enter')go();};}
     const d=new Date(m.at*1000);const dc=el('td');dc.append(el('b','',d.toLocaleDateString(loc(),{day:'numeric',month:'short'})),el('div','jk-mapn',d.toLocaleTimeString(loc(),{hour:'2-digit',minute:'2-digit'})));
-    const sc=el('td');const mc=el('div','jk-mapcell');const w=el('div');w.append(matchLink(m,el('div','jk-srv',m.server)),el('div','jk-mapn',m.map));mc.append(ctx.mapThumbEl(m.map),w);sc.appendChild(mc);
+    const sc=el('td');const mc=el('div','jk-mapcell');const w=el('div');w.append(matchLink(m,el('div','jk-srv',m.server)),el('div','jk-mapn',m.map));
+    // who was there with the player: names (profiles), the first five and "+N"
+    if(m.with.length){const wl=el('div','jk-with');wl.append(el('span','jk-with-l',t('jkWithShort')));
+     for(const n of m.with.slice(0,5))wl.appendChild(playerLink(n,'plink jk-with-n'));if(m.with.length>5)wl.appendChild(el('span','jk-with-more','+'+(m.with.length-5)));
+     wl.title=t('withN',{n:m.with.join(', ')});w.appendChild(wl);}
+    mc.append(ctx.mapThumbEl(m.map),w);sc.appendChild(mc);
     const ty=el('td');ty.appendChild(el('span','jk-type '+(m.mm?'mm':'pub'),m.mm?t('jkMM'):t('jkPublicShort')));
     const rs=el('td','r');if(m.score){const s2=el('span','jk-score');s2.append(el('span',m.outcome==='win'?'a':'b',String(m.score[0])),el('span','jk-sep',' : '),String(m.score[1]));rs.appendChild(s2);}else rs.appendChild(el('span','jk-mapn','-'));
     const el2=el('td','r');el2.appendChild(m.delta==null?el('span','jk-elo z','-'):el('span','jk-elo '+(m.delta>0?'up':'down'),(m.delta>0?'+':'')+m.delta));
@@ -501,9 +509,12 @@ export function createTrackerUI(ctx){
   views.stats=[ctiles,ctiles2,ind,dailyPanel];
   // --- MATCHES ---
   const mCard=el('section','jk-card');{const hd=el('div','jk-chead');hd.appendChild(i18nEl('h2','','match_history'));const seg=el('div','jk-seg');let f='all';const body2=el('div');
-   const draw=()=>body2.replaceChildren(matchTable(allMatches.filter(m=>f==='all'||(f==='mm')===m.mm)));
+   const fq=el('input','input input-s jk-mfind');fq.type='search';fq.placeholder=t('filterWith');fq.setAttribute('aria-label',t('filterWith'));
+   const has=(m,q)=>!q||m.with.some(n=>n.toLowerCase().includes(q))||String(m.server).toLowerCase().includes(q)||String(m.map).toLowerCase().includes(q);
+   const draw=()=>{const q=fq.value.trim().toLowerCase();const list=allMatches.filter(m=>(f==='all'||(f==='mm')===m.mm)&&has(m,q));
+    body2.replaceChildren(q&&!list.length?emptyEl('noMatchMatch'):matchTable(list));};fq.addEventListener('input',draw);
    for(const [k,key] of [ ['all','jkCatAll'],['pub','jkPublic'],['mm','jkMM']]){const b=i18nEl('button',k===f?'on':'',key);b.type='button';b.onclick=()=>{f=k;for(const x of seg.children)x.classList.toggle('on',x===b);draw();};seg.appendChild(b);}
-   hd.appendChild(seg);mCard.append(hd,body2);draw();}
+   hd.append(fq,seg);mCard.append(hd,body2);draw();}
   views.matches=[mCard];
   // --- DEATHMATCH ---
   {const head=card('jk-dmhead','jkDmAll',el('span','label',t('jkDmApart')));

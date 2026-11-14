@@ -253,7 +253,7 @@ class Stats:
         for r in m.get('players',[]):
             r=dict(r);u=self.accounts.data['users'].get(str(r['name']).lower()) if r.get('account') else None
             if u:
-                t=self._totals(self._rec(u) or {});r['rank']=aac_stats.summary(t).get('rank');r['avatar']=u.get('avatar')
+                rec=self._rec(u) or {};t=self._totals(rec);r['rank']=self._legacy(aac_stats.summary(t),rec).get('rank');r['avatar']=u.get('avatar')   # rank from honor (AATracker / staff override too)
             if r.get('deaths') is not None:r['kd']=aac_stats.kd(r.get('kills',0),r.get('deaths',0))
             rows.append(r)
         order=(lambda r:(r.get('place') is None,r.get('place') or 0,-(r.get('kills') or 0))) if m.get('mode')=='ffa' else (lambda r:(r.get('score') is None,-(r.get('score') or 0),-(r.get('kills') or 0)))

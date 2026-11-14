@@ -198,7 +198,7 @@ const EXTRA={
  mapsN:{en:'Maps ({n})',pl:'Mapy ({n})'},enter_a_map_name:{en:'Enter a map name',pl:'Wpisz nazwę mapy'},noMapsYet:{en:'No maps played on tracked servers yet.',pl:'Brak map rozegranych na serwerach z Trackerem.'},
  noMapMatch:{en:'No map matches this name.',pl:'Żadna mapa nie pasuje do tej nazwy.'},details:{en:'Details',pl:'Szczegóły'},hide:{en:'Hide',pl:'Ukryj'},
  last_seen:{en:'Last seen',pl:'Ostatnio'},time_played:{en:'Time played',pl:'Czas gry'},match_history:{en:'Match history',pl:'Historia meczów'},
- filterWith:{en:'Filter matches played with...',pl:'Filtruj mecze z graczem...'},noMatchesYet:{en:'No matches tracked yet. A round enters history when at least 3 people are playing.',pl:'Brak zapisanych meczów. Runda trafia do historii, gdy grają co najmniej 3 osoby.'},
+ filterWith:{en:'Filter matches played with...',pl:'Filtruj mecze z graczem...'},jkWithShort:{en:'With',pl:'Z'},noMatchesYet:{en:'No matches tracked yet. A round enters history when at least 3 people are playing.',pl:'Brak zapisanych meczów. Runda trafia do historii, gdy grają co najmniej 3 osoby.'},
  noMatchMatch:{en:'No match with this player.',pl:'Brak meczu z tym graczem.'},server_and_map:{en:'Server and map',pl:'Serwer i mapa'},played:{en:'Played',pl:'Rozegrano'},
  kdPair:{en:'K / D',pl:'K / D'},kdr:{en:'KDR',pl:'KDR'},length:{en:'Length',pl:'Długość'},withN:{en:'With {n}',pl:'Z: {n}'},load_more_matches:{en:'Load more matches',pl:'Wczytaj więcej meczów'},
  lastTracked:{en:'Last tracked: {s}, {d}',pl:'Ostatni zapis: {s}, {d}'},playtimeDay:{en:'{h} h ({d} h/day)',pl:'{h} h ({d} h/dzień)'},
