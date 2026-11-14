@@ -3,6 +3,17 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-14 [PC2] 20:50 (VDS clock): AATracker links by the owner + name search (21 players linked now)
+
+- Owner: "Nagakiba to Nagakipa u nas" -> aatracker-names.json {our nick: AATracker nick} (7097fe9), wgraj, synced:
+  Nagakipa 1,728 kills (1,723 + 5) Honor 37 PFC.
+- Owner: "cos zle patrzysz ... Mirkob jako -=LGC=-Mirkob", "bananainpyjama powiaz": step 4 = their name search
+  (/api/players/names?query=), exactly one hit whose nick without the clan tag is ours (any case) or whose
+  nameHistory has our nick (c2955b1). Dry run for the 48 unlinked: Bananainpyjama, Mirkob, Vasyl_ (= -Vasili-, old
+  nick Vasyl_); McDonald (only McDonaldFries) not linked; 45 not on AATracker. wgraj, synced (backups in
+  /root/backup-aatsync-20261114-201056: aatracker_sync.py.v2/.v3, aac.db.before-nagakipa / before-search):
+  Bananainpyjama 1,778 Honor 100 LT, Mirkob 6,161 Honor 62 SSG, Vasyl_ 4,391 Honor 49 CPL. All servers listed.
+
 ## 2026-11-14 [PC2] 20:40 (VDS clock): AATracker sync run for everyone (owner: "synchronizuj wszystkich i juz")
 
 - 0 players; backup of aac.db (+wal) in /root/backup-aatsync-20261114-201056; game units + launcher stopped, sync as
