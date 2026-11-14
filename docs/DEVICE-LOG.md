@@ -3,6 +3,18 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-14 [PC2] 20:15 (VDS clock): AATracker sync code LIVE, sync itself OFF (owner: only on his request)
+
+- Owner: "wgraj ale nie rob synchronizacji tylko na moja prosbe". Deployed 852d374 files (stats_api, aac_stats,
+  tracker, serve-isolated, aatracker_sync, launcher tracker-ui + texts, site /tracker copies): live md5 = previous
+  commit before, = HEAD after; backup /root/backup-aatsync-20261114-201056; aac-safe-restart at 0 players, all servers
+  listed. AAC_AATRACKER_SYNC_HOURS NOT set (no background sync). Check: zibi 31 kills, Honor 84 MSG, sources None.
+- (A chown in my script failed on the site files, uid 503 from the MAC has no name on the VDS; the files were already
+  copied and kept their owner, nothing else affected.)
+- To sync on the owner's request: at 0 players stop aac-launcher, as aac `cd /opt/aac/repo/work/input-probe &&
+  python3 aatracker_sync.py` (all) or `... aatracker_sync.py zibi +JunK+` (some), then aac-safe-restart / start the
+  launcher + game units. The script prints who matched which AATracker nick.
+
 ## 2026-11-14 [PC2] 20:30: AATracker.net sync + summed stats (code + tests, NOT deployed)
 
 - Owner: "zsynchronizuj teraz wszystkie dane z aatracker.net (zibi, +Junk+ ...) ... wszystkich pobierz jak maja takie
