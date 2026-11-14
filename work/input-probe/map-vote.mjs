@@ -17,7 +17,7 @@
 // Public chat lines stay short: the original chat handler drops everything once 200 characters were sent within its
 // one-second window; aa-server paces what say() queues. tell() lines are not chat and have no such limit.
 // Input: onChat(name, text) for every chat line, onCommand(name, text) for a console command; onLevel() after a map change.
-// title(map): the name shown for a map (map-kinds.mjs voteTitle: "SF Snake Plain", "Urban Assault  [ES2]"); names typed
+// title(map): the name shown for a map (map-kinds.mjs voteTitle: "SF Snake Plain", "Bridge Crossing"); names typed
 // after votemap match the title or the file name. listTitle: the first word(s) of the list header ("Co-op maps").
 export function createMapVote({maps,currentMap,players,say,tell=null,change,log=()=>{},now=()=>Date.now(),title=null,listTitle='Maps',
  voteSeconds=60,cooldownSeconds=90,pageSize=10,minPlayers=2,maxCommands=8,commandWindowSeconds=10,setTimer=setTimeout,clearTimer=clearTimeout}){

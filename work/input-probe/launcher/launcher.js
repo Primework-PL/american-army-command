@@ -268,7 +268,7 @@ const EXTRA={
  nativeClosed:{en:'Game closed. Welcome back.',pl:'Gra zamknięta. Witaj z powrotem.'},
  nativeRunning:{en:'The game is already running.',pl:'Gra już działa.'},
  nativeNoPort:{en:'This server does not take PC game connections right now.',pl:'Ten serwer nie przyjmuje teraz połączeń z gry na PC.'},
- pcAddress:{en:'PC game',pl:'Gra na PC'},modeBorderless:{en:'Borderless',pl:'Bez ramki'},borderlessHint:{en:'Borderless: a window the size of the screen without a frame. No exclusive full screen, so minimizing, Alt+Tab and resolution changes stay clean (Windows app).',pl:'Bez ramki: okno wielkości ekranu bez ramki. Bez wyłącznego pełnego ekranu, więc minimalizowanie, Alt+Tab i zmiany rozdzielczości działają czysto (aplikacja Windows).'},kindMapvote:{en:"Core Gameplay",pl:"Klasyczna rozgrywka"},kindCoop:{en:"Team Play",pl:"Gra zespołowa"},kindFfa:{en:"Free For All",pl:"Każdy na każdego"},kindTest:{en:"Test & Development",pl:"Testy i rozwój"},srvTickHint:{en:"Server tick rate: {n} updates per second",pl:"Tickrate serwera: {n} aktualizacji na sekundę"},favorites:{en:"Favorites",pl:"Ulubione"},favAdd:{en:"Add to favorites",pl:"Dodaj do ulubionych"},favRemove:{en:"Remove from favorites",pl:"Usuń z ulubionych"},favSignIn:{en:"Sign in to save favorites",pl:"Zaloguj się, aby zapisywać ulubione"},
+ pcAddress:{en:'PC game',pl:'Gra na PC'},modeBorderless:{en:'Borderless',pl:'Bez ramki'},borderlessHint:{en:'Borderless: a window the size of the screen without a frame. No exclusive full screen, so minimizing, Alt+Tab and resolution changes stay clean (Windows app).',pl:'Bez ramki: okno wielkości ekranu bez ramki. Bez wyłącznego pełnego ekranu, więc minimalizowanie, Alt+Tab i zmiany rozdzielczości działają czysto (aplikacja Windows).'},kindMapvote:{en:"Core Gameplay",pl:"Klasyczna rozgrywka"},kindCoop:{en:"Team Play",pl:"Gra zespołowa"},kindEs2:{en:"ES2",pl:"ES2"},kindFfa:{en:"Free For All",pl:"Każdy na każdego"},kindTest:{en:"Test & Development",pl:"Testy i rozwój"},srvTickHint:{en:"Server tick rate: {n} updates per second",pl:"Tickrate serwera: {n} aktualizacji na sekundę"},favorites:{en:"Favorites",pl:"Ulubione"},favAdd:{en:"Add to favorites",pl:"Dodaj do ulubionych"},favRemove:{en:"Remove from favorites",pl:"Usuń z ulubionych"},favSignIn:{en:"Sign in to save favorites",pl:"Zaloguj się, aby zapisywać ulubione"},
  nativeFailed:{en:'The game could not start. Check the game files (Game > Game Files).',pl:'Nie udało się uruchomić gry. Sprawdź pliki gry (Game > Game Files).'},
  desktopUpdateRequired:{en:'A launcher update is required to play: install it from the update window (the app restarts by itself on Windows).',pl:'Aby grać, potrzebna jest aktualizacja launchera: zainstaluj ją z okna aktualizacji (na Windows aplikacja uruchomi się sama).'},
  forgotTitle:{en:'Forgot your password?',pl:'Nie pamiętasz hasła?'},
@@ -595,7 +595,7 @@ function renderServers(){const home=servers.find(s=>!s.demo);if(home){$('#homeSe
   if(s.password){const lk=el('span','lock');lk.innerHTML=LOCK_SVG;lk.title=t('passwordProtected');lk.setAttribute('role','img');lk.setAttribute('aria-label',t('passwordProtected'));line.appendChild(lk);}
   // tags (owner, 6 Nov 2026): ★ OFFICIAL, N TICK (the server's tick rate, /api/servers tickRate); under the name "map - mode"
   for(const [cls,k] of serverTags(s)){const tg=el('span','tag '+cls);if(cls==='tag-official'){tg.insertAdjacentHTML('beforeend',STAR_SVG);tg.title=t(k);}tg.append(el('span','tag-txt',t(k)));line.appendChild(tg);}
-  const kind={mapvote:'kindMapvote',coop:'kindCoop',ffa:'kindFfa',test:'kindTest'}[s.kind];
+  const kind={mapvote:'kindMapvote',coop:'kindCoop',es2:'kindEs2',ffa:'kindFfa',test:'kindTest'}[s.kind];
   const sub=el('span','sub smapline');sub.append(el('span','smode',s.map+(kind?' - '+t(kind):'')));
   if(s.tickRate){const tk=el('span','tag tag-tick');tk.insertAdjacentHTML('beforeend',GAUGE_SVG);tk.append(s.tickRate+' TICK');tk.title=t('srvTickHint',{n:s.tickRate});sub.appendChild(tk);}
   who.append(line,sub);
@@ -1761,7 +1761,7 @@ function stopDownloadTimer(){clearInterval(dl.timer);dl.timer=0;clearInterval(ld
 // back; between two stages it creeps towards the next one, so it keeps moving while a big file loads.
 const ld={target:0,cap:4,shown:0,timer:0,stage:'',stagePct:-1};
 function loadModeKey(srv){if(!srv)return '';if(srv.id==='training')return 'ldModeTraining';if(srv.id==='freeroam')return 'ldModeFreeRoam';
- if(srv.match||srv.kind==='match')return 'ldModeRanked';return {ffa:'ldModeDeathmatch',coop:'ldModeCoop'}[srv.kind]||(srv.address?'ldModeClassic':'');}
+ if(srv.match||srv.kind==='match')return 'ldModeRanked';return {ffa:'ldModeDeathmatch',coop:'ldModeCoop',es2:'ldModeEs2'}[srv.kind]||(srv.address?'ldModeClassic':'');}
 // key: the stage text (or '' to keep it); pct: where this stage starts; next: where the following one starts (the creep
 // stays below it). Stages never move the number back.
 function loadStage(key,pct,next){if(key&&pct>=ld.stagePct){ld.stage=key;ld.stagePct=pct;$('#progressText').textContent=t(key);}
@@ -1783,6 +1783,7 @@ Object.assign(EXTRA,{
  ldModeClassic:{en:'Classic',pl:'Classic',de:'Classic',nl:'Classic',cs:'Classic',hr:'Classic',es:'Clásico',fr:'Classique'},
  ldModeDeathmatch:{en:'Deathmatch',pl:'Deathmatch',de:'Deathmatch',nl:'Deathmatch',cs:'Deathmatch',hr:'Deathmatch',es:'Deathmatch',fr:'Deathmatch'},
  ldModeCoop:{en:'Co-op',pl:'Co-op',de:'Koop',nl:'Co-op',cs:'Kooperace',hr:'Co-op',es:'Cooperativo',fr:'Coop'},
+ ldModeEs2:{en:'ES2',pl:'ES2',de:'ES2',nl:'ES2',cs:'ES2',hr:'ES2',es:'ES2',fr:'ES2'},
  ldModeRanked:{en:'Ranked match',pl:'Mecz rankingowy',de:'Ranglistenspiel',nl:'Ranked wedstrijd',cs:'Hodnocený zápas',hr:'Rangirani meč',es:'Partida clasificatoria',fr:'Match classé'},
  ldModeTraining:{en:'Training',pl:'Trening',de:'Training',nl:'Training',cs:'Výcvik',hr:'Obuka',es:'Entrenamiento',fr:'Entraînement'},
  ldModeFreeRoam:{en:'Free roam',pl:'Swobodny spacer',de:'Freies Erkunden',nl:'Vrij rondlopen',cs:'Volný pohyb',hr:'Slobodno kretanje',es:'Exploración libre',fr:'Exploration libre'},

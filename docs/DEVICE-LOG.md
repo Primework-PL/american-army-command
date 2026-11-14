@@ -3,6 +3,21 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-14 [PC2] 11:00: Public / Coop / ES2 split per server (code + tests, NOT deployed)
+
+- Owner: "mapy ES2 i Coop mialy nie byc mieszane ... Coop to walka z botami, ES2 to ES2, Public to mapy klasyczne";
+  ES2 Border -> the ES2 server (his pick). Asked before: can people play ES2 multiplayer? Today ES2 Bridge is in the
+  Public vote with an [ES2] tag and ES2 Border on Coop; nobody has played an ES2 round yet.
+- Code: `map-kinds.mjs` kinds coop / es2 / classic (`mapKind`, `kindGroup`, `listTitle`), COOP_MAPS = SFSnakePlain,
+  Interdiction; ES2_MAPS = ES2Bridge, ES2Border; no tags. aa-server.mjs maplist header per kind ("ES2 maps").
+  tracker.py default AAC_BOT_MAPS + ES2Border (bot kills there stay out of the main stats). Launcher: kind `es2`
+  label "ES2" (server list + loading screen, 8 languages). Tests: test-map-kinds (new ES2 server vote, every map in
+  exactly one group), test-map-vote, test-tracker, test-tracker-ui, test-launcher-keys PASS.
+- Server: draft `deploy/vds/es2-server.md` (pl3.env proposal, ports to read on the VDS first, steps). WAITS for the
+  owner: "wgraj" + OK for read-only SSH to pick ports. US node needs the same later (deploy-region.sh).
+- Next (local): read the ES2 rules from the bytecode (AGP_ESSObjective, AGP_CoopESSObjective, ES2Trigger,
+  Action_ES2_SetupObjs) with the PC2 disassembler.
+
 ## 2026-11-14 [PC2] 05:30: AAO5 night: look slice v7-v19 + gameplay 1:1 from the ORIGINAL bytecode (aao5 7c06f55 .. 8045d67)
 
 - Breakthrough: `aao285-ucc.exe dis` / `dump` run natively on PC2 (no MAC needed): aao5 `tools/dis_ue2.sh`, texts in

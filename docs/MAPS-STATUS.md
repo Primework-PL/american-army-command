@@ -162,4 +162,8 @@ Findings:
   SF Hospital and SF Extraction carry their ES2 objects in the normal map file**; SF Floodgate has none here.
 - The map vote offers a server only the maps of its kind: Co-op server = the three co-op maps; every other server = the
   rest, ES2 maps tagged `[ES2]` in `maplist`.
+- **14 Nov 2026 (owner, PC2): never mixed, one server per kind** (map-kinds.mjs; live only after "wgraj", draft
+  `deploy/vds/es2-server.md`): **Coop** = SF Snake Plain, Interdiction; **ES2** = ES2 Bridge, ES2 Border (the owner put
+  ES2 Border there, its AI included); **Public / every other kind** = the classic maps (Urban Assault, SF Courtyard,
+  SF Hospital, SF Extraction stay classic although they carry ES2 objects). No `[ES2]` tags any more.
 

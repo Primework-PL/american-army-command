@@ -7,12 +7,16 @@
 //    SF Extraction and Urban Assault carry the objects in their normal file. They stay PvP maps with their own rules.
 //  - Civilians alone (District, SF Hospital SE, SF Hospital, SF Extraction, SF Refinery) do not make a co-op map.
 // The map vote (map-vote.mjs through aa-server.mjs) offers only the maps of the server's own kind.
-export const COOP_MAPS=['SFSnakePlain','Interdiction','ES2Border'];
-export const ES2_MAPS=['ES2Bridge','ES2Border','SFCourtyard','SFhospital','SFextraction','Urban_Assault'];
+// Owner, 14 Nov 2026: the kinds are NOT mixed, each has its own server: "Coop to walka z botami, ES2 to ES2, Public to
+// mapy klasyczne". So: kind 'coop' = the AI maps without ES2; kind 'es2' = the ES2 map files (ES2 Border, with its AI,
+// goes there by the owner's pick); every other kind = the classic maps. Urban Assault, SF Courtyard, SF Hospital and
+// SF Extraction carry ES2 objects inside but are classic maps and stay on Public.
+export const COOP_MAPS=['SFSnakePlain','Interdiction'];
+export const ES2_MAPS=['ES2Bridge','ES2Border'];
 // Maps that do not run on a dedicated server (census: the engine stops) or are not multiplayer maps: never offered.
 export const NOT_VOTABLE=['Recruiting_Station','ES2McKenna','Entry','Entry2'];
-// Maps a server may offer without a preload list of its own (server-control knownMaps): every co-op map and the ES2
-// maps players asked for. Their files must still be in the game root.
+// Maps a server may offer without a preload list of its own (server-control knownMaps): every co-op map and every ES2
+// map. Their files must still be in the game root.
 export const EXTRA_KNOWN=[...new Set([...COOP_MAPS,...ES2_MAPS])];
 // The names players know (the launcher's free-roam titles); other maps: the file name with spaces.
 const TITLES={Bridge:'Bridge Crossing',FLS:'FLS Assault',JRTC_Farm:'JRTC Farm Raid',Pipeline_SF:'SF Pipeline',Tunnel:'Collapsed Tunnel',
@@ -25,9 +29,14 @@ const coop=low(COOP_MAPS),es2=low(ES2_MAPS),never=low(NOT_VOTABLE),titles=new Ma
 export const isCoopMap=m=>coop.has(String(m).toLowerCase());
 export const isES2Map=m=>es2.has(String(m).toLowerCase());
 export const mapTitle=m=>titles.get(String(m).toLowerCase())||String(m).replace(/_/g,' ');
-// The maps of a list that fit a server kind: 'coop' -> only co-op maps; anything else (standard, mapvote, ffa ...) ->
-// everything but the co-op maps. Maps that cannot run are dropped for every kind.
-export function mapsForKind(maps,kind){const wantCoop=String(kind||'').toLowerCase()==='coop';
- return (maps||[]).filter(m=>typeof m==='string'&&!never.has(m.toLowerCase())&&isCoopMap(m)===wantCoop);}
-// The line a player sees in maplist: the title, with [ES2] on a PvP server (on a co-op server every map has the AI).
-export const voteTitle=(m,kind)=>mapTitle(m)+(isES2Map(m)&&String(kind||'').toLowerCase()!=='coop'?'  [ES2]':'');
+// The kind a map belongs to: 'coop', 'es2' or 'classic'.
+export const mapKind=m=>isCoopMap(m)?'coop':isES2Map(m)?'es2':'classic';
+// The map group a server kind offers: coop -> 'coop', es2 -> 'es2', anything else (standard, mapvote, ffa ...) -> 'classic'.
+export const kindGroup=kind=>{const k=String(kind||'').toLowerCase();return k==='coop'||k==='es2'?k:'classic';};
+// The maps of a list that fit a server kind (one group each, never mixed). Maps that cannot run are dropped for every kind.
+export function mapsForKind(maps,kind){const want=kindGroup(kind);
+ return (maps||[]).filter(m=>typeof m==='string'&&!never.has(m.toLowerCase())&&mapKind(m)===want);}
+// The line a player sees in maplist: the title (each server has one kind of map, so no tags).
+export const voteTitle=m=>mapTitle(m);
+// The header of maplist per server kind.
+export const listTitle=kind=>({coop:'Co-op maps',es2:'ES2 maps'})[kindGroup(kind)]||'Maps';

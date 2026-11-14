@@ -675,7 +675,8 @@ Assault, SF Courtyard / Hospital / Extraction stay classic although they carry E
 (2) aa-server list header per kind; tracker BOT_MAPS default + ES2Border (its bot kills must not count in the main
 stats); tests; (3) env file for a new ES2 server (AAC_KIND=es2, restart instead of live travel because ES2 Border is
 an AI map) + steps; deploy ONLY on the owner's "wgraj". Then (4) read the ES2 rules from bytecode (local).
-Status: started.
+Status 11:00: (1)-(3) done, tests PASS, draft deploy/vds/es2-server.md (DEVICE-LOG [PC2] 14 Nov 11:00). WAITS for the
+owner: "wgraj" (+ OK for read-only SSH to pick the ports). (4) not started.
 
 **13 Nov ~18:00 (owner): "rob poly haven i daj instrukcje" (Fab sign-in he does himself), then "musze wylaczyc komputer
 ... zapisz wszystko".** Status 18:10: look slice v2 with Poly Haven materials built, collision re-placement done, all
