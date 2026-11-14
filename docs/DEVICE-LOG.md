@@ -3,6 +3,12 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-15 [PC2] 00:25 (VDS clock): tracker recent matches (who with whom, row opens the round, filter) LIVE
+
+- 202a826 "wgraj": stats_api (honor-based rank in /api/stats/match), tracker-ui (+site copy), launcher.js, i18n; live =
+  previous before; backup /root/backup-matches-20261115-002515; safe restart at 0 players, all listed; check: match
+  6af37ed2 -> zibi MSG, CockBlock RCT. Seen on live data in headless Edge (site copy + local API proxy).
+
 ## 2026-11-15 [PC2] 00:15 (VDS clock): own ini graphics kept + Low/Medium/High one-time switch + Settings UI LIVE
 
 - 34b9b59: settings_policy.compat_files no longer resets lowered textures / D3D9 detail in the account copy (the 5 Nov
