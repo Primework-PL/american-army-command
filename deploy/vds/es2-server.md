@@ -19,12 +19,28 @@ AAC_BADGE_GROUPS=dev=1,owner=1,rank=0
 AAC_BADGE_SYNC=0
 AAC_GAME_UI=1
 AAC_LIST_ORDER=3
-# TO CHECK ON THE VDS before use (read pl1.env / pl2.env / the DM drop-in / mm*.env and the firewall):
-# AAC_CONTROL_PORT=<free control port>
-# AAC_PUBLIC_PORT_BASE=<free base; used now: 1716 Public, 1724 Deathmatch, 1728 Coop>
-# AAC_TICKRATE=<20 like Coop if ES2 Border's AI is as heavy as on Coop>
-# every other line that pl2.env has (staff auto admin, game class ...) copied as on Coop
+AAC_STAFF_AUTO_ADMIN=1
+AAC_CONTROL_PORT=18803
+# AAC_PUBLIC_PORT_BASE: see "Ports" below (owner's pick)
+# AAC_TICKRATE: Coop runs 20 because of the AI; ES2 Bridge is PvP -> start without (64) and watch ES2 Border
 ```
+
+## Read on the VDS (14 Nov 2026 10:50, read-only, owner's OK)
+
+- Units: `aac-game@pl1` (Public, control 18801, ports 1716/1717/8777), `aac-game@pl2` (Coop, 18802, 1728/1729/8783),
+  `aac-dm-preview` (Deathmatch, 18807, 1724/1725/8781); ranked mm1/mm2 env files (18811/18812, ports 1718+2N while a
+  match runs). New server = `/opt/aac/servers/pl3.env` + `systemctl enable --now aac-game@pl3` (same template unit).
+- Firewall (ufw): UDP 1716-1730 and 8777-8790 open.
+- Machine: 4 cores, 24 GB RAM (14.7 GB available), each game server ~3 GB RSS, 8-12 % CPU idle: one more fits.
+
+## Ports (native PC players)
+
+Every even game-port base in 1716-1728 is taken (native-ports.mjs): 1716 pl1, 1718 filtered (H.323), 1720 / 1722 /
+1726 ranked mm1 / mm2 / mm4, 1724 Deathmatch (and mm3), 1728 Coop. Options:
+1. **base 1730** (1730/1731, query 8784): native-ports.mjs must accept 1730, ufw `1731/udp` must be opened (1730 is
+   already open); test with UDP datagrams from outside first (1720 / 1726 lost packets on 5 Nov).
+2. browser players only (no AAC_PUBLIC_PORT_BASE, like mm5): no firewall change, PC game cannot join.
+3. take mm4's 1726: ranked matches then have one native set fewer.
 
 The Deathmatch server has `AAC_LIST_ORDER=3` today: give ES2 3 and move Deathmatch to 4, or give ES2 4.
 
