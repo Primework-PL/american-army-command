@@ -674,7 +674,7 @@ sync (not Milo, zibi, banana ...); staff review and one-click link; Discord hono
 announcement mail mentions it (+ "write to zibi"). "PRZYGOTUJ CALA INFRASTRUKTURE ZAPLANUJ ZROB RESEARCH I WDROZ".**
 Plan: research (claim.py, bugs.py shots, discord honor-claims, settings UI, admin), then claims store + API, launcher
 form, admin review (approve = live link + sync through the running backend, no restart), Discord post, tests,
-mail draft text; deploy only on "wgraj". Status: started.
+mail draft text; deploy only on "wgraj". Status 21:30: LIVE (owner "WDROZ"; DEVICE-LOG [PC2] 21:30); mail still a draft.
 
 **14 Nov ~19:45 (owner): "zsynchronizuj teraz wszystkie dane z aatracker.net np moje zibi czy +Junk+ ... wszystkich
 pobierz jak maja takie same nicki tam"; later players who put [AAO285.gg] into their AATracker nick (zibi[AAO285.gg] /

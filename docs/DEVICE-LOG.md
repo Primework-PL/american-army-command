@@ -3,6 +3,27 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-14 [PC2] 21:30 (VDS clock): Honor claim LIVE (form for unsynced accounts, admin review, Discord ticket)
+
+- Owner: "jezeli Twoje dane sie nie synchronizowaly stworz specjalny honor claim ... formularz ... screen z gry ... z poziomu
+  ich konta ... dla milo zibi banana nie dawaj takiej opcji ... napisac wiadomosc prywatna do zibi ... PRZYGOTUJ CALA
+  INFRASTRUKTURE ZAPLANUJ ZROB RESEARCH I WDROZ".
+- Research: claim.py (old admin tool for imported accounts), bugs.py (screenshot rules reused: decode_shot, 700 KB),
+  Discord tickets forum (ticket('Review')), the honor-claims forum exists for people, admin console views, the
+  launcher account menu (avatar).
+- Built (7fd74bc): honor_claims.py (only accounts without aatSync; nick or aatracker.net link + screenshot + note; one
+  open claim, 3 a day, rejected -> 24 h; Link = aatSync at once through the running backend + aatracker-names.json so
+  the 6 h sync keeps it, also after 30 Nov), GET /api/honor-claims/mine, POST /api/honor-claims, admin console
+  "Honor claims" (tabs, screenshot, "Check on AATracker", Link / Reject with a note, nav + dashboard badge, PL texts),
+  Discord staff ticket per claim (no picture, it stays on our server), launcher menu item "Honor claim" (hidden for
+  linked accounts) with the window + "Message zibi", 24 texts x 8 languages. Tests: test-honor-claims.py (new, npm
+  test), admin, bugs, staff, security, tracker-ui, launcher-keys PASS; local HTTP smoke (login, mine, submit, 409).
+- Deploy: live md5 = 852d374 before; backup /root/backup-honorclaim-20261114-212719 (before.tar + aa-mail.json);
+  0 players, launcher + games stopped ~1 min, mail DRAFT 1dbf16d68a updated (honor claim paragraph, "tell your
+  friends to register", button Open the launcher) - still NOT sent; all servers listed; /api/honor-claims/mine 401
+  without a session, module 200. Not deployed: tracker look b576a29 (strings only), map vote a8bee24, AAO285UI.u.
+- Not seen in a browser: the launcher window and the admin page (only API + syntax + tests).
+
 ## 2026-11-14 [PC2] 21:40: map vote by "yes" in the chat + countdown; game menu own-name highlight (not deployed)
 
 - Owner: "jak ktos napisze ... w chacie ... liczymy w glos ... odliczanie do dziesieciu ... No sie nie liczy, liczy sie
