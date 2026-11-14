@@ -3,6 +3,18 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-14 [PC2] 21:40 (VDS clock): tracker look + map vote "yes" countdown + game menu highlight LIVE
+
+- Owner "wgraj". Live md5 before = the previous commits (tracker-ui 7ba120f9, map-vote 666bc66e, site tracker files);
+  live package was the MAC's 82616eea (sources up to 7b4143d), so the new one differs only by a8bee24.
+- Deployed at 0 players: launcher/tracker-ui.mjs + .css, /var/www/aao285/tracker (tracker-ui.mjs, .css,
+  tracker-data.json), map-vote.mjs (backup /root/backup-ui3-20261114-213750); AAO285UI.u 26,653,132 B sha256
+  71b49734... through /root/deploy-ingame-ui.sh (backup /root/backup-ingame-ui-20261114-213750, files.json updated);
+  aac-safe-restart pl1 pl2 pl3 dm-preview + devbots. All listed after ~1 min, each "Game class is 'AAOGame'", no
+  critical / mismatch lines.
+- Not seen in game yet: F1 own row, Weapon class rank + flag, the chat countdown. US node (us1..) still old code /
+  package (deploy-region.sh from the MAC).
+
 ## 2026-11-14 [PC2] 21:30 (VDS clock): Honor claim LIVE (form for unsynced accounts, admin review, Discord ticket)
 
 - Owner: "jezeli Twoje dane sie nie synchronizowaly stworz specjalny honor claim ... formularz ... screen z gry ... z poziomu
