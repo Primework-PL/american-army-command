@@ -668,6 +668,12 @@ live: resolution in the launcher, or Borderless mode.
 
 ## PC2
 
+**14 Nov ~22:30 (owner): resolution + refresh rate + FPS from the launcher, forced into ArmyOps.ini: detect the monitor's
+Hz (144 / 240 ...) and set DesiredRefreshRate / frame rate limits to match, the player may pick lower / higher; FPS cap =
+Hz by default; research the ini keys (2.8.5 files, bytecode) and what AA 2.5 forums say (stamina vs frame rate).**
+Plan: research first (repo game-ini code, the original ini / engine, web), then launcher UI + ini writer + tests;
+deploy only on "wgraj". Status: started.
+
 **14 Nov ~21:50 (owner): honor claim for players whose AATracker data did not sync: a form in their own account
 (profile settings / avatar menu) with the AATracker nick + a screenshot from the game, only for accounts without a
 sync (not Milo, zibi, banana ...); staff review and one-click link; Discord honor-claim like the existing one; the
