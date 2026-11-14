@@ -3,6 +3,20 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-14 [PC2] 21:15 (VDS clock): auto sync live, Discord webhook avatars, mail DRAFT, tracker look (not deployed)
+
+- wgraj: aatracker_sync fcc2069 (open matching until 30 Nov, then [AAO285.gg] only; old links kept),
+  AAC_AATRACKER_SYNC_HOURS=6 appended to /etc/aac/tracker.env (backup tracker.env.bak), safe restart at 0 players.
+  First background run 21:01: 21 of 67 accounts found.
+- Owner: "wszedzie ten sam avatar co na discord ... bez avatarow jest APP announcements": all 8 webhooks (announcements,
+  changelog, status, ranked, anticheat, clans, bugs, staff) PATCHed with the bot's AAO285 avatar (no message sent);
+  discord_setup.py sets it on new webhooks (bd5173a). Old messages keep the default picture (Discord stores it per message).
+- Owner: "maila tez rozeslij ... daj do zatwierdzenia", "tylko w eng": campaign DRAFT 1dbf16d68a "Your AATracker stats are
+  now on AAO285.gg" (English, 20 recipients, Discord #announcements on send) created with the launcher stopped ~1 min
+  at 0 players (backup aa-mail.json.bak). NOT sent: the owner approves it in admin Mail -> Campaigns -> Send.
+- Owner on the jacket: AATracker info discreet -> a small fold "Includes AATracker.net stats" with kills, deaths, K/D
+  (no score); time played in whole hours (minutes only under 1 h); podium score short 970k / 1.25M (b576a29). Waits for wgraj.
+
 ## 2026-11-14 [PC2] 20:50 (VDS clock): AATracker links by the owner + name search (21 players linked now)
 
 - Owner: "Nagakiba to Nagakipa u nas" -> aatracker-names.json {our nick: AATracker nick} (7097fe9), wgraj, synced:
