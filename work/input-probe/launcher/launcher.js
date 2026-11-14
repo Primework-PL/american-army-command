@@ -12,6 +12,7 @@ import {initKillFeed} from './kill-feed-ui.mjs';
 import {initVoice,listMicrophones} from './voice.mjs';
 import {initMenuMusic} from './menu-music.mjs';
 import {DEFAULT_PTT,keyOr,keyLabel,vkOf,engineName,gameBinding,fromKeyEvent,fromMouseEvent} from './pttkey.mjs';
+import {renderKeybinds,pruneToIni,parseInput} from './keybinds.mjs';
 import {initMatchmaking} from './matchmaking.mjs';
 import {initMobileApp} from './mobile-app.mjs';
 import {initOfflineFiles} from './offline-files.mjs';
@@ -1077,7 +1078,7 @@ const aspectOf=v=>{const [w,h]=String(v).split('x').map(Number);if(!(w>0&&h>0))r
 const resLabel=v=>{const [w,h]=String(v).split('x');return (w+' × '+h).padEnd(12,'\u00a0')+'·\u00a0'+aspectOf(v);};   // the select uses a fixed-width face (.res-select) so the ratios line up
 function resolutionOpts(){const own=screenRes();
  return [['auto','Auto · '+resLabel(autoRes())],...(own&&fitsFHD(own)&&!RESOLUTIONS.includes(own)?[[own,resLabel(own)]]:[]),...RESOLUTIONS.map(v=>[v,resLabel(v)]),['ini','from_armyops_ini']];}
-const DEFAULTS={hudOpacity:1,hudAmmo:true,hudWeapon:true,hudGrenades:true,hudHealth:true,hudMedical:true,hudCompass:true,hudRadar:true,hudTimer:true,hudObjectives:true,renderer:'auto',refreshRate:'auto',nativeFps:'auto',resolution:'auto',displayMode:'auto',fpsLimit:'auto',textureQuality:'high',brightness:1,contrast:1,gamma:1,
+const DEFAULTS={hudOpacity:1,hudAmmo:true,hudWeapon:true,hudGrenades:true,hudHealth:true,hudMedical:true,hudCompass:true,hudRadar:true,hudTimer:true,hudObjectives:true,renderer:'auto',refreshRate:'auto',nativeFps:'auto',keyBinds:{},resolution:'auto',displayMode:'auto',fpsLimit:'auto',textureQuality:'high',brightness:1,contrast:1,gamma:1,
  audioDevice:'',soundSystem:'new',soundOutput:'headphones',speakerLayout:'stereo',sampleRate:'auto',audioLatency:'balanced',masterVolume:1,effectsVolume:1,musicVolume:1,muteInBackground:true,voiceMode:'off',voiceMic:'',voiceKey:DEFAULT_PTT,
  mouseSensitivity:3,invertMouse:false,rawMouse:true,lockKeys:true,serverRefresh:'1',fpsBar:true,fpsOverlay:true,menuSkin:'original',networkSpeed:'standard',
  graphicsPreset:'balanced',renderScale:0.7,mobileSetup:false};
@@ -1120,7 +1121,7 @@ const NATIVE_SET=!!(typeof DESKTOP!=='undefined'&&DESKTOP&&DESKTOP.native);
 // Settings as the way back when the new sound makes trouble on some computer.
 const SOUND_SWITCH=NATIVE_SET&&!!DESKTOP.soundSwitch;
 Object.assign(EXTRA,{soundSystemLabel:{en:"Sound system",pl:"System dźwięku"},soundSystemHint:{en:"New: positions, 3D sound for headphones and muffling behind walls are computed by the game itself, the same on every sound card. Classic: the game's original sound library, for players who prefer the old sound, for example with Creative X-Fi or Audigy cards. Used at the next game start.",pl:"Nowy: pozycje dźwięków, dźwięk 3D na słuchawki i tłumienie zza ściany liczy sama gra, tak samo na każdej karcie dźwiękowej. Classic: oryginalna biblioteka dźwięku gry, dla graczy, którzy wolą stary dźwięk, na przykład z kartami Creative X-Fi lub Audigy. Działa od następnego uruchomienia gry."},soundClassic:{en:"Classic",pl:"Classic"},soundNew:{en:"New (recommended)",pl:"Nowy (zalecany)"},soundOutLabel:{en:"Sound output",pl:"Wyjście dźwięku"},soundOutHint:{en:"For the New sound system. Headphones: 3D sound made for headphones. Speakers: plain stereo.",pl:"Dla Nowego systemu dźwięku. Słuchawki: dźwięk 3D przygotowany pod słuchawki. Głośniki: zwykłe stereo."},soundPhones:{en:"Headphones",pl:"Słuchawki"},soundSpeakers:{en:"Speakers",pl:"Głośniki"}});
-Object.assign(EXTRA,{qCustom:{en:'Custom',pl:'Custom'},iniApplied:{en:'Settings taken from your ini files',pl:'Ustawienia przejęte z Twoich plików ini'},iniFindPh:{en:'Find',pl:'Szukaj'},iniReplacePh:{en:'Replace with',pl:'Zamień na'},iniReplace:{en:'Replace',pl:'Zamień'},iniReplaceAll:{en:'All',pl:'Wszystkie'},iniReplaced:{en:'Replaced',pl:'Zamieniono'},iniFindNext:{en:'Next (Enter, F3)',pl:'Następny (Enter, F3)'},iniFindPrev:{en:'Previous (Shift+Enter)',pl:'Poprzedni (Shift+Enter)'},
+Object.assign(EXTRA,{kbH:{en:'Keys',pl:'Klawisze'},kbTitle:{en:'Game keys',pl:'Klawisze w grze'},kbHint:{en:'Click an action, then press a key or a mouse button. Esc cancels, Delete clears. Written into the game\'s User.ini at the next start.',pl:'Kliknij czynność, potem wciśnij klawisz albo przycisk myszy. Esc anuluje, Delete czyści. Zapisywane w User.ini gry przy następnym starcie.'},kbClick:{en:'Click and press a key',pl:'Kliknij i wciśnij klawisz'},kbReset:{en:'Game defaults',pl:'Domyślne gry'},kbNote:{en:'Keys changed in the game\'s own menu come back here after the game.',pl:'Klawisze zmienione w menu gry wrócą tu po wyjściu z gry.'},qCustom:{en:'Custom',pl:'Custom'},iniApplied:{en:'Settings taken from your ini files',pl:'Ustawienia przejęte z Twoich plików ini'},iniFindPh:{en:'Find',pl:'Szukaj'},iniReplacePh:{en:'Replace with',pl:'Zamień na'},iniReplace:{en:'Replace',pl:'Zamień'},iniReplaceAll:{en:'All',pl:'Wszystkie'},iniReplaced:{en:'Replaced',pl:'Zamieniono'},iniFindNext:{en:'Next (Enter, F3)',pl:'Następny (Enter, F3)'},iniFindPrev:{en:'Previous (Shift+Enter)',pl:'Poprzedni (Shift+Enter)'},
  refreshRateLabel:{en:'Refresh rate (Hz)',pl:'Odświeżanie (Hz)'},refreshRateHint:{en:'Monitor: the game asks for your screen\'s own refresh rate in full screen. "Keep my ArmyOps.ini" changes nothing.',pl:'Monitor: gra prosi o odświeżanie Twojego ekranu na pełnym ekranie. „Zostaw mój ArmyOps.ini” niczego nie zmienia.'},
  hzMonitor:{en:'Monitor',pl:'Monitor'},hzKeepIni:{en:'Keep my ArmyOps.ini',pl:'Zostaw mój ArmyOps.ini'},hzOriginal:{en:'Mine before the launcher ({v})',pl:'Moje sprzed launchera ({v})'},hzGame:{en:'Game default ({v})',pl:'Domyślne gry ({v})'},
  nativeFpsLabel:{en:'Frame limit (FPS)',pl:'Limit klatek (FPS)'},nativeFpsHint:{en:'Most frames the game draws online (MaxClientFrameRate). "As refresh rate" matches your Hz: 144 Hz = 144 FPS. The original game stops at 90.',pl:'Ile najwięcej klatek gra rysuje online (MaxClientFrameRate). „Jak odświeżanie” = tyle co Hz: 144 Hz = 144 FPS. Oryginalna gra zatrzymuje się na 90.'},fpsMatchHz:{en:'As refresh rate',pl:'Jak odświeżanie'},refreshAuto:{en:'Auto (as in ArmyOps.ini)',pl:'Auto (jak w ArmyOps.ini)'},
@@ -1174,6 +1175,8 @@ const SETTINGS_TABS=[
    {k:'invertMouse',type:'check',label:'invert_y_axis',hint:'moving_the_mouse_up_looks_down'},
    {k:'rawMouse',web:true,type:'check',label:'raw_mouse_input',hint:'skips_system_mouse_acceleration_so_aim_is_more_p',chrome:true},
    {k:'lockKeys',web:true,type:'check',label:'lock_browser_shortcuts',hint:'in_fullscreen_ctrl_w_ctrl_t_and_similar_shortcut',chrome:true}]},
+  // key bindings of the original game (keybinds.mjs, owner 15 Nov 2026), in the Windows app
+  ...(NATIVE_SET?[{h:'kbH',rows:[{k:'keyBinds',type:'keybinds',label:'kbTitle',hint:'kbHint'}]}]:[]),
   ...(wantsTouchControls()||MOBILE?[{h:'tcTouchH',rows:[{k:'touchLayoutEdit',type:'action',label:'tcEditLayout',hint:'tcTouchRowHint',btn:'tcEditBtn',run:()=>openTouchEditor()},
    // Look / aim / gyro speed live in the touch layout (touchLayout.opts), the same values as in the HUD editor.
    {k:'touchLook',mob:true,type:'range',label:'tcLookSens',hint:'tcLookHint',min:.2,max:3,step:.05,fmt:fix(2)},
@@ -1200,7 +1203,7 @@ const SETTINGS_TABS=[
   {h:'network',rows:[
    {k:'networkSpeed',type:'seg',label:'network_speed',hint:'high_sends_more_updates_per_second_pick_it_on_a_',opts:[['standard','Standard'],['high','high']],note:v=>'ConfiguredInternetSpeed='+(v==='high'?32768:20000)}]}]},
  {id:'ini',label:'ini_files'},{id:'files',label:'game_files'}];
-const ROW_BY_KEY={};
+const ROW_BY_KEY={};const KB_UI={};
 function i18nEl(tag,cls,key){const e=el(tag,cls,t(key));e.dataset.i18n=key;return e;}
 function buildSettings(){const nav=$('#settingsNav'),panels=$('#settingsPanels');
  // Phones: only the rows in MOBILE_KEYS (and the tabs that keep any); rows marked mob exist only there.
@@ -1223,6 +1226,8 @@ function buildSettings(){const nav=$('#settingsNav'),panels=$('#settingsPanels')
     else if(r.type==='check'){const l=el('label','check'),i=el('input'),s=el('span');i.type='checkbox';i.id=r.k;i.setAttribute('aria-label',t(r.label));i.onchange=()=>{s.textContent=t(i.checked?'on':'off');};l.append(i,s);c.appendChild(l);}
     else if(r.type==='info'){const v=el('span','set-value');v.id=r.k;c.appendChild(v);}
     else if(r.type==='action'){const b=i18nEl('button','btn btn-outline',r.btn);b.type='button';b.id=r.k;b.onclick=r.run;c.appendChild(b);}
+    else if(r.type==='keybinds'){const d=el('div','kb-box');d.id=r.k;d.dataset.v='{}';c.appendChild(d);row.classList.add('kb-row-set');
+     KB_UI[r.k]=renderKeybinds(d,{t,lang:()=>lang,getUserIni:()=>iniDraft['User.ini']||localSettings().ini?.['User.ini']||'',get:()=>JSON.parse(d.dataset.v||'{}'),set:o=>{d.dataset.v=JSON.stringify(o);}});}
     else if(r.type==='key'){const b=el('button','btn btn-outline keycap');b.type='button';b.id=r.k;b.onclick=()=>captureKey(r.k);c.appendChild(b);const n=el('p','set-note');n.id=r.k+'Note';c.appendChild(n);}
     row.append(text,c);box.appendChild(row);}
    panel.appendChild(box);}
@@ -1230,6 +1235,7 @@ function buildSettings(){const nav=$('#settingsNav'),panels=$('#settingsPanels')
  if((CAN_SINK&&!NATIVE_SET)&&$('#audioDevice')){$('#audioDevice').onchange=()=>probeAudioDevice();$('#audioTest').onclick=testSound;$('#audioAllow').onclick=allowDeviceList;}}
 function getField(k){const e=$('#'+k),r=ROW_BY_KEY[k];if(!e)return localSettings()[k]??DEFAULTS[k];/* rows hidden here (Windows app) keep their value */if(r.type==='seg')return e.querySelector('[aria-pressed="true"]')?.dataset.v??DEFAULTS[k];
  if(r.type==='key')return keyOr(e.dataset.v);
+ if(r.type==='keybinds'){try{return JSON.parse(e.dataset.v||'{}');}catch{return {};}}
  if(r.type==='check')return e.checked;if(r.type==='range')return Number(e.value);return e.value;}
 // Key capture: the button waits for the next key or mouse button (not the left one: it fires); Esc cancels. What the
 // original game also does with that key is shown under it (the account's User.ini, else the 2.8.5 defaults).
@@ -1244,6 +1250,7 @@ function captureKey(k){const e=$('#'+k);if(!e)return;keyCapture?.();e.classList.
  setTimeout(()=>{if(!e.classList.contains('wait'))return;document.addEventListener('keydown',kd,true);document.addEventListener('mousedown',md,true);document.addEventListener('contextmenu',cm,true);keyCapture=()=>done();},0);}
 function setField(k,v){const e=$('#'+k),r=ROW_BY_KEY[k];if(!e||!r)return;
  if(r.type==='key')return showKey(k,v);
+ if(r.type==='keybinds'){e.dataset.v=JSON.stringify(v&&typeof v==='object'?v:{});KB_UI[k]?.paint();return;}
  if(r.type==='seg'){const btns=[...e.querySelectorAll('button')];if(!btns.some(b=>b.dataset.v===v&&!b.disabled))v=DEFAULTS[k];btns.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===v)));if(r.note)$('#'+k+'Note').textContent=r.note(v);}
  else if(r.type==='check'){e.checked=!!v;e.onchange();}
  else if(r.type==='range'){e.value=v;e.oninput();}
@@ -1664,7 +1671,8 @@ function settingsFromPastedIni(armyops,user){const out={},A=String(armyops||''),
   const inv=bool(U,'Engine.PlayerInput','bInvertMouse');if(inv!=null)out.invertMouse=inv;
   const sp=num(U,'Engine.Player','ConfiguredInternetSpeed');if(sp!=null)out.networkSpeed=sp>=32768?'high':'standard';
   const op=num(U,'Engine.HUD','HudOpacity');if(op!=null)out.hudOpacity=r2(cl(op/255,.3,1));
-  for(const [k,keys] of HUD_KEYS){const v=bool(U,'Engine.PlayerController',keys[0]);if(v!=null)out[k]=!v;}}
+  for(const [k,keys] of HUD_KEYS){const v=bool(U,'Engine.PlayerController',keys[0]);if(v!=null)out[k]=!v;}
+  if(parseInput(U))out.keyBinds={};}   // the file's own key bindings win
  return out;}
 // Low / Medium / High in the launcher = one global switch for the game's detailed graphics options (owner, 15 Nov 2026:
 // "w grze sa bardziej rozwiniete ustawienia ... niech ini bedzie czytane ... a low, medium, high to musi powodowac
@@ -1718,6 +1726,8 @@ function nativeSettings(s){const D=DEFAULTS,set=[],A='ArmyOps.ini',U='User.ini',
  // always: the 2.8.5 default 9636 bytes/s made movement choppy on busy servers (owner, 5 Nov 2026); servers allow 20000
  push(U,'Engine.Player','ConfiguredInternetSpeed',s.networkSpeed==='high'?'32768':'20000');
  for(const [k,keys] of HUD_KEYS)for(const key of keys)push(U,'Engine.PlayerController',key,(s[k]??D[k])?'False':'True');
+ // key bindings changed in the launcher (keybinds.mjs): only those rows; the rest of [Engine.Input] stays the player's
+ for(const [k,v] of Object.entries(s.keyBinds||{}))if(/^\w{1,32}$/.test(k)&&/^\w{0,40}$/.test(String(v)))push(U,'Engine.Input',k,v);
  push(U,'Engine.HUD','HudOpacity',hudAlpha(s));push(U,'Engine.HUD','bHideHUD','False');
  for(const [sec,k,v] of voiceIni(s,s.ini?.['User.ini']))push(U,sec,k,v);push(A,'ALAudio.ALAudioSubsystem','UseVoIP','False');
  // push-to-talk key for the helper (aao285-run.exe --ptt <virtual key>), only in push-to-talk mode
@@ -1747,6 +1757,8 @@ function settingsFromIni(files,s){const D=DEFAULTS,out={},A=files['ArmyOps.ini']
  if(b>=0&&b<=1&&!near(b,Math.min(1,0.8*(s.brightness??1))))out.brightness=Math.round(b/0.8*100)/100;
  if(c>=0&&c<=1&&!near(c,Math.min(1,0.7*(s.contrast??1))))out.contrast=Math.round(c/0.7*100)/100;
  if(ga>=0.5&&ga<=2.5&&!near(ga,Number(s.gamma??1)))out.gamma=Math.round(ga*100)/100;
+ // key bindings changed in the game's menu since: the launcher's older change for that key is dropped
+ {const kb=s.keyBinds||{};if(Object.keys(kb).length){const p=pruneToIni(U,kb);if(Object.keys(p).length!==Object.keys(kb).length)out.keyBinds=p;}}
  // texture levels set in the game's own menu (owner, 15 Nov 2026: game and launcher in step): not the launcher's level -> Custom
  {const want=QUALITY_INI[s.textureQuality]?.tex,lv=QUALITY_TEX.slice(1,5).map(k=>iniKey(A,W,k)).filter(Boolean);
   if(want&&lv.length&&lv.some(v=>v.toLowerCase()!==want.toLowerCase()))out.textureQuality='custom';}

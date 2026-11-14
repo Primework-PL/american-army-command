@@ -2074,5 +2074,11 @@
 "iniFindPrev":"Prethodno (Shift+Enter)",
 "iniApplied":"Postavke preuzete iz tvojih ini datoteka",
 "jkWithShort":"S",
-"qCustom":"Custom"
+"qCustom":"Custom",
+"kbH":"Tipke",
+"kbTitle":"Tipke u igri",
+"kbHint":"Klikni radnju pa pritisni tipku ili tipku miša. Esc odustaje, Delete briše. Upisuje se u User.ini igre pri sljedećem pokretanju.",
+"kbClick":"Klikni i pritisni tipku",
+"kbReset":"Zadano u igri",
+"kbNote":"Tipke promijenjene u izborniku igre vraćaju se ovdje nakon igre."
 }

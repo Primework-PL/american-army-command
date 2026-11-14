@@ -2074,5 +2074,11 @@
 "iniFindPrev":"Précédent (Maj+Entrée)",
 "iniApplied":"Réglages repris de tes fichiers ini",
 "jkWithShort":"Avec",
-"qCustom":"Custom"
+"qCustom":"Custom",
+"kbH":"Touches",
+"kbTitle":"Touches du jeu",
+"kbHint":"Clique sur une action puis appuie sur une touche ou un bouton de souris. Échap annule, Suppr efface. Écrit dans le User.ini du jeu au prochain lancement.",
+"kbClick":"Clique et appuie sur une touche",
+"kbReset":"Par défaut du jeu",
+"kbNote":"Les touches changées dans le menu du jeu reviennent ici après la partie."
 }

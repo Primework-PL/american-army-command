@@ -2074,5 +2074,11 @@
 "iniFindPrev":"Vorige (Shift+Enter)",
 "iniApplied":"Instellingen overgenomen uit je ini-bestanden",
 "jkWithShort":"Met",
-"qCustom":"Custom"
+"qCustom":"Custom",
+"kbH":"Toetsen",
+"kbTitle":"Toetsen in de game",
+"kbHint":"Klik op een actie en druk een toets of muisknop. Esc annuleert, Delete wist. Wordt bij de volgende start in de User.ini van de game geschreven.",
+"kbClick":"Klik en druk een toets",
+"kbReset":"Standaard van de game",
+"kbNote":"Toetsen die in het gamemenu zijn gewijzigd komen na de game hier terug."
 }

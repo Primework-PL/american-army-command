@@ -2074,5 +2074,11 @@
 "iniFindPrev":"Předchozí (Shift+Enter)",
 "iniApplied":"Nastavení převzato z tvých souborů ini",
 "jkWithShort":"S",
-"qCustom":"Custom"
+"qCustom":"Custom",
+"kbH":"Klávesy",
+"kbTitle":"Klávesy ve hře",
+"kbHint":"Klikni na akci a stiskni klávesu nebo tlačítko myši. Esc zruší, Delete vymaže. Zapíše se do User.ini hry při dalším spuštění.",
+"kbClick":"Klikni a stiskni klávesu",
+"kbReset":"Výchozí hry",
+"kbNote":"Klávesy změněné v menu hry se sem vrátí po skončení hry."
 }

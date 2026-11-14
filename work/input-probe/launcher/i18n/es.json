@@ -2074,5 +2074,11 @@
 "iniFindPrev":"Anterior (Mayús+Enter)",
 "iniApplied":"Ajustes tomados de tus archivos ini",
 "jkWithShort":"Con",
-"qCustom":"Custom"
+"qCustom":"Custom",
+"kbH":"Teclas",
+"kbTitle":"Teclas del juego",
+"kbHint":"Haz clic en una acción y pulsa una tecla o botón del ratón. Esc cancela, Supr borra. Se escribe en el User.ini del juego al próximo inicio.",
+"kbClick":"Haz clic y pulsa una tecla",
+"kbReset":"Por defecto del juego",
+"kbNote":"Las teclas cambiadas en el menú del juego vuelven aquí al salir."
 }

@@ -1772,3 +1772,14 @@ select.input:hover,select.input:focus{background-image:url("data:image/svg+xml,%
 select.input option{background:#14161a;color:var(--aac-text)}
 .set-control .seg{width:100%}
 .set-control .seg button{flex:1 1 0;min-width:0;padding:0 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* game key bindings (keybinds.mjs, owner 15 Nov 2026): the row spans the panel, actions in two columns */
+.kb-row-set{grid-template-columns:1fr!important;display:grid}
+.kb-box{display:flex;flex-direction:column;gap:12px}
+.kb-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 18px}
+@media (max-width:900px){.kb-grid{grid-template-columns:1fr}}
+.kb-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 10px;border-radius:8px;background:rgba(255,255,255,.035)}
+.kb-name{font-size:14px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kb-key{min-width:110px;height:34px;padding:0 12px;font:13px var(--aac-font-data);flex:0 0 auto}
+.kb-key.wait{border-color:var(--aac-gold);color:var(--aac-gold-text,#e0b84f)}
+.kb-foot{display:flex;align-items:center;gap:14px;flex-wrap:wrap}

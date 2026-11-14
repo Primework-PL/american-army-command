@@ -492,6 +492,10 @@ class Accounts:
     # Opaque per-site device id from the browser (AudioContext.setSinkId); empty means the system default.
     if not isinstance(v,str) or len(v)>256 or not re.match(r'^[A-Za-z0-9+/=_\-]*$',v):raise AccountError(400,'Nieprawidłowe urządzenie audio')
     merged[k]=v
+   elif k=='keyBinds':
+    # game key bindings changed in the launcher (launcher/keybinds.mjs): {User.ini [Engine.Input] key: command or ''}
+    if not isinstance(v,dict) or len(v)>200 or any(not isinstance(kk,str) or not re.match(r'^\w{1,32}$',kk) or not isinstance(vv,str) or not re.match(r'^\w{0,40}$',vv) for kk,vv in v.items()):raise AccountError(400,'Nieprawidłowe klawisze')
+    merged[k]=dict(v)
    elif k=='iniSeen':
     # which ini files the launcher's fields were last taken from (launcher.js iniHash): a short base-36 hash
     if not isinstance(v,str) or not re.match(r'^[a-z0-9]{1,16}$',v):raise AccountError(400,'Nieprawidłowa wartość '+k)

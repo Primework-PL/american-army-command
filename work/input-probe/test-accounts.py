@@ -141,3 +141,7 @@ _t=_t[0] if isinstance(_t,tuple) else (_t.get('token') if isinstance(_t,dict) el
 for _k,_v in (('refreshRate','ini'),('refreshRate','360'),('refreshRate','90'),('refreshRate','orig'),('refreshRate','game'),('nativeFps','auto'),('nativeFps','360'),('nativeFps','ini'),('textureQuality','custom'),('iniSeen','1x9az')):
   assert _a.update_settings(_t,{_k:_v})[_k]==_v,(_k,_v)
 print('PASS launcher Hz / FPS / Custom settings accepted')
+assert _a.update_settings(_t,{'keyBinds':{'E':'','R':'LeanRight','UnknownC1':'SupportedFire'}})['keyBinds']['R']=='LeanRight'
+try:_a.update_settings(_t,{'keyBinds':{'E':'set Engine.Foo 1'}});raise SystemExit('bad keyBinds accepted')
+except Exception as e:assert getattr(e,'status',None)==400,e
+print('PASS keyBinds stored, odd values refused')
