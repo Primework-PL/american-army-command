@@ -2032,5 +2032,6 @@
 "ldActors":"Postavljanje vojnika i objekata",
 "ldView":"Priprema prikaza",
 "ldTextures":"Učitavanje tekstura i modela",
-"ldReady":"Spremno"
+"ldReady":"Spremno",
+"jkSrcNote":"Statistika uključuje AATracker.net ({n}, sinkronizirano {d}) + naš AAO285.gg tracker"
 }

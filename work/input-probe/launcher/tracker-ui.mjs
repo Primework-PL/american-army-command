@@ -38,7 +38,7 @@ export const COMMENT_KEYS=['cmTitle','cmEmpty','cmPlaceholder','cmSend','cmDelet
 // Tabbed jacket (5 Nov 2026): tabs, public / matchmaking cards, medal book, map medals, friends.
 export const JACKET_KEYS=['back','jkNoRankedYet','jkTabDM','jkDmNone','jkDmWins','jkPodiums','jkBestMatch','jkKillsMatch','jkPlace','jkDmRecent','jkDmMaps','jkDmAll','jkHsRate','jkDmApart','jkInTracker','jkTimePlayed','jkHonorProg','jkHonorMax','jkTabOverview','jkTabStats','jkTabMatches','jkTabMedals','jkTabMaps','jkTabFriends','jkPublic','jkMM','jkMMNone','jkPlacementLeft',
  'jkRecent','jkFullHistory','jkRankedMatches','jkEarned','jkNextTier','jkComplete','jkMapMedals','jkMapRounds','jkNoFriends','jkLast','jkPeak','jkMedalsCount',
- 'jkRounds','jkHours','jkTrackerPos','jkWin','jkLoss','jkDraw','jkModeLevel','jkMoreSoon',
+ 'jkRounds','jkHours','jkSrcNote','jkTrackerPos','jkWin','jkLoss','jkDraw','jkModeLevel','jkMoreSoon',
  'jkHeadshots','jkGrenadeKills','jkBestRound','jkMultiRounds','jkObjectives','jkWins','jkCatAll','jkCatCombat','jkCatObjectives','jkCatCareer','jkMapStars',
  'md_multiKill','mdd_multiKill','md_headhunter','mdd_headhunter','md_grenadier','mdd_grenadier','md_objective','mdd_objective','md_winner','mdd_winner',
  'jkType','jkResult','jkPublicShort','jkRoundsMatches','jkWinRate','jkHsPct','jkTracked','jkLast5','jkLatestMedals','jkAllMedals','jkK3','jkK5','jkK10','jkKillsHour','jkMedalsOf','jkMapMaster','jkClan','jkScoreHour',
@@ -485,7 +485,13 @@ export function createTrackerUI(ctx){
   const left=el('div','jk-col');left.append(clanCard,...side.children);
   const rightC=el('div','jk-col');rightC.append(recent,commentsPanel(p.name,panel));
   const grid=el('div','jk-grid');grid.append(left,rightC);
-  const views={overview:[tilesO,split,grid]};
+  // Where the numbers come from (owner, 14 Nov 2026): AATracker.net profile (aatracker_sync.py) summed with our tracker
+  let srcEl=null;const src=p.sources;
+  if(src&&src.aatracker){srcEl=el('div','jk-src');const a=src.aatracker,lnk=el('a','jk-src-note',t('jkSrcNote',{n:a.name||'',d:a.syncedAt?new Date(a.syncedAt*1000).toLocaleDateString(loc()):'-'}));
+   if(a.url){lnk.href=a.url;lnk.target='_blank';lnk.rel='noopener noreferrer';}
+   const row=(lbl,x)=>{const r=el('div','jk-src-row');r.append(el('b','',lbl),el('span','mono',nf(x.kills||0)+' '+t('kills').toLowerCase()+' · '+nf(x.deaths||0)+' '+t('deaths').toLowerCase()+' · '+nf(x.score||0)+' '+t('score').toLowerCase()+' · '+hm(x.seconds||0)));return r;};
+   srcEl.append(lnk,row('AATracker.net',a),row('AAO285.gg',src.aao285||{}));}
+  const views={overview:[tilesO,...(srcEl?[srcEl]:[]),split,grid]};
   // --- STATS ---
   const ctiles=el('div','jk-tiles');ctiles.append(tile6(fmtN(s.kills),'kills','var(--aac-online)'),tile6(fmtN(s.deaths),'deaths','var(--aac-error-text)'),tile6(fmtN(s.score),'score','var(--aac-gold-text)'),
    tile6(fmtN(cb.bestRound),'jkBestRound'),tile6(fmtN(cb.headshots),'jkHeadshots'),tile6(fmtN(cb.grenadeKills),'jkGrenadeKills'));

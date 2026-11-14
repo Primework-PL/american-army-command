@@ -104,7 +104,7 @@ class Tracker:
                 if rec.get('legacy') and not getattr(self.stats,'legacy',False):
                     # Imported AATracker history is not counted: the first real round starts a fresh record (the old one
                     # is kept under 'aatracker' in case the owner ever turns AAC_AATRACKER_LEGACY back on).
-                    rec=self.stats.data['players'][pid]={'aatracker':rec}
+                    rec=self.stats.data['players'][pid]={'aatracker':rec,**{k:rec[k] for k in ('aatSync','honorOverride') if rec.get(k)}}
                 if ffa:
                     g={k:v for k,v in gain.items() if k not in ('kills','deaths','wins','ffaKills','ffaDeaths')}
                     if gain:g['kills']=gain.get('ffaKills',0);g['deaths']=gain.get('ffaDeaths',0)

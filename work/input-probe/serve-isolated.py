@@ -81,6 +81,9 @@ DMS=DirectMessages(str(DATA/'aa-dm.json'));ADMIN.dm=DMS
 GIFS=Gifs()
 # Clans (clans.py, aa-clans.json); their stats are the members' tracked stats summed by stats_api/clan_tracker.
 CLANS=Clans(DATA/'aa-clans.json',ACCOUNTS);STATS.attach_clans(CLANS);ADMIN.clans=CLANS
+# AATracker.net sync (aatracker_sync.py, owner 14 Nov 2026): our players' AATracker numbers summed with ours, every N hours
+if float(os.environ.get('AAC_AATRACKER_SYNC_HOURS','0') or 0)>0:
+    import aatracker_sync;aatracker_sync.start_background(ACCOUNTS,STATS,float(os.environ['AAC_AATRACKER_SYNC_HOURS']),log=lambda m:print(m,flush=True))
 # Bug reports (bugs.py, aa-bugs.json + bug-shots/): players and guests send, staff triage in play, admins in the console.
 BUGS=Bugs(DATA/'aa-bugs.json');ADMIN.bugs=BUGS
 # Suggestions (suggestions.py, aa-suggestions.json): "Suggest a change" on the launcher's right edge, votes, staff answers.

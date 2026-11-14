@@ -2032,5 +2032,6 @@
 "ldActors":"Soldaten und Objekte werden platziert",
 "ldView":"Ansicht wird vorbereitet",
 "ldTextures":"Texturen und Modelle werden geladen",
-"ldReady":"Bereit"
+"ldReady":"Bereit",
+"jkSrcNote":"Statistiken enthalten AATracker.net ({n}, synchronisiert {d}) + unseren AAO285.gg-Tracker"
 }

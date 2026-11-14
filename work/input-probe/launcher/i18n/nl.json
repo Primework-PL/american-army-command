@@ -2032,5 +2032,6 @@
 "ldActors":"Soldaten en objecten plaatsen",
 "ldView":"Beeld voorbereiden",
 "ldTextures":"Texturen en modellen laden",
-"ldReady":"Klaar"
+"ldReady":"Klaar",
+"jkSrcNote":"Statistieken bevatten AATracker.net ({n}, gesynchroniseerd {d}) + onze AAO285.gg-tracker"
 }

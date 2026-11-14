@@ -70,7 +70,8 @@ class Stats:
     def _rec_id(self,pid):
         rec=self.data['players'].get(pid)
         if rec and rec.get('legacy') and not self.legacy:   # imported AATracker record: hidden (starts from zero)
-            return {'honorOverride':rec['honorOverride']} if rec.get('honorOverride') else None
+            keep={k:rec[k] for k in ('honorOverride','aatSync') if rec.get(k)}
+            return keep or None
         return rec
     # Clans live in clans.py (attach_clans); without it the clans kept in this store (older layout) are used.
     clans=None;clan_tracker=None
@@ -84,17 +85,20 @@ class Stats:
             return {'tag':c['tag'],'name':c['name'],'role':c['members'][pid]['role'],'country':c.get('country'),'logo':c.get('logo')} if c else None
         return next((c for c in self.data['clans'].values() if pid in c.get('members',{})),None)
 
-    def _totals(self,rec,days=None,map_name=None,now=None):
-        """Totals for a period (None = all time) and optionally one map."""
+    def _totals(self,rec,days=None,map_name=None,now=None,own=False):
+        """Totals for a period (None = all time) and optionally one map. All time also counts the player's AATracker.net
+        numbers (aatSync, owner 14 Nov 2026: "zeby sie te statystyki laczyly"); periods are ours only (AATracker has no
+        days); own=True leaves AATracker out."""
         if not rec:return _zero()
+        aat=None if own or days is not None else rec.get('aatSync')
         if map_name:
-            m=rec.get('maps',{}).get(map_name)
-            if not m:return _zero()
-            if days is None:return _add(_zero(),m)
-            src=m.get('days',{})
+            m=rec.get('maps',{}).get(map_name);am=((aat or {}).get('maps') or {}).get(map_name)
+            if not m and not am:return _zero()
+            if days is None:return _add(_add(_zero(),m or {}),am or {})
+            src=(m or {}).get('days',{})
             cut=_day((now or time.time())-days*86400)
             return _add(_zero(),{'seconds':sum(v for d,v in src.items() if d>cut)})
-        if days is None:return _add(_zero(),rec.get('totals',{}))
+        if days is None:return _add(_add(_zero(),rec.get('totals',{})),(aat or {}).get('totals') or {})
         cut=_day((now or time.time())-days*86400);t=_zero()
         for d,v in rec.get('days',{}).items():
             if d>cut:_add(t,v)
@@ -119,14 +123,29 @@ class Stats:
 
     def _honor_level(self,u,t):
         rec=self._rec(u) or {};lg=rec.get('legacy') if self.legacy else None;ho=rec.get('honorOverride') or {}
+        if ho.get('source')=='admin':return ho['honor']
+        aat=self._aat_honor(rec)
+        if aat:return aat['level']
         return (lg or {}).get('honor') or ho.get('honor') or aac_stats.honor(self._honor_points(t))['level']
+
+    def _aat_honor(self,rec):
+        """Honor of a player synced from AATracker.net: their level and progress, then our own honor points on top (the
+        same level costs as AATracker: 43,000 per level at 81-90 ...), so it keeps growing here."""
+        a=(rec or {}).get('aatSync') or {}
+        if a.get('honor') is None:return None
+        return aac_stats.honor_from(a['honor'],a.get('into') or 0,self._honor_points(self._totals(rec,own=True)))
 
     def _legacy(self,s,rec):
         """Players imported from AATracker keep its honor level, progress and K/D exactly (until our tracker takes over)."""
         lg=(rec or {}).get('legacy') if self.legacy else None
         # Honor and rank taken over from AATracker for a nick that exists there (owner, 7 Nov 2026): only the honor level
         # and the rank; kills, deaths and every other number stay ours, from zero. Set with aatracker_honor.py.
-        ho=(rec or {}).get('honorOverride')
+        ho=(rec or {}).get('honorOverride');aat=self._aat_honor(rec)
+        if aat and not (ho and ho.get('source')=='admin'):   # synced AATracker honor + ours (staff override still wins)
+            a=rec['aatSync']
+            s['honor']={**s['honor'],**aat};s['rank']=aac_stats.rank(aat['level'],aat['percent'])
+            s['imported']={'source':'aatracker.net','vHonor':a.get('vHonor'),'trackedSince':a.get('trackedSince'),'badges':[]}
+            return s
         if (not lg or lg.get('honor') is None) and ho and ho.get('honor') is not None:
             lg={'honor':ho['honor'],'honorProgress':ho.get('progress'),'scoreNeeded':ho.get('scoreNeeded'),'source':ho.get('source','aatracker.net'),
                 'vHonor':ho.get('vHonor'),'trackedSince':ho.get('since'),'badges':[],'name':ho.get('name')}
@@ -173,9 +192,15 @@ class Stats:
         now=now or time.time();u=self._user(name);rec=self._rec(u) or {};t=self._totals(rec)
         pid=self.accounts.account_id(u);clan=self._clan_of(pid)
         s=self._legacy(aac_stats.summary(t,friends=len(u.get('friends',[])),hours_30d=self._hours_30d(rec,now)),rec)
-        top_rounds=max([m.get('rounds',0) for m in rec.get('maps',{}).values()] or [0])
+        own_maps=rec.get('maps',{});aat=rec.get('aatSync') or {}
+        all_maps=dict(own_maps)
+        for name_,am in (aat.get('maps') or {}).items():
+            m=dict(all_maps.get(name_) or {});_add(m,am)
+            if not m.get('lastAt') or (am.get('lastAt') or 0)>m['lastAt']:m['lastAt']=am.get('lastAt');m['lastServer']=am.get('lastServer')
+            all_maps[name_]=m
+        top_rounds=max([m.get('rounds',0) for m in own_maps.values()] or [0])
         maps=[]
-        for name_,m in rec.get('maps',{}).items():
+        for name_,m in all_maps.items():
             h30=sum(v for d,v in m.get('days',{}).items() if d>_day(now-30*86400))/3600
             maps.append({'map':name_,'score':m.get('score',0),'kills':m.get('kills',0),'deaths':m.get('deaths',0),'kd':aac_stats.kd(m.get('kills',0),m.get('deaths',0)),
                 'seconds':m.get('seconds',0),'rounds':m.get('rounds',0),'lastAt':m.get('lastAt'),'lastServer':m.get('lastServer'),
@@ -207,7 +232,17 @@ class Stats:
             'medals':medals_mod.compute(s,t,len(maps),pos,u.get('created')),'medalBook':medals_mod.book(s,t,len(maps),pos,u.get('created')),'mapMedalSteps':list(medals_mod.MAP_ROUNDS),'mapMedalIds':[x[0] for x in medals_mod.MAP_MEDALS],
             'longestSession':rec.get('longest',0),'lastTracked':rec.get('lastTracked'),
             'daily':daily,'maps':maps,'matches':sorted(rec.get('matches',[]),key=lambda m:-m.get('at',0))[:50],
-            'coop':side('coop'),'community':side('community'),'imported':s.get('imported'),'ffa':self._ffa(rec)}
+            'coop':side('coop'),'community':side('community'),'imported':s.get('imported'),'ffa':self._ffa(rec),
+            'sources':self._sources(rec)}
+
+    def _sources(self,rec):
+        """Where the all-time numbers come from (jacket line "AATracker.net + AAO285.gg"): None without an AATracker sync."""
+        a=(rec or {}).get('aatSync')
+        if not a:return None
+        pick=lambda t:{k:int((t or {}).get(k,0) or 0) for k in ('kills','deaths','score','seconds')}
+        return {'aatracker':{'name':a.get('name'),'url':'https://aatracker.net/player/'+urllib.parse.quote(a.get('name') or ''),'syncedAt':a.get('syncedAt'),
+                             'trackedSince':a.get('trackedSince'),'honor':a.get('honor'),**pick(a.get('totals'))},
+                'aao285':pick(self._totals(rec,own=True))}
 
     def match(self,mid):
         """One finished round (tracker.py _log_match): who was on the server and the tracked players' numbers, with each

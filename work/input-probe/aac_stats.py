@@ -69,3 +69,11 @@ if __name__=='__main__':
     assert honor_points(1000,200,50)==750 and kd(10,0)==10.0 and kd(3,2)==1.5
     assert indicators(15,200,10,50)=={'activity':50.0,'popularity':20.0,'experience':50.0}
     print('PASS stats model: honor 10-110 (start 10), 13 ranks by honor, honor points, K/D, indicators')
+
+def honor_from(level,into,points):
+    """Honor that starts at a known level with `into` points already in it (AATracker.net sync) and gains `points` more."""
+    level=max(START_HONOR,min(MAX_HONOR,int(level)));left=max(0,int(into or 0))+max(0,int(points or 0))
+    while level<MAX_HONOR and left>=level_cost(level+1):
+        left-=level_cost(level+1);level+=1
+    need=0 if level>=MAX_HONOR else level_cost(level+1)
+    return {'level':level,'into':left if need else 0,'need':need,'toGo':max(0,need-left),'percent':100.0 if level>=MAX_HONOR else (0 if not need else round(100*left/need,1))}

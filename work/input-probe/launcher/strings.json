@@ -5158,5 +5158,9 @@
  "menuMusicVolume": {
   "en": "Menu music volume",
   "pl": "Głośność muzyki w menu"
+ },
+ "jkSrcNote": {
+  "en": "Stats include AATracker.net ({n}, synced {d}) + our AAO285.gg tracker",
+  "pl": "Statystyki łączą AATracker.net ({n}, synchronizacja {d}) + nasz tracker AAO285.gg"
  }
 }

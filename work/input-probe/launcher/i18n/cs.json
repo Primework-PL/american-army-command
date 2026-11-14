@@ -2032,5 +2032,6 @@
 "ldActors":"Rozmisťování vojáků a objektů",
 "ldView":"Příprava zobrazení",
 "ldTextures":"Načítání textur a modelů",
-"ldReady":"Připraveno"
+"ldReady":"Připraveno",
+"jkSrcNote":"Statistiky zahrnují AATracker.net ({n}, synchronizováno {d}) + náš tracker AAO285.gg"
 }
