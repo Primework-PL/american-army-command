@@ -3,6 +3,16 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-15 [PC2] 00:50 (VDS clock): game key bindings editor (Controls) LIVE
+
+- Owner: "w controls ustawiac klawisze ... synchroniczne z naszym launcherem i na odwrot" + "wgraj". 9a29d41 / 32c189d:
+  launcher/keybinds.mjs (35 actions EN/PL, key / mouse 1-5 / wheel, Esc / Delete, one key per action, Game defaults);
+  settings.keyBinds = only the changed keys, written into User.ini [Engine.Input] at the start; a change in the game's
+  menu since (pruneToIni after the game) or a pasted User.ini with [Engine.Input] wins; accounts validates keyBinds.
+  test-keybinds.mjs + test-accounts.py PASS; seen in headless Edge.
+- Deployed accounts.py, launcher.js, keybinds.mjs (new), app.css, i18n; live = previous before; backup
+  /root/backup-keybinds-20261115-004737; safe restart at 0 players, all listed. Not tried with the real game yet.
+
 ## 2026-11-15 [PC2] 00:35 (VDS clock): FIX settings save rejected for new Hz/FPS values + Custom quality LIVE
 
 - Bug (mine, since 0b60c34 22:53): accounts.SETTING_CHOICES did not know refreshRate ini / orig / game / 90 / 360, nativeFps
