@@ -1049,13 +1049,19 @@ function refreshOpts(){const hz=monitorHz(),o=iniOriginal();
  return [['auto',t('hzMonitor')+(hz?' · '+hz+' Hz':'')],['ini','hzKeepIni'],...(o?.hz?[['orig',t('hzOriginal',{v:o.hz+' Hz'})]]:[]),['game',t('hzGame',{v:'60 Hz'})],...list.map(r=>[r,r+' Hz'])];}
 function fpsOpts(){const o=iniOriginal();
  return [['auto','fpsMatchHz'],['ini','hzKeepIni'],...(o?.fps?[['orig',t('hzOriginal',{v:o.fps+' FPS'})]]:[]),['game',t('hzGame',{v:'90 FPS'})],
-  ...['60','75','90','100','120','144','165','200','240','300'].map(v=>[v,v+' FPS'])];}
+  ...['60','75','90','100','120','144','165','200','240','250'].map(v=>[v,v+' FPS'])];}
 // What goes into ArmyOps.ini: {hz, override} / fps, or null = leave the file alone
+// A rate the screen offers at the full-screen size (Windows mode list): an unsupported one makes the full-screen switch
+// fail, so it falls back to the highest rate at that size that is not above the wish (60 when nothing is known).
+function hzForSize(hz,size){const modes=DISPLAY_MODES?.modes||[];const [w,h]=String(size||'').split('x').map(Number);
+ if(!modes.length||!w||!h)return String(hz);const at=modes.filter(m=>m.w===w&&m.h===h).map(m=>m.hz);
+ if(!at.length||at.includes(Number(hz)))return String(hz);const ok=at.filter(r=>r<=Number(hz)).sort((a,b)=>b-a)[0];return String(ok||Math.min(...at));}
 function nativeHz(s){const v=String(s.refreshRate||'auto'),o=iniOriginal();
+ const size=s.resolution&&s.resolution!=='auto'&&s.resolution!=='ini'?s.resolution:String(DISPLAY_MODES?.current||'').split('@')[0];
  if(v==='ini')return null;if(v==='game')return {hz:GAME_DEFAULTS.hz,override:false};
- if(v==='orig')return o?.hz?{hz:o.hz,override:!!o.override}:null;
- if(v==='auto'){const m=monitorHz();return m>=50?{hz:String(m),override:true}:null;}
- return /^\d{2,3}$/.test(v)?{hz:v,override:true}:null;}
+ if(v==='orig')return o?.hz?{hz:hzForSize(o.hz,size),override:!!o.override}:null;
+ if(v==='auto'){const m=monitorHz();return m>=50?{hz:hzForSize(m,size),override:true}:null;}
+ return /^\d{2,3}$/.test(v)?{hz:hzForSize(v,size),override:true}:null;}
 function nativeFps(s,hz){const v=String(s.nativeFps||'auto'),o=iniOriginal();
  if(v==='ini')return null;if(v==='game')return GAME_DEFAULTS.fps;if(v==='orig')return o?.fps||null;
  if(v==='auto'){const h=Number(hz?.hz)||monitorHz();return h>=50?String(h):null;}
@@ -1580,7 +1586,8 @@ function nativeSettings(s){const D=DEFAULTS,set=[],A='ArmyOps.ini',U='User.ini',
  rememberIniOriginal(s.ini?.['ArmyOps.ini']);
  {const hz=nativeHz(s);
   if(hz)for(const sec of ['D3D9Drv.D3D9RenderDevice','D3DDrv.D3DRenderDevice']){push(A,sec,'DesiredRefreshRate',hz.hz);push(A,sec,'OverrideDesktopRefreshRate',hz.override?'True':'False');}
-  const fps=nativeFps(s,hz);if(fps)push(A,'Engine.LevelInfo','MaxClientFrameRate',Number(fps).toFixed(6));}
+  // the engine sleeps whole milliseconds: one above the wish keeps it from dropping a step (144 -> 145 ~ 144 FPS), 251 at most
+  const fps=nativeFps(s,hz);if(fps)push(A,'Engine.LevelInfo','MaxClientFrameRate',Math.min(251,Number(fps)+1).toFixed(6));}
  // ArmyOps.exe defaults: Brightness 0.8, Contrast 0.7, Gamma 1.0; our sliders are 1.0 = the game's default
  const cl=(v,a,b)=>Math.min(b,Math.max(a,v));
  push(A,W,'Brightness',cl(0.8*(s.brightness??1),0,1).toFixed(6));push(A,W,'Contrast',cl(0.7*(s.contrast??1),0,1).toFixed(6));push(A,W,'Gamma',cl(s.gamma??1,0.5,2.5).toFixed(6));

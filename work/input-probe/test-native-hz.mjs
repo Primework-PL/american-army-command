@@ -28,3 +28,10 @@ assert.deepEqual(H.fpsOpts().slice(0,4).map(x=>x[0]),['auto','ini','orig','game'
 // no monitor info (old app): auto writes nothing rather than guessing
 const N=make(0);assert.equal(N.nativeHz({refreshRate:'auto'}),null);
 console.log('PASS native Hz / FPS: monitor Hz forced, FPS = Hz, keep ini, own values from before, game defaults (60 Hz, 90 FPS)');
+// the Hz must exist at the full-screen size (Windows mode list): 144 is not offered at 1280x720 -> highest below it
+{const W=new Function('window','DISPLAY_MODES','localStorage','t',src.slice(a,b)+';return {nativeHz};')(
+ {aao285Desktop:{displayHz:144}},{current:'2560x1440@144',modes:[{w:2560,h:1440,hz:144},{w:2560,h:1440,hz:60},{w:1280,h:720,hz:60},{w:1280,h:720,hz:120}]},localStorage,k=>k);
+ assert.deepEqual(W.nativeHz({refreshRate:'auto'}),{hz:'144',override:true});
+ assert.deepEqual(W.nativeHz({refreshRate:'auto',resolution:'1280x720'}),{hz:'120',override:true});
+ assert.deepEqual(W.nativeHz({refreshRate:'144',resolution:'1280x720'}),{hz:'120',override:true});}
+console.log('PASS native Hz fits the full-screen size');
