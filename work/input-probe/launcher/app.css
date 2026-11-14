@@ -1761,3 +1761,14 @@ body.hub.playing .hub-dock{display:none!important}
 .ini-hl mark.cur{background:rgba(217,164,65,.85);box-shadow:0 0 0 1px rgba(217,164,65,.95)}
 .ini-hl-wrap.on{background:var(--aac-field);border-radius:var(--aac-radius-control)}
 .ini-hl-wrap.on .ini-text{background:transparent;position:relative;z-index:1}
+
+/* Settings (owner, 15 Nov 2026: "te pola do wybierania ... blisko i nie maja marginesow ... ikonka do rozwijania nierowno"):
+   drop-down lists draw their own chevron with an even gap from the edge, the text never runs under it; segmented
+   choices fill the row in equal parts */
+select.input{-webkit-appearance:none;appearance:none;padding-right:44px;text-overflow:ellipsis;
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23c9ccd1' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+ background-repeat:no-repeat;background-position:right 16px center;background-size:12px 8px}
+select.input:hover,select.input:focus{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23d9a441' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+select.input option{background:#14161a;color:var(--aac-text)}
+.set-control .seg{width:100%}
+.set-control .seg button{flex:1 1 0;min-width:0;padding:0 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

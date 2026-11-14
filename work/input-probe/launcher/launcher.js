@@ -1138,7 +1138,7 @@ const SETTINGS_TABS=[
     onpick:v=>$(`#language [data-lang="${v}"]`)?.click()}]},
   {h:'display',rows:[
    {k:'renderer',web:true,type:'select',label:'graphics_engine',hint:'rendererInfo',opts:[['auto','auto_renderer'],['webgpu','WebGPU'],['webgl','WebGL2']]},
-   {k:'displayMode',type:'seg',label:'display_mode',hint:NATIVE_SET?'nativeDisplayHint':'fullscreen_turns_on_when_you_click_play_the_brow',opts:[['auto','modeAuto'],['window','window'],['fullscreen','fullscreen'],...(NATIVE_SET&&DESKTOP.platform==='win32'?[['borderless','modeBorderless']]:[])]},
+   {k:'displayMode',type:'seg',label:'display_mode',hint:NATIVE_SET?'nativeDisplayHint':'fullscreen_turns_on_when_you_click_play_the_brow',opts:[['auto','modeAuto'],['window','window'],['fullscreen','fullscreen']]},   // three modes only (owner, 15 Nov 2026)
    {k:'resolution',type:'select',label:NATIVE_SET?'nativeResLabel':'render_resolution',hint:NATIVE_SET?'nativeResHint':'resolutionHint',opts:resolutionOpts()},
    ...(NATIVE_SET?[{k:'refreshRate',type:'select',label:'refreshRateLabel',hint:'refreshRateHint',opts:refreshOpts()},
     {k:'nativeFps',type:'select',label:'nativeFpsLabel',hint:'nativeFpsHint',opts:fpsOpts()}]:[]),
@@ -1669,6 +1669,7 @@ function qualityIni(level){const q=QUALITY_INI[level];if(!q)return [];const W='W
  for(const [k,v] of Object.entries(q.d))out.push(['ArmyOps.ini','D3D9Drv.D3D9RenderDevice',k,v]);
  out.push(['ArmyOps.ini',W,'DecoLayers','True'],['ArmyOps.ini',W,'WeatherEffects','True']);return out;}
 function nativeSettings(s){const D=DEFAULTS,set=[],A='ArmyOps.ini',U='User.ini',W='WinDrv.WindowsClient';
+ if(s.displayMode==='borderless')s={...s,displayMode:'auto'};   // the mode list is Auto / Window / Full screen since 15 Nov 2026
  const push=(file,section,key,value)=>set.push({file,section,key,value:String(value)});
  push(U,'AAO285UI.AAOScore','Lang','en');
  push(U,'AAO285UI.AAOScore','Skin',s.menuSkin==='dark'?'0':'1');
