@@ -3,6 +3,11 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-14 [PC2] 23:50 (VDS clock): resolution labels = size + aspect ratio LIVE (launcher.js 94f76d4)
+
+- Owner: "za duzo napisow ... po prostu rozdzielczosc ... 16:9 16:10 czy 4:3" + "wgraj". "Auto · 1920 × 1080 · 16:9", then
+  "1280 × 1024 · 5:4" etc.; no "Your screen / up to / (Full HD) / (default)". Static file, backup /root/backup-reslabels-*.
+
 ## 2026-11-14 [PC2] 23:40 (VDS clock): resolution list up to 1920x1080 LIVE (launcher.js 4f888c2)
 
 - Owner: "za duzo tych rozdzielczosci, ostatnia powinna byc 1920x1080 i juz" + "wgraj". List smallest first, Full HD last;
