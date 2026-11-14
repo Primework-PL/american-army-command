@@ -64,3 +64,24 @@ v=C.decide(c3['id'],'zibi','reject',note='Not you');D.honor_claim_decided(v)
 assert calls[-2][0]=='POST' and calls[-2][1].endswith('/channels/TH1/messages') and 'Not you' in calls[-2][2]['embeds'][0]['description']
 assert calls[-1][0]=='PATCH' and calls[-1][2]=={'applied_tags':['t3'],'archived':True,'locked':True}
 print('PASS honor claims on Discord: post in #honor-claims with the screenshot, answer + tag + close on the decision')
+
+# Discord form (bot -> /api/discord/honor-claim): names the play account; foreign Discord links refused
+A.register('DcOne','haslo12345');A.register('DcTwo','haslo12345')
+A.data['users']['dctwo']['identities']={'discord':'222222'}
+err(lambda:C.submit_discord('111111','x','Nobody9','Nick'),404)
+err(lambda:C.submit_discord('111111','x','DcTwo','Nick'),403)          # Dc2 belongs to another Discord user
+err(lambda:C.submit_discord('222222','x','DcOne','Nick'),403)          # this Discord is linked to Dc2
+err(lambda:C.submit_discord('abc','x','DcOne','Nick'),400)
+cd=C.submit_discord('111111','someone','DcOne','[X]DcOne',note='old')
+assert cd['source']=='discord' and cd['discordVerified'] is False and cd['screenshot'] is None and cd['discordUser']=={'id':'111111','name':'someone'}
+cv=C.submit_discord('222222','dc2user','','Dc2old');assert cv['username']=='DcTwo' and cv['discordVerified'] is True   # linked: the name may stay empty
+err(lambda:C.submit_discord('111111','x','DcOne','Again'),409)         # one open claim, as in the launcher
+D.honor_claim(cd,None,then=lambda tid:C.set_thread(cd['id'],tid))
+m,u,b=calls[-1];assert m=='POST' and u.endswith('/channels/HC/threads') and '<@111111>' in b['message']['content'] and b['message']['allowed_mentions']=={'users':['111111']}
+C.guild=lambda:'G1';assert C.view(C.get(cd['id']))['discordUrl']=='https://discord.com/channels/G1/x'
+print('PASS honor claims from Discord: account by name or linked Discord, foreign links refused, thread asks for the screenshot')
+# like the ban appeal desk: the Discord player gets the answer by DM
+calls.clear();v=C.decide(cd['id'],'zibi','reject',note='No screenshot');D.honor_claim_decided(v)
+assert any(c_[1].endswith('/users/@me/channels') and c_[2]=={'recipient_id':'111111'} for c_ in calls)
+assert any(c_[1].endswith('/channels/x/messages') and 'No screenshot' in (c_[2].get('content') or '') for c_ in calls)
+print('PASS honor claim answer by DM to the Discord player')

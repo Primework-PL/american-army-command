@@ -26,6 +26,7 @@ class HonorClaims:
     def __init__(self,path,accounts,stats,fetch=None,names_file=None,now=time.time):
         self.path=str(path);self.accounts=accounts;self.stats=stats;self.lock=threading.Lock();self.now=now
         self.fetch=fetch or aat.fetch;self.names_file=Path(names_file) if names_file else aat.NAMES
+        self.guild=None   # () -> Discord server id, for links to a claim's thread (serve-isolated sets it)
         self.shots=os.path.join(os.path.dirname(self.path),'honor-shots')
         self.store=Store(self.path,'honorClaims',list_rows=('claims',))
         self.items=(self.store.load() or {}).get('claims',[])
@@ -50,30 +51,56 @@ class HonorClaims:
         if now-last<REJECT_WAIT:return 'wait'
         if sum(1 for c in own if now-c['at']<86400)>=PER_DAY:return 'limit'
         return None
+    @staticmethod
+    def _nick(raw):
+        nick=clean(str(raw or ''),keep_lines=False)
+        nick=re.sub(r'^https?://(www\.)?aatracker\.net/player/','',nick,flags=re.I)
+        try:nick=urllib.parse.unquote(nick).strip()
+        except Exception:pass
+        if not NICK[0]<=len(nick)<=NICK[1]:raise ClaimError(400,'Give your AATracker nickname')
+        return nick
+    def _check(self,u):
+        why=self._blocked(u,[c for c in self.items if c['uid']==self._uid(u)])
+        if why=='linked':raise ClaimError(409,'Your AATracker stats are linked already')
+        if why=='pending':raise ClaimError(409,'Your claim is waiting for the staff')
+        if why in ('wait','limit'):raise ClaimError(429,'Try again tomorrow')
+    def _new(self,u,nick,note,**extra):
+        cid=max([c['id'] for c in self.items] or [0])+1
+        c={'id':cid,'uid':self._uid(u),'username':u['username'],'at':int(self.now()),'aatName':nick,'note':None,'message':clean(str(note or ''))[:NOTE],
+           'status':'pending','screenshot':None,'decidedAt':None,'decidedBy':None,'result':None,'source':'launcher',**extra}
+        return c
     def submit(self,u,body):
         if not u:raise ClaimError(401,'Sign in first')
         body=body if isinstance(body,dict) else {}
         with self.lock:
-            uid=self._uid(u);why=self._blocked(u,[c for c in self.items if c['uid']==uid])
-            if why=='linked':raise ClaimError(409,'Your AATracker stats are linked already')
-            if why=='pending':raise ClaimError(409,'Your claim is waiting for the staff')
-            if why in ('wait','limit'):raise ClaimError(429,'Try again tomorrow')
-            nick=clean(str(body.get('aatName') or ''),keep_lines=False)
-            nick=re.sub(r'^https?://(www\.)?aatracker\.net/player/','',nick,flags=re.I)
-            try:nick=urllib.parse.unquote(nick).strip()
-            except Exception:pass
-            if not NICK[0]<=len(nick)<=NICK[1]:raise ClaimError(400,'Give your AATracker nickname')
+            self._check(u);nick=self._nick(body.get('aatName'))
             if not body.get('screenshot'):raise ClaimError(400,'Add a screenshot from the game')
             try:shot=decode_shot(body['screenshot'])
             except BugError as e:raise ClaimError(e.status,str(e))
-            note=clean(str(body.get('note') or ''))[:NOTE]
-            cid=max([c['id'] for c in self.items] or [0])+1
-            c={'id':cid,'uid':uid,'username':u['username'],'at':int(self.now()),'aatName':nick,'note':None,'message':note,
-               'status':'pending','screenshot':None,'decidedAt':None,'decidedBy':None,'result':None}
+            c=self._new(u,nick,body.get('note'))
             os.makedirs(self.shots,exist_ok=True,mode=0o700)
-            name=f'{cid}.{shot[1]}'
+            name=f"{c['id']}.{shot[1]}"
             with open(os.path.join(self.shots,name),'wb') as f:f.write(shot[0])
             c['screenshot']=name;self.items.append(c);self._save()
+        return c
+    def submit_discord(self,discord_id,discord_name,player,aat_name,note=''):
+        """A claim from the Discord form (#honor-claims button or /honorclaim, the bot). The player names their
+        play.aao285.gg account; a Discord linked to another account is refused, a linked one is marked as verified.
+        The screenshot goes into the claim's Discord thread (Discord forms take no files)."""
+        did=str(discord_id or '').strip()
+        if not re.fullmatch(r'\d{5,25}',did):raise ClaimError(400,'Bad Discord user')
+        users=self.accounts.data['users'].values()
+        by_discord=next((x for x in users if str((x.get('identities') or {}).get('discord') or '')==did),None)
+        name=clean(str(player or ''),keep_lines=False)
+        u=self.accounts.data['users'].get(name.lower()) if name else by_discord
+        if not u:raise ClaimError(404,'No player "%s" on play.aao285.gg: register there first, it is free'%name)
+        other=str((u.get('identities') or {}).get('discord') or '')
+        if other and other!=did:raise ClaimError(403,'That account is linked to another Discord user')
+        if by_discord and by_discord is not u:raise ClaimError(403,'Your Discord is linked to %s: claim for that account'%by_discord['username'])
+        with self.lock:
+            self._check(u);nick=self._nick(aat_name)
+            c=self._new(u,nick,note,source='discord',discordUser={'id':did,'name':clean(str(discord_name or ''),keep_lines=False)[:40]},discordVerified=bool(other))
+            self.items.append(c);self._save()
         return c
 
     # ---- staff side ----
@@ -87,7 +114,9 @@ class HonorClaims:
         return {'claims':[self.view(c) for c in rows[:200]],'counts':{s:sum(1 for c in self.items if c['status']==s) for s in STATUSES}}
     def view(self,c):
         u=self.accounts.data['users'].get(str(c['username']).lower())
+        g=self.guild() if self.guild else None
         return {**{k:v for k,v in c.items() if k!='uid'},'hasScreenshot':bool(c.get('screenshot')),'linkedNow':self.linked(u) if u else None,
+                'discordUrl':f"https://discord.com/channels/{g}/{c['discordThread']}" if g and c.get('discordThread') else None,
                 'aatUrl':'https://aatracker.net/player/'+urllib.parse.quote(c['aatName'],safe='')}
     def screenshot(self,c):
         if not c.get('screenshot'):return None

@@ -1053,5 +1053,9 @@
   "Reject claim": "Odrzuć zgłoszenie",
   "Reject #{n}? The player sees your note and can send a new claim tomorrow.": "Odrzucić #{n}? Gracz zobaczy Twoją notatkę i może wysłać nowe zgłoszenie jutro.",
   "Linked: {k} kills, Honor {h}": "Połączono: {k} killi, Honor {h}",
-  "Claim #{n} rejected": "Zgłoszenie #{n} odrzucone"
+  "Claim #{n} rejected": "Zgłoszenie #{n} odrzucone",
+  "From Discord": "Z Discorda",
+  "Discord not linked to this account": "Discord niepołączony z tym kontem",
+  "Open the post (screenshot there)": "Otwórz post (tam jest screen)",
+  "Open the Discord post": "Otwórz post na Discordzie"
 }

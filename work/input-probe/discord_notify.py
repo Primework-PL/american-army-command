@@ -244,11 +244,18 @@ class Discord:
                        {'name':'AATracker','value':f"[{cut(c.get('aatName'),40)}]({aat})",'inline':True},
                        {'name':'Status','value':'⏳ Waiting for staff','inline':True}],
              'footer':{'text':f"Honor claim #{c.get('id')} · sent from the launcher (avatar → Honor claim)"}}
+        du=c.get('discordUser') or {}
+        if du.get('id'):
+            emb['fields'].append({'name':'Discord','value':f"<@{du['id']}>"+(' ✅ linked' if c.get('discordVerified') else ' (not linked to the account yet)'),'inline':False})
+            emb['footer']['text']=f"Honor claim #{c.get('id')} · sent from Discord"
         if not emb['description']:emb.pop('description')
         if not cid or not h:return self.ticket('Review',f"Honor claim: {cut(c.get('username'),40)}",emb) or self.post('staff',embeds=[emb])
         def go():
             tags=self._forum_tags(cid,h)
             msg={'embeds':[emb],'allowed_mentions':{'parse':[]}}
+            if du.get('id') and not shot:   # Discord forms take no files: the player posts the screenshot in the thread
+                msg['content']=f"<@{du['id']}> post your **screenshot from the game** here (it should show you playing as **{cut(c.get('aatName'),40)}**). The staff check it and answer in this thread."
+                msg['allowed_mentions']={'users':[du['id']]}
             body={'name':cut(f"{c.get('username')} → {c.get('aatName')}",95),'applied_tags':[x for x in [tags.get('New claim')] if x],'message':msg}
             if shot:
                 ext={'image/png':'png','image/jpeg':'jpg','image/webp':'webp'}.get(shot[1],'png');emb['image']={'url':f'attachment://claim.{ext}'}
@@ -274,6 +281,14 @@ class Discord:
             s2,_=self.auth_transport('PATCH',f'{API}/channels/{tid}',{'applied_tags':[x for x in [tags.get('Verified' if ok else 'Rejected')] if x],'archived':True,'locked':True},h)
             if s1 in (200,201):self.sent+=1
             else:self.failed+=1;self.last_error=f'honor claim answer {s1}/{s2}'
+            # DM like the ban appeal desk: the Discord player of a claim gets the answer
+            du=(c.get('discordUser') or {}).get('id')
+            if du:
+                s3,dm=self.auth_transport('POST',f'{API}/users/@me/channels',{'recipient_id':str(du)},h)
+                if s3 in (200,201) and isinstance(dm,dict) and dm.get('id'):
+                    txt=(f"✅ **AAO285 staff**: your honor claim #{c.get('id')} was accepted. AATracker **{c.get('aatName')}** is linked to **{c.get('username')}**: {r.get('kills','-')} kills, Honor {r.get('honor','-')}."
+                         if ok else f"⛔ **AAO285 staff**: your honor claim #{c.get('id')} could not be confirmed.")+(("\n> "+cut(c.get('note'),500)) if c.get('note') else '')
+                    self.auth_transport('POST',f"{API}/channels/{dm['id']}/messages",{'content':txt,'allowed_mentions':{'parse':[]}},h)
         self._run_bg(go,'discord-honor-decided');return True
     def _multipart(self,method,url,payload,files,headers):
         """Discord message with attachments: payload_json + files[n] (multipart/form-data)."""

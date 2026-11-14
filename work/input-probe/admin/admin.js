@@ -1230,6 +1230,7 @@
           <div class="idea-body">
             <div class="idea-top"><span class="strong">#${c.id} <a class="pname" href="#players?open=${enc(c.username)}"><span>${esc(c.username)}</span></a> → <a href="${esc(c.aatUrl)}" target="_blank" rel="noopener noreferrer">${esc(c.aatName)}</a></span><span class="tag">${esc(ST[c.status] || c.status)}</span></div>
             ${c.message ? `<p class="idea-text">${esc(c.message)}</p>` : ''}
+            ${c.source === 'discord' ? `<div class="hint">${esc(T('From Discord'))}: ${esc(c.discordUser?.name || '')}${c.discordVerified ? ' ✅' : ' · ' + esc(T('Discord not linked to this account'))}${c.discordUrl ? ` · <a href="${esc(c.discordUrl)}" target="_blank" rel="noopener noreferrer">${esc(T('Open the post (screenshot there)'))}</a>` : ''}</div>` : (c.discordUrl ? `<div class="hint"><a href="${esc(c.discordUrl)}" target="_blank" rel="noopener noreferrer">${esc(T('Open the Discord post'))}</a></div>` : '')}
             <div class="hint"><span title="${esc(fmtDate(c.at))}">${esc(ago(c.at))}</span>${c.decidedBy ? ` · ${esc(T('decided by {n}', { n: c.decidedBy }))}` : ''}${c.result ? ` · ${esc(T('{k} kills, Honor {h}', { k: c.result.kills ?? '-', h: c.result.honor ?? '-' }))}` : ''}${c.note ? ` · ${esc(c.note)}` : ''}</div>
             <div class="row gap"><button class="btn btn-xs btn-outline" type="button" data-hshot ${c.hasScreenshot ? '' : 'disabled'}>${esc(T('Show screenshot'))}</button>
               <button class="btn btn-xs btn-outline" type="button" data-hlook>${esc(T('Check on AATracker'))}</button></div>

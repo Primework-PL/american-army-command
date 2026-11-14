@@ -2,6 +2,8 @@
 // what needs a live connection: it welcomes every new member in #welcome (short, varied, America's Army style), tells
 // the backend to give the member his roles at once when his play account is already linked, and runs the ban-appeal
 // form: /appeal (or the button pinned in #ban-appeals) opens a Discord modal, the answers become a thread in the
+// (honor claims, 14 Nov 2026: /honorclaim or the button pinned in #honor-claims opens a form; the backend files the claim in
+// the same queue as the launcher's and opens its post in #honor-claims, where the player adds the screenshot)
 // staff 🎫 tickets forum (tag Appeal) and the player gets a DM; staff answer with /reply inside that thread (DM to the
 // player) and close it with /close. /link explains how to link the play account. Standard discord.js v14.
 // Config: DISCORD_BOT_TOKEN and AAC_DISCORD_GUILD (/etc/aac/discord.env), AAC_DISCORD_JSON (outputs/discord.json for the
@@ -43,6 +45,7 @@ const client=new Client({intents:[GatewayIntentBits.Guilds,GatewayIntentBits.Gui
 // ---- slash commands (guild-scoped: live at once) ----
 const commands=[
  new SlashCommandBuilder().setName('appeal').setDescription('Appeal a ban (opens a short form; the staff answer by DM)'),
+ new SlashCommandBuilder().setName('honorclaim').setDescription('Your AATracker stats did not sync? Claim them (short form, then post a screenshot)'),
  new SlashCommandBuilder().setName('link').setDescription('How to link your play.aao285.gg account and get your rank roles'),
  new SlashCommandBuilder().setName('reply').setDescription('Staff: answer the player of this ticket by DM').addStringOption(o=>o.setName('text').setDescription('The answer').setRequired(true).setMaxLength(1500)).setDefaultMemberPermissions(PermissionFlagsBits.ModerateMembers),
  new SlashCommandBuilder().setName('close').setDescription('Staff: close this ticket').addStringOption(o=>o.setName('outcome').setDescription('Outcome').setRequired(true).addChoices({name:'Ban lifted',value:'lifted'},{name:'Ban upheld',value:'upheld'},{name:'Done',value:'done'})).setDefaultMemberPermissions(PermissionFlagsBits.ModerateMembers),
@@ -60,6 +63,26 @@ const appealModal=()=>new ModalBuilder().setCustomId('appeal:form').setTitle('Ba
  new ActionRowBuilder().addComponents(new TextInputBuilder().setCustomId('what').setLabel('What the ban says (reason / code)').setStyle(TextInputStyle.Short).setRequired(false).setMaxLength(120)),
  new ActionRowBuilder().addComponents(new TextInputBuilder().setCustomId('why').setLabel('Why you think it was wrong').setStyle(TextInputStyle.Paragraph).setRequired(true).setMaxLength(1500)),
 );
+
+// ---- the honor claim form (honor_claims.py on the backend) ----
+const claimModal=()=>new ModalBuilder().setCustomId('claim:form').setTitle('Honor claim · AAO285').addComponents(
+ new ActionRowBuilder().addComponents(new TextInputBuilder().setCustomId('player').setLabel('Your player name on play.aao285.gg').setStyle(TextInputStyle.Short).setRequired(true).setMaxLength(19)),
+ new ActionRowBuilder().addComponents(new TextInputBuilder().setCustomId('aat').setLabel('Your AATracker nickname (or profile link)').setStyle(TextInputStyle.Short).setRequired(true).setMaxLength(120)),
+ new ActionRowBuilder().addComponents(new TextInputBuilder().setCustomId('note').setLabel('Anything that helps (old nicknames, clans)').setStyle(TextInputStyle.Paragraph).setRequired(false).setMaxLength(1000)),
+);
+async function sendClaim(inter){
+ const f=k=>inter.fields.getTextInputValue(k)||'';
+ if(!TRACKER_KEY)return inter.reply({content:'The claim desk is not set up yet. Use the launcher: avatar → Honor claim.',ephemeral:true});
+ await inter.deferReply({ephemeral:true});
+ let r,j={};
+ try{r=await fetch(BACKEND+'/api/discord/honor-claim',{method:'POST',headers:{'Content-Type':'application/json','X-Tracker-Key':TRACKER_KEY},
+   body:JSON.stringify({discordId:inter.user.id,discordName:inter.user.username,player:f('player').trim(),aatName:f('aat').trim(),note:f('note')})});j=await r.json().catch(()=>({}));}
+ catch(e){log('claim: backend',e.message);return inter.editReply('The claim desk is not reachable right now; try again in a few minutes.');}
+ if(!r.ok)return inter.editReply(`❌ ${j.error||'The claim was not accepted.'}`);
+ log('honor claim',inter.user.username,j.player,'->',j.aatName,'#'+j.id);
+ inter.user.send(`✅ AAO285: your honor claim **#${j.id}** (${j.player} → AATracker ${j.aatName}) was received. Post your screenshot in its thread in #honor-claims; you will get the answer in this chat.`).catch(()=>{});
+ await inter.editReply(`✅ Claim **#${j.id}** received: **${j.player}** → AATracker **${j.aatName}**.\nA post opens in <#${chan('honor_claims')}> in a moment: **post your screenshot from the game there** (it should show you playing under that nickname). The staff answer in that post; you also see the status in the launcher (avatar → Honor claim).`);
+}
 
 async function ticketsForum(){const id=chan('tickets');if(!id)return null;const ch=await client.channels.fetch(id).catch(()=>null);return ch&&ch.type===ChannelType.GuildForum?ch:null;}
 const tagId=(forum,name)=>(forum.availableTags.find(t=>t.name===name)||{}).id;
@@ -120,11 +143,14 @@ client.on('interactionCreate',async inter=>{
  try{
   if(inter.isChatInputCommand()){
    if(inter.commandName==='appeal')return inter.showModal(appealModal());
+   if(inter.commandName==='honorclaim')return inter.showModal(claimModal());
    if(inter.commandName==='link')return inter.reply({content:'Link your play.aao285.gg account to get your roles here (rank, VIP, Veteran, clan):\n1. Sign in at https://play.aao285.gg\n2. Edit profile → Sign-in → **Link Discord**\nThe roles follow within a minute, and stay in step with your honor.',ephemeral:true});
    if(inter.commandName==='reply')return staffReply(inter);
    if(inter.commandName==='close')return closeTicket(inter);
   }
   if(inter.isButton()&&inter.customId==='appeal:open')return inter.showModal(appealModal());
+  if(inter.isButton()&&inter.customId==='claim:open')return inter.showModal(claimModal());
+  if(inter.isModalSubmit()&&inter.customId==='claim:form')return sendClaim(inter);
   if(inter.isModalSubmit()&&inter.customId==='appeal:form')return openAppeal(inter);
  }catch(e){log('interaction failed',e.message);if(!inter.replied&&!inter.deferred)inter.reply({content:'Something went wrong; try again or write to admin@aao285.gg.',ephemeral:true}).catch(()=>{});}
 });
@@ -145,7 +171,17 @@ async function ensureAppealButton(){
  }
 }
 
-client.once('clientReady',async()=>{log('ready as',client.user.tag);try{await registerCommands();await ensureAppealButton();}catch(e){log('startup',e.message);}});
+// the "Send an honor claim" button, pinned once in #honor-claims (a forum: the post "📌 How to claim")
+async function ensureClaimButton(){
+ const id=chan('honor_claims');if(!id)return;const ch=await client.channels.fetch(id).catch(()=>null);if(!ch||ch.type!==ChannelType.GuildForum)return;
+ const active=await ch.threads.fetchActive().catch(()=>({threads:new Map()}));
+ if([...active.threads.values()].some(t=>t.name==='📌 How to claim'))return;
+ const row=new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId('claim:open').setLabel('Send an honor claim').setStyle(ButtonStyle.Primary).setEmoji('🎖️'));
+ const text='**Your AATracker.net stats did not sync to AAO285.gg?** Press the button (or type `/honorclaim`): your play.aao285.gg player name and your AATracker nickname. A post opens here: add a **screenshot from the game** that shows you playing under that nickname. The staff check it and link your kills, deaths and honor to your profile.\nNo account yet? Register free at https://play.aao285.gg. The same form is in the launcher: avatar → Honor claim. Questions: write to zibi.';
+ const th=await ch.threads.create({name:'📌 How to claim',message:{content:text,components:[row]},reason:'honor claim button'});await th.pin().catch(()=>{});log('claim button posted');
+}
+
+client.once('clientReady',async()=>{log('ready as',client.user.tag);try{await registerCommands();await ensureAppealButton();await ensureClaimButton();}catch(e){log('startup',e.message);}});
 client.on('error',e=>log('client error',e.message));
 process.on('unhandledRejection',e=>log('unhandled',e?.message||e));
 client.login(TOKEN);

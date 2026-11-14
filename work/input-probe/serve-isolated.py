@@ -101,6 +101,7 @@ FLOWS=Flows(MAIL,ACCOUNTS,STATS);TRACKER.on_progress=FLOWS.progress;ADMIN.mail=M
 # Webhooks from outputs/discord.json (discord_setup.py); without the file every call is a no-op.
 from discord_notify import Discord
 DISCORD=Discord(str(DATA/'discord.json'),base_url='https://'+(os.environ.get('AAC_PUBLIC_HOST') or 'play.aao285.gg'));ADMIN.discord=DISCORD;PAC.discord=DISCORD
+CLAIMS.guild=lambda:DISCORD.cfg.get('guildId')   # links to a claim's Discord thread in the admin console
 def _account_event(name,user,info,_mail=ACCOUNTS.on):
   if _mail:_mail(name,user,info)
   DISCORD.account_event(name,user,info)
@@ -491,6 +492,16 @@ class Handler(SimpleHTTPRequestHandler):
     q=dict(urllib.parse.parse_qsl(urllib.parse.urlsplit(self.path).query));return self._json(200,{'country':geo_country(q.get('tz',''),self.headers.get('Accept-Language',''))})
    if method=='GET' and path=='/api/oauth/providers':return self._json(200,OAUTH.enabled())
    if method=='GET' and path=='/api/terms':return self._json(200,{'version':TERMS_VERSION})
+   if method=='POST' and path=='/api/discord/honor-claim':
+    # The Discord bot's honor claim form (#honor-claims): same queue as the launcher's (honor_claims.py)
+    key=self.headers.get('X-Tracker-Key','')
+    if not TRACKER_KEY or not hmac.compare_digest(key,TRACKER_KEY):return self._json(403,{'error':'forbidden'})
+    b=self._body() or {}
+    try:c=CLAIMS.submit_discord(b.get('discordId'),b.get('discordName'),b.get('player'),b.get('aatName'),b.get('note'))
+    except ClaimError as e:return self._json(e.status,{'error':str(e)})
+    try:DISCORD.honor_claim(c,None,then=lambda tid,cid=c['id']:CLAIMS.set_thread(cid,tid))
+    except Exception as e:print('discord honor claim:',repr(e),flush=True)
+    return self._json(200,{'id':c['id'],'player':c['username'],'aatName':c['aatName']})
    if method=='POST' and path=='/api/discord/joined':
     # The Discord bot (deploy/vds/discord-bot) on guildMemberAdd: give the member his roles now when his account is linked.
     key=self.headers.get('X-Tracker-Key','')
