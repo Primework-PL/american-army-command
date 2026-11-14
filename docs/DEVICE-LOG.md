@@ -3,6 +3,14 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-15 [PC2] 00:15 (VDS clock): ini search highlight + "pasted ini wins" LIVE (launcher only)
+
+- Owner: "zeby podswietlalo jak cos bedziemy wyszukiwac" (7372ba5, checked in headless Edge with the real ArmyOps.ini) and
+  "jezeli wklejam ini, to ini wymusza mi zmiany wszedzie" (cce4247: on Save a changed ArmyOps.ini / User.ini sets the
+  launcher fields from the files: video, textures, audio + Classic sound when 3D/EAX off, mouse, network, HUD; display
+  keys -> keep my ini; network speed still at least 20000 by policy). test-ini-wins.mjs PASS. "wgraj": launcher.js,
+  app.css, 6 i18n packs, live = previous commit before; backup /root/backup-iniwins-*; static files, no restart.
+
 ## 2026-11-15 [PC2] 00:00 (VDS clock): launcher ini editor shortcuts + aligned resolution list + Hz/FPS 60-360 LIVE
 
 - Owner "wgraj": ab621fd (fixed-width resolution list, 360 max), d0cb2e5 (one list 60 90 100 120 144 165 240 360 for Hz and
