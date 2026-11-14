@@ -3,6 +3,16 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-14 [PC2] 22:25 (VDS clock): AATracker announcement posted on Discord #announcements
+
+- Owner: "daj annoucement na discord to co bylo mowione ale pokieruj dodatkowo z tym honor claim". Posted through the
+  announcements webhook (announce_rich, English, AAO285 avatar): sync summed with AAO285.gg, automatic by nickname until
+  30 Nov, from 1 Dec only with [AAO285.gg] in the AATracker nick, linked stay linked; honor claim on Discord (button in
+  #honor-claims or /honorclaim, screenshot in the thread) or in the launcher (avatar -> Honor claim); write to zibi;
+  invite friends. Discord answered OK (sent 1, failed 0).
+- Mail campaign 1dbf16d68a: Discord part switched OFF (no second post) and the Discord claim route added to the text;
+  launcher + games stopped ~1 min at 0 players for the edit, all back. The mail is still a DRAFT (owner sends it).
+
 ## 2026-11-14 [PC2] 22:15 (VDS clock): honor claims through Discord #honor-claims LIVE (like the ban appeal desk)
 
 - Owner: "honor claim mial byc synchronizowany z honor-claims i mial dzialac jako ticket", "publicznym narzedziem do
