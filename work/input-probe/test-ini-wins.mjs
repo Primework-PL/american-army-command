@@ -1,0 +1,27 @@
+// A pasted / imported ini wins over the launcher's fields (launcher.js settingsFromPastedIni, owner 15 Nov 2026).
+import assert from 'node:assert/strict';import fs from 'node:fs';import path from 'node:path';import {fileURLToPath} from 'node:url';
+const here=path.dirname(fileURLToPath(import.meta.url));const src=fs.readFileSync(path.join(here,'launcher','launcher.js'),'utf8');
+const line=p=>{const l=src.split('\n').filter(x=>x.startsWith(p));assert.equal(l.length,1,p);return l[0];};
+const iv=src.slice(src.indexOf('const iniValue='),src.indexOf('const iniOriginal='));
+const a=src.indexOf('function settingsFromPastedIni('),b=src.indexOf('\nfunction nativeSettings(');
+const F=new Function(iv+'\n'+line('const HUD_KEYS=')+'\n'+src.slice(a,b)+'\n;return {settingsFromPastedIni,HUD_KEYS};')();
+const A=`[WinDrv.WindowsClient]\r\nStartupFullscreen=True\r\nFullscreenViewportX=1280\r\nFullscreenViewportY=1024\r\nBrightness=0.600000\r\nContrast=0.700000\r\nGamma=1.300000\r
+TextureDetailWorld=Lower\r\nTextureDetailTerrain=Lower\r\nTextureDetailPlayerSkin=Normal\r\nTextureDetailWeaponSkin=Lower\r\n\r\n[D3D9Drv.D3D9RenderDevice]\r\nDesiredRefreshRate=144\r
+\r\n[Engine.LevelInfo]\r\nMaxClientFrameRate=+125.0\r\n\r\n[ALAudio.ALAudioSubsystem]\r\nSoundVolume=0.500000\r\nMusicVolume=0.200000\r\nUse3DSound=False\r\nUseEAX=False\r\n`;
+const U=`[Engine.PlayerInput]\r\nMouseSensitivity=5.500000\r\nbInvertMouse=True\r\n\r\n[Engine.Player]\r\nConfiguredInternetSpeed=10000\r\n\r\n[Engine.HUD]\r\nHudOpacity=127.500000\r
+\r\n[Engine.PlayerController]\r\nbHUDHideCompass=True\r\nbHUDHideRadar=False\r\n`;
+const d=F.settingsFromPastedIni(A,U);
+assert.equal(d.brightness,0.75);assert.equal(d.contrast,1);assert.equal(d.gamma,1.3);
+assert.equal(d.masterVolume,1);assert.equal(d.effectsVolume,0.5);assert.equal(d.musicVolume,0.2);
+assert.equal(d.soundSystem,'classic','3D / EAX off in the file: the New system would force them back on');
+assert.equal(d.displayMode,'fullscreen');assert.equal(d.resolution,'ini');assert.equal(d.refreshRate,'ini');assert.equal(d.nativeFps,'ini');
+assert.equal(d.textureQuality,'low');
+assert.equal(d.mouseSensitivity,5.5);assert.equal(d.invertMouse,true);assert.equal(d.networkSpeed,'standard');assert.equal(d.hudOpacity,0.5);
+assert.equal(d.hudCompass,false);assert.equal(d.hudRadar,true);
+// only what the file says: an empty file changes nothing, a User.ini alone leaves the video / audio fields alone
+assert.deepEqual(F.settingsFromPastedIni('',''),{});
+assert.ok(!('brightness' in F.settingsFromPastedIni('',U))&&F.settingsFromPastedIni('',U).mouseSensitivity===5.5);
+// high textures, 3D sound on -> no switch to Classic
+const hi=F.settingsFromPastedIni('[WinDrv.WindowsClient]\nTextureDetailWorld=UltraHigh\nTextureDetailTerrain=High\n[ALAudio.ALAudioSubsystem]\nUse3DSound=True\nUseEAX=True\n','');
+assert.equal(hi.textureQuality,'high');assert.ok(!('soundSystem' in hi));
+console.log('PASS pasted ini wins: video, audio (Classic when 3D/EAX off), controls, network, HUD, display keys kept from the file');

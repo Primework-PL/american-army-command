@@ -2071,5 +2071,6 @@
 "iniReplaceAll":"Todo",
 "iniReplaced":"Reemplazado",
 "iniFindNext":"Siguiente (Enter, F3)",
-"iniFindPrev":"Anterior (Mayús+Enter)"
+"iniFindPrev":"Anterior (Mayús+Enter)",
+"iniApplied":"Ajustes tomados de tus archivos ini"
 }

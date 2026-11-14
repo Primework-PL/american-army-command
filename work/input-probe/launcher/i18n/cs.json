@@ -2071,5 +2071,6 @@
 "iniReplaceAll":"Vše",
 "iniReplaced":"Nahrazeno",
 "iniFindNext":"Další (Enter, F3)",
-"iniFindPrev":"Předchozí (Shift+Enter)"
+"iniFindPrev":"Předchozí (Shift+Enter)",
+"iniApplied":"Nastavení převzato z tvých souborů ini"
 }

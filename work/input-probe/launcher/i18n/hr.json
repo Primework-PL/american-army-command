@@ -2071,5 +2071,6 @@
 "iniReplaceAll":"Sve",
 "iniReplaced":"Zamijenjeno",
 "iniFindNext":"Sljedeće (Enter, F3)",
-"iniFindPrev":"Prethodno (Shift+Enter)"
+"iniFindPrev":"Prethodno (Shift+Enter)",
+"iniApplied":"Postavke preuzete iz tvojih ini datoteka"
 }

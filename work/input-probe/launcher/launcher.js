@@ -1120,7 +1120,7 @@ const NATIVE_SET=!!(typeof DESKTOP!=='undefined'&&DESKTOP&&DESKTOP.native);
 // Settings as the way back when the new sound makes trouble on some computer.
 const SOUND_SWITCH=NATIVE_SET&&!!DESKTOP.soundSwitch;
 Object.assign(EXTRA,{soundSystemLabel:{en:"Sound system",pl:"System dźwięku"},soundSystemHint:{en:"New: positions, 3D sound for headphones and muffling behind walls are computed by the game itself, the same on every sound card. Classic: the game's original sound library, for players who prefer the old sound, for example with Creative X-Fi or Audigy cards. Used at the next game start.",pl:"Nowy: pozycje dźwięków, dźwięk 3D na słuchawki i tłumienie zza ściany liczy sama gra, tak samo na każdej karcie dźwiękowej. Classic: oryginalna biblioteka dźwięku gry, dla graczy, którzy wolą stary dźwięk, na przykład z kartami Creative X-Fi lub Audigy. Działa od następnego uruchomienia gry."},soundClassic:{en:"Classic",pl:"Classic"},soundNew:{en:"New (recommended)",pl:"Nowy (zalecany)"},soundOutLabel:{en:"Sound output",pl:"Wyjście dźwięku"},soundOutHint:{en:"For the New sound system. Headphones: 3D sound made for headphones. Speakers: plain stereo.",pl:"Dla Nowego systemu dźwięku. Słuchawki: dźwięk 3D przygotowany pod słuchawki. Głośniki: zwykłe stereo."},soundPhones:{en:"Headphones",pl:"Słuchawki"},soundSpeakers:{en:"Speakers",pl:"Głośniki"}});
-Object.assign(EXTRA,{iniFindPh:{en:'Find',pl:'Szukaj'},iniReplacePh:{en:'Replace with',pl:'Zamień na'},iniReplace:{en:'Replace',pl:'Zamień'},iniReplaceAll:{en:'All',pl:'Wszystkie'},iniReplaced:{en:'Replaced',pl:'Zamieniono'},iniFindNext:{en:'Next (Enter, F3)',pl:'Następny (Enter, F3)'},iniFindPrev:{en:'Previous (Shift+Enter)',pl:'Poprzedni (Shift+Enter)'},
+Object.assign(EXTRA,{iniApplied:{en:'Settings taken from your ini files',pl:'Ustawienia przejęte z Twoich plików ini'},iniFindPh:{en:'Find',pl:'Szukaj'},iniReplacePh:{en:'Replace with',pl:'Zamień na'},iniReplace:{en:'Replace',pl:'Zamień'},iniReplaceAll:{en:'All',pl:'Wszystkie'},iniReplaced:{en:'Replaced',pl:'Zamieniono'},iniFindNext:{en:'Next (Enter, F3)',pl:'Następny (Enter, F3)'},iniFindPrev:{en:'Previous (Shift+Enter)',pl:'Poprzedni (Shift+Enter)'},
  refreshRateLabel:{en:'Refresh rate (Hz)',pl:'Odświeżanie (Hz)'},refreshRateHint:{en:'Monitor: the game asks for your screen\'s own refresh rate in full screen. "Keep my ArmyOps.ini" changes nothing.',pl:'Monitor: gra prosi o odświeżanie Twojego ekranu na pełnym ekranie. „Zostaw mój ArmyOps.ini” niczego nie zmienia.'},
  hzMonitor:{en:'Monitor',pl:'Monitor'},hzKeepIni:{en:'Keep my ArmyOps.ini',pl:'Zostaw mój ArmyOps.ini'},hzOriginal:{en:'Mine before the launcher ({v})',pl:'Moje sprzed launchera ({v})'},hzGame:{en:'Game default ({v})',pl:'Domyślne gry ({v})'},
  nativeFpsLabel:{en:'Frame limit (FPS)',pl:'Limit klatek (FPS)'},nativeFpsHint:{en:'Most frames the game draws online (MaxClientFrameRate). "As refresh rate" matches your Hz: 144 Hz = 144 FPS. The original game stops at 90.',pl:'Ile najwięcej klatek gra rysuje online (MaxClientFrameRate). „Jak odświeżanie” = tyle co Hz: 144 Hz = 144 FPS. Oryginalna gra zatrzymuje się na 90.'},fpsMatchHz:{en:'As refresh rate',pl:'Jak odświeżanie'},refreshAuto:{en:'Auto (as in ArmyOps.ini)',pl:'Auto (jak w ArmyOps.ini)'},
@@ -1322,7 +1322,12 @@ function setIniText(text){const ta=$('#iniText');ta.focus();ta.select();
  ta.addEventListener('keydown',keys);bar.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target===q){e.preventDefault();go(e.shiftKey?-1:1);return;}
   if(e.key==='Enter'&&e.target===r){e.preventDefault();replaceOne();return;}keys(e);});}
 $('#settingsReset').onclick=()=>{if(viewAs)return toast(t('vaReadOnly'));for(const k of FIELD_KEYS)setField(k,DEFAULTS[k]);iniDraft={};$('#iniText').value='';};
-$('#settingsSave').onclick=async()=>{if(viewAs)return toast(t('vaReadOnly'));iniDraft[iniTab]=$('#iniText').value;const s={};for(const k of FIELD_KEYS)s[k]=getField(k);s.ini=Object.fromEntries(Object.entries(iniDraft).filter(([,v])=>v.trim()));
+$('#settingsSave').onclick=async()=>{if(viewAs)return toast(t('vaReadOnly'));iniDraft[iniTab]=$('#iniText').value;
+ // a pasted / imported / edited ini wins: the fields follow the files before they are read (settingsFromPastedIni)
+ {const was=(me?.settings||JSON.parse(localStorage.getItem('aaSettings')||'{}')).ini||{};
+  const changed=['ArmyOps.ini','User.ini'].filter(f=>(iniDraft[f]||'').trim()&&(iniDraft[f]||'')!==(was[f]||''));
+  if(changed.length){const d=settingsFromPastedIni(changed.includes('ArmyOps.ini')?iniDraft['ArmyOps.ini']:'',changed.includes('User.ini')?iniDraft['User.ini']:'');
+   for(const [k,v] of Object.entries(d))if(FIELD_KEYS.includes(k))setField(k,v);if(Object.keys(d).length)toast(t('iniApplied'));}}const s={};for(const k of FIELD_KEYS)s[k]=getField(k);s.ini=Object.fromEntries(Object.entries(iniDraft).filter(([,v])=>v.trim()));
  // Phones: the preset sets the texture level (its row is hidden there); look / aim / gyro go into the touch layout.
  if(MOBILE){const l=normalizeLayout(savedTouchLayout());
   const o={look:getField('touchLook'),aim:getField('touchAim'),gyro:getField('touchGyro'),gyroSens:getField('touchGyroSens')};
@@ -1618,6 +1623,35 @@ function hideNativeCard(ms){clearTimeout(ncTimer);ncTimer=setTimeout(()=>$('#nat
 function voiceIni(s,userIni){const out=[],cur=iniKey(userIni,'Engine.Input','Ctrl');
  if(cur===undefined||/^\s*VoiceTalk\s*$/i.test(cur))out.push(['Engine.Input','Ctrl','']);
  out.push(['AAO285UI.AAOVoiceHud','PTTKey',engineName(s.voiceKey)],['AAO285UI.AAOVoiceHud','bPTT',s.voiceMode==='ptt'?'True':'False']);
+ return out;}
+// A pasted / imported ini wins (owner, 15 Nov 2026: "jezeli wklejam ini, to ini wymusza mi zmiany wszedzie, w audio, w
+// controls, w game network"): the launcher's own fields are read back from the files, so what goes into the game at the
+// next start is what the files say. Display keys (resolution, full screen, refresh rate, frame limit) switch to
+// "keep my ArmyOps.ini"; the sound system goes to Classic when the file turns 3D sound or EAX off (New would force them).
+function settingsFromPastedIni(armyops,user){const out={},A=String(armyops||''),U=String(user||'');
+ const num=(t,sec,k)=>{const v=iniValue(t,sec,k);const n=Number(String(v??'').replace('+',''));return v!=null&&isFinite(n)?n:null;};
+ const bool=(t,sec,k)=>{const v=iniValue(t,sec,k);return v==null?null:/^true$/i.test(v.trim());};
+ const cl=(v,a,b)=>Math.min(b,Math.max(a,v)),r2=v=>Math.round(v*100)/100,W='WinDrv.WindowsClient';
+ if(A.trim()){
+  const br=num(A,W,'Brightness'),co=num(A,W,'Contrast'),ga=num(A,W,'Gamma');
+  if(br!=null)out.brightness=r2(cl(br/0.8,.5,1.5));if(co!=null)out.contrast=r2(cl(co/0.7,.5,1.5));if(ga!=null)out.gamma=r2(cl(ga,.5,2.5));
+  const sv=num(A,'ALAudio.ALAudioSubsystem','SoundVolume'),mv=num(A,'ALAudio.ALAudioSubsystem','MusicVolume');
+  if(sv!=null||mv!=null){out.masterVolume=1;if(sv!=null)out.effectsVolume=r2(cl(sv,0,1));if(mv!=null)out.musicVolume=r2(cl(mv,0,1));}
+  const d3=bool(A,'ALAudio.ALAudioSubsystem','Use3DSound'),eax=bool(A,'ALAudio.ALAudioSubsystem','UseEAX');
+  if(d3===false||eax===false)out.soundSystem='classic';
+  const fs=bool(A,W,'StartupFullscreen');if(fs!=null)out.displayMode=fs?'fullscreen':'window';
+  if(iniValue(A,W,'FullscreenViewportX')!=null)out.resolution='ini';
+  if(iniValue(A,'D3D9Drv.D3D9RenderDevice','DesiredRefreshRate')!=null)out.refreshRate='ini';
+  if(iniValue(A,'Engine.LevelInfo','MaxClientFrameRate')!=null)out.nativeFps='ini';
+  const lv=['TextureDetailWorld','TextureDetailTerrain','TextureDetailPlayerSkin','TextureDetailWeaponSkin'].map(k=>String(iniValue(A,W,k)||'').toLowerCase()).filter(Boolean);
+  if(lv.length){const score=v=>/ultralow|verylow|lowest|^low|lower/.test(v)?0:/normal|medium/.test(v)?1:2;const avg=lv.reduce((a,v)=>a+score(v),0)/lv.length;
+   out.textureQuality=avg<.67?'low':avg<1.5?'medium':'high';}}
+ if(U.trim()){
+  const ms=num(U,'Engine.PlayerInput','MouseSensitivity');if(ms!=null)out.mouseSensitivity=r2(ms);
+  const inv=bool(U,'Engine.PlayerInput','bInvertMouse');if(inv!=null)out.invertMouse=inv;
+  const sp=num(U,'Engine.Player','ConfiguredInternetSpeed');if(sp!=null)out.networkSpeed=sp>=32768?'high':'standard';
+  const op=num(U,'Engine.HUD','HudOpacity');if(op!=null)out.hudOpacity=r2(cl(op/255,.3,1));
+  for(const [k,keys] of HUD_KEYS){const v=bool(U,'Engine.PlayerController',keys[0]);if(v!=null)out[k]=!v;}}
  return out;}
 function nativeSettings(s){const D=DEFAULTS,set=[],A='ArmyOps.ini',U='User.ini',W='WinDrv.WindowsClient';
  const push=(file,section,key,value)=>set.push({file,section,key,value:String(value)});
