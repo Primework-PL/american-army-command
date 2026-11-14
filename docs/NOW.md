@@ -668,6 +668,15 @@ live: resolution in the launcher, or Borderless mode.
 
 ## PC2
 
+**14 Nov ~10:30 (owner): "mapy ES2 i Coop mialy nie byc mieszane ... oddzielone odpowiednimi serwerami ... Coop to walka z
+botami, ES2 to ES2, Public to mapy klasyczne"; ES2 Border -> the ES2 server (his pick).** Plan: (1) map-kinds.mjs three
+kinds: coop = SF Snake Plain + Interdiction; es2 = ES2 Bridge + ES2 Border; every other kind = the classic maps (Urban
+Assault, SF Courtyard / Hospital / Extraction stay classic although they carry ES2 objects); no [ES2] tags any more;
+(2) aa-server list header per kind; tracker BOT_MAPS default + ES2Border (its bot kills must not count in the main
+stats); tests; (3) env file for a new ES2 server (AAC_KIND=es2, restart instead of live travel because ES2 Border is
+an AI map) + steps; deploy ONLY on the owner's "wgraj". Then (4) read the ES2 rules from bytecode (local).
+Status: started.
+
 **13 Nov ~18:00 (owner): "rob poly haven i daj instrukcje" (Fab sign-in he does himself), then "musze wylaczyc komputer
 ... zapisz wszystko".** Status 18:10: look slice v2 with Poly Haven materials built, collision re-placement done, all
 committed (aao5 f24d80f), handoff in aao5 docs/STATUS.md, chat transcripts archived locally. PC2 off for the move home.
