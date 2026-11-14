@@ -1,7 +1,8 @@
 // Map vote for public servers (owner, 4 Nov 2026; reworked 9 Nov; private and in lists since 12 Nov 2026):
 //   maplist [page]           the maps this server can vote, ONE PER LINE, numbered, pageSize per page (also "maps")
 //   votemap <number|name>    starts a vote (also "vote map", "mapvote", "vm"); part of a name works
-//   yes                      agree (also "voteyes"); whoever started the vote counts as yes
+//   yes                      agree (also "voteyes", "tak"); whoever started the vote counts as yes. Only yes counts:
+//                            "no" is ordinary chat, not voting = not agreeing (owner, 14 Nov 2026)
 //   votemap / vote / help    without a map: how it works
 // Where players type them (owner 12 Nov: "zeby nikt nie widzial kto ... anonimowosc ... w konsoli"):
 //   - in the game console (~ key): the AAO285UI package sends the command to the server without the chat
@@ -20,7 +21,7 @@
 // title(map): the name shown for a map (map-kinds.mjs voteTitle: "SF Snake Plain", "Bridge Crossing"); names typed
 // after votemap match the title or the file name. listTitle: the first word(s) of the list header ("Co-op maps").
 export function createMapVote({maps,currentMap,players,say,tell=null,change,log=()=>{},now=()=>Date.now(),title=null,listTitle='Maps',
- voteSeconds=60,cooldownSeconds=90,pageSize=10,minPlayers=2,maxCommands=8,commandWindowSeconds=10,setTimer=setTimeout,clearTimer=clearTimeout}){
+ voteSeconds=60,cooldownSeconds=90,countdownSeconds=10,pageSize=10,minPlayers=2,maxCommands=8,commandWindowSeconds=10,setTimer=setTimeout,clearTimer=clearTimeout}){
  let vote=null,changing=false;const cooldown=new Map(),recent=new Map();
  const plain=m=>String(m).replace(/_/g,' ');
  const shown=m=>{try{return title?String(title(m)||plain(m)):plain(m);}catch{return plain(m);}};
@@ -33,7 +34,7 @@ export function createMapVote({maps,currentMap,players,say,tell=null,change,log=
  // to one player only; without a private channel (old callers, tests) the lines go to everyone
  const to=(name,lines)=>{lines=lines.filter(Boolean);if(!lines.length)return;
   if(tell){try{tell(name,lines);}catch(e){log('map vote tell: '+(e?.message||e));}}else for(const l of lines)say(l);};
- const HELP='Map vote: open the console (~), type maplist, then votemap <number>. Others type yes.';
+ const HELP='Map vote: type maplist, then votemap <number>. Others type yes in the chat.';
  const help=name=>to(name,[HELP,`A vote needs ${minPlayers}+ players and more than half of them to agree.`,'Typed in the console, nobody sees who asked or who voted.']);
 
  // one map per line, numbers right-aligned, the map being played marked
@@ -54,7 +55,9 @@ export function createMapVote({maps,currentMap,players,say,tell=null,change,log=
 
  function finish(){if(vote?.timer)clearTimer(vote.timer);vote=null;}
  function check(){if(!vote)return;const need=needed();
-  if(vote.yes.size>=need){const map=vote.map;finish();changing=true;say(`Map vote passed (${need} of ${count()}): changing to ${pretty(map)}.`);log(`map vote passed: ${map}`);
+  if(vote.yes.size>=need){const map=vote.map;finish();changing=true;say(`Map vote passed (${need} of ${count()}): ${pretty(map)} in 10 s.`);log(`map vote passed: ${map}`);
+   // countdown in the chat (owner, 14 Nov 2026) while the server runs its own 10 s warning before the change
+   for(let n=countdownSeconds-1;n>=1;n--)setTimer(()=>{if(changing)say(`Map change in ${n}...`);},(countdownSeconds-n)*1000);
    Promise.resolve().then(()=>change(map)).catch(e=>{changing=false;say('The map could not be changed.');log('map vote change failed: '+(e?.message||e));});}}
 
  function start(name,arg){
@@ -70,7 +73,7 @@ export function createMapVote({maps,currentMap,players,say,tell=null,change,log=
    say(`Map vote for ${pretty(v.map)} failed: ${v.yes.size}/${needed()} yes.`);log(`map vote failed: ${v.map} ${v.yes.size}/${needed()}`);},voteSeconds*1000);
   log(`map vote: ${name} -> ${r.map}`);
   if(vote.yes.size>=needed())return check();
-  say(`Map vote: ${pretty(r.map)}. To agree type yes in the console (~) (${vote.yes.size}/${needed()}, ${voteSeconds} s).`);
+  say(`Map vote: change to ${pretty(r.map)}? Type yes in the chat to agree (${vote.yes.size}/${needed()}, ${voteSeconds} s).`);
   if(tell)to(name,[`Your vote for ${pretty(r.map)} is counted.`]);}
 
  function yes(name,quiet){
@@ -92,7 +95,7 @@ export function createMapVote({maps,currentMap,players,say,tell=null,change,log=
   if((m=/^(?:map\s*list|maps)(?:\s+(\d+))?$/i.exec(t)))return run(()=>mapList(name,m[1]?Number(m[1]):1));
   if((m=/^(?:votemap|vote\s*map|mapvote|vm)(?:\s+(.*))?$/i.exec(t)))return run(()=>start(name,m[1]||''));
   if(/^(?:vote|help|help\s+vote|votehelp)$/i.test(t))return run(()=>help(name));
-  if(/^(?:yes|voteyes|vote\s+yes)$/i.test(t))return run(()=>yes(name,chat));
+  if(/^(?:yes|voteyes|vote\s+yes|tak)[.!]*$/i.test(t))return run(()=>yes(name,chat));
   return false;}
  const onChat=(name,text)=>handle(name,text,true);
  const onCommand=(name,text)=>handle(name,text,false);

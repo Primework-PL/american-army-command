@@ -37,20 +37,20 @@ const noNames=(lines,...names)=>{for(const l of lines)for(const n of names)asser
 
 // votemap by number, 22 players: 12 yes needed, starter counts; public lines never name anyone
 {const {v,said,mine,changed}=setup(22);v.onCommand('zibi','votemap 2');
- assert.equal(said.at(-1),'Map vote: Pipeline. To agree type yes in the console (~) (1/12, 60 s).');assert.deepEqual(mine('zibi'),['Your vote for Pipeline is counted.']);
+ assert.equal(said.at(-1),'Map vote: change to Pipeline? Type yes in the chat to agree (1/12, 60 s).');assert.deepEqual(mine('zibi'),['Your vote for Pipeline is counted.']);
  for(let i=1;i<11;i++)v.onCommand('p'+i,i%2?'yes':'voteyes');assert.equal(said.at(-1),'Map vote: Pipeline 11/12 yes.');assert.deepEqual(mine('p3'),['Your yes for Pipeline is counted.']);
  const before=said.length;v.onCommand('p1','yes');assert.equal(said.length,before,'the same player counts once');assert.equal(mine('p1').at(-1),'Your yes is already counted.');
- v.onChat('p11','YES');await tick();assert.equal(said.at(-1),'Map vote passed (12 of 22): changing to Pipeline.');assert.deepEqual(changed,['Pipeline']);
+ v.onChat('p11','YES');await tick();assert.equal(said.at(-1),'Map vote passed (12 of 22): Pipeline in 10 s.');assert.deepEqual(changed,['Pipeline']);
  noNames(said,'zibi','p1','p3','p11');assert.ok(said.every(l=>l.length<=100&&/^[\x20-\x7e]+$/.test(l)),'short ASCII chat lines');
- v.onCommand('x','votemap 1');assert.equal(mine('x').at(-1),'The map is already changing.');v.onLevel();v.onCommand('x','votemap 1');assert.match(said.at(-1),/^Map vote: Bridge\./);}
+ v.onCommand('x','votemap 1');assert.equal(mine('x').at(-1),'The map is already changing.');v.onLevel();v.onCommand('x','votemap 1');assert.match(said.at(-1),/^Map vote: change to Bridge?/);}
 
 // by name and by a unique part; errors and help go to the asker only
-{const {v,said}=setup(4);v.onCommand('a','votemap mountain pass');assert.match(said.at(-1),/^Map vote: Mountain Pass\./);}
-{const {v,said}=setup(4);v.onChat('a','vote map snake');assert.match(said.at(-1),/^Map vote: SF Snake Plain\./);}
+{const {v,said}=setup(4);v.onCommand('a','votemap mountain pass');assert.match(said.at(-1),/^Map vote: change to Mountain Pass?/);}
+{const {v,said}=setup(4);v.onChat('a','vote map snake');assert.match(said.at(-1),/^Map vote: change to SF Snake Plain?/);}
 for(const [arg,expect] of [['r',/More than one map fits "r"/],['nowhere',/No map "nowhere"/],['99',/No map number 99: maplist shows 1 to 17/],['urban assault',/Urban Assault is the current map/]]){
  const {v,said,mine}=setup(4);v.onCommand('a','votemap '+arg);assert.match(mine('a').at(-1),expect);assert.equal(said.length,0);}
-{const {v,said,mine}=setup(4);v.onCommand('a','votemap');assert.match(mine('a')[0],/^Map vote: open the console \(~\), type maplist, then votemap <number>/);assert.match(mine('a')[1],/needs 2\+ players/);assert.match(mine('a')[2],/nobody sees who/);assert.equal(said.length,0);}
-{const {v,mine}=setup(1);assert.equal(v.onChat('a','!vote'),true);assert.match(mine('a')[0],/^Map vote: open the console/);assert.ok(v.help().length<=100);}
+{const {v,said,mine}=setup(4);v.onCommand('a','votemap');assert.match(mine('a')[0],/^Map vote: type maplist, then votemap <number>/);assert.match(mine('a')[1],/needs 2\+ players/);assert.match(mine('a')[2],/nobody sees who/);assert.equal(said.length,0);}
+{const {v,mine}=setup(1);assert.equal(v.onChat('a','!vote'),true);assert.match(mine('a')[0],/^Map vote: type maplist/);assert.ok(v.help().length<=100);}
 
 // alone on the server: no vote (owner 9 Nov); two players: both must agree
 {const {v,said,mine,changed}=setup(1);v.onCommand('solo','votemap 1');await tick();assert.match(mine('solo').at(-1),/needs at least 2 players on the server \(now 1\)/);assert.equal(said.length,0);assert.deepEqual(changed,[]);assert.deepEqual(v.state(),{changing:false});}
@@ -64,7 +64,7 @@ for(const [arg,expect] of [['r',/More than one map fits "r"/],['nowhere',/No map
 {const {v,said,mine,advance}=setup(10);v.onCommand('a','votemap 1');v.onCommand('b','votemap 2');assert.equal(mine('b').at(-1),'A vote for Bridge is running: type yes to agree (1/6).');
  advance(60000);assert.equal(said.at(-1),'Map vote for Bridge failed: 1/6 yes.');
  const n=said.length;v.onCommand('a','votemap 2');assert.equal(mine('a').at(-1),'Wait 90 s before your next vote.');assert.equal(said.length,n);
- v.onCommand('b','votemap 2');assert.match(said.at(-1),/^Map vote: Pipeline\./);advance(60000);advance(90000);v.onCommand('a','votemap 4');assert.match(said.at(-1),/^Map vote: Mountain Pass\./);
+ v.onCommand('b','votemap 2');assert.match(said.at(-1),/^Map vote: change to Pipeline?/);advance(60000);advance(90000);v.onCommand('a','votemap 4');assert.match(said.at(-1),/^Map vote: change to Mountain Pass?/);
  noNames(said,'a','b');}
 
 // other chat is not a command; a bare yes in the chat with no vote is just chat; in the console it gets an answer
@@ -81,4 +81,8 @@ for(const [arg,expect] of [['r',/More than one map fits "r"/],['nowhere',/No map
 {const said=[];const v=createMapVote({maps:()=>MAPS,currentMap:()=>'',players:()=>4,say:s=>said.push(s),change:()=>{}});
  v.onChat('a','maplist');assert.equal(said[0],'Maps, page 1 of 2 (17 maps):');assert.equal(said[1],' 1  Bridge');said.length=0;v.onChat('a','votemap 1');assert.equal(said.length,1);}
 
+// owner 14 Nov 2026: tak counts, no does not, countdown 9..1 after the pass line
+{const {v,said,changed,advance}=setup(2);v.onCommand('a','votemap 1');assert.equal(v.onChat('b','no'),false,'no is just chat');assert.equal(changed.length,0);
+ v.onChat('b','Tak!');await tick();assert.match(said.at(-1),/passed \(2 of 2\): Bridge in 10 s/);assert.deepEqual(changed,['Bridge']);
+ advance(9000);assert.equal(said.at(-1),'Map change in 1...');assert.ok(said.includes('Map change in 9...'));}
 console.log('PASS map vote: private maplist one map per line with pages, public lines without names, console + chat, 2+ players, votemap by number / name / part, yes, more than half (22 -> 12), live threshold, timeout, cooldown, flood limit');

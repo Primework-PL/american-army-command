@@ -709,15 +709,8 @@ function float DrawTeam(Canvas C, float X, float Y, float W, int Team, string La
    Panel(C,X,CY,W,RowH,6,class'Canvas'.static.MakeColor(255,255,255,31));
    RoundedFrame(C,X,CY,W,RowH,6,class'Canvas'.static.MakeColor(255,255,255,77));
   }
-  else if (P == Me)
-		{
-   if (ChromeGold >= 0) class'AAOChrome'.static.Draw(C, ChromeGold, X, CY, W, RowH);
-   else
-   {
-			Panel(C, X, CY, W, RowH, 6, cMine);
-   RoundedFrame(C, X, CY, W, RowH, 6, cMineEdge);
-   }
-		}
+  // own row (owner 14 Nov 2026: "podswietlalo sama nazwe ... a nie caly wiersz", as in the original): no gold
+  // row fill, the name alone is drawn gold below
 		else if (Controller.MouseX >= X && Controller.MouseX <= X + W && Controller.MouseY >= CY && Controller.MouseY < CY + RowH)
 			Panel(C, X, CY, W, RowH, 6, cHover);
   else if (bAll) Panel(C, X, CY, W, RowH, 6, cFFARow);
@@ -4867,7 +4860,7 @@ function DrawUnitRowA(Canvas Canvas, int I, float X, float Y, float W, float HT,
  local PlayerReplicationInfo PI, Me;
  local AGP_PlayerStart PS;
  local Material Icon;
- local float CL, CW, RowX, RowW, BS, BX, BY, NX;
+ local float CL, CW, RowX, RowW, BS, BX, BY, NX, RX;
  local string S;
  local color Ink;
  L = UnitList;
@@ -4887,8 +4880,8 @@ function DrawUnitRowA(Canvas Canvas, int I, float X, float Y, float W, float HT,
   if (G == 0) class'AAOIcons'.static.Draw(Canvas, 0, X + RM(0.5), Y, HT * 1.3, HT * 1.3, RGBA(168,198,156,115), true);
   else DA(Canvas, Chr(64 + G), X + RM(0.6), Y - HT * 0.15, 20, RGBA(168,198,156,90), HT * 1.5 / LHA(20));
  }
- if (PI != None && PI == Me) { Box(Canvas, RowX, Y + 1, RowW, HT - 2, RGBA(217,177,52,41)); OutlineA(Canvas, RowX, Y + 1, RowW, HT - 2, RGBA(217,177,52,153)); }
- else Box(Canvas, RowX, Y + 1, RowW, HT - 2, RGBA(168,198,156,15));
+ // own slot: the same row as the others, only the name is gold (owner 14 Nov 2026, like the original)
+ Box(Canvas, RowX, Y + 1, RowW, HT - 2, RGBA(168,198,156,15));
  BS = FMin(HT - 4, RM(1.375));
  BX = RowX + RM(0.4); BY = Y + (HT - BS) / 2;
  Icon = None; if (PS != None) Icon = L.GetRankIcon(PS);
@@ -4908,16 +4901,20 @@ function DrawUnitRowA(Canvas Canvas, int I, float X, float Y, float W, float HT,
  NX = BX + RM(0.5);
  if (PI != None)
  {
-  DrawRankA(Canvas, PI, NX, Y + (HT - RM(1.125)) / 2, RM(1.125)); NX += RM(1.125) + RM(0.4);
+  // right side (owner 14 Nov 2026): rank insignia and country flag at the row's right end, left of the list's
+  // Select / Swap button when it shows; "YOUR SLOT" on your own row stays rightmost
+  RX = RowX + RowW - RM(0.75);
+  if (I < L.Buttons.Length && L.Buttons[I] != None && L.Buttons[I].bVisible) RX = FMin(RX, L.Buttons[I].ActualLeft() - RM(0.6));
+  if (PI == Me) { DAR(Canvas, "YOUR SLOT", RX, Y, HT, 22, cGold, 0.92, 0.14); RX -= WA("YOUR SLOT", 22, 0.92) + RM(1.6); }
   Slot = CountSlot(PI);
   if (Slot >= 0 && class'AAOFlags'.static.HasFlag(SharedState.GetCountry(Slot)))
-  { class'AAOFlags'.static.Draw(Canvas, SharedState.GetCountry(Slot), NX, Y + (HT - RM(0.75)) / 2, 255, RM(1.125), RM(0.75)); NX += RM(1.125) + RM(0.4); }
+  { RX -= RM(1.125); class'AAOFlags'.static.Draw(Canvas, SharedState.GetCountry(Slot), RX, Y + (HT - RM(0.75)) / 2, 255, RM(1.125), RM(0.75)); RX -= RM(0.5); }
+  RX -= RM(1.125); DrawRankA(Canvas, PI, RX, Y + (HT - RM(1.125)) / 2, RM(1.125)); RX -= RM(0.6);
   Ink = cText; if (PI == Me) Ink = cGold;
-  S = FitA(PI.PlayerName, RowX + RowW - NX - RM(12), 23);
+  S = FitA(PI.PlayerName, RX - NX - RM(3), 23);
   DAC(Canvas, S, NX, Y, HT, 23, Ink);
   NX += WA(S, 23) + RM(0.4);
   DAC(Canvas, string(PI._iTrust), NX, Y, HT, 25, RGBA(159,199,217,255), 0.86);
-  if (PI == Me) DAR(Canvas, "YOUR SLOT", RowX + RowW - RM(0.75), Y, HT, 22, cGold, 0.92, 0.14);
  }
  else DAC(Canvas, "Open slot", NX, Y, HT, 23, RGBA(111,135,107,255));
  L.GetCellLeftWidth(2, CL, CW);
