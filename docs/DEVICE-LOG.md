@@ -3,6 +3,17 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-14 [PC2] 11:25: ES2 map thumbnails (owner "miniaturki tez dorob")
+
+- The original has no picture of its own for the ES2 maps (its mission pages use the Bridge / Border levelshots), and
+  our es2-bridge.jpg / es2-border.jpg were byte copies of bridge.jpg / border.jpg. New: the levelshot + the game's own
+  yellow "ES2" flag texture (T_AA2_ES2.ES2_yellow_ES2flag, UModel -game=aa2) as a badge; `tools/make-es2-thumbs.py`.
+- The list showed the file name "ES2Bridge" (no thumbnail match): serve-isolated.py map_title ES2Bridge -> "ES2 Bridge".
+- Live (123353b, md5 checked, backup /root/backup-es2-thumbs-20261114-112244): thumbnails in launcher, admin and
+  /var/www/aao285 at once; serve-isolated.py waits for `aac-safe-restart aac-launcher --wait` (detached, 1 player was
+  online; log /root/es2-title-restart.log).
+- Not mine: `sync-play.py --check` reports play-browser.css out of date also without these changes (Windows run).
+
 ## 2026-11-14 [PC2] 11:20: LIVE (owner "wgraj"): Public / Coop / ES2 split + new server "AAO285.gg | ES2"
 
 - Owner: "zgoda" (read-only SSH), then "wgraj". Port option 1 (base 1730, the recommended one) taken.
