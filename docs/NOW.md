@@ -672,7 +672,8 @@ live: resolution in the launcher, or Borderless mode.
 Hz (144 / 240 ...) and set DesiredRefreshRate / frame rate limits to match, the player may pick lower / higher; FPS cap =
 Hz by default; research the ini keys (2.8.5 files, bytecode) and what AA 2.5 forums say (stamina vs frame rate).**
 Plan: research first (repo game-ini code, the original ini / engine, web), then launcher UI + ini writer + tests;
-deploy only on "wgraj". Status: started.
+deploy only on "wgraj". Status 23:30: Hz/FPS LIVE (0b60c34 + dd51001); menu freeze analysed (DEVICE-LOG [PC2] 23:10):
+advice = launcher or console setres; optional fix in AAO285UI (no 15 s revert) not started.
 
 **14 Nov ~21:50 (owner): honor claim for players whose AATracker data did not sync: a form in their own account
 (profile settings / avatar menu) with the AATracker nick + a screenshot from the game, only for accounts without a

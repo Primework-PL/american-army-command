@@ -3,6 +3,11 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-14 [PC2] 23:30 (VDS clock): Hz per full-screen size + FPS wish+1 LIVE (launcher.js only)
+
+- Owner "wgraj": launcher.js dd51001 (live was 0b60c34 = 2851e07c, now fede45ee); backup /root/backup-hzfps2-20261114-233008;
+  static file, no restart. Still to try on a 144/240 Hz monitor.
+
 ## 2026-11-14 [PC2] 23:10: 2.8.5 video menu freeze + FPS research (bytecode, read only); launcher Hz/FPS fix (not deployed)
 
 - Menu (AGP_Interface.AATab_DetailSettings.InternalOnChange -> AAVideoChangeOK, disassembly in C:/AAC/aao5-dis on PC2):
