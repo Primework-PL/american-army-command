@@ -44,7 +44,8 @@ export const kindGroup=kind=>{const k=String(kind||'').toLowerCase();return k===
 // (incl. the classic maps that carry ES2 objects). Maps that cannot run are dropped for every kind.
 export function mapsForKind(maps,kind){const want=kindGroup(kind);
  return (maps||[]).filter(m=>typeof m==='string'&&!never.has(m.toLowerCase())&&(want==='es2'?hasES2(m):mapKind(m)===want));}
-// The line a player sees in maplist: the title (each server has one kind of map, so no tags).
-export const voteTitle=m=>mapTitle(m);
+// The line a player sees in maplist: the title; on the ES2 server the classic maps get "ES2 " in front, like the ES2
+// files ("ES2 Urban Assault", owner 14 Nov 2026), the same name the server list shows (serve-isolated server_map_title).
+export const voteTitle=(m,kind)=>{const t=mapTitle(m);return kindGroup(kind)==='es2'&&!/^ES2/i.test(t)?'ES2 '+t:t;};
 // The header of maplist per server kind.
 export const listTitle=kind=>({coop:'Co-op maps',es2:'ES2 maps'})[kindGroup(kind)]||'Maps';

@@ -170,7 +170,7 @@ const mapVote=process.env.AAC_MAP_VOTE==='1'&&!match?createMapVote({log,say:broa
   // only maps of this server's kind (map-kinds.mjs, never mixed): Co-op = the AI maps, ES2 = the ES2 maps, every
   // other server the classic maps; a saved voteMaps list or rotation narrows it further
   const fit=l=>mapsForKind(l,serverKind);const v=fit(pick(s.voteMaps));if(v.length)return v;const r=fit(pick(s.mapRotation));return r.length?r:fit(known);},
- title:m=>voteTitle(m),listTitle:kindListTitle(serverKind),
+ title:m=>voteTitle(m,serverKind),listTitle:kindListTitle(serverKind),
  players:()=>livePlayers().filter(p=>p.name&&!p.onlySpectator).length,
  change:m=>control.command({action:'map',map:m,by:'map vote'})}):null;
 if(mapVote)log('map vote on (maplist / votemap / yes)');

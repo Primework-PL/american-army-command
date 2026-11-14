@@ -162,7 +162,7 @@ def _board_servers():
   if x.get('match'):continue
   p16=(x.get('public') or {}).get('1716');host=x.get('host') or PUBLIC_HOST;cls=server_class_of(x)
   roster=x.get('roster');names=[r.get('name') for r in roster if isinstance(r,dict) and r.get('name')] if isinstance(roster,list) else list(x.get('names') or [])
-  out.append({'name':x.get('name') or 'AAC Server','map':map_title(x.get('map') or ''),'players':len(names) if isinstance(roster,list) else int(x.get('players') or 0),'maxPlayers':int(x.get('maxPlayers') or 24),
+  out.append({'name':x.get('name') or 'AAC Server','map':server_map_title(x),'players':len(names) if isinstance(roster,list) else int(x.get('players') or 0),'maxPlayers':int(x.get('maxPlayers') or 24),
               'country':x.get('country') or 'pl','playerNames':names,'password':bool(x.get('password')),'class':cls['class'],'classLabel':cls['label'],
               'nativeAddress':f'{host}:{p16}' if host and isinstance(p16,int) else None})
  return out
@@ -179,6 +179,13 @@ def map_title(package):
     t=_re.sub(r'^ES2(?=[A-Za-z])',lambda m:'ES2 ',t)  # ES2Bridge -> ES2 Bridge (thumbnail es2-bridge)
     t=_re.sub(r'(?<=[a-z])(?=[A-Z])',' ',t)
     return ' '.join(w[:1].upper()+w[1:] for w in t.split())
+
+def server_map_title(x):
+    """The map name a server shows in the lists: on the ES2 server (kind es2) every map is played with its ES2
+    objects, so the classic ones get the ES2 mark in front like the ES2 files have (Urban Assault -> ES2 Urban Assault;
+    owner 14 Nov 2026). The name also picks the es2- thumbnail. Joining uses mapPackage, never this name."""
+    t=map_title(x.get('map') or '')
+    return 'ES2 '+t if x.get('kind')=='es2' and t and not t.upper().startswith('ES2') else t
 
 def server_players(roster,names):
     """Rows for a server's details panel: every player the game server reports (still listed after Exit until the
@@ -523,7 +530,7 @@ class Handler(SimpleHTTPRequestHandler):
     return self._json(200,{'favorites':ACCOUNTS.server_favorites(t)})
    if method=='GET' and path=='/api/servers':
     # Every dedicated server currently published on the relay (browser and native players share them).
-    live=[{'id':'srv:'+x['address'],'name':x['name'] or 'AAC Server','map':map_title(x['map']),'mapPackage':x['map'],'gameClass':x['game'],'address':x['address'],
+    live=[{'id':'srv:'+x['address'],'name':x['name'] or 'AAC Server','map':server_map_title(x),'mapPackage':x['map'],'gameClass':x['game'],'address':x['address'],
            'listen':False,'mode':'Standard','country':'pl','official':server_class_of(x)['class']=='official','test':False,'password':x['password'],'players':x['players'],'maxPlayers':x['maxPlayers'],
            'status':'online','publicPorts':x['public'],'playerNames':x.get('names',[]),
            'tickRate':x.get('tickRate'),'kind':x.get('kind'),'order':x.get('order'),
@@ -537,7 +544,7 @@ class Handler(SimpleHTTPRequestHandler):
     for x in REGIONS.servers():
      if x.get('match') and not self._server_key_ok():continue
      p16=(x.get('public') or {}).get('1716')
-     live.append({'id':'srv:'+x['region']+':'+x['address'],'name':x.get('name') or 'AAC Server','map':map_title(x.get('map') or ''),'mapPackage':x.get('map'),'gameClass':x.get('game'),'address':x['address'],
+     live.append({'id':'srv:'+x['region']+':'+x['address'],'name':x.get('name') or 'AAC Server','map':server_map_title(x),'mapPackage':x.get('map'),'gameClass':x.get('game'),'address':x['address'],
            'listen':False,'mode':'Standard','country':x['country'],'region':x['region'],'relay':x['relay'],'official':server_class_of(x)['class']=='official','test':False,'password':bool(x.get('password')),'players':int(x.get('players') or 0),'maxPlayers':int(x.get('maxPlayers') or 24),
            'status':'online','publicPorts':x.get('public') or {},'playerNames':x.get('names') or [],'tickRate':x.get('tickRate'),'kind':x.get('kind'),'order':x.get('order'),
            'publicPort':p16 if isinstance(p16,int) else None,'nativeAddress':f"{x['host']}:{p16}" if isinstance(p16,int) else None,
