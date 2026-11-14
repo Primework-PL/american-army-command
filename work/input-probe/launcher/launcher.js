@@ -1288,8 +1288,8 @@ function setIniText(text){const ta=$('#iniText');ta.focus();ta.select();
  const n=el('span','ini-find-n');const b=(txt,title,fn,cls='')=>{const x=el('button','btn btn-outline btn-xs '+cls,txt);x.type='button';x.title=title;x.onclick=fn;return x;};
  const hits=()=>{const s=q.value.toLowerCase();if(!s)return [];const v=ta.value.toLowerCase(),out=[];let i=0;while((i=v.indexOf(s,i))>=0){out.push(i);i+=s.length;}return out;};
  const show=(p,k,all)=>{ta.setSelectionRange(p,p+q.value.length);const lh=parseFloat(getComputedStyle(ta).lineHeight)||20;
-  ta.scrollTop=Math.max(0,(ta.value.slice(0,p).split('\n').length-1)*lh-ta.clientHeight/2);n.textContent=(k+1)+'/'+all;};
- const go=dir=>{const h=hits();if(!h.length){n.textContent=q.value?'0/0':'';return;}
+  ta.scrollTop=Math.max(0,(ta.value.slice(0,p).split('\n').length-1)*lh-ta.clientHeight/2);n.textContent=(k+1)+'/'+all;cur=k;paint();};
+ const go=dir=>{const h=hits();if(!h.length){n.textContent=q.value?'0/0':'';cur=-1;paint();return;}
   const at=dir>0?ta.selectionEnd:ta.selectionStart;let k=dir>0?h.findIndex(p=>p>=at):h.reduce((m,p,i)=>p<at?i:m,-1);
   if(k<0)k=dir>0?0:h.length-1;show(h[k],k,h.length);};
  const replaceOne=()=>{const sel=ta.value.slice(ta.selectionStart,ta.selectionEnd);
@@ -1298,10 +1298,22 @@ function setIniText(text){const ta=$('#iniText');ta.focus();ta.select();
   if(out!==ta.value){setIniText(out);n.textContent=t('iniReplaced');}};
  const repBtn=b(t('iniReplace'),t('iniReplace'),replaceOne,'ini-rep hidden'),allBtn=b(t('iniReplaceAll'),t('iniReplaceAll'),replaceAll,'ini-rep hidden');
  const open=withReplace=>{bar.classList.remove('hidden');for(const x of [r,repBtn,allBtn])x.classList.toggle('hidden',!withReplace);
-  const sel=ta.value.slice(ta.selectionStart,ta.selectionEnd);if(sel&&!sel.includes('\n'))q.value=sel;q.focus();q.select();n.textContent='';};
- const close=()=>{bar.classList.add('hidden');ta.focus();};
+  const sel=ta.value.slice(ta.selectionStart,ta.selectionEnd);if(sel&&!sel.includes('\n'))q.value=sel;q.focus();q.select();n.textContent='';cur=-1;paint();};
+ const close=()=>{bar.classList.add('hidden');cur=-1;paint();ta.focus();};
  bar.append(q,n,b('↑',t('iniFindPrev'),()=>go(-1)),b('↓',t('iniFindNext'),()=>go(1)),r,repBtn,allBtn,b('✕',t('close'),close));ta.before(bar);
- q.addEventListener('input',()=>{const h=hits();if(h.length){const at=ta.selectionStart;let k=h.findIndex(p=>p>=at);if(k<0)k=0;show(h[k],k,h.length);}else n.textContent=q.value?'0/0':'';});
+ // every hit is marked on a layer under the (then transparent) textarea, the current one stronger; the layer copies the
+ // textarea's font, padding and scroll so the marks sit exactly under the words
+ const wrap=el('div','ini-hl-wrap');ta.before(wrap);const hl=el('div','ini-hl');hl.setAttribute('aria-hidden','true');wrap.append(hl,ta);let cur=-1;
+ const escH=v=>v.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+ function paint(){if(bar.classList.contains('hidden')||!q.value){hl.textContent='';wrap.classList.remove('on');return;}
+  const cs=getComputedStyle(ta);for(const k of ['fontFamily','fontSize','fontWeight','lineHeight','letterSpacing','tabSize','paddingTop','paddingLeft','paddingBottom','borderTopWidth','borderLeftWidth','borderRightWidth','borderBottomWidth'])hl.style[k]=cs[k];
+  hl.style.paddingRight=(parseFloat(cs.paddingRight)+Math.max(0,ta.offsetWidth-ta.clientWidth-parseFloat(cs.borderLeftWidth)-parseFloat(cs.borderRightWidth)))+'px';
+  const h=hits(),len=q.value.length,v=ta.value;let out='',last=0;
+  h.forEach((p,i)=>{out+=escH(v.slice(last,p))+'<mark'+(i===cur?' class="cur"':'')+'>'+escH(v.slice(p,p+len))+'</mark>';last=p+len;});
+  hl.innerHTML=out+escH(v.slice(last))+'\n ';wrap.classList.add('on');hl.scrollTop=ta.scrollTop;hl.scrollLeft=ta.scrollLeft;}
+ ta.addEventListener('scroll',()=>{hl.scrollTop=ta.scrollTop;hl.scrollLeft=ta.scrollLeft;});ta.addEventListener('input',paint);
+ new ResizeObserver(()=>paint()).observe(ta);
+ q.addEventListener('input',()=>{const h=hits();if(h.length){const at=ta.selectionStart;let k=h.findIndex(p=>p>=at);if(k<0)k=0;show(h[k],k,h.length);}else{cur=-1;n.textContent=q.value?'0/0':'';paint();}});
  const keys=e=>{const c=e.ctrlKey||e.metaKey,k=e.key.toLowerCase();
   if(c&&k==='f'){e.preventDefault();open(false);return;}if(c&&k==='h'){e.preventDefault();open(true);return;}
   if(c&&k==='s'){e.preventDefault();$('#settingsSave').click();return;}

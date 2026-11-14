@@ -1753,3 +1753,11 @@ body.hub.playing .hub-dock{display:none!important}
 .ini-find .input{height:34px;font:13px var(--aac-font-data);width:auto;flex:1 1 160px;min-width:120px}
 .ini-find .hidden{display:none}
 .ini-find-n{font:12px var(--aac-font-data);color:var(--aac-faint);min-width:44px;text-align:center}
+
+/* ini editor: search hits highlighted on a layer under the textarea (owner 14 Nov 2026) */
+.ini-hl-wrap{position:relative;display:flex;flex-direction:column}
+.ini-hl{position:absolute;inset:0;overflow:hidden;white-space:pre-wrap;overflow-wrap:break-word;word-break:normal;color:transparent;pointer-events:none;border-style:solid;border-color:transparent;box-sizing:border-box;margin:0}
+.ini-hl mark{background:rgba(217,164,65,.32);color:transparent;border-radius:2px}
+.ini-hl mark.cur{background:rgba(217,164,65,.85);box-shadow:0 0 0 1px rgba(217,164,65,.95)}
+.ini-hl-wrap.on{background:var(--aac-field);border-radius:var(--aac-radius-control)}
+.ini-hl-wrap.on .ini-text{background:transparent;position:relative;z-index:1}
