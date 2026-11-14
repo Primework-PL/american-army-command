@@ -3,6 +3,17 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-14 [PC2] 12:00: ES2 mark on the classic maps of the ES2 server (LIVE)
+
+- Owner: "te mapy na ES2 Urban Assault i SF Hospital to mapy ES2 napewno? jezeli tak to niech maja dopisek". Yes:
+  their files carry the ES2 objects (Urban Assault 40 + 3 ES2Trigger + 7 Action_ES2_SetupObjs, SF Hospital 26, SF
+  Courtyard 50, SF Extraction 29) and ConfigureESSObjectives turns them on every round.
+- On the ES2 server (kind es2) they show as "ES2 Urban Assault", "ES2 SF Hospital", "ES2 SF Courtyard", "ES2 SF
+  Extraction": serve-isolated.py `server_map_title` (server list, all clients; the name also picks the es2-
+  thumbnail; joining uses mapPackage) and map-kinds `voteTitle(m,kind)` (maplist / vote sentences). Public unchanged.
+- Live 3c3dcf9 (md5 = commit, backup /root/backup-es2-prefix-20261114-115900), aac-safe-restart aac-launcher at 0
+  players, all five servers listed again.
+
 ## 2026-11-14 [PC2] 11:35: ES2 server = every multiplayer map with ES2, thumbnails for all (LIVE)
 
 - Owner: "zrob wszystkie mapy ... urban assault mout mackenna i inne zobacz jakie byly wszystkie".
