@@ -41,7 +41,7 @@ const serverKey=(()=>{if(process.env.AAC_TRACKER_KEY)return process.env.AAC_TRAC
  try{const m=/^\s*AAC_TRACKER_KEY\s*=\s*"?([^"\s]+)"?\s*$/m.exec(fs.readFileSync(f,'utf8'));if(!m)console.error('tracker key file '+f+': no AAC_TRACKER_KEY');return m?m[1]:'';}
  catch(e){console.error('tracker key file '+f+': '+e.message);return '';}})();
 // Server list (owner, 6 Nov 2026): kind = the launcher's "map - mode" line, order = the place in the list
-const serverKind=(()=>{const k=String(saved.kind||process.env.AAC_KIND||'').toLowerCase();if(/^[a-z]{2,12}$/.test(k))return k;
+const serverKind=(()=>{const k=String(saved.kind||process.env.AAC_KIND||'').toLowerCase();if(/^[a-z][a-z0-9]{1,11}$/.test(k))return k;  // letters + digits: es2
  return process.env.AAC_FFA==='1'?'ffa':process.env.AAC_MAP_VOTE==='1'?'mapvote':'standard';})();
 const listOrder=(v=>v===undefined||v===null||v===''||!Number.isInteger(Number(v))?undefined:Number(v))(saved.order??process.env.AAC_LIST_ORDER);  // a ranked match server takes its map and name from the match only
 // A saved start map whose file is not in the game root falls back to the unit's own map (9 Nov 2026: a vote saved

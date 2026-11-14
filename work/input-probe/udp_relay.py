@@ -172,7 +172,7 @@ class Relay:
          # server list (owner, 6 Nov 2026): the server's tick rate, its kind (mapvote / coop / ffa / test / standard: the
          # launcher's "map - mode" line) and its place in the list; all optional and checked
          'tickRate':info['tickRate'] if isinstance(info.get('tickRate'),int) and 5<=info['tickRate']<=128 else None,
-         'kind':str(info['kind']) if isinstance(info.get('kind'),str) and re.fullmatch(r'[a-z]{2,12}',info['kind']) else None,
+         'kind':str(info['kind']) if isinstance(info.get('kind'),str) and re.fullmatch(r'[a-z][a-z0-9]{1,11}',info['kind']) else None,
          'order':info['order'] if isinstance(info.get('order'),int) and 0<=info['order']<=99 else None,
          'since':int(time.time()),'public':{}}
   # Server class (official / authorized / unauthorized / modded) from the server key and the configuration it reports;
