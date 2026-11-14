@@ -3,6 +3,12 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-14 [PC2] 23:40 (VDS clock): resolution list up to 1920x1080 LIVE (launcher.js 4f888c2)
+
+- Owner: "za duzo tych rozdzielczosci, ostatnia powinna byc 1920x1080 i juz" + "wgraj". List smallest first, Full HD last;
+  an old pick above Full HD resolves to auto (screen fitted into 1920x1080). Same list in the browser engine. Static file,
+  no restart; backup /root/backup-res-* on the VDS.
+
 ## 2026-11-14 [PC2] 23:30 (VDS clock): Hz per full-screen size + FPS wish+1 LIVE (launcher.js only)
 
 - Owner "wgraj": launcher.js dd51001 (live was 0b60c34 = 2851e07c, now fede45ee); backup /root/backup-hzfps2-20261114-233008;
