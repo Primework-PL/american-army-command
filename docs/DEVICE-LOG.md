@@ -3,6 +3,21 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-14 [PC2] 11:35: ES2 server = every multiplayer map with ES2, thumbnails for all (LIVE)
+
+- Owner: "zrob wszystkie mapy ... urban assault mout mackenna i inne zobacz jakie byly wszystkie".
+- All maps with ES2 objects (census 12 Nov): ES2 Bridge, ES2 Border, ES2 McKenna, Urban Assault, SF Courtyard,
+  SF Hospital, SF Extraction. The original menus list "ES2 Bridge 13 vs 13", "SF ES2 Border Co-op 9 vs AI" and SF
+  Extraction "updated to include ES2". **ES2 McKenna left out**: one AGP_PlayerStart (+2 NPC heroes), a single-player
+  advanced-training map (UModel -list); MOUT McKenna has no ES2 objects.
+- map-kinds.mjs: ES2_CLASSIC_MAPS (Urban Assault, SF Courtyard, SF Hospital, SF Extraction) are on the ES2 server AND
+  stay on Public; ES2 files only on ES2; Coop never shares. Test updated (ES2 maplist 6 maps).
+- Thumbnails es2-urban-assault / es2-sf-courtyard / es2-sf-hospital / es2-sf-extraction (badge scaled to the shorter
+  side); launcher + site servers.js show the es2- picture for a server of kind es2 (`serverThumbKey`); play-data.js and
+  tracker-data.json re-synced (LF; play-browser.css left as it was, its Windows regeneration only changed line ends).
+- Live fe14027 (md5 = commit, backup /root/backup-es2-all-20261114-113029), aac-game@pl3 restarted at 0 players,
+  listed 11:31. Earlier title fix (ES2Bridge -> ES2 Bridge) went live with the waiting launcher restart.
+
 ## 2026-11-14 [PC2] 11:25: ES2 map thumbnails (owner "miniaturki tez dorob")
 
 - The original has no picture of its own for the ES2 maps (its mission pages use the Bridge / Border levelshots), and
