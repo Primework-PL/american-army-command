@@ -1068,8 +1068,13 @@ function nativeFps(s,hz){const v=String(s.nativeFps||'auto'),o=iniOriginal();
  if(v==='ini')return null;if(v==='game')return GAME_DEFAULTS.fps;if(v==='orig')return o?.fps||null;
  if(v==='auto'){const h=Number(hz?.hz)||monitorHz();return h>=50?String(h):null;}
  return /^\d{2,3}$/.test(v)?v:null;}
-function resolutionOpts(){const own=screenRes();const lbl=v=>v.replace('x',' × ')+({'1920x1080':' (Full HD)','2560x1440':' (2K)','3840x2160':' (4K)','3440x1440':' (21:9)','2560x1080':' (21:9)'}[v]||'');
- return [['auto',t('resAuto',{r:autoRes().replace('x',' × ')})],...(own&&fitsFHD(own)&&!RESOLUTIONS.includes(own)?[[own,t('resolutionScreen',{r:own.replace('x',' × ')})]]:[]),...RESOLUTIONS.map(v=>[v,v==='1024x768'?'resolutionDefault':v===own?t('resolutionScreen',{r:lbl(v)}):lbl(v)]),['ini','from_armyops_ini']];}
+// Short labels (owner, 14 Nov 2026: "za duzo napisow ... po prostu rozdzielczosc ... 16:9, 16:10, 4:3"): the size and its
+// aspect ratio in an aligned column, nothing else. Auto shows the size it picks.
+const ASPECTS=[[4/3,'4:3'],[5/4,'5:4'],[16/10,'16:10'],[16/9,'16:9'],[21/9,'21:9']];
+const aspectOf=v=>{const [w,h]=String(v).split('x').map(Number);if(!(w>0&&h>0))return '';const r=w/h;return ASPECTS.reduce((a,b)=>Math.abs(b[0]-r)<Math.abs(a[0]-r)?b:a)[1];};
+const resLabel=v=>{const [w,h]=String(v).split('x');return (w+' × '+h).padEnd(12,'\u2007')+'\u2002·\u2002'+aspectOf(v);};
+function resolutionOpts(){const own=screenRes();
+ return [['auto','Auto · '+resLabel(autoRes())],...(own&&fitsFHD(own)&&!RESOLUTIONS.includes(own)?[[own,resLabel(own)]]:[]),...RESOLUTIONS.map(v=>[v,resLabel(v)]),['ini','from_armyops_ini']];}
 const DEFAULTS={hudOpacity:1,hudAmmo:true,hudWeapon:true,hudGrenades:true,hudHealth:true,hudMedical:true,hudCompass:true,hudRadar:true,hudTimer:true,hudObjectives:true,renderer:'auto',refreshRate:'auto',nativeFps:'auto',resolution:'auto',displayMode:'auto',fpsLimit:'auto',textureQuality:'high',brightness:1,contrast:1,gamma:1,
  audioDevice:'',soundSystem:'new',soundOutput:'headphones',speakerLayout:'stereo',sampleRate:'auto',audioLatency:'balanced',masterVolume:1,effectsVolume:1,musicVolume:1,muteInBackground:true,voiceMode:'off',voiceMic:'',voiceKey:DEFAULT_PTT,
  mouseSensitivity:3,invertMouse:false,rawMouse:true,lockKeys:true,serverRefresh:'1',fpsBar:true,fpsOverlay:true,menuSkin:'original',networkSpeed:'standard',
