@@ -3,6 +3,16 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-15 [PC2] 00:15 (VDS clock): own ini graphics kept + Low/Medium/High one-time switch + Settings UI LIVE
+
+- 34b9b59: settings_policy.compat_files no longer resets lowered textures / D3D9 detail in the account copy (the 5 Nov
+  rule overrode pasted ini files - the owner's "grafike psujacy" ini came back at Normal); launcher qualityIni = Low /
+  Medium / High written once after a pick (textures, decals, coronas, projectors, draw distance, bloom, detail textures,
+  high-detail actors, anisotropy; grass + weather stay on for PAC). 7b2b2f8: display mode Auto / Window / Full screen
+  (Borderless -> Auto), equal parts; drop-down lists with an own chevron + even gap (checked in headless Edge).
+- "wgraj": settings_policy.py, launcher.js, app.css; live = previous before; backup /root/backup-quality-20261115-001419;
+  safe restart at 0 players, all servers listed, no tracebacks.
+
 ## 2026-11-15 [PC2] 00:15 (VDS clock): ini search highlight + "pasted ini wins" LIVE (launcher only)
 
 - Owner: "zeby podswietlalo jak cos bedziemy wyszukiwac" (7372ba5, checked in headless Edge with the real ArmyOps.ini) and
