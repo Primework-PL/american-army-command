@@ -6,7 +6,9 @@ Which AATracker profile belongs to which of our accounts, first hit wins:
  1. the owner's mapping (aatracker-honor-2026-11-07.json: same person with a clan tag there, e.g. -=Milo=- = -=LGC=-Milo); aatracker-names.json:
     later links {our nick: AATracker nick}),
  2. the nick with our tag: [AAO285.gg]<nick> or <nick>[AAO285.gg] (players prove the profile is theirs this way),
- 3. the same nick.
+ 3. the same nick,
+ 4. their name search: exactly one profile whose nick without the clan tag is ours (-=LGC=-Mirkob = Mirkob) or
+    that played under our nick before (nameHistory); several or none = no link (owner: no guessing).
 The profile (their public API, the one their own site uses) is stored in the stats record field aatSync: totals,
 maps, honor; stats_api adds it to the all-time numbers and shows the source on the jacket. A profile that is gone or
 opted out removes aatSync; a network error keeps the last one. Gentle: one request at a time with a pause.
@@ -33,6 +35,32 @@ def fetch(name,timeout=20):
         raise
     j=json.loads(body or b'null')
     return j if isinstance(j,dict) and j.get('name') else None
+
+def search(query,timeout=20):
+    """Their name search: [{name, nameHistory}] (also finds nicks with a clan tag in front)."""
+    req=urllib.request.Request(API+'names?query='+urllib.parse.quote(query,safe=''),headers={'Authorization':'Bearer '+TOKEN,
+                               'Accept':'application/json','User-Agent':'aao285-tracker-sync/1.0'})
+    try:
+        with urllib.request.urlopen(req,timeout=timeout) as r:j=json.loads(r.read() or b'[]')
+    except urllib.error.HTTPError as e:
+        if e.code in (400,404):return []
+        raise
+    return [x for x in j if isinstance(x,dict) and x.get('name')] if isinstance(j,list) else []
+
+TAG_RE=r'(?:\[[^\]]*\]|\([^)]*\)|\{[^}]*\}|-=[^=]*=-|=[^=]*=|\|[^|]*\|)'
+def core(nick):
+    """Nick without clan tags in front / behind and the decoration around it: -=LGC=-Mirkob, [Lil].X!, -=Milo=- -> Milo."""
+    n=str(nick).strip()
+    for _ in range(3):
+        n=re.sub('^'+TAG_RE,'',n).strip();n=re.sub(TAG_RE+'$','',n).strip();n=n.strip('.-_!^~*+ ')
+    return (n or str(nick).strip('-=[](){}|.!_^~*+ ')).lower()   # the whole nick looked like a tag: -=Milo=- -> milo
+
+def by_search(nick,results):
+    """The one search hit that is surely this player, else None."""
+    want=core(nick);low=str(nick).lower()
+    if not want:return None
+    hits={x['name'] for x in results if core(x['name'])==want or low in [str(h).lower() for h in (x.get('nameHistory') or [])]}
+    return hits.pop() if len(hits)==1 else None
 
 def _ts(s):
     """'03/13/2026 21:14:50' or '08/06/2023' (AATracker, month first, UTC) -> unix seconds."""
@@ -76,21 +104,27 @@ def real_account(u):
     imp=u.get('imported') or {}
     return not imp or imp.get('claimed') or u.get('hash') or u.get('identities')
 
-def find(nick,mapping,get=fetch,delay=DELAY,sleep=time.sleep):
+def find(nick,mapping,get=fetch,delay=DELAY,sleep=time.sleep,lookup=search):
     """(profile, how matched) or (None, None); raises on a network error (caller keeps the old data)."""
+    tried=set()
     for i,(name,by) in enumerate(candidates(nick,mapping)):
         if i:sleep(delay)
-        j=get(name)
+        tried.add(name);j=get(name)
         if j and not j.get('optedOut'):return j,by
+    if lookup and len(core(nick))>=3:
+        sleep(delay);name=by_search(nick,lookup(core(nick)))
+        if name and name not in tried:
+            sleep(delay);j=get(name)
+            if j and not j.get('optedOut'):return j,'search'
     return None,None
 
-def sync(A,S,names=None,get=fetch,delay=DELAY,sleep=time.sleep,now=None,log=print,save=True):
+def sync(A,S,names=None,get=fetch,delay=DELAY,sleep=time.sleep,now=None,log=print,save=True,lookup=search):
     """Look up every registered account (or `names`) and write aatSync. Returns {nick: AATracker name or None}."""
     mapping=load_mapping();out={}
     users=[u for u in list(A.data['users'].values()) if real_account(u) and (not names or u['username'] in names)]
     for k,u in enumerate(users):
         if k:sleep(delay)
-        try:j,by=find(u['username'],mapping,get,delay,sleep)
+        try:j,by=find(u['username'],mapping,get,delay,sleep,lookup)
         except Exception as e:   # AATracker down / slow: keep what we had
             log('aatracker sync: %s: %s (kept)'%(u['username'],e));continue
         pid=A.account_id(u)

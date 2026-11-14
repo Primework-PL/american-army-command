@@ -23,7 +23,7 @@ for n in ('zibi','hill','Gone','-=Milo=-','Nobody','boom'):A.register(n,'haslo12
 pid=A.account_id(A.data['users']['zibi'])
 S.data['players'][pid]={'totals':{'kills':15,'deaths':5,'score':500,'seconds':1200,'rounds':2,'leader':0,'roe':0},
                         'maps':{'Urban Assault':{'kills':15,'deaths':5,'score':500,'seconds':1200,'rounds':2,'lastAt':1}}}
-r=aat.sync(A,S,get=get,sleep=lambda s:None,now=1000,log=lambda m:None)
+r=aat.sync(A,S,get=get,sleep=lambda s:None,now=1000,log=lambda m:None,lookup=lambda q:[])
 assert r=={'zibi':'[AAO285.gg]zibi','hill':'hill','Gone':None,'-=Milo=-':'-=LGC=-Milo','Nobody':None},r
 assert asked[:1]==['[AAO285.gg]zibi'],asked   # the tagged nick is tried first and wins
 j=S.player('zibi');st=j['stats']
@@ -43,14 +43,23 @@ assert S.player('Gone')['sources'] is None and S.player('Nobody')['stats']['kill
 S.data['players'][pid]['aatSync']['name']='kept'
 API.pop('[AAO285.gg]zibi')
 def broken(name):raise OSError('down')
-aat.sync(A,S,names=['zibi'],get=broken,sleep=lambda s:None,log=lambda m:None)
+aat.sync(A,S,names=['zibi'],get=broken,sleep=lambda s:None,log=lambda m:None,lookup=lambda q:[])
 assert S.player('zibi')['sources']['aatracker']['name']=='kept'
 # owner's later links (aatracker-names.json format: plain nick strings)
 aat.NAMES=__import__('pathlib').Path(d)/'names.json';aat.NAMES.write_text('{"Nobody": "[Lil].Nobody2"}')
 API['[Lil].Nobody2']={'name':'[Lil].Nobody2','kills':42,'honor':30,'mapStats':[]}
-assert aat.sync(A,S,names=['Nobody'],get=get,sleep=lambda s:None,log=lambda m:None)=={'Nobody':'[Lil].Nobody2'}
+assert aat.sync(A,S,names=['Nobody'],get=get,sleep=lambda s:None,log=lambda m:None,lookup=lambda q:[])=={'Nobody':'[Lil].Nobody2'}
 assert S.player('Nobody')['stats']['kills']==42 and S.player('Nobody')['sources']['aatracker']['name']=='[Lil].Nobody2'
 assert aat.load_mapping()['Nobody']=={'name':'[Lil].Nobody2'} and aat.load_mapping()['zibi']['name']=='[AAO285.gg]zibi'
+# name search: clan tag in front / old nick = link, several or a different nick = none
+assert aat.core('-=LGC=-Mirkob')=='mirkob' and aat.core('[Lil].Nagakiba')=='nagakiba' and aat.core('-=Milo=-')=='milo' and aat.core('[FURIOZA]Krisu!')=='krisu'
+assert aat.by_search('Mirkob',[{'name':'-=LGC=-Mirkob','nameHistory':['Mirkob']}])=='-=LGC=-Mirkob'
+assert aat.by_search('Mirkob',[{'name':'Mirkobb'}]) is None
+assert aat.by_search('Mirkob',[{'name':'-=LGC=-Mirkob'},{'name':'[X]Mirkob'}]) is None
+assert aat.by_search('Old',[{'name':'NewNick','nameHistory':['old']}])=='NewNick'
+A.register('Mirkob','haslo12345');API['-=LGC=-Mirkob']={'name':'-=LGC=-Mirkob','kills':9,'honor':40,'mapStats':[]}
+assert aat.sync(A,S,names=['Mirkob'],get=get,sleep=lambda s:None,log=lambda m:None,lookup=lambda q:[{'name':'-=LGC=-Mirkob','nameHistory':['Mirkob']}])=={'Mirkob':'-=LGC=-Mirkob'}
+assert S.player('Mirkob')['stats']['kills']==9
 # survives a reload
 S2=Stats(os.path.join(d,'s.json'),A);assert S2.player('hill')['stats']['honor']['level']==91 and S2.player('hill')['stats']['kills']==100
 # honor_from: crossing a level
