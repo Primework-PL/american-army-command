@@ -3,6 +3,21 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-14 [PC2] 05:30: AAO5 night: look slice v7-v19 + gameplay 1:1 from the ORIGINAL bytecode (aao5 7c06f55 .. 8045d67)
+
+- Breakthrough: `aao285-ucc.exe dis` / `dump` run natively on PC2 (no MAC needed): aao5 `tools/dis_ue2.sh`, texts in
+  `C:/AAC/aao5-dis` (local). The disassembler was rebuilt locally (clang i686 from VS 2022, `C:/AAC/tools/ucc-build`)
+  to print vector / rotator constants (`<vec i(..) f(..)>`). Core.dll `execCalcRotation` read with llvm-objdump:
+  DirInfo axis = Mean +- MaxDev * u^Falloff, degrees x 182.04. aao5-kb section 7 updated.
+- Implemented 1:1 in AAO5 C++: AdjustAim + GetWeightedAim, HandleRecoil, misfire chain + J FixJam, AGP_Pawn combat
+  effectiveness (components, RecoveryTick, events) + BreatheCycle sway, GetSprintModifier, GetSpeedModifier, fall
+  damage, TakeDamage bleed model. Tests aao5.AutoTest 8 / 9 / 10; route test 1 still 9/9.
+- Look slice (owner awake until 03:10): matte Megascans walls, yellow building, warm interiors, plank ceilings
+  (owner: "super"), ~1,050 Megascans prop swaps; audit docs/LOOK-AUDIT.md (aao5). Owner rule: near 1:1 object exists ->
+  swap the 3D model, keep the original collision.
+- Driver 621.14 -> 621.24 (owner) fixed the GPU crash with Nanite assemblies (Megaplants needles). Lumen HW ray tracing
+  stays off.
+
 ## 2026-11-13 [PC2] 18:10 (PC2 local): AAO5 look slice v2 (Poly Haven), collision re-placement; PC2 shuts down to move home (aao5 f24d80f)
 
 - Owner: "rob poly haven", then "rozwazmy ... czy nie lepiej ... wszystko na unreal ... zawsze daj najbardziej

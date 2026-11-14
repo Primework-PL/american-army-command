@@ -486,7 +486,12 @@ The exports give numbers, not formulas. These are NOT in any file read for this 
 | Grenade flight (bounce, drag, fuse cooking), blast falloff, wall blocking | `ThrowWeaponPickup` script + `GrenadeHelper.GrenHurtRadius` | disassemble + measure |
 | Sound attenuation, indoor / outdoor choice | native audio + zone flags | measure |
 
-The disassembler (MAC only; it needs the translated engine and the game root):
+**Update 14 Nov 2026 (PC2): the disassembler runs natively on Windows (PC2):** `aao5/tools/dis_ue2.sh <Package>
+<Class> <Function> [State]`; formulas read that night (accuracy, recoil, misfire, combat effectiveness, breathing,
+sprint / speed modifiers, fall damage, bleeding) are implemented in AAO5 with [B] tags; see aao5 `docs/DEV-PLAN.md`.
+The MAC notes below stay for reference.
+
+The disassembler (MAC; it needs the translated engine and the game root):
 - `~/Documents/AAC-dev-scratch/ucc/dis.sh <Package> <Class> <Function> [State]` runs `aao285-ucc.exe dis ...` (our commandlet inside the translated engine, under Wine) and strips engine noise; output like the `dis-*.txt` files: one line per statement, `offset: expression`, natives named (`UObject.Less_FloatFloat`), casts as `castNN`.
 - `aao285-ucc.exe dump <Package> [Class]` (source `ucc/src/aao285-ucc.c`) made the `ucc/dump-*.txt` files: the classes of a package (name, parent), or for one class and each parent in its chain every function (name, parameters, bytecode size), state, enum and every property with its offset and default value.
 - `~/Documents/AAC-dev-scratch/uscript/dis.js` + `h.js`: the same disassembler as JavaScript for a LIVE session of the browser engine (`session.readMemory`): `H.find(name, cls)`, `H.cl(name)`, `H.kids(struct)`, `H.chain(class)`, `H.disasm(function)`; outputs `d-dm.txt` (match states, ConfirmReady, StartMatch), `d-mp.txt` (AGP_GameMultiPlayer login path), `d-pc.txt` / `d-hc.txt` (team selection calls).
