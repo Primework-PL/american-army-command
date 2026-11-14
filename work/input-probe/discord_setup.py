@@ -157,6 +157,19 @@ class Setup:
             if any(x.get('parent_id')==c['id'] for x in chans):self.say(f"keep category {c['name']}: not empty");continue
             self.say(f"delete category {c['name']}")
             if self.apply:self.api('DELETE',f'/channels/{c["id"]}')
+    _avatar_data=False
+    def _avatar(self):
+        """The bot's own avatar as a data URI (webhooks show it too), None when the bot has none / no network."""
+        if self._avatar_data is False:
+            self._avatar_data=None
+            try:
+                import base64,urllib.request
+                me=self.api('GET','/users/@me')
+                if me.get('avatar'):
+                    req=urllib.request.Request(f"https://cdn.discordapp.com/avatars/{me['id']}/{me['avatar']}.png?size=512",headers={'User-Agent':'DiscordBot (aao285, 1.0)'})
+                    self._avatar_data='data:image/png;base64,'+base64.b64encode(urllib.request.urlopen(req,timeout=20).read()).decode()
+            except Exception as e:self.say(f'webhook avatar: {e}')
+        return self._avatar_data
     def ensure_webhooks(self):
         for wkey,ckey in L.webhooks().items():
             cid=self.chans.get(ckey)
@@ -165,6 +178,8 @@ class Setup:
             have=[w for w in self.api('GET',f'/channels/{cid}/webhooks') if w.get('name')=='AAO285 '+wkey and w.get('token')]
             w=have[0] if have else self.api('POST',f'/channels/{cid}/webhooks',{'name':'AAO285 '+wkey})
             self.say(f"webhook {wkey} on #{ckey}: {'kept' if have else 'created'}")
+            # the bot's AAO285 picture on every webhook (owner, 14 Nov 2026: "co to ma byc ze bez avatarow")
+            if not w.get('avatar') and self._avatar():self.api('PATCH',f"/webhooks/{w['id']}/{w['token']}",{'avatar':self._avatar()})
             self.result['webhooks'][wkey]={'id':w['id'],'token':w['token'],'channel':cid}
     def ensure_invite(self):
         cid=next((self.chans[ch['key']] for _,ch in L.channels() if ch.get('invite') and ch['key'] in self.chans),None)
