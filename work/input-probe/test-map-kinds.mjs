@@ -6,15 +6,16 @@ import {createMapVote} from './map-vote.mjs';
 
 const KNOWN=['Bridge','ES2Border','ES2Bridge','ES2McKenna','Interdiction','Pipeline','Recruiting_Station','SFCourtyard','SFHospitalSE','SFSnakePlain','SFextraction','SFhospital','Urban_Assault'];
 assert.deepEqual(mapsForKind(KNOWN,'coop'),['Interdiction','SFSnakePlain']);
-assert.deepEqual(mapsForKind(KNOWN,'es2'),['ES2Border','ES2Bridge']);
+assert.deepEqual(mapsForKind(KNOWN,'es2'),['ES2Border','ES2Bridge','SFCourtyard','SFextraction','SFhospital','Urban_Assault']);
 for(const kind of ['standard','mapvote','ffa','',undefined])
  assert.deepEqual(mapsForKind(KNOWN,kind),['Bridge','Pipeline','SFCourtyard','SFHospitalSE','SFextraction','SFhospital','Urban_Assault'],String(kind));
 assert.deepEqual(mapsForKind(['sfsnakeplain','BRIDGE',42,null],'COOP'),['sfsnakeplain']);  // file names in any case
 assert.deepEqual(mapsForKind(['es2border','Bridge'],'ES2'),['es2border']);
 assert.deepEqual(mapsForKind(null,'coop'),[]);
-// every map is in exactly one group; maps that cannot run are in none
+// coop and classic never share a map; ES2 = the ES2 files (only there) + the classic maps with ES2 objects (also Public)
 const groups=m=>['coop','es2','standard'].reduce((n,k)=>n+mapsForKind([m],k).length,0);
-for(const m of KNOWN)assert.equal(groups(m),NOT_VOTABLE.includes(m)?0:1,m);
+for(const m of KNOWN)assert.equal(groups(m),NOT_VOTABLE.includes(m)?0:['Urban_Assault','SFCourtyard','SFhospital','SFextraction'].includes(m)?2:1,m);
+for(const m of KNOWN)assert.ok(!(mapsForKind([m],'coop').length&&mapsForKind([m],'es2').length),'coop and es2 never share '+m);
 for(const m of NOT_VOTABLE)assert.equal(groups(m),0,m);
 assert.ok(isCoopMap('SFSnakePlain')&&isCoopMap('interdiction')&&!isCoopMap('ES2Border')&&!isCoopMap('SFHospitalSE')&&!isCoopMap('Bridge'));
 assert.ok(isES2Map('ES2Bridge')&&isES2Map('es2border')&&!isES2Map('urban_assault')&&!isES2Map('SFhospital')&&!isES2Map('Bridge'));
@@ -51,8 +52,8 @@ function setup(kind,current){const said=[],told=[],changed=[];
  v.onCommand('a','votemap hospital');assert.match(told[0],/More than one map fits "hospital": SF Hospital SE, SF Hospital/);}
 // the vote on an ES2 server: its own header, only the ES2 maps
 {const {v,said,told,changed}=setup('es2','ES2Bridge');v.onCommand('a','maplist');
- assert.deepEqual(told,['ES2 maps (2):','1  ES2 Border','2  ES2 Bridge  (playing now)','Vote: votemap <number>']);
- told.length=0;v.onCommand('a','votemap urban');assert.match(told[0],/^No map "urban"/,'a classic map is not on an ES2 server');
+ assert.deepEqual(told,['ES2 maps (6):','1  ES2 Border','2  ES2 Bridge  (playing now)','3  SF Courtyard','4  SF Extraction','5  SF Hospital','6  Urban Assault','Vote: votemap <number>']);
+ told.length=0;v.onCommand('a','votemap pipeline');assert.match(told[0],/^No map "pipeline"/,'a classic map without ES2 is not on an ES2 server');
  told.length=0;v.onCommand('a','votemap snake');assert.match(told[0],/^No map "snake"/,'a co-op map is not on an ES2 server');
  v.onCommand('a','votemap border');assert.equal(said.at(-1),'Map vote: ES2 Border. To agree type yes in the console (~) (1/2, 60 s).');
  v.onCommand('b','yes');await new Promise(r=>setTimeout(r,0));assert.deepEqual(changed,['ES2Border']);}

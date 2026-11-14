@@ -54,6 +54,8 @@
     const base = slug(String(name).replace(/^\s*(\[[^\]]+\]|SMU GH|ESL)\s*/i, '')); if (MAP_THUMBS.has(base)) return base; if (MAP_ALIASES[base] && MAP_THUMBS.has(MAP_ALIASES[base])) return MAP_ALIASES[base];
     const noSE = base.replace(/-se$/, ''); return MAP_THUMBS.has(noSE) ? noSE : null; }
   const mapThumbEl = name => thumbEl({ map: name, thumb: mapThumbKey(name) });
+  // ES2 server: the ES2 picture of a map with ES2 objects (as in the launcher)
+  const serverThumbKey = s => { const k = mapThumbKey(s.map); return s.kind === 'es2' && k && !k.startsWith('es2-') && MAP_THUMBS.has('es2-' + k) ? 'es2-' + k : k; };
   function thumbEl(s) { const th = el('span', 'thumb'); th.setAttribute('aria-hidden', 'true');
     if (s.thumb) { const i = el('img'); i.src = '../assets/maps/' + s.thumb + '.jpg'; i.alt = ''; th.appendChild(i); }
     else { th.style.background = PH_TONES[[...s.map].reduce((a, c) => a + c.charCodeAt(0), 0) % PH_TONES.length]; th.appendChild(el('span', 'ph', placeholder(s.map))); } return th; }
@@ -128,7 +130,7 @@
   // Same list as play: /api/servers (public, CORS for aao285.gg); ping is this page's round trip to play.
   async function refreshServers() { const t0 = performance.now();
     try { const r = await fetch(API + '/api/servers', { credentials: 'omit', cache: 'no-store' }); if (!r.ok) throw new Error('HTTP ' + r.status); const d = await r.json(); const rtt = Math.round(performance.now() - t0);
-      servers = (d.servers || []).filter(s => !s.demo).map(s => ({ ...s, ping: s.ping ?? rtt, thumb: mapThumbKey(s.map) })); online = d.online || 0; failed = false; }
+      servers = (d.servers || []).filter(s => !s.demo).map(s => ({ ...s, ping: s.ping ?? rtt, thumb: serverThumbKey(s) })); online = d.online || 0; failed = false; }
     catch { failed = true; }
     loaded = true; if (!servers.some(s => s.id === selectedServer)) selectedServer = servers[0]?.id ?? null; renderServers(); }
   setLang(window.AAO_LANG.initial());

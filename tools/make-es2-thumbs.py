@@ -14,7 +14,8 @@ from PIL import Image, ImageDraw, ImageFilter
 ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / 'work/input-probe/launcher/assets/maps'
 OUTS = [SRC, ROOT / 'site/assets/maps', ROOT / 'work/input-probe/admin/assets/maps']
-MAPS = {'es2-bridge': 'bridge', 'es2-border': 'border'}
+MAPS = {'es2-bridge': 'bridge', 'es2-border': 'border', 'es2-urban-assault': 'urban-assault', 'es2-sf-courtyard': 'sf-courtyard',
+        'es2-sf-hospital': 'sf-hospital', 'es2-sf-extraction': 'sf-extraction'}
 
 def badge(flag, width):
     f = flag.convert('RGB')
@@ -27,8 +28,9 @@ def badge(flag, width):
 def make(base, flag):
     im = Image.open(base).convert('RGB')
     w, h = im.size
-    b = badge(flag, round(w * 0.42))
-    x, y = w - b.width - round(w * 0.04), h - b.height - round(h * 0.04)
+    m = min(w, h)  # same badge size on square and wide pictures
+    b = badge(flag, round(m * 0.42))
+    x, y = w - b.width - round(m * 0.04), h - b.height - round(m * 0.04)
     shadow = Image.new('L', (w, h), 0)
     ImageDraw.Draw(shadow).rectangle([x + 3, y + 3, x + b.width + 3, y + b.height + 3], fill=150)
     im.paste((0, 0, 0), (0, 0), shadow.filter(ImageFilter.GaussianBlur(3)))
