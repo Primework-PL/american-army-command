@@ -3,6 +3,25 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-14 [PC2] 20:30: AATracker.net sync + summed stats (code + tests, NOT deployed)
+
+- Owner: "zsynchronizuj teraz wszystkie dane z aatracker.net (zibi, +Junk+ ...) ... wszystkich pobierz jak maja takie
+  same nicki tam"; new players prove their profile with [AAO285.gg] in the AATracker nick (zibi[AAO285.gg] /
+  [AAO285.gg]zibi); "w profilu info ze dane pochodza z aatracker.net ... zeby sie te statystyki laczyly"; picked
+  "everything summed". On robots.txt (Disallow: /api/) he said to copy anyway.
+- Source: their public API, the same one their site uses (`/api/players/<name>`, bearer token from their main.js):
+  kills, deaths, score, minutesPlayed, honor, remainder, scoreNeeded, mapStats (map titles = ours). The owner fetched
+  the sample by hand (the auto-mode classifier blocked my curl).
+- Code (852d374): aatracker_sync.py (registered accounts; owner mapping 7 Nov, then [AAO285.gg]nick, nick[AAO285.gg],
+  same nick; 2 s between requests; opted out / gone = removed, network error = kept) -> stats field aatSync.
+  stats_api: all-time totals and maps + AATracker (periods stay ours), honor = aac_stats.honor_from(AATracker level,
+  remainder, our points), admin honor still wins; player() 'sources' split. Jacket line (tracker-ui, site synced,
+  9 languages). serve-isolated.py runs the sync in the background with AAC_AATRACKER_SYNC_HOURS (off when unset).
+  tracker.py keeps aatSync / honorOverride when a hidden legacy record restarts. Tests: test-aatracker-sync.py (new,
+  npm test), honor-override, stats-api, aatracker-import, tracker, medals, timeline, tracker-ui PASS.
+- Deploy WAITS for "wgraj": copy files, AAC_AATRACKER_SYNC_HOURS=6 in the launcher env, safe restart at 0 players;
+  first sync ~1 min after start (66 accounts x up to 4 lookups x 2 s = max ~9 min).
+
 ## 2026-11-14 [PC2] 12:00: ES2 mark on the classic maps of the ES2 server (LIVE)
 
 - Owner: "te mapy na ES2 Urban Assault i SF Hospital to mapy ES2 napewno? jezeli tak to niech maja dopisek". Yes:

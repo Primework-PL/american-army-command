@@ -674,7 +674,7 @@ pobierz jak maja takie same nicki tam"; later players who put [AAO285.gg] into t
 answer: everything summed (AATracker + aao285.gg).** Plan: aatracker_sync.py (their public API, slow, only our
 accounts: exact nick, nick with the [AAO285.gg] tag, 7 Nov mapping), stats record field aatSync, stats_api adds it to
 the all-time totals / maps and takes its honor, jacket shows the source split; tests; deploy only on "wgraj".
-Status: started.
+Status 20:30: code + tests done (852d374, DEVICE-LOG [PC2] 20:30). WAITS for the owner: "wgraj".
 
 **14 Nov ~10:30 (owner): "mapy ES2 i Coop mialy nie byc mieszane ... oddzielone odpowiednimi serwerami ... Coop to walka z
 botami, ES2 to ES2, Public to mapy klasyczne"; ES2 Border -> the ES2 server (his pick).** Plan: (1) map-kinds.mjs three
