@@ -28,7 +28,7 @@ def fetch(name,timeout=20):
     try:
         with urllib.request.urlopen(req,timeout=timeout) as r:body=r.read()
     except urllib.error.HTTPError as e:
-        if e.code==404:return None
+        if e.code in (400,404):return None   # AATracker answers 400 for an unknown nick
         raise
     j=json.loads(body or b'null')
     return j if isinstance(j,dict) and j.get('name') else None
