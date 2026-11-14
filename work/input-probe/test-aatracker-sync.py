@@ -60,6 +60,16 @@ assert aat.by_search('Old',[{'name':'NewNick','nameHistory':['old']}])=='NewNick
 A.register('Mirkob','haslo12345');API['-=LGC=-Mirkob']={'name':'-=LGC=-Mirkob','kills':9,'honor':40,'mapStats':[]}
 assert aat.sync(A,S,names=['Mirkob'],get=get,sleep=lambda s:None,log=lambda m:None,lookup=lambda q:[{'name':'-=LGC=-Mirkob','nameHistory':['Mirkob']}])=={'Mirkob':'-=LGC=-Mirkob'}
 assert S.player('Mirkob')['stats']['kills']==9
+# from December: new links only with the tag; links made before stay
+import time as _t
+assert aat.open_matching(_t.mktime((2026,11,30,12,0,0,0,0,0))) and not aat.open_matching(_t.mktime((2026,12,2,0,0,0,0,0,0)))
+dec=_t.mktime((2026,12,5,0,0,0,0,0,0))
+A.register('LateNick','haslo12345');API['LateNick']={'name':'LateNick','kills':3,'honor':20,'mapStats':[]}
+assert aat.sync(A,S,names=['LateNick'],get=get,sleep=lambda s:None,now=dec,log=lambda m:None,lookup=lambda q:[{'name':'LateNick'}])=={'LateNick':None}
+API['[AAO285.gg]LateNick']={'name':'[AAO285.gg]LateNick','kills':4,'honor':20,'mapStats':[]}
+assert aat.sync(A,S,names=['LateNick'],get=get,sleep=lambda s:None,now=dec,log=lambda m:None)=={'LateNick':'[AAO285.gg]LateNick'}
+assert aat.sync(A,S,names=['Mirkob'],get=get,sleep=lambda s:None,now=dec,log=lambda m:None)=={'Mirkob':'-=LGC=-Mirkob'}   # old link kept
+assert aat.sync(A,S,names=['hill'],get=get,sleep=lambda s:None,now=dec,log=lambda m:None)=={'hill':'hill'}
 # survives a reload
 S2=Stats(os.path.join(d,'s.json'),A);assert S2.player('hill')['stats']['honor']['level']==91 and S2.player('hill')['stats']['kills']==100
 # honor_from: crossing a level

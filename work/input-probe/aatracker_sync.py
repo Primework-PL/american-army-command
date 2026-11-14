@@ -82,10 +82,20 @@ def record(j,by,now):
             'honor':j.get('honor'),'into':n(j.get('remainder') if j.get('remainder') is not None else j.get('scoreRemainder')),
             'scoreNeeded':j.get('scoreNeeded'),'vHonor':j.get('virtualHonor'),'maps':maps}
 
-def candidates(nick,mapping):
+# Owner, 14 Nov 2026: open matching (same nick, name search) until the end of November; from then on a NEW link needs
+# the [AAO285.gg] tag in the AATracker nick. Links made before (and the owner's own links) stay and are refreshed.
+OPEN_UNTIL=os.environ.get('AAC_AATRACKER_OPEN_UNTIL','2026-11-30')
+def open_matching(now=None):
+    try:end=datetime.datetime.strptime(OPEN_UNTIL,'%Y-%m-%d').replace(tzinfo=datetime.timezone.utc)+datetime.timedelta(days=1)
+    except ValueError:return False
+    return (now or time.time())<end.timestamp()
+
+def candidates(nick,mapping,linked=None,open_=True):
     out=[]
     if nick in mapping and mapping[nick].get('name'):out.append((mapping[nick]['name'],'owner'))
-    out+=[(TAG+nick,'tag'),(nick+TAG,'tag'),(nick,'nick')]
+    if linked:out.append((linked,'linked'))
+    out+=[(TAG+nick,'tag'),(nick+TAG,'tag')]
+    if open_:out.append((nick,'nick'))
     seen=set();return [x for x in out if not (x[0] in seen or seen.add(x[0]))]
 
 # Owner's links added later (our nick -> AATracker nick), e.g. 14 Nov 2026: Nagakipa = [Lil].Nagakiba
@@ -104,10 +114,11 @@ def real_account(u):
     imp=u.get('imported') or {}
     return not imp or imp.get('claimed') or u.get('hash') or u.get('identities')
 
-def find(nick,mapping,get=fetch,delay=DELAY,sleep=time.sleep,lookup=search):
+def find(nick,mapping,get=fetch,delay=DELAY,sleep=time.sleep,lookup=search,linked=None,open_=True):
     """(profile, how matched) or (None, None); raises on a network error (caller keeps the old data)."""
     tried=set()
-    for i,(name,by) in enumerate(candidates(nick,mapping)):
+    if not open_:lookup=None
+    for i,(name,by) in enumerate(candidates(nick,mapping,linked,open_)):
         if i:sleep(delay)
         tried.add(name);j=get(name)
         if j and not j.get('optedOut'):return j,by
@@ -124,7 +135,8 @@ def sync(A,S,names=None,get=fetch,delay=DELAY,sleep=time.sleep,now=None,log=prin
     users=[u for u in list(A.data['users'].values()) if real_account(u) and (not names or u['username'] in names)]
     for k,u in enumerate(users):
         if k:sleep(delay)
-        try:j,by=find(u['username'],mapping,get,delay,sleep,lookup)
+        old=((S.data['players'].get(A.account_id(u)) or {}).get('aatSync') or {}).get('name')
+        try:j,by=find(u['username'],mapping,get,delay,sleep,lookup,linked=old,open_=open_matching(now))
         except Exception as e:   # AATracker down / slow: keep what we had
             log('aatracker sync: %s: %s (kept)'%(u['username'],e));continue
         pid=A.account_id(u)
