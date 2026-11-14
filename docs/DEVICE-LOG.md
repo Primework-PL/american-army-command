@@ -3,6 +3,18 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-14 [PC2] 20:40 (VDS clock): AATracker sync run for everyone (owner: "synchronizuj wszystkich i juz")
+
+- 0 players; backup of aac.db (+wal) in /root/backup-aatsync-20261114-201056; game units + launcher stopped, sync as
+  aac, launcher + 4 game units started one by one (all listed again). Run 1: 15 of 15 matched; the other 51 stopped
+  at the first lookup because AATracker answers HTTP 400 (not 404) for an unknown nick -> fixed (400 = not found),
+  deployed aatracker_sync.py, run 2 for those 51: 2 more (JANUSZEK, szaszko98, same nick), 49 not on AATracker.
+- Matched (17): zibi=[AAO285.gg]zibi, +JunK+, -=Milo=-=-=LGC=-Milo, -BoMBeR-=-=LGC=-BoMBeR, .b!6-=[PTwars]b!6,
+  ^this.is.alex, _ERASER, desi, FroZen=-FroZen, hill, Krisu=[FURIOZA]Krisu!, radny, re1ativity2, ShAdOwMaN, Vakster,
+  JANUSZEK, szaszko98. Check: zibi 11,616 kills (11,585 AATracker + 31 ours) Honor 85 MSG; +JunK+ 18,751 Honor 100 LT.
+- Owner: "jezeli ciezko Ci kogos zidentyfikowac to nie rob" -> only exact nick / [AAO285.gg] tag / his 7 Nov mapping,
+  no guessing (Vasyl_ / McDonald stay unmatched). Next sync only on his request.
+
 ## 2026-11-14 [PC2] 20:15 (VDS clock): AATracker sync code LIVE, sync itself OFF (owner: only on his request)
 
 - Owner: "wgraj ale nie rob synchronizacji tylko na moja prosbe". Deployed 852d374 files (stats_api, aac_stats,
