@@ -22,7 +22,7 @@ BCAST_RATE,BCAST_BURST=20,60          # broadcasts per second per socket: each o
 NATIVE_RATE,NATIVE_BURST=300,600      # per native PC client (UDP source addresses can be forged: keep floods/reflection small)
 NATIVE_PEERS_PER_GATEWAY,NATIVE_PEERS_PER_IP=512,8   # native PC clients per public port, and per source address
 # Ports a published server may open (the firewall opens only these; the offset is added on top).
-ALLOWED_PORTS=set(range(1716,1731))|set(range(8777,8791))
+ALLOWED_PORTS=set(range(1716,1732))|set(range(8777,8791))  # 1730/1731: the ES2 server (pl3, 14 Nov 2026)
 KILLS_KEPT=30
 def _kill_row(k):
  """One kill feed event from a dedicated server (kill-feed.mjs), with only the expected small fields."""
