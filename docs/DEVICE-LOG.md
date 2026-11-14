@@ -3,6 +3,13 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-15 [PC2] 00:00 (VDS clock): launcher ini editor shortcuts + aligned resolution list + Hz/FPS 60-360 LIVE
+
+- Owner "wgraj": ab621fd (fixed-width resolution list, 360 max), d0cb2e5 (one list 60 90 100 120 144 165 240 360 for Hz and
+  FPS), 5cf21a4 (ini editor: Ctrl+F / F3 / Shift+F3, Ctrl+H replace / all, Ctrl+S, Esc, undo kept for Import / Default /
+  Clear). launcher.js, app.css, 6 i18n packs; live = the previous commit before; backup /root/backup-inikeys-*; static
+  files, no restart. Not tried in a browser yet.
+
 ## 2026-11-14 [PC2] 23:50 (VDS clock): resolution labels = size + aspect ratio LIVE (launcher.js 94f76d4)
 
 - Owner: "za duzo napisow ... po prostu rozdzielczosc ... 16:9 16:10 czy 4:3" + "wgraj". "Auto · 1920 × 1080 · 16:9", then
