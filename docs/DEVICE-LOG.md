@@ -3,6 +3,18 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-15 [PC2] 00:35 (VDS clock): FIX settings save rejected for new Hz/FPS values + Custom quality LIVE
+
+- Bug (mine, since 0b60c34 22:53): accounts.SETTING_CHOICES did not know refreshRate ini / orig / game / 90 / 360, nativeFps
+  or textureQuality custom -> /api/settings answered 400 and the WHOLE save was dropped for signed-in players who picked
+  them; nativeFps was never stored. Launcher-only tests did not cover the server. Fixed + test in test-accounts.py.
+- 3c37c7d also: quality Low / Medium / High / Custom; pasted ini -> Custom (and an ini taken over earlier is read again
+  when Settings opens, settings.iniSeen hash); "Keep my ArmyOps.ini" shows the file's values (Custom · 1280 × 1024 · 5:4 /
+  Custom · 144 Hz / Custom · 125 FPS); texture levels changed in the game's menu come back as Custom.
+- Owner's stored ArmyOps.ini had TextureDetail*=VeryLow while the launcher said High (pasted before the ini-wins deploy).
+- "wgraj": accounts.py, launcher.js, i18n; live = previous before; backup /root/backup-custom-20261115-003227; safe
+  restart at 0 players, all listed, no tracebacks. Next: key bindings editor (Controls), not started.
+
 ## 2026-11-15 [PC2] 00:25 (VDS clock): tracker recent matches (who with whom, row opens the round, filter) LIVE
 
 - 202a826 "wgraj": stats_api (honor-based rank in /api/stats/match), tracker-ui (+site copy), launcher.js, i18n; live =
