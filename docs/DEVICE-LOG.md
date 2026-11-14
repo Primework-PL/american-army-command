@@ -3,6 +3,28 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-14 [PC2] 23:10: 2.8.5 video menu freeze + FPS research (bytecode, read only); launcher Hz/FPS fix (not deployed)
+
+- Menu (AGP_Interface.AATab_DetailSettings.InternalOnChange -> AAVideoChangeOK, disassembly in C:/AAC/aao5-dis on PC2):
+  the resolution dropdown AND the full-screen box both run "set ini:Engine.Engine.RenderDevice Use16bit 0" + "SETRES
+  WxHx32f|w" from inside the GUI event, SaveSettings (Level.SaveConfig, AGP_Pawn.SaveConfig) right after, and a 15 s
+  timer that REVERTS with a second SETRES unless "Keep" is clicked. Console setres = one switch. Likely freeze: the D3D9
+  device reset while the menu draws + the hidden auto-revert switching full screen <-> window again on a black screen
+  (medium confidence, native code not read). No TOGGLEFULLSCREEN, no refresh rate in the command.
+- D3D9Drv.dll has "DesiredRefreshRate" but not "OverrideDesktopRefreshRate" (only D3DDrv.dll): DesiredRefreshRate is
+  used in full screen; an unsupported rate at that size can fail the switch.
+- FPS: [Engine.LevelInfo] MaxClientFrameRate (float, default 90) caps online clients by whole-ms sleeps (90/100/111/
+  125/142/166/200/250); VSync caps at Hz; MinDesiredFrameRate=35 is the detail threshold; no fps console command in AGP.
+- Frame-rate dependence: stamina/bleed/breathing/weapon timers scale with DeltaTime; one per-frame path
+  (HumanController.UpdateRotation -> GetSprintModifier -> CombatEffectivenessEvent(4) while sprinting) shrinks
+  CE_RecoveryPenalty faster at high FPS (x0.85/s at 144, x0.63/s at 240) -> slower CE recovery, more sway; but it returns
+  early on NM_Client, so on our dedicated servers it should not matter (standalone / listen host only).
+- Community (thin, aao25 behind Cloudflare): MaxClientFrameRate=999 advice, 90 fps cap reports, UT2004 netspeed note.
+- 4d5... launcher: Hz checked against the full-screen size from the Windows mode list (falls back to the highest rate at
+  that size), MaxClientFrameRate written as wish+1 (max 251), FPS list up to 250. test-native-hz PASS. Not deployed.
+- Advice for players: change resolution with the console (setres 1920x1080w / setres 1920x1080f) or in the launcher
+  (written to ArmyOps.ini before start), not in the in-game Video menu.
+
 ## 2026-11-14 [PC2] 22:55 (VDS clock): refresh rate + frame limit for ArmyOps.exe LIVE (launcher only)
 
 - Owner: Hz detected and forced, FPS = Hz, choice to go back to the own ini ("wybor zeby wrocic do ... ini"); "wgraj".
