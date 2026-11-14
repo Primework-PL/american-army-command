@@ -1120,7 +1120,7 @@ const NATIVE_SET=!!(typeof DESKTOP!=='undefined'&&DESKTOP&&DESKTOP.native);
 // Settings as the way back when the new sound makes trouble on some computer.
 const SOUND_SWITCH=NATIVE_SET&&!!DESKTOP.soundSwitch;
 Object.assign(EXTRA,{soundSystemLabel:{en:"Sound system",pl:"System dźwięku"},soundSystemHint:{en:"New: positions, 3D sound for headphones and muffling behind walls are computed by the game itself, the same on every sound card. Classic: the game's original sound library, for players who prefer the old sound, for example with Creative X-Fi or Audigy cards. Used at the next game start.",pl:"Nowy: pozycje dźwięków, dźwięk 3D na słuchawki i tłumienie zza ściany liczy sama gra, tak samo na każdej karcie dźwiękowej. Classic: oryginalna biblioteka dźwięku gry, dla graczy, którzy wolą stary dźwięk, na przykład z kartami Creative X-Fi lub Audigy. Działa od następnego uruchomienia gry."},soundClassic:{en:"Classic",pl:"Classic"},soundNew:{en:"New (recommended)",pl:"Nowy (zalecany)"},soundOutLabel:{en:"Sound output",pl:"Wyjście dźwięku"},soundOutHint:{en:"For the New sound system. Headphones: 3D sound made for headphones. Speakers: plain stereo.",pl:"Dla Nowego systemu dźwięku. Słuchawki: dźwięk 3D przygotowany pod słuchawki. Głośniki: zwykłe stereo."},soundPhones:{en:"Headphones",pl:"Słuchawki"},soundSpeakers:{en:"Speakers",pl:"Głośniki"}});
-Object.assign(EXTRA,{iniApplied:{en:'Settings taken from your ini files',pl:'Ustawienia przejęte z Twoich plików ini'},iniFindPh:{en:'Find',pl:'Szukaj'},iniReplacePh:{en:'Replace with',pl:'Zamień na'},iniReplace:{en:'Replace',pl:'Zamień'},iniReplaceAll:{en:'All',pl:'Wszystkie'},iniReplaced:{en:'Replaced',pl:'Zamieniono'},iniFindNext:{en:'Next (Enter, F3)',pl:'Następny (Enter, F3)'},iniFindPrev:{en:'Previous (Shift+Enter)',pl:'Poprzedni (Shift+Enter)'},
+Object.assign(EXTRA,{qCustom:{en:'Custom',pl:'Custom'},iniApplied:{en:'Settings taken from your ini files',pl:'Ustawienia przejęte z Twoich plików ini'},iniFindPh:{en:'Find',pl:'Szukaj'},iniReplacePh:{en:'Replace with',pl:'Zamień na'},iniReplace:{en:'Replace',pl:'Zamień'},iniReplaceAll:{en:'All',pl:'Wszystkie'},iniReplaced:{en:'Replaced',pl:'Zamieniono'},iniFindNext:{en:'Next (Enter, F3)',pl:'Następny (Enter, F3)'},iniFindPrev:{en:'Previous (Shift+Enter)',pl:'Poprzedni (Shift+Enter)'},
  refreshRateLabel:{en:'Refresh rate (Hz)',pl:'Odświeżanie (Hz)'},refreshRateHint:{en:'Monitor: the game asks for your screen\'s own refresh rate in full screen. "Keep my ArmyOps.ini" changes nothing.',pl:'Monitor: gra prosi o odświeżanie Twojego ekranu na pełnym ekranie. „Zostaw mój ArmyOps.ini” niczego nie zmienia.'},
  hzMonitor:{en:'Monitor',pl:'Monitor'},hzKeepIni:{en:'Keep my ArmyOps.ini',pl:'Zostaw mój ArmyOps.ini'},hzOriginal:{en:'Mine before the launcher ({v})',pl:'Moje sprzed launchera ({v})'},hzGame:{en:'Game default ({v})',pl:'Domyślne gry ({v})'},
  nativeFpsLabel:{en:'Frame limit (FPS)',pl:'Limit klatek (FPS)'},nativeFpsHint:{en:'Most frames the game draws online (MaxClientFrameRate). "As refresh rate" matches your Hz: 144 Hz = 144 FPS. The original game stops at 90.',pl:'Ile najwięcej klatek gra rysuje online (MaxClientFrameRate). „Jak odświeżanie” = tyle co Hz: 144 Hz = 144 FPS. Oryginalna gra zatrzymuje się na 90.'},fpsMatchHz:{en:'As refresh rate',pl:'Jak odświeżanie'},refreshAuto:{en:'Auto (as in ArmyOps.ini)',pl:'Auto (jak w ArmyOps.ini)'},
@@ -1144,7 +1144,7 @@ const SETTINGS_TABS=[
     {k:'nativeFps',type:'select',label:'nativeFpsLabel',hint:'nativeFpsHint',opts:fpsOpts()}]:[]),
    {k:'fpsLimit',web:true,type:'select',label:'frame_limit',hint:'the_browser_can_t_show_more_frames_than_your_mon',opts:[['auto','match_display_default'],['30','30 FPS'],['60','60 FPS'],['90','90 FPS'],['120','120 FPS'],['144','144 FPS']]}]},
   {h:'quality',rows:[
-   {k:'textureQuality',type:'seg',label:'texture_quality',hint:'low_and_medium_load_smaller_textures_which_saves',opts:[['low','low'],['medium','medium'],['high','high']]}]},
+   {k:'textureQuality',type:'seg',label:'texture_quality',hint:'low_and_medium_load_smaller_textures_which_saves',opts:[['low','low'],['medium','medium'],['high','high'],['custom','qCustom']]}]},   // Custom = the game's / pasted ini levels (owner, 15 Nov 2026)
   {h:'video',rows:[
    {k:'brightness',type:'range',label:'brightness',hint:NATIVE_SET?'nativeBrightHint':'helps_on_dark_maps_and_night_missions',min:.5,max:1.5,step:.05,fmt:fix(2)},
    {k:'contrast',type:'range',label:'contrast',hint:'how_punchy_the_in_game_image_looks',min:.5,max:1.5,step:.05,fmt:fix(2)},
@@ -1256,6 +1256,8 @@ function showSettingsTab(id){settingsTab=id;$$('#settingsNav [data-tab]').forEac
 let iniDraft={},iniTab='ArmyOps.ini';
 function localSettings(){return {...DEFAULTS,...(me?.settings||JSON.parse(localStorage.getItem('aaSettings')||'{}'))};}
 async function loadSettingsForm(){if(MOBILE&&!viewAs&&!localSettings().mobileSetup)await mobileFirstRun();if(MOBILE&&!window.aaDeviceTier)window.aaDeviceTier=await deviceTier();const s=viewAs?{...DEFAULTS,...(viewAs.settings||{})}:localSettings();$('#settingsOverlay')?.classList.toggle('view-as',!!viewAs);for(const k of FIELD_KEYS)setField(k,s[k]);iniDraft={...(s.ini||{})};iniTab=null;showIni('ArmyOps.ini');$('#settingsError').textContent='';
+ if(!viewAs&&(iniDraft['ArmyOps.ini']||iniDraft['User.ini'])&&s.iniSeen!==iniHash(iniDraft)){const d=settingsFromPastedIni(iniDraft['ArmyOps.ini'],iniDraft['User.ini']);for(const [k,v] of Object.entries(d))if(FIELD_KEYS.includes(k))setField(k,v);iniSetQuality='textureQuality' in d;}
+ paintCustomLabels();
  $('#iniSyncNote').textContent=t('iniSync',{name:viewAs?.username||me?.username||''});$('#iniSyncState').textContent=me?t('iniSaved'):'';
  if(MOBILE){const o=normalizeLayout(savedTouchLayout()).opts;setField('touchLook',o.look);setField('touchAim',o.aim);setField('touchGyro',o.gyro);setField('touchGyroSens',o.gyroSens);setField('uiLanguage',lang);
   if(!$('#settingsNav [data-tab="'+settingsTab+'"]'))settingsTab='video';}
@@ -1323,12 +1325,22 @@ function setIniText(text){const ta=$('#iniText');ta.focus();ta.select();
   if(e.key==='Enter'&&e.target===r){e.preventDefault();replaceOne();return;}keys(e);});}
 $('#settingsReset').onclick=()=>{if(viewAs)return toast(t('vaReadOnly'));for(const k of FIELD_KEYS)setField(k,DEFAULTS[k]);iniDraft={};$('#iniText').value='';};
 let iniSetQuality=false;   // the texture level came from a pasted ini in this save: no global switch
+// which ini the fields were last taken from (settings.iniSeen): a new one is read once more when Settings opens
+const iniHash=f=>{let h=5381;const x=String(f?.['ArmyOps.ini']||'')+'\u0000'+String(f?.['User.ini']||'');for(let i=0;i<x.length;i++)h=((h*33)^x.charCodeAt(i))>>>0;return h.toString(36);};
+// "Keep my ArmyOps.ini" shows what the file holds: Custom · 1280 × 1024 · 5:4, Custom · 144 Hz, Custom · 125 FPS
+function paintCustomLabels(){const A=iniDraft['ArmyOps.ini']||'';const W='WinDrv.WindowsClient';
+ const set=(id,txt)=>{const o=$('#'+id)?.querySelector('option[value="ini"]');if(o)o.textContent=txt;};
+ const fx=iniValue(A,W,'FullscreenViewportX'),fy=iniValue(A,W,'FullscreenViewportY');
+ set('resolution','Custom'+(fx&&fy?' · '+resLabel(Math.round(fx)+'x'+Math.round(fy)):' · ArmyOps.ini'));
+ const hz=iniValue(A,'D3D9Drv.D3D9RenderDevice','DesiredRefreshRate');set('refreshRate','Custom'+(hz?' · '+Math.round(Number(hz))+' Hz':' · ArmyOps.ini'));
+ const fps=iniValue(A,'Engine.LevelInfo','MaxClientFrameRate');set('nativeFps','Custom'+(fps?' · '+Math.round(Number(String(fps).replace('+','')))+' FPS':' · ArmyOps.ini'));}
 $('#settingsSave').onclick=async()=>{if(viewAs)return toast(t('vaReadOnly'));iniDraft[iniTab]=$('#iniText').value;iniSetQuality=false;
  // a pasted / imported / edited ini wins: the fields follow the files before they are read (settingsFromPastedIni)
  {const was=(me?.settings||JSON.parse(localStorage.getItem('aaSettings')||'{}')).ini||{};
   const changed=['ArmyOps.ini','User.ini'].filter(f=>(iniDraft[f]||'').trim()&&(iniDraft[f]||'')!==(was[f]||''));
   if(changed.length){const d=settingsFromPastedIni(changed.includes('ArmyOps.ini')?iniDraft['ArmyOps.ini']:'',changed.includes('User.ini')?iniDraft['User.ini']:'');
-   for(const [k,v] of Object.entries(d))if(FIELD_KEYS.includes(k))setField(k,v);iniSetQuality='textureQuality' in d;if(Object.keys(d).length)toast(t('iniApplied'));}}const s={};for(const k of FIELD_KEYS)s[k]=getField(k);s.ini=Object.fromEntries(Object.entries(iniDraft).filter(([,v])=>v.trim()));
+   for(const [k,v] of Object.entries(d))if(FIELD_KEYS.includes(k))setField(k,v);iniSetQuality='textureQuality' in d;if(Object.keys(d).length)toast(t('iniApplied'));}}
+ paintCustomLabels();const s={};for(const k of FIELD_KEYS)s[k]=getField(k);s.ini=Object.fromEntries(Object.entries(iniDraft).filter(([,v])=>v.trim()));s.iniSeen=iniHash(iniDraft);
  // Phones: the preset sets the texture level (its row is hidden there); look / aim / gyro go into the touch layout.
  if(MOBILE){const l=normalizeLayout(savedTouchLayout());
   const o={look:getField('touchLook'),aim:getField('touchAim'),gyro:getField('touchGyro'),gyroSens:getField('touchGyroSens')};
@@ -1646,8 +1658,7 @@ function settingsFromPastedIni(armyops,user){const out={},A=String(armyops||''),
   if(iniValue(A,'D3D9Drv.D3D9RenderDevice','DesiredRefreshRate')!=null)out.refreshRate='ini';
   if(iniValue(A,'Engine.LevelInfo','MaxClientFrameRate')!=null)out.nativeFps='ini';
   const lv=['TextureDetailWorld','TextureDetailTerrain','TextureDetailPlayerSkin','TextureDetailWeaponSkin'].map(k=>String(iniValue(A,W,k)||'').toLowerCase()).filter(Boolean);
-  if(lv.length){const score=v=>/ultralow|verylow|lowest|^low|lower/.test(v)?0:/normal|medium/.test(v)?1:2;const avg=lv.reduce((a,v)=>a+score(v),0)/lv.length;
-   out.textureQuality=avg<.67?'low':avg<1.5?'medium':'high';}}
+  if(lv.length)out.textureQuality='custom';}   // the file's own detailed levels (owner: "kazde wklejenie ini ... wszystko custom")
  if(U.trim()){
   const ms=num(U,'Engine.PlayerInput','MouseSensitivity');if(ms!=null)out.mouseSensitivity=r2(ms);
   const inv=bool(U,'Engine.PlayerInput','bInvertMouse');if(inv!=null)out.invertMouse=inv;
@@ -1736,6 +1747,9 @@ function settingsFromIni(files,s){const D=DEFAULTS,out={},A=files['ArmyOps.ini']
  if(b>=0&&b<=1&&!near(b,Math.min(1,0.8*(s.brightness??1))))out.brightness=Math.round(b/0.8*100)/100;
  if(c>=0&&c<=1&&!near(c,Math.min(1,0.7*(s.contrast??1))))out.contrast=Math.round(c/0.7*100)/100;
  if(ga>=0.5&&ga<=2.5&&!near(ga,Number(s.gamma??1)))out.gamma=Math.round(ga*100)/100;
+ // texture levels set in the game's own menu (owner, 15 Nov 2026: game and launcher in step): not the launcher's level -> Custom
+ {const want=QUALITY_INI[s.textureQuality]?.tex,lv=QUALITY_TEX.slice(1,5).map(k=>iniKey(A,W,k)).filter(Boolean);
+  if(want&&lv.length&&lv.some(v=>v.toLowerCase()!==want.toLowerCase()))out.textureQuality='custom';}
  return out;}
 // Server joins: the menu music is off while ArmyOps.exe connects (owner, 4 Nov). The loading screen as MainMenuClass
 // (f950379) is WITHDRAWN: players got a black screen and then a Critical Error right after joining (+JunK+, 4 Nov

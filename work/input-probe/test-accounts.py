@@ -133,3 +133,11 @@ for _old in (_t2,'OLDCLEARTOKEN'):
  try:_b.user(_old);raise SystemExit('other session survived the password change')
  except AccountError:pass
 print('PASS accounts: hashed session tokens, migration of clear tokens, password change signs out other sessions')
+# 15 Nov 2026: the launcher's refresh rate / frame limit / Custom choices are accepted (a 400 here dropped the whole save)
+import tempfile as _tf,os as _os
+from accounts import Accounts as _A
+_a=_A(_os.path.join(_tf.mkdtemp(),'a.json'));_a.register('Hzuser','haslo12345');_t=_a.login('Hzuser','haslo12345')
+_t=_t[0] if isinstance(_t,tuple) else (_t.get('token') if isinstance(_t,dict) else _t)
+for _k,_v in (('refreshRate','ini'),('refreshRate','360'),('refreshRate','90'),('refreshRate','orig'),('refreshRate','game'),('nativeFps','auto'),('nativeFps','360'),('nativeFps','ini'),('textureQuality','custom'),('iniSeen','1x9az')):
+  assert _a.update_settings(_t,{_k:_v})[_k]==_v,(_k,_v)
+print('PASS launcher Hz / FPS / Custom settings accepted')

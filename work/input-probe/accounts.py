@@ -23,8 +23,8 @@ MAX_BANNER=400*1024
 MAX_GIF_FAVS=60   # chat GIF / sticker favourites per account (owner, 8 Nov 2026)   # profile banner, 1200 x 300 JPEG from the launcher (owner, 7 Nov 2026)
 DEFAULT_SETTINGS={'language':'en','resolution':'auto','displayMode':'auto','fpsLimit':'auto','textureQuality':'high','ini':{}}
 # Launcher settings (design settings tabs, README section 6): allowed values per key.
-SETTING_CHOICES={'menuSkin':{'original','dark'},'language':{'en','en-GB','pl','de','nl','cs','hr','es','fr'},'displayMode':{'auto','window','fullscreen','borderless'},'refreshRate':{'auto','60','75','85','100','120','144','165','240'},'fpsLimit':{'auto','30','60','90','120','144'},
- 'textureQuality':{'high','medium','low'},'speakerLayout':{'stereo','hrtf','quad','surround51'},'soundSystem':{'classic','new'},'soundOutput':{'headphones','speakers'},'sampleRate':{'auto','44100','48000'},
+SETTING_CHOICES={'menuSkin':{'original','dark'},'language':{'en','en-GB','pl','de','nl','cs','hr','es','fr'},'displayMode':{'auto','window','fullscreen','borderless'},'refreshRate':{'auto','ini','orig','game','60','75','85','90','100','120','144','165','240','360'},'nativeFps':{'auto','ini','orig','game','60','75','90','100','120','144','165','200','240','250','280','300','360'},'fpsLimit':{'auto','30','60','90','120','144'},
+ 'textureQuality':{'high','medium','low','custom'},'speakerLayout':{'stereo','hrtf','quad','surround51'},'soundSystem':{'classic','new'},'soundOutput':{'headphones','speakers'},'sampleRate':{'auto','44100','48000'},
  'audioLatency':{'balanced','low'},'voiceMode':{'off','ptt','open'},'renderer':{'auto','webgpu','webgl'},'graphicsPreset':{'battery','balanced','quality'},'serverRefresh':{'1','2','5','manual'},'networkSpeed':{'standard','high'}}
 SETTING_RANGES={'brightness':(0.5,1.5),'contrast':(0.5,1.5),'gamma':(0.5,2.5),'masterVolume':(0,2),'effectsVolume':(0,1),'musicVolume':(0,1),'mouseSensitivity':(0.5,10),'renderScale':(0.5,1)}
 SETTING_FLAGS={'muteInBackground','invertMouse','rawMouse','lockKeys','fpsBar','fpsOverlay','mailSocial','mailProgress','mailNews','mobileSetup'}
@@ -491,6 +491,10 @@ class Accounts:
    elif k in ('audioDevice','voiceMic'):
     # Opaque per-site device id from the browser (AudioContext.setSinkId); empty means the system default.
     if not isinstance(v,str) or len(v)>256 or not re.match(r'^[A-Za-z0-9+/=_\-]*$',v):raise AccountError(400,'Nieprawidłowe urządzenie audio')
+    merged[k]=v
+   elif k=='iniSeen':
+    # which ini files the launcher's fields were last taken from (launcher.js iniHash): a short base-36 hash
+    if not isinstance(v,str) or not re.match(r'^[a-z0-9]{1,16}$',v):raise AccountError(400,'Nieprawidłowa wartość '+k)
     merged[k]=v
    elif k=='resolution':
     if v not in ('ini','auto') and not re.match(r'^\d{3,4}x\d{3,4}$',str(v)):raise AccountError(400,'Nieprawidłowa rozdzielczość')
