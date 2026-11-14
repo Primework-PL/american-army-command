@@ -137,7 +137,10 @@ export function createTrackerUI(ctx){
  // K/D ("frag rate") is what players play for: a coloured chip, red below 1, orange to 1.69, light green to 1.99, green from 2.
  const kdTier=v=>v==null?'kd-none':v<1?'kd-low':v<1.7?'kd-mid':v<2?'kd-good':'kd-top';
  const kdEl=(v,extra='')=>el('span','kd-chip '+kdTier(v)+(extra?' '+extra:''),fmtKD(v));
- const hm=(sec,sep='h ')=>{const m=Math.round((sec||0)/60);return Math.floor(m/60)+sep+String(m%60).padStart(2,'0')+'m';};
+ // Time played in whole hours (owner, 14 Nov 2026: "same godziny"), minutes only under one hour.
+ const hm=(sec)=>{const s_=sec||0;return s_>=3600?nf(Math.floor(s_/3600))+' h':Math.round(s_/60)+' min';};
+ // Big numbers short on the podium: 970k, 1.25M (owner, 14 Nov 2026)
+ const shortN=v=>{v=Number(v||0);const a=Math.abs(v);return a>=1e6?(v/1e6).toFixed(a>=1e7?1:2).replace(/\.?0+$/,'')+'M':a>=1e4?Math.round(v/1e3)+'k':nf(v);};
  const loc=()=>lang()==='en'?'en-US':lang();
  const dateStr=ts=>ts?new Date(ts*1000).toLocaleDateString(loc(),{day:'numeric',month:'short',year:'numeric'}):'-';
  const dateTime=ts=>ts?new Date(ts*1000).toLocaleString(loc(),{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}):'-';
@@ -487,10 +490,9 @@ export function createTrackerUI(ctx){
   const grid=el('div','jk-grid');grid.append(left,rightC);
   // Where the numbers come from (owner, 14 Nov 2026): AATracker.net profile (aatracker_sync.py) summed with our tracker
   let srcEl=null;const src=p.sources;
-  if(src&&src.aatracker){srcEl=el('div','jk-src');const a=src.aatracker,lnk=el('a','jk-src-note',t('jkSrcNote',{n:a.name||'',d:a.syncedAt?new Date(a.syncedAt*1000).toLocaleDateString(loc()):'-'}));
-   if(a.url){lnk.href=a.url;lnk.target='_blank';lnk.rel='noopener noreferrer';}
-   const row=(lbl,x)=>{const r=el('div','jk-src-row');r.append(el('b','',lbl),el('span','mono',nf(x.kills||0)+' '+t('kills').toLowerCase()+' · '+nf(x.deaths||0)+' '+t('deaths').toLowerCase()+' · '+nf(x.score||0)+' '+t('score').toLowerCase()+' · '+hm(x.seconds||0)));return r;};
-   srcEl.append(lnk,row('AATracker.net',a),row('AAO285.gg',src.aao285||{}));}
+  if(src&&src.aatracker){const a=src.aatracker;srcEl=el('details','jk-src');const sm=el('summary','jk-src-sum',t('jkSrcNote'));srcEl.appendChild(sm);
+   const body=el('div','jk-src-body');const lnk=el('a','jk-src-name',a.name||'AATracker.net');if(a.url){lnk.href=a.url;lnk.target='_blank';lnk.rel='noopener noreferrer';}
+   body.append(lnk,kv4([[nf(a.kills||0),'kills'],[nf(a.deaths||0),'deaths'],[fmtKD(a.deaths?a.kills/a.deaths:a.kills||0),'kdLabel',kdCls(a.deaths?a.kills/a.deaths:a.kills||0)]]));srcEl.appendChild(body);}
   const views={overview:[tilesO,...(srcEl?[srcEl]:[]),split,grid]};
   // --- STATS ---
   const ctiles=el('div','jk-tiles');ctiles.append(tile6(fmtN(s.kills),'kills','var(--aac-online)'),tile6(fmtN(s.deaths),'deaths','var(--aac-error-text)'),tile6(fmtN(s.score),'score','var(--aac-gold-text)'),
@@ -649,7 +651,7 @@ export function createTrackerUI(ctx){
     const hc=el('span','hn-cell');hc.append(honorBadge(r.honor),insignia(r.rank,22));
     // status (owner, 8 Nov 2026): public online indicator, a ring when in game
     const st=el('span','c');{const dot=el('i','st-dot '+(r.inGame?'game':r.online?'on':'off'));dot.title=r.inGame?t('onlineInGameC'):r.online?t('online'):t('offline');dot.setAttribute('aria-label',dot.title);st.appendChild(dot);}
-    row.append(posEl(r.position),st,hc,n,el('span','mono r k',nf(r.kills)),el('span','mono r d',nf(r.deaths)),kdEl(r.kd,'r'),el('span','mono r sc',nf(r.score)),el('span','mono r',hm(r.seconds,'h')));}
+    row.append(posEl(r.position),st,hc,n,el('span','mono r k',nf(r.kills)),el('span','mono r d',nf(r.deaths)),kdEl(r.kd,'r'),el('span','mono r sc',nf(r.score)),el('span','mono r',hm(r.seconds)));}
    else if(rk.tab==='clans'){const n=el('span','pl');if(r.logo){const li=el('img','tk-clanlogo');li.src=r.logo;li.alt='';n.appendChild(li);}else if(rows.some(x=>x.logo))n.appendChild(el('span','tk-clanlogo none'));const f=flag(r.country);   // the clan's avatar; an empty slot keeps the flags in one lineif(f)n.appendChild(f);n.appendChild(clanLink(r.tag,'['+r.tag+'] '+r.name));
     const hc=el('span','c');hc.appendChild(honorBadge(r.avgHonor));
     row.append(posEl(r.position),n,el('span','mono r',String(r.members)),hc,el('span','mono r k',nf(r.kills)),el('span','mono r d',nf(r.deaths)),kdEl(r.kd,'r'),el('span','mono r sc',nf(r.score)),el('span','mono r',nf(Math.round((r.seconds||0)/3600))+' h'));}
@@ -670,7 +672,7 @@ export function createTrackerUI(ctx){
    const hon=el('span','pod-honor');hon.append(el('b','mono',nf(r.honor)),i18nEl('i','','honor'));hon.title=t('honorN',{n:r.honor});w.append(nm,hon);
    const kd=el('div','pod-kd');kd.append(el('b','mono kdv '+kdTier(r.kd),fmtKD(r.kd)),i18nEl('span','','kdLabel'));
    const st=el('div','pod-stats');const cell=(v,key,cls)=>{const x=el('span','pod-cell '+cls);x.append(el('b','mono',v),i18nEl('span','',key));return x;};
-   st.append(cell(nf(r.kills),'kills','k'),cell(nf(r.deaths),'deaths','d'),cell(nf(r.score),'score','sc'),cell(hm(r.seconds,'h'),'time_played',''));
+   st.append(cell(nf(r.kills),'kills','k'),cell(nf(r.deaths),'deaths','d'),cell(shortN(r.score),'score','sc'),cell(hm(r.seconds),'time_played',''));
    c.append(ord,cup,avw,w,kd,st);pod.appendChild(c);}
   // Pager and Show me
   if(players&&d.pages>1){const pg=el('div','pager');const add=(label,page,cur)=>{const b=el('button','btn btn-page'+(cur?' cur':''),label);b.type='button';b.disabled=page<1||page>d.pages;b.onclick=()=>{rk.page=page;loadTracker();};pg.appendChild(b);};
