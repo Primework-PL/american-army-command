@@ -1017,12 +1017,14 @@ $('#friendForm').onsubmit=async e=>{e.preventDefault();const f=e.target,err=$('#
 // Settings (design settings-*.html, README section 6). Saved to the account (POST /api/settings) and handed to the game
 // through iniOverrides(). Only options the original game or the browser can really apply are shown.
 // Resolutions: 4:3, 5:4, 16:10, 16:9 and 21:9 up to 4K, plus the screen this launcher runs on (its real pixels).
-const RESOLUTIONS=['800x600','1024x768','1152x864','1280x960','1280x1024','1600x1200','1280x720','1366x768','1600x900','1920x1080','2560x1440','3840x2160','1280x800','1440x900','1680x1050','1920x1200','2560x1600','2560x1080','3440x1440'];
+// Up to Full HD only (owner, 14 Nov 2026: "ostatnia powinna byc 1920x1080 i juz"), smallest first, 1920x1080 last.
+const MAX_RES=[1920,1080];const fitsFHD=v=>{const [w,h]=String(v||'').split('x').map(Number);return w>0&&h>0&&w<=MAX_RES[0]&&h<=MAX_RES[1];};
+const RESOLUTIONS=['800x600','1024x768','1152x864','1280x720','1280x800','1280x960','1280x1024','1366x768','1440x900','1600x900','1680x1050','1920x1080'];
 // Automatic resolution (owner, 4 Nov): the player's screen, at most Full HD (fitted into 1920x1080, aspect kept).
 // Automatic display mode: full screen in the desktop app (original game), a window in the browser.
 const autoRes=()=>{const r=Math.max(1,window.devicePixelRatio||1);let w=Math.round(window.screen.width*r),h=Math.round(window.screen.height*r);if(!(w>=640&&h>=480))return '1920x1080';
  const k=Math.min(1,1920/w,1080/h);w=Math.round(w*k/2)*2;h=Math.round(h*k/2)*2;return w+'x'+h;};
-const resolveRes=v=>!v||v==='auto'?autoRes():v;
+const resolveRes=v=>!v||v==='auto'||(/^\d+x\d+$/.test(v)&&!fitsFHD(v))?autoRes():v;   // an old pick above Full HD -> auto
 const resolveMode=v=>!v||v==='auto'?(typeof NATIVE_SET!=='undefined'&&NATIVE_SET?'fullscreen':'window'):v;
 const screenRes=()=>{const r=Math.max(1,window.devicePixelRatio||1);const w=Math.round(window.screen.width*r),h=Math.round(window.screen.height*r);return w>=640&&h>=480?w+'x'+h:'';};
 // Refresh rates the original game can ask for (D3D9Drv DesiredRefreshRate); rates above the display's own (the app reports
@@ -1067,7 +1069,7 @@ function nativeFps(s,hz){const v=String(s.nativeFps||'auto'),o=iniOriginal();
  if(v==='auto'){const h=Number(hz?.hz)||monitorHz();return h>=50?String(h):null;}
  return /^\d{2,3}$/.test(v)?v:null;}
 function resolutionOpts(){const own=screenRes();const lbl=v=>v.replace('x',' × ')+({'1920x1080':' (Full HD)','2560x1440':' (2K)','3840x2160':' (4K)','3440x1440':' (21:9)','2560x1080':' (21:9)'}[v]||'');
- return [['auto',t('resAuto',{r:autoRes().replace('x',' × ')})],...(own&&!RESOLUTIONS.includes(own)?[[own,t('resolutionScreen',{r:own.replace('x',' × ')})]]:[]),...RESOLUTIONS.map(v=>[v,v==='1024x768'?'resolutionDefault':v===own?t('resolutionScreen',{r:lbl(v)}):lbl(v)]),['ini','from_armyops_ini']];}
+ return [['auto',t('resAuto',{r:autoRes().replace('x',' × ')})],...(own&&fitsFHD(own)&&!RESOLUTIONS.includes(own)?[[own,t('resolutionScreen',{r:own.replace('x',' × ')})]]:[]),...RESOLUTIONS.map(v=>[v,v==='1024x768'?'resolutionDefault':v===own?t('resolutionScreen',{r:lbl(v)}):lbl(v)]),['ini','from_armyops_ini']];}
 const DEFAULTS={hudOpacity:1,hudAmmo:true,hudWeapon:true,hudGrenades:true,hudHealth:true,hudMedical:true,hudCompass:true,hudRadar:true,hudTimer:true,hudObjectives:true,renderer:'auto',refreshRate:'auto',nativeFps:'auto',resolution:'auto',displayMode:'auto',fpsLimit:'auto',textureQuality:'high',brightness:1,contrast:1,gamma:1,
  audioDevice:'',soundSystem:'new',soundOutput:'headphones',speakerLayout:'stereo',sampleRate:'auto',audioLatency:'balanced',masterVolume:1,effectsVolume:1,musicVolume:1,muteInBackground:true,voiceMode:'off',voiceMic:'',voiceKey:DEFAULT_PTT,
  mouseSensitivity:3,invertMouse:false,rawMouse:true,lockKeys:true,serverRefresh:'1',fpsBar:true,fpsOverlay:true,menuSkin:'original',networkSpeed:'standard',
