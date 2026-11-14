@@ -20,7 +20,7 @@ Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or
   CE_RecoveryPenalty faster at high FPS (x0.85/s at 144, x0.63/s at 240) -> slower CE recovery, more sway; but it returns
   early on NM_Client, so on our dedicated servers it should not matter (standalone / listen host only).
 - Community (thin, aao25 behind Cloudflare): MaxClientFrameRate=999 advice, 90 fps cap reports, UT2004 netspeed note.
-- 4d5... launcher: Hz checked against the full-screen size from the Windows mode list (falls back to the highest rate at
+- dd51001 launcher: Hz checked against the full-screen size from the Windows mode list (falls back to the highest rate at
   that size), MaxClientFrameRate written as wish+1 (max 251), FPS list up to 250. test-native-hz PASS. Not deployed.
 - Advice for players: change resolution with the console (setres 1920x1080w / setres 1920x1080f) or in the launcher
   (written to ArmyOps.ini before start), not in the in-game Video menu.
