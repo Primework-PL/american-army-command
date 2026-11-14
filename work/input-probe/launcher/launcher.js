@@ -1322,17 +1322,19 @@ function setIniText(text){const ta=$('#iniText');ta.focus();ta.select();
  ta.addEventListener('keydown',keys);bar.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target===q){e.preventDefault();go(e.shiftKey?-1:1);return;}
   if(e.key==='Enter'&&e.target===r){e.preventDefault();replaceOne();return;}keys(e);});}
 $('#settingsReset').onclick=()=>{if(viewAs)return toast(t('vaReadOnly'));for(const k of FIELD_KEYS)setField(k,DEFAULTS[k]);iniDraft={};$('#iniText').value='';};
-$('#settingsSave').onclick=async()=>{if(viewAs)return toast(t('vaReadOnly'));iniDraft[iniTab]=$('#iniText').value;
+let iniSetQuality=false;   // the texture level came from a pasted ini in this save: no global switch
+$('#settingsSave').onclick=async()=>{if(viewAs)return toast(t('vaReadOnly'));iniDraft[iniTab]=$('#iniText').value;iniSetQuality=false;
  // a pasted / imported / edited ini wins: the fields follow the files before they are read (settingsFromPastedIni)
  {const was=(me?.settings||JSON.parse(localStorage.getItem('aaSettings')||'{}')).ini||{};
   const changed=['ArmyOps.ini','User.ini'].filter(f=>(iniDraft[f]||'').trim()&&(iniDraft[f]||'')!==(was[f]||''));
   if(changed.length){const d=settingsFromPastedIni(changed.includes('ArmyOps.ini')?iniDraft['ArmyOps.ini']:'',changed.includes('User.ini')?iniDraft['User.ini']:'');
-   for(const [k,v] of Object.entries(d))if(FIELD_KEYS.includes(k))setField(k,v);if(Object.keys(d).length)toast(t('iniApplied'));}}const s={};for(const k of FIELD_KEYS)s[k]=getField(k);s.ini=Object.fromEntries(Object.entries(iniDraft).filter(([,v])=>v.trim()));
+   for(const [k,v] of Object.entries(d))if(FIELD_KEYS.includes(k))setField(k,v);iniSetQuality='textureQuality' in d;if(Object.keys(d).length)toast(t('iniApplied'));}}const s={};for(const k of FIELD_KEYS)s[k]=getField(k);s.ini=Object.fromEntries(Object.entries(iniDraft).filter(([,v])=>v.trim()));
  // Phones: the preset sets the texture level (its row is hidden there); look / aim / gyro go into the touch layout.
  if(MOBILE){const l=normalizeLayout(savedTouchLayout());
   const o={look:getField('touchLook'),aim:getField('touchAim'),gyro:getField('touchGyro'),gyroSens:getField('touchGyroSens')};
   if(Object.keys(o).some(k=>o[k]!==l.opts[k])){Object.assign(l.opts,o);saveTouchLayout(l,true);touchUI?.setLayout(l);}}
- {const was=me?.settings||JSON.parse(localStorage.getItem('aaSettings')||'{}');if(['displayMode','resolution','refreshRate'].some(k=>(s[k]??'auto')!==(was[k]??'auto')))localStorage.setItem('aaNativeDisplay','1');}
+ {const was=me?.settings||JSON.parse(localStorage.getItem('aaSettings')||'{}');if(['displayMode','resolution','refreshRate'].some(k=>(s[k]??'auto')!==(was[k]??'auto')))localStorage.setItem('aaNativeDisplay','1');
+  if(!iniSetQuality&&(s.textureQuality??'high')!==(was.textureQuality??'high'))localStorage.setItem('aaNativeQuality','1');}
  try{if(me){await api('settings',s);await refreshMe();}else localStorage.setItem('aaSettings',JSON.stringify(s));applyLiveSettings();voiceUI?.settingsChanged();closeAll();}catch(err){$('#settingsError').textContent=err.message;}};
 
 // Sound card (owner request, README section 6): AudioContext.setSinkId in Chrome and Edge. Device names need a one-time
@@ -1653,6 +1655,19 @@ function settingsFromPastedIni(armyops,user){const out={},A=String(armyops||''),
   const op=num(U,'Engine.HUD','HudOpacity');if(op!=null)out.hudOpacity=r2(cl(op/255,.3,1));
   for(const [k,keys] of HUD_KEYS){const v=bool(U,'Engine.PlayerController',keys[0]);if(v!=null)out[k]=!v;}}
  return out;}
+// Low / Medium / High in the launcher = one global switch for the game's detailed graphics options (owner, 15 Nov 2026:
+// "w grze sa bardziej rozwiniete ustawienia ... niech ini bedzie czytane ... a low, medium, high to musi powodowac
+// globalna zmiane jak ktos zechce"): written ONCE, at the first start after the player picked it here (aaNativeQuality);
+// otherwise the game keeps its own ini. Grass and weather stay on (PAC policy).
+const QUALITY_INI={
+ low:{tex:'Lower',w:{Decals:'False',Coronas:'False',Projectors:'False',DrawDistanceLOD:'0.600000',Bloom:'False'},d:{DetailTextures:'False',HighDetailActors:'False',SuperHighDetailActors:'False',LevelOfAnisotropy:'1'}},
+ medium:{tex:'Normal',w:{Decals:'True',Coronas:'True',Projectors:'True',DrawDistanceLOD:'0.800000',Bloom:'True'},d:{DetailTextures:'True',HighDetailActors:'True',SuperHighDetailActors:'False',LevelOfAnisotropy:'4'}},
+ high:{tex:'High',w:{Decals:'True',Coronas:'True',Projectors:'True',DrawDistanceLOD:'1.000000',Bloom:'True'},d:{DetailTextures:'True',HighDetailActors:'True',SuperHighDetailActors:'True',LevelOfAnisotropy:'8'}}};
+const QUALITY_TEX=['TextureDetailInterface','TextureDetailTerrain','TextureDetailWeaponSkin','TextureDetailPlayerSkin','TextureDetailWorld','TextureDetailRenderMap'];
+function qualityIni(level){const q=QUALITY_INI[level];if(!q)return [];const W='WinDrv.WindowsClient',out=[];
+ for(const k of QUALITY_TEX)out.push(['ArmyOps.ini',W,k,q.tex]);for(const [k,v] of Object.entries(q.w))out.push(['ArmyOps.ini',W,k,v]);
+ for(const [k,v] of Object.entries(q.d))out.push(['ArmyOps.ini','D3D9Drv.D3D9RenderDevice',k,v]);
+ out.push(['ArmyOps.ini',W,'DecoLayers','True'],['ArmyOps.ini',W,'WeatherEffects','True']);return out;}
 function nativeSettings(s){const D=DEFAULTS,set=[],A='ArmyOps.ini',U='User.ini',W='WinDrv.WindowsClient';
  const push=(file,section,key,value)=>set.push({file,section,key,value:String(value)});
  push(U,'AAO285UI.AAOScore','Lang','en');
@@ -1681,8 +1696,8 @@ function nativeSettings(s){const D=DEFAULTS,set=[],A='ArmyOps.ini',U='User.ini',
  // ArmyOps.exe defaults: Brightness 0.8, Contrast 0.7, Gamma 1.0; our sliders are 1.0 = the game's default
  const cl=(v,a,b)=>Math.min(b,Math.max(a,v));
  push(A,W,'Brightness',cl(0.8*(s.brightness??1),0,1).toFixed(6));push(A,W,'Contrast',cl(0.7*(s.contrast??1),0,1).toFixed(6));push(A,W,'Gamma',cl(s.gamma??1,0.5,2.5).toFixed(6));
- // Textures are NOT written for ArmyOps.exe (owner, 5 Nov 2026: "they must always be as in the ini"): the original game on
- // the PC keeps the levels of its ini files; the launcher's texture setting is for the browser engine only.
+ // Textures: the game keeps its own ini (owner, 5 Nov 2026), except once after the player picked Low / Medium / High here
+ if(localStorage.getItem('aaNativeQuality')==='1')for(const [f,sec,k,v] of qualityIni(s.textureQuality))push(f,sec,k,v);
  // always written: the account holds what the game had last time (saveNativeIni reads the game's changes back)
  {const mv=Number(s.masterVolume??D.masterVolume),ev=Number(s.effectsVolume??D.effectsVolume),uv=Number(s.musicVolume??D.musicVolume);
   push(A,'ALAudio.ALAudioSubsystem','SoundVolume',Math.min(1,mv*ev).toFixed(6));push(A,'ALAudio.ALAudioSubsystem','MusicVolume',Math.min(1,mv*uv).toFixed(6));}
@@ -1758,7 +1773,7 @@ async function playNative(srv){
   if(r?.error==='pac-block'||r?.error==='pac-ban'){nativeCard('pacDetected',t(r.error==='pac-ban'?'pacBannedPlay':'pacBlocked',{code:r.code||'PAC'})+(r.files?.length?' · '+r.files.join(', '):''),'bad',r.error==='pac-block'?{label:t('pacRepair'),fn:()=>DESKTOP.pacRepair()}:null);say('pacDetectedShort',true);return;}
   if(r?.error==='update'){say('desktopUpdateRequired',true);toast(t('desktopUpdateRequired'));hideNativeCard(0);return;}
   if(r?.error==='files'){say('desktopFilesNeeded',true);DESKTOP.openGameFiles();}else if(r?.error==='running')say('nativeRunning',true);else say('nativeFailed',true);hideNativeCard(0);return;}
- nativeOn=true;nativeJoined=false;nativeAddr=server?host+':'+port:'';localStorage.removeItem('aaNativeDisplay');$('#playGo').disabled=true;if(st&&server){st.textContent=t('nativeStarting');st.className='detail-status';}
+ nativeOn=true;nativeJoined=false;nativeAddr=server?host+':'+port:'';localStorage.removeItem('aaNativeDisplay');localStorage.removeItem('aaNativeQuality');$('#playGo').disabled=true;if(st&&server){st.textContent=t('nativeStarting');st.className='detail-status';}
  nativeCard('ncStarting',(server?srv.name:(srv?.name||''))+' · '+t('ncHint'));}
 DESKTOP?.onNative?.(s=>{const st=$('#sdStatus'),server=s.kind==='server';
  const say=(k,bad)=>{const m=t(k);if(st&&server){st.textContent=m;st.className='detail-status'+(bad?' bad':'');}};

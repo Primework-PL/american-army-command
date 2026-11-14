@@ -25,3 +25,12 @@ assert.ok(!('brightness' in F.settingsFromPastedIni('',U))&&F.settingsFromPasted
 const hi=F.settingsFromPastedIni('[WinDrv.WindowsClient]\nTextureDetailWorld=UltraHigh\nTextureDetailTerrain=High\n[ALAudio.ALAudioSubsystem]\nUse3DSound=True\nUseEAX=True\n','');
 assert.equal(hi.textureQuality,'high');assert.ok(!('soundSystem' in hi));
 console.log('PASS pasted ini wins: video, audio (Classic when 3D/EAX off), controls, network, HUD, display keys kept from the file');
+// Low / Medium / High = one global switch for the detailed options, written once after a pick (qualityIni)
+{const q0=src.indexOf('const QUALITY_INI='),q1=src.indexOf('\nfunction nativeSettings(');const Q=new Function(src.slice(q0,q1)+'\n;return {qualityIni};')();
+ const low=Q.qualityIni('low'),hi=Q.qualityIni('high'),get=(l,k)=>(l.find(x=>x[2]===k)||[])[3];
+ assert.equal(get(low,'TextureDetailWorld'),'Lower');assert.equal(get(low,'DetailTextures'),'False');assert.equal(get(low,'Decals'),'False');
+ assert.equal(get(hi,'TextureDetailPlayerSkin'),'High');assert.equal(get(hi,'SuperHighDetailActors'),'True');
+ for(const l of [low,hi]){assert.equal(get(l,'DecoLayers'),'True');assert.equal(get(l,'WeatherEffects'),'True');}   // PAC: grass and weather stay on
+ assert.deepEqual(Q.qualityIni('nope'),[]);
+ assert.ok(src.includes("if(localStorage.getItem('aaNativeQuality')==='1')for(const [f,sec,k,v] of qualityIni(s.textureQuality))"),'only after a pick');}
+console.log('PASS quality switch: Low / Medium / High set every detailed option once, grass and weather stay on');

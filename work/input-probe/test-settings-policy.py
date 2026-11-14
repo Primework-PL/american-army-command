@@ -78,7 +78,8 @@ u='[Engine.HUD]\nbHideHUD=True\nHudOpacity=20.000000\n[AGP.AGP_HUD]\nbUsingCusto
 a='[Engine.Engine]\nRenderDevice=D3D9Drv.D3D9RenderDevice\nViewportManager=WinDrv.WindowsClient\n[WinDrv.WindowsClient]\nTextureDetailWorld=Low\nTextureDetailTerrain=Lower\nTextureDetailLightmap=UltraHigh\nTextureDetailWeaponSkin=Normal\n[D3D9Drv.D3D9RenderDevice]\nDetailTextures=False\nHighDetailActors=True\n'
 ch,fx=SP.compat_files({'User.ini':u,'ArmyOps.ini':a})
 assert 'CustomHUDAlpha=255.000000' in fx['User.ini'] and 'bHideHUD=False' in fx['User.ini'] and 'HudOpacity=255.000000' in fx['User.ini'],fx['User.ini']
-assert 'TextureDetailWorld=Normal' in fx['ArmyOps.ini'] and 'TextureDetailTerrain=Normal' in fx['ArmyOps.ini'] and 'TextureDetailLightmap=UltraHigh' in fx['ArmyOps.ini'] and 'DetailTextures=True' in fx['ArmyOps.ini'],fx['ArmyOps.ini']
+# 15 Nov 2026: the player's own (lowered) texture levels and D3D9 detail stay
+assert 'TextureDetailWorld=Low' in fx['ArmyOps.ini'] and 'TextureDetailTerrain=Lower' in fx['ArmyOps.ini'] and 'DetailTextures=False' in fx['ArmyOps.ini'],fx['ArmyOps.ini']
 # a visible custom colour and default-quality files stay as they are
 ch2,fx2=SP.compat_files({'User.ini':'[AGP.AGP_HUD]\nbUsingCustomHUDColor=True\nCustomHUDAlpha=180.000000\n'});assert ch2==[] and 'CustomHUDAlpha=180' in fx2['User.ini']
 ch3,_=SP.compat_files({'User.ini':'[AGP.AGP_HUD]\nbUsingCustomHUDColor=False\nCustomHUDAlpha=0.000000\n'});assert ch3==[]

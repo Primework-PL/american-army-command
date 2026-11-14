@@ -99,7 +99,7 @@ def summary(violations):
 DRIVERS=[('Engine.Engine','RenderDevice','D3D9Drv.D3D9RenderDevice'),('Engine.Engine','ViewportManager','WinDrv.WindowsClient')]
 VIEWPORT_KEYS={'WindowedViewportX':'1024','WindowedViewportY':'768','FullscreenViewportX':'1024','FullscreenViewportY':'768','MenuViewportX':'1024','MenuViewportY':'768'}
 VIEWPORT_MIN,VIEWPORT_MAX=320,8192
-# Owner, 5 Nov 2026 ("settings changed by themselves, the map looked worse"): a phone preset or the launcher's texture
+# NOT applied any more since 15 Nov 2026 (see compat_files). Owner, 5 Nov 2026 ("settings changed by themselves, the map looked worse"): a phone preset or the launcher's texture
 # setting used to be written into the account's ArmyOps.ini and from there into the original game on the PC. The
 # account copy keeps the full 2.8.5 quality: lowered texture levels go back to the default, D3D9 detail back on.
 # (The browser and phones still lower them at start-up, without saving.)
@@ -142,12 +142,9 @@ def compat_files(files):
   if not vals:
    head=next(((n,a) for n,a,_ in _sections(text) if n.lower()==section.lower()),None)
    if head:edits.append((head[1],head[1],nl+key+'='+want));changes.append({'file':'ArmyOps.ini','section':section,'key':key,'value':None,'fixed':want})
- for key in TEXTURE_KEYS:
-  for value,a,b in _values(text,'WinDrv.WindowsClient',key):
-   if value.strip().lower() in TEXTURE_LOW:changes.append({'file':'ArmyOps.ini','section':'WinDrv.WindowsClient','key':key,'value':value[:60],'fixed':TEXTURE_DEFAULT});edits.append((a,b,TEXTURE_DEFAULT))
- for key in D3D9_DETAIL:
-  for value,a,b in _values(text,'D3D9Drv.D3D9RenderDevice',key):
-   if value.strip().lower()=='false':changes.append({'file':'ArmyOps.ini','section':'D3D9Drv.D3D9RenderDevice','key':key,'value':value,'fixed':'True'});edits.append((a,b,'True'))
+  # Texture levels and D3D9 detail are the player's own again (owner, 15 Nov 2026: "ini wymusza zmiany wszedzie ... ini,
+  # ktore grafike troszke psuje, ale to specjalnie"): the 5 Nov reset to Normal / True is gone. The launcher's Low /
+  # Medium / High writes them only when the player picks one there (launcher.js qualityIni).
  for key,default in VIEWPORT_KEYS.items():
   for value,a,b in _values(text,'WinDrv.WindowsClient',key):
    n=_num(value)
