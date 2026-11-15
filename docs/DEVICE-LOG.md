@@ -3,6 +3,14 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-15 [PC2] 13:36 (VDS clock): player card Tracker instead of Vote kick LIVE (PL + US)
+
+- Owner "wgraj". 0 players. AAO285UI.u 9cac4443... (0e374b0) via deploy-ingame-ui.sh (backup
+  /root/backup-ingame-ui-20261115-133442), VDS repo AAOScore.uc / AAOText.uc synced; pl1 pl2 pl3 dm-preview devbots
+  restarted together (unit names without .service are not seen as games by aac-safe-restart: no staggering), all
+  listed, AAOGame, no errors. US: game root meta + package (backup /root/backup-ustrk-20261115-123522), us1 listed.
+  Not seen in game yet (owner on Dev Bots).
+
 ## 2026-11-15 [PC2] 13:22 (VDS clock): Dev Bots back (permanent unit, current code), temporary test server removed
 
 - Owner: "po co tworzysz nowe serwery ... mielismy specjalne dev". aac-test-bots stopped and gone, /opt/aac/probe/testbots
