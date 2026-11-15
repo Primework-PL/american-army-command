@@ -3,6 +3,21 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-15 [PC2] 20:20 (VDS clock): settings Save / fullscreen / sound New only / Score highlight like the original LIVE (PL)
+
+- Owner "ok" to "napisz wgraj". 0 players. Launcher (launcher.js aeeaf905, launcher.html, app.css, i18n) from 46ea7b4,
+  backup /root/backup-settings-20261115-201756. AAO285UI.u 84049135... via deploy-ingame-ui.sh (backup
+  /root/backup-ingame-ui-20261115-201756), AAOScore.uc synced; pl1 pl2 pl3 dm-preview devbots restarted (staggered),
+  all listed, AAOGame, no errors.
+- Fixed: Settings opening re-read Hz / FPS / resolution from the game-rewritten ini (the 60 Hz / 120 FPS), Save saw
+  the CRLF ini as a paste; Window / Full screen + picked resolution now written at every start; "Changes not saved"
+  note; pasted ini no longer switches to Classic; Win 10/11 app = New sound only (XP launcher keeps Classic).
+  Score + Weapon class: only our values gold, no row fill / YOU / YOUR SLOT, rank + flag by the nick (mockup
+  design/ingame-ui/score-highlight-mockup.html, owner "tabela ok").
+- US: package + game-root meta in place (backup /root/backup-usscore-20261115-192328), us1 NOT restarted yet (my
+  restart was blocked by the permission check) - it serves the old package until its next restart.
+- Not seen in game by me.
+
 ## 2026-11-15 [PC2] 15:48 (VDS clock): AAO5 server list LIVE (AAO5 servers only)
 
 - Owner: the AAO5 launcher lists ONLY AAO5 servers, not the AAO285 ones. Owner ran the prepared deploy script himself.

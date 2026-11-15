@@ -668,12 +668,7 @@ live: resolution in the launcher, or Borderless mode.
 
 ## PC2
 
-**15 Nov evening (owner, from a second PC):** (1) pasted ini belongs to the account, same everywhere; (2) Fullscreen set
-in Settings must always win (game sometimes starts windowed / other size); (3) Save with many changes at once: Hz 240 /
-FPS 240 come back as 60 Hz / 120 FPS - one by one works; (4) "unsaved changes" note near Save; (5) Classic sound is
-distorted - what to do with Classic vs New, and XP; (6) Score + Weapon class: highlight only OUR values (name, score,
-goals, leader, ROE/kills, ping, honor - not class), not the whole row, like the original; honor/rank next to the nick,
-not in the "yours" place; mockup with several players FIRST, then the change. Status: working (PC2).
+**15 Nov evening:** settings / sound / Score highlight LIVE on PL (DEVICE-LOG [PC2] 20:20). Open: us1 restart (old package until then).
 
 **15 Nov ~02:00 (owner): Score table player card in the NATIVE game: Mute voice / Vote kick / Report must work (report -> admins + Discord reports at once); global "mute all voice" speaker at the top right of the table (Esc menu = same page), red crossed speakers on muted rows; the talking speaker in the table becomes the radio icon.** Plan: card -> mutate "aao vmute/vunmute/vmuteall/report" -> AAOBootstrap log AACAct -> aa-server -> backend (/api/server/act, tracker key) -> voice mutes per account (the launcher voice applies them) + REPORTS + Discord. Game keeps the list in its config (User.ini) and re-sends it each level. Deploy only on "wgraj". Status: in git 3903577 + 1dfffdb (also pasted-ini name / Hz / Full HD), tests green; LIVE 12:50 PL + US (+0a2315d US forwarding). Open: owner test in game.
 
