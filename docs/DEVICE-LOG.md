@@ -3,6 +3,13 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-15 [PC2] 13:06 (VDS clock): TEST server with bots for the owner (temporary)
+
+- Owner wants to click other players (mute / report). Transient unit `aac-test-bots` (systemd-run, live code
+  /opt/aac/repo/work/input-probe, deathmatch, 6 bots, ports of the failed Dev Bots: public 1720, control 18830),
+  "AAO285.gg | TEST (bots)", password in /root/test-bots-password. Stop: `systemctl stop aac-test-bots` (gone then).
+  Bots have no accounts: Report on a bot is refused by the backend (no such player); mute / VOICE OFF work.
+
 ## 2026-11-15 [PC2] 12:50 (VDS clock): Score page Mute / Report / all voice off + pasted-ini fixes LIVE (PL + US)
 
 - Owner "wgraj". 0 players. VDS: live md5 = 8c3f79b before; backup /root/backup-mute-20261115-124100 (code) and
