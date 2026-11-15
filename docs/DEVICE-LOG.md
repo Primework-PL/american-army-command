@@ -3,6 +3,19 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-15 [PC2]: Score page Mute / Report / all voice off in the native game (3903577) + pasted old ini: name, Hz, Full HD (1dfffdb). In git, NOT deployed
+
+- Mute / Report on the player card now go through the game server: mutate "aao vmute|vunmute|vmuteall|vmuteclear|report" ->
+  AAOBootstrap AACAct log line -> aa-server serverAct -> POST /api/server/act (tracker key) -> voice.Mutes
+  (aa-voice-mutes.json) / REPORTS + Discord ticket and staff post (that post now gets the whole report). The launcher voice
+  polls GET /api/voice/mutes every 2 s. VOICE ON/OFF button left of the match clock (skin 1); muted rows = red crossed
+  speaker, talking = radio icon. Mutes are saved in User.ini [AAO285UI.AAOVoiceHud] and re-sent once per map.
+- Pasted old ArmyOps.ini: [URL] Name = account name (first join failed with "bad username"); keep-my-ini Hz moved to a
+  rate the monitor has at the start size; Video tab always offers 1920x1080 (+ wide modes the card supports).
+- Package AAO285UI.u 26,669,334 B sha256 1dabdb83...e765. npm test green (one flaky WinError 10053 in test-regions, 5/5 alone).
+- Deploy needs: package (deploy-ingame-ui.sh + safe restart), aa-server.mjs, serve-isolated.py + voice.py (backend restart
+  = drops players: at 0), launcher static launcher.js / voice.mjs / i18n. US node: package + aa-server.mjs. Not seen in game.
+
 ## 2026-11-15 [PC2] 01:40 (VDS clock 00:37): Video menu auto-Keep LIVE (AAO285UI 77b2f3ba) on PL + US
 
 - 84e34b2: AAOVoiceHud.AutoKeepVideo (every frame in PostRender): when AGP_Interface.AAVideoChangeOK is the active page
