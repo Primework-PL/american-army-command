@@ -20,5 +20,8 @@ text = log.read_text('latin1', errors='replace')
 errs = [l for l in text.splitlines() if 'Error' in l or 'Warning' in l]
 for l in errs[:40]: print(l)
 if not u.exists() or 'Success' not in text: sys.exit('build failed, see ' + str(log))
+# server only for real (owner 15 Nov 2026: native clients crashed in LoadMap on the bots server): PKG_ServerSideOnly
+# (0x4) keeps the package out of the net package map, so players never need it
+import struct; d = bytearray(u.read_bytes()); struct.pack_into('<I', d, 8, struct.unpack_from('<I', d, 8)[0] | 0x4); u.write_bytes(bytes(d))
 out = HERE / 'build'; out.mkdir(exist_ok=True); shutil.copy(u, out / 'AAOBots.u')
 print('AAOBots.u', u.stat().st_size, 'bytes sha256', hashlib.sha256(u.read_bytes()).hexdigest())
