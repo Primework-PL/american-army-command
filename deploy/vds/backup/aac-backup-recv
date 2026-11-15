@@ -1,0 +1,10 @@
+#!/bin/bash
+# On the US node: the only thing the VDS backup key may run (authorized_keys command=). Stores one daily backup from
+# stdin as /var/backups/aao285-offsite/<name>, name checked (aac-YYYYMMDD-HHMM.tar.gz), at most 50 MB, 30 days kept.
+set -euo pipefail
+name="${SSH_ORIGINAL_COMMAND:-}"
+[[ "$name" =~ ^aac-[0-9]{8}-[0-9]{4}\.tar\.gz$ ]] || { echo "bad name" >&2; exit 1; }
+d=/var/backups/aao285-offsite; umask 077; mkdir -p "$d"
+head -c 52428800 > "$d/$name.part" && mv "$d/$name.part" "$d/$name"
+find "$d" -name 'aac-*.tar.gz' -mtime +30 -delete
+echo "stored $name"

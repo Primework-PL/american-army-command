@@ -18,7 +18,7 @@ const ph=x=>(x.match(/\{[a-z]+\}|<[^>]+>/g)||[]).sort().join(' ');
 for(const [k,v] of Object.entries(S))for(const l of MM_LANGS){assert(typeof v[l]==='string'&&v[l].trim(),l+' text for '+k);assert.equal(ph(v[l]),ph(v.en),l+' placeholders in '+k);
  if(v.en.includes('Hooah'))assert(v[l].includes('Hooah'),l+' Hooah in '+k);assert(!/ranking/i.test(v[l]),'"ranking" in '+k+' '+l);}
 for(const p of ['mmOut_win','mmOut_loss','mmOut_draw','mmSt_cancelled','mmSt_void','mmWhy_decline','mmWhy_noshow','mmWhy_leave'])assert(S[p],'missing '+p);
-const py=execFileSync('python3',['-c','import matchmaking,json;print(json.dumps([list(matchmaking.LEVELS),list(matchmaking.MODES)]))'],{cwd:here}).toString();
+const py=execFileSync(process.platform==='win32'?'python':'python3',['-c','import matchmaking,json;print(json.dumps([list(matchmaking.LEVELS),list(matchmaking.MODES)]))'],{cwd:here}).toString();
 const [levels,modes]=JSON.parse(py);assert.equal(levels.length,10);assert.deepEqual(modes,['1v1','4v4','5v5']);
 for(const m of modes)assert(S['mmSub'+m],'mode subtitle '+m);
 console.log('PASS matchmaking UI: '+Object.keys(S).length+' texts in '+MM_LANGS.length+' languages, placeholders match, none unused');

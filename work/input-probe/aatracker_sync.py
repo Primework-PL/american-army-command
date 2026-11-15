@@ -129,7 +129,7 @@ def find(nick,mapping,get=fetch,delay=DELAY,sleep=time.sleep,lookup=search,linke
             if j and not j.get('optedOut'):return j,'search'
     return None,None
 
-def sync(A,S,names=None,get=fetch,delay=DELAY,sleep=time.sleep,now=None,log=print,save=True,lookup=search):
+def sync(A,S,names=None,get=fetch,delay=DELAY,sleep=time.sleep,now=None,log=print,save=True,lookup=search,report=None):
     """Look up every registered account (or `names`) and write aatSync. Returns {nick: AATracker name or None}."""
     mapping=load_mapping();out={}
     users=[u for u in list(A.data['users'].values()) if real_account(u) and (not names or u['username'] in names)]
@@ -138,7 +138,9 @@ def sync(A,S,names=None,get=fetch,delay=DELAY,sleep=time.sleep,now=None,log=prin
         old=((S.data['players'].get(A.account_id(u)) or {}).get('aatSync') or {}).get('name')
         try:j,by=find(u['username'],mapping,get,delay,sleep,lookup,linked=old,open_=open_matching(now))
         except Exception as e:   # AATracker down / slow: keep what we had
-            log('aatracker sync: %s: %s (kept)'%(u['username'],e));continue
+            log('aatracker sync: %s: %s (kept)'%(u['username'],e))
+            if report is not None:report['errors']=report.get('errors',0)+1;report['last']=str(e)[:200]
+            continue
         pid=A.account_id(u)
         with S.lock:
             rec=S.data['players'].get(pid)
@@ -149,16 +151,33 @@ def sync(A,S,names=None,get=fetch,delay=DELAY,sleep=time.sleep,now=None,log=prin
         with S.lock:S._save()
     return out
 
-def start_background(A,S,hours,log=print):
-    """Inside serve-isolated.py: sync now and every `hours` (same store object as the tracker, so no restart needed)."""
+def health(found,checked,errors,linked_before):
+    """None when the run looks fine, else the reason for a staff alert (owner, 15 Nov 2026: AATracker may change its
+    token or block us; then the sync would stop quietly)."""
+    total=checked+errors
+    if total and errors>=max(5,total//2):return '%d of %d AATracker lookups failed'%(errors,total)
+    if linked_before and not found:return 'no account found on AATracker.net (%d linked before)'%linked_before
+    return None
+
+def start_background(A,S,hours,log=print,alert=None):
+    """Inside serve-isolated.py: sync now and every `hours` (same store object as the tracker, so no restart needed).
+    alert(text): one staff message when the sync starts failing and one when it works again."""
     import threading
+    state={'bad':False}
     def loop():
         time.sleep(60)
         while True:
+            rep={};why=None
             try:
-                r=sync(A,S,log=lambda m:log(m))
-                log('aatracker sync: %d of %d accounts found on AATracker.net'%(sum(1 for v in r.values() if v),len(r)))
-            except Exception as e:log('aatracker sync failed: %s'%e)
+                before=sum(1 for p in S.data['players'].values() if p.get('aatSync'))
+                r=sync(A,S,log=lambda m:log(m),report=rep);found=sum(1 for v in r.values() if v)
+                log('aatracker sync: %d of %d accounts found on AATracker.net'%(found,len(r)))
+                why=health(found,len(r),rep.get('errors',0),before)
+            except Exception as e:log('aatracker sync failed: %s'%e);why='sync crashed: %s'%str(e)[:200]
+            if alert and bool(why)!=state['bad']:
+                state['bad']=bool(why)
+                try:alert('⚠️ AATracker sync: '+why+((' — last error: '+rep['last']) if rep.get('last') else '') if why else '✅ AATracker sync works again')
+                except Exception as e:log('aatracker alert: %s'%e)
             time.sleep(max(1.0,hours)*3600)
     threading.Thread(target=loop,name='aatracker-sync',daemon=True).start()
 

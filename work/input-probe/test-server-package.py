@@ -2,6 +2,11 @@
 logs, build files or .txt), symlinks reach only manifest files, a second run changes nothing, a changed module makes
 a new zip; get-game-files.py downloads from a manifest over HTTP (resume, checksum), --check finds a damaged file,
 --from copies; self-service server keys: create (max 3), list, revoke, revoked keys do not authorize."""
+import os as _os,tempfile as _tf,sys as _sys
+# Windows without the symlink right (developer mode / admin): the symlink farm cannot be built here; the VDS (Linux) runs it
+_d=_tf.mkdtemp()
+try:_os.symlink(_os.path.join(_d,'a'),_os.path.join(_d,'b'))
+except OSError:print('SKIP server package: no symlink rights on this Windows (runs on Linux)');_sys.exit(0)
 import http.server,json,os,shutil,subprocess,sys,tempfile,threading,time,zipfile
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 import server_package as SP

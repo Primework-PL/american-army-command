@@ -77,3 +77,8 @@ import aac_stats
 h=aac_stats.honor_from(85,42000,2000);assert h['level']==86 and h['into']==1000,h
 assert aac_stats.honor_from(110,0,99999)['level']==110
 print('aatracker sync OK')
+# staff alert rules (owner 15 Nov 2026): most lookups failing, or nobody found while accounts were linked
+assert aat.health(20,66,0,21) is None and aat.health(0,0,0,0) is None
+assert 'failed' in aat.health(0,10,40,21) and 'no account' in aat.health(0,66,0,21)
+rep={};aat.sync(A,S,names=['zibi'],get=broken,sleep=lambda s:None,log=lambda m:None,lookup=lambda q:[],report=rep);assert rep['errors']==1 and 'down' in rep['last']
+print('PASS aatracker sync health / alert')

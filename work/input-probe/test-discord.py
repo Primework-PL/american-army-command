@@ -89,7 +89,7 @@ assert res['invite'].startswith('https://discord.gg/HOOAH') and f.invites[0]['ma
 assert len(f.pins)>=2 and f'<#{res["channels"]["downloads"]}>' in f.messages[res['channels']['welcome']][0]['content'] and f.messages.get(res['channels']['status']),'every text channel gets its info post'
 assert any(th['parent']==res['channels']['tickets'] for th in f.threads),'forum channels get a Read me first thread'
 assert all(m['allowed_mentions']=={'parse':[]} for ms in f.messages.values() for m in ms)
-assert oct(os.stat(out).st_mode)[-3:]=='600' and json.load(open(out))['guildId']=='g1'
+assert (os.name=='nt' or oct(os.stat(out).st_mode)[-3:]=='600') and json.load(open(out))['guildId']=='g1'   # Windows has no Unix modes
 staff_cat=next(c for c in f.channels if c['type']==L.CATEGORY and 'STAFF' in c['name'])
 assert any(o['id']=='g1' and int(o['deny'])&L.P['VIEW_CHANNEL'] for o in staff_cat['permission_overwrites']),'staff category hidden from everyone'
 sup=next(c for c in f.channels if plain(c['name'])=='support' and c['type']==L.FORUM);assert {t['name'] for t in sup['available_tags']}>={'Windows','macOS','Solved'}

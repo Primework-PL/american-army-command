@@ -1,0 +1,18 @@
+#!/bin/bash
+# Daily backup of AAO285 data (accounts, stats, chat, DMs, clans, bugs, admins, audit), server settings and secrets/config
+# to /var/backups/aac (root only), 14 days kept. Copy them off this machine too (docs/SECURITY.md).
+set -euo pipefail
+umask 077; dest=/var/backups/aac; mkdir -p "$dest"; chmod 700 "$dest"
+f="$dest/aac-$(date -u +%Y%m%d-%H%M).tar.gz"
+tar -czf "$f" --warning=no-file-changed --exclude="browser-init-*.json" /opt/aac/repo/outputs /opt/aac/servers /etc/aac /etc/nginx /etc/systemd/system/aac-* /etc/letsencrypt 2>/dev/null || [ $? -eq 1 ]
+find "$dest" -name "aac-*.tar.gz" -mtime +14 -delete
+# Off-site copy (owner, 15 Nov 2026, audit point 2): the same file goes to the US node, where a restricted key can only
+# drop a backup (deploy/vds/backup/aac-backup-recv, user aacbackup, 30 days kept there). A failed copy is logged and
+# does not fail the local backup.
+OFF=/root/.ssh/aac_offsite_ed25519;OFFHOST=aacbackup@178.156.249.172
+if [ -f "$OFF" ];then
+ ssh -i "$OFF" -o BatchMode=yes -o ConnectTimeout=20 -o StrictHostKeyChecking=accept-new "$OFFHOST" "$(basename "$f")" < "$f" \
+  && echo "off-site copy ok: $(basename "$f")" || echo "off-site copy FAILED: $(basename "$f")" >&2
+fi
+# Old deploy backups in /root (backup-* folders from deploys): kept 7 days
+find /root -maxdepth 1 -name 'backup-*' -mtime +7 -exec rm -rf {} + 2>/dev/null || true
