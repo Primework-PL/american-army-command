@@ -271,7 +271,7 @@ def _report_post(rep,u,target,category,kind,details,evidence=None):
 def server_act(address,by,text):
  """One Score page action of player `by` on the game server `address` (aa-server.mjs serverAct)."""
  address=str(address or '');by=str(by or '').strip()[:40];text=str(text or '').strip()[:120]
- srv=next((x for x in RELAY.server_list() if x.get('address')==address),None)
+ srv=next((x for x in RELAY.server_list()+REGIONS.servers() if x.get('address')==address),None)   # regional nodes too (US)
  names=[str(r.get('name','')) for r in (srv or {}).get('roster') or []] or [str(n) for n in (srv or {}).get('names') or []]
  if not srv or by.lower() not in {n.lower() for n in names}:raise VoiceError(404,'That player is not on that server')
  verb,_,rest=text.partition(' ');verb=verb.lower()
