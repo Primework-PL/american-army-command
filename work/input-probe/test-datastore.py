@@ -25,7 +25,7 @@ assert a2.store.kind=='sqlite' and p2.store.kind=='sqlite' and s2.store.kind=='s
 for f in (A,P,S):assert not os.path.exists(f) and os.path.exists(f+'.migrated'),f
 assert a2.data['users']==before_users and a2.user(tok)['username']=='Sarge'
 assert len(p2.data['logins'])==1 and s2.data['players'][uid]['totals']['kills']==5
-db=os.path.join(d,'aac.db');assert oct(os.stat(db).st_mode&0o777)=='0o600'
+db=os.path.join(d,'aac.db');assert os.name=='nt' or oct(os.stat(db).st_mode&0o777)=='0o600'
 c=sqlite3.connect(db)
 assert c.execute("SELECT count(*) FROM docs WHERE store='accounts' AND coll='users'").fetchone()[0]==2
 assert c.execute("SELECT json_extract(v,'$.username') FROM docs WHERE store='accounts' AND coll='users' AND k='sarge'").fetchone()[0]=='Sarge'

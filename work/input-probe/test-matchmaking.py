@@ -168,7 +168,7 @@ lb=mm.leaderboard('1v1',me='Bravo');assert [r['name'] for r in lb['rows']]==['Al
 raises(400,mm.leaderboard,'3v3')
 mm._save();mm2=Matchmaking(path,A,clock=clock)
 assert mm2.rating(U['Alpha']['id'],'1v1')['r']==1600 and mm2.data['next']==mm.data['next']
-assert oct(os.stat(path).st_mode&0o777)=='0o600'
+assert os.name=='nt' or oct(os.stat(path).st_mode&0o777)=='0o600'
 sv=mm2.new_season('Season 2');assert sv['current']['name']=='Season 2' and mm2.data['season']==2
 x=mm2.rating(U['Alpha']['id'],'1v1');assert x['r']==1300 and x['n']==0     # soft reset halfway to 1000, placement again
 assert mm2.leaderboard('1v1')['rows']==[] and [r['name'] for r in mm2.leaderboard('1v1',season=1)['rows']]==['Alpha','Bravo']

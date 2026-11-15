@@ -23,7 +23,7 @@ err(lambda:D.send(C,{'id':'u99','username':'U99'},'hello',now=1100),429);D.send(
 for i in range(6):D.send(B,A,'msg %d'%i,now=2000+i*2)
 last=D.messages('a','b')[-1];ev=D.evidence('a','b',last['id']);assert len(ev)==5 and ev[-1]['text']=='msg 5'
 err(lambda:D.evidence('a','b',m['id']),404);err(lambda:D.evidence('c','b',last['id']),404)
-D2=DirectMessages(p);assert D2.summary('a')[0]['last']['text']=='msg 5' and oct(os.stat(p).st_mode&0o777)=='0o600'
+D2=DirectMessages(p);assert D2.summary('a')[0]['last']['text']=='msg 5' and (os.name=='nt' or oct(os.stat(p).st_mode&0o777)=='0o600')
 D2.forget_user('c');assert not D2.summary('c')
 # GIFs
 off=Gifs(key='');assert off.info()=={'enabled':False,'provider':None};err(lambda:off.search('a','cat'),404,GifError);err(lambda:off.clean_gif({'url':'https://media.giphy.com/media/x/200w.gif','w':1,'h':1}),400,GifError)

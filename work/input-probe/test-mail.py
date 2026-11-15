@@ -165,6 +165,6 @@ try:mail_admin.handle(c,'POST','send',{},{'key':'event-night','to':'Buddy','code
 except Exception as e:assert getattr(e,'status',0)==403
 st_,b_,_=mail_admin.handle(c,'POST','send',{},{'key':'event-night','to':'Buddy','code':'ok'},'boss','');assert b_['to']=='buddy@example.com'
 assert ('boss','mail.automation','friend.added',{'enabled':False,'template':'friend-request'},'') in c.log
-assert 'S3cret-Pw-77' not in (d/'aa-mail.json').read_text() and 'S3cret-Pw-77' in (d/'aa-mail-secrets.json').read_text() and (d/'aa-mail-secrets.json').stat().st_mode&0o077==0
+assert 'S3cret-Pw-77' not in (d/'aa-mail.json').read_text() and 'S3cret-Pw-77' in (d/'aa-mail-secrets.json').read_text() and (__import__('os').name=='nt' or (d/'aa-mail-secrets.json').stat().st_mode&0o077==0)
 print('PASS admin: overview without passwords, preview, automation toggle audited, test send, send needs step-up; secrets 0600')
 print('PASS mail: all checks')

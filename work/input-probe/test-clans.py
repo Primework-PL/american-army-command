@@ -62,7 +62,7 @@ for i in range(clans_mod.LIMITS['invite'][0]):lim.hits.setdefault((U('Medic')['i
 err(lambda:lim.invite(U('Medic'),'Sniper',now=6001),429);assert lim.invite(U('Medic'),'Sniper',now=6000+3601)['invited']
 
 # persistence (0600), staff rename and disband, disband by leader needs the tag typed
-D=Clans(cp,a);assert D.get('=PL=')['open'] and oct(os.stat(cp).st_mode&0o777)=='0o600'
+D=Clans(cp,a);assert D.get('=PL=')['open'] and (os.name=='nt' or oct(os.stat(cp).st_mode&0o777)=='0o600')
 r=C.staff_rename('lone','Lone Rangers','LR');assert r['tag']=='LR' and C.get('LR')['name']=='Lone Rangers' and C.get('LONE') is None and C.brief(U('Sniper')['id'])['tag']=='LR'
 err(lambda:C.staff_rename('LR',new_tag='=pl='),409);err(lambda:C.disband(U('Loner'),'nope'),400);C.disband(U('Loner'),'lr');assert C.get('LR') is None and C.brief(U('Sniper')['id']) is None
 
