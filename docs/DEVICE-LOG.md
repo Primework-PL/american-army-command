@@ -3,6 +3,12 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-15 [PC2] 21:10 (VDS clock): launcher start box removed LIVE
+
+- Owner "WGRAJ". launcher.html from 54c8320 (backup /root/backup-bootbox-20261115-210946): no "The launcher did not
+  start in this browser" box on screen any more (a click while launcher.js was loading showed it); real start errors
+  still go to /api/client-error. No restart, nobody dropped.
+
 ## 2026-11-15 [PC2] 20:20 (VDS clock): settings Save / fullscreen / sound New only / Score highlight like the original LIVE (PL)
 
 - Owner "ok" to "napisz wgraj". 0 players. Launcher (launcher.js aeeaf905, launcher.html, app.css, i18n) from 46ea7b4,
