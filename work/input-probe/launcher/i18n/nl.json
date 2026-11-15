@@ -2082,5 +2082,6 @@
 "kbReset":"Standaard van de game",
 "kbNote":"Toetsen die in het gamemenu zijn gewijzigd komen na de game hier terug.",
 "menuMuteAll":"Spraak uit: je hoort niemand",
-"menuUnmuteAll":"Spraak weer aan"
+"menuUnmuteAll":"Spraak weer aan",
+"settingsUnsaved":"Wijzigingen niet opgeslagen"
 }

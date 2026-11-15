@@ -581,6 +581,7 @@ const LOCK_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentC
 // Server classes (docs/SERVER-CLASSES.md, /api/servers 'class'): authorized and modded servers get their own tag.
 // Server class label (owner, 4 Nov): our servers '(AAO285 Official Server) - Tracked', on maps with bots '- Non-tracked';
 // registered third-party servers '(Authorized) - Tracked / Non-tracked'. Same words in every language.
+Object.assign(EXTRA,{settingsUnsaved:{en:'Changes not saved',pl:'Zmiany nie są zapisane'}});
 Object.assign(EXTRA,{menuMuteAll:{en:'All voice off: you hear nobody',pl:'Cały głos wyłączony: nikogo nie słyszysz'},menuUnmuteAll:{en:'Voice on again',pl:'Głos znów włączony'}});
 Object.assign(EXTRA,{srvAuthorized:{en:'(Authorized) - Tracked',pl:'(Authorized) - Tracked'},srvAuthorizedNo:{en:'(Authorized) - Non-tracked',pl:'(Authorized) - Non-tracked'},
  srvOfficial:{en:'(AAO285 Official Server) - Tracked',pl:'(AAO285 Official Server) - Tracked'},srvOfficialNo:{en:'(AAO285 Official Server) - Non-tracked',pl:'(AAO285 Official Server) - Non-tracked'},srvModded:{en:'modded',pl:'zmodyfikowany'},srvAuthShort:{en:'Authorized',pl:'Autoryzowany'},srvTracked:{en:'Tracked',pl:'Tracked'},srvUntracked:{en:'Non-tracked',pl:'Non-tracked'},colStats:{en:'Stats',pl:'Statystyki'}});
@@ -1269,8 +1270,10 @@ function showSettingsTab(id){settingsTab=id;$$('#settingsNav [data-tab]').forEac
 let iniDraft={},iniTab='ArmyOps.ini';
 function localSettings(){return {...DEFAULTS,...(me?.settings||JSON.parse(localStorage.getItem('aaSettings')||'{}'))};}
 async function loadSettingsForm(){if(MOBILE&&!viewAs&&!localSettings().mobileSetup)await mobileFirstRun();if(MOBILE&&!window.aaDeviceTier)window.aaDeviceTier=await deviceTier();const s=viewAs?{...DEFAULTS,...(viewAs.settings||{})}:localSettings();$('#settingsOverlay')?.classList.toggle('view-as',!!viewAs);for(const k of FIELD_KEYS)setField(k,s[k]);iniDraft={...(s.ini||{})};iniTab=null;showIni('ArmyOps.ini');$('#settingsError').textContent='';
- if(!viewAs&&(iniDraft['ArmyOps.ini']||iniDraft['User.ini'])&&s.iniSeen!==iniHash(iniDraft)){const d=settingsFromPastedIni(iniDraft['ArmyOps.ini'],iniDraft['User.ini']);for(const [k,v] of Object.entries(d))if(FIELD_KEYS.includes(k))setField(k,v);iniSetQuality='textureQuality' in d;}
- paintCustomLabels();
+ // (owner, 15 Nov 2026 evening: "ustawilem 240 Hz i 240 FPS ... przywraca mi 60 Hz i 120"): the fields were read back
+ // from the ini here whenever its hash changed - and the game rewrites ArmyOps.ini after every start, so each opening
+ // turned Hz / FPS / resolution into "Custom" (the game's 60 Hz / 120 FPS). Only a paste / import / edit (Save) reads them.
+ paintCustomLabels();markSettingsClean();
  $('#iniSyncNote').textContent=t('iniSync',{name:viewAs?.username||me?.username||''});$('#iniSyncState').textContent=me?t('iniSaved'):'';
  if(MOBILE){const o=normalizeLayout(savedTouchLayout()).opts;setField('touchLook',o.look);setField('touchAim',o.aim);setField('touchGyro',o.gyro);setField('touchGyroSens',o.gyroSens);setField('uiLanguage',lang);
   if(!$('#settingsNav [data-tab="'+settingsTab+'"]'))settingsTab='video';}
@@ -1350,7 +1353,10 @@ function paintCustomLabels(){const A=iniDraft['ArmyOps.ini']||'';const W='WinDrv
 $('#settingsSave').onclick=async()=>{if(viewAs)return toast(t('vaReadOnly'));iniDraft[iniTab]=$('#iniText').value;iniSetQuality=false;
  // a pasted / imported / edited ini wins: the fields follow the files before they are read (settingsFromPastedIni)
  {const was=(me?.settings||JSON.parse(localStorage.getItem('aaSettings')||'{}')).ini||{};
-  const changed=['ArmyOps.ini','User.ini'].filter(f=>(iniDraft[f]||'').trim()&&(iniDraft[f]||'')!==(was[f]||''));
+  // compared without line endings and outer spaces: the text box gives LF back for the game's CRLF file (owner, 15 Nov
+  // 2026: many changes at once + Save brought 60 Hz / 120 FPS back from the unchanged ini)
+  const same=(a,b)=>String(a||'').replace(/\r\n?/g,'\n').trim()===String(b||'').replace(/\r\n?/g,'\n').trim();
+  const changed=['ArmyOps.ini','User.ini'].filter(f=>(iniDraft[f]||'').trim()&&!same(iniDraft[f],was[f]));
   if(changed.length){const d=settingsFromPastedIni(changed.includes('ArmyOps.ini')?iniDraft['ArmyOps.ini']:'',changed.includes('User.ini')?iniDraft['User.ini']:'');
    for(const [k,v] of Object.entries(d))if(FIELD_KEYS.includes(k))setField(k,v);iniSetQuality='textureQuality' in d;if(Object.keys(d).length)toast(t('iniApplied'));}}
  paintCustomLabels();const s={};for(const k of FIELD_KEYS)s[k]=getField(k);s.ini=Object.fromEntries(Object.entries(iniDraft).filter(([,v])=>v.trim()));s.iniSeen=iniHash(iniDraft);
@@ -1360,7 +1366,14 @@ $('#settingsSave').onclick=async()=>{if(viewAs)return toast(t('vaReadOnly'));ini
   if(Object.keys(o).some(k=>o[k]!==l.opts[k])){Object.assign(l.opts,o);saveTouchLayout(l,true);touchUI?.setLayout(l);}}
  {const was=me?.settings||JSON.parse(localStorage.getItem('aaSettings')||'{}');if(['displayMode','resolution','refreshRate'].some(k=>(s[k]??'auto')!==(was[k]??'auto')))localStorage.setItem('aaNativeDisplay','1');
   if(!iniSetQuality&&(s.textureQuality??'high')!==(was.textureQuality??'high'))localStorage.setItem('aaNativeQuality','1');}
- try{if(me){await api('settings',s);await refreshMe();}else localStorage.setItem('aaSettings',JSON.stringify(s));applyLiveSettings();voiceUI?.settingsChanged();closeAll();}catch(err){$('#settingsError').textContent=err.message;}};
+ try{if(me){await api('settings',s);await refreshMe();}else localStorage.setItem('aaSettings',JSON.stringify(s));markSettingsClean();applyLiveSettings();voiceUI?.settingsChanged();closeAll();}catch(err){$('#settingsError').textContent=err.message;}};
+// "Not saved" next to Save (owner, 15 Nov 2026: "musi byc jakas informacja, ze ... zmiana nie jest zapisana")
+let settingsSnap='';
+function settingsNow(){const o={};for(const k of FIELD_KEYS)o[k]=getField(k);const d={...iniDraft};if(iniTab)d[iniTab]=$('#iniText')?.value||'';
+ for(const f of Object.keys(d))d[f]=String(d[f]||'').replace(/\r\n?/g,'\n').trim();o.ini=d;return JSON.stringify(o);}
+function markSettingsClean(){settingsSnap=settingsNow();$('#settingsDirty')?.classList.add('hidden');}
+function checkSettingsDirty(){if(!settingsSnap)return;$('#settingsDirty')?.classList.toggle('hidden',settingsNow()===settingsSnap);}
+{let tm=0;const later=()=>{clearTimeout(tm);tm=setTimeout(checkSettingsDirty,60);};for(const ev of ['input','change','click','keyup'])$('#settingsOverlay')?.addEventListener(ev,later,true);}
 
 // Sound card (owner request, README section 6): AudioContext.setSinkId in Chrome and Edge. Device names need a one-time
 // permission; the speaker layout offers only as many channels as the chosen device reports (destination.maxChannelCount).
@@ -1665,7 +1678,8 @@ function settingsFromPastedIni(armyops,user){const out={},A=String(armyops||''),
   const sv=num(A,'ALAudio.ALAudioSubsystem','SoundVolume'),mv=num(A,'ALAudio.ALAudioSubsystem','MusicVolume');
   if(sv!=null||mv!=null){out.masterVolume=1;if(sv!=null)out.effectsVolume=r2(cl(sv,0,1));if(mv!=null)out.musicVolume=r2(cl(mv,0,1));}
   const d3=bool(A,'ALAudio.ALAudioSubsystem','Use3DSound'),eax=bool(A,'ALAudio.ALAudioSubsystem','UseEAX');
-  if(d3===false||eax===false)out.soundSystem='classic';
+  // no switch to Classic any more (owner, 15 Nov 2026: Classic sounds distorted on Windows 10/11; New forces 3D + EAX)
+  void d3;void eax;
   const fs=bool(A,W,'StartupFullscreen');if(fs!=null)out.displayMode=fs?'fullscreen':'window';
   if(iniValue(A,W,'FullscreenViewportX')!=null)out.resolution='ini';
   if(iniValue(A,'D3D9Drv.D3D9RenderDevice','DesiredRefreshRate')!=null)out.refreshRate='ini';
@@ -1705,7 +1719,10 @@ function nativeSettings(s){const D=DEFAULTS,set=[],A='ArmyOps.ini',U='User.ini',
  const flags={};
  if(s.displayMode==='borderless'){flags.borderless=true;push(A,W,'StartupFullscreen','False');const own=screenRes();if(/^\d{3,4}x\d{3,4}$/.test(own||'')){const [w,h]=own.split('x');
   for(const k of ['WindowedViewportX','MenuViewportX'])push(A,W,k,w);for(const k of ['WindowedViewportY','MenuViewportY'])push(A,W,k,h);}}
- if(localStorage.getItem('aaNativeDisplay')==='1'){
+ // Owner, 15 Nov 2026 evening: "jezeli ustawiam fullscreen, no to mam miec zawsze fullscreen" - Window / Full screen and
+ // a picked resolution are written at EVERY start (the game sometimes came up windowed or at another size). Auto and
+ // "Custom (ArmyOps.ini)" leave them to the game's own menu.
+ {
   if(s.displayMode&&s.displayMode!=='auto'&&s.displayMode!=='borderless')push(A,W,'StartupFullscreen',s.displayMode==='fullscreen'?'True':'False');
   const res=s.resolution&&s.resolution!=='auto'&&s.resolution!=='ini'?resolveRes(s.resolution):'';
   if(/^\d{3,4}x\d{3,4}$/.test(res)){const [w,h]=res.split('x');

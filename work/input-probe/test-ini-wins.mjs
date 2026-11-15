@@ -16,7 +16,7 @@ const U=`[Engine.PlayerInput]\r\nMouseSensitivity=5.500000\r\nbInvertMouse=True\
 const d=F.settingsFromPastedIni(A,U);
 assert.equal(d.brightness,0.75);assert.equal(d.contrast,1);assert.equal(d.gamma,1.3);
 assert.equal(d.masterVolume,1);assert.equal(d.effectsVolume,0.5);assert.equal(d.musicVolume,0.2);
-assert.equal(d.soundSystem,'classic','3D / EAX off in the file: the New system would force them back on');
+assert.equal(d.soundSystem,undefined,'3D / EAX off in the file: the sound stays New (Classic is distorted on Windows 10/11, owner 15 Nov 2026)');
 assert.equal(d.displayMode,'fullscreen');assert.equal(d.resolution,'ini');assert.equal(d.refreshRate,'ini');assert.equal(d.nativeFps,'ini');
 assert.equal(d.textureQuality,'custom');
 assert.equal(d.mouseSensitivity,5.5);assert.equal(d.invertMouse,true);assert.equal(d.networkSpeed,'standard');assert.equal(d.hudOpacity,0.5);

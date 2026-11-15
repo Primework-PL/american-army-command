@@ -2082,5 +2082,6 @@
 "kbReset":"Par défaut du jeu",
 "kbNote":"Les touches changées dans le menu du jeu reviennent ici après la partie.",
 "menuMuteAll":"Voix coupée : tu n’entends personne",
-"menuUnmuteAll":"Voix réactivée"
+"menuUnmuteAll":"Voix réactivée",
+"settingsUnsaved":"Modifications non enregistrées"
 }

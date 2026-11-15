@@ -2082,5 +2082,6 @@
 "kbReset":"Výchozí hry",
 "kbNote":"Klávesy změněné v menu hry se sem vrátí po skončení hry.",
 "menuMuteAll":"Hlas vypnut: nikoho neslyšíš",
-"menuUnmuteAll":"Hlas znovu zapnut"
+"menuUnmuteAll":"Hlas znovu zapnut",
+"settingsUnsaved":"Změny nejsou uloženy"
 }

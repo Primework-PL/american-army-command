@@ -2082,5 +2082,6 @@
 "kbReset":"Spielstandard",
 "kbNote":"Im Spielmenü geänderte Tasten kommen nach dem Spiel hierher zurück.",
 "menuMuteAll":"Sprache aus: du hörst niemanden",
-"menuUnmuteAll":"Sprache wieder an"
+"menuUnmuteAll":"Sprache wieder an",
+"settingsUnsaved":"Änderungen nicht gespeichert"
 }

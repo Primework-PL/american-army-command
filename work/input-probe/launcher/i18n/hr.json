@@ -2082,5 +2082,6 @@
 "kbReset":"Zadano u igri",
 "kbNote":"Tipke promijenjene u izborniku igre vraćaju se ovdje nakon igre.",
 "menuMuteAll":"Glas isključen: nikoga ne čuješ",
-"menuUnmuteAll":"Glas ponovno uključen"
+"menuUnmuteAll":"Glas ponovno uključen",
+"settingsUnsaved":"Promjene nisu spremljene"
 }
