@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="pl"><head><meta charset="utf-8"><title>Score / Weapon class: our own row (mockup, 15 Nov 2026)</title>
+<style>
+/* colours = AAOScore.uc Skin 1 (the live skin): cGold 217,177,52 · cText 243,236,217 · cText2 168,198,156 ·
+   cHonor 159,199,217 · cPenalty 232,112,95 · ping 163,191,107 / 217,177,52 · West row 150,30,45 · East row 70,70,170 */
+:root{--gold:rgb(217,177,52);--text:rgb(243,236,217);--num:rgb(201,220,192);--honor:rgb(159,199,217);--pen:rgb(232,112,95);
+ --pg:rgb(163,191,107);--py:rgb(217,177,52);--well:rgba(6,10,9,.6);--head:rgb(243,236,217)}
+body{margin:0;background:#1d2420 linear-gradient(160deg,#2d3a33,#141a17);color:var(--text);font:14px/1.3 "Segoe UI",Tahoma,sans-serif;padding:18px}
+h1{font-size:18px;margin:0 0 4px}h2{font-size:15px;margin:22px 0 8px;color:var(--gold);letter-spacing:.06em}
+p.note{color:rgb(168,198,156);margin:0 0 14px;max-width:1100px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.col h3{margin:0 0 6px;font-size:13px;letter-spacing:.1em;color:rgb(168,198,156)}
+.col.after h3{color:var(--gold)}
+table{width:100%;border-collapse:separate;border-spacing:0 1px;background:var(--well);border:1px solid rgba(168,198,156,.35)}
+th{font-size:11px;letter-spacing:.08em;color:var(--head);background:rgba(40,60,52,.9);padding:5px 6px;text-align:center;font-weight:600}
+td{padding:4px 6px;text-align:center;white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--num)}
+td.n{text-align:left;color:var(--text)}td.h{text-align:right;color:var(--honor)}
+tr.w td{background:linear-gradient(90deg,rgba(150,30,45,.30),rgba(150,30,45,0) 60%)}
+tr.e td{background:linear-gradient(90deg,rgba(70,70,170,.32),rgba(70,70,170,0) 60%)}
+tr.w:nth-child(even) td,tr.e:nth-child(even) td{box-shadow:inset 0 0 0 999px rgba(168,198,156,.05)}
+.team{font-weight:700;letter-spacing:.08em;margin:10px 0 4px}.team.w{color:rgb(208,72,90)}.team.e{color:rgb(138,137,224)}
+.cls{display:inline-flex;gap:3px}.cls i{display:inline-block;width:18px;height:18px;border:1px solid rgba(168,198,156,.6);background:rgba(24,40,36,.9);font:700 10px/18px sans-serif;color:rgb(163,195,138);font-style:normal}
+.rank{display:inline-block;width:16px;height:16px;background:rgba(233,236,239,.85);clip-path:polygon(50% 0,100% 40%,80% 100%,20% 100%,0 40%);vertical-align:middle}
+.flag{display:inline-block;width:18px;height:12px;vertical-align:middle;margin-right:6px;background:linear-gradient(#fff 50%,#d4213d 50%)}
+.flag.us{background:repeating-linear-gradient(#b22234 0 2px,#fff 2px 4px)}.flag.de{background:linear-gradient(#000 33%,#d00 33% 66%,#ffce00 66%)}.flag.fi{background:linear-gradient(90deg,#fff 30%,#003580 30% 45%,#fff 45%)}
+.pen{color:var(--pen)!important}.pg{color:var(--pg)!important}.py{color:var(--py)!important}
+.tag{display:inline-block;margin-left:8px;padding:0 6px;font-size:10px;letter-spacing:.12em;border:1px solid var(--gold);color:var(--gold);background:rgba(217,177,52,.16)}
+.tag.adm{background:var(--gold);color:#14160e}
+.radio{color:rgb(163,191,107);margin-left:6px}
+/* BEFORE: whole row gold */
+tr.me-before td{background:rgba(217,177,52,.16)!important;box-shadow:inset 0 1px 0 rgba(217,177,52,.6),inset 0 -1px 0 rgba(217,177,52,.6)}
+tr.me-before td:first-child{box-shadow:inset 1px 1px 0 rgba(217,177,52,.6),inset 0 -1px 0 rgba(217,177,52,.6)}
+tr.me-before td.n{color:var(--gold)}
+/* AFTER: row like everyone else's, only our values gold (class icons and rank stay as they are) */
+tr.me-after td.v{color:var(--gold)!important}
+/* weapon class */
+.wc{background:var(--well);border:1px solid rgba(168,198,156,.35);padding:6px 8px}
+.wc .row{display:flex;align-items:center;gap:6px;height:30px;padding:0 6px;margin:1px 0;background:rgba(168,198,156,.06)}
+.wc .grp{width:26px;font:700 22px/1 sans-serif;color:rgba(168,198,156,.4)}
+.wc .nm{color:var(--text)}.wc .ho{color:var(--honor);font-size:12px}
+.wc .open{color:rgb(111,135,107)}
+.wc .sp{flex:1}.wc .btn{border:1px solid rgba(168,198,156,.5);padding:2px 12px;font-size:12px;color:var(--text);background:rgba(40,60,52,.8)}
+.wc .btn.off{opacity:.35}.wc .ys{color:var(--gold);font-size:11px;letter-spacing:.14em;font-weight:700;text-shadow:0 0 8px rgba(217,177,52,.8)}
+.wc .row.me-b{background:rgba(217,177,52,.10);box-shadow:0 0 10px rgba(217,177,52,.35) inset}
+.wc .me .nm,.wc .me .ho{color:var(--gold)}
+ul{margin:6px 0 0 18px;color:rgb(201,220,192)}li{margin:2px 0}
+</style></head><body>
+<h1>Our own row: BEFORE / AFTER (mockup, nothing changed in the game yet)</h1>
+<p class="note">Like the original 2.8.5 (design/ingame-ui/reference/before/score-aa25-full-server.png): our row has no background or frame of its own.
+Only our values are drawn in a different colour: honor, player name, score, goals, leader, enemy, KIA, ROE and ping. Class (icons) and rank stay as they are.
+Our additions stay: flags, the radio and muted icons, ADMIN, the player card on click and the hover.</p>
+
+<h2>SCORE (TAB / F1)</h2>
+<div class="pair">
+<div class="col"><h3>BEFORE (now in the game)</h3>
+<div class="team w">ASSAULT WEST · Alive 4 / 4</div>
+<table><tr><th>CLASS</th><th>HONOR</th><th></th><th>PLAYER NAME</th><th>SCORE</th><th>GOALS</th><th>LEADER</th><th>ENEMY</th><th>KIA</th><th>ROE</th><th>PING</th></tr>
+<tr class="w"><td><span class="cls"><i>+</i><i>R</i></span></td><td class="h">101</td><td><span class="rank"></span></td><td class="n"><span class="flag us"></span>H.Blacksmith</td><td>130</td><td>50</td><td>20</td><td>80</td><td>-20</td><td>0</td><td class="pg">35</td></tr>
+<tr class="w me-before"><td><span class="cls"><i>R</i></span></td><td class="h">88</td><td><span class="rank"></span></td><td class="n"><span class="flag"></span>[AAO285.gg]Matias<span class="radio">📻</span><span class="tag">YOU</span><span class="tag adm">ADMIN</span></td><td>95</td><td>40</td><td>10</td><td>50</td><td>-10</td><td>0</td><td class="pg">22</td></tr>
+<tr class="w"><td><span class="cls"><i>AR</i></span></td><td class="h">56</td><td><span class="rank"></span></td><td class="n"><span class="flag de"></span>golden</td><td>70</td><td>50</td><td>0</td><td>20</td><td>-30</td><td>0</td><td class="py">96</td></tr>
+<tr class="w"><td><span class="cls"><i>S</i></span></td><td class="h">20</td><td><span class="rank"></span></td><td class="n">[HT]-TokyoBayCruise</td><td class="pen">-186</td><td>50</td><td>0</td><td>10</td><td>-30</td><td class="pen">-236</td><td class="pen">171</td></tr>
+</table>
+<div class="team e">ASSAULT EAST · Alive 3 / 4</div>
+<table><tr><th>CLASS</th><th>HONOR</th><th></th><th>PLAYER NAME</th><th>SCORE</th><th>GOALS</th><th>LEADER</th><th>ENEMY</th><th>KIA</th><th>ROE</th><th>PING</th></tr>
+<tr class="e"><td><span class="cls"><i>+</i><i>R</i></span></td><td class="h">110</td><td><span class="rank"></span></td><td class="n"><span class="flag fi"></span>HiTsi[FIN]</td><td>130</td><td>85</td><td>5</td><td>50</td><td>-10</td><td>0</td><td class="pg">12</td></tr>
+<tr class="e"><td><span class="cls"><i>R</i></span></td><td class="h">93</td><td><span class="rank"></span></td><td class="n">[AAT]madstoner</td><td>55</td><td>55</td><td>0</td><td>0</td><td>-30</td><td>0</td><td class="pg">27</td></tr>
+<tr class="e"><td><span class="cls"><i>AR</i></span></td><td class="h">47</td><td><span class="rank"></span></td><td class="n">motard</td><td>95</td><td>65</td><td>10</td><td>90</td><td>-30</td><td>0</td><td class="py">74</td></tr>
+<tr class="e"><td><span class="cls"><i>S</i></span></td><td class="h">24</td><td><span class="rank"></span></td><td class="n">NiaGaRaZe</td><td class="pen">-185</td><td>55</td><td class="pen">-5</td><td>0</td><td>-30</td><td>0</td><td class="pg">15</td></tr>
+</table></div>
+
+<div class="col after"><h3>AFTER (proposal)</h3>
+<div class="team w">ASSAULT WEST · Alive 4 / 4</div>
+<table><tr><th>CLASS</th><th>HONOR</th><th></th><th>PLAYER NAME</th><th>SCORE</th><th>GOALS</th><th>LEADER</th><th>ENEMY</th><th>KIA</th><th>ROE</th><th>PING</th></tr>
+<tr class="w"><td><span class="cls"><i>+</i><i>R</i></span></td><td class="h">101</td><td><span class="rank"></span></td><td class="n"><span class="flag us"></span>H.Blacksmith</td><td>130</td><td>50</td><td>20</td><td>80</td><td>-20</td><td>0</td><td class="pg">35</td></tr>
+<tr class="w me-after"><td><span class="cls"><i>R</i></span></td><td class="h v">88</td><td><span class="rank"></span></td><td class="n v"><span class="flag"></span>[AAO285.gg]Matias<span class="radio">📻</span><span class="tag adm">ADMIN</span></td><td class="v">95</td><td class="v">40</td><td class="v">10</td><td class="v">50</td><td class="v">-10</td><td class="v">0</td><td class="v">22</td></tr>
+<tr class="w"><td><span class="cls"><i>AR</i></span></td><td class="h">56</td><td><span class="rank"></span></td><td class="n"><span class="flag de"></span>golden</td><td>70</td><td>50</td><td>0</td><td>20</td><td>-30</td><td>0</td><td class="py">96</td></tr>
+<tr class="w"><td><span class="cls"><i>S</i></span></td><td class="h">20</td><td><span class="rank"></span></td><td class="n">[HT]-TokyoBayCruise</td><td class="pen">-186</td><td>50</td><td>0</td><td>10</td><td>-30</td><td class="pen">-236</td><td class="pen">171</td></tr>
+</table>
+<div class="team e">ASSAULT EAST · Alive 3 / 4</div>
+<table><tr><th>CLASS</th><th>HONOR</th><th></th><th>PLAYER NAME</th><th>SCORE</th><th>GOALS</th><th>LEADER</th><th>ENEMY</th><th>KIA</th><th>ROE</th><th>PING</th></tr>
+<tr class="e"><td><span class="cls"><i>+</i><i>R</i></span></td><td class="h">110</td><td><span class="rank"></span></td><td class="n"><span class="flag fi"></span>HiTsi[FIN]</td><td>130</td><td>85</td><td>5</td><td>50</td><td>-10</td><td>0</td><td class="pg">12</td></tr>
+<tr class="e"><td><span class="cls"><i>R</i></span></td><td class="h">93</td><td><span class="rank"></span></td><td class="n">[AAT]madstoner</td><td>55</td><td>55</td><td>0</td><td>0</td><td>-30</td><td>0</td><td class="pg">27</td></tr>
+<tr class="e"><td><span class="cls"><i>AR</i></span></td><td class="h">47</td><td><span class="rank"></span></td><td class="n">motard</td><td>95</td><td>65</td><td>10</td><td>90</td><td>-30</td><td>0</td><td class="py">74</td></tr>
+<tr class="e"><td><span class="cls"><i>S</i></span></td><td class="h">24</td><td><span class="rank"></span></td><td class="n">NiaGaRaZe</td><td class="pen">-185</td><td>55</td><td class="pen">-5</td><td>0</td><td>-30</td><td>0</td><td class="pg">15</td></tr>
+</table></div>
+</div>
+<ul><li>Our row: no gold background and no frame; the "YOU" tag is gone, because the gold values already mark us, as in the original.</li>
+<li>All our values are gold, including ping and negative values (the original paints your whole row in one colour). Class icons and the rank insignia are untouched.</li>
+<li>Everyone else: as now (red penalties, green / yellow / red ping, blue honor).</li></ul>
+
+<h2>WEAPON CLASS (F2)</h2>
+<div class="pair">
+<div class="col"><h3>BEFORE (now in the game)</h3>
+<div class="wc">
+<div class="row"><span class="grp">A</span><span class="cls"><i>^</i><i>R</i></span><span class="nm">HiTsi[FIN]</span><span class="ho">110</span><span class="sp"></span><span class="rank"></span><span class="btn off">Select</span></div>
+<div class="row me-b"><span class="grp"></span><span class="cls"><i>^</i><i>R</i></span><span class="nm" style="color:var(--gold)">[AAO285.gg]Matias</span><span class="ho">88</span><span class="sp"></span><span class="ys">YOUR SLOT</span>&nbsp;&nbsp;<span class="flag"></span><span class="rank"></span></div>
+<div class="row"><span class="grp"></span><span class="cls"><i>^</i><i>AR</i></span><span class="open">Open slot</span><span class="sp"></span><span class="btn">Select</span></div>
+<div class="row"><span class="grp">B</span><span class="cls"><i>^</i><i>R</i></span><span class="nm">motard</span><span class="ho">47</span><span class="sp"></span><span class="flag de"></span><span class="rank"></span><span class="btn">Swap</span></div>
+<div class="row"><span class="grp"></span><span class="cls"><i>^</i><i>S</i></span><span class="nm">NiaGaRaZe</span><span class="ho">24</span><span class="sp"></span><span class="rank"></span><span class="btn">Swap</span></div>
+</div></div>
+<div class="col after"><h3>AFTER (proposal)</h3>
+<div class="wc">
+<div class="row"><span class="grp">A</span><span class="cls"><i>^</i><i>R</i></span><span class="rank"></span><span class="nm">HiTsi[FIN]</span><span class="ho">110</span><span class="sp"></span><span class="btn off">Select</span></div>
+<div class="row me"><span class="grp"></span><span class="cls"><i>^</i><i>R</i></span><span class="rank"></span><span class="flag"></span><span class="nm">[AAO285.gg]Matias</span><span class="ho">88</span><span class="sp"></span></div>
+<div class="row"><span class="grp"></span><span class="cls"><i>^</i><i>AR</i></span><span class="open">Open slot</span><span class="sp"></span><span class="btn">Select</span></div>
+<div class="row"><span class="grp">B</span><span class="cls"><i>^</i><i>R</i></span><span class="rank"></span><span class="flag de"></span><span class="nm">motard</span><span class="ho">47</span><span class="sp"></span><span class="btn">Swap</span></div>
+<div class="row"><span class="grp"></span><span class="cls"><i>^</i><i>S</i></span><span class="rank"></span><span class="nm">NiaGaRaZe</span><span class="ho">24</span><span class="sp"></span><span class="btn">Swap</span></div>
+</div></div>
+</div>
+<ul><li>Rank insignia and flag move to the left, in front of the nick (for every player); honor stays right after the nick.</li>
+<li>Our slot: the glowing "YOUR SLOT" is gone; our nick and honor are gold, and the row looks like the others.</li>
+<li>The Select / Swap buttons stay on the right, as in the original.</li></ul>
+</body></html>

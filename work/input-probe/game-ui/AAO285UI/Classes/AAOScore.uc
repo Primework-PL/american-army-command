@@ -766,7 +766,6 @@ function float DrawTeam(Canvas C, float X, float Y, float W, int Team, string La
 		else
 			Col = cText;
   TagReserve = 0;
-  if (P == Me) TagReserve += 40;
   if (P.bAdmin) TagReserve += 52;
   if (IsDev(P)) TagReserve += 40;
   DisplayName = Fit(C, P.PlayerName, X + W - 14 - ColW * 7 - NameX - TagReserve);
@@ -783,33 +782,32 @@ function float DrawTeam(Canvas C, float X, float Y, float W, int Team, string La
    class'AAOIcons'.static.Draw(C, 15, TagX, CY + (RowH - 16) / 2, 16, 16, class'Canvas'.static.MakeColor(163,191,107,255), true);
    TagX += 22;
   }
-  if (P == Me) TagX = PlayerTag(C, "YOU", TagX, CY + (RowH - 18) / 2, cGold);
   if (P.bAdmin) TagX = PlayerTag(C, "ADMIN", TagX, CY + (RowH - 18) / 2, cGold);
   if (IsDev(P)) TagX = PlayerTag(C, "DEV", TagX, CY + (RowH - 18) / 2, cDev);
-		NumR(C, string(P._iTrust), X + 54, CY + (RowH - TH) / 2, cHonor);
+		NumR(C, string(P._iTrust), X + 54, CY + (RowH - TH) / 2, MeInk(P == Me, cHonor));
 		if (bAll)
 		{
-		NumR(C, CountText(KillCount(P)), X + W - 14 - ColW * 4, CY + (RowH - TH) / 2, cText);
-		NumR(C, CountText(DeathCount(P)), X + W - 14 - ColW * 3, CY + (RowH - TH) / 2, cText2);
-		NumR(C, KD(KillCount(P), DeathCount(P)), X + W - 14 - ColW * 2, CY + (RowH - TH) / 2, cText2);
+		NumR(C, CountText(KillCount(P)), X + W - 14 - ColW * 4, CY + (RowH - TH) / 2, MeInk(P == Me, cText));
+		NumR(C, CountText(DeathCount(P)), X + W - 14 - ColW * 3, CY + (RowH - TH) / 2, MeInk(P == Me, cText2));
+		NumR(C, KD(KillCount(P), DeathCount(P)), X + W - 14 - ColW * 2, CY + (RowH - TH) / 2, MeInk(P == Me, cText2));
 		Col = cScoreValue;
 		if (P.Score_Total < 0) Col = cPenalty;
-		NumR(C, string(P.Score_Total), X + W - 14 - ColW * 1, CY + (RowH - TH) / 2, Col);
+		NumR(C, string(P.Score_Total), X + W - 14 - ColW * 1, CY + (RowH - TH) / 2, MeInk(P == Me, Col));
 		}
 		else
 		{
   Col = cScoreValue;
   if (P.Score_Total < 0) Col = cPenalty;
-		NumR(C, string(P.Score_Total), X + W - 14 - ColW * 6, CY + (RowH - TH) / 2, Col);
-		NumR(C, string(P.Score_Objectives), X + W - 14 - ColW * 5, CY + (RowH - TH) / 2, cText2);
-		NumR(C, string(P.Score_Leadership), X + W - 14 - ColW * 4, CY + (RowH - TH) / 2, cText2);
-		NumR(C, string(P.Score_Kills), X + W - 14 - ColW * 3, CY + (RowH - TH) / 2, cText2);
-		NumR(C, string(P.Score_Deaths), X + W - 14 - ColW * 2, CY + (RowH - TH) / 2, cText2);
+		NumR(C, string(P.Score_Total), X + W - 14 - ColW * 6, CY + (RowH - TH) / 2, MeInk(P == Me, Col));
+		NumR(C, string(P.Score_Objectives), X + W - 14 - ColW * 5, CY + (RowH - TH) / 2, MeInk(P == Me, cText2));
+		NumR(C, string(P.Score_Leadership), X + W - 14 - ColW * 4, CY + (RowH - TH) / 2, MeInk(P == Me, cText2));
+		NumR(C, string(P.Score_Kills), X + W - 14 - ColW * 3, CY + (RowH - TH) / 2, MeInk(P == Me, cText2));
+		NumR(C, string(P.Score_Deaths), X + W - 14 - ColW * 2, CY + (RowH - TH) / 2, MeInk(P == Me, cText2));
   Col = cText2;
   if (P.Score_ROE < 0) Col = cPenalty;
-		NumR(C, string(P.Score_ROE), X + W - 14 - ColW * 1, CY + (RowH - TH) / 2, Col);
+		NumR(C, string(P.Score_ROE), X + W - 14 - ColW * 1, CY + (RowH - TH) / 2, MeInk(P == Me, Col));
 		}
-		NumR(C, string(PingOf(P)), X + W - 14 - ColW * 0, CY + (RowH - TH) / 2, cText2);
+		NumR(C, string(PingOf(P)), X + W - 14 - ColW * 0, CY + (RowH - TH) / 2, MeInk(P == Me, cText2));
 
 
 		if (NumRows < 64)
@@ -2095,7 +2093,7 @@ function DrawTeamA(Canvas C, float X, float Y, float W, float H, int Team, strin
  local string S;
  local PlayerReplicationInfo P;
  local color Ink, RowTint, NumInk;
- local bool bAll, bGrid;
+ local bool bAll, bGrid, bMe;
  local float HeadGap;
  bAll = FFA();
  CollectTeam(Team, List);
@@ -2221,8 +2219,9 @@ function DrawTeamA(Canvas C, float X, float Y, float W, float H, int Team, strin
   if ((I - TeamOffset[Team]) % 2 == 1) Box(C, X, RowY, W, RowH, RGBA(168,198,156,26));
   else Box(C, X, RowY, W, RowH, RGBA(168,198,156,15));
   if (!bAll) class'AAOIcons'.static.Draw(C, 11, X, RowY, W, RowH, RowTint, true);
+  // own row (owner 15 Nov 2026, like the original): no gold fill or frame, only our values are gold (MeInk below)
+  bMe = P == Me;
   if (P == CardPRI) { Box(C, X, RowY, W, RowH, RGBA(168,198,156,41)); OutlineA(C, X, RowY, W, RowH, RGBA(168,198,156,128)); }
-  else if (P == Me) { Box(C, X, RowY, W, RowH, RGBA(217,177,52,41)); OutlineA(C, X, RowY, W, RowH, RGBA(217,177,52,153)); }
   else if (Controller.MouseX >= X && Controller.MouseX <= X + W && Controller.MouseY >= RowY && Controller.MouseY < RowY + RowH)
    Box(C, X, RowY, W, RowH, RGBA(255,255,255,16));
   if (bAll)
@@ -2235,7 +2234,7 @@ function DrawTeamA(Canvas C, float X, float Y, float W, float H, int Team, strin
   DrawingDeadRow = P.bDead;
   Slot = CountSlot(P);
   DrawClassCell(C, P, ColX[1], RowY, RowH, Slot);
-  DAR(C, string(P._iTrust), ColR(2) - RM(0.15), RowY, RowH, 25, RGBA(159,199,217,255), RowMul());
+  DAR(C, string(P._iTrust), ColR(2) - RM(0.15), RowY, RowH, 25, MeInk(bMe, RGBA(159,199,217,255)), RowMul());
   DrawRankA(C, P, ColX[3] + (ColW[3] - RM(1.375)) / 2, RowY + (RowH - RM(1.375)) / 2, RM(1.375));
   NameX = ColX[4];
   if (Slot >= 0 && class'AAOFlags'.static.HasFlag(SharedState.GetCountry(Slot)))
@@ -2245,7 +2244,6 @@ function DrawTeamA(Canvas C, float X, float Y, float W, float H, int Team, strin
    NameX += RM(1.125) + RM(0.5);
   }
   NameW = ColR(4) - NameX;
-  if (P == Me) NameW -= RM(2.6);
   if (P.bAdmin) NameW -= RM(3.4);
   if (IsMuted(P.PlayerName) || IsSpeaking(P)) NameW -= RM(1.6);
   S = FitA(P.PlayerName, NameW, 23, RowMul());
@@ -2262,29 +2260,28 @@ function DrawTeamA(Canvas C, float X, float Y, float W, float H, int Team, strin
    class'AAOIcons'.static.Draw(C, 15, TagX, RowY + (RowH - RM(1)) / 2, RM(1), RM(1), RGBA(163,191,107,255), true);
    TagX += RM(1.5);
   }
-  if (P == Me) TagA(C, "YOU", TagX, RowY, RowH, RGBA(217,177,52,41), cGold);
   if (P.bAdmin) TagA(C, "ADMIN", TagX, RowY, RowH, RGBA(217,177,52,255), RGBA(20,22,14,255));
   NumInk = RGBA(201,220,192,255);
   if (bAll)
   {
-   DAM(C, string(P.Score_Total), 5, RowY, RowH, 25, NumColor(P.Score_Total, cText), RowMul());
-   DAM(C, CountText(KillCount(P)), 6, RowY, RowH, 25, RGBA(163,191,107,255), RowMul());
-   DAM(C, CountText(DeathCount(P)), 7, RowY, RowH, 24, NumInk, RowMul());
+   DAM(C, string(P.Score_Total), 5, RowY, RowH, 25, MeInk(bMe, NumColor(P.Score_Total, cText)), RowMul());
+   DAM(C, CountText(KillCount(P)), 6, RowY, RowH, 25, MeInk(bMe, RGBA(163,191,107,255)), RowMul());
+   DAM(C, CountText(DeathCount(P)), 7, RowY, RowH, 24, MeInk(bMe, NumInk), RowMul());
    if (KillCount(P) >= DeathCount(P) || DeathCount(P) <= 0) Ink = RGBA(163,191,107,255); else Ink = RGBA(232,112,95,255);
-   DAM(C, KD(KillCount(P), DeathCount(P)), 8, RowY, RowH, 24, Ink, RowMul());
-   if (Slot >= 0 && SharedState != None && SharedState.Streak[Slot] > 0) DAM(C, string(SharedState.Streak[Slot]), 9, RowY, RowH, 24, NumInk, RowMul());
+   DAM(C, KD(KillCount(P), DeathCount(P)), 8, RowY, RowH, 24, MeInk(bMe, Ink), RowMul());
+   if (Slot >= 0 && SharedState != None && SharedState.Streak[Slot] > 0) DAM(C, string(SharedState.Streak[Slot]), 9, RowY, RowH, 24, MeInk(bMe, NumInk), RowMul());
   }
   else
   {
-   DAM(C, string(P.Score_Total), 5, RowY, RowH, 25, NumColor(P.Score_Total, cText), RowMul());
-   DAM(C, string(P.Score_Objectives), 6, RowY, RowH, 24, NumColor(P.Score_Objectives, NumInk), RowMul());
-   DAM(C, string(P.Score_Leadership), 7, RowY, RowH, 24, NumColor(P.Score_Leadership, NumInk), RowMul());
-   DAM(C, string(P.Score_Kills), 8, RowY, RowH, 24, NumColor(P.Score_Kills, NumInk), RowMul());
-   DAM(C, string(P.Score_Deaths), 9, RowY, RowH, 24, NumColor(P.Score_Deaths, NumInk), RowMul());
-   DAM(C, string(P.Score_ROE), 10, RowY, RowH, 24, NumColor(P.Score_ROE, NumInk), RowMul());
+   DAM(C, string(P.Score_Total), 5, RowY, RowH, 25, MeInk(bMe, NumColor(P.Score_Total, cText)), RowMul());
+   DAM(C, string(P.Score_Objectives), 6, RowY, RowH, 24, MeInk(bMe, NumColor(P.Score_Objectives, NumInk)), RowMul());
+   DAM(C, string(P.Score_Leadership), 7, RowY, RowH, 24, MeInk(bMe, NumColor(P.Score_Leadership, NumInk)), RowMul());
+   DAM(C, string(P.Score_Kills), 8, RowY, RowH, 24, MeInk(bMe, NumColor(P.Score_Kills, NumInk)), RowMul());
+   DAM(C, string(P.Score_Deaths), 9, RowY, RowH, 24, MeInk(bMe, NumColor(P.Score_Deaths, NumInk)), RowMul());
+   DAM(C, string(P.Score_ROE), 10, RowY, RowH, 24, MeInk(bMe, NumColor(P.Score_ROE, NumInk)), RowMul());
   }
   DrawingDeadRow = false;
-  DAM(C, string(PingOf(P)), 11, RowY, RowH, 24, PingColor(PingOf(P)), RowMul());
+  DAM(C, string(PingOf(P)), 11, RowY, RowH, 24, MeInk(bMe, PingColor(PingOf(P))), RowMul());
   if (NumRows < 64)
   {
    RowTop[NumRows] = RowY; RowBottom[NumRows] = RowY + RowH; RowPRI[NumRows] = P;
@@ -2309,6 +2306,8 @@ function DrawTeamA(Canvas C, float X, float Y, float W, float H, int Team, strin
 function float RowMul() { if (bH820) return 0.937; return 1; }
 function float ColTrack() { if (bW1100) return 0.08; return 0.12; }
 function color NumColor(int V, color Base) { if (V < 0) return cPenalty; return Base; }
+// own row: every value in gold, like the original paints your whole row in one colour (class icons and rank untouched)
+function color MeInk(bool bMe, color Base) { if (bMe) return cGold; return Base; }
 function color PingColor(int Ms)
 {
  if (Ms <= 60) return RGBA(163,191,107,255);
@@ -4926,8 +4925,8 @@ function DrawDMWeapon(Canvas C, float X, float Y, float W, float H)
  DAC(C, "WEAPON LOADOUT", RX + RM(1.2), Y + B1 + RM(0.95), RM(4.05), 21, RGBA(243,236,217,255), 0.92, 0.05);
 }
 // Weapon class slot row: group mark (squad command chevrons / fireteam letter A-D) on the first row of a group,
-// leader + weapon class icons of the slot in our boxes, rank insignia, flag, name and honor of the occupant or
-// "Open slot", "YOUR SLOT" on your own row; the Select / Swap / Pending buttons are the list's own (DrawButtons).
+// leader + weapon class icons of the slot in our boxes, rank insignia, flag, name and honor of the occupant (yours
+// gold) or "Open slot"; the Select / Swap / Pending buttons are the list's own (DrawButtons).
 function DrawUnitRowA(Canvas Canvas, int I, float X, float Y, float W, float HT, bool bSelected, bool bPending)
 {
  local AAUnitGMCList L;
@@ -4976,20 +4975,19 @@ function DrawUnitRowA(Canvas Canvas, int I, float X, float Y, float W, float HT,
  NX = BX + RM(0.5);
  if (PI != None)
  {
-  // right side (owner 14 Nov 2026): rank insignia and country flag at the row's right end, left of the list's
-  // Select / Swap button when it shows; "YOUR SLOT" on your own row stays rightmost
+  // owner 15 Nov 2026: rank insignia and flag on the left, in front of the nick, honor right after it; no YOUR SLOT label
+  // (it glowed where the original has nothing): our nick and honor are gold, the row is the same as the others
   RX = RowX + RowW - RM(0.75);
   if (I < L.Buttons.Length && L.Buttons[I] != None && L.Buttons[I].bVisible) RX = FMin(RX, L.Buttons[I].ActualLeft() - RM(0.6));
-  if (PI == Me) { DAR(Canvas, "YOUR SLOT", RX, Y, HT, 22, cGold, 0.92, 0.14); RX -= WA("YOUR SLOT", 22, 0.92) + RM(1.6); }
+  DrawRankA(Canvas, PI, NX, Y + (HT - RM(1.125)) / 2, RM(1.125)); NX += RM(1.125) + RM(0.5);
   Slot = CountSlot(PI);
   if (Slot >= 0 && class'AAOFlags'.static.HasFlag(SharedState.GetCountry(Slot)))
-  { RX -= RM(1.125); class'AAOFlags'.static.Draw(Canvas, SharedState.GetCountry(Slot), RX, Y + (HT - RM(0.75)) / 2, 255, RM(1.125), RM(0.75)); RX -= RM(0.5); }
-  RX -= RM(1.125); DrawRankA(Canvas, PI, RX, Y + (HT - RM(1.125)) / 2, RM(1.125)); RX -= RM(0.6);
-  Ink = cText; if (PI == Me) Ink = cGold;
+  { class'AAOFlags'.static.Draw(Canvas, SharedState.GetCountry(Slot), NX, Y + (HT - RM(0.75)) / 2, 255, RM(1.125), RM(0.75)); NX += RM(1.125) + RM(0.5); }
+  Ink = MeInk(PI == Me, cText);
   S = FitA(PI.PlayerName, RX - NX - RM(3), 23);
   DAC(Canvas, S, NX, Y, HT, 23, Ink);
   NX += WA(S, 23) + RM(0.4);
-  DAC(Canvas, string(PI._iTrust), NX, Y, HT, 25, RGBA(159,199,217,255), 0.86);
+  DAC(Canvas, string(PI._iTrust), NX, Y, HT, 25, MeInk(PI == Me, RGBA(159,199,217,255)), 0.86);
  }
  else DAC(Canvas, "Open slot", NX, Y, HT, 23, RGBA(111,135,107,255));
  L.GetCellLeftWidth(2, CL, CW);

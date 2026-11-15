@@ -44,3 +44,13 @@ assert 'ShowTabOf(TrackerTab);' in SC
 V=open(os.path.join(HERE,'launcher','voice.mjs'),encoding='utf-8').read()
 assert "api('voice/mutes')" in V and 'a.muted=isMuted(a.dataset.who)' in V
 print('PASS game -> server -> backend path for mutes and reports, radio icon, launcher voice follows the list')
+
+# Own row like the original (owner 15 Nov 2026): no gold row fill / YOU tag, only our values gold; Weapon class: rank +
+# flag left of the nick, no "YOUR SLOT"
+assert 'RGBA(217,177,52,41)); OutlineA(C, X, RowY' not in SC,'no gold fill on our Score row'
+assert 'TagA(C, "YOU"' not in SC and 'PlayerTag(C, "YOU"' not in SC,'no YOU tag'
+assert 'function color MeInk(bool bMe, color Base) { if (bMe) return cGold; return Base; }' in SC
+assert SC.count('MeInk(bMe,')>=13 and 'MeInk(bMe, PingColor(PingOf(P)))' in SC,'honor, score..ROE, ping gold for us (skin A)'
+assert SC.count('MeInk(P == Me,')>=12,'skin 0 values + Weapon class nick/honor'
+assert '"YOUR SLOT"' not in SC and 'DrawRankA(Canvas, PI, NX,' in SC,'Weapon class: rank in front of the nick'
+print('PASS own row: only our values gold (Score both skins), Weapon class rank + flag by the nick')
