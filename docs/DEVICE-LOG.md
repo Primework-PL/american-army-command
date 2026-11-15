@@ -3,6 +3,15 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-15 [PC2] 13:22 (VDS clock): Dev Bots back (permanent unit, current code), temporary test server removed
+
+- Owner: "po co tworzysz nowe serwery ... mielismy specjalne dev". aac-test-bots stopped and gone, /opt/aac/probe/testbots
+  removed. Dev Bots had been a TRANSIENT systemd-run unit (failed since 14 Nov 06:32); `systemctl reset-failed` dropped it.
+  Now /etc/systemd/system/aac-devbots.service (copy in deploy/vds/systemd/; same env, name, password; PartOf / After
+  aac-launcher, Restart=on-failure, not enabled at boot). Code /opt/aac/devbots/ip = live code (old 9 Nov copy in
+  /root/backup-devbots-ip-20261115-132037) + raw-files/System/AAOBots.u with PKG_ServerSideOnly (flags 0x1 -> 0x5;
+  without it native clients crash in LoadMap) + files-extra.json AAOBots entry. Listed, AAOGame, bots mutator ok.
+
 ## 2026-11-15 [PC2] 13:06 (VDS clock): TEST server with bots for the owner (temporary)
 
 - Owner wants to click other players (mute / report). Transient unit `aac-test-bots` (systemd-run, live code

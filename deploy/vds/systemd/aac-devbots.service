@@ -1,0 +1,16 @@
+# Dev Bots (deathmatch, 5 bots, password): the staff test server. Was a transient systemd-run unit until 15 Nov 2026.
+[Unit]
+Description=AAO285 Dev Bots test server
+After=aac-launcher.service
+Requires=aac-launcher.service
+PartOf=aac-launcher.service
+
+[Service]
+WorkingDirectory=/opt/aac/devbots/ip
+EnvironmentFile=/etc/aac/tracker.env
+User=aac
+Group=aac
+Environment="AAC_GAME_ROOT=/opt/aac/game-root" "AAC_SERVER_ID=devbots" "AAC_FFA=1" "AAC_GAME_UI=1" "AAC_FFA_SPOTS_DIR=/opt/aac/devbots/spots" "AAC_BOTS=5" "AAC_BOTS_NEAR=1" "AAC_PUBLIC_PORT_BASE=1720" "AAC_CONTROL_PORT=18830" "AAC_ADMIN_NO_PLAYER_FLAG=1" "AAC_GAME_PASSWORD=c74f48"
+ExecStart=/usr/bin/node --stack-size=48000 aa-server.mjs --map Urban_Assault --name "AAO285.gg | Dev Bots"
+Restart=on-failure
+RestartSec=10
