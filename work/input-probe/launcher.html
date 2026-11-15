@@ -663,8 +663,9 @@
 (function(){var E=window.__aaoErr=[];addEventListener('error',function(e){E.push((e.message||'error')+' @'+String(e.filename||'').split('/').pop()+':'+(e.lineno||0)+':'+(e.colno||0));},true);
 addEventListener('unhandledrejection',function(e){var r=e.reason;E.push('promise: '+(r&&(r.stack||r.message)||r));});
 document.addEventListener('click',function(e){if(window.__aaoReady||!e.target.closest||!e.target.closest('button,a.btn'))return;
- var t='The launcher did not start in this browser.\n'+navigator.userAgent+'\n'+(E.join('\n')||'No error caught: the launcher module did not load or is still loading.');
- var b=document.getElementById('aaoDiag');if(!b){b=document.createElement('pre');b.id='aaoDiag';b.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:99999;background:#2a0d0b;color:#ffd9d4;border:1px solid #e06c60;border-radius:8px;font:12px/1.4 monospace;padding:10px;white-space:pre-wrap;max-height:45vh;overflow:auto';document.body.appendChild(b);}b.textContent=t;
+ /* no box on screen any more (owner, 15 Nov 2026: "wkurza mnie to ... wywal"): a click while the launcher is still
+    loading showed it; the errors only go to the server log (/api/client-error), with real errors only */
+ if(!E.length)return;
  try{if(!window.__aaoSent){window.__aaoSent=1;fetch('/api/client-error',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ua:navigator.userAgent,errors:E.slice(0,20),page:location.href})}).catch(function(){});}}catch(x){}},true);})();</script>
 <script type="module" src="launcher/aao-session.mjs"></script>
 <script type="module" src="launcher/launcher.js"></script>
