@@ -3,6 +3,19 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-15 [PC2] 01:25 (VDS clock 00:20): "wgraj" for audit 1/2/5 - 2 LIVE, 5 queued, 1 BLOCKED
+
+- (2) LIVE: /opt/aac/bin/aac-backup = deploy/vds/backup/aac-backup (old copy in /root/backup-backupscript-20261115-011817);
+  VDS key /root/.ssh/aac_offsite_ed25519; US node user aacbackup (shell /bin/sh, password locked), authorized_keys
+  restrict,command="/usr/local/bin/aac-backup-recv" -> /var/backups/aao285-offsite (30 days). Tested: copy stored, md5
+  dec710fd equal; any other command answers "bad name". Ran once now: aac-20261115-0019.tar.gz local + off-site, /root
+  backup folders 243 -> 88 (5.9 GB -> 4.5 GB). Runs nightly 04:17 with the cron.
+- (5) aatracker_sync.py + serve-isolated.py placed (backup /root/backup-aatalert-20261115-011801); 1 player online, so
+  aac-safe-restart aac-launcher --wait runs in the background (log /root/aatalert-restart.log, timeout 6 h).
+- (1) US node update NOT done: the Claude Code auto-mode classifier refused the command (code + game package + unit
+  refresh + restart on the US node). Prepared: /root/code.tar + /root/gr.tar not sent; files.json on the US lacks
+  System/SoundNew/soft_oal.dll and System/SoundClassic/DefOpenAL32.dll + new AAO285UI.u. Waits for the owner.
+
 ## 2026-11-15 [PC2] 01:20: audit points 1-6 prepared (code + tests in git, servers NOT changed yet)
 
 - (6) npm test GREEN on Windows (PC2): work/input-probe/py.mjs runs Python tests with python / python3; Unix file-mode
