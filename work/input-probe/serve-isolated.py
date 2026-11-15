@@ -92,6 +92,8 @@ IDEAS=Suggestions(DATA/'aa-suggestions.json');ADMIN.ideas=IDEAS
 # Honor claims (honor_claims.py, owner 14 Nov 2026): players whose AATracker history did not sync ask for it with a
 # screenshot; staff link it in the admin console (Honor claims), live, no restart.
 from honor_claims import HonorClaims,ClaimError
+import aao5_tracker
+AAO5=aao5_tracker.Aao5Tracker(DATA/'aao5_tracker.json')
 CLAIMS=HonorClaims(DATA/'aa-honor-claims.json',ACCOUNTS,STATS);ADMIN.claims=CLAIMS
 # Team voice (voice.py, docs/VOICE-PLAN.md): tokens for the LiveKit SFU; keys in /etc/aac/voice.env
 VOICE=Voice();TALKING=Talking();MUTES=Mutes(str(DATA/'aa-voice-mutes.json'))   # Score page voice mutes per account
@@ -447,6 +449,8 @@ class Handler(SimpleHTTPRequestHandler):
   FLOWS.request(self._ip(),self.headers.get('User-Agent',''))
   if path.startswith('/api/mail/'):return self._mail_link(method,path)
   if path.startswith('/api/admin/'):return self._admin(method,path)
+  # AAO5 (the new UE5 game, owner 15 Nov 2026): its own tracker, separate from the AAO285 one (aao5_tracker.py)
+  if path.startswith('/api/aao5/'):return aao5_tracker.handle(self,method,path,t,ACCOUNTS,AAO5)
   if method=='GET' and path.startswith('/api/oauth/') and path.count('/')==4:
    return self._oauth(path,dict(urllib.parse.parse_qsl(urllib.parse.urlsplit(self.path).query)))
   try:
