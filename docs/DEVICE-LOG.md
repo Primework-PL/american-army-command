@@ -3,6 +3,23 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-15 [PC2] 01:20: audit points 1-6 prepared (code + tests in git, servers NOT changed yet)
+
+- (6) npm test GREEN on Windows (PC2): work/input-probe/py.mjs runs Python tests with python / python3; Unix file-mode
+  checks only on posix (discord, clans, datastore, dm-gif, mail, matchmaking); test-matchmaking-ui python name;
+  test-server-package skips without symlink rights; site play-browser.css + play-data.js synced (9cefcb7, 1cd569e).
+- (5) aatracker_sync.health + alert -> Discord staff channel when the sync starts failing / works again (9cefcb7).
+- (2) deploy/vds/backup: aac-backup also sends the daily tar (~1.5 MB) to aacbackup@US node (restricted key,
+  aac-backup-recv, 30 days) and removes /root/backup-* older than 7 days (155 folders, ~1.5 GB today). Not applied.
+- (1) US node read: code of 6 Nov (no map-kinds.mjs), package 99dbb0bc (old), AAC_GAME_UI=1, 4 GB RAM (3 used), one
+  server us1, relay as its own service. Plan: work/input-probe from HEAD + AAO285UI.u / files.json / pac-manifest /
+  raw-files.json from the VDS game root + units, relay restart at 0 players.
+- (3) Finding: on the VDS the players' UDP relay runs INSIDE the backend (serve-isolated.py RELAY=Relay()) and the game
+  units are PartOf=aac-launcher, so any backend deploy drops players. The regional node already runs the relay alone
+  (relay_node.py). Fix = same split on the VDS (own relay service), bigger change, needs a plan + test window.
+- (4) Option: AAO285UI accepts AAVideoChangeOK at once (no 15 s timer, no second SETRES); needs an in-game test.
+- Owner pasted the US node's original root password in the chat: not used (key access works); asked to change it.
+
 ## 2026-11-15 [PC2] 00:50 (VDS clock): game key bindings editor (Controls) LIVE
 
 - Owner: "w controls ustawiac klawisze ... synchroniczne z naszym launcherem i na odwrot" + "wgraj". 9a29d41 / 32c189d:
