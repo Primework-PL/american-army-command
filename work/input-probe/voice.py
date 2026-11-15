@@ -93,3 +93,45 @@ class Talking:
         now=self.clock();m=self.by.get(address) or {}
         for k in [k for k,(_,until) in m.items() if until<now]:m.pop(k,None)
         return sorted(n for n,_ in m.values())[:16]
+
+
+class Mutes:
+    """Voice mutes a player set for HIMSELF in the game's Score page (owner, 15 Nov 2026): names he does not want to hear
+    and "all voice off". The game sends them through its server (AAOBootstrap 'AACAct' -> aa-server -> POST
+    /api/server/act); the launcher's voice, which plays the audio (native and browser), reads them (GET
+    /api/voice/mutes) and keeps those players silent. Kept per account name in a small JSON file."""
+    MAX=40
+
+    def __init__(self,path=None):
+        self.path=path;self.by={}   # account name lower -> {'names': [..], 'all': bool}
+        if path and os.path.exists(path):
+            try:
+                d=json.load(open(path,encoding='utf-8'))
+                if isinstance(d,dict):self.by={str(k):{'names':[str(n)[:40] for n in (v.get('names') or [])][:self.MAX],'all':bool(v.get('all'))} for k,v in d.items() if isinstance(v,dict)}
+            except Exception:self.by={}
+
+    def _save(self):
+        if not self.path:return
+        tmp=self.path+'.tmp'
+        with open(tmp,'w',encoding='utf-8') as f:json.dump(self.by,f,ensure_ascii=False)
+        os.replace(tmp,self.path)
+
+    def get(self,name):
+        m=self.by.get(str(name or '').lower()) or {}
+        return {'names':list(m.get('names') or []),'all':bool(m.get('all'))}
+
+    def act(self,name,verb,arg=''):
+        """verb: vmute <name>, vunmute <name>, vmuteall 0|1, vmuteclear. Returns the new state."""
+        k=str(name or '').lower()
+        if not k:raise VoiceError(400,'No player')
+        m=self.by.setdefault(k,{'names':[],'all':False});arg=str(arg or '').strip()[:40]
+        if verb in ('vmute','vunmute'):
+            if not arg or arg.lower()==k:raise VoiceError(400,'No player to mute')
+            m['names']=[n for n in m['names'] if n.lower()!=arg.lower()]
+            if verb=='vmute':m['names']=(m['names']+[arg])[-self.MAX:]
+        elif verb=='vmuteall':m['all']=arg in ('1','true','True','on')
+        elif verb=='vmuteclear':m['names']=[];m['all']=False
+        else:raise VoiceError(400,'Unknown voice command')
+        if not m['names'] and not m['all']:self.by.pop(k,None)
+        self._save()
+        return self.get(k)

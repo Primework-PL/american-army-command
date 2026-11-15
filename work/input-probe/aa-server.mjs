@@ -124,6 +124,8 @@ const watchLog=line=>{let m;
  // a vote command typed in the game console (AAO285UI: AAOVoiceHud exec -> Mutate -> AAOBootstrap logs this line):
  // never in the chat, nobody else sees it. Only names that are on the server count.
  else if((m=/^AACCmd (.{1,40}?) :: (.{0,80})$/.exec(line))){const name=m[1].trim();if([...addressName.values()].some(n=>n.toLowerCase()===name.toLowerCase()))mapVote?.onCommand(name,m[2]);}
+ // voice mutes / player reports from the Score page (AAOBootstrap 'AACAct', owner 15 Nov 2026): to the backend
+ else if((m=/^AACAct (.{1,40}?) :: (.{1,80})$/.exec(line))){const name=m[1].trim();if([...addressName.values()].some(n=>n.toLowerCase()===name.toLowerCase()))serverAct(name,m[2]);}
  // player chat, one line per say / teamsay (the chat hook prints it; see map-vote.mjs)
  else if((m=/^AACChat (.{1,40}?): (.{0,200})$/.exec(line)))mapVote?.onChat(m[1].trim(),m[2]);
  else if(/^Recording round ended stat/.test(line))control.onRoundEnded(addressName.size>0);
@@ -190,6 +192,16 @@ if(gameUI&&serverKey){const base=(process.env.AAC_TRACKER_URL||'http://127.0.0.1
  setInterval(async()=>{if(busy||!session)return;busy=true;
   try{const r=await fetch(base+'/api/voice/talking?server='+encodeURIComponent(address),{headers:{'X-Tracker-Key':serverKey},signal:AbortSignal.timeout(2000)});
    if(r.ok)gameUI.setTalking((await r.json()).names||[]);}catch{}finally{busy=false;}},150).unref?.();}  // 150 ms: a row comes / goes within ~0.2 s of the key
+// Score page actions (AACAct lines): "vmute <name>", "vunmute <name>", "vmuteall 0|1", "vmuteclear", "report <reason>
+// <name>" -> POST /api/server/act (tracker key). The backend keeps the voice mutes per account (the launcher's voice
+// follows them) and files reports for staff + Discord. One at a time per player, in order (a map's vmuteclear first).
+const actQueue=[];let actBusy=false;
+function serverAct(by,text){if(!serverKey||actQueue.length>200)return;actQueue.push({by,text:String(text)});if(!actBusy)drainAct();}
+async function drainAct(){actBusy=true;const base=(process.env.AAC_TRACKER_URL||'http://127.0.0.1:8767/api/tracker').replace(/\/api\/tracker\/?$/,'');
+ try{while(actQueue.length){const a=actQueue.shift();
+  try{const r=await fetch(base+'/api/server/act',{method:'POST',headers:{'X-Tracker-Key':serverKey,'Content-Type':'application/json'},body:JSON.stringify({server:address,by:a.by,text:a.text}),signal:AbortSignal.timeout(4000)});
+   if(!r.ok)log(`act ${a.by}: ${a.text.split(' ')[0]} -> ${r.status}`);}catch(e){log(`act ${a.by}: ${e.message}`);}}}
+ finally{actBusy=false;}}
 // Server info tab (owner, 8 Nov 2026, design archive 9): rows from the launcher backend's view of this server, real data
 // only (address players use, flag, class, tick rate, honor tracking, map vote, slots); refreshed every 30 s.
 if(gameUI&&serverKey){const base=(process.env.AAC_TRACKER_URL||'http://127.0.0.1:8767/api/tracker').replace(/\/api\/tracker\/?$/,'');

@@ -36,6 +36,16 @@ function Mutate(string MutateString, PlayerController Sender)
   TrackerAsk(Sender, Mid(S, 4));
   return;
  }
+ // Voice mutes and player reports from the Score page (AAOScore / AAOVoiceHud, owner 15 Nov 2026): logged as
+ // 'AACAct <name> :: <text>'; aa-server sends them to the backend (/api/server/act: voice mutes of that account,
+ // staff reports + Discord). Never in the chat.
+ if (Sender != None && Sender.PlayerReplicationInfo != None
+  && (Left(U, 6) == "VMUTE " || Left(U, 8) == "VUNMUTE " || Left(U, 9) == "VMUTEALL " || U == "VMUTECLEAR" || Left(U, 7) == "REPORT ")
+  && InStr(S, Chr(10)) < 0 && InStr(S, Chr(13)) < 0)
+ {
+  Log("AACAct " $ Sender.PlayerReplicationInfo.PlayerName $ " :: " $ Left(S, 70));
+  return;
+ }
  Super.Mutate(MutateString, Sender);
 }
 function TrackerAsk(PlayerController Sender, string S)

@@ -581,6 +581,7 @@ const LOCK_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentC
 // Server classes (docs/SERVER-CLASSES.md, /api/servers 'class'): authorized and modded servers get their own tag.
 // Server class label (owner, 4 Nov): our servers '(AAO285 Official Server) - Tracked', on maps with bots '- Non-tracked';
 // registered third-party servers '(Authorized) - Tracked / Non-tracked'. Same words in every language.
+Object.assign(EXTRA,{menuMuteAll:{en:'All voice off: you hear nobody',pl:'Cały głos wyłączony: nikogo nie słyszysz'},menuUnmuteAll:{en:'Voice on again',pl:'Głos znów włączony'}});
 Object.assign(EXTRA,{srvAuthorized:{en:'(Authorized) - Tracked',pl:'(Authorized) - Tracked'},srvAuthorizedNo:{en:'(Authorized) - Non-tracked',pl:'(Authorized) - Non-tracked'},
  srvOfficial:{en:'(AAO285 Official Server) - Tracked',pl:'(AAO285 Official Server) - Tracked'},srvOfficialNo:{en:'(AAO285 Official Server) - Non-tracked',pl:'(AAO285 Official Server) - Non-tracked'},srvModded:{en:'modded',pl:'zmodyfikowany'},srvAuthShort:{en:'Authorized',pl:'Autoryzowany'},srvTracked:{en:'Tracked',pl:'Tracked'},srvUntracked:{en:'Non-tracked',pl:'Non-tracked'},colStats:{en:'Stats',pl:'Statystyki'}});
 // Owner (4 Nov): in the lists only the short class tag; whether stats count has its own column (trackTag).
@@ -2856,6 +2857,7 @@ const MENU_URL=/^(https:\/\/(aao285\.gg|play\.aao285\.gg)\/[\w\-./]*|https:\/\/d
 async function menuAction(req){
  let u=/^url:(.*)$/.exec(req);if(u){if(MENU_URL.test(u[1]))window.open(u[1],'_blank','noopener');return;}
  u=/^copy:([\w.\-:]{3,80})$/.exec(req);if(u){try{await navigator.clipboard.writeText(u[1]);toast(u[1]);}catch{}return;}
+ {const a=/^muteall:([01])$/.exec(req);if(a){voiceUI.setMuteAll?.(a[1]==='1');toast(t(a[1]==='1'?'menuMuteAll':'menuUnmuteAll'));return;}}
  const m=/^(mute|unmute|report):(.*)$/.exec(req);if(!m)return;
  if(m[1]==='mute'||m[1]==='unmute'){voiceUI.setPlayerMuted?.(m[2],m[1]==='mute');toast(t(m[1]==='mute'?'menuMuted':'menuUnmuted',{n:m[2]}));return;}
  const r=/^([a-z]+):(.*)$/.exec(m[2]);if(!r)return;const [category,kind]=MENU_REPORT[r[1]]||['other',null];

@@ -2080,5 +2080,7 @@
 "kbHint":"Haz clic en una acción y pulsa una tecla o botón del ratón. Esc cancela, Supr borra. Se escribe en el User.ini del juego al próximo inicio.",
 "kbClick":"Haz clic y pulsa una tecla",
 "kbReset":"Por defecto del juego",
-"kbNote":"Las teclas cambiadas en el menú del juego vuelven aquí al salir."
+"kbNote":"Las teclas cambiadas en el menú del juego vuelven aquí al salir.",
+"menuMuteAll":"Voz apagada: no oyes a nadie",
+"menuUnmuteAll":"Voz activada de nuevo"
 }

@@ -43,7 +43,9 @@ var Canvas CanvasRef;
 // Player card actions (design/f1-menu PNG 02-05): Mute voice / Vote kick / Report. Vote kick goes to the game's own
 // HumanController.ServerVoteKick (reasons 1-5 as in the original 'votekick'); mute and report are requests for the
 // launcher (gpu-init-worker reads ActionSerial / ActionRequest and the launcher mutes the voice participant or posts
-// the report to the aao285.gg API). Native clients: mute / report do nothing yet (no launcher bridge).
+// the report to the aao285.gg API). Owner 15 Nov 2026 (native game): mutes live in AAOVoiceHud (saved, sent to the
+// server); a report goes to the server as "mutate aao report <reason> <name>" (AAOBootstrap -> aa-server ->
+// /api/server/act -> staff reports + Discord), for native and browser clients alike.
 var string ActionRequest;
 var int ActionSerial;
 // Team voice (owner, 8 Nov 2026): PlayerID + 1 of every team mate talking right now, written by the browser launcher
@@ -52,7 +54,8 @@ var int SpeakIds[16];
 var AAOAvatars AvatarSlot;   // account avatar on the player card (AAOAvatars, docs/AVATARS-IN-GAME.md)
 var float TBL, TBW;
 var FinalBlend GroupBlend[32];  // original AA group icons (DrawGroupIcon)           // Team tab bands inside the page backdrop (left, width as fractions of the page)
-var array<string> MutedNames, ReportedNames;
+var array<string> MutedNames, ReportedNames;   // MutedNames: only when no AAOVoiceHud is found
+var float VoiceBtnL, VoiceBtnT, VoiceBtnR, VoiceBtnB;   // "all voice off" speaker at the top right of the table
 var int CardMode;            // 0 buttons, 1 vote reasons, 2 report reasons, 3 "Reported", 4 "Vote started"
 var float BtnL[3], BtnR[3], BtnT, BtnB;
 var float ReasonL[6], ReasonR[6], ReasonT[6], ReasonB[6];
@@ -770,15 +773,19 @@ function float DrawTeam(Canvas C, float X, float Y, float W, int Team, string La
   Txt(C, DisplayName, NameX, CY + (RowH - TH) / 2, Col);
   Measure(C, DisplayName, NameWidth, NameHeight);
   TagX = NameX + NameWidth + 8;
-  if (IsSpeaking(P) && !IsMuted(P.PlayerName))
+  if (IsMuted(P.PlayerName))
   {
-   class'AAOIcons'.static.Draw(C, 12, TagX, CY + (RowH - 16) / 2, 16, 16, class'Canvas'.static.MakeColor(163,191,107,255), true);
+   class'AAOIcons'.static.Draw(C, 13, TagX, CY + (RowH - 16) / 2, 16, 16, cPenalty, true);
+   TagX += 22;
+  }
+  else if (IsSpeaking(P))
+  {
+   class'AAOIcons'.static.Draw(C, 15, TagX, CY + (RowH - 16) / 2, 16, 16, class'Canvas'.static.MakeColor(163,191,107,255), true);
    TagX += 22;
   }
   if (P == Me) TagX = PlayerTag(C, "YOU", TagX, CY + (RowH - 18) / 2, cGold);
   if (P.bAdmin) TagX = PlayerTag(C, "ADMIN", TagX, CY + (RowH - 18) / 2, cGold);
   if (IsDev(P)) TagX = PlayerTag(C, "DEV", TagX, CY + (RowH - 18) / 2, cDev);
-  if (IsMuted(P.PlayerName)) TagX = PlayerTag(C, "MUTED", TagX, CY + (RowH - 18) / 2, cPenalty);
 		NumR(C, string(P._iTrust), X + 54, CY + (RowH - TH) / 2, cHonor);
 		if (bAll)
 		{
@@ -1201,11 +1208,63 @@ function bool IsSpeaking(PlayerReplicationInfo P)
  return false;
 }
 
-function bool IsMuted(string PlayerName)
+function AAOVoiceHud VoiceHud()
 {
  local int I;
+ if (PlayerOwner() == None || PlayerOwner().Player == None) return None;
+ for (I = 0; I < PlayerOwner().Player.LocalInteractions.Length; I++)
+  if (AAOVoiceHud(PlayerOwner().Player.LocalInteractions[I]) != None) return AAOVoiceHud(PlayerOwner().Player.LocalInteractions[I]);
+ return None;
+}
+function bool IsMyName(string PlayerName)
+{
+ return PlayerOwner() != None && PlayerOwner().PlayerReplicationInfo != None && PlayerOwner().PlayerReplicationInfo.PlayerName ~= PlayerName;
+}
+// this one player (the card's Mute button)
+function bool IsMutedOne(string PlayerName)
+{
+ local int I;
+ local AAOVoiceHud H;
+ H = VoiceHud();
+ if (H != None) return H.IsMutedName(PlayerName);
  for (I = 0; I < MutedNames.Length; I++) if (MutedNames[I] ~= PlayerName) return true;
  return false;
+}
+function bool MuteAllOn()
+{
+ local AAOVoiceHud H;
+ H = VoiceHud();
+ return H != None && H.bMuteAll;
+}
+// not heard: muted alone, or everyone with "all voice off" (the rows' red crossed speaker)
+function bool IsMuted(string PlayerName)
+{
+ if (IsMyName(PlayerName)) return false;
+ return MuteAllOn() || IsMutedOne(PlayerName);
+}
+function ToggleMuteAll()
+{
+ local AAOVoiceHud H;
+ H = VoiceHud();
+ if (H == None) return;
+ H.SetMuteAll(!H.bMuteAll);
+ if (H.bMuteAll) ActionRequest = "muteall:1"; else ActionRequest = "muteall:0";
+ ActionSerial++;
+}
+// the speaker at the top right of the table: green = voice on, red crossed = everyone muted
+function DrawVoiceToggle(Canvas C, float R, float Y, float S)
+{
+ local string L;
+ local color Ink;
+ local float TW;
+ L = "VOICE ON"; Ink = RGBA(163,191,107,255);
+ if (MuteAllOn()) { L = "VOICE OFF"; Ink = cPenalty; }
+ TW = WA(L, 22, 0.9, 0.1);
+ VoiceBtnR = R; VoiceBtnL = R - S - RM(0.5) - TW - RM(1.0); VoiceBtnT = Y; VoiceBtnB = Y + S + RM(0.5);
+ class'AAOChrome'.static.Draw(C, ChromeWell, VoiceBtnL, VoiceBtnT, VoiceBtnR - VoiceBtnL, VoiceBtnB - VoiceBtnT);
+ if (MuteAllOn()) class'AAOIcons'.static.Draw(C, 13, VoiceBtnL + RM(0.5), Y + RM(0.25), S, S, Ink, true);
+ else class'AAOIcons'.static.Draw(C, 12, VoiceBtnL + RM(0.5), Y + RM(0.25), S, S, Ink, true);
+ DA(C, L, VoiceBtnL + RM(0.5) + S + RM(0.5), Y + (S + RM(0.5) - LHA(22, 0.9)) / 2, 22, Ink, 0.9, 0.1);
 }
 function bool IsReported(string PlayerName)
 {
@@ -1240,8 +1299,8 @@ function DrawCardActions(Canvas C, PlayerReplicationInfo P, float Y)
  Ink = cText2;
  if (IsMuted(P.PlayerName)) Ink = cPenalty;
  Label = T("qv_mute");
- if (IsMuted(P.PlayerName)) Label = "Muted";
- CardButton(C, 0, CardL + 16, Y, W, Label, Ink, IsMuted(P.PlayerName));
+ if (IsMutedOne(P.PlayerName)) Label = "Muted";
+ CardButton(C, 0, CardL + 16, Y, W, Label, Ink, IsMutedOne(P.PlayerName));
  CardButton(C, 1, CardL + 22 + W, Y, W, T("qv_votekick"), cText2, CardMode == 1 || CardMode == 4);
  Ink = cPenalty; Label = T("qv_report");
  if (IsReported(P.PlayerName)) { Ink = cMuted; Label = T("qv_reported"); }
@@ -1287,14 +1346,16 @@ function CardAction(int Button)
  if (P == None) return;
  if (Button == 0)
  {
-  if (IsMuted(P.PlayerName))
+  if (IsMutedOne(P.PlayerName))
   {
    for (I = MutedNames.Length - 1; I >= 0; I--) if (MutedNames[I] ~= P.PlayerName) MutedNames.Remove(I, 1);
+   if (VoiceHud() != None) VoiceHud().SetMuted(P.PlayerName, false);
    ActionRequest = "unmute:" $ P.PlayerName;
   }
   else
   {
    MutedNames[MutedNames.Length] = P.PlayerName;
+   if (VoiceHud() != None) VoiceHud().SetMuted(P.PlayerName, true);
    ActionRequest = "mute:" $ P.PlayerName;
   }
   ActionSerial++;
@@ -1317,8 +1378,7 @@ function CardReason(int I)
  else if (CardMode == 2)
  {
   ReportedNames[ReportedNames.Length] = P.PlayerName;
-  ActionRequest = "report:" $ ReportKey[I] $ ":" $ P.PlayerName;
-  ActionSerial++;
+  if (PlayerOwner() != None) PlayerOwner().Mutate("aao report " $ ReportKey[I] $ " " $ P.PlayerName);
   CardMode = 3;
  }
 }
@@ -2178,20 +2238,23 @@ function DrawTeamA(Canvas C, float X, float Y, float W, float H, int Team, strin
   NameW = ColR(4) - NameX;
   if (P == Me) NameW -= RM(2.6);
   if (P.bAdmin) NameW -= RM(3.4);
-  if (IsMuted(P.PlayerName)) NameW -= RM(3.6);
-  if (IsSpeaking(P)) NameW -= RM(1.6);
+  if (IsMuted(P.PlayerName) || IsSpeaking(P)) NameW -= RM(1.6);
   S = FitA(P.PlayerName, NameW, 23, RowMul());
   if (P == Me) Ink = cGold; else Ink = cText;
   DAC(C, S, NameX, RowY, RowH, 23, Ink, RowMul());
   TagX = NameX + WA(S, 23, RowMul()) + RM(0.5);
-  if (IsSpeaking(P) && !IsMuted(P.PlayerName))
+  if (IsMuted(P.PlayerName))
   {
-   class'AAOIcons'.static.Draw(C, 12, TagX, RowY + (RowH - RM(1)) / 2, RM(1), RM(1), RGBA(163,191,107,255), true);
+   class'AAOIcons'.static.Draw(C, 13, TagX, RowY + (RowH - RM(1)) / 2, RM(1), RM(1), cPenalty, true);
+   TagX += RM(1.5);
+  }
+  else if (IsSpeaking(P))
+  {
+   class'AAOIcons'.static.Draw(C, 15, TagX, RowY + (RowH - RM(1)) / 2, RM(1), RM(1), RGBA(163,191,107,255), true);
    TagX += RM(1.5);
   }
   if (P == Me) TagA(C, "YOU", TagX, RowY, RowH, RGBA(217,177,52,41), cGold);
   if (P.bAdmin) TagA(C, "ADMIN", TagX, RowY, RowH, RGBA(217,177,52,255), RGBA(20,22,14,255));
-  if (IsMuted(P.PlayerName)) TagA(C, "MUTED", TagX, RowY, RowH, RGBA(232,112,95,46), cPenalty);
   NumInk = RGBA(201,220,192,255);
   if (bAll)
   {
@@ -2312,7 +2375,7 @@ function float DrawHeaderA(Canvas C, float X, float Y, float W)
   DA(C, " | ", TX + TW, Y, 20, RGBA(111,135,107,255), TitleMul, 0.06);
   TW += WA(" | ", 20, TitleMul, 0.06);
  }
- DA(C, Caps(FitA(MapTitle, W - (TX - X) - TW - RM(8), 20, TitleMul, 0.06)), TX + TW, Y, 20, cText, TitleMul, 0.06);
+ DA(C, Caps(FitA(MapTitle, W - (TX - X) - TW - RM(17), 20, TitleMul, 0.06)), TX + TW, Y, 20, cText, TitleMul, 0.06);
  Sub = ""; if (GRI != None) Sub = GRI.ServerName;
  if (FFA())
  {
@@ -2322,6 +2385,9 @@ function float DrawHeaderA(Canvas C, float X, float Y, float W)
   DotLine(C, FitA(Sub, W - (TX - X) - RM(8), 26), TX, Y + LHA(20, TitleMul) * 0.95, 26, RGBA(143,169,136,255), RGBA(143,169,136,255));
  }
  else DA(C, FitA(Sub, W - (TX - X) - RM(8), 26), TX, Y + LHA(20, TitleMul) * 0.95, 26, RGBA(143,169,136,255));
+ // all voice off / on (owner 15 Nov 2026: "w prawym gornym rogu ... glosniczek"), left of the match clock
+ if (GRI != None) DrawVoiceToggle(C, X + W - FMax(WA(MatchClock(GRI), 29), WA("Time left", 26)) - RM(1.0), Y, RM(1.25));
+ else DrawVoiceToggle(C, X + W, Y, RM(1.25));
  if (GRI != None)
  {
   if (bH820) DA(C, MatchClock(GRI), X + W - WA(MatchClock(GRI), 29, 0.8), Y, 29, cText, 0.8);
@@ -2553,8 +2619,8 @@ function DrawCardActionsA(Canvas C, PlayerReplicationInfo P, float Y)
  W = (CardW - 2 * Pad - RM(0.75)) / 3;
  BtnT = Y; BtnB = Y + RM(2.25);
  Ink = cText2; Label = T("qv_mute");
- if (IsMuted(P.PlayerName)) { Label = "Muted"; Ink = cPenalty; }
- CardButtonA(C, 0, CardL + Pad, Y, W, Label, Ink, IsMuted(P.PlayerName));
+ if (IsMutedOne(P.PlayerName)) { Label = "Muted"; Ink = cPenalty; }
+ CardButtonA(C, 0, CardL + Pad, Y, W, Label, Ink, IsMutedOne(P.PlayerName));
  CardButtonA(C, 1, CardL + Pad + W + RM(0.375), Y, W, T("qv_votekick"), cText2, CardMode == 1 || CardMode == 4);
  Ink = cPenalty; Label = T("qv_report");
  if (IsReported(P.PlayerName)) { Ink = cMuted; Label = T("qv_reported"); }
@@ -4963,6 +5029,7 @@ function bool InternalOnDraw(Canvas C)
 	local color OldColor;
 	local Plane OldModulate;
 
+ VoiceBtnR = 0;   // skin 0 has no header toggle; skin 1 sets it again in DrawHeaderA
  if (Skin == 1) return InternalOnDrawA(C);
  ResetFrameSlots();
  ApplyMenuStyle();
@@ -5072,6 +5139,7 @@ function bool InternalOnClick(GUIComponent Sender)
 
 	MX = Controller.MouseX;
 	MY = Controller.MouseY;
+ if (VoiceBtnR > 0 && MX >= VoiceBtnL && MX <= VoiceBtnR && MY >= VoiceBtnT && MY <= VoiceBtnB) { ToggleMuteAll(); return true; }
  for (i = 0; i < 2; i++)
   if (TeamCount[i] > TeamCapacity[i] && MX >= ScrollX[i] - 3 && MX <= ScrollX[i] + 9 &&
       MY >= ScrollT[i] && MY <= ScrollB[i])

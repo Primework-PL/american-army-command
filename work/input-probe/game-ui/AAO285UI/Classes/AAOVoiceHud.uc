@@ -38,6 +38,15 @@ var float AU;
 // AGP_Interface.AAVideoChangeOK runs SETRES, then a 15 s timer that switches BACK unless "Keep" is clicked - on a black
 // screen nobody can click, and that second switch is what hangs. Once the new mode has drawn KeepAfterFrames frames
 // (so it works) the page is accepted like "Keep": timer stopped, page closed, no second switch.
+// Voice mutes (owner, 15 Nov 2026: "zmutowac kogos ... globalnie wyciszy wszystkich graczy"): kept here (one live object
+// per Player, across maps; saved in User.ini [AAO285UI.AAOVoiceHud]) so the Score page and this card agree. Every change
+// goes to the server as "mutate aao vmute / vunmute / vmuteall" (AAOBootstrap -> aa-server -> /api/server/act): the
+// launcher's voice (the one that plays the audio, native and browser) follows the account's list from there. The whole
+// list is sent again once per map (vmuteclear first), so the voice side heals after a lost command.
+var config array<string> MutedNames;
+var config bool bMuteAll;
+var bool bMutesSent;
+var float MutesAt;
 var GUIPage KeepPage;
 var int KeepFrames;
 const KeepAfterFrames=20;
@@ -46,6 +55,7 @@ function NotifyLevelChange()
 {
  local int I;
  GS = None;
+ bMutesSent = false; MutesAt = 0;
  bSelfDown = false;
  for (I = 0; I < 6; I++) { RowPRI[I] = None; RowUntil[I] = 0; }
  for (I = 0; I < 16; I++) LocalIds[I] = 0;
@@ -76,9 +86,43 @@ function bool IsMe(PlayerReplicationInfo P)
  return ViewportOwner != None && ViewportOwner.Actor != None && P == ViewportOwner.Actor.PlayerReplicationInfo;
 }
 
+function bool IsMutedName(string N)
+{
+ local int I;
+ for (I = 0; I < MutedNames.Length; I++) if (MutedNames[I] ~= N) return true;
+ return false;
+}
+function bool HearsNot(PlayerReplicationInfo P)
+{
+ if (P == None || IsMe(P)) return false;
+ return bMuteAll || IsMutedName(P.PlayerName);
+}
+function SetMuted(string N, bool bOn)
+{
+ local int I;
+ if (N == "") return;
+ for (I = MutedNames.Length - 1; I >= 0; I--) if (MutedNames[I] ~= N) MutedNames.Remove(I, 1);
+ if (bOn) { if (MutedNames.Length >= 40) MutedNames.Remove(0, 1); MutedNames[MutedNames.Length] = N; }
+ SaveConfig();
+ if (bOn) SendVote("vmute " $ N); else SendVote("vunmute " $ N);
+}
+function SetMuteAll(bool bOn)
+{
+ bMuteAll = bOn;
+ SaveConfig();
+ if (bOn) SendVote("vmuteall 1"); else SendVote("vmuteall 0");
+}
+function SendMutes()
+{
+ local int I;
+ SendVote("vmuteclear");
+ for (I = 0; I < MutedNames.Length && I < 40; I++) SendVote("vmute " $ MutedNames[I]);
+ if (bMuteAll) SendVote("vmuteall 1");
+}
 function bool Talking(PlayerReplicationInfo P)
 {
  local int I, Id;
+ if (HearsNot(P)) return false;   // muted: no radio row either
  // push-to-talk: your own row follows the key only (the server's copy of it comes a moment later and would keep it)
  if (bPTT && IsMe(P)) return bSelfDown;
  Id = P.PlayerID + 1;
@@ -214,6 +258,12 @@ function PostRender(Canvas C)
  if (Me == None || PC.Level == None) return;
  Now = PC.Level.TimeSeconds;
  FindState(PC);
+ // once per map, a few seconds after joining: the saved mutes to the server (only when there are any)
+ if (!bMutesSent)
+ {
+  if (MutesAt == 0) MutesAt = Now + 4;
+  else if (Now >= MutesAt) { bMutesSent = true; if (MutedNames.Length > 0 || bMuteAll) SendMutes(); }
+ }
 
  foreach PC.DynamicActors(class'PlayerReplicationInfo', P)
   if (!P.bDeleteMe && Talking(P) && (P == Me || SameSide(P, Me))) Remember(P, Now);

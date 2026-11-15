@@ -2080,5 +2080,7 @@
 "kbHint":"Aktion anklicken, dann Taste oder Maustaste drücken. Esc bricht ab, Entf löscht. Wird beim nächsten Start in die User.ini des Spiels geschrieben.",
 "kbClick":"Klicken und Taste drücken",
 "kbReset":"Spielstandard",
-"kbNote":"Im Spielmenü geänderte Tasten kommen nach dem Spiel hierher zurück."
+"kbNote":"Im Spielmenü geänderte Tasten kommen nach dem Spiel hierher zurück.",
+"menuMuteAll":"Sprache aus: du hörst niemanden",
+"menuUnmuteAll":"Sprache wieder an"
 }

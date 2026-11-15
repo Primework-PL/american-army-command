@@ -19,7 +19,7 @@ from gif import Gifs,GifError
 from clans import Clans,ClanError
 from bugs import Bugs,BugError,STATUSES as BUG_STATUSES
 from suggestions import Suggestions,SuggestionError
-from voice import Voice,VoiceError,Talking,SHARED_KINDS
+from voice import Voice,VoiceError,Talking,Mutes,SHARED_KINDS
 from mail import Mail,MailError
 from mail_flows import Flows
 from comments import Comments,CommentError
@@ -36,7 +36,7 @@ COOKIE='aa_session'
 import aaolog,secrets,signal,sys,threading
 LOG=aaolog.Logger('backend');REQLOG=LOG.stream('request');SECLOG=LOG.stream('security')
 # our own servers' calls, several a second: written only at AAC_LOG_LEVEL=DEBUG while they answer normally
-QUIET_ROUTES=('/api/voice/talking','/api/region/report','/api/tracker')
+QUIET_ROUTES=('/api/voice/talking','/api/voice/mutes','/api/region/report','/api/tracker')
 AUTH_ROUTES={'/api/login':'login','/api/register':'register','/api/login-code/redeem':'login_code'}
 # The newest launcher / browser session of each signed-in account (X-AAO-Session on its API calls). The game traffic
 # itself is the original UDP protocol and cannot carry an ID, so a game server learns the session when it asks who a
@@ -94,7 +94,7 @@ IDEAS=Suggestions(DATA/'aa-suggestions.json');ADMIN.ideas=IDEAS
 from honor_claims import HonorClaims,ClaimError
 CLAIMS=HonorClaims(DATA/'aa-honor-claims.json',ACCOUNTS,STATS);ADMIN.claims=CLAIMS
 # Team voice (voice.py, docs/VOICE-PLAN.md): tokens for the LiveKit SFU; keys in /etc/aac/voice.env
-VOICE=Voice();TALKING=Talking()
+VOICE=Voice();TALKING=Talking();MUTES=Mutes(str(DATA/'aa-voice-mutes.json'))   # Score page voice mutes per account
 # Email (mail.py, mail_flows.py, docs/MAIL.md): templates, automations, the admin@ inbox; Mail in the admin console.
 MAIL=Mail(DATA,ACCOUNTS);COMMENTS=Comments(str(DATA/'aa-comments.json'),ACCOUNTS)
 FLOWS=Flows(MAIL,ACCOUNTS,STATS);TRACKER.on_progress=FLOWS.progress;ADMIN.mail=MAIL;ADMIN.flows=FLOWS
@@ -261,6 +261,33 @@ TEST_RESULTS_KEEP=300  # browser-init-*.json reports kept in outputs/ (oldest re
 # from Google/Discord (a cross-site top-level GET), so they are SameSite=Lax, HttpOnly and short-lived.
 def cookie_header(name,value,max_age,same_site='Strict',path='/'):
  return f'{name}={value}; Path={path}; HttpOnly; SameSite={same_site}; Max-Age={max_age if value else 0}'
+
+# Score page reasons (AAOScore.ReportKey) -> report category / cheat type (as launcher.js MENU_REPORT)
+GAME_REPORT={'cheat':('cheating','other'),'tk':('griefing',None),'voice':('abuse',None),'grief':('griefing',None),'name':('abuse',None),'other':('other',None)}
+GAME_REASON={'cheat':'Cheating','tk':'Team killing','voice':'Voice / chat abuse','grief':'Griefing','name':'Offensive name','other':'Other'}
+def _report_post(rep,u,target,category,kind,details,evidence=None):
+ """What Discord shows for a report (reports.submit returns only id + status)."""
+ return {**rep,'reporter':u['username'],'target':target['username'] if target else '?','category':category,'kind':kind,'details':details,'evidence':bool(evidence)}
+def server_act(address,by,text):
+ """One Score page action of player `by` on the game server `address` (aa-server.mjs serverAct)."""
+ address=str(address or '');by=str(by or '').strip()[:40];text=str(text or '').strip()[:120]
+ srv=next((x for x in RELAY.server_list() if x.get('address')==address),None)
+ names=[str(r.get('name','')) for r in (srv or {}).get('roster') or []] or [str(n) for n in (srv or {}).get('names') or []]
+ if not srv or by.lower() not in {n.lower() for n in names}:raise VoiceError(404,'That player is not on that server')
+ verb,_,rest=text.partition(' ');verb=verb.lower()
+ if verb in ('vmute','vunmute','vmuteall','vmuteclear'):return {'ok':True,'mutes':MUTES.act(by,verb,rest)}
+ if verb=='report':
+  key,_,who=rest.partition(' ');key=key.lower();who=who.strip()
+  if key not in GAME_REPORT:raise ReportError(400,'Choose a reason')
+  u=ACCOUNTS.find(by);target=ACCOUNTS.find(who)
+  if not u:raise ReportError(404,'No such reporter')
+  category,kind=GAME_REPORT[key]
+  details=f"In-game report from the Score page: {GAME_REASON[key]}. Server: {srv.get('name') or address}, map: {srv.get('map') or '?'}."
+  rep=REPORTS.submit(u,target,category,kind,details)
+  DISCORD.player_report(_report_post(rep,u,target,category,kind,details))
+  return {'ok':True,'report':rep}
+ raise VoiceError(400,'Unknown command')
+
 class Handler(SimpleHTTPRequestHandler):
  # Every request starts here: its own request id, the launcher's session id (X-AAO-Session, made once per launcher /
  # browser start) and the signed-in account are attached to every log line this request writes.
@@ -587,6 +614,13 @@ class Handler(SimpleHTTPRequestHandler):
     if not self._server_key_ok():return self._json(403,{'error':'forbidden'})
     q=dict(urllib.parse.parse_qsl(urllib.parse.urlsplit(self.path).query));name=REGIONS.verify(q.get('ticket',''))
     return self._json(200,{'username':name})
+   if method=='POST' and path=='/api/server/act':
+    # Score page actions from our game servers (aa-server 'AACAct' lines, owner 15 Nov 2026): the player's own voice
+    # mutes, and player reports straight to staff + Discord (native and browser clients alike).
+    if not self._server_key_ok():return self._json(403,{'error':'forbidden'})
+    b=self._body()
+    try:return self._json(200,server_act(b.get('server'),b.get('by'),b.get('text')))
+    except (VoiceError,ReportError) as e:return self._json(e.status,{'error':str(e)})
    if method=='POST' and path=='/api/region/report':
     if not self._server_key_ok():return self._json(403,{'error':'forbidden'})
     try:region=REGIONS.report(self._body())
@@ -674,6 +708,9 @@ class Handler(SimpleHTTPRequestHandler):
     if ACCOUNTS.active_mute(u):return self._json(403,{'error':'Voice muted'})
     try:return self._json(200,TALKING.report(u,addr,srv.get('roster') or [],bool(b.get('on')),shared=srv.get('kind') in SHARED_KINDS))
     except VoiceError as e:return self._json(e.status,{'error':str(e)})
+   if path=='/api/voice/mutes':
+    # the launcher's voice: whom this player muted in the game's Score page, and "all voice off"
+    u=ACCOUNTS.user(t);return self._json(200,MUTES.get(u['username']))
    if path=='/api/voice/token':
     if method!='POST':return self._json(405,{'error':'Method not allowed'})
     if cross_site(self.headers):return self._json(403,{'error':'Cross-site request refused'})
@@ -825,7 +862,7 @@ class Handler(SimpleHTTPRequestHandler):
       except ChatError as e:raise ReportError(e.status,str(e))
       names={u['id']:u['username'],target['id']:target['username']}
       evidence={'source':'dm','messages':[{**x,'from':names.get(x['from'],'?')} for x in ev]}
-     rep=REPORTS.submit(u,target,b.get('category'),b.get('kind'),b.get('details',''),evidence=evidence);DISCORD.player_report(rep)
+     rep=REPORTS.submit(u,target,b.get('category'),b.get('kind'),b.get('details',''),evidence=evidence);DISCORD.player_report(_report_post(rep,u,target,b.get('category'),b.get('kind'),b.get('details',''),evidence))
      return self._json(200,rep)
     except ReportError as e:return self._json(e.status,{'error':str(e)})
    if path=='/api/country':return self._json(200,{'country':ACCOUNTS.set_country(t,b.get('country'))})

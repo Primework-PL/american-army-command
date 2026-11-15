@@ -46,8 +46,8 @@ export function initVoice(x){
   // open mic: own row follows the voice detection; push-to-talk: the key (setSelf)
   if(mode()==='open'&&local){lkSpeak=ps.includes(local);openTalk();}
   ps=ps.filter(p=>p!==local);const now=new Set(ps.map(p=>p.identity));if(selfOn&&local)now.add(local.identity);
-  remote=ps.filter(p=>!mutedNames.has(String(meta(p).name||p.name||'').toLowerCase())).map(p=>meta(p).name||p.name||p.identity);pushSpeaking();
-  for(const p of ps){if(mutedNames.has(String(meta(p).name||p.name||'').toLowerCase()))continue;const r=row(p);r.classList.add('on');r.style.setProperty('--lvl',String(Math.min(1,(p.audioLevel||0)*4+.3)));clearTimeout(fadeTimers.get(p.identity));}
+  remote=ps.filter(p=>!isMuted(meta(p).name||p.name||'')).map(p=>meta(p).name||p.name||p.identity);pushSpeaking();
+  for(const p of ps){if(isMuted(meta(p).name||p.name||''))continue;const r=row(p);r.classList.add('on');r.style.setProperty('--lvl',String(Math.min(1,(p.audioLevel||0)*4+.3)));clearTimeout(fadeTimers.get(p.identity));}
   for(const [id,r] of speaking){if(now.has(id)||r.classList.contains('me'))continue;if(fadeTimers.has(id))continue;
    fadeTimers.set(id,setTimeout(()=>{r.classList.remove('on');r.classList.add('out');setTimeout(()=>{r.remove();speaking.delete(id);fadeTimers.delete(id);},300);},SHOW_MS));}}
  // own talking state for the game server (native ArmyOps.exe players see the speaker / radio card from it): sent on
@@ -90,7 +90,7 @@ export function initVoice(x){
   const dev=x.mic?.()||'';
   const r=new LK.Room({adaptiveStream:false,dynacast:false,audioCaptureDefaults:{echoCancellation:true,noiseSuppression:true,autoGainControl:true,...(dev?{deviceId:dev}:{})},
    publishDefaults:{dtx:true,red:true,audioPreset:LK.AudioPresets?.speech}});
-  r.on(LK.RoomEvent.TrackSubscribed,(track,pub,participant)=>{if(track.kind!=='audio')return;const a=track.attach();a.dataset.sid=track.sid;a.dataset.who=String(meta(participant).name||participant?.identity||'').toLowerCase();a.muted=mutedNames.has(a.dataset.who);audioBox.appendChild(a);const sink=x.sink?.();if(sink&&a.setSinkId)a.setSinkId(sink).catch(()=>{});});
+  r.on(LK.RoomEvent.TrackSubscribed,(track,pub,participant)=>{if(track.kind!=='audio')return;const a=track.attach();a.dataset.sid=track.sid;a.dataset.who=String(meta(participant).name||participant?.identity||'').toLowerCase();a.muted=isMuted(a.dataset.who);audioBox.appendChild(a);const sink=x.sink?.();if(sink&&a.setSinkId)a.setSinkId(sink).catch(()=>{});});
   r.on(LK.RoomEvent.TrackUnsubscribed,(track)=>{if(track.kind==='audio')track.detach().forEach(e=>e.remove());});
   r.on(LK.RoomEvent.ActiveSpeakersChanged,onSpeakers);
   r.localParticipant.on(LK.ParticipantEvent.IsSpeakingChanged,sp=>{if(room===r&&mode()==='open'){lkSpeak=!!sp;openTalk();}});
@@ -118,6 +118,7 @@ export function initVoice(x){
    if(room&&(address!==addr||room._aacTeam!==team)){await disconnect();}
    if(!room){setState('joining');try{await connect(addr,team);room&&(room._aacTeam=team);}catch(e){const s=e?.status;setState(s===403?'noteam':'error',{msg:e?.data?.error||e?.message||''});}}
    else applyMic();
+   if(room)syncMutes();
   }catch{}finally{busy=false;}}
  function start(){if(tick)return;ensureUi();tick=setInterval(step,2000);step();}
  function stop(){disconnect();}
@@ -132,10 +133,16 @@ export function initVoice(x){
  // desktop app with the original ArmyOps.exe in front: the helper reports the key's down / up (aao285-run.cs --ptt <vk>)
  try{window.aao285Desktop?.onPtt?.(on=>ptt(on));}catch{}
  // Score page card "Mute voice": this client stops hearing that player for the match (the game's own 'mute' is admin-only).
- const mutedNames=new Set();
- function setPlayerMuted(name,on){const k=String(name||'').toLowerCase();if(!k)return;if(on)mutedNames.add(k);else mutedNames.delete(k);for(const a of audioBox?.querySelectorAll?.('audio')||[])if(a.dataset.who===k)a.muted=on;}
+ // Owner 15 Nov 2026 (native game too): the game's Score page sends the mutes through its server to the backend; this
+ // client reads them every 2 s (GET /api/voice/mutes: names + "all voice off") and keeps those players silent.
+ const mutedNames=new Set();let srvMuted=new Set(),muteAll=false;
+ function isMuted(name){const k=String(name||'').toLowerCase();if(!k||k===String(x.me()?.username||'').toLowerCase())return false;return muteAll||mutedNames.has(k)||srvMuted.has(k);}
+ function applyMutes(){for(const a of audioBox?.querySelectorAll?.('audio')||[])a.muted=isMuted(a.dataset.who);}
+ async function syncMutes(){try{const d=await api('voice/mutes');srvMuted=new Set((d?.names||[]).map(n=>String(n).toLowerCase()));muteAll=!!d?.all;applyMutes();}catch{}}
+ function setPlayerMuted(name,on){const k=String(name||'').toLowerCase();if(!k)return;if(on)mutedNames.add(k);else{mutedNames.delete(k);srvMuted.delete(k);}applyMutes();}
+ function setMuteAll(on){muteAll=!!on;applyMutes();}
  // preview for tests and screenshots: fake talkers [{name,cc,team,rank}] (no audio, no room)
  function preview(ps){ensureUi();onSpeakers((ps||[]).map((m,i)=>({identity:'preview'+i,name:m.name,audioLevel:.2,metadata:JSON.stringify(m)})));}
- return {start,stop,step,setPlayerMuted,preview,settingsChanged(){if(room){const m=mode();if(m==='off')disconnect();else{if(m!=='ptt'){down=false;}gateOn=false;lkSpeak=false;if(m!=='open'||!down)setSelf(false);if(m!=='open')stopMeter();setTalk(false);applyMic();}}else if(x.inGame?.()&&mode()!=='off')start();},get connected(){return !!room;},get state(){return state;}};}
+ return {start,stop,step,setPlayerMuted,setMuteAll,isMuted,preview,settingsChanged(){if(room){const m=mode();if(m==='off')disconnect();else{if(m!=='ptt'){down=false;}gateOn=false;lkSpeak=false;if(m!=='open'||!down)setSelf(false);if(m!=='open')stopMeter();setTalk(false);applyMic();}}else if(x.inGame?.()&&mode()!=='off')start();},get connected(){return !!room;},get state(){return state;}};}
 // Microphones for Settings > Audio: names appear after the first permission (enumerateDevices), the id is saved per account.
 export async function listMicrophones(){try{return (await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='audioinput'&&d.deviceId&&d.deviceId!=='default');}catch{return [];}}
