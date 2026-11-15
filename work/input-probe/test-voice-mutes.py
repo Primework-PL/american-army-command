@@ -54,3 +54,7 @@ assert SC.count('MeInk(bMe,')>=13 and 'MeInk(bMe, PingColor(PingOf(P)))' in SC,'
 assert SC.count('MeInk(P == Me,')>=12,'skin 0 values + Weapon class nick/honor'
 assert '"YOUR SLOT"' not in SC and 'DrawRankA(Canvas, PI, NX,' in SC,'Weapon class: rank in front of the nick'
 print('PASS own row: only our values gold (Score both skins), Weapon class rank + flag by the nick')
+# US voice (15 Nov 2026): token / talking find regional servers too; the US relay forwards the radio-icon poll
+assert S.count("srv=next((x for x in RELAY.server_list()+REGIONS.servers() if x.get('address')==addr),None)")==2,'voice token + talking: regional servers'
+R=src('relay_node.py');assert "'/api/voice/talking'" in R.split('FORWARD=')[1].split('\n')[0]
+print('PASS US voice: token and talking for regional servers, relay forwards the talking poll')

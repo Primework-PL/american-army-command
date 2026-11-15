@@ -28,7 +28,7 @@ HOST=os.environ.get('AAC_REGION_HOST','');RELAY_URL=os.environ.get('AAC_REGION_R
 CENTRAL=os.environ.get('AAC_CENTRAL','http://127.0.0.1:8768').rstrip('/');KEY=os.environ.get('AAC_TRACKER_KEY','')
 LAUNCHER_HOST=os.environ.get('AAC_LAUNCHER_HOST','play.aao285.gg').lower()
 PREFIX=tuple(int(x) for x in os.environ.get('AAC_VIRTUAL_PREFIX','10.89').split('.'))
-REPORT_EVERY=float(os.environ.get('AAC_REPORT_EVERY','2'));FORWARD=('/api/tracker','/api/servers','/api/mm/','/api/game/','/api/server/act')   # + Score page mutes / reports (15 Nov 2026)
+REPORT_EVERY=float(os.environ.get('AAC_REPORT_EVERY','2'));FORWARD=('/api/tracker','/api/servers','/api/mm/','/api/game/','/api/server/act','/api/voice/talking')   # + Score page mutes / reports, radio icon of who talks (15 Nov 2026)
 # Ranked match pool on this node (docs/REGIONS.md): AAC_REGION_MM="mm1,mm2" names the aac-game@mmN units reserved for
 # matches here; the central queues match/matchstop requests and this node drops them for its own aac-control helper.
 MM_POOL=[x.strip() for x in os.environ.get('AAC_REGION_MM','').split(',') if re.fullmatch(r'mm[0-9]{1,2}',x.strip())]
