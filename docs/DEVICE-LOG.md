@@ -3,6 +3,16 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-15 [PC2] 01:40 (VDS clock 00:37): Video menu auto-Keep LIVE (AAO285UI 77b2f3ba) on PL + US
+
+- 84e34b2: AAOVoiceHud.AutoKeepVideo (every frame in PostRender): when AGP_Interface.AAVideoChangeOK is the active page
+  and the new mode has drawn 20 frames, its timer is killed and the page closed like Keep (no 15 s auto-revert, no
+  second SETRES). Risk: a mode the monitor cannot show no longer reverts by itself (launcher resolution at the next start).
+- "wgraj": VDS /root/deploy-ingame-ui.sh 77b2f3ba... (backup /root/backup-ingame-ui-20261115-013449), aac-safe-restart
+  pl1 pl2 pl3 dm-preview (+ devbots), all 5 listed, each "Game class is 'AAOGame'", no critical. US node: game root
+  files.json / pac-manifest / raw-files.json / package from the VDS (backup /root/backup-usui-20261115-003635), us1
+  restarted, AAOGame, listed. Not tried in the game yet.
+
 ## 2026-11-15 [PC2] 01:30 (VDS clock 00:25): US node up to date + AATracker alert LIVE
 
 - Owner allowed the US command ("zezwalam"). US node: backup /root/backup-usupdate-20261115-002404 (input-probe tgz,
