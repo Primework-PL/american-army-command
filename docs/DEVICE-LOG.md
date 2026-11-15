@@ -3,6 +3,16 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-15 [PC2] 14:07 (VDS clock): AAO5 accounts LIVE (sign in with aao285.gg + consent)
+
+- Owner: AAO5 gets its OWN accounts, created by signing in with aao285.gg and confirming (like Google sign-in). Owner ran
+  the prepared deploy script himself ("wgraj"). New work/input-probe/aao5_accounts.py (OAuth code flow + PKCE for the
+  AAO5 launcher, consent page /api/aao5/authorize, /api/aao5/token|me|name|sign-out, DATA/aao5_accounts.json),
+  aao5_tracker.py routes the auth paths there and takes reports with the AAO5 token. serve-isolated.py unchanged.
+  md5 aao5_tracker.py 520a6e98..., aao5_accounts.py 102ef48d.... Backup /root/backup-aao5accounts-20261115-140521.
+  0 players, aac-safe-restart aac-launcher: pl1 pl2 pl3 dm-preview listed, devbots restarted. Consent page 200.
+- Branch aao5-accounts (worktree C:\AAC\aac-ao5-accounts): merge into main before the next backend deploy.
+
 ## 2026-11-15 [PC2] 13:50 (VDS clock): AAO5 tracker LIVE (separate from the AAO285 tracker)
 
 - Owner (AAO5 shell B session): "robimy lecimy dalej to co trzeba wgrywaj, tracker aao5 nie potrzebny na trackerze aao285 to
