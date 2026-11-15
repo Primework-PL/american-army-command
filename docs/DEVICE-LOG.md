@@ -3,6 +3,20 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-15 [PC2] 12:50 (VDS clock): Score page Mute / Report / all voice off + pasted-ini fixes LIVE (PL + US)
+
+- Owner "wgraj". 0 players. VDS: live md5 = 8c3f79b before; backup /root/backup-mute-20261115-124100 (code) and
+  /root/backup-ingame-ui-20261115-124110 (package); aa-server.mjs, serve-isolated.py, voice.py, launcher.js, voice.mjs,
+  i18n, .uc sources from 0a2315d/45c9c8d (md5 = commit); AAO285UI.u 1dabdb83... via deploy-ingame-ui.sh;
+  aac-safe-restart aac-launcher twice (second for 0a2315d), pl1 pl2 pl3 dm-preview listed, AAOGame, no tracebacks.
+  Dev Bots stays failed since 14 Nov 06:32 (relay not up at its start; off as before, not touched).
+- US: backup /root/backup-usmute-20261115-114545; game root files.json / pac-manifest / raw-files.json / package from
+  the VDS, aa-server.mjs, relay_node.py (forwards /api/server/act; it forwarded no /api/voice either - US voice is a
+  separate open point); aac-relay + us1 restarted, us1 AAOGame, listed.
+- Checked: /api/server/act 403 without key, "not on that server" with key (also from the US node through its relay),
+  /api/voice/mutes 401 without a session. Not seen in game: card Mute / Report with a real player, VOICE ON/OFF,
+  radio icon, Video tab 1920x1080, pasted-ini first join.
+
 ## 2026-11-15 [PC2]: Score page Mute / Report / all voice off in the native game (3903577) + pasted old ini: name, Hz, Full HD (1dfffdb). In git, NOT deployed
 
 - Mute / Report on the player card now go through the game server: mutate "aao vmute|vunmute|vmuteall|vmuteclear|report" ->
