@@ -671,7 +671,7 @@ live: resolution in the launcher, or Borderless mode.
 **15 Nov ~00:55 (owner): audit points 1-6 "jazda": (1) US node up to date, (2) off-site backups + clean old /root
 backups, (3) deploys without kicking players (backend restart separate from game servers), (4) in-game Video menu
 15 s revert (check first), (5) AATracker sync alert, (6) tests green on Windows + play-browser.css.** Deploy of each
-only on "wgraj". Status 01:20: 2/5/6 in git (6 green), 1 planned, 3/4 findings (DEVICE-LOG [PC2] 01:20); waits for "wgraj".
+only on "wgraj". Status 01:20: 2/5/6 in git (6 green), 1 planned, 3/4 findings (DEVICE-LOG [PC2] 01:20); LIVE 01:30: 1 (US), 2 (off-site backups), 5 (alert); 6 in git. Open: 3 (relay out of the backend), 4 (Video menu).
 
 **14 Nov ~22:30 (owner): resolution + refresh rate + FPS from the launcher, forced into ArmyOps.ini: detect the monitor's
 Hz (144 / 240 ...) and set DesiredRefreshRate / frame rate limits to match, the player may pick lower / higher; FPS cap =

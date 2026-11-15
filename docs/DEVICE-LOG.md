@@ -3,6 +3,15 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-15 [PC2] 01:30 (VDS clock 00:25): US node up to date + AATracker alert LIVE
+
+- Owner allowed the US command ("zezwalam"). US node: backup /root/backup-usupdate-20261115-002404 (input-probe tgz,
+  game-root meta + old package, units); work/input-probe from HEAD 9d4d9f6, game root files.json / pac-manifest /
+  raw-files.json + AAO285UI.u 71b49734 + SoundNew / SoundClassic DLLs from the VDS; units unchanged; relay + us1
+  restarted at 0 players. us1: "Game class is 'AAOGame'", map vote on, listed (kind mapvote, Urban Assault). RAM 3.0 of
+  3.8 GB used. Same map split / vote countdown / game menu as PL now.
+- (5) the queued aac-safe-restart ran when the last player left (00:21); all 5 servers listed, no tracebacks.
+
 ## 2026-11-15 [PC2] 01:25 (VDS clock 00:20): "wgraj" for audit 1/2/5 - 2 LIVE, 5 queued, 1 BLOCKED
 
 - (2) LIVE: /opt/aac/bin/aac-backup = deploy/vds/backup/aac-backup (old copy in /root/backup-backupscript-20261115-011817);
