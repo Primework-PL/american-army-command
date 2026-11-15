@@ -3,6 +3,20 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-15 [PC2] 13:50 (VDS clock): AAO5 tracker LIVE (separate from the AAO285 tracker)
+
+- Owner (AAO5 shell B session): "robimy lecimy dalej to co trzeba wgrywaj, tracker aao5 nie potrzebny na trackerze aao285 to
+  inne gry". New work/input-probe/aao5_tracker.py (own data file DATA/aao5_tracker.json, routes /api/aao5/players,
+  /api/aao5/player/<name>, POST /api/aao5/report with the session cookie) + 4 lines in serve-isolated.py (import, AAO5=,
+  route). The AAO285 tracker / stats / accounts code is untouched. Prod serve-isolated.py was = repo HEAD 9a6c442
+  (md5 08391259...), now 3d48b0be..., aao5_tracker.py deb487fa.... Backup /root/backup-aao5tracker-20261115-135006.
+  0 players; aac-safe-restart aac-launcher: pl1 pl2 pl3 dm-preview listed again, devbots restarted, no errors.
+  https://play.aao285.gg/api/aao5/players -> {"players": []}, report without sign-in -> 401.
+- Branch aao5-tracker (worktree C:\AACac-ao5-tracker), commit 446a6b6: merge into main before the next backend
+  deploy, or the next rsync of serve-isolated.py would drop the AAO5 route.
+- Client: the AAO5 launcher (aao5 repo, launcher/) reports the signed-in player's own entry after each game.
+  Numbers are client-reported (single player with bots) until AAO5 has its own game servers.
+
 ## 2026-11-15 [PC2] 13:36 (VDS clock): player card Tracker instead of Vote kick LIVE (PL + US)
 
 - Owner "wgraj". 0 players. AAO285UI.u 9cac4443... (0e374b0) via deploy-ingame-ui.sh (backup
