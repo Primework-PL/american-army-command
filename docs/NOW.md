@@ -668,7 +668,7 @@ live: resolution in the launcher, or Borderless mode.
 
 ## PC2
 
-**15 Nov evening:** settings / sound / Score highlight LIVE on PL (DEVICE-LOG [PC2] 20:20). Open: us1 restart (old package until then).
+**15 Nov evening:** settings / sound / Score highlight LIVE on PL (DEVICE-LOG [PC2] 20:20). us1 restarted by the owner (new package).
 
 **15 Nov ~02:00 (owner): Score table player card in the NATIVE game: Mute voice / Vote kick / Report must work (report -> admins + Discord reports at once); global "mute all voice" speaker at the top right of the table (Esc menu = same page), red crossed speakers on muted rows; the talking speaker in the table becomes the radio icon.** Plan: card -> mutate "aao vmute/vunmute/vmuteall/report" -> AAOBootstrap log AACAct -> aa-server -> backend (/api/server/act, tracker key) -> voice mutes per account (the launcher voice applies them) + REPORTS + Discord. Game keeps the list in its config (User.ini) and re-sends it each level. Deploy only on "wgraj". Status: in git 3903577 + 1dfffdb (also pasted-ini name / Hz / Full HD), tests green; LIVE 12:50 PL + US (+0a2315d US forwarding). Open: owner test in game.
 

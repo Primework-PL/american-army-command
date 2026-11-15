@@ -21,7 +21,7 @@ Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or
   Score + Weapon class: only our values gold, no row fill / YOU / YOUR SLOT, rank + flag by the nick (mockup
   design/ingame-ui/score-highlight-mockup.html, owner "tabela ok").
 - US: package + game-root meta in place (backup /root/backup-usscore-20261115-192328), us1 NOT restarted yet (my
-  restart was blocked by the permission check) - it serves the old package until its next restart.
+  restart was blocked by the permission check) - the owner restarted us1 himself at 21:11: listed, AAOGame.
 - Not seen in game by me.
 
 ## 2026-11-15 [PC2] 15:48 (VDS clock): AAO5 server list LIVE (AAO5 servers only)
