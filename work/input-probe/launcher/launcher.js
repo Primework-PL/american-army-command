@@ -1159,8 +1159,9 @@ const SETTINGS_TABS=[
    {k:'gamma',type:'range',label:'gammaLabel',hint:'only_affects_the_game_window_not_your_monitor_se',min:.5,max:2.5,step:.05,fmt:fix(2)}]}]},
  {id:'audio',label:'audio',groups:[
   {h:'device',rows:[
-   ...(SOUND_SWITCH?[{k:'soundSystem',type:'seg',label:'soundSystemLabel',hint:'soundSystemHint',opts:[['new','soundNew'],['classic','soundClassic']]},
-    {k:'soundOutput',type:'seg',label:'soundOutLabel',hint:'soundOutHint',opts:[['headphones','soundPhones'],['speakers','soundSpeakers']]}]:[]),
+   // New only on Windows 10/11 (owner, 15 Nov 2026 evening: Classic is distorted there - no hardware DirectSound3D since
+   // Vista); the XP launcher (no switch) keeps the original Classic library, which works there on the sound card
+   ...(SOUND_SWITCH?[{k:'soundOutput',type:'seg',label:'soundOutLabel',hint:'soundOutHint',opts:[['headphones','soundPhones'],['speakers','soundSpeakers']]}]:[]),
    ...(CAN_SINK&&!NATIVE_SET?[{k:'audioDevice',type:'device',label:'sound_card',hint:'pick_the_device_the_game_plays_on_the_list_needs',chrome:true}]:[]),
    {k:'speakerLayout',web:true,type:'seg',label:'speaker_layout',hint:'4_0_and_5_1_work_when_the_card_reports_that_many',opts:[['stereo','Stereo'],['hrtf','3d_phones'],['quad','4.0'],['surround51','5.1']]},
    {k:'sampleRate',web:true,type:'select',label:'sample_rate',hint:'change_only_if_you_hear_crackling_or_sound_plays',opts:[['auto','sampleRateAuto'],['44100','44,100 Hz'],['48000','48,000 Hz']]},
@@ -1757,7 +1758,7 @@ function nativeSettings(s){const D=DEFAULTS,set=[],A='ArmyOps.ini',U='User.ini',
  if(s.voiceMode==='ptt')flags.ptt=vkOf(s.voiceKey);
  // sound system: the app puts the chosen library in place; the New one gets the game's 3D + EAX mode (in Classic the
  // player's own values stay)
- flags.sound=s.soundSystem==='new'?'new':'classic';flags.soundOut=s.soundOutput==='speakers'?'speakers':'headphones';
+ flags.sound=SOUND_SWITCH||s.soundSystem==='new'?'new':'classic';flags.soundOut=s.soundOutput==='speakers'?'speakers':'headphones';
  if(flags.sound==='new'){push(A,'ALAudio.ALAudioSubsystem','Use3DSound','True');push(A,'ALAudio.ALAudioSubsystem','UseEAX','True');push(A,'ALAudio.ALAudioSubsystem','CompatibilityMode','False');}
  // [URL] Name = the account's name (owner, 15 Nov 2026: a pasted ArmyOps.ini from the old game carried its old name;
  // the first join failed with "bad username", the second worked once the game had rewritten it)
