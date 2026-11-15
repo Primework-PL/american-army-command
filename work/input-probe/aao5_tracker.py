@@ -4,7 +4,7 @@ stats or ranking ("tracker aao5 nie potrzebny na trackerze aao285, to inne gry")
 Data: DATA/aao5_tracker.json, one snapshot per account and install. The AAO5 launcher reports the signed-in player's
 own entry from the game's tracker.json (cumulative counters) after each game session. Totals are the sum over the
 player's installs, and a snapshot only ever grows (a smaller counter = the game's file was reset -> treated as a new base).
-Name and country always come from the account, never from the client. Routes (session cookie = the aao285.gg account):
+Name and country always come from the account, never from the client. Routes (report: AAO5 account token, aao5_accounts.py):
   GET  /api/aao5/players          ranking (humans only, the game reports no bots)
   GET  /api/aao5/player/<name>    one player
   POST /api/aao5/report           {install, build, player:{total,kills,deaths,headshots,leadership,objectives,roe,rounds,
@@ -117,17 +117,25 @@ class Aao5Tracker:
         raise Aao5Error(404, 'no such AAO5 player')
 
 
+_ACCOUNTS = None
+
+
 def handle(h, method, path, token, accounts, tracker):
-    """Called from serve-isolated.py _api for /api/aao5/*; h = the request handler."""
+    """Called from serve-isolated.py _api for /api/aao5/*; h = the request handler. AAO5 accounts (sign in with
+    aao285.gg, aao5_accounts.py) live next to the tracker data; their routes are tried first."""
     import urllib.parse
+    global _ACCOUNTS
+    if _ACCOUNTS is None:
+        import aao5_accounts
+        _ACCOUNTS = aao5_accounts.Aao5Accounts(os.path.join(os.path.dirname(tracker.path), 'aao5_accounts.json'))
+    import aao5_accounts
+    if path in aao5_accounts.AUTH_PATHS:
+        return aao5_accounts.handle(h, method, path, token, accounts, _ACCOUNTS, tracker)
     try:
         if method == 'GET' and path == '/api/aao5/players':
             return h._json(200, {'players': tracker.players()})
         if method == 'GET' and path.startswith('/api/aao5/player/'):
             return h._json(200, tracker.player(urllib.parse.unquote(path.rsplit('/', 1)[1])))
-        if method == 'POST' and path == '/api/aao5/report':
-            user = accounts.user(token)
-            return h._json(200, tracker.report(user, h._body()))
         return h._json(404, {'error': 'not found'})
     except Aao5Error as e:
         return h._json(e.status, {'error': str(e)})
