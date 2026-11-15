@@ -170,5 +170,9 @@
  "qv_votestarted": {
   "en": "Kick vote started.",
   "pl": "Głosowanie rozpoczęte."
+ },
+ "qv_trackerbtn": {
+  "en": "Tracker",
+  "pl": "Tracker"
  }
 }

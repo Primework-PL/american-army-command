@@ -39,6 +39,8 @@ SC=src('game-ui/AAO285UI/Classes/AAOScore.uc')
 assert 'Mutate("aao report " $ ReportKey[I] $ " " $ P.PlayerName)' in SC
 assert SC.count("AAOIcons'.static.Draw(C, 15,")>=2,'talking = radio icon in both skins'
 assert '"MUTED"' not in SC,'muted = red crossed speaker, no text tag'
+assert 'else if (Button == 1) CardTracker(P.PlayerName);' in SC and SC.count('T("qv_trackerbtn")')==2 and 'qv_votekick' not in SC,'Tracker instead of Vote kick'
+assert 'ShowTabOf(TrackerTab);' in SC
 V=open(os.path.join(HERE,'launcher','voice.mjs'),encoding='utf-8').read()
 assert "api('voice/mutes')" in V and 'a.muted=isMuted(a.dataset.who)' in V
 print('PASS game -> server -> backend path for mutes and reports, radio icon, launcher voice follows the list')

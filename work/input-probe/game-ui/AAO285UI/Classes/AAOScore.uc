@@ -1301,7 +1301,7 @@ function DrawCardActions(Canvas C, PlayerReplicationInfo P, float Y)
  Label = T("qv_mute");
  if (IsMutedOne(P.PlayerName)) Label = "Muted";
  CardButton(C, 0, CardL + 16, Y, W, Label, Ink, IsMutedOne(P.PlayerName));
- CardButton(C, 1, CardL + 22 + W, Y, W, T("qv_votekick"), cText2, CardMode == 1 || CardMode == 4);
+ CardButton(C, 1, CardL + 22 + W, Y, W, T("qv_trackerbtn"), cGold, false);
  Ink = cPenalty; Label = T("qv_report");
  if (IsReported(P.PlayerName)) { Ink = cMuted; Label = T("qv_reported"); }
  CardButton(C, 2, CardL + 28 + 2 * W, Y, W, Label, Ink, CardMode == 2);
@@ -1360,8 +1360,17 @@ function CardAction(int Button)
   }
   ActionSerial++;
  }
- else if (Button == 1) { if (CardMode == 1) CardMode = 0; else CardMode = 1; }
+ // Tracker instead of Vote kick (owner, 15 Nov 2026: "ludzie beda naduzywac"): the player's jacket in our TRACKER tab
+ else if (Button == 1) CardTracker(P.PlayerName);
  else if (Button == 2 && !IsReported(P.PlayerName)) { if (CardMode == 2) CardMode = 0; else CardMode = 2; }
+}
+function CardTracker(string N)
+{
+ EnsureTrackerTab();
+ if (TrackerTab == None || N == "") return;
+ TrkOpenPlayer(N);
+ CardPRI = None; CardMode = 0;
+ ShowTabOf(TrackerTab);
 }
 function CardReason(int I)
 {
@@ -2621,7 +2630,7 @@ function DrawCardActionsA(Canvas C, PlayerReplicationInfo P, float Y)
  Ink = cText2; Label = T("qv_mute");
  if (IsMutedOne(P.PlayerName)) { Label = "Muted"; Ink = cPenalty; }
  CardButtonA(C, 0, CardL + Pad, Y, W, Label, Ink, IsMutedOne(P.PlayerName));
- CardButtonA(C, 1, CardL + Pad + W + RM(0.375), Y, W, T("qv_votekick"), cText2, CardMode == 1 || CardMode == 4);
+ CardButtonA(C, 1, CardL + Pad + W + RM(0.375), Y, W, T("qv_trackerbtn"), cGold, false);
  Ink = cPenalty; Label = T("qv_report");
  if (IsReported(P.PlayerName)) { Ink = cMuted; Label = T("qv_reported"); }
  CardButtonA(C, 2, CardL + Pad + 2 * (W + RM(0.375)), Y, W, Label, Ink, CardMode == 2);
