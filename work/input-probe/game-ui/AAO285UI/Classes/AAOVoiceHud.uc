@@ -34,6 +34,13 @@ var bool bRanksLoaded;
 var ConstantColor BackColor, EdgeColor, MeterBack, MeterFill;
 var FinalBlend BackBlend, EdgeBlend, MeterBackBlend, MeterFillBlend;
 var float AU;
+// Video menu (owner, 15 Nov 2026: changing resolution / full screen in the game's own menu froze it, black screen):
+// AGP_Interface.AAVideoChangeOK runs SETRES, then a 15 s timer that switches BACK unless "Keep" is clicked - on a black
+// screen nobody can click, and that second switch is what hangs. Once the new mode has drawn KeepAfterFrames frames
+// (so it works) the page is accepted like "Keep": timer stopped, page closed, no second switch.
+var GUIPage KeepPage;
+var int KeepFrames;
+const KeepAfterFrames=20;
 
 function NotifyLevelChange()
 {
@@ -173,6 +180,23 @@ function DrawName(Canvas C, string S, float X, float Y, float H, color Ink)
  C.DrawColor = Ink; C.SetPos(X, Y + (H - YL) / 2); C.DrawText(S, false);
 }
 
+function AutoKeepVideo()
+{
+ local GUIController GC;
+ local GUIPage P;
+ if (ViewportOwner == None) return;
+ GC = GUIController(ViewportOwner.GUIController);
+ if (GC == None) return;
+ P = GC.ActivePage;
+ if (P == None || P.Class.Name != 'AAVideoChangeOK') { KeepPage = None; return; }
+ if (P != KeepPage) { KeepPage = P; KeepFrames = 0; return; }
+ KeepFrames++;
+ if (KeepFrames < KeepAfterFrames) return;
+ P.KillTimer();
+ GC.CloseMenu(false);
+ KeepPage = None;
+}
+
 function PostRender(Canvas C)
 {
  local PlayerController PC;
@@ -183,6 +207,7 @@ function PostRender(Canvas C)
  local color Green;
  local byte OldStyle;
 
+ AutoKeepVideo();
  if (ViewportOwner == None || ViewportOwner.Actor == None) return;
  PC = ViewportOwner.Actor;
  Me = PC.PlayerReplicationInfo;
