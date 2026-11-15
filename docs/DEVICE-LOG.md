@@ -3,6 +3,15 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-15 [PC2] 15:48 (VDS clock): AAO5 server list LIVE (AAO5 servers only)
+
+- Owner: the AAO5 launcher lists ONLY AAO5 servers, not the AAO285 ones. Owner ran the prepared deploy script himself.
+  New work/input-probe/aao5_servers.py (in memory, heartbeat every 20 s, gone after 60 s, max 2 per AAO5 account,
+  address = caller's public IP + port); aao5_accounts.py routes GET /api/aao5/servers, POST /servers/heartbeat|stop
+  (AAO5 Bearer token). md5 aao5_accounts.py 80665282..., aao5_servers.py 754f1afa.... Backup
+  /root/backup-aao5servers-20261115-154825. Checked: /api/aao5/servers 200 {"servers": []}, /api/aao5/players 200.
+- Open: official AAO5 servers (server key) later; online play waits for replication in the game (shell A).
+
 ## 2026-11-15 [PC2] 14:07 (VDS clock): AAO5 accounts LIVE (sign in with aao285.gg + consent)
 
 - Owner: AAO5 gets its OWN accounts, created by signing in with aao285.gg and confirming (like Google sign-in). Owner ran

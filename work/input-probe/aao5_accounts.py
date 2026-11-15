@@ -25,7 +25,8 @@ CLIENT_ID = 'aao5-launcher'
 REDIRECT_RE = re.compile(r'^http://(127\.0\.0\.1|localhost):\d{2,5}/aao5/callback$')
 NAME_RE = re.compile(r'^[A-Za-z0-9_\-\[\]\.\^=|]{3,20}$')
 CODE_TTL = 300
-AUTH_PATHS = {'/api/aao5/authorize', '/api/aao5/consent-info', '/api/aao5/token', '/api/aao5/me', '/api/aao5/name', '/api/aao5/sign-out', '/api/aao5/report'}
+AUTH_PATHS = {'/api/aao5/authorize', '/api/aao5/consent-info', '/api/aao5/token', '/api/aao5/me', '/api/aao5/name', '/api/aao5/sign-out', '/api/aao5/report',
+              '/api/aao5/servers', '/api/aao5/servers/heartbeat', '/api/aao5/servers/stop'}
 
 
 class AuthError(Exception):
@@ -208,6 +209,9 @@ start();
 </script></body></html>"""
 
 
+_SERVERS = None
+
+
 def handle(h, method, path, token, accounts, aao5, tracker):
     """/api/aao5/authorize|consent-info|token|me|name|sign-out; returns None when the path is not an auth route."""
     try:
@@ -229,6 +233,20 @@ def handle(h, method, path, token, accounts, aao5, tracker):
             return h._json(200, aao5.rename(aao5.by_token(bearer), h._body().get('name')))
         if method == 'POST' and path == '/api/aao5/sign-out':
             return h._json(200, aao5.sign_out(aao5.by_token(bearer), bearer))
+        if path.startswith('/api/aao5/servers'):   # AAO5-only server list (aao5_servers.py)
+            global _SERVERS
+            if _SERVERS is None:
+                import aao5_servers
+                _SERVERS = aao5_servers.Aao5Servers()
+            if method == 'GET' and path == '/api/aao5/servers':
+                return h._json(200, {'servers': _SERVERS.listing()})
+            if method == 'POST' and path == '/api/aao5/servers/heartbeat':
+                try:
+                    return h._json(200, _SERVERS.heartbeat(aao5.by_token(bearer), h._ip(), h._body()))
+                except ValueError as e:
+                    return h._json(400, {'error': str(e)})
+            if method == 'POST' and path == '/api/aao5/servers/stop':
+                return h._json(200, _SERVERS.stop(aao5.by_token(bearer)))
         if method == 'POST' and path == '/api/aao5/report':
             a = aao5.by_token(bearer)
             return h._json(200, tracker.report({'id': 'aao5:' + a['id'], 'username': a['name'], 'country': a.get('country')}, h._body()))
