@@ -9,6 +9,9 @@ Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or
   /opt/aac/repo/work/input-probe, deathmatch, 6 bots, ports of the failed Dev Bots: public 1720, control 18830),
   "AAO285.gg | TEST (bots)", password in /root/test-bots-password. Stop: `systemctl stop aac-test-bots` (gone then).
   Bots have no accounts: Report on a bot is refused by the backend (no such player); mute / VOICE OFF work.
+- 13:11: first start found no AAOBots (it is listed only in the Dev Bots code copy's files-extra.json). Now runs from
+  its own copy /opt/aac/probe/testbots (rsync of live code, raw-files/Maps -> live, System/AAOBots.u, files-extra.json
+  + AAOBots entry); bots spawn next to the first player who spawns. Native ports 1716->1720, 1717->1721.
 
 ## 2026-11-15 [PC2] 12:50 (VDS clock): Score page Mute / Report / all voice off + pasted-ini fixes LIVE (PL + US)
 
