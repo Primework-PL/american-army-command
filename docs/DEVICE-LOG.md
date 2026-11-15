@@ -3,6 +3,15 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-15 [PC2] 21:58 (VDS clock): US voice LIVE
+
+- Owner "wgraj". 0 players. serve-isolated.py 05e4f4d0 (2bffb62): voice token + talking also find regional servers
+  (US players got "That server is not online"); aac-launcher via aac-safe-restart (pl1-3, dm, devbots back, listed).
+  Backup /root/backup-usvoice-20261115-215713. US: relay_node.py 62b84ab1 forwards /api/voice/talking (radio icon),
+  backup /root/backup-usvoice-20261115-210033 (US clock), aac-relay restarted, us1 relisted (address now 10.89.0.1).
+  Checked: talking poll through the US relay 200; the relay's /api is local only (nginx exposes /ping and /net).
+- Not heard in game: a US player with voice on is the real test.
+
 ## 2026-11-15 [PC2] 21:10 (VDS clock): launcher start box removed LIVE
 
 - Owner "WGRAJ". launcher.html from 54c8320 (backup /root/backup-bootbox-20261115-210946): no "The launcher did not
