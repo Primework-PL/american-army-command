@@ -1064,7 +1064,12 @@ function hzForSize(hz,size){const modes=DISPLAY_MODES?.modes||[];const [w,h]=Str
  if(!at.length||at.includes(Number(hz)))return String(hz);const ok=at.filter(r=>r<=Number(hz)).sort((a,b)=>b-a)[0];return String(ok||Math.min(...at));}
 function nativeHz(s){const v=String(s.refreshRate||'auto'),o=iniOriginal();
  const size=s.resolution&&s.resolution!=='auto'&&s.resolution!=='ini'?s.resolution:String(DISPLAY_MODES?.current||'').split('@')[0];
- if(v==='ini')return null;if(v==='game')return {hz:GAME_DEFAULTS.hz,override:false};
+ // the ini's own rate stays, unless the monitor has no such rate at the size the game starts in (owner, 15 Nov 2026: an
+ // old ini with 75 Hz, then Full HD from the launcher -> the game fell back and hid 1920x1080): then the nearest one below
+ if(v==='ini'){const A=s.ini?.['ArmyOps.ini']||'',hz=Number(iniValue(A,'D3D9Drv.D3D9RenderDevice','DesiredRefreshRate'));if(!(hz>0))return null;
+  const fx=iniValue(A,'WinDrv.WindowsClient','FullscreenViewportX'),fy=iniValue(A,'WinDrv.WindowsClient','FullscreenViewportY');
+  const at=s.resolution&&s.resolution!=='auto'&&s.resolution!=='ini'?resolveRes(s.resolution):fx&&fy?Math.round(fx)+'x'+Math.round(fy):'';
+  const fit=hzForSize(Math.round(hz),at);return fit!==String(Math.round(hz))?{hz:fit,override:true}:null;}if(v==='game')return {hz:GAME_DEFAULTS.hz,override:false};
  if(v==='orig')return o?.hz?{hz:hzForSize(o.hz,size),override:!!o.override}:null;
  if(v==='auto'){const m=monitorHz();return m>=50?{hz:hzForSize(m,size),override:true}:null;}
  return /^\d{2,3}$/.test(v)?{hz:hzForSize(v,size),override:true}:null;}
@@ -1737,7 +1742,12 @@ function nativeSettings(s){const D=DEFAULTS,set=[],A='ArmyOps.ini',U='User.ini',
  // player's own values stay)
  flags.sound=s.soundSystem==='new'?'new':'classic';flags.soundOut=s.soundOutput==='speakers'?'speakers':'headphones';
  if(flags.sound==='new'){push(A,'ALAudio.ALAudioSubsystem','Use3DSound','True');push(A,'ALAudio.ALAudioSubsystem','UseEAX','True');push(A,'ALAudio.ALAudioSubsystem','CompatibilityMode','False');}
- return {base:s.ini||{},set,flags};}
+ // [URL] Name = the account's name (owner, 15 Nov 2026: a pasted ArmyOps.ini from the old game carried its old name;
+ // the first join failed with "bad username", the second worked once the game had rewritten it)
+ const base={...(s.ini||{})},nick=String(me?.username||'');
+ if(nick&&/^\[URL\]\s*$/mi.test(base[A]||''))base[A]=setSectionKey(base[A],'URL','Name',nick);
+ if(/^[\w.\-]{1,64}$/.test(nick))push(A,'URL','Name',nick);
+ return {base,set,flags};}
 // The files as the game left them go to the account (only when they changed), for the next start here or in the browser.
 function iniWinDrv(text){const m=/^\[WinDrv\.WindowsClient\]\s*$([\s\S]*?)(?=^\[|(?![\s\S]))/m.exec(String(text||''));const v=k=>((new RegExp('^'+k+'\\s*=\\s*(.*)$','mi')).exec(m?m[1]:'')||[])[1]?.trim();
  return m?{fs:/^true$/i.test(v('StartupFullscreen')||''),x:v('FullscreenViewportX'),y:v('FullscreenViewportY'),wx:v('WindowedViewportX'),wy:v('WindowedViewportY')}:null;}

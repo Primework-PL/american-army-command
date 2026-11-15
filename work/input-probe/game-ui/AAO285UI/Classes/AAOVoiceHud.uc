@@ -48,6 +48,11 @@ var config bool bMuteAll;
 var bool bMutesSent;
 var float MutesAt;
 var GUIPage KeepPage;
+// Video tab resolution list (owner, 15 Nov 2026: "zniknela mi rozdzielczosc 1920x1080 w grze ... musi byc zawsze"):
+// AATab_DetailSettings lists 17 old 4:3 / 5:4 modes and the current one; Full HD always and the common wide modes the
+// card supports are added to its combo while the tab is open (checked every 30 frames, the tab rebuilds its list).
+var int ModeFrames;
+var string WideModes[6];
 var int KeepFrames;
 const KeepAfterFrames=20;
 
@@ -224,6 +229,59 @@ function DrawName(Canvas C, string S, float X, float Y, float H, color Ink)
  C.DrawColor = Ink; C.SetPos(X, Y + (H - YL) / 2); C.DrawText(S, false);
 }
 
+function GUIComponent FindVideoTab(GUIComponent G, int Depth)
+{
+ local int I;
+ local GUIComponent R;
+ local GUIMultiComponent M;
+ local GUITabControl T;
+ if (G == None || Depth > 6) return None;
+ if (G.IsA('AATab_DetailSettings')) return G;
+ T = GUITabControl(G);
+ if (T != None)
+  for (I = 0; I < T.TabStack.Length; I++)
+   if (T.TabStack[I] != None && T.TabStack[I].MyPanel != None && T.TabStack[I].MyPanel.IsA('AATab_DetailSettings')) return T.TabStack[I].MyPanel;
+ M = GUIMultiComponent(G);
+ if (M == None) return None;
+ for (I = 0; I < M.Controls.Length; I++)
+ {
+  R = FindVideoTab(M.Controls[I], Depth + 1);
+  if (R != None) return R;
+ }
+ return None;
+}
+
+function AddVideoModes()
+{
+ local GUIController GC;
+ local AATab_DetailSettings T;
+ local moComboBox Box;
+ local int I;
+ local string M, R;
+ if (ViewportOwner == None || ViewportOwner.Actor == None) return;
+ GC = GUIController(ViewportOwner.GUIController);
+ if (GC == None || GC.ActivePage == None) return;
+ ModeFrames++;
+ if (ModeFrames < 30) return;
+ ModeFrames = 0;
+ T = AATab_DetailSettings(FindVideoTab(GC.ActivePage, 0));
+ if (T == None) return;
+ Box = T.co_Resolution;
+ if (Box == None || Box.ItemCount() == 0 || InStr(Box.GetItem(0), "x") < 0) return;
+ for (I = 0; I < 6; I++)
+ {
+  M = WideModes[I];
+  if (Box.FindIndex(M) >= 0) continue;
+  // Full HD always; the others when the card says it has them
+  if (M != "1920x1080")
+  {
+   R = ViewportOwner.Actor.ConsoleCommand("SUPPORTEDRESOLUTION WIDTH=" $ Left(M, InStr(M, "x")) $ " HEIGHT=" $ Mid(M, InStr(M, "x") + 1) $ " BITDEPTH=32");
+   if (!(R ~= "1" || R ~= "True")) continue;
+  }
+  Box.AddItem(M);
+ }
+}
+
 function AutoKeepVideo()
 {
  local GUIController GC;
@@ -252,6 +310,7 @@ function PostRender(Canvas C)
  local byte OldStyle;
 
  AutoKeepVideo();
+ AddVideoModes();
  if (ViewportOwner == None || ViewportOwner.Actor == None) return;
  PC = ViewportOwner.Actor;
  Me = PC.PlayerReplicationInfo;
@@ -370,6 +429,12 @@ defaultproperties
  bActive=True
  MicMagicA=1296646988
  MicMagicB=893472577
+ WideModes(0)="1280x720"
+ WideModes(1)="1366x768"
+ WideModes(2)="1600x900"
+ WideModes(3)="1280x800"
+ WideModes(4)="1680x1050"
+ WideModes(5)="1920x1080"
  PTTKey="Ctrl"
  bPTT=False
 }
