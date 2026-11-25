@@ -3,6 +3,15 @@
 Shared notebook between the two machines (see CLAUDE.md, "Devices"). Newest entries on top.
 Each entry: date, device tag `[MAC]` or `[PC]`, what was asked, what was done or found, what is open.
 
+## 2026-11-25 [PC] 23:41 (VDS clock): VDS out of RAM, game servers restarted
+
+- Owner: "nic nie wchodzi, ping wysoki, czy serwery ok?". VDS up 19 days, load low, but RAM 23.6 of 24 GB used, 400 MB free,
+  no swap: the 5 aa-server.mjs processes (pl1 pl2 pl3 dm-preview devbots) had run 10 days since 15 Nov and held ~4.5 GB each
+  (fresh: ~2.5-2.7 GB), so they grow ~2 GB in 10 days (leak or caches). 1 of 4 pings lost from the PC.
+- 0 players on all servers: /opt/aac/bin/aac-safe-restart aac-game@pl1 aac-game@pl2 aac-game@pl3 aac-dm-preview aac-devbots.
+  After: 10.5 GB available, all 6 servers listed (incl. US), "Game class is AAOGame", play.aao285.gg 200 in 0.08 s, ping 0% loss 11 ms.
+- Open: find the memory growth in aa-server.mjs, or add swap / a nightly safe restart at 0 players (owner to decide).
+
 ## 2026-11-15 [PC2] 21:58 (VDS clock): US voice LIVE
 
 - Owner "wgraj". 0 players. serve-isolated.py 05e4f4d0 (2bffb62): voice token + talking also find regional servers
